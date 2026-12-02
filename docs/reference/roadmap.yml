@@ -1,0 +1,57 @@
+# Roadmap, as data, for the overview at westerweel.work/nu/ (ratatoskr's status_site.py reads it).
+# Drafted 2026-12-02 by the coding session from Mark's spec (docs/spec.md, his mail "agy ultra").
+# An item is "done" only with evidence (a PR, issue, CI run or doc); everything else is "open".
+# Schema: project, goal, current (a phase id), phases [id, name, summary], and done_means for the
+# current phase [item, status done|open, evidence]. The phases M1-M5 and their done-means come from
+# spec §12; "prep" is the groundwork before M1 (tools, repo, style frames).
+# Optional `nl:` (goal, phase, next): the Dutch text for westerweel.work/nu/,
+# written in the first person, without issue numbers, names or client names.
+project: roguelite
+goal: "A top-down twin-stick roguelite with absurdly many items and synergies: one shared Core and two Theme Packs, the IT/cosmic-horror office first, the desert water drop after it."
+current: prep
+phases:
+  - {id: prep, name: "Groundwork", summary: "the tools (agy, Godot 4 headless), the private repo with the spec, the rules and a tested skeleton, the work split between agy and the factory, and style frames for Theme B that Mark approves"}
+  - id: m1
+    name: "M1: Core prototype"
+    summary: "movement, shooting, one room, the projectile pipeline with six hooks, ten test modules"
+    done_means:
+      - {item: "Movement and shooting (4 or 8 directions) with keyboard, mouse and controller in one room", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#12-mijlpalen-en-acceptatiecriteria"}
+      - {item: "The projectile pipeline with the six hooks (onFire, shape, onFlight, onHit, onKill, onExpire) and ten test modules; modules also act on projectiles made by other modules, recursion capped at 3", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#51-projectiel-pijplijn"}
+      - {item: "Ten random modules can be combined and the synergy fuzzer (headless, in CI) is green", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#tests-verplicht"}
+  - id: m2
+    name: "M2: Vertical slice (Theme B)"
+    summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"
+    done_means:
+      - {item: "Floor 1 (the Helpdesk) with every room type, 30 items, 10 enemies and 2 bosses, in the art of the approved style frames", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#12-mijlpalen-en-acceptatiecriteria"}
+      - {item: "The power button (active, 6 charges) and Sanity in its basic form", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#9-theme-pack-b-have-you-tried-turning-it-off-and-on-again-16"}
+      - {item: "A full run over one floor is playable from start to end, with seed sharing", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#12-mijlpalen-en-acceptatiecriteria"}
+  - id: m3
+    name: "M3: Content for Theme B"
+    summary: "5 floors, 200 items, sets, the Deal room, meta-progression"
+    done_means:
+      - {item: "5 floors, 200 items, sets, the Deal room and meta-progression for Theme B", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#12-mijlpalen-en-acceptatiecriteria"}
+      - {item: "A run takes 30-45 minutes and playtesters still find new items in run 5", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#12-mijlpalen-en-acceptatiecriteria"}
+  - id: m4
+    name: "M4: Theme Pack A (Druppel)"
+    summary: "the water drop in the desert on the same Core, with no Core changes except generic extensions"
+    done_means:
+      - {item: "Druppel runs on the same Core with no Core changes except generic extensions", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#12-mijlpalen-en-acceptatiecriteria"}
+      - {item: "Switching between the themes from the main menu", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#12-mijlpalen-en-acceptatiecriteria"}
+  - id: m5
+    name: "M5: Polish"
+    summary: "audio, juice, accessibility, localisation, balancing"
+    done_means:
+      - {item: "The targets of spec §11 met: 60 fps with 600 projectiles and 40 enemies on a mid-range laptop, accessibility options, NL and EN, the fuzzer, schema validation, seed regression and balance report in CI", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#11-techniek-en-kwaliteit"}
+done_means:
+  - {item: "agy (Antigravity CLI 1.5.22) installed in user space on the agent host; not signed in yet", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/agy-and-factory.md#1-what-agy-is-and-how-we-run-it"}
+  - {item: "Godot 4.7.2-stable headless on the agent host (official binary, SHA512 checked); export templates (1.3 GB) not downloaded yet", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/agy-and-factory.md#5-tools-on-the-agent-host"}
+  - {item: "Private repo with the spec verbatim, AGENTS.md with the hard rules, this roadmap, the work-split proposal and a Godot 4 skeleton whose headless test runs in CI", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/2"}
+  - {item: "The key for agy and the image model from Mark: a Gemini API key from AI Studio with billing and a spend cap", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/1"}
+  - {item: "Style guide for Theme B (palette, resolution, outlines, readability, prompt rules) in docs/design/", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/agy-and-factory.md#3-the-visual-pipeline"}
+  - {item: "Style frames for Theme B (the Helpdesk) approved by Mark: one direction chosen out of three", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/agy-and-factory.md#4-the-quality-bar-and-how-we-judge-it"}
+nl:
+  goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
+  phase: "Voorwerk: gereedschap, repo en de eerste style frames"
+  next:
+    - "Style frames voor het kantoorthema, ter goedkeuring"
+    - "Het kernprototype: bewegen, schieten en de projectiel-pijplijn"

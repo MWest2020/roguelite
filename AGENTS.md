@@ -1,0 +1,51 @@
+# AGENTS.md
+
+Rules for every agent (Claude, agy/Gemini or any other) working in this repository. The full
+assignment is `docs/spec.md`; when this file and the spec disagree, the spec wins and this file
+gets fixed. How the work is split between agy and the Claude factory:
+`docs/explanation/agy-and-factory.md`. Phases and what "done" means: `docs/reference/roadmap.yml`.
+
+## Hard rules
+
+1. **Originality (spec §0).** No names, characters, items, art, music, levels or UI taken from
+   existing games. Everything is original.
+2. **Concepts only, never content (Mark's general rule).** We may borrow *concepts* from other
+   games (a mechanic, a structure, a genre convention). We never take their names, art, levels or
+   text, and **player-facing text never names an inspiration**: no "like game X", no references
+   to other games or studios in item names, flavor text, barks, tips, store pages or credits.
+   Image prompts never name an existing game, studio or artist either.
+3. **No gore (spec §0).** No blood, gore, bodily fluids, excrement or mutilation, in either
+   theme. Enemies vanish in glitch pixels, static, sand or water vapour. In Theme B a defeated
+   enemy is *freed*, not killed: the AI is pushed out and a confused colleague walks away.
+4. **Items are data (spec §6.5).** An item is a JSON file (plus, only when needed, a small
+   script). Adding an item never requires a code change in the Core. Every item file is
+   validated by the schema in CI. Status reactions are a data table too (spec §5.2).
+5. **Deterministic seeds (spec §3, §11).** Every random draw goes through a seeded RNG stream
+   (layout, loot, combat and visual are separate streams). Never call `randi()`, `randf()` or
+   `randomize()` on the global RNG. The simulation runs on a fixed tick. The same 8-character seed
+   gives the same layout and loot; the seed-regression test proves it.
+6. **The Core knows no themes (spec §7).** Nothing under `core/` names a theme, loads a path
+   under `res://themes/`, or holds theme text, sprites or audio. A theme is a folder of data,
+   sprites, audio and translations. `tests/run_tests.gd` enforces the path part of this rule.
+7. **Stability limits only (spec §5.4).** Overpowered is a feature. We cap only crashes,
+   performance and softlocks: ~600 player projectiles (merge above that), recursion depth 3 for
+   split/chain/spawn, 12 visible familiars. Every module passes the fuzzer.
+8. **Readability (spec §2.4, §11).** The player's hitbox and enemy projectiles stay readable at
+   any chaos level. Enemy projectiles differ by *shape*, not only colour.
+9. **Text in string tables, NL and EN from day one (spec §11).** No player-facing string in code
+   or baked into images; UI text is rendered by Godot from the translation CSVs.
+
+## Working agreements
+
+- **Engine:** Godot 4, version pinned in `.godot-version` (4.7.2-stable). GDScript first.
+- **Tests:** `godot --headless --path . --script res://tests/run_tests.gd` locally and in CI
+  (`.github/workflows/ci.yml`). M1 adopts GUT or gdUnit4 and adds the fuzzer, schema validation
+  and seed regression (spec §11).
+- **One PR per change**, an independent review, merge on green. Update
+  `docs/reference/roadmap.yml` in the same PR when a done-means item changes; an item is done
+  only with evidence (a PR, a CI run, a doc).
+- **Generated art** goes through the style guide and Mark's approval of the style frames before
+  production (see `docs/explanation/agy-and-factory.md`). Every generated asset records its
+  provenance (model, prompt, date, reference images) next to the file.
+- **Repository visibility:** private. Making it public needs Mark's explicit "mag openbaar".
+- **Secrets:** API keys live in the environment or OpenBao, never in the repo or in logs.
