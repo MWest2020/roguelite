@@ -134,6 +134,8 @@ go through the factory review unless Mark asks to see them.
 
 1. The key (issue #1). Default: a Gemini API key from AI Studio with billing and a €25 monthly
    spend cap; until it arrives we write the style guide and wait with the frames.
-2. The art direction: decided by the style frames. Default if no answer within three days of
-   the frames: direction (b), clean hand-painted 2D, because image models are most consistent in
-   it and it stays readable when scaled.
+2. The art direction: decided by the style frames, and only by Mark. Default while he has not
+   chosen: no art production; the factory starts M1 (the Core prototype) with placeholder shapes,
+   which needs no art. Our recommendation among the frames will be stated in the mail that
+   presents them (likely direction (b), clean hand-painted 2D, because image models are most
+   consistent in it and it stays readable when scaled).

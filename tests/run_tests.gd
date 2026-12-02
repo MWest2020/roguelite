@@ -3,7 +3,8 @@ extends SceneTree
 ## Exits 0 when every test passes, 1 otherwise, and prints "TESTS PASSED n/n" on success.
 ## M1 replaces this with GUT or gdUnit4 (spec §11); the architecture guard below stays.
 
-const THEMES := ["b_helpdesk", "a_druppel"]
+## The packs the spec requires; any other folder under res://themes/ is checked too.
+const REQUIRED_THEMES := ["b_helpdesk", "a_druppel"]
 const CODE_EXTENSIONS := ["gd", "tscn", "tres", "json", "cfg", "gdshader"]
 
 var _passed := 0
@@ -39,7 +40,11 @@ func _test_engine_is_godot_4() -> String:
 
 
 func _test_theme_packs_present() -> String:
-	for theme in THEMES:
+	var themes := _theme_dirs()
+	for theme in REQUIRED_THEMES:
+		if theme not in themes:
+			return "res://themes/%s/ is missing" % theme
+	for theme in themes:
 		var path := "res://themes/%s/theme.json" % theme
 		if not FileAccess.file_exists(path):
 			return "%s is missing" % path
@@ -58,7 +63,7 @@ func _test_theme_packs_present() -> String:
 ## folder or load anything from res://themes/.
 func _test_core_knows_no_themes() -> String:
 	var needles: Array[String] = ["themes/"]
-	needles.append_array(THEMES)
+	needles.append_array(_theme_dirs())
 	for file in _files_under("res://core"):
 		if file.get_extension() not in CODE_EXTENSIONS:
 			continue
@@ -67,6 +72,14 @@ func _test_core_knows_no_themes() -> String:
 			if text.contains(needle):
 				return "%s mentions \"%s\"" % [file, needle]
 	return ""
+
+
+func _theme_dirs() -> Array[String]:
+	var dirs: Array[String] = []
+	var dir := DirAccess.open("res://themes")
+	if dir != null:
+		dirs.assign(dir.get_directories())
+	return dirs
 
 
 func _files_under(dir_path: String) -> Array[String]:
