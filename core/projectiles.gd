@@ -138,7 +138,7 @@ func last_hit(i: int, k: int) -> int:
 func add(p: Vector2, direction: Vector2, speed: float, dmg: float, range_px: float, dep: int) -> int:
 	spawned_total += 1
 	if live >= MAX_ACTIVE or count >= CAPACITY:
-		return -1 if _merge(dmg) else -2
+		return -1 if merge(dmg) else -2
 	var i := count
 	count += 1
 	live += 1
@@ -168,7 +168,7 @@ func add(p: Vector2, direction: Vector2, speed: float, dmg: float, range_px: flo
 ## hit), scanning down to the next live one: deterministic, and O(1) in practice. A round-robin
 ## over all slots had to step over every slot that died this tick (after a mass expiry, hundreds
 ## per merge).
-func _merge(dmg: float) -> bool:
+func merge(dmg: float) -> bool:
 	merges += 1
 	if count == 0:
 		return false

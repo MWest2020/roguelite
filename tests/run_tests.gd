@@ -3,7 +3,7 @@ extends SceneTree
 ## Runs every `test_*` method of every res://tests/unit/test_*.gd module (alphabetical, then in
 ## declaration order). Exits 0 when all pass and prints "TESTS PASSED n/n"; 1 otherwise.
 ## Flags after `--`: --only=<module substring>, --long (synergy fuzzer: 10 000 runs),
-## --fuzz-runs=N, --shard=k/n, --fuzz-case=N, --balance, --update-golden (rewrite the
+## --fuzz-runs=N, --shard=k/n, --fuzz-case=N, --balance, --frame-budget-ms=N, --update-golden (rewrite the
 ## seed-regression goldens). docs/reference/tests.md has the details.
 
 const UNIT_DIR := "res://tests/unit"

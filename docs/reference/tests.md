@@ -37,16 +37,18 @@ on every hook it allows.
 runner-hours on GitHub Actions), so CI runs a 60-case slice per change and the full run is a
 separate, scheduled job: `-- --long --shard=k/n` in parallel shards.
 
-**Frametime is measured on the CI runner.** The 33 ms budget holds there (worst tick of the
-60-case slice: about 11 ms). The shared agent host runs the same simulation 2-3x slower (that
-slice: 25-30 ms), so long runs there pass `--frame-budget-ms=80`, about 33 ms on the runner.
-They still check everything else at full strength. The heaviest builds (40 items, about 30
-module instances, 600 projectiles expiring at once) reach about 25 ms per tick on the agent
-host; GDExtension is the planned way out if a real build gets close to the budget on the target
-laptop (spec §11 allows it).
+**Only CI proves the 33 ms budget.** The CI runner is the reference machine: the 60-case slice
+there had a worst tick of 10-12 ms (3 Dec 2026). The shared agent host is slower and noisy
+(other agents run on it): the same slice measured 25-30 ms worst tick there, and fuzz case 261
+(40 items, about 30 module instances, 600 projectiles expiring at once) 39-42 ms after #11
+(55 ms before). Long runs on the agent host pass `--frame-budget-ms=80`: they check crashes,
+NaN, softlocks, runaway loops and escapes at full strength, and only catch gross frametime
+regressions; they do not prove the 33 ms limit. GDExtension is the way out spec §11 allows if a
+real build gets close to the budget on the target laptop.
 
 Flags after `--`: `--fuzz-runs=N` (CI: 60), `--long` (10 000, spec §11), `--shard=k/n`,
-`--fuzz-case=N` (replay one case: every case is a pure function of its index), `--balance`
+`--fuzz-case=N` (replay one case: every case is a pure function of its index),
+`--frame-budget-ms=N` (default 33, below), `--balance`
 (colleagues freed per run per item, spec §11 test 4: a signal, not a gate),
 `--only=<module>`, `--update-golden`.
 

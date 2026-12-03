@@ -290,10 +290,12 @@ func projectiles_full() -> bool:
 
 ## Merges `n` would-be children of total damage `dmg` into one live projectile (or flat damage
 ## near `p` when none can take it). Counts as n spawns and n merges, and as one event.
+## Only valid at the cap (projectiles_full()). The merge is O(1), so it is one event, not n.
 func merge_children(n: int, dmg: float, p: Vector2) -> void:
+	assert(projectiles_full())
 	_count_event()
-	proj.spawned_total += n - 1
-	if proj.add(p, Vector2.RIGHT, 0.0, dmg, 0.0, 0) == -2:
+	proj.spawned_total += n
+	if not proj.merge(dmg):
 		var near := enemies.nearest(p, 64.0)
 		if near >= 0:
 			flat_damage(near, dmg)
