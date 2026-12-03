@@ -72,8 +72,8 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		if _small != null and _small.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x > 228:
 			break
 		_items_text = t
-	_toast_time -= dt
 	if not waiting:
+		_toast_time -= dt
 		_hint_time -= dt
 	queue_redraw()
 
@@ -115,7 +115,7 @@ func _draw() -> void:
 	# Toast and hint sit on a dark plate so they read on any floor.
 	if waiting:
 		_plated(_font, FONT_SIZE, tr("UI_START"), 140.0)
-	elif _toast_time > 0.0 and not _toast_text.is_empty():
+	if _toast_time > 0.0 and not _toast_text.is_empty():
 		_plated(_font, FONT_SIZE, _toast_text, 66.0)
 	if _hint_time > 0.0:
 		var lines := _wrap(_small, SMALL_SIZE, tr("UI_HINT"), 440.0)

@@ -60,7 +60,10 @@ through one for the next room and a new item.
   prerelease with the three zips.
 - **Web deployment:** on the agent host, `tools/export/deploy-web.sh [run-id]` downloads the Web
   artifact of the latest successful export run (or the given one) and deploys it to the Pages
-  project with the local Cloudflare token. No Cloudflare token lives in GitHub on purpose: the
+  project with the local Cloudflare token. Without a run id it takes the latest successful run of
+  `main` or a `playtest-*` tag, never a pull request. It refuses to deploy unless an Access app
+  covers both hostnames with only an email allow policy for the two addresses, and afterwards
+  checks that the site answers a 302 to `*.cloudflareaccess.com`. No Cloudflare token lives in GitHub on purpose: the
   token on the host can also edit Access, which is too much to hand to CI.
 - **Locally:** export templates 4.7.2-stable (Linux, Windows, Web) are installed on the agent host;
   `godot --headless --path . --export-release Web build/web/index.html` (memory-capped, see
@@ -72,13 +75,16 @@ through one for the next room and a new item.
   `SharedArrayBuffer`, so the page must be cross-origin isolated with COOP/COEP headers. Our host
   could set them, but the single-threaded build runs on any static host and in Safari without them,
   and the game is light (one simulation tick takes under 1 ms). Checked on 3 December 2026 in
-  Chromium and Firefox (software rendering): loads, start prompt, moves and shoots,
-  `crossOriginIsolated` false.
+  Chromium and Firefox (software rendering) from a local server: loads, start prompt, moves and
+  shoots, `crossOriginIsolated` false. Through the Access login itself it has not been loaded by
+  us: only Mark's two addresses can log in, so his first visit is the first check of the hosted
+  copy. What was checked there: every hostname answers a 302 to the Access login.
 - **The engine file is gzipped.** Godot's `index.wasm` is 37.7 MiB; Cloudflare Pages accepts files
   up to 25 MiB. CI ships `index.wasm.gz` (about 10 MB), and a small script in the page's head
   (`html/head_include` in the Web preset) fetches the `.gz` and unpacks it with the browser's
   `DecompressionStream`. Without a `.gz` next to it, it loads the plain `index.wasm`, so a local
-  export still runs from `python3 -m http.server`.
+  export still runs from `python3 -m http.server`. CI adds a `404.html`: without one, Pages answers
+  a missing file with `index.html` (single-page mode) and the fallback would never see a 404.
 - **The run waits for the first input.** A browser tab loads before the player looks at it; the
   room now waits for any key, click or pad button, with the controls on screen. The bot, the tests
   and the screenshot tool start at once.
