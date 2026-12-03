@@ -26,6 +26,8 @@ var _seed_text := ""
 var _toast_text := ""
 var _toast_time := 0.0
 var _hint_time := 6.0
+## True until the player starts the run: the controls hint stays up with the start prompt.
+var waiting := false
 
 
 func _ready() -> void:
@@ -71,7 +73,8 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 			break
 		_items_text = t
 	_toast_time -= dt
-	_hint_time -= dt
+	if not waiting:
+		_hint_time -= dt
 	queue_redraw()
 
 
@@ -110,7 +113,9 @@ func _draw() -> void:
 	_say(_small, SMALL_SIZE, _room_text, Vector2(122, 7), _c("paper"))
 	_say(_small, SMALL_SIZE, _items_text, Vector2(122, 16), _c("wall"))
 	# Toast and hint sit on a dark plate so they read on any floor.
-	if _toast_time > 0.0 and not _toast_text.is_empty():
+	if waiting:
+		_plated(_font, FONT_SIZE, tr("UI_START"), 140.0)
+	elif _toast_time > 0.0 and not _toast_text.is_empty():
 		_plated(_font, FONT_SIZE, _toast_text, 66.0)
 	if _hint_time > 0.0:
 		var lines := _wrap(_small, SMALL_SIZE, tr("UI_HINT"), 440.0)
