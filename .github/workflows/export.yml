@@ -88,11 +88,15 @@ jobs:
           test -s build/linux/roguelite.x86_64
           test -s build/web/index.wasm
           gzip -9 build/web/index.wasm
+          # Without a 404.html Pages serves index.html for a missing file (single-page mode), so a
+          # missing index.wasm.gz would look like a gzip error instead of a 404.
+          echo 'Not found' > build/web/404.html
           ls -la build/*
       - name: smoke test the Linux export (theme data loads, no script errors)
         run: |
           set -o pipefail
-          timeout 120 ./build/linux/roguelite.x86_64 --headless --quit-after 300 2>&1 | tee smoke.log
+          # --bot: the bot plays (a human run waits for the first input and would not step).
+          timeout 120 ./build/linux/roguelite.x86_64 --headless --quit-after 300 -- --bot --god 2>&1 | tee smoke.log
           ! grep -E 'SCRIPT ERROR|theme data:|not found' smoke.log
       - name: name the builds
         run: |
@@ -124,5 +128,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.zip --prerelease --title "Playtest $GITHUB_REF_NAME" \
-            --notes "Playtest build of $(git rev-parse --short HEAD). How to play: docs/how-to/playtest.md"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/*.zip --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/*.zip --prerelease --title "Playtest $GITHUB_REF_NAME" \
+              --notes "Playtest build of $(git rev-parse --short HEAD). How to play: docs/how-to/playtest.md"
+          fi
