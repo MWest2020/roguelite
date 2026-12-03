@@ -32,6 +32,7 @@ var tick_ms := 0.0
 
 var _room_view: Node2D
 var _room_front: Node2D
+var _props: Node2D
 var _shots: ProjectileLayer
 var _trails: ProjectileLayer
 var _enemy_root: Node2D
@@ -87,10 +88,11 @@ func _ready() -> void:
 func _new_run(seed_code: String) -> void:
 	held.clear()
 	sim = CoreSim.new({"seed": seed_code, "items": held, "enemy_defs": pack.enemy_defs(), "wave_sizes": config.get("waves", WAVES),
+		"room_templates": pack.room_templates,
 		"god_mode": config.get("god_mode", false)})
 	_loot_given = false
 	_dead_time = 0.0
-	for n in [_room_view, _room_front, _fx, _hitbox, _hud]:
+	for n in [_room_view, _room_front, _props, _fx, _hitbox, _hud]:
 		n.sim = sim
 	_room_view._room_index = -1
 	_room_front._room_index = -1
@@ -173,10 +175,18 @@ func _build_nodes() -> void:
 	_room_front.pack = pack
 	_room_front.front = true
 	add_child(_room_front)
-	# Draw order: room, player shots, enemies, player, front props, effects, enemy shots, HUD,
+	# Draw order: room, player shots, enemies and template furniture (y-sorted), player, the
+	# furniture in front of the player, front props, effects, enemy shots, HUD,
 	# hitbox. Enemy shots stay above every sprite (readability, style guide §3).
 	move_child(_player, _fx.get_index())
 	move_child(_room_front, _fx.get_index())
+	# The template furniture: sprites in the y-sorted root, and its occluding part over the player.
+	_props = preload("res://game/prop_layer.gd").new()
+	_props.pack = pack
+	_props.sort_root = _enemy_root
+	_props.player = _player
+	add_child(_props)
+	move_child(_props, _room_front.get_index())
 	_hud = preload("res://game/hud.gd").new()
 	_hud.pal = pal
 	_hud.pack = pack
@@ -340,6 +350,7 @@ func _read_aim() -> int:
 func _render() -> void:
 	_room_view.refresh_if_needed()
 	_room_front.refresh_if_needed()
+	_props.refresh_if_needed()
 	var pm := sim.proj
 	_shots.begin()
 	_trails.begin()

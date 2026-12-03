@@ -13,7 +13,8 @@ The gameplay engine shared by every Theme Pack (spec §5, §11). How it is built
 | `status_table.gd`, `data/` | statuses and reactions as data (`docs/reference/statuses.md`) |
 | `item_def.gd`, `item_schema.gd` | typed item Resource and the schema validator (`docs/reference/item-schema.md`) |
 | `rng_streams.gd` | seeded layout, loot, combat and visual streams |
-| `room_layout.gd`, `enemy_pool.gd`, `enemy_shots.gd`, `loot.gd`, `sim_bot.gd` | room, enemies, enemy shots, loot draws, the auto-player |
+| `room_layout.gd` | the room: doors, template furniture and wall desks (data from the theme), shot grid, steering around obstacles |
+| `enemy_pool.gd`, `enemy_shots.gd`, `loot.gd`, `sim_bot.gd` | enemies, enemy shots, loot draws, the auto-player |
 
 The Core knows no themes (spec §7). Nothing in this folder names a theme, loads a path under
 `res://themes/`, or contains theme text, sprites or audio. A theme is handed to the Core as data

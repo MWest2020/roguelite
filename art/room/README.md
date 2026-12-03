@@ -22,5 +22,8 @@ doors swap between locked (red light) and open when the room is cleared; each ob
 Core (`RoomLayout`, solid for movement and shots) gets a prop: against the back wall a desk with a
 monitor, a copier, a printer, cabinets or the water cooler, against the front wall a desk seen
 from behind, boxes or cabinets. Back-wall furniture, corner plants, a chair in front of each
-back-wall desk and loose papers (spots per room) are decoration (not solid). Props against the front wall and the front wall strip are drawn over the
+back-wall desk and loose papers (spots per room) are decoration (not solid). The furniture in the
+middle of the room comes from the theme's room templates (`themes/b_helpdesk/rooms.json`): each
+template places these same sprites (desk rows, a copier corner, plants, boxes, chairs) and gives
+the Core their footprints; `game/prop_layer.gd` draws them y-sorted with the characters. Props against the front wall and the front wall strip are drawn over the
 characters.

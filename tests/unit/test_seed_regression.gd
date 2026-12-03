@@ -27,11 +27,11 @@ static func seed_codes() -> Array[String]:
 const GAME := preload("res://game/main.gd")
 
 
-static func layout_and_loot(seed_code: String, items: Array[ItemDef], enemy_types: int) -> Dictionary:
+static func layout_and_loot(seed_code: String, items: Array[ItemDef], enemy_types: int, templates: Array = []) -> Dictionary:
 	var rng := RngStreams.new(seed_code)
 	var rooms := []
 	for r in ROOMS:
-		var room := RoomLayout.generate(rng.layout, r, enemy_types, GAME.WAVES)
+		var room := RoomLayout.generate(rng.layout, r, enemy_types, GAME.WAVES, templates)
 		var obstacles := []
 		for o in room.obstacles:
 			obstacles.append("%d,%d %dx%d" % [o.position.x, o.position.y, o.size.x, o.size.y])
@@ -41,7 +41,7 @@ static func layout_and_loot(seed_code: String, items: Array[ItemDef], enemy_type
 			for e in wave:
 				spawns.append("%d@%d,%d" % [e[0], e[1].x, e[1].y])
 			waves.append(" ".join(spawns))
-		rooms.append({"obstacles": " | ".join(obstacles), "waves": waves})
+		rooms.append({"template": "%d%s" % [room.template, "m" if room.mirrored else ""], "obstacles": " | ".join(obstacles), "waves": waves})
 	var held := []
 	for k in LOOT_DRAWS:
 		var it := LootTable.draw(rng.loot, items, "treasure", held)
@@ -53,7 +53,7 @@ func test_fixed_seeds_match_goldens() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	var got := {}
 	for code in seed_codes():
-		got[code] = layout_and_loot(code, pack.items, pack.enemies.size())
+		got[code] = layout_and_loot(code, pack.items, pack.enemies.size(), pack.room_templates)
 	if has_flag("update-golden"):
 		var f := FileAccess.open(GOLDEN, FileAccess.WRITE)
 		f.store_string(JSON.stringify(got, "  ", true) + "\n")
@@ -70,6 +70,7 @@ func test_fixed_seeds_match_goldens() -> void:
 			continue
 		eq(got[code]["loot"], w.get("loot", ""), "seed %s loot" % code)
 		for r in ROOMS:
+			eq(got[code]["rooms"][r]["template"], w["rooms"][r].get("template", ""), "seed %s room %d template" % [code, r])
 			eq(got[code]["rooms"][r]["obstacles"], w["rooms"][r]["obstacles"], "seed %s room %d obstacles" % [code, r])
 			eq(got[code]["rooms"][r]["waves"], w["rooms"][r]["waves"], "seed %s room %d enemy spawns" % [code, r])
 
@@ -77,7 +78,7 @@ func test_fixed_seeds_match_goldens() -> void:
 func test_same_seed_twice_identical() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	for code in seed_codes():
-		eq(layout_and_loot(code, pack.items, pack.enemies.size()), layout_and_loot(code, pack.items, pack.enemies.size()), "seed %s twice" % code)
+		eq(layout_and_loot(code, pack.items, pack.enemies.size(), pack.room_templates), layout_and_loot(code, pack.items, pack.enemies.size(), pack.room_templates), "seed %s twice" % code)
 
 
 ## Spec §3: "zodat de loot niet verandert als je anders speelt". Fighting draws from the combat
@@ -86,13 +87,13 @@ func test_loot_independent_of_play() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	for code in seed_codes().slice(0, 5):
 		var played := CoreSim.new({"seed": code, "items": [pack.item("b_gemorste_koffie"), pack.item("b_stroompiek")] as Array[ItemDef],
-			"enemy_defs": pack.enemy_defs(), "wave_sizes": [5, 6], "god_mode": true})
+			"enemy_defs": pack.enemy_defs(), "wave_sizes": [5, 6], "god_mode": true, "room_templates": pack.room_templates})
 		var bot := SimBot.new()
 		for t in 900:
 			bot.decide(played)
 			played.step(bot.move, bot.aim)
 		var fresh := RngStreams.new(code)
-		RoomLayout.generate(fresh.layout, 0, pack.enemies.size(), [5, 6])
+		RoomLayout.generate(fresh.layout, 0, pack.enemies.size(), [5, 6], pack.room_templates)
 		for k in 5:
 			eq(played.rng.loot.randi(), fresh.loot.randi(), "seed %s loot draw %d after 15 s of combat" % [code, k])
 		check(played.rng.combat.state != fresh.combat.state, "seed %s: combat did draw" % code)
@@ -104,7 +105,8 @@ func test_full_sim_identical() -> void:
 		var digests := []
 		for rep in 2:
 			var items: Array[ItemDef] = [pack.item("b_recursief_ticket"), pack.item("b_reply_all"), pack.item("b_tentakel_muis"), pack.item("b_stroompiek")]
-			var s := CoreSim.new({"seed": code, "items": items, "enemy_defs": pack.enemy_defs(), "wave_sizes": [6, 6], "god_mode": true})
+			var s := CoreSim.new({"seed": code, "items": items, "enemy_defs": pack.enemy_defs(), "wave_sizes": [6, 6], "god_mode": true,
+				"room_templates": pack.room_templates})
 			var bot := SimBot.new()
 			for t in 900:
 				bot.decide(s)

@@ -1,8 +1,13 @@
 class_name RoomLayout
 extends RefCounted
 ## One closed room of 960x540 world units (style guide §10; the game draws 2 units per game
-## pixel): a top HUD band, walls on four sides with a door in the middle of each, a few obstacles
-## along the walls, and the enemy waves.
+## pixel): a top HUD band, walls on four sides with a door in the middle of each, obstacles (the
+## furniture of a room template from the theme, plus a few desks along the walls), and the enemy
+## waves.
+## Room templates are data from the Theme Pack (an Array of {"obstacles": [{"rect": [x, y, w, h],
+## "blocksShots": bool}]}, world units); the Core reads only those two fields and never knows what
+## the furniture is. A template may be mirrored left-right. Obstacles always block movement;
+## `blocksShots` false (a plant, say) lets every projectile pass.
 ## Everything random here comes from the layout stream, so a seed gives the same room whatever
 ## happens in combat. Coordinates are world units; layout values are whole units on purpose
 ## (platform-stable for the seed-regression goldens).
@@ -18,17 +23,41 @@ const PLAYER_START := Vector2i(480, 292)
 const SPAWN_GRID := 8
 const MIN_SPAWN_DISTANCE := 170
 
+## Shot grid: cells of SHOT_CELL units, 1 where a wall or a shot-blocking obstacle is within
+## reach. A point in a 0 cell needs no wall test (the fast path of the projectile pass).
+const SHOT_CELL := 16
+const SHOT_W := 960 / SHOT_CELL
+const SHOT_H := (540 + SHOT_CELL - 1) / SHOT_CELL
+## Navigation grid for enemies and the bot: cells of NAV_CELL units; a cell is blocked when its
+## centre is within NAV_CLEAR of an obstacle or the wall.
+const NAV_CELL := 24
+const NAV_W := 960 / NAV_CELL
+const NAV_H := (540 + NAV_CELL - 1) / NAV_CELL
+const NAV_CLEAR := 12
+const NAV_CACHE := 16
+
 var index := 0
-## Desks: solid for movement and projectiles.
+## Obstacles: all solid for movement; blocks_shots[k] is 1 when obstacle k also stops projectiles.
 var obstacles: Array[Rect2i] = []
+var blocks_shots := PackedByteArray()
+## The template this room uses (index into the theme's list, -1 for none) and whether it is mirrored.
+var template := -1
+var mirrored := false
+## The first `template_obstacles` obstacles are the template's; the rest are the desks along the walls.
+var template_obstacles := 0
+var _shot_grid := PackedByteArray()
+var _nav_block := PackedByteArray()
+var _flow_cache := {}
 ## Doors: 0 top, 1 right, 2 bottom, 3 left; each the gap in the wall.
 var doors: Array[Rect2i] = []
 ## waves[w] = Array of [enemy_type_index: int, position: Vector2i].
 var waves: Array = []
 
 
-## `enemy_types`: how many enemy types the caller has; `wave_sizes`: enemies per wave.
-static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: int, wave_sizes: Array) -> RoomLayout:
+## `enemy_types`: how many enemy types the caller has; `wave_sizes`: enemies per wave;
+## `templates`: the theme's room templates (may be empty: then only desks along the walls).
+static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: int, wave_sizes: Array,
+		templates: Array = []) -> RoomLayout:
 	var room := RoomLayout.new()
 	room.index = room_index
 	var cx := SCREEN.size.x / 2
@@ -39,8 +68,17 @@ static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: i
 		Rect2i(cx - DOOR_WIDTH / 2, SCREEN.size.y - WALL, DOOR_WIDTH, WALL),
 		Rect2i(0, cy - DOOR_WIDTH / 2, WALL, DOOR_WIDTH),
 	]
+	# The furniture of a template, drawn from the layout stream (only when the theme has templates,
+	# so a theme without them keeps its old layouts).
+	if not templates.is_empty():
+		room.template = rng.randi_range(0, templates.size() - 1)
+		room.mirrored = rng.randi_range(0, 1) == 1
+		for o in templates[room.template].get("obstacles", []):
+			room._add_obstacle(template_rect(o, room.mirrored), bool(o.get("blocksShots", true)))
+	var template_count := room.obstacles.size()
+	room.template_obstacles = template_count
 	# Desks against the top or bottom wall, clear of the doors and of each other.
-	var obstacle_count := rng.randi_range(2, 4)
+	var obstacle_count := template_count + rng.randi_range(2, 4)
 	var tries := 0
 	while room.obstacles.size() < obstacle_count and tries < 40:
 		tries += 1
@@ -57,7 +95,8 @@ static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: i
 			if other.grow(18).intersects(box):
 				clash = true
 		if not clash:
-			room.obstacles.append(box)
+			room._add_obstacle(box, true)
+	room._build_grids()
 	for size in wave_sizes:
 		var wave := []
 		for k in int(size):
@@ -65,6 +104,20 @@ static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: i
 			wave.append([t, room._spawn_point(rng)])
 		room.waves.append(wave)
 	return room
+
+
+## A template obstacle's rect, mirrored left-right around the room's centre line when asked.
+static func template_rect(o: Dictionary, mirror: bool) -> Rect2i:
+	var a: Array = o.get("rect", [0, 0, 0, 0])
+	var r := Rect2i(int(a[0]), int(a[1]), int(a[2]), int(a[3]))
+	if mirror:
+		r.position.x = SCREEN.size.x - r.position.x - r.size.x
+	return r
+
+
+func _add_obstacle(box: Rect2i, shots: bool) -> void:
+	obstacles.append(box)
+	blocks_shots.append(1 if shots else 0)
 
 
 func _spawn_point(rng: RandomNumberGenerator) -> Vector2i:
@@ -78,7 +131,7 @@ func _spawn_point(rng: RandomNumberGenerator) -> Vector2i:
 		for o in obstacles:
 			if o.grow(24).has_point(p):
 				blocked = true
-		if not blocked:
+		if not blocked and not _nav_blocked(_nav_cell(Vector2(p))):
 			return p
 	return Vector2i(INNER.position.x + 48, INNER.position.y + 48)
 
@@ -138,8 +191,9 @@ func wall_normal(c: Vector2) -> Vector2:
 		return Vector2.DOWN
 	if c.y > INNER.end.y:
 		return Vector2.UP
-	for o in obstacles:
-		if o.has_point(Vector2i(c)):
+	for k in obstacles.size():
+		var o := obstacles[k]
+		if blocks_shots[k] != 0 and o.has_point(Vector2i(c)):
 			var box := Rect2(o)
 			var left := c.x - box.position.x
 			var right := box.end.x - c.x
@@ -156,26 +210,170 @@ func wall_normal(c: Vector2) -> Vector2:
 	return Vector2.ZERO
 
 
-## The largest rectangle inside the walls that no obstacle overlaps (obstacles sit along the top and
-## bottom walls): a point inside it needs no wall test.
-func free_rect() -> Rect2:
-	var top := float(INNER.position.y)
-	var bottom := float(INNER.end.y)
-	var mid := INNER.get_center().y
+## True when a wall or a shot-blocking obstacle may be at `c` (its shot-grid cell is marked, or
+## it is off the grid). False means: certainly free, no wall test needed.
+func near_solid(c: Vector2) -> bool:
+	var x := int(floor(c.x / SHOT_CELL))
+	var y := int(floor(c.y / SHOT_CELL))
+	if x < 0 or y < 0 or x >= SHOT_W or y >= SHOT_H:
+		return true
+	return _shot_grid[y * SHOT_W + x] != 0
+
+
+func _build_grids() -> void:
+	_shot_grid.resize(SHOT_W * SHOT_H)
+	var inner := Rect2(INNER)
+	for y in SHOT_H:
+		for x in SHOT_W:
+			var cell := Rect2(x * SHOT_CELL, y * SHOT_CELL, SHOT_CELL, SHOT_CELL).grow(1.0)
+			var mark := not inner.encloses(cell)
+			for k in obstacles.size():
+				if blocks_shots[k] != 0 and Rect2(obstacles[k]).intersects(cell):
+					mark = true
+			_shot_grid[y * SHOT_W + x] = 1 if mark else 0
+	_nav_block.resize(NAV_W * NAV_H)
+	var walk := inner.grow(-NAV_CLEAR)
+	for y in NAV_H:
+		for x in NAV_W:
+			var c := Vector2((x + 0.5) * NAV_CELL, (y + 0.5) * NAV_CELL)
+			var b := not walk.has_point(c)
+			for o in obstacles:
+				if Rect2(o).grow(NAV_CLEAR).has_point(c):
+					b = true
+			_nav_block[y * NAV_W + x] = 1 if b else 0
+	_flow_cache.clear()
+
+
+func _nav_cell(c: Vector2) -> int:
+	var x := clampi(int(floor(c.x / NAV_CELL)), 0, NAV_W - 1)
+	var y := clampi(int(floor(c.y / NAV_CELL)), 0, NAV_H - 1)
+	return y * NAV_W + x
+
+
+func _nav_blocked(cell: int) -> bool:
+	return _nav_block[cell] != 0
+
+
+func _nav_centre(cell: int) -> Vector2:
+	return Vector2((cell % NAV_W + 0.5) * NAV_CELL, (cell / NAV_W + 0.5) * NAV_CELL)
+
+
+## Steps on the navigation grid from every free cell to `target`'s cell (breadth first, 8 ways,
+## no corner cutting); -1 where unreachable. Cached per target cell (a pure function of the room).
+func flow_field(target: Vector2) -> PackedInt32Array:
+	var t := _nav_cell(target)
+	if _flow_cache.has(t):
+		return _flow_cache[t]
+	var dist := PackedInt32Array()
+	dist.resize(NAV_W * NAV_H)
+	dist.fill(-1)
+	var queue := PackedInt32Array([t])
+	dist[t] = 0
+	var head := 0
+	while head < queue.size():
+		var c := queue[head]
+		head += 1
+		var cx := c % NAV_W
+		var cy := c / NAV_W
+		for dy in [-1, 0, 1]:
+			for dx in [-1, 0, 1]:
+				if dx == 0 and dy == 0:
+					continue
+				var nx: int = cx + dx
+				var ny: int = cy + dy
+				if nx < 0 or ny < 0 or nx >= NAV_W or ny >= NAV_H:
+					continue
+				var n := ny * NAV_W + nx
+				if dist[n] >= 0 or _nav_block[n] != 0:
+					continue
+				if dx != 0 and dy != 0 and (_nav_block[cy * NAV_W + nx] != 0 or _nav_block[ny * NAV_W + cx] != 0):
+					continue
+				dist[n] = dist[c] + 1
+				queue.append(n)
+	if _flow_cache.size() >= NAV_CACHE:
+		_flow_cache.clear()
+	_flow_cache[t] = dist
+	return dist
+
+
+## The direction to walk from `from` towards `target` around the obstacles: straight when the way
+## is clear for a body of radius `r`, else towards the neighbouring cell that is closest to the
+## target on the navigation grid. Vector2.ZERO when `from` is at the target.
+func steer(from: Vector2, target: Vector2, r: float) -> Vector2:
+	var d := target - from
+	if d.length_squared() < 0.0001:
+		return Vector2.ZERO
+	if line_clear(from, target, r):
+		return d.normalized()
+	var field := flow_field(target)
+	var c := _nav_cell(from)
+	var cx := c % NAV_W
+	var cy := c / NAV_W
+	var best := -1
+	var best_d := 1 << 30
+	for dy in [-1, 0, 1]:
+		for dx in [-1, 0, 1]:
+			var nx: int = cx + dx
+			var ny: int = cy + dy
+			if nx < 0 or ny < 0 or nx >= NAV_W or ny >= NAV_H:
+				continue
+			var n := ny * NAV_W + nx
+			var v := field[n]
+			if v >= 0 and v < best_d:
+				best_d = v
+				best = n
+	if best < 0:
+		return d.normalized()
+	if best == c:
+		# In the target's cell or a local minimum: head for the target.
+		return d.normalized()
+	var to := _nav_centre(best) - from
+	return to.normalized() if to.length_squared() > 0.0001 else d.normalized()
+
+
+## True when a body of radius `r` can move in a straight line from `a` to `b` without touching an
+## obstacle (walls are ignored: both points are inside the room).
+func line_clear(a: Vector2, b: Vector2, r: float) -> bool:
 	for o in obstacles:
-		if o.get_center().y < mid:
-			top = maxf(top, o.end.y)
-		else:
-			bottom = minf(bottom, o.position.y)
-	return Rect2(INNER.position.x, top, INNER.size.x, bottom - top)
+		if _segment_hits_rect(a, b, Rect2(o).grow(r)):
+			return false
+	return true
+
+
+static func _segment_hits_rect(a: Vector2, b: Vector2, box: Rect2) -> bool:
+	# Slab test on the segment a + t (b - a), t in [0, 1].
+	var t0 := 0.0
+	var t1 := 1.0
+	var d := b - a
+	for axis in 2:
+		var p := a[axis]
+		var v := d[axis]
+		var lo := box.position[axis]
+		var hi := box.end[axis]
+		if absf(v) < 0.000001:
+			if p < lo or p > hi:
+				return false
+			continue
+		var ta := (lo - p) / v
+		var tb := (hi - p) / v
+		if ta > tb:
+			var tmp := ta
+			ta = tb
+			tb = tmp
+		t0 = maxf(t0, ta)
+		t1 = minf(t1, tb)
+		if t0 > t1:
+			return false
+	return true
 
 
 ## Moves a point that sits in a wall or obstacle back to the nearest free spot (bouncing shots).
 func push_point_out(c: Vector2) -> Vector2:
 	c.x = clampf(c.x, INNER.position.x + 1.0, INNER.end.x - 1.0)
 	c.y = clampf(c.y, INNER.position.y + 1.0, INNER.end.y - 1.0)
-	for o in obstacles:
-		if o.has_point(Vector2i(c)):
+	for k in obstacles.size():
+		var o := obstacles[k]
+		if blocks_shots[k] != 0 and o.has_point(Vector2i(c)):
 			var n := wall_normal(c)
 			var box := Rect2(o)
 			if n == Vector2.LEFT:
@@ -211,9 +409,10 @@ func exited_door(c: Vector2) -> int:
 
 
 func digest(ctx: HashingContext) -> void:
-	var s := "%d|" % index
-	for o in obstacles:
-		s += "%d,%d,%d,%d;" % [o.position.x, o.position.y, o.size.x, o.size.y]
+	var s := "%d|%d|%d|" % [index, template, 1 if mirrored else 0]
+	for k in obstacles.size():
+		var o := obstacles[k]
+		s += "%d,%d,%d,%d,%d;" % [o.position.x, o.position.y, o.size.x, o.size.y, blocks_shots[k]]
 	for wave in waves:
 		s += "|"
 		for e in wave:

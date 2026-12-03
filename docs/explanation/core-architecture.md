@@ -28,13 +28,31 @@ damage, range left, depth, pierce and bounce counters, last two enemies hit, hom
 Dead ones are compacted in order at the end of the tick. Collisions are shape queries against a
 uniform 32 px grid of enemies: every projectile is a swept capsule from where it was to where it
 is (plus the beam behind a laser), so fast shots do not tunnel; walls and obstacles are
-axis-aligned boxes sampled along the move. Each projectile remembers the last 8 enemies it hit. PhysicsServer2D was not needed: the grid is deterministic, runs headless
+axis-aligned boxes sampled along the move. A 16-unit shot grid marks the cells near a wall or a
+shot-blocking obstacle, so a shot in an unmarked cell skips the wall test. Each projectile remembers the last 8 enemies it hit. PhysicsServer2D was not needed: the grid is deterministic, runs headless
 without a physics step and costs a few microseconds per projectile.
 
 Rendering (`game/projectile_layer.gd`): one atlas per skin with 16 rotations pre-rendered at
 load (style guide §10: scale up, rotate, scale down, nearest neighbour), and one
 MultiMeshInstance2D per rotation frame. No custom shader, so it behaves the same on the
 Compatibility renderer and on web.
+
+## Rooms and furniture
+
+`RoomLayout` builds a room from the layout stream: the four doors, the furniture of one of the
+theme's **room templates** (data, `themes/<id>/rooms.json`; plain or mirrored left-right), a few
+desks along the walls and the enemy waves. The Core reads only each template obstacle's rect and
+`blocksShots`; what the furniture looks like (`props`) is the view's business
+(`game/prop_layer.gd`), so the Core stays theme-agnostic. Every obstacle blocks walking;
+`blocksShots: false` (a plant) lets player and enemy shots pass, `true` (desks, copier) is cover
+for both sides.
+
+Enemies and the bot walk around the furniture with `RoomLayout.steer()`: straight at the target
+when the line is clear for their radius, otherwise one step down a breadth-first flow field on a
+24-unit navigation grid (cached per target cell; a pure function of the room, so seeds stay
+deterministic). `tests/unit/test_room_templates.gd` keeps every template honest: the player start
+and door approaches clear, every free cell reachable, every spawn reachable in 200 generated
+rooms.
 
 ## The pipeline
 
