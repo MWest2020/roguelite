@@ -37,6 +37,14 @@ on every hook it allows.
 runner-hours on GitHub Actions), so CI runs a 60-case slice per change and the full run is a
 separate, scheduled job: `-- --long --shard=k/n` in parallel shards.
 
+**Frametime is measured on the CI runner.** The 33 ms budget holds there (worst tick of the
+60-case slice: about 11 ms). The shared agent host runs the same simulation 2-3x slower (that
+slice: 25-30 ms), so long runs there pass `--frame-budget-ms=80`, about 33 ms on the runner.
+They still check everything else at full strength. The heaviest builds (40 items, about 30
+module instances, 600 projectiles expiring at once) reach about 25 ms per tick on the agent
+host; GDExtension is the planned way out if a real build gets close to the budget on the target
+laptop (spec §11 allows it).
+
 Flags after `--`: `--fuzz-runs=N` (CI: 60), `--long` (10 000, spec §11), `--shard=k/n`,
 `--fuzz-case=N` (replay one case: every case is a pure function of its index), `--balance`
 (colleagues freed per run per item, spec §11 test 4: a signal, not a gate),

@@ -33,6 +33,9 @@ func _split(sim, i: int, skip_id: int, flat_target: int) -> void:
 		# All splinters would be past the cap: one flat hit for their total (CoreSim.spawn_child).
 		sim.spawn_child(pm.depth[i], pm.pos[i], Vector2.RIGHT, dmg * _count, skip_id, flat_target)
 		return
+	if sim.projectiles_full():
+		sim.merge_children(_count, dmg * _count, pm.pos[i])
+		return
 	var v: Vector2 = pm.vel[i]
 	var dir := v.normalized() if v.length_squared() > 0.0001 else Vector2.RIGHT
 	for k in _count:

@@ -164,17 +164,22 @@ func add(p: Vector2, direction: Vector2, speed: float, dmg: float, range_px: flo
 
 
 ## Spec §5.4: above the cap, projectiles merge (more damage per projectile, not more of them).
-## The target is chosen round-robin over the live ones (never the one being hit), which is
-## deterministic. False when no projectile could take it.
+## The target is chosen round-robin over the 64 most recently added slots (never the one being
+## hit), scanning down to the next live one: deterministic, and O(1) in practice. A round-robin
+## over all slots had to step over every slot that died this tick (after a mass expiry, hundreds
+## per merge).
 func _merge(dmg: float) -> bool:
 	merges += 1
+	if count == 0:
+		return false
+	var j := count - 1 - (_merge_cursor % mini(count, 64))
+	_merge_cursor += 1
 	for tries in count:
-		var j := _merge_cursor % count
-		_merge_cursor += 1
 		if dead[j] == 0 and j != merge_exclude:
 			damage[j] = minf(damage[j] + dmg, MAX_DAMAGE)
 			flags[j] |= F_MERGED
 			return true
+		j = j - 1 if j > 0 else count - 1
 	return false
 
 

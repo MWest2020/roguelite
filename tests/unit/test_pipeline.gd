@@ -129,7 +129,7 @@ func test_merge_above_cap() -> void:
 		if s.proj.flags[i] & ProjectileManager.F_MERGED:
 			merged += 1
 	eq(sum, total, "no damage lost in merging")
-	eq(merged, 100, "100 projectiles carry the merged damage")
+	eq(merged, 64, "the merges spread over the 64 most recent projectiles")
 
 
 func test_bounce_off_walls() -> void:

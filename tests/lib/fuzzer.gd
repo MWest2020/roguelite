@@ -15,7 +15,9 @@ extends RefCounted
 ## is combined with every other, not only the ones the content uses).
 
 const ROOM_SECONDS := 60
-const FRAME_BUDGET_MS := 33.0
+## Spec §11: 33 ms. The CI runner is the reference machine; a slower host passes a scaled budget
+## (--frame-budget-ms, see docs/reference/tests.md).
+var frame_budget_ms := 33.0
 const WARMUP_TICKS := 30
 const SOFTLOCK_NO_DAMAGE_S := 30
 const SOFTLOCK_DOOR_S := 20
@@ -94,7 +96,7 @@ func run_case(r: int, recheck: bool = true) -> Dictionary:
 		sim.step(bot.move, bot.aim)
 		var ms := (Time.get_ticks_usec() - t0) / 1000.0
 		total += ms
-		if t >= WARMUP_TICKS and ms > FRAME_BUDGET_MS:
+		if t >= WARMUP_TICKS and ms > frame_budget_ms:
 			_slow.append(t)
 		if t >= WARMUP_TICKS and ms > worst:
 			worst = ms
@@ -132,7 +134,7 @@ func run_case(r: int, recheck: bool = true) -> Dictionary:
 	var res := _result(r, c, sim, "", worst, total / ticks)
 	res["rooms"] = rooms
 	res["slow_ticks"] = _slow
-	if worst > FRAME_BUDGET_MS and recheck:
+	if worst > frame_budget_ms and recheck:
 		var first_slow: PackedInt32Array = _slow.duplicate()
 		var again := run_case(r, false)
 		again["rechecked"] = true
@@ -142,7 +144,7 @@ func run_case(r: int, recheck: bool = true) -> Dictionary:
 			for f in first_slow:
 				if absi(t - f) <= 3:
 					again["ok"] = false
-					again["error"] = "frametime %.1f ms above %.0f ms at tick %d, again on re-run" % [worst, FRAME_BUDGET_MS, worst_tick]
+					again["error"] = "frametime %.1f ms above %.0f ms at tick %d, again on re-run" % [worst, frame_budget_ms, worst_tick]
 					return again
 		return again
 	return res

@@ -281,6 +281,25 @@ func spawn_child(parent_depth: int, p: Vector2, dir: Vector2, dmg: float, skip_i
 	return spawn_projectile(p, dir, dmg, parent_depth + 1, skip_id)
 
 
+## For modules that spawn many children at once (split, kill_burst): true when the 600 cap is
+## reached, so the caller can merge all of them with merge_children() in one step instead of
+## spawning each one only to merge it (a split storm at the cap made 7000 spawns in one tick).
+func projectiles_full() -> bool:
+	return proj.live >= ProjectileManager.MAX_ACTIVE
+
+
+## Merges `n` would-be children of total damage `dmg` into one live projectile (or flat damage
+## near `p` when none can take it). Counts as n spawns and n merges, and as one event.
+func merge_children(n: int, dmg: float, p: Vector2) -> void:
+	_count_event()
+	proj.spawned_total += n - 1
+	if proj.add(p, Vector2.RIGHT, 0.0, dmg, 0.0, 0) == -2:
+		var near := enemies.nearest(p, 64.0)
+		if near >= 0:
+			flat_damage(near, dmg)
+	proj.merges += n - 1
+
+
 func flat_damage(e: int, dmg: float) -> void:
 	damage_enemy(e, minf(dmg, ProjectileManager.MAX_DAMAGE), ProjectileManager.MAX_DEPTH)
 

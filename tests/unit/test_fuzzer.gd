@@ -12,6 +12,7 @@ const LONG_RUNS := 10000
 func test_synergy_fuzzer() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	var fz := SynergyFuzzer.new(pack.items, pack.enemy_defs())
+	fz.frame_budget_ms = float(arg_value("frame-budget-ms", "33"))
 	var runs := LONG_RUNS if has_flag("long") else int(arg_value("fuzz-runs", str(CI_RUNS)))
 	var first := 0
 	var last := runs
