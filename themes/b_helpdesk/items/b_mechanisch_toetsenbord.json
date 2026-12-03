@@ -1,0 +1,48 @@
+{
+  "id": "b_mechanisch_toetsenbord",
+  "theme": "B",
+  "name": "ITEM_B_MECHANISCH_TOETSENBORD_NAME",
+  "flavor": "ITEM_B_MECHANISCH_TOETSENBORD_FLAVOR",
+  "type": "passive",
+  "quality": 1,
+  "pools": [
+    "treasure",
+    "shop"
+  ],
+  "tags": [
+    "projectile",
+    "heavy"
+  ],
+  "stats": {
+    "damage": {
+      "mult": 1.6
+    },
+    "shotSpeed": {
+      "mult": 0.75
+    },
+    "fireRate": {
+      "mult": 0.8
+    }
+  },
+  "modules": [
+    {
+      "hook": "onHit",
+      "module": "knockback",
+      "params": {
+        "force": 10,
+        "forcePerStack": 4
+      }
+    }
+  ],
+  "visual": {
+    "projectileSprite": {
+      "skin": "projectiles/keyboard.png",
+      "fits": [
+        "bullet"
+      ],
+      "orient": "velocity",
+      "trail": null
+    }
+  },
+  "unlock": "default"
+}

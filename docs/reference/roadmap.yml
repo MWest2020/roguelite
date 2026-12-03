@@ -8,15 +8,15 @@
 # written in the first person, without issue numbers, names or client names.
 project: roguelite
 goal: "A top-down twin-stick roguelite with absurdly many items and synergies: one shared Core and two Theme Packs, the IT/cosmic-horror office first, the desert water drop after it."
-current: prep
+current: m1
 phases:
   - {id: prep, name: "Groundwork", summary: "the tools (agy, Godot 4 headless), the private repo with the spec, the rules and a tested skeleton, the work split between agy and the factory, and style frames for Theme B that Mark approves"}
   - id: m1
     name: "M1: Core prototype"
     summary: "movement, shooting, one room, the projectile pipeline with six hooks, ten test modules"
     done_means:
-      - {item: "Movement and shooting (4 or 8 directions) with keyboard, mouse and controller in one room", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#12-mijlpalen-en-acceptatiecriteria"}
-      - {item: "The projectile pipeline with the six hooks (onFire, shape, onFlight, onHit, onKill, onExpire) and ten test modules; modules also act on projectiles made by other modules, recursion capped at 3", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#51-projectiel-pijplijn"}
+      - {item: "Movement and shooting (4 or 8 directions) with keyboard, mouse and controller in one room", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/8"}
+      - {item: "The projectile pipeline with the six hooks (onFire, shape, onFlight, onHit, onKill, onExpire) and ten test modules; modules also act on projectiles made by other modules, recursion capped at 3", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/7"}
       - {item: "Ten random modules can be combined and the synergy fuzzer (headless, in CI) is green", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#tests-verplicht"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
@@ -25,6 +25,8 @@ phases:
       - {item: "Floor 1 (the Helpdesk) with every room type, 30 items, 10 enemies and 2 bosses, in the art of the approved style frames", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#12-mijlpalen-en-acceptatiecriteria"}
       - {item: "The power button (active, 6 charges) and Sanity in its basic form", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#9-theme-pack-b-have-you-tried-turning-it-off-and-on-again-16"}
       - {item: "A full run over one floor is playable from start to end, with seed sharing", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#12-mijlpalen-en-acceptatiecriteria"}
+      - {item: "Art pass at the finer 960x540 grid (decided in M1 after Mark's mail of 3 Dec 2026): characters, projectiles and enemy shots redrawn at about 1.5x their M1 size with more detail", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/style-guide-b.md#10-direction-a-in-production-the-grid"}
+      - {item: "Enemy abilities from Mark's mail of 3 Dec 2026: cable-tentacles at close range, black holes that pull shots and the player in, and Leeglicht (void-light, our own name for the dark light of the AI)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/style-guide-b.md#51-enemy-behaviour-and-abilities-m1-now-m2-and-later"}
   - id: m3
     name: "M3: Content for Theme B"
     summary: "5 floors, 200 items, sets, the Deal room, meta-progression"
@@ -54,6 +56,6 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "Voorwerk: gereedschap, repo en de stijl (pixel art gekozen)"
+  phase: "Kernprototype: de kern en de eerste kamer staan, de synergie-fuzzer volgt"
   next:
-    - "Het kernprototype: bewegen, schieten en de projectiel-pijplijn, met de nieuwe projectielsprites"
+    - "De synergie-fuzzer en de seed-regressie in CI, daarna de vertical slice (verdieping 1)"

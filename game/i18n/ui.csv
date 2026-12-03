@@ -1,0 +1,10 @@
+keys,en,nl
+UI_SEED,Seed %s,Seed %s
+UI_ROOM,Room %d,Kamer %d
+UI_FREED,Freed %d,Bevrijd %d
+UI_NEW_ITEM,New item: %s,Nieuw item: %s
+UI_DOWN,System down. Rebooting...,Systeem plat. Opnieuw opstarten...
+UI_HINT,WASD/left stick: move   arrows/right stick/mouse: shoot   I: item   R: new seed   F3: debug   F11: window,WASD/linkerstick: lopen   pijltjes/rechterstick/muis: schieten   I: item   R: nieuwe seed   F3: debug   F11: venster
+UI_DEBUG,projectiles %d  merged %d  flat %d  tick %.2f ms  fps %d,projectielen %d  samengevoegd %d  vlak %d  tick %.2f ms  fps %d
+UI_THEME_ERRORS,Theme data errors: %d (see log),Fouten in themadata: %d (zie log)
+UI_ITEM_COPIES,%s x%d,%s x%d

@@ -1,6 +1,6 @@
 ; Engine configuration file.
-; Godot 4 project skeleton only: no gameplay yet (M1 starts after the style frames and the
-; work-split in docs/explanation/agy-and-factory.md). Godot version pinned in .godot-version.
+; Godot version pinned in .godot-version. The game renders on a 960x540 grid scaled by whole
+; numbers (style guide §10: 2x = 1920x1080); the Core simulation runs one fixed tick per physics frame (60/s).
 
 config_version=5
 
@@ -8,8 +8,32 @@ config_version=5
 
 config/name="Roguelite"
 config/description="Twin-stick roguelite: one Core, two Theme Packs (docs/spec.md)."
-config/features=PackedStringArray("4.7")
+run/main_scene="res://game/main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=960
+window/size/viewport_height=540
+window/size/window_width_override=1920
+window/size/window_height_override=1080
+window/size/mode=3
+window/stretch/mode="viewport"
+window/stretch/scale_mode="integer"
+
+[internationalization]
+
+locale/fallback="en"
 
 [physics]
 
 common/physics_ticks_per_second=60
+common/max_physics_steps_per_frame=4
+
+[rendering]
+
+2d/snap/snap_2d_transforms_to_pixel=true
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+environment/defaults/default_clear_color=Color(0.0784, 0.0706, 0.1098, 1)

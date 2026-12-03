@@ -1,0 +1,29 @@
+{
+  "id": "b_reply_all",
+  "theme": "B",
+  "name": "ITEM_B_REPLY_ALL_NAME",
+  "flavor": "ITEM_B_REPLY_ALL_FLAVOR",
+  "type": "passive",
+  "quality": 3,
+  "pools": [
+    "treasure",
+    "boss"
+  ],
+  "tags": [
+    "projectile",
+    "chain",
+    "set:bureaucracy"
+  ],
+  "modules": [
+    {
+      "hook": "onHit",
+      "module": "chain",
+      "params": {
+        "count": 1,
+        "range": 110,
+        "damageMult": 0.7
+      }
+    }
+  ],
+  "unlock": "default"
+}

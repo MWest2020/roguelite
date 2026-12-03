@@ -1,0 +1,37 @@
+{
+  "id": "b_recursief_ticket",
+  "theme": "B",
+  "name": "ITEM_B_RECURSIEF_TICKET_NAME",
+  "flavor": "ITEM_B_RECURSIEF_TICKET_FLAVOR",
+  "type": "passive",
+  "quality": 3,
+  "pools": [
+    "treasure",
+    "secret"
+  ],
+  "tags": [
+    "projectile",
+    "split",
+    "set:bureaucracy"
+  ],
+  "stats": {
+    "damage": {
+      "mult": 0.85
+    }
+  },
+  "modules": [
+    {
+      "hook": "onHit",
+      "module": "split",
+      "params": {
+        "count": 2,
+        "angle": 40,
+        "damageMult": 0.5
+      }
+    }
+  ],
+  "visual": {
+    "projectileTint": "#7fd1ff"
+  },
+  "unlock": "default"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "b_glasvezel",
+  "theme": "B",
+  "name": "ITEM_B_GLASVEZEL_NAME",
+  "flavor": "ITEM_B_GLASVEZEL_FLAVOR",
+  "type": "passive",
+  "quality": 1,
+  "pools": [
+    "treasure",
+    "shop"
+  ],
+  "tags": [
+    "projectile",
+    "speed",
+    "set:cloud"
+  ],
+  "stats": {
+    "range": {
+      "mult": 1.15
+    }
+  },
+  "modules": [
+    {
+      "hook": "onFlight",
+      "module": "accelerate",
+      "params": {
+        "rate": 1.5,
+        "maxMult": 2.5
+      }
+    }
+  ],
+  "unlock": "default"
+}

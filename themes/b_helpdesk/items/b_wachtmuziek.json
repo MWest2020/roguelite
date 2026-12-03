@@ -1,0 +1,28 @@
+{
+  "id": "b_wachtmuziek",
+  "theme": "B",
+  "name": "ITEM_B_WACHTMUZIEK_NAME",
+  "flavor": "ITEM_B_WACHTMUZIEK_FLAVOR",
+  "type": "passive",
+  "quality": 1,
+  "pools": [
+    "treasure",
+    "shop"
+  ],
+  "tags": [
+    "projectile",
+    "status:slow"
+  ],
+  "modules": [
+    {
+      "hook": "onHit",
+      "module": "status",
+      "params": {
+        "status": "slow",
+        "chance": 1.0,
+        "duration": 2.0
+      }
+    }
+  ],
+  "unlock": "default"
+}

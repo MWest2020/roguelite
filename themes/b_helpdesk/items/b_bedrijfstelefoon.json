@@ -1,0 +1,38 @@
+{
+  "id": "b_bedrijfstelefoon",
+  "theme": "B",
+  "name": "ITEM_B_BEDRIJFSTELEFOON_NAME",
+  "flavor": "ITEM_B_BEDRIJFSTELEFOON_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "shop"
+  ],
+  "tags": [
+    "projectile",
+    "bounce"
+  ],
+  "modules": [
+    {
+      "hook": "onHit",
+      "module": "bounce",
+      "params": {
+        "count": 2,
+        "countPerStack": 1
+      }
+    }
+  ],
+  "visual": {
+    "projectileSprite": {
+      "skin": "projectiles/phone.png",
+      "fits": [
+        "bullet",
+        "boomerang"
+      ],
+      "orient": "tumble",
+      "trail": null
+    }
+  },
+  "unlock": "default"
+}

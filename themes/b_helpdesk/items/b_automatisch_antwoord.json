@@ -1,0 +1,28 @@
+{
+  "id": "b_automatisch_antwoord",
+  "theme": "B",
+  "name": "ITEM_B_AUTOMATISCH_ANTWOORD_NAME",
+  "flavor": "ITEM_B_AUTOMATISCH_ANTWOORD_FLAVOR",
+  "type": "passive",
+  "quality": 3,
+  "pools": [
+    "treasure",
+    "secret"
+  ],
+  "tags": [
+    "projectile",
+    "on_kill"
+  ],
+  "modules": [
+    {
+      "hook": "onKill",
+      "module": "kill_burst",
+      "params": {
+        "count": 4,
+        "countPerStack": 2,
+        "damageMult": 0.5
+      }
+    }
+  ],
+  "unlock": "default"
+}

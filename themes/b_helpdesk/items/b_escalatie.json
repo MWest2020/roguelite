@@ -1,0 +1,28 @@
+{
+  "id": "b_escalatie",
+  "theme": "B",
+  "name": "ITEM_B_ESCALATIE_NAME",
+  "flavor": "ITEM_B_ESCALATIE_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "challenge"
+  ],
+  "tags": [
+    "projectile",
+    "explosion"
+  ],
+  "modules": [
+    {
+      "hook": "onExpire",
+      "module": "explode",
+      "params": {
+        "radius": 30,
+        "radiusPerStack": 8,
+        "damageMult": 1.0
+      }
+    }
+  ],
+  "unlock": "default"
+}
