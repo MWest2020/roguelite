@@ -47,7 +47,7 @@ done_means:
   - {item: "Godot 4.7.2-stable headless on the agent host (official binary, SHA512 checked); export templates (1.3 GB) not downloaded yet", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/agy-and-factory.md#5-tools-on-the-agent-host"}
   - {item: "Private repo with the spec verbatim, AGENTS.md with the hard rules, this roadmap, the work-split proposal and a Godot 4 skeleton whose headless test runs in CI", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/2"}
   - {item: "The key for agy and the image model from Mark: a Gemini API key from AI Studio with billing and a spend cap", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/1"}
-  - {item: "Style guide for Theme B (palette, readability rules, characters per floor, UI, typography, don'ts, prompt rules) in docs/explanation/", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/style-guide-b.md"}
+  - {item: "Style guide for Theme B drafted (palette, readability rules, characters per floor, UI, typography, don'ts, prompt rules); Mark approves it with the style frames", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/style-guide-b.md"}
   - {item: "Style frames for Theme B (the Helpdesk) in three directions, ready for Mark's choice", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/art/style-frames/README.md"}
   - {item: "Style frames for Theme B approved by Mark: one direction chosen out of three (or a mix)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/art/style-frames/contact-sheet.png"}
 nl:

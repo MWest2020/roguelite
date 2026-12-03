@@ -55,7 +55,9 @@ Sanity.
 
 ## 3. Readability rules (spec §2.4, §11; quality bar line 1)
 
-These are hard rules. A frame or asset that breaks one is rejected before Mark sees it.
+These are hard rules for production: from M2 on, an asset that breaks one is rejected before Mark
+sees it. The exploration frames in `art/style-frames/` were made to compare directions and break
+rules 2, 4 and 5 in places; their README lists where, and those findings shaped these rules.
 
 1. **The player's hitbox is always drawn** by the engine on top of everything: a white core with
    an `ink` ring (4x4 game pixels in a pixel-art direction, a 12 px dot with a 22 px ring
@@ -66,10 +68,10 @@ These are hard rules. A frame or asset that breaks one is rejected before Mark s
 
    | Shape | Family (first assignment, M2 may refine) |
    |---|---|
-   | filled circle with a white core | basic shot (De Klant, swarms) |
-   | diamond | tickets and requests (De Klant Met Een Verzoek, Recruiter) |
-   | triangle / arrowhead | aimed shots (De Stagiair's paper planes, Consultant) |
-   | spiky star | bursts and explosions (Stakeholder, `rm -rf`) |
+   | filled circle with a white core | basic shot (De Klant, Onbeantwoorde Teams-meldingen) |
+   | diamond | tickets and requests (De Klant Met Een Verzoek, De Recruiter) |
+   | triangle / arrowhead | aimed shots (De Stagiair's paper planes, De Consultant) |
+   | spiky star | bursts and explosions (De Stakeholder, `rm -rf`) |
    | hollow ring that expands | waves and auras (De Scrum Master's stand-up) |
    | flat floor zone with a countdown ring | telegraphs (De Projectmanager's deadline zones) |
 
@@ -86,8 +88,10 @@ These are hard rules. A frame or asset that breaks one is rejected before Mark s
    and distortion can be damped or switched off (accessibility option, spec §11); with them off,
    the frame must still carry the mood through colour and light.
 6. **Silhouette first.** Every enemy is recognisable as a black silhouette: De Klant hunches and
-   points, De Projectmanager is tall and upright with a clipboard, De Scrum Master is round with
-   one hand raised, De Stagiair is small and mid-stride with a cup.
+   points, De Projectmanager is tall and upright with a clipboard, De Scrum Master wears a hoodie
+   and holds up one hand and a fan of sticky notes, De Stagiair is small and mid-stride with a cup.
+   The anchor is a pose and a prop, never a body type. A character keeps the same look on every
+   sheet and in every room.
 7. **Telegraphs** (deadline zones, stand-up rings) are floor-level, `danger-zone` magenta at low
    opacity with a crisp edge, and always show their timer as a shrinking or filling ring, not as
    a number.
@@ -114,9 +118,10 @@ The HUD lives in a top band (about 30 px at 640x360) and is drawn by Godot from 
 CSVs, never baked into images (spec §11). Mock values in the style frames are placeholders.
 
 - **Uptime (health):** a row of segment bars like a status monitor. Up segments are filled
-  `uptime-on`; down segments are dark and hollow, so the state reads without colour.
-- **Firewall (shield):** shield shapes with a brick line (a firewall is a wall), `firewall` blue,
-  to the right of the uptime bars.
+  `uptime-on` with a light edge; down segments are dark (and hollow where the size allows), so the
+  state reads by value, not only by colour.
+- **Firewall (shield):** shield shapes, `firewall` blue, to the right of the uptime bars; at sizes
+  where it stays legible, a brick line (a firewall is a wall).
 - **Active item:** a slot with the item icon (the Aan/uit-knop shows the power symbol) and its
   charges as six small pips beside it.
 - **Pickups:** coffee vouchers (a coffee bean), password post-its (keys), `rm -rf` floppies

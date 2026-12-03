@@ -23,20 +23,24 @@ our tests and reviews already work.
   models directly.
 - **"Plugins"** in Mark's mail most likely means Antigravity plugins (`agy plugin install ...`,
   from the official and partner marketplaces, or a GitHub URL). Community plugins and skills for
-  "Nano Banana" image generation exist; we do not need them, because the Gemini API makes images
-  directly and we keep that step in our own small, reviewed script.
-- **Installed** on the agent host: `~/.local/bin/agy`, version 1.5.22, by Google's installer
-  (SHA512 checked by the installer). It updates itself.
+  "Nano Banana" image generation exist; we do not need them: agy has a native `generate_image`
+  tool, and every step after generation (cut-out, text, compositing) is our own reviewed script
+  (`art/style-frames/compose.py` for the frames, `tools/` from M2).
+- **Installed** on the agent host: version 1.5.22 by Google's installer (SHA512 checked by the
+  installer) at `~/.local/opt/agy/agy`, called through the keyring wrapper `~/.local/bin/agy`
+  (see the sign-in table). It updates itself; an update that reinstalls `~/.local/bin/agy`
+  needs the wrapper put back.
 
 ### Sign-in on a headless host
 
 | Way | Billed to | Works here? |
 |---|---|---|
 | Gemini API key (`GEMINI_API_KEY` plus `"modelProvider": "gemini"` in `~/.gemini/antigravity-cli/settings.json`) | the AI Studio project's billing (pay per use) | **yes**; meant for headless and CI |
-| Google sign-in (OAuth, Mark's AI Pro/Ultra subscription) | the subscription quota | **not yet**: agy keeps the session in the OS keyring (Secret Service over D-Bus); this LXC has no keyring daemon and we have no root to install one. Over SSH the flow is "open this URL, paste the code back", so it cannot be a token Mark mails once |
+| Google sign-in (OAuth, Mark's AI Pro/Ultra subscription) | the subscription quota | **yes, since 3 December 2026**: agy keeps the session in the OS keyring (Secret Service over D-Bus); a wrapper at `~/.local/bin/agy` starts a D-Bus session with an unlocked user-space gnome-keyring, so the Ultra login works headless. The quota refreshes every few hours |
 | Application Default Credentials (`gcloud`, `AGY_ADC_AUTH=true`) | a Google Cloud project | possible, but needs gcloud and a Cloud project; no gain over the API key |
 
-**Proposal: an API key.** It is the only way that works headless today, it is a single value
+**Now in use: the Ultra sign-in**; the style frames were made with it. The original proposal
+(2 December) was an API key: it was the only way that worked headless then, it is a single value
 Mark can send, and the same key drives the image model. The subscription (Ultra) does not cover
 API-key use; Google says there is no bring-your-own-key on the subscription either. If Mark
 wants the subscription quota instead, someone with root installs `gnome-keyring` and
@@ -137,8 +141,9 @@ go through the factory review unless Mark asks to see them.
 
 ## 6. Open decisions for Mark
 
-1. The key (issue #1). Default: a Gemini API key from AI Studio with billing and a €25 monthly
-   spend cap; until it arrives we write the style guide and wait with the frames.
+1. The key (issue #1). Overtaken: agy runs on Mark's Ultra sign-in since 3 December 2026 and the
+   style frames were made with it. An API key is only needed if production volume outgrows the
+   Ultra quota; Mark can close the issue or keep it for that case.
 2. The art direction: decided by the style frames, and only by Mark. Default while he has not
    chosen: no art production; the factory starts M1 (the Core prototype) with placeholder shapes,
    which needs no art. Our recommendation among the frames will be stated in the mail that

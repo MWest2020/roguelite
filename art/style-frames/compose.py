@@ -54,6 +54,8 @@ def F(direction, role, size):
     if direction == "a":
         # a terminal pixel face: clean euro sign, exact letters, fits the helpdesk
         return font("VT323-Regular.ttf", round(size * 1.35))
+    if role == "mono":  # the tabular face for numbers and codes (B and C)
+        return font("IBMPlexMono-Bold.ttf", size)
     if direction == "b":
         return font("Fredoka%5Bwdth,wght%5D.ttf", size, 650 if role == "bold" else 500)
     if role == "mono":
@@ -71,12 +73,13 @@ def pixel_snap(im, factor=4, colors=64):
     return small.resize((w // factor * factor, h // factor * factor), Image.Resampling.NEAREST)
 
 
-def crt(im, seed=7, slices=5, top=0, avoid=(), ranges=None):
+def crt(im, seed=7, slices=5, top=0, avoid=(), ranges=None, keep=()):
     """Direction C: scanlines, chromatic offset, a few displaced glitch slices.
 
     In the game this is a shader with an accessibility switch (spec section 11)."""
     rnd = random.Random(seed)
     im = im.convert("RGB")
+    orig = im.copy()
     r, g, b = im.split()
     r = ImageChops.offset(r, 2, 0)
     b = ImageChops.offset(b, -2, 0)
@@ -105,7 +108,12 @@ def crt(im, seed=7, slices=5, top=0, avoid=(), ranges=None):
     dv = ImageDraw.Draw(vig)
     dv.rectangle([0, 0, w, h], outline=90, width=18)
     vig = vig.filter(ImageFilter.GaussianBlur(40))
-    return Image.composite(dark, im, vig)
+    im = Image.composite(dark, im, vig)
+    # keep: boxes that stay clean (HUD, the player and hitbox); in the engine the whole
+    # CRT/glitch pass runs on the world layer only, so bullets stay clean as well
+    for box in keep:
+        im.paste(orig.crop(box), box[:2])
+    return im
 
 
 # ---------------------------------------------------------------- HUD pieces
@@ -260,10 +268,11 @@ def hitbox(im, cx, cy, direction):
     """The engine always draws the player's hitbox: a white core with a dark ring."""
     d = ImageDraw.Draw(im)
     if direction == "a":
-        # 4x4 game pixels on the grid
+        # a 4x4 game-pixel white core, a 1 game-pixel ink ring and an orange ring, on the grid
         cx, cy = cx // 4 * 4, cy // 4 * 4
-        d.rectangle([cx - 8, cy - 8, cx + 7, cy + 7], fill=INK)
-        d.rectangle([cx - 4, cy - 4, cx + 3, cy + 3], fill=(255, 255, 255))
+        d.rectangle([cx - 20, cy - 20, cx + 19, cy + 19], outline=ORANGE, width=4)
+        d.rectangle([cx - 12, cy - 12, cx + 11, cy + 11], fill=INK)
+        d.rectangle([cx - 8, cy - 8, cx + 7, cy + 7], fill=(255, 255, 255))
         return
     d.ellipse([cx - 11, cy - 11, cx + 11, cy + 11], fill=INK)
     d.ellipse([cx - 6, cy - 6, cx + 6, cy + 6], fill=(255, 255, 255))
@@ -279,7 +288,9 @@ def gameplay(direction, src="gameplay", player=None):
     if direction == "c":
         # glitch slices stay on the walls: they must never cut through the player or enemy
         # projectiles (in the engine the glitch pass skips the bullet and player layers)
-        im = crt(im, seed=11, top=HUD_H, avoid=(PLAYER["c"][1],), slices=4, ranges=[(80, 215), (730, 755)])
+        px_, py_ = PLAYER["c"]
+        im = crt(im, seed=11, top=HUD_H, avoid=(py_,), slices=4, ranges=[(80, 215), (730, 755)],
+                 keep=((0, 0, im.size[0], HUD_H), (px_ - 40, py_ - 40, px_ + 40, py_ + 40)))
     return im
 
 
@@ -375,8 +386,14 @@ def items_sheet(direction):
     return sheet, icons
 
 
+# generated text that slipped through (rule: no text in generated art): clone sleeve over it
+RETOUCH = {"b-lineup": [((640, 262, 664, 278), (0, 16))]}
+
+
 def lineup_sheet(direction, kind="lineup", names=ENEMIES, n=4):
     im = Image.open(GEN / f"{direction}-{kind}.jpg").convert("RGB")
+    for (x0, y0, x1, y1), (dx, dy) in RETOUCH.get(f"{direction}-{kind}", []):
+        im.paste(im.crop((x0 + dx, y0 + dy, x1 + dx, y1 + dy)), (x0, y0))
     boxes = blobs_x(im, n)
     if direction == "a":
         im = pixel_snap(im)
@@ -402,10 +419,16 @@ def death_screen(direction, game, icons):
     x1, y1 = x0 + dw, y0 + dh
     title_h = 52
     if direction == "a":
+        # continuous printer paper with tractor-feed holes: the Helpdesk's printers report the death
         d.rectangle([x0 + 8, y0 + 8, x1 + 8, y1 + 8], fill=INK)
-        d.rectangle([x0, y0, x1, y1], fill=(200, 204, 214), outline=INK, width=4)
-        d.rectangle([x0 + 4, y0 + 4, x1 - 4, y0 + title_h], fill=(46, 58, 140))
-        tcol, body = PAPER, INK
+        d.rectangle([x0, y0, x1, y1], fill=PAPER, outline=INK, width=4)
+        for yy in range(y0 + title_h + 20, y1 - 10, 28):
+            for xx in (x0 + 10, x1 - 22):
+                d.rectangle([xx, yy, xx + 11, yy + 11], fill=NIGHT)
+        d.line([(x0 + 32, y0 + title_h), (x0 + 32, y1)], fill=(200, 196, 184), width=4)
+        d.line([(x1 - 32, y0 + title_h), (x1 - 32, y1)], fill=(200, 196, 184), width=4)
+        d.rectangle([x0 + 4, y0 + 4, x1 - 4, y0 + title_h], fill=INK)
+        tcol, body = ORANGE, INK
     elif direction == "b":
         d.rounded_rectangle([x0 + 10, y0 + 12, x1 + 10, y1 + 12], radius=22, fill=INK)
         d.rounded_rectangle([x0, y0, x1, y1], radius=22, fill=PAPER, outline=INK, width=6)
@@ -419,9 +442,9 @@ def death_screen(direction, game, icons):
         d.rectangle([x0, y0, x0 + 8, y1], fill=GLITCH_R)
         tcol, body = PAPER, PAPER
     ft = F(direction, "bold", 26 if direction != "a" else 24)
-    fb = F(direction, "mono" if direction == "c" else "bold", 30 if direction != "a" else 28)
+    fb = F(direction, "mono" if direction != "a" else "bold", 30 if direction != "a" else 28)
     fr = F(direction, "regular", 22 if direction != "a" else 20)
-    fm = F(direction, "mono" if direction == "c" else "regular", 22 if direction != "a" else 20)
+    fm = F(direction, "mono" if direction != "a" else "regular", 22 if direction != "a" else 20)
     text(d, (x0 + 26, y0 + 13), "C.T.H.U.L.H.U. — Systeemfout", ft, tcol,
          stroke=2 if direction == "b" else 0)
     # close button
@@ -468,9 +491,7 @@ def death_screen(direction, game, icons):
         if direction == "b":
             d.rounded_rectangle([bx0, by, bx, by + 48], radius=12, fill=UP_ON if i == 1 else (220, 214, 200), outline=INK, width=4)
         elif direction == "a":
-            d.rectangle([bx0, by, bx, by + 48], fill=(220, 222, 230), outline=INK, width=3)
-            if i == 1:
-                d.rectangle([bx0 + 5, by + 5, bx - 5, by + 43], outline=INK, width=1)
+            d.rectangle([bx0, by, bx, by + 48], fill=ORANGE if i == 1 else PAPER, outline=INK, width=4)
         else:
             d.rectangle([bx0, by, bx, by + 48], fill=None, outline=GLITCH_C if i == 1 else (120, 130, 150), width=2)
         text(d, ((bx0 + bx) // 2, by + 11), b, fr, INK if direction != "c" else PAPER, anchor="ma")
