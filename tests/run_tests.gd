@@ -1,22 +1,72 @@
 extends SceneTree
-## Skeleton test runner: `godot --headless --path . --script res://tests/run_tests.gd`.
-## Exits 0 when every test passes, 1 otherwise, and prints "TESTS PASSED n/n" on success.
-## M1 replaces this with GUT or gdUnit4 (spec §11); the architecture guard below stays.
+## Test runner: `godot --headless --path . --script res://tests/run_tests.gd [-- flags]`.
+## Runs every `test_*` method of every res://tests/unit/test_*.gd module (alphabetical, then in
+## declaration order). Exits 0 when all pass and prints "TESTS PASSED n/n"; 1 otherwise.
+## Flags after `--`: --only=<module substring>, --long (synergy fuzzer: 10 000 runs),
+## --fuzz-runs=N, --update-golden (rewrite the seed-regression goldens).
 
-## The packs the spec requires; any other folder under res://themes/ is checked too.
-const REQUIRED_THEMES := ["b_helpdesk", "a_druppel"]
-const CODE_EXTENSIONS := ["gd", "tscn", "tres", "json", "cfg", "gdshader"]
+const UNIT_DIR := "res://tests/unit"
 
 var _passed := 0
 var _failed := 0
+var _errors := ErrorCounter.new()
+
+
+## GDScript has no exceptions: a script error aborts the function and returns. The runner
+## counts every engine and script error while a test runs and fails the test when any occurred.
+class ErrorCounter:
+	extends Logger
+	var count := 0
+	var last := ""
+	var _mutex := Mutex.new()
+
+	func _log_error(function: String, file: String, line: int, code: String, rationale: String,
+			_editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_WARNING:
+			return
+		_mutex.lock()
+		count += 1
+		last = "%s (%s:%d %s)" % [rationale if not rationale.is_empty() else code, file, line, function]
+		_mutex.unlock()
 
 
 func _initialize() -> void:
-	_run("engine is Godot 4", _test_engine_is_godot_4)
-	_run("every theme pack has a valid theme.json", _test_theme_packs_present)
-	_run("the Core knows no themes", _test_core_knows_no_themes)
+	_main.call_deferred()
+
+
+func _main() -> void:
+	OS.add_logger(_errors)
+	var args := OS.get_cmdline_user_args()
+	var only := ""
+	for a in args:
+		if a.begins_with("--only="):
+			only = a.substr(7)
+	var t0 := Time.get_ticks_msec()
+	for path in _modules():
+		if not only.is_empty() and not path.contains(only):
+			continue
+		var before := _errors.count
+		var script: GDScript = load(path)
+		if script == null or not script.can_instantiate() or _errors.count != before:
+			_report(path.get_file(), ["the script does not load: %s" % _errors.last])
+			continue
+		var inst: TestCase = script.new()
+		inst.args = args
+		inst.tree = self
+		for m in script.get_script_method_list():
+			var mname: String = m["name"]
+			if not mname.begins_with("test_"):
+				continue
+			inst.failures.clear()
+			var t := Time.get_ticks_msec()
+			var errors_before := _errors.count
+			await inst.call(mname)
+			if _errors.count != errors_before:
+				inst.failures.append("%d engine/script error(s), last: %s" % [_errors.count - errors_before, _errors.last])
+			_report("%s %s (%d ms)" % [path.get_file().get_basename(), mname, Time.get_ticks_msec() - t], inst.failures)
 	var total := _passed + _failed
-	if _failed == 0:
+	print("elapsed %.1f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
+	if _failed == 0 and total > 0:
 		print("TESTS PASSED %d/%d" % [_passed, total])
 		quit(0)
 	else:
@@ -24,71 +74,26 @@ func _initialize() -> void:
 		quit(1)
 
 
-func _run(name: String, test: Callable) -> void:
-	var error: String = test.call()
-	if error.is_empty():
+func _report(test_name: String, failures: Array) -> void:
+	if failures.is_empty():
 		_passed += 1
-		print("ok   - %s" % name)
+		print("ok   - %s" % test_name)
 	else:
 		_failed += 1
-		printerr("FAIL - %s: %s" % [name, error])
+		printerr("FAIL - %s" % test_name)
+		for f in failures.slice(0, 20):
+			printerr("       %s" % f)
+		if failures.size() > 20:
+			printerr("       ... %d more" % (failures.size() - 20))
 
 
-func _test_engine_is_godot_4() -> String:
-	var major: int = Engine.get_version_info().major
-	return "" if major == 4 else "major version is %d" % major
-
-
-func _test_theme_packs_present() -> String:
-	var themes := _theme_dirs()
-	for theme in REQUIRED_THEMES:
-		if theme not in themes:
-			return "res://themes/%s/ is missing" % theme
-	for theme in themes:
-		var path := "res://themes/%s/theme.json" % theme
-		if not FileAccess.file_exists(path):
-			return "%s is missing" % path
-		var data = JSON.parse_string(FileAccess.get_file_as_string(path))
-		if typeof(data) != TYPE_DICTIONARY:
-			return "%s is not a JSON object" % path
-		for key in ["id", "name", "rating"]:
-			if not data.has(key):
-				return "%s has no \"%s\"" % [path, key]
-		if data["id"] != theme:
-			return "%s has id \"%s\"" % [path, data["id"]]
-	return ""
-
-
-## Spec §7: "De Core weet niets van thema's." No file under res://core may name a theme
-## folder or load anything from res://themes/.
-func _test_core_knows_no_themes() -> String:
-	var needles: Array[String] = ["themes/"]
-	needles.append_array(_theme_dirs())
-	for file in _files_under("res://core"):
-		if file.get_extension() not in CODE_EXTENSIONS:
-			continue
-		var text := FileAccess.get_file_as_string(file)
-		for needle in needles:
-			if text.contains(needle):
-				return "%s mentions \"%s\"" % [file, needle]
-	return ""
-
-
-func _theme_dirs() -> Array[String]:
-	var dirs: Array[String] = []
-	var dir := DirAccess.open("res://themes")
-	if dir != null:
-		dirs.assign(dir.get_directories())
-	return dirs
-
-
-func _files_under(dir_path: String) -> Array[String]:
-	var found: Array[String] = []
-	var dir := DirAccess.open(dir_path)
+func _modules() -> Array[String]:
+	var out: Array[String] = []
+	var dir := DirAccess.open(UNIT_DIR)
 	if dir == null:
-		return found
-	for file in dir.get_files():
-		found.append(dir_path.path_join(file))
-	for sub in dir.get_directories():
-		found.append_array(_files_under(dir_path.path_join(sub)))
-	return found
+		return out
+	for f in dir.get_files():
+		if f.begins_with("test_") and f.ends_with(".gd"):
+			out.append(UNIT_DIR.path_join(f))
+	out.sort()
+	return out

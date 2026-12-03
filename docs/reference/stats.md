@@ -1,0 +1,33 @@
+# Stats: the fixed computation order
+
+Spec §4: stats are `(base + flat) × mult`, in a fixed, documented order, so stacking is
+predictable. Implemented in `core/stats.gd` (`StatBlock`), tested in `tests/unit/test_stats.gd`.
+
+## Order
+
+1. **base**: the character's base value (until characters exist in M2, the table below).
+2. **+ flat**: the sum of every carried item's `stats.<stat>.flat`, one term per copy.
+3. **× mult**: the product of every carried item's `stats.<stat>.mult`, one factor per copy.
+4. **limits**: floors that keep the simulation meaningful, the fire-rate soft cap and the
+   move-speed hard cap. Damage has no cap (spec §2.3: overpowered is a feature).
+
+Flat always comes before mult, whatever the pickup order: base damage 3.5, an item with `mult 2`
+picked up before an item with `flat 1` gives (3.5 + 1) × 2 = 9.
+
+NaN is never clamped away: a NaN stat is a bug and the synergy fuzzer must see it.
+
+## Stats, base values and limits
+
+| Stat (JSON key) | Base | Unit | Floor | Cap |
+|---|---|---|---|---|
+| `health` | 6 | half units (uptime segments) | 1 | 48 (stability) |
+| `shield` | 0 | half units (firewall) | 0 | none |
+| `damage` | 3.5 | per projectile | 0.1 | none |
+| `fireRate` | 2.5 | shots per second | 0.25 | soft: above 8, `8 + sqrt(v - 8)` |
+| `range` | 280 | game pixels (960x540 grid) | 60 | 2000 (stability) |
+| `shotSpeed` | 1.0 | × 240 px/s | 0.3 | 4.0 (tunnelling at the fixed tick) |
+| `moveSpeed` | 1.0 | × 125 px/s | 0.3 | 2.0 hard cap (readability, spec §4) |
+| `luck` | 0 | +2 % per point on "chance" effects | -10 | none |
+| `themeStat` | 100 | the theme's stat (Sanity, Heat), 0-100 | 0 | 100 |
+
+Module-spawned projectiles (splinters, chain jumps, kill bursts) fly 60 % of the range.

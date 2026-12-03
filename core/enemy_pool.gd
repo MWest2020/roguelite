@@ -1,0 +1,200 @@
+class_name EnemyPool
+extends RefCounted
+## The enemies in the room, as parallel arrays, plus a uniform grid for the projectile shape
+## queries. Enemy types are data handed in by the caller (the theme): the Core knows only the
+## behaviours below, never a name or a sprite.
+##
+## Enemy type fields: behaviour (chase | ranged), hp, speed (px/s), radius, contactDamage (half
+## units), keepDistance (ranged), shot {shape, interval, speed, count, spread} or absent.
+
+const MAX := 64
+const CELL := 32
+## Cells over the 960x540 screen.
+const GRID_W := 30
+const GRID_H := 17
+## Largest enemy radius the grid query allows for.
+const MAX_RADIUS := 18.0
+
+const B_CHASE := 0
+const B_RANGED := 1
+
+var count := 0
+var next_id := 1
+var id := PackedInt32Array()
+var type := PackedInt32Array()
+var behaviour := PackedInt32Array()
+var pos := PackedVector2Array()
+var hp := PackedFloat32Array()
+var max_hp := PackedFloat32Array()
+var radius := PackedFloat32Array()
+var speed := PackedFloat32Array()
+var shot_cd := PackedFloat32Array()
+var stun := PackedFloat32Array()
+var alive := PackedByteArray()
+## Last tick this enemy took damage (softlock detection, hit flash).
+var hurt_tick := PackedInt32Array()
+## Damage-taken multiplier from statuses (freeze), kept up to date by CoreSim.
+var taken_mult := PackedFloat32Array()
+## status[k * MAX + e] = seconds left of status k on enemy slot e.
+var status := PackedFloat32Array()
+var status_count := 0
+
+## Enemy id -> slot, rebuilt on add and compact.
+var slot_by_id := {}
+
+var grid_head := PackedInt32Array()
+var grid_next := PackedInt32Array()
+
+
+func _init(statuses: int) -> void:
+	status_count = statuses
+	id.resize(MAX)
+	type.resize(MAX)
+	behaviour.resize(MAX)
+	pos.resize(MAX)
+	hp.resize(MAX)
+	max_hp.resize(MAX)
+	radius.resize(MAX)
+	speed.resize(MAX)
+	shot_cd.resize(MAX)
+	stun.resize(MAX)
+	alive.resize(MAX)
+	hurt_tick.resize(MAX)
+	taken_mult.resize(MAX)
+	status.resize(MAX * maxi(statuses, 1))
+	grid_head.resize(GRID_W * GRID_H)
+	grid_next.resize(MAX)
+
+
+func clear() -> void:
+	count = 0
+	slot_by_id.clear()
+
+
+func add(def: Dictionary, type_index: int, p: Vector2, shot_phase: float) -> int:
+	if count >= MAX:
+		return -1
+	var e := count
+	count += 1
+	id[e] = next_id
+	slot_by_id[next_id] = e
+	next_id += 1
+	type[e] = type_index
+	behaviour[e] = B_RANGED if def.get("behaviour", "chase") == "ranged" else B_CHASE
+	pos[e] = p
+	hp[e] = float(def.get("hp", 10.0))
+	max_hp[e] = hp[e]
+	radius[e] = minf(float(def.get("radius", 10.0)), MAX_RADIUS)
+	speed[e] = float(def.get("speed", 40.0))
+	var shot: Dictionary = def.get("shot", {})
+	shot_cd[e] = float(shot.get("interval", 2.0)) * (0.5 + shot_phase)
+	stun[e] = 0.0
+	alive[e] = 1
+	hurt_tick[e] = -1
+	taken_mult[e] = 1.0
+	for k in status_count:
+		status[k * MAX + e] = 0.0
+	return e
+
+
+func alive_count() -> int:
+	var n := 0
+	for e in count:
+		n += alive[e]
+	return n
+
+
+## The slot of a live enemy by id, or -1.
+func slot_of(enemy_id: int) -> int:
+	var e: int = slot_by_id.get(enemy_id, -1)
+	return e if e >= 0 and alive[e] != 0 else -1
+
+
+## Removes defeated enemies, keeping order. Status columns move with their enemy.
+func compact() -> void:
+	var w := 0
+	for r in count:
+		if alive[r] == 0:
+			continue
+		if w != r:
+			id[w] = id[r]
+			type[w] = type[r]
+			behaviour[w] = behaviour[r]
+			pos[w] = pos[r]
+			hp[w] = hp[r]
+			max_hp[w] = max_hp[r]
+			radius[w] = radius[r]
+			speed[w] = speed[r]
+			shot_cd[w] = shot_cd[r]
+			stun[w] = stun[r]
+			alive[w] = 1
+			hurt_tick[w] = hurt_tick[r]
+			taken_mult[w] = taken_mult[r]
+			for k in status_count:
+				status[k * MAX + w] = status[k * MAX + r]
+		w += 1
+	count = w
+	slot_by_id.clear()
+	for e in count:
+		slot_by_id[id[e]] = e
+
+
+func build_grid() -> void:
+	grid_head.fill(-1)
+	for e in count:
+		if alive[e] == 0:
+			continue
+		var c := _cell(pos[e])
+		grid_next[e] = grid_head[c]
+		grid_head[c] = e
+
+
+func _cell(p: Vector2) -> int:
+	var cx := clampi(int(p.x) / CELL, 0, GRID_W - 1)
+	var cy := clampi(int(p.y) / CELL, 0, GRID_H - 1)
+	return cy * GRID_W + cx
+
+
+## Appends to `out` the slots of live enemies whose circle may touch the box [lo, hi].
+func query_box(lo: Vector2, hi: Vector2, out: PackedInt32Array) -> void:
+	out.clear()
+	var x0 := clampi(int(lo.x - MAX_RADIUS) / CELL, 0, GRID_W - 1)
+	var x1 := clampi(int(hi.x + MAX_RADIUS) / CELL, 0, GRID_W - 1)
+	var y0 := clampi(int(lo.y - MAX_RADIUS) / CELL, 0, GRID_H - 1)
+	var y1 := clampi(int(hi.y + MAX_RADIUS) / CELL, 0, GRID_H - 1)
+	for cy in range(y0, y1 + 1):
+		for cx in range(x0, x1 + 1):
+			var e := grid_head[cy * GRID_W + cx]
+			while e >= 0:
+				if alive[e] != 0:
+					out.append(e)
+				e = grid_next[e]
+
+
+## The nearest live enemy within `max_dist` of `p` (skipping ids `skip_id`, `skip_id2`), or -1.
+func nearest(p: Vector2, max_dist: float, skip_id: int = -1, skip_id2: int = -1) -> int:
+	var best := -1
+	var best_d := max_dist * max_dist
+	for e in count:
+		if alive[e] == 0 or id[e] == skip_id or id[e] == skip_id2:
+			continue
+		var d := pos[e].distance_squared_to(p)
+		if d < best_d:
+			best_d = d
+			best = e
+	return best
+
+
+func has_status(e: int, k: int) -> bool:
+	return status[k * MAX + e] > 0.0
+
+
+func digest(ctx: HashingContext) -> void:
+	var buf := StreamPeerBuffer.new()
+	buf.put_32(count)
+	for e in count:
+		buf.put_32(id[e])
+		buf.put_float(pos[e].x)
+		buf.put_float(pos[e].y)
+		buf.put_float(hp[e])
+	ctx.update(buf.data_array)

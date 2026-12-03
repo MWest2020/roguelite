@@ -1,0 +1,42 @@
+class_name ItemDef
+extends Resource
+## One item, read from its JSON file (spec §6.5, §11: "ingelezen in typed Resource-objecten").
+## `name` and `flavor` are translation keys (AGENTS.md rule 9); the theme's CSV holds the text.
+## Validate the JSON with ItemSchema before building an ItemDef from it.
+
+@export var id: String
+@export var theme: String
+@export var name: String
+@export var flavor: String
+@export var type: String
+@export var quality: int
+@export var pools: PackedStringArray
+@export var tags: PackedStringArray
+@export var stats: Dictionary
+@export var modules: Array[Dictionary]
+@export var visual: Dictionary
+@export var unlock: String
+
+
+static func from_dict(d: Dictionary) -> ItemDef:
+	var item := ItemDef.new()
+	item.id = d["id"]
+	item.theme = d.get("theme", "")
+	item.name = d.get("name", "")
+	item.flavor = d.get("flavor", "")
+	item.type = d.get("type", "passive")
+	item.quality = int(d.get("quality", 0))
+	item.pools = PackedStringArray(d.get("pools", []))
+	item.tags = PackedStringArray(d.get("tags", []))
+	item.stats = d.get("stats", {})
+	for m in d.get("modules", []):
+		item.modules.append(m)
+	item.visual = d.get("visual", {})
+	item.unlock = d.get("unlock", "default")
+	return item
+
+
+## The item's projectile skin object, or an empty dictionary.
+func projectile_sprite() -> Dictionary:
+	var ps = visual.get("projectileSprite", null)
+	return ps if ps is Dictionary else {}

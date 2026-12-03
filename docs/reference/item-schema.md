@@ -1,0 +1,29 @@
+# Item schema (M1)
+
+Spec §6.5 plus `docs/reference/item-visuals.md`. One JSON file per item under
+`themes/<theme>/items/`. Validator: `core/item_schema.gd` (`ItemSchema`), run in CI by
+`tests/unit/test_theme_items.gd` and from the command line by
+`godot --headless --path . --script res://tools/validate_items.gd -- b_helpdesk`.
+
+| Field | Required | Rule |
+|---|---|---|
+| `id` | yes | lower_snake_case, unique in the theme |
+| `theme` | yes | the theme's `itemTheme` letter (`"B"`) |
+| `name`, `flavor` | yes | **translation keys** (UPPER_SNAKE_CASE) present in the theme's string table, never text (AGENTS.md rule 9; this deviates from the literal strings in the spec's example) |
+| `type` | yes | `passive`, `active`, `trinket`, `consumable`, `familiar` |
+| `quality` | yes | whole number 0-4 |
+| `pools` | yes | non-empty; `treasure`, `shop`, `boss`, `secret`, `deal`, `challenge`, `curse` |
+| `tags` | yes | `word` or `kind:word` (`set:bureaucracy`, `status:wet`) |
+| `stats` | no | `{ "<stat>": {"flat": n, "mult": n} }`; stats from `docs/reference/stats.md`; flat within ±1000, mult 0.01-10 |
+| `modules` | no | `[{"hook", "module", "params"}]`; module and hook from `docs/reference/modules.md`, params known and in range |
+| `visual.sprite` | no | theme-relative `.png` that exists (item icons arrive in M2) |
+| `visual.projectileTint` | no | `#RRGGBB`, lightness ≥ 70 %, hue not in 300-360 or 0-20°, not the player orange |
+| `visual.projectileSprite` | no | `skin` (existing `.png`, 12-24 px long), `fits` (render modes), `orient` (`velocity`, `spin`, `tumble`, `fixed`), `trail` (`null` or a trail the theme declares under `trails` in `theme.json`; Theme B: `cable`) |
+| `unlock` | no | string (`"default"`) |
+
+Unknown fields are errors (they are usually typos). The skin length range is 12-24 px rather than
+the style guide's 16-24 because the approved mouse sprite is 14 px long (sizes for the 640x360
+sprites M1 still uses; the art pass at 960x540 raises them).
+
+The schema is the same for every theme; checks that need the theme's files (strings, sprites,
+image sizes) come in through callables, so the Core never opens a theme folder.

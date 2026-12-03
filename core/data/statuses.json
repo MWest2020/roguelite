@@ -1,0 +1,13 @@
+{
+  "_doc": "Core status effects (spec §5.2). Names per theme come from the theme's translation CSV (key STATUS_<ID>). Fields: duration (s, default when a module gives none), speedMult (movement), dps (x the player's damage stat, per second), stun (s at apply), damageTakenMult, behaviour (charm | flee). See docs/reference/statuses.md.",
+  "statuses": [
+    {"id": "slow",    "duration": 2.0, "speedMult": 0.5},
+    {"id": "freeze",  "duration": 1.2, "speedMult": 0.0, "damageTakenMult": 1.25},
+    {"id": "burn",    "duration": 3.0, "dps": 0.35},
+    {"id": "wet",     "duration": 4.0, "speedMult": 0.85},
+    {"id": "shock",   "duration": 1.0, "dps": 0.2, "stun": 0.15},
+    {"id": "charm",   "duration": 3.0, "behaviour": "charm"},
+    {"id": "fear",    "duration": 2.0, "behaviour": "flee"},
+    {"id": "corrupt", "duration": 4.0, "dps": 0.25}
+  ]
+}
