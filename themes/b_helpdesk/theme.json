@@ -9,7 +9,41 @@
   "items": "items",
   "enemies": "enemies.json",
   "player": {
-    "sprite": "characters/speler.png"
+    "sprite": "characters/speler.png",
+    "frames": 4
+  },
+  "ui": {
+    "font": "fonts/VT323-Regular.ttf",
+    "smallFont": "fonts/Silkscreen-Regular.ttf",
+    "licences": [
+      "fonts/OFL-VT323.txt",
+      "fonts/OFL-Silkscreen.txt"
+    ]
+  },
+  "room": {
+    "base": "room/base.png",
+    "wallBottom": 56,
+    "door_locked": "room/door-locked.png",
+    "door_open": "room/door-open.png",
+    "side_door_locked": "room/side-door-locked.png",
+    "side_door_open": "room/side-door-open.png",
+    "front_door_locked": "room/front-door-locked.png",
+    "front_door_open": "room/front-door-open.png",
+    "front_wall": "room/front-wall.png",
+    "desk": "room/desk.png",
+    "desk_b": "room/desk-b.png",
+    "desk_back": "room/desk-back.png",
+    "copier": "room/copier.png",
+    "printer": "room/printer.png",
+    "cabinet": "room/cabinet.png",
+    "cooler": "room/cooler.png",
+    "boxes": "room/boxes.png",
+    "plant": "room/plant.png",
+    "plant_small": "room/plant-small.png",
+    "base_1": "room/base-1.png",
+    "base_2": "room/base-2.png",
+    "chair": "room/chair.png",
+    "papers": "room/papers.png"
   },
   "projectileDefaults": {
     "bullet": "projectiles/default.png",
@@ -43,6 +77,7 @@
     "enemy-shot": "#FF2E88",
     "uptime-on": "#9BE564",
     "uptime-off": "#3A3F4E",
+    "firewall": "#4DA3FF",
     "alert": "#E5484D",
     "possessed": "#2DE2C4",
     "void": "#6B3FD8",

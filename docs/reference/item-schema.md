@@ -22,8 +22,8 @@ Spec §6.5 plus `docs/reference/item-visuals.md`. One JSON file per item under
 | `unlock` | no | string (`"default"`) |
 
 Unknown fields are errors (they are usually typos). The skin length range is 12-24 px rather than
-the style guide's 16-24 because the approved mouse sprite is 14 px long (sizes for the 640x360
-sprites M1 still uses; the art pass at 960x540 raises them).
+the style guide's 16-24 because the approved mouse sprite is 14 px long (game pixels on the
+480x270 grid, style guide §10).
 
 The schema is the same for every theme; checks that need the theme's files (strings, sprites,
 image sizes) come in through callables, so the Core never opens a theme folder.

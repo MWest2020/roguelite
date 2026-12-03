@@ -9,7 +9,7 @@ extends RefCounted
 
 const MAX := 64
 const CELL := 32
-## Cells over the 960x540 screen.
+## Cells over the 960x540-unit room.
 const GRID_W := 30
 const GRID_H := 17
 ## Largest enemy radius the grid query allows for.

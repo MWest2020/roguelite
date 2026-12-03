@@ -15,7 +15,7 @@ Stagiair's gender, De Klant's face changed between sheets there).
 | `de-scrum-master.png` | one open hand raised (stand-up), a fan of blank sticky notes in the other; green hoodie, lanyard; ordinary build |
 | `de-stagiair.png` | small, mid-stride, coffee cup held out; overlong lanyard, backpack, white sneakers |
 
-- `sprites/`: the three-quarter view reduced to gameplay height (36-46 game pixels, outline included), with a 1-pixel
+- `sprites/`: (superseded in the game by `art/characters/`, the M1 art pass) the three-quarter view reduced to gameplay height (36-46 game pixels, outline included), with a 1-pixel
   ink outline. A rough reduction: production cleans it up by hand at that size (outline, eyes,
   earpiece). The projectile checks use these sprites.
 - `raw/`: the generated turnarounds; `provenance.yml`: prompt, date and the reference crop of the

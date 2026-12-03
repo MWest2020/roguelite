@@ -84,6 +84,13 @@ func texture(rel: String) -> Texture2D:
 	return _textures[rel]
 
 
+## Any other resource of the theme (a font, say), loaded once.
+func dir_resource(rel: String) -> Resource:
+	if not _textures.has(rel):
+		_textures[rel] = load(dir + rel)
+	return _textures[rel]
+
+
 func image_size(rel: String) -> Vector2i:
 	var tex := texture(rel)
 	return Vector2i(tex.get_size()) if tex != null else Vector2i.ZERO

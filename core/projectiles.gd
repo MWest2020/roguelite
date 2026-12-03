@@ -44,7 +44,7 @@ var dir0 := PackedVector2Array()
 var speed0 := PackedFloat32Array()
 var damage := PackedFloat32Array()
 var radius := PackedFloat32Array()
-## Range left, in game pixels.
+## Range left, in world units.
 var travel := PackedFloat32Array()
 var age := PackedFloat32Array()
 var depth := PackedInt32Array()

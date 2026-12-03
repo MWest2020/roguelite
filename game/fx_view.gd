@@ -1,7 +1,8 @@
 extends Node2D
 ## Visual-only effects, drawn from the simulation's per-tick events with the visual RNG stream:
 ## a freed colleague's glitch-pixel puff (teal and violet, no gore: style guide §1), explosion
-## rings, status pips over enemies. Nothing here changes the simulation.
+## rings, status pips over enemies. Nothing here changes the simulation. Effects live in world units
+## and are drawn on the game grid through GameView.
 
 const PUFF := 14
 const PUFF_LIFE := 0.5
@@ -52,9 +53,9 @@ func _draw() -> void:
 	for r in _rings:
 		var c := ring_c
 		c.a = 0.35 * r[2] / 0.18
-		draw_arc(r[0].round(), r[1], 0.0, TAU, 24, c, 1.0)
+		draw_arc(GameView.to_screen(r[0]), r[1] * GameView.SCALE, 0.0, TAU, 24, c, 1.0)
 	for p in _parts:
-		draw_rect(Rect2(p[0].round(), Vector2(p[4], p[4])), p[3])
+		draw_rect(Rect2(GameView.to_screen(p[0]), Vector2(p[4], p[4])), p[3])
 	if sim == null:
 		return
 	var en := sim.enemies
@@ -64,7 +65,7 @@ func _draw() -> void:
 		var x := 0
 		for k in sim.statuses.count():
 			if en.has_status(e, k) and k < status_colors.size():
-				var at: Vector2 = en.pos[e].round() + Vector2(-6 + x * 4, -30)
+				var at: Vector2 = GameView.to_screen(en.pos[e]) + Vector2(-4 + x * 4, -42)
 				draw_rect(Rect2(at - Vector2(1, 1), Vector2(4, 4)), pal["ink"])
 				draw_rect(Rect2(at, Vector2(2, 2)), status_colors[k])
 				x += 1

@@ -26,9 +26,9 @@ colleague walks off. Coffee is the only liquid that spills, and it is brown.
 
 ## 2. Palette
 
-Base resolution 960x540 game pixels since 3 December 2026 (Mark: "iets finer, iets meer
-detail"; it was 640x360), integer-scaled to 1920x1080 (2x) and 3840x2160 (4x); section 10 has
-the grid rules and the decision. The palette has three groups: the office (the world),
+Base resolution 480x270 game pixels since the M1 art pass of 3 December 2026 (section 10 has
+the grid rules and the decision, and why the 960x540 step of the same day was reverted),
+integer-scaled to 1920x1080 (4x) and 3840x2160 (8x). The palette has three groups: the office (the world),
 the signal colours (gameplay that must be read), and the AI (dread). Signal colours are reserved:
 nothing in the world may use them at full saturation.
 
@@ -69,8 +69,10 @@ rules 2, 4 and 5 in places; their README lists where, and those findings shaped 
 the mid-grey floor in greyscale; rules 2 and 4 fix it (filled shapes, white cores, a real grid).
 
 1. **The player's hitbox is always drawn** by the engine on top of everything: a white core with
-   an `ink` ring (4x4 game pixels in a pixel-art direction, a 12 px dot with a 22 px ring
-   otherwise), plus a thin `player` orange ring. No effect, glitch, Sanity grade or familiar may
+   an `ink` ring (in direction A at 480x270 the core is 2x2 game pixels, exactly the Core's
+   hitbox of radius 2 world units; a 12 px dot with a 22 px ring otherwise), plus a thin `player`
+   orange ring and an outer `ink` ring. An enemy shot's collision is smaller than its sprite
+   (generous on purpose: it hurts only when its centre is 3 game pixels from the core). No effect, glitch, Sanity grade or familiar may
    cover it.
 2. **Enemy projectiles differ by shape, not only colour.** Each family has its own silhouette and
    every one has a dark outline and a bright core, so it reads on any floor and in greyscale:
@@ -107,7 +109,8 @@ the mid-grey floor in greyscale; rules 2 and 4 fix it (filled shapes, white core
 3. **Player projectiles are objects, set back**: an office object chosen by the items (section
    4), with a 1-game-pixel `player-shot` rim instead of an `ink` outline, at 75 % opacity, never in
    magenta. With 600 of them on screen they must sit *behind* the enemy shots visually (draw
-   order: floor, zones, player shots, enemies, enemy shots, player, hitbox, HUD). The quick
+   order: floor, zones, player shots, enemies, player, front props, enemy shots, HUD, hitbox:
+   enemy shots stay visible over the player sprite). The quick
    greyscale cue: **a dark edge is dangerous, a light edge is yours.**
 4. **Greyscale and colour-blind test.** Every gameplay frame is checked in greyscale and in
    deuteranopia and protanopia simulations (`art/style-frames/*/checks-gameplay.jpg`). The test:
@@ -143,8 +146,8 @@ That split is the main readability cue next to colour: **an object is yours, a s
 | Edge | 1-game-pixel light `player-shot` rim, no `ink` | 1-game-pixel `ink` outline |
 | Colour | the object's own office colours; never magenta, never the player's orange | `enemy-shot` magenta with a white core |
 | Opacity | 75 % | 100 % |
-| Draw order | under the enemies and their shots | above the enemies, under the player and hitbox |
-| Size (game pixels) | 24-36 long at the 960x540 grid (the M1 sprites are still the 640x360 ones: 16-24, the mouse a 14 body plus its cable trail) | 16-20 at 960x540 (M1: 11-13; zones and waves larger) |
+| Draw order | under the enemies and their shots | above the enemies and the player, under the HUD and hitbox |
+| Size (game pixels) | 12-24 long at the 480x270 grid (the ticket 18, the mouse a 14 body plus its cable trail) | 11-16 (the bad ticket 13x9; zones and waves larger) |
 
 ### 4.1 The skins (first set, sprites in `art/projectiles/sprites/`)
 
@@ -277,8 +280,12 @@ a teal work shirt, the `player` orange lanyard and a screwdriver on the belt, an
 
 ## 6. UI
 
-The HUD lives in a top band (about 44 px at 960x540) and is drawn by Godot from the translation
-CSVs, never baked into images (spec §11). Mock values in the style frames are placeholders.
+The HUD lives in a top band (18 px at 480x270, the invoice slip hangs 5 px lower, as in frame A)
+and is drawn by Godot from the translation CSVs, never baked into images (spec §11). Mock values
+in the style frames are placeholders. In M1 the band shows uptime, firewall, room and freed
+colleagues, the carried items and the invoice (the seed shows with F3); the active item and the
+pickups come with their mechanics in M2. The invoice shows `€ 0,00` until the cloud-cost
+mechanic exists (M2).
 
 - **Uptime (health):** a row of segment bars like a status monitor. Up segments are filled
   `uptime-on` with a light edge; down segments are dark (and hollow where the size allows), so the
@@ -304,13 +311,16 @@ CSVs, never baked into images (spec §11). Mock values in the style frames are p
 - **One UI face plus one tabular face.** The UI face carries labels and dialogs; the tabular face
   carries numbers (the invoice, seeds, counts), so digits do not jump as they change and `0` is
   never mistaken for `O` in codes like `0xDEADC0DE`.
-- **Direction A:** a terminal-style pixel face (the frames use VT323, OFL; it is monospaced, so it
-  can serve as the tabular face too), rendered without anti-aliasing at integer sizes on the game
-  grid.
+- **Direction A (in the game since the M1 art pass):** VT323 (OFL) as the UI face and the
+  tabular face (it is monospaced), at 16 and 20, plus Silkscreen (OFL, small capitals) at 8 for
+  the small labels (`UPTIME`, `FIREWALL`, the invoice label, the seed, the item line). These are
+  the sizes at which the two faces land on whole game pixels in Godot; drawn without
+  anti-aliasing, hinting or oversampling (`game/hud.gd`). Both licences are in
+  `themes/b_helpdesk/fonts/`. Jersey 10 and Micro 5 were tried and dropped: at the sizes that fit
+  the band their V reads as U.
 - Low Sanity may swap or scramble glyphs (spec §9) as a shader on the text layer, never by
   changing the strings in the tables.
-- Fonts must have a licence that allows embedding in a commercial game (OFL is fine). Fonts are
-  chosen in M2; the frames only show a direction.
+- Fonts must have a licence that allows embedding in a commercial game (OFL is fine).
 
 ## 8. Hard "don'ts"
 
@@ -345,21 +355,30 @@ CSVs, never baked into images (spec §11). Mock values in the style frames are p
 
 | | Rule |
 |---|---|
-| Grid | **960x540 game pixels** (decided 3 December 2026, see below); the game renders to a 960x540 viewport and scales it by whole numbers (Godot: stretch mode `viewport`, integer scale; 2x = 1920x1080). Nothing is drawn between game pixels |
-| Sizes (game pixels, outline included) | target at 960x540: player 54 high, adults 66-69, De Stagiair 57; player projectiles 24-36 long; enemy shots 16-20; HUD band about 44. **M1 still uses the 640x360 sprites as they are** (player 36, projectiles 16-24), so they look smaller; the art pass at the new grid is follow-up work (roadmap, M2) |
-| Palette | quantised to the tokens of section 2 plus the object colours, about 64 colours in total; no gradients, ordered dithering only for light pools and shading |
-| Outline | 1 game pixel `ink` for characters, props and enemy shots; player projectiles have the `player-shot` rim instead |
+| Grid | **480x270 game pixels** (M1 art pass, 3 December 2026, see below); the game renders to a 480x270 viewport and scales it by whole numbers (Godot: stretch mode `viewport`, integer scale; 4x = 1920x1080, 8x = 3840x2160). Nothing is drawn between game pixels |
+| World and screen | the Core simulates in world units: the room is 960x540 units, speeds are units per second, radii are units (`core/room_layout.gd`). The game draws 2 units per game pixel, the room 6 px lower (`game/view.gd`). Sprites are never scaled with the room: a 44 px character is 44 game pixels high |
+| Sizes (game pixels, outline included) | player 42 high, adults 46-48, De Stagiair 42 (plus a 2-row floor shadow); player projectiles 12-24 long; enemy shots 11-16; HUD band 18; back wall 38 (18-56), side walls 12, front wall strip 6 |
+| Palette | quantised to the tokens of section 2 plus the object colours; room sprites are locked to frame A's own colours plus the tokens (`art/room/build.py`); no gradients, ordered dithering only for light and shading |
+| Outline | 1 game pixel `ink` for characters, props and enemy shots; characters also get a 1-pixel rim of light on their top-left edges; player projectiles have the `player-shot` rim instead |
 | Rotation | sprites are drawn pointing right; 16 directions are pre-rendered by script on the grid (scale up, rotate, scale down, nearest neighbour), never rotated freely by the engine |
-| Light | from the top left, the fluorescent panels give dithered pools on the floor |
-| Animation | frame by frame on the grid; the model sheet is the reference for every frame |
+| Light | from the top left; the fluorescent panels on the back wall throw dithered cones on the wall and the floor |
+| Depth | enemies sort by their feet; the player is drawn above them; props against the front wall and the front wall strip are drawn over the characters (a character behind a desk is hidden by it), enemy shots, the HUD and the hitbox over everything |
+| Animation | frame by frame on the grid; the model sheet is the reference for every frame. M1: a 4-frame walk cycle per character, made by script from the model-sheet pose (`art/characters/build.py`); hand-drawn cycles come with the M2 animation pass |
 | Reference | every character has a model sheet in `art/model-sheets/` (four views and the gameplay-size sprite); it wins over any older frame once Mark approves the first batch |
 
-**Why 960x540.** Mark asked for a slightly finer pixel rate with a little more detail (mail of 3
-December 2026). 960x540 is 1.5x the old grid: a character gets half again as many pixels in each
-direction, it still scales by whole numbers to 1080p and 4K, and the room becomes 912x448 game
-pixels inside the walls. 1280x720 was the other candidate; it doubles the detail and the art
-cost, and loses the chunky read of direction A. 1280x720 windows show the 960x540 frame at 1x
-with borders (integer scaling); 1920x1080 is the default window.
+**Why 480x270.** In the morning of 3 December Mark asked for "iets finer, iets meer detail" and
+the grid went from 640x360 to 960x540, with the 640x360 sprites kept as they were. That made every
+character and every prop a third smaller on screen, the room a grey placeholder and the frame's
+look gone; Mark's verdict on the M1 screenshots (mail, 16:02): "ow nee, dit is vreselijk. de
+eerdere pixel screens waren beduidend beter, alles. enemies, kamer etc. ik wilde enkel een betere
+focus op de kogels." What he meant by finer is more detail *per sprite*, not smaller sprites.
+
+Frame A is drawn on a grid of about 344x192 (4 screen pixels per pixel at 1376 wide), with
+characters about 30 pixels high: a character is about a sixth of the screen high. At 480x270 the
+model-sheet characters (42-48 px) keep exactly that proportion, with 1.4x the pixels of the frame
+in each direction: the same look, slightly finer. 640x360 would have put the same sprites at an
+eighth of the screen (smaller than the frame), 960x540 at a twelfth (the M1 mistake). 480x270 also
+scales by whole numbers to 720p (2x, 960x540 with borders), 1080p (4x) and 4K (8x).
 
 The comparison of A, B and C, and why the frames look the way they do, stay in
 `art/style-frames/README.md` as history.
