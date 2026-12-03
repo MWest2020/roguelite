@@ -29,11 +29,13 @@ const SHOT_CELL := 16
 const SHOT_W := 960 / SHOT_CELL
 const SHOT_H := (540 + SHOT_CELL - 1) / SHOT_CELL
 ## Navigation grid for enemies and the bot: cells of NAV_CELL units; a cell is blocked when its
-## centre is within NAV_CLEAR of an obstacle or the wall.
+## centre is within NAV_CLEAR of an obstacle or the wall. NAV_CLEAR is at least the largest body
+## that walks the grid (Theme B's enemies have radius 13-16), so a route never leads through a gap
+## that body cannot pass.
 const NAV_CELL := 24
 const NAV_W := 960 / NAV_CELL
 const NAV_H := (540 + NAV_CELL - 1) / NAV_CELL
-const NAV_CLEAR := 12
+const NAV_CLEAR := 16
 const NAV_CACHE := 16
 
 var index := 0
@@ -318,6 +320,9 @@ func steer(from: Vector2, target: Vector2, r: float) -> Vector2:
 			if nx < 0 or ny < 0 or nx >= NAV_W or ny >= NAV_H:
 				continue
 			var n := ny * NAV_W + nx
+			# No corner cutting, as in the flow field itself.
+			if dx != 0 and dy != 0 and (_nav_block[cy * NAV_W + nx] != 0 or _nav_block[ny * NAV_W + cx] != 0):
+				continue
 			var v := field[n]
 			if v >= 0 and v < best_d:
 				best_d = v

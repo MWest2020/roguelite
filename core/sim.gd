@@ -442,8 +442,6 @@ func _update_enemies() -> void:
 		var p: Vector2 = enemies.pos[e]
 		var to_player := player_pos - p
 		var dist := to_player.length()
-		# Towards the player around the furniture (straight when the way is clear).
-		var chase := room.steer(p, player_pos, enemies.radius[e]) if dist > 0.001 else Vector2.ZERO
 		if enemies.stun[e] > 0.0:
 			enemies.stun[e] -= DT
 		else:
@@ -461,12 +459,13 @@ func _update_enemies() -> void:
 				if dist < keep * 0.8:
 					dir = -to_player / maxf(dist, 0.001)
 				elif dist > keep * 1.2:
-					dir = chase
+					dir = room.steer(p, player_pos, enemies.radius[e])
 				else:
 					var side := 1.0 if enemies.id[e] % 2 == 0 else -1.0
 					dir = (to_player / maxf(dist, 0.001)).orthogonal() * side
 			else:
-				dir = chase
+				# Towards the player around the furniture (straight when the way is clear).
+				dir = room.steer(p, player_pos, enemies.radius[e])
 			var v := dir * enemies.speed[e] * speed_mult * DT
 			enemies.pos[e] = room.resolve_circle(p + v, enemies.radius[e], false)
 		if charmed or afraid:

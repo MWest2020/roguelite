@@ -48,7 +48,19 @@ func test_templates_keep_start_and_doors_clear() -> void:
 					unreachable += 1
 			eq(unreachable, 0, "%s: free cells not reachable from the player start" % name)
 			for p in t.get("props", []):
-				check(p.has("sprite") and p.get("foot", []).size() == 2, "%s: prop has a sprite and a foot" % name)
+				if not check(p.has("sprite") and p.get("foot", []).size() == 2, "%s: prop has a sprite and a foot" % name):
+					continue
+				# A solid prop stands on its own obstacle (the view's occluder needs it): the foot
+				# inside the obstacle's x range, within 8 units of its bottom edge.
+				if bool(p.get("solid", true)):
+					var foot := Vector2(float(p["foot"][0]), float(p["foot"][1]))
+					if mirror:
+						foot.x = RoomLayout.SCREEN.size.x - foot.x
+					var on := false
+					for o in room.obstacles:
+						if foot.x >= o.position.x and foot.x <= o.end.x and absf(foot.y - o.end.y) <= 8.0:
+							on = true
+					check(on, "%s: solid prop %s stands on an obstacle" % [name, p["sprite"]])
 
 
 func test_generated_rooms_are_connected() -> void:
@@ -79,20 +91,35 @@ func test_shots_pass_plants_and_stop_at_desks() -> void:
 	check(not room.near_solid(Vector2(610, 208)), "the shot grid ignores the plant")
 	# Both still block walking.
 	check(room.resolve_circle(Vector2(611, 208), 6.0, false).distance_to(Vector2(611, 208)) > 1.0, "a plant blocks walking")
-	# The fast path never says "free" where wall_normal finds a wall.
-	for y in range(0, 540, 3):
-		for x in range(0, 960, 3):
-			var p := Vector2(x, y)
-			if room.wall_normal(p) != Vector2.ZERO and not room.near_solid(p):
-				fail("grid says free at %s but wall_normal finds a wall" % p)
-				return
+	# The fast path never says "free" where wall_normal finds a wall: this room, every template
+	# (plain and mirrored) and some generated rooms, on a 2-unit lattice with sub-unit offsets.
+	var rooms: Array[RoomLayout] = [room]
+	for t in _templates():
+		rooms.append(_room_from(t, false))
+		rooms.append(_room_from(t, true))
+	for k in 6:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = RngStreams.stream_seed("GRID%04d" % k, "layout")
+		rooms.append(RoomLayout.generate(rng, k, 4, [1], _templates()))
+	for r in rooms:
+		for y in range(0, 540, 2):
+			for x in range(0, 960, 2):
+				for off in [0.0, 0.5, 0.99]:
+					var p := Vector2(x + off, y + off)
+					if r.wall_normal(p) != Vector2.ZERO and not r.near_solid(p):
+						fail("grid says free at %s but wall_normal finds a wall (template %d)" % [p, r.template])
+						return
 
 
 func test_enemy_walks_around_a_desk() -> void:
+	# The largest Theme B body (radius 16), so the navigation clearance is really exercised.
+	var big := Fixtures.WALKER.duplicate()
+	big["radius"] = 16.0
 	var sim := Fixtures.sim([])
+	sim.enemy_defs.append(big)
 	sim.room = _room_from({"obstacles": [{"rect": [380, 150, 200, 24], "blocksShots": true}]}, false)
 	sim.player_pos = Vector2(480, 120)
-	var e := Fixtures.add_enemy(sim, Vector2(480, 240), 1)
+	var e := Fixtures.add_enemy(sim, Vector2(480, 240), sim.enemy_defs.size() - 1)
 	var reached := false
 	for t in 600:
 		sim.step(Vector2.ZERO, -1)
