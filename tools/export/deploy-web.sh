@@ -3,13 +3,14 @@
 # roguelite-playtest, which Cloudflare Access protects (docs/how-to/playtest.md). Runs on the agent
 # host with the local token (~/.config/cloudflare/worldofnines.env), so no Cloudflare token lives in
 # GitHub. Usage: tools/export/deploy-web.sh [run-id]
-# Default run: the latest successful export run of main or of a playtest-* tag, never a pull
-# request (an unreviewed branch must not reach the site).
+# Default run: the latest successful export run of a playtest-* tag (a push: the push trigger
+# fires only for tags) or a manual run on main; never a pull request or a manual run on another
+# branch (an unreviewed branch must not reach the site).
 set -euo pipefail
 repo=MWest2020/roguelite
 project=roguelite-playtest
 run=${1:-$(gh run list -R "$repo" --workflow export.yml --status success --limit 30 --json databaseId,event,headBranch \
-  -q '[.[] | select(.event != "pull_request" and (.headBranch == "main" or (.headBranch | startswith("playtest-"))))][0].databaseId // empty')}
+  -q '[.[] | select((.event == "push" and (.headBranch | startswith("playtest-"))) or (.event == "workflow_dispatch" and .headBranch == "main"))][0].databaseId // empty')}
 [ -n "$run" ] || { echo "no successful export run" >&2; exit 1; }
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

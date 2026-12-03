@@ -60,8 +60,9 @@ through one for the next room and a new item.
   prerelease with the three zips.
 - **Web deployment:** on the agent host, `tools/export/deploy-web.sh [run-id]` downloads the Web
   artifact of the latest successful export run (or the given one) and deploys it to the Pages
-  project with the local Cloudflare token. Without a run id it takes the latest successful run of
-  `main` or a `playtest-*` tag, never a pull request. It refuses to deploy unless an Access app
+  project with the local Cloudflare token. Without a run id it takes the latest successful run of a
+  `playtest-*` tag or a manual run on `main`, never a pull request or a manual run on another
+  branch. It refuses to deploy unless an Access app
   covers both hostnames with only an email allow policy for the two addresses, and afterwards
   checks that the site answers a 302 to `*.cloudflareaccess.com`. No Cloudflare token lives in GitHub on purpose: the
   token on the host can also edit Access, which is too much to hand to CI.
