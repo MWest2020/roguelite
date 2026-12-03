@@ -12,6 +12,7 @@ while it runs (GDScript has no exceptions; a Logger counts errors).
 | `test_stats` | `(base + flat) × mult` order, caps, NaN visible |
 | `test_statuses` | the status and reaction tables are valid data |
 | `test_item_schema` | the validator accepts the example and rejects 22 kinds of broken items |
+| `test_room_templates` | room templates (theme `rooms.json`), plain and mirrored: player start and door approaches clear, every free nav cell reachable, solid props stand on their obstacle; 200 generated rooms: every spawn and door reachable; plants let shots pass, desks stop them; the shot grid agrees with `wall_normal` on every template; a radius-16 enemy walks around a desk |
 | `test_theme_items` | **schema validation** of every Theme B item, NL/EN string tables complete, sprites present, the look rule on real items |
 | `test_pipeline` | the six hooks, one test per module, modules acting on spawned projectiles, depth cap, 600 merge, and 25 builds of **10 random modules** each |
 | `test_determinism` | same seed + items = same simulation state |

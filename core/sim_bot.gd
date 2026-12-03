@@ -50,6 +50,9 @@ func decide(sim: CoreSim) -> void:
 		var spot := ep - axis * want
 		if sim.room.line_clear(pp, spot, CoreSim.PLAYER_BODY):
 			move = (spot - pp).limit_length(24.0) / 24.0
+		elif sim.room._nav_blocked(sim.room._nav_cell(spot)):
+			# The spot is inside furniture: walk around towards the enemy instead.
+			move = sim.room.steer(pp, ep, CoreSim.PLAYER_BODY)
 		else:
 			move = sim.room.steer(pp, spot, CoreSim.PLAYER_BODY)
 	# Sidestep the closest incoming enemy shot.
