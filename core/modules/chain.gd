@@ -37,7 +37,10 @@ func on_hit(sim, i: int, hit) -> void:
 		if best < 0:
 			return
 		taken.append(en.id[best])
-		var j: int = sim.spawn_child(pm.depth[i], at, (en.pos[best] - at).normalized(), dmg, hit.enemy_id, best)
+		var dir: Vector2 = en.pos[best] - at
+		if dir.length_squared() < 0.01:
+			dir = pm.vel[i] if pm.vel[i].length_squared() > 0.0001 else Vector2.RIGHT
+		var j: int = sim.spawn_child(pm.depth[i], at, dir.normalized(), dmg, hit.enemy_id, best)
 		if j >= 0:
 			pm.vel[j] *= _speed
 			pm.speed0[j] *= _speed

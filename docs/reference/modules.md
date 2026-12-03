@@ -30,12 +30,20 @@ schema and the synergy fuzzer both read it. Tests: `tests/unit/test_pipeline.gd`
 - **Recursion depth 3.** A thrown projectile has depth 0; each module spawn adds 1. A spawn that
   would reach depth 4 becomes flat damage on its target (`CoreSim.spawn_child`). Explosions
   from `onKill` count as a spawn too.
-- **600 projectiles.** A spawn beyond 600 live projectiles merges into a live one (round-robin):
-  its damage is added and the target is drawn at 2×. No damage is lost.
+- **600 projectiles.** A spawn beyond 600 live projectiles merges into a live one (round-robin,
+  never the projectile that is being hit): its damage is added and the target is drawn at 2×.
+  With nothing live to merge into, the damage lands as flat damage on the nearest enemy. No
+  damage is lost.
+- **One hit per enemy per projectile.** Each projectile remembers the last 8 enemies it hit, so
+  a piercing shot or a beam lying across a crowd hits each enemy once (a boomerang forgets them
+  when it turns).
+- **Swept collision, speed ≤ 1800 px/s.** Collision tests the capsule from where the projectile
+  was to where it is (plus the beam behind a laser), and walls are sampled every 8 px, so stacked
+  speed multipliers (laser, accelerate, chain) cannot tunnel through enemies or desks.
 - **Volley cap 64** after each onFire module (extra shots merge into the first ones' damage).
 - **Damage per projectile ≤ 1e30**, so merge feedback can never reach infinity.
-- **12 s maximum life** per projectile; an event budget of 50 000 damage/kill/reaction events per
-  tick ends a runaway tick (the fuzzer fails a run that reaches it).
+- **12 s maximum life** per projectile; an event budget of 50 000 damage/kill/reaction/spawn
+  events per tick ends a runaway tick (the fuzzer fails a run that reaches it).
 
 ## Folding
 

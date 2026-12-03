@@ -10,10 +10,15 @@ func on_fire(_sim, volley: Array) -> void:
 	var step := deg_to_rad(p("angle"))
 	var dmg := p("damageMult")
 	var out := []
+	var total := n + 1
 	for shot in volley:
-		var total := n + 1
 		for k in total:
 			var off := (k - (total - 1) / 2.0) * step
-			var s := CoreSim.Shot.new(shot.dir.rotated(off), shot.dmg * (1.0 if is_zero_approx(off) else dmg))
-			out.append(s)
+			var shot_dmg: float = shot.dmg * (1.0 if is_zero_approx(off) else dmg)
+			if out.size() >= CoreSim.VOLLEY_CAP:
+				# Past the cap: fold the damage in instead of making more Shot objects.
+				var into: CoreSim.Shot = out[(out.size() + k) % CoreSim.VOLLEY_CAP]
+				into.dmg = minf(into.dmg + shot_dmg, ProjectileManager.MAX_DAMAGE)
+				continue
+			out.append(CoreSim.Shot.new(shot.dir.rotated(off), shot_dmg))
 	volley.assign(out)

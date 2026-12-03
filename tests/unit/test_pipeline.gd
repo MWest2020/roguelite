@@ -177,7 +177,7 @@ func test_kill_burst() -> void:
 		if burst > 0:
 			break
 	eq(burst, 6, "six projectiles burst from the freed enemy")
-	eq(s.freed_total, 1, "the enemy was freed")
+	eq(s.defeated_total, 1, "the enemy was freed")
 
 
 func test_boomerang_returns() -> void:
@@ -312,3 +312,44 @@ func test_ten_random_modules_combine() -> void:
 			if s.doors_open:
 				s.next_room()
 		check(not s.budget_exceeded, "run %d hit the event budget" % run)
+
+
+## Review of PR #7: a long piercing beam over a crowd hits each enemy once, not every tick.
+func test_each_enemy_hit_once() -> void:
+	var s := F.sim([F.item("beam", [F.mod("laser", "shape", {"pierce": 10, "length": 64.0})])])
+	var es := []
+	for k in 4:
+		es.append(F.add_enemy(s, F.at(70 + 6 * k, 0)))
+	s.step(Vector2.ZERO, 0)
+	F.run(s, 60)
+	var dmg: float = s.stats.get_stat("damage")
+	for e in es:
+		eq(snappedf(s.enemies.max_hp[e] - s.enemies.hp[e], 0.001), snappedf(dmg, 0.001), "enemy %d took exactly one hit" % e)
+
+
+## Review of PR #7: shots sped up by modules (accelerate, laser) still hit (swept collision).
+func test_fast_shots_do_not_tunnel() -> void:
+	var builds := [
+		[F.mod("accelerate", "onFlight", {"rate": 6.0, "maxMult": 4.0})],
+		[F.mod("laser", "shape", {"speedMult": 4.0, "length": 8.0, "pierce": 0})],
+	]
+	for mods in builds:
+		var hits := 0
+		var tries := 0
+		for dist in range(100, 441, 40):
+			var s := F.sim([F.item("fast", mods, 1, {"shotSpeed": {"mult": 4.0}, "range": {"flat": 600.0}})])
+			var e := F.add_enemy(s, F.at(dist, 0))
+			s.step(Vector2.ZERO, 0)
+			F.run(s, 90)
+			tries += 1
+			if s.enemies.hp[e] < s.enemies.max_hp[e]:
+				hits += 1
+		eq(hits, tries, "%s: every enemy in the line of fire was hit" % mods[0]["module"])
+
+
+## Review of PR #7: the event-budget flag is per tick, not sticky for the rest of the run.
+func test_budget_flag_resets() -> void:
+	var s := F.sim([])
+	s.budget_exceeded = true
+	s.step(Vector2.ZERO, -1)
+	check(not s.budget_exceeded, "a new tick starts with the flag cleared")

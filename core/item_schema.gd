@@ -10,7 +10,6 @@ const TYPES: Array[String] = ["passive", "active", "trinket", "consumable", "fam
 const POOLS: Array[String] = ["treasure", "shop", "boss", "secret", "deal", "challenge", "curse"]
 const RENDER_MODES: Array[String] = ["bullet", "laser", "wave", "boomerang", "orbit", "arc", "explode-at-range"]
 const ORIENTS: Array[String] = ["velocity", "spin", "tumble", "fixed"]
-const TRAILS: Array[String] = ["cable"]
 const TOP_KEYS: Array[String] = [
 	"id", "theme", "name", "flavor", "type", "quality", "pools", "tags", "stats", "modules", "visual", "unlock",
 ]
@@ -22,7 +21,7 @@ const PLAYER_ORANGE := "#FF9F1C"
 const FLAT_RANGE := 1000.0
 const MULT_MIN := 0.01
 const MULT_MAX := 10.0
-## Skin length on the game grid (style guide §4: 16-24; the mouse body is 14).
+## Skin length on the game grid (docs/reference/item-schema.md says why the range starts at 12).
 const SKIN_MIN_LENGTH := 12
 const SKIN_MAX_LENGTH := 24
 
@@ -34,7 +33,7 @@ static var _color_re := RegEx.create_from_string("^#[0-9A-Fa-f]{6}$")
 
 ## Errors for one item (empty = valid). ctx keys, all optional: theme (String, the expected
 ## `theme` value), file_exists (Callable(rel_path) -> bool), has_string (Callable(key) -> bool),
-## image_size (Callable(rel_path) -> Vector2i).
+## image_size (Callable(rel_path) -> Vector2i), trails (Array of the trail names the theme draws).
 static func validate(d, ctx: Dictionary = {}) -> Array[String]:
 	var e: Array[String] = []
 	if not d is Dictionary:
@@ -202,8 +201,11 @@ static func _check_visual(vis, where: String, ctx: Dictionary, e: Array[String])
 		if ps.has("orient") and ps["orient"] not in ORIENTS:
 			e.append("%s: projectileSprite.orient must be one of %s" % [where, ORIENTS])
 		var trail = ps.get("trail", null)
-		if trail != null and trail not in TRAILS:
-			e.append("%s: projectileSprite.trail must be null or one of %s" % [where, TRAILS])
+		if trail != null:
+			if not trail is String or _id_re.search(trail) == null:
+				e.append("%s: projectileSprite.trail must be null or a lower_snake_case trail name" % where)
+			elif ctx.has("trails") and trail not in ctx["trails"]:
+				e.append("%s: projectileSprite.trail \"%s\" is not a trail the theme draws %s" % [where, trail, ctx["trails"]])
 
 
 ## Style guide §4.2: a tint is light (HSL lightness >= 70 %), never in the enemy magenta's hues

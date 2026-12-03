@@ -18,7 +18,7 @@ Spec §6.5 plus `docs/reference/item-visuals.md`. One JSON file per item under
 | `modules` | no | `[{"hook", "module", "params"}]`; module and hook from `docs/reference/modules.md`, params known and in range |
 | `visual.sprite` | no | theme-relative `.png` that exists (item icons arrive in M2) |
 | `visual.projectileTint` | no | `#RRGGBB`, lightness ≥ 70 %, hue not in 300-360 or 0-20°, not the player orange |
-| `visual.projectileSprite` | no | `skin` (existing `.png`, 12-24 px long), `fits` (render modes), `orient` (`velocity`, `spin`, `tumble`, `fixed`), `trail` (`null` or `cable`) |
+| `visual.projectileSprite` | no | `skin` (existing `.png`, 12-24 px long), `fits` (render modes), `orient` (`velocity`, `spin`, `tumble`, `fixed`), `trail` (`null` or a trail the theme declares under `trails` in `theme.json`; Theme B: `cable`) |
 | `unlock` | no | string (`"default"`) |
 
 Unknown fields are errors (they are usually typos). The skin length range is 12-24 px rather than

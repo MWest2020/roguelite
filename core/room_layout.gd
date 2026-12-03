@@ -1,7 +1,7 @@
 class_name RoomLayout
 extends RefCounted
 ## One closed room on the 960x540 game grid (style guide §10): a top HUD band, walls on four
-## sides with a door in the middle of each, a few desks along the walls, and the enemy waves.
+## sides with a door in the middle of each, a few obstacles along the walls, and the enemy waves.
 ## Everything random here comes from the layout stream, so a seed gives the same room whatever
 ## happens in combat. Coordinates are game pixels; layout values are whole pixels on purpose
 ## (platform-stable for the seed-regression goldens).
@@ -10,7 +10,7 @@ const SCREEN := Rect2i(0, 0, 960, 540)
 const HUD_BAND := 44
 const WALL := 24
 const DOOR_WIDTH := 60
-const DESK_DEPTH := 24
+const OBSTACLE_DEPTH := 24
 ## The room inside the walls: x 24-936, y 68-516.
 const INNER := Rect2i(WALL, HUD_BAND + WALL, 960 - 2 * WALL, 540 - HUD_BAND - 2 * WALL)
 const PLAYER_START := Vector2i(480, 292)
@@ -39,24 +39,24 @@ static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: i
 		Rect2i(0, cy - DOOR_WIDTH / 2, WALL, DOOR_WIDTH),
 	]
 	# Desks against the top or bottom wall, clear of the doors and of each other.
-	var desk_count := rng.randi_range(2, 4)
+	var obstacle_count := rng.randi_range(2, 4)
 	var tries := 0
-	while room.obstacles.size() < desk_count and tries < 40:
+	while room.obstacles.size() < obstacle_count and tries < 40:
 		tries += 1
 		var w := 48 if rng.randi_range(0, 1) == 0 else 72
 		var x := rng.randi_range(INNER.position.x + 12, INNER.end.x - 12 - w)
 		x -= x % SPAWN_GRID
 		var top := rng.randi_range(0, 1) == 0
-		var y := INNER.position.y if top else INNER.end.y - DESK_DEPTH
-		var desk := Rect2i(x, y, w, DESK_DEPTH)
-		if absi(desk.get_center().x - cx) < DOOR_WIDTH + w / 2 + 12:
+		var y := INNER.position.y if top else INNER.end.y - OBSTACLE_DEPTH
+		var box := Rect2i(x, y, w, OBSTACLE_DEPTH)
+		if absi(box.get_center().x - cx) < DOOR_WIDTH + w / 2 + 12:
 			continue
 		var clash := false
 		for other in room.obstacles:
-			if other.grow(18).intersects(desk):
+			if other.grow(18).intersects(box):
 				clash = true
 		if not clash:
-			room.obstacles.append(desk)
+			room.obstacles.append(box)
 	for size in wave_sizes:
 		var wave := []
 		for k in int(size):
@@ -82,7 +82,7 @@ func _spawn_point(rng: RandomNumberGenerator) -> Vector2i:
 	return Vector2i(INNER.position.x + 48, INNER.position.y + 48)
 
 
-## Pushes a circle out of the walls and desks. `open_doors` lets it into the door gaps.
+## Pushes a circle out of the walls and obstacles. `open_doors` lets it into the door gaps.
 ## Returns the corrected centre.
 func resolve_circle(c: Vector2, r: float, open_doors: bool) -> Vector2:
 	var minx := INNER.position.x + r
@@ -127,7 +127,7 @@ static func _push_out(c: Vector2, r: float, box: Rect2) -> Vector2:
 	return Vector2(c.x, box.end.y + r)
 
 
-## For projectiles: the wall normal when the point is inside a wall or desk, else Vector2.ZERO.
+## For projectiles: the wall normal when the point is inside a wall or obstacle, else Vector2.ZERO.
 func wall_normal(c: Vector2) -> Vector2:
 	if c.x < INNER.position.x:
 		return Vector2.RIGHT
@@ -155,7 +155,7 @@ func wall_normal(c: Vector2) -> Vector2:
 	return Vector2.ZERO
 
 
-## The largest rectangle inside the walls that no desk overlaps (desks sit along the top and
+## The largest rectangle inside the walls that no obstacle overlaps (obstacles sit along the top and
 ## bottom walls): a point inside it needs no wall test.
 func free_rect() -> Rect2:
 	var top := float(INNER.position.y)
@@ -169,7 +169,7 @@ func free_rect() -> Rect2:
 	return Rect2(INNER.position.x, top, INNER.size.x, bottom - top)
 
 
-## Moves a point that sits in a wall or desk back to the nearest free spot (bouncing shots).
+## Moves a point that sits in a wall or obstacle back to the nearest free spot (bouncing shots).
 func push_point_out(c: Vector2) -> Vector2:
 	c.x = clampf(c.x, INNER.position.x + 1.0, INNER.end.x - 1.0)
 	c.y = clampf(c.y, INNER.position.y + 1.0, INNER.end.y - 1.0)
@@ -192,7 +192,7 @@ func push_point_out(c: Vector2) -> Vector2:
 func door_approach(d: int) -> Vector2:
 	var c := Vector2(doors[d].get_center())
 	var inward: Vector2 = [Vector2.DOWN, Vector2.LEFT, Vector2.UP, Vector2.RIGHT][d]
-	var margin := float(WALL + DESK_DEPTH + 12)
+	var margin := float(WALL + OBSTACLE_DEPTH + 12)
 	return c + inward * margin
 
 

@@ -11,7 +11,7 @@ extends RefCounted
 ##   shape    -> on_spawn(), on_motion(), on_range_end(); render_mode() names the silhouette
 ##   onFlight -> on_flight(sim, i, dt)       every tick, for every live projectile
 ##   onHit    -> on_hit(sim, i, hit)         a projectile touched an enemy or a wall
-##   onKill   -> on_kill(sim, kill)          an enemy was freed by player damage
+##   onKill   -> on_kill(sim, kill)          an enemy was defeated by player damage
 ##   onExpire -> on_expire(sim, i)           a projectile ended (range, wall, return), not by a hit
 ## on_spawn() is also called for non-shape modules that set per-projectile counters (pierce,
 ## bounce); Build lists those in `spawn_mods`.

@@ -1,7 +1,7 @@
 extends ProjModule
-## onHit: the shot passes through `count` enemies before it stops (Mulder: 3, +3 per copy;
-## issue #5's default). It sets the projectile's pierce counter at spawn; the Core spends it
-## after the onHit modules ran, so it has no per-hit callback.
+## onHit: the shot passes through `count` enemies before it stops (+countPerStack per extra
+## copy). It sets the projectile's pierce counter at spawn; the Core spends it after the onHit
+## modules ran, so it has no per-hit callback.
 
 var _count := 0
 

@@ -4,7 +4,7 @@ extends RefCounted
 ## the game scene feeds it input and draws its arrays; the fuzzer and the tests run it headless.
 ##
 ## One call to step() is one tick of DT seconds. Order inside a tick (fixed, so replays match):
-##   1. player moves (walls, desks, open doors)      5. kill queue: onKill modules
+##   1. player moves (walls, obstacles, open doors)      5. kill queue: onKill modules
 ##   2. player fires: onFire modules build a volley  6. enemy shots move and hit the player
 ##   3. enemies: statuses, behaviour, shots          7. dead projectiles/enemies/shots compacted
 ##   4. projectiles: onFlight, shape motion, move,   8. room state: next wave, doors unlock
@@ -91,14 +91,19 @@ var exit_door := -1
 var room_cleared_tick := -1
 
 ## Per-tick events for the renderer, cleared at the start of each tick.
-var ev_freed: Array = []
+var ev_defeated: Array = []
 var ev_explosions: Array = []
 var ev_fired := 0
 ## Counters for tests, the fuzzer and the HUD.
-var freed_total := 0
+var defeated_total := 0
 var hits_taken := 0
 var events_this_tick := 0
+## True for the rest of a tick that hit EVENT_BUDGET (reset every tick); budget_ticks counts them.
 var budget_exceeded := false
+var budget_ticks := 0
+## Set when a module moved enemies during the projectile pass (knockback): the grid is rebuilt
+## before the next collision query.
+var grid_dirty := false
 var last_damage_tick := 0
 var max_live_projectiles := 0
 
@@ -107,7 +112,7 @@ var _damage := 0.0
 var _range_px := 0.0
 var _child_range_px := 0.0
 var _shot_speed_px := 0.0
-## The part of the room with no wall or desk in it: projectiles inside skip the wall test.
+## The part of the room with no wall or obstacle in it: projectiles inside skip the wall test.
 var _free := Rect2()
 var _hit := HitCtx.new()
 var _query := PackedInt32Array()
@@ -186,19 +191,21 @@ func _spawn_wave(w: int) -> void:
 ## clockwise in 45-degree steps) or -1 for not shooting.
 func step(move: Vector2, aim_dir: int) -> void:
 	tick += 1
-	ev_freed.clear()
+	ev_defeated.clear()
 	ev_explosions.clear()
 	ev_fired = 0
 	events_this_tick = 0
+	budget_exceeded = false
 	aim = aim_dir
 	_move_player(move)
 	_fire()
 	_update_enemies()
 	enemies.build_grid()
+	grid_dirty = false
 	_update_projectiles()
 	_process_kills()
 	_update_enemy_shots()
-	max_live_projectiles = maxi(max_live_projectiles, proj.count)
+	max_live_projectiles = maxi(max_live_projectiles, proj.live)
 	proj.compact()
 	enemies.compact()
 	eshots.compact()
@@ -236,25 +243,36 @@ func _fire() -> void:
 	for s in volley:
 		spawn_projectile(player_pos + s.dir * 6.0, s.dir, dmg * s.dmg, 0, -1)
 	ev_fired = volley.size()
-	fire_cd += 1.0 / stats.get_stat("fireRate")
+	# At most one volley per tick: a fire rate above 60/s must not bank an ever-growing debt.
+	fire_cd = maxf(fire_cd + 1.0 / stats.get_stat("fireRate"), -DT)
 
 
-## A new projectile at `dep`; runs the spawn modules (shape and counters). -1 when it merged.
+## A new projectile at `dep`; runs the spawn modules (shape and counters). -1 when it merged
+## (or, with nothing live to merge into, landed as flat damage on the nearest enemy).
 func spawn_projectile(p: Vector2, dir: Vector2, dmg: float, dep: int, skip_id: int) -> int:
 	var i := proj.add(p, dir, _shot_speed_px, dmg, _range_px if dep == 0 else _child_range_px, dep)
+	if i == -2:
+		var near := enemies.nearest(p, 64.0)
+		if near >= 0:
+			flat_damage(near, dmg)
 	if i < 0:
 		return -1
-	proj.hit_a[i] = skip_id
+	if skip_id >= 0:
+		proj.add_hit(i, skip_id)
 	for m in build.spawn_mods:
 		m.on_spawn(self, i)
 	return i
 
 
 ## Modules spawn through here (split, chain, kill_burst). Spec §5.4: past depth MAX_DEPTH the
-## spawn becomes flat damage on `flat_target` (an enemy slot, or -1 for none).
+## spawn becomes flat damage on `flat_target` (an enemy slot; when it is -1 or already defeated,
+## the nearest other enemy within 48 px). Every spawn counts toward the event budget.
 func spawn_child(parent_depth: int, p: Vector2, dir: Vector2, dmg: float, skip_id: int, flat_target: int) -> int:
+	_count_event()
 	if parent_depth + 1 > ProjectileManager.MAX_DEPTH:
 		proj.flat_conversions += 1
+		if flat_target < 0 or enemies.alive[flat_target] == 0:
+			flat_target = enemies.nearest(p, 48.0, skip_id)
 		if flat_target >= 0:
 			flat_damage(flat_target, dmg)
 		return -1
@@ -265,7 +283,7 @@ func flat_damage(e: int, dmg: float) -> void:
 	damage_enemy(e, minf(dmg, ProjectileManager.MAX_DAMAGE), ProjectileManager.MAX_DEPTH)
 
 
-## Damage from the player's side. Returns true when this freed the enemy.
+## Damage from the player's side. Returns true when this defeated the enemy.
 func damage_enemy(e: int, dmg: float, dep: int) -> bool:
 	if e < 0 or enemies.alive[e] == 0:
 		return false
@@ -353,8 +371,9 @@ func _react(e: int, r: Dictionary, dep: int) -> void:
 
 func _count_event() -> void:
 	events_this_tick += 1
-	if events_this_tick > EVENT_BUDGET:
+	if events_this_tick > EVENT_BUDGET and not budget_exceeded:
 		budget_exceeded = true
+		budget_ticks += 1
 
 
 func _hurt_player(amount: float) -> void:
@@ -472,21 +491,34 @@ func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2) -> void:
 
 func _update_projectiles() -> void:
 	var n := proj.count
+	var max_sq := ProjectileManager.MAX_SPEED_PX * ProjectileManager.MAX_SPEED_PX
 	for i in n:
 		if proj.dead[i] != 0:
 			continue
+		var p0: Vector2 = proj.pos[i]
 		proj.age[i] += DT
 		for m in build.flight:
 			m.on_flight(self, i, DT)
-		var stepv: Vector2 = proj.vel[i] * DT
+		var v: Vector2 = proj.vel[i]
+		if v.length_squared() > max_sq:
+			v = v.normalized() * ProjectileManager.MAX_SPEED_PX
+			proj.vel[i] = v
+		var stepv: Vector2 = v * DT
 		proj.pos[i] += stepv
 		for m in build.motion_mods:
 			m.on_motion(self, i, DT)
 		proj.travel[i] -= stepv.length()
-		var pp: Vector2 = proj.pos[i]
+		# Walls and obstacles: the first blocked point along the move (sampled when the step is
+		# long). Most shots move a few pixels inside the free part of the room: no test needed.
 		var normal := Vector2.ZERO
-		if pp.x < _free.position.x or pp.y < _free.position.y or pp.x > _free.end.x or pp.y > _free.end.y:
-			normal = room.wall_normal(pp)
+		var pp: Vector2 = proj.pos[i]
+		if (pp - p0).length_squared() > 64.0 or pp.x < _free.position.x or pp.y < _free.position.y \
+				or pp.x > _free.end.x or pp.y > _free.end.y:
+			normal = _wall_sweep(i, p0)
+		# Enemies along the move, up to the wall if there is one (a swept capsule).
+		_collide(i, p0)
+		if proj.dead[i] != 0:
+			continue
 		if normal != Vector2.ZERO:
 			_hit.reset(HitCtx.WALL, -1, -1, normal)
 			for m in build.hit:
@@ -495,9 +527,6 @@ func _update_projectiles() -> void:
 				_expire(i)
 				continue
 			proj.pos[i] = room.push_point_out(proj.pos[i])
-		_collide(i)
-		if proj.dead[i] != 0:
-			continue
 		if proj.travel[i] <= 0.0:
 			var kept := false
 			for m in build.range_end_mods:
@@ -513,21 +542,45 @@ func _update_projectiles() -> void:
 			return
 
 
+## The wall normal at the first blocked point between p0 and projectile i's position, moving the
+## projectile to that point; Vector2.ZERO when the way is clear. Steps longer than 8 px are
+## sampled every 8 px, so a fast shot cannot skip an obstacle.
+func _wall_sweep(i: int, p0: Vector2) -> Vector2:
+	var p1: Vector2 = proj.pos[i]
+	var d := p1 - p0
+	var samples := maxi(1, ceili(d.length() / 8.0))
+	for k in range(1, samples + 1):
+		var q := p0 + d * (float(k) / samples)
+		if q.x >= _free.position.x and q.y >= _free.position.y and q.x <= _free.end.x and q.y <= _free.end.y:
+			continue
+		var normal := room.wall_normal(q)
+		if normal != Vector2.ZERO:
+			proj.pos[i] = q
+			return normal
+	return Vector2.ZERO
+
+
 func _expire(i: int) -> void:
-	proj.dead[i] = 1
+	proj.kill(i)
 	for m in build.expire:
 		m.on_expire(self, i)
 
 
-func _collide(i: int) -> void:
+## Enemies touched by projectile i on its way from p0 to its position: a capsule from p0 (minus
+## the beam length behind it, for lasers) to the head. Each enemy is hit once per projectile
+## (HIT_MEMORY), not once per tick.
+func _collide(i: int, p0: Vector2) -> void:
+	if grid_dirty:
+		enemies.build_grid()
+		grid_dirty = false
 	var p: Vector2 = proj.pos[i]
 	var r: float = proj.radius[i]
+	var tail := p0
 	var seg_len: float = proj.length[i]
-	var tail := p
 	if seg_len > 0.0:
 		var v: Vector2 = proj.vel[i]
 		if v.length_squared() > 0.0001:
-			tail = p - v.normalized() * seg_len
+			tail = p0 - v.normalized() * seg_len
 	var lo := Vector2(minf(p.x, tail.x) - r, minf(p.y, tail.y) - r)
 	var hi := Vector2(maxf(p.x, tail.x) + r, maxf(p.y, tail.y) + r)
 	enemies.query_box(lo, hi, _query)
@@ -535,24 +588,25 @@ func _collide(i: int) -> void:
 		if enemies.alive[e] == 0:
 			continue
 		var eid: int = enemies.id[e]
-		if eid == proj.hit_a[i] or eid == proj.hit_b[i]:
+		if proj.has_hit(i, eid):
 			continue
 		var c: Vector2 = enemies.pos[e]
 		var rr: float = r + enemies.radius[e]
-		var q := p if seg_len <= 0.0 else Geometry2D.get_closest_point_to_segment(c, tail, p)
+		var q := Geometry2D.get_closest_point_to_segment(c, tail, p)
 		if q.distance_squared_to(c) > rr * rr:
 			continue
-		proj.hit_b[i] = proj.hit_a[i]
-		proj.hit_a[i] = eid
+		proj.add_hit(i, eid)
 		_hit.reset(HitCtx.ENEMY, e, eid, Vector2.ZERO)
 		_hit.killed = damage_enemy(e, proj.damage[i], proj.depth[i])
+		proj.merge_exclude = i
 		for m in build.hit:
 			m.on_hit(self, i, _hit)
+		proj.merge_exclude = -1
 		if not _hit.keep and proj.pierce[i] > 0:
 			proj.pierce[i] -= 1
 			_hit.keep = true
 		if not _hit.keep:
-			proj.dead[i] = 1
+			proj.kill(i)
 			return
 
 
@@ -561,8 +615,8 @@ func _process_kills() -> void:
 	while k < _kills.size():
 		var kill := _kills[k]
 		k += 1
-		freed_total += 1
-		ev_freed.append([kill.pos, kill.type])
+		defeated_total += 1
+		ev_defeated.append([kill.pos, kill.type])
 		for m in build.kill:
 			m.on_kill(self, kill)
 		if budget_exceeded:
@@ -642,7 +696,7 @@ func digest() -> String:
 	buf.put_float(player_pos.x)
 	buf.put_float(player_pos.y)
 	buf.put_float(player_hp)
-	buf.put_32(freed_total)
+	buf.put_32(defeated_total)
 	buf.put_32(eshots.count)
 	ctx.update(buf.data_array)
 	return ctx.finish().hex_encode()

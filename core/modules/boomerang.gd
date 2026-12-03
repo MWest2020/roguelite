@@ -36,8 +36,7 @@ func on_range_end(sim, i: int) -> bool:
 		return false
 	pm.flags[i] |= ProjectileManager.F_RETURNING
 	pm.travel[i] = 2000.0
-	pm.hit_a[i] = -1
-	pm.hit_b[i] = -1
+	pm.clear_hits(i)
 	return true
 
 

@@ -54,7 +54,7 @@ func test_bad_items_fail() -> void:
 		"wrong theme": _with(["theme"], "Y"),
 	}
 	for label in cases:
-		var errors := ItemSchema.validate(cases[label], {"theme": "X"})
+		var errors := ItemSchema.validate(cases[label], {"theme": "X", "trails": ["cable"]})
 		check(not errors.is_empty(), "%s should fail" % label)
 
 

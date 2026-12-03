@@ -7,12 +7,21 @@ extends RefCounted
 ##
 ## Stability limits (spec §5.4, AGENTS.md rule 7):
 ##   - MAX_ACTIVE live projectiles; a spawn beyond it merges into a live projectile instead
-##     (its damage is added, the target is drawn at 2x), so damage is never lost;
+##     (its damage is added, the target is drawn at 2x); when nothing is left to merge into,
+##     CoreSim turns the damage into flat damage, so damage is never lost. Slots are not reused
+##     inside a tick, so the arrays hold CAPACITY slots and dead ones are compacted per tick;
 ##   - MAX_DEPTH generations of module-spawned projectiles (split/chain/burst); a spawn beyond
 ##     it becomes flat damage (see CoreSim.spawn_child);
-##   - MAX_AGE seconds of life, so nothing flies forever whatever the shape modules do.
+##   - MAX_AGE seconds of life, so nothing flies forever whatever the shape modules do;
+##   - MAX_SPEED_PX, so stacked speed multipliers cannot outrun the swept collision test.
 
 const MAX_ACTIVE := 600
+const CAPACITY := MAX_ACTIVE * 2
+## Enemies one projectile remembers having hit (a ring), so a piercing shot or a long beam over a
+## crowd hits each enemy once, not every tick.
+const HIT_MEMORY := 8
+## Game pixels per second; 30 px per tick.
+const MAX_SPEED_PX := 1800.0
 const MAX_DEPTH := 3
 const MAX_AGE := 12.0
 ## Damage per projectile stays finite: merging and splitting can feed damage back into itself
@@ -45,12 +54,17 @@ var bounces := PackedInt32Array()
 var flags := PackedInt32Array()
 ## Capsule length for beams (0 = a circle).
 var length := PackedFloat32Array()
-## The last two enemy ids this projectile hit, so a piercing shot does not hit one enemy every tick.
-var hit_a := PackedInt32Array()
-var hit_b := PackedInt32Array()
-## Homing target (enemy id, -1 none).
+## hits[i * HIT_MEMORY + k]: enemy ids this projectile hit (ring, -1 empty); hit_next[i] the
+## ring's write position.
+var hits := PackedInt32Array()
+var hit_next := PackedInt32Array()
+## Homing target (enemy id; -1 never searched, -2 searched and none in range).
 var target := PackedInt32Array()
 var dead := PackedByteArray()
+## Live (not dead) projectiles; the cap counts these.
+var live := 0
+## The projectile being hit right now: merging never picks it (it may be about to die).
+var merge_exclude := -1
 
 ## Counters for tests, the fuzzer and the HUD.
 var merges := 0
@@ -61,40 +75,74 @@ var _merge_cursor := 0
 
 func _init() -> void:
 	# Packed arrays are values in GDScript: each one is resized by name, not through a loop.
-	pos.resize(MAX_ACTIVE)
-	vel.resize(MAX_ACTIVE)
-	dir0.resize(MAX_ACTIVE)
-	speed0.resize(MAX_ACTIVE)
-	damage.resize(MAX_ACTIVE)
-	radius.resize(MAX_ACTIVE)
-	travel.resize(MAX_ACTIVE)
-	age.resize(MAX_ACTIVE)
-	length.resize(MAX_ACTIVE)
-	depth.resize(MAX_ACTIVE)
-	pierce.resize(MAX_ACTIVE)
-	bounce.resize(MAX_ACTIVE)
-	bounces.resize(MAX_ACTIVE)
-	flags.resize(MAX_ACTIVE)
-	hit_a.resize(MAX_ACTIVE)
-	hit_b.resize(MAX_ACTIVE)
-	target.resize(MAX_ACTIVE)
-	dead.resize(MAX_ACTIVE)
-
-
+	pos.resize(CAPACITY)
+	vel.resize(CAPACITY)
+	dir0.resize(CAPACITY)
+	speed0.resize(CAPACITY)
+	damage.resize(CAPACITY)
+	radius.resize(CAPACITY)
+	travel.resize(CAPACITY)
+	age.resize(CAPACITY)
+	length.resize(CAPACITY)
+	depth.resize(CAPACITY)
+	pierce.resize(CAPACITY)
+	bounce.resize(CAPACITY)
+	bounces.resize(CAPACITY)
+	flags.resize(CAPACITY)
+	hits.resize(CAPACITY * HIT_MEMORY)
+	hit_next.resize(CAPACITY)
+	target.resize(CAPACITY)
+	dead.resize(CAPACITY)
 
 func clear() -> void:
 	count = 0
+	live = 0
+	merge_exclude = -1
+
+
+## Marks projectile i dead (it is compacted away at the end of the tick).
+func kill(i: int) -> void:
+	if dead[i] == 0:
+		dead[i] = 1
+		live -= 1
+
+
+func clear_hits(i: int) -> void:
+	var b := i * HIT_MEMORY
+	for k in HIT_MEMORY:
+		hits[b + k] = -1
+	hit_next[i] = 0
+
+
+func add_hit(i: int, enemy_id: int) -> void:
+	hits[i * HIT_MEMORY + hit_next[i]] = enemy_id
+	hit_next[i] = (hit_next[i] + 1) % HIT_MEMORY
+
+
+func has_hit(i: int, enemy_id: int) -> bool:
+	var b := i * HIT_MEMORY
+	for k in HIT_MEMORY:
+		if hits[b + k] == enemy_id:
+			return true
+	return false
+
+
+## The k-th most recent enemy id this projectile hit (k = 0 the last), or -1.
+func last_hit(i: int, k: int) -> int:
+	return hits[i * HIT_MEMORY + posmod(hit_next[i] - 1 - k, HIT_MEMORY)]
 
 
 ## Adds a projectile, or merges it into a live one when MAX_ACTIVE are flying. Returns the index,
-## or -1 when it merged. The caller (CoreSim) runs the spawn modules on a new index.
+## -1 when it merged, or -2 when there was nothing live to merge into (the caller turns the
+## damage into flat damage). The caller (CoreSim) runs the spawn modules on a new index.
 func add(p: Vector2, direction: Vector2, speed: float, dmg: float, range_px: float, dep: int) -> int:
 	spawned_total += 1
-	if count >= MAX_ACTIVE:
-		_merge(dmg)
-		return -1
+	if live >= MAX_ACTIVE or count >= CAPACITY:
+		return -1 if _merge(dmg) else -2
 	var i := count
 	count += 1
+	live += 1
+	speed = minf(speed, MAX_SPEED_PX)
 	pos[i] = p
 	dir0[i] = direction
 	speed0[i] = speed
@@ -109,24 +157,25 @@ func add(p: Vector2, direction: Vector2, speed: float, dmg: float, range_px: flo
 	bounces[i] = 0
 	flags[i] = 0
 	length[i] = 0.0
-	hit_a[i] = -1
-	hit_b[i] = -1
+	clear_hits(i)
 	target[i] = -1
 	dead[i] = 0
 	return i
 
 
 ## Spec §5.4: above the cap, projectiles merge (more damage per projectile, not more of them).
-## The target is chosen round-robin over the live ones, which is deterministic.
-func _merge(dmg: float) -> void:
+## The target is chosen round-robin over the live ones (never the one being hit), which is
+## deterministic. False when no projectile could take it.
+func _merge(dmg: float) -> bool:
 	merges += 1
 	for tries in count:
 		var j := _merge_cursor % count
 		_merge_cursor += 1
-		if dead[j] == 0:
+		if dead[j] == 0 and j != merge_exclude:
 			damage[j] = minf(damage[j] + dmg, MAX_DAMAGE)
 			flags[j] |= F_MERGED
-			return
+			return true
+	return false
 
 
 func live_count() -> int:
@@ -158,12 +207,14 @@ func compact() -> void:
 			bounces[w] = bounces[r]
 			flags[w] = flags[r]
 			length[w] = length[r]
-			hit_a[w] = hit_a[r]
-			hit_b[w] = hit_b[r]
+			for k in HIT_MEMORY:
+				hits[w * HIT_MEMORY + k] = hits[r * HIT_MEMORY + k]
+			hit_next[w] = hit_next[r]
 			target[w] = target[r]
 			dead[w] = 0
 		w += 1
 	count = w
+	live = w
 
 
 ## A stable digest of every live projectile, for the seed-regression test.

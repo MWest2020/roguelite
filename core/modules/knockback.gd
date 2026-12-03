@@ -23,3 +23,4 @@ func on_hit(sim, i: int, hit) -> void:
 		return
 	var e: int = hit.enemy
 	en.pos[e] = sim.room.resolve_circle(en.pos[e] + v.normalized() * _force, en.radius[e], false)
+	sim.grid_dirty = true

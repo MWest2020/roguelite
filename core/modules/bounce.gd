@@ -1,5 +1,5 @@
 extends ProjModule
-## onHit: the shot bounces off walls and desks `count` times, and off an enemy when it has no
+## onHit: the shot bounces off walls and obstacles `count` times, and off an enemy when it has no
 ## pierce left. Each bounce is a quarter turn for a `tumble` skin (the Core counts bounces).
 
 var _count := 0

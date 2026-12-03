@@ -6,7 +6,7 @@ extends RefCounted
 ## distance, keep shooting along that axis, sidestep enemy shots that come close. When no enemy
 ## was hurt for a few seconds it walks straight at the target (the run must not stall). When the
 ## room is clear it walks to the point in front of the nearest open door, then straight out
-## (so it never wedges between a desk and the wall).
+## (so it never wedges between an obstacle and the wall).
 
 const STUCK_SECONDS := 4.0
 

@@ -26,8 +26,9 @@ same inputs give the same state hash.
 `ProjectileManager` keeps up to 600 projectiles in parallel packed arrays (position, velocity,
 damage, range left, depth, pierce and bounce counters, last two enemies hit, homing target...).
 Dead ones are compacted in order at the end of the tick. Collisions are shape queries against a
-uniform 32 px grid of enemies: circles for shots, capsules for laser beams, axis-aligned boxes
-for walls and desks. PhysicsServer2D was not needed: the grid is deterministic, runs headless
+uniform 32 px grid of enemies: every projectile is a swept capsule from where it was to where it
+is (plus the beam behind a laser), so fast shots do not tunnel; walls and obstacles are
+axis-aligned boxes sampled along the move. Each projectile remembers the last 8 enemies it hit. PhysicsServer2D was not needed: the grid is deterministic, runs headless
 without a physics step and costs a few microseconds per projectile.
 
 Rendering (`game/projectile_layer.gd`): one atlas per skin with 16 rotations pre-rendered at

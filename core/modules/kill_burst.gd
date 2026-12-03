@@ -1,5 +1,5 @@
 extends ProjModule
-## onKill: the freed enemy sends out `count` projectiles in a ring, each damageMult x the
+## onKill: the defeated enemy sends out `count` projectiles in a ring, each damageMult x the
 ## player's damage. They are module-spawned projectiles (depth + 1, every module acts on them).
 
 

@@ -110,7 +110,7 @@ func slot_of(enemy_id: int) -> int:
 	return e if e >= 0 and alive[e] != 0 else -1
 
 
-## Removes freed enemies, keeping order. Status columns move with their enemy.
+## Removes defeated enemies, keeping order. Status columns move with their enemy.
 func compact() -> void:
 	var w := 0
 	for r in count:
