@@ -84,6 +84,10 @@ def crt(im, seed=7, slices=5, top=0, avoid=(), ranges=None, keep=()):
     r = ImageChops.offset(r, 2, 0)
     b = ImageChops.offset(b, -2, 0)
     im = Image.merge("RGB", (r, g, b))
+    # keep: boxes without colour split (HUD, the player and hitbox); in the engine the whole
+    # CRT/glitch pass runs on the world layer only, so bullets stay clean as well
+    for box in keep:
+        im.paste(orig.crop(box), box[:2])
     w, h = im.size
     for _ in range(slices):
         sh = rnd.randint(3, 12)
@@ -108,12 +112,7 @@ def crt(im, seed=7, slices=5, top=0, avoid=(), ranges=None, keep=()):
     dv = ImageDraw.Draw(vig)
     dv.rectangle([0, 0, w, h], outline=90, width=18)
     vig = vig.filter(ImageFilter.GaussianBlur(40))
-    im = Image.composite(dark, im, vig)
-    # keep: boxes that stay clean (HUD, the player and hitbox); in the engine the whole
-    # CRT/glitch pass runs on the world layer only, so bullets stay clean as well
-    for box in keep:
-        im.paste(orig.crop(box), box[:2])
-    return im
+    return Image.composite(dark, im, vig)
 
 
 # ---------------------------------------------------------------- HUD pieces
@@ -291,6 +290,7 @@ def gameplay(direction, src="gameplay", player=None):
         px_, py_ = PLAYER["c"]
         im = crt(im, seed=11, top=HUD_H, avoid=(py_,), slices=4, ranges=[(80, 215), (730, 755)],
                  keep=((0, 0, im.size[0], HUD_H), (px_ - 40, py_ - 40, px_ + 40, py_ + 40)))
+        hitbox(im, *(player or PLAYER[direction]), direction)  # the hitbox sits above every effect
     return im
 
 
