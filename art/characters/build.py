@@ -11,8 +11,11 @@ Steps, all on the real grid, no image model involved:
   4. a 1-pixel ink outline and a 1-pixel rim of light on the top-left edges (light from the top
      left, style guide §10), so the silhouette reads on the carpet;
   5. hand edits per character (EDITS: pixel, colour), the clean-up pass on the grid;
-  6. a soft dithered floor shadow and a 4-frame walk cycle (contact, pass, contact, pass:
-     legs apart or crossed and a 1-pixel bob), side by side in one strip.
+  6. near-black clothing lifted towards charcoal violet (lift_darks, enemies only), so suits
+     separate from the dark carpet; a clean-up of single-pixel noise (clean(): an interior pixel whose neighbours mostly share
+     one similar colour takes it), before the outline;
+  7. a soft dithered floor shadow and a 4-frame step cycle (left leg lifted, passing with a
+     1-pixel bob, right leg lifted, passing), side by side in one strip.
 Run: python3 art/characters/build.py   (needs Pillow and numpy)
 Writes: themes/b_helpdesk/characters/<name>.png (strip of FRAMES frames) and art/characters/preview.png.
 """
@@ -137,15 +140,18 @@ def shadow_pad(sp):
         for x in range(W):
             dx = (x - cx) / rx
             dy = (y - (h - 0.5)) / 2.2
-            if dx * dx + dy * dy <= 1 and ((x + y) % 2 == 0 or dx * dx + dy * dy < 0.45):
-                px[x, y] = (10, 12, 20, 150)
+            if dx * dx + dy * dy <= 1 and ((x + y) % 2 == 0 or dx * dx + dy * dy < 0.7):
+                px[x, y] = (10, 12, 20, 175)
     out.alpha_composite(sp, (2, 0))
     return out
 
 
 def walk_frames(sp):
-    """Four frames from one pose: 0 and 2 the pose, 1 lower legs apart, 3 lower legs crossed; in 1
-    and 3 the body above the knees rises 1 px (the row at the knee is kept, so nothing tears)."""
+    """Four frames from one pose, a real step cycle instead of a shuffle: 0 the left leg lifted
+    3 px (its foot leaves the floor), 1 passing (legs together, the body up 1 px), 2 the right leg
+    lifted, 3 passing again. The lifted lower leg is drawn over the body above it, the planted one
+    stays on the shadow, so every frame differs at gameplay size (the old cycle moved the lower
+    legs by one pixel and read as standing still)."""
     w, h = sp.size
     arr = np.asarray(sp)
     a = arr[..., 3] > 0
@@ -153,7 +159,7 @@ def walk_frames(sp):
     body[:-2] = a[:-2]
     rows = np.where(body.any(1))[0]
     top, bottom = rows.min(), rows.max()
-    knee = top + int((bottom - top) * 0.8)
+    knee = top + int((bottom - top) * 0.74)
     cols = np.where(body[knee:].any(0))[0]
     mid = (cols.min() + cols.max() + 1) // 2 if len(cols) else w // 2
     figure = np.where(body[..., None], arr, 0).astype(np.uint8)
@@ -161,29 +167,69 @@ def walk_frames(sp):
     strip = Image.new("RGBA", (w * FRAMES, h), (0, 0, 0, 0))
     for k in range(FRAMES):
         bob = 1 if k % 2 == 1 else 0
-        spread = {0: 0, 1: 1, 2: 0, 3: -1}[k]
+        lift_left = k == 0
+        lift_right = k == 2
         layer = np.zeros_like(arr)
-        # lower legs: the halves move apart (or together)
-        for y in range(knee, h):
-            for x in range(w):
-                if figure[y, x, 3]:
-                    nx = x - spread if x < mid else x + spread
-                    if 0 <= nx < w and not layer[y, nx, 3]:
-                        layer[y, nx] = figure[y, x]
-        # body: rises by `bob`; the knee row stays to bridge the gap
+        # body above the knee: rises by `bob` on the passing frames
         for y in range(top, knee):
-            ny = y - bob
             for x in range(w):
                 if figure[y, x, 3]:
-                    layer[ny, x] = figure[y, x]
+                    layer[y - bob, x] = figure[y, x]
         if bob:
+            # the knee row stays, so the body does not tear from the legs
             for x in range(w):
                 if figure[knee - 1, x, 3] and not layer[knee - 1, x, 3]:
                     layer[knee - 1, x] = figure[knee - 1, x]
+        # lower legs: the planted one first, the lifted one 3 px higher on top of it
+        for lifted in (False, True):
+            for y in range(knee, h):
+                for x in range(w):
+                    if not figure[y, x, 3]:
+                        continue
+                    left = x < mid
+                    up = 3 if (left and lift_left) or (not left and lift_right) else 0
+                    if (up > 0) != lifted:
+                        continue
+                    layer[y - up, x] = figure[y, x]
         frame = Image.fromarray(ground, "RGBA")
         frame.alpha_composite(Image.fromarray(layer, "RGBA"))
         strip.alpha_composite(frame, (k * w, 0))
     return strip
+
+
+def lift_darks(sp, target=(78, 74, 98), amount=0.45, below=150):
+    """Near-black clothing (the suits) moves part of the way to a charcoal violet, so a dark
+    figure still separates from the dark carpet and its ink outline reads around it."""
+    px = np.asarray(sp).copy()
+    a = px[..., 3] > 0
+    rgb = px[..., :3].astype(float)
+    dark = a & (rgb.sum(2) < below) & ~is_teal(px[..., :3])
+    rgb[dark] += (np.array(target, float) - rgb[dark]) * amount
+    px[..., :3] = np.clip(rgb, 0, 255).astype(np.uint8)
+    return Image.fromarray(px, "RGBA")
+
+
+def clean(sp, keep):
+    """Crisper sprites: an interior pixel whose four neighbours mostly share one other, similar
+    colour takes that colour (the reduction's single-pixel noise), signal colours excepted."""
+    px = np.asarray(sp).copy()
+    a = px[..., 3] > 0
+    h, w = a.shape
+    out = px.copy()
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            if not a[y, x]:
+                continue
+            c = tuple(px[y, x, :3])
+            if ("teal" in keep and is_teal(px[y, x, :3][None])[0]) or ("orange" in keep and is_orange(px[y, x, :3][None])[0]):
+                continue
+            nb = [tuple(px[y + dy, x + dx, :3]) for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)) if a[y + dy, x + dx]]
+            if len(nb) < 4:
+                continue
+            best = max(set(nb), key=nb.count)
+            if best != c and nb.count(best) >= 3 and sum(abs(int(p) - int(q)) for p, q in zip(best, c)) < 150:
+                out[y, x, :3] = best
+    return Image.fromarray(out, "RGBA")
 
 
 def build(key, raw, height, keep):
@@ -191,7 +237,10 @@ def build(key, raw, height, keep):
     bg = im.getpixel((8, 8))
     x0, y0, x1, y1 = blobs_x(im, 4)[1]
     view = im.crop((max(0, x0 - 8), max(0, y0 - 8), min(im.size[0], x1 + 8), min(im.size[1], y1 + 8)))
-    sp = outline_and_rim(reduce(view, bg, height, keep)).copy()
+    sp = clean(reduce(view, bg, height, keep), keep)
+    if key != "speler":
+        sp = lift_darks(sp)
+    sp = outline_and_rim(sp).copy()
     px = sp.load()
     for x, y, c in EDITS.get(key, []):
         px[x, y] = tuple(c) + (255,)

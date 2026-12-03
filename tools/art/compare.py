@@ -1,9 +1,10 @@
 """Side-by-side of the approved style frame A, a new engine screenshot and the old M1 screenshot,
 plus the readability checks (greyscale, deuteranopia, protanopia) of an engine screenshot.
 
-Run: FONTS=<dir with SpaceGrotesk> python3 tools/art/compare.py <new.png> <old.png> <out.jpg> [<stress.png> <checks.jpg>]
+Run: FONTS=<dir with SpaceGrotesk> [NEW_LABEL= NEW_SUB= OLD_LABEL= OLD_SUB=] python3 tools/art/compare.py <new.png> <old.png> <out.jpg> [<stress.png> <checks.jpg>]
 (needs Pillow; the fonts are the OFL fonts of art/style-frames/compose.py)
 """
+import os
 import sys
 from pathlib import Path
 
@@ -37,8 +38,10 @@ def main():
     frame_a = Image.open(REPO / "art" / "style-frames" / "a" / "gameplay.png")
     panels = [
         panel(frame_a, "Stijlframe A (goedgekeurd)", "mock, geen engine; 1376x768"),
-        panel(Image.open(new), "Nieuw: engine na de art pass", "480x270 game pixels, 4x geschaald"),
-        panel(Image.open(old), "Oud: M1 engine", "960x540, grijze placeholder-kamer"),
+        panel(Image.open(new), os.environ.get("NEW_LABEL", "Nieuw: engine na de art pass"),
+              os.environ.get("NEW_SUB", "480x270 game pixels, 4x geschaald")),
+        panel(Image.open(old), os.environ.get("OLD_LABEL", "Oud: M1 engine"),
+              os.environ.get("OLD_SUB", "960x540, grijze placeholder-kamer")),
     ]
     sheet = Image.new("RGB", (PANEL[0] * 3 + 40, PANEL[1] + 70), (14, 14, 22))
     for i, p in enumerate(panels):

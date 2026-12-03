@@ -188,6 +188,15 @@ def dither(level, x, y):
     return level > BAYER[y % 4, x % 4]
 
 
+def band(level, edge, x, y, seam=0.05):
+    """True above `edge`; within `seam` of it, an ordered dither between the two sides."""
+    if level >= edge + seam:
+        return True
+    if level <= edge - seam:
+        return False
+    return dither((level - (edge - seam)) / (2 * seam), x, y)
+
+
 def build_base(props_im, props_fg, props_boxes):
     img = np.zeros((H, W, 3), np.uint8)
     img[:] = OUTER
@@ -203,7 +212,7 @@ def build_base(props_im, props_fg, props_boxes):
                 c = TILE_B
             img[y, x] = c
     # Light: cones under the two back-wall panels and two pools from unseen ceiling lights,
-    # three dithered levels (frame A's pools).
+    # three banded levels (frame A's pools).
     lights = [(120, 54), (360, 54)]  # the panels' x (wall decor below)
     pools = [(160, 200, 62, 34), (320, 200, 62, 34)]
     for y in range(WALL_BOTTOM - 8, FLOOR_BOTTOM):
@@ -221,10 +230,16 @@ def build_base(props_im, props_fg, props_boxes):
                 if d < 1:
                     lv = max(lv, (1 - d) * 0.5)
             base = img[y, x].astype(float)
-            if lv > 0.05:
-                k = 0.46 if dither(lv * 1.7, x, y) else 0.22
-                if lv > 0.55 and dither((lv - 0.55) * 2.5, x, y):
-                    k = 0.6
+            # Hard bands with dither only in a thin seam at each band edge (the same rule as the
+            # game's light layer, game/light_view.gd), not an all-over screen-door dither.
+            k = 0.0
+            if band(lv, 0.12, x, y):
+                k = 0.22
+            if band(lv, 0.3, x, y):
+                k = 0.46
+            if band(lv, 0.6, x, y):
+                k = 0.6
+            if k > 0:
                 img[y, x] = (base + (np.array(LIT_2) - base) * k * 2).clip(0, 255) if k >= 0.5 else (base + (np.array(LIT_1) - base) * k * 2).clip(0, 255)
     # Vignette: the floor darkens one dithered step towards the walls and most in the bottom
     # corners (frame A's lower left is its darkest floor).

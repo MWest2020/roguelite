@@ -382,3 +382,28 @@ scales by whole numbers to 720p (2x, 960x540 with borders), 1080p (4x) and 4K (8
 
 The comparison of A, B and C, and why the frames look the way they do, stay in
 `art/style-frames/README.md` as history.
+
+### 10.1 Art pass 2 (3 December 2026) and what still separates the engine from frame A
+
+After Mark's mail of 3 December 2026 ("frame a is het enige goede ..."): furniture in the middle
+of the room as real obstacles (room templates, `themes/b_helpdesk/rooms.json`), light pools under
+the panels in three hard bands with dither only at the band seams (`game/light_view.gd`; the room
+base re-baked to the same rule), a dark vignette towards the walls, a glow on the possessed teal
+eyes, a real step cycle, lifted near-black suits and firmer floor shadows. Images:
+`docs/images/art-pass-2/` (side-by-side with frame A, the 150-shot readability check).
+
+A fresh-eyes review (two rounds, a reviewer that saw only the images) judged the engine shot
+**not yet on par** with frame A, and the gap is structural, not tuning:
+
+1. **Character proportions.** Frame A's people are stocky, about 2.5 heads high, with big heads
+   and readable faces and headsets; the model-sheet characters are about 6 heads high and thin.
+   Closing this means redrawing the characters (new model sheets in frame A's proportions).
+2. **Camera and density.** Frame A shows about 344x192 pixels; the engine shows 480x270, so the
+   room looks bigger and emptier (about 60% bare carpet). Showing about 344x192 (or larger tiles
+   and props) and doubling the furniture would close it. This reverses part of the grid decision
+   above, so it is Mark's call.
+3. **Wall depth.** Frame A has a tall three-quarter back wall with angled side walls; the room
+   base has a thin back-wall strip and flat sides.
+
+What is level with frame A or better: the furniture sprites, the floor colour, the eye glow, the
+receipt HUD and a cleaner pixel grid than the mock.
