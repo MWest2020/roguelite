@@ -1,0 +1,60 @@
+class_name EnemyShotPool
+extends RefCounted
+## Enemy projectiles: simple filled shapes per family (style guide §3 rule 2). The Core knows the
+## shape ids below (collision size and family); the theme maps each one it uses to a sprite.
+## `card` is a small oriented rectangle. No modules act on enemy shots.
+
+const MAX := 400
+const SHAPES: Array[String] = ["circle", "diamond", "arrow", "star", "card"]
+const RADIUS := [4.0, 5.0, 4.0, 5.0, 4.0]
+const MAX_AGE := 8.0
+
+var count := 0
+var pos := PackedVector2Array()
+var vel := PackedVector2Array()
+var shape := PackedInt32Array()
+var age := PackedFloat32Array()
+var dead := PackedByteArray()
+
+
+func _init() -> void:
+	pos.resize(MAX)
+	vel.resize(MAX)
+	shape.resize(MAX)
+	age.resize(MAX)
+	dead.resize(MAX)
+
+
+func clear() -> void:
+	count = 0
+
+
+static func shape_index(shape_id: String) -> int:
+	return maxi(SHAPES.find(shape_id), 0)
+
+
+func add(p: Vector2, v: Vector2, shape_i: int) -> void:
+	if count >= MAX:
+		return
+	var i := count
+	count += 1
+	pos[i] = p
+	vel[i] = v
+	shape[i] = shape_i
+	age[i] = 0.0
+	dead[i] = 0
+
+
+func compact() -> void:
+	var w := 0
+	for r in count:
+		if dead[r] != 0:
+			continue
+		if w != r:
+			pos[w] = pos[r]
+			vel[w] = vel[r]
+			shape[w] = shape[r]
+			age[w] = age[r]
+			dead[w] = 0
+		w += 1
+	count = w

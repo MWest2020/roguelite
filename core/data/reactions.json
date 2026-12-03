@@ -1,0 +1,9 @@
+{
+  "_doc": "Status reactions (spec §5.2): when status b lands on an enemy that has status a (or the other way round), the effect runs. Effects the Core knows: area_damage (radius, damageMult x the player's damage, on every enemy in the radius), spread_status (every enemy with status `to` gets status `apply` and damageMult x damage), bonus_damage (damageMult x damage on this enemy). consume: statuses removed from the enemy afterwards. A reaction never triggers another reaction. Add rows here; no code change needed. See docs/reference/statuses.md.",
+  "reactions": [
+    {"a": "burn",   "b": "wet",   "effect": "area_damage",   "params": {"radius": 40, "damageMult": 1.5}, "consume": ["burn", "wet"]},
+    {"a": "wet",    "b": "shock", "effect": "spread_status", "params": {"to": "wet", "apply": "shock", "damageMult": 0.75}, "consume": []},
+    {"a": "freeze", "b": "shock", "effect": "bonus_damage",  "params": {"damageMult": 2.0}, "consume": ["freeze"]},
+    {"a": "corrupt", "b": "fear", "effect": "bonus_damage",  "params": {"damageMult": 1.0}, "consume": ["fear"]}
+  ]
+}

@@ -1,0 +1,648 @@
+class_name CoreSim
+extends RefCounted
+## The fixed-tick simulation of one room (spec §3, §5, §11). No nodes, no rendering, no theme:
+## the game scene feeds it input and draws its arrays; the fuzzer and the tests run it headless.
+##
+## One call to step() is one tick of DT seconds. Order inside a tick (fixed, so replays match):
+##   1. player moves (walls, desks, open doors)      5. kill queue: onKill modules
+##   2. player fires: onFire modules build a volley  6. enemy shots move and hit the player
+##   3. enemies: statuses, behaviour, shots          7. dead projectiles/enemies/shots compacted
+##   4. projectiles: onFlight, shape motion, move,   8. room state: next wave, doors unlock
+##      walls (onHit/onExpire), enemies (onHit), range end (shape, onExpire)
+## Every random draw comes from `rng` (combat stream here; layout for rooms).
+
+const DT := 1.0 / 60.0
+const TICKS_PER_SECOND := 60
+## Shots per volley before the extra ones merge into the first shots' damage.
+const VOLLEY_CAP := 64
+## Damage, kill and reaction events per tick before the tick stops early (infinite-loop guard;
+## the fuzzer fails a run that reaches it).
+const EVENT_BUDGET := 50000
+## The player's hitbox (4x4 game px, style guide §3 rule 1) and body (walls).
+const PLAYER_RADIUS := 2.0
+const PLAYER_BODY := 6.0
+const IFRAMES := 1.0
+const NEXT_WAVE_DELAY := 0.75
+const DIRS8: Array[Vector2] = [
+	Vector2(1, 0), Vector2(0.70710678, 0.70710678), Vector2(0, 1), Vector2(-0.70710678, 0.70710678),
+	Vector2(-1, 0), Vector2(-0.70710678, -0.70710678), Vector2(0, -1), Vector2(0.70710678, -0.70710678),
+]
+
+
+class Shot:
+	var dir: Vector2
+	var dmg: float
+
+	func _init(d: Vector2, m: float) -> void:
+		dir = d
+		dmg = m
+
+
+class HitCtx:
+	const ENEMY := 0
+	const WALL := 1
+	var kind := ENEMY
+	var enemy := -1
+	var enemy_id := -1
+	var normal := Vector2.ZERO
+	var keep := false
+	var killed := false
+
+	func reset(k: int, e: int, eid: int, n: Vector2) -> void:
+		kind = k
+		enemy = e
+		enemy_id = eid
+		normal = n
+		keep = false
+		killed = false
+
+
+class KillCtx:
+	var pos := Vector2.ZERO
+	var enemy_id := -1
+	var type := 0
+	var depth := 0
+
+
+var rng: RngStreams
+var statuses: StatusTable
+var build: Build
+var stats: StatBlock
+var proj := ProjectileManager.new()
+var enemies: EnemyPool
+var eshots := EnemyShotPool.new()
+var room: RoomLayout
+var enemy_defs: Array = []
+var wave_sizes: Array = [4, 5]
+var god_mode := false
+
+var tick := 0
+var player_pos := Vector2(RoomLayout.PLAYER_START)
+var player_hp := 6.0
+var player_iframes := 0.0
+var player_dead := false
+var aim := -1
+var fire_cd := 0.0
+var room_index := 0
+var wave := 0
+var wave_timer := 0.0
+var doors_open := false
+var exit_door := -1
+var room_cleared_tick := -1
+
+## Per-tick events for the renderer, cleared at the start of each tick.
+var ev_freed: Array = []
+var ev_explosions: Array = []
+var ev_fired := 0
+## Counters for tests, the fuzzer and the HUD.
+var freed_total := 0
+var hits_taken := 0
+var events_this_tick := 0
+var budget_exceeded := false
+var last_damage_tick := 0
+var max_live_projectiles := 0
+
+## Stats used per spawn, cached by set_items().
+var _damage := 0.0
+var _range_px := 0.0
+var _child_range_px := 0.0
+var _shot_speed_px := 0.0
+## The part of the room with no wall or desk in it: projectiles inside skip the wall test.
+var _free := Rect2()
+var _hit := HitCtx.new()
+var _query := PackedInt32Array()
+var _kills: Array[KillCtx] = []
+
+
+## config: seed (String), items (Array[ItemDef]), enemy_defs (Array of Dictionary),
+## wave_sizes (Array of int), god_mode (bool), statuses (StatusTable, default core table).
+func _init(config: Dictionary) -> void:
+	rng = RngStreams.new(config.get("seed", "AAAAAAAA"))
+	statuses = config.get("statuses", null)
+	if statuses == null:
+		statuses = StatusTable.load_default()
+	enemies = EnemyPool.new(statuses.count())
+	enemy_defs = config.get("enemy_defs", [])
+	wave_sizes = config.get("wave_sizes", wave_sizes)
+	god_mode = config.get("god_mode", false)
+	var items: Array[ItemDef] = []
+	items.assign(config.get("items", []))
+	set_items(items)
+	player_hp = stats.get_stat("health")
+	start_room(0)
+
+
+## Rebuilds stats and modules from the carried items (pickup order). Projectiles already in
+## flight keep their counters; new ones get the new modules.
+func set_items(items: Array[ItemDef]) -> void:
+	var old_max := stats.get_stat("health") if stats != null else -1.0
+	build = Build.new(items)
+	stats = build.stats
+	_damage = stats.get_stat("damage")
+	_range_px = stats.get_stat("range")
+	_child_range_px = _range_px * ProjectileManager.CHILD_RANGE
+	_shot_speed_px = stats.get_stat("shotSpeed") * StatBlock.SHOT_SPEED_PX
+	var new_max := stats.get_stat("health")
+	if old_max > 0.0 and new_max > old_max:
+		player_hp += new_max - old_max
+	player_hp = minf(player_hp, new_max)
+
+
+func start_room(index: int, entry_door: int = -1) -> void:
+	room_index = index
+	room = RoomLayout.generate(rng.layout, index, enemy_defs.size(), wave_sizes)
+	_free = room.free_rect()
+	proj.clear()
+	eshots.clear()
+	enemies.clear()
+	_kills.clear()
+	player_pos = Vector2(RoomLayout.PLAYER_START)
+	if entry_door >= 0:
+		var d := Vector2(room.doors[(entry_door + 2) % 4].get_center())
+		player_pos = d + (Vector2(RoomLayout.PLAYER_START) - d).normalized() * 42.0
+	wave = 0
+	wave_timer = 0.0
+	doors_open = false
+	exit_door = -1
+	room_cleared_tick = -1
+	last_damage_tick = tick
+	if not enemy_defs.is_empty():
+		_spawn_wave(0)
+
+
+func next_room() -> void:
+	start_room(room_index + 1, exit_door)
+
+
+func _spawn_wave(w: int) -> void:
+	if w >= room.waves.size():
+		return
+	for entry in room.waves[w]:
+		var t: int = entry[0]
+		enemies.add(enemy_defs[t], t, Vector2(entry[1]), rng.combat.randf())
+
+
+## One fixed tick. `move`: stick or WASD vector (length <= 1). `aim_dir`: 0-7 (right, then
+## clockwise in 45-degree steps) or -1 for not shooting.
+func step(move: Vector2, aim_dir: int) -> void:
+	tick += 1
+	ev_freed.clear()
+	ev_explosions.clear()
+	ev_fired = 0
+	events_this_tick = 0
+	aim = aim_dir
+	_move_player(move)
+	_fire()
+	_update_enemies()
+	enemies.build_grid()
+	_update_projectiles()
+	_process_kills()
+	_update_enemy_shots()
+	max_live_projectiles = maxi(max_live_projectiles, proj.count)
+	proj.compact()
+	enemies.compact()
+	eshots.compact()
+	_update_room()
+
+
+func _move_player(move: Vector2) -> void:
+	player_iframes = maxf(player_iframes - DT, 0.0)
+	if player_dead:
+		return
+	if move.length_squared() > 1.0:
+		move = move.normalized()
+	var speed := stats.get_stat("moveSpeed") * StatBlock.MOVE_SPEED_PX
+	player_pos = room.resolve_circle(player_pos + move * speed * DT, PLAYER_BODY, doors_open)
+	if doors_open:
+		exit_door = room.exited_door(player_pos)
+
+
+func _fire() -> void:
+	fire_cd -= DT
+	if aim < 0 or player_dead:
+		fire_cd = maxf(fire_cd, 0.0)
+		return
+	if fire_cd > 0.0:
+		return
+	var volley: Array = [Shot.new(DIRS8[aim], 1.0)]
+	for m in build.fire:
+		m.on_fire(self, volley)
+		# Capped after every module, so stacked multishots never build a huge list first.
+		if volley.size() > VOLLEY_CAP:
+			for k in range(VOLLEY_CAP, volley.size()):
+				volley[k % VOLLEY_CAP].dmg = minf(volley[k % VOLLEY_CAP].dmg + volley[k].dmg, ProjectileManager.MAX_DAMAGE)
+			volley.resize(VOLLEY_CAP)
+	var dmg := _damage
+	for s in volley:
+		spawn_projectile(player_pos + s.dir * 6.0, s.dir, dmg * s.dmg, 0, -1)
+	ev_fired = volley.size()
+	fire_cd += 1.0 / stats.get_stat("fireRate")
+
+
+## A new projectile at `dep`; runs the spawn modules (shape and counters). -1 when it merged.
+func spawn_projectile(p: Vector2, dir: Vector2, dmg: float, dep: int, skip_id: int) -> int:
+	var i := proj.add(p, dir, _shot_speed_px, dmg, _range_px if dep == 0 else _child_range_px, dep)
+	if i < 0:
+		return -1
+	proj.hit_a[i] = skip_id
+	for m in build.spawn_mods:
+		m.on_spawn(self, i)
+	return i
+
+
+## Modules spawn through here (split, chain, kill_burst). Spec §5.4: past depth MAX_DEPTH the
+## spawn becomes flat damage on `flat_target` (an enemy slot, or -1 for none).
+func spawn_child(parent_depth: int, p: Vector2, dir: Vector2, dmg: float, skip_id: int, flat_target: int) -> int:
+	if parent_depth + 1 > ProjectileManager.MAX_DEPTH:
+		proj.flat_conversions += 1
+		if flat_target >= 0:
+			flat_damage(flat_target, dmg)
+		return -1
+	return spawn_projectile(p, dir, dmg, parent_depth + 1, skip_id)
+
+
+func flat_damage(e: int, dmg: float) -> void:
+	damage_enemy(e, minf(dmg, ProjectileManager.MAX_DAMAGE), ProjectileManager.MAX_DEPTH)
+
+
+## Damage from the player's side. Returns true when this freed the enemy.
+func damage_enemy(e: int, dmg: float, dep: int) -> bool:
+	if e < 0 or enemies.alive[e] == 0:
+		return false
+	_count_event()
+	enemies.hp[e] -= dmg * enemies.taken_mult[e]
+	enemies.hurt_tick[e] = tick
+	last_damage_tick = tick
+	if enemies.hp[e] > 0.0:
+		return false
+	enemies.alive[e] = 0
+	var kill := KillCtx.new()
+	kill.pos = enemies.pos[e]
+	kill.enemy_id = enemies.id[e]
+	kill.type = enemies.type[e]
+	kill.depth = dep
+	_kills.append(kill)
+	return true
+
+
+func explode(center: Vector2, radius: float, dmg: float, dep: int, skip_id: int = -1) -> void:
+	_count_event()
+	if ev_explosions.size() < 64:
+		ev_explosions.append([center, radius])
+	for e in enemies.count:
+		if enemies.alive[e] == 0 or enemies.id[e] == skip_id:
+			continue
+		var r := radius + enemies.radius[e]
+		if enemies.pos[e].distance_squared_to(center) <= r * r:
+			damage_enemy(e, dmg, dep)
+
+
+## Applies status k to enemy slot e; runs reactions with statuses it already has (data table,
+## spec §5.2). A reaction never triggers another reaction.
+func apply_status(e: int, k: int, duration: float, dep: int, react: bool = true) -> void:
+	if e < 0 or enemies.alive[e] == 0 or k < 0:
+		return
+	_count_event()
+	if duration <= 0.0:
+		duration = statuses.duration[k]
+	if react:
+		for other in statuses.count():
+			if other == k or not enemies.has_status(e, other):
+				continue
+			var r = statuses.reaction(other, k)
+			if r == null:
+				continue
+			_react(e, r, dep)
+			var consumed: PackedInt32Array = r["consume"]
+			for c in consumed:
+				enemies.status[c * EnemyPool.MAX + e] = 0.0
+			_refresh_taken_mult(e)
+			if k in consumed:
+				return
+	var slot := k * EnemyPool.MAX + e
+	enemies.status[slot] = maxf(enemies.status[slot], duration)
+	enemies.stun[e] = maxf(enemies.stun[e], statuses.stun[k])
+	_refresh_taken_mult(e)
+
+
+## Damage-taken multiplier of enemy e from its active statuses (cached for damage_enemy).
+func _refresh_taken_mult(e: int) -> void:
+	var m := 1.0
+	for k in statuses.count():
+		if enemies.status[k * EnemyPool.MAX + e] > 0.0:
+			m *= statuses.damage_taken[k]
+	enemies.taken_mult[e] = m
+
+
+func _react(e: int, r: Dictionary, dep: int) -> void:
+	var p: Dictionary = r["params"]
+	var dmg := stats.get_stat("damage") * float(p.get("damageMult", 1.0))
+	match r["effect"]:
+		"area_damage":
+			explode(enemies.pos[e], float(p.get("radius", 32.0)), dmg, dep)
+		"spread_status":
+			var to: int = p.get("to_index", -1)
+			var add: int = p.get("apply_index", -1)
+			for o in enemies.count:
+				if enemies.alive[o] != 0 and to >= 0 and enemies.has_status(o, to):
+					apply_status(o, add, 0.0, dep, false)
+					damage_enemy(o, dmg, dep)
+		"bonus_damage":
+			damage_enemy(e, dmg, dep)
+
+
+func _count_event() -> void:
+	events_this_tick += 1
+	if events_this_tick > EVENT_BUDGET:
+		budget_exceeded = true
+
+
+func _hurt_player(amount: float) -> void:
+	if player_iframes > 0.0 or player_dead:
+		return
+	player_iframes = IFRAMES
+	hits_taken += 1
+	if god_mode:
+		return
+	player_hp -= amount
+	if player_hp <= 0.0:
+		player_dead = true
+
+
+func _update_enemies() -> void:
+	var n_status := statuses.count()
+	var dmg_stat := stats.get_stat("damage")
+	for e in enemies.count:
+		if enemies.alive[e] == 0:
+			continue
+		var speed_mult := 1.0
+		var taken := 1.0
+		for k in n_status:
+			var slot := k * EnemyPool.MAX + e
+			var t: float = enemies.status[slot]
+			if t <= 0.0:
+				continue
+			enemies.status[slot] = t - DT
+			speed_mult *= statuses.speed_mult[k]
+			if t - DT > 0.0:
+				taken *= statuses.damage_taken[k]
+			if statuses.dps[k] > 0.0:
+				damage_enemy(e, statuses.dps[k] * dmg_stat * DT, 0)
+		enemies.taken_mult[e] = taken
+		if enemies.alive[e] == 0:
+			continue
+		var charmed := statuses.charm_index >= 0 and enemies.has_status(e, statuses.charm_index)
+		var afraid := statuses.flee_index >= 0 and enemies.has_status(e, statuses.flee_index)
+		var def: Dictionary = enemy_defs[enemies.type[e]]
+		var p: Vector2 = enemies.pos[e]
+		var to_player := player_pos - p
+		var dist := to_player.length()
+		if enemies.stun[e] > 0.0:
+			enemies.stun[e] -= DT
+		else:
+			var dir := Vector2.ZERO
+			if charmed:
+				var o := enemies.nearest(p, 400.0, enemies.id[e])
+				if o >= 0:
+					dir = (enemies.pos[o] - p).normalized()
+					if p.distance_to(enemies.pos[o]) < enemies.radius[e] + enemies.radius[o] + 2.0:
+						damage_enemy(o, dmg_stat * DT, 0)
+			elif afraid:
+				dir = -to_player / maxf(dist, 0.001)
+			elif enemies.behaviour[e] == EnemyPool.B_RANGED:
+				var keep := float(def.get("keepDistance", 120.0))
+				if dist < keep * 0.8:
+					dir = -to_player / maxf(dist, 0.001)
+				elif dist > keep * 1.2:
+					dir = to_player / maxf(dist, 0.001)
+				else:
+					var side := 1.0 if enemies.id[e] % 2 == 0 else -1.0
+					dir = (to_player / maxf(dist, 0.001)).orthogonal() * side
+			else:
+				dir = to_player / maxf(dist, 0.001)
+			var v := dir * enemies.speed[e] * speed_mult * DT
+			enemies.pos[e] = room.resolve_circle(p + v, enemies.radius[e], false)
+		if charmed or afraid:
+			continue
+		var shot: Dictionary = def.get("shot", {})
+		if not shot.is_empty() and enemies.stun[e] <= 0.0:
+			enemies.shot_cd[e] -= DT
+			if enemies.shot_cd[e] <= 0.0:
+				enemies.shot_cd[e] += float(shot.get("interval", 2.0))
+				_enemy_fire(e, shot, to_player)
+		if dist < enemies.radius[e] + PLAYER_RADIUS + 3.0:
+			_hurt_player(float(def.get("contactDamage", 1.0)))
+	_separate_enemies()
+	_process_kills()
+
+
+## Pushes overlapping enemies apart (half each), in slot order, so a horde spreads out instead
+## of stacking on one spot. At most 64 enemies: about 2000 pair checks per tick.
+func _separate_enemies() -> void:
+	for a in enemies.count:
+		if enemies.alive[a] == 0:
+			continue
+		for b in range(a + 1, enemies.count):
+			if enemies.alive[b] == 0:
+				continue
+			var d: Vector2 = enemies.pos[b] - enemies.pos[a]
+			var min_d: float = enemies.radius[a] + enemies.radius[b]
+			var dist_sq := d.length_squared()
+			if dist_sq >= min_d * min_d:
+				continue
+			var dist := sqrt(dist_sq)
+			var n := d / dist if dist > 0.001 else Vector2.RIGHT.rotated(float(a + b))
+			var push := n * (min_d - dist) * 0.5
+			enemies.pos[a] = room.resolve_circle(enemies.pos[a] - push, enemies.radius[a], false)
+			enemies.pos[b] = room.resolve_circle(enemies.pos[b] + push, enemies.radius[b], false)
+
+
+func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2) -> void:
+	var n := int(shot.get("count", 1))
+	var spread := deg_to_rad(float(shot.get("spread", 0.0)))
+	var jitter := deg_to_rad(rng.combat.randf_range(-4.0, 4.0))
+	var base := to_player.angle() + jitter
+	var speed := float(shot.get("speed", 90.0))
+	var shape := EnemyShotPool.shape_index(shot.get("shape", "circle"))
+	for k in n:
+		var a := base if n == 1 else base + (k / float(n - 1) - 0.5) * spread
+		var d := Vector2.RIGHT.rotated(a)
+		eshots.add(enemies.pos[e] + d * enemies.radius[e], d * speed, shape)
+
+
+func _update_projectiles() -> void:
+	var n := proj.count
+	for i in n:
+		if proj.dead[i] != 0:
+			continue
+		proj.age[i] += DT
+		for m in build.flight:
+			m.on_flight(self, i, DT)
+		var stepv: Vector2 = proj.vel[i] * DT
+		proj.pos[i] += stepv
+		for m in build.motion_mods:
+			m.on_motion(self, i, DT)
+		proj.travel[i] -= stepv.length()
+		var pp: Vector2 = proj.pos[i]
+		var normal := Vector2.ZERO
+		if pp.x < _free.position.x or pp.y < _free.position.y or pp.x > _free.end.x or pp.y > _free.end.y:
+			normal = room.wall_normal(pp)
+		if normal != Vector2.ZERO:
+			_hit.reset(HitCtx.WALL, -1, -1, normal)
+			for m in build.hit:
+				m.on_hit(self, i, _hit)
+			if not _hit.keep:
+				_expire(i)
+				continue
+			proj.pos[i] = room.push_point_out(proj.pos[i])
+		_collide(i)
+		if proj.dead[i] != 0:
+			continue
+		if proj.travel[i] <= 0.0:
+			var kept := false
+			for m in build.range_end_mods:
+				if m.on_range_end(self, i):
+					kept = true
+					break
+			if not kept:
+				_expire(i)
+				continue
+		if proj.age[i] > ProjectileManager.MAX_AGE:
+			_expire(i)
+		if budget_exceeded:
+			return
+
+
+func _expire(i: int) -> void:
+	proj.dead[i] = 1
+	for m in build.expire:
+		m.on_expire(self, i)
+
+
+func _collide(i: int) -> void:
+	var p: Vector2 = proj.pos[i]
+	var r: float = proj.radius[i]
+	var seg_len: float = proj.length[i]
+	var tail := p
+	if seg_len > 0.0:
+		var v: Vector2 = proj.vel[i]
+		if v.length_squared() > 0.0001:
+			tail = p - v.normalized() * seg_len
+	var lo := Vector2(minf(p.x, tail.x) - r, minf(p.y, tail.y) - r)
+	var hi := Vector2(maxf(p.x, tail.x) + r, maxf(p.y, tail.y) + r)
+	enemies.query_box(lo, hi, _query)
+	for e in _query:
+		if enemies.alive[e] == 0:
+			continue
+		var eid: int = enemies.id[e]
+		if eid == proj.hit_a[i] or eid == proj.hit_b[i]:
+			continue
+		var c: Vector2 = enemies.pos[e]
+		var rr: float = r + enemies.radius[e]
+		var q := p if seg_len <= 0.0 else Geometry2D.get_closest_point_to_segment(c, tail, p)
+		if q.distance_squared_to(c) > rr * rr:
+			continue
+		proj.hit_b[i] = proj.hit_a[i]
+		proj.hit_a[i] = eid
+		_hit.reset(HitCtx.ENEMY, e, eid, Vector2.ZERO)
+		_hit.killed = damage_enemy(e, proj.damage[i], proj.depth[i])
+		for m in build.hit:
+			m.on_hit(self, i, _hit)
+		if not _hit.keep and proj.pierce[i] > 0:
+			proj.pierce[i] -= 1
+			_hit.keep = true
+		if not _hit.keep:
+			proj.dead[i] = 1
+			return
+
+
+func _process_kills() -> void:
+	var k := 0
+	while k < _kills.size():
+		var kill := _kills[k]
+		k += 1
+		freed_total += 1
+		ev_freed.append([kill.pos, kill.type])
+		for m in build.kill:
+			m.on_kill(self, kill)
+		if budget_exceeded:
+			break
+	_kills.clear()
+
+
+func _update_enemy_shots() -> void:
+	for i in eshots.count:
+		eshots.age[i] += DT
+		var p: Vector2 = eshots.pos[i] + eshots.vel[i] * DT
+		eshots.pos[i] = p
+		if eshots.age[i] > EnemyShotPool.MAX_AGE or room.wall_normal(p) != Vector2.ZERO:
+			eshots.dead[i] = 1
+			continue
+		var rr: float = EnemyShotPool.RADIUS[eshots.shape[i]] + PLAYER_RADIUS
+		if p.distance_squared_to(player_pos) <= rr * rr:
+			eshots.dead[i] = 1
+			_hurt_player(1.0)
+
+
+func _update_room() -> void:
+	if doors_open or enemies.alive_count() > 0:
+		return
+	if wave < room.waves.size() - 1:
+		wave_timer += DT
+		if wave_timer >= NEXT_WAVE_DELAY:
+			wave += 1
+			wave_timer = 0.0
+			_spawn_wave(wave)
+		return
+	doors_open = true
+	room_cleared_tick = tick
+	eshots.clear()
+
+
+func room_clear() -> bool:
+	return doors_open
+
+
+## Empty string when the state is sane, else what is wrong (the fuzzer's NaN/escape checks).
+func check_invariants() -> String:
+	if not stats.all_finite():
+		return "a stat is NaN or infinite: %s" % str(stats.values)
+	if not (is_finite(player_pos.x) and is_finite(player_pos.y)):
+		return "player position is not finite"
+	if proj.count > ProjectileManager.MAX_ACTIVE:
+		return "%d projectiles, above the cap" % proj.count
+	var bounds := Rect2(RoomLayout.SCREEN).grow(64.0)
+	for i in proj.count:
+		var p: Vector2 = proj.pos[i]
+		if not (is_finite(p.x) and is_finite(p.y)):
+			return "projectile %d position is not finite" % i
+		if not bounds.has_point(p):
+			return "projectile %d escaped the room at %s" % [i, p]
+		if not is_finite(proj.damage[i]) or proj.damage[i] < 0.0:
+			return "projectile %d damage is %f" % [i, proj.damage[i]]
+		if not (is_finite(proj.vel[i].x) and is_finite(proj.vel[i].y)):
+			return "projectile %d velocity is not finite" % i
+	for e in enemies.count:
+		if is_nan(enemies.hp[e]):
+			return "enemy %d hp is NaN" % e
+		if not (is_finite(enemies.pos[e].x) and is_finite(enemies.pos[e].y)):
+			return "enemy %d position is not finite" % e
+	return ""
+
+
+## SHA-256 over the whole simulation state, for the seed-regression and determinism tests.
+func digest() -> String:
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	room.digest(ctx)
+	proj.digest(ctx)
+	enemies.digest(ctx)
+	var buf := StreamPeerBuffer.new()
+	buf.put_32(tick)
+	buf.put_float(player_pos.x)
+	buf.put_float(player_pos.y)
+	buf.put_float(player_hp)
+	buf.put_32(freed_total)
+	buf.put_32(eshots.count)
+	ctx.update(buf.data_array)
+	return ctx.finish().hex_encode()

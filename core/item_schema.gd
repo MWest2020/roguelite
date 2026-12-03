@@ -1,0 +1,241 @@
+class_name ItemSchema
+extends RefCounted
+## The item schema (spec §6.5 plus docs/reference/item-visuals.md), as a validator.
+## Field reference: docs/reference/item-schema.md. CI validates every item file with it, and
+## `tools/validate_items.gd` runs it from the command line so items can be added without a
+## programmer. Theme-specific checks (files exist, translation keys exist, image sizes) come in
+## through callables in `ctx`, so the Core never touches a theme folder.
+
+const TYPES: Array[String] = ["passive", "active", "trinket", "consumable", "familiar"]
+const POOLS: Array[String] = ["treasure", "shop", "boss", "secret", "deal", "challenge", "curse"]
+const RENDER_MODES: Array[String] = ["bullet", "laser", "wave", "boomerang", "orbit", "arc", "explode-at-range"]
+const ORIENTS: Array[String] = ["velocity", "spin", "tumble", "fixed"]
+const TRAILS: Array[String] = ["cable"]
+const TOP_KEYS: Array[String] = [
+	"id", "theme", "name", "flavor", "type", "quality", "pools", "tags", "stats", "modules", "visual", "unlock",
+]
+const REQUIRED: Array[String] = ["id", "theme", "name", "flavor", "type", "quality", "pools", "tags"]
+const VISUAL_KEYS: Array[String] = ["sprite", "projectileTint", "projectileSprite"]
+const SPRITE_KEYS: Array[String] = ["skin", "fits", "orient", "trail"]
+## The player's signal orange (style guide §2), never a projectile tint.
+const PLAYER_ORANGE := "#FF9F1C"
+const FLAT_RANGE := 1000.0
+const MULT_MIN := 0.01
+const MULT_MAX := 10.0
+## Skin length on the game grid (style guide §4: 16-24; the mouse body is 14).
+const SKIN_MIN_LENGTH := 12
+const SKIN_MAX_LENGTH := 24
+
+static var _id_re := RegEx.create_from_string("^[a-z][a-z0-9_]*$")
+static var _key_re := RegEx.create_from_string("^[A-Z][A-Z0-9_]*$")
+static var _tag_re := RegEx.create_from_string("^[a-z0-9_]+(:[a-z0-9_]+)?$")
+static var _color_re := RegEx.create_from_string("^#[0-9A-Fa-f]{6}$")
+
+
+## Errors for one item (empty = valid). ctx keys, all optional: theme (String, the expected
+## `theme` value), file_exists (Callable(rel_path) -> bool), has_string (Callable(key) -> bool),
+## image_size (Callable(rel_path) -> Vector2i).
+static func validate(d, ctx: Dictionary = {}) -> Array[String]:
+	var e: Array[String] = []
+	if not d is Dictionary:
+		e.append("the item is not a JSON object")
+		return e
+	var where: String = str(d.get("id", "?"))
+	for key in d:
+		if key not in TOP_KEYS:
+			e.append("%s: unknown field \"%s\"" % [where, key])
+	for key in REQUIRED:
+		if not d.has(key):
+			e.append("%s: missing field \"%s\"" % [where, key])
+	if not e.is_empty():
+		return e
+	if not d["id"] is String or _id_re.search(d["id"]) == null:
+		e.append("%s: id must be lower_snake_case" % where)
+	if not d["theme"] is String or (ctx.has("theme") and d["theme"] != ctx["theme"]):
+		e.append("%s: theme must be \"%s\"" % [where, ctx.get("theme", "a string")])
+	for key in ["name", "flavor"]:
+		var v = d[key]
+		if not v is String or _key_re.search(v) == null:
+			e.append("%s: %s must be a translation key (UPPER_SNAKE_CASE), not text" % [where, key])
+		elif ctx.has("has_string") and not ctx["has_string"].call(v):
+			e.append("%s: %s key %s is not in the theme's string table" % [where, key, v])
+	if d["type"] not in TYPES:
+		e.append("%s: type must be one of %s" % [where, TYPES])
+	if not _is_int(d["quality"]) or int(d["quality"]) < 0 or int(d["quality"]) > 4:
+		e.append("%s: quality must be a whole number 0-4" % where)
+	if not d["pools"] is Array or d["pools"].is_empty():
+		e.append("%s: pools must be a non-empty array" % where)
+	else:
+		for pool in d["pools"]:
+			if pool not in POOLS:
+				e.append("%s: unknown pool \"%s\"" % [where, pool])
+	if not d["tags"] is Array:
+		e.append("%s: tags must be an array" % where)
+	else:
+		for tag in d["tags"]:
+			if not tag is String or _tag_re.search(tag) == null:
+				e.append("%s: tag \"%s\" must look like word or kind:word" % [where, tag])
+	if d.has("unlock") and not d["unlock"] is String:
+		e.append("%s: unlock must be a string" % where)
+	if d.has("stats"):
+		_check_stats(d["stats"], where, e)
+	if d.has("modules"):
+		_check_modules(d["modules"], where, e)
+	if d.has("visual"):
+		_check_visual(d["visual"], where, ctx, e)
+	return e
+
+
+## Errors for a whole set: every item, plus duplicate ids.
+static func validate_all(items: Array, ctx: Dictionary = {}) -> Array[String]:
+	var e: Array[String] = []
+	var seen := {}
+	for d in items:
+		e.append_array(validate(d, ctx))
+		if d is Dictionary and d.has("id"):
+			if seen.has(d["id"]):
+				e.append("%s: duplicate id" % d["id"])
+			seen[d["id"]] = true
+	return e
+
+
+static func _check_stats(stats, where: String, e: Array[String]) -> void:
+	if not stats is Dictionary:
+		e.append("%s: stats must be an object" % where)
+		return
+	for stat in stats:
+		if stat not in StatBlock.NAMES:
+			e.append("%s: unknown stat \"%s\" (known: %s)" % [where, stat, StatBlock.NAMES])
+			continue
+		var s = stats[stat]
+		if not s is Dictionary or s.is_empty():
+			e.append("%s: stats.%s must be an object with flat and/or mult" % [where, stat])
+			continue
+		for k in s:
+			if k not in ["flat", "mult"]:
+				e.append("%s: stats.%s has unknown key \"%s\"" % [where, stat, k])
+			elif not _is_number(s[k]):
+				e.append("%s: stats.%s.%s must be a number" % [where, stat, k])
+			elif k == "flat" and absf(s[k]) > FLAT_RANGE:
+				e.append("%s: stats.%s.flat is outside +-%d" % [where, stat, FLAT_RANGE])
+			elif k == "mult" and (s[k] < MULT_MIN or s[k] > MULT_MAX):
+				e.append("%s: stats.%s.mult must be %s-%s" % [where, stat, MULT_MIN, MULT_MAX])
+
+
+static func _check_modules(mods, where: String, e: Array[String]) -> void:
+	if not mods is Array:
+		e.append("%s: modules must be an array" % where)
+		return
+	for m in mods:
+		if not m is Dictionary:
+			e.append("%s: a module entry is not an object" % where)
+			continue
+		for k in m:
+			if k not in ["hook", "module", "params"]:
+				e.append("%s: module entry has unknown key \"%s\"" % [where, k])
+		var mid = m.get("module", "")
+		if not ModuleRegistry.has(mid):
+			e.append("%s: unknown module \"%s\" (known: %s)" % [where, mid, ModuleRegistry.ids()])
+			continue
+		var spec := ModuleRegistry.spec(mid)
+		if m.get("hook", "") not in spec["hooks"]:
+			e.append("%s: module %s cannot sit on hook \"%s\" (allowed: %s)" % [where, mid, m.get("hook", ""), spec["hooks"]])
+		var params = m.get("params", {})
+		if not params is Dictionary:
+			e.append("%s: %s.params must be an object" % [where, mid])
+			continue
+		var specs: Dictionary = spec["params"]
+		for key in params:
+			if not specs.has(key):
+				e.append("%s: %s has no param \"%s\" (known: %s)" % [where, mid, key, specs.keys()])
+				continue
+			var ps: Array = specs[key]
+			var v = params[key]
+			match ps[0]:
+				"int":
+					if not _is_int(v) or v < ps[1] or v > ps[2]:
+						e.append("%s: %s.%s must be a whole number %s-%s" % [where, mid, key, ps[1], ps[2]])
+				"float":
+					if not _is_number(v) or v < ps[1] or v > ps[2]:
+						e.append("%s: %s.%s must be a number %s-%s" % [where, mid, key, ps[1], ps[2]])
+				"status":
+					if v not in StatusTable.CORE_IDS:
+						e.append("%s: %s.%s must be a core status id %s" % [where, mid, key, StatusTable.CORE_IDS])
+
+
+static func _check_visual(vis, where: String, ctx: Dictionary, e: Array[String]) -> void:
+	if not vis is Dictionary:
+		e.append("%s: visual must be an object" % where)
+		return
+	for k in vis:
+		if k not in VISUAL_KEYS:
+			e.append("%s: visual has unknown key \"%s\"" % [where, k])
+	if vis.has("sprite"):
+		_check_png(vis["sprite"], "visual.sprite", where, ctx, e)
+	if vis.has("projectileTint"):
+		var err := tint_error(vis["projectileTint"])
+		if not err.is_empty():
+			e.append("%s: visual.projectileTint %s" % [where, err])
+	if vis.has("projectileSprite") and vis["projectileSprite"] != null:
+		var ps = vis["projectileSprite"]
+		if not ps is Dictionary:
+			e.append("%s: visual.projectileSprite must be an object" % where)
+			return
+		for k in ps:
+			if k not in SPRITE_KEYS:
+				e.append("%s: projectileSprite has unknown key \"%s\"" % [where, k])
+		for k in ["skin", "fits", "orient"]:
+			if not ps.has(k):
+				e.append("%s: projectileSprite needs \"%s\"" % [where, k])
+		if ps.has("skin") and _check_png(ps["skin"], "projectileSprite.skin", where, ctx, e):
+			if ctx.has("image_size"):
+				var size: Vector2i = ctx["image_size"].call(ps["skin"])
+				if size.x < SKIN_MIN_LENGTH or size.x > SKIN_MAX_LENGTH:
+					e.append("%s: projectileSprite.skin is %d px long, must be %d-%d" % [where, size.x, SKIN_MIN_LENGTH, SKIN_MAX_LENGTH])
+		if ps.has("fits"):
+			if not ps["fits"] is Array or ps["fits"].is_empty():
+				e.append("%s: projectileSprite.fits must be a non-empty array" % where)
+			else:
+				for mode in ps["fits"]:
+					if mode not in RENDER_MODES:
+						e.append("%s: projectileSprite.fits has unknown render mode \"%s\"" % [where, mode])
+		if ps.has("orient") and ps["orient"] not in ORIENTS:
+			e.append("%s: projectileSprite.orient must be one of %s" % [where, ORIENTS])
+		var trail = ps.get("trail", null)
+		if trail != null and trail not in TRAILS:
+			e.append("%s: projectileSprite.trail must be null or one of %s" % [where, TRAILS])
+
+
+## Style guide §4.2: a tint is light (HSL lightness >= 70 %), never in the enemy magenta's hues
+## (300-360 and 0-20 degrees) and never the player's orange.
+static func tint_error(tint) -> String:
+	if not tint is String or _color_re.search(tint) == null:
+		return "must be #RRGGBB"
+	if tint.to_upper() == PLAYER_ORANGE:
+		return "is the player's signal orange"
+	var c := Color(tint)
+	var lightness := (maxf(c.r, maxf(c.g, c.b)) + minf(c.r, minf(c.g, c.b))) / 2.0
+	if lightness < 0.7:
+		return "is too dark (lightness %d %%, needs 70 %%)" % roundi(lightness * 100.0)
+	var hue := c.h * 360.0
+	if c.s > 0.0 and (hue >= 300.0 or hue <= 20.0):
+		return "is in the enemy-shot magenta range (hue %d)" % roundi(hue)
+	return ""
+
+
+static func _check_png(path, field: String, where: String, ctx: Dictionary, e: Array[String]) -> bool:
+	if not path is String or not path.ends_with(".png") or path.begins_with("/") or path.contains(".."):
+		e.append("%s: %s must be a theme-relative .png path" % [where, field])
+		return false
+	if ctx.has("file_exists") and not ctx["file_exists"].call(path):
+		e.append("%s: %s file %s does not exist in the theme" % [where, field, path])
+		return false
+	return true
+
+
+static func _is_number(v) -> bool:
+	return (typeof(v) == TYPE_FLOAT and is_finite(v)) or typeof(v) == TYPE_INT
+
+
+static func _is_int(v) -> bool:
+	return typeof(v) == TYPE_INT or (typeof(v) == TYPE_FLOAT and is_finite(v) and v == floorf(v))
