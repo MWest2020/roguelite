@@ -1,7 +1,8 @@
 # Playtest builds (docs/how-to/playtest.md): exports Windows x86_64, Linux x86_64 and Web with
 # the official Godot export templates, version from .godot-version, binary and templates checked
-# against the release's SHA512-SUMS.txt. Runs by hand (workflow_dispatch) or on a tag
-# `playtest-*`; a tag also makes a GitHub release on this (private) repo with the three zips.
+# against the release's SHA512-SUMS.txt. Runs by hand (workflow_dispatch), on a tag `playtest-*`
+# (which also makes a GitHub release on this private repo with the three zips) and on pull
+# requests that change the export setup.
 # The Web build ships index.wasm gzipped (Cloudflare Pages takes files up to 25 MiB; the page's
 # head shim unpacks it, export_presets.cfg). Deploying it to the Access-protected Pages project is
 # done from the agent host with tools/export/deploy-web.sh, so no Cloudflare token lives in GitHub.
@@ -10,6 +11,13 @@ on:
   workflow_dispatch:
   push:
     tags: ['playtest-*']
+  pull_request:
+    paths:
+      - export_presets.cfg
+      - project.godot
+      - .godot-version
+      - .github/workflows/export.yml
+      - tools/export/**
 permissions:
   contents: read
 jobs:
