@@ -7,6 +7,9 @@ func on_kill(sim, kill) -> void:
 	var n := pi("count")
 	var dmg: float = sim.stats.get_stat("damage") * p("damageMult")
 	var start := float(kill.enemy_id % 16) * TAU / 16.0
+	if kill.depth + 1 <= ProjectileManager.MAX_DEPTH and sim.projectiles_full():
+		sim.merge_children(n, dmg * n, kill.pos)
+		return
 	var near: int = sim.enemies.nearest(kill.pos, 64.0)
 	for k in n:
 		var dir := Vector2.RIGHT.rotated(start + TAU * k / n)

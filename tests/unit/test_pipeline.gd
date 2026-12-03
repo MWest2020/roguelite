@@ -129,7 +129,7 @@ func test_merge_above_cap() -> void:
 		if s.proj.flags[i] & ProjectileManager.F_MERGED:
 			merged += 1
 	eq(sum, total, "no damage lost in merging")
-	eq(merged, 100, "100 projectiles carry the merged damage")
+	eq(merged, 64, "the merges spread over the 64 most recent projectiles")
 
 
 func test_bounce_off_walls() -> void:
@@ -353,3 +353,64 @@ func test_budget_flag_resets() -> void:
 	s.budget_exceeded = true
 	s.step(Vector2.ZERO, -1)
 	check(not s.budget_exceeded, "a new tick starts with the flag cleared")
+
+
+## PR #11: at the 600 cap, split and kill_burst merge all their children in one step; damage is
+## conserved and counted, and a split at depth 3 still turns into flat damage.
+func _full_sim(items: Array) -> CoreSim:
+	var s := F.sim(items)
+	for k in ProjectileManager.MAX_ACTIVE:
+		s.spawn_projectile(F.at(-200, -100), Vector2.UP, 1.0, 0, -1)
+	return s
+
+
+func _proj_damage(s: CoreSim) -> float:
+	var sum := 0.0
+	for i in s.proj.count:
+		if s.proj.dead[i] == 0:
+			sum += s.proj.damage[i]
+	return sum
+
+
+func test_split_at_cap_merges_in_one_step() -> void:
+	var s := _full_sim([F.item("x", [F.mod("split", "onHit", {"count": 5, "damageMult": 0.5})])])
+	check(s.projectiles_full(), "the fixture fills the cap")
+	var e := F.add_enemy(s, F.at(100, 0))
+	var i := s.proj.count - 1
+	s.proj.pos[i] = F.at(100, 0)
+	s.proj.damage[i] = 10.0
+	var before := _proj_damage(s)
+	var spawned0 := s.proj.spawned_total
+	var merges0 := s.proj.merges
+	s.enemies.build_grid()
+	s._collide(i, F.at(99, 0))
+	eq(s.proj.spawned_total - spawned0, 5, "five children counted as spawned")
+	eq(s.proj.merges - merges0, 5, "five children counted as merged")
+	# The hit projectile died (no pierce): its 10 left, 5 x 0.5 x 10 = 25 arrived as merges.
+	eq(snappedf(_proj_damage(s) - before, 0.001), snappedf(-10.0 + 25.0, 0.001), "damage conserved")
+	check(s.enemies.hp[e] < s.enemies.max_hp[e], "the hit landed")
+
+
+func test_split_at_depth_cap_is_flat_even_when_full() -> void:
+	var s := _full_sim([F.item("x", [F.mod("split", "onHit", {"count": 4, "damageMult": 0.5})])])
+	var e := F.add_enemy(s, F.at(100, 0))
+	var i := s.proj.count - 1
+	s.proj.pos[i] = F.at(100, 0)
+	s.proj.damage[i] = 10.0
+	s.proj.depth[i] = ProjectileManager.MAX_DEPTH
+	var merges0 := s.proj.merges
+	s.enemies.build_grid()
+	s._collide(i, F.at(99, 0))
+	eq(s.proj.merges - merges0, 0, "no merges at the depth cap")
+	eq(snappedf(s.enemies.max_hp[e] - s.enemies.hp[e], 0.001), snappedf(10.0 + 4 * 0.5 * 10.0, 0.001), "hit + flat splinter damage")
+
+
+func test_kill_burst_at_cap_merges_in_one_step() -> void:
+	var s := _full_sim([F.item("auto", [F.mod("kill_burst", "onKill", {"count": 6, "damageMult": 0.5})])])
+	var e := F.add_enemy(s, F.at(100, 0), 1)
+	var before := _proj_damage(s)
+	var merges0 := s.proj.merges
+	s.damage_enemy(e, 1000.0, 0)
+	s._process_kills()
+	eq(s.proj.merges - merges0, 6, "six burst projectiles merged")
+	eq(snappedf(_proj_damage(s) - before, 0.001), snappedf(6 * 0.5 * s.stats.get_stat("damage"), 0.001), "burst damage conserved")
