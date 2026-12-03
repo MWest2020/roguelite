@@ -387,8 +387,9 @@ The comparison of A, B and C, and why the frames look the way they do, stay in
 
 After Mark's mail of 3 December 2026 ("frame a is het enige goede ..."): furniture in the middle
 of the room as real obstacles (room templates, `themes/b_helpdesk/rooms.json`), light pools under
-the panels in three hard bands with dither only at the band seams (`game/light_view.gd`; the room
-base re-baked to the same rule), a dark vignette towards the walls, a glow on the possessed teal
+the panels and two floor pools in three hard bands with dither only at the band seams
+(`game/light_view.gd`, the only source of the floor light: the room base no longer bakes any), a
+dark vignette towards the walls, a glow on the possessed teal
 eyes, a real step cycle, lifted near-black suits and firmer floor shadows. Images:
 `docs/images/art-pass-2/` (side-by-side with frame A, the 150-shot readability check).
 

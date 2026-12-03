@@ -193,7 +193,7 @@ func _build_nodes() -> void:
 	_room_front.front = true
 	add_child(_room_front)
 	# Draw order: room, player shots, enemies and template furniture (y-sorted), player, the
-	# furniture in front of the player, front props, effects, enemy shots, HUD,
+	# furniture in front of the player, front props, light and vignette, effects, enemy shots, HUD,
 	# hitbox. Enemy shots stay above every sprite (readability, style guide §3).
 	move_child(_player, _fx.get_index())
 	move_child(_room_front, _fx.get_index())
@@ -204,7 +204,8 @@ func _build_nodes() -> void:
 	_props.player = _player
 	add_child(_props)
 	move_child(_props, _room_front.get_index())
-	# Light pools and vignette over the room and the characters, under effects and enemy shots.
+	# Light pools and vignette over the room, the player shots and the characters, under effects,
+	# enemy shots, the HUD and the hitbox.
 	_light = preload("res://game/light_view.gd").new()
 	_light.pack = pack
 	_light.pal = pal

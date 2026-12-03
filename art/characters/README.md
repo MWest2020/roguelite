@@ -11,7 +11,8 @@ high, De Klant, De Projectmanager and De Scrum Master 46-48, De Stagiair 42.
   rim of light on the top-left edges and a dithered floor shadow. `EDITS` holds the hand
   clean-up per character (De Klant's eyes and open mouth).
 - The walk cycle is a step cycle made by script from the one pose (art pass 2, 3 December 2026):
-  left lower leg lifted 3 px, passing with a 1-pixel bob, right leg lifted, passing. The first
+  the pose (also the idle frame), left lower leg lifted 3 px, passing with a 1-pixel bob, right
+  leg lifted. The first
   version moved the lower legs by one pixel and read as standing still. Near-black clothing of the
   enemies is lifted towards charcoal violet (`lift_darks`) so suits separate from the dark carpet,
   single-pixel noise is cleaned before the outline (`clean`), and the floor shadow is firmer.

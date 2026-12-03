@@ -11,11 +11,11 @@ Steps, all on the real grid, no image model involved:
   4. a 1-pixel ink outline and a 1-pixel rim of light on the top-left edges (light from the top
      left, style guide §10), so the silhouette reads on the carpet;
   5. hand edits per character (EDITS: pixel, colour), the clean-up pass on the grid;
-  6. near-black clothing lifted towards charcoal violet (lift_darks, enemies only), so suits
-     separate from the dark carpet; a clean-up of single-pixel noise (clean(): an interior pixel whose neighbours mostly share
-     one similar colour takes it), before the outline;
-  7. a soft dithered floor shadow and a 4-frame step cycle (left leg lifted, passing with a
-     1-pixel bob, right leg lifted, passing), side by side in one strip.
+  6. a clean-up of single-pixel noise (clean(): an interior pixel whose neighbours mostly share
+     one similar colour takes it), then near-black clothing lifted towards charcoal violet
+     (lift_darks, enemies only) so suits separate from the dark carpet, both before the outline;
+  7. a firmer dithered floor shadow and a 4-frame step cycle (pose, left leg lifted, passing
+     with a 1-pixel bob, right leg lifted), side by side in one strip.
 Run: python3 art/characters/build.py   (needs Pillow and numpy)
 Writes: themes/b_helpdesk/characters/<name>.png (strip of FRAMES frames) and art/characters/preview.png.
 """
@@ -147,11 +147,11 @@ def shadow_pad(sp):
 
 
 def walk_frames(sp):
-    """Four frames from one pose, a real step cycle instead of a shuffle: 0 the left leg lifted
-    3 px (its foot leaves the floor), 1 passing (legs together, the body up 1 px), 2 the right leg
-    lifted, 3 passing again. The lifted lower leg is drawn over the body above it, the planted one
-    stays on the shadow, so every frame differs at gameplay size (the old cycle moved the lower
-    legs by one pixel and read as standing still)."""
+    """Four frames from one pose, a real step cycle instead of a shuffle: 0 the pose (also the
+    idle frame), 1 the left lower leg lifted 3 px (its foot leaves the floor), 2 passing (the body
+    up 1 px), 3 the right leg lifted. The lifted lower leg is drawn over the body above it, the
+    planted one stays on the shadow, so every frame differs at gameplay size (the old cycle moved
+    the lower legs by one pixel and read as standing still)."""
     w, h = sp.size
     arr = np.asarray(sp)
     a = arr[..., 3] > 0
@@ -166,9 +166,9 @@ def walk_frames(sp):
     ground = np.where(body[..., None], 0, arr).astype(np.uint8)  # the shadow rows and dither
     strip = Image.new("RGBA", (w * FRAMES, h), (0, 0, 0, 0))
     for k in range(FRAMES):
-        bob = 1 if k % 2 == 1 else 0
-        lift_left = k == 0
-        lift_right = k == 2
+        bob = 1 if k == 2 else 0
+        lift_left = k == 1
+        lift_right = k == 3
         layer = np.zeros_like(arr)
         # body above the knee: rises by `bob` on the passing frames
         for y in range(top, knee):
