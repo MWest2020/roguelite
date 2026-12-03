@@ -44,11 +44,25 @@ jobs:
       - run: godot --headless --version
       - name: import project
         run: timeout 300 godot --headless --path . --import
-      - name: validate items
-        run: timeout 120 godot --headless --path . --script res://tools/validate_items.gd -- b_helpdesk
+      - name: validate items (every theme)
+        run: timeout 120 godot --headless --path . --script res://tools/validate_items.gd
       - name: tests (unit, schema, seeds, smoke, synergy fuzzer)
         run: |
           set -o pipefail
           timeout 1200 godot --headless --path . --script res://tests/run_tests.gd 2>&1 | tee test.log
-          grep '^FUZZ ' test.log >> "$GITHUB_STEP_SUMMARY" || true
           grep -q '^TESTS PASSED' test.log
+      - name: summary (also on failure)
+        if: always()
+        run: |
+          {
+            echo '```'
+            grep -E 'FUZZ|^FAIL|^TESTS' test.log || echo 'no test.log lines (the run did not start?)'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: keep the test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-log
+          path: test.log
+          if-no-files-found: ignore

@@ -26,8 +26,16 @@ synthetic items wiring random modules and params from the registry), a 60 s simu
 (endless waves, cleared rooms lead to the next), played by `SimBot`. A case fails on a script
 error, NaN or infinite stats/damage/positions, an escaped projectile, the event budget, a
 softlock (enemies alive and none hurt for 30 s; an open door not reached in 20 s; an empty room
-that does not move on) or a tick above 33 ms (re-run once; it fails only if the re-run is slow
-again at the same tick, so a busy host's scheduler hiccup does not count but a real hot spot does).
+that does not move on) or a simulation tick (plus room generation; no rendering) above 33 ms. A slow case is re-run
+once and fails only when the re-run is slow again within 3 ticks of a slow tick of the first run,
+so a busy host's scheduler hiccup does not count but a real hot spot does. Invariants are checked
+every tick. Each case prints `case N` before it runs, and an engine or script error inside a case
+fails that case by index (replay it with `--fuzz-case=N`). A full CI slice must cover every module
+on every hook it allows.
+
+**The full 10 000 cases of spec §11** take about 15 core-hours on the agent host (about 9
+runner-hours on GitHub Actions), so CI runs a 60-case slice per change and the full run is a
+separate, scheduled job: `-- --long --shard=k/n` in parallel shards.
 
 Flags after `--`: `--fuzz-runs=N` (CI: 60), `--long` (10 000, spec §11), `--shard=k/n`,
 `--fuzz-case=N` (replay one case: every case is a pure function of its index), `--balance`
@@ -36,7 +44,9 @@ Flags after `--`: `--fuzz-runs=N` (CI: 60), `--long` (10 000, spec §11), `--sha
 
 ## Why not GUT or gdUnit4
 
-AGENTS.md asked M1 to adopt GUT or gdUnit4. M1 extends the in-repo runner instead: the suite
+Spec §11 names GUT or gdUnit4 as the test framework, and AGENTS.md repeated it. M1 extends the
+in-repo runner instead (a deviation from the spec, so Mark decides: issue labelled
+`waiting-on-mark` #10, default: keep the in-repo runner): the suite
 needs no editor plugin, no vendored third-party code to licence-check and keep compatible with
 Godot 4.7, and the fuzzer and goldens are plain scripts. The runner is about 100 lines
 (`tests/run_tests.gd`, `tests/lib/test_case.gd`). Moving to GUT later only changes the runner.

@@ -36,8 +36,22 @@ func test_synergy_fuzzer() -> void:
 	var failed := 0
 	var rechecked := 0
 	var per_item := {}
+	var pairs_seen := {}
 	for r in range(first, last):
+		# One line per case before it runs: a crash or a hang still names its case.
+		print("     case %d" % r)
+		var errors_before: int = error_count.call()
 		var res := fz.run_case(r)
+		if res.is_empty() or error_count.call() != errors_before:
+			failed += 1
+			var msg := "run %d: %d engine/script error(s), last: %s" % [r, error_count.call() - errors_before, last_error.call()]
+			printerr("     FUZZ FAIL " + msg)
+			fail(msg)
+			if res.is_empty():
+				continue
+		for m in fz.case_for(r)["items"]:
+			for entry in m.modules:
+				pairs_seen["%s@%s" % [entry["module"], entry["hook"]]] = true
 		worst = maxf(worst, res["worst_ms"])
 		mean_sum += res["mean_ms"]
 		max_proj = maxi(max_proj, res.get("max_projectiles", 0))
@@ -61,6 +75,12 @@ func test_synergy_fuzzer() -> void:
 	var n_runs := maxi(last - first, 1)
 	print("FUZZ runs=%d failed=%d worst_tick_ms=%.2f mean_tick_ms=%.2f max_projectiles=%d merges=%d flat_conversions=%d freed=%d rooms=%d rechecked=%d seconds=%.0f" % [
 		last - first, failed, worst, mean_sum / n_runs, max_proj, merges, flats, freed, rooms, rechecked, (Time.get_ticks_msec() - t0) / 1000.0])
+	# Every module on every hook it allows must be in the slice, or the slice proves less than it
+	# claims (a full CI run of 60 cases; a replay or small run skips this).
+	if last - first >= CI_RUNS:
+		for mid in ModuleRegistry.ids():
+			for hook in ModuleRegistry.spec(mid)["hooks"]:
+				check(pairs_seen.has("%s@%s" % [mid, hook]), "module %s on %s never ran in this slice" % [mid, hook])
 	if has_flag("long") or has_flag("balance"):
 		# Spec §11 test 4 (a signal, not a gate): colleagues freed per run with each item.
 		var ids := per_item.keys()

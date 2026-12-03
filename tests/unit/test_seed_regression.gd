@@ -1,8 +1,13 @@
 extends TestCase
 ## Spec §11 test 3: 50 fixed seeds give an identical layout and loot after every build.
-## The goldens in tests/golden/seeds.json pin them across builds and machines (layout and loot
-## draws are integer or exact-float work, so they are platform-stable). An intended change to
-## room generation or loot rewrites them with `-- --update-golden`, in its own reviewed commit.
+## The goldens in tests/golden/seeds.json pin them across builds and machines, readable: per
+## seed the obstacles and enemy spawns of the first rooms (with the game's own wave sizes) and
+## the first loot draws from the theme's treasure pool. Layout and loot draws are integer or
+## exact-float work, so they are platform-stable.
+## When the goldens must change, rewrite them with `-- --update-golden` in the same PR and let
+## the diff show what moved: a change to room generation changes `rooms`; a content PR that adds
+## or removes treasure items (or enemy types) changes `loot` (or the enemy indices in `rooms`),
+## and nothing else should move.
 ## The full simulation (floats) is checked for run-to-run identity, not against goldens.
 
 const GOLDEN := "res://tests/golden/seeds.json"
@@ -18,18 +23,30 @@ static func seed_codes() -> Array[String]:
 	return out
 
 
-static func layout_and_loot(seed_code: String, items: Array[ItemDef], enemy_types: int) -> String:
+## The game's wave sizes, so the goldens pin rooms the game actually builds.
+const GAME := preload("res://game/main.gd")
+
+
+static func layout_and_loot(seed_code: String, items: Array[ItemDef], enemy_types: int) -> Dictionary:
 	var rng := RngStreams.new(seed_code)
-	var ctx := HashingContext.new()
-	ctx.start(HashingContext.HASH_SHA256)
+	var rooms := []
 	for r in ROOMS:
-		RoomLayout.generate(rng.layout, r, enemy_types, [5, 6]).digest(ctx)
+		var room := RoomLayout.generate(rng.layout, r, enemy_types, GAME.WAVES)
+		var obstacles := []
+		for o in room.obstacles:
+			obstacles.append("%d,%d %dx%d" % [o.position.x, o.position.y, o.size.x, o.size.y])
+		var waves := []
+		for wave in room.waves:
+			var spawns := []
+			for e in wave:
+				spawns.append("%d@%d,%d" % [e[0], e[1].x, e[1].y])
+			waves.append(" ".join(spawns))
+		rooms.append({"obstacles": " | ".join(obstacles), "waves": waves})
 	var held := []
 	for k in LOOT_DRAWS:
 		var it := LootTable.draw(rng.loot, items, "treasure", held)
 		held.append(it.id if it != null else "-")
-	ctx.update(",".join(held).to_utf8_buffer())
-	return ctx.finish().hex_encode().substr(0, 16)
+	return {"rooms": rooms, "loot": " ".join(held)}
 
 
 func test_fixed_seeds_match_goldens() -> void:
@@ -48,7 +65,13 @@ func test_fixed_seeds_match_goldens() -> void:
 		return
 	eq(want.size(), SEEDS, "golden count")
 	for code in got:
-		eq(got[code], want.get(code, ""), "seed %s layout+loot" % code)
+		var w: Dictionary = want.get(code, {})
+		if not check(not w.is_empty(), "seed %s has no golden" % code):
+			continue
+		eq(got[code]["loot"], w.get("loot", ""), "seed %s loot" % code)
+		for r in ROOMS:
+			eq(got[code]["rooms"][r]["obstacles"], w["rooms"][r]["obstacles"], "seed %s room %d obstacles" % [code, r])
+			eq(got[code]["rooms"][r]["waves"], w["rooms"][r]["waves"], "seed %s room %d enemy spawns" % [code, r])
 
 
 func test_same_seed_twice_identical() -> void:

@@ -8,6 +8,10 @@ extends RefCounted
 var failures: Array[String] = []
 var args: PackedStringArray = []
 var tree: SceneTree
+## Callables set by the runner: the number of engine/script errors so far and the last one, so a
+## test that loops over cases (the fuzzer) can pin an error on the case that raised it.
+var error_count: Callable = func() -> int: return 0
+var last_error: Callable = func() -> String: return ""
 
 
 func check(cond: bool, msg: String) -> bool:

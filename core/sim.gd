@@ -101,6 +101,8 @@ var events_this_tick := 0
 ## True for the rest of a tick that hit EVENT_BUDGET (reset every tick); budget_ticks counts them.
 var budget_exceeded := false
 var budget_ticks := 0
+## Damage values that were NaN or infinite (a bug in a module or item; check_invariants reports it).
+var nonfinite_damage := 0
 ## Set when a module moved enemies during the projectile pass (knockback): the grid is rebuilt
 ## before the next collision query.
 var grid_dirty := false
@@ -288,6 +290,8 @@ func damage_enemy(e: int, dmg: float, dep: int) -> bool:
 	if e < 0 or enemies.alive[e] == 0:
 		return false
 	_count_event()
+	if not is_finite(dmg):
+		nonfinite_damage += 1
 	enemies.hp[e] -= dmg * enemies.taken_mult[e]
 	enemies.hurt_tick[e] = tick
 	last_damage_tick = tick
@@ -661,6 +665,8 @@ func room_clear() -> bool:
 func check_invariants() -> String:
 	if not stats.all_finite():
 		return "a stat is NaN or infinite: %s" % str(stats.values)
+	if nonfinite_damage > 0:
+		return "%d damage values were NaN or infinite" % nonfinite_damage
 	if not (is_finite(player_pos.x) and is_finite(player_pos.y)):
 		return "player position is not finite"
 	if proj.count > ProjectileManager.MAX_ACTIVE:

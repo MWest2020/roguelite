@@ -20,15 +20,13 @@ const WARMUP_TICKS := 30
 const SOFTLOCK_NO_DAMAGE_S := 30
 const SOFTLOCK_DOOR_S := 20
 const SOFTLOCK_EMPTY_S := 5
-const INVARIANT_EVERY := 5
+const INVARIANT_EVERY := 1
 const WAVES := [6, 8, 8]
 
 var pack_items: Array[ItemDef] = []
 ## Ticks of the current case slower than the budget.
 var _slow := PackedInt32Array()
 var enemy_defs: Array = []
-## Per-run results: Array of Dictionary.
-var results: Array = []
 
 
 func _init(items: Array[ItemDef], enemies: Array) -> void:
@@ -123,8 +121,14 @@ func run_case(r: int, recheck: bool = true) -> Dictionary:
 		else:
 			empty_since = -1
 		if sim.exit_door >= 0:
+			var r0 := Time.get_ticks_usec()
 			sim.next_room()
 			rooms += 1
+			# Room generation happens between ticks in the game; it counts toward the frame too.
+			var room_ms := (Time.get_ticks_usec() - r0) / 1000.0
+			if room_ms + ms > worst:
+				worst = room_ms + ms
+				worst_tick = t
 	var res := _result(r, c, sim, "", worst, total / ticks)
 	res["rooms"] = rooms
 	res["slow_ticks"] = _slow
