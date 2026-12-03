@@ -37,10 +37,13 @@
     "printer": "room/printer.png",
     "cabinet": "room/cabinet.png",
     "cooler": "room/cooler.png",
-    "cabinet_back": "room/cabinet-back.png",
     "boxes": "room/boxes.png",
     "plant": "room/plant.png",
-    "plant_small": "room/plant-small.png"
+    "plant_small": "room/plant-small.png",
+    "base_1": "room/base-1.png",
+    "base_2": "room/base-2.png",
+    "chair": "room/chair.png",
+    "papers": "room/papers.png"
   },
   "projectileDefaults": {
     "bullet": "projectiles/default.png",

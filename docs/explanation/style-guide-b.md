@@ -69,8 +69,10 @@ rules 2, 4 and 5 in places; their README lists where, and those findings shaped 
 the mid-grey floor in greyscale; rules 2 and 4 fix it (filled shapes, white cores, a real grid).
 
 1. **The player's hitbox is always drawn** by the engine on top of everything: a white core with
-   an `ink` ring (4x4 game pixels in a pixel-art direction, a 12 px dot with a 22 px ring
-   otherwise), plus a thin `player` orange ring. No effect, glitch, Sanity grade or familiar may
+   an `ink` ring (in direction A at 480x270 the core is 2x2 game pixels, exactly the Core's
+   hitbox of radius 2 world units; a 12 px dot with a 22 px ring otherwise), plus a thin `player`
+   orange ring and an outer `ink` ring. An enemy shot's collision is smaller than its sprite
+   (generous on purpose: it hurts only when its centre is 3 game pixels from the core). No effect, glitch, Sanity grade or familiar may
    cover it.
 2. **Enemy projectiles differ by shape, not only colour.** Each family has its own silhouette and
    every one has a dark outline and a bright core, so it reads on any floor and in greyscale:
@@ -107,7 +109,8 @@ the mid-grey floor in greyscale; rules 2 and 4 fix it (filled shapes, white core
 3. **Player projectiles are objects, set back**: an office object chosen by the items (section
    4), with a 1-game-pixel `player-shot` rim instead of an `ink` outline, at 75 % opacity, never in
    magenta. With 600 of them on screen they must sit *behind* the enemy shots visually (draw
-   order: floor, zones, player shots, enemies, enemy shots, player, hitbox, HUD). The quick
+   order: floor, zones, player shots, enemies, player, front props, enemy shots, HUD, hitbox:
+   enemy shots stay visible over the player sprite). The quick
    greyscale cue: **a dark edge is dangerous, a light edge is yours.**
 4. **Greyscale and colour-blind test.** Every gameplay frame is checked in greyscale and in
    deuteranopia and protanopia simulations (`art/style-frames/*/checks-gameplay.jpg`). The test:
@@ -143,7 +146,7 @@ That split is the main readability cue next to colour: **an object is yours, a s
 | Edge | 1-game-pixel light `player-shot` rim, no `ink` | 1-game-pixel `ink` outline |
 | Colour | the object's own office colours; never magenta, never the player's orange | `enemy-shot` magenta with a white core |
 | Opacity | 75 % | 100 % |
-| Draw order | under the enemies and their shots | above the enemies, under the player and hitbox |
+| Draw order | under the enemies and their shots | above the enemies and the player, under the HUD and hitbox |
 | Size (game pixels) | 12-24 long at the 480x270 grid (the ticket 18, the mouse a 14 body plus its cable trail) | 11-16 (the bad ticket 13x9; zones and waves larger) |
 
 ### 4.1 The skins (first set, sprites in `art/projectiles/sprites/`)
@@ -280,8 +283,9 @@ a teal work shirt, the `player` orange lanyard and a screwdriver on the belt, an
 The HUD lives in a top band (18 px at 480x270, the invoice slip hangs 5 px lower, as in frame A)
 and is drawn by Godot from the translation CSVs, never baked into images (spec §11). Mock values
 in the style frames are placeholders. In M1 the band shows uptime, firewall, room and freed
-colleagues, the carried items, the seed and the invoice; the active item and the pickups come
-with their mechanics in M2.
+colleagues, the carried items and the invoice (the seed shows with F3); the active item and the
+pickups come with their mechanics in M2. The invoice shows `€ 0,00` until the cloud-cost
+mechanic exists (M2).
 
 - **Uptime (health):** a row of segment bars like a status monitor. Up segments are filled
   `uptime-on` with a light edge; down segments are dark (and hollow where the size allows), so the

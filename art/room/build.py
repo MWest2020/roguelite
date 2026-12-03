@@ -30,6 +30,7 @@ SIDE = 12          # side walls, x 0-12 and 468-480
 FLOOR_BOTTOM = 264 # the front wall strip starts here
 TOP_DOOR = (225, 255)
 SIDE_DOOR = (137, 167)
+SLANT = 8          # extra side-wall width at the top (perspective)
 
 # Frame A's colours (sampled from art/style-frames/a/gameplay.png) and the theme tokens.
 INK = (20, 18, 28)
@@ -218,12 +219,12 @@ def build_base(props_im, props_fg, props_boxes):
             for px, py, rx, ry in pools:
                 d = ((x - px) / rx) ** 2 + ((y - py) / ry) ** 2
                 if d < 1:
-                    lv = max(lv, (1 - d) * 0.42)
+                    lv = max(lv, (1 - d) * 0.5)
             base = img[y, x].astype(float)
             if lv > 0.05:
-                k = 0.34 if dither(lv * 1.6, x, y) else 0.16
+                k = 0.46 if dither(lv * 1.7, x, y) else 0.22
                 if lv > 0.55 and dither((lv - 0.55) * 2.5, x, y):
-                    k = 0.5
+                    k = 0.6
                 img[y, x] = (base + (np.array(LIT_2) - base) * k * 2).clip(0, 255) if k >= 0.5 else (base + (np.array(LIT_1) - base) * k * 2).clip(0, 255)
     # Vignette: the floor darkens one dithered step towards the walls and most in the bottom
     # corners (frame A's lower left is its darkest floor).
@@ -231,8 +232,10 @@ def build_base(props_im, props_fg, props_boxes):
         for x in range(SIDE, W - SIDE):
             dx = (x - W / 2) / (W / 2 - SIDE)
             dy = (y - 150) / 120.0
-            v = max(0.0, (dx * dx * 0.8 + max(0.0, dy) ** 2 * 0.9) - 0.45)
-            if v > 0 and dither(min(1.0, v * 1.4), x, y):
+            v = max(0.0, (dx * dx * 1.0 + max(0.0, dy) ** 2 * 1.1) - 0.3)
+            if v > 0 and dither(min(1.0, v * 1.6), x, y):
+                img[y, x] = (img[y, x] * 0.72).astype(np.uint8)
+            if v > 0.45 and dither(min(1.0, (v - 0.45) * 1.6), x, y):
                 img[y, x] = (img[y, x] * 0.8).astype(np.uint8)
     # Ambient occlusion: a dark line and a dithered band along the wall bases.
     for x in range(SIDE, W - SIDE):
@@ -267,34 +270,57 @@ def build_base(props_im, props_fg, props_boxes):
     img[WALL_BOTTOM - 4:WALL_BOTTOM - 1, SIDE:W - SIDE] = WALL_DARK
     img[WALL_BOTTOM - 4, SIDE:W - SIDE] = LINE
     img[WALL_BOTTOM - 1, SIDE:W - SIDE] = LINE
-    # Side walls: outer edge, a light top cap, the inner face in shadow.
-    for x0, sgn in ((0, 1), (W - 1, -1)):
-        for i in range(SIDE):
-            x = x0 + sgn * i
-            for y in range(HUD, FLOOR_BOTTOM + 1):
+    # Side walls in perspective (frame A's room box): 12 px at the front, widening to 12 + SLANT
+    # at the top, so the room narrows towards the back wall. Outer edge, a light top cap, an ink
+    # line, the inner face in shadow.
+    for y in range(HUD, FLOOR_BOTTOM + 1):
+        wy = SIDE + round(SLANT * (FLOOR_BOTTOM - y) / (FLOOR_BOTTOM - HUD))
+        for x0, sgn in ((0, 1), (W - 1, -1)):
+            for i in range(wy + 1):
+                x = x0 + sgn * i
                 if i < 3:
                     c = OUTER
                 elif i < 5:
                     c = WALL_LIGHT
                 elif i == 5:
                     c = LINE
+                elif i == wy:
+                    c = LINE
                 else:
-                    c = WALL_DARK if dither(0.35 + 0.1 * (i - 6), x, y) else WALL
+                    c = WALL_DARK if dither(0.25 + 0.5 * (i - 6) / max(1, wy - 6), x, y) else WALL
                 img[y, x] = c
     base = Image.fromarray(img, "RGB").convert("RGBA")
     return base
 
 
-def draw_cables(base):
-    """Floor cables (frame A: bundles running from the walls): 2-pixel curves on the grid, an ink
-    core with a dull highlight on the upper side."""
-    px = base.load()
-    paths = [
+CABLES = [
+    [
         [(SIDE + 1, 250), (40, 244), (58, 258), (84, 252), (104, 262)],
         [(SIDE + 1, 232), (30, 236), (44, 226), (62, 230)],
         [(W - SIDE - 2, 120), (448, 128), (452, 146), (436, 158), (444, 176)],
         [(30, WALL_BOTTOM + 1), (34, 64), (52, 72), (48, 90), (SIDE + 1, 104)],
-    ]
+    ],
+    [
+        [(W - SIDE - 2, 240), (440, 246), (420, 236), (398, 250), (380, 262)],
+        [(SIDE + 1, 150), (36, 156), (40, 176), (26, 190), (SIDE + 1, 200)],
+        [(200, WALL_BOTTOM + 1), (204, 70), (186, 82), (170, 78)],
+    ],
+    [
+        [(SIDE + 1, 120), (34, 112), (60, 124), (88, 118)],
+        [(W - SIDE - 2, 70), (446, 84), (430, 92), (438, 110), (W - SIDE - 2, 124)],
+        [(300, FLOOR_BOTTOM - 2), (306, 250), (330, 244), (352, 252), (370, FLOOR_BOTTOM - 2)],
+    ],
+]
+# Wall decor per variant: (whiteboard x, clock x, notice board x), clear of the doors, the light
+# panels and the back-wall furniture slots of game/room_view.gd.
+WALL_DECOR = [(184, 264, 428), (420, 268, 186), (180, 432, 262)]
+
+
+def draw_cables(base, variant):
+    """Floor cables (frame A: bundles running from the walls): 2-pixel curves on the grid, an ink
+    core with a dull highlight on the upper side."""
+    px = base.load()
+    paths = CABLES[variant]
     for pts in paths:
         last = None
         for i in range(len(pts) - 1):
@@ -316,6 +342,20 @@ def draw_cables(base):
                             px[x, yy - 1] = WALL + (255,)
                         px[x, yy] = LINE + (255,)
                         px[x, yy + 1] = INK + (255,)
+
+
+def papers():
+    """Loose sheets on the floor, drawn on the grid: dull paper in the floor's shadow, no ink
+    outline and no white, so in greyscale they never read like an enemy shot (dark edge, white
+    core)."""
+    im = np.zeros((10, 15, 4), np.uint8)
+    for (x, y, w, h) in ((0, 2, 6, 5), (5, 0, 6, 5), (8, 4, 6, 5)):
+        im[y + 1:y + h + 1, x + 1:x + w + 1] = (40, 52, 72, 160)   # soft floor shadow
+    for (x, y, w, h) in ((0, 2, 6, 5), (5, 0, 6, 5), (8, 4, 6, 5)):
+        im[y:y + h, x:x + w] = (120, 134, 150, 255)
+        im[y + 2, x + 1:x + w - 1] = (100, 114, 132, 255)
+        im[y, x:x + w] = (134, 146, 160, 255)
+    return Image.fromarray(im, "RGBA")
 
 
 def main():
@@ -438,23 +478,40 @@ def main():
         for x in range(2, 32):
             fo[y, x] = (TILE_B if (x // 6 + y) % 2 == 0 else TILE_A) + (255,) if y < 3 else OUTER + (255,)
     kit["front-door-open"] = Image.fromarray(fo, "RGBA")
-    # Base: floor, walls, light, then the fixed wall decor and floor cables baked in.
-    base = build_base(pim, pfg, pb)
-    for x in (120, 360):
-        base.alpha_composite(panel_sp, (x - panel_sp.width // 2, HUD + 1))
-    if white is not None:
-        base.alpha_composite(white, (184, 25))
-    if clock is not None:
-        base.alpha_composite(clock, (264, 26))
-    if board is not None:
-        base.alpha_composite(board, (428, 25))
-    draw_cables(base)
-    base = base.convert("RGB").convert("RGBA")
-    save(base, "base.png")
+    # Bases (three variants, the game picks one per room): floor, walls, light, then the wall
+    # decor and the floor cables baked in.
+    for v in range(len(WALL_DECOR)):
+        base = build_base(pim, pfg, pb)
+        gp = base.load()
+        for x in (120, 360):
+            # a dithered glow around the panel on the wall
+            x0, x1 = x - panel_sp.width // 2 - 3, x + panel_sp.width // 2 + 3
+            for yy in range(HUD + 2, HUD + 13):
+                for xx in range(x0, x1):
+                    e = min(xx - x0, x1 - 1 - xx, HUD + 12 - yy) / 3.0
+                    if dither(min(1.0, 0.3 + e), xx, yy):
+                        gp[xx, yy] = LIT_2 + (255,)
+            base.alpha_composite(panel_sp, (x - panel_sp.width // 2, HUD + 1))
+        wx, cx, bx = WALL_DECOR[v]
+        if white is not None:
+            base.alpha_composite(white, (wx, 25))
+        if clock is not None:
+            base.alpha_composite(clock, (cx, 26))
+        if board is not None:
+            base.alpha_composite(board, (bx, 25))
+        draw_cables(base, v)
+        base = base.convert("RGB").convert("RGBA")
+        save(base, "base.png" if v == 0 else f"base-{v}.png")
+        if v == 0:
+            base0 = base
+    base = base0
+    # Floor clutter (decoration, not solid): a chair and loose papers.
+    kit["papers"] = papers()
     names = {
         "desk": "desk.png", "desk-b": "desk-b.png", "desk-back": "desk-back.png", "copier": "copier.png",
-        "printer": "printer.png", "cabinet": "cabinet.png", "cabinet-back": "cabinet-back.png", "cooler": "cooler.png",
+        "printer": "printer.png", "cabinet": "cabinet.png", "cooler": "cooler.png",
         "boxes": "boxes.png", "plant": "plant.png", "plant-small": "plant-small.png",
+        "chair": "chair.png", "papers": "papers.png",
         "door-locked": "door-locked.png", "door-open": "door-open.png", "side-door-locked": "side-door-locked.png",
         "side-door-open": "side-door-open.png", "front-wall": "front-wall.png", "front-door-locked": "front-door-locked.png",
         "front-door-open": "front-door-open.png",
@@ -465,7 +522,7 @@ def main():
     sheet = Image.new("RGBA", (W, H + 70), NIGHT + (255,))
     sheet.alpha_composite(base, (0, 0))
     x = 4
-    for k in ["desk", "desk-b", "desk-back", "copier", "printer", "cabinet", "cabinet-back", "cooler", "boxes", "plant",
+    for k in ["desk", "desk-b", "desk-back", "copier", "printer", "cabinet", "cooler", "boxes", "plant",
               "plant-small", "door-locked", "door-open", "side-door-locked", "side-door-open"]:
         sp = kit[k]
         sheet.alpha_composite(sp, (x, H + 66 - sp.height))

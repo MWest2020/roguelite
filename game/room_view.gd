@@ -70,15 +70,19 @@ func _draw() -> void:
 			draw_texture(strip, Vector2(0, GameView.SIZE.y - strip.get_height()))
 		_draw_door(2)
 		return
-	var base := _tex("base")
+	# Three room bases (wall decor and floor cables differ), one per room in turn.
+	var variant := posmod(sim.room_index, 3)
+	var base := _tex("base" if variant == 0 else "base_%d" % variant)
 	if base != null:
 		draw_texture(base, Vector2.ZERO)
 	for d in [0, 1, 3]:
 		_draw_door(d)
+	_draw_clutter()
 	_draw_decor(room)
 	for o in room.obstacles:
 		if o.get_center().y <= mid:
 			_draw_prop(o, true)
+	_draw_chairs(room)
 
 
 ## Doors: 0 top (in the back wall), 1 right, 2 bottom (in the front strip), 3 left.
@@ -113,7 +117,7 @@ func _prop_key(o: Rect2i, back_wall: bool) -> String:
 	var wide := o.size.x > 56
 	if back_wall:
 		return _pick(["desk", "desk_b"], o) if wide else _pick(["copier", "printer", "cabinet", "cooler"], o)
-	return "desk_back" if wide else _pick(["boxes", "cabinet_back"], o)
+	return "desk_back" if wide else _pick(["boxes", "cabinet"], o)
 
 
 func _draw_prop(o: Rect2i, back_wall: bool) -> void:
@@ -123,6 +127,36 @@ func _draw_prop(o: Rect2i, back_wall: bool) -> void:
 	# foot; the sprite stands on the floor line so it does not float on the wall.
 	var foot_y := maxf(r.end.y + 1, WALL_FOOT) if back_wall else r.end.y + 1
 	_put(key, Vector2(r.get_center().x, foot_y))
+
+
+## Floor clutter (not solid, under the characters): loose papers at spots that change per run and
+## room (chosen from the seed code and the room index, never from an RNG), and a chair in front of each desk against
+## the back wall (drawn after the props, see _draw).
+const CLUTTER_SPOTS := [
+	Vector2(96, 120), Vector2(212, 92), Vector2(300, 150), Vector2(400, 104), Vector2(60, 196),
+	Vector2(170, 236), Vector2(270, 220), Vector2(420, 214), Vector2(130, 150), Vector2(350, 246),
+]
+
+
+func _draw_clutter() -> void:
+	var n := CLUTTER_SPOTS.size()
+	for k in 3:
+		var at: Vector2 = CLUTTER_SPOTS[posmod(_salt() + sim.room_index * 3 + k * 4, n)]
+		_put("papers", at, (sim.room_index + k) % 2 == 1)
+
+
+## A per-run number from the seed code (visual variety only, no RNG draw).
+func _salt() -> int:
+	return absi(sim.rng.code.hash()) % 97
+
+
+func _draw_chairs(room: RoomLayout) -> void:
+	var mid := RoomLayout.INNER.get_center().y
+	for o in room.obstacles:
+		if o.get_center().y <= mid and o.size.x > 56:
+			var r := GameView.rect(Rect2(o))
+			var side := 8.0 if (o.position.x / 8) % 2 == 0 else -8.0
+			_put("chair", Vector2(r.get_center().x + side, maxf(r.end.y + 1, WALL_FOOT) + 12))
 
 
 ## Decoration (not solid): furniture standing against the back wall and plants in the corners,

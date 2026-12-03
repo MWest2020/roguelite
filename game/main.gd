@@ -14,8 +14,9 @@ const THEME_ID := "b_helpdesk"
 const UI_STRINGS := "res://game/i18n/ui.csv"
 const WAVES := [6, 8]
 const RESTART_SECONDS := 2.0
-## Game pixels from a character's body centre (the Core's position) down to its feet.
-const FEET := 12
+## Game pixels from a character's body centre (the Core's position) down to its feet: the
+## collision circle sits on the waist and lower torso of a 42-50 px sprite.
+const FEET := 18
 const PLAYER_FEET := 16
 ## Ticks per walk-cycle frame.
 const WALK_TICKS := 8
@@ -248,7 +249,7 @@ func _physics_process(_delta: float) -> void:
 	ticks += 1
 	_after_step()
 	_render()
-	if config.has("stress") and ticks == int(config.get("frames", 300)) - 24:
+	if config.has("stress") and config.has("screenshot") and ticks == int(config.get("frames", 300)) - 24:
 		_stress(int(config["stress"]))
 	if config.has("screenshot") and ticks == int(config.get("frames", 300)):
 		_capture.call_deferred(config["screenshot"])

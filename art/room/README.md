@@ -11,14 +11,16 @@ approved style frame A (`art/style-frames/a/gameplay.png`).
 - What is generated and what is drawn: the props (desks from the front and from behind, copier,
   printer, filing cabinets, water cooler, boxes, plants) and the wall pieces (door leaf, light
   panels, whiteboard, clock, notice board) come from the generated sheets, cut out, reduced to
-  the grid with a palette-mode filter and locked to frame A's colours. The floor (frame A's
-  carpet checker), the walls, the dithered light, the floor cables and the side and front doors
-  are drawn by `build.py` on the grid.
+  the grid with a palette-mode filter and locked to frame A's colours, plus the chair (floor
+  clutter). The floor (frame A's carpet checker), the walls in perspective, the dithered light,
+  the floor cables, loose papers and the side and front doors are drawn by `build.py` on the grid.
+  Three room bases (`base.png`, `base-1.png`, `base-2.png`) differ in wall decor and cables; the
+  game takes one per room in turn.
 
 How the game uses it (`game/room_view.gd`): `base.png` is the room without doors and props; the
 doors swap between locked (red light) and open when the room is cleared; each obstacle of the
 Core (`RoomLayout`, solid for movement and shots) gets a prop: against the back wall a desk with a
 monitor, a copier, a printer, cabinets or the water cooler, against the front wall a desk seen
-from behind, boxes or cabinets. Back-wall furniture and corner plants fill the free spots as
-decoration (not solid). Props against the front wall and the front wall strip are drawn over the
+from behind, boxes or cabinets. Back-wall furniture, corner plants, a chair in front of each
+back-wall desk and loose papers (spots per room) are decoration (not solid). Props against the front wall and the front wall strip are drawn over the
 characters.

@@ -1,15 +1,17 @@
 extends Control
 ## The HUD band in the look of the approved style frame A (style guide §6): uptime segments,
-## firewall shields, room and freed colleagues, the carried items, the seed, and the cloud invoice
-## as a paper slip with a torn edge, top right. Every string comes from the string tables through
-## tr(); the pixel fonts (VT323 and Silkscreen, both OFL, theme.json "ui") are drawn without anti-aliasing on the game grid.
+## firewall shields, room and freed colleagues, the carried items (the seed with F3), and the
+## cloud invoice as a paper slip with a torn edge, top right. Every string comes from the string
+## tables through tr(); the pixel fonts (VT323 and Silkscreen, both OFL, theme.json "ui") are
+## drawn without anti-aliasing on the game grid.
 
 const BAND := 18
 ## Sizes at which the two faces land on whole game pixels: VT323 (the UI face, monospaced, so
 ## it is the tabular face too) at 16 and 20, Silkscreen (small capitals) at 8.
 const FONT_SIZE := 20
 const SMALL_SIZE := 8
-const ROOM_SIZE := 16
+## VT323 one step down: the invoice amount, so the slip fits the band.
+const SMALL_FONT_UI := 16
 
 var sim: CoreSim
 var pal := {}
@@ -65,7 +67,7 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 	_items_text = ""
 	for n in item_names:
 		var t := n if _items_text.is_empty() else _items_text + "  " + n
-		if _small != null and _small.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x > 226:
+		if _small != null and _small.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x > 228:
 			break
 		_items_text = t
 	_toast_time -= dt
@@ -87,23 +89,25 @@ func _draw() -> void:
 	# hollow (state by value, not colour alone).
 	var max_hp := int(sim.stats.get_stat("health"))
 	var hp := int(ceil(sim.player_hp))
+	# Segments narrow when health grows (overpowered is a feature), so the row stays 84 px wide.
+	var step := clampi(84 / maxi(max_hp, 1), 2, 7)
 	for k in max_hp:
-		var r := Rect2(5 + k * 7, 10, 6, 6)
+		var r := Rect2(5 + k * step, 10, step - 1, 6)
 		if k < hp:
 			draw_rect(r, _c("uptime-on"))
-			draw_rect(Rect2(r.position, Vector2(6, 1)), _c("fluorescent"))
-			draw_rect(Rect2(r.position + Vector2(0, 5), Vector2(6, 1)), _c("uptime-on").darkened(0.35))
+			draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), _c("fluorescent"))
+			draw_rect(Rect2(r.position + Vector2(0, 5), Vector2(r.size.x, 1)), _c("uptime-on").darkened(0.35))
 		else:
 			draw_rect(r, _c("uptime-off"))
-			draw_rect(r.grow(-1), _c("ink"))
-	var fx := 9 + maxi(max_hp, 6) * 7
+			if r.size.x > 2:
+				draw_rect(r.grow(-1), _c("ink"))
+	var fx := 9 + mini(maxi(max_hp, 6) * step, 84)
 	_text(_small, "UI_FIREWALL", Vector2(fx, 7), _c("wall"))
 	var shields := int(ceil(sim.stats.get_stat("shield")))
 	for k in maxi(shields, 1):
 		_shield(Vector2(fx + k * 9, 9), shields > 0)
 	_invoice()
-	_say(_font, ROOM_SIZE, _room_text, Vector2(122, 10), _c("paper"))
-	_say(_small, SMALL_SIZE, _seed_text, Vector2(354, 7), _c("wall"), true)
+	_say(_small, SMALL_SIZE, _room_text, Vector2(122, 7), _c("paper"))
 	_say(_small, SMALL_SIZE, _items_text, Vector2(122, 16), _c("wall"))
 	# Toast and hint sit on a dark plate so they read on any floor.
 	if _toast_time > 0.0 and not _toast_text.is_empty():
@@ -114,6 +118,7 @@ func _draw() -> void:
 			for k in lines.size():
 				_plated(_small, SMALL_SIZE, lines[k], 260.0 - (lines.size() - 1 - k) * 8.0, pass_ == 0, pass_ == 1)
 	if show_debug:
+		_say(_small, SMALL_SIZE, _seed_text, Vector2(16, 40), _c("fluorescent"))
 		_say(_small, SMALL_SIZE, tr("UI_DEBUG") % [sim.proj.count, sim.proj.merges, sim.proj.flat_conversions, tick_ms, Engine.get_frames_per_second()],
 			Vector2(16, 30), _c("fluorescent"))
 
@@ -182,12 +187,12 @@ func _shield(at: Vector2, up: bool) -> void:
 		draw_rect(Rect2(at + Vector2(3, 1), Vector2(1, 5)), Color(_c("firewall")).darkened(0.35))
 
 
-## The cloud invoice: a paper slip hanging from the top edge with a torn bottom edge, the label
+## The cloud invoice: a paper slip in the band's right end with a torn bottom edge, the label
 ## and the amount in fixed-width digit cells (tabular, so digits do not jump).
 func _invoice() -> void:
-	var x := 360.0
-	var w := 116.0
-	var h := 23.0
+	var x := 361.0
+	var w := 115.0
+	var h := 21.0
 	draw_rect(Rect2(x - 1, 0, w + 2, h + 1), _c("ink"))
 	draw_rect(Rect2(x, 0, w, h), _c("paper"))
 	for k in int(w / 2):
@@ -198,11 +203,11 @@ func _invoice() -> void:
 	if _font == null:
 		return
 	var amount := tr("UI_INVOICE_AMOUNT") % _money(0.0)
-	var cell := ceilf(_font.get_string_size("0", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x)
+	var cell := ceilf(_font.get_string_size("0", HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_FONT_UI).x)
 	var cx := x + w - 3 - amount.length() * cell
 	for ch in amount:
-		var cw := _font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
-		draw_string(_font, Vector2(cx + floorf((cell - cw) / 2.0), 20), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, _c("ink"))
+		var cw := _font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_FONT_UI).x
+		draw_string(_font, Vector2(cx + floorf((cell - cw) / 2.0), 18), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_FONT_UI, _c("ink"))
 		cx += cell
 
 
