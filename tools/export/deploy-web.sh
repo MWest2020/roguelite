@@ -33,8 +33,9 @@ ok=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
           .decision == "allow" and (.include | length) > 0
           and all(.include[]; (.email.email // "") as $e | ($allowed | index($e)) != null)))] | length')
 [ "$ok" -ge 1 ] || { echo "no Access app with an email-only allow policy covers $project.pages.dev; not deploying" >&2; exit 1; }
-npx -y wrangler@4.86.0 pages deploy "$tmp/web" --project-name "$project" --branch main \
-  --commit-message "export run $run ($(cat "$tmp/web/version.txt" 2>/dev/null || echo '?'))"
+# From the temp dir, so wrangler's local cache (.wrangler/) never lands in the repository.
+(cd "$tmp" && npx -y wrangler@4.86.0 pages deploy "$tmp/web" --project-name "$project" --branch main \
+  --commit-message "export run $run ($(cat "$tmp/web/version.txt" 2>/dev/null || echo '?'))")
 got=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "https://$project.pages.dev/")
 [[ "$got" =~ ^302\ https://[^/]*\.cloudflareaccess\.com/ ]] \
   || { echo "WARNING: https://$project.pages.dev/ answered '$got', expected a 302 to the Access login" >&2; exit 1; }
