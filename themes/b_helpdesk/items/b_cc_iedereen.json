@@ -1,0 +1,29 @@
+{
+  "id": "b_cc_iedereen",
+  "theme": "B",
+  "name": "ITEM_B_CC_IEDEREEN_NAME",
+  "flavor": "ITEM_B_CC_IEDEREEN_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "shop"
+  ],
+  "tags": [
+    "projectile",
+    "multishot"
+  ],
+  "modules": [
+    {
+      "hook": "onFire",
+      "module": "extra_shots",
+      "params": {
+        "count": 2,
+        "countPerStack": 1,
+        "angle": 12,
+        "damageMult": 0.8
+      }
+    }
+  ],
+  "unlock": "default"
+}

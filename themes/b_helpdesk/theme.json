@@ -3,5 +3,61 @@
   "name": "Have You Tried Turning It Off And On Again",
   "rating": "PEGI 16",
   "theme_stat": "sanity",
-  "status": "vertical slice first (M2)"
+  "status": "vertical slice first (M2); M1 core prototype content",
+  "itemTheme": "B",
+  "strings": "i18n/strings.csv",
+  "items": "items",
+  "enemies": "enemies.json",
+  "player": {
+    "sprite": "characters/speler.png"
+  },
+  "projectileDefaults": {
+    "bullet": "projectiles/default.png",
+    "laser": "projectiles/beam.png",
+    "wave": "projectiles/default.png",
+    "boomerang": "projectiles/default.png",
+    "orbit": "projectiles/default.png",
+    "arc": "projectiles/default.png",
+    "explode-at-range": "projectiles/default.png"
+  },
+  "trails": {
+    "cable": "projectiles/trail-cable.png"
+  },
+  "enemyShots": {
+    "card": {
+      "sprite": "projectiles/e-ticket.png",
+      "orient": "velocity"
+    }
+  },
+  "palette": {
+    "ink": "#14121C",
+    "night": "#1E2230",
+    "slate": "#3B4558",
+    "carpet": "#56607A",
+    "wall": "#8C93A3",
+    "desk": "#C8B48E",
+    "paper": "#F4F1E8",
+    "fluorescent": "#E8F5C8",
+    "player": "#FF9F1C",
+    "player-shot": "#A8F0FF",
+    "enemy-shot": "#FF2E88",
+    "uptime-on": "#9BE564",
+    "uptime-off": "#3A3F4E",
+    "alert": "#E5484D",
+    "possessed": "#2DE2C4",
+    "void": "#6B3FD8",
+    "glitch-cyan": "#00E5FF",
+    "glitch-red": "#FF3B5C",
+    "coffee": "#7A4E2D"
+  },
+  "statusColors": {
+    "slow": "wall",
+    "freeze": "player-shot",
+    "burn": "desk",
+    "wet": "coffee",
+    "shock": "fluorescent",
+    "charm": "possessed",
+    "fear": "paper",
+    "corrupt": "void"
+  }
 }

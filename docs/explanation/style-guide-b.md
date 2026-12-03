@@ -26,9 +26,9 @@ colleague walks off. Coffee is the only liquid that spills, and it is brown.
 
 ## 2. Palette
 
-Base resolution 640x360 game pixels, integer-scaled to 1280x720 (2x), 1920x1080 (3x) and
-2560x1440 (4x) (`docs/explanation/agy-and-factory.md` §3 names the first two); section 10 has
-the grid rules. The palette has three groups: the office (the world),
+Base resolution 960x540 game pixels since 3 December 2026 (Mark: "iets finer, iets meer
+detail"; it was 640x360), integer-scaled to 1920x1080 (2x) and 3840x2160 (4x); section 10 has
+the grid rules and the decision. The palette has three groups: the office (the world),
 the signal colours (gameplay that must be read), and the AI (dread). Signal colours are reserved:
 nothing in the world may use them at full saturation.
 
@@ -80,6 +80,9 @@ the mid-grey floor in greyscale; rules 2 and 4 fix it (filled shapes, white core
    white core and a 1-game-pixel `ink` outline, drawn on the game grid at 100 % opacity. Sprites:
    `art/projectiles/sprites/e-*.png`.
 
+   **M1, Mark's mail of 3 December 2026: the only enemy shot is the "bad ticket"** (below the
+   table); the family shapes stay as the designed set for later floors and bosses.
+
    | Shape (size in game pixels, outline included) | Family (first assignment, M2 may refine) |
    |---|---|
    | filled circle, 3x3 white core (11x11) | basic shot (De Klant, Onbeantwoorde Teams-meldingen) |
@@ -89,6 +92,15 @@ the mid-grey floor in greyscale; rules 2 and 4 fix it (filled shapes, white core
    | thick filled band (3 game pixels) with a white inner edge, expanding | waves and auras (De Scrum Master's stand-up) |
    | flat floor zone with a countdown ring | telegraphs (De Projectmanager's deadline zones) |
    | magenta beam with a white core and `ink` edges (`e-beam`) | enemy lasers (De Product Owner Die Alles Ziet) |
+   | **bad ticket** (`e-ticket`, 13x9): a filled magenta card with torn zigzag ends, a white core and an `ink` outline, pointing where it flies | **the M1 enemy shot** (Core shape `card`) |
+
+   **The bad ticket against the player's ticket.** Both are tickets, so they must never be
+   confused. The player's ticket is paper-white with a dark header stripe and blank text lines,
+   clean straight edges and a folded corner, a light `player-shot` rim and no `ink`, at 75 %
+   opacity, 18x10. The bad ticket is magenta with a white core, torn zigzag ends, an `ink`
+   outline, at 100 % opacity, smaller (13x9). In greyscale: a light edge is yours, a dark edge
+   hurts you; in shape: a clean card is yours, a torn one hurts you. Checked with 150 player
+   tickets around the player in `art/projectiles/checks/tickets-150.png`.
 
 3. **Player projectiles are objects, set back**: an office object chosen by the items (section
    4), with a 1-game-pixel `player-shot` rim instead of an `ink` outline, at 75 % opacity, never in
@@ -136,7 +148,7 @@ That split is the main readability cue next to colour: **an object is yours, a s
 
 | Skin | Look | Item (names are placeholders until the M2 item design) | What the look tells |
 |---|---|---|---|
-| `default` | a support-ticket stub folded into a dart (16x9) | none: the theme's default | the plain shot |
+| `default` | a support ticket (v2, 18x10): a paper card with a dark header stripe at the front, two blank text lines, a folded corner and a perforated tail | none: the theme's default | the plain shot; Mark: "a dev doesn't want tickets" |
 | `mouse` | a mouse from above (14x9) plus a cable trail | Tentakel-muis (spec §9: homing) | the cable trail traces the homing curve |
 | `keyboard` | a short beige keyboard with blank keys (22x11) | Mechanisch Toetsenbord (new: slow, heavy, knockback) | big and blocky reads as slow and heavy |
 | `phone` | a phone with a blank glowing screen (17x10) | Bedrijfstelefoon (new: `onHit` bounce) | `orient: tumble`: a quarter turn on every bounce |
@@ -230,6 +242,22 @@ each enemy it passes through (no magenta, no gore).
 
 ## 5. Characters per floor depth (spec §9)
 
+### 5.1 Enemy behaviour and abilities: M1 now, M2 and later
+
+**M1 (Mark's mail of 3 December 2026):** the enemies are mostly zombie-like: they walk at you
+and hurt on contact. A few now and then throw a bad ticket (section 3, rule 2).
+
+**M2 and later** (design notes from the same mail, not built in M1):
+- **Tentacles at close range:** a possessed colleague who reaches you lashes out with short
+  cable-tentacles (the floor 3-4 cables, style guide §5 table) instead of only touching you. Read
+  as a short telegraph ring on the floor first (rule 7).
+- **Black holes:** small spots of `void-deep` that pull projectiles and the player in for a few
+  seconds; the player's shots bend into them.
+- **Leeglicht ("void-light"):** our own name for the dark light C.T.H.U.L.H.U. gives off: cold
+  violet-cyan light that drains the colour from what it touches and dims the room around a
+  possessed enemy. A world-layer effect, so it never covers the player, the hitbox or enemy
+  shots (rule 5).
+
 All human enemies are archetypes taken over by C.T.H.U.L.H.U. The takeover shows in three stages;
 the same character keeps its silhouette and one costume anchor (coat, blazer, hoodie, lanyard) at
 every stage, so a player recognises De Klant on floor 5.
@@ -315,14 +343,21 @@ CSVs, never baked into images (spec §11). Mock values in the style frames are p
 
 | | Rule |
 |---|---|
-| Grid | 640x360 game pixels; the game renders to a 640x360 viewport and scales it by whole numbers (Godot: stretch mode `viewport`, integer scale). Nothing is drawn between game pixels |
-| Sizes (game pixels, outline included) | player 36 high, adults 44-46, De Stagiair 38; player projectiles 16-24 long; enemy shots 11-13; HUD band about 30 |
+| Grid | **960x540 game pixels** (decided 3 December 2026, see below); the game renders to a 960x540 viewport and scales it by whole numbers (Godot: stretch mode `viewport`, integer scale; 2x = 1920x1080). Nothing is drawn between game pixels |
+| Sizes (game pixels, outline included) | target at 960x540: player 54 high, adults 66-69, De Stagiair 57; player projectiles 24-36 long; enemy shots 16-20; HUD band about 44. **M1 still uses the 640x360 sprites as they are** (player 36, projectiles 16-24), so they look smaller; the art pass at the new grid is follow-up work (roadmap, M2) |
 | Palette | quantised to the tokens of section 2 plus the object colours, about 64 colours in total; no gradients, ordered dithering only for light pools and shading |
 | Outline | 1 game pixel `ink` for characters, props and enemy shots; player projectiles have the `player-shot` rim instead |
 | Rotation | sprites are drawn pointing right; 16 directions are pre-rendered by script on the grid (scale up, rotate, scale down, nearest neighbour), never rotated freely by the engine |
 | Light | from the top left, the fluorescent panels give dithered pools on the floor |
 | Animation | frame by frame on the grid; the model sheet is the reference for every frame |
 | Reference | every character has a model sheet in `art/model-sheets/` (four views and the gameplay-size sprite); it wins over any older frame once Mark approves the first batch |
+
+**Why 960x540.** Mark asked for a slightly finer pixel rate with a little more detail (mail of 3
+December 2026). 960x540 is 1.5x the old grid: a character gets half again as many pixels in each
+direction, it still scales by whole numbers to 1080p and 4K, and the room becomes 912x448 game
+pixels inside the walls. 1280x720 was the other candidate; it doubles the detail and the art
+cost, and loses the chunky read of direction A. 1280x720 windows show the 960x540 frame at 1x
+with borders (integer scaling); 1920x1080 is the default window.
 
 The comparison of A, B and C, and why the frames look the way they do, stay in
 `art/style-frames/README.md` as history.

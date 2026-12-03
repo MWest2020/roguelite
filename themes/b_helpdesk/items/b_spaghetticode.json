@@ -1,0 +1,33 @@
+{
+  "id": "b_spaghetticode",
+  "theme": "B",
+  "name": "ITEM_B_SPAGHETTICODE_NAME",
+  "flavor": "ITEM_B_SPAGHETTICODE_FLAVOR",
+  "type": "passive",
+  "quality": 1,
+  "pools": [
+    "treasure",
+    "curse"
+  ],
+  "tags": [
+    "projectile",
+    "wave",
+    "set:legacy"
+  ],
+  "stats": {
+    "damage": {
+      "flat": 0.5
+    }
+  },
+  "modules": [
+    {
+      "hook": "shape",
+      "module": "wave",
+      "params": {
+        "amplitude": 10,
+        "frequency": 2.0
+      }
+    }
+  ],
+  "unlock": "default"
+}

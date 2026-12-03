@@ -1,0 +1,40 @@
+{
+  "id": "b_tentakel_muis",
+  "theme": "B",
+  "name": "ITEM_B_TENTAKEL_MUIS_NAME",
+  "flavor": "ITEM_B_TENTAKEL_MUIS_FLAVOR",
+  "type": "passive",
+  "quality": 3,
+  "pools": [
+    "treasure",
+    "secret"
+  ],
+  "tags": [
+    "projectile",
+    "homing",
+    "set:forbidden_knowledge"
+  ],
+  "modules": [
+    {
+      "hook": "onFlight",
+      "module": "homing",
+      "params": {
+        "turnRate": 220,
+        "turnRatePerStack": 120,
+        "radius": 160
+      }
+    }
+  ],
+  "visual": {
+    "projectileSprite": {
+      "skin": "projectiles/mouse.png",
+      "fits": [
+        "bullet",
+        "wave"
+      ],
+      "orient": "velocity",
+      "trail": "cable"
+    }
+  },
+  "unlock": "default"
+}

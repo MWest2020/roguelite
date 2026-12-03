@@ -36,6 +36,8 @@ SCREEN = (214, 246, 255)
 YEL, YEL_HI, YEL_SH = (242, 201, 76), (251, 227, 138), (201, 150, 46)
 WOOD, LEAD, ERASER = (230, 185, 138), (59, 69, 88), (232, 160, 168)
 BEAM_EDGE = (95, 211, 230)
+HEADER, HEADER_SH = (59, 69, 88), (40, 46, 62)   # the ticket's header stripe: dark slate, never magenta
+LINE = (168, 172, 184)                            # blank text lines on the ticket
 
 GAME_W, GAME_H = 640, 360
 PLAYER_ALPHA = 191  # player projectiles at 75 % opacity: they sit behind the enemy shots
@@ -62,14 +64,21 @@ def with_rim(im):
 
 
 def ticket():
-    """Default skin: a support-ticket stub folded into a dart (perforated tail, folded point)."""
-    im, d = canvas(14, 7)
-    d.polygon([(0, 0), (9, 0), (13, 3), (9, 6), (0, 6)], fill=PAPER)
-    d.polygon([(9, 0), (13, 3), (9, 6)], fill=PAPER_SH)
-    d.line([(9, 1), (9, 5)], fill=PAPER_SH)
-    for y in (1, 3, 5):
-        im.putpixel((0, y), (0, 0, 0, 0))  # notches: the torn-off perforation
-        im.putpixel((3, y), PAPER_SH + (255,))
+    """Default skin: a support ticket (v2, Mark's mail of 3 Dec 2026: tickets are the player's
+    bullet, make them read more clearly). A paper card pointing right with a dark header stripe at
+    the front, two blank text lines, a folded top corner and a perforated tail. Clean, straight
+    edges: the enemy's bad ticket (e_ticket) is torn, magenta and ink-outlined."""
+    im, d = canvas(16, 8)
+    d.rectangle([0, 0, 15, 7], fill=PAPER)
+    d.rectangle([12, 0, 15, 7], fill=HEADER)             # header stripe at the front
+    d.line([(12, 0), (12, 7)], fill=HEADER_SH)
+    d.line([(3, 2), (9, 2)], fill=LINE)                  # blank text lines, no letters
+    d.line([(3, 5), (7, 5)], fill=LINE)
+    im.putpixel((15, 0), (0, 0, 0, 0))                   # folded corner
+    im.putpixel((14, 0), PAPER_SH + (255,))
+    im.putpixel((15, 1), PAPER_SH + (255,))
+    for y in (1, 3, 5, 7):
+        im.putpixel((0, y), (0, 0, 0, 0))                # perforated tail
     return with_rim(im)
 
 
@@ -201,6 +210,16 @@ def e_arrow():
                     lambda d, w, h: d.line([(5, h // 2), (8, h // 2)], fill=WHITE))
 
 
+def e_ticket():
+    """The enemy's only shot in M1 (Mark's mail of 3 Dec 2026): a "bad ticket". The same idea as
+    the player's ticket but in the enemy's language: filled magenta, a white core, a 1-pixel ink
+    outline, torn zigzag ends, 100 % opacity, smaller (13x9 with the outline)."""
+    def torn(d, w, h):
+        d.polygon([(1, 0), (w - 2, 0), (w - 1, 1), (w - 2, 2), (w - 1, 3), (w - 2, 4), (w - 1, 5), (w - 2, 6),
+                   (1, 6), (0, 5), (1, 4), (0, 3), (1, 2), (0, 1)], fill=255)
+    return outlined(torn, (11, 7), lambda d, w, h: d.rectangle([4, 3, w - 5, h - 4], fill=WHITE))
+
+
 def e_star():
     def star(d, w, h):
         cx, cy = (w - 1) / 2, (h - 1) / 2
@@ -248,6 +267,7 @@ ENEMY_SHOTS = [
     ("e-arrow", "pijlpunt: gerichte schoten", e_arrow),
     ("e-star", "ster: bursts", e_star),
     ("e-wave", "dikke ring: golven", e_wave),
+    ("e-ticket", "slecht ticket: het M1-vijandschot", e_ticket),
 ]
 
 

@@ -1,0 +1,39 @@
+{
+  "id": "b_laserpointer",
+  "theme": "B",
+  "name": "ITEM_B_LASERPOINTER_NAME",
+  "flavor": "ITEM_B_LASERPOINTER_FLAVOR",
+  "type": "passive",
+  "quality": 3,
+  "pools": [
+    "treasure",
+    "boss"
+  ],
+  "tags": [
+    "projectile",
+    "laser"
+  ],
+  "modules": [
+    {
+      "hook": "shape",
+      "module": "laser",
+      "params": {
+        "speedMult": 2.5,
+        "length": 40,
+        "pierce": 2,
+        "piercePerStack": 1
+      }
+    }
+  ],
+  "visual": {
+    "projectileSprite": {
+      "skin": "projectiles/beam.png",
+      "fits": [
+        "laser"
+      ],
+      "orient": "velocity",
+      "trail": null
+    }
+  },
+  "unlock": "default"
+}

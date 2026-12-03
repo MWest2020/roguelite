@@ -6,10 +6,16 @@ are in `docs/explanation/style-guide-b.md` §3 and §4.
 
 - `sheet.png`: the review sheet. Per skin: gameplay size (1x) on dark and on the floor, 4x for
   review, the item it belongs to; the enemy shapes at the same scale underneath.
-- `sprites/`: the sprites at gameplay size (640x360 game pixels), transparent PNG, pointing right.
-  Player: `default` (ticket), `mouse` plus `trail-cable`, `keyboard`, `phone`, `pencil` (Mulder),
-  `beam` (laser, the engine stretches the body). Enemy: `e-circle`, `e-diamond`, `e-arrow`,
-  `e-star`, `e-wave`, `e-zone`, `e-beam` (enemy laser).
+- `sprites/`: the sprites at gameplay size (drawn for the 640x360 grid; the game moved to
+  960x540 on 3 December 2026 and uses them as they are until the art pass), transparent PNG,
+  pointing right. Player: `default` (ticket, v2), `mouse` plus `trail-cable`, `keyboard`,
+  `phone`, `pencil` (Mulder), `beam` (laser, the engine stretches the body). Enemy: `e-ticket`
+  (the bad ticket, the only M1 enemy shot), `e-circle`, `e-diamond`, `e-arrow`, `e-star`,
+  `e-wave`, `e-zone`, `e-beam` (enemy laser).
+- **v2, 3 December 2026 (Mark's mail, 11:36):** the default ticket redrawn to read more clearly
+  (a card with a dark header stripe, blank text lines, a folded corner, a perforated tail) and the
+  bad ticket added (magenta, white core, torn ends, ink outline). Drawn by `build.py`, no new
+  generation; the sheet and checks were rebuilt with them (`FONTS=<dir> python build.py`).
 - `checks/stress-150.png`: about 150 player shots (all six skins, one sector each; in a run a
   build has one skin) and 60 enemy shots around the player, in the empty test room with the
   four enemies and the player from `art/model-sheets/` at gameplay size; shown at 2x.

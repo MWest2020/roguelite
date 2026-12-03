@@ -1,0 +1,48 @@
+keys,en,nl
+ITEM_B_MULDER_NAME,Mulder,Mulder
+ITEM_B_MULDER_FLAVOR,A pencil that pokes through everything. Excuses included.,Een potlood dat overal doorheen prikt. Ook door smoesjes.
+ITEM_B_TENTAKEL_MUIS_NAME,Tentacle Mouse,Tentakel-muis
+ITEM_B_TENTAKEL_MUIS_FLAVOR,"Wireless, it says. The cable disagrees.","Draadloos, zegt hij. De kabel zegt iets anders."
+ITEM_B_BEDRIJFSTELEFOON_NAME,Company Phone,Bedrijfstelefoon
+ITEM_B_BEDRIJFSTELEFOON_FLAVOR,Never picks up. Bounces everything back.,Neemt nooit op. Kaatst alles terug.
+ITEM_B_MECHANISCH_TOETSENBORD_NAME,Mechanical Keyboard,Mechanisch Toetsenbord
+ITEM_B_MECHANISCH_TOETSENBORD_FLAVOR,Clack. Clack. Your neighbours ask for another floor.,Klik. Klak. Je buren vragen om een andere verdieping.
+ITEM_B_LASERPOINTER_NAME,Laser Pointer,Laserpointer
+ITEM_B_LASERPOINTER_FLAVOR,For presentations. And for everything after.,Voor presentaties. En voor alles daarna.
+ITEM_B_RECURSIEF_TICKET_NAME,Recursive Ticket,Recursief Ticket
+ITEM_B_RECURSIEF_TICKET_FLAVOR,See ticket #4471. See also ticket #4471.,Zie ticket #4471. Zie ook ticket #4471.
+ITEM_B_REPLY_ALL_NAME,Reply All,Reply All
+ITEM_B_REPLY_ALL_FLAVOR,Everyone needs to see this. Everyone.,Iedereen moet dit weten. Echt iedereen.
+ITEM_B_GEMORSTE_KOFFIE_NAME,Spilled Coffee,Gemorste Koffie
+ITEM_B_GEMORSTE_KOFFIE_FLAVOR,"Brown, lukewarm and everywhere.","Bruin, lauw en overal."
+ITEM_B_STROOMPIEK_NAME,Power Surge,Stroompiek
+ITEM_B_STROOMPIEK_FLAVOR,Don't touch it. Too late.,Niet aankomen. Te laat.
+ITEM_B_CC_IEDEREEN_NAME,CC: Everyone,CC: iedereen
+ITEM_B_CC_IEDEREEN_FLAVOR,Nobody asked for it. Everybody gets it.,Niemand heeft erom gevraagd. Iedereen krijgt het.
+ITEM_B_TERUGBELVERZOEK_NAME,Callback Request,Terugbelverzoek
+ITEM_B_TERUGBELVERZOEK_FLAVOR,Always comes back. Usually at the wrong moment.,Komt altijd terug. Meestal op het verkeerde moment.
+ITEM_B_ESCALATIE_NAME,Escalation,Escalatie
+ITEM_B_ESCALATIE_FLAVOR,"If nobody responds, it gets bigger.","Als niemand reageert, wordt het groter."
+ITEM_B_AUTOMATISCH_ANTWOORD_NAME,Automatic Reply,Automatisch Antwoord
+ITEM_B_AUTOMATISCH_ANTWOORD_FLAVOR,I am currently out of office. My projectiles are not.,Ik ben momenteel afwezig. Mijn projectielen niet.
+ITEM_B_WACHTMUZIEK_NAME,Hold Music,Wachtmuziek
+ITEM_B_WACHTMUZIEK_FLAVOR,Your enemy is important to us. Please hold.,Uw vijand is belangrijk voor ons. Een ogenblik geduld.
+ITEM_B_SPAGHETTICODE_NAME,Spaghetti Code,Spaghetticode
+ITEM_B_SPAGHETTICODE_FLAVOR,It works. Nobody knows why.,Het werkt. Niemand weet waarom.
+ITEM_B_GLASVEZEL_NAME,Fibre Optic,Glasvezel
+ITEM_B_GLASVEZEL_FLAVOR,"The further it gets, the faster it goes.","Hoe verder het komt, hoe sneller het gaat."
+ITEM_B_ACHTERDEUR_NAME,Backdoor,Achterdeur
+ITEM_B_ACHTERDEUR_FLAVOR,For when you are not looking.,Voor als je even niet kijkt.
+STATUS_SLOW,Lag,Lag
+STATUS_FREEZE,Frozen Screen,Bevroren scherm
+STATUS_BURN,Overheated,Oververhit
+STATUS_WET,Coffee Spilled,Koffie gemorst
+STATUS_SHOCK,Power Surge,Stroompiek
+STATUS_CHARM,Social Engineered,Social engineered
+STATUS_FEAR,Panic,Paniek
+STATUS_CORRUPT,Corrupted,Gecorrumpeerd
+ENEMY_DE_KLANT,The Client,De Klant
+ENEMY_DE_STAGIAIR,The Intern,De Stagiair
+ENEMY_DE_PROJECTMANAGER,The Project Manager,De Projectmanager
+ENEMY_DE_SCRUM_MASTER,The Scrum Master,De Scrum Master
+THEME_NAME,Have You Tried Turning It Off And On Again,Have You Tried Turning It Off And On Again

@@ -1,0 +1,28 @@
+{
+  "id": "b_achterdeur",
+  "theme": "B",
+  "name": "ITEM_B_ACHTERDEUR_NAME",
+  "flavor": "ITEM_B_ACHTERDEUR_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "secret"
+  ],
+  "tags": [
+    "projectile",
+    "backshot"
+  ],
+  "modules": [
+    {
+      "hook": "onFire",
+      "module": "backshot",
+      "params": {
+        "count": 1,
+        "countPerStack": 1,
+        "damageMult": 0.75
+      }
+    }
+  ],
+  "unlock": "default"
+}

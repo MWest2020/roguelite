@@ -1,0 +1,27 @@
+{
+  "id": "b_gemorste_koffie",
+  "theme": "B",
+  "name": "ITEM_B_GEMORSTE_KOFFIE_NAME",
+  "flavor": "ITEM_B_GEMORSTE_KOFFIE_FLAVOR",
+  "type": "passive",
+  "quality": 1,
+  "pools": [
+    "treasure",
+    "shop"
+  ],
+  "tags": [
+    "projectile",
+    "status:wet"
+  ],
+  "modules": [
+    {
+      "hook": "onHit",
+      "module": "status",
+      "params": {
+        "status": "wet",
+        "chance": 1.0
+      }
+    }
+  ],
+  "unlock": "default"
+}
