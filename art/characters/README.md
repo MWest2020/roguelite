@@ -10,6 +10,10 @@ high, De Klant, De Projectmanager and De Scrum Master 46-48, De Stagiair 42.
   possessed teal of eyes and earpieces and the player's orange lanyard, adds an ink outline, a
   rim of light on the top-left edges and a dithered floor shadow. `EDITS` holds the hand
   clean-up per character (De Klant's eyes and open mouth).
-- The walk cycle (contact, lower legs apart with a 1-pixel bob, contact, lower legs crossed) is
-  made by script from the one pose: cheap and readable at gameplay speed. Hand-drawn cycles and
-  the other views (back, side) come with the M2 animation pass.
+- The walk cycle is a step cycle made by script from the one pose (art pass 2, 3 December 2026):
+  the pose (also the idle frame), left lower leg lifted 3 px, passing with a 1-pixel bob, right
+  leg lifted. The first
+  version moved the lower legs by one pixel and read as standing still. Near-black clothing of the
+  enemies is lifted towards charcoal violet (`lift_darks`) so suits separate from the dark carpet,
+  single-pixel noise is cleaned before the outline (`clean`), and the floor shadow is firmer.
+  Hand-drawn cycles and the other views (back, side) come with the M2 animation pass.

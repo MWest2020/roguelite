@@ -7,8 +7,8 @@ Everything is snapped to the real grid here, no image model output is used unsna
     with a palette-mode filter (each game pixel takes the most common colour of its source block,
     dark lines weighted up), then locked to the room palette (frame A's colours plus the theme
     tokens of style guide §2);
-  * the room base (floor, walls, light, floor cables) is drawn here on the grid: frame A's
-    carpet checker, ordered-dither light cones under the panels, the wall with skirting and trim;
+  * the room base (floor, walls, floor cables) is drawn here on the grid: frame A's carpet
+    checker, the wall with skirting and trim (the floor light is the game's light layer);
   * doors (locked and open) for the back wall, the side walls and the front strip.
 Run: python3 art/room/build.py   (needs Pillow and numpy)
 Writes: themes/b_helpdesk/room/*.png and art/room/preview.png (the kit on one sheet).
@@ -202,30 +202,11 @@ def build_base(props_im, props_fg, props_boxes):
             elif hsh == 1 and c == TILE_A:
                 c = TILE_B
             img[y, x] = c
-    # Light: cones under the two back-wall panels and two pools from unseen ceiling lights,
-    # three dithered levels (frame A's pools).
+    # Light on the floor: not baked here any more. The game's light layer (game/light_view.gd,
+    # theme.json "lighting") draws the cones under the panels and the two floor pools at run
+    # time, in hard bands, so there is one source of the light geometry. The panels' x positions
+    # stay here for the glow on the back wall below them.
     lights = [(120, 54), (360, 54)]  # the panels' x (wall decor below)
-    pools = [(160, 200, 62, 34), (320, 200, 62, 34)]
-    for y in range(WALL_BOTTOM - 8, FLOOR_BOTTOM):
-        for x in range(SIDE, W - SIDE):
-            lv = 0.0
-            for lx, ly in lights:
-                t = (y - ly) / 120.0
-                if 0 <= t <= 1:
-                    half = 22 + 44 * t
-                    edge = 1 - abs(x - lx) / half
-                    if edge > 0:
-                        lv = max(lv, min(1, edge * 2.2) * (1 - t) ** 1.2)
-            for px, py, rx, ry in pools:
-                d = ((x - px) / rx) ** 2 + ((y - py) / ry) ** 2
-                if d < 1:
-                    lv = max(lv, (1 - d) * 0.5)
-            base = img[y, x].astype(float)
-            if lv > 0.05:
-                k = 0.46 if dither(lv * 1.7, x, y) else 0.22
-                if lv > 0.55 and dither((lv - 0.55) * 2.5, x, y):
-                    k = 0.6
-                img[y, x] = (base + (np.array(LIT_2) - base) * k * 2).clip(0, 255) if k >= 0.5 else (base + (np.array(LIT_1) - base) * k * 2).clip(0, 255)
     # Vignette: the floor darkens one dithered step towards the walls and most in the bottom
     # corners (frame A's lower left is its darkest floor).
     for y in range(WALL_BOTTOM, FLOOR_BOTTOM):

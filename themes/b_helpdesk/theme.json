@@ -46,6 +46,17 @@
     "chair": "room/chair.png",
     "papers": "room/papers.png"
   },
+  "lighting": {
+    "_doc": "game/light_view.gd, the only source of the floor light: cones and pools under the ceiling panels (game px), free floor pools [x, y, rx, ry, weight], hard bands with a dithered seam, a vignette; eyeGlow: the glow of the possessed teal eyes (main.gd).",
+    "panels": [[120, 28], [360, 28]],
+    "color": "fluorescent",
+    "pool": {"topY": 28, "floorY": 150, "topHalfWidth": 26, "bottomHalfWidth": 56, "rx": 66, "ry": 26, "strength": 0.38},
+    "floorPools": [[160, 200, 62, 34, 0.5], [320, 200, 62, 34, 0.5]],
+    "steps": 3,
+    "bandSeam": 0.12,
+    "vignette": {"color": "night", "strength": 0.6, "inner": 0.42, "steps": 4, "bandSeam": 0.4},
+    "eyeGlow": {"color": "possessed", "strength": 0.8}
+  },
   "projectileDefaults": {
     "bullet": "projectiles/default.png",
     "laser": "projectiles/beam.png",

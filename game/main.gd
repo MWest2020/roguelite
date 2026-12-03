@@ -39,6 +39,11 @@ var _enemy_root: Node2D
 var _enemy_sprites: Array[Sprite2D] = []
 var _enemy_textures: Array[Texture2D] = []
 var _enemy_frames: Array[int] = []
+## Per enemy type: the glow of its possessed teal eyes (additive), or null when the theme has none.
+var _glow_textures: Array = []
+var _glow_sprites: Array[Sprite2D] = []
+var _glow_strength := 0.0
+var _light: Node2D
 var _fx: Node2D
 var _eshot_layers: Array[ProjectileLayer] = []
 var _eshot_orient: Array[String] = []
@@ -136,15 +141,27 @@ func _build_nodes() -> void:
 	_enemy_root = Node2D.new()
 	_enemy_root.y_sort_enabled = true
 	add_child(_enemy_root)
+	var glow: Dictionary = pack.meta.get("lighting", {}).get("eyeGlow", {})
+	_glow_strength = float(glow.get("strength", 0.0))
 	for def in pack.enemy_defs():
-		_enemy_textures.append(pack.texture(def["sprite"]))
+		var tex := pack.texture(def["sprite"])
+		_enemy_textures.append(tex)
 		_enemy_frames.append(int(def.get("frames", 1)))
+		_glow_textures.append(_glow_texture(tex, pal.get(glow.get("color", "possessed"), Color(0.18, 0.89, 0.77))) if _glow_strength > 0.0 else null)
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	for k in EnemyPool.MAX:
 		var s := Sprite2D.new()
 		s.visible = false
 		s.centered = false
 		_enemy_root.add_child(s)
 		_enemy_sprites.append(s)
+		var g := Sprite2D.new()
+		g.centered = false
+		g.material = add
+		g.visible = false
+		s.add_child(g)
+		_glow_sprites.append(g)
 	_fx = preload("res://game/fx_view.gd").new()
 	_fx.pal = pal
 	var status_colors: Array[Color] = []
@@ -176,7 +193,7 @@ func _build_nodes() -> void:
 	_room_front.front = true
 	add_child(_room_front)
 	# Draw order: room, player shots, enemies and template furniture (y-sorted), player, the
-	# furniture in front of the player, front props, effects, enemy shots, HUD,
+	# furniture in front of the player, front props, light and vignette, effects, enemy shots, HUD,
 	# hitbox. Enemy shots stay above every sprite (readability, style guide §3).
 	move_child(_player, _fx.get_index())
 	move_child(_room_front, _fx.get_index())
@@ -187,6 +204,13 @@ func _build_nodes() -> void:
 	_props.player = _player
 	add_child(_props)
 	move_child(_props, _room_front.get_index())
+	# Light pools and vignette over the room, the player shots and the characters, under effects,
+	# enemy shots, the HUD and the hitbox.
+	_light = preload("res://game/light_view.gd").new()
+	_light.pack = pack
+	_light.pal = pal
+	add_child(_light)
+	move_child(_light, _fx.get_index())
 	_hud = preload("res://game/hud.gd").new()
 	_hud.pal = pal
 	_hud.pack = pack
@@ -195,6 +219,42 @@ func _build_nodes() -> void:
 	_hitbox = preload("res://game/hitbox_view.gd").new()
 	_hitbox.pal = pal
 	add_child(_hitbox)
+
+
+## The glow around the possessed teal pixels (eyes, earpieces) of a character strip: each teal
+## pixel lights its neighbours within 2 px, fading out, in `colour`. Drawn additively on top.
+static func _glow_texture(tex: Texture2D, colour: Color) -> Texture2D:
+	var img := tex.get_image()
+	img.decompress()
+	var w := img.get_width()
+	var h := img.get_height()
+	var glow := PackedFloat32Array()
+	glow.resize(w * h)
+	var found := false
+	for y in h:
+		for x in w:
+			var c := img.get_pixel(x, y)
+			if c.a < 0.5 or not (c.g > 0.59 and c.b > 0.51 and c.r < 0.59 and c.g - c.r > 0.23):
+				continue
+			found = true
+			for dy in range(-2, 3):
+				for dx in range(-2, 3):
+					var nx := x + dx
+					var ny := y + dy
+					if nx < 0 or ny < 0 or nx >= w or ny >= h:
+						continue
+					var v := 1.0 - sqrt(float(dx * dx + dy * dy)) / 3.0
+					glow[ny * w + nx] = maxf(glow[ny * w + nx], v)
+	if not found:
+		return null
+	var out := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for i in glow.size():
+		var v := glow[i]
+		if v > 0.0:
+			# Two steps, so the glow stays a pixel-art halo instead of a smooth blur.
+			var q := 0.9 if v > 0.6 else 0.45
+			out.set_pixel(i % w, i / w, Color(colour.r, colour.g, colour.b, q))
+	return ImageTexture.create_from_image(out)
 
 
 func _atlas(rel: String, rotate: bool, beam_length: int = 0, tint: Color = Color.WHITE) -> SpriteAtlas:
@@ -394,6 +454,18 @@ func _render() -> void:
 		s.frame = (sim.tick / WALK_TICKS + en.id[k]) % s.hframes
 		s.flip_h = sim.player_pos.x < en.pos[k].x
 		s.modulate = Color(1.8, 1.8, 1.8) if sim.tick - en.hurt_tick[k] < 3 else Color.WHITE
+		var g := _glow_sprites[k]
+		var gt: Texture2D = _glow_textures[t]
+		g.visible = gt != null
+		if gt != null:
+			if g.texture != gt:
+				g.texture = gt
+				g.hframes = s.hframes
+				g.offset = s.offset
+			g.frame = s.frame
+			g.flip_h = s.flip_h
+			# A slow pulse, phased per enemy (visual only, no RNG).
+			g.self_modulate.a = _glow_strength * (0.75 + 0.25 * sin(sim.tick * 0.08 + en.id[k]))
 	for layer in _eshot_layers:
 		layer.begin()
 	var es := sim.eshots
