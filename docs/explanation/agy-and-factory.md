@@ -2,8 +2,9 @@
 
 Proposal, 2 December 2026. Status (3 December 2026): agy is signed in with Mark's Google AI Ultra
 subscription (see the sign-in table); the style guide (`docs/explanation/style-guide-b.md`) and
-three style-frame directions (`art/style-frames/`) are made and wait for Mark's choice. No art
-production starts before that choice.
+three style-frame directions (`art/style-frames/`) are made, and Mark chose direction A, crisp
+pixel art, on 3 December 2026. The model sheets (`art/model-sheets/`) and the projectile sprites
+(`art/projectiles/`) are the first production references.
 
 Mark asked for two things with this spec: work *with* Google's agent CLI (agy), and art that is
 visibly better than in our earlier projects ("zou beter moeten zijn"). Our earlier games were
@@ -84,8 +85,8 @@ one. Everything agy makes comes in through a PR like anything else.
 
 1. **Style guide** (`docs/explanation/style-guide-b.md`): base resolution (proposal: 640x360,
    integer-scaled to 1280x720 and 1920x1080), palette (an office palette that drains to cold
-   cyan and violet as Sanity drops), outline and light direction, sprite sizes (player 24x24,
-   enemies 24-48, bosses up to 128), the readability rules of spec §2.4 and §11 (player hitbox
+   cyan and violet as Sanity drops), outline and light direction, sprite sizes (decided with direction A, style guide §10: player 36 high,
+   adults 44-46, bosses up to 128), the readability rules of spec §2.4 and §11 (player hitbox
    always visible, enemy projectiles distinct by shape), and the prompt rules (never name a game,
    studio or artist; no text baked into images; no gore).
 2. **Style frames, three directions** for the Helpdesk: for example (a) crisp pixel art with a
@@ -144,8 +145,7 @@ go through the factory review unless Mark asks to see them.
 1. The key (issue #1). Overtaken: agy runs on Mark's Ultra sign-in since 3 December 2026 and the
    style frames were made with it. An API key is only needed if production volume outgrows the
    Ultra quota; Mark can close the issue or keep it for that case.
-2. The art direction: decided by the style frames, and only by Mark. Default while he has not
-   chosen: no art production; the factory starts M1 (the Core prototype) with placeholder shapes,
-   which needs no art. Our recommendation among the frames will be stated in the mail that
-   presents them (likely direction (b), clean hand-painted 2D, because image models are most
-   consistent in it and it stays readable when scaled).
+2. The art direction: decided by Mark on 3 December 2026, direction A (crisp pixel art), with
+   item-driven object projectiles (style guide §4). Our recommendation had been B; Mark chose A.
+   Next: the first batch (model sheets, projectile sprites) waits for his approval; M1 starts with
+   these sprites.

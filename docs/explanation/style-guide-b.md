@@ -1,9 +1,15 @@
 # Style guide, Theme B: *Have You Tried Turning It Off And On Again*
 
-Draft, 3 December 2026. Status: **waiting for Mark's choice among the style frames**
-(`art/style-frames/contact-sheet.png`). The rules below hold for every direction; the section
-"Per direction" changes once he picks A, B, C or a mix. Source of truth for content and tone:
-`docs/spec.md` §0, §1, §2, §9 and §11. Where this guide and the spec disagree, the spec wins.
+**Decided, 3 December 2026: direction A, crisp pixel art.** Mark chose it in his reply to the
+style frames (mail of 3 December 2026): *"A, 100%"*, and in the same mail: the player's bullets
+become themed objects that depend on the item (computer mice, keyboards, phones, pencils, lasers;
+the piercing pencil item is called "Mulder"). Sections 4 and 10 carry those two decisions; B and C
+are archived in `art/style-frames/` (the README keeps the comparison).
+
+Production references: `art/model-sheets/` (one fixed look per character, against character
+drift; Mark's approval of the first batch is pending) and `art/projectiles/` (the projectile sprites and the readability checks). Source of truth
+for content and tone: `docs/spec.md` §0, §1, §2, §5, §9 and §11. Where this guide and the spec
+disagree, the spec wins.
 
 ## 1. Mood in one paragraph
 
@@ -20,8 +26,9 @@ colleague walks off. Coffee is the only liquid that spills, and it is brown.
 
 ## 2. Palette
 
-Base resolution 640x360, integer-scaled to 1280x720 and 1920x1080 (see
-`docs/explanation/agy-and-factory.md` §3). The palette has three groups: the office (the world),
+Base resolution 640x360 game pixels, integer-scaled to 1280x720 (2x), 1920x1080 (3x) and
+2560x1440 (4x) (`docs/explanation/agy-and-factory.md` §3 names the first two); section 10 has
+the grid rules. The palette has three groups: the office (the world),
 the signal colours (gameplay that must be read), and the AI (dread). Signal colours are reserved:
 nothing in the world may use them at full saturation.
 
@@ -36,8 +43,8 @@ nothing in the world may use them at full saturation.
 | `paper` | `#F4F1E8` | paper, invoices, dialog bodies, UI text on dark |
 | `fluorescent` | `#E8F5C8` | light panels and their pools of light |
 | **signal** `player` | `#FF9F1C` | the player's lanyard and accents; only the player wears this orange |
-| **signal** `player-shot` | `#A8F0FF` | player projectiles: soft, translucent (60-75 %), no outline |
-| **signal** `enemy-shot` | `#FF2E88` | enemy projectiles: magenta body, `#FFFFFF` core, 2 px `ink` outline |
+| **signal** `player-shot` | `#A8F0FF` | the 1-game-pixel light rim around every player projectile (an object, section 4), and the laser beam; projectiles drawn at 75 % opacity, never an `ink` outline |
+| **signal** `enemy-shot` | `#FF2E88` | enemy projectiles: filled magenta body, `#FFFFFF` core, 1-game-pixel `ink` outline, 100 % opacity |
 | **signal** `danger-zone` | `#FF2E88` at 35 % | floor telegraphs (deadline zones, stand-up rings) |
 | `uptime-on` | `#9BE564` | uptime segments that are up |
 | `uptime-off` | `#3A3F4E` | uptime segments that are down (also hollow or dark: never colour alone) |
@@ -58,6 +65,8 @@ Sanity.
 These are hard rules for production: from M2 on, an asset that breaks one is rejected before Mark
 sees it. The exploration frames in `art/style-frames/` were made to compare directions and break
 rules 2, 4 and 5 in places; their README lists where, and those findings shaped these rules.
+**Direction A's known weakness** in the frames was that its hollow magenta enemy shots faded into
+the mid-grey floor in greyscale; rules 2 and 4 fix it (filled shapes, white cores, a real grid).
 
 1. **The player's hitbox is always drawn** by the engine on top of everything: a white core with
    an `ink` ring (4x4 game pixels in a pixel-art direction, a 12 px dot with a 22 px ring
@@ -66,37 +75,160 @@ rules 2, 4 and 5 in places; their README lists where, and those findings shaped 
 2. **Enemy projectiles differ by shape, not only colour.** Each family has its own silhouette and
    every one has a dark outline and a bright core, so it reads on any floor and in greyscale:
 
-   | Shape | Family (first assignment, M2 may refine) |
-   |---|---|
-   | filled circle with a white core | basic shot (De Klant, Onbeantwoorde Teams-meldingen) |
-   | diamond | tickets and requests (De Klant Met Een Verzoek, De Recruiter) |
-   | triangle / arrowhead | aimed shots (De Stagiair's paper planes, De Consultant) |
-   | spiky star | bursts and explosions (De Stakeholder, `rm -rf`) |
-   | hollow ring that expands | waves and auras (De Scrum Master's stand-up) |
-   | flat floor zone with a countdown ring | telegraphs (De Projectmanager's deadline zones) |
+   Enemy shots are **simple filled geometric shapes**, never objects: that is what tells them
+   apart from the player's shots (section 4). Every shape is filled `enemy-shot` magenta with a
+   white core and a 1-game-pixel `ink` outline, drawn on the game grid at 100 % opacity. Sprites:
+   `art/projectiles/sprites/e-*.png`.
 
-3. **Player projectiles are soft**: elongated, translucent `player-shot`, no outline, lower
-   contrast than any enemy shot. With 600 of them on screen they must sit *behind* the enemy
-   shots visually (draw order: floor, zones, player shots, enemies, enemy shots, player, hitbox,
-   HUD).
+   | Shape (size in game pixels, outline included) | Family (first assignment, M2 may refine) |
+   |---|---|
+   | filled circle, 3x3 white core (11x11) | basic shot (De Klant, Onbeantwoorde Teams-meldingen) |
+   | filled diamond, white diamond core (13x13) | tickets and requests (De Klant Met Een Verzoek, De Recruiter) |
+   | filled arrowhead, white spine (13x11), points where it flies | aimed shots (De Stagiair's paper planes, De Consultant) |
+   | filled spiky star, white core (13x13) | bursts and explosions (De Stakeholder, `rm -rf`) |
+   | thick filled band (3 game pixels) with a white inner edge, expanding | waves and auras (De Scrum Master's stand-up) |
+   | flat floor zone with a countdown ring | telegraphs (De Projectmanager's deadline zones) |
+   | magenta beam with a white core and `ink` edges (`e-beam`) | enemy lasers (De Product Owner Die Alles Ziet) |
+
+3. **Player projectiles are objects, set back**: an office object chosen by the items (section
+   4), with a 1-game-pixel `player-shot` rim instead of an `ink` outline, at 75 % opacity, never in
+   magenta. With 600 of them on screen they must sit *behind* the enemy shots visually (draw
+   order: floor, zones, player shots, enemies, enemy shots, player, hitbox, HUD). The quick
+   greyscale cue: **a dark edge is dangerous, a light edge is yours.**
 4. **Greyscale and colour-blind test.** Every gameplay frame is checked in greyscale and in
    deuteranopia and protanopia simulations (`art/style-frames/*/checks-gameplay.jpg`). The test:
    the player and every enemy shot are found within a second. The style frames show that **hollow
    outline shapes fail this test on a mid-grey floor**; enemy shots must have a filled bright core.
+   The load test is about 150 player shots and 60 enemy shots around the player
+   (`art/projectiles/checks/`), on the empty test room and on the approved gameplay mock.
 5. **Effects never cut through gameplay.** Glitch slices, static and chromatic split apply to the
    world and background layers only, never to the player, the hitbox or enemy projectiles. Flicker
    and distortion can be damped or switched off (accessibility option, spec §11); with them off,
    the frame must still carry the mood through colour and light.
 6. **Silhouette first.** Every enemy is recognisable as a black silhouette: De Klant hunches and
-   points, De Projectmanager is tall and upright with a clipboard, De Scrum Master wears a hoodie
-   and holds up one hand and a fan of sticky notes, De Stagiair is small and mid-stride with a cup.
-   The anchor is a pose and a prop, never a body type. A character keeps the same look on every
-   sheet and in every room.
+   points, De Projectmanager is tall and upright with a clipboard and looks at her watch, De Scrum
+   Master wears a green hoodie and holds up one open hand and a fan of blank sticky notes, De
+   Stagiair is small and mid-stride with a coffee cup. The anchor is a pose and a prop, never a
+   body type (De Scrum Master is of ordinary build). A character keeps the same look on every
+   sheet and in every room: **the model sheets in `art/model-sheets/` are the fixed reference**,
+   and every new sprite or animation of a character is generated with its sheet as the reference
+   image and checked against it.
 7. **Telegraphs** (deadline zones, stand-up rings) are floor-level, `danger-zone` magenta at low
    opacity with a crisp edge, and always show their timer as a shrinking or filling ring, not as
    a number.
 
-## 4. Characters per floor depth (spec §9)
+## 4. Projectiles: objects for the player, shapes for the enemy
+
+Mark's decision (mail of 3 December 2026): the player's projectiles are themed objects that
+depend on the item. The enemy keeps simple filled geometric shapes per family (section 3, rule 2).
+That split is the main readability cue next to colour: **an object is yours, a shape hurts you.**
+
+| | Player projectile | Enemy projectile |
+|---|---|---|
+| Form | an office object (ticket, mouse, keyboard, phone, pencil) or a beam | a filled geometric shape per family |
+| Edge | 1-game-pixel light `player-shot` rim, no `ink` | 1-game-pixel `ink` outline |
+| Colour | the object's own office colours; never magenta, never the player's orange | `enemy-shot` magenta with a white core |
+| Opacity | 75 % | 100 % |
+| Draw order | under the enemies and their shots | above the enemies, under the player and hitbox |
+| Size (game pixels) | 16-24 long (the mouse: a 14 body plus its cable trail) | 11-13 (zones and waves larger) |
+
+### 4.1 The skins (first set, sprites in `art/projectiles/sprites/`)
+
+| Skin | Look | Item (names are placeholders until the M2 item design) | What the look tells |
+|---|---|---|---|
+| `default` | a support-ticket stub folded into a dart (16x9) | none: the theme's default | the plain shot |
+| `mouse` | a mouse from above (14x9) plus a cable trail | Tentakel-muis (spec §9: homing) | the cable trail traces the homing curve |
+| `keyboard` | a short beige keyboard with blank keys (22x11) | Mechanisch Toetsenbord (new: slow, heavy, knockback) | big and blocky reads as slow and heavy |
+| `phone` | a phone with a blank glowing screen (17x10) | Bedrijfstelefoon (new: `onHit` bounce) | `orient: tumble`: a quarter turn on every bounce |
+| `pencil` | a yellow pencil, point first (24x6) | **Mulder** (new: `onHit` pierce) | long and pointed reads as piercing |
+| `beam` | a white beam with a light-cyan edge and a round flare at the emitter | Laserpointer (new: `shape` laser) | the laser shape |
+
+### 4.2 Items carry their skin as data (spec §6.5)
+
+Adding a skin never needs a Core change (AGENTS.md rules 4 and 6): an item names its skin in its
+JSON, and the theme names its defaults in `theme.json`. The Core only knows render modes and the
+selection rule below, never a theme path. This extends spec §6.5; the field list for the M1
+schema is in `docs/reference/item-visuals.md`, and the extension waits for Mark's approval
+(issue labelled `waiting-on-mark`).
+
+```json
+{
+  "id": "b_mulder",
+  "theme": "B",
+  "name": "Mulder",
+  "type": "passive",
+  "quality": 2,
+  "pools": ["treasure"],
+  "tags": ["projectile", "pierce"],
+  "modules": [
+    { "hook": "onHit", "module": "pierce", "params": { "count": 3, "countPerStack": 3 } }
+  ],
+  "visual": {
+    "sprite": "items/mulder.png",
+    "projectileSprite": {
+      "skin": "projectiles/pencil.png",
+      "fits": ["bullet", "boomerang", "orbit", "arc"],
+      "orient": "velocity",
+      "trail": null
+    }
+  }
+}
+```
+
+| Field of `visual.projectileSprite` | Meaning |
+|---|---|
+| `skin` | the sprite, drawn pointing right, on the game grid; the engine uses pre-rendered rotations |
+| `fits` | the render modes this skin can dress (see the rule); a beam skin fits only `laser` |
+| `orient` | `velocity` (points where it flies), `spin` (rotates in flight), `tumble` (a quarter turn per bounce), or `fixed` |
+| `trail` | optional accent the engine draws behind the projectile (`cable` for the mouse), or `null` |
+
+**`projectileTint`** (already in spec §6.5) never recolours an object skin: object skins keep their
+own colours. It only tints the theme's default bullet skin and the beam core, and only with a
+light colour (lightness 70 % or more) outside the signal colours: the M1 schema rejects
+`enemy-shot` magenta and its neighbours (hue 300-360 and 0-20 degrees) and the player's orange.
+
+Theme defaults (in `themes/b_helpdesk/theme.json` from M1): `"projectileDefaults": {"bullet":
+"projectiles/default.png", "laser": "projectiles/beam.png", ...}`, one per render mode.
+
+### 4.3 Which item decides the look (the priority rule)
+
+A projectile can be shaped by many items at once. Its look is decided in this fixed order,
+from the item data and the pickup order (both part of the run state), so the same run state
+always gives the same picture. "The items the player holds" means every carried item: passive,
+active and trinket. **Ties** on quality are always broken the same way: the item picked up last
+wins (the player sees the new item at once).
+
+1. **The shape module decides the silhouette.** The `shape` hook's module (spec §5.1) sets the
+   render mode: no shape module is `bullet`; `laser` is a beam; `wave`, `boomerang`, `orbit`,
+   `arc` and `explode-at-range` each have their own mode. Shape modules belong to the Core. When
+   several shape modules apply (they stack in behaviour, spec §5.1), the render mode comes from
+   the shape module of the highest-quality item.
+2. **The highest-quality item decides the skin**, among the items the player holds whose
+   `projectileSprite.fits` contains that render mode. Extra copies of the same item never change
+   the skin.
+3. **No fitting item:** the theme's default skin for that render mode.
+4. **At most one accent from the other items:** the `trail` of the highest-quality item that has
+   one, even when another item gave the skin (ties as above). Status effects show as the status's own particle
+   on hit, not as a recolour of the shot. Nothing else is layered on: one skin, one trail, one rim
+   keeps 600 shots readable.
+5. **Projectiles made by modules inherit their parent's skin** (split splinters, chain jumps).
+   A familiar's own shots use the familiar item's `projectileSprite` if it has one, otherwise
+   the player's current skin. Pixel art scales by whole numbers only: splinters keep the 1x sprite, and a
+   merged projectile above the 600 cap (spec §5.4) is drawn at 2x with the same skin.
+6. **A look never promises behaviour the build lacks.** Each skin belongs to an item that has the
+   matching module (Mulder pierces, the phone bounces), so the skin is always true about at least
+   the item that set it.
+
+Example: Mulder (quality 2) and Tentakel-muis (quality 3) together give mouse-shaped shots that
+home, pierce three enemies, and trail a cable. Add the Laserpointer (shape `laser`): the shots
+become beams, because no object skin fits the `laser` mode; the beams still pierce and home.
+
+**Mulder's piercing (default until Mark says otherwise):** a pencil goes through 3 enemies and
+stops at the fourth; every extra copy of Mulder adds 3. It shows as a small graphite scribble on
+each enemy it passes through (no magenta, no gore).
+
+
+## 5. Characters per floor depth (spec §9)
 
 All human enemies are archetypes taken over by C.T.H.U.L.H.U. The takeover shows in three stages;
 the same character keeps its silhouette and one costume anchor (coat, blazer, hoodie, lanyard) at
@@ -109,10 +241,11 @@ every stage, so a player recognises De Klant on floor 5.
 | Floor 5 (De Cloud) | cosmic entities of `void` matter, starry static and many small eyes, with cable-like limbs | still wearing the tie and the clip-on badge (blank) |
 
 Freed colleagues are the floor 1 look without earpiece or glow, a little dishevelled, walking off.
-The player is a small helpdesk technician with a headset and the `player` orange lanyard; nobody
-else wears that orange.
+The player is a small helpdesk technician with orange-red hair, a black headset with a microphone,
+a teal work shirt, the `player` orange lanyard and a screwdriver on the belt, and no bag
+(`art/model-sheets/speler.png`); nobody else wears that orange.
 
-## 5. UI
+## 6. UI
 
 The HUD lives in a top band (about 30 px at 640x360) and is drawn by Godot from the translation
 CSVs, never baked into images (spec §11). Mock values in the style frames are placeholders.
@@ -136,23 +269,20 @@ CSVs, never baked into images (spec §11). Mock values in the style frames are p
   seed, colleagues freed, the invoice, the items carried, and two buttons. All strings in the
   string tables, NL and EN.
 
-## 6. Typography
+## 7. Typography
 
 - **One UI face plus one tabular face.** The UI face carries labels and dialogs; the tabular face
   carries numbers (the invoice, seeds, counts), so digits do not jump as they change and `0` is
   never mistaken for `O` in codes like `0xDEADC0DE`.
-- **Direction A:** a terminal-style pixel face (the frames use VT323, OFL), rendered without
-  anti-aliasing at integer sizes.
-- **Direction B:** a rounded, friendly sans with weight (the frames use Fredoka, OFL), white on
-  dark with a thick `ink` stroke.
-- **Direction C:** a geometric grotesque for labels (Space Grotesk, OFL) and a monospace for
-  numbers (IBM Plex Mono, OFL).
+- **Direction A:** a terminal-style pixel face (the frames use VT323, OFL; it is monospaced, so it
+  can serve as the tabular face too), rendered without anti-aliasing at integer sizes on the game
+  grid.
 - Low Sanity may swap or scramble glyphs (spec §9) as a shader on the text layer, never by
   changing the strings in the tables.
 - Fonts must have a licence that allows embedding in a commercial game (OFL is fine). Fonts are
   chosen in M2; the frames only show a direction.
 
-## 7. Hard "don'ts"
+## 8. Hard "don'ts"
 
 - **Nothing that resembles existing games' characters, logos, items, UI or art** (spec §0,
   AGENTS.md rule 1 and 2). Image prompts never name a game, studio, artist or franchise.
@@ -167,25 +297,32 @@ CSVs, never baked into images (spec §11). Mock values in the style frames are p
   character.
 - No signal colour (section 2) in world art at full saturation.
 
-## 8. Prompt rules for generated art
+## 9. Prompt rules for generated art
 
-- Every prompt states the art style block of the chosen direction, the palette in words, "no
+- Every prompt states the art style block of direction A (as in `art/model-sheets/provenance.yml`), the palette in words, "no
   text, letters, numbers or logos", "no blood, no gore" and "original characters".
 - Never name a game, studio, artist or franchise, not even as "in the style of".
+- Every prompt for a character passes its model sheet (`art/model-sheets/`) as the reference
+  image, so the character does not drift between sheets.
 - Generate on a flat background for sprites and icons; cut-out, palette quantising and grid-snap
-  are done by our scripts (`tools/`, from M2).
+  are done by our scripts (`tools/`, from M2). Small sprites (projectiles, pickups, anything under
+  about 32 game pixels) are drawn on the grid by script or by hand with the generated image as the
+  design reference: reducing the model's loose "pixel art" to 16-24 px gives mush.
 - Every generated file keeps its provenance next to it: model or tool, the full prompt, the date,
   reference images and who approved it (`provenance.yml` in the folder).
 
-## 9. Per direction (the three style frames)
+## 10. Direction A in production: the grid
 
-| | A: crisp pixel art | B: hand-painted 2D, bold outlines | C: flat vector + CRT/glitch |
-|---|---|---|---|
-| Grid | 4x4 screen pixels per game pixel at 1376 px wide (snapped by script) | free, outlines 3-4 px at 1280x720 | free, line work 2 px |
-| Palette | quantised, about 64 colours | painted, held to the palette by review | flat fills, the palette as is |
-| Outline | 1 game pixel, `ink` | thick `ink` ink line, varied weight | thin, even |
-| Effects | dithered light pools | painted rim light | scanlines, chromatic split, glitch slices (shader, switchable) |
-| Cost in production | sprites need cleanup to a real grid; animation frame by frame | most consistent from the image model; scales to any resolution | simplest shapes; the look depends on a shader that must be switchable |
+| | Rule |
+|---|---|
+| Grid | 640x360 game pixels; the game renders to a 640x360 viewport and scales it by whole numbers (Godot: stretch mode `viewport`, integer scale). Nothing is drawn between game pixels |
+| Sizes (game pixels, outline included) | player 36 high, adults 44-46, De Stagiair 38; player projectiles 16-24 long; enemy shots 11-13; HUD band about 30 |
+| Palette | quantised to the tokens of section 2 plus the object colours, about 64 colours in total; no gradients, ordered dithering only for light pools and shading |
+| Outline | 1 game pixel `ink` for characters, props and enemy shots; player projectiles have the `player-shot` rim instead |
+| Rotation | sprites are drawn pointing right; 16 directions are pre-rendered by script on the grid (scale up, rotate, scale down, nearest neighbour), never rotated freely by the engine |
+| Light | from the top left, the fluorescent panels give dithered pools on the floor |
+| Animation | frame by frame on the grid; the model sheet is the reference for every frame |
+| Reference | every character has a model sheet in `art/model-sheets/` (four views and the gameplay-size sprite); it wins over any older frame once Mark approves the first batch |
 
-The comparison, the findings per direction and the recommendation are in the mail to Mark and in
-`art/style-frames/README.md`.
+The comparison of A, B and C, and why the frames look the way they do, stay in
+`art/style-frames/README.md` as history.

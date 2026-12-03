@@ -1,8 +1,10 @@
 # Style frames, Theme B (De Helpdesk)
 
-Three art directions for Theme B, for Mark to choose from (A, B, C or a mix). **Nothing here is a
-production asset**: production starts only after his choice (`docs/explanation/agy-and-factory.md`
-§3). The rules every direction must meet are in `docs/explanation/style-guide-b.md`.
+Three art directions for Theme B, for Mark to choose from (A, B, C or a mix). **Decided on 3
+December 2026: A, crisp pixel art** (Mark's mail: "A, 100%"), with themed objects as the player's
+projectiles. This folder is kept as history; the rules are in `docs/explanation/style-guide-b.md`,
+the production references in `art/model-sheets/` and `art/projectiles/`. **Nothing here is a
+production asset.**
 
 - `contact-sheet.png`: the three directions side by side (columns A, B, C; rows: gameplay mock,
   enemies, items, takeover per floor depth, death screen).
@@ -25,7 +27,7 @@ production asset**: production starts only after his choice (`docs/explanation/a
 
 ## Recommendation
 
-**B**, with two things borrowed: C's glitch and scanline layer as the *Sanity* effect only (a
+(Overtaken by Mark's choice of A.) **B**, with two things borrowed: C's glitch and scanline layer as the *Sanity* effect only (a
 shader that grows as Sanity drops and can be switched off), and A's lesson that enemy shots need a
 filled bright core, not a hollow outline. Mark decides.
 
