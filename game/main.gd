@@ -305,7 +305,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not _started and _is_start(event):
 		_started = true
 		_hud.waiting = false
-		return
+		# The first input only starts the run, except the harmless F3 and F11 (F11 is how to
+		# leave full screen, so it must work on the first press).
+		if not (event is InputEventKey and event.keycode in [KEY_F3, KEY_F11]):
+			return
 	if event is InputEventJoypadButton and event.pressed:
 		match event.button_index:
 			JOY_BUTTON_START:
