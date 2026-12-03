@@ -23,9 +23,12 @@ static func open(theme_id: String) -> ThemePack:
 	t.id = theme_id
 	t.dir = ROOT + theme_id + "/"
 	t.meta = _read_json(t.dir + "theme.json")
-	t.string_keys = StringTables.install(t.dir + t.meta.get("strings", "i18n/strings.csv"))
+	# A pack that is not playable yet (no strings or items declared) loads as metadata only.
+	if t.meta.has("strings"):
+		t.string_keys = StringTables.install(t.dir + t.meta["strings"])
 	t._load_enemies()
-	t._load_items()
+	if t.meta.has("items"):
+		t._load_items()
 	return t
 
 
@@ -38,7 +41,7 @@ func _load_enemies() -> void:
 
 
 func _load_items() -> void:
-	var items_dir: String = dir + meta.get("items", "items")
+	var items_dir: String = dir + meta["items"]
 	var files := DirAccess.get_files_at(items_dir)
 	var names: Array[String] = []
 	for f in files:

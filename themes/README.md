@@ -16,5 +16,8 @@ star, card).
 
 Theme B in M1: 17 items wiring all 15 modules, the four enemies of the approved model sheets as
 zombie-like chasers (two of them throw the bad ticket, the only enemy shot), the ticket as the
-default player shot, and the approved projectile sprites. The sprites are copies of
-`art/projectiles/sprites/` and `art/model-sheets/sprites/` (provenance there: `provenance.yml`).
+default player shot, and the first-batch projectile sprites and model sheets (Mark's approval
+pending, issue #6; default: M1 uses them). The sprites are copies of `art/projectiles/sprites/`
+and `art/model-sheets/sprites/` (provenance there: `provenance.yml`). `enemyShots` orient
+`velocity4` turns a shot in right angles only, whose pre-rendered frames are exact pixel copies
+(the bad ticket keeps its torn ends).

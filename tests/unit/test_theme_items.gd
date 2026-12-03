@@ -76,3 +76,36 @@ func test_theme_look_rule() -> void:
 	b = Build.new([pack.item("b_mulder"), pack.item("b_tentakel_muis"), pack.item("b_laserpointer")] as Array[ItemDef])
 	eq(b.render_mode, "laser", "laser mode")
 	eq(b.skin.get("item"), "b_laserpointer", "the Laserpointer's beam skin")
+
+
+## Review of PR #8: the pre-rendered right-angle frames are exact pixel copies of the sprite
+## (odd sizes are padded), so 1-pixel details such as the bad ticket's torn ends and the player
+## ticket's perforation survive in the game, not only in the art sheet.
+func test_atlas_right_angles_are_exact() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	var dir := "res://themes/b_helpdesk/projectiles"
+	for f in DirAccess.get_files_at(dir):
+		if not f.ends_with(".png"):
+			continue
+		var src := SpriteAtlas.pad_even(pack.texture("projectiles/" + f).get_image())
+		var atlas := SpriteAtlas.build(src, true).texture.get_image()
+		var s := atlas.get_height()
+		var ox := (s - src.get_width()) / 2
+		var oy := (s - src.get_height()) / 2
+		var diff := 0
+		for y in src.get_height():
+			for x in src.get_width():
+				var a := src.get_pixel(x, y)
+				var b := atlas.get_pixel(ox + x, oy + y)
+				if (a.a > 0.5) != (b.a > 0.5) or (a.a > 0.5 and not a.is_equal_approx(b)):
+					diff += 1
+		eq(diff, 0, "%s frame 0 differs from the sprite in %d pixels" % [f, diff])
+		# Frame 8 (180 degrees) is the sprite mirrored both ways.
+		var diff8 := 0
+		for y in src.get_height():
+			for x in src.get_width():
+				var a := src.get_pixel(src.get_width() - 1 - x, src.get_height() - 1 - y)
+				var b := atlas.get_pixel(8 * s + ox + x, oy + y)
+				if (a.a > 0.5) != (b.a > 0.5):
+					diff8 += 1
+		eq(diff8, 0, "%s frame 8 differs from the rotated sprite in %d pixels" % [f, diff8])

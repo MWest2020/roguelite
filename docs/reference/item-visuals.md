@@ -4,7 +4,7 @@ Extension of the item format of `docs/spec.md` §6.5, proposed 3 December 2026 a
 (projectiles as item-driven objects). **Status: waits for Mark's approval** (issue labelled
 `waiting-on-mark`); default: M1 builds the schema with these fields. **Implemented in M1**:
 `core/item_schema.gd` checks them (`docs/reference/item-schema.md`; skins 12-24 px because the
-approved mouse is 14 px) and `core/build.gd` applies the selection rule. The why and the look are in
+first-batch mouse sprite is 14 px) and `core/build.gd` applies the selection rule. The why and the look are in
 `docs/explanation/style-guide-b.md` §4; this page is the field list the schema validator checks.
 
 ## `visual` in an item file
@@ -19,7 +19,7 @@ approved mouse is 14 px) and `core/build.gd` applies the selection rule. The why
 
 | Field | Type | Rule |
 |---|---|---|
-| `skin` | string, theme-relative path | PNG on the game grid, pointing right; the M1 sprites are 12-24 game pixels long (drawn for the old 640x360 grid; the art pass at 960x540 makes them 24-36, style guide §10) |
+| `skin` | string, theme-relative path | PNG on the game grid, pointing right; the M1 sprites are 12-24 game pixels long (drawn for the old 640x360 grid; the art pass at 960x540 makes them 24-36, style guide §10); the first-batch mouse sprite is 14 px |
 | `fits` | array of render modes, at least one | `bullet`, `laser`, `wave`, `boomerang`, `orbit`, `arc`, `explode-at-range` |
 | `orient` | enum | `velocity`, `spin`, `tumble`, `fixed` |
 | `trail` | string or `null` | an engine-drawn accent, first value `cable` |

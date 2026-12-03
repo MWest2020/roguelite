@@ -46,7 +46,9 @@ var _seed := ""
 func _ready() -> void:
 	if config.is_empty():
 		config = _parse_args(OS.get_cmdline_user_args())
-	TranslationServer.set_locale(config.get("locale", "nl"))
+	# The OS language (NL or EN), English for anything else; --locale= overrides.
+	var lang := OS.get_locale_language()
+	TranslationServer.set_locale(config.get("locale", lang if lang in ["nl", "en"] else "en"))
 	StringTables.install(UI_STRINGS)
 	_setup_input()
 	pack = ThemePack.open(THEME_ID)
@@ -55,15 +57,9 @@ func _ready() -> void:
 	for key in pack.meta.get("palette", {}):
 		pal[key] = Color(pack.meta["palette"][key])
 	_build_nodes()
+	_prebuild_atlases()
 	_seed = config.get("seed", RngStreams.code_from_entropy(Time.get_ticks_usec()))
 	_new_run(_seed)
-	for id in config.get("items", []):
-		var it := pack.item(id)
-		if it != null:
-			held.append(it)
-	sim.set_items(held)
-	sim.player_hp = sim.stats.get_stat("health")
-	_apply_look()
 	if not pack.errors.is_empty():
 		_hud.toast(tr("UI_THEME_ERRORS") % pack.errors.size())
 
@@ -76,7 +72,30 @@ func _new_run(seed_code: String) -> void:
 	_dead_time = 0.0
 	for n in [_room_view, _fx, _hitbox, _hud]:
 		n.sim = sim
+	_room_view._room_index = -1
+	# Items from the command line, also after a restart.
+	for id in config.get("items", []):
+		var it := pack.item(id)
+		if it != null:
+			held.append(it)
+	sim.set_items(held)
+	sim.player_hp = sim.stats.get_stat("health")
 	_apply_look()
+
+
+## Builds every skin's rotation atlas up front (GDScript rotation takes 50-100 ms per skin, a
+## visible hitch if it happened at pickup).
+func _prebuild_atlases() -> void:
+	for it in pack.items:
+		var ps := it.projectile_sprite()
+		if not ps.is_empty() and not ps.get("fits", []).has("laser"):
+			_atlas(ps["skin"], ps.get("orient", "velocity") != "fixed")
+	var defaults: Dictionary = pack.meta["projectileDefaults"]
+	for mode in defaults:
+		if mode != "laser":
+			_atlas(defaults[mode], true)
+	for tr_name in pack.meta.get("trails", {}):
+		_atlas(pack.meta["trails"][tr_name], true)
 
 
 func _build_nodes() -> void:
@@ -106,9 +125,10 @@ func _build_nodes() -> void:
 	_fx.status_colors = status_colors
 	add_child(_fx)
 	var shots: Dictionary = pack.meta.get("enemyShots", {})
+	# A shape the theme does not draw falls back to its first enemy-shot sprite.
+	var fallback: Dictionary = shots.values()[0] if not shots.is_empty() else {"sprite": pack.meta["projectileDefaults"]["bullet"], "orient": "fixed"}
 	for shape in EnemyShotPool.SHAPES:
-		# A shape the theme does not draw falls back to its first enemy-shot sprite.
-		var spec: Dictionary = shots.get(shape, shots.values()[0])
+		var spec: Dictionary = shots.get(shape, fallback)
 		var layer := ProjectileLayer.new()
 		var orient: String = spec.get("orient", "fixed")
 		layer.setup(_atlas(spec["sprite"], orient != "fixed"), EnemyShotPool.MAX)
@@ -118,20 +138,23 @@ func _build_nodes() -> void:
 	_player = Sprite2D.new()
 	_player.texture = pack.texture(pack.meta["player"]["sprite"])
 	add_child(_player)
-	_hitbox = preload("res://game/hitbox_view.gd").new()
-	_hitbox.pal = pal
-	add_child(_hitbox)
 	_hud = preload("res://game/hud.gd").new()
 	_hud.pal = pal
 	add_child(_hud)
+	# The hitbox is drawn last, on top of everything including HUD text (style guide §3 rule 1).
+	_hitbox = preload("res://game/hitbox_view.gd").new()
+	_hitbox.pal = pal
+	add_child(_hitbox)
 
 
-func _atlas(rel: String, rotate: bool, beam_length: int = 0) -> SpriteAtlas:
-	var key := "%s|%s|%d" % [rel, rotate, beam_length]
+func _atlas(rel: String, rotate: bool, beam_length: int = 0, tint: Color = Color.WHITE) -> SpriteAtlas:
+	var key := "%s|%s|%d|%s" % [rel, rotate, beam_length, tint.to_html()]
 	if not _atlas_cache.has(key):
 		var img := pack.texture(rel).get_image()
 		if beam_length > 0:
 			img = SpriteAtlas.stretch_beam(img, beam_length)
+		if tint != Color.WHITE:
+			img = SpriteAtlas.tinted(img, tint, pal.get("player-shot", Color(0.66, 0.94, 1.0)))
 		_atlas_cache[key] = SpriteAtlas.build(img, rotate)
 	return _atlas_cache[key]
 
@@ -154,12 +177,8 @@ func _apply_look() -> void:
 			if m.id == "laser":
 				beam_len = maxi(beam_len, int(m.params["length"]))
 	_laser_offset = beam_len / 2.0
-	var key := "%s|%d|%s|%s" % [rel, beam_len, _skin_orient, b.trail]
-	if key == _skin_key:
-		return
-	_skin_key = key
-	_shots.setup(_atlas(rel, _skin_orient != "fixed", beam_len), ProjectileManager.MAX_ACTIVE, 0.75)
-	# projectileTint only tints the theme default skin and the beam (style guide §4.2).
+	# projectileTint only tints the theme default skin and the beam, never the rim and never an
+	# object skin (style guide §4.2); highest quality wins, ties to the item picked up last.
 	var tint := Color.WHITE
 	if not b.skin.has("item") or b.render_mode == "laser":
 		var best_q := -1
@@ -168,7 +187,11 @@ func _apply_look() -> void:
 			if t is String and it.quality >= best_q:
 				best_q = it.quality
 				tint = Color(t)
-	_shots.modulate = Color(tint.r, tint.g, tint.b, 0.75)
+	var key := "%s|%d|%s|%s|%s" % [rel, beam_len, _skin_orient, b.trail, tint.to_html()]
+	if key == _skin_key:
+		return
+	_skin_key = key
+	_shots.setup(_atlas(rel, _skin_orient != "fixed", beam_len, tint), ProjectileManager.MAX_ACTIVE, 0.75)
 	_trail_on = not b.trail.is_empty() and pack.meta.get("trails", {}).has(b.trail)
 	if _trail_on:
 		_trails.setup(_atlas(pack.meta["trails"][b.trail], true), ProjectileManager.MAX_ACTIVE, 0.75)
@@ -233,6 +256,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				_new_run(_seed)
 			KEY_F3:
 				_hud.show_debug = not _hud.show_debug
+			KEY_F11:
+				var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 
 func _read_aim() -> int:
@@ -288,7 +314,14 @@ func _render() -> void:
 	var es := sim.eshots
 	for i in es.count:
 		var sh: int = es.shape[i]
-		var frame := SpriteAtlas.frame_for(es.vel[i]) if _eshot_orient[sh] != "fixed" else 0
+		var frame := 0
+		match _eshot_orient[sh]:
+			"velocity":
+				frame = SpriteAtlas.frame_for(es.vel[i])
+			"velocity4":
+				# Right angles only: the pre-rendered right-angle frames are exact pixel copies,
+				# so 1-pixel details (the bad ticket's torn ends) always survive.
+				frame = (int(round(SpriteAtlas.frame_for(es.vel[i]) / 4.0)) * 4) % SpriteAtlas.FRAMES
 		_eshot_layers[sh].put(es.pos[i], frame)
 	for layer in _eshot_layers:
 		layer.finish()
@@ -362,6 +395,7 @@ static func _setup_input() -> void:
 		key.physical_keycode = binds[action][0]
 		InputMap.action_add_event(action, key)
 		var joy := InputEventJoypadMotion.new()
+		joy.device = -1
 		joy.axis = binds[action][1]
 		joy.axis_value = binds[action][2]
 		InputMap.action_add_event(action, joy)

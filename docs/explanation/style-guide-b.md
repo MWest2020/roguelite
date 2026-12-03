@@ -100,7 +100,9 @@ the mid-grey floor in greyscale; rules 2 and 4 fix it (filled shapes, white core
    opacity, 18x10. The bad ticket is magenta with a white core, torn zigzag ends, an `ink`
    outline, at 100 % opacity, smaller (13x9). In greyscale: a light edge is yours, a dark edge
    hurts you; in shape: a clean card is yours, a torn one hurts you. Checked with 150 player
-   tickets around the player in `art/projectiles/checks/tickets-150.png`.
+   tickets around the player in `art/projectiles/checks/tickets-150.png`. In the game the bad
+   ticket turns in right angles only (`orient: velocity4` in theme.json): those pre-rendered
+   frames are exact pixel copies, so the torn ends never get smoothed away by the rotation.
 
 3. **Player projectiles are objects, set back**: an office object chosen by the items (section
    4), with a 1-game-pixel `player-shot` rim instead of an `ink` outline, at 75 % opacity, never in
@@ -142,13 +144,13 @@ That split is the main readability cue next to colour: **an object is yours, a s
 | Colour | the object's own office colours; never magenta, never the player's orange | `enemy-shot` magenta with a white core |
 | Opacity | 75 % | 100 % |
 | Draw order | under the enemies and their shots | above the enemies, under the player and hitbox |
-| Size (game pixels) | 16-24 long (the mouse: a 14 body plus its cable trail) | 11-13 (zones and waves larger) |
+| Size (game pixels) | 24-36 long at the 960x540 grid (the M1 sprites are still the 640x360 ones: 16-24, the mouse a 14 body plus its cable trail) | 16-20 at 960x540 (M1: 11-13; zones and waves larger) |
 
 ### 4.1 The skins (first set, sprites in `art/projectiles/sprites/`)
 
 | Skin | Look | Item (names are placeholders until the M2 item design) | What the look tells |
 |---|---|---|---|
-| `default` | a support ticket (v2, 18x10): a paper card with a dark header stripe at the front, two blank text lines, a folded corner and a perforated tail | none: the theme's default | the plain shot; Mark: "a dev doesn't want tickets" |
+| `default` | a support ticket (v2, 18x10): a paper card with a dark header stripe at the front, two blank text lines, a folded corner and a perforated tail | none: the theme's default | the plain shot; Mark's joke: every shot is a ticket you throw away, "worst case it's just ticket processing" |
 | `mouse` | a mouse from above (14x9) plus a cable trail | Tentakel-muis (spec §9: homing) | the cable trail traces the homing curve |
 | `keyboard` | a short beige keyboard with blank keys (22x11) | Mechanisch Toetsenbord (new: slow, heavy, knockback) | big and blocky reads as slow and heavy |
 | `phone` | a phone with a blank glowing screen (17x10) | Bedrijfstelefoon (new: `onHit` bounce) | `orient: tumble`: a quarter turn on every bounce |
@@ -275,7 +277,7 @@ a teal work shirt, the `player` orange lanyard and a screwdriver on the belt, an
 
 ## 6. UI
 
-The HUD lives in a top band (about 30 px at 640x360) and is drawn by Godot from the translation
+The HUD lives in a top band (about 44 px at 960x540) and is drawn by Godot from the translation
 CSVs, never baked into images (spec §11). Mock values in the style frames are placeholders.
 
 - **Uptime (health):** a row of segment bars like a status monitor. Up segments are filled

@@ -13,11 +13,11 @@ var frame_size := 0
 
 
 ## `src`: the sprite pointing right. `rotate`: false gives one frame copied 16 times.
+## Odd widths and heights are padded with a transparent column (at the tail) and row first, so
+## the sprite's centre falls on a pixel corner: frames 0, 4, 8 and 12 (the right angles) are then
+## exact pixel copies, and 1-pixel details such as notches and torn edges survive.
 static func build(src: Image, rotate: bool = true) -> SpriteAtlas:
-	var img := src.duplicate()
-	if img.is_compressed():
-		img.decompress()
-	img.convert(Image.FORMAT_RGBA8)
+	var img := pad_even(src)
 	var w: int = img.get_width()
 	var h: int = img.get_height()
 	var s := int(ceil(sqrt(w * w + h * h))) + 2
@@ -30,6 +30,35 @@ static func build(src: Image, rotate: bool = true) -> SpriteAtlas:
 	out.texture = ImageTexture.create_from_image(atlas)
 	out.frame_size = s
 	return out
+
+
+static func pad_even(src: Image) -> Image:
+	var img := src.duplicate()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	var w: int = img.get_width()
+	var h: int = img.get_height()
+	if w % 2 == 0 and h % 2 == 0:
+		return img
+	var out := Image.create_empty(w + w % 2, h + h % 2, false, Image.FORMAT_RGBA8)
+	out.blit_rect(img, Rect2i(0, 0, w, h), Vector2i(w % 2, 0))
+	return out
+
+
+## Multiplies every pixel by `tint` except those of colour `keep` (the player-shot rim, a
+## signal colour that never changes): style guide §4.2, the tint colours the skin, not the rim.
+static func tinted(src: Image, tint: Color, keep: Color) -> Image:
+	var img := src.duplicate()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	for y in img.get_height():
+		for x in img.get_width():
+			var c: Color = img.get_pixel(x, y)
+			if c.a > 0.0 and not c.is_equal_approx(Color(keep.r, keep.g, keep.b, c.a)):
+				img.set_pixel(x, y, Color(c.r * tint.r, c.g * tint.g, c.b * tint.b, c.a))
+	return img
 
 
 ## Rotates around the sprite's centre: every output pixel takes the most common colour of its
@@ -80,7 +109,7 @@ static func stretch_beam(src: Image, length: int) -> Image:
 	out.blit_rect(img, Rect2i(0, 0, head, h), Vector2i.ZERO)
 	var body: int = w - head
 	for x in range(head, out.get_width()):
-		var sx := head + (x - head) % maxi(body - 1, 1)
+		var sx := head + (x - head) % maxi(body, 1)
 		for y in h:
 			out.set_pixel(x, y, img.get_pixel(sx, y))
 	return out

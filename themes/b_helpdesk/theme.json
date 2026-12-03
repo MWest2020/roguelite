@@ -26,7 +26,7 @@
   "enemyShots": {
     "card": {
       "sprite": "projectiles/e-ticket.png",
-      "orient": "velocity"
+      "orient": "velocity4"
     }
   },
   "palette": {
