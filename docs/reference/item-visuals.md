@@ -19,7 +19,7 @@ first-batch mouse sprite is 14 px) and `core/build.gd` applies the selection rul
 
 | Field | Type | Rule |
 |---|---|---|
-| `skin` | string, theme-relative path | PNG on the game grid, pointing right; the M1 sprites are 12-24 game pixels long (drawn for the old 640x360 grid; the art pass at 960x540 makes them 24-36, style guide §10); the first-batch mouse sprite is 14 px |
+| `skin` | string, theme-relative path | PNG on the game grid, pointing right; 12-24 game pixels long on the 480x270 grid (style guide §10); the first-batch mouse sprite is 14 px |
 | `fits` | array of render modes, at least one | `bullet`, `laser`, `wave`, `boomerang`, `orbit`, `arc`, `explode-at-range` |
 | `orient` | enum | `velocity`, `spin`, `tumble`, `fixed` |
 | `trail` | string or `null` | an engine-drawn accent, first value `cable` |

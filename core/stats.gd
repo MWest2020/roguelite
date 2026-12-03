@@ -16,13 +16,13 @@ const NAMES: Array[String] = [
 ]
 
 ## Base values. Units: health and shield in half units; damage per projectile; fireRate in shots
-## per second; range in game pixels; shotSpeed and moveSpeed as multipliers of SHOT_SPEED_PX and
+## per second; range in world units; shotSpeed and moveSpeed as multipliers of SHOT_SPEED_PX and
 ## MOVE_SPEED_PX; luck as an additive chance modifier; themeStat 0-100.
 const BASE := {
 	"health": 6.0, "shield": 0.0, "damage": 3.5, "fireRate": 2.5, "range": 280.0,
 	"shotSpeed": 1.0, "moveSpeed": 1.0, "luck": 0.0, "themeStat": 100.0,
 }
-## Game pixels per second on the 960x540 grid (style guide §10).
+## World units per second (the room is 960x540 units, style guide §10).
 const SHOT_SPEED_PX := 240.0
 const MOVE_SPEED_PX := 125.0
 

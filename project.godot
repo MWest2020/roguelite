@@ -1,6 +1,6 @@
 ; Engine configuration file.
-; Godot version pinned in .godot-version. The game renders on a 960x540 grid scaled by whole
-; numbers (style guide §10: 2x = 1920x1080); the Core simulation runs one fixed tick per physics frame (60/s).
+; Godot version pinned in .godot-version. The game renders on a 480x270 grid scaled by whole
+; numbers (style guide §10: 4x = 1920x1080); the Core simulation runs one fixed tick per physics frame (60/s).
 
 config_version=5
 
@@ -13,13 +13,17 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]
 
-window/size/viewport_width=960
-window/size/viewport_height=540
+window/size/viewport_width=480
+window/size/viewport_height=270
 window/size/window_width_override=1920
 window/size/window_height_override=1080
 window/size/mode=3
 window/stretch/mode="viewport"
 window/stretch/scale_mode="integer"
+
+[gui]
+
+fonts/dynamic_fonts/use_oversampling=false
 
 [internationalization]
 

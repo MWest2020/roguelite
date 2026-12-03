@@ -18,6 +18,7 @@ phases:
       - {item: "Movement and shooting (4 or 8 directions) with keyboard, mouse and controller in one room", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/8"}
       - {item: "The projectile pipeline with the six hooks (onFire, shape, onFlight, onHit, onKill, onExpire) and ten test modules; modules also act on projectiles made by other modules, recursion capped at 3", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/7"}
       - {item: "Ten random modules can be combined and the synergy fuzzer (headless, in CI: 60 cases of a 60 s room per change, every module on every hook) is green", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/9"}
+      - {item: "M1 art pass to frame-A quality: the 480x270 grid (960x540 reverted), the office room kit, the model-sheet characters at frame-A size with a walk cycle, the frame-A HUD in pixel fonts; bullets re-checked with 150 enemy shots in greyscale and colour-blind simulations; side-by-side with frame A", status: done, evidence: "PR_URL"}
       - {item: "The full synergy fuzzer run of spec §11 (10 000 cases) is green; scheduled on the agent host in parallel shards", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/tests.md#synergy-fuzzer"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
@@ -26,7 +27,7 @@ phases:
       - {item: "Floor 1 (the Helpdesk) with every room type, 30 items, 10 enemies and 2 bosses, in the art of the approved style frames", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#12-mijlpalen-en-acceptatiecriteria"}
       - {item: "The power button (active, 6 charges) and Sanity in its basic form", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#9-theme-pack-b-have-you-tried-turning-it-off-and-on-again-16"}
       - {item: "A full run over one floor is playable from start to end, with seed sharing", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#12-mijlpalen-en-acceptatiecriteria"}
-      - {item: "Art pass at the finer 960x540 grid (decided in M1 after Mark's mail of 3 Dec 2026): characters, projectiles and enemy shots redrawn at about 1.5x their M1 size with more detail", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/style-guide-b.md#10-direction-a-in-production-the-grid"}
+      - {item: "Art for the slice on the 480x270 grid: the other enemies, items and room types in the room kit's style, hand-drawn walk cycles and the back and side views", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/style-guide-b.md#10-direction-a-in-production-the-grid"}
       - {item: "Enemy abilities from Mark's mail of 3 Dec 2026: cable-tentacles at close range, black holes that pull shots and the player in, and Leeglicht (void-light, our own name for the dark light of the AI)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/style-guide-b.md#51-enemy-behaviour-and-abilities-m1-now-m2-and-later"}
   - id: m3
     name: "M3: Content for Theme B"
@@ -57,7 +58,7 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "Ik heb het kernprototype af: bewegen, schieten, één kamer en de projectiel-pijplijn met vijftien modules; de grote fuzz-run van tienduizend potjes draait nog"
+  phase: "Ik heb het kernprototype af, in de stijl van het goedgekeurde stijlframe: bewegen, schieten, één kantoorkamer en de projectiel-pijplijn met vijftien modules; de grote fuzz-run van tienduizend potjes draait nog"
   next:
     - "Ik bouw de vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"
-    - "Ik teken de art opnieuw op het fijnere raster (960x540) en geef de vijanden hun vaardigheden: tentakels, zwarte gaten en Leeglicht"
+    - "Ik teken de rest van de art in de stijl van het goedgekeurde stijlframe en geef de vijanden hun vaardigheden: tentakels, zwarte gaten en Leeglicht"

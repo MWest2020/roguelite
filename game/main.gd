@@ -4,13 +4,21 @@ extends Node2D
 ## CoreSim one fixed tick per physics frame; this script only reads its arrays to draw.
 ##
 ## Command line (after `--`): --seed=XXXXXXXX --items=id,id,... --bot --locale=nl|en
-## --waves=5,6 --god --frames=N --screenshot=path.png (render N ticks with the bot, save a frame at 2x, quit).
+## --waves=5,6 --god --frames=N --screenshot=path.png (render N ticks with the bot, save a frame at 4x, quit)
+## --stress=N (with --screenshot: N enemy shots around the player shortly before the capture, for the
+## readability check of style guide §3).
+## The Core works in world units; everything here is drawn on the 480x270 game grid (GameView).
 ## `config` can be set by a test before the node enters the tree instead.
 
 const THEME_ID := "b_helpdesk"
 const UI_STRINGS := "res://game/i18n/ui.csv"
 const WAVES := [6, 8]
 const RESTART_SECONDS := 2.0
+## Game pixels from a character's body centre (the Core's position) down to its feet.
+const FEET := 12
+const PLAYER_FEET := 16
+## Ticks per walk-cycle frame.
+const WALK_TICKS := 8
 
 var config := {}
 var pack: ThemePack
@@ -22,15 +30,19 @@ var ticks := 0
 var tick_ms := 0.0
 
 var _room_view: Node2D
+var _room_front: Node2D
 var _shots: ProjectileLayer
 var _trails: ProjectileLayer
 var _enemy_root: Node2D
 var _enemy_sprites: Array[Sprite2D] = []
 var _enemy_textures: Array[Texture2D] = []
+var _enemy_frames: Array[int] = []
 var _fx: Node2D
 var _eshot_layers: Array[ProjectileLayer] = []
 var _eshot_orient: Array[String] = []
 var _player: Sprite2D
+var _player_last := Vector2.ZERO
+var _player_walk := 0.0
 var _hitbox: Node2D
 var _hud: Control
 var _atlas_cache := {}
@@ -60,6 +72,8 @@ func _ready() -> void:
 	_prebuild_atlases()
 	_seed = config.get("seed", RngStreams.code_from_entropy(Time.get_ticks_usec()))
 	_new_run(_seed)
+	if config.has("screenshot"):
+		_hud.hide_hint()
 	if not pack.errors.is_empty():
 		_hud.toast(tr("UI_THEME_ERRORS") % pack.errors.size())
 
@@ -70,9 +84,10 @@ func _new_run(seed_code: String) -> void:
 		"god_mode": config.get("god_mode", false)})
 	_loot_given = false
 	_dead_time = 0.0
-	for n in [_room_view, _fx, _hitbox, _hud]:
+	for n in [_room_view, _room_front, _fx, _hitbox, _hud]:
 		n.sim = sim
 	_room_view._room_index = -1
+	_room_front._room_index = -1
 	# Items from the command line, also after a restart.
 	for id in config.get("items", []):
 		var it := pack.item(id)
@@ -102,18 +117,24 @@ func _build_nodes() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_room_view = preload("res://game/room_view.gd").new()
 	_room_view.pal = pal
+	_room_view.pack = pack
 	add_child(_room_view)
 	_trails = ProjectileLayer.new()
 	add_child(_trails)
 	_shots = ProjectileLayer.new()
 	add_child(_shots)
+	# Enemies sort by their feet (lower on screen = in front); the player is drawn above them all
+	# (readability first, style guide §3).
 	_enemy_root = Node2D.new()
+	_enemy_root.y_sort_enabled = true
 	add_child(_enemy_root)
 	for def in pack.enemy_defs():
 		_enemy_textures.append(pack.texture(def["sprite"]))
+		_enemy_frames.append(int(def.get("frames", 1)))
 	for k in EnemyPool.MAX:
 		var s := Sprite2D.new()
 		s.visible = false
+		s.centered = false
 		_enemy_root.add_child(s)
 		_enemy_sprites.append(s)
 	_fx = preload("res://game/fx_view.gd").new()
@@ -137,9 +158,22 @@ func _build_nodes() -> void:
 		_eshot_orient.append(orient)
 	_player = Sprite2D.new()
 	_player.texture = pack.texture(pack.meta["player"]["sprite"])
+	_player.hframes = int(pack.meta["player"].get("frames", 1))
+	_player.centered = false
+	_player.offset = Vector2(-_player.texture.get_width() / _player.hframes / 2.0, -_player.texture.get_height()).floor()
 	add_child(_player)
+	_room_front = preload("res://game/room_view.gd").new()
+	_room_front.pal = pal
+	_room_front.pack = pack
+	_room_front.front = true
+	add_child(_room_front)
+	# Draw order: room, player shots, enemies, player, front props, effects, enemy shots, HUD,
+	# hitbox. Enemy shots stay above every sprite (readability, style guide §3).
+	move_child(_player, _fx.get_index())
+	move_child(_room_front, _fx.get_index())
 	_hud = preload("res://game/hud.gd").new()
 	_hud.pal = pal
+	_hud.pack = pack
 	add_child(_hud)
 	# The hitbox is drawn last, on top of everything including HUD text (style guide §3 rule 1).
 	_hitbox = preload("res://game/hitbox_view.gd").new()
@@ -152,7 +186,7 @@ func _atlas(rel: String, rotate: bool, beam_length: int = 0, tint: Color = Color
 	if not _atlas_cache.has(key):
 		var img := pack.texture(rel).get_image()
 		if beam_length > 0:
-			img = SpriteAtlas.stretch_beam(img, beam_length)
+			img = SpriteAtlas.stretch_beam(img, maxi(1, roundi(beam_length * GameView.SCALE)))
 		if tint != Color.WHITE:
 			img = SpriteAtlas.tinted(img, tint, pal.get("player-shot", Color(0.66, 0.94, 1.0)))
 		_atlas_cache[key] = SpriteAtlas.build(img, rotate)
@@ -214,6 +248,8 @@ func _physics_process(_delta: float) -> void:
 	ticks += 1
 	_after_step()
 	_render()
+	if config.has("stress") and ticks == int(config.get("frames", 300)) - 24:
+		_stress(int(config["stress"]))
 	if config.has("screenshot") and ticks == int(config.get("frames", 300)):
 		_capture.call_deferred(config["screenshot"])
 
@@ -266,7 +302,7 @@ func _read_aim() -> int:
 	v.x = Input.get_action_strength("shoot_right") - Input.get_action_strength("shoot_left")
 	v.y = Input.get_action_strength("shoot_down") - Input.get_action_strength("shoot_up")
 	if v.length() < 0.5 and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		v = get_global_mouse_position() - sim.player_pos
+		v = GameView.to_world(get_global_mouse_position()) - sim.player_pos
 	if v.length() < 0.5:
 		return -1
 	return posmod(roundi(v.angle() / (PI / 4.0)), 8)
@@ -274,6 +310,7 @@ func _read_aim() -> int:
 
 func _render() -> void:
 	_room_view.refresh_if_needed()
+	_room_front.refresh_if_needed()
 	var pm := sim.proj
 	_shots.begin()
 	_trails.begin()
@@ -292,9 +329,9 @@ func _render() -> void:
 		var at: Vector2 = pm.pos[i]
 		if pm.length[i] > 0.0:
 			at -= dir * _laser_offset
-		_shots.put(at, frame, scale_)
+		_shots.put(GameView.to_screen(at), frame, scale_)
 		if _trail_on:
-			_trails.put(at - dir * 14.0 * scale_, SpriteAtlas.frame_for(dir), scale_)
+			_trails.put(GameView.to_screen(at - dir * 14.0 * scale_), SpriteAtlas.frame_for(dir), scale_)
 	_shots.finish()
 	_trails.finish()
 	var en := sim.enemies
@@ -304,9 +341,14 @@ func _render() -> void:
 			s.visible = false
 			continue
 		s.visible = true
-		s.texture = _enemy_textures[en.type[k]]
-		var tex_h: int = s.texture.get_height()
-		s.position = (en.pos[k] + Vector2(0, -tex_h / 2.0 + en.radius[k])).round()
+		var t: int = en.type[k]
+		if s.texture != _enemy_textures[t]:
+			s.texture = _enemy_textures[t]
+			s.hframes = _enemy_frames[t]
+			s.offset = Vector2(-s.texture.get_width() / s.hframes / 2.0, -s.texture.get_height()).floor()
+		# The feet stand FEET px below the body centre; the walk cycle runs on the tick, phased per enemy.
+		s.position = GameView.to_screen(en.pos[k]) + Vector2(0, FEET)
+		s.frame = (sim.tick / WALK_TICKS + en.id[k]) % s.hframes
 		s.flip_h = sim.player_pos.x < en.pos[k].x
 		s.modulate = Color(1.8, 1.8, 1.8) if sim.tick - en.hurt_tick[k] < 3 else Color.WHITE
 	for layer in _eshot_layers:
@@ -322,10 +364,23 @@ func _render() -> void:
 				# Right angles only: the pre-rendered right-angle frames are exact pixel copies,
 				# so 1-pixel details (the bad ticket's torn ends) always survive.
 				frame = (int(round(SpriteAtlas.frame_for(es.vel[i]) / 4.0)) * 4) % SpriteAtlas.FRAMES
-		_eshot_layers[sh].put(es.pos[i], frame)
+		_eshot_layers[sh].put(GameView.to_screen(es.pos[i]), frame)
 	for layer in _eshot_layers:
 		layer.finish()
-	_player.position = (sim.player_pos + Vector2(0, -6)).round()
+	_player.position = GameView.to_screen(sim.player_pos) + Vector2(0, PLAYER_FEET)
+	var moved := sim.player_pos - _player_last
+	_player_last = sim.player_pos
+	if moved.length_squared() > 0.01:
+		_player_walk += 1.0
+		if absf(moved.x) > 0.05:
+			_player.flip_h = moved.x < 0.0
+	else:
+		_player_walk = 0.0
+	if sim.aim >= 0:
+		var ax := CoreSim.DIRS8[sim.aim].x
+		if absf(ax) > 0.1:
+			_player.flip_h = ax < 0.0
+	_player.frame = 0 if _player_walk == 0.0 else (int(_player_walk) / WALK_TICKS + 1) % _player.hframes
 	_player.visible = sim.player_iframes <= 0.0 or int(sim.player_iframes * 20.0) % 2 == 0
 	_fx.ingest()
 	_fx.advance(CoreSim.DT)
@@ -343,13 +398,27 @@ func _render() -> void:
 	_hud.update_hud(CoreSim.DT, names)
 
 
+## Readability check only: N bad tickets in a ring around the player, drifting outward. A local,
+## fixed-seed generator (never the global RNG), so the check image is the same every time.
+func _stress(n: int) -> void:
+	var g := RandomNumberGenerator.new()
+	g.seed = 20261203
+	var shape := maxi(0, EnemyShotPool.SHAPES.find("card"))
+	for k in n:
+		var a := g.randf() * TAU
+		var r := g.randf_range(40.0, 420.0)
+		var p := sim.player_pos + Vector2(cos(a), sin(a) * 0.8) * r
+		p = p.clamp(Vector2(RoomLayout.INNER.position) + Vector2(8, 8), Vector2(RoomLayout.INNER.end) - Vector2(8, 8))
+		sim.eshots.add(p, Vector2(cos(a), sin(a)) * g.randf_range(20.0, 60.0), shape)
+
+
 func _capture(path: String) -> void:
 	# The invulnerability blink may hide the player sprite on the captured tick; a screenshot
 	# shows the player (the hitbox is drawn either way).
 	_player.visible = true
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
-	img.resize(img.get_width() * 2, img.get_height() * 2, Image.INTERPOLATE_NEAREST)
+	img.resize(img.get_width() * 4, img.get_height() * 4, Image.INTERPOLATE_NEAREST)
 	img.save_png(path)
 	print("screenshot saved: %s (tick %d, %d projectiles, %d enemies, modules: %s)" % [
 		path, sim.tick, sim.proj.count, sim.enemies.alive_count(), ", ".join(sim.build.module_ids())])
@@ -373,6 +442,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["waves"] = Array(a.substr(8).split(",", false)).map(func(x): return int(x))
 		elif a.begins_with("--frames="):
 			c["frames"] = int(a.substr(9))
+		elif a.begins_with("--stress="):
+			c["stress"] = int(a.substr(9))
 		elif a.begins_with("--screenshot="):
 			c["screenshot"] = a.substr(13)
 			c["bot"] = true

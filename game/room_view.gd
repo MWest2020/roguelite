@@ -1,11 +1,21 @@
 extends Node2D
-## Draws the room on the 960x540 grid: HUD band, carpet tiles, walls, doors (locked until the
-## room is clear), desks and the fluorescent light pools. Colours come from the theme palette.
+## Draws the room from the theme's room kit (theme.json "room", sprites in the theme folder) on the
+## 480x270 game grid (GameView). Two instances: the back layer (`front = false`: the baked room
+## base with floor, walls, light and floor cables, the doors, the props against the back wall and
+## the decoration) under the characters, and the front layer (`front = true`: the props against
+## the front wall and the front wall strip) over them, so a character behind a desk is hidden by
+## it, as in the approved style frame. Which prop stands on which desk-sized obstacle is chosen
+## from the obstacle's position, never from an RNG: the same seed gives the same room.
 
 var sim: CoreSim
 var pal := {}
+var pack: ThemePack
+var front := false
 var _doors_open := false
 var _room_index := -1
+var _kit := {}
+## Where back-wall furniture stands (just below the wall's skirting).
+const WALL_FOOT := 59.0
 
 
 func refresh_if_needed() -> void:
@@ -15,60 +25,145 @@ func refresh_if_needed() -> void:
 		queue_redraw()
 
 
-func _c(token: String) -> Color:
-	return pal.get(token, Color.MAGENTA)
+func _tex(key: String) -> Texture2D:
+	if not _kit.has(key):
+		var rel: String = pack.meta.get("room", {}).get(key, "")
+		_kit[key] = pack.texture(rel) if not rel.is_empty() else null
+	return _kit[key]
+
+
+## Draws `key` with its bottom centre at `foot` (screen pixels).
+func _put(key: String, foot: Vector2, flip := false) -> void:
+	var t := _tex(key)
+	if t == null:
+		return
+	var s := t.get_size()
+	var at := (foot - Vector2(s.x / 2.0, s.y)).floor()
+	if flip:
+		_flipped(t, at)
+	else:
+		draw_texture(t, at)
+
+
+## Draws `t` mirrored left-right with its top left at `at`.
+func _flipped(t: Texture2D, at: Vector2) -> void:
+	draw_set_transform(at + Vector2(t.get_width(), 0), 0.0, Vector2(-1, 1))
+	draw_texture(t, Vector2.ZERO)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _pick(options: Array, o: Rect2i) -> String:
+	return options[posmod(o.position.x / 8 + sim.room_index * 3, options.size())]
 
 
 func _draw() -> void:
-	if sim == null:
+	if sim == null or pack == null:
 		return
 	var room := sim.room
-	var inner := Rect2(RoomLayout.INNER)
-	var sw := float(RoomLayout.SCREEN.size.x)
-	var sh := float(RoomLayout.SCREEN.size.y)
-	draw_rect(Rect2(0, 0, sw, sh), _c("night"))
-	# Carpet tiles, 24x24 checker.
-	for ty in range(int(inner.position.y), int(inner.end.y), 24):
-		for tx in range(int(inner.position.x), int(inner.end.x), 24):
-			var dark := ((tx / 24) + (ty / 24)) % 2 == 0
-			draw_rect(Rect2(tx, ty, 24, 24), _c("slate") if dark else _c("carpet").darkened(0.18))
-	# Fluorescent pools: ordered-dither dots, light from above.
-	for pool in [Vector2(300, 180), Vector2(660, 180), Vector2(300, 405), Vector2(660, 405)]:
-		for y in range(-54, 55, 2):
-			for x in range(-90, 91, 2):
-				var d := Vector2(x / 90.0, y / 54.0).length()
-				if d < 1.0 and ((x / 2 + y / 2) % 2 == 0 or d < 0.55):
-					var c := _c("fluorescent")
-					c.a = 0.07 if d < 0.55 else 0.05
-					draw_rect(Rect2(pool.x + x, pool.y + y, 2, 2), c)
-	# Walls.
-	var band := float(RoomLayout.HUD_BAND)
-	var wall := float(RoomLayout.WALL)
-	draw_rect(Rect2(0, band, sw, wall), _c("wall"))
-	draw_rect(Rect2(0, sh - wall, sw, wall), _c("wall").darkened(0.15))
-	draw_rect(Rect2(0, band, wall, sh - band), _c("wall").darkened(0.08))
-	draw_rect(Rect2(sw - wall, band, wall, sh - band), _c("wall").darkened(0.08))
-	draw_rect(Rect2(0, band + wall - 4, sw, 4), _c("carpet"))
-	draw_rect(inner.grow(1), _c("ink"), false, 1.0)
-	# Doors.
-	for k in room.doors.size():
-		var d := Rect2(room.doors[k])
-		if sim.doors_open:
-			draw_rect(d, _c("ink"))
-			var sill := d.grow(-2)
-			draw_rect(sill, _c("night"))
-		else:
-			draw_rect(d, _c("slate"))
-			draw_rect(d, _c("ink"), false, 1.0)
-			var lock := Rect2(d.get_center() - Vector2(3, 3), Vector2(6, 6))
-			draw_rect(lock, _c("alert"))
-	# Desks with a boxy monitor.
+	var mid := RoomLayout.INNER.get_center().y
+	if front:
+		for o in room.obstacles:
+			if o.get_center().y > mid:
+				_draw_prop(o, false)
+		var strip := _tex("front_wall")
+		if strip != null:
+			draw_texture(strip, Vector2(0, GameView.SIZE.y - strip.get_height()))
+		_draw_door(2)
+		return
+	var base := _tex("base")
+	if base != null:
+		draw_texture(base, Vector2.ZERO)
+	for d in [0, 1, 3]:
+		_draw_door(d)
+	_draw_decor(room)
 	for o in room.obstacles:
-		var r := Rect2(o)
-		draw_rect(r, _c("desk"))
-		draw_rect(Rect2(r.position.x, r.end.y - 4, r.size.x, 4), _c("desk").darkened(0.3))
-		draw_rect(r, _c("ink"), false, 1.0)
-		var mon := Rect2(r.position.x + 9, r.position.y + 4, 18, 12)
-		draw_rect(mon, _c("night"))
-		draw_rect(mon.grow(-2), _c("possessed").darkened(0.55))
-		draw_rect(mon, _c("ink"), false, 1.0)
+		if o.get_center().y <= mid:
+			_draw_prop(o, true)
+
+
+## Doors: 0 top (in the back wall), 1 right, 2 bottom (in the front strip), 3 left.
+func _draw_door(d: int) -> void:
+	var r := GameView.rect(Rect2(sim.room.doors[d]))
+	var state := "open" if sim.doors_open else "locked"
+	match d:
+		0:
+			var t := _tex("door_" + state)
+			if t != null:
+				var wall_bottom := float(pack.meta.get("room", {}).get("wallBottom", 48))
+				draw_texture(t, Vector2(r.get_center().x - t.get_width() / 2.0, wall_bottom - t.get_height()).floor())
+		1, 3:
+			var t := _tex("side_door_" + state)
+			if t != null:
+				var x: float = 0.0 if d == 3 else float(GameView.SIZE.x - t.get_width())
+				var at := Vector2(x, r.get_center().y - t.get_height() / 2.0).floor()
+				if d == 1:
+					_flipped(t, at)
+				else:
+					draw_texture(t, at)
+		2:
+			var t := _tex("front_door_" + state)
+			if t != null:
+				draw_texture(t, Vector2(r.get_center().x - t.get_width() / 2.0, GameView.SIZE.y - t.get_height()).floor())
+
+
+## A prop on a desk-sized obstacle: the sprite's bottom centre on the bottom centre of the
+## obstacle's footprint. Props against the back wall face the room; against the front wall we see
+## their backs.
+func _prop_key(o: Rect2i, back_wall: bool) -> String:
+	var wide := o.size.x > 56
+	if back_wall:
+		return _pick(["desk", "desk_b"], o) if wide else _pick(["copier", "printer", "cabinet", "cooler"], o)
+	return "desk_back" if wide else _pick(["boxes", "cabinet_back"], o)
+
+
+func _draw_prop(o: Rect2i, back_wall: bool) -> void:
+	var r := GameView.rect(Rect2(o))
+	var key := _prop_key(o, back_wall)
+	# Against the back wall the footprint (the Core's obstacle) ends a few pixels above the wall's
+	# foot; the sprite stands on the floor line so it does not float on the wall.
+	var foot_y := maxf(r.end.y + 1, WALL_FOOT) if back_wall else r.end.y + 1
+	_put(key, Vector2(r.get_center().x, foot_y))
+
+
+## Decoration (not solid): furniture standing against the back wall and plants in the corners,
+## as in the style frame, wherever no obstacle stands. Characters can only reach the wall with
+## their feet in front of this furniture, so they are always drawn in front of it.
+const BACK_WALL_DECOR := [
+	["cabinet", 42], ["copier", 74], ["cooler", 160], ["desk", 300], ["printer", 412],
+]
+const CORNER_DECOR := [
+	["plant", Vector2(22, 62), false], ["plant", Vector2(458, 62), true],
+	["plant_small", Vector2(22, 262), false], ["plant_small", Vector2(458, 262), true],
+]
+
+
+func _draw_decor(room: RoomLayout) -> void:
+	var mid := RoomLayout.INNER.get_center().y
+	# Furniture an obstacle already shows is not repeated as decoration.
+	var used := {}
+	for o in room.obstacles:
+		if o.get_center().y <= mid:
+			var k := _prop_key(o, true)
+			used[k.replace("desk_b", "desk")] = true
+	for d in BACK_WALL_DECOR:
+		var t := _tex(d[0])
+		if t == null or used.has(d[0]):
+			continue
+		var x: float = d[1]
+		var half := t.get_width() / 2.0 + 2.0
+		var free := true
+		for o in room.obstacles:
+			var r := GameView.rect(Rect2(o))
+			if o.get_center().y <= mid and x + half > r.position.x and x - half < r.end.x:
+				free = false
+		if free:
+			_put(d[0], Vector2(x, WALL_FOOT))
+	for s in CORNER_DECOR:
+		var foot: Vector2 = s[1]
+		var free := true
+		for o in room.obstacles:
+			var r := GameView.rect(Rect2(o)).grow(4)
+			if foot.x > r.position.x - 8 and foot.x < r.end.x + 8 and absf(foot.y - r.end.y) < 24:
+				free = false
+		if free:
+			_put(s[0], foot, s[2])

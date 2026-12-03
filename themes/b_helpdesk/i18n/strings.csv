@@ -46,3 +46,8 @@ ENEMY_DE_STAGIAIR,The Intern,De Stagiair
 ENEMY_DE_PROJECTMANAGER,The Project Manager,De Projectmanager
 ENEMY_DE_SCRUM_MASTER,The Scrum Master,De Scrum Master
 THEME_NAME,Have You Tried Turning It Off And On Again,Have You Tried Turning It Off And On Again
+UI_UPTIME,UPTIME,UPTIME
+UI_FIREWALL,FIREWALL,FIREWALL
+UI_INVOICE_LABEL,Usage this month:,Verbruik deze maand:
+UI_INVOICE_AMOUNT,€%s,€ %s
+UI_DECIMAL_MARK,.,","

@@ -1,9 +1,10 @@
 class_name RoomLayout
 extends RefCounted
-## One closed room on the 960x540 game grid (style guide §10): a top HUD band, walls on four
-## sides with a door in the middle of each, a few obstacles along the walls, and the enemy waves.
+## One closed room of 960x540 world units (style guide §10; the game draws 2 units per game
+## pixel): a top HUD band, walls on four sides with a door in the middle of each, a few obstacles
+## along the walls, and the enemy waves.
 ## Everything random here comes from the layout stream, so a seed gives the same room whatever
-## happens in combat. Coordinates are game pixels; layout values are whole pixels on purpose
+## happens in combat. Coordinates are world units; layout values are whole units on purpose
 ## (platform-stable for the seed-regression goldens).
 
 const SCREEN := Rect2i(0, 0, 960, 540)

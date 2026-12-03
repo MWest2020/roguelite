@@ -6,8 +6,8 @@ are in `docs/explanation/style-guide-b.md` §3 and §4.
 
 - `sheet.png`: the review sheet. Per skin: gameplay size (1x) on dark and on the floor, 4x for
   review, the item it belongs to; the enemy shapes at the same scale underneath.
-- `sprites/`: the sprites at gameplay size (drawn for the 640x360 grid; the game moved to
-  960x540 on 3 December 2026 and uses them as they are until the art pass), transparent PNG,
+- `sprites/`: the sprites at gameplay size (drawn for the 640x360 grid; the game draws them as
+  they are on its 480x270 grid since the M1 art pass, where they read larger), transparent PNG,
   pointing right. Player: `default` (ticket, v2), `mouse` plus `trail-cable`, `keyboard`,
   `phone`, `pencil` (Mulder), `beam` (laser, the engine stretches the body). Enemy: `e-ticket`
   (the bad ticket, the only M1 enemy shot), `e-circle`, `e-diamond`, `e-arrow`, `e-star`,
