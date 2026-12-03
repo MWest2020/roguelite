@@ -1,7 +1,9 @@
 # agy and the factory: who makes what
 
-Proposal, 2 December 2026. Status: waiting for Mark's key (issue #1) and, after that, his
-choice among the style frames. Nothing in M1 starts before this is agreed.
+Proposal, 2 December 2026. Status (3 December 2026): agy is signed in with Mark's Google AI Ultra
+subscription (see the sign-in table); the style guide (`docs/explanation/style-guide-b.md`) and
+three style-frame directions (`art/style-frames/`) are made and wait for Mark's choice. No art
+production starts before that choice.
 
 Mark asked for two things with this spec: work *with* Google's agent CLI (agy), and art that is
 visibly better than in our earlier projects ("zou beter moeten zijn"). Our earlier games were
@@ -70,13 +72,13 @@ top, but we use agy for art direction, not for the game code. We propose a month
 | Item names, flavor text, barks (NL and EN) | factory drafts, a second model may suggest, Mark approves tone | spec §2.5; the originality rule applies |
 | Visual review of each asset batch against the quality bar | factory first pass, Mark the final word on frames and key art | see §4 |
 
-agy works in its own branch and only on `assets/` and `docs/design/`; it does not touch
+agy works in its own branch and only on `assets/`, `art/` and the art docs; it does not touch
 `core/`, `themes/*/data` or tests. Two coding agents in one code base produce two styles; we keep
 one. Everything agy makes comes in through a PR like anything else.
 
 ## 3. The visual pipeline
 
-1. **Style guide** (`docs/design/style-guide-b.md`): base resolution (proposal: 640x360,
+1. **Style guide** (`docs/explanation/style-guide-b.md`): base resolution (proposal: 640x360,
    integer-scaled to 1280x720 and 1920x1080), palette (an office palette that drains to cold
    cyan and violet as Sanity drops), outline and light direction, sprite sizes (player 24x24,
    enemies 24-48, bosses up to 128), the readability rules of spec §2.4 and §11 (player hitbox
@@ -121,7 +123,10 @@ go through the factory review unless Mark asks to see them.
 
 ## 5. Tools on the agent host
 
-- `agy` 1.5.22 at `~/.local/bin/agy` (user space, no root). Not signed in.
+- `agy` 1.5.22 at `~/.local/opt/agy/agy`, called through a wrapper at `~/.local/bin/agy` that
+  starts a D-Bus session with an unlocked gnome-keyring, so the Ultra OAuth login works headless
+  (3 December 2026). The style frames were made with agy's native `generate_image` tool on that
+  subscription; no API key was needed for them.
 - Godot 4.7.2-stable (official Linux x86_64 build, SHA512 checked against the release's
   `SHA512-SUMS.txt`) at `~/.local/opt/godot/`, linked as `~/.local/bin/godot`;
   `godot --headless --version` prints `4.7.2.stable.official.ed1daf0bf`.
