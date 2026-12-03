@@ -1,7 +1,9 @@
 # agy and the factory: who makes what
 
-Proposal, 2 December 2026. Status: waiting for Mark's key (issue #1) and, after that, his
-choice among the style frames. Nothing in M1 starts before this is agreed.
+Proposal, 2 December 2026. Status (3 December 2026): agy is signed in with Mark's Google AI Ultra
+subscription (see the sign-in table); the style guide (`docs/explanation/style-guide-b.md`) and
+three style-frame directions (`art/style-frames/`) are made and wait for Mark's choice. No art
+production starts before that choice.
 
 Mark asked for two things with this spec: work *with* Google's agent CLI (agy), and art that is
 visibly better than in our earlier projects ("zou beter moeten zijn"). Our earlier games were
@@ -21,20 +23,24 @@ our tests and reviews already work.
   models directly.
 - **"Plugins"** in Mark's mail most likely means Antigravity plugins (`agy plugin install ...`,
   from the official and partner marketplaces, or a GitHub URL). Community plugins and skills for
-  "Nano Banana" image generation exist; we do not need them, because the Gemini API makes images
-  directly and we keep that step in our own small, reviewed script.
-- **Installed** on the agent host: `~/.local/bin/agy`, version 1.5.22, by Google's installer
-  (SHA512 checked by the installer). It updates itself.
+  "Nano Banana" image generation exist; we do not need them: agy has a native `generate_image`
+  tool, and every step after generation (cut-out, text, compositing) is our own reviewed script
+  (`art/style-frames/compose.py` for the frames, `tools/` from M2).
+- **Installed** on the agent host: version 1.5.22 by Google's installer (SHA512 checked by the
+  installer) at `~/.local/opt/agy/agy`, called through the keyring wrapper `~/.local/bin/agy`
+  (see the sign-in table). It updates itself; an update that reinstalls `~/.local/bin/agy`
+  needs the wrapper put back.
 
 ### Sign-in on a headless host
 
 | Way | Billed to | Works here? |
 |---|---|---|
 | Gemini API key (`GEMINI_API_KEY` plus `"modelProvider": "gemini"` in `~/.gemini/antigravity-cli/settings.json`) | the AI Studio project's billing (pay per use) | **yes**; meant for headless and CI |
-| Google sign-in (OAuth, Mark's AI Pro/Ultra subscription) | the subscription quota | **not yet**: agy keeps the session in the OS keyring (Secret Service over D-Bus); this LXC has no keyring daemon and we have no root to install one. Over SSH the flow is "open this URL, paste the code back", so it cannot be a token Mark mails once |
+| Google sign-in (OAuth, Mark's AI Pro/Ultra subscription) | the subscription quota | **yes, since 3 December 2026**: agy keeps the session in the OS keyring (Secret Service over D-Bus); a wrapper at `~/.local/bin/agy` starts a D-Bus session with an unlocked user-space gnome-keyring, so the Ultra login works headless. The quota refreshes every few hours |
 | Application Default Credentials (`gcloud`, `AGY_ADC_AUTH=true`) | a Google Cloud project | possible, but needs gcloud and a Cloud project; no gain over the API key |
 
-**Proposal: an API key.** It is the only way that works headless today, it is a single value
+**Now in use: the Ultra sign-in**; the style frames were made with it. The original proposal
+(2 December) was an API key: it was the only way that worked headless then, it is a single value
 Mark can send, and the same key drives the image model. The subscription (Ultra) does not cover
 API-key use; Google says there is no bring-your-own-key on the subscription either. If Mark
 wants the subscription quota instead, someone with root installs `gnome-keyring` and
@@ -70,13 +76,13 @@ top, but we use agy for art direction, not for the game code. We propose a month
 | Item names, flavor text, barks (NL and EN) | factory drafts, a second model may suggest, Mark approves tone | spec §2.5; the originality rule applies |
 | Visual review of each asset batch against the quality bar | factory first pass, Mark the final word on frames and key art | see §4 |
 
-agy works in its own branch and only on `assets/` and `docs/design/`; it does not touch
+agy works in its own branch and only on `assets/`, `art/` and the art docs; it does not touch
 `core/`, `themes/*/data` or tests. Two coding agents in one code base produce two styles; we keep
 one. Everything agy makes comes in through a PR like anything else.
 
 ## 3. The visual pipeline
 
-1. **Style guide** (`docs/design/style-guide-b.md`): base resolution (proposal: 640x360,
+1. **Style guide** (`docs/explanation/style-guide-b.md`): base resolution (proposal: 640x360,
    integer-scaled to 1280x720 and 1920x1080), palette (an office palette that drains to cold
    cyan and violet as Sanity drops), outline and light direction, sprite sizes (player 24x24,
    enemies 24-48, bosses up to 128), the readability rules of spec §2.4 and §11 (player hitbox
@@ -121,7 +127,10 @@ go through the factory review unless Mark asks to see them.
 
 ## 5. Tools on the agent host
 
-- `agy` 1.5.22 at `~/.local/bin/agy` (user space, no root). Not signed in.
+- `agy` 1.5.22 at `~/.local/opt/agy/agy`, called through a wrapper at `~/.local/bin/agy` that
+  starts a D-Bus session with an unlocked gnome-keyring, so the Ultra OAuth login works headless
+  (3 December 2026). The style frames were made with agy's native `generate_image` tool on that
+  subscription; no API key was needed for them.
 - Godot 4.7.2-stable (official Linux x86_64 build, SHA512 checked against the release's
   `SHA512-SUMS.txt`) at `~/.local/opt/godot/`, linked as `~/.local/bin/godot`;
   `godot --headless --version` prints `4.7.2.stable.official.ed1daf0bf`.
@@ -132,8 +141,9 @@ go through the factory review unless Mark asks to see them.
 
 ## 6. Open decisions for Mark
 
-1. The key (issue #1). Default: a Gemini API key from AI Studio with billing and a €25 monthly
-   spend cap; until it arrives we write the style guide and wait with the frames.
+1. The key (issue #1). Overtaken: agy runs on Mark's Ultra sign-in since 3 December 2026 and the
+   style frames were made with it. An API key is only needed if production volume outgrows the
+   Ultra quota; Mark can close the issue or keep it for that case.
 2. The art direction: decided by the style frames, and only by Mark. Default while he has not
    chosen: no art production; the factory starts M1 (the Core prototype) with placeholder shapes,
    which needs no art. Our recommendation among the frames will be stated in the mail that
