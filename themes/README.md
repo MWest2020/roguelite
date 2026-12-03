@@ -12,7 +12,9 @@ Each pack has a `theme.json` with at least `id`, `name` and `rating`. A playable
 item JSON, schema in `docs/reference/item-schema.md`), `enemies`, `player`, `palette`,
 `projectileDefaults` (one skin per render mode, at least `bullet` and `laser`), `trails` and
 `enemyShots` (a sprite per Core shot shape the theme's enemies use: circle, diamond, arrow,
-star, card).
+star, card). Optional: `rooms` (room templates: the furniture in the middle of a room, obstacles
+for the Core and props for the view; format and rules in the file's `_doc`, checked by
+`tests/unit/test_room_templates.gd`).
 
 Theme B in M1: 17 items wiring all 15 modules, the four enemies of the approved model sheets as
 zombie-like chasers (two of them throw the bad ticket, the only enemy shot), the ticket as the

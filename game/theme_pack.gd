@@ -12,6 +12,8 @@ var meta := {}
 var items: Array[ItemDef] = []
 var item_dicts: Array = []
 var enemies: Array = []
+## Room templates (rooms.json "templates"): obstacles for the Core, props for the view.
+var room_templates: Array = []
 var string_keys := PackedStringArray()
 ## Validation errors of the theme's data (empty when everything is valid).
 var errors: Array[String] = []
@@ -27,6 +29,8 @@ static func open(theme_id: String) -> ThemePack:
 	if t.meta.has("strings"):
 		t.string_keys = StringTables.install(t.dir + t.meta["strings"])
 	t._load_enemies()
+	if t.meta.has("rooms"):
+		t.room_templates = _read_json(t.dir + t.meta["rooms"]).get("templates", [])
 	if t.meta.has("items"):
 		t._load_items()
 	return t

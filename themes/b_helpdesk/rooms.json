@@ -1,0 +1,79 @@
+{
+ "_doc": "Room templates of Theme B (the Helpdesk): the furniture in the middle of a room. World units (the room is 960x540, drawn at 2 units per game pixel; the walkable inside is x 24-936, y 68-516). The Core reads only obstacles[].rect [x, y, w, h] and obstacles[].blocksShots (true: stops player and enemy shots, cover; false: blocks walking only, shots pass, e.g. a plant); it picks a template per room from the layout stream and may mirror it left-right. props[] are for the game's view only: a room-kit sprite (theme.json room) with its bottom centre at foot [x, y], y-sorted with the characters; solid: false props (chairs) are decoration. Rules (tests/unit/test_room_templates.gd): the player start (480, 292) and the four door approaches stay clear, every free spot is reachable, obstacles stay between y 120 and 460 so they never meet the desks along the walls.",
+ "templates": [
+  {
+   "id": "rijen",
+   "obstacles": [
+    {"rect": [136, 166, 148, 24], "blocksShots": true},
+    {"rect": [676, 398, 148, 24], "blocksShots": true},
+    {"rect": [604, 152, 52, 24], "blocksShots": true},
+    {"rect": [300, 426, 22, 16], "blocksShots": false}
+   ],
+   "props": [
+    {"sprite": "desk", "foot": [173, 192]},
+    {"sprite": "desk_b", "foot": [247, 192]},
+    {"sprite": "chair", "foot": [181, 226], "solid": false},
+    {"sprite": "chair", "foot": [239, 226], "solid": false},
+    {"sprite": "desk_back", "foot": [713, 424]},
+    {"sprite": "desk_back", "foot": [787, 424]},
+    {"sprite": "copier", "foot": [630, 178]},
+    {"sprite": "plant", "foot": [311, 444]}
+   ]
+  },
+  {
+   "id": "eilanden",
+   "obstacles": [
+    {"rect": [150, 170, 74, 24], "blocksShots": true},
+    {"rect": [700, 176, 74, 24], "blocksShots": true},
+    {"rect": [170, 400, 74, 24], "blocksShots": true},
+    {"rect": [690, 404, 74, 24], "blocksShots": true},
+    {"rect": [586, 300, 22, 16], "blocksShots": false}
+   ],
+   "props": [
+    {"sprite": "desk", "foot": [187, 196]},
+    {"sprite": "chair", "foot": [195, 230], "solid": false},
+    {"sprite": "desk_b", "foot": [737, 202]},
+    {"sprite": "chair", "foot": [729, 236], "solid": false},
+    {"sprite": "desk_back", "foot": [207, 426]},
+    {"sprite": "desk_back", "foot": [727, 430]},
+    {"sprite": "plant", "foot": [597, 318]}
+   ]
+  },
+  {
+   "id": "kopieerhoek",
+   "obstacles": [
+    {"rect": [146, 380, 172, 24], "blocksShots": true},
+    {"rect": [640, 166, 148, 24], "blocksShots": true},
+    {"rect": [378, 172, 22, 16], "blocksShots": false},
+    {"rect": [722, 410, 50, 22], "blocksShots": true}
+   ],
+   "props": [
+    {"sprite": "copier", "foot": [174, 406]},
+    {"sprite": "printer", "foot": [234, 406]},
+    {"sprite": "cabinet", "foot": [292, 406]},
+    {"sprite": "desk_b", "foot": [677, 192]},
+    {"sprite": "desk", "foot": [751, 192]},
+    {"sprite": "chair", "foot": [685, 226], "solid": false},
+    {"sprite": "chair", "foot": [743, 226], "solid": false},
+    {"sprite": "plant", "foot": [389, 190]},
+    {"sprite": "boxes", "foot": [747, 434]}
+   ]
+  },
+  {
+   "id": "rustig",
+   "obstacles": [
+    {"rect": [200, 180, 74, 24], "blocksShots": true},
+    {"rect": [690, 410, 74, 24], "blocksShots": true},
+    {"rect": [700, 172, 22, 16], "blocksShots": false},
+    {"rect": [244, 422, 22, 16], "blocksShots": false}
+   ],
+   "props": [
+    {"sprite": "desk", "foot": [237, 206]},
+    {"sprite": "chair", "foot": [245, 240], "solid": false},
+    {"sprite": "desk_back", "foot": [727, 436]},
+    {"sprite": "plant", "foot": [711, 190]},
+    {"sprite": "plant", "foot": [255, 440]}
+   ]
+  }
+ ]
+}

@@ -52,6 +52,11 @@ func _flipped(t: Texture2D, at: Vector2) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
+## The desks along the walls (the room template's furniture is drawn by prop_layer.gd).
+func _wall_obstacles(room: RoomLayout) -> Array[Rect2i]:
+	return room.obstacles.slice(room.template_obstacles)
+
+
 func _pick(options: Array, o: Rect2i) -> String:
 	return options[posmod(o.position.x / 8 + sim.room_index * 3, options.size())]
 
@@ -62,7 +67,7 @@ func _draw() -> void:
 	var room := sim.room
 	var mid := RoomLayout.INNER.get_center().y
 	if front:
-		for o in room.obstacles:
+		for o in _wall_obstacles(room):
 			if o.get_center().y > mid:
 				_draw_prop(o, false)
 		var strip := _tex("front_wall")
@@ -79,7 +84,7 @@ func _draw() -> void:
 		_draw_door(d)
 	_draw_clutter()
 	_draw_decor(room)
-	for o in room.obstacles:
+	for o in _wall_obstacles(room):
 		if o.get_center().y <= mid:
 			_draw_prop(o, true)
 	_draw_chairs(room)
@@ -142,7 +147,12 @@ func _draw_clutter() -> void:
 	var n := CLUTTER_SPOTS.size()
 	for k in 3:
 		var at: Vector2 = CLUTTER_SPOTS[posmod(_salt() + sim.room_index * 3 + k * 4, n)]
-		_put("papers", at, (sim.room_index + k) % 2 == 1)
+		var hidden := false
+		for o in sim.room.obstacles:
+			if GameView.rect(Rect2(o)).grow(10).has_point(at):
+				hidden = true
+		if not hidden:
+			_put("papers", at, (sim.room_index + k) % 2 == 1)
 
 
 ## A per-run number from the seed code (visual variety only, no RNG draw).
@@ -152,7 +162,7 @@ func _salt() -> int:
 
 func _draw_chairs(room: RoomLayout) -> void:
 	var mid := RoomLayout.INNER.get_center().y
-	for o in room.obstacles:
+	for o in _wall_obstacles(room):
 		if o.get_center().y <= mid and o.size.x > 56:
 			var r := GameView.rect(Rect2(o))
 			var side := 8.0 if (o.position.x / 8) % 2 == 0 else -8.0
@@ -175,7 +185,7 @@ func _draw_decor(room: RoomLayout) -> void:
 	var mid := RoomLayout.INNER.get_center().y
 	# Furniture an obstacle already shows is not repeated as decoration.
 	var used := {}
-	for o in room.obstacles:
+	for o in _wall_obstacles(room):
 		if o.get_center().y <= mid:
 			var k := _prop_key(o, true)
 			used[k.replace("desk_b", "desk")] = true
@@ -186,7 +196,7 @@ func _draw_decor(room: RoomLayout) -> void:
 		var x: float = d[1]
 		var half := t.get_width() / 2.0 + 2.0
 		var free := true
-		for o in room.obstacles:
+		for o in _wall_obstacles(room):
 			var r := GameView.rect(Rect2(o))
 			if o.get_center().y <= mid and x + half > r.position.x and x - half < r.end.x:
 				free = false
@@ -195,7 +205,7 @@ func _draw_decor(room: RoomLayout) -> void:
 	for s in CORNER_DECOR:
 		var foot: Vector2 = s[1]
 		var free := true
-		for o in room.obstacles:
+		for o in _wall_obstacles(room):
 			var r := GameView.rect(Rect2(o)).grow(4)
 			if foot.x > r.position.x - 8 and foot.x < r.end.x + 8 and absf(foot.y - r.end.y) < 24:
 				free = false

@@ -11,7 +11,7 @@ const LONG_RUNS := 10000
 
 func test_synergy_fuzzer() -> void:
 	var pack := ThemePack.open("b_helpdesk")
-	var fz := SynergyFuzzer.new(pack.items, pack.enemy_defs())
+	var fz := SynergyFuzzer.new(pack.items, pack.enemy_defs(), pack.room_templates)
 	fz.frame_budget_ms = float(arg_value("frame-budget-ms", "33"))
 	if not check(fz.frame_budget_ms > 0.0, "--frame-budget-ms must be a positive number of ms"):
 		return

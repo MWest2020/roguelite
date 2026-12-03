@@ -29,11 +29,14 @@ var pack_items: Array[ItemDef] = []
 ## Ticks of the current case slower than the budget.
 var _slow := PackedInt32Array()
 var enemy_defs: Array = []
+## The theme's room templates, so every case also plays rooms with furniture in the middle.
+var room_templates: Array = []
 
 
-func _init(items: Array[ItemDef], enemies: Array) -> void:
+func _init(items: Array[ItemDef], enemies: Array, templates: Array = []) -> void:
 	pack_items = items
 	enemy_defs = enemies
+	room_templates = templates
 
 
 ## The item list and seed of run `r` (pure function of r, so any failure can be replayed).
@@ -77,7 +80,8 @@ func run_case(r: int, recheck: bool = true) -> Dictionary:
 		var errs := ItemSchema.validate(d, {"theme": "F"})
 		if not errs.is_empty():
 			return _result(r, c, null, "synthetic item invalid: %s" % errs[0], 0.0, 0.0)
-	var sim := CoreSim.new({"seed": c["seed"], "items": c["items"], "enemy_defs": enemy_defs, "wave_sizes": WAVES, "god_mode": true})
+	var sim := CoreSim.new({"seed": c["seed"], "items": c["items"], "enemy_defs": enemy_defs, "wave_sizes": WAVES, "god_mode": true,
+		"room_templates": room_templates})
 	var err := sim.check_invariants()
 	if not err.is_empty():
 		return _result(r, c, sim, err, 0.0, 0.0)

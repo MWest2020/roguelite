@@ -74,6 +74,8 @@ var eshots := EnemyShotPool.new()
 var room: RoomLayout
 var enemy_defs: Array = []
 var wave_sizes: Array = [4, 5]
+## The theme's room templates (data; see RoomLayout). Empty: desks along the walls only.
+var room_templates: Array = []
 var god_mode := false
 
 var tick := 0
@@ -114,15 +116,14 @@ var _damage := 0.0
 var _range_px := 0.0
 var _child_range_px := 0.0
 var _shot_speed_px := 0.0
-## The part of the room with no wall or obstacle in it: projectiles inside skip the wall test.
-var _free := Rect2()
 var _hit := HitCtx.new()
 var _query := PackedInt32Array()
 var _kills: Array[KillCtx] = []
 
 
 ## config: seed (String), items (Array[ItemDef]), enemy_defs (Array of Dictionary),
-## wave_sizes (Array of int), god_mode (bool), statuses (StatusTable, default core table).
+## wave_sizes (Array of int), god_mode (bool), statuses (StatusTable, default core table),
+## room_templates (Array of Dictionary, see RoomLayout).
 func _init(config: Dictionary) -> void:
 	rng = RngStreams.new(config.get("seed", "AAAAAAAA"))
 	statuses = config.get("statuses", null)
@@ -131,6 +132,7 @@ func _init(config: Dictionary) -> void:
 	enemies = EnemyPool.new(statuses.count())
 	enemy_defs = config.get("enemy_defs", [])
 	wave_sizes = config.get("wave_sizes", wave_sizes)
+	room_templates = config.get("room_templates", [])
 	god_mode = config.get("god_mode", false)
 	var items: Array[ItemDef] = []
 	items.assign(config.get("items", []))
@@ -157,8 +159,7 @@ func set_items(items: Array[ItemDef]) -> void:
 
 func start_room(index: int, entry_door: int = -1) -> void:
 	room_index = index
-	room = RoomLayout.generate(rng.layout, index, enemy_defs.size(), wave_sizes)
-	_free = room.free_rect()
+	room = RoomLayout.generate(rng.layout, index, enemy_defs.size(), wave_sizes, room_templates)
 	proj.clear()
 	eshots.clear()
 	enemies.clear()
@@ -458,12 +459,13 @@ func _update_enemies() -> void:
 				if dist < keep * 0.8:
 					dir = -to_player / maxf(dist, 0.001)
 				elif dist > keep * 1.2:
-					dir = to_player / maxf(dist, 0.001)
+					dir = room.steer(p, player_pos, enemies.radius[e])
 				else:
 					var side := 1.0 if enemies.id[e] % 2 == 0 else -1.0
 					dir = (to_player / maxf(dist, 0.001)).orthogonal() * side
 			else:
-				dir = to_player / maxf(dist, 0.001)
+				# Towards the player around the furniture (straight when the way is clear).
+				dir = room.steer(p, player_pos, enemies.radius[e])
 			var v := dir * enemies.speed[e] * speed_mult * DT
 			enemies.pos[e] = room.resolve_circle(p + v, enemies.radius[e], false)
 		if charmed or afraid:
@@ -534,11 +536,10 @@ func _update_projectiles() -> void:
 			m.on_motion(self, i, DT)
 		proj.travel[i] -= stepv.length()
 		# Walls and obstacles: the first blocked point along the move (sampled when the step is
-		# long). Most shots move a few pixels inside the free part of the room: no test needed.
+		# long). Most shots move a few pixels through cells with no wall near: no test needed.
 		var normal := Vector2.ZERO
 		var pp: Vector2 = proj.pos[i]
-		if (pp - p0).length_squared() > 64.0 or pp.x < _free.position.x or pp.y < _free.position.y \
-				or pp.x > _free.end.x or pp.y > _free.end.y:
+		if (pp - p0).length_squared() > 64.0 or room.near_solid(pp):
 			normal = _wall_sweep(i, p0)
 		# Enemies along the move, up to the wall if there is one (a swept capsule).
 		_collide(i, p0)
@@ -576,7 +577,7 @@ func _wall_sweep(i: int, p0: Vector2) -> Vector2:
 	var samples := maxi(1, ceili(d.length() / 8.0))
 	for k in range(1, samples + 1):
 		var q := p0 + d * (float(k) / samples)
-		if q.x >= _free.position.x and q.y >= _free.position.y and q.x <= _free.end.x and q.y <= _free.end.y:
+		if not room.near_solid(q):
 			continue
 		var normal := room.wall_normal(q)
 		if normal != Vector2.ZERO:
