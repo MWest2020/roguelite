@@ -39,8 +39,10 @@ gets fixed. How the work is split between agy and the Claude factory:
 
 - **Engine:** Godot 4, version pinned in `.godot-version` (4.7.2-stable). GDScript first.
 - **Tests:** `godot --headless --path . --script res://tests/run_tests.gd` locally and in CI
-  (`.github/workflows/ci.yml`). M1 adopts GUT or gdUnit4 and adds the fuzzer, schema validation
-  and seed regression (spec §11).
+  (`.github/workflows/ci.yml`): the in-repo runner with the synergy fuzzer, schema validation,
+  seed regression, theme guard and smoke test (`docs/reference/tests.md`, which also says why
+  not GUT or gdUnit4). Keep Godot runs on the shared host memory-capped
+  (`systemd-run --user --scope -p MemoryMax=2G -p MemorySwapMax=0 godot ...`).
 - **One PR per change**, an independent review, merge on green. Update
   `docs/reference/roadmap.yml` in the same PR when a done-means item changes; an item is done
   only with evidence (a PR, a CI run, a doc).

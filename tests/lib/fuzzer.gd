@@ -1,0 +1,163 @@
+class_name SynergyFuzzer
+extends RefCounted
+## The synergy fuzzer (spec §11 test 1): random sets of 5-40 items, each run a simulated 60 s
+## room (endless waves; a cleared room leads to the next) played by SimBot. A run fails on a
+## script error (the runner counts them), a broken invariant (NaN stats, NaN or escaped
+## projectiles), the event budget (a runaway loop inside a tick), a softlock (enemies alive but
+## nothing hurt for 30 s; an open door not reached in 20 s; an empty room that does not move
+## on), or a tick slower than 33 ms. A slow case is re-run once: the simulation is
+## deterministic, so a real hot spot is slow again at the same tick, and a scheduler hiccup on a
+## busy host is not. The case fails only when the re-run is over budget within 3 ticks of a slow
+## tick of the first run.
+##
+## Half of the runs draw only the theme's real items; the other half mix in synthetic items that
+## wire random modules with random params from the registry's ranges (so every module and hook
+## is combined with every other, not only the ones the content uses).
+
+const ROOM_SECONDS := 60
+const FRAME_BUDGET_MS := 33.0
+const WARMUP_TICKS := 30
+const SOFTLOCK_NO_DAMAGE_S := 30
+const SOFTLOCK_DOOR_S := 20
+const SOFTLOCK_EMPTY_S := 5
+const INVARIANT_EVERY := 1
+const WAVES := [6, 8, 8]
+
+var pack_items: Array[ItemDef] = []
+## Ticks of the current case slower than the budget.
+var _slow := PackedInt32Array()
+var enemy_defs: Array = []
+
+
+func _init(items: Array[ItemDef], enemies: Array) -> void:
+	pack_items = items
+	enemy_defs = enemies
+
+
+## The item list and seed of run `r` (pure function of r, so any failure can be replayed).
+func case_for(r: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = RngStreams.stream_seed("FUZZ%06d" % r, "fuzz")
+	var n := rng.randi_range(5, 40)
+	var synthetic := r % 2 == 1
+	var items: Array[ItemDef] = []
+	var dicts: Array = []
+	for k in n:
+		if synthetic and rng.randf() < 0.5:
+			var d := synthetic_item(rng, "fuzz_%d_%d" % [r, k])
+			dicts.append(d)
+			items.append(ItemDef.from_dict(d))
+		else:
+			items.append(pack_items[rng.randi_range(0, pack_items.size() - 1)])
+	return {"seed": RngStreams.code_from_entropy(rng.randi()), "items": items, "synthetic": dicts}
+
+
+static func synthetic_item(rng: RandomNumberGenerator, id: String) -> Dictionary:
+	var ids := ModuleRegistry.ids()
+	var mods := []
+	for k in rng.randi_range(1, 3):
+		var mid: String = ids[rng.randi_range(0, ids.size() - 1)]
+		var hooks: Array = ModuleRegistry.spec(mid)["hooks"]
+		mods.append({"hook": hooks[rng.randi_range(0, hooks.size() - 1)], "module": mid,
+			"params": ModuleRegistry.random_params(mid, rng, StatusTable.CORE_IDS)})
+	var stats := {}
+	for k in rng.randi_range(0, 2):
+		var stat: String = StatBlock.NAMES[rng.randi_range(0, StatBlock.NAMES.size() - 1)]
+		stats[stat] = {"flat": snappedf(rng.randf_range(-2.0, 4.0), 0.01), "mult": snappedf(rng.randf_range(0.5, 2.0), 0.01)}
+	return {"id": id, "theme": "F", "name": "FUZZ_NAME", "flavor": "FUZZ_FLAVOR", "type": "passive",
+		"quality": rng.randi_range(0, 4), "pools": ["treasure"], "tags": [], "stats": stats, "modules": mods}
+
+
+## Runs case r; returns {ok, error, ...stats}. `recheck` is false on the re-run of a slow tick.
+func run_case(r: int, recheck: bool = true) -> Dictionary:
+	var c := case_for(r)
+	for d in c["synthetic"]:
+		var errs := ItemSchema.validate(d, {"theme": "F"})
+		if not errs.is_empty():
+			return _result(r, c, null, "synthetic item invalid: %s" % errs[0], 0.0, 0.0)
+	var sim := CoreSim.new({"seed": c["seed"], "items": c["items"], "enemy_defs": enemy_defs, "wave_sizes": WAVES, "god_mode": true})
+	var err := sim.check_invariants()
+	if not err.is_empty():
+		return _result(r, c, sim, err, 0.0, 0.0)
+	var bot := SimBot.new()
+	_slow = PackedInt32Array()
+	var worst := 0.0
+	var worst_tick := -1
+	var total := 0.0
+	var doors_since := -1
+	var empty_since := -1
+	var rooms := 0
+	var ticks := ROOM_SECONDS * CoreSim.TICKS_PER_SECOND
+	for t in ticks:
+		bot.decide(sim)
+		var t0 := Time.get_ticks_usec()
+		sim.step(bot.move, bot.aim)
+		var ms := (Time.get_ticks_usec() - t0) / 1000.0
+		total += ms
+		if t >= WARMUP_TICKS and ms > FRAME_BUDGET_MS:
+			_slow.append(t)
+		if t >= WARMUP_TICKS and ms > worst:
+			worst = ms
+			worst_tick = t
+		if sim.budget_exceeded:
+			return _result(r, c, sim, "event budget exceeded at tick %d (runaway effect loop)" % t, worst, total / (t + 1))
+		if t % INVARIANT_EVERY == 0 or t == ticks - 1:
+			err = sim.check_invariants()
+			if not err.is_empty():
+				return _result(r, c, sim, "tick %d: %s" % [t, err], worst, total / (t + 1))
+		var alive := sim.enemies.alive_count()
+		if alive > 0 and sim.tick - sim.last_damage_tick > SOFTLOCK_NO_DAMAGE_S * CoreSim.TICKS_PER_SECOND:
+			return _result(r, c, sim, "softlock: %d enemies alive, none hurt for %d s" % [alive, SOFTLOCK_NO_DAMAGE_S], worst, total / (t + 1))
+		if sim.doors_open:
+			doors_since = t if doors_since < 0 else doors_since
+			if t - doors_since > SOFTLOCK_DOOR_S * CoreSim.TICKS_PER_SECOND:
+				return _result(r, c, sim, "softlock: open doors not reached in %d s" % SOFTLOCK_DOOR_S, worst, total / (t + 1))
+		else:
+			doors_since = -1
+		if alive == 0 and not sim.doors_open:
+			empty_since = t if empty_since < 0 else empty_since
+			if t - empty_since > SOFTLOCK_EMPTY_S * CoreSim.TICKS_PER_SECOND:
+				return _result(r, c, sim, "softlock: empty room, no next wave and no open door", worst, total / (t + 1))
+		else:
+			empty_since = -1
+		if sim.exit_door >= 0:
+			var r0 := Time.get_ticks_usec()
+			sim.next_room()
+			rooms += 1
+			# Room generation happens between ticks in the game; it counts toward the frame too.
+			var room_ms := (Time.get_ticks_usec() - r0) / 1000.0
+			if room_ms + ms > worst:
+				worst = room_ms + ms
+				worst_tick = t
+	var res := _result(r, c, sim, "", worst, total / ticks)
+	res["rooms"] = rooms
+	res["slow_ticks"] = _slow
+	if worst > FRAME_BUDGET_MS and recheck:
+		var first_slow: PackedInt32Array = _slow.duplicate()
+		var again := run_case(r, false)
+		again["rechecked"] = true
+		if not again["ok"]:
+			return again
+		for t in again["slow_ticks"]:
+			for f in first_slow:
+				if absi(t - f) <= 3:
+					again["ok"] = false
+					again["error"] = "frametime %.1f ms above %.0f ms at tick %d, again on re-run" % [worst, FRAME_BUDGET_MS, worst_tick]
+					return again
+		return again
+	return res
+
+
+func _result(r: int, c: Dictionary, sim, error: String, worst: float, mean: float) -> Dictionary:
+	var ids := PackedStringArray()
+	for it in c["items"]:
+		ids.append(it.id)
+	var res := {"run": r, "ok": error.is_empty(), "error": error, "seed": c["seed"], "items": ids,
+		"worst_ms": worst, "mean_ms": mean, "rooms": 0}
+	if sim != null:
+		res["freed"] = sim.defeated_total
+		res["max_projectiles"] = sim.max_live_projectiles
+		res["merges"] = sim.proj.merges
+		res["flat"] = sim.proj.flat_conversions
+		res["modules"] = sim.build.module_ids()
+	return res
