@@ -1,6 +1,8 @@
 # Headless Godot tests on every push to main and every PR. The Godot version comes from
 # .godot-version; the official binary is checked against the release's SHA512-SUMS.txt.
-# M1 adds the schema validation, the synergy fuzzer and the seed regression here (spec §11).
+# One test run covers the architecture guards, schema validation, seed regression, the pipeline
+# and module tests, a smoke test of the game scene, and the synergy fuzzer (CI_RUNS cases of a
+# 60 s room; docs/reference/tests.md). The fuzzer summary line is kept in the job summary.
 name: ci
 on:
   push:
@@ -12,7 +14,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: read Godot version
@@ -42,8 +44,11 @@ jobs:
       - run: godot --headless --version
       - name: import project
         run: timeout 300 godot --headless --path . --import
-      - name: tests
+      - name: validate items
+        run: timeout 120 godot --headless --path . --script res://tools/validate_items.gd -- b_helpdesk
+      - name: tests (unit, schema, seeds, smoke, synergy fuzzer)
         run: |
           set -o pipefail
-          timeout 300 godot --headless --path . --script res://tests/run_tests.gd 2>&1 | tee test.log
+          timeout 1200 godot --headless --path . --script res://tests/run_tests.gd 2>&1 | tee test.log
+          grep '^FUZZ ' test.log >> "$GITHUB_STEP_SUMMARY" || true
           grep -q '^TESTS PASSED' test.log

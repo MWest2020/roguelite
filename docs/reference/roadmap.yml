@@ -17,7 +17,7 @@ phases:
     done_means:
       - {item: "Movement and shooting (4 or 8 directions) with keyboard, mouse and controller in one room", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/8"}
       - {item: "The projectile pipeline with the six hooks (onFire, shape, onFlight, onHit, onKill, onExpire) and ten test modules; modules also act on projectiles made by other modules, recursion capped at 3", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/7"}
-      - {item: "Ten random modules can be combined and the synergy fuzzer (headless, in CI) is green", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#tests-verplicht"}
+      - {item: "Ten random modules can be combined and the synergy fuzzer (headless, in CI) is green", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/9"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"
@@ -56,6 +56,7 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "Kernprototype: de kern en de eerste kamer staan, de synergie-fuzzer volgt"
+  phase: "Kernprototype klaar: bewegen, schieten, één kamer en de projectiel-pijplijn met 15 modules"
   next:
-    - "De synergie-fuzzer en de seed-regressie in CI, daarna de vertical slice (verdieping 1)"
+    - "De vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"
+    - "De art-pass op het fijnere raster (960x540) en de vijandvaardigheden: tentakels, zwarte gaten en Leeglicht"
