@@ -232,6 +232,16 @@ def e_zone(r=22, t=0.6):
     return im
 
 
+def e_beam(length=40):
+    """Enemy laser: a magenta beam with a white core and ink edges (never the player's white-cyan)."""
+    im = Image.new("RGBA", (length, 7), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, length - 1, 6], fill=INK)
+    d.rectangle([0, 1, length - 1, 5], fill=MAGENTA)
+    d.rectangle([0, 3, length - 1, 3], fill=WHITE)
+    return im
+
+
 ENEMY_SHOTS = [
     ("e-circle", "cirkel: basisschot", e_circle),
     ("e-diamond", "ruit: tickets, verzoeken", e_diamond),
@@ -333,7 +343,8 @@ def mock_room():
         colors=64, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).convert("RGB")
 
 
-def stress(sprites, enemy, n_player=150, n_enemy=60, seed=20261203, bg=None, cast=True):
+def stress(sprites, enemy, n_player=150, n_enemy=60, seed=20261203, bg=None, cast=True,
+           order=("default", "mouse", "keyboard", "phone", "pencil", "default"), r_min=26):
     """About 150 player shots (all six skins, one sector each) and 60 enemy shots near the player.
 
     In a run a build has one skin; mixing them here tests every skin under the same load."""
@@ -350,12 +361,11 @@ def stress(sprites, enemy, n_player=150, n_enemy=60, seed=20261203, bg=None, cas
     im.alpha_composite(e_zone(r=18, t=0.25), (230 - 18, 300 - 18))
     # player shots: six sectors around the player, fanning outward
     skins = {k: s for k, _, _, s in sprites}
-    order = ["default", "mouse", "keyboard", "phone", "pencil", "default"]
     for i in range(n_player):
         sector = i % 6
         key = order[sector]
         a = -math.pi / 2 + (sector - 2.5) * (math.pi / 3.2) + rnd.uniform(-0.35, 0.35)
-        r = rnd.uniform(26, 230)
+        r = rnd.uniform(r_min, 230)
         x, y = px + r * math.cos(a), py + r * math.sin(a) * 0.85
         spr = rot(skins[key] if key != "mouse" else mouse_with_trail(), -math.degrees(a))
         if 44 < y < GAME_H - 6 and 4 < x < GAME_W - 4:
@@ -375,6 +385,8 @@ def stress(sprites, enemy, n_player=150, n_enemy=60, seed=20261203, bg=None, cas
         spr = rot(s, rnd.choice([0, 45, 90, 135, 180, 225, 270, 315])) if key == "e-arrow" else s
         if 44 < y < GAME_H - 6:
             im.alpha_composite(spr, (int(x - spr.size[0] / 2), int(y - spr.size[1] / 2)))
+    eb = rot(e_beam(160), 20)
+    im.alpha_composite(eb, (360 - eb.size[0] // 2, 300 - eb.size[1] // 2))
     w = e_wave(30)
     im.alpha_composite(w, (520 - w.size[0] // 2, 250 - w.size[1] // 2))
     pl = char("speler")
@@ -406,11 +418,16 @@ def main():
         save(im, S / "sprites" / f"{key}.png")
         enemy.append((key, label, im))
     save(e_zone(), S / "sprites" / "e-zone.png")
+    save(e_beam(), S / "sprites" / "e-beam.png")
     shown = [(k, lab, it, mouse_with_trail() if k == "mouse" else im) for k, lab, it, im in sprites]
     save(sheet(shown, enemy), S / "sheet.png")
     st = stress(sprites, enemy)
     save(st.resize((GAME_W * 2, GAME_H * 2), Image.Resampling.NEAREST), S / "checks" / "stress-150.png")
     save(checks(st.resize((GAME_W * 4, GAME_H * 4), Image.Resampling.NEAREST), "a"), S / "checks" / "stress-150-checks.jpg")
+    # the hardest case: one build, the brightest skin (paper tickets), fired from the player outward
+    tk = stress(sprites, enemy, order=("default",) * 6, r_min=8, seed=7)
+    save(tk.resize((GAME_W * 2, GAME_H * 2), Image.Resampling.NEAREST), S / "checks" / "tickets-150.png")
+    save(checks(tk.resize((GAME_W * 4, GAME_H * 4), Image.Resampling.NEAREST), "a"), S / "checks" / "tickets-150-checks.jpg")
     mk = stress(sprites, enemy, bg=mock_room(), cast=False)
     save(mk.resize((GAME_W * 2, GAME_H * 2), Image.Resampling.NEAREST), S / "checks" / "on-mock-150.png")
     save(checks(mk.resize((GAME_W * 4, GAME_H * 4), Image.Resampling.NEAREST), "a"), S / "checks" / "on-mock-150-checks.jpg")

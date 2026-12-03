@@ -50,7 +50,8 @@ done_means:
   - {item: "Style guide for Theme B drafted (palette, readability rules, characters per floor, UI, typography, don'ts, prompt rules); Mark approves it with the style frames", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/style-guide-b.md"}
   - {item: "Style frames for Theme B (the Helpdesk) in three directions, ready for Mark's choice", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/art/style-frames/README.md"}
   - {item: "Style frames for Theme B approved by Mark: one direction chosen out of three (or a mix): direction A, pixel art, with item-driven object projectiles (Mark's mail of 3 Dec 2026)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/style-guide-b.md"}
-  - {item: "Production references in direction A: model sheets for the player and the first four enemies, and the projectile sprites with the item-to-skin rule, checked for readability with about 150 shots", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/art/projectiles/README.md"}
+  - {item: "Production references in direction A made and checked: model sheets for the player and the first four enemies, and the projectile sprites with the item-to-skin rule, readability-checked with about 150 shots", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/art/projectiles/README.md"}
+  - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
   phase: "Voorwerk: gereedschap, repo en de stijl (pixel art gekozen)"

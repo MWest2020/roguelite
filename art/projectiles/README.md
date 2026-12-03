@@ -9,11 +9,13 @@ are in `docs/explanation/style-guide-b.md` §3 and §4.
 - `sprites/`: the sprites at gameplay size (640x360 game pixels), transparent PNG, pointing right.
   Player: `default` (ticket), `mouse` plus `trail-cable`, `keyboard`, `phone`, `pencil` (Mulder),
   `beam` (laser, the engine stretches the body). Enemy: `e-circle`, `e-diamond`, `e-arrow`,
-  `e-star`, `e-wave`, `e-zone`.
+  `e-star`, `e-wave`, `e-zone`, `e-beam` (enemy laser).
 - `checks/stress-150.png`: about 150 player shots (all six skins, one sector each; in a run a
   build has one skin) and 60 enemy shots around the player, in the empty test room with the
   four enemies and the player from `art/model-sheets/` at gameplay size; shown at 2x.
-  `checks/on-mock-150.png`: the same load on the approved gameplay mock of the style frames (its
+  `checks/tickets-150.png`: the hardest case, one build with the brightest skin (150 paper
+  tickets) fired from the player outward, from 8 game pixels off the hitbox, plus the enemy laser
+  next to the player's white beams. `checks/on-mock-150.png`: the same load on the approved gameplay mock of the style frames (its
   old hollow enemy shots are still baked in, which shows the difference). `*-checks.jpg`:
   greyscale, deuteranopia and protanopia simulations of each.
 - `raw/`: the two generated images; `provenance.yml`: tool, prompt and date (2 generations).
@@ -38,8 +40,12 @@ sprite on the 640x360 grid. That is also how production makes small sprites (sty
 - **Player shots compete more in greyscale than in colour**: paper and beige objects are light, so
   in greyscale they are as bright as the enemy shots' cores. What separates them there is the
   edge (light rim against a dark outline) and the form (object against simple shape), plus the
-  75 % opacity. It holds in these checks; the M2 engine test at 600 shots decides whether the
-  player shots need to go down to 60 % or darker.
+  75 % opacity. It holds in these checks, also in `tickets-150` right around the hitbox (the
+  tightest case: tickets and enemy shots overlap there, and the enemy shots still stand out by
+  their dark ring); the M2 engine test at 600 shots decides whether the paper ticket gets a darker
+  shade or the player shots go down to 60 %.
+- The enemy laser (magenta, white core, ink edges) and the player's beam (white, light-cyan edge)
+  do not look alike in any of the three renders.
 - The mouse's cable trail makes that sector the busiest; trails stay at one per projectile (rule
   4 of §4.3).
 - These are composed mocks, not engine screenshots; the rotations use the same up-rotate-down
