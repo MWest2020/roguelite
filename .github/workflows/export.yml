@@ -1,0 +1,136 @@
+# Playtest builds (docs/how-to/playtest.md): exports Windows x86_64, Linux x86_64 and Web with
+# the official Godot export templates, version from .godot-version, binary and templates checked
+# against the release's SHA512-SUMS.txt. Runs by hand (workflow_dispatch), on a tag `playtest-*`
+# (which also makes a GitHub release on this private repo with the three zips) and on pull
+# requests that change the export setup.
+# The Web build ships index.wasm gzipped (Cloudflare Pages takes files up to 25 MiB; the page's
+# head shim unpacks it, export_presets.cfg). Deploying it to the Access-protected Pages project is
+# done from the agent host with tools/export/deploy-web.sh, so no Cloudflare token lives in GitHub.
+name: export
+on:
+  workflow_dispatch:
+  push:
+    tags: ['playtest-*']
+  pull_request:
+    paths:
+      - export_presets.cfg
+      - project.godot
+      - .godot-version
+      - .github/workflows/export.yml
+      - tools/export/**
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: read Godot version
+        run: |
+          v="$(cat .godot-version)"
+          echo "GODOT_VERSION=$v" >> "$GITHUB_ENV"
+          echo "TEMPLATES_DIR=$HOME/.local/share/godot/export_templates/${v/-/.}" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        id: godot-cache
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
+      - name: install Godot (checksum verified)
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
+          zip="Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          tmp="$(mktemp -d)"
+          curl -fsSL -o "$tmp/$zip" "$base/$zip"
+          curl -fsSL -o "$tmp/SHA512-SUMS.txt" "$base/SHA512-SUMS.txt"
+          (cd "$tmp" && grep " ${zip}\$" SHA512-SUMS.txt | sha512sum -c -)
+          mkdir -p ~/godot
+          unzip -q "$tmp/$zip" -d ~/godot
+      - uses: actions/cache@v4
+        id: templates-cache
+        with:
+          path: ${{ env.TEMPLATES_DIR }}
+          key: godot-templates-${{ env.GODOT_VERSION }}-linux-windows-web
+      - name: install export templates (checksum verified; Linux, Windows and Web only)
+        if: steps.templates-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
+          tpz="Godot_v${GODOT_VERSION}_export_templates.tpz"
+          tmp="$(mktemp -d)"
+          curl -fsSL -o "$tmp/$tpz" "$base/$tpz"
+          curl -fsSL -o "$tmp/SHA512-SUMS.txt" "$base/SHA512-SUMS.txt"
+          (cd "$tmp" && grep " ${tpz}\$" SHA512-SUMS.txt | sha512sum -c -)
+          mkdir -p "$TEMPLATES_DIR"
+          unzip -q -j "$tmp/$tpz" 'templates/version.txt' 'templates/linux_*.x86_64' \
+            'templates/windows_*_x86_64*' 'templates/web_*' -d "$TEMPLATES_DIR"
+          rm -f "$tmp/$tpz"
+          ls -la "$TEMPLATES_DIR"
+      - name: put Godot on PATH
+        run: |
+          mkdir -p ~/bin
+          ln -sf ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64 ~/bin/godot
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: import project
+        run: timeout 300 godot --headless --path . --import
+      - name: export Windows, Linux and Web
+        run: |
+          set -euo pipefail
+          mkdir -p build/windows build/linux build/web
+          timeout 300 godot --headless --path . --export-release Windows build/windows/roguelite.exe
+          timeout 300 godot --headless --path . --export-release Linux build/linux/roguelite.x86_64
+          timeout 300 godot --headless --path . --export-release Web build/web/index.html
+          test -s build/windows/roguelite.exe
+          test -s build/linux/roguelite.x86_64
+          test -s build/web/index.wasm
+          gzip -9 build/web/index.wasm
+          # Without a 404.html Pages serves index.html for a missing file (single-page mode), so a
+          # missing index.wasm.gz would look like a gzip error instead of a 404.
+          echo 'Not found' > build/web/404.html
+          ls -la build/*
+      - name: smoke test the Linux export (theme data loads, no script errors)
+        run: |
+          set -o pipefail
+          # --bot: the bot plays (a human run waits for the first input and would not step).
+          timeout 120 ./build/linux/roguelite.x86_64 --headless --quit-after 300 -- --bot --god 2>&1 | tee smoke.log
+          ! grep -E 'SCRIPT ERROR|theme data:|not found' smoke.log
+      - name: name the builds
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then label="${GITHUB_REF_NAME}"; else label="$(git rev-parse --short HEAD)"; fi
+          echo "LABEL=$label" >> "$GITHUB_ENV"
+          echo "$label" > build/web/version.txt
+          mkdir -p dist
+          (cd build/windows && zip -q -9 "../../dist/roguelite-${label}-windows-x86_64.zip" roguelite.exe)
+          (cd build/linux && chmod +x roguelite.x86_64 && zip -q -9 "../../dist/roguelite-${label}-linux-x86_64.zip" roguelite.x86_64)
+          (cd build/web && zip -q -9 -r "../../dist/roguelite-${label}-web.zip" .)
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: roguelite-windows-x86_64
+          path: build/windows/roguelite.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: roguelite-linux-x86_64
+          path: build/linux/roguelite.x86_64
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: roguelite-web
+          path: build/web/
+          if-no-files-found: error
+      - name: release (tags only; private repo, so the assets need a signed-in GitHub account)
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/*.zip --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/*.zip --prerelease --title "Playtest $GITHUB_REF_NAME" \
+              --notes "Playtest build of $(git rev-parse --short HEAD). How to play: docs/how-to/playtest.md"
+          fi

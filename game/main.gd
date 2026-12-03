@@ -54,6 +54,9 @@ var _trail_on := false
 var _loot_given := false
 var _dead_time := 0.0
 var _seed := ""
+## A human run waits for the first key, click or pad button (a browser tab starts before the
+## player looks at it); the bot, tests and screenshots start at once.
+var _started := false
 
 
 func _ready() -> void:
@@ -71,10 +74,12 @@ func _ready() -> void:
 		pal[key] = Color(pack.meta["palette"][key])
 	_build_nodes()
 	_prebuild_atlases()
+	_started = config.get("bot", false)
 	_seed = config.get("seed", RngStreams.code_from_entropy(Time.get_ticks_usec()))
 	_new_run(_seed)
 	if config.has("screenshot"):
 		_hud.hide_hint()
+	_hud.waiting = not _started
 	if not pack.errors.is_empty():
 		_hud.toast(tr("UI_THEME_ERRORS") % pack.errors.size())
 
@@ -234,6 +239,9 @@ func _apply_look() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if not _started:
+		_render()
+		return
 	var move := Vector2.ZERO
 	var aim := -1
 	if config.get("bot", false):
@@ -284,6 +292,20 @@ func _grant_item() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not _started and _is_start(event):
+		_started = true
+		_hud.waiting = false
+		# The first input only starts the run, except the harmless F3 and F11 (F11 is how to
+		# leave full screen, so it must work on the first press).
+		if not (event is InputEventKey and event.keycode in [KEY_F3, KEY_F11]):
+			return
+	if event is InputEventJoypadButton and event.pressed:
+		match event.button_index:
+			JOY_BUTTON_START:
+				_seed = RngStreams.code_from_entropy(Time.get_ticks_usec())
+				_new_run(_seed)
+			JOY_BUTTON_Y:
+				_grant_item()
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_I:
@@ -296,6 +318,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_F11:
 				var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
+## Any key, mouse button, pad button or a stick pushed past half way starts the run.
+static func _is_start(event: InputEvent) -> bool:
+	if event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton:
+		return event.pressed
+	if event is InputEventJoypadMotion:
+		return absf(event.axis_value) > 0.5
+	return false
 
 
 func _read_aim() -> int:

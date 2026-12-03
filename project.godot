@@ -18,6 +18,8 @@ window/size/viewport_height=270
 window/size/window_width_override=1920
 window/size/window_height_override=1080
 window/size/mode=3
+; A browser only allows full screen after a click (F11 in the game, or the browser's own).
+window/size/mode.web=0
 window/stretch/mode="viewport"
 window/stretch/scale_mode="integer"
 

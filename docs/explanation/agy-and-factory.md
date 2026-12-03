@@ -135,8 +135,10 @@ go through the factory review unless Mark asks to see them.
 - Godot 4.7.2-stable (official Linux x86_64 build, SHA512 checked against the release's
   `SHA512-SUMS.txt`) at `~/.local/opt/godot/`, linked as `~/.local/bin/godot`;
   `godot --headless --version` prints `4.7.2.stable.official.ed1daf0bf`.
-- Export templates are not installed: the official set is 1.3 GB. They are needed only for
-  exports (M2 onward); the CI can fetch them then.
+- Export templates 4.7.2-stable (official `.tpz`, SHA512 checked, 3 December 2026): only the
+  Linux x86_64, Windows x86_64 and Web templates are kept, 433 MB of the 1.3 GB set, in
+  `~/.local/share/godot/export_templates/4.7.2.stable/`. CI fetches its own copy
+  (`.github/workflows/export.yml`); how to export and play: `docs/how-to/playtest.md`.
 - The host is shared (4 CPU, 10 GB): image generation runs remotely at Google, so it costs the
   host almost nothing; Godot rendering and screenshots run in CI, not here.
 
