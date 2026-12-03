@@ -2,8 +2,9 @@
 
 Proposal, 2 December 2026. Status (3 December 2026): agy is signed in with Mark's Google AI Ultra
 subscription (see the sign-in table); the style guide (`docs/explanation/style-guide-b.md`) and
-three style-frame directions (`art/style-frames/`) are made and wait for Mark's choice. No art
-production starts before that choice.
+three style-frame directions (`art/style-frames/`) are made, and Mark chose direction A, crisp
+pixel art, on 3 December 2026. The model sheets (`art/model-sheets/`) and the projectile sprites
+(`art/projectiles/`) are the first production references.
 
 Mark asked for two things with this spec: work *with* Google's agent CLI (agy), and art that is
 visibly better than in our earlier projects ("zou beter moeten zijn"). Our earlier games were
