@@ -17,6 +17,8 @@ var dust_frames: Array[Texture2D] = []
 ## True while the build carries an item tagged fx:dust: its explosions are dust clouds.
 var dust_on := false
 var _dust: Array = []
+## SNORT's zaps: [from, to, seconds left].
+var _zaps: Array = []
 const DUST_LIFE := 0.3
 
 
@@ -37,6 +39,8 @@ func ingest() -> void:
 				_dust.append([ev[0], DUST_LIFE, DUST_LIFE])
 		elif _rings.size() < 40:
 			_rings.append([ev[0], ev[1], 0.18])
+	for z in sim.ev_zaps:
+		_zaps.append([z[0], z[1], 0.12])
 	for c in sim.ev_broken:
 		_dust.append([c, DUST_LIFE * 1.6, DUST_LIFE * 1.6])
 		for k in PUFF * 3:
@@ -66,6 +70,12 @@ func advance(dt: float) -> void:
 		if d[1] > 0.0:
 			keep_d.append(d)
 	_dust = keep_d
+	var keep_z := []
+	for z in _zaps:
+		z[2] -= dt
+		if z[2] > 0.0:
+			keep_z.append(z)
+	_zaps = keep_z
 	queue_redraw()
 
 
@@ -75,6 +85,8 @@ func _draw() -> void:
 		var c := ring_c
 		c.a = 0.35 * r[2] / 0.18
 		draw_arc(GameView.to_screen(r[0]), r[1] * GameView.SCALE, 0.0, TAU, 24, c, 1.0)
+	for z in _zaps:
+		draw_line(GameView.to_screen(z[0]), GameView.to_screen(z[1]) + Vector2(0, -12), pal["firewall"], 1.0)
 	for d in (_dust if not dust_frames.is_empty() else []):
 		var f: int = clampi(int((1.0 - d[1] / d[2]) * dust_frames.size()), 0, dust_frames.size() - 1)
 		var t := dust_frames[f]

@@ -49,8 +49,8 @@ CHARS = [
     ("de-stagiair", "ms2-stagiair", 38, ["teal"]),
     ("boss-manager", "ms2-boss-manager", 60, ["teal"]),
     ("boss-hr", "ms2-boss-hr", 58, ["teal"]),
-    ("snort", "ms2-snort", 16, []),
-    ("snorkast", "ms2-snorkast", 20, []),
+    ("snort", "ms2-snort", 22, []),
+    ("snorkast", "ms2-snorkast", 24, []),
 ]
 
 # Hand edits after the reduction: (x, y, colour) in sprite pixels (outline included, before the

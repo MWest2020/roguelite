@@ -60,6 +60,8 @@ var _fx: Node2D
 var _eshot_layers: Array[ProjectileLayer] = []
 var _eshot_orient: Array[String] = []
 var _player: Sprite2D
+## Familiars (v0.3 start), drawn y-sorted with the characters; frames bob on the tick.
+var _familiar_sprites: Array[Sprite2D] = []
 var _player_last := Vector2.ZERO
 var _player_walk := 0.0
 var _hitbox: Node2D
@@ -230,6 +232,12 @@ func _build_nodes() -> void:
 		add_child(layer)
 		_eshot_layers.append(layer)
 		_eshot_orient.append(orient)
+	for k in CoreSim.MAX_FAMILIARS:
+		var fs := Sprite2D.new()
+		fs.centered = false
+		fs.visible = false
+		_enemy_root.add_child(fs)
+		_familiar_sprites.append(fs)
 	_player = Sprite2D.new()
 	_player.texture = pack.texture(pack.meta["player"]["sprite"])
 	_player.hframes = int(pack.meta["player"].get("frames", 1))
@@ -746,6 +754,23 @@ func _render(stepped := true) -> void:
 		_eshot_layers[sh].put(GameView.to_screen(es.pos[i]), frame)
 	for layer in _eshot_layers:
 		layer.finish()
+	for k in _familiar_sprites.size():
+		var fs := _familiar_sprites[k]
+		if k >= sim.familiars.size():
+			fs.visible = false
+			continue
+		var it: ItemDef = sim.familiars[k][0]
+		var tex := pack.texture(it.familiar.get("sprite", ""))
+		if tex == null:
+			fs.visible = false
+			continue
+		if fs.texture != tex:
+			fs.texture = tex
+			fs.hframes = 4
+			fs.offset = Vector2(-tex.get_width() / 8.0, -tex.get_height()).floor()
+		fs.visible = true
+		fs.position = GameView.to_screen(sim.familiars[k][1]) + Vector2(0, 8)
+		fs.frame = (sim.tick / WALK_TICKS + k) % 4
 	_player.position = GameView.to_screen(sim.player_pos) + Vector2(0, PLAYER_FEET)
 	var moved := sim.player_pos - _player_last
 	_player_last = sim.player_pos

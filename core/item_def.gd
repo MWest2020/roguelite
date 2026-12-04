@@ -17,6 +17,8 @@ extends Resource
 @export var visual: Dictionary
 ## Active items (type "active"): {effect, seconds, charges}; empty otherwise.
 @export var active: Dictionary
+## Familiars (type "familiar"): {kind, interval, damageMult, sprite}; empty otherwise.
+@export var familiar: Dictionary
 @export var unlock: String
 
 
@@ -36,6 +38,8 @@ static func from_dict(d: Dictionary) -> ItemDef:
 	item.visual = d.get("visual", {})
 	var a = d.get("active", {})
 	item.active = a if a is Dictionary else {}
+	var f = d.get("familiar", {})
+	item.familiar = f if f is Dictionary else {}
 	item.unlock = d.get("unlock", "default")
 	return item
 

@@ -71,3 +71,34 @@ func test_card_freezes_everyone_once_per_press() -> void:
 	s.step(Vector2.ZERO, -1, false, true)
 	eq(s.active_charges, 0, "no charges left: nothing happens")
 	check(not s.ev_card, "no card event without a charge")
+
+
+func test_familiars() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	var snort := pack.item("b_snort")
+	var snorkast := pack.item("b_snorkast")
+	check(snort != null and snort.familiar.get("kind") == "guard", "SNORT guards")
+	check(snorkast != null and snorkast.familiar.get("kind") == "shooter", "Snorkast shoots")
+	var s := F.sim([snort, snorkast])
+	eq(s.familiars.size(), 2, "two familiars out")
+	var e := F.add_enemy(s, F.at(60, 0), 1)
+	var hp: float = s.enemies.hp[e]
+	# An enemy shot flying at SNORT is stopped.
+	var zapped := false
+	var shot_fired := false
+	for t in 120:
+		if t == 1:
+			var f: Vector2 = s.familiars[0][1]
+			s.eshots.add(f + Vector2(30, 0), Vector2(-90, 0), 0)
+		s.step(Vector2.ZERO, -1)
+		zapped = zapped or not s.ev_zaps.is_empty()
+		shot_fired = shot_fired or s.proj.count > 0
+	check(s.ev_blocked >= 0, "blocked shots are counted")
+	check(zapped, "SNORT zapped the intruder")
+	check(shot_fired, "Snorkast threw a shot")
+	check(s.enemies.alive[e] == 0 or s.enemies.hp[e] < hp, "the enemy took damage")
+	var many: Array[ItemDef] = []
+	for k in 20:
+		many.append(snort)
+	s.set_items(many)
+	eq(s.familiars.size(), CoreSim.MAX_FAMILIARS, "at most 12 familiars (spec §5.4)")

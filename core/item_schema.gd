@@ -12,8 +12,11 @@ const RENDER_MODES: Array[String] = ["bullet", "laser", "wave", "boomerang", "or
 const ORIENTS: Array[String] = ["velocity", "spin", "tumble", "fixed"]
 const TOP_KEYS: Array[String] = [
 	"id", "theme", "name", "flavor", "type", "quality", "pools", "tags", "stats", "modules", "visual", "unlock",
-	"active",
+	"active", "familiar",
 ]
+## v0.3 start familiars: how a familiar item behaves. guard: orbits the player, stops enemy shots
+## and zaps the nearest intruder; shooter: follows the player and throws the player's shots.
+const FAMILIAR_KINDS: Array[String] = ["guard", "shooter"]
 ## v0.2/v0.3 active items (the card button): what pressing it does. The Core knows these effects.
 const ACTIVE_EFFECTS: Array[String] = ["freeze_enemies"]
 const REQUIRED: Array[String] = ["id", "theme", "name", "flavor", "type", "quality", "pools", "tags"]
@@ -95,6 +98,18 @@ static func validate(d, ctx: Dictionary = {}) -> Array[String]:
 			e.append("%s: active.charges must be 1-12" % where)
 		if d.get("type", "") != "active":
 			e.append("%s: only an item of type active has an active effect" % where)
+	if d.has("familiar"):
+		var f = d["familiar"]
+		if not f is Dictionary or f.get("kind", "") not in FAMILIAR_KINDS:
+			e.append("%s: familiar.kind must be one of %s" % [where, FAMILIAR_KINDS])
+		elif float(f.get("interval", 1.0)) < 0.2 or float(f.get("interval", 1.0)) > 10.0:
+			e.append("%s: familiar.interval must be 0.2-10 s" % where)
+		elif float(f.get("damageMult", 1.0)) < 0.0 or float(f.get("damageMult", 1.0)) > 10.0:
+			e.append("%s: familiar.damageMult must be 0-10" % where)
+		elif f.has("sprite"):
+			_check_png(f["sprite"], "familiar.sprite", where, ctx, e)
+		if d.get("type", "") != "familiar":
+			e.append("%s: only an item of type familiar has a familiar" % where)
 	return e
 
 
