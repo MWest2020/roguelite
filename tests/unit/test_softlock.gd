@@ -14,8 +14,9 @@ extends TestCase
 const FUZZ_CASES := [2123, 2251, 4757, 4869, 6269, 6574, 6827, 9533]
 ## The seeds the night run printed for those cases (case_for must still give them).
 const FUZZ_SEEDS := ["ZKKHQ5GY", "2J4K2NV9", "PNKY6EUG", "MFP76KRN", "U7V9AGCU", "UZHEMMVE", "83QUQTKN", "7WVXQWM8"]
-## Bodies of the pinned enemies (8, 9) and of today's Theme B (13-16), and the player (6).
-const RADII := [6.0, 8.0, 9.0, 13.0, 16.0]
+## Bodies of the pinned enemies (8, 9), of today's Theme B (13-16), the largest the Core allows
+## (EnemyPool.MAX_RADIUS, above the navigation clearance) and the player (6).
+const RADII := [6.0, 8.0, 9.0, 13.0, 16.0, EnemyPool.MAX_RADIUS]
 
 
 func _room(rects: Array) -> RoomLayout:
@@ -54,6 +55,11 @@ func test_body_pushed_into_a_wall_desk_stays_in_the_room() -> void:
 	# The exact state of case 2123: knocked up from just below the desk.
 	var hit := room.resolve_circle(Vector2(372.5, 100.0) + Vector2.UP * 30.0, 8.0, false)
 	check(hit.y > 92.0 and _fits(room, hit, 8.0), "knockback into the desk leaves below it, got %s" % hit)
+	# A 33-unit gap between a wall desk and furniture below it: too narrow for the largest body
+	# (36), wide enough that the navigation grid calls the cell in it open.
+	var gap := _room([[320, 68, 72, 24], [320, 125, 72, 24]])
+	var big := gap.resolve_circle(Vector2(348, 108), EnemyPool.MAX_RADIUS, false)
+	check(_fits(gap, big, EnemyPool.MAX_RADIUS), "the largest body in a 33-unit gap moves to where it fits, got %s" % big)
 
 
 func test_resolve_circle_always_gives_a_spot_the_body_fits() -> void:
@@ -72,6 +78,50 @@ func test_resolve_circle_always_gives_a_spot_the_body_fits() -> void:
 			if not check(_fits(room, got, r), "room %d: radius %.0f from %s ends at %s, overlapping a wall or obstacle" % [k, r, c, got]):
 				return
 			check(room.resolve_circle(got, r, false).distance_to(got) < 0.001, "room %d: a spot that fits stays put (%s)" % [k, got])
+
+
+func test_walking_into_a_desk_corner_slides_without_a_jump() -> void:
+	# Desks the generator really places: 8 units from the left wall (x 32) and 24 from it (x 48),
+	# and two desks 24 units apart. A body walking along the wall or into the notch settles next to
+	# where it was (a few units), never jumps to a navigation cell.
+	var room := _room([[32, 68, 48, 24], [200, 68, 48, 24], [272, 68, 48, 24], [600, 492, 48, 24]])
+	var walks := [
+		[Vector2(30, 98), Vector2.UP, 6.0], [Vector2(40, 110), Vector2.UP, 16.0],
+		[Vector2(37, 110), Vector2.UP, 13.0], [Vector2(260, 110), Vector2.UP, 13.0],
+		[Vector2(254, 106), Vector2(0.5, -1).normalized(), 9.0], [Vector2(930 - 300, 470), Vector2.DOWN, 6.0],
+	]
+	for w in walks:
+		var r: float = w[2]
+		var p := room.resolve_circle(w[0], r, false)
+		for step in 40:
+			var want: Vector2 = p + w[1] * 2.0
+			var got := room.resolve_circle(want, r, false)
+			if not check(_fits(room, got, r), "radius %.0f walking %s: %s does not fit" % [r, w[1], got]):
+				return
+			if not check(got.distance_to(want) <= 4.0, "radius %.0f walking %s: from %s to %s, a jump of %.1f" % [r, w[1], p, got, got.distance_to(want)]):
+				return
+			p = got
+		check(room.resolve_circle(p, r, false).distance_to(p) < 0.001, "radius %.0f: the resting spot %s stays put" % [r, p])
+
+
+func test_small_steps_never_jump() -> void:
+	# From spots that fit, a step of up to 4 units (more than a tick of walking) in any direction
+	# ends within twice the step of where it aimed, in rooms as the game builds them.
+	var templates := ThemePack.open("b_helpdesk").room_templates
+	for k in 30:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = RngStreams.stream_seed("STEP%04d" % k, "layout")
+		var room := RoomLayout.generate(rng, k, 4, [1], templates if k % 3 != 0 else [])
+		var pts := RandomNumberGenerator.new()
+		pts.seed = 1000 + k
+		for n in 400:
+			var r: float = RADII[n % RADII.size()]
+			var p := room.resolve_circle(Vector2(pts.randf_range(0.0, 960.0), pts.randf_range(0.0, 540.0)), r, false)
+			var stepv := Vector2.RIGHT.rotated(pts.randf_range(0.0, TAU)) * pts.randf_range(0.5, 4.0)
+			var got := room.resolve_circle(p + stepv, r, false)
+			if not check(_fits(room, got, r) and got.distance_to(p + stepv) <= 2.0 * stepv.length() + 0.05,
+					"room %d radius %.0f: step %s from %s ends at %s" % [k, r, stepv, p, got]):
+				return
 
 
 func test_knockback_never_pins_an_enemy_in_the_wall() -> void:
