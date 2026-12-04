@@ -1,0 +1,25 @@
+{
+  "id": "b_lauwe_filterkoffie",
+  "theme": "B",
+  "name": "ITEM_B_LAUWE_FILTERKOFFIE_NAME",
+  "flavor": "ITEM_B_LAUWE_FILTERKOFFIE_FLAVOR",
+  "type": "passive",
+  "quality": 1,
+  "pools": [
+    "chest"
+  ],
+  "tags": [
+    "passive",
+    "stats",
+    "tradeoff"
+  ],
+  "stats": {
+    "moveSpeed": {
+      "mult": 1.25
+    },
+    "range": {
+      "mult": 0.85
+    }
+  },
+  "unlock": "default"
+}

@@ -53,7 +53,7 @@ func test_fixed_seeds_match_goldens() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	var got := {}
 	for code in seed_codes():
-		got[code] = layout_and_loot(code, pack.items, pack.enemies.size(), pack.room_templates)
+		got[code] = layout_and_loot(code, pack.items, pack.ordinary_enemy_types(), pack.room_templates)
 	if has_flag("update-golden"):
 		var f := FileAccess.open(GOLDEN, FileAccess.WRITE)
 		f.store_string(JSON.stringify(got, "  ", true) + "\n")
@@ -78,7 +78,7 @@ func test_fixed_seeds_match_goldens() -> void:
 func test_same_seed_twice_identical() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	for code in seed_codes():
-		eq(layout_and_loot(code, pack.items, pack.enemies.size(), pack.room_templates), layout_and_loot(code, pack.items, pack.enemies.size(), pack.room_templates), "seed %s twice" % code)
+		eq(layout_and_loot(code, pack.items, pack.ordinary_enemy_types(), pack.room_templates), layout_and_loot(code, pack.items, pack.ordinary_enemy_types(), pack.room_templates), "seed %s twice" % code)
 
 
 ## Spec §3: "zodat de loot niet verandert als je anders speelt". Fighting draws from the combat
@@ -93,7 +93,7 @@ func test_loot_independent_of_play() -> void:
 			bot.decide(played)
 			played.step(bot.move, bot.aim)
 		var fresh := RngStreams.new(code)
-		RoomLayout.generate(fresh.layout, 0, pack.enemies.size(), [5, 6], pack.room_templates)
+		RoomLayout.generate(fresh.layout, 0, pack.ordinary_enemy_types(), [5, 6], pack.room_templates)
 		for k in 5:
 			eq(played.rng.loot.randi(), fresh.loot.randi(), "seed %s loot draw %d after 15 s of combat" % [code, k])
 		check(played.rng.combat.state != fresh.combat.state, "seed %s: combat did draw" % code)

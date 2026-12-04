@@ -1,5 +1,5 @@
 {
- "_doc": "M1 placeholder enemies (Mark's mail of 3 Dec 2026: the enemies are mostly zombie-like, they walk at you): the four characters of the approved model sheets, all chasers with contact damage. Speeds are world units per second (raised about 40 % in the tempo pass of 4 Dec 2026, docs/reference/tuning.md) and radii world units (the room is 960x540 units, drawn at 2 units per game pixel, GameView); a radius covers the sprite's body. `frames`: walk-cycle frames side by side in the sprite. `attacks`: ids from the `attacks` table below; the Core fires the first one (EnemyPool). Every list is empty for now (Mark's mail of 4 Dec 2026: enemies do not shoot at first, the attacks are designed per enemy type). M2 gives them their real behaviours (spec §9) and the M2+ abilities of style guide §5.1. `hurtbox` (v0.2, Mark's playtest of 4 Dec 2026: bigger hitboxes): what the player's shots hit, a vertical capsule from `up` units above the body centre to `down` below it with half-width `radius`, covering the sprite from head to feet; `radius` stays the body that walks the room.",
+ "_doc": "M1 placeholder enemies (Mark's mail of 3 Dec 2026: the enemies are mostly zombie-like, they walk at you): the four characters of the approved model sheets, all chasers with contact damage. Speeds are world units per second (raised about 40 % in the tempo pass of 4 Dec 2026, docs/reference/tuning.md) and radii world units (the room is 960x540 units, drawn at 2 units per game pixel, GameView); a radius covers the sprite's body. `frames`: walk-cycle frames side by side in the sprite. `attacks`: ids from the `attacks` table below; the Core fires the first one (EnemyPool). Every list is empty for now (Mark's mail of 4 Dec 2026: enemies do not shoot at first, the attacks are designed per enemy type). M2 gives them their real behaviours (spec §9) and the M2+ abilities of style guide §5.1. `hurtbox` (v0.2, Mark's playtest of 4 Dec 2026: bigger hitboxes): what the player's shots hit, a vertical capsule from `up` units above the body centre to `down` below it with half-width `radius`, covering the sprite from head to feet; `radius` stays the body that walks the room. v0.2: `boss` marks a floor boss (bosses come last in the list: FloorMap draws ordinary waves from the types before them); a boss runs all its attacks, each on its own cooldown; kind `summon` calls `count` enemies of type `enemy` (at most `max` alive).",
  "attacks": {
   "_doc": "Designed enemy attacks, kept ready but unused until the per-type design (style guide §5.1). Fields are the Core's (EnemyPool): kind shot, shape (Core shape id, drawn by theme.json enemyShots), interval s, speed units/s, count, spread degrees. To enable one, put its id in an enemy's `attacks`. Speeds are from before the tempo pass; retune them with the type.",
   "bad_ticket": {
@@ -18,6 +18,43 @@
    "speed": 95,
    "count": 3,
    "spread": 24
+  },
+  "memo_fan": {
+   "_doc": "De Manager (v0.2 boss): a fan of five memos, 'can I see that?'",
+   "kind": "shot",
+   "shape": "diamond",
+   "interval": 2.4,
+   "speed": 120,
+   "count": 5,
+   "spread": 60
+  },
+  "memo_ring": {
+   "_doc": "De Manager: a ring of twelve reply-all circles",
+   "kind": "shot",
+   "shape": "circle",
+   "interval": 4.6,
+   "delay": 2.0,
+   "speed": 85,
+   "count": 12,
+   "spread": 330
+  },
+  "form_burst": {
+   "_doc": "De Dame van HR (v0.2 boss): three forms in a narrow fan",
+   "kind": "shot",
+   "shape": "diamond",
+   "interval": 1.9,
+   "speed": 125,
+   "count": 3,
+   "spread": 28
+  },
+  "mandatory_training": {
+   "_doc": "De Dame van HR: two interns join her mandatory training (at most four at a time)",
+   "kind": "summon",
+   "enemy": "de_stagiair",
+   "interval": 6.0,
+   "delay": 3.0,
+   "count": 2,
+   "max": 4
   }
  },
  "enemies": [
@@ -88,6 +125,48 @@
     "up": 34,
     "down": 16
    }
+  },
+  {
+   "id": "boss_manager",
+   "name": "ENEMY_BOSS_MANAGER",
+   "sprite": "characters/boss-manager.png",
+   "boss": true,
+   "behaviour": "chase",
+   "hp": 240,
+   "speed": 40,
+   "radius": 18,
+   "hurtbox": {
+    "radius": 30,
+    "up": 56,
+    "down": 18
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "memo_fan",
+    "memo_ring"
+   ],
+   "frames": 4
+  },
+  {
+   "id": "boss_hr",
+   "name": "ENEMY_BOSS_HR",
+   "sprite": "characters/boss-hr.png",
+   "boss": true,
+   "behaviour": "chase",
+   "hp": 220,
+   "speed": 36,
+   "radius": 18,
+   "hurtbox": {
+    "radius": 28,
+    "up": 54,
+    "down": 18
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "form_burst",
+    "mandatory_training"
+   ],
+   "frames": 4
   }
  ]
 }

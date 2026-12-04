@@ -16,3 +16,16 @@ UI_SCHEME_MOUSE,WASD/arrows move + mouse aims and shoots,WASD/pijltjes lopen + m
 UI_SCHEME_CLASSIC,WASD moves + arrows shoot (classic),WASD lopen + pijltjes schieten (klassiek)
 "UI_OPTIONS_KEYS","UP/DOWN, 1/2 OR CLICK: CHOOSE   ENTER, ESC OR O: BACK","OMHOOG/OMLAAG, 1/2 OF KLIK: KIEZEN   ENTER, ESC OF O: TERUG"
 UI_VERSION,v%s,v%s
+UI_FLOOR,Floor %d,Verdieping %d
+UI_ROOM_OF,Room %d/%d,Kamer %d/%d
+UI_PICK_ONE,Pick one weapon: the others vanish,Kies één wapen: de rest verdwijnt
+UI_PICKUP_HEAL,Uptime restored,Uptime hersteld
+UI_PICKUP_SHIELD,Firewall up,Firewall erbij
+UI_NEW_WEAPON,Weapon: %s,Wapen: %s
+UI_NEW_PASSIVE,In the box: %s,In de doos: %s
+UI_USE_READ,E/SPACE: READ,E/SPATIE: LEZEN
+UI_USE_OPEN,E/SPACE: OPEN,E/SPATIE: OPENEN
+UI_TERMINAL_TITLE,TERMINAL,TERMINAL
+UI_LIFT,Up to the next floor,Naar de volgende verdieping
+UI_NEXT_FLOOR,Floor %d. The AI is waiting.,Verdieping %d. De AI wacht.
+UI_BOSS_DOWN,%s is freed! Pick a weapon and take the stairs.,%s is bevrijd! Kies een wapen en neem de trap.

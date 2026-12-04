@@ -56,9 +56,16 @@ func _load_enemies() -> void:
 		var resolved: Array = []
 		for attack_id in ids:
 			var a = table.get(attack_id, null) if attack_id is String and not attack_id.begins_with("_") else null
-			if not (a is Dictionary) or a.get("kind", "shot") != "shot":
+			if not (a is Dictionary) or not a.get("kind", "shot") in ["shot", "summon"]:
 				errors.append("%s: enemy %s has an unknown attack %s" % [path, def.get("id", "?"), str(attack_id)])
 				continue
+			if a.get("kind") == "summon":
+				# The Core takes an enemy type index; the file names the enemy by id.
+				a = a.duplicate()
+				a["type"] = _enemy_index(str(a.get("enemy", "")))
+				if a["type"] < 0:
+					errors.append("%s: attack %s summons an unknown enemy" % [path, attack_id])
+					continue
 			resolved.append(a)
 		def["attackIds"] = ids
 		def["attacks"] = resolved
@@ -123,6 +130,38 @@ func image_size(rel: String) -> Vector2i:
 ## Enemy definitions for the Core (behaviour numbers only, no sprite or name needed there).
 func enemy_defs() -> Array:
 	return enemies
+
+
+## How many string keys start with `prefix` (LORE_0, LORE_1, ...): the game draws lines by index.
+func count_keys(prefix: String) -> int:
+	var n := 0
+	while string_keys.has("%s%d" % [prefix, n]):
+		n += 1
+	return n
+
+
+func _enemy_index(id: String) -> int:
+	for k in enemies.size():
+		if enemies[k].get("id", "") == id:
+			return k
+	return -1
+
+
+## v0.2 floors: how many ordinary enemy types lead the list (waves draw from them), and the
+## indices of the bosses (which come after them).
+func ordinary_enemy_types() -> int:
+	var n := 0
+	while n < enemies.size() and not enemies[n].get("boss", false):
+		n += 1
+	return n
+
+
+func boss_types() -> Array:
+	var out := []
+	for k in enemies.size():
+		if enemies[k].get("boss", false):
+			out.append(k)
+	return out
 
 
 static func _read_json(path: String) -> Dictionary:

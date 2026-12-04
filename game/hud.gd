@@ -21,6 +21,21 @@ var tick_ms := 0.0
 var _font: FontFile
 var _small: FontFile
 var _room_text := ""
+## v0.2 floors: the object layer (prompts near a terminal, a chest or a pedestal), the theme's
+## enemy types (bark keys, boss bar), and the text boxes.
+var objects: Node2D
+var _lore_text := ""
+var _lore_time := 0.0
+var _say_title := ""
+var _say_line := ""
+var _say_time := 0.0
+var _intro_name := ""
+var _intro_line := ""
+var _intro_time := 0.0
+## Speech bubbles over enemies: [enemy id, text, seconds left].
+var _barks: Array = []
+var _bark_wait := 2.0
+const BARK_TIME := 2.8
 var _items_text := ""
 var _seed_text := ""
 var _toast_text := ""
@@ -82,6 +97,64 @@ func toast(text: String) -> void:
 	_toast_time = 2.5
 
 
+func reset_run() -> void:
+	_lore_time = 0.0
+	_say_time = 0.0
+	_intro_time = 0.0
+	_barks.clear()
+	_bark_wait = 2.0
+
+
+## A two-line box (a chest's content and its joke).
+func say(title: String, line: String) -> void:
+	_say_title = title
+	_say_line = line
+	_say_time = 4.5
+
+
+func show_lore(text: String) -> void:
+	_lore_text = text
+	_lore_time = 12.0
+
+
+func hide_lore() -> void:
+	_lore_time = 0.0
+
+
+func boss_intro(boss_name: String, line: String) -> void:
+	_intro_name = boss_name
+	_intro_line = line
+	_intro_time = 3.2
+
+
+## Enemy one-liners (v0.2: "Enemies mogen one liners dropper in text boxes"): now and then a
+## random enemy says a line of its type (or a helpdesk classic), from the visual stream.
+func _update_barks(dt: float) -> void:
+	var keep := []
+	for b in _barks:
+		b[2] -= dt
+		if b[2] > 0.0 and sim.enemies.slot_of(b[0]) >= 0:
+			keep.append(b)
+	_barks = keep
+	_bark_wait -= dt
+	if _bark_wait > 0.0 or sim.enemies.alive_count() == 0 or pack == null:
+		return
+	var rng := sim.rng.visual
+	_bark_wait = rng.randf_range(3.0, 6.0)
+	var live := []
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] != 0:
+			live.append(e)
+	var e: int = live[rng.randi_range(0, live.size() - 1)]
+	var def: Dictionary = pack.enemy_defs()[sim.enemies.type[e]]
+	var prefix := "BARK_%s_" % str(def.get("id", "")).to_upper()
+	if not def.get("boss", false) and rng.randf() < 0.3:
+		prefix = "BARK_SUPPORT_"
+	var n := pack.count_keys(prefix)
+	if n > 0:
+		_barks.append([sim.enemies.id[e], tr("%s%d" % [prefix, rng.randi_range(0, n - 1)]), BARK_TIME])
+
+
 func update_hud(dt: float, item_names: PackedStringArray) -> void:
 	_seed_text = tr("UI_SEED") % sim.rng.code
 	_room_text = "%s   %s" % [tr("UI_ROOM") % (sim.room_index + 1), tr("UI_FREED") % sim.defeated_total]
@@ -92,9 +165,15 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		if _small != null and _small.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x > 228:
 			break
 		_items_text = t
+	if sim.floor_mode:
+		_room_text = "%s   %s" % [tr("UI_FLOOR") % (sim.floor_index + 1), tr("UI_FREED") % sim.defeated_total]
 	if not waiting and not options_open:
 		_toast_time -= dt
 		_hint_time -= dt
+		_lore_time -= dt
+		_say_time -= dt
+		_intro_time -= dt
+		_update_barks(dt)
 	queue_redraw()
 
 
@@ -126,7 +205,7 @@ func _draw() -> void:
 				draw_rect(r.grow(-1), _c("ink"))
 	var fx := 9 + mini(maxi(max_hp, 6) * step, 84)
 	_text(_small, "UI_FIREWALL", Vector2(fx, 7), _c("wall"))
-	var shields := int(ceil(sim.stats.get_stat("shield")))
+	var shields := int(ceil(sim.stats.get_stat("shield"))) + sim.player_shield
 	for k in maxi(shields, 1):
 		_shield(Vector2(fx + k * 9, 9), shields > 0)
 	_invoice()
@@ -138,6 +217,8 @@ func _draw() -> void:
 	if options_open:
 		_options()
 		return
+	if sim.floor_mode:
+		_floor_ui()
 	# Toast and hint sit on a dark plate so they read on any floor.
 	if waiting:
 		_plated(_font, FONT_SIZE, tr("UI_START"), 140.0)
@@ -152,6 +233,148 @@ func _draw() -> void:
 		_say(_small, SMALL_SIZE, _seed_text, Vector2(16, 40), _c("fluorescent"))
 		_say(_small, SMALL_SIZE, tr("UI_DEBUG") % [sim.proj.count, sim.proj.merges, sim.proj.flat_conversions, tick_ms, Engine.get_frames_per_second()],
 			Vector2(16, 30), _c("fluorescent"))
+
+
+## v0.2 floor UI: speech bubbles, prompts, the pedestal label, the minimap, the boss bar, the
+## terminal panel, the chest box and the boss title card.
+func _floor_ui() -> void:
+	for b in _barks:
+		var e := sim.enemies.slot_of(b[0])
+		if e >= 0:
+			_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -36), b[1])
+	if objects != null:
+		var prompt := ""
+		if objects.chest_near() != null:
+			prompt = tr("UI_USE_OPEN")
+		elif objects.terminal_near() and _lore_time <= 0.0:
+			prompt = tr("UI_USE_READ")
+		if not prompt.is_empty():
+			_bubble(GameView.to_screen(sim.player_pos) + Vector2(0, -34), prompt, true)
+		var ped = objects.pedestal_near()
+		if ped != null and ped.item != null:
+			_panel(tr(ped.item.name), tr(ped.item.flavor), 214.0)
+	_minimap()
+	_boss_bar()
+	if _lore_time > 0.0:
+		_panel(tr("UI_TERMINAL_TITLE"), _lore_text, 206.0, true)
+	elif _say_time > 0.0:
+		_panel(_say_title, _say_line, 214.0)
+	if _intro_time > 0.0:
+		_plated(_font, FONT_SIZE, _intro_name, 100.0)
+		_plated(_small, SMALL_SIZE, _intro_line, 114.0)
+
+
+## A speech bubble with its tail at `tip` (game pixels), clamped to the screen.
+func _bubble(tip: Vector2, text: String, prompt := false) -> void:
+	if _small == null:
+		return
+	var lines := _wrap_words(_small, SMALL_SIZE, text, 150.0)
+	var w := 0.0
+	for l in lines:
+		w = maxf(w, _small.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x)
+	var h := lines.size() * 8.0 + 4.0
+	var box := Rect2(floorf(tip.x - w / 2.0 - 3.0), floorf(tip.y - h - 3.0), ceilf(w) + 6.0, h)
+	box.position.x = clampf(box.position.x, 2.0, GameView.SIZE.x - box.size.x - 2.0)
+	box.position.y = clampf(box.position.y, BAND + 2.0, GameView.SIZE.y - box.size.y - 2.0)
+	var bg := _c("ink") if prompt else _c("paper")
+	var fg := _c("paper") if prompt else _c("ink")
+	draw_rect(box.grow(1.0), _c("ink"))
+	draw_rect(box, bg)
+	var tx := clampf(tip.x, box.position.x + 3.0, box.end.x - 4.0)
+	draw_rect(Rect2(tx - 1.0, box.end.y, 3.0, 1.0), bg)
+	draw_rect(Rect2(tx, box.end.y + 1.0, 1.0, 1.0), bg)
+	for k in lines.size():
+		draw_string(_small, Vector2(box.position.x + 3.0, box.position.y + 8.0 + k * 8.0), lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE, fg)
+
+
+## Splits text into lines of at most `width` pixels at spaces.
+func _wrap_words(font: Font, font_size: int, text: String, width: float) -> PackedStringArray:
+	var out := PackedStringArray()
+	var line := ""
+	for word in text.split(" ", false):
+		var t := word if line.is_empty() else line + " " + word
+		if not line.is_empty() and font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+			out.append(line)
+			line = word
+		else:
+			line = t
+	if not line.is_empty():
+		out.append(line)
+	return out
+
+
+## A text panel across the lower screen: a title and wrapped body text (the terminal panel in the
+## terminal's green).
+func _panel(title: String, body: String, y: float, terminal := false) -> void:
+	if _small == null:
+		return
+	var lines := _wrap_words(_small, SMALL_SIZE, body, 380.0)
+	var h := 14.0 + lines.size() * 9.0
+	var box := Rect2(40, minf(y, GameView.SIZE.y - h - 8.0), GameView.SIZE.x - 80, h)
+	draw_rect(box.grow(1.0), _c("ink"))
+	draw_rect(box, Color(0.06, 0.16, 0.1, 0.95) if terminal else Color(_c("night"), 0.95))
+	draw_rect(box, _c("uptime-on") if terminal else _c("slate"), false, 1.0)
+	var fg := _c("uptime-on") if terminal else _c("paper")
+	if not title.is_empty():
+		draw_string(_small, Vector2(box.position.x + 6, box.position.y + 10), title, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE, _c("player") if not terminal else fg)
+	for k in lines.size():
+		draw_string(_small, Vector2(box.position.x + 6, box.position.y + 20 + k * 9.0), lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE, fg)
+
+
+## The floor's rooms in the top right corner of the room: visited rooms and their neighbours,
+## the current one in the player's orange, the boss room marked once known.
+func _minimap() -> void:
+	var f := sim.floor
+	if f == null:
+		return
+	var cell := Vector2(6, 5)
+	var shown := {}
+	var lo := Vector2i(99, 99)
+	var hi := Vector2i(-1, -1)
+	for r in f.rooms:
+		if r.visited:
+			shown[r.id] = true
+			for d in 4:
+				var n := f.neighbour(r.id, d)
+				if n >= 0:
+					shown[n] = true
+	for id in shown:
+		lo = Vector2i(mini(lo.x, f.room(id).cell.x), mini(lo.y, f.room(id).cell.y))
+		hi = Vector2i(maxi(hi.x, f.room(id).cell.x), maxi(hi.y, f.room(id).cell.y))
+	# Right-aligned under the invoice slip, on a dark plate so it reads over the back wall.
+	var size := Vector2(hi - lo + Vector2i.ONE) * cell
+	var origin := Vector2(GameView.SIZE.x - 6 - size.x, 27) - Vector2(lo) * cell
+	draw_rect(Rect2(origin + Vector2(lo) * cell - Vector2(3, 3), size + Vector2(5, 5)), Color(_c("ink"), 0.8))
+	for id in shown:
+		var r: FloorMap.Room = f.room(id)
+		var at := origin + Vector2(r.cell) * cell
+		var c := _c("uptime-off")
+		if r.visited:
+			c = _c("wall")
+		if r.kind == "boss":
+			c = _c("alert")
+		elif r.kind == "treasure":
+			c = _c("desk")
+		if id == sim.room_id:
+			c = _c("player")
+		draw_rect(Rect2(at - Vector2(1, 1), cell + Vector2(1, 1)), _c("ink"))
+		draw_rect(Rect2(at, cell - Vector2(1, 1)), c)
+
+
+func _boss_bar() -> void:
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] == 0:
+			continue
+		var def: Dictionary = pack.enemy_defs()[sim.enemies.type[e]]
+		if not def.get("boss", false):
+			continue
+		var frac := clampf(sim.enemies.hp[e] / maxf(sim.enemies.max_hp[e], 1.0), 0.0, 1.0)
+		var r := Rect2(140, BAND + 12, 200, 5)
+		draw_rect(r.grow(1.0), _c("ink"))
+		draw_rect(r, _c("uptime-off"))
+		draw_rect(Rect2(r.position, Vector2(floorf(r.size.x * frac), r.size.y)), _c("alert"))
+		_say(_small, SMALL_SIZE, tr(def["name"]), Vector2(140, BAND + 10), _c("paper"))
+		return
 
 
 ## The options menu: a dark panel with the title, the two control presets (the chosen one marked

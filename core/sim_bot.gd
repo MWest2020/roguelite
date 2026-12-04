@@ -19,14 +19,26 @@ func decide(sim: CoreSim) -> void:
 	move = Vector2.ZERO
 	aim = -1
 	var pp := sim.player_pos
+	if sim.doors_open and sim.floor_mode:
+		# Floors (v0.2): take the first weapon on offer, then the way up; else walk on to the
+		# nearest room not visited yet (the boss room last).
+		for p in sim.pickups:
+			if p.kind == "pedestal" or p.kind == "exit":
+				move = sim.room.steer(pp, p.pos, CoreSim.PLAYER_BODY)
+				return
 	if sim.doors_open:
-		var best := 0
+		var best := -1
 		var best_d := INF
+		var wanted := _wanted_doors(sim)
 		for d in sim.room.doors.size():
+			if not sim.room.has_door(d) or (not wanted.is_empty() and not d in wanted):
+				continue
 			var dist := sim.room.door_approach(d).distance_to(pp)
 			if dist < best_d:
 				best_d = dist
 				best = d
+		if best < 0:
+			return
 		var approach := sim.room.door_approach(best)
 		var door := Vector2(sim.room.doors[best].get_center())
 		# Near the line from the approach point to the door: walk out; otherwise go to the line.
@@ -63,3 +75,28 @@ func decide(sim: CoreSim) -> void:
 			move += shots.vel[i].normalized().orthogonal()
 			break
 	move = move.limit_length(1.0)
+
+
+## Floors: the door on the shortest way to the nearest unvisited room (the boss room only when
+## nothing else is left; then back to the boss room, where the way up is). Empty outside a floor:
+## any door.
+static func _wanted_doors(sim: CoreSim) -> Array:
+	if not sim.floor_mode:
+		return []
+	var f := sim.floor
+	for pass_ in 3:
+		# Breadth first from the current room; remember the first door taken.
+		var first := {sim.room_id: -1}
+		var queue: Array = [sim.room_id]
+		while not queue.is_empty():
+			var id: int = queue.pop_front()
+			var r := f.room(id)
+			var hit := (not r.visited and (pass_ == 1 or r.kind != "boss")) if pass_ < 2 else r.kind == "boss"
+			if id != sim.room_id and hit:
+				return [first[id]]
+			for d in 4:
+				var n := f.neighbour(id, d)
+				if n >= 0 and not first.has(n):
+					first[n] = d if id == sim.room_id else first[id]
+					queue.append(n)
+	return []

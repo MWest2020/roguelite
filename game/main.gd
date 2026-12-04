@@ -44,6 +44,7 @@ var tick_ms := 0.0
 var _room_view: Node2D
 var _room_front: Node2D
 var _props: Node2D
+var _objects: Node2D
 var _shots: ProjectileLayer
 var _trails: ProjectileLayer
 var _enemy_root: Node2D
@@ -106,24 +107,42 @@ func _ready() -> void:
 
 
 func _new_run(seed_code: String) -> void:
-	held.clear()
-	sim = CoreSim.new({"seed": seed_code, "items": held, "enemy_defs": pack.enemy_defs(), "wave_sizes": config.get("waves", WAVES),
-		"room_templates": pack.room_templates,
-		"god_mode": config.get("god_mode", false)})
-	_loot_given = false
-	_dead_time = 0.0
-	for n in [_room_view, _room_front, _props, _fx, _hitbox, _hud]:
-		n.sim = sim
-	_room_view._room_index = -1
-	_room_front._room_index = -1
 	# Items from the command line, also after a restart.
+	var start: Array[ItemDef] = []
 	for id in config.get("items", []):
 		var it := pack.item(id)
 		if it != null:
-			held.append(it)
-	sim.set_items(held)
-	sim.player_hp = sim.stats.get_stat("health")
+			start.append(it)
+	# v0.2: a run is a floor of connected rooms with a boss (CoreSim floor mode); --endless gives
+	# the M1 endless rooms with an item after every room.
+	sim = CoreSim.new({"seed": seed_code, "items": start, "enemy_defs": pack.enemy_defs(), "wave_sizes": config.get("waves", WAVES),
+		"room_templates": pack.room_templates, "god_mode": config.get("god_mode", false),
+		"floor": not config.get("endless", false), "item_pool": unlocked_items(),
+		"floor_cfg": {"lore_count": pack.count_keys("LORE_"), "rooms": 7}})
+	held = sim.held
+	# --room=treasure|boss (screenshots, tests): start in that room of the first floor.
+	if sim.floor_mode and config.has("room"):
+		for r in sim.floor.rooms:
+			if r.kind == config["room"]:
+				sim.enter_room(r.id, -1)
+				break
+	_loot_given = false
+	_dead_time = 0.0
+	for n in [_room_view, _room_front, _props, _fx, _hitbox, _hud, _objects]:
+		n.sim = sim
+	_room_view._room_index = -1
+	_room_front._room_index = -1
+	_hud.reset_run()
 	_apply_look()
+
+
+## The items a run may offer: those unlocked by default (achievement unlocks come in v0.3).
+func unlocked_items() -> Array[ItemDef]:
+	var out: Array[ItemDef] = []
+	for it in pack.items:
+		if it.unlock == "default" or it.unlock.is_empty():
+			out.append(it)
+	return out
 
 
 ## Builds every skin's rotation atlas up front (GDScript rotation takes 50-100 ms per skin, a
@@ -219,6 +238,11 @@ func _build_nodes() -> void:
 	_props.player = _player
 	add_child(_props)
 	move_child(_props, _room_front.get_index())
+	_objects = preload("res://game/object_layer.gd").new()
+	_objects.pack = pack
+	_objects.sort_root = _enemy_root
+	add_child(_objects)
+	_fx.dust_frames.assign(pack.meta.get("props", {}).get("dust", []).map(func(rel): return pack.texture(rel)))
 	# Light pools and vignette over the room, the player shots and the characters, under effects,
 	# enemy shots, the HUD and the hitbox.
 	_light = preload("res://game/light_view.gd").new()
@@ -229,6 +253,7 @@ func _build_nodes() -> void:
 	_hud = preload("res://game/hud.gd").new()
 	_hud.pal = pal
 	_hud.pack = pack
+	_hud.objects = _objects
 	add_child(_hud)
 	# The hitbox is drawn last, on top of everything including HUD text (style guide §3 rule 1).
 	_hitbox = preload("res://game/hitbox_view.gd").new()
@@ -288,6 +313,7 @@ func _atlas(rel: String, rotate: bool, beam_length: int = 0, tint: Color = Color
 func _apply_look() -> void:
 	if sim == null or _shots == null:
 		return
+	_fx.dust_on = held.any(func(it): return "fx:dust" in it.tags)
 	var b := sim.build
 	var rel := ""
 	if b.skin.has("item"):
@@ -342,8 +368,13 @@ func _physics_process(_delta: float) -> void:
 			GameView.to_world(get_global_mouse_position()) - sim.player_pos)
 		move = r[0]
 		aim = r[1]
+	var use := false
+	if config.get("bot", false):
+		use = false
+	else:
+		use = Input.is_action_pressed("use")
 	var t0 := Time.get_ticks_usec()
-	sim.step(move, aim)
+	sim.step(move, aim, use)
 	tick_ms = lerpf(tick_ms, (Time.get_ticks_usec() - t0) / 1000.0, 0.1)
 	ticks += 1
 	_after_step()
@@ -355,9 +386,10 @@ func _physics_process(_delta: float) -> void:
 
 
 func _after_step() -> void:
-	if sim.doors_open and not _loot_given:
+	if not sim.floor_mode and sim.doors_open and not _loot_given:
 		_loot_given = true
 		_grant_item()
+	_floor_events()
 	if sim.exit_door >= 0:
 		sim.next_room()
 		_loot_given = false
@@ -369,6 +401,7 @@ func _after_step() -> void:
 			_hud.toast(tr("UI_DOWN"))
 
 
+## The M1 item after every room (endless mode), and the I/Y debug key.
 func _grant_item() -> void:
 	var held_ids := []
 	for it in held:
@@ -376,10 +409,45 @@ func _grant_item() -> void:
 	var it := LootTable.draw(sim.rng.loot, pack.items, "treasure", held_ids)
 	if it == null:
 		return
-	held.append(it)
-	sim.set_items(held)
+	sim.give_item(it)
 	_apply_look()
 	_hud.toast(tr("UI_NEW_ITEM") % tr(it.name))
+
+
+## v0.2: what the floor's events mean on screen: pickups, chests, terminals, screens, bosses.
+func _floor_events() -> void:
+	for ev in sim.ev_pickups:
+		match ev[0]:
+			"heal":
+				_hud.toast(tr("UI_PICKUP_HEAL"))
+			"shield":
+				_hud.toast(tr("UI_PICKUP_SHIELD"))
+			"pedestal":
+				_apply_look()
+				_hud.toast(tr("UI_NEW_WEAPON") % tr(ev[1].name))
+	for ev in sim.ev_opened:
+		var line := tr("CHEST_LINE_%d" % sim.rng.visual.randi_range(0, maxi(pack.count_keys("CHEST_LINE_") - 1, 0)))
+		if ev[1] != null:
+			_apply_look()
+			_hud.say(tr("UI_NEW_PASSIVE") % tr(ev[1].name), line)
+		else:
+			_hud.say("", line)
+	if sim.ev_read >= 0:
+		_hud.show_lore(tr("LORE_%d" % sim.ev_read))
+	if sim.ev_floor and sim.floor_index > 0:
+		_hud.toast(tr("UI_NEXT_FLOOR") % (sim.floor_index + 1))
+	if sim.ev_room:
+		_hud.hide_lore()
+		var r := sim.floor.room(sim.room_id) if sim.floor_mode else null
+		if r != null and r.kind == "boss" and not r.cleared and sim.floor.boss_type >= 0:
+			var boss: Dictionary = pack.enemy_defs()[sim.floor.boss_type]
+			_hud.boss_intro(tr(boss["name"]), tr("BOSS_INTRO_" + str(boss["id"]).to_upper()))
+		elif r != null and r.kind == "treasure" and not r.offer.is_empty() and sim.pickups.size() > 0:
+			_hud.toast(tr("UI_PICK_ONE"))
+	for ev in sim.ev_defeated:
+		var def: Dictionary = pack.enemy_defs()[ev[1]]
+		if def.get("boss", false):
+			_hud.toast(tr("UI_BOSS_DOWN") % tr(def["name"]))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -513,6 +581,7 @@ func _render(stepped := true) -> void:
 	_room_view.refresh_if_needed()
 	_room_front.refresh_if_needed()
 	_props.refresh_if_needed()
+	_objects.refresh()
 	var pm := sim.proj
 	_shots.begin()
 	_trails.begin()
@@ -664,6 +733,10 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["controls"] = a.substr(11)
 		elif a.begins_with("--waves="):
 			c["waves"] = Array(a.substr(8).split(",", false)).map(func(x): return int(x))
+		elif a == "--endless":
+			c["endless"] = true
+		elif a.begins_with("--room="):
+			c["room"] = a.substr(7)
 		elif a.begins_with("--frames="):
 			c["frames"] = int(a.substr(9))
 		elif a.begins_with("--stress="):
@@ -685,6 +758,17 @@ static func _setup_input() -> void:
 		"shoot_left": [KEY_NONE, JOY_AXIS_RIGHT_X, -1.0], "shoot_right": [KEY_NONE, JOY_AXIS_RIGHT_X, 1.0],
 		"shoot_up": [KEY_NONE, JOY_AXIS_RIGHT_Y, -1.0], "shoot_down": [KEY_NONE, JOY_AXIS_RIGHT_Y, 1.0],
 	}
+	# v0.2: the action button (read a terminal, open a chest): E, Space or the pad's A.
+	if not InputMap.has_action("use"):
+		InputMap.add_action("use")
+		for k in [KEY_E, KEY_SPACE]:
+			var key := InputEventKey.new()
+			key.physical_keycode = k
+			InputMap.action_add_event("use", key)
+		var btn := InputEventJoypadButton.new()
+		btn.device = -1
+		btn.button_index = JOY_BUTTON_A
+		InputMap.action_add_event("use", btn)
 	for action in binds:
 		if InputMap.has_action(action):
 			continue

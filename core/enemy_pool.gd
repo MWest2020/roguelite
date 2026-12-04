@@ -5,10 +5,11 @@ extends RefCounted
 ## behaviours below, never a name or a sprite.
 ##
 ## Enemy type fields: behaviour (chase | ranged), hp, speed (px/s), radius, contactDamage (half
-## units), keepDistance (ranged), attacks: a list of {kind: "shot", shape, interval, speed, count,
-## spread}. An empty or missing list: the enemy never attacks at range (only contact damage).
-## M1 fires the first attack of the list; how several attacks of one type combine is part of the
-## per-type design (M2).
+## units), keepDistance (ranged), hurtbox, boss (bool), attacks: a list of
+## {kind: "shot", shape, interval, delay, speed, count, spread} or
+## {kind: "summon", type (an enemy type index), count, interval, delay, max}.
+## An empty or missing list: the enemy never attacks at range (only contact damage). Since v0.2
+## the first ATTACKS attacks each run on their own cooldown (`delay` postpones the first one).
 
 const MAX := 64
 const CELL := 32
@@ -24,6 +25,10 @@ const MAX_RADIUS := 18.0
 ## the live enemies (reach_x, reach_y), so big hurtboxes cost only when such an enemy is there.
 const MAX_HURT_RADIUS := 40.0
 const MAX_HURT_REACH := 96.0
+
+## Attacks per enemy type that run at once, each on its own cooldown (v0.2 bosses: a type may
+## have several; M1 fired only the first).
+const ATTACKS := 4
 
 const B_CHASE := 0
 const B_RANGED := 1
@@ -75,7 +80,7 @@ func _init(statuses: int) -> void:
 	hurt_up.resize(MAX)
 	hurt_down.resize(MAX)
 	speed.resize(MAX)
-	shot_cd.resize(MAX)
+	shot_cd.resize(MAX * ATTACKS)
 	stun.resize(MAX)
 	alive.resize(MAX)
 	hurt_tick.resize(MAX)
@@ -110,8 +115,10 @@ func add(def: Dictionary, type_index: int, p: Vector2, shot_phase: float) -> int
 	hurt_up[e] = clampf(float(hb.get("up", 0.0)), 0.0, MAX_HURT_REACH)
 	hurt_down[e] = clampf(float(hb.get("down", 0.0)), 0.0, MAX_HURT_REACH)
 	speed[e] = float(def.get("speed", 40.0))
-	var shot := first_attack(def)
-	shot_cd[e] = float(shot.get("interval", 2.0)) * (0.5 + shot_phase)
+	var attacks = def.get("attacks", [])
+	for a in ATTACKS:
+		var at: Dictionary = attacks[a] if attacks is Array and a < attacks.size() and attacks[a] is Dictionary else {}
+		shot_cd[a * MAX + e] = float(at.get("interval", 2.0)) * (0.5 + shot_phase) + float(at.get("delay", 0.0))
 	stun[e] = 0.0
 	alive[e] = 1
 	hurt_tick[e] = -1
@@ -160,7 +167,8 @@ func compact() -> void:
 			hurt_up[w] = hurt_up[r]
 			hurt_down[w] = hurt_down[r]
 			speed[w] = speed[r]
-			shot_cd[w] = shot_cd[r]
+			for a in ATTACKS:
+				shot_cd[a * MAX + w] = shot_cd[a * MAX + r]
 			stun[w] = stun[r]
 			alive[w] = 1
 			hurt_tick[w] = hurt_tick[r]
