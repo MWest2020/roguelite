@@ -26,7 +26,7 @@ phases:
     name: "v0.2: Mark's playtest of 4 Dec 2026"
     summary: "feel (hitboxes, one wave, enemies in the player's style), playable on mobile, rooms joined into a floor with a boss and a weapon choice, drops, chests and the first humour content"
     done_means:
-      - {item: "v0.2 named and visible: version 0.2 in project.godot, bottom right in the game and in the playtest tag (Mark: \"noem de versie voorlopig\")", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "v0.2 named and visible: version 0.2 in project.godot, bottom right in the game and in the playtest tag (Mark: \"noem de versie voorlopig\")", status: done, evidence: "https://github.com/MWest2020/roguelite/releases/tag/playtest-v0.2"}
       - {item: "Bigger hitboxes: enemy hurtboxes cover the sprite (capsule from head to feet), enemy contact hurts when it touches the player's sprite, the player's shot hitbox 4x4 game pixels; tuned with the bot", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/31"}
       - {item: "One wave per room", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/31"}
       - {item: "Enemies in the main character's style and proportions: new model sheets for De Klant, De Projectmanager, De Scrum Master and De Stagiair by agy with the player's sheet as reference, checked against the player sprite and frame A", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/31"}
@@ -98,7 +98,7 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "Ik bouw versie 0.2 na de laatste speeltest: grotere hitboxes, één golf per kamer, vijanden in de stijl van de hoofdpersoon, speelbaar op de telefoon, kamers die samen een verdieping vormen met een eindbaas, een wapenkeuze in plaats van automatische items, en meer grappen"
+  phase: "Versie 0.2 staat klaar om te spelen, in de browser en op de telefoon: grotere hitboxes, één golf per kamer, vijanden in de stijl van de hoofdpersoon, kamers die samen een verdieping vormen met een eindbaas, een wapenkeuze in plaats van automatische items, kistjes, drops, lore en grappen, en al een karakterblad, prestaties en twee huisdieren"
   next:
-    - "Daarna de rest van de speeltest: een karakterblad met groeiende stats, prestaties die items vrijspelen, een bestiarium, twee huisdieren en een kaart die een baas even bevriest"
+    - "Daarna de rest van de speeltest: de tijdvertrager, de andere eindbazen en meer prestaties die items vrijspelen"
     - "Ik bouw de vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"
