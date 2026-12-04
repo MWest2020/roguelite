@@ -134,10 +134,13 @@ func _new_run(seed_code: String) -> void:
 		"floor": not config.get("endless", false), "item_pool": unlocked_items(),
 		"floor_cfg": {"lore_count": pack.count_keys("LORE_"), "rooms": 7}})
 	held = sim.held
+<<<<<<< HEAD
 	_room_hits = 0
 	_floor_tick = 0
 	_weapons_run = 0
 	_read_rooms.clear()
+=======
+>>>>>>> origin/main
 	# --room=treasure|boss (screenshots, tests): start in that room of the first floor.
 	if sim.floor_mode and config.has("room"):
 		for r in sim.floor.rooms:
@@ -156,11 +159,19 @@ func _new_run(seed_code: String) -> void:
 	_floor_events()
 
 
+<<<<<<< HEAD
 ## The items a run may offer: unlocked by default or by an earned achievement.
 func unlocked_items() -> Array[ItemDef]:
 	var out: Array[ItemDef] = []
 	for it in pack.items:
 		if progress == null or progress.is_unlocked(it.unlock):
+=======
+## The items a run may offer: those unlocked by default (achievement unlocks come in v0.3).
+func unlocked_items() -> Array[ItemDef]:
+	var out: Array[ItemDef] = []
+	for it in pack.items:
+		if it.unlock == "default" or it.unlock.is_empty():
+>>>>>>> origin/main
 			out.append(it)
 	return out
 
@@ -418,6 +429,7 @@ func _physics_process(_delta: float) -> void:
 		move = r[0]
 		aim = r[1]
 	var use := false
+<<<<<<< HEAD
 	var card := false
 	if not config.get("bot", false):
 		# The touch USE and CARD buttons hand out one press each: held for this one tick (the sim
@@ -428,6 +440,16 @@ func _physics_process(_delta: float) -> void:
 		card = Input.is_action_pressed("card") or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or touch_card
 	var t0 := Time.get_ticks_usec()
 	sim.step(move, aim, use, card)
+=======
+	if config.get("bot", false):
+		use = false
+	else:
+		# The touch USE button hands out one press: held for this one tick (the sim acts on the press).
+		var touch_use: bool = _touch.take_action()
+		use = Input.is_action_pressed("use") or touch_use
+	var t0 := Time.get_ticks_usec()
+	sim.step(move, aim, use)
+>>>>>>> origin/main
 	tick_ms = lerpf(tick_ms, (Time.get_ticks_usec() - t0) / 1000.0, 0.1)
 	ticks += 1
 	_after_step()
@@ -502,6 +524,7 @@ func _floor_events() -> void:
 		var def: Dictionary = pack.enemy_defs()[ev[1]]
 		if def.get("boss", false):
 			_hud.toast(tr("UI_BOSS_DOWN") % tr(def["name"]))
+<<<<<<< HEAD
 	if sim.ev_card:
 		_hud.toast(tr("UI_CARD_USED"))
 	_count_progress()
@@ -556,6 +579,8 @@ func _count_progress() -> void:
 	if not got.is_empty() or sim.room_cleared_tick == sim.tick or sim.ev_floor or dying or sim.ev_read >= 0 \
 			or not sim.ev_opened.is_empty() or not sim.ev_pickups.is_empty():
 		progress.save()
+=======
+>>>>>>> origin/main
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -897,8 +922,11 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["controls"] = a.substr(11)
 		elif a.begins_with("--waves="):
 			c["waves"] = Array(a.substr(8).split(",", false)).map(func(x): return int(x))
+<<<<<<< HEAD
 		elif a.begins_with("--show-menu="):
 			c["show_menu"] = int(a.substr(12))
+=======
+>>>>>>> origin/main
 		elif a == "--endless":
 			c["endless"] = true
 		elif a.begins_with("--room="):
@@ -924,6 +952,7 @@ static func _setup_input() -> void:
 		"shoot_left": [KEY_NONE, JOY_AXIS_RIGHT_X, -1.0], "shoot_right": [KEY_NONE, JOY_AXIS_RIGHT_X, 1.0],
 		"shoot_up": [KEY_NONE, JOY_AXIS_RIGHT_Y, -1.0], "shoot_down": [KEY_NONE, JOY_AXIS_RIGHT_Y, 1.0],
 	}
+<<<<<<< HEAD
 	# v0.3 start: the card button (the active item): Q, the right mouse button or the pad's X.
 	if not InputMap.has_action("card"):
 		InputMap.add_action("card")
@@ -934,6 +963,8 @@ static func _setup_input() -> void:
 		x.device = -1
 		x.button_index = JOY_BUTTON_X
 		InputMap.action_add_event("card", x)
+=======
+>>>>>>> origin/main
 	# v0.2: the action button (read a terminal, open a chest): E, Space or the pad's A.
 	if not InputMap.has_action("use"):
 		InputMap.add_action("use")

@@ -29,6 +29,7 @@ UI_TERMINAL_TITLE,TERMINAL,TERMINAL
 UI_LIFT,Up to the next floor,Naar de volgende verdieping
 UI_NEXT_FLOOR,Floor %d. The AI is waiting.,Verdieping %d. De AI wacht.
 UI_BOSS_DOWN,%s is freed! Pick a weapon and take the stairs.,%s is bevrijd! Kies een wapen en neem de trap.
+<<<<<<< HEAD
 UI_CARD_USED,Onboarding! Everyone stands still.,Inwerken! Iedereen staat stil.
 UI_ACHIEVEMENT,Achievement: %s,Prestatie: %s
 UI_UNLOCKED,New in the pool: %s,Nieuw in de pool: %s
@@ -41,6 +42,8 @@ UI_BESTIARY_FREED,freed: %d,bevrijd: %d
 UI_BESTIARY_UNKNOWN,??? (not met yet),??? (nog niet ontmoet)
 UI_ACH_PROGRESS,%d/%d,%d/%d
 UI_CARD,CARD,KAART
+=======
+>>>>>>> origin/main
 UI_TOUCH_MOVE,MOVE,LOPEN
 UI_TOUCH_AIM,AIM + SHOOT,RICHTEN + SCHIETEN
 UI_TOUCH_ACTION,USE,ACTIE

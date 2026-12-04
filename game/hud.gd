@@ -32,11 +32,14 @@ var _say_time := 0.0
 var _intro_name := ""
 var _intro_line := ""
 var _intro_time := 0.0
+<<<<<<< HEAD
 ## The pause menu (v0.3 start): -1 closed, 0 character sheet, 1 bestiary, 2 achievements.
 var menu_page := -1
 var menu_pick := 0
 var menu_quip := 0
 var progress: Progress
+=======
+>>>>>>> origin/main
 ## Speech bubbles over enemies: [enemy id, text, seconds left].
 var _barks: Array = []
 var _bark_wait := 2.0
@@ -172,7 +175,11 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		_items_text = t
 	if sim.floor_mode:
 		_room_text = "%s   %s" % [tr("UI_FLOOR") % (sim.floor_index + 1), tr("UI_FREED") % sim.defeated_total]
+<<<<<<< HEAD
 	if not waiting and not options_open and menu_page < 0:
+=======
+	if not waiting and not options_open:
+>>>>>>> origin/main
 		_toast_time -= dt
 		_hint_time -= dt
 		_lore_time -= dt
@@ -232,9 +239,12 @@ func _draw() -> void:
 	if options_open:
 		_options()
 		return
+<<<<<<< HEAD
 	if menu_page >= 0:
 		_menu()
 		return
+=======
+>>>>>>> origin/main
 	if sim.floor_mode:
 		_floor_ui()
 	# Toast and hint sit on a dark plate so they read on any floor.
@@ -256,10 +266,13 @@ func _draw() -> void:
 ## v0.2 floor UI: speech bubbles, prompts, the pedestal label, the minimap, the boss bar, the
 ## terminal panel, the chest box and the boss title card.
 func _floor_ui() -> void:
+<<<<<<< HEAD
 	for id in sim.carded:
 		var e := sim.enemies.slot_of(id)
 		if e >= 0 and sim.tick < sim.carded[id]:
 			_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -44), tr("STATUS_ONBOARDING"), true)
+=======
+>>>>>>> origin/main
 	for b in _barks:
 		var e := sim.enemies.slot_of(b[0])
 		if e >= 0:
@@ -312,8 +325,11 @@ func _bubble(tip: Vector2, text: String, prompt := false) -> void:
 ## Splits text into lines of at most `width` pixels at spaces.
 func _wrap_words(font: Font, font_size: int, text: String, width: float) -> PackedStringArray:
 	var out := PackedStringArray()
+<<<<<<< HEAD
 	if font == null:
 		return out
+=======
+>>>>>>> origin/main
 	var line := ""
 	for word in text.split(" ", false):
 		var t := word if line.is_empty() else line + " " + word
@@ -401,6 +417,7 @@ func _boss_bar() -> void:
 		return
 
 
+<<<<<<< HEAD
 ## The pause menu: the character sheet (the stats as tabletop ability scores, 10 is where the
 ## run starts, with their modifiers), the bestiary (who you have freed, with a short entry once
 ## met) and the achievements.
@@ -471,6 +488,8 @@ func _menu() -> void:
 				_say(_small, SMALL_SIZE, tr("UI_ACH_PROGRESS") % [cnt, int(a["goal"])], Vector2(box.end.x - 8, y), _c("uptime-on") if done else _c("wall"), true)
 
 
+=======
+>>>>>>> origin/main
 ## The options menu: a dark panel with the title, the two control presets (the chosen one marked
 ## and in the player's orange) and the keys.
 func _options() -> void:

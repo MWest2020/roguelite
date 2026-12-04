@@ -155,6 +155,7 @@ CHEST_LINE_4,"Smells faintly of reheated breakroom fish, yet the gear inside is 
 CHEST_LINE_5,Addressed to 'Whoever Sat Here Before You.' Safe to assume they will not be coming back for it.,Geadresseerd aan 'De Vorige Bureauhouder'. Die komt het waarschijnlijk niet meer ophalen.
 BOSS_INTRO_BOSS_MANAGER,"THE MANAGER — 'Actually, I Came Up With This First'",DE MANAGER — 'Ik had dit eigenlijk al eerder bedacht'
 BOSS_INTRO_BOSS_HR,HEAD OF HR — 'Please Sign Here Before Panicking',HOOFD PERSONEELSZAKEN — 'Graag eerst even tekenen voor ontvangst'
+<<<<<<< HEAD
 ITEM_B_INWERKKAART_NAME,Onboarding Pass,Inwerkkaart
 ITEM_B_INWERKKAART_FLAVOR,"Slip this badge to a boss and they freeze on the spot, legally required to read the welcome packet before taking another step.",Druk deze kaart in de hand van een baas en die bevriest ter plekke om eerst de welkomstmap en huisregels door te nemen.
 STATUS_ONBOARDING,ONBOARDING HOLD,INWERKTRAJECT
@@ -202,3 +203,5 @@ ITEM_B_SNORT_NAME,SNORT,SNORT
 ITEM_B_SNORT_FLAVOR,"A small grumpy router that sniffs every packet near you. Intruders get a zap, enemy shots get dropped.","Een klein chagrijnig routertje dat elk pakketje om je heen besnuffelt. Indringers krijgen een tik, vijandelijke schoten worden gedropt."
 ITEM_B_SNORKAST_NAME,Snorkast,Snorkast
 ITEM_B_SNORKAST_FLAVOR,A beige tower PC from the nineties with a magnificent moustache. Follows you around and throws tickets on your behalf.,Een beige computerkast uit de jaren negentig met een prachtige snor. Loopt achter je aan en gooit namens jou tickets.
+=======
+>>>>>>> origin/main
