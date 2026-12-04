@@ -1,5 +1,25 @@
 {
- "_doc": "M1 placeholder enemies (Mark's mail of 3 Dec 2026: the enemies are mostly zombie-like, they walk at you): the four characters of the approved model sheets, all chasers with contact damage. Two of them now and then throw the only enemy shot, the bad ticket (Core shape `card`). Speeds are world units per second and radii world units (the room is 960x540 units, drawn at 2 units per game pixel, GameView); a radius covers the sprite's body. `frames`: walk-cycle frames side by side in the sprite. M2 gives them their real behaviours (spec §9) and the M2+ abilities of style guide §5.1.",
+ "_doc": "M1 placeholder enemies (Mark's mail of 3 Dec 2026: the enemies are mostly zombie-like, they walk at you): the four characters of the approved model sheets, all chasers with contact damage. Speeds are world units per second (raised about 40 % in the tempo pass of 4 Dec 2026, docs/reference/tuning.md) and radii world units (the room is 960x540 units, drawn at 2 units per game pixel, GameView); a radius covers the sprite's body. `frames`: walk-cycle frames side by side in the sprite. `attacks`: ids from the `attacks` table below; the Core fires the first one (EnemyPool). Every list is empty for now (Mark's mail of 4 Dec 2026: enemies do not shoot at first, the attacks are designed per enemy type). M2 gives them their real behaviours (spec §9) and the M2+ abilities of style guide §5.1.",
+ "attacks": {
+  "_doc": "Designed enemy attacks, kept ready but unused until the per-type design (style guide §5.1). Fields are the Core's (EnemyPool): kind shot, shape (Core shape id, drawn by theme.json enemyShots), interval s, speed units/s, count, spread degrees. To enable one, put its id in an enemy's `attacks`. Speeds are from before the tempo pass; retune them with the type.",
+  "bad_ticket": {
+   "_doc": "the bad ticket, one at a time; was De Projectmanager's in M1",
+   "kind": "shot",
+   "shape": "card",
+   "interval": 2.6,
+   "speed": 110,
+   "count": 1
+  },
+  "bad_ticket_fan": {
+   "_doc": "three bad tickets in a 24-degree fan; was De Scrum Master's in M1",
+   "kind": "shot",
+   "shape": "card",
+   "interval": 3.4,
+   "speed": 95,
+   "count": 3,
+   "spread": 24
+  }
+ },
  "enemies": [
   {
    "id": "de_klant",
@@ -7,9 +27,10 @@
    "sprite": "characters/de-klant.png",
    "behaviour": "chase",
    "hp": 14,
-   "speed": 46,
+   "speed": 64,
    "radius": 16,
    "contactDamage": 1,
+   "attacks": [],
    "frames": 4
   },
   {
@@ -18,9 +39,10 @@
    "sprite": "characters/de-stagiair.png",
    "behaviour": "chase",
    "hp": 7,
-   "speed": 80,
+   "speed": 110,
    "radius": 13,
    "contactDamage": 1,
+   "attacks": [],
    "frames": 4
   },
   {
@@ -29,15 +51,10 @@
    "sprite": "characters/de-projectmanager.png",
    "behaviour": "chase",
    "hp": 18,
-   "speed": 38,
+   "speed": 54,
    "radius": 14,
    "contactDamage": 1,
-   "shot": {
-    "shape": "card",
-    "interval": 2.6,
-    "speed": 110,
-    "count": 1
-   },
+   "attacks": [],
    "frames": 4
   },
   {
@@ -46,16 +63,10 @@
    "sprite": "characters/de-scrum-master.png",
    "behaviour": "chase",
    "hp": 22,
-   "speed": 32,
+   "speed": 46,
    "radius": 16,
    "contactDamage": 1,
-   "shot": {
-    "shape": "card",
-    "interval": 3.4,
-    "speed": 95,
-    "count": 3,
-    "spread": 24
-   },
+   "attacks": [],
    "frames": 4
   }
  ]

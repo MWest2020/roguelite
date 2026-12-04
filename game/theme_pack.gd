@@ -42,6 +42,26 @@ func _load_enemies() -> void:
 		return
 	var data := _read_json(dir + path)
 	enemies = data.get("enemies", [])
+	# `attacks` in the file are ids into the theme's attack table; the Core gets the attack
+	# dictionaries themselves (EnemyPool), the ids stay in `attackIds`.
+	var table = data.get("attacks", {})
+	if not table is Dictionary:
+		errors.append("%s: attacks is not an object" % path)
+		table = {}
+	for def in enemies:
+		var ids = def.get("attacks", [])
+		if not ids is Array:
+			errors.append("%s: enemy %s: attacks is not a list" % [path, def.get("id", "?")])
+			ids = []
+		var resolved: Array = []
+		for attack_id in ids:
+			var a = table.get(attack_id, null) if attack_id is String and not attack_id.begins_with("_") else null
+			if not (a is Dictionary) or a.get("kind", "shot") != "shot":
+				errors.append("%s: enemy %s has an unknown attack %s" % [path, def.get("id", "?"), str(attack_id)])
+				continue
+			resolved.append(a)
+		def["attackIds"] = ids
+		def["attacks"] = resolved
 
 
 func _load_items() -> void:

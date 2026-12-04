@@ -6,7 +6,7 @@ const DUMMY := {"behaviour": "chase", "hp": 1000000.0, "speed": 0.0, "radius": 1
 const WALKER := {"behaviour": "chase", "hp": 30.0, "speed": 40.0, "radius": 10.0, "contactDamage": 1.0}
 const SHOOTER := {
 	"behaviour": "ranged", "hp": 25.0, "speed": 35.0, "radius": 10.0, "contactDamage": 1.0, "keepDistance": 110.0,
-	"shot": {"shape": "circle", "interval": 1.6, "speed": 90.0, "count": 3, "spread": 30.0},
+	"attacks": [{"kind": "shot", "shape": "circle", "interval": 1.6, "speed": 90.0, "count": 3, "spread": 30.0}],
 }
 
 

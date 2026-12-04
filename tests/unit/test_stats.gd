@@ -20,7 +20,8 @@ func test_mults_multiply() -> void:
 
 func test_caps_and_floors() -> void:
 	var s := StatBlock.new()
-	s.add_item_stats({"fireRate": {"flat": 17.5}, "moveSpeed": {"mult": 5.0}, "shotSpeed": {"mult": 0.01}})
+	# Base fire rate + this flat = 20 shots/s before the soft cap.
+	s.add_item_stats({"fireRate": {"flat": 20.0 - float(StatBlock.BASE["fireRate"])}, "moveSpeed": {"mult": 5.0}, "shotSpeed": {"mult": 0.01}})
 	s.compute()
 	eq(s.get_stat("fireRate"), 8.0 + sqrt(12.0), "fire rate soft cap: 8 + sqrt(20 - 8)")
 	eq(s.get_stat("moveSpeed"), StatBlock.MOVE_SPEED_CAP, "move speed hard cap")

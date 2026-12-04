@@ -83,7 +83,10 @@ the mid-grey floor in greyscale; rules 2 and 4 fix it (filled shapes, white core
    `art/projectiles/sprites/e-*.png`.
 
    **M1, Mark's mail of 3 December 2026: the only enemy shot is the "bad ticket"** (below the
-   table); the family shapes stay as the designed set for later floors and bosses.
+   table); the family shapes stay as the designed set for later floors and bosses. **Since Mark's
+   mail of 4 December 2026 no enemy shoots at first:** the bad ticket stays designed (sprite,
+   Core shape `card`, the attacks `bad_ticket` and `bad_ticket_fan` in the theme's
+   `enemies.json`) but unused, until each enemy type's attacks are designed one by one (§5.1).
 
    | Shape (size in game pixels, outline included) | Family (first assignment, M2 may refine) |
    |---|---|
@@ -249,8 +252,12 @@ each enemy it passes through (no magenta, no gore).
 
 ### 5.1 Enemy behaviour and abilities: M1 now, M2 and later
 
-**M1 (Mark's mail of 3 December 2026):** the enemies are mostly zombie-like: they walk at you
-and hurt on contact. A few now and then throw a bad ticket (section 3, rule 2).
+**M1 (Mark's mails of 3 and 4 December 2026):** the enemies are mostly zombie-like: they walk at
+you and hurt on contact. **None of them shoots for now** (4 December: "enemies hoeven in het
+begin nog niet te schieten, gaan we per enemy type uitwerken"). Ranged attacks are data: each
+enemy type has an `attacks` list in the theme's `enemies.json`, empty for every type today; the
+designed bad ticket (section 3, rule 2) waits in the file's attack table until a type's design
+gives it one.
 
 **M2 and later** (design notes from the same mail, not built in M1):
 - **Tentacles at close range:** a possessed colleague who reaches you lashes out with short

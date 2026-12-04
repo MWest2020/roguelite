@@ -23,10 +23,10 @@ NaN is never clamped away: a NaN stat is a bug and the synergy fuzzer must see i
 | `health` | 6 | half units (uptime segments) | 1 | 48 (stability) |
 | `shield` | 0 | half units (firewall) | 0 | none |
 | `damage` | 3.5 | per projectile | 0.1 | none |
-| `fireRate` | 2.5 | shots per second | 0.25 | soft: above 8, `8 + sqrt(v - 8)` |
+| `fireRate` | 4.0 (2.5 before the tempo pass) | shots per second | 0.25 | soft: above 8, `8 + sqrt(v - 8)` |
 | `range` | 280 | world units (the room is 960x540 units, 2 per game pixel) | 60 | 2000 (stability) |
-| `shotSpeed` | 1.0 | × 240 units/s | 0.3 | 4.0 (tunnelling at the fixed tick) |
-| `moveSpeed` | 1.0 | × 125 units/s | 0.3 | 2.0 hard cap (readability, spec §4) |
+| `shotSpeed` | 1.0 | × 300 units/s (240 before) | 0.3 | 4.0 (tunnelling at the fixed tick) |
+| `moveSpeed` | 1.0 | × 170 units/s (125 before) | 0.3 | 2.0 hard cap (readability, spec §4) |
 | `luck` | 0 | +2 % per point on "chance" effects | -10 | none |
 | `themeStat` | 100 | the theme's stat (Sanity, Heat), 0-100 | 0 | 100 |
 

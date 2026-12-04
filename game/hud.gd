@@ -28,6 +28,14 @@ var _toast_time := 0.0
 var _hint_time := 6.0
 ## True until the player starts the run: the controls hint stays up with the start prompt.
 var waiting := false
+## The control preset (main.gd SCHEMES): picks the hint line and the marked menu line.
+var scheme := "mouse"
+## The options menu (main.gd) is open: drawn over the room, the game waits.
+var options_open := false
+## Baselines of the menu's preset lines, in SCHEMES order (option_at hit-tests them).
+const OPTION_Y: Array[float] = [130.0, 148.0]
+const OPTION_KEYS := {"mouse": "UI_SCHEME_MOUSE", "classic": "UI_SCHEME_CLASSIC"}
+const HINT_KEYS := {"mouse": "UI_HINT_MOUSE", "classic": "UI_HINT_CLASSIC"}
 
 
 func _ready() -> void:
@@ -57,6 +65,18 @@ func hide_hint() -> void:
 	_hint_time = 0.0
 
 
+func show_hint() -> void:
+	_hint_time = 6.0
+
+
+## The index (in OPTION_Y order) of the menu line under `p` (game pixels), or -1.
+func option_at(p: Vector2) -> int:
+	for k in OPTION_Y.size():
+		if p.y > OPTION_Y[k] - 13.0 and p.y <= OPTION_Y[k] + 4.0 and absf(p.x - GameView.SIZE.x / 2.0) < 200.0:
+			return k
+	return -1
+
+
 func toast(text: String) -> void:
 	_toast_text = text
 	_toast_time = 2.5
@@ -72,7 +92,7 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		if _small != null and _small.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x > 228:
 			break
 		_items_text = t
-	if not waiting:
+	if not waiting and not options_open:
 		_toast_time -= dt
 		_hint_time -= dt
 	queue_redraw()
@@ -112,13 +132,16 @@ func _draw() -> void:
 	_invoice()
 	_say(_small, SMALL_SIZE, _room_text, Vector2(122, 7), _c("paper"))
 	_say(_small, SMALL_SIZE, _items_text, Vector2(122, 16), _c("wall"))
+	if options_open:
+		_options()
+		return
 	# Toast and hint sit on a dark plate so they read on any floor.
 	if waiting:
 		_plated(_font, FONT_SIZE, tr("UI_START"), 140.0)
 	if _toast_time > 0.0 and not _toast_text.is_empty():
 		_plated(_font, FONT_SIZE, _toast_text, 66.0)
 	if _hint_time > 0.0:
-		var lines := _wrap(_small, SMALL_SIZE, tr("UI_HINT"), 440.0)
+		var lines := _wrap(_small, SMALL_SIZE, tr(HINT_KEYS.get(scheme, "UI_HINT_MOUSE")), 440.0)
 		for pass_ in 2:
 			for k in lines.size():
 				_plated(_small, SMALL_SIZE, lines[k], 260.0 - (lines.size() - 1 - k) * 8.0, pass_ == 0, pass_ == 1)
@@ -126,6 +149,30 @@ func _draw() -> void:
 		_say(_small, SMALL_SIZE, _seed_text, Vector2(16, 40), _c("fluorescent"))
 		_say(_small, SMALL_SIZE, tr("UI_DEBUG") % [sim.proj.count, sim.proj.merges, sim.proj.flat_conversions, tick_ms, Engine.get_frames_per_second()],
 			Vector2(16, 30), _c("fluorescent"))
+
+
+## The options menu: a dark panel with the title, the two control presets (the chosen one marked
+## and in the player's orange) and the keys.
+func _options() -> void:
+	draw_rect(Rect2(0, BAND, GameView.SIZE.x, GameView.SIZE.y - BAND), Color(_c("ink"), 0.7))
+	draw_rect(Rect2(40, 74, GameView.SIZE.x - 80, 116), _c("night"))
+	draw_rect(Rect2(40, 74, GameView.SIZE.x - 80, 116), _c("slate"), false, 1.0)
+	_plated(_font, FONT_SIZE, tr("UI_OPTIONS"), 94.0, false)
+	_plated(_small, SMALL_SIZE, tr("UI_CONTROLS"), 108.0, false)
+	var k := 0
+	for id in OPTION_KEYS:
+		var on: bool = id == scheme
+		var text := "%s %d  %s" % [">" if on else " ", k + 1, tr(OPTION_KEYS[id])]
+		_say_centred(_font, FONT_SIZE, text, OPTION_Y[k], _c("player") if on else _c("wall"))
+		k += 1
+	_plated(_small, SMALL_SIZE, tr("UI_OPTIONS_KEYS"), 178.0, false)
+
+
+func _say_centred(font: Font, font_size: int, text: String, y: float, colour: Color) -> void:
+	if font == null:
+		return
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	draw_string(font, Vector2(floorf((GameView.SIZE.x - w) / 2.0), y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
 
 
 ## Text with its baseline at `at` (right-aligned to `at` when `right`).
