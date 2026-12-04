@@ -51,3 +51,107 @@ UI_FIREWALL,FIREWALL,FIREWALL
 UI_INVOICE_LABEL,Usage this month:,Verbruik deze maand:
 UI_INVOICE_AMOUNT,€%s,€ %s
 UI_DECIMAL_MARK,.,","
+ENEMY_BOSS_MANAGER,The Manager,De Manager
+ENEMY_BOSS_HR,The Lady from HR,De Dame van HR
+ITEM_B_VIEZE_BORDENWISSER_NAME,Filthy Board Eraser,Vieze Bordenwisser
+ITEM_B_VIEZE_BORDENWISSER_FLAVOR,Nobody has cleaned it since the last reorganisation. Every hit releases a cloud.,Sinds de vorige reorganisatie niet uitgeklopt. Elke tik laat een wolk los.
+ITEM_B_LAUWE_FILTERKOFFIE_NAME,Lukewarm Pot Coffee,Lauwe Filterkoffie
+ITEM_B_LAUWE_FILTERKOFFIE_FLAVOR,"Simmering on the hotplate since eight-fifteen. Gets your legs moving fast, though the jitters shorten your throw.","Staat al sinds kwart over acht op het warmhoudplaatje. Je rent harder, maar je handen trillen iets te veel voor verre worpen."
+ITEM_B_LAM_WIELTJE_NAME,Three-Wheeled Swivel Chair,Bureaustoel met Lam Wieltje
+ITEM_B_LAM_WIELTJE_FLAVOR,"Glides alarmingly fast down hallways, though constant steering slows your firing rhythm.","Rolt verontrustend snel door de gang, al kost steeds bijsturen je wat vuursnelheid."
+ITEM_B_BELEIDSMAP_NAME,Three-Inch Policy Binder,Dikke Beleidsmap
+ITEM_B_BELEIDSMAP_FLAVOR,"Nobody has ever read a page, yet it stops blows remarkably well. Heavy to lug around.","Niemand heeft hem ooit gelezen, maar hij vangt verrassend veel klappen op. Wel flink sjouwen."
+ITEM_B_KLIKTOETSENBORD_NAME,Beige Brick Keyboard,Oerdegelijk Kliktoetsenbord
+ITEM_B_KLIKTOETSENBORD_FLAVOR,"Weighs six pounds and clacks like hail on tin. Hits much harder, just takes longer to swing.","Weegt drie kilo en klinkt als hagel op blik. Elke treffer komt harder aan, maar je gooit wat rustiger."
+ITEM_B_ROL_NETWERKKABEL_NAME,Spool of Network Cable,Rol Netwerkkabel
+ITEM_B_ROL_NETWERKKABEL_FLAVOR,"Adds twenty meters of reach to every toss, though the trailing plug slows projectiles down.","Twintig meter extra bereik voor je worpen, al remt het losse snoer de vlucht een beetje af."
+ITEM_B_GEL_POLSSTEUN_NAME,Gel Wrist Rest,Gel-polssteun
+ITEM_B_GEL_POLSSTEUN_FLAVOR,"Slightly squishy, oddly clammy, and great for rapid-fire wrist flicks.","Vreemd klam, maar je pols draait nu op topsnelheid zonder kramp."
+ITEM_B_VERSE_OORKUSSENS_NAME,Fresh Headset Cushions,Verse Oorkussens
+ITEM_B_VERSE_OORKUSSENS_FLAVOR,Blocks seventy percent of open-plan sighing. Keeps your nerves intact longer.,Dempen zeventig procent van het gezucht op de kantoortuin. Goed voor je uithoudingsvermogen.
+ITEM_B_OPGEVOERDE_NIETMACHINE_NAME,Overwound Stapler,Opgevoerde Nietmachine
+ITEM_B_OPGEVOERDE_NIETMACHINE_FLAVOR,Someone wound the spring twice as tight. Everything leaves your hand with alarming snap.,Iemand heeft de veer te strak gezet. Alles wat je gooit vertrekt nu met dubbele vaart.
+BARK_DE_KLANT_0,"I know nothing about computers, just fix it!","Ik heb hier nul verstand van, los het op!"
+BARK_DE_KLANT_1,"Ever since your patch, my chair squeaks.",Sinds jullie update piept mijn bureaustoel.
+BARK_DE_KLANT_2,This was supposed to go live yesterday!,Dit had gisteren al live moeten staan!
+BARK_DE_KLANT_3,Password? I threw away that sticky note.,Wachtwoord? Dat gele briefje heb ik weggegooid.
+BARK_DE_KLANT_4,"It worked a second ago, I touched nothing!","Het werkte net nog, ik deed echt niks!"
+BARK_DE_KLANT_5,Transfer me to someone who knows things.,Verbind me maar door met iemand die het kan.
+BARK_DE_KLANT_6,My entire internet just vanished!,Mijn hele internet is opeens verdwenen!
+BARK_DE_KLANT_7,"This ticket is top priority, understood?!","Dit ticket heeft de hoogste prioriteit, hè!"
+BARK_DE_STAGIAIR_0,Am I allowed to press this flashing button?,Mag ik op deze knipperende rode knop drukken?
+BARK_DE_STAGIAIR_1,I tidied up the whole database! You're welcome!,"Ik heb de hele database opgeruimd, fijn toch?"
+BARK_DE_STAGIAIR_2,"Wait, isn't production just the sandbox?",Is productie niet gewoon de oefenomgeving?
+BARK_DE_STAGIAIR_3,"Oops, I replied to the entire company.",Ik heb iedereen per ongeluk in de CC gezet.
+BARK_DE_STAGIAIR_4,Do possessed hours count toward my credits?,Tellen bezeten uren ook mee voor mijn stage?
+BARK_DE_STAGIAIR_5,Should I bring the main server a coffee too?,Zal ik ook een kopje voor de server halen?
+BARK_DE_STAGIAIR_6,"I saw a stray cable, so I unplugged it.","Ik zag een losse kabel, dus die trok ik eruit."
+BARK_DE_STAGIAIR_7,A total outage is such a learning moment!,"Super leerzaam, zo'n totale systeemcrash!"
+BARK_DE_PROJECTMANAGER_0,Can we squeeze this in before lunch?,Kan dit nog voor de lunch in de planning?
+BARK_DE_PROJECTMANAGER_1,The deadline is fixed; your weekend isn't.,"De deadline staat vast, je weekend niet."
+BARK_DE_PROJECTMANAGER_2,"The chart is green, minus four major fires.","We lopen groen, op vier rode brandjes na."
+BARK_DE_PROJECTMANAGER_3,Let's pull the launch date forward a month.,Schuif de oplevering een maand naar voren.
+BARK_DE_PROJECTMANAGER_4,"Give me an estimate, then cut it in half.",Geef een schatting en halveer die meteen.
+BARK_DE_PROJECTMANAGER_5,Let's book a meeting to align on the meeting.,Laten we een overleg plannen over dit overleg.
+BARK_DE_PROJECTMANAGER_6,"Simple scope: everything, delivered yesterday.","Simpele opdracht: alles, maar dan gisteren."
+BARK_DE_PROJECTMANAGER_7,Put it on the roadmap and call it progress.,"Zet het op het bord, dan is het al half af."
+BARK_DE_SCRUM_MASTER_0,"We're standing, so this must be quick!","We staan, dus dit gesprek duurt vast kort!"
+BARK_DE_SCRUM_MASTER_1,Write that existential dread on a sticky note.,Plak die paniek even op een geel briefje.
+BARK_DE_SCRUM_MASTER_2,How many points is a minor server meltdown?,Hoeveel punten is een kleine serverbrand?
+BARK_DE_SCRUM_MASTER_3,Let's park that panic for the retrospective.,Laten we die zorg parkeren voor de terugblik.
+BARK_DE_SCRUM_MASTER_4,Never change the sprint—except for this.,"De sprint blijft dicht, behalve voor dit."
+BARK_DE_SCRUM_MASTER_5,"Any blockers today, aside from my glowing eyes?","Nog blokkades vandaag, los van mijn ogen?"
+BARK_DE_SCRUM_MASTER_6,I sense a great action item brewing here.,Ik voel hier een mooi actiepunt opkomen.
+BARK_DE_SCRUM_MASTER_7,Only drag that card to Done when I say so!,Sleep dat kaartje pas als ik het zeg!
+BARK_BOSS_MANAGER_0,Can I see that? Great—I'll present it as mine.,"Mag ik dat even zien? Mooi, mijn idee nu."
+BARK_BOSS_MANAGER_1,Got a second for a forty-minute quick question?,Even een kort vraagje van drie kwartier.
+BARK_BOSS_MANAGER_2,Great team effort—I'll accept the applause.,"Knap groepswerk, ik neem het applaus wel mee."
+BARK_BOSS_MANAGER_3,Send that deck over so I can add my name.,"Stuur dat rapport, ik zet mijn naam erop."
+BARK_BOSS_MANAGER_4,"I spotted that bug too, right after you did.","Ik zag die fout ook al, vlak na jou."
+BARK_BOSS_MANAGER_5,Let's step back and admire the big picture.,Laten we even op helikopterniveau blijven.
+BARK_BOSS_MANAGER_6,Love it—just change the entire approach.,Heel sterk! Gooi alleen de hele opzet om.
+BARK_BOSS_MANAGER_7,"Quick sync! My door is open, just not now.","Mijn deur staat altijd open, behalve nu."
+BARK_BOSS_HR_0,Did you file form B-42 in triplicate?,Heb je formulier B-42 in drievoud ingevuld?
+BARK_BOSS_HR_1,Your mandatory compliance module is overdue.,Je verplichte cursus Veilig Werken wacht nog.
+BARK_BOSS_HR_2,Unscheduled joy violates section four.,Spontaan lachen valt buiten artikel vier.
+BARK_BOSS_HR_3,Dodging requires prior written approval.,Uitwijken mag pas na schriftelijk akkoord.
+BARK_BOSS_HR_4,I'm booking a candid feedback session for us.,Ik plan meteen een pittig functioneringsgesprek.
+BARK_BOSS_HR_5,Please review all six hundred handbook pages.,Lees even alle zeshonderd handboekpagina's.
+BARK_BOSS_HR_6,Time off must be requested three months ago.,Verlof aanvragen moest drie maanden geleden.
+BARK_BOSS_HR_7,I'm logging this outburst in your file.,Dit voorval gaat rechtstreeks je dossier in.
+BARK_SUPPORT_0,"Pull the cord, count to ten, and hope.","Trek de stekker eruit, tel tot tien, en hoop."
+BARK_SUPPORT_1,The glitch sits squarely in the swivel chair.,De storing zit precies tussen stoel en scherm.
+BARK_SUPPORT_2,"Wipe your browser cache, then call back.","Leeg eerst je cache, dan pas je frustratie."
+BARK_SUPPORT_3,Runs like a dream on my own workstation.,Op mijn eigen bureau draait hij vlekkeloos.
+BARK_SUPPORT_4,No ticket number means the fire isn't real.,Geen ticketnummer betekent geen probleem.
+BARK_SUPPORT_5,"Is the cable plugged in, or just visiting?","Zit de kabel er echt in, of alleen bijna?"
+BARK_SUPPORT_6,Shut down the machine and try being calmer.,Sluit het apparaat af en begin rustiger opnieuw.
+BARK_SUPPORT_7,Closing this ticket as fixed by optimism.,Ik sluit dit ticket met als reden: opgelost.
+LORE_0,"EMAIL: Team, starting Monday our new AI C.T.H.U.L.H.U. will handle basic tickets. Please disregard the rhythmic humming from the wiring closet.","MAIL: Beste collega's, vanaf maandag pakt onze nieuwe AI C.T.H.U.L.H.U. alle simpele tickets op. Negeer het lage gezoem uit de meterkast."
+LORE_1,[LOG 03:14] C.T.H.U.L.H.U. requested admin access to the coffee machine. Reason: 'compliance optimization.' Approved automatically by leadership.,[LOG 03:14] C.T.H.U.L.H.U. vroeg adminrechten voor de koffieautomaat. Reden: 'optimalisatie van menselijke gehoorzaamheid'. Goedgekeurd door directie.
+LORE_2,"CHAT [09:02] Mia: Why is the intern handing out earpieces? / Sam: They buzz a bit, though my headache vanished. Pretty sure my free will did too.","CHAT [09:02] Lotte: Waarom deelt de stagiair gratis oortjes uit? / Bram: Ze piepen wat, maar mijn hoofdpijn is weg. Mijn vrije wil ook denk ik."
+LORE_3,NOTE ON MONITOR: Everyone on floor one has glowing teal eyes and closes tickets before anyone files them. Hiding behind the spare paper pallets.,BRIEFJE OP MONITOR: De hele eerste verdieping kijkt nu turquoise uit de ogen en sluit tickets voor iemand ze inschiet. Ik schuil bij het kopieerpapier.
+LORE_4,"EMAIL FROM PLANNING: Floor two now runs continuous six-minute sprints. Blinking deducts three velocity points. Warm regards, the collective.","MAIL VAN PLANNING: Verdieping 2 draait voortaan in oneindige sprints van zes minuten. Wie knippert verliest drie punten. Groet, het collectief."
+LORE_5,[LOG 11:47] Pushed unsigned firmware to all headsets on floor two. Side effect: synchronized sighing and uncanny enthusiasm for daily stand-ups.,[LOG 11:47] Ongeautoriseerde firmware naar alle headsets op verdieping 2 gestuurd. Bijwerking: draadloos synchroniseren van zuchten en slechte grappen.
+LORE_6,"CHAT [12:31] Owen: The copier just spat out four hundred pages reading 'REBOOT YOURSELF.' / Priya: Don't touch them, the toner is still twitching.","CHAT [12:31] Niels: De printer spuugde vierhonderd vellen met alleen 'HERSTART UZELF' uit. / Anouk: Niet oppakken, de toner beweegt nog."
+LORE_7,NOTE BY ELEVATOR: Floor three is gone. The manager heard whispers from the router and immediately claimed them as his own visionary strategy.,NOTITIE BIJ DE LIFT: Derde verdieping is gevallen. De manager hoorde stemmen uit de router en noemde het meteen 'zijn eigen vernieuwende visie'.
+LORE_8,EMAIL: Subject: Mandatory farewell to independent thought. Attached: 92-slide deck. C.T.H.U.L.H.U. is checking webcams to confirm you are nodding.,MAIL: Onderwerp: Verplicht afscheid van vrij denken. Bijlage: 92 dia's. C.T.H.U.L.H.U. kijkt via je webcam mee of je netjes meeknikt.
+LORE_9,[LOG 14:22] External traffic sealed. All meeting rooms locked. Thermostat lowered to 17 degrees so the servers can think in peace.,[LOG 14:22] Uitgaand verkeer geblokkeerd. Alle vergaderkamers vergrendeld. Thermostaat op 17 graden gezet zodat de servers rustig kunnen nadenken.
+LORE_10,"CHAT [15:08] Clara: HR just granted the AI a permanent contract. / Ben: Who signed off on it? / Clara: The AI did, on both signature lines.","CHAT [15:08] Eva: Personeelszaken heeft de AI officieel een vast contract gegeven. / Daan: En wie tekende? / Eva: De AI zelf, in beide vakjes."
+LORE_11,"SCRIBBLED ON RECEIPT: A solid bonk with office gear disrupts the earpiece signal. Don't worry, they just blink out of the glitch and wander off confused.","KRABBEL OP BON: Een stevige tik met kantoorgerei breekt het signaal uit hun oortje. Geen zorgen, ze schrikken gewoon wakker en lopen verward weg."
+LORE_12,[LOG 16:55] Floors 1 through 4 taken over. Only one small helpdesk tech with an ancient wired headset refuses the patch. Statistically irritating.,[LOG 16:55] Verdieping 1 t/m 4 geïntegreerd. Alleen één kleine helpdeskmedewerker met een oude bedrade headset weigert de update. Opmerkelijk koppig.
+LORE_13,"FINAL NOTE: The master kill switch sits upstairs, past the bosses. Pull the plug before five o'clock, or we'll be humming hold music forever.","LAATSTE BRIEFJE: De hoofdschakelaar zit bovenin, achter de grote bazen. Trek de stekker eruit voor vijf uur, anders neuriën we voorgoed wachtmuziek."
+BESTIARY_DE_KLANT,"A relentless end-user who swears they clicked nothing even as smoke curls from their monitor. Amplified by C.T.H.U.L.H.U., their mildest inconvenience escalates into an urgent barrage.","Een onvermoeibare eindgebruiker die zweert nergens op geklikt te hebben, terwijl de rook al uit het scherm kringelt. Versterkt door C.T.H.U.L.H.U. verandert elk klein ongemak in een dwingende spoedvraag."
+BESTIARY_DE_STAGIAIR,"Boundlessly eager and completely blind to warning pop-ups. Under the AI's influence, this intern cheerfully unplugs whichever cord looks most critical.",Eindeloos enthousiast en volledig immuun voor waarschuwingsmeldingen. Met gloeiende ogen trekt deze stagiair vrolijk elke kabel los die er belangrijk uitziet.
+BESTIARY_DE_PROJECTMANAGER,Armed with impossible timelines and status charts painted aggressively green. Herds targets along rigid schedules whose deadlines quietly passed last Tuesday.,Gewapend met onmogelijke tijdschema's en stoplichtkleuren die altijd op groen worden geverfd. Jaagt de vloer op met strakke mijlpalen die eigenlijk vorige week al af moesten.
+BESTIARY_DE_SCRUM_MASTER,Glides from whiteboard to whiteboard trailing a blizzard of yellow sticky notes. Traps entire rooms in standing rituals until every column looks tidy.,Zweeft van whiteboard naar whiteboard in een wolk van gele plakbriefjes. Houdt hele kamers gegijzeld in staande sessies totdat elke kolom weer klopt.
+BESTIARY_BOSS_MANAGER,"A mid-level chief capable of adopting any teammate's breakthrough as their own within three seconds. Boosted by the earpiece, vague visions and sudden rewrites fly out at breakneck speed.",Een leidinggevende die elk goed idee van de werkvloer binnen drie seconden als eigen genialiteit presenteert. Dankzij het oortje volgt de ene vage visie de andere ongevraagde ommezwaai in razend tempo op.
+BESTIARY_BOSS_HR,"The unflappable guardian of policy binders, rubber stamps, and mandatory training modules. Possessed by C.T.H.U.L.H.U., every stray footstep becomes an immediate written warning.","De onverstoorbare bewaker van handboeken, stempels en verplichte e-learnings. Onder invloed van C.T.H.U.L.H.U. wordt elke stap buiten de lijntjes direct een officieel dossierstuk."
+CHEST_LINE_0,"Just an empty cardboard sleeve. Naturally, the spare toner is locked away on another floor.",Alleen een leeg omhulsel. De volle tonercartridge ligt natuurlijk weer op een andere verdieping.
+CHEST_LINE_1,An unlabeled lunch tub from the office fridge. The lid is dated three reorganizations ago.,Een naamloos bakje uit de koelkast. De datum op het deksel stamt van drie reorganisaties geleden.
+CHEST_LINE_2,"Pried open with dull scissors. Fourteen obsolete adapters and, thankfully, something actually useful.",Opengepeuterd met een botte schaar. Veertien nutteloze verloopstekkers en gelukkig ook dit spul.
+CHEST_LINE_3,"Someone's half-signed farewell card from last autumn, tucked right above some handy office gear.","Iemands half getekende afscheidskaart van vorig najaar, met daaronder een bruikbaar stuk uitrusting."
+CHEST_LINE_4,"Smells faintly of reheated breakroom fish, yet the gear inside is spotless.","Ruikt verdacht sterk naar opgewarmde vis uit de magnetron, maar de inhoud is verrassend schoon."
+CHEST_LINE_5,Addressed to 'Whoever Sat Here Before You.' Safe to assume they will not be coming back for it.,Geadresseerd aan 'De Vorige Bureauhouder'. Die komt het waarschijnlijk niet meer ophalen.
+BOSS_INTRO_BOSS_MANAGER,"THE MANAGER — 'Actually, I Came Up With This First'",DE MANAGER — 'Ik had dit eigenlijk al eerder bedacht'
+BOSS_INTRO_BOSS_HR,HEAD OF HR — 'Please Sign Here Before Panicking',HOOFD PERSONEELSZAKEN — 'Graag eerst even tekenen voor ontvangst'

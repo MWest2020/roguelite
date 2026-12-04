@@ -1,0 +1,21 @@
+{
+  "id": "b_verse_oorkussens",
+  "theme": "B",
+  "name": "ITEM_B_VERSE_OORKUSSENS_NAME",
+  "flavor": "ITEM_B_VERSE_OORKUSSENS_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "chest"
+  ],
+  "tags": [
+    "passive",
+    "stats"
+  ],
+  "stats": {
+    "health": {
+      "mult": 1.2
+    }
+  },
+  "unlock": "default"
+}

@@ -7,7 +7,7 @@ extends RefCounted
 ## through callables in `ctx`, so the Core never touches a theme folder.
 
 const TYPES: Array[String] = ["passive", "active", "trinket", "consumable", "familiar"]
-const POOLS: Array[String] = ["treasure", "shop", "boss", "secret", "deal", "challenge", "curse"]
+const POOLS: Array[String] = ["treasure", "chest", "shop", "boss", "secret", "deal", "challenge", "curse"]
 const RENDER_MODES: Array[String] = ["bullet", "laser", "wave", "boomerang", "orbit", "arc", "explode-at-range"]
 const ORIENTS: Array[String] = ["velocity", "spin", "tumble", "fixed"]
 const TOP_KEYS: Array[String] = [

@@ -59,14 +59,33 @@ var _flow_cache := {}
 var doors: Array[Rect2i] = []
 ## waves[w] = Array of [enemy_type_index: int, position: Vector2i].
 var waves: Array = []
+## v0.2 floors: bit d set when door d leads somewhere (FloorMap); a missing door is wall. 15 (all
+## four) outside a floor.
+var door_mask := 15
+## v0.2: the lore terminal (an obstacle index, -1 for none) and the breakable screens
+## (breakable[k] is 1 for a screen; a broken screen's obstacle is moved off the map).
+var terminal := -1
+var breakable := PackedByteArray()
+## Hit points left per damaged screen (obstacle index -> hp), kept by CoreSim.
+var screen_hp := {}
+## Where screens broke (world units), for the debris the game draws.
+var broken: Array[Vector2] = []
+
+const GONE := Rect2i(-4000, -4000, 1, 1)
+## Screens: a monitor on a trolley (footprint in world units) and how many a room may hold.
+const SCREEN_SIZE := Vector2i(30, 18)
+const TERMINAL_SIZE := Vector2i(44, 22)
 
 
 ## `enemy_types`: how many enemy types the caller has; `wave_sizes`: enemies per wave;
 ## `templates`: the theme's room templates (may be empty: then only desks along the walls).
+## `opts` (v0.2 floors, all optional): terminal (bool: a lore terminal near a back corner),
+## screens (int: breakable screens on open floor), door_mask (int, see door_mask).
 static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: int, wave_sizes: Array,
-		templates: Array = []) -> RoomLayout:
+		templates: Array = [], opts: Dictionary = {}) -> RoomLayout:
 	var room := RoomLayout.new()
 	room.index = room_index
+	room.door_mask = int(opts.get("door_mask", 15))
 	var cx := SCREEN.size.x / 2
 	var cy := HUD_BAND + (SCREEN.size.y - HUD_BAND) / 2
 	room.doors = [
@@ -84,6 +103,20 @@ static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: i
 			room._add_obstacle(template_rect(o, room.mirrored), bool(o.get("blocksShots", true)))
 	var template_count := room.obstacles.size()
 	room.template_obstacles = template_count
+	# The lore terminal stands just below the back wall, near the left or the right corner.
+	if opts.get("terminal", false):
+		var left := rng.randi_range(0, 1) == 0
+		var tx := INNER.position.x + 40 if left else INNER.end.x - 40 - TERMINAL_SIZE.x
+		var box := Rect2i(tx, INNER.position.y + 6, TERMINAL_SIZE.x, TERMINAL_SIZE.y)
+		var clash := false
+		for other in room.obstacles:
+			if other.grow(14).intersects(box):
+				clash = true
+		if clash:
+			box.position.x = INNER.end.x - 40 - TERMINAL_SIZE.x if left else INNER.position.x + 40
+		room.terminal = room.obstacles.size()
+		room._add_obstacle(box, true)
+		template_count += 1
 	# Desks against the top or bottom wall, clear of the doors and of each other.
 	var obstacle_count := template_count + rng.randi_range(2, 4)
 	var tries := 0
@@ -104,6 +137,9 @@ static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: i
 		if not clash:
 			room._add_obstacle(box, true)
 	room._build_grids()
+	for k in int(opts.get("screens", 0)):
+		room._place_screen(rng)
+	room.breakable.resize(room.obstacles.size())
 	for size in wave_sizes:
 		var wave := []
 		for k in int(size):
@@ -125,6 +161,65 @@ static func template_rect(o: Dictionary, mirror: bool) -> Rect2i:
 func _add_obstacle(box: Rect2i, shots: bool) -> void:
 	obstacles.append(box)
 	blocks_shots.append(1 if shots else 0)
+	breakable.append(0)
+
+
+## A breakable screen on open floor, away from the doors, the player's start and the other
+## furniture; kept only when every door can still be reached from the start (a few tries, then
+## none).
+func _place_screen(rng: RandomNumberGenerator) -> void:
+	for tries in 12:
+		var x := rng.randi_range(INNER.position.x + 90, INNER.end.x - 90 - SCREEN_SIZE.x)
+		var y := rng.randi_range(INNER.position.y + 70, INNER.end.y - 60 - SCREEN_SIZE.y)
+		var box := Rect2i(x - x % SPAWN_GRID, y - y % SPAWN_GRID, SCREEN_SIZE.x, SCREEN_SIZE.y)
+		if Vector2(box.get_center()).distance_to(Vector2(PLAYER_START)) < 90.0:
+			continue
+		var clash := false
+		for other in obstacles:
+			if other.grow(36).intersects(box):
+				clash = true
+		if clash:
+			continue
+		_add_obstacle(box, true)
+		breakable[breakable.size() - 1] = 1
+		_build_grids()
+		if _doors_reachable():
+			return
+		obstacles.pop_back()
+		blocks_shots.resize(obstacles.size())
+		breakable.resize(obstacles.size())
+		_build_grids()
+
+
+## True when every door's approach can be walked to from the player's start.
+func _doors_reachable() -> bool:
+	var field := flow_field(Vector2(PLAYER_START))
+	for d in 4:
+		if door_mask & (1 << d) == 0:
+			continue
+		if field[_nav_cell(door_approach(d))] < 0:
+			return false
+	return true
+
+
+## Takes an obstacle out of the room (a broken screen): it moves off the map, so indices stay.
+func remove_obstacle(k: int) -> void:
+	obstacles[k] = GONE
+	if k < breakable.size():
+		breakable[k] = 0
+	_build_grids()
+
+
+## The obstacle that contains `c` (shot-blocking ones), or -1.
+func obstacle_at(c: Vector2) -> int:
+	for k in obstacles.size():
+		if blocks_shots[k] != 0 and Rect2(obstacles[k]).grow(0.5).has_point(c):
+			return k
+	return -1
+
+
+func has_door(d: int) -> bool:
+	return door_mask & (1 << d) != 0
 
 
 func _spawn_point(rng: RandomNumberGenerator) -> Vector2i:
@@ -155,11 +250,15 @@ func resolve_circle(c: Vector2, r: float, open_doors: bool) -> Vector2:
 	var hi := Vector2(INNER.end.x - r, INNER.end.y - r)
 	if open_doors:
 		if absf(c.x - doors[0].get_center().x) < DOOR_WIDTH / 2.0 - r:
-			lo.y = SCREEN.position.y + HUD_BAND - r * 4
-			hi.y = SCREEN.end.y + r * 4
+			if door_mask & 1:
+				lo.y = SCREEN.position.y + HUD_BAND - r * 4
+			if door_mask & 4:
+				hi.y = SCREEN.end.y + r * 4
 		if absf(c.y - doors[1].get_center().y) < DOOR_WIDTH / 2.0 - r:
-			lo.x = -r * 4
-			hi.x = SCREEN.end.x + r * 4
+			if door_mask & 8:
+				lo.x = -r * 4
+			if door_mask & 2:
+				hi.x = SCREEN.end.x + r * 4
 	c = c.clamp(lo, hi)
 	var origin := c
 	var r2 := r * r
@@ -503,13 +602,13 @@ func door_approach(d: int) -> Vector2:
 
 ## Which open door a centre has walked through (0-3), or -1.
 func exited_door(c: Vector2) -> int:
-	if c.y < INNER.position.y - 9:
+	if c.y < INNER.position.y - 9 and has_door(0):
 		return 0
-	if c.x > INNER.end.x + 9:
+	if c.x > INNER.end.x + 9 and has_door(1):
 		return 1
-	if c.y > INNER.end.y + 9:
+	if c.y > INNER.end.y + 9 and has_door(2):
 		return 2
-	if c.x < INNER.position.x - 9:
+	if c.x < INNER.position.x - 9 and has_door(3):
 		return 3
 	return -1
 

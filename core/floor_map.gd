@@ -1,0 +1,230 @@
+class_name FloorMap
+extends RefCounted
+## One floor of the run (v0.2, Mark's playtest of 4 Dec 2026: "Rooms connected to a floor. Floor
+## has a Boss before going up"): rooms on a grid, joined by doors where two rooms touch. Kinds:
+## "start" (no enemies), "normal" (one wave), "treasure" (pick 1 of 3 weapons, no enemies) and
+## "boss" (the floor's boss; the way up appears when it is freed).
+##
+## Manageable chaos (AGENTS.md rule 10): the floor's shape, which dead end is the treasure room
+## and which the boss room, every room's furniture and wave, the boss, the weapons on offer, the
+## reward of each room and what each chest holds are all drawn here, when the floor is made, from
+## the layout and loot streams, in a fixed order. So the same seed gives the same floor and the
+## same offers, whatever order the player walks the rooms in or how the fights go.
+## The Core never knows what an item or an enemy is called; items are ItemDefs (data) and the
+## boss is an index into the caller's enemy types.
+
+const GRID := 9
+const START := Vector2i(4, 4)
+## Door d of a room leads to the room at cell + STEP[d] (0 top, 1 right, 2 bottom, 3 left, as in
+## RoomLayout.doors).
+const STEP: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+const OFFER := 3
+## Room reward odds (loot stream), cumulative: uptime (heal), firewall (shield), chest, else nothing.
+const REWARD_ODDS := [["heal", 0.28], ["shield", 0.46], ["chest", 0.72]]
+## A chest holds a passive item with this chance (when the pool has one left), else two pickups.
+const CHEST_ITEM_CHANCE := 0.6
+
+
+class Room:
+	var id := 0
+	var cell := Vector2i.ZERO
+	var kind := "normal"
+	## Bit d set: door d leads to a neighbour.
+	var mask := 0
+	var layout: RoomLayout
+	var visited := false
+	var cleared := false
+	## What clearing the room gives (normal rooms): "", "heal", "shield" or "chest".
+	var reward := ""
+	## A chest's content: an ItemDef, or null for two pickups (chest_pickups).
+	var chest_item: ItemDef = null
+	var chest_pickups: Array[String] = []
+	## Weapons on the pedestals (treasure room, and the boss room after the boss).
+	var offer: Array[ItemDef] = []
+	## Which lore text the room's terminal shows (an index the game maps to its strings).
+	var lore := 0
+	## The pickups left in the room (CoreSim.Pickup), kept while the player is elsewhere.
+	var pickups: Array = []
+
+
+var index := 0
+var rooms: Array[Room] = []
+var boss_type := -1
+var _by_cell := {}
+
+
+## rng: the run's streams. `enemy_types`: how many ordinary (non-boss) enemy types there are;
+## `boss_types`: indices of the boss types in the caller's list. `weapons` and `passives`: the item
+## pools to draw offers and chest items from (already without the items the player holds).
+## `lore_count`: how many lore texts the theme has.
+static func generate(rng: RngStreams, floor_index: int, cfg: Dictionary) -> FloorMap:
+	var f := FloorMap.new()
+	f.index = floor_index
+	var want: int = clampi(int(cfg.get("rooms", 7)) + floor_index * 2, 5, 16)
+	f._grow(rng.layout, want)
+	f._assign_kinds(rng.layout)
+	var templates: Array = cfg.get("room_templates", [])
+	var waves: Array = cfg.get("wave_sizes", [9])
+	var enemy_types: int = cfg.get("enemy_types", 1)
+	var lore_count: int = maxi(1, int(cfg.get("lore_count", 1)))
+	var boss_types: Array = cfg.get("boss_types", [])
+	if not boss_types.is_empty():
+		f.boss_type = boss_types[rng.layout.randi_range(0, boss_types.size() - 1)]
+	for r in f.rooms:
+		var w: Array = waves if r.kind == "normal" else []
+		var opts := {"terminal": true, "screens": rng.layout.randi_range(1, 2) if r.kind == "normal" else 0,
+			"door_mask": r.mask, "clear_centre": r.kind != "normal"}
+		# The treasure and boss rooms keep their middle free (pedestals, the boss fight).
+		var t: Array = templates if r.kind == "normal" or r.kind == "start" else []
+		r.layout = RoomLayout.generate(rng.layout, floor_index * 64 + r.id, enemy_types, w, t, opts)
+		r.lore = rng.layout.randi_range(0, lore_count - 1)
+	f._draw_loot(rng.loot, cfg.get("weapons", []), cfg.get("passives", []))
+	return f
+
+
+func room(id: int) -> Room:
+	return rooms[id]
+
+
+func room_at(cell: Vector2i) -> int:
+	return _by_cell.get(cell, -1)
+
+
+## The room behind door d of room `id`, or -1.
+func neighbour(id: int, d: int) -> int:
+	return room_at(rooms[id].cell + STEP[d])
+
+
+func start_id() -> int:
+	return 0
+
+
+func _add(cell: Vector2i) -> Room:
+	var r := Room.new()
+	r.id = rooms.size()
+	r.cell = cell
+	rooms.append(r)
+	_by_cell[cell] = r.id
+	return r
+
+
+func _neighbours(cell: Vector2i) -> int:
+	var n := 0
+	for s in STEP:
+		if _by_cell.has(cell + s):
+			n += 1
+	return n
+
+
+## Grows the floor from the start cell: each new room touches exactly one existing room, so the
+## floor is a tree of corridors with dead ends (where the treasure and boss rooms go).
+func _grow(rng: RandomNumberGenerator, want: int) -> void:
+	_add(START)
+	var tries := 0
+	while (rooms.size() < want or _dead_ends().size() < 2) and tries < 2000:
+		tries += 1
+		var from := rooms[rng.randi_range(0, rooms.size() - 1)]
+		var cell := from.cell + STEP[rng.randi_range(0, 3)]
+		if cell.x < 0 or cell.y < 0 or cell.x >= GRID or cell.y >= GRID or _by_cell.has(cell):
+			continue
+		if _neighbours(cell) != 1:
+			continue
+		# The start room keeps at most three doors, so it is never a crossroads of four.
+		if from.id == 0 and _neighbours(START) >= 3:
+			continue
+		_add(cell)
+	for r in rooms:
+		r.mask = 0
+		for d in 4:
+			if _by_cell.has(r.cell + STEP[d]):
+				r.mask |= 1 << d
+
+
+func _dead_ends() -> Array[int]:
+	var out: Array[int] = []
+	for r in rooms:
+		if r.id != 0 and _neighbours(r.cell) == 1:
+			out.append(r.id)
+	return out
+
+
+## Steps from the start room to every room (breadth first over the doors).
+func distances() -> PackedInt32Array:
+	var dist := PackedInt32Array()
+	dist.resize(rooms.size())
+	dist.fill(-1)
+	dist[0] = 0
+	var queue: Array[int] = [0]
+	while not queue.is_empty():
+		var id: int = queue.pop_front()
+		for d in 4:
+			var n := neighbour(id, d)
+			if n >= 0 and dist[n] < 0:
+				dist[n] = dist[id] + 1
+				queue.append(n)
+	return dist
+
+
+## The boss room is the dead end farthest from the start (ties: the lower id); the treasure room
+## a random other dead end.
+func _assign_kinds(rng: RandomNumberGenerator) -> void:
+	rooms[0].kind = "start"
+	var ends := _dead_ends()
+	var dist := distances()
+	var boss := ends[0]
+	for id in ends:
+		if dist[id] > dist[boss]:
+			boss = id
+	rooms[boss].kind = "boss"
+	ends.erase(boss)
+	if not ends.is_empty():
+		rooms[ends[rng.randi_range(0, ends.size() - 1)]].kind = "treasure"
+
+
+func _draw_loot(rng: RandomNumberGenerator, weapons: Array, passives: Array) -> void:
+	var w_left: Array[ItemDef] = []
+	w_left.assign(weapons)
+	var p_left: Array[ItemDef] = []
+	p_left.assign(passives)
+	for r in rooms:
+		match r.kind:
+			"treasure", "boss":
+				for k in OFFER:
+					var it := _take(rng, w_left)
+					if it != null:
+						r.offer.append(it)
+			"normal":
+				var roll := rng.randf()
+				for o in REWARD_ODDS:
+					if roll < o[1]:
+						r.reward = o[0]
+						break
+				if r.reward == "chest":
+					if not p_left.is_empty() and rng.randf() < CHEST_ITEM_CHANCE:
+						r.chest_item = _take(rng, p_left)
+					else:
+						for k in 2:
+							r.chest_pickups.append("heal" if rng.randf() < 0.5 else "shield")
+
+
+## Draws one item by quality weight (LootTable's odds) and removes it from `left`.
+static func _take(rng: RandomNumberGenerator, left: Array[ItemDef]) -> ItemDef:
+	if left.is_empty():
+		return null
+	var held := []
+	var it := LootTable.draw(rng, left, "", held)
+	if it != null:
+		left.erase(it)
+	return it
+
+
+func digest_text() -> String:
+	var s := "floor %d boss %d:" % [index, boss_type]
+	for r in rooms:
+		var offer := []
+		for it in r.offer:
+			offer.append(it.id)
+		s += " %d@%d,%d %s m%d %s%s%s;" % [r.id, r.cell.x, r.cell.y, r.kind, r.mask, r.reward,
+			("[" + r.chest_item.id + "]") if r.chest_item != null else ("[" + ",".join(r.chest_pickups) + "]" if not r.chest_pickups.is_empty() else ""),
+			("{" + ",".join(offer) + "}") if not offer.is_empty() else ""]
+	return s

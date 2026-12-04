@@ -69,7 +69,32 @@
   "trails": {
     "cable": "projectiles/trail-cable.png"
   },
+  "props": {
+    "_doc": "v0.2 room objects (game/object_layer.gd), drawn by art/props/build.py",
+    "terminal": "props/terminal.png",
+    "terminal_lit": "props/terminal-lit.png",
+    "screen": "props/screen.png",
+    "screen_broken": "props/screen-broken.png",
+    "parcel": "props/parcel.png",
+    "parcel_open": "props/parcel-open.png",
+    "lunchbox": "props/lunchbox.png",
+    "lunchbox_open": "props/lunchbox-open.png",
+    "uptime": "props/uptime.png",
+    "firewall": "props/firewall.png",
+    "pedestal": "props/pedestal.png",
+    "lift": "props/lift.png",
+    "card": "props/card.png",
+    "dust": ["props/dust-0.png", "props/dust-1.png", "props/dust-2.png"]
+  },
   "enemyShots": {
+    "circle": {
+      "sprite": "projectiles/e-circle.png",
+      "orient": "fixed"
+    },
+    "diamond": {
+      "sprite": "projectiles/e-diamond.png",
+      "orient": "fixed"
+    },
     "card": {
       "sprite": "projectiles/e-ticket.png",
       "orient": "velocity4"

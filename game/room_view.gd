@@ -54,7 +54,15 @@ func _flipped(t: Texture2D, at: Vector2) -> void:
 
 ## The desks along the walls (the room template's furniture is drawn by prop_layer.gd).
 func _wall_obstacles(room: RoomLayout) -> Array[Rect2i]:
-	return room.obstacles.slice(room.template_obstacles)
+	# v0.2: the lore terminal and the screens are drawn by object_layer.gd; a broken screen's
+	# obstacle sits off the map.
+	var out: Array[Rect2i] = []
+	for k in range(room.template_obstacles, room.obstacles.size()):
+		var o := room.obstacles[k]
+		if k == room.terminal or o == RoomLayout.GONE or (k < room.breakable.size() and room.breakable[k] != 0) or room.screen_hp.has(k):
+			continue
+		out.append(o)
+	return out
 
 
 func _pick(options: Array, o: Rect2i) -> String:
@@ -92,6 +100,9 @@ func _draw() -> void:
 
 ## Doors: 0 top (in the back wall), 1 right, 2 bottom (in the front strip), 3 left.
 func _draw_door(d: int) -> void:
+	# v0.2 floors: a side without a neighbouring room has no door, only wall.
+	if not sim.room.has_door(d):
+		return
 	var r := GameView.rect(Rect2(sim.room.doors[d]))
 	var state := "open" if sim.doors_open else "locked"
 	match d:
@@ -183,6 +194,10 @@ const CORNER_DECOR := [
 
 func _draw_decor(room: RoomLayout) -> void:
 	var mid := RoomLayout.INNER.get_center().y
+	# The lore terminal (object_layer.gd) takes its corner too.
+	var taken := _wall_obstacles(room)
+	if room.terminal >= 0:
+		taken.append(room.obstacles[room.terminal])
 	# Furniture an obstacle already shows is not repeated as decoration.
 	var used := {}
 	for o in _wall_obstacles(room):
@@ -196,7 +211,7 @@ func _draw_decor(room: RoomLayout) -> void:
 		var x: float = d[1]
 		var half := t.get_width() / 2.0 + 2.0
 		var free := true
-		for o in _wall_obstacles(room):
+		for o in taken:
 			var r := GameView.rect(Rect2(o))
 			if o.get_center().y <= mid and x + half > r.position.x and x - half < r.end.x:
 				free = false
@@ -205,7 +220,7 @@ func _draw_decor(room: RoomLayout) -> void:
 	for s in CORNER_DECOR:
 		var foot: Vector2 = s[1]
 		var free := true
-		for o in _wall_obstacles(room):
+		for o in taken:
 			var r := GameView.rect(Rect2(o)).grow(4)
 			if foot.x > r.position.x - 8 and foot.x < r.end.x + 8 and absf(foot.y - r.end.y) < 24:
 				free = false

@@ -1,0 +1,25 @@
+{
+  "id": "b_kliktoetsenbord",
+  "theme": "B",
+  "name": "ITEM_B_KLIKTOETSENBORD_NAME",
+  "flavor": "ITEM_B_KLIKTOETSENBORD_FLAVOR",
+  "type": "passive",
+  "quality": 1,
+  "pools": [
+    "chest"
+  ],
+  "tags": [
+    "passive",
+    "stats",
+    "tradeoff"
+  ],
+  "stats": {
+    "damage": {
+      "mult": 1.25
+    },
+    "fireRate": {
+      "mult": 0.88
+    }
+  },
+  "unlock": "default"
+}

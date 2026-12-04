@@ -11,6 +11,10 @@ func test_theme_enemies_do_not_shoot() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	eq(pack.errors.size(), 0, "theme data has no errors: %s" % str(pack.errors))
 	for def in pack.enemy_defs():
+		# Ordinary enemies do not shoot (Mark, 4 Dec 2026); the v0.2 bosses have their own attacks.
+		if def.get("boss", false):
+			check(not def.get("attacks", []).is_empty(), "boss %s attacks" % def.get("id"))
+			continue
 		eq(def.get("attacks", null), [], "enemy %s has no attacks" % def.get("id"))
 		check(not def.has("shot"), "enemy %s has no old-style shot" % def.get("id"))
 	for code in ["ATTACK01", "ATTACK02"]:

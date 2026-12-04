@@ -1,0 +1,24 @@
+{
+  "id": "b_opgevoerde_nietmachine",
+  "theme": "B",
+  "name": "ITEM_B_OPGEVOERDE_NIETMACHINE_NAME",
+  "flavor": "ITEM_B_OPGEVOERDE_NIETMACHINE_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "chest"
+  ],
+  "tags": [
+    "passive",
+    "stats"
+  ],
+  "stats": {
+    "shotSpeed": {
+      "mult": 1.25
+    },
+    "damage": {
+      "mult": 1.1
+    }
+  },
+  "unlock": "default"
+}

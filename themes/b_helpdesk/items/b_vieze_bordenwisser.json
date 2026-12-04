@@ -1,0 +1,41 @@
+{
+  "id": "b_vieze_bordenwisser",
+  "theme": "B",
+  "name": "ITEM_B_VIEZE_BORDENWISSER_NAME",
+  "flavor": "ITEM_B_VIEZE_BORDENWISSER_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure"
+  ],
+  "tags": [
+    "projectile",
+    "explode",
+    "set:office_supplies",
+    "fx:dust"
+  ],
+  "modules": [
+    {
+      "hook": "onHit",
+      "module": "explode",
+      "params": {
+        "radius": 30,
+        "damageMult": 0.6
+      }
+    }
+  ],
+  "visual": {
+    "projectileSprite": {
+      "skin": "projectiles/eraser.png",
+      "fits": [
+        "bullet",
+        "boomerang",
+        "orbit",
+        "arc"
+      ],
+      "orient": "spin",
+      "trail": null
+    }
+  },
+  "unlock": "default"
+}

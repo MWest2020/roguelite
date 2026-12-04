@@ -61,6 +61,18 @@ class HitCtx:
 		killed = false
 
 
+## Something on the floor of a room (v0.2): heal (uptime), shield (firewall), chest (a parcel or
+## a lunchbox, opened with the action button), pedestal (a weapon on offer: walking onto one
+## takes it and the rest of its group vanishes) and exit (the way up, after the boss).
+class Pickup:
+	var kind := ""
+	var pos := Vector2.ZERO
+	var item: ItemDef = null
+	var group := -1
+	var variant := 0
+	var opened := false
+
+
 class KillCtx:
 	var pos := Vector2.ZERO
 	var enemy_id := -1
@@ -96,10 +108,49 @@ var doors_open := false
 var exit_door := -1
 var room_cleared_tick := -1
 
+## v0.2 floors (config "floor": true; FloorMap). Without it the sim runs the M1 endless rooms
+## (next_room() makes a fresh room), which the fuzzer and the older tests use.
+var floor_mode := false
+var floor: FloorMap
+var floor_index := 0
+var room_id := 0
+## What a floor is made from: enemy_types (ordinary types, first in enemy_defs), boss_types,
+## lore_count, rooms; and the item pool (the unlocked items) for offers and chests.
+var floor_cfg := {}
+var item_pool: Array[ItemDef] = []
+## The carried items in pickup order (the sim owns them in floor mode; set_items() still works).
+var held: Array[ItemDef] = []
+## Pickups and interactables in the current room (Pickup), kept per room when the player leaves.
+var pickups: Array = []
+## Firewall: each point takes one hit instead of uptime (v0.2 drops).
+var player_shield := 0
+const MAX_SHIELD := 6
+const PICKUP_REACH := 16.0
+const USE_REACH := 44.0
+const SCREEN_HP := 24.0
+const SCREEN_BLAST := 64.0
+## Weapons and the way up that appear when the boss falls wait this long, so a player standing on
+## the spot does not take one unseen (or leave the floor) on the kill tick.
+const PICKUP_GRACE := 0.6
+var _use_prev := false
+var _floor_queued := false
+
 ## Per-tick events for the renderer, cleared at the start of each tick.
 var ev_defeated: Array = []
 var ev_explosions: Array = []
 var ev_fired := 0
+## v0.2 events for the game (cleared every tick): pickups taken ([kind, ItemDef or null, pos]),
+## the lore index read at a terminal (-1: none), chests opened ([variant, ItemDef or null, pos]),
+## screens broken (centres), a room entered, a new floor, enemies summoned.
+var ev_pickups: Array = []
+var ev_read := -1
+var ev_opened: Array = []
+var ev_broken: Array = []
+var ev_room := false
+var ev_floor := false
+var ev_summoned := 0
+## Bumped whenever pickups or the room's furniture change (the game redraws its objects).
+var objects_version := 0
 ## Counters for tests, the fuzzer and the HUD.
 var defeated_total := 0
 var hits_taken := 0
@@ -140,9 +191,16 @@ func _init(config: Dictionary) -> void:
 	god_mode = config.get("god_mode", false)
 	var items: Array[ItemDef] = []
 	items.assign(config.get("items", []))
+	held = items.duplicate()
 	set_items(items)
 	player_hp = stats.get_stat("health")
-	start_room(0)
+	floor_mode = config.get("floor", false)
+	if floor_mode:
+		floor_cfg = config.get("floor_cfg", {})
+		item_pool.assign(config.get("item_pool", []))
+		start_floor(0)
+	else:
+		start_room(0)
 
 
 ## Rebuilds stats and modules from the carried items (pickup order). Projectiles already in
@@ -163,7 +221,7 @@ func set_items(items: Array[ItemDef]) -> void:
 
 func start_room(index: int, entry_door: int = -1) -> void:
 	room_index = index
-	room = RoomLayout.generate(rng.layout, index, enemy_defs.size(), wave_sizes, room_templates)
+	room = RoomLayout.generate(rng.layout, index, ordinary_types(), wave_sizes, room_templates)
 	proj.clear()
 	eshots.clear()
 	enemies.clear()
@@ -182,29 +240,260 @@ func start_room(index: int, entry_door: int = -1) -> void:
 		_spawn_wave(0)
 
 
+## Ordinary enemy types lead enemy_defs; bosses (`boss: true`) come after them and never join a
+## wave (v0.2).
+func ordinary_types() -> int:
+	var n := 0
+	while n < enemy_defs.size() and not enemy_defs[n].get("boss", false):
+		n += 1
+	return n
+
+
 func next_room() -> void:
+	if floor_mode:
+		var n := floor.neighbour(room_id, exit_door)
+		if n >= 0:
+			enter_room(n, exit_door)
+		else:
+			exit_door = -1
+		return
 	start_room(room_index + 1, exit_door)
+
+
+## A new floor (v0.2): its rooms, offers and rewards drawn now (FloorMap), the player in its start
+## room. The weapons and passive items on offer leave out what the player already carries.
+func start_floor(index: int) -> void:
+	floor_index = index
+	var held_ids := {}
+	for it in held:
+		held_ids[it.id] = true
+	var weapons: Array[ItemDef] = []
+	var passives: Array[ItemDef] = []
+	for it in item_pool:
+		if held_ids.has(it.id):
+			continue
+		if "treasure" in it.pools:
+			weapons.append(it)
+		elif "chest" in it.pools:
+			passives.append(it)
+	var cfg := floor_cfg.duplicate()
+	cfg["wave_sizes"] = wave_sizes
+	cfg["room_templates"] = room_templates
+	cfg["weapons"] = weapons
+	cfg["passives"] = passives
+	if not cfg.has("enemy_types"):
+		cfg["enemy_types"] = ordinary_types()
+	if not cfg.has("boss_types"):
+		var bosses := []
+		for k in enemy_defs.size():
+			if enemy_defs[k].get("boss", false):
+				bosses.append(k)
+		cfg["boss_types"] = bosses
+	floor = FloorMap.generate(rng, index, cfg)
+	ev_floor = true
+	enter_room(floor.start_id(), -1)
+
+
+## Enters room `id` of the floor through the door opposite `entry_door` (-1: the room's centre).
+func enter_room(id: int, entry_door: int) -> void:
+	var r := floor.room(id)
+	room_id = id
+	room_index = floor_index * 64 + id
+	room = r.layout
+	proj.clear()
+	eshots.clear()
+	enemies.clear()
+	_kills.clear()
+	player_pos = Vector2(RoomLayout.PLAYER_START)
+	if entry_door >= 0:
+		var d := Vector2(room.doors[(entry_door + 2) % 4].get_center())
+		player_pos = d + (Vector2(RoomLayout.PLAYER_START) - d).normalized() * 42.0
+	wave = 0
+	wave_timer = 0.0
+	exit_door = -1
+	room_cleared_tick = -1
+	last_damage_tick = tick
+	ev_room = true
+	pickups = r.pickups
+	if not r.visited:
+		r.visited = true
+		match r.kind:
+			"start":
+				r.cleared = true
+			"treasure":
+				r.cleared = true
+				_put_offer(r)
+			"normal":
+				pass
+			"boss":
+				pass
+	doors_open = r.cleared
+	if not r.cleared:
+		if r.kind == "boss" and floor.boss_type >= 0:
+			enemies.add(enemy_defs[floor.boss_type], floor.boss_type, Vector2(480, 200), rng.combat.randf())
+		elif not enemy_defs.is_empty():
+			_spawn_wave(0)
+	objects_version += 1
+
+
+func _store_pickups() -> void:
+	if floor_mode and floor != null:
+		floor.room(room_id).pickups = pickups
+
+
+## The room's weapons on pedestals in a row across the middle (one group: take one, the rest go).
+func _put_offer(r: FloorMap.Room) -> void:
+	var n := r.offer.size()
+	for k in n:
+		var p := Pickup.new()
+		p.kind = "pedestal"
+		p.item = r.offer[k]
+		p.group = r.id
+		p.pos = Vector2(480 + (k - (n - 1) / 2.0) * 96.0, 196)
+		pickups.append(p)
+
+
+func _add_pickup(kind: String, at: Vector2, variant := 0) -> Pickup:
+	var p := Pickup.new()
+	p.kind = kind
+	p.pos = room.resolve_circle(at, 10.0, false)
+	p.variant = variant
+	pickups.append(p)
+	objects_version += 1
+	return p
+
+
+## A cleared room's reward (v0.2): what FloorMap drew for it, at the room's centre; the boss
+## room gives its weapons and the way up.
+func _reward() -> void:
+	var r := floor.room(room_id)
+	match r.kind:
+		"normal":
+			if not r.reward.is_empty():
+				_add_pickup(r.reward, Vector2(480, 300), r.id % 2)
+		"boss":
+			_put_offer(r)
+			_add_pickup("exit", Vector2(480, 400))
+	_store_pickups()
+
+
+## Gives an item (a weapon from a pedestal, a passive item from a chest).
+func give_item(it: ItemDef) -> void:
+	held.append(it)
+	set_items(held)
+
+
+## Walking onto pickups, and the action button (rising edge) on a chest or the terminal.
+func _update_pickups(use: bool) -> void:
+	var pressed := use and not _use_prev
+	_use_prev = use
+	if player_dead:
+		return
+	var max_hp := stats.get_stat("health")
+	for p in pickups.duplicate():
+		if p.kind == "chest" or p.pos.distance_to(player_pos) > PICKUP_REACH + PLAYER_BODY or not pickups.has(p):
+			continue
+		if (p.kind == "pedestal" or p.kind == "exit") and room_cleared_tick >= 0 and tick - room_cleared_tick < int(PICKUP_GRACE * TICKS_PER_SECOND):
+			continue
+		match p.kind:
+			"heal":
+				if player_hp >= max_hp:
+					continue
+				player_hp = minf(player_hp + 2.0, max_hp)
+			"shield":
+				if player_shield >= MAX_SHIELD:
+					continue
+				player_shield += 1
+			"pedestal":
+				give_item(p.item)
+				var g: int = p.group
+				pickups = pickups.filter(func(o): return o.kind != "pedestal" or o.group != g)
+			"exit":
+				_floor_queued = true
+		ev_pickups.append([p.kind, p.item, p.pos])
+		pickups.erase(p)
+		objects_version += 1
+	_store_pickups()
+	if not pressed:
+		return
+	for p in pickups:
+		if p.kind == "chest" and not p.opened and p.pos.distance_to(player_pos) <= USE_REACH:
+			_open_chest(p)
+			return
+	if room.terminal >= 0:
+		var t := Rect2(room.obstacles[room.terminal])
+		var q := Vector2(clampf(player_pos.x, t.position.x, t.end.x), clampf(player_pos.y, t.position.y, t.end.y))
+		if q.distance_to(player_pos) <= USE_REACH:
+			ev_read = floor.room(room_id).lore
+
+
+func _open_chest(p: Pickup) -> void:
+	p.opened = true
+	var r := floor.room(room_id)
+	ev_opened.append([p.variant, r.chest_item, p.pos])
+	if r.chest_item != null:
+		give_item(r.chest_item)
+	else:
+		for k in r.chest_pickups.size():
+			_add_pickup(r.chest_pickups[k], p.pos + Vector2(-26 + 52 * k, 30))
+	objects_version += 1
+	_store_pickups()
+
+
+## A player projectile hit obstacle k: a screen loses hit points and bursts at zero, hurting the
+## enemies around it (v0.2: "schermen ontploffen bij teveel bullets").
+func _hit_obstacle(k: int, dmg: float) -> void:
+	if k < 0 or k >= room.breakable.size() or room.breakable[k] == 0:
+		return
+	var hp: float = room.screen_hp.get(k, SCREEN_HP)
+	hp -= minf(dmg, SCREEN_HP)
+	room.screen_hp[k] = hp
+	if hp > 0.0:
+		return
+	var c := Vector2(room.obstacles[k].get_center())
+	room.breakable[k] = 0
+	room.remove_obstacle(k)
+	room.broken.append(c)
+	ev_broken.append(c)
+	objects_version += 1
+	explode(c, SCREEN_BLAST, stats.get_stat("damage") * 3.0, ProjectileManager.MAX_DEPTH)
 
 
 func _spawn_wave(w: int) -> void:
 	if w >= room.waves.size():
 		return
+	var centre := Vector2(RoomLayout.SCREEN.size) / 2.0 + Vector2(0, RoomLayout.HUD_BAND / 2.0)
 	for entry in room.waves[w]:
 		var t: int = entry[0]
-		enemies.add(enemy_defs[t], t, Vector2(entry[1]), rng.combat.randf())
+		var at := Vector2(entry[1])
+		# Never on top of a player who came in through a door: such a spawn moves to the
+		# mirrored spot across the room.
+		if at.distance_to(player_pos) < 120.0:
+			at = room.resolve_circle(centre * 2.0 - at, float(enemy_defs[t].get("radius", 12.0)), false)
+		enemies.add(enemy_defs[t], t, at, rng.combat.randf())
 
 
 ## One fixed tick. `move`: stick or WASD vector (length <= 1). `aim_dir`: 0-7 (right, then
-## clockwise in 45-degree steps) or -1 for not shooting.
-func step(move: Vector2, aim_dir: int) -> void:
+## clockwise in 45-degree steps) or -1 for not shooting. `use`: the action button is held (v0.2:
+## read a terminal, open a chest; it acts on the press).
+func step(move: Vector2, aim_dir: int, use: bool = false) -> void:
 	tick += 1
 	ev_defeated.clear()
 	ev_explosions.clear()
+	ev_pickups.clear()
+	ev_opened.clear()
+	ev_broken.clear()
+	ev_read = -1
+	ev_room = false
+	ev_floor = false
+	ev_summoned = 0
 	ev_fired = 0
 	events_this_tick = 0
 	budget_exceeded = false
 	aim = aim_dir
 	_move_player(move)
+	if floor_mode:
+		_update_pickups(use)
 	_fire()
 	_update_enemies()
 	enemies.build_grid()
@@ -217,6 +506,9 @@ func step(move: Vector2, aim_dir: int) -> void:
 	enemies.compact()
 	eshots.compact()
 	_update_room()
+	if _floor_queued:
+		_floor_queued = false
+		start_floor(floor_index + 1)
 
 
 func _move_player(move: Vector2) -> void:
@@ -416,6 +708,9 @@ func _hurt_player(amount: float) -> void:
 	hits_taken += 1
 	if god_mode:
 		return
+	if player_shield > 0:
+		player_shield -= 1
+		return
 	player_hp -= amount
 	if player_hp <= 0.0:
 		player_dead = true
@@ -477,12 +772,18 @@ func _update_enemies() -> void:
 			enemies.pos[e] = room.resolve_circle(p + v, enemies.radius[e], false)
 		if charmed or afraid:
 			continue
-		var shot := EnemyPool.first_attack(def)
-		if not shot.is_empty() and enemies.stun[e] <= 0.0:
-			enemies.shot_cd[e] -= DT
-			if enemies.shot_cd[e] <= 0.0:
-				enemies.shot_cd[e] += float(shot.get("interval", 2.0))
-				_enemy_fire(e, shot, to_player)
+		var attacks = def.get("attacks", [])
+		if attacks is Array and enemies.stun[e] <= 0.0:
+			for a in mini(attacks.size(), EnemyPool.ATTACKS):
+				var shot: Dictionary = attacks[a]
+				var slot := a * EnemyPool.MAX + e
+				enemies.shot_cd[slot] -= DT
+				if enemies.shot_cd[slot] <= 0.0:
+					enemies.shot_cd[slot] += float(shot.get("interval", 2.0))
+					if shot.get("kind", "shot") == "summon":
+						_summon(e, shot)
+					else:
+						_enemy_fire(e, shot, to_player)
 		if dist < enemies.radius[e] + PLAYER_CONTACT:
 			_hurt_player(float(def.get("contactDamage", 1.0)))
 	_separate_enemies()
@@ -508,6 +809,26 @@ func _separate_enemies() -> void:
 			var push := n * (min_d - dist) * 0.5
 			enemies.pos[a] = room.resolve_circle(enemies.pos[a] - push, enemies.radius[a], false)
 			enemies.pos[b] = room.resolve_circle(enemies.pos[b] + push, enemies.radius[b], false)
+
+
+## A summon attack: `count` enemies of type `type` appear around enemy e (never more than `max`
+## alive of that type). Positions come from the combat stream.
+func _summon(e: int, at: Dictionary) -> void:
+	var t := int(at.get("type", -1))
+	if t < 0 or t >= enemy_defs.size():
+		return
+	var alive_of := 0
+	for o in enemies.count:
+		if enemies.alive[o] != 0 and enemies.type[o] == t:
+			alive_of += 1
+	for k in int(at.get("count", 1)):
+		if alive_of >= int(at.get("max", 6)):
+			return
+		var a := rng.combat.randf() * TAU
+		var p := room.resolve_circle(enemies.pos[e] + Vector2(cos(a), sin(a)) * 40.0, float(enemy_defs[t].get("radius", 12.0)), false)
+		if enemies.add(enemy_defs[t], t, p, rng.combat.randf()) >= 0:
+			alive_of += 1
+			ev_summoned += 1
 
 
 func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2) -> void:
@@ -553,6 +874,8 @@ func _update_projectiles() -> void:
 		if proj.dead[i] != 0:
 			continue
 		if normal != Vector2.ZERO:
+			if floor_mode:
+				_hit_obstacle(room.obstacle_at(proj.pos[i]), proj.damage[i])
 			_hit.reset(HitCtx.WALL, -1, -1, normal)
 			for m in build.hit:
 				m.on_hit(self, i, _hit)
@@ -697,6 +1020,9 @@ func _update_room() -> void:
 	doors_open = true
 	room_cleared_tick = tick
 	eshots.clear()
+	if floor_mode:
+		floor.room(room_id).cleared = true
+		_reward()
 
 
 func room_clear() -> bool:
