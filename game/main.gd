@@ -63,6 +63,7 @@ var _player_last := Vector2.ZERO
 var _player_walk := 0.0
 var _hitbox: Node2D
 var _hud: Control
+var _touch: Control
 var _atlas_cache := {}
 var _skin_key := ""
 var _skin_orient := "velocity"
@@ -230,10 +231,15 @@ func _build_nodes() -> void:
 	_hud.pal = pal
 	_hud.pack = pack
 	add_child(_hud)
-	# The hitbox is drawn last, on top of everything including HUD text (style guide §3 rule 1).
+	# The hitbox is drawn last, on top of everything including HUD text (style guide §3 rule 1),
+	# except the touch controls (v0.2), which are see-through and must stay usable.
 	_hitbox = preload("res://game/hitbox_view.gd").new()
 	_hitbox.pal = pal
 	add_child(_hitbox)
+	_touch = preload("res://game/touch_controls.gd").new()
+	_touch.pal = pal
+	_touch.font = _hud._small
+	add_child(_touch)
 
 
 ## The glow around the possessed teal pixels (eyes, earpieces) of a character strip: each teal
@@ -324,6 +330,8 @@ func _apply_look() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	# The hint and start line follow the touch controls when they are on (v0.2).
+	_hud.scheme = "touch" if _touch.active else scheme
 	if not _started or _options_open:
 		_render(false)
 		return
@@ -334,11 +342,14 @@ func _physics_process(_delta: float) -> void:
 		move = bot.move
 		aim = bot.aim
 	else:
+		var touch_on: bool = _touch.active
 		var r := read_controls(scheme,
-			Input.get_vector("move_left", "move_right", "move_up", "move_down"),
+			Input.get_vector("move_left", "move_right", "move_up", "move_down") + (_touch.move if touch_on else Vector2.ZERO),
 			Input.get_vector("arrow_left", "arrow_right", "arrow_up", "arrow_down"),
-			Input.get_vector("shoot_left", "shoot_right", "shoot_up", "shoot_down"),
-			Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT),
+			Input.get_vector("shoot_left", "shoot_right", "shoot_up", "shoot_down") + (_touch.aim_vec if touch_on else Vector2.ZERO),
+			# A touch also arrives as an emulated left click: with the touch controls on, the
+			# mouse never aims (it would shoot at the thumb on the move stick).
+			Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not touch_on,
 			GameView.to_world(get_global_mouse_position()) - sim.player_pos)
 		move = r[0]
 		aim = r[1]
@@ -422,7 +433,7 @@ func _unhandled_input(event: InputEvent) -> void:
 static func _is_start(event: InputEvent) -> bool:
 	if event is InputEventKey:
 		return event.pressed and not event.echo
-	if event is InputEventMouseButton or event is InputEventJoypadButton:
+	if event is InputEventMouseButton or event is InputEventJoypadButton or event is InputEventScreenTouch:
 		return event.pressed
 	if event is InputEventJoypadMotion:
 		return absf(event.axis_value) > 0.5

@@ -66,3 +66,31 @@ func test_options_menu_flow() -> void:
 	check(not main._options_open, "arrow keys do not open the menu")
 	main.queue_free()
 	await tree.process_frame
+
+
+## v0.2 touch controls (game/touch_controls.gd): the screen zones and the stick values.
+const TOUCH := preload("res://game/touch_controls.gd")
+
+
+func test_touch_zones() -> void:
+	eq(TOUCH.zone_at(Vector2(60, 200)), "move", "left part: the move stick")
+	eq(TOUCH.zone_at(Vector2(330, 220)), "aim", "right part: the aim stick")
+	eq(TOUCH.zone_at(TOUCH.ACTION_POS), "action", "the action button")
+	eq(TOUCH.zone_at(TOUCH.CARD_POS + Vector2(3, 3)), "card", "the card button")
+	eq(TOUCH.zone_at(Vector2(200, 10)), "", "the HUD band is no control")
+
+
+func test_touch_sticks_feed_read_controls() -> void:
+	var base := Vector2(100, 200)
+	eq(TOUCH.stick_value(base, base + Vector2(3, 0)), Z, "inside the dead zone: nothing")
+	var v: Vector2 = TOUCH.stick_value(base, base + Vector2(0, 80))
+	check(v.is_equal_approx(Vector2(0, 1)), "past the rim: full length, got %s" % v)
+	var aim: Vector2 = TOUCH.stick_value(base, base + Vector2(-20, -20))
+	var r := GAME.read_controls("mouse", Z, Z, aim, false, Z)
+	eq(r[1], 5, "the aim stick up-left shoots in direction 5 (it feeds the right-stick input)")
+
+
+func test_touch_strings() -> void:
+	StringTables.install(GAME.UI_STRINGS)
+	for key in ["UI_TOUCH_MOVE", "UI_TOUCH_AIM", "UI_TOUCH_ACTION", "UI_TOUCH_CARD", "UI_TOUCH_ROTATE", "UI_HINT_TOUCH", "UI_START_TOUCH"]:
+		check(TranslationServer.translate(key) != key, "%s has a text" % key)

@@ -35,7 +35,7 @@ var options_open := false
 ## Baselines of the menu's preset lines, in SCHEMES order (option_at hit-tests them).
 const OPTION_Y: Array[float] = [130.0, 148.0]
 const OPTION_KEYS := {"mouse": "UI_SCHEME_MOUSE", "classic": "UI_SCHEME_CLASSIC"}
-const HINT_KEYS := {"mouse": "UI_HINT_MOUSE", "classic": "UI_HINT_CLASSIC"}
+const HINT_KEYS := {"mouse": "UI_HINT_MOUSE", "classic": "UI_HINT_CLASSIC", "touch": "UI_HINT_TOUCH"}
 
 
 func _ready() -> void:
@@ -140,7 +140,7 @@ func _draw() -> void:
 		return
 	# Toast and hint sit on a dark plate so they read on any floor.
 	if waiting:
-		_plated(_font, FONT_SIZE, tr("UI_START"), 140.0)
+		_plated(_font, FONT_SIZE, tr("UI_START_TOUCH" if scheme == "touch" else "UI_START"), 140.0)
 	if _toast_time > 0.0 and not _toast_text.is_empty():
 		_plated(_font, FONT_SIZE, _toast_text, 66.0)
 	if _hint_time > 0.0:
