@@ -56,6 +56,6 @@ does not slide.
 
 **Tick budget.** The 60-case fuzz slice of `tests/run_tests.gd` after this pass on the agent host
 (noisy, `--frame-budget-ms=80`, docs/reference/tests.md): 60 of 60 passed, worst tick 27.8 ms,
-mean 2.3 ms (the same slice measured 25-30 ms worst there on 3 Dec). CI is the reference for the
-33 ms budget (the PR's CI run). The faster fire rate makes more projectiles per second,
+mean 2.3 ms (the same slice measured 25-30 ms worst there on 3 Dec). On CI, the reference machine for the
+33 ms budget: 60 of 60, worst tick 14.5 ms, mean 1.4 ms (PR #19's run at 2bf8d51; 10-12 ms on 3 Dec). The faster fire rate makes more projectiles per second,
 but the 600 cap and the merge (spec §5.4) bound the work per tick as before.
