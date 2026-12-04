@@ -1,6 +1,7 @@
 #!/bin/bash
 # Deploys the Web build of an `export` workflow run to the Cloudflare Pages project
-# roguelite-playtest, which Cloudflare Access protects (docs/how-to/playtest.md). Runs on the agent
+# roguelite-playtest. Public without a login since Mark's go of 4 Dec 2026, but kept out of
+# search engines (noindex header + robots.txt; docs/how-to/playtest.md). Runs on the agent
 # host with the local token (~/.config/cloudflare/worldofnines.env), so no Cloudflare token lives in
 # GitHub. Usage: tools/export/deploy-web.sh [run-id]
 # Default run: the latest successful export run of a playtest-* tag (a push: the push trigger
@@ -21,22 +22,18 @@ test -s "$tmp/web/404.html"
 # Pages refuses files above 25 MiB.
 if find "$tmp/web" -type f -size +25M | grep -q .; then echo "a file is above 25 MiB" >&2; exit 1; fi
 set -a; . ~/.config/cloudflare/worldofnines.env; set +a
-# The site must stay behind Access: refuse to deploy unless one Access app covers both hostnames
-# and every policy on it is an allow for the two addresses only (no Everyone, Bypass or service
-# tokens).
-allowed='["mark@westerweel.work","markwesterweel@gmail.com"]'
-ok=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-  "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/access/apps" \
-  | jq --arg d "$project.pages.dev" --argjson allowed "$allowed" '[.result[]
-      | select((.self_hosted_domains // []) as $h | ($h | index($d)) and ($h | index("*." + $d)))
-      | select((.policies | length) > 0 and all(.policies[];
-          .decision == "allow" and (.include | length) > 0
-          and all(.include[]; (.email.email // "") as $e | ($allowed | index($e)) != null)))] | length')
-[ "$ok" -ge 1 ] || { echo "no Access app with an email-only allow policy covers $project.pages.dev; not deploying" >&2; exit 1; }
+# Public, but never indexed: every response carries X-Robots-Tag noindex and robots.txt disallows
+# all crawlers. The export has no _headers of its own; fail if one ever appears, so nothing is
+# silently overwritten.
+[ ! -e "$tmp/web/_headers" ] || { echo "the export now ships its own _headers; merge the noindex rule by hand" >&2; exit 1; }
+printf '/*\n  X-Robots-Tag: noindex, nofollow\n' > "$tmp/web/_headers"
+printf 'User-agent: *\nDisallow: /\n' > "$tmp/web/robots.txt"
 # From the temp dir, so wrangler's local cache (.wrangler/) never lands in the repository.
 (cd "$tmp" && npx -y wrangler@4.86.0 pages deploy "$tmp/web" --project-name "$project" --branch main \
   --commit-message "export run $run ($(cat "$tmp/web/version.txt" 2>/dev/null || echo '?'))")
-got=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "https://$project.pages.dev/")
-[[ "$got" =~ ^302\ https://[^/]*\.cloudflareaccess\.com/ ]] \
-  || { echo "WARNING: https://$project.pages.dev/ answered '$got', expected a 302 to the Access login" >&2; exit 1; }
-echo "deployed run $run; https://$project.pages.dev/ redirects to the Access login"
+got=$(curl -s -D - -o /dev/null "https://$project.pages.dev/" | tr -d '\r')
+code=$(printf '%s\n' "$got" | awk 'NR==1{print $2}')
+[ "$code" = 200 ] || { echo "WARNING: https://$project.pages.dev/ answered $code, expected 200" >&2; exit 1; }
+printf '%s\n' "$got" | grep -qi '^x-robots-tag: noindex' \
+  || { echo "WARNING: https://$project.pages.dev/ has no X-Robots-Tag noindex header" >&2; exit 1; }
+echo "deployed run $run; https://$project.pages.dev/ is public (200) with noindex"

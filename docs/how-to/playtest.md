@@ -4,13 +4,10 @@ Three builds of the current game: **Web** (the easiest: a browser tab), **Window
 **Linux x86_64**. All three come from `export_presets.cfg` and the workflow
 `.github/workflows/export.yml`.
 
-## Play in the browser (private)
+## Play in the browser
 
-1. Open <https://roguelite-playtest.pages.dev/>.
-2. Cloudflare Access asks for an email address. Only `mark@westerweel.work` and
-   `markwesterweel@gmail.com` are let in. Enter one, then type the six-digit code Cloudflare mails
-   to it. The login lasts 30 days on that browser.
-3. The game loads (about 10 MB). The first screen explains the story in three lines and shows
+1. Open <https://roguelite-playtest.pages.dev/>. There is no login: anyone with the link can play.
+2. The game loads (about 10 MB). The first screen explains the story in three lines and shows
    the controls of your device (keyboard and mouse, or touch). Click into the page, then press
    any key or button to start.
    After a new deployment, reload the page (the same link) to get the new build.
@@ -18,13 +15,12 @@ Three builds of the current game: **Web** (the easiest: a browser tab), **Window
 Chrome, Edge, Firefox and Safari 16.4 or later. It runs on the GPU (WebGL 2). F11 or the
 browser's own full-screen mode gives the 4x pixel grid on a 1080p screen.
 
-**Why it is private, and how.** The repository is private, and a new public site needs Mark's
-explicit "mag openbaar" (AGENTS.md). So the site is a Cloudflare Pages project
-(`roguelite-playtest`) behind a **Cloudflare Access** application (one-time PIN by email, the two
-addresses above, also on every preview hostname `*.roguelite-playtest.pages.dev`). The Access
-app was made before the first deployment, so the site was never reachable without a login. An
-anonymous request gets a 302 to the Access login page; `tools/export/deploy-web.sh` checks that
-after each deployment and refuses to deploy when the Access app is missing.
+**Public, but not indexed.** Until 4 December 2026 the site sat behind a Cloudflare Access login
+for Mark's two addresses, because a new public site needs his explicit OK. On 4 December he gave
+it ("Ja joh. gooi open makkelijker voor testers"), so the Access app was removed and anyone with
+the link can play. The repository stays private. `tools/export/deploy-web.sh` adds an
+`X-Robots-Tag: noindex, nofollow` header to every response and a `robots.txt` that disallows all
+crawlers, and after each deployment checks that the site answers 200 with that header.
 
 ## Play on Windows or Linux
 
@@ -110,10 +106,9 @@ through one for the next room and a new item. The tempo numbers are in
   artifact of the latest successful export run (or the given one) and deploys it to the Pages
   project with the local Cloudflare token. Without a run id it takes the latest successful run of a
   `playtest-*` tag or a manual run on `main`, never a pull request or a manual run on another
-  branch. It refuses to deploy unless an Access app
-  covers both hostnames with only an email allow policy for the two addresses, and afterwards
-  checks that the site answers a 302 to `*.cloudflareaccess.com`. No Cloudflare token lives in GitHub on purpose: the
-  token on the host can also edit Access, which is too much to hand to CI.
+  branch. It adds the noindex header and robots.txt, and
+  afterwards checks that the site answers 200 with `X-Robots-Tag: noindex`. No Cloudflare token
+  lives in GitHub on purpose: the token on the host can do much more than deploy this site.
 - **Locally:** export templates 4.7.2-stable (Linux, Windows, Web) are installed on the agent host;
   `godot --headless --path . --export-release Web build/web/index.html` (memory-capped, see
   AGENTS.md). `build/` is ignored by git.
@@ -125,9 +120,7 @@ through one for the next room and a new item. The tempo numbers are in
   could set them, but the single-threaded build runs on any static host and in Safari without them,
   and the game is light (one simulation tick takes under 1 ms). Checked on 3 December 2026 in
   Chromium and Firefox (software rendering) from a local server: loads, start prompt, moves and
-  shoots, `crossOriginIsolated` false. Through the Access login itself it has not been loaded by
-  us: only Mark's two addresses can log in, so his first visit is the first check of the hosted
-  copy. What was checked there: every hostname answers a 302 to the Access login.
+  shoots, `crossOriginIsolated` false. Mark has played the hosted copy since 3 December.
 - **The engine file is gzipped.** Godot's `index.wasm` is 37.7 MiB; Cloudflare Pages accepts files
   up to 25 MiB. CI ships `index.wasm.gz` (about 10 MB), and a small script in the page's head
   (`html/head_include` in the Web preset) fetches the `.gz` and unpacks it with the browser's
