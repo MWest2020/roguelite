@@ -110,3 +110,25 @@ func test_atlas_right_angles_are_exact() -> void:
 				if (a.a > 0.5) != (b.a > 0.5):
 					diff8 += 1
 		eq(diff8, 0, "%s frame 8 differs from the rotated sprite in %d pixels" % [f, diff8])
+
+
+## v0.2.1 (Mark: "more different oneliners from the roles"): every enemy type has its own voice,
+## 10 to 15 lines in each language, short enough for a speech bubble, and no line twice.
+func test_barks_per_role() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	var seen := {}
+	var prefixes := ["BARK_SUPPORT_"]
+	for def in pack.enemies:
+		prefixes.append("BARK_%s_" % str(def.get("id", "")).to_upper())
+	for prefix in prefixes:
+		var n := pack.count_keys(prefix)
+		check(n >= 10 and n <= 15, "%s has 10-15 one-liners, got %d" % [prefix, n])
+		for lang in ["en", "nl"]:
+			TranslationServer.set_locale(lang)
+			for k in n:
+				var line := TranslationServer.translate("%s%d" % [prefix, k])
+				check(line != "%s%d" % [prefix, k], "%s%d has %s text" % [prefix, k, lang])
+				check(line.length() <= 56, "%s%d (%s) fits a bubble: %s" % [prefix, k, lang, line])
+				check(not seen.has(line), "%s%d (%s) is not a repeat: %s" % [prefix, k, lang, line])
+				seen[line] = true
+	TranslationServer.set_locale("en")

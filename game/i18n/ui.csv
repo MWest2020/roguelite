@@ -4,8 +4,8 @@ UI_ROOM,Room %d,Kamer %d
 UI_FREED,Freed %d,Bevrijd %d
 UI_NEW_ITEM,New item: %s,Nieuw item: %s
 UI_DOWN,System down. Rebooting...,Systeem plat. Opnieuw opstarten...
-UI_HINT_MOUSE,WASD/arrows/left stick: move   hold the left mouse button: shoot at the pointer   right stick: shoot   O/Esc: options   I/Y: item   R/Start: new seed   F3: debug   F11: full screen,WASD/pijltjes/linkerstick: lopen   linkermuisknop vasthouden: schieten naar de muis   rechterstick: schieten   O/Esc: opties   I/Y: item   R/Start: nieuwe seed   F3: debug   F11: volledig scherm
-UI_HINT_CLASSIC,WASD/left stick: move   arrows/right stick/left mouse button: shoot   O/Esc: options   I/Y: item   R/Start: new seed   F3: debug   F11: full screen,WASD/linkerstick: lopen   pijltjes/rechterstick/linkermuisknop: schieten   O/Esc: opties   I/Y: item   R/Start: nieuwe seed   F3: debug   F11: volledig scherm
+UI_HINT_MOUSE,WASD/arrows/left stick: move   hold the left mouse button: shoot at the pointer   right stick: shoot   O/Esc: options and language   I/Y: item   R/Start: new seed   F3: debug   F11: full screen,WASD/pijltjes/linkerstick: lopen   linkermuisknop vasthouden: schieten naar de muis   rechterstick: schieten   O/Esc: opties en taal   I/Y: item   R/Start: nieuwe seed   F3: debug   F11: volledig scherm
+UI_HINT_CLASSIC,WASD/left stick: move   arrows/right stick/left mouse button: shoot   O/Esc: options and language   I/Y: item   R/Start: new seed   F3: debug   F11: full screen,WASD/linkerstick: lopen   pijltjes/rechterstick/linkermuisknop: schieten   O/Esc: opties en taal   I/Y: item   R/Start: nieuwe seed   F3: debug   F11: volledig scherm
 UI_DEBUG,projectiles %d  merged %d  flat %d  tick %.2f ms  fps %d,projectielen %d  samengevoegd %d  vlak %d  tick %.2f ms  fps %d
 UI_THEME_ERRORS,Theme data errors: %d (see log),Fouten in themadata: %d (zie log)
 UI_ITEM_COPIES,%s x%d,%s x%d
@@ -14,7 +14,7 @@ UI_OPTIONS,Options,Opties
 UI_CONTROLS,CONTROLS,BESTURING
 UI_SCHEME_MOUSE,WASD/arrows move + mouse aims and shoots,WASD/pijltjes lopen + muis richten/schieten
 UI_SCHEME_CLASSIC,WASD moves + arrows shoot (classic),WASD lopen + pijltjes schieten (klassiek)
-"UI_OPTIONS_KEYS","UP/DOWN, 1/2 OR CLICK: CHOOSE   ENTER, ESC OR O: BACK","OMHOOG/OMLAAG, 1/2 OF KLIK: KIEZEN   ENTER, ESC OF O: TERUG"
+UI_OPTIONS_KEYS,"UP/DOWN OR 1/2: CONTROLS   LEFT/RIGHT OR 3/4: LANGUAGE   CLICK: CHOOSE   ENTER, ESC OR O: BACK","OMHOOG/OMLAAG OF 1/2: BESTURING   LINKS/RECHTS OF 3/4: TAAL   KLIK: KIEZEN   ENTER, ESC OF O: TERUG"
 UI_VERSION,v%s,v%s
 UI_FLOOR,Floor %d,Verdieping %d
 UI_ROOM_OF,Room %d/%d,Kamer %d/%d
@@ -46,5 +46,29 @@ UI_TOUCH_AIM,AIM + SHOOT,RICHTEN + SCHIETEN
 UI_TOUCH_ACTION,USE,ACTIE
 UI_TOUCH_CARD,CARD,KAART
 UI_TOUCH_ROTATE,TURN YOUR PHONE SIDEWAYS,DRAAI JE TELEFOON EEN KWARTSLAG
-UI_HINT_TOUCH,left thumb: move   right thumb: aim and shoot   USE: read or open   CARD: the card item   tap UPTIME: menu,linkerduim: lopen   rechterduim: richten en schieten   ACTIE: lezen of openen   KAART: het kaartitem   tik op UPTIME: menu
+UI_HINT_TOUCH,left thumb: move   right thumb: aim and shoot   USE: read or open   CARD: the card item   tap UPTIME: menu   tap the INVOICE: options,linkerduim: lopen   rechterduim: richten en schieten   ACTIE: lezen of openen   KAART: het kaartitem   tik op UPTIME: menu   tik op de FACTUUR: opties
 UI_START_TOUCH,Tap to start,Tik om te beginnen
+UI_OPTIONS_KEYS_TOUCH,TAP A LINE: CHOOSE   TAP OUTSIDE OR THE INVOICE: BACK,TIK OP EEN REGEL: KIEZEN   TIK ERNAAST OF OP DE FACTUUR: TERUG
+UI_LANGUAGE,LANGUAGE / TAAL,TAAL / LANGUAGE
+UI_LANG_NL,Nederlands,Nederlands
+UI_LANG_EN,English,English
+UI_INTRO_MOUSE_0,WASD / ARROWS: walk,WASD / PIJLTJES: lopen
+UI_INTRO_MOUSE_1,LEFT MOUSE (HOLD): shoot at the pointer,LINKERMUIS (VASTHOUDEN): schieten naar de muis
+UI_INTRO_MOUSE_2,"E / SPACE: read a terminal, open a box","E / SPATIE: terminal lezen, doos openen"
+UI_INTRO_MOUSE_3,Q / RIGHT MOUSE: play your card,Q / RECHTERMUIS: je kaart spelen
+UI_INTRO_MOUSE_4,"TAB: character sheet, bestiary, achievements","TAB: karakterblad, bestiarium, prestaties"
+UI_INTRO_MOUSE_5,"O / ESC: options (controls, language)","O / ESC: opties (besturing, taal)"
+UI_INTRO_MOUSE_6,"GAMEPAD: sticks walk and shoot, A use, X card","CONTROLLER: sticks lopen en schieten, A actie, X kaart"
+UI_INTRO_CLASSIC_0,WASD: walk,WASD: lopen
+UI_INTRO_CLASSIC_1,ARROWS / LEFT MOUSE: shoot,PIJLTJES / LINKERMUIS: schieten
+UI_INTRO_CLASSIC_2,"E / SPACE: read a terminal, open a box","E / SPATIE: terminal lezen, doos openen"
+UI_INTRO_CLASSIC_3,Q / RIGHT MOUSE: play your card,Q / RECHTERMUIS: je kaart spelen
+UI_INTRO_CLASSIC_4,"TAB: character sheet, bestiary, achievements","TAB: karakterblad, bestiarium, prestaties"
+UI_INTRO_CLASSIC_5,"O / ESC: options (controls, language)","O / ESC: opties (besturing, taal)"
+UI_INTRO_CLASSIC_6,"GAMEPAD: sticks walk and shoot, A use, X card","CONTROLLER: sticks lopen en schieten, A actie, X kaart"
+UI_INTRO_TOUCH_0,LEFT THUMB: walk,LINKERDUIM: lopen
+UI_INTRO_TOUCH_1,RIGHT THUMB: aim and shoot,RECHTERDUIM: richten en schieten
+UI_INTRO_TOUCH_2,"USE: read a terminal, open a box","ACTIE: terminal lezen, doos openen"
+UI_INTRO_TOUCH_3,CARD: play your card,KAART: je kaart spelen
+UI_INTRO_TOUCH_4,"TAP UPTIME: character sheet, bestiary","TIK OP UPTIME: karakterblad, bestiarium"
+UI_INTRO_TOUCH_5,"TAP THE INVOICE: options (language, controls)","TIK OP DE FACTUUR: opties (taal, besturing)"

@@ -8,6 +8,7 @@ extends Node2D
 ## --waves=5,6 --god --frames=N --screenshot=path.png (render N ticks with the bot, save a frame at 4x, quit)
 ## --stress=N (with --screenshot: N enemy shots around the player shortly before the capture, for the
 ## readability check of style guide §3). --show-options (with --screenshot: the options menu over the frame).
+## --show-intro[=touch] (with --screenshot: the first screen, the explainer the game waits on).
 ## The Core works in world units; everything here is drawn on the 480x270 game grid (GameView).
 ## `config` can be set by a test before the node enters the tree instead.
 
@@ -31,6 +32,12 @@ const WALK_TICKS := 6
 ## The choice is kept in SETTINGS_PATH (the browser's storage on the Web).
 const SCHEMES: Array[String] = ["mouse", "classic"]
 const SETTINGS_PATH := "user://settings.cfg"
+## Languages (v0.2.1, Mark's mail of 4 Dec 2026: "language afhankelijk van browser? en
+## aanpasbaar?"). The default follows the system language, which on the Web is the browser's
+## (navigator.language), English for anything but Dutch; the options menu switches it, and the
+## choice is kept in SETTINGS_PATH next to the control preset.
+const LOCALES: Array[String] = ["nl", "en"]
+const TOUCH := preload("res://game/touch_controls.gd")
 
 var config := {}
 var pack: ThemePack
@@ -79,7 +86,11 @@ var _seed := ""
 ## player looks at it); the bot, tests and screenshots start at once.
 var _started := false
 var scheme := "mouse"
+var locale := "en"
 var _options_open := false
+## The frame the options menu closed in: the other events of that same press (a touch and the
+## click Godot makes from it) are swallowed, so closing never also starts the run.
+var _options_closed_frame := -1
 ## v0.3 start: achievements and counters on the device (game/progress.gd), and the pause menu
 ## (character sheet, bestiary, achievements) on Tab.
 var progress: Progress
@@ -93,9 +104,7 @@ var _read_rooms := {}
 func _ready() -> void:
 	if config.is_empty():
 		config = _parse_args(OS.get_cmdline_user_args())
-	# The OS language (NL or EN), English for anything else; --locale= overrides.
-	var lang := OS.get_locale_language()
-	TranslationServer.set_locale(config.get("locale", lang if lang in ["nl", "en"] else "en"))
+	_load_locale()
 	StringTables.install(UI_STRINGS)
 	_setup_input()
 	_load_scheme()
@@ -386,6 +395,10 @@ func _physics_process(_delta: float) -> void:
 	# The hint and start line follow the touch controls when they are on (v0.2); the options and
 	# pause menus keep showing the chosen keyboard preset.
 	_hud.scheme = "touch" if _touch.active and not _options_open and not _menu_open else scheme
+	_hud.touch_on = _touch.active
+	# The hitbox is drawn above the HUD (style guide §3 rule 1), but not above a menu or the
+	# first screen's explainer.
+	_hitbox.visible = not _hud.waiting and not _hud.options_open and _hud.menu_page < 0
 	_touch.accept_input = _started and not _options_open and not _menu_open
 	# Touch: a tap on the uptime corner opens the pause menu and turns its pages, then closes it.
 	if _touch.take_menu() and _started and not _options_open:
@@ -562,6 +575,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _options_open:
 		_options_input(event)
 		return
+	if Engine.get_process_frames() == _options_closed_frame:
+		return
+	# Touch: a tap on the invoice slip (the right of the HUD band) opens the options, also on
+	# the first screen, without starting the run. The click a touch also sends comes first and
+	# is ignored there.
+	if _in_options_zone(event):
+		if event is InputEventScreenTouch and not _menu_open:
+			_set_options_open(true)
+		return
 	if _menu_open or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB and _started):
 		_menu_input(event)
 		return
@@ -595,6 +617,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_F11:
 				var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
+## A press on the touch options zone (the invoice slip): a touch, or the click it sends.
+static func _in_options_zone(event: InputEvent) -> bool:
+	if event is InputEventScreenTouch or (event is InputEventMouseButton and event.device == InputEvent.DEVICE_ID_EMULATION):
+		return event.pressed and TOUCH.zone_at(event.position) == "options"
+	return false
 
 
 ## Any key, mouse button, pad button or a stick pushed past half way starts the run.
@@ -654,7 +683,9 @@ func set_menu_open(open: bool) -> void:
 		_hud.menu_quip = sim.rng.visual.randi_range(0, maxi(pack.count_keys("SHEET_QUIP_") - 1, 0))
 
 
-## The options menu: up/down (W/S), 1/2 or a click picks a preset at once; Enter, Esc or O closes.
+## The options menu, two choices that take effect at once: the control preset (up/down or W/S,
+## 1/2) and the language (left/right or A/D, 3/4); a click or tap on a line picks it. Enter, Esc
+## or O closes; on touch a tap outside the panel or on the invoice slip again.
 func _options_input(event: InputEvent) -> void:
 	var pick := -1
 	var k := SCHEMES.find(scheme)
@@ -662,18 +693,38 @@ func _options_input(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_UP, KEY_W, KEY_DOWN, KEY_S:
 				pick = (k + 1) % SCHEMES.size()
+			KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D, KEY_L:
+				pick = SCHEMES.size() + (LOCALES.find(locale) + 1) % LOCALES.size()
 			KEY_1, KEY_KP_1:
 				pick = 0
 			KEY_2, KEY_KP_2:
 				pick = 1
+			KEY_3, KEY_KP_3:
+				pick = 2
+			KEY_4, KEY_KP_4:
+				pick = 3
 			KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE, KEY_O, KEY_SPACE:
 				_set_options_open(false)
+	elif event is InputEventScreenTouch:
+		if event.pressed and (TOUCH.zone_at(event.position) == "options" or not _hud.options_panel().has_point(event.position)):
+			_set_options_open(false)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		pick = _hud.option_at(get_global_mouse_position())
-	if pick >= 0 and SCHEMES[pick] != scheme:
-		scheme = SCHEMES[pick]
-		_save_scheme()
-		_apply_scheme()
+		# The event's own position (the game grid: the scene has no canvas transform), so an
+		# emulated click from a touch hit-tests where the finger was.
+		var at: Vector2 = event.position
+		pick = _hud.option_at(at)
+		if pick < 0 and not _hud.options_panel().has_point(at) and not _in_options_zone(event):
+			_set_options_open(false)
+	if pick < 0:
+		return
+	if pick < SCHEMES.size():
+		if SCHEMES[pick] != scheme:
+			scheme = SCHEMES[pick]
+			_save_scheme()
+			_apply_scheme()
+	elif LOCALES[pick - SCHEMES.size()] != locale:
+		set_locale(LOCALES[pick - SCHEMES.size()])
+		_save_setting("ui", "locale", locale)
 
 
 func _set_options_open(open: bool) -> void:
@@ -684,7 +735,44 @@ func _set_options_open(open: bool) -> void:
 	# The hitbox is drawn above the HUD (style guide §3 rule 1); not above the menu.
 	_hitbox.visible = not open
 	if not open:
+		_options_closed_frame = Engine.get_process_frames()
+		# A closing tap on the uptime corner must not also open the pause menu.
+		_touch.take_menu()
 		_hud.show_hint()
+
+
+## The language: --locale= for this run only, else the saved choice, else the system (browser)
+## language when it is one of LOCALES, else English.
+func _load_locale() -> void:
+	var saved := ""
+	if not config.get("bot", false) and not config.get("no_settings", false):
+		var cfg := ConfigFile.new()
+		if cfg.load(SETTINGS_PATH) == OK:
+			saved = str(cfg.get_value("ui", "locale", ""))
+	locale = pick_locale(str(config.get("locale", "")), saved, OS.get_locale_language())
+	TranslationServer.set_locale(locale)
+
+
+## The first of `override` (--locale=), `saved` (the options menu) and `system` (the OS or
+## browser language) that is one of LOCALES; English when none is.
+static func pick_locale(override: String, saved: String, system: String) -> String:
+	for lang in [override, saved, system]:
+		if lang in LOCALES:
+			return lang
+	return "en"
+
+
+## Switches the language at once: the HUD and the touch controls read their strings through tr()
+## when they draw; the short-lived texts already on screen (toast, speech bubbles, boxes) go.
+func set_locale(lang: String) -> void:
+	locale = lang
+	TranslationServer.set_locale(lang)
+	if _hud != null:
+		_hud.clear_texts()
+	if _touch != null:
+		_touch.queue_redraw()
+	if _hud != null:
+		_hud.queue_redraw()
 
 
 ## The hint line and the pointer follow the preset: a cross-hair while the mouse aims.
@@ -697,7 +785,7 @@ func _apply_scheme() -> void:
 func _load_scheme() -> void:
 	if config.has("controls"):
 		scheme = config["controls"]
-	elif not config.get("bot", false):
+	elif not config.get("bot", false) and not config.get("no_settings", false):
 		var cfg := ConfigFile.new()
 		if cfg.load(SETTINGS_PATH) == OK:
 			scheme = str(cfg.get_value("controls", "scheme", scheme))
@@ -707,11 +795,19 @@ func _load_scheme() -> void:
 
 ## Not for the bot, and not when --controls= set the preset (a one-off, like a test).
 func _save_scheme() -> void:
-	if config.get("bot", false) or config.has("controls"):
+	if config.has("controls"):
+		return
+	_save_setting("controls", "scheme", scheme)
+
+
+## Keeps one setting in SETTINGS_PATH (the browser's storage on the Web). Never for the bot, a
+## test (no_settings) or a run whose language came from --locale=.
+func _save_setting(section: String, key: String, value: String) -> void:
+	if config.get("bot", false) or config.get("no_settings", false) or (section == "ui" and config.has("locale")):
 		return
 	var cfg := ConfigFile.new()
 	cfg.load(SETTINGS_PATH)
-	cfg.set_value("controls", "scheme", scheme)
+	cfg.set_value(section, key, value)
 	if cfg.save(SETTINGS_PATH) != OK:
 		push_warning("could not save %s" % SETTINGS_PATH)
 
@@ -869,6 +965,13 @@ func _capture(path: String) -> void:
 		_hud.options_open = true
 		_hud.queue_redraw()
 		_hitbox.visible = false
+	if config.has("show_intro"):
+		_hud.waiting = true
+		_hud.touch_on = config["show_intro"] == "touch"
+		_hud.scheme = "touch" if _hud.touch_on else scheme
+		_touch.set_active(_hud.touch_on)
+		_hud.queue_redraw()
+		_hitbox.visible = false
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	img.resize(img.get_width() * 4, img.get_height() * 4, Image.INTERPOLATE_NEAREST)
@@ -893,6 +996,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["locale"] = a.substr(9)
 		elif a == "--show-options":
 			c["show_options"] = true
+		elif a == "--show-intro" or a.begins_with("--show-intro="):
+			c["show_intro"] = a.substr(13) if a.length() > 13 else "keys"
 		elif a.begins_with("--controls="):
 			c["controls"] = a.substr(11)
 		elif a.begins_with("--waves="):
