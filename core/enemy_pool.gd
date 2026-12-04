@@ -17,6 +17,13 @@ const GRID_W := 30
 const GRID_H := 17
 ## Largest enemy radius the grid query allows for.
 const MAX_RADIUS := 18.0
+## The hurtbox (what the player's shots hit) is a vertical capsule over the sprite, larger than
+## the body circle that walks the room (v0.2, Mark's playtest of 4 Dec 2026: "hitboxes moeten
+## groter"). Largest half-width and reach above or below the body centre the data may ask for.
+## The grid bins each enemy by its hurtbox's middle and grows a query by the largest extents of
+## the live enemies (reach_x, reach_y), so big hurtboxes cost only when such an enemy is there.
+const MAX_HURT_RADIUS := 40.0
+const MAX_HURT_REACH := 96.0
 
 const B_CHASE := 0
 const B_RANGED := 1
@@ -30,6 +37,10 @@ var pos := PackedVector2Array()
 var hp := PackedFloat32Array()
 var max_hp := PackedFloat32Array()
 var radius := PackedFloat32Array()
+## Hurtbox: a capsule from (0, -hurt_up) to (0, hurt_down) around the body centre, radius hurt_r.
+var hurt_r := PackedFloat32Array()
+var hurt_up := PackedFloat32Array()
+var hurt_down := PackedFloat32Array()
 var speed := PackedFloat32Array()
 var shot_cd := PackedFloat32Array()
 var stun := PackedFloat32Array()
@@ -45,6 +56,8 @@ var status_count := 0
 ## Enemy id -> slot, rebuilt on add and compact.
 var slot_by_id := {}
 
+var reach_x := MAX_RADIUS
+var reach_y := MAX_RADIUS
 var grid_head := PackedInt32Array()
 var grid_next := PackedInt32Array()
 
@@ -58,6 +71,9 @@ func _init(statuses: int) -> void:
 	hp.resize(MAX)
 	max_hp.resize(MAX)
 	radius.resize(MAX)
+	hurt_r.resize(MAX)
+	hurt_up.resize(MAX)
+	hurt_down.resize(MAX)
 	speed.resize(MAX)
 	shot_cd.resize(MAX)
 	stun.resize(MAX)
@@ -88,6 +104,11 @@ func add(def: Dictionary, type_index: int, p: Vector2, shot_phase: float) -> int
 	hp[e] = float(def.get("hp", 10.0))
 	max_hp[e] = hp[e]
 	radius[e] = minf(float(def.get("radius", 10.0)), MAX_RADIUS)
+	# No hurtbox in the data: the body circle is the hurtbox.
+	var hb: Dictionary = def.get("hurtbox", {})
+	hurt_r[e] = clampf(float(hb.get("radius", radius[e])), radius[e], MAX_HURT_RADIUS)
+	hurt_up[e] = clampf(float(hb.get("up", 0.0)), 0.0, MAX_HURT_REACH)
+	hurt_down[e] = clampf(float(hb.get("down", 0.0)), 0.0, MAX_HURT_REACH)
 	speed[e] = float(def.get("speed", 40.0))
 	var shot := first_attack(def)
 	shot_cd[e] = float(shot.get("interval", 2.0)) * (0.5 + shot_phase)
@@ -135,6 +156,9 @@ func compact() -> void:
 			hp[w] = hp[r]
 			max_hp[w] = max_hp[r]
 			radius[w] = radius[r]
+			hurt_r[w] = hurt_r[r]
+			hurt_up[w] = hurt_up[r]
+			hurt_down[w] = hurt_down[r]
 			speed[w] = speed[r]
 			shot_cd[w] = shot_cd[r]
 			stun[w] = stun[r]
@@ -152,10 +176,15 @@ func compact() -> void:
 
 func build_grid() -> void:
 	grid_head.fill(-1)
+	reach_x = MAX_RADIUS
+	reach_y = MAX_RADIUS
 	for e in count:
 		if alive[e] == 0:
 			continue
-		var c := _cell(pos[e])
+		var half := (hurt_up[e] + hurt_down[e]) * 0.5
+		reach_x = maxf(reach_x, hurt_r[e])
+		reach_y = maxf(reach_y, hurt_r[e] + half)
+		var c := _cell(pos[e] + Vector2(0, (hurt_down[e] - hurt_up[e]) * 0.5))
 		grid_next[e] = grid_head[c]
 		grid_head[c] = e
 
@@ -166,13 +195,13 @@ func _cell(p: Vector2) -> int:
 	return cy * GRID_W + cx
 
 
-## Appends to `out` the slots of live enemies whose circle may touch the box [lo, hi].
+## Appends to `out` the slots of live enemies whose hurtbox may touch the box [lo, hi].
 func query_box(lo: Vector2, hi: Vector2, out: PackedInt32Array) -> void:
 	out.clear()
-	var x0 := clampi(int(lo.x - MAX_RADIUS) / CELL, 0, GRID_W - 1)
-	var x1 := clampi(int(hi.x + MAX_RADIUS) / CELL, 0, GRID_W - 1)
-	var y0 := clampi(int(lo.y - MAX_RADIUS) / CELL, 0, GRID_H - 1)
-	var y1 := clampi(int(hi.y + MAX_RADIUS) / CELL, 0, GRID_H - 1)
+	var x0 := clampi(int(lo.x - reach_x) / CELL, 0, GRID_W - 1)
+	var x1 := clampi(int(hi.x + reach_x) / CELL, 0, GRID_W - 1)
+	var y0 := clampi(int(lo.y - reach_y) / CELL, 0, GRID_H - 1)
+	var y1 := clampi(int(hi.y + reach_y) / CELL, 0, GRID_H - 1)
 	for cy in range(y0, y1 + 1):
 		for cx in range(x0, x1 + 1):
 			var e := grid_head[cy * GRID_W + cx]

@@ -1,7 +1,10 @@
 # Character sprites, Theme B, direction A
 
-The production sprites of the M1 art pass, for the 480x270 game grid: the player 42 game pixels
-high, De Klant, De Projectmanager and De Scrum Master 46-48, De Stagiair 42.
+The production sprites for the 480x270 game grid: the player 42 game pixels high; since v0.2
+(Mark's playtest of 4 December 2026: "enemies mogen meer dezelfde stijl als main character") the
+four enemies come from new sheets in the player's stocky proportions (`art/model-sheets/raw/ms2-*`,
+provenance there) at 40-44 (De Stagiair 40), plus the two first bosses (60-64) and the two
+familiars. M1 had the enemies at 46-48 in realistic proportions.
 
 - `build.py` writes `themes/b_helpdesk/characters/<name>.png` (a strip of 4 walk frames) and
   `preview.png` (all frames at 6x). Run: `python3 art/characters/build.py` (Pillow, numpy).

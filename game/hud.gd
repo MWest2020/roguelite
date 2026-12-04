@@ -132,6 +132,9 @@ func _draw() -> void:
 	_invoice()
 	_say(_small, SMALL_SIZE, _room_text, Vector2(122, 7), _c("paper"))
 	_say(_small, SMALL_SIZE, _items_text, Vector2(122, 16), _c("wall"))
+	# The build version, always visible (bottom right), so a screenshot says which build it is.
+	_say(_small, SMALL_SIZE, tr("UI_VERSION") % str(ProjectSettings.get_setting("application/config/version", "?")),
+		Vector2(GameView.SIZE.x - 3, GameView.SIZE.y - 2), Color(_c("wall"), 0.8), true)
 	if options_open:
 		_options()
 		return
