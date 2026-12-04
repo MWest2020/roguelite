@@ -185,7 +185,10 @@ func _place_screen(rng: RandomNumberGenerator) -> void:
 		_build_grids()
 		if _doors_reachable():
 			return
-		remove_obstacle(obstacles.size() - 1)
+		obstacles.pop_back()
+		blocks_shots.resize(obstacles.size())
+		breakable.resize(obstacles.size())
+		_build_grids()
 
 
 ## True when every door's approach can be walked to from the player's start.
@@ -202,6 +205,8 @@ func _doors_reachable() -> bool:
 ## Takes an obstacle out of the room (a broken screen): it moves off the map, so indices stay.
 func remove_obstacle(k: int) -> void:
 	obstacles[k] = GONE
+	if k < breakable.size():
+		breakable[k] = 0
 	_build_grids()
 
 

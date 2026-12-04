@@ -129,6 +129,9 @@ const PICKUP_REACH := 16.0
 const USE_REACH := 44.0
 const SCREEN_HP := 24.0
 const SCREEN_BLAST := 64.0
+## Weapons and the way up that appear when the boss falls wait this long, so a player standing on
+## the spot does not take one unseen (or leave the floor) on the kill tick.
+const PICKUP_GRACE := 0.6
 var _use_prev := false
 var _floor_queued := false
 
@@ -389,6 +392,8 @@ func _update_pickups(use: bool) -> void:
 	var max_hp := stats.get_stat("health")
 	for p in pickups.duplicate():
 		if p.kind == "chest" or p.pos.distance_to(player_pos) > PICKUP_REACH + PLAYER_BODY or not pickups.has(p):
+			continue
+		if (p.kind == "pedestal" or p.kind == "exit") and room_cleared_tick >= 0 and tick - room_cleared_tick < int(PICKUP_GRACE * TICKS_PER_SECOND):
 			continue
 		match p.kind:
 			"heal":

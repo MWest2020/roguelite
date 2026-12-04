@@ -72,7 +72,7 @@ func test_same_seed_same_floor_whatever_the_play() -> void:
 		var a := floor_sim(code)
 		var want := a.floor.digest_text()
 		var bot := SimBot.new()
-		for t in 1800:
+		for t in 900:
 			bot.decide(a)
 			a.step(bot.move, bot.aim)
 			if a.exit_door >= 0:
@@ -81,6 +81,12 @@ func test_same_seed_same_floor_whatever_the_play() -> void:
 				break
 		var b := floor_sim(code)
 		eq(b.floor.digest_text(), want, "seed %s: a fresh floor 1 equals the one before the play" % code)
+		if a.floor_index == 0:
+			eq(a.floor.digest_text(), want, "seed %s: the played floor still is the same floor" % code)
+			# Fighting draws from the combat stream only (a floor's draws all happen at its start).
+			eq(a.rng.layout.randi(), b.rng.layout.randi(), "seed %s: the layout stream is untouched by the play" % code)
+			eq(a.rng.loot.randi(), b.rng.loot.randi(), "seed %s: the loot stream is untouched by the play" % code)
+			check(a.rng.combat.state != b.rng.combat.state, "seed %s: combat did draw" % code)
 
 
 func test_floor_goldens() -> void:

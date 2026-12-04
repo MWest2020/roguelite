@@ -20,7 +20,7 @@ walks the rooms in (AGENTS.md rule 10; `tests/unit/test_floor.gd`, goldens in
 | Rooms | Each room is a `RoomLayout` with its own doors (`door_mask`; a side with no neighbour is wall), a **lore terminal** near a back corner, and in normal rooms 1-2 **breakable screens**. A screen is kept only when every door can still be reached. Treasure and boss rooms have no furniture template, so the middle stays free. |
 | Boss | One boss type per floor (types with `boss: true` in the theme's `enemies.json`; v0.2 has De Manager and De Dame van HR). |
 | Offers | The treasure room and the boss room each offer **3 weapons** (pool `treasure`). They are drawn by quality weight, never an item the player holds, and never twice on one floor. |
-| Rewards | Each normal room draws its reward when it is cleared: uptime 28 %, firewall 18 %, a chest 26 %, nothing 28 %. A chest holds a **passive item** (pool `chest`) 60 % of the time, or two pickups. |
+| Rewards | Each normal room's reward is drawn with the floor and dropped when the room is cleared: uptime 28 %, firewall 18 %, a chest 26 %, nothing 28 %. A chest holds a **passive item** (pool `chest`) 60 % of the time, or two pickups. |
 
 ## In the room (CoreSim floor mode)
 
@@ -33,14 +33,14 @@ the fuzzer and the older tests use).
   - uptime heals 2, and stays on the floor at full health;
   - firewall adds a shield point (at most 6). A shield point takes one hit instead of uptime.
 - **Weapons** on pedestals: walking onto one takes it, and the other two vanish.
-- **Action button** (E, Space, pad A, the touch USE button), on the press:
+- **Action button** (E, Space, pad A; the touch USE button once #32 is in), on the press:
   - opens a chest (a parcel or a lunchbox): a passive item, or two pickups;
   - reads the terminal: a lore text from the theme's string table.
 - **Screens** stop the player's shots. After 24 damage they burst (a glitch-and-dust cloud).
   The burst hurts the enemies within 64 units for three times the player's damage.
 - **The boss room**: the boss's attacks each run on their own cooldown. De Dame van HR also
   calls interns (attack kind `summon`). Freeing the boss puts its 3 weapons on pedestals and
-  the way up (`exit`) in the room. Walking onto the exit makes the next floor.
+  the way up (`exit`) in the room; they can be taken after 0.6 s. Walking onto the exit makes the next floor.
 - **The bot** (`SimBot`) takes the first weapon on offer, walks to the nearest unvisited room
   (the boss room last), and takes the way up.
 
