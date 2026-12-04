@@ -13,7 +13,9 @@ extends Node2D
 
 const THEME_ID := "b_helpdesk"
 const UI_STRINGS := "res://game/i18n/ui.csv"
-const WAVES := [6, 8]
+## One wave per room since v0.2 (Mark's playtest of 4 Dec 2026: "Rooms 1 wave. werkt beter");
+## two waves of 6 and 8 before.
+const WAVES := [12]
 ## Seconds from "system down" to the restart of the same seed (2.0 before the tempo pass).
 const RESTART_SECONDS := 1.0
 ## Game pixels from a character's body centre (the Core's position) down to its feet: the

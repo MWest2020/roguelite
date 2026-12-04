@@ -15,3 +15,4 @@ UI_CONTROLS,CONTROLS,BESTURING
 UI_SCHEME_MOUSE,WASD/arrows move + mouse aims and shoots,WASD/pijltjes lopen + muis richten/schieten
 UI_SCHEME_CLASSIC,WASD moves + arrows shoot (classic),WASD lopen + pijltjes schieten (klassiek)
 "UI_OPTIONS_KEYS","UP/DOWN, 1/2 OR CLICK: CHOOSE   ENTER, ESC OR O: BACK","OMHOOG/OMLAAG, 1/2 OF KLIK: KIEZEN   ENTER, ESC OF O: TERUG"
+UI_VERSION,v%s,v%s

@@ -18,9 +18,12 @@ const VOLLEY_CAP := 64
 ## Damage, kill and reaction events per tick before the tick stops early (infinite-loop guard;
 ## the fuzzer fails a run that reaches it).
 const EVENT_BUDGET := 50000
-## The player's hitbox (4x4 game px, style guide §3 rule 1) and body (walls).
-const PLAYER_RADIUS := 2.0
+## The player's hitbox for enemy shots (a 4x4 game-pixel core, style guide §3 rule 1; 2 before
+## v0.2), the body that walks the room, and the reach of enemy contact (v0.2: an enemy that
+## touches the player's sprite hurts; before, only one that reached the hitbox core).
+const PLAYER_RADIUS := 4.0
 const PLAYER_BODY := 6.0
+const PLAYER_CONTACT := 10.0
 const IFRAMES := 1.0
 ## Seconds between the last enemy of a wave and the next wave (0.75 before the tempo pass).
 const NEXT_WAVE_DELAY := 0.35
@@ -337,8 +340,11 @@ func explode(center: Vector2, radius: float, dmg: float, dep: int, skip_id: int 
 	for e in enemies.count:
 		if enemies.alive[e] == 0 or enemies.id[e] == skip_id:
 			continue
-		var r := radius + enemies.radius[e]
-		if enemies.pos[e].distance_squared_to(center) <= r * r:
+		# Against the hurtbox (v0.2): the nearest point of the capsule's spine to the centre.
+		var c: Vector2 = enemies.pos[e]
+		var q := Vector2(c.x, clampf(center.y, c.y - enemies.hurt_up[e], c.y + enemies.hurt_down[e]))
+		var r := radius + enemies.hurt_r[e]
+		if q.distance_squared_to(center) <= r * r:
 			damage_enemy(e, dmg, dep)
 
 
@@ -477,7 +483,7 @@ func _update_enemies() -> void:
 			if enemies.shot_cd[e] <= 0.0:
 				enemies.shot_cd[e] += float(shot.get("interval", 2.0))
 				_enemy_fire(e, shot, to_player)
-		if dist < enemies.radius[e] + PLAYER_RADIUS + 3.0:
+		if dist < enemies.radius[e] + PLAYER_CONTACT:
 			_hurt_player(float(def.get("contactDamage", 1.0)))
 	_separate_enemies()
 	_process_kills()
@@ -617,10 +623,7 @@ func _collide(i: int, p0: Vector2) -> void:
 		var eid: int = enemies.id[e]
 		if proj.has_hit(i, eid):
 			continue
-		var c: Vector2 = enemies.pos[e]
-		var rr: float = r + enemies.radius[e]
-		var q := Geometry2D.get_closest_point_to_segment(c, tail, p)
-		if q.distance_squared_to(c) > rr * rr:
+		if not _touches(e, tail, p, r):
 			continue
 		proj.add_hit(i, eid)
 		_hit.reset(HitCtx.ENEMY, e, eid, Vector2.ZERO)
@@ -635,6 +638,22 @@ func _collide(i: int, p0: Vector2) -> void:
 		if not _hit.keep:
 			proj.kill(i)
 			return
+
+
+## True when the segment a-b grown by r touches enemy e's hurtbox (a vertical capsule, or the
+## body circle when the type has no hurtbox).
+func _touches(e: int, a: Vector2, b: Vector2, r: float) -> bool:
+	var c: Vector2 = enemies.pos[e]
+	var rr: float = r + enemies.hurt_r[e]
+	var up: float = enemies.hurt_up[e]
+	var down: float = enemies.hurt_down[e]
+	# Cheap box reject before the segment test.
+	if maxf(a.x, b.x) < c.x - rr or minf(a.x, b.x) > c.x + rr or maxf(a.y, b.y) < c.y - up - rr or minf(a.y, b.y) > c.y + down + rr:
+		return false
+	if up == 0.0 and down == 0.0:
+		return Geometry2D.get_closest_point_to_segment(c, a, b).distance_squared_to(c) <= rr * rr
+	var pts := Geometry2D.get_closest_points_between_segments(a, b, c + Vector2(0, -up), c + Vector2(0, down))
+	return pts[0].distance_squared_to(pts[1]) <= rr * rr
 
 
 func _process_kills() -> void:

@@ -69,10 +69,11 @@ rules 2, 4 and 5 in places; their README lists where, and those findings shaped 
 the mid-grey floor in greyscale; rules 2 and 4 fix it (filled shapes, white cores, a real grid).
 
 1. **The player's hitbox is always drawn** by the engine on top of everything: a white core with
-   an `ink` ring (in direction A at 480x270 the core is 2x2 game pixels, exactly the Core's
-   hitbox of radius 2 world units; a 12 px dot with a 22 px ring otherwise), plus a thin `player`
+   an `ink` ring (in direction A at 480x270 the core is 4x4 game pixels since v0.2, exactly the Core's
+   hitbox of radius 4 world units (2x2 and radius 2 before Mark's playtest of 4 December 2026:
+   "hitboxes moeten groter"); a 12 px dot with a 22 px ring otherwise), plus a thin `player`
    orange ring and an outer `ink` ring. An enemy shot's collision is smaller than its sprite
-   (generous on purpose: it hurts only when its centre is 3 game pixels from the core). No effect, glitch, Sanity grade or familiar may
+   (generous on purpose: it hurts only when its centre is within about 4 game pixels of the player's centre, the shot's radius plus the hitbox). No effect, glitch, Sanity grade or familiar may
    cover it.
 2. **Enemy projectiles differ by shape, not only colour.** Each family has its own silhouette and
    every one has a dark outline and a bright core, so it reads on any floor and in greyscale:
@@ -364,7 +365,7 @@ mechanic exists (M2).
 |---|---|
 | Grid | **480x270 game pixels** (M1 art pass, 3 December 2026, see below); the game renders to a 480x270 viewport and scales it by whole numbers (Godot: stretch mode `viewport`, integer scale; 4x = 1920x1080, 8x = 3840x2160). Nothing is drawn between game pixels |
 | World and screen | the Core simulates in world units: the room is 960x540 units, speeds are units per second, radii are units (`core/room_layout.gd`). The game draws 2 units per game pixel, the room 6 px lower (`game/view.gd`). Sprites are never scaled with the room: a 44 px character is 44 game pixels high |
-| Sizes (game pixels, outline included) | player 42 high, adults 46-48, De Stagiair 42 (plus a 2-row floor shadow); player projectiles 12-24 long; enemy shots 11-16; HUD band 18; back wall 38 (18-56), side walls 12, front wall strip 6 |
+| Sizes (game pixels, outline included) | player 42 high; since v0.2 the enemies are drawn in the player's stocky proportions (about 3 heads high, big heads) at 40-44, De Stagiair 40, the bosses 60-64 (plus a 2-row floor shadow; M1: adults 46-48 in realistic proportions); player projectiles 12-24 long; enemy shots 11-16; HUD band 18; back wall 38 (18-56), side walls 12, front wall strip 6 |
 | Palette | quantised to the tokens of section 2 plus the object colours; room sprites are locked to frame A's own colours plus the tokens (`art/room/build.py`); no gradients, ordered dithering only for light and shading |
 | Outline | 1 game pixel `ink` for characters, props and enemy shots; characters also get a 1-pixel rim of light on their top-left edges; player projectiles have the `player-shot` rim instead |
 | Rotation | sprites are drawn pointing right; 16 directions are pre-rendered by script on the grid (scale up, rotate, scale down, nearest neighbour), never rotated freely by the engine |
@@ -406,6 +407,9 @@ A fresh-eyes review (two rounds, a reviewer that saw only the images) judged the
 1. **Character proportions.** Frame A's people are stocky, about 2.5 heads high, with big heads
    and readable faces and headsets; the model-sheet characters are about 6 heads high and thin.
    Closing this means redrawing the characters (new model sheets in frame A's proportions).
+   **v0.2 (4 December 2026):** the four enemies are redrawn in the player's stocky proportions
+   (Mark: "enemies mogen meer dezelfde stijl als main character"), `art/model-sheets/raw/ms2-*`;
+   the camera question of issue #16 stays open.
 2. **Camera and density.** Frame A shows about 344x192 pixels; the engine shows 480x270, so the
    room looks bigger and emptier (about 60% bare carpet). Showing about 344x192 (or larger tiles
    and props) and doubling the furniture would close it. This reverses part of the grid decision

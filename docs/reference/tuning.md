@@ -18,7 +18,11 @@ change. Measure again with the bot after any change to these numbers and add a r
 | Restart after "system down" | `game/main.gd` `RESTART_SECONDS` | 1.0 s | 2.0 s |
 | Walk-cycle frame | `game/main.gd` `WALK_TICKS` | 6 ticks (10 steps/s) | 8 ticks |
 | Invulnerability after a hit | `core/sim.gd` `IFRAMES` | 1.0 s (unchanged: a hit must stay readable) | 1.0 s |
-| Wave sizes | `game/main.gd` `WAVES` | 6, then 8 (unchanged; the seed goldens pin them) | same |
+| Wave sizes | `game/main.gd` `WAVES` | one wave of 12 (v0.2: "Rooms 1 wave. werkt beter"; the seed goldens pin it) | 6, then 8 |
+| Enemy hurtbox (what the player's shots hit) | `enemies.json` `hurtbox` (capsule: `radius`, `up`, `down` around the body centre) | v0.2: radius 18-20 units from 30-36 above to 16 below the centre, about the whole sprite | the body circle (radius 13-16) on the waist |
+| Enemy hit points | `enemies.json` `hp` | v0.2: De Klant 18, De Stagiair 9, De Projectmanager 24, De Scrum Master 28 (about +30 %, the bigger hurtboxes land more shots) | 14, 7, 18, 22 |
+| Enemy contact reach | `core/sim.gd` `PLAYER_CONTACT` | v0.2: body radius + 10 units (touching the player's sprite hurts) | body radius + 5 (only near the hitbox core) |
+| Player hitbox for enemy shots | `core/sim.gd` `PLAYER_RADIUS` (drawn by `game/hitbox_view.gd`) | v0.2: 4 units (a 4x4 game-pixel core) | 2 units (2x2) |
 
 The room is 960x540 world units (2 units per game pixel). Acceleration was already instant: the
 player has no inertia, so "snappier" needed no change there; enemies also reach full speed at
@@ -59,3 +63,22 @@ does not slide.
 mean 2.3 ms (the same slice measured 25-30 ms worst there on 3 Dec). On CI, the reference machine for the
 33 ms budget: 60 of 60, worst tick 14.5 ms, mean 1.4 ms (PR #19's run at 2bf8d51; 10-12 ms on 3 Dec). The faster fire rate makes more projectiles per second,
 but the 600 cap and the merge (spec §5.4) bound the work per tick as before.
+
+### v0.2 (Mark's playtest of 4 Dec 2026: bigger hitboxes, one wave)
+
+Same probe, 20 seeds x 120 s. With only the hurtboxes and one wave of 9 the bot cleared a room in
+4.7 s (10.3 rooms a minute): too easy. One wave of 12 and about 30 % more enemy hit points bring
+it back to a short, busy room:
+
+| Measure | before (PR #19) | hurtboxes + one wave of 9 | **v0.2: one wave of 12, hp +30 %** |
+|---|---|---|---|
+| Rooms cleared per minute | 2.95 | 10.3 | **6.15** |
+| Room start to clear | 18.0 s | 4.7 s | **8.5 s** |
+| Room start to the first hit | 10.2 s | 4.2 s | **4.3 s** |
+| Hits taken per minute | 2.6 | 1.6 | **7.3** |
+| Colleagues freed per minute | 44.0 | 94.3 | **76.4** |
+| Player shots per minute | 285 | 445 | **343** |
+
+Reading: a room is about half as long as before; the enemies now hurt when they touch the
+sprite, so the bot takes more hits (it stands its ground; a human sidesteps). If it is too hard,
+lower `PLAYER_CONTACT` (code) or the wave size; if too easy, the enemy hit points (data).

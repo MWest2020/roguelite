@@ -8,7 +8,7 @@
 # written in the first person, without issue numbers, names or client names.
 project: roguelite
 goal: "A top-down twin-stick roguelite with absurdly many items and synergies: one shared Core and two Theme Packs, the IT/cosmic-horror office first, the desert water drop after it."
-current: m1
+current: v02
 phases:
   - {id: prep, name: "Groundwork", summary: "the tools (agy, Godot 4 headless), the private repo with the spec, the rules and a tested skeleton, the work split between agy and the factory, and style frames for Theme B that Mark approves"}
   - id: m1
@@ -22,6 +22,39 @@ phases:
       - {item: "Playtest builds: Windows x86_64, Linux x86_64 and Web exported in CI (official 4.7.2 templates, checksum-verified); the Web build hosted privately on Cloudflare Pages behind Cloudflare Access (Mark's two addresses only); keyboard, mouse and gamepad", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/13"}
       - {item: "Mark's playtest of 4 Dec 2026: higher tempo (moving, firing, enemies, waves, restart; numbers in docs/reference/tuning.md), two keyboard-and-mouse presets in an options menu (WASD or arrows move + the mouse aims and shoots; classic WASD + arrows shoot), enemies do not shoot for now (attacks as per-type data)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/19"}
       - {item: "The full synergy fuzzer run of spec §11 (10 000 cases) is green; scheduled on the agent host in parallel shards", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/tests.md#synergy-fuzzer"}
+  - id: v02
+    name: "v0.2: Mark's playtest of 4 Dec 2026"
+    summary: "feel (hitboxes, one wave, enemies in the player's style), playable on mobile, rooms joined into a floor with a boss and a weapon choice, drops, chests and the first humour content"
+    done_means:
+      - {item: "v0.2 named and visible: version 0.2 in project.godot, bottom right in the game and in the playtest tag (Mark: \"noem de versie voorlopig\")", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "Bigger hitboxes: enemy hurtboxes cover the sprite (capsule from head to feet), enemy contact hurts when it touches the player's sprite, the player's shot hitbox 4x4 game pixels; tuned with the bot", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/31"}
+      - {item: "One wave per room", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/31"}
+      - {item: "Enemies in the main character's style and proportions: new model sheets for De Klant, De Projectmanager, De Scrum Master and De Stagiair by agy with the player's sheet as reference, checked against the player sprite and frame A", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/31"}
+      - {item: "Playable on mobile: on-screen touch controls (move stick, aim-and-shoot stick, action button, card button), shown by themselves on a touch device, tested in a phone viewport", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "Rooms connected into a floor (start room, normal rooms, a treasure room, a boss room), the lift up after the boss, a minimap", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "Two first bosses from Mark's list as original designs: De Manager (\"Mag ik dat even zien?\") and De Dame van HR", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "Weapon choice: no item after every room; pick 1 of 3 weapons on pedestals in the treasure room and after the boss", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "Manageable chaos as a code value (AGENTS.md rule 10): offers, drops, chests and floors random from the seeded streams, reproducible by seed (seed-regression goldens)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "Uptime (health) and firewall (shield) drops from cleared rooms and chests", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "Passive items: stat-only items from chests, some with a trade-off (answer to \"Hebben we al iets van passive items?\" in the plan)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "The dirty whiteboard eraser: a weapon whose every hit bursts in a dust cloud (splash damage)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "Enemy one-liners in speech bubbles, per enemy type, NL and EN", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "A lore terminal in a corner of every room, read with the action button", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "Breakable screens that stop shots and burst under heavy fire, hurting the enemies around them", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "Office chests (a parcel or a lunchbox) opened with the action button", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "More visual variety than tickets and pencils: new skins, props, restyled enemies and bosses; a funnier tone (barks, lore, chest lines, boss title cards)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "\"Freed\" (Bevrijd) stays as it is for now (Mark: \"slaat nergens op, maar laat voor nu staan\")", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+  - id: v03
+    name: "v0.3: content and meta from the same playtest"
+    summary: "character sheet, achievements that unlock items, the bestiary, the familiars SNORT and Snorkast, the onboarding card, the slow-time power-up and the other bosses"
+    done_means:
+      - {item: "A tabletop-RPG character sheet: the stats as ability scores that grow or shrink with items, with jokes", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "Achievements (Potloodnek / Pencil Neck: 25 freed with pencils, and more) kept on the device; achievements unlock items", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "A bestiary menu with short lore per enemy and the achievements", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "Familiar SNORT (defence: intrusion detection and prevention) and the moustached computer-tower familiar under its original name", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "The onboarding card: a secondary item that freezes a boss for a moment (the summoning-sickness concept, our own naming)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "The slow-time power-up (original, no film references)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "The other bosses of Mark's list (the cat-costume programmer, Ambitious girl, the Karen) as original designs", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"
@@ -40,6 +73,7 @@ phases:
     summary: "5 floors, 200 items, sets, the Deal room, meta-progression"
     done_means:
       - {item: "5 floors, 200 items, sets, the Deal room and meta-progression for Theme B", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#12-mijlpalen-en-acceptatiecriteria"}
+      - {item: "Multiple playable characters (Mark's playtest of 4 Dec 2026: \"nu nog niet, maar later\")", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
       - {item: "A run takes 30-45 minutes and playtesters still find new items in run 5", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#12-mijlpalen-en-acceptatiecriteria"}
   - id: m4
     name: "M4: Theme Pack A (Druppel)"
@@ -64,7 +98,7 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "Ik heb het kernprototype af, in de stijl van het goedgekeurde stijlframe, en het is speelbaar in de browser, op Windows en op Linux: bewegen, schieten, kantoorkamers en de projectiel-pijplijn met vijftien modules; de grote fuzz-run van tienduizend potjes draait nog"
+  phase: "Ik bouw versie 0.2 na de laatste speeltest: grotere hitboxes, één golf per kamer, vijanden in de stijl van de hoofdpersoon, speelbaar op de telefoon, kamers die samen een verdieping vormen met een eindbaas, een wapenkeuze in plaats van automatische items, en meer grappen"
   next:
+    - "Daarna de rest van de speeltest: een karakterblad met groeiende stats, prestaties die items vrijspelen, een bestiarium, twee huisdieren en een kaart die een baas even bevriest"
     - "Ik bouw de vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"
-    - "Ik teken de rest van de art in de stijl van het goedgekeurde stijlframe en geef de vijanden hun vaardigheden: tentakels, zwarte gaten en Leeglicht"

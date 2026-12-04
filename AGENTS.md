@@ -34,6 +34,12 @@ gets fixed. How the work is split between agy and the Claude factory:
    any chaos level. Enemy projectiles differ by *shape*, not only colour.
 9. **Text in string tables, NL and EN from day one (spec §11).** No player-facing string in code
    or baked into images; UI text is rendered by Godot from the translation CSVs.
+10. **Manageable chaos (Mark, 4 Dec 2026: "Items moeten echt RANDOM ... Manageble Chaos!").**
+    Replayability is a code value: everything that makes one run differ from the next (the floor
+    layout, which room is the treasure room, the weapons offered, drops, chest contents) is drawn
+    from the run's seeded streams, never from a fixed list or a fixed order. Random, but
+    reproducible: the same seed gives the same floor and the same offers (rule 5), so a run can
+    be shared and a bug replayed. `docs/explanation/v0.2-plan.md` has the background.
 
 ## Working agreements
 

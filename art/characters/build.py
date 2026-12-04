@@ -38,21 +38,25 @@ ORANGE = (255, 159, 28)
 FRAMES = 4
 
 # name, raw turnaround, height in game pixels (outline excluded), signal colours to keep
+# v0.2 (Mark's playtest of 4 Dec 2026: "enemies mogen meer dezelfde stijl als main character"):
+# the enemies come from the ms2-* sheets, drawn by agy in the player's stocky proportions with the
+# player's sheet as the style reference; the bosses and familiars are new (provenance.yml).
 CHARS = [
     ("speler", "ms-player-v2", 40, ["orange"]),
-    ("de-klant", "ms-klant", 44, ["teal"]),
-    ("de-projectmanager", "ms-pm", 46, ["teal"]),
-    ("de-scrum-master", "ms-scrum-v2", 44, ["teal"]),
-    ("de-stagiair", "ms-stagiair", 40, ["teal"]),
+    ("de-klant", "ms2-klant", 40, ["teal"]),
+    ("de-projectmanager", "ms2-pm", 42, ["teal"]),
+    ("de-scrum-master", "ms2-scrum", 41, ["teal"]),
+    ("de-stagiair", "ms2-stagiair", 38, ["teal"]),
+    ("boss-manager", "ms2-boss-manager", 60, ["teal"]),
+    ("boss-hr", "ms2-boss-hr", 58, ["teal"]),
+    ("snort", "ms2-snort", 16, []),
+    ("snorkast", "ms2-snorkast", 20, []),
 ]
 
 # Hand edits after the reduction: (x, y, colour) in sprite pixels (outline included, before the
 # shadow padding). Eyes get a bright teal core so the possession reads at gameplay size.
-EDITS = {
-    # De Klant: the reduction lost his eyes and open mouth (the anchors of his face).
-    "de-klant": [(15, 4, (96, 70, 58)), (17, 4, (96, 70, 58)), (15, 5, TEAL_HI), (17, 5, TEAL_HI),
-                 (16, 8, (70, 34, 40)), (17, 8, (70, 34, 40))],
-}
+# (The M1 sheets needed De Klant's eyes and mouth redrawn; the v0.2 sheets reduce cleanly.)
+EDITS = {}
 
 
 def is_teal(a):
