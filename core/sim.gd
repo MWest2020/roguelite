@@ -133,7 +133,6 @@ const SCREEN_BLAST := 64.0
 ## the spot does not take one unseen (or leave the floor) on the kill tick.
 const PICKUP_GRACE := 0.6
 var _use_prev := false
-<<<<<<< HEAD
 ## The active item (the card button): the last carried item with an `active` effect, its charges
 ## (one back per cleared room, up to its maximum), and the press edge.
 var active_item: ItemDef = null
@@ -150,8 +149,6 @@ var familiars: Array = []
 var ev_zaps: Array = []
 var ev_blocked := 0
 var ev_card_boss := false
-=======
->>>>>>> origin/main
 var _floor_queued := false
 
 ## Per-tick events for the renderer, cleared at the start of each tick.
@@ -338,10 +335,7 @@ func enter_room(id: int, entry_door: int) -> void:
 	exit_door = -1
 	room_cleared_tick = -1
 	last_damage_tick = tick
-<<<<<<< HEAD
 	_reset_followers()
-=======
->>>>>>> origin/main
 	ev_room = true
 	pickups = r.pickups
 	if not r.visited:
@@ -410,7 +404,6 @@ func _reward() -> void:
 func give_item(it: ItemDef) -> void:
 	held.append(it)
 	set_items(held)
-<<<<<<< HEAD
 	if not it.active.is_empty():
 		active_item = it
 		active_charges = int(it.active.get("charges", 1))
@@ -498,8 +491,6 @@ func _use_card(card: bool) -> void:
 		carded[enemies.id[e]] = tick + int(secs * TICKS_PER_SECOND)
 		if enemy_defs[enemies.type[e]].get("boss", false):
 			ev_card_boss = true
-=======
->>>>>>> origin/main
 
 
 ## Walking onto pickups, and the action button (rising edge) on a chest or the terminal.
@@ -595,11 +586,7 @@ func _spawn_wave(w: int) -> void:
 ## One fixed tick. `move`: stick or WASD vector (length <= 1). `aim_dir`: 0-7 (right, then
 ## clockwise in 45-degree steps) or -1 for not shooting. `use`: the action button is held (v0.2:
 ## read a terminal, open a chest; it acts on the press).
-<<<<<<< HEAD
 func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) -> void:
-=======
-func step(move: Vector2, aim_dir: int, use: bool = false) -> void:
->>>>>>> origin/main
 	tick += 1
 	ev_defeated.clear()
 	ev_explosions.clear()
@@ -610,13 +597,10 @@ func step(move: Vector2, aim_dir: int, use: bool = false) -> void:
 	ev_room = false
 	ev_floor = false
 	ev_summoned = 0
-<<<<<<< HEAD
 	ev_card = false
 	ev_card_boss = false
 	ev_zaps.clear()
 	ev_blocked = 0
-=======
->>>>>>> origin/main
 	ev_fired = 0
 	events_this_tick = 0
 	budget_exceeded = false
@@ -624,10 +608,7 @@ func step(move: Vector2, aim_dir: int, use: bool = false) -> void:
 	_move_player(move)
 	if floor_mode:
 		_update_pickups(use)
-<<<<<<< HEAD
 	_use_card(card)
-=======
->>>>>>> origin/main
 	_fire()
 	_update_familiars()
 	_update_enemies()
@@ -1160,11 +1141,8 @@ func _update_room() -> void:
 	if floor_mode:
 		floor.room(room_id).cleared = true
 		_reward()
-<<<<<<< HEAD
 	if active_item != null:
 		active_charges = mini(active_charges + 1, int(active_item.active.get("charges", 1)))
-=======
->>>>>>> origin/main
 
 
 func room_clear() -> bool:

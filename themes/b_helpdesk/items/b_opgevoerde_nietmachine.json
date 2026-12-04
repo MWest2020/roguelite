@@ -20,9 +20,5 @@
       "mult": 1.1
     }
   },
-<<<<<<< HEAD
   "unlock": "achievement:exit_interview"
-=======
-  "unlock": "default"
->>>>>>> origin/main
 }
