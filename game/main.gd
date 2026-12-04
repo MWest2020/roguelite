@@ -391,7 +391,8 @@ func _physics_process(_delta: float) -> void:
 		use = false
 	else:
 		# The touch USE button hands out one press: held for this one tick (the sim acts on the press).
-		use = Input.is_action_pressed("use") or _touch.take_action()
+		var touch_use: bool = _touch.take_action()
+		use = Input.is_action_pressed("use") or touch_use
 	var t0 := Time.get_ticks_usec()
 	sim.step(move, aim, use)
 	tick_ms = lerpf(tick_ms, (Time.get_ticks_usec() - t0) / 1000.0, 0.1)
