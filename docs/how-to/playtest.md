@@ -19,8 +19,9 @@ browser's own full-screen mode gives the 4x pixel grid on a 1080p screen.
 for Mark's two addresses, because a new public site needs his explicit OK. On 4 December he gave
 it ("Ja joh. gooi open makkelijker voor testers"), so the Access app was removed and anyone with
 the link can play. The repository stays private. `tools/export/deploy-web.sh` adds an
-`X-Robots-Tag: noindex, nofollow` header to every response and a `robots.txt` that disallows all
-crawlers, and after each deployment checks that the site answers 200 with that header.
+`X-Robots-Tag: noindex, nofollow` header to every response (and on purpose no robots.txt
+`Disallow`, which would stop crawlers from ever seeing that header), and after each deployment
+checks that the site answers 200 with an `X-Robots-Tag: noindex` header.
 
 ## Play on Windows or Linux
 
@@ -106,7 +107,7 @@ through one for the next room and a new item. The tempo numbers are in
   artifact of the latest successful export run (or the given one) and deploys it to the Pages
   project with the local Cloudflare token. Without a run id it takes the latest successful run of a
   `playtest-*` tag or a manual run on `main`, never a pull request or a manual run on another
-  branch. It adds the noindex header and robots.txt, and
+  branch. It adds the noindex header, and
   afterwards checks that the site answers 200 with `X-Robots-Tag: noindex`. No Cloudflare token
   lives in GitHub on purpose: the token on the host can do much more than deploy this site.
 - **Locally:** export templates 4.7.2-stable (Linux, Windows, Web) are installed on the agent host;

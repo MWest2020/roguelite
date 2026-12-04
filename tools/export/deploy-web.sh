@@ -22,18 +22,18 @@ test -s "$tmp/web/404.html"
 # Pages refuses files above 25 MiB.
 if find "$tmp/web" -type f -size +25M | grep -q .; then echo "a file is above 25 MiB" >&2; exit 1; fi
 set -a; . ~/.config/cloudflare/worldofnines.env; set +a
-# Public, but never indexed: every response carries X-Robots-Tag noindex and robots.txt disallows
-# all crawlers. The export has no _headers of its own; fail if one ever appears, so nothing is
-# silently overwritten.
+# Public, but never indexed: every response carries X-Robots-Tag noindex. Deliberately no
+# robots.txt "Disallow: /": a crawler that may not fetch a page never sees its noindex header and
+# could still list the bare URL. The export has no _headers of its own; fail if one ever appears,
+# so nothing is silently overwritten.
 [ ! -e "$tmp/web/_headers" ] || { echo "the export now ships its own _headers; merge the noindex rule by hand" >&2; exit 1; }
 printf '/*\n  X-Robots-Tag: noindex, nofollow\n' > "$tmp/web/_headers"
-printf 'User-agent: *\nDisallow: /\n' > "$tmp/web/robots.txt"
 # From the temp dir, so wrangler's local cache (.wrangler/) never lands in the repository.
 (cd "$tmp" && npx -y wrangler@4.86.0 pages deploy "$tmp/web" --project-name "$project" --branch main \
   --commit-message "export run $run ($(cat "$tmp/web/version.txt" 2>/dev/null || echo '?'))")
-got=$(curl -s -D - -o /dev/null "https://$project.pages.dev/" | tr -d '\r')
-code=$(printf '%s\n' "$got" | awk 'NR==1{print $2}')
+code=$(curl -sS -o /dev/null -w '%{http_code}' "https://$project.pages.dev/")
 [ "$code" = 200 ] || { echo "WARNING: https://$project.pages.dev/ answered $code, expected 200" >&2; exit 1; }
-printf '%s\n' "$got" | grep -qi '^x-robots-tag: noindex' \
+hdrs=$(curl -sS -o /dev/null -D - "https://$project.pages.dev/" | tr -d '\r')
+grep -qi '^x-robots-tag:[[:space:]]*noindex' <<< "$hdrs" \
   || { echo "WARNING: https://$project.pages.dev/ has no X-Robots-Tag noindex header" >&2; exit 1; }
 echo "deployed run $run; https://$project.pages.dev/ is public (200) with noindex"
