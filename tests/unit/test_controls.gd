@@ -47,7 +47,7 @@ static func _key(code: int) -> InputEventKey:
 ## does a key start the run.
 func test_options_menu_flow() -> void:
 	var main = preload("res://game/main.tscn").instantiate()
-	main.config = {"seed": "OPTIONS1", "controls": "mouse"}
+	main.config = {"seed": "OPTIONS1", "controls": "mouse", "locale": "en", "no_settings": true}
 	tree.root.add_child(main)
 	await tree.physics_frame
 	main._unhandled_input(_key(KEY_O))
@@ -60,6 +60,9 @@ func test_options_menu_flow() -> void:
 	eq(main.sim.tick, t, "the game waits while the menu is open")
 	main._unhandled_input(_key(KEY_ESCAPE))
 	check(not main._options_open and not main._started, "Esc closes the menu, the run still waits")
+	# The rest of the closing press's frame is swallowed (a touch sends two events).
+	await tree.process_frame
+	await tree.process_frame
 	main._unhandled_input(_key(KEY_A))
 	check(main._started, "a key starts the run")
 	main._unhandled_input(_key(KEY_UP))
@@ -169,7 +172,11 @@ func test_language_in_options_menu() -> void:
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
-	check(main._hud.option_at(Vector2(240, main._hud.OPTION_Y[2] - 4)) == 2, "the Dutch line is hit-tested")
+	click.position = Vector2(240, main._hud.OPTION_Y[2] - 4)
+	main._unhandled_input(click)
+	eq(main.locale, "nl", "a click on the Dutch line picks Dutch")
+	main._unhandled_input(_key(KEY_4))
+	eq(main.locale, "en", "4 picks English again")
 	main._unhandled_input(_key(KEY_ESCAPE))
 	check(not main._options_open and not main._started, "Esc closes, the run still waits")
 	main.set_locale("en")
@@ -198,8 +205,20 @@ func test_touch_opens_options() -> void:
 	check(main._options_open, "the emulated click of the closing tap does not close twice")
 	main._unhandled_input(_touch_at(Vector2(420, 10)))
 	check(not main._options_open and not main._started, "a second tap on the slip closes them")
+	# A tap outside the panel closes too, and neither of its two events starts the run.
+	await tree.process_frame
+	await tree.process_frame
+	main._unhandled_input(_touch_at(Vector2(420, 10)))
+	check(main._options_open, "open again")
+	var outside := click.duplicate()
+	outside.position = Vector2(10, 250)
+	main._unhandled_input(outside)
+	main._unhandled_input(_touch_at(Vector2(10, 250)))
+	check(not main._options_open and not main._started, "a tap outside the panel closes without starting the run")
+	await tree.process_frame
+	await tree.process_frame
 	main._unhandled_input(_touch_at(Vector2(200, 150)))
-	check(main._started, "a tap elsewhere starts the run")
+	check(main._started, "a later tap starts the run")
 	main.queue_free()
 	await tree.process_frame
 

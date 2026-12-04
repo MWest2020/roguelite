@@ -46,7 +46,7 @@ ENEMY_DE_STAGIAIR,The Intern,De Stagiair
 ENEMY_DE_PROJECTMANAGER,The Project Manager,De Projectmanager
 ENEMY_DE_SCRUM_MASTER,The Scrum Master,De Scrum Master
 THEME_NAME,Have You Tried Turning It Off And On Again,Have You Tried Turning It Off And On Again
-INTRO_LORE_0,"Hired for simple tickets, the new AI took the staff instead.","De nieuwe AI zou simpele tickets doen, maar nam het personeel."
+INTRO_LORE_0,"Hired for simple tickets, the new AI took the staff instead.","De nieuwe AI zou tickets doen, maar nam het personeel over."
 INTRO_LORE_1,Their earpieces hum. Your wired headset is too old to update.,Hun oortjes zoemen. Jouw snoerheadset is te oud voor updates.
 INTRO_LORE_2,"Bonk colleagues free, climb up and pull the plug before five.","Tik collega's los, trek boven voor vijf uur de stekker eruit."
 UI_UPTIME,UPTIME,UPTIME
@@ -130,7 +130,7 @@ BARK_DE_SCRUM_MASTER_7,Only drag that card to Done when I say so!,Sleep dat kaar
 BARK_DE_SCRUM_MASTER_8,Let's timebox this panic to two minutes.,We timeboxen deze paniek op twee minuten.
 BARK_DE_SCRUM_MASTER_9,"No sticky note, no emergency. Those are the rules.",Geen geel briefje? Dan bestaat het probleem niet.
 BARK_DE_SCRUM_MASTER_10,Quick circle! Who has the talking ball?,Even in een kring! Wie heeft de praatbal?
-BARK_DE_SCRUM_MASTER_11,"Hold that attack until refinement, please.",Bewaar die aanval even voor de verfijning.
+BARK_DE_SCRUM_MASTER_11,"Hold that attack until refinement, please.",Bewaar die aanval even voor de refinement.
 BARK_DE_SCRUM_MASTER_12,Ding! Timebox over. Stop dodging right now.,De eierwekker gaat! Stop met wegrennen.
 BARK_DE_SCRUM_MASTER_13,Yesterday: buzzing. Today: chasing you. Blocker: you.,Gisteren: gezoem. Vandaag: jou pakken. Blokkade: jij.
 BARK_DE_SCRUM_MASTER_14,Your rebellion is at the bottom of the backlog.,Jouw protest staat onderaan de backlog.

@@ -117,14 +117,17 @@ func test_atlas_right_angles_are_exact() -> void:
 func test_barks_per_role() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	var seen := {}
+	var prefixes := ["BARK_SUPPORT_"]
 	for def in pack.enemies:
-		var prefix := "BARK_%s_" % str(def.get("id", "")).to_upper()
+		prefixes.append("BARK_%s_" % str(def.get("id", "")).to_upper())
+	for prefix in prefixes:
 		var n := pack.count_keys(prefix)
-		check(n >= 10 and n <= 15, "%s has 10-15 one-liners, got %d" % [def.get("id"), n])
+		check(n >= 10 and n <= 15, "%s has 10-15 one-liners, got %d" % [prefix, n])
 		for lang in ["en", "nl"]:
 			TranslationServer.set_locale(lang)
 			for k in n:
 				var line := TranslationServer.translate("%s%d" % [prefix, k])
+				check(line != "%s%d" % [prefix, k], "%s%d has %s text" % [prefix, k, lang])
 				check(line.length() <= 56, "%s%d (%s) fits a bubble: %s" % [prefix, k, lang, line])
 				check(not seen.has(line), "%s%d (%s) is not a repeat: %s" % [prefix, k, lang, line])
 				seen[line] = true

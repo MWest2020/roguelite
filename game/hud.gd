@@ -126,6 +126,14 @@ func reset_run() -> void:
 	_bark_wait = 2.0
 
 
+## Drops the texts that were translated when they appeared (after a language switch).
+func clear_texts() -> void:
+	_toast_time = 0.0
+	_say_time = 0.0
+	_lore_time = 0.0
+	_intro_time = 0.0
+
+
 ## A two-line box (a chest's content and its joke).
 func say(title: String, line: String) -> void:
 	_say_title = title
@@ -177,7 +185,8 @@ func _update_barks(dt: float) -> void:
 		if n > 1 and k == _bark_last.get(prefix, -1):
 			k = (k + 1) % n
 		_bark_last[prefix] = k
-		_barks.append([sim.enemies.id[e], tr("%s%d" % [prefix, k]), BARK_TIME])
+		# The key, translated when drawn (the language can change while a bubble is up).
+		_barks.append([sim.enemies.id[e], "%s%d" % [prefix, k], BARK_TIME])
 
 
 func update_hud(dt: float, item_names: PackedStringArray) -> void:
@@ -284,7 +293,7 @@ func _floor_ui() -> void:
 	for b in _barks:
 		var e := sim.enemies.slot_of(b[0])
 		if e >= 0:
-			_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -36), b[1])
+			_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -36), tr(b[1]))
 	if objects != null:
 		var prompt := ""
 		if objects.chest_near() != null:

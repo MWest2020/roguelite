@@ -88,6 +88,9 @@ var _started := false
 var scheme := "mouse"
 var locale := "en"
 var _options_open := false
+## The frame the options menu closed in: the other events of that same press (a touch and the
+## click Godot makes from it) are swallowed, so closing never also starts the run.
+var _options_closed_frame := -1
 ## v0.3 start: achievements and counters on the device (game/progress.gd), and the pause menu
 ## (character sheet, bestiary, achievements) on Tab.
 var progress: Progress
@@ -572,6 +575,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _options_open:
 		_options_input(event)
 		return
+	if Engine.get_process_frames() == _options_closed_frame:
+		return
 	# Touch: a tap on the invoice slip (the right of the HUD band) opens the options, also on
 	# the first screen, without starting the run. The click a touch also sends comes first and
 	# is ignored there.
@@ -701,10 +706,12 @@ func _options_input(event: InputEvent) -> void:
 			KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE, KEY_O, KEY_SPACE:
 				_set_options_open(false)
 	elif event is InputEventScreenTouch:
-		if event.pressed and TOUCH.zone_at(event.position) == "options":
+		if event.pressed and (TOUCH.zone_at(event.position) == "options" or not _hud.options_panel().has_point(event.position)):
 			_set_options_open(false)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var at := get_global_mouse_position()
+		# The event's own position (the game grid: the scene has no canvas transform), so an
+		# emulated click from a touch hit-tests where the finger was.
+		var at: Vector2 = event.position
 		pick = _hud.option_at(at)
 		if pick < 0 and not _hud.options_panel().has_point(at) and not _in_options_zone(event):
 			_set_options_open(false)
@@ -728,6 +735,9 @@ func _set_options_open(open: bool) -> void:
 	# The hitbox is drawn above the HUD (style guide §3 rule 1); not above the menu.
 	_hitbox.visible = not open
 	if not open:
+		_options_closed_frame = Engine.get_process_frames()
+		# A closing tap on the uptime corner must not also open the pause menu.
+		_touch.take_menu()
 		_hud.show_hint()
 
 
@@ -752,10 +762,13 @@ static func pick_locale(override: String, saved: String, system: String) -> Stri
 	return "en"
 
 
-## Switches the language at once: every string is read through tr() when it is drawn.
+## Switches the language at once: the HUD and the touch controls read their strings through tr()
+## when they draw; the short-lived texts already on screen (toast, speech bubbles, boxes) go.
 func set_locale(lang: String) -> void:
 	locale = lang
 	TranslationServer.set_locale(lang)
+	if _hud != null:
+		_hud.clear_texts()
 	if _touch != null:
 		_touch.queue_redraw()
 	if _hud != null:
@@ -772,7 +785,7 @@ func _apply_scheme() -> void:
 func _load_scheme() -> void:
 	if config.has("controls"):
 		scheme = config["controls"]
-	elif not config.get("bot", false):
+	elif not config.get("bot", false) and not config.get("no_settings", false):
 		var cfg := ConfigFile.new()
 		if cfg.load(SETTINGS_PATH) == OK:
 			scheme = str(cfg.get_value("controls", "scheme", scheme))
