@@ -44,6 +44,9 @@ phases:
       - {item: "Office chests (a parcel or a lunchbox) opened with the action button", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/33"}
       - {item: "More visual variety than tickets and pencils: new skins, props, restyled enemies and bosses; a funnier tone (barks, lore, chest lines, boss title cards)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/33"}
       - {item: "\"Freed\" (Bevrijd) stays as it is for now (Mark: \"slaat nergens op, maar laat voor nu staan\")", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "v0.2.1 (Mark's reply of 4 Dec 2026, 22:42): the language follows the browser by default and is switchable in the options menu (Nederlands or English), remembered on the device", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/36"}
+      - {item: "v0.2.1: the first screen explains the lore in three lines and the controls of the device (keyboard and mouse in the chosen preset, or touch), NL and EN", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/36"}
+      - {item: "v0.2.1: more one-liners per role: 15 per enemy type in each language with its own running gags (drafted by agy, edited for originality), never the same line twice in a row", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/36"}
   - id: v03
     name: "v0.3: content and meta from the same playtest"
     summary: "character sheet, achievements that unlock items, the bestiary, the familiars SNORT and Snorkast, the onboarding card, the slow-time power-up and the other bosses"
@@ -98,7 +101,7 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "Versie 0.2 staat klaar om te spelen, in de browser en op de telefoon: grotere hitboxes, één golf per kamer, vijanden in de stijl van de hoofdpersoon, kamers die samen een verdieping vormen met een eindbaas, een wapenkeuze in plaats van automatische items, kistjes, drops, lore en grappen, en al een karakterblad, prestaties en twee huisdieren"
+  phase: "Versie 0.2 staat klaar om te spelen, in de browser en op de telefoon: grotere hitboxes, één golf per kamer, vijanden in de stijl van de hoofdpersoon, kamers die samen een verdieping vormen met een eindbaas, een wapenkeuze in plaats van automatische items, kistjes, drops, lore en grappen, en al een karakterblad, prestaties en twee huisdieren. In 0.2.1 kies je de taal zelf, legt het eerste scherm het verhaal en de besturing uit, en heeft elke vijand meer eigen oneliners"
   next:
     - "Daarna de rest van de speeltest: de tijdvertrager, de andere eindbazen en meer prestaties die items vrijspelen"
     - "Ik bouw de vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"

@@ -10,7 +10,9 @@ Three builds of the current game: **Web** (the easiest: a browser tab), **Window
 2. Cloudflare Access asks for an email address. Only `mark@westerweel.work` and
    `markwesterweel@gmail.com` are let in. Enter one, then type the six-digit code Cloudflare mails
    to it. The login lasts 30 days on that browser.
-3. The game loads (about 10 MB). Click into the page, then press any key or button to start.
+3. The game loads (about 10 MB). The first screen explains the story in three lines and shows
+   the controls of your device (keyboard and mouse, or touch). Click into the page, then press
+   any key or button to start.
    After a new deployment, reload the page (the same link) to get the new build.
 
 Chrome, Edge, Firefox and Safari 16.4 or later. It runs on the GPU (WebGL 2). F11 or the
@@ -52,7 +54,7 @@ browser. The gamepad is the same in both.
 | Action (both presets) | Keyboard and mouse | Gamepad |
 |---|---|---|
 | Start the run | any key or mouse button | any button or stick |
-| Options (control preset) | O or Esc; in the menu: up/down, 1/2 or a click to choose, Enter/Esc/O to go back | |
+| Options (control preset and language) | O or Esc; in the menu: up/down or 1/2 for the preset, left/right or 3/4 for the language, or a click on a line; Enter/Esc/O to go back | |
 | New run, new seed | R | Start |
 | Grant a random item (playtest cheat) | I | Y (Xbox) / triangle |
 | Debug line (projectiles, tick time, fps, seed) | F3 | |
@@ -61,6 +63,14 @@ browser. The gamepad is the same in both.
 The mouse aims in the same 8 directions as the keys and the stick (spec §2: "schieten in 4 of 8
 richtingen"): the shot goes in the one of the 8 directions closest to the pointer. In a browser
 in full screen, Esc leaves full screen instead of opening the menu; use O there.
+
+### Language (v0.2.1)
+
+The game speaks Dutch or English. The first time it follows the language of the browser (on
+Windows and Linux: of the system): Dutch for a Dutch browser, English for any other. The options
+menu switches it at once (3 Nederlands, 4 English, or left/right), and the choice is remembered on
+that computer or browser, next to the control preset. A playtest flag `--locale=nl|en` sets it for
+one run without saving it.
 
 Why two presets and not auto-detection (arrows move when the mouse moved recently, shoot
 otherwise): the same key changing meaning by itself mid-fight is hard to read, and a preset is
@@ -79,6 +89,8 @@ With touch the picture scales to fill the screen (not only by whole numbers).
 | Aim and shoot (8 directions) | put the right thumb anywhere on the right part and drag; it shoots while held past the centre |
 | Action (read a terminal, open a chest; v0.2 floors) | the USE button, right |
 | Card (the active item, when there is one) | the CARD button |
+| Pause menu (character sheet, bestiary, achievements) | tap UPTIME, top left |
+| Options (language, control preset; v0.2.1) | tap the invoice slip, top right; tap a line to choose, tap outside the panel or the slip again to go back |
 
 Both thumbs work at once (multi-touch). With the touch controls on, a touch never counts as a
 mouse click for aiming. Checked in a phone viewport (844x390, touch only) in headless Chromium

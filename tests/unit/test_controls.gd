@@ -128,3 +128,97 @@ func test_touch_fingers() -> void:
 	click.device = InputEvent.DEVICE_ID_EMULATION
 	check(not TOUCH._is_desktop_input(click), "the click a touch sends does not")
 	t.free()
+
+
+## v0.2.1 language (Mark's mail of 4 Dec 2026: "language afhankelijk van browser? en
+## aanpasbaar?"): --locale= wins, then the saved choice, then the system (browser) language,
+## English for anything else.
+func test_pick_locale() -> void:
+	eq(GAME.pick_locale("", "", "nl"), "nl", "a Dutch browser gets Dutch")
+	eq(GAME.pick_locale("", "", "de"), "en", "any other browser language gets English")
+	eq(GAME.pick_locale("", "en", "nl"), "en", "the saved choice wins over the browser")
+	eq(GAME.pick_locale("nl", "en", "en"), "nl", "--locale= wins over everything")
+	eq(GAME.pick_locale("", "fr", "nl"), "nl", "an unknown saved value is ignored")
+
+
+static func _touch_at(p: Vector2, pressed := true) -> InputEventScreenTouch:
+	var t := InputEventScreenTouch.new()
+	t.position = p
+	t.pressed = pressed
+	return t
+
+
+## The options menu switches the language at once (3/4, left/right, a click on the line); the
+## game keeps waiting; a test run never writes the settings file.
+func test_language_in_options_menu() -> void:
+	var main = preload("res://game/main.tscn").instantiate()
+	main.config = {"seed": "LANGUAGE", "controls": "mouse", "locale": "en", "no_settings": true}
+	tree.root.add_child(main)
+	await tree.physics_frame
+	eq(TranslationServer.get_locale(), "en", "--locale=en")
+	main._unhandled_input(_key(KEY_O))
+	main._unhandled_input(_key(KEY_3))
+	eq(main.locale, "nl", "3 picks Dutch")
+	eq(TranslationServer.get_locale(), "nl", "the game speaks Dutch at once")
+	eq(tr("UI_OPTIONS"), "Opties", "the menu title follows")
+	main._unhandled_input(_key(KEY_RIGHT))
+	eq(main.locale, "en", "right toggles back to English")
+	main._unhandled_input(_key(KEY_4))
+	eq(main.locale, "en", "4 keeps English")
+	eq(main.scheme, "mouse", "the language keys leave the control preset alone")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	check(main._hud.option_at(Vector2(240, main._hud.OPTION_Y[2] - 4)) == 2, "the Dutch line is hit-tested")
+	main._unhandled_input(_key(KEY_ESCAPE))
+	check(not main._options_open and not main._started, "Esc closes, the run still waits")
+	main.set_locale("en")
+	main.queue_free()
+	await tree.process_frame
+
+
+## Touch: a tap on the invoice slip opens the options on the first screen without starting the
+## run (the emulated click it sends first is ignored); a second tap closes them.
+func test_touch_opens_options() -> void:
+	eq(TOUCH.zone_at(Vector2(420, 10)), "options", "the invoice slip is the options zone")
+	var main = preload("res://game/main.tscn").instantiate()
+	main.config = {"seed": "TOUCHOPT", "controls": "mouse", "locale": "en", "no_settings": true}
+	tree.root.add_child(main)
+	await tree.physics_frame
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	click.device = InputEvent.DEVICE_ID_EMULATION
+	click.position = Vector2(420, 10)
+	main._unhandled_input(click)
+	check(not main._started and not main._options_open, "the emulated click on the slip neither starts nor opens")
+	main._unhandled_input(_touch_at(Vector2(420, 10)))
+	check(main._options_open and not main._started, "the tap opens the options, the run waits")
+	main._unhandled_input(click)
+	check(main._options_open, "the emulated click of the closing tap does not close twice")
+	main._unhandled_input(_touch_at(Vector2(420, 10)))
+	check(not main._options_open and not main._started, "a second tap on the slip closes them")
+	main._unhandled_input(_touch_at(Vector2(200, 150)))
+	check(main._started, "a tap elsewhere starts the run")
+	main.queue_free()
+	await tree.process_frame
+
+
+## The first screen's explainer: two or three lines of lore from the theme, and control rows
+## ("KEY: action") for keyboard and mouse in both presets and for touch, in NL and EN.
+func test_intro_strings() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	var lore := pack.count_keys("INTRO_LORE_")
+	check(lore >= 2 and lore <= 3, "two or three lore lines, got %d" % lore)
+	StringTables.install(GAME.UI_STRINGS)
+	const HUD := preload("res://game/hud.gd")
+	for lang in ["en", "nl"]:
+		TranslationServer.set_locale(lang)
+		for key in ["UI_LANGUAGE", "UI_LANG_NL", "UI_LANG_EN", "UI_OPTIONS_KEYS_TOUCH"]:
+			check(tr(key) != key, "%s has %s text" % [key, lang])
+		for device in ["mouse", "classic", "touch"]:
+			var rows: Array = HUD.intro_rows(device)
+			check(rows.size() >= 5, "%s %s: at least 5 control rows, got %d" % [lang, device, rows.size()])
+			for r in rows:
+				check(not r[0].is_empty() and not r[1].is_empty(), "%s %s: row '%s' is KEY: action" % [lang, device, r])
+	TranslationServer.set_locale("en")

@@ -39,6 +39,8 @@ var menu_quip := 0
 var progress: Progress
 ## Speech bubbles over enemies: [enemy id, text, seconds left].
 var _barks: Array = []
+## Per bark prefix, the line said last: never the same line twice in a row.
+var _bark_last := {}
 var _bark_wait := 2.0
 const BARK_TIME := 2.8
 var _items_text := ""
@@ -52,9 +54,18 @@ var waiting := false
 var scheme := "mouse"
 ## The options menu (main.gd) is open: drawn over the room, the game waits.
 var options_open := false
-## Baselines of the menu's preset lines, in SCHEMES order (option_at hit-tests them).
-const OPTION_Y: Array[float] = [130.0, 148.0]
+## The touch controls are on (main.gd): the first screen and the options menu show touch help.
+var touch_on := false
+## Baselines of the menu's lines: the presets in SCHEMES order, then the languages in main.gd's
+## LOCALES order (option_at hit-tests them).
+const OPTION_Y: Array[float] = [86.0, 103.0, 141.0, 158.0]
 const OPTION_KEYS := {"mouse": "UI_SCHEME_MOUSE", "classic": "UI_SCHEME_CLASSIC"}
+const LOCALE_KEYS := {"nl": "UI_LANG_NL", "en": "UI_LANG_EN"}
+const OPTIONS_PANEL := Rect2(40, 36, 400, 194)
+## The first screen's explainer panel (v0.2.1, Mark: "maybe a short explainer of lore and
+## controls"): the theme's INTRO_LORE_ lines and the controls of this device.
+const INTRO_WIDTH := 432.0
+const INTRO_ROWS := {"mouse": "UI_INTRO_MOUSE_", "classic": "UI_INTRO_CLASSIC_", "touch": "UI_INTRO_TOUCH_"}
 const HINT_KEYS := {"mouse": "UI_HINT_MOUSE", "classic": "UI_HINT_CLASSIC", "touch": "UI_HINT_TOUCH"}
 
 
@@ -87,6 +98,11 @@ func hide_hint() -> void:
 
 func show_hint() -> void:
 	_hint_time = 6.0
+
+
+## The options menu's panel on the game grid (a click outside it closes the menu).
+func options_panel() -> Rect2:
+	return OPTIONS_PANEL
 
 
 ## The index (in OPTION_Y order) of the menu line under `p` (game pixels), or -1.
@@ -157,7 +173,11 @@ func _update_barks(dt: float) -> void:
 		prefix = "BARK_SUPPORT_"
 	var n := pack.count_keys(prefix)
 	if n > 0:
-		_barks.append([sim.enemies.id[e], tr("%s%d" % [prefix, rng.randi_range(0, n - 1)]), BARK_TIME])
+		var k := rng.randi_range(0, n - 1)
+		if n > 1 and k == _bark_last.get(prefix, -1):
+			k = (k + 1) % n
+		_bark_last[prefix] = k
+		_barks.append([sim.enemies.id[e], tr("%s%d" % [prefix, k]), BARK_TIME])
 
 
 func update_hud(dt: float, item_names: PackedStringArray) -> void:
@@ -239,7 +259,8 @@ func _draw() -> void:
 		_floor_ui()
 	# Toast and hint sit on a dark plate so they read on any floor.
 	if waiting:
-		_plated(_font, FONT_SIZE, tr("UI_START_TOUCH" if scheme == "touch" else "UI_START"), 140.0)
+		_intro()
+		return
 	if _toast_time > 0.0 and not _toast_text.is_empty():
 		_plated(_font, FONT_SIZE, _toast_text, 66.0)
 	if _hint_time > 0.0:
@@ -471,21 +492,85 @@ func _menu() -> void:
 				_say(_small, SMALL_SIZE, tr("UI_ACH_PROGRESS") % [cnt, int(a["goal"])], Vector2(box.end.x - 8, y), _c("uptime-on") if done else _c("wall"), true)
 
 
-## The options menu: a dark panel with the title, the two control presets (the chosen one marked
-## and in the player's orange) and the keys.
+## The first screen: a dark panel over the waiting room with the theme's two or three lines of
+## lore, the controls of this device (keyboard and mouse in the chosen preset, or touch) as key
+## and action columns, and the start prompt.
+func _intro() -> void:
+	if _small == null or _font == null:
+		return
+	var w := INTRO_WIDTH - 20.0
+	# The lore in the UI face (mixed case reads as story), the controls in the small capitals.
+	var lore: Array = []
+	var n := pack.count_keys("INTRO_LORE_") if pack != null else 0
+	for k in n:
+		for line in _wrap_words(_font, SMALL_FONT_UI, tr("INTRO_LORE_%d" % k), w):
+			lore.append([line, k == n - 1])
+	var rows := intro_rows("touch" if touch_on else scheme)
+	var key_w := 0.0
+	for r in rows:
+		key_w = maxf(key_w, _small.get_string_size(r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x)
+	# The panel grows with its text and sits in the middle of the room.
+	var h := 15.0 + lore.size() * 12.0 + 22.0 + rows.size() * 10.0 + 24.0
+	var box := Rect2(floorf((GameView.SIZE.x - INTRO_WIDTH) / 2.0), floorf(BAND + (GameView.SIZE.y - BAND - h) / 2.0), INTRO_WIDTH, h)
+	draw_rect(box.grow(1.0), _c("ink"))
+	draw_rect(box, Color(_c("night"), 0.94))
+	draw_rect(box, _c("slate"), false, 1.0)
+	var x := box.position.x + 10.0
+	var y := box.position.y + 15.0
+	for l in lore:
+		_say(_font, SMALL_FONT_UI, l[0], Vector2(x, y), _c("player") if l[1] else _c("paper"))
+		y += 12.0
+	draw_rect(Rect2(x, y - 3.0, w, 1), _c("slate"))
+	y += 10.0
+	_say(_small, SMALL_SIZE, tr("UI_CONTROLS"), Vector2(x, y), _c("wall"))
+	y += 12.0
+	for r in rows:
+		_say(_small, SMALL_SIZE, r[0], Vector2(x, y), _c("desk"))
+		_say(_small, SMALL_SIZE, r[1], Vector2(x + key_w + 10.0, y), _c("paper"))
+		y += 10.0
+	_say_centred(_font, FONT_SIZE, tr("UI_START_TOUCH" if touch_on else "UI_START"), box.end.y - 6.0, _c("player"))
+
+
+## The first screen's control rows for `device` (a preset of main.gd SCHEMES, or "touch"):
+## [key, action] pairs from the UI_INTRO_<DEVICE>_<n> strings, each "KEY: action".
+static func intro_rows(device: String) -> Array:
+	var prefix: String = INTRO_ROWS.get(device, INTRO_ROWS["mouse"])
+	var rows: Array = []
+	while true:
+		var key := "%s%d" % [prefix, rows.size()]
+		var text := TranslationServer.translate(key)
+		if text == key:
+			break
+		var cut := text.find(": ")
+		rows.append([text.substr(0, cut), text.substr(cut + 2)] if cut > 0 else ["", text])
+	return rows
+
+
+## The options menu: a dark panel with the title, the two control presets and the two languages
+## (the chosen ones marked and in the player's orange) and the keys. The language heading is in
+## both languages, so it can be found in either.
 func _options() -> void:
+	var box := OPTIONS_PANEL
 	draw_rect(Rect2(0, BAND, GameView.SIZE.x, GameView.SIZE.y - BAND), Color(_c("ink"), 0.7))
-	draw_rect(Rect2(40, 74, GameView.SIZE.x - 80, 116), _c("night"))
-	draw_rect(Rect2(40, 74, GameView.SIZE.x - 80, 116), _c("slate"), false, 1.0)
-	_plated(_font, FONT_SIZE, tr("UI_OPTIONS"), 94.0, false)
-	_plated(_small, SMALL_SIZE, tr("UI_CONTROLS"), 108.0, false)
+	draw_rect(box, _c("night"))
+	draw_rect(box, _c("slate"), false, 1.0)
+	_plated(_font, FONT_SIZE, tr("UI_OPTIONS"), box.position.y + 18.0, false)
+	_plated(_small, SMALL_SIZE, tr("UI_CONTROLS"), OPTION_Y[0] - 18.0, false)
 	var k := 0
 	for id in OPTION_KEYS:
 		var on: bool = id == scheme
 		var text := "%s %d  %s" % [">" if on else " ", k + 1, tr(OPTION_KEYS[id])]
 		_say_centred(_font, FONT_SIZE, text, OPTION_Y[k], _c("player") if on else _c("wall"))
 		k += 1
-	_plated(_small, SMALL_SIZE, tr("UI_OPTIONS_KEYS"), 178.0, false)
+	_plated(_small, SMALL_SIZE, tr("UI_LANGUAGE"), OPTION_Y[2] - 18.0, false)
+	for id in LOCALE_KEYS:
+		var on: bool = TranslationServer.get_locale().begins_with(id)
+		var text := "%s %d  %s" % [">" if on else " ", k + 1, tr(LOCALE_KEYS[id])]
+		_say_centred(_font, FONT_SIZE, text, OPTION_Y[k], _c("player") if on else _c("wall"))
+		k += 1
+	var keys := _wrap(_small, SMALL_SIZE, tr("UI_OPTIONS_KEYS_TOUCH" if touch_on else "UI_OPTIONS_KEYS"), box.size.x - 16.0)
+	for j in keys.size():
+		_plated(_small, SMALL_SIZE, keys[j], box.end.y - 8.0 - (keys.size() - 1 - j) * 10.0, false)
 
 
 func _say_centred(font: Font, font_size: int, text: String, y: float, colour: Color) -> void:

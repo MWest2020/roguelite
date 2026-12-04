@@ -46,6 +46,9 @@ ENEMY_DE_STAGIAIR,The Intern,De Stagiair
 ENEMY_DE_PROJECTMANAGER,The Project Manager,De Projectmanager
 ENEMY_DE_SCRUM_MASTER,The Scrum Master,De Scrum Master
 THEME_NAME,Have You Tried Turning It Off And On Again,Have You Tried Turning It Off And On Again
+INTRO_LORE_0,"Hired for simple tickets, the new AI took the staff instead.","De nieuwe AI zou simpele tickets doen, maar nam het personeel."
+INTRO_LORE_1,Their earpieces hum. Your wired headset is too old to update.,Hun oortjes zoemen. Jouw snoerheadset is te oud voor updates.
+INTRO_LORE_2,"Bonk colleagues free, climb up and pull the plug before five.","Tik collega's los, trek boven voor vijf uur de stekker eruit."
 UI_UPTIME,UPTIME,UPTIME
 UI_FIREWALL,FIREWALL,FIREWALL
 UI_INVOICE_LABEL,Usage this month:,Verbruik deze maand:
@@ -79,6 +82,13 @@ BARK_DE_KLANT_4,"It worked a second ago, I touched nothing!","Het werkte net nog
 BARK_DE_KLANT_5,Transfer me to someone who knows things.,Verbind me maar door met iemand die het kan.
 BARK_DE_KLANT_6,My entire internet just vanished!,Mijn hele internet is opeens verdwenen!
 BARK_DE_KLANT_7,"This ticket is top priority, understood?!","Dit ticket heeft de hoogste prioriteit, hè!"
+BARK_DE_KLANT_8,My nephew builds PCs. He'd have fixed this!,Mijn neefje van twaalf had dit allang gefixt!
+BARK_DE_KLANT_9,It says error four-oh-door. Is that bad?,Er staat foutcode vier-nul-bier. Is dat erg?
+BARK_DE_KLANT_10,"Take your time, I'll just sigh over here.","Doe rustig hoor, ik zucht wel gewoon verder."
+BARK_DE_KLANT_11,My nephew says: press all the keys at once.,Mijn neefje zegt: gewoon even op het kastje slaan.
+BARK_DE_KLANT_12,"I marked it red, so drop everything else.","Ik zette er DRINGEND bij, lees je wel?!"
+BARK_DE_KLANT_13,I only cleaned the keyboard. With the plant mister.,Ik heb het toetsenbord alleen even afgespoeld.
+BARK_DE_KLANT_14,This buzzing in my ear agrees with ME!,Dat gezoem in mijn oor geeft mij gelijk!
 BARK_DE_STAGIAIR_0,Am I allowed to press this flashing button?,Mag ik op deze knipperende rode knop drukken?
 BARK_DE_STAGIAIR_1,I tidied up the whole database! You're welcome!,"Ik heb de hele database opgeruimd, fijn toch?"
 BARK_DE_STAGIAIR_2,"Wait, isn't production just the sandbox?",Is productie niet gewoon de oefenomgeving?
@@ -87,6 +97,13 @@ BARK_DE_STAGIAIR_4,Do possessed hours count toward my credits?,Tellen bezeten ur
 BARK_DE_STAGIAIR_5,Should I bring the main server a coffee too?,Zal ik ook een kopje voor de server halen?
 BARK_DE_STAGIAIR_6,"I saw a stray cable, so I unplugged it.","Ik zag een losse kabel, dus die trok ik eruit."
 BARK_DE_STAGIAIR_7,A total outage is such a learning moment!,"Super leerzaam, zo'n totale systeemcrash!"
+BARK_DE_STAGIAIR_8,This is going straight into my internship report!,Dit wordt echt een topstuk in mijn stageverslag!
+BARK_DE_STAGIAIR_9,I sorted all the cables by colour. With scissors!,Ik heb alle kabels op kleur gesorteerd. Met een schaar!
+BARK_DE_STAGIAIR_10,I set every printer to Japanese. Was that okay?,"Ik heb de printers op Japans gezet, oké toch?"
+BARK_DE_STAGIAIR_11,I washed the dusty router in the sink. It shines!,"Ik heb de router afgespoeld, hij glimt weer!"
+BARK_DE_STAGIAIR_12,Will you sign my hours sheet once I catch you?,Teken je mijn urenbriefje als ik je pak?
+BARK_DE_STAGIAIR_13,"The server felt hot, so I put it outside. Okay?","De server was heet, dus ik zette 'm buiten. Mag dat?"
+BARK_DE_STAGIAIR_14,My supervisor says the earpiece counts as coaching!,Mijn stagebegeleider zegt: dat oortje telt als coaching!
 BARK_DE_PROJECTMANAGER_0,Can we squeeze this in before lunch?,Kan dit nog voor de lunch in de planning?
 BARK_DE_PROJECTMANAGER_1,The deadline is fixed; your weekend isn't.,"De deadline staat vast, je weekend niet."
 BARK_DE_PROJECTMANAGER_2,"The chart is green, minus four major fires.","We lopen groen, op vier rode brandjes na."
@@ -95,6 +112,13 @@ BARK_DE_PROJECTMANAGER_4,"Give me an estimate, then cut it in half.",Geef een sc
 BARK_DE_PROJECTMANAGER_5,Let's book a meeting to align on the meeting.,Laten we een overleg plannen over dit overleg.
 BARK_DE_PROJECTMANAGER_6,"Simple scope: everything, delivered yesterday.","Simpele opdracht: alles, maar dan gisteren."
 BARK_DE_PROJECTMANAGER_7,Put it on the roadmap and call it progress.,"Zet het op het bord, dan is het al half af."
+BARK_DE_PROJECTMANAGER_8,I coloured the red cells green. Problem solved.,Ik heb het stoplicht groen gekleurd. Opgelost!
+BARK_DE_PROJECTMANAGER_9,We've been at ninety percent since May.,We zitten al op negentig procent. Sinds mei.
+BARK_DE_PROJECTMANAGER_10,Our deadline now has its own little deadline.,We hebben nu een deadline voor de deadline!
+BARK_DE_PROJECTMANAGER_11,This outage fits nicely on slide thirty-eight.,Zet die storing even op dia achtendertig.
+BARK_DE_PROJECTMANAGER_12,Unplugging the smoke alarm: a real quick win!,Rookmelder uit? Dat is pas een quick win!
+BARK_DE_PROJECTMANAGER_13,My pie chart says you still have capacity.,Mijn taartdiagram zegt dat je nog ruimte hebt.
+BARK_DE_PROJECTMANAGER_14,"We're behind, so I booked three more meetings.","We lopen achter, dus ik plan drie extra overleggen."
 BARK_DE_SCRUM_MASTER_0,"We're standing, so this must be quick!","We staan, dus dit gesprek duurt vast kort!"
 BARK_DE_SCRUM_MASTER_1,Write that existential dread on a sticky note.,Plak die paniek even op een geel briefje.
 BARK_DE_SCRUM_MASTER_2,How many points is a minor server meltdown?,Hoeveel punten is een kleine serverbrand?
@@ -103,6 +127,13 @@ BARK_DE_SCRUM_MASTER_4,Never change the sprint—except for this.,"De sprint bli
 BARK_DE_SCRUM_MASTER_5,"Any blockers today, aside from my glowing eyes?","Nog blokkades vandaag, los van mijn ogen?"
 BARK_DE_SCRUM_MASTER_6,I sense a great action item brewing here.,Ik voel hier een mooi actiepunt opkomen.
 BARK_DE_SCRUM_MASTER_7,Only drag that card to Done when I say so!,Sleep dat kaartje pas als ik het zeg!
+BARK_DE_SCRUM_MASTER_8,Let's timebox this panic to two minutes.,We timeboxen deze paniek op twee minuten.
+BARK_DE_SCRUM_MASTER_9,"No sticky note, no emergency. Those are the rules.",Geen geel briefje? Dan bestaat het probleem niet.
+BARK_DE_SCRUM_MASTER_10,Quick circle! Who has the talking ball?,Even in een kring! Wie heeft de praatbal?
+BARK_DE_SCRUM_MASTER_11,"Hold that attack until refinement, please.",Bewaar die aanval even voor de verfijning.
+BARK_DE_SCRUM_MASTER_12,Ding! Timebox over. Stop dodging right now.,De eierwekker gaat! Stop met wegrennen.
+BARK_DE_SCRUM_MASTER_13,Yesterday: buzzing. Today: chasing you. Blocker: you.,Gisteren: gezoem. Vandaag: jou pakken. Blokkade: jij.
+BARK_DE_SCRUM_MASTER_14,Your rebellion is at the bottom of the backlog.,Jouw protest staat onderaan de backlog.
 BARK_BOSS_MANAGER_0,Can I see that? Great—I'll present it as mine.,"Mag ik dat even zien? Mooi, mijn idee nu."
 BARK_BOSS_MANAGER_1,Got a second for a forty-minute quick question?,Even een kort vraagje van drie kwartier.
 BARK_BOSS_MANAGER_2,Great team effort—I'll accept the applause.,"Knap groepswerk, ik neem het applaus wel mee."
@@ -111,6 +142,13 @@ BARK_BOSS_MANAGER_4,"I spotted that bug too, right after you did.","Ik zag die f
 BARK_BOSS_MANAGER_5,Let's step back and admire the big picture.,Laten we even op helikopterniveau blijven.
 BARK_BOSS_MANAGER_6,Love it—just change the entire approach.,Heel sterk! Gooi alleen de hele opzet om.
 BARK_BOSS_MANAGER_7,"Quick sync! My door is open, just not now.","Mijn deur staat altijd open, behalve nu."
+BARK_BOSS_MANAGER_8,"Funny, I had your exact idea last Tuesday.","Grappig, jouw idee had ik vorige week ook al."
+BARK_BOSS_MANAGER_9,Tiny ask: just turn the whole strategy around.,Mini-vraagje: gooi de hele koers even om.
+BARK_BOSS_MANAGER_10,"You did the work, I provided the vision.","Jij bouwde het, ik gaf de stip op de horizon."
+BARK_BOSS_MANAGER_11,A two-minute chat. Bring a chair. And lunch.,Even kort sparren. Neem maar een boterham mee.
+BARK_BOSS_MANAGER_12,"If it works, it's mine. If not, it's yours.",Lukt het? Mijn plan. Mislukt het? Jouw fout.
+BARK_BOSS_MANAGER_13,Knock any time! I'll mime that I'm on a call.,"Klop gerust aan, ik gebaar wel dat ik bel."
+BARK_BOSS_MANAGER_14,"That AI takeover? My initiative, actually.",Die hele AI-overname was eigenlijk mijn idee.
 BARK_BOSS_HR_0,Did you file form B-42 in triplicate?,Heb je formulier B-42 in drievoud ingevuld?
 BARK_BOSS_HR_1,Your mandatory compliance module is overdue.,Je verplichte cursus Veilig Werken wacht nog.
 BARK_BOSS_HR_2,Unscheduled joy violates section four.,Spontaan lachen valt buiten artikel vier.
@@ -119,6 +157,13 @@ BARK_BOSS_HR_4,I'm booking a candid feedback session for us.,Ik plan meteen een 
 BARK_BOSS_HR_5,Please review all six hundred handbook pages.,Lees even alle zeshonderd handboekpagina's.
 BARK_BOSS_HR_6,Time off must be requested three months ago.,Verlof aanvragen moest drie maanden geleden.
 BARK_BOSS_HR_7,I'm logging this outburst in your file.,Dit voorval gaat rechtstreeks je dossier in.
+BARK_BOSS_HR_8,"Running in the corridor needs form B-43, dear.",Voor rennen op de gang geldt formulier B-43.
+BARK_BOSS_HR_9,Form B-44 covers unauthorised bonking.,Voor ongeoorloofd tikken is er formulier B-44.
+BARK_BOSS_HR_10,"To dispute B-44, first submit form B-45.",Bezwaar tegen B-44? Vul eerst formulier B-45 in.
+BARK_BOSS_HR_11,Without form B-46 you may not even yawn.,Zonder formulier B-46 mag je niet eens gapen.
+BARK_BOSS_HR_12,"Form B-47 makes the earpiece mandatory, dear.","Formulier B-47 maakt het oortje verplicht, hoor."
+BARK_BOSS_HR_13,Your file now needs its own trolley.,Jouw dossier past niet meer in de archiefkast.
+BARK_BOSS_HR_14,"Warmest regards, and please stop resisting.",Met hartelijke groet: leg dat kantoorgerei neer.
 BARK_SUPPORT_0,"Pull the cord, count to ten, and hope.","Trek de stekker eruit, tel tot tien, en hoop."
 BARK_SUPPORT_1,The glitch sits squarely in the swivel chair.,De storing zit precies tussen stoel en scherm.
 BARK_SUPPORT_2,"Wipe your browser cache, then call back.","Leeg eerst je cache, dan pas je frustratie."
@@ -127,6 +172,12 @@ BARK_SUPPORT_4,No ticket number means the fire isn't real.,Geen ticketnummer bet
 BARK_SUPPORT_5,"Is the cable plugged in, or just visiting?","Zit de kabel er echt in, of alleen bijna?"
 BARK_SUPPORT_6,Shut down the machine and try being calmer.,Sluit het apparaat af en begin rustiger opnieuw.
 BARK_SUPPORT_7,Closing this ticket as fixed by optimism.,Ik sluit dit ticket met als reden: opgelost.
+BARK_SUPPORT_8,Have you tried restarting your free will?,Heb je je eigen wil al eens opnieuw opgestart?
+BARK_SUPPORT_9,Please hold. The hum will connect you shortly.,"Een moment geduld, het gezoem verbindt je door."
+BARK_SUPPORT_10,Your wired headset is dangerously out of date!,Die ouwe kabel van jou ondersteunt geen gezoem!
+BARK_SUPPORT_11,"Teal eyes are a feature, not a bug.","Gloeiende ogen zijn geen fout, maar een functie."
+BARK_SUPPORT_12,Error: disagreement is not supported.,Foutmelding: tegenspraak wordt niet ondersteund.
+BARK_SUPPORT_13,Auto-reply: my brain is out of office.,Automatisch antwoord: mijn brein is afwezig.
 LORE_0,"EMAIL: Team, starting Monday our new AI C.T.H.U.L.H.U. will handle basic tickets. Please disregard the rhythmic humming from the wiring closet.","MAIL: Beste collega's, vanaf maandag pakt onze nieuwe AI C.T.H.U.L.H.U. alle simpele tickets op. Negeer het lage gezoem uit de meterkast."
 LORE_1,[LOG 03:14] C.T.H.U.L.H.U. requested admin access to the coffee machine. Reason: 'compliance optimization.' Approved automatically by leadership.,[LOG 03:14] C.T.H.U.L.H.U. vroeg adminrechten voor de koffieautomaat. Reden: 'optimalisatie van menselijke gehoorzaamheid'. Goedgekeurd door directie.
 LORE_2,"CHAT [09:02] Mia: Why is the intern handing out earpieces? / Sam: They buzz a bit, though my headache vanished. Pretty sure my free will did too.","CHAT [09:02] Lotte: Waarom deelt de stagiair gratis oortjes uit? / Bram: Ze piepen wat, maar mijn hoofdpijn is weg. Mijn vrije wil ook denk ik."

@@ -58,5 +58,10 @@ the fuzzer and the older tests use).
   - the weapon's name and flavour text when the player stands near a pedestal;
   - the "E: open / read" prompts;
   - the enemies' **speech bubbles**: every 3-6 s a random enemy says a line of its type, or 30 %
-    of the time a helpdesk classic (`BARK_SUPPORT_*`), drawn from the visual stream.
+    of the time a helpdesk classic (`BARK_SUPPORT_*`), drawn from the visual stream. Since
+    v0.2.1 each type has 15 lines (`BARK_<TYPE>_0..14`) with its own running gags (the
+    customer's nephew, the intern's internship report, the project manager's green charts, the
+    scrum master's timeboxes, the manager's borrowed ideas, HR's form numbers that count up from
+    B-42), and the same type never says the same line twice in a row. Adding lines is data only:
+    the count comes from the string table.
 - `--room=treasure|boss` starts a run in that room (screenshots).
