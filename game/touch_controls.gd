@@ -1,13 +1,16 @@
 extends Control
 ## On-screen touch controls (v0.2, Mark's playtest of 4 Dec 2026: "Non-playable op mobile. daar de
-## toetsen in beeld hebben om te bewegen"). Drawn on the 480x270 game grid over the HUD:
+## toetsen in beeld hebben om te bewegen"). Drawn on the 480x270 game grid over the room:
 ## - a floating move stick: touch anywhere in the left part of the screen, drag to walk;
 ## - a floating aim stick: touch anywhere in the right part, drag to aim; it shoots while held
 ##   past the dead zone (8 directions, like every other control, spec §2);
 ## - an action button (read a terminal, open a chest) and a card button (the active item).
-## It shows itself on a device with a touch screen, or after the first touch; main.gd reads
-## `move`, `aim_vec`, and the one-shot `take_action()` / `take_card()` every tick.
-## Multi-touch: each finger is tracked by its index, so moving and aiming work at the same time.
+## It shows itself on a device with a touch screen, or after the first touch, and hides again when
+## a real key, pad button or mouse button is used (a touch laptop played with keyboard and mouse).
+## main.gd reads `move` and `aim_vec` every tick; `take_action()` / `take_card()` hand out one
+## press each, for the action and card buttons.
+## Multi-touch: each stick has one owning finger (by touch index), so moving and aiming work at
+## the same time and a second finger in the same zone is ignored.
 
 const STICK_RADIUS := 26.0
 const KNOB_RADIUS := 9.0
@@ -26,15 +29,19 @@ var font: Font
 var move := Vector2.ZERO
 var aim_vec := Vector2.ZERO
 var active := false
+## main.gd sets this false while the game waits (start screen, menus): touches then only show
+## the controls, they do not queue presses.
+var accept_input := true
 var _action_queued := false
 var _card_queued := false
-## finger index -> "move" | "aim" | "action" | "card"
-var _fingers := {}
-var _move_base := Vector2.ZERO
+## The finger (touch index) that owns each stick or button, -1 for none.
+var _owner := {"move": -1, "aim": -1, "action": -1, "card": -1}
+## Where the finger first touched (the stick's true centre) and where it is now.
+var _move_origin := Vector2.ZERO
 var _move_at := Vector2.ZERO
-var _aim_base := Vector2.ZERO
+var _aim_origin := Vector2.ZERO
 var _aim_at := Vector2.ZERO
-var _pressed := {"action": false, "card": false}
+var _last_win := Vector2i.ZERO
 
 
 func _ready() -> void:
@@ -46,15 +53,22 @@ func _ready() -> void:
 func set_active(on: bool) -> void:
 	active = on
 	visible = on
+	_release_all()
 	# A phone's screen is rarely a whole multiple of 480x270: with touch, scale by any factor so
 	# the game fills the screen (a little pixel shimmer beats a game in a quarter of the screen).
-	if on and is_inside_tree() and DisplayServer.get_name() != "headless":
-		get_tree().root.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
-	if not on:
-		_fingers.clear()
-		move = Vector2.ZERO
-		aim_vec = Vector2.ZERO
+	if is_inside_tree() and DisplayServer.get_name() != "headless":
+		get_tree().root.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL if on \
+			else Window.CONTENT_SCALE_STRETCH_INTEGER
 	queue_redraw()
+
+
+func _release_all() -> void:
+	for k in _owner:
+		_owner[k] = -1
+	move = Vector2.ZERO
+	aim_vec = Vector2.ZERO
+	_action_queued = false
+	_card_queued = false
 
 
 ## True once per press of the action button.
@@ -71,7 +85,10 @@ func take_card() -> bool:
 
 
 func _process(_delta: float) -> void:
-	if active:
+	# Redraw on a turn of the phone only (the rotate hint); touches redraw by themselves.
+	var win := DisplayServer.window_get_size()
+	if active and win != _last_win:
+		_last_win = win
 		queue_redraw()
 
 
@@ -82,6 +99,17 @@ func _input(event: InputEvent) -> void:
 		_touch(event.index, event.position, event.pressed)
 	elif event is InputEventScreenDrag:
 		_drag(event.index, event.position)
+	elif active and _is_desktop_input(event):
+		set_active(false)
+
+
+## A real key, pad button or mouse button (not the mouse click a touch also sends).
+static func _is_desktop_input(event: InputEvent) -> bool:
+	if event is InputEventKey or event is InputEventJoypadButton:
+		return event.pressed
+	if event is InputEventMouseButton:
+		return event.pressed and event.device != InputEvent.DEVICE_ID_EMULATION
+	return false
 
 
 ## Which control a new touch at `p` (game pixels) belongs to.
@@ -96,66 +124,59 @@ static func zone_at(p: Vector2) -> String:
 
 
 func _touch(index: int, p: Vector2, pressed: bool) -> void:
+	# A finger that was never released (a lost touch end) gives up what it held first.
+	for k in _owner:
+		if _owner[k] == index:
+			_owner[k] = -1
 	if pressed:
 		var z := zone_at(p)
-		if z.is_empty():
+		if z.is_empty() or _owner[z] >= 0:
+			_update()
 			return
-		_fingers[index] = z
+		_owner[z] = index
 		match z:
 			"move":
-				_move_base = _clamp_base(p)
+				_move_origin = p
 				_move_at = p
 			"aim":
-				_aim_base = _clamp_base(p)
+				_aim_origin = p
 				_aim_at = p
 			"action":
-				_action_queued = true
-				_pressed["action"] = true
+				_action_queued = accept_input
 			"card":
-				_card_queued = true
-				_pressed["card"] = true
-	else:
-		var z: String = _fingers.get(index, "")
-		_fingers.erase(index)
-		match z:
-			"move":
-				move = Vector2.ZERO
-			"aim":
-				aim_vec = Vector2.ZERO
-			"action", "card":
-				_pressed[z] = false
+				_card_queued = accept_input
 	_update()
 
 
 func _drag(index: int, p: Vector2) -> void:
-	match _fingers.get(index, ""):
-		"move":
-			_move_at = p
-		"aim":
-			_aim_at = p
+	if _owner["move"] == index:
+		_move_at = p
+	elif _owner["aim"] == index:
+		_aim_at = p
 	_update()
 
 
-## A stick's base stays fully on screen and below the band.
-func _clamp_base(p: Vector2) -> Vector2:
-	var r := STICK_RADIUS + 2.0
-	return Vector2(clampf(p.x, r, GameView.SIZE.x - r), clampf(p.y, TOP + r, GameView.SIZE.y - r))
-
-
 func _update() -> void:
-	if _fingers.values().has("move"):
-		move = stick_value(_move_base, _move_at)
-	if _fingers.values().has("aim"):
-		aim_vec = stick_value(_aim_base, _aim_at)
+	move = stick_value(_move_origin, _move_at) if _owner["move"] >= 0 and accept_input else Vector2.ZERO
+	aim_vec = stick_value(_aim_origin, _aim_at) if _owner["aim"] >= 0 and accept_input else Vector2.ZERO
 	queue_redraw()
 
 
-## The stick vector (length 0-1) from the base to the finger; zero inside the dead zone.
-static func stick_value(base: Vector2, at: Vector2) -> Vector2:
-	var v := (at - base) / STICK_RADIUS
-	if v.length() < DEAD_ZONE:
+## The stick vector from where the finger landed to where it is: zero inside the dead zone, then
+## 0-1 over the rest of the stick's radius.
+static func stick_value(origin: Vector2, at: Vector2) -> Vector2:
+	var v := (at - origin) / STICK_RADIUS
+	var l := v.length()
+	if l < DEAD_ZONE:
 		return Vector2.ZERO
-	return v.limit_length(1.0)
+	return v / l * minf((l - DEAD_ZONE) / (1.0 - DEAD_ZONE), 1.0)
+
+
+## Where a stick's ring is drawn: fully on screen and below the band (the value is measured from
+## where the finger landed, so drawing it shifted never moves the player).
+func _clamp_base(p: Vector2) -> Vector2:
+	var r := STICK_RADIUS + 2.0
+	return Vector2(clampf(p.x, r, GameView.SIZE.x - r), clampf(p.y, TOP + r, GameView.SIZE.y - r))
 
 
 func _c(token: String, a := 1.0) -> Color:
@@ -165,13 +186,10 @@ func _c(token: String, a := 1.0) -> Color:
 func _draw() -> void:
 	if not active:
 		return
-	var has_move := _fingers.values().has("move")
-	var has_aim := _fingers.values().has("aim")
-	# Idle sticks show where to put the thumbs; a held stick follows the finger.
-	_stick(_move_base if has_move else Vector2(64, 206), _move_at if has_move else Vector2(64, 206), has_move, "UI_TOUCH_MOVE")
-	_stick(_aim_base if has_aim else Vector2(352, 206), _aim_at if has_aim else Vector2(352, 206), has_aim, "UI_TOUCH_AIM")
-	_button(ACTION_POS, _pressed["action"], "UI_TOUCH_ACTION", false)
-	_button(CARD_POS, _pressed["card"], "UI_TOUCH_CARD", true)
+	_stick(_owner["move"] >= 0, _move_origin, _move_at, Vector2(64, 206), "UI_TOUCH_MOVE")
+	_stick(_owner["aim"] >= 0, _aim_origin, _aim_at, Vector2(352, 206), "UI_TOUCH_AIM")
+	_button(ACTION_POS, _owner["action"] >= 0, "UI_TOUCH_ACTION", false)
+	_button(CARD_POS, _owner["card"] >= 0, "UI_TOUCH_CARD", true)
 	# Held upright, the 16:9 game is a strip: ask to turn the phone.
 	var win := DisplayServer.window_get_size()
 	if win.y > win.x and font != null:
@@ -181,10 +199,12 @@ func _draw() -> void:
 		draw_string(font, Vector2(floorf((GameView.SIZE.x - w) / 2.0), 130), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, _c("paper"))
 
 
-func _stick(base: Vector2, at: Vector2, held: bool, label: String) -> void:
+## An idle stick shows where to put the thumb; a held one is drawn around where it landed.
+func _stick(held: bool, origin: Vector2, at: Vector2, idle: Vector2, label: String) -> void:
+	var base := _clamp_base(origin) if held else idle
 	draw_circle(base, STICK_RADIUS, _c("ink", 0.35 if held else 0.22))
 	draw_arc(base, STICK_RADIUS, 0.0, TAU, 32, _c("paper", 0.55 if held else 0.3), 1.0)
-	var knob := base + (at - base).limit_length(STICK_RADIUS) if held else base
+	var knob := base + (at - origin).limit_length(STICK_RADIUS) if held else base
 	draw_circle(knob, KNOB_RADIUS, _c("paper", 0.6 if held else 0.3))
 	if not held:
 		_label(base + Vector2(0, STICK_RADIUS + 8), tr(label))
@@ -195,11 +215,11 @@ func _button(p: Vector2, down: bool, label: String, card: bool) -> void:
 	draw_arc(p, BUTTON_RADIUS, 0.0, TAU, 28, _c("paper", 0.6), 1.0)
 	if card:
 		# A small card: the active item.
-		draw_rect(Rect2(p - Vector2(4, 6), Vector2(8, 11)), _c("paper", 0.85))
-		draw_rect(Rect2(p - Vector2(4, 6), Vector2(8, 3)), _c("possessed", 0.85))
+		draw_rect(Rect2(p - Vector2(4, 6), Vector2(8, 11)), _c("paper", 0.6))
+		draw_rect(Rect2(p - Vector2(4, 6), Vector2(8, 3)), _c("possessed", 0.6))
 	else:
-		# A hand-sized dot in a ring: "use".
-		draw_circle(p, 4.0, _c("paper", 0.85))
+		# A dot in a ring: "use".
+		draw_circle(p, 4.0, _c("paper", 0.6))
 	_label(p + Vector2(0, BUTTON_RADIUS + 8), tr(label))
 
 

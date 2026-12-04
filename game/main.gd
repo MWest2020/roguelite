@@ -231,15 +231,15 @@ func _build_nodes() -> void:
 	_hud.pal = pal
 	_hud.pack = pack
 	add_child(_hud)
-	# The hitbox is drawn last, on top of everything including HUD text (style guide §3 rule 1),
-	# except the touch controls (v0.2), which are see-through and must stay usable.
-	_hitbox = preload("res://game/hitbox_view.gd").new()
-	_hitbox.pal = pal
-	add_child(_hitbox)
+	# The touch controls (v0.2), see-through, over the room and the HUD.
 	_touch = preload("res://game/touch_controls.gd").new()
 	_touch.pal = pal
 	_touch.font = _hud._small
 	add_child(_touch)
+	# The hitbox is drawn last, on top of everything including HUD text (style guide §3 rule 1).
+	_hitbox = preload("res://game/hitbox_view.gd").new()
+	_hitbox.pal = pal
+	add_child(_hitbox)
 
 
 ## The glow around the possessed teal pixels (eyes, earpieces) of a character strip: each teal
@@ -330,8 +330,10 @@ func _apply_look() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	# The hint and start line follow the touch controls when they are on (v0.2).
-	_hud.scheme = "touch" if _touch.active else scheme
+	# The hint and start line follow the touch controls when they are on (v0.2); the options menu
+	# keeps showing the chosen keyboard preset.
+	_hud.scheme = "touch" if _touch.active and not _options_open else scheme
+	_touch.accept_input = _started and not _options_open
 	if not _started or _options_open:
 		_render(false)
 		return
@@ -346,7 +348,8 @@ func _physics_process(_delta: float) -> void:
 		var r := read_controls(scheme,
 			Input.get_vector("move_left", "move_right", "move_up", "move_down") + (_touch.move if touch_on else Vector2.ZERO),
 			Input.get_vector("arrow_left", "arrow_right", "arrow_up", "arrow_down"),
-			Input.get_vector("shoot_left", "shoot_right", "shoot_up", "shoot_down") + (_touch.aim_vec if touch_on else Vector2.ZERO),
+			# Any push of the aim stick past its dead zone shoots (full length for read_controls).
+			Input.get_vector("shoot_left", "shoot_right", "shoot_up", "shoot_down") + (_touch.aim_vec.normalized() if touch_on else Vector2.ZERO),
 			# A touch also arrives as an emulated left click: with the touch controls on, the
 			# mouse never aims (it would shoot at the thumb on the move stick).
 			Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not touch_on,
@@ -482,6 +485,8 @@ func _options_input(event: InputEvent) -> void:
 func _set_options_open(open: bool) -> void:
 	_options_open = open
 	_hud.options_open = open
+	# The touch controls stay out of the way of the menu.
+	_touch.visible = _touch.active and not open
 	# The hitbox is drawn above the HUD (style guide §3 rule 1); not above the menu.
 	_hitbox.visible = not open
 	if not open:
