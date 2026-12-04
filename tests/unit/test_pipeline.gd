@@ -416,3 +416,36 @@ func test_kill_burst_at_cap_merges_in_one_step() -> void:
 	s._process_kills()
 	eq(s.proj.merges - merges0, 6, "six burst projectiles merged")
 	eq(snappedf(_proj_damage(s) - before, 0.001), snappedf(6 * 0.5 * s.stats.get_stat("damage"), 0.001), "burst damage conserved")
+
+
+## v0.2 hurtboxes: a capsule over the sprite (head to feet) takes the hits; outside it, a miss;
+## compact() keeps the hurtbox with its enemy; explosions use it too.
+func test_hurtbox_capsule() -> void:
+	var tall := {"behaviour": "chase", "hp": 1000.0, "speed": 0.0, "radius": 10.0, "contactDamage": 0.0,
+		"hurtbox": {"radius": 16.0, "up": 40.0, "down": 16.0}}
+	var s := F.sim([])
+	s.enemy_defs = [tall, F.DUMMY]
+	var c := F.at(0, -120)
+	var e := s.enemies.add(tall, 0, c, 0.0)
+	s.enemies.build_grid()
+	check(s._touches(e, c + Vector2(-60, -45), c + Vector2(60, -45), 2.0), "a shot across the head hits")
+	check(s._touches(e, c + Vector2(-60, 20), c + Vector2(60, 20), 2.0), "a shot across the feet hits")
+	check(not s._touches(e, c + Vector2(-60, -70), c + Vector2(60, -70), 2.0), "a shot above the head misses")
+	check(not s._touches(e, c + Vector2(30, -60), c + Vector2(30, 30), 2.0), "a shot past the side misses")
+	var out := PackedInt32Array()
+	s.enemies.query_box(c + Vector2(-4, -50), c + Vector2(4, -46), out)
+	check(e in out, "the grid query finds the enemy from its head")
+	# A dead enemy before it: compact() moves the tall one down a slot with its hurtbox.
+	var s2 := F.sim([])
+	s2.enemy_defs = [F.DUMMY, tall]
+	s2.enemies.add(F.DUMMY, 0, F.at(200, 0), 0.0)
+	s2.enemies.add(tall, 1, c, 0.0)
+	s2.enemies.alive[0] = 0
+	s2.enemies.compact()
+	eq([s2.enemies.hurt_r[0], s2.enemies.hurt_up[0], s2.enemies.hurt_down[0]], [16.0, 40.0, 16.0], "compact keeps the hurtbox")
+	var hp: float = s.enemies.hp[e]
+	s.explode(c + Vector2(0, -60), 10.0, 5.0, 0)
+	check(s.enemies.hp[e] < hp, "an explosion at the head hurts")
+	var bad := tall.duplicate()
+	bad["hurtbox"] = null
+	check(s.enemies.add(bad, 0, F.at(100, 0), 0.0) >= 0, "a null hurtbox falls back to the body circle")
