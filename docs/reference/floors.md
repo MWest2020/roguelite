@@ -33,7 +33,7 @@ the fuzzer and the older tests use).
   - uptime heals 2, and stays on the floor at full health;
   - firewall adds a shield point (at most 6). A shield point takes one hit instead of uptime.
 - **Weapons** on pedestals: walking onto one takes it, and the other two vanish.
-- **Action button** (E, Space, pad A; the touch USE button once #32 is in), on the press:
+- **Action button** (E, Space, pad A, the touch USE button), on the press:
   - opens a chest (a parcel or a lunchbox): a passive item, or two pickups;
   - reads the terminal: a lore text from the theme's string table.
 - **Screens** stop the player's shots. After 24 damage they burst (a glitch-and-dust cloud).
