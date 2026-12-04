@@ -73,7 +73,7 @@ the mid-grey floor in greyscale; rules 2 and 4 fix it (filled shapes, white core
    hitbox of radius 4 world units (2x2 and radius 2 before Mark's playtest of 4 December 2026:
    "hitboxes moeten groter"); a 12 px dot with a 22 px ring otherwise), plus a thin `player`
    orange ring and an outer `ink` ring. An enemy shot's collision is smaller than its sprite
-   (generous on purpose: it hurts only when its centre is 3 game pixels from the core). No effect, glitch, Sanity grade or familiar may
+   (generous on purpose: it hurts only when its centre is within about 4 game pixels of the player's centre, the shot's radius plus the hitbox). No effect, glitch, Sanity grade or familiar may
    cover it.
 2. **Enemy projectiles differ by shape, not only colour.** Each family has its own silhouette and
    every one has a dark outline and a bright core, so it reads on any floor and in greyscale:

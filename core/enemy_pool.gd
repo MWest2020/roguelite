@@ -110,7 +110,8 @@ func add(def: Dictionary, type_index: int, p: Vector2, shot_phase: float) -> int
 	max_hp[e] = hp[e]
 	radius[e] = minf(float(def.get("radius", 10.0)), MAX_RADIUS)
 	# No hurtbox in the data: the body circle is the hurtbox.
-	var hb: Dictionary = def.get("hurtbox", {})
+	var raw_hb = def.get("hurtbox", null)
+	var hb: Dictionary = raw_hb if raw_hb is Dictionary else {}
 	hurt_r[e] = clampf(float(hb.get("radius", radius[e])), radius[e], MAX_HURT_RADIUS)
 	hurt_up[e] = clampf(float(hb.get("up", 0.0)), 0.0, MAX_HURT_REACH)
 	hurt_down[e] = clampf(float(hb.get("down", 0.0)), 0.0, MAX_HURT_REACH)
@@ -206,6 +207,8 @@ func _cell(p: Vector2) -> int:
 ## Appends to `out` the slots of live enemies whose hurtbox may touch the box [lo, hi].
 func query_box(lo: Vector2, hi: Vector2, out: PackedInt32Array) -> void:
 	out.clear()
+	if count == 0:
+		return
 	var x0 := clampi(int(lo.x - reach_x) / CELL, 0, GRID_W - 1)
 	var x1 := clampi(int(hi.x + reach_x) / CELL, 0, GRID_W - 1)
 	var y0 := clampi(int(lo.y - reach_y) / CELL, 0, GRID_H - 1)

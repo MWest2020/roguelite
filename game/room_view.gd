@@ -194,6 +194,10 @@ const CORNER_DECOR := [
 
 func _draw_decor(room: RoomLayout) -> void:
 	var mid := RoomLayout.INNER.get_center().y
+	# The lore terminal (object_layer.gd) takes its corner too.
+	var taken := _wall_obstacles(room)
+	if room.terminal >= 0:
+		taken.append(room.obstacles[room.terminal])
 	# Furniture an obstacle already shows is not repeated as decoration.
 	var used := {}
 	for o in _wall_obstacles(room):
@@ -207,7 +211,7 @@ func _draw_decor(room: RoomLayout) -> void:
 		var x: float = d[1]
 		var half := t.get_width() / 2.0 + 2.0
 		var free := true
-		for o in _wall_obstacles(room):
+		for o in taken:
 			var r := GameView.rect(Rect2(o))
 			if o.get_center().y <= mid and x + half > r.position.x and x - half < r.end.x:
 				free = false
@@ -216,7 +220,7 @@ func _draw_decor(room: RoomLayout) -> void:
 	for s in CORNER_DECOR:
 		var foot: Vector2 = s[1]
 		var free := true
-		for o in _wall_obstacles(room):
+		for o in taken:
 			var r := GameView.rect(Rect2(o)).grow(4)
 			if foot.x > r.position.x - 8 and foot.x < r.end.x + 8 and absf(foot.y - r.end.y) < 24:
 				free = false

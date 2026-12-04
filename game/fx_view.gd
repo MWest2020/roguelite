@@ -34,11 +34,11 @@ func ingest() -> void:
 	for ev in sim.ev_explosions:
 		if dust_on and not dust_frames.is_empty():
 			if _dust.size() < 60:
-				_dust.append([ev[0], DUST_LIFE])
+				_dust.append([ev[0], DUST_LIFE, DUST_LIFE])
 		elif _rings.size() < 40:
 			_rings.append([ev[0], ev[1], 0.18])
 	for c in sim.ev_broken:
-		_dust.append([c, DUST_LIFE * 1.6])
+		_dust.append([c, DUST_LIFE * 1.6, DUST_LIFE * 1.6])
 		for k in PUFF * 3:
 			var colour: Color = [pal["glitch-cyan"], pal["paper"], pal["possessed"]][rng.randi_range(0, 2)]
 			_parts.append([c + Vector2(rng.randf_range(-10, 10), rng.randf_range(-20, 4)),
@@ -76,7 +76,7 @@ func _draw() -> void:
 		c.a = 0.35 * r[2] / 0.18
 		draw_arc(GameView.to_screen(r[0]), r[1] * GameView.SCALE, 0.0, TAU, 24, c, 1.0)
 	for d in (_dust if not dust_frames.is_empty() else []):
-		var f: int = clampi(int((1.0 - d[1] / DUST_LIFE) * dust_frames.size()), 0, dust_frames.size() - 1) if d[1] <= DUST_LIFE else 1
+		var f: int = clampi(int((1.0 - d[1] / d[2]) * dust_frames.size()), 0, dust_frames.size() - 1)
 		var t := dust_frames[f]
 		draw_texture(t, (GameView.to_screen(d[0]) - t.get_size() / 2.0).floor(), Color(1, 1, 1, 0.85))
 	for p in _parts:

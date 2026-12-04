@@ -129,6 +129,9 @@ const PICKUP_REACH := 16.0
 const USE_REACH := 44.0
 const SCREEN_HP := 24.0
 const SCREEN_BLAST := 64.0
+## Weapons and the way up that appear when the boss falls wait this long, so a player standing on
+## the spot does not take one unseen (or leave the floor) on the kill tick.
+const PICKUP_GRACE := 0.6
 var _use_prev := false
 ## The active item (the card button): the last carried item with an `active` effect, its charges
 ## (one back per cleared room, up to its maximum), and the press edge.
@@ -427,6 +430,8 @@ func _update_pickups(use: bool) -> void:
 	for p in pickups.duplicate():
 		if p.kind == "chest" or p.pos.distance_to(player_pos) > PICKUP_REACH + PLAYER_BODY or not pickups.has(p):
 			continue
+		if (p.kind == "pedestal" or p.kind == "exit") and room_cleared_tick >= 0 and tick - room_cleared_tick < int(PICKUP_GRACE * TICKS_PER_SECOND):
+			continue
 		match p.kind:
 			"heal":
 				if player_hp >= max_hp:
@@ -667,8 +672,11 @@ func explode(center: Vector2, radius: float, dmg: float, dep: int, skip_id: int 
 	for e in enemies.count:
 		if enemies.alive[e] == 0 or enemies.id[e] == skip_id:
 			continue
-		var r := radius + enemies.radius[e]
-		if enemies.pos[e].distance_squared_to(center) <= r * r:
+		# Against the hurtbox (v0.2): the nearest point of the capsule's spine to the centre.
+		var c: Vector2 = enemies.pos[e]
+		var q := Vector2(c.x, clampf(center.y, c.y - enemies.hurt_up[e], c.y + enemies.hurt_down[e]))
+		var r := radius + enemies.hurt_r[e]
+		if q.distance_squared_to(center) <= r * r:
 			damage_enemy(e, dmg, dep)
 
 
@@ -1002,6 +1010,9 @@ func _touches(e: int, a: Vector2, b: Vector2, r: float) -> bool:
 	var rr: float = r + enemies.hurt_r[e]
 	var up: float = enemies.hurt_up[e]
 	var down: float = enemies.hurt_down[e]
+	# Cheap box reject before the segment test.
+	if maxf(a.x, b.x) < c.x - rr or minf(a.x, b.x) > c.x + rr or maxf(a.y, b.y) < c.y - up - rr or minf(a.y, b.y) > c.y + down + rr:
+		return false
 	if up == 0.0 and down == 0.0:
 		return Geometry2D.get_closest_point_to_segment(c, a, b).distance_squared_to(c) <= rr * rr
 	var pts := Geometry2D.get_closest_points_between_segments(a, b, c + Vector2(0, -up), c + Vector2(0, down))

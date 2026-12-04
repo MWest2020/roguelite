@@ -146,7 +146,9 @@ func _new_run(seed_code: String) -> void:
 	_room_view._room_index = -1
 	_room_front._room_index = -1
 	_hud.reset_run()
+	_objects.invalidate()
 	_apply_look()
+	_floor_events()
 
 
 ## The items a run may offer: unlocked by default or by an earned achievement.
@@ -255,6 +257,8 @@ func _build_nodes() -> void:
 	_objects.pack = pack
 	_objects.sort_root = _enemy_root
 	add_child(_objects)
+	# Floor-level objects (screen debris) draw over the room and under shots and characters.
+	move_child(_objects, _trails.get_index())
 	_fx.dust_frames.assign(pack.meta.get("props", {}).get("dust", []).map(func(rel): return pack.texture(rel)))
 	# Light pools and vignette over the room, the player shots and the characters, under effects,
 	# enemy shots, the HUD and the hitbox.
@@ -402,10 +406,11 @@ func _after_step() -> void:
 	if not sim.floor_mode and sim.doors_open and not _loot_given:
 		_loot_given = true
 		_grant_item()
-	_floor_events()
+	# Through a door first, so the new room's entry events (title card, hints) are seen this tick.
 	if sim.exit_door >= 0:
 		sim.next_room()
 		_loot_given = false
+	_floor_events()
 	if sim.player_dead:
 		_dead_time += CoreSim.DT
 		if _dead_time >= RESTART_SECONDS:

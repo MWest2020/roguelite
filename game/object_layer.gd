@@ -10,7 +10,7 @@ var pack: ThemePack
 ## The y-sorted root the sprites live in (main.gd's enemy root).
 var sort_root: Node2D
 var _version := -1
-var _room := -1
+var _room: RoomLayout
 var _sprites: Array[Sprite2D] = []
 var _terminal: Sprite2D
 ## [Sprite2D, base y] of the weapons floating above their pedestals (they bob).
@@ -25,24 +25,31 @@ func _t(key: String) -> Texture2D:
 	return _tex[key]
 
 
-## A sprite with its bottom centre at `foot` (game pixels), sorted by that foot.
-func _put(tex: Texture2D, foot: Vector2) -> Sprite2D:
+## A sprite with its bottom centre at `foot` (game pixels), sorted by that foot; `lift` raises the
+## picture without changing where it sorts. `flat`: on the floor, under every character.
+func _put(tex: Texture2D, foot: Vector2, lift := 0.0, flat := false) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = tex
 	s.centered = false
-	s.offset = Vector2(-floorf(tex.get_width() / 2.0), -tex.get_height())
+	s.offset = Vector2(-floorf(tex.get_width() / 2.0), -tex.get_height() - lift)
 	s.position = foot.floor()
-	sort_root.add_child(s)
+	(self if flat else sort_root).add_child(s)
 	_sprites.append(s)
 	return s
 
 
+## Forces a rebuild (a new run starts with the same version numbers as the last one).
+func invalidate() -> void:
+	_version = -1
+	_room = null
+
+
 func refresh() -> void:
-	if sim == null or (sim.objects_version == _version and sim.room_index == _room):
+	if sim == null or (sim.objects_version == _version and sim.room == _room):
 		_animate()
 		return
 	_version = sim.objects_version
-	_room = sim.room_index
+	_room = sim.room
 	for s in _sprites:
 		s.queue_free()
 	_sprites.clear()
@@ -58,8 +65,7 @@ func refresh() -> void:
 			_put(_t("screen"), Vector2(r.get_center().x, r.end.y + 1))
 	for c in room.broken:
 		if _t("screen_broken") != null:
-			var s := _put(_t("screen_broken"), GameView.to_screen(c) + Vector2(0, 5))
-			s.z_index = -1
+			_put(_t("screen_broken"), GameView.to_screen(c) + Vector2(0, 5), 0.0, true)
 	for p in sim.pickups:
 		var at := GameView.to_screen(p.pos)
 		match p.kind:
@@ -79,9 +85,9 @@ func refresh() -> void:
 					_put(_t("pedestal"), at + Vector2(0, 8))
 				var icon := _item_icon(p.item)
 				if icon != null:
-					var s := _put(icon, at + Vector2(0, -10))
-					s.z_index = 1
-					_floating.append([s, at.y - 10])
+					# Sorted just in front of its pedestal, drawn 19 px above it.
+					var s := _put(icon, at + Vector2(0, 9), 19.0)
+					_floating.append([s, at.y + 9])
 	_animate()
 
 
