@@ -155,3 +155,50 @@ CHEST_LINE_4,"Smells faintly of reheated breakroom fish, yet the gear inside is 
 CHEST_LINE_5,Addressed to 'Whoever Sat Here Before You.' Safe to assume they will not be coming back for it.,Geadresseerd aan 'De Vorige Bureauhouder'. Die komt het waarschijnlijk niet meer ophalen.
 BOSS_INTRO_BOSS_MANAGER,"THE MANAGER — 'Actually, I Came Up With This First'",DE MANAGER — 'Ik had dit eigenlijk al eerder bedacht'
 BOSS_INTRO_BOSS_HR,HEAD OF HR — 'Please Sign Here Before Panicking',HOOFD PERSONEELSZAKEN — 'Graag eerst even tekenen voor ontvangst'
+ITEM_B_INWERKKAART_NAME,Onboarding Pass,Inwerkkaart
+ITEM_B_INWERKKAART_FLAVOR,"Slip this badge to a boss and they freeze on the spot, legally required to read the welcome packet before taking another step.",Druk deze kaart in de hand van een baas en die bevriest ter plekke om eerst de welkomstmap en huisregels door te nemen.
+STATUS_ONBOARDING,ONBOARDING HOLD,INWERKTRAJECT
+ACH_PENCIL_NECK_NAME,Pencil Neck,Potloodnek
+ACH_PENCIL_NECK_DESC,Free 25 colleagues using pencil shots.,Bevrijd 25 collega's met potloodschoten.
+ACH_EXIT_INTERVIEW_NAME,Exit Interview,Eindgesprek
+ACH_EXIT_INTERVIEW_DESC,Free your first boss from the AI's grip.,Bevrijd je eerste baas van de AI-invloed.
+ACH_MASS_REBOOT_NAME,Mass Reboot,Massale Herstart
+ACH_MASS_REBOOT_DESC,Free 100 possessed colleagues in total.,Bevrijd in totaal 100 bezeten collega's.
+ACH_OUT_OF_OFFICE_NAME,Out of Office,Afwezigheidsmelder
+ACH_OUT_OF_OFFICE_DESC,Clear a room without taking any damage.,Rond een kamer af zonder schade op te lopen.
+ACH_PARCEL_PILFERER_NAME,Lunchbox Inspector,Broodtrommel-inspecteur
+ACH_PARCEL_PILFERER_DESC,Open 10 parcel or lunchbox chests.,Open 10 pakketjes of broodtrommels.
+ACH_WATERCOOLER_SLEUTH_NAME,Watercooler Sleuth,Koffiehoek-speurder
+ACH_WATERCOOLER_SLEUTH_DESC,Read 5 old computer terminals around the office.,Lees 5 oude computerterminals op de werkvloer.
+ACH_ZERO_WARRANTY_NAME,Zero Warranty,Geen Garantie Meer
+ACH_ZERO_WARRANTY_DESC,Shatter 10 office monitors.,Sloop 10 kantoorbeeldschermen.
+ACH_DESK_DRAWER_HOARDER_NAME,Desk Drawer Hoarder,Volle Bureau-la
+ACH_DESK_DRAWER_HOARDER_DESC,Pick up 3 different weapons in a single run.,Pak 3 verschillende wapens op in één poging.
+ACH_CALLED_IN_SICK_NAME,Called In Sick,Ziek om 09:01
+ACH_CALLED_IN_SICK_DESC,Get knocked out in the very first room.,Ga al onderuit in de allereerste kamer.
+ACH_CLEAN_SLATE_NAME,Clean Slate,Schone Lei
+ACH_CLEAN_SLATE_DESC,Free 25 colleagues using eraser shots.,Bevrijd 25 collega's met gumschoten.
+ACH_EARLY_COMMUTE_NAME,Early Commute,Korte Vrijdag
+ACH_EARLY_COMMUTE_DESC,Finish an entire floor in under 3 minutes.,Voltooi een hele verdieping in minder dan 3 minuten.
+ACH_WELCOME_ABOARD_NAME,Welcome Aboard,Welkom bij de Club
+ACH_WELCOME_ABOARD_DESC,Use the onboarding card on a boss.,Gebruik de inwerkkaart op een baas.
+SHEET_STAT_MOVESPEED,Hallway Hustle (HUS),Koffieloop (KOF)
+SHEET_STAT_DAMAGE,Ticket Impact (IMP),Tikkracht (TIK)
+SHEET_STAT_RANGE,Escalation Reach (RCH),Escalatiebereik (ESC)
+SHEET_STAT_FIRERATE,Keystroke Cadence (CAD),Aanslagsnelheid (AAN)
+SHEET_STAT_SHOTSPEED,Forward Velocity (VEL),Doorstuurdruk (DRK)
+SHEET_STAT_HEALTH,Meeting Stamina (STA),Vergaderweerstand (VRG)
+SHEET_QUIP_0,Critical failure at the coffee machine: your mug stays dry while your sleeve takes full splash damage.,"Kritieke mislukking bij de koffieautomaat: je beker blijft leeg, maar je mouw incasseert volle spatschade."
+SHEET_QUIP_1,Roll for initiative! Only one conference room has working air conditioning.,Gooi voor initiatief! Er is nog maar één vergaderhok met werkende airco vrij.
+SHEET_QUIP_2,Failed your saving throw against Reply-All. Four hundred people now see your typo.,Reddingsworp tegen 'Allen beantwoorden' mislukt. Vierhonderd collega's lezen nu je spelfout.
+SHEET_QUIP_3,The party enters the breakroom. Your front-line tank immediately holds the line at the snack tray.,De groep betreedt de kantine. Jullie voorste strijder houdt meteen de rij bij de kroketten tegen.
+SHEET_QUIP_4,You roll a one on stealth. Your swivel chair shrieks right in the middle of the keynote.,Je gooit een één op sluipen. Je bureaustoel piept oorverdovend tijdens de speech van de directeur.
+SHEET_QUIP_5,Persuasion check passed! The copier agrees not to eat your report today.,Overtuigingsworp gelukt! De printer besluit vandaag geen enkel vel papier vast te bijten.
+SHEET_QUIP_6,"Our party healer is on leave, so we are surviving on lukewarm tea and optimism.","De heler van de groep heeft een week verlof, dus we redden het met lauwe thee en goede moed."
+SHEET_QUIP_7,Perception check failed. You realize at four o'clock your headset mic was live all day.,Waarnemingscheck te laag. Je merkt pas om vier uur dat je microfoon de hele dag aanstond.
+SHEET_QUIP_8,Half the adventuring party goes down to an ambush of sudden Friday overtime.,De halve avonturengroep zakt in elkaar door een hinderlaag van onverwachte vrijdagse overuren.
+SHEET_QUIP_9,Critical success on dexterity: you catch a falling monitor without spilling a drop of coffee.,Kritieke treffer op behendigheid: je vangt een vallend scherm op zonder één druppel koffie te morsen.
+ITEM_B_SNORT_NAME,SNORT,SNORT
+ITEM_B_SNORT_FLAVOR,"A small grumpy router that sniffs every packet near you. Intruders get a zap, enemy shots get dropped.","Een klein chagrijnig routertje dat elk pakketje om je heen besnuffelt. Indringers krijgen een tik, vijandelijke schoten worden gedropt."
+ITEM_B_SNORKAST_NAME,Snorkast,Snorkast
+ITEM_B_SNORKAST_FLAVOR,A beige tower PC from the nineties with a magnificent moustache. Follows you around and throws tickets on your behalf.,Een beige computerkast uit de jaren negentig met een prachtige snor. Loopt achter je aan en gooit namens jou tickets.

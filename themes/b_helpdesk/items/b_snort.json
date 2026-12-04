@@ -1,0 +1,23 @@
+{
+  "id": "b_snort",
+  "theme": "B",
+  "name": "ITEM_B_SNORT_NAME",
+  "flavor": "ITEM_B_SNORT_FLAVOR",
+  "type": "familiar",
+  "quality": 3,
+  "pools": [
+    "chest"
+  ],
+  "tags": [
+    "familiar",
+    "defence",
+    "set:network"
+  ],
+  "familiar": {
+    "kind": "guard",
+    "interval": 1.1,
+    "damageMult": 1.5,
+    "sprite": "characters/snort.png"
+  },
+  "unlock": "default"
+}

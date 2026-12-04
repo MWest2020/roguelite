@@ -1,0 +1,22 @@
+{
+  "id": "b_snorkast",
+  "theme": "B",
+  "name": "ITEM_B_SNORKAST_NAME",
+  "flavor": "ITEM_B_SNORKAST_FLAVOR",
+  "type": "familiar",
+  "quality": 2,
+  "pools": [
+    "chest"
+  ],
+  "tags": [
+    "familiar",
+    "shooter"
+  ],
+  "familiar": {
+    "kind": "shooter",
+    "interval": 0.9,
+    "damageMult": 0.6,
+    "sprite": "characters/snorkast.png"
+  },
+  "unlock": "default"
+}

@@ -77,7 +77,8 @@ func test_touch_zones() -> void:
 	eq(TOUCH.zone_at(Vector2(330, 220)), "aim", "right part: the aim stick")
 	eq(TOUCH.zone_at(TOUCH.ACTION_POS), "action", "the action button")
 	eq(TOUCH.zone_at(TOUCH.CARD_POS + Vector2(3, 3)), "card", "the card button")
-	eq(TOUCH.zone_at(Vector2(200, 10)), "", "the HUD band is no control")
+	eq(TOUCH.zone_at(Vector2(200, 10)), "", "the middle of the HUD band is no control")
+	eq(TOUCH.zone_at(Vector2(30, 10)), "menu", "the uptime corner opens the pause menu")
 
 
 func test_touch_sticks_feed_read_controls() -> void:

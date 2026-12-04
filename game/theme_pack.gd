@@ -12,6 +12,8 @@ var meta := {}
 var items: Array[ItemDef] = []
 var item_dicts: Array = []
 var enemies: Array = []
+## v0.3 start: the theme's achievements (achievements.json), for game/progress.gd.
+var achievements: Array = []
 ## Room templates (rooms.json "templates"): obstacles for the Core, props for the view.
 var room_templates: Array = []
 var string_keys := PackedStringArray()
@@ -29,6 +31,8 @@ static func open(theme_id: String) -> ThemePack:
 	if t.meta.has("strings"):
 		t.string_keys = StringTables.install(t.dir + t.meta["strings"])
 	t._load_enemies()
+	if t.meta.has("achievements"):
+		t.achievements = _read_json(t.dir + t.meta["achievements"]).get("achievements", [])
 	if t.meta.has("rooms"):
 		t.room_templates = _read_json(t.dir + t.meta["rooms"]).get("templates", [])
 	if t.meta.has("items"):

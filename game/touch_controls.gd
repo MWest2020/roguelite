@@ -34,6 +34,9 @@ var active := false
 var accept_input := true
 var _action_queued := false
 var _card_queued := false
+## A tap on the left of the HUD band (uptime): the pause menu (v0.3 start), even while waiting.
+var _menu_queued := false
+const MENU_ZONE := 120.0
 ## The finger (touch index) that owns each stick or button, -1 for none.
 var _owner := {"move": -1, "aim": -1, "action": -1, "card": -1}
 ## Where the finger first touched (the stick's true centre) and where it is now.
@@ -78,6 +81,12 @@ func take_action() -> bool:
 	return a
 
 
+func take_menu() -> bool:
+	var m := _menu_queued
+	_menu_queued = false
+	return m
+
+
 func take_card() -> bool:
 	var c := _card_queued
 	_card_queued = false
@@ -119,7 +128,7 @@ static func zone_at(p: Vector2) -> String:
 	if p.distance_to(CARD_POS) <= BUTTON_RADIUS + 4.0:
 		return "card"
 	if p.y < TOP:
-		return ""
+		return "menu" if p.x < MENU_ZONE else ""
 	return "move" if p.x < GameView.SIZE.x * LEFT_ZONE else "aim"
 
 
@@ -130,6 +139,10 @@ func _touch(index: int, p: Vector2, pressed: bool) -> void:
 			_owner[k] = -1
 	if pressed:
 		var z := zone_at(p)
+		if z == "menu":
+			_menu_queued = true
+			_update()
+			return
 		if z.is_empty() or _owner[z] >= 0:
 			_update()
 			return

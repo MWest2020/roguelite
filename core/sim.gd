@@ -133,6 +133,22 @@ const SCREEN_BLAST := 64.0
 ## the spot does not take one unseen (or leave the floor) on the kill tick.
 const PICKUP_GRACE := 0.6
 var _use_prev := false
+## The active item (the card button): the last carried item with an `active` effect, its charges
+## (one back per cleared room, up to its maximum), and the press edge.
+var active_item: ItemDef = null
+var active_charges := 0
+var _card_prev := false
+## Enemy ids frozen by the active item, and until which tick (the game shows a status bubble).
+var carded: Dictionary = {}
+var ev_card := false
+## Familiars (v0.3 start): one per carried familiar item, at most MAX_FAMILIARS (spec §5.4: 12
+## visible). Each is [item, position, cooldown]. ev_zaps: [from, to] lines a guard drew this tick;
+## ev_blocked: enemy shots a guard stopped.
+const MAX_FAMILIARS := 12
+var familiars: Array = []
+var ev_zaps: Array = []
+var ev_blocked := 0
+var ev_card_boss := false
 var _floor_queued := false
 
 ## Per-tick events for the renderer, cleared at the start of each tick.
@@ -193,6 +209,10 @@ func _init(config: Dictionary) -> void:
 	items.assign(config.get("items", []))
 	held = items.duplicate()
 	set_items(items)
+	for it in items:
+		if not it.active.is_empty():
+			active_item = it
+			active_charges = int(it.active.get("charges", 1))
 	player_hp = stats.get_stat("health")
 	floor_mode = config.get("floor", false)
 	if floor_mode:
@@ -213,6 +233,7 @@ func set_items(items: Array[ItemDef]) -> void:
 	_range_px = stats.get_stat("range")
 	_child_range_px = _range_px * ProjectileManager.CHILD_RANGE
 	_shot_speed_px = stats.get_stat("shotSpeed") * StatBlock.SHOT_SPEED_PX
+	_sync_familiars(items)
 	var new_max := stats.get_stat("health")
 	if old_max > 0.0 and new_max > old_max:
 		player_hp += new_max - old_max
@@ -236,6 +257,7 @@ func start_room(index: int, entry_door: int = -1) -> void:
 	exit_door = -1
 	room_cleared_tick = -1
 	last_damage_tick = tick
+	_reset_followers()
 	if not enemy_defs.is_empty():
 		_spawn_wave(0)
 
@@ -313,6 +335,7 @@ func enter_room(id: int, entry_door: int) -> void:
 	exit_door = -1
 	room_cleared_tick = -1
 	last_damage_tick = tick
+	_reset_followers()
 	ev_room = true
 	pickups = r.pickups
 	if not r.visited:
@@ -381,6 +404,93 @@ func _reward() -> void:
 func give_item(it: ItemDef) -> void:
 	held.append(it)
 	set_items(held)
+	if not it.active.is_empty():
+		active_item = it
+		active_charges = int(it.active.get("charges", 1))
+
+
+## A new room: familiars start at the player, no enemy is frozen any more.
+func _reset_followers() -> void:
+	for f in familiars:
+		f[1] = player_pos
+	carded.clear()
+
+
+## One familiar per carried familiar item (pickup order), keeping the ones already out.
+func _sync_familiars(items: Array[ItemDef]) -> void:
+	var out: Array = []
+	for it in items:
+		if it.familiar.is_empty() or out.size() >= MAX_FAMILIARS:
+			continue
+		var kept = null
+		for f in familiars:
+			if f[0] == it and not out.has(f):
+				kept = f
+				break
+		out.append(kept if kept != null else [it, player_pos, float(it.familiar.get("interval", 1.0))])
+	familiars = out
+
+
+## guard: circles the player, stops enemy shots it touches and zaps the nearest enemy in reach.
+## shooter: trails the player and throws a player shot at the nearest enemy, with every module of
+## the build (synergies). Positions stay inside the room.
+func _update_familiars() -> void:
+	if player_dead:
+		return
+	var n := familiars.size()
+	for k in n:
+		var f: Array = familiars[k]
+		var it: ItemDef = f[0]
+		var kind: String = it.familiar.get("kind", "")
+		var mult := float(it.familiar.get("damageMult", 1.0))
+		if kind == "guard":
+			var a := tick * 0.045 + k * TAU / maxf(n, 1)
+			f[1] = player_pos + Vector2(cos(a), sin(a) * 0.8) * 34.0
+		else:
+			# Shooters line up behind the player in a small arc.
+			var b := PI * 0.5 + (k - (n - 1) * 0.5) * 0.5
+			f[1] = f[1] + (player_pos + Vector2(cos(b), sin(b) * 0.6) * 30.0 - f[1]) * 0.08
+		f[1] = (f[1] as Vector2).clamp(Vector2(RoomLayout.INNER.position) + Vector2(4, 4), Vector2(RoomLayout.INNER.end) - Vector2(4, 4))
+		var p: Vector2 = f[1]
+		if kind == "guard":
+			for i in eshots.count:
+				if eshots.dead[i] == 0 and eshots.pos[i].distance_squared_to(p) < 14.0 * 14.0:
+					eshots.dead[i] = 1
+					ev_blocked += 1
+		f[2] -= DT
+		if f[2] > 0.0:
+			continue
+		var t := enemies.nearest(p, 110.0 if kind == "guard" else 240.0)
+		if t < 0:
+			f[2] = 0.0
+			continue
+		f[2] += float(it.familiar.get("interval", 1.0))
+		if kind == "guard":
+			ev_zaps.append([p, enemies.pos[t]])
+			damage_enemy(t, _damage * mult, ProjectileManager.MAX_DEPTH)
+		else:
+			var to: Vector2 = enemies.pos[t] - p
+			spawn_projectile(p, to.normalized() if to.length_squared() > 0.0001 else Vector2.RIGHT, _damage * mult, 0, -1)
+
+
+## The card button, on the press: the active item's effect. freeze_enemies: every enemy in the
+## room (bosses too) stands still for `seconds`.
+func _use_card(card: bool) -> void:
+	var pressed := card and not _card_prev
+	_card_prev = card
+	if not pressed or active_item == null or active_charges <= 0 or player_dead:
+		return
+	active_charges -= 1
+	ev_card = true
+	var secs := float(active_item.active.get("seconds", 3.0))
+	carded.clear()
+	for e in enemies.count:
+		if enemies.alive[e] == 0:
+			continue
+		enemies.stun[e] = maxf(enemies.stun[e], secs)
+		carded[enemies.id[e]] = tick + int(secs * TICKS_PER_SECOND)
+		if enemy_defs[enemies.type[e]].get("boss", false):
+			ev_card_boss = true
 
 
 ## Walking onto pickups, and the action button (rising edge) on a chest or the terminal.
@@ -476,7 +586,7 @@ func _spawn_wave(w: int) -> void:
 ## One fixed tick. `move`: stick or WASD vector (length <= 1). `aim_dir`: 0-7 (right, then
 ## clockwise in 45-degree steps) or -1 for not shooting. `use`: the action button is held (v0.2:
 ## read a terminal, open a chest; it acts on the press).
-func step(move: Vector2, aim_dir: int, use: bool = false) -> void:
+func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) -> void:
 	tick += 1
 	ev_defeated.clear()
 	ev_explosions.clear()
@@ -487,6 +597,10 @@ func step(move: Vector2, aim_dir: int, use: bool = false) -> void:
 	ev_room = false
 	ev_floor = false
 	ev_summoned = 0
+	ev_card = false
+	ev_card_boss = false
+	ev_zaps.clear()
+	ev_blocked = 0
 	ev_fired = 0
 	events_this_tick = 0
 	budget_exceeded = false
@@ -494,7 +608,9 @@ func step(move: Vector2, aim_dir: int, use: bool = false) -> void:
 	_move_player(move)
 	if floor_mode:
 		_update_pickups(use)
+	_use_card(card)
 	_fire()
+	_update_familiars()
 	_update_enemies()
 	enemies.build_grid()
 	grid_dirty = false
@@ -995,6 +1111,8 @@ func _process_kills() -> void:
 
 func _update_enemy_shots() -> void:
 	for i in eshots.count:
+		if eshots.dead[i] != 0:
+			continue
 		eshots.age[i] += DT
 		var p: Vector2 = eshots.pos[i] + eshots.vel[i] * DT
 		eshots.pos[i] = p
@@ -1023,6 +1141,8 @@ func _update_room() -> void:
 	if floor_mode:
 		floor.room(room_id).cleared = true
 		_reward()
+	if active_item != null:
+		active_charges = mini(active_charges + 1, int(active_item.active.get("charges", 1)))
 
 
 func room_clear() -> bool:

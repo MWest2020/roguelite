@@ -48,11 +48,11 @@ phases:
     name: "v0.3: content and meta from the same playtest"
     summary: "character sheet, achievements that unlock items, the bestiary, the familiars SNORT and Snorkast, the onboarding card, the slow-time power-up and the other bosses"
     done_means:
-      - {item: "A tabletop-RPG character sheet: the stats as ability scores that grow or shrink with items, with jokes", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
-      - {item: "Achievements (Potloodnek / Pencil Neck: 25 freed with pencils, and more) kept on the device; achievements unlock items", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
-      - {item: "A bestiary menu with short lore per enemy and the achievements", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
-      - {item: "Familiar SNORT (defence: intrusion detection and prevention) and the moustached computer-tower familiar under its original name", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
-      - {item: "The onboarding card: a secondary item that freezes a boss for a moment (the summoning-sickness concept, our own naming)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "A tabletop-RPG character sheet: the stats as ability scores that grow or shrink with items, with jokes", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/34"}
+      - {item: "Achievements (Potloodnek / Pencil Neck: 25 freed with pencils, and more) kept on the device; achievements unlock items", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/34"}
+      - {item: "A bestiary menu with short lore per enemy and the achievements", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/34"}
+      - {item: "Familiar SNORT (defence: intrusion detection and prevention) and the moustached computer-tower familiar under its original name (Snorkast by default, Mark decides in #21)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/34"}
+      - {item: "The onboarding card: a secondary item that freezes a boss for a moment (the summoning-sickness concept, our own naming)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/34"}
       - {item: "The slow-time power-up (original, no film references)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
       - {item: "The other bosses of Mark's list (the cat-costume programmer, Ambitious girl, the Karen) as original designs", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
   - id: m2
