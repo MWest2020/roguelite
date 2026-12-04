@@ -18,6 +18,7 @@ while it runs (GDScript has no exceptions; a Logger counts errors).
 | `test_determinism` | same seed + items = same simulation state |
 | `test_seed_regression` | **50 fixed seeds** give the layout and loot in `tests/golden/seeds.json`; loot independent of play; full simulation identical twice |
 | `test_smoke` | the game scene loads, the bot moves and fires, modules spawn projectiles |
+| `test_softlock` | the softlocks of the 10 000-case night run of 4 Dec 2026: a body pushed into a desk against a wall never ends up inside the wall, `resolve_circle` always gives a spot the body fits, knockback never pins an enemy out of reach, the enemy-in-a-wall invariant, and the **8 failing cases** replayed (today's rooms and the night run's rooms), below |
 | `test_fuzzer` | the **synergy fuzzer**, below |
 
 ## Synergy fuzzer
@@ -25,7 +26,8 @@ while it runs (GDScript has no exceptions; a Logger counts errors).
 `tests/lib/fuzzer.gd`. Each case: 5-40 items (half the cases only Theme B items, half mixed with
 synthetic items wiring random modules and params from the registry), a 60 s simulated room
 (endless waves, cleared rooms lead to the next), played by `SimBot`. A case fails on a script
-error, NaN or infinite stats/damage/positions, an escaped projectile, the event budget, a
+error, NaN or infinite stats/damage/positions, an escaped projectile, an enemy inside a wall or an
+obstacle (out of reach of every shot), the event budget, a
 softlock (enemies alive and none hurt for 30 s; an open door not reached in 20 s; an empty room
 that does not move on) or a simulation tick (plus room generation; no rendering) above 33 ms. A slow case is re-run
 once and fails only when the re-run is slow again within 3 ticks of a slow tick of the first run,
@@ -52,6 +54,26 @@ Flags after `--`: `--fuzz-runs=N` (CI: 60), `--long` (10 000, spec §11), `--sha
 `--frame-budget-ms=N` (default 33, below), `--balance`
 (colleagues freed per run per item, spec §11 test 4: a signal, not a gate),
 `--only=<module>`, `--update-golden`.
+
+### Night run of 4 Dec 2026 (10 000 cases at 439ce05)
+
+8 of 10 000 failed, all `softlock: 1 enemies alive, none hurt for 30 s` (cases 2123, 2251, 4757,
+4869, 6269, 6574, 6827, 9533). Two causes:
+
+- **A game bug, still on main until the fix:** `RoomLayout.resolve_circle` pushed a body whose
+  centre had landed inside a desk standing against a wall (knockback, crowd separation) out by
+  the nearest side, which could be the wall side. Every later tick clamped it back into the desk
+  and pushed it into the wall again: the enemy sat inside the wall, where no shot reaches it
+  (2123, 4869, 6827, 9533). On main before the fix, case 4869 still put an enemy inside the left
+  wall (the new invariant caught it). The fix: a body leaves a box only by a side inside the
+  walls, the push repeats until the spot is clear of every wall and obstacle, and a body stuck in
+  a gap narrower than itself moves to the nearest open navigation cell.
+- **Fixed by #15 already:** the player and the last enemy on either side of a wall desk, both
+  walking straight into it (2251, 4757, 6269, 6574). Since #15 enemies and the bot steer around
+  furniture.
+
+`test_softlock` replays the 8 cases in every CI run, with the theme's room templates and without
+them (the layout stream then draws the night run's desks along the walls).
 
 ## Why not GUT or gdUnit4
 
