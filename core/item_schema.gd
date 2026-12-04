@@ -12,7 +12,10 @@ const RENDER_MODES: Array[String] = ["bullet", "laser", "wave", "boomerang", "or
 const ORIENTS: Array[String] = ["velocity", "spin", "tumble", "fixed"]
 const TOP_KEYS: Array[String] = [
 	"id", "theme", "name", "flavor", "type", "quality", "pools", "tags", "stats", "modules", "visual", "unlock",
+	"active",
 ]
+## v0.2/v0.3 active items (the card button): what pressing it does. The Core knows these effects.
+const ACTIVE_EFFECTS: Array[String] = ["freeze_enemies"]
 const REQUIRED: Array[String] = ["id", "theme", "name", "flavor", "type", "quality", "pools", "tags"]
 const VISUAL_KEYS: Array[String] = ["sprite", "projectileTint", "projectileSprite"]
 const SPRITE_KEYS: Array[String] = ["skin", "fits", "orient", "trail"]
@@ -82,6 +85,16 @@ static func validate(d, ctx: Dictionary = {}) -> Array[String]:
 		_check_modules(d["modules"], where, e)
 	if d.has("visual"):
 		_check_visual(d["visual"], where, ctx, e)
+	if d.has("active"):
+		var a = d["active"]
+		if not a is Dictionary or a.get("effect", "") not in ACTIVE_EFFECTS:
+			e.append("%s: active.effect must be one of %s" % [where, ACTIVE_EFFECTS])
+		elif not (a.get("seconds", 0) is float or a.get("seconds", 0) is int) or float(a.get("seconds", 0)) <= 0.0 or float(a.get("seconds", 0)) > 30.0:
+			e.append("%s: active.seconds must be 0-30" % where)
+		elif int(a.get("charges", 0)) < 1 or int(a.get("charges", 0)) > 12:
+			e.append("%s: active.charges must be 1-12" % where)
+		if d.get("type", "") != "active":
+			e.append("%s: only an item of type active has an active effect" % where)
 	return e
 
 

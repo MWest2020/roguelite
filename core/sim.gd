@@ -130,6 +130,15 @@ const USE_REACH := 44.0
 const SCREEN_HP := 24.0
 const SCREEN_BLAST := 64.0
 var _use_prev := false
+## The active item (the card button): the last carried item with an `active` effect, its charges
+## (one back per cleared room, up to its maximum), and the press edge.
+var active_item: ItemDef = null
+var active_charges := 0
+var _card_prev := false
+## Enemy ids frozen by the card, for the game's "onboarding" bubble.
+var carded: Dictionary = {}
+var ev_card := false
+var ev_card_boss := false
 var _floor_queued := false
 
 ## Per-tick events for the renderer, cleared at the start of each tick.
@@ -190,6 +199,10 @@ func _init(config: Dictionary) -> void:
 	items.assign(config.get("items", []))
 	held = items.duplicate()
 	set_items(items)
+	for it in items:
+		if not it.active.is_empty():
+			active_item = it
+			active_charges = int(it.active.get("charges", 1))
 	player_hp = stats.get_stat("health")
 	floor_mode = config.get("floor", false)
 	if floor_mode:
@@ -378,6 +391,30 @@ func _reward() -> void:
 func give_item(it: ItemDef) -> void:
 	held.append(it)
 	set_items(held)
+	if not it.active.is_empty():
+		active_item = it
+		active_charges = int(it.active.get("charges", 1))
+
+
+## The card button, on the press: the active item's effect. freeze_enemies: every enemy in the
+## room (the boss too) stands still for `seconds` (v0.3 start, Mark's "summoning sickness"
+## concept, our own naming: the boss is in its onboarding period).
+func _use_card(card: bool) -> void:
+	var pressed := card and not _card_prev
+	_card_prev = card
+	if not pressed or active_item == null or active_charges <= 0 or player_dead:
+		return
+	active_charges -= 1
+	ev_card = true
+	var secs := float(active_item.active.get("seconds", 3.0))
+	carded.clear()
+	for e in enemies.count:
+		if enemies.alive[e] == 0:
+			continue
+		enemies.stun[e] = maxf(enemies.stun[e], secs)
+		carded[enemies.id[e]] = tick + int(secs * TICKS_PER_SECOND)
+		if enemy_defs[enemies.type[e]].get("boss", false):
+			ev_card_boss = true
 
 
 ## Walking onto pickups, and the action button (rising edge) on a chest or the terminal.
@@ -471,7 +508,7 @@ func _spawn_wave(w: int) -> void:
 ## One fixed tick. `move`: stick or WASD vector (length <= 1). `aim_dir`: 0-7 (right, then
 ## clockwise in 45-degree steps) or -1 for not shooting. `use`: the action button is held (v0.2:
 ## read a terminal, open a chest; it acts on the press).
-func step(move: Vector2, aim_dir: int, use: bool = false) -> void:
+func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) -> void:
 	tick += 1
 	ev_defeated.clear()
 	ev_explosions.clear()
@@ -482,6 +519,8 @@ func step(move: Vector2, aim_dir: int, use: bool = false) -> void:
 	ev_room = false
 	ev_floor = false
 	ev_summoned = 0
+	ev_card = false
+	ev_card_boss = false
 	ev_fired = 0
 	events_this_tick = 0
 	budget_exceeded = false
@@ -489,6 +528,7 @@ func step(move: Vector2, aim_dir: int, use: bool = false) -> void:
 	_move_player(move)
 	if floor_mode:
 		_update_pickups(use)
+	_use_card(card)
 	_fire()
 	_update_enemies()
 	enemies.build_grid()
@@ -1012,6 +1052,8 @@ func _update_room() -> void:
 	if floor_mode:
 		floor.room(room_id).cleared = true
 		_reward()
+	if active_item != null:
+		active_charges = mini(active_charges + 1, int(active_item.active.get("charges", 1)))
 
 
 func room_clear() -> bool:

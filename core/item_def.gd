@@ -15,6 +15,8 @@ extends Resource
 @export var stats: Dictionary
 @export var modules: Array[Dictionary]
 @export var visual: Dictionary
+## Active items (type "active"): {effect, seconds, charges}; empty otherwise.
+@export var active: Dictionary
 @export var unlock: String
 
 
@@ -32,6 +34,8 @@ static func from_dict(d: Dictionary) -> ItemDef:
 	for m in d.get("modules", []):
 		item.modules.append(m)
 	item.visual = d.get("visual", {})
+	var a = d.get("active", {})
+	item.active = a if a is Dictionary else {}
 	item.unlock = d.get("unlock", "default")
 	return item
 

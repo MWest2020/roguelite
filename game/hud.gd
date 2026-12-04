@@ -32,6 +32,11 @@ var _say_time := 0.0
 var _intro_name := ""
 var _intro_line := ""
 var _intro_time := 0.0
+## The pause menu (v0.3 start): -1 closed, 0 character sheet, 1 bestiary, 2 achievements.
+var menu_page := -1
+var menu_pick := 0
+var menu_quip := 0
+var progress: Progress
 ## Speech bubbles over enemies: [enemy id, text, seconds left].
 var _barks: Array = []
 var _bark_wait := 2.0
@@ -208,6 +213,15 @@ func _draw() -> void:
 	var shields := int(ceil(sim.stats.get_stat("shield"))) + sim.player_shield
 	for k in maxi(shields, 1):
 		_shield(Vector2(fx + k * 9, 9), shields > 0)
+	# The active item (the card): its icon and one pip per charge.
+	if sim.active_item != null and pack != null:
+		var label_w := _small.get_string_size(tr("UI_FIREWALL"), HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x if _small != null else 40.0
+		var cx := fx + maxf(9 * maxi(shields, 1), label_w) + 5
+		var icon := pack.texture(sim.active_item.visual.get("sprite", ""))
+		if icon != null:
+			draw_texture(icon, Vector2(cx, 3))
+		for k in int(sim.active_item.active.get("charges", 1)):
+			draw_rect(Rect2(cx + 12, 4 + k * 4, 3, 3), _c("possessed") if k < sim.active_charges else _c("uptime-off"))
 	_invoice()
 	_say(_small, SMALL_SIZE, _room_text, Vector2(122, 7), _c("paper"))
 	_say(_small, SMALL_SIZE, _items_text, Vector2(122, 16), _c("wall"))
@@ -216,6 +230,9 @@ func _draw() -> void:
 		Vector2(GameView.SIZE.x - 3, GameView.SIZE.y - 2), Color(_c("wall"), 0.8), true)
 	if options_open:
 		_options()
+		return
+	if menu_page >= 0:
+		_menu()
 		return
 	if sim.floor_mode:
 		_floor_ui()
@@ -238,6 +255,10 @@ func _draw() -> void:
 ## v0.2 floor UI: speech bubbles, prompts, the pedestal label, the minimap, the boss bar, the
 ## terminal panel, the chest box and the boss title card.
 func _floor_ui() -> void:
+	for id in sim.carded:
+		var e := sim.enemies.slot_of(id)
+		if e >= 0 and sim.tick < sim.carded[id]:
+			_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -44), tr("STATUS_ONBOARDING"), true)
 	for b in _barks:
 		var e := sim.enemies.slot_of(b[0])
 		if e >= 0:
@@ -375,6 +396,69 @@ func _boss_bar() -> void:
 		draw_rect(Rect2(r.position, Vector2(floorf(r.size.x * frac), r.size.y)), _c("alert"))
 		_say(_small, SMALL_SIZE, tr(def["name"]), Vector2(140, BAND + 10), _c("paper"))
 		return
+
+
+## The pause menu: the character sheet (the stats as tabletop ability scores, 10 is where the
+## run starts, with their modifiers), the bestiary (who you have freed, with a short entry once
+## met) and the achievements.
+func _menu() -> void:
+	draw_rect(Rect2(0, BAND, GameView.SIZE.x, GameView.SIZE.y - BAND), Color(_c("ink"), 0.8))
+	var box := Rect2(24, BAND + 6, GameView.SIZE.x - 48, GameView.SIZE.y - BAND - 12)
+	draw_rect(box, _c("night"))
+	draw_rect(box, _c("slate"), false, 1.0)
+	var titles := ["UI_MENU_SHEET", "UI_MENU_BESTIARY", "UI_MENU_ACHIEVEMENTS"]
+	var x := box.position.x + 8
+	for k in 3:
+		var t := tr(titles[k])
+		_say(_small, SMALL_SIZE, t, Vector2(x, box.position.y + 12), _c("player") if k == menu_page else _c("wall"))
+		x += _small.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x + 16 if _small != null else 80
+	_say(_small, SMALL_SIZE, tr("UI_MENU_KEYS"), Vector2(box.end.x - 8, box.end.y - 5), _c("wall"), true)
+	var top := box.position.y + 26
+	match menu_page:
+		0:
+			_say(_small, SMALL_SIZE, tr("UI_SHEET_LEVEL") % [sim.floor_index + 1, sim.defeated_total], Vector2(box.position.x + 8, top), _c("paper"))
+			var stats := ["moveSpeed", "damage", "range", "fireRate", "shotSpeed", "health"]
+			for k in stats.size():
+				var id: String = stats[k]
+				var base: float = StatBlock.BASE.get(id, 1.0)
+				var score := roundi(10.0 * sim.stats.get_stat(id) / maxf(base, 0.001))
+				var mod := floori((score - 10) / 2.0)
+				var y := top + 18 + k * 16
+				_say(_small, SMALL_SIZE, tr("SHEET_STAT_" + id.to_upper()), Vector2(box.position.x + 8, y), _c("wall"))
+				_say(_font, FONT_SIZE, "%2d" % score, Vector2(box.position.x + 250, y + 3), _c("paper"))
+				_say(_font, SMALL_FONT_UI, ("+%d" % mod) if mod >= 0 else str(mod), Vector2(box.position.x + 285, y + 2),
+					_c("uptime-on") if mod > 0 else (_c("alert") if mod < 0 else _c("wall")))
+			var q := _wrap_words(_small, SMALL_SIZE, tr("SHEET_QUIP_%d" % menu_quip), box.size.x - 16)
+			for k in q.size():
+				_say(_small, SMALL_SIZE, q[k], Vector2(box.position.x + 8, box.end.y - 22 - (q.size() - 1 - k) * 9), _c("desk"))
+		1:
+			var defs := pack.enemy_defs()
+			for k in defs.size():
+				var id := str(defs[k].get("id", ""))
+				var n := progress.get_count("freed_" + id) if progress != null else 0
+				var line := "%s  %s" % [tr(defs[k]["name"]) if n > 0 else "???", tr("UI_BESTIARY_FREED") % n]
+				_say(_small, SMALL_SIZE, ("> " if k == menu_pick else "  ") + line, Vector2(box.position.x + 8, top + k * 11),
+					_c("player") if k == menu_pick else _c("paper"))
+			var sel: Dictionary = defs[clampi(menu_pick, 0, defs.size() - 1)]
+			var met := progress != null and progress.get_count("freed_" + str(sel.get("id", ""))) > 0
+			var text := tr("BESTIARY_" + str(sel.get("id", "")).to_upper()) if met else tr("UI_BESTIARY_UNKNOWN")
+			var lines := _wrap_words(_small, SMALL_SIZE, text, box.size.x - 16)
+			for k in lines.size():
+				_say(_small, SMALL_SIZE, lines[k], Vector2(box.position.x + 8, top + defs.size() * 11 + 12 + k * 9), _c("desk"))
+		2:
+			if progress == null:
+				return
+			var name_w := 0.0
+			for a in progress.achievements:
+				name_w = maxf(name_w, _small.get_string_size(tr(a["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x)
+			for k in progress.achievements.size():
+				var a: Dictionary = progress.achievements[k]
+				var done: bool = progress.earned.has(a["id"])
+				var y := top + k * 13
+				_say(_small, SMALL_SIZE, tr(a["name"]), Vector2(box.position.x + 8, y), _c("player") if done else _c("paper"))
+				_say(_small, SMALL_SIZE, tr(a["desc"]), Vector2(box.position.x + 16 + name_w, y), _c("wall"))
+				var cnt := mini(progress.get_count(a["counter"]), int(a["goal"]))
+				_say(_small, SMALL_SIZE, tr("UI_ACH_PROGRESS") % [cnt, int(a["goal"])], Vector2(box.end.x - 8, y), _c("uptime-on") if done else _c("wall"), true)
 
 
 ## The options menu: a dark panel with the title, the two control presets (the chosen one marked

@@ -77,6 +77,13 @@ var _seed := ""
 var _started := false
 var scheme := "mouse"
 var _options_open := false
+## v0.3 start: achievements and counters on the device (game/progress.gd), and the pause menu
+## (character sheet, bestiary, achievements) on Tab.
+var progress: Progress
+var _menu_open := false
+var _room_hits := 0
+var _floor_tick := 0
+var _weapons_run := 0
 
 
 func _ready() -> void:
@@ -91,6 +98,9 @@ func _ready() -> void:
 	pack = ThemePack.open(THEME_ID)
 	for e in pack.errors:
 		push_warning("theme data: " + e)
+	# The bot, tests and screenshots never touch the player's progress file.
+	var keep: bool = not config.get("bot", false) and not config.has("screenshot") and not config.get("no_progress", false)
+	progress = Progress.open(pack.achievements, Progress.PATH if keep else "")
 	for key in pack.meta.get("palette", {}):
 		pal[key] = Color(pack.meta["palette"][key])
 	_build_nodes()
@@ -120,6 +130,9 @@ func _new_run(seed_code: String) -> void:
 		"floor": not config.get("endless", false), "item_pool": unlocked_items(),
 		"floor_cfg": {"lore_count": pack.count_keys("LORE_"), "rooms": 7}})
 	held = sim.held
+	_room_hits = 0
+	_floor_tick = 0
+	_weapons_run = 0
 	# --room=treasure|boss (screenshots, tests): start in that room of the first floor.
 	if sim.floor_mode and config.has("room"):
 		for r in sim.floor.rooms:
@@ -136,11 +149,11 @@ func _new_run(seed_code: String) -> void:
 	_apply_look()
 
 
-## The items a run may offer: those unlocked by default (achievement unlocks come in v0.3).
+## The items a run may offer: unlocked by default or by an earned achievement.
 func unlocked_items() -> Array[ItemDef]:
 	var out: Array[ItemDef] = []
 	for it in pack.items:
-		if it.unlock == "default" or it.unlock.is_empty():
+		if progress == null or progress.is_unlocked(it.unlock):
 			out.append(it)
 	return out
 
@@ -350,7 +363,7 @@ func _apply_look() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if not _started or _options_open:
+	if not _started or _options_open or _menu_open:
 		_render(false)
 		return
 	var move := Vector2.ZERO
@@ -369,12 +382,12 @@ func _physics_process(_delta: float) -> void:
 		move = r[0]
 		aim = r[1]
 	var use := false
-	if config.get("bot", false):
-		use = false
-	else:
+	var card := false
+	if not config.get("bot", false):
 		use = Input.is_action_pressed("use")
+		card = Input.is_action_pressed("card") or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
 	var t0 := Time.get_ticks_usec()
-	sim.step(move, aim, use)
+	sim.step(move, aim, use, card)
 	tick_ms = lerpf(tick_ms, (Time.get_ticks_usec() - t0) / 1000.0, 0.1)
 	ticks += 1
 	_after_step()
@@ -448,11 +461,61 @@ func _floor_events() -> void:
 		var def: Dictionary = pack.enemy_defs()[ev[1]]
 		if def.get("boss", false):
 			_hud.toast(tr("UI_BOSS_DOWN") % tr(def["name"]))
+	if sim.ev_card:
+		_hud.toast(tr("UI_CARD_USED"))
+	_count_progress()
+
+
+## Feeds the achievement counters from this tick's events (game/progress.gd); announces what
+## was earned and what it unlocks. Visual and bookkeeping only: the sim never sees it.
+func _count_progress() -> void:
+	var got := []
+	var skin: String = sim.build.skin.get("item", "")
+	for ev in sim.ev_defeated:
+		var def: Dictionary = pack.enemy_defs()[ev[1]]
+		got += progress.add("freed_total")
+		got += progress.add("freed_" + str(def.get("id", "")))
+		if skin == "b_mulder":
+			got += progress.add("freed_pencil")
+		elif skin == "b_vieze_bordenwisser":
+			got += progress.add("freed_eraser")
+		if def.get("boss", false):
+			got += progress.add("bosses_freed")
+	if sim.ev_room:
+		_room_hits = sim.hits_taken
+	if sim.room_cleared_tick == sim.tick and sim.floor_mode and sim.floor.room(sim.room_id).kind != "start":
+		if sim.hits_taken == _room_hits:
+			got += progress.add("rooms_clean")
+	for ev in sim.ev_pickups:
+		if ev[0] == "pedestal":
+			_weapons_run += 1
+			got += progress.add("weapons_one_run", _weapons_run, true)
+	got += progress.add("chests_opened", sim.ev_opened.size()) if not sim.ev_opened.is_empty() else []
+	got += progress.add("terminals_read") if sim.ev_read >= 0 else []
+	got += progress.add("screens_broken", sim.ev_broken.size()) if not sim.ev_broken.is_empty() else []
+	got += progress.add("card_on_boss") if sim.ev_card_boss else []
+	if sim.ev_floor:
+		if sim.floor_index > 0 and sim.tick - _floor_tick < 180 * CoreSim.TICKS_PER_SECOND:
+			got += progress.add("fast_floors")
+		_floor_tick = sim.tick
+	if sim.player_dead and _dead_time == 0.0 and sim.floor_mode and sim.floor_index == 0:
+		var visited := sim.floor.rooms.filter(func(r): return r.visited).size()
+		if visited <= 2:
+			got += progress.add("down_in_room_1")
+	for a in got:
+		_hud.toast(tr("UI_ACHIEVEMENT") % tr(a["name"]))
+		if a.has("unlocks") and pack.item(a["unlocks"]) != null:
+			_hud.say(tr("UI_ACHIEVEMENT") % tr(a["name"]), tr("UI_UNLOCKED") % tr(pack.item(a["unlocks"]).name))
+	if not got.is_empty() or sim.room_cleared_tick == sim.tick or sim.ev_floor:
+		progress.save()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _options_open:
 		_options_input(event)
+		return
+	if _menu_open or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB and _started):
+		_menu_input(event)
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_O, KEY_ESCAPE] \
 			and not config.get("bot", false):
@@ -512,6 +575,34 @@ static func read_controls(preset: String, wasd: Vector2, arrows: Vector2, stick:
 		shoot = to_mouse
 	var aim := -1 if shoot.length() < 0.5 else posmod(roundi(shoot.angle() / (PI / 4.0)), 8)
 	return [move.limit_length(1.0), aim]
+
+
+## The pause menu (v0.3 start): Tab opens the character sheet and turns the page (sheet,
+## bestiary, achievements), up/down picks a bestiary entry, Esc closes.
+func _menu_input(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	match event.keycode:
+		KEY_TAB:
+			if not _menu_open:
+				set_menu_open(true)
+			else:
+				_hud.menu_page = (_hud.menu_page + 1) % 3
+		KEY_ESCAPE, KEY_O:
+			set_menu_open(false)
+		KEY_UP, KEY_W:
+			_hud.menu_pick = posmod(_hud.menu_pick - 1, pack.enemy_defs().size())
+		KEY_DOWN, KEY_S:
+			_hud.menu_pick = posmod(_hud.menu_pick + 1, pack.enemy_defs().size())
+
+
+func set_menu_open(open: bool) -> void:
+	_menu_open = open
+	_hud.menu_page = 0 if open else -1
+	_hud.progress = progress
+	_hitbox.visible = not open
+	if open:
+		_hud.menu_quip = sim.rng.visual.randi_range(0, maxi(pack.count_keys("SHEET_QUIP_") - 1, 0))
 
 
 ## The options menu: up/down (W/S), 1/2 or a click picks a preset at once; Enter, Esc or O closes.
@@ -701,6 +792,10 @@ func _capture(path: String) -> void:
 	# The invulnerability blink may hide the player sprite on the captured tick; a screenshot
 	# shows the player (the hitbox is drawn either way).
 	_player.visible = true
+	if config.has("show_menu"):
+		set_menu_open(true)
+		_hud.menu_page = int(config["show_menu"])
+		_hud.queue_redraw()
 	if config.get("show_options", false):
 		_hud.options_open = true
 		_hud.queue_redraw()
@@ -733,6 +828,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["controls"] = a.substr(11)
 		elif a.begins_with("--waves="):
 			c["waves"] = Array(a.substr(8).split(",", false)).map(func(x): return int(x))
+		elif a.begins_with("--show-menu="):
+			c["show_menu"] = int(a.substr(12))
 		elif a == "--endless":
 			c["endless"] = true
 		elif a.begins_with("--room="):
@@ -758,6 +855,16 @@ static func _setup_input() -> void:
 		"shoot_left": [KEY_NONE, JOY_AXIS_RIGHT_X, -1.0], "shoot_right": [KEY_NONE, JOY_AXIS_RIGHT_X, 1.0],
 		"shoot_up": [KEY_NONE, JOY_AXIS_RIGHT_Y, -1.0], "shoot_down": [KEY_NONE, JOY_AXIS_RIGHT_Y, 1.0],
 	}
+	# v0.3 start: the card button (the active item): Q, the right mouse button or the pad's X.
+	if not InputMap.has_action("card"):
+		InputMap.add_action("card")
+		var q := InputEventKey.new()
+		q.physical_keycode = KEY_Q
+		InputMap.action_add_event("card", q)
+		var x := InputEventJoypadButton.new()
+		x.device = -1
+		x.button_index = JOY_BUTTON_X
+		InputMap.action_add_event("card", x)
 	# v0.2: the action button (read a terminal, open a chest): E, Space or the pad's A.
 	if not InputMap.has_action("use"):
 		InputMap.add_action("use")

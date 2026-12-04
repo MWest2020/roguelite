@@ -12,14 +12,15 @@ Spec §6.5 plus `docs/reference/item-visuals.md`. One JSON file per item under
 | `name`, `flavor` | yes | **translation keys** (UPPER_SNAKE_CASE) present in the theme's string table, never text (AGENTS.md rule 9; this deviates from the literal strings in the spec's example) |
 | `type` | yes | `passive`, `active`, `trinket`, `consumable`, `familiar` |
 | `quality` | yes | whole number 0-4 |
-| `pools` | yes | non-empty; `treasure`, `shop`, `boss`, `secret`, `deal`, `challenge`, `curse` |
+| `pools` | yes | non-empty; `treasure` (v0.2: the weapons on the pedestals), `chest` (v0.2: passive and active items from chests), `shop`, `boss`, `secret`, `deal`, `challenge`, `curse` |
 | `tags` | yes | `word` or `kind:word` (`set:bureaucracy`, `status:wet`) |
 | `stats` | no | `{ "<stat>": {"flat": n, "mult": n} }`; stats from `docs/reference/stats.md`; flat within ±1000, mult 0.01-10 |
 | `modules` | no | `[{"hook", "module", "params"}]`; module and hook from `docs/reference/modules.md`, params known and in range |
 | `visual.sprite` | no | theme-relative `.png` that exists (item icons arrive in M2) |
 | `visual.projectileTint` | no | `#RRGGBB`, lightness ≥ 70 %, hue not in 300-360 or 0-20°, not the player orange |
 | `visual.projectileSprite` | no | `skin` (existing `.png`, 12-24 px long), `fits` (render modes), `orient` (`velocity`, `spin`, `tumble`, `fixed`), `trail` (`null` or a trail the theme declares under `trails` in `theme.json`; Theme B: `cable`) |
-| `unlock` | no | string (`"default"`) |
+| `unlock` | no | string: `"default"`, or `"achievement:<id>"` (the item joins the pool once that achievement of the theme's `achievements.json` is earned, `game/progress.gd`) |
+| `active` | no | only for `type: active` (the card button): `{"effect": "freeze_enemies", "seconds": 0-30, "charges": 1-12}`; one charge comes back per cleared room |
 
 Unknown fields are errors (they are usually typos). The skin length range is 12-24 px rather than
 the style guide's 16-24 because the approved mouse sprite is 14 px long (game pixels on the

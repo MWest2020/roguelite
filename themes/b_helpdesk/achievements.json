@@ -1,0 +1,91 @@
+{
+ "_doc": "Achievements (v0.3 start, Mark's playtest of 4 Dec 2026). `counter`: what game/progress.gd counts on the device; `goal`: how many; `unlocks`: an item id whose `unlock` is achievement:<id>, which joins the pool once earned. Names and descriptions are string keys; first drafts by agy, edited.",
+ "achievements": [
+  {
+   "id": "pencil_neck",
+   "name": "ACH_PENCIL_NECK_NAME",
+   "desc": "ACH_PENCIL_NECK_DESC",
+   "counter": "freed_pencil",
+   "goal": 25,
+   "unlocks": "b_gel_polssteun"
+  },
+  {
+   "id": "exit_interview",
+   "name": "ACH_EXIT_INTERVIEW_NAME",
+   "desc": "ACH_EXIT_INTERVIEW_DESC",
+   "counter": "bosses_freed",
+   "goal": 1,
+   "unlocks": "b_opgevoerde_nietmachine"
+  },
+  {
+   "id": "mass_reboot",
+   "name": "ACH_MASS_REBOOT_NAME",
+   "desc": "ACH_MASS_REBOOT_DESC",
+   "counter": "freed_total",
+   "goal": 100
+  },
+  {
+   "id": "out_of_office",
+   "name": "ACH_OUT_OF_OFFICE_NAME",
+   "desc": "ACH_OUT_OF_OFFICE_DESC",
+   "counter": "rooms_clean",
+   "goal": 1
+  },
+  {
+   "id": "parcel_pilferer",
+   "name": "ACH_PARCEL_PILFERER_NAME",
+   "desc": "ACH_PARCEL_PILFERER_DESC",
+   "counter": "chests_opened",
+   "goal": 10
+  },
+  {
+   "id": "watercooler_sleuth",
+   "name": "ACH_WATERCOOLER_SLEUTH_NAME",
+   "desc": "ACH_WATERCOOLER_SLEUTH_DESC",
+   "counter": "terminals_read",
+   "goal": 5
+  },
+  {
+   "id": "zero_warranty",
+   "name": "ACH_ZERO_WARRANTY_NAME",
+   "desc": "ACH_ZERO_WARRANTY_DESC",
+   "counter": "screens_broken",
+   "goal": 10
+  },
+  {
+   "id": "desk_drawer_hoarder",
+   "name": "ACH_DESK_DRAWER_HOARDER_NAME",
+   "desc": "ACH_DESK_DRAWER_HOARDER_DESC",
+   "counter": "weapons_one_run",
+   "goal": 3
+  },
+  {
+   "id": "called_in_sick",
+   "name": "ACH_CALLED_IN_SICK_NAME",
+   "desc": "ACH_CALLED_IN_SICK_DESC",
+   "counter": "down_in_room_1",
+   "goal": 1
+  },
+  {
+   "id": "clean_slate",
+   "name": "ACH_CLEAN_SLATE_NAME",
+   "desc": "ACH_CLEAN_SLATE_DESC",
+   "counter": "freed_eraser",
+   "goal": 25
+  },
+  {
+   "id": "early_commute",
+   "name": "ACH_EARLY_COMMUTE_NAME",
+   "desc": "ACH_EARLY_COMMUTE_DESC",
+   "counter": "fast_floors",
+   "goal": 1
+  },
+  {
+   "id": "welcome_aboard",
+   "name": "ACH_WELCOME_ABOARD_NAME",
+   "desc": "ACH_WELCOME_ABOARD_DESC",
+   "counter": "card_on_boss",
+   "goal": 1
+  }
+ ]
+}

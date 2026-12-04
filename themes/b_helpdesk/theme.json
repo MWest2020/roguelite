@@ -8,6 +8,7 @@
   "strings": "i18n/strings.csv",
   "items": "items",
   "enemies": "enemies.json",
+  "achievements": "achievements.json",
   "rooms": "rooms.json",
   "player": {
     "sprite": "characters/speler.png",
