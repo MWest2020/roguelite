@@ -709,6 +709,10 @@ func check_invariants() -> String:
 			return "enemy %d hp is NaN" % e
 		if not (is_finite(enemies.pos[e].x) and is_finite(enemies.pos[e].y)):
 			return "enemy %d position is not finite" % e
+		# An enemy inside a wall or a desk cannot be reached by any projectile: a softlock in the
+		# making (the 10k fuzz of 4 Dec 2026 found enemies pinned in the wall behind a desk).
+		if enemies.alive[e] != 0 and not room.is_open(enemies.pos[e]):
+			return "enemy %d is inside a wall or an obstacle at %s" % [e, enemies.pos[e]]
 	return ""
 
 

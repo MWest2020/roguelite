@@ -37,6 +37,11 @@ const NAV_W := 960 / NAV_CELL
 const NAV_H := (540 + NAV_CELL - 1) / NAV_CELL
 const NAV_CLEAR := 16
 const NAV_CACHE := 16
+## Passes of resolve_circle before it gives up on the spot, and the squared move that counts.
+const RESOLVE_PASSES := 16
+const RESOLVE_EPS := 0.000001
+## How far a body may overlap a wall or obstacle and still count as fitting (float rounding).
+const FIT_SLACK := 0.001
 
 var index := 0
 ## Obstacles: all solid for movement; blocks_shots[k] is 1 when obstacle k also stops projectiles.
@@ -139,48 +144,144 @@ func _spawn_point(rng: RandomNumberGenerator) -> Vector2i:
 
 
 ## Pushes a circle out of the walls and obstacles. `open_doors` lets it into the door gaps.
-## Returns the corrected centre.
+## Returns the corrected centre, always a spot where the body fits (inside the walls, clear of
+## every obstacle): a body pushed into a desk that stands against a wall leaves by a side that is
+## in the room, never through the wall (the 10k fuzz of 4 Dec 2026 found enemies pinned inside
+## the wall behind a desk, out of reach of every shot). Pushing out of one obstacle can push into
+## a wall or another obstacle, so it repeats until nothing moves; a body that still does not fit
+## (a gap narrower than it) moves to the nearest open navigation cell where it fits.
 func resolve_circle(c: Vector2, r: float, open_doors: bool) -> Vector2:
-	var minx := INNER.position.x + r
-	var maxx := INNER.end.x - r
-	var miny := INNER.position.y + r
-	var maxy := INNER.end.y - r
+	var lo := Vector2(INNER.position.x + r, INNER.position.y + r)
+	var hi := Vector2(INNER.end.x - r, INNER.end.y - r)
 	if open_doors:
 		if absf(c.x - doors[0].get_center().x) < DOOR_WIDTH / 2.0 - r:
-			miny = SCREEN.position.y + HUD_BAND - r * 4
-			maxy = SCREEN.end.y + r * 4
+			lo.y = SCREEN.position.y + HUD_BAND - r * 4
+			hi.y = SCREEN.end.y + r * 4
 		if absf(c.y - doors[1].get_center().y) < DOOR_WIDTH / 2.0 - r:
-			minx = -r * 4
-			maxx = SCREEN.end.x + r * 4
-	c.x = clampf(c.x, minx, maxx)
-	c.y = clampf(c.y, miny, maxy)
+			lo.x = -r * 4
+			hi.x = SCREEN.end.x + r * 4
+	c = c.clamp(lo, hi)
+	var origin := c
+	var r2 := r * r
+	for _k in RESOLVE_PASSES:
+		var start := c
+		var hit := false
+		for o in obstacles:
+			var box := Rect2(o)
+			var q := Vector2(clampf(c.x, box.position.x, box.end.x), clampf(c.y, box.position.y, box.end.y))
+			if q.distance_squared_to(c) < r2:
+				hit = true
+				c = _push_out(c, r, box, lo, hi)
+		# Touching nothing (c is inside [lo, hi] at the start of every pass): the body fits. This is
+		# the common case, one scan of the obstacles.
+		if not hit:
+			return c
+		c = c.clamp(lo, hi)
+		if c.distance_squared_to(start) <= RESOLVE_EPS:
+			break
+	# Settled where the body fits (a notch between two corners may take many passes, or end within
+	# rounding of the spot): done. Settled where it does not (a gap narrower than the body, where
+	# the wall and the obstacle push back and forth): the nearest spot where it fits.
+	if _fits(c, r, lo, hi):
+		return c
+	return _nearest_open(origin, r, lo, hi)
+
+
+## True when a body of radius r at c is inside [lo, hi] and clear of every obstacle (within
+## FIT_SLACK).
+func _fits(c: Vector2, r: float, lo: Vector2, hi: Vector2) -> bool:
+	if c.x < lo.x - FIT_SLACK or c.x > hi.x + FIT_SLACK or c.y < lo.y - FIT_SLACK or c.y > hi.y + FIT_SLACK:
+		return false
+	var need := (r - FIT_SLACK) * (r - FIT_SLACK)
 	for o in obstacles:
-		c = _push_out(c, r, Rect2(o))
-	return c
+		var box := Rect2(o)
+		var q := Vector2(clampf(c.x, box.position.x, box.end.x), clampf(c.y, box.position.y, box.end.y))
+		if q.distance_squared_to(c) < need:
+			return false
+	return true
 
 
-static func _push_out(c: Vector2, r: float, box: Rect2) -> Vector2:
+## Pushes a circle out of one box. A centre inside the box leaves by the nearest side whose exit
+## lies within [lo, hi] (the walls); only when no side does, by the nearest side. A push off a
+## corner that would cross a wall slides along that wall instead (the spot touching both the wall
+## and the corner), so a body walking along a wall into a desk settles in one pass.
+static func _push_out(c: Vector2, r: float, box: Rect2, lo: Vector2, hi: Vector2) -> Vector2:
 	var q := Vector2(clampf(c.x, box.position.x, box.end.x), clampf(c.y, box.position.y, box.end.y))
 	var d := c - q
 	var dist2 := d.length_squared()
 	if dist2 >= r * r:
 		return c
 	if dist2 > 0.0001:
-		var dist := sqrt(dist2)
-		return q + d / dist * r
-	# Centre inside the box: leave by the nearest side.
-	var left := c.x - box.position.x
-	var right := box.end.x - c.x
-	var up := c.y - box.position.y
-	var down := box.end.y - c.y
-	var m := minf(minf(left, right), minf(up, down))
-	if m == left:
-		return Vector2(box.position.x - r, c.y)
-	if m == right:
-		return Vector2(box.end.x + r, c.y)
-	if m == up:
-		return Vector2(c.x, box.position.y - r)
-	return Vector2(c.x, box.end.y + r)
+		var n := q + d / sqrt(dist2) * r
+		var m := n.clamp(lo, hi)
+		var cx := m.x != n.x
+		var cy := m.y != n.y
+		if cx != cy:
+			# One wall crossed: keep the body on that wall, at distance r from the corner.
+			var axis := 0 if cx else 1
+			var other := 1 - axis
+			var delta: float = m[axis] - q[axis]
+			var rem := r * r - delta * delta
+			if rem > 0.0 and d[other] != 0.0:
+				m[other] = clampf(q[other] + signf(d[other]) * sqrt(rem), lo[other], hi[other])
+		return m if (cx or cy) else n
+	# Centre inside the box: leave by the nearest side that keeps the body inside the walls.
+	var exits: Array[Vector2] = [
+		Vector2(box.position.x - r, c.y), Vector2(box.end.x + r, c.y),
+		Vector2(c.x, box.position.y - r), Vector2(c.x, box.end.y + r),
+	]
+	var gaps := [c.x - box.position.x, box.end.x - c.x, c.y - box.position.y, box.end.y - c.y]
+	var best := -1
+	var best_any := 0
+	for k in 4:
+		if gaps[k] < gaps[best_any]:
+			best_any = k
+		var e := exits[k]
+		if e.x >= lo.x and e.x <= hi.x and e.y >= lo.y and e.y <= hi.y and (best < 0 or gaps[k] < gaps[best]):
+			best = k
+	return exits[best if best >= 0 else best_any]
+
+
+## The nearest spot to `c` where the body fits, searched over the open navigation cells (no
+## obstacle or wall within NAV_CLEAR) ring by ring, nearest first, ties by cell index
+## (deterministic). Each candidate is pushed clear once more and kept only when the body fits
+## there (it matters for a body larger than NAV_CLEAR). `c` when no cell fits.
+func _nearest_open(c: Vector2, r: float, lo: Vector2, hi: Vector2) -> Vector2:
+	if _nav_block.size() != NAV_W * NAV_H:
+		return c
+	var start := _nav_cell(c)
+	var sx := start % NAV_W
+	var sy := start / NAV_W
+	for ring in maxi(NAV_W, NAV_H):
+		var cells: Array = []
+		for y in range(sy - ring, sy + ring + 1):
+			for x in range(sx - ring, sx + ring + 1):
+				if maxi(absi(x - sx), absi(y - sy)) != ring or x < 0 or y < 0 or x >= NAV_W or y >= NAV_H:
+					continue
+				var cell := y * NAV_W + x
+				if _nav_block[cell] == 0:
+					cells.append([_nav_centre(cell).distance_squared_to(c), cell])
+		cells.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+		for entry in cells:
+			var p := _nav_centre(entry[1]).clamp(lo, hi)
+			for o in obstacles:
+				p = _push_out(p, r, Rect2(o), lo, hi)
+			p = p.clamp(lo, hi)
+			if _fits(p, r, lo, hi):
+				return p
+	return c
+
+
+## True when the point is inside the walls and not inside any obstacle (one that blocks shots or
+## not): where a body's centre may be. A centre outside this cannot be reached by projectiles.
+func is_open(c: Vector2) -> bool:
+	if not Rect2(INNER).has_point(c):
+		return false
+	for o in obstacles:
+		var box := Rect2(o)
+		if c.x > box.position.x and c.x < box.end.x and c.y > box.position.y and c.y < box.end.y:
+			return false
+	return true
 
 
 ## For projectiles: the wall normal when the point is inside a wall or obstacle, else Vector2.ZERO.
