@@ -1,7 +1,7 @@
 #!/bin/bash
 # Deploys the Web build of an `export` workflow run to the Cloudflare Pages project
 # roguelite-playtest. Public without a login since Mark's go of 4 Dec 2026, but kept out of
-# search engines (noindex header + robots.txt; docs/how-to/playtest.md). Runs on the agent
+# search engines (noindex header; docs/how-to/playtest.md). Runs on the agent
 # host with the local token (~/.config/cloudflare/worldofnines.env), so no Cloudflare token lives in
 # GitHub. Usage: tools/export/deploy-web.sh [run-id]
 # Default run: the latest successful export run of a playtest-* tag (a push: the push trigger
