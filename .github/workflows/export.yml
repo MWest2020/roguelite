@@ -4,7 +4,7 @@
 # (which also makes a GitHub release on this private repo with the three zips) and on pull
 # requests that change the export setup.
 # The Web build ships index.wasm gzipped (Cloudflare Pages takes files up to 25 MiB; the page's
-# head shim unpacks it, export_presets.cfg). Deploying it to the Access-protected Pages project is
+# head shim unpacks it, export_presets.cfg). Deploying it to the public (noindex) Pages project is
 # done from the agent host with tools/export/deploy-web.sh, so no Cloudflare token lives in GitHub.
 name: export
 on:
