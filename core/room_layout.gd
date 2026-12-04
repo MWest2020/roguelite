@@ -41,7 +41,7 @@ const NAV_CACHE := 16
 const RESOLVE_PASSES := 16
 const RESOLVE_EPS := 0.000001
 ## How far a body may overlap a wall or obstacle and still count as fitting (float rounding).
-const FIT_SLACK := 0.01
+const FIT_SLACK := 0.001
 
 var index := 0
 ## Obstacles: all solid for movement; blocks_shots[k] is 1 when obstacle k also stops projectiles.
@@ -162,10 +162,20 @@ func resolve_circle(c: Vector2, r: float, open_doors: bool) -> Vector2:
 			hi.x = SCREEN.end.x + r * 4
 	c = c.clamp(lo, hi)
 	var origin := c
+	var r2 := r * r
 	for _k in RESOLVE_PASSES:
 		var start := c
+		var hit := false
 		for o in obstacles:
-			c = _push_out(c, r, Rect2(o), lo, hi)
+			var box := Rect2(o)
+			var q := Vector2(clampf(c.x, box.position.x, box.end.x), clampf(c.y, box.position.y, box.end.y))
+			if q.distance_squared_to(c) < r2:
+				hit = true
+				c = _push_out(c, r, box, lo, hi)
+		# Touching nothing (c is inside [lo, hi] at the start of every pass): the body fits. This is
+		# the common case, one scan of the obstacles.
+		if not hit:
+			return c
 		c = c.clamp(lo, hi)
 		if c.distance_squared_to(start) <= RESOLVE_EPS:
 			break
@@ -213,7 +223,7 @@ static func _push_out(c: Vector2, r: float, box: Rect2, lo: Vector2, hi: Vector2
 			var delta: float = m[axis] - q[axis]
 			var rem := r * r - delta * delta
 			if rem > 0.0 and d[other] != 0.0:
-				m[other] = q[other] + signf(d[other]) * sqrt(rem)
+				m[other] = clampf(q[other] + signf(d[other]) * sqrt(rem), lo[other], hi[other])
 		return m if (cx or cy) else n
 	# Centre inside the box: leave by the nearest side that keeps the body inside the walls.
 	var exits: Array[Vector2] = [

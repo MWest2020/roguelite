@@ -81,14 +81,21 @@ func test_resolve_circle_always_gives_a_spot_the_body_fits() -> void:
 
 
 func test_walking_into_a_desk_corner_slides_without_a_jump() -> void:
-	# Desks the generator really places: 8 units from the left wall (x 32) and 24 from it (x 48),
-	# and two desks 24 units apart. A body walking along the wall or into the notch settles next to
+	# Desks the generator really places: 8 units from a side wall (x 32, x 880) and 24 from it
+	# (x 48), and two desks 24 units apart. A body walking along the wall or into the notch settles next to
 	# where it was (a few units), never jumps to a navigation cell.
-	var room := _room([[32, 68, 48, 24], [200, 68, 48, 24], [272, 68, 48, 24], [600, 492, 48, 24]])
+	var room := _room([[32, 68, 48, 24], [200, 68, 48, 24], [272, 68, 48, 24], [48, 492, 48, 24], [880, 492, 48, 24]])
 	var walks := [
-		[Vector2(30, 98), Vector2.UP, 6.0], [Vector2(40, 110), Vector2.UP, 16.0],
-		[Vector2(37, 110), Vector2.UP, 13.0], [Vector2(260, 110), Vector2.UP, 13.0],
-		[Vector2(254, 106), Vector2(0.5, -1).normalized(), 9.0], [Vector2(930 - 300, 470), Vector2.DOWN, 6.0],
+		# Along the left wall up into the corner of the desk 8 units from it (the player).
+		[Vector2(30, 120), Vector2.UP, 6.0],
+		# Along the left wall down into the corner of the desk 24 units from it (enemies).
+		[Vector2(37, 470), Vector2.DOWN, 13.0], [Vector2(40, 470), Vector2.DOWN, 16.0],
+		[Vector2(42, 470), Vector2.DOWN, EnemyPool.MAX_RADIUS],
+		# Along the right wall down into the corner of the desk 8 units from it.
+		[Vector2(930, 470), Vector2.DOWN, 6.0],
+		# Into the 24-unit notch between two desks, straight and at an angle.
+		[Vector2(260, 130), Vector2.UP, 13.0], [Vector2(260, 130), Vector2.UP, 16.0],
+		[Vector2(254, 120), Vector2(0.5, -1).normalized(), 9.0],
 	]
 	for w in walks:
 		var r: float = w[2]
