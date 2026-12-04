@@ -15,7 +15,7 @@ while it runs (GDScript has no exceptions; a Logger counts errors).
 | `test_room_templates` | room templates (theme `rooms.json`), plain and mirrored: player start and door approaches clear, every free nav cell reachable, solid props stand on their obstacle; 200 generated rooms: every spawn and door reachable; plants let shots pass, desks stop them; the shot grid agrees with `wall_normal` on every template; a radius-16 enemy walks around a desk |
 | `test_theme_items` | **schema validation** of every Theme B item, NL/EN string tables complete, sprites present, the look rule on real items |
 | `test_pipeline` | the six hooks, one test per module, modules acting on spawned projectiles, depth cap, 600 merge, and 25 builds of **10 random modules** each |
-| `test_controls` | the two control presets (mouse aims and shoots, arrows move; classic: arrows shoot), the right stick wins, NL/EN strings of the options menu and hints |
+| `test_controls` | the two control presets (mouse aims and shoots, arrows move; classic: arrows shoot), the right stick wins, NL/EN strings of the options menu and hints, and the menu in the game scene (O opens it without starting the run, 2 picks classic, the game waits, Esc closes) |
 | `test_enemy_attacks` | the theme's enemies have empty `attacks` and throw nothing in 30 s of play; the designed bad ticket still fires when an enemy type is given it (the code path stays ready) |
 | `test_determinism` | same seed + items = same simulation state |
 | `test_seed_regression` | **50 fixed seeds** give the layout and loot in `tests/golden/seeds.json`; loot independent of play; full simulation identical twice |

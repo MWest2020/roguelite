@@ -37,7 +37,7 @@ cleared room as in the game. The bot is not a human, so read the numbers as rela
 | Rooms cleared per minute | 1.68 | 1.70 | **2.95** |
 | Room start to clear | 30.4 s | 29.3 s | **18.0 s** |
 | Clear to through the door | 1.75 s | 1.61 s | **1.18 s** |
-| Room start to the first contact hit | 8.8 s | 12.9 s | **10.2 s** |
+| Room start to the first hit (contact; before: also bad tickets) | 8.8 s | 12.9 s | **10.2 s** |
 | Hits taken per minute | 8.2 | 3.7 | **2.6** |
 | Colleagues freed per minute | 26.2 | 27.1 | **44.0** |
 | Player shots per minute | 152 | 153 | **285** |
@@ -45,7 +45,7 @@ cleared room as in the game. The bot is not a human, so read the numbers as rela
 Reading: rooms go about 1.7 times as fast (18 s instead of 30 s), mostly from the fire rate.
 Turning the enemy shots off halved the hits the bot takes (8.2 to 3.7 per minute); the faster
 player then dodges the faster enemies a bit better again (2.6). An enemy now closes the distance
-sooner, but the first contact hit comes after about 10 s of a room, so the room stays readable.
+sooner, but the first hit comes after about 10 s of a room, so the room stays readable.
 If the playtest feels too easy, raise the enemy speeds in `enemies.json` first (data, no code).
 
 **Feel check** (derived numbers, plus the bot run above): crossing the room takes 5.6 s instead

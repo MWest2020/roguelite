@@ -70,7 +70,7 @@ func _initialize() -> void:
 	print("TEMPO rooms cleared per minute %.2f" % (rooms / minutes))
 	print("TEMPO room start to clear %.1f s (mean of %d rooms)" % [clear_ticks / tps / maxi(rooms, 1), rooms])
 	print("TEMPO clear to through the door %.2f s (mean of %d)" % [door_ticks / tps / maxi(doors, 1), doors])
-	print("TEMPO room start to first contact hit %.1f s (%d rooms with a hit)" % [first_hit_ticks / tps / maxi(first_hits, 1), first_hits])
+	print("TEMPO room start to the first hit (contact or shot) %.1f s (%d rooms with a hit)" % [first_hit_ticks / tps / maxi(first_hits, 1), first_hits])
 	print("TEMPO hits taken per minute %.1f" % (hits / minutes))
 	print("TEMPO colleagues freed per minute %.1f" % (freed / minutes))
 	print("TEMPO player shots per minute %.0f" % (shots / minutes))

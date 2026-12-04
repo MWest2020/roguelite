@@ -323,7 +323,7 @@ func _apply_look() -> void:
 
 func _physics_process(_delta: float) -> void:
 	if not _started or _options_open:
-		_render()
+		_render(false)
 		return
 	var move := Vector2.ZERO
 	var aim := -1
@@ -418,7 +418,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Any key, mouse button, pad button or a stick pushed past half way starts the run.
 static func _is_start(event: InputEvent) -> bool:
-	if event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton:
+	if event is InputEventKey:
+		return event.pressed and not event.echo
+	if event is InputEventMouseButton or event is InputEventJoypadButton:
 		return event.pressed
 	if event is InputEventJoypadMotion:
 		return absf(event.axis_value) > 0.5
@@ -491,8 +493,9 @@ func _load_scheme() -> void:
 		scheme = SCHEMES[0]
 
 
+## Not for the bot, and not when --controls= set the preset (a one-off, like a test).
 func _save_scheme() -> void:
-	if config.get("bot", false):
+	if config.get("bot", false) or config.has("controls"):
 		return
 	var cfg := ConfigFile.new()
 	cfg.load(SETTINGS_PATH)
@@ -501,7 +504,10 @@ func _save_scheme() -> void:
 		push_warning("could not save %s" % SETTINGS_PATH)
 
 
-func _render() -> void:
+## `stepped`: the simulation stepped this frame. While the game waits (start screen, options
+## menu) the frame is redrawn but the per-tick work is skipped: the tick's events would be fed to
+## the effects again every frame, effects would run on, and the walk cycle would reset.
+func _render(stepped := true) -> void:
 	_room_view.refresh_if_needed()
 	_room_front.refresh_if_needed()
 	_props.refresh_if_needed()
@@ -576,20 +582,22 @@ func _render() -> void:
 	_player.position = GameView.to_screen(sim.player_pos) + Vector2(0, PLAYER_FEET)
 	var moved := sim.player_pos - _player_last
 	_player_last = sim.player_pos
-	if moved.length_squared() > 0.01:
-		_player_walk += 1.0
-		if absf(moved.x) > 0.05:
-			_player.flip_h = moved.x < 0.0
-	else:
-		_player_walk = 0.0
+	if stepped:
+		if moved.length_squared() > 0.01:
+			_player_walk += 1.0
+			if absf(moved.x) > 0.05:
+				_player.flip_h = moved.x < 0.0
+		else:
+			_player_walk = 0.0
 	if sim.aim >= 0:
 		var ax := CoreSim.DIRS8[sim.aim].x
 		if absf(ax) > 0.1:
 			_player.flip_h = ax < 0.0
 	_player.frame = 0 if _player_walk == 0.0 else (int(_player_walk) / WALK_TICKS + 1) % _player.hframes
 	_player.visible = sim.player_iframes <= 0.0 or int(sim.player_iframes * 20.0) % 2 == 0
-	_fx.ingest()
-	_fx.advance(CoreSim.DT)
+	if stepped:
+		_fx.ingest()
+		_fx.advance(CoreSim.DT)
 	_hitbox.queue_redraw()
 	var names := PackedStringArray()
 	var counted := {}

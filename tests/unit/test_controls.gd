@@ -33,3 +33,36 @@ func test_options_strings() -> void:
 			TranslationServer.set_locale(lang)
 			check(tr(key) != key, "%s has %s text" % [key, lang])
 	TranslationServer.set_locale("en")
+
+
+static func _key(code: int) -> InputEventKey:
+	var k := InputEventKey.new()
+	k.keycode = code
+	k.pressed = true
+	return k
+
+
+## The options menu in the game scene: O opens it on the start screen without starting the run,
+## 2 picks the classic preset, the game waits while it is open, Esc closes it, and only then
+## does a key start the run.
+func test_options_menu_flow() -> void:
+	var main = preload("res://game/main.tscn").instantiate()
+	main.config = {"seed": "OPTIONS1", "controls": "mouse"}
+	tree.root.add_child(main)
+	await tree.physics_frame
+	main._unhandled_input(_key(KEY_O))
+	check(main._options_open and not main._started, "O opens the menu and does not start the run")
+	main._unhandled_input(_key(KEY_2))
+	eq(main.scheme, "classic", "2 picks the classic preset")
+	eq(main._hud.scheme, "classic", "the hint follows the preset")
+	var t: int = main.sim.tick
+	await tree.physics_frame
+	eq(main.sim.tick, t, "the game waits while the menu is open")
+	main._unhandled_input(_key(KEY_ESCAPE))
+	check(not main._options_open and not main._started, "Esc closes the menu, the run still waits")
+	main._unhandled_input(_key(KEY_A))
+	check(main._started, "a key starts the run")
+	main._unhandled_input(_key(KEY_UP))
+	check(not main._options_open, "arrow keys do not open the menu")
+	main.queue_free()
+	await tree.process_frame
