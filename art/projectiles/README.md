@@ -10,7 +10,7 @@ are in `docs/explanation/style-guide-b.md` §3 and §4.
   they are on its 480x270 grid since the M1 art pass, where they read larger), transparent PNG,
   pointing right. Player: `default` (ticket, v2), `mouse` plus `trail-cable`, `keyboard`,
   `phone`, `pencil` (Mulder), `beam` (laser, the engine stretches the body). Enemy: `e-ticket`
-  (the bad ticket, the only M1 enemy shot), `e-circle`, `e-diamond`, `e-arrow`, `e-star`,
+  (the bad ticket, the designed M1 enemy shot; unused since 4 Dec 2026 until the per-type design), `e-circle`, `e-diamond`, `e-arrow`, `e-star`,
   `e-wave`, `e-zone`, `e-beam` (enemy laser).
 - **v2, 3 December 2026 (Mark's mail, 11:36):** the default ticket redrawn to read more clearly
   (a card with a dark header stripe, blank text lines, a folded corner, a perforated tail) and the

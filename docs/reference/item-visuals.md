@@ -31,8 +31,9 @@ An object with one skin path per render mode, at least `bullet` and `laser`. Exa
 
 ## Player ticket and enemy bad ticket
 
-The theme default skin is the ticket (v2, Mark's mail of 3 December 2026), and the only M1 enemy
-shot is the bad ticket (theme.json `enemyShots.card`). How they stay apart (shape, edge,
+The theme default skin is the ticket (v2, Mark's mail of 3 December 2026), and the only designed
+enemy shot is the bad ticket (theme.json `enemyShots.card`; no enemy throws it for now, style
+guide §5.1). How they stay apart (shape, edge,
 colour, opacity) is in style guide §3 rule 2; the item schema rejects any `projectileTint` in the
 enemy's magenta range, so no item can make the player's ticket look like the bad one.
 

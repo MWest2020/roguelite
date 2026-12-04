@@ -22,7 +22,8 @@ const EVENT_BUDGET := 50000
 const PLAYER_RADIUS := 2.0
 const PLAYER_BODY := 6.0
 const IFRAMES := 1.0
-const NEXT_WAVE_DELAY := 0.75
+## Seconds between the last enemy of a wave and the next wave (0.75 before the tempo pass).
+const NEXT_WAVE_DELAY := 0.35
 const DIRS8: Array[Vector2] = [
 	Vector2(1, 0), Vector2(0.70710678, 0.70710678), Vector2(0, 1), Vector2(-0.70710678, 0.70710678),
 	Vector2(-1, 0), Vector2(-0.70710678, -0.70710678), Vector2(0, -1), Vector2(0.70710678, -0.70710678),
@@ -470,7 +471,7 @@ func _update_enemies() -> void:
 			enemies.pos[e] = room.resolve_circle(p + v, enemies.radius[e], false)
 		if charmed or afraid:
 			continue
-		var shot: Dictionary = def.get("shot", {})
+		var shot := EnemyPool.first_attack(def)
 		if not shot.is_empty() and enemies.stun[e] <= 0.0:
 			enemies.shot_cd[e] -= DT
 			if enemies.shot_cd[e] <= 0.0:

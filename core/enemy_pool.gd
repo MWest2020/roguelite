@@ -5,7 +5,10 @@ extends RefCounted
 ## behaviours below, never a name or a sprite.
 ##
 ## Enemy type fields: behaviour (chase | ranged), hp, speed (px/s), radius, contactDamage (half
-## units), keepDistance (ranged), shot {shape, interval, speed, count, spread} or absent.
+## units), keepDistance (ranged), attacks: a list of {kind: "shot", shape, interval, speed, count,
+## spread}. An empty or missing list: the enemy never attacks at range (only contact damage).
+## M1 fires the first attack of the list; how several attacks of one type combine is part of the
+## per-type design (M2).
 
 const MAX := 64
 const CELL := 32
@@ -86,7 +89,7 @@ func add(def: Dictionary, type_index: int, p: Vector2, shot_phase: float) -> int
 	max_hp[e] = hp[e]
 	radius[e] = minf(float(def.get("radius", 10.0)), MAX_RADIUS)
 	speed[e] = float(def.get("speed", 40.0))
-	var shot: Dictionary = def.get("shot", {})
+	var shot := first_attack(def)
 	shot_cd[e] = float(shot.get("interval", 2.0)) * (0.5 + shot_phase)
 	stun[e] = 0.0
 	alive[e] = 1
@@ -95,6 +98,14 @@ func add(def: Dictionary, type_index: int, p: Vector2, shot_phase: float) -> int
 	for k in status_count:
 		status[k * MAX + e] = 0.0
 	return e
+
+
+## The attack an enemy type uses (the first of its `attacks`), or an empty Dictionary for none.
+static func first_attack(def: Dictionary) -> Dictionary:
+	var attacks = def.get("attacks", [])
+	if attacks is Array and not attacks.is_empty() and attacks[0] is Dictionary:
+		return attacks[0]
+	return {}
 
 
 func alive_count() -> int:

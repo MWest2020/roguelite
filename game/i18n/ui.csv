@@ -4,8 +4,14 @@ UI_ROOM,Room %d,Kamer %d
 UI_FREED,Freed %d,Bevrijd %d
 UI_NEW_ITEM,New item: %s,Nieuw item: %s
 UI_DOWN,System down. Rebooting...,Systeem plat. Opnieuw opstarten...
-UI_HINT,WASD/left stick: move   arrows/right stick/mouse: shoot   I/Y: item   R/Start: new seed   F3: debug   F11: full screen,WASD/linkerstick: lopen   pijltjes/rechterstick/muis: schieten   I/Y: item   R/Start: nieuwe seed   F3: debug   F11: volledig scherm
+UI_HINT_MOUSE,WASD/arrows/left stick: move   hold the left mouse button: shoot at the pointer   right stick: shoot   O/Esc: options   I/Y: item   R/Start: new seed   F3: debug   F11: full screen,WASD/pijltjes/linkerstick: lopen   linkermuisknop vasthouden: schieten naar de muis   rechterstick: schieten   O/Esc: opties   I/Y: item   R/Start: nieuwe seed   F3: debug   F11: volledig scherm
+UI_HINT_CLASSIC,WASD/left stick: move   arrows/right stick/left mouse button: shoot   O/Esc: options   I/Y: item   R/Start: new seed   F3: debug   F11: full screen,WASD/linkerstick: lopen   pijltjes/rechterstick/linkermuisknop: schieten   O/Esc: opties   I/Y: item   R/Start: nieuwe seed   F3: debug   F11: volledig scherm
 UI_DEBUG,projectiles %d  merged %d  flat %d  tick %.2f ms  fps %d,projectielen %d  samengevoegd %d  vlak %d  tick %.2f ms  fps %d
 UI_THEME_ERRORS,Theme data errors: %d (see log),Fouten in themadata: %d (zie log)
 UI_ITEM_COPIES,%s x%d,%s x%d
 UI_START,Press any key or button to start,Druk op een toets of knop om te beginnen
+UI_OPTIONS,Options,Opties
+UI_CONTROLS,CONTROLS,BESTURING
+UI_SCHEME_MOUSE,WASD/arrows move + mouse aims and shoots,WASD/pijltjes lopen + muis richten/schieten
+UI_SCHEME_CLASSIC,WASD moves + arrows shoot (classic),WASD lopen + pijltjes schieten (klassiek)
+"UI_OPTIONS_KEYS","UP/DOWN, 1/2 OR CLICK: CHOOSE   ENTER, ESC OR O: BACK","OMHOOG/OMLAAG, 1/2 OF KLIK: KIEZEN   ENTER, ESC OF O: TERUG"

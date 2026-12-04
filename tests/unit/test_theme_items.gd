@@ -58,9 +58,10 @@ func test_theme_assets_present() -> void:
 	for shape in shots:
 		check(shape in EnemyShotPool.SHAPES, "enemy shot %s is a Core shape" % shape)
 		check(pack.texture(shots[shape]["sprite"]) != null, "enemy shot %s sprite loads" % shape)
-	for def in pack.enemies:
-		if def.has("shot"):
-			check(shots.has(def["shot"].get("shape", "circle")), "enemy %s's shot shape has a sprite" % def.get("id"))
+	var table: Dictionary = ThemePack._read_json(pack.dir + pack.meta["enemies"]).get("attacks", {})
+	for attack_id in table:
+		if not attack_id.begins_with("_"):
+			check(shots.has(table[attack_id].get("shape", "circle")), "attack %s's shot shape has a sprite" % attack_id)
 	for def in pack.enemies:
 		check(pack.texture(def["sprite"]) != null, "enemy %s sprite loads" % def.get("id"))
 		check(def.get("behaviour") in ["chase", "ranged"], "enemy %s has a Core behaviour" % def.get("id"))

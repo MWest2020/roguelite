@@ -11,6 +11,7 @@ Three builds of the current game: **Web** (the easiest: a browser tab), **Window
    `markwesterweel@gmail.com` are let in. Enter one, then type the six-digit code Cloudflare mails
    to it. The login lasts 30 days on that browser.
 3. The game loads (about 10 MB). Click into the page, then press any key or button to start.
+   After a new deployment, reload the page (the same link) to get the new build.
 
 Chrome, Edge, Firefox and Safari 16.4 or later. It runs on the GPU (WebGL 2). F11 or the
 browser's own full-screen mode gives the 4x pixel grid on a 1080p screen.
@@ -39,18 +40,35 @@ The window opens full screen. F11 switches to a window.
 
 ## Controls
 
-| Action | Keyboard and mouse | Gamepad |
+Two presets for keyboard and mouse (Mark's mail of 4 December 2026), chosen in the options menu
+(**O** or **Esc**; the game waits while it is open). The choice is remembered on that computer or
+browser. The gamepad is the same in both.
+
+| Action | Preset 1 (default): WASD/pijltjes lopen + muis richten/schieten | Preset 2: classic | Gamepad |
+|---|---|---|---|
+| Move | W A S D **or** the arrow keys | W A S D | left stick |
+| Shoot (8 directions) | hold the left mouse button: shoots towards the pointer (cross-hair) | arrow keys (two at once for the diagonals), or hold the left mouse button | right stick |
+
+| Action (both presets) | Keyboard and mouse | Gamepad |
 |---|---|---|
 | Start the run | any key or mouse button | any button or stick |
-| Move | W A S D | left stick |
-| Shoot (8 directions) | arrow keys, or hold the left mouse button (aims at the pointer) | right stick |
+| Options (control preset) | O or Esc; in the menu: up/down, 1/2 or a click to choose, Enter/Esc/O to go back | |
 | New run, new seed | R | Start |
 | Grant a random item (playtest cheat) | I | Y (Xbox) / triangle |
 | Debug line (projectiles, tick time, fps, seed) | F3 | |
 | Full screen on/off | F11 | |
 
-A defeated player restarts the same seed after two seconds. Cleared rooms open their doors; walk
-through one for the next room and a new item.
+The mouse aims in the same 8 directions as the keys and the stick (spec §2: "schieten in 4 of 8
+richtingen"): the shot goes in the one of the 8 directions closest to the pointer. In a browser
+in full screen, Esc leaves full screen instead of opening the menu; use O there.
+
+Why two presets and not auto-detection (arrows move when the mouse moved recently, shoot
+otherwise): the same key changing meaning by itself mid-fight is hard to read, and a preset is
+one line to explain. The hint line at the start shows the keys of the chosen preset.
+
+A defeated player restarts the same seed after one second. Cleared rooms open their doors; walk
+through one for the next room and a new item. The tempo numbers are in
+`docs/reference/tuning.md`.
 
 ## Make a build
 

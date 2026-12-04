@@ -17,7 +17,8 @@ for the Core and props for the view; format and rules in the file's `_doc`, chec
 `tests/unit/test_room_templates.gd`).
 
 Theme B in M1: 17 items wiring all 15 modules, the four enemies of the approved model sheets as
-zombie-like chasers (two of them throw the bad ticket, the only enemy shot), the ticket as the
+zombie-like chasers that hurt on contact (no enemy shoots for now, Mark's mail of 4 Dec 2026: the
+bad ticket stays designed in `enemies.json` `attacks`, unused until each enemy type's design), the ticket as the
 default player shot, and the first-batch projectile sprites and model sheets (Mark's approval
 pending, issue #6; default: M1 uses them). The sprites are copies of `art/projectiles/sprites/`
 and `art/model-sheets/sprites/` (provenance there: `provenance.yml`). `enemyShots` orient

@@ -1,25 +1,34 @@
 extends Node2D
-## M1 game scene: one room of the Core with Theme B's data and art. Twin-stick input (WASD or
-## the left stick to move; arrows, the right stick or the mouse to shoot in 8 directions) feeds
-## CoreSim one fixed tick per physics frame; this script only reads its arrays to draw.
+## M1 game scene: one room of the Core with Theme B's data and art. Twin-stick input in one of
+## two control presets (SCHEMES, chosen in the options menu: O or Esc) feeds CoreSim one fixed
+## tick per physics frame; this script only reads its arrays to draw. Shots go in 8 directions
+## (spec §2); the gamepad is the same in both presets (left stick moves, right stick shoots).
 ##
-## Command line (after `--`): --seed=XXXXXXXX --items=id,id,... --bot --locale=nl|en
+## Command line (after `--`): --seed=XXXXXXXX --items=id,id,... --bot --locale=nl|en --controls=mouse|classic
 ## --waves=5,6 --god --frames=N --screenshot=path.png (render N ticks with the bot, save a frame at 4x, quit)
 ## --stress=N (with --screenshot: N enemy shots around the player shortly before the capture, for the
-## readability check of style guide §3).
+## readability check of style guide §3). --show-options (with --screenshot: the options menu over the frame).
 ## The Core works in world units; everything here is drawn on the 480x270 game grid (GameView).
 ## `config` can be set by a test before the node enters the tree instead.
 
 const THEME_ID := "b_helpdesk"
 const UI_STRINGS := "res://game/i18n/ui.csv"
 const WAVES := [6, 8]
-const RESTART_SECONDS := 2.0
+## Seconds from "system down" to the restart of the same seed (2.0 before the tempo pass).
+const RESTART_SECONDS := 1.0
 ## Game pixels from a character's body centre (the Core's position) down to its feet: the
 ## collision circle sits on the waist and lower torso of a 42-50 px sprite.
 const FEET := 18
 const PLAYER_FEET := 16
-## Ticks per walk-cycle frame.
-const WALK_TICKS := 8
+## Ticks per walk-cycle frame (8 before the tempo pass: faster feet for the faster walk).
+const WALK_TICKS := 6
+## Control presets (docs/how-to/playtest.md, Mark's mail of 4 Dec 2026):
+## "mouse" (default): WASD or the arrow keys move, the held left mouse button shoots towards the
+##   pointer;
+## "classic": WASD moves, the arrow keys shoot (the held left mouse button shoots too).
+## The choice is kept in SETTINGS_PATH (the browser's storage on the Web).
+const SCHEMES: Array[String] = ["mouse", "classic"]
+const SETTINGS_PATH := "user://settings.cfg"
 
 var config := {}
 var pack: ThemePack
@@ -63,6 +72,8 @@ var _seed := ""
 ## A human run waits for the first key, click or pad button (a browser tab starts before the
 ## player looks at it); the bot, tests and screenshots start at once.
 var _started := false
+var scheme := "mouse"
+var _options_open := false
 
 
 func _ready() -> void:
@@ -73,6 +84,7 @@ func _ready() -> void:
 	TranslationServer.set_locale(config.get("locale", lang if lang in ["nl", "en"] else "en"))
 	StringTables.install(UI_STRINGS)
 	_setup_input()
+	_load_scheme()
 	pack = ThemePack.open(THEME_ID)
 	for e in pack.errors:
 		push_warning("theme data: " + e)
@@ -86,6 +98,7 @@ func _ready() -> void:
 	if config.has("screenshot"):
 		_hud.hide_hint()
 	_hud.waiting = not _started
+	_apply_scheme()
 	if not pack.errors.is_empty():
 		_hud.toast(tr("UI_THEME_ERRORS") % pack.errors.size())
 
@@ -309,7 +322,7 @@ func _apply_look() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if not _started:
+	if not _started or _options_open:
 		_render()
 		return
 	var move := Vector2.ZERO
@@ -319,8 +332,14 @@ func _physics_process(_delta: float) -> void:
 		move = bot.move
 		aim = bot.aim
 	else:
-		move = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-		aim = _read_aim()
+		var r := read_controls(scheme,
+			Input.get_vector("move_left", "move_right", "move_up", "move_down"),
+			Input.get_vector("arrow_left", "arrow_right", "arrow_up", "arrow_down"),
+			Input.get_vector("shoot_left", "shoot_right", "shoot_up", "shoot_down"),
+			Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT),
+			GameView.to_world(get_global_mouse_position()) - sim.player_pos)
+		move = r[0]
+		aim = r[1]
 	var t0 := Time.get_ticks_usec()
 	sim.step(move, aim)
 	tick_ms = lerpf(tick_ms, (Time.get_ticks_usec() - t0) / 1000.0, 0.1)
@@ -362,6 +381,13 @@ func _grant_item() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _options_open:
+		_options_input(event)
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_O, KEY_ESCAPE] \
+			and not config.get("bot", false):
+		_set_options_open(true)
+		return
 	if not _started and _is_start(event):
 		_started = true
 		_hud.waiting = false
@@ -399,15 +425,80 @@ static func _is_start(event: InputEvent) -> bool:
 	return false
 
 
-func _read_aim() -> int:
-	var v := Vector2.ZERO
-	v.x = Input.get_action_strength("shoot_right") - Input.get_action_strength("shoot_left")
-	v.y = Input.get_action_strength("shoot_down") - Input.get_action_strength("shoot_up")
-	if v.length() < 0.5 and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		v = GameView.to_world(get_global_mouse_position()) - sim.player_pos
-	if v.length() < 0.5:
-		return -1
-	return posmod(roundi(v.angle() / (PI / 4.0)), 8)
+## [move, aim] for CoreSim.step from the raw input of one tick, by control preset (SCHEMES):
+## `wasd` and `arrows` are the two key vectors, `stick` the right stick, `to_mouse` the pointer
+## relative to the player in world units. The right stick wins over the keys and the mouse.
+static func read_controls(preset: String, wasd: Vector2, arrows: Vector2, stick: Vector2, mouse_held: bool, to_mouse: Vector2) -> Array:
+	var move := wasd
+	var shoot := stick
+	if preset == "classic":
+		if shoot.length() < 0.5:
+			shoot = arrows
+	else:
+		move += arrows
+	if shoot.length() < 0.5 and mouse_held:
+		shoot = to_mouse
+	var aim := -1 if shoot.length() < 0.5 else posmod(roundi(shoot.angle() / (PI / 4.0)), 8)
+	return [move.limit_length(1.0), aim]
+
+
+## The options menu: up/down (W/S), 1/2 or a click picks a preset at once; Enter, Esc or O closes.
+func _options_input(event: InputEvent) -> void:
+	var pick := -1
+	var k := SCHEMES.find(scheme)
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.keycode:
+			KEY_UP, KEY_W, KEY_DOWN, KEY_S:
+				pick = (k + 1) % SCHEMES.size()
+			KEY_1, KEY_KP_1:
+				pick = 0
+			KEY_2, KEY_KP_2:
+				pick = 1
+			KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE, KEY_O, KEY_SPACE:
+				_set_options_open(false)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		pick = _hud.option_at(get_global_mouse_position())
+	if pick >= 0 and SCHEMES[pick] != scheme:
+		scheme = SCHEMES[pick]
+		_save_scheme()
+		_apply_scheme()
+
+
+func _set_options_open(open: bool) -> void:
+	_options_open = open
+	_hud.options_open = open
+	# The hitbox is drawn above the HUD (style guide §3 rule 1); not above the menu.
+	_hitbox.visible = not open
+	if not open:
+		_hud.show_hint()
+
+
+## The hint line and the pointer follow the preset: a cross-hair while the mouse aims.
+func _apply_scheme() -> void:
+	_hud.scheme = scheme
+	if DisplayServer.get_name() != "headless":
+		Input.set_default_cursor_shape(Input.CURSOR_CROSS if scheme == "mouse" else Input.CURSOR_ARROW)
+
+
+func _load_scheme() -> void:
+	if config.has("controls"):
+		scheme = config["controls"]
+	elif not config.get("bot", false):
+		var cfg := ConfigFile.new()
+		if cfg.load(SETTINGS_PATH) == OK:
+			scheme = str(cfg.get_value("controls", "scheme", scheme))
+	if not scheme in SCHEMES:
+		scheme = SCHEMES[0]
+
+
+func _save_scheme() -> void:
+	if config.get("bot", false):
+		return
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_PATH)
+	cfg.set_value("controls", "scheme", scheme)
+	if cfg.save(SETTINGS_PATH) != OK:
+		push_warning("could not save %s" % SETTINGS_PATH)
 
 
 func _render() -> void:
@@ -531,6 +622,10 @@ func _capture(path: String) -> void:
 	# The invulnerability blink may hide the player sprite on the captured tick; a screenshot
 	# shows the player (the hitbox is drawn either way).
 	_player.visible = true
+	if config.get("show_options", false):
+		_hud.options_open = true
+		_hud.queue_redraw()
+		_hitbox.visible = false
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	img.resize(img.get_width() * 4, img.get_height() * 4, Image.INTERPOLATE_NEAREST)
@@ -553,6 +648,10 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["items"] = a.substr(8).split(",", false)
 		elif a.begins_with("--locale="):
 			c["locale"] = a.substr(9)
+		elif a == "--show-options":
+			c["show_options"] = true
+		elif a.begins_with("--controls="):
+			c["controls"] = a.substr(11)
 		elif a.begins_with("--waves="):
 			c["waves"] = Array(a.substr(8).split(",", false)).map(func(x): return int(x))
 		elif a.begins_with("--frames="):
@@ -565,23 +664,28 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 	return c
 
 
-## Twin-stick bindings, made in code so they are readable here (keyboard, mouse, controller).
+## Twin-stick bindings, made in code so they are readable here. move_*: WASD and the left stick;
+## arrow_*: the arrow keys (they move or shoot by preset, read_controls); shoot_*: the right stick.
 static func _setup_input() -> void:
 	var binds := {
 		"move_left": [KEY_A, JOY_AXIS_LEFT_X, -1.0], "move_right": [KEY_D, JOY_AXIS_LEFT_X, 1.0],
 		"move_up": [KEY_W, JOY_AXIS_LEFT_Y, -1.0], "move_down": [KEY_S, JOY_AXIS_LEFT_Y, 1.0],
-		"shoot_left": [KEY_LEFT, JOY_AXIS_RIGHT_X, -1.0], "shoot_right": [KEY_RIGHT, JOY_AXIS_RIGHT_X, 1.0],
-		"shoot_up": [KEY_UP, JOY_AXIS_RIGHT_Y, -1.0], "shoot_down": [KEY_DOWN, JOY_AXIS_RIGHT_Y, 1.0],
+		"arrow_left": [KEY_LEFT, -1, 0.0], "arrow_right": [KEY_RIGHT, -1, 0.0],
+		"arrow_up": [KEY_UP, -1, 0.0], "arrow_down": [KEY_DOWN, -1, 0.0],
+		"shoot_left": [KEY_NONE, JOY_AXIS_RIGHT_X, -1.0], "shoot_right": [KEY_NONE, JOY_AXIS_RIGHT_X, 1.0],
+		"shoot_up": [KEY_NONE, JOY_AXIS_RIGHT_Y, -1.0], "shoot_down": [KEY_NONE, JOY_AXIS_RIGHT_Y, 1.0],
 	}
 	for action in binds:
 		if InputMap.has_action(action):
 			continue
 		InputMap.add_action(action, 0.25)
-		var key := InputEventKey.new()
-		key.physical_keycode = binds[action][0]
-		InputMap.action_add_event(action, key)
-		var joy := InputEventJoypadMotion.new()
-		joy.device = -1
-		joy.axis = binds[action][1]
-		joy.axis_value = binds[action][2]
-		InputMap.action_add_event(action, joy)
+		if binds[action][0] != KEY_NONE:
+			var key := InputEventKey.new()
+			key.physical_keycode = binds[action][0]
+			InputMap.action_add_event(action, key)
+		if binds[action][1] >= 0:
+			var joy := InputEventJoypadMotion.new()
+			joy.device = -1
+			joy.axis = binds[action][1]
+			joy.axis_value = binds[action][2]
+			InputMap.action_add_event(action, joy)
