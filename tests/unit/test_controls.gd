@@ -66,3 +66,65 @@ func test_options_menu_flow() -> void:
 	check(not main._options_open, "arrow keys do not open the menu")
 	main.queue_free()
 	await tree.process_frame
+
+
+## v0.2 touch controls (game/touch_controls.gd): the screen zones and the stick values.
+const TOUCH := preload("res://game/touch_controls.gd")
+
+
+func test_touch_zones() -> void:
+	eq(TOUCH.zone_at(Vector2(60, 200)), "move", "left part: the move stick")
+	eq(TOUCH.zone_at(Vector2(330, 220)), "aim", "right part: the aim stick")
+	eq(TOUCH.zone_at(TOUCH.ACTION_POS), "action", "the action button")
+	eq(TOUCH.zone_at(TOUCH.CARD_POS + Vector2(3, 3)), "card", "the card button")
+	eq(TOUCH.zone_at(Vector2(200, 10)), "", "the middle of the HUD band is no control")
+	eq(TOUCH.zone_at(Vector2(30, 10)), "menu", "the uptime corner opens the pause menu")
+
+
+func test_touch_sticks_feed_read_controls() -> void:
+	var base := Vector2(100, 200)
+	eq(TOUCH.stick_value(base, base + Vector2(3, 0)), Z, "inside the dead zone: nothing")
+	var v: Vector2 = TOUCH.stick_value(base, base + Vector2(0, 80))
+	check(v.is_equal_approx(Vector2(0, 1)), "past the rim: full length, got %s" % v)
+	var half: Vector2 = TOUCH.stick_value(base, base + Vector2(TOUCH.STICK_RADIUS * 0.65, 0))
+	check(absf(half.length() - 0.5) < 0.01, "half way between the dead zone and the rim: 0.5, got %s" % half)
+	var aim: Vector2 = TOUCH.stick_value(base, base + Vector2(-20, -20))
+	var r := GAME.read_controls("mouse", Z, Z, aim, false, Z)
+	eq(r[1], 5, "the aim stick up-left shoots in direction 5 (it feeds the right-stick input)")
+
+
+func test_touch_strings() -> void:
+	StringTables.install(GAME.UI_STRINGS)
+	for lang in ["en", "nl"]:
+		TranslationServer.set_locale(lang)
+		for key in ["UI_TOUCH_MOVE", "UI_TOUCH_AIM", "UI_TOUCH_ACTION", "UI_TOUCH_CARD", "UI_TOUCH_ROTATE", "UI_HINT_TOUCH", "UI_START_TOUCH"]:
+			check(TranslationServer.translate(key) != key, "%s has a %s text" % [key, lang])
+	TranslationServer.set_locale("en")
+
+
+## Fingers: one owner per stick, a second finger in the same zone is ignored, a lost touch end
+## never leaves a stick stuck, real keys hide the controls.
+func test_touch_fingers() -> void:
+	var t = TOUCH.new()
+	t.active = true
+	t._touch(0, Vector2(60, 200), true)
+	t._drag(0, Vector2(100, 200))
+	check(t.move.x > 0.9, "finger 0 moves right")
+	t._touch(1, Vector2(80, 230), true)
+	t._drag(1, Vector2(20, 230))
+	check(t.move.x > 0.9, "a second finger in the move zone is ignored")
+	t._touch(0, Vector2(330, 220), true)
+	eq(t.move, Z, "finger 0 pressed again elsewhere (its end was lost): the move stick lets go")
+	t._touch(0, Vector2(330, 220), false)
+	eq(t.aim_vec, Z, "released: no aim")
+	t.accept_input = false
+	t._touch(2, TOUCH.ACTION_POS, true)
+	check(not t.take_action(), "while the game waits, a press is not queued")
+	var key := InputEventKey.new()
+	key.pressed = true
+	check(TOUCH._is_desktop_input(key), "a real key counts as desktop input")
+	var click := InputEventMouseButton.new()
+	click.pressed = true
+	click.device = InputEvent.DEVICE_ID_EMULATION
+	check(not TOUCH._is_desktop_input(click), "the click a touch sends does not")
+	t.free()

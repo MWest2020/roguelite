@@ -6,7 +6,8 @@ From Mark's playtest of 4 December 2026 (plan: `docs/explanation/v0.2-plan.md`, 
 ## The pause menu (Tab)
 
 Tab opens the menu and turns its pages. Esc closes it. Up and down pick a bestiary entry. The
-game waits while the menu is open. On touch, the menu is not reachable yet (open, v0.3).
+game waits while the menu is open. On touch, a tap on the uptime corner of the HUD band opens
+the menu, turns the pages and closes it after the last one.
 
 | Page | What it shows |
 |---|---|
@@ -55,7 +56,6 @@ At most 12 familiars at once (spec §5.4). They come from chests (pool `chest`).
 
 ## Still open (v0.3)
 
-- The menu on touch.
 - The slow-time power-up (#28).
 - The other bosses (#29).
 - Familiar shots with their own skin (style guide §4.3, point 5).

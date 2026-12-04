@@ -66,6 +66,24 @@ Why two presets and not auto-detection (arrows move when the mouse moved recentl
 otherwise): the same key changing meaning by itself mid-fight is hard to read, and a preset is
 one line to explain. The hint line at the start shows the keys of the chosen preset.
 
+### Phone or tablet (touch, v0.2)
+
+On a device with a touch screen the on-screen controls appear by themselves (also after the
+first touch on any device). Hold the phone sideways; held upright the game asks you to turn it.
+With touch the picture scales to fill the screen (not only by whole numbers).
+
+| Action | Touch |
+|---|---|
+| Start the run | tap |
+| Move | put the left thumb anywhere on the left part of the screen and drag (a floating stick) |
+| Aim and shoot (8 directions) | put the right thumb anywhere on the right part and drag; it shoots while held past the centre |
+| Action (read a terminal, open a chest; v0.2 floors) | the USE button, right |
+| Card (the active item, when there is one) | the CARD button |
+
+Both thumbs work at once (multi-touch). With the touch controls on, a touch never counts as a
+mouse click for aiming. Checked in a phone viewport (844x390, touch only) in headless Chromium
+against a local Web export: `docs/images/v0.2/mobile-touch.png`.
+
 A defeated player restarts the same seed after one second. Cleared rooms open their doors; walk
 through one for the next room and a new item. The tempo numbers are in
 `docs/reference/tuning.md`.
