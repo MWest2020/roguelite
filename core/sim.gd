@@ -138,7 +138,7 @@ var _use_prev := false
 var active_item: ItemDef = null
 var active_charges := 0
 var _card_prev := false
-## Enemy ids frozen by the card, for the game's "onboarding" bubble.
+## Enemy ids frozen by the active item, and until which tick (the game shows a status bubble).
 var carded: Dictionary = {}
 var ev_card := false
 ## Familiars (v0.3 start): one per carried familiar item, at most MAX_FAMILIARS (spec §5.4: 12
@@ -257,6 +257,7 @@ func start_room(index: int, entry_door: int = -1) -> void:
 	exit_door = -1
 	room_cleared_tick = -1
 	last_damage_tick = tick
+	_reset_followers()
 	if not enemy_defs.is_empty():
 		_spawn_wave(0)
 
@@ -334,6 +335,7 @@ func enter_room(id: int, entry_door: int) -> void:
 	exit_door = -1
 	room_cleared_tick = -1
 	last_damage_tick = tick
+	_reset_followers()
 	ev_room = true
 	pickups = r.pickups
 	if not r.visited:
@@ -407,6 +409,13 @@ func give_item(it: ItemDef) -> void:
 		active_charges = int(it.active.get("charges", 1))
 
 
+## A new room: familiars start at the player, no enemy is frozen any more.
+func _reset_followers() -> void:
+	for f in familiars:
+		f[1] = player_pos
+	carded.clear()
+
+
 ## One familiar per carried familiar item (pickup order), keeping the ones already out.
 func _sync_familiars(items: Array[ItemDef]) -> void:
 	var out: Array = []
@@ -422,9 +431,9 @@ func _sync_familiars(items: Array[ItemDef]) -> void:
 	familiars = out
 
 
-## guard (SNORT): circles the player, stops enemy shots it touches and zaps the nearest enemy in
-## reach (intrusion detection and prevention). shooter (Snorkast): trails the player and throws a
-## player shot at the nearest enemy, with every module of the build (synergies).
+## guard: circles the player, stops enemy shots it touches and zaps the nearest enemy in reach.
+## shooter: trails the player and throws a player shot at the nearest enemy, with every module of
+## the build (synergies). Positions stay inside the room.
 func _update_familiars() -> void:
 	if player_dead:
 		return
@@ -438,8 +447,10 @@ func _update_familiars() -> void:
 			var a := tick * 0.045 + k * TAU / maxf(n, 1)
 			f[1] = player_pos + Vector2(cos(a), sin(a) * 0.8) * 34.0
 		else:
-			var slot := Vector2(-28.0 + 14.0 * k, 18.0)
-			f[1] = f[1] + (player_pos + slot - f[1]) * 0.08
+			# Shooters line up behind the player in a small arc.
+			var b := PI * 0.5 + (k - (n - 1) * 0.5) * 0.5
+			f[1] = f[1] + (player_pos + Vector2(cos(b), sin(b) * 0.6) * 30.0 - f[1]) * 0.08
+		f[1] = (f[1] as Vector2).clamp(Vector2(RoomLayout.INNER.position) + Vector2(4, 4), Vector2(RoomLayout.INNER.end) - Vector2(4, 4))
 		var p: Vector2 = f[1]
 		if kind == "guard":
 			for i in eshots.count:
@@ -458,13 +469,12 @@ func _update_familiars() -> void:
 			ev_zaps.append([p, enemies.pos[t]])
 			damage_enemy(t, _damage * mult, ProjectileManager.MAX_DEPTH)
 		else:
-			var dir: Vector2 = (enemies.pos[t] - p).normalized()
-			spawn_projectile(p, dir, _damage * mult, 0, -1)
+			var to: Vector2 = enemies.pos[t] - p
+			spawn_projectile(p, to.normalized() if to.length_squared() > 0.0001 else Vector2.RIGHT, _damage * mult, 0, -1)
 
 
 ## The card button, on the press: the active item's effect. freeze_enemies: every enemy in the
-## room (the boss too) stands still for `seconds` (v0.3 start, Mark's "summoning sickness"
-## concept, our own naming: the boss is in its onboarding period).
+## room (bosses too) stands still for `seconds`.
 func _use_card(card: bool) -> void:
 	var pressed := card and not _card_prev
 	_card_prev = card
@@ -1101,6 +1111,8 @@ func _process_kills() -> void:
 
 func _update_enemy_shots() -> void:
 	for i in eshots.count:
+		if eshots.dead[i] != 0:
+			continue
 		eshots.age[i] += DT
 		var p: Vector2 = eshots.pos[i] + eshots.vel[i] * DT
 		eshots.pos[i] = p

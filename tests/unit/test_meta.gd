@@ -83,17 +83,24 @@ func test_familiars() -> void:
 	eq(s.familiars.size(), 2, "two familiars out")
 	var e := F.add_enemy(s, F.at(60, 0), 1)
 	var hp: float = s.enemies.hp[e]
-	# An enemy shot flying at SNORT is stopped.
+	s.god_mode = false
 	var zapped := false
 	var shot_fired := false
+	var blocked := 0
 	for t in 120:
-		if t == 1:
-			var f: Vector2 = s.familiars[0][1]
-			s.eshots.add(f + Vector2(30, 0), Vector2(-90, 0), 0)
+		# An enemy shot sitting right where SNORT will be next tick, flying at the player.
+		var a := (s.tick + 1) * 0.045
+		var next: Vector2 = s.player_pos + Vector2(cos(a), sin(a) * 0.8) * 34.0
+		if t % 10 == 1:
+			s.eshots.add(next, (s.player_pos - next).normalized() * 30.0, 0)
+		var hp_before := s.player_hp
 		s.step(Vector2.ZERO, -1)
+		blocked += s.ev_blocked
 		zapped = zapped or not s.ev_zaps.is_empty()
 		shot_fired = shot_fired or s.proj.count > 0
-	check(s.ev_blocked >= 0, "blocked shots are counted")
+		if s.ev_blocked > 0:
+			eq(s.player_hp, hp_before, "a blocked shot does not hurt")
+	check(blocked > 0, "SNORT stopped enemy shots (%d)" % blocked)
 	check(zapped, "SNORT zapped the intruder")
 	check(shot_fired, "Snorkast threw a shot")
 	check(s.enemies.alive[e] == 0 or s.enemies.hp[e] < hp, "the enemy took damage")

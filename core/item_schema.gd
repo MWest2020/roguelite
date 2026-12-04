@@ -89,27 +89,9 @@ static func validate(d, ctx: Dictionary = {}) -> Array[String]:
 	if d.has("visual"):
 		_check_visual(d["visual"], where, ctx, e)
 	if d.has("active"):
-		var a = d["active"]
-		if not a is Dictionary or a.get("effect", "") not in ACTIVE_EFFECTS:
-			e.append("%s: active.effect must be one of %s" % [where, ACTIVE_EFFECTS])
-		elif not (a.get("seconds", 0) is float or a.get("seconds", 0) is int) or float(a.get("seconds", 0)) <= 0.0 or float(a.get("seconds", 0)) > 30.0:
-			e.append("%s: active.seconds must be 0-30" % where)
-		elif int(a.get("charges", 0)) < 1 or int(a.get("charges", 0)) > 12:
-			e.append("%s: active.charges must be 1-12" % where)
-		if d.get("type", "") != "active":
-			e.append("%s: only an item of type active has an active effect" % where)
+		_check_active(d["active"], d.get("type", ""), where, e)
 	if d.has("familiar"):
-		var f = d["familiar"]
-		if not f is Dictionary or f.get("kind", "") not in FAMILIAR_KINDS:
-			e.append("%s: familiar.kind must be one of %s" % [where, FAMILIAR_KINDS])
-		elif float(f.get("interval", 1.0)) < 0.2 or float(f.get("interval", 1.0)) > 10.0:
-			e.append("%s: familiar.interval must be 0.2-10 s" % where)
-		elif float(f.get("damageMult", 1.0)) < 0.0 or float(f.get("damageMult", 1.0)) > 10.0:
-			e.append("%s: familiar.damageMult must be 0-10" % where)
-		elif f.has("sprite"):
-			_check_png(f["sprite"], "familiar.sprite", where, ctx, e)
-		if d.get("type", "") != "familiar":
-			e.append("%s: only an item of type familiar has a familiar" % where)
+		_check_familiar(d["familiar"], d.get("type", ""), where, ctx, e)
 	return e
 
 
@@ -188,6 +170,46 @@ static func _check_modules(mods, where: String, e: Array[String]) -> void:
 				"status":
 					if v not in StatusTable.CORE_IDS:
 						e.append("%s: %s.%s must be a core status id %s" % [where, mid, key, StatusTable.CORE_IDS])
+
+
+static func _check_active(a, type: String, where: String, e: Array[String]) -> void:
+	if type != "active":
+		e.append("%s: only an item of type active has an active effect" % where)
+	if not a is Dictionary:
+		e.append("%s: active must be an object" % where)
+		return
+	for k in a:
+		if k not in ["effect", "seconds", "charges"]:
+			e.append("%s: active has unknown key \"%s\"" % [where, k])
+	if a.get("effect", "") not in ACTIVE_EFFECTS:
+		e.append("%s: active.effect must be one of %s" % [where, ACTIVE_EFFECTS])
+	var secs = a.get("seconds", null)
+	if not _is_number(secs) or is_nan(float(secs)) or float(secs) <= 0.0 or float(secs) > 30.0:
+		e.append("%s: active.seconds must be a number above 0 and at most 30" % where)
+	var charges = a.get("charges", null)
+	if not _is_int(charges) or int(charges) < 1 or int(charges) > 12:
+		e.append("%s: active.charges must be a whole number 1-12" % where)
+
+
+static func _check_familiar(f, type: String, where: String, ctx: Dictionary, e: Array[String]) -> void:
+	if type != "familiar":
+		e.append("%s: only an item of type familiar has a familiar" % where)
+	if not f is Dictionary:
+		e.append("%s: familiar must be an object" % where)
+		return
+	for k in f:
+		if k not in ["kind", "interval", "damageMult", "sprite"]:
+			e.append("%s: familiar has unknown key \"%s\"" % [where, k])
+	if f.get("kind", "") not in FAMILIAR_KINDS:
+		e.append("%s: familiar.kind must be one of %s" % [where, FAMILIAR_KINDS])
+	var iv = f.get("interval", 1.0)
+	if not _is_number(iv) or is_nan(float(iv)) or float(iv) < 0.2 or float(iv) > 10.0:
+		e.append("%s: familiar.interval must be 0.2-10 s" % where)
+	var dm = f.get("damageMult", 1.0)
+	if not _is_number(dm) or is_nan(float(dm)) or float(dm) < 0.0 or float(dm) > 10.0:
+		e.append("%s: familiar.damageMult must be 0-10" % where)
+	if f.has("sprite"):
+		_check_png(f["sprite"], "familiar.sprite", where, ctx, e)
 
 
 static func _check_visual(vis, where: String, ctx: Dictionary, e: Array[String]) -> void:

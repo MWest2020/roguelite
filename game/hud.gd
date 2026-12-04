@@ -172,7 +172,7 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		_items_text = t
 	if sim.floor_mode:
 		_room_text = "%s   %s" % [tr("UI_FLOOR") % (sim.floor_index + 1), tr("UI_FREED") % sim.defeated_total]
-	if not waiting and not options_open:
+	if not waiting and not options_open and menu_page < 0:
 		_toast_time -= dt
 		_hint_time -= dt
 		_lore_time -= dt
@@ -213,15 +213,16 @@ func _draw() -> void:
 	var shields := int(ceil(sim.stats.get_stat("shield"))) + sim.player_shield
 	for k in maxi(shields, 1):
 		_shield(Vector2(fx + k * 9, 9), shields > 0)
-	# The active item (the card): its icon and one pip per charge.
+	# The active item (the card): its icon left of the invoice slip, its charges as pips under it.
 	if sim.active_item != null and pack != null:
-		var label_w := _small.get_string_size(tr("UI_FIREWALL"), HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x if _small != null else 40.0
-		var cx := fx + maxf(9 * maxi(shields, 1), label_w) + 5
-		var icon := pack.texture(sim.active_item.visual.get("sprite", ""))
+		var cx := 344.0
+		var rel: String = sim.active_item.visual.get("sprite", "")
+		var icon := pack.texture(rel) if not rel.is_empty() else null
 		if icon != null:
-			draw_texture(icon, Vector2(cx, 3))
-		for k in int(sim.active_item.active.get("charges", 1)):
-			draw_rect(Rect2(cx + 12, 4 + k * 4, 3, 3), _c("possessed") if k < sim.active_charges else _c("uptime-off"))
+			draw_texture(icon, Vector2(cx, 1))
+		var charges := mini(int(sim.active_item.active.get("charges", 1)), 6)
+		for k in charges:
+			draw_rect(Rect2(cx - 2 + k * 3, 15, 2, 2), _c("possessed") if k < sim.active_charges else _c("uptime-off"))
 	_invoice()
 	_say(_small, SMALL_SIZE, _room_text, Vector2(122, 7), _c("paper"))
 	_say(_small, SMALL_SIZE, _items_text, Vector2(122, 16), _c("wall"))
@@ -311,6 +312,8 @@ func _bubble(tip: Vector2, text: String, prompt := false) -> void:
 ## Splits text into lines of at most `width` pixels at spaces.
 func _wrap_words(font: Font, font_size: int, text: String, width: float) -> PackedStringArray:
 	var out := PackedStringArray()
+	if font == null:
+		return out
 	var line := ""
 	for word in text.split(" ", false):
 		var t := word if line.is_empty() else line + " " + word
@@ -402,6 +405,8 @@ func _boss_bar() -> void:
 ## run starts, with their modifiers), the bestiary (who you have freed, with a short entry once
 ## met) and the achievements.
 func _menu() -> void:
+	if _small == null or _font == null:
+		return
 	draw_rect(Rect2(0, BAND, GameView.SIZE.x, GameView.SIZE.y - BAND), Color(_c("ink"), 0.8))
 	var box := Rect2(24, BAND + 6, GameView.SIZE.x - 48, GameView.SIZE.y - BAND - 12)
 	draw_rect(box, _c("night"))
@@ -456,7 +461,12 @@ func _menu() -> void:
 				var done: bool = progress.earned.has(a["id"])
 				var y := top + k * 13
 				_say(_small, SMALL_SIZE, tr(a["name"]), Vector2(box.position.x + 8, y), _c("player") if done else _c("paper"))
-				_say(_small, SMALL_SIZE, tr(a["desc"]), Vector2(box.position.x + 16 + name_w, y), _c("wall"))
+				# The description cut to the room left of the progress count.
+				var desc := tr(a["desc"])
+				var room := box.end.x - 44.0 - (box.position.x + 16.0 + name_w)
+				while desc.length() > 4 and _small.get_string_size(desc, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x > room:
+					desc = desc.substr(0, desc.length() - 2) + "."
+				_say(_small, SMALL_SIZE, desc, Vector2(box.position.x + 16 + name_w, y), _c("wall"))
 				var cnt := mini(progress.get_count(a["counter"]), int(a["goal"]))
 				_say(_small, SMALL_SIZE, tr("UI_ACH_PROGRESS") % [cnt, int(a["goal"])], Vector2(box.end.x - 8, y), _c("uptime-on") if done else _c("wall"), true)
 

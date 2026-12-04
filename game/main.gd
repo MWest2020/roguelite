@@ -87,6 +87,7 @@ var _menu_open := false
 var _room_hits := 0
 var _floor_tick := 0
 var _weapons_run := 0
+var _read_rooms := {}
 
 
 func _ready() -> void:
@@ -136,6 +137,7 @@ func _new_run(seed_code: String) -> void:
 	_room_hits = 0
 	_floor_tick = 0
 	_weapons_run = 0
+	_read_rooms.clear()
 	# --room=treasure|boss (screenshots, tests): start in that room of the first floor.
 	if sim.floor_mode and config.has("room"):
 		for r in sim.floor.rooms:
@@ -530,7 +532,10 @@ func _count_progress() -> void:
 			_weapons_run += 1
 			got += progress.add("weapons_one_run", _weapons_run, true)
 	got += progress.add("chests_opened", sim.ev_opened.size()) if not sim.ev_opened.is_empty() else []
-	got += progress.add("terminals_read") if sim.ev_read >= 0 else []
+	# A terminal counts once per room and run (reading the same one five times is not five).
+	if sim.ev_read >= 0 and not _read_rooms.has(sim.room_index):
+		_read_rooms[sim.room_index] = true
+		got += progress.add("terminals_read")
 	got += progress.add("screens_broken", sim.ev_broken.size()) if not sim.ev_broken.is_empty() else []
 	got += progress.add("card_on_boss") if sim.ev_card_boss else []
 	if sim.ev_floor:
@@ -541,11 +546,15 @@ func _count_progress() -> void:
 		var visited := sim.floor.rooms.filter(func(r): return r.visited).size()
 		if visited <= 2:
 			got += progress.add("down_in_room_1")
+	# Achievements show in the box (not the toast line, which "system down" may take the same tick).
 	for a in got:
-		_hud.toast(tr("UI_ACHIEVEMENT") % tr(a["name"]))
+		var line := tr(a["desc"])
 		if a.has("unlocks") and pack.item(a["unlocks"]) != null:
-			_hud.say(tr("UI_ACHIEVEMENT") % tr(a["name"]), tr("UI_UNLOCKED") % tr(pack.item(a["unlocks"]).name))
-	if not got.is_empty() or sim.room_cleared_tick == sim.tick or sim.ev_floor:
+			line = tr("UI_UNLOCKED") % tr(pack.item(a["unlocks"]).name)
+		_hud.say(tr("UI_ACHIEVEMENT") % tr(a["name"]), line)
+	var dying := sim.player_dead and _dead_time == 0.0
+	if not got.is_empty() or sim.room_cleared_tick == sim.tick or sim.ev_floor or dying or sim.ev_read >= 0 \
+			or not sim.ev_opened.is_empty() or not sim.ev_pickups.is_empty():
 		progress.save()
 
 
@@ -789,7 +798,8 @@ func _render(stepped := true) -> void:
 			fs.visible = false
 			continue
 		var it: ItemDef = sim.familiars[k][0]
-		var tex := pack.texture(it.familiar.get("sprite", ""))
+		var frel: String = it.familiar.get("sprite", "")
+		var tex := pack.texture(frel) if not frel.is_empty() else null
 		if tex == null:
 			fs.visible = false
 			continue
