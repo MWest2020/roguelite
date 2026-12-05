@@ -150,3 +150,14 @@ func test_strings_for_chaos() -> void:
 	check(pack.count_keys("NOTE_BROWSER_") >= 6, "browser histories")
 	for id in ["b_bureauventilator", "b_debug_eend"]:
 		check(pack.item(id) != null, "%s loads" % id)
+
+
+func test_no_familiar_past_twelve() -> void:
+	var pack := _pack()
+	var s: CoreSim = FLOOR.floor_sim("TWELVE01")
+	for k in CoreSim.MAX_FAMILIARS:
+		s.give_item(pack.item("b_snort"))
+	eq(s.familiars.size(), CoreSim.MAX_FAMILIARS, "twelve familiars out")
+	check(not s.floor_pools()[1].any(func(it): return not it.familiar.is_empty()), "no familiar is offered once twelve are out")
+	s.give_item(pack.item("b_snorkast"))
+	eq(s.familiars.size(), CoreSim.MAX_FAMILIARS, "a thirteenth stays out of the room (the cap)")

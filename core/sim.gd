@@ -379,7 +379,7 @@ func floor_pools() -> Array:
 	for it in item_pool:
 		# v0.3 (Mark: "Can I have more than 1 familiar? (we should)"): a familiar you have can
 		# come again, up to MAX_FAMILIARS; other items only once.
-		if held_ids.has(it.id) and (it.familiar.is_empty() or familiars.size() >= MAX_FAMILIARS):
+		if (held_ids.has(it.id) and it.familiar.is_empty()) or (not it.familiar.is_empty() and familiars.size() >= MAX_FAMILIARS):
 			continue
 		if "treasure" in it.pools:
 			weapons.append(it)
@@ -647,18 +647,23 @@ func _update_familiars() -> void:
 		if f[2] > 0.0:
 			continue
 		if kind == "orbit":
-			# Bumps every enemy it touches: damage and a shove away from the player.
-			f[2] += float(it.familiar.get("interval", 0.25))
+			# Bumps every enemy it touches: damage and a shove away from the player. The cooldown
+			# runs only after a bump, so it never sweeps through an enemy between two checks.
+			var bumped := false
 			for e in enemies.count:
 				if enemies.alive[e] != 0 and (enemies.pos[e] as Vector2).distance_to(p) < enemies.radius[e] + 10.0:
 					var push: Vector2 = (enemies.pos[e] - player_pos).normalized() * 14.0
 					enemies.pos[e] = room.resolve_circle(enemies.pos[e] + push, enemies.radius[e], false)
 					grid_dirty = true
 					damage_enemy(e, _damage * mult, ProjectileManager.MAX_DEPTH)
+					bumped = true
+			f[2] = float(it.familiar.get("interval", 0.25)) if bumped else 0.0
 			continue
 		if kind == "aura":
-			f[2] += float(it.familiar.get("interval", 6.0))
+			f[2] = float(it.familiar.get("interval", 6.0))
 			var si := statuses.index_of(str(it.familiar.get("status", "")))
+			if si < 0:
+				continue
 			var reach := float(it.familiar.get("radius", 90.0))
 			var hit_any := false
 			for e in enemies.count:
@@ -667,6 +672,8 @@ func _update_familiars() -> void:
 					hit_any = true
 			if hit_any:
 				ev_auras.append([p, reach])
+			else:
+				f[2] = 0.0
 			continue
 		var t := enemies.nearest(p, 110.0 if kind == "guard" else 240.0)
 		if t < 0:
@@ -797,7 +804,7 @@ func _hit_obstacle(k: int, dmg: float) -> void:
 		var away: Vector2 = enemies.pos[e] - c
 		var d := away.length()
 		if d < SCREEN_BLAST + enemies.radius[e] and d > 0.001:
-			enemies.pos[e] = room.resolve_circle(enemies.pos[e] + away / d * SCREEN_KNOCKBACK * (1.0 - d / (SCREEN_BLAST * 1.5)), enemies.radius[e], false)
+			enemies.pos[e] = room.resolve_circle(enemies.pos[e] + away / d * SCREEN_KNOCKBACK * maxf(0.0, 1.0 - d / (SCREEN_BLAST * 1.5)), enemies.radius[e], false)
 			enemies.stun[e] = maxf(enemies.stun[e], 0.35)
 	grid_dirty = true
 	# The chain: every other computer within reach goes off a moment later.

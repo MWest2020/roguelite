@@ -218,6 +218,7 @@ func show_lore(text: String) -> void:
 
 func hide_lore() -> void:
 	_lore_time = 0.0
+	_free_bubbles.clear()
 	_note_time = 0.0
 
 

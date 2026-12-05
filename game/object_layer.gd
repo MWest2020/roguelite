@@ -19,8 +19,8 @@ var _tex := {}
 ## v0.3 notes: [Sprite2D, Pickup] (the lit sprite swaps in when the player can read it).
 var _notes: Array = []
 ## v0.3 computers: the sprite key of each computer kind (floors.json `computers`), the suspicious
-## monitors on screen ([Sprite2D, obstacle index]), the ones that already minimised (room index x
-## 1000 + obstacle, for this run) and the positions that minimised this frame (main.gd shows the
+## monitors on screen ([Sprite2D, obstacle index]), the ones that already minimised ((floor, room,
+## obstacle), for this run) and the positions that minimised this frame (main.gd shows the
 ## owner's excuse in a bubble).
 var computer_sprites: Array = []
 var _sus: Array = []
@@ -77,7 +77,7 @@ func refresh() -> void:
 		if room.breakable[k] == 0:
 			continue
 		var key := _computer_key(int(room.screen_kind.get(k, 0)))
-		if key == "sus" and _hidden.has(sim.room_index * 1000 + k):
+		if key == "sus" and _hidden.has(Vector3i(sim.floor_index, sim.room_index, k)):
 			key = "sus_hidden"
 		if _t(key) != null:
 			var r := GameView.rect(Rect2(room.obstacles[k]))
@@ -149,11 +149,11 @@ func _animate() -> void:
 	for s in _sus:
 		var sp: Sprite2D = s[0]
 		var k: int = s[1]
-		if not is_instance_valid(sp) or _hidden.has(sim.room_index * 1000 + k) or k >= sim.room.obstacles.size():
+		if not is_instance_valid(sp) or _hidden.has(Vector3i(sim.floor_index, sim.room_index, k)) or k >= sim.room.obstacles.size():
 			continue
 		var c := Vector2(sim.room.obstacles[k].get_center())
 		if c.distance_to(sim.player_pos) <= SUS_REACH and _t("sus_hidden") != null:
-			_hidden[sim.room_index * 1000 + k] = true
+			_hidden[Vector3i(sim.floor_index, sim.room_index, k)] = true
 			sp.texture = _t("sus_hidden")
 			sus_events.append(c)
 	# Pickups and offered weapons bob one pixel (visual only, on the tick).

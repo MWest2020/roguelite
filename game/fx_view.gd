@@ -31,6 +31,7 @@ var shake := 0.0
 const BOOM_LIFE := 0.5
 ## v0.3 aura familiars: [centre, radius, seconds left].
 var _auras: Array = []
+const AURA_LIFE := 0.5
 ## v0.3 level-ups: [centre, seconds left] of a rising ring of teal and paper sparks.
 var _levels: Array = []
 const LEVEL_LIFE := 0.7
@@ -65,7 +66,7 @@ func ingest() -> void:
 	for z in sim.ev_zaps:
 		_zaps.append([z[0], z[1], 0.12])
 	for a in sim.ev_auras:
-		_auras.append([a[0], a[1], 0.5])
+		_auras.append([a[0], a[1], AURA_LIFE])
 	for c in sim.ev_broken:
 		if not boom_frames.is_empty():
 			_booms.append([c, 0.0, 0.0])
@@ -164,8 +165,8 @@ func _draw() -> void:
 		draw_texture(t, (GameView.to_screen(b[0]) - t.get_size() / 2.0 + Vector2(0, -8)).floor())
 	for a in _auras:
 		var c: Color = pal["possessed"]
-		c.a = 0.6 * a[2] / 0.5
-		draw_arc(GameView.to_screen(a[0]), a[1] * GameView.SCALE * (1.0 - a[2]), 0.0, TAU, 32, c, 1.0)
+		c.a = 0.6 * a[2] / AURA_LIFE
+		draw_arc(GameView.to_screen(a[0]), a[1] * GameView.SCALE * (1.0 - a[2] / AURA_LIFE), 0.0, TAU, 32, c, 1.0)
 	for p in _parts:
 		if p[4] < 0:
 			# A spark (v0.3): the theme's spark sprite, or a 2-pixel square.

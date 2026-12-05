@@ -471,9 +471,6 @@ func _physics_process(_delta: float) -> void:
 	tick_ms = lerpf(tick_ms, (Time.get_ticks_usec() - t0) / 1000.0, 0.1)
 	ticks += 1
 	_after_step()
-	_render()
-	if config.has("stress") and config.has("screenshot") and ticks == int(config.get("frames", 300)) - 24:
-		_stress(int(config["stress"]))
 	# --boom (screenshots): sets off the computer nearest the room's centre a few ticks before the
 	# capture, so the picture shows a chain reaction.
 	if config.get("boom", false) and config.has("screenshot") and ticks == int(config.get("frames", 300)) - 14:
@@ -483,6 +480,9 @@ func _physics_process(_delta: float) -> void:
 				best = k
 		if best >= 0:
 			sim._hit_obstacle(best, CoreSim.SCREEN_HP)
+	_render()
+	if config.has("stress") and config.has("screenshot") and ticks == int(config.get("frames", 300)) - 24:
+		_stress(int(config["stress"]))
 	if config.has("screenshot") and ticks == int(config.get("frames", 300)):
 		_capture.call_deferred(config["screenshot"])
 
