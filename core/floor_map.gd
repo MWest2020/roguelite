@@ -45,11 +45,19 @@ class Room:
 	var lore := 0
 	## The pickups left in the room (CoreSim.Pickup), kept while the player is elsewhere.
 	var pickups: Array = []
+	## v0.3 elite rooms: the index of the band's elite group this room holds (-1: an ordinary
+	## room), and the hit-point factor of that group.
+	var elite := -1
+	var elite_hp := 1.0
+	## v0.3 notes: [kind, position (Vector2), text index, obstacle index or -1] the player can read.
+	var notes: Array = []
 
 
 var index := 0
 var rooms: Array[Room] = []
 var boss_type := -1
+## v0.3: every boss of the floor (the board floor has two); boss_type is the first.
+var bosses: Array[int] = []
 var _by_cell := {}
 
 
@@ -70,16 +78,65 @@ static func generate(rng: RngStreams, floor_index: int, cfg: Dictionary) -> Floo
 	var boss_types: Array = cfg.get("boss_types", [])
 	if not boss_types.is_empty():
 		f.boss_type = boss_types[rng.layout.randi_range(0, boss_types.size() - 1)]
+		f.bosses.append(f.boss_type)
+		# v0.3: the board floor seats more than one boss (different ones while there are).
+		for k in range(1, int(cfg.get("boss_count", 1))):
+			var left := boss_types.filter(func(b): return not b in f.bosses)
+			if left.is_empty():
+				left = boss_types
+			f.bosses.append(int(left[rng.layout.randi_range(0, left.size() - 1)]))
+	var screens: Array = cfg.get("screens", [1, 2])
 	for r in f.rooms:
 		var w: Array = waves if r.kind == "normal" else []
-		var opts := {"terminal": true, "screens": rng.layout.randi_range(1, 2) if r.kind == "normal" else 0,
-			"door_mask": r.mask, "clear_centre": r.kind != "normal"}
+		var opts := {"terminal": true, "screens": rng.layout.randi_range(int(screens[0]), int(screens[1])) if r.kind == "normal" else 0,
+			"door_mask": r.mask, "clear_centre": r.kind != "normal", "types": cfg.get("types", [])}
 		# The treasure and boss rooms keep their middle free (pedestals, the boss fight).
 		var t: Array = templates if r.kind == "normal" or r.kind == "start" else []
 		r.layout = RoomLayout.generate(rng.layout, floor_index * 64 + r.id, enemy_types, w, t, opts)
 		r.lore = rng.layout.randi_range(0, lore_count - 1)
+	f._draw_elites(rng.layout, cfg.get("elite", {}))
+	f._draw_notes(rng.layout, cfg.get("notes", []))
 	f._draw_loot(rng.loot, cfg.get("weapons", []), cfg.get("passives", []))
 	return f
+
+
+## v0.3 elite rooms (Mark's playtest: "rooms with 3 managers on floor 10ish"): each normal room
+## becomes one with the chance `elite.chance`; its wave is then one of `elite.groups` ({types:
+## [type indices], hp: factor}) at spawn points of the room. Drawn after every room's layout (the
+## layout stream), so the rooms themselves do not change.
+func _draw_elites(rng: RandomNumberGenerator, elite: Dictionary) -> void:
+	var groups: Array = elite.get("groups", [])
+	var chance := float(elite.get("chance", 0.0))
+	if groups.is_empty() or chance <= 0.0:
+		return
+	for r in rooms:
+		if r.kind != "normal" or rng.randf() >= chance:
+			continue
+		r.elite = rng.randi_range(0, groups.size() - 1)
+		var g: Dictionary = groups[r.elite]
+		r.elite_hp = float(g.get("hp", 1.0))
+		var wave := []
+		for t in g.get("types", []):
+			wave.append([int(t), r.layout._spawn_point(rng)])
+		r.layout.waves = [wave]
+
+
+## v0.3 notes (whiteboards, the pantry fridge, sticky notes): `kinds` is [[kind name, text count,
+## chance, on the back wall], ...]; each normal or start room may get one of each kind with its
+## chance, at a free spot (against the back wall or on open floor, never on another note), with a
+## text index drawn here. A kind without texts is skipped.
+func _draw_notes(rng: RandomNumberGenerator, kinds: Array) -> void:
+	for r in rooms:
+		if r.kind != "normal" and r.kind != "start":
+			continue
+		for k in kinds:
+			if rng.randf() >= float(k[2]) or int(k[1]) <= 0:
+				continue
+			var taken: Array = r.notes.map(func(n): return n[1])
+			var at := r.layout.note_spot(rng, bool(k[3]) if k.size() > 3 else true, taken)
+			if at == Vector2.INF:
+				continue
+			r.notes.append([str(k[0]), at, rng.randi_range(0, maxi(int(k[1]) - 1, 0)), -1])
 
 
 func room(id: int) -> Room:
@@ -199,6 +256,9 @@ func _draw_loot(rng: RandomNumberGenerator, weapons: Array, passives: Array) -> 
 					if roll < o[1]:
 						r.reward = o[0]
 						break
+				# v0.3: an elite room always leaves a chest.
+				if r.elite >= 0:
+					r.reward = "chest"
 				if r.reward == "chest":
 					if not p_left.is_empty() and rng.randf() < CHEST_ITEM_CHANCE:
 						r.chest_item = _take(rng, p_left)
@@ -220,6 +280,8 @@ static func _take(rng: RandomNumberGenerator, left: Array[ItemDef]) -> ItemDef:
 
 func digest_text() -> String:
 	var s := "floor %d boss %d:" % [index, boss_type]
+	if bosses.size() > 1:
+		s += " bosses %s" % str(bosses)
 	for r in rooms:
 		var offer := []
 		for it in r.offer:
@@ -227,4 +289,8 @@ func digest_text() -> String:
 		s += " %d@%d,%d %s m%d %s%s%s;" % [r.id, r.cell.x, r.cell.y, r.kind, r.mask, r.reward,
 			("[" + r.chest_item.id + "]") if r.chest_item != null else ("[" + ",".join(r.chest_pickups) + "]" if not r.chest_pickups.is_empty() else ""),
 			("{" + ",".join(offer) + "}") if not offer.is_empty() else ""]
+		if r.elite >= 0:
+			s += " elite%d" % r.elite
+		for n in r.notes:
+			s += " note:%s%d" % [n[0], n[2]]
 	return s

@@ -1,0 +1,79 @@
+{
+ "_doc": "v0.3 levels (Mark's playtest of 4 Dec 2026: 'stat leveling up ... start slow and underpowered, by floor 3 you got a build'). start: the stats the run begins with (weaker than the character sheet's 10s). Every freed colleague gives its `xp` (enemies.json, default 1); level L needs xp_base + xp_step x (L - 1) more. A level heals `heal` and draws one perk by weight from the run's levels stream: a stat change that shows on the character sheet. name/desc: string keys. Numbers tuned with the bot, docs/reference/tuning.md.",
+ "start": {
+  "damage": {
+   "mult": 0.8
+  },
+  "fireRate": {
+   "mult": 0.85
+  },
+  "moveSpeed": {
+   "mult": 0.95
+  }
+ },
+ "xp_base": 6,
+ "xp_step": 4,
+ "heal": 2,
+ "perks": [
+  {
+   "id": "damage",
+   "name": "PERK_DAMAGE",
+   "stats": {
+    "damage": {
+     "mult": 1.15
+    }
+   },
+   "weight": 3
+  },
+  {
+   "id": "fire_rate",
+   "name": "PERK_FIRE_RATE",
+   "stats": {
+    "fireRate": {
+     "flat": 0.45
+    }
+   },
+   "weight": 3
+  },
+  {
+   "id": "health",
+   "name": "PERK_HEALTH",
+   "stats": {
+    "health": {
+     "flat": 2
+    }
+   },
+   "weight": 2
+  },
+  {
+   "id": "move_speed",
+   "name": "PERK_MOVE_SPEED",
+   "stats": {
+    "moveSpeed": {
+     "mult": 1.06
+    }
+   },
+   "weight": 1.5
+  },
+  {
+   "id": "range",
+   "name": "PERK_RANGE",
+   "stats": {
+    "range": {
+     "flat": 30
+    }
+   },
+   "weight": 1.5
+  },
+  {
+   "id": "shot_speed",
+   "name": "PERK_SHOT_SPEED",
+   "stats": {
+    "shotSpeed": {
+     "mult": 1.1
+    }
+   },
+   "weight": 1
+  }
+ ]
+}

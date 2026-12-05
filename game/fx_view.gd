@@ -20,6 +20,18 @@ var _dust: Array = []
 ## SNORT's zaps: [from, to, seconds left].
 var _zaps: Array = []
 const DUST_LIFE := 0.3
+## v0.3 level-ups: [centre, seconds left] of a rising ring of teal and paper sparks.
+var _levels: Array = []
+const LEVEL_LIFE := 0.7
+
+
+func level_up(at: Vector2) -> void:
+	_levels.append([at, LEVEL_LIFE])
+	var rng := sim.rng.visual
+	for k in 28:
+		var a := TAU * k / 28.0
+		var colour: Color = [pal["possessed"], pal["paper"], pal["fluorescent"]][rng.randi_range(0, 2)]
+		_parts.append([at + Vector2(cos(a), sin(a) * 0.6) * 14.0, Vector2(cos(a) * 70.0, sin(a) * 40.0 - 90.0), 0.6, colour, 2])
 
 
 func ingest() -> void:
@@ -76,6 +88,12 @@ func advance(dt: float) -> void:
 		if z[2] > 0.0:
 			keep_z.append(z)
 	_zaps = keep_z
+	var keep_l := []
+	for l in _levels:
+		l[1] -= dt
+		if l[1] > 0.0:
+			keep_l.append(l)
+	_levels = keep_l
 	queue_redraw()
 
 
@@ -85,6 +103,11 @@ func _draw() -> void:
 		var c := ring_c
 		c.a = 0.35 * r[2] / 0.18
 		draw_arc(GameView.to_screen(r[0]), r[1] * GameView.SCALE, 0.0, TAU, 24, c, 1.0)
+	for l in _levels:
+		var t: float = 1.0 - l[1] / LEVEL_LIFE
+		var c: Color = pal["possessed"]
+		c.a = 0.9 * (1.0 - t)
+		draw_arc(GameView.to_screen(l[0]) + Vector2(0, -10 - 16 * t), 6.0 + 26.0 * t, 0.0, TAU, 28, c, 2.0)
 	for z in _zaps:
 		draw_line(GameView.to_screen(z[0]), GameView.to_screen(z[1]) + Vector2(0, -12), pal["firewall"], 1.0)
 	for d in (_dust if not dust_frames.is_empty() else []):

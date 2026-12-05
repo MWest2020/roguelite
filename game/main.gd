@@ -99,6 +99,10 @@ var _room_hits := 0
 var _floor_tick := 0
 var _weapons_run := 0
 var _read_rooms := {}
+## v0.3: the band's enemy tint and the player's wearables (layered sprites from the items).
+var _enemy_tint := Color.WHITE
+var _wear_sprites: Array[Sprite2D] = []
+var _wear_key := ""
 
 
 func _ready() -> void:
@@ -141,12 +145,16 @@ func _new_run(seed_code: String) -> void:
 	sim = CoreSim.new({"seed": seed_code, "items": start, "enemy_defs": pack.enemy_defs(), "wave_sizes": config.get("waves", WAVES),
 		"room_templates": pack.room_templates, "god_mode": config.get("god_mode", false),
 		"floor": not config.get("endless", false), "item_pool": unlocked_items(),
-		"floor_cfg": {"lore_count": pack.count_keys("LORE_"), "rooms": 7}})
+		"floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}),
+		"levels": pack.level_config()})
 	held = sim.held
 	_room_hits = 0
 	_floor_tick = 0
 	_weapons_run = 0
 	_read_rooms.clear()
+	# --floor=N (screenshots, tests): start on floor N (1-based).
+	if sim.floor_mode and int(config.get("floor", 1)) > 1:
+		sim.start_floor(int(config["floor"]) - 1)
 	# --room=treasure|boss (screenshots, tests): start in that room of the first floor.
 	if sim.floor_mode and config.has("room"):
 		for r in sim.floor.rooms:
@@ -157,6 +165,7 @@ func _new_run(seed_code: String) -> void:
 	_dead_time = 0.0
 	for n in [_room_view, _room_front, _props, _fx, _hitbox, _hud, _objects]:
 		n.sim = sim
+	_wear_key = ""
 	_room_view._room_index = -1
 	_room_front._room_index = -1
 	_hud.reset_run()
@@ -463,9 +472,15 @@ func _after_step() -> void:
 	if sim.player_dead:
 		_dead_time += CoreSim.DT
 		if _dead_time >= RESTART_SECONDS:
+			# The last run's bill stays on screen into the new run (the restart is quick).
+			var bill: Array = _hud.say_texts()
 			_new_run(_seed)
+			if sim.token_rate > 0.0 and not bill[0].is_empty():
+				_hud.say(bill[0], bill[1])
 		elif _dead_time <= CoreSim.DT:
 			_hud.toast(tr("UI_DOWN"))
+			if sim.token_rate > 0.0:
+				_hud.say(tr("UI_FINAL_BILL") % _hud.money(sim.invoice), tr("UI_BILL_REACHED") % [sim.floor_index + 1, sim.level])
 
 
 ## The M1 item after every room (endless mode), and the I/Y debug key.
@@ -501,23 +516,72 @@ func _floor_events() -> void:
 			_hud.say("", line)
 	if sim.ev_read >= 0:
 		_hud.show_lore(tr("LORE_%d" % sim.ev_read))
-	if sim.ev_floor and sim.floor_index > 0:
-		_hud.toast(tr("UI_NEXT_FLOOR") % (sim.floor_index + 1))
+	if not sim.ev_note.is_empty():
+		var kind: String = sim.ev_note[0]
+		_hud.show_note(tr("UI_NOTE_" + kind.to_upper()), tr("NOTE_%s_%d" % [kind.to_upper(), sim.ev_note[1]]))
+	if sim.ev_floor and sim.floor_mode:
+		_floor_banner()
 	if sim.ev_room:
 		_hud.hide_lore()
+		_apply_band_look()
 		var r := sim.floor.room(sim.room_id) if sim.floor_mode else null
 		if r != null and r.kind == "boss" and not r.cleared and sim.floor.boss_type >= 0:
+			var names := PackedStringArray()
+			for b in sim.floor.bosses:
+				names.append(tr(pack.enemy_defs()[b]["name"]))
 			var boss: Dictionary = pack.enemy_defs()[sim.floor.boss_type]
-			_hud.boss_intro(tr(boss["name"]), tr("BOSS_INTRO_" + str(boss["id"]).to_upper()))
+			_hud.boss_intro(" & ".join(names), tr("BOSS_INTRO_" + str(boss["id"]).to_upper()) if names.size() == 1 else tr("BOSS_INTRO_BOARD"))
+		elif r != null and r.kind == "normal" and r.elite >= 0 and not r.cleared:
+			var g: Dictionary = sim.band["elite"]["groups"][r.elite]
+			_hud.boss_intro(tr(str(g.get("name", "")) + "_NAME"), tr(str(g.get("name", "")) + "_SUB"))
 		elif r != null and r.kind == "treasure" and not r.offer.is_empty() and sim.pickups.size() > 0:
 			_hud.toast(tr("UI_PICK_ONE"))
 	for ev in sim.ev_defeated:
 		var def: Dictionary = pack.enemy_defs()[ev[1]]
-		if def.get("boss", false):
+		if ev[2] == 2 and not sim.ev_final:
 			_hud.toast(tr("UI_BOSS_DOWN") % tr(def["name"]))
+	if sim.ev_final:
+		_hud.ending([tr("END_0"), tr("END_1"), tr("END_2")], tr("UI_FINAL_BILL") % _hud.money(sim.invoice))
+	if not sim.ev_level_up.is_empty():
+		# Several levels in one tick (a boss's xp) show every perk on one banner.
+		var perk_names := PackedStringArray()
+		for id in sim.ev_level_up:
+			perk_names.append(tr("PERK_" + str(id).to_upper()))
+		_hud.level_up(tr("UI_LEVEL_UP") % sim.level, "  ·  ".join(perk_names))
+		_fx.level_up(sim.player_pos)
 	if sim.ev_card:
 		_hud.toast(tr("UI_CARD_USED"))
 	_count_progress()
+
+
+## v0.3: the floor's banner (Mark: "Every floor says the ai is waiting, better give a hint about
+## that floors boss"): the floor number, the department, the quarter after the first cycle, and a
+## line that teases this floor's boss (the board floor: its own lines).
+func _floor_banner() -> void:
+	var bands: int = maxi(sim.floor_cfg.get("floors", []).size(), 1)
+	var title := "%s  ·  %s" % [tr("UI_FLOOR") % (sim.floor_index + 1), tr(str(sim.band.get("name", "DEPT_HELPDESK")))]
+	if sim.floor_index >= bands:
+		title = "%s  ·  %s" % [tr("LOOP_BANNER") % (sim.floor_index / bands + 1), title]
+	var key := ""
+	if sim.floor.bosses.size() > 1:
+		key = "BOSS_HINT_BOARD_"
+	elif sim.floor.boss_type >= 0:
+		key = "BOSS_HINT_%s_" % str(pack.enemy_defs()[sim.floor.boss_type]["id"]).to_upper()
+	var n := pack.count_keys(key) if not key.is_empty() else 0
+	var hint := tr("%s%d" % [key, sim.rng.visual.randi_range(0, n - 1)]) if n > 0 else ""
+	_hud.banner(title, hint)
+
+
+## The department's room bases and the band's enemy tint (deeper floors look more taken over).
+func _apply_band_look() -> void:
+	var look := str(sim.band.get("look", "")) if sim.floor_mode else ""
+	_room_view.look = look
+	_room_front.look = look
+	var bands: int = maxi(sim.floor_cfg.get("floors", []).size(), 1) if sim.floor_mode else 1
+	var tint := Color(str(sim.band.get("tint", "#FFFFFF"))) if sim.floor_mode else Color.WHITE
+	# Later quarters drain a little more colour towards the void.
+	var cycle := sim.floor_index / bands if sim.floor_mode else 0
+	_enemy_tint = tint.lerp(pal.get("void", Color(0.42, 0.25, 0.85)), minf(0.12 * cycle, 0.4))
 
 
 ## Feeds the achievement counters from this tick's events (game/progress.gd); announces what
@@ -533,7 +597,7 @@ func _count_progress() -> void:
 			got += progress.add("freed_pencil")
 		elif skin == "b_vieze_bordenwisser":
 			got += progress.add("freed_eraser")
-		if def.get("boss", false):
+		if ev[2] == 2:
 			got += progress.add("bosses_freed")
 	if sim.ev_room:
 		_room_hits = sim.hits_taken
@@ -859,7 +923,7 @@ func _render(stepped := true) -> void:
 		s.position = GameView.to_screen(en.pos[k]) + Vector2(0, FEET)
 		s.frame = (sim.tick / WALK_TICKS + en.id[k]) % s.hframes
 		s.flip_h = sim.player_pos.x < en.pos[k].x
-		s.modulate = Color(1.8, 1.8, 1.8) if sim.tick - en.hurt_tick[k] < 3 else Color.WHITE
+		s.modulate = Color(1.8, 1.8, 1.8) if sim.tick - en.hurt_tick[k] < 3 else _enemy_tint
 		var g := _glow_sprites[k]
 		var gt: Texture2D = _glow_textures[t]
 		g.visible = gt != null
@@ -1006,6 +1070,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["show_menu"] = int(a.substr(12))
 		elif a == "--endless":
 			c["endless"] = true
+		elif a.begins_with("--floor="):
+			c["floor"] = int(a.substr(8))
 		elif a.begins_with("--room="):
 			c["room"] = a.substr(7)
 		elif a.begins_with("--frames="):

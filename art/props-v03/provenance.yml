@@ -1,0 +1,5 @@
+generated: "2026-12-05"
+model: "agy (Antigravity CLI 1.5.22, Gemini, Mark's Ultra sign-in), drawing with code"
+brief: "brief.md (next to this file, passed verbatim)"
+script: "build.py (agy's script; the coding session only changed the input and output paths to the repo)"
+reference_images: "the existing Theme B sprites under themes/b_helpdesk/ (read by agy)"

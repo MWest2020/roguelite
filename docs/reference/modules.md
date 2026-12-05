@@ -44,11 +44,21 @@ schema and the synergy fuzzer both read it. Tests: `tests/unit/test_pipeline.gd`
 - **Damage per projectile ≤ 1e30**, so merge feedback can never reach infinity.
 - **12 s maximum life** per projectile; an event budget of 50 000 damage/kill/reaction/spawn
   events per tick ends a runaway tick (the fuzzer fails a run that reaches it).
+- v0.3: past **128 explosions in one tick**, further explosions merge per 32-unit cell (damage
+  summed, the largest radius) and go off once at the end of the projectile pass
+  (`CoreSim.EXPLODE_CAP`), like the projectile merge at 600. At the 600 cap a **chain** jump lands
+  as flat damage on its own target at once instead of trying to spawn.
+- v0.3: past **400 enemy hits in one tick**, further hits still deal their damage and pierce,
+  but skip their onHit modules (`CoreSim.HIT_MODULE_CAP`). Only a storm at the projectile cap
+  reaches it; the deep-floor fuzz's worst tick had 1174 hits.
 
 ## Folding
 
-Several items can carry the same module. Event modules (split, chain, status, explode,
-kill_burst, extra_shots, backshot) stay separate instances: two split items split twice. Per-tick
+Several items can carry the same module. Event modules (split, chain, status, kill_burst,
+extra_shots, backshot) stay separate instances: two split items split twice. Since v0.3
+**explode** folds per hook too: its damage multipliers add up and the largest radius counts, so
+five explode items make one explosion with five times the damage instead of five explosions (a
+deep-floor fuzz case spent 47 ms of a 33 ms CI tick on 1900 explosions). Per-tick
 and per-spawn modules fold into one instance per hook (`ProjModule.absorb`): waves add their
 offsets, homing adds turn rates and takes the widest radius, accelerate adds rates, pierce,
 bounce and knockback add up, laser takes the fastest speed and longest beam and adds pierce,

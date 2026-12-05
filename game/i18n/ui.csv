@@ -72,3 +72,12 @@ UI_INTRO_TOUCH_2,"USE: read a terminal, open a box","ACTIE: terminal lezen, doos
 UI_INTRO_TOUCH_3,CARD: play your card,KAART: je kaart spelen
 UI_INTRO_TOUCH_4,"TAP UPTIME: character sheet, bestiary","TIK OP UPTIME: karakterblad, bestiarium"
 UI_INTRO_TOUCH_5,"TAP THE INVOICE: options (language, controls)","TIK OP DE FACTUUR: opties (taal, besturing)"
+UI_LEVEL,Lv %d,Nv %d
+UI_LEVEL_UP,PROMOTION! Level %d,PROMOTIE! Niveau %d
+UI_SHEET_XP,Level %d  -  xp %d/%d,Niveau %d  -  xp %d/%d
+UI_NOTE_WHITEBOARD,Whiteboard,Whiteboard
+UI_NOTE_FRIDGE,Note on the fridge,Briefje op de koelkast
+UI_NOTE_POSTIT,Sticky note,Geeltje
+UI_NOTE_BROWSER,Browser history,Browsergeschiedenis
+UI_FINAL_BILL,Usage this month: %s,Verbruik deze maand: %s
+UI_BILL_REACHED,"Floor %d, level %d. Every second a colleague stays possessed is billed.","Verdieping %d, niveau %d. Elke seconde dat een collega bezeten blijft, tikt de meter door."

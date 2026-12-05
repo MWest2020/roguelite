@@ -32,6 +32,23 @@ var _say_time := 0.0
 var _intro_name := ""
 var _intro_line := ""
 var _intro_time := 0.0
+## v0.3: the floor banner (department and the boss hint), a note being read, the level-up
+## banner and the ending lines after the final boss.
+var _banner_title := ""
+var _banner_line := ""
+var _banner_lines := PackedStringArray()
+var _ending_lines: Array = []
+var _banner_time := 0.0
+var _note_title := ""
+var _note_text := ""
+var _note_time := 0.0
+var _level_title := ""
+var _level_line := ""
+var _level_time := 0.0
+var _ending: Array = []
+var _ending_bill := ""
+var _ending_time := 0.0
+const ENDING_LINE := 3.0
 ## The pause menu (v0.3 start): -1 closed, 0 character sheet, 1 bestiary, 2 achievements.
 var menu_page := -1
 var menu_pick := 0
@@ -119,6 +136,10 @@ func toast(text: String) -> void:
 
 
 func reset_run() -> void:
+	_banner_time = 0.0
+	_note_time = 0.0
+	_level_time = 0.0
+	_ending_time = 0.0
 	_lore_time = 0.0
 	_say_time = 0.0
 	_intro_time = 0.0
@@ -128,6 +149,10 @@ func reset_run() -> void:
 
 ## Drops the texts that were translated when they appeared (after a language switch).
 func clear_texts() -> void:
+	_ending_time = 0.0
+	_banner_time = 0.0
+	_note_time = 0.0
+	_level_time = 0.0
 	_toast_time = 0.0
 	_say_time = 0.0
 	_lore_time = 0.0
@@ -141,6 +166,43 @@ func say(title: String, line: String) -> void:
 	_say_time = 4.5
 
 
+## The current two-line box ([title, line], empty when none), so a restart can keep it.
+func say_texts() -> Array:
+	return [_say_title, _say_line] if _say_time > 0.0 else ["", ""]
+
+
+## v0.3: the floor banner, shown for a few seconds when a floor starts.
+func banner(title: String, line: String) -> void:
+	_banner_title = title
+	_banner_line = line
+	_banner_lines = _wrap_words(_small, SMALL_SIZE, line, 380.0)
+	_banner_time = 4.5
+
+
+## v0.3: a whiteboard, the fridge note or a sticky note, read with the action button.
+func show_note(title: String, text: String) -> void:
+	_note_title = title
+	_note_text = text
+	_note_time = 7.0
+	_lore_time = 0.0
+
+
+func level_up(title: String, line: String) -> void:
+	_level_title = title
+	_level_line = line
+	_level_time = 2.6
+
+
+## v0.3: the ending after the final boss, one line after another, then the bill.
+func ending(lines: Array, bill: String) -> void:
+	_ending = lines
+	_ending_bill = bill
+	_ending_lines = []
+	for text in lines + [bill]:
+		_ending_lines.append(_wrap_words(_font, FONT_SIZE, text, 420.0))
+	_ending_time = ENDING_LINE * (lines.size() + 1)
+
+
 func show_lore(text: String) -> void:
 	_lore_text = text
 	_lore_time = 12.0
@@ -148,6 +210,7 @@ func show_lore(text: String) -> void:
 
 func hide_lore() -> void:
 	_lore_time = 0.0
+	_note_time = 0.0
 
 
 func boss_intro(boss_name: String, line: String) -> void:
@@ -201,12 +264,18 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		_items_text = t
 	if sim.floor_mode:
 		_room_text = "%s   %s" % [tr("UI_FLOOR") % (sim.floor_index + 1), tr("UI_FREED") % sim.defeated_total]
+		if not sim.level_cfg.is_empty():
+			_room_text = "%s   %s   %s" % [tr("UI_FLOOR") % (sim.floor_index + 1), tr("UI_LEVEL") % sim.level, tr("UI_FREED") % sim.defeated_total]
 	if not waiting and not options_open and menu_page < 0:
 		_toast_time -= dt
 		_hint_time -= dt
 		_lore_time -= dt
 		_say_time -= dt
 		_intro_time -= dt
+		_banner_time -= dt
+		_note_time -= dt
+		_level_time -= dt
+		_ending_time -= dt
 		_update_barks(dt)
 	queue_redraw()
 
@@ -220,6 +289,9 @@ func _draw() -> void:
 		return
 	draw_rect(Rect2(0, 0, GameView.SIZE.x, BAND), _c("ink"))
 	draw_rect(Rect2(0, BAND - 1, GameView.SIZE.x, 1), _c("slate"))
+	# v0.3: the xp towards the next level as a teal line along the band's bottom edge.
+	if not sim.level_cfg.is_empty() and sim.xp_next > 0:
+		draw_rect(Rect2(0, BAND - 1, floorf(GameView.SIZE.x * clampf(float(sim.xp) / sim.xp_next, 0.0, 1.0)), 1), _c("possessed"))
 	_text(_small, "UI_UPTIME", Vector2(5, 7), _c("wall"))
 	# Uptime segments, one per health point: up = filled with a light top edge, down = dark and
 	# hollow (state by value, not colour alone).
@@ -314,6 +386,20 @@ func _floor_ui() -> void:
 	if _intro_time > 0.0:
 		_plated(_font, FONT_SIZE, _intro_name, 100.0)
 		_plated(_small, SMALL_SIZE, _intro_line, 114.0)
+	elif _banner_time > 0.0:
+		_plated(_font, FONT_SIZE, _banner_title, 92.0)
+		for k in _banner_lines.size():
+			_plated(_small, SMALL_SIZE, _banner_lines[k], 106.0 + k * 9.0)
+	if _note_time > 0.0 and _lore_time <= 0.0:
+		_panel(_note_title, _note_text, 206.0)
+	if _level_time > 0.0:
+		_plated(_font, FONT_SIZE, _level_title, 140.0)
+		_plated(_small, SMALL_SIZE, _level_line, 152.0)
+	if _ending_time > 0.0 and not _ending.is_empty():
+		var k := clampi(int((ENDING_LINE * (_ending.size() + 1) - _ending_time) / ENDING_LINE), 0, _ending_lines.size() - 1)
+		var wrapped: PackedStringArray = _ending_lines[k]
+		for j in wrapped.size():
+			_plated(_font, FONT_SIZE, wrapped[j], 80.0 + j * 18.0)
 
 
 ## A speech bubble with its tail at `tip` (game pixels), clamped to the screen.
@@ -415,20 +501,22 @@ func _minimap() -> void:
 		draw_rect(Rect2(at, cell - Vector2(1, 1)), c)
 
 
+## The floor's boss (v0.3: bosses, the board floor has two) with a bar each; elites and summoned
+## bosses have none.
 func _boss_bar() -> void:
+	var row := 0
 	for e in sim.enemies.count:
-		if sim.enemies.alive[e] == 0:
+		if sim.enemies.alive[e] == 0 or sim.enemies.rank[e] != 2 or row >= 2:
 			continue
 		var def: Dictionary = pack.enemy_defs()[sim.enemies.type[e]]
-		if not def.get("boss", false):
-			continue
 		var frac := clampf(sim.enemies.hp[e] / maxf(sim.enemies.max_hp[e], 1.0), 0.0, 1.0)
-		var r := Rect2(140, BAND + 12, 200, 5)
+		var y := BAND + 12 + row * 14
+		var r := Rect2(140, y, 200, 5)
 		draw_rect(r.grow(1.0), _c("ink"))
 		draw_rect(r, _c("uptime-off"))
 		draw_rect(Rect2(r.position, Vector2(floorf(r.size.x * frac), r.size.y)), _c("alert"))
-		_say(_small, SMALL_SIZE, tr(def["name"]), Vector2(140, BAND + 10), _c("paper"))
-		return
+		_say(_small, SMALL_SIZE, tr(def["name"]), Vector2(140, y - 2), _c("paper"))
+		row += 1
 
 
 ## The pause menu: the character sheet (the stats as tabletop ability scores, 10 is where the
@@ -452,6 +540,8 @@ func _menu() -> void:
 	match menu_page:
 		0:
 			_say(_small, SMALL_SIZE, tr("UI_SHEET_LEVEL") % [sim.floor_index + 1, sim.defeated_total], Vector2(box.position.x + 8, top), _c("paper"))
+			if not sim.level_cfg.is_empty():
+				_say(_small, SMALL_SIZE, tr("UI_SHEET_XP") % [sim.level, sim.xp, sim.xp_next], Vector2(box.end.x - 8, top), _c("possessed"), true)
 			var stats := ["moveSpeed", "damage", "range", "fireRate", "shotSpeed", "health"]
 			for k in stats.size():
 				var id: String = stats[k]
@@ -668,16 +758,22 @@ func _invoice() -> void:
 	_text(_small, "UI_INVOICE_LABEL", Vector2(x + 4, 7), _c("ink"))
 	if _font == null:
 		return
-	var amount := tr("UI_INVOICE_AMOUNT") % _money(0.0)
+	# v0.3 Token Spend: the bill of the run so far (spec §9), red once it climbs.
+	var amount := tr("UI_INVOICE_AMOUNT") % _money(sim.invoice)
+	var ink := _c("alert") if sim.invoice >= 10.0 else _c("ink")
 	var cell := ceilf(_font.get_string_size("0", HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_FONT_UI).x)
 	var cx := x + w - 3 - amount.length() * cell
 	for ch in amount:
 		var cw := _font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_FONT_UI).x
-		draw_string(_font, Vector2(cx + floorf((cell - cw) / 2.0), 18), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_FONT_UI, _c("ink"))
+		draw_string(_font, Vector2(cx + floorf((cell - cw) / 2.0), 18), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_FONT_UI, ink)
 		cx += cell
 
 
 ## Euros with two decimals and the locale's decimal mark (NL: comma), from the string table.
+func money(v: float) -> String:
+	return tr("UI_INVOICE_AMOUNT") % _money(v)
+
+
 func _money(v: float) -> String:
 	var s := "%.2f" % v
 	return s.replace(".", tr("UI_DECIMAL_MARK"))

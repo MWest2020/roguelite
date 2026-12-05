@@ -22,6 +22,9 @@ const WARMUP_TICKS := 30
 const SOFTLOCK_NO_DAMAGE_S := 30
 const SOFTLOCK_DOOR_S := 20
 const SOFTLOCK_EMPTY_S := 5
+## v0.3 deep floors: making a new floor (up to 16 rooms, on the stairs tick) is a loading step,
+## not a frame of play. It has its own budget, scaled like the tick budget (33 ms -> 600 ms).
+const FLOOR_GEN_BUDGET_MS := 600.0
 const INVARIANT_EVERY := 1
 const WAVES := [6, 8, 8]
 
@@ -31,6 +34,13 @@ var _slow := PackedInt32Array()
 var enemy_defs: Array = []
 ## The theme's room templates, so every case also plays rooms with furniture in the middle.
 var room_templates: Array = []
+## v0.3 deep floors (Mark's playtest reached floor 19 and found it "broken after 5 floors"): the
+## game's floor config, levels and item pool, for run_case(r, true, floor).
+var floor_cfg := {}
+var levels := {}
+var item_pool: Array[ItemDef] = []
+## Floors a deep case may start on: 0 .. DEEP_FLOORS - 1 (two and a half cycles of 8).
+const DEEP_FLOORS := 20
 
 
 func _init(items: Array[ItemDef], enemies: Array, templates: Array = []) -> void:
@@ -74,14 +84,29 @@ static func synthetic_item(rng: RandomNumberGenerator, id: String) -> Dictionary
 
 
 ## Runs case r; returns {ok, error, ...stats}. `recheck` is false on the re-run of a slow tick.
-func run_case(r: int, recheck: bool = true) -> Dictionary:
+## `deep`: the case plays the game's floors instead of endless rooms, starting on floor r % 20;
+## one case in three starts in that floor's boss room, one in three in an elite room when the
+## floor has one (so every band's bosses, elites and scaling are played).
+func run_case(r: int, recheck: bool = true, deep: bool = false) -> Dictionary:
 	var c := case_for(r)
 	for d in c["synthetic"]:
 		var errs := ItemSchema.validate(d, {"theme": "F"})
 		if not errs.is_empty():
 			return _result(r, c, null, "synthetic item invalid: %s" % errs[0], 0.0, 0.0)
-	var sim := CoreSim.new({"seed": c["seed"], "items": c["items"], "enemy_defs": enemy_defs, "wave_sizes": WAVES, "god_mode": true,
-		"room_templates": room_templates})
+	var sim: CoreSim
+	if deep:
+		sim = CoreSim.new({"seed": c["seed"], "items": c["items"], "enemy_defs": enemy_defs, "wave_sizes": [12], "god_mode": true,
+			"room_templates": room_templates, "floor": true, "floor_cfg": floor_cfg, "levels": levels, "item_pool": item_pool})
+		sim.start_floor(r % DEEP_FLOORS)
+		var want: String = ["", "boss", "elite"][r % 3]
+		for room in sim.floor.rooms:
+			if (want == "boss" and room.kind == "boss") or (want == "elite" and room.elite >= 0):
+				sim.enter_room(room.id, -1)
+				break
+		c["floor"] = sim.floor_index
+	else:
+		sim = CoreSim.new({"seed": c["seed"], "items": c["items"], "enemy_defs": enemy_defs, "wave_sizes": WAVES, "god_mode": true,
+			"room_templates": room_templates})
 	var err := sim.check_invariants()
 	if not err.is_empty():
 		return _result(r, c, sim, err, 0.0, 0.0)
@@ -99,6 +124,10 @@ func run_case(r: int, recheck: bool = true) -> Dictionary:
 		var t0 := Time.get_ticks_usec()
 		sim.step(bot.move, bot.aim)
 		var ms := (Time.get_ticks_usec() - t0) / 1000.0
+		if deep and sim.ev_floor:
+			if ms > FLOOR_GEN_BUDGET_MS * frame_budget_ms / 33.0:
+				return _result(r, c, sim, "making floor %d took %.0f ms" % [sim.floor_index + 1, ms], worst, total / (t + 1))
+			ms = 0.0
 		total += ms
 		if t >= WARMUP_TICKS and ms > frame_budget_ms:
 			_slow.append(t)
@@ -114,9 +143,15 @@ func run_case(r: int, recheck: bool = true) -> Dictionary:
 		var alive := sim.enemies.alive_count()
 		if alive > 0 and sim.tick - sim.last_damage_tick > SOFTLOCK_NO_DAMAGE_S * CoreSim.TICKS_PER_SECOND:
 			return _result(r, c, sim, "softlock: %d enemies alive, none hurt for %d s" % [alive, SOFTLOCK_NO_DAMAGE_S], worst, total / (t + 1))
+		# Floors: taking a weapon or entering a room restarts the clock (a treasure room's doors are
+		# open from the start), and a slow build gets more time (the check is for a bot that cannot
+		# get out, not one that walks at 0.3 x speed).
+		if deep and (not sim.ev_pickups.is_empty() or sim.ev_room):
+			doors_since = -1
+		var door_s := SOFTLOCK_DOOR_S / clampf(sim.stats.get_stat("moveSpeed"), 0.3, 1.0) if deep else float(SOFTLOCK_DOOR_S)
 		if sim.doors_open:
 			doors_since = t if doors_since < 0 else doors_since
-			if t - doors_since > SOFTLOCK_DOOR_S * CoreSim.TICKS_PER_SECOND:
+			if t - doors_since > door_s * CoreSim.TICKS_PER_SECOND:
 				return _result(r, c, sim, "softlock: open doors not reached in %d s" % SOFTLOCK_DOOR_S, worst, total / (t + 1))
 		else:
 			doors_since = -1
@@ -140,7 +175,7 @@ func run_case(r: int, recheck: bool = true) -> Dictionary:
 	res["slow_ticks"] = _slow
 	if worst > frame_budget_ms and recheck:
 		var first_slow: PackedInt32Array = _slow.duplicate()
-		var again := run_case(r, false)
+		var again := run_case(r, false, deep)
 		again["rechecked"] = true
 		if not again["ok"]:
 			return again
@@ -159,7 +194,7 @@ func _result(r: int, c: Dictionary, sim, error: String, worst: float, mean: floa
 	for it in c["items"]:
 		ids.append(it.id)
 	var res := {"run": r, "ok": error.is_empty(), "error": error, "seed": c["seed"], "items": ids,
-		"worst_ms": worst, "mean_ms": mean, "rooms": 0}
+		"worst_ms": worst, "mean_ms": mean, "rooms": 0, "floor": c.get("floor", -1)}
 	if sim != null:
 		res["freed"] = sim.defeated_total
 		res["max_projectiles"] = sim.max_live_projectiles

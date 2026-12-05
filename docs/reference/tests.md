@@ -21,7 +21,7 @@ while it runs (GDScript has no exceptions; a Logger counts errors).
 | `test_seed_regression` | **50 fixed seeds** give the layout and loot in `tests/golden/seeds.json`; loot independent of play; full simulation identical twice |
 | `test_smoke` | the game scene loads, the bot moves and fires, modules spawn projectiles |
 | `test_softlock` | the softlocks of the 10 000-case night run of 4 Dec 2026: a body pushed into a desk against a wall never ends up inside the wall, `resolve_circle` always gives a spot the body fits, knockback never pins an enemy out of reach, the enemy-in-a-wall invariant, and the **8 failing cases** replayed (today's rooms and the night run's rooms), below |
-| `test_fuzzer` | the **synergy fuzzer**, below |
+| `test_fuzzer` | the **synergy fuzzer**, below, and since v0.3 the **deep-floor fuzzer**: 24 cases on the game's own floors 1-20 (every band, its bosses and elite rooms, the scaling, the loop after the final boss) with the same failure checks |
 
 ## Synergy fuzzer
 
@@ -51,7 +51,7 @@ NaN, softlocks, runaway loops and escapes at full strength, and only catch gross
 regressions; they do not prove the 33 ms limit. GDExtension is the way out spec §11 allows if a
 real build gets close to the budget on the target laptop.
 
-Flags after `--`: `--fuzz-runs=N` (CI: 60), `--long` (10 000, spec §11), `--shard=k/n`,
+Flags after `--`: `--fuzz-runs=N` (CI: 60), `--deep-runs=N` (CI: 24; deep floors), `--long` (10 000, spec §11), `--shard=k/n`,
 `--fuzz-case=N` (replay one case: every case is a pure function of its index),
 `--frame-budget-ms=N` (default 33, below), `--balance`
 (colleagues freed per run per item, spec §11 test 4: a signal, not a gate),
@@ -85,3 +85,15 @@ in-repo runner instead (a deviation from the spec, so Mark decides: issue labell
 needs no editor plugin, no vendored third-party code to licence-check and keep compatible with
 Godot 4.7, and the fuzzer and goldens are plain scripts. The runner is about 100 lines
 (`tests/run_tests.gd`, `tests/lib/test_case.gd`). Moving to GUT later only changes the runner.
+
+### Deep floors (v0.3)
+
+Mark played to floor 19, so the fuzzer plays there too: `test_deep_floor_fuzzer` starts case `r`
+on floor `r % 20` with the case's items, the game's floor config and levels; one case in three
+starts in that floor's boss room, one in three in an elite room when the floor has one. Same
+checks as the room fuzzer, with two floor-mode changes: the "open doors not reached" clock restarts
+when a weapon is taken or a room entered (a treasure room is open from the start) and gives a slow
+build more time (20 s / move speed); making a new floor on the stairs tick is a loading step with
+its own budget (600 ms at the 33 ms tick budget, scaled with `--frame-budget-ms`). Its first run
+found a real softlock (the bot and the last enemy pushing against the lore terminal from both
+sides; the terminal now stands flush in the corner).

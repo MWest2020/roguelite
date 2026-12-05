@@ -22,6 +22,9 @@ var charm_index := -1
 var flee_index := -1
 ## Key a * 64 + b (both orders) -> reaction row.
 var reactions := {}
+## v0.3: per incoming status, the present statuses that react with it, in ascending order (the
+## order CoreSim.apply_status checks them in), so a hit checks two or three, not every status.
+var partners := {}
 
 
 static func load_default() -> StatusTable:
@@ -81,6 +84,13 @@ func add_reactions(rows: Array) -> void:
 			p["apply_index"] = index_of(p["apply"])
 		reactions[a * 64 + b] = entry
 		reactions[b * 64 + a] = entry
+	partners.clear()
+	for incoming in count():
+		var list := PackedInt32Array()
+		for present in count():
+			if present != incoming and reactions.has(present * 64 + incoming):
+				list.append(present)
+		partners[incoming] = list
 
 
 func index_of(status_id: String) -> int:
