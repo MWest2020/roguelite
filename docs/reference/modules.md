@@ -48,6 +48,9 @@ schema and the synergy fuzzer both read it. Tests: `tests/unit/test_pipeline.gd`
   summed, the largest radius) and go off once at the end of the projectile pass
   (`CoreSim.EXPLODE_CAP`), like the projectile merge at 600. At the 600 cap a **chain** jump lands
   as flat damage on its own target at once instead of trying to spawn.
+- v0.3: past **400 enemy hits in one tick**, further hits still deal their damage and pierce,
+  but skip their onHit modules (`CoreSim.HIT_MODULE_CAP`). Only a storm at the projectile cap
+  reaches it; the deep-floor fuzz's worst tick had 1174 hits.
 
 ## Folding
 
