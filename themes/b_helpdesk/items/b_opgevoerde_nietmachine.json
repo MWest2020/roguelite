@@ -20,5 +20,8 @@
       "mult": 1.1
     }
   },
-  "unlock": "achievement:exit_interview"
+  "unlock": "achievement:exit_interview",
+  "visual": {
+    "wear": "cape"
+  }
 }

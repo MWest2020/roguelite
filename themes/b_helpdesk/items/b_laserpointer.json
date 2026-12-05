@@ -33,7 +33,8 @@
       ],
       "orient": "velocity",
       "trail": null
-    }
+    },
+    "wear": "shades"
   },
   "unlock": "default"
 }

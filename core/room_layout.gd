@@ -70,6 +70,10 @@ var breakable := PackedByteArray()
 var screen_hp := {}
 ## Where screens broke (world units), for the debris the game draws.
 var broken: Array[Vector2] = []
+## v0.3: which computer each screen is (obstacle index -> kind index, the game picks the sprite;
+## FloorMap draws it), and the kind of each broken one (parallel to `broken`).
+var screen_kind := {}
+var broken_kinds: Array[int] = []
 
 const GONE := Rect2i(-4000, -4000, 1, 1)
 ## Screens: a monitor on a trolley (footprint in world units) and how many a room may hold.

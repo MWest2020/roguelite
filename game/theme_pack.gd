@@ -168,6 +168,16 @@ func floor_config(base: Dictionary = {}) -> Dictionary:
 	for key in ["token_rate", "invoice_hp", "invoice_cap", "scale"]:
 		if data.has(key):
 			cfg[key] = data[key]
+	# v0.3 computers: [weight, note kind, text count] for the Core; the sprite keys for the game.
+	var computers: Array = []
+	var sprites: Array = []
+	for k in data.get("computers", []):
+		var note := str(k.get("note", ""))
+		computers.append([float(k.get("weight", 1.0)), note, count_keys("NOTE_%s_" % note.to_upper()) if not note.is_empty() else 0])
+		sprites.append(str(k.get("sprite", "screen")))
+	if not computers.is_empty():
+		cfg["computers"] = computers
+		cfg["computer_sprites"] = sprites
 	var notes: Array = []
 	for n in data.get("notes", []):
 		notes.append([n[0], count_keys(str(n[1])), float(n[2])])

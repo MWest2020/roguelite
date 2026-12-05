@@ -133,8 +133,15 @@ var player_shield := 0
 const MAX_SHIELD := 6
 const PICKUP_REACH := 16.0
 const USE_REACH := 44.0
-const SCREEN_HP := 24.0
-const SCREEN_BLAST := 64.0
+## v0.3 (Mark: "I am still lacking on explosive computers"): computers break sooner (24 before),
+## burst wider and harder (64 units, 3x damage before), throw the enemies around them back, and
+## set off every other computer within CHAIN_REACH after CHAIN_TICKS: a chain reaction.
+const SCREEN_HP := 14.0
+const SCREEN_BLAST := 92.0
+const SCREEN_DAMAGE := 4.0
+const SCREEN_KNOCKBACK := 40.0
+const CHAIN_REACH := 170.0
+const CHAIN_TICKS := 9
 ## Weapons and the way up that appear when the boss falls wait this long, so a player standing on
 ## the spot does not take one unseen (or leave the floor) on the kill tick.
 const PICKUP_GRACE := 0.6
@@ -153,6 +160,8 @@ var ev_card := false
 const MAX_FAMILIARS := 12
 var familiars: Array = []
 var ev_zaps: Array = []
+## v0.3: aura familiars that went off this tick: [centre, radius].
+var ev_auras: Array = []
 var ev_blocked := 0
 var ev_card_boss := false
 var _floor_queued := false
@@ -182,6 +191,8 @@ var _start_item: ItemDef = null
 var ev_level_up: Array = []
 var ev_note: Array = []
 var ev_final := false
+## Computers set off by a burst: [tick, obstacle index], in the order they were set off.
+var _chain: Array = []
 
 ## Per-tick events for the renderer, cleared at the start of each tick.
 var ev_defeated: Array = []
@@ -323,18 +334,9 @@ func next_room() -> void:
 ## room. The weapons and passive items on offer leave out what the player already carries.
 func start_floor(index: int) -> void:
 	floor_index = index
-	var held_ids := {}
-	for it in held:
-		held_ids[it.id] = true
-	var weapons: Array[ItemDef] = []
-	var passives: Array[ItemDef] = []
-	for it in item_pool:
-		if held_ids.has(it.id):
-			continue
-		if "treasure" in it.pools:
-			weapons.append(it)
-		elif "chest" in it.pools:
-			passives.append(it)
+	var pools := floor_pools()
+	var weapons: Array[ItemDef] = pools[0]
+	var passives: Array[ItemDef] = pools[1]
 	var cfg := floor_cfg.duplicate()
 	cfg["wave_sizes"] = wave_sizes
 	cfg["room_templates"] = room_templates
@@ -352,6 +354,26 @@ func start_floor(index: int) -> void:
 	floor = FloorMap.generate(rng, index, cfg)
 	ev_floor = true
 	enter_room(floor.start_id(), -1)
+
+
+## The weapons and chest items a new floor may offer: [weapons, passives]. Items the player holds
+## are left out, except familiars (v0.3), which may come again until MAX_FAMILIARS are out.
+func floor_pools() -> Array:
+	var held_ids := {}
+	for it in held:
+		held_ids[it.id] = true
+	var weapons: Array[ItemDef] = []
+	var passives: Array[ItemDef] = []
+	for it in item_pool:
+		# v0.3 (Mark: "Can I have more than 1 familiar? (we should)"): a familiar you have can
+		# come again, up to MAX_FAMILIARS; other items only once.
+		if held_ids.has(it.id) and (it.familiar.is_empty() or familiars.size() >= MAX_FAMILIARS):
+			continue
+		if "treasure" in it.pools:
+			weapons.append(it)
+		elif "chest" in it.pools:
+			passives.append(it)
+	return [weapons, passives]
 
 
 ## v0.3: the band of floor `index` (floor_cfg "floors", cycling) and its scaling (floor_cfg
@@ -397,6 +419,7 @@ func enter_room(id: int, entry_door: int) -> void:
 	last_damage_tick = tick
 	_reset_followers()
 	ev_room = true
+	_chain.clear()
 	pickups = r.pickups
 	if not r.visited:
 		r.visited = true
@@ -578,6 +601,13 @@ func _update_familiars() -> void:
 		if kind == "guard":
 			var a := tick * 0.045 + k * TAU / maxf(n, 1)
 			f[1] = player_pos + Vector2(cos(a), sin(a) * 0.8) * 34.0
+		elif kind == "orbit":
+			# v0.3: close and fast around the player, the other way round from the guards.
+			var a := -tick * 0.09 + k * TAU / maxf(n, 1)
+			f[1] = player_pos + Vector2(cos(a), sin(a) * 0.8) * float(it.familiar.get("radius", 48.0))
+		elif kind == "aura":
+			# Hangs over the player's shoulder.
+			f[1] = f[1] + (player_pos + Vector2(-18.0 + 9.0 * (k % 4), -22.0) - f[1]) * 0.1
 		else:
 			# Shooters line up behind the player in a small arc.
 			var b := PI * 0.5 + (k - (n - 1) * 0.5) * 0.5
@@ -592,6 +622,28 @@ func _update_familiars() -> void:
 		f[2] -= DT
 		if f[2] > 0.0:
 			continue
+		if kind == "orbit":
+			# Bumps every enemy it touches: damage and a shove away from the player.
+			f[2] += float(it.familiar.get("interval", 0.25))
+			for e in enemies.count:
+				if enemies.alive[e] != 0 and (enemies.pos[e] as Vector2).distance_to(p) < enemies.radius[e] + 10.0:
+					var push: Vector2 = (enemies.pos[e] - player_pos).normalized() * 14.0
+					enemies.pos[e] = room.resolve_circle(enemies.pos[e] + push, enemies.radius[e], false)
+					grid_dirty = true
+					damage_enemy(e, _damage * mult, ProjectileManager.MAX_DEPTH)
+			continue
+		if kind == "aura":
+			f[2] += float(it.familiar.get("interval", 6.0))
+			var si := statuses.index_of(str(it.familiar.get("status", "")))
+			var reach := float(it.familiar.get("radius", 90.0))
+			var hit_any := false
+			for e in enemies.count:
+				if enemies.alive[e] != 0 and (enemies.pos[e] as Vector2).distance_to(p) <= reach:
+					apply_status(e, si, float(it.familiar.get("seconds", 2.0)), ProjectileManager.MAX_DEPTH)
+					hit_any = true
+			if hit_any:
+				ev_auras.append([p, reach])
+			continue
 		var t := enemies.nearest(p, 110.0 if kind == "guard" else 240.0)
 		if t < 0:
 			f[2] = 0.0
@@ -601,8 +653,14 @@ func _update_familiars() -> void:
 			ev_zaps.append([p, enemies.pos[t]])
 			damage_enemy(t, _damage * mult, ProjectileManager.MAX_DEPTH)
 		else:
+			# A shooter throws `burst` of the player's shots in a fan of `spread` degrees.
 			var to: Vector2 = enemies.pos[t] - p
-			spawn_projectile(p, to.normalized() if to.length_squared() > 0.0001 else Vector2.RIGHT, _damage * mult, 0, -1)
+			var dir := to.normalized() if to.length_squared() > 0.0001 else Vector2.RIGHT
+			var nb := clampi(int(it.familiar.get("burst", 1)), 1, 5)
+			var spread := deg_to_rad(float(it.familiar.get("spread", 0.0)))
+			for b in nb:
+				var a := 0.0 if nb == 1 else (b / float(nb - 1) - 0.5) * spread
+				spawn_projectile(p, dir.rotated(a), _damage * mult, 0, -1)
 
 
 ## The card button, on the press: the active item's effect. freeze_enemies: every enemy in the
@@ -705,9 +763,39 @@ func _hit_obstacle(k: int, dmg: float) -> void:
 	pickups = pickups.filter(func(o): return o.kind != "note" or o.obstacle != k)
 	_store_pickups()
 	room.broken.append(c)
+	room.broken_kinds.append(int(room.screen_kind.get(k, 0)))
 	ev_broken.append(c)
 	objects_version += 1
-	explode(c, SCREEN_BLAST, stats.get_stat("damage") * 3.0, ProjectileManager.MAX_DEPTH)
+	explode(c, SCREEN_BLAST, stats.get_stat("damage") * SCREEN_DAMAGE, ProjectileManager.MAX_DEPTH)
+	for e in enemies.count:
+		if enemies.alive[e] == 0:
+			continue
+		var away: Vector2 = enemies.pos[e] - c
+		var d := away.length()
+		if d < SCREEN_BLAST + enemies.radius[e] and d > 0.001:
+			enemies.pos[e] = room.resolve_circle(enemies.pos[e] + away / d * SCREEN_KNOCKBACK * (1.0 - d / (SCREEN_BLAST * 1.5)), enemies.radius[e], false)
+			enemies.stun[e] = maxf(enemies.stun[e], 0.35)
+	grid_dirty = true
+	# The chain: every other computer within reach goes off a moment later.
+	for j in room.breakable.size():
+		if room.breakable[j] != 0 and j != k and Vector2(room.obstacles[j].get_center()).distance_to(c) <= CHAIN_REACH:
+			var queued := false
+			for q in _chain:
+				if q[1] == j:
+					queued = true
+			if not queued:
+				_chain.append([tick + CHAIN_TICKS, j])
+
+
+## Sets off the computers whose chain moment has come (v0.3).
+func _update_chain() -> void:
+	if _chain.is_empty():
+		return
+	var due: Array = _chain.filter(func(q): return q[0] <= tick)
+	_chain = _chain.filter(func(q): return q[0] > tick)
+	for q in due:
+		if q[1] < room.breakable.size() and room.breakable[q[1]] != 0:
+			_hit_obstacle(q[1], SCREEN_HP)
 
 
 func _spawn_wave(w: int) -> void:
@@ -744,6 +832,7 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 	ev_card = false
 	ev_card_boss = false
 	ev_zaps.clear()
+	ev_auras.clear()
 	ev_blocked = 0
 	ev_fired = 0
 	ev_level_up.clear()
@@ -757,6 +846,7 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 		_update_pickups(use)
 	_use_card(card)
 	_fire()
+	_update_chain()
 	_update_familiars()
 	_update_enemies()
 	enemies.build_grid()

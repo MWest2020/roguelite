@@ -67,9 +67,10 @@ phases:
       - {item: "Token Spend: the invoice bills every second a colleague stays possessed, grows the final boss and is the run's score (answer to \"What is usage this month?\"; #41)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/42"}
       - {item: "Hidden notes: whiteboards, the pantry fridge and sticky notes with original IT-frustration jokes (drafted by agy, edited; the fridge line from the mail is not used: #38)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/42"}
       - {item: "Version 0.3 shown in the game and in the playtest tag", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/42"}
-      - {item: "Explosive computers: more computers per room, chain reactions, a real explosion", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.3-plan.md"}
-      - {item: "More than one familiar (up to 12), SNORKAST with a clear role", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.3-plan.md"}
-      - {item: "Wearables from items (layered sprites) and computers that hint at NSFW content as a wink", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.3-plan.md"}
+      - {item: "Explosive computers (Mark: \"still lacking\"): 2-6 per room in three kinds, quicker to break, a wider blast that throws enemies back, chain reactions, six burst frames by agy, sparks, flash, shake, scorch marks", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/43"}
+      - {item: "More than one familiar (up to 12): a familiar can come again from a chest; two new familiars (desk fan, debug duck); SNORKAST answered and given a clear role (the copier of your weapon: bursts of three)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/43"}
+      - {item: "Wearables from items as layered sprites (tie, coffee stain, sunglasses, party hat, cable, cape, medal, badge; art by agy)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/43"}
+      - {item: "A computer that hints at NSFW content as a wink: it minimises to a spreadsheet when you come near, an excuse in a bubble, a browser-history gag (nothing explicit)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/43"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"
@@ -113,7 +114,7 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "Versie 0.3: acht afdelingen met elk hun eigen vijanden, eindbaas, uitstraling en een hint bij binnenkomst, elite-kamers, een oergod als laatste baas en daarna een nieuw kwartaal. Je begint zwak en groeit per niveau; de factuur rechtsboven telt nu echt"
+  phase: "Versie 0.3: acht afdelingen met elk hun eigen vijanden, eindbaas, uitstraling en een hint bij binnenkomst, elite-kamers, een oergod als laatste baas en daarna een nieuw kwartaal. Je begint zwak en groeit per niveau, de factuur rechtsboven telt echt, computers ontploffen in kettingreacties, je kunt meerdere huisdieren hebben en je kleding verandert met je spullen"
   next:
-    - "Ontploffende computers met kettingreacties, meer huisdieren tegelijk, briefjes en kleding voor de hoofdpersoon"
-    - "Daarna de tijdvertrager en de vertical slice"
+    - "Daarna de tijdvertrager en Marks antwoorden op de open vragen"
+    - "Ik bouw de vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"

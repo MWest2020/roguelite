@@ -18,6 +18,15 @@ var _floating: Array = []
 var _tex := {}
 ## v0.3 notes: [Sprite2D, Pickup] (the lit sprite swaps in when the player can read it).
 var _notes: Array = []
+## v0.3 computers: the sprite key of each computer kind (floors.json `computers`), the suspicious
+## monitors on screen ([Sprite2D, obstacle index]), the ones that already minimised (room index x
+## 1000 + obstacle, for this run) and the positions that minimised this frame (main.gd shows the
+## owner's excuse in a bubble).
+var computer_sprites: Array = []
+var _sus: Array = []
+var _hidden := {}
+var sus_events: Array = []
+const SUS_REACH := 110.0
 
 
 func _t(key: String) -> Texture2D:
@@ -44,6 +53,7 @@ func _put(tex: Texture2D, foot: Vector2, lift := 0.0, flat := false) -> Sprite2D
 func invalidate() -> void:
 	_version = -1
 	_room = null
+	_hidden.clear()
 
 
 func refresh() -> void:
@@ -57,18 +67,33 @@ func refresh() -> void:
 	_sprites.clear()
 	_floating.clear()
 	_notes.clear()
+	_sus.clear()
 	_terminal = null
 	var room := sim.room
 	if room.terminal >= 0 and _t("terminal") != null:
 		var r := GameView.rect(Rect2(room.obstacles[room.terminal]))
 		_terminal = _put(_t("terminal"), Vector2(r.get_center().x, r.end.y + 2))
 	for k in room.breakable.size():
-		if room.breakable[k] != 0 and _t("screen") != null:
+		if room.breakable[k] == 0:
+			continue
+		var key := _computer_key(int(room.screen_kind.get(k, 0)))
+		if key == "sus" and _hidden.has(sim.room_index * 1000 + k):
+			key = "sus_hidden"
+		if _t(key) != null:
 			var r := GameView.rect(Rect2(room.obstacles[k]))
-			_put(_t("screen"), Vector2(r.get_center().x, r.end.y + 1))
-	for c in room.broken:
-		if _t("screen_broken") != null:
-			_put(_t("screen_broken"), GameView.to_screen(c) + Vector2(0, 5), 0.0, true)
+			var sp := _put(_t(key), Vector2(r.get_center().x, r.end.y + 1))
+			if key == "sus":
+				_sus.append([sp, k])
+	for i in room.broken.size():
+		var c: Vector2 = room.broken[i]
+		# v0.3: a scorch mark under the wreck of the computer that burst there.
+		if _t("scorch") != null:
+			_put(_t("scorch"), GameView.to_screen(c) + Vector2(0, 8), 0.0, true)
+		var bkey := _computer_key(room.broken_kinds[i] if i < room.broken_kinds.size() else 0) + "_broken"
+		if _t(bkey) == null:
+			bkey = "screen_broken"
+		if _t(bkey) != null:
+			_put(_t(bkey), GameView.to_screen(c) + Vector2(0, 5), 0.0, true)
 	for p in sim.pickups:
 		var at := GameView.to_screen(p.pos)
 		match p.kind:
@@ -112,9 +137,25 @@ func _item_icon(it: ItemDef) -> Texture2D:
 	return pack.texture(rel)
 
 
+func _computer_key(kind: int) -> String:
+	return str(computer_sprites[kind]) if kind >= 0 and kind < computer_sprites.size() else "screen"
+
+
 func _animate() -> void:
 	if sim == null:
 		return
+	# v0.3: a suspicious monitor minimises the moment the player comes near ("nothing to see").
+	sus_events.clear()
+	for s in _sus:
+		var sp: Sprite2D = s[0]
+		var k: int = s[1]
+		if not is_instance_valid(sp) or _hidden.has(sim.room_index * 1000 + k) or k >= sim.room.obstacles.size():
+			continue
+		var c := Vector2(sim.room.obstacles[k].get_center())
+		if c.distance_to(sim.player_pos) <= SUS_REACH and _t("sus_hidden") != null:
+			_hidden[sim.room_index * 1000 + k] = true
+			sp.texture = _t("sus_hidden")
+			sus_events.append(c)
 	# Pickups and offered weapons bob one pixel (visual only, on the tick).
 	for f in _floating:
 		var s: Sprite2D = f[0]
