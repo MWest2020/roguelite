@@ -9,11 +9,12 @@ const GAME := preload("res://game/main.gd")
 
 func test_theme_enemies_do_not_shoot() -> void:
 	var pack := ThemePack.open("b_helpdesk")
-	eq(pack.errors.size(), 0, "theme data has no errors: %s" % str(pack.errors))
+	var floors: Array = pack.floor_config()["floors"]
+	eq(pack.errors.size(), 0, "theme data (floors.json too) has no errors: %s" % str(pack.errors))
 	# v0.3: the first floor's enemies still do not shoot (Mark, 4 Dec 2026: "in het begin");
 	# the deeper floors' new types (the printer, the influencer, the consultant) have designed
 	# attacks of their own, and every boss attacks.
-	var first: Array = pack.floor_config()["floors"][0]["types"]
+	var first: Array = floors[0]["types"]
 	var defs: Array = []
 	for k in pack.enemy_defs().size():
 		var def: Dictionary = pack.enemy_defs()[k]
@@ -24,6 +25,7 @@ func test_theme_enemies_do_not_shoot() -> void:
 		if k in first:
 			eq(def.get("attacks", null), [], "first-floor enemy %s has no attacks" % def.get("id"))
 			defs.append(def)
+	check(not defs.is_empty(), "the first floor has enemy types")
 	for code in ["ATTACK01", "ATTACK02"]:
 		var s := CoreSim.new({"seed": code, "items": [] as Array[ItemDef], "enemy_defs": defs,
 			"wave_sizes": GAME.WAVES, "god_mode": true, "room_templates": pack.room_templates})

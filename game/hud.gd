@@ -36,6 +36,8 @@ var _intro_time := 0.0
 ## banner and the ending lines after the final boss.
 var _banner_title := ""
 var _banner_line := ""
+var _banner_lines := PackedStringArray()
+var _ending_lines: Array = []
 var _banner_time := 0.0
 var _note_title := ""
 var _note_text := ""
@@ -147,6 +149,7 @@ func reset_run() -> void:
 
 ## Drops the texts that were translated when they appeared (after a language switch).
 func clear_texts() -> void:
+	_ending_time = 0.0
 	_banner_time = 0.0
 	_note_time = 0.0
 	_level_time = 0.0
@@ -172,6 +175,7 @@ func say_texts() -> Array:
 func banner(title: String, line: String) -> void:
 	_banner_title = title
 	_banner_line = line
+	_banner_lines = _wrap_words(_small, SMALL_SIZE, line, 380.0)
 	_banner_time = 4.5
 
 
@@ -193,6 +197,9 @@ func level_up(title: String, line: String) -> void:
 func ending(lines: Array, bill: String) -> void:
 	_ending = lines
 	_ending_bill = bill
+	_ending_lines = []
+	for text in lines + [bill]:
+		_ending_lines.append(_wrap_words(_font, FONT_SIZE, text, 420.0))
 	_ending_time = ENDING_LINE * (lines.size() + 1)
 
 
@@ -203,6 +210,7 @@ func show_lore(text: String) -> void:
 
 func hide_lore() -> void:
 	_lore_time = 0.0
+	_note_time = 0.0
 
 
 func boss_intro(boss_name: String, line: String) -> void:
@@ -380,18 +388,18 @@ func _floor_ui() -> void:
 		_plated(_small, SMALL_SIZE, _intro_line, 114.0)
 	elif _banner_time > 0.0:
 		_plated(_font, FONT_SIZE, _banner_title, 92.0)
-		for k in _wrap_words(_small, SMALL_SIZE, _banner_line, 380.0).size():
-			_plated(_small, SMALL_SIZE, _wrap_words(_small, SMALL_SIZE, _banner_line, 380.0)[k], 106.0 + k * 9.0)
+		for k in _banner_lines.size():
+			_plated(_small, SMALL_SIZE, _banner_lines[k], 106.0 + k * 9.0)
 	if _note_time > 0.0 and _lore_time <= 0.0:
 		_panel(_note_title, _note_text, 206.0)
 	if _level_time > 0.0:
 		_plated(_font, FONT_SIZE, _level_title, 140.0)
 		_plated(_small, SMALL_SIZE, _level_line, 152.0)
 	if _ending_time > 0.0 and not _ending.is_empty():
-		var k := clampi(int((ENDING_LINE * (_ending.size() + 1) - _ending_time) / ENDING_LINE), 0, _ending.size())
-		var text: String = _ending[k] if k < _ending.size() else _ending_bill
-		for j in _wrap_words(_font, FONT_SIZE, text, 420.0).size():
-			_plated(_font, FONT_SIZE, _wrap_words(_font, FONT_SIZE, text, 420.0)[j], 80.0 + j * 18.0)
+		var k := clampi(int((ENDING_LINE * (_ending.size() + 1) - _ending_time) / ENDING_LINE), 0, _ending_lines.size() - 1)
+		var wrapped: PackedStringArray = _ending_lines[k]
+		for j in wrapped.size():
+			_plated(_font, FONT_SIZE, wrapped[j], 80.0 + j * 18.0)
 
 
 ## A speech bubble with its tail at `tip` (game pixels), clamped to the screen.
