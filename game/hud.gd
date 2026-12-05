@@ -63,6 +63,15 @@ var _barks: Array = []
 var _bark_last := {}
 var _bark_wait := 2.0
 const BARK_TIME := 2.8
+## v0.4 rivals (Mark's playtest of 5 Dec 2026: "role types die elkaar niet mogen en comments over
+## elkaar maken"): two roles that cannot stand each other (enemies.json `rivals`) and stand within
+## RIVAL_REACH units bicker: one says RIVAL_<A>_VS_<B>_k, the other answers RIVAL_<A>_VS_<B>_Rk a
+## moment later. Also right after they shove each other (CoreSim infighting). The reply waiting:
+## [enemy id, key, seconds].
+const RIVAL_REACH := 150.0
+const RIVAL_CHANCE := 0.5
+const REPLY_DELAY := 1.2
+var _reply: Array = []
 var _items_text := ""
 var _seed_text := ""
 var _toast_text := ""
@@ -152,6 +161,7 @@ func reset_run() -> void:
 	_intro_time = 0.0
 	_barks.clear()
 	_free_bubbles.clear()
+	_reply = []
 	_bark_wait = 2.0
 
 
@@ -237,11 +247,24 @@ func _update_barks(dt: float) -> void:
 		if b[2] > 0.0 and sim.enemies.slot_of(b[0]) >= 0:
 			keep.append(b)
 	_barks = keep
-	_bark_wait -= dt
-	if _bark_wait > 0.0 or sim.enemies.alive_count() == 0 or pack == null:
+	if pack == null:
 		return
 	var rng := sim.rng.visual
+	if not _reply.is_empty():
+		_reply[2] -= dt
+		if _reply[2] <= 0.0:
+			if sim.enemies.slot_of(_reply[0]) >= 0:
+				_barks.append([_reply[0], _reply[1], BARK_TIME])
+			_reply = []
+	for ev in sim.ev_infights:
+		if _reply.is_empty():
+			_rival_exchange(sim.enemies.slot_of(ev[3]), sim.enemies.slot_of(ev[4]), rng)
+	_bark_wait -= dt
+	if _bark_wait > 0.0 or sim.enemies.alive_count() == 0:
+		return
 	_bark_wait = rng.randf_range(3.0, 6.0)
+	if _reply.is_empty() and rng.randf() < RIVAL_CHANCE and _rival_nearby(rng):
+		return
 	var live := []
 	for e in sim.enemies.count:
 		if sim.enemies.alive[e] != 0:
@@ -259,6 +282,45 @@ func _update_barks(dt: float) -> void:
 		_bark_last[prefix] = k
 		# The key, translated when drawn (the language can change while a bubble is up).
 		_barks.append([sim.enemies.id[e], "%s%d" % [prefix, k], BARK_TIME])
+
+
+## Starts an exchange between the first pair of live rivals within RIVAL_REACH (slot order).
+func _rival_nearby(rng: RandomNumberGenerator) -> bool:
+	var en := sim.enemies
+	var defs := pack.enemy_defs()
+	for a in en.count:
+		if en.alive[a] == 0:
+			continue
+		var rivals: Array = defs[en.type[a]].get("rivals", [])
+		if rivals.is_empty():
+			continue
+		for b in range(a + 1, en.count):
+			if en.alive[b] != 0 and str(defs[en.type[b]].get("id", "")) in rivals \
+					and (en.pos[a] as Vector2).distance_to(en.pos[b]) <= RIVAL_REACH:
+				return _rival_exchange(a, b, rng)
+	return false
+
+
+## Enemy slot `a` opens about slot `b` (or the other way round, drawn), and `b` answers later.
+func _rival_exchange(a: int, b: int, rng: RandomNumberGenerator) -> bool:
+	if a < 0 or b < 0:
+		return false
+	if rng.randf() < 0.5:
+		var t := a
+		a = b
+		b = t
+	var defs := pack.enemy_defs()
+	var prefix := "RIVAL_%s_VS_%s_" % [str(defs[sim.enemies.type[a]].get("id", "")).to_upper(), str(defs[sim.enemies.type[b]].get("id", "")).to_upper()]
+	var n := pack.count_keys(prefix)
+	if n == 0:
+		return false
+	var k := rng.randi_range(0, n - 1)
+	if n > 1 and k == _bark_last.get(prefix, -1):
+		k = (k + 1) % n
+	_bark_last[prefix] = k
+	_barks.append([sim.enemies.id[a], "%s%d" % [prefix, k], BARK_TIME])
+	_reply = [sim.enemies.id[b], "%sR%d" % [prefix, k], REPLY_DELAY]
+	return true
 
 
 func update_hud(dt: float, item_names: PackedStringArray) -> void:

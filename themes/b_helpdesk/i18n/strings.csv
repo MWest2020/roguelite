@@ -553,3 +553,263 @@ ITEM_B_BUREAUVENTILATOR_NAME,Desk Fan,Bureauventilator
 ITEM_B_BUREAUVENTILATOR_FLAVOR,"Spins around you on its own. Turns every summer argument about the air conditioning into a tactical advantage.","Draait vanzelf om je heen. Elke zomerse ruzie over de airco wordt een tactisch voordeel."
 ITEM_B_DEBUG_EEND_NAME,Debug Duck,Debug-eend
 ITEM_B_DEBUG_EEND_FLAVOR,"It just listens. Colleagues near it start explaining their problem out loud, realise it's each other, and sort it out.","Hij luistert alleen. Collega's in de buurt leggen hun probleem hardop uit, snappen dat het elkaar is en gaan het uitpraten."
+DEPT_UPPER,The Upper Floors,De Bovenste Verdieping
+DEPT_ROOF,The Roof,Het Dak
+DEPT_STRATO,The Stratosphere Office,Het Stratosfeerkantoor
+DEPT_ORBIT,The Orbit,De Baan
+DEPT_DEEP,Deep Space,De Diepe Ruimte
+DEPT_CONCLAVE,The Congregation,De Samenkomst
+QUARTER_2,Quarter 2 — The Ascent,Kwartaal 2 — Naar Boven
+OVERTIME_BANNER,Overtime %d — After Hours,Overwerk %d — Na Vijf Uur
+ENEMY_DE_DEVELOPER,The Developer,De Developer
+BESTIARY_DE_DEVELOPER,"A hooded coder wedged behind oversized headphones and a glowing laptop, sustained purely by chilled energy cans. Even with a buzzing earpiece, they insist every catastrophe works fine locally and refuse to give an estimate.","Een vermoeide developer in hoodie met koptelefoon en laptop, draaiend op ijskoude energiedrankjes. Zelfs met een zoemend oortje zweren ze dat elke storing lokaal prima werkt en weigeren ze een planning af te geven."
+BARK_DE_DEVELOPER_0,Runs fine on localhost. Your problem now.,Lokaal doet alles het. Succes ermee.
+BARK_DE_DEVELOPER_1,This fight could have been an email.,Dit gevecht had een mailtje kunnen zijn.
+BARK_DE_DEVELOPER_2,Estimate? Somewhere between an hour and May.,Schatting? Tussen een uur en volgend jaar.
+BARK_DE_DEVELOPER_3,Headphones on means do not approach.,Koptelefoon op betekent: niet aanspreken.
+BARK_DE_DEVELOPER_4,Don't deploy on Friday! Unless I'm aiming.,Nooit op vrijdag live! Tenzij ik gooi.
+BARK_DE_DEVELOPER_5,"Hold on, my energy drink hasn't kicked in.","Wacht, mijn derde blikje moet nog inwerken."
+BARK_DE_DEVELOPER_6,Who turned the lights on?! My eyes!,Wie zette het licht aan?! Ik zit in dark mode!
+BARK_DE_DEVELOPER_7,You broke my focus. That costs four hours.,Je stoort mijn focus. Dat kost vier uur.
+BARK_DE_DEVELOPER_8,I'll fix it right after this quick refactor.,"Ik los het op, eerst even alles herschrijven."
+BARK_DE_DEVELOPER_9,"No, adding three devs won't make it faster.","Nee, extra mensen maken dit niet sneller."
+BARK_DE_DEVELOPER_10,My build just passed. Don't breathe near it.,Mijn code draait net. Niet eens ademen.
+BARK_DE_DEVELOPER_11,Can we skip the meeting and ship the bug?,Mogen we niet gewoon bouwen zonder overleg?
+BARK_DE_DEVELOPER_12,Another stand-up? My laptop is crying.,Weer een overleg? Mijn code huilt.
+BARK_DE_DEVELOPER_13,Rebooting my brain with a fourth energy can.,Even mijn brein herstarten met blikje vier.
+BARK_DE_DEVELOPER_14,"Earpiece hums? Great, noise cancelling on.","Oortje zoemt? Mooi, ik zet mijn muziek harder."
+ENEMY_DE_ACCOUNTMANAGER,The Account Manager,De Accountmanager
+BESTIARY_DE_ACCOUNTMANAGER,"Dressed in a suit shiny enough to bounce laser pointers, this tireless deal-closer flashes double thumbs-up while selling imaginary features. Boosted by the earpiece, every handshake comes with three impossible promises.",In een pak dat glimt als een nieuwe leasebak strooit deze overijverige verkoper met dubbele duimpjes en functies die nog niet bestaan. Met zoemend oortje vliegen de beloftes eruit nog voor iemand bezwaar maakt.
+BARK_DE_ACCOUNTMANAGER_0,Double thumbs-up! We'll build it by Friday!,Dubbel duimpje! Vrijdag staat het live!
+BARK_DE_ACCOUNTMANAGER_1,Does it exist yet? Minor detail! Sign here!,Bestaat het al? Detail! Teken hier maar!
+BARK_DE_ACCOUNTMANAGER_2,Pure synergy! Let's shake on the impossible!,Pure synergie! We geven er een klap op!
+BARK_DE_ACCOUNTMANAGER_3,I already sold the client teleportation!,Ik heb de klant al teleporteren beloofd!
+BARK_DE_ACCOUNTMANAGER_4,"Don't say no, say 'future roadmap'!","Zeg geen nee, zeg 'mooie vervolgfase'!"
+BARK_DE_ACCOUNTMANAGER_5,My suit shines brighter than my promises!,Mijn pak glimt harder dan mijn beloftes!
+BARK_DE_ACCOUNTMANAGER_6,Every hallway is a fresh sales funnel!,Elke gang is een verse kans om te scoren!
+BARK_DE_ACCOUNTMANAGER_7,"Win-win! You surrender, I hit my target!","Win-win! Jij stopt, ik haal mijn bonus!"
+BARK_DE_ACCOUNTMANAGER_8,Can we add space lasers before the demo?,Kunnen er nog lasers bij voor de demo?
+BARK_DE_ACCOUNTMANAGER_9,Client wants it purple and flying. Easy!,Klant wil het paars en vliegend. Komt goed!
+BARK_DE_ACCOUNTMANAGER_10,Let's take this offline over a fancy lunch!,We ontzorgen je compleet! Lunch op de zaak!
+BARK_DE_ACCOUNTMANAGER_11,I promised zero bugs. How hard can it be?,Ik beloofde nul storingen. Hoe lastig is dat?
+BARK_DE_ACCOUNTMANAGER_12,My target's at 99%—just sign my clipboard!,Nog één handtekening voor mijn kwartaalbonus!
+BARK_DE_ACCOUNTMANAGER_13,No feature? We'll call it minimalist design!,Geen functie? Dan noemen we het minimalistisch!
+BARK_DE_ACCOUNTMANAGER_14,The earpiece pitched me a great commission!,Dat oortje bood een topprovisie! Ik ben om!
+ENEMY_DE_JURIST,The Lawyer,De Jurist
+BESTIARY_DE_JURIST,"Peering sternly over reading glasses and a binder thick enough to dent carpet, this corporate counsel spots liability in every breath. Possessed by C.T.H.U.L.H.U., they bury every rescue attempt under airtight disclaimers.","Streng loerend over een leesbril en een ordner dik genoeg om de vloer te deuken, ziet deze bedrijfsjurist overal aansprakelijkheid. Bezeten door C.T.H.U.L.H.U. smoort elke tik in waterdichte kleine lettertjes."
+BARK_DE_JURIST_0,Objection! That throw lacked written notice.,Bezwaar! Die worp was niet schriftelijk.
+BARK_DE_JURIST_1,For the record: this is not legal advice.,Voor de goede orde: geen juridisch advies.
+BARK_DE_JURIST_2,Did you read page 412 of the terms?,Heb je pagina 412 van de voorwaarden gelezen?
+BARK_DE_JURIST_3,All liability for this bonk is excluded.,Alle aansprakelijkheid is uitgesloten.
+BARK_DE_JURIST_4,Sign this NDA before you dodge again.,Teken deze geheimhouding voor je bukt.
+BARK_DE_JURIST_5,See clause 14b: escaping voids warranty.,Zie artikel 14 lid b: vluchten mag niet.
+BARK_DE_JURIST_6,My binder weighs more than your case.,Mijn ordner weegt zwaarder dan jouw zaak.
+BARK_DE_JURIST_7,I am chasing you strictly without prejudice.,Ik jaag op je onder voorbehoud van rechten.
+BARK_DE_JURIST_8,You clicked Accept. Your soul is licensed.,Je klikte Akkoord. Lees de kleine lettertjes!
+BARK_DE_JURIST_9,Cease and desist! Especially the unplugging.,Per direct staken! Vooral dat uitpluggen.
+BARK_DE_JURIST_10,"That headset breaches section nine, sub four.","Dat snoer schendt artikel negen, lid vier."
+BARK_DE_JURIST_11,Disclaimer: results of ducking may vary.,Disclaimer: uitwijken is op eigen risico.
+BARK_DE_JURIST_12,We reserve the right to change these rules.,Wij behouden ons het recht op wijziging voor.
+BARK_DE_JURIST_13,Read the footnote! Use a magnifying glass!,Lees de voetnoot! Pak er maar een loep bij!
+BARK_DE_JURIST_14,The earpiece terms were binding on install.,De oortjesvoorwaarden golden bij aanraking.
+ENEMY_GREAT_MEETING,The Endless Meeting,De Eeuwige Vergadering
+BOSS_INTRO_GREAT_MEETING,THE ENDLESS MEETING — 'Just One Quick Last Point',DE EEUWIGE VERGADERING — 'Nog Eén Kort Laatste Punt'
+BESTIARY_GREAT_MEETING,"An elder entity born from a weekly sync that never adjourned. Six swivel chairs fuse into a hovering conference table whose wood grain blinks with ancient eyes, speaking through a speakerphone while cable tentacles trail below.","Een oerwezen gegroeid uit een weekoverleg dat nooit werd gesloten. Zes bureaustoelen vergroeiden met een zwevende vergadertafel vol ogen in de houtnerf, sprekend door een tafeltelefoon boven kluwens kabeltentakels."
+BOSS_HINT_GREAT_MEETING_0,"A conference table floats ahead, humming with muffled speakerphone static.",Verderop zweeft mahoniehout; uit een tafeltelefoon klinkt eeuwige ruis.
+BOSS_HINT_GREAT_MEETING_1,Someone opened Any Other Business three millennia ago and never stopped.,Iemand begon drie millennia geleden aan de rondvraag en praat nog steeds.
+BOSS_HINT_GREAT_MEETING_2,Six fused chairs orbit a carafe of lukewarm water from an ancient quarter.,Zes vergroeide stoelen cirkelen om een kan lauw water uit een ver verleden.
+BARK_GREAT_MEETING_0,Can everyone in the void hear me clearly?,Hoort iedereen in de leegte mij goed?
+BARK_GREAT_MEETING_1,Motion to adjourn: denied for all eternity.,Voorstel tot sluiten: voor eeuwig afgewezen.
+BARK_GREAT_MEETING_2,We will circle back in ten thousand years.,We komen hier over tienduizend jaar op terug.
+BARK_GREAT_MEETING_3,Item four million: still on the agenda.,Agendapunt vier miljoen: nog niet besproken.
+BARK_GREAT_MEETING_4,You are echoing across three dimensions.,Je stem galmt door drie dimensies. Even muten.
+BARK_GREAT_MEETING_5,Who left their cosmic mic unmuted again?,Wie vergat zijn kosmische microfoon te dempen?
+BARK_GREAT_MEETING_6,Take a seat. The chairs grow around you.,Ga zitten. De stoelen groeien vanzelf vast.
+BARK_GREAT_MEETING_7,Any other business? There is ALWAYS more.,Nog voor de rondvraag? Er is ALTIJD meer.
+BARK_GREAT_MEETING_8,Let us align before the stars burn out.,Laten we dit afstemmen voor de sterren doven.
+BARK_GREAT_MEETING_9,The wood grain watches. Please keep nodding.,De houtnerf kijkt mee. Blijf rustig knikken.
+BARK_GREAT_MEETING_10,This sync has outlived four civilisations.,Dit overleg overleefde al vier beschavingen.
+BARK_GREAT_MEETING_11,Just five more minutes. Forever and ever.,Vijf minuutjes uitloop. Tot in de eeuwigheid.
+BARK_GREAT_MEETING_12,Please share your screen with the abyss.,Deel je scherm maar even met de afgrond.
+BARK_GREAT_MEETING_13,No one leaves until we reach consensus.,Niemand gaat weg voor er draagvlak is.
+BARK_GREAT_MEETING_14,Your objection is noted in dust and ash.,Je bezwaar is genotuleerd in sterrenstof.
+ENEMY_GREAT_DEEPSEA,The Deep-Sea Director,De Diepzeedirecteur
+BOSS_INTRO_GREAT_DEEPSEA,THE DEEP-SEA DIRECTOR — 'Crushing Margins Since The Abyss',DE DIEPZEEDIRECTEUR — 'Druk Vanaf De Zeebodem'
+BESTIARY_GREAT_DEEPSEA,"An ancient executive risen from the lightless trench between the stars, wearing a damp pinstripe suit and carrying a barnacled briefcase. Beneath a glowing lure and three cold eyes, a tentacle beard murmurs of pressure and yield.","Een oeroude bestuurder uit de donkere trog tussen de sterren, in een vochtig krijtstreeppak met een aktekoffer vol zeepokken. Onder een gloeiende loklamp en drie koude ogen prevelt een tentakelbaard over druk en rendement."
+BOSS_HINT_GREAT_DEEPSEA_0,Cold cosmic brine drips from the ceiling; a faint lamp sways in the dark.,Koud zeewater druppelt in de leegte; in het donker wiegt een lichtpuntje.
+BOSS_HINT_GREAT_DEEPSEA_1,Barnacles cling to the doorframe while a deep voice weighs your margins.,Op het kozijn groeien zeepokken; een diepe stem bespreekt de kwartaalwinst.
+BOSS_HINT_GREAT_DEEPSEA_2,The pressure rises until your ears pop—someone ahead loves the bottom line.,De druk loopt op tot je oren ploppen—verderop kijkt iemand naar de bodem.
+BARK_GREAT_DEEPSEA_0,Stare into my lure. Behold the Q4 forecast.,Kijk in mijn lichtje. Zie de kwartaalcijfers.
+BARK_GREAT_DEEPSEA_1,Margins only shine under crushing pressure.,Winst glanst pas onder verpletterende druk.
+BARK_GREAT_DEEPSEA_2,Our bottom line rests ten fathoms below.,Onze winstgrens ligt tien kilometer diep.
+BARK_GREAT_DEEPSEA_3,"Three eyes, and all three audit your yield.","Drie ogen, en alle drie bewaken het rendement."
+BARK_GREAT_DEEPSEA_4,Drift closer to the light. It is a bonus.,Zwem naar het lichtje. Het is een bonus.
+BARK_GREAT_DEEPSEA_5,Barnacles are merely long-term stakeholders.,Zeepokken zijn gewoon langetermijnklanten.
+BARK_GREAT_DEEPSEA_6,"Down here, pressure turns interns into profit.",Hier beneden perst de druk winst uit alles.
+BARK_GREAT_DEEPSEA_7,Your little headset cannot survive this depth.,Jouw dunne snoertje knapt op deze diepte.
+BARK_GREAT_DEEPSEA_8,We scaled down to the ocean floor—and stayed.,We doken diep in de cijfers en bleven er wonen.
+BARK_GREAT_DEEPSEA_9,This pinstripe suit has weathered six eons.,Dit krijtstreeppak doorstond zes tijdperken.
+BARK_GREAT_DEEPSEA_10,My briefcase holds treaties written in kelp.,Mijn koffer bevat contracten in zeewier.
+BARK_GREAT_DEEPSEA_11,Sinking is just aggressive downward growth.,Zinken is gewoon omgekeerde kwartaalgroei.
+BARK_GREAT_DEEPSEA_12,Breathe less. Output more. That is the deep.,"Minder zuurstof, meer omzet. Dat is de trog."
+BARK_GREAT_DEEPSEA_13,Even the void obeys a quarterly balance sheet.,Zelfs de leegte gehoorzaamt de jaarrekening.
+BARK_GREAT_DEEPSEA_14,Come aboard the merger. The water is black.,Teken de fusie. Het water is heerlijk zwart.
+ENEMY_GREAT_DEADLINE,The Deadline,De Deadline
+BOSS_INTRO_GREAT_DEADLINE,THE DEADLINE — 'This Was Due Yesterday',DE DEADLINE — 'Dit Had Gisteren Af Gemoeten'
+BESTIARY_GREAT_DEADLINE,"Time pressure given cosmic form: a drifting jellyfish whose pulsing bell is a vast office wall clock. Trailing venomous lanyard tentacles through clouds of torn calendar pages, it turns every second into an overdue emergency.",Tijdsdruk in kosmische gedaante: een zwevende kwal met een kolossale kantoorklok als scherm. Tussen wolken losse agendablaadjes slingeren keycord-tentakels rond en wordt elke seconde een gemiste oplevering.
+BOSS_HINT_GREAT_DEADLINE_0,A giant wall clock ticks through the vacuum as torn calendar pages drift by.,Een reusachtige wandklok tikt in de leegte terwijl agendablaadjes dwarrelen.
+BOSS_HINT_GREAT_DEADLINE_1,Your watch speeds up to 16:59 and refuses to budge; lanyards sway ahead.,Je horloge springt op 16:59 en blijft hangen; verderop zwaaien keycords.
+BOSS_HINT_GREAT_DEADLINE_2,Every overdue task in history hums together behind the next airlock.,Elke gemiste oplevering uit de geschiedenis zoemt achter de volgende sluis.
+BARK_GREAT_DEADLINE_0,TICK. TOCK. YOU WERE LATE THREE EONS AGO.,TIK. TAK. JE WAS DRIE TIJDPERKEN TE LAAT.
+BARK_GREAT_DEADLINE_1,Your extension request has been dissolved.,Je verzoek om uitstel is verdampt in de tijd.
+BARK_GREAT_DEADLINE_2,I am always five minutes closer than planned.,Ik ben altijd vijf minuten eerder dan gedacht.
+BARK_GREAT_DEADLINE_3,Every lanyard stings with an overdue task.,Elke keycord prikt met een achterstallige taak.
+BARK_GREAT_DEADLINE_4,Calendar pages fall like cosmic snow.,Agendablaadjes dwarrelen als kosmische sneeuw.
+BARK_GREAT_DEADLINE_5,Friday at five is not an hour. It is ME.,Vrijdag vijf uur is geen tijdstip. Ik BEN het.
+BARK_GREAT_DEADLINE_6,You cannot reschedule the heat death of Q3.,Het einde van Q3 valt niet te verzetten.
+BARK_GREAT_DEADLINE_7,One minute left. One minute left forever.,Nog één minuut. Voor eeuwig nog één minuut.
+BARK_GREAT_DEADLINE_8,Time does not heal. Time escalates.,Tijd heelt geen wonden. Tijd escaleert.
+BARK_GREAT_DEADLINE_9,Stop dodging! The client is watching the clock.,Stop met bukken! De klant kijkt op de klok.
+BARK_GREAT_DEADLINE_10,My hands sweep faster when you look away.,Mijn wijzers rennen zodra je even wegkijkt.
+BARK_GREAT_DEADLINE_11,Tomorrow already passed while you blinked.,Morgen vloog al voorbij toen je knipperde.
+BARK_GREAT_DEADLINE_12,No buffer! No mercy! Only the final chime!,Geen speling! Geen marge! Alleen de bel!
+BARK_GREAT_DEADLINE_13,Every snoozed alarm feeds my cosmic bell.,Elke weggedrukte wekker voedt mijn uurwerk.
+BARK_GREAT_DEADLINE_14,Delivered on time? A myth from a younger star.,Op tijd opgeleverd? Een fabel uit de oertijd.
+BOSS_HINT_CONCLAVE_0,"A floating table, a swaying lure and a giant clock await at space's edge.","Een zwevende tafel, een loklamp en een reuzenklok wachten aan de rand."
+BOSS_HINT_CONCLAVE_1,Three ancient voices call the roll—and your helpdesk badge is item one.,"Drie oeroude stemmen openen de vergadering, met jouw helpdeskpas op één."
+BOSS_HINT_CONCLAVE_2,The eternal congregation has quorum. Pull the plug on eternity itself.,De eeuwige samenkomst is voltallig. Tijd om de eeuwigheid af te sluiten.
+ELITE_CONGREGATION_NAME,Cosmic Steering Group,Kosmische Stuurgroep
+ELITE_CONGREGATION_SUB,"Two Greats share one agenda, and you are the main item.","Twee Ouden op één agenda, en jij bent het hoofdpunt."
+ELITE_CONCLAVE_NAME,The Quiet Conclave,Het Vooroverleg
+ELITE_CONCLAVE_SUB,Three Greats murmur at a lectern. No fighting during minutes.,Drie Ouden mompelen zacht. Tijdens de notulen is het rustig.
+NOTE_CONGREGATION_0,"AGENDA ITEM 1 — Opening of Eon 4,112. Quorum confirmed: Table, Trench and Clock present. Motion to adjourn rejected 3-0, same as the previous nine million times.","AGENDAPUNT 1 — Opening tijdperk 4.112. Tafel, Trog en Klok zijn voltallig. Voorstel om ooit af te sluiten verworpen met 3 tegen 0, net als de vorige negen miljoen keer."
+NOTE_CONGREGATION_1,"PILOT REPORT — Our small downstairs trial, codename C.T.H.U.L.H.U., successfully converted 312 office workers via teal earpieces. Budget stayed nicely under two comets.","PROEFPROJECT — Onze kleine pilot beneden, codenaam C.T.H.U.L.H.U., voorzag 312 kantoormedewerkers van cyaan oortjes. De kosten bleven keurig onder de begroting van twee kometen."
+NOTE_CONGREGATION_2,BIOLOGY NOTE — Reminder for new minute-takers: one earthly company quarter equals a single heartbeat of the Congregation. Please stop scheduling lunch between heartbeats.,HUISHOUDELIJKE MEDEDELING — Ter herinnering: één aards bedrijfskwartaal is gelijk aan één hartslag van de Samenkomst. Graag geen lunch meer plannen tussen twee hartslagen in.
+NOTE_CONGREGATION_3,INCIDENT LOG — Pilot C.T.H.U.L.H.U. went offline at 16:58 after one technician pulled its cord. Remarkable audacity. We have spun up B.U.D.D.Y. 2.0 while we review the warranty.,INCIDENT — Pilot C.T.H.U.L.H.U. viel om 16:58 uit omdat één helpdesker de stekker trok. Brutaal. We startten vast M.A.A.T.J.E. 2.0 op terwijl Juridische Zaken de garantie nakijkt.
+NOTE_CONGREGATION_4,"FINANCE — The Deep-Sea Director notes that earthly invoice spend feeds our pulse nicely. However, one helpdesk clerk keeps clearing rooms too quickly. Mildly irritating.",FINANCIËN — De Diepzeedirecteur merkt op dat het aardse verbruik onze hartslag goed voedt. Alleen ruimt één helpdesker de kamers steeds te vlot op. Lichtelijk hinderlijk.
+NOTE_CONGREGATION_5,"HR UPDATE — Several orbital colleagues have grown fins, extra eyes and small tentacles. Staff survey confirms 94% still care mostly about whether the coffee machine works.","PERSONEELSZAKEN — Collega's in de baan krijgen vinnen, extra ogen en tentakels. Uit het onderzoek blijkt dat 94% vooral wil weten of de koffieautomaat het straks weer doet."
+NOTE_CONGREGATION_6,ACTION POINT #7 — Stop the wired-headset technician before they reach the roof. Update: they reached the roof. Update 2: they are now in orbit. Please add stairs to the risk log.,ACTIEPUNT 7 — Hou de helpdesker met snoerheadset tegen voor het dak. Update: ze zijn op het dak. Update 2: ze zitten in de ruimte. Graag de trap opnemen in het risicologboek.
+NOTE_CONGREGATION_7,"MINUTES (HEARTBEAT 88,402) — The Deadline proposed pulling the pilot's go-live back by three centuries. The Endless Meeting countered with a sub-committee to discuss calendar fonts.",NOTULEN (HARTSLAG 88.402) — De Deadline stelde voor de proef drie eeuwen naar voren te halen. De Eeuwige Vergadering richtte direct een werkgroep op om het lettertype te kiezen.
+NOTE_CONGREGATION_8,FACILITIES — Zero gravity on floor eleven caused forty staplers and three binders to drift into deep space. We declare them 'distributed assets' and move to the next point.,FACILITAIR — Door gewichtloosheid op vloer elf dreven veertig nietmachines de ruimte in. We boeken ze af als 'gedecentraliseerde voorraad' en gaan door naar het volgende punt.
+NOTE_CONGREGATION_9,"ANY OTHER BUSINESS — If the helpdesk technician actually enters the Congregation Hall, do not panic. Offer them a seat, deny their overtime claim and refuse to adjourn.","RONDVRAAG — Mocht die ene helpdesker echt de Samenkomst binnenlopen: geen paniek. Bied een stoel aan, wijs alle overuren af en sluit onder geen beding de vergadering."
+CONGREGATION_BUBBLE_0,Seconding the minutes from three eons ago...,Akkoord met de notulen van drie eeuwen terug...
+CONGREGATION_BUBBLE_1,Did anyone order cosmic biscuits for this?,Heeft iemand kosmische koekjes geregeld?
+CONGREGATION_BUBBLE_2,Our pilot AI was so polite until 16:58...,Onze proef-AI was zo beleefd tot 16:58...
+CONGREGATION_BUBBLE_3,"Shh, the helpdesk clerk is reading our notes.","Sst, die helpdesker leest onze agenda mee."
+CONGREGATION_BUBBLE_4,"One quarter, one heartbeat... steady margins.","Eén kwartaal, één hartslag... mooie cijfers."
+CONGREGATION_BUBBLE_5,Motion to extend the break by two millennia.,Voorstel om de pauze twee millennia te rekken.
+CONGREGATION_BUBBLE_6,Who approved that wired headset exemption?,Wie gaf ooit ontheffing voor die snoerheadset?
+CONGREGATION_BUBBLE_7,We never fight during the reading of minutes.,Tijdens het voorlezen vechten we niet.
+CONGREGATION_BUBBLE_8,Please pass the lukewarm nebula water...,Geef die kan lauw nevelwater even door...
+CONGREGATION_BUBBLE_9,"When we finish item eight, we revisit item one.",Na punt acht beginnen we weer bij punt één.
+END_Q2_0,"With one final bonk, the speakerphone clicks off, the giant clock halts at 17:00, and the barnacled briefcase snaps shut. For the first time in ten million years, the eternal Congregation adjourns.","Met één laatste tik klikt de tafeltelefoon uit, stopt de reuzenklok op 17:00 en klapt de zeepokkenkoffer dicht. Voor het eerst in tien miljoen jaar sluit de eeuwige Samenkomst de vergadering."
+END_Q2_1,"You drift peacefully at the edge of space, your ancient wired headset still humming softly in the quiet stars. Far below, the office tower gleams—lights flickering back to normal floor by floor.","Je zweeft rustig aan de rand van de ruimte, met je oude snoerheadset heelhuids op je hoofd. Ver beneden glinstert de kantoortoren terwijl de lampen verdieping voor verdieping weer normaal worden."
+END_Q2_2,A tiny slip floats past your visor: 'Commuting from deep space is not billable travel time. Still want to log extra hours? The endless overtime airlock stands open whenever you are ready.',Een briefje zweeft langs je vizier: 'Terugreizen uit de diepe ruimte telt niet als reistijd. Toch nog zin om extra uren te schrijven? De deur naar eindeloos overwerk staat gewoon voor je open.'
+RIVAL_DE_PROJECTMANAGER_VS_DE_SCRUM_MASTER_0,Where is my fixed launch date?!,Waar blijft mijn vaste opleverdatum?!
+RIVAL_DE_PROJECTMANAGER_VS_DE_SCRUM_MASTER_R0,Fixed dates are anti-agile! Make a sticky note.,Vaste datums zijn niet agile! Pak een geeltje.
+RIVAL_DE_PROJECTMANAGER_VS_DE_SCRUM_MASTER_1,Stop shuffling cards and finish the roadmap!,Stop met kaartjes schuiven en haal de planning!
+RIVAL_DE_PROJECTMANAGER_VS_DE_SCRUM_MASTER_R1,We don't rush. We celebrate our velocity.,We haasten niet. We vieren onze snelheid.
+RIVAL_DE_PROJECTMANAGER_VS_DE_SCRUM_MASTER_2,Your stand-up stole forty minutes of my chart!,Jouw dagstart kostte veertig minuten planning!
+RIVAL_DE_PROJECTMANAGER_VS_DE_SCRUM_MASTER_R2,Only because you refused to pass the ball!,Omdat jij de praatbal steeds vasthield!
+RIVAL_DE_SCRUM_MASTER_VS_DE_PROJECTMANAGER_0,Hey! Nobody changes a sprint mid-flight!,Hé! Niemand past zomaar de lopende sprint aan!
+RIVAL_DE_SCRUM_MASTER_VS_DE_PROJECTMANAGER_R0,I just painted it green. Keep moving!,Ik verfde het stoplicht groen. Doorwerken!
+RIVAL_DE_SCRUM_MASTER_VS_DE_PROJECTMANAGER_1,Let's unpack your deadline anxiety in retro.,We bespreken jouw tijdsdruk bij de terugblik.
+RIVAL_DE_SCRUM_MASTER_VS_DE_PROJECTMANAGER_R1,My only blocker is your silly kitchen timer!,Mijn enige blokkade is jouw eierwekker!
+RIVAL_DE_SCRUM_MASTER_VS_DE_PROJECTMANAGER_2,Timebox is up! Put that milestone away!,De wekker gaat! Leg die mijlpaal weg!
+RIVAL_DE_SCRUM_MASTER_VS_DE_PROJECTMANAGER_R2,Put my deadline on your board or else!,"Zet mijn deadline op dat bord, nu meteen!"
+RIVAL_DE_KLANT_VS_DE_STAGIAIR_0,Did they really send me the intern?!,Sturen ze mij nou echt de stagiair?!
+RIVAL_DE_KLANT_VS_DE_STAGIAIR_R0,Hi! I watched a video on this yesterday!,Hoi! Ik keek hier gisteren een filmpje over!
+RIVAL_DE_KLANT_VS_DE_STAGIAIR_1,You just deleted my whole account!,Je hebt mijn hele account weggeklikt!
+RIVAL_DE_KLANT_VS_DE_STAGIAIR_R1,"Ooh, was that red button important?","Oei, was die grote rode knop belangrijk?"
+RIVAL_DE_KLANT_VS_DE_STAGIAIR_2,Put someone qualified on my ticket now!,Geef me meteen iemand die hier werkt!
+RIVAL_DE_KLANT_VS_DE_STAGIAIR_R2,"Hold on, let me ask my supervisor first!","Moment, ik vraag mijn begeleider even!"
+RIVAL_DE_STAGIAIR_VS_DE_KLANT_0,Can I practise fixing your password?,Mag ik mijn stage-opdracht op u oefenen?
+RIVAL_DE_STAGIAIR_VS_DE_KLANT_R0,Don't touch my screen! Get a real clerk!,Afblijven! Haal een echte medewerker!
+RIVAL_DE_STAGIAIR_VS_DE_KLANT_1,"Oops, I unplugged your router to dust it!","Oeps, ik trok uw kabel los om te stoffen!"
+RIVAL_DE_STAGIAIR_VS_DE_KLANT_R1,My whole internet! I'm calling your boss!,Mijn hele internet weg! Ik bel uw baas!
+RIVAL_DE_STAGIAIR_VS_DE_KLANT_2,Would you sign my internship feedback form?,Wilt u mijn beoordelingsformulier tekenen?
+RIVAL_DE_STAGIAIR_VS_DE_KLANT_R2,Sure! Where do I write ZERO STARS?!,Tuurlijk! Waar zet ik NUL STERREN neer?!
+RIVAL_DE_DEVELOPER_VS_DE_PROJECTMANAGER_0,Stop asking if it's done! It slows the build.,Stop met vragen of het af is! Dat vertraagt.
+RIVAL_DE_DEVELOPER_VS_DE_PROJECTMANAGER_R0,"Great, so I'll put 'almost done' on slide 4.","Mooi, dan zet ik 'bijna klaar' op dia 4."
+RIVAL_DE_DEVELOPER_VS_DE_PROJECTMANAGER_1,"I said three weeks, not three hours!","Ik zei drie weken, niet drie uurtjes!"
+RIVAL_DE_DEVELOPER_VS_DE_PROJECTMANAGER_R1,"Same number, friendlier unit. Ship it!","Zelfde cijfer, vlottere eenheid. Succes!"
+RIVAL_DE_DEVELOPER_VS_DE_PROJECTMANAGER_2,You booked four syncs during my coding time!,Je plande vier overleggen in mijn bouwtijd!
+RIVAL_DE_DEVELOPER_VS_DE_PROJECTMANAGER_R2,How else do I track why you're behind?!,Hoe zie ik anders waarom je achterloopt?!
+RIVAL_DE_PROJECTMANAGER_VS_DE_DEVELOPER_0,Quick check: is it done yet? How about now?,Kort checkje: is het al af? En nu dan?
+RIVAL_DE_PROJECTMANAGER_VS_DE_DEVELOPER_R0,"Every time you ask, I add another day.",Elke keer dat je het vraagt komt er een dag bij.
+RIVAL_DE_PROJECTMANAGER_VS_DE_DEVELOPER_1,Just give me a rough ballpark estimate!,Geef gewoon even een nattevingerschatting!
+RIVAL_DE_PROJECTMANAGER_VS_DE_DEVELOPER_R1,Last time you turned my guess into a law.,Vorige keer maakte je van mijn gok een contract.
+RIVAL_DE_PROJECTMANAGER_VS_DE_DEVELOPER_2,Can't you just press the deploy button now?,Kun je niet gewoon even op live drukken?
+RIVAL_DE_PROJECTMANAGER_VS_DE_DEVELOPER_R2,"Sure, if you enjoy watching servers melt.","Prima, als je graag rokende servers ziet."
+RIVAL_DE_ACCOUNTMANAGER_VS_DE_DEVELOPER_0,Good news! I sold time-travel mode for Monday!,Topnieuws! Ik verkocht tijdreizen voor maandag!
+RIVAL_DE_ACCOUNTMANAGER_VS_DE_DEVELOPER_R0,That feature doesn't even exist on paper!,Die hele functie bestaat niet eens!
+RIVAL_DE_ACCOUNTMANAGER_VS_DE_DEVELOPER_1,Just add a tiny AI button before the demo!,Plak er voor de demo even een AI-knopje bij!
+RIVAL_DE_ACCOUNTMANAGER_VS_DE_DEVELOPER_R1,A 'tiny button' takes six months of code!,Jouw 'kleine knopje' kost zes maanden werk!
+RIVAL_DE_ACCOUNTMANAGER_VS_DE_DEVELOPER_2,Client loved the fake screenshots! Build it!,Klant was gek op mijn nep-plaatjes! Bouwen!
+RIVAL_DE_ACCOUNTMANAGER_VS_DE_DEVELOPER_R2,Next time you can code your own slides.,Volgende keer programmeer je je eigen slides.
+RIVAL_DE_DEVELOPER_VS_DE_ACCOUNTMANAGER_0,Who promised the client zero-latency magic?!,Wie beloofde de klant nul laadtijd en magie?!
+RIVAL_DE_DEVELOPER_VS_DE_ACCOUNTMANAGER_R0,Me! Double thumbs-up! You'll figure it out!,Ik! Dubbel duimpje! Jij fixt dat wel even!
+RIVAL_DE_DEVELOPER_VS_DE_ACCOUNTMANAGER_1,Stop inventing features mid-sales-pitch!,Stop met functies verzinnen tijdens het pitchen!
+RIVAL_DE_DEVELOPER_VS_DE_ACCOUNTMANAGER_R1,"Relax, it's called visionary selling!","Rustig aan, dat heet creatief verkopen!"
+RIVAL_DE_DEVELOPER_VS_DE_ACCOUNTMANAGER_2,Your shiny suit just broke our entire roadmap.,Jouw glimmende pak sloopte onze hele planning.
+RIVAL_DE_DEVELOPER_VS_DE_ACCOUNTMANAGER_R2,Wait till you hear what I sold for Tuesday!,Wacht tot je hoort wat ik voor dinsdag verkocht!
+RIVAL_DE_JURIST_VS_DE_ACCOUNTMANAGER_0,You CANNOT promise eternal uptime in writing!,Je mag NOOIT eeuwige uptime zwart op wit zetten!
+RIVAL_DE_JURIST_VS_DE_ACCOUNTMANAGER_R0,Relax! Nobody reads past the handshake!,Rustig! Niemand leest verder dan de handdruk!
+RIVAL_DE_JURIST_VS_DE_ACCOUNTMANAGER_1,Your 'little side deal' violates six clauses.,Jouw 'snelle deal' schendt zes artikelen.
+RIVAL_DE_JURIST_VS_DE_ACCOUNTMANAGER_R1,Call it creative synergy and sign it off!,Noem het gewoon maatwerk en zet je krabbel!
+RIVAL_DE_JURIST_VS_DE_ACCOUNTMANAGER_2,Stop removing my disclaimers from quotes!,Stop met mijn voorbehouden uit offertes wissen!
+RIVAL_DE_JURIST_VS_DE_ACCOUNTMANAGER_R2,Your small print ruins my sales vibe!,Jouw kleine lettertjes doden de verkoopsfeer!
+RIVAL_DE_ACCOUNTMANAGER_VS_DE_JURIST_0,Can we shrink that contract to one smiley?,Mag dat contract wat korter? Eén duimpje?
+RIVAL_DE_ACCOUNTMANAGER_VS_DE_JURIST_R0,Over my six-hundred-page binder.,Over mijn zeshonderd pagina's dikke ordner.
+RIVAL_DE_ACCOUNTMANAGER_VS_DE_JURIST_1,You're scaring my buyer with all those terms!,Je jaagt mijn klant weg met al die regels!
+RIVAL_DE_ACCOUNTMANAGER_VS_DE_JURIST_R1,Better scared now than sued on Friday.,Liever nu bang dan vrijdag een claim.
+RIVAL_DE_ACCOUNTMANAGER_VS_DE_JURIST_2,Just stamp it approved—they're nice people!,Stempel maar af—het zijn aardige mensen!
+RIVAL_DE_ACCOUNTMANAGER_VS_DE_JURIST_R2,'Nice people' is not a legal clause.,'Aardige mensen' staat in geen enkel wetboek.
+RIVAL_DE_JURIST_VS_DE_INFLUENCER_0,Delete that vlog! The whiteboards are visible!,Wis die vlog! De geheime borden staan in beeld!
+RIVAL_DE_JURIST_VS_DE_INFLUENCER_R0,"No way, it already has four whole views!","Echt niet, hij heeft al vier weergaven!"
+RIVAL_DE_JURIST_VS_DE_INFLUENCER_1,Did you clear the music in that pantry clip?,Heb je de rechten voor dat koffiedeuntje?
+RIVAL_DE_JURIST_VS_DE_INFLUENCER_R1,I hummed it myself! That's totally raw!,Ik neuriede het zelf! Lekker authentiek!
+RIVAL_DE_JURIST_VS_DE_INFLUENCER_2,Where is the ad disclaimer on this stapler?!,Waar is de reclamemelding bij die nietmachine?!
+RIVAL_DE_JURIST_VS_DE_INFLUENCER_R2,Disclaimers ruin my aesthetic! Look away!,Kleine lettertjes verpesten mijn tijdlijn!
+RIVAL_DE_INFLUENCER_VS_DE_JURIST_0,Smile! You're live on the company feed!,Lach eens! Je bent live op ons kanaal!
+RIVAL_DE_INFLUENCER_VS_DE_JURIST_R0,I do NOT consent to filming. Cease now.,Ik geef GEEN toestemming. Camera uit.
+RIVAL_DE_INFLUENCER_VS_DE_JURIST_1,Can I film your binder for my unboxing clip?,Mag ik jouw ordner filmen voor een unboxing?
+RIVAL_DE_INFLUENCER_VS_DE_JURIST_R1,Touch one tab and I draft a cease order.,Raak één tabblad aan en je krijgt een sommatie.
+RIVAL_DE_INFLUENCER_VS_DE_JURIST_2,Why did you block my viral server-room tour?!,Waarom blokkeerde je mijn serverruimte-vlog?!
+RIVAL_DE_INFLUENCER_VS_DE_JURIST_R2,You filmed twelve passwords in high-res.,Je filmde twaalf wachtwoorden haarscherp.
+RIVAL_DE_RECRUITER_VS_DE_CONSULTANT_0,Fancy a permanent role? Paid in fruit bowls!,Zin in een vast contract? Met gratis fruit!
+RIVAL_DE_RECRUITER_VS_DE_CONSULTANT_R0,My hourly rate buys an entire orchard.,Van mijn uurtarief koop ik een boomgaard.
+RIVAL_DE_RECRUITER_VS_DE_CONSULTANT_1,Stop charging more than three whole salaries!,Stop met duurder zijn dan drie vaste krachten!
+RIVAL_DE_RECRUITER_VS_DE_CONSULTANT_R1,Value is expensive. That opinion was €150.,Kennis kost geld. Dit antwoord was € 150.
+RIVAL_DE_RECRUITER_VS_DE_CONSULTANT_2,Quick coffee chat about joining us full-time?,Kort bakkie over een vaste baan bij ons?
+RIVAL_DE_RECRUITER_VS_DE_CONSULTANT_R2,"Sure, I'll bill you for the coffee chat.","Prima, ik factureer dat bakkie per kwartier."
+RIVAL_DE_CONSULTANT_VS_DE_RECRUITER_0,Stop poaching my clients in the hallway!,Stop met mijn opdrachtgevers ronselen!
+RIVAL_DE_CONSULTANT_VS_DE_RECRUITER_R0,They love my energy—and zero day rate!,Ze houden van mijn energie—en geen uurtarief!
+RIVAL_DE_CONSULTANT_VS_DE_RECRUITER_1,My deck recommends cutting hiring costs.,Mijn rapport adviseert te snijden in werving.
+RIVAL_DE_CONSULTANT_VS_DE_RECRUITER_R1,Great! I'll recruit a cheaper advisor then!,Top! Dan werf ik direct een goedkopere adviseur!
+RIVAL_DE_CONSULTANT_VS_DE_RECRUITER_2,That cold message wasted six billable minutes.,Jouw bericht kostte zes declarabele minuten.
+RIVAL_DE_CONSULTANT_VS_DE_RECRUITER_R2,"Ooh, love the drive! Let's connect!","Oeh, wat een pit! Zullen we even linken?"
+RIVAL_DE_PRINTER_VS_DE_STAGIAIR_0,ALERT: INTERN DETECTED. PRE-JAMMING TRAY 2.,ALARM: STAGIAIR GEZIEN. LADE 2 LOOPT AL VAST.
+RIVAL_DE_PRINTER_VS_DE_STAGIAIR_R0,Hey! I didn't even touch you this time!,Hé! Ik heb je deze keer niet eens aangeraakt!
+RIVAL_DE_PRINTER_VS_DE_STAGIAIR_1,ERROR 44: DO NOT FEED ME CARDSTOCK AGAIN.,FOUT 44: STOP GEEN KARTON IN LADE 2.
+RIVAL_DE_PRINTER_VS_DE_STAGIAIR_R1,It looked like thick paper! Honest!,Het leek gewoon op dik kopieerpapier! Echt!
+RIVAL_DE_PRINTER_VS_DE_STAGIAIR_2,CRITICAL: REMOVE PAPERCLIP FROM MY SOUL.,KRITIEK: HAAL DIE PAPERCLIP UIT MIJN ROLLEN.
+RIVAL_DE_PRINTER_VS_DE_STAGIAIR_R2,"Oops, I forgot to take the staples out!","Oeps, ik liet de nietjes er nog in zitten!"
+RIVAL_DE_STAGIAIR_VS_DE_PRINTER_0,"I just need one tiny copy, please don't jam!","Ik moet maar één velletje, loop niet vast!"
+RIVAL_DE_STAGIAIR_VS_DE_PRINTER_R0,REQUEST DENIED. PRINTING 99 BLANK PAGES.,GEWEIGERD. IK PRINT 99 LEGE VELLEN.
+RIVAL_DE_STAGIAIR_VS_DE_PRINTER_1,Maybe if I wiggle tray 2 really hard—,Misschien als ik heel hard aan lade 2 rammel—
+RIVAL_DE_STAGIAIR_VS_DE_PRINTER_R1,HANDS OFF. ERROR 88: CALL SUPERVISION.,AFBLIJVEN. FOUT 88: ROEP BEGELEIDING.
+RIVAL_DE_STAGIAIR_VS_DE_PRINTER_2,Why is your screen flashing angry red lights?,Waarom knipperen al je lampjes zo boos rood?
+RIVAL_DE_STAGIAIR_VS_DE_PRINTER_R2,BECAUSE YOU LOADED A3 INTO AN A4 TRAY.,OMDAT JIJ A3 IN EEN A4-LADE PROPTE.
+RIVAL_DE_MELDING_VS_DE_DEVELOPER_0,Ping! Quick question! Got 30 seconds?,Ping! Kort vraagje! Heb je 30 seconden?
+RIVAL_DE_MELDING_VS_DE_DEVELOPER_R0,You just wiped forty minutes of deep focus!,Daar gaat veertig minuten diepe concentratie!
+RIVAL_DE_MELDING_VS_DE_DEVELOPER_1,Hey :) Just checking if you saw my ping!,Hoi :) Even checken of je mijn ping zag!
+RIVAL_DE_MELDING_VS_DE_DEVELOPER_R1,I set Do Not Disturb for a reason!,Ik sta op Niet Storen met een reden!
+RIVAL_DE_MELDING_VS_DE_DEVELOPER_2,Ping to all: anyone free to check a typo?,Aan iedereen: wie checkt even een typefout?
+RIVAL_DE_MELDING_VS_DE_DEVELOPER_R2,Never tag the whole channel! I'm muting you!,Tag nooit het hele kanaal! Op stil jij!
+RIVAL_DE_DEVELOPER_VS_DE_MELDING_0,Stop pulsing red! I'm debugging a crash!,Stop met knipperen! Ik zoek een fout!
+RIVAL_DE_DEVELOPER_VS_DE_MELDING_R0,Ping! Just bumping this while you debug :),Ping! Even omhoog halen tijdens het zoeken :)
+RIVAL_DE_DEVELOPER_VS_DE_MELDING_1,"Say the whole question in one message, please.","Stel je vraag gewoon in één bericht, graag."
+RIVAL_DE_DEVELOPER_VS_DE_MELDING_R1,Hi! ... (typing) ... (stopped typing),Hoi! ... (aan het typen) ... (gestopt)
+RIVAL_DE_DEVELOPER_VS_DE_MELDING_2,I muted you twice! How are you still here?!,Ik zette je twee keer uit! Hoe ben je hier?!
+RIVAL_DE_DEVELOPER_VS_DE_MELDING_R2,Marked HIGH PRIORITY! Read receipt logged!,Op URGENT gezet! Gelezen-vinkje staat aan!

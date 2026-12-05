@@ -13,12 +13,27 @@ const STUCK_SECONDS := 4.0
 
 var move := Vector2.ZERO
 var aim := -1
+## v0.4 (balance probe, docs/reference/tuning.md): when true the bot also opens every chest in a
+## cleared room with the action button, so its build gets the passive items a human collects.
+## Off by default: the fuzzer, the tests and the seed goldens play the v0.3 bot.
+var open_chests := false
+var use := false
 
 
 func decide(sim: CoreSim) -> void:
 	move = Vector2.ZERO
 	aim = -1
+	use = false
 	var pp := sim.player_pos
+	if sim.doors_open and sim.floor_mode and open_chests:
+		for p in sim.pickups:
+			if p.kind == "chest" and not p.opened:
+				if p.pos.distance_to(pp) <= CoreSim.USE_REACH - 6.0:
+					# A press is a rising edge: every other tick.
+					use = sim.tick % 2 == 0
+				else:
+					move = sim.room.steer(pp, p.pos, CoreSim.PLAYER_BODY)
+				return
 	if sim.doors_open and sim.floor_mode:
 		# Floors (v0.2): take the first weapon on offer, then the way up; else walk on to the
 		# nearest room not visited yet (the boss room last).

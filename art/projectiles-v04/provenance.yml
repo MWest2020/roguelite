@@ -1,0 +1,7 @@
+generated: "2026-12-05"
+model: "agy (Antigravity CLI 1.5.22, Gemini, Mark's Ultra sign-in), drawing with code"
+brief: "brief.md (next to this file), then a second round: 'the first mouse reads as a rectangle (battery, USB stick); a semicircle front, two buttons, a scroll wheel and a short cable hook from the front, never a tail'"
+script: "build.py (agy's script; the coding session only changed the input path to the repo)"
+reference_images: "art/projectiles/build.py and the v0.3 sprites in themes/b_helpdesk/projectiles/"
+why: "Mark's playtest of 5 Dec 2026: 'Sprites moeten echt duidelijker. Nu lijken de muizen op spermacellen.'"
+output: "themes/b_helpdesk/projectiles/mouse.png (21x16, cable hook drawn in, no trail) and eraser.png (16x10); the other skins and the pickups were reviewed on four floors and in greyscale and kept (check.png)"

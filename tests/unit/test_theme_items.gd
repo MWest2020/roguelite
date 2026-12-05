@@ -67,13 +67,14 @@ func test_theme_assets_present() -> void:
 		check(def.get("behaviour") in ["chase", "ranged"], "enemy %s has a Core behaviour" % def.get("id"))
 
 
-## Style guide §4.3 on the real items: Mulder + Tentakel-muis = mouse skin with the cable trail;
+## Style guide §4.3 on the real items: Mulder + Tentakel-muis = mouse skin, no trail since v0.4
+## (Mark: the mouse with its wavy cable trail "looked like sperm cells"; the cable is in the sprite);
 ## add the Laserpointer = beams (the theme's beam skin fits laser).
 func test_theme_look_rule() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	var b := Build.new([pack.item("b_mulder"), pack.item("b_tentakel_muis")] as Array[ItemDef])
 	eq(b.skin.get("item"), "b_tentakel_muis", "mouse skin")
-	eq(b.trail, "cable", "cable trail")
+	eq(b.trail, "", "no trail behind the mouse (v0.4)")
 	b = Build.new([pack.item("b_mulder"), pack.item("b_tentakel_muis"), pack.item("b_laserpointer")] as Array[ItemDef])
 	eq(b.render_mode, "laser", "laser mode")
 	eq(b.skin.get("item"), "b_laserpointer", "the Laserpointer's beam skin")

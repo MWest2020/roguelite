@@ -63,6 +63,20 @@ CHARS = [
     ("boss-klant", "ms3-boss-klant", 60, ["teal"]),
     ("boss-printer", "ms3-boss-printer", 68, ["teal"]),
     ("boss-cthulhu", "ms3-boss-cthulhu", 104, ["teal"]),
+    # v0.4 (Mark's playtest of 5 Dec 2026: "meer enemies, interacties tussen enemies", "congregation
+    # rooms of the greats, elder"): three new roles that clash with the others, and three elder
+    # Greats for the congregation rooms after floor 8, drawn by agy with the player's sheet (and,
+    # for the Greats, De Manager's sheet) as the reference. Options: float (no legs: a 1-pixel
+    # hover bob instead of the step cycle), warm_to (recolour orange-ish pixels: the player's
+    # orange is a gameplay signal, style guide §2), teal_strict (only green-leaning teal counts as the
+# possessed glow: a light-blue suit is not teal), crop_bottom (source pixels cut off below the
+# view: a drawn baseline), largest (only the biggest connected shape: bits of the next view).
+    ("de-developer", "ms4-developer", 40, ["teal"]),
+    ("de-accountmanager", "ms4-accountmanager", 41, ["teal"], {"teal_strict": True}),
+    ("de-jurist", "ms4-jurist", 40, ["teal"]),
+    ("great-meeting", "ms4-great-meeting", 70, ["teal"], {"float": True, "crop_bottom": 40, "largest": True}),
+    ("great-deepsea", "ms4-great-deepsea", 72, ["teal"]),
+    ("great-deadline", "ms4-great-deadline", 72, ["teal"], {"float": True, "warm_to": (176, 120, 232)}),
 ]
 
 # Hand edits after the reduction: (x, y, colour) in sprite pixels (outline included, before the
@@ -71,9 +85,15 @@ CHARS = [
 EDITS = {}
 
 
+TEAL_STRICT = False
+
+
 def is_teal(a):
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    return (g > 150) & (b > 130) & (r < 150) & (g - r > 60)
+    t = (g > 150) & (b > 130) & (r < 150) & (g - r > 60)
+    if TEAL_STRICT:
+        t = t & (g.astype(int) >= b.astype(int) - 6)
+    return t
 
 
 def is_orange(a):
@@ -248,19 +268,86 @@ def clean(sp, keep):
     return Image.fromarray(out, "RGBA")
 
 
-def build(key, raw, height, keep):
+def hover_frames(sp):
+    """Four frames for a body without legs: it hovers, up one pixel in frames 1 and 2, over a
+    shadow that stays on the floor."""
+    w, h = sp.size
+    arr = np.asarray(sp)
+    shadow = arr.copy()
+    shadow[(arr[..., 3] > 0) & (arr[..., 3] < 255)] = arr[(arr[..., 3] > 0) & (arr[..., 3] < 255)]
+    strip = Image.new("RGBA", (w * FRAMES, h + 1), (0, 0, 0, 0))
+    solid = arr.copy()
+    solid[solid[..., 3] < 255] = 0
+    soft = arr.copy()
+    soft[soft[..., 3] == 255] = 0
+    for k, up in enumerate((0, 1, 1, 0)):
+        strip.alpha_composite(Image.fromarray(soft, "RGBA"), (k * w, 1))
+        strip.alpha_composite(Image.fromarray(solid, "RGBA"), (k * w, 1 - up))
+    return strip
+
+
+def warm_to(sp, colour):
+    """Orange-ish pixels (a warm hue, saturated) take `colour`, shaded by their own brightness."""
+    px = np.asarray(sp).copy()
+    rgb = px[..., :3].astype(float)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    warm = (px[..., 3] > 0) & (r > 150) & (r - b > 90) & (g < r - 30)
+    shade = (rgb[warm].sum(1) / 3.0 / 160.0)[:, None]
+    rgb[warm] = np.clip(np.array(colour, float)[None] * shade, 0, 255)
+    px[..., :3] = rgb.astype(np.uint8)
+    return Image.fromarray(px, "RGBA")
+
+
+def largest_shape(sp):
+    """Keeps the biggest 8-connected shape of the sprite's opaque pixels."""
+    px = np.asarray(sp).copy()
+    a = px[..., 3] > 0
+    h, w = a.shape
+    label = np.zeros((h, w), int)
+    sizes = [0]
+    for y in range(h):
+        for x in range(w):
+            if a[y, x] and not label[y, x]:
+                n = len(sizes)
+                stack = [(y, x)]
+                label[y, x] = n
+                count = 0
+                while stack:
+                    cy, cx = stack.pop()
+                    count += 1
+                    for dy in (-1, 0, 1):
+                        for dx in (-1, 0, 1):
+                            ny, nx = cy + dy, cx + dx
+                            if 0 <= ny < h and 0 <= nx < w and a[ny, nx] and not label[ny, nx]:
+                                label[ny, nx] = n
+                                stack.append((ny, nx))
+                sizes.append(count)
+    keep = int(np.argmax(sizes))
+    px[label != keep] = 0
+    return Image.fromarray(px, "RGBA")
+
+
+def build(key, raw, height, keep, opts=None):
+    global TEAL_STRICT
+    opts = opts or {}
+    TEAL_STRICT = bool(opts.get("teal_strict"))
     im = Image.open(REPO / "art" / "model-sheets" / "raw" / f"{raw}.jpg").convert("RGB")
     bg = im.getpixel((8, 8))
     x0, y0, x1, y1 = blobs_x(im, 4)[1]
+    y1 -= int(opts.get("crop_bottom", 0))
     view = im.crop((max(0, x0 - 8), max(0, y0 - 8), min(im.size[0], x1 + 8), min(im.size[1], y1 + 8)))
     sp = clean(reduce(view, bg, height, keep), keep)
+    if opts.get("largest"):
+        sp = largest_shape(sp)
+    if "warm_to" in opts:
+        sp = warm_to(sp, opts["warm_to"])
     if key != "speler":
         sp = lift_darks(sp)
     sp = outline_and_rim(sp).copy()
     px = sp.load()
     for x, y, c in EDITS.get(key, []):
         px[x, y] = tuple(c) + (255,)
-    strip = walk_frames(shadow_pad(sp))
+    strip = hover_frames(shadow_pad(sp)) if opts.get("float") else walk_frames(shadow_pad(sp))
     OUT.mkdir(parents=True, exist_ok=True)
     strip.save(OUT / f"{key}.png", optimize=True)
     print("wrote", OUT / f"{key}.png", strip.size)
@@ -268,7 +355,9 @@ def build(key, raw, height, keep):
 
 
 def main():
-    strips = [build(*c) for c in CHARS]
+    # `build.py name ...` rebuilds only those sprites (the others stay as they are).
+    only = set(sys.argv[1:])
+    strips = [build(*c) for c in CHARS if not only or c[0] in only]
     fw = [s.width // FRAMES for s in strips]
     H = max(s.height for s in strips) + 4
     W = sum(w + 4 for w in fw) + 4

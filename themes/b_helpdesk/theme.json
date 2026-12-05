@@ -105,6 +105,7 @@
     "spark": "fx/spark.png",
     "dust": ["props/dust-0.png", "props/dust-1.png", "props/dust-2.png"]
   },
+  "drift": ["props/drift/chair.png", "props/drift/monitor.png", "props/drift/papers.png", "props/drift/mug.png", "props/drift/stapler.png", "props/drift/lamp.png", "props/drift/plant.png", "props/drift/phone.png", "props/drift/binder.png", "props/drift/keyboard.png"],
   "wear": {
     "_doc": "v0.3 wearables (Mark: 'Changes in appearance on the main character'): layered over the player in this order while an item with visual.wear carries the key; strips of 4 frames aligned to the player's (art/props-v03/build.py, by agy).",
     "cape": "wear/cape.png",

@@ -41,17 +41,120 @@ func test_summons_give_no_xp() -> void:
 func test_bands_scale_and_loop() -> void:
 	var s: CoreSim = FLOOR.floor_sim("BANDS001")
 	var bands: Array = s.floor_cfg["floors"]
-	eq(bands.size(), 8, "eight departments")
+	eq(bands.size(), 14, "v0.4: fourteen floors, eight offices and six towards space")
+	var loop_from := int(s.floor_cfg.get("loop_from", 0))
 	var last_hp := 0.0
-	for i in [0, 2, 7, 8, 18]:
+	for i in [0, 2, 7, 8, 13, 14, 18]:
 		s.start_floor(i)
-		eq(s.band["id"], bands[i % 8]["id"], "floor %d is band %s" % [i + 1, bands[i % 8]["id"]])
+		var want: int = i if i < bands.size() else loop_from + (i - bands.size()) % (bands.size() - loop_from)
+		eq(s.band["id"], bands[want]["id"], "floor %d is band %s" % [i + 1, bands[want]["id"]])
 		check(s.hp_mult > last_hp, "hit points grow (floor %d: x%.2f)" % [i + 1, s.hp_mult])
 		last_hp = s.hp_mult
-		check(s.floor.boss_type in bands[i % 8]["boss_types"], "floor %d's boss is from its band" % (i + 1))
+		check(s.floor.boss_type in bands[want]["boss_types"], "floor %d's boss is from its band" % (i + 1))
 	s.start_floor(6)
 	eq(s.floor.bosses.size(), 2, "the board floor seats two bosses")
 	check(s.floor.bosses[0] != s.floor.bosses[1], "two different bosses")
+	s.start_floor(13)
+	eq(s.floor.bosses.size(), 3, "the congregation seats all three Greats")
+
+
+## v0.4 (Mark's playtest of 5 Dec 2026: "overpowered after floor 5 ... during the 2nd run you
+## one-shot every room"): the second quarter climbs towards space and is clearly harder: more hit
+## points than the curve alone, more damage per hit, more enemies; overtime harder again.
+func test_quarters_scale_up() -> void:
+	var s: CoreSim = FLOOR.floor_sim("QUART001")
+	s.start_floor(7)
+	eq(s.quarter, 0, "floor 8 is the first quarter")
+	eq(s.damage_mult, 1, "first quarter: a hit costs half a heart")
+	var hp8 := s.hp_mult
+	s.start_floor(8)
+	eq(s.quarter, 1, "floor 9 starts the second quarter")
+	eq(s.damage_mult, 2, "second quarter: a hit costs a whole heart")
+	check(s.hp_mult > hp8 * 1.5, "the quarter step: x%.2f after x%.2f" % [s.hp_mult, hp8])
+	eq(str(s.band.get("look", "")), "upper", "floor 9 is the top of the tower")
+	s.start_floor(14)
+	eq(s.quarter, 2, "floor 15 is overtime")
+	eq(s.damage_mult, 3, "overtime hurts more")
+	var looks := []
+	for i in range(8, 14):
+		s.start_floor(i)
+		looks.append(str(s.band.get("look", "")))
+	eq(looks, ["upper", "roof", "strato", "orbit", "deep", "conclave"], "one step closer to space per floor")
+
+
+## v0.4 congregation lore rooms: no wave, cleared on the first visit, the Greats' note, a chest.
+func test_congregation_lore_room() -> void:
+	var found := false
+	for k in 40:
+		var s: CoreSim = FLOOR.floor_sim("CONG%04d" % k)
+		s.start_floor(9 + k % 5)
+		for r in s.floor.rooms:
+			if r.congregation:
+				found = true
+				eq(r.layout.waves.size(), 0, "a calm room has no wave")
+				eq(r.reward, "chest", "a congregation room leaves a chest")
+				check(r.notes.any(func(n): return n[0] == "congregation"), "the Greats' note lies in the room")
+				s.enter_room(r.id, -1)
+				check(s.doors_open and r.cleared, "cleared on the first visit")
+				check(s.ev_lore_room, "the game is told (banner, the Greats around the note)")
+				check(s.pickups.any(func(p): return p.kind == "chest"), "its chest is there at once")
+				break
+		if found:
+			break
+	check(found, "a congregation room turns up within 40 seeds of floors 10-14")
+
+
+## v0.4 rivals: two rival roles that bump into each other shove; nobody is freed by it.
+func test_rivals_infight() -> void:
+	var s: CoreSim = FLOOR.floor_sim("RIVAL001")
+	var pm := -1
+	var sm := -1
+	for t in s.enemy_defs.size():
+		if s.enemy_defs[t]["id"] == "de_projectmanager":
+			pm = t
+		elif s.enemy_defs[t]["id"] == "de_scrum_master":
+			sm = t
+	check(pm >= 0 and sm >= 0, "both roles exist")
+	for r in s.floor.rooms:
+		if r.kind == "start":
+			s.enter_room(r.id, -1)
+	s.enemies.clear()
+	var a := s.enemies.add(s.enemy_defs[pm], pm, Vector2(300, 300), 0.0)
+	var b := s.enemies.add(s.enemy_defs[sm], sm, Vector2(310, 300), 0.0)
+	var hp_a: float = s.enemies.hp[a]
+	s._separate_enemies()
+	eq(s.infights_total, 1, "rivals that touch shove each other")
+	check(s.enemies.hp[a] < hp_a and s.enemies.hp[a] >= 1.0, "it costs hit points, never the last one")
+	check((s.enemies.pos[b] - s.enemies.pos[a]).length() > 30.0, "pushed well apart")
+	s._separate_enemies()
+	eq(s.infights_total, 1, "then a cooldown")
+
+
+## v0.4 diminishing returns for familiars: each of n damage-dealing familiars hits for 1/sqrt(n)
+## of its own damage, so four guards zap at half strength each (twelve: about 3.5 times one).
+func test_familiars_share_damage() -> void:
+	for n in [1, 4]:
+		var ids := []
+		for k in n:
+			ids.append("b_snort")
+		var s: CoreSim = FLOOR.floor_sim("FAMS0001", ids)
+		for r in s.floor.rooms:
+			if r.kind == "start":
+				s.enter_room(r.id, -1)
+		s.enemies.clear()
+		var t := 0
+		var e := s.enemies.add(s.enemy_defs[t], t, s.player_pos + Vector2(60, 0), 0.0)
+		s.enemies.hp[e] = 1.0e6
+		s.enemies.max_hp[e] = 1.0e6
+		s.enemies.speed[e] = 0.0
+		var zaps := 0
+		for k in 90:
+			s.step(Vector2.ZERO, -1)
+			zaps += s.ev_zaps.size()
+		check(zaps > 0, "%d guards zap" % n)
+		var per_zap: float = (1.0e6 - s.enemies.hp[e]) / maxf(zaps, 1)
+		var want: float = s._damage * 1.5 / sqrt(float(n))
+		check(absf(per_zap - want) < 0.01 * want + 0.01, "%d guards: %.2f per zap, want %.2f" % [n, per_zap, want])
 
 
 func test_final_ending_waits_for_the_last_boss() -> void:

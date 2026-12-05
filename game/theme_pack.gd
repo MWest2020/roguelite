@@ -78,6 +78,16 @@ func _load_enemies() -> void:
 			resolved.append(a)
 		def["attackIds"] = ids
 		def["attacks"] = resolved
+	# v0.4 rivals: the Core takes type indices (`rivalTypes`), the file names roles by id.
+	for def in enemies:
+		var idx: Array = []
+		for r in def.get("rivals", []):
+			var k := _enemy_index(str(r))
+			if k < 0:
+				errors.append("%s: enemy %s has an unknown rival %s" % [path, def.get("id", "?"), str(r)])
+				continue
+			idx.append(k)
+		def["rivalTypes"] = idx
 
 
 func _load_items() -> void:
@@ -165,7 +175,7 @@ func floor_config(base: Dictionary = {}) -> Dictionary:
 	if rel.is_empty():
 		return cfg
 	var data := _read_json(dir + rel)
-	for key in ["token_rate", "invoice_hp", "invoice_cap", "scale"]:
+	for key in ["token_rate", "invoice_hp", "invoice_cap", "scale", "loop_from"]:
 		if data.has(key):
 			cfg[key] = data[key]
 	# v0.3 computers: [weight, note kind, text count] for the Core; the sprite keys for the game.
@@ -178,22 +188,31 @@ func floor_config(base: Dictionary = {}) -> Dictionary:
 	if not computers.is_empty():
 		cfg["computers"] = computers
 		cfg["computer_sprites"] = sprites
-	var notes: Array = []
-	for n in data.get("notes", []):
-		# [kind, text count, chance, on the back wall] (floors.json: [kind, prefix, chance, wall]).
-		notes.append([n[0], count_keys(str(n[1])), float(n[2]), bool(n[3]) if n.size() > 3 else true])
+	var notes := _note_kinds(data.get("notes", []))
 	var bands: Array = []
 	for b in data.get("floors", []):
 		var band: Dictionary = b.duplicate(true)
 		band["types"] = _indices(band.get("types", []), rel)
 		band["boss_types"] = _indices(band.get("bosses", []), rel)
-		band["notes"] = notes
+		# v0.4: a band may bring its own notes (no office fridge on the roof).
+		band["notes"] = _note_kinds(band["notes"]) if band.has("notes") else notes
 		if band.has("elite"):
 			for g in band["elite"].get("groups", []):
 				g["types"] = _indices(g.get("types", []), rel)
+				# v0.4 congregation lore rooms: the note's text count.
+				if g.has("lore"):
+					g["lore_count"] = count_keys("NOTE_%s_" % str(g["lore"]).to_upper())
 		bands.append(band)
 	cfg["floors"] = bands
 	return cfg
+
+
+## floors.json notes [kind, prefix, chance, wall] as the Core's [kind, text count, chance, wall].
+func _note_kinds(list: Array) -> Array:
+	var out: Array = []
+	for n in list:
+		out.append([n[0], count_keys(str(n[1])), float(n[2]), bool(n[3]) if n.size() > 3 else true])
+	return out
 
 
 ## v0.3 levels (levels.json) for the Core, or an empty Dictionary when the theme has none.

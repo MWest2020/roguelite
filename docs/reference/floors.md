@@ -144,3 +144,49 @@ owner's excuse pops up in a bubble ("Just researching ergonomics! Very dry stuff
 `SUS_BUBBLE_n`). Reading it with the action button shows the browser history (`NOTE_BROWSER_n`:
 "how to clear history fast" -> "does IT see private mode" ...). It still explodes like any other
 computer, and its note goes with it.
+
+## v0.4: the climb towards space, corruption, congregations, rivals
+
+From Mark's playtest of v0.3 (5 December 2026, 21:36). The plan and the reasons:
+`docs/explanation/v0.4-plan.md`.
+
+**Fourteen bands, two quarters, then overtime.** `floors.json` lists 14 bands. Each names its
+`quarter`: 1 for the eight office floors, 2 for the six floors towards space (`upper`, `roof`,
+`strato`, `orbit`, `deep`, `conclave`; room bases by agy, `art/space/`). Floor `i < 14` uses band
+`i`; after the last band the run goes on in overtime: the bands from `loop_from` (11: orbit, deep,
+conclave) again, one quarter per round (`CoreSim._apply_band`, `CoreSim.quarter`). v0.3 data
+without `quarter` fields still loops the whole list as before.
+
+| New band field | What |
+|---|---|
+| `quarter` | 1, 2: the scaling below; the banner says "Kwartaal 2 — Naar Boven" (`QUARTER_2`) and in overtime "Overwerk %d" (`OVERTIME_BANNER`) |
+| `corruption` | 0 human (floors 1-3), 1 subtle (4), 2 elder (5-8), 3 eldritch (9+): which sprite variant the game draws per enemy (`enemies.json` `variants` {stage: sprite}, the highest at or below the stage; bosses only have stage 3) |
+| `drift` | 0-1: floating office equipment through the room (`game/drift_layer.gd`, `theme.json` `drift`) and furniture that bobs up to 2 px (`game/prop_layer.gd`); visual only |
+| `hint` | the banner's boss-hint prefix when it is not the boss's own (`BOSS_HINT_CONCLAVE_` on floor 14) |
+| `ending` | the ending's string prefix after the final boss: `END_` on floor 8, `END_Q2_` on floor 14 |
+| `notes` | the band's own note kinds (no fridge on the roof); else the global list |
+
+**Scaling** (`floors.json` `scale`): hit points `(1 + hp i) x (1 + hp_growth)^max(0, i - growth_from)
+x cycle_hp^q` = `(1 + 0.1 i) x 1.12^(i - 3) x 1.6^q`; speed `min(1 + 0.025 i, 1.3) x 1.08^q`; enemy
+damage `1 + q` half-hearts per hit (`CoreSim.damage_mult`, contact and shots); wave size
+`min(12 + 0.75 i, 20) + 4 q`; elite chance `+0.12 q` (at most 0.6). The measurements:
+`docs/reference/tuning.md`.
+
+**Congregation rooms** (from floor 9). An elite group may be a fight (`ELITE_CONGREGATION`: two
+elder Greats at 0.3 of their hit points) or a calm room: a group with `lore` (`ELITE_CONCLAVE`)
+holds no wave (`FloorMap.Room.congregation`), is cleared on the first visit with its chest at once
+(`CoreSim.ev_lore_room`), and has a note of kind `congregation` on open floor (`NOTE_CONGREGATION_n`,
+the Greats' minutes). The game shows the group's Greats standing around the note, hovering, and
+now and then one murmurs (`CONGREGATION_BUBBLE_n`).
+
+**The elder Greats** (`enemies.json`, bosses): De Eeuwige Vergadering (rings of agenda points, a
+fan of minutes, invites attendees), De Diepzeedirecteur (a slow dense pressure ring, quick lure
+glints, below half it calls notifications up), De Deadline (a ring of clock ticks, a fast fan of
+deadlines, below 40 % a dense ring). Bosses of floors 12, 13 and, all three, 14.
+
+**Rivals and infighting.** `enemies.json` `rivals` (ids; the theme hands the Core `rivalTypes`):
+nine pairs. Two live rivals within 150 units bicker in speech bubbles (`game/hud.gd`: about half of
+the bark turns, `RIVAL_<A>_VS_<B>_k`, answered 1.2 s later by `RIVAL_<A>_VS_<B>_Rk`). Two rivals
+whose bodies touch shove (`CoreSim._separate_enemies`): 14 units further apart each, stunned
+0.3 s, 6 % of their maximum hit points (never the last point), then 2.5 s before that enemy shoves
+again; `ev_infights` makes a spark of paper and an exchange.

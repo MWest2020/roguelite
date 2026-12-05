@@ -29,7 +29,10 @@ gets fixed. How the work is split between agy and the Claude factory:
    sprites, audio and translations. `tests/run_tests.gd` enforces the path part of this rule.
 7. **Stability limits only (spec §5.4).** Overpowered is a feature. We cap only crashes,
    performance and softlocks: ~600 player projectiles (merge above that), recursion depth 3 for
-   split/chain/spawn, 12 visible familiars. Every module passes the fuzzer.
+   split/chain/spawn, 12 visible familiars. Every module passes the fuzzer. Diminishing returns
+   are not caps: since v0.4 (Mark, 5 Dec 2026: "overpowered after floor 5 ... one shot je elke
+   room") damage and health grow slower above a soft knee and familiars share their damage
+   (`docs/reference/stats.md`), so the enemies' curve can keep up; every item still adds.
 8. **Readability (spec §2.4, §11).** The player's hitbox and enemy projectiles stay readable at
    any chaos level. Enemy projectiles differ by *shape*, not only colour.
 9. **Text in string tables, NL and EN from day one (spec §11).** No player-facing string in code

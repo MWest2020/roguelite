@@ -33,7 +33,7 @@
         "wave"
       ],
       "orient": "velocity",
-      "trail": "cable"
+      "trail": null
     }
   },
   "unlock": "default"

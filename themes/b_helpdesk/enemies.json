@@ -1,5 +1,5 @@
 {
- "_doc": "M1 placeholder enemies (Mark's mail of 3 Dec 2026: the enemies are mostly zombie-like, they walk at you): the four characters of the approved model sheets, all chasers with contact damage. Speeds are world units per second (raised about 40 % in the tempo pass of 4 Dec 2026, docs/reference/tuning.md) and radii world units (the room is 960x540 units, drawn at 2 units per game pixel, GameView); a radius covers the sprite's body. `frames`: walk-cycle frames side by side in the sprite. `attacks`: ids from the `attacks` table below; since v0.2 the Core runs up to four of them, each on its own cooldown (EnemyPool). The ordinary enemies' lists are empty (Mark's mail of 4 Dec 2026: enemies do not shoot at first, the attacks are designed per enemy type); only the bosses attack. M2 gives them their real behaviours (spec §9) and the M2+ abilities of style guide §5.1. `hurtbox` (v0.2, Mark's playtest of 4 Dec 2026: bigger hitboxes): what the player's shots hit, a vertical capsule from `up` units above the body centre to `down` below it with half-width `radius`, covering the sprite from head to feet; `radius` stays the body that walks the room. v0.2: `boss` marks a floor boss (bosses come last in the list: FloorMap draws ordinary waves from the types before them); a boss runs all its attacks, each on its own cooldown; kind `summon` calls `count` enemies of type `enemy` (at most `max` alive). v0.3 (Mark's playtest: 'no new enemies, no new bosses'): five new ordinary types (De Printer, De Recruiter, De Influencer, De Consultant, De Melding) and five new bosses (De Muffe Kater, De Ambitieuze Trainee, De Klant Die De Manager Wil Spreken, De Grote Printer, the final boss C.T.H.U.L.H.U.); the floors they appear on are in floors.json. `xp`: what freeing one gives (levels.json, default 1); `tokens`: what one bills per second while it is possessed (Token Spend, floors.json, default 1). Attacks may carry `below`/`above` (a boss phase: only while the hit points are at most / more than that share of the maximum); a summon may name `enemies` (one of them per call) and `hp` (a factor on the summoned enemy's hit points).",
+ "_doc": "M1 placeholder enemies (Mark's mail of 3 Dec 2026: the enemies are mostly zombie-like, they walk at you): the four characters of the approved model sheets, all chasers with contact damage. Speeds are world units per second (raised about 40 % in the tempo pass of 4 Dec 2026, docs/reference/tuning.md) and radii world units (the room is 960x540 units, drawn at 2 units per game pixel, GameView); a radius covers the sprite's body. `frames`: walk-cycle frames side by side in the sprite. `attacks`: ids from the `attacks` table below; since v0.2 the Core runs up to four of them, each on its own cooldown (EnemyPool). The ordinary enemies' lists are empty (Mark's mail of 4 Dec 2026: enemies do not shoot at first, the attacks are designed per enemy type); only the bosses attack. M2 gives them their real behaviours (spec §9) and the M2+ abilities of style guide §5.1. `hurtbox` (v0.2, Mark's playtest of 4 Dec 2026: bigger hitboxes): what the player's shots hit, a vertical capsule from `up` units above the body centre to `down` below it with half-width `radius`, covering the sprite from head to feet; `radius` stays the body that walks the room. v0.2: `boss` marks a floor boss (bosses come last in the list: FloorMap draws ordinary waves from the types before them); a boss runs all its attacks, each on its own cooldown; kind `summon` calls `count` enemies of type `enemy` (at most `max` alive). v0.3 (Mark's playtest: 'no new enemies, no new bosses'): five new ordinary types (De Printer, De Recruiter, De Influencer, De Consultant, De Melding) and five new bosses (De Muffe Kater, De Ambitieuze Trainee, De Klant Die De Manager Wil Spreken, De Grote Printer, the final boss C.T.H.U.L.H.U.); the floors they appear on are in floors.json. `xp`: what freeing one gives (levels.json, default 1); `tokens`: what one bills per second while it is possessed (Token Spend, floors.json, default 1). Attacks may carry `below`/`above` (a boss phase: only while the hit points are at most / more than that share of the maximum); a summon may name `enemies` (one of them per call) and `hp` (a factor on the summoned enemy's hit points). v0.4 (Mark's playtest of 5 Dec 2026: 'meer enemies, interacties tussen enemies', 'congregation rooms of the greats'): three new roles that clash with the others (De Developer, De Accountmanager, De Jurist; ordinary types stay before the bosses) and three elder Greats (De Eeuwige Vergadering, De Diepzeedirecteur, De Deadline) for the climb towards space and its congregation rooms. `variants` (v0.4, game only): the corrupted look per stage, {stage: sprite} (stage 1 subtle, 2 elder, 3 eldritch; floors.json `corruption` picks the stage, the highest variant at or below it is drawn). `rivals` (v0.4): ids of the roles this one cannot stand; when two rivals meet they bicker in speech bubbles (BARK_RIVAL_<A>_<B>_n) and, when they bump into each other, shove (the Core's infighting, floors.json `infighting`).",
  "attacks": {
   "_doc": "Designed enemy attacks, kept ready but unused until the per-type design (style guide §5.1). Fields are the Core's (EnemyPool): kind shot, shape (Core shape id, drawn by theme.json enemyShots), interval s, speed units/s, count, spread degrees. To enable one, put its id in an enemy's `attacks`. Speeds are from before the tempo pass; retune them with the type.",
   "bad_ticket": {
@@ -232,6 +232,105 @@
    "count": 24,
    "spread": 345,
    "below": 0.35
+  },
+  "objection_shot": {
+   "_doc": "De Jurist (v0.4): one slow objection, then another",
+   "kind": "shot",
+   "shape": "diamond",
+   "interval": 3.4,
+   "delay": 2.0,
+   "speed": 95,
+   "count": 2,
+   "spread": 14
+  },
+  "agenda_ring": {
+   "_doc": "De Eeuwige Vergadering (v0.4 elder Great): a ring of fourteen agenda points",
+   "kind": "shot",
+   "shape": "circle",
+   "interval": 3.6,
+   "delay": 1.5,
+   "speed": 80,
+   "count": 14,
+   "spread": 334
+  },
+  "minutes_fan": {
+   "_doc": "De Eeuwige Vergadering: five minutes of the last meeting in a fan",
+   "kind": "shot",
+   "shape": "diamond",
+   "interval": 2.2,
+   "speed": 125,
+   "count": 5,
+   "spread": 48
+  },
+  "meeting_invite": {
+   "_doc": "De Eeuwige Vergadering: invites two more attendees (at most four)",
+   "kind": "summon",
+   "enemies": [
+    "de_projectmanager",
+    "de_scrum_master",
+    "de_accountmanager"
+   ],
+   "interval": 7.0,
+   "delay": 3.0,
+   "count": 2,
+   "max": 4
+  },
+  "pressure_ring": {
+   "_doc": "De Diepzeedirecteur (v0.4 elder Great): a slow, dense ring, the pressure of the deep",
+   "kind": "shot",
+   "shape": "circle",
+   "interval": 4.4,
+   "delay": 1.0,
+   "speed": 70,
+   "count": 18,
+   "spread": 340
+  },
+  "lure_fan": {
+   "_doc": "De Diepzeedirecteur: three quick glints from the lure",
+   "kind": "shot",
+   "shape": "circle",
+   "interval": 1.6,
+   "speed": 140,
+   "count": 3,
+   "spread": 16
+  },
+  "deep_call": {
+   "_doc": "De Diepzeedirecteur below half: calls notifications up from the deep (at most eight)",
+   "kind": "summon",
+   "enemy": "de_melding",
+   "interval": 5.0,
+   "count": 4,
+   "max": 8,
+   "below": 0.5
+  },
+  "tick_burst": {
+   "_doc": "De Deadline (v0.4 elder Great): twelve ticks of the clock in a ring",
+   "kind": "shot",
+   "shape": "card",
+   "interval": 3.0,
+   "delay": 1.0,
+   "speed": 100,
+   "count": 12,
+   "spread": 330
+  },
+  "deadline_fan": {
+   "_doc": "De Deadline: seven deadlines in a fan, fast",
+   "kind": "shot",
+   "shape": "diamond",
+   "interval": 2.4,
+   "speed": 130,
+   "count": 7,
+   "spread": 54
+  },
+  "overtime_storm": {
+   "_doc": "De Deadline below 40 %: a dense ring, it is past five",
+   "kind": "shot",
+   "shape": "circle",
+   "interval": 2.6,
+   "speed": 92,
+   "count": 20,
+   "spread": 342,
+   "below": 0.4
   }
  },
  "enemies": [
@@ -250,6 +349,14 @@
     "radius": 20,
     "up": 34,
     "down": 16
+   },
+   "rivals": [
+    "de_stagiair"
+   ],
+   "variants": {
+    "1": "characters/de-klant-c1.png",
+    "2": "characters/de-klant-c2.png",
+    "3": "characters/de-klant-c3.png"
    }
   },
   {
@@ -267,6 +374,15 @@
     "radius": 18,
     "up": 30,
     "down": 16
+   },
+   "rivals": [
+    "de_klant",
+    "de_printer"
+   ],
+   "variants": {
+    "1": "characters/de-stagiair-c1.png",
+    "2": "characters/de-stagiair-c2.png",
+    "3": "characters/de-stagiair-c3.png"
    }
   },
   {
@@ -284,6 +400,15 @@
     "radius": 20,
     "up": 36,
     "down": 16
+   },
+   "rivals": [
+    "de_scrum_master",
+    "de_developer"
+   ],
+   "variants": {
+    "1": "characters/de-projectmanager-c1.png",
+    "2": "characters/de-projectmanager-c2.png",
+    "3": "characters/de-projectmanager-c3.png"
    }
   },
   {
@@ -301,6 +426,14 @@
     "radius": 20,
     "up": 34,
     "down": 16
+   },
+   "rivals": [
+    "de_projectmanager"
+   ],
+   "variants": {
+    "1": "characters/de-scrum-master-c1.png",
+    "2": "characters/de-scrum-master-c2.png",
+    "3": "characters/de-scrum-master-c3.png"
    }
   },
   {
@@ -322,7 +455,15 @@
     "down": 16
    },
    "xp": 2,
-   "keepDistance": 150
+   "keepDistance": 150,
+   "rivals": [
+    "de_stagiair"
+   ],
+   "variants": {
+    "1": "characters/de-printer-c1.png",
+    "2": "characters/de-printer-c2.png",
+    "3": "characters/de-printer-c3.png"
+   }
   },
   {
    "id": "de_recruiter",
@@ -340,7 +481,15 @@
     "up": 34,
     "down": 16
    },
-   "xp": 1
+   "xp": 1,
+   "rivals": [
+    "de_consultant"
+   ],
+   "variants": {
+    "1": "characters/de-recruiter-c1.png",
+    "2": "characters/de-recruiter-c2.png",
+    "3": "characters/de-recruiter-c3.png"
+   }
   },
   {
    "id": "de_influencer",
@@ -362,7 +511,15 @@
    },
    "xp": 2,
    "keepDistance": 170,
-   "tokens": 2
+   "tokens": 2,
+   "rivals": [
+    "de_jurist"
+   ],
+   "variants": {
+    "1": "characters/de-influencer-c1.png",
+    "2": "characters/de-influencer-c2.png",
+    "3": "characters/de-influencer-c3.png"
+   }
   },
   {
    "id": "de_consultant",
@@ -383,7 +540,15 @@
     "down": 16
    },
    "xp": 2,
-   "tokens": 3
+   "tokens": 3,
+   "rivals": [
+    "de_recruiter"
+   ],
+   "variants": {
+    "1": "characters/de-consultant-c1.png",
+    "2": "characters/de-consultant-c2.png",
+    "3": "characters/de-consultant-c3.png"
+   }
   },
   {
    "id": "de_melding",
@@ -401,7 +566,102 @@
     "up": 14,
     "down": 10
    },
-   "xp": 1
+   "xp": 1,
+   "rivals": [
+    "de_developer"
+   ],
+   "variants": {
+    "1": "characters/de-melding-c1.png",
+    "2": "characters/de-melding-c2.png",
+    "3": "characters/de-melding-c3.png"
+   }
+  },
+  {
+   "id": "de_developer",
+   "name": "ENEMY_DE_DEVELOPER",
+   "sprite": "characters/de-developer.png",
+   "behaviour": "chase",
+   "hp": 22,
+   "speed": 72,
+   "radius": 14,
+   "contactDamage": 1,
+   "attacks": [],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 19,
+    "up": 34,
+    "down": 16
+   },
+   "xp": 1,
+   "tokens": 2,
+   "rivals": [
+    "de_projectmanager",
+    "de_accountmanager",
+    "de_melding"
+   ],
+   "variants": {
+    "1": "characters/de-developer-c1.png",
+    "2": "characters/de-developer-c2.png",
+    "3": "characters/de-developer-c3.png"
+   }
+  },
+  {
+   "id": "de_accountmanager",
+   "name": "ENEMY_DE_ACCOUNTMANAGER",
+   "sprite": "characters/de-accountmanager.png",
+   "behaviour": "chase",
+   "hp": 26,
+   "speed": 80,
+   "radius": 14,
+   "contactDamage": 1,
+   "attacks": [],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 19,
+    "up": 35,
+    "down": 16
+   },
+   "xp": 2,
+   "tokens": 2,
+   "rivals": [
+    "de_developer",
+    "de_jurist"
+   ],
+   "variants": {
+    "1": "characters/de-accountmanager-c1.png",
+    "2": "characters/de-accountmanager-c2.png",
+    "3": "characters/de-accountmanager-c3.png"
+   }
+  },
+  {
+   "id": "de_jurist",
+   "name": "ENEMY_DE_JURIST",
+   "sprite": "characters/de-jurist.png",
+   "behaviour": "ranged",
+   "hp": 32,
+   "speed": 46,
+   "radius": 14,
+   "contactDamage": 1,
+   "attacks": [
+    "objection_shot"
+   ],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 19,
+    "up": 34,
+    "down": 16
+   },
+   "xp": 2,
+   "keepDistance": 160,
+   "rivals": [
+    "de_accountmanager",
+    "de_influencer"
+   ],
+   "variants": {
+    "1": "characters/de-jurist-c1.png",
+    "2": "characters/de-jurist-c2.png",
+    "3": "characters/de-jurist-c3.png"
+   }
   },
   {
    "id": "boss_manager",
@@ -424,7 +684,10 @@
    ],
    "frames": 4,
    "xp": 15,
-   "tokens": 5
+   "tokens": 5,
+   "variants": {
+    "3": "characters/boss-manager-c3.png"
+   }
   },
   {
    "id": "boss_hr",
@@ -447,7 +710,10 @@
    ],
    "frames": 4,
    "xp": 15,
-   "tokens": 5
+   "tokens": 5,
+   "variants": {
+    "3": "characters/boss-hr-c3.png"
+   }
   },
   {
    "id": "boss_kater",
@@ -471,7 +737,10 @@
    ],
    "frames": 4,
    "xp": 15,
-   "tokens": 5
+   "tokens": 5,
+   "variants": {
+    "3": "characters/boss-kater-c3.png"
+   }
   },
   {
    "id": "boss_ambitie",
@@ -495,7 +764,10 @@
    ],
    "frames": 4,
    "xp": 15,
-   "tokens": 5
+   "tokens": 5,
+   "variants": {
+    "3": "characters/boss-ambitie-c3.png"
+   }
   },
   {
    "id": "boss_klant",
@@ -518,7 +790,10 @@
    ],
    "frames": 4,
    "xp": 15,
-   "tokens": 5
+   "tokens": 5,
+   "variants": {
+    "3": "characters/boss-klant-c3.png"
+   }
   },
   {
    "id": "boss_printer",
@@ -542,7 +817,10 @@
    ],
    "frames": 4,
    "xp": 15,
-   "tokens": 5
+   "tokens": 5,
+   "variants": {
+    "3": "characters/boss-printer-c3.png"
+   }
   },
   {
    "id": "boss_cthulhu",
@@ -568,6 +846,78 @@
    "frames": 4,
    "xp": 40,
    "tokens": 8
+  },
+  {
+   "id": "great_meeting",
+   "name": "ENEMY_GREAT_MEETING",
+   "sprite": "characters/great-meeting.png",
+   "boss": true,
+   "behaviour": "chase",
+   "hp": 900,
+   "speed": 22,
+   "radius": 22,
+   "hurtbox": {
+    "radius": 34,
+    "up": 64,
+    "down": 14
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "agenda_ring",
+    "minutes_fan",
+    "meeting_invite"
+   ],
+   "frames": 4,
+   "xp": 30,
+   "tokens": 6
+  },
+  {
+   "id": "great_deepsea",
+   "name": "ENEMY_GREAT_DEEPSEA",
+   "sprite": "characters/great-deepsea.png",
+   "boss": true,
+   "behaviour": "chase",
+   "hp": 1000,
+   "speed": 30,
+   "radius": 20,
+   "hurtbox": {
+    "radius": 32,
+    "up": 66,
+    "down": 18
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "pressure_ring",
+    "lure_fan",
+    "deep_call"
+   ],
+   "frames": 4,
+   "xp": 30,
+   "tokens": 6
+  },
+  {
+   "id": "great_deadline",
+   "name": "ENEMY_GREAT_DEADLINE",
+   "sprite": "characters/great-deadline.png",
+   "boss": true,
+   "behaviour": "chase",
+   "hp": 850,
+   "speed": 34,
+   "radius": 20,
+   "hurtbox": {
+    "radius": 32,
+    "up": 66,
+    "down": 14
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "tick_burst",
+    "deadline_fan",
+    "overtime_storm"
+   ],
+   "frames": 4,
+   "xp": 30,
+   "tokens": 6
   }
  ]
 }

@@ -23,6 +23,14 @@ change. Measure again with the bot after any change to these numbers and add a r
 | Enemy hit points | `enemies.json` `hp` | v0.2: De Klant 18, De Stagiair 9, De Projectmanager 24, De Scrum Master 28 (about +30 %, the bigger hurtboxes land more shots) | 14, 7, 18, 22 |
 | Enemy contact reach | `core/sim.gd` `PLAYER_CONTACT` | v0.2: body radius + 10 units (touching the player's sprite hurts) | body radius + 5 (only near the hitbox core) |
 | Player hitbox for enemy shots | `core/sim.gd` `PLAYER_RADIUS` (drawn by `game/hitbox_view.gd`) | v0.2: 4 units (a 4x4 game-pixel core) | 2 units (2x2) |
+| Enemy hit points per floor and quarter | `floors.json` `scale` (`hp`, `hp_growth`, `growth_from`, `cycle_hp`) | v0.4: `(1 + 0.1 i) x 1.12^(i - 3) x 1.6^quarter` | v0.3: `(1 + 0.1 i) x 1.35^loop` |
+| Enemy damage per hit | `floors.json` `scale.cycle_damage` (`CoreSim.damage_mult`) | v0.4: 1 half-heart in quarter 1, 2 in quarter 2, 3 in overtime | always 1 |
+| Enemies per wave, speed per quarter | `floors.json` `scale.cycle_wave`, `cycle_speed` | v0.4: +4 enemies and x1.08 speed per quarter | none |
+| Diminishing returns on damage and health | `core/stats.gd` `SOFT_KNEES` | v0.4: damage above 7.0 grows with the power 0.55, health above 15 with 0.6 | none |
+| Diminishing returns on weapon items | `core/sim.gd` `STACK_FREE`, `STACK_DAMP` | v0.4: every weapon item past the third: x0.92 on every player hit | none |
+| Child projectiles (split, chain, bursts) | `core/sim.gd` `CHILD_DAMP` | v0.4: x0.8 per generation on top of the module's own share | x1 |
+| Familiar damage | `core/sim.gd` `_update_familiars` | v0.4: each of n dealers x1/sqrt(n) | full each |
+| Wet + shock reaction | `core/data/reactions.json`, `core/sim.gd` `SPREAD_REACH`, `SPREAD_COOLDOWN` | v0.4: within 140 units, once per 0.5 s per enemy | every wet enemy in the room, every shocked hit |
 
 The room is 960x540 world units (2 units per game pixel). Acceleration was already instant: the
 player has no inertia, so "snappier" needed no change there; enemies also reach full speed at
