@@ -7,6 +7,9 @@ extends TestCase
 
 const CI_RUNS := 60
 const LONG_RUNS := 10000
+## v0.3 deep floors: cases that play the game's floors 1-20 (every band twice and more, bosses,
+## elite rooms, scaling, the loop after the final boss).
+const DEEP_CI_RUNS := 24
 
 
 func test_synergy_fuzzer() -> void:
@@ -90,3 +93,33 @@ func test_synergy_fuzzer() -> void:
 		ids.sort_custom(func(a, b): return per_item[a][1] / float(per_item[a][0]) > per_item[b][1] / float(per_item[b][0]))
 		for id in ids:
 			print("BALANCE %-26s runs=%5d freed_per_run=%.1f" % [id, per_item[id][0], per_item[id][1] / float(per_item[id][0])])
+
+
+## v0.3 (Mark played to floor 19: "broken after 5 floors"): the fuzzer on the game's floors, from
+## floor 1 to floor 20, with the same failure checks as the room fuzzer (NaN, escapes, the event
+## budget, softlocks, enemies in walls, the tick budget). `--deep-runs=N` sets the count.
+func test_deep_floor_fuzzer() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	var fz := SynergyFuzzer.new(pack.items, pack.enemy_defs(), pack.room_templates)
+	fz.frame_budget_ms = float(arg_value("frame-budget-ms", "33"))
+	fz.floor_cfg = pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7})
+	fz.levels = pack.level_config()
+	fz.item_pool = pack.items
+	var runs := int(arg_value("deep-runs", str(DEEP_CI_RUNS)))
+	var only := int(arg_value("fuzz-case", "-1"))
+	var floors := {}
+	var worst := 0.0
+	var failed := 0
+	var t0 := Time.get_ticks_msec()
+	for r in (range(only, only + 1) if only >= 0 else range(runs)):
+		print("     deep case %d" % r)
+		var res := fz.run_case(r, true, true)
+		floors[res.get("floor", -1)] = true
+		worst = maxf(worst, res.get("worst_ms", 0.0))
+		print("     deep case %d floor %d worst tick %.1f ms freed %d rooms %d" % [r, res.get("floor", -1) + 1, res.get("worst_ms", 0.0), res.get("freed", 0), res.get("rooms", 0)])
+		if not res["ok"]:
+			failed += 1
+			fail("deep run %d floor %d seed %s items [%s]: %s" % [r, res.get("floor", -1) + 1, res["seed"], ",".join(res["items"]), res["error"]])
+	print("DEEP runs=%d failed=%d floors=%d worst_tick_ms=%.2f seconds=%.0f" % [runs, failed, floors.size(), worst, (Time.get_ticks_msec() - t0) / 1000.0])
+	if only < 0 and runs >= 20:
+		check(floors.has(18), "floor 19 was played")

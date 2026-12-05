@@ -54,6 +54,32 @@ At most 12 familiars at once (spec §5.4). They come from chests (pool `chest`).
   - Every 0.9 s it throws one of the player's shots at the nearest enemy, with every module of
     the build, so synergies apply.
 
+## Levels (v0.3)
+
+Mark (4 Dec 2026, 23:29): "stat leveling up. So it can change the pace of the game, start slow and
+underpowered, by floor 3 you got a build". `themes/b_helpdesk/levels.json`, run by the Core
+(`CoreSim` config `levels`; without it there are no levels, as in the fuzzer's room cases):
+
+- **Start weaker.** `start` is a hidden item at the front of the build: damage x0.8, fire rate
+  x0.85, move speed x0.95. On the character sheet the scores start at 8-9 instead of 10.
+- **XP.** Every freed colleague gives its `xp` (enemies.json: 1, the printer, the influencer and
+  the consultant 2, a boss 15, C.T.H.U.L.H.U. 40). Level L needs `6 + 4 (L - 1)` more.
+- **A level** heals 2 and draws one **perk** by weight from the run's own `levels` stream (so when
+  you level never moves the floors or the loot): +15 % damage, +0.45 shots/s, +2 uptime, +6 %
+  speed, +30 range or +10 % shot speed. The perks are hidden items after the carried ones, so they
+  show on the character sheet like any item.
+- **On screen:** the level next to the floor in the band (*Nv 4* / *Lv 4*), the xp towards the next
+  level as a teal line along the band's bottom edge, a *PROMOTIE! Niveau 4* banner with the perk
+  and a ring of teal sparks around the player, and "Level 4 - xp 3/18" on the character sheet.
+- Measured pace: `docs/reference/tuning.md`.
+
+## Token Spend (v0.3)
+
+The invoice top right ("Verbruik deze maand") counts from v0.3 (spec §9): every possessed
+colleague bills tokens every second it stays possessed, the final boss grows with the bill, and
+the bill is the run's score (shown when you go down and after the final boss). Details:
+`docs/reference/floors.md`; Mark's question and the answer: `docs/explanation/v0.3-plan.md`.
+
 ## Still open (v0.3)
 
 - The slow-time power-up (#28).

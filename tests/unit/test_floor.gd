@@ -14,9 +14,10 @@ static func floor_sim(code: String, items: Array = []) -> CoreSim:
 	var typed: Array[ItemDef] = []
 	for id in items:
 		typed.append(pack.item(id))
+	# v0.3: the game's own floor bands, scaling, notes and levels (floors.json, levels.json).
 	return CoreSim.new({"seed": code, "items": typed, "enemy_defs": pack.enemy_defs(), "wave_sizes": [12],
 		"room_templates": pack.room_templates, "god_mode": true, "floor": true, "item_pool": pack.items,
-		"floor_cfg": {"lore_count": pack.count_keys("LORE_"), "rooms": 7}})
+		"floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}), "levels": pack.level_config()})
 
 
 func test_floor_shape() -> void:
@@ -119,7 +120,7 @@ func test_bot_climbs_a_floor() -> void:
 			bot.decide(s)
 			s.step(bot.move, bot.aim)
 			for ev in s.ev_defeated:
-				if s.enemy_defs[ev[1]].get("boss", false):
+				if ev[2] == 2:
 					boss_freed = true
 			if s.exit_door >= 0:
 				s.next_room()

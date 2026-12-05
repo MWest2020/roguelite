@@ -10,6 +10,8 @@
   "enemies": "enemies.json",
   "achievements": "achievements.json",
   "rooms": "rooms.json",
+  "floors": "floors.json",
+  "levels": "levels.json",
   "player": {
     "sprite": "characters/speler.png",
     "frames": 4
@@ -85,6 +87,12 @@
     "pedestal": "props/pedestal.png",
     "lift": "props/lift.png",
     "card": "props/card.png",
+    "whiteboard": "props/whiteboard.png",
+    "whiteboard_lit": "props/whiteboard-lit.png",
+    "fridge": "props/fridge.png",
+    "fridge_lit": "props/fridge-lit.png",
+    "postit": "props/postit.png",
+    "postit_lit": "props/postit-lit.png",
     "dust": ["props/dust-0.png", "props/dust-1.png", "props/dust-2.png"]
   },
   "enemyShots": {

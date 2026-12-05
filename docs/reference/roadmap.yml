@@ -8,7 +8,7 @@
 # written in the first person, without issue numbers, names or client names.
 project: roguelite
 goal: "A top-down twin-stick roguelite with absurdly many items and synergies: one shared Core and two Theme Packs, the IT/cosmic-horror office first, the desert water drop after it."
-current: v02
+current: v03
 phases:
   - {id: prep, name: "Groundwork", summary: "the tools (agy, Godot 4 headless), the private repo with the spec, the rules and a tested skeleton, the work split between agy and the factory, and style frames for Theme B that Mark approves"}
   - id: m1
@@ -49,8 +49,8 @@ phases:
       - {item: "v0.2.1: the first screen explains the lore in three lines and the controls of the device (keyboard and mouse in the chosen preset, or touch), NL and EN", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/36"}
       - {item: "v0.2.1: more one-liners per role: 15 per enemy type in each language with its own running gags (drafted by agy, edited for originality), never the same line twice in a row", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/36"}
   - id: v03
-    name: "v0.3: content and meta from the same playtest"
-    summary: "character sheet, achievements that unlock items, the bestiary, the familiars SNORT and Snorkast, the onboarding card, the slow-time power-up and the other bosses"
+    name: "v0.3: content and meta, and Mark's playtest to floor 19"
+    summary: "character sheet, achievements, bestiary, familiars and the onboarding card (landed in v0.2); then Mark's mail of 4 Dec 2026, 23:29 (\"broken after 5 floors\"): 8 departments with their own enemies, bosses, look and banner, scaling, elite rooms, a final boss and a loop, levels, Token Spend, explosive computers, more familiars, notes and IT humour, wearables"
     done_means:
       - {item: "A tabletop-RPG character sheet: the stats as ability scores that grow or shrink with items, with jokes", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/34"}
       - {item: "Achievements (Potloodnek / Pencil Neck: 25 freed with pencils, and more) kept on the device; achievements unlock items", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/34"}
@@ -58,7 +58,18 @@ phases:
       - {item: "Familiar SNORT (defence: intrusion detection and prevention) and the moustached computer-tower familiar under its original name (Snorkast by default, Mark decides in #21)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/34"}
       - {item: "The onboarding card: a secondary item that freezes a boss for a moment (the summoning-sickness concept, our own naming)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/34"}
       - {item: "The slow-time power-up (original, no film references)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
-      - {item: "The other bosses of Mark's list (the cat-costume programmer, Ambitious girl, the Karen) as original designs", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "The other bosses of Mark's list (the cat-costume programmer, Ambitious girl, the Karen) as original designs: De Muffe Kater, De Ambitieuze Trainee, De Klant Die De Manager Wil Spreken (names: #39), plus De Grote Printer and the final boss", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/42"}
+      - {item: "A real floor progression (Mark: \"broken after 5 floors. no new enemies, no new bosses\"): 8 departments, each with its own enemy mix, boss, room look (agy) and entry banner (\"HR-afdeling\" is floor 3); 5 new enemy types including a living printer; the deep-floor fuzzer plays floors 1-20 in CI", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/42"}
+      - {item: "Difficulty scaling per floor and per quarter, elite rooms from floor 2 (three managers at once and four other groups, with a banner)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/42"}
+      - {item: "A final floor (De Cloud) with C.T.H.U.L.H.U. as the elder god born from AI and social media (art by agy, phases, it possesses colleagues), an ending, and the next quarter after it (8 floors and a loop: #40)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/42"}
+      - {item: "Every floor's banner hints at that floor's boss instead of \"the AI is waiting\"", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/42"}
+      - {item: "Levels: start underpowered, xp from freed colleagues, a stat perk per level, felt on the HUD and the character sheet; tuned with the bot (by floor 3 rooms clear in under 10 s)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/tuning.md"}
+      - {item: "Token Spend: the invoice bills every second a colleague stays possessed, grows the final boss and is the run's score (answer to \"What is usage this month?\"; #41)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/42"}
+      - {item: "Hidden notes: whiteboards, the pantry fridge and sticky notes with original IT-frustration jokes (drafted by agy, edited; the fridge line from the mail is not used: #38)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/42"}
+      - {item: "Version 0.3 shown in the game and in the playtest tag", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/42"}
+      - {item: "Explosive computers: more computers per room, chain reactions, a real explosion", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.3-plan.md"}
+      - {item: "More than one familiar (up to 12), SNORKAST with a clear role", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.3-plan.md"}
+      - {item: "Wearables from items (layered sprites) and computers that hint at NSFW content as a wink", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.3-plan.md"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"
@@ -102,7 +113,7 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "Versie 0.2 staat klaar om te spelen, in de browser en op de telefoon: grotere hitboxes, één golf per kamer, vijanden in de stijl van de hoofdpersoon, kamers die samen een verdieping vormen met een eindbaas, een wapenkeuze in plaats van automatische items, kistjes, drops, lore en grappen, en al een karakterblad, prestaties en twee huisdieren. In 0.2.1 kies je de taal zelf, legt het eerste scherm het verhaal en de besturing uit, en heeft elke vijand meer eigen oneliners"
+  phase: "Versie 0.3: acht afdelingen met elk hun eigen vijanden, eindbaas, uitstraling en een hint bij binnenkomst, elite-kamers, een oergod als laatste baas en daarna een nieuw kwartaal. Je begint zwak en groeit per niveau; de factuur rechtsboven telt nu echt"
   next:
-    - "Daarna de rest van de speeltest: de tijdvertrager, de andere eindbazen en meer prestaties die items vrijspelen"
-    - "Ik bouw de vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"
+    - "Ontploffende computers met kettingreacties, meer huisdieren tegelijk, briefjes en kleding voor de hoofdpersoon"
+    - "Daarna de tijdvertrager en de vertical slice"

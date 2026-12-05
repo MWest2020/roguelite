@@ -71,6 +71,11 @@ class Pickup:
 	var group := -1
 	var variant := 0
 	var opened := false
+	## v0.3 notes: the text index, and the obstacle the note sits on (-1: none; a suspicious
+	## screen's note goes when the screen bursts).
+	var text := -1
+	var obstacle := -1
+	var note := ""
 
 
 class KillCtx:
@@ -78,6 +83,7 @@ class KillCtx:
 	var enemy_id := -1
 	var type := 0
 	var depth := 0
+	var rank := 0
 
 
 var rng: RngStreams
@@ -151,6 +157,32 @@ var ev_blocked := 0
 var ev_card_boss := false
 var _floor_queued := false
 
+## v0.3 floor bands (floor_cfg "floors", a cycle; Mark's playtest: "broken after 5 floors"): the
+## band of the current floor and the difficulty scaling of floor_cfg "scale" for it. After the last
+## band the cycle starts again, harder (floor_index keeps counting).
+var band := {}
+var hp_mult := 1.0
+var speed_mult := 1.0
+## v0.3 Token Spend (spec §9): every possessed enemy alive in the room bills tokens per second
+## (enemy type `tokens`, default 1) at floor_cfg "token_rate" euro per token; the final band's
+## boss grows with the bill (floor_cfg "invoice_hp" per euro, at most "invoice_cap").
+var invoice := 0.0
+var token_rate := 0.0
+## v0.3 levels (config "levels"; Mark: "start slow and underpowered, by floor 3 you got a build"):
+## freed colleagues give xp (enemy type `xp`, default 1); each level draws a perk (a stat change)
+## from the levels stream. `start` (stats) weakens the starting character. Empty: no levels.
+var level_cfg := {}
+var level := 1
+var xp := 0
+var xp_next := 0
+var perks: Array[ItemDef] = []
+var _start_item: ItemDef = null
+## Perk ids gained this tick (the game announces them), the note read this tick ([kind, text] or
+## empty) and the final band's boss freed this tick.
+var ev_level_up: Array = []
+var ev_note: Array = []
+var ev_final := false
+
 ## Per-tick events for the renderer, cleared at the start of each tick.
 var ev_defeated: Array = []
 var ev_explosions: Array = []
@@ -208,7 +240,11 @@ func _init(config: Dictionary) -> void:
 	var items: Array[ItemDef] = []
 	items.assign(config.get("items", []))
 	held = items.duplicate()
-	set_items(items)
+	level_cfg = config.get("levels", {})
+	if not level_cfg.is_empty():
+		_start_item = ItemDef.from_dict({"id": "level_start", "stats": level_cfg.get("start", {})})
+		xp_next = _xp_for(1)
+	set_items(_with_perks(held))
 	for it in items:
 		if not it.active.is_empty():
 			active_item = it
@@ -217,6 +253,7 @@ func _init(config: Dictionary) -> void:
 	floor_mode = config.get("floor", false)
 	if floor_mode:
 		floor_cfg = config.get("floor_cfg", {})
+		token_rate = float(floor_cfg.get("token_rate", 0.0))
 		item_pool.assign(config.get("item_pool", []))
 		start_floor(0)
 	else:
@@ -303,6 +340,7 @@ func start_floor(index: int) -> void:
 	cfg["room_templates"] = room_templates
 	cfg["weapons"] = weapons
 	cfg["passives"] = passives
+	_apply_band(index, cfg)
 	if not cfg.has("enemy_types"):
 		cfg["enemy_types"] = ordinary_types()
 	if not cfg.has("boss_types"):
@@ -314,6 +352,28 @@ func start_floor(index: int) -> void:
 	floor = FloorMap.generate(rng, index, cfg)
 	ev_floor = true
 	enter_room(floor.start_id(), -1)
+
+
+## v0.3: the band of floor `index` (floor_cfg "floors", cycling) and its scaling (floor_cfg
+## "scale": hp, speed and wave growth per floor, with caps, and a factor per finished cycle). The
+## band gives the floor its enemy types, bosses, elite rooms, screens and notes (FloorMap).
+func _apply_band(index: int, cfg: Dictionary) -> void:
+	var bands: Array = floor_cfg.get("floors", [])
+	band = bands[index % bands.size()] if not bands.is_empty() else {}
+	var cycle := index / bands.size() if not bands.is_empty() else 0
+	var sc: Dictionary = floor_cfg.get("scale", {})
+	hp_mult = (1.0 + float(sc.get("hp", 0.0)) * index) * pow(float(sc.get("cycle_hp", 1.0)), cycle)
+	speed_mult = minf(1.0 + float(sc.get("speed", 0.0)) * index, float(sc.get("speed_cap", 1.0)))
+	if sc.has("wave"):
+		var w := mini(int(wave_sizes[0]) + int(float(sc["wave"]) * index), int(sc.get("wave_cap", 40)))
+		cfg["wave_sizes"] = [w]
+	for key in ["types", "boss_types", "boss_count", "screens", "notes"]:
+		if band.has(key):
+			cfg[key] = band[key]
+	if band.has("elite"):
+		var e: Dictionary = band["elite"].duplicate()
+		e["chance"] = minf(float(e.get("chance", 0.0)) + float(sc.get("cycle_elite", 0.0)) * cycle, 0.6)
+		cfg["elite"] = e
 
 
 ## Enters room `id` of the floor through the door opposite `entry_door` (-1: the room's centre).
@@ -340,6 +400,15 @@ func enter_room(id: int, entry_door: int) -> void:
 	pickups = r.pickups
 	if not r.visited:
 		r.visited = true
+		# v0.3: the room's notes become readable objects on the first visit.
+		for n in r.notes:
+			var np := Pickup.new()
+			np.kind = "note"
+			np.note = n[0]
+			np.pos = n[1]
+			np.text = n[2]
+			np.obstacle = n[3]
+			pickups.append(np)
 		match r.kind:
 			"start":
 				r.cleared = true
@@ -353,7 +422,12 @@ func enter_room(id: int, entry_door: int) -> void:
 	doors_open = r.cleared
 	if not r.cleared:
 		if r.kind == "boss" and floor.boss_type >= 0:
-			enemies.add(enemy_defs[floor.boss_type], floor.boss_type, Vector2(480, 200), rng.combat.randf())
+			var nb := floor.bosses.size()
+			for k in nb:
+				var b: int = floor.bosses[k]
+				var e := _add_enemy(b, Vector2(480 + (k - (nb - 1) / 2.0) * 180.0, 200), _final_boss_hp() if band.get("final", false) else 1.0)
+				if e >= 0:
+					enemies.rank[e] = 2
 		elif not enemy_defs.is_empty():
 			_spawn_wave(0)
 	objects_version += 1
@@ -403,10 +477,68 @@ func _reward() -> void:
 ## Gives an item (a weapon from a pedestal, a passive item from a chest).
 func give_item(it: ItemDef) -> void:
 	held.append(it)
-	set_items(held)
+	set_items(_with_perks(held))
 	if not it.active.is_empty():
 		active_item = it
 		active_charges = int(it.active.get("charges", 1))
+
+
+## The carried items plus the level start item and the perks (v0.3), for the build.
+func _with_perks(items: Array[ItemDef]) -> Array[ItemDef]:
+	if _start_item == null:
+		return items
+	var out: Array[ItemDef] = [_start_item]
+	out.append_array(items)
+	out.append_array(perks)
+	return out
+
+
+## XP from level `l` to the next: xp_base + xp_step × (l - 1).
+func _xp_for(l: int) -> int:
+	return maxi(1, int(level_cfg.get("xp_base", 6)) + int(level_cfg.get("xp_step", 4)) * (l - 1))
+
+
+## Levels gained from the xp so far: each draws a perk (weighted, levels stream), heals and is
+## announced (ev_level_up). One rebuild of the build at the end.
+func _check_level() -> void:
+	if level_cfg.is_empty() or xp < xp_next:
+		return
+	var table: Array = level_cfg.get("perks", [])
+	while xp >= xp_next:
+		xp -= xp_next
+		level += 1
+		xp_next = _xp_for(level)
+		if table.is_empty():
+			continue
+		var total := 0.0
+		for pk in table:
+			total += float(pk.get("weight", 1.0))
+		var roll := rng.levels.randf() * total
+		var pick: Dictionary = table[table.size() - 1]
+		for pk in table:
+			roll -= float(pk.get("weight", 1.0))
+			if roll < 0.0:
+				pick = pk
+				break
+		perks.append(ItemDef.from_dict({"id": "perk_" + str(pick.get("id", "")), "stats": pick.get("stats", {})}))
+		ev_level_up.append(str(pick.get("id", "")))
+	set_items(_with_perks(held))
+	player_hp = minf(player_hp + float(level_cfg.get("heal", 2.0)), stats.get_stat("health"))
+
+
+## Adds an enemy of type `t` scaled to the floor (hp_mult, speed_mult) and `extra` hit points.
+func _add_enemy(t: int, at: Vector2, extra := 1.0) -> int:
+	var e := enemies.add(enemy_defs[t], t, at, rng.combat.randf())
+	if e >= 0:
+		enemies.hp[e] *= hp_mult * extra
+		enemies.max_hp[e] = enemies.hp[e]
+		enemies.speed[e] *= speed_mult
+	return e
+
+
+## The final band's boss grows with the bill (spec §9: "wie traag is, voedt het monster").
+func _final_boss_hp() -> float:
+	return 1.0 + minf(invoice * float(floor_cfg.get("invoice_hp", 0.0)), float(floor_cfg.get("invoice_cap", 1.0)))
 
 
 ## A new room: familiars start at the player, no enemy is frozen any more.
@@ -501,7 +633,7 @@ func _update_pickups(use: bool) -> void:
 		return
 	var max_hp := stats.get_stat("health")
 	for p in pickups.duplicate():
-		if p.kind == "chest" or p.pos.distance_to(player_pos) > PICKUP_REACH + PLAYER_BODY or not pickups.has(p):
+		if p.kind == "chest" or p.kind == "note" or p.pos.distance_to(player_pos) > PICKUP_REACH + PLAYER_BODY or not pickups.has(p):
 			continue
 		if (p.kind == "pedestal" or p.kind == "exit") and room_cleared_tick >= 0 and tick - room_cleared_tick < int(PICKUP_GRACE * TICKS_PER_SECOND):
 			continue
@@ -530,6 +662,13 @@ func _update_pickups(use: bool) -> void:
 		if p.kind == "chest" and not p.opened and p.pos.distance_to(player_pos) <= USE_REACH:
 			_open_chest(p)
 			return
+	var best: Pickup = null
+	for p in pickups:
+		if p.kind == "note" and p.pos.distance_to(player_pos) <= USE_REACH and (best == null or p.pos.distance_to(player_pos) < best.pos.distance_to(player_pos)):
+			best = p
+	if best != null:
+		ev_note = [best.note, best.text]
+		return
 	if room.terminal >= 0:
 		var t := Rect2(room.obstacles[room.terminal])
 		var q := Vector2(clampf(player_pos.x, t.position.x, t.end.x), clampf(player_pos.y, t.position.y, t.end.y))
@@ -563,6 +702,8 @@ func _hit_obstacle(k: int, dmg: float) -> void:
 	var c := Vector2(room.obstacles[k].get_center())
 	room.breakable[k] = 0
 	room.remove_obstacle(k)
+	pickups = pickups.filter(func(o): return o.kind != "note" or o.obstacle != k)
+	_store_pickups()
 	room.broken.append(c)
 	ev_broken.append(c)
 	objects_version += 1
@@ -573,6 +714,7 @@ func _spawn_wave(w: int) -> void:
 	if w >= room.waves.size():
 		return
 	var centre := Vector2(RoomLayout.SCREEN.size) / 2.0 + Vector2(0, RoomLayout.HUD_BAND / 2.0)
+	var elite := floor.room(room_id).elite_hp if floor_mode and floor != null else 1.0
 	for entry in room.waves[w]:
 		var t: int = entry[0]
 		var at := Vector2(entry[1])
@@ -580,7 +722,9 @@ func _spawn_wave(w: int) -> void:
 		# mirrored spot across the room.
 		if at.distance_to(player_pos) < 120.0:
 			at = room.resolve_circle(centre * 2.0 - at, float(enemy_defs[t].get("radius", 12.0)), false)
-		enemies.add(enemy_defs[t], t, at, rng.combat.randf())
+		var e := _add_enemy(t, at, elite)
+		if e >= 0 and enemy_defs[t].get("boss", false):
+			enemies.rank[e] = 1
 
 
 ## One fixed tick. `move`: stick or WASD vector (length <= 1). `aim_dir`: 0-7 (right, then
@@ -602,6 +746,9 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 	ev_zaps.clear()
 	ev_blocked = 0
 	ev_fired = 0
+	ev_level_up.clear()
+	ev_note = []
+	ev_final = false
 	events_this_tick = 0
 	budget_exceeded = false
 	aim = aim_dir
@@ -621,10 +768,23 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 	proj.compact()
 	enemies.compact()
 	eshots.compact()
+	_check_level()
+	_bill()
 	_update_room()
 	if _floor_queued:
 		_floor_queued = false
 		start_floor(floor_index + 1)
+
+
+## Token Spend (spec §9): the possessed enemies in the room bill tokens every tick.
+func _bill() -> void:
+	if token_rate <= 0.0 or player_dead or doors_open:
+		return
+	var tokens := 0.0
+	for e in enemies.count:
+		if enemies.alive[e] != 0:
+			tokens += float(enemy_defs[enemies.type[e]].get("tokens", 1.0))
+	invoice += tokens * token_rate * DT
 
 
 func _move_player(move: Vector2) -> void:
@@ -737,6 +897,7 @@ func damage_enemy(e: int, dmg: float, dep: int) -> bool:
 	kill.enemy_id = enemies.id[e]
 	kill.type = enemies.type[e]
 	kill.depth = dep
+	kill.rank = enemies.rank[e]
 	_kills.append(kill)
 	return true
 
@@ -892,6 +1053,11 @@ func _update_enemies() -> void:
 		if attacks is Array and enemies.stun[e] <= 0.0:
 			for a in mini(attacks.size(), EnemyPool.ATTACKS):
 				var shot: Dictionary = attacks[a]
+				# v0.3 boss phases: an attack with `below` (`above`) runs only while the enemy's
+				# hit points are at most (more than) that share of its maximum.
+				var frac: float = enemies.hp[e] / maxf(enemies.max_hp[e], 0.001)
+				if frac > float(shot.get("below", 1.0)) or frac <= float(shot.get("above", 0.0)):
+					continue
 				var slot := a * EnemyPool.MAX + e
 				enemies.shot_cd[slot] -= DT
 				if enemies.shot_cd[slot] <= 0.0:
@@ -931,6 +1097,10 @@ func _separate_enemies() -> void:
 ## alive of that type). Positions come from the combat stream.
 func _summon(e: int, at: Dictionary) -> void:
 	var t := int(at.get("type", -1))
+	# v0.3: `types` (a list of type indices) summons one of them per call (combat stream).
+	var types: Array = at.get("types", [])
+	if not types.is_empty():
+		t = int(types[rng.combat.randi_range(0, types.size() - 1)])
 	if t < 0 or t >= enemy_defs.size():
 		return
 	var alive_of := 0
@@ -942,7 +1112,10 @@ func _summon(e: int, at: Dictionary) -> void:
 			return
 		var a := rng.combat.randf() * TAU
 		var p := room.resolve_circle(enemies.pos[e] + Vector2(cos(a), sin(a)) * 40.0, float(enemy_defs[t].get("radius", 12.0)), false)
-		if enemies.add(enemy_defs[t], t, p, rng.combat.randf()) >= 0:
+		var s := _add_enemy(t, p, float(at.get("hp", 1.0)))
+		if s >= 0:
+			if enemy_defs[t].get("boss", false):
+				enemies.rank[s] = 1
 			alive_of += 1
 			ev_summoned += 1
 
@@ -1101,7 +1274,11 @@ func _process_kills() -> void:
 		var kill := _kills[k]
 		k += 1
 		defeated_total += 1
-		ev_defeated.append([kill.pos, kill.type])
+		ev_defeated.append([kill.pos, kill.type, kill.rank])
+		if not level_cfg.is_empty():
+			xp += int(enemy_defs[kill.type].get("xp", 1))
+		if kill.rank == 2 and band.get("final", false):
+			ev_final = true
 		for m in build.kill:
 			m.on_kill(self, kill)
 		if budget_exceeded:

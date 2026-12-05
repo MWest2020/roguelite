@@ -80,7 +80,8 @@ const TERMINAL_SIZE := Vector2i(44, 22)
 ## `enemy_types`: how many enemy types the caller has; `wave_sizes`: enemies per wave;
 ## `templates`: the theme's room templates (may be empty: then only desks along the walls).
 ## `opts` (v0.2 floors, all optional): terminal (bool: a lore terminal near a back corner),
-## screens (int: breakable screens on open floor), door_mask (int, see door_mask).
+## screens (int: breakable screens on open floor), door_mask (int, see door_mask), types (Array
+## of enemy type indices the waves draw from, v0.3).
 static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: int, wave_sizes: Array,
 		templates: Array = [], opts: Dictionary = {}) -> RoomLayout:
 	var room := RoomLayout.new()
@@ -105,15 +106,18 @@ static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: i
 	room.template_obstacles = template_count
 	# The lore terminal stands just below the back wall, near the left or the right corner.
 	if opts.get("terminal", false):
+		# v0.3: flush in the corner. A 40-unit gap to the side wall was a pocket: the bot (and a
+		# player who stood still) behind the terminal and the last enemy in front of it pushed
+		# against it forever (the deep-floor fuzz found it).
 		var left := rng.randi_range(0, 1) == 0
-		var tx := INNER.position.x + 40 if left else INNER.end.x - 40 - TERMINAL_SIZE.x
-		var box := Rect2i(tx, INNER.position.y + 6, TERMINAL_SIZE.x, TERMINAL_SIZE.y)
+		var tx := INNER.position.x if left else INNER.end.x - TERMINAL_SIZE.x
+		var box := Rect2i(tx, INNER.position.y, TERMINAL_SIZE.x, TERMINAL_SIZE.y)
 		var clash := false
 		for other in room.obstacles:
 			if other.grow(14).intersects(box):
 				clash = true
 		if clash:
-			box.position.x = INNER.end.x - 40 - TERMINAL_SIZE.x if left else INNER.position.x + 40
+			box.position.x = INNER.end.x - TERMINAL_SIZE.x if left else INNER.position.x
 		room.terminal = room.obstacles.size()
 		room._add_obstacle(box, true)
 		template_count += 1
@@ -140,10 +144,13 @@ static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: i
 	for k in int(opts.get("screens", 0)):
 		room._place_screen(rng)
 	room.breakable.resize(room.obstacles.size())
+	# v0.3 floors: `types` (opts) lists the enemy type indices a wave draws from (a type listed
+	# twice is drawn twice as often); without it, every type below `enemy_types`.
+	var types: Array = opts.get("types", [])
 	for size in wave_sizes:
 		var wave := []
 		for k in int(size):
-			var t := rng.randi_range(0, maxi(enemy_types - 1, 0))
+			var t: int = rng.randi_range(0, maxi(enemy_types - 1, 0)) if types.is_empty() else int(types[rng.randi_range(0, types.size() - 1)])
 			wave.append([t, room._spawn_point(rng)])
 		room.waves.append(wave)
 	return room
@@ -236,6 +243,34 @@ func _spawn_point(rng: RandomNumberGenerator) -> Vector2i:
 		if not blocked and not _nav_blocked(_nav_cell(Vector2(p))):
 			return p
 	return Vector2i(INNER.position.x + 48, INNER.position.y + 48)
+
+
+## v0.3 notes: a spot for a readable note, or Vector2.INF when none was found in a few tries.
+## `back_wall`: on the back wall's foot (a whiteboard, a fridge), clear of the top door, the
+## furniture against the wall and the terminal, so the player can walk up to it; otherwise on
+## open floor (a sticky note), where the player can stand.
+func note_spot(rng: RandomNumberGenerator, back_wall: bool) -> Vector2:
+	for tries in 12:
+		if back_wall:
+			var x := rng.randi_range(INNER.position.x + 40, INNER.end.x - 40)
+			x -= x % SPAWN_GRID
+			if absi(x - SCREEN.size.x / 2) < DOOR_WIDTH + 30:
+				continue
+			var clear := true
+			for o in obstacles:
+				if o.position.y < INNER.position.y + 60 and x > o.position.x - 44 and x < o.end.x + 44:
+					clear = false
+			if clear:
+				return Vector2(x, INNER.position.y + 2)
+		else:
+			var p := Vector2(_spawn_point(rng))
+			var clear := true
+			for o in obstacles:
+				if Rect2(o).grow(20).has_point(p):
+					clear = false
+			if clear and is_open(p):
+				return p
+	return Vector2.INF
 
 
 ## Pushes a circle out of the walls and obstacles. `open_doors` lets it into the door gaps.

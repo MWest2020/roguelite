@@ -1,5 +1,5 @@
 {
- "_doc": "M1 placeholder enemies (Mark's mail of 3 Dec 2026: the enemies are mostly zombie-like, they walk at you): the four characters of the approved model sheets, all chasers with contact damage. Speeds are world units per second (raised about 40 % in the tempo pass of 4 Dec 2026, docs/reference/tuning.md) and radii world units (the room is 960x540 units, drawn at 2 units per game pixel, GameView); a radius covers the sprite's body. `frames`: walk-cycle frames side by side in the sprite. `attacks`: ids from the `attacks` table below; since v0.2 the Core runs up to four of them, each on its own cooldown (EnemyPool). The ordinary enemies' lists are empty (Mark's mail of 4 Dec 2026: enemies do not shoot at first, the attacks are designed per enemy type); only the bosses attack. M2 gives them their real behaviours (spec §9) and the M2+ abilities of style guide §5.1. `hurtbox` (v0.2, Mark's playtest of 4 Dec 2026: bigger hitboxes): what the player's shots hit, a vertical capsule from `up` units above the body centre to `down` below it with half-width `radius`, covering the sprite from head to feet; `radius` stays the body that walks the room. v0.2: `boss` marks a floor boss (bosses come last in the list: FloorMap draws ordinary waves from the types before them); a boss runs all its attacks, each on its own cooldown; kind `summon` calls `count` enemies of type `enemy` (at most `max` alive).",
+ "_doc": "M1 placeholder enemies (Mark's mail of 3 Dec 2026: the enemies are mostly zombie-like, they walk at you): the four characters of the approved model sheets, all chasers with contact damage. Speeds are world units per second (raised about 40 % in the tempo pass of 4 Dec 2026, docs/reference/tuning.md) and radii world units (the room is 960x540 units, drawn at 2 units per game pixel, GameView); a radius covers the sprite's body. `frames`: walk-cycle frames side by side in the sprite. `attacks`: ids from the `attacks` table below; since v0.2 the Core runs up to four of them, each on its own cooldown (EnemyPool). The ordinary enemies' lists are empty (Mark's mail of 4 Dec 2026: enemies do not shoot at first, the attacks are designed per enemy type); only the bosses attack. M2 gives them their real behaviours (spec §9) and the M2+ abilities of style guide §5.1. `hurtbox` (v0.2, Mark's playtest of 4 Dec 2026: bigger hitboxes): what the player's shots hit, a vertical capsule from `up` units above the body centre to `down` below it with half-width `radius`, covering the sprite from head to feet; `radius` stays the body that walks the room. v0.2: `boss` marks a floor boss (bosses come last in the list: FloorMap draws ordinary waves from the types before them); a boss runs all its attacks, each on its own cooldown; kind `summon` calls `count` enemies of type `enemy` (at most `max` alive). v0.3 (Mark's playtest: 'no new enemies, no new bosses'): five new ordinary types (De Printer, De Recruiter, De Influencer, De Consultant, De Melding) and five new bosses (De Muffe Kater, De Ambitieuze Trainee, De Klant Die De Manager Wil Spreken, De Grote Printer, the final boss C.T.H.U.L.H.U.); the floors they appear on are in floors.json. `xp`: what freeing one gives (levels.json, default 1); `tokens`: what one bills per second while it is possessed (Token Spend, floors.json, default 1). Attacks may carry `below`/`above` (a boss phase: only while the hit points are at most / more than that share of the maximum); a summon may name `enemies` (one of them per call) and `hp` (a factor on the summoned enemy's hit points).",
  "attacks": {
   "_doc": "Designed enemy attacks, kept ready but unused until the per-type design (style guide §5.1). Fields are the Core's (EnemyPool): kind shot, shape (Core shape id, drawn by theme.json enemyShots), interval s, speed units/s, count, spread degrees. To enable one, put its id in an enemy's `attacks`. Speeds are from before the tempo pass; retune them with the type.",
   "bad_ticket": {
@@ -55,6 +55,183 @@
    "delay": 3.0,
    "count": 2,
    "max": 4
+  },
+  "paper_spit": {
+   "_doc": "De Printer: one sheet of paper, slow",
+   "kind": "shot",
+   "shape": "card",
+   "interval": 3.2,
+   "delay": 1.5,
+   "speed": 85,
+   "count": 1
+  },
+  "like_fan": {
+   "_doc": "De Influencer: three likes in a fan",
+   "kind": "shot",
+   "shape": "circle",
+   "interval": 3.6,
+   "delay": 2.0,
+   "speed": 90,
+   "count": 3,
+   "spread": 30
+  },
+  "invoice_shot": {
+   "_doc": "De Consultant: one invoice, billed per sentence",
+   "kind": "shot",
+   "shape": "diamond",
+   "interval": 4.0,
+   "delay": 2.5,
+   "speed": 105,
+   "count": 1
+  },
+  "keyboard_spam": {
+   "_doc": "De Muffe Kater: a fast fan of seven keystrokes",
+   "kind": "shot",
+   "shape": "card",
+   "interval": 2.2,
+   "speed": 135,
+   "count": 7,
+   "spread": 50
+  },
+  "coffee_ring": {
+   "_doc": "De Muffe Kater: a ring of ten cold-coffee rings",
+   "kind": "shot",
+   "shape": "circle",
+   "interval": 4.2,
+   "delay": 1.5,
+   "speed": 80,
+   "count": 10,
+   "spread": 324
+  },
+  "kater_nap": {
+   "_doc": "De Muffe Kater below half: a denser ring, he has been up all night",
+   "kind": "shot",
+   "shape": "circle",
+   "interval": 2.8,
+   "speed": 95,
+   "count": 16,
+   "spread": 337,
+   "below": 0.5
+  },
+  "kpi_fan": {
+   "_doc": "De Ambitieuze Trainee: five KPIs in a wide fan",
+   "kind": "shot",
+   "shape": "diamond",
+   "interval": 2.0,
+   "speed": 130,
+   "count": 5,
+   "spread": 50
+  },
+  "networking": {
+   "_doc": "De Ambitieuze Trainee: calls two recruiters from her network (at most three)",
+   "kind": "summon",
+   "enemy": "de_recruiter",
+   "interval": 7.0,
+   "delay": 3.0,
+   "count": 2,
+   "max": 3
+  },
+  "overtime_ring": {
+   "_doc": "De Ambitieuze Trainee below half: a ring of sixteen 5 a.m. alarms",
+   "kind": "shot",
+   "shape": "circle",
+   "interval": 3.2,
+   "speed": 90,
+   "count": 16,
+   "spread": 337,
+   "below": 0.5
+  },
+  "complaint_fan": {
+   "_doc": "De Klant Die De Manager Wil Spreken: three complaints",
+   "kind": "shot",
+   "shape": "card",
+   "interval": 2.0,
+   "speed": 120,
+   "count": 3,
+   "spread": 26
+  },
+  "ask_manager": {
+   "_doc": "De Klant Die De Manager Wil Spreken: summons a manager (at most two, at a quarter of the hit points)",
+   "kind": "summon",
+   "enemy": "boss_manager",
+   "interval": 9.0,
+   "delay": 4.0,
+   "count": 1,
+   "max": 2,
+   "hp": 0.25
+  },
+  "paper_storm": {
+   "_doc": "De Grote Printer: a ring of eighteen sheets",
+   "kind": "shot",
+   "shape": "card",
+   "interval": 3.8,
+   "delay": 1.0,
+   "speed": 85,
+   "count": 18,
+   "spread": 340
+  },
+  "paper_jam": {
+   "_doc": "De Grote Printer: prints two little printers (at most four)",
+   "kind": "summon",
+   "enemy": "de_printer",
+   "interval": 8.0,
+   "delay": 4.0,
+   "count": 2,
+   "max": 4
+  },
+  "toner_spray": {
+   "_doc": "De Grote Printer below half: a fan of nine toner dots",
+   "kind": "shot",
+   "shape": "diamond",
+   "interval": 1.8,
+   "speed": 140,
+   "count": 9,
+   "spread": 70,
+   "below": 0.5
+  },
+  "chat_ring": {
+   "_doc": "C.T.H.U.L.H.U.: a ring of sixteen chat bubbles",
+   "kind": "shot",
+   "shape": "circle",
+   "interval": 3.4,
+   "delay": 1.0,
+   "speed": 85,
+   "count": 16,
+   "spread": 337
+  },
+  "possess": {
+   "_doc": "C.T.H.U.L.H.U.: possesses three colleagues (at most six)",
+   "kind": "summon",
+   "enemies": [
+    "de_klant",
+    "de_stagiair",
+    "de_influencer",
+    "de_melding"
+   ],
+   "interval": 7.0,
+   "delay": 3.0,
+   "count": 3,
+   "max": 6
+  },
+  "feed_fan": {
+   "_doc": "C.T.H.U.L.H.U. below 70 %: seven posts from the feed",
+   "kind": "shot",
+   "shape": "diamond",
+   "interval": 2.0,
+   "speed": 125,
+   "count": 7,
+   "spread": 70,
+   "below": 0.7
+  },
+  "doomscroll": {
+   "_doc": "C.T.H.U.L.H.U. below 35 %: a dense ring, the endless scroll",
+   "kind": "shot",
+   "shape": "card",
+   "interval": 2.6,
+   "speed": 75,
+   "count": 24,
+   "spread": 345,
+   "below": 0.35
   }
  },
  "enemies": [
@@ -127,6 +304,106 @@
    }
   },
   {
+   "id": "de_printer",
+   "name": "ENEMY_DE_PRINTER",
+   "sprite": "characters/de-printer.png",
+   "behaviour": "ranged",
+   "hp": 30,
+   "speed": 44,
+   "radius": 16,
+   "contactDamage": 1,
+   "attacks": [
+    "paper_spit"
+   ],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 20,
+    "up": 24,
+    "down": 16
+   },
+   "xp": 2,
+   "keepDistance": 150
+  },
+  {
+   "id": "de_recruiter",
+   "name": "ENEMY_DE_RECRUITER",
+   "sprite": "characters/de-recruiter.png",
+   "behaviour": "chase",
+   "hp": 20,
+   "speed": 88,
+   "radius": 14,
+   "contactDamage": 1,
+   "attacks": [],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 19,
+    "up": 34,
+    "down": 16
+   },
+   "xp": 1
+  },
+  {
+   "id": "de_influencer",
+   "name": "ENEMY_DE_INFLUENCER",
+   "sprite": "characters/de-influencer.png",
+   "behaviour": "ranged",
+   "hp": 22,
+   "speed": 52,
+   "radius": 14,
+   "contactDamage": 1,
+   "attacks": [
+    "like_fan"
+   ],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 19,
+    "up": 34,
+    "down": 16
+   },
+   "xp": 2,
+   "keepDistance": 170,
+   "tokens": 2
+  },
+  {
+   "id": "de_consultant",
+   "name": "ENEMY_DE_CONSULTANT",
+   "sprite": "characters/de-consultant.png",
+   "behaviour": "chase",
+   "hp": 38,
+   "speed": 58,
+   "radius": 15,
+   "contactDamage": 1,
+   "attacks": [
+    "invoice_shot"
+   ],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 20,
+    "up": 35,
+    "down": 16
+   },
+   "xp": 2,
+   "tokens": 3
+  },
+  {
+   "id": "de_melding",
+   "name": "ENEMY_DE_MELDING",
+   "sprite": "characters/de-melding.png",
+   "behaviour": "chase",
+   "hp": 5,
+   "speed": 128,
+   "radius": 9,
+   "contactDamage": 1,
+   "attacks": [],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 13,
+    "up": 14,
+    "down": 10
+   },
+   "xp": 1
+  },
+  {
    "id": "boss_manager",
    "name": "ENEMY_BOSS_MANAGER",
    "sprite": "characters/boss-manager.png",
@@ -145,7 +422,9 @@
     "memo_fan",
     "memo_ring"
    ],
-   "frames": 4
+   "frames": 4,
+   "xp": 15,
+   "tokens": 5
   },
   {
    "id": "boss_hr",
@@ -166,7 +445,129 @@
     "form_burst",
     "mandatory_training"
    ],
-   "frames": 4
+   "frames": 4,
+   "xp": 15,
+   "tokens": 5
+  },
+  {
+   "id": "boss_kater",
+   "name": "ENEMY_BOSS_KATER",
+   "sprite": "characters/boss-kater.png",
+   "boss": true,
+   "behaviour": "chase",
+   "hp": 260,
+   "speed": 48,
+   "radius": 18,
+   "hurtbox": {
+    "radius": 30,
+    "up": 56,
+    "down": 18
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "keyboard_spam",
+    "coffee_ring",
+    "kater_nap"
+   ],
+   "frames": 4,
+   "xp": 15,
+   "tokens": 5
+  },
+  {
+   "id": "boss_ambitie",
+   "name": "ENEMY_BOSS_AMBITIE",
+   "sprite": "characters/boss-ambitie.png",
+   "boss": true,
+   "behaviour": "chase",
+   "hp": 280,
+   "speed": 58,
+   "radius": 18,
+   "hurtbox": {
+    "radius": 28,
+    "up": 56,
+    "down": 18
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "kpi_fan",
+    "networking",
+    "overtime_ring"
+   ],
+   "frames": 4,
+   "xp": 15,
+   "tokens": 5
+  },
+  {
+   "id": "boss_klant",
+   "name": "ENEMY_BOSS_KLANT",
+   "sprite": "characters/boss-klant.png",
+   "boss": true,
+   "behaviour": "chase",
+   "hp": 300,
+   "speed": 34,
+   "radius": 18,
+   "hurtbox": {
+    "radius": 30,
+    "up": 56,
+    "down": 18
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "complaint_fan",
+    "ask_manager"
+   ],
+   "frames": 4,
+   "xp": 15,
+   "tokens": 5
+  },
+  {
+   "id": "boss_printer",
+   "name": "ENEMY_BOSS_PRINTER",
+   "sprite": "characters/boss-printer.png",
+   "boss": true,
+   "behaviour": "chase",
+   "hp": 340,
+   "speed": 30,
+   "radius": 18,
+   "hurtbox": {
+    "radius": 36,
+    "up": 62,
+    "down": 18
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "paper_storm",
+    "paper_jam",
+    "toner_spray"
+   ],
+   "frames": 4,
+   "xp": 15,
+   "tokens": 5
+  },
+  {
+   "id": "boss_cthulhu",
+   "name": "ENEMY_BOSS_CTHULHU",
+   "sprite": "characters/boss-cthulhu.png",
+   "boss": true,
+   "behaviour": "chase",
+   "hp": 700,
+   "speed": 26,
+   "radius": 18,
+   "hurtbox": {
+    "radius": 40,
+    "up": 96,
+    "down": 18
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "chat_ring",
+    "possess",
+    "feed_fan",
+    "doomscroll"
+   ],
+   "frames": 4,
+   "xp": 40,
+   "tokens": 8
   }
  ]
 }

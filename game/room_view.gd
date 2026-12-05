@@ -14,22 +14,33 @@ var front := false
 var _doors_open := false
 var _room_index := -1
 var _kit := {}
+## v0.3: the department of the floor (floors.json `look`): its room bases and front wall come from
+## room/<look>/ when the theme has them; "" is the Helpdesk.
+var look := ""
+var _look_drawn := ""
+const LOOK_KEYS := ["base", "base_1", "base_2", "front_wall"]
 ## Where back-wall furniture stands (just below the wall's skirting).
 const WALL_FOOT := 59.0
 
 
 func refresh_if_needed() -> void:
-	if sim.room_index != _room_index or sim.doors_open != _doors_open:
+	if sim.room_index != _room_index or sim.doors_open != _doors_open or look != _look_drawn:
+		_look_drawn = look
 		_room_index = sim.room_index
 		_doors_open = sim.doors_open
 		queue_redraw()
 
 
 func _tex(key: String) -> Texture2D:
-	if not _kit.has(key):
+	var ck := key if look.is_empty() or not key in LOOK_KEYS else look + "/" + key
+	if not _kit.has(ck):
 		var rel: String = pack.meta.get("room", {}).get(key, "")
-		_kit[key] = pack.texture(rel) if not rel.is_empty() else null
-	return _kit[key]
+		if ck != key and not rel.is_empty():
+			var alt := rel.get_base_dir().path_join(look).path_join(rel.get_file())
+			if ResourceLoader.exists(pack.dir + alt):
+				rel = alt
+		_kit[ck] = pack.texture(rel) if not rel.is_empty() else null
+	return _kit[ck]
 
 
 ## Draws `key` with its bottom centre at `foot` (screen pixels).

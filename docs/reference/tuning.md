@@ -82,3 +82,31 @@ it back to a short, busy room:
 Reading: a room is about half as long as before; the enemies now hurt when they touch the
 sprite, so the bot takes more hits (it stands its ground; a human sidesteps). If it is too hard,
 lower `PLAYER_CONTACT` (code) or the wave size; if too easy, the enemy hit points (data).
+
+### v0.3 (Mark's playtest to floor 19: "start slow and underpowered, by floor 3 you got a build")
+
+New numbers: `themes/b_helpdesk/levels.json` (the start, the xp curve, the perks) and
+`themes/b_helpdesk/floors.json` `scale` (hit points +10 % per floor, speed +2.5 % per floor up to
++30 %, waves +0.75 per floor up to 20, x1.35 per quarter). New probe:
+`godot --headless --path . --script res://tools/floor_probe.gd -- --seeds=6 --floors=4 [--no-levels]`:
+the bot climbs the game's real floors in god mode (hits are counted, not applied) and takes the
+first weapon on offer; it opens no chests, so the passive items are missing and a human's build is
+stronger. "Build" is damage x fire rate against the base stats (weapon modules come on top).
+
+| Floor | levels: minutes | level when leaving | build | normal room start to clear | hits taken per minute | invoice | without levels: room clear | hits per minute |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2.1 | 5.0 | x0.85 | 17.1 s | 21.0 | € 2,22 | 14.3 s | 13.2 |
+| 2 | 2.3 | 9.2 | x1.21 | 13.2 s | 6.6 | € 4,52 | 12.9 s | 6.1 |
+| 3 | 2.5 | 12.3 | x1.46 | 9.6 s | 2.6 | € 6,84 | | |
+| 4 | 2.6 | 16.3 | x2.01 | 7.9 s | 2.2 | € 10,17 | | |
+
+Reading: floor 1 is slower and rougher than without levels (rooms 17 s instead of 14 s, the bot
+takes 21 hits a minute where it took 13: it stands its ground, a human sidesteps), floor 2 is
+even, and from floor 3 the levels have made a build: rooms clear in under 10 s although the
+enemies have 20-30 % more hit points. A first try with a harsher start (damage x0.7, fire rate
+x0.75, speed x0.92) gave 27 hits a minute on floor 1 and rooms of 68 s on the slowest seeds: too
+much. If floor 1 feels too hard, raise `start` in levels.json; if the build comes too late,
+lower `xp_step` (data, no code).
+
+A run of 8 floors is about 20-25 minutes for the bot at this pace (floors grow from 7 to 16
+rooms), inside the spec's 30-45 minutes for a human run with chests, terminals and notes.

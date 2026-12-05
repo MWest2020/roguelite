@@ -10,15 +10,22 @@ const GAME := preload("res://game/main.gd")
 func test_theme_enemies_do_not_shoot() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	eq(pack.errors.size(), 0, "theme data has no errors: %s" % str(pack.errors))
-	for def in pack.enemy_defs():
-		# Ordinary enemies do not shoot (Mark, 4 Dec 2026); the v0.2 bosses have their own attacks.
+	# v0.3: the first floor's enemies still do not shoot (Mark, 4 Dec 2026: "in het begin");
+	# the deeper floors' new types (the printer, the influencer, the consultant) have designed
+	# attacks of their own, and every boss attacks.
+	var first: Array = pack.floor_config()["floors"][0]["types"]
+	var defs: Array = []
+	for k in pack.enemy_defs().size():
+		var def: Dictionary = pack.enemy_defs()[k]
 		if def.get("boss", false):
 			check(not def.get("attacks", []).is_empty(), "boss %s attacks" % def.get("id"))
 			continue
-		eq(def.get("attacks", null), [], "enemy %s has no attacks" % def.get("id"))
 		check(not def.has("shot"), "enemy %s has no old-style shot" % def.get("id"))
+		if k in first:
+			eq(def.get("attacks", null), [], "first-floor enemy %s has no attacks" % def.get("id"))
+			defs.append(def)
 	for code in ["ATTACK01", "ATTACK02"]:
-		var s := CoreSim.new({"seed": code, "items": [] as Array[ItemDef], "enemy_defs": pack.enemy_defs(),
+		var s := CoreSim.new({"seed": code, "items": [] as Array[ItemDef], "enemy_defs": defs,
 			"wave_sizes": GAME.WAVES, "god_mode": true, "room_templates": pack.room_templates})
 		var bot := SimBot.new()
 		var most := 0

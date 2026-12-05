@@ -16,6 +16,8 @@ var _terminal: Sprite2D
 ## [Sprite2D, base y] of the weapons floating above their pedestals (they bob).
 var _floating: Array = []
 var _tex := {}
+## v0.3 notes: [Sprite2D, Pickup] (the lit sprite swaps in when the player can read it).
+var _notes: Array = []
 
 
 func _t(key: String) -> Texture2D:
@@ -54,6 +56,7 @@ func refresh() -> void:
 		s.queue_free()
 	_sprites.clear()
 	_floating.clear()
+	_notes.clear()
 	_terminal = null
 	var room := sim.room
 	if room.terminal >= 0 and _t("terminal") != null:
@@ -77,6 +80,13 @@ func refresh() -> void:
 				var key := ("parcel" if p.variant == 0 else "lunchbox") + ("_open" if p.opened else "")
 				if _t(key) != null:
 					_put(_t(key), at + Vector2(0, 6))
+			"note":
+				# A whiteboard hangs on the back wall (drawn flat, under every character), a
+				# fridge stands at its foot, a sticky note lies on the floor.
+				var t := _t(p.note)
+				if t != null:
+					var lift := 14.0 if p.note == "whiteboard" else 0.0
+					_notes.append([_put(t, at + Vector2(0, 4 if p.note != "postit" else 3), lift, p.note != "fridge"), p])
 			"exit":
 				if _t("lift") != null:
 					_put(_t("lift"), at + Vector2(0, 12))
@@ -110,6 +120,12 @@ func _animate() -> void:
 		var s: Sprite2D = f[0]
 		if is_instance_valid(s):
 			s.position.y = f[1] - (1.0 if (sim.tick / 20) % 2 == 0 else 0.0)
+	var near_note = note_near()
+	for n in _notes:
+		var s: Sprite2D = n[0]
+		var key: String = n[1].note + ("_lit" if n[1] == near_note else "")
+		if is_instance_valid(s) and _t(key) != null and s.texture != _t(key):
+			s.texture = _t(key)
 	if _terminal != null and is_instance_valid(_terminal):
 		var near := terminal_near()
 		var key := "terminal_lit" if near else "terminal"
@@ -124,6 +140,16 @@ func terminal_near() -> bool:
 	var t := Rect2(sim.room.obstacles[sim.room.terminal])
 	var q := Vector2(clampf(sim.player_pos.x, t.position.x, t.end.x), clampf(sim.player_pos.y, t.position.y, t.end.y))
 	return q.distance_to(sim.player_pos) <= CoreSim.USE_REACH
+
+
+## The closest readable note within reach (v0.3), or null.
+func note_near():
+	var best = null
+	for p in sim.pickups:
+		if p.kind == "note" and p.pos.distance_to(sim.player_pos) <= CoreSim.USE_REACH \
+				and (best == null or p.pos.distance_to(sim.player_pos) < best.pos.distance_to(sim.player_pos)):
+			best = p
+	return best
 
 
 ## The closest closed chest within reach, or null.

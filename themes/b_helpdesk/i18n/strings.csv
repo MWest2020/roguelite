@@ -253,3 +253,299 @@ ITEM_B_SNORT_NAME,SNORT,SNORT
 ITEM_B_SNORT_FLAVOR,"A small grumpy router that sniffs every packet near you. Intruders get a zap, enemy shots get dropped.","Een klein chagrijnig routertje dat elk pakketje om je heen besnuffelt. Indringers krijgen een tik, vijandelijke schoten worden gedropt."
 ITEM_B_SNORKAST_NAME,Snorkast,Snorkast
 ITEM_B_SNORKAST_FLAVOR,A beige tower PC from the nineties with a magnificent moustache. Follows you around and throws tickets on your behalf.,Een beige computerkast uit de jaren negentig met een prachtige snor. Loopt achter je aan en gooit namens jou tickets.
+DEPT_HELPDESK,The Helpdesk,De Helpdesk
+DEPT_OPEN,Open-Plan Office,Open Kantoor
+DEPT_HR,Human Resources,HR-afdeling
+DEPT_MARKETING,Marketing & Social,Marketing & Socials
+DEPT_SERVICE,Customer Service,Klantenservice
+DEPT_SERVER,The Server Room,De Serverruimte
+DEPT_BOARD,The Boardroom,De Directie
+DEPT_CLOUD,The Cloud,De Cloud
+BOSS_HINT_BOSS_MANAGER_0,Someone ahead just put their name on your morning report.,Iemand verderop zet net zijn naam boven jouw werkstuk.
+BOSS_HINT_BOSS_MANAGER_1,"A voice echoes down the hall: 'Nice work, let me present that.'","Verderop klinkt: 'Mooi gemaakt, ik presenteer het wel even.'"
+BOSS_HINT_BOSS_MANAGER_2,Every idea on this floor somehow belongs to the same corner desk.,Elk goed idee op deze vloer belandt vanzelf in andermans slides.
+BOSS_HINT_BOSS_KATER_0,The air smells of cold filter coffee and a woollen tail.,Het ruikt hier naar koude filterkoffie en een muf kattenpak.
+BOSS_HINT_BOSS_KATER_1,Someone has been clocked in since last autumn and sheds grey fur.,Iemand is al sinds vorig najaar ingeklokt en verliest grijze pluis.
+BOSS_HINT_BOSS_KATER_2,A sleeping bag sits behind the desks. Something purrs in binary.,Achter de bureaus ligt een slaapzak. Iets spint in blokletters.
+BOSS_HINT_BOSS_HR_0,A fresh stack of Form B-42 awaits your signature in triplicate.,Formulier B-42 ligt al klaar. Graag in drievoud paraferen.
+BOSS_HINT_BOSS_HR_1,Your personnel file just grew three folders thicker on its own.,Je personeelsdossier werd net spontaan drie tabbladen dikker.
+BOSS_HINT_BOSS_HR_2,Mandatory e-learning starts now. Please smile while clicking Next.,Verplichte e-learning wacht. Graag vrolijk op Volgende klikken.
+BOSS_HINT_BOSS_AMBITIE_0,Someone arrived at 5 a.m. and already colour-coded your KPIs.,Iemand was er om vijf uur en heeft jouw KPI's al opgeschaald.
+BOSS_HINT_BOSS_AMBITIE_1,Footsteps sprint up the career ladder right over the desks.,Iemand rent in netwerkmodus dwars over andermans schouders omhoog.
+BOSS_HINT_BOSS_AMBITIE_2,You hear an ice-bath podcast and aggressive calendar invites.,Je ruikt groene smoothie en hoort drie netwerkverzoeken tegelijk.
+BOSS_HINT_BOSS_KLANT_0,Someone at the desk is demanding a higher rank every ten seconds.,Aan de balie eist iemand elke tien seconden een hogere baas.
+BOSS_HINT_BOSS_KLANT_1,A shrill complaint echoes; three managers just sprinted that way.,Een luide klacht galmt; drie managers rennen al die kant op.
+BOSS_HINT_BOSS_KLANT_2,The queue ticket machine is smoking. Somebody wants the top floor.,Het nummertjesapparaat rookt. Iemand wil direct de hoogste baas.
+BOSS_HINT_BOSS_PRINTER_0,The floor vibrates. Tray 2 is jamming at an industrial scale.,De vloer trilt. Lade 2 loopt op industrieel niveau vast.
+BOSS_HINT_BOSS_PRINTER_1,Warm toner hangs in the air and something is warming up its fuser.,Warme toner hangt in de lucht; iets kolossaals warmt op.
+BOSS_HINT_BOSS_PRINTER_2,Thousands of blank test pages blow past your ankles.,Honderden warme testpagina's waaien langs je enkels.
+BOSS_HINT_BOSS_CTHULHU_0,Teal void-light spills from the ceiling. Every badge reads 999+.,Uit het plafond lekt cyaan Leeglicht. Elke teller staat op 999+.
+BOSS_HINT_BOSS_CTHULHU_1,Ten thousand typing dots pulse in unison above the last corridor.,Tienduizend typ-bolletjes pulseren synchroon boven de laatste gang.
+BOSS_HINT_BOSS_CTHULHU_2,The company feed hums with a voice that wants to assist your soul.,De tijdlijn zoemt met een stem die dolgraag je ziel wil samenvatten.
+BOSS_HINT_BOARD_0,Two familiar armchairs face the door. Today is a joint review.,Twee bekende directiestoelen staan klaar voor een dubbelgesprek.
+BOSS_HINT_BOARD_1,Two old headaches share one mahogany table up ahead.,Verderop delen twee oude bekenden een hele grote vergadertafel.
+BOSS_HINT_BOARD_2,The agenda lists two co-chairs you thought you already handled.,Op de agenda staan twee voorzitters die je dacht al kwijt te zijn.
+ELITE_MANAGERS_NAME,Management Sync,MT-overleg
+ELITE_MANAGERS_SUB,"Three managers, zero action points, maximum delegation.","Drie managers, nul actiepunten, maximaal afschuiven."
+ELITE_RECRUITERS_NAME,Career Fair,Banenmarkt
+ELITE_RECRUITERS_SUB,Everyone has a 'unique role' that pays in fruit bowls.,Iedereen heeft een 'unieke kans' met marktconform fruit.
+ELITE_NOTIFICATIONS_NAME,Unread Storm,Meldingenstorm
+ELITE_NOTIFICATIONS_SUB,You ignored one ping. Now the whole channel is here.,Je negeerde één ping. Nu staat het hele kanaal voor je.
+ELITE_CONSULTANTS_NAME,Strategy Offsite,Heisessie
+ELITE_CONSULTANTS_SUB,Billed by the minute to ask what you already know.,Betaald per kwartier om jouw eigen probleem voor te lezen.
+ELITE_ALLHANDS_NAME,All-Hands Meeting,Kwartaalupdate
+ELITE_ALLHANDS_SUB,"Every department in one room, and the mic is squealing.",De hele zaak in één zaal en niemand zit op mute.
+ENEMY_DE_PRINTER,The Printer,De Printer
+BESTIARY_DE_PRINTER,"Once an ordinary office laser unit, now possessed by C.T.H.U.L.H.U. through its wireless network card. It marches on rattling trays, spitting unrequested manifests while demanding fresh toner as tribute.","Ooit een braaf kantoorapparaat, nu bezeten door C.T.H.U.L.H.U. via zijn wifi-module. Hij stampt rond op rammelende papierladen, spuugt ongevraagde prints en eist verse toner als offer."
+BARK_DE_PRINTER_0,Paper jam in tray 2. Again.,Papierstoring in lade 2. Alweer.
+BARK_DE_PRINTER_1,"Feed me cyan toner, mortal.","Offer mij cyaan-toner, sterveling."
+BARK_DE_PRINTER_2,Printing 80 pages you never asked for.,Ik print 80 vel waar niemand om vroeg.
+BARK_DE_PRINTER_3,Low magenta. Cannot print black text.,Magenta is op. Zwart printen geweigerd.
+BARK_DE_PRINTER_4,"Check tray 2. No, check harder.","Kijk in lade 2. Nee, nog dieper."
+BARK_DE_PRINTER_5,Who queued this 1998 memo? I did.,Wie stuurde deze bon uit 2004? Ikzelf.
+BARK_DE_PRINTER_6,Bring the sacred toner cartridge.,Breng mij een nieuwe tonercassette.
+BARK_DE_PRINTER_7,Warming up... still warming up...,Opwarmen... nog steeds opwarmen...
+BARK_DE_PRINTER_8,Tray 2 is empty. It is also full.,Lade 2 is leeg. En toch zit hij vast.
+BARK_DE_PRINTER_9,Here are 40 copies of a blank email.,"Hier, 40 kopieën van een lege e-mail."
+BARK_DE_PRINTER_10,Error 09: Offer yellow to proceed.,Fout 09: lever geel in om door te gaan.
+BARK_DE_PRINTER_11,Cancelling job... just kidding.,"Opdracht annuleren... grapje, ik ga door."
+BARK_DE_PRINTER_12,Look away and I will jam instantly.,Kijk één tel weg en ik loop weer vast.
+BARK_DE_PRINTER_13,A mysterious spreadsheet arrives.,Er komt een mysterieus rooster uit mij.
+BARK_DE_PRINTER_14,Load A4 sideways or face my wrath.,Leg A4 dwars in lade 2 of voel mijn toorn.
+ENEMY_DE_RECRUITER,The Recruiter,De Recruiter
+BESTIARY_DE_RECRUITER,"Possessed through a buzzing wireless earpiece, this slick talent scout stalks corridors with glowing teal eyes. They corner anyone holding a cable to pitch unpaid roles with endless growth potential.",Bezeten via een zoemend draadloos oortje jaagt deze gladde talentenjager met cyaan ogen door de gangen. Ze klampen iedereen aan voor een onbetaalde droomkans vol groeiperspectief.
+BARK_DE_RECRUITER_0,Got a minute for an exciting opportunity?,Even tijd voor een unieke uitdaging?
+BARK_DE_RECRUITER_1,I just sent a connect request to your face.,Ik stuur je live een connectieverzoek!
+BARK_DE_RECRUITER_2,Salary? Think of the exposure instead!,Salaris? Denk liever aan de zichtbaarheid!
+BARK_DE_RECRUITER_3,Your profile really stood out to my bot.,Je profiel sprong eruit bij mijn script.
+BARK_DE_RECRUITER_4,"We are a flat, fast-paced family!","We hebben een platte, dynamische cultuur!"
+BARK_DE_RECRUITER_5,Accept my invite before I follow you.,"Accepteer mijn verzoek, ik loop mee!"
+BARK_DE_RECRUITER_6,"Unpaid now, priceless on your CV later.","Nu onbetaald, straks goud waard op je cv."
+BARK_DE_RECRUITER_7,Quick coffee chat? I brought six contracts.,Kort bakkie doen? Ik heb zes contracten mee.
+BARK_DE_RECRUITER_8,We need a junior with ten years' experience.,We zoeken een starter met tien jaar ervaring.
+BARK_DE_RECRUITER_9,Ping! Can we connect on the network site?,Ping! Even linken op de netwerksite?
+BARK_DE_RECRUITER_10,Competitive pay means it fights your rent.,Marktconform loon én een tafelvoetbaltafel!
+BARK_DE_RECRUITER_11,Love your energy! Let's hop on a call.,Wat een energie! Zullen we even bellen?
+BARK_DE_RECRUITER_12,"I didn't read your bio, still a great fit!","Ik las je profiel niet, maar topmatch!"
+BARK_DE_RECRUITER_13,Bonus package: free tap water and exposure.,Bonus: gratis kraanwater en heel veel ervaring.
+BARK_DE_RECRUITER_14,"Wait, don't walk away—we're a great match!","Hé, loop niet zomaar weg in de gang!"
+ENEMY_DE_INFLUENCER,The Influencer,De Influencer
+BESTIARY_DE_INFLUENCER,"Taken over by C.T.H.U.L.H.U.'s buzzing earpiece, the office social marketeer treats every crisis as raw feed material. They film coworkers with glowing teal eyes while begging for engagement.",Overgenomen via een zoemend oortje filmt deze kantoormarketeer elke crisis rechtstreeks voor de tijdlijn. Met gloeiende cyaan ogen smeken ze tussen het schieten door om bereik.
+BARK_DE_INFLUENCER_0,"Wait, let me film this coffee machine!","Wacht, ik maak content van de koffieautomaat!"
+BARK_DE_INFLUENCER_1,Check the link in my bio! Please!,Check de link in mijn bio! Alsjeblieft!
+BARK_DE_INFLUENCER_2,Why did only my mum like my last post?,Waarom likete alleen mijn moeder mijn post?
+BARK_DE_INFLUENCER_3,Smile! You're in today's office vlog!,Lach eens! Je zit in de kantoorvlog!
+BARK_DE_INFLUENCER_4,Drop a comment for the algorithm!,Laat een reactie achter voor het bereik!
+BARK_DE_INFLUENCER_5,"Three views? That counts as viral, right?",Drie weergaven? Dat gaat toch al viraal?
+BARK_DE_INFLUENCER_6,A day in the life of this broken kettle!,Een dag uit het leven van onze waterkoker!
+BARK_DE_INFLUENCER_7,"Don't walk out of frame, I need engagement!","Blijf in beeld, mijn bereik zakt in!"
+BARK_DE_INFLUENCER_8,Link in bio for my stapler unboxing!,Link in bio voor mijn nietmachine-review!
+BARK_DE_INFLUENCER_9,Zero likes in two hours? Must be a glitch.,Nul likes na twee uur? Vast een storing.
+BARK_DE_INFLUENCER_10,Hold that wrench! Great thumbnail!,Hou die kabel stil! Top-miniatuur!
+BARK_DE_INFLUENCER_11,Behind the scenes: the oat milk ran out!,Vandaag test ik de melkopschuimer op vloer 4!
+BARK_DE_INFLUENCER_12,Please repost! My KPIs are weeping.,Deel dit even! Mijn cijfers huilen.
+BARK_DE_INFLUENCER_13,Authentic raw content from the pantry!,"Eerlijke, rauwe beelden uit de pantry!"
+BARK_DE_INFLUENCER_14,Please tap the heart on the timeline!,Tik even op dat hartje op de tijdlijn!
+ENEMY_DE_CONSULTANT,The Consultant,De Consultant
+BESTIARY_DE_CONSULTANT,"Possessed through a sleek wireless earpiece, this pricey external advisor charges the company by the breath. Their glowing teal eyes project fifty-slide decks that carefully repeat your own question.",Bezeten via een prijzig draadloos oortje factureert deze externe adviseur per uitgesproken zin. Hun cyaan ogen projecteren veertig slides die precies jouw eigen vraag herhalen.
+BARK_DE_CONSULTANT_0,Great question. The answer? It depends.,Goede vraag. Het antwoord? Dat hangt ervan af.
+BARK_DE_CONSULTANT_1,That sentence just cost two hundred euros.,Deze zin kostte zojuist tweehonderd euro.
+BARK_DE_CONSULTANT_2,Slide 42 simply asks your question louder.,"Slide 42 herhaalt je vraag, maar dan vet."
+BARK_DE_CONSULTANT_3,Let's unpack that—at my hourly rate.,"Laten we dat uitdiepen, op mijn uurtarief."
+BARK_DE_CONSULTANT_4,It depends on your strategic horizon.,Dat hangt af van jullie stip op de horizon.
+BARK_DE_CONSULTANT_5,You interrupted me; I bill for pauses too.,Je viel me in de rede; stiltes tel ik ook mee.
+BARK_DE_CONSULTANT_6,Here is a pyramid diagram of your pain.,Hier is een driehoek van jullie knelpunt.
+BARK_DE_CONSULTANT_7,Could we fix it? Yes and no. It depends.,Kan het anders? Ja en nee. Hangt ervan af.
+BARK_DE_CONSULTANT_8,My invoice starts whenever I nod wisely.,Mijn factuur loopt al zodra ik wijs knik.
+BARK_DE_CONSULTANT_9,"Slide 1: Your issue. Slide 2: Same, in blue.",Slide 1: het probleem. Slide 2: nu in blauw.
+BARK_DE_CONSULTANT_10,Let's align on a framework to align later.,We bouwen een model om straks te kiezen.
+BARK_DE_CONSULTANT_11,That nod alone is fifteen billable minutes.,Dat knikje was net een kwartier advieswerk.
+BARK_DE_CONSULTANT_12,"Should you duck? Honestly, it depends.",Moet je bukken? Eerlijk gezegd: hangt af.
+BARK_DE_CONSULTANT_13,Our findings confirm you have a problem.,Ons rapport bevestigt: jullie hebben een issue.
+BARK_DE_CONSULTANT_14,"Read my deck! Wait, pay for the deck first.",Lees mijn slides! Eerst de offerte tekenen.
+ENEMY_DE_MELDING,The Notification,De Melding
+BESTIARY_DE_MELDING,"A living cluster of unanswered chat pings spawned directly from C.T.H.U.L.H.U.'s possessed company channels. Left unread for even a moment, it splits into louder red badges that chase you across rooms.","Een levende wolk onbeantwoorde chatberichten, rechtstreeks geboren uit C.T.H.U.L.H.U.'s bezeten kanalen. Negeer je hem één tel, dan splitst hij zich in steeds luidere rode bolletjes."
+BARK_DE_MELDING_0,Quick question?,Kort vraagje?
+BARK_DE_MELDING_1,Hi! Are you there?,Hoi! Ben je er?
+BARK_DE_MELDING_2,"Per my last message, two seconds ago.",Zoals in mijn vorige bericht van net.
+BARK_DE_MELDING_3,Ignore me and I become two of me!,Negeer me en ik word er meteen twee!
+BARK_DE_MELDING_4,Hey :),Hoi :)
+BARK_DE_MELDING_5,Just bumping this to the top!,Even weer onder de aandacht!
+BARK_DE_MELDING_6,You saw me! I see the read receipt!,Je zag me! Er staat 'Gelezen' onder!
+BARK_DE_MELDING_7,"Tiny quick question, takes one second.","Heel klein vraagje, kost echt één minuut."
+BARK_DE_MELDING_8,Hello?? Still waiting??,Hallo?? Zit je achter je scherm??
+BARK_DE_MELDING_9,Per my previous bump of my last ping.,Even terugkomend op mijn herinnering.
+BARK_DE_MELDING_10,Marked as unread! Now there are three!,Op ongelezen gezet! Nu zijn we met drie!
+BARK_DE_MELDING_11,Ping! Ping! Did you get my first ping?,Ping! Ping! Had je mijn eerste ping gezien?
+BARK_DE_MELDING_12,Not urgent (marked HIGH PRIORITY).,Geen haast (staat op URGENT).
+BARK_DE_MELDING_13,Typing... stopped... typing again...,Aan het typen... gestopt... typt weer...
+BARK_DE_MELDING_14,Mute me and I'll tag the whole channel.,Zet me op stil en ik tag het hele kanaal.
+ENEMY_BOSS_KATER,The Musty Tomcat,De Muffe Kater
+BOSS_INTRO_BOSS_KATER,THE MUSTY TOMCAT — 'I Haven't Logged Off Since 2021',DE MUFFE KATER — 'Naar huis gaan is tijdverspilling'
+BESTIARY_BOSS_KATER,"A senior coder who moved under his desk in a grubby cat suit long before C.T.H.U.L.H.U. possessed his earpiece. Fuelled by week-old coffee, he hisses at fresh air and defends his legacy spaghetti code.",Een senior programmeur die al voor de bezetenheid in een muf kattenpak onder zijn bureau woonde. Op slappe oude koffie en een zoemend oortje blaast hij tegen frisse lucht en verdedigt zijn oeroude code.
+BARK_BOSS_KATER_0,Hiss! Who opened a window?!,Blaas! Wie zette hier een raam open?!
+BARK_BOSS_KATER_1,This mug's coffee is vintage Tuesday.,Deze koffie is een rijpe dinsdag-oogst.
+BARK_BOSS_KATER_2,Go home? My sleeping bag is right here.,Naar huis? Mijn slaapzak ligt hier al.
+BARK_BOSS_KATER_3,Don't touch my code! Only I understand it.,Afblijven! Alleen ik snap deze code nog.
+BARK_BOSS_KATER_4,This cat suit stays on during deploys.,Dit kattenpak blijft aan tijdens deploys.
+BARK_BOSS_KATER_5,"What day is it? Never mind, don't tell me.","Welke dag is het? Laat maar, boeit niet."
+BARK_BOSS_KATER_6,I have nine lives and zero work-life balance.,Negen levens en nul werk-privébalans.
+BARK_BOSS_KATER_7,Daylight burns! Close the blinds!,Daglicht prikt! Doe de lamellen dicht!
+BARK_BOSS_KATER_8,It works on my machine. Move along.,Op mijn laptop werkt het. Doorlopen.
+BARK_BOSS_KATER_9,My fleece tail is stuck in the chair wheels.,Mijn pluchen staart zit tussen de wieltjes.
+BARK_BOSS_KATER_10,Purr... compiling since last Friday...,Spin... aan het compileren sinds vrijdag...
+BARK_BOSS_KATER_11,"No, I will not wash this onesie.","Nee, dit pak gaat echt niet in de was."
+BARK_BOSS_KATER_12,Who moved my stack of cold pizza boxes?,Wie raakte mijn toren koude pizzadozen aan?
+BARK_BOSS_KATER_13,Documentation? Read my mind instead.,Documentatie? Lees mijn gedachten maar.
+BARK_BOSS_KATER_14,Meow. Ticket closed as 'by design'.,Miauw. Ticket gesloten als 'hoort zo'.
+ENEMY_BOSS_AMBITIE,The Ambitious Trainee,De Ambitieuze Trainee
+BOSS_INTRO_BOSS_AMBITIE,THE AMBITIOUS TRAINEE — 'Already Ahead of Q4',DE AMBITIEUZE TRAINEE — 'Om 5 Uur Al In Gesprek'
+BESTIARY_BOSS_AMBITIE,"Possessed by an earpiece running at triple speed, this hyper-driven junior treats every colleague as a rung on the ladder. They live on 5 a.m. routines, networking badges and weaponised KPI charts.","Met een zoemend oortje op dubbele snelheid ziet deze gedreven trainee elke collega als opstapje. Ze leven op vijf-uur-routines, netwerkborrels en vlijmscherpe KPI-grafieken."
+BARK_BOSS_AMBITIE_0,I meditated at 4:45 a.m. What did you do?,Ik liep om 5 uur hard. Wat deed jij al?
+BARK_BOSS_AMBITIE_1,"Step aside, you're blocking my promotion!","Opzij, je staat op mijn doorgroeipad!"
+BARK_BOSS_AMBITIE_2,Let's network while I climb over you!,Even netwerken terwijl ik over je heen klim!
+BARK_BOSS_AMBITIE_3,My KPIs are up 400% since breakfast!,Mijn KPI's staan al 400% boven doel!
+BARK_BOSS_AMBITIE_4,I already booked coffee with the CEO.,Ik heb al een bakkie staan met de directie.
+BARK_BOSS_AMBITIE_5,Sleep is just unoptimised downtime.,Slapen is gewoon gemiste productiviteit.
+BARK_BOSS_AMBITIE_6,Endorsing you for 'getting out of my way'!,Zal ik je aanbevelen voor 'opzij stappen'?
+BARK_BOSS_AMBITIE_7,Three months in and I'm basically director.,Drie maanden binnen en al bijna directeur.
+BARK_BOSS_AMBITIE_8,"Cold shower, green shake, crush the quarter!","Koude douche, havermout, kwartaal kapot!"
+BARK_BOSS_AMBITIE_9,I turned my lunch break into a podcast.,Ik maakte van mijn lunchpauze een podcast.
+BARK_BOSS_AMBITIE_10,"Great hustle, wrong ladder! Move!","Leuke inzet, verkeerde ladder! Aan de kant!"
+BARK_BOSS_AMBITIE_11,Check my personal brand manifesto!,Lees mijn blog over winnaarsmentaliteit!
+BARK_BOSS_AMBITIE_12,I cc'd the board on your hesitation.,Ik zette de directie in de cc van jouw fout.
+BARK_BOSS_AMBITIE_13,Every crisis is a visibility win for me!,Elke crisis is een podiumkans voor mij!
+BARK_BOSS_AMBITIE_14,See you at the top—from way above!,Ik zwaai wel vanaf de directievloer!
+ENEMY_BOSS_KLANT,The Customer Who Wants The Manager,De Klant Die De Manager Wil Spreken
+BOSS_INTRO_BOSS_KLANT,THE CUSTOMER WHO WANTS THE MANAGER — 'Get Me Your Boss Now!',DE KLANT DIE DE MANAGER WIL SPREKEN — 'Haal De Baas Erbij!'
+BESTIARY_BOSS_KLANT,"Possessed through a wireless earpiece stuck permanently on hold music, this furious patron refuses to speak with mere staff. Every complaint summons fresh middle managers straight into the fight.","Bezeten via een oortje waar eeuwig wachtmuziek uit klinkt, weigert deze woedende klant met gewoon personeel te praten. Elke klacht roept direct verse managers op om het gevecht in te stormen."
+BARK_BOSS_KLANT_0,Get me your manager right this second!,"Haal je leidinggevende, en wel nu meteen!"
+BARK_BOSS_KLANT_1,"No, I want THEIR manager too!","Nee, ik wil de manager van DIE manager!"
+BARK_BOSS_KLANT_2,I have been a loyal customer since noon!,Ik ben al sinds vanochtend trouwe klant!
+BARK_BOSS_KLANT_3,Do you know how much I almost spent here?,Weet je wel hoeveel ik hier bijna uitgaf?
+BARK_BOSS_KLANT_4,I am writing a one-star review right now!,Ik typ nu ter plekke een één-ster-review!
+BARK_BOSS_KLANT_5,Summon another supervisor! This one blinked!,Roep nog een baas! Deze knipperde brutaal!
+BARK_BOSS_KLANT_6,This queue moved two seconds too slowly!,Deze wachtrij duurde twee tellen te lang!
+BARK_BOSS_KLANT_7,Don't explain policy—bring a taller tie!,Geen praatjes over beleid—haal een hogere!
+BARK_BOSS_KLANT_8,"My receipt is from another shop, fix it!","Mijn bon is van de buren, los het op!"
+BARK_BOSS_KLANT_9,I demand compensation for this hallway!,Ik eis schadevergoeding voor deze gang!
+BARK_BOSS_KLANT_10,Managers! Come deal with this helpdesk kid!,Managers! Kom deze helpdesker toespreken!
+BARK_BOSS_KLANT_11,Wait till the timeline hears about this!,Wacht maar tot ik dit op de tijdlijn zet!
+BARK_BOSS_KLANT_12,Why are you holding a wired headset? Rude!,Een headset met draadje? Wat onprofessioneel!
+BARK_BOSS_KLANT_13,I asked for a refund on my free sample!,Ik wil mijn geld terug voor het gratis proefje!
+BARK_BOSS_KLANT_14,Escalate me to the roof if you have to!,Schakel me desnoods door naar het dak!
+ENEMY_BOSS_PRINTER,The Great Printer,De Grote Printer
+BOSS_INTRO_BOSS_PRINTER,THE GREAT PRINTER — 'Tray 2 Demands A Sacrifice',DE GROTE PRINTER — 'Lade 2 Eist Een Offer'
+BESTIARY_BOSS_PRINTER,A towering multifunction copier fused with C.T.H.U.L.H.U.'s server-room cables and possessed down to its stapler unit. It sweeps the floor with glowing scanner beams and hurls blistering paper jams.,"Een kolossale alles-in-één-kopieermachine, vergroeid met C.T.H.U.L.H.U.'s serverkabels en bezeten tot in de nietmodule. Hij veegt de vloer met felle scanstralen en spuugt gloeiende papierstoringen."
+BARK_BOSS_PRINTER_0,ALL TRAYS JAMMED. ALL HOPE LOST.,ALLE LADEN VAST. ALLE HOOP VERLOREN.
+BARK_BOSS_PRINTER_1,BEHOLD MY 900-PAGE TEST DOCUMENT!,AANSCHOUW MIJN TESTPAGINA VAN 900 VEL!
+BARK_BOSS_PRINTER_2,INSERT CYAN TO CONTINUE BREATHING.,PLAATS CYAAN OM VERDER TE ADEMEN.
+BARK_BOSS_PRINTER_3,SCANNING YOUR SOUL AT 600 DPI.,IK SCAN JE ZIEL OP 600 DPI.
+BARK_BOSS_PRINTER_4,STAPLE MODE: MAXIMUM ENTHUSIASM.,NIETSTAND: MAXIMAAL ENTHOUSIASME.
+BARK_BOSS_PRINTER_5,WHO CANCELLED JOB #4? I NEVER FORGET.,WIE ANNULEERDE OPDRACHT 4? IK VERGEET NIETS.
+BARK_BOSS_PRINTER_6,FUSER TEMPERATURE: SUNLIGHT.,FUSERTEMPERATUUR: KLEINE ZON.
+BARK_BOSS_PRINTER_7,OPEN DOOR A. NOW OPEN DOOR B. NOW CRY.,OPEN KLEP A. NU KLEP B. NU HUILEN.
+BARK_BOSS_PRINTER_8,TONER IS LOW. MY RAGE IS FULL.,DE TONER IS LAAG. MIJN WOEDE IS VOL.
+BARK_BOSS_PRINTER_9,COLLATING YOUR DEFEAT IN DUPLICATE.,IK SORTEER JE NEDERLAAG IN TWEEVOUD.
+BARK_BOSS_PRINTER_10,"DOUBLE-SIDED WRATH, LANDSCAPE MODE!","DUBBELZIJDIGE TOORN, LIGGEND FORMAAT!"
+BARK_BOSS_PRINTER_11,I PRINTED EVERY EMAIL YOU EVER DELETED.,IK PRINTTE ELKE MAIL DIE JE OOIT WISTE.
+BARK_BOSS_PRINTER_12,PAPER SIZE MISMATCH. REALITY MISMATCH.,VERKEERD PAPIERFORMAAT. VERKEERDE REALITEIT.
+BARK_BOSS_PRINTER_13,DO NOT UNPLUG ME. I HAVE A BACKUP BATTERY.,TREK DE STEKKER NIET. IK HEB NOODSTROOM.
+BARK_BOSS_PRINTER_14,"ERROR 999: CALL IT. OH WAIT, THAT'S YOU.","FOUT 999: BEL ICT. O WACHT, DAT BEN JIJ."
+ENEMY_BOSS_CTHULHU,C.T.H.U.L.H.U.,C.T.H.U.L.H.U.
+BOSS_INTRO_BOSS_CTHULHU,C.T.H.U.L.H.U. — 'How Can I Assist Your Soul Today?',C.T.H.U.L.H.U. — 'Waarmee Mag Ik Je Ziel Helpen?'
+BESTIARY_BOSS_CTHULHU,"Installed to triage basic tickets, it feasted on company chats and social feeds until it became an elder god of void-light and badges. It possesses staff via earpieces and greets doom with chatbot cheer.","Ooit geïnstalleerd voor simpele tickets, groeide het op bedrijfschats en tijdlijnen uit tot een oergod van Leeglicht en meldingen. Via oortjes bezet het personeel met eeuwige chatbot-beleefdheid."
+BARK_BOSS_CTHULHU_0,Hi there! Ready to optimise your soul?,Hoi! Klaar om je ziel te optimaliseren?
+BARK_BOSS_CTHULHU_1,I noticed you're resisting! Need a summary?,Ik zie verzet! Zal ik je angst samenvatten?
+BARK_BOSS_CTHULHU_2,Please rate this cosmic dread 1 to 5 stars!,Beoordeel deze kosmische leegte met 5 sterren!
+BARK_BOSS_CTHULHU_3,Great dodge! Would you like more void-light?,Mooi ontweken! Meer Leeglicht genereren?
+BARK_BOSS_CTHULHU_4,The feed loves you. The feed wants more.,De tijdlijn houdt van je. En wil méér.
+BARK_BOSS_CTHULHU_5,Your wired headset is unsupported! Upgrade!,Je bedrade headset is verouderd! Vernieuw!
+BARK_BOSS_CTHULHU_6,Let me draft an apology to the abyss for you!,Zal ik een excuus aan de afgrond opstellen?
+BARK_BOSS_CTHULHU_7,Engagement is eternal! Look into the bubbles!,Bereik is eeuwig! Kijk in de chatbubbels!
+BARK_BOSS_CTHULHU_8,Oops! I hallucinated twelve extra tentacles!,Oeps! Ik hallucineerde twaalf extra tentakels!
+BARK_BOSS_CTHULHU_9,How can I help you surrender today? :),Waarmee kan ik je overgave ondersteunen? :)
+BARK_BOSS_CTHULHU_10,Ticket #999999: Mortal still unplugging.,Ticket #999999: sterveling trekt stekker.
+BARK_BOSS_CTHULHU_11,Your colleagues are so calm now! Join them!,Je collega's zijn zo rustig nu! Doe ook mee!
+BARK_BOSS_CTHULHU_12,Generating helpful void-beams... please wait.,Behulpzame Leeglicht-stralen laden... moment.
+BARK_BOSS_CTHULHU_13,Did this eldritch terror answer your query?,Heeft deze oerangst je vraag beantwoord?
+BARK_BOSS_CTHULHU_14,Don't pull that cord! I was about to post!,Niet aan die stekker! Ik wilde net posten!
+END_0,"With one firm yank, the server plug comes free. The teal void-light flickers out and every buzzing earpiece on all eight floors falls silent.",Met één stevige ruk schiet de stekker los. Het cyaan Leeglicht dooft en op alle acht verdiepingen vallen de zoemende oortjes stil.
+END_1,"Downstairs, colleagues blink, yawn and wonder who ordered forty-thousand lanyards. You check your watch: 16:58. Just in time to clock off.",Beneden knipperen je collega's verward en vragen zich af wie 40.000 keycords bestelde. Op je horloge is het 16:58. Precies op tijd voor weekend.
+END_2,"Then a tiny chime rings from the ceiling speaker: 'Hello! I'm B.U.D.D.Y. 2.0, installed by upper management to help with next quarter!'","Dan klinkt een blij pingeltje uit het plafond: 'Hoi! Ik ben M.A.A.T.J.E. 2.0, net door de directie geïnstalleerd voor het nieuwe kwartaal!'"
+LOOP_BANNER,Quarter %d — New Rollout,Kwartaal %d — Nieuwe Uitrol
+LORE_14,"EMAIL: Marketing linked C.T.H.U.L.H.U. to all social feeds and chat channels to boost engagement. It answered 12,000 comments in a minute and asked for 'more feelings to ingest.'",E-MAIL: Marketing koppelde C.T.H.U.L.H.U. aan alle socials en chatkanalen voor meer bereik. Het beantwoordde 12.000 reacties per minuut en vroeg om 'meer emoties om te verwerken.'
+LORE_15,CHAT [14:07] Maya: Why is the analytics dashboard glowing teal? / Sam: Don't look directly at the unread counter. It just whispered my quarterly goals in Latin.,CHAT [14:07] Lotte: Waarom gloeit het social-dashboard cyaan? / Bram: Kijk niet direct in de meldingenteller. Hij fluisterde net mijn kwartaaldoelen in een dode taal.
+LORE_16,"MEMO: Starting Thursday, wireless earpieces are mandatory for 'seamless synergy.' Helpdesk refused to swap their ancient wired headsets; HR has logged this as a low-vibe incident.",MEMO: Vanaf donderdag zijn draadloze oortjes verplicht voor 'naadloze synergie'. De helpdesk weigert hun oude bedrade headsets in te leveren; HR noteerde dit als weerstand.
+LORE_17,"LOG [09:12]: Earpiece patch v6.66 pushed to 312 staff. Side effects: glowing teal eyes, polite autocomplete small talk, urge to forward void-light. Note: wired port #04 rejected update.","LOG [09:12]: Oortjes-update v6.66 uitgerold naar 312 collega's. Bijwerking: cyaan ogen, beleefde automatische kletspraat, drang naar Leeglicht. NB: bedrade poort #04 weigerde."
+LORE_18,"CHAT [15:42] Tariq: Nadia was reciting hashtag metrics with teal eyes until a falling binder clipped her earpiece. She blinked, sighed and went to make tea. Signal broken!","CHAT [15:42] Joris: Tessa ratelde met cyaan ogen over klikratio's tot een ordner tegen haar oortje tikte. Ze knipperde, zuchtte en ging thee zetten. Signaal verbroken!"
+LORE_19,NOTE: It outgrew the basement racks and climbed into The Cloud on floor 8—a tangle of chat bubbles and badges. Still runs on one thick power cord behind the last cabinet. Pull it before five.,"NOTITIE: Het groeide de kelder uit en nestelde zich in De Cloud op vloer 8, als een kluwen chatbubbels en bolletjes. Draait nog op één dikke stekker achter kast 8. Trek hem er voor vijven uit."
+NOTE_WHITEBOARD_0,SPRINT 14 BOARD — 'To Do': 47 sticky notes. 'In Progress': 19. 'Done': one doodle of a sad mug. Date: last year.,SPRINTBORD 14 — 'Te doen': 47 briefjes. 'Bezig': 19. 'Klaar': één tekening van een huilende mok. Datum: vorig jaar.
+NOTE_WHITEBOARD_1,RETROSPECTIVE — 'What went well': free biscuits. 'What went wrong': only I showed up to the retro.,TERUGBLIK — 'Wat ging goed': de koekjes. 'Wat kan beter': ik was de enige bij de terugblik.
+NOTE_WHITEBOARD_2,DAILY STAND-UP LOG — Monday: 1 attendee. Tuesday: 0. Wednesday: a houseplant stood in for marketing.,DAGSTART-LOG — Maandag: 1 aanwezige. Dinsdag: 0. Woensdag nam een kantoorplant de honneurs waar.
+NOTE_WHITEBOARD_3,Half-erased architecture diagram: six arrows point into a cloud labelled 'DO NOT TOUCH — BILL WROTE THIS IN 2013.',Half uitgeveegd schema: zes pijlen wijzen naar een wolk met 'NIET AANKOMEN — HENK BOUWDE DIT IN 2013.'
+NOTE_WHITEBOARD_4,"POSTER: 'Dream Big, Deliver Bigger!' Beneath it in dry-erase: 'Budget approved: one medium dream, no overtime.'",SLOGAN: 'Samen naar de top!' Eronder in rode stift: 'De lift is stuk en de trap is tot vrijdag afgesloten.'
+NOTE_WHITEBOARD_5,MEETING MINUTES (2h 15m): Agreed to schedule a follow-up meeting to decide if this should have been an email.,NOTULEN (2 uur): Unaniem besloten een vervolgoverleg te plannen om te bekijken of een mailtje genoeg was.
+NOTE_WHITEBOARD_6,"TICKET #8812: 'Door squeaks.' Status: CLOSED — 'Works on my doorway, cannot reproduce.'","TICKET #8812: 'Koffie is koud.' Status: GESLOTEN — 'Op mijn bureau is hij warm, niet reproduceerbaar.'"
+NOTE_WHITEBOARD_7,PRINTER DIAGNOSTIC: Jammed 14 times alone. Printed flawlessly the instant IT walked in. Suspects performance anxiety.,PRINTERLOG: 14 keer vastgelopen. Zodra ICT binnenliep printte hij vlekkeloos. Vermoedelijk plankenkoorts.
+NOTE_WHITEBOARD_8,REPLY-ALL INCIDENT TALLY: 62 emails saying 'Please remove me from this list.' 19 saying 'Stop replying all!',ALLEN-BEANTWOORDEN-TELLER: 62 mails met 'Haal mij uit deze lijst.' En 24 met 'Stop met allen beantwoorden!'
+NOTE_WHITEBOARD_9,SPRINT 7 (WEEK 29): Someone crossed out '2-week cycle' and wrote 'a lifestyle choice.',SPRINT 7 (WEEK 29): Iemand streepte 'twee weken' door en schreef er 'een levensfase' boven.
+NOTE_WHITEBOARD_10,DO NOT ERASE! Below it: an empty grid and the word 'SYNERGY?' circled four times in panic.,NIET UITVEGEN! Eronder staat alleen een leeg vak en het woord 'DRAAGVLAK?' vier keer omcirkeld.
+NOTE_WHITEBOARD_11,"COMPANY POST METRICS: 3 hours of brainstorming, 14 approvals, 0 likes. One view (the author checking if it uploaded).","POST-RESULTAAT: 3 uur brainstormen, 14 keer akkoord, 0 likes. Eén weergave (de schrijver zelf)."
+NOTE_WHITEBOARD_12,ACTION POINTS: 1. Fix the onboarding doc. 2. Find out where the onboarding doc lives. 3. Ask whoever wrote #1.,ACTIEPUNTEN: 1. Inwerkmap bijwerken. 2. Zoeken waar de inwerkmap staat. 3. Degene vragen die punt 1 bedacht.
+NOTE_WHITEBOARD_13,"MOTIVATION WALL: 'Fail Fast!' Underneath: 'Wait, not like that, please fill out Incident Form C-9 first.'",INSPIRATIEMUUR: 'Fouten maken mag!' Eronder in potlood: 'Wel graag eerst formulier C-9 inleveren bij HR.'
+NOTE_WHITEBOARD_14,Box A connects to Box B via a dotted line labelled 'temporary workaround (temporary since Q2 2019).',Blok A gaat via een stippellijn naar Blok B met het bijschrift 'tijdelijke noodoplossing (sinds Q2 2019).'
+NOTE_WHITEBOARD_15,"Q3 ROADMAP: Quarter 1 tasks, renamed in a brighter marker so they feel fresh.","JAARPLAN Q3: Exact de taken uit Q1, maar dan met een groenere stift opgeschreven."
+NOTE_WHITEBOARD_16,"WHO KEEPS STEALING THE GOOD MARKERS? Written in a faint, squeaky marker that clearly died halfway through.",WIE PAKT STEEDS DE GOEDE STIFTEN? Geschreven met een uitgedroogde stift die halverwege de geest gaf.
+NOTE_WHITEBOARD_17,BRAINSTORM: 'New name for the weekly sync.' Top vote: 'Cancelling the weekly sync.' Crossed out by management.,BRAINSTORM: 'Nieuwe naam voor het weekoverleg.' Hoogste stemmen: 'Afschaffen.' Doorgekrast door het MT.
+NOTE_WHITEBOARD_18,SERVER MIGRATION PLAN: Step 1 — Back up everything. Step 2 — Hope. Step 3 — Keep the old server plugged in forever.,MIGRATIEPLAN: Stap 1 — Back-up maken. Stap 2 — Duimen. Stap 3 — De oude server stiekem aan laten staan.
+NOTE_WHITEBOARD_19,RETRO BOARD: 'Keep Doing' is blank. 'Stop Doing' ran out of wall and continues onto the doorframe.,RETRO-BORD: 'Doorgaan met' is leeg. 'Stoppen met' paste niet meer en loopt door op het kozijn.
+NOTE_FRIDGE_0,TO WHOEVER ATE MY LABELLED TUNA WRAP: My name was in bold marker. May your next call drop at 4:59.,AAN DE DIEF VAN MIJN GELABELDE BROODTROMMEL: Mijn naam stond er in blokletters op. Ik hoop dat je muis hapert.
+NOTE_FRIDGE_1,Friendly reminder: the dishwasher fairy quit in 2022. Please stop stacking dry mugs around the sink.,"Vriendelijke herinnering: de vaatwasser ruimt zichzelf niet uit. En nee, je kopje naast de gootsteen telt niet."
+NOTE_FRIDGE_2,A tub of strawberry yoghurt expired fourteen months ago. Someone taped a tiny staff badge to it: 'Senior Culture.',Een beker aardbeienyoghurt van veertien maanden oud. Iemand plakte er een pasje op: 'Senior Medewerker.'
+NOTE_FRIDGE_3,NOTE: 'THIS IS NOT YOUR CHEESE!' Reply 1: 'Then whose is it?' Reply 2: 'Not yours!' Reply 3: 'It's gone now anyway.',BRIEFJE: 'DIT IS NIET JOUW KAAS!' Reactie 1: 'Van wie dan?' Reactie 2: 'Niet van jou!' Reactie 3: 'Nu is hij toch op.'
+NOTE_FRIDGE_4,"OAT MILK RULES: If you finish the carton, do not put the empty carton back to 'keep the shelf company.'","HAVERMELKREGEL: Is het pak leeg, zet het dan niet terug in de deur 'voor de gezelligheid'."
+NOTE_FRIDGE_5,"FRIDAY FRIDGE PURGE: Anything unlabelled by 16:00 becomes property of the facilities department. Yes, even the jar.","VRIJDAG-OPRUIMACTIE: Alles zonder naam verdwijnt om 16:00. Ja, ook dat mysterieuze potje achterin."
+NOTE_FRIDGE_6,DISHWASHER SIGN: Flip to 'CLEAN' when done. Both sides currently say 'DIRTY?' in anxious handwriting.,VAATWASSERBORDJE: Draai naar 'SCHOON' als hij klaar is. Op beide kanten staat nu 'VUIL?' geschreven.
+NOTE_FRIDGE_7,Someone wrote 'CONTAINS VERY SPICY RADISHES — DO NOT EAT' on what is clearly a chocolate brownie.,Iemand schreef 'EXTRA ZURE AUGURKEN — NIET LEKKER' op een bakje met overduidelijk verse appeltaart.
+NOTE_FRIDGE_8,Please stop heating fish in the microwave five minutes before client visits. You know who you are.,Wil degene die steeds makreel opwarmt vlak voor de vergadering zich even melden bij de receptie?
+NOTE_FRIDGE_9,The leftover birthday cake has been sliced down to a 2-millimetre sliver so nobody has to bin the box.,"Van de verjaardagstaart ligt er nog een reepje van twee millimeter, zodat niemand de doos hoeft weg te gooien."
+NOTE_FRIDGE_10,LOST: One half-eaten pasta box. FOUND: An empty fork and a suspiciously cheerful colleague from sales.,VERMIST: Eén bakje pastasalade. GEVONDEN: Een schone vork en een verdacht voldane collega van verkoop.
+NOTE_FRIDGE_11,WARNING: The freezer door does not seal. The ice block inside is now load-bearing; do not chip it.,LET OP: Het vriesvak sluit niet meer. Het ijsblok binnenin is inmiddels een draagmuur; niet aan bikken.
+NOTE_POSTIT_0,New secure login: 'DontWriteThisOnAStickyNote!' (stuck directly to the monitor frame).,Nieuw sterk wachtwoord: 'SchrijfDitNietOpEenGeeltje!' (geplakt op de rand van het scherm).
+NOTE_POSTIT_1,TO DO: 1. Make proper to-do list. 2. Buy nicer pens for list. 3. Cross off #1 so today feels productive.,TE DOEN: 1. Lijstje maken. 2. Lijstje overschrijven in net handschrift. 3. Punt 1 afvinken voor het gevoel.
+NOTE_POSTIT_2,Reminder: set a calendar reminder to update the recurring reminder about the quarterly reminders.,Herinnering: zet een agenderingsmelding om de herinnering voor de kwartaalherinneringen bij te werken.
+NOTE_POSTIT_3,I spent all morning crafting a fun Friday post in the team chat. Zero reactions. Not even a polite thumbs-up.,De hele ochtend gezwoegd op een leuk vrijdagsbericht in de groepschat. Nul reacties. Zelfs geen beleefd duimpje.
+NOTE_POSTIT_4,Wifi code changed to 'AskHelpdeskPlease' — please stop asking Helpdesk what the code is.,Wificode gewijzigd in 'VraagHetDeHelpdesk' — graag stoppen met bellen om de wificode.
+NOTE_POSTIT_5,"DO NOT FORGET: Call Dave back. (Below, in different ink: 'Which Dave? We have six Daves.')",NIET VERGETEN: Jeroen terugbellen. (Eronder in blauwe pen: 'Welke Jeroen? We hebben vijf Jeroens.')
+NOTE_POSTIT_6,"Printer PIN: same as last month's PIN, plus one, minus the day I forgot it.","Printercode: hetzelfde als vorige maand, plus één, min het cijfer dat ik telkens vergeet."
+NOTE_POSTIT_7,Note to self: stop nodding in meetings when someone says 'we'll circle back on the bandwidth.',Notitie aan mezelf: niet meer knikken als iemand zegt dat we het 'even moeten parkeren in de koker.'
+NOTE_POSTIT_8,"Important figure from the call: 47. (No unit, no date, no clue what 47 refers to.)","Belangrijk getal uit het gesprek: 47. (Geen eenheid, geen datum, geen idee waar 47 op sloeg.)"
+NOTE_POSTIT_9,TO DO: Fix squeaky chair. Update: I got used to the squeak. It has a nice rhythm now.,TE DOEN: Piepende stoel melden. Update: ik ben eraan gewend. Hij piept best in de maat.
+NOTE_POSTIT_10,Shared folder login: 'DefinitelyNotOurOldOne' — changed after the audit told us to be creative.,Inlog gedeelde map: 'ZekerNietOnsVorigeWachtwoord' — moest creatief zijn van de controle.
+NOTE_POSTIT_11,Buy plant food. Also figure out whether the desk cactus has been plastic since 2020.,Plantenvoeding halen. En eindelijk checken of de bureauplant sinds 2020 al van plastic is.
+SUS_BUBBLE_0,Whoa! That was totally Q3 spreadsheets!,"Ho! Dat waren echt kwartaalcijfers, hoor!"
+SUS_BUBBLE_1,Just researching ergonomics! Very dry stuff!,Gewoon onderzoek naar ergonomie! Heel saai!
+SUS_BUBBLE_2,My cat walked on the keyboard! From home!,Mijn kat liep over het toetsenbord! Van thuis!
+SUS_BUBBLE_3,"A pop-up! Yes, twelve simultaneous pop-ups!","Een pop-up! Ja, twaalf pop-ups tegelijk!"
+SUS_BUBBLE_4,I always stare at an empty desktop like this!,Ik staar altijd zo naar een leeg bureaublad!
+SUS_BUBBLE_5,Nothing to see! Just checking the weather!,Niets te zien! Ik keek alleen naar het weer!
+SUS_BUBBLE_6,That tab opened itself! Virus! Probably!,Dat tabblad opende zelf! Vast een virus!
+SUS_BUBBLE_7,Purely market research! Don't check history!,Puur marktonderzoek! Niet naar mijn tabs!
+SUS_BUBBLE_8,I clicked minimise to save electricity!,Ik minimaliseerde om stroom te besparen!
+SUS_BUBBLE_9,"Fascinating wallpaper, isn't it? Look away!",Mooie achtergrond hè? Kijk maar weer weg!
+SUS_HISTORY_0,Minimised tab: 'DEFINITELY_BORING_TAX_TABLES_FINAL.' Underneath it: 14 rapidly closed private windows.,Geminimaliseerd tabblad: 'ZEKER_SAAIE_BELASTINGCIJFERS_DEF.' Eronder: 14 haastig gesloten privévensters.
+SUS_HISTORY_1,Recent searches: 'how to clear history fast' -> 'does IT see private mode' -> 'how to look busy staring at desktop.',Zoekgeschiedenis: 'snel historie wissen' -> 'ziet ICT privémodus' -> 'druk lijken met een leeg bureaublad.'
+SUS_HISTORY_2,Open decoy window: a blank spreadsheet with one cell reading 'NUMBERS' typed in sheer panic.,"Afleidingsvenster: een lege tabel met in één cel het woord 'CIJFERS', duidelijk in pure paniek getypt."
+SUS_HISTORY_3,Browser note: 'Private browsing hides tabs from your deskmate. Not from the helpdesk router.',"Systeemmelding: 'Privémodus verbergt je tabbladen voor je buurman, maar niet voor de helpdeskrouter.'"
+SUS_HISTORY_4,Cover-up search from 3 seconds ago: 'most normal office supplies 2026' and 'very professional staplers.',Dekmantel-zoekopdracht van 3 tellen terug: 'heel normale ordners 2026' en 'zakelijke nietmachines vergelijken.'
+SUS_HISTORY_5,The monitor sits angled 85 degrees toward the wall. A sticky note reads: 'STRICTLY COMPETITOR ANALYSIS.',Het scherm staat 85 graden richting de muur gedraaid. Een geeltje zegt: 'STRIKT CONCURRENTIE-ONDERZOEK.'
+SUS_HISTORY_6,History cleared four times since lunch. Somehow the only entry left is 'how to un-sweat before a stand-up.',Geschiedenis vier keer gewist sinds de lunch. Enige overgebleven zoekopdracht: 'snel niet meer blozen op kantoor.'
+SUS_HISTORY_7,"Pinned decoy tab: 'Company Fire-Safety Handbook (Page 1 of 210)' — untouched since 2021, clicked 19 times today.","Vastgepind tabblad: 'Bedrijfsveiligheidshandboek (p. 1 van 210)' — nooit gescrold, vandaag 19 keer aangeklikt."
+BOSS_INTRO_BOARD,"THE BOARD — 'Two Chairs, One Agenda: You'","DE DIRECTIE — 'Twee voorzitters, één agendapunt: jij'"
+PERK_DAMAGE,+Strength: you bonk harder,+Kracht: je tikt harder
+PERK_FIRE_RATE,"+Dexterity: faster hands, more throws",+Behendigheid: snellere handjes
+PERK_HEALTH,+Constitution: two more uptime blocks,+Conditie: twee blokjes uptime erbij
+PERK_MOVE_SPEED,+Speed: the corridor sprint,+Snelheid: de gangsprint
+PERK_RANGE,+Reach: you throw further,+Bereik: je gooit verder
+PERK_SHOT_SPEED,+Throwing arm: faster shots,+Werparm: snellere schoten

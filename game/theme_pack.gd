@@ -64,9 +64,14 @@ func _load_enemies() -> void:
 				errors.append("%s: enemy %s has an unknown attack %s" % [path, def.get("id", "?"), str(attack_id)])
 				continue
 			if a.get("kind") == "summon":
-				# The Core takes an enemy type index; the file names the enemy by id.
+				# The Core takes an enemy type index; the file names the enemy by id (v0.3: or a
+				# list of ids in `enemies`, one drawn per call).
 				a = a.duplicate()
-				a["type"] = _enemy_index(str(a.get("enemy", "")))
+				if a.has("enemies"):
+					a["types"] = (a["enemies"] as Array).map(func(i): return _enemy_index(str(i)))
+					a["type"] = -1 if a["types"].is_empty() or a["types"].has(-1) else a["types"][0]
+				else:
+					a["type"] = _enemy_index(str(a.get("enemy", "")))
 				if a["type"] < 0:
 					errors.append("%s: attack %s summons an unknown enemy" % [path, attack_id])
 					continue
@@ -149,6 +154,52 @@ func _enemy_index(id: String) -> int:
 		if enemies[k].get("id", "") == id:
 			return k
 	return -1
+
+
+## v0.3: the floor bands, scaling, Token Spend and notes for the Core (floors.json with enemy
+## ids turned into type indices and note prefixes into text counts), merged into `base`. Bands
+## keep their name, look and tint for the game. Errors go to `errors`.
+func floor_config(base: Dictionary = {}) -> Dictionary:
+	var cfg := base.duplicate()
+	var rel: String = meta.get("floors", "")
+	if rel.is_empty():
+		return cfg
+	var data := _read_json(dir + rel)
+	for key in ["token_rate", "invoice_hp", "invoice_cap", "scale"]:
+		if data.has(key):
+			cfg[key] = data[key]
+	var notes: Array = []
+	for n in data.get("notes", []):
+		notes.append([n[0], count_keys(str(n[1])), float(n[2])])
+	var bands: Array = []
+	for b in data.get("floors", []):
+		var band: Dictionary = b.duplicate(true)
+		band["types"] = _indices(band.get("types", []), rel)
+		band["boss_types"] = _indices(band.get("bosses", []), rel)
+		band["notes"] = notes
+		if band.has("elite"):
+			for g in band["elite"].get("groups", []):
+				g["types"] = _indices(g.get("types", []), rel)
+		bands.append(band)
+	cfg["floors"] = bands
+	return cfg
+
+
+## v0.3 levels (levels.json) for the Core, or an empty Dictionary when the theme has none.
+func level_config() -> Dictionary:
+	var rel: String = meta.get("levels", "")
+	return _read_json(dir + rel) if not rel.is_empty() else {}
+
+
+func _indices(ids: Array, rel: String) -> Array:
+	var out := []
+	for i in ids:
+		var k := _enemy_index(str(i))
+		if k < 0:
+			errors.append("%s: unknown enemy %s" % [rel, str(i)])
+			continue
+		out.append(k)
+	return out
 
 
 ## v0.2 floors: how many ordinary enemy types lead the list (waves draw from them), and the

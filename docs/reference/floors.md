@@ -65,3 +65,54 @@ the fuzzer and the older tests use).
     B-42), and the same type never says the same line twice in a row. Adding lines is data only:
     the count comes from the string table.
 - `--room=treasure|boss` starts a run in that room (screenshots).
+
+## v0.3: departments, scaling, elite rooms, notes, the loop
+
+From Mark's playtest to floor 19 (4 December 2026, 23:29: "broken after 5 floors. no new
+enemies, no new bosses"). The plan and the reasons: `docs/explanation/v0.3-plan.md`.
+
+**Bands.** `themes/b_helpdesk/floors.json` lists 8 bands, one per floor; `ThemePack.floor_config()`
+turns enemy ids into type indices for the Core (the Core still names nothing). Floor `i` uses band
+`i % 8`; after the eighth (De Cloud, `final: true`) the cycle starts again as the next quarter.
+A band gives the floor:
+
+| Field | What |
+|---|---|
+| `name`, `look`, `tint` | the banner's department, the room bases under `room/<look>/` (`art/departments/build.py`), a colour the enemies take on (game only) |
+| `types` | the enemy types its waves draw from (a type listed twice comes twice as often) |
+| `bosses`, `boss_count` | the boss pool; one boss per floor, two on the board floor (`FloorMap.bosses`) |
+| `elite` | `chance` per normal room and `groups` (`name`, `types`, `hp` factor): an elite room's wave is one group, drawn after every room's layout (layout stream), and it always leaves a chest |
+| `screens` | `[min, max]` breakable computers per normal room |
+
+**Scaling** (`floors.json` `scale`, applied in `CoreSim._apply_band`): enemy hit points
+`(1 + 0.1 i) x 1.35^quarter`, speed `1 + 0.025 i` (at most 1.3), wave size `12 + 0.75 i` (at most
+20), elite chance `+0.12` per quarter (at most 0.6).
+
+**Boss phases.** An attack may carry `below` / `above` (a share of the boss's hit points): it runs
+only in that phase. A summon may name `enemies` (one drawn per call, combat stream) and `hp` (a
+factor on the summoned enemy). A summoned boss (the customer's managers) and elite bosses are
+`rank 1`: no boss bar, no "boss freed"; the floor's own bosses are `rank 2`.
+
+**Notes.** `floors.json` `notes`: whiteboards (on the back wall), the pantry fridge (at its foot)
+and sticky notes (on the floor), each with a chance per normal or start room, a spot from
+`RoomLayout.note_spot` and a text index, all drawn with the floor (layout stream). The action
+button reads the nearest one within reach (`CoreSim.ev_note`); the text is `NOTE_<KIND>_<n>`.
+
+**Token Spend** (spec §9): `CoreSim.invoice` grows every tick by `token_rate` x the `tokens` of
+every enemy alive in an uncleared room (enemies.json; default 1, consultants 3, bosses 5,
+C.T.H.U.L.H.U. 8). The final band's boss gets `1 + min(invoice x invoice_hp, invoice_cap)` times
+its hit points.
+
+**The floor banner** (`game/main.gd` `_floor_banner`): "Floor 3 · HR-afdeling" (and the quarter
+from floor 9) with one of the three `BOSS_HINT_<boss>_n` lines of that floor's boss
+(`BOSS_HINT_BOARD_n` on the board floor). An elite room shows its group's `ELITE_<NAME>_NAME` and
+`_SUB` on entry.
+
+**The lore terminal** stands flush in a back corner since v0.3: the 40-unit gap to the side wall
+was a pocket where the bot and the last enemy pushed against it from both sides forever (found by
+the deep-floor fuzzer).
+
+**Making a floor** happens on the tick the player takes the stairs (up to 16 rooms, about 0.3 s
+on the agent host): a loading step with its own budget in the fuzzer, not a frame of play.
+
+`--floor=N` starts a run on floor N (screenshots, tests).

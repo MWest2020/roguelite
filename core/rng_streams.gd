@@ -11,13 +11,16 @@ extends RefCounted
 ## Characters a seed code may use: no 0/O, 1/I/L, so a code read aloud or typed is unambiguous.
 const ALPHABET := "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 const CODE_LENGTH := 8
-const STREAMS: Array[String] = ["layout", "loot", "combat", "visual"]
+## v0.3: "levels" draws the level-up perks (only level-ups draw from it, so when they happen
+## never moves the floors, the loot or the fights).
+const STREAMS: Array[String] = ["layout", "loot", "combat", "visual", "levels"]
 
 var code: String
 var layout := RandomNumberGenerator.new()
 var loot := RandomNumberGenerator.new()
 var combat := RandomNumberGenerator.new()
 var visual := RandomNumberGenerator.new()
+var levels := RandomNumberGenerator.new()
 
 
 func _init(seed_code: String) -> void:
@@ -26,6 +29,7 @@ func _init(seed_code: String) -> void:
 	loot.seed = stream_seed(code, "loot")
 	combat.seed = stream_seed(code, "combat")
 	visual.seed = stream_seed(code, "visual")
+	levels.seed = stream_seed(code, "levels")
 
 
 ## Upper-cases the code and drops characters outside the alphabet; pads or cuts to 8.

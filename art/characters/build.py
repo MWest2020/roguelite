@@ -51,6 +51,18 @@ CHARS = [
     ("boss-hr", "ms2-boss-hr", 58, ["teal"]),
     ("snort", "ms2-snort", 22, []),
     ("snorkast", "ms2-snorkast", 24, []),
+    # v0.3 (Mark's playtest of 4 Dec 2026: "no new enemies, no new bosses"): five new enemies and
+    # five new bosses, drawn by agy with the player's sheet as the style reference.
+    ("de-printer", "ms3-printer", 30, ["teal"]),
+    ("de-recruiter", "ms3-recruiter", 40, ["teal"]),
+    ("de-influencer", "ms3-influencer", 40, ["teal"]),
+    ("de-consultant", "ms3-consultant", 41, ["teal"]),
+    ("de-melding", "ms3-melding", 18, ["teal"]),
+    ("boss-kater", "ms3-boss-kater", 60, ["teal"]),
+    ("boss-ambitie", "ms3-boss-ambitie", 60, ["teal"]),
+    ("boss-klant", "ms3-boss-klant", 60, ["teal"]),
+    ("boss-printer", "ms3-boss-printer", 68, ["teal"]),
+    ("boss-cthulhu", "ms3-boss-cthulhu", 104, ["teal"]),
 ]
 
 # Hand edits after the reduction: (x, y, colour) in sprite pixels (outline included, before the
