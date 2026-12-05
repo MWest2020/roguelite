@@ -54,6 +54,9 @@ var menu_page := -1
 var menu_pick := 0
 var menu_quip := 0
 var progress: Progress
+## v0.3: bubbles at a spot, not over an enemy (a suspicious monitor's excuse): [screen position,
+## text, seconds left].
+var _free_bubbles: Array = []
 ## Speech bubbles over enemies: [enemy id, text, seconds left].
 var _barks: Array = []
 ## Per bark prefix, the line said last: never the same line twice in a row.
@@ -130,6 +133,10 @@ func option_at(p: Vector2) -> int:
 	return -1
 
 
+func free_bubble(tip: Vector2, text: String) -> void:
+	_free_bubbles.append([tip, text, BARK_TIME])
+
+
 func toast(text: String) -> void:
 	_toast_text = text
 	_toast_time = 2.5
@@ -144,6 +151,7 @@ func reset_run() -> void:
 	_say_time = 0.0
 	_intro_time = 0.0
 	_barks.clear()
+	_free_bubbles.clear()
 	_bark_wait = 2.0
 
 
@@ -210,6 +218,7 @@ func show_lore(text: String) -> void:
 
 func hide_lore() -> void:
 	_lore_time = 0.0
+	_free_bubbles.clear()
 	_note_time = 0.0
 
 
@@ -277,6 +286,9 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		_level_time -= dt
 		_ending_time -= dt
 		_update_barks(dt)
+		for b in _free_bubbles:
+			b[2] -= dt
+		_free_bubbles = _free_bubbles.filter(func(b): return b[2] > 0.0)
 	queue_redraw()
 
 
@@ -366,6 +378,8 @@ func _floor_ui() -> void:
 		var e := sim.enemies.slot_of(b[0])
 		if e >= 0:
 			_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -36), tr(b[1]))
+	for b in _free_bubbles:
+		_bubble(b[0], b[1])
 	if objects != null:
 		var prompt := ""
 		if objects.chest_near() != null:

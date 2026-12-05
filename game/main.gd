@@ -9,6 +9,7 @@ extends Node2D
 ## --stress=N (with --screenshot: N enemy shots around the player shortly before the capture, for the
 ## readability check of style guide §3). --show-options (with --screenshot: the options menu over the frame).
 ## --show-intro[=touch] (with --screenshot: the first screen, the explainer the game waits on).
+## --floor=N (start on floor N), --boom (with --screenshot: a computer bursts just before the capture).
 ## The Core works in world units; everything here is drawn on the 480x270 game grid (GameView).
 ## `config` can be set by a test before the node enters the tree instead.
 
@@ -166,6 +167,7 @@ func _new_run(seed_code: String) -> void:
 	for n in [_room_view, _room_front, _props, _fx, _hitbox, _hud, _objects]:
 		n.sim = sim
 	_wear_key = ""
+	_objects.computer_sprites = sim.floor_cfg.get("computer_sprites", [])
 	_room_view._room_index = -1
 	_room_front._room_index = -1
 	_hud.reset_run()
@@ -289,6 +291,22 @@ func _build_nodes() -> void:
 	# Floor-level objects (screen debris) draw over the room and under shots and characters.
 	move_child(_objects, _trails.get_index())
 	_fx.dust_frames.assign(pack.meta.get("props", {}).get("dust", []).map(func(rel): return pack.texture(rel)))
+	_fx.boom_frames.assign(pack.meta.get("props", {}).get("boom", []).map(func(rel): return pack.texture(rel)))
+	var spark_rel: String = pack.meta.get("props", {}).get("spark", "")
+	_fx.spark_tex = pack.texture(spark_rel) if not spark_rel.is_empty() else null
+	# v0.3 wearables: one overlay per theme wearable, over the player in theme.json order.
+	for key in pack.meta.get("wear", {}):
+		if str(key).begins_with("_"):
+			continue
+		var w := Sprite2D.new()
+		w.texture = pack.texture(pack.meta["wear"][key])
+		w.hframes = _player.hframes
+		w.centered = false
+		w.offset = _player.offset
+		w.visible = false
+		w.set_meta("wear", key)
+		_player.add_child(w)
+		_wear_sprites.append(w)
 	# Light pools and vignette over the room, the player shots and the characters, under effects,
 	# enemy shots, the HUD and the hitbox.
 	_light = preload("res://game/light_view.gd").new()
@@ -453,6 +471,15 @@ func _physics_process(_delta: float) -> void:
 	tick_ms = lerpf(tick_ms, (Time.get_ticks_usec() - t0) / 1000.0, 0.1)
 	ticks += 1
 	_after_step()
+	# --boom (screenshots): sets off the computer nearest the room's centre a few ticks before the
+	# capture, so the picture shows a chain reaction.
+	if config.get("boom", false) and config.has("screenshot") and ticks == int(config.get("frames", 300)) - 14:
+		var best := -1
+		for k in sim.room.breakable.size():
+			if sim.room.breakable[k] != 0 and (best < 0 or Vector2(sim.room.obstacles[k].get_center()).distance_to(Vector2(480, 300)) < Vector2(sim.room.obstacles[best].get_center()).distance_to(Vector2(480, 300))):
+				best = k
+		if best >= 0:
+			sim._hit_obstacle(best, CoreSim.SCREEN_HP)
 	_render()
 	if config.has("stress") and config.has("screenshot") and ticks == int(config.get("frames", 300)) - 24:
 		_stress(int(config["stress"]))
@@ -616,7 +643,8 @@ func _count_progress() -> void:
 	got += progress.add("screens_broken", sim.ev_broken.size()) if not sim.ev_broken.is_empty() else []
 	got += progress.add("card_on_boss") if sim.ev_card_boss else []
 	if sim.ev_floor:
-		if sim.floor_index > 0 and sim.tick - _floor_tick < 180 * CoreSim.TICKS_PER_SECOND:
+		# (Not on tick 0: a run started on a later floor with --floor= has climbed nothing.)
+		if sim.floor_index > 0 and sim.tick > 0 and sim.tick - _floor_tick < 180 * CoreSim.TICKS_PER_SECOND:
 			got += progress.add("fast_floors")
 		_floor_tick = sim.tick
 	if sim.player_dead and _dead_time == 0.0 and sim.floor_mode and sim.floor_index == 0:
@@ -985,10 +1013,24 @@ func _render(stepped := true) -> void:
 		if absf(ax) > 0.1:
 			_player.flip_h = ax < 0.0
 	_player.frame = 0 if _player_walk == 0.0 else (int(_player_walk) / WALK_TICKS + 1) % _player.hframes
+	_update_wear()
 	_player.visible = sim.player_iframes <= 0.0 or int(sim.player_iframes * 20.0) % 2 == 0
 	if stepped:
 		_fx.ingest()
 		_fx.advance(CoreSim.DT)
+		# v0.3: a suspicious monitor that just minimised says its excuse.
+		for c in _objects.sus_events:
+			var n := pack.count_keys("SUS_BUBBLE_")
+			if n > 0:
+				_hud.free_bubble(GameView.to_screen(c) + Vector2(0, -20), tr("SUS_BUBBLE_%d" % sim.rng.visual.randi_range(0, n - 1)))
+	# A computer burst shakes the room a little (never the HUD band, which stays put).
+	var sh := Vector2.ZERO
+	if _fx.shake > 0.0:
+		var amp := ceilf(_fx.shake * 12.0)
+		sh = Vector2(float((sim.tick * 7) % 3 - 1), float((sim.tick * 5) % 3 - 1)) * amp
+	position = sh
+	_hud.position = -sh
+	_touch.position = -sh
 	_hitbox.queue_redraw()
 	var names := PackedStringArray()
 	var counted := {}
@@ -1001,6 +1043,25 @@ func _render(stepped := true) -> void:
 			counted.erase(it.id)
 	_hud.tick_ms = tick_ms
 	_hud.update_hud(CoreSim.DT, names)
+
+
+## v0.3 wearables: the overlays of the carried items' `visual.wear`, following the player's frame
+## and facing (Mark: "Changes in appearance on the main character").
+func _update_wear() -> void:
+	var keys := ""
+	var worn := {}
+	for it in held:
+		var w = it.visual.get("wear", null)
+		if w is String:
+			worn[w] = true
+	for k in worn:
+		keys += k
+	for w in _wear_sprites:
+		w.visible = worn.has(w.get_meta("wear"))
+		if w.visible:
+			w.frame = _player.frame
+			w.flip_h = _player.flip_h
+	_wear_key = keys
 
 
 ## Readability check only: N bad tickets in a ring around the player, drifting outward. A local,
@@ -1070,6 +1131,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["show_menu"] = int(a.substr(12))
 		elif a == "--endless":
 			c["endless"] = true
+		elif a == "--boom":
+			c["boom"] = true
 		elif a.begins_with("--floor="):
 			c["floor"] = int(a.substr(8))
 		elif a.begins_with("--room="):

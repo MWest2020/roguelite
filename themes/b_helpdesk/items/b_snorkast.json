@@ -14,9 +14,11 @@
   ],
   "familiar": {
     "kind": "shooter",
-    "interval": 0.9,
-    "damageMult": 0.6,
-    "sprite": "characters/snorkast.png"
+    "interval": 1.1,
+    "damageMult": 0.7,
+    "sprite": "characters/snorkast.png",
+    "burst": 3,
+    "spread": 16
   },
   "unlock": "default"
 }

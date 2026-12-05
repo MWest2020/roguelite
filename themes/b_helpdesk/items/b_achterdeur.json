@@ -24,5 +24,8 @@
       }
     }
   ],
-  "unlock": "default"
+  "unlock": "default",
+  "visual": {
+    "wear": "shades"
+  }
 }

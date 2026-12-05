@@ -1,5 +1,5 @@
 {
- "_doc": "v0.3 floors (Mark's playtest of 4 Dec 2026, floor 19: 'broken after 5 floors. no new enemies, no new bosses'). A run climbs 8 departments; the 8th (De Cloud) holds the final boss, C.T.H.U.L.H.U. After it the cycle starts again at the Helpdesk as the next quarter, harder (scale.cycle_hp, scale.cycle_elite), and the floor number keeps counting. Per band: name (string key of the banner), look (room bases under room/<look>/, empty: the Helpdesk's), tint (a colour the enemies take on, deeper floors look more taken over), types (enemy ids the waves draw from; an id listed twice comes twice as often), bosses (boss ids; one is drawn per floor, boss_count of them on the board floor), elite (chance per normal room and groups: name key, enemy ids, hp factor), screens ([min, max] breakable computers per normal room), final (the last band: its boss grows with the invoice). scale: hp and speed growth per floor (speed capped), wave growth per floor (capped), the hp factor per finished cycle and the extra elite chance per cycle. Token Spend (spec §9): token_rate euro per token per second; every possessed enemy in the room bills its `tokens` (enemies.json, default 1); invoice_hp: the final boss's extra hit points per euro on the bill, at most invoice_cap. notes: [kind, string prefix, chance per room, on the back wall (else on open floor)]. docs/reference/floors.md.",
+ "_doc": "v0.3 floors (Mark's playtest of 4 Dec 2026, floor 19: 'broken after 5 floors. no new enemies, no new bosses'). A run climbs 8 departments; the 8th (De Cloud) holds the final boss, C.T.H.U.L.H.U. After it the cycle starts again at the Helpdesk as the next quarter, harder (scale.cycle_hp, scale.cycle_elite), and the floor number keeps counting. Per band: name (string key of the banner), look (room bases under room/<look>/, empty: the Helpdesk's), tint (a colour the enemies take on, deeper floors look more taken over), types (enemy ids the waves draw from; an id listed twice comes twice as often), bosses (boss ids; one is drawn per floor, boss_count of them on the board floor), elite (chance per normal room and groups: name key, enemy ids, hp factor), screens ([min, max] breakable computers per normal room), final (the last band: its boss grows with the invoice). scale: hp and speed growth per floor (speed capped), wave growth per floor (capped), the hp factor per finished cycle and the extra elite chance per cycle. Token Spend (spec §9): token_rate euro per token per second; every possessed enemy in the room bills its `tokens` (enemies.json, default 1); invoice_hp: the final boss's extra hit points per euro on the bill, at most invoice_cap. notes: [kind, string prefix, chance per room, on the back wall (else on open floor)]. docs/reference/floors.md. v0.3 computers: the kinds of breakable computer (sprite keys in theme.json props) with a weight; `note`: a readable note on it (the suspicious monitor's browser history, texts NOTE_<NOTE>_n). More computers per room than in v0.2 (Mark: 'still lacking on explosive computers').",
  "token_rate": 0.004,
  "invoice_hp": 0.03,
  "invoice_cap": 1.0,
@@ -46,8 +46,8 @@
     "boss_manager"
    ],
    "screens": [
-    1,
-    2
+    2,
+    3
    ]
   },
   {
@@ -64,8 +64,8 @@
     "boss_kater"
    ],
    "screens": [
-    1,
-    3
+    2,
+    4
    ],
    "elite": {
     "chance": 0.08,
@@ -98,8 +98,8 @@
     "boss_hr"
    ],
    "screens": [
-    1,
-    3
+    2,
+    4
    ],
    "elite": {
     "chance": 0.15,
@@ -144,8 +144,8 @@
     "boss_ambitie"
    ],
    "screens": [
-    2,
-    3
+    3,
+    4
    ],
    "elite": {
     "chance": 0.2,
@@ -199,8 +199,8 @@
     "boss_klant"
    ],
    "screens": [
-    2,
-    3
+    3,
+    5
    ],
    "elite": {
     "chance": 0.22,
@@ -256,8 +256,8 @@
     "boss_printer"
    ],
    "screens": [
-    2,
-    4
+    4,
+    6
    ],
    "elite": {
     "chance": 0.25,
@@ -314,8 +314,8 @@
    ],
    "boss_count": 2,
    "screens": [
-    2,
-    4
+    3,
+    5
    ],
    "elite": {
     "chance": 0.3,
@@ -366,8 +366,8 @@
     "boss_cthulhu"
    ],
    "screens": [
-    2,
-    4
+    3,
+    5
    ],
    "elite": {
     "chance": 0.3,
@@ -401,6 +401,25 @@
      }
     ]
    }
+  }
+ ],
+ "computers": [
+  {
+   "sprite": "screen",
+   "weight": 3
+  },
+  {
+   "sprite": "crt",
+   "weight": 3
+  },
+  {
+   "sprite": "tower",
+   "weight": 2.5
+  },
+  {
+   "sprite": "sus",
+   "weight": 1.3,
+   "note": "browser"
   }
  ]
 }

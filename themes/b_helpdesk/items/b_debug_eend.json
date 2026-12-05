@@ -1,0 +1,25 @@
+{
+  "id": "b_debug_eend",
+  "theme": "B",
+  "name": "ITEM_B_DEBUG_EEND_NAME",
+  "flavor": "ITEM_B_DEBUG_EEND_FLAVOR",
+  "type": "familiar",
+  "quality": 2,
+  "pools": [
+    "chest"
+  ],
+  "tags": [
+    "familiar",
+    "aura"
+  ],
+  "familiar": {
+    "kind": "aura",
+    "interval": 7.0,
+    "damageMult": 0.0,
+    "radius": 100,
+    "status": "charm",
+    "seconds": 2.5,
+    "sprite": "characters/duck.png"
+  },
+  "unlock": "default"
+}

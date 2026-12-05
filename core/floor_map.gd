@@ -96,6 +96,7 @@ static func generate(rng: RngStreams, floor_index: int, cfg: Dictionary) -> Floo
 		r.lore = rng.layout.randi_range(0, lore_count - 1)
 	f._draw_elites(rng.layout, cfg.get("elite", {}))
 	f._draw_notes(rng.layout, cfg.get("notes", []))
+	f._draw_computers(rng.layout, cfg.get("computers", []))
 	f._draw_loot(rng.loot, cfg.get("weapons", []), cfg.get("passives", []))
 	return f
 
@@ -119,6 +120,31 @@ func _draw_elites(rng: RandomNumberGenerator, elite: Dictionary) -> void:
 		for t in g.get("types", []):
 			wave.append([int(t), r.layout._spawn_point(rng)])
 		r.layout.waves = [wave]
+
+
+## v0.3 computers: `kinds` is [[weight, note kind or "", text count], ...]; every breakable
+## screen gets a kind by weight (the game draws a flat screen, a CRT, a tower PC or a suspicious
+## monitor). A kind with a note kind carries a readable note on it that goes when it bursts.
+func _draw_computers(rng: RandomNumberGenerator, kinds: Array) -> void:
+	if kinds.is_empty():
+		return
+	var total := 0.0
+	for k in kinds:
+		total += float(k[0])
+	for r in rooms:
+		for i in r.layout.breakable.size():
+			if r.layout.breakable[i] == 0:
+				continue
+			var roll := rng.randf() * total
+			var pick := kinds.size() - 1
+			for j in kinds.size():
+				roll -= float(kinds[j][0])
+				if roll < 0.0:
+					pick = j
+					break
+			r.layout.screen_kind[i] = pick
+			if str(kinds[pick][1]) != "":
+				r.notes.append([str(kinds[pick][1]), Vector2(r.layout.obstacles[i].get_center()) + Vector2(0, 20), rng.randi_range(0, maxi(int(kinds[pick][2]) - 1, 0)), i])
 
 
 ## v0.3 notes (whiteboards, the pantry fridge, sticky notes): `kinds` is [[kind name, text count,

@@ -21,5 +21,8 @@
       "mult": 0.85
     }
   },
-  "unlock": "default"
+  "unlock": "default",
+  "visual": {
+    "wear": "stain"
+  }
 }

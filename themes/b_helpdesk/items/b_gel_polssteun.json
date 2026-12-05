@@ -17,5 +17,8 @@
       "mult": 1.2
     }
   },
-  "unlock": "achievement:pencil_neck"
+  "unlock": "achievement:pencil_neck",
+  "visual": {
+    "wear": "medal"
+  }
 }

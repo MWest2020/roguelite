@@ -1,0 +1,23 @@
+{
+  "id": "b_bureauventilator",
+  "theme": "B",
+  "name": "ITEM_B_BUREAUVENTILATOR_NAME",
+  "flavor": "ITEM_B_BUREAUVENTILATOR_FLAVOR",
+  "type": "familiar",
+  "quality": 2,
+  "pools": [
+    "chest"
+  ],
+  "tags": [
+    "familiar",
+    "orbit"
+  ],
+  "familiar": {
+    "kind": "orbit",
+    "interval": 0.25,
+    "damageMult": 0.8,
+    "radius": 46,
+    "sprite": "characters/fan.png"
+  },
+  "unlock": "default"
+}

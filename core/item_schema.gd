@@ -16,11 +16,15 @@ const TOP_KEYS: Array[String] = [
 ]
 ## v0.3 start familiars: how a familiar item behaves. guard: orbits the player, stops enemy shots
 ## and zaps the nearest intruder; shooter: follows the player and throws the player's shots.
-const FAMILIAR_KINDS: Array[String] = ["guard", "shooter"]
+## v0.3: orbit (circles close and bumps enemies it touches), aura (puts a status on the enemies
+## around it now and then).
+const FAMILIAR_KINDS: Array[String] = ["guard", "shooter", "orbit", "aura"]
 ## v0.2/v0.3 active items (the card button): what pressing it does. The Core knows these effects.
 const ACTIVE_EFFECTS: Array[String] = ["freeze_enemies"]
 const REQUIRED: Array[String] = ["id", "theme", "name", "flavor", "type", "quality", "pools", "tags"]
-const VISUAL_KEYS: Array[String] = ["sprite", "projectileTint", "projectileSprite"]
+## v0.3 `wear`: a key of the theme's wearables (theme.json "wear"): the player wears it while the
+## item is carried (Mark: "Changes in appearance on the main character").
+const VISUAL_KEYS: Array[String] = ["sprite", "projectileTint", "projectileSprite", "wear"]
 const SPRITE_KEYS: Array[String] = ["skin", "fits", "orient", "trail"]
 ## The player's signal orange (style guide §2), never a projectile tint.
 const PLAYER_ORANGE := "#FF9F1C"
@@ -198,7 +202,7 @@ static func _check_familiar(f, type: String, where: String, ctx: Dictionary, e: 
 		e.append("%s: familiar must be an object" % where)
 		return
 	for k in f:
-		if k not in ["kind", "interval", "damageMult", "sprite"]:
+		if k not in ["kind", "interval", "damageMult", "sprite", "burst", "spread", "radius", "status", "seconds"]:
 			e.append("%s: familiar has unknown key \"%s\"" % [where, k])
 	if f.get("kind", "") not in FAMILIAR_KINDS:
 		e.append("%s: familiar.kind must be one of %s" % [where, FAMILIAR_KINDS])
@@ -210,6 +214,22 @@ static func _check_familiar(f, type: String, where: String, ctx: Dictionary, e: 
 		e.append("%s: familiar.damageMult must be 0-10" % where)
 	if f.has("sprite"):
 		_check_png(f["sprite"], "familiar.sprite", where, ctx, e)
+	# v0.3: a shooter's burst (1-5 shots, spread in degrees), an orbit's or aura's radius, an
+	# aura's status and how long it lasts.
+	var b = f.get("burst", 1)
+	if not _is_number(b) or int(b) < 1 or int(b) > 5:
+		e.append("%s: familiar.burst must be 1-5" % where)
+	var sp = f.get("spread", 0.0)
+	if not _is_number(sp) or is_nan(float(sp)) or float(sp) < 0.0 or float(sp) > 90.0:
+		e.append("%s: familiar.spread must be 0-90 degrees" % where)
+	var rad = f.get("radius", 48.0)
+	if not _is_number(rad) or is_nan(float(rad)) or float(rad) < 8.0 or float(rad) > 240.0:
+		e.append("%s: familiar.radius must be 8-240" % where)
+	if f.get("kind", "") == "aura" and not StatusTable.CORE_IDS.has(str(f.get("status", ""))):
+		e.append("%s: an aura familiar needs a status (one of %s)" % [where, StatusTable.CORE_IDS])
+	var secs = f.get("seconds", 2.0)
+	if not _is_number(secs) or is_nan(float(secs)) or float(secs) < 0.1 or float(secs) > 10.0:
+		e.append("%s: familiar.seconds must be 0.1-10" % where)
 
 
 static func _check_visual(vis, where: String, ctx: Dictionary, e: Array[String]) -> void:
@@ -221,6 +241,8 @@ static func _check_visual(vis, where: String, ctx: Dictionary, e: Array[String])
 			e.append("%s: visual has unknown key \"%s\"" % [where, k])
 	if vis.has("sprite"):
 		_check_png(vis["sprite"], "visual.sprite", where, ctx, e)
+	if vis.has("wear") and not (vis["wear"] is String and _id_re.search(vis["wear"]) != null):
+		e.append("%s: visual.wear must be a lower-case key" % where)
 	if vis.has("projectileTint"):
 		var err := tint_error(vis["projectileTint"])
 		if not err.is_empty():

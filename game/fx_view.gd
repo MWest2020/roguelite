@@ -20,6 +20,18 @@ var _dust: Array = []
 ## SNORT's zaps: [from, to, seconds left].
 var _zaps: Array = []
 const DUST_LIFE := 0.3
+## v0.3 exploding computers (Mark: "still lacking on explosive computers"): six burst frames by
+## agy, three bursts per computer (the big one and two smaller, a moment later), sparks, a short
+## white flash and a screen shake that main.gd applies. [centre, seconds until it starts, age].
+var boom_frames: Array[Texture2D] = []
+var spark_tex: Texture2D
+var _booms: Array = []
+var _flash := 0.0
+var shake := 0.0
+const BOOM_LIFE := 0.5
+## v0.3 aura familiars: [centre, radius, seconds left].
+var _auras: Array = []
+const AURA_LIFE := 0.5
 ## v0.3 level-ups: [centre, seconds left] of a rising ring of teal and paper sparks.
 var _levels: Array = []
 const LEVEL_LIFE := 0.7
@@ -53,7 +65,20 @@ func ingest() -> void:
 			_rings.append([ev[0], ev[1], 0.18])
 	for z in sim.ev_zaps:
 		_zaps.append([z[0], z[1], 0.12])
+	for a in sim.ev_auras:
+		_auras.append([a[0], a[1], AURA_LIFE])
 	for c in sim.ev_broken:
+		if not boom_frames.is_empty():
+			_booms.append([c, 0.0, 0.0])
+			for k in 2:
+				_booms.append([c + Vector2(rng.randf_range(-40, 40), rng.randf_range(-30, 20)), rng.randf_range(0.06, 0.16), 0.0])
+			_flash = 0.08
+			shake = maxf(shake, 0.25)
+			for k in 26:
+				var a := rng.randf() * TAU
+				var sp := rng.randf_range(120.0, 320.0)
+				_parts.append([c, Vector2(cos(a) * sp, sin(a) * sp - 60.0), rng.randf_range(0.35, 0.7), [pal["paper"], pal["glitch-cyan"], pal["fluorescent"]][rng.randi_range(0, 2)], -1])
+			continue
 		_dust.append([c, DUST_LIFE * 1.6, DUST_LIFE * 1.6])
 		for k in PUFF * 3:
 			var colour: Color = [pal["glitch-cyan"], pal["paper"], pal["possessed"]][rng.randi_range(0, 2)]
@@ -88,6 +113,24 @@ func advance(dt: float) -> void:
 		if z[2] > 0.0:
 			keep_z.append(z)
 	_zaps = keep_z
+	var keep_b := []
+	for b in _booms:
+		if b[1] > 0.0:
+			b[1] -= dt
+			keep_b.append(b)
+			continue
+		b[2] += dt
+		if b[2] < BOOM_LIFE:
+			keep_b.append(b)
+	_booms = keep_b
+	_flash = maxf(_flash - dt, 0.0)
+	shake = maxf(shake - dt, 0.0)
+	var keep_a := []
+	for a in _auras:
+		a[2] -= dt
+		if a[2] > 0.0:
+			keep_a.append(a)
+	_auras = keep_a
 	var keep_l := []
 	for l in _levels:
 		l[1] -= dt
@@ -114,8 +157,27 @@ func _draw() -> void:
 		var f: int = clampi(int((1.0 - d[1] / d[2]) * dust_frames.size()), 0, dust_frames.size() - 1)
 		var t := dust_frames[f]
 		draw_texture(t, (GameView.to_screen(d[0]) - t.get_size() / 2.0).floor(), Color(1, 1, 1, 0.85))
+	for b in _booms:
+		if b[1] > 0.0:
+			continue
+		var f := clampi(int(b[2] / BOOM_LIFE * boom_frames.size()), 0, boom_frames.size() - 1)
+		var t := boom_frames[f]
+		draw_texture(t, (GameView.to_screen(b[0]) - t.get_size() / 2.0 + Vector2(0, -8)).floor())
+	for a in _auras:
+		var c: Color = pal["possessed"]
+		c.a = 0.6 * a[2] / AURA_LIFE
+		draw_arc(GameView.to_screen(a[0]), a[1] * GameView.SCALE * (1.0 - a[2] / AURA_LIFE), 0.0, TAU, 32, c, 1.0)
 	for p in _parts:
+		if p[4] < 0:
+			# A spark (v0.3): the theme's spark sprite, or a 2-pixel square.
+			if spark_tex != null:
+				draw_texture(spark_tex, GameView.to_screen(p[0]).floor() - Vector2(1, 1))
+			else:
+				draw_rect(Rect2(GameView.to_screen(p[0]), Vector2(2, 2)), p[3])
+			continue
 		draw_rect(Rect2(GameView.to_screen(p[0]), Vector2(p[4], p[4])), p[3])
+	if _flash > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, Vector2(GameView.SIZE)), Color(1, 1, 1, 0.22 * _flash / 0.08))
 	if sim == null:
 		return
 	var en := sim.enemies

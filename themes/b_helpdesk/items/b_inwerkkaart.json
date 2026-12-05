@@ -18,7 +18,8 @@
     "charges": 2
   },
   "visual": {
-    "sprite": "props/card.png"
+    "sprite": "props/card.png",
+    "wear": "badge"
   },
   "unlock": "default"
 }

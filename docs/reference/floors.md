@@ -116,3 +116,31 @@ the deep-floor fuzzer).
 on the agent host): a loading step with its own budget in the fuzzer, not a frame of play.
 
 `--floor=N` starts a run on floor N (screenshots, tests).
+
+## v0.3: explosive computers
+
+Mark (4 Dec 2026, 23:29): "I am still lacking on explosive computers". v0.2 had one or two flat
+screens per room that took 24 damage and burst in a dust puff. v0.3:
+
+- **More of them**: 2-3 per normal room on the Helpdesk up to 4-6 in the server room (band
+  `screens`), each a kind drawn with the floor (floors.json `computers`: a flat screen, a beige CRT,
+  a tower PC, or the suspicious monitor), each with its own wreck.
+- **Quicker to break**: 14 damage (`CoreSim.SCREEN_HP`).
+- **A real blast**: radius 92 units (was 64), 4 times the player's damage (was 3), every enemy in
+  reach thrown back up to 40 units and stunned for 0.35 s.
+- **Chain reactions**: every other computer within 170 units goes off 9 ticks later (0.15 s),
+  and sets off the ones near it in turn. The order is fixed by the tick and the obstacle index, so
+  a replay is the same.
+- **On screen**: six burst frames by agy (white core, cyan arcs, a violet edge, keys and shards
+  flying, smoke), three bursts per computer, 26 sparks, a short white flash, a few pixels of
+  screen shake (never the HUD band) and a scorch mark under the wreck that stays in the room.
+
+## v0.3: the suspicious monitor
+
+Mark: "Have some computer hint at NSFW content". A wink only (PEGI 16, AGENTS.md rule 3, nothing
+explicit): about one computer in eight shows a pink wallpaper with three hearts and a black censor
+bar. When the player comes within 110 units it minimises to a spreadsheet, once, and its absent
+owner's excuse pops up in a bubble ("Just researching ergonomics! Very dry stuff!",
+`SUS_BUBBLE_n`). Reading it with the action button shows the browser history (`NOTE_BROWSER_n`:
+"how to clear history fast" -> "does IT see private mode" ...). It still explodes like any other
+computer, and its note goes with it.

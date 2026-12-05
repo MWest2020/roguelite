@@ -534,14 +534,14 @@ SUS_BUBBLE_6,That tab opened itself! Virus! Probably!,Dat tabblad opende zelf! V
 SUS_BUBBLE_7,Purely market research! Don't check history!,Puur marktonderzoek! Niet naar mijn tabs!
 SUS_BUBBLE_8,I clicked minimise to save electricity!,Ik minimaliseerde om stroom te besparen!
 SUS_BUBBLE_9,"Fascinating wallpaper, isn't it? Look away!",Mooie achtergrond hè? Kijk maar weer weg!
-SUS_HISTORY_0,Minimised tab: 'DEFINITELY_BORING_TAX_TABLES_FINAL.' Underneath it: 14 rapidly closed private windows.,Geminimaliseerd tabblad: 'ZEKER_SAAIE_BELASTINGCIJFERS_DEF.' Eronder: 14 haastig gesloten privévensters.
-SUS_HISTORY_1,Recent searches: 'how to clear history fast' -> 'does IT see private mode' -> 'how to look busy staring at desktop.',Zoekgeschiedenis: 'snel historie wissen' -> 'ziet ICT privémodus' -> 'druk lijken met een leeg bureaublad.'
-SUS_HISTORY_2,Open decoy window: a blank spreadsheet with one cell reading 'NUMBERS' typed in sheer panic.,"Afleidingsvenster: een lege tabel met in één cel het woord 'CIJFERS', duidelijk in pure paniek getypt."
-SUS_HISTORY_3,Browser note: 'Private browsing hides tabs from your deskmate. Not from the helpdesk router.',"Systeemmelding: 'Privémodus verbergt je tabbladen voor je buurman, maar niet voor de helpdeskrouter.'"
-SUS_HISTORY_4,Cover-up search from 3 seconds ago: 'most normal office supplies 2026' and 'very professional staplers.',Dekmantel-zoekopdracht van 3 tellen terug: 'heel normale ordners 2026' en 'zakelijke nietmachines vergelijken.'
-SUS_HISTORY_5,The monitor sits angled 85 degrees toward the wall. A sticky note reads: 'STRICTLY COMPETITOR ANALYSIS.',Het scherm staat 85 graden richting de muur gedraaid. Een geeltje zegt: 'STRIKT CONCURRENTIE-ONDERZOEK.'
-SUS_HISTORY_6,History cleared four times since lunch. Somehow the only entry left is 'how to un-sweat before a stand-up.',Geschiedenis vier keer gewist sinds de lunch. Enige overgebleven zoekopdracht: 'snel niet meer blozen op kantoor.'
-SUS_HISTORY_7,"Pinned decoy tab: 'Company Fire-Safety Handbook (Page 1 of 210)' — untouched since 2021, clicked 19 times today.","Vastgepind tabblad: 'Bedrijfsveiligheidshandboek (p. 1 van 210)' — nooit gescrold, vandaag 19 keer aangeklikt."
+NOTE_BROWSER_0,Minimised tab: 'DEFINITELY_BORING_TAX_TABLES_FINAL.' Underneath it: 14 rapidly closed private windows.,Geminimaliseerd tabblad: 'ZEKER_SAAIE_BELASTINGCIJFERS_DEF.' Eronder: 14 haastig gesloten privévensters.
+NOTE_BROWSER_1,Recent searches: 'how to clear history fast' -> 'does IT see private mode' -> 'how to look busy staring at desktop.',Zoekgeschiedenis: 'snel historie wissen' -> 'ziet ICT privémodus' -> 'druk lijken met een leeg bureaublad.'
+NOTE_BROWSER_2,Open decoy window: a blank spreadsheet with one cell reading 'NUMBERS' typed in sheer panic.,"Afleidingsvenster: een lege tabel met in één cel het woord 'CIJFERS', duidelijk in pure paniek getypt."
+NOTE_BROWSER_3,Browser note: 'Private browsing hides tabs from your deskmate. Not from the helpdesk router.',"Systeemmelding: 'Privémodus verbergt je tabbladen voor je buurman, maar niet voor de helpdeskrouter.'"
+NOTE_BROWSER_4,Cover-up search from 3 seconds ago: 'most normal office supplies 2026' and 'very professional staplers.',Dekmantel-zoekopdracht van 3 tellen terug: 'heel normale ordners 2026' en 'zakelijke nietmachines vergelijken.'
+NOTE_BROWSER_5,The monitor sits angled 85 degrees toward the wall. A sticky note reads: 'STRICTLY COMPETITOR ANALYSIS.',Het scherm staat 85 graden richting de muur gedraaid. Een geeltje zegt: 'STRIKT CONCURRENTIE-ONDERZOEK.'
+NOTE_BROWSER_6,History cleared four times since lunch. Somehow the only entry left is 'how to un-sweat before a stand-up.',Geschiedenis vier keer gewist sinds de lunch. Enige overgebleven zoekopdracht: 'snel niet meer blozen op kantoor.'
+NOTE_BROWSER_7,"Pinned decoy tab: 'Company Fire-Safety Handbook (Page 1 of 210)' — untouched since 2021, clicked 19 times today.","Vastgepind tabblad: 'Bedrijfsveiligheidshandboek (p. 1 van 210)' — nooit gescrold, vandaag 19 keer aangeklikt."
 BOSS_INTRO_BOARD,"THE BOARD — 'Two Chairs, One Agenda: You'","DE DIRECTIE — 'Twee voorzitters, één agendapunt: jij'"
 PERK_DAMAGE,+Strength: you bonk harder,+Kracht: je tikt harder
 PERK_FIRE_RATE,"+Dexterity: faster hands, more throws",+Behendigheid: snellere handjes
@@ -549,3 +549,7 @@ PERK_HEALTH,+Constitution: two more uptime blocks,+Conditie: twee blokjes uptime
 PERK_MOVE_SPEED,+Speed: the corridor sprint,+Snelheid: de gangsprint
 PERK_RANGE,+Reach: you throw further,+Bereik: je gooit verder
 PERK_SHOT_SPEED,+Throwing arm: faster shots,+Werparm: snellere schoten
+ITEM_B_BUREAUVENTILATOR_NAME,Desk Fan,Bureauventilator
+ITEM_B_BUREAUVENTILATOR_FLAVOR,"Spins around you on its own. Turns every summer argument about the air conditioning into a tactical advantage.","Draait vanzelf om je heen. Elke zomerse ruzie over de airco wordt een tactisch voordeel."
+ITEM_B_DEBUG_EEND_NAME,Debug Duck,Debug-eend
+ITEM_B_DEBUG_EEND_FLAVOR,"It just listens. Colleagues near it start explaining their problem out loud, realise it's each other, and sort it out.","Hij luistert alleen. Collega's in de buurt leggen hun probleem hardop uit, snappen dat het elkaar is en gaan het uitpraten."

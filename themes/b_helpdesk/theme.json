@@ -93,7 +93,28 @@
     "fridge_lit": "props/fridge-lit.png",
     "postit": "props/postit.png",
     "postit_lit": "props/postit-lit.png",
+    "crt": "props/crt.png",
+    "crt_broken": "props/crt-broken.png",
+    "tower": "props/tower.png",
+    "tower_broken": "props/tower-broken.png",
+    "sus": "props/screen-sus.png",
+    "sus_hidden": "props/screen-hidden.png",
+    "sus_broken": "props/screen-broken.png",
+    "boom": ["fx/boom-0.png", "fx/boom-1.png", "fx/boom-2.png", "fx/boom-3.png", "fx/boom-4.png", "fx/boom-5.png"],
+    "scorch": "fx/scorch.png",
+    "spark": "fx/spark.png",
     "dust": ["props/dust-0.png", "props/dust-1.png", "props/dust-2.png"]
+  },
+  "wear": {
+    "_doc": "v0.3 wearables (Mark: 'Changes in appearance on the main character'): layered over the player in this order while an item with visual.wear carries the key; strips of 4 frames aligned to the player's (art/props-v03/build.py, by agy).",
+    "cape": "wear/cape.png",
+    "stain": "wear/stain.png",
+    "tie": "wear/tie.png",
+    "cable": "wear/cable.png",
+    "medal": "wear/medal.png",
+    "badge": "wear/badge.png",
+    "shades": "wear/shades.png",
+    "partyhat": "wear/partyhat.png"
   },
   "enemyShots": {
     "circle": {

@@ -44,3 +44,22 @@ highest-quality carried item (passive, active, trinket) whose `fits` has that mo
 theme default; one trail from the highest-quality item with a `trail`; every tie on quality goes
 to the item picked up last. Children of modules inherit the parent's skin; a familiar uses its
 own item's skin, else the player's. Full rule: style guide §4.3.
+
+## Wearables (v0.3)
+
+Mark (4 Dec 2026): "Changes in appearance on the main character". An item may carry
+`visual.wear`: a key of the theme's `wear` table (theme.json). While the item is carried the player
+wears that overlay: a strip of four frames aligned to the player's walk cycle (drawn by agy,
+`art/props-v03/build.py`), following the player's frame and facing, layered in the table's order.
+One overlay per key, whatever the number of items that give it.
+
+| Key | Look | Items |
+|---|---|---|
+| `cape` | a beige tablecloth as a hero's cape | Opgevoerde Nietmachine (unlocked by the first boss) |
+| `stain` | a coffee stain on the shirt | Gemorste Koffie, Lauwe Filterkoffie |
+| `tie` | a red office tie | Dikke Beleidsmap, Escalatie |
+| `cable` | a network cable worn as a bandolier | Rol Netwerkkabel, Glasvezel |
+| `medal` | an employee-of-the-month medal | Gel-polssteun (unlocked by Potloodnek) |
+| `badge` | a second visitor badge on a blue lanyard | Inwerkkaart |
+| `shades` | sunglasses | Achterdeur, Laserpointer |
+| `partyhat` | a party hat | Reply All |
