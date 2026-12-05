@@ -24,6 +24,11 @@ const EVENT_BUDGET := 50000
 ## explosions in one tick (47 ms of a 33 ms budget on CI).
 const EXPLODE_CAP := 128
 const EXPLODE_CELL := 32.0
+## v0.3 stability cap: past HIT_MODULE_CAP enemy hits in one tick, further hits still deal their
+## damage (and pierce), but skip their onHit modules. Only a storm at the 600-projectile cap gets
+## there (the deep-floor fuzz's worst tick had 1174 hits, each running chain, status, explode and
+## bounce).
+const HIT_MODULE_CAP := 400
 ## The player's hitbox for enemy shots (a 4x4 game-pixel core, style guide §3 rule 1; 2 before
 ## v0.2), the body that walks the room, and the reach of enemy contact (v0.2: an enemy that
 ## touches the player's sprite hurts; before, only one that reached the hitbox core).
@@ -241,6 +246,9 @@ var _hit := HitCtx.new()
 var _query := PackedInt32Array()
 var _kills: Array[KillCtx] = []
 var _explosions_this_tick := 0
+var _hit_modules_this_tick := 0
+## Hits whose onHit modules were skipped past the cap (tests and reports).
+var capped_hits := 0
 ## Merged explosions past the cap: cell -> [centre, radius, damage, depth].
 var _pending_blasts := {}
 ## Explosions merged past the cap (tests and the fuzzer's report).
@@ -871,6 +879,7 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 	ev_final = false
 	events_this_tick = 0
 	_explosions_this_tick = 0
+	_hit_modules_this_tick = 0
 	budget_exceeded = false
 	aim = aim_dir
 	_move_player(move)
@@ -1063,8 +1072,9 @@ func apply_status(e: int, k: int, duration: float, dep: int, react: bool = true)
 	if duration <= 0.0:
 		duration = statuses.duration[k]
 	if react:
-		for other in statuses.count():
-			if other == k or not enemies.has_status(e, other):
+		# Only the statuses that react with k (StatusTable.partners, same order as checking all).
+		for other in statuses.partners.get(k, PackedInt32Array()):
+			if not enemies.has_status(e, other):
 				continue
 			var r = statuses.reaction(other, k)
 			if r == null:
@@ -1077,9 +1087,13 @@ func apply_status(e: int, k: int, duration: float, dep: int, react: bool = true)
 			if k in consumed:
 				return
 	var slot := k * EnemyPool.MAX + e
+	var was_on: bool = enemies.status[slot] > 0.0
 	enemies.status[slot] = maxf(enemies.status[slot], duration)
 	enemies.stun[e] = maxf(enemies.stun[e], statuses.stun[k])
-	_refresh_taken_mult(e)
+	# The damage-taken multiplier only changes when a status comes on (v0.3: a refresh per hit
+	# was a measurable share of a deep-floor storm tick).
+	if not was_on:
+		_refresh_taken_mult(e)
 
 
 ## Damage-taken multiplier of enemy e from its active statuses (cached for damage_enemy).
@@ -1381,8 +1395,12 @@ func _collide(i: int, p0: Vector2) -> void:
 		_hit.reset(HitCtx.ENEMY, e, eid, Vector2.ZERO)
 		_hit.killed = damage_enemy(e, proj.damage[i], proj.depth[i])
 		proj.merge_exclude = i
-		for m in build.hit:
-			m.on_hit(self, i, _hit)
+		if _hit_modules_this_tick < HIT_MODULE_CAP:
+			_hit_modules_this_tick += 1
+			for m in build.hit:
+				m.on_hit(self, i, _hit)
+		else:
+			capped_hits += 1
 		proj.merge_exclude = -1
 		if not _hit.keep and proj.pierce[i] > 0:
 			proj.pierce[i] -= 1
