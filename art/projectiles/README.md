@@ -12,6 +12,16 @@ are in `docs/explanation/style-guide-b.md` §3 and §4.
   `phone`, `pencil` (Mulder), `beam` (laser, the engine stretches the body). Enemy: `e-ticket`
   (the bad ticket, the designed M1 enemy shot; unused since 4 Dec 2026 until the per-type design), `e-circle`, `e-diamond`, `e-arrow`, `e-star`,
   `e-wave`, `e-zone`, `e-beam` (enemy laser).
+- **v0.4, 5 December 2026 (Mark's playtest: "Sprites moeten echt duidelijker. Nu lijken de
+  muizen op spermacellen."):** the mouse is redrawn by agy (`art/projectiles-v04/`, build script,
+  brief, provenance and the review sheets there): 21x16, a broad body with a semicircle front,
+  two lighter buttons split by a seam, a scroll wheel and a short cable that hooks from the front
+  over the top, drawn into the sprite, so it rotates with it. The wavy cable trail behind it is
+  gone (the item's `trail` is `null`): an oval with a thin wavy tail was the problem. The eraser
+  is redrawn too (16x10, a stepped grip over a square felt pad; the old one read as a pill). The
+  other skins and the pickups were checked at 1x on four floors (the Helpdesk, the server room,
+  the Cloud and the new dark deep-space floor) and in greyscale, and kept
+  (`art/projectiles-v04/check.png`).
 - **v2, 3 December 2026 (Mark's mail, 11:36):** the default ticket redrawn to read more clearly
   (a card with a dark header stripe, blank text lines, a folded corner, a perforated tail) and the
   bad ticket added (magenta, white core, torn ends, ink outline). Drawn by `build.py`, no new
