@@ -70,7 +70,7 @@ const BARK_TIME := 2.8
 ## [enemy id, key, seconds].
 const RIVAL_REACH := 150.0
 const RIVAL_CHANCE := 0.5
-const REPLY_DELAY := 1.2
+const REPLY_DELAY := 1.6
 var _reply: Array = []
 var _items_text := ""
 var _seed_text := ""
@@ -250,17 +250,22 @@ func _update_barks(dt: float) -> void:
 	if pack == null:
 		return
 	var rng := sim.rng.visual
+	if sim.ev_room:
+		_reply = []
 	if not _reply.is_empty():
 		_reply[2] -= dt
 		if _reply[2] <= 0.0:
 			if sim.enemies.slot_of(_reply[0]) >= 0:
+				# The opener's bubble makes way, so two bubbles of a pair never overlap.
+				_barks = _barks.filter(func(b): return not str(b[1]).begins_with("RIVAL_"))
 				_barks.append([_reply[0], _reply[1], BARK_TIME])
 			_reply = []
 	for ev in sim.ev_infights:
-		if _reply.is_empty():
+		if _reply.is_empty() and _barks.is_empty() and _banner_time <= 0.0:
 			_rival_exchange(sim.enemies.slot_of(ev[3]), sim.enemies.slot_of(ev[4]), rng)
 	_bark_wait -= dt
-	if _bark_wait > 0.0 or sim.enemies.alive_count() == 0:
+	# One bubble at a time, and none over a floor banner or a title card (readability).
+	if _bark_wait > 0.0 or sim.enemies.alive_count() == 0 or not _barks.is_empty() or _banner_time > 0.0 or _intro_time > 0.0:
 		return
 	_bark_wait = rng.randf_range(3.0, 6.0)
 	if _reply.is_empty() and rng.randf() < RIVAL_CHANCE and _rival_nearby(rng):
@@ -582,7 +587,7 @@ func _minimap() -> void:
 func _boss_bar() -> void:
 	var row := 0
 	for e in sim.enemies.count:
-		if sim.enemies.alive[e] == 0 or sim.enemies.rank[e] != 2 or row >= 2:
+		if sim.enemies.alive[e] == 0 or sim.enemies.rank[e] != 2 or row >= 3:
 			continue
 		var def: Dictionary = pack.enemy_defs()[sim.enemies.type[e]]
 		var frac := clampf(sim.enemies.hp[e] / maxf(sim.enemies.max_hp[e], 1.0), 0.0, 1.0)
@@ -634,18 +639,26 @@ func _menu() -> void:
 				_say(_small, SMALL_SIZE, q[k], Vector2(box.position.x + 8, box.end.y - 22 - (q.size() - 1 - k) * 9), _c("desk"))
 		1:
 			var defs := pack.enemy_defs()
+			# v0.4: 22 entries, so two columns (one column ran off the screen), each line cut to fit.
+			var rows := ceili(defs.size() / 2.0)
+			var col_w := (box.size.x - 16.0) / 2.0
 			for k in defs.size():
 				var id := str(defs[k].get("id", ""))
 				var n := progress.get_count("freed_" + id) if progress != null else 0
-				var line := "%s  %s" % [tr(defs[k]["name"]) if n > 0 else "???", tr("UI_BESTIARY_FREED") % n]
-				_say(_small, SMALL_SIZE, ("> " if k == menu_pick else "  ") + line, Vector2(box.position.x + 8, top + k * 11),
+				var count := "  " + tr("UI_BESTIARY_FREED") % n
+				var name_ := tr(defs[k]["name"]) if n > 0 else "???"
+				var line := ("> " if k == menu_pick else "  ") + name_ + count
+				while line.length() > 6 and _small.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x > col_w - 6.0:
+					name_ = name_.substr(0, name_.length() - 2) + "."
+					line = ("> " if k == menu_pick else "  ") + name_ + count
+				_say(_small, SMALL_SIZE, line, Vector2(box.position.x + 8 + (k / rows) * col_w, top + (k % rows) * 11),
 					_c("player") if k == menu_pick else _c("paper"))
 			var sel: Dictionary = defs[clampi(menu_pick, 0, defs.size() - 1)]
 			var met := progress != null and progress.get_count("freed_" + str(sel.get("id", ""))) > 0
 			var text := tr("BESTIARY_" + str(sel.get("id", "")).to_upper()) if met else tr("UI_BESTIARY_UNKNOWN")
 			var lines := _wrap_words(_small, SMALL_SIZE, text, box.size.x - 16)
 			for k in lines.size():
-				_say(_small, SMALL_SIZE, lines[k], Vector2(box.position.x + 8, top + defs.size() * 11 + 12 + k * 9), _c("desk"))
+				_say(_small, SMALL_SIZE, lines[k], Vector2(box.position.x + 8, top + ceili(defs.size() / 2.0) * 11 + 10 + k * 9), _c("desk"))
 		2:
 			if progress == null:
 				return

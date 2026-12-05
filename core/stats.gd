@@ -82,14 +82,14 @@ func compute() -> void:
 	for n in NAMES:
 		var v: float = (float(base[n]) + flat[n]) * mult[n]
 		v = maxf(v, FLOORS[n]) if not is_nan(v) else v
+		# v0.4: the soft knee before the stability ceilings, so the ceiling stays the ceiling.
+		if SOFT_KNEES.has(n) and not is_nan(v) and not is_inf(v):
+			var knee: float = float(BASE[n]) * float(SOFT_KNEES[n][0])
+			if v > knee:
+				v = knee * pow(v / knee, float(SOFT_KNEES[n][1]))
 		if CEILINGS.has(n) and not is_nan(v):
 			v = minf(v, CEILINGS[n])
 		values[n] = v
-	for n in SOFT_KNEES:
-		var v: float = values[n]
-		var knee: float = float(BASE[n]) * float(SOFT_KNEES[n][0])
-		if not is_nan(v) and not is_inf(v) and v > knee:
-			values[n] = knee * pow(v / knee, float(SOFT_KNEES[n][1]))
 	values["health"] = floorf(values["health"]) if not is_nan(values["health"]) and not is_inf(values["health"]) else values["health"]
 	var fr: float = values["fireRate"]
 	if fr > FIRE_RATE_KNEE:

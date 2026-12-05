@@ -93,7 +93,7 @@ func test_depth_cap_becomes_flat_damage() -> void:
 	var j := s.spawn_child(ProjectileManager.MAX_DEPTH, Vector2(300, 195), Vector2.RIGHT, 7.0, -1, e)
 	eq(j, -1, "no projectile beyond depth 3")
 	eq(s.proj.flat_conversions, 1, "counted as a flat conversion")
-	eq(s.enemies.hp[e], before - 7.0, "its damage landed as flat damage")
+	check(absf(s.enemies.hp[e] - (before - 7.0 * CoreSim.CHILD_DAMP)) < 0.1, "its damage landed as flat damage (v0.4: a child carries CHILD_DAMP)")
 	var k := s.spawn_child(ProjectileManager.MAX_DEPTH - 1, Vector2(300, 195), Vector2.RIGHT, 7.0, -1, e)
 	check(k >= 0, "depth 3 itself is allowed")
 	eq(s.proj.depth[k], 3, "child depth")
@@ -237,19 +237,26 @@ func test_knockback() -> void:
 
 
 func test_status_and_reaction_from_data() -> void:
-	# wet + shock -> shock spreads to every wet enemy (data row in core/data/reactions.json).
+	# wet + shock -> shock spreads to every wet enemy within the row's radius (data row in
+	# core/data/reactions.json; v0.4: 140 units, before: the whole room).
 	var s := F.sim([])
 	var wet := s.statuses.index_of("wet")
 	var shock := s.statuses.index_of("shock")
 	var a := F.add_enemy(s, F.at(400 - 320, 100 - 195))
-	var b := F.add_enemy(s, F.at(500 - 320, 300 - 195))
+	var b := F.add_enemy(s, F.at(480 - 320, 160 - 195))
 	var c := F.add_enemy(s, F.at(200 - 320, 300 - 195))
+	var far := F.add_enemy(s, F.at(800 - 320, 300 - 195))
 	s.apply_status(a, wet, 0.0, 0)
 	s.apply_status(b, wet, 0.0, 0)
+	s.apply_status(far, wet, 0.0, 0)
 	s.apply_status(a, shock, 0.0, 0)
-	check(s.enemies.has_status(b, shock), "shock spread to the other wet enemy")
+	check(s.enemies.has_status(b, shock), "shock spread to the wet enemy nearby")
+	check(not s.enemies.has_status(far, shock), "a wet enemy across the room was not shocked (v0.4)")
 	check(not s.enemies.has_status(c, shock), "a dry enemy was not shocked")
 	check(s.enemies.hp[b] < s.enemies.max_hp[b], "the spread did damage")
+	var hp_b: float = s.enemies.hp[b]
+	s.apply_status(a, shock, 0.0, 0)
+	eq(s.enemies.hp[b], hp_b, "a second spread within 0.5 s does no damage again (v0.4)")
 	# burn + wet -> area damage, both consumed.
 	s.apply_status(c, s.statuses.index_of("burn"), 0.0, 0)
 	s.apply_status(c, wet, 0.0, 0)
@@ -389,7 +396,7 @@ func test_split_at_cap_merges_in_one_step() -> void:
 	eq(s.proj.spawned_total - spawned0, 5, "five children counted as spawned")
 	eq(s.proj.merges - merges0, 5, "five children counted as merged")
 	# The hit projectile died (no pierce): its 10 left, 5 x 0.5 x 10 = 25 arrived as merges.
-	eq(snappedf(_proj_damage(s) - before, 0.001), snappedf(-10.0 + 25.0, 0.001), "damage conserved")
+	eq(snappedf(_proj_damage(s) - before, 0.001), snappedf(-10.0 + 25.0 * CoreSim.CHILD_DAMP, 0.001), "damage conserved (v0.4: children x CHILD_DAMP)")
 	check(s.enemies.hp[e] < s.enemies.max_hp[e], "the hit landed")
 
 
@@ -404,7 +411,7 @@ func test_split_at_depth_cap_is_flat_even_when_full() -> void:
 	s.enemies.build_grid()
 	s._collide(i, F.at(99, 0))
 	eq(s.proj.merges - merges0, 0, "no merges at the depth cap")
-	eq(snappedf(s.enemies.max_hp[e] - s.enemies.hp[e], 0.001), snappedf(10.0 + 4 * 0.5 * 10.0, 0.001), "hit + flat splinter damage")
+	eq(snappedf(s.enemies.max_hp[e] - s.enemies.hp[e], 0.001), snappedf(10.0 + 4 * 0.5 * 10.0 * CoreSim.CHILD_DAMP, 0.001), "hit + flat splinter damage (v0.4: x CHILD_DAMP)")
 
 
 func test_kill_burst_at_cap_merges_in_one_step() -> void:
@@ -415,7 +422,7 @@ func test_kill_burst_at_cap_merges_in_one_step() -> void:
 	s.damage_enemy(e, 1000.0, 0)
 	s._process_kills()
 	eq(s.proj.merges - merges0, 6, "six burst projectiles merged")
-	eq(snappedf(_proj_damage(s) - before, 0.001), snappedf(6 * 0.5 * s.stats.get_stat("damage"), 0.001), "burst damage conserved")
+	eq(snappedf(_proj_damage(s) - before, 0.001), snappedf(6 * 0.5 * s.hit_damage() * CoreSim.CHILD_DAMP, 0.001), "burst damage conserved (v0.4: hit damage x CHILD_DAMP)")
 
 
 ## v0.2 hurtboxes: a capsule over the sprite (head to feet) takes the hits; outside it, a miss;

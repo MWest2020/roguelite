@@ -110,6 +110,9 @@ var _wear_key := ""
 ## is first needed.
 var _stage := -1
 var _stage_cache := {}
+## The eye glow per stage: the corrupted variants have many more teal pixels (eyes, seams), and
+## a full glow on all of them turned the enemies into blue blurs; the outline must stay readable.
+const STAGE_GLOW: Array[float] = [1.0, 0.8, 0.45, 0.25]
 ## v0.4 low gravity: floating office equipment (game/drift_layer.gd).
 var _drift: Node2D
 ## v0.4 congregation lore rooms: the Greats standing around the lectern (visual only), and the
@@ -168,10 +171,11 @@ func _new_run(seed_code: String) -> void:
 	# --floor=N (screenshots, tests): start on floor N (1-based).
 	if sim.floor_mode and int(config.get("floor", 1)) > 1:
 		sim.start_floor(int(config["floor"]) - 1)
-	# --room=treasure|boss (screenshots, tests): start in that room of the first floor.
+	# --room=treasure|boss|normal|congregation (screenshots, tests): start in that room of the
+	# floor (v0.4: congregation, a calm room of the Greats, when the floor has one).
 	if sim.floor_mode and config.has("room"):
 		for r in sim.floor.rooms:
-			if r.kind == config["room"]:
+			if r.kind == config["room"] or (config["room"] == "congregation" and r.congregation):
 				sim.enter_room(r.id, -1)
 				break
 	_loot_given = false
@@ -182,6 +186,7 @@ func _new_run(seed_code: String) -> void:
 	_objects.computer_sprites = sim.floor_cfg.get("computer_sprites", [])
 	_room_view._room_index = -1
 	_room_front._room_index = -1
+	_drift.reset()
 	_hud.reset_run()
 	_objects.invalidate()
 	_apply_look()
@@ -603,7 +608,11 @@ func _floor_events() -> void:
 			for b in sim.floor.bosses:
 				names.append(tr(pack.enemy_defs()[b]["name"]))
 			var boss: Dictionary = pack.enemy_defs()[sim.floor.boss_type]
-			_hud.boss_intro(" & ".join(names), tr("BOSS_INTRO_" + str(boss["id"]).to_upper()) if names.size() == 1 else tr("BOSS_INTRO_BOARD"))
+			if sim.band.has("intro"):
+				# v0.4: a band's own title card (the three Greats on floor 14: their names do not fit).
+				_hud.boss_intro(tr(str(sim.band["intro"]) + "_NAME"), tr(str(sim.band["intro"]) + "_SUB"))
+			else:
+				_hud.boss_intro(" & ".join(names), tr("BOSS_INTRO_" + str(boss["id"]).to_upper()) if names.size() == 1 else tr("BOSS_INTRO_BOARD"))
 		elif r != null and r.kind == "normal" and r.congregation and sim.ev_lore_room:
 			var lg: Dictionary = sim.band["elite"]["groups"][r.elite]
 			_hud.boss_intro(tr(str(lg.get("name", "")) + "_NAME"), tr(str(lg.get("name", "")) + "_SUB"))
@@ -616,8 +625,9 @@ func _floor_events() -> void:
 		var def: Dictionary = pack.enemy_defs()[ev[1]]
 		if ev[2] == 2 and not sim.ev_final:
 			_hud.toast(tr("UI_BOSS_DOWN") % tr(def["name"]))
-	if sim.ev_final:
-		# v0.4: each final band names its ending (floor 8 ends the first quarter, floor 14 the run).
+	if sim.ev_final and (sim.floor_index < sim.floor_cfg.get("floors", []).size() or not sim.band.has("quarter")):
+		# v0.4: each final band names its ending (floor 8 ends the first quarter, floor 14 the run);
+		# in overtime the hall of the Greats comes back, its ending does not.
 		var end_key := str(sim.band.get("ending", "END_"))
 		_hud.ending([tr(end_key + "0"), tr(end_key + "1"), tr(end_key + "2")], tr("UI_FINAL_BILL") % _hud.money(sim.invoice))
 	if not sim.ev_level_up.is_empty():
@@ -639,12 +649,14 @@ func _floor_banner() -> void:
 	var band_list: Array = sim.floor_cfg.get("floors", [])
 	var bands: int = maxi(band_list.size(), 1)
 	var title := "%s  ·  %s" % [tr("UI_FLOOR") % (sim.floor_index + 1), tr(str(sim.band.get("name", "DEPT_HELPDESK")))]
-	# v0.4: quarter 2 is the climb towards space; after the last band, overtime rounds.
+	# v0.4: quarter 2 is the climb towards space; after the last band, overtime rounds. The
+	# quarter takes the floor number's place (the HUD band shows the floor; the line must fit).
+	var dept := tr(str(sim.band.get("name", "DEPT_HELPDESK")))
 	if sim.floor_index >= bands and sim.band.has("quarter"):
 		var last_q := int(band_list[bands - 1].get("quarter", 1)) - 1
-		title = "%s  ·  %s" % [tr("OVERTIME_BANNER") % (sim.quarter - last_q), title]
+		title = "%s  ·  %s" % [tr("OVERTIME_BANNER") % (sim.quarter - last_q), dept]
 	elif sim.quarter > 0 and pack.string_keys.has("QUARTER_%d" % (sim.quarter + 1)):
-		title = "%s  ·  %s" % [tr("QUARTER_%d" % (sim.quarter + 1)), title]
+		title = "%s  ·  %s" % [tr("QUARTER_%d" % (sim.quarter + 1)), dept]
 	elif sim.quarter > 0:
 		title = "%s  ·  %s" % [tr("LOOP_BANNER") % (sim.quarter + 1), title]
 	var key := ""
@@ -686,17 +698,29 @@ func _place_greats() -> void:
 	var r := sim.floor.room(sim.room_id)
 	if not r.congregation or r.notes.is_empty():
 		return
-	var group: Dictionary = sim.band.get("elite", {}).get("groups", [])[r.elite]
+	var groups: Array = sim.band.get("elite", {}).get("groups", [])
+	if r.elite < 0 or r.elite >= groups.size():
+		return
+	var group: Dictionary = groups[r.elite]
 	var types: Array = group.get("types", [])
-	var at: Vector2 = r.notes[r.notes.size() - 1][1]
+	var lore := str(group.get("lore", ""))
+	var at := Vector2.INF
+	for n in r.notes:
+		if str(n[0]) == lore:
+			at = n[1]
+	if at == Vector2.INF:
+		return
 	for k in mini(types.size(), _greats.size()):
 		var t: int = types[k]
 		var g := _greats[k]
+		if _enemy_textures[t] == null:
+			continue
 		g.texture = _enemy_textures[t]
 		g.hframes = _enemy_frames[t]
 		g.offset = Vector2(-g.texture.get_width() / g.hframes / 2.0, -g.texture.get_height()).floor()
-		var a := PI * 1.5 + (k - (types.size() - 1) / 2.0) * 1.1
-		var p := (at + Vector2(cos(a) * 130.0, sin(a) * 60.0 - 10.0)).clamp(Vector2(RoomLayout.INNER.position) + Vector2(40, 90), Vector2(RoomLayout.INNER.end) - Vector2(40, 10))
+		# Left of the lectern, behind it and right of it.
+		var a: float = [PI, PI * 1.5, 0.0][k % 3]
+		var p := (at + Vector2(cos(a) * 120.0, sin(a) * 56.0 - 6.0)).clamp(Vector2(RoomLayout.INNER.position) + Vector2(40, 90), Vector2(RoomLayout.INNER.end) - Vector2(40, 10))
 		g.position = GameView.to_screen(p)
 		g.flip_h = p.x > at.x
 		g.modulate = _enemy_tint
@@ -1055,7 +1079,7 @@ func _render(stepped := true) -> void:
 			g.frame = s.frame
 			g.flip_h = s.flip_h
 			# A slow pulse, phased per enemy (visual only, no RNG).
-			g.self_modulate.a = _glow_strength * (0.75 + 0.25 * sin(sim.tick * 0.08 + en.id[k]))
+			g.self_modulate.a = _glow_strength * STAGE_GLOW[clampi(_stage, 0, 3)] * (0.75 + 0.25 * sin(sim.tick * 0.08 + en.id[k]))
 	for layer in _eshot_layers:
 		layer.begin()
 	var es := sim.eshots
@@ -1101,7 +1125,7 @@ func _render(stepped := true) -> void:
 			var g := _greats[sim.rng.visual.randi_range(0, _greats.size() - 1)]
 			if g.visible:
 				_hud.free_bubble(g.position + Vector2(0, g.offset.y - 2), tr("CONGREGATION_BUBBLE_%d" % sim.rng.visual.randi_range(0, n - 1)))
-	_drift.refresh()
+	_drift.refresh(stepped)
 	_player.position = GameView.to_screen(sim.player_pos) + Vector2(0, PLAYER_FEET)
 	var moved := sim.player_pos - _player_last
 	_player_last = sim.player_pos

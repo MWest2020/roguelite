@@ -108,7 +108,7 @@ static func generate(rng: RngStreams, floor_index: int, cfg: Dictionary) -> Floo
 ## becomes one with the chance `elite.chance`; its wave is then one of `elite.groups` ({types:
 ## [type indices], hp: factor}) at spawn points of the room. Drawn after every room's layout (the
 ## layout stream), so the rooms themselves do not change.
-## Where a congregation's note lies when the room has no free spot on open floor.
+## Where a congregation's lectern stands: the middle of the room, below the Greats around it.
 const LORE_SPOT := Vector2(480, 330)
 
 
@@ -126,7 +126,13 @@ func _draw_elites(rng: RandomNumberGenerator, elite: Dictionary) -> void:
 		if g.has("lore"):
 			r.congregation = true
 			r.layout.waves = []
-			var at := r.layout.note_spot(rng, false, [])
+			# The lectern stands in the middle when the furniture leaves room for it (the Greats
+			# gather around it), else on a free spot of open floor.
+			var at := LORE_SPOT
+			for o in r.layout.obstacles:
+				if Rect2(o).grow(40).has_point(LORE_SPOT):
+					at = r.layout.note_spot(rng, false, [])
+					break
 			r.notes.append([str(g["lore"]), LORE_SPOT if at == Vector2.INF else at, rng.randi_range(0, maxi(int(g.get("lore_count", 1)) - 1, 0)), -1])
 			continue
 		var wave := []

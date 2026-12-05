@@ -227,6 +227,9 @@ var _rivals := {}
 ## of a hit (split, chain, bursts) also carry CHILD_DAMP of their parent's damage per generation
 ## on top of what their module gives them: the recursive cascades were most of the damage from
 ## floor 5 on (docs/reference/tuning.md).
+## The most enemies a wave may hold, whatever the quarter (EnemyPool holds 64; spec §11 counts
+## on 40 on screen).
+const WAVE_MAX := 40
 const SPREAD_REACH := 140.0
 const SPREAD_COOLDOWN := 0.5
 var _spread_tick := {}
@@ -481,7 +484,7 @@ func _apply_band(index: int, cfg: Dictionary) -> void:
 	if sc.has("wave") and not wave_sizes.is_empty():
 		var grown: Array = []
 		for size in wave_sizes:
-			grown.append(mini(int(size) + int(float(sc["wave"]) * index), int(sc.get("wave_cap", 40))) + int(sc.get("cycle_wave", 0)) * quarter)
+			grown.append(mini(mini(int(size) + int(float(sc["wave"]) * index), int(sc.get("wave_cap", 40))) + int(sc.get("cycle_wave", 0)) * quarter, WAVE_MAX))
 		cfg["wave_sizes"] = grown
 	for key in ["types", "boss_types", "boss_count", "screens", "notes"]:
 		if band.has(key):
@@ -1070,7 +1073,7 @@ func spawn_child(parent_depth: int, p: Vector2, dir: Vector2, dmg: float, skip_i
 		if flat_target < 0 or enemies.alive[flat_target] == 0:
 			flat_target = enemies.nearest(p, 48.0, skip_id)
 		if flat_target >= 0:
-			flat_damage(flat_target, dmg)
+			flat_damage(flat_target, dmg * CHILD_DAMP)
 		return -1
 	return spawn_projectile(p, dir, dmg * CHILD_DAMP, parent_depth + 1, skip_id)
 
@@ -1088,12 +1091,19 @@ func projectiles_full() -> bool:
 func merge_children(n: int, dmg: float, p: Vector2) -> void:
 	assert(projectiles_full())
 	_count_event()
+	dmg *= CHILD_DAMP
 	proj.spawned_total += n
 	if not proj.merge(dmg):
 		var near := enemies.nearest(p, 64.0)
 		if near >= 0:
 			flat_damage(near, dmg)
 	proj.merges += n - 1
+
+
+## The damage of one player hit: the damage stat with the v0.4 item-stacking factor. Modules
+## use this, not the raw stat, so every player hit shares the diminishing returns.
+func hit_damage() -> float:
+	return _damage
 
 
 func flat_damage(e: int, dmg: float) -> void:

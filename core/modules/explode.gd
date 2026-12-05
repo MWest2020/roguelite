@@ -34,7 +34,7 @@ func on_hit(sim, i: int, hit) -> void:
 
 
 func on_kill(sim, kill) -> void:
-	var dmg: float = sim.stats.get_stat("damage") * _dmg
+	var dmg: float = sim.hit_damage() * _dmg
 	if kill.depth + 1 > ProjectileManager.MAX_DEPTH:
 		var near: int = sim.enemies.nearest(kill.pos, _radius)
 		if near >= 0:

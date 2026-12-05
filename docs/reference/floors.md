@@ -163,13 +163,14 @@ without `quarter` fields still loops the whole list as before.
 | `corruption` | 0 human (floors 1-3), 1 subtle (4), 2 elder (5-8), 3 eldritch (9+): which sprite variant the game draws per enemy (`enemies.json` `variants` {stage: sprite}, the highest at or below the stage; bosses only have stage 3) |
 | `drift` | 0-1: floating office equipment through the room (`game/drift_layer.gd`, `theme.json` `drift`) and furniture that bobs up to 2 px (`game/prop_layer.gd`); visual only |
 | `hint` | the banner's boss-hint prefix when it is not the boss's own (`BOSS_HINT_CONCLAVE_` on floor 14) |
+| `intro` | the band's own boss title card (`<intro>_NAME`, `<intro>_SUB`): floor 14's three Greats do not fit on one line; up to three boss bars show |
 | `ending` | the ending's string prefix after the final boss: `END_` on floor 8, `END_Q2_` on floor 14 |
 | `notes` | the band's own note kinds (no fridge on the roof); else the global list |
 
 **Scaling** (`floors.json` `scale`): hit points `(1 + hp i) x (1 + hp_growth)^max(0, i - growth_from)
-x cycle_hp^q` = `(1 + 0.1 i) x 1.12^(i - 3) x 1.6^q`; speed `min(1 + 0.025 i, 1.3) x 1.08^q`; enemy
+x cycle_hp^q` = `(1 + 0.1 i) x 1.15^(i - 3) x 2.0^q`; speed `min(1 + 0.025 i, 1.3) x 1.08^q`; enemy
 damage `1 + q` half-hearts per hit (`CoreSim.damage_mult`, contact and shots); wave size
-`min(12 + 0.75 i, 20) + 4 q`; elite chance `+0.12 q` (at most 0.6). The measurements:
+`min(12 + 0.75 i, 20) + 4 q`, at most 40 (`CoreSim.WAVE_MAX`); elite chance `+0.12 q` (at most 0.6). The measurements:
 `docs/reference/tuning.md`.
 
 **Congregation rooms** (from floor 9). An elite group may be a fight (`ELITE_CONGREGATION`: two
@@ -186,7 +187,7 @@ deadlines, below 40 % a dense ring). Bosses of floors 12, 13 and, all three, 14.
 
 **Rivals and infighting.** `enemies.json` `rivals` (ids; the theme hands the Core `rivalTypes`):
 nine pairs. Two live rivals within 150 units bicker in speech bubbles (`game/hud.gd`: about half of
-the bark turns, `RIVAL_<A>_VS_<B>_k`, answered 1.2 s later by `RIVAL_<A>_VS_<B>_Rk`). Two rivals
+the bark turns, `RIVAL_<A>_VS_<B>_k`, answered 1.6 s later (the opener's bubble then makes way) by `RIVAL_<A>_VS_<B>_Rk`). Two rivals
 whose bodies touch shove (`CoreSim._separate_enemies`): 14 units further apart each, stunned
 0.3 s, 6 % of their maximum hit points (never the last point), then 2.5 s before that enemy shoves
 again; `ev_infights` makes a spark of paper and an exchange.

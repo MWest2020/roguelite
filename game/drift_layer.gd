@@ -15,13 +15,20 @@ var _room_index := -1
 var _items: Array = []
 
 
-func refresh() -> void:
+## A new run: the next refresh spawns the room's objects again.
+func reset() -> void:
+	_room_index = -1
+	_items.clear()
+
+
+## `stepped`: the simulation stepped this frame (a menu or the first screen holds the drift).
+func refresh(stepped := true) -> void:
 	if sim == null:
 		return
 	if sim.room_index != _room_index:
 		_room_index = sim.room_index
 		_spawn()
-	if _items.is_empty():
+	if _items.is_empty() or not stepped:
 		return
 	var room := Rect2(16, 60, 448, 196)
 	for it in _items:

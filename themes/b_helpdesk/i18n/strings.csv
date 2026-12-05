@@ -559,8 +559,8 @@ DEPT_STRATO,The Stratosphere Office,Het Stratosfeerkantoor
 DEPT_ORBIT,The Orbit,De Baan
 DEPT_DEEP,Deep Space,De Diepe Ruimte
 DEPT_CONCLAVE,The Congregation,De Samenkomst
-QUARTER_2,Quarter 2 — The Ascent,Kwartaal 2 — Naar Boven
-OVERTIME_BANNER,Overtime %d — After Hours,Overwerk %d — Na Vijf Uur
+QUARTER_2,Quarter 2,Kwartaal 2
+OVERTIME_BANNER,Overtime %d,Overwerk %d
 ENEMY_DE_DEVELOPER,The Developer,De Developer
 BESTIARY_DE_DEVELOPER,"A hooded coder wedged behind oversized headphones and a glowing laptop, sustained purely by chilled energy cans. Even with a buzzing earpiece, they insist every catastrophe works fine locally and refuse to give an estimate.","Een vermoeide developer in hoodie met koptelefoon en laptop, draaiend op ijskoude energiedrankjes. Zelfs met een zoemend oortje zweren ze dat elke storing lokaal prima werkt en weigeren ze een planning af te geven."
 BARK_DE_DEVELOPER_0,Runs fine on localhost. Your problem now.,Lokaal doet alles het. Succes ermee.
@@ -813,3 +813,5 @@ RIVAL_DE_DEVELOPER_VS_DE_MELDING_1,"Say the whole question in one message, pleas
 RIVAL_DE_DEVELOPER_VS_DE_MELDING_R1,Hi! ... (typing) ... (stopped typing),Hoi! ... (aan het typen) ... (gestopt)
 RIVAL_DE_DEVELOPER_VS_DE_MELDING_2,I muted you twice! How are you still here?!,Ik zette je twee keer uit! Hoe ben je hier?!
 RIVAL_DE_DEVELOPER_VS_DE_MELDING_R2,Marked HIGH PRIORITY! Read receipt logged!,Op URGENT gezet! Gelezen-vinkje staat aan!
+BOSS_INTRO_CONCLAVE_NAME,THE GREATS,DE OUDEN
+BOSS_INTRO_CONCLAVE_SUB,"'The Meeting Is Open, Item One: You'","'De Vergadering Is Geopend, Punt Eén: Jij'"
