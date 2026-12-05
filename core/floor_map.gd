@@ -148,17 +148,18 @@ func _draw_computers(rng: RandomNumberGenerator, kinds: Array) -> void:
 
 
 ## v0.3 notes (whiteboards, the pantry fridge, sticky notes): `kinds` is [[kind name, text count,
-## chance], ...]; each normal or start room may get one of each kind with its chance, at a free
-## spot (a whiteboard or a fridge against the back wall, a sticky note on open floor), with a
-## text index drawn here.
+## chance, on the back wall], ...]; each normal or start room may get one of each kind with its
+## chance, at a free spot (against the back wall or on open floor, never on another note), with a
+## text index drawn here. A kind without texts is skipped.
 func _draw_notes(rng: RandomNumberGenerator, kinds: Array) -> void:
 	for r in rooms:
 		if r.kind != "normal" and r.kind != "start":
 			continue
 		for k in kinds:
-			if rng.randf() >= float(k[2]):
+			if rng.randf() >= float(k[2]) or int(k[1]) <= 0:
 				continue
-			var at := r.layout.note_spot(rng, str(k[0]) != "postit")
+			var taken: Array = r.notes.map(func(n): return n[1])
+			var at := r.layout.note_spot(rng, bool(k[3]) if k.size() > 3 else true, taken)
 			if at == Vector2.INF:
 				continue
 			r.notes.append([str(k[0]), at, rng.randi_range(0, maxi(int(k[1]) - 1, 0)), -1])

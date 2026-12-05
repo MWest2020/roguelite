@@ -180,7 +180,8 @@ func floor_config(base: Dictionary = {}) -> Dictionary:
 		cfg["computer_sprites"] = sprites
 	var notes: Array = []
 	for n in data.get("notes", []):
-		notes.append([n[0], count_keys(str(n[1])), float(n[2])])
+		# [kind, text count, chance, on the back wall] (floors.json: [kind, prefix, chance, wall]).
+		notes.append([n[0], count_keys(str(n[1])), float(n[2]), bool(n[3]) if n.size() > 3 else true])
 	var bands: Array = []
 	for b in data.get("floors", []):
 		var band: Dictionary = b.duplicate(true)

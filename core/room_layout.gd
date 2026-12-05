@@ -253,7 +253,7 @@ func _spawn_point(rng: RandomNumberGenerator) -> Vector2i:
 ## `back_wall`: on the back wall's foot (a whiteboard, a fridge), clear of the top door, the
 ## furniture against the wall and the terminal, so the player can walk up to it; otherwise on
 ## open floor (a sticky note), where the player can stand.
-func note_spot(rng: RandomNumberGenerator, back_wall: bool) -> Vector2:
+func note_spot(rng: RandomNumberGenerator, back_wall: bool, taken: Array = []) -> Vector2:
 	for tries in 12:
 		if back_wall:
 			var x := rng.randi_range(INNER.position.x + 40, INNER.end.x - 40)
@@ -264,6 +264,12 @@ func note_spot(rng: RandomNumberGenerator, back_wall: bool) -> Vector2:
 			for o in obstacles:
 				if o.position.y < INNER.position.y + 60 and x > o.position.x - 44 and x < o.end.x + 44:
 					clear = false
+			for t in taken:
+				if absf((t as Vector2).x - x) < 60.0:
+					clear = false
+			for t in taken:
+				if absf((t as Vector2).x - x) < 60.0:
+					clear = false
 			if clear:
 				return Vector2(x, INNER.position.y + 2)
 		else:
@@ -271,6 +277,12 @@ func note_spot(rng: RandomNumberGenerator, back_wall: bool) -> Vector2:
 			var clear := true
 			for o in obstacles:
 				if Rect2(o).grow(20).has_point(p):
+					clear = false
+			for t in taken:
+				if (t as Vector2).distance_to(p) < 60.0:
+					clear = false
+			for t in taken:
+				if (t as Vector2).distance_to(p) < 60.0:
 					clear = false
 			if clear and is_open(p):
 				return p

@@ -53,6 +53,8 @@ var alive := PackedByteArray()
 ## v0.3: 0 an ordinary enemy, 1 an elite or a summoned boss (no boss bar, no "boss freed"), 2 the
 ## floor's boss.
 var rank := PackedByteArray()
+## v0.3: 1 for an enemy a summon made (it gives no xp, so a summoning boss cannot be farmed).
+var summoned := PackedByteArray()
 ## Last tick this enemy took damage (softlock detection, hit flash).
 var hurt_tick := PackedInt32Array()
 ## Damage-taken multiplier from statuses (freeze), kept up to date by CoreSim.
@@ -87,6 +89,7 @@ func _init(statuses: int) -> void:
 	stun.resize(MAX)
 	alive.resize(MAX)
 	rank.resize(MAX)
+	summoned.resize(MAX)
 	hurt_tick.resize(MAX)
 	taken_mult.resize(MAX)
 	status.resize(MAX * maxi(statuses, 1))
@@ -127,6 +130,7 @@ func add(def: Dictionary, type_index: int, p: Vector2, shot_phase: float) -> int
 	stun[e] = 0.0
 	alive[e] = 1
 	rank[e] = 0
+	summoned[e] = 0
 	hurt_tick[e] = -1
 	taken_mult[e] = 1.0
 	for k in status_count:
@@ -178,6 +182,7 @@ func compact() -> void:
 			stun[w] = stun[r]
 			alive[w] = 1
 			rank[w] = rank[r]
+			summoned[w] = summoned[r]
 			hurt_tick[w] = hurt_tick[r]
 			taken_mult[w] = taken_mult[r]
 			for k in status_count:

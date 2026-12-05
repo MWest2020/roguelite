@@ -569,8 +569,12 @@ func _floor_events() -> void:
 			_hud.toast(tr("UI_BOSS_DOWN") % tr(def["name"]))
 	if sim.ev_final:
 		_hud.ending([tr("END_0"), tr("END_1"), tr("END_2")], tr("UI_FINAL_BILL") % _hud.money(sim.invoice))
-	for id in sim.ev_level_up:
-		_hud.level_up(tr("UI_LEVEL_UP") % sim.level, tr("PERK_" + str(id).to_upper()))
+	if not sim.ev_level_up.is_empty():
+		# Several levels in one tick (a boss's xp) show every perk on one banner.
+		var perk_names := PackedStringArray()
+		for id in sim.ev_level_up:
+			perk_names.append(tr("PERK_" + str(id).to_upper()))
+		_hud.level_up(tr("UI_LEVEL_UP") % sim.level, "  ·  ".join(perk_names))
 		_fx.level_up(sim.player_pos)
 	if sim.ev_card:
 		_hud.toast(tr("UI_CARD_USED"))
@@ -585,8 +589,12 @@ func _floor_banner() -> void:
 	var title := "%s  ·  %s" % [tr("UI_FLOOR") % (sim.floor_index + 1), tr(str(sim.band.get("name", "DEPT_HELPDESK")))]
 	if sim.floor_index >= bands:
 		title = "%s  ·  %s" % [tr("LOOP_BANNER") % (sim.floor_index / bands + 1), title]
-	var key := "BOSS_HINT_BOARD_" if sim.floor.bosses.size() > 1 else "BOSS_HINT_%s_" % str(pack.enemy_defs()[sim.floor.boss_type]["id"]).to_upper()
-	var n := pack.count_keys(key)
+	var key := ""
+	if sim.floor.bosses.size() > 1:
+		key = "BOSS_HINT_BOARD_"
+	elif sim.floor.boss_type >= 0:
+		key = "BOSS_HINT_%s_" % str(pack.enemy_defs()[sim.floor.boss_type]["id"]).to_upper()
+	var n := pack.count_keys(key) if not key.is_empty() else 0
 	var hint := tr("%s%d" % [key, sim.rng.visual.randi_range(0, n - 1)]) if n > 0 else ""
 	_hud.banner(title, hint)
 

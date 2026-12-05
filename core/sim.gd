@@ -18,6 +18,12 @@ const VOLLEY_CAP := 64
 ## Damage, kill and reaction events per tick before the tick stops early (infinite-loop guard;
 ## the fuzzer fails a run that reaches it).
 const EVENT_BUDGET := 50000
+## v0.3 stability cap (spec §5.4, like the 600-projectile merge): past EXPLODE_CAP explosions in
+## one tick, further explosions merge per EXPLODE_CELL-unit cell (damage summed, the largest
+## radius) and go off once at the end of the projectile pass. A deep-floor storm made 1900
+## explosions in one tick (47 ms of a 33 ms budget on CI).
+const EXPLODE_CAP := 128
+const EXPLODE_CELL := 32.0
 ## The player's hitbox for enemy shots (a 4x4 game-pixel core, style guide §3 rule 1; 2 before
 ## v0.2), the body that walks the room, and the reach of enemy contact (v0.2: an enemy that
 ## touches the player's sprite hurts; before, only one that reached the hitbox core).
@@ -84,6 +90,7 @@ class KillCtx:
 	var type := 0
 	var depth := 0
 	var rank := 0
+	var summoned := false
 
 
 var rng: RngStreams
@@ -233,6 +240,11 @@ var _shot_speed_px := 0.0
 var _hit := HitCtx.new()
 var _query := PackedInt32Array()
 var _kills: Array[KillCtx] = []
+var _explosions_this_tick := 0
+## Merged explosions past the cap: cell -> [centre, radius, damage, depth].
+var _pending_blasts := {}
+## Explosions merged past the cap (tests and the fuzzer's report).
+var merged_explosions := 0
 
 
 ## config: seed (String), items (Array[ItemDef]), enemy_defs (Array of Dictionary),
@@ -385,10 +397,12 @@ func _apply_band(index: int, cfg: Dictionary) -> void:
 	var cycle := index / bands.size() if not bands.is_empty() else 0
 	var sc: Dictionary = floor_cfg.get("scale", {})
 	hp_mult = (1.0 + float(sc.get("hp", 0.0)) * index) * pow(float(sc.get("cycle_hp", 1.0)), cycle)
-	speed_mult = minf(1.0 + float(sc.get("speed", 0.0)) * index, float(sc.get("speed_cap", 1.0)))
-	if sc.has("wave"):
-		var w := mini(int(wave_sizes[0]) + int(float(sc["wave"]) * index), int(sc.get("wave_cap", 40)))
-		cfg["wave_sizes"] = [w]
+	speed_mult = minf(1.0 + float(sc.get("speed", 0.0)) * index, float(sc.get("speed_cap", 1.0e9)))
+	if sc.has("wave") and not wave_sizes.is_empty():
+		var grown: Array = []
+		for size in wave_sizes:
+			grown.append(mini(int(size) + int(float(sc["wave"]) * index), int(sc.get("wave_cap", 40))))
+		cfg["wave_sizes"] = grown
 	for key in ["types", "boss_types", "boss_count", "screens", "notes"]:
 		if band.has(key):
 			cfg[key] = band[key]
@@ -524,10 +538,12 @@ func _xp_for(l: int) -> int:
 ## Levels gained from the xp so far: each draws a perk (weighted, levels stream), heals and is
 ## announced (ev_level_up). One rebuild of the build at the end.
 func _check_level() -> void:
-	if level_cfg.is_empty() or xp < xp_next:
+	if level_cfg.is_empty() or xp < xp_next or player_dead:
 		return
 	var table: Array = level_cfg.get("perks", [])
+	var gained := 0
 	while xp >= xp_next:
+		gained += 1
 		xp -= xp_next
 		level += 1
 		xp_next = _xp_for(level)
@@ -546,7 +562,7 @@ func _check_level() -> void:
 		perks.append(ItemDef.from_dict({"id": "perk_" + str(pick.get("id", "")), "stats": pick.get("stats", {})}))
 		ev_level_up.append(str(pick.get("id", "")))
 	set_items(_with_perks(held))
-	player_hp = minf(player_hp + float(level_cfg.get("heal", 2.0)), stats.get_stat("health"))
+	player_hp = minf(player_hp + float(level_cfg.get("heal", 2.0)) * gained, stats.get_stat("health"))
 
 
 ## Adds an enemy of type `t` scaled to the floor (hp_mult, speed_mult) and `extra` hit points.
@@ -557,6 +573,14 @@ func _add_enemy(t: int, at: Vector2, extra := 1.0) -> int:
 		enemies.max_hp[e] = enemies.hp[e]
 		enemies.speed[e] *= speed_mult
 	return e
+
+
+## True while one of the floor's own bosses (rank 2) is still alive.
+func _boss_left() -> bool:
+	for e in enemies.count:
+		if enemies.alive[e] != 0 and enemies.rank[e] == 2:
+			return true
+	return false
 
 
 ## The final band's boss grows with the bill (spec §9: "wie traag is, voedt het monster").
@@ -839,6 +863,7 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 	ev_note = []
 	ev_final = false
 	events_this_tick = 0
+	_explosions_this_tick = 0
 	budget_exceeded = false
 	aim = aim_dir
 	_move_player(move)
@@ -852,7 +877,9 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 	enemies.build_grid()
 	grid_dirty = false
 	_update_projectiles()
+	_flush_blasts()
 	_process_kills()
+	_flush_blasts()
 	_update_enemy_shots()
 	max_live_projectiles = maxi(max_live_projectiles, proj.live)
 	proj.compact()
@@ -988,11 +1015,24 @@ func damage_enemy(e: int, dmg: float, dep: int) -> bool:
 	kill.type = enemies.type[e]
 	kill.depth = dep
 	kill.rank = enemies.rank[e]
+	kill.summoned = enemies.summoned[e] != 0
 	_kills.append(kill)
 	return true
 
 
 func explode(center: Vector2, radius: float, dmg: float, dep: int, skip_id: int = -1) -> void:
+	if _explosions_this_tick >= EXPLODE_CAP:
+		var cell := Vector2i(floori(center.x / EXPLODE_CELL), floori(center.y / EXPLODE_CELL))
+		var b = _pending_blasts.get(cell, null)
+		if b == null:
+			_pending_blasts[cell] = [center, radius, dmg, dep]
+		else:
+			b[1] = maxf(b[1], radius)
+			b[2] = minf(b[2] + dmg, ProjectileManager.MAX_DAMAGE)
+			b[3] = mini(b[3], dep)
+		merged_explosions += 1
+		return
+	_explosions_this_tick += 1
 	_count_event()
 	if ev_explosions.size() < 64:
 		ev_explosions.append([center, radius])
@@ -1193,9 +1233,11 @@ func _summon(e: int, at: Dictionary) -> void:
 		t = int(types[rng.combat.randi_range(0, types.size() - 1)])
 	if t < 0 or t >= enemy_defs.size():
 		return
+	# `max` counts every type the attack can summon (agy's review: per type, C.T.H.U.L.H.U. could
+	# keep four times its cap).
 	var alive_of := 0
 	for o in enemies.count:
-		if enemies.alive[o] != 0 and enemies.type[o] == t:
+		if enemies.alive[o] != 0 and (enemies.type[o] == t if types.is_empty() else types.has(enemies.type[o])):
 			alive_of += 1
 	for k in int(at.get("count", 1)):
 		if alive_of >= int(at.get("max", 6)):
@@ -1204,6 +1246,7 @@ func _summon(e: int, at: Dictionary) -> void:
 		var p := room.resolve_circle(enemies.pos[e] + Vector2(cos(a), sin(a)) * 40.0, float(enemy_defs[t].get("radius", 12.0)), false)
 		var s := _add_enemy(t, p, float(at.get("hp", 1.0)))
 		if s >= 0:
+			enemies.summoned[s] = 1
 			if enemy_defs[t].get("boss", false):
 				enemies.rank[s] = 1
 			alive_of += 1
@@ -1358,6 +1401,26 @@ func _touches(e: int, a: Vector2, b: Vector2, r: float) -> bool:
 	return pts[0].distance_squared_to(pts[1]) <= rr * rr
 
 
+## The explosions merged past the cap go off now, once per cell (v0.3).
+func _flush_blasts() -> void:
+	while not _pending_blasts.is_empty():
+		var blasts: Array = _pending_blasts.values()
+		_pending_blasts.clear()
+		for b in blasts:
+			_count_event()
+			if ev_explosions.size() < 64:
+				ev_explosions.append([b[0], b[1]])
+			var center: Vector2 = b[0]
+			for e in enemies.count:
+				if enemies.alive[e] == 0:
+					continue
+				var c: Vector2 = enemies.pos[e]
+				var q := Vector2(c.x, clampf(center.y, c.y - enemies.hurt_up[e], c.y + enemies.hurt_down[e]))
+				var r: float = b[1] + enemies.hurt_r[e]
+				if q.distance_squared_to(center) <= r * r:
+					damage_enemy(e, b[2], b[3])
+
+
 func _process_kills() -> void:
 	var k := 0
 	while k < _kills.size():
@@ -1365,9 +1428,9 @@ func _process_kills() -> void:
 		k += 1
 		defeated_total += 1
 		ev_defeated.append([kill.pos, kill.type, kill.rank])
-		if not level_cfg.is_empty():
+		if not level_cfg.is_empty() and not kill.summoned:
 			xp += int(enemy_defs[kill.type].get("xp", 1))
-		if kill.rank == 2 and band.get("final", false):
+		if kill.rank == 2 and band.get("final", false) and not _boss_left():
 			ev_final = true
 		for m in build.kill:
 			m.on_kill(self, kill)
