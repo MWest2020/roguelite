@@ -1,0 +1,6 @@
+generated: "2026-12-05"
+model: "agy (Antigravity CLI 1.5.22, Gemini, Mark's Ultra sign-in), drawing with code"
+brief: "brief.md (next to this file, passed verbatim)"
+script: "build.py (agy's script; the coding session only changed the input and output paths to the repo)"
+reference_images: "the Helpdesk room bases and art/departments/build.py (read by agy)"
+output: "themes/b_helpdesk/room/{upper,roof,strato,orbit,deep,conclave}/ and themes/b_helpdesk/props/drift/*.png"

@@ -20,3 +20,16 @@ familiars. M1 had the enemies at 46-48 in realistic proportions.
   enemies is lifted towards charcoal violet (`lift_darks`) so suits separate from the dark carpet,
   single-pixel noise is cleaned before the outline (`clean`), and the floor shadow is firmer.
   Hand-drawn cycles and the other views (back, side) come with the M2 animation pass.
+
+## v0.4 (Mark's playtest of 5 December 2026)
+
+- Six new sheets by agy (`art/model-sheets/raw/ms4-*`, provenance there): three roles that clash
+  with the others (De Developer, De Accountmanager, De Jurist, 40-41 px) and three elder Greats
+  (De Eeuwige Vergadering, De Diepzeedirecteur, De Deadline, 70-72 px).
+- `build.py name ...` rebuilds only those sprites. New per-character options: `float` (no legs:
+  a 1-pixel hover bob over a fixed shadow instead of the step cycle), `teal_strict` (only
+  green-leaning teal counts as the possessed glow, so a light-blue suit stays blue), `warm_to`
+  (orange-ish pixels recoloured: the player's orange is a gameplay signal), `crop_bottom` and
+  `largest` (clean-up of a drawn baseline and bits of the neighbouring view).
+- The corrupted variants per depth (`<name>-c1/-c2/-c3.png`) are drawn over these sprites by
+  `art/corruption/build.py` (agy).

@@ -111,7 +111,7 @@ func refresh() -> void:
 				var t := _t(p.note)
 				if t != null:
 					var lift := 14.0 if p.note == "whiteboard" else 0.0
-					_notes.append([_put(t, at + Vector2(0, 4 if p.note != "postit" else 3), lift, p.note != "fridge"), p])
+					_notes.append([_put(t, at + Vector2(0, 4 if p.note != "postit" else 3), lift, not p.note in ["fridge", "congregation"]), p])
 			"exit":
 				if _t("lift") != null:
 					_put(_t("lift"), at + Vector2(0, 12))

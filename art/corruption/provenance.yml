@@ -1,0 +1,6 @@
+generated: "2026-12-05"
+model: "agy (Antigravity CLI 1.5.22, Gemini, Mark's Ultra sign-in), drawing with code on top of the existing sprites"
+brief: "brief.md (next to this file, passed verbatim)"
+script: "build.py (agy's script; the coding session only changed the input path to the repo)"
+reference_images: "themes/b_helpdesk/characters/<name>.png (the sprites it draws on) and art/characters/build.py"
+output: "themes/b_helpdesk/characters/<name>-c1.png (subtle), -c2.png (elder), -c3.png (eldritch); bosses -c3 only"

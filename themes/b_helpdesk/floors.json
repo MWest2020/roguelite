@@ -1,17 +1,23 @@
 {
- "_doc": "v0.3 floors (Mark's playtest of 4 Dec 2026, floor 19: 'broken after 5 floors. no new enemies, no new bosses'). A run climbs 8 departments; the 8th (De Cloud) holds the final boss, C.T.H.U.L.H.U. After it the cycle starts again at the Helpdesk as the next quarter, harder (scale.cycle_hp, scale.cycle_elite), and the floor number keeps counting. Per band: name (string key of the banner), look (room bases under room/<look>/, empty: the Helpdesk's), tint (a colour the enemies take on, deeper floors look more taken over), types (enemy ids the waves draw from; an id listed twice comes twice as often), bosses (boss ids; one is drawn per floor, boss_count of them on the board floor), elite (chance per normal room and groups: name key, enemy ids, hp factor), screens ([min, max] breakable computers per normal room), final (the last band: its boss grows with the invoice). scale: hp and speed growth per floor (speed capped), wave growth per floor (capped), the hp factor per finished cycle and the extra elite chance per cycle. Token Spend (spec §9): token_rate euro per token per second; every possessed enemy in the room bills its `tokens` (enemies.json, default 1); invoice_hp: the final boss's extra hit points per euro on the bill, at most invoice_cap. notes: [kind, string prefix, chance per room, on the back wall (else on open floor)]. docs/reference/floors.md. v0.3 computers: the kinds of breakable computer (sprite keys in theme.json props) with a weight; `note`: a readable note on it (the suspicious monitor's browser history, texts NOTE_<NOTE>_n). More computers per room than in v0.2 (Mark: 'still lacking on explosive computers').",
+ "_doc": "v0.3 floors (Mark's playtest of 4 Dec 2026, floor 19: 'broken after 5 floors. no new enemies, no new bosses'). A run climbs 8 departments; the 8th (De Cloud) holds the final boss, C.T.H.U.L.H.U. After it the cycle starts again at the Helpdesk as the next quarter, harder (scale.cycle_hp, scale.cycle_elite), and the floor number keeps counting. Per band: name (string key of the banner), look (room bases under room/<look>/, empty: the Helpdesk's), tint (a colour the enemies take on, deeper floors look more taken over), types (enemy ids the waves draw from; an id listed twice comes twice as often), bosses (boss ids; one is drawn per floor, boss_count of them on the board floor), elite (chance per normal room and groups: name key, enemy ids, hp factor), screens ([min, max] breakable computers per normal room), final (the last band: its boss grows with the invoice). scale: hp and speed growth per floor (speed capped), wave growth per floor (capped), the hp factor per finished cycle and the extra elite chance per cycle. Token Spend (spec §9): token_rate euro per token per second; every possessed enemy in the room bills its `tokens` (enemies.json, default 1); invoice_hp: the final boss's extra hit points per euro on the bill, at most invoice_cap. notes: [kind, string prefix, chance per room, on the back wall (else on open floor)]. docs/reference/floors.md. v0.3 computers: the kinds of breakable computer (sprite keys in theme.json props) with a weight; `note`: a readable note on it (the suspicious monitor's browser history, texts NOTE_<NOTE>_n). More computers per room than in v0.2 (Mark: 'still lacking on explosive computers'). v0.4 (Mark's playtest of 5 Dec 2026: 'na floor 8 meer into spacy floors ... telkens een stap dichterbij actual space', 'overpowered after floor 5', 'tijdens de 2de run one shot je elke room'): a run is two quarters, 14 floors. Quarter 1 is the office (floors 1-8, De Cloud and C.T.H.U.L.H.U. end it); quarter 2 climbs towards space, one step per floor (De Bovenste Verdieping, Het Dak, Het Stratosfeerkantoor, De Baan, De Diepe Ruimte, De Samenkomst of the elder Greats with the real ending). After floor 14 the run goes on as overtime: the bands from `loop_from` again, a quarter harder per round. Per band (v0.4): quarter (1, 2), corruption (0 human, 1 subtle, 2 elder, 3 eldritch: the enemies' sprite variants, enemies.json `variants`), drift (0-1: office equipment floats through the room and the furniture bobs, low gravity), hint (the banner's boss-hint prefix when it is not the boss's own), ending (the string prefix of the ending lines after the final boss), notes (the band's own note kinds; else the list below). Elite groups may be a congregation lore room (`lore`: the note kind; `types`: the Greats standing around it; no wave, a chest). scale (v0.4): hp_growth (compound hit-point growth per floor from floor growth_from + 1), cycle_hp, cycle_speed, cycle_damage (enemy damage +1 half-heart per quarter), cycle_wave (more enemies per quarter), cycle_elite; numbers measured with the bot in docs/reference/tuning.md. intro (v0.4): the band's own boss title card (<intro>_NAME, <intro>_SUB) when its bosses' names do not fit (floor 14).",
  "token_rate": 0.004,
  "invoice_hp": 0.03,
  "invoice_cap": 1.0,
  "scale": {
   "hp": 0.1,
+  "hp_growth": 0.15,
+  "growth_from": 3,
   "speed": 0.025,
   "speed_cap": 1.3,
   "wave": 0.75,
   "wave_cap": 20,
-  "cycle_hp": 1.35,
+  "cycle_hp": 2.0,
+  "cycle_speed": 1.08,
+  "cycle_damage": 1,
+  "cycle_wave": 4,
   "cycle_elite": 0.12
  },
+ "loop_from": 11,
  "notes": [
   [
    "whiteboard",
@@ -48,7 +54,9 @@
    "screens": [
     2,
     3
-   ]
+   ],
+   "quarter": 1,
+   "corruption": 0
   },
   {
    "id": "open",
@@ -58,6 +66,8 @@
     "de_klant",
     "de_stagiair",
     "de_projectmanager",
+    "de_scrum_master",
+    "de_developer",
     "de_printer"
    ],
    "bosses": [
@@ -80,7 +90,9 @@
       "hp": 0.3
      }
     ]
-   }
+   },
+   "quarter": 1,
+   "corruption": 0
   },
   {
    "id": "hr",
@@ -92,7 +104,8 @@
     "de_projectmanager",
     "de_recruiter",
     "de_recruiter",
-    "de_scrum_master"
+    "de_scrum_master",
+    "de_jurist"
    ],
    "bosses": [
     "boss_hr"
@@ -126,7 +139,9 @@
       "hp": 0.3
      }
     ]
-   }
+   },
+   "quarter": 1,
+   "corruption": 0
   },
   {
    "id": "marketing",
@@ -138,7 +153,8 @@
     "de_influencer",
     "de_scrum_master",
     "de_stagiair",
-    "de_melding"
+    "de_melding",
+    "de_accountmanager"
    ],
    "bosses": [
     "boss_ambitie"
@@ -180,7 +196,9 @@
       "hp": 0.3
      }
     ]
-   }
+   },
+   "quarter": 1,
+   "corruption": 1
   },
   {
    "id": "service",
@@ -193,7 +211,9 @@
     "de_melding",
     "de_melding",
     "de_consultant",
-    "de_influencer"
+    "de_influencer",
+    "de_accountmanager",
+    "de_jurist"
    ],
    "bosses": [
     "boss_klant"
@@ -237,7 +257,9 @@
       "hp": 0.35
      }
     ]
-   }
+   },
+   "quarter": 1,
+   "corruption": 2
   },
   {
    "id": "server",
@@ -250,7 +272,9 @@
     "de_melding",
     "de_consultant",
     "de_recruiter",
-    "de_projectmanager"
+    "de_projectmanager",
+    "de_developer",
+    "de_developer"
    ],
    "bosses": [
     "boss_printer"
@@ -290,7 +314,9 @@
       "hp": 1.6
      }
     ]
-   }
+   },
+   "quarter": 1,
+   "corruption": 2
   },
   {
    "id": "board",
@@ -303,7 +329,9 @@
     "de_scrum_master",
     "de_recruiter",
     "de_influencer",
-    "de_printer"
+    "de_printer",
+    "de_jurist",
+    "de_accountmanager"
    ],
    "bosses": [
     "boss_manager",
@@ -342,7 +370,9 @@
       "hp": 1.6
      }
     ]
-   }
+   },
+   "quarter": 1,
+   "corruption": 2
   },
   {
    "id": "cloud",
@@ -360,7 +390,10 @@
     "de_influencer",
     "de_consultant",
     "de_melding",
-    "de_melding"
+    "de_melding",
+    "de_developer",
+    "de_accountmanager",
+    "de_jurist"
    ],
    "bosses": [
     "boss_cthulhu"
@@ -400,7 +433,473 @@
       "hp": 0.45
      }
     ]
+   },
+   "quarter": 1,
+   "corruption": 2,
+   "ending": "END_"
+  },
+  {
+   "id": "upper",
+   "name": "DEPT_UPPER",
+   "look": "upper",
+   "tint": "#E8EEF6",
+   "quarter": 2,
+   "corruption": 3,
+   "types": [
+    "de_consultant",
+    "de_accountmanager",
+    "de_jurist",
+    "de_projectmanager",
+    "de_influencer",
+    "de_developer",
+    "de_scrum_master"
+   ],
+   "bosses": [
+    "boss_manager",
+    "boss_ambitie"
+   ],
+   "screens": [
+    3,
+    5
+   ],
+   "elite": {
+    "chance": 0.3,
+    "groups": [
+     {
+      "name": "ELITE_CONCLAVE",
+      "lore": "congregation",
+      "types": [
+       "great_meeting",
+       "great_deepsea",
+       "great_deadline"
+      ]
+     },
+     {
+      "name": "ELITE_MANAGERS",
+      "types": [
+       "boss_manager",
+       "boss_manager",
+       "boss_manager"
+      ],
+      "hp": 0.5
+     },
+     {
+      "name": "ELITE_CONSULTANTS",
+      "types": [
+       "de_consultant",
+       "de_consultant",
+       "de_consultant",
+       "de_consultant",
+       "de_consultant",
+       "de_consultant"
+      ],
+      "hp": 1.6
+     }
+    ]
    }
+  },
+  {
+   "id": "roof",
+   "name": "DEPT_ROOF",
+   "look": "roof",
+   "tint": "#DDE4F4",
+   "quarter": 2,
+   "corruption": 3,
+   "types": [
+    "de_developer",
+    "de_printer",
+    "de_melding",
+    "de_recruiter",
+    "de_stagiair",
+    "de_klant",
+    "de_jurist"
+   ],
+   "bosses": [
+    "boss_printer"
+   ],
+   "screens": [
+    2,
+    4
+   ],
+   "notes": [
+    [
+     "postit",
+     "NOTE_POSTIT_",
+     0.3,
+     false
+    ]
+   ],
+   "elite": {
+    "chance": 0.3,
+    "groups": [
+     {
+      "name": "ELITE_CONCLAVE",
+      "lore": "congregation",
+      "types": [
+       "great_meeting",
+       "great_deepsea",
+       "great_deadline"
+      ]
+     },
+     {
+      "name": "ELITE_CONGREGATION",
+      "types": [
+       "great_meeting",
+       "great_deadline"
+      ],
+      "hp": 0.3
+     },
+     {
+      "name": "ELITE_NOTIFICATIONS",
+      "types": [
+       "de_melding",
+       "de_melding",
+       "de_melding",
+       "de_melding",
+       "de_melding",
+       "de_melding",
+       "de_melding",
+       "de_melding",
+       "de_melding",
+       "de_melding",
+       "de_melding",
+       "de_melding",
+       "de_melding",
+       "de_melding",
+       "de_melding",
+       "de_melding"
+      ],
+      "hp": 3.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "strato",
+   "name": "DEPT_STRATO",
+   "look": "strato",
+   "tint": "#E2DEF8",
+   "quarter": 2,
+   "corruption": 3,
+   "drift": 0.6,
+   "types": [
+    "de_scrum_master",
+    "de_klant",
+    "de_consultant",
+    "de_influencer",
+    "de_melding",
+    "de_jurist",
+    "de_accountmanager"
+   ],
+   "bosses": [
+    "boss_kater",
+    "boss_hr"
+   ],
+   "screens": [
+    3,
+    5
+   ],
+   "notes": [
+    [
+     "whiteboard",
+     "NOTE_WHITEBOARD_",
+     0.25,
+     true
+    ],
+    [
+     "postit",
+     "NOTE_POSTIT_",
+     0.3,
+     false
+    ]
+   ],
+   "elite": {
+    "chance": 0.32,
+    "groups": [
+     {
+      "name": "ELITE_CONCLAVE",
+      "lore": "congregation",
+      "types": [
+       "great_meeting",
+       "great_deepsea",
+       "great_deadline"
+      ]
+     },
+     {
+      "name": "ELITE_CONGREGATION",
+      "types": [
+       "great_deepsea",
+       "great_meeting"
+      ],
+      "hp": 0.3
+     },
+     {
+      "name": "ELITE_ALLHANDS",
+      "types": [
+       "de_klant",
+       "de_stagiair",
+       "de_projectmanager",
+       "de_scrum_master",
+       "de_printer",
+       "de_recruiter",
+       "de_influencer",
+       "de_consultant",
+       "de_melding",
+       "de_developer",
+       "de_accountmanager",
+       "de_jurist",
+       "de_melding",
+       "de_melding"
+      ],
+      "hp": 1.6
+     }
+    ]
+   }
+  },
+  {
+   "id": "orbit",
+   "name": "DEPT_ORBIT",
+   "look": "orbit",
+   "tint": "#DCE6FF",
+   "quarter": 2,
+   "corruption": 3,
+   "drift": 1.0,
+   "types": [
+    "de_klant",
+    "de_stagiair",
+    "de_projectmanager",
+    "de_scrum_master",
+    "de_printer",
+    "de_recruiter",
+    "de_influencer",
+    "de_consultant",
+    "de_melding",
+    "de_developer",
+    "de_accountmanager",
+    "de_jurist"
+   ],
+   "bosses": [
+    "great_deadline"
+   ],
+   "screens": [
+    3,
+    5
+   ],
+   "notes": [
+    [
+     "postit",
+     "NOTE_POSTIT_",
+     0.3,
+     false
+    ]
+   ],
+   "elite": {
+    "chance": 0.34,
+    "groups": [
+     {
+      "name": "ELITE_CONCLAVE",
+      "lore": "congregation",
+      "types": [
+       "great_meeting",
+       "great_deepsea",
+       "great_deadline"
+      ]
+     },
+     {
+      "name": "ELITE_CONGREGATION",
+      "types": [
+       "great_deadline",
+       "great_deepsea"
+      ],
+      "hp": 0.3
+     },
+     {
+      "name": "ELITE_ALLHANDS",
+      "types": [
+       "de_klant",
+       "de_stagiair",
+       "de_projectmanager",
+       "de_scrum_master",
+       "de_printer",
+       "de_recruiter",
+       "de_influencer",
+       "de_consultant",
+       "de_melding",
+       "de_developer",
+       "de_accountmanager",
+       "de_jurist",
+       "de_melding",
+       "de_melding"
+      ],
+      "hp": 1.6
+     }
+    ]
+   }
+  },
+  {
+   "id": "deep",
+   "name": "DEPT_DEEP",
+   "look": "deep",
+   "tint": "#DCD4FF",
+   "quarter": 2,
+   "corruption": 3,
+   "drift": 0.8,
+   "types": [
+    "de_klant",
+    "de_stagiair",
+    "de_projectmanager",
+    "de_scrum_master",
+    "de_printer",
+    "de_recruiter",
+    "de_influencer",
+    "de_consultant",
+    "de_melding",
+    "de_developer",
+    "de_accountmanager",
+    "de_jurist",
+    "de_melding",
+    "de_consultant"
+   ],
+   "bosses": [
+    "great_deepsea"
+   ],
+   "screens": [
+    2,
+    4
+   ],
+   "notes": [
+    [
+     "postit",
+     "NOTE_POSTIT_",
+     0.3,
+     false
+    ]
+   ],
+   "elite": {
+    "chance": 0.36,
+    "groups": [
+     {
+      "name": "ELITE_CONCLAVE",
+      "lore": "congregation",
+      "types": [
+       "great_meeting",
+       "great_deepsea",
+       "great_deadline"
+      ]
+     },
+     {
+      "name": "ELITE_CONGREGATION",
+      "types": [
+       "great_meeting",
+       "great_deadline"
+      ],
+      "hp": 0.3
+     },
+     {
+      "name": "ELITE_CONGREGATION",
+      "types": [
+       "great_deepsea",
+       "great_deadline"
+      ],
+      "hp": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "id": "conclave",
+   "name": "DEPT_CONCLAVE",
+   "look": "conclave",
+   "tint": "#E2D8FF",
+   "quarter": 2,
+   "corruption": 3,
+   "drift": 0.3,
+   "final": true,
+   "ending": "END_Q2_",
+   "hint": "BOSS_HINT_CONCLAVE_",
+   "types": [
+    "de_klant",
+    "de_stagiair",
+    "de_projectmanager",
+    "de_scrum_master",
+    "de_printer",
+    "de_recruiter",
+    "de_influencer",
+    "de_consultant",
+    "de_melding",
+    "de_developer",
+    "de_accountmanager",
+    "de_jurist"
+   ],
+   "bosses": [
+    "great_meeting",
+    "great_deepsea",
+    "great_deadline"
+   ],
+   "boss_count": 3,
+   "screens": [
+    2,
+    4
+   ],
+   "notes": [
+    [
+     "postit",
+     "NOTE_POSTIT_",
+     0.3,
+     false
+    ]
+   ],
+   "elite": {
+    "chance": 0.4,
+    "groups": [
+     {
+      "name": "ELITE_CONCLAVE",
+      "lore": "congregation",
+      "types": [
+       "great_meeting",
+       "great_deepsea",
+       "great_deadline"
+      ]
+     },
+     {
+      "name": "ELITE_CONGREGATION",
+      "types": [
+       "great_meeting",
+       "great_deepsea"
+      ],
+      "hp": 0.3
+     },
+     {
+      "name": "ELITE_CONGREGATION",
+      "types": [
+       "great_deepsea",
+       "great_deadline"
+      ],
+      "hp": 0.3
+     },
+     {
+      "name": "ELITE_ALLHANDS",
+      "types": [
+       "de_klant",
+       "de_stagiair",
+       "de_projectmanager",
+       "de_scrum_master",
+       "de_printer",
+       "de_recruiter",
+       "de_influencer",
+       "de_consultant",
+       "de_melding",
+       "de_developer",
+       "de_accountmanager",
+       "de_jurist",
+       "de_melding",
+       "de_melding"
+      ],
+      "hp": 1.6
+     }
+    ]
+   },
+   "intro": "BOSS_INTRO_CONCLAVE"
   }
  ],
  "computers": [

@@ -65,6 +65,11 @@ func ingest() -> void:
 			_rings.append([ev[0], ev[1], 0.18])
 	for z in sim.ev_zaps:
 		_zaps.append([z[0], z[1], 0.12])
+	# v0.4 infighting: a small burst of paper and office-light sparks where two rivals shoved.
+	for ev in sim.ev_infights:
+		for k in 10:
+			var a := TAU * k / 10.0 + rng.randf_range(-0.2, 0.2)
+			_parts.append([ev[0] + Vector2(0, -16), Vector2(cos(a) * 60.0, sin(a) * 40.0 - 50.0), 0.35, [pal["paper"], pal["fluorescent"]][k % 2], 1])
 	for a in sim.ev_auras:
 		_auras.append([a[0], a[1], AURA_LIFE])
 	for c in sim.ev_broken:

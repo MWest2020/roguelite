@@ -28,10 +28,10 @@ When status `b` lands on an enemy that has status `a` (either order), the effect
 | a + b | Effect | Params |
 |---|---|---|
 | burn + wet | `area_damage` (steam / short circuit) | radius 40, damageMult 1.5; consumes both |
-| wet + shock | `spread_status`: every wet enemy gets shock and damage | damageMult 0.75 |
+| wet + shock | `spread_status`: every wet enemy within `radius` (140 units) gets shock and damage, each enemy at most once per 0.5 s (v0.4; before: every wet enemy in the room on every shocked hit, the room-wide nuke of quarter 2) | damageMult 0.75 |
 | freeze + shock | `bonus_damage` | damageMult 2.0; consumes freeze |
 | corrupt + fear | `bonus_damage` | damageMult 1.0; consumes fear |
 
-Effects the Core knows: `area_damage`, `spread_status`, `bonus_damage`. A new row needs no code;
+Effects the Core knows: `area_damage`, `spread_status`, `bonus_damage`. Since v0.4 reactions, damage over time and charm hits use the player's hit damage including the item-stacking factor (`CoreSim.stack_factor`, `docs/reference/tuning.md`). A new row needs no code;
 a new effect kind is a generic Core extension. M1 keeps the reactions minimal; M2 adds the
 spec's `shatter` damage tag and the corrupt-minion rule.

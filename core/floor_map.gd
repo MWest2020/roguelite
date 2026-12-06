@@ -49,6 +49,9 @@ class Room:
 	## room), and the hit-point factor of that group.
 	var elite := -1
 	var elite_hp := 1.0
+	## v0.4 congregation lore rooms: an elite group with `lore` holds no wave; the room is calm, has
+	## the Greats' note in its middle and leaves a chest.
+	var congregation := false
 	## v0.3 notes: [kind, position (Vector2), text index, obstacle index or -1] the player can read.
 	var notes: Array = []
 
@@ -105,6 +108,10 @@ static func generate(rng: RngStreams, floor_index: int, cfg: Dictionary) -> Floo
 ## becomes one with the chance `elite.chance`; its wave is then one of `elite.groups` ({types:
 ## [type indices], hp: factor}) at spawn points of the room. Drawn after every room's layout (the
 ## layout stream), so the rooms themselves do not change.
+## Where a congregation's lectern stands: the middle of the room, below the Greats around it.
+const LORE_SPOT := Vector2(480, 330)
+
+
 func _draw_elites(rng: RandomNumberGenerator, elite: Dictionary) -> void:
 	var groups: Array = elite.get("groups", [])
 	var chance := float(elite.get("chance", 0.0))
@@ -116,6 +123,18 @@ func _draw_elites(rng: RandomNumberGenerator, elite: Dictionary) -> void:
 		r.elite = rng.randi_range(0, groups.size() - 1)
 		var g: Dictionary = groups[r.elite]
 		r.elite_hp = float(g.get("hp", 1.0))
+		if g.has("lore"):
+			r.congregation = true
+			r.layout.waves = []
+			# The lectern stands in the middle when the furniture leaves room for it (the Greats
+			# gather around it), else on a free spot of open floor.
+			var at := LORE_SPOT
+			for o in r.layout.obstacles:
+				if Rect2(o).grow(40).has_point(LORE_SPOT):
+					at = r.layout.note_spot(rng, false, [])
+					break
+			r.notes.append([str(g["lore"]), LORE_SPOT if at == Vector2.INF else at, rng.randi_range(0, maxi(int(g.get("lore_count", 1)) - 1, 0)), -1])
+			continue
 		var wave := []
 		for t in g.get("types", []):
 			wave.append([int(t), r.layout._spawn_point(rng)])
@@ -317,6 +336,8 @@ func digest_text() -> String:
 			("{" + ",".join(offer) + "}") if not offer.is_empty() else ""]
 		if r.elite >= 0:
 			s += " elite%d" % r.elite
+		if r.congregation:
+			s += " lore"
 		for n in r.notes:
 			s += " note:%s%d" % [n[0], n[2]]
 	return s

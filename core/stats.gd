@@ -7,7 +7,12 @@ extends RefCounted
 ##   2. + flat: the sum of every carried item's `flat` for that stat, in pickup order;
 ##   3. x mult: the product of every carried item's `mult` for that stat, in pickup order;
 ##   4. limits: hard floors that keep the simulation sane, the fire-rate soft cap and the
-##      move-speed hard cap (spec §4). Damage has no cap ("overpowered is a feature").
+##      move-speed hard cap (spec §4);
+##   5. v0.4 diminishing returns (SOFT_KNEES; Mark's playtest of 5 Dec 2026: "overpowered after
+##      floor 5, during the 2nd run you one-shot every room"): damage and health keep growing
+##      with every item and perk, but above a knee each extra point is worth less. No hard cap:
+##      a strong build stays strong ("overpowered is a feature"), it just stops running away
+##      from the enemies' curve.
 ## Extra copies of an item count once per copy. Nothing here clamps NaN away: a NaN stat is a
 ## bug in an item or module and the synergy fuzzer must see it.
 
@@ -32,6 +37,11 @@ const MOVE_SPEED_PX := 170.0
 const FIRE_RATE_KNEE := 8.0
 ## Move speed: hard cap for readability (spec §4).
 const MOVE_SPEED_CAP := 2.0
+## v0.4 soft knees: stat -> [knee as a multiple of the base value, power]. Above base x knee the
+## value grows as base x knee x (value / (base x knee))^power: four times the knee is worth about
+## twice the knee at power 0.5. Health is rounded down to whole half-hearts after the knee.
+## docs/reference/stats.md, numbers measured in docs/reference/tuning.md.
+const SOFT_KNEES := {"damage": [2.0, 0.55], "health": [2.5, 0.6]}
 ## Floors only keep the simulation meaningful (no zero-range or zero-speed shots).
 const FLOORS := {
 	"health": 1.0, "shield": 0.0, "damage": 0.1, "fireRate": 0.25, "range": 60.0,
@@ -72,9 +82,15 @@ func compute() -> void:
 	for n in NAMES:
 		var v: float = (float(base[n]) + flat[n]) * mult[n]
 		v = maxf(v, FLOORS[n]) if not is_nan(v) else v
+		# v0.4: the soft knee before the stability ceilings, so the ceiling stays the ceiling.
+		if SOFT_KNEES.has(n) and not is_nan(v) and not is_inf(v):
+			var knee: float = float(BASE[n]) * float(SOFT_KNEES[n][0])
+			if v > knee:
+				v = knee * pow(v / knee, float(SOFT_KNEES[n][1]))
 		if CEILINGS.has(n) and not is_nan(v):
 			v = minf(v, CEILINGS[n])
 		values[n] = v
+	values["health"] = floorf(values["health"]) if not is_nan(values["health"]) and not is_inf(values["health"]) else values["health"]
 	var fr: float = values["fireRate"]
 	if fr > FIRE_RATE_KNEE:
 		values["fireRate"] = FIRE_RATE_KNEE + sqrt(fr - FIRE_RATE_KNEE)

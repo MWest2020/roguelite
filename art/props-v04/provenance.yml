@@ -1,0 +1,5 @@
+generated: "2026-12-06"
+model: "agy (Antigravity CLI 1.5.22, Gemini, Mark's Ultra sign-in), drawing with code"
+brief: "brief.md (next to this file, passed verbatim)"
+script: "build.py (agy's script, unchanged; it writes to ./out, copy lectern*.png to themes/b_helpdesk/props/)"
+reference_images: "art/props-v03/build.py and the v0.3 readable props"

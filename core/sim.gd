@@ -184,6 +184,12 @@ var _floor_queued := false
 var band := {}
 var hp_mult := 1.0
 var speed_mult := 1.0
+## v0.4 (Mark's playtest of 5 Dec 2026: "the game is broken (overpowered after floor 5) ... during
+## the 2nd run you one-shot every room"): the quarter of the current floor (0: the first, the
+## office; 1: the climb towards space; 2 and up: overtime) and the enemies' damage factor (an
+## integer: hits stay whole half-hearts), both from floor_cfg "scale" (docs/reference/tuning.md).
+var quarter := 0
+var damage_mult := 1
 ## v0.3 Token Spend (spec §9): every possessed enemy alive in the room bills tokens per second
 ## (enemy type `tokens`, default 1) at floor_cfg "token_rate" euro per token; the final band's
 ## boss grows with the bill (floor_cfg "invoice_hp" per euro, at most "invoice_cap").
@@ -206,6 +212,35 @@ var ev_final := false
 ## Computers set off by a burst: [tick, obstacle index], in the order they were set off.
 var _chain: Array = []
 
+## v0.4 infighting (Mark's playtest of 5 Dec 2026: "role types die elkaar niet mogen"): two
+## enemies whose types are rivals shove each other when they bump into each other: pushed apart
+## INFIGHT_PUSH units each, stunned INFIGHT_STUN s, and each loses INFIGHT_SHARE of its maximum hit
+## points (never the last one: infighting frees nobody, the player does). Then INFIGHT_COOLDOWN s
+## before that enemy shoves again. ev_infights: [midpoint, type a, type b, id a, id b] (the game
+## shows a bubble and a spark).
+const INFIGHT_PUSH := 14.0
+const INFIGHT_STUN := 0.3
+const INFIGHT_SHARE := 0.06
+const INFIGHT_COOLDOWN := 2.5
+var _rivals := {}
+## v0.4 diminishing returns on items (Mark: "overpowered after floor 5"): see set_items. Children
+## of a hit (split, chain, bursts) also carry CHILD_DAMP of their parent's damage per generation
+## on top of what their module gives them: the recursive cascades were most of the damage from
+## floor 5 on (docs/reference/tuning.md).
+## The most enemies a wave may hold, whatever the quarter (EnemyPool holds 64; spec §11 counts
+## on 40 on screen).
+const WAVE_MAX := 40
+const SPREAD_REACH := 140.0
+const SPREAD_COOLDOWN := 0.5
+var _spread_tick := {}
+const STACK_FREE := 3
+const STACK_DAMP := 0.92
+const CHILD_DAMP := 0.8
+var stack_factor := 1.0
+var _infight_tick := {}
+var ev_infights: Array = []
+var infights_total := 0
+
 ## Per-tick events for the renderer, cleared at the start of each tick.
 var ev_defeated: Array = []
 var ev_explosions: Array = []
@@ -219,6 +254,8 @@ var ev_opened: Array = []
 var ev_broken: Array = []
 var ev_room := false
 var ev_floor := false
+## v0.4: a congregation lore room was entered for the first time this tick.
+var ev_lore_room := false
 var ev_summoned := 0
 ## Bumped whenever pickups or the room's furniture change (the game redraws its objects).
 var objects_version := 0
@@ -265,6 +302,11 @@ func _init(config: Dictionary) -> void:
 		statuses = StatusTable.load_default()
 	enemies = EnemyPool.new(statuses.count())
 	enemy_defs = config.get("enemy_defs", [])
+	# v0.4 rivals: enemy type `rivalTypes` (type indices; the theme turns its ids into them).
+	for t in enemy_defs.size():
+		for r in enemy_defs[t].get("rivalTypes", []):
+			_rivals[t * 1024 + int(r)] = true
+			_rivals[int(r) * 1024 + t] = true
 	wave_sizes = config.get("wave_sizes", wave_sizes)
 	room_templates = config.get("room_templates", [])
 	god_mode = config.get("god_mode", false)
@@ -297,7 +339,15 @@ func set_items(items: Array[ItemDef]) -> void:
 	var old_max := stats.get_stat("health") if stats != null else -1.0
 	build = Build.new(items)
 	stats = build.stats
-	_damage = stats.get_stat("damage")
+	# v0.4 diminishing returns on stacking weapon items: past the first STACK_FREE items with
+	# modules, every further one keeps its module but takes STACK_DAMP off the damage of every
+	# player hit (shots, children, familiars), so fifteen weapons stop multiplying forever.
+	var weapons := 0
+	for it in items:
+		if not it.modules.is_empty():
+			weapons += 1
+	stack_factor = pow(STACK_DAMP, maxi(weapons - STACK_FREE, 0))
+	_damage = stats.get_stat("damage") * stack_factor
 	_range_px = stats.get_stat("range")
 	_child_range_px = _range_px * ProjectileManager.CHILD_RANGE
 	_shot_speed_px = stats.get_stat("shotSpeed") * StatBlock.SHOT_SPEED_PX
@@ -315,6 +365,8 @@ func start_room(index: int, entry_door: int = -1) -> void:
 	eshots.clear()
 	enemies.clear()
 	_kills.clear()
+	_infight_tick.clear()
+	_spread_tick.clear()
 	player_pos = Vector2(RoomLayout.PLAYER_START)
 	if entry_door >= 0:
 		var d := Vector2(room.doors[(entry_door + 2) % 4].get_center())
@@ -396,27 +448,50 @@ func floor_pools() -> Array:
 	return [weapons, passives]
 
 
-## v0.3: the band of floor `index` (floor_cfg "floors", cycling) and its scaling (floor_cfg
-## "scale": hp, speed and wave growth per floor, with caps, and a factor per finished cycle). The
+## v0.3: the band of floor `index` (floor_cfg "floors") and its scaling (floor_cfg "scale"). The
 ## band gives the floor its enemy types, bosses, elite rooms, screens and notes (FloorMap).
+## v0.4: a band may name its `quarter` (1, 2, ...); after the last band the run goes on in
+## overtime: the bands from floor_cfg "loop_from" to the end again, one quarter harder per round
+## (v0.3 data without quarters: the whole list repeats, a quarter per round, as before).
+## Scaling per floor i and quarter q: hit points (1 + hp i) x (1 + hp_growth)^(i - growth_from, at
+## least 0) x cycle_hp^q,
+## speed 1 + speed i (at most speed_cap) x cycle_speed^q (at most speed_cap x cycle_speed),
+## damage 1 + cycle_damage q, wave size + wave i (at most wave_cap) + cycle_wave q, elite chance
+## + cycle_elite q (at most 0.6).
 func _apply_band(index: int, cfg: Dictionary) -> void:
 	var bands: Array = floor_cfg.get("floors", [])
-	band = bands[index % bands.size()] if not bands.is_empty() else {}
-	var cycle := index / bands.size() if not bands.is_empty() else 0
+	band = {}
+	quarter = 0
+	if not bands.is_empty():
+		var n := bands.size()
+		var last_q := int(bands[n - 1].get("quarter", 1)) - 1 if bands[n - 1].has("quarter") else 0
+		if index < n:
+			band = bands[index]
+			quarter = int(band.get("quarter", 1)) - 1 if band.has("quarter") else 0
+		else:
+			var loop_from := clampi(int(floor_cfg.get("loop_from", 0)), 0, n - 1)
+			var span := n - loop_from
+			band = bands[loop_from + (index - n) % span]
+			quarter = last_q + 1 + (index - n) / span
 	var sc: Dictionary = floor_cfg.get("scale", {})
-	hp_mult = (1.0 + float(sc.get("hp", 0.0)) * index) * pow(float(sc.get("cycle_hp", 1.0)), cycle)
-	speed_mult = minf(1.0 + float(sc.get("speed", 0.0)) * index, float(sc.get("speed_cap", 1.0e9)))
+	var grown_floors := maxi(index - int(sc.get("growth_from", 0)), 0)
+	hp_mult = (1.0 + float(sc.get("hp", 0.0)) * index) * pow(1.0 + float(sc.get("hp_growth", 0.0)), grown_floors) \
+		* pow(float(sc.get("cycle_hp", 1.0)), quarter)
+	var cap := float(sc.get("speed_cap", 1.0e9))
+	var q_speed := pow(float(sc.get("cycle_speed", 1.0)), quarter)
+	speed_mult = minf(minf(1.0 + float(sc.get("speed", 0.0)) * index, cap) * q_speed, cap * float(sc.get("cycle_speed", 1.0)))
+	damage_mult = 1 + int(sc.get("cycle_damage", 0)) * quarter
 	if sc.has("wave") and not wave_sizes.is_empty():
 		var grown: Array = []
 		for size in wave_sizes:
-			grown.append(mini(int(size) + int(float(sc["wave"]) * index), int(sc.get("wave_cap", 40))))
+			grown.append(mini(mini(int(size) + int(float(sc["wave"]) * index), int(sc.get("wave_cap", 40))) + int(sc.get("cycle_wave", 0)) * quarter, WAVE_MAX))
 		cfg["wave_sizes"] = grown
 	for key in ["types", "boss_types", "boss_count", "screens", "notes"]:
 		if band.has(key):
 			cfg[key] = band[key]
 	if band.has("elite"):
 		var e: Dictionary = band["elite"].duplicate()
-		e["chance"] = minf(float(e.get("chance", 0.0)) + float(sc.get("cycle_elite", 0.0)) * cycle, 0.6)
+		e["chance"] = minf(float(e.get("chance", 0.0)) + float(sc.get("cycle_elite", 0.0)) * quarter, 0.6)
 		cfg["elite"] = e
 
 
@@ -430,6 +505,8 @@ func enter_room(id: int, entry_door: int) -> void:
 	eshots.clear()
 	enemies.clear()
 	_kills.clear()
+	_infight_tick.clear()
+	_spread_tick.clear()
 	player_pos = Vector2(RoomLayout.PLAYER_START)
 	if entry_door >= 0:
 		var d := Vector2(room.doors[(entry_door + 2) % 4].get_center())
@@ -461,7 +538,12 @@ func enter_room(id: int, entry_door: int) -> void:
 				r.cleared = true
 				_put_offer(r)
 			"normal":
-				pass
+				# v0.4: a congregation lore room is calm: cleared on the first visit, its chest
+				# at once (the game shows the Greats around the note).
+				if r.congregation:
+					r.cleared = true
+					ev_lore_room = true
+					_reward()
 			"boss":
 				pass
 	doors_open = r.cleared
@@ -625,11 +707,18 @@ func _update_familiars() -> void:
 	if player_dead:
 		return
 	var n := familiars.size()
+	# v0.4 (Mark: "overpowered after floor 5"): the familiars that deal damage share it, so twelve
+	# of them hit about 3.5 times as hard as one (1/sqrt(n) each), not twelve times.
+	var dealers := 0
+	for f in familiars:
+		if (f[0] as ItemDef).familiar.get("kind", "") != "aura":
+			dealers += 1
+	var share := 1.0 / sqrt(maxf(dealers, 1))
 	for k in n:
 		var f: Array = familiars[k]
 		var it: ItemDef = f[0]
 		var kind: String = it.familiar.get("kind", "")
-		var mult := float(it.familiar.get("damageMult", 1.0))
+		var mult := float(it.familiar.get("damageMult", 1.0)) * share
 		if kind == "guard":
 			var a := tick * 0.045 + k * TAU / maxf(n, 1)
 			f[1] = player_pos + Vector2(cos(a), sin(a) * 0.8) * 34.0
@@ -867,6 +956,8 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 	ev_read = -1
 	ev_room = false
 	ev_floor = false
+	ev_lore_room = false
+	ev_infights.clear()
 	ev_summoned = 0
 	ev_card = false
 	ev_card_boss = false
@@ -982,9 +1073,9 @@ func spawn_child(parent_depth: int, p: Vector2, dir: Vector2, dmg: float, skip_i
 		if flat_target < 0 or enemies.alive[flat_target] == 0:
 			flat_target = enemies.nearest(p, 48.0, skip_id)
 		if flat_target >= 0:
-			flat_damage(flat_target, dmg)
+			flat_damage(flat_target, dmg * CHILD_DAMP)
 		return -1
-	return spawn_projectile(p, dir, dmg, parent_depth + 1, skip_id)
+	return spawn_projectile(p, dir, dmg * CHILD_DAMP, parent_depth + 1, skip_id)
 
 
 ## For modules that spawn many children at once (split, kill_burst): true when the 600 cap is
@@ -1000,12 +1091,19 @@ func projectiles_full() -> bool:
 func merge_children(n: int, dmg: float, p: Vector2) -> void:
 	assert(projectiles_full())
 	_count_event()
+	dmg *= CHILD_DAMP
 	proj.spawned_total += n
 	if not proj.merge(dmg):
 		var near := enemies.nearest(p, 64.0)
 		if near >= 0:
 			flat_damage(near, dmg)
 	proj.merges += n - 1
+
+
+## The damage of one player hit: the damage stat with the v0.4 item-stacking factor. Modules
+## use this, not the raw stat, so every player hit shares the diminishing returns.
+func hit_damage() -> float:
+	return _damage
 
 
 func flat_damage(e: int, dmg: float) -> void:
@@ -1107,17 +1205,27 @@ func _refresh_taken_mult(e: int) -> void:
 
 func _react(e: int, r: Dictionary, dep: int) -> void:
 	var p: Dictionary = r["params"]
-	var dmg := stats.get_stat("damage") * float(p.get("damageMult", 1.0))
+	var dmg := _damage * float(p.get("damageMult", 1.0))
 	match r["effect"]:
 		"area_damage":
 			explode(enemies.pos[e], float(p.get("radius", 32.0)), dmg, dep)
 		"spread_status":
+			# v0.4: within `radius` of the enemy it started on (SPREAD_REACH by default), and an
+			# enemy takes a spread's damage at most once per SPREAD_COOLDOWN s. Before, every
+			# shocked hit on a wet enemy hit every wet enemy in the room: with a wet and a shock
+			# item that was 84 % of all damage from floor 9 and cleared a room in under 2 s
+			# (docs/reference/tuning.md, v0.4).
 			var to: int = p.get("to_index", -1)
 			var add: int = p.get("apply_index", -1)
+			var reach := float(p.get("radius", SPREAD_REACH))
+			var from: Vector2 = enemies.pos[e]
 			for o in enemies.count:
-				if enemies.alive[o] != 0 and to >= 0 and enemies.has_status(o, to):
+				if enemies.alive[o] != 0 and to >= 0 and enemies.has_status(o, to) and (enemies.pos[o] as Vector2).distance_to(from) <= reach:
 					apply_status(o, add, 0.0, dep, false)
-					damage_enemy(o, dmg, dep)
+					var key: int = enemies.id[o]
+					if tick >= int(_spread_tick.get(key, -1)):
+						_spread_tick[key] = tick + int(SPREAD_COOLDOWN * TICKS_PER_SECOND)
+						damage_enemy(o, dmg, dep)
 		"bonus_damage":
 			damage_enemy(e, dmg, dep)
 
@@ -1146,7 +1254,9 @@ func _hurt_player(amount: float) -> void:
 
 func _update_enemies() -> void:
 	var n_status := statuses.count()
-	var dmg_stat := stats.get_stat("damage")
+	# v0.4: damage over time and charm hits follow the player's hit damage (with the item
+	# stacking factor), like every other player hit.
+	var dmg_stat := _damage
 	for e in enemies.count:
 		if enemies.alive[e] == 0:
 			continue
@@ -1218,7 +1328,7 @@ func _update_enemies() -> void:
 					else:
 						_enemy_fire(e, shot, to_player)
 		if dist < enemies.radius[e] + PLAYER_CONTACT:
-			_hurt_player(float(def.get("contactDamage", 1.0)))
+			_hurt_player(float(def.get("contactDamage", 1.0)) * damage_mult)
 	_separate_enemies()
 	_process_kills()
 
@@ -1240,8 +1350,24 @@ func _separate_enemies() -> void:
 			var dist := sqrt(dist_sq)
 			var n := d / dist if dist > 0.001 else Vector2.RIGHT.rotated(float(a + b))
 			var push := n * (min_d - dist) * 0.5
+			if not _rivals.is_empty() and _rivals.has(enemies.type[a] * 1024 + enemies.type[b]) and _may_infight(a) and _may_infight(b):
+				push += n * INFIGHT_PUSH
+				_infight(a, b)
 			enemies.pos[a] = room.resolve_circle(enemies.pos[a] - push, enemies.radius[a], false)
 			enemies.pos[b] = room.resolve_circle(enemies.pos[b] + push, enemies.radius[b], false)
+
+
+func _may_infight(e: int) -> bool:
+	return tick >= int(_infight_tick.get(enemies.id[e], -1)) and enemies.stun[e] <= 0.0
+
+
+func _infight(a: int, b: int) -> void:
+	for e in [a, b]:
+		enemies.hp[e] = maxf(enemies.hp[e] - enemies.max_hp[e] * INFIGHT_SHARE, minf(enemies.hp[e], 1.0))
+		enemies.stun[e] = maxf(enemies.stun[e], INFIGHT_STUN)
+		_infight_tick[enemies.id[e]] = tick + int(INFIGHT_COOLDOWN * TICKS_PER_SECOND)
+	infights_total += 1
+	ev_infights.append([(enemies.pos[a] + enemies.pos[b]) * 0.5, enemies.type[a], enemies.type[b], enemies.id[a], enemies.id[b]])
 
 
 ## A summon attack: `count` enemies of type `type` appear around enemy e (never more than `max`
@@ -1477,7 +1603,7 @@ func _update_enemy_shots() -> void:
 		var rr: float = EnemyShotPool.RADIUS[eshots.shape[i]] + PLAYER_RADIUS
 		if p.distance_squared_to(player_pos) <= rr * rr:
 			eshots.dead[i] = 1
-			_hurt_player(1.0)
+			_hurt_player(1.0 * damage_mult)
 
 
 func _update_room() -> void:

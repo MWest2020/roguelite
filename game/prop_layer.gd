@@ -16,6 +16,10 @@ var sort_root: Node2D
 ## The player's sprite (its rect decides what to repeat in front of it).
 var player: Sprite2D
 
+## v0.4 low gravity: the band's `drift` (floors.json, 0-1); the furniture bobs up to 2 game
+## pixels, phased per prop, on the tick (visual only: the obstacles stay where they are).
+var drift := 0.0
+
 var _room: RoomLayout
 var _sprites: Array[Sprite2D] = []
 var _flipped := {}
@@ -25,6 +29,11 @@ func refresh_if_needed() -> void:
 	if sim.room != _room:
 		_room = sim.room
 		_rebuild()
+	if drift > 0.0:
+		for k in _sprites.size():
+			var s := _sprites[k]
+			var base: Vector2 = s.get_meta("offset0", s.offset)
+			s.offset = base - Vector2(0, roundf((0.5 + 0.5 * sin(sim.tick * 0.03 + k * 1.7)) * 2.0 * drift))
 	queue_redraw()
 
 
@@ -50,6 +59,7 @@ func _rebuild() -> void:
 		s.texture = tex
 		s.centered = false
 		s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height()).floor()
+		s.set_meta("offset0", s.offset)
 		s.position = GameView.to_screen(foot_w)
 		s.set_meta("solid", bool(p.get("solid", true)))
 		s.set_meta("obstacle", _obstacle_under(foot_w))

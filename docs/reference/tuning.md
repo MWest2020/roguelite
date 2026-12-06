@@ -23,6 +23,14 @@ change. Measure again with the bot after any change to these numbers and add a r
 | Enemy hit points | `enemies.json` `hp` | v0.2: De Klant 18, De Stagiair 9, De Projectmanager 24, De Scrum Master 28 (about +30 %, the bigger hurtboxes land more shots) | 14, 7, 18, 22 |
 | Enemy contact reach | `core/sim.gd` `PLAYER_CONTACT` | v0.2: body radius + 10 units (touching the player's sprite hurts) | body radius + 5 (only near the hitbox core) |
 | Player hitbox for enemy shots | `core/sim.gd` `PLAYER_RADIUS` (drawn by `game/hitbox_view.gd`) | v0.2: 4 units (a 4x4 game-pixel core) | 2 units (2x2) |
+| Enemy hit points per floor and quarter | `floors.json` `scale` (`hp`, `hp_growth`, `growth_from`, `cycle_hp`) | v0.4: `(1 + 0.1 i) x 1.15^(i - 3) x 2.0^quarter` | v0.3: `(1 + 0.1 i) x 1.35^loop` |
+| Enemy damage per hit | `floors.json` `scale.cycle_damage` (`CoreSim.damage_mult`) | v0.4: 1 half-heart in quarter 1, 2 in quarter 2, 3 in overtime | always 1 |
+| Enemies per wave, speed per quarter | `floors.json` `scale.cycle_wave`, `cycle_speed` | v0.4: +4 enemies (a wave at most 40) and x1.08 speed per quarter | none |
+| Diminishing returns on damage and health | `core/stats.gd` `SOFT_KNEES` | v0.4: damage above 7.0 grows with the power 0.55, health above 15 with 0.6 | none |
+| Diminishing returns on weapon items | `core/sim.gd` `STACK_FREE`, `STACK_DAMP` | v0.4: every weapon item past the third: x0.92 on every player hit (shots, children, familiars, kill modules, reactions, damage over time: `CoreSim.hit_damage()`) | none |
+| Child projectiles (split, chain, bursts) | `core/sim.gd` `CHILD_DAMP` | v0.4: x0.8 per generation on top of the module's own share | x1 |
+| Familiar damage | `core/sim.gd` `_update_familiars` | v0.4: each of n dealers x1/sqrt(n) | full each |
+| Wet + shock reaction | `core/data/reactions.json`, `core/sim.gd` `SPREAD_REACH`, `SPREAD_COOLDOWN` | v0.4: within 140 units, once per 0.5 s per enemy | every wet enemy in the room, every shocked hit |
 
 The room is 960x540 world units (2 units per game pixel). Acceleration was already instant: the
 player has no inertia, so "snappier" needed no change there; enemies also reach full speed at
@@ -110,3 +118,72 @@ lower `xp_step` (data, no code).
 
 A run of 8 floors is about 20-25 minutes for the bot at this pace (floors grow from 7 to 16
 rooms), inside the spec's 30-45 minutes for a human run with chests, terminals and notes.
+
+### v0.4 (Mark's playtest of v0.3: "overpowered after floor 5 ... tijdens de 2de run one shot je elke room")
+
+`godot --headless --path . --script res://tools/floor_probe.gd -- --seeds=3 --floors=20`. Since
+v0.4 the bot opens every chest (`SimBot.open_chests`), so its build gets the passive items and
+familiars a human collects (41 items and 12 familiars by floor 10), and the probe reports per
+floor: room clear (normal rooms, entry to clear; mean and median), the share of normal rooms
+cleared within 2 s of entering (the "one volley" rooms), the boss room, and hits taken per minute
+(god mode: counted, not applied). The v0.3 columns are the same probe on main before this pass
+(4 seeds; its floors 9-20 were the Helpdesk loop).
+
+**What was found.** In v0.3 a room on floor 8 cleared in 2.2 s, from floor 9 in 1-1.6 s with
+69-100 % of the rooms gone within 2 s, and the bot took no hits at all: the run was over at floor
+6. Two causes, measured by tagging every point of damage with its source:
+- the build outgrew the enemies: damage x fire rate x6 by floor 8 and x24 by floor 20 (items,
+  levels, weapon modules multiplying each other, twelve familiars), against hit points that grew
+  linearly (x1.7 on floor 8) and x1.35 per loop;
+- one reaction: wet + shock spread to every wet enemy in the room on every shocked hit, with the
+  player's undamped damage. From floor 9, with a wet and a shock item, it was 84 % of all damage.
+
+**What changed** (the table at the top): hit points `(1 + 0.1 i) x 1.15^(i - 3) x 2^quarter`
+(floors 1-4 as before), enemy damage per hit +1 half-heart per quarter, +4 enemies per wave and
+x1.08 speed per quarter; soft knees on damage and health; every weapon item past the third x0.92
+on player hits; children x0.8 per generation; familiars 1/sqrt(n) each; the spread reaction within
+140 units and once per 0.5 s per enemy.
+
+| Floor | quarter | v0.3: room clear | v0.3: under 2 s | v0.3: hits/min | **v0.4: minutes** | **level** | **build** | **room clear (median)** | **under 2 s** | **boss** | **hits/min** | **damage per hit** |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | 17.7 s | 0 % | 20.8 | 2.2 | 5.0 | x0.85 | 17.5 s (18.0 s) | 0 % | 17.1 s | 21.7 | ½ heart |
+| 2 | 1 | 15.8 s | 0 % | 7.2 | 2.6 | 9.0 | x1.31 | 14.8 s (13.4 s) | 0 % | 17.9 s | 6.8 | ½ heart |
+| 3 | 1 | 10.3 s | 0 % | 2.7 | 2.8 | 12.0 | x1.74 | 12.7 s (11.0 s) | 0 % | 11.5 s | 3.1 | ½ heart |
+| 4 | 1 | 6.8 s | 0 % | 2.2 | 2.5 | 15.7 | x2.13 | 8.0 s (7.7 s) | 0 % | 11.8 s | 2.4 | ½ heart |
+| 5 | 1 | 5.3 s | 2 % | 1.3 | 3.0 | 20.0 | x2.55 | 8.6 s (7.9 s) | 0 % | 7.8 s | 2.7 | ½ heart |
+| 6 | 1 | 4.0 s | 4 % | 0.0 | 2.7 | 22.7 | x2.87 | 6.7 s (6.8 s) | 0 % | 6.1 s | 0.4 | ½ heart |
+| 7 | 1 | 3.0 s | 17 % | 0.3 | 2.6 | 26.0 | x3.35 | 6.9 s (6.2 s) | 0 % | 5.8 s | 1.7 | ½ heart |
+| 8 | 1 | 2.2 s | 44 % | 0.0 | 2.4 | 29.7 | x3.85 | 5.3 s (4.6 s) | 0 % | 20.0 s | 3.1 | ½ heart |
+| 9 | 2 | 1.6 s | 69 % | 0.0 | 2.4 | 32.3 | x4.73 | 7.9 s (7.5 s) | 3 % | 6.6 s | 4.6 | 1 heart |
+| 10 | 2 | 1.4 s | 85 % | 0.0 | 2.2 | 34.7 | x4.97 | 6.7 s (5.7 s) | 3 % | 4.7 s | 4.4 | 1 heart |
+| 11 | 2 | 1.3 s | 94 % | 0.0 | 1.9 | 38.3 | x5.56 | 5.0 s (4.4 s) | 6 % | 3.7 s | 10.5 | 1 heart |
+| 12 | 2 | 1.2 s | 96 % | 0.0 | 1.7 | 40.3 | x6.02 | 4.5 s (3.6 s) | 8 % | 11.4 s | 11.1 | 1 heart |
+| 13 | 2 | 1.1 s | 94 % | 0.0 | 2.2 | 43.3 | x6.58 | 5.9 s (5.4 s) | 6 % | 14.2 s | 14.0 | 1 heart |
+| 14 | 2 | 1.3 s | 90 % | 0.0 | 2.3 | 46.7 | x7.49 | 7.0 s (6.2 s) | 0 % | 4.3 s | 12.7 | 1 heart |
+| 15 | overtime 1 | 1.3 s | 96 % | 0.0 | 3.1 | 48.7 | x7.80 | 12.1 s (8.0 s) | 4 % | 26.8 s | 15.4 | 1½ heart |
+| 16 | overtime 1 | 1.1 s | 96 % | 0.0 | 4.5 | 51.7 | x8.72 | 11.8 s (7.3 s) | 3 % | 83.7 s | 12.0 | 1½ heart |
+| 17 | overtime 1 | 0.9 s | 100 % | 0.0 | 3.9 | 54.3 | x9.66 | 10.5 s (9.5 s) | 0 % | 57.6 s | 13.1 | 1½ heart |
+| 18 | overtime 2 | 1.0 s | 100 % | 0.0 | 5.1 | 56.7 | x10.17 | 16.1 s (11.6 s) | 3 % | 86.5 s | 21.3 | 2 heart |
+| 19 | overtime 2 | 0.9 s | 100 % | 0.0 | 5.2 | 58.3 | x10.98 | 18.1 s (15.3 s) | 0 % | 92.9 s | 22.5 | 2 heart |
+| 20 | overtime 2 | 0.9 s | 100 % | 0.0 | 5.2 | 61.0 | x12.19 | 19.0 s (15.1 s) | 0 % | 53.3 s | 24.9 | 2 heart |
+
+Reading:
+- **Floors 1-4 are unchanged** within the noise (the curve only starts on floor 4).
+- **After floor 5 no room dies in one volley in quarter 1** (0 % under 2 s, was 2-44 %): rooms
+  take 5-9 s on floors 5-8 while the build still roughly doubles (x2.55 to x3.85): a strong build
+  still clears a room clearly faster than on floor 2, and the boss of floor 8 (C.T.H.U.L.H.U.,
+  with the invoice) takes 20 s.
+- **Quarter 2 is clearly harder than quarter 1**: rooms 4.5-8 s with a much stronger build, and the
+  bot is hit 4-14 times a minute (quarter 1 after floor 3: 0.4-3) for a whole heart per hit
+  instead of half a heart: about 6-8 times the damage taken per minute. 0-8 % of the rooms still
+  go within 2 s (v0.3 at the same depth: 69-96 %); not traced room by room yet, most likely small
+  groups (an elite pair of Greats at a third of their hit points, a notification swarm) caught by
+  a chain of exploding computers. An open point for the next pass.
+- **Overtime** (15+) is the endurance test: rooms 10-19 s, bosses up to 1.5 minutes, 12-25 hits a
+  minute at 1½-2 hearts. The bot in god mode gets through; a human with the same build would not
+  for long, which is the point of overtime.
+- A run of 14 floors is about 33 minutes for the bot (2.2-3 minutes a floor), a human longer.
+
+If quarter 2 feels too hard, lower `cycle_damage` to 0 first (enemy hits back to half a heart);
+if rooms there feel too quick, raise `cycle_hp` (data, no code). If a strong build feels weak,
+raise `STACK_DAMP` towards 1 or the damage knee in `SOFT_KNEES` (code).
