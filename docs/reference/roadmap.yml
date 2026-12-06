@@ -125,7 +125,7 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "Versie 0.4 komt online: na de achtste verdieping klim je naar de ruimte, één stap per verdieping, tot de zaal van de Ouden en een echt einde. Collega's krijgen tentakels en extra ogen naarmate je hoger komt, nieuwe collega's die elkaar niet mogen maken ruzie en duwen elkaar weg, en de vijanden houden de sterkste build nu bij tot in het tweede kwartaal"
+  phase: "Versie 0.4 komt online: na de achtste verdieping klim je naar de ruimte, één stap per verdieping, tot de zaal van de Ouden en een echt einde. Collega's krijgen tentakels en extra ogen naarmate je hoger komt, collega's die elkaar niet mogen maken ruzie en duwen elkaar weg, en de vijanden houden de sterkste build nu bij tot in het tweede kwartaal"
   next:
-    - "Daarna de tijdvertrager en Marks antwoorden op de open vragen"
+    - "Daarna de tijdvertrager en de antwoorden op de open vragen"
     - "Ik bouw de vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"
