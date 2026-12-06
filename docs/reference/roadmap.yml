@@ -8,7 +8,7 @@
 # written in the first person, without issue numbers, names or client names.
 project: roguelite
 goal: "A top-down twin-stick roguelite with absurdly many items and synergies: one shared Core and two Theme Packs, the IT/cosmic-horror office first, the desert water drop after it."
-current: v03
+current: v04
 phases:
   - {id: prep, name: "Groundwork", summary: "the tools (agy, Godot 4 headless), the private repo with the spec, the rules and a tested skeleton, the work split between agy and the factory, and style frames for Theme B that Mark approves"}
   - id: m1
@@ -71,6 +71,17 @@ phases:
       - {item: "More than one familiar (up to 12): a familiar can come again from a chest; two new familiars (desk fan, debug duck); SNORKAST answered and given a clear role (the copier of your weapon: bursts of three)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/43"}
       - {item: "Wearables from items as layered sprites (tie, coffee stain, sunglasses, party hat, cable, cape, medal, badge; art by agy)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/43"}
       - {item: "A computer that hints at NSFW content as a wink: it minimises to a spreadsheet when you come near, an excuse in a bubble, a browser-history gag (nothing explicit)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/43"}
+  - id: v04
+    name: "v0.4: Mark's playtest of v0.3"
+    summary: "Mark's mail of 5 Dec 2026, 21:36 (\"overpowered after floor 5\", \"na floor 8 meer into spacy floors\"): the climb towards space after floor 8, enemies that turn eldritch with depth, the elder Greats and their congregation rooms, new roles that bicker and shove, a balance that keeps pace over two quarters, clearer sprites"
+    done_means:
+      - {item: "No more identical loop: quarter 2 climbs towards space one step per floor (upper floors, roof, stratosphere office with floating office equipment and low gravity, orbit, deep space, the congregation hall), new room bases by agy; 14 floors, a real ending after floor 14, overtime after it (#40)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/46"}
+      - {item: "Enemies turn with depth: human on floors 1-3, subtle signs on 4, elder traits on 5-8, fully eldritch from 9; sprite variants per enemy type by agy in the same style and proportions (bosses of quarter 2 too)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/46"}
+      - {item: "Congregation rooms after floor 8: three elder Greats as original designs; a fight against two Greats or a calm room with their minutes; Greats as bosses of floors 12-14", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/46"}
+      - {item: "More enemies and enemies interacting: three new roles (De Developer, De Accountmanager, De Jurist), nine rival pairs that bicker in speech bubbles and shove when they collide, more enemies per wave in quarter 2", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/46"}
+      - {item: "Balance (\"broken, overpowered after floor 5\"): enemy hit points and damage per depth and quarter, diminishing returns on stacked damage, health and weapon items, familiars share their damage, the room-wide wet+shock reaction limited; tuned with the bot over 20 floors (docs/reference/tuning.md)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/46"}
+      - {item: "Clearer sprites: the mouse redrawn as a mouse (no more wavy tail), the eraser redrawn, the other projectiles and pickups checked at play scale", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/45"}
+      - {item: "Version 0.4 shown in the game and in the playtest tag; released as playtest-v0.4 and deployed to the public playtest site (200, noindex)", status: open, evidence: "https://github.com/MWest2020/roguelite/releases/tag/playtest-v0.4"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"
@@ -114,7 +125,7 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "Versie 0.3 staat online: acht afdelingen met elk hun eigen vijanden, eindbaas, uitstraling en een hint bij binnenkomst, elite-kamers, een oergod als laatste baas en daarna een nieuw kwartaal. Je begint zwak en groeit per niveau, de factuur rechtsboven telt echt, computers ontploffen in kettingreacties, je kunt meerdere huisdieren hebben en je kleding verandert met je spullen"
+  phase: "Versie 0.4 komt online: na de achtste verdieping klim je naar de ruimte, één stap per verdieping, tot de zaal van de Ouden en een echt einde. Collega's krijgen tentakels en extra ogen naarmate je hoger komt, collega's die elkaar niet mogen maken ruzie en duwen elkaar weg, en de vijanden houden de sterkste build nu bij tot in het tweede kwartaal"
   next:
-    - "Daarna de tijdvertrager en Marks antwoorden op de open vragen"
+    - "Daarna de tijdvertrager en de antwoorden op de open vragen"
     - "Ik bouw de vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"
