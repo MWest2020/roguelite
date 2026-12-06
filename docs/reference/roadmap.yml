@@ -81,7 +81,7 @@ phases:
       - {item: "More enemies and enemies interacting: three new roles (De Developer, De Accountmanager, De Jurist), nine rival pairs that bicker in speech bubbles and shove when they collide, more enemies per wave in quarter 2", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/46"}
       - {item: "Balance (\"broken, overpowered after floor 5\"): enemy hit points and damage per depth and quarter, diminishing returns on stacked damage, health and weapon items, familiars share their damage, the room-wide wet+shock reaction limited; tuned with the bot over 20 floors (docs/reference/tuning.md)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/46"}
       - {item: "Clearer sprites: the mouse redrawn as a mouse (no more wavy tail), the eraser redrawn, the other projectiles and pickups checked at play scale", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/45"}
-      - {item: "Version 0.4 shown in the game and in the playtest tag; released as playtest-v0.4 and deployed to the public playtest site (200, noindex)", status: open, evidence: "https://github.com/MWest2020/roguelite/releases/tag/playtest-v0.4"}
+      - {item: "Version 0.4 shown in the game and in the playtest tag; released as playtest-v0.4 and deployed to the public playtest site (200, noindex)", status: done, evidence: "https://github.com/MWest2020/roguelite/releases/tag/playtest-v0.4"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"
@@ -125,7 +125,7 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "Versie 0.4 komt online: na de achtste verdieping klim je naar de ruimte, één stap per verdieping, tot de zaal van de Ouden en een echt einde. Collega's krijgen tentakels en extra ogen naarmate je hoger komt, collega's die elkaar niet mogen maken ruzie en duwen elkaar weg, en de vijanden houden de sterkste build nu bij tot in het tweede kwartaal"
+  phase: "Versie 0.4 staat online: na de achtste verdieping klim je naar de ruimte, één stap per verdieping, tot de zaal van de Ouden en een echt einde. Collega's krijgen tentakels en extra ogen naarmate je hoger komt, collega's die elkaar niet mogen maken ruzie en duwen elkaar weg, en de vijanden houden de sterkste build nu bij tot in het tweede kwartaal"
   next:
     - "Daarna de tijdvertrager en de antwoorden op de open vragen"
     - "Ik bouw de vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"
