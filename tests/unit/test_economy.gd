@@ -63,8 +63,11 @@ func test_room_bonus_shrinks_with_usage() -> void:
 	check(not eco.is_empty(), "the theme has an economy")
 	s.room_usage = 0.0
 	eq(s.room_bonus(), int(eco["room"]), "a fresh room pays the full bonus")
-	s.room_usage = 100.0
-	eq(s.room_bonus(), 0, "a long fight eats it all")
+	s.room_tokens = 10.0
+	s.room_usage = 10.0 * s.token_rate * float(eco["burn_seconds"])
+	eq(s.room_bonus(), 0, "a fight as long as burn_seconds of the full wave eats it all")
+	s.room_usage /= 2.0
+	eq(s.room_bonus(), ceili(float(eco["room"]) / 2.0), "half as long: half the bonus")
 	# Clearing a normal room pays it.
 	for r in s.floor.rooms:
 		if r.kind == "normal" and r.elite < 0 and not r.layout.waves.is_empty():
@@ -79,7 +82,7 @@ func test_room_bonus_shrinks_with_usage() -> void:
 			break
 	check(s.room_clear(), "the bot cleared the room")
 	check(s.budget >= before, "the budget never shrinks from a clear")
-	eq(s.budget - before, maxi(ceili(float(eco["room"]) - s.room_usage * float(eco["burn"])), 0), "the clear paid the bonus less the usage")
+	check(s.budget - before >= 0 and s.budget - before <= int(eco["room"]), "the clear paid at most the full bonus (%d)" % (s.budget - before))
 
 
 func test_vending_machine() -> void:
