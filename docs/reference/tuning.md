@@ -9,7 +9,7 @@ change. Measure again with the bot after any change to these numbers and add a r
 |---|---|---|---|
 | Player move speed | `core/stats.gd` `MOVE_SPEED_PX` (× stat `moveSpeed`, base 1.0, hard cap 2.0) | 170 units/s | 125 |
 | Player fire rate | `core/stats.gd` `BASE.fireRate` (soft cap above 8/s) | 4.0 shots/s | 2.5 |
-| Player shot speed | `core/stats.gd` `SHOT_SPEED_PX` (× stat `shotSpeed`) | 300 units/s | 240 |
+| Player shot speed | `core/stats.gd` `SHOT_SPEED_PX` (× stat `shotSpeed`) | v0.5: 360 units/s (300 from the tempo pass) | 240 |
 | Player acceleration and braking | `core/sim.gd` `_move_player` | instant (full speed on the first tick, stop on the first tick) | instant |
 | Enemy chase speed | `themes/b_helpdesk/enemies.json` `speed` | De Klant 64, De Stagiair 110, De Projectmanager 54, De Scrum Master 46 units/s | 46, 80, 38, 32 |
 | Enemy ranged attacks | `enemies.json` `attacks` | none (every list empty, Mark's mail of 4 Dec 2026) | De Projectmanager and De Scrum Master threw bad tickets |
@@ -30,6 +30,12 @@ change. Measure again with the bot after any change to these numbers and add a r
 | Diminishing returns on weapon items | `core/sim.gd` `STACK_FREE`, `STACK_DAMP` | v0.4: every weapon item past the third: x0.92 on every player hit (shots, children, familiars, kill modules, reactions, damage over time: `CoreSim.hit_damage()`) | none |
 | Child projectiles (split, chain, bursts) | `core/sim.gd` `CHILD_DAMP` | v0.4: x0.8 per generation on top of the module's own share | x1 |
 | Familiar damage | `core/sim.gd` `_update_familiars` | v0.4: each of n dealers x1/sqrt(n) | full each |
+| Every enemy's hit points | `floors.json` `scale.hp_base` | v0.5: x0.45 | x1 |
+| Hit points per floor | `floors.json` `scale.hp` | v0.5: +20 % of the base per floor (`(1 + 0.2 i)`) | +10 % |
+| Bosses and champions per depth | `floors.json` `scale.big_hp` (`CoreSim.big_hp`) | v0.5: they grow with the floor factor to the power 0.85 (a boss on floor 13 has about 63 % of the hit points the floor factor alone would give) | the full floor factor |
+| First waves | `floors.json` `scale.wave_base`, `scale.wave` | v0.5: 8 enemies on floor 1, +1 per floor (12 on floor 5, at most 20, +4 per quarter) | 12, +0.75 per floor |
+| Floor size | `floors.json` `rooms_growth`, `rooms_wobble`, `rooms_max` | v0.5: 7 + floor ± 1, at most 12 rooms | 7 + 2 x floor, at most 16 |
+| The start | `levels.json` `start` | v0.5: damage x0.9, full fire rate | damage x0.8, fire rate x0.85 |
 | Wet + shock reaction | `core/data/reactions.json`, `core/sim.gd` `SPREAD_REACH`, `SPREAD_COOLDOWN` | v0.4: within 140 units, once per 0.5 s per enemy | every wet enemy in the room, every shocked hit |
 
 The room is 960x540 world units (2 units per game pixel). Acceleration was already instant: the
@@ -187,3 +193,54 @@ Reading:
 If quarter 2 feels too hard, lower `cycle_damage` to 0 first (enemy hits back to half a heart);
 if rooms there feel too quick, raise `cycle_hp` (data, no code). If a strong build feels weak,
 raise `STACK_DAMP` towards 1 or the damage knee in `SOFT_KNEES` (code).
+
+### v0.5 (Mark's playtest of v0.4: "een room met enemies in 5 seconden klaar ... een champion (zoals de duo's) in een max 20 seconden en een baas max 30 ... Over run in een gameplay: 20-40 minuten")
+
+The bot aims perfectly and never stops shooting, so its v0.4 numbers (bosses in 4-14 s) said
+nothing about what Mark felt (bosses and duos "veel te HP-rich" from floor 10). v0.5 adds a rough
+human model to the probe (`--human`, `SimBot.human`: a quarter of the time aimed one 45-degree
+step off, 15 % of the time not shooting; a fixed hash of the tick, so still replayable) and a
+champion column (the elite rooms: the Greats' duos, the managers, the new groups). The targets are
+read with it. A real player is slower still (dodging, reading, shopping), so the bot should be at
+or under the targets, not on them.
+
+`godot --headless --path . --script res://tools/floor_probe.gd -- --seeds=3 --floors=14 --human`
+(and `--no-chests` for a weak build: no passive items, no familiars).
+
+| Floor | v0.4 (human model): room | champion (max) | boss | **v0.5: minutes** | **build** | **room (median)** | **champion (max)** | **boss** | hits/min | weak build (no chests): room | champion (max) | boss |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 19.8 s | - | 19.5 s | 1.3 | x1.24 | 7.7 s (7.8 s) | - | 11.0 s | 2.5 | 7.8 s | - | 11.4 s |
+| 2 | 17.0 s | - | 19.1 s | 1.9 | x1.40 | 10.3 s (10.2 s) | 9.6 s (9.6 s) | 10.7 s | 2.9 | 10.4 s | 8.7 s (8.7 s) | 10.1 s |
+| 3 | 12.9 s | 7.9 s (7.9 s) | 15.1 s | 1.8 | x1.58 | 9.2 s (7.7 s) | 6.4 s (7.5 s) | 8.6 s | 1.9 | 8.7 s | 5.9 s (6.6 s) | 8.6 s |
+| 4 | 11.3 s | 7.9 s (15.5 s) | 13.8 s | 1.6 | x1.98 | 5.8 s (5.8 s) | - | 5.8 s | 0.2 | 6.4 s | - | 7.6 s |
+| 5 | 8.8 s | 8.2 s (22.6 s) | 7.9 s | 1.2 | x2.20 | 5.3 s (5.1 s) | 4.3 s (6.8 s) | 5.2 s | 0.8 | 5.9 s | 4.5 s (7.5 s) | 5.9 s |
+| 6 | 6.5 s | 7.5 s (11.4 s) | 8.3 s | 1.7 | x2.79 | 4.9 s (4.9 s) | 5.6 s (8.3 s) | 4.0 s | 0.4 | 4.9 s | 5.6 s (8.1 s) | 5.4 s |
+| 7 | 6.0 s | 8.1 s (9.9 s) | 7.9 s | 1.5 | x3.46 | 4.5 s (4.1 s) | 4.6 s (7.3 s) | 5.5 s | 2.4 | 4.9 s | 5.2 s (9.2 s) | 6.3 s |
+| 8 | 5.6 s | 6.4 s (10.2 s) | 23.0 s | 1.2 | x4.08 | 3.6 s (3.4 s) | 4.9 s (8.4 s) | 4.4 s | 1.7 | 4.4 s | 5.0 s (8.1 s) | 5.1 s |
+| 9 | 6.4 s | 12.1 s (22.2 s) | 6.2 s | 1.5 | x4.71 | 4.9 s (4.9 s) | 4.5 s (10.3 s) | 3.0 s | 5.7 | 6.4 s | 5.6 s (11.4 s) | 3.4 s |
+| 10 | 5.2 s | 6.9 s (16.9 s) | 5.8 s | 1.2 | x4.90 | 4.0 s (3.8 s) | 3.8 s (6.4 s) | 3.1 s | 5.7 | 4.1 s | 3.7 s (6.4 s) | 3.6 s |
+| 11 | 5.5 s | 5.6 s (13.3 s) | 4.6 s | 1.1 | x5.66 | 3.8 s (3.9 s) | 4.2 s (10.6 s) | 3.0 s | 9.5 | 5.8 s | 4.4 s (7.2 s) | 3.7 s |
+| 12 | 5.1 s | 6.7 s (15.8 s) | 19.5 s | 1.4 | x6.23 | 3.9 s (3.2 s) | 6.0 s (8.0 s) | 5.6 s | 9.8 | 6.1 s | 8.8 s (16.9 s) | 7.5 s |
+| 13 | 5.3 s | 6.5 s (12.8 s) | 46.9 s | 1.4 | x6.35 | 4.6 s (4.2 s) | 6.0 s (18.4 s) | 6.6 s | 9.8 | 5.2 s | 9.2 s (29.9 s) | 7.9 s |
+| 14 | 5.7 s | 8.8 s (28.6 s) | 6.1 s | 1.5 | x6.95 | 4.9 s (4.4 s) | 6.0 s (12.4 s) | 2.2 s | 9.4 | 6.4 s | 6.7 s (15.9 s) | 2.3 s |
+| **run** | 36.0 min | | | **20.2 min** | | | | | | 24.3 min | | |
+
+Reading:
+- **Rooms**: about 5 s from floor 4 on (4-5 s), 8-10 s on floors 1-3 where the build is still
+  small (v0.4 with the same human model: 20 s on floor 1, 17 s on floor 2). The first waves are
+  smaller (8 enemies on floor 1) and every enemy has less than half its hit points, growing faster
+  per floor, so the deep floors keep a room at about 4-5 s with a strong build.
+- **Champions** (elite rooms, the duos): 4-6 s on average, at most 18 s, with a full build; with
+  the weak build 4-9 s, at most 30 s (one duo of Greats on floor 13). v0.4 with the same model:
+  up to 29 s with a full build.
+- **Bosses**: 3-11 s with a full build, 3-12 s with the weak one (v0.4 human model: 6-47 s,
+  floor 13's Great 47 s). Read against Mark's "max 30 s" with a margin: he was far slower than
+  the v0.4 bot. Floor 14's 2 s (three Greats at once) looks too quick for what it is and is an
+  open point: the probe may be counting the fight from the wrong moment; checked by hand next.
+- **A run of 14 floors** is about 20 minutes for the bot (v0.4: 36 minutes with the human model,
+  33 for the plain bot): floors have 7 + floor ± 1 rooms (at most 12) instead of 7 + 2 x floor (at
+  most 16), and the rooms are quicker. With chests, notes, the canteen and the NPCs a person
+  should land in Mark's 20-40 minutes.
+
+If bosses feel too quick, raise `big_hp` towards 1 (data); if early rooms still drag, lower
+`wave_base` or raise `levels.json` `start`; if late rooms are too quick, raise `scale.hp`.
