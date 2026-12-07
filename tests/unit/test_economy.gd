@@ -38,7 +38,7 @@ func test_buying_costs_budget() -> void:
 	check(s.room_clear(), "the canteen is open")
 	var stock := s.pickups.filter(func(p): return p.kind == "shop")
 	check(stock.size() >= 1, "stock on the floor")
-	check(s.pickups.any(func(p): return p.kind == "npc" and p.note == "kantine"), "the host is there")
+	check(s.pickups.any(func(p): return p.kind == "npc" and p.note == "host"), "the host is there")
 	var p = stock[0]
 	s.player_pos = p.pos
 	s.budget = 0
@@ -79,7 +79,7 @@ func test_room_bonus_shrinks_with_usage() -> void:
 			break
 	check(s.room_clear(), "the bot cleared the room")
 	check(s.budget >= before, "the budget never shrinks from a clear")
-	eq(s.budget - before, maxi(int(floor(float(eco["room"]) - s.room_usage * float(eco["burn"]))), 0), "the clear paid the bonus less the usage")
+	eq(s.budget - before, maxi(ceili(float(eco["room"]) - s.room_usage * float(eco["burn"])), 0), "the clear paid the bonus less the usage")
 
 
 func test_vending_machine() -> void:

@@ -394,7 +394,9 @@ func _draw_economy(rng: RngStreams, cfg: Dictionary) -> void:
 			"normal":
 				if r.congregation or r.elite >= 0:
 					continue
-				if rng.loot.randf() < vend_chance:
+				# Where things stand comes from the layout stream, what they hold from the loot
+				# stream (agy's review: a loot roll must never decide a layout draw).
+				if rng.layout.randf() < vend_chance:
 					var taken: Array = r.notes.map(func(n): return n[1])
 					r.vending_at = r.layout.note_spot(rng.layout, true, taken)
 					if r.vending_at != Vector2.INF:
@@ -402,11 +404,11 @@ func _draw_economy(rng: RngStreams, cfg: Dictionary) -> void:
 							var v := rng.loot.randf()
 							r.vending.append("heal" if v < 0.4 else ("shield" if v < 0.65 else ("coins" if v < 0.75 else "dud")))
 	# NPCs: each kind at most once per floor, in a normal room that is no champion room.
-	var spots := range(rooms.size()).filter(func(id): return rooms[id].kind == "normal" and rooms[id].elite < 0)
+	var spots := range(rooms.size()).filter(func(id): return rooms[id].kind == "normal" and rooms[id].elite < 0 and not rooms[id].congregation)
 	for kind in ["concierge", "holdout"]:
-		if spots.is_empty() or rng.loot.randf() >= float(eco.get(kind + "_chance", 0.0)):
+		if spots.is_empty() or rng.layout.randf() >= float(eco.get(kind + "_chance", 0.0)):
 			continue
-		var id: int = spots[rng.loot.randi_range(0, spots.size() - 1)]
+		var id: int = spots[rng.layout.randi_range(0, spots.size() - 1)]
 		spots.erase(id)
 		var r := rooms[id]
 		var taken: Array = r.notes.map(func(n): return n[1])
@@ -419,6 +421,14 @@ func _draw_economy(rng: RngStreams, cfg: Dictionary) -> void:
 		var span: Array = eco.get(kind + "_value", [3, 5])
 		r.npc_value = rng.loot.randi_range(int(span[0]), int(span[1]))
 		if kind == "concierge":
+			# The quest never asks for more colleagues than the floor's other fights hold (agy's
+			# review: a small floor 1 has two or three normal rooms).
+			var others := 0
+			for o in rooms:
+				if o.id != id and o.kind == "normal" and not o.congregation:
+					for w in o.layout.waves:
+						others += w.size()
+			r.npc_value = clampi(r.npc_value, 1, maxi(others / 2, 1))
 			r.npc_item = _take(rng.loot, plain)
 
 

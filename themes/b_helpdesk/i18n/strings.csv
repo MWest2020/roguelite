@@ -914,3 +914,7 @@ UI_ACTIVE_CHARM,Team outing! Let them argue!,Teamuitje! Ze gaan elkaar te lijf!
 UI_ACTIVE_SHIELD,Out of office! Untouchable!,Afwezig! Even volledig onbereikbaar!
 UI_ACTIVE_FREEZE,Strike called! Everyone downs tools.,Staking! Iedereen legt het werk neer.
 STATUS_STRIKE,On strike!,Staakt!
+VENDING_DUD_0,"It whirred, thought about it, and kept everything. The money too.","Hij zoemde, dacht even na en hield alles. Het geld ook."
+VENDING_DUD_1,"The snack leans against the glass, out of reach, forever.","Het snoepje leunt tegen het glas. Net niet. Voor altijd."
+VENDING_DUD_2,"A receipt comes out. Only a receipt. It says: thank you.","Er komt een bonnetje uit. Alleen een bonnetje. Er staat: bedankt."
+NPC_KANTINE_FULL,"You're already topped up, love. Save your budget.","Je zit al vol, schat. Hou je budget maar."
