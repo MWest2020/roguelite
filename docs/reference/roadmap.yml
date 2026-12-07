@@ -8,7 +8,7 @@
 # written in the first person, without issue numbers, names or client names.
 project: roguelite
 goal: "A top-down twin-stick roguelite with absurdly many items and synergies: one shared Core and two Theme Packs, the IT/cosmic-horror office first, the desert water drop after it."
-current: v04
+current: v05
 phases:
   - {id: prep, name: "Groundwork", summary: "the tools (agy, Godot 4 headless), the private repo with the spec, the rules and a tested skeleton, the work split between agy and the factory, and style frames for Theme B that Mark approves"}
   - id: m1
@@ -81,7 +81,19 @@ phases:
       - {item: "More enemies and enemies interacting: three new roles (De Developer, De Accountmanager, De Jurist), nine rival pairs that bicker in speech bubbles and shove when they collide, more enemies per wave in quarter 2", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/46"}
       - {item: "Balance (\"broken, overpowered after floor 5\"): enemy hit points and damage per depth and quarter, diminishing returns on stacked damage, health and weapon items, familiars share their damage, the room-wide wet+shock reaction limited; tuned with the bot over 20 floors (docs/reference/tuning.md)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/46"}
       - {item: "Clearer sprites: the mouse redrawn as a mouse (no more wavy tail), the eraser redrawn, the other projectiles and pickups checked at play scale", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/45"}
-      - {item: "Version 0.4 shown in the game and in the playtest tag; released as playtest-v0.4 and deployed to the public playtest site (200, noindex)", status: open, evidence: "https://github.com/MWest2020/roguelite/releases/tag/playtest-v0.4"}
+      - {item: "Version 0.4 shown in the game and in the playtest tag; released as playtest-v0.4 and deployed to the public playtest site (200, noindex)", status: done, evidence: "https://github.com/MWest2020/roguelite/releases/tag/playtest-v0.4"}
+  - id: v05
+    name: "v0.5: Mark's playtest of v0.4"
+    summary: "Mark's mail of 6 Dec 2026 (\"Ok, dit begint erop te lijken!\"): a higher pace (a room in about 5 s, a champion in at most 20, a boss in at most 30, a run of 20-40 minutes), random bosses and floors, money (the budget) with a canteen and vending machines, a pool of active items and a make-or-break room, humour and quirks per floor, eldritch speech, new roles and the C-suite, NPCs"
+    done_means:
+      - {item: "Pace: a room in about 5 s, a champion (the duos) in at most 20 s, a boss in at most 30 s, a run of 20-40 minutes; duo and boss hit points cut from floor 10; measured with a human model of the bot (aim, pauses) and a weak build, numbers in docs/reference/tuning.md", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/49"}
+      - {item: "Randomness: bosses drawn from a pool per floor band (no boss twice in a run while the pool allows), floors in three shapes and varying sizes, all from the seed", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/49"}
+      - {item: "Economy: the budget (\"monthly usage\" answered: what the AI's usage eats is your room bonus), a canteen on every floor, vending machines; issue #41 updated", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/41"}
+      - {item: "The right mouse button broader: a pool of seven active items (shockwave, an emergency stop saved for the boss, coffee, team outing, out-of-office, strike, the onboarding card) charging per rooms, per freed colleagues or per floor; a run starts with a random one; the make-or-break room (the performance review)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.5-plan.md"}
+      - {item: "Per-floor identity: six notes, four screens (with the NSFW wink), intercom lines and a quirk per floor (14 floors), easter eggs; the colleagues' speech sinks into eldritch syllables and, on the deepest floors, cries", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.5-plan.md"}
+      - {item: "New enemies from Mark's list as original designs: De Moderator, De Marketeer, De Postbode, De Programmeur, De Loodgieter, the C-suite (De CEO, De CFO, De CTO) as bosses, six champion groups including the C-suite duo; art by agy", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.5-plan.md"}
+      - {item: "NPCs to talk to with the action button: the canteen host, the concierge (a small quest), the holdout (a trade)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.5-plan.md"}
+      - {item: "Version 0.5 shown in the game and in the playtest tag; released as playtest-v0.5 and deployed to the public playtest site (200, noindex)", status: open, evidence: "https://github.com/MWest2020/roguelite/releases/tag/playtest-v0.5"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"

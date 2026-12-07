@@ -196,9 +196,9 @@ func test_boomerang_returns() -> void:
 
 
 func test_homing_turns() -> void:
-	# 450 degrees/s at 300 units/s: the same turning circle (about 38 units) as 360 at the 240
-	# units/s before the tempo pass, so the enemy above is inside the shot's reach.
-	var s := F.sim([F.item("mouse", [F.mod("homing", "onFlight", {"turnRate": 450.0})])])
+	# 540 degrees/s at 360 units/s (v0.5): the same turning circle (about 38 units) as 360 at the
+	# 240 units/s before the tempo pass, so the enemy above is inside the shot's reach.
+	var s := F.sim([F.item("mouse", [F.mod("homing", "onFlight", {"turnRate": 540.0})])])
 	var e := F.add_enemy(s, F.at(330 - 320, 120 - 195))
 	s.step(Vector2.ZERO, 0)
 	F.run(s, 90)
