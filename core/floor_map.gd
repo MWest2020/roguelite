@@ -56,7 +56,13 @@ class Room:
 	var notes: Array = []
 
 
+## v0.5 floor shapes: "sprawl" (a new room may grow from any room: the v0.4 floors), "corridor"
+## (mostly from the newest rooms: long winding halls with side rooms) and "hub" (mostly from the
+## rooms near the start: a bushy floor of short branches).
+const SHAPES: Array[String] = ["sprawl", "corridor", "hub"]
+
 var index := 0
+var shape := "sprawl"
 var rooms: Array[Room] = []
 var boss_type := -1
 ## v0.3: every boss of the floor (the board floor has two); boss_type is the first.
@@ -71,7 +77,16 @@ var _by_cell := {}
 static func generate(rng: RngStreams, floor_index: int, cfg: Dictionary) -> FloorMap:
 	var f := FloorMap.new()
 	f.index = floor_index
-	var want: int = clampi(int(cfg.get("rooms", 7)) + floor_index * 2, 5, 16)
+	# v0.5 (Mark: "floors ook [meer random]"; a run of 20-40 minutes): the size wobbles per floor
+	# and grows slower (7 + i, at most 12; v0.4: 7 + 2i up to 16), and each floor grows in one of
+	# three shapes (SHAPES), all from the layout stream.
+	var want: int = int(cfg.get("rooms", 7)) + int(floor_index * float(cfg.get("rooms_growth", 2.0)))
+	var wobble := int(cfg.get("rooms_wobble", 0))
+	if wobble > 0:
+		want += rng.layout.randi_range(-wobble, wobble)
+	want = clampi(want, 5, int(cfg.get("rooms_max", 16)))
+	if cfg.get("shapes", false):
+		f.shape = SHAPES[rng.layout.randi_range(0, SHAPES.size() - 1)]
 	f._grow(rng.layout, want)
 	f._assign_kinds(rng.layout)
 	var templates: Array = cfg.get("room_templates", [])
@@ -80,6 +95,12 @@ static func generate(rng: RngStreams, floor_index: int, cfg: Dictionary) -> Floo
 	var lore_count: int = maxi(1, int(cfg.get("lore_count", 1)))
 	var boss_types: Array = cfg.get("boss_types", [])
 	if not boss_types.is_empty():
+		# v0.5 (Mark: "Bosses moeten meer random"): a band names a pool of bosses; the floor draws
+		# one it has not met earlier in the run (`avoid_bosses`) while the pool has any left.
+		var avoid: Array = cfg.get("avoid_bosses", [])
+		var fresh := boss_types.filter(func(b): return not b in avoid)
+		if fresh.size() >= maxi(int(cfg.get("boss_count", 1)), 1):
+			boss_types = fresh
 		f.boss_type = boss_types[rng.layout.randi_range(0, boss_types.size() - 1)]
 		f.bosses.append(f.boss_type)
 		# v0.3: the board floor seats more than one boss (different ones while there are).
@@ -225,7 +246,12 @@ func _grow(rng: RandomNumberGenerator, want: int) -> void:
 	var tries := 0
 	while (rooms.size() < want or _dead_ends().size() < 2) and tries < 2000:
 		tries += 1
-		var from := rooms[rng.randi_range(0, rooms.size() - 1)]
+		var pick := rng.randi_range(0, rooms.size() - 1)
+		# The shape biases where the next room grows from (three tries in four).
+		if shape != "sprawl" and rng.randf() < 0.75:
+			var n := rooms.size()
+			pick = rng.randi_range(maxi(n - 3, 0), n - 1) if shape == "corridor" else rng.randi_range(0, mini(2, n - 1))
+		var from := rooms[pick]
 		var cell := from.cell + STEP[rng.randi_range(0, 3)]
 		if cell.x < 0 or cell.y < 0 or cell.x >= GRID or cell.y >= GRID or _by_cell.has(cell):
 			continue
@@ -324,7 +350,7 @@ static func _take(rng: RandomNumberGenerator, left: Array[ItemDef]) -> ItemDef:
 
 
 func digest_text() -> String:
-	var s := "floor %d boss %d:" % [index, boss_type]
+	var s := "floor %d %s boss %d:" % [index, shape, boss_type]
 	if bosses.size() > 1:
 		s += " bosses %s" % str(bosses)
 	for r in rooms:

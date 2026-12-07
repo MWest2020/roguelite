@@ -136,6 +136,8 @@ var room_id := 0
 ## lore_count, rooms; and the item pool (the unlocked items) for offers and chests.
 var floor_cfg := {}
 var item_pool: Array[ItemDef] = []
+## v0.5: the bosses met so far this run; a floor draws one it has not met when its pool allows.
+var bosses_seen: Array[int] = []
 ## The carried items in pickup order (the sim owns them in floor mode; set_items() still works).
 var held: Array[ItemDef] = []
 ## Pickups and interactables in the current room (Pickup), kept per room when the player leaves.
@@ -423,7 +425,9 @@ func start_floor(index: int) -> void:
 			if enemy_defs[k].get("boss", false):
 				bosses.append(k)
 		cfg["boss_types"] = bosses
+	cfg["avoid_bosses"] = bosses_seen.duplicate()
 	floor = FloorMap.generate(rng, index, cfg)
+	bosses_seen.append_array(floor.bosses)
 	ev_floor = true
 	enter_room(floor.start_id(), -1)
 
