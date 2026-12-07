@@ -82,6 +82,18 @@ CHARS = [
     ("npc-kantine", "ms5-npc-kantine", 40, []),
     ("npc-concierge", "ms5-npc-concierge", 41, []),
     ("npc-collega", "ms5-npc-collega", 40, []),
+    # v0.5 (Mark: "Ideas voor enemies, champions & bosses: Discord Mods, marketing department,
+    # mailmen, programmers, CEO's, CFO, CTO, Plumbers"): five roles and the C-suite as original
+    # office-parody designs by agy (the plumber redrawn once: the first sheet looked too much like
+    # a famous game plumber).
+    ("de-moderator", "ms5-moderator", 40, ["teal"]),
+    ("de-marketeer", "ms5-marketeer", 40, ["teal"], {"off_orange": 40}),
+    ("de-postbode", "ms5-postbode", 40, ["teal"]),
+    ("de-programmeur", "ms5-programmeur", 40, ["teal"]),
+    ("de-loodgieter", "ms5-loodgieter2", 41, ["teal"]),
+    ("boss-ceo", "ms5-ceo", 62, ["teal"]),
+    ("boss-cfo", "ms5-cfo", 60, ["teal"]),
+    ("boss-cto", "ms5-cto", 60, ["teal"]),
 ]
 
 # Hand edits after the reduction: (x, y, colour) in sprite pixels (outline included, before the
@@ -332,6 +344,21 @@ def largest_shape(sp):
     return Image.fromarray(px, "RGBA")
 
 
+def off_orange(sp, degrees):
+    """v0.5: turn the colours near the player's orange (#FF9F1C, a gameplay signal) by `degrees`
+    of hue, keeping their light and dark steps (warm_to recolours every orange-ish pixel to one
+    colour and also caught skin tones)."""
+    import colorsys
+    px = np.asarray(sp).copy()
+    d = np.abs(px[..., :3].astype(int) - np.array(ORANGE)).sum(2)
+    for y, x in zip(*np.where((d < 100) & (px[..., 3] > 0))):
+        r, g, b = (px[y, x, :3] / 255.0).tolist()
+        h, l, s = colorsys.rgb_to_hls(r, g, b)
+        r, g, b = colorsys.hls_to_rgb((h + degrees / 360.0) % 1.0, l, s)
+        px[y, x, :3] = [int(r * 255), int(g * 255), int(b * 255)]
+    return Image.fromarray(px, "RGBA")
+
+
 def build(key, raw, height, keep, opts=None):
     global TEAL_STRICT
     opts = opts or {}
@@ -346,6 +373,8 @@ def build(key, raw, height, keep, opts=None):
         sp = largest_shape(sp)
     if "warm_to" in opts:
         sp = warm_to(sp, opts["warm_to"])
+    if "off_orange" in opts:
+        sp = off_orange(sp, opts["off_orange"])
     if key != "speler":
         sp = lift_darks(sp)
     sp = outline_and_rim(sp).copy()

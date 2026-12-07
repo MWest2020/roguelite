@@ -119,6 +119,8 @@ var _drift: Node2D
 ## seconds until one of them murmurs.
 var _greats: Array[Sprite2D] = []
 var _murmur_wait := 2.0
+## v0.5: seconds until the floor's intercom speaks (PA_<BAND>_n, a toast).
+var _pa_wait := 25.0
 
 
 func _ready() -> void:
@@ -543,7 +545,21 @@ func _physics_process(_delta: float) -> void:
 		_capture.call_deferred(config["screenshot"])
 
 
+## v0.5 per-floor identity: now and then the intercom of the floor (PA_<BAND>_n) as a toast.
+func _intercom() -> void:
+	if not sim.floor_mode or sim.player_dead:
+		return
+	_pa_wait -= CoreSim.DT
+	if _pa_wait > 0.0:
+		return
+	_pa_wait = sim.rng.visual.randf_range(35.0, 60.0)
+	var line := _line("PA_%s_" % str(sim.band.get("id", "")).to_upper())
+	if not line.is_empty():
+		_hud.toast(line)
+
+
 func _after_step() -> void:
+	_intercom()
 	if not sim.floor_mode and sim.doors_open and not _loot_given:
 		_loot_given = true
 		_grant_item()
@@ -601,7 +617,14 @@ func _floor_events() -> void:
 		_hud.show_lore(tr("LORE_%d" % sim.ev_read))
 	if not sim.ev_note.is_empty():
 		var kind: String = sim.ev_note[0]
-		_hud.show_note(tr("UI_NOTE_" + kind.to_upper()), tr("NOTE_%s_%d" % [kind.to_upper(), sim.ev_note[1]]))
+		# v0.5: the band's own notes and screens (FLOORNOTE_<BAND>_n, SCREEN_<BAND>_n).
+		var band_id := str(sim.band.get("id", "helpdesk")).to_upper()
+		var key := "NOTE_%s_%d" % [kind.to_upper(), sim.ev_note[1]]
+		if kind == "floor":
+			key = "FLOORNOTE_%s_%d" % [band_id, sim.ev_note[1]]
+		elif kind == "monitor":
+			key = "SCREEN_%s_%d" % [band_id, sim.ev_note[1]]
+		_hud.show_note(tr("UI_NOTE_" + kind.to_upper()), tr(key))
 	if sim.ev_floor and sim.floor_mode:
 		_floor_banner()
 	if sim.ev_room:
@@ -757,7 +780,10 @@ func _floor_banner() -> void:
 		key = "BOSS_HINT_%s_" % str(pack.enemy_defs()[sim.floor.boss_type]["id"]).to_upper()
 	var n := pack.count_keys(key) if not key.is_empty() else 0
 	var hint := tr("%s%d" % [key, sim.rng.visual.randi_range(0, n - 1)]) if n > 0 else ""
-	_hud.banner(title, hint)
+	# v0.5: the floor's quirk (QUIRK_<BAND>) under the hint, and the intercom starts again.
+	var quirk_key := "QUIRK_" + str(sim.band.get("id", "")).to_upper()
+	_hud.banner(title, hint, tr(quirk_key) if pack.string_keys.has(quirk_key) else "")
+	_pa_wait = sim.rng.visual.randf_range(18.0, 30.0)
 
 
 ## The department's room bases and the band's enemy tint (deeper floors look more taken over).

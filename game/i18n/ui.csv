@@ -88,3 +88,6 @@ UI_ROOM_BONUS,room bonus +€%s,kamerbonus +€ %s
 UI_USE_BUY,E/SPACE: BUY (%s),E/SPATIE: KOPEN (%s)
 UI_USE_VEND,E/SPACE: INSERT %s,E/SPATIE: %s INWERPEN
 UI_USE_TALK,E/SPACE: TALK,E/SPATIE: PRATEN
+UI_NOTE_FLOOR,Found on this floor,Gevonden op deze verdieping
+UI_NOTE_MONITOR,On the screen,Op het scherm
+UI_NOTE_EGG,Sticky note,Geeltje

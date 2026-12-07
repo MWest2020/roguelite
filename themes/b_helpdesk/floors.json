@@ -1,5 +1,5 @@
 {
- "_doc": "v0.3 floors (Mark's playtest of 4 Dec 2026, floor 19: 'broken after 5 floors. no new enemies, no new bosses'). A run climbs 8 departments; the 8th (De Cloud) holds the final boss, C.T.H.U.L.H.U. After it the cycle starts again at the Helpdesk as the next quarter, harder (scale.cycle_hp, scale.cycle_elite), and the floor number keeps counting. Per band: name (string key of the banner), look (room bases under room/<look>/, empty: the Helpdesk's), tint (a colour the enemies take on, deeper floors look more taken over), types (enemy ids the waves draw from; an id listed twice comes twice as often), bosses (boss ids; one is drawn per floor, boss_count of them on the board floor), elite (chance per normal room and groups: name key, enemy ids, hp factor), screens ([min, max] breakable computers per normal room), final (the last band: its boss grows with the invoice). scale: hp and speed growth per floor (speed capped), wave growth per floor (capped), the hp factor per finished cycle and the extra elite chance per cycle. Token Spend (spec §9): token_rate euro per token per second; every possessed enemy in the room bills its `tokens` (enemies.json, default 1); invoice_hp: the final boss's extra hit points per euro on the bill, at most invoice_cap. notes: [kind, string prefix, chance per room, on the back wall (else on open floor)]. docs/reference/floors.md. v0.3 computers: the kinds of breakable computer (sprite keys in theme.json props) with a weight; `note`: a readable note on it (the suspicious monitor's browser history, texts NOTE_<NOTE>_n). More computers per room than in v0.2 (Mark: 'still lacking on explosive computers'). v0.4 (Mark's playtest of 5 Dec 2026: 'na floor 8 meer into spacy floors ... telkens een stap dichterbij actual space', 'overpowered after floor 5', 'tijdens de 2de run one shot je elke room'): a run is two quarters, 14 floors. Quarter 1 is the office (floors 1-8, De Cloud and C.T.H.U.L.H.U. end it); quarter 2 climbs towards space, one step per floor (De Bovenste Verdieping, Het Dak, Het Stratosfeerkantoor, De Baan, De Diepe Ruimte, De Samenkomst of the elder Greats with the real ending). After floor 14 the run goes on as overtime: the bands from `loop_from` again, a quarter harder per round. Per band (v0.4): quarter (1, 2), corruption (0 human, 1 subtle, 2 elder, 3 eldritch: the enemies' sprite variants, enemies.json `variants`), drift (0-1: office equipment floats through the room and the furniture bobs, low gravity), hint (the banner's boss-hint prefix when it is not the boss's own), ending (the string prefix of the ending lines after the final boss), notes (the band's own note kinds; else the list below). Elite groups may be a congregation lore room (`lore`: the note kind; `types`: the Greats standing around it; no wave, a chest). scale (v0.4): hp_growth (compound hit-point growth per floor from floor growth_from + 1), cycle_hp, cycle_speed, cycle_damage (enemy damage +1 half-heart per quarter), cycle_wave (more enemies per quarter), cycle_elite; numbers measured with the bot in docs/reference/tuning.md. intro (v0.4): the band's own boss title card (<intro>_NAME, <intro>_SUB) when its bosses' names do not fit (floor 14). v0.5 (Mark's playtest of v0.4: 'Bosses moeten meer random. floors ook', 'een room met enemies in 5 seconden klaar ... een baas max 30 ... over run 20-40 minuten'): `bosses` is a pool per band (the band's own boss listed twice: twice as likely); a floor draws a boss not met earlier in the run while the pool has one left (CoreSim.bosses_seen). rooms_growth (rooms more per floor, after the game's base of 7), rooms_wobble (plus or minus that many, layout stream), rooms_max: the floor size; shapes: each floor grows as a sprawl, a corridor or a hub (FloorMap.SHAPES). Numbers measured with the bot in docs/reference/tuning.md (v0.5). v0.5 economy (Mark: 'Elke floor moet iets van een canteen hebben, een shop waar je iets kan kopen... we moeten dus iets van geld hebben. maar maak het schaars. Kan ook gebruikt worden voor vending machines'; 'Ik weet nog steeds niet wat monthly usage is'): the budget, whole euros. canteen: every floor has one (its host, an item, an active item and a coffee or firewall; prices by quality); review_from / review_chance: the make-or-break room (a sealed envelope: an item and money, or an ambush, a pay cut or a hit). economy: room (the bonus a cleared room pays) less burn x the AI's usage in that room (the bill of its possessed colleagues: fast is rich), champion and boss (paid on top), coin (a coin pickup), jackpot (a vending machine's lucky drop), prices, vending_price, vending_chance (per normal room; a band quirk `vending` multiplies it), vending_uses, review_good, review_money, concierge_chance / concierge_value (the quest: free that many colleagues on the floor) / quest_money, holdout_chance / holdout_value (one heart for that much money). A band's `quirk` (budget, vending, ...) multiplies those numbers on its floors (docs/reference/floors.md).",
+ "_doc": "v0.3 floors (Mark's playtest of 4 Dec 2026, floor 19: 'broken after 5 floors. no new enemies, no new bosses'). A run climbs 8 departments; the 8th (De Cloud) holds the final boss, C.T.H.U.L.H.U. After it the cycle starts again at the Helpdesk as the next quarter, harder (scale.cycle_hp, scale.cycle_elite), and the floor number keeps counting. Per band: name (string key of the banner), look (room bases under room/<look>/, empty: the Helpdesk's), tint (a colour the enemies take on, deeper floors look more taken over), types (enemy ids the waves draw from; an id listed twice comes twice as often), bosses (boss ids; one is drawn per floor, boss_count of them on the board floor), elite (chance per normal room and groups: name key, enemy ids, hp factor), screens ([min, max] breakable computers per normal room), final (the last band: its boss grows with the invoice). scale: hp and speed growth per floor (speed capped), wave growth per floor (capped), the hp factor per finished cycle and the extra elite chance per cycle. Token Spend (spec §9): token_rate euro per token per second; every possessed enemy in the room bills its `tokens` (enemies.json, default 1); invoice_hp: the final boss's extra hit points per euro on the bill, at most invoice_cap. notes: [kind, string prefix, chance per room, on the back wall (else on open floor)]. docs/reference/floors.md. v0.3 computers: the kinds of breakable computer (sprite keys in theme.json props) with a weight; `note`: a readable note on it (the suspicious monitor's browser history, texts NOTE_<NOTE>_n). More computers per room than in v0.2 (Mark: 'still lacking on explosive computers'). v0.4 (Mark's playtest of 5 Dec 2026: 'na floor 8 meer into spacy floors ... telkens een stap dichterbij actual space', 'overpowered after floor 5', 'tijdens de 2de run one shot je elke room'): a run is two quarters, 14 floors. Quarter 1 is the office (floors 1-8, De Cloud and C.T.H.U.L.H.U. end it); quarter 2 climbs towards space, one step per floor (De Bovenste Verdieping, Het Dak, Het Stratosfeerkantoor, De Baan, De Diepe Ruimte, De Samenkomst of the elder Greats with the real ending). After floor 14 the run goes on as overtime: the bands from `loop_from` again, a quarter harder per round. Per band (v0.4): quarter (1, 2), corruption (0 human, 1 subtle, 2 elder, 3 eldritch: the enemies' sprite variants, enemies.json `variants`), drift (0-1: office equipment floats through the room and the furniture bobs, low gravity), hint (the banner's boss-hint prefix when it is not the boss's own), ending (the string prefix of the ending lines after the final boss), notes (the band's own note kinds; else the list below). Elite groups may be a congregation lore room (`lore`: the note kind; `types`: the Greats standing around it; no wave, a chest). scale (v0.4): hp_growth (compound hit-point growth per floor from floor growth_from + 1), cycle_hp, cycle_speed, cycle_damage (enemy damage +1 half-heart per quarter), cycle_wave (more enemies per quarter), cycle_elite; numbers measured with the bot in docs/reference/tuning.md. intro (v0.4): the band's own boss title card (<intro>_NAME, <intro>_SUB) when its bosses' names do not fit (floor 14). v0.5 (Mark's playtest of v0.4: 'Bosses moeten meer random. floors ook', 'een room met enemies in 5 seconden klaar ... een baas max 30 ... over run 20-40 minuten'): `bosses` is a pool per band (the band's own boss listed twice: twice as likely); a floor draws a boss not met earlier in the run while the pool has one left (CoreSim.bosses_seen). rooms_growth (rooms more per floor, after the game's base of 7), rooms_wobble (plus or minus that many, layout stream), rooms_max: the floor size; shapes: each floor grows as a sprawl, a corridor or a hub (FloorMap.SHAPES). Numbers measured with the bot in docs/reference/tuning.md (v0.5). v0.5 economy (Mark: 'Elke floor moet iets van een canteen hebben, een shop waar je iets kan kopen... we moeten dus iets van geld hebben. maar maak het schaars. Kan ook gebruikt worden voor vending machines'; 'Ik weet nog steeds niet wat monthly usage is'): the budget, whole euros. canteen: every floor has one (its host, an item, an active item and a coffee or firewall; prices by quality); review_from / review_chance: the make-or-break room (a sealed envelope: an item and money, or an ambush, a pay cut or a hit). economy: room (the bonus a cleared room pays) less burn x the AI's usage in that room (the bill of its possessed colleagues: fast is rich), champion and boss (paid on top), coin (a coin pickup), jackpot (a vending machine's lucky drop), prices, vending_price, vending_chance (per normal room; a band quirk `vending` multiplies it), vending_uses, review_good, review_money, concierge_chance / concierge_value (the quest: free that many colleagues on the floor) / quest_money, holdout_chance / holdout_value (one heart for that much money). A band's `quirk` (budget, vending, ...) multiplies those numbers on its floors (docs/reference/floors.md). v0.5 per-floor identity (Mark: 'Elke floor moet specifieke humor / notes / quirks hebben die passen bij die floor'; 'Speech van de enemies moet naarmate ze veranderen in Eldritch wezen verzinken in eldritch speech... enkel kreten overhouden'): extra_notes (notes on every band: the band's own FLOORNOTE_<BAND>_n and the rare easter egg NOTE_EGG_n; the flat screens and CRTs carry a readable SCREEN_<BAND>_n with note_chance; the intercom says PA_<BAND>_n and the banner shows QUIRK_<BAND>), quirk (gameplay: speed (enemy speed factor), heal_drop (chance a freed colleague drops uptime), vending and budget (economy factors), screen_hp (computers burst sooner), screens (more or fewer computers per room), range (the player's range factor), elite (champion-room chance factor)), speech (0 plain, 1 a few words eldritch, 2 half the words, 3 only cries: the game turns the barks into ELDRITCH_SYL_n syllables and ELDRITCH_CRY_n cries). Champion groups of v0.5: ELITE_PAIRPROG, ELITE_MARKETING, ELITE_MAILROOM, ELITE_MODS, ELITE_PLUMBING and the duo ELITE_CSUITE.",
  "token_rate": 0.004,
  "invoice_hp": 0.03,
  "invoice_cap": 1.0,
@@ -79,6 +79,20 @@
    false
   ]
  ],
+ "extra_notes": [
+  [
+   "floor",
+   "FLOORNOTE_<BAND>_",
+   0.45,
+   false
+  ],
+  [
+   "egg",
+   "NOTE_EGG_",
+   0.05,
+   false
+  ]
+ ],
  "floors": [
   {
    "id": "helpdesk",
@@ -87,7 +101,8 @@
    "types": [
     "de_klant",
     "de_klant",
-    "de_stagiair"
+    "de_stagiair",
+    "de_postbode"
    ],
    "bosses": [
     "boss_manager",
@@ -100,7 +115,9 @@
     3
    ],
    "quarter": 1,
-   "corruption": 0
+   "corruption": 0,
+   "quirk": {},
+   "speech": 0
   },
   {
    "id": "open",
@@ -112,7 +129,9 @@
     "de_projectmanager",
     "de_scrum_master",
     "de_developer",
-    "de_printer"
+    "de_printer",
+    "de_programmeur",
+    "de_postbode"
    ],
    "bosses": [
     "boss_kater",
@@ -136,11 +155,35 @@
        "boss_manager"
       ],
       "hp": 0.3
+     },
+     {
+      "name": "ELITE_PAIRPROG",
+      "types": [
+       "de_programmeur",
+       "de_programmeur"
+      ],
+      "hp": 3.0
+     },
+     {
+      "name": "ELITE_MAILROOM",
+      "types": [
+       "de_postbode",
+       "de_postbode",
+       "de_postbode",
+       "de_postbode",
+       "de_postbode",
+       "de_postbode"
+      ],
+      "hp": 1.5
      }
     ]
    },
    "quarter": 1,
-   "corruption": 0
+   "corruption": 0,
+   "quirk": {
+    "speed": 1.08
+   },
+   "speech": 0
   },
   {
    "id": "hr",
@@ -153,7 +196,9 @@
     "de_recruiter",
     "de_recruiter",
     "de_scrum_master",
-    "de_jurist"
+    "de_jurist",
+    "de_moderator",
+    "de_postbode"
    ],
    "bosses": [
     "boss_hr",
@@ -190,11 +235,27 @@
        "boss_manager"
       ],
       "hp": 0.3
+     },
+     {
+      "name": "ELITE_MAILROOM",
+      "types": [
+       "de_postbode",
+       "de_postbode",
+       "de_postbode",
+       "de_postbode",
+       "de_postbode",
+       "de_postbode"
+      ],
+      "hp": 1.5
      }
     ]
    },
    "quarter": 1,
-   "corruption": 0
+   "corruption": 0,
+   "quirk": {
+    "heal_drop": 0.04
+   },
+   "speech": 0
   },
   {
    "id": "marketing",
@@ -207,7 +268,10 @@
     "de_scrum_master",
     "de_stagiair",
     "de_melding",
-    "de_accountmanager"
+    "de_accountmanager",
+    "de_marketeer",
+    "de_marketeer",
+    "de_moderator"
    ],
    "bosses": [
     "boss_ambitie",
@@ -215,7 +279,8 @@
     "boss_klant",
     "boss_printer",
     "boss_hr",
-    "boss_kater"
+    "boss_kater",
+    "boss_cfo"
    ],
    "screens": [
     3,
@@ -252,11 +317,35 @@
        "boss_manager"
       ],
       "hp": 0.3
+     },
+     {
+      "name": "ELITE_MARKETING",
+      "types": [
+       "de_marketeer",
+       "de_marketeer",
+       "de_marketeer",
+       "de_influencer",
+       "de_influencer"
+      ],
+      "hp": 1.6
+     },
+     {
+      "name": "ELITE_MODS",
+      "types": [
+       "de_moderator",
+       "de_moderator",
+       "de_moderator"
+      ],
+      "hp": 1.8
      }
     ]
    },
    "quarter": 1,
-   "corruption": 1
+   "corruption": 1,
+   "quirk": {
+    "vending": 2.0
+   },
+   "speech": 0
   },
   {
    "id": "service",
@@ -271,7 +360,10 @@
     "de_consultant",
     "de_influencer",
     "de_accountmanager",
-    "de_jurist"
+    "de_jurist",
+    "de_moderator",
+    "de_postbode",
+    "de_marketeer"
    ],
    "bosses": [
     "boss_klant",
@@ -279,7 +371,8 @@
     "boss_printer",
     "boss_ambitie",
     "boss_kater",
-    "boss_manager"
+    "boss_manager",
+    "boss_cfo"
    ],
    "screens": [
     3,
@@ -318,11 +411,38 @@
        "boss_manager"
       ],
       "hp": 0.35
+     },
+     {
+      "name": "ELITE_MARKETING",
+      "types": [
+       "de_marketeer",
+       "de_marketeer",
+       "de_marketeer",
+       "de_influencer",
+       "de_influencer"
+      ],
+      "hp": 1.6
+     },
+     {
+      "name": "ELITE_MAILROOM",
+      "types": [
+       "de_postbode",
+       "de_postbode",
+       "de_postbode",
+       "de_postbode",
+       "de_postbode",
+       "de_postbode"
+      ],
+      "hp": 1.5
      }
     ]
    },
    "quarter": 1,
-   "corruption": 2
+   "corruption": 2,
+   "quirk": {
+    "speed": 0.92
+   },
+   "speech": 1
   },
   {
    "id": "server",
@@ -337,7 +457,10 @@
     "de_recruiter",
     "de_projectmanager",
     "de_developer",
-    "de_developer"
+    "de_developer",
+    "de_loodgieter",
+    "de_loodgieter",
+    "de_programmeur"
    ],
    "bosses": [
     "boss_printer",
@@ -345,7 +468,9 @@
     "boss_klant",
     "boss_ambitie",
     "boss_manager",
-    "boss_hr"
+    "boss_hr",
+    "boss_cto",
+    "boss_cto"
    ],
    "screens": [
     4,
@@ -380,11 +505,32 @@
        "de_melding"
       ],
       "hp": 1.6
+     },
+     {
+      "name": "ELITE_PAIRPROG",
+      "types": [
+       "de_programmeur",
+       "de_programmeur"
+      ],
+      "hp": 3.0
+     },
+     {
+      "name": "ELITE_PLUMBING",
+      "types": [
+       "de_loodgieter",
+       "de_loodgieter",
+       "de_loodgieter"
+      ],
+      "hp": 1.8
      }
     ]
    },
    "quarter": 1,
-   "corruption": 2
+   "corruption": 2,
+   "quirk": {
+    "screen_hp": 0.6
+   },
+   "speech": 1
   },
   {
    "id": "board",
@@ -399,14 +545,19 @@
     "de_influencer",
     "de_printer",
     "de_jurist",
-    "de_accountmanager"
+    "de_accountmanager",
+    "de_marketeer",
+    "de_programmeur"
    ],
    "bosses": [
     "boss_manager",
     "boss_hr",
     "boss_kater",
     "boss_ambitie",
-    "boss_klant"
+    "boss_klant",
+    "boss_ceo",
+    "boss_cfo",
+    "boss_cto"
    ],
    "boss_count": 2,
    "screens": [
@@ -436,11 +587,34 @@
        "de_consultant"
       ],
       "hp": 1.6
+     },
+     {
+      "name": "ELITE_CSUITE",
+      "types": [
+       "boss_cfo",
+       "boss_cto"
+      ],
+      "hp": 0.3
+     },
+     {
+      "name": "ELITE_MARKETING",
+      "types": [
+       "de_marketeer",
+       "de_marketeer",
+       "de_marketeer",
+       "de_influencer",
+       "de_influencer"
+      ],
+      "hp": 1.6
      }
     ]
    },
    "quarter": 1,
-   "corruption": 2
+   "corruption": 2,
+   "quirk": {
+    "budget": 1.5
+   },
+   "speech": 1
   },
   {
    "id": "cloud",
@@ -461,7 +635,10 @@
     "de_melding",
     "de_developer",
     "de_accountmanager",
-    "de_jurist"
+    "de_jurist",
+    "de_moderator",
+    "de_moderator",
+    "de_marketeer"
    ],
    "bosses": [
     "boss_cthulhu"
@@ -499,12 +676,25 @@
        "boss_manager"
       ],
       "hp": 0.45
+     },
+     {
+      "name": "ELITE_MODS",
+      "types": [
+       "de_moderator",
+       "de_moderator",
+       "de_moderator"
+      ],
+      "hp": 1.8
      }
     ]
    },
    "quarter": 1,
    "corruption": 2,
-   "ending": "END_"
+   "ending": "END_",
+   "quirk": {
+    "screens": 2
+   },
+   "speech": 1
   },
   {
    "id": "upper",
@@ -520,7 +710,9 @@
     "de_projectmanager",
     "de_influencer",
     "de_developer",
-    "de_scrum_master"
+    "de_scrum_master",
+    "de_marketeer",
+    "de_programmeur"
    ],
    "bosses": [
     "boss_manager",
@@ -528,7 +720,11 @@
     "boss_hr",
     "boss_kater",
     "boss_klant",
-    "boss_printer"
+    "boss_printer",
+    "boss_ceo",
+    "boss_ceo",
+    "boss_cfo",
+    "boss_cto"
    ],
    "screens": [
     3,
@@ -566,9 +762,33 @@
        "de_consultant"
       ],
       "hp": 1.6
+     },
+     {
+      "name": "ELITE_CSUITE",
+      "types": [
+       "boss_cfo",
+       "boss_cto"
+      ],
+      "hp": 0.3
+     },
+     {
+      "name": "ELITE_MAILROOM",
+      "types": [
+       "de_postbode",
+       "de_postbode",
+       "de_postbode",
+       "de_postbode",
+       "de_postbode",
+       "de_postbode"
+      ],
+      "hp": 1.5
      }
     ]
-   }
+   },
+   "quirk": {
+    "range": 1.15
+   },
+   "speech": 2
   },
   {
    "id": "roof",
@@ -584,14 +804,17 @@
     "de_recruiter",
     "de_stagiair",
     "de_klant",
-    "de_jurist"
+    "de_jurist",
+    "de_loodgieter",
+    "de_postbode"
    ],
    "bosses": [
     "boss_printer",
     "boss_printer",
     "boss_manager",
     "boss_klant",
-    "boss_ambitie"
+    "boss_ambitie",
+    "boss_cto"
    ],
    "screens": [
     2,
@@ -646,9 +869,21 @@
        "de_melding"
       ],
       "hp": 3.0
+     },
+     {
+      "name": "ELITE_PLUMBING",
+      "types": [
+       "de_loodgieter",
+       "de_loodgieter",
+       "de_loodgieter"
+      ],
+      "hp": 1.8
      }
     ]
-   }
+   },
+   "quirk": {},
+   "speech": 2,
+   "drift": 0.2
   },
   {
    "id": "strato",
@@ -665,14 +900,18 @@
     "de_influencer",
     "de_melding",
     "de_jurist",
-    "de_accountmanager"
+    "de_accountmanager",
+    "de_moderator",
+    "de_postbode"
    ],
    "bosses": [
     "boss_kater",
     "boss_hr",
     "boss_klant",
     "boss_manager",
-    "boss_ambitie"
+    "boss_ambitie",
+    "boss_ceo",
+    "boss_cfo"
    ],
    "screens": [
     3,
@@ -731,9 +970,28 @@
        "de_melding"
       ],
       "hp": 1.6
+     },
+     {
+      "name": "ELITE_CSUITE",
+      "types": [
+       "boss_cfo",
+       "boss_cto"
+      ],
+      "hp": 0.3
+     },
+     {
+      "name": "ELITE_MODS",
+      "types": [
+       "de_moderator",
+       "de_moderator",
+       "de_moderator"
+      ],
+      "hp": 1.8
      }
     ]
-   }
+   },
+   "quirk": {},
+   "speech": 2
   },
   {
    "id": "orbit",
@@ -755,7 +1013,9 @@
     "de_melding",
     "de_developer",
     "de_accountmanager",
-    "de_jurist"
+    "de_jurist",
+    "de_loodgieter",
+    "de_programmeur"
    ],
    "bosses": [
     "great_deadline",
@@ -814,9 +1074,28 @@
        "de_melding"
       ],
       "hp": 1.6
+     },
+     {
+      "name": "ELITE_PLUMBING",
+      "types": [
+       "de_loodgieter",
+       "de_loodgieter",
+       "de_loodgieter"
+      ],
+      "hp": 1.8
+     },
+     {
+      "name": "ELITE_PAIRPROG",
+      "types": [
+       "de_programmeur",
+       "de_programmeur"
+      ],
+      "hp": 3.0
      }
     ]
-   }
+   },
+   "quirk": {},
+   "speech": 3
   },
   {
    "id": "deep",
@@ -840,7 +1119,9 @@
     "de_accountmanager",
     "de_jurist",
     "de_melding",
-    "de_consultant"
+    "de_consultant",
+    "de_moderator",
+    "de_marketeer"
    ],
    "bosses": [
     "great_deepsea",
@@ -887,9 +1168,23 @@
        "great_deadline"
       ],
       "hp": 0.3
+     },
+     {
+      "name": "ELITE_MODS",
+      "types": [
+       "de_moderator",
+       "de_moderator",
+       "de_moderator"
+      ],
+      "hp": 1.8
      }
     ]
-   }
+   },
+   "quirk": {
+    "screens": -1,
+    "budget": 1.3
+   },
+   "speech": 3
   },
   {
    "id": "conclave",
@@ -914,7 +1209,10 @@
     "de_melding",
     "de_developer",
     "de_accountmanager",
-    "de_jurist"
+    "de_jurist",
+    "de_moderator",
+    "de_programmeur",
+    "de_marketeer"
    ],
    "bosses": [
     "great_meeting",
@@ -981,20 +1279,38 @@
        "de_melding"
       ],
       "hp": 1.6
+     },
+     {
+      "name": "ELITE_CSUITE",
+      "types": [
+       "boss_cfo",
+       "boss_cto"
+      ],
+      "hp": 0.3
      }
     ]
    },
-   "intro": "BOSS_INTRO_CONCLAVE"
+   "intro": "BOSS_INTRO_CONCLAVE",
+   "quirk": {
+    "elite": 1.5
+   },
+   "speech": 3
   }
  ],
  "computers": [
   {
    "sprite": "screen",
-   "weight": 3
+   "weight": 3,
+   "note": "monitor",
+   "prefix": "SCREEN_HELPDESK_",
+   "note_chance": 0.3
   },
   {
    "sprite": "crt",
-   "weight": 3
+   "weight": 3,
+   "note": "monitor",
+   "prefix": "SCREEN_HELPDESK_",
+   "note_chance": 0.3
   },
   {
    "sprite": "tower",

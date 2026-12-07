@@ -205,6 +205,9 @@ func _draw_computers(rng: RandomNumberGenerator, kinds: Array) -> void:
 					pick = j
 					break
 			r.layout.screen_kind[i] = pick
+			# v0.5: a kind may carry its note only now and then (kinds[pick][3], default always).
+			if str(kinds[pick][1]) != "" and kinds[pick].size() > 3 and rng.randf() >= float(kinds[pick][3]):
+				continue
 			if str(kinds[pick][1]) != "":
 				r.notes.append([str(kinds[pick][1]), Vector2(r.layout.obstacles[i].get_center()) + Vector2(0, 20), rng.randi_range(0, maxi(int(kinds[pick][2]) - 1, 0)), i])
 
