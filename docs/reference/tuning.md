@@ -23,7 +23,7 @@ change. Measure again with the bot after any change to these numbers and add a r
 | Enemy hit points | `enemies.json` `hp` | v0.2: De Klant 18, De Stagiair 9, De Projectmanager 24, De Scrum Master 28 (about +30 %, the bigger hurtboxes land more shots) | 14, 7, 18, 22 |
 | Enemy contact reach | `core/sim.gd` `PLAYER_CONTACT` | v0.2: body radius + 10 units (touching the player's sprite hurts) | body radius + 5 (only near the hitbox core) |
 | Player hitbox for enemy shots | `core/sim.gd` `PLAYER_RADIUS` (drawn by `game/hitbox_view.gd`) | v0.2: 4 units (a 4x4 game-pixel core) | 2 units (2x2) |
-| Enemy hit points per floor and quarter | `floors.json` `scale` (`hp`, `hp_growth`, `growth_from`, `cycle_hp`) | v0.4: `(1 + 0.1 i) x 1.15^(i - 3) x 2.0^quarter` | v0.3: `(1 + 0.1 i) x 1.35^loop` |
+| Enemy hit points per floor and quarter | `floors.json` `scale` (`hp_base`, `hp`, `hp_growth`, `growth_from`, `cycle_hp`) | v0.5: `0.45 x (1 + 0.2 i) x 1.15^(i - 3) x 2.0^quarter` (v0.4: `(1 + 0.1 i) x 1.15^(i - 3) x 2.0^quarter`) | v0.3: `(1 + 0.1 i) x 1.35^loop` |
 | Enemy damage per hit | `floors.json` `scale.cycle_damage` (`CoreSim.damage_mult`) | v0.4: 1 half-heart in quarter 1, 2 in quarter 2, 3 in overtime | always 1 |
 | Enemies per wave, speed per quarter | `floors.json` `scale.cycle_wave`, `cycle_speed` | v0.4: +4 enemies (a wave at most 40) and x1.08 speed per quarter | none |
 | Diminishing returns on damage and health | `core/stats.gd` `SOFT_KNEES` | v0.4: damage above 7.0 grows with the power 0.55, health above 15 with 0.6 | none |
@@ -32,7 +32,7 @@ change. Measure again with the bot after any change to these numbers and add a r
 | Familiar damage | `core/sim.gd` `_update_familiars` | v0.4: each of n dealers x1/sqrt(n) | full each |
 | Every enemy's hit points | `floors.json` `scale.hp_base` | v0.5: x0.45 | x1 |
 | Hit points per floor | `floors.json` `scale.hp` | v0.5: +20 % of the base per floor (`(1 + 0.2 i)`) | +10 % |
-| Bosses and champions per depth | `floors.json` `scale.big_hp` (`CoreSim.big_hp`) | v0.5: they grow with the floor factor to the power 0.85 (a boss on floor 13 has about 63 % of the hit points the floor factor alone would give) | the full floor factor |
+| Bosses and boss-type champions per depth | `floors.json` `scale.big_hp` (`CoreSim.big_hp`) | v0.5: they grow with the floor factor to the power 0.85 (a boss on floor 13 has about 63 % of the hit points the floor factor alone would give) | the full floor factor |
 | First waves | `floors.json` `scale.wave_base`, `scale.wave` | v0.5: 8 enemies on floor 1, +1 per floor (12 on floor 5, at most 20, +4 per quarter) | 12, +0.75 per floor |
 | Floor size | `floors.json` `rooms_growth`, `rooms_wobble`, `rooms_max` | v0.5: 7 + floor ± 1, at most 12 rooms | 7 + 2 x floor, at most 16 |
 | The start | `levels.json` `start` | v0.5: damage x0.9, full fire rate | damage x0.8, fire rate x0.85 |
