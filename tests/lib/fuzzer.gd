@@ -165,6 +165,11 @@ func run_case(r: int, recheck: bool = true, deep: bool = false) -> Dictionary:
 			var r0 := Time.get_ticks_usec()
 			sim.next_room()
 			rooms += 1
+			# Walking into the next room restarts the door clock (v0.5: the room's ev_room is set
+			# here, between ticks, and cleared again at the start of the next step, so the check
+			# above never saw it; a run of calm rooms in a row, a canteen, a performance review and
+			# two congregations, then counted as one 20 s softlock).
+			doors_since = -1
 			# Room generation happens between ticks in the game; it counts toward the frame too.
 			var room_ms := (Time.get_ticks_usec() - r0) / 1000.0
 			if room_ms + ms > worst:

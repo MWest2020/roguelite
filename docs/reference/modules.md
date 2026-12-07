@@ -44,13 +44,14 @@ schema and the synergy fuzzer both read it. Tests: `tests/unit/test_pipeline.gd`
 - **Damage per projectile ≤ 1e30**, so merge feedback can never reach infinity.
 - **12 s maximum life** per projectile; an event budget of 50 000 damage/kill/reaction/spawn
   events per tick ends a runaway tick (the fuzzer fails a run that reaches it).
-- v0.3: past **128 explosions in one tick**, further explosions merge per 32-unit cell (damage
+- v0.3: past **128 explosions in one tick** (v0.5: 48), further explosions merge per 32-unit cell (damage
   summed, the largest radius) and go off once at the end of the projectile pass
   (`CoreSim.EXPLODE_CAP`), like the projectile merge at 600. At the 600 cap a **chain** jump lands
   as flat damage on its own target at once instead of trying to spawn.
-- v0.3: past **400 enemy hits in one tick**, further hits still deal their damage and pierce,
+- v0.3: past **400 enemy hits in one tick** (v0.5: 200), further hits still deal their damage and pierce,
   but skip their onHit modules (`CoreSim.HIT_MODULE_CAP`). Only a storm at the projectile cap
-  reaches it; the deep-floor fuzz's worst tick had 1174 hits.
+  reaches it; the deep-floor fuzz's worst tick had 1174 hits. v0.5 lowered both caps after a deep
+  fuzz case with 34 items spent 45 ms of the 33 ms CI tick in such a storm.
 
 ## Folding
 

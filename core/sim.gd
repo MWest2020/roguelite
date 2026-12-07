@@ -22,13 +22,16 @@ const EVENT_BUDGET := 50000
 ## one tick, further explosions merge per EXPLODE_CELL-unit cell (damage summed, the largest
 ## radius) and go off once at the end of the projectile pass. A deep-floor storm made 1900
 ## explosions in one tick (47 ms of a 33 ms budget on CI).
-const EXPLODE_CAP := 128
+## v0.5: 48 (128 before): a deep-floor fuzz case with 34 items (chains, splits, explosions on hit,
+## kill and expiry) spent 45 ms of a 33 ms CI tick in its storms.
+const EXPLODE_CAP := 48
 const EXPLODE_CELL := 32.0
 ## v0.3 stability cap: past HIT_MODULE_CAP enemy hits in one tick, further hits still deal their
 ## damage (and pierce), but skip their onHit modules. Only a storm at the 600-projectile cap gets
 ## there (the deep-floor fuzz's worst tick had 1174 hits, each running chain, status, explode and
 ## bounce).
-const HIT_MODULE_CAP := 400
+## v0.5: 200 (400 before), the same storm.
+const HIT_MODULE_CAP := 200
 ## The player's hitbox for enemy shots (a 4x4 game-pixel core, style guide §3 rule 1; 2 before
 ## v0.2), the body that walks the room, and the reach of enemy contact (v0.2: an enemy that
 ## touches the player's sprite hurts; before, only one that reached the hitbox core).
