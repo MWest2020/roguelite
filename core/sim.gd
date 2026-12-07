@@ -136,6 +136,8 @@ var room_id := 0
 ## lore_count, rooms; and the item pool (the unlocked items) for offers and chests.
 var floor_cfg := {}
 var item_pool: Array[ItemDef] = []
+## v0.5: the bosses met so far this run; a floor draws one it has not met when its pool allows.
+var bosses_seen: Array[int] = []
 ## The carried items in pickup order (the sim owns them in floor mode; set_items() still works).
 var held: Array[ItemDef] = []
 ## Pickups and interactables in the current room (Pickup), kept per room when the player leaves.
@@ -183,6 +185,14 @@ var _floor_queued := false
 ## band the cycle starts again, harder (floor_index keeps counting).
 var band := {}
 var hp_mult := 1.0
+## v0.5 (Mark's playtest of v0.4: "een room met enemies in 5 seconden klaar ... een champion (zoals
+## de duo's) in een max 20 seconden en een baas max 30 ... vanaf floor 10 ... de duo en bosses
+## veel te HP-rich"): every enemy's hit points times hp_base (floors.json scale.hp_base), and
+## bosses and boss-type champions (the managers' meeting, the duos of Greats, summoned bosses) grow
+## with hp_mult to the power big_hp instead of hp_mult itself, so the deep floors' bosses and duos
+## stop being sponges.
+var hp_base := 1.0
+var big_hp := 1.0
 var speed_mult := 1.0
 ## v0.4 (Mark's playtest of 5 Dec 2026: "the game is broken (overpowered after floor 5) ... during
 ## the 2nd run you one-shot every room"): the quarter of the current floor (0: the first, the
@@ -423,7 +433,9 @@ func start_floor(index: int) -> void:
 			if enemy_defs[k].get("boss", false):
 				bosses.append(k)
 		cfg["boss_types"] = bosses
+	cfg["avoid_bosses"] = bosses_seen.duplicate()
 	floor = FloorMap.generate(rng, index, cfg)
+	bosses_seen.append_array(floor.bosses)
 	ev_floor = true
 	enter_room(floor.start_id(), -1)
 
@@ -474,6 +486,8 @@ func _apply_band(index: int, cfg: Dictionary) -> void:
 			band = bands[loop_from + (index - n) % span]
 			quarter = last_q + 1 + (index - n) / span
 	var sc: Dictionary = floor_cfg.get("scale", {})
+	hp_base = float(sc.get("hp_base", 1.0))
+	big_hp = float(sc.get("big_hp", 1.0))
 	var grown_floors := maxi(index - int(sc.get("growth_from", 0)), 0)
 	hp_mult = (1.0 + float(sc.get("hp", 0.0)) * index) * pow(1.0 + float(sc.get("hp_growth", 0.0)), grown_floors) \
 		* pow(float(sc.get("cycle_hp", 1.0)), quarter)
@@ -484,7 +498,9 @@ func _apply_band(index: int, cfg: Dictionary) -> void:
 	if sc.has("wave") and not wave_sizes.is_empty():
 		var grown: Array = []
 		for size in wave_sizes:
-			grown.append(mini(mini(int(size) + int(float(sc["wave"]) * index), int(sc.get("wave_cap", 40))) + int(sc.get("cycle_wave", 0)) * quarter, WAVE_MAX))
+			# v0.5: wave_base shifts the start (smaller first rooms: "een room met enemies in 5
+			# seconden klaar"), the growth per floor brings the waves back up.
+			grown.append(maxi(mini(mini(int(size) + int(sc.get("wave_base", 0)) + int(float(sc["wave"]) * index), int(sc.get("wave_cap", 40))) + int(sc.get("cycle_wave", 0)) * quarter, WAVE_MAX), 1))
 		cfg["wave_sizes"] = grown
 	for key in ["types", "boss_types", "boss_count", "screens", "notes"]:
 		if band.has(key):
@@ -552,7 +568,7 @@ func enter_room(id: int, entry_door: int) -> void:
 			var nb := floor.bosses.size()
 			for k in nb:
 				var b: int = floor.bosses[k]
-				var e := _add_enemy(b, Vector2(480 + (k - (nb - 1) / 2.0) * 180.0, 200), _final_boss_hp() if band.get("final", false) else 1.0)
+				var e := _add_enemy(b, Vector2(480 + (k - (nb - 1) / 2.0) * 180.0, 200), _final_boss_hp() if band.get("final", false) else 1.0, true)
 				if e >= 0:
 					enemies.rank[e] = 2
 		elif not enemy_defs.is_empty():
@@ -656,10 +672,11 @@ func _check_level() -> void:
 
 
 ## Adds an enemy of type `t` scaled to the floor (hp_mult, speed_mult) and `extra` hit points.
-func _add_enemy(t: int, at: Vector2, extra := 1.0) -> int:
+## v0.5: `big` (a boss or a champion) grows with hp_mult^big_hp; every enemy takes hp_base.
+func _add_enemy(t: int, at: Vector2, extra := 1.0, big := false) -> int:
 	var e := enemies.add(enemy_defs[t], t, at, rng.combat.randf())
 	if e >= 0:
-		enemies.hp[e] *= hp_mult * extra
+		enemies.hp[e] *= hp_base * (pow(hp_mult, big_hp) if big else hp_mult) * extra
 		enemies.max_hp[e] = enemies.hp[e]
 		enemies.speed[e] *= speed_mult
 	return e
@@ -938,7 +955,9 @@ func _spawn_wave(w: int) -> void:
 		# mirrored spot across the room.
 		if at.distance_to(player_pos) < 120.0:
 			at = room.resolve_circle(centre * 2.0 - at, float(enemy_defs[t].get("radius", 12.0)), false)
-		var e := _add_enemy(t, at, elite)
+		# Only boss types grow as bosses (the managers' meeting, the duos of Greats); an elite swarm
+		# of ordinary colleagues keeps the ordinary curve times its group factor.
+		var e := _add_enemy(t, at, elite, enemy_defs[t].get("boss", false))
 		if e >= 0 and enemy_defs[t].get("boss", false):
 			enemies.rank[e] = 1
 
@@ -1391,7 +1410,7 @@ func _summon(e: int, at: Dictionary) -> void:
 			return
 		var a := rng.combat.randf() * TAU
 		var p := room.resolve_circle(enemies.pos[e] + Vector2(cos(a), sin(a)) * 40.0, float(enemy_defs[t].get("radius", 12.0)), false)
-		var s := _add_enemy(t, p, float(at.get("hp", 1.0)))
+		var s := _add_enemy(t, p, float(at.get("hp", 1.0)), enemy_defs[t].get("boss", false))
 		if s >= 0:
 			enemies.summoned[s] = 1
 			if enemy_defs[t].get("boss", false):

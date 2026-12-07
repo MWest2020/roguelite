@@ -623,6 +623,9 @@ func _floor_events() -> void:
 			_hud.toast(tr("UI_PICK_ONE"))
 	for ev in sim.ev_defeated:
 		var def: Dictionary = pack.enemy_defs()[ev[1]]
+		# v0.5 feel: a short shake for a freed champion or boss (never for ordinary ones).
+		if ev[2] >= 1:
+			_fx.shake = maxf(_fx.shake, 0.32 if ev[2] == 2 else 0.14)
 		if ev[2] == 2 and not sim.ev_final:
 			_hud.toast(tr("UI_BOSS_DOWN") % tr(def["name"]))
 	if sim.ev_final and (sim.floor_index < sim.floor_cfg.get("floors", []).size() or not sim.band.has("quarter")):

@@ -18,6 +18,12 @@ var aim := -1
 ## Off by default: the fuzzer, the tests and the seed goldens play the v0.3 bot.
 var open_chests := false
 var use := false
+## v0.5 (docs/reference/tuning.md): a rough model of a human's aim for the pace probe. The bot
+## lines up on a firing axis perfectly and never stops shooting; a person misses and stops to
+## dodge. When true, in every quarter second (a fixed hash of the tick, no RNG stream: the run
+## stays replayable) the bot aims one 45-degree step off 25 % of the time and holds its fire
+## another 15 %. Off by default: the fuzzer, the tests and the seed goldens play the plain bot.
+var human := false
 
 
 func decide(sim: CoreSim) -> void:
@@ -66,6 +72,7 @@ func decide(sim: CoreSim) -> void:
 	var ep: Vector2 = sim.enemies.pos[t]
 	var to_e := ep - pp
 	aim = posmod(roundi(to_e.angle() / (PI / 4.0)), 8)
+	var true_aim := aim
 	var stuck := (sim.tick - sim.last_damage_tick) > int(STUCK_SECONDS * CoreSim.TICKS_PER_SECOND)
 	var want := clampf(sim.stats.get_stat("range") * 0.6, 60.0, 190.0)
 	if stuck:
@@ -90,6 +97,12 @@ func decide(sim: CoreSim) -> void:
 			move += shots.vel[i].normalized().orthogonal()
 			break
 	move = move.limit_length(1.0)
+	if human:
+		var h := ((sim.tick / 15) * 2654435761) % 100
+		if h < 25:
+			aim = posmod(true_aim + (1 if h % 2 == 0 else -1), 8)
+		elif h < 40:
+			aim = -1
 
 
 ## Floors: the door on the shortest way to the nearest unvisited room (the boss room only when

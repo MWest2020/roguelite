@@ -30,7 +30,9 @@ const BASE := {
 ## World units per second (the room is 960x540 units, style guide §10).
 ## Tempo pass of 4 Dec 2026 (docs/reference/tuning.md): fire rate 2.5 -> 4.0, shots 240 -> 300,
 ## moving 125 -> 170.
-const SHOT_SPEED_PX := 300.0
+## v0.5: 360 (300 before; the pace analysis of Mark's playtest: quicker shots feel tighter, the
+## range in units is unchanged).
+const SHOT_SPEED_PX := 360.0
 const MOVE_SPEED_PX := 170.0
 
 ## Fire rate: above the knee each extra shot per second is worth less (sqrt growth).
