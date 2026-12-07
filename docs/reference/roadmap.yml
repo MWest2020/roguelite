@@ -137,7 +137,7 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "Versie 0.5 staat online: een hoger tempo (een kamer in een paar seconden, lichtere bazen en duo's, een run van 20 tot 40 minuten), willekeurige bazen en verdiepingen, een budget dat je verdient door snel te zijn met een kantine en automaten, zeven items voor de rechtermuisknop, het functioneringsgesprek als gok-kamer, eigen humor en eigenschappen per verdieping, collega's die in de diepte alleen nog kreten slaken, nieuwe collega's en de directie als baas"
+  phase: "Ik heb versie 0.5 online gezet: een hoger tempo (een kamer in een paar seconden, lichtere bazen en duo's, een run van 20 tot 40 minuten), willekeurige bazen en verdiepingen, een budget dat je verdient door snel te zijn met een kantine en automaten, zeven items voor de rechtermuisknop, het functioneringsgesprek als gok-kamer, eigen humor en eigenschappen per verdieping, collega's die in de diepte alleen nog kreten slaken, nieuwe collega's en de directie als baas"
   next:
-    - "Daarna de volgende speeltest en de antwoorden op de open vragen; een ontwijk-rol en een korte bevriezing bij een kill staan klaar als voorstel"
+    - "Ik wacht op de volgende speeltest en de antwoorden op de open vragen; een ontwijk-rol en een korte bevriezing bij een kill heb ik klaarliggen als voorstel"
     - "Ik bouw de vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"
