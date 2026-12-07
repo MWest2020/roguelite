@@ -57,7 +57,8 @@ static func install_json(json_path: String, errors: Array) -> PackedStringArray:
 		errors.append("%s not found" % json_path)
 		return keys
 	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(json_path)) != OK:
+	# Notepad may save a byte-order mark in front of the first line.
+	if json.parse(FileAccess.get_file_as_string(json_path).trim_prefix("\uFEFF")) != OK:
 		errors.append("%s: not valid JSON at line %d: %s" % [json_path, json.get_error_line() + 1, json.get_error_message()])
 		return keys
 	if not json.data is Dictionary:
@@ -107,7 +108,7 @@ static func _is_line(v: Dictionary) -> bool:
 
 static func _line(key: String, v, at: String, messages: Dictionary, keys: PackedStringArray, errors: Array, file: String) -> void:
 	var texts := {}
-	if v is String:
+	if v is String and not (v as String).strip_edges().is_empty():
 		for loc in LOCALES:
 			texts[loc] = v
 	elif v is Dictionary:

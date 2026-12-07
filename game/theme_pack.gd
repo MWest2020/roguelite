@@ -46,7 +46,12 @@ static func open(theme_id: String) -> ThemePack:
 func _load_strings() -> void:
 	var rel: String = meta["strings"]
 	if rel.get_extension() == "json":
-		string_keys = StringTables.install_json(dir + rel, errors)
+		var problems: Array = []
+		var keys := StringTables.install_json(dir + rel, problems)
+		errors.append_array(problems)
+		# A file that does not parse installs nothing; on a reload the previous text stays.
+		if not keys.is_empty() or string_keys.is_empty():
+			string_keys = keys
 	else:
 		string_keys = StringTables.install(dir + rel)
 

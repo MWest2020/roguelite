@@ -190,8 +190,9 @@ regel in beide talen:
   verandert welke tekst een seed kiest: de seed-test in CI wordt dan rood. Dat is geen fout van
   jou; ik werk die test bij.
 
-Een fout in `text.json` (een komma te veel of te weinig) meldt de game met het regelnummer; de
-teksten tonen dan hun sleutel (`BARK_DE_KLANT_3`) tot het is opgelost. Na opslaan: F9.
+Een fout in `text.json` (een komma te veel of te weinig) meldt de game met het regelnummer in
+het Output-paneel. Na F9 blijven dan de vorige teksten staan; start je de game met de fout erin,
+dan tonen de teksten hun sleutel (`BARK_DE_KLANT_3`) tot het is opgelost. Herstel, sla op, F9.
 
 Waar staat wat in `text.json`: per vijand (`Vijanden`), per baas (`Bazen`), de champion-groepen,
 wat alle collega's roepen, per verdieping (afdeling, eigenschap, notities, schermen,

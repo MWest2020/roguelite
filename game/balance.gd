@@ -79,7 +79,8 @@ static func from_file(file: String, enemy_ids: Array, honour_force := true) -> B
 	if not FileAccess.file_exists(file):
 		b.warnings.append("%s not found: the default balance is used" % file)
 		return b
-	b._read(FileAccess.get_file_as_string(file), enemy_ids)
+	# Notepad may save a byte-order mark in front of the first line.
+	b._read(FileAccess.get_file_as_string(file).trim_prefix("\uFEFF"), enemy_ids)
 	return b
 
 
@@ -181,8 +182,8 @@ func _checked(name: String, v, default, lo, hi):
 		if not v is bool:
 			bad = "is not true or false"
 	elif default is int:
-		if v is float and is_equal_approx(v, roundf(v)):
-			out = int(v)
+		if v is float and is_finite(v) and absf(v) < 1.0e9 and is_equal_approx(v, roundf(v)):
+			out = roundi(v)
 		elif not v is int:
 			bad = "is not a whole number"
 	else:

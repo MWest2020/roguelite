@@ -170,12 +170,10 @@ func reload_tweaks() -> void:
 	for e in pack.errors:
 		push_warning("theme data: " + e)
 	_new_run(_seed)
+	_hud.toast(tr("UI_TWEAKS_RELOADED"))
+	_report_balance()
 	if not pack.errors.is_empty():
 		_hud.toast(tr("UI_THEME_ERRORS") % pack.errors.size())
-	elif not pack.balance.warnings.is_empty():
-		_report_balance()
-	else:
-		_hud.toast(tr("UI_TWEAKS_RELOADED"))
 
 
 func _new_run(seed_code: String) -> void:

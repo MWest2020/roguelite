@@ -12,7 +12,9 @@ static func draw(rng: RandomNumberGenerator, items: Array[ItemDef], pool_name: S
 	var candidates: Array[ItemDef] = []
 	var total := 0.0
 	for item in items:
-		if (pool_name.is_empty() or pool_name in item.pools) and item.id not in held:
+		# A quality the balance file weighs 0 is never drawn.
+		if (pool_name.is_empty() or pool_name in item.pools) and item.id not in held \
+				and Tuning.quality_weight[clampi(item.quality, 0, 4)] > 0.0:
 			candidates.append(item)
 			total += Tuning.quality_weight[clampi(item.quality, 0, 4)]
 	if candidates.is_empty():

@@ -1634,12 +1634,16 @@ func _hurt_player(amount: float) -> void:
 	hits_taken += 1
 	if god_mode:
 		return
+	# The balance file's enemy damage, overall and on this floor (1.0 by default: hits stay whole
+	# half-hearts; 0.5 makes two hits per half-heart). A hit the file turned into nothing does not
+	# cost the firewall either.
+	var scaled := amount * Tuning.enemy_damage_mult * Tuning.per_floor(Tuning.floor_damage, floor_index)
+	if scaled <= 0.0 and amount > 0.0:
+		return
 	if player_shield > 0:
 		player_shield -= 1
 		return
-	# The balance file's enemy damage, overall and on this floor (1.0 by default: hits stay whole
-	# half-hearts; 0.5 makes two hits per half-heart).
-	player_hp -= amount * Tuning.enemy_damage_mult * Tuning.per_floor(Tuning.floor_damage, floor_index)
+	player_hp -= scaled
 	if player_hp <= 0.0:
 		player_dead = true
 

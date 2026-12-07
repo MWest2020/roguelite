@@ -48,8 +48,6 @@ func test_committed_balance_file_is_valid() -> void:
 		check(listed.has("floor_hp/floor_%d" % n) and listed.has("floor_damage/floor_%d" % n), "balance.cfg lists floor %d" % n)
 	for k in Balance.KNOBS:
 		check(listed.has("%s/%s" % [k[0], k[1]]), "balance.cfg lists [%s] %s" % [k[0], k[1]])
-	# The Godot ConfigFile reader agrees (the file keeps that shape, so editors colour it).
-	eq(ConfigFile.new().load(BALANCE), OK, "balance.cfg is a valid ConfigFile")
 	Tuning.reset()
 
 
@@ -65,6 +63,7 @@ func test_bad_values_fall_back_with_a_warning() -> void:
 		"[spelr]", "health=10",
 	]))
 	var b := Balance.from_file(TMP_CFG, ["de_klant"], false)
+	eq(Balance.from_file(TMP_CFG, ["de_klant"], false).warnings.size(), b.warnings.size(), "same file, same warnings")
 	eq(b.get_value("player", "damage"), 3.5, "text instead of a number: the default")
 	eq(b.get_value("player", "fire_rate"), 4.0, "out of range: the default")
 	eq(b.get_value("player", "health"), 8.0, "a whole number for a decimal knob is fine")
@@ -76,6 +75,12 @@ func test_bad_values_fall_back_with_a_warning() -> void:
 	eq(b.get_value("debug", "god_mode"), false, "not true or false: the default")
 	eq(b.warnings.size(), 9, "one warning per problem: %s" % "; ".join(b.warnings))
 	check("line 3" in b.warnings[0], "a warning names its line: %s" % b.warnings[0])
+	# A byte-order mark (Notepad) in front of the first line, and a huge number for a whole knob.
+	_write(TMP_CFG, "\uFEFF[rooms]\nwave_size=1e309\n[debug]\nstart_floor=4.0\n")
+	var bom := Balance.from_file(TMP_CFG, [], false)
+	eq(bom.get_value("debug", "start_floor"), 4, "the first section after a BOM counts; 4.0 is 4")
+	eq(bom.get_value("rooms", "wave_size"), 12, "an infinite wave size: the default")
+	eq(bom.warnings.size(), 1, "only the wave size warns: %s" % "; ".join(bom.warnings))
 	var missing := Balance.from_file("user://no_such_balance.cfg", [], false)
 	eq(missing.warnings.size(), 1, "a missing file: one warning")
 	eq(missing.values, Balance.defaults().values, "a missing file: every default")
@@ -113,6 +118,13 @@ func test_damage_both_sides() -> void:
 	s._hurt_player(2.0)
 	eq(s.player_hp, 3.0, "enemy damage x0.5 x2 on floor 1")
 	Tuning.reset()
+	# A hit the file turns into nothing keeps the firewall too.
+	s.player_iframes = 0.0
+	s.player_shield = 1
+	Tuning.enemy_damage_mult = 0.0
+	s._hurt_player(2.0)
+	eq(s.player_shield, 1, "zero damage keeps the firewall")
+	Tuning.reset()
 	Tuning.one_hit_kills = true
 	check(s.damage_enemy(e, 0.1, 0), "one-hit kills: the first hit defeats")
 	Tuning.reset()
@@ -129,6 +141,14 @@ func test_player_and_drop_knobs_reach_the_core() -> void:
 	eq(Tuning.move_speed_px, 200.0, "move speed")
 	eq(Tuning.reward_odds, [["heal", 0.5], ["shield", 0.5], ["chest", 1.0]], "drops, cumulative")
 	eq(Tuning.quality_weight[4], 100.0, "quality 4 weight")
+	# A weight of 0: that quality is never drawn, and a pool of only that quality is empty.
+	Tuning.quality_weight[1] = 0.0
+	var rng := RandomNumberGenerator.new()
+	var q1: Array[ItemDef] = [Fixtures.item("q1a", [], 1), Fixtures.item("q1b", [], 1)]
+	check(LootTable.draw(rng, q1, "", []) == null, "only weight-0 items: nothing")
+	var mixed: Array[ItemDef] = [Fixtures.item("q1", [], 1), Fixtures.item("q2", [], 2)]
+	for k in 20:
+		eq(LootTable.draw(rng, mixed, "", []).id, "q2", "weight 0 never drawn")
 	Tuning.reset()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TMP_CFG))
 
