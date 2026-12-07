@@ -211,29 +211,30 @@ or under the targets, not on them.
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | 19.8 s | - | 19.5 s | 1.3 | x1.24 | 7.7 s (7.8 s) | - | 11.0 s | 2.5 | 7.8 s | - | 11.4 s |
 | 2 | 17.0 s | - | 19.1 s | 1.9 | x1.40 | 10.3 s (10.2 s) | 9.6 s (9.6 s) | 10.7 s | 2.9 | 10.4 s | 8.7 s (8.7 s) | 10.1 s |
-| 3 | 12.9 s | 7.9 s (7.9 s) | 15.1 s | 1.8 | x1.58 | 9.2 s (7.7 s) | 6.4 s (7.5 s) | 8.6 s | 1.9 | 8.7 s | 5.9 s (6.6 s) | 8.6 s |
-| 4 | 11.3 s | 7.9 s (15.5 s) | 13.8 s | 1.6 | x1.98 | 5.8 s (5.8 s) | - | 5.8 s | 0.2 | 6.4 s | - | 7.6 s |
-| 5 | 8.8 s | 8.2 s (22.6 s) | 7.9 s | 1.2 | x2.20 | 5.3 s (5.1 s) | 4.3 s (6.8 s) | 5.2 s | 0.8 | 5.9 s | 4.5 s (7.5 s) | 5.9 s |
-| 6 | 6.5 s | 7.5 s (11.4 s) | 8.3 s | 1.7 | x2.79 | 4.9 s (4.9 s) | 5.6 s (8.3 s) | 4.0 s | 0.4 | 4.9 s | 5.6 s (8.1 s) | 5.4 s |
-| 7 | 6.0 s | 8.1 s (9.9 s) | 7.9 s | 1.5 | x3.46 | 4.5 s (4.1 s) | 4.6 s (7.3 s) | 5.5 s | 2.4 | 4.9 s | 5.2 s (9.2 s) | 6.3 s |
-| 8 | 5.6 s | 6.4 s (10.2 s) | 23.0 s | 1.2 | x4.08 | 3.6 s (3.4 s) | 4.9 s (8.4 s) | 4.4 s | 1.7 | 4.4 s | 5.0 s (8.1 s) | 5.1 s |
-| 9 | 6.4 s | 12.1 s (22.2 s) | 6.2 s | 1.5 | x4.71 | 4.9 s (4.9 s) | 4.5 s (10.3 s) | 3.0 s | 5.7 | 6.4 s | 5.6 s (11.4 s) | 3.4 s |
-| 10 | 5.2 s | 6.9 s (16.9 s) | 5.8 s | 1.2 | x4.90 | 4.0 s (3.8 s) | 3.8 s (6.4 s) | 3.1 s | 5.7 | 4.1 s | 3.7 s (6.4 s) | 3.6 s |
-| 11 | 5.5 s | 5.6 s (13.3 s) | 4.6 s | 1.1 | x5.66 | 3.8 s (3.9 s) | 4.2 s (10.6 s) | 3.0 s | 9.5 | 5.8 s | 4.4 s (7.2 s) | 3.7 s |
-| 12 | 5.1 s | 6.7 s (15.8 s) | 19.5 s | 1.4 | x6.23 | 3.9 s (3.2 s) | 6.0 s (8.0 s) | 5.6 s | 9.8 | 6.1 s | 8.8 s (16.9 s) | 7.5 s |
-| 13 | 5.3 s | 6.5 s (12.8 s) | 46.9 s | 1.4 | x6.35 | 4.6 s (4.2 s) | 6.0 s (18.4 s) | 6.6 s | 9.8 | 5.2 s | 9.2 s (29.9 s) | 7.9 s |
-| 14 | 5.7 s | 8.8 s (28.6 s) | 6.1 s | 1.5 | x6.95 | 4.9 s (4.4 s) | 6.0 s (12.4 s) | 2.2 s | 9.4 | 6.4 s | 6.7 s (15.9 s) | 2.3 s |
-| **run** | 36.0 min | | | **20.2 min** | | | | | | 24.3 min | | |
+| 3 | 12.9 s | 7.9 s (7.9 s) | 15.1 s | 1.8 | x1.58 | 9.2 s (7.7 s) | 6.5 s (7.5 s) | 8.7 s | 1.9 | 8.7 s | 5.9 s (6.6 s) | 8.6 s |
+| 4 | 11.3 s | 7.9 s (15.5 s) | 13.8 s | 1.6 | x1.98 | 5.9 s (5.8 s) | - | 6.0 s | 0.4 | 6.4 s | - | 7.6 s |
+| 5 | 8.8 s | 8.2 s (22.6 s) | 7.9 s | 1.2 | x2.20 | 5.2 s (5.1 s) | 4.2 s (6.3 s) | 5.1 s | 1.1 | 5.9 s | 4.6 s (7.5 s) | 5.9 s |
+| 6 | 6.5 s | 7.5 s (11.4 s) | 8.3 s | 1.7 | x2.79 | 4.9 s (4.6 s) | 5.3 s (8.2 s) | 4.5 s | 0.8 | 5.1 s | 6.2 s (10.5 s) | 6.5 s |
+| 7 | 6.0 s | 8.1 s (9.9 s) | 7.9 s | 1.5 | x3.46 | 4.4 s (4.3 s) | 4.5 s (7.5 s) | 6.0 s | 1.8 | 4.7 s | 5.2 s (11.2 s) | 6.2 s |
+| 8 | 5.6 s | 6.4 s (10.2 s) | 23.0 s | 1.2 | x4.08 | 4.0 s (3.8 s) | 5.0 s (8.3 s) | 4.0 s | 0.3 | 4.2 s | 5.5 s (8.0 s) | 5.2 s |
+| 9 | 6.4 s | 12.1 s (22.2 s) | 6.2 s | 1.4 | x4.71 | 4.6 s (4.5 s) | 4.2 s (6.2 s) | 2.9 s | 6.6 | 5.6 s | 6.0 s (10.4 s) | 3.1 s |
+| 10 | 5.2 s | 6.9 s (16.9 s) | 5.8 s | 1.2 | x4.90 | 4.0 s (3.9 s) | 3.6 s (5.3 s) | 3.1 s | 6.0 | 4.8 s | 3.8 s (5.1 s) | 3.6 s |
+| 11 | 5.5 s | 5.6 s (13.3 s) | 4.6 s | 1.1 | x5.66 | 3.3 s (3.4 s) | 5.3 s (14.9 s) | 2.9 s | 7.4 | 4.9 s | 4.8 s (9.0 s) | 3.6 s |
+| 12 | 5.1 s | 6.7 s (15.8 s) | 19.5 s | 1.4 | x6.23 | 3.6 s (3.2 s) | 7.0 s (25.1 s) | 6.0 s | 11.8 | 5.6 s | 6.9 s (10.4 s) | 7.4 s |
+| 13 | 5.3 s | 6.5 s (12.8 s) | 46.9 s | 1.5 | x6.35 | 4.8 s (4.7 s) | 8.1 s (22.3 s) | 6.6 s | 8.9 | 6.0 s | 7.2 s (18.1 s) | 8.0 s |
+| 14 | 5.7 s | 8.8 s (28.6 s) | 6.1 s | 1.6 | x7.42 | 4.7 s (4.2 s) | 5.7 s (12.4 s) | 3.2 s | 11.3 | 4.6 s | 9.7 s (44.9 s) | 2.6 s |
+| **run** | 36.0 min | | | **20.4 min** | | | | | | 24.4 min | | |
 
 Reading:
 - **Rooms**: about 5 s from floor 4 on (4-5 s), 8-10 s on floors 1-3 where the build is still
   small (v0.4 with the same human model: 20 s on floor 1, 17 s on floor 2). The first waves are
   smaller (8 enemies on floor 1) and every enemy has less than half its hit points, growing faster
   per floor, so the deep floors keep a room at about 4-5 s with a strong build.
-- **Champions** (elite rooms, the duos): 4-6 s on average, at most 18 s, with a full build; with
-  the weak build 4-9 s, at most 30 s (one duo of Greats on floor 13). v0.4 with the same model:
-  up to 29 s with a full build.
-- **Bosses**: 3-11 s with a full build, 3-12 s with the weak one (v0.4 human model: 6-47 s,
+- **Champions** (elite rooms, the duos): 4-8 s on average with a full build, at most 25 s (a duo
+  of Greats on floor 12); with the weak build 4-10 s, at most 18 s for the duos, but one all-hands
+  swarm on floor 14 took 45 s: the ordinary elite swarms of quarter 2 (14 colleagues at 1.6x) are
+  lightened in the content PR. v0.4 with the same model: up to 29 s with a full build.
+- **Bosses**: 3-11 s with a full build, 3-11 s with the weak one (v0.4 human model: 6-47 s,
   floor 13's Great 47 s). Read against Mark's "max 30 s" with a margin: he was far slower than
   the v0.4 bot. Floor 14's 2 s (three Greats at once) looks too quick for what it is and is an
   open point: the probe may be counting the fight from the wrong moment; checked by hand next.
