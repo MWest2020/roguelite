@@ -215,8 +215,9 @@ var hp_mult := 1.0
 ## v0.5 (Mark's playtest of v0.4: "een room met enemies in 5 seconden klaar ... een champion (zoals
 ## de duo's) in een max 20 seconden en een baas max 30 ... vanaf floor 10 ... de duo en bosses
 ## veel te HP-rich"): every enemy's hit points times hp_base (floors.json scale.hp_base), and
-## bosses and champions (an elite room's group, a boss type in a wave) grow with hp_mult to the
-## power big_hp instead of hp_mult itself, so the deep floors' bosses and duos stop being sponges.
+## bosses and boss-type champions (the managers' meeting, the duos of Greats, summoned bosses) grow
+## with hp_mult to the power big_hp instead of hp_mult itself, so the deep floors' bosses and duos
+## stop being sponges.
 var hp_base := 1.0
 var big_hp := 1.0
 var speed_mult := 1.0
@@ -1267,7 +1268,6 @@ func _spawn_wave(w: int) -> void:
 		return
 	var centre := Vector2(RoomLayout.SCREEN.size) / 2.0 + Vector2(0, RoomLayout.HUD_BAND / 2.0)
 	var elite := floor.room(room_id).elite_hp if floor_mode and floor != null else 1.0
-	var champions := floor_mode and floor != null and floor.room(room_id).elite >= 0
 	for entry in room.waves[w]:
 		var t: int = entry[0]
 		var at := Vector2(entry[1])
@@ -1275,7 +1275,9 @@ func _spawn_wave(w: int) -> void:
 		# mirrored spot across the room.
 		if at.distance_to(player_pos) < 120.0:
 			at = room.resolve_circle(centre * 2.0 - at, float(enemy_defs[t].get("radius", 12.0)), false)
-		var e := _add_enemy(t, at, elite, champions or enemy_defs[t].get("boss", false))
+		# Only boss types grow as bosses (the managers' meeting, the duos of Greats); an elite swarm
+		# of ordinary colleagues keeps the ordinary curve times its group factor.
+		var e := _add_enemy(t, at, elite, enemy_defs[t].get("boss", false))
 		if e >= 0 and enemy_defs[t].get("boss", false):
 			enemies.rank[e] = 1
 
