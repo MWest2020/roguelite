@@ -86,7 +86,7 @@ phases:
     name: "v0.5: Mark's playtest of v0.4"
     summary: "Mark's mail of 6 Dec 2026 (\"Ok, dit begint erop te lijken!\"): a higher pace (a room in about 5 s, a champion in at most 20, a boss in at most 30, a run of 20-40 minutes), random bosses and floors, money (the budget) with a canteen and vending machines, a pool of active items and a make-or-break room, humour and quirks per floor, eldritch speech, new roles and the C-suite, NPCs"
     done_means:
-      - {item: "Pace: a room in about 5 s, a champion (the duos) in at most 20 s, a boss in at most 30 s, a run of 20-40 minutes; duo and boss hit points cut from floor 10; measured with a human model of the bot (aim, pauses) and a weak build, numbers in docs/reference/tuning.md", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/49"}
+      - {item: "Pace: a room in about 5 s, a champion (the duos) in at most 20 s, a boss in at most 30 s, a run of 20-40 minutes; less than half the hit points for every enemy, bosses and duos growing slower with depth (most felt from floor 10); measured with a human model of the bot (aim, pauses) and a weak build, numbers in docs/reference/tuning.md", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/49"}
       - {item: "Randomness: bosses drawn from a pool per floor band (no boss twice in a run while the pool allows), floors in three shapes and varying sizes, all from the seed", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/49"}
       - {item: "Economy: the budget (\"monthly usage\" answered: what the AI's usage eats is your room bonus), a canteen on every floor, vending machines; issue #41 updated", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/41"}
       - {item: "The right mouse button broader: a pool of seven active items (shockwave, an emergency stop saved for the boss, coffee, team outing, out-of-office, strike, the onboarding card) charging per rooms, per freed colleagues or per floor; a run starts with a random one; the make-or-break room (the performance review)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.5-plan.md"}
@@ -137,7 +137,7 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "Versie 0.4 komt online: na de achtste verdieping klim je naar de ruimte, één stap per verdieping, tot de zaal van de Ouden en een echt einde. Collega's krijgen tentakels en extra ogen naarmate je hoger komt, collega's die elkaar niet mogen maken ruzie en duwen elkaar weg, en de vijanden houden de sterkste build nu bij tot in het tweede kwartaal"
+  phase: "Ik bouw versie 0.5 uit de speeltest van 0.4: een hoger tempo (een kamer in een paar seconden, lichtere bazen en duo's, een run van 20 tot 40 minuten), willekeurige bazen en verdiepingen, geld met een kantine en automaten, meer items voor de rechtermuisknop, een eigen humor per verdieping en nieuwe collega's, de directie als baas"
   next:
     - "Daarna de tijdvertrager en de antwoorden op de open vragen"
     - "Ik bouw de vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"

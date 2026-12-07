@@ -114,20 +114,19 @@ static func generate(rng: RngStreams, floor_index: int, cfg: Dictionary) -> Floo
 	var lore_count: int = maxi(1, int(cfg.get("lore_count", 1)))
 	var boss_types: Array = cfg.get("boss_types", [])
 	if not boss_types.is_empty():
-		# v0.5 (Mark: "Bosses moeten meer random"): a band names a pool of bosses; the floor draws
-		# one it has not met earlier in the run (`avoid_bosses`) while the pool has any left.
+		# v0.5 (Mark: "Bosses moeten meer random"): a band names a pool of bosses (a boss listed
+		# twice is twice as likely); each seat draws one the run has not met (`avoid_bosses`) and
+		# this floor has not seated yet, then one this floor has not seated, then any (agy's review
+		# of #49: count distinct bosses, not weighted entries).
 		var avoid: Array = cfg.get("avoid_bosses", [])
-		var fresh := boss_types.filter(func(b): return not b in avoid)
-		if fresh.size() >= maxi(int(cfg.get("boss_count", 1)), 1):
-			boss_types = fresh
-		f.boss_type = boss_types[rng.layout.randi_range(0, boss_types.size() - 1)]
-		f.bosses.append(f.boss_type)
-		# v0.3: the board floor seats more than one boss (different ones while there are).
-		for k in range(1, int(cfg.get("boss_count", 1))):
-			var left := boss_types.filter(func(b): return not b in f.bosses)
+		for k in maxi(int(cfg.get("boss_count", 1)), 1):
+			var left := boss_types.filter(func(b): return not b in avoid and not b in f.bosses)
+			if left.is_empty():
+				left = boss_types.filter(func(b): return not b in f.bosses)
 			if left.is_empty():
 				left = boss_types
 			f.bosses.append(int(left[rng.layout.randi_range(0, left.size() - 1)]))
+		f.boss_type = f.bosses[0]
 	var screens: Array = cfg.get("screens", [1, 2])
 	for r in f.rooms:
 		var w: Array = waves if r.kind == "normal" else []
@@ -273,7 +272,9 @@ func _grow(rng: RandomNumberGenerator, want: int, ends := 2) -> void:
 		tries += 1
 		var pick := rng.randi_range(0, rooms.size() - 1)
 		# The shape biases where the next room grows from (three tries in four).
-		if shape != "sprawl" and rng.randf() < 0.75:
+		# (Only while the floor is still short of its size: a corridor that has its rooms but not yet
+		# its second dead end grows a side branch, never a longer snake; agy's review of #49.)
+		if shape != "sprawl" and rooms.size() < want and rng.randf() < 0.75:
 			var n := rooms.size()
 			pick = rng.randi_range(maxi(n - 3, 0), n - 1) if shape == "corridor" else rng.randi_range(0, mini(2, n - 1))
 		var from := rooms[pick]
