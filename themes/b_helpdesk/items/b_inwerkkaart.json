@@ -6,7 +6,8 @@
   "type": "active",
   "quality": 2,
   "pools": [
-    "chest"
+    "chest",
+    "shop"
   ],
   "tags": [
     "active",

@@ -37,6 +37,16 @@ var _levels: Array = []
 const LEVEL_LIFE := 0.7
 
 
+## v0.5 active items: a shockwave's expanding ring (two bands, a pixel-art pulse).
+var _waves: Array = []
+const WAVE_LIFE := 0.35
+
+
+func shockwave(at: Vector2, radius: float) -> void:
+	_waves.append([at, radius, WAVE_LIFE])
+	_flash = maxf(_flash, 0.05)
+
+
 func level_up(at: Vector2) -> void:
 	_levels.append([at, LEVEL_LIFE])
 	var rng := sim.rng.visual
@@ -136,6 +146,12 @@ func advance(dt: float) -> void:
 		if a[2] > 0.0:
 			keep_a.append(a)
 	_auras = keep_a
+	var keep_w := []
+	for w in _waves:
+		w[2] -= dt
+		if w[2] > 0.0:
+			keep_w.append(w)
+	_waves = keep_w
 	var keep_l := []
 	for l in _levels:
 		l[1] -= dt
@@ -156,6 +172,15 @@ func _draw() -> void:
 		var c: Color = pal["possessed"]
 		c.a = 0.9 * (1.0 - t)
 		draw_arc(GameView.to_screen(l[0]) + Vector2(0, -10 - 16 * t), 6.0 + 26.0 * t, 0.0, TAU, 28, c, 2.0)
+	for w in _waves:
+		var t: float = 1.0 - w[2] / WAVE_LIFE
+		var c: Color = pal["fluorescent"]
+		c.a = 0.9 * (1.0 - t)
+		var rad: float = w[1] * GameView.SCALE * (0.25 + 0.75 * t)
+		draw_arc(GameView.to_screen(w[0]), rad, 0.0, TAU, 40, c, 2.0)
+		c = pal["player-shot"]
+		c.a = 0.5 * (1.0 - t)
+		draw_arc(GameView.to_screen(w[0]), rad * 0.8, 0.0, TAU, 36, c, 1.0)
 	for z in _zaps:
 		draw_line(GameView.to_screen(z[0]), GameView.to_screen(z[1]) + Vector2(0, -12), pal["firewall"], 1.0)
 	for d in (_dust if not dust_frames.is_empty() else []):

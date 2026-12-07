@@ -162,7 +162,7 @@ func _new_run(seed_code: String) -> void:
 		"room_templates": pack.room_templates, "god_mode": config.get("god_mode", false),
 		"floor": not config.get("endless", false), "item_pool": unlocked_items(),
 		"floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}),
-		"levels": pack.level_config()})
+		"levels": pack.level_config(), "start_actives": [] if config.get("bot", false) or config.has("items") else start_actives()})
 	held = sim.held
 	_room_hits = 0
 	_floor_tick = 0
@@ -200,6 +200,11 @@ func unlocked_items() -> Array[ItemDef]:
 		if progress == null or progress.is_unlocked(it.unlock):
 			out.append(it)
 	return out
+
+
+## v0.5: the active items a run may start with (unlocked, the card button's pool).
+func start_actives() -> Array:
+	return unlocked_items().filter(func(it): return not it.active.is_empty())
 
 
 ## Builds every skin's rotation atlas up front (GDScript rotation takes 50-100 ms per skin, a
@@ -621,6 +626,10 @@ func _floor_events() -> void:
 			_hud.boss_intro(tr(str(g.get("name", "")) + "_NAME"), tr(str(g.get("name", "")) + "_SUB"))
 		elif r != null and r.kind == "treasure" and not r.offer.is_empty() and sim.pickups.size() > 0:
 			_hud.toast(tr("UI_PICK_ONE"))
+		elif r != null and r.kind == "canteen":
+			_hud.boss_intro(tr("ROOM_CANTEEN_NAME"), tr("ROOM_CANTEEN_SUB"))
+		elif r != null and r.kind == "review" and sim.pickups.any(func(p): return p.kind == "envelope" and not p.opened):
+			_hud.boss_intro(tr("ROOM_REVIEW_NAME"), tr("ROOM_REVIEW_SUB"))
 	for ev in sim.ev_defeated:
 		var def: Dictionary = pack.enemy_defs()[ev[1]]
 		# v0.5 feel: a short shake for a freed champion or boss (never for ordinary ones).
@@ -641,8 +650,85 @@ func _floor_events() -> void:
 		_hud.level_up(tr("UI_LEVEL_UP") % sim.level, "  ·  ".join(perk_names))
 		_fx.level_up(sim.player_pos)
 	if sim.ev_card:
-		_hud.toast(tr("UI_CARD_USED"))
+		# v0.5: each active effect has its own toast (the onboarding card keeps its line).
+		var key := "UI_ACTIVE_" + ("FREEZE" if sim.ev_active == "freeze_enemies" else sim.ev_active.to_upper())
+		var card := sim.active_item != null and "card" in sim.active_item.tags
+		_hud.toast(tr(key) if pack.string_keys.has(key) and not card else tr("UI_CARD_USED"))
+		_fx.shake = maxf(_fx.shake, 0.2 if sim.ev_active in ["shockwave", "nuke"] else 0.0)
+	if not sim.ev_shockwave.is_empty():
+		_fx.shockwave(sim.ev_shockwave[0], sim.ev_shockwave[1])
+	_economy_events()
 	_count_progress()
+
+
+## v0.5 economy and NPCs on screen: money pops, the canteen host, vending machines, the envelope,
+## the concierge and the holdout. Lines come from the theme's string table (a random one of each
+## set from the visual stream).
+func _economy_events() -> void:
+	for ev in sim.ev_money:
+		_hud.money_pop(int(ev[0]), ev[1])
+	for ev in sim.ev_shop:
+		var host := tr("NPC_KANTINE_NAME")
+		if ev[0] == "bought":
+			if ev[1] != null:
+				_apply_look()
+				_hud.say(tr("UI_NEW_PASSIVE") % tr(ev[1].name), _line("NPC_KANTINE_BUY_"))
+			else:
+				_hud.say(host, _line("NPC_KANTINE_BUY_"))
+		else:
+			_hud.say(host, _line("NPC_KANTINE_BROKE_"))
+	for ev in sim.ev_vending:
+		var line := ""
+		match ev[0]:
+			"broke":
+				line = tr("VENDING_BROKE")
+			"empty":
+				line = tr("VENDING_EMPTY")
+			_:
+				line = _line("VENDING_")
+		_hud.say(tr("VENDING_NAME"), line)
+	for ev in sim.ev_review:
+		if ev[1] == "ambush_start":
+			continue
+		var line := _line("REVIEW_GOOD_" if ev[0] else "REVIEW_BAD_")
+		if ev[0] and ev[2] != null:
+			_apply_look()
+			_hud.say(tr("UI_NEW_PASSIVE") % tr(ev[2].name), line)
+		else:
+			_hud.say(tr("ROOM_REVIEW_NAME"), line)
+	for ev in sim.ev_npc:
+		var npc: String = ev[0]
+		var title := tr("NPC_%s_NAME" % ("COLLEGA" if npc == "holdout" else npc.to_upper()))
+		var line := ""
+		match [npc, ev[1]]:
+			["concierge", "quest"]:
+				line = tr("NPC_CONCIERGE_QUEST") % int(ev[2])
+			["concierge", "wait"]:
+				line = tr("NPC_CONCIERGE_WAIT") % int(ev[2])
+			["concierge", "done"]:
+				line = tr("NPC_CONCIERGE_DONE")
+				if ev[2] != null:
+					_apply_look()
+					title = tr("UI_NEW_PASSIVE") % tr(ev[2].name)
+			["concierge", "talk"]:
+				line = _line("NPC_CONCIERGE_TALK_")
+			["holdout", "offer"]:
+				line = tr("NPC_COLLEGA_TRADE") % int(ev[2])
+			["holdout", "traded"]:
+				line = tr("NPC_COLLEGA_TRADED")
+			["holdout", "notrade"]:
+				line = tr("NPC_COLLEGA_NOTRADE")
+			["holdout", "talk"]:
+				line = _line("NPC_COLLEGA_TALK_")
+			_:
+				line = _line("NPC_KANTINE_HELLO_")
+		_hud.say(title, line)
+
+
+## A random line of a numbered set (PREFIX0, PREFIX1, ...), from the visual stream.
+func _line(prefix: String) -> String:
+	var n := pack.count_keys(prefix)
+	return tr("%s%d" % [prefix, sim.rng.visual.randi_range(0, n - 1)]) if n > 0 else ""
 
 
 ## v0.3: the floor's banner (Mark: "Every floor says the ai is waiting, better give a hint about

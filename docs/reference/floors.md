@@ -191,3 +191,34 @@ the bark turns, `RIVAL_<A>_VS_<B>_k`, answered 1.6 s later (the opener's bubble 
 whose bodies touch shove (`CoreSim._separate_enemies`): 14 units further apart each, stunned
 0.3 s, 6 % of their maximum hit points (never the last point), then 2.5 s before that enemy shoves
 again; `ev_infights` makes a spark of paper and an exchange.
+
+## v0.5: the budget, the canteen, vending machines, the performance review, NPCs
+
+Mark's playtest of v0.4 (mail of 6 Dec 2026): "Elke floor moet iets van een canteen hebben, een
+shop waar je iets kan kopen... we moeten dus iets van geld hebben. maar maak het schaars. Kan ook
+gebruikt worden voor vending machines", "Ik weet nog steeds niet wat monthly usage is", "plaats
+voor een make or break room", "Her en der NPC's om mee te interacteren". Numbers in
+`floors.json` `economy`; the plan's reasoning in `docs/explanation/v0.5-plan.md`.
+
+- **The budget** (`CoreSim.budget`, whole euros) is the money of the run and replaces the HUD's
+  "usage this month" slip. A cleared room pays `economy.room` less `economy.burn` times the AI's
+  usage in that room (`room_usage`: the bill of its possessed colleagues, Token Spend), never below
+  zero; the slip shows the shrinking bonus during the fight. Champion rooms pay `champion` and the
+  boss room `boss` on top. A chest's pickups may be a coin (`coin`). The AI's bill of the whole
+  run (`invoice`) still grows the final boss and comes on the final bill.
+- **The canteen** (room kind `canteen`, every floor: a dead end when one is left): the host (an
+  NPC), and on the floor an item (price `prices.q<quality>`), an active item (`prices.active`)
+  and a coffee or a firewall (`prices.heal`, `prices.shield`). The action button buys when the
+  budget allows. The stock is drawn when the floor is made (loot stream).
+- **Vending machines**: a normal room has one against the back wall with `vending_chance` (a band
+  quirk `vending` multiplies it); `vending_price` per press, `vending_uses` presses, each drawn
+  when the floor is made: an uptime, a firewall, a jackpot (`jackpot` euros back) or nothing.
+- **The performance review** (room kind `review`, the make-or-break room, from floor
+  `review_from + 1` with `review_chance`): a sealed envelope on a desk. Opening it is a choice:
+  `review_good` of the time a promotion (an item and `review_money`), otherwise an ambush by one
+  of the band's champion groups (the doors shut), a pay cut (half the budget) or a hit. Drawn
+  when the floor is made, so a seed always gives the same envelope.
+- **NPCs**: the canteen host; the concierge (`concierge_chance` per floor) asks you to free
+  `concierge_value` colleagues on the floor and gives an item and `quest_money`; the holdout
+  (`holdout_chance`) trades one heart for `holdout_value` euros (a second press confirms).
+- A band's `quirk` multiplies economy numbers on its floors: `budget` (all payouts), `vending`.

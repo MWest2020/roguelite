@@ -136,6 +136,25 @@ var room_id := 0
 ## lore_count, rooms; and the item pool (the unlocked items) for offers and chests.
 var floor_cfg := {}
 var item_pool: Array[ItemDef] = []
+## v0.5 economy (Mark: "we moeten dus iets van geld hebben. maar maak het schaars"; and "Ik weet
+## nog steeds niet wat monthly usage is"): the budget is the money of the run, in whole euros. A
+## room pays a bonus when it is cleared, but the AI's usage (Token Spend, the bill of the possessed
+## colleagues) eats it while they stay possessed: room_usage is this room's share of the bill.
+## Champions and bosses pay on top. It is spent at the canteen, vending machines and the holdout.
+## floor_cfg "economy" holds the amounts (floors.json).
+var budget := 0
+var room_usage := 0.0
+## Money in and out this tick ([amount, position, reason]); shop, vending, envelope and NPC events
+## for the game ([what, ...]).
+var ev_money: Array = []
+var ev_shop: Array = []
+var ev_vending: Array = []
+var ev_review: Array = []
+var ev_npc: Array = []
+## The concierge's quest on this floor: -1 not asked, else colleagues still to free; done once
+## rewarded.
+var quest_left := -1
+var quest_rewarded := false
 ## v0.5: the bosses met so far this run; a floor draws one it has not met when its pool allows.
 var bosses_seen: Array[int] = []
 ## The carried items in pickup order (the sim owns them in floor mode; set_items() still works).
@@ -146,6 +165,8 @@ var pickups: Array = []
 var player_shield := 0
 const MAX_SHIELD := 6
 const PICKUP_REACH := 16.0
+## Pickups that act on the action button, not on walking over them (v0.5: the economy's too).
+const USE_KINDS: Array[String] = ["chest", "note", "shop", "vending", "envelope", "npc"]
 const USE_REACH := 44.0
 ## v0.3 (Mark: "I am still lacking on explosive computers"): computers break sooner (24 before),
 ## burst wider and harder (64 units, 3x damage before), throw the enemies around them back, and
@@ -168,6 +189,12 @@ var _card_prev := false
 ## Enemy ids frozen by the active item, and until which tick (the game shows a status bubble).
 var carded: Dictionary = {}
 var ev_card := false
+## v0.5 active items: rooms or kills counted towards the next charge, the effect used this tick
+## (the game's toast), a shockwave this tick ([centre, radius]) and the shield's last tick.
+var active_progress := 0
+var ev_active := ""
+var ev_shockwave: Array = []
+var shield_until := -1
 ## Familiars (v0.3 start): one per carried familiar item, at most MAX_FAMILIARS (spec §5.4: 12
 ## visible). Each is [item, position, cooldown]. ev_zaps: [from, to] lines a guard drew this tick;
 ## ev_blocked: enemy shots a guard stopped.
@@ -324,6 +351,12 @@ func _init(config: Dictionary) -> void:
 		if not it.active.is_empty():
 			active_item = it
 			active_charges = int(it.active.get("charges", 1))
+	# v0.5 (Mark: "Rechtermuisknop is nu altijd het onboarding item? die moet breder"): a run may
+	# start with one active item drawn from `start_actives` (the loot stream), so the card button
+	# differs from run to run from the first room.
+	var starts: Array = config.get("start_actives", [])
+	if active_item == null and not starts.is_empty():
+		give_item(starts[rng.loot.randi_range(0, starts.size() - 1)])
 	player_hp = stats.get_stat("health")
 	floor_mode = config.get("floor", false)
 	if floor_mode:
@@ -428,6 +461,10 @@ func start_floor(index: int) -> void:
 	cfg["avoid_bosses"] = bosses_seen.duplicate()
 	floor = FloorMap.generate(rng, index, cfg)
 	bosses_seen.append_array(floor.bosses)
+	quest_left = -1
+	quest_rewarded = false
+	if active_item != null and active_item.active.get("per_floor", false):
+		active_charges = int(active_item.active.get("charges", 1))
 	ev_floor = true
 	enter_room(floor.start_id(), -1)
 
@@ -490,7 +527,7 @@ func _apply_band(index: int, cfg: Dictionary) -> void:
 		for size in wave_sizes:
 			grown.append(mini(mini(int(size) + int(float(sc["wave"]) * index), int(sc.get("wave_cap", 40))) + int(sc.get("cycle_wave", 0)) * quarter, WAVE_MAX))
 		cfg["wave_sizes"] = grown
-	for key in ["types", "boss_types", "boss_count", "screens", "notes"]:
+	for key in ["types", "boss_types", "boss_count", "screens", "notes", "quirk"]:
 		if band.has(key):
 			cfg[key] = band[key]
 	if band.has("elite"):
@@ -523,6 +560,7 @@ func enter_room(id: int, entry_door: int) -> void:
 	_reset_followers()
 	ev_room = true
 	_chain.clear()
+	room_usage = 0.0
 	pickups = r.pickups
 	if not r.visited:
 		r.visited = true
@@ -541,6 +579,15 @@ func enter_room(id: int, entry_door: int) -> void:
 			"treasure":
 				r.cleared = true
 				_put_offer(r)
+			"canteen":
+				r.cleared = true
+				_put_shop(r)
+			"review":
+				r.cleared = true
+				var ep := Pickup.new()
+				ep.kind = "envelope"
+				ep.pos = Vector2(480, 290)
+				pickups.append(ep)
 			"normal":
 				# v0.4: a congregation lore room is calm: cleared on the first visit, its chest
 				# at once (the game shows the Greats around the note).
@@ -550,6 +597,19 @@ func enter_room(id: int, entry_door: int) -> void:
 					_reward()
 			"boss":
 				pass
+		# v0.5: a vending machine against the back wall, an NPC on open floor.
+		if r.vending_at != Vector2.INF:
+			var vp := Pickup.new()
+			vp.kind = "vending"
+			vp.pos = r.vending_at
+			vp.text = r.vending.size()
+			pickups.append(vp)
+		if not r.npc.is_empty():
+			var np := Pickup.new()
+			np.kind = "npc"
+			np.note = r.npc
+			np.pos = r.npc_at
+			pickups.append(np)
 	doors_open = r.cleared
 	if not r.cleared:
 		if r.kind == "boss" and floor.boss_type >= 0:
@@ -579,6 +639,51 @@ func _put_offer(r: FloorMap.Room) -> void:
 		p.group = r.id
 		p.pos = Vector2(480 + (k - (n - 1) / 2.0) * 96.0, 196)
 		pickups.append(p)
+
+
+## v0.5 the canteen: the host behind the counter (an NPC), the stock in a row in front of it.
+func _put_shop(r: FloorMap.Room) -> void:
+	var host := Pickup.new()
+	host.kind = "npc"
+	host.note = "kantine"
+	host.pos = Vector2(480, 150)
+	pickups.append(host)
+	var n := r.shop.size()
+	for k in n:
+		var p := Pickup.new()
+		p.kind = "shop"
+		p.note = r.shop[k][0]
+		p.item = r.shop[k][1]
+		p.text = int(r.shop[k][2])
+		p.pos = Vector2(480 + (k - (n - 1) / 2.0) * 96.0, 250)
+		pickups.append(p)
+
+
+func economy() -> Dictionary:
+	return floor_cfg.get("economy", {})
+
+
+## A band's quirk factor (floors.json `quirk`), 1 when the band has none.
+func quirk(key: String) -> float:
+	return float(band.get("quirk", {}).get(key, 1.0))
+
+
+## Money in (or out, negative): the budget never goes below zero.
+func earn(amount: int, at: Vector2, reason: String) -> void:
+	if amount == 0:
+		return
+	var before := budget
+	budget = maxi(budget + amount, 0)
+	ev_money.append([budget - before, at, reason])
+
+
+## What clearing this room pays now: the room bonus less the AI's usage in it (whole euros).
+func room_bonus() -> int:
+	var eco := economy()
+	if eco.is_empty() or not floor_mode:
+		return 0
+	var full := float(eco.get("room", 0)) * quirk("budget")
+	return maxi(int(floor(full - room_usage * float(eco.get("burn", 0.0)))), 0)
 
 
 func _add_pickup(kind: String, at: Vector2, variant := 0) -> Pickup:
@@ -612,6 +717,7 @@ func give_item(it: ItemDef) -> void:
 	if not it.active.is_empty():
 		active_item = it
 		active_charges = int(it.active.get("charges", 1))
+		active_progress = 0
 
 
 ## The carried items plus the level start item and the perks (v0.3), for the build.
@@ -795,24 +901,103 @@ func _update_familiars() -> void:
 				spawn_projectile(p, dir.rotated(a), _damage * mult, 0, -1)
 
 
-## The card button, on the press: the active item's effect. freeze_enemies: every enemy in the
-## room (bosses too) stands still for `seconds`.
+## The card button, on the press: the active item's effect (v0.5: a pool of effects, see
+## ItemSchema.ACTIVE_EFFECTS). freeze_enemies: every enemy in the room (bosses too) stands still for
+## `seconds`; shockwave: `damage` x the player's damage to every enemy within `radius`, pushed
+## away and stunned a moment; nuke: `share` of every enemy's maximum hit points (bosses and
+## champions `boss_share`); heal: `heal` half-hearts; charm: every ordinary enemy turns on the
+## others for `seconds`; shield: nothing hurts the player for `seconds`.
 func _use_card(card: bool) -> void:
 	var pressed := card and not _card_prev
 	_card_prev = card
 	if not pressed or active_item == null or active_charges <= 0 or player_dead:
 		return
+	var a := active_item.active
+	var effect := str(a.get("effect", "freeze_enemies"))
+	# A heal at full health keeps its charge.
+	if effect == "heal" and player_hp >= stats.get_stat("health"):
+		return
 	active_charges -= 1
 	ev_card = true
-	var secs := float(active_item.active.get("seconds", 3.0))
-	carded.clear()
-	for e in enemies.count:
-		if enemies.alive[e] == 0:
-			continue
-		enemies.stun[e] = maxf(enemies.stun[e], secs)
-		carded[enemies.id[e]] = tick + int(secs * TICKS_PER_SECOND)
-		if enemy_defs[enemies.type[e]].get("boss", false):
-			ev_card_boss = true
+	ev_active = effect
+	var secs := float(a.get("seconds", 3.0))
+	match effect:
+		"shockwave":
+			var reach := float(a.get("radius", 220.0))
+			ev_shockwave = [player_pos, reach]
+			for e in enemies.count:
+				if enemies.alive[e] == 0:
+					continue
+				var away: Vector2 = enemies.pos[e] - player_pos
+				var d := away.length()
+				if d > reach + enemies.radius[e]:
+					continue
+				var dir := away / d if d > 0.001 else Vector2.RIGHT
+				enemies.pos[e] = room.resolve_circle(enemies.pos[e] + dir * 70.0 * (1.0 - d / (reach * 1.4)), enemies.radius[e], false)
+				enemies.stun[e] = maxf(enemies.stun[e], 0.5)
+				damage_enemy(e, _damage * float(a.get("damage", 6.0)), ProjectileManager.MAX_DEPTH)
+			grid_dirty = true
+			eshots.clear()
+		"nuke":
+			for e in enemies.count:
+				if enemies.alive[e] == 0:
+					continue
+				var big := enemies.rank[e] > 0 or enemy_defs[enemies.type[e]].get("boss", false)
+				if big:
+					ev_card_boss = true
+				flat_damage(e, enemies.max_hp[e] * float(a.get("boss_share" if big else "share", 0.25 if big else 1.0)))
+			eshots.clear()
+		"heal":
+			player_hp = minf(player_hp + float(a.get("heal", 2.0)), stats.get_stat("health"))
+		"charm":
+			if statuses.charm_index >= 0:
+				for e in enemies.count:
+					if enemies.alive[e] != 0 and enemies.rank[e] == 0 and not enemy_defs[enemies.type[e]].get("boss", false):
+						apply_status(e, statuses.charm_index, secs, ProjectileManager.MAX_DEPTH, false)
+		"shield":
+			player_iframes = maxf(player_iframes, secs)
+			shield_until = tick + int(secs * TICKS_PER_SECOND)
+		_:
+			carded.clear()
+			for e in enemies.count:
+				if enemies.alive[e] == 0:
+					continue
+				enemies.stun[e] = maxf(enemies.stun[e], secs)
+				carded[enemies.id[e]] = tick + int(secs * TICKS_PER_SECOND)
+				if enemy_defs[enemies.type[e]].get("boss", false):
+					ev_card_boss = true
+
+
+## v0.5: a charge of the active item comes back by its rule: one per `rooms` cleared rooms
+## (default 1), one per `kills` freed colleagues, or (per_floor) all of them on a new floor.
+func _charge_active(rooms_cleared: int, kills: int) -> void:
+	if active_item == null:
+		return
+	var a := active_item.active
+	var most := int(a.get("charges", 1))
+	if active_charges >= most or a.get("per_floor", false):
+		active_progress = 0
+		return
+	var need := int(a.get("kills", 0)) if a.has("kills") else int(a.get("rooms", 1))
+	active_progress += kills if a.has("kills") else rooms_cleared
+	while active_progress >= need and active_charges < most:
+		active_progress -= need
+		active_charges += 1
+	if active_charges >= most:
+		active_progress = 0
+
+
+## The share of the way to the active item's next charge (0-1; the HUD draws it). 1 when full.
+func active_fill() -> float:
+	if active_item == null:
+		return 0.0
+	var a := active_item.active
+	if active_charges >= int(a.get("charges", 1)):
+		return 1.0
+	if a.get("per_floor", false):
+		return 0.0
+	var need := int(a.get("kills", 0)) if a.has("kills") else int(a.get("rooms", 1))
+	return clampf(float(active_progress) / maxf(need, 1), 0.0, 1.0)
 
 
 ## Walking onto pickups, and the action button (rising edge) on a chest or the terminal.
@@ -823,7 +1008,7 @@ func _update_pickups(use: bool) -> void:
 		return
 	var max_hp := stats.get_stat("health")
 	for p in pickups.duplicate():
-		if p.kind == "chest" or p.kind == "note" or p.pos.distance_to(player_pos) > PICKUP_REACH + PLAYER_BODY or not pickups.has(p):
+		if p.kind in USE_KINDS or p.pos.distance_to(player_pos) > PICKUP_REACH + PLAYER_BODY or not pickups.has(p):
 			continue
 		if (p.kind == "pedestal" or p.kind == "exit") and room_cleared_tick >= 0 and tick - room_cleared_tick < int(PICKUP_GRACE * TICKS_PER_SECOND):
 			continue
@@ -842,6 +1027,8 @@ func _update_pickups(use: bool) -> void:
 				pickups = pickups.filter(func(o): return o.kind != "pedestal" or o.group != g)
 			"exit":
 				_floor_queued = true
+			"coin":
+				earn(int(economy().get("coin", 2)), p.pos, "coin")
 		ev_pickups.append([p.kind, p.item, p.pos])
 		pickups.erase(p)
 		objects_version += 1
@@ -852,6 +1039,11 @@ func _update_pickups(use: bool) -> void:
 		if p.kind == "chest" and not p.opened and p.pos.distance_to(player_pos) <= USE_REACH:
 			_open_chest(p)
 			return
+	# v0.5: the canteen, vending machines, the envelope and the NPCs (the nearest in reach).
+	var near := interactable_near()
+	if near != null:
+		_interact(near)
+		return
 	var best: Pickup = null
 	for p in pickups:
 		if p.kind == "note" and p.pos.distance_to(player_pos) <= USE_REACH and (best == null or p.pos.distance_to(player_pos) < best.pos.distance_to(player_pos)):
@@ -864,6 +1056,134 @@ func _update_pickups(use: bool) -> void:
 		var q := Vector2(clampf(player_pos.x, t.position.x, t.end.x), clampf(player_pos.y, t.position.y, t.end.y))
 		if q.distance_to(player_pos) <= USE_REACH:
 			ev_read = floor.room(room_id).lore
+
+
+## v0.5: the nearest shop item, vending machine, envelope or NPC within reach, or null.
+func interactable_near() -> Pickup:
+	var best: Pickup = null
+	for p in pickups:
+		if p.kind in ["shop", "vending", "envelope", "npc"] and p.pos.distance_to(player_pos) <= USE_REACH \
+				and (best == null or p.pos.distance_to(player_pos) < best.pos.distance_to(player_pos)):
+			best = p
+	return best
+
+
+func _interact(p: Pickup) -> void:
+	var eco := economy()
+	var r := floor.room(room_id)
+	match p.kind:
+		"shop":
+			if budget < p.text:
+				ev_shop.append(["broke", p.item, p.text, p.note])
+				return
+			earn(-p.text, p.pos, "shop")
+			match p.note:
+				"heal":
+					player_hp = minf(player_hp + 2.0, stats.get_stat("health"))
+				"shield":
+					player_shield = mini(player_shield + 1, MAX_SHIELD)
+				_:
+					if p.item != null:
+						give_item(p.item)
+			ev_shop.append(["bought", p.item, p.text, p.note])
+			pickups.erase(p)
+			# The stock is drawn once per floor: what was bought does not come back.
+			for k in r.shop.size():
+				if r.shop[k][0] == p.note and r.shop[k][1] == p.item:
+					r.shop.remove_at(k)
+					break
+		"vending":
+			var price := int(eco.get("vending_price", 2))
+			if r.vending.is_empty():
+				ev_vending.append(["empty", p.pos])
+				return
+			if budget < price:
+				ev_vending.append(["broke", p.pos])
+				return
+			earn(-price, p.pos, "vending")
+			var out: String = r.vending.pop_front()
+			p.text = r.vending.size()
+			match out:
+				"heal", "shield":
+					_add_pickup(out, p.pos + Vector2(0, 46))
+				"coins":
+					earn(int(eco.get("jackpot", 4)), p.pos, "jackpot")
+			ev_vending.append([out, p.pos])
+		"envelope":
+			if p.opened:
+				return
+			p.opened = true
+			if r.review_good:
+				if r.review_item != null:
+					give_item(r.review_item)
+				earn(int(eco.get("review_money", 6)), p.pos, "review")
+				ev_review.append([true, "promotion", r.review_item])
+			else:
+				match r.review_bad:
+					"ambush":
+						_ambush()
+					"paycut":
+						earn(-budget / 2, p.pos, "paycut")
+					_:
+						if not god_mode:
+							player_hp = maxf(player_hp - 2.0 * damage_mult, 1.0)
+						hits_taken += 1
+				ev_review.append([false, r.review_bad, null])
+		"npc":
+			match p.note:
+				"concierge":
+					if quest_left < 0 and not quest_rewarded:
+						quest_left = r.npc_value
+						ev_npc.append(["concierge", "quest", r.npc_value])
+					elif quest_left > 0:
+						ev_npc.append(["concierge", "wait", quest_left])
+					elif not quest_rewarded:
+						quest_rewarded = true
+						if r.npc_item != null:
+							give_item(r.npc_item)
+						earn(int(eco.get("quest_money", 3)), p.pos, "quest")
+						ev_npc.append(["concierge", "done", r.npc_item])
+					else:
+						ev_npc.append(["concierge", "talk", 0])
+				"holdout":
+					# First press: the offer; second: the trade (one heart for money), once.
+					if p.variant == 2 or player_dead:
+						ev_npc.append(["holdout", "talk", 0])
+					elif player_hp <= 2.0:
+						ev_npc.append(["holdout", "notrade", 0])
+					elif p.variant == 0:
+						p.variant = 1
+						ev_npc.append(["holdout", "offer", r.npc_value])
+					else:
+						p.variant = 2
+						player_hp -= 2.0
+						earn(r.npc_value, p.pos, "trade")
+						ev_npc.append(["holdout", "traded", r.npc_value])
+				_:
+					ev_npc.append([p.note, "talk", 0])
+	objects_version += 1
+	_store_pickups()
+
+
+## The envelope's ambush (v0.5): one of the band's champion groups (not a calm congregation)
+## appears around the room's middle and the doors shut until it is freed.
+func _ambush() -> void:
+	var groups: Array = band.get("elite", {}).get("groups", []).filter(func(g): return not g.has("lore"))
+	if groups.is_empty() or enemy_defs.is_empty():
+		return
+	var g: Dictionary = groups[(floor.index + room_id) % groups.size()]
+	var types: Array = g.get("types", [])
+	for k in types.size():
+		var t: int = types[k]
+		var a := TAU * k / maxf(types.size(), 1)
+		var at := room.resolve_circle(Vector2(480, 300) + Vector2(cos(a), sin(a) * 0.6) * 200.0, float(enemy_defs[t].get("radius", 12.0)), false)
+		var e := _add_enemy(t, at, float(g.get("hp", 1.0)))
+		if e >= 0 and enemy_defs[t].get("boss", false):
+			enemies.rank[e] = 1
+	floor.room(room_id).cleared = false
+	doors_open = false
+	room_usage = 0.0
+	ev_review.append([false, "ambush_start", null])
 
 
 func _open_chest(p: Pickup) -> void:
@@ -963,7 +1283,14 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 	ev_lore_room = false
 	ev_infights.clear()
 	ev_summoned = 0
+	ev_money.clear()
+	ev_shop.clear()
+	ev_vending.clear()
+	ev_review.clear()
+	ev_npc.clear()
 	ev_card = false
+	ev_active = ""
+	ev_shockwave = []
 	ev_card_boss = false
 	ev_zaps.clear()
 	ev_auras.clear()
@@ -1013,6 +1340,7 @@ func _bill() -> void:
 		if enemies.alive[e] != 0:
 			tokens += float(enemy_defs[enemies.type[e]].get("tokens", 1.0))
 	invoice += tokens * token_rate * DT
+	room_usage += tokens * token_rate * DT
 
 
 func _move_player(move: Vector2) -> void:
@@ -1585,6 +1913,10 @@ func _process_kills() -> void:
 		ev_defeated.append([kill.pos, kill.type, kill.rank])
 		if not level_cfg.is_empty() and not kill.summoned:
 			xp += int(enemy_defs[kill.type].get("xp", 1))
+		if not kill.summoned and active_item != null and active_item.active.has("kills"):
+			_charge_active(0, 1)
+		if quest_left > 0 and not kill.summoned:
+			quest_left -= 1
 		if kill.rank == 2 and band.get("final", false) and not _boss_left():
 			ev_final = true
 		for m in build.kill:
@@ -1624,10 +1956,18 @@ func _update_room() -> void:
 	room_cleared_tick = tick
 	eshots.clear()
 	if floor_mode:
-		floor.room(room_id).cleared = true
+		var r := floor.room(room_id)
+		if not r.cleared and not economy().is_empty():
+			var eco := economy()
+			var pay := room_bonus()
+			if r.kind == "boss":
+				pay += int(eco.get("boss", 0) * quirk("budget"))
+			elif r.elite >= 0:
+				pay += int(eco.get("champion", 0) * quirk("budget"))
+			earn(pay, player_pos, "room")
+		r.cleared = true
 		_reward()
-	if active_item != null:
-		active_charges = mini(active_charges + 1, int(active_item.active.get("charges", 1)))
+	_charge_active(1, 0)
 
 
 func room_clear() -> bool:

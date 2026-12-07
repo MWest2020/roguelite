@@ -1,0 +1,26 @@
+{
+  "id": "b_afwezigheidsmelding",
+  "theme": "B",
+  "name": "ITEM_B_AFWEZIGHEIDSMELDING_NAME",
+  "flavor": "ITEM_B_AFWEZIGHEIDSMELDING_FLAVOR",
+  "type": "active",
+  "quality": 2,
+  "pools": [
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "active",
+    "shield"
+  ],
+  "active": {
+    "effect": "shield",
+    "seconds": 3.0,
+    "charges": 2,
+    "rooms": 2
+  },
+  "visual": {
+    "sprite": "props/icon-afwezig.png"
+  },
+  "unlock": "default"
+}

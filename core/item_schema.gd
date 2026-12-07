@@ -20,7 +20,15 @@ const TOP_KEYS: Array[String] = [
 ## around it now and then).
 const FAMILIAR_KINDS: Array[String] = ["guard", "shooter", "orbit", "aura"]
 ## v0.2/v0.3 active items (the card button): what pressing it does. The Core knows these effects.
-const ACTIVE_EFFECTS: Array[String] = ["freeze_enemies"]
+## v0.5 (Mark: "Rechtermuisknop is nu altijd het onboarding item? die moet breder ... shockwaves,
+## iets wat je bewaart voor de floor boss of iets wat kan opladen per aantal rooms"):
+## shockwave (damage and a push in `radius`), nuke (`share` of every enemy's maximum hit points,
+## bosses `boss_share`), heal (`heal` half-hearts), charm (every ordinary enemy charmed `seconds`),
+## shield (the player cannot be hurt for `seconds`). How a charge comes back: `rooms` (one per that
+## many cleared rooms, default 1), `kills` (one per that many freed colleagues) or `per_floor`
+## (all charges back on a new floor, none from rooms: the one you save for the boss).
+const ACTIVE_EFFECTS: Array[String] = ["freeze_enemies", "shockwave", "nuke", "heal", "charm", "shield"]
+const ACTIVE_KEYS: Array[String] = ["effect", "seconds", "charges", "rooms", "kills", "per_floor", "damage", "radius", "share", "boss_share", "heal"]
 const REQUIRED: Array[String] = ["id", "theme", "name", "flavor", "type", "quality", "pools", "tags"]
 ## v0.3 `wear`: a key of the theme's wearables (theme.json "wear"): the player wears it while the
 ## item is carried (Mark: "Changes in appearance on the main character").
@@ -183,8 +191,16 @@ static func _check_active(a, type: String, where: String, e: Array[String]) -> v
 		e.append("%s: active must be an object" % where)
 		return
 	for k in a:
-		if k not in ["effect", "seconds", "charges"]:
+		if k not in ACTIVE_KEYS:
 			e.append("%s: active has unknown key \"%s\"" % [where, k])
+	for k in ["rooms", "kills"]:
+		if a.has(k) and (not _is_int(a[k]) or int(a[k]) < 1 or int(a[k]) > 60):
+			e.append("%s: active.%s must be a whole number 1-60" % [where, k])
+	if a.has("per_floor") and not a["per_floor"] is bool:
+		e.append("%s: active.per_floor must be true or false" % where)
+	for k in ["damage", "radius", "share", "boss_share", "heal"]:
+		if a.has(k) and (not _is_number(a[k]) or is_nan(float(a[k])) or float(a[k]) < 0.0 or float(a[k]) > 1000.0):
+			e.append("%s: active.%s must be a number 0-1000" % [where, k])
 	if a.get("effect", "") not in ACTIVE_EFFECTS:
 		e.append("%s: active.effect must be one of %s" % [where, ACTIVE_EFFECTS])
 	var secs = a.get("seconds", null)

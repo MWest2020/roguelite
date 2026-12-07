@@ -105,7 +105,24 @@
     "boom": ["fx/boom-0.png", "fx/boom-1.png", "fx/boom-2.png", "fx/boom-3.png", "fx/boom-4.png", "fx/boom-5.png"],
     "scorch": "fx/scorch.png",
     "spark": "fx/spark.png",
-    "dust": ["props/dust-0.png", "props/dust-1.png", "props/dust-2.png"]
+    "dust": ["props/dust-0.png", "props/dust-1.png", "props/dust-2.png"],
+    "_doc_v05": "v0.5 economy (art/props-v05/build.py, by agy): the coin, vending machines (lit: in reach), the canteen counter, the performance review's desk and envelope",
+    "coin": "props/coin.png",
+    "vending_snack": "props/vending-snack.png",
+    "vending_snack_lit": "props/vending-snack-lit.png",
+    "vending_coffee": "props/vending-coffee.png",
+    "vending_coffee_lit": "props/vending-coffee-lit.png",
+    "vending_empty": "props/vending-empty.png",
+    "counter": "props/counter.png",
+    "envelope": "props/envelope.png",
+    "envelope_lit": "props/envelope-lit.png",
+    "envelope_open": "props/envelope-open.png"
+  },
+  "npcs": {
+    "_doc": "v0.5 NPCs (Mark: 'Her en der NPC's om mee te interacteren'): not possessed, talked to with the action button; strips of 4 frames from agy's model sheets (art/characters/build.py)",
+    "kantine": "characters/npc-kantine.png",
+    "concierge": "characters/npc-concierge.png",
+    "holdout": "characters/npc-collega.png"
   },
   "drift": ["props/drift/chair.png", "props/drift/monitor.png", "props/drift/papers.png", "props/drift/mug.png", "props/drift/stapler.png", "props/drift/lamp.png", "props/drift/plant.png", "props/drift/phone.png", "props/drift/binder.png", "props/drift/keyboard.png"],
   "wear": {

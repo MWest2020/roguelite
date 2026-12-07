@@ -74,6 +74,9 @@ const REPLY_DELAY := 1.6
 var _reply: Array = []
 var _items_text := ""
 var _seed_text := ""
+## v0.5: money in and out, floating up from where it happened ([text, screen pos, seconds left]).
+var _pops: Array = []
+const POP_TIME := 1.1
 var _toast_text := ""
 var _toast_time := 0.0
 var _hint_time := 6.0
@@ -146,12 +149,17 @@ func free_bubble(tip: Vector2, text: String) -> void:
 	_free_bubbles.append([tip, text, BARK_TIME])
 
 
+func money_pop(amount: int, at: Vector2) -> void:
+	_pops.append([("+" if amount > 0 else "-") + tr("UI_BUDGET_AMOUNT") % str(absi(amount)), GameView.to_screen(at) + Vector2(0, -26), POP_TIME, amount > 0])
+
+
 func toast(text: String) -> void:
 	_toast_text = text
 	_toast_time = 2.5
 
 
 func reset_run() -> void:
+	_pops.clear()
 	_banner_time = 0.0
 	_note_time = 0.0
 	_level_time = 0.0
@@ -329,6 +337,12 @@ func _rival_exchange(a: int, b: int, rng: RandomNumberGenerator) -> bool:
 
 
 func update_hud(dt: float, item_names: PackedStringArray) -> void:
+	var keep_pops := []
+	for pp in _pops:
+		pp[2] -= dt
+		if pp[2] > 0.0:
+			keep_pops.append(pp)
+	_pops = keep_pops
 	_seed_text = tr("UI_SEED") % sim.rng.code
 	_room_text = "%s   %s" % [tr("UI_ROOM") % (sim.room_index + 1), tr("UI_FREED") % sim.defeated_total]
 	# As many item names as fit on the line.
@@ -403,6 +417,13 @@ func _draw() -> void:
 		var charges := mini(int(sim.active_item.active.get("charges", 1)), 6)
 		for k in charges:
 			draw_rect(Rect2(cx - 2 + k * 3, 15, 2, 2), _c("possessed") if k < sim.active_charges else _c("uptime-off"))
+		# v0.5: the way to the next charge as a thin bar left of the icon (rooms or freed
+		# colleagues; an item saved for the boss shows none: it comes back on the next floor).
+		var fill := sim.active_fill()
+		if fill < 1.0 and not sim.active_item.active.get("per_floor", false):
+			draw_rect(Rect2(cx - 4, 2, 2, 13), _c("uptime-off"))
+			var fh := floorf(13.0 * fill)
+			draw_rect(Rect2(cx - 4, 15 - fh, 2, fh), _c("possessed"))
 	_invoice()
 	_say(_small, SMALL_SIZE, _room_text, Vector2(122, 7), _c("paper"))
 	_say(_small, SMALL_SIZE, _items_text, Vector2(122, 16), _c("wall"))
@@ -440,7 +461,7 @@ func _floor_ui() -> void:
 	for id in sim.carded:
 		var e := sim.enemies.slot_of(id)
 		if e >= 0 and sim.tick < sim.carded[id]:
-			_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -44), tr("STATUS_ONBOARDING"), true)
+			_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -44), tr("STATUS_ONBOARDING" if sim.active_item == null or "card" in sim.active_item.tags else "STATUS_STRIKE"), true)
 	for b in _barks:
 		var e := sim.enemies.slot_of(b[0])
 		if e >= 0:
@@ -449,8 +470,19 @@ func _floor_ui() -> void:
 		_bubble(b[0], b[1])
 	if objects != null:
 		var prompt := ""
+		var use = sim.interactable_near()
 		if objects.chest_near() != null:
 			prompt = tr("UI_USE_OPEN")
+		elif use != null:
+			match use.kind:
+				"shop":
+					prompt = tr("UI_USE_BUY") % (tr("UI_BUDGET_AMOUNT") % str(use.text))
+				"vending":
+					prompt = tr("UI_USE_VEND") % (tr("UI_BUDGET_AMOUNT") % str(int(sim.economy().get("vending_price", 2))))
+				"envelope":
+					prompt = tr("REVIEW_PROMPT") if not use.opened else ""
+				"npc":
+					prompt = tr("UI_USE_TALK")
 		elif objects.terminal_near() and _lore_time <= 0.0:
 			prompt = tr("UI_USE_READ")
 		if not prompt.is_empty():
@@ -458,6 +490,22 @@ func _floor_ui() -> void:
 		var ped = objects.pedestal_near()
 		if ped != null and ped.item != null:
 			_panel(tr(ped.item.name), tr(ped.item.flavor), 214.0)
+		elif use != null and use.kind == "shop" and use.item != null and _say_time <= 0.0:
+			_panel(tr(use.item.name), tr(use.item.flavor), 214.0)
+		# v0.5: the canteen's price tags under its stock.
+		for p in sim.pickups:
+			if p.kind == "shop":
+				var tag := tr("UI_BUDGET_AMOUNT") % str(p.text)
+				var at := GameView.to_screen(p.pos) + Vector2(0, 16)
+				var tw := _small.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x if _small != null else 0.0
+				draw_rect(Rect2(floorf(at.x - tw / 2.0 - 2), at.y - 7, ceilf(tw) + 4, 9), _c("ink"))
+				_say(_small, SMALL_SIZE, tag, Vector2(floorf(at.x - tw / 2.0), at.y), _c("uptime-on") if sim.budget >= p.text else _c("wall"))
+	for pp in _pops:
+		var t: float = 1.0 - pp[2] / POP_TIME
+		var c := _c("uptime-on") if pp[3] else _c("alert")
+		c.a = 1.0 if t < 0.7 else (1.0 - t) / 0.3
+		var tw := _small.get_string_size(pp[0], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x if _small != null else 0.0
+		_say(_small, SMALL_SIZE, pp[0], (pp[1] + Vector2(-tw / 2.0, -14.0 * t)).floor(), c)
 	_minimap()
 	_boss_bar()
 	if _lore_time > 0.0:
@@ -697,8 +745,10 @@ func _intro() -> void:
 	var key_w := 0.0
 	for r in rows:
 		key_w = maxf(key_w, _small.get_string_size(r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x)
+	# v0.5: one line on the budget under the controls (what the slip top right means).
+	var money: PackedStringArray = _wrap_words(_small, SMALL_SIZE, tr("UI_BUDGET_EXPLAIN"), w) if pack != null and pack.string_keys.has("UI_BUDGET_EXPLAIN") else PackedStringArray()
 	# The panel grows with its text and sits in the middle of the room.
-	var h := 15.0 + lore.size() * 12.0 + 22.0 + rows.size() * 10.0 + 24.0
+	var h := 15.0 + lore.size() * 12.0 + 22.0 + rows.size() * 10.0 + 24.0 + (money.size() * 9.0 + 4.0 if not money.is_empty() else 0.0)
 	var box := Rect2(floorf((GameView.SIZE.x - INTRO_WIDTH) / 2.0), floorf(BAND + (GameView.SIZE.y - BAND - h) / 2.0), INTRO_WIDTH, h)
 	draw_rect(box.grow(1.0), _c("ink"))
 	draw_rect(box, Color(_c("night"), 0.94))
@@ -716,6 +766,11 @@ func _intro() -> void:
 		_say(_small, SMALL_SIZE, r[0], Vector2(x, y), _c("desk"))
 		_say(_small, SMALL_SIZE, r[1], Vector2(x + key_w + 10.0, y), _c("paper"))
 		y += 10.0
+	if not money.is_empty():
+		y += 4.0
+		for line in money:
+			_say(_small, SMALL_SIZE, line, Vector2(x, y), _c("uptime-on"))
+			y += 9.0
 	_say_centred(_font, FONT_SIZE, tr("UI_START_TOUCH" if touch_on else "UI_START"), box.end.y - 6.0, _c("player"))
 
 
@@ -844,17 +899,21 @@ func _invoice() -> void:
 		var dy := 1 if k % 2 == 0 else 0
 		draw_rect(Rect2(x + k * 2, h - dy, 2, 1 + dy), _c("ink"))
 	draw_rect(Rect2(x, 0, w, 1), Color(_c("paper")).darkened(0.12))
-	_text(_small, "UI_INVOICE_LABEL", Vector2(x + 4, 7), _c("ink"))
+	# v0.5 (Mark: "Ik weet nog steeds niet wat monthly usage is"): the slip shows the budget, the
+	# money of the run. While a fight runs, the room bonus shows under it, shrinking as the AI's
+	# usage eats it (fast is rich). The run's AI bill itself comes on the final bill.
+	_text(_small, "UI_BUDGET_LABEL", Vector2(x + 4, 7), _c("ink"))
 	if _font == null:
 		return
-	# v0.3 Token Spend: the bill of the run so far (spec §9), red once it climbs.
-	var amount := tr("UI_INVOICE_AMOUNT") % _money(sim.invoice)
-	var ink := _c("alert") if sim.invoice >= 10.0 else _c("ink")
+	var bonus := sim.room_bonus() if not sim.doors_open and sim.enemies.alive_count() > 0 else -1
+	if bonus >= 0 and not sim.economy().is_empty():
+		_say(_small, SMALL_SIZE, tr("UI_ROOM_BONUS") % str(bonus), Vector2(x + 4, 17), _c("alert") if bonus == 0 else _c("slate"))
+	var amount := tr("UI_BUDGET_AMOUNT") % str(sim.budget)
 	var cell := ceilf(_font.get_string_size("0", HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_FONT_UI).x)
 	var cx := x + w - 3 - amount.length() * cell
 	for ch in amount:
 		var cw := _font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_FONT_UI).x
-		draw_string(_font, Vector2(cx + floorf((cell - cw) / 2.0), 18), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_FONT_UI, ink)
+		draw_string(_font, Vector2(cx + floorf((cell - cw) / 2.0), 18), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_FONT_UI, _c("ink"))
 		cx += cell
 
 

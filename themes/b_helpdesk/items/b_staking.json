@@ -1,0 +1,26 @@
+{
+  "id": "b_staking",
+  "theme": "B",
+  "name": "ITEM_B_STAKING_NAME",
+  "flavor": "ITEM_B_STAKING_FLAVOR",
+  "type": "active",
+  "quality": 2,
+  "pools": [
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "active",
+    "strike"
+  ],
+  "active": {
+    "effect": "freeze_enemies",
+    "seconds": 3.0,
+    "charges": 1,
+    "kills": 12
+  },
+  "visual": {
+    "sprite": "props/icon-staking.png"
+  },
+  "unlock": "default"
+}

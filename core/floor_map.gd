@@ -54,6 +54,24 @@ class Room:
 	var congregation := false
 	## v0.3 notes: [kind, position (Vector2), text index, obstacle index or -1] the player can read.
 	var notes: Array = []
+	## v0.5 economy (Mark: "Elke floor moet iets van een canteen hebben, een shop ... geld ... maar
+	## maak het schaars. Kan ook gebruikt worden voor vending machines"): the canteen's stock
+	## ([kind "item"|"heal"|"shield", ItemDef or null, price]); a vending machine (its spot, or
+	## Vector2.INF: none) and what it gives, in order ("heal", "shield", "coins", "dud").
+	var shop: Array = []
+	var vending_at := Vector2.INF
+	var vending: Array[String] = []
+	## v0.5 the make-or-break room (kind "review"): the envelope's outcome, drawn now: good (an
+	## item and money) or bad ("ambush": a champion group, "paycut": half the budget, "hurt").
+	var review_good := false
+	var review_bad := ""
+	var review_item: ItemDef = null
+	## v0.5 NPCs: "" or "concierge" (a small quest) or "holdout" (a trade), where they stand, the
+	## quest's size or the trade's price, and the concierge's reward.
+	var npc := ""
+	var npc_at := Vector2.INF
+	var npc_value := 0
+	var npc_item: ItemDef = null
 
 
 ## v0.5 floor shapes: "sprawl" (a new room may grow from any room: the v0.4 floors), "corridor"
@@ -87,8 +105,9 @@ static func generate(rng: RngStreams, floor_index: int, cfg: Dictionary) -> Floo
 	want = clampi(want, 5, int(cfg.get("rooms_max", 16)))
 	if cfg.get("shapes", false):
 		f.shape = SHAPES[rng.layout.randi_range(0, SHAPES.size() - 1)]
-	f._grow(rng.layout, want)
+	f._grow(rng.layout, want, 2 + (1 if cfg.get("canteen", false) else 0))
 	f._assign_kinds(rng.layout)
+	f._assign_extra_kinds(rng.layout, cfg, floor_index)
 	var templates: Array = cfg.get("room_templates", [])
 	var waves: Array = cfg.get("wave_sizes", [9])
 	var enemy_types: int = cfg.get("enemy_types", 1)
@@ -116,12 +135,15 @@ static func generate(rng: RngStreams, floor_index: int, cfg: Dictionary) -> Floo
 			"door_mask": r.mask, "clear_centre": r.kind != "normal", "types": cfg.get("types", [])}
 		# The treasure and boss rooms keep their middle free (pedestals, the boss fight).
 		var t: Array = templates if r.kind == "normal" or r.kind == "start" else []
+		if r.kind == "review":
+			w = []
 		r.layout = RoomLayout.generate(rng.layout, floor_index * 64 + r.id, enemy_types, w, t, opts)
 		r.lore = rng.layout.randi_range(0, lore_count - 1)
 	f._draw_elites(rng.layout, cfg.get("elite", {}))
 	f._draw_notes(rng.layout, cfg.get("notes", []))
 	f._draw_computers(rng.layout, cfg.get("computers", []))
 	f._draw_loot(rng.loot, cfg.get("weapons", []), cfg.get("passives", []))
+	f._draw_economy(rng, cfg)
 	return f
 
 
@@ -241,10 +263,10 @@ func _neighbours(cell: Vector2i) -> int:
 
 ## Grows the floor from the start cell: each new room touches exactly one existing room, so the
 ## floor is a tree of corridors with dead ends (where the treasure and boss rooms go).
-func _grow(rng: RandomNumberGenerator, want: int) -> void:
+func _grow(rng: RandomNumberGenerator, want: int, ends := 2) -> void:
 	_add(START)
 	var tries := 0
-	while (rooms.size() < want or _dead_ends().size() < 2) and tries < 2000:
+	while (rooms.size() < want or _dead_ends().size() < ends) and tries < 2000:
 		tries += 1
 		var pick := rng.randi_range(0, rooms.size() - 1)
 		# The shape biases where the next room grows from (three tries in four).
@@ -309,6 +331,96 @@ func _assign_kinds(rng: RandomNumberGenerator) -> void:
 		rooms[ends[rng.randi_range(0, ends.size() - 1)]].kind = "treasure"
 
 
+## v0.5: a canteen on every floor (cfg "canteen"), from floor `review_from` on a make-or-break
+## room with the chance `review_chance`. Each takes a dead end that is neither the boss nor the
+## treasure room when one is left, else a normal room that is not next to the start.
+func _assign_extra_kinds(rng: RandomNumberGenerator, cfg: Dictionary, floor_index: int) -> void:
+	var want: Array[String] = []
+	if cfg.get("canteen", false):
+		want.append("canteen")
+	if floor_index >= int(cfg.get("review_from", 1)) and rng.randf() < float(cfg.get("review_chance", 0.0)):
+		want.append("review")
+	for kind in want:
+		var ends := _dead_ends().filter(func(id): return rooms[id].kind == "normal")
+		if ends.is_empty():
+			ends = range(1, rooms.size()).filter(func(id): return rooms[id].kind == "normal" and _neighbours(rooms[id].cell) <= 2 \
+				and not (rooms[id].cell - START).abs().x + (rooms[id].cell - START).abs().y <= 1)
+		if ends.is_empty():
+			continue
+		rooms[ends[rng.randi_range(0, ends.size() - 1)]].kind = kind
+
+
+## v0.5 economy, drawn when the floor is made (layout stream for spots, loot stream for stock and
+## outcomes), so a floor's shop, machines, envelope and NPCs are the same for a seed whatever the
+## play. cfg "economy": prices, chances and amounts (floors.json, docs/reference/floors.md); a band
+## `quirk` may raise the vending chance.
+func _draw_economy(rng: RngStreams, cfg: Dictionary) -> void:
+	var eco: Dictionary = cfg.get("economy", {})
+	if eco.is_empty():
+		return
+	var prices: Dictionary = eco.get("prices", {})
+	var quirk: Dictionary = cfg.get("quirk", {})
+	var passives: Array[ItemDef] = []
+	for it in cfg.get("passives", []):
+		var taken := false
+		for r in rooms:
+			if r.chest_item == it:
+				taken = true
+		if not taken:
+			passives.append(it)
+	var actives := passives.filter(func(it): return not it.active.is_empty())
+	var plain: Array[ItemDef] = []
+	plain.assign(passives.filter(func(it): return it.active.is_empty()))
+	var vend_chance := float(eco.get("vending_chance", 0.0)) * float(quirk.get("vending", 1.0))
+	for r in rooms:
+		match r.kind:
+			"canteen":
+				var it := _take(rng.loot, plain)
+				if it != null:
+					r.shop.append(["item", it, int(prices.get("q%d" % clampi(it.quality, 0, 4), 8))])
+				if not actives.is_empty():
+					var a: ItemDef = actives[rng.loot.randi_range(0, actives.size() - 1)]
+					r.shop.append(["item", a, int(prices.get("active", 8))])
+				var c := "heal" if rng.loot.randf() < 0.6 else "shield"
+				r.shop.append([c, null, int(prices.get(c, 3))])
+			"review":
+				r.review_good = rng.loot.randf() < float(eco.get("review_good", 0.5))
+				if r.review_good:
+					r.review_item = _take(rng.loot, plain)
+				else:
+					var roll := rng.loot.randf()
+					r.review_bad = "ambush" if roll < 0.5 else ("paycut" if roll < 0.75 else "hurt")
+			"normal":
+				if r.congregation or r.elite >= 0:
+					continue
+				if rng.loot.randf() < vend_chance:
+					var taken: Array = r.notes.map(func(n): return n[1])
+					r.vending_at = r.layout.note_spot(rng.layout, true, taken)
+					if r.vending_at != Vector2.INF:
+						for k in int(eco.get("vending_uses", 2)):
+							var v := rng.loot.randf()
+							r.vending.append("heal" if v < 0.4 else ("shield" if v < 0.65 else ("coins" if v < 0.75 else "dud")))
+	# NPCs: each kind at most once per floor, in a normal room that is no champion room.
+	var spots := range(rooms.size()).filter(func(id): return rooms[id].kind == "normal" and rooms[id].elite < 0)
+	for kind in ["concierge", "holdout"]:
+		if spots.is_empty() or rng.loot.randf() >= float(eco.get(kind + "_chance", 0.0)):
+			continue
+		var id: int = spots[rng.loot.randi_range(0, spots.size() - 1)]
+		spots.erase(id)
+		var r := rooms[id]
+		var taken: Array = r.notes.map(func(n): return n[1])
+		if r.vending_at != Vector2.INF:
+			taken.append(r.vending_at)
+		r.npc_at = r.layout.note_spot(rng.layout, false, taken)
+		if r.npc_at == Vector2.INF:
+			continue
+		r.npc = kind
+		var span: Array = eco.get(kind + "_value", [3, 5])
+		r.npc_value = rng.loot.randi_range(int(span[0]), int(span[1]))
+		if kind == "concierge":
+			r.npc_item = _take(rng.loot, plain)
+
+
 func _draw_loot(rng: RandomNumberGenerator, weapons: Array, passives: Array) -> void:
 	var w_left: Array[ItemDef] = []
 	w_left.assign(weapons)
@@ -335,7 +447,9 @@ func _draw_loot(rng: RandomNumberGenerator, weapons: Array, passives: Array) -> 
 						r.chest_item = _take(rng, p_left)
 					else:
 						for k in 2:
-							r.chest_pickups.append("heal" if rng.randf() < 0.5 else "shield")
+							# v0.5: a chest's two pickups may be money (a coin) too.
+							var c := rng.randf()
+							r.chest_pickups.append("heal" if c < 0.4 else ("shield" if c < 0.75 else "coin"))
 
 
 ## Draws one item by quality weight (LootTable's odds) and removes it from `left`.
@@ -364,6 +478,14 @@ func digest_text() -> String:
 			s += " elite%d" % r.elite
 		if r.congregation:
 			s += " lore"
+		for it in r.shop:
+			s += " shop:%s%s@%d" % [it[0], ("[" + it[1].id + "]") if it[1] != null else "", it[2]]
+		if not r.vending.is_empty():
+			s += " vending:" + ",".join(r.vending)
+		if r.kind == "review":
+			s += " review:" + (("good[" + (r.review_item.id if r.review_item != null else "-") + "]") if r.review_good else r.review_bad)
+		if not r.npc.is_empty():
+			s += " npc:%s%d" % [r.npc, r.npc_value]
 		for n in r.notes:
 			s += " note:%s%d" % [n[0], n[2]]
 	return s

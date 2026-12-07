@@ -1,0 +1,26 @@
+{
+  "id": "b_teamuitje",
+  "theme": "B",
+  "name": "ITEM_B_TEAMUITJE_NAME",
+  "flavor": "ITEM_B_TEAMUITJE_FLAVOR",
+  "type": "active",
+  "quality": 2,
+  "pools": [
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "active",
+    "charm"
+  ],
+  "active": {
+    "effect": "charm",
+    "seconds": 5.0,
+    "charges": 1,
+    "rooms": 2
+  },
+  "visual": {
+    "sprite": "props/icon-teamuitje.png"
+  },
+  "unlock": "default"
+}

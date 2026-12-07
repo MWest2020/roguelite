@@ -1,0 +1,28 @@
+{
+  "id": "b_brandalarm",
+  "theme": "B",
+  "name": "ITEM_B_BRANDALARM_NAME",
+  "flavor": "ITEM_B_BRANDALARM_FLAVOR",
+  "type": "active",
+  "quality": 2,
+  "pools": [
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "active",
+    "shockwave"
+  ],
+  "active": {
+    "effect": "shockwave",
+    "damage": 6.0,
+    "radius": 230.0,
+    "charges": 1,
+    "rooms": 2,
+    "seconds": 1.0
+  },
+  "visual": {
+    "sprite": "props/icon-brandalarm.png"
+  },
+  "unlock": "default"
+}

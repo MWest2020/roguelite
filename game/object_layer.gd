@@ -27,6 +27,10 @@ var _sus: Array = []
 var _hidden := {}
 var sus_events: Array = []
 const SUS_REACH := 110.0
+## v0.5: usable props ([Sprite2D, Pickup, base key]: the lit sprite swaps in when in reach) and the
+## NPC sprites (they idle on the tick).
+var _uses: Array = []
+var _npcs: Array[Sprite2D] = []
 
 
 func _t(key: String) -> Texture2D:
@@ -94,6 +98,11 @@ func refresh() -> void:
 			bkey = "screen_broken"
 		if _t(bkey) != null:
 			_put(_t(bkey), GameView.to_screen(c) + Vector2(0, 5), 0.0, true)
+	_uses.clear()
+	_npcs.clear()
+	# v0.5: the canteen counter stands behind its host.
+	if sim.floor_mode and sim.floor.room(sim.room_id).kind == "canteen" and _t("counter") != null:
+		_put(_t("counter"), GameView.to_screen(Vector2(480, 172)))
 	for p in sim.pickups:
 		var at := GameView.to_screen(p.pos)
 		match p.kind:
@@ -115,6 +124,32 @@ func refresh() -> void:
 			"exit":
 				if _t("lift") != null:
 					_put(_t("lift"), at + Vector2(0, 12))
+			# v0.5 economy: coins, the canteen's stock, vending machines, the envelope, NPCs.
+			"coin":
+				if _t("coin") != null:
+					_floating.append([_put(_t("coin"), at + Vector2(0, 4)), at.y + 4])
+			"shop":
+				if _t("pedestal") != null:
+					_put(_t("pedestal"), at + Vector2(0, 8))
+				var icon: Texture2D = _shop_icon(p)
+				if icon != null:
+					_floating.append([_put(icon, at + Vector2(0, 9), 19.0), at.y + 9])
+			"vending":
+				var vkey := _vending_key(p)
+				if _t(vkey) != null:
+					_uses.append([_put(_t(vkey), at + Vector2(0, 40)), p, vkey])
+			"envelope":
+				var ekey := "envelope_open" if p.opened else "envelope"
+				if _t(ekey) != null:
+					_uses.append([_put(_t(ekey), at + Vector2(0, 10)), p, ekey])
+			"npc":
+				var tex := _npc_tex(p.note)
+				if tex != null:
+					var frames := 4 if tex.get_width() >= tex.get_height() * 2 else 1
+					var sp := _put(tex, at + Vector2(0, 16))
+					sp.hframes = frames
+					sp.offset = Vector2(-floorf(tex.get_width() / frames / 2.0), -tex.get_height())
+					_npcs.append(sp)
 			"pedestal":
 				if _t("pedestal") != null:
 					_put(_t("pedestal"), at + Vector2(0, 8))
@@ -124,6 +159,28 @@ func refresh() -> void:
 					var s := _put(icon, at + Vector2(0, 9), 19.0)
 					_floating.append([s, at.y + 9])
 	_animate()
+
+
+## v0.5: a shop item's icon: the item's own sprite, a weapon's skin, or the pickup's sprite.
+func _shop_icon(p) -> Texture2D:
+	if p.item == null:
+		return _t("uptime" if p.note == "heal" else "firewall")
+	var rel: String = p.item.visual.get("sprite", "")
+	return pack.texture(rel) if not rel.is_empty() else _item_icon(p.item)
+
+
+func _vending_key(p) -> String:
+	if p.text <= 0:
+		return "vending_empty"
+	return "vending_coffee" if int(p.pos.x) % 3 == 0 else "vending_snack"
+
+
+func _npc_tex(id: String) -> Texture2D:
+	var key := "npc:" + id
+	if not _tex.has(key):
+		var rel: String = pack.meta.get("npcs", {}).get(id, "")
+		_tex[key] = pack.texture(rel) if not rel.is_empty() else null
+	return _tex[key]
 
 
 ## A weapon on a pedestal shows its projectile skin, or the theme's default shot.
@@ -167,6 +224,15 @@ func _animate() -> void:
 		var key: String = n[1].note + ("_lit" if n[1] == near_note else "")
 		if is_instance_valid(s) and _t(key) != null and s.texture != _t(key):
 			s.texture = _t(key)
+	var near_use = sim.interactable_near() if sim.floor_mode else null
+	for u in _uses:
+		var s: Sprite2D = u[0]
+		var key: String = u[2] + ("_lit" if u[1] == near_use and not u[1].opened else "")
+		if is_instance_valid(s) and _t(key) != null and s.texture != _t(key):
+			s.texture = _t(key)
+	for s in _npcs:
+		if is_instance_valid(s) and s.hframes > 1:
+			s.frame = 0 if (sim.tick / 30) % 4 != 3 else 2
 	if _terminal != null and is_instance_valid(_terminal):
 		var near := terminal_near()
 		var key := "terminal_lit" if near else "terminal"
