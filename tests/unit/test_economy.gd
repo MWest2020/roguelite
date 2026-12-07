@@ -155,8 +155,10 @@ func test_concierge_quest_and_holdout_trade() -> void:
 			s.enter_room(r.id, -1)
 			var npc = s.pickups.filter(func(p): return p.kind == "npc" and p.note == r.npc)[0]
 			s.player_pos = s.room.resolve_circle(npc.pos + Vector2(0, 24), CoreSim.PLAYER_BODY, false)
-			if npc.pos.distance_to(s.player_pos) > CoreSim.USE_REACH:
+			if npc.pos.distance_to(s.player_pos) > CoreSim.USE_REACH or s.interactable_near() != npc:
 				continue
+			# Release the button first (a press is a rising edge; the last room may have ended on one).
+			s.step(Vector2.ZERO, -1, false)
 			if r.npc == "concierge" and not quest:
 				s.step(Vector2.ZERO, -1, true)
 				eq(s.ev_npc[0][1], "quest", "he asks")
