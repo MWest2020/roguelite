@@ -14,7 +14,8 @@ func test_every_band_has_its_own_texts() -> void:
 	for band in cfg["floors"]:
 		var id := str(band["id"]).to_upper()
 		check(pack.count_keys("FLOORNOTE_%s_" % id) >= 6, "%s: six floor notes" % id)
-		check(pack.count_keys("SCREEN_%s_" % id) >= 4, "%s: four screens" % id)
+		# Every band has as many screens as the Helpdesk: the computers' note counts them there.
+		eq(pack.count_keys("SCREEN_%s_" % id), pack.count_keys("SCREEN_HELPDESK_"), "%s: as many screens as the Helpdesk" % id)
 		check(pack.count_keys("PA_%s_" % id) >= 3, "%s: three intercom lines" % id)
 		check(("QUIRK_" + id) in pack.string_keys, "%s: a quirk banner" % id)
 		check(band.has("speech"), "%s: a speech level" % id)

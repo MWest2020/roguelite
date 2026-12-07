@@ -558,7 +558,8 @@
    "xp": 2,
    "keepDistance": 150,
    "rivals": [
-    "de_stagiair"
+    "de_stagiair",
+    "de_postbode"
    ],
    "variants": {
     "1": "characters/de-printer-c1.png",
@@ -614,7 +615,8 @@
    "keepDistance": 170,
    "tokens": 2,
    "rivals": [
-    "de_jurist"
+    "de_jurist",
+    "de_moderator"
    ],
    "variants": {
     "1": "characters/de-influencer-c1.png",
@@ -698,7 +700,8 @@
    "rivals": [
     "de_projectmanager",
     "de_accountmanager",
-    "de_melding"
+    "de_melding",
+    "de_loodgieter"
    ],
    "variants": {
     "1": "characters/de-developer-c1.png",

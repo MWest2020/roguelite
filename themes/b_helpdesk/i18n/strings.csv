@@ -923,7 +923,7 @@ FLOORNOTE_HELPDESK_5,LETTER — From Facilities: your wired headsets are officia
 SCREEN_HELPDESK_0,SCREEN — Ticket #10492 reads 'Mouse will not glide smoothly.' The attached photo shows a heavy metal stapler.,SCHERM — Ticket #10492 meldt 'Muis schuift stroef.' Op de meegestuurde foto staat onmiskenbaar een metalen nietmachine.
 SCREEN_HELPDESK_1,"SCREEN — A wall-sized flowchart titled 'Have You Checked The Plug?' has one box, one arrow, and a faint coffee ring.","SCHERM — Een groot stroomschema 'Zit De Stekker Erin?' bestaat uit één vakje, één pijl en een doffe koffiekring."
 SCREEN_HELPDESK_2,"SCREEN — An open chat shows 'Hi, quick call?' sent forty-one times since 08:02. The reply box just says 'No.'","SCHERM — Een chatvenster toont 'Hoi, even bellen?' eenenveertig keer sinds 08:02. In het antwoordvak staat enkel 'Nee.'"
-SCREEN_HELPDESK_3,"SCREEN — A tab snaps shut at lightning speed, leaving a blank manual titled 'Sensual Cable Routing (After-Hours Edition).'",SCHERM — Een tabblad klapt pijlsnel dicht. Er blijft een lege map achter: 'Intieme Ergonomie — Alleen Kijken Na 18:00.'
+SCREEN_HELPDESK_3,"SCREEN — A tab snaps shut at lightning speed, leaving a blank folder titled 'Intimate Ergonomics — Viewing After 6 p.m. Only.'",SCHERM — Een tabblad klapt pijlsnel dicht. Er blijft een lege map achter: 'Intieme Ergonomie — Alleen Kijken Na 18:00.'
 PA_HELPDESK_0,PA: Ticket queue passed four digits. Please panic in numerical order.,OMROEP: De wachtrij telt vier cijfers. Graag op volgorde paniekeren.
 PA_HELPDESK_1,PA: Switching the monitor off does not reboot the computer. Again.,OMROEP: Het scherm uitzetten herstart de computer niet. Nogmaals.
 PA_HELPDESK_2,"PA: Wired headsets are vintage, not broken. Wireless requests denied.","OMROEP: Snoerheadsets zijn klassiek, niet stuk. Draadloos afgewezen."
@@ -955,7 +955,7 @@ SCREEN_HR_3,"SCREEN — Inside a policy PDF, page 40 turns into a spicy novel ti
 PA_HR_0,PA: Mandatory Fun Friday starts at three. Joy is warmly monitored.,OMROEP: Verplichte Vrijmibo om drie uur. Gezelligheid wordt gemeten.
 PA_HR_1,PA: Please smile at the wellbeing sensor so morale stays green.,OMROEP: Lach naar de welzijnscamera zodat de grafiek groen blijft.
 PA_HR_2,PA: Unscheduled stress is banned outside approved breathing slots.,OMROEP: Spontane stress is verboden buiten de ingeplande adempauzes.
-QUIRK_HR,Mandatory wellbeing: freed staff sometimes drop health.,Verplicht welzijn: bevrijde collega's laten uptime vallen.
+QUIRK_HR,Mandatory wellbeing: freed staff sometimes drop health.,Verplicht welzijn: bevrijde collega's laten soms uptime vallen.
 FLOORNOTE_MARKETING_0,"WHITEBOARD — Buzzword review: 'synergy' feels tired, 'disrupt' is dated, 'artisanal friction' is in. Nobody knows what it means, so it tested great.","WHITEBOARD — Termencheck: 'synergie' is uit, 'ontzorgen' is moe, 'ambachtelijke frictie' is in. Niemand snapt het, dus het scoorde top in de test."
 FLOORNOTE_MARKETING_1,SIGN — Sponsored Safety Station. Even the fire extinguisher wears a glossy badge reading 'Proudly Cooling Heated Moments Since Our Last Funding Round!',BORDJE — Gesponsord Veiligheidspunt. Zelfs de brandblusser draagt een sticker met 'Trots Bluspartner Sinds Onze Laatste Investeringsronde!'
 FLOORNOTE_MARKETING_2,MEMO — Stop unplugging the studio ring lights to charge phones. The breakroom kettle needs flattering lighting for Thursday's raw authenticity clip.,MEMO — Niet de ringlampen eruit trekken voor je oplader. De waterkoker heeft zacht licht nodig voor de eerlijke kantoorvideo van donderdag.
@@ -969,15 +969,15 @@ SCREEN_MARKETING_3,"SCREEN — A browser tab vanishes from 'Steamy Lifestyle Sho
 PA_MARKETING_0,PA: Look candid and thriving; brand reel is filming corridor B.,OMROEP: Kijk spontaan en energiek; we filmen op gang B voor de site.
 PA_MARKETING_1,PA: Today's hallway is brought to you by lukewarm oat-foam drinks.,OMROEP: Deze gang wordt mede mogelijk gemaakt door lauwe havermelk.
 PA_MARKETING_2,PA: Logo moved two pixels left. Please applaud at your desks.,OMROEP: Ons logo schoof twee pixels op. Graag applaus op de werkplek.
-QUIRK_MARKETING,Everything is sponsored: extra vending machines everywhere.,Alles is gesponsord: extra automaten in elke kamer.
+QUIRK_MARKETING,Everything is sponsored: extra vending machines everywhere.,Alles is gesponsord: overal extra automaten.
 FLOORNOTE_SERVICE_0,SIGN — Official Call Script. Step 1: apologise for the wait. Step 2: apologise for apologising. Step 3: transfer the caller smoothly back to Step 1.,BORDJE — Belscript. Stap 1: bied excuses aan voor het wachten. Stap 2: bied excuses aan voor stap 1. Stap 3: verbind soepel door naar stap 1.
-FLOORNOTE_SERVICE_1,WHITEBOARD — Top caller complaints this week: 1. Gravity feels harsh. 2. Hold flute haunts dreams. 3. Full refund demanded for our free brochure.,WHITEBOARD — Klachten top drie: 1. Het weer viel tegen. 2. De wachtfluit spookt 's nachts door. 3. Geld terug geëist voor een gratis folder.
+FLOORNOTE_SERVICE_1,WHITEBOARD — Top caller complaints this week: 1. The weather was disappointing. 2. Hold flute haunts dreams. 3. Full refund demanded for our free brochure.,WHITEBOARD — Klachten top drie: 1. Het weer viel tegen. 2. De wachtfluit spookt 's nachts door. 3. Geld terug geëist voor een gratis folder.
 FLOORNOTE_SERVICE_2,"STICKY NOTE — If a caller insists they know the founder personally, sound impressed. The founder retired in 1989 and exclusively paints pond ducks now.",GEELTJE — Zegt een beller dat hij de oprichter persoonlijk kent? Klink onder de indruk. De beste man ging in 1989 met pensioen en schildert nu eenden.
 FLOORNOTE_SERVICE_3,"MEMO — We trialled replacing the panpipe hold loop with silence. Callers calmed down too fast and remembered their questions, so the panpipes return.","MEMO — We testten stilte in plaats van panfluit-wachtmuziek. Bellers werden te rustig en wisten hun vraag weer, dus de panfluit is terug."
 FLOORNOTE_SERVICE_4,FRIDGE NOTE — Staff Venting Jar. Holds one crumpled napkin reading 'Please let me hear any tune that does not end on a cheerful panpipe trill.',KOELKASTBRIEFJE — Klaagpot voor personeel. Bevat één servetje met: 'Mag ik ooit weer muziek horen zonder die ene vrolijke panfluittriller?'
 FLOORNOTE_SERVICE_5,"LOGBOOK — Call #9012 lasted three hours. Neither caller nor agent recalled what our company sells, yet both firmly agreed it was wholly unacceptable.","LOGBOEK — Gesprek #9012 duurde drie uur. Beller noch medewerker wist nog wat wij verkopen, maar beiden vonden het ronduit onacceptabel."
 SCREEN_SERVICE_0,"SCREEN — An apology tool has three sliders: 'Warmth,' 'Vagueness,' and 'Blame Logistics.' All three sit pinned at 100%.","SCHERM — Een excuus-generator heeft drie schuifjes: 'Begrip', 'Vaagheid' en 'Schuld Van De Post'. Alle drie staan op 100%."
-SCREEN_SERVICE_1,SCREEN — Call log: 'Caller: I never bought this. Agent: Have you tried liking it anyway? Caller: Transfer me to destiny.',SCHERM — Transcript: 'Klant: Ik kocht dit nooit. Agent: Heeft u geprobeerd het toch mooi te vinden? Klant: Geef de hoogste baas.'
+SCREEN_SERVICE_1,SCREEN — Call log: 'Caller: I never bought this. Agent: Have you tried liking it anyway? Caller: Put me through to the top boss.',SCHERM — Transcript: 'Klant: Ik kocht dit nooit. Agent: Heeft u geprobeerd het toch mooi te vinden? Klant: Geef de hoogste baas.'
 SCREEN_SERVICE_2,"SCREEN — The hold-music player loops a twelve-second panpipe track on repeat 84,209. The Stop button has been removed.",SCHERM — De wachtmuziekspeler draait een panfluitdeuntje van twaalf tellen op herhaling 84.209. De stopknop is weggehaald.
 SCREEN_SERVICE_3,"SCREEN — Minimised behind the complaint queue sits a spicy dating bio: 'Great Listener, Soft Voice, Loves Late Escalations.'","SCHERM — Achter de klachtenlijst piept een pikant datingprofiel uit: 'Zachte Stem, Goede Luisteraar, Houdt Van Escaleren Na 5.'"
 PA_SERVICE_0,PA: Your shift is important to us. Please stay on hold indefinitely.,OMROEP: Uw dienst is belangrijk voor ons. Blijf voorgoed in de wacht.
@@ -987,7 +987,7 @@ QUIRK_SERVICE,Endless hold music slows everyone down a little.,De eindeloze wach
 FLOORNOTE_SERVER_0,"SIGN — Rack 4 runs the entire payroll system, propped up on an upside-down lunch tray because one rubber foot vanished during the 2017 audit.","BORDJE — Kast 4 draait de hele salarisadministratie, ondersteund door een omgekeerd dienblad omdat er in 2017 één rubberen pootje verdween."
 FLOORNOTE_SERVER_1,"STICKY NOTE — DO NOT UNPLUG THE BLUE CORD. Nobody knows what it powers, only that bumping it in April made the lobby lights blink Morse warnings.","GEELTJE — TREK DE BLAUWE KABEL NIET LOS. Niemand weet wat hij voedt, alleen dat de lampen in de hal in april opeens morsecode knipperden."
 FLOORNOTE_SERVER_2,"MEMO — The padded coats hanging beside Rack 9 belong to night engineers. Please stop using them as server blankets, though Rack 9 seemed touched.","MEMO — De winterjassen bij kast 9 zijn van de nachtdienst. Niet meer als serverdeken gebruiken, al leek kast 9 het gebaar oprecht te waarderen."
-FLOORNOTE_SERVER_3,WHITEBOARD — Cable-tidying drive: began Monday with fresh zip ties and hope. Ended Tuesday at 10:04 when a bundle hissed back and claimed a wrench.,WHITEBOARD — Kabels opruimen: maandag vol moed gestart met tie-wraps. Dinsdag om 10:04 gestopt toen een kluwen terugsiste en een schroevendraaier pakte.
+FLOORNOTE_SERVER_3,WHITEBOARD — Cable-tidying drive: began Monday with fresh zip ties and hope. Ended Tuesday at 10:04 when a bundle hissed back and claimed a wrench.,WHITEBOARD — Kabels opruimen: maandag vol moed gestart met verse kabelbinders. Dinsdag om 10:04 gestopt toen een kluwen terugsiste en een moersleutel pakte.
 FLOORNOTE_SERVER_4,"NOTICE — Printer Shrine Etiquette: never gaze straight into the scanner beam, praise Tray 2 aloud, and never ask where the spare magenta went.","MEDEDELING — Etiquette Printerschrijn: kijk niet direct in de scanlamp, prijs lade 2 hardop en vraag nooit waar de extra magenta bleef."
 FLOORNOTE_SERVER_5,LOGBOOK — Cooling dropped another two degrees. Frost on Rack 12 now spells 'SYNC AT 3.' The heating contractor glanced in and resigned by email.,LOGBOEK — De koeling zakte weer twee graden. De rijp op kast 12 spelt nu 'OVERLEG OM 3'. De monteur keek even binnen en zei direct op per mail.
 SCREEN_SERVER_0,"SCREEN — A terminal reads: 'Uptime: 4,119 days. Do not reboot; the sole password retired to a coastal cottage in 2015.'",SCHERM — Een terminal meldt: 'Uptime: 4.119 dagen. Niet herstarten; het enige wachtwoord ging in 2015 met pensioen.'
@@ -1035,7 +1035,7 @@ FLOORNOTE_UPPER_5,NOTICE — The stairwell leading up to Floor 10 never appeared
 SCREEN_UPPER_0,SCREEN — An altitude widget reads: 'Elevation: Above Legal Oversight. Air: Thin. Silence: Expensive.',SCHERM — Een hoogtewidget meldt: 'Hoogte: Boven Toezicht. Lucht: Ijl. Stilte: Prijzig En Ongemakkelijk.'
 SCREEN_UPPER_1,SCREEN — A calm newsletter congratulates Floor 9 staff on their 'elegant new fins' and reminds them ties remain compulsory.,SCHERM — Een nieuwsbrief feliciteert vloer 9 met hun 'stijlvolle nieuwe vinnen' en herinnert aan de stropdasplicht.
 SCREEN_UPPER_2,"SCREEN — A brass floor directory lists '9: Quiet Luxury,' '10: Wind,' and '14: Please Bring Minutes.'","SCHERM — De verdiepingsgids toont '9: Stille Luxe', '10: Wind' en '14: Graag Notulen Meenemen.'"
-SCREEN_UPPER_3,SCREEN — A frosted-glass monitor swiftly hides 'Private Penthouse Silk-Robe Yoga (No Audio)' behind a blank marble invoice.,SCHERM — Een luxescherm verbergt vliegensvlug 'Privé-Penthouse Zijde-Yoga (Geluid Uit)' achter een blanco marmerfactuur.
+SCREEN_UPPER_3,SCREEN — A frosted-glass monitor swiftly hides 'Private Top-Floor Silk-Robe Yoga (No Audio)' behind a blank marble invoice.,SCHERM — Een luxescherm verbergt vliegensvlug 'Privé-Topverdieping Zijde-Yoga (Geluid Uit)' achter een blanco marmerfactuur.
 PA_UPPER_0,PA: Floor 9: Quiet Luxury. Ignore extra eyes and keep whispering.,OMROEP: Vloer 9: Stille Luxe. Negeer extra ogen en blijf fluisteren.
 PA_UPPER_1,PA: Air is thin here. Complimentary oxygen is for directors only.,OMROEP: De lucht is ijl. Gratis zuurstof is uitsluitend voor directie.
 PA_UPPER_2,PA: Lifts no longer descend below the clouds. Enjoy the stillness.,OMROEP: Liften dalen niet meer onder de wolken. Geniet van de rust.
@@ -1085,10 +1085,10 @@ QUIRK_ORBIT,Zero gravity in orbit: absolutely everything floats here.,Gewichtloo
 FLOORNOTE_DEEP_0,LOGBOOK — Out here the stars do not twinkle; they blink like unread chat badges waiting for someone brave enough to mark the cosmos as read.,LOGBOEK — Hier buiten fonkelen de sterren niet; ze knipperen als ongelezen meldingen tot iemand het lef heeft het heelal op gelezen te zetten.
 FLOORNOTE_DEEP_1,"SIGN — Edge of Known Signal. Wifi dropped to zero bars last light-year, yet an external consultant still left a glowing invoice on the hull.","BORDJE — Grens Van Het Bereik. Wifi viel vorig lichtjaar uit, maar een externe adviseur liet toch een gloeiende factuur op de romp achter."
 FLOORNOTE_DEEP_2,"MEMO — Salvage Rules: loose money drifting past from older, vanished firms belongs on our balance sheet. Please do not ask what vanished them.","MEMO — Bergingsbeleid: los geld dat voorbijdrijft uit oudere, verdwenen bedrijven gaat op onze balans. Niet vragen wat ze deed verdwijnen."
-FLOORNOTE_DEEP_3,"STICKY NOTE — Drifting beside a cold bulkhead: 'In deep space nobody hears you sigh. Sadly, the deep-sea director still bills for the pause.'",GEELTJE — Bij een koud schot gevonden: 'In de diepe ruimte hoort niemand je zuchten. Helaas factureert de diepzeedirecteur de stilte toch.'
+FLOORNOTE_DEEP_3,STICKY NOTE — Drifting beside a cold bulkhead: 'Out here even a sigh needs a cost centre. The deep-sea director bills the pause anyway.',GEELTJE — Bij een koud schot gevonden: 'Hierbuiten heeft zelfs een zucht een kostenplaats nodig. De diepzeedirecteur factureert de stilte toch.'
 FLOORNOTE_DEEP_4,LETTER — To whoever reads this past the stars: we tried turning the universe off and back on. Its power light merely dimmed and chuckled softly.,BRIEF — Aan wie dit voorbij de sterren vindt: we probeerden het heelal te herstarten. Het stroomlampje dimde enkel even en grinnikte zacht.
 FLOORNOTE_DEEP_5,NOTICE — Stop waving into the darkness outside corridor A. Yesterday the darkness replied with a polite invite titled 'Quick Sync — Eternity.',MEDEDELING — Niet meer zwaaien naar het donker buiten gang A. Gisteren stuurde het donker een beleefde uitnodiging: 'Kort Schakelen — Eeuwigheid.'
-SCREEN_DEEP_0,SCREEN — A pitch-black display shows one blinking cursor and the line: 'You stared into the log. The log stared back.',SCHERM — Een pikzwart scherm toont één knipperende cursor en de zin: 'Jij staarde in het logboek. Het logboek staarde terug.'
+SCREEN_DEEP_0,SCREEN — A pitch-black display shows one blinking cursor and the line: 'Log empty. Log suspiciously patient. Log has scheduled a follow-up.',SCHERM — Een pikzwart scherm toont één knipperende cursor en de zin: 'Logboek leeg. Logboek verdacht geduldig. Logboek heeft een vervolgafspraak ingepland.'
 SCREEN_DEEP_1,SCREEN — Ping to Earth: 'Packet sent 3 years ago. Reply: Never. Ticket Priority: Still Marked Red Urgent.',SCHERM — Ping naar aarde: 'Pakketje 3 jaar terug verzonden. Antwoord: Nooit. Prioriteit: Nog Steeds Rood Urgent.'
 SCREEN_DEEP_2,"SCREEN — Salvage radar logs three drifting briefcases, one ancient coin pouch, and an uncashed bonus from a cold star.","SCHERM — Bergingsradar toont drie zwevende koffers, een oude muntzak en een nooit geïnde bonus van een gedoofde ster."
 SCREEN_DEEP_3,"SCREEN — Even in deep space, a lone terminal snaps shut 'Lonely Comets In Your Sector' to show a stern blank void.",SCHERM — Zelfs in de diepe ruimte klapt een scherm snel 'Eenzame Kometen In Jouw Kwadrant' weg naar een lege zwarte balk.
@@ -1181,10 +1181,10 @@ BARK_DE_MODERATOR_9,Unauthorised headset! That's a timeout!,Illegale headset! Da
 BARK_DE_MODERATOR_10,I pinned my own joke! Laugh or get muted!,Ik pinde mijn eigen grap! Lachen of een ban!
 BARK_DE_MODERATOR_11,Rule 42: no running with office supplies!,Regel 42: niet rennen met kantoorartikelen!
 BARK_DE_MODERATOR_12,Appeals are closed until further notice!,Bezwaar maken kan pas na de volgende kwartaaldag!
-BARK_DE_MODERATOR_13,Warned! One more step and you're archived!,Gewaarschuwd! Nog één stap en je gaat het archief!
+BARK_DE_MODERATOR_13,Warned! One more step and you're archived!,Pas op! Nog één stap en je gaat het archief in!
 BARK_DE_MODERATOR_14,The buzzing in my headset is admin-approved!,Dit gezoem in mijn oortje is officieel beheer!
 ENEMY_DE_MARKETEER,The Marketeer,De Marketeer
-BESTIARY_DE_MARKETEER,"Clad in a sleek turtleneck and round spectacles, this brand evangelist hauls a foam pitch board and a megaphone through the ruins. Possessed by C.T.H.U.L.H.U., they rebrand every crisis as storytelling and try to slap a fresh logo onto the void.",In zwarte coltrui en rond brilletje sjouwt deze merkgoeroe een schuimbord en megafoon door de chaos. Bezeten door C.T.H.U.L.H.U. wordt elke ramp een sterk verhaal en moet zelfs de kosmische leegte dringend een strak nieuw logo krijgen.
+BESTIARY_DE_MARKETEER,"Clad in a loud turtleneck and round spectacles, this brand evangelist hauls a foam pitch board and a megaphone through the ruins. Possessed by C.T.H.U.L.H.U., they rebrand every crisis as storytelling and try to slap a fresh logo onto the void.",In felle coltrui en rond brilletje sjouwt deze merkgoeroe een schuimbord en megafoon door de chaos. Bezeten door C.T.H.U.L.H.U. wordt elke ramp een sterk verhaal en moet zelfs de kosmische leegte dringend een strak nieuw logo krijgen.
 BARK_DE_MARKETEER_0,Let's circle back on your brand journey!,Laten we even inchecken op jouw merkverhaal!
 BARK_DE_MARKETEER_1,Needs more storytelling! And a teal logo!,Hier mist storytelling! En een cyaan logo!
 BARK_DE_MARKETEER_2,This takeover is pure organic engagement!,Deze overname is puur organisch bereik!
@@ -1196,7 +1196,7 @@ BARK_DE_MARKETEER_7,Hear me through this megaphone: SYNERGY!,Hoor mij door deze 
 BARK_DE_MARKETEER_8,It's not possession—it's a bold rebrand!,Geen bezetenheid—een gedurfde herpositionering!
 BARK_DE_MARKETEER_9,Wait! That pencil clashes with our palette!,Ho! Dat potlood vloekt met onze huisstijl!
 BARK_DE_MARKETEER_10,Every bonk is an authentic touchpoint!,Elke tik is een authentiek contactmoment!
-BARK_DE_MARKETEER_11,Let's pivot your wired headset to wireless!,Tijd om dat snoertje te verduurzamen naar lucht!
+BARK_DE_MARKETEER_11,Let's pivot your wired headset to wireless!,Tijd om die bedrade headset draadloos te pivoten!
 BARK_DE_MARKETEER_12,Our tagline? 'Resistance Is Off-Message!',Onze slogan? 'Verzet Past Niet Bij Ons Merk!'
 BARK_DE_MARKETEER_13,Think of yourself as a reluctant ambassador!,Zie jezelf gewoon als kritische merkambassadeur!
 BARK_DE_MARKETEER_14,My turtleneck absorbs all negative feedback!,Mijn coltrui stoot negatieve feedback direct af!
@@ -1235,7 +1235,7 @@ BARK_DE_PROGRAMMEUR_12,Stop talking—you're interrupting my compile!,Stil even�
 BARK_DE_PROGRAMMEUR_13,Legacy code isn't broken; it's battle-hardened!,Oude code is niet stuk; ze is karaktervol!
 BARK_DE_PROGRAMMEUR_14,The AI runs cleanly. Better than our HR tool!,Die AI draait strak. Beter dan ons urensysteem!
 ENEMY_DE_LOODGIETER,The Plumber,De Loodgieter
-BESTIARY_DE_LOODGIETER,"Striding about in sturdy overalls with a heavy wrench and a trusted plunger, the building's plumber diagnoses every crisis as faulty pipework. Under C.T.H.U.L.H.U.'s sway, they blame your servers for the basement leaks and bill extra for every swing.",In stevige tuinbroek met een flinke waterpomptang en ontstopper ziet de huis-loodgieter in elk probleem een leidingfout. Bezeten door C.T.H.U.L.H.U. krijgen jouw servers de schuld van elk lek en tikt elke zwaai aan op de meerwerkbon.
+BESTIARY_DE_LOODGIETER,"In a grey beanie and a hi-vis vest, with a long pipe wrench and a trusted plunger, the building's plumber diagnoses every crisis as faulty pipework. Under C.T.H.U.L.H.U.'s sway, they blame your servers for the basement leaks and bill extra for every swing.","Met grijze muts, felgeel hesje, een lange pijptang en een trouwe ontstopper ziet de huis-loodgieter in elk probleem een leidingfout. Bezeten door C.T.H.U.L.H.U. krijgen jouw servers de schuld van elk lek en tikt elke zwaai aan op de meerwerkbon."
 BARK_DE_LOODGIETER_0,Who installed this?! Cowboys! Pure cowboys!,Wie heeft dit aangelegd?! Pure prutsers!
 BARK_DE_LOODGIETER_1,That'll be extra. Plus call-out surcharge.,Dat wordt meerwerk. Plus voorrijkosten.
 BARK_DE_LOODGIETER_2,Server room's dripping again! Pipe problem!,De serverruimte druppelt weer! Leidingwerk!
@@ -1267,7 +1267,7 @@ BARK_BOSS_CEO_6,"Let's turn this crisis into a yacht—uh, win!","Laten we dit o
 BARK_BOSS_CEO_7,You're not fired—you're freed to explore!,Geen ontslag—je krijgt ruimte voor nieuw geluk!
 BARK_BOSS_CEO_8,Every great keynote needs one bold sacrifice!,Elke topspeech verdient één dapper offer!
 BARK_BOSS_CEO_9,The board loves this AI! Zero pension costs!,De raad is gek op die AI! Nul pensioenkosten!
-BARK_BOSS_CEO_10,Hold applause! My gold tie isn't done yet!,Wacht met klappen! Mijn verhaal is nog niet af!
+BARK_BOSS_CEO_10,Hold applause! My gold tie isn't done yet!,Wacht met klappen! Mijn gouden das zit nog scheef!
 BARK_BOSS_CEO_11,Think bigger! From the eighteenth green!,Denk groter! Vanaf de achttiende hole!
 BARK_BOSS_CEO_12,We value people—right after quarterly yield!,Mensen staan op één—vlak na de kwartaalwinst!
 BARK_BOSS_CEO_13,Your wired headset hurts our stock story!,Dat ouwe snoertje drukt onze beurskoers!
@@ -1375,6 +1375,6 @@ RIVAL_DE_DEVELOPER_VS_DE_LOODGIETER_R1,Clouds rain eventually. Then you'll call 
 RIVAL_DE_DEVELOPER_VS_DE_LOODGIETER_2,Did you just shut off water to the espresso?!,Draaide jij net het water van de koffie dicht?!
 RIVAL_DE_DEVELOPER_VS_DE_LOODGIETER_R2,Valve needed fixing! Drink tap air till noon!,Kraan moest dicht! Drink tot twaalf maar lucht!
 VENDING_DUD_0,"It whirred, thought about it, and kept everything. The money too.","Hij zoemde, dacht even na en hield alles. Het geld ook."
-VENDING_DUD_1,"The snack leans against the glass, out of reach, forever.","Het snoepje leunt tegen het glas. Net niet. Voor altijd."
-VENDING_DUD_2,"A receipt comes out. Only a receipt. It says: thank you.","Er komt een bonnetje uit. Alleen een bonnetje. Er staat: bedankt."
+VENDING_DUD_1,"The snack leans against the glass, out of reach, forever.",Het snoepje leunt tegen het glas. Net niet. Voor altijd.
+VENDING_DUD_2,A receipt comes out. Only a receipt. It says: thank you.,Er komt een bonnetje uit. Alleen een bonnetje. Er staat: bedankt.
 NPC_KANTINE_FULL,"You're already topped up, love. Save your budget.","Je zit al vol, schat. Hou je budget maar."
