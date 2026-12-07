@@ -116,7 +116,12 @@
     "counter": "props/counter.png",
     "envelope": "props/envelope.png",
     "envelope_lit": "props/envelope-lit.png",
-    "envelope_open": "props/envelope-open.png"
+    "envelope_open": "props/envelope-open.png",
+    "_doc_v05_notes": "v0.5 per-floor notes and the easter egg: drawn as sticky notes",
+    "floor": "props/postit.png",
+    "floor_lit": "props/postit-lit.png",
+    "egg": "props/postit.png",
+    "egg_lit": "props/postit-lit.png"
   },
   "npcs": {
     "_doc": "v0.5 NPCs (Mark: 'Her en der NPC's om mee te interacteren'): not possessed, talked to with the action button; strips of 4 frames from agy's model sheets (art/characters/build.py)",

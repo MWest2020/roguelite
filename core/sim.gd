@@ -400,7 +400,8 @@ func set_items(items: Array[ItemDef]) -> void:
 			weapons += 1
 	stack_factor = pow(STACK_DAMP, maxi(weapons - STACK_FREE, 0))
 	_damage = stats.get_stat("damage") * stack_factor
-	_range_px = stats.get_stat("range")
+	# v0.5: a band quirk may lengthen the range (thin air above the clouds).
+	_range_px = stats.get_stat("range") * (quirk("range") if floor_mode else 1.0)
 	_child_range_px = _range_px * ProjectileManager.CHILD_RANGE
 	_shot_speed_px = stats.get_stat("shotSpeed") * StatBlock.SHOT_SPEED_PX
 	_sync_familiars(items)
@@ -476,6 +477,7 @@ func start_floor(index: int) -> void:
 			if enemy_defs[k].get("boss", false):
 				bosses.append(k)
 		cfg["boss_types"] = bosses
+	set_items(_with_perks(held))
 	cfg["avoid_bosses"] = bosses_seen.duplicate()
 	floor = FloorMap.generate(rng, index, cfg)
 	bosses_seen.append_array(floor.bosses)
@@ -552,9 +554,15 @@ func _apply_band(index: int, cfg: Dictionary) -> void:
 	for key in ["types", "boss_types", "boss_count", "screens", "notes", "quirk"]:
 		if band.has(key):
 			cfg[key] = band[key]
+	# v0.5 band quirks (floors.json `quirk`): the enemies' speed, more or fewer computers.
+	var q: Dictionary = band.get("quirk", {})
+	speed_mult *= float(q.get("speed", 1.0))
+	if q.has("screens") and cfg.has("screens"):
+		var sc0: Array = cfg["screens"]
+		cfg["screens"] = [maxi(int(sc0[0]) + int(q["screens"]), 0), maxi(int(sc0[1]) + int(q["screens"]), 0)]
 	if band.has("elite"):
 		var e: Dictionary = band["elite"].duplicate()
-		e["chance"] = minf(float(e.get("chance", 0.0)) + float(sc.get("cycle_elite", 0.0)) * quarter, 0.6)
+		e["chance"] = minf((float(e.get("chance", 0.0)) + float(sc.get("cycle_elite", 0.0)) * quarter) * float(q.get("elite", 1.0)), 0.6)
 		cfg["elite"] = e
 
 
@@ -1237,7 +1245,9 @@ func _open_chest(p: Pickup) -> void:
 func _hit_obstacle(k: int, dmg: float) -> void:
 	if k < 0 or k >= room.breakable.size() or room.breakable[k] == 0:
 		return
-	var hp: float = room.screen_hp.get(k, SCREEN_HP)
+	# v0.5 quirk: computers burst sooner where it is cold (screen_hp).
+	var full := SCREEN_HP * (quirk("screen_hp") if floor_mode else 1.0)
+	var hp: float = room.screen_hp.get(k, full)
 	hp -= minf(dmg, SCREEN_HP)
 	room.screen_hp[k] = hp
 	if hp > 0.0:
@@ -1970,6 +1980,9 @@ func _process_kills() -> void:
 			_charge_active(0, 1)
 		if quest_left > 0 and not kill.summoned:
 			quest_left -= 1
+		# v0.5 quirk: on some floors a freed colleague may leave an uptime behind.
+		if floor_mode and not kill.summoned and quirk("heal_drop") < 1.0 and rng.combat.randf() < quirk("heal_drop"):
+			_add_pickup("heal", kill.pos)
 		if kill.rank == 2 and band.get("final", false) and not _boss_left():
 			ev_final = true
 		for m in build.kill:

@@ -245,3 +245,32 @@ Reading:
 
 If bosses feel too quick, raise `big_hp` towards 1 (data); if early rooms still drag, lower
 `wave_base` or raise `levels.json` `start`; if late rooms are too quick, raise `scale.hp`.
+
+#### v0.5 with the new roles, bosses and quirks (the content PR)
+
+The same probe after the content of v0.5: five new roles and the C-suite in the pools, the floor
+quirks (faster colleagues on the open floor, slower ones on customer service, longer range above
+the clouds ...) and the ordinary champion swarms of quarter 2 at 0.7 of their factor (one all-hands
+room took 45 s for the weak build before).
+
+| Floor | room (median) | champion (max) | boss | weak build: room | champion (max) | boss |
+|---|---|---|---|---|---|---|
+| 1 | 7.6 s (7.9 s) | - | 11.2 s | 7.8 s | - | 11.2 s |
+| 2 | 10.3 s (10.5 s) | - | 9.2 s | 10.6 s | - | 9.1 s |
+| 3 | 9.0 s (8.3 s) | 7.6 s (8.3 s) | 7.3 s | 9.1 s | 8.0 s (9.6 s) | 8.6 s |
+| 4 | 6.4 s (6.8 s) | 4.5 s (6.2 s) | 6.2 s | 7.0 s | 5.0 s (6.4 s) | 7.9 s |
+| 5 | 6.2 s (6.2 s) | 7.8 s (10.4 s) | 7.4 s | 6.8 s | 8.6 s (12.4 s) | 8.1 s |
+| 6 | 6.0 s (6.3 s) | 5.2 s (7.0 s) | 5.4 s | 6.4 s | 6.7 s (9.2 s) | 7.7 s |
+| 7 | 6.3 s (6.2 s) | 5.0 s (6.7 s) | 4.7 s | 6.7 s | 5.4 s (8.3 s) | 5.9 s |
+| 8 | 4.1 s (4.1 s) | 5.0 s (8.1 s) | 4.6 s | 4.6 s | 5.5 s (8.0 s) | 5.2 s |
+| 9 | 6.0 s (4.4 s) | 4.0 s (6.6 s) | 3.2 s | 6.4 s | 6.1 s (17.3 s) | 3.5 s |
+| 10 | 4.1 s (3.9 s) | 5.2 s (7.7 s) | 3.4 s | 4.5 s | 4.8 s (8.8 s) | 3.8 s |
+| 11 | 4.2 s (4.0 s) | 3.8 s (5.8 s) | 3.5 s | 5.1 s | 4.2 s (6.6 s) | 3.8 s |
+| 12 | 5.8 s (4.5 s) | 5.8 s (8.2 s) | 7.8 s | 5.5 s | 7.1 s (9.5 s) | 8.8 s |
+| 13 | 5.1 s (5.4 s) | 5.7 s (8.1 s) | 7.0 s | 6.4 s | 6.3 s (9.2 s) | 8.6 s |
+| 14 | 4.9 s (5.0 s) | 4.1 s (6.1 s) | 4.3 s | 7.1 s | 5.1 s (9.6 s) | 4.4 s |
+| **run** | **20.2 min** | | | 23.1 min | | |
+
+Rooms 4-7 s from floor 4 (floors 1-3: 8-11 s), champions 4-9 s on average and at most 17 s even
+for the weak build, bosses 3-11 s, a run 20-23 minutes for the bot. Inside Mark's targets with room
+for a slower human.

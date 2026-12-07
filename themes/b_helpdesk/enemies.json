@@ -1,5 +1,5 @@
 {
- "_doc": "M1 placeholder enemies (Mark's mail of 3 Dec 2026: the enemies are mostly zombie-like, they walk at you): the four characters of the approved model sheets, all chasers with contact damage. Speeds are world units per second (raised about 40 % in the tempo pass of 4 Dec 2026, docs/reference/tuning.md) and radii world units (the room is 960x540 units, drawn at 2 units per game pixel, GameView); a radius covers the sprite's body. `frames`: walk-cycle frames side by side in the sprite. `attacks`: ids from the `attacks` table below; since v0.2 the Core runs up to four of them, each on its own cooldown (EnemyPool). The ordinary enemies' lists are empty (Mark's mail of 4 Dec 2026: enemies do not shoot at first, the attacks are designed per enemy type); only the bosses attack. M2 gives them their real behaviours (spec §9) and the M2+ abilities of style guide §5.1. `hurtbox` (v0.2, Mark's playtest of 4 Dec 2026: bigger hitboxes): what the player's shots hit, a vertical capsule from `up` units above the body centre to `down` below it with half-width `radius`, covering the sprite from head to feet; `radius` stays the body that walks the room. v0.2: `boss` marks a floor boss (bosses come last in the list: FloorMap draws ordinary waves from the types before them); a boss runs all its attacks, each on its own cooldown; kind `summon` calls `count` enemies of type `enemy` (at most `max` alive). v0.3 (Mark's playtest: 'no new enemies, no new bosses'): five new ordinary types (De Printer, De Recruiter, De Influencer, De Consultant, De Melding) and five new bosses (De Muffe Kater, De Ambitieuze Trainee, De Klant Die De Manager Wil Spreken, De Grote Printer, the final boss C.T.H.U.L.H.U.); the floors they appear on are in floors.json. `xp`: what freeing one gives (levels.json, default 1); `tokens`: what one bills per second while it is possessed (Token Spend, floors.json, default 1). Attacks may carry `below`/`above` (a boss phase: only while the hit points are at most / more than that share of the maximum); a summon may name `enemies` (one of them per call) and `hp` (a factor on the summoned enemy's hit points). v0.4 (Mark's playtest of 5 Dec 2026: 'meer enemies, interacties tussen enemies', 'congregation rooms of the greats'): three new roles that clash with the others (De Developer, De Accountmanager, De Jurist; ordinary types stay before the bosses) and three elder Greats (De Eeuwige Vergadering, De Diepzeedirecteur, De Deadline) for the climb towards space and its congregation rooms. `variants` (v0.4, game only): the corrupted look per stage, {stage: sprite} (stage 1 subtle, 2 elder, 3 eldritch; floors.json `corruption` picks the stage, the highest variant at or below it is drawn). `rivals` (v0.4): ids of the roles this one cannot stand; when two rivals meet they bicker in speech bubbles (BARK_RIVAL_<A>_<B>_n) and, when they bump into each other, shove (the Core's infighting, floors.json `infighting`).",
+ "_doc": "M1 placeholder enemies (Mark's mail of 3 Dec 2026: the enemies are mostly zombie-like, they walk at you): the four characters of the approved model sheets, all chasers with contact damage. Speeds are world units per second (raised about 40 % in the tempo pass of 4 Dec 2026, docs/reference/tuning.md) and radii world units (the room is 960x540 units, drawn at 2 units per game pixel, GameView); a radius covers the sprite's body. `frames`: walk-cycle frames side by side in the sprite. `attacks`: ids from the `attacks` table below; since v0.2 the Core runs up to four of them, each on its own cooldown (EnemyPool). The ordinary enemies' lists are empty (Mark's mail of 4 Dec 2026: enemies do not shoot at first, the attacks are designed per enemy type); only the bosses attack. M2 gives them their real behaviours (spec §9) and the M2+ abilities of style guide §5.1. `hurtbox` (v0.2, Mark's playtest of 4 Dec 2026: bigger hitboxes): what the player's shots hit, a vertical capsule from `up` units above the body centre to `down` below it with half-width `radius`, covering the sprite from head to feet; `radius` stays the body that walks the room. v0.2: `boss` marks a floor boss (bosses come last in the list: FloorMap draws ordinary waves from the types before them); a boss runs all its attacks, each on its own cooldown; kind `summon` calls `count` enemies of type `enemy` (at most `max` alive). v0.3 (Mark's playtest: 'no new enemies, no new bosses'): five new ordinary types (De Printer, De Recruiter, De Influencer, De Consultant, De Melding) and five new bosses (De Muffe Kater, De Ambitieuze Trainee, De Klant Die De Manager Wil Spreken, De Grote Printer, the final boss C.T.H.U.L.H.U.); the floors they appear on are in floors.json. `xp`: what freeing one gives (levels.json, default 1); `tokens`: what one bills per second while it is possessed (Token Spend, floors.json, default 1). Attacks may carry `below`/`above` (a boss phase: only while the hit points are at most / more than that share of the maximum); a summon may name `enemies` (one of them per call) and `hp` (a factor on the summoned enemy's hit points). v0.4 (Mark's playtest of 5 Dec 2026: 'meer enemies, interacties tussen enemies', 'congregation rooms of the greats'): three new roles that clash with the others (De Developer, De Accountmanager, De Jurist; ordinary types stay before the bosses) and three elder Greats (De Eeuwige Vergadering, De Diepzeedirecteur, De Deadline) for the climb towards space and its congregation rooms. `variants` (v0.4, game only): the corrupted look per stage, {stage: sprite} (stage 1 subtle, 2 elder, 3 eldritch; floors.json `corruption` picks the stage, the highest variant at or below it is drawn). `rivals` (v0.4): ids of the roles this one cannot stand; when two rivals meet they bicker in speech bubbles (BARK_RIVAL_<A>_<B>_n) and, when they bump into each other, shove (the Core's infighting, floors.json `infighting`). v0.5 (Mark's playtest of v0.4: 'Ideas voor enemies, champions & bosses: Discord Mods, marketing department, mailmen, programmers, CEO's, CFO, CTO, Plumbers'): five roles as original office-parody designs (De Moderator, De Marketeer, De Postbode, De Programmeur, De Loodgieter; they also form champion groups in floors.json) and the C-suite as bosses (De CEO, De CFO, De CTO; two of them make the champion duo ELITE_CSUITE).",
  "attacks": {
   "_doc": "Designed enemy attacks, kept ready but unused until the per-type design (style guide §5.1). Fields are the Core's (EnemyPool): kind shot, shape (Core shape id, drawn by theme.json enemyShots), interval s, speed units/s, count, spread degrees. To enable one, put its id in an enemy's `attacks`. Speeds are from before the tempo pass; retune them with the type.",
   "bad_ticket": {
@@ -331,6 +331,107 @@
    "count": 20,
    "spread": 342,
    "below": 0.4
+  },
+  "warn_shot": {
+   "kind": "shot",
+   "shape": "diamond",
+   "interval": 3.0,
+   "delay": 1.5,
+   "speed": 100,
+   "count": 1
+  },
+  "megaphone_fan": {
+   "kind": "shot",
+   "shape": "circle",
+   "interval": 3.8,
+   "delay": 2.0,
+   "speed": 85,
+   "count": 3,
+   "spread": 36
+  },
+  "syntax_burst": {
+   "kind": "shot",
+   "shape": "card",
+   "interval": 3.6,
+   "delay": 2.0,
+   "speed": 95,
+   "count": 2,
+   "spread": 20
+  },
+  "keynote_ring": {
+   "kind": "shot",
+   "shape": "circle",
+   "interval": 3.8,
+   "delay": 1.5,
+   "speed": 82,
+   "count": 14,
+   "spread": 334
+  },
+  "golf_drive": {
+   "kind": "shot",
+   "shape": "diamond",
+   "interval": 2.2,
+   "speed": 160,
+   "count": 3,
+   "spread": 12
+  },
+  "reorg": {
+   "kind": "summon",
+   "enemies": [
+    "de_consultant",
+    "de_marketeer"
+   ],
+   "interval": 7.5,
+   "delay": 3.0,
+   "count": 2,
+   "max": 4,
+   "below": 0.6
+  },
+  "budget_cut": {
+   "kind": "shot",
+   "shape": "card",
+   "interval": 2.4,
+   "speed": 128,
+   "count": 9,
+   "spread": 80
+  },
+  "audit_ring": {
+   "kind": "shot",
+   "shape": "diamond",
+   "interval": 3.4,
+   "speed": 85,
+   "count": 16,
+   "spread": 337,
+   "below": 0.5
+  },
+  "drone_strafe": {
+   "kind": "shot",
+   "shape": "circle",
+   "interval": 1.8,
+   "speed": 140,
+   "count": 5,
+   "spread": 40
+  },
+  "migration_ring": {
+   "kind": "shot",
+   "shape": "card",
+   "interval": 3.6,
+   "delay": 1.5,
+   "speed": 80,
+   "count": 18,
+   "spread": 340
+  },
+  "hire_devs": {
+   "kind": "summon",
+   "enemies": [
+    "de_programmeur",
+    "de_developer"
+   ],
+   "interval": 7.0,
+   "delay": 3.0,
+   "count": 2,
+   "max": 4,
+   "below": 0.7
   }
  },
  "enemies": [
@@ -457,7 +558,8 @@
    "xp": 2,
    "keepDistance": 150,
    "rivals": [
-    "de_stagiair"
+    "de_stagiair",
+    "de_postbode"
    ],
    "variants": {
     "1": "characters/de-printer-c1.png",
@@ -513,7 +615,8 @@
    "keepDistance": 170,
    "tokens": 2,
    "rivals": [
-    "de_jurist"
+    "de_jurist",
+    "de_moderator"
    ],
    "variants": {
     "1": "characters/de-influencer-c1.png",
@@ -597,7 +700,8 @@
    "rivals": [
     "de_projectmanager",
     "de_accountmanager",
-    "de_melding"
+    "de_melding",
+    "de_loodgieter"
    ],
    "variants": {
     "1": "characters/de-developer-c1.png",
@@ -661,6 +765,147 @@
     "1": "characters/de-jurist-c1.png",
     "2": "characters/de-jurist-c2.png",
     "3": "characters/de-jurist-c3.png"
+   }
+  },
+  {
+   "id": "de_moderator",
+   "name": "ENEMY_DE_MODERATOR",
+   "sprite": "characters/de-moderator.png",
+   "behaviour": "ranged",
+   "hp": 24,
+   "speed": 58,
+   "radius": 14,
+   "contactDamage": 1,
+   "attacks": [
+    "warn_shot"
+   ],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 19,
+    "up": 34,
+    "down": 16
+   },
+   "xp": 2,
+   "keepDistance": 140,
+   "rivals": [
+    "de_influencer"
+   ],
+   "variants": {
+    "1": "characters/de-moderator-c1.png",
+    "2": "characters/de-moderator-c2.png",
+    "3": "characters/de-moderator-c3.png"
+   }
+  },
+  {
+   "id": "de_marketeer",
+   "name": "ENEMY_DE_MARKETEER",
+   "sprite": "characters/de-marketeer.png",
+   "behaviour": "ranged",
+   "hp": 22,
+   "speed": 60,
+   "radius": 14,
+   "contactDamage": 1,
+   "attacks": [
+    "megaphone_fan"
+   ],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 19,
+    "up": 34,
+    "down": 16
+   },
+   "xp": 2,
+   "tokens": 2,
+   "keepDistance": 130,
+   "rivals": [
+    "de_programmeur"
+   ],
+   "variants": {
+    "1": "characters/de-marketeer-c1.png",
+    "2": "characters/de-marketeer-c2.png",
+    "3": "characters/de-marketeer-c3.png"
+   }
+  },
+  {
+   "id": "de_postbode",
+   "name": "ENEMY_DE_POSTBODE",
+   "sprite": "characters/de-postbode.png",
+   "behaviour": "chase",
+   "hp": 14,
+   "speed": 104,
+   "radius": 13,
+   "contactDamage": 1,
+   "attacks": [],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 18,
+    "up": 34,
+    "down": 16
+   },
+   "xp": 1,
+   "rivals": [
+    "de_printer"
+   ],
+   "variants": {
+    "1": "characters/de-postbode-c1.png",
+    "2": "characters/de-postbode-c2.png",
+    "3": "characters/de-postbode-c3.png"
+   }
+  },
+  {
+   "id": "de_programmeur",
+   "name": "ENEMY_DE_PROGRAMMEUR",
+   "sprite": "characters/de-programmeur.png",
+   "behaviour": "ranged",
+   "hp": 40,
+   "speed": 40,
+   "radius": 15,
+   "contactDamage": 1,
+   "attacks": [
+    "syntax_burst"
+   ],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 20,
+    "up": 34,
+    "down": 16
+   },
+   "xp": 2,
+   "tokens": 2,
+   "keepDistance": 150,
+   "rivals": [
+    "de_marketeer"
+   ],
+   "variants": {
+    "1": "characters/de-programmeur-c1.png",
+    "2": "characters/de-programmeur-c2.png",
+    "3": "characters/de-programmeur-c3.png"
+   }
+  },
+  {
+   "id": "de_loodgieter",
+   "name": "ENEMY_DE_LOODGIETER",
+   "sprite": "characters/de-loodgieter.png",
+   "behaviour": "chase",
+   "hp": 30,
+   "speed": 62,
+   "radius": 15,
+   "contactDamage": 1,
+   "attacks": [],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 20,
+    "up": 35,
+    "down": 16
+   },
+   "xp": 2,
+   "rivals": [
+    "de_developer"
+   ],
+   "variants": {
+    "1": "characters/de-loodgieter-c1.png",
+    "2": "characters/de-loodgieter-c2.png",
+    "3": "characters/de-loodgieter-c3.png"
    }
   },
   {
@@ -820,6 +1065,86 @@
    "tokens": 5,
    "variants": {
     "3": "characters/boss-printer-c3.png"
+   }
+  },
+  {
+   "id": "boss_ceo",
+   "name": "ENEMY_BOSS_CEO",
+   "sprite": "characters/boss-ceo.png",
+   "boss": true,
+   "behaviour": "chase",
+   "hp": 300,
+   "speed": 38,
+   "radius": 18,
+   "hurtbox": {
+    "radius": 30,
+    "up": 58,
+    "down": 18
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "keynote_ring",
+    "golf_drive",
+    "reorg"
+   ],
+   "frames": 4,
+   "xp": 15,
+   "tokens": 5,
+   "variants": {
+    "3": "characters/boss-ceo-c3.png"
+   }
+  },
+  {
+   "id": "boss_cfo",
+   "name": "ENEMY_BOSS_CFO",
+   "sprite": "characters/boss-cfo.png",
+   "boss": true,
+   "behaviour": "chase",
+   "hp": 280,
+   "speed": 36,
+   "radius": 18,
+   "hurtbox": {
+    "radius": 30,
+    "up": 56,
+    "down": 18
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "budget_cut",
+    "audit_ring"
+   ],
+   "frames": 4,
+   "xp": 15,
+   "tokens": 5,
+   "variants": {
+    "3": "characters/boss-cfo-c3.png"
+   }
+  },
+  {
+   "id": "boss_cto",
+   "name": "ENEMY_BOSS_CTO",
+   "sprite": "characters/boss-cto.png",
+   "boss": true,
+   "behaviour": "chase",
+   "hp": 290,
+   "speed": 44,
+   "radius": 18,
+   "hurtbox": {
+    "radius": 30,
+    "up": 56,
+    "down": 18
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "drone_strafe",
+    "migration_ring",
+    "hire_devs"
+   ],
+   "frames": 4,
+   "xp": 15,
+   "tokens": 5,
+   "variants": {
+    "3": "characters/boss-cto-c3.png"
    }
   },
   {

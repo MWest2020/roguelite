@@ -1,0 +1,6 @@
+generated: "2026-12-07"
+model: "agy (Antigravity CLI 1.5.22, Gemini, Mark's Ultra sign-in), drawing with code over the existing sprites"
+brief: "brief.md (next to this file, passed verbatim)"
+script: "build.py (agy's script, unchanged; it reads the v0.5 role and boss strips from its own folder and writes ./out; the *-c1/-c2/-c3.png go to themes/b_helpdesk/characters/)"
+reference_images: "art/corruption/build.py and its v0.4 variants (same style, same stages)"
+used_for: "the corrupted variants of the v0.5 roles (De Moderator, De Marketeer, De Postbode, De Programmeur, De Loodgieter: c1, c2, c3) and bosses (De CEO, De CFO, De CTO: c3)"

@@ -183,7 +183,10 @@ func floor_config(base: Dictionary = {}) -> Dictionary:
 	var sprites: Array = []
 	for k in data.get("computers", []):
 		var note := str(k.get("note", ""))
-		computers.append([float(k.get("weight", 1.0)), note, count_keys("NOTE_%s_" % note.to_upper()) if not note.is_empty() else 0])
+		# v0.5: a computer's note may count its texts under its own prefix (the band's screens,
+		# SCREEN_<BAND>_n: every band has as many) and carry a note only with `note_chance`.
+		var prefix := str(k.get("prefix", "NOTE_%s_" % note.to_upper()))
+		computers.append([float(k.get("weight", 1.0)), note, count_keys(prefix) if not note.is_empty() else 0, float(k.get("note_chance", 1.0))])
 		sprites.append(str(k.get("sprite", "screen")))
 	if not computers.is_empty():
 		cfg["computers"] = computers
@@ -195,7 +198,12 @@ func floor_config(base: Dictionary = {}) -> Dictionary:
 		band["types"] = _indices(band.get("types", []), rel)
 		band["boss_types"] = _indices(band.get("bosses", []), rel)
 		# v0.4: a band may bring its own notes (no office fridge on the roof).
-		band["notes"] = _note_kinds(band["notes"]) if band.has("notes") else notes
+		band["notes"] = _note_kinds(band["notes"]) if band.has("notes") else notes.duplicate()
+		# v0.5 per-floor identity: the band's own notes (floor_notes: FLOORNOTE_<BAND>_n) and the
+		# rare easter egg, on every floor (data "extra_notes": [kind, prefix, chance, wall]).
+		for extra in data.get("extra_notes", []):
+			var prefix_ := str(extra[1]).replace("<BAND>", str(band.get("id", "")).to_upper())
+			band["notes"] = band["notes"] + _note_kinds([[extra[0], prefix_, extra[2], extra[3] if extra.size() > 3 else false]])
 		if band.has("elite"):
 			for g in band["elite"].get("groups", []):
 				g["types"] = _indices(g.get("types", []), rel)

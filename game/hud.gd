@@ -198,11 +198,14 @@ func say_texts() -> Array:
 
 
 ## v0.3: the floor banner, shown for a few seconds when a floor starts.
-func banner(title: String, line: String) -> void:
+func banner(title: String, line: String, quirk := "") -> void:
 	_banner_title = title
 	_banner_line = line
 	_banner_lines = _wrap_words(_small, SMALL_SIZE, line, 380.0)
-	_banner_time = 4.5
+	# v0.5: the floor's quirk as one more line under the boss hint.
+	if not quirk.is_empty():
+		_banner_lines.append_array(_wrap_words(_small, SMALL_SIZE, quirk, 380.0))
+	_banner_time = 5.0 if not quirk.is_empty() else 4.5
 
 
 ## v0.3: a whiteboard, the fridge note or a sticky note, read with the action button.
@@ -465,7 +468,7 @@ func _floor_ui() -> void:
 	for b in _barks:
 		var e := sim.enemies.slot_of(b[0])
 		if e >= 0:
-			_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -36), tr(b[1]))
+			_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -36), speak(tr(b[1]), int(b[0])))
 	for b in _free_bubbles:
 		_bubble(b[0], b[1])
 	if objects != null:
@@ -529,6 +532,32 @@ func _floor_ui() -> void:
 		var wrapped: PackedStringArray = _ending_lines[k]
 		for j in wrapped.size():
 			_plated(_font, FONT_SIZE, wrapped[j], 80.0 + j * 18.0)
+
+
+## v0.5 (Mark: "Speech van de enemies moet naarmate ze veranderen in Eldritch wezen verzinken in
+## eldritch speech... enkel kreten overhouden"): a colleague's line as the band's `speech` level
+## lets it out: 0 as written, 1 about a fifth of the words turned into eldritch syllables, 2 half
+## of them and the sentence trailing off, 3 only a cry (ELDRITCH_SYL_n, ELDRITCH_CRY_n). Which
+## words turn is a hash of the speaker and the line (no RNG: the same bubble stays the same).
+func speak(line: String, speaker: int) -> String:
+	var level := int(sim.band.get("speech", 0)) if sim != null and sim.floor_mode else 0
+	if level <= 0 or pack == null or line.is_empty():
+		return line
+	var h := absi(hash(str(speaker) + line))
+	var cries := pack.count_keys("ELDRITCH_CRY_")
+	if level >= 3 and cries > 0:
+		return tr("ELDRITCH_CRY_%d" % (h % cries))
+	var syl := pack.count_keys("ELDRITCH_SYL_")
+	if syl == 0:
+		return line
+	var words := line.split(" ")
+	var share := 20 if level == 1 else 50
+	for i in words.size():
+		var hi := absi(hash(str(h) + ":" + str(i)))
+		if hi % 100 < share:
+			words[i] = tr("ELDRITCH_SYL_%d" % ((hi / 100) % syl))
+	var out := " ".join(words)
+	return out + "..." if level == 2 else out
 
 
 ## A speech bubble with its tail at `tip` (game pixels), clamped to the screen.
