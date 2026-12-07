@@ -954,7 +954,7 @@ func _use_card(card: bool) -> void:
 			for e in enemies.count:
 				if enemies.alive[e] == 0:
 					continue
-				var big := enemies.rank[e] > 0 or enemy_defs[enemies.type[e]].get("boss", false)
+				var big: bool = enemies.rank[e] > 0 or enemy_defs[enemies.type[e]].get("boss", false)
 				if big:
 					ev_card_boss = true
 				flat_damage(e, enemies.max_hp[e] * float(a.get("boss_share" if big else "share", 0.25 if big else 1.0)))
