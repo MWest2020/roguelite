@@ -201,9 +201,10 @@ voor een make or break room", "Her en der NPC's om mee te interacteren". Numbers
 `floors.json` `economy`; the plan's reasoning in `docs/explanation/v0.5-plan.md`.
 
 - **The budget** (`CoreSim.budget`, whole euros) is the money of the run and replaces the HUD's
-  "usage this month" slip. A cleared room pays `economy.room` less `economy.burn` times the AI's
-  usage in that room (`room_usage`: the bill of its possessed colleagues, Token Spend), never below
-  zero; the slip shows the shrinking bonus during the fight. Champion rooms pay `champion` and the
+  "usage this month" slip. A cleared room pays `economy.room`, shrinking with the AI's usage in that room
+  (`room_usage`: the bill of its possessed colleagues, Token Spend) until it is gone when the room
+  has billed `economy.burn_seconds` worth of its full wave (`room_tokens`), so a big deep wave
+  does not eat it faster than a small one; the slip shows the shrinking bonus during the fight. Champion rooms pay `champion` and the
   boss room `boss` on top. A chest's pickups may be a coin (`coin`). The AI's bill of the whole
   run (`invoice`) still grows the final boss and comes on the final bill.
 - **The canteen** (room kind `canteen`, every floor: a dead end when one is left): the host (an

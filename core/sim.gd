@@ -144,6 +144,10 @@ var item_pool: Array[ItemDef] = []
 ## floor_cfg "economy" holds the amounts (floors.json).
 var budget := 0
 var room_usage := 0.0
+## The most tokens the room's colleagues billed per second (its full wave): the bonus is gone when
+## the room has billed what that wave bills in economy.burn_seconds (so a big deep-floor wave does
+## not eat it faster than a small first-floor one).
+var room_tokens := 0.0
 ## Money in and out this tick ([amount, position, reason]); shop, vending, envelope and NPC events
 ## for the game ([what, ...]).
 var ev_money: Array = []
@@ -573,6 +577,7 @@ func enter_room(id: int, entry_door: int) -> void:
 	ev_room = true
 	_chain.clear()
 	room_usage = 0.0
+	room_tokens = 0.0
 	pickups = r.pickups
 	if not r.visited:
 		r.visited = true
@@ -691,13 +696,17 @@ func earn(amount: int, at: Vector2, reason: String) -> void:
 	ev_money.append([budget - before, at, reason])
 
 
-## What clearing this room pays now: the room bonus less the AI's usage in it (whole euros).
+## What clearing this room pays now: the room bonus less the AI's usage in it (whole euros): all
+## of it while nobody has billed yet, nothing once the room billed burn_seconds of its full wave.
 func room_bonus() -> int:
 	var eco := economy()
 	if eco.is_empty() or not floor_mode:
 		return 0
 	var full := float(eco.get("room", 0)) * quirk("budget")
-	return maxi(ceili(full - room_usage * float(eco.get("burn", 0.0))), 0)
+	var budget_tokens := room_tokens * token_rate * float(eco.get("burn_seconds", 10.0))
+	if budget_tokens <= 0.0:
+		return ceili(full)
+	return maxi(ceili(full * (1.0 - room_usage / budget_tokens)), 0)
 
 
 func _add_pickup(kind: String, at: Vector2, variant := 0) -> Pickup:
@@ -1199,6 +1208,7 @@ func _ambush() -> void:
 	floor.room(room_id).cleared = false
 	doors_open = false
 	room_usage = 0.0
+	room_tokens = 0.0
 	ev_review.append([false, "ambush_start", null])
 
 
@@ -1359,6 +1369,7 @@ func _bill() -> void:
 			tokens += float(enemy_defs[enemies.type[e]].get("tokens", 1.0))
 	invoice += tokens * token_rate * DT
 	room_usage += tokens * token_rate * DT
+	room_tokens = maxf(room_tokens, tokens)
 
 
 func _move_player(move: Vector2) -> void:
