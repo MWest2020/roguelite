@@ -77,6 +77,11 @@ CHARS = [
     ("great-meeting", "ms4-great-meeting", 70, ["teal"], {"float": True, "crop_bottom": 40, "largest": True}),
     ("great-deepsea", "ms4-great-deepsea", 72, ["teal"]),
     ("great-deadline", "ms4-great-deadline", 72, ["teal"], {"float": True, "warm_to": (176, 120, 232)}),
+    # v0.5 (Mark's playtest of v0.4: "Her en der NPC's om mee te interacteren"): three NPCs who are
+    # not possessed (no teal kept), drawn by agy with the player's sheet as the reference.
+    ("npc-kantine", "ms5-npc-kantine", 40, []),
+    ("npc-concierge", "ms5-npc-concierge", 41, []),
+    ("npc-collega", "ms5-npc-collega", 40, []),
 ]
 
 # Hand edits after the reduction: (x, y, colour) in sprite pixels (outline included, before the

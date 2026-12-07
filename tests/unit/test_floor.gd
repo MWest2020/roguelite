@@ -64,7 +64,7 @@ func test_offers_are_weapons_and_chests_hold_passives() -> void:
 			if r.chest_item != null:
 				check("chest" in r.chest_item.pools, "a chest holds a passive item")
 			for p in r.chest_pickups:
-				check(p in ["heal", "shield"], "a chest's pickups are uptime or firewall")
+				check(p in ["heal", "shield", "coin"], "a chest's pickups are uptime, firewall or a coin (v0.5)")
 
 
 func test_same_seed_same_floor_whatever_the_play() -> void:

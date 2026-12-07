@@ -1,0 +1,6 @@
+generated: "2026-12-07"
+model: "agy (Antigravity CLI 1.5.22, Gemini, Mark's Ultra sign-in), drawing with code"
+brief: "brief.md (next to this file, passed verbatim)"
+script: "build.py (agy's script, unchanged; it writes to ./out, copy the PNGs except preview.png to themes/b_helpdesk/props/)"
+reference_images: "art/props-v03/build.py, art/props-v04/build.py and the props they drew"
+used_for: "v0.5 economy: coin, vending machines (snack, coffee, sold out; lit), the canteen counter, the performance review's desk and envelope (lit, open), the icons of the six new active items"

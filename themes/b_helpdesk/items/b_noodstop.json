@@ -1,0 +1,28 @@
+{
+  "id": "b_noodstop",
+  "theme": "B",
+  "name": "ITEM_B_NOODSTOP_NAME",
+  "flavor": "ITEM_B_NOODSTOP_FLAVOR",
+  "type": "active",
+  "quality": 3,
+  "pools": [
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "active",
+    "boss"
+  ],
+  "active": {
+    "effect": "nuke",
+    "share": 1.0,
+    "boss_share": 0.3,
+    "charges": 1,
+    "per_floor": true,
+    "seconds": 1.0
+  },
+  "visual": {
+    "sprite": "props/icon-noodstop.png"
+  },
+  "unlock": "default"
+}

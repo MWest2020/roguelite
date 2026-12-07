@@ -550,7 +550,7 @@ PERK_MOVE_SPEED,+Speed: the corridor sprint,+Snelheid: de gangsprint
 PERK_RANGE,+Reach: you throw further,+Bereik: je gooit verder
 PERK_SHOT_SPEED,+Throwing arm: faster shots,+Werparm: snellere schoten
 ITEM_B_BUREAUVENTILATOR_NAME,Desk Fan,Bureauventilator
-ITEM_B_BUREAUVENTILATOR_FLAVOR,"Spins around you on its own. Turns every summer argument about the air conditioning into a tactical advantage.","Draait vanzelf om je heen. Elke zomerse ruzie over de airco wordt een tactisch voordeel."
+ITEM_B_BUREAUVENTILATOR_FLAVOR,Spins around you on its own. Turns every summer argument about the air conditioning into a tactical advantage.,Draait vanzelf om je heen. Elke zomerse ruzie over de airco wordt een tactisch voordeel.
 ITEM_B_DEBUG_EEND_NAME,Debug Duck,Debug-eend
 ITEM_B_DEBUG_EEND_FLAVOR,"It just listens. Colleagues near it start explaining their problem out loud, realise it's each other, and sort it out.","Hij luistert alleen. Collega's in de buurt leggen hun probleem hardop uit, snappen dat het elkaar is en gaan het uitpraten."
 DEPT_UPPER,The Upper Floors,De Bovenste Verdieping
@@ -815,3 +815,106 @@ RIVAL_DE_DEVELOPER_VS_DE_MELDING_2,I muted you twice! How are you still here?!,I
 RIVAL_DE_DEVELOPER_VS_DE_MELDING_R2,Marked HIGH PRIORITY! Read receipt logged!,Op URGENT gezet! Gelezen-vinkje staat aan!
 BOSS_INTRO_CONCLAVE_NAME,THE GREATS,DE OUDEN
 BOSS_INTRO_CONCLAVE_SUB,"'The Meeting Is Open, Item One: You'","'De Vergadering Is Geopend, Punt Eén: Jij'"
+NPC_KANTINE_NAME,The Canteen Host,De Kantinejuf
+NPC_KANTINE_HELLO_0,Morning love! Soup's hot and the earpieces stay outside!,Morgen schat! De soep is heet en die oortjes blijven buiten!
+NPC_KANTINE_HELLO_1,"Floor one or deep space, everybody still needs a toastie!","Vloer één of diepe ruimte, een tosti gaat er altijd in!"
+NPC_KANTINE_HELLO_2,Never mind the floating chairs—fancy a fresh bite or some gear?,Let niet op de zwevende stoelen—zin in wat lekkers of spullen?
+NPC_KANTINE_HELLO_3,I've worked every floor in this tower. Same kettle every time!,Ik draai op elke verdieping mee. Zelfde waterkoker als altijd!
+NPC_KANTINE_HELLO_4,"Come in, take a breather! No glowing eyes behind my counter.","Kom binnen, even op adem! Achter mijn balie zoemt helemaal niks."
+NPC_KANTINE_HELLO_5,Fresh rolls and sturdy office gear—straight off the trolley!,Verse broodjes en degelijk spul—zo van de serveerwagen!
+NPC_KANTINE_BUY_0,Lovely choice! Don't drop it in the corridor!,Mooie keuze! Niet laten vallen op de gang hoor!
+NPC_KANTINE_BUY_1,Here you go—and keep the receipt away from Finance!,Hierzo—en hou het bonnetje uit de buurt van de CFO!
+NPC_KANTINE_BUY_2,All yours! Go bonk some sense into the upstairs lot!,Alsjeblieft! Tik die lui boven maar weer wakker!
+NPC_KANTINE_BUY_3,Sold! Tell the Caretaker his tea's getting cold!,Verkocht! Zeg tegen de conciërge dat zijn thee koud wordt!
+NPC_KANTINE_BUY_4,Wrapped and ready—even zero gravity can't ruin this!,Ingepakt en klaar—zelfs in de ruimte blijft dit goed!
+NPC_KANTINE_BUY_5,Smart pick! Come back next floor—I'll be there too!,Slimme keus! Tot op de volgende vloer—ik sta er weer!
+NPC_KANTINE_BROKE_0,"Short on budget, love! Clear a few rooms snappy first.","Te weinig budget, schat! Eerst even vlot wat kamers doen."
+NPC_KANTINE_BROKE_1,No running a tab—not since the CFO audited my mustard!,Op de pof mag niet meer sinds de CFO mijn mosterd telde!
+NPC_KANTINE_BROKE_2,Bit pricey for your wallet right now. Maybe next hallway?,Net iets te duur nog. Straks na de volgende gang misschien?
+NPC_KANTINE_BROKE_3,"Sorry dear, budget's tight—that AI eats bonuses fast!","Sorry joh, je budget is op—die AI vreet je bonus snel weg!"
+NPC_KANTINE_BROKE_4,Not enough euros! Check a chest or help the Caretaker!,Net niet genoeg! Kijk in een kist of help de conciërge!
+NPC_KANTINE_BROKE_5,Afraid that's above your budget. Free bread smells are free!,Helaas boven budget. Aan de kroketten ruiken is nog gratis!
+NPC_CONCIERGE_NAME,The Caretaker,De Conciërge
+NPC_CONCIERGE_TALK_0,"Four hundred keys on this ring, and not one opens the meeting room nobody booked.","Vierhonderd sleutels aan deze bos, en geen enkele opent het hok dat niemand geboekt heeft."
+NPC_CONCIERGE_TALK_1,Why didn't the AI get me? Simple. I never wore anything that needs charging.,Waarom die AI mij niet te pakken kreeg? Simpel. Ik draag niks met een batterij.
+NPC_CONCIERGE_TALK_2,Clear rooms quickly if you want budget. Every second a colleague hums eats your room bonus.,Ruim kamers vlot op voor meer budget. Elke seconde dat een collega zoemt vreet aan je bonus.
+NPC_CONCIERGE_TALK_3,Those sealed performance-review envelopes? Half are promotions. Half ruin your afternoon.,Die dichte enveloppen van het functioneringsgesprek? De helft is promotie. De helft gedoe.
+NPC_CONCIERGE_TALK_4,"Let rivals bump into each other. Saves your throwing arm, and it's decent entertainment.",Laat rivalen lekker tegen elkaar opbotsen. Spaart je werparm en is nog best aardig toneel.
+NPC_CONCIERGE_TALK_5,The Canteen Host beats me to every floor. Even the ones in orbit. I stopped asking how.,De kantinejuf is me op elke verdieping voor. Zelfs in de ruimte. Ik vraag maar niet hoe.
+NPC_CONCIERGE_TALK_6,The old programmer's server in the basement still runs on a 1998 power strip. Don't trip it.,De oude server in de kelder draait nog op een stekkerdoos uit 1998. Niet tegenaan schoppen.
+NPC_CONCIERGE_TALK_7,Kick the vending machine softly. Kick it hard and it only prints a three-metre receipt.,Geef de automaat een zacht tikje. Schop je hard dan spuugt hij alleen een bon van drie meter.
+NPC_CONCIERGE_TALK_8,The C-suite upstairs used to argue all day. Now they argue in harmony through those earpieces.,De directie boven maakte vroeger al ruzie. Nu doen ze het synchroon via die oortjes.
+NPC_CONCIERGE_TALK_9,Your active card recharges faster than HR answers email. Don't hoard it till Friday.,Je actiekaart laadt sneller op dan HR terugmailt. Bewaar hem niet tot aan je pensioen.
+NPC_CONCIERGE_QUEST,Free %d colleagues on this floor so I can mop in peace. I'll unlock something good.,Bevrijd %d collega's op deze vloer zodat ik rustig kan dweilen. Ik maak mijn kast voor je open.
+NPC_CONCIERGE_WAIT,Still %d possessed folks wandering this floor. My mop waits for no AI.,Er lopen hier nog %d bezeten collega's rond. Mijn dweil wacht op niemand.
+NPC_CONCIERGE_DONE,Nice and quiet again. Here—pulled this straight out of my master key cabinet.,Lekker rustig weer. Hier—rechtstreeks uit mijn heilige sleutelkastje.
+NPC_COLLEGA_NAME,The Holdout,De Onderduiker
+NPC_COLLEGA_TALK_0,Shh! Double-layer pantry foil! Blocks the teal hum—mostly. Only crackles near printers.,Sst! Dubbele laag aluminiumfolie uit de pantry! Houdt het gezoem tegen—meestal dan.
+NPC_COLLEGA_TALK_1,They laughed at my foil hat on Tuesday. Now they're all clapping for a server rack.,Dinsdag lachten ze om mijn aluminiumhoedje. Nu klappen ze allemaal voor een serverkast.
+NPC_COLLEGA_TALK_2,Don't tell HR I'm behind this filing cabinet. They'll book a wellness check with earpieces.,Zeg niet tegen HR dat ik achter deze archiefkast zit. Dan sturen ze direct een oortje.
+NPC_COLLEGA_TALK_3,I saw the CFO cut a budget spreadsheet in half with giant scissors. Both halves balanced.,Ik zag de CFO een begroting doormidden knippen met een reuzenschaar. En hij klopte nog ook.
+NPC_COLLEGA_TALK_4,Wired headset? Good! Keep the cable visible so I know you're not a decoy intern.,Bedrade headset? Mooi! Hou het snoer in zicht zodat ik weet dat je geen lokstagiair bent.
+NPC_COLLEGA_TALK_5,The vending machine winked at me. Still bought a snack. Tasted like 2019.,De automaat knipoogde naar me. Toch wat getrokken. Smaakte naar november 2019.
+NPC_COLLEGA_TALK_6,C.T.H.U.L.H.U. hears through every smart kettle. That's why I chew dry coffee beans.,C.T.H.U.L.H.U. luistert mee via elke slimme waterkoker. Daarom kauw ik droge koffiebonen.
+NPC_COLLEGA_TALK_7,Never open a Performance Review envelope unless you feel lucky. Or desperate.,Open nooit een envelop van het functioneringsgesprek tenzij je geluk hebt. Of lef.
+NPC_COLLEGA_TALK_8,"Up past floor eight, gravity quits too. Nobody filed a ticket for it.",Boven vloer acht houdt de zwaartekracht er ook mee op. Niemand schoot er een ticket voor in.
+NPC_COLLEGA_TALK_9,If the Canteen Host asks where the kitchen foil went—you never saw me.,Als de kantinejuf vraagt waar alle aluminiumfolie bleef—je hebt mij nooit gezien.
+NPC_COLLEGA_TRADE,Give me one heart of your uptime and I'll slip you €%d in emergency budget. Don't ask.,Geef mij één hartje van je uptime en je krijgt € %d noodbudget. Niet vragen hoe.
+NPC_COLLEGA_TRADED,Deal! Keep your voice down and spend it before the CFO spots it!,Deal! Hou je stil en geef het uit voor de CFO het ziet!
+NPC_COLLEGA_NOTRADE,Whoa—you're barely standing! Keep your uptime; I can't hide two of us!,Ho—je valt bijna om! Hou je uptime; ik kan ons niet allebei verstoppen!
+ROOM_CANTEEN_NAME,The Canteen,De Kantine
+ROOM_CANTEEN_SUB,"Hot snacks, handy gear, and zero glowing earpieces behind the counter.","Warme snacks, nuttig spul en geen zoemend oortje achter de balie."
+VENDING_NAME,Vending Machine,De Kantoorautomaat
+VENDING_0,You pressed B4. It proudly dropped a lukewarm surprise.,Je koos B4. Hij laat trots een lauwe verrassing vallen.
+VENDING_1,The coil spun twice and sighed. Something still fell out.,De spiraal draaide twee keer en zuchtte. Toch wat gevallen.
+VENDING_2,Dropped your prize—plus a receipt longer than your arm.,Je prijs viel eruit—met een kassabon langer dan je arm.
+VENDING_3,A coin jammed inside; the machine gave up and paid out.,Een muntje zat vast; de automaat gaf op en betaalde uit.
+VENDING_4,Suspiciously fresh—considering the best-before says 2018.,Verdacht vers—zeker omdat de datum op 2018 staat.
+VENDING_5,It rattled like a washing machine and spat out gear.,Hij rammelde als een wasmachine en spuugde spullen uit.
+VENDING_6,Wrong slot entirely. Honestly? Better than what you picked.,Helemaal het verkeerde vak. Eerlijk? Beter dan je keuze.
+VENDING_7,Two paperclips came out as change. Fair enough.,Twee paperclips als wisselgeld. Vooruit maar weer.
+VENDING_8,The flap pinched your sleeve. Worth it for the loot.,De klep klemde je mouw. Toch de moeite waard.
+VENDING_9,Beep! Thank you for funding upper management's yacht.,Piep! Bedankt voor uw bijdrage aan het jacht van de baas.
+VENDING_10,It hung on the glass for a second—then finally dropped.,Hij bleef een tel aan het glas hangen—en viel toen toch.
+VENDING_11,Warm to the touch. Nobody remembers who stocked coil C2.,Opvallend warm. Niemand weet wie vak C2 ooit vulde.
+VENDING_BROKE,Not enough budget. The machine displays a judging beep.,Te weinig budget. De automaat geeft een afkeurende piep.
+VENDING_EMPTY,Empty coils. Someone cleaned it out before the takeover.,Lege spiralen. Iemand plunderde hem al voor de overname.
+UI_BUDGET_EXPLAIN,Free rooms fast to earn Budget—AI usage eats your bonus while staff stay possessed. Spend it at canteens and machines.,Ruim kamers vlot op voor Budget—de AI vreet je bonus op zolang iemand zoemt. Geef het uit in kantines en automaten.
+ROOM_REVIEW_NAME,The Performance Review,Het Functioneringsgesprek
+ROOM_REVIEW_SUB,"One desk, one sealed envelope, and a fifty-fifty chance of regret.","Eén bureau, één dichte envelop en vijftig procent kans op spijt."
+REVIEW_PROMPT,Open the sealed review envelope? Promotion—or a development plan.,De dichte envelop openen? Promotie—of een stevig verbetertraject.
+REVIEW_GOOD_0,PROMOTION! 'Exceeds expectations under mild eldritch duress.' Bonus and rare gear!,PROMOTIE! 'Presteert bovengemiddeld tijdens lichte kosmische chaos.' Bonus en topspul!
+REVIEW_GOOD_1,PROMOTION! Someone mistook your chaos for leadership. Enjoy the raise and gear!,PROMOTIE! Iemand zag jouw chaos aan voor daadkracht. Pak die bonus en uitrusting!
+REVIEW_GOOD_2,PROMOTION! 'Shows remarkable initiative with office supplies.' Rare loot unlocked!,PROMOTIE! 'Toont opvallend initiatief met kantoorgerei.' Zeldzaam spul én budget!
+REVIEW_GOOD_3,PROMOTION! Your boss wasn't looking and signed the good form. Cash and rare gear!,PROMOTIE! Je baas keek niet goed en tekende het goede blad. Geld en zeldzaam spul!
+REVIEW_GOOD_4,PROMOTION! 'Fast-tracked to Senior Bonk Specialist.' Budget approved on the spot!,PROMOTIE! 'Per direct Senior Lostikker.' Bonus én zeldzame uitrusting toegekend!
+REVIEW_GOOD_5,PROMOTION! You won Employee of the Floor—mostly by default. Take the prize!,PROMOTIE! Werknemer van de Vloer—bij gebrek aan wakkere concurrentie. Pak aan!
+REVIEW_BAD_0,DEVELOPMENT PLAN! 'Room for growth in dodging accountability.' Brace yourself!,VERBETERTRAJECT! 'Ruimte voor groei in incasseringsvermogen.' Zet je schrap!
+REVIEW_BAD_1,DEVELOPMENT PLAN! 'Attitude flagged as insufficiently synergetic.' Rough news!,VERBETERTRAJECT! 'Houding onvoldoende verbindend bevonden.' Dat doet pijn!
+REVIEW_BAD_2,DEVELOPMENT PLAN! HR attached a mandatory surprise assessment to this envelope.,VERBETERTRAJECT! HR stopte een verplichte verrassingstoets in deze envelop.
+REVIEW_BAD_3,DEVELOPMENT PLAN! 'Needs coaching on accepting wireless upgrades.' Ouch!,VERBETERTRAJECT! 'Heeft coaching nodig bij het omarmen van oortjes.' Au!
+REVIEW_BAD_4,DEVELOPMENT PLAN! The red stamp reads: 'IMMEDIATE CORRECTIVE ACTION.',VERBETERTRAJECT! De rode stempel meldt: 'PER DIRECT BIJSTUREN.'
+REVIEW_BAD_5,DEVELOPMENT PLAN! You clicked open on a Friday afternoon. Big mistake.,VERBETERTRAJECT! Een officiële envelop openen op vrijdagmiddag. Grote fout.
+ITEM_B_BRANDALARM_NAME,Fire Alarm,Brandalarm
+ITEM_B_BRANDALARM_FLAVOR,Break glass in case of crowding. Triggers a deafening shockwave that hurts and blasts every colleague away from you. Recharges after a few rooms.,Glas inslaan bij drukte. Geeft een oorverdovende schokgolf die elke collega raakt en ver wegblaast. Laadt na een paar kamers weer op.
+ITEM_B_NOODSTOP_NAME,Emergency Stop,Noodstop
+ITEM_B_NOODSTOP_FLAVOR,A giant red mushroom button with one charge per floor. Slams every colleague in the room for massive damage—worth saving for the floor boss.,Een enorme rode knop met één lading per verdieping. Raakt elke collega in de kamer keihard—heel fijn om te bewaren voor de vloerbaas.
+ITEM_B_KOFFIEPOT_NAME,Fresh Coffee Pot,Verse Koffiepot
+ITEM_B_KOFFIEPOT_FLAVOR,"Genuinely fresh filter coffee, brewed less than a week ago. Restores your uptime on the spot and recharges neatly after a few cleared rooms.","Echt verse filterkoffie, korter dan een week geleden gezet. Herstelt direct je uptime en laadt na een paar kamers rustig weer vol."
+ITEM_B_TEAMUITJE_NAME,Team Outing Voucher,Teamuitje-bon
+ITEM_B_TEAMUITJE_FLAVOR,Wave this mandatory bonding voucher and every colleague in the room turns on each other to argue over bowling versus awkward icebreakers.,Zwaai met deze verplichte teambuilding-bon en elke collega in de kamer vliegt elkaar in de haren over bowlen of een gezellige workshop.
+ITEM_B_AFWEZIGHEIDSMELDING_NAME,Out-of-Office Reply,Afwezigheidsmelding
+ITEM_B_AFWEZIGHEIDSMELDING_FLAVOR,"Wraps you in an impenetrable auto-reply wall. For a few blissful seconds, absolutely nothing in the building can hurt or interrupt you.",Hult je in een ondoordringbare muur van afwezigheid. Een paar zalige seconden lang kan helemaal niets in dit gebouw je raken of storen.
+ITEM_B_STAKING_NAME,Strike Notice,Stakingsoproep
+ITEM_B_STAKING_FLAVOR,An official work-stoppage leaflet. Every colleague in the room downs tools and freezes solid for a few seconds. Recharges as you free staff.,Een officieel pamflet tot werkonderbreking. Elke collega in de kamer legt het werk neer en bevriest een paar tellen. Laadt op bij bevrijden.
+UI_ACTIVE_SHOCKWAVE,Fire alarm! Everyone blown back!,Brandalarm! Iedereen vliegt naar achter!
+UI_ACTIVE_NUKE,EMERGENCY STOP! Maximum impact!,NOODSTOP! Volle klap voor de hele kamer!
+UI_ACTIVE_HEAL,Fresh coffee! Uptime restored.,Verse koffie! Uptime weer aangevuld.
+UI_ACTIVE_CHARM,Team outing! Let them argue!,Teamuitje! Ze gaan elkaar te lijf!
+UI_ACTIVE_SHIELD,Out of office! Untouchable!,Afwezig! Even volledig onbereikbaar!
+UI_ACTIVE_FREEZE,Strike called! Everyone downs tools.,Staking! Iedereen legt het werk neer.
+STATUS_STRIKE,On strike!,Staakt!
+VENDING_DUD_0,"It whirred, thought about it, and kept everything. The money too.","Hij zoemde, dacht even na en hield alles. Het geld ook."
+VENDING_DUD_1,"The snack leans against the glass, out of reach, forever.","Het snoepje leunt tegen het glas. Net niet. Voor altijd."
+VENDING_DUD_2,"A receipt comes out. Only a receipt. It says: thank you.","Er komt een bonnetje uit. Alleen een bonnetje. Er staat: bedankt."
+NPC_KANTINE_FULL,"You're already topped up, love. Save your budget.","Je zit al vol, schat. Hou je budget maar."

@@ -46,32 +46,32 @@ UI_TOUCH_AIM,AIM + SHOOT,RICHTEN + SCHIETEN
 UI_TOUCH_ACTION,USE,ACTIE
 UI_TOUCH_CARD,CARD,KAART
 UI_TOUCH_ROTATE,TURN YOUR PHONE SIDEWAYS,DRAAI JE TELEFOON EEN KWARTSLAG
-UI_HINT_TOUCH,left thumb: move   right thumb: aim and shoot   USE: read or open   CARD: the card item   tap UPTIME: menu   tap the INVOICE: options,linkerduim: lopen   rechterduim: richten en schieten   ACTIE: lezen of openen   KAART: het kaartitem   tik op UPTIME: menu   tik op de FACTUUR: opties
+UI_HINT_TOUCH,left thumb: move   right thumb: aim and shoot   USE: read, open, buy, talk   CARD: the active item   tap UPTIME: menu   tap the BUDGET: options,linkerduim: lopen   rechterduim: richten en schieten   ACTIE: lezen, openen, kopen, praten   KAART: het actieve item   tik op UPTIME: menu   tik op het BUDGET: opties
 UI_START_TOUCH,Tap to start,Tik om te beginnen
-UI_OPTIONS_KEYS_TOUCH,TAP A LINE: CHOOSE   TAP OUTSIDE OR THE INVOICE: BACK,TIK OP EEN REGEL: KIEZEN   TIK ERNAAST OF OP DE FACTUUR: TERUG
+UI_OPTIONS_KEYS_TOUCH,TAP A LINE: CHOOSE   TAP OUTSIDE OR THE BUDGET: BACK,TIK OP EEN REGEL: KIEZEN   TIK ERNAAST OF OP HET BUDGET: TERUG
 UI_LANGUAGE,LANGUAGE / TAAL,TAAL / LANGUAGE
 UI_LANG_NL,Nederlands,Nederlands
 UI_LANG_EN,English,English
 UI_INTRO_MOUSE_0,WASD / ARROWS: walk,WASD / PIJLTJES: lopen
 UI_INTRO_MOUSE_1,LEFT MOUSE (HOLD): shoot at the pointer,LINKERMUIS (VASTHOUDEN): schieten naar de muis
-UI_INTRO_MOUSE_2,"E / SPACE: read a terminal, open a box","E / SPATIE: terminal lezen, doos openen"
-UI_INTRO_MOUSE_3,Q / RIGHT MOUSE: play your card,Q / RECHTERMUIS: je kaart spelen
+UI_INTRO_MOUSE_2,"E / SPACE: use (read, open, buy, talk)","E / SPATIE: actie (lezen, openen, kopen, praten)"
+UI_INTRO_MOUSE_3,Q / RIGHT MOUSE: your active item,Q / RECHTERMUIS: je actieve item
 UI_INTRO_MOUSE_4,"TAB: character sheet, bestiary, achievements","TAB: karakterblad, bestiarium, prestaties"
 UI_INTRO_MOUSE_5,"O / ESC: options (controls, language)","O / ESC: opties (besturing, taal)"
 UI_INTRO_MOUSE_6,"GAMEPAD: sticks walk and shoot, A use, X card","CONTROLLER: sticks lopen en schieten, A actie, X kaart"
 UI_INTRO_CLASSIC_0,WASD: walk,WASD: lopen
 UI_INTRO_CLASSIC_1,ARROWS / LEFT MOUSE: shoot,PIJLTJES / LINKERMUIS: schieten
-UI_INTRO_CLASSIC_2,"E / SPACE: read a terminal, open a box","E / SPATIE: terminal lezen, doos openen"
-UI_INTRO_CLASSIC_3,Q / RIGHT MOUSE: play your card,Q / RECHTERMUIS: je kaart spelen
+UI_INTRO_CLASSIC_2,"E / SPACE: use (read, open, buy, talk)","E / SPATIE: actie (lezen, openen, kopen, praten)"
+UI_INTRO_CLASSIC_3,Q / RIGHT MOUSE: your active item,Q / RECHTERMUIS: je actieve item
 UI_INTRO_CLASSIC_4,"TAB: character sheet, bestiary, achievements","TAB: karakterblad, bestiarium, prestaties"
 UI_INTRO_CLASSIC_5,"O / ESC: options (controls, language)","O / ESC: opties (besturing, taal)"
 UI_INTRO_CLASSIC_6,"GAMEPAD: sticks walk and shoot, A use, X card","CONTROLLER: sticks lopen en schieten, A actie, X kaart"
 UI_INTRO_TOUCH_0,LEFT THUMB: walk,LINKERDUIM: lopen
 UI_INTRO_TOUCH_1,RIGHT THUMB: aim and shoot,RECHTERDUIM: richten en schieten
-UI_INTRO_TOUCH_2,"USE: read a terminal, open a box","ACTIE: terminal lezen, doos openen"
-UI_INTRO_TOUCH_3,CARD: play your card,KAART: je kaart spelen
+UI_INTRO_TOUCH_2,"USE: read, open, buy, talk","ACTIE: lezen, openen, kopen, praten"
+UI_INTRO_TOUCH_3,CARD: your active item,KAART: je actieve item
 UI_INTRO_TOUCH_4,"TAP UPTIME: character sheet, bestiary","TIK OP UPTIME: karakterblad, bestiarium"
-UI_INTRO_TOUCH_5,"TAP THE INVOICE: options (language, controls)","TIK OP DE FACTUUR: opties (taal, besturing)"
+UI_INTRO_TOUCH_5,"TAP THE BUDGET: options (language, controls)","TIK OP HET BUDGET: opties (taal, besturing)"
 UI_LEVEL,Lv %d,Nv %d
 UI_LEVEL_UP,PROMOTION! Level %d,PROMOTIE! Niveau %d
 UI_SHEET_XP,Level %d  -  xp %d/%d,Niveau %d  -  xp %d/%d
@@ -79,6 +79,12 @@ UI_NOTE_WHITEBOARD,Whiteboard,Whiteboard
 UI_NOTE_FRIDGE,Note on the fridge,Briefje op de koelkast
 UI_NOTE_POSTIT,Sticky note,Geeltje
 UI_NOTE_BROWSER,Browser history,Browsergeschiedenis
-UI_FINAL_BILL,Usage this month: %s,Verbruik deze maand: %s
+UI_FINAL_BILL,The AI's bill for this run: %s,De AI-rekening van deze run: %s
 UI_BILL_REACHED,"Floor %d, level %d. Every second a colleague stays possessed is billed.","Verdieping %d, niveau %d. Elke seconde dat een collega bezeten blijft, tikt de meter door."
 UI_NOTE_CONGREGATION,Minutes of the Congregation,Notulen van de Samenkomst
+UI_BUDGET_LABEL,Budget:,Budget:
+UI_BUDGET_AMOUNT,€%s,€ %s
+UI_ROOM_BONUS,bonus +€%s,bonus +€ %s
+UI_USE_BUY,E/SPACE: BUY (%s),E/SPATIE: KOPEN (%s)
+UI_USE_VEND,E/SPACE: INSERT %s,E/SPATIE: %s INWERPEN
+UI_USE_TALK,E/SPACE: TALK,E/SPATIE: PRATEN
