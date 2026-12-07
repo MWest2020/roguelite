@@ -61,11 +61,11 @@ func test_speech_sinks_into_cries() -> void:
 	eq(hud.speak(line, 7), line, "floor 1: the colleagues talk as written")
 	s.band = s.band.duplicate()
 	s.band["speech"] = 2
-	var half := hud.speak(line, 7)
+	var half: String = hud.speak(line, 7)
 	check(half != line and half.ends_with("..."), "deeper: half the words are eldritch")
 	eq(hud.speak(line, 7), half, "the same speaker, the same words")
 	s.band["speech"] = 3
-	var cry := hud.speak(line, 7)
+	var cry: String = hud.speak(line, 7)
 	var cries := []
 	for k in pack.count_keys("ELDRITCH_CRY_"):
 		cries.append(tr("ELDRITCH_CRY_%d" % k))

@@ -349,14 +349,6 @@
    "count": 3,
    "spread": 36
   },
-  "parcel_toss": {
-   "kind": "shot",
-   "shape": "card",
-   "interval": 3.2,
-   "delay": 1.5,
-   "speed": 110,
-   "count": 1
-  },
   "syntax_burst": {
    "kind": "shot",
    "shape": "card",
@@ -840,9 +832,7 @@
    "speed": 104,
    "radius": 13,
    "contactDamage": 1,
-   "attacks": [
-    "parcel_toss"
-   ],
+   "attacks": [],
    "frames": 4,
    "hurtbox": {
     "radius": 18,
