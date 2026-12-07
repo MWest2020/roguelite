@@ -16,7 +16,8 @@ extends Node2D
 const THEME_ID := "b_helpdesk"
 const UI_STRINGS := "res://game/i18n/ui.csv"
 ## One wave per room since v0.2 (Mark's playtest of 4 Dec 2026: "Rooms 1 wave. werkt beter");
-## two waves of 6 and 8 before.
+## two waves of 6 and 8 before. The default: the game takes the balance file's
+## [rooms] wave_size (Balance.waves(), the same 12 unless Mark changes it).
 const WAVES := [12]
 ## Seconds from "system down" to the restart of the same seed (2.0 before the tempo pass).
 const RESTART_SECONDS := 1.0
@@ -149,6 +150,30 @@ func _ready() -> void:
 	_apply_scheme()
 	if not pack.errors.is_empty():
 		_hud.toast(tr("UI_THEME_ERRORS") % pack.errors.size())
+	_report_balance()
+
+
+## The balance file's warnings (game/balance.gd) in Godot's Output and as a toast: a value that
+## was not used must not go unnoticed.
+func _report_balance() -> void:
+	for w in pack.balance.warnings:
+		push_warning("balance: " + w)
+	if not pack.balance.warnings.is_empty():
+		_hud.toast(tr("UI_BALANCE_WARNINGS") % pack.balance.warnings.size())
+
+
+## F9 in a debug build (docs/how-to/tweak-and-run.md): reads the balance file, text.json and
+## enemies.json again and restarts the run on the same seed, so a tweak shows without
+## restarting the game.
+func reload_tweaks() -> void:
+	pack.reload_tweaks()
+	for e in pack.errors:
+		push_warning("theme data: " + e)
+	_new_run(_seed)
+	_hud.toast(tr("UI_TWEAKS_RELOADED"))
+	_report_balance()
+	if not pack.errors.is_empty():
+		_hud.toast(tr("UI_THEME_ERRORS") % pack.errors.size())
 
 
 func _new_run(seed_code: String) -> void:
@@ -160,8 +185,8 @@ func _new_run(seed_code: String) -> void:
 			start.append(it)
 	# v0.2: a run is a floor of connected rooms with a boss (CoreSim floor mode); --endless gives
 	# the M1 endless rooms with an item after every room.
-	sim = CoreSim.new({"seed": seed_code, "items": start, "enemy_defs": pack.enemy_defs(), "wave_sizes": config.get("waves", WAVES),
-		"room_templates": pack.room_templates, "god_mode": config.get("god_mode", false),
+	sim = CoreSim.new({"seed": seed_code, "items": start, "enemy_defs": pack.enemy_defs(), "wave_sizes": config.get("waves", pack.balance.waves()),
+		"room_templates": pack.room_templates, "god_mode": config.get("god_mode", false) or pack.balance.debug("god_mode"),
 		"floor": not config.get("endless", false), "item_pool": unlocked_items(),
 		"floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}),
 		"levels": pack.level_config(), "start_actives": [] if config.get("bot", false) or config.has("items") else start_actives()})
@@ -170,9 +195,10 @@ func _new_run(seed_code: String) -> void:
 	_floor_tick = 0
 	_weapons_run = 0
 	_read_rooms.clear()
-	# --floor=N (screenshots, tests): start on floor N (1-based).
-	if sim.floor_mode and int(config.get("floor", 1)) > 1:
-		sim.start_floor(int(config["floor"]) - 1)
+	# --floor=N (screenshots, tests) or the balance file's start_floor: start on floor N (1-based).
+	var first := int(config.get("floor", pack.balance.debug("start_floor")))
+	if sim.floor_mode and first > 1:
+		sim.start_floor(first - 1)
 	# --room=treasure|boss|normal|congregation (screenshots, tests): start in that room of the
 	# floor (v0.4: congregation, a calm room of the Greats, when the floor has one).
 	if sim.floor_mode and config.has("room"):
@@ -184,6 +210,7 @@ func _new_run(seed_code: String) -> void:
 	_dead_time = 0.0
 	for n in [_room_view, _room_front, _props, _fx, _hitbox, _hud, _objects, _drift]:
 		n.sim = sim
+	_hitbox.show_enemies = pack.balance.debug("show_hitboxes")
 	_wear_key = ""
 	_objects.computer_sprites = sim.floor_cfg.get("computer_sprites", [])
 	_room_view._room_index = -1
@@ -944,6 +971,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				_new_run(_seed)
 			KEY_F3:
 				_hud.show_debug = not _hud.show_debug
+			KEY_F9:
+				if OS.is_debug_build():
+					reload_tweaks()
 			KEY_F11:
 				var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)

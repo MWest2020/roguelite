@@ -2,16 +2,42 @@ extends Node2D
 ## The player's hitbox, drawn on top of everything (style guide §3 rule 1): a 4x4 white core
 ## (the Core's hitbox: radius CoreSim.PLAYER_RADIUS = 4 world units = 2 game pixels, since v0.2)
 ## in an ink ring, a player-orange square around it and an outer ink ring, so it reads on any floor.
+## Debug (balance file [debug] show_hitboxes, debug builds only): every live enemy's hurtbox
+## (yellow capsule: where the player's shots hit) and its body reach (red circle: touching the
+## player there hurts, the body radius + CoreSim.PLAYER_CONTACT).
 
 var sim: CoreSim
 var pal := {}
+var show_enemies := false
+
+const HURT_COLOR := Color(1.0, 0.85, 0.1, 0.9)
+const BODY_COLOR := Color(1.0, 0.25, 0.2, 0.9)
 
 
 func _draw() -> void:
 	if sim == null:
 		return
+	if show_enemies:
+		_draw_enemies()
 	var p := GameView.to_screen(sim.player_pos)
 	draw_rect(Rect2(p - Vector2(6, 6), Vector2(12, 12)), pal["ink"])
 	draw_rect(Rect2(p - Vector2(5, 5), Vector2(10, 10)), pal["player"])
 	draw_rect(Rect2(p - Vector2(4, 4), Vector2(8, 8)), pal["ink"])
 	draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Color.WHITE)
+
+
+func _draw_enemies() -> void:
+	var en := sim.enemies
+	var s := GameView.SCALE
+	for e in en.count:
+		if en.alive[e] == 0:
+			continue
+		var c := GameView.to_screen_f(en.pos[e])
+		var r: float = en.hurt_r[e] * s
+		var top := c - Vector2(0, en.hurt_up[e] * s)
+		var bottom := c + Vector2(0, en.hurt_down[e] * s)
+		draw_arc(top, r, PI, TAU, 16, HURT_COLOR, 1.0)
+		draw_arc(bottom, r, 0.0, PI, 16, HURT_COLOR, 1.0)
+		draw_line(top + Vector2(-r, 0), bottom + Vector2(-r, 0), HURT_COLOR, 1.0)
+		draw_line(top + Vector2(r, 0), bottom + Vector2(r, 0), HURT_COLOR, 1.0)
+		draw_arc(c, (en.radius[e] + CoreSim.PLAYER_CONTACT) * s, 0.0, TAU, 24, BODY_COLOR, 1.0)

@@ -25,7 +25,8 @@ func test_every_module_has_an_item() -> void:
 
 
 func test_string_tables_complete() -> void:
-	for path in ["res://themes/b_helpdesk/i18n/strings.csv", "res://game/i18n/ui.csv"]:
+	# The theme's text is text.json since 7 Dec 2026 (test_balance.gd checks it); the UI table here.
+	for path in ["res://game/i18n/ui.csv"]:
 		var f := FileAccess.open(path, FileAccess.READ)
 		if not check(f != null, "%s opens" % path):
 			continue
@@ -114,7 +115,8 @@ func test_atlas_right_angles_are_exact() -> void:
 
 
 ## v0.2.1 (Mark: "more different oneliners from the roles"): every enemy type has its own voice,
-## 10 to 15 lines in each language, short enough for a speech bubble, and no line twice.
+## 10 to 15 lines in each language, short enough for a speech bubble, and no line twice. Since
+## 7 Dec 2026 Mark adds lines himself (text.json), so there is no upper bound any more.
 func test_barks_per_role() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	var seen := {}
@@ -123,7 +125,7 @@ func test_barks_per_role() -> void:
 		prefixes.append("BARK_%s_" % str(def.get("id", "")).to_upper())
 	for prefix in prefixes:
 		var n := pack.count_keys(prefix)
-		check(n >= 10 and n <= 15, "%s has 10-15 one-liners, got %d" % [prefix, n])
+		check(n >= 10, "%s has at least 10 one-liners, got %d" % [prefix, n])
 		for lang in ["en", "nl"]:
 			TranslationServer.set_locale(lang)
 			for k in n:

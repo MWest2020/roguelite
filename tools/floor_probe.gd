@@ -48,7 +48,7 @@ func _initialize() -> void:
 	for k in seeds:
 		var code := RngStreams.code_from_entropy(20261205 + k)
 		var s := CoreSim.new({"seed": code, "items": [] as Array[ItemDef], "enemy_defs": pack.enemy_defs(),
-			"wave_sizes": GAME.WAVES, "god_mode": true, "room_templates": pack.room_templates, "floor": true,
+			"wave_sizes": pack.balance.waves(), "god_mode": true, "room_templates": pack.room_templates, "floor": true,
 			"item_pool": pack.items, "floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}),
 			"levels": pack.level_config() if levels else {}})
 		var bot := SimBot.new()

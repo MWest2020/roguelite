@@ -4,7 +4,8 @@ extends SceneTree
 ## declaration order). Exits 0 when all pass and prints "TESTS PASSED n/n"; 1 otherwise.
 ## Flags after `--`: --only=<module substring>, --long (synergy fuzzer: 10 000 runs),
 ## --fuzz-runs=N, --shard=k/n, --fuzz-case=N, --balance, --frame-budget-ms=N, --update-golden (rewrite the
-## seed-regression goldens). docs/reference/tests.md has the details.
+## seed-regression goldens), --use-balance-file (play the theme's balance file, not the defaults).
+## docs/reference/tests.md has the details.
 
 const UNIT_DIR := "res://tests/unit"
 
@@ -38,6 +39,10 @@ func _initialize() -> void:
 func _main() -> void:
 	OS.add_logger(_errors)
 	var args := OS.get_cmdline_user_args()
+	# The tests play the game's own balance, not the theme's balance file: a tweak by hand must
+	# not turn the seed goldens red. --use-balance-file runs them with the file (with the default
+	# values in it, every test passes the same: the proof that the file changes nothing).
+	Balance.force_defaults = not "--use-balance-file" in args
 	var only := ""
 	for a in args:
 		if a.begins_with("--only="):

@@ -5,6 +5,11 @@ files). CI runs the same in `.github/workflows/ci.yml`. The runner finds every `
 `tests/unit/test_*.gd` and fails a test on a failed check **or on any engine or script error**
 while it runs (GDScript has no exceptions; a Logger counts errors).
 
+The tests play the game's default balance, not `themes/b_helpdesk/balance.cfg`
+(`Balance.force_defaults`), so a tweak by hand never turns the seed goldens red;
+`-- --use-balance-file` runs them with the file instead (with the defaults in it, every test passes
+the same: the proof that the file changes nothing until someone changes a value).
+
 | Module | Covers |
 |---|---|
 | `test_architecture` | Godot 4; theme packs present; **theme guard**: nothing under `core/` names a theme or a theme path; **no global RNG** anywhere in code |
@@ -13,7 +18,8 @@ while it runs (GDScript has no exceptions; a Logger counts errors).
 | `test_statuses` | the status and reaction tables are valid data |
 | `test_item_schema` | the validator accepts the example and rejects 22 kinds of broken items |
 | `test_room_templates` | room templates (theme `rooms.json`), plain and mirrored: player start and door approaches clear, every free nav cell reachable, solid props stand on their obstacle; 200 generated rooms: every spawn and door reachable; plants let shots pass, desks stop them; the shot grid agrees with `wall_normal` on every template; a radius-16 enemy walks around a desk |
-| `test_theme_items` | **schema validation** of every Theme B item, NL/EN string tables complete, sprites present, the look rule on real items, 10-15 one-liners per enemy type in each language, bubble-length and no line twice |
+| `test_theme_items` | **schema validation** of every Theme B item, the UI string table complete, sprites present, the look rule on real items, at least 10 one-liners per enemy type in each language (no upper bound since Mark adds lines himself), bubble-length and no line twice |
+| `test_balance` | Mark's tweak files (`docs/how-to/tweak-and-run.md`): the balance defaults are the Core's own constants, the committed `balance.cfg` parses without a warning and lists every knob, enemy and floor, bad values fall back with a warning naming the line, each knob reaches the Core (damage both ways, floor factors, one-hit kills, player stats, drops, rarity, enemy factors, shot damage); the committed `text.json` is complete in NL and EN with no key twice, the text-file shape (series, replies, fallback, a broken file); F9's reload restarts the same seed |
 | `test_pipeline` | the six hooks, one test per module, modules acting on spawned projectiles, depth cap, 600 merge, and 25 builds of **10 random modules** each |
 | `test_controls` | the two control presets (mouse aims and shoots, arrows move; classic: arrows shoot), the right stick wins, NL/EN strings of the options menu and hints, and the menu in the game scene (O opens it without starting the run, 2 picks classic, the game waits, Esc closes); v0.2.1: the language order (--locale=, saved choice, browser, English), switching it in the menu (3/4, left/right), the touch options zone (a tap on the invoice slip opens and closes the menu without starting the run), and the first screen's lore and control rows for mouse, classic and touch in NL and EN |
 | `test_enemy_attacks` | the theme's enemies have empty `attacks` and throw nothing in 30 s of play; the designed bad ticket still fires when an enemy type is given it (the code path stays ready) |

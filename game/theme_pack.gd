@@ -17,6 +17,8 @@ var achievements: Array = []
 ## Room templates (rooms.json "templates"): obstacles for the Core, props for the view.
 var room_templates: Array = []
 var string_keys := PackedStringArray()
+## The balance file (game/balance.gd); the defaults when the theme has none.
+var balance := Balance.defaults()
 ## Validation errors of the theme's data (empty when everything is valid).
 var errors: Array[String] = []
 var _textures := {}
@@ -29,7 +31,7 @@ static func open(theme_id: String) -> ThemePack:
 	t.meta = _read_json(t.dir + "theme.json")
 	# A pack that is not playable yet (no strings or items declared) loads as metadata only.
 	if t.meta.has("strings"):
-		t.string_keys = StringTables.install(t.dir + t.meta["strings"])
+		t._load_strings()
 	t._load_enemies()
 	if t.meta.has("achievements"):
 		t.achievements = _read_json(t.dir + t.meta["achievements"]).get("achievements", [])
@@ -40,12 +42,44 @@ static func open(theme_id: String) -> ThemePack:
 	return t
 
 
+## The theme's text (theme.json "strings": a CSV, or since 7 Dec 2026 Theme B's text.json).
+func _load_strings() -> void:
+	var rel: String = meta["strings"]
+	if rel.get_extension() == "json":
+		var problems: Array = []
+		var keys := StringTables.install_json(dir + rel, problems)
+		errors.append_array(problems)
+		# A file that does not parse installs nothing; on a reload the previous text stays.
+		if not keys.is_empty() or string_keys.is_empty():
+			string_keys = keys
+	else:
+		string_keys = StringTables.install(dir + rel)
+
+
+## Reads the text, the enemies and the balance file again (the reload key of a debug build,
+## docs/how-to/tweak-and-run.md). Items, rooms and art stay as they are; floors.json and
+## levels.json are read at every new run anyway.
+func reload_tweaks() -> void:
+	errors.clear()
+	if meta.has("strings"):
+		_load_strings()
+	_load_enemies()
+
+
 func _load_enemies() -> void:
 	var path: String = meta.get("enemies", "")
+	# The balance file (theme.json "balance"; game/balance.gd) scales the enemies and hands the
+	# player, drop and rarity knobs to the Core. A theme without one plays the defaults.
+	var enemy_ids: Array = []
 	if path.is_empty():
+		balance = Balance.defaults()
+		balance.apply_core()
 		return
 	var data := _read_json(dir + path)
 	enemies = data.get("enemies", [])
+	for def in enemies:
+		enemy_ids.append(str(def.get("id", "")))
+	balance = Balance.from_file(dir + meta["balance"], enemy_ids) if meta.has("balance") else Balance.defaults()
 	# `attacks` in the file are ids into the theme's attack table; the Core gets the attack
 	# dictionaries themselves (EnemyPool), the ids stay in `attackIds`.
 	var table = data.get("attacks", {})
@@ -88,6 +122,8 @@ func _load_enemies() -> void:
 				continue
 			idx.append(k)
 		def["rivalTypes"] = idx
+	balance.apply_enemies(enemies)
+	balance.apply_core()
 
 
 func _load_items() -> void:

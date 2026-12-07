@@ -15,6 +15,9 @@ var vel := PackedVector2Array()
 var shape := PackedInt32Array()
 var age := PackedFloat32Array()
 var dead := PackedByteArray()
+## Half-hearts a shot takes on a hit (its attack's `damage`, 1 by default; the balance file's
+## per-enemy damage scales it).
+var dmg := PackedFloat32Array()
 
 
 func _init() -> void:
@@ -23,6 +26,7 @@ func _init() -> void:
 	shape.resize(MAX)
 	age.resize(MAX)
 	dead.resize(MAX)
+	dmg.resize(MAX)
 
 
 func clear() -> void:
@@ -33,7 +37,7 @@ static func shape_index(shape_id: String) -> int:
 	return maxi(SHAPES.find(shape_id), 0)
 
 
-func add(p: Vector2, v: Vector2, shape_i: int) -> void:
+func add(p: Vector2, v: Vector2, shape_i: int, damage := 1.0) -> void:
 	if count >= MAX:
 		return
 	var i := count
@@ -43,6 +47,7 @@ func add(p: Vector2, v: Vector2, shape_i: int) -> void:
 	shape[i] = shape_i
 	age[i] = 0.0
 	dead[i] = 0
+	dmg[i] = damage
 
 
 func compact() -> void:
@@ -55,6 +60,7 @@ func compact() -> void:
 			vel[w] = vel[r]
 			shape[w] = shape[r]
 			age[w] = age[r]
+			dmg[w] = dmg[r]
 			dead[w] = 0
 		w += 1
 	count = w

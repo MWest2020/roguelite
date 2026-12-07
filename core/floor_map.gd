@@ -20,6 +20,7 @@ const START := Vector2i(4, 4)
 const STEP: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 const OFFER := 3
 ## Room reward odds (loot stream), cumulative: uptime (heal), firewall (shield), chest, else nothing.
+## The defaults; the run reads Tuning.reward_odds (the balance file can change them).
 const REWARD_ODDS := [["heal", 0.28], ["shield", 0.46], ["chest", 0.72]]
 ## A chest holds a passive item with this chance (when the pool has one left), else two pickups.
 const CHEST_ITEM_CHANCE := 0.6
@@ -449,7 +450,7 @@ func _draw_loot(rng: RandomNumberGenerator, weapons: Array, passives: Array) -> 
 						r.offer.append(it)
 			"normal":
 				var roll := rng.randf()
-				for o in REWARD_ODDS:
+				for o in Tuning.reward_odds:
 					if roll < o[1]:
 						r.reward = o[0]
 						break

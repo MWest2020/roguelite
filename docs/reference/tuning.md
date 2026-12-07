@@ -3,6 +3,13 @@
 What the game's pace is made of, where each number lives, and the measurements behind the last
 change. Measure again with the bot after any change to these numbers and add a row below.
 
+**Since 7 December 2026** (Mark: "kan ik ergens in de repo ... game balance variabelen
+aanzetten?") the knobs Mark tweaks himself sit in one file, `themes/b_helpdesk/balance.cfg`, on
+top of the numbers below: the player's base stats, damage both ways, hit points and damage per
+enemy and per floor, drops, item rarity, the wave size, bosses and debug switches. Its defaults are
+the numbers in this table, so a measurement below holds as long as the file has its defaults.
+How to use it: `docs/how-to/tweak-and-run.md`.
+
 ## Where the numbers live
 
 | Number | Where | Now | Before 4 Dec 2026 |

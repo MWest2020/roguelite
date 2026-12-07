@@ -28,7 +28,7 @@ func _initialize() -> void:
 	for k in seeds:
 		var code := RngStreams.code_from_entropy(20261204 + k)
 		var s := CoreSim.new({"seed": code, "items": [] as Array[ItemDef], "enemy_defs": pack.enemy_defs(),
-			"wave_sizes": GAME.WAVES, "god_mode": true, "room_templates": pack.room_templates})
+			"wave_sizes": pack.balance.waves(), "god_mode": true, "room_templates": pack.room_templates})
 		var bot := SimBot.new()
 		var held: Array[ItemDef] = []
 		var held_ids := []

@@ -53,7 +53,8 @@ const FLOORS := {
 ## through enemies at the fixed tick.
 const CEILINGS := {"shotSpeed": 4.0, "range": 2000.0, "themeStat": 100.0, "health": 48.0}
 
-var base := BASE.duplicate()
+## The base values of this block: BASE, or the balance file's (Tuning.player_base).
+var base: Dictionary = Tuning.player_base.duplicate()
 var flat := {}
 var mult := {}
 var values := {}
@@ -86,7 +87,7 @@ func compute() -> void:
 		v = maxf(v, FLOORS[n]) if not is_nan(v) else v
 		# v0.4: the soft knee before the stability ceilings, so the ceiling stays the ceiling.
 		if SOFT_KNEES.has(n) and not is_nan(v) and not is_inf(v):
-			var knee: float = float(BASE[n]) * float(SOFT_KNEES[n][0])
+			var knee: float = float(base[n]) * float(SOFT_KNEES[n][0])
 			if v > knee:
 				v = knee * pow(v / knee, float(SOFT_KNEES[n][1]))
 		if CEILINGS.has(n) and not is_nan(v):
