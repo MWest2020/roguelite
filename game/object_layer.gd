@@ -102,7 +102,7 @@ func refresh() -> void:
 	_npcs.clear()
 	# v0.5: the canteen counter stands behind its host.
 	if sim.floor_mode and sim.floor.room(sim.room_id).kind == "canteen" and _t("counter") != null:
-		_put(_t("counter"), GameView.to_screen(Vector2(480, 172)))
+		_put(_t("counter"), GameView.to_screen(Vector2(480, 196)))
 	for p in sim.pickups:
 		var at := GameView.to_screen(p.pos)
 		match p.kind:
@@ -137,7 +137,7 @@ func refresh() -> void:
 			"vending":
 				var vkey := _vending_key(p)
 				if _t(vkey) != null:
-					_uses.append([_put(_t(vkey), at + Vector2(0, 40)), p, vkey])
+					_uses.append([_put(_t(vkey), at + Vector2(0, 2)), p, vkey])
 			"envelope":
 				var ekey := "envelope_open" if p.opened else "envelope"
 				if _t(ekey) != null:

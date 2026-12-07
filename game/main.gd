@@ -692,6 +692,9 @@ func _economy_events() -> void:
 		_hud.money_pop(int(ev[0]), ev[1])
 	for ev in sim.ev_shop:
 		var host := tr("NPC_KANTINE_NAME")
+		if ev[0] == "full":
+			_hud.say(host, tr("NPC_KANTINE_FULL"))
+			continue
 		if ev[0] == "bought":
 			if ev[1] != null:
 				_apply_look()
@@ -707,6 +710,8 @@ func _economy_events() -> void:
 				line = tr("VENDING_BROKE")
 			"empty":
 				line = tr("VENDING_EMPTY")
+			"dud":
+				line = _line("VENDING_DUD_")
 			_:
 				line = _line("VENDING_")
 		_hud.say(tr("VENDING_NAME"), line)
@@ -721,7 +726,9 @@ func _economy_events() -> void:
 			_hud.say(tr("ROOM_REVIEW_NAME"), line)
 	for ev in sim.ev_npc:
 		var npc: String = ev[0]
-		var title := tr("NPC_%s_NAME" % ("COLLEGA" if npc == "holdout" else npc.to_upper()))
+		# The Core's neutral NPC ids, this theme's names: host = the canteen host, holdout = the
+		# colleague in hiding.
+		var title := tr("NPC_%s_NAME" % {"host": "KANTINE", "holdout": "COLLEGA"}.get(npc, npc.to_upper()))
 		var line := ""
 		match [npc, ev[1]]:
 			["concierge", "quest"]:

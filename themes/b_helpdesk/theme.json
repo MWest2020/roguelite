@@ -125,7 +125,7 @@
   },
   "npcs": {
     "_doc": "v0.5 NPCs (Mark: 'Her en der NPC's om mee te interacteren'): not possessed, talked to with the action button; strips of 4 frames from agy's model sheets (art/characters/build.py)",
-    "kantine": "characters/npc-kantine.png",
+    "host": "characters/npc-kantine.png",
     "concierge": "characters/npc-concierge.png",
     "holdout": "characters/npc-collega.png"
   },

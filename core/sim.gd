@@ -621,7 +621,9 @@ func enter_room(id: int, entry_door: int) -> void:
 		if r.vending_at != Vector2.INF:
 			var vp := Pickup.new()
 			vp.kind = "vending"
-			vp.pos = r.vending_at
+			# The machine stands with its foot 80 units out from the back wall: in reach from the
+			# floor in front of it (agy's review).
+			vp.pos = r.vending_at + Vector2(0, 80)
 			vp.text = r.vending.size()
 			pickups.append(vp)
 		if not r.npc.is_empty():
@@ -665,7 +667,7 @@ func _put_offer(r: FloorMap.Room) -> void:
 func _put_shop(r: FloorMap.Room) -> void:
 	var host := Pickup.new()
 	host.kind = "npc"
-	host.note = "kantine"
+	host.note = "host"
 	host.pos = Vector2(480, 150)
 	pickups.append(host)
 	var n := r.shop.size()
@@ -703,7 +705,7 @@ func room_bonus() -> int:
 	if eco.is_empty() or not floor_mode:
 		return 0
 	var full := float(eco.get("room", 0)) * quirk("budget")
-	return maxi(int(floor(full - room_usage * float(eco.get("burn", 0.0)))), 0)
+	return maxi(ceili(full - room_usage * float(eco.get("burn", 0.0))), 0)
 
 
 func _add_pickup(kind: String, at: Vector2, variant := 0) -> Pickup:
@@ -944,7 +946,7 @@ func _use_card(card: bool) -> void:
 	var secs := float(a.get("seconds", 3.0))
 	match effect:
 		"shockwave":
-			var reach := float(a.get("radius", 220.0))
+			var reach := maxf(float(a.get("radius", 220.0)), 1.0)
 			ev_shockwave = [player_pos, reach]
 			for e in enemies.count:
 				if enemies.alive[e] == 0:
@@ -954,7 +956,7 @@ func _use_card(card: bool) -> void:
 				if d > reach + enemies.radius[e]:
 					continue
 				var dir := away / d if d > 0.001 else Vector2.RIGHT
-				enemies.pos[e] = room.resolve_circle(enemies.pos[e] + dir * 70.0 * (1.0 - d / (reach * 1.4)), enemies.radius[e], false)
+				enemies.pos[e] = room.resolve_circle(enemies.pos[e] + dir * 70.0 * maxf(1.0 - d / (reach * 1.4), 0.0), enemies.radius[e], false)
 				enemies.stun[e] = maxf(enemies.stun[e], 0.5)
 				damage_enemy(e, _damage * float(a.get("damage", 6.0)), ProjectileManager.MAX_DEPTH)
 			grid_dirty = true
@@ -1083,7 +1085,8 @@ func _update_pickups(use: bool) -> void:
 func interactable_near() -> Pickup:
 	var best: Pickup = null
 	for p in pickups:
-		if p.kind in ["shop", "vending", "envelope", "npc"] and p.pos.distance_to(player_pos) <= USE_REACH \
+		# A vending machine is a big cabinet: its reach is a little longer.
+		if p.kind in ["shop", "vending", "envelope", "npc"] and p.pos.distance_to(player_pos) <= USE_REACH + (16.0 if p.kind == "vending" else 0.0) \
 				and (best == null or p.pos.distance_to(player_pos) < best.pos.distance_to(player_pos)):
 			best = p
 	return best
@@ -1094,6 +1097,9 @@ func _interact(p: Pickup) -> void:
 	var r := floor.room(room_id)
 	match p.kind:
 		"shop":
+			if (p.note == "heal" and player_hp >= stats.get_stat("health")) or (p.note == "shield" and player_shield >= MAX_SHIELD):
+				ev_shop.append(["full", p.item, p.text, p.note])
+				return
 			if budget < p.text:
 				ev_shop.append(["broke", p.item, p.text, p.note])
 				return
@@ -1107,23 +1113,20 @@ func _interact(p: Pickup) -> void:
 					if p.item != null:
 						give_item(p.item)
 			ev_shop.append(["bought", p.item, p.text, p.note])
+			# The stock lives in the room's pickups from the first visit on (the floor's draw stays
+			# as it was made: FloorMap.digest_text never changes with play).
 			pickups.erase(p)
-			# The stock is drawn once per floor: what was bought does not come back.
-			for k in r.shop.size():
-				if r.shop[k][0] == p.note and r.shop[k][1] == p.item:
-					r.shop.remove_at(k)
-					break
 		"vending":
 			var price := int(eco.get("vending_price", 2))
-			if r.vending.is_empty():
+			if p.text <= 0:
 				ev_vending.append(["empty", p.pos])
 				return
 			if budget < price:
 				ev_vending.append(["broke", p.pos])
 				return
 			earn(-price, p.pos, "vending")
-			var out: String = r.vending.pop_front()
-			p.text = r.vending.size()
+			var out: String = r.vending[r.vending.size() - p.text]
+			p.text -= 1
 			match out:
 				"heal", "shield":
 					_add_pickup(out, p.pos + Vector2(0, 46))
@@ -1198,7 +1201,7 @@ func _ambush() -> void:
 		var t: int = types[k]
 		var a := TAU * k / maxf(types.size(), 1)
 		var at := room.resolve_circle(Vector2(480, 300) + Vector2(cos(a), sin(a) * 0.6) * 200.0, float(enemy_defs[t].get("radius", 12.0)), false)
-		var e := _add_enemy(t, at, float(g.get("hp", 1.0)))
+		var e := _add_enemy(t, at, float(g.get("hp", 1.0)), enemy_defs[t].get("boss", false))
 		if e >= 0 and enemy_defs[t].get("boss", false):
 			enemies.rank[e] = 1
 	floor.room(room_id).cleared = false

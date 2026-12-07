@@ -481,7 +481,7 @@ func _floor_ui() -> void:
 				"shop":
 					prompt = tr("UI_USE_BUY") % (tr("UI_BUDGET_AMOUNT") % str(use.text))
 				"vending":
-					prompt = tr("UI_USE_VEND") % (tr("UI_BUDGET_AMOUNT") % str(int(sim.economy().get("vending_price", 2))))
+					prompt = "" if use.text <= 0 else tr("UI_USE_VEND") % (tr("UI_BUDGET_AMOUNT") % str(int(sim.economy().get("vending_price", 2))))
 				"envelope":
 					prompt = tr("REVIEW_PROMPT") if not use.opened else ""
 				"npc":
