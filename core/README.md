@@ -13,6 +13,7 @@ The gameplay engine shared by every Theme Pack (spec §5, §11). How it is built
 | `status_table.gd`, `data/` | statuses and reactions as data (`docs/reference/statuses.md`) |
 | `item_def.gd`, `item_schema.gd` | typed item Resource and the schema validator (`docs/reference/item-schema.md`) |
 | `rng_streams.gd` | seeded layout, loot, combat and visual streams |
+| `tuning.gd` (`Tuning`) | the balance knobs the Core reads at run time (player base stats, damage both ways, floor factors, drops, rarity); the game fills them from the theme's balance file (`game/balance.gd`, `docs/how-to/tweak-and-run.md`) |
 | `room_layout.gd` | the room: doors, template furniture and wall desks (data from the theme), shot grid, steering around obstacles |
 | `enemy_pool.gd`, `enemy_shots.gd`, `loot.gd`, `sim_bot.gd` | enemies, enemy shots, loot draws, the auto-player |
 

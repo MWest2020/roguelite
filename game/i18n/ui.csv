@@ -91,3 +91,5 @@ UI_USE_TALK,E/SPACE: TALK,E/SPATIE: PRATEN
 UI_NOTE_FLOOR,Found on this floor,Gevonden op deze verdieping
 UI_NOTE_MONITOR,On the screen,Op het scherm
 UI_NOTE_EGG,Sticky note,Geeltje
+UI_BALANCE_WARNINGS,balance.cfg: %d value(s) not used, defaults instead (see the Output panel),balance.cfg: %d waarde(n) niet gebruikt, standaard genomen (zie het Output-paneel)
+UI_TWEAKS_RELOADED,Balance and text reloaded,Balance en teksten herladen

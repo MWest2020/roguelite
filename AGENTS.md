@@ -36,7 +36,9 @@ gets fixed. How the work is split between agy and the Claude factory:
 8. **Readability (spec §2.4, §11).** The player's hitbox and enemy projectiles stay readable at
    any chaos level. Enemy projectiles differ by *shape*, not only colour.
 9. **Text in string tables, NL and EN from day one (spec §11).** No player-facing string in code
-   or baked into images; UI text is rendered by Godot from the translation CSVs.
+   or baked into images; text is rendered by Godot from the string tables: the game's UI in
+   `game/i18n/ui.csv`, a theme's text in its text file (Theme B: `themes/b_helpdesk/text.json`,
+   grouped so Mark can edit it by hand).
 10. **Manageable chaos (Mark, 4 Dec 2026: "Items moeten echt RANDOM ... Manageble Chaos!").**
     Replayability is a code value: everything that makes one run differ from the next (the floor
     layout, which room is the treasure room, the weapons offered, drops, chest contents) is drawn
@@ -58,5 +60,9 @@ gets fixed. How the work is split between agy and the Claude factory:
 - **Generated art** goes through the style guide and Mark's approval of the style frames before
   production (see `docs/explanation/agy-and-factory.md`). Every generated asset records its
   provenance (model, prompt, date, reference images) next to the file.
+- **Mark's tweak files** (his mail of 7 Dec 2026): `themes/b_helpdesk/balance.cfg` (the balance
+  knobs) and `themes/b_helpdesk/text.json` (all theme text), `docs/how-to/tweak-and-run.md`.
+  Change a default in code (`Balance.KNOBS`, the constants in `core/`) only together with the
+  same value in `balance.cfg`. The tests play the defaults, not the file.
 - **Repository visibility:** private. Making it public needs Mark's explicit "mag openbaar".
 - **Secrets:** API keys live in the environment or OpenBao, never in the repo or in logs.

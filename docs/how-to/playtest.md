@@ -1,5 +1,8 @@
 # Playtest builds
 
+To tweak the balance or the text yourself and run the game locally from the repository, see
+[tweak-and-run.md](tweak-and-run.md) (in Dutch).
+
 Three builds of the current game: **Web** (the easiest: a browser tab), **Windows x86_64** and
 **Linux x86_64**. All three come from `export_presets.cfg` and the workflow
 `.github/workflows/export.yml`.

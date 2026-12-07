@@ -1,0 +1,232 @@
+extends TestCase
+## The balance file and the text file (Mark's mail of 7 Dec 2026: "kan ik ergens in de repo de
+## onelines aanpassen en game balance variabelen aanzetten? zoals damage doen on both sides?";
+## docs/how-to/tweak-and-run.md): the defaults are the game's own numbers, the committed files
+## are valid, a bad value falls back with a warning, and each knob reaches the Core.
+
+const GAME := preload("res://game/main.gd")
+const BALANCE := "res://themes/b_helpdesk/balance.cfg"
+const TEXT := "res://themes/b_helpdesk/text.json"
+const TMP_CFG := "user://test_balance.cfg"
+const TMP_TEXT := "user://test_text.json"
+
+
+## With the defaults the Core reads exactly its own constants, so a run is unchanged.
+func test_defaults_are_the_game_numbers() -> void:
+	Balance.defaults().apply_core()
+	eq(Tuning.player_base, StatBlock.BASE, "player base stats")
+	eq(Tuning.move_speed_px, StatBlock.MOVE_SPEED_PX, "move speed")
+	eq(Tuning.shot_speed_px, StatBlock.SHOT_SPEED_PX, "shot speed")
+	eq(Tuning.reward_odds, FloorMap.REWARD_ODDS, "room reward odds (exactly, float for float)")
+	eq(Tuning.quality_weight, LootTable.QUALITY_WEIGHT, "item quality weights")
+	eq(Tuning.player_damage_mult, 1.0, "player damage factor")
+	eq(Tuning.enemy_damage_mult, 1.0, "enemy damage factor")
+	check(Tuning.floor_hp.is_empty() and Tuning.floor_damage.is_empty(), "no floor factors")
+	eq(Tuning.one_hit_kills, false, "one-hit kills off")
+	eq(Balance.defaults().waves(), GAME.WAVES, "wave size")
+	var defs: Array = [Fixtures.WALKER.duplicate(true), Fixtures.SHOOTER.duplicate(true)]
+	var before := str(defs)
+	Balance.defaults().apply_enemies(defs)
+	eq(str(defs), before, "the defaults leave enemy definitions untouched")
+	Tuning.reset()
+
+
+## The committed file parses, names only known knobs and enemies, and every value is in range.
+func test_committed_balance_file_is_valid() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	var ids: Array = pack.enemies.map(func(d): return str(d["id"]))
+	var b := Balance.from_file(BALANCE, ids, false)
+	check(b.warnings.is_empty(), "balance.cfg: %s" % "; ".join(b.warnings))
+	# Every enemy and every floor band has its line, so the file shows every knob there is.
+	var listed := {}
+	for entry in Balance.parse_lines(FileAccess.get_file_as_string(BALANCE)):
+		listed["%s/%s" % [entry[1], entry[2]]] = true
+	for id in ids:
+		check(listed.has("enemy_hp/" + id) and listed.has("enemy_damage/" + id), "balance.cfg lists %s" % id)
+	var bands: int = pack.floor_config().get("floors", []).size()
+	for n in range(1, bands + 1):
+		check(listed.has("floor_hp/floor_%d" % n) and listed.has("floor_damage/floor_%d" % n), "balance.cfg lists floor %d" % n)
+	for k in Balance.KNOBS:
+		check(listed.has("%s/%s" % [k[0], k[1]]), "balance.cfg lists [%s] %s" % [k[0], k[1]])
+	# The Godot ConfigFile reader agrees (the file keeps that shape, so editors colour it).
+	eq(ConfigFile.new().load(BALANCE), OK, "balance.cfg is a valid ConfigFile")
+	Tuning.reset()
+
+
+func test_bad_values_fall_back_with_a_warning() -> void:
+	_write(TMP_CFG, "\n".join([
+		"; a comment", "[player]", "damage=veel", "fire_rate=999.0", "health=8  ; three hearts and one",
+		"[damage]", "enemy_damage_mult=0,5", "player_damage_mult 2",
+		"[rooms]", "wave_size=10.5",
+		"[enemy_hp]", "de_klant=2.0", "de_niemand=3.0",
+		"[floor_hp]", "floor_3=1.5", "verdieping_4=2.0",
+		"[drops]", "health=0.6", "firewall=0.6",
+		"[debug]", "god_mode=1",
+		"[spelr]", "health=10",
+	]))
+	var b := Balance.from_file(TMP_CFG, ["de_klant"], false)
+	eq(b.get_value("player", "damage"), 3.5, "text instead of a number: the default")
+	eq(b.get_value("player", "fire_rate"), 4.0, "out of range: the default")
+	eq(b.get_value("player", "health"), 8.0, "a whole number for a decimal knob is fine")
+	eq(b.get_value("damage", "enemy_damage_mult"), 0.5, "a good value is used (a Dutch comma too)")
+	eq(b.get_value("rooms", "wave_size"), 12, "not a whole number: the default")
+	eq(b.enemy_hp, {"de_klant": 2.0}, "only known enemies")
+	eq(b.floor_hp, {3: 1.5}, "only floor_N keys")
+	eq(b.get_value("drops", "health"), 0.28, "drops over 1 together: the defaults")
+	eq(b.get_value("debug", "god_mode"), false, "not true or false: the default")
+	eq(b.warnings.size(), 9, "one warning per problem: %s" % "; ".join(b.warnings))
+	check("line 3" in b.warnings[0], "a warning names its line: %s" % b.warnings[0])
+	var missing := Balance.from_file("user://no_such_balance.cfg", [], false)
+	eq(missing.warnings.size(), 1, "a missing file: one warning")
+	eq(missing.values, Balance.defaults().values, "a missing file: every default")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TMP_CFG))
+
+
+## Balance.force_defaults (the test runner) ignores the file unless asked not to.
+func test_tests_play_the_defaults() -> void:
+	check(Balance.force_defaults or "--use-balance-file" in args, "the runner forces the defaults")
+	_write(TMP_CFG, "[player]\ndamage=50.0\n")
+	var was := Balance.force_defaults
+	Balance.force_defaults = true
+	eq(Balance.from_file(TMP_CFG, []).get_value("player", "damage"), 3.5, "forced: the default")
+	eq(Balance.from_file(TMP_CFG, [], false).get_value("player", "damage"), 50.0, "the file when asked")
+	Balance.force_defaults = was
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TMP_CFG))
+
+
+## "Damage both sides": the two global factors, the floor factors and one-hit kills in the Core.
+func test_damage_both_sides() -> void:
+	var s := Fixtures.sim([])
+	var e := Fixtures.add_enemy(s, Fixtures.at(200, 0), 1)
+	var hp0: float = s.enemies.hp[e]
+	Tuning.player_damage_mult = 2.0
+	s.damage_enemy(e, 3.0, 0)
+	eq(s.enemies.hp[e], hp0 - 6.0, "player damage x2")
+	Tuning.reset()
+	s.god_mode = false
+	s.player_hp = 6.0
+	Tuning.enemy_damage_mult = 0.5
+	s._hurt_player(2.0)
+	eq(s.player_hp, 5.0, "enemy damage x0.5")
+	s.player_iframes = 0.0
+	Tuning.floor_damage = {1: 2.0}
+	s._hurt_player(2.0)
+	eq(s.player_hp, 3.0, "enemy damage x0.5 x2 on floor 1")
+	Tuning.reset()
+	Tuning.one_hit_kills = true
+	check(s.damage_enemy(e, 0.1, 0), "one-hit kills: the first hit defeats")
+	Tuning.reset()
+
+
+func test_player_and_drop_knobs_reach_the_core() -> void:
+	_write(TMP_CFG, "[player]\nhealth=10.0\ndamage=7.0\nmove_speed=200.0\n[drops]\nhealth=0.5\nfirewall=0.0\nchest=0.5\n[item_rarity]\nquality_4=100.0\n")
+	var b := Balance.from_file(TMP_CFG, [], false)
+	b.apply_core()
+	var s := Fixtures.sim([])
+	eq(s.stats.get_stat("health"), 10.0, "player health")
+	eq(s.player_hp, 10.0, "the run starts with it")
+	eq(s.stats.get_stat("damage"), 7.0, "player damage")
+	eq(Tuning.move_speed_px, 200.0, "move speed")
+	eq(Tuning.reward_odds, [["heal", 0.5], ["shield", 0.5], ["chest", 1.0]], "drops, cumulative")
+	eq(Tuning.quality_weight[4], 100.0, "quality 4 weight")
+	Tuning.reset()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TMP_CFG))
+
+
+## Per-enemy, all-enemy and boss factors scale the definitions; the shared attack table is not
+## changed for the other enemies.
+func test_enemy_factors() -> void:
+	var shared := {"kind": "shot", "shape": "circle", "interval": 1.6, "speed": 90.0}
+	var defs: Array = [
+		{"id": "a", "hp": 10.0, "contactDamage": 1.0, "attacks": [shared]},
+		{"id": "b", "hp": 10.0, "contactDamage": 1.0, "attacks": [shared]},
+		{"id": "boss", "boss": true, "hp": 100.0, "contactDamage": 1.0, "attacks": []},
+	]
+	_write(TMP_CFG, "[enemies]\nhp_mult=2.0\nboss_hp_mult=3.0\n[enemy_hp]\na=0.5\n[enemy_damage]\na=2.0\n")
+	var b := Balance.from_file(TMP_CFG, ["a", "b", "boss"], false)
+	b.apply_enemies(defs)
+	eq(defs[0]["hp"], 10.0, "a: x2 x0.5")
+	eq(defs[1]["hp"], 20.0, "b: x2")
+	eq(defs[2]["hp"], 600.0, "boss: x2 x3")
+	eq(defs[0]["contactDamage"], 2.0, "a: contact x2")
+	eq(defs[0]["attacks"][0]["damage"], 2.0, "a: shots x2")
+	check(not shared.has("damage") and not defs[1]["attacks"][0].has("damage"), "b's shots unchanged")
+	# A shot carries its damage to the player.
+	var s := Fixtures.sim([])
+	s.god_mode = false
+	s.player_hp = 6.0
+	s.eshots.add(s.player_pos, Vector2.ZERO, 0, 2.0)
+	s._update_enemy_shots()
+	eq(s.player_hp, 4.0, "a shot of damage 2 takes 2 half-hearts")
+	Tuning.reset()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TMP_CFG))
+
+
+## The committed text file: every line in both languages, no key twice, no key shared with the
+## game's UI table.
+func test_committed_text_file_is_valid() -> void:
+	var errors := []
+	var keys := StringTables.install_json(TEXT, errors)
+	check(errors.is_empty(), "text.json: %s" % "; ".join(errors.slice(0, 10)))
+	check(keys.size() > 1000, "text.json has the theme's text (%d keys)" % keys.size())
+	var ui := StringTables.install("res://game/i18n/ui.csv")
+	for k in keys:
+		check(not k in ui, "%s is in text.json and in ui.csv" % k)
+
+
+func test_text_file_shape() -> void:
+	_write(TMP_TEXT, JSON.stringify({
+		"_lees_mij": ["skipped"],
+		"Group": {
+			"T_NAME": {"nl": "Naam", "en": "Name"},
+			"T_BARK": [{"nl": "een", "en": "one"}, "beide", {"nl": "alleen nl"}],
+			"T_RIVAL": [{"nl": "vraag", "en": "question", "antwoord": {"nl": "antwoord", "en": "answer"}}],
+		},
+		"T_BAD": 5,
+	}, "", false))
+	var errors := []
+	var keys := StringTables.install_json(TMP_TEXT, errors)
+	eq(Array(keys), ["T_NAME", "T_BARK_0", "T_BARK_1", "T_BARK_2", "T_RIVAL_0", "T_RIVAL_R0"], "keys in file order")
+	eq(errors.size(), 2, "the missing en text and the number: %s" % str(errors))
+	TranslationServer.set_locale("en")
+	eq(String(TranslationServer.translate("T_BARK_1")), "beide", "a plain string is both languages")
+	eq(String(TranslationServer.translate("T_BARK_2")), "alleen nl", "a missing language falls back")
+	eq(String(TranslationServer.translate("T_RIVAL_R0")), "answer", "the reply")
+	TranslationServer.set_locale("nl")
+	eq(String(TranslationServer.translate("T_NAME")), "Naam", "Dutch")
+	# Installing the same file again replaces it (the reload key).
+	_write(TMP_TEXT, JSON.stringify({"T_NAME": {"nl": "Nieuw", "en": "New"}}))
+	StringTables.install_json(TMP_TEXT, [])
+	eq(String(TranslationServer.translate("T_NAME")), "Nieuw", "reloaded")
+	eq(String(TranslationServer.translate("T_BARK_0")), "T_BARK_0", "the old lines are gone")
+	# A broken file: an error with its line, no keys, no crash.
+	_write(TMP_TEXT, "{\n  \"T_NAME\": {\"nl\": \"x\" \"en\": \"y\"}\n}")
+	errors.clear()
+	eq(StringTables.install_json(TMP_TEXT, errors).size(), 0, "a broken file installs nothing")
+	check(errors.size() == 1 and "line 2" in str(errors[0]), "the error names the line: %s" % str(errors))
+	TranslationServer.set_locale("en")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TMP_TEXT))
+
+
+## The reload key (F9 in a debug build): text, enemies and balance read again, the same seed
+## restarted, no error.
+func test_reload_restarts_the_same_seed() -> void:
+	var main = preload("res://game/main.tscn").instantiate()
+	main.config = {"seed": "TWEAK001", "bot": true, "god_mode": true}
+	tree.root.add_child(main)
+	for f in 30:
+		await tree.physics_frame
+	var keys: int = main.pack.string_keys.size()
+	var code: String = main.sim.rng.code
+	main.reload_tweaks()
+	check(main.sim.tick < 5, "a new run (tick %d)" % main.sim.tick)
+	eq(main.sim.rng.code, code, "the same seed")
+	eq(main.pack.string_keys.size(), keys, "the same text")
+	main.queue_free()
+	await tree.process_frame
+
+
+func _write(p: String, text: String) -> void:
+	var f := FileAccess.open(p, FileAccess.WRITE)
+	f.store_string(text)
+	f.close()

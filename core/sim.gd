@@ -228,6 +228,8 @@ var hp_mult := 1.0
 ## stop being sponges.
 var hp_base := 1.0
 var big_hp := 1.0
+## The balance file's hit-point factor for this floor (Tuning.floor_hp), on bosses too.
+var floor_hp_scale := 1.0
 var speed_mult := 1.0
 ## v0.4 (Mark's playtest of 5 Dec 2026: "the game is broken (overpowered after floor 5) ... during
 ## the 2nd run you one-shot every room"): the quarter of the current floor (0: the first, the
@@ -403,7 +405,7 @@ func set_items(items: Array[ItemDef]) -> void:
 	# v0.5: a band quirk may lengthen the range (thin air above the clouds).
 	_range_px = stats.get_stat("range") * (quirk("range") if floor_mode else 1.0)
 	_child_range_px = _range_px * ProjectileManager.CHILD_RANGE
-	_shot_speed_px = stats.get_stat("shotSpeed") * StatBlock.SHOT_SPEED_PX
+	_shot_speed_px = stats.get_stat("shotSpeed") * Tuning.shot_speed_px
 	_sync_familiars(items)
 	var new_max := stats.get_stat("health")
 	if old_max > 0.0 and new_max > old_max:
@@ -537,6 +539,7 @@ func _apply_band(index: int, cfg: Dictionary) -> void:
 	var sc: Dictionary = floor_cfg.get("scale", {})
 	hp_base = float(sc.get("hp_base", 1.0))
 	big_hp = float(sc.get("big_hp", 1.0))
+	floor_hp_scale = Tuning.per_floor(Tuning.floor_hp, index)
 	var grown_floors := maxi(index - int(sc.get("growth_from", 0)), 0)
 	hp_mult = (1.0 + float(sc.get("hp", 0.0)) * index) * pow(1.0 + float(sc.get("hp_growth", 0.0)), grown_floors) \
 		* pow(float(sc.get("cycle_hp", 1.0)), quarter)
@@ -808,7 +811,7 @@ func _check_level() -> void:
 func _add_enemy(t: int, at: Vector2, extra := 1.0, big := false) -> int:
 	var e := enemies.add(enemy_defs[t], t, at, rng.combat.randf())
 	if e >= 0:
-		enemies.hp[e] *= hp_base * (pow(hp_mult, big_hp) if big else hp_mult) * extra
+		enemies.hp[e] *= hp_base * (pow(hp_mult, big_hp) if big else hp_mult) * extra * floor_hp_scale
 		enemies.max_hp[e] = enemies.hp[e]
 		enemies.speed[e] *= speed_mult
 	return e
@@ -1395,7 +1398,7 @@ func _move_player(move: Vector2) -> void:
 		return
 	if move.length_squared() > 1.0:
 		move = move.normalized()
-	var speed := stats.get_stat("moveSpeed") * StatBlock.MOVE_SPEED_PX
+	var speed := stats.get_stat("moveSpeed") * Tuning.move_speed_px
 	player_pos = room.resolve_circle(player_pos + move * speed * DT, PLAYER_BODY, doors_open)
 	if doors_open:
 		exit_door = room.exited_door(player_pos)
@@ -1495,7 +1498,10 @@ func damage_enemy(e: int, dmg: float, dep: int) -> bool:
 	_count_event()
 	if not is_finite(dmg):
 		nonfinite_damage += 1
-	enemies.hp[e] -= dmg * enemies.taken_mult[e]
+	enemies.hp[e] -= dmg * enemies.taken_mult[e] * Tuning.player_damage_mult
+	# Debug (balance file): every enemy falls to its first hit.
+	if Tuning.one_hit_kills and dmg > 0.0:
+		enemies.hp[e] = 0.0
 	enemies.hurt_tick[e] = tick
 	last_damage_tick = tick
 	if enemies.hp[e] > 0.0:
@@ -1631,7 +1637,9 @@ func _hurt_player(amount: float) -> void:
 	if player_shield > 0:
 		player_shield -= 1
 		return
-	player_hp -= amount
+	# The balance file's enemy damage, overall and on this floor (1.0 by default: hits stay whole
+	# half-hearts; 0.5 makes two hits per half-heart).
+	player_hp -= amount * Tuning.enemy_damage_mult * Tuning.per_floor(Tuning.floor_damage, floor_index)
 	if player_hp <= 0.0:
 		player_dead = true
 
@@ -1794,7 +1802,7 @@ func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2) -> void:
 	for k in n:
 		var a := base if n == 1 else base + (k / float(n - 1) - 0.5) * spread
 		var d := Vector2.RIGHT.rotated(a)
-		eshots.add(enemies.pos[e] + d * enemies.radius[e], d * speed, shape)
+		eshots.add(enemies.pos[e] + d * enemies.radius[e], d * speed, shape, float(shot.get("damage", 1.0)))
 
 
 func _update_projectiles() -> void:
@@ -2005,7 +2013,7 @@ func _update_enemy_shots() -> void:
 		var rr: float = EnemyShotPool.RADIUS[eshots.shape[i]] + PLAYER_RADIUS
 		if p.distance_squared_to(player_pos) <= rr * rr:
 			eshots.dead[i] = 1
-			_hurt_player(1.0 * damage_mult)
+			_hurt_player(eshots.dmg[i] * damage_mult)
 
 
 func _update_room() -> void:
