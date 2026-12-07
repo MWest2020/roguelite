@@ -36,7 +36,7 @@ func test_floor_shape() -> void:
 		eq(kinds.get("start", 0), 1, "one start room")
 		eq(kinds.get("boss", 0), 1, "one boss room")
 		eq(kinds.get("treasure", 0), 1, "one treasure room")
-		check(f.rooms.size() >= 7, "at least 7 rooms, got %d" % f.rooms.size())
+		check(f.rooms.size() >= 6, "at least 6 rooms (v0.5: 7 ± 1 on floor 1), got %d" % f.rooms.size())
 		var dist := f.distances()
 		var boss := -1
 		for r in f.rooms:
@@ -226,3 +226,29 @@ func test_strings_for_floors() -> void:
 		check(def["name"] in pack.string_keys, "a name for %s" % def["id"])
 		if def.get("boss", false):
 			check(("BOSS_INTRO_" + str(def["id"]).to_upper()) in pack.string_keys, "a title card for %s" % def["id"])
+
+
+## v0.5 (Mark: "Bosses moeten meer random. floors ook"): bosses come from a pool per band and a
+## run does not meet the same boss twice while the pool has others; floors grow in different
+## shapes and sizes, all from the seed.
+func test_bosses_and_floors_vary() -> void:
+	var first_bosses := {}
+	var shapes := {}
+	var sizes := {}
+	for k in 12:
+		var s := floor_sim(RngStreams.code_from_entropy(10100 + k))
+		first_bosses[s.floor.boss_type] = true
+		var met: Array[int] = []
+		for f in 5:
+			if f > 0:
+				s.start_floor(f)
+			shapes[s.floor.shape] = true
+			sizes[s.floor.rooms.size()] = true
+			check(not s.floor.boss_type in met, "seed %d floor %d: a boss not met earlier in the run" % [k, f + 1])
+			met.append_array(s.floor.bosses)
+		eq(s.bosses_seen.size(), 5, "seed %d: every boss of floors 1-5 is remembered" % k)
+		var again := floor_sim(RngStreams.code_from_entropy(10100 + k))
+		eq(again.floor.digest_text(), floor_sim(RngStreams.code_from_entropy(10100 + k)).floor.digest_text(), "the same seed, the same floor")
+	check(first_bosses.size() >= 2, "floor 1 has more than one possible boss (%d seen)" % first_bosses.size())
+	eq(shapes.size(), FloorMap.SHAPES.size(), "every floor shape occurs")
+	check(sizes.size() >= 4, "floor sizes vary (%d sizes)" % sizes.size())
