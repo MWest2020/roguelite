@@ -22,16 +22,17 @@ const EVENT_BUDGET := 50000
 ## one tick, further explosions merge per EXPLODE_CELL-unit cell (damage summed, the largest
 ## radius) and go off once at the end of the projectile pass. A deep-floor storm made 1900
 ## explosions in one tick (47 ms of a 33 ms budget on CI).
-## v0.5: 48 (128 before): a deep-floor fuzz case with 34 items (chains, splits, explosions on hit,
-## kill and expiry) spent 45 ms of a 33 ms CI tick in its storms.
-const EXPLODE_CAP := 48
+const EXPLODE_CAP := 128
 const EXPLODE_CELL := 32.0
 ## v0.3 stability cap: past HIT_MODULE_CAP enemy hits in one tick, further hits still deal their
 ## damage (and pierce), but skip their onHit modules. Only a storm at the 600-projectile cap gets
 ## there (the deep-floor fuzz's worst tick had 1174 hits, each running chain, status, explode and
 ## bounce).
-## v0.5: 200 (400 before), the same storm.
-const HIT_MODULE_CAP := 200
+## v0.5: 100 (400 before), and wall hits and expiries count against it too: a deep-floor fuzz case
+## with 34 items (chains, statuses, splits, explosions on hit, kill and expiry) spent 45-58 ms of
+## a 33 ms CI tick in its storms. (The chain module's storm cache and the spread's per-enemy
+## cooldown took the rest; docs/reference/modules.md.)
+const HIT_MODULE_CAP := 100
 ## The player's hitbox for enemy shots (a 4x4 game-pixel core, style guide §3 rule 1; 2 before
 ## v0.2), the body that walks the room, and the reach of enemy contact (v0.2: an enemy that
 ## touches the player's sprite hurts; before, only one that reached the hitbox core).
@@ -277,6 +278,7 @@ const WAVE_MAX := 40
 const SPREAD_REACH := 140.0
 const SPREAD_COOLDOWN := 0.5
 var _spread_tick := {}
+var _spread_from_tick := {}
 const STACK_FREE := 3
 const STACK_DAMP := 0.92
 const CHILD_DAMP := 0.8
@@ -417,6 +419,7 @@ func start_room(index: int, entry_door: int = -1) -> void:
 	_kills.clear()
 	_infight_tick.clear()
 	_spread_tick.clear()
+	_spread_from_tick.clear()
 	player_pos = Vector2(RoomLayout.PLAYER_START)
 	if entry_door >= 0:
 		var d := Vector2(room.doors[(entry_door + 2) % 4].get_center())
@@ -567,6 +570,7 @@ func enter_room(id: int, entry_door: int) -> void:
 	_kills.clear()
 	_infight_tick.clear()
 	_spread_tick.clear()
+	_spread_from_tick.clear()
 	player_pos = Vector2(RoomLayout.PLAYER_START)
 	if entry_door >= 0:
 		var d := Vector2(room.doors[(entry_door + 2) % 4].get_center())
@@ -1579,6 +1583,12 @@ func _react(e: int, r: Dictionary, dep: int) -> void:
 			# shocked hit on a wet enemy hit every wet enemy in the room: with a wet and a shock
 			# item that was 84 % of all damage from floor 9 and cleared a room in under 2 s
 			# (docs/reference/tuning.md, v0.4).
+			# v0.5: an enemy starts a spread at most once per SPREAD_COOLDOWN too (a storm of
+			# status hits ran the room-wide loop hundreds of times per tick: CI's deep fuzz).
+			var origin: int = enemies.id[e]
+			if tick < int(_spread_from_tick.get(origin, -1)):
+				return
+			_spread_from_tick[origin] = tick + int(SPREAD_COOLDOWN * TICKS_PER_SECOND)
 			var to: int = p.get("to_index", -1)
 			var add: int = p.get("apply_index", -1)
 			var reach := float(p.get("radius", SPREAD_REACH))
@@ -1810,8 +1820,13 @@ func _update_projectiles() -> void:
 			if floor_mode:
 				_hit_obstacle(room.obstacle_at(proj.pos[i]), proj.damage[i])
 			_hit.reset(HitCtx.WALL, -1, -1, normal)
-			for m in build.hit:
-				m.on_hit(self, i, _hit)
+			# v0.5: wall hits count against the same per-tick module budget as enemy hits.
+			if _hit_modules_this_tick < HIT_MODULE_CAP:
+				_hit_modules_this_tick += 1
+				for m in build.hit:
+					m.on_hit(self, i, _hit)
+			else:
+				capped_hits += 1
 			if not _hit.keep:
 				_expire(i)
 				continue
@@ -1851,6 +1866,12 @@ func _wall_sweep(i: int, p0: Vector2) -> Vector2:
 
 func _expire(i: int) -> void:
 	proj.kill(i)
+	# v0.5: expiry modules (bursts, splits at range end) share the per-tick module budget too: a
+	# storm at the projectile cap expired hundreds of shots in one tick, each bursting again.
+	if _hit_modules_this_tick >= HIT_MODULE_CAP:
+		capped_hits += 1
+		return
+	_hit_modules_this_tick += 1
 	for m in build.expire:
 		m.on_expire(self, i)
 
