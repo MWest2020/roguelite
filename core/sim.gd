@@ -310,6 +310,9 @@ var objects_version := 0
 ## Counters for tests, the fuzzer and the HUD.
 var defeated_total := 0
 var hits_taken := 0
+## The enemy type (index into enemy_defs) behind the last hit that landed, -1 before any: who
+## got the player (bookkeeping for the game's achievements; never read by the simulation).
+var last_hit_by := -1
 var events_this_tick := 0
 ## True for the rest of a tick that hit EVENT_BUDGET (reset every tick); budget_ticks counts them.
 var budget_exceeded := false
@@ -1627,11 +1630,12 @@ func _count_event() -> void:
 		budget_ticks += 1
 
 
-func _hurt_player(amount: float) -> void:
+func _hurt_player(amount: float, source := -1) -> void:
 	if player_iframes > 0.0 or player_dead:
 		return
 	player_iframes = IFRAMES
 	hits_taken += 1
+	last_hit_by = source
 	if god_mode:
 		return
 	# The balance file's enemy damage, overall and on this floor (1.0 by default: hits stay whole
@@ -1724,7 +1728,7 @@ func _update_enemies() -> void:
 					else:
 						_enemy_fire(e, shot, to_player)
 		if dist < enemies.radius[e] + PLAYER_CONTACT:
-			_hurt_player(float(def.get("contactDamage", 1.0)) * damage_mult)
+			_hurt_player(float(def.get("contactDamage", 1.0)) * damage_mult, enemies.type[e])
 	_separate_enemies()
 	_process_kills()
 
@@ -1806,7 +1810,7 @@ func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2) -> void:
 	for k in n:
 		var a := base if n == 1 else base + (k / float(n - 1) - 0.5) * spread
 		var d := Vector2.RIGHT.rotated(a)
-		eshots.add(enemies.pos[e] + d * enemies.radius[e], d * speed, shape, float(shot.get("damage", 1.0)))
+		eshots.add(enemies.pos[e] + d * enemies.radius[e], d * speed, shape, float(shot.get("damage", 1.0)), enemies.type[e])
 
 
 func _update_projectiles() -> void:
@@ -2017,7 +2021,7 @@ func _update_enemy_shots() -> void:
 		var rr: float = EnemyShotPool.RADIUS[eshots.shape[i]] + PLAYER_RADIUS
 		if p.distance_squared_to(player_pos) <= rr * rr:
 			eshots.dead[i] = 1
-			_hurt_player(eshots.dmg[i] * damage_mult)
+			_hurt_player(eshots.dmg[i] * damage_mult, eshots.src[i])
 
 
 func _update_room() -> void:
