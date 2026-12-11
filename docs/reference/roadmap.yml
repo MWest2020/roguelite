@@ -8,7 +8,7 @@
 # written in the first person, without issue numbers, names or client names.
 project: roguelite
 goal: "A top-down twin-stick roguelite with absurdly many items and synergies: one shared Core and two Theme Packs, the IT/cosmic-horror office first, the desert water drop after it."
-current: v05
+current: v06
 phases:
   - {id: prep, name: "Groundwork", summary: "the tools (agy, Godot 4 headless), the private repo with the spec, the rules and a tested skeleton, the work split between agy and the factory, and style frames for Theme B that Mark approves"}
   - id: m1
@@ -95,6 +95,15 @@ phases:
       - {item: "NPCs to talk to with the action button: the canteen host, the concierge (a small quest), the holdout (a trade)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/50"}
       - {item: "Version 0.5 shown in the game and in the playtest tag; released as playtest-v0.5 and deployed to the public playtest site (200, noindex)", status: done, evidence: "https://github.com/MWest2020/roguelite/releases/tag/playtest-v0.5"}
       - {item: "Mark tweaks the game himself (his mail of 7 Dec 2026: \"kan ik ergens in de repo de onelines aanpassen en game balance variabelen aanzetten? ... En lokaal draaien\"): one balance file (player stats, damage both ways, hit points and damage per enemy and per floor, drops, item rarity, wave size, bosses, debug switches; defaults identical to v0.5, bad values fall back with a warning), all theme text in one hand-editable file, a reload key, and a how-to for installing Godot and running locally", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/how-to/tweak-and-run.md"}
+  - id: v06
+    name: "v0.6: Mark's mail of 10 Dec 2026 (humour, difficulty, a name)"
+    summary: "Mark: \"Analyseer de jokes ... niet gevat\", \"Feeling moet zijn The Office x IT guys x Cthulhu-mythos\", \"de difficulty moet overeenkomen met The Binding of Isaac\", \"moeten echt een naam gaan verzinnen\": every theme line graded and the weak ones rewritten, Karen, the 'Scale issue' achievement, a survival probe against an Isaac-like curve and the balance file tuned to it, five names"
+    done_means:
+      - {item: "Humour pass: every line of themes/b_helpdesk/text.json graded keep/sharpen/replace in the tone The Office x IT guys x cosmic horror, the weak ones rewritten in NL and EN; the boss is called Karen; 'The printer you are looking for is in another castle' in the game; an independent tone review", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/59"}
+      - {item: "The achievement 'Scale issue' for being taken down by a printer (the sim records who landed the last hit; enemies.json `family`)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/59"}
+      - {item: "Difficulty measured with the bot playing for real (tools/survival_probe.gd: survival per floor, damage per room, boss share and time, deaths by cause) against an Isaac-like target curve, and balance.cfg tuned to it; numbers in docs/reference/tuning.md", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/59"}
+      - {item: "Mark's own playtest of the new curve and the new text (feel is not something the bot can measure)", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/61"}
+      - {item: "A name for the game: five proposals with a web check, Mark chooses", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/60"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"
@@ -138,7 +147,7 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "Ik heb versie 0.5 online gezet: een hoger tempo (een kamer in een paar seconden, lichtere bazen en duo's, een run van 20 tot 40 minuten), willekeurige bazen en verdiepingen, een budget dat je verdient door snel te zijn met een kantine en automaten, zeven items voor de rechtermuisknop, het functioneringsgesprek als gok-kamer, eigen humor en eigenschappen per verdieping, collega's die in de diepte alleen nog kreten slaken, nieuwe collega's en de directie als baas"
+  phase: "Ik heb alle grappen herschreven in de toon kantoor x IT x kosmische horror en de moeilijkheid laten oplopen zoals in de bekende kelder-roguelite: de bot speelt nu echt en haalt in een op de vier runs het einde"
   next:
-    - "Ik wacht op de volgende speeltest en de antwoorden op de open vragen; een ontwijk-rol en een korte bevriezing bij een kill heb ik klaarliggen als voorstel"
+    - "Ik wacht op de speeltest van de nieuwe teksten en de nieuwe moeilijkheid, en op de keuze voor een naam; een ontwijk-rol en een korte bevriezing bij een kill heb ik klaarliggen als voorstel"
     - "Ik bouw de vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"
