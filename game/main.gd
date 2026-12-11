@@ -912,6 +912,12 @@ func _count_progress() -> void:
 		if sim.floor_index > 0 and sim.tick > 0 and sim.tick - _floor_tick < 180 * CoreSim.TICKS_PER_SECOND:
 			got += progress.add("fast_floors")
 		_floor_tick = sim.tick
+	# Who got you (v0.6, Mark: killed by a printer is the achievement "Scale issue"): a counter per
+	# enemy, by its `family` in enemies.json when it has one (the printer and the great printer
+	# share "printer"), else by its id.
+	if sim.player_dead and _dead_time == 0.0 and sim.last_hit_by >= 0:
+		var killer: Dictionary = pack.enemy_defs()[sim.last_hit_by]
+		got += progress.add("down_by_" + str(killer.get("family", killer.get("id", ""))))
 	if sim.player_dead and _dead_time == 0.0 and sim.floor_mode and sim.floor_index == 0:
 		var visited := sim.floor.rooms.filter(func(r): return r.visited).size()
 		if visited <= 2:

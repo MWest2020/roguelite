@@ -281,3 +281,62 @@ room took 45 s for the weak build before).
 Rooms 4-7 s from floor 4 (floors 1-3: 8-11 s), champions 4-9 s on average and at most 17 s even
 for the weak build, bosses 3-11 s, a run 20-23 minutes for the bot. Inside Mark's targets with room
 for a slower human.
+
+### v0.6: difficulty against an Isaac-like curve (Mark's mail of 10 Dec 2026: "de difficulty moet overeenkomen met The Binding of Isaac. Kun je überhaupt playtesten?")
+
+Until v0.5 every probe ran in god mode, so it measured pace, not danger. v0.6 adds
+`tools/survival_probe.gd`: the bot plays for real (a run ends when uptime hits zero) with the
+human aim model and chests, walks over hearts and firewalls when hurt, and reports per floor the
+survival, hits and half-hearts lost per normal room, per champion room and per boss, the share of
+max uptime a boss fight costs, the boss time, and the deaths by cause (who landed the last hit).
+
+`godot --headless --path . --script res://tools/survival_probe.gd -- --seeds=12 --first=K --human --json=PATH`,
+four processes of 12 seeds (48 seeds, the same seeds for every column), merged.
+
+**The target curve.** Isaac's structure as public knowledge (concepts only): you start with three
+hearts; hits cost half a heart in the first three chapters (floors 1-6) and a whole heart from the
+fourth (floor 7 on); a new player clears floor 1 almost always; the first boss costs a new player
+about one or two of the three hearts; the danger rises chapter by chapter, with the middle floors
+and the floor-6 boss as the usual first walls; finishing the whole climb is an achievement, not the
+norm; a full run takes 30-45 minutes for a person. For our bot, which aims better than a new
+player but never dodges on purpose, never buys and never uses its active item:
+
+| Measure | Isaac-like target for the bot | v0.5 (balance.cfg all 1.0) | **v0.6** |
+|---|---|---|---|
+| Floor 1 cleared | 95-100 % | 100 % | **100 %** |
+| Floor 2 cleared | 90-100 % | 98 % | **98 %** |
+| Floors 3-6, survival per floor | 92-97 % (rising pressure) | 100 % each | **95-100 %** |
+| Still alive after floor 6 | 75-90 % | 98 % | **88 %** |
+| Still alive after floor 8 (end of quarter 1) | 60-75 % | 96 % | **71 %** |
+| Quarter 2, survival per floor | 75-90 %, falling | 87, 72, 69, 30, 0 % | **97, 100, 82, 78, 81, 65 %** |
+| Whole run (14 floors) finished | 15-30 % | 0 of 48 | **11 of 48 (23 %)** |
+| Half-hearts lost per normal room, floor 1 / floors 3-6 / quarter 2 | 0.3 / 0.2-0.4 / 1-2 | 0.25 / 0.05-0.16 / 1.4-2.8 | **0.25 / 0.13-0.32 / 0.7-1.9** |
+| Max uptime one boss fight costs, floor 1-2 / 3-8 | 20-35 % / 10-25 % | 28-19 % / 2-8 % | **28-19 % / 5-18 %** |
+| Boss fight (bot) | at most 30 s (Mark, v0.5) | 3-16 s | **3-17 s** |
+| Deaths: normal / champion / boss rooms | bosses a real share | 28 / 11 / 9 | **13 / 12 / 12** |
+| Minutes on floors 1-14 for the bot | a person 30-45 | (nobody finished) | **22** |
+
+What changed (balance.cfg only; the code defaults and the tests are untouched):
+- `[floor_hp]`: floors 3-8 at 1.2, 1.25, 1.3, 1.35, 1.35, 1.35 (the middle was a walk: rooms
+  cost 0.05-0.16 half-hearts and a boss 2-8 % of uptime); quarter 2 at 0.85, floors 13-14 at 0.75.
+- `[floor_damage]`: floors 5-6 at 1.5 (a hit costs three quarters of a heart), floors 7-8 at 2.0
+  (a whole heart, Isaac's rule from floor 7); quarter 2 at 0.75 (its `cycle_damage` doubled every
+  hit to a heart; with the bigger and faster waves of quarter 2 that made floor 9 a wall: 0 of 48
+  finished, deaths piling up on floors 10-13).
+
+Two variants measured on the way (24 seeds each): the middle harder plus quarter 2 at hit points
+0.8 finished 1 of 24; plus quarter 2 at damage 0.75 instead finished 2 of 24. Both together, with
+floors 13-14 lighter, gave the table above.
+
+Deaths by cause (v0.6, 37 deaths): De Consultant 7, De Ambitieuze Trainee 3, C.T.H.U.L.H.U. 3,
+De Diepzeedirecteur 3, then 1-2 each spread over 15 others. The printers took 3 (two De Printer, one
+De Grote Printer): 'Scale issue' is rare, as an achievement should be.
+
+**What the bot can and cannot tell.** It measures whether the numbers rise in the right shape:
+survival per floor, damage per room, boss share and time, who kills. It cannot tell whether a hit
+felt fair, whether a death felt earned, whether a room reads well, or whether a floor drags; it
+also plays differently from a person (perfect tracking with a scripted miss rate, no deliberate
+dodging, no canteen, no active item). Read the bot as a lower bound for a careful player on
+damage taken and an upper bound on speed. The feel needs Mark's own playtest; if quarter 2 feels
+too hard, raise its `[floor_damage]` lines towards 0.5, if the middle feels too easy, raise floors
+3-6 in `[floor_hp]`.

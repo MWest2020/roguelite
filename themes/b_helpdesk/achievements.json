@@ -1,5 +1,5 @@
 {
- "_doc": "Achievements (v0.3 start, Mark's playtest of 4 Dec 2026). `counter`: what game/progress.gd counts on the device; `goal`: how many; `unlocks`: an item id whose `unlock` is achievement:<id>, which joins the pool once earned. Names and descriptions are string keys; first drafts by agy, edited.",
+ "_doc": "Achievements (v0.3 start, Mark's playtest of 4 Dec 2026). `counter`: what game/progress.gd counts on the device; `goal`: how many; `unlocks`: an item id whose `unlock` is achievement:<id>, which joins the pool once earned. Names and descriptions are string keys; first drafts by agy, edited. v0.6: `down_by_<family or id>` counts the runs a given enemy ended (game/main.gd; enemies.json `family` groups the printer and the great printer).",
  "achievements": [
   {
    "id": "pencil_neck",
@@ -85,6 +85,13 @@
    "name": "ACH_WELCOME_ABOARD_NAME",
    "desc": "ACH_WELCOME_ABOARD_DESC",
    "counter": "card_on_boss",
+   "goal": 1
+  },
+  {
+   "id": "scale_issue",
+   "name": "ACH_SCALE_ISSUE_NAME",
+   "desc": "ACH_SCALE_ISSUE_DESC",
+   "counter": "down_by_printer",
    "goal": 1
   }
  ]

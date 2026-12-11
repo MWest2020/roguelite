@@ -18,6 +18,9 @@ var dead := PackedByteArray()
 ## Half-hearts a shot takes on a hit (its attack's `damage`, 1 by default; the balance file's
 ## per-enemy damage scales it).
 var dmg := PackedFloat32Array()
+## The enemy type (index into the sim's enemy_defs) that fired it, -1 when unknown: bookkeeping
+## only (CoreSim.last_hit_by, the game's "who got you" achievements).
+var src := PackedInt32Array()
 
 
 func _init() -> void:
@@ -27,6 +30,7 @@ func _init() -> void:
 	age.resize(MAX)
 	dead.resize(MAX)
 	dmg.resize(MAX)
+	src.resize(MAX)
 
 
 func clear() -> void:
@@ -37,7 +41,7 @@ static func shape_index(shape_id: String) -> int:
 	return maxi(SHAPES.find(shape_id), 0)
 
 
-func add(p: Vector2, v: Vector2, shape_i: int, damage := 1.0) -> void:
+func add(p: Vector2, v: Vector2, shape_i: int, damage := 1.0, source := -1) -> void:
 	if count >= MAX:
 		return
 	var i := count
@@ -48,6 +52,7 @@ func add(p: Vector2, v: Vector2, shape_i: int, damage := 1.0) -> void:
 	age[i] = 0.0
 	dead[i] = 0
 	dmg[i] = damage
+	src[i] = source
 
 
 func compact() -> void:
@@ -61,6 +66,7 @@ func compact() -> void:
 			shape[w] = shape[r]
 			age[w] = age[r]
 			dmg[w] = dmg[r]
+			src[w] = src[r]
 			dead[w] = 0
 		w += 1
 	count = w

@@ -10,8 +10,11 @@ bestanden, geen code nodig:
 | Alle teksten in NL en EN: de oneliners van elke vijand en baas, de ruzies tussen rivalen, namen, notities, computerschermen, omroepberichten, achievements, items | [`themes/b_helpdesk/text.json`](../../themes/b_helpdesk/text.json) |
 
 Elke knop in `balance.cfg` heeft er een regel uitleg boven met de eenheid, de standaard en het
-bereik. De standaard is de balance van nu: zolang je niets verandert speelt de game precies zoals
-v0.5 (de tests bewijzen dat: dezelfde seeds geven dezelfde floors en dezelfde bot-uitkomsten).
+bereik. "Standaard" is de waarde in de code, waarmee de tests spelen (dezelfde seeds geven dezelfde
+floors en dezelfde bot-uitkomsten). Sinds v0.6 staan er in `balance.cfg` een paar waarden bewust
+anders dan de standaard: de moeilijkheid per verdieping volgens een Isaac-achtige curve (`[floor_hp]`
+en `[floor_damage]`, uitleg en metingen in `docs/reference/tuning.md`). Terug naar v0.5: zet die
+regels op 1.0.
 
 ## 1. Godot installeren (eenmalig)
 
