@@ -34,7 +34,14 @@ func test_theme_achievements() -> void:
 	for a in pack.achievements:
 		check(not ids.has(a["id"]), "%s is unique" % a["id"])
 		ids[a["id"]] = true
-		check(a["counter"] in COUNTERS, "%s counts something the game feeds (%s)" % [a["id"], a["counter"]])
+		var counter: String = a["counter"]
+		if counter.begins_with("down_by_"):
+			# v0.6: who ended the run, by an enemy's family or id (game/main.gd).
+			var who := counter.substr(8)
+			check(pack.enemies.any(func(d): return d.get("family", "") == who or d.get("id", "") == who),
+				"%s counts runs ended by an enemy that exists (%s)" % [a["id"], who])
+		else:
+			check(counter in COUNTERS, "%s counts something the game feeds (%s)" % [a["id"], counter])
 		check(a["name"] in pack.string_keys and a["desc"] in pack.string_keys, "%s has a name and a description" % a["id"])
 		if a.has("unlocks"):
 			var it := pack.item(a["unlocks"])
@@ -42,9 +49,43 @@ func test_theme_achievements() -> void:
 			if it != null:
 				eq(it.unlock, "achievement:" + a["id"], "%s's item waits for it" % a["id"])
 	check(ids.has("pencil_neck"), "Pencil Neck (Mark's own) is there")
+	check(ids.has("scale_issue"), "Scale issue (Mark's own, 10 Dec 2026) is there")
 	for it in pack.items:
 		if it.unlock.begins_with("achievement:"):
 			check(ids.has(it.unlock.substr(12)), "%s waits for an achievement that exists" % it.id)
+
+
+## v0.6 ("gekilld worden door een printer is de achievement 'scale issue'"): the sim records which
+## enemy type landed the last hit, by contact and by shot, and the printers share a family.
+func test_last_hit_by_names_the_enemy() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	var defs: Array = pack.enemy_defs()
+	var printer := -1
+	for i in defs.size():
+		if defs[i].get("id", "") == "de_printer":
+			printer = i
+	check(printer >= 0, "the printer exists")
+	eq(defs[printer].get("family", ""), "printer", "the printer's family")
+	for d in defs:
+		if d.get("id", "") == "boss_printer":
+			eq(d.get("family", ""), "printer", "the great printer is a printer too")
+	# Contact: a still printer right on top of the player.
+	var def: Dictionary = defs[printer].duplicate()
+	def["speed"] = 0.0
+	def["attacks"] = []
+	var s := CoreSim.new({"seed": "SCALE001", "items": [] as Array[ItemDef], "enemy_defs": [defs[0], def], "wave_sizes": [0]})
+	eq(s.last_hit_by, -1, "nobody before the first hit")
+	s.enemies.add(def, 1, s.player_pos, 0.0)
+	for t in 5:
+		s.step(Vector2.ZERO, -1)
+	eq(s.last_hit_by, 1, "a contact hit names the enemy type")
+	# A shot: the source rides along with the projectile.
+	var s2 := CoreSim.new({"seed": "SCALE002", "items": [] as Array[ItemDef], "enemy_defs": [defs[0], def], "wave_sizes": [0]})
+	s2.step(Vector2.ZERO, -1)
+	s2.eshots.add(s2.player_pos + Vector2(20, 0), Vector2(-200, 0), 0, 1.0, 1)
+	for t in 30:
+		s2.step(Vector2.ZERO, -1)
+	eq(s2.last_hit_by, 1, "a shot names the enemy type that fired it")
 
 
 func test_card_freezes_everyone_once_per_press() -> void:
