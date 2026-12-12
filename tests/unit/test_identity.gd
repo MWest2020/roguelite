@@ -13,7 +13,9 @@ func test_every_band_has_its_own_texts() -> void:
 	var cfg := pack.floor_config({})
 	for band in cfg["floors"]:
 		var id := str(band["id"]).to_upper()
-		check(pack.count_keys("FLOORNOTE_%s_" % id) >= 6, "%s: six floor notes" % id)
+		# v0.7: at least four (was six): only lines a separate judge rated 4-5 ship, and a floor
+		# with four funny notes beats one with six polite ones (docs/explanation/humour-method.md).
+		check(pack.count_keys("FLOORNOTE_%s_" % id) >= 4, "%s: four floor notes" % id)
 		# Every band has as many screens as the Helpdesk: the computers' note counts them there.
 		eq(pack.count_keys("SCREEN_%s_" % id), pack.count_keys("SCREEN_HELPDESK_"), "%s: as many screens as the Helpdesk" % id)
 		check(pack.count_keys("PA_%s_" % id) >= 3, "%s: three intercom lines" % id)

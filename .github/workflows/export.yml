@@ -109,20 +109,35 @@ jobs:
           (cd build/web && zip -q -9 -r "../../dist/roguelite-${label}-web.zip" .)
           ls -la dist
       - uses: actions/upload-artifact@v4
+        # v0.7: the repository's artifact storage filled up (Dec 2026) and failed every build. A
+        # branch build keeps its artifacts 7 days, a playtest tag 90; an upload that fails does not
+        # fail the build (a tag's zips go to its release below, and deploy-web.sh falls back to them).
+        continue-on-error: true
         with:
           name: roguelite-windows-x86_64
           path: build/windows/roguelite.exe
           if-no-files-found: error
+          retention-days: ${{ github.ref_type == 'tag' && 90 || 7 }}
       - uses: actions/upload-artifact@v4
+        # v0.7: the repository's artifact storage filled up (Dec 2026) and failed every build. A
+        # branch build keeps its artifacts 7 days, a playtest tag 90; an upload that fails does not
+        # fail the build (a tag's zips go to its release below, and deploy-web.sh falls back to them).
+        continue-on-error: true
         with:
           name: roguelite-linux-x86_64
           path: build/linux/roguelite.x86_64
           if-no-files-found: error
+          retention-days: ${{ github.ref_type == 'tag' && 90 || 7 }}
       - uses: actions/upload-artifact@v4
+        # v0.7: the repository's artifact storage filled up (Dec 2026) and failed every build. A
+        # branch build keeps its artifacts 7 days, a playtest tag 90; an upload that fails does not
+        # fail the build (a tag's zips go to its release below, and deploy-web.sh falls back to them).
+        continue-on-error: true
         with:
           name: roguelite-web
           path: build/web/
           if-no-files-found: error
+          retention-days: ${{ github.ref_type == 'tag' && 90 || 7 }}
       - name: release (tags only; private repo, so the assets need a signed-in GitHub account)
         if: github.ref_type == 'tag'
         env:
