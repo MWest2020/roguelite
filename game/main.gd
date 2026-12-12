@@ -120,6 +120,8 @@ var _drift: Node2D
 ## seconds until one of them murmurs.
 var _greats: Array[Sprite2D] = []
 var _murmur_wait := 2.0
+## v0.7: seconds until a wall crash may show its line again.
+var _crash_wait := 0.0
 ## v0.5: seconds until the floor's intercom speaks (PA_<BAND>_n, a toast).
 var _pa_wait := 25.0
 
@@ -723,6 +725,7 @@ func _floor_events() -> void:
 ## v0.7 movement items and room events on screen: rams (a ring and a jolt), the fire alarm, a
 ## crash into a wall or out of the deploy juice, and a room's event card.
 func _movement_events() -> void:
+	_crash_wait = maxf(_crash_wait - CoreSim.DT, 0.0)
 	for at in sim.ev_rams:
 		_fx.shockwave(at, 26.0)
 		_fx.shake = maxf(_fx.shake, 0.08)
@@ -732,7 +735,10 @@ func _movement_events() -> void:
 	match sim.ev_crash:
 		"wall":
 			_fx.shake = maxf(_fx.shake, 0.22)
-			_hud.toast(_line("CRASH_WALL_"))
+			# A skater meets many walls: a line at most every few seconds, the jolt every time.
+			if _crash_wait <= 0.0:
+				_crash_wait = 4.0
+				_hud.toast(_line("CRASH_WALL_"))
 		"rush":
 			_hud.toast(_line("CRASH_RUSH_"))
 	if not sim.ev_event.is_empty():

@@ -14,7 +14,10 @@ bereik. "Standaard" is de waarde in de code, waarmee de tests spelen (dezelfde s
 floors en dezelfde bot-uitkomsten). Sinds v0.6 staan er in `balance.cfg` een paar waarden bewust
 anders dan de standaard: de moeilijkheid per verdieping volgens een Isaac-achtige curve (`[floor_hp]`
 en `[floor_damage]`, uitleg en metingen in `docs/reference/tuning.md`). Terug naar v0.5: zet die
-regels op 1.0.
+regels op 1.0. Sinds v0.7 (je mail van 11 dec: "tempo ligt nog te laag ... vanaf floor 2 in
+principe overpowered") ook het tempo per verdieping (`[floor_speed]`, `[floor_shot_speed]`,
+`[floor_fire_rate]`, `[floor_wave]`) en hoe vaak een kamer een hartje geeft (`[floor_heal]`); alles
+op 1.0 is het tempo van v0.6.
 
 ## 1. Godot installeren (eenmalig)
 
@@ -156,6 +159,28 @@ de_programmeur=0.5
 
 ```ini
 floor_9=1.5
+```
+
+**Verdieping 2 tot en met 8 nog sneller** (v0.7). In `[floor_speed]` de looppas van de collega's,
+in `[floor_shot_speed]` en `[floor_fire_rate]` hun schoten, in `[floor_wave]` hoeveel er per kamer
+komen, in `[floor_heal]` hoe vaak een kamer een hartje achterlaat (0.5 = half zo vaak):
+
+```ini
+floor_4=1.3
+```
+
+**De items om sneller te worden** (v0.7: skeelers, het bureaustoel-skateboard, het hoverboard,
+deploysap, de winkelwagen). Elk item heeft een eigen blok `[item.<id>]` met zijn getallen;
+`move_speed` is de snelheid (x), `inertia` hoe lang je doorglijdt (0 = meteen stil, 0.95 = lang),
+`bounce` hoe hard je van een muur terugkaatst, `ram` en `knockback` hoe hard je collega's
+omverrijdt en hoe ver ze vliegen, `wall_stun` hoe lang je suf bent na een muur, `alarm` na hoeveel
+seconden racen het brandalarm afgaat; de deploysap en de winkelwagen hebben `seconds`, `speed`,
+`fire`, `crash`, `crash_mult`, `damage`, `charges` en `rooms`. Bijvoorbeeld skeelers die minder
+glijden:
+
+```ini
+[item.b_rollerblades]
+inertia=0.9
 ```
 
 **Testen op een diepe verdieping zonder dood te gaan, met de hitboxes in beeld.** In `[debug]`:

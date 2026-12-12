@@ -79,8 +79,22 @@ static func synthetic_item(rng: RandomNumberGenerator, id: String) -> Dictionary
 	for k in rng.randi_range(0, 2):
 		var stat: String = StatBlock.NAMES[rng.randi_range(0, StatBlock.NAMES.size() - 1)]
 		stats[stat] = {"flat": snappedf(rng.randf_range(-2.0, 4.0), 0.01), "mult": snappedf(rng.randf_range(0.5, 2.0), 0.01)}
-	return {"id": id, "theme": "F", "name": "FUZZ_NAME", "flavor": "FUZZ_FLAVOR", "type": "passive",
+	var d := {"id": id, "theme": "F", "name": "FUZZ_NAME", "flavor": "FUZZ_FLAVOR", "type": "passive",
 		"quality": rng.randi_range(0, 4), "pools": ["treasure"], "tags": [], "stats": stats, "modules": mods}
+	# v0.7: a quarter of the synthetic items move the player (slide, bounce, ram, knockback, wall
+	# stun, the fire alarm), across the schema's whole range, low inertia with a ram included. From
+	# their own generator (seeded by the item id), so the case's other draws and its seed stay the
+	# same (test_softlock replays the night run's cases by seed).
+	var mr := RandomNumberGenerator.new()
+	mr.seed = RngStreams.fnv1a32(id, 2166136261)
+	if mr.randf() < 0.25:
+		var mv := {}
+		for k in ItemSchema.MOVEMENT_KEYS:
+			if mr.randf() < 0.5:
+				mv[k[0]] = snappedf(mr.randf_range(float(k[1]), float(k[2])), 0.01)
+		if not mv.is_empty():
+			d["movement"] = mv
+	return d
 
 
 ## Runs case r; returns {ok, error, ...stats}. `recheck` is false on the re-run of a slow tick.

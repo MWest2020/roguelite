@@ -50,7 +50,7 @@ func test_chair_bounces_off_walls() -> void:
 
 
 func test_ram_knocks_enemies_into_each_other() -> void:
-	var s := Fixtures.sim([_mover({"inertia": 0.5, "ram": 2.0, "knockback": 120.0})])
+	var s := Fixtures.sim([_mover({"inertia": 0.5, "ram": 2.0, "knockback": 120.0}, 1.5)])
 	var a := Fixtures.add_enemy(s, Fixtures.at(60, 0), 0)
 	var b := Fixtures.add_enemy(s, Fixtures.at(100, 0), 0)
 	var a_id: int = s.enemies.id[a]
@@ -77,6 +77,33 @@ func test_ramming_a_colleague_is_safe() -> void:
 	Fixtures.add_enemy(s, Fixtures.at(50, 0), 1)
 	Fixtures.run(s, 40, Vector2.RIGHT)
 	eq(s.hits_taken, 0, "running a colleague over at speed does not hurt")
+
+
+## Walking (not racing) into a colleague still hurts, and a boss is never run over: the player
+## bounces off and gets hit (the reviewer's probe: 165 rams and no hits before this rule).
+func test_no_ram_at_walking_speed_and_bosses_still_hurt() -> void:
+	var s := Fixtures.sim([_mover({"ram": 1.0, "knockback": 60.0})])
+	s.god_mode = false
+	s.player_hp = 6.0
+	Fixtures.add_enemy(s, Fixtures.at(40, 0), 1)
+	s.enemies.speed[0] = 0.0
+	var rams := 0
+	for t in 120:
+		s.step(Vector2.RIGHT, -1)
+		rams += s.ev_rams.size()
+	eq(rams, 0, "walking speed is no ram")
+	check(s.hits_taken > 0, "so the colleague hurts")
+	var b := Fixtures.sim([_mover({"ram": 1.0, "knockback": 60.0}, 1.5)])
+	b.god_mode = false
+	b.player_hp = 6.0
+	var e := Fixtures.add_enemy(b, Fixtures.at(60, 0), 0)
+	b.enemies.rank[e] = 2
+	b.enemy_defs[0] = Fixtures.DUMMY.duplicate()
+	b.enemy_defs[0]["contactDamage"] = 1.0
+	var e0: Vector2 = b.enemies.pos[e]
+	Fixtures.run(b, 60, Vector2.RIGHT)
+	check(b.hits_taken >= 1, "a boss hurts however hard you ram it")
+	eq(b.enemies.pos[e], e0, "and does not budge")
 
 
 func test_ram_breaks_computers() -> void:

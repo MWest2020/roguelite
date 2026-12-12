@@ -234,8 +234,12 @@ var speed_mult := 1.0
 ## v0.7 movement items (ItemSchema.MOVEMENT_KEYS; Mark's playtest of v0.6: "rollerblades,
 ## skateboards, items om sneller te worden, maar chaos, mayhem"). `move_cfg` holds the carried
 ## items' movement, the largest value per key; empty means the player moves exactly as before.
-const RAM_MIN_SPEED := 0.75
+## A ram needs more speed than plain walking (the balance file's base speed, not the items'), so
+## walking into a colleague still hurts; ramming one keeps its contact off you for RAM_SAFE (a
+## boss or champion never: it does not budge, and the player bounces off).
+const RAM_MIN_SPEED := 1.15
 const RAM_COOLDOWN := 0.4
+const RAM_SAFE := 0.4
 const RAM_CHAIN_SHARE := 0.5
 const RAM_CHAIN_DEPTH := 3
 const ALARM_SECONDS := 6.0
@@ -460,8 +464,19 @@ func set_items(items: Array[ItemDef]) -> void:
 	player_hp = minf(player_hp, new_max)
 
 
+## v0.7: a new room starts still: no slide through the door, no charge, the alarm stays behind.
+func _reset_motion() -> void:
+	player_vel = Vector2.ZERO
+	charge_left = 0.0
+	alarm_left = 0.0
+	alarm_meter = 0.0
+	daze = 0.0
+	_rammed.clear()
+
+
 func start_room(index: int, entry_door: int = -1) -> void:
 	room_index = index
+	_reset_motion()
 	room = RoomLayout.generate(rng.layout, index, ordinary_types(), wave_sizes, room_templates)
 	proj.clear()
 	eshots.clear()
@@ -646,13 +661,7 @@ func enter_room(id: int, entry_door: int) -> void:
 	room_cleared_tick = -1
 	last_damage_tick = tick
 	_reset_followers()
-	# v0.7: a new room starts still: no slide through the door, no charge, the alarm stays behind.
-	player_vel = Vector2.ZERO
-	charge_left = 0.0
-	alarm_left = 0.0
-	alarm_meter = 0.0
-	daze = 0.0
-	_rammed.clear()
+	_reset_motion()
 	room_event = {}
 	ev_room = true
 	_chain.clear()
@@ -1592,7 +1601,7 @@ func _move_special(move: Vector2, walk: float) -> void:
 		want = Vector2.ZERO
 	player_vel = player_vel * inertia + want * (1.0 - inertia) if inertia > 0.0 else want
 	player_vel = player_vel.limit_length(walk * MAX_VELOCITY)
-	var fast := charging or player_vel.length() >= walk * RAM_MIN_SPEED
+	var fast := charging or player_vel.length() >= Tuning.move_speed_px * RAM_MIN_SPEED
 	var ram := float(move_cfg.get("ram", 0.0))
 	var knock := float(move_cfg.get("knockback", 0.0))
 	if charging:
@@ -1668,12 +1677,12 @@ func _ram(ram: float, knock: float, charging: bool) -> void:
 		var big: bool = enemies.rank[e] > 0 or enemy_defs[enemies.type[e]].get("boss", false)
 		if ram > 0.0:
 			damage_enemy(e, _damage * ram, 0)
-		if enemies.alive[e] != 0 and knock > 0.0:
+		if enemies.alive[e] != 0 and knock > 0.0 and (charging or not big):
 			_knock(e, dir, knock, 0)
 		if big and not charging:
-			# A boss does not budge: the player bounces off, and still gets hurt by it.
+			# A boss does not budge: the player bounces off, and still gets hurt by it
+			# (_just_rammed never shields from a boss or champion outside a charge).
 			player_vel = -player_vel * 0.6
-			_rammed[id] = tick - int(RAM_COOLDOWN * TICKS_PER_SECOND) + 1
 	grid_dirty = true
 
 
@@ -1718,9 +1727,9 @@ func _fire_alarm() -> void:
 
 ## Whether enemy slot `e` was rammed a moment ago (its contact does not hurt then: you ran it over).
 func _just_rammed(e: int) -> bool:
-	if _rammed.is_empty():
+	if _rammed.is_empty() or enemies.rank[e] > 0 or enemy_defs[enemies.type[e]].get("boss", false):
 		return false
-	return tick - int(_rammed.get(enemies.id[e], -100000)) < int(RAM_COOLDOWN * TICKS_PER_SECOND)
+	return tick - int(_rammed.get(enemies.id[e], -100000)) < int(RAM_SAFE * TICKS_PER_SECOND)
 
 
 func _fire() -> void:

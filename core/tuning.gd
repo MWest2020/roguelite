@@ -70,14 +70,22 @@ static func reward_odds_on(index: int) -> Array:
 	var f := per_floor(floor_heal, index)
 	if f == 1.0:
 		return reward_odds
-	var out: Array = []
+	# The shares, the uptime's scaled (never past what the other two leave), then cumulative again.
+	var shares := []
 	var prev := 0.0
-	var shift := 0.0
 	for o in reward_odds:
-		var share: float = float(o[1]) - prev
+		shares.append(float(o[1]) - prev)
 		prev = float(o[1])
-		if o[0] == "heal":
-			shift = share * f - share
-			share *= f
-		out.append([o[0], clampf(prev + shift, 0.0, 1.0)])
+	var others := 0.0
+	for k in reward_odds.size():
+		if reward_odds[k][0] != "heal":
+			others += shares[k]
+	var out: Array = []
+	var acc := 0.0
+	for k in reward_odds.size():
+		var share: float = shares[k]
+		if reward_odds[k][0] == "heal":
+			share = clampf(share * f, 0.0, maxf(1.0 - others, 0.0))
+		acc += share
+		out.append([reward_odds[k][0], acc])
 	return out
