@@ -126,7 +126,8 @@ func follow(sim: CoreSim, dt: float) -> void:
 
 func _switch(want: String) -> void:
 	if current.is_empty() or not _a.playing:
-		# The first loop of the session: straight in.
+		# The first loop of the session (or nothing playing yet): straight in.
+		_pending = ""
 		current = want
 		_a.stream = tracks[want]
 		_a.play()
