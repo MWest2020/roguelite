@@ -651,6 +651,9 @@ func _floor_events() -> void:
 			key = "FLOORNOTE_%s_%d" % [band_id, sim.ev_note[1]]
 		elif kind == "monitor":
 			key = "SCREEN_%s_%d" % [band_id, sim.ev_note[1]]
+		elif kind == "poster":
+			# v0.7: every floor's own posters (POSTER_<BAND>_n).
+			key = "POSTER_%s_%d" % [band_id, sim.ev_note[1]]
 		_hud.show_note(tr("UI_NOTE_" + kind.to_upper()), tr(key))
 	if sim.ev_floor and sim.floor_mode:
 		_floor_banner()
@@ -674,6 +677,11 @@ func _floor_events() -> void:
 		elif r != null and r.kind == "normal" and r.elite >= 0 and not r.cleared:
 			var g: Dictionary = sim.band["elite"]["groups"][r.elite]
 			_hud.boss_intro(tr(str(g.get("name", "")) + "_NAME"), tr(str(g.get("name", "")) + "_SUB"))
+		elif r != null and r.kind == "normal" and not r.cleared and sim.ev_event.is_empty():
+			# v0.7 per-floor identity: an ordinary room gets a name of its floor (ROOM_<BAND>_n).
+			var title := _line("ROOM_%s_" % str(sim.band.get("id", "")).to_upper())
+			if not title.is_empty():
+				_hud.toast(title)
 		elif r != null and r.kind == "treasure" and not r.offer.is_empty() and sim.pickups.size() > 0:
 			_hud.toast(tr("UI_PICK_ONE"))
 		elif r != null and r.kind == "canteen":
@@ -707,8 +715,30 @@ func _floor_events() -> void:
 		_fx.shake = maxf(_fx.shake, 0.2 if sim.ev_active in ["shockwave", "nuke"] else 0.0)
 	if not sim.ev_shockwave.is_empty():
 		_fx.shockwave(sim.ev_shockwave[0], sim.ev_shockwave[1])
+	_movement_events()
 	_economy_events()
 	_count_progress()
+
+
+## v0.7 movement items and room events on screen: rams (a ring and a jolt), the fire alarm, a
+## crash into a wall or out of the deploy juice, and a room's event card.
+func _movement_events() -> void:
+	for at in sim.ev_rams:
+		_fx.shockwave(at, 26.0)
+		_fx.shake = maxf(_fx.shake, 0.08)
+	if sim.ev_alarm:
+		_fx.shake = maxf(_fx.shake, 0.2)
+		_hud.toast(_line("ALARM_"))
+	match sim.ev_crash:
+		"wall":
+			_fx.shake = maxf(_fx.shake, 0.22)
+			_hud.toast(_line("CRASH_WALL_"))
+		"rush":
+			_hud.toast(_line("CRASH_RUSH_"))
+	if not sim.ev_event.is_empty():
+		var key := "EVENT_%s_" % sim.ev_event.to_upper()
+		if pack.string_keys.has(key + "NAME"):
+			_hud.boss_intro(tr(key + "NAME"), tr(key + "SUB"))
 
 
 ## v0.5 economy and NPCs on screen: money pops, the canteen host, vending machines, the envelope,
@@ -767,6 +797,15 @@ func _economy_events() -> void:
 				if ev[2] != null:
 					_apply_look()
 					title = tr("UI_NEW_PASSIVE") % tr(ev[2].name)
+			["concierge", "already"]:
+				# v0.7: met on a floor with nobody left to free: the reward at once.
+				line = _line("NPC_CONCIERGE_ALREADY_")
+				if ev[2] != null:
+					_apply_look()
+					title = tr("UI_NEW_PASSIVE") % tr(ev[2].name)
+			["concierge", "ready"]:
+				# v0.7: the floor ran out before the quest did: he calls you back for the reward.
+				line = _line("NPC_CONCIERGE_READY_")
 			["concierge", "talk"]:
 				line = _line("NPC_CONCIERGE_TALK_")
 			["holdout", "offer"]:

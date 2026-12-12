@@ -37,6 +37,8 @@ const KNOBS := [
 	["item_rarity", "quality_3", 3.0, 0.0, 1000.0],
 	["item_rarity", "quality_4", 1.5, 0.0, 1000.0],
 	["rooms", "wave_size", 12, 1, 40],
+	["items", "stack_free", 3, 0, 40],
+	["items", "stack_damp", 0.92, 0.1, 1.0],
 	["debug", "god_mode", false, null, null],
 	["debug", "one_hit_kills", false, null, null],
 	["debug", "show_hitboxes", false, null, null],
@@ -45,8 +47,20 @@ const KNOBS := [
 ## Sections with one key per enemy id (a factor, 1.0 by default).
 const PER_ENEMY := {"enemy_hp": [0.01, 50.0], "enemy_damage": [0.0, 20.0]}
 ## Sections with one key per floor, floor_1, floor_2, ... (a factor, 1.0 by default).
-const PER_FLOOR := {"floor_hp": [0.01, 50.0], "floor_damage": [0.0, 20.0]}
+## v0.7: tempo per floor (enemy speed, their shots' speed and rate, the wave size) and the hearts.
+const PER_FLOOR := {"floor_hp": [0.01, 50.0], "floor_damage": [0.0, 20.0], "floor_speed": [0.1, 5.0],
+	"floor_shot_speed": [0.1, 5.0], "floor_fire_rate": [0.1, 5.0], "floor_wave": [0.1, 5.0], "floor_heal": [0.0, 5.0]}
 const MAX_FLOOR := 99
+## v0.7: sections [item.<item id>] set an item's numbers (its JSON is the default): the speed
+## factor, the movement block and the active effect's numbers. [key, min, max]; an int key has int
+## bounds. Ranges are the item schema's.
+const ITEM_KEYS := {
+	"move_speed": [0.1, 3.0], "inertia": [0.0, 0.98], "bounce": [0.0, 1.0], "ram": [0.0, 50.0],
+	"knockback": [0.0, 400.0], "wall_stun": [0.0, 3.0], "alarm": [0.0, 120.0], "seconds": [0.1, 30.0],
+	"speed": [0.1, 4.0], "fire": [0.1, 4.0], "crash": [0.0, 10.0], "crash_mult": [0.1, 1.0],
+	"damage": [0.0, 1000.0], "charges": [1, 12], "rooms": [1, 60],
+}
+const ITEM_MOVEMENT := ["inertia", "bounce", "ram", "knockback", "wall_stun", "alarm"]
 
 ## Set by the test runner: every Balance is the defaults, whatever the file says.
 static var force_defaults := false
@@ -58,6 +72,10 @@ var enemy_hp := {}
 var enemy_damage := {}
 var floor_hp := {}
 var floor_damage := {}
+## v0.7: [section] -> {floor number: factor} for the tempo and heal sections.
+var per_floor := {}
+## v0.7: item id -> {key: value} from the [item.<id>] sections.
+var items := {}
 var warnings: Array[String] = []
 var path := ""
 
@@ -156,7 +174,25 @@ func _read(text: String, enemy_ids: Array) -> void:
 				continue
 			var f = _checked(where, v, 1.0, PER_FLOOR[section][0], PER_FLOOR[section][1])
 			if f != null:
-				(floor_hp if section == "floor_hp" else floor_damage)[n] = f
+				if section == "floor_hp":
+					floor_hp[n] = f
+				elif section == "floor_damage":
+					floor_damage[n] = f
+				else:
+					if not per_floor.has(section):
+						per_floor[section] = {}
+					per_floor[section][n] = f
+		elif section.begins_with("item."):
+			var id := section.substr(5)
+			if not ITEM_KEYS.has(key):
+				warnings.append("%s: an item has no such number (%s); ignored" % [where, ", ".join(ITEM_KEYS.keys())])
+				continue
+			var r: Array = ITEM_KEYS[key]
+			var f = _checked(where, v, r[0], r[0], r[1])
+			if f != null:
+				if not items.has(id):
+					items[id] = {}
+				items[id][key] = f
 		else:
 			warnings.append("%s: unknown knob (a typo?); ignored" % where)
 	# The three drop chances share one roll: together at most 1 (the rest is "nothing").
@@ -247,6 +283,35 @@ func apply_enemies(defs: Array) -> void:
 			def["attacks"] = attacks
 
 
+## v0.7: the [item.<id>] numbers on the theme's item dictionaries (before they become ItemDefs).
+## An unknown item id, or an active number on an item without an active effect, is a warning.
+func apply_items(dicts: Array) -> void:
+	for id in items:
+		var d = null
+		for x in dicts:
+			if x is Dictionary and str(x.get("id", "")) == id:
+				d = x
+		if d == null:
+			warnings.append("[item.%s]: no item has that id (see the items folder); ignored" % id)
+			continue
+		for key in items[id]:
+			var v = items[id][key]
+			if key == "move_speed":
+				var st: Dictionary = d.get("stats", {})
+				var ms: Dictionary = st.get("moveSpeed", {})
+				ms["mult"] = v
+				st["moveSpeed"] = ms
+				d["stats"] = st
+			elif key in ITEM_MOVEMENT:
+				var mv: Dictionary = d.get("movement", {})
+				mv[key] = v
+				d["movement"] = mv
+			elif d.has("active"):
+				d["active"][key] = v
+			else:
+				warnings.append("[item.%s] %s: the item has no active effect; ignored" % [id, key])
+
+
 ## Hands the player, damage, floor, drop and rarity knobs to the Core (Tuning).
 func apply_core() -> void:
 	Tuning.reset()
@@ -259,6 +324,13 @@ func apply_core() -> void:
 	Tuning.enemy_damage_mult = float(values["damage/enemy_damage_mult"])
 	Tuning.floor_hp = floor_hp.duplicate()
 	Tuning.floor_damage = floor_damage.duplicate()
+	Tuning.floor_speed = per_floor.get("floor_speed", {}).duplicate()
+	Tuning.floor_shot_speed = per_floor.get("floor_shot_speed", {}).duplicate()
+	Tuning.floor_fire_rate = per_floor.get("floor_fire_rate", {}).duplicate()
+	Tuning.floor_wave = per_floor.get("floor_wave", {}).duplicate()
+	Tuning.floor_heal = per_floor.get("floor_heal", {}).duplicate()
+	Tuning.stack_free = int(values["items/stack_free"])
+	Tuning.stack_damp = float(values["items/stack_damp"])
 	var heal: float = values["drops/health"]
 	var shield: float = heal + float(values["drops/firewall"])
 	Tuning.reward_odds = [["heal", heal], ["shield", shield], ["chest", shield + float(values["drops/chest"])]]

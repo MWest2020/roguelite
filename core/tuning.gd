@@ -19,6 +19,18 @@ static var enemy_damage_mult := 1.0
 ## Per floor (1-based floor number -> factor); a floor that is not listed has 1.0.
 static var floor_hp: Dictionary = {}
 static var floor_damage: Dictionary = {}
+## v0.7 (Mark's playtest of v0.6: "tempo ligt nog te laag ... vanaf floor 2 in principe
+## overpowered"): per floor, the enemies' walking speed, the speed of their shots, how often they
+## shoot, the size of the waves and the chance that a cleared room leaves an uptime (a heart).
+static var floor_speed: Dictionary = {}
+static var floor_shot_speed: Dictionary = {}
+static var floor_fire_rate: Dictionary = {}
+static var floor_wave: Dictionary = {}
+static var floor_heal: Dictionary = {}
+## v0.4 diminishing returns on weapon items (CoreSim): the first `stack_free` weapon items are
+## free, every further one multiplies every player hit by `stack_damp`.
+static var stack_free := 3
+static var stack_damp := 0.92
 ## Room reward odds, cumulative (FloorMap): uptime (heal), firewall (shield), chest, else nothing.
 static var reward_odds: Array = FloorMap.REWARD_ODDS.duplicate(true)
 ## Item weight per quality 0-4 (LootTable): higher is drawn more often.
@@ -35,6 +47,13 @@ static func reset() -> void:
 	enemy_damage_mult = 1.0
 	floor_hp = {}
 	floor_damage = {}
+	floor_speed = {}
+	floor_shot_speed = {}
+	floor_fire_rate = {}
+	floor_wave = {}
+	floor_heal = {}
+	stack_free = 3
+	stack_damp = 0.92
 	reward_odds = FloorMap.REWARD_ODDS.duplicate(true)
 	quality_weight = LootTable.QUALITY_WEIGHT.duplicate()
 	one_hit_kills = false
@@ -43,3 +62,22 @@ static func reset() -> void:
 ## The factor of floor `index` (0-based, as CoreSim.floor_index) in `table`, 1.0 when not listed.
 static func per_floor(table: Dictionary, index: int) -> float:
 	return float(table.get(index + 1, 1.0))
+
+
+## v0.7: the room reward odds of floor `index` (0-based): the uptime share times the floor's
+## [floor_heal] factor, the firewall and chest shares unchanged (the rest is "nothing").
+static func reward_odds_on(index: int) -> Array:
+	var f := per_floor(floor_heal, index)
+	if f == 1.0:
+		return reward_odds
+	var out: Array = []
+	var prev := 0.0
+	var shift := 0.0
+	for o in reward_odds:
+		var share: float = float(o[1]) - prev
+		prev = float(o[1])
+		if o[0] == "heal":
+			shift = share * f - share
+			share *= f
+		out.append([o[0], clampf(prev + shift, 0.0, 1.0)])
+	return out

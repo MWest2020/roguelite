@@ -1560,6 +1560,26 @@
 
     "NPC_CONCIERGE_DONE": {"nl": "Weer stil. Hier, uit mijn kast. Even tekenen graag.", "en": "Quiet again. Here, from my cupboard. Sign here, please."},
 
+    "NPC_CONCIERGE_ALREADY": [
+      {"nl": "Vloer is al leeg. Jij was sneller dan mijn dweil. Hier.", "en": "Floor's already empty. You beat my mop. Here."}
+    ],
+
+    "NPC_CONCIERGE_READY": [
+      {"nl": "Niemand meer over op deze vloer. Kom je spullen halen.", "en": "Nobody left on this floor. Come get your stuff."}
+    ],
+
+    "ALARM": [
+      {"nl": "BRANDALARM. Verzamelen bij de nooduitgang. Die is dichtgemetseld.", "en": "FIRE ALARM. Assemble at the exit. It was bricked up in 2019."}
+    ],
+
+    "CRASH_WALL": [
+      {"nl": "Muur 1, jij 0.", "en": "Wall 1, you 0."}
+    ],
+
+    "CRASH_RUSH": [
+      {"nl": "De crash. Je hart doet een stand-up.", "en": "The crash. Your heart is doing a stand-up."}
+    ],
+
     "NPC_COLLEGA_NAME": {"nl": "De Onderduiker", "en": "The Holdout"},
 
     "NPC_COLLEGA_TALK": [
@@ -1853,7 +1873,27 @@
 
     "ITEM_B_STAKING_NAME": {"nl": "Stakingsoproep", "en": "Strike Notice"},
 
-    "ITEM_B_STAKING_FLAVOR": {"nl": "Officieel stakingspamflet. Iedereen in de kamer legt even het werk neer. Laadt op door te bevrijden.", "en": "Official strike leaflet. Everyone in the room downs tools for a few seconds. Recharges as you free staff."}
+    "ITEM_B_STAKING_FLAVOR": {"nl": "Officieel stakingspamflet. Iedereen in de kamer legt even het werk neer. Laadt op door te bevrijden.", "en": "Official strike leaflet. Everyone in the room downs tools for a few seconds. Recharges as you free staff."},
+
+    "ITEM_B_ROLLERBLADES_NAME": {"nl": "Skeelers van de Scale-up-CEO", "en": "The Scale-up CEO's Rollerblades"},
+
+    "ITEM_B_ROLLERBLADES_FLAVOR": {"nl": "Veel sneller. Remmen zat niet in de roadmap. Wie je raakt, vliegt.", "en": "Much faster. Brakes were never on the roadmap. Whoever you hit, flies."},
+
+    "ITEM_B_BUREAUSTOEL_NAME": {"nl": "Bureaustoel-skateboard", "en": "Office-Chair Skateboard"},
+
+    "ITEM_B_BUREAUSTOEL_FLAVOR": {"nl": "Ergonomisch goedgekeurd door niemand. Dwars door collega's, terug van elke muur.", "en": "Ergonomically approved by nobody. Straight through colleagues, back off every wall."},
+
+    "ITEM_B_HOVERBOARD_NAME": {"nl": "Hoverboard van de CEO", "en": "The CEO's Hoverboard"},
+
+    "ITEM_B_HOVERBOARD_FLAVOR": {"nl": "Snel en goud. De accu is uit 2017. Wie te lang raast, zet het brandalarm aan.", "en": "Fast and gold. Battery from 2017. Ride it too long and the fire alarm goes off."},
+
+    "ITEM_B_DEPLOYSAP_NAME": {"nl": "Deploysap", "en": "Deploy Juice"},
+
+    "ITEM_B_DEPLOYSAP_FLAVOR": {"nl": "Zes seconden god, vier seconden lijk. Laadt op na twee kamers.", "en": "Six seconds a god, four seconds a corpse. Recharges after two rooms."},
+
+    "ITEM_B_WINKELWAGEN_NAME": {"nl": "Winkelwagen uit de Bedrijfsvijver", "en": "Shopping Cart From The Office Pond"},
+
+    "ITEM_B_WINKELWAGEN_FLAVOR": {"nl": "Rechtuit. Alles ervoor gaat mee. De muur wint altijd. Laadt op na twee kamers.", "en": "Straight ahead. Everything in front comes along. The wall always wins. Recharges after two rooms."}
   },
 
   "Einde en banners": {
@@ -1955,6 +1995,10 @@
     "UI_ACTIVE_CHARM": {"nl": "Teamuitje! Ze gaan elkaar te lijf!", "en": "Team outing! Let them argue!"},
 
     "UI_ACTIVE_SHIELD": {"nl": "Afwezig! Even volledig onbereikbaar!", "en": "Out of office! Untouchable!"},
+
+    "UI_ACTIVE_RUSH": {"nl": "Deploysap op. Alles gaat naar productie.", "en": "Deploy juice down. Everything goes to prod."},
+
+    "UI_ACTIVE_CHARGE": {"nl": "Winkelwagen! Opzij, opzij!", "en": "Cart incoming! Move, move!"},
 
     "UI_ACTIVE_FREEZE": {"nl": "Staking! Iedereen legt het werk neer.", "en": "Strike called! Everyone downs tools."},
 

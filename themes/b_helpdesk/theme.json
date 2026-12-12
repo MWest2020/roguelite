@@ -89,7 +89,7 @@
     "lift": "props/lift.png",
     "card": "props/card.png",
     "whiteboard": "props/whiteboard.png",
-    "whiteboard_lit": "props/whiteboard-lit.png",
+    "whiteboard_lit": "props/whiteboard-lit.png", "poster": "props/poster.png", "poster_lit": "props/poster-lit.png", "rainbow": "props/rainbow.png", "rainbow_lit": "props/rainbow-lit.png",
     "fridge": "props/fridge.png",
     "fridge_lit": "props/fridge-lit.png",
     "postit": "props/postit.png",

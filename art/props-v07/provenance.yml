@@ -1,0 +1,7 @@
+generated: "2026-12-12"
+model: "agy (Antigravity CLI 1.5.29, Gemini, Mark's Ultra sign-in, default model), drawing with code"
+brief: "brief.md (next to this file, passed verbatim)"
+script: "build.py (agy's script, unchanged; it writes to ./out, copy the PNGs except preview.png to themes/b_helpdesk/props/)"
+reference_images: "art/props-v05/build.py, art/props-v03/build.py, art/props-v04/build.py and the props they drew"
+used_for: "v0.7: the icons of the five movement items (rollerblades, office-chair skateboard, the CEO's hoverboard, deploy juice, the shopping cart), the motivational poster (every floor) and the half-painted-over rainbow logo (Marketing & Socials)"
+deviation: "the item icons have no baked floor shadow (like the v0.5 icons, which float over pedestals)"
