@@ -8,7 +8,7 @@
 # written in the first person, without issue numbers, names or client names.
 project: roguelite
 goal: "A top-down twin-stick roguelite with absurdly many items and synergies: one shared Core and two Theme Packs, the IT/cosmic-horror office first, the desert water drop after it."
-current: v06
+current: v07
 phases:
   - {id: prep, name: "Groundwork", summary: "the tools (agy, Godot 4 headless), the private repo with the spec, the rules and a tested skeleton, the work split between agy and the factory, and style frames for Theme B that Mark approves"}
   - id: m1
@@ -104,6 +104,17 @@ phases:
       - {item: "Difficulty measured with the bot playing for real (tools/survival_probe.gd: survival per floor, damage per room, boss share and time, deaths by cause) against an Isaac-like target curve, and balance.cfg tuned to it; numbers in docs/reference/tuning.md", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/59"}
       - {item: "Mark's own playtest of the new curve and the new text (feel is not something the bot can measure)", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/61"}
       - {item: "A name for the game: five proposals with a web check, Mark chooses", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/60"}
+  - id: v07
+    name: "v0.7: Mark's playtest of v0.6 (tempo, chaos items, the Janitor, floors with life, crude humour)"
+    summary: "Mark, 11 Dec 2026: \"tempo ligt nog te laag ... vanaf floor 2 in principe overpowered\", \"rollerblades, skateboards, items om sneller te worden, maar chaos, mayhem\", \"Janitor is broken\", \"Floors moeten meer leven ... Het mag qua humor best grof zijn\": floors 2-8 faster and more dangerous, five movement items with a downside, the Janitor bug fixed, posters, room names, floor barks and room events per floor, the marketing floor's satire, and every new or rewritten line through a separate harsh judge"
+    done_means:
+      - {item: "Floors 2-8 faster and more dangerous (balance.cfg: enemy speed, their shots' speed and rate, wave size and hearts per floor; floor 1 unchanged); the bot's survival curve steeper than v0.6, alive after floor 8 about 55-65 %; numbers in docs/reference/tuning.md", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/63"}
+      - {item: "Five movement items with a downside (rollerblades, office-chair skateboard, the CEO's hoverboard, deploy juice, the shopping cart): slide, bounce, ram with a knockback chain, computers breaking, the fire alarm, rush and crash, the charge; own pixel icons; numbers in balance.cfg [item.<id>]", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/63"}
+      - {item: "The Janitor never asks for more colleagues than the floor still holds (reproduced headless: 37 of 98 talks impossible before, 0 after; regression tests)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/63"}
+      - {item: "Every floor its own life: posters, room names, floor barks, intercom, notes, screens and seeded room events; the marketing floor's satire of corporate woke-washing with the half-repainted rainbow logo", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/63"}
+      - {item: "Humour method written down with an example prompt (docs/explanation/humour-method.md); 2,267 lines judged by separate harsh judges, only 4-5s shipped", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/humour-method.md"}
+      - {item: "Mark's own playtest of the new tempo, the items and the humour", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/61"}
+      - {item: "Whether crude text may include bodily-fluid humour (spec §0 holds for text until Mark decides)", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/62"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"

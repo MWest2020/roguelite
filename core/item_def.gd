@@ -19,6 +19,9 @@ extends Resource
 @export var active: Dictionary
 ## Familiars (type "familiar"): {kind, interval, damageMult, sprite}; empty otherwise.
 @export var familiar: Dictionary
+## v0.7 movement (ItemSchema.MOVEMENT_KEYS): slide, bounce, ram, knockback, wall stun, fire alarm;
+## empty for items that do not change how the player moves.
+@export var movement: Dictionary
 @export var unlock: String
 
 
@@ -40,6 +43,8 @@ static func from_dict(d: Dictionary) -> ItemDef:
 	item.active = a if a is Dictionary else {}
 	var f = d.get("familiar", {})
 	item.familiar = f if f is Dictionary else {}
+	var mv = d.get("movement", {})
+	item.movement = mv if mv is Dictionary else {}
 	item.unlock = d.get("unlock", "default")
 	return item
 

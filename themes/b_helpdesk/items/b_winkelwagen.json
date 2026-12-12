@@ -1,0 +1,31 @@
+{
+  "id": "b_winkelwagen",
+  "theme": "B",
+  "name": "ITEM_B_WINKELWAGEN_NAME",
+  "flavor": "ITEM_B_WINKELWAGEN_FLAVOR",
+  "type": "active",
+  "quality": 2,
+  "pools": [
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "active",
+    "movement",
+    "chaos"
+  ],
+  "active": {
+    "effect": "charge",
+    "seconds": 1.1,
+    "speed": 2.6,
+    "damage": 3.0,
+    "knockback": 160.0,
+    "crash": 0.7,
+    "charges": 2,
+    "rooms": 2
+  },
+  "visual": {
+    "sprite": "props/icon-winkelwagen.png"
+  },
+  "unlock": "default"
+}

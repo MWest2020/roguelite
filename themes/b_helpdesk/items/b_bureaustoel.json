@@ -1,0 +1,32 @@
+{
+  "id": "b_bureaustoel",
+  "theme": "B",
+  "name": "ITEM_B_BUREAUSTOEL_NAME",
+  "flavor": "ITEM_B_BUREAUSTOEL_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "passive",
+    "movement",
+    "chaos"
+  ],
+  "stats": {
+    "moveSpeed": {
+      "mult": 1.25
+    }
+  },
+  "movement": {
+    "inertia": 0.92,
+    "bounce": 0.9,
+    "ram": 1.2,
+    "knockback": 120.0
+  },
+  "visual": {
+    "sprite": "props/icon-bureaustoel.png"
+  },
+  "unlock": "default"
+}

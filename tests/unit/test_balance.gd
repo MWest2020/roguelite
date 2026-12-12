@@ -5,6 +5,7 @@ extends TestCase
 ## are valid, a bad value falls back with a warning, and each knob reaches the Core.
 
 const GAME := preload("res://game/main.gd")
+const FLOOR := preload("res://tests/unit/test_floor.gd")
 const BALANCE := "res://themes/b_helpdesk/balance.cfg"
 const TEXT := "res://themes/b_helpdesk/text.json"
 const TMP_CFG := "user://test_balance.cfg"
@@ -22,6 +23,10 @@ func test_defaults_are_the_game_numbers() -> void:
 	eq(Tuning.player_damage_mult, 1.0, "player damage factor")
 	eq(Tuning.enemy_damage_mult, 1.0, "enemy damage factor")
 	check(Tuning.floor_hp.is_empty() and Tuning.floor_damage.is_empty(), "no floor factors")
+	for t in [Tuning.floor_speed, Tuning.floor_shot_speed, Tuning.floor_fire_rate, Tuning.floor_wave, Tuning.floor_heal]:
+		check(t.is_empty(), "no tempo or heal factors per floor")
+	eq(Tuning.stack_free, CoreSim.STACK_FREE, "free weapon items")
+	eq(Tuning.stack_damp, CoreSim.STACK_DAMP, "weapon stacking factor")
 	eq(Tuning.one_hit_kills, false, "one-hit kills off")
 	eq(Balance.defaults().waves(), GAME.WAVES, "wave size")
 	var defs: Array = [Fixtures.WALKER.duplicate(true), Fixtures.SHOOTER.duplicate(true)]
@@ -45,7 +50,8 @@ func test_committed_balance_file_is_valid() -> void:
 		check(listed.has("enemy_hp/" + id) and listed.has("enemy_damage/" + id), "balance.cfg lists %s" % id)
 	var bands: int = pack.floor_config().get("floors", []).size()
 	for n in range(1, bands + 1):
-		check(listed.has("floor_hp/floor_%d" % n) and listed.has("floor_damage/floor_%d" % n), "balance.cfg lists floor %d" % n)
+		for sec in Balance.PER_FLOOR:
+			check(listed.has("%s/floor_%d" % [sec, n]), "balance.cfg lists [%s] floor %d" % [sec, n])
 	for k in Balance.KNOBS:
 		check(listed.has("%s/%s" % [k[0], k[1]]), "balance.cfg lists [%s] %s" % [k[0], k[1]])
 	Tuning.reset()
@@ -149,6 +155,37 @@ func test_player_and_drop_knobs_reach_the_core() -> void:
 	var mixed: Array[ItemDef] = [Fixtures.item("q1", [], 1), Fixtures.item("q2", [], 2)]
 	for k in 20:
 		eq(LootTable.draw(rng, mixed, "", []).id, "q2", "weight 0 never drawn")
+	Tuning.reset()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TMP_CFG))
+
+
+## v0.7 tempo per floor: enemy speed, their shots' speed and rate, the wave size, the hearts, and
+## the weapon-stacking knobs reach the Core.
+func test_tempo_knobs_reach_the_core() -> void:
+	_write(TMP_CFG, "[floor_speed]\nfloor_2=1.5\n[floor_shot_speed]\nfloor_2=2.0\n[floor_fire_rate]\nfloor_2=2.0\n[floor_wave]\nfloor_2=1.5\n[floor_heal]\nfloor_2=0.0\n[items]\nstack_free=1\nstack_damp=0.5\n")
+	var b := Balance.from_file(TMP_CFG, [], false)
+	check(b.warnings.is_empty(), "no warnings: %s" % "; ".join(b.warnings))
+	var plain := FLOOR.floor_sim("TEMPO777")
+	Tuning.reset()
+	plain.start_floor(1)
+	var speed0 := plain.speed_mult
+	var wave0: int = plain.floor.rooms.filter(func(r): return r.kind == "normal" and r.elite < 0 and not r.layout.waves.is_empty())[0].layout.waves[0].size()
+	# floor_sim opens the theme, which applies its (default) balance: the file's knobs go on after.
+	var s := FLOOR.floor_sim("TEMPO777")
+	b.apply_core()
+	s.start_floor(1)
+	check(is_equal_approx(s.speed_mult, speed0 * 1.5), "enemy speed x1.5 on floor 2")
+	eq(s.shot_speed_mult, 2.0, "shot speed x2")
+	eq(s.fire_rate_mult, 2.0, "fire rate x2")
+	var wave1: int = s.floor.rooms.filter(func(r): return r.kind == "normal" and r.elite < 0 and not r.layout.waves.is_empty())[0].layout.waves[0].size()
+	check(wave1 > wave0, "bigger waves on floor 2 (%d > %d)" % [wave1, wave0])
+	eq(Tuning.reward_odds_on(1)[0][1], 0.0, "no hearts on floor 2")
+	eq(Tuning.reward_odds_on(0), Tuning.reward_odds, "floor 1 unchanged")
+	check(s.floor.rooms.all(func(r): return r.reward != "heal"), "no room on floor 2 leaves a heart")
+	eq(Tuning.stack_free, 1, "stack_free")
+	eq(Tuning.stack_damp, 0.5, "stack_damp")
+	s.set_items(s.held)
+	check(s.stack_factor == 1.0, "no weapons, no stacking loss")
 	Tuning.reset()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TMP_CFG))
 

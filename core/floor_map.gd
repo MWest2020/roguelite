@@ -450,7 +450,7 @@ func _draw_loot(rng: RandomNumberGenerator, weapons: Array, passives: Array) -> 
 						r.offer.append(it)
 			"normal":
 				var roll := rng.randf()
-				for o in Tuning.reward_odds:
+				for o in Tuning.reward_odds_on(index):
 					if roll < o[1]:
 						r.reward = o[0]
 						break

@@ -290,6 +290,11 @@ func _update_barks(dt: float) -> void:
 	var prefix := "BARK_%s_" % str(def.get("id", "")).to_upper()
 	if not def.get("boss", false) and rng.randf() < 0.3:
 		prefix = "BARK_SUPPORT_"
+		# v0.7 per-floor identity: half of those lines come from the floor's own set
+		# (BARK_FLOOR_<BAND>_n): the marketing floor talks marketing.
+		var floor_prefix := "BARK_FLOOR_%s_" % str(sim.band.get("id", "")).to_upper()
+		if pack.count_keys(floor_prefix) > 0 and rng.randf() < 0.6:
+			prefix = floor_prefix
 	var n := pack.count_keys(prefix)
 	if n > 0:
 		var k := rng.randi_range(0, n - 1)

@@ -15,7 +15,14 @@ run=${1:-$(gh run list -R "$repo" --workflow export.yml --status success --limit
 [ -n "$run" ] || { echo "no successful export run" >&2; exit 1; }
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-gh run download "$run" -R "$repo" -n roguelite-web -D "$tmp/web"
+# v0.7: when the run has no web artifact (the artifact storage was full), take the web zip the same
+# run published to its playtest release (tag runs only, so still a reviewed build).
+if ! gh run download "$run" -R "$repo" -n roguelite-web -D "$tmp/web"; then
+  tag=$(gh run view "$run" -R "$repo" --json headBranch,event -q 'select(.event == "push") | .headBranch')
+  case "$tag" in playtest-*) ;; *) echo "run $run has no web artifact and is no playtest tag" >&2; exit 1;; esac
+  gh release download "$tag" -R "$repo" -p "roguelite-$tag-web.zip" -D "$tmp"
+  mkdir -p "$tmp/web" && unzip -q "$tmp/roguelite-$tag-web.zip" -d "$tmp/web"
+fi
 test -s "$tmp/web/index.html"
 test -s "$tmp/web/index.wasm.gz"
 test -s "$tmp/web/404.html"

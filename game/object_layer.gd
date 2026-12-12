@@ -115,11 +115,12 @@ func refresh() -> void:
 				if _t(key) != null:
 					_put(_t(key), at + Vector2(0, 6))
 			"note":
-				# A whiteboard hangs on the back wall (drawn flat, under every character), a
-				# fridge stands at its foot, a sticky note lies on the floor.
+				# A whiteboard (v0.7: a poster, the rainbow logo) hangs on the back wall (drawn
+				# flat, under every character), a fridge stands at its foot, a sticky note lies on
+				# the floor.
 				var t := _t(p.note)
 				if t != null:
-					var lift := 14.0 if p.note == "whiteboard" else 0.0
+					var lift := 14.0 if p.note in ["whiteboard", "poster", "rainbow"] else 0.0
 					_notes.append([_put(t, at + Vector2(0, 4 if p.note != "postit" else 3), lift, not p.note in ["fridge", "congregation"]), p])
 			"exit":
 				if _t("lift") != null:

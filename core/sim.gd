@@ -231,6 +231,49 @@ var big_hp := 1.0
 ## The balance file's hit-point factor for this floor (Tuning.floor_hp), on bosses too.
 var floor_hp_scale := 1.0
 var speed_mult := 1.0
+## v0.7 movement items (ItemSchema.MOVEMENT_KEYS; Mark's playtest of v0.6: "rollerblades,
+## skateboards, items om sneller te worden, maar chaos, mayhem"). `move_cfg` holds the carried
+## items' movement, the largest value per key; empty means the player moves exactly as before.
+## A ram needs more speed than plain walking (the balance file's base speed, not the items'), so
+## walking into a colleague still hurts; ramming one keeps its contact off you for RAM_SAFE (a
+## boss or champion never: it does not budge, and the player bounces off).
+const RAM_MIN_SPEED := 1.15
+const RAM_COOLDOWN := 0.4
+const RAM_SAFE := 0.4
+const RAM_CHAIN_SHARE := 0.5
+const RAM_CHAIN_DEPTH := 3
+const ALARM_SECONDS := 6.0
+const ALARM_SLIDE := 0.93
+const ALARM_PANIC := 1.25
+const MAX_VELOCITY := 3.0
+var move_cfg := {}
+var player_vel := Vector2.ZERO
+var daze := 0.0
+var alarm_meter := 0.0
+var alarm_left := 0.0
+var rush_left := 0.0
+var crash_left := 0.0
+var charge_left := 0.0
+var _rush := {}
+var _charge := {}
+var _charge_dir := Vector2.RIGHT
+var _last_dir := Vector2.RIGHT
+var _rammed := {}
+## Per tick for the game: where something was rammed, the fire alarm went off, a crash ("wall": the
+## player hit a wall at speed; "rush": the deploy juice wore off).
+var ev_rams: Array = []
+## v0.7 room events (floors.json band "events": {"chance", "list": [{"id", "speed", "wave",
+## "alarm", "budget"}]}): a normal room may hold one on its first visit, drawn from its own seeded
+## generator (RngStreams.stream_seed of the code, floor and room), so no other stream moves. speed:
+## the room's colleagues walk faster; wave: more of them (the extra ones from the mirrored spots);
+## alarm: the sprinklers go off as you come in; budget: the room pays that much more.
+var room_event := {}
+var ev_event := ""
+var ev_alarm := false
+var ev_crash := ""
+## v0.7: the balance file's enemy shot speed and fire rate on this floor (Tuning).
+var shot_speed_mult := 1.0
+var fire_rate_mult := 1.0
 ## v0.4 (Mark's playtest of 5 Dec 2026: "the game is broken (overpowered after floor 5) ... during
 ## the 2nd run you one-shot every room"): the quarter of the current floor (0: the first, the
 ## office; 1: the climb towards space; 2 and up: overtime) and the enemies' damage factor (an
@@ -281,6 +324,7 @@ const SPREAD_REACH := 140.0
 const SPREAD_COOLDOWN := 0.5
 var _spread_tick := {}
 var _spread_from_tick := {}
+## The defaults of Tuning.stack_free and Tuning.stack_damp (the balance file may change them).
 const STACK_FREE := 3
 const STACK_DAMP := 0.92
 const CHILD_DAMP := 0.8
@@ -403,21 +447,36 @@ func set_items(items: Array[ItemDef]) -> void:
 	for it in items:
 		if not it.modules.is_empty():
 			weapons += 1
-	stack_factor = pow(STACK_DAMP, maxi(weapons - STACK_FREE, 0))
+	stack_factor = pow(Tuning.stack_damp, maxi(weapons - Tuning.stack_free, 0))
 	_damage = stats.get_stat("damage") * stack_factor
 	# v0.5: a band quirk may lengthen the range (thin air above the clouds).
 	_range_px = stats.get_stat("range") * (quirk("range") if floor_mode else 1.0)
 	_child_range_px = _range_px * ProjectileManager.CHILD_RANGE
 	_shot_speed_px = stats.get_stat("shotSpeed") * Tuning.shot_speed_px
 	_sync_familiars(items)
+	move_cfg = {}
+	for it in items:
+		for k in it.movement:
+			move_cfg[k] = maxf(float(move_cfg.get(k, 0.0)), float(it.movement[k]))
 	var new_max := stats.get_stat("health")
 	if old_max > 0.0 and new_max > old_max:
 		player_hp += new_max - old_max
 	player_hp = minf(player_hp, new_max)
 
 
+## v0.7: a new room starts still: no slide through the door, no charge, the alarm stays behind.
+func _reset_motion() -> void:
+	player_vel = Vector2.ZERO
+	charge_left = 0.0
+	alarm_left = 0.0
+	alarm_meter = 0.0
+	daze = 0.0
+	_rammed.clear()
+
+
 func start_room(index: int, entry_door: int = -1) -> void:
 	room_index = index
+	_reset_motion()
 	room = RoomLayout.generate(rng.layout, index, ordinary_types(), wave_sizes, room_templates)
 	proj.clear()
 	eshots.clear()
@@ -563,6 +622,13 @@ func _apply_band(index: int, cfg: Dictionary) -> void:
 	# v0.5 band quirks (floors.json `quirk`): the enemies' speed, more or fewer computers.
 	var q: Dictionary = band.get("quirk", {})
 	speed_mult *= float(q.get("speed", 1.0))
+	# v0.7: the balance file's tempo per floor (1.0 by default).
+	speed_mult *= Tuning.per_floor(Tuning.floor_speed, index)
+	shot_speed_mult = Tuning.per_floor(Tuning.floor_shot_speed, index)
+	fire_rate_mult = maxf(Tuning.per_floor(Tuning.floor_fire_rate, index), 0.01)
+	var wf := Tuning.per_floor(Tuning.floor_wave, index)
+	if wf != 1.0 and cfg.has("wave_sizes"):
+		cfg["wave_sizes"] = (cfg["wave_sizes"] as Array).map(func(n): return clampi(roundi(int(n) * wf), 1, WAVE_MAX))
 	if q.has("screens") and cfg.has("screens"):
 		var sc0: Array = cfg["screens"]
 		cfg["screens"] = [maxi(int(sc0[0]) + int(q["screens"]), 0), maxi(int(sc0[1]) + int(q["screens"]), 0)]
@@ -595,6 +661,8 @@ func enter_room(id: int, entry_door: int) -> void:
 	room_cleared_tick = -1
 	last_damage_tick = tick
 	_reset_followers()
+	_reset_motion()
+	room_event = {}
 	ev_room = true
 	_chain.clear()
 	room_usage = 0.0
@@ -651,6 +719,8 @@ func enter_room(id: int, entry_door: int) -> void:
 			np.pos = r.npc_at
 			pickups.append(np)
 	doors_open = r.cleared
+	if not r.cleared and r.kind == "normal" and r.elite < 0 and not r.congregation:
+		room_event = _draw_event(id)
 	if not r.cleared:
 		if r.kind == "boss" and floor.boss_type >= 0:
 			var nb := floor.bosses.size()
@@ -661,6 +731,8 @@ func enter_room(id: int, entry_door: int) -> void:
 					enemies.rank[e] = 2
 		elif not enemy_defs.is_empty():
 			_spawn_wave(0)
+		if room_event.get("alarm", false):
+			_fire_alarm()
 	objects_version += 1
 
 
@@ -1002,6 +1074,17 @@ func _use_card(card: bool) -> void:
 		"shield":
 			player_iframes = maxf(player_iframes, secs)
 			shield_until = tick + int(secs * TICKS_PER_SECOND)
+		"rush":
+			# v0.7 the deploy juice: fast and trigger-happy, then the crash (_move_special).
+			_rush = a
+			rush_left = secs
+			crash_left = 0.0
+		"charge":
+			# v0.7 the shopping cart: straight ahead where the player last went, ramming.
+			_charge = a
+			_charge_dir = _last_dir
+			charge_left = secs
+			daze = 0.0
 		_:
 			carded.clear()
 			for e in enemies.count:
@@ -1103,6 +1186,43 @@ func _update_pickups(use: bool) -> void:
 			ev_read = floor.room(room_id).lore
 
 
+## v0.7: the colleagues the floor still holds that count for the concierge's quest: the
+## ordinary enemies waiting in rooms not cleared yet, the bosses of an unfought boss room, and the
+## live and still-to-come ones of the room the player is in (summoned ones never count).
+func floor_colleagues_left() -> int:
+	if not floor_mode or floor == null:
+		return 0
+	var n := 0
+	for r in floor.rooms:
+		if r.id == room_id or r.cleared:
+			continue
+		if r.kind == "boss":
+			n += floor.bosses.size()
+		elif r.kind == "normal" and not r.congregation:
+			for w in r.layout.waves:
+				n += w.size()
+	if not doors_open:
+		for e in enemies.count:
+			if enemies.alive[e] != 0 and enemies.summoned[e] == 0:
+				n += 1
+		for w in range(wave + 1, room.waves.size()):
+			n += room.waves[w].size()
+	return n
+
+
+## v0.7: the quest can never outlast the floor: when what is left drops below what he still
+## asks for (an ambush room cleared, a spawn that did not fit), he settles for what is left, and on
+## a floor with nobody left the quest is done.
+func _settle_quest() -> void:
+	if quest_left <= 0:
+		return
+	var left := floor_colleagues_left()
+	if left < quest_left:
+		quest_left = left
+		if quest_left == 0:
+			ev_npc.append(["concierge", "ready", 0])
+
+
 ## v0.5: the nearest shop item, vending machine, envelope or NPC within reach, or null.
 func interactable_near() -> Pickup:
 	var best: Pickup = null
@@ -1179,8 +1299,21 @@ func _interact(p: Pickup) -> void:
 			match p.note:
 				"concierge":
 					if quest_left < 0 and not quest_rewarded:
-						quest_left = r.npc_value
-						ev_npc.append(["concierge", "quest", r.npc_value])
+						# v0.7 (Mark's playtest of v0.6: "soms vraagt hij om x aantal enemies, terwijl
+						# de floor leeg is"): the size drawn with the floor assumed every other room
+						# was still full, but he is often met late. He asks at most for what the floor
+						# still holds; on a floor with nobody left he hands the reward over at once.
+						var left := floor_colleagues_left()
+						if left <= 0:
+							quest_left = 0
+							quest_rewarded = true
+							if r.npc_item != null:
+								give_item(r.npc_item)
+							earn(int(eco.get("quest_money", 3)), p.pos, "quest")
+							ev_npc.append(["concierge", "already", r.npc_item])
+						else:
+							quest_left = mini(r.npc_value, left)
+							ev_npc.append(["concierge", "quest", quest_left])
 					elif quest_left > 0:
 						ev_npc.append(["concierge", "wait", quest_left])
 					elif not quest_rewarded:
@@ -1213,6 +1346,21 @@ func _interact(p: Pickup) -> void:
 
 ## The envelope's ambush (v0.5): one of the band's champion groups (not a calm congregation)
 ## appears around the room's middle and the doors shut until it is freed.
+## v0.7: the event of room `id` on this floor, or {} (see room_event).
+func _draw_event(id: int) -> Dictionary:
+	var ev: Dictionary = band.get("events", {})
+	var list: Array = ev.get("list", [])
+	if list.is_empty() or float(ev.get("chance", 0.0)) <= 0.0:
+		return {}
+	var g := RandomNumberGenerator.new()
+	g.seed = RngStreams.stream_seed(rng.code, "event:%d:%d" % [floor_index, id])
+	if g.randf() >= float(ev.get("chance", 0.0)):
+		return {}
+	var pick: Dictionary = list[g.randi_range(0, list.size() - 1)]
+	ev_event = str(pick.get("id", ""))
+	return pick
+
+
 func _ambush() -> void:
 	var groups: Array = band.get("elite", {}).get("groups", []).filter(func(g): return not g.has("lore"))
 	if groups.is_empty() or enemy_defs.is_empty():
@@ -1316,6 +1464,14 @@ func _spawn_wave(w: int) -> void:
 		var e := _add_enemy(t, at, elite, enemy_defs[t].get("boss", false))
 		if e >= 0 and enemy_defs[t].get("boss", false):
 			enemies.rank[e] = 1
+	# v0.7 room event "wave": more of the same, from the mirrored spots.
+	var extra := int(round(room.waves[w].size() * (float(room_event.get("wave", 1.0)) - 1.0)))
+	for k in clampi(extra, 0, room.waves[w].size()):
+		var entry: Array = room.waves[w][k]
+		var t: int = entry[0]
+		var at := room.resolve_circle(centre * 2.0 - Vector2(entry[1]), float(enemy_defs[t].get("radius", 12.0)), false)
+		if at.distance_to(player_pos) >= 120.0:
+			_add_enemy(t, at, elite, enemy_defs[t].get("boss", false))
 
 
 ## One fixed tick. `move`: stick or WASD vector (length <= 1). `aim_dir`: 0-7 (right, then
@@ -1341,6 +1497,10 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 	ev_npc.clear()
 	ev_card = false
 	ev_active = ""
+	ev_rams.clear()
+	ev_event = ""
+	ev_alarm = false
+	ev_crash = ""
 	ev_shockwave = []
 	ev_card_boss = false
 	ev_zaps.clear()
@@ -1402,9 +1562,174 @@ func _move_player(move: Vector2) -> void:
 	if move.length_squared() > 1.0:
 		move = move.normalized()
 	var speed := stats.get_stat("moveSpeed") * Tuning.move_speed_px
-	player_pos = room.resolve_circle(player_pos + move * speed * DT, PLAYER_BODY, doors_open)
+	if move.length_squared() > 0.01:
+		_last_dir = move.normalized()
+	if move_cfg.is_empty() and rush_left <= 0.0 and crash_left <= 0.0 and charge_left <= 0.0 and alarm_left <= 0.0 and daze <= 0.0:
+		# Without movement items: exactly the v0.6 movement (the seed goldens pin it).
+		player_vel = move * speed
+		player_pos = room.resolve_circle(player_pos + move * speed * DT, PLAYER_BODY, doors_open)
+	else:
+		_move_special(move, speed)
 	if doors_open:
 		exit_door = room.exited_door(player_pos)
+
+
+## v0.7 movement items: slide (inertia), bounce off walls, ram and knock enemies, break computers,
+## the fire alarm, the deploy juice's rush and crash, and the shopping-cart charge.
+func _move_special(move: Vector2, walk: float) -> void:
+	daze = maxf(daze - DT, 0.0)
+	alarm_left = maxf(alarm_left - DT, 0.0)
+	if rush_left > 0.0:
+		rush_left -= DT
+		if rush_left <= 0.0:
+			rush_left = 0.0
+			crash_left = float(_rush.get("crash", 0.0))
+			if crash_left > 0.0:
+				ev_crash = "rush"
+	elif crash_left > 0.0:
+		crash_left = maxf(crash_left - DT, 0.0)
+	var charging := charge_left > 0.0
+	var inertia := float(move_cfg.get("inertia", 0.0))
+	if alarm_left > 0.0:
+		inertia = maxf(inertia, ALARM_SLIDE)
+	var want := move * walk * tempo()
+	if charging:
+		charge_left -= DT
+		want = _charge_dir * walk * float(_charge.get("speed", 2.4))
+		inertia = 0.0
+	elif daze > 0.0:
+		want = Vector2.ZERO
+	player_vel = player_vel * inertia + want * (1.0 - inertia) if inertia > 0.0 else want
+	player_vel = player_vel.limit_length(walk * MAX_VELOCITY)
+	var fast := charging or player_vel.length() >= Tuning.move_speed_px * RAM_MIN_SPEED
+	var ram := float(move_cfg.get("ram", 0.0))
+	var knock := float(move_cfg.get("knockback", 0.0))
+	if charging:
+		ram = maxf(ram, float(_charge.get("damage", 0.0)))
+		knock = maxf(knock, float(_charge.get("knockback", 0.0)))
+	var target := player_pos + player_vel * DT
+	# Things breaking: a computer in the way of a ram bursts (and sets off its neighbours).
+	if fast and (ram > 0.0 or knock > 0.0):
+		for k in room.breakable.size():
+			if room.breakable[k] != 0 and Rect2(room.obstacles[k]).grow(PLAYER_BODY + 2.0).has_point(target):
+				_hit_obstacle(k, SCREEN_HP)
+	var res := room.resolve_circle(target, PLAYER_BODY, doors_open)
+	var push := res - target
+	if push.length_squared() > 0.01:
+		var n := push.normalized()
+		var into := -player_vel.dot(n)
+		if into > 0.0:
+			var bounce := float(move_cfg.get("bounce", 0.0))
+			player_vel += n * into * (1.0 + bounce)
+			if charging:
+				charge_left = 0.0
+				daze = maxf(daze, float(_charge.get("crash", 0.5)))
+				ev_crash = "wall"
+			elif into >= walk * 0.9 and float(move_cfg.get("wall_stun", 0.0)) > 0.0 and daze <= 0.0:
+				daze = float(move_cfg["wall_stun"])
+				ev_crash = "wall"
+	player_pos = res
+	if fast and (ram > 0.0 or knock > 0.0):
+		_ram(ram, knock, charging)
+	# The hoverboard: moving fast in a fight long enough sets off the fire alarm.
+	var alarm_after := float(move_cfg.get("alarm", 0.0))
+	if alarm_after > 0.0 and not doors_open and alarm_left <= 0.0 and player_vel.length() >= walk * 0.8:
+		alarm_meter += DT
+		if alarm_meter >= alarm_after:
+			alarm_meter = 0.0
+			_fire_alarm()
+
+
+## The player's speed factor from the deploy juice: up during the rush, down in the crash.
+func tempo() -> float:
+	if rush_left > 0.0:
+		return float(_rush.get("speed", 1.0))
+	if crash_left > 0.0:
+		return float(_rush.get("crash_mult", 1.0))
+	return 1.0
+
+
+## The fire-rate factor of the same.
+func _fire_tempo() -> float:
+	if rush_left > 0.0:
+		return float(_rush.get("fire", 1.0))
+	if crash_left > 0.0:
+		return float(_rush.get("crash_mult", 1.0))
+	return 1.0
+
+
+## Runs into every enemy within reach: `ram` x the player's damage and a push of `knock` units
+## along the player's way. An enemy knocked into others takes them along (RAM_CHAIN_DEPTH, the
+## spec's recursion cap). Bosses and champions barely move, and the player bounces off them.
+func _ram(ram: float, knock: float, charging: bool) -> void:
+	var dir := player_vel.normalized() if player_vel.length_squared() > 0.01 else _last_dir
+	for e in enemies.count:
+		if enemies.alive[e] == 0:
+			continue
+		var reach := enemies.radius[e] + PLAYER_BODY + 6.0
+		if enemies.pos[e].distance_squared_to(player_pos) > reach * reach:
+			continue
+		var id: int = enemies.id[e]
+		if tick - int(_rammed.get(id, -100000)) < int(RAM_COOLDOWN * TICKS_PER_SECOND):
+			continue
+		_rammed[id] = tick
+		ev_rams.append(enemies.pos[e])
+		var big: bool = enemies.rank[e] > 0 or enemy_defs[enemies.type[e]].get("boss", false)
+		if ram > 0.0:
+			damage_enemy(e, _damage * ram, 0)
+		if enemies.alive[e] != 0 and knock > 0.0 and (charging or not big):
+			_knock(e, dir, knock, 0)
+		if big and not charging:
+			# A boss does not budge: the player bounces off, and still gets hurt by it
+			# (_just_rammed never shields from a boss or champion outside a charge).
+			player_vel = -player_vel * 0.6
+	grid_dirty = true
+
+
+func _knock(e: int, dir: Vector2, dist: float, depth: int) -> void:
+	var big: bool = enemies.rank[e] > 0 or enemy_defs[enemies.type[e]].get("boss", false)
+	var d := dist * (0.2 if big else 1.0)
+	var from: Vector2 = enemies.pos[e]
+	enemies.pos[e] = room.resolve_circle(from + dir * d, enemies.radius[e], false)
+	enemies.stun[e] = maxf(enemies.stun[e], 0.3)
+	if depth >= RAM_CHAIN_DEPTH or d < 16.0:
+		return
+	var to: Vector2 = enemies.pos[e]
+	for o in enemies.count:
+		if o == e or enemies.alive[o] == 0:
+			continue
+		var p: Vector2 = enemies.pos[o]
+		if Geometry2D.get_closest_point_to_segment(p, from, to).distance_to(p) > enemies.radius[o] + enemies.radius[e]:
+			continue
+		var id: int = enemies.id[o]
+		if int(_rammed.get(id, -100000)) == tick:
+			continue
+		_rammed[id] = tick
+		ev_rams.append(p)
+		damage_enemy(o, _damage * RAM_CHAIN_SHARE, 0)
+		if enemies.alive[o] != 0:
+			var away := (p - from).normalized() if p.distance_squared_to(from) > 0.01 else dir
+			_knock(o, (away + dir).normalized(), d * 0.6, depth + 1)
+
+
+## The fire alarm: the sprinklers wet every enemy in the room (wet + shock, anyone?), they panic
+## (faster, ALARM_PANIC) and the floor turns slippery (ALARM_SLIDE) for ALARM_SECONDS.
+func _fire_alarm() -> void:
+	alarm_left = ALARM_SECONDS
+	ev_alarm = true
+	var wet := statuses.index_of("wet")
+	if wet < 0:
+		return
+	for e in enemies.count:
+		if enemies.alive[e] != 0:
+			apply_status(e, wet, ALARM_SECONDS, ProjectileManager.MAX_DEPTH, false)
+
+
+## Whether enemy slot `e` was rammed a moment ago (its contact does not hurt then: you ran it over).
+func _just_rammed(e: int) -> bool:
+	if _rammed.is_empty() or enemies.rank[e] > 0 or enemy_defs[enemies.type[e]].get("boss", false):
+		return false
+	return tick - int(_rammed.get(enemies.id[e], -100000)) < int(RAM_SAFE * TICKS_PER_SECOND)
 
 
 func _fire() -> void:
@@ -1427,7 +1752,7 @@ func _fire() -> void:
 		spawn_projectile(player_pos + s.dir * 6.0, s.dir, dmg * s.dmg, 0, -1)
 	ev_fired = volley.size()
 	# At most one volley per tick: a fire rate above 60/s must not bank an ever-growing debt.
-	fire_cd = maxf(fire_cd + 1.0 / stats.get_stat("fireRate"), -DT)
+	fire_cd = maxf(fire_cd + 1.0 / (stats.get_stat("fireRate") * _fire_tempo()), -DT)
 
 
 ## A new projectile at `dep`; runs the spawn modules (shape and counters). -1 when it merged
@@ -1706,7 +2031,7 @@ func _update_enemies() -> void:
 			else:
 				# Towards the player around the furniture (straight when the way is clear).
 				dir = room.steer(p, player_pos, enemies.radius[e])
-			var v := dir * enemies.speed[e] * speed_mult * DT
+			var v := dir * enemies.speed[e] * speed_mult * (ALARM_PANIC if alarm_left > 0.0 else 1.0) * float(room_event.get("speed", 1.0)) * DT
 			enemies.pos[e] = room.resolve_circle(p + v, enemies.radius[e], false)
 		if charmed or afraid:
 			continue
@@ -1722,12 +2047,12 @@ func _update_enemies() -> void:
 				var slot := a * EnemyPool.MAX + e
 				enemies.shot_cd[slot] -= DT
 				if enemies.shot_cd[slot] <= 0.0:
-					enemies.shot_cd[slot] += float(shot.get("interval", 2.0))
+					enemies.shot_cd[slot] += float(shot.get("interval", 2.0)) / fire_rate_mult
 					if shot.get("kind", "shot") == "summon":
 						_summon(e, shot)
 					else:
 						_enemy_fire(e, shot, to_player)
-		if dist < enemies.radius[e] + PLAYER_CONTACT:
+		if dist < enemies.radius[e] + PLAYER_CONTACT and charge_left <= 0.0 and not _just_rammed(e):
 			_hurt_player(float(def.get("contactDamage", 1.0)) * damage_mult, enemies.type[e])
 	_separate_enemies()
 	_process_kills()
@@ -1805,7 +2130,7 @@ func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2) -> void:
 	var spread := deg_to_rad(float(shot.get("spread", 0.0)))
 	var jitter := deg_to_rad(rng.combat.randf_range(-4.0, 4.0))
 	var base := to_player.angle() + jitter
-	var speed := float(shot.get("speed", 90.0))
+	var speed := float(shot.get("speed", 90.0)) * shot_speed_mult
 	var shape := EnemyShotPool.shape_index(shot.get("shape", "circle"))
 	for k in n:
 		var a := base if n == 1 else base + (k / float(n - 1) - 0.5) * spread
@@ -2046,9 +2371,10 @@ func _update_room() -> void:
 				pay += int(eco.get("boss", 0) * quirk("budget"))
 			elif r.elite >= 0:
 				pay += int(eco.get("champion", 0) * quirk("budget"))
-			earn(pay, player_pos, "room")
+			earn(int(pay * float(room_event.get("budget", 1.0))), player_pos, "room")
 		r.cleared = true
 		_reward()
+		_settle_quest()
 	_charge_active(1, 0)
 
 
@@ -2064,6 +2390,8 @@ func check_invariants() -> String:
 		return "%d damage values were NaN or infinite" % nonfinite_damage
 	if not (is_finite(player_pos.x) and is_finite(player_pos.y)):
 		return "player position is not finite"
+	if not (is_finite(player_vel.x) and is_finite(player_vel.y)):
+		return "player velocity is not finite"
 	if proj.count > ProjectileManager.MAX_ACTIVE:
 		return "%d projectiles, above the cap" % proj.count
 	var bounds := Rect2(RoomLayout.SCREEN).grow(64.0)

@@ -62,7 +62,10 @@ jobs:
       - name: keep the test log
         if: always()
         uses: actions/upload-artifact@v4
+        # v0.7: a full artifact storage must not turn a green test run red.
+        continue-on-error: true
         with:
           name: test-log
           path: test.log
           if-no-files-found: ignore
+          retention-days: 14

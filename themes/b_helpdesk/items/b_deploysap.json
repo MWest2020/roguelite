@@ -1,0 +1,31 @@
+{
+  "id": "b_deploysap",
+  "theme": "B",
+  "name": "ITEM_B_DEPLOYSAP_NAME",
+  "flavor": "ITEM_B_DEPLOYSAP_FLAVOR",
+  "type": "active",
+  "quality": 2,
+  "pools": [
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "active",
+    "movement",
+    "chaos"
+  ],
+  "active": {
+    "effect": "rush",
+    "seconds": 6.0,
+    "speed": 1.5,
+    "fire": 1.8,
+    "crash": 4.0,
+    "crash_mult": 0.5,
+    "charges": 1,
+    "rooms": 2
+  },
+  "visual": {
+    "sprite": "props/icon-deploysap.png"
+  },
+  "unlock": "default"
+}

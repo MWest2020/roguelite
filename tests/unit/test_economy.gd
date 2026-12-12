@@ -190,6 +190,79 @@ func test_concierge_quest_and_holdout_trade() -> void:
 	check(trade, "a holdout in 40 seeds")
 
 
+## v0.7 regression (Mark's playtest of v0.6: "Janitor is broken. soms vraagt hij om x aantal
+## enemies, terwijl de floor leeg is"): met after the rest of the floor is cleared, the concierge
+## asked for the 8-14 colleagues drawn with the floor although only the boss was left. Now he asks
+## at most for what is left, hands the reward over at once on an empty floor, and a running quest
+## settles when the floor runs out.
+func test_concierge_never_asks_more_than_the_floor_holds() -> void:
+	var late := 0
+	var empty := 0
+	for k in 60:
+		var s := FLOOR.floor_sim(RngStreams.code_from_entropy(9800 + k))
+		var c := -1
+		for r in s.floor.rooms:
+			if r.npc == "concierge":
+				c = r.id
+		if c < 0:
+			continue
+		# Every other fight on the floor is done; on odd seeds the boss too.
+		for r in s.floor.rooms:
+			if r.id != c and (r.kind != "boss" or k % 2 == 1):
+				r.cleared = true
+		s.enter_room(c, -1)
+		s.enemies.clear()
+		s.step(Vector2.ZERO, -1, false)
+		s.step(Vector2.ZERO, -1, false)
+		if not check(s.room_clear(), "seed %d: the concierge's room is clear" % k):
+			continue
+		var left := s.floor_colleagues_left()
+		eq(left, s.floor.bosses.size() if k % 2 == 0 else 0, "seed %d: only the boss is left, or nobody" % k)
+		var npc = s.pickups.filter(func(p): return p.kind == "npc" and p.note == "concierge")[0]
+		s.player_pos = s.room.resolve_circle(npc.pos + Vector2(0, 24), CoreSim.PLAYER_BODY, true)
+		if s.interactable_near() != npc:
+			continue
+		var before := s.budget
+		s.step(Vector2.ZERO, -1, true)
+		if not check(not s.ev_npc.is_empty(), "seed %d: he answers" % k):
+			continue
+		check(s.quest_left <= left, "seed %d: asks %d with %d left" % [k, s.quest_left, left])
+		if left == 0:
+			eq(s.ev_npc[0][1], "already", "seed %d: nobody left, so the reward at once" % k)
+			check(s.quest_rewarded and s.budget > before, "seed %d: paid" % k)
+			empty += 1
+		else:
+			eq(s.ev_npc[0][1], "quest", "seed %d: a quest the floor can still fill" % k)
+			eq(s.quest_left, mini(s.floor.room(c).npc_value, left), "seed %d: its size" % k)
+			late += 1
+	check(late >= 3 and empty >= 3, "late and empty-floor concierges in 60 seeds (%d, %d)" % [late, empty])
+
+
+func test_concierge_quest_settles_when_the_floor_runs_out() -> void:
+	for k in 60:
+		var s := FLOOR.floor_sim(RngStreams.code_from_entropy(9900 + k))
+		var normal := -1
+		for r in s.floor.rooms:
+			if r.kind == "normal" and r.elite < 0 and not r.congregation and not r.layout.waves.is_empty():
+				normal = r.id
+		if normal < 0:
+			continue
+		# A quest of 9 running, and this room is the floor's last fight.
+		s.quest_left = 9
+		for r in s.floor.rooms:
+			if r.id != normal:
+				r.cleared = true
+		s.enter_room(normal, -1)
+		eq(s.floor_colleagues_left(), s.enemies.alive_count(), "the room's colleagues are all that is left")
+		s.enemies.clear()
+		s.step(Vector2.ZERO, -1, false)
+		s.step(Vector2.ZERO, -1, false)
+		check(s.room_clear(), "the last room is clear")
+		eq(s.quest_left, 0, "the quest is done with the floor")
+		return
+	fail("no plain normal room in 60 seeds")
+
+
 func _with_active(id: String) -> CoreSim:
 	var s := FLOOR.floor_sim("ACTIVE01", [id])
 	return s

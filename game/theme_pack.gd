@@ -56,14 +56,19 @@ func _load_strings() -> void:
 		string_keys = StringTables.install(dir + rel)
 
 
-## Reads the text, the enemies and the balance file again (the reload key of a debug build,
-## docs/how-to/tweak-and-run.md). Items, rooms and art stay as they are; floors.json and
+## Reads the text, the enemies, the items and the balance file again (the reload key of a debug
+## build, docs/how-to/tweak-and-run.md). Rooms and art stay as they are; floors.json and
 ## levels.json are read at every new run anyway.
 func reload_tweaks() -> void:
 	errors.clear()
 	if meta.has("strings"):
 		_load_strings()
 	_load_enemies()
+	# v0.7: the balance file tunes items too ([item.<id>]), so they are read again.
+	if meta.has("items"):
+		item_dicts.clear()
+		items.clear()
+		_load_items()
 
 
 func _load_enemies() -> void:
@@ -141,7 +146,11 @@ func _load_items() -> void:
 			continue
 		item_dicts.append(d)
 	errors.append_array(ItemSchema.validate_all(item_dicts, schema_context()))
-	for d in item_dicts:
+	# v0.7: the balance file's [item.<id>] numbers on top of the item files (copies: item_dicts
+	# stay as the files say).
+	var tuned: Array = item_dicts.map(func(d): return d.duplicate(true) if d is Dictionary else d)
+	balance.apply_items(tuned)
+	for d in tuned:
 		if d is Dictionary and ItemSchema.validate(d, schema_context()).is_empty():
 			items.append(ItemDef.from_dict(d))
 

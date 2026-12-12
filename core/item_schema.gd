@@ -12,8 +12,19 @@ const RENDER_MODES: Array[String] = ["bullet", "laser", "wave", "boomerang", "or
 const ORIENTS: Array[String] = ["velocity", "spin", "tumble", "fixed"]
 const TOP_KEYS: Array[String] = [
 	"id", "theme", "name", "flavor", "type", "quality", "pools", "tags", "stats", "modules", "visual", "unlock",
-	"active", "familiar",
+	"active", "familiar", "movement",
 ]
+## v0.7 movement items (Mark's playtest of v0.6: "rollerblades, skateboards, items om sneller te
+## worden, maar chaos, mayhem"): how a carried item changes the player's movement. Several items
+## combine by the largest value per key. [key, min, max]:
+## inertia: the share of last tick's velocity kept (0: as before, 0.95: a long slide);
+## bounce: how much speed a wall gives back (0: slide along it, 1: a full bounce);
+## ram: damage (x the player's damage) to an enemy run into at speed; knockback: how far it flies
+## (and the chain: whoever it slams into flies on); wall_stun: seconds dazed after hitting a wall
+## at speed; alarm: seconds of moving at speed in a fight that set off the fire alarm (sprinklers:
+## every enemy wet and in a panic, the floor slippery).
+const MOVEMENT_KEYS := [["inertia", 0.0, 0.98], ["bounce", 0.0, 1.0], ["ram", 0.0, 50.0],
+	["knockback", 0.0, 400.0], ["wall_stun", 0.0, 3.0], ["alarm", 0.0, 120.0]]
 ## v0.3 start familiars: how a familiar item behaves. guard: orbits the player, stops enemy shots
 ## and zaps the nearest intruder; shooter: follows the player and throws the player's shots.
 ## v0.3: orbit (circles close and bumps enemies it touches), aura (puts a status on the enemies
@@ -27,8 +38,12 @@ const FAMILIAR_KINDS: Array[String] = ["guard", "shooter", "orbit", "aura"]
 ## shield (the player cannot be hurt for `seconds`). How a charge comes back: `rooms` (one per that
 ## many cleared rooms, default 1), `kills` (one per that many freed colleagues) or `per_floor`
 ## (all charges back on a new floor, none from rooms: the one you save for the boss).
-const ACTIVE_EFFECTS: Array[String] = ["freeze_enemies", "shockwave", "nuke", "heal", "charm", "shield"]
-const ACTIVE_KEYS: Array[String] = ["effect", "seconds", "charges", "rooms", "kills", "per_floor", "damage", "radius", "share", "boss_share", "heal"]
+## v0.7: rush (`seconds` of moveSpeed x `speed` and fire rate x `fire`, then `crash` seconds at
+## x `crash_mult`), charge (`seconds` straight ahead at `speed` x the walking speed, ramming for
+## `damage` x the player's damage and `knockback`; a wall ends it with `crash` seconds dazed).
+const ACTIVE_EFFECTS: Array[String] = ["freeze_enemies", "shockwave", "nuke", "heal", "charm", "shield", "rush", "charge"]
+const ACTIVE_KEYS: Array[String] = ["effect", "seconds", "charges", "rooms", "kills", "per_floor", "damage", "radius", "share", "boss_share", "heal",
+	"speed", "fire", "crash", "crash_mult", "knockback"]
 const REQUIRED: Array[String] = ["id", "theme", "name", "flavor", "type", "quality", "pools", "tags"]
 ## v0.3 `wear`: a key of the theme's wearables (theme.json "wear"): the player wears it while the
 ## item is carried (Mark: "Changes in appearance on the main character").
@@ -104,6 +119,8 @@ static func validate(d, ctx: Dictionary = {}) -> Array[String]:
 		_check_active(d["active"], d.get("type", ""), where, e)
 	if d.has("familiar"):
 		_check_familiar(d["familiar"], d.get("type", ""), where, ctx, e)
+	if d.has("movement"):
+		_check_movement(d["movement"], where, e)
 	return e
 
 
@@ -198,9 +215,13 @@ static func _check_active(a, type: String, where: String, e: Array[String]) -> v
 			e.append("%s: active.%s must be a whole number 1-60" % [where, k])
 	if a.has("per_floor") and not a["per_floor"] is bool:
 		e.append("%s: active.per_floor must be true or false" % where)
-	for k in ["damage", "radius", "share", "boss_share", "heal"]:
+	for k in ["damage", "radius", "share", "boss_share", "heal", "knockback"]:
 		if a.has(k) and (not _is_number(a[k]) or is_nan(float(a[k])) or float(a[k]) < 0.0 or float(a[k]) > 1000.0):
 			e.append("%s: active.%s must be a number 0-1000" % [where, k])
+	# v0.7 rush and charge: speeds and the crash, in sane ranges (a charge at 5x is a teleport).
+	for k in [["speed", 0.1, 4.0], ["fire", 0.1, 4.0], ["crash", 0.0, 10.0], ["crash_mult", 0.1, 1.0]]:
+		if a.has(k[0]) and (not _is_number(a[k[0]]) or is_nan(float(a[k[0]])) or float(a[k[0]]) < k[1] or float(a[k[0]]) > k[2]):
+			e.append("%s: active.%s must be a number %s-%s" % [where, k[0], str(k[1]), str(k[2])])
 	if a.get("effect", "") not in ACTIVE_EFFECTS:
 		e.append("%s: active.effect must be one of %s" % [where, ACTIVE_EFFECTS])
 	var secs = a.get("seconds", null)
@@ -209,6 +230,20 @@ static func _check_active(a, type: String, where: String, e: Array[String]) -> v
 	var charges = a.get("charges", null)
 	if not _is_int(charges) or int(charges) < 1 or int(charges) > 12:
 		e.append("%s: active.charges must be a whole number 1-12" % where)
+
+
+static func _check_movement(m, where: String, e: Array[String]) -> void:
+	if not m is Dictionary or m.is_empty():
+		e.append("%s: movement must be a non-empty object" % where)
+		return
+	var known := {}
+	for k in MOVEMENT_KEYS:
+		known[k[0]] = k
+	for k in m:
+		if not known.has(k):
+			e.append("%s: movement has unknown key \"%s\"" % [where, k])
+		elif not _is_number(m[k]) or float(m[k]) < known[k][1] or float(m[k]) > known[k][2]:
+			e.append("%s: movement.%s must be a number %s-%s" % [where, k, str(known[k][1]), str(known[k][2])])
 
 
 static func _check_familiar(f, type: String, where: String, ctx: Dictionary, e: Array[String]) -> void:

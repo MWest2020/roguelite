@@ -90,6 +90,12 @@
    false
   ],
   [
+   "poster",
+   "POSTER_<BAND>_",
+   0.4,
+   true
+  ],
+  [
    "egg",
    "NOTE_EGG_",
    0.05,
@@ -186,7 +192,24 @@
    "quirk": {
     "speed": 1.08
    },
-   "speech": 0
+   "speech": 0,
+   "events": {
+    "chance": 0.3,
+    "list": [
+     {
+      "id": "OPEN_HOTDESK",
+      "wave": 1.5
+     },
+     {
+      "id": "OPEN_STANDUP",
+      "speed": 1.3
+     },
+     {
+      "id": "OPEN_FIREDRILL",
+      "alarm": true
+     }
+    ]
+   }
   },
   {
    "id": "hr",
@@ -258,7 +281,25 @@
    "quirk": {
     "heal_drop": 0.04
    },
-   "speech": 0
+   "speech": 0,
+   "events": {
+    "chance": 0.3,
+    "list": [
+     {
+      "id": "HR_TEAMBUILDING",
+      "wave": 1.5
+     },
+     {
+      "id": "HR_REORG",
+      "speed": 1.3,
+      "budget": 2.0
+     },
+     {
+      "id": "HR_WELLBEING",
+      "speed": 1.25
+     }
+    ]
+   }
   },
   {
    "id": "marketing",
@@ -348,7 +389,56 @@
    "quirk": {
     "vending": 2.0
    },
-   "speech": 0
+   "speech": 0,
+   "events": {
+    "chance": 0.3,
+    "list": [
+     {
+      "id": "MKT_LIVESTREAM",
+      "speed": 1.3
+     },
+     {
+      "id": "MKT_LAUNCH",
+      "wave": 1.5
+     },
+     {
+      "id": "MKT_AWARENESS",
+      "budget": 2.0,
+      "wave": 1.25
+     },
+     {
+      "id": "MKT_ENGAGEMENT",
+      "speed": 1.2,
+      "wave": 1.3
+     }
+    ]
+   },
+   "notes": [
+    [
+     "whiteboard",
+     "NOTE_WHITEBOARD_",
+     0.35,
+     true
+    ],
+    [
+     "fridge",
+     "NOTE_FRIDGE_",
+     0.12,
+     true
+    ],
+    [
+     "postit",
+     "NOTE_POSTIT_",
+     0.3,
+     false
+    ],
+    [
+     "rainbow",
+     "NOTE_RAINBOW_",
+     0.5,
+     true
+    ]
+   ]
   },
   {
    "id": "service",
@@ -445,7 +535,20 @@
    "quirk": {
     "speed": 0.92
    },
-   "speech": 1
+   "speech": 1,
+   "events": {
+    "chance": 0.3,
+    "list": [
+     {
+      "id": "SVC_QUEUE",
+      "wave": 1.6
+     },
+     {
+      "id": "SVC_ESCALATION",
+      "speed": 1.3
+     }
+    ]
+   }
   },
   {
    "id": "server",
@@ -533,7 +636,21 @@
    "quirk": {
     "screen_hp": 0.6
    },
-   "speech": 1
+   "speech": 1,
+   "events": {
+    "chance": 0.3,
+    "list": [
+     {
+      "id": "SRV_OVERHEAT",
+      "alarm": true
+     },
+     {
+      "id": "SRV_FRIDAY",
+      "speed": 1.3,
+      "wave": 1.3
+     }
+    ]
+   }
   },
   {
    "id": "board",
@@ -617,7 +734,21 @@
    "quirk": {
     "budget": 1.5
    },
-   "speech": 1
+   "speech": 1,
+   "events": {
+    "chance": 0.3,
+    "list": [
+     {
+      "id": "BRD_ALLHANDS",
+      "wave": 1.5
+     },
+     {
+      "id": "BRD_BONUS",
+      "budget": 2.5,
+      "speed": 1.2
+     }
+    ]
+   }
   },
   {
    "id": "cloud",
@@ -697,7 +828,20 @@
    "quirk": {
     "screens": 2
    },
-   "speech": 1
+   "speech": 1,
+   "events": {
+    "chance": 0.3,
+    "list": [
+     {
+      "id": "CLD_OUTAGE",
+      "alarm": true
+     },
+     {
+      "id": "CLD_AUTOSCALE",
+      "wave": 1.6
+     }
+    ]
+   }
   },
   {
    "id": "upper",
@@ -791,7 +935,16 @@
    "quirk": {
     "range": 1.15
    },
-   "speech": 2
+   "speech": 2,
+   "events": {
+    "chance": 0.3,
+    "list": [
+     {
+      "id": "UPR_OFFSITE",
+      "wave": 1.5
+     }
+    ]
+   }
   },
   {
    "id": "roof",
@@ -886,7 +1039,16 @@
    },
    "quirk": {},
    "speech": 2,
-   "drift": 0.2
+   "drift": 0.2,
+   "events": {
+    "chance": 0.3,
+    "list": [
+     {
+      "id": "ROF_STORM",
+      "alarm": true
+     }
+    ]
+   }
   },
   {
    "id": "strato",
@@ -994,7 +1156,16 @@
     ]
    },
    "quirk": {},
-   "speech": 2
+   "speech": 2,
+   "events": {
+    "chance": 0.3,
+    "list": [
+     {
+      "id": "STR_TURBULENCE",
+      "speed": 1.3
+     }
+    ]
+   }
   },
   {
    "id": "orbit",
@@ -1098,7 +1269,16 @@
     ]
    },
    "quirk": {},
-   "speech": 3
+   "speech": 3,
+   "events": {
+    "chance": 0.3,
+    "list": [
+     {
+      "id": "ORB_DOCKING",
+      "wave": 1.5
+     }
+    ]
+   }
   },
   {
    "id": "deep",
@@ -1187,7 +1367,17 @@
     "screens": -1,
     "budget": 1.3
    },
-   "speech": 3
+   "speech": 3,
+   "events": {
+    "chance": 0.3,
+    "list": [
+     {
+      "id": "DEP_SIGNAL",
+      "speed": 1.25,
+      "wave": 1.25
+     }
+    ]
+   }
   },
   {
    "id": "conclave",
@@ -1297,7 +1487,17 @@
    "quirk": {
     "elite": 1.5
    },
-   "speech": 3
+   "speech": 3,
+   "events": {
+    "chance": 0.3,
+    "list": [
+     {
+      "id": "CON_RITUAL",
+      "speed": 1.25,
+      "wave": 1.3
+     }
+    ]
+   }
   }
  ],
  "computers": [
@@ -1324,5 +1524,6 @@
    "weight": 1.3,
    "note": "browser"
   }
- ]
+ ],
+ "_doc_v07": "v0.7 (Mark's playtest of v0.6: 'Floors moeten meer leven'): extra_notes gains a poster per floor (POSTER_<BAND>_n); Marketing & Socials hangs the half-repainted rainbow logo (NOTE_RAINBOW_n); a band's `events` give a normal room on its first visit, with `chance`, one event from `list` (CoreSim.room_event: speed, wave, alarm, budget; its card is EVENT_<ID>_NAME and _SUB). The Helpdesk has none: floor 1 stays as it was."
 }
