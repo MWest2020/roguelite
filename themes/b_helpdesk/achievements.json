@@ -1122,24 +1122,13 @@
    "jury": 4
   },
   {
-   "id": "h_w3_cheaper_than_human",
-   "category": "grind",
-   "name": "ACH_H_W3_CHEAPER_THAN_HUMAN_NAME",
-   "desc": "ACH_H_W3_CHEAPER_THAN_HUMAN_DESC",
-   "flavor": "ACH_H_W3_CHEAPER_THAN_HUMAN_FLAVOR",
-   "counter": "invoice_best",
-   "goal": 10000,
-   "provisional": true,
-   "jury": 4
-  },
-  {
    "id": "h_w3_hallucination_surcharge",
    "category": "grind",
    "name": "ACH_H_W3_HALLUCINATION_SURCHARGE_NAME",
    "desc": "ACH_H_W3_HALLUCINATION_SURCHARGE_DESC",
    "flavor": "ACH_H_W3_HALLUCINATION_SURCHARGE_FLAVOR",
    "counter": "invoice_best",
-   "goal": 100000,
+   "goal": 100,
    "provisional": true,
    "jury": 5
   },

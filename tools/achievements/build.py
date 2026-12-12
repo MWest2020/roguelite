@@ -91,7 +91,7 @@ TIERS = [
     ("rooms_cleared", "grind", [10, 100, 500, 1000, 2500, 5000]),
     ("rooms_clean", "grind", [10, 50, 100, 250, 500]),
     ("level_best", "grind", [5, 10, 15, 20, 25, 30]),
-    ("invoice_best", "grind", [50, 100, 250, 500, 1000]),
+    ("invoice_best", "grind", [10, 25, 50, 100, 250]),
     ("items_one_run", "grind", [10, 15, 20, 25, 30]),
     ("weapons_one_run", "grind", [5, 8, 12]),
     ("quarters_done", "floor", [5, 10, 25]),

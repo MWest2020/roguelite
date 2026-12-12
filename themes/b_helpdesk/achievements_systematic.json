@@ -5326,6 +5326,34 @@
    ]
   },
   {
+   "id": "invoice_best_10",
+   "category": "grind",
+   "name": "ACH_T_INVOICE_BEST",
+   "desc": "ACH_D_INVOICE_BEST",
+   "counter": "invoice_best",
+   "goal": 10,
+   "name_args": [
+    10
+   ],
+   "desc_args": [
+    10
+   ]
+  },
+  {
+   "id": "invoice_best_25",
+   "category": "grind",
+   "name": "ACH_T_INVOICE_BEST",
+   "desc": "ACH_D_INVOICE_BEST",
+   "counter": "invoice_best",
+   "goal": 25,
+   "name_args": [
+    25
+   ],
+   "desc_args": [
+    25
+   ]
+  },
+  {
    "id": "invoice_best_50",
    "category": "grind",
    "name": "ACH_T_INVOICE_BEST",
@@ -5365,34 +5393,6 @@
    ],
    "desc_args": [
     250
-   ]
-  },
-  {
-   "id": "invoice_best_500",
-   "category": "grind",
-   "name": "ACH_T_INVOICE_BEST",
-   "desc": "ACH_D_INVOICE_BEST",
-   "counter": "invoice_best",
-   "goal": 500,
-   "name_args": [
-    500
-   ],
-   "desc_args": [
-    500
-   ]
-  },
-  {
-   "id": "invoice_best_1000",
-   "category": "grind",
-   "name": "ACH_T_INVOICE_BEST",
-   "desc": "ACH_D_INVOICE_BEST",
-   "counter": "invoice_best",
-   "goal": 1000,
-   "name_args": [
-    1000
-   ],
-   "desc_args": [
-    1000
    ]
   },
   {

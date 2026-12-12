@@ -8,7 +8,7 @@ The loud layer of Mark's humour sheet (section D: about 150 headline achievement
 | Round 2 (rewrites) | 69 | 1 | 30 | 38 | 0 | 0 |
 | **All** | **311** | **9** | **127** | **166** | **9** | **0** |
 
-**119 green entries scored 4 or 5 and are in the game**, marked provisional (`"provisional": true` in `themes/b_helpdesk/achievements.json`, "(concept)" on the achievements page) until Mark's tof/niet on the humour bible. Orange entries never go into the game; they are in [humour-orange-v0.8.md](humour-orange-v0.8.md). All of them give a certificate for now (no new items or art).
+**119 green entries scored 4 or 5; 118 are in the game** (one, *Cheaper Than a Human*, was left out because its joke needs an AI bill of €10,000 and a run bills about €100), marked provisional (`"provisional": true` in `themes/b_helpdesk/achievements.json`, "(concept)" on the achievements page) until Mark's tof/niet on the humour bible. Orange entries never go into the game; they are in [humour-orange-v0.8.md](humour-orange-v0.8.md). All of them give a certificate for now (no new items or art).
 
 | # | Id | Category | Name (NL / EN) | Condition | Flavor (EN) | Jury |
 |---|---|---|---|---|---|---|
@@ -79,11 +79,10 @@ The loud layer of Mark's humour sheet (section D: about 150 headline achievement
 | H65 | `h_untouchable` | floor | Onaantastbaar / Untouchable | Finish leadership's floor without taking a hit. | Unscathed by leadership. Usually only leadership manages that. | 4 |
 | H66 | `h_uptime_100` | floor | 100 % uptime / 100 % Uptime | Finish the server room without taking a hit. | Rack 7 sends an alert: 'suspiciously few incidents'. | 4 |
 | H67 | `h_w3_final_form` | grind | Final form: servicedesk / Final Form: Service Desk | Free 10,000 colleagues in total. | Your hair is gold. Your contract is still temporary. | 5 |
-| H68 | `h_w3_hallucination_surcharge` | grind | Hallucinatietoeslag / Hallucination Surcharge | Push the AI invoice to €100,000 in one run. | Line 4417: made-up sources, three of them, at €12 each. | 5 |
+| H68 | `h_w3_hallucination_surcharge` | grind | Hallucinatietoeslag / Hallucination Surcharge | Push the AI invoice to €100 in one run. | Line 4417: made-up sources, three of them, at €12 each. | 5 |
 | H69 | `h_w3_pip` | grind | Persoonlijk ontwikkelplan / Performance Improvement Plan | Get a development plan 5 times. | Goal 1 of plan 5: finish plan 4. | 5 |
 | H70 | `h_w3_rsi_no_jutsu` | grind | RSI no Jutsu / RSI no Jutsu | Fire 100,000 shots. | Occupational health is ordering an ergonomic mouse. In six weeks. | 4 |
 | H71 | `h_w3_december_pot` | grind | Potje voor december / Use-It-or-Lose-It Budget | Earn €50,000 budget in total. | Must be spent by 31 December. Someone orders forty standing desks. | 4 |
-| H72 | `h_w3_cheaper_than_human` | grind | Goedkoper dan een mens / Cheaper Than a Human | Push the AI invoice to €10,000 in one run. | Three times your salary. The board calls it efficiency. | 4 |
 | H73 | `h_w3_dark_mode` | grind | Dark mode / Dark Mode | Shatter 250 monitors in total. | Everyone wanted dark mode. Now the whole floor has it. | 4 |
 | H74 | `h_w3_this_is_my_arc` | grind | Dit is mijn arc / This Is My Arc | Start 500 runs. | Episode 500. Still in the filler arc. | 4 |
 | H75 | `h_w3_rasen_gantt` | grind | RASEN-GANTT! / RASEN-GANTT! | Free 8 colleagues within one second. | Eight tasks marked green at once. Nobody checks. | 4 |
