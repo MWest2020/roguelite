@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/helpdesk.ogg-08b39ed44c52bdd52ca7cb169eecf01d
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0

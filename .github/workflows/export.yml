@@ -98,6 +98,14 @@ jobs:
           # --bot: the bot plays (a human run waits for the first input and would not step).
           timeout 120 ./build/linux/roguelite.x86_64 --headless --quit-after 300 -- --bot --god 2>&1 | tee smoke.log
           ! grep -E 'SCRIPT ERROR|theme data:|not found' smoke.log
+      - name: probe the Web build's music (v0.8.1; audible after one click, tools/export/web-audio-probe.cjs)
+        run: |
+          set -euo pipefail
+          npm install --silent --no-save --prefix "$RUNNER_TEMP/pw" playwright-core@1.63.0
+          (cd build/web && python3 -m http.server 8060 --bind 127.0.0.1 > /dev/null 2>&1 &)
+          sleep 1
+          chrome=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" timeout 240 node tools/export/web-audio-probe.cjs http://127.0.0.1:8060/ --chrome="$chrome"
       - name: name the builds
         run: |
           if [ "${GITHUB_REF_TYPE}" = tag ]; then label="${GITHUB_REF_NAME}"; else label="$(git rev-parse --short HEAD)"; fi

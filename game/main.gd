@@ -538,7 +538,7 @@ func _physics_process(_delta: float) -> void:
 			_hud.menu_page += 1
 		else:
 			set_menu_open(false)
-	if _started and _music != null:
+	if _music != null and _music.live:
 		_music.follow(sim, _delta)
 	if not _started or _options_open or _menu_open:
 		_render(false)
@@ -989,6 +989,15 @@ func _count_progress() -> void:
 	if not got.is_empty() or sim.room_cleared_tick == sim.tick or sim.ev_floor or dying or sim.ev_read >= 0 \
 			or not sim.ev_opened.is_empty() or not sim.ev_pickups.is_empty():
 		progress.save()
+
+
+## v0.8.1: the first key, click, tap or button starts the music, on the first screen too and
+## also when it only opens the options; the event itself goes on to _unhandled_input. On the web
+## the browser lets sound out only after a key, click or tap (a gamepad button does not count),
+## and Godot resumes its audio on those.
+func _input(event: InputEvent) -> void:
+	if _music != null and not _music.live and _is_start(event):
+		_music.start(sim)
 
 
 func _unhandled_input(event: InputEvent) -> void:

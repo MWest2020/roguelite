@@ -8,13 +8,22 @@ extends Node
 ## stinger and the new one starts on its first beat. A cleared room muffles the music (a
 ## low-pass on the music bus) so a fight stands out from the walk between fights.
 ## Volume (0-10, a squared curve so the low steps are not too loud) and mute live in the
-## settings; music only starts after the first input (browser autoplay rules). View only: it
-## reads the sim and never changes it.
+## settings; music starts at the first key, click or tap (browser autoplay rules: the browser
+## only lets sound out after one), already on the first screen. View only: it reads the sim and
+## never changes it.
+##
+## v0.8.1 (Mark, 13 Dec 2026: "ik hoorde geen muziek"): the Music bus comes from
+## default_bus_layout.tres, never from AudioServer.add_bus() at run time. On the web (Godot 4.7.2,
+## sample playback) add_bus() puts the new bus in front of Master in the browser's audio graph,
+## so Master sent into Music and Music into Master: a loop with no way out to the speakers, and
+## silence. The browser also plays samples without bus effects, so on the web a cleared room is
+## quieter (MUFFLED_WEB_DB) instead of low-passed.
 
 const BUS := "Music"
 const FADE_OUT := 0.35
 const START_DELAY := 0.45
 const MUFFLED_HZ := 900.0
+const MUFFLED_WEB_DB := -7.0
 
 var tracks := {}
 var floors := {}
@@ -32,6 +41,10 @@ var _fade_left := 0.0
 var _pending := ""
 var _pending_left := 0.0
 var _bus := -1
+var _lowpass := -1
+var _muffled := false
+## True once the first input started the music (before the run itself starts).
+var live := false
 
 
 ## Loads the theme's music table: {"tracks": {name: path}, "floors": {band id: name}, "boss",
@@ -50,16 +63,17 @@ func setup(pack: ThemePack) -> void:
 	canteen_track = str(m.get("canteen", ""))
 	if m.has("stinger"):
 		stinger = load(pack.dir + str(m["stinger"]))
-	_bus = AudioServer.get_bus_index(BUS)
-	if _bus < 0:
-		AudioServer.add_bus()
-		_bus = AudioServer.bus_count - 1
-		AudioServer.set_bus_name(_bus, BUS)
-		AudioServer.set_bus_send(_bus, "Master")
+	_bus = ensure_bus()
+	_lowpass = -1
+	for i in AudioServer.get_bus_effect_count(_bus):
+		if AudioServer.get_bus_effect(_bus, i) is AudioEffectLowPassFilter:
+			_lowpass = i
+	if _lowpass < 0:
 		var lp := AudioEffectLowPassFilter.new()
 		lp.cutoff_hz = MUFFLED_HZ
 		AudioServer.add_bus_effect(_bus, lp)
-		AudioServer.set_bus_effect_enabled(_bus, 0, false)
+		_lowpass = AudioServer.get_bus_effect_count(_bus) - 1
+	AudioServer.set_bus_effect_enabled(_bus, _lowpass, false)
 	_a = AudioStreamPlayer.new()
 	_a.bus = BUS
 	add_child(_a)
@@ -90,20 +104,58 @@ func track_for(sim: CoreSim) -> String:
 	return str(floors.get("default", ""))
 
 
+## The Music bus: the one default_bus_layout.tres made at start-up. Only if it is missing (a
+## layout file gone) is it added here, by growing the bus count: set_bus_count appends in the
+## browser's graph too, unlike add_bus() (see the top of this file).
+static func ensure_bus() -> int:
+	var b := AudioServer.get_bus_index(BUS)
+	if b < 0:
+		AudioServer.bus_count += 1
+		b = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(b, BUS)
+		AudioServer.set_bus_send(b, "Master")
+	return b
+
+
 func apply_volume() -> void:
 	if _bus < 0:
 		return
 	AudioServer.set_bus_mute(_bus, muted or volume <= 0)
 	var lin := pow(clampf(volume / 10.0, 0.0, 1.0), 2.0)
-	AudioServer.set_bus_volume_db(_bus, linear_to_db(maxf(lin, 0.0001)))
+	var dip := MUFFLED_WEB_DB if _muffled and OS.has_feature("web") else 0.0
+	AudioServer.set_bus_volume_db(_bus, linear_to_db(maxf(lin, 0.0001)) + dip)
 
 
-## Called every frame by the game (after the run started): switches loops and the muffle.
+## The first key, click or tap (the game calls it before the run starts): the loop of where the
+## player stands starts now, so the first screen has music too.
+func start(sim: CoreSim) -> void:
+	if _a == null or live:
+		return
+	live = true
+	var want := track_for(sim)
+	if tracks.has(want) and current.is_empty():
+		_switch(want)
+
+
+## A cleared room: the low-pass on the desktop; on the web, where samples skip bus effects,
+## the music steps back a few dB instead.
+func set_muffled(on: bool) -> void:
+	if on == _muffled and _bus >= 0:
+		return
+	_muffled = on
+	if _bus < 0:
+		return
+	if _lowpass >= 0 and _lowpass < AudioServer.get_bus_effect_count(_bus):
+		AudioServer.set_bus_effect_enabled(_bus, _lowpass, on and not OS.has_feature("web"))
+	apply_volume()
+
+
+## Called every frame by the game once the music started: switches loops and the muffle.
 func follow(sim: CoreSim, dt: float) -> void:
 	if _a == null:
 		return
-	if AudioServer.get_bus_effect_count(_bus) > 0:
-		AudioServer.set_bus_effect_enabled(_bus, 0, sim != null and sim.doors_open and not sim.player_dead)
+	live = true
+	set_muffled(sim != null and sim.doors_open and not sim.player_dead)
 	var want := track_for(sim)
 	var heading := _pending if not _pending.is_empty() else current
 	if want != heading and tracks.has(want):

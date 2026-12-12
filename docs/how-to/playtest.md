@@ -100,6 +100,25 @@ A defeated player restarts the same seed after one second. Cleared rooms open th
 through one for the next room and a new item. The tempo numbers are in
 `docs/reference/tuning.md`.
 
+## Music
+
+The music starts with the first key press, click or tap, already on the first screen: a browser
+only lets a page make sound after one (a gamepad button does not count there; on Windows and Linux
+it does). Volume and on/off are in the options (**O** or **Esc**): **-** and **+** for the volume,
+**5** or **M** for on/off, or a click on the music line; during a run **M** switches it on or off
+at once. The choice is remembered on that computer or browser. A cleared room plays the music
+muffled; in the browser a little quieter instead (the browser plays without Godot's bus effects).
+
+To check that a Web build is really audible (v0.8.1: v0.8 was silent in the browser), run the
+probe against it, from the repository:
+
+```sh
+NODE_PATH=<a node_modules with playwright-core> node tools/export/web-audio-probe.cjs https://roguelite-playtest.pages.dev/ --chrome=<path to chrome>
+```
+
+It prints the sound level for 8 seconds after one click and exits 1 when the music is silent.
+The export workflow runs it on every Web build.
+
 ## Make a build
 
 - **By hand:** Actions → export → "Run workflow" (or
