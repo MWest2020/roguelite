@@ -204,7 +204,9 @@
    "desc": "ACH_Q1_DONE_DESC",
    "counter": "quarters_done",
    "goal": 1,
-   "by": "mark"
+   "by": "mark",
+   "reward": "cosmetic",
+   "wear": "cape"
   },
   {
    "id": "h_status_groen",
