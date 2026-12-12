@@ -54,6 +54,14 @@ var menu_page := -1
 var menu_pick := 0
 var menu_quip := 0
 var progress: Progress
+## v0.8 achievements page: the category shown (index into the theme's categories) and the
+## selected line in it; the music line of the options (volume 0-10, muted).
+var ach_cat := 0
+var ach_pick := 0
+var music_volume := 7
+var music_muted := false
+## v0.8 signature taunt: [enemy type, text, seconds left] over the first live enemy of that type.
+var _taunts: Array = []
 ## v0.3: bubbles at a spot, not over an enemy (a suspicious monitor's excuse): [screen position,
 ## text, seconds left].
 var _free_bubbles: Array = []
@@ -90,10 +98,10 @@ var options_open := false
 var touch_on := false
 ## Baselines of the menu's lines: the presets in SCHEMES order, then the languages in main.gd's
 ## LOCALES order (option_at hit-tests them).
-const OPTION_Y: Array[float] = [86.0, 103.0, 141.0, 158.0]
+const OPTION_Y: Array[float] = [80.0, 97.0, 131.0, 148.0, 182.0]
 const OPTION_KEYS := {"mouse": "UI_SCHEME_MOUSE", "classic": "UI_SCHEME_CLASSIC"}
 const LOCALE_KEYS := {"nl": "UI_LANG_NL", "en": "UI_LANG_EN"}
-const OPTIONS_PANEL := Rect2(40, 36, 400, 194)
+const OPTIONS_PANEL := Rect2(40, 26, 400, 218)
 ## The first screen's explainer panel (v0.2.1, Mark: "maybe a short explainer of lore and
 ## controls"): the theme's INTRO_LORE_ lines and the controls of this device.
 const INTRO_WIDTH := 432.0
@@ -243,6 +251,11 @@ func hide_lore() -> void:
 	_note_time = 0.0
 
 
+## v0.8: a boss's signature line in a bubble over it, as the fight starts.
+func taunt(type: int, text: String) -> void:
+	_taunts.append([type, text, 4.5])
+
+
 func boss_intro(boss_name: String, line: String) -> void:
 	_intro_name = boss_name
 	_intro_line = line
@@ -370,6 +383,9 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		_lore_time -= dt
 		_say_time -= dt
 		_intro_time -= dt
+		for t in _taunts:
+			t[2] -= dt
+		_taunts = _taunts.filter(func(t): return t[2] > 0.0)
 		_banner_time -= dt
 		_note_time -= dt
 		_level_time -= dt
@@ -469,7 +485,15 @@ func _floor_ui() -> void:
 	for id in sim.carded:
 		var e := sim.enemies.slot_of(id)
 		if e >= 0 and sim.tick < sim.carded[id]:
-			_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -44), tr("STATUS_ONBOARDING" if sim.active_item == null or "card" in sim.active_item.tags else "STATUS_STRIKE"), true)
+			var key := "STATUS_ONBOARDING" if sim.active_item == null or "card" in sim.active_item.tags else "STATUS_STRIKE"
+			if sim.active_item != null and sim.active_item.active.has("bubble"):
+				key = str(sim.active_item.active["bubble"])
+			_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -44), tr(key), true)
+	for t in _taunts:
+		for e in sim.enemies.count:
+			if sim.enemies.alive[e] != 0 and sim.enemies.type[e] == t[0]:
+				_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -52), t[1])
+				break
 	for b in _barks:
 		var e := sim.enemies.slot_of(b[0])
 		if e >= 0:
@@ -698,7 +722,7 @@ func _menu() -> void:
 		var t := tr(titles[k])
 		_say(_small, SMALL_SIZE, t, Vector2(x, box.position.y + 12), _c("player") if k == menu_page else _c("wall"))
 		x += _small.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x + 16 if _small != null else 80
-	_say(_small, SMALL_SIZE, tr("UI_MENU_KEYS"), Vector2(box.end.x - 8, box.end.y - 5), _c("wall"), true)
+	_say(_small, SMALL_SIZE, tr("UI_ACH_KEYS") + "   " + tr("UI_MENU_KEYS") if menu_page == 2 else tr("UI_MENU_KEYS"), Vector2(box.end.x - 8, box.end.y - 5), _c("wall"), true)
 	var top := box.position.y + 26
 	match menu_page:
 		0:
@@ -742,24 +766,77 @@ func _menu() -> void:
 			for k in lines.size():
 				_say(_small, SMALL_SIZE, lines[k], Vector2(box.position.x + 8, top + ceili(defs.size() / 2.0) * 11 + 10 + k * 9), _c("desk"))
 		2:
-			if progress == null:
-				return
-			var name_w := 0.0
-			for a in progress.achievements:
-				name_w = maxf(name_w, _small.get_string_size(tr(a["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x)
-			for k in progress.achievements.size():
-				var a: Dictionary = progress.achievements[k]
-				var done: bool = progress.earned.has(a["id"])
-				var y := top + k * 13
-				_say(_small, SMALL_SIZE, tr(a["name"]), Vector2(box.position.x + 8, y), _c("player") if done else _c("paper"))
-				# The description cut to the room left of the progress count.
-				var desc := tr(a["desc"])
-				var room := box.end.x - 44.0 - (box.position.x + 16.0 + name_w)
-				while desc.length() > 4 and _small.get_string_size(desc, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x > room:
-					desc = desc.substr(0, desc.length() - 2) + "."
-				_say(_small, SMALL_SIZE, desc, Vector2(box.position.x + 16 + name_w, y), _c("wall"))
-				var cnt := mini(progress.get_count(a["counter"]), int(a["goal"]))
-				_say(_small, SMALL_SIZE, tr("UI_ACH_PROGRESS") % [cnt, int(a["goal"])], Vector2(box.end.x - 8, y), _c("uptime-on") if done else _c("wall"), true)
+			_achievements_page(box, top)
+
+
+## v0.8 achievements page (Mark's sheet D, about 1000): the job title and the total, one
+## category at a time (left/right), a scrolling list (up/down: the selected line's description,
+## flavor and reward at the bottom), the outfit (C).
+func achievement_categories() -> Array:
+	var cats: Array = pack.achievement_categories if pack != null and not pack.achievement_categories.is_empty() else [""]
+	return cats.filter(func(c): return c == "" or progress == null or progress.category_counts(c).y > 0)
+
+
+func achievements_in(category: String) -> Array:
+	if progress == null:
+		return []
+	return progress.achievements.filter(func(a): return category == "" or a.get("category", "") == category)
+
+
+func _achievements_page(box: Rect2, top: float) -> void:
+	if progress == null:
+		return
+	var x := box.position.x + 8
+	var title := tr(progress.title_key()) if not progress.title_key().is_empty() else ""
+	_say(_small, SMALL_SIZE, tr("UI_ACH_TITLE") % [title, progress.earned.size(), progress.achievements.size()], Vector2(x, top), _c("player"))
+	var outfit := str(progress.meta.get("outfit", ""))
+	if not progress.outfits().is_empty():
+		_say(_small, SMALL_SIZE, tr("UI_ACH_OUTFIT") % (tr("UI_WEAR_" + outfit.to_upper()) if not outfit.is_empty() else tr("UI_ACH_OUTFIT_NONE")),
+			Vector2(box.end.x - 8, top), _c("wall"), true)
+	var cats := achievement_categories()
+	ach_cat = posmod(ach_cat, cats.size())
+	var cat: String = cats[ach_cat]
+	var cc := progress.category_counts(cat)
+	_say_centred(_small, SMALL_SIZE, "<  %s  %d/%d  >" % [tr("ACH_CAT_" + cat.to_upper()), cc.x, cc.y], top + 12, _c("paper"))
+	var list := achievements_in(cat)
+	if list.is_empty():
+		return
+	ach_pick = clampi(ach_pick, 0, list.size() - 1)
+	var rows := 13
+	var first := clampi(ach_pick - rows / 2, 0, maxi(list.size() - rows, 0))
+	var y := top + 26
+	for k in range(first, mini(first + rows, list.size())):
+		var a: Dictionary = list[k]
+		var done: bool = progress.earned.has(a["id"])
+		var name_ := Progress.text(a, "name")
+		if a.get("provisional", false):
+			name_ += " " + tr("ACH_PROVISIONAL")
+		var line := ("> " if k == ach_pick else "  ") + name_
+		var cnt := mini(progress.get_count(a["counter"]), int(a["goal"]))
+		var right := tr("UI_ACH_PROGRESS") % [cnt, int(a["goal"])]
+		var room := box.size.x - 24.0 - _small.get_string_size(right, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x
+		while line.length() > 6 and _small.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x > room:
+			line = line.substr(0, line.length() - 2) + "."
+		_say(_small, SMALL_SIZE, line, Vector2(x, y), _c("player") if done else (_c("paper") if k == ach_pick else _c("wall")))
+		_say(_small, SMALL_SIZE, right, Vector2(box.end.x - 8, y), _c("uptime-on") if done else _c("wall"), true)
+		y += 10
+	# The selected one: what to do, the flavor line and what it gives.
+	var sel: Dictionary = list[ach_pick]
+	var detail := Progress.text(sel, "desc")
+	if sel.has("flavor"):
+		detail += "  " + tr(str(sel["flavor"]))
+	match Progress.reward(sel):
+		"item":
+			var it := pack.item(sel["unlocks"])
+			if it != null:
+				detail += "  " + tr("UI_UNLOCKED") % tr(it.name)
+		"cosmetic":
+			detail += "  " + tr("UI_ACH_COSMETIC") % tr("UI_WEAR_" + str(sel.get("wear", "")).to_upper())
+		_:
+			detail += "  " + tr("ACH_CERTIFICATE")
+	var lines := _wrap_words(_small, SMALL_SIZE, detail, box.size.x - 16)
+	for k in mini(lines.size(), 2):
+		_say(_small, SMALL_SIZE, lines[k], Vector2(x, box.end.y - 26 + k * 9), _c("desk"))
 
 
 ## The first screen: a dark panel over the waiting room with the theme's two or three lines of
@@ -845,7 +922,11 @@ func _options() -> void:
 		var text := "%s %d  %s" % [">" if on else " ", k + 1, tr(LOCALE_KEYS[id])]
 		_say_centred(_font, FONT_SIZE, text, OPTION_Y[k], _c("player") if on else _c("wall"))
 		k += 1
-	var keys := _wrap(_small, SMALL_SIZE, tr("UI_OPTIONS_KEYS_TOUCH" if touch_on else "UI_OPTIONS_KEYS"), box.size.x - 16.0)
+	# v0.8 music: the volume in steps of 10 %, or off.
+	_plated(_small, SMALL_SIZE, tr("UI_MUSIC"), OPTION_Y[4] - 18.0, false)
+	var vol := tr("UI_MUSIC_OFF") if music_muted or music_volume <= 0 else tr("UI_MUSIC_VOLUME") % (music_volume * 10)
+	_say_centred(_font, FONT_SIZE, "  5  " + vol, OPTION_Y[4], _c("wall") if music_muted else _c("player"))
+	var keys := _wrap(_small, SMALL_SIZE, tr("UI_OPTIONS_KEYS_TOUCH" if touch_on else "UI_OPTIONS_KEYS") + ("" if touch_on else "   " + tr("UI_OPTIONS_KEYS_MUSIC")), box.size.x - 16.0)
 	for j in keys.size():
 		_plated(_small, SMALL_SIZE, keys[j], box.end.y - 8.0 - (keys.size() - 1 - j) * 10.0, false)
 

@@ -1,0 +1,179 @@
+{
+  "files": {
+    "ascent.ogg": {
+      "purpose": "quarter 2: roof, stratosphere, orbit",
+      "bpm": 124,
+      "bars": 16,
+      "beats_per_bar": 4,
+      "frames": 1365677,
+      "seconds": 30.9677,
+      "loop": true,
+      "generator": "tools/music/render.py",
+      "seed": 1204,
+      "date": "2026-12-12",
+      "samples": "none",
+      "licence": "original; same licence as the repository",
+      "loudness_target_lufs": -16.0,
+      "vorbis_compression_level": 0.825
+    },
+    "boss.ogg": {
+      "purpose": "boss rooms",
+      "bpm": 134,
+      "bars": 16,
+      "beats_per_bar": 4,
+      "frames": 1263761,
+      "seconds": 28.6567,
+      "loop": true,
+      "generator": "tools/music/render.py",
+      "seed": 1206,
+      "date": "2026-12-12",
+      "samples": "none",
+      "licence": "original; same licence as the repository",
+      "loudness_target_lufs": -16.0,
+      "vorbis_compression_level": 0.825
+    },
+    "canteen.ogg": {
+      "purpose": "canteen and shop",
+      "bpm": 96,
+      "bars": 16,
+      "beats_per_bar": 4,
+      "frames": 1764000,
+      "seconds": 40.0,
+      "loop": true,
+      "generator": "tools/music/render.py",
+      "seed": 1208,
+      "date": "2026-12-12",
+      "samples": "none",
+      "licence": "original; same licence as the repository",
+      "loudness_target_lufs": -17.5,
+      "vorbis_compression_level": 0.85
+    },
+    "corporate.ogg": {
+      "purpose": "HR, marketing and customer service floors",
+      "bpm": 124,
+      "bars": 16,
+      "beats_per_bar": 4,
+      "frames": 1365677,
+      "seconds": 30.9677,
+      "loop": true,
+      "generator": "tools/music/render.py",
+      "seed": 1202,
+      "date": "2026-12-12",
+      "samples": "none",
+      "licence": "original; same licence as the repository",
+      "loudness_target_lufs": -16.0,
+      "vorbis_compression_level": 0.825
+    },
+    "deep.ogg": {
+      "purpose": "deep space and the final congregation floors",
+      "bpm": 118,
+      "bars": 16,
+      "beats_per_bar": 4,
+      "frames": 1435119,
+      "seconds": 32.5424,
+      "loop": true,
+      "generator": "tools/music/render.py",
+      "seed": 1205,
+      "date": "2026-12-12",
+      "samples": "none",
+      "licence": "original; same licence as the repository",
+      "loudness_target_lufs": -17.0,
+      "vorbis_compression_level": 0.75
+    },
+    "final.ogg": {
+      "purpose": "final bosses",
+      "bpm": 140,
+      "bars": 16,
+      "beats_per_bar": 4,
+      "frames": 1209600,
+      "seconds": 27.4286,
+      "loop": true,
+      "generator": "tools/music/render.py",
+      "seed": 1207,
+      "date": "2026-12-12",
+      "samples": "none",
+      "licence": "original; same licence as the repository",
+      "loudness_target_lufs": -16.0,
+      "vorbis_compression_level": 0.825
+    },
+    "helpdesk.ogg": {
+      "purpose": "first office floors",
+      "bpm": 122,
+      "bars": 16,
+      "beats_per_bar": 4,
+      "frames": 1388066,
+      "seconds": 31.4754,
+      "loop": true,
+      "generator": "tools/music/render.py",
+      "seed": 1201,
+      "date": "2026-12-12",
+      "samples": "none",
+      "licence": "original; same licence as the repository",
+      "loudness_target_lufs": -16.0,
+      "vorbis_compression_level": 0.675
+    },
+    "server.ogg": {
+      "purpose": "server room, boardroom, cloud",
+      "bpm": 126,
+      "bars": 16,
+      "beats_per_bar": 4,
+      "frames": 1344000,
+      "seconds": 30.4762,
+      "loop": true,
+      "generator": "tools/music/render.py",
+      "seed": 1203,
+      "date": "2026-12-12",
+      "samples": "none",
+      "licence": "original; same licence as the repository",
+      "loudness_target_lufs": -16.0,
+      "vorbis_compression_level": 0.825
+    },
+    "stinger.ogg": {
+      "purpose": "between rooms whose tempos differ",
+      "bpm": null,
+      "bars": null,
+      "frames": 58212,
+      "seconds": 1.32,
+      "loop": false,
+      "generator": "tools/music/render.py",
+      "seed": 1209,
+      "date": "2026-12-12",
+      "samples": "none",
+      "licence": "original; same licence as the repository",
+      "loudness_target_lufs": -16.0,
+      "vorbis_compression_level": 0.05
+    }
+  },
+  "note": "original, rendered by tools/music/render.py, same licence as the repo",
+  "samples": "none: every sound is synthesised from oscillators, noise and envelopes",
+  "render_command": "uv run --quiet --with numpy --with soundfile python tools/music/render.py",
+  "motif": {
+    "intervals_semitones": [
+      0,
+      7,
+      5,
+      10
+    ],
+    "rhythm_beats": [
+      [
+        0.0,
+        0.75
+      ],
+      [
+        0.75,
+        0.25
+      ],
+      [
+        1.0,
+        0.5
+      ],
+      [
+        1.5,
+        1.0
+      ]
+    ],
+    "in_A": "A4 E5 D5 G5",
+    "description": "our own four-note hold-music figure, the run's identity"
+  },
+  "true_peak_ceiling_dbfs": -3.0
+}

@@ -5,6 +5,13 @@ veel. kun je een voorbeeld geven van een prompt of me uitleggen hoe je de beslis
 achter humor?"* This page is the answer, and the method every new line of Theme B goes through
 from v0.7 on.
 
+**Since v0.8 (12 Dec 2026):** Mark's humour sheet (voice, the three layers, the limits per
+department, the achievement system, the way of working, his doubts) is the brief for every new
+line: [humour-bible.md](humour-bible.md), a DRAFT numbered per item until he answers tof/niet.
+The headline achievements of v0.8 went through this method; their review list is
+[humour-achievements-v0.8.md](humour-achievements-v0.8.md) and the orange lines that wait for Mark
+are in [humour-orange-v0.8.md](humour-orange-v0.8.md).
+
 ## What v0.6 did, and why it came out mild
 
 v0.6 graded all 1,379 NL+EN pairs of `themes/b_helpdesk/text.json` as keep, sharpen or replace,

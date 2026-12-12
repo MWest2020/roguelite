@@ -1,0 +1,30 @@
+{
+  "id": "b_vingerwijzer",
+  "theme": "B",
+  "name": "ITEM_B_VINGERWIJZER_NAME",
+  "flavor": "ITEM_B_VINGERWIJZER_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "chest",
+    "treasure"
+  ],
+  "tags": [
+    "status",
+    "status:charm",
+    "blame",
+    "meta:unlock"
+  ],
+  "modules": [
+    {
+      "hook": "onHit",
+      "module": "status",
+      "params": {
+        "status": "charm",
+        "chance": 0.12,
+        "duration": 2.5
+      }
+    }
+  ],
+  "unlock": "achievement:blameless_postmortem"
+}

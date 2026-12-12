@@ -4,9 +4,6 @@ extends TestCase
 ## _use_card).
 
 const F := preload("res://tests/lib/fixtures.gd")
-## Counters game/main.gd feeds (_count_progress).
-const COUNTERS := ["freed_total", "freed_pencil", "freed_eraser", "bosses_freed", "rooms_clean", "weapons_one_run",
-	"chests_opened", "terminals_read", "screens_broken", "card_on_boss", "fast_floors", "down_in_room_1"]
 
 
 func test_progress_earns_and_unlocks() -> void:
@@ -29,30 +26,48 @@ func test_progress_earns_and_unlocks() -> void:
 
 func test_theme_achievements() -> void:
 	var pack := ThemePack.open("b_helpdesk")
-	check(pack.achievements.size() >= 10, "the theme has achievements")
+	check(pack.achievements.size() >= 500, "the theme has its hand-written and systematic achievements (%d)" % pack.achievements.size())
 	var ids := {}
 	for a in pack.achievements:
 		check(not ids.has(a["id"]), "%s is unique" % a["id"])
 		ids[a["id"]] = true
 		var counter: String = a["counter"]
 		if counter.begins_with("down_by_"):
-			# v0.6: who ended the run, by an enemy's family or id (game/main.gd).
+			# v0.6: who ended the run, by an enemy's family or id (game/achievement_feed.gd).
 			var who := counter.substr(8)
 			check(pack.enemies.any(func(d): return d.get("family", "") == who or d.get("id", "") == who),
 				"%s counts runs ended by an enemy that exists (%s)" % [a["id"], who])
 		else:
-			check(counter in COUNTERS, "%s counts something the game feeds (%s)" % [a["id"], counter])
-		check(a["name"] in pack.string_keys and a["desc"] in pack.string_keys, "%s has a name and a description" % a["id"])
+			check(AchievementFeed.feeds(counter), "%s counts something the game feeds (%s)" % [a["id"], counter])
+		check(a.get("category", "") in pack.achievement_categories, "%s has a category of the page (%s)" % [a["id"], a.get("category", "")])
+		for field in ["name", "desc"]:
+			check(a[field] in pack.string_keys, "%s has a %s (%s)" % [a["id"], field, a[field]])
+			for arg in a.get(field + "_args", []):
+				if arg is String:
+					check(arg in pack.string_keys, "%s's %s names a string that exists (%s)" % [a["id"], field, arg])
+			# A template is filled without leftovers or errors.
+			var t := Progress.text(a, field)
+			check(not t.is_empty() and t.find("%s") < 0 and t.find("%d") < 0, "%s's %s reads '%s'" % [a["id"], field, t])
+		if a.has("flavor"):
+			check(str(a["flavor"]) in pack.string_keys, "%s has its flavor line" % a["id"])
 		if a.has("unlocks"):
 			var it := pack.item(a["unlocks"])
 			check(it != null, "%s unlocks an item that exists" % a["id"])
 			if it != null:
 				eq(it.unlock, "achievement:" + a["id"], "%s's item waits for it" % a["id"])
-	check(ids.has("pencil_neck"), "Pencil Neck (Mark's own) is there")
-	check(ids.has("scale_issue"), "Scale issue (Mark's own, 10 Dec 2026) is there")
+		if Progress.reward(a) == "cosmetic":
+			check(pack.meta.get("wear", {}).has(a.get("wear", "")), "%s gives a wearable the theme has" % a["id"])
+	for id in ["pencil_neck", "scale_issue", "stop_shiterating", "works_on_my_machine", "reply_all", "blameless_postmortem",
+			"could_have_been_an_email", "rust_evangelist", "it_was_dns"]:
+		check(ids.has(id), "%s (Mark's own) is there" % id)
 	for it in pack.items:
 		if it.unlock.begins_with("achievement:"):
 			check(ids.has(it.unlock.substr(12)), "%s waits for an achievement that exists" % it.id)
+	# Promotions: a title key for every step up to the last.
+	var titles: Array = pack.promotions.get("titles", [])
+	check(titles.size() >= 20, "twenty job titles up to former employee")
+	for t in titles:
+		check(t in pack.string_keys, "the title %s has its text" % t)
 
 
 ## v0.6 ("gekilld worden door een printer is de achievement 'scale issue'"): the sim records which

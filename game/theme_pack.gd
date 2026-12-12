@@ -12,8 +12,12 @@ var meta := {}
 var items: Array[ItemDef] = []
 var item_dicts: Array = []
 var enemies: Array = []
-## v0.3 start: the theme's achievements (achievements.json), for game/progress.gd.
+## v0.3 start: the theme's achievements (achievements.json), for game/progress.gd. v0.8: plus the
+## generated systematic ones (theme.json "achievementsSystematic"), the page's categories and the
+## promotions (a job title every `every` achievements).
 var achievements: Array = []
+var achievement_categories: Array = []
+var promotions := {}
 ## Room templates (rooms.json "templates"): obstacles for the Core, props for the view.
 var room_templates: Array = []
 var string_keys := PackedStringArray()
@@ -34,12 +38,28 @@ static func open(theme_id: String) -> ThemePack:
 		t._load_strings()
 	t._load_enemies()
 	if t.meta.has("achievements"):
-		t.achievements = _read_json(t.dir + t.meta["achievements"]).get("achievements", [])
+		var ach := _read_json(t.dir + t.meta["achievements"])
+		t.achievements = ach.get("achievements", [])
+		t.achievement_categories = ach.get("categories", [])
+		t.promotions = ach.get("promotions", {})
+		if t.meta.has("achievementsSystematic"):
+			t.achievements = t.achievements + _read_json(t.dir + t.meta["achievementsSystematic"]).get("achievements", [])
 	if t.meta.has("rooms"):
 		t.room_templates = _read_json(t.dir + t.meta["rooms"]).get("templates", [])
 	if t.meta.has("items"):
 		t._load_items()
 	return t
+
+
+## v0.8: the items without the ones that only the meta progression unlocks (tag "meta:unlock":
+## the seven unlocks of Mark's humour sheet). The bot's probes and the floor goldens draw from
+## this pool, like a fresh player, so v0.8's new items do not move their seeds or numbers.
+func base_items() -> Array[ItemDef]:
+	var out: Array[ItemDef] = []
+	for it in items:
+		if not "meta:unlock" in it.tags:
+			out.append(it)
+	return out
 
 
 ## The theme's text (theme.json "strings": a CSV, or since 7 Dec 2026 Theme B's text.json).

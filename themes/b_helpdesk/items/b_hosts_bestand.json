@@ -1,0 +1,18 @@
+{
+  "id": "b_hosts_bestand",
+  "theme": "B",
+  "name": "ITEM_B_HOSTS_BESTAND_NAME",
+  "flavor": "ITEM_B_HOSTS_BESTAND_FLAVOR",
+  "type": "passive",
+  "quality": 3,
+  "pools": [
+    "chest",
+    "secret"
+  ],
+  "tags": [
+    "defence",
+    "rule:hosts",
+    "meta:unlock"
+  ],
+  "unlock": "achievement:it_was_dns"
+}

@@ -97,10 +97,13 @@ var _options_closed_frame := -1
 ## (character sheet, bestiary, achievements) on Tab.
 var progress: Progress
 var _menu_open := false
-var _room_hits := 0
-var _floor_tick := 0
-var _weapons_run := 0
-var _read_rooms := {}
+## v0.8: the counters' bookkeeping (game/achievement_feed.gd), the music (game/music.gd), the
+## turrets on screen, and the certificates of this room (announced together).
+var _feed: AchievementFeed
+var _music: MusicPlayer
+var _turret_sprites: Array[Sprite2D] = []
+var _certs: Array = []
+var _cert_wait := 0.0
 ## v0.3: the band's enemy tint and the player's wearables (layered sprites from the items).
 var _enemy_tint := Color.WHITE
 var _wear_sprites: Array[Sprite2D] = []
@@ -138,7 +141,8 @@ func _ready() -> void:
 		push_warning("theme data: " + e)
 	# The bot, tests and screenshots never touch the player's progress file.
 	var keep: bool = not config.get("bot", false) and not config.has("screenshot") and not config.get("no_progress", false)
-	progress = Progress.open(pack.achievements, Progress.PATH if keep else "")
+	progress = Progress.open(pack.achievements, Progress.PATH if keep else "", pack.promotions)
+	_feed = AchievementFeed.new(progress, pack)
 	for key in pack.meta.get("palette", {}):
 		pal[key] = Color(pack.meta["palette"][key])
 	_build_nodes()
@@ -193,10 +197,8 @@ func _new_run(seed_code: String) -> void:
 		"floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}),
 		"levels": pack.level_config(), "start_actives": [] if config.get("bot", false) or config.has("items") else start_actives()})
 	held = sim.held
-	_room_hits = 0
-	_floor_tick = 0
-	_weapons_run = 0
-	_read_rooms.clear()
+	_feed.reset(sim)
+	_certs.clear()
 	# --floor=N (screenshots, tests) or the balance file's start_floor: start on floor N (1-based).
 	var first := int(config.get("floor", pack.balance.debug("start_floor")))
 	if sim.floor_mode and first > 1:
@@ -380,6 +382,20 @@ func _build_nodes() -> void:
 	_hud.pack = pack
 	_hud.objects = _objects
 	add_child(_hud)
+	# v0.8 music: not for the bot, tests and screenshots (and nothing to hear headless).
+	_music = MusicPlayer.new()
+	add_child(_music)
+	if not config.get("bot", false) and not config.has("screenshot") and DisplayServer.get_name() != "headless":
+		_music.setup(pack)
+		_load_music_settings()
+	# v0.8 turrets (tray 2): the printer standing where the player put it.
+	for k in 4:
+		var ts := Sprite2D.new()
+		ts.texture = pack.texture(str(pack.meta.get("room", {}).get("printer", "")))
+		ts.visible = false
+		_turret_sprites.append(ts)
+		_hud.add_sibling(ts)
+		move_child(ts, _hud.get_index())
 	# The touch controls (v0.2), see-through, over the room and the HUD.
 	_touch = preload("res://game/touch_controls.gd").new()
 	_touch.pal = pal
@@ -522,6 +538,8 @@ func _physics_process(_delta: float) -> void:
 			_hud.menu_page += 1
 		else:
 			set_menu_open(false)
+	if _started and _music != null:
+		_music.follow(sim, _delta)
 	if not _started or _options_open or _menu_open:
 		_render(false)
 		return
@@ -672,7 +690,17 @@ func _floor_events() -> void:
 				# v0.4: a band's own title card (the three Greats on floor 14: their names do not fit).
 				_hud.boss_intro(tr(str(sim.band["intro"]) + "_NAME"), tr(str(sim.band["intro"]) + "_SUB"))
 			else:
-				_hud.boss_intro(" & ".join(names), tr("BOSS_INTRO_" + str(boss["id"]).to_upper()) if names.size() == 1 else tr("BOSS_INTRO_BOARD"))
+				var intro := "BOSS_INTRO_" + str(boss["id"]).to_upper()
+				# v0.8 (Mark, 12 Dec 2026: "This is not improvement. Stop shiterating!"): a boss with
+				# a signature taunt says it as the fight starts; when it also ended the last run, its
+				# title card says it too.
+				if progress != null and str(progress.meta.get("last_down_boss", "")) == str(boss["id"]) and pack.string_keys.has(intro + "_AGAIN"):
+					intro += "_AGAIN"
+				_hud.boss_intro(" & ".join(names), tr(intro) if names.size() == 1 else tr("BOSS_INTRO_BOARD"))
+				for b in sim.floor.bosses:
+					var taunt := "BOSS_TAUNT_" + str(pack.enemy_defs()[b]["id"]).to_upper()
+					if pack.string_keys.has(taunt):
+						_hud.taunt(b, tr(taunt))
 		elif r != null and r.kind == "normal" and r.congregation and sim.ev_lore_room:
 			var lg: Dictionary = sim.band["elite"]["groups"][r.elite]
 			_hud.boss_intro(tr(str(lg.get("name", "")) + "_NAME"), tr(str(lg.get("name", "")) + "_SUB"))
@@ -741,6 +769,12 @@ func _movement_events() -> void:
 				_hud.toast(_line("CRASH_WALL_"))
 		"rush":
 			_hud.toast(_line("CRASH_RUSH_"))
+	if sim.ev_hosts:
+		_fx.shake = maxf(_fx.shake, 0.25)
+		_hud.toast(tr("ITEM_B_HOSTS_BESTAND_FIRED"))
+	if sim.ev_borrow and _crash_wait <= 0.0:
+		_crash_wait = 2.0
+		_hud.toast(tr("ITEM_B_BORROW_CHECKER_REFUSED"))
 	if not sim.ev_event.is_empty():
 		var key := "EVENT_%s_" % sim.ev_event.to_upper()
 		if pack.string_keys.has(key + "NAME"):
@@ -921,58 +955,33 @@ func _place_greats() -> void:
 		g.visible = true
 
 
-## Feeds the achievement counters from this tick's events (game/progress.gd); announces what
-## was earned and what it unlocks. Visual and bookkeeping only: the sim never sees it.
+## Feeds the achievement counters from this tick's events (game/achievement_feed.gd) and
+## announces what was earned. Visual and bookkeeping only: the sim never sees it. v0.8 (Mark's
+## sheet, F: "Als elke run tien dingen ontgrendelt, voelt niets meer speciaal"): an unlock (an
+## item or a cosmetic) and a new job title get the box; plain certificates are gathered and
+## shown as one toast a moment later, so a first run's dozen certificates do not bury the game.
 func _count_progress() -> void:
-	var got := []
-	var skin: String = sim.build.skin.get("item", "")
-	for ev in sim.ev_defeated:
-		var def: Dictionary = pack.enemy_defs()[ev[1]]
-		got += progress.add("freed_total")
-		got += progress.add("freed_" + str(def.get("id", "")))
-		if skin == "b_mulder":
-			got += progress.add("freed_pencil")
-		elif skin == "b_vieze_bordenwisser":
-			got += progress.add("freed_eraser")
-		if ev[2] == 2:
-			got += progress.add("bosses_freed")
-	if sim.ev_room:
-		_room_hits = sim.hits_taken
-	if sim.room_cleared_tick == sim.tick and sim.floor_mode and sim.floor.room(sim.room_id).kind != "start":
-		if sim.hits_taken == _room_hits:
-			got += progress.add("rooms_clean")
-	for ev in sim.ev_pickups:
-		if ev[0] == "pedestal":
-			_weapons_run += 1
-			got += progress.add("weapons_one_run", _weapons_run, true)
-	got += progress.add("chests_opened", sim.ev_opened.size()) if not sim.ev_opened.is_empty() else []
-	# A terminal counts once per room and run (reading the same one five times is not five).
-	if sim.ev_read >= 0 and not _read_rooms.has(sim.room_index):
-		_read_rooms[sim.room_index] = true
-		got += progress.add("terminals_read")
-	got += progress.add("screens_broken", sim.ev_broken.size()) if not sim.ev_broken.is_empty() else []
-	got += progress.add("card_on_boss") if sim.ev_card_boss else []
-	if sim.ev_floor:
-		# (Not on tick 0: a run started on a later floor with --floor= has climbed nothing.)
-		if sim.floor_index > 0 and sim.tick > 0 and sim.tick - _floor_tick < 180 * CoreSim.TICKS_PER_SECOND:
-			got += progress.add("fast_floors")
-		_floor_tick = sim.tick
-	# Who got you (v0.6, Mark: killed by a printer is the achievement "Scale issue"): a counter per
-	# enemy, by its `family` in enemies.json when it has one (the printer and the great printer
-	# share "printer"), else by its id.
-	if sim.player_dead and _dead_time == 0.0 and sim.last_hit_by >= 0:
-		var killer: Dictionary = pack.enemy_defs()[sim.last_hit_by]
-		got += progress.add("down_by_" + str(killer.get("family", killer.get("id", ""))))
-	if sim.player_dead and _dead_time == 0.0 and sim.floor_mode and sim.floor_index == 0:
-		var visited := sim.floor.rooms.filter(func(r): return r.visited).size()
-		if visited <= 2:
-			got += progress.add("down_in_room_1")
-	# Achievements show in the box (not the toast line, which "system down" may take the same tick).
+	var before := progress.earned.size()
+	var got := _feed.tick(sim)
 	for a in got:
-		var line := tr(a["desc"])
-		if a.has("unlocks") and pack.item(a["unlocks"]) != null:
-			line = tr("UI_UNLOCKED") % tr(pack.item(a["unlocks"]).name)
-		_hud.say(tr("UI_ACHIEVEMENT") % tr(a["name"]), line)
+		match Progress.reward(a):
+			"item":
+				var line := Progress.text(a, "desc")
+				if pack.item(a["unlocks"]) != null:
+					line = tr("UI_UNLOCKED") % tr(pack.item(a["unlocks"]).name)
+				_hud.say(tr("UI_ACHIEVEMENT") % Progress.text(a, "name"), line)
+			"cosmetic":
+				_hud.say(tr("UI_ACHIEVEMENT") % Progress.text(a, "name"), tr("UI_ACH_COSMETIC") % tr("UI_WEAR_" + str(a.get("wear", "")).to_upper()))
+			_:
+				_certs.append(a)
+				_cert_wait = 1.2
+	var every := int(progress.promotions.get("every", 0))
+	if every > 0 and progress.earned.size() / every > before / every:
+		_hud.say(tr("UI_ACH_NEW_TITLE") % tr(progress.title_key()), tr("ACH_CERTIFICATE"))
+	_cert_wait -= CoreSim.DT
+	if not _certs.is_empty() and _cert_wait <= 0.0:
+		_hud.toast(tr("UI_ACH_CERTIFICATE") % Progress.text(_certs[0], "name") if _certs.size() == 1 else tr("UI_ACH_CERTIFICATES") % _certs.size())
+		_certs.clear()
 	var dying := sim.player_dead and _dead_time == 0.0
 	if not got.is_empty() or sim.room_cleared_tick == sim.tick or sim.ev_floor or dying or sim.ev_read >= 0 \
 			or not sim.ev_opened.is_empty() or not sim.ev_pickups.is_empty():
@@ -998,6 +1007,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_O, KEY_ESCAPE] \
 			and not config.get("bot", false):
 		_set_options_open(true)
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_M and _started:
+		set_music(_hud.music_volume, not _hud.music_muted)
+		_hud.toast(tr("UI_MUSIC_OFF") if _hud.music_muted else tr("UI_MUSIC_VOLUME") % (_hud.music_volume * 10))
 		return
 	if not _started and _is_start(event):
 		_started = true
@@ -1079,9 +1092,36 @@ func _menu_input(event: InputEvent) -> void:
 		KEY_ESCAPE, KEY_O:
 			set_menu_open(false)
 		KEY_UP, KEY_W:
-			_hud.menu_pick = posmod(_hud.menu_pick - 1, pack.enemy_defs().size())
+			if _hud.menu_page == 2:
+				_hud.ach_pick = maxi(_hud.ach_pick - 1, 0)
+			else:
+				_hud.menu_pick = posmod(_hud.menu_pick - 1, pack.enemy_defs().size())
 		KEY_DOWN, KEY_S:
-			_hud.menu_pick = posmod(_hud.menu_pick + 1, pack.enemy_defs().size())
+			if _hud.menu_page == 2:
+				_hud.ach_pick += 1
+			else:
+				_hud.menu_pick = posmod(_hud.menu_pick + 1, pack.enemy_defs().size())
+		KEY_PAGEUP:
+			_hud.ach_pick = maxi(_hud.ach_pick - 12, 0)
+		KEY_PAGEDOWN:
+			_hud.ach_pick += 12
+		KEY_LEFT, KEY_A:
+			if _hud.menu_page == 2:
+				_hud.ach_cat -= 1
+				_hud.ach_pick = 0
+		KEY_RIGHT, KEY_D:
+			if _hud.menu_page == 2:
+				_hud.ach_cat += 1
+				_hud.ach_pick = 0
+		KEY_C:
+			# v0.8 cosmetics: the next earned outfit, then none.
+			if _hud.menu_page == 2 and progress != null:
+				var fits := progress.outfits()
+				if not fits.is_empty():
+					var k := fits.find(str(progress.meta.get("outfit", "")))
+					progress.meta["outfit"] = fits[k + 1] if k + 1 < fits.size() else ""
+					progress.save()
+					_wear_key = "?"
 
 
 func set_menu_open(open: bool) -> void:
@@ -1114,6 +1154,12 @@ func _options_input(event: InputEvent) -> void:
 				pick = 2
 			KEY_4, KEY_KP_4:
 				pick = 3
+			KEY_5, KEY_KP_5, KEY_M:
+				set_music(_hud.music_volume, not _hud.music_muted)
+			KEY_MINUS, KEY_KP_SUBTRACT:
+				set_music(_hud.music_volume - 1, false)
+			KEY_EQUAL, KEY_PLUS, KEY_KP_ADD:
+				set_music(_hud.music_volume + 1, false)
 			KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE, KEY_O, KEY_SPACE:
 				_set_options_open(false)
 	elif event is InputEventScreenTouch:
@@ -1126,6 +1172,16 @@ func _options_input(event: InputEvent) -> void:
 		pick = _hud.option_at(at)
 		if pick < 0 and not _hud.options_panel().has_point(at) and not _in_options_zone(event):
 			_set_options_open(false)
+	if pick == SCHEMES.size() + LOCALES.size():
+		# The music line: the left third quieter, the right third louder, the middle on/off.
+		var dx: float = event.position.x - GameView.SIZE.x / 2.0 if event is InputEventMouseButton else 0.0
+		if dx < -40.0:
+			set_music(_hud.music_volume - 1, false)
+		elif dx > 40.0:
+			set_music(_hud.music_volume + 1, false)
+		else:
+			set_music(_hud.music_volume, not _hud.music_muted)
+		return
 	if pick < 0:
 		return
 	if pick < SCHEMES.size():
@@ -1136,6 +1192,28 @@ func _options_input(event: InputEvent) -> void:
 	elif LOCALES[pick - SCHEMES.size()] != locale:
 		set_locale(LOCALES[pick - SCHEMES.size()])
 		_save_setting("ui", "locale", locale)
+
+
+## v0.8 music volume (0-10) and mute, at once and kept in the settings.
+func set_music(volume: int, muted: bool) -> void:
+	_hud.music_volume = clampi(volume, 0, 10)
+	_hud.music_muted = muted
+	if _music != null:
+		_music.volume = _hud.music_volume
+		_music.muted = muted
+		_music.apply_volume()
+	_save_setting("audio", "music_volume", str(_hud.music_volume))
+	_save_setting("audio", "music_muted", "1" if muted else "0")
+
+
+func _load_music_settings() -> void:
+	var cfg := ConfigFile.new()
+	if not config.get("no_settings", false) and cfg.load(SETTINGS_PATH) == OK:
+		_hud.music_volume = clampi(int(str(cfg.get_value("audio", "music_volume", "7"))), 0, 10)
+		_hud.music_muted = str(cfg.get_value("audio", "music_muted", "0")) == "1"
+	_music.volume = _hud.music_volume
+	_music.muted = _hud.music_muted
+	_music.apply_volume()
 
 
 func _set_options_open(open: bool) -> void:
@@ -1317,6 +1395,14 @@ func _render(stepped := true) -> void:
 		fs.visible = true
 		fs.position = GameView.to_screen(sim.familiars[k][1]) + Vector2(0, 8)
 		fs.frame = (sim.tick / WALK_TICKS + k) % 4
+	for k in _turret_sprites.size():
+		var ts := _turret_sprites[k]
+		ts.visible = k < sim.turrets.size() and ts.texture != null
+		if ts.visible:
+			ts.position = GameView.to_screen(sim.turrets[k][0])
+			ts.offset = Vector2(-ts.texture.get_width() / 2.0, -ts.texture.get_height()).floor()
+			# The last second it blinks: the jam is clearing.
+			ts.modulate.a = 0.5 if sim.turrets[k][1] < 1.0 and sim.tick % 8 < 4 else 1.0
 	for k in _greats.size():
 		if _greats[k].visible:
 			_greats[k].frame = (sim.tick / (WALK_TICKS * 2) + k) % _greats[k].hframes
@@ -1385,6 +1471,10 @@ func _update_wear() -> void:
 		var w = it.visual.get("wear", null)
 		if w is String:
 			worn[w] = true
+	# v0.8 cosmetics: the outfit chosen on the achievements page (C).
+	var outfit := str(progress.meta.get("outfit", "")) if progress != null else ""
+	if not outfit.is_empty() and progress.outfits().has(outfit):
+		worn[outfit] = true
 	for k in worn:
 		keys += k
 	for w in _wear_sprites:

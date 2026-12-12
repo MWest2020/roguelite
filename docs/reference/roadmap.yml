@@ -8,7 +8,7 @@
 # written in the first person, without issue numbers, names or client names.
 project: roguelite
 goal: "A top-down twin-stick roguelite with absurdly many items and synergies: one shared Core and two Theme Packs, the IT/cosmic-horror office first, the desert water drop after it."
-current: v07
+current: v08
 phases:
   - {id: prep, name: "Groundwork", summary: "the tools (agy, Godot 4 headless), the private repo with the spec, the rules and a tested skeleton, the work split between agy and the factory, and style frames for Theme B that Mark approves"}
   - id: m1
@@ -115,6 +115,19 @@ phases:
       - {item: "Humour method written down with an example prompt (docs/explanation/humour-method.md); 2,267 lines judged by separate harsh judges, only 4-5s shipped", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/humour-method.md"}
       - {item: "Mark's own playtest of the new tempo, the items and the humour", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/61"}
       - {item: "Whether crude text may include bodily-fluid humour (spec §0 holds for text until Mark decides)", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/62"}
+  - id: v08
+    name: "v0.8: Mark's humour sheet, music, the achievement framework and the CEO's line"
+    summary: "Mark, 12 Dec 2026: \"iets van muziek gaan maken? ... techno-like beats\", \"This is not improvement. Stop shiterating!\", and his numbered humour sheet (voice, three layers, limits per department, about 1000 achievements with unlocks and promotions, the way of working): the sheet in the repo as a draft he answers per number, original procedural techno loops with volume and mute, a data-driven achievement framework with the systematic achievements filled, his seven unlock items, the headline jokes through writers and a harsh jury, the orange lines to him"
+    done_means:
+      - {item: "Mark's humour sheet in the repo, numbered per item for his tof/niet (docs/explanation/humour-bible.md, a DRAFT), linked from humour-method.md", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/65"}
+      - {item: "The CEO says 'This is not improvement. Stop shiterating!' as the fight starts, and on his title card after he ended your last run; the achievement 'Stop shiterating' (three runs in a row ended by the same boss)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/65"}
+      - {item: "Original techno-like music rendered by our own script (tools/music/render.py, no samples): a loop per floor group, boss, final boss and canteen, office sounds synthesised, a stinger between loops, a cleared room muffled; music volume and mute in the options; the bot's balance numbers unchanged", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/65"}
+      - {item: "Achievement framework from data: categories, measurable counters fed by game/achievement_feed.gd, rewards item/weapon/cosmetic/certificate, a job title every 50, the systematic achievements generated (tools/achievements/build.py)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/65"}
+      - {item: "The sheet's unlocks that fit the item system: Lade 2, Container, Reply-All Ray, Vingerwijzer, Agendablokker, Borrow Checker, Hosts-bestand", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/65"}
+      - {item: "Headline joke achievements through writers and a separate harsh jury, only 4-5 in the game and marked provisional; the orange lines in a list for Mark (docs/explanation/humour-orange-v0.8.md)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/humour-achievements-v0.8.md"}
+      - {item: "Mark's tof/niet per item of the humour bible, his own calibration set (five laughs, five groans) and his ticks on the orange list", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/humour-bible.md"}
+      - {item: "A name for the game (#60)", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/60"}
+      - {item: "About 1000 achievements: the rest of the sheet's table (more items, secret and absurd ones, ultimates such as MASSA-ONT-SLAG!, cosmetics with their own art)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/humour-bible.md"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"
@@ -158,7 +171,7 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "Ik heb alle grappen herschreven in de toon kantoor x IT x kosmische horror en de moeilijkheid laten oplopen zoals in de bekende kelder-roguelite: de bot speelt nu echt en haalt in een op de vier runs het einde"
+  phase: "De game heeft eigen techno-muziek, een achievementsysteem met honderden achievements, promoties en zeven nieuwe ontgrendelbare items, en de CEO zegt nu: This is not improvement. Stop shiterating!"
   next:
-    - "Ik wacht op de speeltest van de nieuwe teksten en de nieuwe moeilijkheid, en op de keuze voor een naam; een ontwijk-rol en een korte bevriezing bij een kill heb ik klaarliggen als voorstel"
+    - "Ik wacht op Marks tof/niet per punt van de humorbijbel, zijn vinkjes op de oranje lijst en de keuze voor een naam; daarna vul ik de achievements verder aan richting 1000"
     - "Ik bouw de vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"

@@ -1,0 +1,29 @@
+{
+  "id": "b_agendablokker",
+  "theme": "B",
+  "name": "ITEM_B_AGENDABLOKKER_NAME",
+  "flavor": "ITEM_B_AGENDABLOKKER_FLAVOR",
+  "type": "active",
+  "quality": 2,
+  "pools": [
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "active",
+    "card",
+    "boss",
+    "meta:unlock"
+  ],
+  "active": {
+    "effect": "freeze_enemies",
+    "seconds": 3.0,
+    "charges": 1,
+    "per_floor": true,
+    "bubble": "ITEM_B_AGENDABLOKKER_BUBBLE"
+  },
+  "visual": {
+    "sprite": "props/icon-agenda.png"
+  },
+  "unlock": "achievement:could_have_been_an_email"
+}
