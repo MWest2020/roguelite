@@ -1,0 +1,27 @@
+{
+  "id": "b_container",
+  "theme": "B",
+  "name": "ITEM_B_CONTAINER_NAME",
+  "flavor": "ITEM_B_CONTAINER_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "movement",
+    "defence",
+    "rule:container",
+    "meta:unlock"
+  ],
+  "stats": {
+    "health": {
+      "flat": 1
+    }
+  },
+  "movement": {
+    "immune": 1.0
+  },
+  "unlock": "achievement:works_on_my_machine"
+}

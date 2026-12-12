@@ -16,7 +16,7 @@ static func floor_sim(code: String, items: Array = []) -> CoreSim:
 		typed.append(pack.item(id))
 	# v0.3: the game's own floor bands, scaling, notes and levels (floors.json, levels.json).
 	return CoreSim.new({"seed": code, "items": typed, "enemy_defs": pack.enemy_defs(), "wave_sizes": [12],
-		"room_templates": pack.room_templates, "god_mode": true, "floor": true, "item_pool": pack.items,
+		"room_templates": pack.room_templates, "god_mode": true, "floor": true, "item_pool": pack.base_items(),
 		"floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}), "levels": pack.level_config()})
 
 

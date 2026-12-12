@@ -95,3 +95,23 @@ UI_NOTE_RAINBOW,The logo,Het logo
 UI_NOTE_EGG,Sticky note,Geeltje
 UI_BALANCE_WARNINGS,"balance.cfg: %d value(s) not used, defaults instead (see the Output panel)","balance.cfg: %d waarde(n) niet gebruikt, standaard genomen (zie het Output-paneel)"
 UI_TWEAKS_RELOADED,Balance and text reloaded,Balance en teksten herladen
+UI_ACH_CERTIFICATE,Certificate: %s,Certificaat: %s
+UI_ACH_CERTIFICATES,%d new certificates (TAB),%d nieuwe certificaten (TAB)
+UI_ACH_NEW_TITLE,New title: %s,Nieuwe functie: %s
+UI_ACH_TITLE,%s   %d/%d,%s   %d/%d
+UI_ACH_COSMETIC,New in your wardrobe: %s,Nieuw in je kast: %s
+UI_ACH_KEYS,LEFT/RIGHT: CATEGORY   UP/DOWN: SCROLL   C: OUTFIT,LINKS/RECHTS: CATEGORIE   OMHOOG/OMLAAG: SCROLLEN   C: OUTFIT
+UI_ACH_OUTFIT,Outfit: %s,Outfit: %s
+UI_ACH_OUTFIT_NONE,none,geen
+UI_WEAR_CAPE,cape,cape
+UI_WEAR_STAIN,coffee stain,koffievlek
+UI_WEAR_TIE,tie,stropdas
+UI_WEAR_CABLE,cable,kabel
+UI_WEAR_MEDAL,medal,medaille
+UI_WEAR_BADGE,badge,pasje
+UI_WEAR_SHADES,shades,zonnebril
+UI_WEAR_PARTYHAT,party hat,feesthoedje
+UI_MUSIC,MUSIC,MUZIEK
+UI_MUSIC_VOLUME,<     %d%%     >,<     %d%%     >
+UI_MUSIC_OFF,OFF (M),UIT (M)
+UI_OPTIONS_KEYS_MUSIC,5 OR M: MUSIC ON/OFF   -/+: VOLUME,5 OF M: MUZIEK AAN/UIT   -/+: VOLUME

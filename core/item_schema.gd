@@ -22,9 +22,10 @@ const TOP_KEYS: Array[String] = [
 ## ram: damage (x the player's damage) to an enemy run into at speed; knockback: how far it flies
 ## (and the chain: whoever it slams into flies on); wall_stun: seconds dazed after hitting a wall
 ## at speed; alarm: seconds of moving at speed in a fight that set off the fire alarm (sprinklers:
-## every enemy wet and in a panic, the floor slippery).
+## every enemy wet and in a panic, the floor slippery). v0.8: immune (1: the player's own items
+## no longer hit back: no crash after a rush, no daze from a wall; the Container, the Borrow Checker).
 const MOVEMENT_KEYS := [["inertia", 0.0, 0.98], ["bounce", 0.0, 1.0], ["ram", 0.0, 50.0],
-	["knockback", 0.0, 400.0], ["wall_stun", 0.0, 3.0], ["alarm", 0.0, 120.0]]
+	["knockback", 0.0, 400.0], ["wall_stun", 0.0, 3.0], ["alarm", 0.0, 120.0], ["immune", 0.0, 1.0]]
 ## v0.3 start familiars: how a familiar item behaves. guard: orbits the player, stops enemy shots
 ## and zaps the nearest intruder; shooter: follows the player and throws the player's shots.
 ## v0.3: orbit (circles close and bumps enemies it touches), aura (puts a status on the enemies
@@ -41,9 +42,12 @@ const FAMILIAR_KINDS: Array[String] = ["guard", "shooter", "orbit", "aura"]
 ## v0.7: rush (`seconds` of moveSpeed x `speed` and fire rate x `fire`, then `crash` seconds at
 ## x `crash_mult`), charge (`seconds` straight ahead at `speed` x the walking speed, ramming for
 ## `damage` x the player's damage and `knockback`; a wall ends it with `crash` seconds dazed).
-const ACTIVE_EFFECTS: Array[String] = ["freeze_enemies", "shockwave", "nuke", "heal", "charm", "shield", "rush", "charge"]
+## v0.8: turret (a paper-jam turret where the player stands, `seconds` long, throwing one of the
+## player's shots at the nearest enemy every `interval` s at `damage` x the player's damage).
+## `bubble`: the string key the game shows over the boss a freeze stops (default the card's).
+const ACTIVE_EFFECTS: Array[String] = ["freeze_enemies", "shockwave", "nuke", "heal", "charm", "shield", "rush", "charge", "turret"]
 const ACTIVE_KEYS: Array[String] = ["effect", "seconds", "charges", "rooms", "kills", "per_floor", "damage", "radius", "share", "boss_share", "heal",
-	"speed", "fire", "crash", "crash_mult", "knockback"]
+	"speed", "fire", "crash", "crash_mult", "knockback", "interval", "bubble"]
 const REQUIRED: Array[String] = ["id", "theme", "name", "flavor", "type", "quality", "pools", "tags"]
 ## v0.3 `wear`: a key of the theme's wearables (theme.json "wear"): the player wears it while the
 ## item is carried (Mark: "Changes in appearance on the main character").
@@ -219,9 +223,11 @@ static func _check_active(a, type: String, where: String, e: Array[String]) -> v
 		if a.has(k) and (not _is_number(a[k]) or is_nan(float(a[k])) or float(a[k]) < 0.0 or float(a[k]) > 1000.0):
 			e.append("%s: active.%s must be a number 0-1000" % [where, k])
 	# v0.7 rush and charge: speeds and the crash, in sane ranges (a charge at 5x is a teleport).
-	for k in [["speed", 0.1, 4.0], ["fire", 0.1, 4.0], ["crash", 0.0, 10.0], ["crash_mult", 0.1, 1.0]]:
+	for k in [["speed", 0.1, 4.0], ["fire", 0.1, 4.0], ["crash", 0.0, 10.0], ["crash_mult", 0.1, 1.0], ["interval", 0.2, 10.0]]:
 		if a.has(k[0]) and (not _is_number(a[k[0]]) or is_nan(float(a[k[0]])) or float(a[k[0]]) < k[1] or float(a[k[0]]) > k[2]):
 			e.append("%s: active.%s must be a number %s-%s" % [where, k[0], str(k[1]), str(k[2])])
+	if a.has("bubble") and (not a["bubble"] is String or not str(a["bubble"]).to_upper() == str(a["bubble"])):
+		e.append("%s: active.bubble must be a string key in capitals" % where)
 	if a.get("effect", "") not in ACTIVE_EFFECTS:
 		e.append("%s: active.effect must be one of %s" % [where, ACTIVE_EFFECTS])
 	var secs = a.get("seconds", null)

@@ -1,0 +1,53 @@
+{
+  "id": "b_reply_all_ray",
+  "theme": "B",
+  "name": "ITEM_B_REPLY_ALL_RAY_NAME",
+  "flavor": "ITEM_B_REPLY_ALL_RAY_FLAVOR",
+  "type": "passive",
+  "quality": 4,
+  "pools": [
+    "treasure",
+    "boss"
+  ],
+  "tags": [
+    "projectile",
+    "laser",
+    "chain",
+    "set:bureaucracy",
+    "meta:unlock"
+  ],
+  "modules": [
+    {
+      "hook": "shape",
+      "module": "laser",
+      "params": {
+        "speedMult": 2.8,
+        "length": 48,
+        "pierce": 3,
+        "piercePerStack": 1
+      }
+    },
+    {
+      "hook": "onHit",
+      "module": "chain",
+      "params": {
+        "count": 2,
+        "countPerStack": 1,
+        "range": 130,
+        "damageMult": 0.6
+      }
+    }
+  ],
+  "visual": {
+    "projectileSprite": {
+      "skin": "projectiles/beam.png",
+      "fits": [
+        "laser"
+      ],
+      "orient": "velocity",
+      "trail": null
+    },
+    "wear": "partyhat"
+  },
+  "unlock": "achievement:reply_all"
+}

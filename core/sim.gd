@@ -271,6 +271,24 @@ var room_event := {}
 var ev_event := ""
 var ev_alarm := false
 var ev_crash := ""
+## v0.8 rule tags (an item's tags "rule:<word>", data only): borrow_once (the Borrow Checker: one
+## item per room; a second pedestal or chest in the same room stays shut), hosts (the hosts file:
+## once per floor a hit that would put the player down sends the player back to the last room
+## visited instead, with half a heart). `ev_borrow`: a pickup the rule refused this tick;
+## `ev_hosts`: the hosts file just fired.
+var rules := {}
+var _borrowed_room := -1
+var _prev_room := -1
+var _hosts_floor := -1
+var _hosts_to := -1
+var ev_borrow := false
+var ev_hosts := false
+## v0.8 turrets (the active effect "turret", tray 2's paper jam): [position, seconds left,
+## cooldown, the active item's numbers]. They stay where they were put and go with the room.
+var turrets: Array = []
+## v0.8 bookkeeping for the game's achievements, never read by the simulation: the reactions
+## that went off this tick ("<a>_<b>", the reaction table's statuses).
+var ev_reactions: Array = []
 ## v0.7: the balance file's enemy shot speed and fire rate on this floor (Tuning).
 var shot_speed_mult := 1.0
 var fire_rate_mult := 1.0
@@ -454,6 +472,11 @@ func set_items(items: Array[ItemDef]) -> void:
 	_child_range_px = _range_px * ProjectileManager.CHILD_RANGE
 	_shot_speed_px = stats.get_stat("shotSpeed") * Tuning.shot_speed_px
 	_sync_familiars(items)
+	rules = {}
+	for it in items:
+		for tag in it.tags:
+			if tag.begins_with("rule:"):
+				rules[tag.substr(5)] = true
 	move_cfg = {}
 	for it in items:
 		for k in it.movement:
@@ -476,6 +499,7 @@ func _reset_motion() -> void:
 
 func start_room(index: int, entry_door: int = -1) -> void:
 	room_index = index
+	turrets.clear()
 	_reset_motion()
 	room = RoomLayout.generate(rng.layout, index, ordinary_types(), wave_sizes, room_templates)
 	proj.clear()
@@ -524,6 +548,7 @@ func next_room() -> void:
 ## room. The weapons and passive items on offer leave out what the player already carries.
 func start_floor(index: int) -> void:
 	floor_index = index
+	_prev_room = -1
 	var pools := floor_pools()
 	var weapons: Array[ItemDef] = pools[0]
 	var passives: Array[ItemDef] = pools[1]
@@ -551,6 +576,8 @@ func start_floor(index: int) -> void:
 		active_charges = int(active_item.active.get("charges", 1))
 	ev_floor = true
 	enter_room(floor.start_id(), -1)
+	# (After entering: the previous floor's last room is not a room of this floor.)
+	_prev_room = -1
 
 
 ## The weapons and chest items a new floor may offer: [weapons, passives]. Items the player holds
@@ -641,7 +668,10 @@ func _apply_band(index: int, cfg: Dictionary) -> void:
 ## Enters room `id` of the floor through the door opposite `entry_door` (-1: the room's centre).
 func enter_room(id: int, entry_door: int) -> void:
 	var r := floor.room(id)
+	if room_id != id:
+		_prev_room = room_id
 	room_id = id
+	turrets.clear()
 	room_index = floor_index * 64 + id
 	room = r.layout
 	proj.clear()
@@ -1018,6 +1048,34 @@ func _update_familiars() -> void:
 				spawn_projectile(p, dir.rotated(a), _damage * mult, 0, -1)
 
 
+## v0.8 turrets: each throws one of the player's shots (every module of the build) at the
+## nearest enemy within 260 units every `interval` s, at `damage` x the player's damage, until its
+## time is up.
+func _update_turrets() -> void:
+	if player_dead:
+		return
+	var k := 0
+	while k < turrets.size():
+		var t: Array = turrets[k]
+		t[1] -= DT
+		if t[1] <= 0.0:
+			turrets.remove_at(k)
+			continue
+		k += 1
+		t[2] -= DT
+		if t[2] > 0.0:
+			continue
+		var p: Vector2 = t[0]
+		var e := enemies.nearest(p, 260.0)
+		if e < 0:
+			t[2] = 0.0
+			continue
+		var cfg: Dictionary = t[3]
+		t[2] += float(cfg.get("interval", 0.6))
+		var to: Vector2 = enemies.pos[e] - p
+		spawn_projectile(p, to.normalized() if to.length_squared() > 0.0001 else Vector2.RIGHT, _damage * float(cfg.get("damage", 0.6)), 0, -1)
+
+
 ## The card button, on the press: the active item's effect (v0.5: a pool of effects, see
 ## ItemSchema.ACTIVE_EFFECTS). freeze_enemies: every enemy in the room (bosses too) stands still for
 ## `seconds`; shockwave: `damage` x the player's damage to every enemy within `radius`, pushed
@@ -1079,6 +1137,9 @@ func _use_card(card: bool) -> void:
 			_rush = a
 			rush_left = secs
 			crash_left = 0.0
+		"turret":
+			# v0.8 tray 2: a paper-jam turret where the player stands.
+			turrets.append([player_pos, secs, 0.0, a])
 		"charge":
 			# v0.7 the shopping cart: straight ahead where the player last went, ramming.
 			_charge = a
@@ -1150,7 +1211,11 @@ func _update_pickups(use: bool) -> void:
 					continue
 				player_shield += 1
 			"pedestal":
+				if rules.has("borrow_once") and _borrowed_room == room_index:
+					ev_borrow = true
+					continue
 				give_item(p.item)
+				_borrowed_room = room_index
 				var g: int = p.group
 				pickups = pickups.filter(func(o): return o.kind != "pedestal" or o.group != g)
 			"exit":
@@ -1165,7 +1230,12 @@ func _update_pickups(use: bool) -> void:
 		return
 	for p in pickups:
 		if p.kind == "chest" and not p.opened and p.pos.distance_to(player_pos) <= USE_REACH:
+			if rules.has("borrow_once") and _borrowed_room == room_index:
+				ev_borrow = true
+				return
 			_open_chest(p)
+			if rules.has("borrow_once"):
+				_borrowed_room = room_index
 			return
 	# v0.5: the canteen, vending machines, the envelope and the NPCs (the nearest in reach).
 	var near := interactable_near()
@@ -1245,6 +1315,9 @@ func _interact(p: Pickup) -> void:
 			if budget < p.text:
 				ev_shop.append(["broke", p.item, p.text, p.note])
 				return
+			if p.item != null and p.note not in ["heal", "shield"] and rules.has("borrow_once") and _borrowed_room == room_index:
+				ev_borrow = true
+				return
 			earn(-p.text, p.pos, "shop")
 			match p.note:
 				"heal":
@@ -1254,6 +1327,7 @@ func _interact(p: Pickup) -> void:
 				_:
 					if p.item != null:
 						give_item(p.item)
+						_borrowed_room = room_index
 			ev_shop.append(["bought", p.item, p.text, p.note])
 			# The stock lives in the room's pickups from the first visit on (the floor's draw stays
 			# as it was made: FloorMap.digest_text never changes with play).
@@ -1501,6 +1575,9 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 	ev_event = ""
 	ev_alarm = false
 	ev_crash = ""
+	ev_borrow = false
+	ev_hosts = false
+	ev_reactions.clear()
 	ev_shockwave = []
 	ev_card_boss = false
 	ev_zaps.clear()
@@ -1522,6 +1599,7 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 	_fire()
 	_update_chain()
 	_update_familiars()
+	_update_turrets()
 	_update_enemies()
 	enemies.build_grid()
 	grid_dirty = false
@@ -1537,6 +1615,15 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 	_check_level()
 	_bill()
 	_update_room()
+	if _hosts_to >= 0 and room_cleared_tick == tick:
+		# The room was cleared on the same tick: the player stays (with the half heart).
+		_hosts_to = -1
+	if _hosts_to >= 0:
+		# The hosts file: resolved to the last room visited, not this one.
+		var to := _hosts_to
+		_hosts_to = -1
+		enter_room(to, -1)
+		player_iframes = maxf(player_iframes, 1.5)
 	if _floor_queued:
 		_floor_queued = false
 		start_floor(floor_index + 1)
@@ -1583,7 +1670,7 @@ func _move_special(move: Vector2, walk: float) -> void:
 		rush_left -= DT
 		if rush_left <= 0.0:
 			rush_left = 0.0
-			crash_left = float(_rush.get("crash", 0.0))
+			crash_left = 0.0 if float(move_cfg.get("immune", 0.0)) >= 1.0 else float(_rush.get("crash", 0.0))
 			if crash_left > 0.0:
 				ev_crash = "rush"
 	elif crash_left > 0.0:
@@ -1621,11 +1708,13 @@ func _move_special(move: Vector2, walk: float) -> void:
 		if into > 0.0:
 			var bounce := float(move_cfg.get("bounce", 0.0))
 			player_vel += n * into * (1.0 + bounce)
+			var immune := float(move_cfg.get("immune", 0.0)) >= 1.0
 			if charging:
 				charge_left = 0.0
-				daze = maxf(daze, float(_charge.get("crash", 0.5)))
-				ev_crash = "wall"
-			elif into >= walk * 0.9 and float(move_cfg.get("wall_stun", 0.0)) > 0.0 and daze <= 0.0:
+				if not immune:
+					daze = maxf(daze, float(_charge.get("crash", 0.5)))
+					ev_crash = "wall"
+			elif not immune and into >= walk * 0.9 and float(move_cfg.get("wall_stun", 0.0)) > 0.0 and daze <= 0.0:
 				daze = float(move_cfg["wall_stun"])
 				ev_crash = "wall"
 	player_pos = res
@@ -1890,6 +1979,7 @@ func apply_status(e: int, k: int, duration: float, dep: int, react: bool = true)
 			if r == null:
 				continue
 			_react(e, r, dep)
+			ev_reactions.append(str(r.get("key", "")))
 			var consumed: PackedInt32Array = r["consume"]
 			for c in consumed:
 				enemies.status[c * EnemyPool.MAX + e] = 0.0
@@ -1973,6 +2063,13 @@ func _hurt_player(amount: float, source := -1) -> void:
 		player_shield -= 1
 		return
 	player_hp -= scaled
+	if player_hp <= 0.0 and rules.has("hosts") and _hosts_floor != floor_index and floor_mode and _prev_room >= 0 \
+			and _prev_room != room_id and floor.room(_prev_room).cleared:
+		player_hp = 1.0
+		_hosts_floor = floor_index
+		_hosts_to = _prev_room
+		ev_hosts = true
+		return
 	if player_hp <= 0.0:
 		player_dead = true
 

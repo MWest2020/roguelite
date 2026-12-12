@@ -1,0 +1,29 @@
+{
+  "id": "b_borrow_checker",
+  "theme": "B",
+  "name": "ITEM_B_BORROW_CHECKER_NAME",
+  "flavor": "ITEM_B_BORROW_CHECKER_FLAVOR",
+  "type": "passive",
+  "quality": 3,
+  "pools": [
+    "chest",
+    "treasure"
+  ],
+  "tags": [
+    "defence",
+    "rule:borrow_once",
+    "meta:unlock"
+  ],
+  "stats": {
+    "damage": {
+      "mult": 1.25
+    },
+    "health": {
+      "flat": 2
+    }
+  },
+  "movement": {
+    "immune": 1.0
+  },
+  "unlock": "achievement:rust_evangelist"
+}

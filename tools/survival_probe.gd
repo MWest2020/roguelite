@@ -49,7 +49,7 @@ func _initialize() -> void:
 		var code := RngStreams.code_from_entropy(20261211 + first + k)
 		var s := CoreSim.new({"seed": code, "items": [] as Array[ItemDef], "enemy_defs": defs,
 			"wave_sizes": pack.balance.waves(), "god_mode": false, "room_templates": pack.room_templates, "floor": true,
-			"item_pool": pack.items, "floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}),
+			"item_pool": pack.base_items(), "floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}),
 			"levels": pack.level_config()})
 		var bot := SimBot.new()
 		bot.open_chests = chests

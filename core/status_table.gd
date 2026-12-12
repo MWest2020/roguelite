@@ -72,6 +72,8 @@ func add_reactions(rows: Array) -> void:
 			"effect": row["effect"],
 			"params": row.get("params", {}),
 			"consume": PackedInt32Array(),
+			# v0.8 bookkeeping: the table's own order ("wet_shock"), whichever status came first.
+			"key": "%s_%s" % [row["a"], row["b"]],
 		}
 		for c in row.get("consume", []):
 			var ci := index_of(c)

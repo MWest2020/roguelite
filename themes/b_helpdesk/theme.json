@@ -10,9 +10,35 @@
   "items": "items",
   "enemies": "enemies.json",
   "achievements": "achievements.json",
+  "achievementsSystematic": "achievements_systematic.json",
   "rooms": "rooms.json",
   "floors": "floors.json",
   "levels": "levels.json",
+  "music": {
+    "_doc": "v0.8 (game/music.gd): original loops rendered by tools/music/render.py (no samples; provenance in audio/music/provenance.json). floors: band id -> track; boss: boss rooms; final: the boss room of a final band; canteen: the canteen; stinger: between two loops.",
+    "tracks": {
+      "helpdesk": "audio/music/helpdesk.ogg",
+      "corporate": "audio/music/corporate.ogg",
+      "server": "audio/music/server.ogg",
+      "ascent": "audio/music/ascent.ogg",
+      "deep": "audio/music/deep.ogg",
+      "boss": "audio/music/boss.ogg",
+      "final": "audio/music/final.ogg",
+      "canteen": "audio/music/canteen.ogg"
+    },
+    "floors": {
+      "default": "helpdesk",
+      "helpdesk": "helpdesk", "open": "helpdesk",
+      "hr": "corporate", "marketing": "corporate", "service": "corporate",
+      "server": "server", "board": "server", "cloud": "server",
+      "upper": "ascent", "roof": "ascent", "strato": "ascent",
+      "orbit": "deep", "deep": "deep", "conclave": "deep"
+    },
+    "boss": "boss",
+    "final": "final",
+    "canteen": "canteen",
+    "stinger": "audio/music/stinger.ogg"
+  },
   "player": {
     "sprite": "characters/speler.png",
     "frames": 4

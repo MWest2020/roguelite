@@ -53,7 +53,7 @@ func test_fixed_seeds_match_goldens() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	var got := {}
 	for code in seed_codes():
-		got[code] = layout_and_loot(code, pack.items, pack.ordinary_enemy_types(), pack.room_templates)
+		got[code] = layout_and_loot(code, pack.base_items(), pack.ordinary_enemy_types(), pack.room_templates)
 	if has_flag("update-golden"):
 		var f := FileAccess.open(GOLDEN, FileAccess.WRITE)
 		f.store_string(JSON.stringify(got, "  ", true) + "\n")
