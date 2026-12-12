@@ -167,6 +167,7 @@ func toast(text: String) -> void:
 
 
 func reset_run() -> void:
+	_taunts.clear()
 	_pops.clear()
 	_banner_time = 0.0
 	_note_time = 0.0
@@ -183,6 +184,7 @@ func reset_run() -> void:
 
 ## Drops the texts that were translated when they appeared (after a language switch).
 func clear_texts() -> void:
+	_taunts.clear()
 	_ending_time = 0.0
 	_banner_time = 0.0
 	_note_time = 0.0
@@ -246,6 +248,7 @@ func show_lore(text: String) -> void:
 
 
 func hide_lore() -> void:
+	_taunts.clear()
 	_lore_time = 0.0
 	_free_bubbles.clear()
 	_note_time = 0.0
@@ -777,6 +780,12 @@ func achievement_categories() -> Array:
 	return cats.filter(func(c): return c == "" or progress == null or progress.category_counts(c).y > 0)
 
 
+## How many lines the category on screen holds (for the scroll keys).
+func ach_count() -> int:
+	var cats := achievement_categories()
+	return 0 if cats.is_empty() else achievements_in(cats[posmod(ach_cat, cats.size())]).size()
+
+
 func achievements_in(category: String) -> Array:
 	if progress == null:
 		return []
@@ -794,6 +803,8 @@ func _achievements_page(box: Rect2, top: float) -> void:
 		_say(_small, SMALL_SIZE, tr("UI_ACH_OUTFIT") % (tr("UI_WEAR_" + outfit.to_upper()) if not outfit.is_empty() else tr("UI_ACH_OUTFIT_NONE")),
 			Vector2(box.end.x - 8, top), _c("wall"), true)
 	var cats := achievement_categories()
+	if cats.is_empty():
+		return
 	ach_cat = posmod(ach_cat, cats.size())
 	var cat: String = cats[ach_cat]
 	var cc := progress.category_counts(cat)
@@ -924,8 +935,9 @@ func _options() -> void:
 		k += 1
 	# v0.8 music: the volume in steps of 10 %, or off.
 	_plated(_small, SMALL_SIZE, tr("UI_MUSIC"), OPTION_Y[4] - 18.0, false)
-	var vol := tr("UI_MUSIC_OFF") if music_muted or music_volume <= 0 else tr("UI_MUSIC_VOLUME") % (music_volume * 10)
-	_say_centred(_font, FONT_SIZE, "  5  " + vol, OPTION_Y[4], _c("wall") if music_muted else _c("player"))
+	var off := music_muted or music_volume <= 0
+	var vol := tr("UI_MUSIC_OFF") if off else tr("UI_MUSIC_VOLUME") % (music_volume * 10)
+	_say_centred(_font, FONT_SIZE, vol, OPTION_Y[4], _c("wall") if off else _c("player"))
 	var keys := _wrap(_small, SMALL_SIZE, tr("UI_OPTIONS_KEYS_TOUCH" if touch_on else "UI_OPTIONS_KEYS") + ("" if touch_on else "   " + tr("UI_OPTIONS_KEYS_MUSIC")), box.size.x - 16.0)
 	for j in keys.size():
 		_plated(_small, SMALL_SIZE, keys[j], box.end.y - 8.0 - (keys.size() - 1 - j) * 10.0, false)

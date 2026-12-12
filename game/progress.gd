@@ -42,8 +42,13 @@ static func open(defs: Array, path := PATH, promos := {}) -> Progress:
 	if not path.is_empty() and cfg.load(path) == OK:
 		for k in cfg.get_section_keys("counters") if cfg.has_section("counters") else []:
 			p.counters[k] = int(cfg.get_value("counters", k, 0))
+		var known := {}
+		for a in defs:
+			known[a["id"]] = true
+		# Only achievements the theme still has (a renamed one must not inflate the count).
 		for k in cfg.get_section_keys("earned") if cfg.has_section("earned") else []:
-			p.earned[k] = true
+			if known.has(k):
+				p.earned[k] = true
 		for k in cfg.get_section_keys("meta") if cfg.has_section("meta") else []:
 			p.meta[k] = str(cfg.get_value("meta", k, ""))
 	# Achievements added since the counters were saved (v0.8: hundreds at once) are earned at
@@ -126,7 +131,7 @@ func title_key(count := -1) -> String:
 	if titles.is_empty():
 		return ""
 	var n := earned.size() if count < 0 else count
-	return str(titles[clampi(n / maxi(int(promotions.get("every", 50)), 1), 0, titles.size() - 1)])
+	return str(titles[clampi(floori(float(n) / maxi(int(promotions.get("every", 50)), 1)), 0, titles.size() - 1)])
 
 
 ## The wearables earned as cosmetics (theme wear keys), in theme order.
@@ -143,7 +148,7 @@ func category_counts(category: String) -> Vector2i:
 	var n := 0
 	var got := 0
 	for a in achievements:
-		if a.get("category", "") == category:
+		if category == "" or a.get("category", "") == category:
 			n += 1
 			if earned.has(a["id"]):
 				got += 1

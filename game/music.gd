@@ -102,9 +102,11 @@ func apply_volume() -> void:
 func follow(sim: CoreSim, dt: float) -> void:
 	if _a == null:
 		return
-	AudioServer.set_bus_effect_enabled(_bus, 0, sim != null and sim.doors_open and not sim.player_dead)
+	if AudioServer.get_bus_effect_count(_bus) > 0:
+		AudioServer.set_bus_effect_enabled(_bus, 0, sim != null and sim.doors_open and not sim.player_dead)
 	var want := track_for(sim)
-	if want != current and want != _pending and tracks.has(want):
+	var heading := _pending if not _pending.is_empty() else current
+	if want != heading and tracks.has(want):
 		_switch(want)
 	if _fading != null:
 		_fade_left -= dt
@@ -112,8 +114,7 @@ func follow(sim: CoreSim, dt: float) -> void:
 		# Equal power: cos of the way through.
 		_fading.volume_db = linear_to_db(maxf(cos((1.0 - t) * PI * 0.5), 0.0001))
 		if _fade_left <= 0.0:
-			_fading.stop()
-			_fading = null
+			_drop_fading()
 	if not _pending.is_empty():
 		_pending_left -= dt
 		if _pending_left <= 0.0:
@@ -125,13 +126,18 @@ func follow(sim: CoreSim, dt: float) -> void:
 
 
 func _switch(want: String) -> void:
+	if not _pending.is_empty():
+		# A switch is already waiting for its first beat: it just goes somewhere else.
+		_pending = want
+		_pending_left = START_DELAY
+		return
 	if current.is_empty() or not _a.playing:
-		# The first loop of the session (or nothing playing yet): straight in.
-		_pending = ""
+		# The first loop of the session (or nothing playing): straight in.
 		current = want
 		_a.stream = tracks[want]
 		_a.play()
 		return
+	_drop_fading()
 	_fading = _a
 	_fade_left = FADE_OUT
 	if stinger != null:
@@ -143,11 +149,21 @@ func _switch(want: String) -> void:
 	_a = AudioStreamPlayer.new()
 	_a.bus = BUS
 	add_child(_a)
-	var old := _fading
-	get_tree().create_timer(FADE_OUT + 0.1).timeout.connect(func(): if is_instance_valid(old) and old != _a: old.queue_free())
+
+
+func _drop_fading() -> void:
+	if _fading != null:
+		_fading.stop()
+		_fading.queue_free()
+		_fading = null
 
 
 func stop() -> void:
+	_drop_fading()
+	_pending = ""
+	_pending_left = 0.0
+	if _stinger != null:
+		_stinger.stop()
 	if _a != null:
 		_a.stop()
 	current = ""

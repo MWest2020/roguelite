@@ -392,10 +392,10 @@ func _build_nodes() -> void:
 	for k in 4:
 		var ts := Sprite2D.new()
 		ts.texture = pack.texture(str(pack.meta.get("room", {}).get("printer", "")))
+		ts.centered = false
 		ts.visible = false
 		_turret_sprites.append(ts)
-		_hud.add_sibling(ts)
-		move_child(ts, _hud.get_index())
+		_enemy_root.add_child(ts)
 	# The touch controls (v0.2), see-through, over the room and the HUD.
 	_touch = preload("res://game/touch_controls.gd").new()
 	_touch.pal = pal
@@ -961,6 +961,9 @@ func _place_greats() -> void:
 ## item or a cosmetic) and a new job title get the box; plain certificates are gathered and
 ## shown as one toast a moment later, so a first run's dozen certificates do not bury the game.
 func _count_progress() -> void:
+	# The first screen is not a run yet.
+	if not _started:
+		return
 	var before := progress.earned.size()
 	var got := _feed.tick(sim)
 	for a in got:
@@ -975,9 +978,9 @@ func _count_progress() -> void:
 			_:
 				_certs.append(a)
 				_cert_wait = 1.2
-	var every := int(progress.promotions.get("every", 0))
-	if every > 0 and progress.earned.size() / every > before / every:
-		_hud.say(tr("UI_ACH_NEW_TITLE") % tr(progress.title_key()), tr("ACH_CERTIFICATE"))
+	var title := progress.title_key()
+	if not title.is_empty() and title != progress.title_key(before):
+		_hud.say(tr("UI_ACH_NEW_TITLE") % tr(title), tr("ACH_CERTIFICATE"))
 	_cert_wait -= CoreSim.DT
 	if not _certs.is_empty() and _cert_wait <= 0.0:
 		_hud.toast(tr("UI_ACH_CERTIFICATE") % Progress.text(_certs[0], "name") if _certs.size() == 1 else tr("UI_ACH_CERTIFICATES") % _certs.size())
@@ -1010,7 +1013,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_M and _started:
 		set_music(_hud.music_volume, not _hud.music_muted)
-		_hud.toast(tr("UI_MUSIC_OFF") if _hud.music_muted else tr("UI_MUSIC_VOLUME") % (_hud.music_volume * 10))
+		_hud.toast(tr("UI_MUSIC_OFF") if _hud.music_muted or _hud.music_volume <= 0 else tr("UI_MUSIC_VOLUME") % (_hud.music_volume * 10))
 		return
 	if not _started and _is_start(event):
 		_started = true
@@ -1098,13 +1101,15 @@ func _menu_input(event: InputEvent) -> void:
 				_hud.menu_pick = posmod(_hud.menu_pick - 1, pack.enemy_defs().size())
 		KEY_DOWN, KEY_S:
 			if _hud.menu_page == 2:
-				_hud.ach_pick += 1
+				_hud.ach_pick = mini(_hud.ach_pick + 1, maxi(_hud.ach_count() - 1, 0))
 			else:
 				_hud.menu_pick = posmod(_hud.menu_pick + 1, pack.enemy_defs().size())
 		KEY_PAGEUP:
-			_hud.ach_pick = maxi(_hud.ach_pick - 12, 0)
+			if _hud.menu_page == 2:
+				_hud.ach_pick = maxi(_hud.ach_pick - 12, 0)
 		KEY_PAGEDOWN:
-			_hud.ach_pick += 12
+			if _hud.menu_page == 2:
+				_hud.ach_pick = mini(_hud.ach_pick + 12, maxi(_hud.ach_count() - 1, 0))
 		KEY_LEFT, KEY_A:
 			if _hud.menu_page == 2:
 				_hud.ach_cat -= 1
@@ -1175,9 +1180,9 @@ func _options_input(event: InputEvent) -> void:
 	if pick == SCHEMES.size() + LOCALES.size():
 		# The music line: the left third quieter, the right third louder, the middle on/off.
 		var dx: float = event.position.x - GameView.SIZE.x / 2.0 if event is InputEventMouseButton else 0.0
-		if dx < -40.0:
+		if dx < -22.0:
 			set_music(_hud.music_volume - 1, false)
-		elif dx > 40.0:
+		elif dx > 22.0:
 			set_music(_hud.music_volume + 1, false)
 		else:
 			set_music(_hud.music_volume, not _hud.music_muted)
@@ -1196,6 +1201,9 @@ func _options_input(event: InputEvent) -> void:
 
 ## v0.8 music volume (0-10) and mute, at once and kept in the settings.
 func set_music(volume: int, muted: bool) -> void:
+	# Turning music on at volume 0 brings it back at the default.
+	if not muted and volume <= 0 and _hud.music_muted:
+		volume = 7
 	_hud.music_volume = clampi(volume, 0, 10)
 	_hud.music_muted = muted
 	if _music != null:

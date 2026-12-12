@@ -43,6 +43,7 @@ var _boss_hits := 0
 var _picks := 0
 var _weapons := 0
 var _read_rooms := {}
+var _event_rooms := {}
 var _kill_ticks: Array[int] = []
 var _break_ticks: Array[int] = []
 var _down := false
@@ -107,6 +108,7 @@ func reset(sim: CoreSim) -> void:
 	_picks = 0
 	_weapons = 0
 	_read_rooms.clear()
+	_event_rooms.clear()
 	_kill_ticks.clear()
 	_break_ticks.clear()
 	_down = false
@@ -170,7 +172,9 @@ func tick(sim: CoreSim) -> Array:
 			got += progress.add("rooms_clean")
 		if room.elite >= 0 and not room.congregation:
 			got += progress.add("elites_freed")
-	if not sim.ev_event.is_empty():
+	# A room's event counts once per run (the hosts file can send you back into its room).
+	if not sim.ev_event.is_empty() and not _event_rooms.has(sim.room_index):
+		_event_rooms[sim.room_index] = true
 		got += progress.add("event_" + sim.ev_event)
 		got += progress.add("events_seen")
 	got += progress.add("alarms") if sim.ev_alarm else []
@@ -192,6 +196,9 @@ func tick(sim: CoreSim) -> Array:
 			picked.append(ev[1])
 	for ev in sim.ev_review:
 		if ev[0] and ev.size() > 2 and ev[2] != null:
+			picked.append(ev[2])
+	for ev in sim.ev_npc:
+		if ev[0] == "concierge" and ev[1] in ["done", "already"] and ev[2] is ItemDef:
 			picked.append(ev[2])
 	for it in picked:
 		_picks += 1
@@ -246,7 +253,7 @@ func tick(sim: CoreSim) -> Array:
 		elif str(ev[1]) != "ambush_start":
 			got += progress.add("review_bad")
 	for ev in sim.ev_npc:
-		if ev[0] == "concierge":
+		if ev[0] == "concierge" and ev[1] != "ready":
 			got += progress.add("talk_concierge")
 			if ev[1] == "done":
 				got += progress.add("quests_done")
@@ -266,7 +273,8 @@ func tick(sim: CoreSim) -> Array:
 				got += progress.add("floor_clean_%d" % sim.floor_index)
 				got += progress.add("floors_clean")
 			got += progress.add("invoice_best", int(sim.invoice), true)
-		got += progress.add("floor_best", sim.floor_index + 1, true)
+		if sim.tick > 0 or sim.floor_index == 0:
+			got += progress.add("floor_best", sim.floor_index + 1, true)
 		if sim.quarter >= 2:
 			got += progress.add("overtime_best", sim.quarter - 1, true)
 		_floor_tick = sim.tick
@@ -290,7 +298,9 @@ func _run_started() -> Array:
 	var last := str(progress.meta.get("last_day", ""))
 	if last != today:
 		got += progress.add("days_played")
-		var yesterday := Time.get_date_string_from_unix_time(int(Time.get_unix_time_from_system()) - 86400)
+		# Local dates on both sides (noon, so a daylight-saving night cannot skip a day).
+		var noon := Time.get_unix_time_from_datetime_dict({"year": now["year"], "month": now["month"], "day": now["day"], "hour": 12, "minute": 0, "second": 0})
+		var yesterday := Time.get_date_string_from_unix_time(noon - 86400)
 		var streak := int(progress.meta.get("streak", "0")) + 1 if last == yesterday else 1
 		progress.meta["streak"] = str(streak)
 		progress.meta["last_day"] = today

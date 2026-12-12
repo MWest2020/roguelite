@@ -499,6 +499,7 @@ func _reset_motion() -> void:
 
 func start_room(index: int, entry_door: int = -1) -> void:
 	room_index = index
+	turrets.clear()
 	_reset_motion()
 	room = RoomLayout.generate(rng.layout, index, ordinary_types(), wave_sizes, room_templates)
 	proj.clear()
@@ -575,6 +576,8 @@ func start_floor(index: int) -> void:
 		active_charges = int(active_item.active.get("charges", 1))
 	ev_floor = true
 	enter_room(floor.start_id(), -1)
+	# (After entering: the previous floor's last room is not a room of this floor.)
+	_prev_room = -1
 
 
 ## The weapons and chest items a new floor may offer: [weapons, passives]. Items the player holds
@@ -1049,6 +1052,8 @@ func _update_familiars() -> void:
 ## nearest enemy within 260 units every `interval` s, at `damage` x the player's damage, until its
 ## time is up.
 func _update_turrets() -> void:
+	if player_dead:
+		return
 	var k := 0
 	while k < turrets.size():
 		var t: Array = turrets[k]
@@ -1310,6 +1315,9 @@ func _interact(p: Pickup) -> void:
 			if budget < p.text:
 				ev_shop.append(["broke", p.item, p.text, p.note])
 				return
+			if p.item != null and p.note not in ["heal", "shield"] and rules.has("borrow_once") and _borrowed_room == room_index:
+				ev_borrow = true
+				return
 			earn(-p.text, p.pos, "shop")
 			match p.note:
 				"heal":
@@ -1319,6 +1327,7 @@ func _interact(p: Pickup) -> void:
 				_:
 					if p.item != null:
 						give_item(p.item)
+						_borrowed_room = room_index
 			ev_shop.append(["bought", p.item, p.text, p.note])
 			# The stock lives in the room's pickups from the first visit on (the floor's draw stays
 			# as it was made: FloorMap.digest_text never changes with play).
@@ -1606,6 +1615,9 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 	_check_level()
 	_bill()
 	_update_room()
+	if _hosts_to >= 0 and room_cleared_tick == tick:
+		# The room was cleared on the same tick: the player stays (with the half heart).
+		_hosts_to = -1
 	if _hosts_to >= 0:
 		# The hosts file: resolved to the last room visited, not this one.
 		var to := _hosts_to
@@ -1967,7 +1979,7 @@ func apply_status(e: int, k: int, duration: float, dep: int, react: bool = true)
 			if r == null:
 				continue
 			_react(e, r, dep)
-			ev_reactions.append("%s_%s" % [statuses.ids[other] if other < statuses.ids.size() else other, statuses.ids[k] if k < statuses.ids.size() else k])
+			ev_reactions.append(str(r.get("key", "")))
 			var consumed: PackedInt32Array = r["consume"]
 			for c in consumed:
 				enemies.status[c * EnemyPool.MAX + e] = 0.0
