@@ -340,3 +340,53 @@ dodging, no canteen, no active item). Read the bot as a lower bound for a carefu
 damage taken and an upper bound on speed. The feel needs Mark's own playtest; if quarter 2 feels
 too hard, raise its `[floor_damage]` lines towards 0.5, if the middle feels too easy, raise floors
 3-6 in `[floor_hp]`.
+
+### v0.7: faster and harder from floor 2 (Mark's playtest of v0.6, 11 Dec 2026: "tempo ligt nog te laag. eerste floor was goed, vanaf floor 2 in principe overpowered")
+
+Same probe and the same 48 seeds as the v0.6 column (`tools/survival_probe.gd -- --seeds=16 --first=0/16/32 --human`, three processes, merged; the v0.6 column is main at 3548af9 measured on these seeds, so it differs a little from the 48 seeds of the v0.6 section).
+
+New knobs, all per floor in `balance.cfg` with code defaults of 1.0 (the tests and goldens play the v0.6 game): `[floor_speed]` (enemy walking speed), `[floor_shot_speed]`, `[floor_fire_rate]` (shots and boss summons), `[floor_wave]` (colleagues per room), `[floor_heal]` (the chance a cleared room leaves an uptime; capped by what firewalls and chests leave), and `[items] stack_free` / `stack_damp` (weapon stacking, unchanged). Set for v0.7:
+
+| Floor | 1 | 2 | 3 | 4 | 5 | 6 | 7-8 | 9-11 | 12-14 |
+|---|---|---|---|---|---|---|---|---|---|
+| enemy speed | 1.0 | 1.1 | 1.12 | 1.15 | 1.18 | 1.2 | 1.18 | 1.05 | 1.0 |
+| shot speed | 1.0 | 1.2 | 1.2 | 1.2 | 1.2 | 1.2 | 1.2 | 1.05 | 1.0 |
+| fire rate | 1.0 | 1.15 | 1.15 | 1.15 | 1.15 | 1.15 | 1.15 | 1.0 | 1.0 |
+| wave size | 1.0 | 1.05 | 1.15 | 1.15 | 1.15 | 1.15 | 1.15 | 1.0 | 1.0 |
+| hearts from rooms | 1.0 | 0.7 | 0.7 | 0.7 | 0.7 | 0.7 | 0.7 | 1.0 | 1.0 |
+| hit points (`[floor_hp]`, v0.6 in brackets) | 1.0 | 1.0 | 1.2 | 1.25 | 1.35 (1.3) | 1.4 (1.35) | 1.35 | 0.85 | 0.85, 0.75, 0.75 |
+
+On top of that, from floor 2 a normal room has a 30 % chance of a room event (floors.json `events`: faster colleagues, more of them, the sprinklers, or a bigger pay-out), and the five movement items join the chest and shop pools (the bot picks them up like any item; it never uses an active item).
+
+| Floor | v0.6: survive | v0.6: alive after | **v0.7: survive** | **v0.7: alive after** | v0.6: half-hearts per room | **v0.7** | v0.6: room clear | **v0.7** | v0.6: boss share | **v0.7** |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 100 % | 100 % | **100 %** | **100 %** | 0.25 | **0.25** | 7.5 s | **7.5 s** | 28 % | **27 %** |
+| 2 | 100 % | 100 % | **94 %** | **94 %** | 0.46 | **0.57** | 9.6 s | **9.9 s** | 15 % | **23 %** |
+| 3 | 96 % | 96 % | **96 %** | **90 %** | 0.38 | **0.71** | 8.5 s | **9.4 s** | 12 % | **12 %** |
+| 4 | 100 % | 96 % | **98 %** | **88 %** | 0.29 | **0.41** | 7.9 s | **7.9 s** | 7 % | **10 %** |
+| 5 | 91 % | 88 % | **93 %** | **81 %** | 0.29 | **0.35** | 7.5 s | **7.6 s** | 10 % | **7 %** |
+| 6 | 100 % | 88 % | **95 %** | **77 %** | 0.16 | **0.27** | 7.6 s | **7.7 s** | 7 % | **5 %** |
+| 7 | 88 % | 77 % | **86 %** | **67 %** | 0.43 | **0.57** | 7.6 s | **7.2 s** | 13 % | **16 %** |
+| 8 | 89 % | 69 % | **91 %** | **60 %** | 0.23 | **0.32** | 5.7 s | **5.3 s** | 18 % | **20 %** |
+| 9 | 97 % | 67 % | **97 %** | **58 %** | 0.76 | **0.82** | 5.8 s | **5.9 s** | 5 % | **3 %** |
+| 10 | 100 % | 67 % | **96 %** | **56 %** | 1.03 | **0.86** | 5.3 s | **5.0 s** | 3 % | **4 %** |
+| 11 | 81 % | 54 % | **89 %** | **50 %** | 1.55 | **1.35** | 4.5 s | **4.1 s** | 1 % | **2 %** |
+| 12 | 81 % | 44 % | **83 %** | **42 %** | 1.80 | **1.81** | 4.8 s | **5.0 s** | 20 % | **21 %** |
+| 13 | 57 % | 25 % | **60 %** | **25 %** | 1.75 | **2.00** | 4.8 s | **4.6 s** | 18 % | **21 %** |
+| 14 | 75 % | 19 % | **67 %** | **17 %** | 1.99 | **1.94** | 5.1 s | **4.5 s** | 17 % | **18 %** |
+
+| Measure | target (brief) | v0.6 | **v0.7** |
+|---|---|---|---|
+| Floor 1 | as it was | 100 %, rooms 7.5 s | **100 %, rooms 7.5 s** (identical) |
+| Alive after floor 8 | about 55-65 % | 69 % | **60 %** |
+| Floors 2-8, deaths | steeper than v0.6 | 15 | **19** (floor 2: 0 to 3) |
+| Whole run (14 floors) finished | (v0.6 target 15-30 %) | 9 of 48 (19 %) | **8 of 48 (17 %)** |
+| Minutes for the bot (median run) | | 18.3 | **18.0** |
+
+Reading:
+- **Floor 2 is no longer a walk**: 3 of 48 runs end there (v0.6: none), the bot loses 0.57 half-hearts per room (0.46) and a room takes 9.9 s instead of 9.6 s although the build is the same: the colleagues come faster and there are more of them, so the pressure is up without dragging.
+- **The middle (3-8) is steeper**: survival per floor 86-98 % where v0.6 had 88-100 %, and every floor costs something (no 100 % floor between 2 and 8). The boss of floor 8 is the wall it should be (20 % of uptime).
+- **Quarter 2** is kept close to v0.6 (its tempo knobs at 1.0-1.05): with the first measurement (t1: quarter 2 also x1.08 speed and x1.1 shots) floor 12 became a wall (36 % survival) and only 8 % finished.
+- Measured on the way (48 seeds each): t1 (floor 2 also +10 % hit points) floor 2 at 88 %, alive after 8 56 %; t2 (floor 2 softer) 65 %; t3 (floors 5-6 at 1.4/1.45 hit points) 54 %; t4 (between) 60 % but quarter 2 with less damage finished 31 %; v0.7 (t5) puts quarter 2's damage back to v0.6.
+
+What the bot cannot tell is in the v0.6 section; it also never steers a slide or uses the deploy juice and the shopping cart, so the movement items count here only as speed and ramming.
