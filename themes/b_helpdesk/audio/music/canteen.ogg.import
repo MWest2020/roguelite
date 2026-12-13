@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/canteen.ogg-5fde0b35c750b4e580515fe02918bd2d.
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0
