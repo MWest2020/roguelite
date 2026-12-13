@@ -160,6 +160,10 @@ func follow(sim: CoreSim, dt: float) -> void:
 	var heading := _pending if not _pending.is_empty() else current
 	if want != heading and tracks.has(want):
 		_switch(want)
+	elif _pending.is_empty() and _fading == null and not _a.playing and tracks.has(want):
+		# The loop stopped on its own (a loop flag lost, the browser dropped the sample): back in.
+		current = ""
+		_switch(want)
 	if _fading != null:
 		_fade_left -= dt
 		var t := clampf(_fade_left / FADE_OUT, 0.0, 1.0)
@@ -219,3 +223,4 @@ func stop() -> void:
 	if _a != null:
 		_a.stop()
 	current = ""
+	live = false

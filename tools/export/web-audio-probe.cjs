@@ -77,7 +77,13 @@ const hook = () => {
   let booted = false;
   for (let i = 0; i < 90 && !booted; i++) {
     await page.waitForTimeout(1000);
-    booted = await page.evaluate(() => window.__ctxs.length > 0 && !!document.querySelector('canvas'));
+    // Booted: the AudioContext exists and the loading overlay (#status, which would take the
+    // click instead of the canvas) is gone or hidden.
+    booted = await page.evaluate(() => {
+      const st = document.getElementById('status');
+      const hidden = !st || getComputedStyle(st).display === 'none' || getComputedStyle(st).visibility === 'hidden';
+      return window.__ctxs.length > 0 && !!document.querySelector('canvas') && hidden;
+    });
   }
   const fail = async (why) => {
     console.log(`FAIL: ${why}`);
@@ -85,11 +91,12 @@ const hook = () => {
     await browser.close();
     process.exit(1);
   };
-  if (!booted) await fail('the game did not boot (no AudioContext or canvas after 90 s)');
+  if (!booted) await fail('the game did not boot (no AudioContext, no canvas or the loading overlay still up after 90 s)');
   // Let the first screen settle.
   await page.waitForTimeout(4000);
   const before = await probe('first screen, no input');
-  if (before.rms > AUDIBLE) await fail('sound before any input: the autoplay emulation did not hold');
+  if (!before.states.length || before.states.some((st) => st !== 'suspended')) await fail('the AudioContext is not suspended before the first input: the autoplay emulation did not hold');
+  if (before.rms > AUDIBLE) await fail('sound before any input');
   if (first) await page.keyboard.press(first);
   else await page.mouse.click(640, 360);
   let heard = 0;
