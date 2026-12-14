@@ -288,19 +288,21 @@ func _hr_card() -> void:
 	var w := 300.0
 	# Under the toast line, clear of the player's door at the bottom (the floor banner only shows
 	# in a floor's start room, where no HR card comes).
-	var box := Rect2(floorf((GameView.SIZE.x - w) / 2.0), 84.0, w, 34.0)
+	var setup := _wrap_words(_small, SMALL_SIZE, _hr_setup, w - 42.0)
+	var punch := _wrap_words(_small, SMALL_SIZE, _hr_punch, w - 42.0)
+	# The card is as tall as both beats (agy's review: a wrapped punch overflowed a fixed card).
+	var box := Rect2(floorf((GameView.SIZE.x - w) / 2.0), 84.0, w, 16.0 + (setup.size() + punch.size()) * 9.0 + 3.0)
 	draw_rect(box.grow(1.0), _c("ink"))
 	draw_rect(box, _c("paper"))
 	draw_rect(Rect2(box.position.x, box.position.y, 26.0, box.size.y), _c("alert"))
 	_say(_small, SMALL_SIZE, "HR", Vector2(box.position.x + 6.0, box.position.y + 20.0), _c("paper"))
 	var x := box.position.x + 34.0
-	var lines := _wrap_words(_small, SMALL_SIZE, _hr_setup, w - 42.0)
 	var y := box.position.y + 12.0
-	for l in lines:
+	for l in setup:
 		_say(_small, SMALL_SIZE, l, Vector2(x, y), _c("ink"))
 		y += 9.0
 	if HR_CARD_TIME - _hr_time >= HR_PUNCH_AT:
-		for l in _wrap_words(_small, SMALL_SIZE, _hr_punch, w - 42.0):
+		for l in punch:
 			_say(_small, SMALL_SIZE, l, Vector2(x, y + 3.0), _c("alert"))
 			y += 9.0
 
@@ -940,7 +942,7 @@ func _intro() -> void:
 	var desc: PackedStringArray = PackedStringArray()
 	if not chars.is_empty():
 		desc = _wrap_words(_small, SMALL_SIZE, tr(str(chars[clampi(character, 0, chars.size() - 1)].get("desc", ""))), w)
-	var char_h := 12.0 + 12.0 + desc.size() * 9.0 + 12.0 if not chars.is_empty() else 0.0
+	var char_h := 10.0 + 12.0 + 12.0 + desc.size() * 9.0 + 12.0 if not chars.is_empty() else 0.0
 	# The panel grows with its text and sits in the middle of the room.
 	var h := (16.0 if not title.is_empty() else 0.0) + 15.0 + lore.size() * 12.0 + char_h + 22.0 + rows.size() * 10.0 + 24.0 + (money.size() * 9.0 + 4.0 if not money.is_empty() else 0.0)
 	var box := Rect2(floorf((GameView.SIZE.x - INTRO_WIDTH) / 2.0), floorf(BAND + (GameView.SIZE.y - BAND - h) / 2.0), INTRO_WIDTH, h)

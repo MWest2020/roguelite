@@ -56,8 +56,10 @@ def main():
             continue
         old = json.dumps(c["locale"]) + ": " + json.dumps(c["old"], ensure_ascii=False)
         new = json.dumps(c["locale"]) + ": " + json.dumps(c["new"], ensure_ascii=False)
-        if src.count(old) != 1:
-            print(f"skip {c['key']} ({c['locale']}): the old text is not unique in the file; edit by hand", file=sys.stderr)
+        n = src.count(old)
+        if n != 1:
+            why = "is not written the same way in the file" if n == 0 else "is not unique in the file"
+            print(f"skip {c['key']} ({c['locale']}): the old text {why}; edit by hand", file=sys.stderr)
             bad += 1
             continue
         src = src.replace(old, new)

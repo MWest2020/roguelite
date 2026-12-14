@@ -171,8 +171,17 @@ func _draw_spawners(rng: RandomNumberGenerator, cfg: Dictionary) -> void:
 			continue
 		var wave: Array = r.layout.waves[0]
 		var kept := wave.slice(0, maxi(int(ceil(wave.size() * keep)), 1))
+		var placed: Array[Vector2i] = []
 		for k in rng.randi_range(int(count[0]), int(count[maxi(count.size() - 1, 0)])):
-			kept.append([t, r.layout._spawn_point(rng)])
+			# Two spawners never share a spot (agy's review: speed-0 bodies are never pushed apart,
+			# two on one point would read as one with twice the calls).
+			var at := r.layout._spawn_point(rng)
+			for tries in 6:
+				if placed.all(func(q): return Vector2(q).distance_to(Vector2(at)) >= 80.0):
+					break
+				at = r.layout._spawn_point(rng)
+			placed.append(at)
+			kept.append([t, at])
 		r.layout.waves[0] = kept
 		r.spawners = true
 

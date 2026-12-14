@@ -24,6 +24,7 @@ var _list: ItemList
 var _edit: LineEdit
 var _hits: Array[String] = []
 var _editing := ""
+var _status: Label
 
 
 func setup(theme_keys: PackedStringArray) -> void:
@@ -58,6 +59,12 @@ func setup(theme_keys: PackedStringArray) -> void:
 	_edit.add_theme_font_size_override("font_size", 8)
 	_edit.text_submitted.connect(_save)
 	col.add_child(_edit)
+	# What was saved or exported shows here (the HUD's toasts are under the panel).
+	_status = Label.new()
+	_status.add_theme_font_size_override("font_size", 8)
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD
+	col.add_child(_status)
+	said.connect(func(t): _status.text = t)
 	_load()
 
 

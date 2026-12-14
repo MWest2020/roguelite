@@ -304,7 +304,7 @@ func _hr_card_due() -> bool:
 
 ## v0.9 (#40): the end of the run's last floor. Use (E, space, the touch USE) works overtime: the
 ## lift opens and the run goes on into Overwerk; the card (Q, the right mouse, the touch CARD) or R
-## goes home: a new run.
+## goes home: a new run (R restarts as always, in _unhandled_input).
 func _shift_input() -> void:
 	var touch_use: bool = _touch.take_action()
 	var touch_card: bool = _touch.take_card()
@@ -312,7 +312,7 @@ func _shift_input() -> void:
 		_shift_choice = false
 		_hud.shift_over(false)
 		sim.exit_hold = -1
-	elif Input.is_action_just_pressed("card") or touch_card or Input.is_key_pressed(KEY_R):
+	elif Input.is_action_just_pressed("card") or touch_card:
 		_seed = RngStreams.code_from_entropy(Time.get_ticks_usec())
 		_new_run(_seed)
 
@@ -1167,8 +1167,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_hud.toast(tr("UI_MUSIC_OFF") if _hud.music_muted or _hud.music_volume <= 0 else tr("UI_MUSIC_VOLUME") % (_hud.music_volume * 10))
 		return
 	if not _started and not config.get("bot", false):
-		if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3]:
-			pick_character([KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3].find(event.keycode) % 3)
+		if event is InputEventKey and event.pressed and event.keycode in [KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3]:
+			# A held key repeats (echo): it never starts the run either.
+			if not event.echo:
+				pick_character([KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3].find(event.keycode) % 3)
 			return
 		if (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed:
 			var k: int = _hud.character_at(event.position)

@@ -425,4 +425,6 @@ Same probe and the same 48 seeds as v0.7 (`tools/survival_probe.gd -- --seeds=16
 | Deaths: normal / champion / boss rooms | 14 / 9 / 17 | **18 / 12 / 15** |
 | Minutes for the bot (median run) | 18.0 | **18.2** |
 
+Measured before agy's review moved a second spawner in a room at least 80 units from the first (two on one spot were one body with twice the calls); that only changes where the second fungus stands.
+
 Reading: rooms from floor 4 take 1-2 s longer (the fungus keeps calling until it is freed) and the deaths move from the bosses to the ordinary and champion rooms, the pressure Mark asked for. Per room the bot loses about the same or less on floors 6-9 (fewer colleagues at once), more on 10-14. The second quarter is now steep: 6 % finish. If that is too hard in Mark's playtest, lower `spawners.chance` of the bands 12-14 (orbit, deep, conclave) in floors.json, or set their `count` to [1, 1].
