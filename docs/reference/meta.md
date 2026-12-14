@@ -163,6 +163,8 @@ Mark's humour sheet of 12 December 2026 (section D, about 1000 achievements; the
   (`BOSS_INTRO_BOSS_CEO_AGAIN`). The achievement *Stop shiterating*: three runs in a row ended by
   the same boss.
 - **Music** (`game/music.gd`, theme.json `music`): original loops rendered by
-  `tools/music/render.py` (no samples), one per floor group, boss, final boss and canteen; a short
-  stinger between loops; a cleared room muffles the music. Options: MUZIEK line (5 or M on/off,
+  `tools/music/render.py` (no samples), since v0.9 one per floor (office techno on floors 1-8,
+  alien and spacey from floor 9; overtime replays the band's loop), boss, final boss, the canteen
+  and a calm loop without drums for item rooms; a short stinger between loops; a cleared room
+  muffles the music. Options: MUZIEK line (5 or M on/off,
   -/+ volume, saved). View only: the sim never sees it.

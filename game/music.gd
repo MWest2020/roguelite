@@ -18,6 +18,12 @@ extends Node
 ## so Master sent into Music and Music into Master: a loop with no way out to the speakers, and
 ## silence. The browser also plays samples without bus effects, so on the web a cleared room is
 ## quieter (MUFFLED_WEB_DB) instead of low-passed.
+##
+## v0.9 (Mark, 14 Dec 2026, #68: "elke floor moet een ander muziek. Kamers met items of canteen
+## geen muziek (of anders). Floors na 8 pas de alien-sferen muziek"): every band has its own loop
+## (office techno on floors 1-8, alien and spacey from floor 9; overtime floors play their band's
+## loop), and theme.json "rooms" gives a room kind its own loop: the canteen keeps the canteen
+## loop, an item room (kind "treasure") gets the calm supply-room loop.
 
 const BUS := "Music"
 const FADE_OUT := 0.35
@@ -29,7 +35,8 @@ var tracks := {}
 var floors := {}
 var boss_track := ""
 var final_track := ""
-var canteen_track := ""
+## v0.9: room kind -> loop (theme.json "rooms"; v0.8's "canteen" key still counts).
+var rooms := {}
 var stinger: AudioStream = null
 var volume := 7
 var muted := false
@@ -47,8 +54,8 @@ var _muffled := false
 var live := false
 
 
-## Loads the theme's music table: {"tracks": {name: path}, "floors": {band id: name}, "boss",
-## "final", "canteen", "stinger"} (paths relative to the theme folder).
+## Loads the theme's music table: {"tracks": {name: path}, "floors": {band id: name}, "rooms":
+## {room kind: name}, "boss", "final", "stinger"} (paths relative to the theme folder).
 func setup(pack: ThemePack) -> void:
 	var m: Dictionary = pack.meta.get("music", {})
 	for name in m.get("tracks", {}):
@@ -60,7 +67,9 @@ func setup(pack: ThemePack) -> void:
 	floors = m.get("floors", {})
 	boss_track = str(m.get("boss", ""))
 	final_track = str(m.get("final", ""))
-	canteen_track = str(m.get("canteen", ""))
+	rooms = m.get("rooms", {}).duplicate()
+	if m.has("canteen") and not rooms.has("canteen"):
+		rooms["canteen"] = str(m["canteen"])
 	if m.has("stinger"):
 		stinger = load(pack.dir + str(m["stinger"]))
 	_bus = ensure_bus()
@@ -84,15 +93,16 @@ func setup(pack: ThemePack) -> void:
 	apply_volume()
 
 
-## The loop for where the player is: the canteen, a boss room (the final band's boss: the final
-## loop), else the floor's.
+## The loop for where the player is: a room kind with its own loop (the canteen, an item room),
+## a boss room (the final band's boss: the final loop), else the floor's band's.
 func track_for(sim: CoreSim) -> String:
 	if sim == null:
 		return ""
 	if sim.floor_mode:
 		var r := sim.floor.room(sim.room_id)
-		if r.kind == "canteen" and tracks.has(canteen_track):
-			return canteen_track
+		var own := str(rooms.get(r.kind, ""))
+		if tracks.has(own):
+			return own
 		if r.kind == "boss" and not r.cleared:
 			if sim.band.get("final", false) and tracks.has(final_track):
 				return final_track

@@ -15,28 +15,37 @@
   "floors": "floors.json",
   "levels": "levels.json",
   "music": {
-    "_doc": "v0.8 (game/music.gd): original loops rendered by tools/music/render.py (no samples; provenance in audio/music/provenance.json). floors: band id -> track; boss: boss rooms; final: the boss room of a final band; canteen: the canteen; stinger: between two loops.",
+    "_doc": "v0.8 (game/music.gd): original loops rendered by tools/music/render.py (no samples; provenance, BPM and style per file in audio/music/provenance.json). v0.9 (Mark, 14 Dec 2026, #68): every floor band has its own loop, office techno on floors 1-8, alien and spacey (style 'sphere') from floor 9; overtime floors play their band's loop. floors: band id -> track; rooms: room kind -> track (canteen: the canteen loop; treasure, the item room: the calm supply-room loop); boss: boss rooms; final: the boss room of a final band; stinger: between two loops. tests/unit/test_music_floors.gd checks the table.",
     "tracks": {
       "helpdesk": "audio/music/helpdesk.ogg",
+      "openplan": "audio/music/openplan.ogg",
       "corporate": "audio/music/corporate.ogg",
+      "marketing": "audio/music/marketing.ogg",
+      "service": "audio/music/service.ogg",
       "server": "audio/music/server.ogg",
+      "board": "audio/music/board.ogg",
+      "cloud": "audio/music/cloud.ogg",
+      "upper": "audio/music/upper.ogg",
       "ascent": "audio/music/ascent.ogg",
+      "strato": "audio/music/strato.ogg",
+      "orbit": "audio/music/orbit.ogg",
       "deep": "audio/music/deep.ogg",
+      "conclave": "audio/music/conclave.ogg",
       "boss": "audio/music/boss.ogg",
       "final": "audio/music/final.ogg",
-      "canteen": "audio/music/canteen.ogg"
+      "canteen": "audio/music/canteen.ogg",
+      "supply": "audio/music/supply.ogg"
     },
     "floors": {
       "default": "helpdesk",
-      "helpdesk": "helpdesk", "open": "helpdesk",
-      "hr": "corporate", "marketing": "corporate", "service": "corporate",
-      "server": "server", "board": "server", "cloud": "server",
-      "upper": "ascent", "roof": "ascent", "strato": "ascent",
-      "orbit": "deep", "deep": "deep", "conclave": "deep"
+      "helpdesk": "helpdesk", "open": "openplan", "hr": "corporate", "marketing": "marketing",
+      "service": "service", "server": "server", "board": "board", "cloud": "cloud",
+      "upper": "upper", "roof": "ascent", "strato": "strato",
+      "orbit": "orbit", "deep": "deep", "conclave": "conclave"
     },
     "boss": "boss",
     "final": "final",
-    "canteen": "canteen",
+    "rooms": {"canteen": "canteen", "treasure": "supply"},
     "stinger": "audio/music/stinger.ogg"
   },
   "player": {
