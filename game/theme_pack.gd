@@ -131,7 +131,8 @@ func _load_enemies() -> void:
 					a["type"] = -1 if a["types"].is_empty() or a["types"].has(-1) else a["types"][0]
 				else:
 					a["type"] = _enemy_index(str(a.get("enemy", "")))
-				if a["type"] < 0:
+				# v0.9 spawners: `band: true` calls the floor's own colleagues (the Core picks them).
+				if a["type"] < 0 and not a.get("band", false):
 					errors.append("%s: attack %s summons an unknown enemy" % [path, attack_id])
 					continue
 			resolved.append(a)
@@ -269,6 +270,10 @@ func floor_config(base: Dictionary = {}) -> Dictionary:
 		for extra in data.get("extra_notes", []):
 			var prefix_ := str(extra[1]).replace("<BAND>", str(band.get("id", "")).to_upper())
 			band["notes"] = band["notes"] + _note_kinds([[extra[0], prefix_, extra[2], extra[3] if extra.size() > 3 else false]])
+		# v0.9 spawners: the spawner's enemy id as a type index.
+		if band.has("spawners"):
+			var sp: Array = _indices([band["spawners"].get("type", "")], rel)
+			band["spawners"]["type"] = sp[0] if not sp.is_empty() else -1
 		if band.has("elite"):
 			for g in band["elite"].get("groups", []):
 				g["types"] = _indices(g.get("types", []), rel)

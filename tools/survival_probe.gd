@@ -12,7 +12,7 @@ extends SceneTree
 ##   run length: minutes to death or to the end of the last floor.
 ## Cause attribution is a probe heuristic (the sim does not record who hit): contact means an
 ## enemy body within reach on the hit tick; otherwise the nearest enemy that has an attack.
-## godot --headless --path . --script res://tools/survival_probe.gd [-- --seeds=N --floors=F --human --no-chests --first=K --json=PATH]
+## godot --headless --path . --script res://tools/survival_probe.gd [-- --seeds=N --floors=F --human --no-chests --first=K --json=PATH --character=N]
 ## (--first: seed offset, to split a long measurement over processes; --json: raw sums to merge)
 
 func _initialize() -> void:
@@ -22,6 +22,9 @@ func _initialize() -> void:
 	var human := false
 	var first := 0
 	var json_path := ""
+	## v0.9 (#51): --character=N (1-based) plays that character's stats and start weapon (no
+	## active items: the bot never uses one); 0 (default) plays the bare v0.8 player.
+	var character := 0
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--seeds="):
 			seeds = int(a.substr(8))
@@ -35,6 +38,8 @@ func _initialize() -> void:
 			chests = false
 		elif a == "--human":
 			human = true
+		elif a.begins_with("--character="):
+			character = int(a.substr(12))
 	var pack := ThemePack.open("b_helpdesk")
 	var defs: Array = pack.enemy_defs()
 	var per := []
@@ -47,7 +52,16 @@ func _initialize() -> void:
 	var run_minutes: Array = []
 	for k in seeds:
 		var code := RngStreams.code_from_entropy(20261211 + first + k)
-		var s := CoreSim.new({"seed": code, "items": [] as Array[ItemDef], "enemy_defs": defs,
+		var start: Array[ItemDef] = []
+		var char_stats := {}
+		var chars: Array = pack.meta.get("characters", {}).get("list", [])
+		if character > 0 and character <= chars.size():
+			char_stats = chars[character - 1].get("stats", {})
+			for id in chars[character - 1].get("start", []):
+				var it := pack.item(str(id))
+				if it != null and it.active.is_empty():
+					start.append(it)
+		var s := CoreSim.new({"seed": code, "items": start, "enemy_defs": defs, "character_stats": char_stats,
 			"wave_sizes": pack.balance.waves(), "god_mode": false, "room_templates": pack.room_templates, "floor": true,
 			"item_pool": pack.base_items(), "floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}),
 			"levels": pack.level_config()})

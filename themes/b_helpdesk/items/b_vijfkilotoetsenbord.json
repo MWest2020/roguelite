@@ -1,0 +1,54 @@
+{
+  "id": "b_vijfkilotoetsenbord",
+  "theme": "B",
+  "name": "ITEM_B_VIJFKILOTOETSENBORD_NAME",
+  "flavor": "ITEM_B_VIJFKILOTOETSENBORD_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "start"
+  ],
+  "tags": [
+    "projectile",
+    "heavy",
+    "melee"
+  ],
+  "modules": [
+    {
+      "hook": "onFire",
+      "module": "extra_shots",
+      "params": {
+        "count": 2,
+        "angle": 28,
+        "damageMult": 0.75
+      }
+    },
+    {
+      "hook": "onHit",
+      "module": "pierce",
+      "params": {
+        "count": 8,
+        "countPerStack": 4
+      }
+    },
+    {
+      "hook": "onHit",
+      "module": "knockback",
+      "params": {
+        "force": 26,
+        "forcePerStack": 6
+      }
+    }
+  ],
+  "visual": {
+    "projectileSprite": {
+      "skin": "projectiles/keyboard.png",
+      "fits": [
+        "bullet"
+      ],
+      "orient": "velocity",
+      "trail": null
+    }
+  },
+  "unlock": "default"
+}

@@ -17,6 +17,9 @@ gets fixed. How the work is split between agy and the Claude factory:
 3. **No gore (spec §0).** No blood, gore, bodily fluids, excrement or mutilation, in either
    theme. Enemies vanish in glitch pixels, static, sand or water vapour. In Theme B a defeated
    enemy is *freed*, not killed: the AI is pushed out and a confused colleague walks away.
+   Text too (Mark, 14 Dec 2026, #62: "Nee, shit kan als curse word"): no bodily-fluid or poop
+   humour in player text; swearing ("shit") is fine. One exception by Mark's own call (#38): the
+   fridge note about stolen breast milk, written by us (concept only, no quoted line).
 4. **Items are data (spec §6.5).** An item is a JSON file (plus, only when needed, a small
    script). Adding an item never requires a code change in the Core. Every item file is
    validated by the schema in CI. Status reactions are a data table too (spec §5.2).

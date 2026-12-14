@@ -223,3 +223,21 @@ voor een make or break room", "Her en der NPC's om mee te interacteren". Numbers
   `concierge_value` colleagues on the floor and gives an item and `quest_money`; the holdout
   (`holdout_chance`) trades one heart for `holdout_value` euros (a second press confirms).
 - A band's `quirk` multiplies economy numbers on its floors: `budget` (all payouts), `vending`.
+
+## v0.9: spawners from floor 4 (#61)
+
+Mark, 14 Dec 2026: "Moet nog moeilijker, kamers vaak minder enemies, meer champignons die enemies
+spawnen vanaf floor 4". A band may carry `spawners` (floors.json): `{chance, count: [min, max],
+keep, type}`. After the rest of the floor is drawn (`FloorMap._draw_spawners`, the layout stream,
+only on bands that have it, so floors 1-3 generate exactly as in v0.8), each ordinary normal room
+(no champions, no congregation) becomes a spawner room with `chance`: its wave keeps `keep` of
+its colleagues (at least one) and `count` spawners of `type` stand at spawn points.
+
+The spawner is **De Zwam** (`de_zwam`, enemies.json): a teal fungus out of a floor socket, speed
+0 (crowd separation never moves it), 34 hit points before the floor's scaling, contact damage. Its
+attack `spore_call` is a summon with `band: true`: one colleague of the floor's own types every
+3.4 s (the band's fire rate applies), at most five of those types alive, at 70 % of their hit
+points. Summoned colleagues give no xp, no money and never count for the Janitor. The room is clear
+when the spawners and everything they called are freed: free the fungus first. De Zwam stands
+after the bosses in enemies.json so the waves' type indices (and the seed goldens) stay. Numbers
+per floor: docs/reference/tuning.md (v0.9).

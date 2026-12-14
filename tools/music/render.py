@@ -15,6 +15,7 @@ length, so tails that run past the end land on the start and the loop is seamles
 from __future__ import annotations
 
 import argparse
+import hashlib
 import io
 import json
 import sys
@@ -26,14 +27,15 @@ import soundfile as sf
 
 SR = 44100
 BARS = 16
-RENDER_DATE = "2026-12-12"  # bump when the music changes
+RENDER_DATE = "2026-12-14"  # bump when the music changes
 REPO = Path(__file__).resolve().parents[2]
 OUT_DIR = REPO / "themes" / "b_helpdesk" / "audio" / "music"
 GENERATOR = "tools/music/render.py"
 TRUE_PEAK_DB = -3.0          # ceiling for every file (4x oversampled estimate)
-KB_PER_SECOND = 10.8         # Vorbis budget per second of loop (keeps all 9 files under 3 MB)
-MAX_FILE_KB = 400            # and never more than this per file
-TOTAL_LIMIT = 3_000_000      # all files together
+KB_PER_SECOND = 10.8         # Vorbis budget per second of loop (about 86 kbit/s)
+MAX_FILE_KB = 400            # and never more than this per file (the long, slow loops)
+MAX_VORBIS_LEVEL = 0.9       # libsndfile's Vorbis encoder can crash (SIGSEGV) at levels near 1.0
+TOTAL_LIMIT = 7_000_000      # all files together (v0.9: 18 loops and the stinger; v0.8 had 3 MB for 8)
 
 # The run's identity: our own four-note hold-music figure, written for this game.
 # (semitones above the tonic, start in beats, length in beats)
@@ -471,11 +473,13 @@ def epiano(rng, freqs, dur, vel=1.0, rel=0.5):
     return fade(filt(out, lp=4000), fout=0.01)
 
 
-def voice_line(notes, beat_s, *, tinny=True, detune=0.0, wow=0.0, bend=0.0, glide=0.012, lead=False, tail=0.35):
+def voice_line(notes, beat_s, *, tinny=True, detune=0.0, wow=0.0, bend=0.0, glide=0.012, lead=False, tail=0.35,
+               whistle=False, rng=None):
     """A monophonic line with one continuous phase: notes = [(Hz, start_beats, len_beats)].
 
-    tinny: square-ish tone squeezed into an intercom band; lead: brighter saw lead.
-    detune/wow (cents) and bend (semitones down per note) warp it further."""
+    tinny: square-ish tone squeezed into an intercom band; lead: brighter saw lead; whistle: a
+    pure tone with a little breath (give rng). detune/wow (cents) and bend (semitones down per
+    note) warp it further."""
     total = max(s + d for _, s, d in notes) * beat_s + tail
     n = int(total * SR)
     t = np.arange(n) / SR
@@ -499,7 +503,11 @@ def voice_line(notes, beat_s, *, tinny=True, detune=0.0, wow=0.0, bend=0.0, glid
         ph = phase(fd)
         osc += (0.55 * saw(ph, fd / SR) + 0.45 * square(ph, fd / SR) * 0.5) if not lead else saw(ph, fd / SR)
     osc /= len(dets)
-    if tinny:
+    if whistle:
+        ph = phase(f * 2 ** (6 / 1200 * np.sin(2 * np.pi * 5.2 * t)))
+        breath = filt(rng.standard_normal(n), hp=1500, lp=6000)
+        osc = filt(sine(ph) + 0.04 * sine(2 * ph) + 0.06 * norm(breath), hp=400, lp=7000)
+    elif tinny:
         osc = filt(np.tanh(1.8 * osc), hp=550, lp=2800, peaks=((1250, 4.0, 1.5),))
     else:
         osc = filt(osc, hp=150, lp=2600 if lead else 3500)
@@ -536,6 +544,218 @@ def siren(rng, f_from, f_to, dur, wobble_hz=2.0):
     return fade(norm(out) * env[:, None], fout=0.01)
 
 
+# ---------------------------------------------------------------- v0.9 voices and textures
+# Vowel formants (Hz) for the wordless voices: textbook averages, not anybody's recorded voice.
+VOWELS = {"a": (730, 1090, 2440), "e": (530, 1840, 2480), "i": (300, 2200, 2950),
+          "o": (570, 840, 2410), "u": (440, 1020, 2240)}
+
+
+def vowel(x, v, lp=3200.0, gain=16.0, q=5.0):
+    """Shape a buzzy source into a vowel: three formant peaks over a band-limited body."""
+    f1, f2, f3 = VOWELS[str(v)]
+    return filt(x, hp=120, lp=lp, peaks=((f1, gain, q), (f2, gain - 4, q), (f3, gain - 8, q)))
+
+
+def fm_bell(rng, f, dur, ratio=3.5, index=2.0, decay=1.0, idecay=None):
+    """Two-operator FM bell, mallet or music box: the modulator's index dies away faster than the
+    tone, so the strike is bright and the tail pure. Stereo by a small detune."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    idx = index * np.exp(-t / (idecay or decay * 0.3))
+    env = np.minimum(t / 0.0015, 1) * np.exp(-t / decay)
+    out = np.zeros((n, 2))
+    for ch, cents in ((0, -1.5), (1, 1.5)):
+        fc = f * 2 ** (cents / 1200)
+        out[:, ch] = np.sin(2 * np.pi * (phase(fc, n) + rng.random()) + idx * sine(phase(fc * ratio, n)))
+    return fade(out * env[:, None], fout=0.01)
+
+
+def subnote(f, dur, att=0.01, rel=0.15):
+    """A plain sine sub note."""
+    n = int((dur + rel) * SR)
+    t = np.arange(n) / SR
+    env = np.minimum(t / att, 1) * np.where(t < dur, 1.0, np.exp(-np.maximum(t - dur, 0) / (rel / 4.6)))
+    return fade(sine(phase(f, n)) * env, fout=0.005)
+
+
+def chatter(rng, dur, pitch=140.0, muffle=1100.0):
+    """Colleagues talking behind a partition: a buzzy tone and breath through a new vowel every
+    syllable, muffled. No words and no recorded voices."""
+    n = int(dur * SR)
+    out = np.zeros(n)
+    pos = int(0.02 * SR)
+    while pos < n - int(0.1 * SR):
+        ln = min(int(rng.uniform(0.08, 0.2) * SR), n - pos)
+        t = np.arange(ln) / SR
+        f = pitch * (1 + 0.12 * rng.standard_normal()) * (1 - 0.1 * t / (ln / SR))
+        src = 0.7 * saw(phase(f), f / SR) + 0.3 * rng.standard_normal(ln)
+        seg = vowel(src, rng.choice(list("aeiou")))
+        out[pos:pos + ln] += norm(seg) * np.sin(np.pi * t / (ln / SR)) ** 1.5 * (0.6 + 0.4 * rng.random())
+        pos += ln + int(rng.uniform(0.01, 0.1) * SR) + (int(0.3 * SR) if rng.random() < 0.15 else 0)
+    t = np.arange(n) / SR
+    env = np.clip(np.minimum(t / 0.05, (dur - t) / 0.1), 0, 1)
+    return fade(norm(filt(out, hp=150, lp=muffle)) * env, fout=0.02)
+
+
+def squeak(rng, dur=0.22, f0=950.0, f1=1350.0):
+    """An office chair (or a marker on a whiteboard): a gliding tone with a stick-slip rasp."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    f = f0 * (f1 / f0) ** np.sin(np.pi * 0.5 * t / dur) * (1 + 0.015 * np.sin(2 * np.pi * 31 * t))
+    ph = phase(f)
+    x = sine(ph) + 0.35 * sine(2 * ph) + 0.12 * sine(3 * ph)
+    slip = 0.55 + 0.45 * np.abs(np.sin(2 * np.pi * 42 * t + 6 * rng.random()))
+    env = np.clip(np.minimum(t / 0.02, (dur - t) / 0.05), 0, 1)
+    return fade(filt(x * slip, hp=500, lp=4500) * env, fout=0.005)
+
+
+def stapler(rng):
+    """Press, then the staple goes through: a click, a small metallic chunk and a thump."""
+    n = int(0.12 * SR)
+    t = np.arange(n) / SR
+    press = filt(rng.standard_normal(n), hp=1500, lp=6000) * np.exp(-t / 0.0015)
+    t2, on = np.maximum(t - 0.018, 0), t >= 0.018
+    chunk = on * (np.sin(2 * np.pi * 2300 * t2) + 0.6 * np.sin(2 * np.pi * 3650 * t2)) * np.exp(-t2 / 0.012)
+    thump = on * np.sin(2 * np.pi * 130 * t2) * np.exp(-t2 / 0.02)
+    return fade(norm(0.5 * norm(press) + 0.4 * chunk + 0.6 * thump), fin=0.0003, fout=0.01)
+
+
+def shutter(rng):
+    """A camera shutter: two clicks a moment apart and a tiny winder."""
+    n = int(0.2 * SR)
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    for dt, a in ((0.0, 1.0), (0.055, 0.7)):
+        tt = np.maximum(t - dt, 0)
+        x += (t >= dt) * a * filt(rng.standard_normal(n), hp=2500, lp=8000) * np.exp(-tt / 0.003)
+    w = stepper_whine(rng, 0.07, 1800, 2300, step_rate=300)
+    p = int(0.09 * SR)
+    x[p:p + len(w)] += 0.25 * w[:n - p]
+    return fade(norm(x), fin=0.0002, fout=0.01)
+
+
+def woodblock(rng, f=1600.0, decay=0.018, thud=0.0):
+    """A wooden knock (a clock's tick, a rim, the gavel when f is low and thud is up)."""
+    n = int(max(0.08, decay * 8) * SR)
+    t = np.arange(n) / SR
+    x = np.sin(2 * np.pi * f * t) * np.exp(-t / decay) + 0.5 * np.sin(2 * np.pi * 2.76 * f * t) * np.exp(-t / (decay * 0.5))
+    x += 0.3 * filt(rng.standard_normal(n), hp=f * 0.8, lp=min(f * 4, 9000)) * np.exp(-t / 0.002)
+    if thud:
+        x += thud * np.sin(2 * np.pi * f * 0.25 * t) * np.exp(-t / (decay * 2))
+    return fade(norm(x), fin=0.0002, fout=0.005)
+
+
+def swish(rng, dur, f_from=7000.0, f_to=900.0, bands=8):
+    """A slide changing on the big screen: a band of noise sweeping past."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    logc = np.log(f_from) + (np.log(f_to) - np.log(f_from)) * (t / dur)
+    noise = rng.standard_normal(n)
+    out = np.zeros(n)
+    for fc in np.geomspace(min(f_from, f_to), max(f_from, f_to), bands):
+        out += filt(noise, hp=fc / 1.4, lp=fc * 1.4) * np.exp(-0.5 * ((logc - np.log(fc)) / 0.35) ** 2)
+    return fade(norm(out) * np.sin(np.pi * t / dur) ** 2, fout=0.005)
+
+
+def keytone(fa, fb, dur=0.085):
+    """A keypad beep: two sines of our own choosing (not a telephone standard's pairs)."""
+    n = int((dur + 0.01) * SR)
+    t = np.arange(n) / SR
+    env = np.clip(np.minimum(t / 0.003, (dur - t) / 0.004), 0, 1)
+    return fade(0.5 * (sine(phase(fa, n)) + sine(phase(fb, n))) * env, fout=0.002)
+
+
+def sweep_bleep(f0, f1, dur=0.07):
+    """A short chirp gliding from f0 to f1 (data going up)."""
+    n = int((dur + 0.02) * SR)
+    t = np.arange(n) / SR
+    f = f0 * (f1 / f0) ** np.clip(t / dur, 0, 1)
+    env = np.minimum(t / 0.002, 1) * np.where(t < dur, 1.0, np.exp(-np.maximum(t - dur, 0) / 0.006))
+    ph = phase(f)
+    return fade((sine(ph) + 0.2 * sine(2 * ph)) * env, fout=0.003)
+
+
+def handshake(rng, dur=1.1):
+    """Two machines agreeing to talk: a tone, a sweep, a fast two-tone trill and a burst of
+    chattering noise, squeezed into a telephone band. Our own sequence."""
+    parts = [sine(phase(1150.0, int(0.14 * SR)))]
+    m = int(0.18 * SR)
+    tt = np.arange(m) / SR
+    parts.append(sine(phase(650 * (2400 / 650) ** (tt / tt[-1]))))
+    m = int(0.3 * SR)
+    tt = np.arange(m) / SR
+    parts.append(sine(phase(1500 + 700 * np.sign(np.sin(2 * np.pi * 38 * tt)))))
+    rest = int(dur * SR) - sum(len(p) for p in parts)
+    nz = filt(rng.standard_normal(rest), hp=700, lp=3000) * (0.6 + 0.4 * np.sin(2 * np.pi * 13 * np.arange(rest) / SR))
+    parts.append(0.7 * norm(nz))
+    x = filt(np.concatenate(parts), hp=320, lp=3300)
+    t = np.arange(len(x)) / SR
+    env = np.clip(np.minimum(t / 0.005, (dur - t) / 0.03), 0, 1)
+    return fade(norm(x) * env, fout=0.003)
+
+
+def ringback(dur=0.9):
+    """A soft ring-back burst: two close sines that beat against each other."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    env = np.clip(np.minimum(t / 0.01, (dur - t) / 0.02), 0, 1)
+    return fade(0.5 * (sine(phase(400.0, n)) + sine(phase(450.0, n))) * env, fout=0.003)
+
+
+def boom(rng, f0=95.0, f1=42.0, decay=0.7, skin=0.25, length=1.8):
+    """A big ritual drum (or a tom when tuned up and short): a pitched body and a skin."""
+    b = kick(rng, f0=f0, f1=f1, ptau=0.05, atau=decay, hold=0.04, length=length, click=0.0, drive=1.3)
+    t = np.arange(len(b)) / SR
+    s = filt(rng.standard_normal(len(b)), hp=180, lp=1100) * np.exp(-t / 0.09)
+    return fade(norm(b + skin * norm(s)), fout=0.05)
+
+
+def gong(rng, f, dur=8.0):
+    """An inharmonic metal plate: partials that swell in one after the other and beat slowly."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    out = np.zeros((n, 2))
+    for ratio, a, dec in ((1.0, 1.0, 3.5), (1.47, 0.7, 2.8), (2.09, 0.55, 2.2), (2.56, 0.45, 1.8),
+                          (3.24, 0.35, 1.4), (4.13, 0.25, 1.0), (5.4, 0.15, 0.7)):
+        bloom = 1 - np.exp(-t / (0.05 + 0.12 * ratio))
+        for ch in (0, 1):
+            fr = f * ratio * 2 ** (rng.uniform(-6, 6) / 1200)
+            out[:, ch] += a * np.sin(2 * np.pi * (phase(fr, n) + rng.random())) * np.exp(-t / dec) * bloom
+    return fade(norm(out * np.minimum(t / 0.004, 1)[:, None]), fout=0.2)
+
+
+def doppler(rng, f, dur, drop=5.0):
+    """Something passing by in the dark: a tone that falls as it crosses from left to right."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    s = t / dur
+    fr = f * 2 ** (-(drop / 12) * np.tanh(6 * (s - 0.5)) / 2)
+    ph = phase(fr)
+    x = filt(sine(ph) + 0.3 * saw(ph, fr / SR) + 0.15 * rng.standard_normal(n), lp=3000, hp=120)
+    x *= np.exp(-((s - 0.5) / 0.22) ** 2)
+    a = (np.clip(-0.8 + 1.6 * s, -1, 1) + 1) * np.pi / 4
+    return fade(norm(np.stack([x * np.cos(a), x * np.sin(a)], 1)), fin=0.01, fout=0.01)
+
+
+def choir(rng, freqs, dur, v_from="o", v_to="a", rel=2.0, att=1.5, detune=(-14, -6, 0, 6, 14)):
+    """A wordless choir (synthesised, no recorded voices): detuned saws with their own slow
+    vibrato through vowel formants that morph from one vowel to the next over the chord."""
+    n = int((dur + rel) * SR)
+    t = np.arange(n) / SR
+    out = np.zeros((n, 2))
+    m = 0.5 - 0.5 * np.cos(np.pi * np.minimum(t / (dur + rel), 1))
+    for ch in range(2):
+        acc = np.zeros(n)
+        for f in freqs:
+            for dc in detune:
+                vib = 2 ** ((dc + 6 * np.sin(2 * np.pi * (4.8 + 0.6 * rng.random()) * t + 6 * rng.random())) / 1200)
+                fd = f * vib
+                acc += saw(phase(fd) + rng.random(), fd / SR)
+        out[:, ch] = vowel(acc, v_from) * (1 - m) + vowel(acc, v_to) * m
+    env = adsr(t, att, 1.0, 1.0, rel / 4.6, dur)
+    return fade(norm(out * env[:, None]), fout=0.05)
+
+
 # ---------------------------------------------------------------- loop-length (circular) layers
 def circ_tone(N, f, harm=(1.0,)):
     """A buzz whose fundamental is nudged to a whole number of cycles per loop."""
@@ -566,6 +786,15 @@ def moving_noise(rng, N, centre, fmin, fmax, bands=8, width=0.45, ch=2):
         b = filt(noise, hp=fc / 1.5, lp=fc * 1.5, circular=True)
         out += b * np.exp(-0.5 * ((logc - np.log(fc)) / width) ** 2)[:, None]
     return out / (np.sqrt(np.mean(out ** 2)) + 1e-12)
+
+
+def crackle(rng, N, rate=9.0):
+    """Radio static over the loop: sparse filtered crackles on a faint hiss."""
+    x = np.zeros(N)
+    count = rng.poisson(rate * N / SR)
+    x[rng.integers(0, N, count)] = rng.uniform(-1, 1, count)
+    x = filt(x, hp=1500, lp=7000, circular=True)
+    return x / (np.max(np.abs(x)) + 1e-12) + 0.05 * circ_noise(rng, N, hp=2000, lp=6000)
 
 
 def glitch(buf, start, length, rng):
@@ -1349,16 +1578,668 @@ def canteen(T):
     }, t60=1.8, verb_lp=4500, dly_beats=0.75, dly_fb=0.3, lp=8500, lp_order=2)
 
 
-# name, bpm, seed, builder, loudness target (LUFS), purpose
+# ================================================================ v0.9 tracks (Mark, 14 Dec 2026, #68)
+# "elke floor moet een ander muziek ... Floors na 8 pas de alien-sferen muziek": floors 1-8 are
+# office techno, each its own; floors 9-14 climb out of the building into space; item rooms get
+# a calm loop without drums.
+
+def openplan(T):
+    """120 BPM in D dorian: bouncy and shuffled; colleagues talking behind the partitions, a
+    squeaky chair, the stapler, a mallet riff; somebody whistles the motif."""
+    rng = T.rng
+    T.swing = 0.1
+    four_floor(T, kick(rng, f0=150, f1=50, atau=0.18, click=0.18, drive=1.3), skip={(7, 3), (15, 3)})
+    hats = [hat(rng, decay=0.04, base=345, metal=0.45) for _ in range(3)]
+    ohat = hat(rng, decay=0.1, base=345, length=0.35)
+    rim = woodblock(rng, f=1250, decay=0.012)
+    cl = clap(rng, tail=0.1)
+    for bar in range(BARS):
+        sec = bar // 4
+        for b in range(4):
+            T.add("hat", T.t(bar, 4 * b + 2), ohat if sec >= 2 else hats[rng.integers(3)], pan=0.15, gain=0.8)
+            if sec >= 1:
+                for s in (1, 3):
+                    T.add("hat", T.t(bar, 4 * b + s), hats[rng.integers(3)], pan=-0.2, gain=0.28)
+        for st in ((3, 6, 11) if bar % 2 == 0 else (3, 9, 14)):
+            T.add("rim", T.t(bar, st), rim, pan=-0.3, gain=0.7 + 0.3 * rng.random())
+        if sec >= 1 and bar != 15:
+            for st in (4, 12):
+                T.add("clap", T.t(bar, st), cl)
+    for st in (12, 13, 14, 15):
+        T.add("rim", T.t(7, st), rim, pan=0.3, gain=0.5 + 0.15 * (st - 12))
+    T.add("fx", T.t(15, 0), riser(rng, 4 * T.beat_s, 500, 4500))
+
+    roots = ["D2"] * 4 + ["G1", "G1", "A1", "A1"] + ["D2", "D2", "F1", "F1", "G1", "G1", "A1", "C2"]
+    bev = []
+    for bar in range(1, BARS):
+        r = hz(roots[bar])
+        for st, mult, v in ((0, 1, 1.0), (3, 2, 0.7), (6, 1, 0.85), (10, 2, 0.75), (11, 1.5, 0.6), (14, 1, 0.8)):
+            if bar in (7, 15) and st >= 12:
+                continue
+            bev.append(dict(t=T.t(bar, st), f=[r * mult], gate=T.step_s * 0.8, vel=v, acc=v))
+    for e, y in zip(bev, synth(bev, 0.35, wave="square", sub=0.7, amp=(0.002, 0.12, 0.5, 0.03),
+                               fenv=(0.001, 0.08, 0.0, 0.05), cutoff=300, env_oct=2.0, q=1.3, rng=rng)):
+        T.add("bass", e["t"], y)
+
+    # The mallet riff (two bars), out for the whistled motif in bars 10-11.
+    riff = ((0, "D5"), (3, "A4"), (6, "C5"), (8, "D5"), (11, "F5"), (14, "E5"),
+            (16, "D5"), (19, "A4"), (22, "B4"), (24, "C5"), (27, "A4"), (30, "G4"))
+    for bar in (4, 6, 8, 12, 14):
+        for st, note in riff:
+            if bar in (8, 14) and st >= 16:
+                continue
+            T.add("mallet", T.t(bar, st), fm_bell(rng, hz(note), 0.5, ratio=4.0, index=1.6, decay=0.22),
+                  pan=0.25 if st % 2 else -0.05, gain=0.75 + 0.25 * (st % 8 == 0))
+
+    for bar, bars, pitch, pan in ((0, 2, 125, -0.4), (0, 2, 190, 0.35), (5, 1, 150, 0.4), (8, 2, 120, -0.35),
+                                  (8, 2, 180, 0.3), (13, 1, 165, -0.3)):
+        T.add("chatter", T.t(bar, 2 if pitch > 160 else 0), chatter(rng, bars * 4 * T.beat_s, pitch=pitch), pan=pan)
+    for bar, st in ((3, 12), (7, 4), (11, 12)):
+        T.add("chair", T.t(bar, st), squeak(rng, 0.26, 900 + 200 * rng.random(), 1400), pan=0.45)
+    stp = [stapler(rng) for _ in range(2)]
+    for bar in (2, 6, 10, 14):
+        T.add("stapler", T.t(bar, 6), stp[0], pan=-0.4)
+        if bar >= 10:
+            T.add("stapler", T.t(bar, 14), stp[1], pan=-0.4, gain=0.8)
+
+    for bar in (2, 10):
+        T.add("motif", T.t(bar, 4), voice_line(motif_notes(hz("A5")), T.beat_s, whistle=True, rng=rng, glide=0.03), pan=0.3)
+
+    return dict(spec={
+        "kick": dict(lvl=-9), "hat": dict(lvl=-25), "rim": dict(lvl=-24, verb=0.15), "clap": dict(lvl=-19, verb=0.15),
+        "bass": dict(lvl=-14, duck=0.3), "mallet": dict(lvl=-19, verb=0.2, dly=0.3, duck=0.15),
+        "chatter": dict(lvl=-26, duck=0.5), "chair": dict(lvl=-25, verb=0.1), "stapler": dict(lvl=-24, verb=0.08),
+        "motif": dict(lvl=-21, verb=0.2, dly=0.2), "fx": dict(lvl=-25, verb=0.3),
+    }, t60=1.2, verb_lp=5000, dly_beats=0.75, dly_fb=0.35)
+
+
+def marketing(T):
+    """126 BPM in E major: bright and upbeat; off-beat major-seventh stabs, claps, a sparkling
+    bell arpeggio, slides changing on the big screen, a camera shutter, a marker on the board."""
+    rng = T.rng
+    four_floor(T, kick(rng, f0=160, f1=54, atau=0.16, click=0.28, drive=1.5), skip={(15, 3)})
+    cl = clap(rng, tail=0.14, lo=1000, hi=3000)
+    sn = snare(rng, tone=220, decay=0.08)
+    shaker = [hat(rng, decay=0.016, metal=0.1, hp=6000, lp=10000) for _ in range(4)]
+    ohat = hat(rng, decay=0.13, base=370, length=0.45)
+    for bar in range(BARS):
+        sec = bar // 4
+        for st in range(16):
+            if st % 4 == 2 and sec >= 1:
+                T.add("hat", T.t(bar, st), ohat, pan=0.1, gain=0.75)
+            elif st % 4 != 0 or sec >= 2:
+                T.add("hat", T.t(bar, st), shaker[rng.integers(4)], pan=-0.25, gain=0.25 + 0.15 * (st % 2 == 0))
+        for st in (4, 12):
+            if bar == 15 and st == 12:
+                continue
+            T.add("clap", T.t(bar, st), cl)
+            if sec >= 2:
+                T.add("clap", T.t(bar, st), sn, gain=0.5)
+    for st in (14, 15):
+        T.add("clap", T.t(7, st), cl, gain=0.6)
+    for i, st in enumerate(np.arange(8, 16, 0.5)):
+        T.add("clap", T.t(15, st), sn, gain=0.25 + 0.045 * i)
+    T.add("fx", T.t(15, 0), riser(rng, 4 * T.beat_s, 700, 6000))
+
+    chords = [["E3", "G#3", "B3", "D#4"], ["C#3", "E3", "G#3", "B3"], ["A2", "C#3", "E3", "G#3", "B3"],
+              ["B2", "D#3", "F#3", "A3", "C#4"]]
+    roots = ["E2", "C#2", "A1", "B1"]
+    ev, bev = [], []
+    for bar in range(BARS):
+        sec, ci = bar // 4, (bar // 2) % 4
+        if bar >= 2:
+            for st in (2, 6, 10, 14) + ((7, 15) if sec == 3 else ()):
+                if bar == 15 and st >= 12:
+                    continue
+                ev.append(dict(t=T.t(bar, st), f=[hz(n) for n in chords[ci]], gate=0.1, vel=0.85 + 0.15 * rng.random()))
+        if bar >= 1:
+            r = hz(roots[ci])
+            for st in range(0, 16, 2):
+                if bar == 15 and st >= 12:
+                    continue
+                bev.append(dict(t=T.t(bar, st), f=[r * (2 if st % 4 == 2 else 1)], gate=T.step_s * 1.2,
+                                vel=1.0 if st % 4 == 2 else 0.8))
+    for e, y in zip(ev, synth(ev, 0.45, wave="saw", detune=(-12, 0, 12), amp=(0.001, 0.12, 0.0, 0.08),
+                              fenv=(0.001, 0.1, 0.1, 0.06), cutoff=1600, env_oct=1.5, q=1.0, rng=rng)):
+        T.add("stab", e["t"], y, pan=-0.1)
+    for e, y in zip(bev, synth(bev, 0.35, wave="saw", sub=0.5, amp=(0.002, 0.15, 0.6, 0.03),
+                               fenv=(0.001, 0.08, 0.0, 0.05), cutoff=350, env_oct=1.8, q=1.1, rng=rng)):
+        T.add("bass", e["t"], y)
+
+    penta = [hz(n) for n in ("E5", "F#5", "G#5", "B5", "C#6", "E6")]
+    order = (0, 2, 4, 5, 3, 1, 2, 4)
+    for bar in range(8, BARS):
+        for st in range(16):
+            if bar == 15 and st >= 8:
+                break
+            T.add("arp", T.t(bar, st), fm_bell(rng, penta[order[st % 8]] * (2 if (bar % 4 == 3 and st >= 8) else 1), 0.4,
+                                                ratio=2.0, index=1.2, decay=0.18),
+                  pan=0.35 * np.sin(st * 0.8), gain=0.6 + 0.4 * (st % 4 == 0))
+    for bar in (3, 7, 11):
+        T.add("swish", T.t(bar, 12), swish(rng, 0.5, 7000, 900), pan=-0.3)
+    for bar in (5, 13):
+        T.add("shutter", T.t(bar, 6), shutter(rng), pan=0.4)
+    for bar in (9, 10):
+        for st in (1, 3, 5):
+            T.add("marker", T.t(bar, st), squeak(rng, 0.09, 2100, 2500 + 200 * rng.random()), pan=0.3)
+        T.add("marker", T.t(bar, 9), squeak(rng, 0.3, 1900, 2700), pan=0.3)
+
+    for bar in (4, 12):
+        T.add("motif", T.t(bar, 0), voice_line(motif_notes(hz("E5")), T.beat_s, tinny=False, lead=True, detune=6), pan=0.15)
+
+    return dict(spec={
+        "kick": dict(lvl=-9), "clap": dict(lvl=-18, verb=0.2), "hat": dict(lvl=-25),
+        "stab": dict(lvl=-18, verb=0.2, dly=0.2, duck=0.3), "bass": dict(lvl=-15, duck=0.3),
+        "arp": dict(lvl=-21, dly=0.35, verb=0.2), "swish": dict(lvl=-25, verb=0.2), "shutter": dict(lvl=-24),
+        "marker": dict(lvl=-26), "motif": dict(lvl=-20, verb=0.2, dly=0.25), "fx": dict(lvl=-25, verb=0.3),
+    }, t60=1.3, verb_lp=6000, dly_beats=0.75, dly_fb=0.35)
+
+
+def service(T):
+    """123 BPM in G minor: hold music turned techno; the motif plainly through the intercom on
+    repeat, the queue's pip, keypad beeps, ring-back tones, headset clicks, a bouncing square bass."""
+    rng = T.rng
+    four_floor(T, kick(rng, f0=158, f1=51, atau=0.18, click=0.2, drive=1.4), skip={(7, 3), (15, 2), (15, 3)})
+    hats = [hat(rng, decay=0.026, base=320) for _ in range(4)]
+    cl = clap(rng, tail=0.1, lo=800, hi=2400)
+    click = relay_click(rng, ping=2100)
+    for bar in range(BARS):
+        sec = bar // 4
+        for st in range(0, 16, 2):
+            if st % 4 == 0 and sec == 0:
+                continue
+            T.add("hat", T.t(bar, st), hats[rng.integers(4)], pan=0.15, gain=0.9 if st % 4 == 2 else 0.4)
+        if sec >= 1 and bar != 15:
+            T.add("clap", T.t(bar, 12), cl)
+            if sec >= 2:
+                T.add("clap", T.t(bar, 4), cl, gain=0.7)
+        if bar % 2:
+            for st in (7, 15):
+                T.add("click", T.t(bar, st), click, pan=-0.4, gain=0.7 + 0.3 * (st == 15))
+    T.add("fx", T.t(15, 0), riser(rng, 4 * T.beat_s, 500, 4500))
+
+    chords = [["G3", "Bb3", "D4", "F4", "A4"], ["Eb3", "G3", "Bb3", "D4"], ["C3", "Eb3", "G3", "Bb3", "D4"],
+              ["D3", "G3", "A3", "C4"]]
+    roots = ["G1", "Eb2", "C2", "D2"]
+    ev, bev = [], []
+    for bar in range(BARS):
+        sec, ci = bar // 4, (bar // 2) % 4
+        r = hz(roots[ci])
+        if bar >= 1:
+            for st, mult, v in ((0, 1, 1.0), (3, 1, 0.7), (6, 2, 0.8), (8, 1, 0.9), (11, 1.5, 0.7), (14, 1, 0.8)):
+                if bar in (7, 15) and st >= 12:
+                    continue
+                bev.append(dict(t=T.t(bar, st), f=[r * mult], gate=T.step_s * 0.9, vel=v, acc=v))
+        steps = () if sec == 0 else ((6, 14) if sec == 1 else (2, 6, 10, 14))
+        for st in steps:
+            if bar == 15 and st >= 12:
+                continue
+            ev.append(dict(t=T.t(bar, st), f=[hz(n) for n in chords[ci]], gate=0.09, vel=0.8 + 0.2 * rng.random()))
+    for e, y in zip(bev, synth(bev, 0.35, wave="square", sub=0.6, amp=(0.002, 0.12, 0.5, 0.03),
+                               fenv=(0.001, 0.07, 0.0, 0.05), cutoff=260, env_oct=2.4, q=1.6, rng=rng)):
+        T.add("bass", e["t"], y)
+    for e, y in zip(ev, synth(ev, 0.4, wave="square", detune=(-6, 6), amp=(0.002, 0.15, 0.0, 0.06),
+                              fenv=(0.001, 0.1, 0.1, 0.06), cutoff=900, env_oct=1.8, q=1.0, rng=rng)):
+        T.add("organ", e["t"], y, pan=0.1)
+
+    for bar in (2, 6, 10, 14):
+        T.add("motif", T.t(bar, 0), voice_line(motif_notes(hz("G4")), T.beat_s), pan=-0.2)
+    pip = bleep(hz("D6"), 0.05)
+    for bar in (4, 8, 12):
+        for st in (0, 1):
+            T.add("pip", T.t(bar, st), pip, pan=0.3)
+    pairs = ((650, 1170), (720, 1300), (800, 1430), (880, 1570), (720, 1430), (650, 1300))
+    for bar, sts in ((3, range(8, 14)), (7, (12, 13, 14)), (11, range(8, 14))):
+        for st in sts:
+            fa, fb = pairs[rng.integers(len(pairs))]
+            T.add("keypad", T.t(bar, st), keytone(fa, fb), pan=0.35)
+    rb = ringback(0.9)
+    for bar in (1, 9):
+        T.add("ring", T.t(bar, 0), rb, pan=-0.35)
+        T.add("ring", T.t(bar, 8), rb, pan=-0.35, gain=0.8)
+
+    return dict(spec={
+        "kick": dict(lvl=-9), "hat": dict(lvl=-25), "clap": dict(lvl=-19, verb=0.15), "click": dict(lvl=-26),
+        "bass": dict(lvl=-14, duck=0.3), "organ": dict(lvl=-20, verb=0.2, dly=0.2, duck=0.2),
+        "motif": dict(lvl=-20, verb=0.15, dly=0.15), "pip": dict(lvl=-25, dly=0.3), "keypad": dict(lvl=-25),
+        "ring": dict(lvl=-26, verb=0.1), "fx": dict(lvl=-25, verb=0.3),
+    }, t60=1.2, verb_lp=5000, dly_beats=0.75, dly_fb=0.33)
+
+
+def board(T):
+    """118 BPM in C minor: heavy and stately; a driving eighth-note bass, brass-like chords, a
+    snare on two and four, toms, the wall clock ticking, the gavel calling to order, pen clicks;
+    a short dry room."""
+    rng = T.rng
+    four_floor(T, kick(rng, f0=140, f1=46, atau=0.22, click=0.22, drive=2.2), skip={(15, 2), (15, 3)})
+    sn = snare(rng, tone=170, decay=0.13)
+    hats = [hat(rng, decay=0.03, base=290, lp=8000) for _ in range(3)]
+    toms = [boom(rng, f0=f, f1=f * 0.62, decay=0.18, skin=0.4, length=0.6) for f in (190, 150, 120)]
+    for bar in range(BARS):
+        sec = bar // 4
+        if sec >= 1:
+            for st in (4, 12):
+                if bar == 15 and st == 12:
+                    continue
+                T.add("snare", T.t(bar, st), sn)
+        for b in range(4):
+            T.add("hat", T.t(bar, 4 * b + 2), hats[rng.integers(3)], pan=0.15, gain=0.7)
+    for i, st in enumerate((12, 13, 14)):
+        T.add("tom", T.t(7, st), toms[i], pan=0.3 - 0.3 * i)
+    for i, st in enumerate((8, 10, 12, 13, 14, 15)):
+        T.add("tom", T.t(15, st), toms[i % 3], pan=0.3 - 0.3 * (i % 3), gain=0.7 + 0.05 * i)
+    T.add("fx", T.t(15, 0), riser(rng, 4 * T.beat_s, 300, 3500))
+
+    tick, tock = woodblock(rng, f=2300, decay=0.006), woodblock(rng, f=1900, decay=0.006)
+    for bar in list(range(0, 4)) + list(range(8, 12)):
+        for st in (0, 4, 8, 12):
+            T.add("clock", T.t(bar, st), tick if st % 8 == 0 else tock, pan=0.5)
+    gavel = woodblock(rng, f=380, decay=0.035, thud=1.0)
+    for bar, st in ((0, 0), (8, 0), (15, 8), (15, 10), (15, 12)):
+        T.add("gavel", T.t(bar, st), gavel, pan=-0.1)
+    pens = [key_tick(rng) for _ in range(2)]
+    for bar in (5, 13):
+        T.add("pen", T.t(bar, 7), pens[0], pan=-0.45)
+        T.add("pen", T.t(bar, 7.5), pens[1], pan=-0.45, gain=0.7)
+
+    prog = ["C2", "C2", "Ab1", "Ab1", "F1", "F1", "G1", "G1"]
+    chords = {"C2": ["C3", "Eb3", "G3", "C4"], "Ab1": ["Ab2", "C3", "Eb3", "Ab3"], "F1": ["F2", "Ab2", "C3", "F3"],
+              "G1": ["G2", "B2", "D3", "G3"]}
+    bev, ev = [], []
+    for bar in range(BARS):
+        sec, root = bar // 4, prog[bar % 8]
+        r = hz(root)
+        if bar >= 2:
+            for st in range(0, 16, 2):
+                if bar == 15 and st >= 8:
+                    continue
+                bev.append(dict(t=T.t(bar, st), f=[r * (2 if (st == 14 and bar % 2) else 1)], gate=T.step_s * 1.5,
+                                vel=1.0 if st % 4 == 0 else 0.75, acc=1.0 if st % 4 == 0 else 0.7))
+        if bar >= 4:
+            for st, g in ((0, 0.45), (6, 0.2)) + (((10, 0.2),) if sec == 3 else ()):
+                if bar == 15 and st >= 8:
+                    continue
+                ev.append(dict(t=T.t(bar, st), f=[hz(n) for n in chords[root]], gate=g, vel=0.9 + 0.1 * rng.random()))
+    for e, y in zip(bev, synth(bev, 0.35, wave="saw", sub=0.5, amp=(0.002, 0.12, 0.6, 0.03), fenv=(0.001, 0.09, 0.0, 0.05),
+                               cutoff=240, env_oct=2.2, q=1.4, drive=1.4, post_drive=1.2, rng=rng)):
+        T.add("bass", e["t"], y)
+    for e, y in zip(ev, synth(ev, 0.8, wave="saw", detune=(-9, 0, 9), amp=(0.02, 0.3, 0.7, 0.12),
+                              fenv=(0.05, 0.25, 0.3, 0.1), cutoff=420, env_oct=2.4, q=1.0, drive=1.3, rng=rng)):
+        T.add("brass", e["t"], y, pan=-0.1)
+
+    for bar in (8, 12):
+        line = motif_notes(hz("C4"))
+        T.add("motif", T.t(bar, 0), voice_line(line, T.beat_s, tinny=False, lead=True, detune=6), pan=0.1)
+        T.add("motif", T.t(bar, 0), voice_line([(f / 2, s, d) for f, s, d in line], T.beat_s, tinny=False, lead=True),
+              pan=-0.1, gain=0.5)
+
+    return dict(spec={
+        "kick": dict(lvl=-8), "snare": dict(lvl=-18, verb=0.12), "hat": dict(lvl=-26), "tom": dict(lvl=-19, verb=0.15),
+        "clock": dict(lvl=-26), "gavel": dict(lvl=-22, verb=0.15), "pen": dict(lvl=-27),
+        "bass": dict(lvl=-14, duck=0.35), "brass": dict(lvl=-18, verb=0.15, duck=0.2),
+        "motif": dict(lvl=-20, verb=0.15, dly=0.1), "fx": dict(lvl=-25, verb=0.25),
+    }, t60=0.8, verb_lp=4000, dly_beats=0.5, dly_fb=0.25)
+
+
+def cloud(T):
+    """128 BPM in F# minor: the busiest office floor; a rolling bass, pumped saw stabs, upload
+    chirps, a modem-like handshake, crushed data fills every eight bars. Dry and digital."""
+    rng = T.rng
+    four_floor(T, kick(rng, f0=170, f1=50, atau=0.17, click=0.28, drive=2.4), skip={(15, 3)})
+    cl = clap(rng, tail=0.11)
+    hats = [hat(rng, decay=0.02, base=360) for _ in range(4)]
+    ohat = hat(rng, decay=0.1, base=360, length=0.35)
+    for bar in range(BARS):
+        sec = bar // 4
+        for st in range(16):
+            if st % 4 == 2 and sec >= 1:
+                T.add("hat", T.t(bar, st), ohat, pan=-0.1, gain=0.7)
+            elif st % 4:
+                T.add("hat", T.t(bar, st), hats[rng.integers(4)], pan=0.15, gain=0.3 + 0.2 * (st % 2 == 0))
+        if bar >= 1 and bar != 15:
+            for st in (4, 12):
+                T.add("clap", T.t(bar, st), cl)
+    T.add("fx", T.t(15, 0), riser(rng, 4 * T.beat_s, 500, 6000))
+
+    roots = ["F#1", "D2", "E2", "C#2"]
+    chords = [["F#3", "A3", "C#4", "E4"], ["D3", "F#3", "A3", "C#4"], ["E3", "G#3", "B3", "D4"], ["C#3", "E3", "G#3", "B3"]]
+    bev, ev = [], []
+    for bar in range(BARS):
+        sec, ci = bar // 4, (bar // 2) % 4
+        r = hz(roots[ci])
+        swell = 1.0 + 1.2 * (0.5 - 0.5 * np.cos(2 * np.pi * bar / 8))
+        for b in range(4):
+            if bar == 15 and b == 3:
+                continue
+            for st, mult, v in ((1, 1, 0.7), (2, 2, 1.0), (3, 1, 0.8)):
+                bev.append(dict(t=T.t(bar, 4 * b + st), f=[r * mult], gate=T.step_s * 0.6, vel=v, acc=v, cut=swell))
+        if sec >= 1:
+            for st in (2, 6, 10, 14) + ((3, 11) if sec == 3 else ()):
+                if bar == 15 and st >= 12:
+                    continue
+                ev.append(dict(t=T.t(bar, st), f=[hz(n) for n in chords[ci]], gate=0.08, vel=0.85 + 0.15 * rng.random()))
+    for e, y in zip(bev, synth(bev, 0.25, wave="saw", detune=(-5, 5), sub=0.5, amp=(0.002, 0.1, 0.5, 0.02),
+                               fenv=(0.001, 0.06, 0.0, 0.04), cutoff=300, env_oct=2.2, q=1.5, rng=rng)):
+        T.add("bass", e["t"], y)
+    for e, y in zip(ev, synth(ev, 0.35, wave="saw", detune=(-15, -5, 5, 15), amp=(0.001, 0.08, 0.0, 0.06),
+                              fenv=(0.001, 0.07, 0.1, 0.05), cutoff=1100, env_oct=2.0, q=1.2, rng=rng)):
+        T.add("stab", e["t"], y, pan=0.1)
+
+    ups = [hz(n) for n in ("C#6", "E6", "F#6", "A6")]
+    for bar in (2, 5, 6, 9, 10, 13):
+        start = 8 if bar % 2 == 0 else 12
+        for i, f in enumerate(ups):
+            T.add("chirp", T.t(bar, start + i), sweep_bleep(f, semi(f, 3), 0.06), pan=-0.4 + 0.25 * i, gain=0.6 + 0.1 * i)
+    T.add("modem", T.t(0, 0), handshake(rng, 1.1), pan=-0.3)
+    T.add("modem", T.t(8, 8), handshake(rng, 1.1), pan=0.3)
+
+    for bar in (4, 12):
+        T.add("motif", T.t(bar, 0), voice_line(motif_notes(hz("F#5")), T.beat_s, tinny=False), pan=-0.15)
+
+    def crush(out):
+        for bar, beats in ((7, 1), (15, 2)):
+            glitch(out, T.t(bar, 16 - 4 * beats), int(beats * T.spb), rng)
+
+    return dict(spec={
+        "kick": dict(lvl=-8), "clap": dict(lvl=-18, verb=0.12), "hat": dict(lvl=-25),
+        "bass": dict(lvl=-14, duck=0.35), "stab": dict(lvl=-18, duck=0.6, verb=0.1, dly=0.15),
+        "chirp": dict(lvl=-24, dly=0.3), "modem": dict(lvl=-25), "motif": dict(lvl=-20, verb=0.15, dly=0.2),
+        "fx": dict(lvl=-24, verb=0.3),
+    }, t60=0.9, verb_lp=5000, dly_beats=0.75, dly_fb=0.3, pre_fx=crush)
+
+
+def upper(T):
+    """112 BPM in E lydian: the first step out of the office; a softer kick, the lift's chime,
+    the hum of the lift shaft, wide pads, a slow bell arpeggio; the motif with a gentle vibrato."""
+    rng = T.rng
+    four_floor(T, kick(rng, f0=118, f1=48, atau=0.2, click=0.08, drive=1.0),
+               skip={(3, 3), (7, 2), (7, 3), (11, 3), (15, 2), (15, 3)})
+    hats = [hat(rng, decay=0.03, base=400, lp=9500) for _ in range(3)]
+    rim = woodblock(rng, f=900, decay=0.02)
+    for bar in range(BARS):
+        sec = bar // 4
+        for b in range(4):
+            if sec >= 1:
+                T.add("hat", T.t(bar, 4 * b + 2), hats[rng.integers(3)], pan=0.2, gain=0.75)
+        if sec >= 2 and bar % 2:
+            T.add("rim", T.t(bar, 10), rim, pan=-0.35)
+    T.add("fx", T.t(15, 0), riser(rng, 4 * T.beat_s, 400, 6000))
+
+    chords = [["E3", "G#3", "B3", "D#4", "F#4"], ["E3", "F#3", "A#3", "C#4"], ["C#3", "E3", "G#3", "B3", "D#4"],
+              ["B2", "F#3", "A#3", "D#4"]]
+    roots = ["E2", "E2", "C#2", "B1"]
+    for ci in range(4):
+        T.add("pad", T.t(4 * ci), pad(rng, [hz(n) for n in chords[ci]], 16 * T.beat_s, rel=2.5, att=1.5,
+                                       detune=(-12, -4, 4, 12), cut=(800, 2600)))
+    order = (0, 2, 4, 1, 3, 2, 4, 1)
+    for bar in range(4, BARS):
+        tones = [semi(hz(n), 12) for n in chords[bar // 4]]
+        for i, st in enumerate(range(0, 16, 2)):
+            if bar == 15 and st >= 8:
+                break
+            T.add("bell", T.t(bar, st), fm_bell(rng, tones[order[(bar * 8 + i) % 8] % len(tones)], 0.9, ratio=2.0,
+                                                 index=1.4, decay=0.5),
+                  pan=0.35 if i % 2 else -0.35, gain=0.6 + 0.4 * (st % 8 == 0))
+    bev = []
+    for bar in range(2, BARS):
+        r = hz(roots[bar // 4])
+        for st in (0, 8):
+            if bar == 15 and st == 8:
+                continue
+            bev.append(dict(t=T.t(bar, st), f=[r], gate=6 * T.step_s, vel=1.0))
+    for e, y in zip(bev, synth(bev, 1.0, wave="saw", sub=0.9, amp=(0.01, 0.4, 0.6, 0.1),
+                               fenv=(0.001, 0.2, 0.0, 0.1), cutoff=180, env_oct=1.0, q=0.8, rng=rng)):
+        T.add("bass", e["t"], y)
+
+    for bar in (0, 8):
+        T.add("chime", T.t(bar, 0), fm_bell(rng, hz("G#5"), 2.0, ratio=3.0, index=0.8, decay=1.2), pan=0.2)
+        T.add("chime", T.t(bar, 3), fm_bell(rng, hz("E5"), 2.5, ratio=3.0, index=0.8, decay=1.4), pan=0.2)
+    swell = (0.5 - 0.5 * np.cos(2 * np.pi * 2 * np.arange(T.N) / T.N)) ** 1.5
+    cable = circ_tone(T.N, 55.0, (1.0, 0.5, 0.3, 0.2, 0.1))
+    shaft = moving_noise(rng, T.N, 500 * 2 ** (0.6 * lfo(T.N, 4)), 200, 1200, bands=6)
+    T.add_loop("shaft", (cable[:, None] + 0.4 * shaft) * swell[:, None])
+
+    for bar in (4, 12):
+        T.add("motif", T.t(bar, 8), voice_line(motif_notes(hz("B4"), 1.5), T.beat_s, tinny=False, detune=8, wow=10,
+                                                glide=0.04), pan=-0.25)
+
+    return dict(spec={
+        "kick": dict(lvl=-11), "hat": dict(lvl=-26), "rim": dict(lvl=-25, verb=0.3),
+        "pad": dict(lvl=-17, duck=0.15, verb=0.25, hp=45), "bell": dict(lvl=-20, dly=0.35, verb=0.3),
+        "bass": dict(lvl=-16, duck=0.3), "chime": dict(lvl=-22, verb=0.4), "shaft": dict(lvl=-27, hp=45),
+        "motif": dict(lvl=-21, verb=0.35, dly=0.3), "fx": dict(lvl=-25, verb=0.4),
+    }, t60=2.4, verb_lp=6000, dly_beats=0.75, dly_fb=0.45)
+
+
+def strato(T):
+    """108 BPM in B lydian: thin air; glassy bells high up, a shimmering pad with a slow tremolo,
+    a half-time kick and a soft sub pulse, radio crackle; the motif on glass, far away."""
+    rng = T.rng
+    k = kick(rng, f0=105, f1=45, ptau=0.035, atau=0.25, click=0.05, drive=1.0)
+    for bar in range(BARS):
+        T.kick_at(T.t(bar, 0), k)
+        if bar not in (7, 15):
+            T.kick_at(T.t(bar, 8), k, gain=0.8)
+            if bar % 2:
+                T.kick_at(T.t(bar, 14), k, gain=0.45, duck=False)
+    ticks = [hat(rng, decay=0.012, base=520, metal=0.3, hp=8500, lp=12000) for _ in range(3)]
+    snap = clap(rng, tail=0.2, lo=1200, hi=3500)
+    vel = (0.4, 0.15, 0.25, 0.15)
+    for bar in range(BARS):
+        sec = bar // 4
+        if sec >= 1:
+            for st in range(16):
+                T.add("tick", T.t(bar, st), ticks[rng.integers(3)], pan=0.4 * np.sin(st), gain=vel[st % 4])
+        if sec >= 2 and bar % 2 == 0:
+            T.add("snap", T.t(bar, 12), snap, pan=-0.2)
+    T.add("fx", T.t(15, 0), riser(rng, 4 * T.beat_s, 800, 8000))
+
+    chords = [["B3", "D#4", "F#4", "A#4"], ["B3", "C#4", "E#4", "G#4"], ["G#3", "B3", "D#4", "F#4"], ["D#3", "F#3", "A#3", "C#4"]]
+    roots = ["B1", "C#2", "G#1", "D#2"]
+    shimmer = np.zeros((T.N, 2))
+    for ci in range(4):
+        fs = [hz(n) for n in chords[ci]]
+        _cadd(shimmer, T.t(4 * ci), pad(rng, fs + [2 * f for f in fs], 16 * T.beat_s, rel=3.0, att=2.5,
+                                         detune=(-8, -3, 3, 8), cut=(1800, 5000)))
+    T.add_loop("pad", shimmer * (0.72 + 0.28 * lfo(T.N, BARS * 2))[:, None])
+    for bar in range(2, BARS):
+        pool = [semi(hz(n), 24) for n in chords[bar // 4]]
+        for st in sorted(rng.choice(16, int(rng.integers(2, 5)), replace=False)):
+            T.add("glass", T.t(bar, int(st)), fm_bell(rng, pool[rng.integers(len(pool))], 2.5, ratio=3.53, index=2.2, decay=1.4),
+                  pan=rng.uniform(-0.7, 0.7), gain=0.5 + 0.5 * rng.random())
+    for bar in range(4, BARS):
+        r = hz(roots[bar // 4])
+        for st in (0, 8):
+            if bar in (7, 15) and st == 8:
+                continue
+            T.add("sub", T.t(bar, st), subnote(r, 1.2 * T.beat_s, att=0.03, rel=0.3))
+    swell = (0.5 - 0.5 * np.cos(2 * np.pi * 4 * np.arange(T.N) / T.N + 1.0)) ** 2
+    T.add_loop("radio", crackle(rng, T.N) * swell)
+
+    for bar in (6, 14):
+        for f, s, d in motif_notes(hz("F#5"), 1.5):
+            T.add("motif", T.t(bar, 0) + int(s * T.spb), fm_bell(rng, f, 2.0 + d * T.beat_s, ratio=3.53, index=1.5, decay=1.0),
+                  pan=-0.3)
+
+    return dict(spec={
+        "kick": dict(lvl=-12), "tick": dict(lvl=-28), "snap": dict(lvl=-25, verb=0.6),
+        "pad": dict(lvl=-16, verb=0.3, hp=45, duck=0.1), "glass": dict(lvl=-21, dly=0.45, verb=0.4),
+        "sub": dict(lvl=-16), "radio": dict(lvl=-29), "motif": dict(lvl=-20, verb=0.5, dly=0.35),
+        "fx": dict(lvl=-26, verb=0.5),
+    }, t60=3.4, verb_lp=7000, dly_beats=0.75, dly_fb=0.5)
+
+
+def orbit(T):
+    """100 BPM in an F# whole-tone haze: weightless; no four-on-the-floor but a broken kick and a
+    pulsing sub, an arpeggio in threes against the fours, the beacon's ping, satellites passing."""
+    rng = T.rng
+    k = kick(rng, f0=100, f1=42, ptau=0.04, atau=0.3, hold=0.03, length=0.7, click=0.06, drive=1.1)
+    for bar in range(BARS):
+        T.kick_at(T.t(bar, 0), k)
+        if bar % 2 and bar != 15:
+            T.kick_at(T.t(bar, 10), k, gain=0.75)
+        if bar % 4 == 3 and bar != 15:
+            T.kick_at(T.t(bar, 14), k, gain=0.5, duck=False)
+    knock = woodblock(rng, f=700, decay=0.03)
+    for bar in range(4, BARS, 2):
+        T.add("knock", T.t(bar, 6), knock, pan=-0.4)
+    for bar in range(2, BARS):
+        for st in rng.choice(16, int(rng.integers(1, 4)), replace=False):
+            T.add("tick", T.t(bar, int(st)), bleep(hz("A#6") * (1 + 0.5 * (rng.random() < 0.3)), 0.012),
+                  pan=rng.uniform(-0.8, 0.8), gain=0.5 + 0.5 * rng.random())
+    T.add("fx", T.t(15, 0), riser(rng, 4 * T.beat_s, 250, 4000))
+
+    chords = [["F#3", "A#3", "C4", "E4"], ["E3", "G#3", "C4", "D4"], ["D3", "F#3", "A#3", "C4"], ["G#3", "C4", "D4", "F#4"]]
+    roots = ["F#1", "E1", "D1", "G#1"]
+    for ci in range(4):
+        T.add("pad", T.t(4 * ci), pad(rng, [hz(n) for n in chords[ci]], 16 * T.beat_s, rel=3.5, att=3.0,
+                                       detune=(-18, -6, 6, 18), cut=(600, 1800)))
+    bev = []
+    for bar in range(2, BARS):
+        r = hz(roots[bar // 4])
+        for st, beats in ((0, 1.5), (10, 1.0)):
+            if bar == 15 and st == 10:
+                continue
+            bev.append(dict(t=T.t(bar, st), f=[r], gate=beats * T.beat_s, vel=1.0 if st == 0 else 0.8))
+    for e, y in zip(bev, synth(bev, 0.9, wave="saw", sub=1.0, amp=(0.006, 0.3, 0.7, 0.08),
+                               fenv=(0.001, 0.15, 0.0, 0.08), cutoff=110, env_oct=0.8, q=0.8, rng=rng)):
+        T.add("sub", e["t"], y)
+    wt = [hz(n) for n in ("F#4", "G#4", "A#4", "C5", "D5", "E5", "F#5")]
+    seq = (0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1)
+    ev = []
+    for i, step in enumerate(range(2 * 16, 15 * 16 + 8, 3)):
+        ev.append(dict(t=T.t(step // 16, step % 16), f=[wt[seq[i % 12]]], gate=T.step_s * 1.2,
+                       vel=0.7 + 0.3 * (i % 4 == 0), pan=0.6 * np.sin(2 * np.pi * i / 24)))
+    for e, y in zip(ev, synth(ev, 0.45, wave="square", detune=(0, 5), amp=(0.002, 0.1, 0.15, 0.1),
+                              fenv=(0.001, 0.1, 0.0, 0.08), cutoff=600, env_oct=2.0, q=2.0, rng=rng)):
+        T.add("arp", e["t"], y, pan=e["pan"])
+    for bar in range(0, BARS, 2):
+        T.add("beacon", T.t(bar, 0), bleep(hz("A#5"), 0.07), pan=0.2, gain=0.8)
+    T.add("doppler", T.t(3, 0), doppler(rng, 700.0, 5 * T.beat_s))
+    T.add("doppler", T.t(11, 0), doppler(rng, 520.0, 5 * T.beat_s, drop=7.0))
+
+    for bar in (4, 12):
+        T.add("motif", T.t(bar, 0), voice_line(motif_notes(hz("F#4"), 2.0), T.beat_s, tinny=False, detune=20, wow=20,
+                                                bend=0.7, glide=0.07, tail=0.6), pan=0.25)
+
+    return dict(spec={
+        "kick": dict(lvl=-10), "knock": dict(lvl=-25, dly=0.4, verb=0.3), "tick": dict(lvl=-28, dly=0.3),
+        "pad": dict(lvl=-16, verb=0.3, hp=45, duck=0.25), "sub": dict(lvl=-15, duck=0.3),
+        "arp": dict(lvl=-20, dly=0.45, verb=0.3), "beacon": dict(lvl=-24, dly=0.6, verb=0.3),
+        "doppler": dict(lvl=-24, verb=0.3), "motif": dict(lvl=-21, verb=0.5, dly=0.3), "fx": dict(lvl=-26, verb=0.5),
+    }, t60=3.6, verb_lp=5000, dly_beats=0.75, dly_fb=0.55)
+
+
+def conclave(T):
+    """84 BPM in D phrygian: the congregation of the elder Greats; a slow ritual drum, a wordless
+    choir morphing between vowels, a low drone that beats against itself, a gong, the motif as a
+    slow chant bent downwards."""
+    rng = T.rng
+    b1 = boom(rng, f0=90, f1=40, decay=0.6, skin=0.3, length=1.6)
+    b2 = boom(rng, f0=120, f1=60, decay=0.35, skin=0.5, length=1.0)
+    for bar in range(BARS):
+        sec = bar // 4
+        T.kick_at(T.t(bar, 0), b1)
+        if sec >= 1:
+            T.kick_at(T.t(bar, 6), b2, gain=0.7, duck=False)
+            if bar % 2:
+                T.kick_at(T.t(bar, 10), b2, gain=0.55, duck=False)
+        if sec >= 2 and bar != 15:
+            T.kick_at(T.t(bar, 8), b1, gain=0.6)
+    frame = woodblock(rng, f=520, decay=0.015)
+    for bar in range(8, BARS):
+        for st in range(0, 16, 2):
+            T.add("frame", T.t(bar, st), frame, pan=0.3 * np.sin(st), gain=0.3 + 0.4 * rng.random())
+    for bar in (0, 8):
+        T.add("gong", T.t(bar, 0), gong(rng, hz("A2"), 9.0), pan=-0.1)
+    T.add("fx", T.t(15, 0), riser(rng, 4 * T.beat_s, 200, 2000))
+
+    chords = [(["D3", "A3", "D4", "F4"], "o", "a"), (["Eb3", "G3", "Bb3", "Eb4"], "a", "e"),
+              (["C3", "G3", "C4", "Eb4"], "u", "o"), (["D3", "A3", "C#4", "F4"], "o", "u")]
+    for ci, (notes, va, vb) in enumerate(chords):
+        T.add("choir", T.t(4 * ci), choir(rng, [hz(n) for n in notes], 16 * T.beat_s, va, vb, rel=3.0, att=2.0))
+    d2 = hz("D2")
+    drone = circ_tone(T.N, d2, (1.0, 0.5, 0.35, 0.2, 0.12)) + circ_tone(T.N, d2 + 0.35, (1.0, 0.5, 0.35, 0.2, 0.12)) \
+        + circ_tone(T.N, hz("A2"), (0.4, 0.2))
+    T.add_loop("drone", filt(drone, lp=900, circular=True) * (0.8 + 0.2 * lfo(T.N, 2)))
+
+    for bar in (4, 12):
+        chant = voice_line(motif_notes(hz("D4"), 2.0), T.beat_s, tinny=False, detune=18, wow=25, bend=1.5, glide=0.12, tail=1.2)
+        T.add("chant", T.t(bar, 0), vowel(chant, "o"), pan=0.15)
+        T.add("chant", T.t(bar, 0), vowel(voice_line(motif_notes(hz("D3"), 2.0), T.beat_s, tinny=False, detune=18, wow=25,
+                                                     bend=1.5, glide=0.12, tail=1.2), "u"), pan=-0.15, gain=0.6)
+    for bar, note in ((2, "Eb5"), (6, "A5"), (10, "D5"), (14, "Bb5")):
+        T.add("bell", T.t(bar, 8), fm_bell(rng, hz(note), 4.0, ratio=1.41, index=2.5, decay=1.6), pan=rng.uniform(-0.5, 0.5))
+
+    return dict(spec={
+        "kick": dict(lvl=-10), "frame": dict(lvl=-26, verb=0.3), "gong": dict(lvl=-19, verb=0.4),
+        "choir": dict(lvl=-15, verb=0.35, hp=45, duck=0.15), "drone": dict(lvl=-21, hp=45, duck=0.3),
+        "chant": dict(lvl=-19, verb=0.5, dly=0.25), "bell": dict(lvl=-23, verb=0.5, dly=0.4), "fx": dict(lvl=-26, verb=0.4),
+    }, t60=4.0, verb_lp=3500, dly_beats=0.75, dly_fb=0.45)
+
+
+def supply(T):
+    """80 BPM in F major, calm and without drums: the supply room where the items wait; a music
+    box over a warm pad, soft low notes, the fluorescent tube far away; the motif slowly on the
+    music box."""
+    rng = T.rng
+    chords = [["F3", "A3", "C4", "E4", "G4"], ["D3", "F3", "A3", "C4", "E4"], ["Bb2", "D3", "F3", "A3", "C4"],
+              ["C3", "E3", "G3", "A3", "D4"]]
+    roots = ["F2", "D2", "Bb1", "C2"]
+    for ci in range(4):
+        T.add("pad", T.t(4 * ci), pad(rng, [hz(n) for n in chords[ci]], 16 * T.beat_s, rel=3.0, att=2.5,
+                                       detune=(-7, -2, 2, 7), cut=(450, 1300)))
+    for bar in range(BARS):
+        r = hz(roots[bar // 4])
+        T.add("low", T.t(bar, 0), fm_bell(rng, r, 3.0, ratio=1.0, index=0.5, decay=1.5))
+        if bar % 2 == 0:
+            T.add("low", T.t(bar, 8), fm_bell(rng, r * 1.5, 2.0, ratio=1.0, index=0.4, decay=1.0), gain=0.6)
+
+    phrase_a = ((0, "C6"), (2, "A5"), (4, "F5"), (6, "G5"), (8, "A5"), (12, "C6"), (16, "D6"), (18, "C6"), (20, "A5"),
+                (24, "G5"), (28, "F5"))
+    phrase_b = ((0, "A5"), (2, "C6"), (4, "D6"), (8, "F6"), (10, "E6"), (12, "D6"), (16, "C6"), (20, "A5"), (22, "G5"),
+                (24, "A5"), (28, "C6"))
+    for bar, phrase in ((2, phrase_a), (6, phrase_b), (8, phrase_a), (10, phrase_b), (14, phrase_a)):
+        for st, note in phrase:
+            if bar == 14 and st >= 16:
+                continue
+            T.add("box", T.t(bar, st), fm_bell(rng, hz(note), 1.6, ratio=4.0, index=0.9, decay=0.9, idecay=0.08),
+                  pan=0.25 if st % 4 else -0.15, gain=0.7 + 0.3 * (st % 8 == 0))
+    for bar in (4, 12):
+        for f, s, d in motif_notes(hz("F5"), 1.5):
+            T.add("motif", T.t(bar, 0) + int(s * T.spb), fm_bell(rng, f, 1.6 + d * T.beat_s, ratio=4.0, index=0.9, decay=1.1,
+                                                                 idecay=0.08), pan=0.1)
+    swell = (0.5 - 0.5 * np.cos(2 * np.pi * 2 * np.arange(T.N) / T.N)) ** 2
+    T.add_loop("hum", circ_tone(T.N, 100.0, (1.0, 0.5, 0.3, 0.2)) * swell)
+
+    return dict(spec={
+        "pad": dict(lvl=-16, verb=0.35, hp=45), "low": dict(lvl=-19, verb=0.2),
+        "box": dict(lvl=-18, verb=0.35, dly=0.25), "motif": dict(lvl=-18, verb=0.35, dly=0.25), "hum": dict(lvl=-32, hp=45),
+    }, t60=2.6, verb_lp=5000, dly_beats=0.75, dly_fb=0.35, lp=9000, lp_order=2)
+
+
+# name, bpm, seed, builder, loudness target (LUFS), style, purpose. Style: "office" (techno, floors
+# 1-8), "sphere" (alien and spacey, floors 9-14), "boss", "calm" (no techno: canteen, item rooms).
+# tests/unit/test_music_floors.gd reads the style from provenance.json.
 TRACKS = [
-    ("helpdesk", 122, 1201, helpdesk, -16.0, "first office floors"),
-    ("corporate", 124, 1202, corporate, -16.0, "HR, marketing and customer service floors"),
-    ("server", 126, 1203, server, -16.0, "server room, boardroom, cloud"),
-    ("ascent", 124, 1204, ascent, -16.0, "quarter 2: roof, stratosphere, orbit"),
-    ("deep", 118, 1205, deep, -17.0, "deep space and the final congregation floors"),
-    ("boss", 134, 1206, boss, -16.0, "boss rooms"),
-    ("final", 140, 1207, final, -16.0, "final bosses"),
-    ("canteen", 96, 1208, canteen, -17.5, "canteen and shop"),
+    ("helpdesk", 122, 1201, helpdesk, -16.0, "office", "floor 1: the helpdesk"),
+    ("openplan", 120, 1210, openplan, -16.0, "office", "floor 2: the open-plan office"),
+    ("corporate", 124, 1202, corporate, -16.0, "office", "floor 3: HR"),
+    ("marketing", 126, 1211, marketing, -16.0, "office", "floor 4: marketing"),
+    ("service", 123, 1212, service, -16.0, "office", "floor 5: customer service"),
+    ("server", 126, 1203, server, -16.0, "office", "floor 6: the server room"),
+    ("board", 118, 1213, board, -16.0, "office", "floor 7: the boardroom"),
+    ("cloud", 128, 1214, cloud, -16.0, "office", "floor 8: the cloud"),
+    ("upper", 112, 1215, upper, -16.5, "sphere", "floor 9: the top floor"),
+    ("ascent", 124, 1204, ascent, -16.0, "sphere", "floor 10: the roof"),
+    ("strato", 108, 1216, strato, -17.0, "sphere", "floor 11: the stratosphere office"),
+    ("orbit", 100, 1217, orbit, -17.0, "sphere", "floor 12: the orbit"),
+    ("deep", 118, 1205, deep, -17.0, "sphere", "floor 13: deep space"),
+    ("conclave", 84, 1218, conclave, -17.0, "sphere", "floor 14: the congregation of the elder Greats"),
+    ("boss", 134, 1206, boss, -16.0, "boss", "boss rooms"),
+    ("final", 140, 1207, final, -16.0, "boss", "final bosses"),
+    ("canteen", 96, 1208, canteen, -17.5, "calm", "the canteen"),
+    ("supply", 80, 1219, supply, -18.0, "calm", "item rooms (the treasure room): calm, no drums"),
 ]
 STINGER = ("stinger", 1209, "between rooms whose tempos differ")
 
@@ -1411,9 +2292,20 @@ def fix_ogg_serial(raw, serial):
     return bytes(out)
 
 
+OGG_BLOCK = 1 << 20  # frames
+
+
 def _ogg(data, lvl, serial=0x0B5E55ED):
+    """Encode to Ogg Vorbis. libsndfile 1.2.2 crashes (SIGSEGV) on one Vorbis write of 2^21 frames
+    or more (16 MiB of stereo float), so longer loops (v0.9's slow ones) are written in blocks;
+    shorter ones keep the single write, so their bytes stay the same as before."""
     b = io.BytesIO()
-    sf.write(b, data, SR, format="OGG", subtype="VORBIS", compression_level=float(lvl))
+    if len(data) < 2 * OGG_BLOCK:
+        sf.write(b, data, SR, format="OGG", subtype="VORBIS", compression_level=float(lvl))
+    else:
+        with sf.SoundFile(b, "w", SR, data.shape[1], format="OGG", subtype="VORBIS", compression_level=float(lvl)) as f:
+            for i in range(0, len(data), OGG_BLOCK):
+                f.write(data[i:i + OGG_BLOCK])
     return fix_ogg_serial(b.getvalue(), serial)
 
 
@@ -1421,7 +2313,8 @@ def encode(x, max_kb):
     """Best Vorbis quality (lowest compression level, 0.025 grid) that fits max_kb; then re-scale
     if the decoded signal overshoots the true-peak ceiling."""
     data = x.astype(np.float32)
-    grid = np.round(np.arange(0.0, 1.0001, 0.025), 3)
+    grid = np.round(np.arange(0.0, MAX_VORBIS_LEVEL + 0.0001, 0.025), 3)  # if even the top level is too big,
+    # the file may run over max_kb; the total budget below still holds the line
     lo, hi = 0, len(grid) - 1          # binary search: size falls as the level rises
     while lo < hi:
         mid = (lo + hi) // 2
@@ -1477,7 +2370,7 @@ def main():
     wanted = set(args.only) if args.only else None
 
     if not args.check:
-        for name, bpm, seed, fn, target, purpose in TRACKS:
+        for name, bpm, seed, fn, target, style, purpose in TRACKS:
             if wanted and name not in wanted:
                 continue
             t0 = time.time()
@@ -1489,7 +2382,7 @@ def main():
             raw, lvl = encode(y, min(MAX_FILE_KB, KB_PER_SECOND * T.N / SR))
             (OUT_DIR / f"{name}.ogg").write_bytes(raw)
             files[f"{name}.ogg"] = dict(
-                purpose=purpose, bpm=bpm, bars=BARS, beats_per_bar=4, frames=T.N, seconds=round(T.N / SR, 4),
+                purpose=purpose, style=style, bpm=bpm, bars=BARS, beats_per_bar=4, frames=T.N, seconds=round(T.N / SR, 4),
                 loop=True, generator=GENERATOR, seed=seed, date=RENDER_DATE, samples="none",
                 licence="original; same licence as the repository", loudness_target_lufs=target,
                 vorbis_compression_level=lvl)
@@ -1500,7 +2393,7 @@ def main():
             raw, lvl = encode(y, 40)
             (OUT_DIR / f"{name}.ogg").write_bytes(raw)
             files[f"{name}.ogg"] = dict(
-                purpose=purpose, bpm=None, bars=None, frames=len(y), seconds=round(len(y) / SR, 4), loop=False,
+                purpose=purpose, style="stinger", bpm=None, bars=None, frames=len(y), seconds=round(len(y) / SR, 4), loop=False,
                 generator=GENERATOR, seed=seed, date=RENDER_DATE, samples="none",
                 licence="original; same licence as the repository", loudness_target_lufs=-16.0,
                 vorbis_compression_level=lvl)
@@ -1519,7 +2412,7 @@ def main():
     # Self-check every file in provenance.
     print(f"\n{'file':15s} {'sec':>7s} {'KB':>6s} {'peak':>6s} {'TP':>6s} {'RMS':>6s} {'LUFS':>6s} "
           f"{'hd-tl':>6s} {'bar9':>5s} {'seam':>5s} {'>8k%':>5s}")
-    ok, total = True, 0
+    ok, total, seen = True, 0, {}
     for fname, meta in sorted(files.items()):
         p = OUT_DIR / fname
         if not p.exists():
@@ -1529,6 +2422,12 @@ def main():
         r = check_file(p, meta.get("frames"), meta.get("bpm"))
         total += p.stat().st_size
         flags = []
+        digest = hashlib.sha256(p.read_bytes()).hexdigest()
+        if digest in seen:  # v0.9: every floor has its own loop, so no two files may be the same
+            flags.append(f"same as {seen[digest]}")
+        seen[digest] = fname
+        if meta.get("style") not in ("office", "sphere", "boss", "calm", "stinger"):
+            flags.append("style")
         if r["nan"]:
             flags.append("NaN")
         if r["true_peak_db"] > TRUE_PEAK_DB + 0.05:

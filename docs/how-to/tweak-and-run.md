@@ -240,6 +240,46 @@ Die getallen staan al als data in de themamap en mag je net zo goed aanpassen (F
 
 Wat elk getal doet en de metingen erachter: [`docs/reference/tuning.md`](../reference/tuning.md).
 
+### Grappen live aanpassen: het tekstpaneel (F10, v0.9)
+
+Mark, 14 dec 2026 (#66): "Misschien een developer optie maken, dat we in-game gelijk kunnen
+aanpassen?" Alleen lokaal (editor of `godot --path .`), net als F9; de web- en downloadbuilds
+hebben het paneel niet.
+
+1. Druk **F10**. Het spel pauzeert en het paneel **TEKSTEN AANPASSEN** opent.
+2. Typ een stuk van de tekst of de sleutel (`mulder`, `koelkast`, `BARK_DE_ZWAM`). Je ziet tot 14
+   regels in de taal waarin je speelt.
+3. Klik een regel (of Enter voor de bovenste). De tekst staat nu in het onderste veld.
+4. Pas hem aan en druk **Enter**. Je ziet hem meteen in de game. Hij blijft bewaard in
+   `text_overrides.json` in de gebruikersmap van Godot (Linux:
+   `~/.local/share/godot/app_userdata/Roguelite/`, Windows: `%APPDATA%\Godot\app_userdata\Roguelite\`)
+   en geldt bij de volgende start weer.
+5. Klaar? **Ctrl+E** schrijft al je wijzigingen als patch naar `text_patch.json` in dezelfde map.
+   Zet ze in de repo met:
+
+   ```sh
+   python3 tools/text/apply_overrides.py ~/.local/share/godot/app_userdata/Roguelite/text_patch.json
+   git diff themes/b_helpdesk/text.json
+   ```
+
+   Het script verandert alleen de regels die je aanpaste (oude tekst → nieuwe tekst) en slaat een
+   regel over als die in het bestand intussen anders is. **F10** sluit het paneel.
+
+### HR-kaartjes (v0.9)
+
+Op de HR-verdieping verschijnt in ongeveer de helft van de kamers (hooguit één per 20 s) een
+HR-memo als kaartje: eerst de aanloop, een tel later de clou (#69). De teksten staan in
+`text.json` onder **HR-afdeling (hr)**: `HRCARD_SETUP` en `HRCARD_PUNCH`, regel voor regel bij
+elkaar (de derde aanloop hoort bij de derde clou). Uitzetten: `[humour] hr_card=false` in
+`balance.cfg`.
+
+### Personage kiezen (v0.9)
+
+Op het eerste scherm: **1**, **2** of **3** (of tik op een naam). De keuze blijft bewaard. Lokaal
+kan ook `godot --path . -- --character=3`. Wat elk personage kan staat in
+`themes/b_helpdesk/theme.json` onder `characters` (stats als bij een item, `start`: de items
+waarmee je begint, `random_active`: een willekeurig actief item erbij).
+
 ### Meten met de bot (optioneel)
 
 De bot speelt de verdiepingen met jouw `balance.cfg` en zegt per verdieping hoe lang een kamer,

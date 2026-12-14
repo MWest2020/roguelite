@@ -134,3 +134,17 @@ static func _replace(path: String, translations: Array[Translation]) -> void:
 	for t in translations:
 		TranslationServer.add_translation(t)
 	_installed[path] = translations
+
+
+## v0.9 (#66, the developer text panel): sets `key` in `locale` to `text` in every table that has
+## the key (the theme's text file, the UI table), at run time only. Returns the text it replaced
+## ("" when no table had the key).
+static func override(key: String, locale: String, text: String) -> String:
+	var old := ""
+	for path in _installed:
+		for t in _installed[path]:
+			if t.locale == locale and t.get_message(key) != StringName():
+				if old.is_empty():
+					old = str(t.get_message(key))
+				t.add_message(key, text)
+	return old

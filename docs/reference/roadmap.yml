@@ -8,7 +8,7 @@
 # written in the first person, without issue numbers, names or client names.
 project: roguelite
 goal: "A top-down twin-stick roguelite with absurdly many items and synergies: one shared Core and two Theme Packs, the IT/cosmic-horror office first, the desert water drop after it."
-current: v08
+current: v09
 phases:
   - {id: prep, name: "Groundwork", summary: "the tools (agy, Godot 4 headless), the private repo with the spec, the rules and a tested skeleton, the work split between agy and the factory, and style frames for Theme B that Mark approves"}
   - id: m1
@@ -127,8 +127,21 @@ phases:
       - {item: "The sheet's unlocks that fit the item system: Lade 2, Container, Reply-All Ray, Vingerwijzer, Agendablokker, Borrow Checker, Hosts-bestand", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/65"}
       - {item: "Headline joke achievements through writers and a separate harsh jury, only 4-5 in the game and marked provisional; the orange lines in a list for Mark (docs/explanation/humour-orange-v0.8.md)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/humour-achievements-v0.8.md"}
       - {item: "Mark's tof/niet per item of the humour bible, his own calibration set (five laughs, five groans) and his ticks on the orange list", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/humour-bible.md"}
-      - {item: "A name for the game (#60)", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/60"}
+      - {item: "A name for the game (#60)", status: done, evidence: "https://github.com/MWest2020/roguelite/issues/60"}
       - {item: "About 1000 achievements: the rest of the sheet's table (more items, secret and absurd ones, ultimates such as MASSA-ONT-SLAG!, cosmetics with their own art)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/humour-bible.md"}
+  - id: v09
+    name: "v0.9: Mark's answers of 14 Dec 2026"
+    summary: "Mark's inline answers to the digest of 14 Dec 2026: harder from floor 4 with spawners, music per floor, three characters, Overwerk after the first finish, petty cash, the name 'Have You Tried Turning It On and Off Again?', the HR card, a text panel for live joke tweaks, and his names and texts"
+    done_means:
+      - {item: "#61 harder: from floor 4 thinner rooms with De Zwam spawners that call the floor's colleagues; floors 1-3 unchanged; the bot before/after on the same 48 seeds in docs/reference/tuning.md (v0.9)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/72"}
+      - {item: "#68 music: a loop of its own for every floor 1-14 from tools/music/render.py, a calm loop for item rooms and the canteen, alien/sphere music only after floor 8; the v0.8.1 web audio fix and the CI audio probe kept", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/72"}
+      - {item: "#51 three playable characters chosen on the first screen (as now with the onboarding card; the fast Hotdesker with the random start item; the heavy Sysadmin in melee with the five-kilo keyboard), sprites by agy", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/72"}
+      - {item: "#40 after floor 14 the run ends with a choice (Overwerk or home) and the achievement Overtime/Overwerk on the first finish", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/72"}
+      - {item: "Texts: Mulder stuck in the ceiling (#5), the fridge note (#38), petty cash (#41), MeinKraft and Smelly Cat (#21, #22), no bodily fluids in text (#62), the game's name (#60), HR's two-beat card (#69)", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/72"}
+      - {item: "#66 developer text panel (F10, debug builds): change a line live, keep it locally, export a patch for text.json", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/72"}
+      - {item: "#16 previews of the redraw in frame A's proportions with a closer camera (no swap)", status: done, evidence: "https://github.com/MWest2020/roguelite/tree/main/docs/images/v0.9/redraw"}
+      - {item: "Mark's playtest of v0.9 (difficulty, music per floor, the three characters)", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/61"}
+      - {item: "Mark's choice on the redraw previews (#16)", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/16"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"
@@ -172,7 +185,7 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "De game heeft eigen techno-muziek, een achievementsysteem met honderden achievements, promoties en zeven nieuwe ontgrendelbare items, en de CEO zegt nu: This is not improvement. Stop shiterating!"
+  phase: "De game heet nu Have You Tried Turning It On and Off Again?, heeft drie speelbare personages, eigen muziek per verdieping en wordt vanaf verdieping 4 zwaarder door zwammen die collega's oproepen."
   next:
-    - "Ik wacht op Marks tof/niet per punt van de humorbijbel, zijn vinkjes op de oranje lijst en de keuze voor een naam; daarna vul ik de achievements verder aan richting 1000"
+    - "Ik wacht op de speeltest van v0.9 (moeilijkheid, muziek, personages) en de keuze uit de nieuwe tekenstijl"
     - "Ik bouw de vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"

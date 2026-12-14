@@ -1,5 +1,5 @@
 {
- "_doc": "Achievements (v0.3 start, Mark's playtest of 4 Dec 2026). `counter`: what game/progress.gd counts on the device; `goal`: how many; `unlocks`: an item id whose `unlock` is achievement:<id>, which joins the pool once earned. Names and descriptions are string keys; first drafts by agy, edited. v0.6: `down_by_<family or id>` counts the runs a given enemy ended (game/main.gd; enemies.json `family` groups the printer and the great printer). v0.8 (Mark's humour sheet, 12 Dec 2026): `category` (the page's tabs: enemy, boss, item, floor, event, npc, combo, grind, death, secret, meta), `reward` (item when `unlocks` names one, cosmetic with `wear`, else a certificate), `by: mark` (his own names), `provisional: true` (a headline joke through writer + harsh jury, waiting for Mark's tof/niet), `flavor` (one dry line). The systematic ones are generated into achievements_systematic.json (tools/achievements/build.py). promotions: a new job title every `every` achievements (Mark: Junior -> ... -> Ex-medewerker at 1000).",
+ "_doc": "Achievements (v0.3 start, Mark's playtest of 4 Dec 2026). `counter`: what game/progress.gd counts on the device; `goal`: how many; `unlocks`: an item id whose `unlock` is achievement:<id>, which joins the pool once earned. Names and descriptions are string keys; first drafts by agy, edited. v0.6: `down_by_<family or id>` counts the runs a given enemy ended (game/main.gd; enemies.json `family` groups the printer and the great printer). v0.8 (Mark's humour sheet, 12 Dec 2026): `category` (the page's tabs: enemy, boss, item, floor, event, npc, combo, grind, death, secret, meta), `reward` (item when `unlocks` names one, cosmetic with `wear`, else a certificate), `by: mark` (his own names), `provisional: true` (a headline joke through writer + harsh jury, waiting for Mark's tof/niet), `flavor` (one dry line). The systematic ones are generated into achievements_systematic.json (tools/achievements/build.py). promotions: a new job title every `every` achievements (Mark: Junior -> ... -> Ex-medewerker at 1000). v0.9 (Mark, 14 Dec 2026, #40: 'Eerste keer klaar. achievement unlock: overtime'): h_overtime, earned on the first finish of all 14 floors; the game then offers Overwerk (overtime) at the end of the run instead of rolling into it.",
  "achievements": [
   {
    "id": "pencil_neck",
@@ -977,6 +977,16 @@
    "goal": 12,
    "provisional": true,
    "jury": 4
+  },
+  {
+   "id": "h_overtime",
+   "category": "floor",
+   "name": "ACH_H_OVERTIME_NAME",
+   "desc": "ACH_H_OVERTIME_DESC",
+   "flavor": "ACH_H_OVERTIME_FLAVOR",
+   "counter": "runs_won",
+   "goal": 1,
+   "by": "mark"
   },
   {
    "id": "h_good_weekend",

@@ -87,6 +87,15 @@ var _seed := ""
 ## A human run waits for the first key, click or pad button (a browser tab starts before the
 ## player looks at it); the bot, tests and screenshots start at once.
 var _started := false
+## v0.9 (#51): the playable character, an index into the theme's characters (theme.json
+## "characters"), chosen on the first screen and kept in the settings.
+var character := 0
+## v0.9 (#40): the run's last floor is done and the game asks: Overwerk, or home.
+var _shift_choice := false
+## v0.9 (#69): seconds until the HR floor may show its next two-beat card.
+var _hr_card_wait := 0.0
+## v0.9 (#66): the developer text panel (F10), debug builds only; null in an export.
+var _dev: DevTextPanel = null
 var scheme := "mouse"
 var locale := "en"
 var _options_open := false
@@ -137,6 +146,7 @@ func _ready() -> void:
 	_setup_input()
 	_load_scheme()
 	pack = ThemePack.open(THEME_ID)
+	_load_character()
 	for e in pack.errors:
 		push_warning("theme data: " + e)
 	# The bot, tests and screenshots never touch the player's progress file.
@@ -146,17 +156,34 @@ func _ready() -> void:
 	for key in pack.meta.get("palette", {}):
 		pal[key] = Color(pack.meta["palette"][key])
 	_build_nodes()
+	_hud.character = character
+	if OS.is_debug_build() and not config.get("bot", false) and not config.has("screenshot"):
+		_dev = DevTextPanel.new()
+		add_child(_dev)
+		_dev.setup(pack.string_keys)
+		_dev.said.connect(func(t): _hud.toast(t))
 	_prebuild_atlases()
 	_started = config.get("bot", false)
 	_seed = config.get("seed", RngStreams.code_from_entropy(Time.get_ticks_usec()))
 	_new_run(_seed)
 	if config.has("screenshot"):
 		_hud.hide_hint()
+		if config.get("show_card", "") == "hr" and pack.count_keys("HRCARD_SETUP_") > 0:
+			_hud.hr_card(tr("HRCARD_SETUP_0"), tr("HRCARD_PUNCH_0"))
 	_hud.waiting = not _started
 	_apply_scheme()
 	if not pack.errors.is_empty():
 		_hud.toast(tr("UI_THEME_ERRORS") % pack.errors.size())
 	_report_balance()
+	_set_title()
+
+
+## v0.9 (#60, Mark: "Have You Tried Turning It On and Off Again?"): the game's name in the window
+## and the browser tab (on the Web this sets the page title). The project's config/name stays
+## "Roguelite": it names the folder of the saved progress and settings.
+func _set_title() -> void:
+	if pack != null and pack.string_keys.has("THEME_NAME") and not config.has("screenshot"):
+		DisplayServer.window_set_title(tr("THEME_NAME"))
 
 
 ## The balance file's warnings (game/balance.gd) in Godot's Output and as a toast: a value that
@@ -173,6 +200,9 @@ func _report_balance() -> void:
 ## restarting the game.
 func reload_tweaks() -> void:
 	pack.reload_tweaks()
+	if _dev != null:
+		_dev.keys = pack.string_keys
+		_dev._load()
 	for e in pack.errors:
 		push_warning("theme data: " + e)
 	_new_run(_seed)
@@ -189,13 +219,30 @@ func _new_run(seed_code: String) -> void:
 		var it := pack.item(id)
 		if it != null:
 			start.append(it)
+	# v0.9 (#51): the character's start items (not for the bot or a run with --items=) and its
+	# stats; only a character with random_active draws a random active item.
+	var ch := current_character()
+	if not config.get("bot", false) and not config.has("items"):
+		for id in ch.get("start", []):
+			var it := pack.item(str(id))
+			if it != null:
+				start.append(it)
+	var random_active: bool = ch.get("random_active", ch.is_empty())
 	# v0.2: a run is a floor of connected rooms with a boss (CoreSim floor mode); --endless gives
 	# the M1 endless rooms with an item after every room.
 	sim = CoreSim.new({"seed": seed_code, "items": start, "enemy_defs": pack.enemy_defs(), "wave_sizes": config.get("waves", pack.balance.waves()),
 		"room_templates": pack.room_templates, "god_mode": config.get("god_mode", false) or pack.balance.debug("god_mode"),
 		"floor": not config.get("endless", false), "item_pool": unlocked_items(),
 		"floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}),
-		"levels": pack.level_config(), "start_actives": [] if config.get("bot", false) or config.has("items") else start_actives()})
+		"levels": pack.level_config(), "character_stats": ch.get("stats", {}),
+		"start_actives": [] if config.get("bot", false) or config.has("items") or not random_active else start_actives()})
+	_apply_character_look()
+	_hr_card_wait = 0.0
+	_shift_choice = false
+	_hud.shift_over(false)
+	# v0.9 (#40): the lift out of the last band's floor waits for a choice (not for the bot).
+	if sim.floor_mode and not config.get("bot", false):
+		sim.exit_hold = sim.floor_cfg.get("floors", []).size() - 1
 	held = sim.held
 	_feed.reset(sim)
 	_certs.clear()
@@ -207,7 +254,7 @@ func _new_run(seed_code: String) -> void:
 	# floor (v0.4: congregation, a calm room of the Greats, when the floor has one).
 	if sim.floor_mode and config.has("room"):
 		for r in sim.floor.rooms:
-			if r.kind == config["room"] or (config["room"] == "congregation" and r.congregation):
+			if r.kind == config["room"] or (config["room"] == "congregation" and r.congregation) or (config["room"] == "spawner" and r.spawners):
 				sim.enter_room(r.id, -1)
 				break
 	_loot_given = false
@@ -238,6 +285,85 @@ func unlocked_items() -> Array[ItemDef]:
 ## v0.5: the active items a run may start with (unlocked, the card button's pool).
 func start_actives() -> Array:
 	return unlocked_items().filter(func(it): return not it.active.is_empty())
+
+
+## v0.9 (#69): an HR card for this room? On the HR band, when the balance file allows it, at most
+## one per 20 s of play and in about half the rooms (the visual stream: never the run's dice).
+func _hr_card_due() -> bool:
+	if str(sim.band.get("id", "")) != "hr" or not bool(pack.balance.get_value("humour", "hr_card")):
+		return false
+	if pack.count_keys("HRCARD_SETUP_") == 0 or pack.count_keys("HRCARD_SETUP_") != pack.count_keys("HRCARD_PUNCH_"):
+		return false
+	if sim.tick < _hr_card_wait:
+		return false
+	if sim.rng.visual.randf() >= 0.55:
+		return false
+	_hr_card_wait = sim.tick + 20 * CoreSim.TICKS_PER_SECOND
+	return true
+
+
+## v0.9 (#40): the end of the run's last floor. Use (E, space, the touch USE) works overtime: the
+## lift opens and the run goes on into Overwerk; the card (Q, the right mouse, the touch CARD) or R
+## goes home: a new run (R restarts as always, in _unhandled_input).
+func _shift_input() -> void:
+	var touch_use: bool = _touch.take_action()
+	var touch_card: bool = _touch.take_card()
+	if Input.is_action_just_pressed("use") or touch_use:
+		_shift_choice = false
+		_hud.shift_over(false)
+		sim.exit_hold = -1
+	elif Input.is_action_just_pressed("card") or touch_card:
+		_seed = RngStreams.code_from_entropy(Time.get_ticks_usec())
+		_new_run(_seed)
+
+
+## v0.9 (#51): the theme's playable characters (theme.json "characters" "list").
+func characters() -> Array:
+	return pack.meta.get("characters", {}).get("list", []) if pack != null else []
+
+
+func current_character() -> Dictionary:
+	var list := characters()
+	return list[clampi(character, 0, list.size() - 1)] if not list.is_empty() else {}
+
+
+## --character=N (1-based) for this run only, else the saved choice, else the first.
+func _load_character() -> void:
+	var n := characters().size()
+	if config.has("character"):
+		character = clampi(int(config["character"]) - 1, 0, maxi(n - 1, 0))
+	elif not config.get("bot", false) and not config.get("no_settings", false):
+		var cfg := ConfigFile.new()
+		if cfg.load(SETTINGS_PATH) == OK:
+			character = clampi(int(str(cfg.get_value("game", "character", "0"))), 0, maxi(n - 1, 0))
+	if _hud != null:
+		_hud.character = character
+
+
+## Picks character `k` on the first screen: a new run on the same seed with that character.
+func pick_character(k: int) -> void:
+	if k < 0 or k >= characters().size() or _started:
+		return
+	character = k
+	_hud.character = k
+	if not config.has("character"):
+		_save_setting("game", "character", str(k))
+	_new_run(_seed)
+
+
+## The player's walk strip: the character's own sprite, else the theme's player sprite.
+func _apply_character_look() -> void:
+	if _player == null:
+		return
+	var rel := str(current_character().get("sprite", pack.meta["player"]["sprite"]))
+	if not ResourceLoader.exists(pack.dir + rel):
+		rel = pack.meta["player"]["sprite"]
+	var tex := pack.texture(rel)
+	if _player.texture == tex:
+		return
+	_player.texture = tex
+	_player.hframes = int(pack.meta["player"].get("frames", 1))
+	_player.offset = Vector2(-_player.texture.get_width() / _player.hframes / 2.0, -_player.texture.get_height()).floor()
 
 
 ## Builds every skin's rotation atlas up front (GDScript rotation takes 50-100 ms per skin, a
@@ -528,7 +654,7 @@ func _physics_process(_delta: float) -> void:
 	_hud.touch_on = _touch.active
 	# The hitbox is drawn above the HUD (style guide §3 rule 1), but not above a menu or the
 	# first screen's explainer.
-	_hitbox.visible = not _hud.waiting and not _hud.options_open and _hud.menu_page < 0
+	_hitbox.visible = not _hud.waiting and not _hud.options_open and _hud.menu_page < 0 and not _shift_choice
 	_touch.accept_input = _started and not _options_open and not _menu_open
 	# Touch: a tap on the uptime corner opens the pause menu and turns its pages, then closes it.
 	if _touch.take_menu() and _started and not _options_open:
@@ -540,7 +666,11 @@ func _physics_process(_delta: float) -> void:
 			set_menu_open(false)
 	if _music != null and _music.live:
 		_music.follow(sim, _delta)
-	if not _started or _options_open or _menu_open:
+	if not _started or _options_open or _menu_open or (_dev != null and _dev.visible):
+		_render(false)
+		return
+	if _shift_choice:
+		_shift_input()
 		_render(false)
 		return
 	var move := Vector2.ZERO
@@ -615,6 +745,9 @@ func _after_step() -> void:
 		sim.next_room()
 		_loot_given = false
 	_floor_events()
+	if sim.ev_exit_held and not _shift_choice:
+		_shift_choice = true
+		_hud.shift_over(true)
 	if sim.player_dead:
 		_dead_time += CoreSim.DT
 		if _dead_time >= RESTART_SECONDS:
@@ -707,6 +840,10 @@ func _floor_events() -> void:
 		elif r != null and r.kind == "normal" and r.elite >= 0 and not r.cleared:
 			var g: Dictionary = sim.band["elite"]["groups"][r.elite]
 			_hud.boss_intro(tr(str(g.get("name", "")) + "_NAME"), tr(str(g.get("name", "")) + "_SUB"))
+		elif r != null and r.kind == "normal" and not r.cleared and sim.ev_event.is_empty() and _hr_card_due():
+			# v0.9 (#69): HR's two-beat jokes as a card: the setup, then the punch.
+			var k := sim.rng.visual.randi_range(0, pack.count_keys("HRCARD_SETUP_") - 1)
+			_hud.hr_card(tr("HRCARD_SETUP_%d" % k), tr("HRCARD_PUNCH_%d" % k))
 		elif r != null and r.kind == "normal" and not r.cleared and sim.ev_event.is_empty():
 			# v0.7 per-floor identity: an ordinary room gets a name of its floor (ROOM_<BAND>_n).
 			var title := _line("ROOM_%s_" % str(sim.band.get("id", "")).to_upper())
@@ -1001,6 +1138,11 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _dev != null and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F10:
+		_dev.toggle()
+		return
+	if _dev != null and _dev.visible:
+		return
 	if _options_open:
 		_options_input(event)
 		return
@@ -1024,6 +1166,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		set_music(_hud.music_volume, not _hud.music_muted)
 		_hud.toast(tr("UI_MUSIC_OFF") if _hud.music_muted or _hud.music_volume <= 0 else tr("UI_MUSIC_VOLUME") % (_hud.music_volume * 10))
 		return
+	if not _started and not config.get("bot", false):
+		if event is InputEventKey and event.pressed and event.keycode in [KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3]:
+			# A held key repeats (echo): it never starts the run either.
+			if not event.echo:
+				pick_character([KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3].find(event.keycode) % 3)
+			return
+		if (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed:
+			var k: int = _hud.character_at(event.position)
+			if k >= 0:
+				pick_character(k)
+				return
 	if not _started and _is_start(event):
 		_started = true
 		_hud.waiting = false
@@ -1528,6 +1681,10 @@ func _capture(path: String) -> void:
 		_hud.options_open = true
 		_hud.queue_redraw()
 		_hitbox.visible = false
+	# v0.9 screenshots: --show-card=shift (the end-of-run choice) or hr (an HR card, set early in
+	# _new_run's caller below so its punch has come).
+	if config.get("show_card", "") == "shift":
+		_hud.shift_over(true)
 	if config.has("show_intro"):
 		_hud.waiting = true
 		_hud.touch_on = config["show_intro"] == "touch"
@@ -1557,6 +1714,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["items"] = a.substr(8).split(",", false)
 		elif a.begins_with("--locale="):
 			c["locale"] = a.substr(9)
+		elif a.begins_with("--character="):
+			c["character"] = int(a.substr(12))
 		elif a == "--show-options":
 			c["show_options"] = true
 		elif a == "--show-intro" or a.begins_with("--show-intro="):
@@ -1571,6 +1730,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["endless"] = true
 		elif a == "--boom":
 			c["boom"] = true
+		elif a.begins_with("--show-card="):
+			c["show_card"] = a.substr(12)
 		elif a.begins_with("--floor="):
 			c["floor"] = int(a.substr(8))
 		elif a.begins_with("--room="):
