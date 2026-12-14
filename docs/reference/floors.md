@@ -206,7 +206,7 @@ voor een make or break room", "Her en der NPC's om mee te interacteren". Numbers
   has billed `economy.burn_seconds` worth of its full wave (`room_tokens`), so a big deep wave
   does not eat it faster than a small one; the slip shows the shrinking bonus during the fight. Champion rooms pay `champion` and the
   boss room `boss` on top. A chest's pickups may be a coin (`coin`). The AI's bill of the whole
-  run (`invoice`) still grows the final boss and comes on the final bill.
+  run (`invoice`) still grows the final boss; it runs along on the slip ("AI bill") and comes on the final bill.
 - **The canteen** (room kind `canteen`, every floor: a dead end when one is left): the host (an
   NPC), and on the floor an item (price `prices.q<quality>`), an active item (`prices.active`)
   and a coffee or a firewall (`prices.heal`, `prices.shield`). The action button buys when the

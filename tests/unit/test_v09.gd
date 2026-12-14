@@ -1,6 +1,6 @@
 extends TestCase
 ## v0.9 (Mark's answers of 14 Dec 2026): the spawners from floor 4 (#61), the three characters
-## (#51), the end of the run with Overwerk by choice (#40), the texts (#5 Mulder, #21 MeinKraft,
+## (#51), the end of the run with Overwerk by choice (#40), the texts (#5 Mulder, #21 Snorkast,
 ## #22 Smelly Cat, #38 the fridge note, #41 petty cash, #60 the name, #69 the HR card) and the
 ## developer text panel (#66).
 
@@ -121,7 +121,11 @@ func test_v09_texts() -> void:
 	StringTables.install("res://game/i18n/ui.csv")
 	for loc in ["nl", "en"]:
 		TranslationServer.set_locale(loc)
-		eq(tr("ITEM_B_SNORKAST_NAME"), "MeinKraft", "%s: MeinKraft keeps its name (#21)" % loc)
+		eq(tr("ITEM_B_SNORKAST_NAME"), "Snorkast", "%s: the familiar is Snorkast again (#21)" % loc)
+		check(tr("UI_AI_BILL") != "UI_AI_BILL", "%s: the slip names the AI bill" % loc)
+		for key in ["UI_HINT_MOUSE", "UI_HINT_CLASSIC"]:
+			check(not tr(key).contains("F3") and not tr(key).contains("I/Y"), "%s: %s shows no test keys" % [loc, key])
+		check(tr("UI_HINT_TOUCH").contains("UPTIME"), "%s: the touch hint is whole (commas quoted)" % loc)
 		eq(tr("ENEMY_BOSS_KATER"), "Smelly Cat", "%s: Smelly Cat keeps its name (#22)" % loc)
 		eq(tr("THEME_NAME"), "Have You Tried Turning It On and Off Again?", "%s: the game's name (#60)" % loc)
 		check(tr("ITEM_B_MULDER_FLAVOR").to_lower().contains("plafond") or tr("ITEM_B_MULDER_FLAVOR").to_lower().contains("ceiling"), "%s: Mulder is stuck in the ceiling (#5)" % loc)
