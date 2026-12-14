@@ -42,6 +42,13 @@ var _waves: Array = []
 const WAVE_LIFE := 0.35
 
 
+## v0.10 boss moves: the enemy types (their resolved attacks) for the telegraphs, and the blasts.
+var enemy_defs: Array = []
+## [centre, radius, seconds left] of a slam's blast ring.
+var _slams: Array = []
+const SLAM_LIFE := 0.3
+
+
 func shockwave(at: Vector2, radius: float) -> void:
 	_waves.append([at, radius, WAVE_LIFE])
 	_flash = maxf(_flash, 0.05)
@@ -82,6 +89,17 @@ func ingest() -> void:
 			_parts.append([ev[0] + Vector2(0, -16), Vector2(cos(a) * 60.0, sin(a) * 40.0 - 50.0), 0.35, [pal["paper"], pal["fluorescent"]][k % 2], 1])
 	for a in sim.ev_auras:
 		_auras.append([a[0], a[1], AURA_LIFE])
+	# v0.10 boss moves: a slam's blast ring and a jolt; a dash into a wall, a puff and a jolt.
+	for m in sim.ev_moves:
+		match m[0]:
+			"slam":
+				_slams.append([m[1], m[2], SLAM_LIFE])
+				shake = maxf(shake, 0.3)
+			"wall":
+				shake = maxf(shake, 0.2)
+				for k in 12:
+					var a := rng.randf() * TAU
+					_parts.append([m[1] + Vector2(0, 6), Vector2(cos(a) * 90.0, sin(a) * 40.0 - 30.0), 0.35, [pal["paper"], pal["wall"]][k % 2], 2])
 	for c in sim.ev_broken:
 		if not boom_frames.is_empty():
 			_booms.append([c, 0.0, 0.0])
@@ -152,6 +170,12 @@ func advance(dt: float) -> void:
 		if w[2] > 0.0:
 			keep_w.append(w)
 	_waves = keep_w
+	var keep_s := []
+	for sl in _slams:
+		sl[2] -= dt
+		if sl[2] > 0.0:
+			keep_s.append(sl)
+	_slams = keep_s
 	var keep_l := []
 	for l in _levels:
 		l[1] -= dt
@@ -208,8 +232,14 @@ func _draw() -> void:
 		draw_rect(Rect2(GameView.to_screen(p[0]), Vector2(p[4], p[4])), p[3])
 	if _flash > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, Vector2(GameView.SIZE)), Color(1, 1, 1, 0.22 * _flash / 0.08))
+	for sl in _slams:
+		var t: float = 1.0 - sl[2] / SLAM_LIFE
+		var c: Color = pal["alert"]
+		c.a = 0.9 * (1.0 - t)
+		draw_arc(GameView.to_screen(sl[0]), sl[1] * GameView.SCALE * (0.6 + 0.4 * t), 0.0, TAU, 40, c, 3.0)
 	if sim == null:
 		return
+	_telegraphs()
 	var en := sim.enemies
 	for e in en.count:
 		if en.alive[e] == 0:
@@ -221,3 +251,87 @@ func _draw() -> void:
 				draw_rect(Rect2(at - Vector2(1, 1), Vector2(4, 4)), pal["ink"])
 				draw_rect(Rect2(at, Vector2(2, 2)), status_colors[k])
 				x += 1
+
+
+## v0.10 (Mark, 14 Dec 2026: "visueal ques to avoid"): what a boss is about to do, drawn while it
+## winds up (EnemyPool.mv_*), always in the alert red and never text: a dash shows its lane (dashed,
+## filling up as the windup runs out), a slam the ring it will hit (filling from the centre), a
+## bounce its first diagonal; every windup blinks a "!" over the head. A running dash or bounce
+## leaves a short trail.
+func _telegraphs() -> void:
+	var en := sim.enemies
+	var red: Color = pal.get("alert", Color(0.9, 0.28, 0.3))
+	var blink := int(sim.tick / 5) % 2 == 0
+	for e in en.count:
+		if en.alive[e] == 0 or en.mv_state[e] == EnemyPool.MV_NONE:
+			continue
+		var t: int = en.type[e]
+		if t >= enemy_defs.size():
+			continue
+		var attacks: Array = enemy_defs[t].get("attacks", [])
+		var a := int(en.mv_attack[e])
+		if a >= attacks.size():
+			continue
+		var at: Dictionary = attacks[a]
+		var kind: String = at.get("kind", "dash")
+		var p: Vector2 = en.pos[e]
+		var c0 := GameView.to_screen(p)
+		var dir: Vector2 = en.mv_dir[e]
+		if en.mv_state[e] == EnemyPool.MV_WINDUP:
+			var fill := clampf(1.0 - en.mv_t[e] / maxf(en.mv_len[e], 0.001), 0.0, 1.0)
+			match kind:
+				"slam":
+					var r := float(at.get("radius", 80.0)) * GameView.SCALE
+					var cf := red
+					cf.a = 0.12 + 0.22 * fill
+					draw_circle(c0, r * fill, cf)
+					var co := red
+					co.a = 0.85 if blink else 0.55
+					draw_arc(c0, r, 0.0, TAU, 40, co, 2.0)
+				"bounce":
+					# The first diagonal it will take, and a ring: it will not stop at a wall.
+					var cb := red
+					cb.a = 0.8
+					var end := GameView.to_screen(p + dir * 160.0)
+					_dashed(c0, end, cb, 1.0)
+					var side := Vector2(-dir.y, dir.x) * 4.0
+					draw_line(end, end - dir * 6.0 + side, cb, 2.0)
+					draw_line(end, end - dir * 6.0 - side, cb, 2.0)
+					cb.a = 0.35 + 0.4 * fill
+					draw_arc(c0 + Vector2(0, -8), 14.0 + 4.0 * fill, 0.0, TAU, 20, cb, 1.0)
+				_:
+					var length := float(at.get("speed", 450.0)) * float(at.get("time", 0.4))
+					var end := GameView.to_screen(p + dir * length)
+					var cd := red
+					cd.a = 0.45
+					_dashed(c0, end, cd, 2.0)
+					var cl := red
+					cl.a = 0.9
+					draw_line(c0, c0.lerp(end, fill), cl, 2.0)
+					# The arrow head at the end of the lane.
+					var side := Vector2(-dir.y, dir.x) * 4.0
+					draw_line(end, end - dir * 6.0 + side, cl, 2.0)
+					draw_line(end, end - dir * 6.0 - side, cl, 2.0)
+			if blink:
+				# A pixel "!" over the head (not text: two rectangles).
+				var top := c0 + Vector2(0, -float(en.hurt_up[e]) * GameView.SCALE - 22.0)
+				draw_rect(Rect2(top + Vector2(-2, -1), Vector2(5, 10)), pal["ink"])
+				draw_rect(Rect2(top + Vector2(-1, 0), Vector2(3, 5)), red)
+				draw_rect(Rect2(top + Vector2(-1, 6), Vector2(3, 2)), red)
+		else:
+			var ct := red
+			for k in 3:
+				ct.a = 0.35 - k * 0.1
+				var back := GameView.to_screen(p - dir * (14.0 + 14.0 * k))
+				draw_circle(back + Vector2(0, -8), 6.0 - k, ct)
+
+
+func _dashed(a: Vector2, b: Vector2, c: Color, width: float) -> void:
+	var length := a.distance_to(b)
+	if length < 1.0:
+		return
+	var d := (b - a) / length
+	var x := 0.0
+	while x < length:
+		draw_line(a + d * x, a + d * minf(x + 5.0, length), c, width)
+		x += 9.0

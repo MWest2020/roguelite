@@ -1,0 +1,39 @@
+{
+  "id": "b_kristalhuid",
+  "theme": "B",
+  "name": "ITEM_B_KRISTALHUID_NAME",
+  "flavor": "ITEM_B_KRISTALHUID_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest",
+    "secret"
+  ],
+  "tags": [
+    "mutation",
+    "set:mutation",
+    "health",
+    "movement"
+  ],
+  "stats": {
+    "health": {
+      "flat": 4
+    },
+    "moveSpeed": {
+      "mult": 0.88
+    },
+    "damage": {
+      "mult": 1.15
+    }
+  },
+  "movement": {
+    "ram": 1.0,
+    "knockback": 80.0
+  },
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-kristal.png",
+    "wear": "m_crystals"
+  }
+}

@@ -1,3 +1,4 @@
+class_name ObjectLayer
 extends Node2D
 ## The v0.2 room objects (Mark's playtest of 4 Dec 2026), drawn as sprites in the y-sorted root
 ## with the characters: the lore terminal in a corner (lit when the player is near), breakable
@@ -144,7 +145,13 @@ func refresh() -> void:
 				if _t(ekey) != null:
 					_uses.append([_put(_t(ekey), at + Vector2(0, 10)), p, ekey])
 			"npc":
-				var tex := _npc_tex(p.note)
+				var npc_id: String = p.note
+				# v0.10: later in the run the canteen host shows the deep (npcs host_e1..host_e3).
+				if npc_id == "host" and sim.floor_mode:
+					var st := kantine_stage(sim.floor_index)
+					if st > 0 and pack.meta.get("npcs", {}).has("host_e%d" % st):
+						npc_id = "host_e%d" % st
+				var tex := _npc_tex(npc_id)
 				if tex != null:
 					var frames := 4 if tex.get_width() >= tex.get_height() * 2 else 1
 					var sp := _put(tex, at + Vector2(0, 16))
@@ -154,7 +161,9 @@ func refresh() -> void:
 			"pedestal":
 				if _t("pedestal") != null:
 					_put(_t("pedestal"), at + Vector2(0, 8))
-				var icon := _item_icon(p.item)
+				# v0.10: an item with its own icon (the mutations, the rubber duck) shows it.
+				var rel: String = p.item.visual.get("sprite", "") if p.item != null else ""
+				var icon := pack.texture(rel) if not rel.is_empty() else _item_icon(p.item)
 				if icon != null:
 					# Sorted just in front of its pedestal, drawn 19 px above it.
 					var s := _put(icon, at + Vector2(0, 9), 19.0)
@@ -182,6 +191,18 @@ func _npc_tex(id: String) -> Texture2D:
 		var rel: String = pack.meta.get("npcs", {}).get(id, "")
 		_tex[key] = pack.texture(rel) if not rel.is_empty() else null
 	return _tex[key]
+
+
+## v0.10 the canteen host's stage on floor `floor_index` (0-based): 0 human (floors 1-4), 1 a
+## tentacle under the apron (5-8), 2 extra eyes and words from the deep (9-12), 3 she chants (13 on).
+static func kantine_stage(floor_index: int) -> int:
+	if floor_index < 4:
+		return 0
+	if floor_index < 8:
+		return 1
+	if floor_index < 12:
+		return 2
+	return 3
 
 
 ## A weapon on a pedestal shows its projectile skin, or the theme's default shot.

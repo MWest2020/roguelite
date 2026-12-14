@@ -1,6 +1,6 @@
 {
   "2UWEFEEJ": {
-    "loot": "b_cc_iedereen b_wachtmuziek b_gemorste_koffie b_vieze_bordenwisser b_stroompiek b_escalatie b_mechanisch_toetsenbord b_mulder b_bedrijfstelefoon b_spaghetticode",
+    "loot": "b_escalatie b_vliesvleugels b_glasvezel b_wachtmuziek b_tentakelarm b_gemorste_koffie b_mechanisch_toetsenbord b_mulder b_derde_oog b_stroompiek",
     "rooms": [
       {
         "obstacles": "676,166 148x24 | 136,398 148x24 | 304,152 52x24 | 638,426 22x16 | 736,492 48x24 | 120,68 48x24 | 592,492 72x24",
@@ -26,7 +26,7 @@
     ]
   },
   "398SXQ8Z": {
-    "loot": "b_gemorste_koffie b_cc_iedereen b_spaghetticode b_automatisch_antwoord b_stroompiek b_wachtmuziek b_reply_all b_achterdeur b_bedrijfstelefoon b_recursief_ticket",
+    "loot": "b_glasvezel b_derde_oog b_reply_all b_bedrijfstelefoon b_stroompiek b_vliesvleugels b_tentakel_muis b_achterdeur b_automatisch_antwoord b_spaghetticode",
     "rooms": [
       {
         "obstacles": "150,170 74x24 | 700,176 74x24 | 170,400 74x24 | 690,404 74x24 | 586,300 22x16 | 88,68 72x24 | 664,68 72x24",
@@ -52,7 +52,7 @@
     ]
   },
   "439W2WAM": {
-    "loot": "b_laserpointer b_vieze_bordenwisser b_achterdeur b_bedrijfstelefoon b_stroompiek b_cc_iedereen b_wachtmuziek b_gemorste_koffie b_escalatie b_mulder",
+    "loot": "b_kristalhuid b_vieze_bordenwisser b_achterdeur b_bedrijfstelefoon b_stroompiek b_cc_iedereen b_wachtmuziek b_glasvezel b_gemorste_koffie b_mulder",
     "rooms": [
       {
         "obstacles": "676,166 148x24 | 136,398 148x24 | 304,152 52x24 | 638,426 22x16 | 72,68 48x24 | 312,68 48x24",
@@ -78,7 +78,7 @@
     ]
   },
   "4H25P4KD": {
-    "loot": "b_laserpointer b_escalatie b_recursief_ticket b_achterdeur b_spaghetticode b_bedrijfstelefoon b_wachtmuziek b_terugbelverzoek b_vieze_bordenwisser b_automatisch_antwoord",
+    "loot": "b_laserpointer b_gemorste_koffie b_oogjes_overal b_achterdeur b_spaghetticode b_cc_iedereen b_wachtmuziek b_terugbelverzoek b_vliesvleugels b_bedrijfstelefoon",
     "rooms": [
       {
         "obstacles": "676,166 148x24 | 136,398 148x24 | 304,152 52x24 | 638,426 22x16 | 808,492 72x24 | 576,492 72x24 | 80,492 72x24",
@@ -104,7 +104,7 @@
     ]
   },
   "59EUPECR": {
-    "loot": "b_gemorste_koffie b_spaghetticode b_terugbelverzoek b_mulder b_cc_iedereen b_automatisch_antwoord b_escalatie b_achterdeur b_laserpointer b_tentakel_muis",
+    "loot": "b_glasvezel b_spaghetticode b_terugbelverzoek b_mulder b_escalatie b_automatisch_antwoord b_gemorste_koffie b_achterdeur b_kristalhuid b_tentakel_muis",
     "rooms": [
       {
         "obstacles": "146,380 172x24 | 640,166 148x24 | 378,172 22x16 | 722,410 50x22 | 192,492 48x24 | 312,492 72x24 | 240,68 72x24 | 632,68 72x24",
@@ -130,7 +130,7 @@
     ]
   },
   "5UGMEJ73": {
-    "loot": "b_vieze_bordenwisser b_mechanisch_toetsenbord b_spaghetticode b_gemorste_koffie b_escalatie b_cc_iedereen b_automatisch_antwoord b_wachtmuziek b_recursief_ticket b_stroompiek",
+    "loot": "b_vliesvleugels b_mechanisch_toetsenbord b_spaghetticode b_glasvezel b_gemorste_koffie b_escalatie b_automatisch_antwoord b_wachtmuziek b_recursief_ticket b_tentakel_muis",
     "rooms": [
       {
         "obstacles": "676,166 148x24 | 136,398 148x24 | 304,152 52x24 | 638,426 22x16 | 592,68 72x24 | 280,68 72x24",
@@ -156,7 +156,7 @@
     ]
   },
   "7MVTSTNS": {
-    "loot": "b_wachtmuziek b_glasvezel b_mechanisch_toetsenbord b_spaghetticode b_terugbelverzoek b_escalatie b_mulder b_laserpointer b_gemorste_koffie b_bedrijfstelefoon",
+    "loot": "b_wachtmuziek b_kristalhuid b_mechanisch_toetsenbord b_spaghetticode b_tweede_schaduw b_glasvezel b_oogjes_overal b_mulder b_gemorste_koffie b_escalatie",
     "rooms": [
       {
         "obstacles": "150,170 74x24 | 700,176 74x24 | 170,400 74x24 | 690,404 74x24 | 586,300 22x16 | 856,68 48x24 | 808,492 72x24 | 560,68 48x24 | 320,68 48x24",
@@ -182,7 +182,7 @@
     ]
   },
   "7XEQNE87": {
-    "loot": "b_mechanisch_toetsenbord b_stroompiek b_mulder b_achterdeur b_spaghetticode b_cc_iedereen b_tentakel_muis b_automatisch_antwoord b_reply_all b_wachtmuziek",
+    "loot": "b_mechanisch_toetsenbord b_stroompiek b_mulder b_achterdeur b_spaghetticode b_escalatie b_tentakelarm b_automatisch_antwoord b_reply_all b_wachtmuziek",
     "rooms": [
       {
         "obstacles": "642,380 172x24 | 172,166 148x24 | 560,172 22x16 | 188,410 50x22 | 816,68 48x24 | 640,68 72x24 | 104,492 48x24",
@@ -208,7 +208,7 @@
     ]
   },
   "8NV6N23C": {
-    "loot": "b_achterdeur b_gemorste_koffie b_glasvezel b_mulder b_bedrijfstelefoon b_cc_iedereen b_terugbelverzoek b_mechanisch_toetsenbord b_spaghetticode b_wachtmuziek",
+    "loot": "b_achterdeur b_glasvezel b_gemorste_koffie b_mechanisch_toetsenbord b_cc_iedereen b_bedrijfstelefoon b_terugbelverzoek b_kristalhuid b_oogjes_overal b_vieze_bordenwisser",
     "rooms": [
       {
         "obstacles": "146,380 172x24 | 640,166 148x24 | 378,172 22x16 | 722,410 50x22 | 744,492 48x24 | 48,68 72x24 | 96,492 48x24",
@@ -234,7 +234,7 @@
     ]
   },
   "96VCFQDC": {
-    "loot": "b_tentakel_muis b_recursief_ticket b_wachtmuziek b_bedrijfstelefoon b_glasvezel b_mechanisch_toetsenbord b_spaghetticode b_automatisch_antwoord b_stroompiek b_cc_iedereen",
+    "loot": "b_tentakelarm b_oogjes_overal b_wachtmuziek b_cc_iedereen b_kieuwen b_mechanisch_toetsenbord b_reply_all b_bedrijfstelefoon b_stroompiek b_gemorste_koffie",
     "rooms": [
       {
         "obstacles": "686,180 74x24 | 196,410 74x24 | 238,172 22x16 | 694,422 22x16 | 328,68 48x24 | 840,492 72x24",
@@ -260,7 +260,7 @@
     ]
   },
   "9H98C2EW": {
-    "loot": "b_escalatie b_wachtmuziek b_automatisch_antwoord b_glasvezel b_mulder b_mechanisch_toetsenbord b_cc_iedereen b_spaghetticode b_recursief_ticket b_vieze_bordenwisser",
+    "loot": "b_escalatie b_wachtmuziek b_automatisch_antwoord b_glasvezel b_mulder b_mechanisch_toetsenbord b_derde_oog b_reply_all b_leegte_halo b_vieze_bordenwisser",
     "rooms": [
       {
         "obstacles": "736,170 74x24 | 186,176 74x24 | 716,400 74x24 | 196,404 74x24 | 352,300 22x16 | 664,68 72x24 | 216,68 48x24 | 240,492 48x24",
@@ -286,7 +286,7 @@
     ]
   },
   "A94BNHWW": {
-    "loot": "b_automatisch_antwoord b_achterdeur b_laserpointer b_mechanisch_toetsenbord b_stroompiek b_bedrijfstelefoon b_glasvezel b_vieze_bordenwisser b_tentakel_muis b_spaghetticode",
+    "loot": "b_bedrijfstelefoon b_achterdeur b_laserpointer b_leegte_halo b_stroompiek b_automatisch_antwoord b_kieuwen b_vieze_bordenwisser b_spaghetticode b_reply_all",
     "rooms": [
       {
         "obstacles": "200,180 74x24 | 690,410 74x24 | 700,172 22x16 | 244,422 22x16 | 192,68 72x24 | 264,492 48x24",
@@ -312,7 +312,7 @@
     ]
   },
   "B78MHSZX": {
-    "loot": "b_achterdeur b_mechanisch_toetsenbord b_automatisch_antwoord b_glasvezel b_escalatie b_reply_all b_gemorste_koffie b_spaghetticode b_terugbelverzoek b_bedrijfstelefoon",
+    "loot": "b_achterdeur b_mechanisch_toetsenbord b_automatisch_antwoord b_kristalhuid b_gemorste_koffie b_oogjes_overal b_glasvezel b_reply_all b_terugbelverzoek b_cc_iedereen",
     "rooms": [
       {
         "obstacles": "200,180 74x24 | 690,410 74x24 | 700,172 22x16 | 244,422 22x16 | 328,68 72x24 | 800,492 72x24",
@@ -338,7 +338,7 @@
     ]
   },
   "B94HM87U": {
-    "loot": "b_wachtmuziek b_mulder b_vieze_bordenwisser b_automatisch_antwoord b_terugbelverzoek b_bedrijfstelefoon b_gemorste_koffie b_mechanisch_toetsenbord b_reply_all b_stroompiek",
+    "loot": "b_wachtmuziek b_mulder b_vliesvleugels b_bedrijfstelefoon b_vieze_bordenwisser b_cc_iedereen b_glasvezel b_oogjes_overal b_recursief_ticket b_tentakelarm",
     "rooms": [
       {
         "obstacles": "642,380 172x24 | 172,166 148x24 | 560,172 22x16 | 188,410 50x22 | 280,492 48x24 | 576,492 48x24 | 232,68 72x24 | 112,492 48x24",
@@ -364,7 +364,7 @@
     ]
   },
   "B9JRE5D5": {
-    "loot": "b_tentakel_muis b_achterdeur b_mechanisch_toetsenbord b_laserpointer b_cc_iedereen b_gemorste_koffie b_glasvezel b_mulder b_spaghetticode b_wachtmuziek",
+    "loot": "b_tentakelarm b_automatisch_antwoord b_laserpointer b_leegte_halo b_escalatie b_glasvezel b_gemorste_koffie b_mechanisch_toetsenbord b_spaghetticode b_wachtmuziek",
     "rooms": [
       {
         "obstacles": "736,170 74x24 | 186,176 74x24 | 716,400 74x24 | 196,404 74x24 | 352,300 22x16 | 240,68 72x24 | 304,492 72x24 | 552,68 48x24",
@@ -390,7 +390,7 @@
     ]
   },
   "BGEJ52YY": {
-    "loot": "b_laserpointer b_cc_iedereen b_glasvezel b_stroompiek b_mulder b_mechanisch_toetsenbord b_automatisch_antwoord b_vieze_bordenwisser b_wachtmuziek b_terugbelverzoek",
+    "loot": "b_laserpointer b_cc_iedereen b_kristalhuid b_tentakel_muis b_mechanisch_toetsenbord b_kieuwen b_bedrijfstelefoon b_vieze_bordenwisser b_tweede_schaduw b_wachtmuziek",
     "rooms": [
       {
         "obstacles": "642,380 172x24 | 172,166 148x24 | 560,172 22x16 | 188,410 50x22 | 704,492 72x24 | 264,68 72x24",
@@ -416,7 +416,7 @@
     ]
   },
   "BN2JSKFW": {
-    "loot": "b_wachtmuziek b_gemorste_koffie b_stroompiek b_achterdeur b_mechanisch_toetsenbord b_terugbelverzoek b_glasvezel b_tentakel_muis b_escalatie b_recursief_ticket",
+    "loot": "b_wachtmuziek b_glasvezel b_tentakel_muis b_automatisch_antwoord b_leegte_halo b_tweede_schaduw b_laserpointer b_terugbelverzoek b_kieuwen b_mulder",
     "rooms": [
       {
         "obstacles": "136,166 148x24 | 676,398 148x24 | 604,152 52x24 | 300,426 22x16 | 840,68 48x24 | 232,492 72x24 | 216,68 48x24",
@@ -442,7 +442,7 @@
     ]
   },
   "DAN4ZH7J": {
-    "loot": "b_achterdeur b_escalatie b_recursief_ticket b_wachtmuziek b_spaghetticode b_gemorste_koffie b_tentakel_muis b_bedrijfstelefoon b_mechanisch_toetsenbord b_cc_iedereen",
+    "loot": "b_achterdeur b_gemorste_koffie b_oogjes_overal b_wachtmuziek b_spaghetticode b_glasvezel b_tentakelarm b_cc_iedereen b_mechanisch_toetsenbord b_derde_oog",
     "rooms": [
       {
         "obstacles": "150,170 74x24 | 700,176 74x24 | 170,400 74x24 | 690,404 74x24 | 586,300 22x16 | 80,68 72x24 | 64,492 48x24 | 312,68 48x24 | 576,492 72x24",
@@ -468,7 +468,7 @@
     ]
   },
   "DFMS2ZBT": {
-    "loot": "b_cc_iedereen b_glasvezel b_mechanisch_toetsenbord b_bedrijfstelefoon b_wachtmuziek b_tentakel_muis b_spaghetticode b_reply_all b_automatisch_antwoord b_laserpointer",
+    "loot": "b_escalatie b_glasvezel b_laserpointer b_bedrijfstelefoon b_wachtmuziek b_tentakelarm b_spaghetticode b_recursief_ticket b_cc_iedereen b_mechanisch_toetsenbord",
     "rooms": [
       {
         "obstacles": "676,166 148x24 | 136,398 148x24 | 304,152 52x24 | 638,426 22x16 | 720,68 72x24 | 600,492 72x24",
@@ -494,7 +494,7 @@
     ]
   },
   "DS3CKS5T": {
-    "loot": "b_mechanisch_toetsenbord b_escalatie b_stroompiek b_bedrijfstelefoon b_gemorste_koffie b_cc_iedereen b_achterdeur b_reply_all b_wachtmuziek b_mulder",
+    "loot": "b_mechanisch_toetsenbord b_escalatie b_tentakel_muis b_bedrijfstelefoon b_gemorste_koffie b_cc_iedereen b_achterdeur b_oogjes_overal b_wachtmuziek b_leegte_halo",
     "rooms": [
       {
         "obstacles": "686,180 74x24 | 196,410 74x24 | 238,172 22x16 | 694,422 22x16 | 808,492 48x24 | 624,492 72x24 | 720,492 48x24",
@@ -520,7 +520,7 @@
     ]
   },
   "DT9EXBJF": {
-    "loot": "b_glasvezel b_stroompiek b_reply_all b_cc_iedereen b_vieze_bordenwisser b_escalatie b_gemorste_koffie b_bedrijfstelefoon b_wachtmuziek b_spaghetticode",
+    "loot": "b_kieuwen b_tentakel_muis b_recursief_ticket b_escalatie b_tweede_schaduw b_gemorste_koffie b_kristalhuid b_cc_iedereen b_wachtmuziek b_tentakelarm",
     "rooms": [
       {
         "obstacles": "150,170 74x24 | 700,176 74x24 | 170,400 74x24 | 690,404 74x24 | 586,300 22x16 | 824,492 72x24 | 576,492 72x24",
@@ -546,7 +546,7 @@
     ]
   },
   "EF9UQ8VF": {
-    "loot": "b_mulder b_escalatie b_mechanisch_toetsenbord b_recursief_ticket b_gemorste_koffie b_laserpointer b_glasvezel b_automatisch_antwoord b_reply_all b_cc_iedereen",
+    "loot": "b_mulder b_gemorste_koffie b_mechanisch_toetsenbord b_oogjes_overal b_glasvezel b_laserpointer b_kieuwen b_bedrijfstelefoon b_leegte_halo b_escalatie",
     "rooms": [
       {
         "obstacles": "200,180 74x24 | 690,410 74x24 | 700,172 22x16 | 244,422 22x16 | 672,68 72x24 | 72,492 48x24 | 728,492 72x24 | 96,68 48x24",
@@ -572,7 +572,7 @@
     ]
   },
   "EGU7ER38": {
-    "loot": "b_laserpointer b_wachtmuziek b_spaghetticode b_reply_all b_glasvezel b_tentakel_muis b_escalatie b_gemorste_koffie b_cc_iedereen b_achterdeur",
+    "loot": "b_kristalhuid b_wachtmuziek b_stroompiek b_spaghetticode b_kieuwen b_tentakelarm b_gemorste_koffie b_glasvezel b_escalatie b_automatisch_antwoord",
     "rooms": [
       {
         "obstacles": "642,380 172x24 | 172,166 148x24 | 560,172 22x16 | 188,410 50x22 | 784,492 72x24 | 176,492 48x24 | 848,68 48x24",
@@ -598,7 +598,7 @@
     ]
   },
   "EKQHKSB6": {
-    "loot": "b_reply_all b_bedrijfstelefoon b_recursief_ticket b_gemorste_koffie b_terugbelverzoek b_vieze_bordenwisser b_stroompiek b_glasvezel b_automatisch_antwoord b_wachtmuziek",
+    "loot": "b_reply_all b_cc_iedereen b_oogjes_overal b_glasvezel b_terugbelverzoek b_vieze_bordenwisser b_stroompiek b_kieuwen b_bedrijfstelefoon b_vliesvleugels",
     "rooms": [
       {
         "obstacles": "150,170 74x24 | 700,176 74x24 | 170,400 74x24 | 690,404 74x24 | 586,300 22x16 | 224,492 48x24 | 104,492 48x24 | 600,492 72x24",
@@ -624,7 +624,7 @@
     ]
   },
   "GNCWWH87": {
-    "loot": "b_gemorste_koffie b_tentakel_muis b_spaghetticode b_stroompiek b_reply_all b_mechanisch_toetsenbord b_wachtmuziek b_glasvezel b_recursief_ticket b_cc_iedereen",
+    "loot": "b_glasvezel b_tentakelarm b_spaghetticode b_stroompiek b_reply_all b_mechanisch_toetsenbord b_wachtmuziek b_kieuwen b_recursief_ticket b_gemorste_koffie",
     "rooms": [
       {
         "obstacles": "686,180 74x24 | 196,410 74x24 | 238,172 22x16 | 694,422 22x16 | 600,68 48x24 | 720,492 72x24 | 136,492 48x24 | 816,492 72x24",
@@ -650,7 +650,7 @@
     ]
   },
   "HQQFBDJJ": {
-    "loot": "b_escalatie b_vieze_bordenwisser b_spaghetticode b_glasvezel b_achterdeur b_mechanisch_toetsenbord b_gemorste_koffie b_automatisch_antwoord b_cc_iedereen b_stroompiek",
+    "loot": "b_gemorste_koffie b_vieze_bordenwisser b_spaghetticode b_kieuwen b_automatisch_antwoord b_mechanisch_toetsenbord b_kristalhuid b_achterdeur b_escalatie b_reply_all",
     "rooms": [
       {
         "obstacles": "200,180 74x24 | 690,410 74x24 | 700,172 22x16 | 244,422 22x16 | 352,68 48x24 | 864,492 48x24 | 768,68 48x24 | 656,68 72x24",
@@ -676,7 +676,7 @@
     ]
   },
   "KHBCUYDG": {
-    "loot": "b_gemorste_koffie b_reply_all b_glasvezel b_wachtmuziek b_mulder b_spaghetticode b_tentakel_muis b_automatisch_antwoord b_escalatie b_bedrijfstelefoon",
+    "loot": "b_gemorste_koffie b_recursief_ticket b_kristalhuid b_wachtmuziek b_mulder b_spaghetticode b_tentakelarm b_bedrijfstelefoon b_glasvezel b_cc_iedereen",
     "rooms": [
       {
         "obstacles": "686,180 74x24 | 196,410 74x24 | 238,172 22x16 | 694,422 22x16 | 152,68 48x24 | 64,492 72x24 | 592,68 72x24",
@@ -702,7 +702,7 @@
     ]
   },
   "KYM56YKV": {
-    "loot": "b_gemorste_koffie b_wachtmuziek b_spaghetticode b_cc_iedereen b_mechanisch_toetsenbord b_bedrijfstelefoon b_glasvezel b_tentakel_muis b_achterdeur b_laserpointer",
+    "loot": "b_glasvezel b_wachtmuziek b_spaghetticode b_escalatie b_mechanisch_toetsenbord b_cc_iedereen b_kieuwen b_tentakelarm b_achterdeur b_gemorste_koffie",
     "rooms": [
       {
         "obstacles": "150,170 74x24 | 700,176 74x24 | 170,400 74x24 | 690,404 74x24 | 586,300 22x16 | 88,492 72x24 | 232,68 72x24 | 640,68 48x24",
@@ -728,7 +728,7 @@
     ]
   },
   "MPBYUXWQ": {
-    "loot": "b_laserpointer b_mulder b_wachtmuziek b_stroompiek b_vieze_bordenwisser b_escalatie b_gemorste_koffie b_glasvezel b_terugbelverzoek b_bedrijfstelefoon",
+    "loot": "b_kristalhuid b_mulder b_vliesvleugels b_tentakelarm b_wachtmuziek b_gemorste_koffie b_glasvezel b_mechanisch_toetsenbord b_vieze_bordenwisser b_cc_iedereen",
     "rooms": [
       {
         "obstacles": "150,170 74x24 | 700,176 74x24 | 170,400 74x24 | 690,404 74x24 | 586,300 22x16 | 192,492 48x24 | 816,492 48x24 | 64,492 48x24 | 568,492 48x24",
@@ -754,7 +754,7 @@
     ]
   },
   "MR9U79SM": {
-    "loot": "b_escalatie b_gemorste_koffie b_wachtmuziek b_recursief_ticket b_mulder b_bedrijfstelefoon b_vieze_bordenwisser b_automatisch_antwoord b_terugbelverzoek b_spaghetticode",
+    "loot": "b_escalatie b_glasvezel b_wachtmuziek b_oogjes_overal b_mulder b_bedrijfstelefoon b_vieze_bordenwisser b_cc_iedereen b_tweede_schaduw b_spaghetticode",
     "rooms": [
       {
         "obstacles": "686,180 74x24 | 196,410 74x24 | 238,172 22x16 | 694,422 22x16 | 360,492 48x24 | 240,68 72x24",
@@ -780,7 +780,7 @@
     ]
   },
   "N76C7NPY": {
-    "loot": "b_gemorste_koffie b_terugbelverzoek b_glasvezel b_reply_all b_vieze_bordenwisser b_laserpointer b_mulder b_tentakel_muis b_cc_iedereen b_wachtmuziek",
+    "loot": "b_gemorste_koffie b_tweede_schaduw b_kieuwen b_reply_all b_vieze_bordenwisser b_kristalhuid b_mulder b_terugbelverzoek b_escalatie b_tentakelarm",
     "rooms": [
       {
         "obstacles": "686,180 74x24 | 196,410 74x24 | 238,172 22x16 | 694,422 22x16 | 848,492 48x24 | 40,492 48x24 | 168,492 72x24 | 224,68 72x24",
@@ -806,7 +806,7 @@
     ]
   },
   "NF5PDNB9": {
-    "loot": "b_stroompiek b_spaghetticode b_bedrijfstelefoon b_cc_iedereen b_gemorste_koffie b_glasvezel b_wachtmuziek b_achterdeur b_terugbelverzoek b_escalatie",
+    "loot": "b_tentakel_muis b_stroompiek b_cc_iedereen b_derde_oog b_gemorste_koffie b_kieuwen b_vliesvleugels b_achterdeur b_terugbelverzoek b_escalatie",
     "rooms": [
       {
         "obstacles": "200,180 74x24 | 690,410 74x24 | 700,172 22x16 | 244,422 22x16 | 608,68 72x24 | 104,492 72x24 | 840,492 48x24",
@@ -832,7 +832,7 @@
     ]
   },
   "PY8UZ58W": {
-    "loot": "b_mechanisch_toetsenbord b_laserpointer b_glasvezel b_escalatie b_stroompiek b_gemorste_koffie b_mulder b_reply_all b_wachtmuziek b_spaghetticode",
+    "loot": "b_mechanisch_toetsenbord b_leegte_halo b_glasvezel b_gemorste_koffie b_tentakel_muis b_escalatie b_kristalhuid b_mulder b_wachtmuziek b_spaghetticode",
     "rooms": [
       {
         "obstacles": "642,380 172x24 | 172,166 148x24 | 560,172 22x16 | 188,410 50x22 | 760,68 48x24 | 184,492 48x24",
@@ -858,7 +858,7 @@
     ]
   },
   "QDCW38V5": {
-    "loot": "b_bedrijfstelefoon b_glasvezel b_escalatie b_vieze_bordenwisser b_gemorste_koffie b_reply_all b_terugbelverzoek b_recursief_ticket b_wachtmuziek b_tentakel_muis",
+    "loot": "b_cc_iedereen b_kieuwen b_gemorste_koffie b_vieze_bordenwisser b_glasvezel b_oogjes_overal b_terugbelverzoek b_mulder b_vliesvleugels b_wachtmuziek",
     "rooms": [
       {
         "obstacles": "642,380 172x24 | 172,166 148x24 | 560,172 22x16 | 188,410 50x22 | 568,68 48x24 | 240,68 72x24 | 56,492 48x24 | 784,492 48x24",
@@ -884,7 +884,7 @@
     ]
   },
   "QZK3R8D9": {
-    "loot": "b_mechanisch_toetsenbord b_stroompiek b_escalatie b_wachtmuziek b_reply_all b_bedrijfstelefoon b_laserpointer b_cc_iedereen b_gemorste_koffie b_mulder",
+    "loot": "b_leegte_halo b_stroompiek b_gemorste_koffie b_wachtmuziek b_reply_all b_bedrijfstelefoon b_mechanisch_toetsenbord b_derde_oog b_glasvezel b_laserpointer",
     "rooms": [
       {
         "obstacles": "736,170 74x24 | 186,176 74x24 | 716,400 74x24 | 196,404 74x24 | 352,300 22x16 | 752,68 48x24 | 240,68 48x24 | 680,492 72x24",
@@ -910,7 +910,7 @@
     ]
   },
   "R2MES2KT": {
-    "loot": "b_glasvezel b_mechanisch_toetsenbord b_bedrijfstelefoon b_recursief_ticket b_mulder b_stroompiek b_cc_iedereen b_spaghetticode b_wachtmuziek b_tentakel_muis",
+    "loot": "b_kieuwen b_mechanisch_toetsenbord b_cc_iedereen b_mulder b_leegte_halo b_stroompiek b_derde_oog b_recursief_ticket b_wachtmuziek b_spaghetticode",
     "rooms": [
       {
         "obstacles": "642,380 172x24 | 172,166 148x24 | 560,172 22x16 | 188,410 50x22 | 152,492 72x24 | 592,68 48x24",
@@ -936,7 +936,7 @@
     ]
   },
   "SGPC98AH": {
-    "loot": "b_tentakel_muis b_spaghetticode b_cc_iedereen b_stroompiek b_glasvezel b_escalatie b_wachtmuziek b_mulder b_terugbelverzoek b_automatisch_antwoord",
+    "loot": "b_tentakelarm b_spaghetticode b_derde_oog b_tentakel_muis b_kieuwen b_gemorste_koffie b_wachtmuziek b_mulder b_tweede_schaduw b_bedrijfstelefoon",
     "rooms": [
       {
         "obstacles": "150,170 74x24 | 700,176 74x24 | 170,400 74x24 | 690,404 74x24 | 586,300 22x16 | 656,492 72x24 | 248,492 72x24 | 840,492 72x24",
@@ -962,7 +962,7 @@
     ]
   },
   "SNCMCAJ9": {
-    "loot": "b_glasvezel b_terugbelverzoek b_spaghetticode b_reply_all b_gemorste_koffie b_recursief_ticket b_mechanisch_toetsenbord b_tentakel_muis b_stroompiek b_cc_iedereen",
+    "loot": "b_kristalhuid b_tweede_schaduw b_spaghetticode b_stroompiek b_kieuwen b_mulder b_glasvezel b_tentakel_muis b_reply_all b_escalatie",
     "rooms": [
       {
         "obstacles": "676,166 148x24 | 136,398 148x24 | 304,152 52x24 | 638,426 22x16 | 112,492 72x24 | 752,68 48x24",
@@ -988,7 +988,7 @@
     ]
   },
   "T359WMEE": {
-    "loot": "b_gemorste_koffie b_stroompiek b_glasvezel b_wachtmuziek b_terugbelverzoek b_tentakel_muis b_cc_iedereen b_spaghetticode b_bedrijfstelefoon b_escalatie",
+    "loot": "b_gemorste_koffie b_stroompiek b_kristalhuid b_wachtmuziek b_terugbelverzoek b_tentakelarm b_glasvezel b_spaghetticode b_cc_iedereen b_escalatie",
     "rooms": [
       {
         "obstacles": "200,180 74x24 | 690,410 74x24 | 700,172 22x16 | 244,422 22x16 | 568,68 72x24 | 64,68 48x24 | 752,68 72x24 | 816,492 48x24",
@@ -1014,7 +1014,7 @@
     ]
   },
   "TCDZAK9X": {
-    "loot": "b_cc_iedereen b_recursief_ticket b_reply_all b_stroompiek b_terugbelverzoek b_mulder b_vieze_bordenwisser b_bedrijfstelefoon b_spaghetticode b_glasvezel",
+    "loot": "b_cc_iedereen b_recursief_ticket b_oogjes_overal b_stroompiek b_terugbelverzoek b_reply_all b_tweede_schaduw b_escalatie b_spaghetticode b_kristalhuid",
     "rooms": [
       {
         "obstacles": "146,380 172x24 | 640,166 148x24 | 378,172 22x16 | 722,410 50x22 | 560,492 48x24 | 696,68 72x24 | 176,492 48x24",
@@ -1040,7 +1040,7 @@
     ]
   },
   "TQURUSH9": {
-    "loot": "b_spaghetticode b_cc_iedereen b_wachtmuziek b_stroompiek b_escalatie b_mechanisch_toetsenbord b_terugbelverzoek b_glasvezel b_automatisch_antwoord b_bedrijfstelefoon",
+    "loot": "b_spaghetticode b_derde_oog b_wachtmuziek b_stroompiek b_escalatie b_leegte_halo b_terugbelverzoek b_mechanisch_toetsenbord b_bedrijfstelefoon b_gemorste_koffie",
     "rooms": [
       {
         "obstacles": "146,380 172x24 | 640,166 148x24 | 378,172 22x16 | 722,410 50x22 | 168,68 48x24 | 200,492 48x24 | 48,68 48x24 | 320,492 72x24",
@@ -1066,7 +1066,7 @@
     ]
   },
   "TYW6E5FQ": {
-    "loot": "b_achterdeur b_vieze_bordenwisser b_automatisch_antwoord b_spaghetticode b_glasvezel b_recursief_ticket b_mulder b_tentakel_muis b_cc_iedereen b_mechanisch_toetsenbord",
+    "loot": "b_achterdeur b_vieze_bordenwisser b_automatisch_antwoord b_spaghetticode b_glasvezel b_oogjes_overal b_mulder b_tentakel_muis b_cc_iedereen b_leegte_halo",
     "rooms": [
       {
         "obstacles": "200,180 74x24 | 690,410 74x24 | 700,172 22x16 | 244,422 22x16 | 48,68 48x24 | 592,492 48x24 | 288,68 48x24",
@@ -1092,7 +1092,7 @@
     ]
   },
   "U64AY3X4": {
-    "loot": "b_escalatie b_mulder b_gemorste_koffie b_glasvezel b_cc_iedereen b_stroompiek b_achterdeur b_mechanisch_toetsenbord b_vieze_bordenwisser b_laserpointer",
+    "loot": "b_escalatie b_mulder b_gemorste_koffie b_glasvezel b_derde_oog b_stroompiek b_achterdeur b_leegte_halo b_terugbelverzoek b_kieuwen",
     "rooms": [
       {
         "obstacles": "676,166 148x24 | 136,398 148x24 | 304,152 52x24 | 638,426 22x16 | 872,68 48x24 | 248,492 48x24 | 760,68 72x24",
@@ -1118,7 +1118,7 @@
     ]
   },
   "V63S859N": {
-    "loot": "b_spaghetticode b_automatisch_antwoord b_terugbelverzoek b_wachtmuziek b_tentakel_muis b_bedrijfstelefoon b_reply_all b_mulder b_vieze_bordenwisser b_mechanisch_toetsenbord",
+    "loot": "b_reply_all b_bedrijfstelefoon b_terugbelverzoek b_wachtmuziek b_tweede_schaduw b_cc_iedereen b_spaghetticode b_recursief_ticket b_vliesvleugels b_oogjes_overal",
     "rooms": [
       {
         "obstacles": "146,380 172x24 | 640,166 148x24 | 378,172 22x16 | 722,410 50x22 | 632,492 48x24 | 736,68 48x24 | 328,68 48x24 | 808,68 72x24",
@@ -1144,7 +1144,7 @@
     ]
   },
   "V7ZGFC7S": {
-    "loot": "b_achterdeur b_wachtmuziek b_mechanisch_toetsenbord b_stroompiek b_glasvezel b_reply_all b_vieze_bordenwisser b_escalatie b_gemorste_koffie b_tentakel_muis",
+    "loot": "b_automatisch_antwoord b_wachtmuziek b_leegte_halo b_tentakel_muis b_kieuwen b_recursief_ticket b_vliesvleugels b_gemorste_koffie b_glasvezel b_tentakelarm",
     "rooms": [
       {
         "obstacles": "686,180 74x24 | 196,410 74x24 | 238,172 22x16 | 694,422 22x16 | 216,492 48x24 | 648,68 72x24",
@@ -1170,7 +1170,7 @@
     ]
   },
   "V8FT7BG4": {
-    "loot": "b_gemorste_koffie b_glasvezel b_mulder b_bedrijfstelefoon b_automatisch_antwoord b_mechanisch_toetsenbord b_spaghetticode b_wachtmuziek b_cc_iedereen b_achterdeur",
+    "loot": "b_glasvezel b_kieuwen b_mulder b_bedrijfstelefoon b_cc_iedereen b_kristalhuid b_reply_all b_vliesvleugels b_escalatie b_automatisch_antwoord",
     "rooms": [
       {
         "obstacles": "676,166 148x24 | 136,398 148x24 | 304,152 52x24 | 638,426 22x16 | 736,68 72x24 | 336,68 48x24",
@@ -1196,7 +1196,7 @@
     ]
   },
   "VADWZDAU": {
-    "loot": "b_bedrijfstelefoon b_cc_iedereen b_spaghetticode b_vieze_bordenwisser b_mulder b_wachtmuziek b_gemorste_koffie b_glasvezel b_mechanisch_toetsenbord b_stroompiek",
+    "loot": "b_bedrijfstelefoon b_derde_oog b_reply_all b_vieze_bordenwisser b_mulder b_wachtmuziek b_glasvezel b_kieuwen b_kristalhuid b_spaghetticode",
     "rooms": [
       {
         "obstacles": "150,170 74x24 | 700,176 74x24 | 170,400 74x24 | 690,404 74x24 | 586,300 22x16 | 624,68 72x24 | 704,492 72x24 | 40,492 72x24",
@@ -1222,7 +1222,7 @@
     ]
   },
   "WG6UZ29Q": {
-    "loot": "b_mechanisch_toetsenbord b_mulder b_stroompiek b_tentakel_muis b_laserpointer b_bedrijfstelefoon b_achterdeur b_wachtmuziek b_vieze_bordenwisser b_terugbelverzoek",
+    "loot": "b_leegte_halo b_mechanisch_toetsenbord b_stroompiek b_tentakelarm b_mulder b_cc_iedereen b_automatisch_antwoord b_wachtmuziek b_vliesvleugels b_vieze_bordenwisser",
     "rooms": [
       {
         "obstacles": "136,166 148x24 | 676,398 148x24 | 604,152 52x24 | 300,426 22x16 | 672,68 72x24 | 280,68 72x24",
@@ -1248,7 +1248,7 @@
     ]
   },
   "X6SU2N8X": {
-    "loot": "b_mulder b_reply_all b_spaghetticode b_escalatie b_bedrijfstelefoon b_mechanisch_toetsenbord b_gemorste_koffie b_glasvezel b_achterdeur b_tentakel_muis",
+    "loot": "b_mulder b_recursief_ticket b_spaghetticode b_gemorste_koffie b_cc_iedereen b_mechanisch_toetsenbord b_glasvezel b_kristalhuid b_automatisch_antwoord b_stroompiek",
     "rooms": [
       {
         "obstacles": "736,170 74x24 | 186,176 74x24 | 716,400 74x24 | 196,404 74x24 | 352,300 22x16 | 568,68 48x24 | 120,68 72x24",
@@ -1274,7 +1274,7 @@
     ]
   },
   "ZMXFGG4K": {
-    "loot": "b_vieze_bordenwisser b_spaghetticode b_gemorste_koffie b_mulder b_escalatie b_mechanisch_toetsenbord b_laserpointer b_tentakel_muis b_achterdeur b_wachtmuziek",
+    "loot": "b_vieze_bordenwisser b_spaghetticode b_gemorste_koffie b_oogjes_overal b_glasvezel b_mechanisch_toetsenbord b_mulder b_tentakelarm b_achterdeur b_wachtmuziek",
     "rooms": [
       {
         "obstacles": "642,380 172x24 | 172,166 148x24 | 560,172 22x16 | 188,410 50x22 | 640,68 72x24 | 208,68 72x24",

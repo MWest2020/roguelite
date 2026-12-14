@@ -1,0 +1,43 @@
+{
+  "id": "b_leegte_halo",
+  "theme": "B",
+  "name": "ITEM_B_LEEGTE_HALO_NAME",
+  "flavor": "ITEM_B_LEEGTE_HALO_FLAVOR",
+  "type": "passive",
+  "quality": 3,
+  "pools": [
+    "treasure",
+    "boss",
+    "secret"
+  ],
+  "tags": [
+    "mutation",
+    "set:mutation",
+    "projectile",
+    "status:fear"
+  ],
+  "stats": {
+    "damage": {
+      "mult": 1.1
+    },
+    "luck": {
+      "flat": 1
+    }
+  },
+  "modules": [
+    {
+      "hook": "onHit",
+      "module": "status",
+      "params": {
+        "status": "fear",
+        "chance": 0.3,
+        "duration": 2.0
+      }
+    }
+  ],
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-halo.png",
+    "wear": "m_halo"
+  }
+}

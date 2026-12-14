@@ -27,11 +27,21 @@ const MAX_HURT_RADIUS := 40.0
 const MAX_HURT_REACH := 96.0
 
 ## Attacks per enemy type that run at once, each on its own cooldown (v0.2 bosses: a type may
-## have several; M1 fired only the first).
-const ATTACKS := 4
+## have several; M1 fired only the first). v0.10: 6 (the bosses' moves come on top of their shots).
+const ATTACKS := 6
 
 const B_CHASE := 0
 const B_RANGED := 1
+
+## v0.10 boss moves (Mark, 14 Dec 2026: "bosse more difficult please, mele attack paterns,
+## bouncing, dashes.... visueal ques to avoid"): an attack of kind dash, slam or bounce puts its
+## enemy in a move. WINDUP: it stands still and shows where it will go (the telegraph, drawn by
+## the game from mv_state, mv_t, mv_dir and the attack in mv_attack); DASH: it rushes along mv_dir;
+## BOUNCE: it ricochets off the walls along mv_dir. A slam is a windup that ends in a blast.
+const MV_NONE := 0
+const MV_WINDUP := 1
+const MV_DASH := 2
+const MV_BOUNCE := 3
 
 var count := 0
 var next_id := 1
@@ -62,6 +72,14 @@ var taken_mult := PackedFloat32Array()
 ## status[k * MAX + e] = seconds left of status k on enemy slot e.
 var status := PackedFloat32Array()
 var status_count := 0
+## v0.10 boss moves: state (MV_*), seconds left in it, direction, the attack index that started
+## it, the windup's full length (for the telegraph's fill) and the dashes left in a chain.
+var mv_state := PackedByteArray()
+var mv_t := PackedFloat32Array()
+var mv_len := PackedFloat32Array()
+var mv_dir := PackedVector2Array()
+var mv_attack := PackedByteArray()
+var mv_left := PackedByteArray()
 
 ## Enemy id -> slot, rebuilt on add and compact.
 var slot_by_id := {}
@@ -93,6 +111,12 @@ func _init(statuses: int) -> void:
 	hurt_tick.resize(MAX)
 	taken_mult.resize(MAX)
 	status.resize(MAX * maxi(statuses, 1))
+	mv_state.resize(MAX)
+	mv_t.resize(MAX)
+	mv_len.resize(MAX)
+	mv_dir.resize(MAX)
+	mv_attack.resize(MAX)
+	mv_left.resize(MAX)
 	grid_head.resize(GRID_W * GRID_H)
 	grid_next.resize(MAX)
 
@@ -135,6 +159,12 @@ func add(def: Dictionary, type_index: int, p: Vector2, shot_phase: float) -> int
 	taken_mult[e] = 1.0
 	for k in status_count:
 		status[k * MAX + e] = 0.0
+	mv_state[e] = MV_NONE
+	mv_t[e] = 0.0
+	mv_len[e] = 0.0
+	mv_dir[e] = Vector2.ZERO
+	mv_attack[e] = 0
+	mv_left[e] = 0
 	return e
 
 
@@ -187,6 +217,12 @@ func compact() -> void:
 			taken_mult[w] = taken_mult[r]
 			for k in status_count:
 				status[k * MAX + w] = status[k * MAX + r]
+			mv_state[w] = mv_state[r]
+			mv_t[w] = mv_t[r]
+			mv_len[w] = mv_len[r]
+			mv_dir[w] = mv_dir[r]
+			mv_attack[w] = mv_attack[r]
+			mv_left[w] = mv_left[r]
 		w += 1
 	count = w
 	slot_by_id.clear()

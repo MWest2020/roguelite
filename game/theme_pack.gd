@@ -119,7 +119,8 @@ func _load_enemies() -> void:
 		var resolved: Array = []
 		for attack_id in ids:
 			var a = table.get(attack_id, null) if attack_id is String and not attack_id.begins_with("_") else null
-			if not (a is Dictionary) or not a.get("kind", "shot") in ["shot", "summon"]:
+			# v0.10: the bosses' moves (dash, slam, bounce: CoreSim.MOVE_KINDS) are attacks too.
+			if not (a is Dictionary) or not a.get("kind", "shot") in ["shot", "summon", "dash", "slam", "bounce"]:
 				errors.append("%s: enemy %s has an unknown attack %s" % [path, def.get("id", "?"), str(attack_id)])
 				continue
 			if a.get("kind") == "summon":

@@ -1,8 +1,9 @@
 extends TestCase
 ## v0.9 (Mark, 14 Dec 2026, #68: "elke floor moet een ander muziek. Kamers met items of canteen
 ## geen muziek (of anders). Floors na 8 pas de alien-sferen muziek"): every floor band 1-14 has a
-## loop of its own, loaded, shared with no other band; floors 1-8 play office techno and 9-14 the
-## alien, spacey loops (the style render.py writes per file into provenance.json); overtime floors
+## loop of its own, loaded, shared with no other band; floors 1-8 play the office loops and 9-14 the
+## alien, spacey loops (the style render.py writes per file into provenance.json; v0.10, Mark's mail
+## of 14 Dec 2026, made them dark and cinematic, but the styles did not change); overtime floors
 ## replay their band's loop; an item room (kind "treasure") and the canteen switch to a calm loop;
 ## boss rooms still switch to the boss loop, a final band's boss room to the final one. The music
 ## only reads the sim: following it never changes the sim's digest.
@@ -55,7 +56,7 @@ func test_every_floor_has_its_own_loop() -> void:
 			check(not paths.has(path), "floor %d: its file %s is no other floor's" % [i + 1, path])
 			paths[path] = true
 		if i < OFFICE_FLOORS:
-			eq(styles.get(want, ""), "office", "floor %d (%s): office techno, not the alien/sphere music" % [i + 1, want])
+			eq(styles.get(want, ""), "office", "floor %d (%s): an office loop, not the alien/sphere music" % [i + 1, want])
 		else:
 			eq(styles.get(want, ""), "sphere", "floor %d (%s): the alien/sphere music" % [i + 1, want])
 	eq(used.size(), BANDS, "14 floors, 14 different loops")
@@ -77,7 +78,7 @@ func test_item_rooms_and_the_canteen_are_calm() -> void:
 	var canteen_loop := str(m.rooms.get("canteen", ""))
 	check(m.tracks.get(item_loop) is AudioStreamOggVorbis, "the item room has a loop of its own (%s)" % item_loop)
 	check(m.tracks.get(canteen_loop) is AudioStreamOggVorbis, "and the canteen (%s)" % canteen_loop)
-	eq(styles.get(item_loop, ""), "calm", "the item room's loop is calm, not techno")
+	eq(styles.get(item_loop, ""), "calm", "the item room's loop is calm, not a floor or boss loop")
 	eq(styles.get(canteen_loop, ""), "calm", "the canteen's loop is calm")
 	check(not m.floors.values().has(item_loop) and not m.floors.values().has(canteen_loop), "no floor plays a calm loop")
 	var s: CoreSim = FLOOR.floor_sim("MUSIC091")

@@ -171,7 +171,11 @@
     "_doc": "v0.5 NPCs (Mark: 'Her en der NPC's om mee te interacteren'): not possessed, talked to with the action button; strips of 4 frames from agy's model sheets (art/characters/build.py)",
     "host": "characters/npc-kantine.png",
     "concierge": "characters/npc-concierge.png",
-    "holdout": "characters/npc-collega.png"
+    "holdout": "characters/npc-collega.png",
+    "_doc_v10": "v0.10 (Mark, 14 Dec 2026: 'Canteen lady ... may show Eldritch characteristics later ons'): the canteen host from floor 5 (e1: a tentacle under the apron), 9 (e2: extra eyes) and 13 (e3: more of the deep); drawn by code over npc-kantine.png (ObjectLayer.kantine_stage)",
+    "host_e1": "characters/npc-kantine-e1.png",
+    "host_e2": "characters/npc-kantine-e2.png",
+    "host_e3": "characters/npc-kantine-e3.png"
   },
   "drift": ["props/drift/chair.png", "props/drift/monitor.png", "props/drift/papers.png", "props/drift/mug.png", "props/drift/stapler.png", "props/drift/lamp.png", "props/drift/plant.png", "props/drift/phone.png", "props/drift/binder.png", "props/drift/keyboard.png"],
   "wear": {
@@ -183,7 +187,17 @@
     "medal": "wear/medal.png",
     "badge": "wear/badge.png",
     "shades": "wear/shades.png",
-    "partyhat": "wear/partyhat.png"
+    "partyhat": "wear/partyhat.png",
+    "_doc_v10": "v0.10 mutations (Mark, 14 Dec 2026: 'Some pickup need to (drastically) alter the character. mutations, eldtrich characteristics'): one overlay per mutation item, stacking in this order, and m_full for the finished transformation (Onboarding Voltooid); drawn by code (art/mutations-v10/build.py)",
+    "m_shadow": "wear/m-shadow.png",
+    "m_wings": "wear/m-wings.png",
+    "m_crystals": "wear/m-crystals.png",
+    "m_tentacle": "wear/m-tentacle.png",
+    "m_gills": "wear/m-gills.png",
+    "m_eyes": "wear/m-eyes.png",
+    "m_eye3": "wear/m-eye3.png",
+    "m_halo": "wear/m-halo.png",
+    "m_full": "wear/m-full.png"
   },
   "enemyShots": {
     "circle": {

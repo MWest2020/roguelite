@@ -1,0 +1,25 @@
+{
+  "id": "b_badeend",
+  "theme": "B",
+  "name": "ITEM_B_BADEEND_NAME",
+  "flavor": "ITEM_B_BADEEND_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "passive",
+    "rule:duck"
+  ],
+  "stats": {
+    "luck": {
+      "flat": 1
+    }
+  },
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-badeend.png"
+  }
+}

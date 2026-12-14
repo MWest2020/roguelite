@@ -172,7 +172,9 @@ var pickups: Array = []
 ## Firewall: each point takes one hit instead of uptime (v0.2 drops).
 var player_shield := 0
 const MAX_SHIELD := 6
-const PICKUP_REACH := 16.0
+## v0.10 (Mark, 14 Dec 2026: "Hitboxes of pick up items need to be larger"): 28 (16 before), plus
+## the player's body; still under half the 96 units between two pedestals of one offer.
+const PICKUP_REACH := 28.0
 ## Pickups that act on the action button, not on walking over them (v0.5: the economy's too).
 const USE_KINDS: Array[String] = ["chest", "note", "shop", "vending", "envelope", "npc"]
 const USE_REACH := 44.0
@@ -373,6 +375,14 @@ var ev_floor := false
 ## v0.4: a congregation lore room was entered for the first time this tick.
 var ev_lore_room := false
 var ev_summoned := 0
+## v0.10 boss moves this tick: [kind, position, radius] with kind "slam" (the blast of a slam, its
+## radius), "wall" (a dash that ran into a wall) or "start" (a dash or bounce leaving its windup).
+var ev_moves: Array = []
+## v0.10 the rubber duck (rule "duck"): the hit it just listened away.
+var ev_duck := false
+var _duck_floor := -1
+## v0.10 the transformations the carried items completed (see _update_transforms).
+var transforms: Array[ItemDef] = []
 ## Bumped whenever pickups or the room's furniture change (the game redraws its objects).
 var objects_version := 0
 ## Counters for tests, the fuzzer and the HUD.
@@ -875,9 +885,11 @@ func give_item(it: ItemDef) -> void:
 		active_progress = 0
 
 
-## The carried items plus the level start item and the perks (v0.3), for the build.
+## The carried items plus the level start item and the perks (v0.3), for the build; since v0.10
+## also the transformations they complete.
 func _with_perks(items: Array[ItemDef]) -> Array[ItemDef]:
-	if _start_item == null and _char_item == null:
+	_update_transforms(items)
+	if _start_item == null and _char_item == null and transforms.is_empty():
 		return items
 	var out: Array[ItemDef] = []
 	if _start_item != null:
@@ -888,7 +900,34 @@ func _with_perks(items: Array[ItemDef]) -> Array[ItemDef]:
 		out.append(_char_item)
 	out.append_array(items)
 	out.append_array(perks)
+	out.append_array(transforms)
 	return out
+
+
+## v0.10 transformations (Mark, 14 Dec 2026: "Some pickup need to (drastically) alter the
+## character. mutations, eldtrich characteristics. A player should never be bored, but fascinated
+## what is happening"): an item of the pool tagged `transform:<set>` (and `needs:<n>`, default 3)
+## joins the build for good once the player carries n different items tagged `set:<set>`. It is never offered in a room
+## (its pool is "start") and never counts as carried (`held`); the game shows it as a title card.
+func _update_transforms(items: Array[ItemDef]) -> void:
+	for t in item_pool:
+		if transforms.has(t):
+			continue
+		var set_tag := ""
+		var needs := 3
+		for tag in t.tags:
+			if tag.begins_with("transform:"):
+				set_tag = "set:" + tag.substr(10)
+			elif tag.begins_with("needs:"):
+				needs = maxi(int(tag.substr(6)), 1)
+		if set_tag.is_empty():
+			continue
+		var ids := {}
+		for it in items:
+			if set_tag in it.tags:
+				ids[it.id] = true
+		if ids.size() >= needs:
+			transforms.append(t)
 
 
 ## XP from level `l` to the next: xp_base + xp_step × (l - 1).
@@ -1583,6 +1622,8 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 	ev_lore_room = false
 	ev_infights.clear()
 	ev_summoned = 0
+	ev_moves.clear()
+	ev_duck = false
 	ev_money.clear()
 	ev_shop.clear()
 	ev_vending.clear()
@@ -2078,6 +2119,12 @@ func _hurt_player(amount: float, source := -1) -> void:
 	var scaled := amount * Tuning.enemy_damage_mult * Tuning.per_floor(Tuning.floor_damage, floor_index)
 	if scaled <= 0.0 and amount > 0.0:
 		return
+	# v0.10 the rubber duck (rule "duck", Mark: "Rubber duck: he always listens"): the first hit
+	# on each floor is talked through with him instead of taken.
+	if rules.has("duck") and _duck_floor != floor_index:
+		_duck_floor = floor_index
+		ev_duck = true
+		return
 	if player_shield > 0:
 		player_shield -= 1
 		return
@@ -2123,8 +2170,13 @@ func _update_enemies() -> void:
 		var p: Vector2 = enemies.pos[e]
 		var to_player := player_pos - p
 		var dist := to_player.length()
+		if (charmed or afraid or enemies.stun[e] > 0.0) and enemies.mv_state[e] != EnemyPool.MV_NONE:
+			# A status or a shove breaks a boss move off (the telegraph goes with it).
+			enemies.mv_state[e] = EnemyPool.MV_NONE
 		if enemies.stun[e] > 0.0:
 			enemies.stun[e] -= DT
+		elif enemies.mv_state[e] != EnemyPool.MV_NONE:
+			_update_move(e, def, to_player, dist, speed_mult)
 		else:
 			var dir := Vector2.ZERO
 			if charmed:
@@ -2152,7 +2204,8 @@ func _update_enemies() -> void:
 		if charmed or afraid:
 			continue
 		var attacks = def.get("attacks", [])
-		if attacks is Array and enemies.stun[e] <= 0.0:
+		# v0.10: no shots and no new move while a boss move runs (one thing at a time, readable).
+		if attacks is Array and enemies.stun[e] <= 0.0 and enemies.mv_state[e] == EnemyPool.MV_NONE:
 			for a in mini(attacks.size(), EnemyPool.ATTACKS):
 				var shot: Dictionary = attacks[a]
 				# v0.3 boss phases: an attack with `below` (`above`) runs only while the enemy's
@@ -2160,18 +2213,138 @@ func _update_enemies() -> void:
 				var frac: float = enemies.hp[e] / maxf(enemies.max_hp[e], 0.001)
 				if frac > float(shot.get("below", 1.0)) or frac <= float(shot.get("above", 0.0)):
 					continue
+				var kind: String = shot.get("kind", "shot")
+				var is_move: bool = kind in MOVE_KINDS
+				if is_move and not _moves_on(e, shot):
+					continue
 				var slot := a * EnemyPool.MAX + e
 				enemies.shot_cd[slot] -= DT
 				if enemies.shot_cd[slot] <= 0.0:
+					# v0.10 a melee move (`reach`) waits, ready, until the player is that close.
+					if is_move and dist > float(shot.get("reach", 1.0e9)):
+						enemies.shot_cd[slot] = 0.0
+						continue
 					enemies.shot_cd[slot] += float(shot.get("interval", 2.0)) / fire_rate_mult
-					if shot.get("kind", "shot") == "summon":
+					if kind == "summon":
 						_summon(e, shot)
+					elif is_move:
+						_start_move(e, a, shot, to_player)
+						break
 					else:
 						_enemy_fire(e, shot, to_player)
 		if dist < enemies.radius[e] + PLAYER_CONTACT and charge_left <= 0.0 and not _just_rammed(e):
 			_hurt_player(float(def.get("contactDamage", 1.0)) * damage_mult, enemies.type[e])
 	_separate_enemies()
 	_process_kills()
+
+
+## v0.10 boss moves (Mark, 14 Dec 2026: "bosse more difficult please, mele attack paterns,
+## bouncing, dashes.... visueal ques to avoid"). Attack kinds the Core knows besides shot and
+## summon, run only by the floor's own boss (rank 2) and only from floor `from_floor` on (1-based;
+## floor 1 stays as it was). Every move starts with a windup of `windup` seconds in which the boss
+## stands still and the game draws the telegraph (EnemyPool.mv_*):
+##   dash: rushes at `speed` units/s for `time` s along the line it showed; the first 40 % of the
+##     windup it still turns to follow the player, then the line is fixed. `count` dashes in a row
+##     (each later windup 60 % as long). A wall ends a dash and dazes it `dazed` s; after the last
+##     dash it stands `recover` s (the moment to hit back).
+##   slam: a melee blast of `radius` units around it at the end of the windup (`damage` half-hearts,
+##     default 1) and, with `shots`, a ring of that many shots; it waits (ready) until the player is
+##     within `reach`. Then `recover` s still.
+##   bounce: ricochets off walls and furniture at `speed` for `time` s, starting diagonally towards
+##     the player.
+const MOVE_KINDS: Array[String] = ["dash", "slam", "bounce"]
+## A dash or bounce moving less than this share of its step ran into something.
+const MOVE_BLOCKED := 0.4
+
+
+func _moves_on(e: int, at: Dictionary) -> bool:
+	if enemies.rank[e] != 2:
+		return false
+	return floor_index + 1 >= int(at.get("from_floor", 1))
+
+
+func _start_move(e: int, a: int, at: Dictionary, to_player: Vector2) -> void:
+	var dir := to_player.normalized() if to_player.length_squared() > 0.01 else Vector2.RIGHT
+	if at.get("kind", "") == "bounce":
+		# Diagonal, towards the player's side: a clean ricochet path to read.
+		dir = Vector2(1.0 if dir.x >= 0.0 else -1.0, 1.0 if dir.y >= 0.0 else -1.0).normalized()
+	var w := maxf(float(at.get("windup", 0.7)), 0.1)
+	enemies.mv_state[e] = EnemyPool.MV_WINDUP
+	enemies.mv_t[e] = w
+	enemies.mv_len[e] = w
+	enemies.mv_dir[e] = dir
+	enemies.mv_attack[e] = a
+	enemies.mv_left[e] = clampi(int(at.get("count", 1)) - 1, 0, 8)
+
+
+func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, speed_mult: float) -> void:
+	var attacks: Array = def.get("attacks", [])
+	var a := int(enemies.mv_attack[e])
+	if a >= attacks.size():
+		enemies.mv_state[e] = EnemyPool.MV_NONE
+		return
+	var at: Dictionary = attacks[a]
+	var kind: String = at.get("kind", "dash")
+	var p: Vector2 = enemies.pos[e]
+	enemies.mv_t[e] -= DT
+	match enemies.mv_state[e]:
+		EnemyPool.MV_WINDUP:
+			if kind == "dash" and enemies.mv_t[e] > enemies.mv_len[e] * 0.6 and dist > 0.01:
+				enemies.mv_dir[e] = to_player / dist
+			if enemies.mv_t[e] > 0.0:
+				return
+			match kind:
+				"slam":
+					var radius := float(at.get("radius", 80.0))
+					if dist <= radius + PLAYER_CONTACT * 0.5 and charge_left <= 0.0:
+						_hurt_player(float(at.get("damage", 1.0)) * damage_mult, enemies.type[e])
+					var n := int(at.get("shots", 0))
+					if n > 0:
+						_enemy_fire(e, {"count": n, "spread": 360.0 - 360.0 / n, "speed": at.get("shot_speed", 90.0), "shape": at.get("shape", "circle")}, to_player)
+					ev_moves.append(["slam", p, radius])
+					_end_move(e, at)
+				"bounce":
+					enemies.mv_state[e] = EnemyPool.MV_BOUNCE
+					enemies.mv_t[e] = float(at.get("time", 2.5))
+					ev_moves.append(["start", p, 0.0])
+				_:
+					enemies.mv_state[e] = EnemyPool.MV_DASH
+					enemies.mv_t[e] = float(at.get("time", 0.4))
+					ev_moves.append(["start", p, 0.0])
+		EnemyPool.MV_DASH:
+			var stride := enemies.mv_dir[e] * float(at.get("speed", 450.0)) * speed_mult * DT
+			var q := room.resolve_circle(p + stride, enemies.radius[e], false)
+			enemies.pos[e] = q
+			if q.distance_to(p) < stride.length() * MOVE_BLOCKED:
+				ev_moves.append(["wall", q, 0.0])
+				enemies.mv_state[e] = EnemyPool.MV_NONE
+				enemies.stun[e] = float(at.get("dazed", 0.6))
+				return
+			if enemies.mv_t[e] <= 0.0:
+				if enemies.mv_left[e] > 0:
+					enemies.mv_left[e] -= 1
+					enemies.mv_state[e] = EnemyPool.MV_WINDUP
+					var w := maxf(float(at.get("windup", 0.7)) * 0.6, 0.1)
+					enemies.mv_t[e] = w
+					enemies.mv_len[e] = w
+				else:
+					_end_move(e, at)
+		EnemyPool.MV_BOUNCE:
+			var v := enemies.mv_dir[e] * float(at.get("speed", 280.0)) * speed_mult * DT
+			var qx := room.resolve_circle(p + Vector2(v.x, 0.0), enemies.radius[e], false)
+			if absf(qx.x - p.x) < absf(v.x) * MOVE_BLOCKED:
+				enemies.mv_dir[e].x = -enemies.mv_dir[e].x
+			var qy := room.resolve_circle(qx + Vector2(0.0, v.y), enemies.radius[e], false)
+			if absf(qy.y - qx.y) < absf(v.y) * MOVE_BLOCKED:
+				enemies.mv_dir[e].y = -enemies.mv_dir[e].y
+			enemies.pos[e] = qy
+			if enemies.mv_t[e] <= 0.0:
+				_end_move(e, at)
+
+
+func _end_move(e: int, at: Dictionary) -> void:
+	enemies.mv_state[e] = EnemyPool.MV_NONE
+	enemies.stun[e] = maxf(enemies.stun[e], float(at.get("recover", 0.35)))
 
 
 ## Pushes overlapping enemies apart (half each), in slot order, so a horde spreads out instead

@@ -1,0 +1,37 @@
+{
+  "id": "b_vliesvleugels",
+  "theme": "B",
+  "name": "ITEM_B_VLIESVLEUGELS_NAME",
+  "flavor": "ITEM_B_VLIESVLEUGELS_FLAVOR",
+  "type": "passive",
+  "quality": 3,
+  "pools": [
+    "treasure",
+    "boss",
+    "secret"
+  ],
+  "tags": [
+    "mutation",
+    "set:mutation",
+    "movement"
+  ],
+  "stats": {
+    "moveSpeed": {
+      "mult": 1.3
+    },
+    "range": {
+      "mult": 1.25
+    },
+    "shotSpeed": {
+      "mult": 1.15
+    }
+  },
+  "movement": {
+    "inertia": 0.6
+  },
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-vleugels.png",
+    "wear": "m_wings"
+  }
+}

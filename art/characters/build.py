@@ -101,6 +101,16 @@ CHARS = [
     # The rack rail is about 1.5 game pixels thick at this size and took the shorts' khaki in the
     # palette reduction, so it is redrawn on the grid before the outline (pre_edits, below).
     ("speler-zwaar", "ms9-sysadmin", 40, ["orange"], {"pre_edits": "sysadmin"}),
+    # v0.10 (Mark: a "Marketing & Socials" floor 4; the satire aims up at corporate performative
+    # virtue, never at people): three enemies and a boss by agy with the player's sheet as the
+    # reference (and De Manager's sheet for the boss scale). De Ringlamp is an object (a ring light
+    # on a tripod, the teal eye on its phone screen). The boss's grey "1 July" variant
+    # (boss-purpose-grijs.png) is recoloured from this strip by art/corruption-v10/build.py.
+    # The views of these two sheets touch (a hat brim, the sign), so `box` sets the cut by hand.
+    ("de-engagementboer", "ms10-engagementboer", 40, ["teal"], {"box": (376, 92, 692, 680)}),
+    ("de-ambassadeur", "ms10-ambassadeur", 40, ["teal"], {"box": (396, 92, 735, 676), "largest": True}),
+    ("de-ringlamp", "ms10-ringlamp", 40, ["teal"]),
+    ("boss-purpose", "ms10-boss-purpose", 62, ["teal"]),
 ]
 
 # v0.9: hand drawing on the reduced grid BEFORE the outline (so the outline wraps it), for props too
@@ -149,7 +159,72 @@ def pre_edit(sp, ops):
 # Hand edits after the reduction: (x, y, colour) in sprite pixels (outline included, before the
 # shadow padding). Eyes get a bright teal core so the possession reads at gameplay size.
 # (The M1 sheets needed De Klant's eyes and mouth redrawn; the v0.2 sheets reduce cleanly.)
-EDITS = {}
+# v0.10, De Chief Purpose Officer: the sheet's rainbow scarf and lanyard reduce to brown mud at 62
+# px, so they are redrawn on the grid: a six-stripe scarf (wrapped round the neck, one end hanging
+# down the front with a fringe), a rainbow lanyard round a blank badge, and the white T-shirt with
+# one plain heart between the lanyard strands. The orange stripe is a red-orange, never the player's
+# #FF9F1C. RAINBOW (light, dark per stripe) is the exact set boss-purpose-grijs.png turns grey
+# (art/corruption-v10/build.py); the heart uses other reds and stays red.
+RAINBOW = [
+    ((229, 72, 77), (168, 44, 52)),     # red
+    ((242, 107, 58), (194, 74, 34)),    # red-orange (not the player's orange)
+    ((242, 210, 75), (212, 167, 44)),   # yellow
+    ((98, 196, 110), (48, 130, 82)),    # green
+    ((77, 163, 255), (43, 108, 176)),   # blue
+    ((150, 110, 226), (107, 63, 216)),  # violet
+]
+HEART, HEART_DK, SHIRT, SHIRT_DK = (224, 82, 69), (192, 57, 43), (250, 250, 246), (206, 214, 212)
+
+
+def purpose_edits():
+    """Edits in strip coordinates of frame 0 (the shadow pad adds 2 px on the left: x - 2)."""
+    e = []
+    # the white T-shirt between the lapels and the heart on it
+    for y in range(31, 46):
+        for x in range(19, 24):
+            e.append((x, y, SHIRT if x < 23 else SHIRT_DK))
+    heart = {32: (19, 20, 22, 23), 33: (19, 20, 21, 22, 23), 34: (19, 20, 21, 22, 23), 35: (20, 21, 22), 36: (21,)}
+    for y, xs in heart.items():
+        for x in xs:
+            e.append((x, y, HEART if (y < 34 and x < 22) or x == 19 else HEART_DK))
+    # the blank badge on the lanyard, below the heart
+    for y in range(38, 43):
+        for x in range(19, 24):
+            edge = y in (38, 42) or x in (19, 23)
+            e.append((x, y, INK if edge else SHIRT))
+    # the lanyard: two strands from the scarf to the badge, a stripe colour per pixel
+    for i, y in enumerate(range(31, 39)):
+        e.append((18 if y < 38 else 19, y, RAINBOW[i % 6][0]))
+        e.append((24 if y < 38 else 23, y, RAINBOW[(i + 3) % 6][1]))
+    # the scarf round the neck: two-pixel colour bands, light on top, dark below
+    for x in range(12, 26):
+        c = RAINBOW[((x - 12) // 2) % 6]
+        e.append((x, 27, INK))
+        e.append((x, 28, c[0]))
+        e.append((x, 29, c[0]))
+        e.append((x, 30, c[1]))
+    # the end hanging down the front: one stripe per two rows, a fringe, an ink edge
+    for i, y in enumerate(range(31, 43)):
+        c = RAINBOW[i // 2]
+        e.append((11, y, INK))
+        e.append((12, y, c[0]))
+        e.append((13, y, c[0]))
+        e.append((14, y, c[1]))
+        e.append((15, y, INK))
+    for x in (12, 14):
+        e.append((x, 43, RAINBOW[5][1]))
+    for x in (11, 13, 15):
+        e.append((x, 43, INK))
+    for x in (12, 14):
+        e.append((x, 44, INK))
+    return [(x - 2, y, c) for x, y, c in e]
+
+
+EDITS = {
+    # v0.10: a slit pupil in De Ringlamp's teal phone-screen eye, so the blob reads as an eye.
+    "de-ringlamp": [(12, 9, INK), (12, 10, INK)],
+    "boss-purpose": purpose_edits(),
+}
 
 
 TEAL_STRICT = False
@@ -415,7 +490,8 @@ def build(key, raw, height, keep, opts=None):
     TEAL_STRICT = bool(opts.get("teal_strict"))
     im = Image.open(REPO / "art" / "model-sheets" / "raw" / f"{raw}.jpg").convert("RGB")
     bg = im.getpixel((8, 8))
-    x0, y0, x1, y1 = blobs_x(im, 4)[1]
+    # v0.10: `box` overrides the automatic cut when the views touch (a prop of the next view)
+    x0, y0, x1, y1 = opts.get("box") or blobs_x(im, 4)[1]
     y1 -= int(opts.get("crop_bottom", 0))
     view = im.crop((max(0, x0 - 8), max(0, y0 - 8), min(im.size[0], x1 + 8), min(im.size[1], y1 + 8)))
     sp = clean(reduce(view, bg, height, keep), keep)

@@ -134,6 +134,16 @@ var _greats: Array[Sprite2D] = []
 var _murmur_wait := 2.0
 ## v0.7: seconds until a wall crash may show its line again.
 var _crash_wait := 0.0
+## v0.10 the canteen host (Mark, 14 Dec 2026: "Canteen lady everytime a new joke ( like 15 in
+## store ), may show Eldritch characteristics later ons"): the jokes not told yet this run (a
+## shuffled bag, drawn from the visual stream; refilled when empty, never the same twice in a row).
+var _kantine_bag: Array = []
+var _kantine_last := -1
+## v0.10: the items carried at the last frame (new ones get their pickup line), the bosses whose
+## phase card was shown (enemy ids) and the transformations already announced.
+var _held_seen := 0
+var _phase_shown := {}
+var _transforms_seen := 0
 ## v0.5: seconds until the floor's intercom speaks (PA_<BAND>_n, a toast).
 var _pa_wait := 25.0
 
@@ -238,6 +248,11 @@ func _new_run(seed_code: String) -> void:
 		"start_actives": [] if config.get("bot", false) or config.has("items") or not random_active else start_actives()})
 	_apply_character_look()
 	_hr_card_wait = 0.0
+	_kantine_bag.clear()
+	_kantine_last = -1
+	_held_seen = 0
+	_phase_shown.clear()
+	_transforms_seen = 0
 	_shift_choice = false
 	_hud.shift_over(false)
 	# v0.9 (#40): the lift out of the last band's floor waits for a choice (not for the bot).
@@ -417,6 +432,7 @@ func _build_nodes() -> void:
 		_glow_sprites.append(g)
 	_fx = preload("res://game/fx_view.gd").new()
 	_fx.pal = pal
+	_fx.enemy_defs = pack.enemy_defs()
 	var status_colors: Array[Color] = []
 	var sc: Dictionary = pack.meta.get("statusColors", {})
 	for id in StatusTable.CORE_IDS:
@@ -854,6 +870,8 @@ func _floor_events() -> void:
 			_hud.toast(tr("UI_PICK_ONE"))
 		elif r != null and r.kind == "canteen":
 			_hud.boss_intro(tr("ROOM_CANTEEN_NAME"), tr("ROOM_CANTEEN_SUB"))
+			# v0.10: every visit the host tells a joke she has not told this run.
+			_hud.say(tr("NPC_KANTINE_NAME"), _kantine_line())
 		elif r != null and r.kind == "review" and sim.pickups.any(func(p): return p.kind == "envelope" and not p.opened):
 			_hud.boss_intro(tr("ROOM_REVIEW_NAME"), tr("ROOM_REVIEW_SUB"))
 	for ev in sim.ev_defeated:
@@ -885,6 +903,7 @@ func _floor_events() -> void:
 		_fx.shockwave(sim.ev_shockwave[0], sim.ev_shockwave[1])
 	_movement_events()
 	_economy_events()
+	_v010_events()
 	_count_progress()
 
 
@@ -994,9 +1013,87 @@ func _economy_events() -> void:
 				line = tr("NPC_COLLEGA_NOTRADE")
 			["holdout", "talk"]:
 				line = _line("NPC_COLLEGA_TALK_")
+			["host", _]:
+				line = _kantine_line()
 			_:
 				line = _line("NPC_KANTINE_HELLO_")
 		_hud.say(title, line)
+
+
+## v0.10 on screen: a boss's phase card, the rubber duck, the pickup line of a new item (the
+## mutations' "something grows" card) and a finished transformation.
+func _v010_events() -> void:
+	var en := sim.enemies
+	for e in en.count:
+		if en.alive[e] == 0 or en.rank[e] != 2 or _phase_shown.has(en.id[e]):
+			continue
+		var def: Dictionary = pack.enemy_defs()[en.type[e]]
+		var phase: Dictionary = def.get("phase_sprite", {})
+		if not phase.is_empty() and en.hp[e] <= en.max_hp[e] * float(phase.get("below", 0.5)):
+			_phase_shown[en.id[e]] = true
+			var key := "PHASE_" + str(def.get("id", "")).to_upper()
+			if pack.string_keys.has(key + "_NAME"):
+				_hud.boss_intro(tr(key + "_NAME"), tr(key + "_SUB"))
+				_fx.shake = maxf(_fx.shake, 0.25)
+	if sim.ev_duck:
+		_hud.toast(_line("DUCK_HEARD_"))
+		_fx.shockwave(sim.player_pos, 30.0)
+	while _held_seen < held.size():
+		var it: ItemDef = held[_held_seen]
+		_held_seen += 1
+		var key := it.name.trim_suffix("_NAME") + "_PICKUP"
+		if "mutation" in it.tags:
+			_hud.boss_intro(tr("MUTATION_CARD"), tr(key) if pack.string_keys.has(key) else tr(it.name))
+			_fx.shake = maxf(_fx.shake, 0.3)
+			_fx.level_up(sim.player_pos)
+		elif pack.string_keys.has(key):
+			_hud.say(tr(it.name), tr(key))
+	if sim.transforms.size() > _transforms_seen:
+		var tf: ItemDef = sim.transforms[sim.transforms.size() - 1]
+		_transforms_seen = sim.transforms.size()
+		_apply_look()
+		var sub := tf.name.trim_suffix("_NAME") + "_PICKUP"
+		_hud.boss_intro(tr(tf.name), tr(sub) if pack.string_keys.has(sub) else "")
+		_fx.shake = maxf(_fx.shake, 0.5)
+		_fx.shockwave(sim.player_pos, 120.0)
+		_fx.level_up(sim.player_pos)
+
+
+## v0.10 the canteen host's line: a joke not told yet this run (the bag), and later in the run the
+## deep shows through (her stage, ObjectLayer.kantine_stage): from floor 9 some of her words turn
+## R'lyehian or a line comes from the deep, from floor 13 she chants.
+func _kantine_line() -> String:
+	var n := pack.count_keys("NPC_KANTINE_JOKE_")
+	if n == 0:
+		return _line("NPC_KANTINE_HELLO_")
+	var rng := sim.rng.visual
+	if _kantine_bag.is_empty():
+		for k in n:
+			_kantine_bag.append(k)
+		for k in range(n - 1, 0, -1):
+			var j := rng.randi_range(0, k)
+			var tmp = _kantine_bag[k]
+			_kantine_bag[k] = _kantine_bag[j]
+			_kantine_bag[j] = tmp
+		# Never the last joke of the old bag first.
+		if _kantine_bag.size() > 1 and _kantine_bag[_kantine_bag.size() - 1] == _kantine_last:
+			_kantine_bag.push_front(_kantine_bag.pop_back())
+	var k: int = _kantine_bag.pop_back()
+	_kantine_last = k
+	var line := tr("NPC_KANTINE_JOKE_%d" % k)
+	var stage := ObjectLayer.kantine_stage(sim.floor_index if sim.floor_mode else 0)
+	if stage >= 3:
+		var chants := pack.count_keys("ELDRITCH_CHANT_")
+		var deep := pack.count_keys("NPC_KANTINE_DEEP_")
+		if rng.randf() < 0.5 and deep > 0:
+			return tr("NPC_KANTINE_DEEP_%d" % rng.randi_range(0, deep - 1))
+		return tr("ELDRITCH_CHANT_%d" % rng.randi_range(0, chants - 1)) + " " + tr("NPC_KANTINE_LOVE") if chants > 0 else line
+	if stage == 2:
+		var deep := pack.count_keys("NPC_KANTINE_DEEP_")
+		if deep > 0 and rng.randf() < 0.35:
+			return tr("NPC_KANTINE_DEEP_%d" % rng.randi_range(0, deep - 1))
+		return _hud.drift(line, 25, k)
+	return line
 
 
 ## A random line of a numbered set (PREFIX0, PREFIX1, ...), from the visual stream.
@@ -1511,8 +1608,16 @@ func _render(stepped := true) -> void:
 			continue
 		s.visible = true
 		var t: int = en.type[k]
-		if s.texture != _enemy_textures[t]:
-			s.texture = _enemy_textures[t]
+		var want: Texture2D = _enemy_textures[t]
+		# v0.10: a boss with a `phase_sprite` changes its look under that share of its hit points
+		# (De Chief Purpose Officer's rainbow goes grey on 1 July).
+		var phase: Dictionary = pack.enemy_defs()[t].get("phase_sprite", {})
+		if not phase.is_empty() and en.hp[k] <= en.max_hp[k] * float(phase.get("below", 0.5)):
+			var pt := pack.texture(str(phase.get("sprite", "")))
+			if pt != null:
+				want = pt
+		if s.texture != want:
+			s.texture = want
 			s.hframes = _enemy_frames[t]
 			s.offset = Vector2(-s.texture.get_width() / s.hframes / 2.0, -s.texture.get_height()).floor()
 		# The feet stand FEET px below the body centre; the walk cycle runs on the tick, phased per enemy.
@@ -1520,6 +1625,9 @@ func _render(stepped := true) -> void:
 		s.frame = (sim.tick / WALK_TICKS + en.id[k]) % s.hframes
 		s.flip_h = sim.player_pos.x < en.pos[k].x
 		s.modulate = Color(1.8, 1.8, 1.8) if sim.tick - en.hurt_tick[k] < 3 else _enemy_tint
+		# v0.10: a boss winding up a move blinks red (with the telegraph the effects layer draws).
+		if en.mv_state[k] == EnemyPool.MV_WINDUP and (sim.tick / 4) % 2 == 0:
+			s.modulate = Color(1.7, 0.75, 0.75)
 		var g := _glow_sprites[k]
 		var gt: Texture2D = _glow_textures[t]
 		g.visible = gt != null
@@ -1638,7 +1746,7 @@ func _render(stepped := true) -> void:
 func _update_wear() -> void:
 	var keys := ""
 	var worn := {}
-	for it in held:
+	for it in held + sim.transforms:
 		var w = it.visual.get("wear", null)
 		if w is String:
 			worn[w] = true

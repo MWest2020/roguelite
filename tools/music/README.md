@@ -5,11 +5,31 @@ eighteen seamless 16-bar loops, one short stinger and `provenance.json`.
 
 Since v0.9 (Mark, 14 Dec 2026, #68: "elke floor moet een ander muziek. Kamers met items of
 canteen geen muziek (of anders). Floors na 8 pas de alien-sferen muziek") every floor band has
-a loop of its own. Floors 1-8 are office techno, each with its own tempo, key, texture and the
-sounds of that department. Floors 9-14 leave the building one step at a time and get the alien,
-spacey music. Overtime floors replay their band's loop. Item rooms get a calm loop without
-drums, and the canteen keeps its own. Boss and final-boss rooms keep their loops. Which band
-plays which loop is set in `themes/b_helpdesk/theme.json` (`music`).
+a loop of its own. Floors 1-8 stay inside the office tower, and floors 9-14 leave it one step at
+a time for space. Overtime floors replay their band's loop. Item rooms get a calm loop without
+drums, and the canteen keeps its own. Boss and final-boss rooms have their own loops. Which
+band plays which loop is set in `themes/b_helpdesk/theme.json` (`music`).
+
+## What changed in v0.10, and why
+
+Mark's mail of 14 Dec 2026: "Music more basement / primarily built around dark, cinematic, and
+orchestral-rock–influenced soundscapes, blending horror atmosphere with intense boss music and
+somber ambient textures. More variation. not all of the same".
+
+v0.9 was office techno. Almost every loop was a four-on-the-floor kick between 100 and 140 BPM
+with a synth bass, so the floors sounded alike. v0.10 re-renders every loop in a dark,
+cinematic, orchestral-rock direction. Every floor gets its own instruments, key and tempo feel
+(straight, triplet shuffle, half-time, march, double-time, or no beat at all), from 88 to 164
+BPM:
+
+- The office floors (1-8) keep their sounds (printer, clock, phone, stapler, hold music, relays)
+  as horror details and get darker floor by floor, up to the orchestral rock of the cloud.
+- The climb (9-14) is somber and sparse, then dark ambient horror, and ends in a ritual.
+- The boss loops are orchestral rock.
+
+For this, `render.py` got new voices (listed below). They are still synthesised from
+oscillators, noise, envelopes and filters. File names, styles and the theme.json table did not
+change.
 
 ## Re-render
 
@@ -23,72 +43,121 @@ uv run --quiet --with numpy --with soundfile python tools/music/render.py
 - `--check` renders nothing and only verifies the files that are there.
 - `-v` prints the level of every bus while mixing.
 
-A full render takes about seven minutes and roughly 600 MB of memory. Tracks are rendered
-one at a time. Each track has a fixed seed, and the Ogg stream serial number is pinned, so
-a re-render with the same script gives byte-identical files. If you change the music, bump
-`RENDER_DATE` in the script.
+A full render takes about eight minutes and roughly 600 MB of memory. Tracks are rendered one at
+a time. Each track has a fixed seed, and the Ogg stream serial number is pinned, so a re-render
+with the same script gives byte-identical files. If you change the music, bump `RENDER_DATE`
+(and `MUSIC_VERSION` for a new release) in the script.
 
-At the end the script checks every file and prints a table. For each file it checks that
-the file decodes, that the loop is exactly 16 bars long (to within 1 ms), that there are no
-NaNs, that the true peak is at most -3 dBFS, that there is no jump at the loop point, and
-that no two files are the same, that every file has a known style, and that all files together
-stay under 7 MB (about 86 kbit/s per loop, at most 400 KB per file; the Vorbis compression level stays at or
-below 0.9, because libsndfile's encoder can crash near 1.0). It exits non-zero if any
-check fails.
+At the end the script checks every file and prints a table. For each file it checks:
+
+- the file decodes;
+- the loop is exactly 16 bars long (to within 1 ms);
+- there are no NaNs;
+- the true peak is at most -3 dBFS;
+- there is no jump at the loop point;
+- no two files are the same;
+- every file has a known style;
+- no file is over 400 KB, and all files together stay under 7 MB. The budget is about 86 kbit/s
+  per loop. The Vorbis compression level stays at or below 0.9, because libsndfile's encoder
+  can crash near 1.0.
+
+It exits non-zero if any check fails.
 
 ## Tracks
 
-Style is written into `provenance.json` per file: `office` (techno, floors 1-8), `sphere`
-(alien and spacey, floors 9-14), `boss`, `calm` (canteen, item rooms) and `stinger`.
-`tests/unit/test_music_floors.gd` reads it to prove that floors 1-8 never play a sphere loop.
+Style is written into `provenance.json` per file: `office` (floors 1-8, inside the tower),
+`sphere` (floors 9-14, out into space), `boss`, `calm` (canteen, item rooms) and `stinger`.
+`tests/unit/test_music_floors.gd` reads it to prove that floors 1-8 never play a space loop.
 
 | file | floor or room | BPM | key | style | character |
 |---|---|---|---|---|---|
-| `helpdesk.ogg` | 1 helpdesk | 122 | A minor | office | minimal techno, rolling bass, printer as percussion, fluorescent flicker |
-| `openplan.ogg` | 2 open-plan office | 120 | D dorian | office | bouncy shuffle, mallet riff, colleagues murmuring behind the partitions, a squeaky chair, the stapler; somebody whistles the motif |
-| `corporate.ogg` | 3 HR | 124 | A minor | office | chord stabs, clap on 2 and 4, desk-phone warble, typing ghosts |
-| `marketing.ogg` | 4 marketing | 126 | E major | office | bright and upbeat: off-beat major-seventh stabs, bell arpeggio, slide-change swishes, a camera shutter, a marker on the board |
-| `service.ogg` | 5 customer service | 123 | G minor | office | hold music turned techno: the motif on the intercom on repeat, the queue's pip, keypad beeps, ring-back tones, headset clicks |
-| `server.ogg` | 6 server room | 126 | E minor | office | pumped rack hum, fan noise, squelchy resonant bassline, relays, LEDs |
-| `board.ogg` | 7 boardroom | 118 | C minor | office | heavy and stately: driving eighth-note bass, brass-like chords, toms, the wall clock, the gavel, pen clicks; a dry room |
-| `cloud.ogg` | 8 the cloud | 128 | F# minor | office | the busiest office floor: rolling bass, pumped saw stabs, upload chirps, a modem-like handshake, crushed data fills |
-| `upper.ogg` | 9 top floor | 112 | E lydian | sphere | the first step out: softer kick, the lift's chime, lift-shaft hum, wide pads, slow bell arpeggio |
-| `ascent.ogg` | 10 roof | 124 | D major | sphere | wide pads, filtered arpeggio, wind swells, softer kick |
-| `strato.ogg` | 11 stratosphere office | 108 | B lydian | sphere | thin air: glassy bells, shimmering pad with tremolo, half-time kick, sub pulse, radio crackle |
-| `orbit.ogg` | 12 orbit | 100 | F# whole-tone | sphere | weightless: broken kick, pulsing sub, arpeggio in threes against fours, a beacon, satellites passing (Doppler) |
-| `deep.ogg` | 13 deep space | 118 | D minor | sphere | dark detuned pads, sub kick, bent tones, duct rumble |
-| `conclave.ogg` | 14 congregation of the elder Greats | 84 | D phrygian | sphere | ritual drum, a wordless choir morphing between vowels, a beating drone, a gong, the motif as a slow chant |
-| `boss.ogg` | boss rooms | 134 | G minor | boss | driven kick, 16th hats, pumping bass, rising siren pad, fast printer |
-| `final.ogg` | final bosses (floors 8 and 14) | 140 | Bb | boss | double-time backbeat, dissonant stabs, droning cluster, bit-crushed fills every 4 bars |
-| `canteen.ogg` | the canteen | 96 | Eb major | calm | lo-fi house, brushes, FM electric piano, coffee machine, vending hum |
-| `supply.ogg` | item rooms (kind `treasure`) | 80 | F major | calm | no drums: a music box over a warm pad, soft low notes, the fluorescent tube far off |
-| `stinger.ogg` | between loops | none | A | stinger | about 1.3 s, played between rooms whose loops differ; not a loop |
+| `helpdesk.ogg` | 1 helpdesk | 112 | A minor | office | after hours: spiccato cellos and violas pulse in eighths (3+3+2), palm-muted guitar chugs creep in, low drums, trembling high violins, an impact; the fluorescent tube flickers, the printer clunks far off |
+| `openplan.ogg` | 2 open-plan office | 96 | D minor | office | a triplet shuffle: creeping pizzicato strings, a woody mallet, low cellos, soft toms; the colleagues' murmur turns into whispering; a chair creaks, the stapler snaps like a trap |
+| `corporate.ogg` | 3 HR | 132 | C# minor | office | a thriller: the clock ticks in eighths, staccato strings in sixteenths, a sub pulse, a half-time kick and snare, low brass swells, timpani, a braam; the phone rings low and far, somebody types |
+| `marketing.ogg` | 4 marketing | 118 | E major, souring | office | glossy and hollow: a cold FM bell arpeggio and a glassy pad over a soft four-on-the-floor with big empty claps; then minor colours, a sagging arpeggio, an eerie high choir, low strings; camera shutters, slide swishes |
+| `service.ogg` | 5 customer service | 90, half-time | G minor | office | on hold forever: lounge hold music (electric piano, the motif on the intercom on repeat) on a tape that warps more and more, over trembling dread strings, a slow heartbeat, ring-back tones |
+| `server.ogg` | 6 server room | 140, half-time groove | E minor, phrygian stabs | office | industrial orchestral rock: dark double-tracked chugging guitars, a heavy half-time beat, machine percussion (struck pipes, relays, a press), a string ostinato, low brass, rack hum and fans |
+| `board.ogg` | 7 boardroom | 92 | C minor | office | stately and heavy: a brass chorale, timpani with rolls, low strings marching in eighths, a light snare, a low choir; the wall clock, the gavel, an impact |
+| `cloud.ogg` | 8 the cloud | 150 | F# minor | office | the most intense office floor, driving orchestral rock: rock drums with crashes and tom fills, a guitar riff, a sixteenth-note string ostinato, brass stabs, a choir, upload chirps that glitch |
+| `upper.ogg` | 9 top floor | 88, half-time | E minor | sphere | the first step out, somber and wide: slow strings, a felted low piano, a far-off drum every four bars, the lift's chime, the shaft's hum, a little wind |
+| `ascent.ogg` | 10 roof | 100 | D minor | sphere | wind and a long way up: violas pulse softly, wide strings swell over a pedal, toms like a heartbeat, high violins shimmer, a lone far-off horn |
+| `strato.ogg` | 11 stratosphere office | 92, half-time | B minor, raised 4th | sphere | thin air, no drums: glassy bells in the distance, high string harmonics, a faint choir, a breathing sub, radio crackle |
+| `orbit.ogg` | 12 orbit | 96 | F# whole-tone | sphere | weightless and lonely: bowed metal, a slow sub pulse, low strings in a bare tritone, plucked notes in threes against fours, satellites passing, a beacon, a muted horn |
+| `deep.ogg` | 13 deep space | 90, no beat | D minor | sphere | dark ambient horror: beating drones and a rumble, bowed metal, impacts with long tails, a braam, a low choir cluster, whispers, bending tones, a slow heartbeat |
+| `conclave.ogg` | 14 congregation of the elder Greats | 90 | D phrygian | sphere | a ritual: taiko drums gathering into an ensemble, sticks, a morphing choir, the motif chanted, a gong, a drone, a braam, low brass rising |
+| `boss.ogg` | boss rooms | 156 | G minor | boss | intense orchestral rock: driving drums with a double-time middle, guitars in sixteenths with open power chords, off-beat brass stabs, a string ostinato, braams |
+| `final.ogg` | final bosses (floors 8 and 14) | 164 | Bb against E | boss | the biggest and most dissonant: taiko and rock drums, guitars chugging a tritone, choir clusters, brass stabs and swells, a tremolo string cluster, impacts, crushed fills |
+| `canteen.ogg` | the canteen | 88 | Eb major | calm | a breather that is slightly off: swung lo-fi, brushes, an electric piano on a worn tape with now and then a wrong note, vinyl crackle, the coffee machine, the vending hum, one low string note that should not be there |
+| `supply.ogg` | item rooms (kind `treasure`) | 90, half-time | F minor | calm | no drums: a slightly out-of-tune music box on a worn spring over a dark pad of low strings, deep soft notes, the fluorescent tube far off |
+| `stinger.ogg` | between loops | none | A | stinger | about 1.3 s, played between rooms whose loops differ: a low drum under the intercom motif; not a loop |
 
 The eighteen loops must be imported with looping on (Godot import option `loop`). The stinger
 must not loop.
+
+### The voices
+
+Everything is synthesised. These are the voices v0.10 added to `render.py`:
+
+- `strings`: a bowed-string section. Per note there are a few players. Each is a band-limited
+  saw with its own tuning, slow drift and delayed vibrato, plus bow noise, through a
+  wooden-body filter. The tone opens with the bow pressure. Articulations: legato, swell,
+  spiccato, pizzicato and tremolo.
+- `brass`: a brass section. Saws with a little pulse, a lip scoop into the pitch and a soft
+  drive. The brightness follows the envelope, and the sound goes through horn-like or
+  trombone-like resonances. Sustained notes, swells and stabs.
+- `guitar`: a distorted guitar. Power chords from detuned saws and a pulse, a pick transient, a
+  palm mute (darker and shorter), an asymmetric waveshaper and a closed-cabinet-like band. It
+  is played twice and panned apart for a double-tracked wall, or as single notes for a lead.
+- `choir` and `whisper`: a wordless choir through vowel formants that morph over the chord, with
+  breath. Whispering is breath noise through changing vowels.
+- Cinematic percussion: `taiko` (big drums and toms), `timpani`, `rock_kit` (kick, `rock_snare`,
+  hats, `crash` and toms), `metal_hit` (struck bars and pipes), `impact` (a sub drop, a drum and
+  a noise burst that falls into a long dark tail), `braam` (a low brass blast) and
+  `reverse_swell`.
+- Dark beds: `drone` (beating and breathing, as long as the loop) and `bowed_metal`. `tape_warp`
+  adds loop-safe wow and flutter to the hold music, the canteen and the music box.
 
 ### The motif
 
 The run has one recurring motif, a four-note hold-music figure we wrote ourselves. In
 semitones above the tonic it is `0, +7, +5, +10`. Its rhythm in beats is ¾, ¼, ½, 1. In A
-the notes are A4, E5, D5, G5. It plays plainly through a tinny "intercom" voice in
-`helpdesk`, `canteen`, `service` (on repeat: you are on hold) and the stinger. It is whistled in
-`openplan`, a bright lead in `marketing`, a brass line in `board`, a clean square lead in
-`cloud`, detuned and warped in `server`, given a gentle vibrato in `upper`, slowed and detuned
-further in `ascent` and `orbit`, played on glass bells in `strato`, slowed and bent downwards in
-`deep`, a slow vowel chant in `conclave`, a music box in `supply`, and in `final` it is the lead,
-shadowed a semitone higher.
+the notes are A4, E5, D5, G5.
+
+It plays through a tinny "intercom" voice in `helpdesk` (where the cellos answer it), in
+`service` (on repeat, on a warping tape: you are on hold), in `canteen` (a little flat) and in
+the stinger. Elsewhere it takes other guises:
+
+- `openplan`: whistled, the second time bent and wrong;
+- `marketing`: a glossy bell jingle, later sung slowly by the choir;
+- `corporate`: on the horns, then on the violins;
+- `server`: a distorted lead guitar;
+- `board`: horns, then trumpets;
+- `cloud`: trumpets and strings together;
+- `upper`: a lone cello;
+- `ascent`: a far-off horn, muted in `orbit`;
+- `strato`: slow glass bells;
+- `deep`: a bent ghost voice;
+- `conclave`: chanted by low and high voices;
+- `boss`: brass stabs and high strings;
+- `supply`: the music box;
+- `final`: the brass lead, shadowed a semitone higher by the choir.
 
 ## Mix rules
 
-- Loudness is about -16 LUFS integrated (`upper` -16.5; `strato`, `orbit`, `deep`, `conclave`
-  -17; `canteen` -17.5; `supply` -18). The true-peak
-  ceiling is -3 dBFS.
+- Loudness is about -16 LUFS integrated:
+  - -15.5: `server`, `cloud`, `boss` and `final`;
+  - -16.5: `openplan`, `service` and `conclave`;
+  - -17: `upper` and `ascent`;
+  - -17.5: `deep`;
+  - -18: `strato`, `orbit` and `canteen`;
+  - -18.5: `supply`.
+
+  The true-peak ceiling is -3 dBFS.
 - The full mix has a -3 dB dip around 2-4 kHz to leave room for sound effects.
 - Everything below 140 Hz is mono. Drones, hums and beds are high-passed at 45 Hz.
-- Office textures are gated rhythmically and sit about 15 dB under the kick. The novelty
-  hooks (phone, printer) play in at most about half of the bars.
-- The oscillators are band-limited (PolyBLEP saws and squares).
+- Office textures are horror details now: sparse, far off (more reverb) and well under the
+  music. The novelty hooks (phone, printer, stapler) play in only a few bars.
+- The oscillators are band-limited (PolyBLEP saws, squares and pulses).
 - Loops are built circularly. Reverb and delay tails that run past the end land on the
   start, so the loop point has no click.
 
@@ -104,5 +173,5 @@ shadowed a semitone higher.
 ## Licence
 
 The output is original. It is rendered by `tools/music/render.py` and has the same licence
-as the repository. `provenance.json` records the BPM, bars, length, seed, date and encoder
-settings for every file.
+as the repository. `provenance.json` records the BPM, bars, length, seed, date, music version
+and encoder settings for every file.

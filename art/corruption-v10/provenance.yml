@@ -1,0 +1,17 @@
+# Provenance of the v0.10 code-drawn sprite variants (AGENTS.md: every asset records its provenance).
+# Drawn by code: art/corruption-v10/build.py, on top of the existing strips, no image model, no reference images.
+# Written by a Claude sub-agent of the coding session on 2026-12-14. Reuses art/corruption/build.py (its c1 recipe,
+# build_variant and PixelLayer) and art/characters/build.py (RAINBOW). Approved by: nobody yet.
+drawn_by: "code (art/corruption-v10/build.py), Claude, 2026-12-14"
+model: none
+reference_images: none
+outputs:
+  - characters/de-engagementboer-c1.png: "c1 over de-engagementboer.png (from agy sheet raw/ms10-engagementboer.jpg)"
+  - characters/de-ambassadeur-c1.png: "c1 over de-ambassadeur.png (raw/ms10-ambassadeur.jpg)"
+  - characters/de-ringlamp-c1.png: "c1 (object recipe) over de-ringlamp.png (raw/ms10-ringlamp.jpg)"
+  - characters/boss-purpose-grijs.png: "boss-purpose.png with only the RAINBOW pixels turned to flat greys (the '1 July' phase)"
+  - characters/npc-kantine-e1.png: "npc-kantine.png + one small violet-grey tentacle tip under the hem (Mark: canteen lady may show eldritch characteristics later on)"
+  - characters/npc-kantine-e2.png: "e1 + two small extra eyes (cheek, forehead) and tentacle-like fingertips on the tray hand"
+  - characters/npc-kantine-e3.png: "e2 + three tentacles under the apron, eyes glowing teal/violet, a tiny starry void patch on the apron"
+  - docs/images/v0.10/floor4.png
+  - docs/images/v0.10/kantine.png

@@ -1,0 +1,45 @@
+{
+  "id": "b_kieuwen",
+  "theme": "B",
+  "name": "ITEM_B_KIEUWEN_NAME",
+  "flavor": "ITEM_B_KIEUWEN_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest",
+    "secret"
+  ],
+  "tags": [
+    "mutation",
+    "set:mutation",
+    "movement",
+    "status:wet"
+  ],
+  "stats": {
+    "moveSpeed": {
+      "mult": 1.25
+    },
+    "health": {
+      "flat": 1
+    }
+  },
+  "movement": {
+    "inertia": 0.75
+  },
+  "modules": [
+    {
+      "hook": "onHit",
+      "module": "status",
+      "params": {
+        "status": "wet",
+        "chance": 0.5
+      }
+    }
+  ],
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-kieuwen.png",
+    "wear": "m_gills"
+  }
+}

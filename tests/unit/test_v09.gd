@@ -121,7 +121,7 @@ func test_v09_texts() -> void:
 	StringTables.install("res://game/i18n/ui.csv")
 	for loc in ["nl", "en"]:
 		TranslationServer.set_locale(loc)
-		eq(tr("ITEM_B_SNORKAST_NAME"), "Snorkast", "%s: the familiar is Snorkast again (#21)" % loc)
+		eq(tr("ITEM_B_SNORKAST_NAME"), "MeinKraft", "%s: the familiar is MeinKraft again (#21, Mark 14 Dec: \"Meinkraft. Geen haast\")" % loc)
 		check(tr("UI_AI_BILL") != "UI_AI_BILL", "%s: the slip names the AI bill" % loc)
 		for key in ["UI_HINT_MOUSE", "UI_HINT_CLASSIC"]:
 			check(not tr(key).contains("F3") and not tr(key).contains("I/Y"), "%s: %s shows no test keys" % [loc, key])

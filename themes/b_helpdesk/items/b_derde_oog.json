@@ -1,0 +1,43 @@
+{
+  "id": "b_derde_oog",
+  "theme": "B",
+  "name": "ITEM_B_DERDE_OOG_NAME",
+  "flavor": "ITEM_B_DERDE_OOG_FLAVOR",
+  "type": "passive",
+  "quality": 3,
+  "pools": [
+    "treasure",
+    "boss",
+    "secret"
+  ],
+  "tags": [
+    "mutation",
+    "set:mutation",
+    "projectile",
+    "homing"
+  ],
+  "stats": {
+    "range": {
+      "mult": 1.3
+    },
+    "shotSpeed": {
+      "mult": 1.1
+    }
+  },
+  "modules": [
+    {
+      "hook": "onFlight",
+      "module": "homing",
+      "params": {
+        "turnRate": 200,
+        "turnRatePerStack": 100,
+        "radius": 180
+      }
+    }
+  ],
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-derde-oog.png",
+    "wear": "m_eye3"
+  }
+}
