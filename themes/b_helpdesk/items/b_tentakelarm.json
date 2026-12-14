@@ -18,7 +18,10 @@
   ],
   "stats": {
     "damage": {
-      "mult": 1.25
+      "mult": 1.1
+    },
+    "range": {
+      "mult": 0.85
     }
   },
   "modules": [

@@ -17,13 +17,10 @@
   ],
   "stats": {
     "moveSpeed": {
-      "mult": 1.3
+      "mult": 1.2
     },
     "range": {
-      "mult": 1.25
-    },
-    "shotSpeed": {
-      "mult": 1.15
+      "mult": 1.1
     }
   },
   "movement": {

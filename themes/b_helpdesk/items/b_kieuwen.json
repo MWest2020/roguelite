@@ -18,7 +18,7 @@
   ],
   "stats": {
     "moveSpeed": {
-      "mult": 1.25
+      "mult": 1.15
     },
     "health": {
       "flat": 1

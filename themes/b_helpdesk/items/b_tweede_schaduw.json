@@ -18,7 +18,7 @@
   ],
   "stats": {
     "fireRate": {
-      "mult": 1.15
+      "mult": 0.92
     }
   },
   "modules": [
@@ -28,7 +28,7 @@
       "params": {
         "count": 2,
         "angle": 50,
-        "damageMult": 0.55
+        "damageMult": 0.4
       }
     }
   ],

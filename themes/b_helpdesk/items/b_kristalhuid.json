@@ -21,10 +21,7 @@
       "flat": 4
     },
     "moveSpeed": {
-      "mult": 0.88
-    },
-    "damage": {
-      "mult": 1.15
+      "mult": 0.85
     }
   },
   "movement": {

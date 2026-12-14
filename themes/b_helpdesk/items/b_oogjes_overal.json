@@ -24,7 +24,7 @@
         "count": 2,
         "countPerStack": 1,
         "angle": 30,
-        "damageMult": 0.7
+        "damageMult": 0.45
       }
     },
     {
@@ -33,7 +33,7 @@
       "params": {
         "count": 1,
         "countPerStack": 1,
-        "damageMult": 0.7
+        "damageMult": 0.45
       }
     }
   ],
@@ -41,5 +41,10 @@
   "visual": {
     "sprite": "props/icon-oogjes.png",
     "wear": "m_eyes"
+  },
+  "stats": {
+    "damage": {
+      "mult": 0.9
+    }
   }
 }
