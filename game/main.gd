@@ -526,6 +526,7 @@ func _build_nodes() -> void:
 	_touch = preload("res://game/touch_controls.gd").new()
 	_touch.pal = pal
 	_touch.font = _hud._small
+	_touch.slip_bottom_fn = _hud.slip_bottom
 	add_child(_touch)
 	# The hitbox is drawn last, on top of everything including HUD text (style guide §3 rule 1).
 	_hitbox = preload("res://game/hitbox_view.gd").new()
@@ -1209,9 +1210,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## A press on the touch options zone (the invoice slip): a touch, or the click it sends.
-static func _in_options_zone(event: InputEvent) -> bool:
+func _in_options_zone(event: InputEvent) -> bool:
 	if event is InputEventScreenTouch or (event is InputEventMouseButton and event.device == InputEvent.DEVICE_ID_EMULATION):
-		return event.pressed and TOUCH.zone_at(event.position) == "options"
+		return event.pressed and TOUCH.zone_at(event.position, _hud.slip_bottom()) == "options"
 	return false
 
 
@@ -1330,7 +1331,7 @@ func _options_input(event: InputEvent) -> void:
 			KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE, KEY_O, KEY_SPACE:
 				_set_options_open(false)
 	elif event is InputEventScreenTouch:
-		if event.pressed and (TOUCH.zone_at(event.position) == "options" or not _hud.options_panel().has_point(event.position)):
+		if event.pressed and (TOUCH.zone_at(event.position, _hud.slip_bottom()) == "options" or not _hud.options_panel().has_point(event.position)):
 			_set_options_open(false)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		# The event's own position (the game grid: the scene has no canvas transform), so an

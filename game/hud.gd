@@ -740,7 +740,7 @@ func _minimap() -> void:
 		hi = Vector2i(maxi(hi.x, f.room(id).cell.x), maxi(hi.y, f.room(id).cell.y))
 	# Right-aligned under the invoice slip, on a dark plate so it reads over the back wall.
 	var size := Vector2(hi - lo + Vector2i.ONE) * cell
-	var origin := Vector2(GameView.SIZE.x - 6 - size.x, 27) - Vector2(lo) * cell
+	var origin := Vector2(GameView.SIZE.x - 6 - size.x, _slip_height() + 6.0) - Vector2(lo) * cell
 	draw_rect(Rect2(origin + Vector2(lo) * cell - Vector2(3, 3), size + Vector2(5, 5)), Color(_c("ink"), 0.8))
 	for id in shown:
 		var r: FloorMap.Room = f.room(id)
@@ -1126,7 +1126,7 @@ func _shield(at: Vector2, up: bool) -> void:
 func _invoice() -> void:
 	var x := 361.0
 	var w := 115.0
-	var h := 21.0
+	var h := _slip_height()
 	draw_rect(Rect2(x - 1, 0, w + 2, h + 1), _c("ink"))
 	draw_rect(Rect2(x, 0, w, h), _c("paper"))
 	for k in int(w / 2):
@@ -1135,7 +1135,8 @@ func _invoice() -> void:
 	draw_rect(Rect2(x, 0, w, 1), Color(_c("paper")).darkened(0.12))
 	# v0.5 (Mark: "Ik weet nog steeds niet wat monthly usage is"): the slip shows the budget, the
 	# money of the run. While a fight runs, the room bonus shows under it, shrinking as the AI's
-	# usage eats it (fast is rich). The run's AI bill itself comes on the final bill.
+	# usage eats it (fast is rich). Under it the run's AI bill, red while it runs: the bill that
+	# grows the final boss, so it is always in sight (it left the slip in v0.5 as "monthly usage").
 	_text(_small, "UI_BUDGET_LABEL", Vector2(x + 4, 7), _c("ink"))
 	if _font == null:
 		return
@@ -1149,6 +1150,30 @@ func _invoice() -> void:
 		var cw := _font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_FONT_UI).x
 		draw_string(_font, Vector2(cx + floorf((cell - cw) / 2.0), 18), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_FONT_UI, _c("ink"))
 		cx += cell
+	if _bill_line():
+		var ticking := not sim.doors_open and not sim.player_dead and sim.enemies.alive_count() > 0
+		var ink := _c("alert") if ticking else _c("ink")
+		draw_rect(Rect2(x + 4, 20, w - 8, 1), Color(_c("paper")).darkened(0.25))
+		_text(_small, "UI_AI_BILL", Vector2(x + 4, 28), ink)
+		_say(_small, SMALL_SIZE, money(sim.invoice), Vector2(x + w - 3, 28), ink, true)
+
+
+## The slip is one line taller when the floor bills the AI's usage (the AI bill line), in play
+## only: the first screen, the options, the menu and the end-of-run card draw over the room from
+## the band down, so under them the slip keeps its one-line height (the bill shows again once
+## they close).
+func _slip_height() -> float:
+	return 31.0 if _bill_line() else 21.0
+
+
+func _bill_line() -> bool:
+	return sim != null and sim.token_rate > 0.0 and not waiting and not options_open and menu_page < 0 and not _shift_over
+
+
+## The bottom of the slip in game pixels, for the touch options zone (game/touch_controls.gd
+## zone_at; main.gd passes it at the moment of the touch).
+func slip_bottom() -> float:
+	return _slip_height() + 1.0
 
 
 ## Euros with two decimals and the locale's decimal mark (NL: comma), from the string table.

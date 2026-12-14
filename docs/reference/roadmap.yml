@@ -142,6 +142,7 @@ phases:
       - {item: "#16 previews of the redraw in frame A's proportions with a closer camera (no swap)", status: done, evidence: "https://github.com/MWest2020/roguelite/tree/main/docs/images/v0.9/redraw"}
       - {item: "Mark's playtest of v0.9 (difficulty, music per floor, the three characters)", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/61"}
       - {item: "Mark's choice on the redraw previews (#16)", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/16"}
+      - {item: "v0.9.1, the pitch build: the familiar is Snorkast again (#21, per the pitch session; Mark can revert with one word), the run's AI bill on the slip under petty cash (red while it runs, the minimap 10 px lower), no I/Y and F3 in the key hints, the touch hint whole (commas quoted in ui.csv)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.9-plan.md#v091-the-pitch-build-14-dec-2026-afternoon"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"
@@ -162,6 +163,9 @@ phases:
       - {item: "5 floors, 200 items, sets, the Deal room and meta-progression for Theme B", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#12-mijlpalen-en-acceptatiecriteria"}
       - {item: "Multiple playable characters (Mark's playtest of 4 Dec 2026: \"nu nog niet, maar later\")", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
       - {item: "A run takes 30-45 minutes and playtesters still find new items in run 5", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#12-mijlpalen-en-acceptatiecriteria"}
+      - {item: "40 or more enemies (the direction of the pitch of 14 Dec 2026, with 200 items)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.9-plan.md#planning-notes-from-the-pitch-14-dec-2026"}
+      - {item: "R'lyehian on the deep floors: eldritch characters speak in R'lyehian-style lines as the floors get deeper (Mark's mail of 14 Dec 2026)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.9-plan.md#planning-notes-from-the-pitch-14-dec-2026"}
+      - {item: "Launch in March 2027 (planning of the pitch, 14 Dec 2026)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.9-plan.md#planning-notes-from-the-pitch-14-dec-2026"}
   - id: m4
     name: "M4: Theme Pack A (Druppel)"
     summary: "the water drop in the desert on the same Core, with no Core changes except generic extensions"
