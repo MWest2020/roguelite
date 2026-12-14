@@ -14,26 +14,16 @@
     "mutation",
     "set:mutation",
     "projectile",
-    "multishot"
+    "backshot"
   ],
   "modules": [
-    {
-      "hook": "onFire",
-      "module": "extra_shots",
-      "params": {
-        "count": 2,
-        "countPerStack": 1,
-        "angle": 30,
-        "damageMult": 0.45
-      }
-    },
     {
       "hook": "onFire",
       "module": "backshot",
       "params": {
         "count": 1,
         "countPerStack": 1,
-        "damageMult": 0.45
+        "damageMult": 0.5
       }
     }
   ],
@@ -44,7 +34,7 @@
   },
   "stats": {
     "damage": {
-      "mult": 0.9
+      "mult": 0.95
     }
   }
 }

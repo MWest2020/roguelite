@@ -2223,7 +2223,8 @@ func _update_enemies() -> void:
 				enemies.shot_cd[slot] -= DT
 				if enemies.shot_cd[slot] <= 0.0:
 					# v0.10 a melee move (`reach`) waits, ready, until the player is that close.
-					if is_move and dist > float(shot.get("reach", 1.0e9)):
+					# v0.10: and a gap closer (`min_reach`) waits until the player is that far away.
+					if is_move and (dist > float(shot.get("reach", 1.0e9)) or dist < float(shot.get("min_reach", 0.0))):
 						enemies.shot_cd[slot] = 0.0
 						continue
 					enemies.shot_cd[slot] += float(shot.get("interval", 2.0)) / fire_rate_mult
@@ -2248,7 +2249,8 @@ func _update_enemies() -> void:
 ##   dash: rushes at `speed` units/s for `time` s along the line it showed; the first 40 % of the
 ##     windup it still turns to follow the player, then the line is fixed. `count` dashes in a row
 ##     (each later windup 60 % as long). A wall ends a dash and dazes it `dazed` s; after the last
-##     dash it stands `recover` s (the moment to hit back).
+##     dash it stands `recover` s (the moment to hit back). With `min_reach` it only dashes at a
+##     player at least that far away: a gap closer, it keeps walking at you up close.
 ##   slam: a melee blast of `radius` units around it at the end of the windup (`damage` half-hearts,
 ##     default 1) and, with `shots`, a ring of that many shots; it waits (ready) until the player is
 ##     within `reach`. Then `recover` s still.

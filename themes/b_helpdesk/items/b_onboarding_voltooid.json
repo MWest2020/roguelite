@@ -15,22 +15,13 @@
   ],
   "stats": {
     "damage": {
-      "mult": 1.15
+      "mult": 1.1
     },
     "health": {
       "flat": 2
     }
   },
   "modules": [
-    {
-      "hook": "onHit",
-      "module": "chain",
-      "params": {
-        "count": 1,
-        "range": 120,
-        "damageMult": 0.35
-      }
-    },
     {
       "hook": "onHit",
       "module": "status",

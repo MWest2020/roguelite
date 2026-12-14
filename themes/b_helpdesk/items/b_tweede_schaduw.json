@@ -28,7 +28,7 @@
       "params": {
         "count": 2,
         "angle": 50,
-        "damageMult": 0.4
+        "damageMult": 0.3
       }
     }
   ],

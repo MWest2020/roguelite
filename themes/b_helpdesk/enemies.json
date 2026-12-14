@@ -451,9 +451,10 @@
    "windup": 0.75,
    "speed": 430,
    "time": 0.38,
-   "recover": 0.45,
+   "recover": 0.3,
    "dazed": 0.7,
-   "from_floor": 2
+   "from_floor": 2,
+   "min_reach": 120
   },
   "hr_slam": {
    "_doc": "De Dame van HR: the mandatory meeting lands on everyone within reach, and its forms fly out",
@@ -466,7 +467,7 @@
    "shots": 8,
    "shot_speed": 85,
    "shape": "diamond",
-   "recover": 0.5,
+   "recover": 0.4,
    "from_floor": 2
   },
   "kater_bounce": {
@@ -477,7 +478,7 @@
    "windup": 0.8,
    "speed": 250,
    "time": 2.6,
-   "recover": 0.6,
+   "recover": 0.4,
    "from_floor": 2
   },
   "ambitie_dash": {
@@ -489,9 +490,10 @@
    "speed": 470,
    "time": 0.32,
    "count": 3,
-   "recover": 0.6,
+   "recover": 0.3,
    "dazed": 0.6,
-   "from_floor": 2
+   "from_floor": 2,
+   "min_reach": 120
   },
   "klant_slam": {
    "_doc": "Karen: stamps her foot, complaints in a ring",
@@ -504,7 +506,7 @@
    "shots": 10,
    "shot_speed": 90,
    "shape": "card",
-   "recover": 0.5,
+   "recover": 0.4,
    "from_floor": 2
   },
   "printer_bounce": {
@@ -515,7 +517,7 @@
    "windup": 0.9,
    "speed": 220,
    "time": 3.0,
-   "recover": 0.7,
+   "recover": 0.4,
    "from_floor": 2
   },
   "ceo_dash": {
@@ -527,8 +529,9 @@
    "speed": 450,
    "time": 0.4,
    "count": 2,
-   "recover": 0.5,
-   "from_floor": 2
+   "recover": 0.3,
+   "from_floor": 2,
+   "min_reach": 120
   },
   "cfo_slam": {
    "_doc": "De CFO: the budget cut lands, coins in a ring",
@@ -541,7 +544,7 @@
    "shots": 12,
    "shot_speed": 88,
    "shape": "card",
-   "recover": 0.55,
+   "recover": 0.4,
    "from_floor": 2
   },
   "cto_bounce": {
@@ -552,7 +555,7 @@
    "windup": 0.8,
    "speed": 300,
    "time": 2.4,
-   "recover": 0.6,
+   "recover": 0.4,
    "from_floor": 2
   },
   "cthulhu_slam": {
@@ -566,7 +569,7 @@
    "shots": 16,
    "shot_speed": 80,
    "shape": "circle",
-   "recover": 0.6,
+   "recover": 0.4,
    "below": 0.7,
    "from_floor": 2
   },
@@ -579,9 +582,10 @@
    "speed": 420,
    "time": 0.42,
    "count": 2,
-   "recover": 0.7,
+   "recover": 0.3,
    "below": 0.35,
-   "from_floor": 2
+   "from_floor": 2,
+   "min_reach": 120
   },
   "meeting_slam": {
    "_doc": "De Eeuwige Vergadering: the gavel of the eternal meeting",
@@ -594,7 +598,7 @@
    "shots": 14,
    "shot_speed": 80,
    "shape": "circle",
-   "recover": 0.6,
+   "recover": 0.4,
    "from_floor": 2
   },
   "deepsea_lunge": {
@@ -606,8 +610,9 @@
    "speed": 500,
    "time": 0.35,
    "count": 2,
-   "recover": 0.6,
-   "from_floor": 2
+   "recover": 0.3,
+   "from_floor": 2,
+   "min_reach": 120
   },
   "deadline_bounce": {
    "_doc": "De Deadline: the clock hand sweeps the room",
@@ -617,7 +622,7 @@
    "windup": 0.8,
    "speed": 320,
    "time": 2.2,
-   "recover": 0.6,
+   "recover": 0.4,
    "from_floor": 2
   },
   "bait_fan": {
@@ -669,9 +674,10 @@
    "speed": 460,
    "time": 0.36,
    "count": 2,
-   "recover": 0.5,
+   "recover": 0.3,
    "dazed": 0.7,
-   "from_floor": 2
+   "from_floor": 2,
+   "min_reach": 120
   },
   "repost_ring": {
    "_doc": "De Chief Purpose Officer after 1 July (below half): the values statement reposted, a ring of eighteen",
@@ -694,7 +700,7 @@
    "shots": 10,
    "shot_speed": 90,
    "shape": "diamond",
-   "recover": 0.5,
+   "recover": 0.4,
    "below": 0.5,
    "from_floor": 2
   },
@@ -706,7 +712,7 @@
    "windup": 0.8,
    "speed": 290,
    "time": 2.4,
-   "recover": 0.6,
+   "recover": 0.4,
    "below": 0.5,
    "from_floor": 2
   }
@@ -1674,5 +1680,5 @@
    }
   }
  ],
- "_doc_v10": "v0.10 (Mark's mail of 14 Dec 2026: 'bosse more difficult please, mele attack paterns, bouncing, dashes.... visueal ques to avoid'; 'Floor 4 social media/ influences should not have the manager bosses ... can't be giant printer'): attack kinds dash, slam and bounce are the bosses' moves (CoreSim.MOVE_KINDS: a windup the game draws as a telegraph, then the move; fields windup, speed, time, count, radius, reach, shots, shot_speed, recover, dazed, from_floor). Only the floor's own boss runs them and only from floor `from_floor` (2: floor 1 stays as it was). Floor 4 (Marketing & Socials) gets its own colleagues and boss: De Engagementboer, De Merkambassadeur (a 'protester' the company pays), De Ringlamp and the boss De Chief Purpose Officer, whose rainbow phase ends on 1 July (game only: `phase_sprite` {below, sprite} swaps the sprite under that share of the hit points). They stand after De Zwam so every older type index (and the seed goldens) stays."
+ "_doc_v10": "v0.10 (Mark's mail of 14 Dec 2026: 'bosse more difficult please, mele attack paterns, bouncing, dashes.... visueal ques to avoid'; 'Floor 4 social media/ influences should not have the manager bosses ... can't be giant printer'): attack kinds dash, slam and bounce are the bosses' moves (CoreSim.MOVE_KINDS: a windup the game draws as a telegraph, then the move; fields windup, speed, time, count, radius, reach, min_reach, shots, shot_speed, recover, dazed, from_floor). Only the floor's own boss runs them and only from floor `from_floor` (2: floor 1 stays as it was). Floor 4 (Marketing & Socials) gets its own colleagues and boss: De Engagementboer, De Merkambassadeur (a 'protester' the company pays), De Ringlamp and the boss De Chief Purpose Officer, whose rainbow phase ends on 1 July (game only: `phase_sprite` {below, sprite} swaps the sprite under that share of the hit points). They stand after De Zwam so every older type index (and the seed goldens) stays."
 }

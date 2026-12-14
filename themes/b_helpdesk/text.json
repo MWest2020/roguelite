@@ -2969,7 +2969,7 @@
 
     "ITEM_B_DERDE_OOG_NAME": {"nl": "Derde Oog", "en": "Third Eye"},
 
-    "ITEM_B_DERDE_OOG_FLAVOR": {"nl": "Ziet alles, ook de agenda van volgende week. Schoten zoeken zelf hun doel en komen verder.", "en": "Sees everything, next week's calendar included. Shots seek their own target and fly further."},
+    "ITEM_B_DERDE_OOG_FLAVOR": {"nl": "Ziet alles, ook de agenda van volgende week. Schoten gaan door een collega heen en komen verder.", "en": "Sees everything, next week's calendar included. Shots go through a colleague and fly further."},
 
     "ITEM_B_DERDE_OOG_PICKUP": {"nl": "Je voorhoofd gaat open. Het eerste wat je ziet is ticket #4417.", "en": "Your forehead opens. The first thing you see is ticket #4417."},
 
@@ -2981,7 +2981,7 @@
 
     "ITEM_B_OOGJES_OVERAL_NAME": {"nl": "Oogjes Overal", "en": "Eyes Everywhere"},
 
-    "ITEM_B_OOGJES_OVERAL_FLAVOR": {"nl": "Elf ogen, nul blinde vlekken. Je schiet ook schuin en achter je.", "en": "Eleven eyes, no blind spots. You also fire sideways and behind you."},
+    "ITEM_B_OOGJES_OVERAL_FLAVOR": {"nl": "Elf ogen, nul blinde vlekken. Je schiet ook achter je.", "en": "Eleven eyes, no blind spots. You also fire behind you."},
 
     "ITEM_B_OOGJES_OVERAL_PICKUP": {"nl": "Je mouw knippert naar je. Je knippert terug.", "en": "Your sleeve blinks at you. You blink back."},
 
@@ -3011,7 +3011,7 @@
 
     "ITEM_B_ONBOARDING_VOLTOOID_NAME": {"nl": "ONBOARDING VOLTOOID", "en": "ONBOARDING COMPLETE"},
 
-    "ITEM_B_ONBOARDING_VOLTOOID_FLAVOR": {"nl": "Drie mutaties, één nieuwe collega: jij. Harder, taaier, en je treffers springen over.", "en": "Three mutations, one new colleague: you. Harder, tougher, and your hits jump to the next one."},
+    "ITEM_B_ONBOARDING_VOLTOOID_FLAVOR": {"nl": "Drie mutaties, één nieuwe collega: jij. Harder, taaier, en wat je raakt raakt besmet.", "en": "Three mutations, one new colleague: you. Harder, tougher, and what you hit gets infected."},
 
     "ITEM_B_ONBOARDING_VOLTOOID_PICKUP": {"nl": "Je badge opent nu elke deur. Ook de deuren die er niet zijn.", "en": "Your badge now opens every door. Even the ones that aren't there."},
 

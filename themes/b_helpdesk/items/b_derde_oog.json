@@ -14,7 +14,7 @@
     "mutation",
     "set:mutation",
     "projectile",
-    "homing"
+    "pierce"
   ],
   "stats": {
     "range": {
@@ -26,12 +26,11 @@
   },
   "modules": [
     {
-      "hook": "onFlight",
-      "module": "homing",
+      "hook": "onHit",
+      "module": "pierce",
       "params": {
-        "turnRate": 160,
-        "turnRatePerStack": 80,
-        "radius": 180
+        "count": 1,
+        "countPerStack": 1
       }
     }
   ],
