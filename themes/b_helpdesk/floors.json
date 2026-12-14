@@ -438,7 +438,16 @@
      0.5,
      true
     ]
-   ]
+   ],
+   "spawners": {
+    "chance": 0.35,
+    "count": [
+     1,
+     1
+    ],
+    "keep": 0.6,
+    "type": "de_zwam"
+   }
   },
   {
    "id": "service",
@@ -548,6 +557,15 @@
       "speed": 1.3
      }
     ]
+   },
+   "spawners": {
+    "chance": 0.4,
+    "count": [
+     1,
+     2
+    ],
+    "keep": 0.6,
+    "type": "de_zwam"
    }
   },
   {
@@ -650,6 +668,15 @@
       "wave": 1.3
      }
     ]
+   },
+   "spawners": {
+    "chance": 0.4,
+    "count": [
+     1,
+     2
+    ],
+    "keep": 0.6,
+    "type": "de_zwam"
    }
   },
   {
@@ -748,6 +775,15 @@
       "speed": 1.2
      }
     ]
+   },
+   "spawners": {
+    "chance": 0.45,
+    "count": [
+     1,
+     2
+    ],
+    "keep": 0.6,
+    "type": "de_zwam"
    }
   },
   {
@@ -841,6 +877,15 @@
       "wave": 1.6
      }
     ]
+   },
+   "spawners": {
+    "chance": 0.45,
+    "count": [
+     1,
+     2
+    ],
+    "keep": 0.6,
+    "type": "de_zwam"
    }
   },
   {
@@ -944,6 +989,15 @@
       "wave": 1.5
      }
     ]
+   },
+   "spawners": {
+    "chance": 0.4,
+    "count": [
+     1,
+     2
+    ],
+    "keep": 0.6,
+    "type": "de_zwam"
    }
   },
   {
@@ -1048,6 +1102,15 @@
       "alarm": true
      }
     ]
+   },
+   "spawners": {
+    "chance": 0.4,
+    "count": [
+     1,
+     2
+    ],
+    "keep": 0.6,
+    "type": "de_zwam"
    }
   },
   {
@@ -1165,6 +1228,15 @@
       "speed": 1.3
      }
     ]
+   },
+   "spawners": {
+    "chance": 0.45,
+    "count": [
+     1,
+     2
+    ],
+    "keep": 0.6,
+    "type": "de_zwam"
    }
   },
   {
@@ -1278,6 +1350,15 @@
       "wave": 1.5
      }
     ]
+   },
+   "spawners": {
+    "chance": 0.45,
+    "count": [
+     1,
+     2
+    ],
+    "keep": 0.6,
+    "type": "de_zwam"
    }
   },
   {
@@ -1377,6 +1458,15 @@
       "wave": 1.25
      }
     ]
+   },
+   "spawners": {
+    "chance": 0.45,
+    "count": [
+     1,
+     2
+    ],
+    "keep": 0.6,
+    "type": "de_zwam"
    }
   },
   {
@@ -1497,6 +1587,15 @@
       "wave": 1.3
      }
     ]
+   },
+   "spawners": {
+    "chance": 0.45,
+    "count": [
+     1,
+     2
+    ],
+    "keep": 0.6,
+    "type": "de_zwam"
    }
   }
  ],
@@ -1525,5 +1624,6 @@
    "note": "browser"
   }
  ],
- "_doc_v07": "v0.7 (Mark's playtest of v0.6: 'Floors moeten meer leven'): extra_notes gains a poster per floor (POSTER_<BAND>_n); Marketing & Socials hangs the half-repainted rainbow logo (NOTE_RAINBOW_n); a band's `events` give a normal room on its first visit, with `chance`, one event from `list` (CoreSim.room_event: speed, wave, alarm, budget; its card is EVENT_<ID>_NAME and _SUB). The Helpdesk has none: floor 1 stays as it was."
+ "_doc_v07": "v0.7 (Mark's playtest of v0.6: 'Floors moeten meer leven'): extra_notes gains a poster per floor (POSTER_<BAND>_n); Marketing & Socials hangs the half-repainted rainbow logo (NOTE_RAINBOW_n); a band's `events` give a normal room on its first visit, with `chance`, one event from `list` (CoreSim.room_event: speed, wave, alarm, budget; its card is EVENT_<ID>_NAME and _SUB). The Helpdesk has none: floor 1 stays as it was.",
+ "_doc_v09": "v0.9 (Mark's playtest, 14 Dec 2026, #61: 'Moet nog moeilijker, kamers vaak minder enemies, meer champignons die enemies spawnen vanaf floor 4'): a band's `spawners` {chance, count [min, max], keep, type} turn that share of its ordinary normal rooms into thinner rooms (the wave keeps `keep` of its colleagues) with `count` spawners (De Zwam) that call the floor's colleagues until they are freed (FloorMap._draw_spawners). From floor 4 (Marketing) on; floors 1-3 have none and generate as before."
 }

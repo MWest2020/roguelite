@@ -90,6 +90,16 @@ var _toast_time := 0.0
 var _hint_time := 6.0
 ## True until the player starts the run: the controls hint stays up with the start prompt.
 var waiting := false
+## v0.9 (#51): the chosen character (main.gd) and where each name stands on the first screen.
+var character := 0
+var _char_rects: Array[Rect2] = []
+## v0.9 (#40) the end-of-run choice card; (#69) HR's two-beat card and its clock.
+var _shift_over := false
+var _hr_setup := ""
+var _hr_punch := ""
+var _hr_time := 0.0
+const HR_CARD_TIME := 6.0
+const HR_PUNCH_AT := 1.6
 ## The control preset (main.gd SCHEMES): picks the hint line and the marked menu line.
 var scheme := "mouse"
 ## The options menu (main.gd) is open: drawn over the room, the game waits.
@@ -176,6 +186,7 @@ func reset_run() -> void:
 	_lore_time = 0.0
 	_say_time = 0.0
 	_intro_time = 0.0
+	_hr_time = 0.0
 	_barks.clear()
 	_free_bubbles.clear()
 	_reply = []
@@ -257,6 +268,52 @@ func hide_lore() -> void:
 ## v0.8: a boss's signature line in a bubble over it, as the fight starts.
 func taunt(type: int, text: String) -> void:
 	_taunts.append([type, text, 4.5])
+
+
+## v0.9 (#69): a two-beat HR joke as a memo card: the setup at once, the punch a beat later.
+func hr_card(setup: String, punch: String) -> void:
+	_hr_setup = setup
+	_hr_punch = punch
+	_hr_time = HR_CARD_TIME
+	queue_redraw()
+
+
+## v0.9 (#40): the end-of-run card (Overwerk or home) on or off.
+func shift_over(on: bool) -> void:
+	_shift_over = on
+	queue_redraw()
+
+
+func _hr_card() -> void:
+	var w := 300.0
+	var box := Rect2(floorf((GameView.SIZE.x - w) / 2.0), BAND + 30.0, w, 46.0)
+	draw_rect(box.grow(1.0), _c("ink"))
+	draw_rect(box, _c("paper"))
+	draw_rect(Rect2(box.position.x, box.position.y, 26.0, box.size.y), _c("alert"))
+	_say(_small, SMALL_SIZE, "HR", Vector2(box.position.x + 6.0, box.position.y + 26.0), _c("paper"))
+	var x := box.position.x + 34.0
+	var lines := _wrap_words(_small, SMALL_SIZE, _hr_setup, w - 42.0)
+	var y := box.position.y + 12.0
+	for l in lines:
+		_say(_small, SMALL_SIZE, l, Vector2(x, y), _c("ink"))
+		y += 9.0
+	if HR_CARD_TIME - _hr_time >= HR_PUNCH_AT:
+		for l in _wrap_words(_small, SMALL_SIZE, _hr_punch, w - 42.0):
+			_say(_small, SMALL_SIZE, l, Vector2(x, y + 3.0), _c("alert"))
+			y += 9.0
+
+
+func _shift_card() -> void:
+	var w := 300.0
+	var box := Rect2(floorf((GameView.SIZE.x - w) / 2.0), floorf(GameView.SIZE.y / 2.0 - 36.0), w, 72.0)
+	draw_rect(Rect2(0, BAND, GameView.SIZE.x, GameView.SIZE.y - BAND), Color(_c("ink"), 0.55))
+	draw_rect(box.grow(1.0), _c("ink"))
+	draw_rect(box, _c("night"))
+	draw_rect(box, _c("slate"), false, 1.0)
+	_say_centred(_font, FONT_SIZE, tr("UI_SHIFT_OVER"), box.position.y + 20.0, _c("player"))
+	_say_centred(_small, SMALL_SIZE, tr("UI_OVERTIME_UNLOCKED"), box.position.y + 34.0, _c("uptime-on"))
+	_say_centred(_small, SMALL_SIZE, tr("UI_SHIFT_OVERTIME_TOUCH" if touch_on else "UI_SHIFT_OVERTIME"), box.position.y + 50.0, _c("paper"))
+	_say_centred(_small, SMALL_SIZE, tr("UI_SHIFT_HOME_TOUCH" if touch_on else "UI_SHIFT_HOME"), box.position.y + 62.0, _c("desk"))
 
 
 func boss_intro(boss_name: String, line: String) -> void:
@@ -386,6 +443,7 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		_lore_time -= dt
 		_say_time -= dt
 		_intro_time -= dt
+		_hr_time -= dt
 		for t in _taunts:
 			t[2] -= dt
 		_taunts = _taunts.filter(func(t): return t[2] > 0.0)
@@ -469,6 +527,11 @@ func _draw() -> void:
 	if waiting:
 		_intro()
 		return
+	if _shift_over:
+		_shift_card()
+		return
+	if _hr_time > 0.0 and not _hr_setup.is_empty():
+		_hr_card()
 	if _toast_time > 0.0 and not _toast_text.is_empty():
 		_plated(_font, FONT_SIZE, _toast_text, 66.0)
 	if _hint_time > 0.0:
@@ -869,16 +932,46 @@ func _intro() -> void:
 		key_w = maxf(key_w, _small.get_string_size(r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x)
 	# v0.5: one line on the budget under the controls (what the slip top right means).
 	var money: PackedStringArray = _wrap_words(_small, SMALL_SIZE, tr("UI_BUDGET_EXPLAIN"), w) if pack != null and pack.string_keys.has("UI_BUDGET_EXPLAIN") else PackedStringArray()
+	# v0.9 (#60): the game's name on top; (#51) the characters to choose from, under the lore.
+	var title := tr("THEME_NAME") if pack != null and pack.string_keys.has("THEME_NAME") else ""
+	var chars: Array = pack.meta.get("characters", {}).get("list", []) if pack != null else []
+	var desc: PackedStringArray = PackedStringArray()
+	if not chars.is_empty():
+		desc = _wrap_words(_small, SMALL_SIZE, tr(str(chars[clampi(character, 0, chars.size() - 1)].get("desc", ""))), w)
+	var char_h := 12.0 + 12.0 + desc.size() * 9.0 + 12.0 if not chars.is_empty() else 0.0
 	# The panel grows with its text and sits in the middle of the room.
-	var h := 15.0 + lore.size() * 12.0 + 22.0 + rows.size() * 10.0 + 24.0 + (money.size() * 9.0 + 4.0 if not money.is_empty() else 0.0)
+	var h := (16.0 if not title.is_empty() else 0.0) + 15.0 + lore.size() * 12.0 + char_h + 22.0 + rows.size() * 10.0 + 24.0 + (money.size() * 9.0 + 4.0 if not money.is_empty() else 0.0)
 	var box := Rect2(floorf((GameView.SIZE.x - INTRO_WIDTH) / 2.0), floorf(BAND + (GameView.SIZE.y - BAND - h) / 2.0), INTRO_WIDTH, h)
 	draw_rect(box.grow(1.0), _c("ink"))
 	draw_rect(box, Color(_c("night"), 0.94))
 	draw_rect(box, _c("slate"), false, 1.0)
 	var x := box.position.x + 10.0
 	var y := box.position.y + 15.0
+	if not title.is_empty():
+		_say_centred(_font, SMALL_FONT_UI, title, y, _c("player"))
+		y += 16.0
 	for l in lore:
 		_say(_font, SMALL_FONT_UI, l[0], Vector2(x, y), _c("player") if l[1] else _c("paper"))
+		y += 12.0
+	_char_rects.clear()
+	if not chars.is_empty():
+		draw_rect(Rect2(x, y - 3.0, w, 1), _c("slate"))
+		y += 10.0
+		_say(_small, SMALL_SIZE, tr("UI_CHARACTER"), Vector2(x, y), _c("wall"))
+		y += 12.0
+		var cell := w / chars.size()
+		for k in chars.size():
+			var on := k == character
+			var label := "%s %d %s" % [">" if on else " ", k + 1, tr(str(chars[k].get("name", "")))]
+			var at := Vector2(x + k * cell, y)
+			_say(_small, SMALL_SIZE, label, at, _c("player") if on else _c("desk"))
+			# Generous tap targets: the whole cell, a line above and below the name.
+			_char_rects.append(Rect2(at.x, at.y - 12.0, cell, 18.0))
+		y += 12.0
+		for line in desc:
+			_say(_small, SMALL_SIZE, line, Vector2(x, y), _c("paper"))
+			y += 9.0
+		_say(_small, SMALL_SIZE, tr("UI_CHARACTER_TOUCH" if touch_on else "UI_CHARACTER_KEYS"), Vector2(x, y + 1.0), _c("slate"))
 		y += 12.0
 	draw_rect(Rect2(x, y - 3.0, w, 1), _c("slate"))
 	y += 10.0
@@ -894,6 +987,16 @@ func _intro() -> void:
 			_say(_small, SMALL_SIZE, line, Vector2(x, y), _c("uptime-on"))
 			y += 9.0
 	_say_centred(_font, FONT_SIZE, tr("UI_START_TOUCH" if touch_on else "UI_START"), box.end.y - 6.0, _c("player"))
+
+
+## v0.9 (#51): the character whose name is at `p` on the first screen, or -1.
+func character_at(p: Vector2) -> int:
+	if not waiting:
+		return -1
+	for k in _char_rects.size():
+		if _char_rects[k].has_point(p):
+			return k
+	return -1
 
 
 ## The first screen's control rows for `device` (a preset of main.gd SCHEMES, or "touch"):

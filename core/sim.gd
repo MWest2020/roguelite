@@ -214,6 +214,10 @@ var ev_auras: Array = []
 var ev_blocked := 0
 var ev_card_boss := false
 var _floor_queued := false
+## v0.9 (#40): on this floor (an index; -1: never) the lift out waits for the game: walking onto it
+## sets ev_exit_held instead of starting the next floor (the end of the run, then Overwerk by choice).
+var exit_hold := -1
+var ev_exit_held := false
 
 ## v0.3 floor bands (floor_cfg "floors", a cycle; Mark's playtest: "broken after 5 floors"): the
 ## band of the current floor and the difficulty scaling of floor_cfg "scale" for it. After the last
@@ -312,6 +316,8 @@ var xp := 0
 var xp_next := 0
 var perks: Array[ItemDef] = []
 var _start_item: ItemDef = null
+## v0.9 playable characters (config "character_stats"): the character's stats as a hidden item.
+var _char_item: ItemDef = null
 ## Perk ids gained this tick (the game announces them), the note read this tick ([kind, text] or
 ## empty) and the final band's boss freed this tick.
 var ev_level_up: Array = []
@@ -430,6 +436,9 @@ func _init(config: Dictionary) -> void:
 	if not level_cfg.is_empty():
 		_start_item = ItemDef.from_dict({"id": "level_start", "stats": level_cfg.get("start", {})})
 		xp_next = _xp_for(1)
+	var char_stats: Dictionary = config.get("character_stats", {})
+	if not char_stats.is_empty():
+		_char_item = ItemDef.from_dict({"id": "character", "stats": char_stats})
 	set_items(_with_perks(held))
 	for it in items:
 		if not it.active.is_empty():
@@ -643,7 +652,7 @@ func _apply_band(index: int, cfg: Dictionary) -> void:
 			# seconden klaar"), the growth per floor brings the waves back up.
 			grown.append(maxi(mini(mini(int(size) + int(sc.get("wave_base", 0)) + int(float(sc["wave"]) * index), int(sc.get("wave_cap", 40))) + int(sc.get("cycle_wave", 0)) * quarter, WAVE_MAX), 1))
 		cfg["wave_sizes"] = grown
-	for key in ["types", "boss_types", "boss_count", "screens", "notes", "quirk"]:
+	for key in ["types", "boss_types", "boss_count", "screens", "notes", "quirk", "spawners"]:
 		if band.has(key):
 			cfg[key] = band[key]
 	# v0.5 band quirks (floors.json `quirk`): the enemies' speed, more or fewer computers.
@@ -868,9 +877,15 @@ func give_item(it: ItemDef) -> void:
 
 ## The carried items plus the level start item and the perks (v0.3), for the build.
 func _with_perks(items: Array[ItemDef]) -> Array[ItemDef]:
-	if _start_item == null:
+	if _start_item == null and _char_item == null:
 		return items
-	var out: Array[ItemDef] = [_start_item]
+	var out: Array[ItemDef] = []
+	if _start_item != null:
+		out.append(_start_item)
+	# v0.9: the character's own stats, right after the level start (a character is not an item
+	# the player carries: it never shows, never counts as a weapon).
+	if _char_item != null:
+		out.append(_char_item)
 	out.append_array(items)
 	out.append_array(perks)
 	return out
@@ -1219,6 +1234,9 @@ func _update_pickups(use: bool) -> void:
 				var g: int = p.group
 				pickups = pickups.filter(func(o): return o.kind != "pedestal" or o.group != g)
 			"exit":
+				if floor_index == exit_hold:
+					ev_exit_held = true
+					continue
 				_floor_queued = true
 			"coin":
 				earn(int(economy().get("coin", 2)), p.pos, "coin")
@@ -1553,6 +1571,7 @@ func _spawn_wave(w: int) -> void:
 ## read a terminal, open a chest; it acts on the press).
 func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) -> void:
 	tick += 1
+	ev_exit_held = false
 	ev_defeated.clear()
 	ev_explosions.clear()
 	ev_pickups.clear()
@@ -2175,8 +2194,13 @@ func _separate_enemies() -> void:
 			if not _rivals.is_empty() and _rivals.has(enemies.type[a] * 1024 + enemies.type[b]) and _may_infight(a) and _may_infight(b):
 				push += n * INFIGHT_PUSH
 				_infight(a, b)
-			enemies.pos[a] = room.resolve_circle(enemies.pos[a] - push, enemies.radius[a], false)
-			enemies.pos[b] = room.resolve_circle(enemies.pos[b] + push, enemies.radius[b], false)
+			# v0.9: a body that never walks (a spawner, speed 0) stays put; the other takes the push.
+			var still_a: bool = enemies.speed[a] <= 0.0
+			var still_b: bool = enemies.speed[b] <= 0.0
+			if not still_a:
+				enemies.pos[a] = room.resolve_circle(enemies.pos[a] - push * (2.0 if still_b else 1.0), enemies.radius[a], false)
+			if not still_b:
+				enemies.pos[b] = room.resolve_circle(enemies.pos[b] + push * (2.0 if still_a else 1.0), enemies.radius[b], false)
 
 
 func _may_infight(e: int) -> bool:
@@ -2198,6 +2222,9 @@ func _summon(e: int, at: Dictionary) -> void:
 	var t := int(at.get("type", -1))
 	# v0.3: `types` (a list of type indices) summons one of them per call (combat stream).
 	var types: Array = at.get("types", [])
+	# v0.9 spawners: `band: true` calls the ordinary colleagues of the floor (the band's types).
+	if at.get("band", false) and types.is_empty():
+		types = band.get("types", [])
 	if not types.is_empty():
 		t = int(types[rng.combat.randi_range(0, types.size() - 1)])
 	if t < 0 or t >= enemy_defs.size():

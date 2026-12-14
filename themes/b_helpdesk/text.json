@@ -439,6 +439,23 @@
         {"nl": "Jullie laptops hebben mijn radiator gesloopt.", "en": "Your laptops cooked my hallway radiator.", "antwoord": {"nl": "Niet te reproduceren. Gesloten: werkt zoals bedoeld.", "en": "Can't reproduce. Closed: works as intended."}},
         {"nl": "Er loopt een netwerkkabel door mijn waterleiding.", "en": "There's a network cable in my water pipe.", "antwoord": {"nl": "Laagste latency van het pand. Beetje vochtig.", "en": "Lowest latency in the building. Slightly damp."}}
       ]
+    },
+
+    "De Zwam (de_zwam)": {
+      "ENEMY_DE_ZWAM": {"nl": "De Zwam", "en": "The Fungus"},
+      "BESTIARY_DE_ZWAM": {"nl": "Groeit uit een vloerdoos, gloeit turquoise en roept collega's op zoals een agenda uitnodigingen verstuurt. Loopt niet weg. Hoeft ook niet. Eerst plukken, dan pas praten.", "en": "Grows out of a floor socket, glows teal and calls colleagues the way a calendar sends invites. Doesn't walk. Doesn't need to. Pick it first, talk later."},
+      "BARK_DE_ZWAM": [
+        {"nl": "Ik groei in de kabelgoot. Net als de facturen.", "en": "I grow in the cable tray. Like the invoices."},
+        {"nl": "Ik ben geen schimmel. Ik ben een netwerk.", "en": "I'm not mould. I'm a network."},
+        {"nl": "Elke collega is een uitloper. Jij straks ook.", "en": "Every colleague is an offshoot. Soon you too."},
+        {"nl": "Gekweekt op koffieprut en ongelezen mail.", "en": "Grown on coffee grounds and unread mail."},
+        {"nl": "Facilitair zegt: ik hoor bij de vloer.", "en": "Facilities says I came with the floor."},
+        {"nl": "Ik zit al in het plafond. En in je agenda.", "en": "I'm in the ceiling already. And your calendar."},
+        {"nl": "Wifi-bereik: uitstekend. Dankzij mij.", "en": "Wi-fi coverage: excellent. Thanks to me."},
+        {"nl": "Eén spore per vergadering. Ik zit vol.", "en": "One spore per meeting. I'm fully booked."},
+        {"nl": "Niet plukken. Ik sta op de inventarislijst.", "en": "Don't pick me. I'm on the asset register."},
+        {"nl": "Ik onboard ze zelf. Sneller dan HR.", "en": "I onboard them myself. Faster than HR."}
+      ]
     }
   },
 
@@ -489,10 +506,10 @@
       ]
     },
 
-    "De Muffe Kater (boss_kater)": {
-      "ENEMY_BOSS_KATER": {"nl": "De Muffe Kater", "en": "The Musty Tomcat"},
+    "Smelly Cat (boss_kater)": {
+      "ENEMY_BOSS_KATER": {"nl": "Smelly Cat", "en": "Smelly Cat"},
       "BESTIARY_BOSS_KATER": {"nl": "Senior developer. Woonde al lang vóór het oortje in een muf kattenpak onder zijn bureau; niemand merkte verschil. Blaast naar frisse lucht. Bewaakt code die alleen hij kan lezen.", "en": "Senior developer. Moved under his desk in a cat suit long before the earpiece; nobody noticed the difference. Hisses at fresh air. Guards code only he can read."},
-      "BOSS_INTRO_BOSS_KATER": {"nl": "DE MUFFE KATER — 'Sinds 2021 Niet Uitgelogd'", "en": "THE MUSTY TOMCAT — 'I Haven't Logged Off Since 2021'"},
+      "BOSS_INTRO_BOSS_KATER": {"nl": "SMELLY CAT — 'Sinds 2021 Niet Uitgelogd'", "en": "SMELLY CAT — 'I Haven't Logged Off Since 2021'"},
       "BOSS_HINT_BOSS_KATER": [
         {"nl": "Het ruikt naar oude koffie en een kattenpak, laatst gewassen in 2016.", "en": "Smells of old coffee and a cat suit last washed in 2016."},
         {"nl": "Iemand is al sinds vorig najaar ingeklokt en verliest grijze pluis.", "en": "Someone has been clocked in since last autumn and sheds grey fur."},
@@ -1029,6 +1046,30 @@
     },
 
     "HR-afdeling (hr)": {
+      "HRCARD_SETUP": [
+        {"nl": "UW KLACHT IS ONTVANGEN.", "en": "YOUR COMPLAINT HAS BEEN RECEIVED."},
+        {"nl": "VERTROUWENSPERSOON: ALLES BLIJFT TUSSEN ONS.", "en": "CONFIDENTIAL ADVISER: THIS STAYS BETWEEN US."},
+        {"nl": "BURN-OUT GEREGISTREERD.", "en": "BURNOUT LOGGED."},
+        {"nl": "WIJ ZIJN ÉÉN GROTE FAMILIE.", "en": "WE ARE ONE BIG FAMILY."},
+        {"nl": "ONDERZOEK KERSTBORREL 2019: AFGEROND.", "en": "INVESTIGATION, XMAS PARTY 2019: CLOSED."},
+        {"nl": "ANONIEME MEDEWERKERSENQUÊTE.", "en": "ANONYMOUS STAFF SURVEY."},
+        {"nl": "NIEUW: ONBEPERKT VAKANTIEVERLOF.", "en": "NEW: UNLIMITED PAID LEAVE."},
+        {"nl": "FORMULIER C-0 IS INGEDIEND.", "en": "FORM C-0 HAS BEEN SUBMITTED."},
+        {"nl": "EXITGESPREK INGEPLAND.", "en": "EXIT INTERVIEW SCHEDULED."},
+        {"nl": "SALARISGESPREK: WE HEBBEN GOED NIEUWS.", "en": "PAY REVIEW: WE HAVE GOOD NEWS."}
+      ],
+      "HRCARD_PUNCH": [
+        {"nl": "De klager werkt vanaf maandag in de kelder.", "en": "The complainant works in the basement from Monday."},
+        {"nl": "'Ons' is jij, ik en de CEO.", "en": "'Us' is you, me and the CEO."},
+        {"nl": "Genoteerd als groeikans. Zie je jaardoelen.", "en": "Filed as a growth opportunity. See your annual goals."},
+        {"nl": "Dus ja, er zijn favorieten. En jij erft niks.", "en": "So yes, there are favourites. And you inherit nothing."},
+        {"nl": "Conclusie: alle getuigen werken hier niet meer.", "en": "Finding: none of the witnesses work here any more."},
+        {"nl": "Bedankt voor je eerlijkheid, Jeroen van Finance, kamer 4.12.", "en": "Thank you for your honesty, Jeroen from Finance, room 4.12."},
+        {"nl": "Aanvragen via je manager. Je manager neemt nooit vrij.", "en": "Requests go through your manager. Your manager never takes leave."},
+        {"nl": "Formulier C-0 bestaat niet. Je dossier wel.", "en": "Form C-0 does not exist. Your file does."},
+        {"nl": "Het jouwe. Het gesprek is optioneel.", "en": "Yours. The interview is optional."},
+        {"nl": "Je functietitel heeft nu het woord 'Senior'.", "en": "Your job title now includes the word 'Senior'."}
+      ],
       "DEPT_HR": {"nl": "HR-afdeling", "en": "Human Resources"},
       "QUIRK_HR": {"nl": "Bevrijde collega's laten soms uptime vallen. Heet 'verloop'.", "en": "Freed staff sometimes drop uptime. HR calls it attrition."},
       "FLOORNOTE_HR": [
@@ -1747,6 +1788,7 @@
       {"nl": "MAGNETRON: Wie hier vis opwarmt: we weten het. De rookmelder heeft een ticket ingeschoten.", "en": "MICROWAVE: Whoever heats fish in here: we know. The smoke alarm has filed a ticket."},
       {"nl": "Van de verjaardagstaart ligt er nog een reepje van twee millimeter, zodat niemand de doos hoeft weg te gooien.", "en": "The leftover birthday cake has been sliced down to a 2-millimetre sliver so nobody has to bin the box."},
       {"nl": "VERMIST: Eén bakje pastasalade. GEVONDEN: Een schone vork en een verdacht voldane collega van verkoop.", "en": "LOST: One pasta salad. FOUND: One very clean fork and a suspiciously content colleague from sales."},
+      {"nl": "AAN WIE HET OOK IS: het flesje met mijn naam en 'MOEDERMELK' erop is géén koffiemelk. Derde keer. Antwoord van HR: 'Heb je een andere koelkast overwogen?'", "en": "TO WHOEVER IT IS: the bottle with my name and 'BREAST MILK' on it is not coffee creamer. Third time. HR's reply: 'Have you considered a different fridge?'"},
       {"nl": "LET OP: Het vriesvak sluit niet meer. Het ijsblok binnenin is inmiddels een draagmuur; niet aan bikken.", "en": "WARNING: The freezer door does not seal. The ice block inside is now load-bearing; do not chip it."}
     ],
 
@@ -1869,7 +1911,7 @@
       {"nl": "Thuis denken ze dat ik op heisessie ben. Week vier.", "en": "My family thinks I'm at an offsite. Week four."}
     ],
 
-    "NPC_COLLEGA_TRADE": {"nl": "Eén hartje uptime voor € %d noodbudget. Niet vragen.", "en": "One heart of uptime for €%d emergency budget. Don't ask."},
+    "NPC_COLLEGA_TRADE": {"nl": "Eén hartje uptime voor $%d uit de petty cash. Niet vragen.", "en": "One heart of uptime for $%d of petty cash. Don't ask."},
 
     "NPC_COLLEGA_TRADED": {"nl": "Deal. Uitgeven voor het kwartaal sluit.", "en": "Deal. Spend it before the quarter closes."},
 
@@ -1886,7 +1928,7 @@
       {"nl": "Klonk. Achterin: een loonstrook uit 2003. Hoger dan de jouwe.", "en": "Clunk. Behind it: a payslip from 2003. Higher than yours."}
     ],
 
-    "VENDING_BROKE": {"nl": "Te weinig budget. De automaat piept. Afkeurend.", "en": "Not enough budget. The machine beeps. Judgingly."},
+    "VENDING_BROKE": {"nl": "Te weinig petty cash. De automaat piept. Afkeurend.", "en": "Not enough petty cash. The machine beeps. Judgingly."},
 
     "VENDING_EMPTY": {"nl": "Lege spiralen. Iemand plunderde hem al voor de overname.", "en": "Empty coils. Someone cleaned it out before the takeover."},
 
@@ -1894,7 +1936,7 @@
       {"nl": "Niks. Op het display: 'Uw verzoek is doorgezet naar de AI.'", "en": "Nothing. Display says: 'Your request has been passed to the AI.'"}
     ],
 
-    "NPC_KANTINE_FULL": {"nl": "Je zit al vol, schat. Hou je budget maar.", "en": "You're already topped up, love. Save your budget."}
+    "NPC_KANTINE_FULL": {"nl": "Je zit al vol, schat. Hou je petty cash maar.", "en": "You're already topped up, love. Keep your petty cash."}
   },
 
   "Beoordeling (envelop)": {
@@ -2037,8 +2079,8 @@
     "ACH_D_SCREENS_BROKEN": {"nl": "Sloop %d computers.", "en": "Break %d computers."},
     "ACH_T_TERMINALS_READ": {"nl": "Gelezen: %d", "en": "Read: %d"},
     "ACH_D_TERMINALS_READ": {"nl": "Lees %d terminals.", "en": "Read %d terminals."},
-    "ACH_T_COINS": {"nl": "Budget verdiend: € %d", "en": "Budget Earned: € %d"},
-    "ACH_D_COINS": {"nl": "Verdien in totaal € %d budget.", "en": "Earn € %d of budget in total."},
+    "ACH_T_COINS": {"nl": "Petty cash verdiend: $%d", "en": "Petty Cash Earned: $%d"},
+    "ACH_D_COINS": {"nl": "Verdien in totaal $%d petty cash.", "en": "Earn $%d of petty cash in total."},
     "ACH_T_SHOTS": {"nl": "Schoten: %d", "en": "Shots: %d"},
     "ACH_D_SHOTS": {"nl": "Vuur %d schoten af.", "en": "Fire %d shots."},
     "ACH_T_ITEMS_PICKED": {"nl": "Inventaris: %d", "en": "Inventory: %d"},
@@ -2113,7 +2155,7 @@
     "ACH_D_DOWN_BOSS_ROOM": {"nl": "Ga %d keer neer in een baaskamer.", "en": "Go down in a boss room %d times."},
     "ACH_T_DOWN_FAST": {"nl": "Verkeerde deur: %d", "en": "Wrong Door: %d"},
     "ACH_D_DOWN_FAST": {"nl": "Ga %d keer neer binnen 5 s in een kamer.", "en": "Go down within 5 s of entering %d times."},
-    "ACH_T_DOWN_RICH": {"nl": "Budget niet opgemaakt: %d", "en": "Budget Unspent: %d"},
+    "ACH_T_DOWN_RICH": {"nl": "Petty cash niet opgemaakt: %d", "en": "Petty Cash Unspent: %d"},
     "ACH_D_DOWN_RICH": {"nl": "Ga %d keer neer met € 500 of meer.", "en": "Go down holding € 500 or more %d times."},
     "ACH_T_DOWN_FULL_UPTIME_ROOM": {"nl": "Van groen naar rood: %d", "en": "Green To Red: %d"},
     "ACH_D_DOWN_FULL_UPTIME_ROOM": {"nl": "Ga %d keer neer in een kamer die je vol binnenliep.", "en": "Go down %d times in a room you entered at full uptime."},
@@ -2240,7 +2282,7 @@
     "ACH_H_VOLGENDE_VOLTOOIEN_DESC": {"nl": "Bevrijd de Dame van HR binnen 30 seconden.", "en": "Free the Lady from HR in under 30 seconds."},
     "ACH_H_VOLGENDE_VOLTOOIEN_FLAVOR": {"nl": "E-learning in 29 seconden. Certificaat volgt per interne post.", "en": "E-learning done in 29 seconds. Certificate follows by internal mail."},
     "ACH_H_VAN_BUREAU_GEDUWD_NAME": {"nl": "Van het bureau geduwd", "en": "Knocked Off the Desk"},
-    "ACH_H_VAN_BUREAU_GEDUWD_DESC": {"nl": "Ga 3 keer neer door de Muffe Kater.", "en": "Go down to the Musty Tomcat 3 times."},
+    "ACH_H_VAN_BUREAU_GEDUWD_DESC": {"nl": "Ga 3 keer neer door Smelly Cat.", "en": "Go down to Smelly Cat 3 times."},
     "ACH_H_VAN_BUREAU_GEDUWD_FLAVOR": {"nl": "Hij keek je recht aan terwijl hij het deed.", "en": "He looked you in the eye while he did it."},
     "ACH_H_ESCALATED_TO_NOBODY_NAME": {"nl": "Geëscaleerd naar niemand", "en": "Escalated to Nobody"},
     "ACH_H_ESCALATED_TO_NOBODY_DESC": {"nl": "Bevrijd Karen zonder geraakt te worden.", "en": "Free Karen without taking a hit."},
@@ -2416,6 +2458,9 @@
     "ACH_H_STABLE_ORBIT_NAME": {"nl": "Eindelijk een vaste baan", "en": "Finally, a Stable Orbit"},
     "ACH_H_STABLE_ORBIT_DESC": {"nl": "Bereik verdieping 12.", "en": "Reach floor 12."},
     "ACH_H_STABLE_ORBIT_FLAVOR": {"nl": "Verdieping 12. Nog steeds een jaarcontract.", "en": "Floor 12. Still on a one-year contract."},
+    "ACH_H_OVERTIME_NAME": {"nl": "Overwerk", "en": "Overtime"},
+    "ACH_H_OVERTIME_DESC": {"nl": "Maak voor het eerst alle 14 verdiepingen af. Ontgrendelt Overwerk.", "en": "Finish all 14 floors for the first time. Unlocks Overtime."},
+    "ACH_H_OVERTIME_FLAVOR": {"nl": "De urenregistratie sluit om 17:00. Jij niet.", "en": "The timesheet closes at 17:00. You don't."},
     "ACH_H_GOOD_WEEKEND_NAME": {"nl": "Fijn weekend", "en": "Have a Good Weekend"},
     "ACH_H_GOOD_WEEKEND_DESC": {"nl": "Versla de drie Groten op verdieping 14.", "en": "Beat the three Greats on floor 14."},
     "ACH_H_GOOD_WEEKEND_FLAVOR": {"nl": "17:00. Je logt uit. Ticket #1 staat nog open.", "en": "17:00. You log off. Ticket #1 is still open."},
@@ -2441,7 +2486,7 @@
     "ACH_H_MORE_VALUE_DESC": {"nl": "Maak 'Abonnement +38 %' mee.", "en": "Witness 'Subscription +38 %'."},
     "ACH_H_MORE_VALUE_FLAVOR": {"nl": "Opzeggen kan alleen per fax, op werkdagen, tussen 03:00 en 03:05.", "en": "Cancel by fax only, on weekdays, from 03:00 to 03:05."},
     "ACH_H_HTTP_402_NAME": {"nl": "402 Payment Required", "en": "402 Payment Required"},
-    "ACH_H_HTTP_402_DESC": {"nl": "Probeer iets te kopen zonder budget.", "en": "Try to buy something without budget."},
+    "ACH_H_HTTP_402_DESC": {"nl": "Probeer iets te kopen zonder petty cash.", "en": "Try to buy something without petty cash."},
     "ACH_H_HTTP_402_FLAVOR": {"nl": "Geen budget. De lunch van de CFO staat op jouw kostenplaats.", "en": "No budget. The CFO's lunch is on your cost centre."},
     "ACH_H_UPTIME_100_NAME": {"nl": "100 % uptime", "en": "100 % Uptime"},
     "ACH_H_UPTIME_100_DESC": {"nl": "Rond de serverruimte af zonder geraakt te worden.", "en": "Finish the server room without taking a hit."},
@@ -2453,7 +2498,7 @@
     "ACH_H_W3_RSI_NO_JUTSU_DESC": {"nl": "Vuur 100.000 schoten af.", "en": "Fire 100,000 shots."},
     "ACH_H_W3_RSI_NO_JUTSU_FLAVOR": {"nl": "De bedrijfsarts regelt een ergonomische muis. Over zes weken.", "en": "Occupational health is ordering an ergonomic mouse. In six weeks."},
     "ACH_H_W3_DECEMBER_POT_NAME": {"nl": "Potje voor december", "en": "Use-It-or-Lose-It Budget"},
-    "ACH_H_W3_DECEMBER_POT_DESC": {"nl": "Verdien in totaal €50.000 budget.", "en": "Earn €50,000 budget in total."},
+    "ACH_H_W3_DECEMBER_POT_DESC": {"nl": "Verdien in totaal $50.000 petty cash.", "en": "Earn $50,000 of petty cash in total."},
     "ACH_H_W3_DECEMBER_POT_FLAVOR": {"nl": "Moet voor 31 december op. Iemand bestelt veertig sta-bureaus.", "en": "Must be spent by 31 December. Someone orders forty standing desks."},
     "ACH_H_W3_HALLUCINATION_SURCHARGE_NAME": {"nl": "Hallucinatietoeslag", "en": "Hallucination Surcharge"},
     "ACH_H_W3_HALLUCINATION_SURCHARGE_DESC": {"nl": "Laat de AI-factuur in één run €100 halen.", "en": "Push the AI invoice to €100 in one run."},
@@ -2507,7 +2552,7 @@
     "ACH_H_W3_WORK_ANNIVERSARY_DESC": {"nl": "Speel op 365 verschillende dagen.", "en": "Play on 365 different days."},
     "ACH_H_W3_WORK_ANNIVERSARY_FLAVOR": {"nl": "HR feliciteert je met je jubileum. Met de verkeerde naam.", "en": "HR congratulates you on your anniversary. Wrong name."},
     "ACH_H_W3_CLAWBACK_NAME": {"nl": "Terugvordering", "en": "Clawback"},
-    "ACH_H_W3_CLAWBACK_DESC": {"nl": "Ga 10 keer neer met 500 of meer budget op zak.", "en": "Go down 10 times with 500+ budget unspent."},
+    "ACH_H_W3_CLAWBACK_DESC": {"nl": "Ga 10 keer neer met $500 of meer petty cash op zak.", "en": "Go down 10 times with $500+ of petty cash unspent."},
     "ACH_H_W3_CLAWBACK_FLAVOR": {"nl": "Het restant gaat terug naar de pot. De pot heet 'bonus CEO'.", "en": "The remainder goes back to the pot. The pot is called 'CEO bonus'."},
     "ACH_H_W3_ALL_SYSTEMS_OPERATIONAL_NAME": {"nl": "Status: alles operationeel", "en": "Status: All Systems Operational"},
     "ACH_H_W3_ALL_SYSTEMS_OPERATIONAL_DESC": {"nl": "Ga neer in een kamer die je met volle uptime betrad.", "en": "Go down in a room you entered at full uptime."},
@@ -2524,8 +2569,8 @@
     "ACH_H_W3_VELOCITY_1000_NAME": {"nl": "Bedankt voor uw bericht", "en": "Thank You for Your Message"},
     "ACH_H_W3_VELOCITY_1000_DESC": {"nl": "Bevrijd in totaal 1000 collega's.", "en": "Free 1,000 colleagues in total."},
     "ACH_H_W3_VELOCITY_1000_FLAVOR": {"nl": "Duizend collega's bevrijd. Eén zei dankjewel. Het was een autoreply.", "en": "A thousand colleagues freed. One said thanks. It was an auto-reply."},
-    "ACH_H_W3_BUDGET_MILLIONAIRE_NAME": {"nl": "Budgetmiljonair", "en": "Budget Millionaire"},
-    "ACH_H_W3_BUDGET_MILLIONAIRE_DESC": {"nl": "Verdien in totaal €1.000.000 budget.", "en": "Earn €1,000,000 budget in total."},
+    "ACH_H_W3_BUDGET_MILLIONAIRE_NAME": {"nl": "Petty-cashmiljonair", "en": "Petty Cash Millionaire"},
+    "ACH_H_W3_BUDGET_MILLIONAIRE_DESC": {"nl": "Verdien in totaal $1.000.000 petty cash.", "en": "Earn $1,000,000 of petty cash in total."},
     "ACH_H_W3_BUDGET_MILLIONAIRE_FLAVOR": {"nl": "Een miljoen verdiend. Je declaratie van €4,20 parkeren is afgewezen.", "en": "A million earned. Your €4.20 parking claim was rejected."},
     "ACH_H_W3_SENIOR_IN_TITLE_NAME": {"nl": "Je eigen vacature", "en": "Your Own Job Ad"},
     "ACH_H_W3_SENIOR_IN_TITLE_DESC": {"nl": "Bereik level 30 in één run.", "en": "Reach level 30 in one run."},
@@ -2565,7 +2610,7 @@
   "Items": {
     "ITEM_B_MULDER_NAME": {"nl": "Mulder", "en": "Mulder"},
 
-    "ITEM_B_MULDER_FLAVOR": {"nl": "Een potlood dat overal doorheen prikt. Ook door smoesjes.", "en": "A pencil that pokes through everything. Excuses included."},
+    "ITEM_B_MULDER_FLAVOR": {"nl": "Een potlood dat door een paar collega's heen prikt. Zijn broertje zit sinds 2019 vast in het plafond.", "en": "A pencil that pokes through a few colleagues. Its brother has been stuck in the ceiling since 2019."},
 
     "ITEM_B_TENTAKEL_MUIS_NAME": {"nl": "Tentakel-muis", "en": "Tentacle Mouse"},
 
@@ -2574,6 +2619,10 @@
     "ITEM_B_BEDRIJFSTELEFOON_NAME": {"nl": "Bedrijfstelefoon", "en": "Company Phone"},
 
     "ITEM_B_BEDRIJFSTELEFOON_FLAVOR": {"nl": "Neemt nooit op. Kaatst alles terug.", "en": "Never picks up. Bounces everything back."},
+
+    "ITEM_B_VIJFKILOTOETSENBORD_NAME": {"nl": "Vijfkilotoetsenbord", "en": "Five-Kilo Keyboard"},
+
+    "ITEM_B_VIJFKILOTOETSENBORD_FLAVOR": {"nl": "Staal uit 1987. Elke aanslag is een harde reboot. Ook voor collega's.", "en": "Steel from 1987. Every keystroke is a hard reboot. Colleagues included."},
 
     "ITEM_B_MECHANISCH_TOETSENBORD_NAME": {"nl": "Mechanisch Toetsenbord", "en": "Mechanical Keyboard"},
 
@@ -2675,7 +2724,7 @@
 
     "ITEM_B_SNORT_FLAVOR": {"nl": "Chagrijnig routertje. Geeft indringers een tik en dropt inkomende schoten.", "en": "Grumpy little router. Zaps intruders, drops incoming shots."},
 
-    "ITEM_B_SNORKAST_NAME": {"nl": "Snorkast", "en": "Snorkast"},
+    "ITEM_B_SNORKAST_NAME": {"nl": "MeinKraft", "en": "MeinKraft"},
 
     "ITEM_B_SNORKAST_FLAVOR": {"nl": "Beige pc uit de jaren negentig met een prachtige snor. Loopt mee en gooit tickets.", "en": "Nineties beige tower with a magnificent moustache. Follows you, throws tickets."},
 
@@ -2786,7 +2835,19 @@
 
     "STATUS_CORRUPT": {"nl": "Gecorrumpeerd", "en": "Corrupted"},
 
-    "THEME_NAME": {"nl": "Have You Tried Turning It Off And On Again", "en": "Have You Tried Turning It Off And On Again"},
+    "CHAR_EERSTELIJNS_NAME": {"nl": "De Eerstelijns", "en": "First Line"},
+
+    "CHAR_EERSTELIJNS_DESC": {"nl": "Zoals altijd: houdt het hoofd koel en begint met de inwerkkaart.", "en": "As ever: keeps a cool head and starts with the onboarding card."},
+
+    "CHAR_HOTDESKER_NAME": {"nl": "De Hotdesker", "en": "The Hotdesker"},
+
+    "CHAR_HOTDESKER_DESC": {"nl": "Heeft geen vast bureau en dus nooit stilgestaan. Sneller, iets breekbaarder, start met een willekeurig item.", "en": "No fixed desk, so never stood still. Faster, a bit more fragile, starts with a random item."},
+
+    "CHAR_SYSADMIN_NAME": {"nl": "De Sysadmin", "en": "The Sysadmin"},
+
+    "CHAR_SYSADMIN_DESC": {"nl": "Groot, traag en sinds 2009 niet onder de indruk. Slaat van dichtbij met een toetsenbord van vijf kilo. Meer uptime.", "en": "Big, slow and unimpressed since 2009. Hits up close with a five-kilo keyboard. More uptime."},
+
+    "THEME_NAME": {"nl": "Have You Tried Turning It On and Off Again?", "en": "Have You Tried Turning It On and Off Again?"},
 
     "UI_UPTIME": {"nl": "UPTIME", "en": "UPTIME"},
 
@@ -2832,7 +2893,7 @@
 
     "PERK_SHOT_SPEED": {"nl": "+Werparm: snellere schoten", "en": "+Throwing arm: faster shots"},
 
-    "UI_BUDGET_EXPLAIN": {"nl": "Ruim kamers vlot op voor Budget—de AI vreet je bonus op zolang iemand zoemt. Geef het uit in kantines en automaten.", "en": "Free rooms fast to earn Budget—AI usage eats your bonus while staff stay possessed. Spend it at canteens and machines."},
+    "UI_BUDGET_EXPLAIN": {"nl": "Ruim kamers vlot op voor petty cash ($$$)—de AI vreet je bonus op zolang iemand zoemt. Geef het uit in kantines en automaten.", "en": "Free rooms fast to earn petty cash ($$$)—the AI eats your bonus while anyone still hums. Spend it in canteens and vending machines."},
 
     "UI_ACTIVE_SHOCKWAVE": {"nl": "Brandalarm! Iedereen vliegt naar achter!", "en": "Fire alarm! Everyone blown back!"},
 

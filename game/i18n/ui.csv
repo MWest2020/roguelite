@@ -46,9 +46,9 @@ UI_TOUCH_AIM,AIM + SHOOT,RICHTEN + SCHIETEN
 UI_TOUCH_ACTION,USE,ACTIE
 UI_TOUCH_CARD,CARD,KAART
 UI_TOUCH_ROTATE,TURN YOUR PHONE SIDEWAYS,DRAAI JE TELEFOON EEN KWARTSLAG
-UI_HINT_TOUCH,left thumb: move   right thumb: aim and shoot   USE: read, open, buy, talk   CARD: the active item   tap UPTIME: menu   tap the BUDGET: options,linkerduim: lopen   rechterduim: richten en schieten   ACTIE: lezen, openen, kopen, praten   KAART: het actieve item   tik op UPTIME: menu   tik op het BUDGET: opties
+UI_HINT_TOUCH,left thumb: move   right thumb: aim and shoot   USE: read, open, buy, talk   CARD: the active item   tap UPTIME: menu   tap the $$$: options,linkerduim: lopen   rechterduim: richten en schieten   ACTIE: lezen, openen, kopen, praten   KAART: het actieve item   tik op UPTIME: menu   tik op de $$$: opties
 UI_START_TOUCH,Tap to start,Tik om te beginnen
-UI_OPTIONS_KEYS_TOUCH,TAP A LINE: CHOOSE   TAP OUTSIDE OR THE BUDGET: BACK,TIK OP EEN REGEL: KIEZEN   TIK ERNAAST OF OP HET BUDGET: TERUG
+UI_OPTIONS_KEYS_TOUCH,TAP A LINE: CHOOSE   TAP OUTSIDE OR THE $$$: BACK,TIK OP EEN REGEL: KIEZEN   TIK ERNAAST OF OP DE $$$: TERUG
 UI_LANGUAGE,LANGUAGE / TAAL,TAAL / LANGUAGE
 UI_LANG_NL,Nederlands,Nederlands
 UI_LANG_EN,English,English
@@ -71,7 +71,7 @@ UI_INTRO_TOUCH_1,RIGHT THUMB: aim and shoot,RECHTERDUIM: richten en schieten
 UI_INTRO_TOUCH_2,"USE: read, open, buy, talk","ACTIE: lezen, openen, kopen, praten"
 UI_INTRO_TOUCH_3,CARD: your active item,KAART: je actieve item
 UI_INTRO_TOUCH_4,"TAP UPTIME: character sheet, bestiary","TIK OP UPTIME: karakterblad, bestiarium"
-UI_INTRO_TOUCH_5,"TAP THE BUDGET: options (language, controls)","TIK OP HET BUDGET: opties (taal, besturing)"
+UI_INTRO_TOUCH_5,"TAP THE $$$: options (language, controls)","TIK OP DE $$$: opties (taal, besturing)"
 UI_LEVEL,Lv %d,Nv %d
 UI_LEVEL_UP,PROMOTION! Level %d,PROMOTIE! Niveau %d
 UI_SHEET_XP,Level %d  -  xp %d/%d,Niveau %d  -  xp %d/%d
@@ -82,9 +82,9 @@ UI_NOTE_BROWSER,Browser history,Browsergeschiedenis
 UI_FINAL_BILL,The AI's bill for this run: %s,De AI-rekening van deze run: %s
 UI_BILL_REACHED,"Floor %d, level %d. Every second a colleague stays possessed is billed.","Verdieping %d, niveau %d. Elke seconde dat een collega bezeten blijft, tikt de meter door."
 UI_NOTE_CONGREGATION,Minutes of the Congregation,Notulen van de Samenkomst
-UI_BUDGET_LABEL,Budget:,Budget:
-UI_BUDGET_AMOUNT,€%s,€ %s
-UI_ROOM_BONUS,bonus +€%s,bonus +€ %s
+UI_BUDGET_LABEL,Petty cash,Petty cash
+UI_BUDGET_AMOUNT,$%s,$%s
+UI_ROOM_BONUS,bonus +$%s,bonus +$%s
 UI_USE_BUY,E/SPACE: BUY (%s),E/SPATIE: KOPEN (%s)
 UI_USE_VEND,E/SPACE: INSERT %s,E/SPATIE: %s INWERPEN
 UI_USE_TALK,E/SPACE: TALK,E/SPATIE: PRATEN
@@ -115,3 +115,15 @@ UI_MUSIC,MUSIC,MUZIEK
 UI_MUSIC_VOLUME,<     %d%%     >,<     %d%%     >
 UI_MUSIC_OFF,OFF (M),UIT (M)
 UI_OPTIONS_KEYS_MUSIC,5 OR M: MUSIC ON/OFF   -/+: VOLUME,5 OF M: MUZIEK AAN/UIT   -/+: VOLUME
+UI_CHARACTER,Character,Personage
+UI_CHARACTER_KEYS,"1 / 2 / 3: choose, any other key: start","1 / 2 / 3: kiezen, andere toets: starten"
+UI_CHARACTER_TOUCH,"TAP A NAME: choose, tap elsewhere: start","TIK OP EEN NAAM: kiezen, ernaast: starten"
+UI_SHIFT_OVER,Shift over,Dienst zit erop
+UI_SHIFT_OVERTIME,E / SPACE: work overtime,E / SPATIE: overwerken
+UI_SHIFT_HOME,Q / R: go home (new run),Q / R: naar huis (nieuwe run)
+UI_SHIFT_OVERTIME_TOUCH,USE: work overtime,ACTIE: overwerken
+UI_SHIFT_HOME_TOUCH,CARD: go home (new run),KAART: naar huis (nieuwe run)
+UI_OVERTIME_UNLOCKED,Overtime unlocked,Overwerk ontgrendeld
+UI_DEV_TEXT_TITLE,TEXT TWEAKS (dev build),TEKSTEN AANPASSEN (dev-build)
+UI_DEV_TEXT_HELP,"type to search, Enter: edit / save, Ctrl+E: export patch, F10: close","typ om te zoeken, Enter: bewerken / opslaan, Ctrl+E: patch exporteren, F10: sluiten"
+UI_DEV_TEXT_SAVED,Saved to %s,Opgeslagen in %s

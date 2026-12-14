@@ -50,6 +50,8 @@ class Room:
 	## room), and the hit-point factor of that group.
 	var elite := -1
 	var elite_hp := 1.0
+	## v0.9: the room holds spawners (_draw_spawners) and a thinner wave.
+	var spawners := false
 	## v0.4 congregation lore rooms: an elite group with `lore` holds no wave; the room is calm, has
 	## the Greats' note in its middle and leaves a chest.
 	var congregation := false
@@ -144,7 +146,35 @@ static func generate(rng: RngStreams, floor_index: int, cfg: Dictionary) -> Floo
 	f._draw_computers(rng.layout, cfg.get("computers", []))
 	f._draw_loot(rng.loot, cfg.get("weapons", []), cfg.get("passives", []))
 	f._draw_economy(rng, cfg)
+	f._draw_spawners(rng.layout, cfg.get("spawners", {}))
 	return f
+
+
+## v0.9 (Mark's playtest, 14 Dec 2026, #61: "Moet nog moeilijker, kamers vaak minder enemies, meer
+## champignons die enemies spawnen vanaf floor 4"): a band's `spawners` {chance, count [min, max],
+## keep, type} turn an ordinary normal room (no champions, no congregation) into a thinner room
+## with one or more spawners: the wave keeps `keep` of its colleagues (at least one), and `count`
+## spawners of `type` stand at spawn points, calling colleagues of the floor until they are gone.
+## Drawn last, from the layout stream, and only on bands that have it: floors without spawners
+## (1-3) generate exactly as before.
+func _draw_spawners(rng: RandomNumberGenerator, cfg: Dictionary) -> void:
+	var chance := float(cfg.get("chance", 0.0))
+	var t := int(cfg.get("type", -1))
+	if chance <= 0.0 or t < 0:
+		return
+	var count: Array = cfg.get("count", [1, 1])
+	var keep := float(cfg.get("keep", 1.0))
+	for r in rooms:
+		if r.kind != "normal" or r.elite >= 0 or r.congregation or r.layout.waves.is_empty():
+			continue
+		if rng.randf() >= chance:
+			continue
+		var wave: Array = r.layout.waves[0]
+		var kept := wave.slice(0, maxi(int(ceil(wave.size() * keep)), 1))
+		for k in rng.randi_range(int(count[0]), int(count[maxi(count.size() - 1, 0)])):
+			kept.append([t, r.layout._spawn_point(rng)])
+		r.layout.waves[0] = kept
+		r.spawners = true
 
 
 ## v0.3 elite rooms (Mark's playtest: "rooms with 3 managers on floor 10ish"): each normal room
