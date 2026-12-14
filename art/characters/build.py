@@ -94,7 +94,57 @@ CHARS = [
     ("boss-ceo", "ms5-ceo", 62, ["teal"]),
     ("boss-cfo", "ms5-cfo", 60, ["teal"]),
     ("boss-cto", "ms5-cto", 60, ["teal"]),
+    # v0.9 (Mark: two more playable characters): De Hotdesker (quick) and De Sysadmin (heavy, melee),
+    # drawn by agy with the player's sheet as the reference. Both keep the player's orange lanyard
+    # (the orange is the player's signal) and, like the player, keep their own darks (no lift_darks).
+    ("speler-snel", "ms9-hotdesker", 40, ["orange"]),
+    # The rack rail is about 1.5 game pixels thick at this size and took the shorts' khaki in the
+    # palette reduction, so it is redrawn on the grid before the outline (pre_edits, below).
+    ("speler-zwaar", "ms9-sysadmin", 40, ["orange"], {"pre_edits": "sysadmin"}),
 ]
+
+# v0.9: hand drawing on the reduced grid BEFORE the outline (so the outline wraps it), for props too
+# thin to survive the reduction. Ops: ("pad", left, right) widens the canvas; ("erase", x0, y0, x1,
+# y1) clears a box (inclusive); ("rail", x0, y0, x1, y1) a 2-pixel steel rail with a row of holes,
+# drawn only into empty pixels (so it passes behind the head); ("px", x, y, colour).
+STEEL, STEEL_DK, STEEL_HOLE = (184, 192, 206), (108, 116, 134), (52, 56, 70)
+SKIN, SKIN_DK = (241, 193, 156), (201, 137, 101)
+HOOD, HOOD_DK = (72, 118, 80), (65, 106, 78)
+PRE_EDITS = {
+    "sysadmin": [
+        ("pad", 0, 2),
+        ("erase", 0, 7, 3, 13), ("erase", 18, 13, 24, 18),
+        ("px", 4, 11, None), ("px", 4, 12, None), ("px", 3, 12, None), ("px", 5, 12, None),
+        ("px", 17, 15, None), ("px", 17, 16, None),
+        ("rail", 0, 12, 24, 17),
+        # the hand that grips the rail, and the raised sleeve under it
+        ("px", 19, 15, SKIN), ("px", 20, 15, SKIN), ("px", 19, 16, SKIN_DK), ("px", 20, 16, SKIN_DK),
+        ("px", 18, 17, HOOD), ("px", 19, 17, HOOD), ("px", 20, 17, HOOD_DK),
+        ("px", 19, 18, HOOD), ("px", 20, 18, HOOD_DK),
+    ],
+}
+
+
+def pre_edit(sp, ops):
+    px = np.asarray(sp).copy()
+    for op in ops:
+        if op[0] == "pad":
+            h = px.shape[0]
+            px = np.concatenate([np.zeros((h, op[1], 4), np.uint8), px, np.zeros((h, op[2], 4), np.uint8)], 1)
+        elif op[0] == "erase":
+            _, x0, y0, x1, y1 = op
+            px[y0:y1 + 1, x0:x1 + 1] = 0
+        elif op[0] == "px":
+            _, x, y, c = op
+            px[y, x] = (0, 0, 0, 0) if c is None else tuple(c) + (255,)
+        elif op[0] == "rail":
+            _, x0, y0, x1, y1 = op
+            for x in range(x0, x1 + 1):
+                y = int(y0 + (x - x0) * (y1 - y0) / (x1 - x0) + 0.5)
+                for yy, c in ((y, STEEL_HOLE if x % 3 == 1 else STEEL), (y + 1, STEEL_DK)):
+                    if 0 <= yy < px.shape[0] and px[yy, x, 3] == 0:
+                        px[yy, x] = c + (255,)
+    return Image.fromarray(px, "RGBA")
 
 # Hand edits after the reduction: (x, y, colour) in sprite pixels (outline included, before the
 # shadow padding). Eyes get a bright teal core so the possession reads at gameplay size.
@@ -369,13 +419,15 @@ def build(key, raw, height, keep, opts=None):
     y1 -= int(opts.get("crop_bottom", 0))
     view = im.crop((max(0, x0 - 8), max(0, y0 - 8), min(im.size[0], x1 + 8), min(im.size[1], y1 + 8)))
     sp = clean(reduce(view, bg, height, keep), keep)
+    if "pre_edits" in opts:
+        sp = pre_edit(sp, PRE_EDITS[opts["pre_edits"]])
     if opts.get("largest"):
         sp = largest_shape(sp)
     if "warm_to" in opts:
         sp = warm_to(sp, opts["warm_to"])
     if "off_orange" in opts:
         sp = off_orange(sp, opts["off_orange"])
-    if key != "speler":
+    if not key.startswith("speler"):
         sp = lift_darks(sp)
     sp = outline_and_rim(sp).copy()
     px = sp.load()

@@ -33,3 +33,20 @@ familiars. M1 had the enemies at 46-48 in realistic proportions.
   `largest` (clean-up of a drawn baseline and bits of the neighbouring view).
 - The corrupted variants per depth (`<name>-c1/-c2/-c3.png`) are drawn over these sprites by
   `art/corruption/build.py` (agy).
+
+## v0.9 (two more playable characters)
+
+- Two new sheets by agy (`art/model-sheets/raw/ms9-*`, provenance there), with the player's sheet
+  as the style and proportion reference: **De Hotdesker** (`speler-snel.png`: lean and quick, rolled
+  sleeves, headset, red sneakers, laptop bag, takeaway coffee) and **De Sysadmin**
+  (`speler-zwaar.png`: big and heavy-set, beard, glasses, green hoodie, cargo shorts, a steel
+  server-rack rail over his shoulders as a melee club). Both are 40 px plus the outline (42), like
+  the player, and both keep the player's orange lanyard: the orange is the player's signal.
+- The player variants keep their own darks like the player (no `lift_darks`: the `speler*` keys).
+- New option `pre_edits` (table `PRE_EDITS`): hand drawing on the reduced grid *before* the outline,
+  for props too thin to survive the reduction. De Sysadmin's rack rail is about 1.5 px thick at
+  gameplay size and took the khaki of his shorts in the palette, so the rail (2 px of steel with a
+  row of holes, passing behind his head), the hand that grips it and the raised sleeve are redrawn
+  there. Everything else is the plain reduction; no fallback derivation from `speler.png` was needed.
+- Not wired into the game here: the sprites only exist in the theme folder (the character choice is
+  gameplay work).
