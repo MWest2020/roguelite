@@ -19,6 +19,9 @@ const DEAD_ZONE := 0.3
 const LEFT_ZONE := 0.45
 ## Below the HUD band only, so the band stays readable.
 const TOP := 22.0
+## v0.9.1: the invoice slip (the options zone) reaches down to here with the AI bill line under
+## petty cash, so a tap on that line opens the options too.
+const SLIP_BOTTOM := 32.0
 const ACTION_POS := Vector2(448, 170)
 const CARD_POS := Vector2(410, 140)
 const BUTTON_RADIUS := 15.0
@@ -130,10 +133,10 @@ static func zone_at(p: Vector2) -> String:
 		return "action"
 	if p.distance_to(CARD_POS) <= BUTTON_RADIUS + 4.0:
 		return "card"
+	if p.x >= OPTIONS_ZONE and p.y < SLIP_BOTTOM:
+		return "options"
 	if p.y < TOP:
-		if p.x < MENU_ZONE:
-			return "menu"
-		return "options" if p.x >= OPTIONS_ZONE else ""
+		return "menu" if p.x < MENU_ZONE else ""
 	return "move" if p.x < GameView.SIZE.x * LEFT_ZONE else "aim"
 
 

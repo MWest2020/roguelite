@@ -1150,7 +1150,7 @@ func _invoice() -> void:
 		var cw := _font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_FONT_UI).x
 		draw_string(_font, Vector2(cx + floorf((cell - cw) / 2.0), 18), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_FONT_UI, _c("ink"))
 		cx += cell
-	if sim.token_rate > 0.0:
+	if _bill_line():
 		var ticking := not sim.doors_open and not sim.player_dead and sim.enemies.alive_count() > 0
 		var ink := _c("alert") if ticking else _c("ink")
 		draw_rect(Rect2(x + 4, 20, w - 8, 1), Color(_c("paper")).darkened(0.25))
@@ -1158,9 +1158,15 @@ func _invoice() -> void:
 		_say(_small, SMALL_SIZE, money(sim.invoice), Vector2(x + w - 3, 28), ink, true)
 
 
-## The slip is one line taller when the floor bills the AI's usage (the AI bill line).
+## The slip is one line taller when the floor bills the AI's usage (the AI bill line). The
+## first screen, the options and the menu draw their panels from y 24-26, so under them the slip
+## keeps its one-line height (the bill shows again once the panel closes).
 func _slip_height() -> float:
-	return 31.0 if sim.token_rate > 0.0 else 21.0
+	return 31.0 if _bill_line() else 21.0
+
+
+func _bill_line() -> bool:
+	return sim.token_rate > 0.0 and not waiting and not options_open and menu_page < 0
 
 
 ## Euros with two decimals and the locale's decimal mark (NL: comma), from the string table.
