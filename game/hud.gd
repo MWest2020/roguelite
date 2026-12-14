@@ -1170,7 +1170,8 @@ func _bill_line() -> bool:
 	return sim != null and sim.token_rate > 0.0 and not waiting and not options_open and menu_page < 0 and not _shift_over
 
 
-## The bottom of the slip in game pixels, for the touch options zone (TouchControls.slip_bottom).
+## The bottom of the slip in game pixels, for the touch options zone (game/touch_controls.gd
+## zone_at; main.gd passes it at the moment of the touch).
 func slip_bottom() -> float:
 	return _slip_height() + 1.0
 

@@ -19,10 +19,10 @@ const DEAD_ZONE := 0.3
 const LEFT_ZONE := 0.45
 ## Below the HUD band only, so the band stays readable.
 const TOP := 22.0
-## v0.9.1: the bottom of the invoice slip (the options zone) as the HUD draws it: TOP for the
-## one-line slip, lower while the AI bill line shows under petty cash in play, so a tap on that
-## line opens the options too. main.gd keeps it in step with the HUD every physics frame.
-static var slip_bottom := TOP
+## v0.9.1: where the invoice slip (the options zone) ends as the HUD draws it right now (hud.gd
+## slip_bottom: TOP for the one-line slip, lower while the AI bill line shows in play), so a tap
+## on that line opens the options too. main.gd binds it; unbound, the slip ends at TOP.
+var slip_bottom_fn: Callable
 const ACTION_POS := Vector2(448, 170)
 const CARD_POS := Vector2(410, 140)
 const BUTTON_RADIUS := 15.0
@@ -129,7 +129,7 @@ static func _is_desktop_input(event: InputEvent) -> bool:
 
 
 ## Which control a new touch at `p` (game pixels) belongs to.
-static func zone_at(p: Vector2) -> String:
+static func zone_at(p: Vector2, slip_bottom := TOP) -> String:
 	if p.distance_to(ACTION_POS) <= BUTTON_RADIUS + 4.0:
 		return "action"
 	if p.distance_to(CARD_POS) <= BUTTON_RADIUS + 4.0:
@@ -147,7 +147,7 @@ func _touch(index: int, p: Vector2, pressed: bool) -> void:
 		if _owner[k] == index:
 			_owner[k] = -1
 	if pressed:
-		var z := zone_at(p)
+		var z := zone_at(p, slip_bottom_fn.call() if slip_bottom_fn.is_valid() else TOP)
 		if z == "menu":
 			_menu_queued = true
 			_update()
