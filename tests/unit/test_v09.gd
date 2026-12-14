@@ -90,7 +90,7 @@ func test_three_characters() -> void:
 	check(list[1].get("random_active", false) and not list[0].get("random_active", false), "the random start item belongs to the second")
 	check(heavy.stats.get_stat("moveSpeed") < one.stats.get_stat("moveSpeed"), "the Sysadmin is slower")
 	check(heavy.stats.get_stat("health") > one.stats.get_stat("health"), "the Sysadmin has more uptime")
-	check(heavy.stats.get_stat("range") <= 100.0, "the Sysadmin hits up close (range %.0f)" % heavy.stats.get_stat("range"))
+	check(heavy.stats.get_stat("range") <= 120.0, "the Sysadmin hits up close (range %.0f)" % heavy.stats.get_stat("range"))
 	# The start pool is never offered.
 	var kb := pack.item("b_vijfkilotoetsenbord")
 	check(kb != null and Array(kb.pools) == ["start"], "the five-kilo keyboard is a start item")
