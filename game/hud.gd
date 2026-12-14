@@ -286,11 +286,13 @@ func shift_over(on: bool) -> void:
 
 func _hr_card() -> void:
 	var w := 300.0
-	var box := Rect2(floorf((GameView.SIZE.x - w) / 2.0), BAND + 30.0, w, 46.0)
+	# Under the toast line, clear of the player's door at the bottom (the floor banner only shows
+	# in a floor's start room, where no HR card comes).
+	var box := Rect2(floorf((GameView.SIZE.x - w) / 2.0), 84.0, w, 34.0)
 	draw_rect(box.grow(1.0), _c("ink"))
 	draw_rect(box, _c("paper"))
 	draw_rect(Rect2(box.position.x, box.position.y, 26.0, box.size.y), _c("alert"))
-	_say(_small, SMALL_SIZE, "HR", Vector2(box.position.x + 6.0, box.position.y + 26.0), _c("paper"))
+	_say(_small, SMALL_SIZE, "HR", Vector2(box.position.x + 6.0, box.position.y + 20.0), _c("paper"))
 	var x := box.position.x + 34.0
 	var lines := _wrap_words(_small, SMALL_SIZE, _hr_setup, w - 42.0)
 	var y := box.position.y + 12.0
@@ -971,7 +973,7 @@ func _intro() -> void:
 		for line in desc:
 			_say(_small, SMALL_SIZE, line, Vector2(x, y), _c("paper"))
 			y += 9.0
-		_say(_small, SMALL_SIZE, tr("UI_CHARACTER_TOUCH" if touch_on else "UI_CHARACTER_KEYS"), Vector2(x, y + 1.0), _c("slate"))
+		_say(_small, SMALL_SIZE, tr("UI_CHARACTER_TOUCH" if touch_on else "UI_CHARACTER_KEYS"), Vector2(x, y + 1.0), _c("wall"))
 		y += 12.0
 	draw_rect(Rect2(x, y - 3.0, w, 1), _c("slate"))
 	y += 10.0

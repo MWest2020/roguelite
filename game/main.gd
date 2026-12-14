@@ -168,6 +168,8 @@ func _ready() -> void:
 	_new_run(_seed)
 	if config.has("screenshot"):
 		_hud.hide_hint()
+		if config.get("show_card", "") == "hr" and pack.count_keys("HRCARD_SETUP_") > 0:
+			_hud.hr_card(tr("HRCARD_SETUP_0"), tr("HRCARD_PUNCH_0"))
 	_hud.waiting = not _started
 	_apply_scheme()
 	if not pack.errors.is_empty():
@@ -252,7 +254,7 @@ func _new_run(seed_code: String) -> void:
 	# floor (v0.4: congregation, a calm room of the Greats, when the floor has one).
 	if sim.floor_mode and config.has("room"):
 		for r in sim.floor.rooms:
-			if r.kind == config["room"] or (config["room"] == "congregation" and r.congregation):
+			if r.kind == config["room"] or (config["room"] == "congregation" and r.congregation) or (config["room"] == "spawner" and r.spawners):
 				sim.enter_room(r.id, -1)
 				break
 	_loot_given = false
@@ -652,7 +654,7 @@ func _physics_process(_delta: float) -> void:
 	_hud.touch_on = _touch.active
 	# The hitbox is drawn above the HUD (style guide §3 rule 1), but not above a menu or the
 	# first screen's explainer.
-	_hitbox.visible = not _hud.waiting and not _hud.options_open and _hud.menu_page < 0
+	_hitbox.visible = not _hud.waiting and not _hud.options_open and _hud.menu_page < 0 and not _shift_choice
 	_touch.accept_input = _started and not _options_open and not _menu_open
 	# Touch: a tap on the uptime corner opens the pause menu and turns its pages, then closes it.
 	if _touch.take_menu() and _started and not _options_open:
@@ -1677,6 +1679,10 @@ func _capture(path: String) -> void:
 		_hud.options_open = true
 		_hud.queue_redraw()
 		_hitbox.visible = false
+	# v0.9 screenshots: --show-card=shift (the end-of-run choice) or hr (an HR card, set early in
+	# _new_run's caller below so its punch has come).
+	if config.get("show_card", "") == "shift":
+		_hud.shift_over(true)
 	if config.has("show_intro"):
 		_hud.waiting = true
 		_hud.touch_on = config["show_intro"] == "touch"
@@ -1722,6 +1728,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["endless"] = true
 		elif a == "--boom":
 			c["boom"] = true
+		elif a.begins_with("--show-card="):
+			c["show_card"] = a.substr(12)
 		elif a.begins_with("--floor="):
 			c["floor"] = int(a.substr(8))
 		elif a.begins_with("--room="):
