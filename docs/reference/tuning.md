@@ -390,3 +390,39 @@ Reading:
 - Measured on the way (48 seeds each): t1 (floor 2 also +10 % hit points) floor 2 at 88 %, alive after 8 56 %; t2 (floor 2 softer) 65 %; t3 (floors 5-6 at 1.4/1.45 hit points) 54 %; t4 (between) 60 % but quarter 2 with less damage finished 31 %; v0.7 (t5) puts quarter 2's damage back to v0.6.
 
 What the bot cannot tell is in the v0.6 section; it also never steers a slide or uses the deploy juice and the shopping cart, so the movement items count here only as speed and ramming.
+
+### v0.9: spawners from floor 4 (Mark's answers of 14 Dec 2026, #61: "Moet nog moeilijker, kamers vaak minder enemies, meer champignons die enemies spawnen vanaf floor 4")
+
+Same probe and the same 48 seeds as v0.7 (`tools/survival_probe.gd -- --seeds=16 --first=0/16/32 --human`, three processes, merged). Before: main at b05869b (v0.8.1; identical to the v0.7 column: v0.8 changed no balance). After: v0.9 with floors.json `spawners` (`docs/reference/floors.md`, v0.9): from floor 4 a share of the ordinary rooms keeps 60 % of its colleagues and gets one or two De Zwam spawners; balance.cfg is unchanged.
+
+| Band | 4 Marketing | 5 Service | 6 Server | 7 Board | 8 Cloud | 9-10 | 11-14 |
+|---|---|---|---|---|---|---|---|
+| spawner rooms (chance per ordinary room) | 35 % | 40 % | 40 % | 45 % | 45 % | 40 % | 45 % |
+| spawners per room | 1 | 1-2 | 1-2 | 1-2 | 1-2 | 1-2 | 1-2 |
+
+| Floor | before: survive | before: alive after | **after: survive** | **after: alive after** | before: ½-hearts per room | **after** | before: room clear | **after** |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 100 % | 100 % | **100 %** | **100 %** | 0.25 | **0.25** | 7.5 s | **7.5 s** |
+| 2 | 94 % | 94 % | **94 %** | **94 %** | 0.57 | **0.57** | 9.9 s | **9.9 s** |
+| 3 | 96 % | 90 % | **96 %** | **90 %** | 0.71 | **0.71** | 9.4 s | **9.4 s** |
+| 4 | 98 % | 88 % | **98 %** | **88 %** | 0.41 | **0.34** | 7.9 s | **8.7 s** |
+| 5 | 93 % | 81 % | **90 %** | **79 %** | 0.35 | **0.42** | 7.6 s | **9.2 s** |
+| 6 | 95 % | 77 % | **100 %** | **79 %** | 0.27 | **0.19** | 7.7 s | **9.4 s** |
+| 7 | 86 % | 67 % | **84 %** | **67 %** | 0.57 | **0.37** | 7.2 s | **8.1 s** |
+| 8 | 91 % | 60 % | **81 %** | **54 %** | 0.32 | **0.21** | 5.3 s | **6.6 s** |
+| 9 | 97 % | 58 % | **100 %** | **54 %** | 0.82 | **0.71** | 5.9 s | **7.2 s** |
+| 10 | 96 % | 56 % | **96 %** | **52 %** | 0.86 | **1.24** | 5.0 s | **5.7 s** |
+| 11 | 89 % | 50 % | **80 %** | **42 %** | 1.35 | **1.60** | 4.1 s | **5.3 s** |
+| 12 | 83 % | 42 % | **75 %** | **31 %** | 1.81 | **1.89** | 5.0 s | **5.7 s** |
+| 13 | 60 % | 25 % | **60 %** | **19 %** | 2.00 | **1.78** | 4.6 s | **4.9 s** |
+| 14 | 67 % | 17 % | **33 %** | **6 %** | 1.94 | **2.12** | 4.5 s | **4.7 s** |
+
+| Measure | before | **after** |
+|---|---|---|
+| Floors 1-3 | as they were | **identical** (no spawners; same rooms, same numbers) |
+| Alive after floor 8 | 60 % | **54 %** |
+| Whole run (14 floors) finished | 8 of 48 (17 %) | **3 of 48 (6 %)** |
+| Deaths: normal / champion / boss rooms | 14 / 9 / 17 | **18 / 12 / 15** |
+| Minutes for the bot (median run) | 18.0 | **18.2** |
+
+Reading: rooms from floor 4 take 1-2 s longer (the fungus keeps calling until it is freed) and the deaths move from the bosses to the ordinary and champion rooms, the pressure Mark asked for. Per room the bot loses about the same or less on floors 6-9 (fewer colleagues at once), more on 10-14. The second quarter is now steep: 6 % finish. If that is too hard in Mark's playtest, lower `spawners.chance` of the bands 12-14 (orbit, deep, conclave) in floors.json, or set their `count` to [1, 1].
