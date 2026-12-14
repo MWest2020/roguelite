@@ -1,0 +1,42 @@
+{
+  "id": "b_derde_oog",
+  "theme": "B",
+  "name": "ITEM_B_DERDE_OOG_NAME",
+  "flavor": "ITEM_B_DERDE_OOG_FLAVOR",
+  "type": "passive",
+  "quality": 3,
+  "pools": [
+    "treasure",
+    "boss",
+    "secret"
+  ],
+  "tags": [
+    "mutation",
+    "set:mutation",
+    "projectile",
+    "pierce"
+  ],
+  "stats": {
+    "range": {
+      "mult": 1.15
+    },
+    "fireRate": {
+      "mult": 0.9
+    }
+  },
+  "modules": [
+    {
+      "hook": "onHit",
+      "module": "pierce",
+      "params": {
+        "count": 1,
+        "countPerStack": 1
+      }
+    }
+  ],
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-derde-oog.png",
+    "wear": "m_eye3"
+  }
+}

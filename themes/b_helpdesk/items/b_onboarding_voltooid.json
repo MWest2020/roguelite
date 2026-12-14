@@ -1,0 +1,40 @@
+{
+  "id": "b_onboarding_voltooid",
+  "theme": "B",
+  "name": "ITEM_B_ONBOARDING_VOLTOOID_NAME",
+  "flavor": "ITEM_B_ONBOARDING_VOLTOOID_FLAVOR",
+  "type": "passive",
+  "quality": 4,
+  "pools": [
+    "start"
+  ],
+  "tags": [
+    "transform:mutation",
+    "needs:3",
+    "transformation"
+  ],
+  "stats": {
+    "damage": {
+      "mult": 1.1
+    },
+    "health": {
+      "flat": 2
+    }
+  },
+  "modules": [
+    {
+      "hook": "onHit",
+      "module": "status",
+      "params": {
+        "status": "corrupt",
+        "chance": 0.15,
+        "duration": 2.0
+      }
+    }
+  ],
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-onboarding.png",
+    "wear": "m_full"
+  }
+}

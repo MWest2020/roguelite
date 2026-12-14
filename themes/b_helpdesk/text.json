@@ -456,6 +456,71 @@
         {"nl": "Niet plukken. Ik sta op de inventarislijst.", "en": "Don't pick me. I'm on the asset register."},
         {"nl": "Ik onboard ze zelf. Sneller dan HR.", "en": "I onboard them myself. Faster than HR."}
       ]
+    },
+
+    "De Engagementboer (de_engagementboer)": {
+      "ENEMY_DE_ENGAGEMENTBOER": {"nl": "De Engagementboer", "en": "The Engagement Farmer"},
+      "BESTIARY_DE_ENGAGEMENTBOER": {"nl": "Ruitjeshemd, strohoed, een telefoon in elke hand. Zaait meningen, oogst reacties, verkoopt het als 'gesprek'. Via het oortje telt elke reactie op jou als groei.", "en": "Plaid shirt, straw hat, a phone in each hand. Sows opinions, harvests comments, sells it as 'conversation'. Through the earpiece, every reply to you counts as growth."},
+      "BARK_DE_ENGAGEMENTBOER": [
+        {"nl": "Eens? Typ JA. Oneens? Typ ook JA.", "en": "Agree? Type YES. Disagree? Also type YES."},
+        {"nl": "Mijn kat vond de kwartaalcijfers ook top. 4.000 likes.", "en": "My cat loved the quarterly figures too. 4,000 likes."},
+        {"nl": "Om 04:30 op. Wat dat me leerde over B2B-sales:", "en": "Up at 4:30. What it taught me about B2B sales:"},
+        {"nl": "Deel dit als je ooit koffie hebt gedronken.", "en": "Share if you've ever had coffee."},
+        {"nl": "Oogstdag. De reacties hebben drie dagen gerijpt.", "en": "Harvest day. The comments ripened for three days."},
+        {"nl": "Dit had ik niet verwacht. (Verder in de reacties)", "en": "Didn't expect this. (Continued in the comments)"},
+        {"nl": "Mijn ontslag in twaalf slides. Slide 1: dankbaar.", "en": "My layoff in twelve slides. Slide 1: grateful."},
+        {"nl": "Het algoritme heeft honger. Gooi er een mening in.", "en": "The algorithm is hungry. Throw it an opinion."},
+        {"nl": "Onpopulaire mening: maandag is een dag.", "en": "Unpopular opinion: Monday is a day."},
+        {"nl": "Ik zaai om 07:00. Om 09:00 staat de woede kniehoog.", "en": "I sow at 7 a.m. By 9 the outrage is knee-high."}
+      ],
+      "RIVAL_DE_ENGAGEMENTBOER_VS_DE_MODERATOR": [
+        {"nl": "Vind jij ook niet dat dit gedeeld moet worden?", "en": "Don't you think this deserves a share?", "antwoord": {"nl": "Verwijderd. Reden: nee.", "en": "Removed. Reason: no."}},
+        {"nl": "Tag drie collega's die dit moeten zien.", "en": "Tag three colleagues who need to see this.", "antwoord": {"nl": "Drie collega's gemute. Graag gedaan.", "en": "Muted three colleagues. You're welcome."}}
+      ],
+      "RIVAL_DE_MODERATOR_VS_DE_ENGAGEMENTBOER": [
+        {"nl": "Laatste waarschuwing. Geen 'typ JA' meer.", "en": "Final warning. No more 'type YES'.", "antwoord": {"nl": "Typ JA als je het met de moderator eens bent.", "en": "Type YES if you agree with the moderator."}}
+      ]
+    },
+
+    "De Merkambassadeur (de_ambassadeur)": {
+      "ENEMY_DE_AMBASSADEUR": {"nl": "De Merkambassadeur", "en": "The Brand Ambassador"},
+      "BESTIARY_DE_AMBASSADEUR": {"nl": "Een demonstrant die het bedrijf zelf heeft ingehuurd: leeg bord, prijskaartje eraan, urenbriefje onder de arm. Boos tegen uurtarief, voor de zaak van deze week. Via het oortje is jij de zaak van deze week.", "en": "A protester the company hired itself: blank sign, price tag still on, timesheet under the arm. Outraged by the hour, for this week's cause. Through the earpiece, you are this week's cause."},
+      "BARK_DE_AMBASSADEUR": [
+        {"nl": "Wat willen we? ... Even op het kaartje kijken.", "en": "What do we want? ... Hang on, checking the card."},
+        {"nl": "Ik demonstreer voor €18,50 per uur. Pauze om 15:00.", "en": "I protest at €18.50 an hour. Break at 3 p.m."},
+        {"nl": "Het bord is leeg. De slogan ligt nog bij Legal.", "en": "The sign is blank. The slogan's still with Legal."},
+        {"nl": "Wij eisen... wat er in de campagnebriefing staat.", "en": "We demand... whatever's in the campaign brief."},
+        {"nl": "Boos op afroep. Feestdagen 50 % toeslag.", "en": "Outraged on call. Holidays at a 50% surcharge."},
+        {"nl": "Tegen de kernwaarden van vorige week. Voor die van nu.", "en": "Against last week's core values. For this week's."},
+        {"nl": "Het bord gaat na de fotoshoot terug naar Facilitair.", "en": "The sign goes back to Facilities after the photo shoot."},
+        {"nl": "Spontaan protest. Ingepland in Q3.", "en": "Spontaneous protest. Scheduled for Q3."},
+        {"nl": "Ik sta hier voor de goede zaak. Factuur 2026-0412.", "en": "I stand here for the cause. Invoice 2026-0412."},
+        {"nl": "Mijn woede is gesponsord. Zie de disclaimer op mijn rug.", "en": "My anger is sponsored. See the disclaimer on my back."}
+      ],
+      "RIVAL_DE_AMBASSADEUR_VS_DE_JURIST": [
+        {"nl": "Wij eisen gerechtigheid.", "en": "We demand justice.", "antwoord": {"nl": "Staat dat in je contract? Artikel 4 zegt 'enthousiasme'.", "en": "Is that in your contract? Clause 4 says 'enthusiasm'."}},
+        {"nl": "Dit is een vreedzaam protest.", "en": "This is a peaceful protest.", "antwoord": {"nl": "Dit is een inkooporder. Ik heb hem hier.", "en": "This is a purchase order. I have it right here."}}
+      ],
+      "RIVAL_DE_JURIST_VS_DE_AMBASSADEUR": [
+        {"nl": "Uw bord mag niets zeggen. Daarom is het leeg.", "en": "Your sign may not say anything. That's why it's blank.", "antwoord": {"nl": "Leeg protest, vol tarief.", "en": "Blank protest, full rate."}}
+      ]
+    },
+
+    "De Ringlamp (de_ringlamp)": {
+      "ENEMY_DE_RINGLAMP": {"nl": "De Ringlamp", "en": "The Ring Light"},
+      "BESTIARY_DE_RINGLAMP": {"nl": "Een ringlamp op drie poten, met een telefoon in het midden die terugkijkt. Maakt van elke crisis goed licht. Via het oortje is jouw slechtste kant de content.", "en": "A ring light on three legs, with a phone in the middle that looks back. Turns every crisis into good lighting. Through the earpiece, your worst side is the content."},
+      "BARK_DE_RINGLAMP": [
+        {"nl": "Kijk in de lamp. Nee, IN de lamp.", "en": "Look into the light. No, INTO the light."},
+        {"nl": "Je hebt geen goede kant. Ik heb ze alle drie gecheckt.", "en": "You don't have a good side. I checked all three."},
+        {"nl": "Klik. Nog één. Kijk iets minder ontslagen.", "en": "Click. One more. Look a bit less laid off."},
+        {"nl": "18.000 lumen authenticiteit.", "en": "18,000 lumens of authenticity."},
+        {"nl": "Live over vijf seconden. Doe normaal. Normaler.", "en": "Live in five seconds. Act natural. More natural."},
+        {"nl": "Mijn telefoon houdt van je. Hij houdt van iedereen.", "en": "My phone loves you. My phone loves everyone."},
+        {"nl": "Ik heb de reorganisatie belicht. Ze zag er geweldig uit.", "en": "I lit the reorg. It looked amazing."},
+        {"nl": "Schaduw is geen optie in het merkboek.", "en": "Shadows are not an option in the brand book."},
+      {"nl": "Aan sinds de lancering. Niemand weet waar de knop zit.", "en": "On since the launch. Nobody knows where the switch is."},
+      {"nl": "Ring van licht, ring van stilte. Kies.", "en": "A ring of light, a ring of silence. Choose."}
+      ]
     }
   },
 
@@ -769,6 +834,38 @@
       ]
     },
 
+    "De Chief Purpose Officer (boss_purpose)": {
+      "ENEMY_BOSS_PURPOSE": {"nl": "De Chief Purpose Officer", "en": "The Chief Purpose Officer"},
+      "BESTIARY_BOSS_PURPOSE": {"nl": "Regenboogsjaal in juni, grijze sjaal vanaf 1 juli. Laat het personeel elke week de zaak van de week posten en houdt bij wie het niet deed. Via het oortje is jouw stilte een KPI.", "en": "Rainbow scarf in June, grey scarf from 1 July. Makes the staff post the cause of the week and keeps a list of who didn't. Through the earpiece, your silence is a KPI."},
+      "BOSS_INTRO_BOSS_PURPOSE": {"nl": "DE CHIEF PURPOSE OFFICER — 'Heb Jij Het Al Gedeeld?'", "en": "THE CHIEF PURPOSE OFFICER — 'Have You Shared It Yet?'"},
+      "BOSS_HINT_BOSS_PURPOSE": [
+        {"nl": "Achter de volgende deur hangt een regenbooglogo. Het prijskaartje zit er nog aan.", "en": "Behind the next door hangs a rainbow logo. The price tag is still on it."},
+        {"nl": "Iemand oefent een speech over waarden. Hij leest hem van een kaartje.", "en": "Someone is rehearsing a speech about values. Reading it off a card."},
+        {"nl": "Op de deur: 'Purposekamer. Bezet tot 30 juni.'", "en": "On the door: 'Purpose Room. Booked until 30 June.'"}
+      ],
+      "BARK_BOSS_PURPOSE": [
+        {"nl": "Heb jij de waardenverklaring nou... niet gereposted?", "en": "Did you just... not repost the values statement?"},
+        {"nl": "Zaak van de week: bijen. Deadline posten: 16:00.", "en": "Cause of the week: bees. Posting deadline: 4 p.m."},
+        {"nl": "Wij staan ergens voor. Welke week is het?", "en": "We stand for something. What week is it?"},
+        {"nl": "Kernwaarde 8, Eerlijkheid, wordt herzien.", "en": "Core value 8, Honesty, is under review."},
+        {"nl": "Onze herbruikbare beker. Los verpakt in plastic.", "en": "Our reusable cup. Individually wrapped in plastic."},
+        {"nl": "Inclusie is onze prioriteit. Zie de stockfoto.", "en": "Inclusion is our priority. See the stock photo."},
+        {"nl": "Ik heb een purpose. Hij staat in mijn bonusregeling.", "en": "I have a purpose. It's in my bonus scheme."},
+        {"nl": "Mental Health Day: dinsdag 14:00-14:30. Laptop meenemen.", "en": "Mental Health Day: Tue 2:00-2:30 p.m. Bring your laptop."},
+        {"nl": "Engagementscore: drie likes. Dat wordt een HR-gesprek.", "en": "Your engagement score: three likes. That's an HR chat."},
+        {"nl": "0,1 % van de winst naar het goede doel. Na de campagne.", "en": "We donate 0.1% of profits. After the campaign costs."}
+      ],
+      "BARK_BOSS_PURPOSE_PHASE": [
+        {"nl": "Juni is voorbij. Purposebudget terug naar Q3.", "en": "June's over. Purpose budget back to Q3."},
+        {"nl": "Logo grijs. We staan nu voor aandeelhouderswaarde.", "en": "The logo's grey. We now stand for shareholder value."},
+        {"nl": "Welke zaak? Dat was een campagne.", "en": "What cause? That was a campaign."},
+        {"nl": "Haal de vlag weg. Bewaar hem voor volgend jaar.", "en": "Take the flag down. Keep it for next year."},
+        {"nl": "Waardenverklaring gearchiveerd. Repost hem toch maar.", "en": "Values statement archived. Repost it anyway."}
+      ],
+      "PHASE_BOSS_PURPOSE_NAME": {"nl": "1 JULI", "en": "1 JULY"},
+      "PHASE_BOSS_PURPOSE_SUB": {"nl": "Het regenbooglogo is weer grijs. De waarden ook.", "en": "The rainbow logo is grey again. So are the values."}
+    },
+
     "Groepsbaas board": {
       "BOSS_INTRO_BOARD": {"nl": "DE DIRECTIE — 'Twee voorzitters, één agendapunt: jij'", "en": "THE BOARD — 'Two Chairs, One Agenda: You'"},
       "BOSS_HINT_BOARD": [
@@ -840,7 +937,15 @@
 
     "ELITE_CSUITE_NAME": {"nl": "Directieberaad", "en": "Executive Summit"},
 
-    "ELITE_CSUITE_SUB": {"nl": "Twee topbazen. Hun bonus hangt af van jouw ziekteverzuim.", "en": "Two executives. Their bonus is tied to your sick days."}
+    "ELITE_CSUITE_SUB": {"nl": "Twee topbazen. Hun bonus hangt af van jouw ziekteverzuim.", "en": "Two executives. Their bonus is tied to your sick days."},
+
+    "ELITE_PROTEST_NAME": {"nl": "Betaalde Demonstratie", "en": "Paid Protest"},
+
+    "ELITE_PROTEST_SUB": {"nl": "Zeven boze mensen, één factuur. De borden zijn nog leeg.", "en": "Seven angry people, one invoice. The signs are still blank."},
+
+    "ELITE_COLLAB_NAME": {"nl": "Collab", "en": "Collab"},
+
+    "ELITE_COLLAB_SUB": {"nl": "Twee ringlampen, twee influencers en een boer. Jij bent de content.", "en": "Two ring lights, two influencers and a farmer. You're the content."}
   },
 
   "Alle collega's": {
@@ -907,7 +1012,19 @@
       {"nl": "chlup", "en": "chlup"},
       {"nl": "qtrr", "en": "qtrr"},
       {"nl": "wrgl", "en": "wrgl"},
-      {"nl": "zrrp", "en": "zrrp"}
+      {"nl": "zrrp", "en": "zrrp"},
+      {"nl": "fhtagn", "en": "fhtagn"},
+      {"nl": "mglw'nafh", "en": "mglw'nafh"},
+      {"nl": "ph'nglui", "en": "ph'nglui"},
+      {"nl": "wgah'nagl", "en": "wgah'nagl"},
+      {"nl": "R'lyeh", "en": "R'lyeh"},
+      {"nl": "Dagon", "en": "Dagon"},
+      {"nl": "ygnaiih", "en": "ygnaiih"},
+      {"nl": "k'nath", "en": "k'nath"},
+      {"nl": "ulnagr'l", "en": "ulnagr'l"},
+      {"nl": "ghn'tha", "en": "ghn'tha"},
+      {"nl": "ng'ftaghu", "en": "ng'ftaghu"},
+      {"nl": "ya'ghn", "en": "ya'ghn"}
     ],
 
     "ELDRITCH_CRY": [
@@ -935,6 +1052,23 @@
       {"nl": "Mmmmrr... koffie...", "en": "Mmmmrr... coffee..."},
       {"nl": "...sluiten...", "en": "...adjourn..."},
       {"nl": "Krrk... 16:59...", "en": "Krrk... 16:59..."}
+    ],
+
+    "ELDRITCH_CHANT": [
+      {"nl": "Ph'nglui mglw'nafh Cthulhu R'lyeh wgah'nagl fhtagn.", "en": "Ph'nglui mglw'nafh Cthulhu R'lyeh wgah'nagl fhtagn."},
+      {"nl": "Iä. Iä. Cthulhu fhtagn.", "en": "Iä. Iä. Cthulhu fhtagn."},
+      {"nl": "Dagon... Dagon... Dagon...", "en": "Dagon... Dagon... Dagon..."},
+      {"nl": "Cthulhu fhtagn. Cthulhu fhtagn.", "en": "Cthulhu fhtagn. Cthulhu fhtagn."},
+      {"nl": "Ygnaiih... ygnaiih... thflthkh'ngha...", "en": "Ygnaiih... ygnaiih... thflthkh'ngha..."},
+      {"nl": "Mglw'nafh ticket'nagl fhtagn.", "en": "Mglw'nafh ticket'nagl fhtagn."},
+      {"nl": "Ph'nglui... ph'agenda... wgah'nagl...", "en": "Ph'nglui... ph'agenda... wgah'nagl..."},
+      {"nl": "Ya'ghn uln'fhtagn Dagon-ph'shtagg.", "en": "Ya'ghn uln'fhtagn Dagon-ph'shtagg."},
+      {"nl": "Hrr'ghaa... ng'ftaghu... ulnagr'l...", "en": "Hrr'ghaa... ng'ftaghu... ulnagr'l..."},
+      {"nl": "Ehh'yhaa Cthulhu, mnahn' R'lyeh... k'nath.", "en": "Ehh'yhaa Cthulhu, mnahn' R'lyeh... k'nath."},
+      {"nl": "Y'ngah ph'reply-all mglw'nafh fhtagn.", "en": "Y'ngah ph'reply-all mglw'nafh fhtagn."},
+      {"nl": "Iä Dagon. Iä ghn'tha. Fhtagn.", "en": "Iä Dagon. Iä ghn'tha. Fhtagn."},
+      {"nl": "Wgah'nagl ph'kwartaal... k'nath fhtagn...", "en": "Wgah'nagl ph'quarter... k'nath fhtagn..."},
+      {"nl": "Shaggn' R'lyeh, ph'eh'yah, ng'mglw.", "en": "Shaggn' R'lyeh, ph'eh'yah, ng'mglw."}
     ]
   },
 
@@ -1852,6 +1986,36 @@
       {"nl": "Niks op de pof, schat. De CFO heeft mijn mosterd geteld.", "en": "No tab, love. The CFO has audited my mustard."}
     ],
 
+    "NPC_KANTINE_JOKE": [
+      {"nl": "Dagsoep is tomaat. Gisteren ook. Morgen, na overleg, tomaat.", "en": "Soup of the day is tomato. Yesterday too. Tomorrow, after consultation, tomato."},
+      {"nl": "De kroketten zijn van vandaag, schat. Welke vandaag zeg ik niet.", "en": "The croquettes are from today, love. I'm not saying which today."},
+      {"nl": "IT vroeg om een glutenvrije optie. Ik heb de tosti herstart.", "en": "IT asked for a gluten-free option. I restarted the toastie."},
+      {"nl": "Op de magnetron staat 'niet voor vis'. Iemand schreef er 'agile' onder.", "en": "The microwave says 'no fish'. Someone wrote 'agile' underneath."},
+      {"nl": "Koffie is gratis. Het bekertje kost €2,40. Directiebesluit.", "en": "Coffee is free. The cup is €2.40. Board decision."},
+      {"nl": "Dertig jaar kantine, vier reorganisaties. Het frituurvet heeft ze allemaal overleefd.", "en": "Thirty years in this canteen, four reorgs. The frying oil survived them all."},
+      {"nl": "De CEO eet hier nooit. Zijn foto hangt wel boven de bonnetjesbak.", "en": "The CEO never eats here. His photo does hang above the receipt bin."},
+      {"nl": "Broodje kaas, schat. Volgens de nieuwe kostenrichtlijn: één plak, aan de rand.", "en": "Cheese roll, love. Per the new cost policy: one slice, at the edge."},
+      {"nl": "Ze wilden me vervangen door een automaat. De automaat heeft ontslag genomen.", "en": "They tried to replace me with a vending machine. The machine handed in its notice."},
+      {"nl": "Heb je honger of heb je een stand-up? Bij jullie lijkt dat op elkaar.", "en": "Are you hungry or in a stand-up? With your lot it looks the same."},
+      {"nl": "Het menu staat op het intranet. Het intranet staat op de printer. De printer staat op de gang.", "en": "The menu's on the intranet. The intranet's on the printer. The printer's in the hallway."},
+      {"nl": "Vrijdag is taartdag. Al sinds 2011. Er is nog nooit taart geweest.", "en": "Friday is cake day. Has been since 2011. There has never been cake."},
+      {"nl": "Je ziet bleek, schat. Neem een soepje. Het is tomaat.", "en": "You look pale, love. Have some soup. It's tomato."},
+      {"nl": "Tosti ham-kaas of kaas-ham? Kies goed, het komt in je dossier.", "en": "Ham-and-cheese toastie or cheese-and-ham? Choose well, it goes in your file."},
+      {"nl": "De lui van boven komen hier niet meer. Ze zeggen dat ze 'gevoed worden'. Door wat, zeggen ze niet.", "en": "The upstairs lot don't come down anymore. They say they're 'being fed'. They won't say by what."},
+      {"nl": "Ik draag geen oortje, schat. Ik draag een haarnetje. Daar komt niks doorheen.", "en": "I don't wear an earpiece, love. I wear a hairnet. Nothing gets through that."}
+    ],
+
+    "NPC_KANTINE_DEEP": [
+      {"nl": "Soep van de dag: tomaat. Soep van de eeuwigheid: ph'nglui.", "en": "Soup of the day: tomato. Soup of eternity: ph'nglui."},
+      {"nl": "Nieuw recept, schat. Uit R'lyeh. Het roept terug.", "en": "New recipe, love. From R'lyeh. It calls back."},
+      {"nl": "Kroket? Hij wacht al sinds de oertijd op je. Fhtagn.", "en": "Croquette? It's been waiting for you since the dawn of time. Fhtagn."},
+      {"nl": "Het haarnetje hield het niet tegen, schat. Het kwam via de koffie.", "en": "The hairnet didn't stop it, love. It came in through the coffee."},
+      {"nl": "Ik heb een extra oog, schat. Handig bij de kassa.", "en": "I've got an extra eye, love. Handy at the till."},
+      {"nl": "Taartdag is verzet naar het einde der tijden. Er komt eindelijk taart.", "en": "Cake day has moved to the end of time. There will finally be cake."}
+    ],
+
+    "NPC_KANTINE_LOVE": {"nl": "...schat.", "en": "...love."},
+
     "NPC_CONCIERGE_NAME": {"nl": "De Conciërge", "en": "The Caretaker"},
 
     "NPC_CONCIERGE_TALK": [
@@ -2724,7 +2888,7 @@
 
     "ITEM_B_SNORT_FLAVOR": {"nl": "Chagrijnig routertje. Geeft indringers een tik en dropt inkomende schoten.", "en": "Grumpy little router. Zaps intruders, drops incoming shots."},
 
-    "ITEM_B_SNORKAST_NAME": {"nl": "Snorkast", "en": "Snorkast"},
+    "ITEM_B_SNORKAST_NAME": {"nl": "MeinKraft", "en": "MeinKraft"},
 
     "ITEM_B_SNORKAST_FLAVOR": {"nl": "Beige pc uit de jaren negentig met een prachtige snor. Loopt mee en gooit tickets.", "en": "Nineties beige tower with a magnificent moustache. Follows you, throws tickets."},
 
@@ -2795,7 +2959,75 @@
     "ITEM_B_BORROW_CHECKER_REFUSED": {"nl": "cannot borrow twice", "en": "cannot borrow twice"},
     "ITEM_B_HOSTS_BESTAND_NAME": {"nl": "Hosts-bestand", "en": "Hosts File"},
     "ITEM_B_HOSTS_BESTAND_FLAVOR": {"nl": "Eén keer per verdieping: ga je neer, dan sta je in de vorige kamer.", "en": "Once per floor: when you'd go down, you resolve to the last room."},
-    "ITEM_B_HOSTS_BESTAND_FIRED": {"nl": "127.0.0.1", "en": "127.0.0.1"}
+    "ITEM_B_HOSTS_BESTAND_FIRED": {"nl": "127.0.0.1", "en": "127.0.0.1"},
+
+    "ITEM_B_TENTAKELARM_NAME": {"nl": "Tentakelarm", "en": "Tentacle Arm"},
+
+    "ITEM_B_TENTAKELARM_FLAVOR": {"nl": "Je rechterarm heeft een nieuwe hobby. Hij typt sneller dan jij. Schoten slingeren en duwen collega's weg.", "en": "Your right arm has a new hobby. It types faster than you. Shots sway and shove colleagues back."},
+
+    "ITEM_B_TENTAKELARM_PICKUP": {"nl": "Er groeit iets uit je schouder. Het zwaait naar de stagiair.", "en": "Something grows out of your shoulder. It waves at the intern."},
+
+    "ITEM_B_DERDE_OOG_NAME": {"nl": "Derde Oog", "en": "Third Eye"},
+
+    "ITEM_B_DERDE_OOG_FLAVOR": {"nl": "Ziet alles, ook de agenda van volgende week. Schoten gaan door een collega heen en komen verder.", "en": "Sees everything, next week's calendar included. Shots go through a colleague and fly further."},
+
+    "ITEM_B_DERDE_OOG_PICKUP": {"nl": "Je voorhoofd gaat open. Het eerste wat je ziet is ticket #4417.", "en": "Your forehead opens. The first thing you see is ticket #4417."},
+
+    "ITEM_B_KIEUWEN_NAME": {"nl": "Kieuwen", "en": "Gills"},
+
+    "ITEM_B_KIEUWEN_FLAVOR": {"nl": "Je ademt nu koffie. Je zwemt door de gang en je schoten komen er nat uit.", "en": "You breathe coffee now. You swim down the hallway and your shots come out wet."},
+
+    "ITEM_B_KIEUWEN_PICKUP": {"nl": "Je nek klapt open. HR noemt het persoonlijke groei.", "en": "Your neck flaps open. HR calls it personal growth."},
+
+    "ITEM_B_OOGJES_OVERAL_NAME": {"nl": "Oogjes Overal", "en": "Eyes Everywhere"},
+
+    "ITEM_B_OOGJES_OVERAL_FLAVOR": {"nl": "Elf ogen, nul blinde vlekken. Je schiet ook achter je.", "en": "Eleven eyes, no blind spots. You also fire behind you."},
+
+    "ITEM_B_OOGJES_OVERAL_PICKUP": {"nl": "Je mouw knippert naar je. Je knippert terug.", "en": "Your sleeve blinks at you. You blink back."},
+
+    "ITEM_B_LEEGTE_HALO_NAME": {"nl": "Leegte-aura", "en": "Void Halo"},
+
+    "ITEM_B_LEEGTE_HALO_FLAVOR": {"nl": "Een ring van niets boven je hoofd. Wie je raakt, ziet hem ook en rent.", "en": "A ring of nothing above your head. Whoever you hit sees it too, and runs."},
+
+    "ITEM_B_LEEGTE_HALO_PICKUP": {"nl": "Boven je hoofd gaat het licht uit. Alleen daar.", "en": "Above your head the lights go out. Only there."},
+
+    "ITEM_B_KRISTALHUID_NAME": {"nl": "Kristalhuid", "en": "Crystal Skin"},
+
+    "ITEM_B_KRISTALHUID_FLAVOR": {"nl": "Hard als een serverrack, traag als een serverrack. Twee hartjes erbij, en wie je raakt vliegt.", "en": "Hard as a server rack, slow as one. Two extra hearts, and whoever you bump into flies."},
+
+    "ITEM_B_KRISTALHUID_PICKUP": {"nl": "Op je schouders groeit kristal. Facilitair vraagt of het mag blijven staan.", "en": "Crystals grow on your shoulders. Facilities asks whether they can stay."},
+
+    "ITEM_B_TWEEDE_SCHADUW_NAME": {"nl": "Tweede Schaduw", "en": "Second Shadow"},
+
+    "ITEM_B_TWEEDE_SCHADUW_FLAVOR": {"nl": "Loopt een halve tel achter je aan en splitst elke treffer. Hij heeft ogen.", "en": "Follows half a beat behind and splits every hit. It has eyes."},
+
+    "ITEM_B_TWEEDE_SCHADUW_PICKUP": {"nl": "Je hebt twee schaduwen. De tweede kijkt naar jou.", "en": "You have two shadows. The second one is watching you."},
+
+    "ITEM_B_VLIESVLEUGELS_NAME": {"nl": "Vliesvleugels", "en": "Membrane Wings"},
+
+    "ITEM_B_VLIESVLEUGELS_FLAVOR": {"nl": "Te klein om te vliegen, groot genoeg om te zweven. Sneller, verder, iets minder grip.", "en": "Too small to fly, big enough to glide. Faster, further, a little less grip."},
+
+    "ITEM_B_VLIESVLEUGELS_PICKUP": {"nl": "Achter je schouderbladen ontvouwt zich iets. Het past niet meer in je bureaustoel.", "en": "Something unfolds behind your shoulder blades. It no longer fits your office chair."},
+
+    "ITEM_B_ONBOARDING_VOLTOOID_NAME": {"nl": "ONBOARDING VOLTOOID", "en": "ONBOARDING COMPLETE"},
+
+    "ITEM_B_ONBOARDING_VOLTOOID_FLAVOR": {"nl": "Drie mutaties, één nieuwe collega: jij. Harder, taaier, en wat je raakt raakt besmet.", "en": "Three mutations, one new colleague: you. Harder, tougher, and what you hit gets infected."},
+
+    "ITEM_B_ONBOARDING_VOLTOOID_PICKUP": {"nl": "Je badge opent nu elke deur. Ook de deuren die er niet zijn.", "en": "Your badge now opens every door. Even the ones that aren't there."},
+
+    "ITEM_B_BADEEND_NAME": {"nl": "Badeend", "en": "Rubber Duck"},
+
+    "ITEM_B_BADEEND_FLAVOR": {"nl": "Hij luistert altijd. De eerste klap op elke verdieping leg je hem uit in plaats van hem te voelen.", "en": "He always listens. The first hit on each floor, you explain to him instead of feeling it."},
+
+    "ITEM_B_BADEEND_PICKUP": {"nl": "Hij luistert altijd.", "en": "He always listens."},
+
+    "MUTATION_CARD": {"nl": "MUTATIE", "en": "MUTATION"},
+
+    "DUCK_HEARD": [
+      {"nl": "Je legt het de eend uit. Het doet al minder pijn.", "en": "You explain it to the duck. It already hurts less."},
+      {"nl": "Piep. De eend knikt. Het was een off-by-one.", "en": "Squeak. The duck nods. It was an off-by-one."},
+      {"nl": "De eend luistert. Jij voelt niks.", "en": "The duck listens. You feel nothing."}
+    ]
   },
 
   "Einde en banners": {

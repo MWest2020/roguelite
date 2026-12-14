@@ -143,6 +143,20 @@ phases:
       - {item: "Mark's playtest of v0.9 (difficulty, music per floor, the three characters)", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/61"}
       - {item: "Mark's choice on the redraw previews (#16)", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/16"}
       - {item: "v0.9.1, the pitch build: the familiar is Snorkast again (#21, per the pitch session; Mark can revert with one word), the run's AI bill on the slip under petty cash (red while it runs, the minimap 10 px lower), no I/Y and F3 in the key hints, the touch hint whole (commas quoted in ui.csv)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.9-plan.md#v091-the-pitch-build-14-dec-2026-afternoon"}
+  - id: v010
+    name: "v0.10: Mark's wishes of 14 Dec 2026 (afternoon)"
+    summary: "Mark's mail of 14 Dec 2026 15:16 and 'Meinkraft. Geen haast': MeinKraft back, the canteen host's jokes and her eldritch turn, R'lyehian chants, bigger pickup reach, the rubber duck, mutations that transform the character, floor 4 as the social-media floor with its own boss, darker cinematic music, harder bosses with telegraphed moves"
+    done_means:
+      - {item: "#21 the familiar is MeinKraft again (NL and EN)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.10-plan.md"}
+      - {item: "The canteen host: 16 jokes, a new one on every visit with no repeats until all are told; from floor 5 a tentacle, from 9 extra eyes and words from the deep, from 13 she chants", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.10-plan.md"}
+      - {item: "R'lyehian: Lovecraft's public-domain lines and our own chants for the eldritch characters and the speech that has gone", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.10-plan.md"}
+      - {item: "Pickup reach 28 units (16 before); the rubber duck ('He always listens': the first hit per floor)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.10-plan.md"}
+      - {item: "Eight mutations with stacking overlays and real play changes, and the transformation after three of them (Onboarding Voltooid)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.10-plan.md"}
+      - {item: "Floor 4 as the social-media floor: its own colleagues (Engagementboer, Merkambassadeur, Ringlamp), no managers, boss De Chief Purpose Officer with the grey 1 July phase; the target is the company's performative virtue (humour bible C 11-14)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.10-plan.md#the-floor-4-boss-why-not-a-pronoun-boss"}
+      - {item: "Darker cinematic orchestral-rock and horror music from our own render.py with new voices, more variation per floor; the web audio fix and the CI audio probe kept", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/tools/music/README.md"}
+      - {item: "Harder bosses: dash, slam and bounce moves with telegraphs from floor 2, floor 1 unchanged; the bot measured before/after (docs/reference/tuning.md, v0.10)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/tuning.md"}
+      - {item: "Mark's call on the floor-4 boss (the performative-virtue version instead of a pronoun boss)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.10-plan.md#the-floor-4-boss-why-not-a-pronoun-boss"}
+      - {item: "Mark's playtest of v0.10 (boss moves, mutations, music)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.10-plan.md"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"
@@ -164,7 +178,7 @@ phases:
       - {item: "Multiple playable characters (Mark's playtest of 4 Dec 2026: \"nu nog niet, maar later\")", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
       - {item: "A run takes 30-45 minutes and playtesters still find new items in run 5", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#12-mijlpalen-en-acceptatiecriteria"}
       - {item: "40 or more enemies (the direction of the pitch of 14 Dec 2026, with 200 items)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.9-plan.md#planning-notes-from-the-pitch-14-dec-2026"}
-      - {item: "R'lyehian on the deep floors: eldritch characters speak in R'lyehian-style lines as the floors get deeper (Mark's mail of 14 Dec 2026)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.9-plan.md#planning-notes-from-the-pitch-14-dec-2026"}
+      - {item: "R'lyehian on the deep floors: eldritch characters speak in R'lyehian-style lines as the floors get deeper (Mark's mail of 14 Dec 2026)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.9-plan.md#planning-notes-from-the-pitch-14-dec-2026"}
       - {item: "Launch in March 2027 (planning of the pitch, 14 Dec 2026)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.9-plan.md#planning-notes-from-the-pitch-14-dec-2026"}
   - id: m4
     name: "M4: Theme Pack A (Druppel)"

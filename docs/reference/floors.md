@@ -241,3 +241,17 @@ points. Summoned colleagues give no xp, no money and never count for the Janitor
 when the spawners and everything they called are freed: free the fungus first. De Zwam stands
 after the bosses in enemies.json so the waves' type indices (and the seed goldens) stay. Numbers
 per floor: docs/reference/tuning.md (v0.9).
+
+## v0.10: floor 4 is the social-media floor; boss moves
+
+Mark, 14 Dec 2026: "Floor 4 social media/ influences should not have the manager bosses ... Same
+for boss of this floor. can't be giant printer". Marketing & Socials draws De Influencer, De
+Engagementboer, De Merkambassadeur, De Ringlamp, De Marketeer, De Melding and De Moderator; its
+champion rooms have no managers (Meldingenstorm, Marketing, Mods, and new: Betaalde Demonstratie,
+Collab); its only boss is De Chief Purpose Officer (`phase_sprite`: grey below half, the 1 July
+card `PHASE_BOSS_PURPOSE_NAME`/`_SUB`, its own lines `BARK_BOSS_PURPOSE_PHASE_n`). Why this boss
+and not the one Mark first named: `docs/explanation/v0.10-plan.md`.
+
+Boss moves (enemies.json attack kinds `dash`, `slam`, `bounce`, CoreSim.MOVE_KINDS) run only for
+the floor's own boss (rank 2) and from floor `from_floor` (2 in the theme): floor 1 plays as before.
+Champion managers and summoned bosses never move.

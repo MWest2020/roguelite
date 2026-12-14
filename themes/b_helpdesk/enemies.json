@@ -442,6 +442,279 @@
    "count": 1,
    "max": 5,
    "hp": 0.7
+  },
+  "mgr_dash": {
+   "_doc": "De Manager: 'can I see that?' — a dash to your desk",
+   "kind": "dash",
+   "interval": 5.0,
+   "delay": 3.0,
+   "windup": 0.75,
+   "speed": 430,
+   "time": 0.38,
+   "recover": 0.3,
+   "dazed": 0.7,
+   "from_floor": 2,
+   "min_reach": 120
+  },
+  "hr_slam": {
+   "_doc": "De Dame van HR: the mandatory meeting lands on everyone within reach, and its forms fly out",
+   "kind": "slam",
+   "interval": 5.5,
+   "delay": 3.5,
+   "windup": 0.85,
+   "radius": 90,
+   "reach": 150,
+   "shots": 8,
+   "shot_speed": 85,
+   "shape": "diamond",
+   "recover": 0.4,
+   "from_floor": 2
+  },
+  "kater_bounce": {
+   "_doc": "Smelly Cat: caffeine crash, ricochets off the walls",
+   "kind": "bounce",
+   "interval": 8.0,
+   "delay": 4.0,
+   "windup": 0.8,
+   "speed": 250,
+   "time": 2.6,
+   "recover": 0.4,
+   "from_floor": 2
+  },
+  "ambitie_dash": {
+   "_doc": "De Ambitieuze Trainee: three dashes in a row, always the extra mile",
+   "kind": "dash",
+   "interval": 7.0,
+   "delay": 3.5,
+   "windup": 0.7,
+   "speed": 470,
+   "time": 0.32,
+   "count": 3,
+   "recover": 0.3,
+   "dazed": 0.6,
+   "from_floor": 2,
+   "min_reach": 120
+  },
+  "klant_slam": {
+   "_doc": "Karen: stamps her foot, complaints in a ring",
+   "kind": "slam",
+   "interval": 6.0,
+   "delay": 4.0,
+   "windup": 0.9,
+   "radius": 100,
+   "reach": 160,
+   "shots": 10,
+   "shot_speed": 90,
+   "shape": "card",
+   "recover": 0.4,
+   "from_floor": 2
+  },
+  "printer_bounce": {
+   "_doc": "De Grote Printer: a paper jam rattles it across the room",
+   "kind": "bounce",
+   "interval": 9.0,
+   "delay": 5.0,
+   "windup": 0.9,
+   "speed": 220,
+   "time": 3.0,
+   "recover": 0.4,
+   "from_floor": 2
+  },
+  "ceo_dash": {
+   "_doc": "De CEO: two strides towards the next acquisition",
+   "kind": "dash",
+   "interval": 6.5,
+   "delay": 4.0,
+   "windup": 0.8,
+   "speed": 450,
+   "time": 0.4,
+   "count": 2,
+   "recover": 0.3,
+   "from_floor": 2,
+   "min_reach": 120
+  },
+  "cfo_slam": {
+   "_doc": "De CFO: the budget cut lands, coins in a ring",
+   "kind": "slam",
+   "interval": 6.0,
+   "delay": 3.5,
+   "windup": 0.95,
+   "radius": 110,
+   "reach": 170,
+   "shots": 12,
+   "shot_speed": 88,
+   "shape": "card",
+   "recover": 0.4,
+   "from_floor": 2
+  },
+  "cto_bounce": {
+   "_doc": "De CTO: rides the drone round the room",
+   "kind": "bounce",
+   "interval": 8.0,
+   "delay": 4.5,
+   "windup": 0.8,
+   "speed": 300,
+   "time": 2.4,
+   "recover": 0.4,
+   "from_floor": 2
+  },
+  "cthulhu_slam": {
+   "_doc": "C.T.H.U.L.H.U. below 70 %: the whole feed lands on you, a ring of sixteen",
+   "kind": "slam",
+   "interval": 7.0,
+   "delay": 2.0,
+   "windup": 1.1,
+   "radius": 140,
+   "reach": 220,
+   "shots": 16,
+   "shot_speed": 80,
+   "shape": "circle",
+   "recover": 0.4,
+   "below": 0.7,
+   "from_floor": 2
+  },
+  "cthulhu_dash": {
+   "_doc": "C.T.H.U.L.H.U. below 35 %: lunges twice",
+   "kind": "dash",
+   "interval": 7.5,
+   "delay": 2.0,
+   "windup": 0.9,
+   "speed": 420,
+   "time": 0.42,
+   "count": 2,
+   "recover": 0.3,
+   "below": 0.35,
+   "from_floor": 2,
+   "min_reach": 120
+  },
+  "meeting_slam": {
+   "_doc": "De Eeuwige Vergadering: the gavel of the eternal meeting",
+   "kind": "slam",
+   "interval": 7.0,
+   "delay": 3.0,
+   "windup": 1.0,
+   "radius": 120,
+   "reach": 200,
+   "shots": 14,
+   "shot_speed": 80,
+   "shape": "circle",
+   "recover": 0.4,
+   "from_floor": 2
+  },
+  "deepsea_lunge": {
+   "_doc": "De Diepzeedirecteur: two lunges from the deep",
+   "kind": "dash",
+   "interval": 6.0,
+   "delay": 3.0,
+   "windup": 0.8,
+   "speed": 500,
+   "time": 0.35,
+   "count": 2,
+   "recover": 0.3,
+   "from_floor": 2,
+   "min_reach": 120
+  },
+  "deadline_bounce": {
+   "_doc": "De Deadline: the clock hand sweeps the room",
+   "kind": "bounce",
+   "interval": 7.5,
+   "delay": 3.5,
+   "windup": 0.8,
+   "speed": 320,
+   "time": 2.2,
+   "recover": 0.4,
+   "from_floor": 2
+  },
+  "bait_fan": {
+   "_doc": "De Engagementboer (v0.10): three comment baits in a fan, 'agree?'",
+   "kind": "shot",
+   "shape": "card",
+   "interval": 3.4,
+   "delay": 2.0,
+   "speed": 95,
+   "count": 3,
+   "spread": 30
+  },
+  "spotlight_ring": {
+   "_doc": "De Ringlamp (v0.10): a ring of eight flashes",
+   "kind": "shot",
+   "shape": "circle",
+   "interval": 4.4,
+   "delay": 2.2,
+   "speed": 80,
+   "count": 8,
+   "spread": 315
+  },
+  "values_fan": {
+   "_doc": "De Chief Purpose Officer, rainbow phase: seven values in a fan",
+   "kind": "shot",
+   "shape": "diamond",
+   "interval": 2.3,
+   "speed": 125,
+   "count": 7,
+   "spread": 60,
+   "above": 0.5
+  },
+  "cause_call": {
+   "_doc": "De Chief Purpose Officer, rainbow phase: books two brand ambassadors for the cause of the week (at most four)",
+   "kind": "summon",
+   "enemy": "de_ambassadeur",
+   "interval": 7.0,
+   "delay": 3.0,
+   "count": 2,
+   "max": 4,
+   "above": 0.5
+  },
+  "pivot_dash": {
+   "_doc": "De Chief Purpose Officer: the pivot, two dashes",
+   "kind": "dash",
+   "interval": 5.5,
+   "delay": 3.0,
+   "windup": 0.75,
+   "speed": 460,
+   "time": 0.36,
+   "count": 2,
+   "recover": 0.3,
+   "dazed": 0.7,
+   "from_floor": 2,
+   "min_reach": 120
+  },
+  "repost_ring": {
+   "_doc": "De Chief Purpose Officer after 1 July (below half): the values statement reposted, a ring of eighteen",
+   "kind": "shot",
+   "shape": "card",
+   "interval": 3.0,
+   "speed": 88,
+   "count": 18,
+   "spread": 340,
+   "below": 0.5
+  },
+  "allhands_slam": {
+   "_doc": "De Chief Purpose Officer after 1 July: the mandatory all-hands about the new values",
+   "kind": "slam",
+   "interval": 6.0,
+   "delay": 2.0,
+   "windup": 0.9,
+   "radius": 105,
+   "reach": 170,
+   "shots": 10,
+   "shot_speed": 90,
+   "shape": "diamond",
+   "recover": 0.4,
+   "below": 0.5,
+   "from_floor": 2
+  },
+  "viral_bounce": {
+   "_doc": "De Chief Purpose Officer after 1 July: goes viral, bounces off every wall",
+   "kind": "bounce",
+   "interval": 8.5,
+   "delay": 4.0,
+   "windup": 0.8,
+   "speed": 290,
+   "time": 2.4,
+   "recover": 0.4,
+   "below": 0.5,
+   "from_floor": 2
   }
  },
  "enemies": [
@@ -936,7 +1209,8 @@
    "contactDamage": 1,
    "attacks": [
     "memo_fan",
-    "memo_ring"
+    "memo_ring",
+    "mgr_dash"
    ],
    "frames": 4,
    "xp": 15,
@@ -962,7 +1236,8 @@
    "contactDamage": 1,
    "attacks": [
     "form_burst",
-    "mandatory_training"
+    "mandatory_training",
+    "hr_slam"
    ],
    "frames": 4,
    "xp": 15,
@@ -989,7 +1264,8 @@
    "attacks": [
     "keyboard_spam",
     "coffee_ring",
-    "kater_nap"
+    "kater_nap",
+    "kater_bounce"
    ],
    "frames": 4,
    "xp": 15,
@@ -1016,7 +1292,8 @@
    "attacks": [
     "kpi_fan",
     "networking",
-    "overtime_ring"
+    "overtime_ring",
+    "ambitie_dash"
    ],
    "frames": 4,
    "xp": 15,
@@ -1042,7 +1319,8 @@
    "contactDamage": 1,
    "attacks": [
     "complaint_fan",
-    "ask_manager"
+    "ask_manager",
+    "klant_slam"
    ],
    "frames": 4,
    "xp": 15,
@@ -1070,7 +1348,8 @@
    "attacks": [
     "paper_storm",
     "paper_jam",
-    "toner_spray"
+    "toner_spray",
+    "printer_bounce"
    ],
    "frames": 4,
    "xp": 15,
@@ -1097,7 +1376,8 @@
    "attacks": [
     "keynote_ring",
     "golf_drive",
-    "reorg"
+    "reorg",
+    "ceo_dash"
    ],
    "frames": 4,
    "xp": 15,
@@ -1123,7 +1403,8 @@
    "contactDamage": 1,
    "attacks": [
     "budget_cut",
-    "audit_ring"
+    "audit_ring",
+    "cfo_slam"
    ],
    "frames": 4,
    "xp": 15,
@@ -1150,7 +1431,8 @@
    "attacks": [
     "drone_strafe",
     "migration_ring",
-    "hire_devs"
+    "hire_devs",
+    "cto_bounce"
    ],
    "frames": 4,
    "xp": 15,
@@ -1178,11 +1460,14 @@
     "chat_ring",
     "possess",
     "feed_fan",
-    "doomscroll"
+    "doomscroll",
+    "cthulhu_slam",
+    "cthulhu_dash"
    ],
    "frames": 4,
    "xp": 40,
-   "tokens": 8
+   "tokens": 8,
+   "chant": true
   },
   {
    "id": "great_meeting",
@@ -1202,11 +1487,13 @@
    "attacks": [
     "agenda_ring",
     "minutes_fan",
-    "meeting_invite"
+    "meeting_invite",
+    "meeting_slam"
    ],
    "frames": 4,
    "xp": 30,
-   "tokens": 6
+   "tokens": 6,
+   "chant": true
   },
   {
    "id": "great_deepsea",
@@ -1226,11 +1513,13 @@
    "attacks": [
     "pressure_ring",
     "lure_fan",
-    "deep_call"
+    "deep_call",
+    "deepsea_lunge"
    ],
    "frames": 4,
    "xp": 30,
-   "tokens": 6
+   "tokens": 6,
+   "chant": true
   },
   {
    "id": "great_deadline",
@@ -1250,11 +1539,14 @@
    "attacks": [
     "tick_burst",
     "deadline_fan",
-    "overtime_storm"
+    "overtime_storm",
+    "deadline_bounce",
+    "mgr_dash"
    ],
    "frames": 4,
    "xp": 30,
-   "tokens": 6
+   "tokens": 6,
+   "chant": true
   },
   {
    "id": "de_zwam",
@@ -1277,6 +1569,116 @@
    "xp": 2,
    "family": "zwam",
    "spawner": true
+  },
+  {
+   "id": "de_engagementboer",
+   "name": "ENEMY_DE_ENGAGEMENTBOER",
+   "sprite": "characters/de-engagementboer.png",
+   "behaviour": "ranged",
+   "hp": 26,
+   "speed": 62,
+   "radius": 14,
+   "contactDamage": 1,
+   "attacks": [
+    "bait_fan"
+   ],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 19,
+    "up": 34,
+    "down": 16
+   },
+   "xp": 2,
+   "keepDistance": 140,
+   "tokens": 2,
+   "rivals": [
+    "de_moderator"
+   ],
+   "variants": {
+    "1": "characters/de-engagementboer-c1.png"
+   }
+  },
+  {
+   "id": "de_ambassadeur",
+   "name": "ENEMY_DE_AMBASSADEUR",
+   "sprite": "characters/de-ambassadeur.png",
+   "behaviour": "chase",
+   "hp": 18,
+   "speed": 98,
+   "radius": 13,
+   "contactDamage": 1,
+   "attacks": [],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 18,
+    "up": 34,
+    "down": 16
+   },
+   "xp": 1,
+   "tokens": 1,
+   "rivals": [
+    "de_jurist"
+   ],
+   "variants": {
+    "1": "characters/de-ambassadeur-c1.png"
+   }
+  },
+  {
+   "id": "de_ringlamp",
+   "name": "ENEMY_DE_RINGLAMP",
+   "sprite": "characters/de-ringlamp.png",
+   "behaviour": "ranged",
+   "hp": 30,
+   "speed": 42,
+   "radius": 14,
+   "contactDamage": 1,
+   "attacks": [
+    "spotlight_ring"
+   ],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 18,
+    "up": 32,
+    "down": 14
+   },
+   "xp": 2,
+   "keepDistance": 180,
+   "tokens": 2,
+   "variants": {
+    "1": "characters/de-ringlamp-c1.png"
+   }
+  },
+  {
+   "id": "boss_purpose",
+   "name": "ENEMY_BOSS_PURPOSE",
+   "sprite": "characters/boss-purpose.png",
+   "boss": true,
+   "behaviour": "chase",
+   "hp": 300,
+   "speed": 42,
+   "radius": 18,
+   "hurtbox": {
+    "radius": 30,
+    "up": 58,
+    "down": 18
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "values_fan",
+    "cause_call",
+    "pivot_dash",
+    "repost_ring",
+    "allhands_slam",
+    "viral_bounce"
+   ],
+   "frames": 4,
+   "xp": 15,
+   "tokens": 5,
+   "phase_sprite": {
+    "below": 0.5,
+    "sprite": "characters/boss-purpose-grijs.png"
+   }
   }
- ]
+ ],
+ "_doc_v10": "v0.10 (Mark's mail of 14 Dec 2026: 'bosse more difficult please, mele attack paterns, bouncing, dashes.... visueal ques to avoid'; 'Floor 4 social media/ influences should not have the manager bosses ... can't be giant printer'): attack kinds dash, slam and bounce are the bosses' moves (CoreSim.MOVE_KINDS: a windup the game draws as a telegraph, then the move; fields windup, speed, time, count, radius, reach, min_reach, shots, shot_speed, recover, dazed, from_floor). Only the floor's own boss runs them and only from floor `from_floor` (2: floor 1 stays as it was). Floor 4 (Marketing & Socials) gets its own colleagues and boss: De Engagementboer, De Merkambassadeur (a 'protester' the company pays), De Ringlamp and the boss De Chief Purpose Officer, whose rainbow phase ends on 1 July (game only: `phase_sprite` {below, sprite} swaps the sprite under that share of the hit points). They stand after De Zwam so every older type index (and the seed goldens) stays."
 }

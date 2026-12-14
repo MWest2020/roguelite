@@ -428,3 +428,44 @@ Same probe and the same 48 seeds as v0.7 (`tools/survival_probe.gd -- --seeds=16
 Measured before agy's review moved a second spawner in a room at least 80 units from the first (two on one spot were one body with twice the calls); that only changes where the second fungus stands.
 
 Reading: rooms from floor 4 take 1-2 s longer (the fungus keeps calling until it is freed) and the deaths move from the bosses to the ordinary and champion rooms, the pressure Mark asked for. Per room the bot loses about the same or less on floors 6-9 (fewer colleagues at once), more on 10-14. The second quarter is now steep: 6 % finish. If that is too hard in Mark's playtest, lower `spawners.chance` of the bands 12-14 (orbit, deep, conclave) in floors.json, or set their `count` to [1, 1].
+
+### v0.10: boss moves from floor 2, mutations, floor 4's own colleagues (Mark's mail of 14 Dec 2026)
+
+Same probe and the same 48 seeds as v0.9 (`tools/survival_probe.gd -- --seeds=16 --first=0/16/32 --human`, three processes, merged). Before: main at 8b16687 (v0.9.1, measured again: from floor 5 on a little different from the v0.9 "after" column, which was measured before the review moved a second spawner away from the first). After: v0.10 as merged. Besides the ½-hearts per room the table now shows the bosses (½-hearts lost per boss fight and its length), because the moves are the point.
+
+| Floor | before: survive | before: alive after | **after: survive** | **after: alive after** | before: ½-hearts per room | **after** | before: ½-hearts per boss | **after** | before: boss fight | **after** |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 100 % | 100 % | **100 %** | **100 %** | 0.25 | **0.25** | 1.88 | **1.85** | 10.3 s | **10.2 s** |
+| 2 | 94 % | 94 % | **90 %** | **90 %** | 0.57 | **0.56** | 1.84 | **1.74** | 8.4 s | **8.6 s** |
+| 3 | 96 % | 90 % | **98 %** | **88 %** | 0.71 | **0.58** | 1.26 | **1.24** | 10.0 s | **10.8 s** |
+| 4 | 98 % | 88 % | **95 %** | **83 %** | 0.34 | **0.50** | 1.17 | **1.07** | 9.7 s | **10.3 s** |
+| 5 | 90 % | 79 % | **92 %** | **77 %** | 0.42 | **0.42** | 0.91 | **1.01** | 9.6 s | **10.7 s** |
+| 6 | 100 % | 79 % | **100 %** | **77 %** | 0.18 | **0.31** | 1.18 | **1.82** | 9.4 s | **10.8 s** |
+| 7 | 84 % | 67 % | **76 %** | **58 %** | 0.32 | **0.56** | 3.25 | **2.00** | 10.7 s | **10.7 s** |
+| 8 | 84 % | 56 % | **86 %** | **50 %** | 0.14 | **0.26** | 2.44 | **3.50** | 21.9 s | **23.2 s** |
+| 9 | 100 % | 56 % | **96 %** | **48 %** | 0.62 | **0.68** | 0.72 | **1.11** | 7.0 s | **10.5 s** |
+| 10 | 93 % | 52 % | **87 %** | **42 %** | 1.22 | **0.96** | 0.84 | **0.82** | 4.9 s | **6.5 s** |
+| 11 | 96 % | 50 % | **90 %** | **38 %** | 1.41 | **1.09** | 0.44 | **0.75** | 3.2 s | **7.3 s** |
+| 12 | 67 % | 33 % | **94 %** | **35 %** | 1.84 | **1.29** | 4.69 | **3.71** | 6.6 s | **15.0 s** |
+| 13 | 62 % | 21 % | **71 %** | **25 %** | 1.65 | **1.58** | 4.20 | **2.00** | 6.7 s | **4.8 s** |
+| 14 | 30 % | 6 % | **100 %** | **25 %** | 2.47 | **1.75** | 3.00 | **2.88** | 3.4 s | **3.1 s** |
+
+| Measure | before | **after** |
+|---|---|---|
+| Alive after floor 8 | 56 % | **50 %** |
+| Whole run (14 floors) finished | 3 of 48 | **12 of 48** |
+| Deaths: normal / champion / boss rooms | 18 / 10 / 17 | **18 / 6 / 12** |
+| Minutes for the bot (median run) | 18.5 | **15.8** |
+
+What moved it, measured on the way (48 seeds each):
+
+| Version | Finished | Alive after floor 8 |
+|---|---|---|
+| v0.9.1 (before) | 3 of 48 | 56 % |
+| v0.10, first mutation numbers (+25 % damage, homing, side shots, a transformation with +35 % damage and jumping hits) | 37 of 48 | 81 % |
+| v0.10, mutations with a price | 20 of 48 | 54 % |
+| v0.10, mutations with a price, taken out of the pools | 7 of 48 | 67 % |
+| v0.10, mutations with a price, boss moves switched off | 19 of 48 | 58 % |
+| v0.10 as merged (no homing or side shots, a lighter transformation; dashes only close a gap of 120 units or more) | 12 of 48 | 50 % |
+
+Reading: floors 1-3 are as they were (the boss on floor 1 runs no moves; small differences come from the new items in the draws). The first quarter is harder: the bosses of floors 6 and 8 and the rooms of floors 6-8 cost more, and fewer runs get past floor 8 (50 % against 56 %). The bot never dodges, so for it a boss that stands still to wind up and recovers after a move is partly a pause: the elder Greats of floors 12-14, whose contact killed most v0.9 runs, now spend time in moves and kill fewer bots, and the mutations (with the transformation after three) make the late build stronger. That is why more bots finish (12 of 48 against 3). A human who reads the telegraphs gets the opposite trade: a dodged dash is free damage, a missed one costs a hit. If Mark finds the second quarter too easy in his playtest, the levers are the mutations' numbers (items/b_*.json with the tag `mutation`) and `from_floor`/`windup` per move in enemies.json.

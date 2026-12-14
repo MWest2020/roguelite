@@ -50,3 +50,24 @@ familiars. M1 had the enemies at 46-48 in realistic proportions.
   there. Everything else is the plain reduction; no fallback derivation from `speler.png` was needed.
 - Not wired into the game here: the sprites only exist in the theme folder (the character choice is
   gameplay work).
+
+## v0.10 (floor 4 "Marketing & Socials", the canteen host, mutations)
+
+- Four new sheets by agy (`art/model-sheets/raw/ms10-*`, provenance there), with the player's sheet as
+  the reference (and De Manager's for the boss scale). Mark wanted an influencer/social-media floor; the
+  satire aims up at corporate performative virtue, never at people or identities:
+  **De Engagementboer** (`de-engagementboer.png`, a farmer with a phone in each hand and a seed bag spilling
+  blank hearts and speech bubbles), **De Merkambassadeur** (`de-ambassadeur.png`, a paid "protester" with a
+  blank sign, a price tag and receipt, a timesheet clipboard), **De Ringlamp** (`de-ringlamp.png`, a ring
+  light on a walking tripod, the teal eye on its phone screen) and the boss **De Chief Purpose Officer**
+  (`boss-purpose.png`, 62 px, a beaming executive holding up a giant phone, rainbow scarf and lanyard).
+- New option `box`: the crop of the three-quarter view set by hand, when the sheet's views touch (the next
+  view's hat brim, the previous view's price tag); with `largest` for the stray bits.
+- `EDITS` now holds De Ringlamp's slit pupil and De Chief Purpose Officer's `purpose_edits()`: the sheet's
+  six-stripe scarf and lanyard reduce to brown at 62 px, so scarf, lanyard, badge and the heart T-shirt are
+  redrawn on the grid. `RAINBOW` is the exact stripe palette (the orange stripe a red-orange, never the
+  player's orange) that `art/corruption-v10/build.py` turns grey for `boss-purpose-grijs.png` (the "1 July"
+  phase: only those pixels change).
+- Code-drawn on top (no image model): the floor-4 enemies' `-c1` variants, the canteen host's eldritch stages
+  `npc-kantine-e1/e2/e3.png` (`art/corruption-v10/`), and nine mutation wearables `wear/m-*.png` plus ten
+  item icons (`art/mutations-v10/`). Previews in `docs/images/v0.10/`.

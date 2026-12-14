@@ -1,0 +1,50 @@
+{
+  "id": "b_tentakelarm",
+  "theme": "B",
+  "name": "ITEM_B_TENTAKELARM_NAME",
+  "flavor": "ITEM_B_TENTAKELARM_FLAVOR",
+  "type": "passive",
+  "quality": 3,
+  "pools": [
+    "treasure",
+    "boss",
+    "secret"
+  ],
+  "tags": [
+    "mutation",
+    "set:mutation",
+    "projectile",
+    "knockback"
+  ],
+  "stats": {
+    "damage": {
+      "mult": 1.1
+    },
+    "range": {
+      "mult": 0.85
+    }
+  },
+  "modules": [
+    {
+      "hook": "shape",
+      "module": "wave",
+      "params": {
+        "amplitude": 14,
+        "frequency": 1.6
+      }
+    },
+    {
+      "hook": "onHit",
+      "module": "knockback",
+      "params": {
+        "force": 16,
+        "forcePerStack": 6
+      }
+    }
+  ],
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-tentakel.png",
+    "wear": "m_tentacle"
+  }
+}

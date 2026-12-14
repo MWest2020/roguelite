@@ -365,6 +365,14 @@ func _update_barks(dt: float) -> void:
 	var e: int = live[rng.randi_range(0, live.size() - 1)]
 	var def: Dictionary = pack.enemy_defs()[sim.enemies.type[e]]
 	var prefix := "BARK_%s_" % str(def.get("id", "")).to_upper()
+	# v0.10: a boss in its second phase (`phase_sprite`) has its own lines (BARK_<ID>_PHASE_n), and
+	# the elder ones (`chant`) chant in R'lyehian half the time.
+	var phase: Dictionary = def.get("phase_sprite", {})
+	if not phase.is_empty() and sim.enemies.hp[e] <= sim.enemies.max_hp[e] * float(phase.get("below", 0.5)) \
+			and pack.count_keys(prefix + "PHASE_") > 0:
+		prefix += "PHASE_"
+	elif def.get("chant", false) and pack.count_keys("ELDRITCH_CHANT_") > 0 and rng.randf() < 0.5:
+		prefix = "ELDRITCH_CHANT_"
 	if not def.get("boss", false) and rng.randf() < 0.3:
 		prefix = "BARK_SUPPORT_"
 		# v0.7 per-floor identity: half of those lines come from the floor's own set
@@ -567,7 +575,9 @@ func _floor_ui() -> void:
 	for b in _barks:
 		var e := sim.enemies.slot_of(b[0])
 		if e >= 0:
-			_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -36), speak(tr(b[1]), int(b[0])))
+			# v0.10: a chant is already the deep's own words: never drifted or swapped for a cry.
+			var said := tr(b[1]) if str(b[1]).begins_with("ELDRITCH_CHANT_") else speak(tr(b[1]), int(b[0]))
+			_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -36), said)
 	for b in _free_bubbles:
 		_bubble(b[0], b[1])
 	if objects != null:
@@ -645,18 +655,28 @@ func speak(line: String, speaker: int) -> String:
 	var h := absi(hash(str(speaker) + line))
 	var cries := pack.count_keys("ELDRITCH_CRY_")
 	if level >= 3 and cries > 0:
+		# v0.10 (Mark, 14 Dec 2026: "Eldritch character should chant stuff like ph'nglui mglw'nafh
+		# Cthulhu R'lyeh wgah'nagl fhtagn ... or dagon"): every other cry is a chant in R'lyehian.
+		var chants := pack.count_keys("ELDRITCH_CHANT_")
+		if chants > 0 and (h / 7) % 2 == 0:
+			return tr("ELDRITCH_CHANT_%d" % (h % chants))
 		return tr("ELDRITCH_CRY_%d" % (h % cries))
-	var syl := pack.count_keys("ELDRITCH_SYL_")
+	var out := drift(line, 20 if level == 1 else 50, h)
+	return out + "..." if level == 2 else out
+
+
+## v0.10: `share` percent of the words of `line` turned into syllables of the deep (ELDRITCH_SYL_n,
+## R'lyehian since v0.10), chosen by a hash of `salt` (no RNG: the same line stays the same).
+func drift(line: String, share: int, salt: int) -> String:
+	var syl := pack.count_keys("ELDRITCH_SYL_") if pack != null else 0
 	if syl == 0:
 		return line
 	var words := line.split(" ")
-	var share := 20 if level == 1 else 50
 	for i in words.size():
-		var hi := absi(hash(str(h) + ":" + str(i)))
+		var hi := absi(hash(str(salt) + ":" + str(i)))
 		if hi % 100 < share:
 			words[i] = tr("ELDRITCH_SYL_%d" % ((hi / 100) % syl))
-	var out := " ".join(words)
-	return out + "..." if level == 2 else out
+	return " ".join(words)
 
 
 ## A speech bubble with its tail at `tip` (game pixels), clamped to the screen.

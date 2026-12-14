@@ -1,0 +1,40 @@
+{
+  "id": "b_oogjes_overal",
+  "theme": "B",
+  "name": "ITEM_B_OOGJES_OVERAL_NAME",
+  "flavor": "ITEM_B_OOGJES_OVERAL_FLAVOR",
+  "type": "passive",
+  "quality": 3,
+  "pools": [
+    "treasure",
+    "boss",
+    "secret"
+  ],
+  "tags": [
+    "mutation",
+    "set:mutation",
+    "projectile",
+    "backshot"
+  ],
+  "modules": [
+    {
+      "hook": "onFire",
+      "module": "backshot",
+      "params": {
+        "count": 1,
+        "countPerStack": 1,
+        "damageMult": 0.5
+      }
+    }
+  ],
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-oogjes.png",
+    "wear": "m_eyes"
+  },
+  "stats": {
+    "damage": {
+      "mult": 0.95
+    }
+  }
+}

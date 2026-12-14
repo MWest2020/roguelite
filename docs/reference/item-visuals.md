@@ -63,3 +63,24 @@ One overlay per key, whatever the number of items that give it.
 | `badge` | a second visitor badge on a blue lanyard | Inwerkkaart |
 | `shades` | sunglasses | Achterdeur, Laserpointer |
 | `partyhat` | a party hat | Reply All |
+
+### v0.10 mutations (Mark, 14 Dec 2026: "Some pickup need to (drastically) alter the character")
+
+Drawn by code (`art/mutations-v10/build.py`), layered in this order so several stack readably. A
+mutation item carries the tags `mutation` and `set:mutation`; the item tagged `transform:mutation`
+(with `needs:3`) joins the build once three different ones are carried (CoreSim.transforms) and
+wears `m_full` on top.
+
+| Key | Look | Item |
+|---|---|---|
+| `m_shadow` | a second shadow with two eyes | Tweede Schaduw |
+| `m_wings` | small membrane wings | Vliesvleugels |
+| `m_crystals` | teal crystals on the shoulders | Kristalhuid |
+| `m_tentacle` | a violet tentacle from the shoulder | Tentakelarm |
+| `m_gills` | gills and a fin crest | Kieuwen |
+| `m_eyes` | small eyes on arms and torso | Oogjes Overal |
+| `m_eye3` | a third eye | Derde Oog |
+| `m_halo` | a void ring with stars around the head | Leegte-aura |
+| `m_full` | teal seams and a violet rim over the body | Onboarding Voltooid (the transformation) |
+
+A pedestal shows an item's own `visual.sprite` icon when it has one (v0.10), else its projectile skin.

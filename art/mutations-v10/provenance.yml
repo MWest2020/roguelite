@@ -1,0 +1,36 @@
+# Provenance of the v0.10 mutation wearables and item icons (AGENTS.md: every asset records its provenance).
+# Drawn by code: art/mutations-v10/build.py, pixel by pixel, no image model, no reference images. Written by a Claude
+# sub-agent of the coding session on 2026-12-14 (Mark, v0.10: "Some pickups need to (drastically) alter the
+# character. mutations, eldritch characteristics"). Theme palette plus the AI colours (void #6B3FD8 / #3A2466,
+# possessed teal #2DE2C4) and a pale sea-green; never #FF2E88 or #FF9F1C (build.py asserts it). The tentacle helper
+# (PixelLayer: shaded blobs with top-left light, tapered tentacles, ink outline) is reused from
+# art/corruption/build.py. Approved by: nobody yet (Mark sees docs/images/v0.10/mutations.png and icons.png).
+drawn_by: "code (art/mutations-v10/build.py), Claude, 2026-12-14"
+model: none
+reference_images: none
+outputs:
+  wear (96x44, four 24x44 frames over characters/speler.png, upper body following the walk bob [0, 0, -1, 0]):
+    - wear/m-tentacle.png: "violet tentacle from the character's right shoulder (viewer's left), curling outward beside the head; tip sways a pixel per frame"
+    - wear/m-eye3.png: "third eye on the hairline, teal iris that glances and half-blinks"
+    - wear/m-gills.png: "three gill slits on the cheek (open/close per frame) and a ribbed fin crest on the crown sticking out at the back of the head"
+    - wear/m-eyes.png: "five small teal eyes on the arms, torso and thigh; one blinks per frame"
+    - wear/m-halo.png: "dark void ring with twinkling star pixels, tilted round the crown, bobbing; its back passes behind the head (no headroom above the head in the 44 px frame)"
+    - wear/m-crystals.png: "teal crystal shards out of both shoulders, a glint running along them"
+    - wear/m-shadow.png: "a second violet shadow lying on the floor to the viewer's left, a head with two teal eyes (blink in frame 2), arms creeping a pixel"
+    - wear/m-wings.png: "small leathery wings (sea-green membrane, violet bones) behind both shoulders, flapping a pixel; hidden where the body is"
+    - wear/m-full.png: "'Onboarding Voltooid': the outline turned into running teal seams, teal veins, a dithered violet aura rim; meant on top of the others"
+  icons (12x13, like props/icon-agenda.png):
+    - props/icon-tentakel.png
+    - props/icon-derde-oog.png
+    - props/icon-kieuwen.png
+    - props/icon-oogjes.png
+    - props/icon-halo.png
+    - props/icon-kristal.png
+    - props/icon-schaduw.png
+    - props/icon-vleugels.png
+    - props/icon-onboarding.png
+    - props/icon-badeend.png: "classic yellow rubber bath duck, side view, red-orange beak #F26B3A (not the player's #FF9F1C)"
+  previews:
+    - docs/images/v0.10/mutations.png
+    - docs/images/v0.10/icons.png
+recommended_wear_order: [m-shadow, m-wings, m-crystals, m-tentacle, m-gills, m-eyes, m-eye3, m-halo, m-full]
