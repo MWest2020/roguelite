@@ -431,7 +431,7 @@ Reading: rooms from floor 4 take 1-2 s longer (the fungus keeps calling until it
 
 ### v0.10: boss moves from floor 2, mutations, floor 4's own colleagues (Mark's mail of 14 Dec 2026)
 
-Same probe and the same 48 seeds as v0.9 (`tools/survival_probe.gd -- --seeds=16 --first=0/16/32 --human`, three processes, merged). Before: main at 8b16687 (v0.9.1, measured again on this host: the same numbers as the v0.9 "after" column). After: v0.10 as merged. Besides the ½-hearts per room the table now shows the bosses (½-hearts lost per boss fight and its length), because the moves are the point.
+Same probe and the same 48 seeds as v0.9 (`tools/survival_probe.gd -- --seeds=16 --first=0/16/32 --human`, three processes, merged). Before: main at 8b16687 (v0.9.1, measured again: from floor 5 on a little different from the v0.9 "after" column, which was measured before the review moved a second spawner away from the first). After: v0.10 as merged. Besides the ½-hearts per room the table now shows the bosses (½-hearts lost per boss fight and its length), because the moves are the point.
 
 | Floor | before: survive | before: alive after | **after: survive** | **after: alive after** | before: ½-hearts per room | **after** | before: ½-hearts per boss | **after** | before: boss fight | **after** |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -464,8 +464,8 @@ What moved it, measured on the way (48 seeds each):
 | v0.9.1 (before) | 3 of 48 | 56 % |
 | v0.10, first mutation numbers (+25 % damage, homing, side shots, a transformation with +35 % damage and jumping hits) | 37 of 48 | 81 % |
 | v0.10, mutations with a price | 20 of 48 | 54 % |
-| the same, mutations taken out of the pools | 7 of 48 | 67 % |
-| the same, boss moves switched off | 19 of 48 | 58 % |
+| v0.10, mutations with a price, taken out of the pools | 7 of 48 | 67 % |
+| v0.10, mutations with a price, boss moves switched off | 19 of 48 | 58 % |
 | v0.10 as merged (no homing or side shots, a lighter transformation; dashes only close a gap of 120 units or more) | 12 of 48 | 50 % |
 
-Reading: floors 1-3 are as they were (the boss on floor 1 runs no moves; small differences come from the new items in the draws). The first quarter is harder: the bosses of floors 6-8 cost more and fewer runs get past floor 8 (50 % against 56 %). The bot never dodges, so for it a boss that stands still to wind up and recovers after a move is partly a pause: the elder Greats of floors 12-14, whose contact killed most v0.9 runs, now spend time in moves and kill fewer bots, and the mutations (with the transformation after three) make the late build stronger. That is why more bots finish (12 of 48 against 3). A human who reads the telegraphs gets the opposite trade: a dodged dash is free damage, a missed one costs a hit. If Mark finds the second quarter too easy in his playtest, the levers are the mutations' numbers (items/b_*.json with the tag `mutation`) and `from_floor`/`windup` per move in enemies.json.
+Reading: floors 1-3 are as they were (the boss on floor 1 runs no moves; small differences come from the new items in the draws). The first quarter is harder: the bosses of floors 6 and 8 and the rooms of floors 6-8 cost more, and fewer runs get past floor 8 (50 % against 56 %). The bot never dodges, so for it a boss that stands still to wind up and recovers after a move is partly a pause: the elder Greats of floors 12-14, whose contact killed most v0.9 runs, now spend time in moves and kill fewer bots, and the mutations (with the transformation after three) make the late build stronger. That is why more bots finish (12 of 48 against 3). A human who reads the telegraphs gets the opposite trade: a dodged dash is free damage, a missed one costs a hit. If Mark finds the second quarter too easy in his playtest, the levers are the mutations' numbers (items/b_*.json with the tag `mutation`) and `from_floor`/`windup` per move in enemies.json.
