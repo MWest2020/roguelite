@@ -42,9 +42,7 @@ var _waves: Array = []
 const WAVE_LIFE := 0.35
 
 
-## v0.10 boss moves: the enemy types (their resolved attacks) for the telegraphs, and the blasts.
-var enemy_defs: Array = []
-## [centre, radius, seconds left] of a slam's blast ring.
+## v0.10 boss moves: [centre, radius, seconds left] of a slam's blast ring.
 var _slams: Array = []
 const SLAM_LIFE := 0.3
 
@@ -266,9 +264,10 @@ func _telegraphs() -> void:
 		if en.alive[e] == 0 or en.mv_state[e] == EnemyPool.MV_NONE:
 			continue
 		var t: int = en.type[e]
-		if t >= enemy_defs.size():
+		# The sim's own enemy types (fresh after a tweak reload), with their resolved attacks.
+		if t >= sim.enemy_defs.size():
 			continue
-		var attacks: Array = enemy_defs[t].get("attacks", [])
+		var attacks: Array = sim.enemy_defs[t].get("attacks", [])
 		var a := int(en.mv_attack[e])
 		if a >= attacks.size():
 			continue

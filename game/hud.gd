@@ -575,7 +575,9 @@ func _floor_ui() -> void:
 	for b in _barks:
 		var e := sim.enemies.slot_of(b[0])
 		if e >= 0:
-			_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -36), speak(tr(b[1]), int(b[0])))
+			# v0.10: a chant is already the deep's own words: never drifted or swapped for a cry.
+			var said := tr(b[1]) if str(b[1]).begins_with("ELDRITCH_CHANT_") else speak(tr(b[1]), int(b[0]))
+			_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -36), said)
 	for b in _free_bubbles:
 		_bubble(b[0], b[1])
 	if objects != null:

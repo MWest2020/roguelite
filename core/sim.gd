@@ -449,6 +449,9 @@ func _init(config: Dictionary) -> void:
 	var char_stats: Dictionary = config.get("character_stats", {})
 	if not char_stats.is_empty():
 		_char_item = ItemDef.from_dict({"id": "character", "stats": char_stats})
+	# v0.10: the pool before the first build, so a start build can complete a transformation (and
+	# endless mode has one too; only floor mode draws offers from it).
+	item_pool.assign(config.get("item_pool", []))
 	set_items(_with_perks(held))
 	for it in items:
 		if not it.active.is_empty():
@@ -465,7 +468,6 @@ func _init(config: Dictionary) -> void:
 	if floor_mode:
 		floor_cfg = config.get("floor_cfg", {})
 		token_rate = float(floor_cfg.get("token_rate", 0.0))
-		item_pool.assign(config.get("item_pool", []))
 		start_floor(0)
 	else:
 		start_room(0)
@@ -2300,7 +2302,8 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 						_hurt_player(float(at.get("damage", 1.0)) * damage_mult, enemies.type[e])
 					var n := int(at.get("shots", 0))
 					if n > 0:
-						_enemy_fire(e, {"count": n, "spread": 360.0 - 360.0 / n, "speed": at.get("shot_speed", 90.0), "shape": at.get("shape", "circle")}, to_player)
+						_enemy_fire(e, {"count": n, "spread": 360.0 - 360.0 / n, "speed": at.get("shot_speed", 90.0), "shape": at.get("shape", "circle"),
+							"damage": float(at.get("damage", 1.0))}, to_player)
 					ev_moves.append(["slam", p, radius])
 					_end_move(e, at)
 				"bounce":

@@ -432,7 +432,6 @@ func _build_nodes() -> void:
 		_glow_sprites.append(g)
 	_fx = preload("res://game/fx_view.gd").new()
 	_fx.pal = pal
-	_fx.enemy_defs = pack.enemy_defs()
 	var status_colors: Array[Color] = []
 	var sc: Dictionary = pack.meta.get("statusColors", {})
 	for id in StatusTable.CORE_IDS:
@@ -1613,9 +1612,9 @@ func _render(stepped := true) -> void:
 		# (De Chief Purpose Officer's rainbow goes grey on 1 July).
 		var phase: Dictionary = pack.enemy_defs()[t].get("phase_sprite", {})
 		if not phase.is_empty() and en.hp[k] <= en.max_hp[k] * float(phase.get("below", 0.5)):
-			var pt := pack.texture(str(phase.get("sprite", "")))
-			if pt != null:
-				want = pt
+			var prel := str(phase.get("sprite", ""))
+			if not prel.is_empty() and ResourceLoader.exists(pack.dir + prel):
+				want = pack.texture(prel)
 		if s.texture != want:
 			s.texture = want
 			s.hframes = _enemy_frames[t]
@@ -1746,7 +1745,7 @@ func _render(stepped := true) -> void:
 func _update_wear() -> void:
 	var keys := ""
 	var worn := {}
-	for it in held + sim.transforms:
+	for it in (held + sim.transforms if sim != null else held):
 		var w = it.visual.get("wear", null)
 		if w is String:
 			worn[w] = true

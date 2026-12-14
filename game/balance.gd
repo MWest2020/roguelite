@@ -278,7 +278,8 @@ func apply_enemies(defs: Array) -> void:
 			for a in def.get("attacks", []):
 				# The attack table's dictionaries are shared between enemies: scale a copy.
 				var c: Dictionary = a.duplicate()
-				if c.get("kind", "shot") == "shot":
+				# v0.10: a boss slam's blast and ring follow the enemy's damage too.
+				if c.get("kind", "shot") in ["shot", "slam"]:
 					c["damage"] = float(c.get("damage", 1.0)) * dmg
 				attacks.append(c)
 			def["attacks"] = attacks
