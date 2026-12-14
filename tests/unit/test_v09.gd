@@ -179,16 +179,12 @@ func test_aim_snaps_to_eight_directions() -> void:
 		eq(game.read_controls("mouse", Vector2.ZERO, Vector2.ZERO, v.normalized(), false, Vector2.ZERO)[1], want, "touch at %d degrees aims %d" % [deg, want])
 
 
-## v0.9.1 (the pitch build): the AI bill line makes the slip 31 px tall during play only. Under
-## the first screen, the options and the menu (panels from y 24-26) it keeps its one-line height,
-## and a tap on the bill line is still the touch options zone.
+## v0.9.1 (the pitch build): the AI bill line makes the slip 31 px tall in play only. Under the
+## first screen, the options, the menu and the end-of-run card it keeps its one-line height, and
+## the touch options zone follows the slip: a tap on the bill line opens the options in play, and
+## the same spot is the panel or the room again when the slip is short.
 func test_bill_line_layout() -> void:
 	var touch := preload("res://game/touch_controls.gd")
-	eq(touch.zone_at(Vector2(420, 10)), "options", "the slip's petty cash line opens the options")
-	eq(touch.zone_at(Vector2(420, 28)), "options", "the slip's AI bill line opens the options too")
-	check(touch.zone_at(Vector2(420, 40)) != "options", "below the slip is play again")
-	eq(touch.zone_at(Vector2(60, 10)), "menu", "the left of the band stays the menu")
-	eq(touch.zone_at(Vector2(300, 28)), "aim", "left of the slip, under the band, aims")
 	var main = preload("res://game/main.tscn").instantiate()
 	main.config = {"seed": "BILLLINE", "controls": "mouse", "locale": "en", "no_settings": true}
 	tree.root.add_child(main)
@@ -197,13 +193,25 @@ func test_bill_line_layout() -> void:
 	check(hud.sim.token_rate > 0.0, "the game's floors bill the AI")
 	check(hud.waiting, "the first screen waits")
 	eq(hud._slip_height(), 21.0, "under the first screen the slip has one line")
+	eq(touch.slip_bottom, 22.0, "the touch zone follows the short slip")
+	check(touch.zone_at(Vector2(420, 28)) != "options", "under the first screen the bill line's spot is not the slip")
+	eq(touch.zone_at(Vector2(420, 10)), "options", "petty cash opens the options")
 	hud.waiting = false
 	eq(hud._slip_height(), 31.0, "in play the slip shows the AI bill line")
+	await tree.physics_frame
+	eq(touch.slip_bottom, 32.0, "the touch zone follows the tall slip")
+	eq(touch.zone_at(Vector2(420, 28)), "options", "a tap on the AI bill line opens the options")
+	check(touch.zone_at(Vector2(420, 40)) != "options", "below the slip is play again")
+	eq(touch.zone_at(Vector2(60, 10)), "menu", "the left of the band stays the menu")
+	eq(touch.zone_at(Vector2(300, 28)), "aim", "left of the slip, under the band, aims")
 	hud.options_open = true
 	eq(hud._slip_height(), 21.0, "under the options the slip has one line")
 	hud.options_open = false
 	hud.menu_page = 0
 	eq(hud._slip_height(), 21.0, "under the menu the slip has one line")
 	hud.menu_page = -1
+	hud.shift_over(true)
+	eq(hud._slip_height(), 21.0, "under the end-of-run card the slip has one line")
 	main.queue_free()
 	await tree.process_frame
+	touch.slip_bottom = touch.TOP

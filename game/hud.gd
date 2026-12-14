@@ -1158,15 +1158,21 @@ func _invoice() -> void:
 		_say(_small, SMALL_SIZE, money(sim.invoice), Vector2(x + w - 3, 28), ink, true)
 
 
-## The slip is one line taller when the floor bills the AI's usage (the AI bill line). The
-## first screen, the options and the menu draw their panels from y 24-26, so under them the slip
-## keeps its one-line height (the bill shows again once the panel closes).
+## The slip is one line taller when the floor bills the AI's usage (the AI bill line), in play
+## only: the first screen, the options, the menu and the end-of-run card draw over the room from
+## the band down, so under them the slip keeps its one-line height (the bill shows again once
+## they close).
 func _slip_height() -> float:
 	return 31.0 if _bill_line() else 21.0
 
 
 func _bill_line() -> bool:
-	return sim.token_rate > 0.0 and not waiting and not options_open and menu_page < 0
+	return sim != null and sim.token_rate > 0.0 and not waiting and not options_open and menu_page < 0 and not _shift_over
+
+
+## The bottom of the slip in game pixels, for the touch options zone (TouchControls.slip_bottom).
+func slip_bottom() -> float:
+	return _slip_height() + 1.0
 
 
 ## Euros with two decimals and the locale's decimal mark (NL: comma), from the string table.

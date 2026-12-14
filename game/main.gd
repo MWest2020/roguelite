@@ -656,6 +656,8 @@ func _physics_process(_delta: float) -> void:
 	# first screen's explainer.
 	_hitbox.visible = not _hud.waiting and not _hud.options_open and _hud.menu_page < 0 and not _shift_choice
 	_touch.accept_input = _started and not _options_open and not _menu_open
+	# v0.9.1: the touch options zone follows the slip's height (the AI bill line in play only).
+	TOUCH.slip_bottom = _hud.slip_bottom()
 	# Touch: a tap on the uptime corner opens the pause menu and turns its pages, then closes it.
 	if _touch.take_menu() and _started and not _options_open:
 		if not _menu_open:
