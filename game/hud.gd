@@ -63,6 +63,8 @@ var music_muted := false
 ## v0.11 the sound effects' line of the options (volume 0-10, muted).
 var sfx_volume := 7
 var sfx_muted := false
+## v0.12 accessibility: the drawn attack hints (off by default; game/fx_view.gd `hints`).
+var hints := false
 ## v0.8 signature taunt: [enemy type, text, seconds left] over the first live enemy of that type.
 var _taunts: Array = []
 ## v0.3: bubbles at a spot, not over an enemy (a suspicious monitor's excuse): [screen position,
@@ -117,7 +119,7 @@ var touch_on := false
 ## Baselines of the menu's lines: the presets in SCHEMES order, then the languages in main.gd's
 ## LOCALES order (option_at hit-tests them).
 ## v0.11: a sixth line, the sound effects (the panel grew to fit it).
-const OPTION_Y: Array[float] = [66.0, 83.0, 113.0, 130.0, 160.0, 194.0, 220.0]
+const OPTION_Y: Array[float] = [66.0, 83.0, 113.0, 130.0, 160.0, 194.0, 211.0, 227.0]
 const OPTION_KEYS := {"mouse": "UI_SCHEME_MOUSE", "classic": "UI_SCHEME_CLASSIC"}
 const LOCALE_KEYS := {"nl": "UI_LANG_NL", "en": "UI_LANG_EN"}
 const OPTIONS_PANEL := Rect2(40, 20, 400, 246)
@@ -1084,10 +1086,12 @@ func _options() -> void:
 	var sfx_off := sfx_muted or sfx_volume <= 0
 	var svol := tr("UI_SFX_OFF") if sfx_off else tr("UI_MUSIC_VOLUME") % (sfx_volume * 10)
 	_say_centred(_font, FONT_SIZE, svol, OPTION_Y[5], _c("wall") if sfx_off else _c("player"))
+	# v0.12 accessibility: the drawn attack hints, off by default (learn the poses and sounds).
+	_say_centred(_font, SMALL_FONT_UI, tr("UI_HINTS_ON" if hints else "UI_HINTS_OFF"), OPTION_Y[6], _c("player") if hints else _c("wall"))
 	# v0.12: back to the main menu, from a run that came from it.
 	if title_line:
-		_say_centred(_font, SMALL_FONT_UI, tr("UI_OPTIONS_TO_TITLE_TOUCH" if touch_on else "UI_OPTIONS_TO_TITLE"), OPTION_Y[6], _c("desk"))
-	var keys := _wrap(_small, SMALL_SIZE, tr("UI_OPTIONS_KEYS_TOUCH" if touch_on else "UI_OPTIONS_KEYS") + ("" if touch_on else "   " + tr("UI_OPTIONS_KEYS_MUSIC") + "   " + tr("UI_OPTIONS_KEYS_SFX")), box.size.x - 16.0)
+		_say_centred(_font, SMALL_FONT_UI, tr("UI_OPTIONS_TO_TITLE_TOUCH" if touch_on else "UI_OPTIONS_TO_TITLE"), OPTION_Y[7], _c("desk"))
+	var keys := _wrap(_small, SMALL_SIZE, tr("UI_OPTIONS_KEYS_TOUCH" if touch_on else "UI_OPTIONS_KEYS") + ("" if touch_on else "   " + tr("UI_OPTIONS_KEYS_MUSIC") + "   " + tr("UI_OPTIONS_KEYS_SFX") + "   " + tr("UI_OPTIONS_KEYS_HINTS")), box.size.x - 16.0)
 	for j in keys.size():
 		_plated(_small, SMALL_SIZE, keys[j], box.end.y - 8.0 - (keys.size() - 1 - j) * 10.0, false)
 

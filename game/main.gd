@@ -11,6 +11,7 @@ extends Node2D
 ## --show-intro[=touch] (with --screenshot: the first screen, the explainer the game waits on).
 ## --floor=N (start on floor N), --boom (with --screenshot: a computer bursts just before the capture).
 ## --hold-fire (v0.11, with --screenshot: the bot never shoots, so the colleagues' tells show).
+## --hints (v0.12: the drawn attack hints of the accessibility option, for this run).
 ## v0.12 the start flow (title, personnel files, main menu; game/title_menu.gd) shows on a normal
 ## start only: never for --bot, --screenshot, a test (no_settings) or --no-title. With
 ## --screenshot, --show-title, --show-slots, --show-confirm, --show-menu (bare: the main menu),
@@ -854,6 +855,7 @@ func _build_nodes() -> void:
 		_music.setup(pack)
 		_sfx.setup(pack)
 		_load_music_settings()
+	_load_hints()
 	# v0.8 turrets (tray 2): the printer standing where the player put it.
 	for k in 4:
 		var ts := Sprite2D.new()
@@ -1772,6 +1774,8 @@ func _options_input(event: InputEvent) -> void:
 				set_music(_hud.music_volume + 1, false)
 			KEY_6, KEY_KP_6, KEY_N:
 				_toggle_sfx()
+			KEY_7, KEY_KP_7:
+				set_hints(not _hud.hints)
 			KEY_9, KEY_KP_9, KEY_BRACKETLEFT:
 				set_sfx(_hud.sfx_volume - 1, false)
 			KEY_0, KEY_KP_0, KEY_BRACKETRIGHT:
@@ -1817,6 +1821,9 @@ func _options_input(event: InputEvent) -> void:
 			_toggle_sfx()
 		return
 	if pick == SCHEMES.size() + LOCALES.size() + 2:
+		set_hints(not _hud.hints)
+		return
+	if pick == SCHEMES.size() + LOCALES.size() + 3:
 		if _hud.title_line:
 			to_title()
 		return
@@ -1863,6 +1870,25 @@ func set_sfx(volume: int, muted: bool) -> void:
 
 ## v0.11 on/off for the sound effects: what shows OFF (muted, or turned down to 0) comes back on
 ## at the default in one press (agy's review: at volume 0 it took two).
+## v0.12 accessibility (Mark, 15 Dec 2026: "we don't want red hints"; off by default): the drawn
+## attack telegraphs of v0.10-v0.11 for players who need them. Saved with the settings.
+func set_hints(on: bool) -> void:
+	_hud.hints = on
+	_fx.hints = on
+	_save_setting("access", "hints", "1" if on else "0")
+
+
+func _load_hints() -> void:
+	var on := false
+	if not config.get("bot", false) and not config.get("no_settings", false):
+		var cfg := ConfigFile.new()
+		if cfg.load(SETTINGS_PATH) == OK:
+			on = str(cfg.get_value("access", "hints", "0")) == "1"
+	on = on or config.get("hints", false)
+	_hud.hints = on
+	_fx.hints = on
+
+
 func _toggle_sfx() -> void:
 	if _hud.sfx_muted or _hud.sfx_volume <= 0:
 		set_sfx(_hud.sfx_volume if _hud.sfx_volume > 0 else SFX_DEFAULT, false)
@@ -2264,6 +2290,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["endless"] = true
 		elif a == "--boom":
 			c["boom"] = true
+		elif a == "--hints":
+			c["hints"] = true
 		elif a == "--hold-fire":
 			c["hold_fire"] = true
 		elif a.begins_with("--show-card="):
