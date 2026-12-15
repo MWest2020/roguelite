@@ -101,6 +101,8 @@ browser. The gamepad is the same in both.
 |---|---|---|
 | Start the run | any key or mouse button | any button or stick |
 | Options (control preset and language) | O or Esc; in the menu: up/down or 1/2 for the preset, left/right or 3/4 for the language, or a click on a line; Enter/Esc/O to go back | |
+| Use (chests, notes, shops, people); v0.12 with the Tentacle Arm and nothing to use in reach: **lash** (grab a colleague out of its wind-up, yank a shield bearer, reel in a heart, swat shots) | E or space | A |
+| Attack hints (v0.12, accessibility, off by default: draws the old aim lines, lanes and rings) | 7 in the options menu, or a click on its line | |
 | New run, new seed | R | Start |
 | Grant a random item (playtest cheat) | I | Y (Xbox) / triangle |
 | Debug line (projectiles, tick time, fps, seed) | F3 | |

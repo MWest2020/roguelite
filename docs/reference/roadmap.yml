@@ -8,7 +8,7 @@
 # written in the first person, without issue numbers, names or client names.
 project: roguelite
 goal: "A top-down twin-stick roguelite with absurdly many items and synergies: one shared Core and two Theme Packs, the IT/cosmic-horror office first, the desert water drop after it."
-current: v011
+current: v012
 phases:
   - {id: prep, name: "Groundwork", summary: "the tools (agy, Godot 4 headless), the private repo with the spec, the rules and a tested skeleton, the work split between agy and the factory, and style frames for Theme B that Mark approves"}
   - id: m1
@@ -168,7 +168,19 @@ phases:
       - {item: "Music quieter by default (4 of 10) and a separate sound-effects volume in the options", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.11-plan.md"}
       - {item: "Sprites, first pass: the colleagues 17 % larger in about eight colours with a solid outline, the player characters cleaned at their size", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/art/characters/README.md"}
       - {item: "Sprites, second pass: larger player characters (with every wearable and mutation overlay redrawn), bosses and NPCs in the clean style, after Mark's verdict on the first pass", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.11-plan.md#not-in-v011"}
-      - {item: "Mark's playtest of v0.11 (does a room read in a second; is it a plan, not a chore)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.11-plan.md"}
+      - {item: "Mark's playtest of v0.11 (does a room read in a second; is it a plan, not a chore)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.11-plan.md"}
+  - id: v012
+    name: "v0.12: learn (Mark's feedback of 15 Dec 2026)"
+    summary: "no red hints: every colleague tells its move with its body and its voice (a pose and a sound per move), bosses with random, phased patterns, combos and feints, harder, bigger heads and fewer larger props, computers you can see are breakable, the tentacle arm's lash, and a title screen with three save slots, character select, achievements and challenges"
+    done_means:
+      - {item: "No drawn telegraph by default (no red blink, no '!', no lines or rings): a wind-up pose per move (game/enemy_pose.gd) and a tell sound per move per enemy type (<id>-tell-<kind>.ogg); the old hints as an accessibility option, off by default", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.12-plan.md"}
+      - {item: "Bosses play patterns: one told move at a time drawn at random, three phases with a roar, combos and feints (CoreSim._pattern_tick, tests/unit/test_v12.gd)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.12-plan.md"}
+      - {item: "Harder: the bot's survival past floor 8 well below v0.11's 42 %, floors 1-2 no longer trivial; numbers in tuning.md (v0.12)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/tuning.md"}
+      - {item: "Bigger heads on every character and overlay, fewer larger outlined obstacles, large unmistakable breakable computers with a hit reaction", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.12-plan.md#art"}
+      - {item: "The Tentacle Arm lashes (grab out of a wind-up, pull, hold, reel in pickups, swat shots)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.12-plan.md#the-tentacle-arm"}
+      - {item: "Title screen, three local save slots (continue, new, delete with confirmation), main menu with character select, achievements and five challenges", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.12-plan.md#the-start"}
+      - {item: "Sprites, rest of the clean pass: De Melding, De Zwam, the Greats and familiars in the bigger-head style where it fits", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.12-plan.md#not-in-v012"}
+      - {item: "Mark's playtest of v0.12 (can you learn the poses and sounds; are the bosses worth learning; hard enough)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.12-plan.md"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"
@@ -215,7 +227,7 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "Een kamer moet je nu in een seconde kunnen lezen: minder collega's, die elk hun eigen aanvallen aankondigen (richten, stormen, een schild, flankeren, opjutten, oproepen), met een eigen geluid per vijand, zachtere muziek en grotere, rustigere sprites."
+  phase: "Geen rode hints meer: elke collega verraadt zijn aanval met zijn lijf en zijn geluid, dus je leert ze kennen; bazen wisselen van fase en zijn grillig, het is moeilijker, de koppen zijn groter, de tentakelarm grijpt en er is een titelscherm met drie opslagplekken en uitdagingen."
   next:
-    - "Ik wacht op de speeltest van v0.11: voelt het als een plan in plaats van een klusje"
+    - "Ik wacht op de speeltest van v0.12: leer je de houdingen en geluiden, zijn de bazen het leren waard, is het moeilijk genoeg"
     - "Ik bouw de vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"

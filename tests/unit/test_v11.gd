@@ -307,7 +307,8 @@ func test_every_colleague_has_moves_with_tells_and_sounds() -> void:
 func test_fewer_colleagues_and_designed_squads() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	var cfg := pack.floor_config()
-	var limits := {0: 4, 3: 6, 7: 8}
+	# v0.12 (Mark: "it's too easy still"): one more colleague per room than v0.11 (wave_base -7).
+	var limits := {0: 5, 3: 7, 7: 9}
 	for idx in limits:
 		var s: CoreSim = FLOOR.floor_sim("SQUAD%03d" % idx)
 		if idx > 0:

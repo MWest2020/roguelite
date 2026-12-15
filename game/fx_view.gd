@@ -115,12 +115,13 @@ func ingest() -> void:
 				shake = maxf(shake, 0.35)
 				for k in 18:
 					var a := rng.randf() * TAU
-					_parts.append([m[1] + Vector2(0, -20), Vector2(cos(a) * 110.0, sin(a) * 80.0 - 40.0), 0.5, [pal["possessed"], pal["glitch-cyan"]][k % 2], 2])
+					_parts.append([m[1] + Vector2(0, -20), Vector2(cos(a) * 110.0, sin(a) * 80.0 - 40.0), 0.5,
+						[pal.get("possessed", pal["paper"]), pal.get("glitch-cyan", Color(0.3, 0.9, 0.9))][k % 2], 2])
 			"roar":
-				_slams.append([m[1], 120.0, SLAM_LIFE * 1.5])
+				_slams.append([m[1], 120.0, SLAM_LIFE * 1.5, SLAM_LIFE * 1.5])
 				shake = maxf(shake, 0.3)
 			"slam":
-				_slams.append([m[1], m[2], SLAM_LIFE])
+				_slams.append([m[1], m[2], SLAM_LIFE, SLAM_LIFE])
 				shake = maxf(shake, 0.3)
 			"rally":
 				_rallies.append([m[1], m[2], RALLY_LIFE])
@@ -279,7 +280,7 @@ func _draw() -> void:
 	if _flash > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, Vector2(GameView.SIZE)), Color(1, 1, 1, 0.22 * _flash / 0.08))
 	for sl in _slams:
-		var t: float = 1.0 - sl[2] / SLAM_LIFE
+		var t: float = 1.0 - sl[2] / sl[3]
 		# v0.12: the blow itself, in paper white (red is no hint colour any more).
 		var c: Color = pal["paper"]
 		c.a = 0.9 * (1.0 - t)

@@ -17,7 +17,7 @@
   "cycle_wave": 2,
   "cycle_elite": 0.12,
   "hp_base": 0.5,
-  "big_hp": 0.85,
+  "big_hp": 0.9,
   "wave_base": -7
  },
  "loop_from": 11,

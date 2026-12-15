@@ -1385,13 +1385,14 @@ func _lash() -> void:
 		var at: Vector2 = enemies.pos[e]
 		end = at
 		var big: bool = enemy_defs[enemies.type[e]].get("boss", false)
+		var hold := float(lash_cfg.get("hold", 0.9)) * (0.45 if big else 1.0)
+		# A boss's phase change cannot be broken off or held.
 		if enemies.mv_state[e] != EnemyPool.MV_PHASE:
 			enemies.mv_state[e] = EnemyPool.MV_NONE
 			enemies.mv_feint[e] = 0
 			enemies.combo[e] = 0
-		var hold := float(lash_cfg.get("hold", 0.9)) * (0.45 if big else 1.0)
-		enemies.stun[e] = maxf(enemies.stun[e], hold)
-		enemies.held[e] = hold
+			enemies.stun[e] = maxf(enemies.stun[e], hold)
+			enemies.held[e] = maxf(enemies.held[e], hold)
 		if not big:
 			var to := player_pos + (at - player_pos).normalized() * (PLAYER_BODY + enemies.radius[e] + 14.0)
 			enemies.pos[e] = room.resolve_circle(at.lerp(to, clampf(float(lash_cfg.get("pull", 0.7)), 0.0, 1.0)), enemies.radius[e], false)
@@ -1771,6 +1772,11 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 	_move_player(move)
 	if floor_mode:
 		_update_pickups(use)
+	else:
+		# v0.12 the lash also works in the endless rooms (no pickups to use there).
+		if use and not _use_prev:
+			_lash()
+		_use_prev = use
 	_use_card(card)
 	_fire()
 	_update_chain()
@@ -2290,13 +2296,15 @@ func _update_enemies() -> void:
 			enemies.held[e] -= DT
 		# v0.12 a boss with a pattern changes phase under its phases' `below` (a shake and its sound
 		# first; it cannot be broken off).
-		if def.has("pattern") and _pattern_on(e, def):
+		if _pattern_on(e, def):
 			_pattern_phase(e, def)
 		if (charmed or afraid or enemies.stun[e] > 0.0) and enemies.mv_state[e] != EnemyPool.MV_NONE \
 				and enemies.mv_state[e] != EnemyPool.MV_PHASE:
-			# A status or a shove breaks a move off (its pose goes with it).
+			# A status or a shove breaks a move off (its pose goes with it), and any combo it opened.
 			enemies.mv_state[e] = EnemyPool.MV_NONE
 			enemies.mv_feint[e] = 0
+			enemies.combo[e] = 0
+			enemies.pat_cd[e] = maxf(enemies.pat_cd[e], 0.3)
 		# v0.11 a rally's haste: faster feet and faster attacks while it lasts.
 		var hasted: bool = enemies.haste[e] > 0.0
 		if hasted:
@@ -2341,7 +2349,7 @@ func _update_enemies() -> void:
 		var attacks = def.get("attacks", [])
 		# v0.10: no shots and no new move while a boss move runs (one thing at a time, readable).
 		if attacks is Array and enemies.stun[e] <= 0.0 and enemies.mv_state[e] == EnemyPool.MV_NONE \
-				and def.has("pattern") and _pattern_on(e, def):
+				and _pattern_on(e, def):
 			_pattern_tick(e, def, attacks, to_player, dist, hasted)
 		elif attacks is Array and enemies.stun[e] <= 0.0 and enemies.mv_state[e] == EnemyPool.MV_NONE:
 			for a in mini(attacks.size(), EnemyPool.ATTACKS):
@@ -2468,6 +2476,8 @@ static func tell_kind(at: Dictionary) -> String:
 ## Every move of a pattern has a windup (a shot or summon without one gets `windup`, default 0.6).
 ## Runs for the floor's own boss (rank 2) and for an ordinary type at any rank.
 func _pattern_on(e: int, def: Dictionary) -> bool:
+	if not def.get("pattern", null) is Dictionary:
+		return false
 	return not def.get("boss", false) or enemies.rank[e] == 2
 
 
@@ -2484,8 +2494,10 @@ func _pattern_phase(e: int, def: Dictionary) -> void:
 	var ph: Dictionary = phases[want]
 	enemies.combo[e] = 0
 	enemies.mv_feint[e] = 0
+	enemies.held[e] = 0.0
 	var roar := float(ph.get("roar", 0.0))
 	if roar <= 0.0:
+		_phase_start(e, ph, player_pos - enemies.pos[e])
 		return
 	enemies.mv_state[e] = EnemyPool.MV_PHASE
 	enemies.mv_t[e] = roar
@@ -2493,6 +2505,17 @@ func _pattern_phase(e: int, def: Dictionary) -> void:
 	enemies.stun[e] = 0.0
 	ev_tells.append([enemies.type[e], enemies.pos[e], "phase"])
 	ev_moves.append(["phase", enemies.pos[e], 0.0])
+
+
+## A phase begins (after its roar, or at once without one): its `burst` ring of shots, and
+## `haste`: it stays hurried that long (999: for good).
+func _phase_start(e: int, ph: Dictionary, to_player: Vector2) -> void:
+	var n := int(ph.get("burst", 0))
+	if n > 0:
+		_enemy_fire(e, {"count": n, "spread": 360.0 - 360.0 / n, "speed": ph.get("burst_speed", 90.0),
+			"shape": ph.get("burst_shape", "circle")}, to_player)
+	enemies.haste[e] = maxf(enemies.haste[e], float(ph.get("haste", 0.0)))
+	enemies.pat_cd[e] = 0.3
 
 
 func _pattern_fits(e: int, def: Dictionary, at: Dictionary, dist: float) -> bool:
@@ -2513,9 +2536,11 @@ func _pattern_tick(e: int, def: Dictionary, attacks: Array, to_player: Vector2, 
 	if enemies.pat_cd[e] > 0.0:
 		return
 	var a := -1
+	var from_combo := false
 	if enemies.combo[e] > 0:
 		a = enemies.combo[e] - 1
 		enemies.combo[e] = 0
+		from_combo = true
 		if a >= attacks.size() or not _pattern_fits(e, def, attacks[a], dist):
 			a = -1
 	if a < 0:
@@ -2537,7 +2562,7 @@ func _pattern_tick(e: int, def: Dictionary, attacks: Array, to_player: Vector2, 
 	# A combo's follow-up comes at once, after the first move's recovery.
 	enemies.pat_cd[e] = 0.0 if enemies.combo[e] > 0 else rng.combat.randf_range(float(gap[0]), float(gap[-1])) / fire_rate_mult
 	enemies.last_move[e] = a + 1
-	if float(ph.get("feint", 0.0)) > 0.0 and enemies.combo[e] == 0 and rng.combat.randf() < float(ph["feint"]):
+	if float(ph.get("feint", 0.0)) > 0.0 and enemies.combo[e] == 0 and not from_combo and rng.combat.randf() < float(ph["feint"]):
 		var others: Array[int] = []
 		for m in ph.get("moves", []):
 			var k := int(m)
@@ -2574,14 +2599,8 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 			enemies.mv_state[e] = EnemyPool.MV_NONE
 			var phases: Array = def.get("pattern", {}).get("phases", [])
 			var ph: Dictionary = phases[clampi(enemies.pat_phase[e], 0, phases.size() - 1)] if not phases.is_empty() else {}
-			var n := int(ph.get("burst", 0))
-			if n > 0:
-				_enemy_fire(e, {"count": n, "spread": 360.0 - 360.0 / n, "speed": ph.get("burst_speed", 90.0),
-					"shape": ph.get("burst_shape", "circle")}, to_player)
-			# `haste`: the phase leaves it hurried for that long (999: for good).
-			enemies.haste[e] = maxf(enemies.haste[e], float(ph.get("haste", 0.0)))
+			_phase_start(e, ph, to_player)
 			ev_moves.append(["roar", p, 0.0])
-			enemies.pat_cd[e] = 0.3
 		return
 	var a := int(enemies.mv_attack[e])
 	if a >= attacks.size():
@@ -2595,6 +2614,11 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 		if b < attacks.size():
 			a = b
 			enemies.mv_attack[e] = b
+			enemies.last_move[e] = b + 1
+			var d := to_player / dist if dist > 0.01 else Vector2.RIGHT
+			if attacks[b].get("kind", "shot") == "bounce":
+				d = Vector2(1.0 if d.x >= 0.0 else -1.0, 1.0 if d.y >= 0.0 else -1.0).normalized()
+			enemies.mv_dir[e] = d
 			var w := maxf(float(attacks[b].get("windup", 0.6)) * 0.6, 0.2)
 			enemies.mv_t[e] = w
 			enemies.mv_len[e] = w
