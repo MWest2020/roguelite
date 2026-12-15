@@ -71,3 +71,28 @@ familiars. M1 had the enemies at 46-48 in realistic proportions.
 - Code-drawn on top (no image model): the floor-4 enemies' `-c1` variants, the canteen host's eldritch stages
   `npc-kantine-e1/e2/e3.png` (`art/corruption-v10/`), and nine mutation wearables `wear/m-*.png` plus ten
   item icons (`art/mutations-v10/`). Previews in `docs/images/v0.10/`.
+
+## v0.11 clean pass (Mark, 15 Dec 2026: "less detail, a bit larger")
+
+`art/clean-v11/build.py` (code only, no image model; provenance in `art/clean-v11/provenance.yml`). A
+first pass towards a cleaner look, from our own model sheets:
+
+- **Ordinary enemies** (all 20 ordinary colleagues except De Zwam): re-reduced from their sheet at
+  1.18x the v0.10 height (40 -> 47 px, figure with outline 42 -> 49), with a palette of 8 colours per
+  sprite (median cut over the figure's own pixels, near-equal colours merged) instead of 28, so
+  shading reads as flat two-tone areas; the possessed teal stays on top as a signal. Two majority
+  passes remove single-pixel noise, stray silhouette dots are cut, dark suits are lifted further
+  (0.6 instead of 0.45) so they separate from the ink outline, and the outline is solid ink with no
+  rim of light (the rim was the speckle). Shadow and step cycle as before. About 10 colours per
+  sprite (was 37-51).
+- **Corruption variants** (`-c1/-c2/-c3`): the pixels each v0.10 variant added or changed over its
+  base are carried onto the new base frame by frame (per-axis scale from the old figure's box to the
+  new one, anchored at the feet, nearest neighbour). The padding scheme stays (sides and top, none
+  below, scaled with the figure), so a variant is still drawn bottom-centred on the same spot.
+- **Player characters**: exactly the same silhouette and 24x44 (27x44, 31x44) frames, because every
+  wear overlay (`wear/*.png`) is drawn at fixed pixel coordinates of that frame: only the colours
+  change (rim light out, a shared small palette over the four frames, single-pixel noise cleaned;
+  the orange lanyard, the ink and small accents such as De Hotdesker's red sneakers stay exact). The
+  script asserts the alpha is unchanged. Making the player larger needs the wear overlays redrawn.
+- The old sprites are read from git at v0.10 (`BASE_REV`), so a re-run gives the same files.
+  Before/after: `docs/images/v0.11/sprites-before-after.png`.

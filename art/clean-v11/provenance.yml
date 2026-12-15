@@ -1,0 +1,14 @@
+# Provenance of the v0.11 clean pass (AGENTS.md: every asset records its provenance).
+drawn_by: "code (art/clean-v11/build.py), Claude sub-agent of the coding session, 2026-12-15"
+model: none
+reference_images: none
+sources:
+  - "art/model-sheets/raw/*.jpg (our own approved sheets, provenance in art/model-sheets/provenance.yml), re-reduced for the ordinary enemies"
+  - "themes/b_helpdesk/characters/*.png at git 85c771f (v0.10): the player characters (recoloured, same silhouette) and the corruption variants (their added pixels carried over)"
+concept: "Mark's mail of 15 Dec 2026: less detail, a bit larger, cleaner. Concept only; no other game's sprites, palette or names used."
+outputs:
+  - "characters/speler.png, speler-snel.png, speler-zwaar.png: clean colours, same geometry"
+  - "characters/de-{klant,stagiair,postbode,projectmanager,scrum-master,developer,printer,programmeur,recruiter,jurist,moderator,influencer,engagementboer,ambassadeur,ringlamp,marketeer,melding,consultant,accountmanager,loodgieter}.png: 1.18x, 8-colour palette"
+  - "characters/<those>-c1/-c2/-c3.png (where they existed): variants carried onto the new bases"
+  - "docs/images/v0.11/sprites-before-after.png"
+approved_by: "nobody yet (Mark sees it with v0.11)"
