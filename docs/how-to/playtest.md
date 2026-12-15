@@ -109,6 +109,12 @@ it does). Volume and on/off are in the options (**O** or **Esc**): **-** and **+
 at once. The choice is remembered on that computer or browser. A cleared room plays the music
 muffled; in the browser a little quieter instead (the browser plays without Godot's bus effects).
 
+Since v0.11 (Mark, 15 Dec 2026: "De muziek mag ook zachter") the music starts at 40 % (70 %
+before; a saved 70 % moves down once, any other saved choice stays), and the **sound effects**
+(every colleague's tell before an attack, its hit and its free, a shield's clank) have their own
+line in the options: **6** for on/off, **9** and **0** for the volume, or a click on that line
+(left third quieter, right third louder, middle on/off).
+
 To check that a Web build is really audible (v0.8.1: v0.8 was silent in the browser), run the
 probe against it, from the repository:
 

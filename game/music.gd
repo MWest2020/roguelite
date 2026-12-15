@@ -38,7 +38,8 @@ var final_track := ""
 ## v0.9: room kind -> loop (theme.json "rooms"; v0.8's "canteen" key still counts).
 var rooms := {}
 var stinger: AudioStream = null
-var volume := 7
+## v0.11: 4 (was 7; Mark, 15 Dec 2026: "De muziek mag ook zachter").
+var volume := 4
 var muted := false
 var current := ""
 var _a: AudioStreamPlayer

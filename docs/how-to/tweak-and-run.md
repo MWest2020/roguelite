@@ -233,9 +233,12 @@ Die getallen staan al als data in de themamap en mag je net zo goed aanpassen (F
 `enemies.json` mee, de rest geldt bij een nieuwe run):
 
 - [`enemies.json`](../../themes/b_helpdesk/enemies.json): per vijand de basis-levenspunten (`hp`),
-  snelheid (`speed`), aanvallen;
+  snelheid (`speed`), aanvallen; sinds v0.11 per aanval ook de `windup` (hoe lang de waarschuwing
+  duurt voordat hij aanvalt), `interval` (hoe vaak) en per vijand een `shield` (`arc`: hoe breed,
+  `turn`: hoe snel hij draait) of `behaviour` `flank` (`docs/explanation/v0.11-plan.md`);
 - [`floors.json`](../../themes/b_helpdesk/floors.json) `scale`: de groei per verdieping en per
-  kwartaal; per verdieping de vijanden, bazen en eigenschappen;
+  kwartaal; per verdieping de vijanden, bazen en eigenschappen, en sinds v0.11 de `squads` (de
+  vaste groepjes waar een kamer omheen gebouwd wordt);
 - [`levels.json`](../../themes/b_helpdesk/levels.json): de start van een run, de xp-curve, de perks.
 
 Wat elk getal doet en de metingen erachter: [`docs/reference/tuning.md`](../reference/tuning.md).

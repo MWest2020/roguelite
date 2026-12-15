@@ -120,7 +120,8 @@ func _load_enemies() -> void:
 		for attack_id in ids:
 			var a = table.get(attack_id, null) if attack_id is String and not attack_id.begins_with("_") else null
 			# v0.10: the bosses' moves (dash, slam, bounce: CoreSim.MOVE_KINDS) are attacks too.
-			if not (a is Dictionary) or not a.get("kind", "shot") in ["shot", "summon", "dash", "slam", "bounce"]:
+			# v0.11: and the colleagues' rally.
+			if not (a is Dictionary) or not a.get("kind", "shot") in ["shot", "summon", "dash", "slam", "bounce", "rally"]:
 				errors.append("%s: enemy %s has an unknown attack %s" % [path, def.get("id", "?"), str(attack_id)])
 				continue
 			if a.get("kind") == "summon":
@@ -264,6 +265,9 @@ func floor_config(base: Dictionary = {}) -> Dictionary:
 		var band: Dictionary = b.duplicate(true)
 		band["types"] = _indices(band.get("types", []), rel)
 		band["boss_types"] = _indices(band.get("bosses", []), rel)
+		# v0.11 squads: designed compositions, as type indices.
+		if band.has("squads"):
+			band["squads"] = (band["squads"] as Array).map(func(sq): return _indices(sq, rel))
 		# v0.4: a band may bring its own notes (no office fridge on the roof).
 		band["notes"] = _note_kinds(band["notes"]) if band.has("notes") else notes.duplicate()
 		# v0.5 per-floor identity: the band's own notes (floor_notes: FLOORNOTE_<BAND>_n) and the

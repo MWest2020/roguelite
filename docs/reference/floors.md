@@ -255,3 +255,17 @@ and not the one Mark first named: `docs/explanation/v0.10-plan.md`.
 Boss moves (enemies.json attack kinds `dash`, `slam`, `bounce`, CoreSim.MOVE_KINDS) run only for
 the floor's own boss (rank 2) and from floor `from_floor` (2 in the theme): floor 1 plays as before.
 Champion managers and summoned bosses never move.
+
+## v0.11: fewer colleagues, rooms built round a squad
+
+Mark's mail of 15 Dec 2026 ("minder enemies ... binnen 1 seconde de kamer analyseren en een plan
+formuleren"; `docs/explanation/v0.11-plan.md`).
+
+- **Wave size** (`floors.json` `scale`): `wave_base` -8, `wave` 0.5 per floor, `wave_cap` 9,
+  `cycle_wave` 2 per quarter: four colleagues in a room on floor 1, five on floor 3, six on
+  floor 5, seven or eight from floor 7 (v0.10: eight on floor 1 up to twenty). Elite groups of
+  ordinary colleagues hold at most six; the shield bearers' groups four.
+- **Squads** (band `squads`, enemy ids; `ThemePack.floor_config` turns them into type indices):
+  `RoomLayout.generate` draws one squad per wave from the layout stream and puts its colleagues
+  first, then fills the wave from the band's `types` as before. Same seed, same squads (the floor
+  goldens were rewritten for the extra draw).

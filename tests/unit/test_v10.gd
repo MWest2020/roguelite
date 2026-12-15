@@ -58,12 +58,19 @@ func test_floor_one_keeps_its_bosses() -> void:
 		s2.step(Vector2.ZERO, -1)
 		moved = moved or s2.enemies.mv_state[0] != EnemyPool.MV_NONE
 	check(not moved, "a rank-1 boss never moves")
-	# The theme: every move attack starts at floor 2 or later.
-	var table: Dictionary = ThemePack._read_json("res://themes/b_helpdesk/enemies.json").get("attacks", {})
+	# The theme: every boss move starts at floor 2 or later (v0.11: the colleagues' own moves,
+	# test_v11, run from floor 1).
+	var data := ThemePack._read_json("res://themes/b_helpdesk/enemies.json")
+	var table: Dictionary = data.get("attacks", {})
+	var boss_attacks := {}
+	for def in data.get("enemies", []):
+		if def.get("boss", false):
+			for id in def.get("attacks", []):
+				boss_attacks[id] = true
 	var moves := 0
 	for id in table:
 		var a = table[id]
-		if a is Dictionary and str(a.get("kind", "")) in CoreSim.MOVE_KINDS:
+		if a is Dictionary and boss_attacks.has(id) and str(a.get("kind", "")) in CoreSim.MOVE_KINDS:
 			moves += 1
 			check(int(a.get("from_floor", 1)) >= 2, "%s starts on floor 2 or later" % id)
 			check(float(a.get("windup", 0.0)) >= 0.6, "%s gives at least 0.6 s to see it coming" % id)

@@ -56,7 +56,9 @@ func test_music_plays_after_the_first_input() -> void:
 	eq(str(m._a.bus), MusicPlayer.BUS, "on the Music bus")
 	var b := AudioServer.get_bus_index(MusicPlayer.BUS)
 	check(not AudioServer.is_bus_mute(b), "the Music bus is not muted")
-	check(AudioServer.get_bus_volume_db(b) > -10.0, "at the default volume it is audible (%.1f dB)" % AudioServer.get_bus_volume_db(b))
+	# v0.11: the default is lower (4 of 10, about -16 dB; 7 before), still clearly audible.
+	check(AudioServer.get_bus_volume_db(b) > -20.0, "at the default volume it is audible (%.1f dB)" % AudioServer.get_bus_volume_db(b))
+	check(AudioServer.get_bus_volume_db(b) < -12.0, "and quieter than v0.10's default (%.1f dB)" % AudioServer.get_bus_volume_db(b))
 	check(not AudioServer.is_bus_mute(0) and AudioServer.get_bus_volume_db(0) > -1.0, "Master is open")
 	# Into the boss room: the loop switches after the stinger and keeps playing.
 	for r in s.floor.rooms:

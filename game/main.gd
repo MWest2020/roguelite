@@ -10,6 +10,7 @@ extends Node2D
 ## readability check of style guide §3). --show-options (with --screenshot: the options menu over the frame).
 ## --show-intro[=touch] (with --screenshot: the first screen, the explainer the game waits on).
 ## --floor=N (start on floor N), --boom (with --screenshot: a computer bursts just before the capture).
+## --hold-fire (v0.11, with --screenshot: the bot never shoots, so the colleagues' tells show).
 ## The Core works in world units; everything here is drawn on the 480x270 game grid (GameView).
 ## `config` can be set by a test before the node enters the tree instead.
 
@@ -34,6 +35,11 @@ const WALK_TICKS := 6
 ## The choice is kept in SETTINGS_PATH (the browser's storage on the Web).
 const SCHEMES: Array[String] = ["mouse", "classic"]
 const SETTINGS_PATH := "user://settings.cfg"
+## v0.11 audio defaults (0-10): the music lower than v0.8's 7 (Mark, 15 Dec 2026: "De muziek mag
+## ook zachter"), the sound effects on their own line.
+const MUSIC_DEFAULT := 4
+const MUSIC_DEFAULT_V8 := 7
+const SFX_DEFAULT := 7
 ## Languages (v0.2.1, Mark's mail of 4 Dec 2026: "language afhankelijk van browser? en
 ## aanpasbaar?"). The default follows the system language, which on the Web is the browser's
 ## (navigator.language), English for anything but Dutch; the options menu switches it, and the
@@ -110,6 +116,8 @@ var _menu_open := false
 ## turrets on screen, and the certificates of this room (announced together).
 var _feed: AchievementFeed
 var _music: MusicPlayer
+## v0.11 the enemies' sound effects (game/sfx.gd), on their own bus and volume.
+var _sfx: SfxPlayer
 var _turret_sprites: Array[Sprite2D] = []
 var _certs: Array = []
 var _cert_wait := 0.0
@@ -526,8 +534,11 @@ func _build_nodes() -> void:
 	# v0.8 music: not for the bot, tests and screenshots (and nothing to hear headless).
 	_music = MusicPlayer.new()
 	add_child(_music)
+	_sfx = SfxPlayer.new()
+	add_child(_sfx)
 	if not config.get("bot", false) and not config.has("screenshot") and DisplayServer.get_name() != "headless":
 		_music.setup(pack)
+		_sfx.setup(pack)
 		_load_music_settings()
 	# v0.8 turrets (tray 2): the printer standing where the player put it.
 	for k in 4:
@@ -695,6 +706,10 @@ func _physics_process(_delta: float) -> void:
 		bot.decide(sim)
 		move = bot.move
 		aim = bot.aim
+		# v0.11 --hold-fire (screenshots): the bot walks but never shoots, so the colleagues live
+		# long enough to show their tells.
+		if config.get("hold_fire", false):
+			aim = -1
 	else:
 		var touch_on: bool = _touch.active
 		var r := read_controls(scheme,
@@ -721,6 +736,8 @@ func _physics_process(_delta: float) -> void:
 	sim.step(move, aim, use, card)
 	tick_ms = lerpf(tick_ms, (Time.get_ticks_usec() - t0) / 1000.0, 0.1)
 	ticks += 1
+	if _sfx != null:
+		_sfx.follow(sim)
 	_after_step()
 	# --boom (screenshots): sets off the computer nearest the room's centre a few ticks before the
 	# capture, so the picture shows a chain reaction.
@@ -1232,6 +1249,8 @@ func _count_progress() -> void:
 func _input(event: InputEvent) -> void:
 	if _music != null and not _music.live and _is_start(event):
 		_music.start(sim)
+	if _sfx != null and not _sfx.live and _is_start(event):
+		_sfx.live = true
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1424,6 +1443,12 @@ func _options_input(event: InputEvent) -> void:
 				set_music(_hud.music_volume - 1, false)
 			KEY_EQUAL, KEY_PLUS, KEY_KP_ADD:
 				set_music(_hud.music_volume + 1, false)
+			KEY_6, KEY_KP_6, KEY_N:
+				_toggle_sfx()
+			KEY_9, KEY_KP_9, KEY_BRACKETLEFT:
+				set_sfx(_hud.sfx_volume - 1, false)
+			KEY_0, KEY_KP_0, KEY_BRACKETRIGHT:
+				set_sfx(_hud.sfx_volume + 1, false)
 			KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE, KEY_O, KEY_SPACE:
 				_set_options_open(false)
 	elif event is InputEventScreenTouch:
@@ -1446,6 +1471,16 @@ func _options_input(event: InputEvent) -> void:
 		else:
 			set_music(_hud.music_volume, not _hud.music_muted)
 		return
+	if pick == SCHEMES.size() + LOCALES.size() + 1:
+		# v0.11 the sound-effects line, the same way.
+		var dx: float = event.position.x - GameView.SIZE.x / 2.0 if event is InputEventMouseButton else 0.0
+		if dx < -22.0:
+			set_sfx(_hud.sfx_volume - 1, false)
+		elif dx > 22.0:
+			set_sfx(_hud.sfx_volume + 1, false)
+		else:
+			_toggle_sfx()
+		return
 	if pick < 0:
 		return
 	if pick < SCHEMES.size():
@@ -1462,7 +1497,7 @@ func _options_input(event: InputEvent) -> void:
 func set_music(volume: int, muted: bool) -> void:
 	# Turning music on at volume 0 brings it back at the default.
 	if not muted and volume <= 0 and _hud.music_muted:
-		volume = 7
+		volume = MUSIC_DEFAULT
 	_hud.music_volume = clampi(volume, 0, 10)
 	_hud.music_muted = muted
 	if _music != null:
@@ -1473,14 +1508,56 @@ func set_music(volume: int, muted: bool) -> void:
 	_save_setting("audio", "music_muted", "1" if muted else "0")
 
 
+## v0.11 sound-effects volume (0-10) and mute, apart from the music's, kept in the settings.
+func set_sfx(volume: int, muted: bool) -> void:
+	if not muted and volume <= 0 and _hud.sfx_muted:
+		volume = SFX_DEFAULT
+	_hud.sfx_volume = clampi(volume, 0, 10)
+	_hud.sfx_muted = muted
+	if _sfx != null:
+		_sfx.volume = _hud.sfx_volume
+		_sfx.muted = muted
+		_sfx.apply_volume()
+	_save_setting("audio", "sfx_volume", str(_hud.sfx_volume))
+	_save_setting("audio", "sfx_muted", "1" if muted else "0")
+
+
+## v0.11 on/off for the sound effects: what shows OFF (muted, or turned down to 0) comes back on
+## at the default in one press (agy's review: at volume 0 it took two).
+func _toggle_sfx() -> void:
+	if _hud.sfx_muted or _hud.sfx_volume <= 0:
+		set_sfx(_hud.sfx_volume if _hud.sfx_volume > 0 else SFX_DEFAULT, false)
+	else:
+		set_sfx(_hud.sfx_volume, true)
+
+
+## v0.11 (Mark, 15 Dec 2026: "De muziek mag ook zachter"): the music starts at MUSIC_DEFAULT (4,
+## about -16 dB; 7 before). A saved volume of exactly the old default moves down once
+## (`audio/defaults` 11 marks it), a volume someone chose stays.
 func _load_music_settings() -> void:
 	var cfg := ConfigFile.new()
+	_hud.music_volume = MUSIC_DEFAULT
+	_hud.sfx_volume = SFX_DEFAULT
 	if not config.get("no_settings", false) and cfg.load(SETTINGS_PATH) == OK:
-		_hud.music_volume = clampi(int(str(cfg.get_value("audio", "music_volume", "7"))), 0, 10)
+		_hud.music_volume = clampi(int(str(cfg.get_value("audio", "music_volume", str(MUSIC_DEFAULT)))), 0, 10)
+		if int(str(cfg.get_value("audio", "defaults", "0"))) < 11 and _hud.music_volume == MUSIC_DEFAULT_V8:
+			_hud.music_volume = MUSIC_DEFAULT
+			_save_setting("audio", "music_volume", str(MUSIC_DEFAULT))
 		_hud.music_muted = str(cfg.get_value("audio", "music_muted", "0")) == "1"
+		_hud.sfx_volume = clampi(int(str(cfg.get_value("audio", "sfx_volume", str(SFX_DEFAULT)))), 0, 10)
+		_hud.sfx_muted = str(cfg.get_value("audio", "sfx_muted", "0")) == "1"
+		if int(str(cfg.get_value("audio", "defaults", "0"))) < 11:
+			_save_setting("audio", "defaults", "11")
+	elif not config.get("no_settings", false) and not FileAccess.file_exists(SETTINGS_PATH):
+		# A first start: the defaults are already v0.11's.
+		_save_setting("audio", "defaults", "11")
 	_music.volume = _hud.music_volume
 	_music.muted = _hud.music_muted
 	_music.apply_volume()
+	if _sfx != null:
+		_sfx.volume = _hud.sfx_volume
+		_sfx.muted = _hud.sfx_muted
+		_sfx.apply_volume()
 
 
 func _set_options_open(open: bool) -> void:
@@ -1625,8 +1702,11 @@ func _render(stepped := true) -> void:
 		s.flip_h = sim.player_pos.x < en.pos[k].x
 		s.modulate = Color(1.8, 1.8, 1.8) if sim.tick - en.hurt_tick[k] < 3 else _enemy_tint
 		# v0.10: a boss winding up a move blinks red (with the telegraph the effects layer draws).
-		if en.mv_state[k] == EnemyPool.MV_WINDUP and (sim.tick / 4) % 2 == 0:
-			s.modulate = Color(1.7, 0.75, 0.75)
+		# v0.11: every colleague's windup too, and it rises a pixel (the pose of the tell).
+		if en.mv_state[k] == EnemyPool.MV_WINDUP:
+			s.position.y -= 1
+			if (sim.tick / 4) % 2 == 0:
+				s.modulate = Color(1.7, 0.75, 0.75)
 		var g := _glow_sprites[k]
 		var gt: Texture2D = _glow_textures[t]
 		g.visible = gt != null
@@ -1838,6 +1918,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["endless"] = true
 		elif a == "--boom":
 			c["boom"] = true
+		elif a == "--hold-fire":
+			c["hold_fire"] = true
 		elif a.begins_with("--show-card="):
 			c["show_card"] = a.substr(12)
 		elif a.begins_with("--floor="):

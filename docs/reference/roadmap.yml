@@ -8,7 +8,7 @@
 # written in the first person, without issue numbers, names or client names.
 project: roguelite
 goal: "A top-down twin-stick roguelite with absurdly many items and synergies: one shared Core and two Theme Packs, the IT/cosmic-horror office first, the desert water drop after it."
-current: v09
+current: v011
 phases:
   - {id: prep, name: "Groundwork", summary: "the tools (agy, Godot 4 headless), the private repo with the spec, the rules and a tested skeleton, the work split between agy and the factory, and style frames for Theme B that Mark approves"}
   - id: m1
@@ -156,7 +156,19 @@ phases:
       - {item: "Darker cinematic orchestral-rock and horror music from our own render.py with new voices, more variation per floor; the web audio fix and the CI audio probe kept", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/tools/music/README.md"}
       - {item: "Harder bosses: dash, slam and bounce moves with telegraphs from floor 2, floor 1 unchanged; the bot measured before/after (docs/reference/tuning.md, v0.10)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/tuning.md"}
       - {item: "Mark's call on the floor-4 boss (the performative-virtue version instead of a pronoun boss)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.10-plan.md#the-floor-4-boss-why-not-a-pronoun-boss"}
-      - {item: "Mark's playtest of v0.10 (boss moves, mutations, music)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.10-plan.md"}
+      - {item: "Mark's playtest of v0.10 (boss moves, mutations, music)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.11-plan.md"}
+  - id: v011
+    name: "v0.11: tactical (Mark's mail of 15 Dec 2026)"
+    summary: "a room you read in a second and answer with a plan: fewer colleagues, each with two or three told moves of its own (aimed shots, charges, slams, shields, flankers, rallies, summons), rooms built round designed squads, a sound per enemy, softer music with its own sound-effects volume, and a first pass of larger, cleaner sprites"
+    done_means:
+      - {item: "Fewer colleagues per room (4 on floor 1 up to 7-8 from floor 7; v0.10 had 8-20) and elite swarms cut to six", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.11-plan.md"}
+      - {item: "Every ordinary colleague has two or three moves with a tell (windup, red blink, '!', telegraph, a tell sound); shields, flankers, rallies and summons as new Core verbs; AI states covered by tests/unit/test_v11.gd", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.11-plan.md"}
+      - {item: "Rooms built round designed squads per floor (a shield bearer in front of a shooter, a priority target behind chargers)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.11-plan.md"}
+      - {item: "A tell, hit and free sound per enemy type, synthesised (tools/sfx/render.py), on its own Sfx bus from the bus layout", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/tools/sfx/README.md"}
+      - {item: "Music quieter by default (4 of 10) and a separate sound-effects volume in the options", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.11-plan.md"}
+      - {item: "Sprites, first pass: the colleagues 17 % larger in about eight colours with a solid outline, the player characters cleaned at their size", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/art/characters/README.md"}
+      - {item: "Sprites, second pass: larger player characters (with every wearable and mutation overlay redrawn), bosses and NPCs in the clean style, after Mark's verdict on the first pass", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.11-plan.md#not-in-v011"}
+      - {item: "Mark's playtest of v0.11 (does a room read in a second; is it a plan, not a chore)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.11-plan.md"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"
@@ -168,7 +180,7 @@ phases:
       - {item: "Art pass 2 toward frame A: light pools in hard bands, vignette, glowing possessed eyes, a real step cycle, suits that separate from the carpet; readability re-checked with 150 shots", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/17"}
       - {item: "Parity with frame A (a fresh-eyes review said not yet on par): characters redrawn in frame A's proportions, the camera closer (about 344x192), a deeper back wall; Mark's call on the camera", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/16"}
       - {item: "Art for the slice on the 480x270 grid: the other enemies, items and room types in the room kit's style, hand-drawn walk cycles and the back and side views", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/style-guide-b.md#10-direction-a-in-production-the-grid"}
-      - {item: "Enemy attacks designed per enemy type (Mark's mail of 4 Dec 2026: no enemy shoots at first); the bad ticket stays designed in the theme's attack table but unused until a type's design gives it one", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/style-guide-b.md#51-enemy-behaviour-and-abilities-m1-now-m2-and-later"}
+      - {item: "Enemy attacks designed per enemy type (Mark's mail of 4 Dec 2026: no enemy shoots at first); the bad ticket stays designed in the theme's attack table but unused until a type's design gives it one", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.11-plan.md"}
       - {item: "Enemy abilities from Mark's mail of 3 Dec 2026: cable-tentacles at close range, black holes that pull shots and the player in, and Leeglicht (void-light, our own name for the dark light of the AI)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/style-guide-b.md#51-enemy-behaviour-and-abilities-m1-now-m2-and-later"}
   - id: m3
     name: "M3: Content for Theme B"
@@ -203,7 +215,7 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "De game heet nu Have You Tried Turning It On and Off Again?, heeft drie speelbare personages, eigen muziek per verdieping en wordt vanaf verdieping 4 zwaarder door zwammen die collega's oproepen."
+  phase: "Een kamer moet je nu in een seconde kunnen lezen: minder collega's, die elk hun eigen aanvallen aankondigen (richten, stormen, een schild, flankeren, opjutten, oproepen), met een eigen geluid per vijand, zachtere muziek en grotere, rustigere sprites."
   next:
-    - "Ik wacht op de speeltest van v0.9 (moeilijkheid, muziek, personages) en de keuze uit de nieuwe tekenstijl"
+    - "Ik wacht op de speeltest van v0.11: voelt het als een plan in plaats van een klusje"
     - "Ik bouw de vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"

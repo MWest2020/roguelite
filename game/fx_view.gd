@@ -45,6 +45,9 @@ const WAVE_LIFE := 0.35
 ## v0.10 boss moves: [centre, radius, seconds left] of a slam's blast ring.
 var _slams: Array = []
 const SLAM_LIFE := 0.3
+## v0.11 a rally's pulse: [centre, radius, seconds left].
+var _rallies: Array = []
+const RALLY_LIFE := 0.45
 
 
 func shockwave(at: Vector2, radius: float) -> void:
@@ -93,11 +96,18 @@ func ingest() -> void:
 			"slam":
 				_slams.append([m[1], m[2], SLAM_LIFE])
 				shake = maxf(shake, 0.3)
+			"rally":
+				_rallies.append([m[1], m[2], RALLY_LIFE])
 			"wall":
 				shake = maxf(shake, 0.2)
 				for k in 12:
 					var a := rng.randf() * TAU
 					_parts.append([m[1] + Vector2(0, 6), Vector2(cos(a) * 90.0, sin(a) * 40.0 - 30.0), 0.35, [pal["paper"], pal["wall"]][k % 2], 2])
+	# v0.11 a shot stopped by a raised shield: a small spray of paper-white sparks off its face.
+	for b in sim.ev_shield_blocks:
+		for k in 5:
+			var a := rng.randf() * TAU
+			_parts.append([b[0], Vector2(cos(a) * 70.0, sin(a) * 50.0 - 40.0), 0.2, [pal["paper"], pal["fluorescent"]][k % 2], 1])
 	for c in sim.ev_broken:
 		if not boom_frames.is_empty():
 			_booms.append([c, 0.0, 0.0])
@@ -174,6 +184,12 @@ func advance(dt: float) -> void:
 		if sl[2] > 0.0:
 			keep_s.append(sl)
 	_slams = keep_s
+	var keep_ra := []
+	for rl in _rallies:
+		rl[2] -= dt
+		if rl[2] > 0.0:
+			keep_ra.append(rl)
+	_rallies = keep_ra
 	var keep_l := []
 	for l in _levels:
 		l[1] -= dt
@@ -235,8 +251,14 @@ func _draw() -> void:
 		var c: Color = pal["alert"]
 		c.a = 0.9 * (1.0 - t)
 		draw_arc(GameView.to_screen(sl[0]), sl[1] * GameView.SCALE * (0.6 + 0.4 * t), 0.0, TAU, 40, c, 3.0)
+	for rl in _rallies:
+		var t: float = 1.0 - rl[2] / RALLY_LIFE
+		var c: Color = pal["fluorescent"]
+		c.a = 0.8 * (1.0 - t)
+		draw_arc(GameView.to_screen(rl[0]), rl[1] * GameView.SCALE * (0.3 + 0.7 * t), 0.0, TAU, 40, c, 2.0)
 	if sim == null:
 		return
+	_shields_and_haste()
 	_telegraphs()
 	var en := sim.enemies
 	for e in en.count:
@@ -279,6 +301,45 @@ func _telegraphs() -> void:
 		if en.mv_state[e] == EnemyPool.MV_WINDUP:
 			var fill := clampf(1.0 - en.mv_t[e] / maxf(en.mv_len[e], 0.001), 0.0, 1.0)
 			match kind:
+				"shot":
+					# v0.11 an aimed shot: a dashed line per bullet (or short spokes all round for a
+					# ring), filling up as the windup runs out; fixed once the aim is locked.
+					var n := maxi(int(at.get("count", 1)), 1)
+					var spread := deg_to_rad(float(at.get("spread", 0.0)))
+					var ring := float(at.get("spread", 0.0)) >= 300.0
+					var length := 54.0 if ring else 150.0
+					var ca := red
+					ca.a = 0.6
+					var cs := red
+					cs.a = 0.95
+					for k in n:
+						var ang := dir.angle() if n == 1 else dir.angle() + (k / float(n - 1) - 0.5) * spread
+						var d := Vector2.RIGHT.rotated(ang)
+						var from := c0 + d * 8.0
+						var end := GameView.to_screen(p + d * length)
+						_dashed(from, end, ca, 1.0)
+						draw_line(from, from.lerp(end, fill), cs, 2.0)
+				"summon":
+					# v0.11 a summon: a dashed circle on the floor where the newcomer appears.
+					var cr := red
+					cr.a = 0.5 + 0.4 * fill
+					var feet := c0 + Vector2(0, 6)
+					var rad := 10.0 + 8.0 * fill
+					var segs := 12
+					for k in segs:
+						if k % 2 == 0:
+							draw_arc(feet, rad, TAU * k / segs, TAU * (k + 1) / segs, 3, cr, 1.0)
+				"rally":
+					# v0.11 a rally: the ring it will reach, dashed, closing in as the windup runs.
+					var rr := float(at.get("radius", 180.0)) * GameView.SCALE
+					var cq: Color = pal["fluorescent"]
+					cq.a = 0.25 + 0.5 * fill
+					var segs := 32
+					for k in segs:
+						if k % 2 == 0:
+							draw_arc(c0, rr, TAU * k / segs, TAU * (k + 1) / segs, 3, cq, 1.0)
+					cq.a = 0.7
+					draw_arc(c0, rr * fill, 0.0, TAU, 32, cq, 1.0)
 				"slam":
 					var r := float(at.get("radius", 80.0)) * GameView.SCALE
 					var cf := red
@@ -323,6 +384,33 @@ func _telegraphs() -> void:
 				ct.a = 0.35 - k * 0.1
 				var back := GameView.to_screen(p - dir * (14.0 + 14.0 * k))
 				draw_circle(back + Vector2(0, -8), 6.0 - k, ct)
+
+
+## v0.11 a raised shield: a bold arc in front of its bearer, where the Core stops shots
+## (CoreSim._shield_block); gone while the bearer winds up, attacks or recovers (the opening).
+## A hurried colleague (a rally's haste) gets a pulsing ring at its feet.
+func _shields_and_haste() -> void:
+	var en := sim.enemies
+	var face_c: Color = pal["paper"]
+	var ink: Color = pal["ink"]
+	var hurry: Color = pal["fluorescent"]
+	for e in en.count:
+		if en.alive[e] == 0:
+			continue
+		if en.haste[e] > 0.0:
+			var hc := hurry
+			hc.a = 0.45 + 0.35 * sin(sim.tick * 0.5)
+			draw_arc(GameView.to_screen(en.pos[e]) + Vector2(0, 8), 7.0, 0.0, TAU, 14, hc, 1.0)
+		if not en.has_shield(e) or not sim.shield_up(e):
+			continue
+		var f: Vector2 = en.face[e]
+		var mid: Vector2 = en.pos[e] + Vector2(0.0, (en.hurt_down[e] - en.hurt_up[e]) * 0.5)
+		var reach: float = en.hurt_r[e] + absf(f.y) * (en.hurt_up[e] + en.hurt_down[e]) * 0.5 + CoreSim.SHIELD_PAD
+		var half := acos(clampf(en.shield_cos[e], -1.0, 1.0))
+		var c := GameView.to_screen(mid)
+		var rad := reach * GameView.SCALE
+		draw_arc(c, rad, f.angle() - half, f.angle() + half, 16, ink, 4.0)
+		draw_arc(c, rad, f.angle() - half, f.angle() + half, 16, face_c, 2.0)
 
 
 func _dashed(a: Vector2, b: Vector2, c: Color, width: float) -> void:

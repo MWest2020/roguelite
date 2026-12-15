@@ -9,16 +9,16 @@
   "growth_from": 3,
   "speed": 0.025,
   "speed_cap": 1.3,
-  "wave": 1.0,
-  "wave_cap": 20,
+  "wave": 0.5,
+  "wave_cap": 9,
   "cycle_hp": 2.0,
   "cycle_speed": 1.08,
   "cycle_damage": 1,
-  "cycle_wave": 4,
+  "cycle_wave": 2,
   "cycle_elite": 0.12,
   "hp_base": 0.45,
   "big_hp": 0.85,
-  "wave_base": -4
+  "wave_base": -8
  },
  "loop_from": 11,
  "rooms_growth": 1.0,
@@ -126,7 +126,25 @@
    "quarter": 1,
    "corruption": 0,
    "quirk": {},
-   "speech": 0
+   "speech": 0,
+   "squads": [
+    [
+     "de_klant",
+     "de_klant"
+    ],
+    [
+     "de_postbode",
+     "de_stagiair"
+    ],
+    [
+     "de_klant",
+     "de_postbode"
+    ],
+    [
+     "de_stagiair",
+     "de_stagiair"
+    ]
+   ]
   },
   {
    "id": "open",
@@ -209,7 +227,32 @@
       "alarm": true
      }
     ]
-   }
+   },
+   "squads": [
+    [
+     "de_developer",
+     "de_programmeur"
+    ],
+    [
+     "de_projectmanager",
+     "de_klant",
+     "de_klant"
+    ],
+    [
+     "de_scrum_master",
+     "de_printer"
+    ],
+    [
+     "de_developer",
+     "de_developer",
+     "de_printer"
+    ],
+    [
+     "de_postbode",
+     "de_stagiair",
+     "de_scrum_master"
+    ]
+   ]
   },
   {
    "id": "hr",
@@ -299,7 +342,31 @@
       "speed": 1.25
      }
     ]
-   }
+   },
+   "squads": [
+    [
+     "de_recruiter",
+     "de_jurist"
+    ],
+    [
+     "de_projectmanager",
+     "de_scrum_master",
+     "de_stagiair"
+    ],
+    [
+     "de_jurist",
+     "de_moderator"
+    ],
+    [
+     "de_recruiter",
+     "de_recruiter"
+    ],
+    [
+     "de_moderator",
+     "de_postbode",
+     "de_stagiair"
+    ]
+   ]
   },
   {
    "id": "marketing",
@@ -336,14 +403,6 @@
        "de_melding",
        "de_melding",
        "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding",
        "de_melding"
       ],
       "hp": 1.5
@@ -375,9 +434,7 @@
        "de_ambassadeur",
        "de_ambassadeur",
        "de_ambassadeur",
-       "de_ambassadeur",
-       "de_ambassadeur",
-       "de_ambassadeur"
+       "de_influencer"
       ],
       "hp": 1.4
      },
@@ -457,7 +514,27 @@
     ],
     "keep": 0.6,
     "type": "de_zwam"
-   }
+   },
+   "squads": [
+    [
+     "de_ambassadeur",
+     "de_ambassadeur",
+     "de_influencer"
+    ],
+    [
+     "de_engagementboer",
+     "de_ringlamp"
+    ],
+    [
+     "de_marketeer",
+     "de_ambassadeur",
+     "de_melding"
+    ],
+    [
+     "de_influencer",
+     "de_moderator"
+    ]
+   ]
   },
   {
    "id": "service",
@@ -496,16 +573,6 @@
      {
       "name": "ELITE_NOTIFICATIONS",
       "types": [
-       "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding",
        "de_melding",
        "de_melding",
        "de_melding",
@@ -576,7 +643,27 @@
     ],
     "keep": 0.6,
     "type": "de_zwam"
-   }
+   },
+   "squads": [
+    [
+     "de_consultant",
+     "de_influencer"
+    ],
+    [
+     "de_accountmanager",
+     "de_jurist"
+    ],
+    [
+     "de_klant",
+     "de_klant",
+     "de_marketeer"
+    ],
+    [
+     "de_moderator",
+     "de_melding",
+     "de_melding"
+    ]
+   ]
   },
   {
    "id": "server",
@@ -619,7 +706,6 @@
        "de_consultant",
        "de_consultant",
        "de_consultant",
-       "de_consultant",
        "de_consultant"
       ],
       "hp": 1.5
@@ -632,11 +718,7 @@
        "de_projectmanager",
        "de_scrum_master",
        "de_printer",
-       "de_recruiter",
-       "de_influencer",
-       "de_consultant",
-       "de_melding",
-       "de_melding"
+       "de_recruiter"
       ],
       "hp": 1.6
      },
@@ -687,7 +769,27 @@
     ],
     "keep": 0.6,
     "type": "de_zwam"
-   }
+   },
+   "squads": [
+    [
+     "de_developer",
+     "de_programmeur",
+     "de_programmeur"
+    ],
+    [
+     "de_loodgieter",
+     "de_printer"
+    ],
+    [
+     "de_consultant",
+     "de_projectmanager",
+     "de_recruiter"
+    ],
+    [
+     "de_developer",
+     "de_loodgieter"
+    ]
+   ]
   },
   {
    "id": "board",
@@ -736,8 +838,6 @@
      {
       "name": "ELITE_CONSULTANTS",
       "types": [
-       "de_consultant",
-       "de_consultant",
        "de_consultant",
        "de_consultant",
        "de_consultant",
@@ -794,7 +894,27 @@
     ],
     "keep": 0.6,
     "type": "de_zwam"
-   }
+   },
+   "squads": [
+    [
+     "de_consultant",
+     "de_programmeur"
+    ],
+    [
+     "de_jurist",
+     "de_accountmanager",
+     "de_marketeer"
+    ],
+    [
+     "de_projectmanager",
+     "de_scrum_master",
+     "de_influencer"
+    ],
+    [
+     "de_recruiter",
+     "de_printer"
+    ]
+   ]
   },
   {
    "id": "cloud",
@@ -838,13 +958,7 @@
        "de_projectmanager",
        "de_scrum_master",
        "de_printer",
-       "de_recruiter",
-       "de_influencer",
-       "de_consultant",
-       "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding"
+       "de_recruiter"
       ],
       "hp": 1.7
      },
@@ -896,7 +1010,28 @@
     ],
     "keep": 0.6,
     "type": "de_zwam"
-   }
+   },
+   "squads": [
+    [
+     "de_consultant",
+     "de_jurist",
+     "de_moderator"
+    ],
+    [
+     "de_developer",
+     "de_printer",
+     "de_influencer"
+    ],
+    [
+     "de_recruiter",
+     "de_accountmanager"
+    ],
+    [
+     "de_projectmanager",
+     "de_klant",
+     "de_melding"
+    ]
+   ]
   },
   {
    "id": "upper",
@@ -959,8 +1094,6 @@
        "de_consultant",
        "de_consultant",
        "de_consultant",
-       "de_consultant",
-       "de_consultant",
        "de_consultant"
       ],
       "hp": 1.12
@@ -1008,7 +1141,23 @@
     ],
     "keep": 0.6,
     "type": "de_zwam"
-   }
+   },
+   "squads": [
+    [
+     "de_consultant",
+     "de_programmeur",
+     "de_marketeer"
+    ],
+    [
+     "de_jurist",
+     "de_accountmanager"
+    ],
+    [
+     "de_developer",
+     "de_projectmanager",
+     "de_influencer"
+    ]
+   ]
   },
   {
    "id": "roof",
@@ -1076,16 +1225,6 @@
        "de_melding",
        "de_melding",
        "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding",
-       "de_melding",
        "de_melding"
       ],
       "hp": 2.1
@@ -1121,7 +1260,23 @@
     ],
     "keep": 0.6,
     "type": "de_zwam"
-   }
+   },
+   "squads": [
+    [
+     "de_developer",
+     "de_printer"
+    ],
+    [
+     "de_recruiter",
+     "de_jurist",
+     "de_melding"
+    ],
+    [
+     "de_loodgieter",
+     "de_postbode",
+     "de_stagiair"
+    ]
+   ]
   },
   {
    "id": "strato",
@@ -1197,15 +1352,7 @@
        "de_projectmanager",
        "de_scrum_master",
        "de_printer",
-       "de_recruiter",
-       "de_influencer",
-       "de_consultant",
-       "de_melding",
-       "de_developer",
-       "de_accountmanager",
-       "de_jurist",
-       "de_melding",
-       "de_melding"
+       "de_recruiter"
       ],
       "hp": 1.12
      },
@@ -1247,7 +1394,23 @@
     ],
     "keep": 0.6,
     "type": "de_zwam"
-   }
+   },
+   "squads": [
+    [
+     "de_jurist",
+     "de_influencer",
+     "de_scrum_master"
+    ],
+    [
+     "de_consultant",
+     "de_accountmanager"
+    ],
+    [
+     "de_moderator",
+     "de_melding",
+     "de_postbode"
+    ]
+   ]
   },
   {
    "id": "orbit",
@@ -1319,15 +1482,7 @@
        "de_projectmanager",
        "de_scrum_master",
        "de_printer",
-       "de_recruiter",
-       "de_influencer",
-       "de_consultant",
-       "de_melding",
-       "de_developer",
-       "de_accountmanager",
-       "de_jurist",
-       "de_melding",
-       "de_melding"
+       "de_recruiter"
       ],
       "hp": 1.12
      },
@@ -1369,7 +1524,23 @@
     ],
     "keep": 0.6,
     "type": "de_zwam"
-   }
+   },
+   "squads": [
+    [
+     "de_developer",
+     "de_programmeur",
+     "de_projectmanager"
+    ],
+    [
+     "de_jurist",
+     "de_recruiter"
+    ],
+    [
+     "de_consultant",
+     "de_influencer",
+     "de_loodgieter"
+    ]
+   ]
   },
   {
    "id": "deep",
@@ -1477,7 +1648,24 @@
     ],
     "keep": 0.6,
     "type": "de_zwam"
-   }
+   },
+   "squads": [
+    [
+     "de_consultant",
+     "de_jurist",
+     "de_marketeer"
+    ],
+    [
+     "de_developer",
+     "de_printer",
+     "de_moderator"
+    ],
+    [
+     "de_projectmanager",
+     "de_accountmanager",
+     "de_melding"
+    ]
+   ]
   },
   {
    "id": "conclave",
@@ -1561,15 +1749,7 @@
        "de_projectmanager",
        "de_scrum_master",
        "de_printer",
-       "de_recruiter",
-       "de_influencer",
-       "de_consultant",
-       "de_melding",
-       "de_developer",
-       "de_accountmanager",
-       "de_jurist",
-       "de_melding",
-       "de_melding"
+       "de_recruiter"
       ],
       "hp": 1.12
      },
@@ -1606,7 +1786,24 @@
     ],
     "keep": 0.6,
     "type": "de_zwam"
-   }
+   },
+   "squads": [
+    [
+     "de_jurist",
+     "de_programmeur",
+     "de_influencer"
+    ],
+    [
+     "de_consultant",
+     "de_developer",
+     "de_marketeer"
+    ],
+    [
+     "de_recruiter",
+     "de_moderator",
+     "de_scrum_master"
+    ]
+   ]
   }
  ],
  "computers": [
@@ -1636,5 +1833,6 @@
  ],
  "_doc_v07": "v0.7 (Mark's playtest of v0.6: 'Floors moeten meer leven'): extra_notes gains a poster per floor (POSTER_<BAND>_n); Marketing & Socials hangs the half-repainted rainbow logo (NOTE_RAINBOW_n); a band's `events` give a normal room on its first visit, with `chance`, one event from `list` (CoreSim.room_event: speed, wave, alarm, budget; its card is EVENT_<ID>_NAME and _SUB). The Helpdesk has none: floor 1 stays as it was.",
  "_doc_v09": "v0.9 (Mark's playtest, 14 Dec 2026, #61: 'Moet nog moeilijker, kamers vaak minder enemies, meer champignons die enemies spawnen vanaf floor 4'): a band's `spawners` {chance, count [min, max], keep, type} turn that share of its ordinary normal rooms into thinner rooms (the wave keeps `keep` of its colleagues) with `count` spawners (De Zwam) that call the floor's colleagues until they are freed (FloorMap._draw_spawners). From floor 4 (Marketing) on; floors 1-3 have none and generate as before.",
- "_doc_v10": "v0.10 (Mark's mail of 14 Dec 2026: 'Floor 4 social media/ influences should not have the manager bosses ... Same for boss of this floor. can't be giant printer'): Marketing & Socials draws only its own social-media colleagues (De Influencer, De Engagementboer, De Merkambassadeur, De Ringlamp, De Marketeer, De Melding, De Moderator), no managers in its champion rooms (ELITE_MANAGERS out; ELITE_PROTEST, the paid protest, and ELITE_COLLAB in), and one boss: De Chief Purpose Officer. The satire aims at the company's performative virtue, never at people or identities (docs/explanation/humour-bible.md, C 11-14)."
+ "_doc_v10": "v0.10 (Mark's mail of 14 Dec 2026: 'Floor 4 social media/ influences should not have the manager bosses ... Same for boss of this floor. can't be giant printer'): Marketing & Socials draws only its own social-media colleagues (De Influencer, De Engagementboer, De Merkambassadeur, De Ringlamp, De Marketeer, De Melding, De Moderator), no managers in its champion rooms (ELITE_MANAGERS out; ELITE_PROTEST, the paid protest, and ELITE_COLLAB in), and one boss: De Chief Purpose Officer. The satire aims at the company's performative virtue, never at people or identities (docs/explanation/humour-bible.md, C 11-14).",
+ "_doc_v11": "v0.11 (Mark's mail of 15 Dec 2026: 'minder enemies ... je moet binnen 1 seconde de kamer analyseren en een plan formuleren'): fewer colleagues per room (scale: wave_base -8, wave 0.5 per floor, wave_cap 9, cycle_wave 2: four on floor 1, seven or eight by floor 8, where v0.10 had eight to twenty) and elite swarms of ordinary colleagues cut to six. Per band `squads`: designed compositions, one drawn per normal room (layout stream) as the core of its wave, the rest of the wave drawn from `types` as before. A squad pairs colleagues whose moves play off each other: a shield bearer in front of a shooter, a rally or a summoner behind chargers (the priority target), two chargers to bait into the furniture. docs/explanation/v0.11-plan.md. Elite groups of shield bearers are four (a shield wall to walk round), and the paid protest brings a livestreamer (De Influencer's rally: the priority target)."
 }

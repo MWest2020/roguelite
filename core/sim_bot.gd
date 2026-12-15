@@ -69,6 +69,23 @@ func decide(sim: CoreSim) -> void:
 	var t := sim.enemies.nearest(pp, 2000.0)
 	if t < 0:
 		return
+	# v0.11: a raised shield facing the bot is not worth the shots; the nearest colleague without
+	# one, else it keeps circling the shield bearer until its shield is past or down.
+	var circle := false
+	if _guarded(sim, t, pp):
+		var best_d := INF
+		var alt := -1
+		for e in sim.enemies.count:
+			if sim.enemies.alive[e] == 0 or _guarded(sim, e, pp):
+				continue
+			var d := sim.enemies.pos[e].distance_squared_to(pp)
+			if d < best_d:
+				best_d = d
+				alt = e
+		if alt >= 0:
+			t = alt
+		else:
+			circle = true
 	var ep: Vector2 = sim.enemies.pos[t]
 	var to_e := ep - pp
 	aim = posmod(roundi(to_e.angle() / (PI / 4.0)), 8)
@@ -89,6 +106,8 @@ func decide(sim: CoreSim) -> void:
 			move = sim.room.steer(pp, ep, CoreSim.PLAYER_BODY)
 		else:
 			move = sim.room.steer(pp, spot, CoreSim.PLAYER_BODY)
+	if circle:
+		move = (move * 0.3 + to_e.normalized().orthogonal()).limit_length(1.0)
 	# Sidestep the closest incoming enemy shot.
 	var shots := sim.eshots
 	for i in shots.count:
@@ -128,3 +147,11 @@ static func _wanted_doors(sim: CoreSim) -> Array:
 					first[n] = d if id == sim.room_id else first[id]
 					queue.append(n)
 	return []
+
+
+## v0.11: true when enemy e holds a shield up towards `from`.
+static func _guarded(sim: CoreSim, e: int, from: Vector2) -> bool:
+	if not sim.shield_up(e):
+		return false
+	var d: Vector2 = from - sim.enemies.pos[e]
+	return d.length_squared() > 0.01 and sim.enemies.face[e].dot(d.normalized()) >= sim.enemies.shield_cos[e]

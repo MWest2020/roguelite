@@ -58,8 +58,11 @@ var progress: Progress
 ## selected line in it; the music line of the options (volume 0-10, muted).
 var ach_cat := 0
 var ach_pick := 0
-var music_volume := 7
+var music_volume := 4
 var music_muted := false
+## v0.11 the sound effects' line of the options (volume 0-10, muted).
+var sfx_volume := 7
+var sfx_muted := false
 ## v0.8 signature taunt: [enemy type, text, seconds left] over the first live enemy of that type.
 var _taunts: Array = []
 ## v0.3: bubbles at a spot, not over an enemy (a suspicious monitor's excuse): [screen position,
@@ -108,10 +111,11 @@ var options_open := false
 var touch_on := false
 ## Baselines of the menu's lines: the presets in SCHEMES order, then the languages in main.gd's
 ## LOCALES order (option_at hit-tests them).
-const OPTION_Y: Array[float] = [80.0, 97.0, 131.0, 148.0, 182.0]
+## v0.11: a sixth line, the sound effects (the panel grew to fit it).
+const OPTION_Y: Array[float] = [66.0, 83.0, 113.0, 130.0, 160.0, 194.0]
 const OPTION_KEYS := {"mouse": "UI_SCHEME_MOUSE", "classic": "UI_SCHEME_CLASSIC"}
 const LOCALE_KEYS := {"nl": "UI_LANG_NL", "en": "UI_LANG_EN"}
-const OPTIONS_PANEL := Rect2(40, 26, 400, 218)
+const OPTIONS_PANEL := Rect2(40, 20, 400, 246)
 ## The first screen's explainer panel (v0.2.1, Mark: "maybe a short explainer of lore and
 ## controls"): the theme's INTRO_LORE_ lines and the controls of this device.
 const INTRO_WIDTH := 432.0
@@ -1065,7 +1069,12 @@ func _options() -> void:
 	var off := music_muted or music_volume <= 0
 	var vol := tr("UI_MUSIC_OFF") if off else tr("UI_MUSIC_VOLUME") % (music_volume * 10)
 	_say_centred(_font, FONT_SIZE, vol, OPTION_Y[4], _c("wall") if off else _c("player"))
-	var keys := _wrap(_small, SMALL_SIZE, tr("UI_OPTIONS_KEYS_TOUCH" if touch_on else "UI_OPTIONS_KEYS") + ("" if touch_on else "   " + tr("UI_OPTIONS_KEYS_MUSIC")), box.size.x - 16.0)
+	# v0.11 the sound effects, the same way.
+	_plated(_small, SMALL_SIZE, tr("UI_SFX"), OPTION_Y[5] - 18.0, false)
+	var sfx_off := sfx_muted or sfx_volume <= 0
+	var svol := tr("UI_SFX_OFF") if sfx_off else tr("UI_MUSIC_VOLUME") % (sfx_volume * 10)
+	_say_centred(_font, FONT_SIZE, svol, OPTION_Y[5], _c("wall") if sfx_off else _c("player"))
+	var keys := _wrap(_small, SMALL_SIZE, tr("UI_OPTIONS_KEYS_TOUCH" if touch_on else "UI_OPTIONS_KEYS") + ("" if touch_on else "   " + tr("UI_OPTIONS_KEYS_MUSIC") + "   " + tr("UI_OPTIONS_KEYS_SFX")), box.size.x - 16.0)
 	for j in keys.size():
 		_plated(_small, SMALL_SIZE, keys[j], box.end.y - 8.0 - (keys.size() - 1 - j) * 10.0, false)
 

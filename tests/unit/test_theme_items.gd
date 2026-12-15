@@ -65,7 +65,7 @@ func test_theme_assets_present() -> void:
 			check(shots.has(table[attack_id].get("shape", "circle")), "attack %s's shot shape has a sprite" % attack_id)
 	for def in pack.enemies:
 		check(pack.texture(def["sprite"]) != null, "enemy %s sprite loads" % def.get("id"))
-		check(def.get("behaviour") in ["chase", "ranged"], "enemy %s has a Core behaviour" % def.get("id"))
+		check(def.get("behaviour") in ["chase", "ranged", "flank"], "enemy %s has a Core behaviour" % def.get("id"))
 
 
 ## Style guide §4.3 on the real items: Mulder + Tentakel-muis = mouse skin, no trail since v0.4

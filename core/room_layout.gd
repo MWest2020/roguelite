@@ -151,10 +151,18 @@ static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: i
 	# v0.3 floors: `types` (opts) lists the enemy type indices a wave draws from (a type listed
 	# twice is drawn twice as often); without it, every type below `enemy_types`.
 	var types: Array = opts.get("types", [])
+	# v0.11 squads (Mark, 15 Dec 2026: "binnen 1 seconde de kamer analyseren en een plan
+	# formuleren"): a designed composition is the core of each wave, the rest drawn as before.
+	var squads: Array = opts.get("squads", [])
 	for size in wave_sizes:
 		var wave := []
+		var squad: Array = squads[rng.randi_range(0, squads.size() - 1)] if not squads.is_empty() else []
 		for k in int(size):
-			var t: int = rng.randi_range(0, maxi(enemy_types - 1, 0)) if types.is_empty() else int(types[rng.randi_range(0, types.size() - 1)])
+			var t: int
+			if k < squad.size() and int(squad[k]) >= 0:
+				t = int(squad[k])
+			else:
+				t = rng.randi_range(0, maxi(enemy_types - 1, 0)) if types.is_empty() else int(types[rng.randi_range(0, types.size() - 1)])
 			wave.append([t, room._spawn_point(rng)])
 		room.waves.append(wave)
 	return room
