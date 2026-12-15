@@ -378,6 +378,15 @@ var ev_summoned := 0
 ## v0.10 boss moves this tick: [kind, position, radius] with kind "slam" (the blast of a slam, its
 ## radius), "wall" (a dash that ran into a wall) or "start" (a dash or bounce leaving its windup).
 var ev_moves: Array = []
+## v0.11 tactical enemies (Mark, 15 Dec 2026: "we missen het tactisch element"): this tick's tells
+## ([type, position, kind]: an enemy started a windup, the game plays its type's tell sound), the
+## player's shots a raised shield stopped ([position]) and the enemies a player shot hit
+## ([type, position], at most HIT_EVENTS a tick: the game plays the type's hit sound).
+var ev_tells: Array = []
+var ev_shield_blocks: Array = []
+var ev_hits: Array = []
+const HIT_EVENTS := 8
+var _shields: Array[int] = []
 ## v0.10 the rubber duck (rule "duck"): the hit it just listened away.
 var ev_duck := false
 var _duck_floor := -1
@@ -664,7 +673,7 @@ func _apply_band(index: int, cfg: Dictionary) -> void:
 			# seconden klaar"), the growth per floor brings the waves back up.
 			grown.append(maxi(mini(mini(int(size) + int(sc.get("wave_base", 0)) + int(float(sc["wave"]) * index), int(sc.get("wave_cap", 40))) + int(sc.get("cycle_wave", 0)) * quarter, WAVE_MAX), 1))
 		cfg["wave_sizes"] = grown
-	for key in ["types", "boss_types", "boss_count", "screens", "notes", "quirk", "spawners"]:
+	for key in ["types", "boss_types", "boss_count", "screens", "notes", "quirk", "spawners", "squads"]:
 		if band.has(key):
 			cfg[key] = band[key]
 	# v0.5 band quirks (floors.json `quirk`): the enemies' speed, more or fewer computers.
@@ -975,6 +984,8 @@ func _add_enemy(t: int, at: Vector2, extra := 1.0, big := false) -> int:
 		enemies.hp[e] *= hp_base * (pow(hp_mult, big_hp) if big else hp_mult) * extra * floor_hp_scale
 		enemies.max_hp[e] = enemies.hp[e]
 		enemies.speed[e] *= speed_mult
+		var to := player_pos - at
+		enemies.face[e] = to.normalized() if to.length_squared() > 0.01 else Vector2.DOWN
 	return e
 
 
@@ -1625,6 +1636,9 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 	ev_infights.clear()
 	ev_summoned = 0
 	ev_moves.clear()
+	ev_tells.clear()
+	ev_shield_blocks.clear()
+	ev_hits.clear()
 	ev_duck = false
 	ev_money.clear()
 	ev_shop.clear()
@@ -2175,6 +2189,15 @@ func _update_enemies() -> void:
 		if (charmed or afraid or enemies.stun[e] > 0.0) and enemies.mv_state[e] != EnemyPool.MV_NONE:
 			# A status or a shove breaks a boss move off (the telegraph goes with it).
 			enemies.mv_state[e] = EnemyPool.MV_NONE
+		# v0.11 a rally's haste: faster feet and faster attacks while it lasts.
+		var hasted: bool = enemies.haste[e] > 0.0
+		if hasted:
+			enemies.haste[e] -= DT
+			speed_mult *= HASTE_SPEED
+		# v0.11 a shield bearer turns towards the player at its own rate, so a player who circles
+		# faster than it turns gets round its shield.
+		if enemies.has_shield(e) and dist > 0.01 and enemies.stun[e] <= 0.0:
+			_turn_face(e, to_player / dist)
 		if enemies.stun[e] > 0.0:
 			enemies.stun[e] -= DT
 		elif enemies.mv_state[e] != EnemyPool.MV_NONE:
@@ -2189,6 +2212,8 @@ func _update_enemies() -> void:
 						damage_enemy(o, dmg_stat * DT, 0)
 			elif afraid:
 				dir = -to_player / maxf(dist, 0.001)
+			elif enemies.behaviour[e] == EnemyPool.B_FLANK:
+				dir = _flank_dir(e, p, to_player, dist)
 			elif enemies.behaviour[e] == EnemyPool.B_RANGED:
 				var keep := float(def.get("keepDistance", 120.0))
 				if dist < keep * 0.8:
@@ -2216,11 +2241,11 @@ func _update_enemies() -> void:
 				if frac > float(shot.get("below", 1.0)) or frac <= float(shot.get("above", 0.0)):
 					continue
 				var kind: String = shot.get("kind", "shot")
-				var is_move: bool = kind in MOVE_KINDS
-				if is_move and not _moves_on(e, shot):
+				var is_move: bool = is_move_attack(shot)
+				if is_move and not _moves_on(e, def, shot):
 					continue
 				var slot := a * EnemyPool.MAX + e
-				enemies.shot_cd[slot] -= DT
+				enemies.shot_cd[slot] -= DT * (HASTE_FIRE if hasted else 1.0)
 				if enemies.shot_cd[slot] <= 0.0:
 					# v0.10 a melee move (`reach`) waits, ready, until the player is that close.
 					# v0.10: and a gap closer (`min_reach`) waits until the player is that far away.
@@ -2228,11 +2253,11 @@ func _update_enemies() -> void:
 						enemies.shot_cd[slot] = 0.0
 						continue
 					enemies.shot_cd[slot] += float(shot.get("interval", 2.0)) / fire_rate_mult
-					if kind == "summon":
-						_summon(e, shot)
-					elif is_move:
+					if is_move:
 						_start_move(e, a, shot, to_player)
 						break
+					elif kind == "summon":
+						_summon(e, shot)
 					else:
 						_enemy_fire(e, shot, to_player)
 		if dist < enemies.radius[e] + PLAYER_CONTACT and charge_left <= 0.0 and not _just_rammed(e):
@@ -2256,20 +2281,49 @@ func _update_enemies() -> void:
 ##     within `reach`. Then `recover` s still.
 ##   bounce: ricochets off walls and furniture at `speed` for `time` s, starting diagonally towards
 ##     the player.
-const MOVE_KINDS: Array[String] = ["dash", "slam", "bounce"]
+##
+## v0.11 (Mark, 15 Dec 2026: "we missen het tactisch element ... Wij hebben brainless shooting"):
+## the ordinary colleagues get moves too, each with a tell, so a room can be read in a second:
+##   rally: a windup, then every other enemy within `radius` (default 180) gets `time` s (default 3)
+##     of haste (HASTE_SPEED on its feet, HASTE_FIRE on its attacks): the priority target.
+##   shot or summon with a `windup`: it stands still and shows what comes (the aim lines of the
+##     shot, the summon circle) and fires or calls at the end; an aimed shot follows the player
+##     for the first 40 % of the windup, then its line is fixed (step aside).
+## An ordinary type (no `boss`) runs its moves at any rank (summoned too) from `from_floor`; a
+## boss type only as the floor's own boss (rank 2), as in v0.10.
+const MOVE_KINDS: Array[String] = ["dash", "slam", "bounce", "rally"]
+## Kinds that become a move when they carry a `windup` (v0.11).
+const WINDUP_KINDS: Array[String] = ["shot", "summon"]
 ## A dash or bounce moving less than this share of its step ran into something.
 const MOVE_BLOCKED := 0.4
+## v0.11 a rally's haste: speed and attack-rate factors while it lasts.
+const HASTE_SPEED := 1.35
+const HASTE_FIRE := 1.5
+## v0.11 flankers: they head for a spot FLANK_DIST units beside the player (on the side away from
+## where the player faces) and close in once they are beside or behind, or nearer than FLANK_CLOSE.
+const FLANK_DIST := 130.0
+const FLANK_CLOSE := 90.0
+const FLANK_SIDE := 0.3
+## v0.11 shields: how far beyond the hurtbox the shield stands.
+const SHIELD_PAD := 10.0
 
 
-func _moves_on(e: int, at: Dictionary) -> bool:
-	if enemies.rank[e] != 2:
+## True when attack `at` runs as a move (a windup the game telegraphs, then the action).
+static func is_move_attack(at: Dictionary) -> bool:
+	var kind: String = at.get("kind", "shot")
+	return kind in MOVE_KINDS or (kind in WINDUP_KINDS and float(at.get("windup", 0.0)) > 0.0)
+
+
+func _moves_on(e: int, def: Dictionary, at: Dictionary) -> bool:
+	if def.get("boss", false) and enemies.rank[e] != 2:
 		return false
 	return floor_index + 1 >= int(at.get("from_floor", 1))
 
 
 func _start_move(e: int, a: int, at: Dictionary, to_player: Vector2) -> void:
 	var dir := to_player.normalized() if to_player.length_squared() > 0.01 else Vector2.RIGHT
-	if at.get("kind", "") == "bounce":
+	var kind: String = at.get("kind", "shot")
+	if kind == "bounce":
 		# Diagonal, towards the player's side: a clean ricochet path to read.
 		dir = Vector2(1.0 if dir.x >= 0.0 else -1.0, 1.0 if dir.y >= 0.0 else -1.0).normalized()
 	var w := maxf(float(at.get("windup", 0.7)), 0.1)
@@ -2278,7 +2332,9 @@ func _start_move(e: int, a: int, at: Dictionary, to_player: Vector2) -> void:
 	enemies.mv_len[e] = w
 	enemies.mv_dir[e] = dir
 	enemies.mv_attack[e] = a
-	enemies.mv_left[e] = clampi(int(at.get("count", 1)) - 1, 0, 8)
+	# A shot's `count` is its number of bullets, not a chain.
+	enemies.mv_left[e] = 0 if kind in WINDUP_KINDS else clampi(int(at.get("count", 1)) - 1, 0, 8)
+	ev_tells.append([enemies.type[e], enemies.pos[e], kind])
 
 
 func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, speed_mult: float) -> void:
@@ -2293,11 +2349,22 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 	enemies.mv_t[e] -= DT
 	match enemies.mv_state[e]:
 		EnemyPool.MV_WINDUP:
-			if kind == "dash" and enemies.mv_t[e] > enemies.mv_len[e] * 0.6 and dist > 0.01:
+			if (kind == "dash" or kind == "shot") and enemies.mv_t[e] > enemies.mv_len[e] * 0.6 and dist > 0.01:
 				enemies.mv_dir[e] = to_player / dist
 			if enemies.mv_t[e] > 0.0:
 				return
 			match kind:
+				"shot":
+					_enemy_fire(e, at, enemies.mv_dir[e])
+					ev_moves.append(["shot", p, 0.0])
+					_end_move(e, at)
+				"summon":
+					_summon(e, at)
+					ev_moves.append(["summon", p, 0.0])
+					_end_move(e, at)
+				"rally":
+					_rally(e, at)
+					_end_move(e, at)
 				"slam":
 					var radius := float(at.get("radius", 80.0))
 					if dist <= radius + PLAYER_CONTACT * 0.5 and charge_left <= 0.0:
@@ -2350,6 +2417,58 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 func _end_move(e: int, at: Dictionary) -> void:
 	enemies.mv_state[e] = EnemyPool.MV_NONE
 	enemies.stun[e] = maxf(enemies.stun[e], float(at.get("recover", 0.35)))
+
+
+## v0.11 rally: every other live enemy within `radius` of e gets `time` s of haste.
+func _rally(e: int, at: Dictionary) -> void:
+	var r := float(at.get("radius", 180.0))
+	var t := float(at.get("time", 3.0))
+	var p: Vector2 = enemies.pos[e]
+	for o in enemies.count:
+		if o != e and enemies.alive[o] != 0 and enemies.pos[o].distance_squared_to(p) <= r * r:
+			enemies.haste[o] = maxf(enemies.haste[o], t)
+	ev_moves.append(["rally", p, r])
+
+
+## v0.11 the shield bearer's facing, turned towards `want` (a unit vector) by at most its turn
+## rate this tick.
+func _turn_face(e: int, want: Vector2) -> void:
+	var f: Vector2 = enemies.face[e]
+	var ang := f.angle_to(want)
+	var step := enemies.shield_turn[e] * DT
+	enemies.face[e] = f.rotated(clampf(ang, -step, step)).normalized()
+
+
+## v0.11 true while enemy e holds its shield up: it has one and is not winding up, moving, dazed,
+## recovering, charmed or afraid. Its own attacks are the opening.
+func shield_up(e: int) -> bool:
+	if not enemies.has_shield(e) or enemies.mv_state[e] != EnemyPool.MV_NONE or enemies.stun[e] > 0.0:
+		return false
+	if statuses.charm_index >= 0 and enemies.has_status(e, statuses.charm_index):
+		return false
+	return not (statuses.flee_index >= 0 and enemies.has_status(e, statuses.flee_index))
+
+
+## v0.11 a flanker's way: to a spot beside the player, on the side away from where the player
+## faces (the aim, else the last walk direction); straight in once it is beside or behind the
+## player or close. Around the furniture by the player's flow field when the spot is not in sight.
+func _flank_dir(e: int, p: Vector2, to_player: Vector2, dist: float) -> Vector2:
+	var r: float = enemies.radius[e]
+	if dist < FLANK_CLOSE or dist < 0.001:
+		return room.steer(p, player_pos, r)
+	var front: Vector2 = DIRS8[aim] if aim >= 0 and aim < DIRS8.size() else _last_dir
+	var rel := -to_player / dist
+	if rel.dot(front) < FLANK_SIDE:
+		return room.steer(p, player_pos, r)
+	var side := rel - front * rel.dot(front)
+	if side.length_squared() < 0.0004:
+		side = front.orthogonal() * (1.0 if enemies.id[e] % 2 == 0 else -1.0)
+	var target := player_pos + side.normalized() * FLANK_DIST
+	var inner := Rect2(RoomLayout.INNER).grow(-r - 8.0)
+	target = target.clamp(inner.position, inner.end)
+	if room.line_clear(p, target, r):
+		return (target - p).normalized()
+	return room.steer(p, player_pos, r)
 
 
 ## Pushes overlapping enemies apart (half each), in slot order, so a horde spreads out instead
@@ -2427,6 +2546,7 @@ func _summon(e: int, at: Dictionary) -> void:
 			ev_summoned += 1
 
 
+## `to_player`: the direction to fire in (any length; v0.11 aimed shots pass their fixed line).
 func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2) -> void:
 	var n := int(shot.get("count", 1))
 	var spread := deg_to_rad(float(shot.get("spread", 0.0)))
@@ -2443,6 +2563,11 @@ func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2) -> void:
 func _update_projectiles() -> void:
 	var n := proj.count
 	var max_sq := ProjectileManager.MAX_SPEED_PX * ProjectileManager.MAX_SPEED_PX
+	# v0.11 the shields held up this tick (few: only shield bearers).
+	_shields.clear()
+	for e in enemies.count:
+		if enemies.alive[e] != 0 and shield_up(e):
+			_shields.append(e)
 	for i in n:
 		if proj.dead[i] != 0:
 			continue
@@ -2465,6 +2590,23 @@ func _update_projectiles() -> void:
 		var pp: Vector2 = proj.pos[i]
 		if (pp - p0).length_squared() > 64.0 or room.near_solid(pp):
 			normal = _wall_sweep(i, p0)
+		# v0.11 a raised shield stops the shot like a wall (bouncing shots bounce off it); it guards
+		# whoever stands behind it too. Beams (lasers) and explosions go through.
+		if not _shields.is_empty() and proj.length[i] <= 0.0:
+			var guard := _shield_block(i, p0)
+			if guard >= 0:
+				if ev_shield_blocks.size() < HIT_EVENTS:
+					ev_shield_blocks.append([proj.pos[i], enemies.type[guard]])
+				_hit.reset(HitCtx.WALL, -1, -1, enemies.face[guard])
+				if _hit_modules_this_tick < HIT_MODULE_CAP:
+					_hit_modules_this_tick += 1
+					for m in build.hit:
+						m.on_hit(self, i, _hit)
+				else:
+					capped_hits += 1
+				if not _hit.keep:
+					_expire(i)
+				continue
 		# Enemies along the move, up to the wall if there is one (a swept capsule).
 		_collide(i, p0)
 		if proj.dead[i] != 0:
@@ -2497,6 +2639,31 @@ func _update_projectiles() -> void:
 			_expire(i)
 		if budget_exceeded:
 			return
+
+
+## v0.11 the slot of a raised shield that stops projectile i on its way from p0 (checked at its
+## head and halfway), or -1. A shield covers the front arc of its bearer (shield_cos) out to
+## SHIELD_PAD beyond the hurtbox, and only stops shots coming at its front.
+func _shield_block(i: int, p0: Vector2) -> int:
+	var v: Vector2 = proj.vel[i]
+	var head: Vector2 = proj.pos[i]
+	for e in _shields:
+		if enemies.alive[e] == 0:
+			continue
+		var f: Vector2 = enemies.face[e]
+		if v.dot(f) >= 0.0:
+			continue
+		var c: Vector2 = enemies.pos[e] + Vector2(0.0, (enemies.hurt_down[e] - enemies.hurt_up[e]) * 0.5)
+		var reach: float = enemies.hurt_r[e] + absf(f.y) * (enemies.hurt_up[e] + enemies.hurt_down[e]) * 0.5 + SHIELD_PAD + proj.radius[i]
+		for q in [head, (head + p0) * 0.5]:
+			var d: Vector2 = q - c
+			var dl := d.length()
+			if dl > reach:
+				continue
+			if dl > 0.001 and d.dot(f) / dl < enemies.shield_cos[e]:
+				continue
+			return e
+	return -1
 
 
 ## The wall normal at the first blocked point between p0 and projectile i's position, moving the
@@ -2557,6 +2724,8 @@ func _collide(i: int, p0: Vector2) -> void:
 			continue
 		proj.add_hit(i, eid)
 		_hit.reset(HitCtx.ENEMY, e, eid, Vector2.ZERO)
+		if ev_hits.size() < HIT_EVENTS:
+			ev_hits.append([enemies.type[e], enemies.pos[e]])
 		_hit.killed = damage_enemy(e, proj.damage[i], proj.depth[i])
 		proj.merge_exclude = i
 		if _hit_modules_this_tick < HIT_MODULE_CAP:

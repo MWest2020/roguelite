@@ -1,0 +1,133 @@
+class_name SfxPlayer
+extends Node
+## v0.11 sound effects (Mark, 15 Dec 2026: "geluidseffecten per enemy"): every enemy type has a
+## tell (it starts a windup: the cue to read and dodge), a hit (a player shot lands) and a death
+## (it is freed), rendered by tools/sfx/render.py (our own synthesis, no samples) into the theme's
+## `sfx.dir` as <enemy id>-tell.ogg, -hit.ogg and -death.ogg, plus the generic block.ogg (a shot
+## stopped by a shield) and player-hurt.ogg. View only: it reads the sim's per-tick events and
+## never changes it.
+##
+## The Sfx bus comes from default_bus_layout.tres (bus 2, into Master), never from
+## AudioServer.add_bus() at run time: on the web that wired the new bus in front of Master and
+## nothing reached the speakers (v0.8.1, game/music.gd). Volume 0-10 on a squared curve and mute
+## live in the settings, apart from the music's.
+
+const BUS := "Sfx"
+const VOICES := 10
+## A sound of the same key never starts twice within this many milliseconds (a fan of hits is
+## one hit to the ear; a room of tells stays readable).
+const MIN_GAP_MS := {"tell": 120, "hit": 90, "death": 60, "block": 110, "hurt": 200}
+const LEVEL_DB := {"tell": 0.0, "hit": -2.0, "death": -1.0, "block": -4.0, "hurt": -1.0}
+
+var volume := 7
+var muted := false
+var live := false
+var _bus := -1
+var _players: Array[AudioStreamPlayer] = []
+var _next := 0
+var _streams := {}
+var _ids: Array[String] = []
+var _last := {}
+var _hits_taken := -1
+
+
+func setup(pack: ThemePack) -> void:
+	var m: Dictionary = pack.meta.get("sfx", {})
+	var dir := str(m.get("dir", "audio/sfx/"))
+	for def in pack.enemy_defs():
+		_ids.append(str(def.get("id", "")))
+	for id in _ids:
+		for kind in ["tell", "hit", "death"]:
+			_load(pack, "%s-%s" % [id, kind], dir)
+	for g in ["block", "player-hurt"]:
+		_load(pack, g, dir)
+	_bus = ensure_bus()
+	for k in VOICES:
+		var a := AudioStreamPlayer.new()
+		a.bus = BUS
+		add_child(a)
+		_players.append(a)
+	apply_volume()
+
+
+func _load(pack: ThemePack, key: String, dir: String) -> void:
+	var path := pack.dir + dir + key + ".ogg"
+	if ResourceLoader.exists(path):
+		var s = load(path)
+		if s is AudioStream:
+			if s is AudioStreamOggVorbis:
+				s.loop = false
+			_streams[key] = s
+
+
+## How many sounds were loaded (tests).
+func loaded() -> int:
+	return _streams.size()
+
+
+func has_sound(key: String) -> bool:
+	return _streams.has(key)
+
+
+## The Sfx bus of default_bus_layout.tres; only if it is missing, added by growing the bus count
+## (appends in the browser's graph too, unlike add_bus(); see game/music.gd).
+static func ensure_bus() -> int:
+	var b := AudioServer.get_bus_index(BUS)
+	if b < 0:
+		AudioServer.bus_count += 1
+		b = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(b, BUS)
+		AudioServer.set_bus_send(b, "Master")
+	return b
+
+
+func apply_volume() -> void:
+	if _bus < 0:
+		return
+	AudioServer.set_bus_mute(_bus, muted or volume <= 0)
+	var lin := pow(clampf(volume / 10.0, 0.0, 1.0), 2.0)
+	AudioServer.set_bus_volume_db(_bus, linear_to_db(maxf(lin, 0.0001)))
+
+
+## Plays `key` (a loaded sound) unless the same key played less than its gap ago. Returns true
+## when it started (tests).
+func play(key: String, kind: String) -> bool:
+	if not live or not _streams.has(key) or _players.is_empty():
+		return false
+	var now := Time.get_ticks_msec()
+	if now - int(_last.get(key, -100000)) < int(MIN_GAP_MS.get(kind, 80)):
+		return false
+	_last[key] = now
+	var a := _players[_next]
+	_next = (_next + 1) % _players.size()
+	a.stream = _streams[key]
+	a.volume_db = float(LEVEL_DB.get(kind, 0.0))
+	a.play()
+	return true
+
+
+## Called once per simulated tick by the game: the tick's tells, hits, frees, shield blocks and
+## the player's hurt.
+func follow(sim: CoreSim) -> void:
+	if sim == null:
+		return
+	for ev in sim.ev_tells:
+		play(_key(int(ev[0]), "tell"), "tell")
+	for ev in sim.ev_hits:
+		play(_key(int(ev[0]), "hit"), "hit")
+	for ev in sim.ev_defeated:
+		play(_key(int(ev[1]), "death"), "death")
+	if not sim.ev_shield_blocks.is_empty():
+		play("block", "block")
+	if _hits_taken >= 0 and sim.hits_taken > _hits_taken:
+		play("player-hurt", "hurt")
+	_hits_taken = sim.hits_taken
+
+
+func _key(t: int, kind: String) -> String:
+	return "%s-%s" % [_ids[t] if t >= 0 and t < _ids.size() else "", kind]
+
+
+func stop() -> void:
+	for a in _players:
+		a.stop()

@@ -116,6 +116,9 @@ UI_MUSIC,MUSIC,MUZIEK
 UI_MUSIC_VOLUME,<     %d%%     >,<     %d%%     >
 UI_MUSIC_OFF,OFF (M),UIT (M)
 UI_OPTIONS_KEYS_MUSIC,5 OR M: MUSIC ON/OFF   -/+: VOLUME,5 OF M: MUZIEK AAN/UIT   -/+: VOLUME
+UI_SFX,SOUND EFFECTS,GELUIDSEFFECTEN
+UI_SFX_OFF,OFF (6),UIT (6)
+UI_OPTIONS_KEYS_SFX,6: EFFECTS ON/OFF   9/0: EFFECTS VOLUME,6: EFFECTEN AAN/UIT   9/0: EFFECTEN VOLUME
 UI_CHARACTER,Character,Personage
 UI_CHARACTER_KEYS,"1 / 2 / 3: choose, any other key: start","1 / 2 / 3: kiezen, andere toets: starten"
 UI_CHARACTER_TOUCH,"TAP A NAME: choose, tap elsewhere: start","TIK OP EEN NAAM: kiezen, ernaast: starten"

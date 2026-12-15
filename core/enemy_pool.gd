@@ -32,6 +32,9 @@ const ATTACKS := 6
 
 const B_CHASE := 0
 const B_RANGED := 1
+## v0.11 (Mark, 15 Dec 2026: "we missen het tactisch element"): a flanker walks round to the side
+## the player is not facing (aiming or walking) before it closes in.
+const B_FLANK := 2
 
 ## v0.10 boss moves (Mark, 14 Dec 2026: "bosse more difficult please, mele attack paterns,
 ## bouncing, dashes.... visueal ques to avoid"): an attack of kind dash, slam or bounce puts its
@@ -80,6 +83,13 @@ var mv_len := PackedFloat32Array()
 var mv_dir := PackedVector2Array()
 var mv_attack := PackedByteArray()
 var mv_left := PackedByteArray()
+## v0.11 tactical enemies: the way the enemy faces (a unit vector; it turns towards the player at
+## its type's `shield.turn`), the cosine of half its shield's front arc (2.0: no shield), the turn
+## rate in radians per second, and the seconds of a rally's haste left.
+var face := PackedVector2Array()
+var shield_cos := PackedFloat32Array()
+var shield_turn := PackedFloat32Array()
+var haste := PackedFloat32Array()
 
 ## Enemy id -> slot, rebuilt on add and compact.
 var slot_by_id := {}
@@ -117,6 +127,10 @@ func _init(statuses: int) -> void:
 	mv_dir.resize(MAX)
 	mv_attack.resize(MAX)
 	mv_left.resize(MAX)
+	face.resize(MAX)
+	shield_cos.resize(MAX)
+	shield_turn.resize(MAX)
+	haste.resize(MAX)
 	grid_head.resize(GRID_W * GRID_H)
 	grid_next.resize(MAX)
 
@@ -135,7 +149,13 @@ func add(def: Dictionary, type_index: int, p: Vector2, shot_phase: float) -> int
 	slot_by_id[next_id] = e
 	next_id += 1
 	type[e] = type_index
-	behaviour[e] = B_RANGED if def.get("behaviour", "chase") == "ranged" else B_CHASE
+	match str(def.get("behaviour", "chase")):
+		"ranged":
+			behaviour[e] = B_RANGED
+		"flank":
+			behaviour[e] = B_FLANK
+		_:
+			behaviour[e] = B_CHASE
 	pos[e] = p
 	hp[e] = float(def.get("hp", 10.0))
 	max_hp[e] = hp[e]
@@ -165,6 +185,15 @@ func add(def: Dictionary, type_index: int, p: Vector2, shot_phase: float) -> int
 	mv_dir[e] = Vector2.ZERO
 	mv_attack[e] = 0
 	mv_left[e] = 0
+	face[e] = Vector2.DOWN
+	var sh = def.get("shield", null)
+	if sh is Dictionary:
+		shield_cos[e] = cos(deg_to_rad(clampf(float(sh.get("arc", 120.0)), 10.0, 300.0) * 0.5))
+		shield_turn[e] = deg_to_rad(maxf(float(sh.get("turn", 90.0)), 1.0))
+	else:
+		shield_cos[e] = 2.0
+		shield_turn[e] = 0.0
+	haste[e] = 0.0
 	return e
 
 
@@ -223,6 +252,10 @@ func compact() -> void:
 			mv_dir[w] = mv_dir[r]
 			mv_attack[w] = mv_attack[r]
 			mv_left[w] = mv_left[r]
+			face[w] = face[r]
+			shield_cos[w] = shield_cos[r]
+			shield_turn[w] = shield_turn[r]
+			haste[w] = haste[r]
 		w += 1
 	count = w
 	slot_by_id.clear()
@@ -281,6 +314,11 @@ func nearest(p: Vector2, max_dist: float, skip_id: int = -1, skip_id2: int = -1)
 			best_d = d
 			best = e
 	return best
+
+
+## v0.11: true when enemy e carries a shield (its type's `shield`), raised or not.
+func has_shield(e: int) -> bool:
+	return shield_cos[e] < 1.5
 
 
 func has_status(e: int, k: int) -> bool:
