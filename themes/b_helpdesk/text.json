@@ -3143,6 +3143,26 @@
 
     "UI_ACTIVE_FREEZE": {"nl": "Staking! Iedereen legt het werk neer.", "en": "Strike called! Everyone downs tools."},
 
-    "STATUS_STRIKE": {"nl": "Staakt!", "en": "On strike!"}
+    "STATUS_STRIKE": {"nl": "Staakt!", "en": "On strike!"},
+
+    "CHALLENGE_WEEKSTART_NAME": {"nl": "Maandagochtendoverleg", "en": "Monday Stand-up"},
+
+    "CHALLENGE_WEEKSTART_DESC": {"nl": "Deze week speelt iedereen dezelfde seed. Vergelijk je verdieping bij de koffieautomaat, en lieg een beetje.", "en": "Everyone plays the same seed this week. Compare floors at the coffee machine, and exaggerate a little."},
+
+    "CHALLENGE_BEZUINIGING_NAME": {"nl": "Bezuinigingsronde", "en": "Budget Cuts"},
+
+    "CHALLENGE_BEZUINIGING_DESC": {"nl": "De helft van je uptime is wegbezuinigd. De targets niet.", "en": "Half your uptime has been cut. The targets have not."},
+
+    "CHALLENGE_DEADLINE_NAME": {"nl": "Deadline Was Gisteren", "en": "Deadline Was Yesterday"},
+
+    "CHALLENGE_DEADLINE_DESC": {"nl": "Je collega's lopen en vallen aan alsof de klant meekijkt. Niemand weet waarom, iedereen weet van wie.", "en": "Your colleagues walk and attack as if the client is watching. Nobody knows why, everybody knows who."},
+
+    "CHALLENGE_OVERGEPLAATST_NAME": {"nl": "Overgeplaatst", "en": "Reassigned"},
+
+    "CHALLENGE_OVERGEPLAATST_DESC": {"nl": "Je begint op verdieping 4, zonder inwerkperiode. Welkom in het team, je bureau is daar ergens.", "en": "You start on floor 4, no onboarding. Welcome to the team, your desk is over there somewhere."},
+
+    "CHALLENGE_LEGEMAAG_NAME": {"nl": "Koffie op een Lege Maag", "en": "Coffee on an Empty Stomach"},
+
+    "CHALLENGE_LEGEMAAG_DESC": {"nl": "Je typt harder en sneller dan ooit, maar er zit nog maar een sprankje uptime in. Shit.", "en": "You type harder and faster than ever, but there is barely any uptime left in you. Shit."}
   }
 }

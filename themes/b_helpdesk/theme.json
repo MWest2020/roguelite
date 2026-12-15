@@ -60,6 +60,16 @@
       {"id": "sysadmin", "name": "CHAR_SYSADMIN_NAME", "desc": "CHAR_SYSADMIN_DESC", "sprite": "characters/speler-zwaar.png", "stats": {"moveSpeed": {"mult": 0.88}, "health": {"flat": 6}, "range": {"mult": 0.38}, "damage": {"mult": 1.6}, "fireRate": {"mult": 0.62}, "shotSpeed": {"mult": 0.85}}, "start": ["b_vijfkilotoetsenbord"], "random_active": false}
     ]
   },
+  "challenges": {
+    "_doc": "v0.12 (Mark, 15 Dec 2026: 'Maybe have some challenges'): runs with a fixed seed or a changed rule, from the main menu's Challenges (game/challenges.gd has every field). name/desc: string keys. seed: 'weekly' (the same seed for everyone from Monday to Sunday) or a code; stats: on top of the character's (flat, mult); enemy_speed and enemy_attack_rate: factors on every colleague's walk speed and attack rate; start_floor: 1-based; goal_floor: the floor to clear (done when the next one starts, or on a win). Done ones are kept per personnel file (counter challenge_<id>).",
+    "list": [
+      {"id": "weekstart", "name": "CHALLENGE_WEEKSTART_NAME", "desc": "CHALLENGE_WEEKSTART_DESC", "seed": "weekly", "goal_floor": 3},
+      {"id": "bezuiniging", "name": "CHALLENGE_BEZUINIGING_NAME", "desc": "CHALLENGE_BEZUINIGING_DESC", "stats": {"health": {"mult": 0.5}}, "goal_floor": 2},
+      {"id": "deadline", "name": "CHALLENGE_DEADLINE_NAME", "desc": "CHALLENGE_DEADLINE_DESC", "enemy_speed": 1.25, "enemy_attack_rate": 1.25, "goal_floor": 2},
+      {"id": "overgeplaatst", "name": "CHALLENGE_OVERGEPLAATST_NAME", "desc": "CHALLENGE_OVERGEPLAATST_DESC", "start_floor": 4, "goal_floor": 4},
+      {"id": "legemaag", "name": "CHALLENGE_LEGEMAAG_NAME", "desc": "CHALLENGE_LEGEMAAG_DESC", "stats": {"damage": {"mult": 1.5}, "fireRate": {"mult": 1.25}, "health": {"mult": 0.34}}, "goal_floor": 3}
+    ]
+  },
   "ui": {
     "font": "fonts/VT323-Regular.ttf",
     "smallFont": "fonts/Silkscreen-Regular.ttf",
