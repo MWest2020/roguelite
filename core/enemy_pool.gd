@@ -45,6 +45,11 @@ const MV_NONE := 0
 const MV_WINDUP := 1
 const MV_DASH := 2
 const MV_BOUNCE := 3
+## v0.12 (Mark, 15 Dec 2026: "No problem if a boss is hard or erratic the first (couple of)
+## times"): a boss with a `pattern` changes phase under a share of its hit points. PHASE: it
+## stands and shakes for the phase's `roar` seconds (its own pose and sound), then plays the new
+## phase's moves.
+const MV_PHASE := 4
 
 var count := 0
 var next_id := 1
@@ -90,6 +95,18 @@ var face := PackedVector2Array()
 var shield_cos := PackedFloat32Array()
 var shield_turn := PackedFloat32Array()
 var haste := PackedFloat32Array()
+## v0.12 boss patterns (CoreSim._pattern_next): the phase it plays (index into its pattern), the
+## seconds until it picks its next move, the attack a combo chains next (index + 1, 0 none), the
+## attack a feint turns into half way through the windup (index + 1, 0 none) and the attack it
+## played last (index + 1; a pattern never picks the same move twice in a row when it has others).
+var pat_phase := PackedByteArray()
+var pat_cd := PackedFloat32Array()
+var combo := PackedByteArray()
+var mv_feint := PackedByteArray()
+var last_move := PackedByteArray()
+## v0.12 the tentacle arm's lash: seconds this enemy is held (it cannot move or attack, and a
+## shield bearer's shield is down).
+var held := PackedFloat32Array()
 
 ## Enemy id -> slot, rebuilt on add and compact.
 var slot_by_id := {}
@@ -131,6 +148,12 @@ func _init(statuses: int) -> void:
 	shield_cos.resize(MAX)
 	shield_turn.resize(MAX)
 	haste.resize(MAX)
+	pat_phase.resize(MAX)
+	pat_cd.resize(MAX)
+	combo.resize(MAX)
+	mv_feint.resize(MAX)
+	last_move.resize(MAX)
+	held.resize(MAX)
 	grid_head.resize(GRID_W * GRID_H)
 	grid_next.resize(MAX)
 
@@ -198,6 +221,14 @@ func add(def: Dictionary, type_index: int, p: Vector2, shot_phase: float) -> int
 		shield_cos[e] = 2.0
 		shield_turn[e] = 0.0
 	haste[e] = 0.0
+	pat_phase[e] = 0
+	# A pattern's first move comes after its first gap (the `delay` of the pattern, else 1 s).
+	var pat = def.get("pattern", null)
+	pat_cd[e] = float(pat.get("delay", 1.0)) * (0.6 + 0.8 * shot_phase) if pat is Dictionary else 0.0
+	combo[e] = 0
+	mv_feint[e] = 0
+	last_move[e] = 0
+	held[e] = 0.0
 	return e
 
 
@@ -260,6 +291,12 @@ func compact() -> void:
 			shield_cos[w] = shield_cos[r]
 			shield_turn[w] = shield_turn[r]
 			haste[w] = haste[r]
+			pat_phase[w] = pat_phase[r]
+			pat_cd[w] = pat_cd[r]
+			combo[w] = combo[r]
+			mv_feint[w] = mv_feint[r]
+			last_move[w] = last_move[r]
+			held[w] = held[r]
 		w += 1
 	count = w
 	slot_by_id.clear()

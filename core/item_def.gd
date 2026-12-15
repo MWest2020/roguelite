@@ -22,6 +22,8 @@ extends Resource
 ## v0.7 movement (ItemSchema.MOVEMENT_KEYS): slide, bounce, ram, knockback, wall stun, fire alarm;
 ## empty for items that do not change how the player moves.
 @export var movement: Dictionary
+## v0.12 the lash (ItemSchema.LASH_KEYS): {reach, cooldown, hold, pull, damage}; empty for none.
+@export var lash: Dictionary
 @export var unlock: String
 
 
@@ -45,6 +47,8 @@ static func from_dict(d: Dictionary) -> ItemDef:
 	item.familiar = f if f is Dictionary else {}
 	var mv = d.get("movement", {})
 	item.movement = mv if mv is Dictionary else {}
+	var ls = d.get("lash", {})
+	item.lash = ls if ls is Dictionary else {}
 	item.unlock = d.get("unlock", "default")
 	return item
 

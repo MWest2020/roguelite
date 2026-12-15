@@ -48,6 +48,13 @@ const SLAM_LIFE := 0.3
 ## v0.11 a rally's pulse: [centre, radius, seconds left].
 var _rallies: Array = []
 const RALLY_LIFE := 0.45
+## v0.12 (Mark, 15 Dec 2026: "we don't want red hints"): the drawn telegraphs of v0.10-v0.11
+## (lanes, aim lines, rings, the "!") are off; the colleagues act their moves out
+## (game/enemy_pose.gd). `hints` (options menu, accessibility: "attack hints") draws them again.
+var hints := false
+## v0.12 the tentacle arm's lash: [from, to, seconds left, what].
+var _lashes: Array = []
+const LASH_LIFE := 0.2
 
 
 func shockwave(at: Vector2, radius: float) -> void:
@@ -90,9 +97,28 @@ func ingest() -> void:
 			_parts.append([ev[0] + Vector2(0, -16), Vector2(cos(a) * 60.0, sin(a) * 40.0 - 50.0), 0.35, [pal["paper"], pal["fluorescent"]][k % 2], 1])
 	for a in sim.ev_auras:
 		_auras.append([a[0], a[1], AURA_LIFE])
+	for l in sim.ev_lash:
+		_lashes.append([l[0], l[1], LASH_LIFE, l[2]])
+	# v0.12 a colleague crouching for a dash scuffs the carpet (part of its pose).
+	var en := sim.enemies
+	for e in en.count:
+		if en.alive[e] != 0 and en.mv_state[e] == EnemyPool.MV_WINDUP and sim.tick % 6 == e % 6:
+			var pose := _pose_name(e)
+			if pose == "crouch" or pose == "paw":
+				var back: Vector2 = -en.mv_dir[e]
+				_parts.append([en.pos[e] + Vector2(0, 14) + back * 6.0, Vector2(back.x * 40.0, -20.0), 0.3, pal["wall"], 1])
 	# v0.10 boss moves: a slam's blast ring and a jolt; a dash into a wall, a puff and a jolt.
 	for m in sim.ev_moves:
 		match m[0]:
+			"phase":
+				# v0.12 a boss changes phase: a jolt and a spray of static (its pose: it shakes).
+				shake = maxf(shake, 0.35)
+				for k in 18:
+					var a := rng.randf() * TAU
+					_parts.append([m[1] + Vector2(0, -20), Vector2(cos(a) * 110.0, sin(a) * 80.0 - 40.0), 0.5, [pal["possessed"], pal["glitch-cyan"]][k % 2], 2])
+			"roar":
+				_slams.append([m[1], 120.0, SLAM_LIFE * 1.5])
+				shake = maxf(shake, 0.3)
 			"slam":
 				_slams.append([m[1], m[2], SLAM_LIFE])
 				shake = maxf(shake, 0.3)
@@ -128,6 +154,12 @@ func ingest() -> void:
 
 
 func advance(dt: float) -> void:
+	var keep_lash := []
+	for l in _lashes:
+		l[2] -= dt
+		if l[2] > 0.0:
+			keep_lash.append(l)
+	_lashes = keep_lash
 	var keep := []
 	for p in _parts:
 		p[2] -= dt
@@ -248,7 +280,8 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, Vector2(GameView.SIZE)), Color(1, 1, 1, 0.22 * _flash / 0.08))
 	for sl in _slams:
 		var t: float = 1.0 - sl[2] / SLAM_LIFE
-		var c: Color = pal["alert"]
+		# v0.12: the blow itself, in paper white (red is no hint colour any more).
+		var c: Color = pal["paper"]
 		c.a = 0.9 * (1.0 - t)
 		draw_arc(GameView.to_screen(sl[0]), sl[1] * GameView.SCALE * (0.6 + 0.4 * t), 0.0, TAU, 40, c, 3.0)
 	for rl in _rallies:
@@ -259,7 +292,10 @@ func _draw() -> void:
 	if sim == null:
 		return
 	_shields_and_haste()
-	_telegraphs()
+	if hints:
+		_telegraphs()
+	_body_tells()
+	_lash_draw()
 	var en := sim.enemies
 	for e in en.count:
 		if en.alive[e] == 0:
@@ -384,6 +420,74 @@ func _telegraphs() -> void:
 				ct.a = 0.35 - k * 0.1
 				var back := GameView.to_screen(p - dir * (14.0 + 14.0 * k))
 				draw_circle(back + Vector2(0, -8), 6.0 - k, ct)
+
+
+func _pose_name(e: int) -> String:
+	var t: int = sim.enemies.type[e]
+	if t >= sim.enemy_defs.size():
+		return ""
+	var attacks: Array = sim.enemy_defs[t].get("attacks", [])
+	var a := int(sim.enemies.mv_attack[e])
+	return EnemyPose.pose_of(attacks[a]) if a < attacks.size() else ""
+
+
+## v0.12 what the body tells besides the sprite's pose (game/enemy_pose.gd): the glint of an
+## aimed shot at its hand just before it lets go, and two paper-white pixels circling the head of
+## a colleague that is dazed or recovering (the moment to hit it back). A colleague held by the
+## tentacle arm has the arm's coil round its middle.
+func _body_tells() -> void:
+	var en := sim.enemies
+	var glint: Color = pal["paper"]
+	var ink: Color = pal["ink"]
+	for e in en.count:
+		if en.alive[e] == 0:
+			continue
+		var c0 := GameView.to_screen(en.pos[e])
+		var head := c0 + Vector2(0, -float(en.hurt_up[e]) * GameView.SCALE - 4.0)
+		if en.mv_state[e] == EnemyPool.MV_WINDUP and EnemyPose.of(sim, e)["glint"]:
+			var d: Vector2 = en.mv_dir[e]
+			var at := c0 + Vector2(signf(d.x) * 7.0, -10.0)
+			draw_rect(Rect2(at - Vector2(2, 0), Vector2(5, 1)), glint)
+			draw_rect(Rect2(at - Vector2(0, 2), Vector2(1, 5)), glint)
+		if en.held[e] > 0.0:
+			var tc: Color = pal.get("glitch-cyan", Color(0.3, 0.9, 0.9))
+			var mid := c0 + Vector2(0, -4)
+			draw_arc(mid, 9.0, 0.2, PI - 0.2, 10, ink, 3.0)
+			draw_arc(mid, 9.0, 0.2, PI - 0.2, 10, tc, 1.0)
+			draw_arc(mid + Vector2(0, -5), 8.0, 0.3, PI - 0.3, 10, ink, 3.0)
+			draw_arc(mid + Vector2(0, -5), 8.0, 0.3, PI - 0.3, 10, tc, 1.0)
+		elif en.stun[e] > 0.2 and en.mv_state[e] == EnemyPool.MV_NONE:
+			for k in 2:
+				var a := sim.tick * 0.25 + PI * k
+				draw_rect(Rect2(head + Vector2(cos(a) * 6.0, sin(a) * 2.0).round(), Vector2(2, 2)), glint)
+
+
+## v0.12 the tentacle arm's lash: a wavy arm from the player to where it struck, in ink with a
+## teal core and pale suckers, snapping back over LASH_LIFE.
+func _lash_draw() -> void:
+	var ink: Color = pal["ink"]
+	var core: Color = pal.get("glitch-cyan", Color(0.3, 0.9, 0.9))
+	var sucker: Color = pal["paper"]
+	for l in _lashes:
+		var from := GameView.to_screen(l[0]) + Vector2(0, -10)
+		var to := GameView.to_screen(l[1]) + Vector2(0, -8)
+		var life: float = l[2] / LASH_LIFE
+		var out := minf((1.0 - life) * 3.0, 1.0)
+		var tip := from.lerp(to, out if life > 0.35 else life / 0.35)
+		var dv := tip - from
+		var length := dv.length()
+		if length < 2.0:
+			continue
+		var n := Vector2(-dv.y, dv.x) / length
+		var pts := PackedVector2Array()
+		var segs := maxi(int(length / 4.0), 4)
+		for k in segs + 1:
+			var t := float(k) / segs
+			pts.append(from + dv * t + n * sin(t * TAU * 1.5 + l[2] * 40.0) * 3.0 * (1.0 - t * 0.5))
+		draw_polyline(pts, ink, 4.0)
+		draw_polyline(pts, core, 2.0)
+		for k in range(2, pts.size() - 1, 3):
+			draw_rect(Rect2(pts[k].round(), Vector2(1, 1)), sucker)
 
 
 ## v0.11 a raised shield: a bold arc in front of its bearer, where the Core stops shots

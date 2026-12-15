@@ -2963,9 +2963,9 @@
 
     "ITEM_B_TENTAKELARM_NAME": {"nl": "Tentakelarm", "en": "Tentacle Arm"},
 
-    "ITEM_B_TENTAKELARM_FLAVOR": {"nl": "Je rechterarm heeft een nieuwe hobby. Hij typt sneller dan jij. Schoten slingeren en duwen collega's weg.", "en": "Your right arm has a new hobby. It types faster than you. Shots sway and shove colleagues back."},
+    "ITEM_B_TENTAKELARM_FLAVOR": {"nl": "Je rechterarm heeft een nieuwe hobby: grijpen. Gebruik-knop (E) met niks in de buurt: de arm zwiept uit, plukt een collega midden in z'n aanloop weg, trekt een schild opzij of haalt een hartje binnen.", "en": "Your right arm has a new hobby: grabbing. Use button (E) with nothing nearby to use: the arm lashes out, plucks a colleague out of its wind-up, yanks a shield aside or reels in a heart."},
 
-    "ITEM_B_TENTAKELARM_PICKUP": {"nl": "Er groeit iets uit je schouder. Het zwaait naar de stagiair.", "en": "Something grows out of your shoulder. It waves at the intern."},
+    "ITEM_B_TENTAKELARM_PICKUP": {"nl": "Er groeit iets uit je schouder. Het zwaait naar de stagiair. Druk E: het zwaait niet meer, het grijpt.", "en": "Something grows out of your shoulder. It waves at the intern. Press E: it stops waving and starts grabbing."},
 
     "ITEM_B_DERDE_OOG_NAME": {"nl": "Derde Oog", "en": "Third Eye"},
 

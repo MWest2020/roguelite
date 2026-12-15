@@ -348,7 +348,16 @@ func test_sfx_bus_and_quieter_music() -> void:
 	Engine.get_main_loop().root.add_child(fx)
 	fx.setup(pack)
 	eq(AudioServer.bus_count, buses, "the sfx player adds no bus")
-	eq(fx.loaded(), pack.enemy_defs().size() * 3 + 2, "every type's three sounds and the two shared ones load")
+	# v0.12: plus a tell per move (<id>-tell-<kind>) and the lash.
+	var moves := 0
+	for def in pack.enemy_defs():
+		var kinds := {}
+		for a in def.get("attacks", []):
+			kinds[CoreSim.tell_kind(a)] = true
+		if def.has("pattern"):
+			kinds["phase"] = true
+		moves += kinds.size()
+	eq(fx.loaded(), pack.enemy_defs().size() * 3 + moves + 3, "every type's three sounds, a tell per move and the three shared ones load")
 	check(not fx.play("de_klant-tell", "tell"), "silent before the first input (browser rule)")
 	fx.live = true
 	check(fx.play("de_klant-tell", "tell"), "then a tell plays")

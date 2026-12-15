@@ -1701,12 +1701,14 @@ func _render(stepped := true) -> void:
 		s.frame = (sim.tick / WALK_TICKS + en.id[k]) % s.hframes
 		s.flip_h = sim.player_pos.x < en.pos[k].x
 		s.modulate = Color(1.8, 1.8, 1.8) if sim.tick - en.hurt_tick[k] < 3 else _enemy_tint
-		# v0.10: a boss winding up a move blinks red (with the telegraph the effects layer draws).
-		# v0.11: every colleague's windup too, and it rises a pixel (the pose of the tell).
-		if en.mv_state[k] == EnemyPool.MV_WINDUP:
-			s.position.y -= 1
-			if (sim.tick / 4) % 2 == 0:
-				s.modulate = Color(1.7, 0.75, 0.75)
+		# v0.12 (Mark, 15 Dec 2026: "we don't want red hints"): no red blink; the colleague acts
+		# its move out with its body (game/enemy_pose.gd), so the player learns the poses.
+		var pose := EnemyPose.of(sim, k)
+		s.position += pose["off"]
+		s.scale = pose["scale"]
+		s.rotation = pose["rot"]
+		if int(pose["flip"]) >= 0:
+			s.flip_h = int(pose["flip"]) == 1
 		var g := _glow_sprites[k]
 		var gt: Texture2D = _glow_textures[t]
 		g.visible = gt != null

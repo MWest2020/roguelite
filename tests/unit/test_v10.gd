@@ -43,7 +43,7 @@ func test_dash_telegraphs_then_rushes() -> void:
 	check((s.enemies.pos[0] as Vector2).x > start.x + 60.0, "the dash carried it towards the player (%.0f -> %.0f)" % [start.x, (s.enemies.pos[0] as Vector2).x])
 
 
-func test_floor_one_keeps_its_bosses() -> void:
+func test_from_floor_and_rank_gate_boss_moves() -> void:
 	var dash := {"kind": "dash", "interval": 1.0, "windup": 0.6, "speed": 400.0, "time": 0.3, "from_floor": 2}
 	var s := _boss_sim(dash, F.at(-200, 0), 0)
 	var moved := false
@@ -58,8 +58,8 @@ func test_floor_one_keeps_its_bosses() -> void:
 		s2.step(Vector2.ZERO, -1)
 		moved = moved or s2.enemies.mv_state[0] != EnemyPool.MV_NONE
 	check(not moved, "a rank-1 boss never moves")
-	# The theme: every boss move starts at floor 2 or later (v0.11: the colleagues' own moves,
-	# test_v11, run from floor 1).
+	# The theme: v0.10-v0.11 kept floor 1's boss still; since v0.12 (Mark, 15 Dec 2026: "it's too
+	# easy still") its moves run from floor 1 too, each with at least 0.6 s of windup to read.
 	var data := ThemePack._read_json("res://themes/b_helpdesk/enemies.json")
 	var table: Dictionary = data.get("attacks", {})
 	var boss_attacks := {}
@@ -72,7 +72,7 @@ func test_floor_one_keeps_its_bosses() -> void:
 		var a = table[id]
 		if a is Dictionary and boss_attacks.has(id) and str(a.get("kind", "")) in CoreSim.MOVE_KINDS:
 			moves += 1
-			check(int(a.get("from_floor", 1)) >= 2, "%s starts on floor 2 or later" % id)
+			check(int(a.get("from_floor", 1)) == 1, "%s runs from floor 1 (v0.12)" % id)
 			check(float(a.get("windup", 0.0)) >= 0.6, "%s gives at least 0.6 s to see it coming" % id)
 	check(moves >= 10, "the bosses have moves (%d)" % moves)
 

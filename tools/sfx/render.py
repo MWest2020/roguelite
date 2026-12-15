@@ -33,8 +33,8 @@ import numpy as np
 import soundfile as sf
 
 SR = 22050
-RENDER_DATE = "2026-12-15"   # bump when the sounds change
-SFX_VERSION = "v0.11"
+RENDER_DATE = "2026-12-16"   # bump when the sounds change
+SFX_VERSION = "v0.12"
 REPO = Path(__file__).resolve().parents[2]
 OUT_DIR = REPO / "themes" / "b_helpdesk" / "audio" / "sfx"
 ENEMIES = REPO / "themes" / "b_helpdesk" / "enemies.json"
@@ -42,14 +42,16 @@ GENERATOR = "tools/sfx/render.py"
 TRUE_PEAK_DB = -3.0          # ceiling for every file (4x oversampled estimate, after decoding)
 PEAK_TARGET_DB = -4.5        # what the mix is scaled under before encoding (Vorbis overshoots a little)
 # Short-term level (loudest 50 ms window, dBFS RMS) per kind: tells loudest, hits about 10 dB under.
-LEVEL_DB = {"tell": -11.0, "death": -15.0, "hit": -21.0, "block": -17.0, "hurt": -14.0}
-TOTAL_LIMIT = 1_500_000
+LEVEL_DB = {"tell": -11.0, "move": -11.0, "death": -15.0, "hit": -21.0, "block": -17.0, "hurt": -14.0, "lash": -15.0}
+TOTAL_LIMIT = 2_200_000
 VORBIS_LEVEL = 0.6
 # Allowed lengths in seconds (min, max); bosses and the elder Greats are deeper and longer.
 LENGTHS = {
     ("tell", False): (0.25, 0.5), ("hit", False): (0.06, 0.14), ("death", False): (0.3, 0.7),
     ("tell", True): (0.4, 0.8), ("hit", True): (0.08, 0.16), ("death", True): (0.5, 1.0),
     ("block", False): (0.06, 0.2), ("hurt", False): (0.1, 0.35),
+    # v0.12 a tell per move: the type's voice with the move's own shape on top.
+    ("move", False): (0.25, 0.85), ("move", True): (0.4, 1.25), ("lash", False): (0.12, 0.35),
 }
 
 
@@ -566,6 +568,102 @@ def tell_boss_purpose(rng):
     return t_jingle(523, d, rng)
 
 
+# ---------------------------------------------------------------- v0.12 a tell per move
+# Mark, 15 Dec 2026: "we don't want red hints. You want the player to have to learn." The tell of
+# a move is the type's own tell (its voice) with the move's shape on top, so the ear learns both
+# who and what: a dash revs up and whooshes, a slam drops in pitch over a rumble, an aimed shot
+# ends in two dry cocking clicks, a ring warbles and sweeps up, a summon rings two rising notes, a
+# rally whistles a rising triad, a bounce boings, and a boss's phase change is its voice slowed
+# under a long swell.
+def resample(x, ratio):
+    """Plays x `ratio` times as fast (pitch up for ratio > 1)."""
+    n = max(int(len(x) / ratio), 1)
+    return np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x)
+
+
+def norm(x):
+    return x / (np.max(np.abs(x)) + 1e-9)
+
+
+def move_shape(kind, base, f0, boss, rng):
+    d0 = len(base) / SR
+    if kind == "dash":
+        b = resample(base, 1.25)
+        db = len(b) / SR
+        sw_d = 0.22
+        sweep = svf(noise(rng, sw_d), 900, 3) * np.clip(tt(sw_d) / sw_d, 0, 1) ** 2
+        rev = saw(glide(f0 * 0.5 if f0 < 400 else 110, 330, sw_d, 0.7), sw_d, 10) * np.clip(tt(sw_d) / sw_d, 0, 1) * 0.35
+        return seq([(0.0, b, 1.0), (db * 0.6, sweep * 1.4 + rev, 1.0)], db * 0.6 + sw_d + 0.02)
+    if kind == "slam":
+        b = resample(base, 0.8)
+        db = len(b) / SR
+        d = db + 0.16
+        rumble = sine(glide(70, 48, d, 1.0), d) * np.clip(tt(d) / d, 0, 1) ** 1.5 * 0.9
+        thump = onepole_lp(noise(rng, 0.12), 300) * exp_env(0.12, 0.03) * 2.0
+        return seq([(0.0, b, 1.0), (0.0, rumble, 1.0), (d - 0.12, thump, 1.0)], d)
+    if kind == "shot":
+        click = svf(noise(rng, 0.025), 2400, 5) * exp_env(0.025, 0.006) * 3
+        return seq([(0.0, base, 1.0), (d0 + 0.01, click, 1.0), (d0 + 0.07, click, 1.2)], d0 + 0.11)
+    if kind == "ring":
+        trem = 0.65 + 0.35 * np.sin(2 * np.pi * 17 * tt(d0))
+        sw_d = 0.18
+        sweep = sine(glide(400, 1600, sw_d, 1.2), sw_d) * np.sin(np.pi * tt(sw_d) / sw_d) * 0.6
+        return seq([(0.0, base * trem, 1.0), (d0 * 0.7, sweep, 1.0)], d0 * 0.7 + sw_d + 0.02)
+    if kind == "summon":
+        f = min(max(f0, 330), 1200)
+        n1 = tri(f * 1.5, 0.1) * exp_env(0.1, 0.05)
+        n2 = tri(f * 2.0, 0.14) * exp_env(0.14, 0.07)
+        return seq([(0.0, base, 1.0), (d0 * 0.6, n1, 0.9), (d0 * 0.6 + 0.09, n2, 0.9)], d0 * 0.6 + 0.25)
+    if kind == "rally":
+        parts = [(0.0, base, 1.0)]
+        for i, r in enumerate((1.0, 1.26, 1.5)):
+            parts.append((d0 * 0.5 + i * 0.07, sine(1320 * r, 0.08) * exp_env(0.08, 0.05), 0.7))
+        return seq(parts, d0 * 0.5 + 0.26)
+    if kind == "bounce":
+        bd = 0.24
+        f = glide(520, 180, bd, 0.6) * (1 + 0.08 * np.sin(2 * np.pi * 28 * tt(bd)))
+        boing = sine(f, bd) * exp_env(bd, 0.12)
+        return seq([(0.0, base, 1.0), (d0 * 0.55, boing, 1.0)], d0 * 0.55 + bd + 0.02)
+    if kind == "phase":
+        b = resample(base, 0.62)
+        db = min(len(b) / SR, 0.9)
+        b = b[:n_of(db)]
+        d = db + 0.15
+        swell = (saw(55, d, 12) + saw(55.7, d, 12)) * np.clip(tt(d) / d, 0, 1) ** 2 * 0.3
+        return seq([(0.0, b, 1.0), (0.0, onepole_lp(swell, 900), 1.0)], d)
+    raise ValueError(kind)
+
+
+def move_for(eid, kind, rng):
+    timbre, f0, boss = VOICES[eid]
+    base = norm(tell_for(eid, rng))
+    return move_shape(kind, base, f0, boss, rng)
+
+
+def lash_sfx(rng):
+    """The tentacle arm: a wet-free rubbery whip, a fast falling swish and a soft snap."""
+    d = 0.2
+    swish = svf(noise(rng, 0.14), glide(3200, 700, 0.14, 0.8), 2.5) * np.sin(np.pi * tt(0.14) / 0.14) ** 1.5
+    snap = svf(noise(rng, 0.03), 1800, 6) * exp_env(0.03, 0.006) * 2
+    return seq([(0.0, swish, 1.0), (0.13, snap, 1.0)], d)
+
+
+def tell_kinds(enemy):
+    """The tell kinds of an enemy's attacks (CoreSim.tell_kind), plus phase for a pattern."""
+    table = json.loads(ENEMIES.read_text())["attacks"]
+    kinds = []
+    for aid in enemy.get("attacks", []):
+        a = table.get(aid, {})
+        k = a.get("kind", "shot")
+        if k == "shot" and float(a.get("spread", 0)) >= 300:
+            k = "ring"
+        if k not in kinds:
+            kinds.append(k)
+    if enemy.get("pattern") and any(ph.get("roar") for ph in enemy["pattern"].get("phases", [])):
+        kinds.append("phase")
+    return kinds
+
+
 # id -> (timbre, f0 for hit/death, is_boss)
 VOICES = {
     "de_klant": (t_buzz, 180, False),
@@ -771,7 +869,8 @@ def seed_for(name):
 
 
 def jobs():
-    ids = [e["id"] for e in json.loads(ENEMIES.read_text())["enemies"]]
+    enemies = json.loads(ENEMIES.read_text())["enemies"]
+    ids = [e["id"] for e in enemies]
     missing = [i for i in ids if i not in VOICES]
     if missing:
         sys.exit(f"no voice for {missing}: add one to VOICES and a tell_ function")
@@ -781,7 +880,12 @@ def jobs():
         out.append((f"{eid}-tell", "tell", boss, eid, lambda r, e=eid: tell_for(e, r)))
         out.append((f"{eid}-hit", "hit", boss, eid, lambda r, e=eid: hit_for(e, r)))
         out.append((f"{eid}-death", "death", boss, eid, lambda r, e=eid: death_for(e, r)))
+    for en in enemies:
+        eid = en["id"]
+        for k in tell_kinds(en):
+            out.append((f"{eid}-tell-{k}", "move", VOICES[eid][2], eid, lambda r, e=eid, kk=k: move_for(e, kk, r)))
     out.append(("block", "block", False, None, block_sfx))
+    out.append(("lash", "lash", False, None, lash_sfx))
     out.append(("player-hurt", "hurt", False, None, hurt_sfx))
     return out
 
@@ -863,11 +967,12 @@ def main():
             (OUT_DIR / f"{name}.ogg").write_bytes(raw)
             files[f"{name}.ogg"] = dict(
                 kind=kind, enemy=eid, boss=boss,
-                style=STYLE.get(eid, "shield block: dull plastic and metal clank" if name == "block" else "player hurt: short falling buzz"),
+                style=(STYLE.get(eid, "") + "; " + name.rsplit("-", 1)[1] + " shape on top") if kind == "move" else
+                STYLE.get(eid, {"block": "shield block: dull plastic and metal clank", "lash": "tentacle lash: a falling swish and a soft snap"}.get(name, "player hurt: short falling buzz")),
                 seed=seed_for(name), sample_rate=SR, sha256=hashlib.sha256(raw).hexdigest())
         prov = dict(
-            _doc="v0.11 sound effects of Theme B: tell, hit and death per enemy type, plus block and "
-                 "player-hurt. Synthesised by the generator from oscillators, noise, envelopes and "
+            _doc="v0.11/v0.12 sound effects of Theme B: tell, hit and death per enemy type, a tell per move "
+                 "(v0.12: <id>-tell-<kind>), plus block, player-hurt and lash. Synthesised by the generator from oscillators, noise, envelopes and "
                  "filters; no samples, no downloaded or third-party sounds. Licence: the repository's own.",
             generator=GENERATOR, render_date=RENDER_DATE, version=SFX_VERSION,
             command="uv run --quiet --with numpy --with soundfile python tools/sfx/render.py",

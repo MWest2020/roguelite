@@ -13,26 +13,15 @@
   "tags": [
     "mutation",
     "set:mutation",
-    "projectile",
-    "knockback"
+    "knockback",
+    "lash"
   ],
   "stats": {
     "damage": {
       "mult": 1.1
-    },
-    "range": {
-      "mult": 0.85
     }
   },
   "modules": [
-    {
-      "hook": "shape",
-      "module": "wave",
-      "params": {
-        "amplitude": 14,
-        "frequency": 1.6
-      }
-    },
     {
       "hook": "onHit",
       "module": "knockback",
@@ -42,6 +31,13 @@
       }
     }
   ],
+  "lash": {
+    "reach": 170,
+    "cooldown": 1.4,
+    "hold": 0.9,
+    "pull": 0.7,
+    "damage": 1.5
+  },
   "unlock": "default",
   "visual": {
     "sprite": "props/icon-tentakel.png",
