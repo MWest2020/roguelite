@@ -519,10 +519,17 @@ func _front_input(event: InputEvent) -> void:
 ## Runs a TitleMenu command; back on the files screen, their summaries are read again from disk
 ## (a file opened but never played is still empty there).
 func _front_do(cmd: Dictionary) -> void:
-	var was: int = _front.state
+	# The state before the press: press()/click() already moved _front.state when they built `cmd`
+	# (agy's re-review), so the state after the last command is kept here.
+	var was: int = _front_last
 	_front_command(cmd)
 	if _front.state == TitleMenu.S.SLOTS and was != TitleMenu.S.SLOTS and was != TitleMenu.S.CONFIRM and _keep_progress:
 		_refresh_files()
+	_front_last = _front.state
+
+
+## The front-end state after the last command (_front_do).
+var _front_last := -1
 
 
 static func front_action_for_key(code: int) -> String:
@@ -1804,7 +1811,7 @@ func _menu_input(event: InputEvent) -> void:
 
 func set_menu_open(open: bool) -> void:
 	_menu_open = open
-	_touch.visible = _touch.active and not open
+	_touch.visible = _touch.active and not open and not _front_on and not _options_open
 	_hud.menu_page = 0 if open else -1
 	_hud.progress = progress
 	_hitbox.visible = not open
@@ -2012,8 +2019,8 @@ func _set_options_open(open: bool) -> void:
 	_hud.options_open = open
 	_hud.title_line = open and _front != null and not _front_on
 	_hud.option_focus = -1
-	# The touch controls stay out of the way of the menu.
-	_touch.visible = _touch.active and not open
+	# The touch controls stay out of the way of the menu (and of the front screens and the pause menu).
+	_touch.visible = _touch.active and not open and not _front_on and not _menu_open
 	# The hitbox is drawn above the HUD (style guide §3 rule 1); not above the menu.
 	_hitbox.visible = not open
 	if not open:

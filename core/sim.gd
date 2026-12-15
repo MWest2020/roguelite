@@ -2543,6 +2543,7 @@ func _pattern_tick(e: int, def: Dictionary, attacks: Array, to_player: Vector2, 
 		from_combo = true
 		if a >= attacks.size() or not _pattern_fits(e, def, attacks[a], dist):
 			a = -1
+			from_combo = false
 	if a < 0:
 		var fits: Array[int] = []
 		for m in ph.get("moves", []):
