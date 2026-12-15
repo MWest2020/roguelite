@@ -17,7 +17,9 @@ const VOICES := 10
 ## A sound of the same key never starts twice within this many milliseconds (a fan of hits is
 ## one hit to the ear; a room of tells stays readable).
 const MIN_GAP_MS := {"tell": 120, "hit": 90, "death": 60, "block": 110, "hurt": 200}
-const LEVEL_DB := {"tell": 0.0, "hit": -2.0, "death": -1.0, "block": -4.0, "hurt": -1.0}
+## The level differences are rendered into the files (tools/sfx/README.md): tells loudest, hits
+## about 10 dB under them.
+const LEVEL_DB := {"tell": 0.0, "hit": 0.0, "death": 0.0, "block": -2.0, "hurt": 0.0}
 
 var volume := 7
 var muted := false
