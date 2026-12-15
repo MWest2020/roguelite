@@ -100,6 +100,8 @@ var waiting := false
 var pick_on_intro := true
 var ach_only := false
 var title_line := false
+## v0.12 the options row the gamepad has in focus (OPTION_Y index), -1 without a pad.
+var option_focus := -1
 ## v0.9 (#51): the chosen character (main.gd) and where each name stands on the first screen.
 var character := 0
 var _char_rects: Array[Rect2] = []
@@ -1062,6 +1064,10 @@ func _options() -> void:
 	draw_rect(Rect2(0, BAND, GameView.SIZE.x, GameView.SIZE.y - BAND), Color(_c("ink"), 0.7))
 	draw_rect(box, _c("night"))
 	draw_rect(box, _c("slate"), false, 1.0)
+	if option_focus >= 0 and option_focus < OPTION_Y.size():
+		var fy: float = OPTION_Y[option_focus]
+		draw_rect(Rect2(box.position.x + 20, fy - 14, box.size.x - 40, 18), Color(_c("player"), 0.18))
+		draw_rect(Rect2(box.position.x + 20, fy - 14, 3, 18), _c("player"))
 	_plated(_font, FONT_SIZE, tr("UI_OPTIONS"), box.position.y + 18.0, false)
 	_plated(_small, SMALL_SIZE, tr("UI_CONTROLS"), OPTION_Y[0] - 18.0, false)
 	var k := 0

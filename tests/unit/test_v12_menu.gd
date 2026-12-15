@@ -91,6 +91,14 @@ func test_challenge_rules() -> void:
 	eq(defs[0]["speed"], 100.0, "the theme's own list is untouched")
 	eq(defs[0]["attacks"][0]["interval"], 2.0, "its attacks too")
 	check(Challenges.enemy_defs(defs, {}) == defs, "no change: the same list")
+	# Only intervals that are there are scaled; a boss pattern's gaps shrink the same way.
+	var boss := [{"id": "b", "attacks": [{"kind": "dash"}], "pattern": {"gap": [1.0, 2.0], "phases": [{"moves": [0], "gap": [0.8, 1.6]}]}}]
+	var hurried := Challenges.enemy_defs(boss, {"enemy_attack_rate": 2.0})
+	check(not hurried[0]["attacks"][0].has("interval"), "no interval is made up")
+	eq(hurried[0]["pattern"]["gap"], [0.5, 1.0], "the pattern's gap halves")
+	eq(hurried[0]["pattern"]["phases"][0]["gap"], [0.4, 0.8], "each phase's gap halves")
+	eq(boss[0]["pattern"]["phases"][0]["gap"], [0.8, 1.6], "the theme's pattern is untouched")
+	eq(Challenges.seed_for({"seed": "abcdefgh"}, monday), RngStreams.normalize("ABCDEFGH"), "a lower-case code is normalised first")
 	check(not Challenges.done_at({"goal_floor": 2}, 1), "on floor 2 the goal is not cleared yet")
 	check(Challenges.done_at({"goal_floor": 2}, 2), "floor 3 reached: done")
 	check(not Challenges.done_at({}, 9), "no challenge, never done")
@@ -138,6 +146,9 @@ func test_menu_navigation() -> void:
 	m.press("right")
 	eq(m.char_pick, 0, "the pick wraps")
 	eq(m.press("ok"), {"do": "start", "character": 0, "challenge": ""}, "ok starts a normal run")
+	m.click(TitleMenu.BACK_RECT.get_center())
+	eq(m.state, TitleMenu.S.MENU, "the drawn back button leaves the characters (touch)")
+	m.press("ok")
 	m.press("back")
 	eq(m.state, TitleMenu.S.MENU, "back from the characters: the menu")
 	m.press("down")
@@ -172,6 +183,13 @@ static func _key(code: int) -> InputEventKey:
 	return k
 
 
+static func _pad(button: int) -> InputEventJoypadButton:
+	var b := InputEventJoypadButton.new()
+	b.button_index = button
+	b.pressed = true
+	return b
+
+
 ## The flow in the game scene: title, file, character, the run's first screen, a key starts it;
 ## a challenge sets its rules; the options lead back to the menu. A test never writes a file.
 func test_front_in_game() -> void:
@@ -203,6 +221,16 @@ func test_front_in_game() -> void:
 	# Options, then back to the main menu.
 	main._unhandled_input(_key(KEY_O))
 	check(main._options_open and main._hud.title_line, "the options offer the main menu")
+	# The pad works the options: down to the hints row, A toggles it, B closes... not yet.
+	var hints_before: bool = main._hud.hints
+	for i in 7:
+		main._unhandled_input(_pad(JOY_BUTTON_DPAD_DOWN))
+	eq(main._hud.option_focus, 6, "the pad's focus on the hints row")
+	main._unhandled_input(_pad(JOY_BUTTON_A))
+	eq(main._hud.hints, not hints_before, "A toggles the hints")
+	main._unhandled_input(_pad(JOY_BUTTON_A))
+	eq(main._hud.hints, hints_before, "and back")
+	check(main._options_open, "A on a row does not close the options")
 	main._unhandled_input(_key(KEY_T))
 	check(main._front_on and not main._started and not main._options_open, "T: back to the menu")
 	eq(main._front.state, TitleMenu.S.MENU, "the main menu of the same file")

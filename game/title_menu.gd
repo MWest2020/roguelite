@@ -45,6 +45,12 @@ var weekly_code := ""
 var _font: FontFile
 var _small: FontFile
 var _t := 0.0
+## A short line on the screen (e.g. "File 2 shredded."), for NOTICE_TIME seconds.
+var _notice := ""
+var _notice_t := 0.0
+const NOTICE_TIME := 2.5
+## The back button, top left, on the screens a touch could otherwise not leave.
+const BACK_RECT := Rect2(6, 6, 24, 16)
 ## [Rect2, kind, index] of what can be clicked on the screen drawn last.
 var _hits: Array = []
 
@@ -72,7 +78,14 @@ func _pixel_font(rel: String) -> FontFile:
 func _process(delta: float) -> void:
 	if visible:
 		_t += delta
+		_notice_t = maxf(_notice_t - delta, 0.0)
 		queue_redraw()
+
+
+## Shows `text` on the menu for a moment (the HUD's toasts are under this screen).
+func notice(text: String) -> void:
+	_notice = text
+	_notice_t = NOTICE_TIME
 
 
 ## True while a screen of this menu (not the HUD's achievements) is on.
@@ -182,6 +195,8 @@ func opened(k: int, summary: Dictionary) -> void:
 func click(p: Vector2) -> Dictionary:
 	if state == S.TITLE:
 		return press("ok")
+	if has_back() and BACK_RECT.has_point(p):
+		return press("back")
 	for h in _hits:
 		if not (h[0] as Rect2).has_point(p):
 			continue
@@ -242,8 +257,30 @@ func _draw() -> void:
 			_chars()
 		S.CHALLENGES:
 			_challenges()
+	if has_back():
+		_back_button()
+	if _notice_t > 0.0 and not _notice.is_empty():
+		var w := _w(_font, 16, _notice)
+		draw_rect(Rect2(floorf((GameView.SIZE.x - w) / 2.0) - 4, 232, ceilf(w) + 8, 16), Color(_c("ink"), 0.9))
+		_centred(_font, 16, _notice, 244.0, _c("paper"))
 	_say(_small, 8, tr("UI_VERSION") % str(ProjectSettings.get_setting("application/config/version", "?")),
 		Vector2(GameView.SIZE.x - 3, GameView.SIZE.y - 2), Color(_c("wall"), 0.8), true)
+
+
+## The screens with a drawn back button.
+func has_back() -> bool:
+	return state in [S.SLOTS, S.CHARS, S.CHALLENGES]
+
+
+## A button with a left arrow (drawn, no text): back one screen, for touch and the mouse.
+func _back_button() -> void:
+	var r := BACK_RECT
+	draw_rect(r, _c("night"))
+	draw_rect(r, _c("slate"), false, 1.0)
+	var mid := r.position + Vector2(7, r.size.y / 2.0)
+	for i in 5:
+		draw_rect(Rect2(mid.x + i, mid.y - i, 1, 2 * i + 1), _c("paper"))
+	draw_rect(Rect2(mid.x + 4, mid.y - 1, 9, 3), _c("paper"))
 
 
 ## An office after hours: ceiling tiles, two lit tubes, the carpet and a skirting line.

@@ -23,22 +23,38 @@ static func exists(k: int, root := ROOT) -> bool:
 
 
 ## Copies the pre-v0.12 progress file into slot 1 once. `settings` is the global settings file
-## (where the "done" mark is kept); "" keeps the mark only in the slot itself (tests). Returns
-## true when it copied.
+## (where the "done" mark is kept); "" keeps no mark (tests). The mark is set only when there is
+## nothing left to do: the copy worked, there is no old file, or slot 1 is already in use. A copy
+## that failed (the old file could not be read, slot 1 could not be written) is tried again on
+## the next start. Returns true when it copied.
 static func migrate(root := ROOT, settings := "") -> bool:
 	var cfg := ConfigFile.new()
-	if not settings.is_empty() and cfg.load(settings) == OK and bool(cfg.get_value("slots", "migrated", false)):
+	var has_settings := not settings.is_empty() and cfg.load(settings) == OK
+	if has_settings and bool(cfg.get_value("slots", "migrated", false)):
 		return false
 	var copied := false
+	var done := true
 	var old := root + LEGACY
 	if FileAccess.file_exists(old) and not exists(0, root):
-		var bytes := FileAccess.get_file_as_bytes(old)
-		var f := FileAccess.open(path(0, root), FileAccess.WRITE)
-		if f != null:
-			f.store_buffer(bytes)
-			f.close()
-			copied = true
-	if not settings.is_empty():
+		done = false
+		var src := FileAccess.open(old, FileAccess.READ)
+		if src != null:
+			var bytes := src.get_buffer(src.get_length())
+			var err := src.get_error()
+			src.close()
+			if err == OK or err == ERR_FILE_EOF:
+				var f := FileAccess.open(path(0, root), FileAccess.WRITE)
+				if f != null:
+					f.store_buffer(bytes)
+					var werr := f.get_error()
+					f.close()
+					if werr == OK:
+						copied = true
+						done = true
+					else:
+						# A half-written slot 1 must not block the next try.
+						DirAccess.remove_absolute(ProjectSettings.globalize_path(path(0, root)))
+	if done and not settings.is_empty():
 		cfg.set_value("slots", "migrated", true)
 		cfg.save(settings)
 	return copied

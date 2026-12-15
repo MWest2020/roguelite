@@ -187,7 +187,7 @@ func _ready() -> void:
 	# The bot, tests and screenshots never touch the player's progress files (v0.12: the save
 	# slots; a test run, no_settings, neither).
 	_keep_progress = not config.get("bot", false) and not config.has("screenshot") and not config.get("no_progress", false) \
-		and not config.get("no_settings", false)
+		and not config.get("no_settings", false) and not config.has("show_front")
 	if _keep_progress:
 		SaveSlots.migrate(slot_root, SETTINGS_PATH)
 	var front: bool = config.has("show_front") or not (config.get("bot", false) or config.has("screenshot") \
@@ -516,6 +516,15 @@ func _front_input(event: InputEvent) -> void:
 		_front_do(_front.press(action))
 
 
+## Runs a TitleMenu command; back on the files screen, their summaries are read again from disk
+## (a file opened but never played is still empty there).
+func _front_do(cmd: Dictionary) -> void:
+	var was: int = _front.state
+	_front_command(cmd)
+	if _front.state == TitleMenu.S.SLOTS and was != TitleMenu.S.SLOTS and was != TitleMenu.S.CONFIRM and _keep_progress:
+		_refresh_files()
+
+
 static func front_action_for_key(code: int) -> String:
 	match code:
 		KEY_UP, KEY_W:
@@ -555,49 +564,100 @@ func _front_stick() -> void:
 ## the band goes back.
 func _front_achievements_input(event: InputEvent) -> void:
 	var back := false
+	var step := ""
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode in [KEY_ESCAPE, KEY_BACKSPACE, KEY_TAB, KEY_O]:
-			back = true
-		else:
-			_menu_input(event)
+		match event.keycode:
+			KEY_ESCAPE, KEY_BACKSPACE, KEY_TAB, KEY_O:
+				back = true
+			KEY_UP, KEY_W:
+				step = "up"
+			KEY_DOWN, KEY_S:
+				step = "down"
+			KEY_PAGEUP:
+				step = "page_up"
+			KEY_PAGEDOWN:
+				step = "page_down"
+			KEY_LEFT, KEY_A:
+				step = "left"
+			KEY_RIGHT, KEY_D:
+				step = "right"
+			KEY_C:
+				step = "outfit"
 	elif event is InputEventJoypadButton and event.pressed:
 		match event.button_index:
 			JOY_BUTTON_B, JOY_BUTTON_BACK, JOY_BUTTON_A:
 				back = true
 			JOY_BUTTON_DPAD_UP:
-				_hud.ach_pick = maxi(_hud.ach_pick - 1, 0)
+				step = "up"
 			JOY_BUTTON_DPAD_DOWN:
-				_hud.ach_pick = mini(_hud.ach_pick + 1, maxi(_hud.ach_count() - 1, 0))
+				step = "down"
 			JOY_BUTTON_DPAD_LEFT:
-				_hud.ach_cat -= 1
-				_hud.ach_pick = 0
+				step = "left"
 			JOY_BUTTON_DPAD_RIGHT:
-				_hud.ach_cat += 1
-				_hud.ach_pick = 0
-	elif (event is InputEventScreenTouch or (event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION)) and event.pressed:
-		# A tap: the top third scrolls up, the bottom third down, the left and right edges turn the
-		# category, the band (or a right click) goes back.
-		var p: Vector2 = event.position
-		if p.y < _hud.BAND or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT):
-			back = true
-		elif p.x < 60:
-			_hud.ach_cat -= 1
-			_hud.ach_pick = 0
-		elif p.x > GameView.SIZE.x - 60:
-			_hud.ach_cat += 1
-			_hud.ach_pick = 0
-		elif p.y < GameView.SIZE.y / 2.0:
-			_hud.ach_pick = maxi(_hud.ach_pick - 6, 0)
-		else:
-			_hud.ach_pick = mini(_hud.ach_pick + 6, maxi(_hud.ach_count() - 1, 0))
+				step = "right"
+	elif event is InputEventMouseButton and event.pressed and event.device != InputEvent.DEVICE_ID_EMULATION:
+		match event.button_index:
+			MOUSE_BUTTON_WHEEL_UP:
+				step = "up"
+			MOUSE_BUTTON_WHEEL_DOWN:
+				step = "down"
+			MOUSE_BUTTON_RIGHT:
+				back = true
+			MOUSE_BUTTON_LEFT:
+				step = _ach_tap(event.position)
+	elif event is InputEventScreenTouch and event.pressed:
+		step = _ach_tap(event.position)
+	if step == "back":
+		back = true
+	elif not step.is_empty():
+		_ach_step(step)
 	if back:
 		_hud.menu_page = -1
 		_hud.ach_only = false
 		_front.press("back")
 
 
+## A tap or left click on the achievements page: the band goes back, the left and right edges
+## turn the category, the top half scrolls up and the bottom half down.
+func _ach_tap(p: Vector2) -> String:
+	if p.y < _hud.BAND:
+		return "back"
+	if p.x < 60:
+		return "left"
+	if p.x > GameView.SIZE.x - 60:
+		return "right"
+	return "page_up" if p.y < GameView.SIZE.y / 2.0 else "page_down"
+
+
+func _ach_step(step: String) -> void:
+	var last := maxi(_hud.ach_count() - 1, 0)
+	match step:
+		"up":
+			_hud.ach_pick = maxi(_hud.ach_pick - 1, 0)
+		"down":
+			_hud.ach_pick = mini(_hud.ach_pick + 1, last)
+		"page_up":
+			_hud.ach_pick = maxi(_hud.ach_pick - 6, 0)
+		"page_down":
+			_hud.ach_pick = mini(_hud.ach_pick + 6, last)
+		"left":
+			_hud.ach_cat -= 1
+			_hud.ach_pick = 0
+		"right":
+			_hud.ach_cat += 1
+			_hud.ach_pick = 0
+		"outfit":
+			if progress != null:
+				var fits := progress.outfits()
+				if not fits.is_empty():
+					var k := fits.find(str(progress.meta.get("outfit", "")))
+					progress.meta["outfit"] = fits[k + 1] if k + 1 < fits.size() else ""
+					progress.save()
+					_wear_key = "?"
+
+
 ## Carries out a TitleMenu command.
-func _front_do(cmd: Dictionary) -> void:
+func _front_command(cmd: Dictionary) -> void:
 	match str(cmd.get("do", "")):
 		"slot":
 			_open_slot(int(cmd["slot"]))
@@ -610,7 +670,7 @@ func _front_do(cmd: Dictionary) -> void:
 				slot = -1
 				progress = Progress.open(pack.achievements, "", pack.promotions)
 				_feed = AchievementFeed.new(progress, pack)
-			_hud.toast(tr("UI_FRONT_SHREDDED") % (k + 1))
+			_front.notice(tr("UI_FRONT_SHREDDED") % (k + 1))
 		"achievements":
 			_hud.progress = progress
 			_hud.ach_only = true
@@ -629,9 +689,10 @@ func _open_slot(k: int) -> void:
 		progress.meta["character"] = str(character)
 	_feed = AchievementFeed.new(progress, pack)
 	_hud.progress = progress
-	if _keep_progress:
-		_save_setting("slots", "last", str(k))
-	_front.opened(k, SaveSlots.summary_of(progress))
+	var summary := SaveSlots.summary_of(progress)
+	# A new file stays empty on the files screen until its first run saves it.
+	summary["empty"] = _keep_progress and not SaveSlots.exists(k, slot_root)
+	_front.opened(k, summary)
 
 
 ## Starts a run from the character pick: the file remembers the character and the day.
@@ -642,6 +703,9 @@ func _front_start(c: int, challenge_id: String) -> void:
 	progress.meta["character"] = str(character)
 	progress.meta["last_played"] = SaveSlots.today()
 	progress.save()
+	# The file used last (for --no-title), now that it is on disk.
+	if _keep_progress and slot >= 0:
+		_save_setting("slots", "last", str(slot))
 	_seed = _fresh_seed()
 	_front_on = false
 	_front.visible = false
@@ -667,6 +731,8 @@ func to_title() -> void:
 	_set_options_open(false)
 	_started = false
 	_challenge = {}
+	_shift_choice = false
+	_hud.shift_over(false)
 	_hud.waiting = false
 	_front_on = true
 	if slot >= 0:
@@ -682,7 +748,7 @@ func _check_challenge() -> void:
 		return
 	if (sim.ev_floor and Challenges.done_at(_challenge, sim.floor_index)) or sim.ev_final:
 		_challenge_done = true
-		var got := progress.add("challenge_" + str(_challenge.get("id", "")), 1, true)
+		var got := progress.add("challenge_" + str(_challenge.get("id", "")))
 		progress.save()
 		_hud.say(tr("UI_FRONT_CHALLENGE_DONE"), tr(str(_challenge.get("name", ""))))
 		if not got.is_empty():
@@ -1000,7 +1066,7 @@ func _physics_process(_delta: float) -> void:
 	_hitbox.visible = not _hud.waiting and not _hud.options_open and _hud.menu_page < 0 and not _shift_choice and not _front_up()
 	if _front != null:
 		# v0.12: the touch sticks only in a run (or on its first screen), never over the menus.
-		_touch.visible = _touch.active and not _front_up()
+		_touch.visible = _touch.active and not _front_on and not _options_open and not _menu_open
 		_front.touch_on = _touch.active
 		_front.visible = _front_up() and not _options_open
 		_front_stick()
@@ -1787,9 +1853,25 @@ func _options_input(event: InputEvent) -> void:
 				if _hud.title_line:
 					to_title()
 	elif event is InputEventJoypadButton and event.pressed:
-		# v0.12: the pad closes the options (they open from the main menu too).
-		if event.button_index in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_BACK, JOY_BUTTON_START]:
-			_set_options_open(false)
+		# v0.12 the pad (the options open from the main menu too): up/down moves the focus over
+		# the rows, A works the row in focus, left/right sets a volume, B, Back or Start closes.
+		var rows: int = _hud.OPTION_Y.size() if _hud.title_line else _hud.OPTION_Y.size() - 1
+		var f: int = _hud.option_focus
+		match event.button_index:
+			JOY_BUTTON_DPAD_UP:
+				_hud.option_focus = rows - 1 if f <= 0 else f - 1
+			JOY_BUTTON_DPAD_DOWN:
+				_hud.option_focus = 0 if f < 0 or f >= rows - 1 else f + 1
+			JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT:
+				var d := -1 if event.button_index == JOY_BUTTON_DPAD_LEFT else 1
+				if f == SCHEMES.size() + LOCALES.size():
+					set_music(_hud.music_volume + d, false)
+				elif f == SCHEMES.size() + LOCALES.size() + 1:
+					set_sfx(_hud.sfx_volume + d, false)
+			JOY_BUTTON_A:
+				pick = f
+			JOY_BUTTON_B, JOY_BUTTON_BACK, JOY_BUTTON_START:
+				_set_options_open(false)
 	elif event is InputEventScreenTouch:
 		if event.pressed and (TOUCH.zone_at(event.position, _hud.slip_bottom()) == "options" or not _hud.options_panel().has_point(event.position)):
 			_set_options_open(false)
@@ -1929,6 +2011,7 @@ func _set_options_open(open: bool) -> void:
 	_options_open = open
 	_hud.options_open = open
 	_hud.title_line = open and _front != null and not _front_on
+	_hud.option_focus = -1
 	# The touch controls stay out of the way of the menu.
 	_touch.visible = _touch.active and not open
 	# The hitbox is drawn above the HUD (style guide §3 rule 1); not above the menu.
