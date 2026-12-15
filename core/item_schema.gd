@@ -13,7 +13,7 @@ const RENDER_MODES: Array[String] = ["bullet", "laser", "wave", "boomerang", "or
 const ORIENTS: Array[String] = ["velocity", "spin", "tumble", "fixed"]
 const TOP_KEYS: Array[String] = [
 	"id", "theme", "name", "flavor", "type", "quality", "pools", "tags", "stats", "modules", "visual", "unlock",
-	"active", "familiar", "movement",
+	"active", "familiar", "movement", "lash",
 ]
 ## v0.7 movement items (Mark's playtest of v0.6: "rollerblades, skateboards, items om sneller te
 ## worden, maar chaos, mayhem"): how a carried item changes the player's movement. Several items
@@ -27,6 +27,13 @@ const TOP_KEYS: Array[String] = [
 ## no longer hit back: no crash after a rush, no daze from a wall; the Container, the Borrow Checker).
 const MOVEMENT_KEYS := [["inertia", 0.0, 0.98], ["bounce", 0.0, 1.0], ["ram", 0.0, 50.0],
 	["knockback", 0.0, 400.0], ["wall_stun", 0.0, 3.0], ["alarm", 0.0, 120.0], ["immune", 0.0, 1.0]]
+## v0.12 the lash (Mark, 15 Dec 2026, of the tentacle arm: "it doesn't do anything?"): the use
+## button lashes out along the aim when nothing else is in reach to use (CoreSim._lash). [key,
+## min, max]: reach (units), cooldown (s), hold (s a grabbed colleague is held: no feet, no
+## attacks, its shield down, its windup broken off), pull (share of the way an ordinary colleague
+## is pulled in), damage (x a shot's damage).
+const LASH_KEYS := [["reach", 40.0, 400.0], ["cooldown", 0.3, 10.0], ["hold", 0.0, 3.0], ["pull", 0.0, 1.0],
+	["damage", 0.0, 10.0]]
 ## v0.3 start familiars: how a familiar item behaves. guard: orbits the player, stops enemy shots
 ## and zaps the nearest intruder; shooter: follows the player and throws the player's shots.
 ## v0.3: orbit (circles close and bumps enemies it touches), aura (puts a status on the enemies
@@ -126,6 +133,8 @@ static func validate(d, ctx: Dictionary = {}) -> Array[String]:
 		_check_familiar(d["familiar"], d.get("type", ""), where, ctx, e)
 	if d.has("movement"):
 		_check_movement(d["movement"], where, e)
+	if d.has("lash"):
+		_check_keys(d["lash"], "lash", LASH_KEYS, where, e)
 	return e
 
 
@@ -237,6 +246,20 @@ static func _check_active(a, type: String, where: String, e: Array[String]) -> v
 	var charges = a.get("charges", null)
 	if not _is_int(charges) or int(charges) < 1 or int(charges) > 12:
 		e.append("%s: active.charges must be a whole number 1-12" % where)
+
+
+static func _check_keys(m, name: String, keys: Array, where: String, e: Array[String]) -> void:
+	if not m is Dictionary or m.is_empty():
+		e.append("%s: %s must be a non-empty object" % [where, name])
+		return
+	var known := {}
+	for k in keys:
+		known[k[0]] = k
+	for k in m:
+		if not known.has(k):
+			e.append("%s: %s has unknown key \"%s\"" % [where, name, k])
+		elif not _is_number(m[k]) or float(m[k]) < known[k][1] or float(m[k]) > known[k][2]:
+			e.append("%s: %s.%s must be a number %s-%s" % [where, name, k, str(known[k][1]), str(known[k][2])])
 
 
 static func _check_movement(m, where: String, e: Array[String]) -> void:

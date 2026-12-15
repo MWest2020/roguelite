@@ -76,8 +76,10 @@ var screen_kind := {}
 var broken_kinds: Array[int] = []
 
 const GONE := Rect2i(-4000, -4000, 1, 1)
-## Screens: a monitor on a trolley (footprint in world units) and how many a room may hold.
-const SCREEN_SIZE := Vector2i(30, 18)
+## Screens: a monitor on a trolley (footprint in world units). v0.12 (Mark, 15 Dec 2026: "A
+## computer you can blow up shouldn't be a small, almost indistinguishable thing"): a big cart,
+## 72x28 units (30x18 before), so it reads as a thing to shoot at and is real cover.
+const SCREEN_SIZE := Vector2i(72, 28)
 const TERMINAL_SIZE := Vector2i(44, 22)
 
 

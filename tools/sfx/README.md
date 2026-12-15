@@ -9,7 +9,18 @@ sounds per enemy type in `themes/b_helpdesk/enemies.json` to `themes/b_helpdesk/
 | `<id>-hit.ogg` | the enemy takes a shot | short and dry, about 10 dB under the tell; 60-140 ms (bosses up to 160 ms) |
 | `<id>-death.ogg` | the enemy is freed | the type's timbre stutters and crushes into static, then a soft falling tone of relief; 0.3-0.7 s (bosses 0.5-1.0 s) |
 
-Plus `block.ogg` (a player shot stopped by a shield) and `player-hurt.ogg`. `<id>` is the id
+Plus `block.ogg` (a player shot stopped by a shield), `player-hurt.ogg` and (v0.12) `lash.ogg` (the
+tentacle arm: a falling swish and a soft snap).
+
+**v0.12, a tell per move** (Mark, 15 Dec 2026: "we don't want red hints. You want the player to
+have to learn"): `<id>-tell-<kind>.ogg` for every move an enemy type has (`kind` is
+`CoreSim.tell_kind`: dash, slam, shot, ring, summon, rally, bounce, and phase for a boss with a
+pattern). Each is the type's own tell (its voice: who) with the move's shape on top (what): a dash
+revs and whooshes, a slam drops in pitch over a rumble and a thump, an aimed shot ends in two dry
+cocking clicks, a ring warbles and sweeps up, a summon rings two rising notes, a rally whistles a
+rising triad, a bounce boings, a phase change is the voice slowed under a long swell. 0.25-0.85 s
+(bosses 0.4-1.25 s), at the tell's level. `game/sfx.gd` plays the move's file and falls back to
+the plain tell. `<id>` is the id
 from `enemies.json` with its underscores (`de_klant-tell.ogg`).
 
 Every sound is made in the script from oscillators, noise, envelopes and filters: no samples, no

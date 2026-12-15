@@ -28,14 +28,16 @@ func test_every_band_has_its_own_texts() -> void:
 
 
 func test_floor_notes_turn_up() -> void:
+	# v0.12: twenty first floors (the larger furniture changed the layout draws, and six floors
+	# happened to roll few of the 45 % notes; about 0.42 a normal room over 30 seeds).
 	var seen := 0
-	for k in 6:
+	for k in 20:
 		var s := FLOOR.floor_sim(RngStreams.code_from_entropy(10300 + k))
 		for r in s.floor.rooms:
 			for n in r.notes:
 				if n[0] == "floor":
 					seen += 1
-	check(seen >= 6, "floor notes in six floors (%d)" % seen)
+	check(seen >= 12, "floor notes in twenty floors (%d)" % seen)
 
 
 func test_quirks_change_the_floor() -> void:

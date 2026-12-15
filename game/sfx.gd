@@ -11,6 +11,12 @@ extends Node
 ## AudioServer.add_bus() at run time: on the web that wired the new bus in front of Master and
 ## nothing reached the speakers (v0.8.1, game/music.gd). Volume 0-10 on a squared curve and mute
 ## live in the settings, apart from the music's.
+##
+## v0.12 (Mark, 15 Dec 2026: "we don't want red hints. You want the player to have to learn"):
+## a tell has a sound per move, <enemy id>-tell-<kind>.ogg (kind: CoreSim.tell_kind, so dash,
+## slam, shot, ring, summon, rally, bounce, phase), each a variation on the type's own voice, so
+## the ear learns the move with the pose; the type's plain tell is the fallback. Plus lash.ogg
+## (the tentacle arm).
 
 const BUS := "Sfx"
 const VOICES := 10
@@ -34,6 +40,8 @@ var _hits_taken := -1
 ## At most this many sounds start in one tick (a piercing shot through a crowd is a few sounds,
 ## not a wall of them; agy's review of #78).
 const MAX_PER_TICK := 4
+## v0.12 the moves with a tell sound of their own (CoreSim.tell_kind).
+const TELL_KINDS: Array[String] = ["dash", "slam", "shot", "ring", "summon", "rally", "bounce", "phase"]
 var _this_tick := 0
 ## When each voice last started (msec), for the voice that gives way.
 var _started: Array[int] = []
@@ -47,7 +55,9 @@ func setup(pack: ThemePack) -> void:
 	for id in _ids:
 		for kind in ["tell", "hit", "death"]:
 			_load(pack, "%s-%s" % [id, kind], dir)
-	for g in ["block", "player-hurt"]:
+		for kind in TELL_KINDS:
+			_load(pack, "%s-tell-%s" % [id, kind], dir)
+	for g in ["block", "player-hurt", "lash"]:
 		_load(pack, g, dir)
 	_bus = ensure_bus()
 	for k in VOICES:
@@ -143,7 +153,10 @@ func follow(sim: CoreSim) -> void:
 		play("player-hurt", "hurt")
 	_hits_taken = sim.hits_taken
 	for ev in sim.ev_tells:
-		play(_key(int(ev[0]), "tell"), "tell")
+		var move := _key(int(ev[0]), "tell-" + str(ev[2]))
+		play(move if _streams.has(move) else _key(int(ev[0]), "tell"), "tell")
+	if not sim.ev_lash.is_empty():
+		play("lash", "block")
 	for ev in sim.ev_defeated:
 		play(_key(int(ev[1]), "death"), "death")
 	for ev in sim.ev_hits:

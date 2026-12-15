@@ -117,6 +117,7 @@ func _load_enemies() -> void:
 			errors.append("%s: enemy %s: attacks is not a list" % [path, def.get("id", "?")])
 			ids = []
 		var resolved: Array = []
+		var index_of := {}
 		for attack_id in ids:
 			var a = table.get(attack_id, null) if attack_id is String and not attack_id.begins_with("_") else null
 			# v0.10: the bosses' moves (dash, slam, bounce: CoreSim.MOVE_KINDS) are attacks too.
@@ -138,8 +139,37 @@ func _load_enemies() -> void:
 					errors.append("%s: attack %s summons an unknown enemy" % [path, attack_id])
 					continue
 			resolved.append(a)
+			index_of[attack_id] = resolved.size() - 1
 		def["attackIds"] = ids
 		def["attacks"] = resolved
+		# v0.12 boss patterns (CoreSim._pattern_tick): the file names moves by attack id, the Core
+		# takes indices into the type's attacks.
+		var pat = def.get("pattern", null)
+		if pat is Dictionary:
+			var out: Dictionary = pat.duplicate(true)
+			var phases: Array = []
+			for ph in pat.get("phases", []):
+				if not ph is Dictionary:
+					continue
+				var q: Dictionary = ph.duplicate(true)
+				var moves: Array = []
+				for m in ph.get("moves", []):
+					if not index_of.has(m):
+						errors.append("%s: enemy %s: pattern move %s is not one of its attacks" % [path, def.get("id", "?"), str(m)])
+						continue
+					moves.append(index_of[m])
+				q["moves"] = moves
+				var combos := {}
+				var raw_combo = ph.get("combo", {})
+				for m in raw_combo if raw_combo is Dictionary else {}:
+					if index_of.has(m) and index_of.has(raw_combo[m]):
+						combos[index_of[m]] = index_of[raw_combo[m]]
+					else:
+						errors.append("%s: enemy %s: pattern combo %s is not one of its attacks" % [path, def.get("id", "?"), str(m)])
+				q["combo"] = combos
+				phases.append(q)
+			out["phases"] = phases
+			def["pattern"] = out
 	# v0.4 rivals: the Core takes type indices (`rivalTypes`), the file names roles by id.
 	for def in enemies:
 		var idx: Array = []

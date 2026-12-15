@@ -11,6 +11,11 @@ extends Node2D
 ## --show-intro[=touch] (with --screenshot: the first screen, the explainer the game waits on).
 ## --floor=N (start on floor N), --boom (with --screenshot: a computer bursts just before the capture).
 ## --hold-fire (v0.11, with --screenshot: the bot never shoots, so the colleagues' tells show).
+## --hints (v0.12: the drawn attack hints of the accessibility option, for this run).
+## v0.12 the start flow (title, personnel files, main menu; game/title_menu.gd) shows on a normal
+## start only: never for --bot, --screenshot, a test (no_settings) or --no-title. With
+## --screenshot, --show-title, --show-slots, --show-confirm, --show-menu (bare: the main menu),
+## --show-chars and --show-challenges draw that screen (with example files) over the frame.
 ## The Core works in world units; everything here is drawn on the 480x270 game grid (GameView).
 ## `config` can be set by a test before the node enters the tree instead.
 
@@ -154,6 +159,18 @@ var _phase_shown := {}
 var _transforms_seen := 0
 ## v0.5: seconds until the floor's intercom speaks (PA_<BAND>_n, a toast).
 var _pa_wait := 25.0
+## v0.12 the start flow: the title and menu screens (null when the game starts straight into a
+## run), the open personnel file (0..2, -1 for none), where the files live, the running
+## challenge (theme.json challenges; {} for a normal run) and whether it was done this run.
+var _front: TitleMenu = null
+var _front_on := false
+var slot := -1
+var slot_root := SaveSlots.ROOT
+var _keep_progress := false
+var _challenge := {}
+var _challenge_done := false
+## The pad's left stick as menu steps: one step per push past half way.
+var _front_axis := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -167,14 +184,27 @@ func _ready() -> void:
 	_load_character()
 	for e in pack.errors:
 		push_warning("theme data: " + e)
-	# The bot, tests and screenshots never touch the player's progress file.
-	var keep: bool = not config.get("bot", false) and not config.has("screenshot") and not config.get("no_progress", false)
-	progress = Progress.open(pack.achievements, Progress.PATH if keep else "", pack.promotions)
+	# The bot, tests and screenshots never touch the player's progress files (v0.12: the save
+	# slots; a test run, no_settings, neither).
+	_keep_progress = not config.get("bot", false) and not config.has("screenshot") and not config.get("no_progress", false) \
+		and not config.get("no_settings", false) and not config.has("show_front")
+	if _keep_progress:
+		SaveSlots.migrate(slot_root, SETTINGS_PATH)
+	var front: bool = config.has("show_front") or not (config.get("bot", false) or config.has("screenshot") \
+		or config.get("no_settings", false) or config.get("no_title", false))
+	if _keep_progress and not front:
+		# Straight into a run (--no-title): the file used last.
+		slot = _last_slot()
+		progress = Progress.open(pack.achievements, SaveSlots.path(slot, slot_root), pack.promotions)
+	else:
+		progress = Progress.open(pack.achievements, "", pack.promotions)
 	_feed = AchievementFeed.new(progress, pack)
 	for key in pack.meta.get("palette", {}):
 		pal[key] = Color(pack.meta["palette"][key])
 	_build_nodes()
 	_hud.character = character
+	if front:
+		_build_front()
 	if OS.is_debug_build() and not config.get("bot", false) and not config.has("screenshot"):
 		_dev = DevTextPanel.new()
 		add_child(_dev)
@@ -188,7 +218,7 @@ func _ready() -> void:
 		_hud.hide_hint()
 		if config.get("show_card", "") == "hr" and pack.count_keys("HRCARD_SETUP_") > 0:
 			_hud.hr_card(tr("HRCARD_SETUP_0"), tr("HRCARD_PUNCH_0"))
-	_hud.waiting = not _started
+	_hud.waiting = not _started and _front == null
 	_apply_scheme()
 	if not pack.errors.is_empty():
 		_hud.toast(tr("UI_THEME_ERRORS") % pack.errors.size())
@@ -248,14 +278,16 @@ func _new_run(seed_code: String) -> void:
 	var random_active: bool = ch.get("random_active", ch.is_empty())
 	# v0.2: a run is a floor of connected rooms with a boss (CoreSim floor mode); --endless gives
 	# the M1 endless rooms with an item after every room.
-	sim = CoreSim.new({"seed": seed_code, "items": start, "enemy_defs": pack.enemy_defs(), "wave_sizes": config.get("waves", pack.balance.waves()),
+	# v0.12 a challenge: its stats on top of the character's, its enemy speed and attack rate.
+	sim = CoreSim.new({"seed": seed_code, "items": start, "enemy_defs": Challenges.enemy_defs(pack.enemy_defs(), _challenge), "wave_sizes": config.get("waves", pack.balance.waves()),
 		"room_templates": pack.room_templates, "god_mode": config.get("god_mode", false) or pack.balance.debug("god_mode"),
 		"floor": not config.get("endless", false), "item_pool": unlocked_items(),
 		"floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}),
-		"levels": pack.level_config(), "character_stats": ch.get("stats", {}),
+		"levels": pack.level_config(), "character_stats": Challenges.merge_stats(ch.get("stats", {}), _challenge),
 		"start_actives": [] if config.get("bot", false) or config.has("items") or not random_active else start_actives()})
 	_apply_character_look()
 	_hr_card_wait = 0.0
+	_challenge_done = false
 	_kantine_bag.clear()
 	_kantine_last = -1
 	_held_seen = 0
@@ -270,7 +302,7 @@ func _new_run(seed_code: String) -> void:
 	_feed.reset(sim)
 	_certs.clear()
 	# --floor=N (screenshots, tests) or the balance file's start_floor: start on floor N (1-based).
-	var first := int(config.get("floor", pack.balance.debug("start_floor")))
+	var first := int(config.get("floor", _challenge.get("start_floor", pack.balance.debug("start_floor"))))
 	if sim.floor_mode and first > 1:
 		sim.start_floor(first - 1)
 	# --room=treasure|boss|normal|congregation (screenshots, tests): start in that room of the
@@ -336,7 +368,7 @@ func _shift_input() -> void:
 		_hud.shift_over(false)
 		sim.exit_hold = -1
 	elif Input.is_action_just_pressed("card") or touch_card:
-		_seed = RngStreams.code_from_entropy(Time.get_ticks_usec())
+		_seed = _fresh_seed()
 		_new_run(_seed)
 
 
@@ -365,13 +397,369 @@ func _load_character() -> void:
 
 ## Picks character `k` on the first screen: a new run on the same seed with that character.
 func pick_character(k: int) -> void:
-	if k < 0 or k >= characters().size() or _started:
+	if k < 0 or k >= characters().size() or _started or _front != null:
 		return
 	character = k
 	_hud.character = k
 	if not config.has("character"):
 		_save_setting("game", "character", str(k))
 	_new_run(_seed)
+
+
+## v0.12 the start flow ----------------------------------------------------------------------
+
+func _last_slot() -> int:
+	var cfg := ConfigFile.new()
+	if not config.get("no_settings", false) and cfg.load(SETTINGS_PATH) == OK:
+		return clampi(int(str(cfg.get_value("slots", "last", "0"))), 0, SaveSlots.COUNT - 1)
+	return 0
+
+
+## The title and menu screens over the waiting room, between the touch controls and the hitbox.
+func _build_front() -> void:
+	_front = TitleMenu.new()
+	_front.pack = pack
+	_front.pal = pal
+	_front.characters = characters()
+	_front.challenges = Challenges.list(pack.meta)
+	_front.weekly_code = Challenges.weekly_seed(int(Time.get_unix_time_from_system()))
+	add_child(_front)
+	move_child(_front, _hitbox.get_index())
+	_front_on = true
+	_started = false
+	if config.has("show_front"):
+		_front.summaries = _example_files()
+		_show_front(str(config["show_front"]))
+	else:
+		_refresh_files()
+
+
+func _front_up() -> bool:
+	return _front_on and _front != null and _front.state != TitleMenu.S.ACHIEVEMENTS
+
+
+func _refresh_files() -> void:
+	for k in SaveSlots.COUNT:
+		_front.summaries[k] = SaveSlots.summary(k, pack.achievements, slot_root) if _keep_progress else {"empty": true}
+
+
+## Screenshots: the screen to show, with example files (nothing is read or written).
+func _show_front(which: String) -> void:
+	match which:
+		"slots":
+			_front.state = TitleMenu.S.SLOTS
+		"confirm":
+			_front.state = TitleMenu.S.CONFIRM
+		"menu":
+			_front.opened(0, _front.summaries[0])
+		"chars":
+			_front.opened(0, _front.summaries[0])
+			_front.state = TitleMenu.S.CHARS
+		"challenges":
+			_front.opened(0, _front.summaries[0])
+			_front.chal_pick = 1
+			_front.state = TitleMenu.S.CHALLENGES
+		_:
+			_front.state = TitleMenu.S.TITLE
+
+
+func _example_files() -> Array:
+	var total := pack.achievements.size()
+	var chal: Array = Challenges.list(pack.meta)
+	return [{"empty": false, "runs": 23, "best_floor": 7, "earned": 61, "total": total, "last_played": SaveSlots.today(),
+			"character": 2, "challenges": [str(chal[0].get("id", ""))] if not chal.is_empty() else []},
+		{"empty": true},
+		{"empty": false, "runs": 4, "best_floor": 2, "earned": 9, "total": total, "last_played": "2026-12-12", "character": 1, "challenges": []}]
+
+
+## Keys, pad, mouse and touch on the menus, as TitleMenu actions.
+func _front_input(event: InputEvent) -> void:
+	var action := ""
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode in [KEY_F11, KEY_F3]:
+			if event.keycode == KEY_F11:
+				var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+			return
+		action = front_action_for_key(event.keycode)
+		if action.is_empty() and _front.state == TitleMenu.S.TITLE:
+			action = "ok"
+	elif event is InputEventJoypadButton and event.pressed:
+		match event.button_index:
+			JOY_BUTTON_DPAD_UP:
+				action = "up"
+			JOY_BUTTON_DPAD_DOWN:
+				action = "down"
+			JOY_BUTTON_DPAD_LEFT:
+				action = "left"
+			JOY_BUTTON_DPAD_RIGHT:
+				action = "right"
+			JOY_BUTTON_A, JOY_BUTTON_START:
+				action = "ok"
+			JOY_BUTTON_B, JOY_BUTTON_BACK:
+				action = "back"
+			JOY_BUTTON_Y:
+				action = "delete"
+		if action.is_empty() and _front.state == TitleMenu.S.TITLE:
+			action = "ok"
+	elif event is InputEventScreenTouch and event.pressed:
+		_front_do(_front.click(event.position))
+		return
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT \
+			and event.device != InputEvent.DEVICE_ID_EMULATION:
+		# A touch also sends an emulated click: the touch itself is handled above.
+		_front_do(_front.click(event.position))
+		return
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		action = "back"
+	if not action.is_empty():
+		_front_do(_front.press(action))
+
+
+## Runs a TitleMenu command; back on the files screen, their summaries are read again from disk
+## (a file opened but never played is still empty there).
+func _front_do(cmd: Dictionary) -> void:
+	# The state before the press: press()/click() already moved _front.state when they built `cmd`
+	# (agy's re-review), so the state after the last command is kept here.
+	var was: int = _front_last
+	_front_command(cmd)
+	if _front.state == TitleMenu.S.SLOTS and was != TitleMenu.S.SLOTS and was != TitleMenu.S.CONFIRM and _keep_progress:
+		_refresh_files()
+	_front_last = _front.state
+
+
+## The front-end state after the last command (_front_do).
+var _front_last := -1
+
+
+static func front_action_for_key(code: int) -> String:
+	match code:
+		KEY_UP, KEY_W:
+			return "up"
+		KEY_DOWN, KEY_S:
+			return "down"
+		KEY_LEFT, KEY_A:
+			return "left"
+		KEY_RIGHT, KEY_D:
+			return "right"
+		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_E:
+			return "ok"
+		KEY_ESCAPE, KEY_BACKSPACE:
+			return "back"
+		KEY_DELETE, KEY_X:
+			return "delete"
+	return ""
+
+
+## The pad's left stick steps through the menus (one step per push).
+func _front_stick() -> void:
+	if not _front_up() or _options_open:
+		return
+	var pads := Input.get_connected_joypads()
+	var v := Vector2.ZERO
+	if not pads.is_empty():
+		v = Vector2(Input.get_joy_axis(pads[0], JOY_AXIS_LEFT_X), Input.get_joy_axis(pads[0], JOY_AXIS_LEFT_Y))
+	var dir := Vector2.ZERO
+	if v.length() > 0.6:
+		dir = Vector2(signf(v.x), 0) if absf(v.x) > absf(v.y) else Vector2(0, signf(v.y))
+	if dir != _front_axis and dir != Vector2.ZERO:
+		_front_do(_front.press({Vector2.UP: "up", Vector2.DOWN: "down", Vector2.LEFT: "left", Vector2.RIGHT: "right"}[dir]))
+	_front_axis = dir
+
+
+## The achievements page from the main menu: the pause menu's page 2 keys; Esc, B or a tap on
+## the band goes back.
+func _front_achievements_input(event: InputEvent) -> void:
+	var back := false
+	var step := ""
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.keycode:
+			KEY_ESCAPE, KEY_BACKSPACE, KEY_TAB, KEY_O:
+				back = true
+			KEY_UP, KEY_W:
+				step = "up"
+			KEY_DOWN, KEY_S:
+				step = "down"
+			KEY_PAGEUP:
+				step = "page_up"
+			KEY_PAGEDOWN:
+				step = "page_down"
+			KEY_LEFT, KEY_A:
+				step = "left"
+			KEY_RIGHT, KEY_D:
+				step = "right"
+			KEY_C:
+				step = "outfit"
+	elif event is InputEventJoypadButton and event.pressed:
+		match event.button_index:
+			JOY_BUTTON_B, JOY_BUTTON_BACK, JOY_BUTTON_A:
+				back = true
+			JOY_BUTTON_DPAD_UP:
+				step = "up"
+			JOY_BUTTON_DPAD_DOWN:
+				step = "down"
+			JOY_BUTTON_DPAD_LEFT:
+				step = "left"
+			JOY_BUTTON_DPAD_RIGHT:
+				step = "right"
+	elif event is InputEventMouseButton and event.pressed and event.device != InputEvent.DEVICE_ID_EMULATION:
+		match event.button_index:
+			MOUSE_BUTTON_WHEEL_UP:
+				step = "up"
+			MOUSE_BUTTON_WHEEL_DOWN:
+				step = "down"
+			MOUSE_BUTTON_RIGHT:
+				back = true
+			MOUSE_BUTTON_LEFT:
+				step = _ach_tap(event.position)
+	elif event is InputEventScreenTouch and event.pressed:
+		step = _ach_tap(event.position)
+	if step == "back":
+		back = true
+	elif not step.is_empty():
+		_ach_step(step)
+	if back:
+		_hud.menu_page = -1
+		_hud.ach_only = false
+		_front.press("back")
+
+
+## A tap or left click on the achievements page: the band goes back, the left and right edges
+## turn the category, the top half scrolls up and the bottom half down.
+func _ach_tap(p: Vector2) -> String:
+	if p.y < _hud.BAND:
+		return "back"
+	if p.x < 60:
+		return "left"
+	if p.x > GameView.SIZE.x - 60:
+		return "right"
+	return "page_up" if p.y < GameView.SIZE.y / 2.0 else "page_down"
+
+
+func _ach_step(step: String) -> void:
+	var last := maxi(_hud.ach_count() - 1, 0)
+	match step:
+		"up":
+			_hud.ach_pick = maxi(_hud.ach_pick - 1, 0)
+		"down":
+			_hud.ach_pick = mini(_hud.ach_pick + 1, last)
+		"page_up":
+			_hud.ach_pick = maxi(_hud.ach_pick - 6, 0)
+		"page_down":
+			_hud.ach_pick = mini(_hud.ach_pick + 6, last)
+		"left":
+			_hud.ach_cat -= 1
+			_hud.ach_pick = 0
+		"right":
+			_hud.ach_cat += 1
+			_hud.ach_pick = 0
+		"outfit":
+			if progress != null:
+				var fits := progress.outfits()
+				if not fits.is_empty():
+					var k := fits.find(str(progress.meta.get("outfit", "")))
+					progress.meta["outfit"] = fits[k + 1] if k + 1 < fits.size() else ""
+					progress.save()
+					_wear_key = "?"
+
+
+## Carries out a TitleMenu command.
+func _front_command(cmd: Dictionary) -> void:
+	match str(cmd.get("do", "")):
+		"slot":
+			_open_slot(int(cmd["slot"]))
+		"delete":
+			var k := int(cmd["slot"])
+			if _keep_progress:
+				SaveSlots.delete(k, slot_root)
+			_front.summaries[k] = {"empty": true}
+			if k == slot:
+				slot = -1
+				progress = Progress.open(pack.achievements, "", pack.promotions)
+				_feed = AchievementFeed.new(progress, pack)
+			_front.notice(tr("UI_FRONT_SHREDDED") % (k + 1))
+		"achievements":
+			_hud.progress = progress
+			_hud.ach_only = true
+			_hud.menu_page = 2
+			_hud.ach_pick = 0
+		"options":
+			_set_options_open(true)
+		"start":
+			_front_start(int(cmd["character"]), str(cmd.get("challenge", "")))
+
+
+func _open_slot(k: int) -> void:
+	slot = k
+	progress = Progress.open(pack.achievements, SaveSlots.path(k, slot_root) if _keep_progress else "", pack.promotions)
+	if not progress.meta.has("character"):
+		progress.meta["character"] = str(character)
+	_feed = AchievementFeed.new(progress, pack)
+	_hud.progress = progress
+	var summary := SaveSlots.summary_of(progress)
+	# A new file stays empty on the files screen until its first run saves it.
+	summary["empty"] = _keep_progress and not SaveSlots.exists(k, slot_root)
+	_front.opened(k, summary)
+
+
+## Starts a run from the character pick: the file remembers the character and the day.
+func _front_start(c: int, challenge_id: String) -> void:
+	character = clampi(c, 0, maxi(characters().size() - 1, 0))
+	_hud.character = character
+	_challenge = Challenges.find(pack.meta, challenge_id)
+	progress.meta["character"] = str(character)
+	progress.meta["last_played"] = SaveSlots.today()
+	progress.save()
+	# The file used last (for --no-title), now that it is on disk.
+	if _keep_progress and slot >= 0:
+		_save_setting("slots", "last", str(slot))
+	_seed = _fresh_seed()
+	_front_on = false
+	_front.visible = false
+	_hud.pick_on_intro = false
+	_new_run(_seed)
+	_started = false
+	_hud.waiting = true
+	if not _challenge.is_empty():
+		_hud.toast(tr("UI_FRONT_CHALLENGE_ON") % tr(str(_challenge.get("name", ""))))
+
+
+## A new run's seed: a challenge's own (the week's), else a fresh one.
+func _fresh_seed() -> String:
+	var code := Challenges.seed_for(_challenge, int(Time.get_unix_time_from_system()))
+	return code if not code.is_empty() else RngStreams.code_from_entropy(Time.get_ticks_usec())
+
+
+## Back to the main menu from a run (the options' last line): the run is left as it is.
+func to_title() -> void:
+	if _front == null:
+		return
+	progress.save()
+	_set_options_open(false)
+	_started = false
+	_challenge = {}
+	_shift_choice = false
+	_hud.shift_over(false)
+	_hud.waiting = false
+	_front_on = true
+	if slot >= 0:
+		_front.opened(slot, SaveSlots.summary_of(progress))
+	else:
+		_front.state = TitleMenu.S.SLOTS
+		_refresh_files()
+
+
+## v0.12: a challenge is done when its run reaches the floor after its goal (or wins).
+func _check_challenge() -> void:
+	if _challenge.is_empty() or _challenge_done or not _started:
+		return
+	if (sim.ev_floor and Challenges.done_at(_challenge, sim.floor_index)) or sim.ev_final:
+		_challenge_done = true
+		var got := progress.add("challenge_" + str(_challenge.get("id", "")))
+		progress.save()
+		_hud.say(tr("UI_FRONT_CHALLENGE_DONE"), tr(str(_challenge.get("name", ""))))
+		if not got.is_empty():
+			_certs.append_array(got)
 
 
 ## The player's walk strip: the character's own sprite, else the theme's player sprite.
@@ -540,6 +928,7 @@ func _build_nodes() -> void:
 		_music.setup(pack)
 		_sfx.setup(pack)
 		_load_music_settings()
+	_load_hints()
 	# v0.8 turrets (tray 2): the printer standing where the player put it.
 	for k in 4:
 		var ts := Sprite2D.new()
@@ -681,7 +1070,13 @@ func _physics_process(_delta: float) -> void:
 	_hud.touch_on = _touch.active
 	# The hitbox is drawn above the HUD (style guide §3 rule 1), but not above a menu or the
 	# first screen's explainer.
-	_hitbox.visible = not _hud.waiting and not _hud.options_open and _hud.menu_page < 0 and not _shift_choice
+	_hitbox.visible = not _hud.waiting and not _hud.options_open and _hud.menu_page < 0 and not _shift_choice and not _front_up()
+	if _front != null:
+		# v0.12: the touch sticks only in a run (or on its first screen), never over the menus.
+		_touch.visible = _touch.active and not _front_on and not _options_open and not _menu_open
+		_front.touch_on = _touch.active
+		_front.visible = _front_up() and not _options_open
+		_front_stick()
 	_touch.accept_input = _started and not _options_open and not _menu_open
 	# Touch: a tap on the uptime corner opens the pause menu and turns its pages, then closes it.
 	if _touch.take_menu() and _started and not _options_open:
@@ -693,7 +1088,7 @@ func _physics_process(_delta: float) -> void:
 			set_menu_open(false)
 	if _music != null and _music.live:
 		_music.follow(sim, _delta)
-	if not _started or _options_open or _menu_open or (_dev != null and _dev.visible):
+	if not _started or _options_open or _menu_open or (_dev != null and _dev.visible) or (_front_up() and not config.has("screenshot")):
 		_render(false)
 		return
 	if _shift_choice:
@@ -770,6 +1165,7 @@ func _intercom() -> void:
 
 func _after_step() -> void:
 	_intercom()
+	_check_challenge()
 	if not sim.floor_mode and sim.doors_open and not _loot_given:
 		_loot_given = true
 		_grant_item()
@@ -1264,6 +1660,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if Engine.get_process_frames() == _options_closed_frame:
 		return
+	if _front_on:
+		if _front.state == TitleMenu.S.ACHIEVEMENTS:
+			_front_achievements_input(event)
+		else:
+			_front_input(event)
+		return
 	# Touch: a tap on the invoice slip (the right of the HUD band) opens the options, also on
 	# the first screen, without starting the run. The click a touch also sends comes first and
 	# is ignored there.
@@ -1303,7 +1705,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton and event.pressed:
 		match event.button_index:
 			JOY_BUTTON_START:
-				_seed = RngStreams.code_from_entropy(Time.get_ticks_usec())
+				_seed = _fresh_seed()
 				_new_run(_seed)
 			JOY_BUTTON_Y:
 				_grant_item()
@@ -1312,7 +1714,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_I:
 				_grant_item()
 			KEY_R:
-				_seed = RngStreams.code_from_entropy(Time.get_ticks_usec())
+				_seed = _fresh_seed()
 				_new_run(_seed)
 			KEY_F3:
 				_hud.show_debug = not _hud.show_debug
@@ -1409,7 +1811,7 @@ func _menu_input(event: InputEvent) -> void:
 
 func set_menu_open(open: bool) -> void:
 	_menu_open = open
-	_touch.visible = _touch.active and not open
+	_touch.visible = _touch.active and not open and not _front_on and not _options_open
 	_hud.menu_page = 0 if open else -1
 	_hud.progress = progress
 	_hitbox.visible = not open
@@ -1445,11 +1847,37 @@ func _options_input(event: InputEvent) -> void:
 				set_music(_hud.music_volume + 1, false)
 			KEY_6, KEY_KP_6, KEY_N:
 				_toggle_sfx()
+			KEY_7, KEY_KP_7:
+				set_hints(not _hud.hints)
 			KEY_9, KEY_KP_9, KEY_BRACKETLEFT:
 				set_sfx(_hud.sfx_volume - 1, false)
 			KEY_0, KEY_KP_0, KEY_BRACKETRIGHT:
 				set_sfx(_hud.sfx_volume + 1, false)
 			KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE, KEY_O, KEY_SPACE:
+				_set_options_open(false)
+			KEY_T:
+				# v0.12: back to the main menu (only from a run that came from it).
+				if _hud.title_line:
+					to_title()
+	elif event is InputEventJoypadButton and event.pressed:
+		# v0.12 the pad (the options open from the main menu too): up/down moves the focus over
+		# the rows, A works the row in focus, left/right sets a volume, B, Back or Start closes.
+		var rows: int = _hud.OPTION_Y.size() if _hud.title_line else _hud.OPTION_Y.size() - 1
+		var f: int = _hud.option_focus
+		match event.button_index:
+			JOY_BUTTON_DPAD_UP:
+				_hud.option_focus = rows - 1 if f <= 0 else f - 1
+			JOY_BUTTON_DPAD_DOWN:
+				_hud.option_focus = 0 if f < 0 or f >= rows - 1 else f + 1
+			JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT:
+				var d := -1 if event.button_index == JOY_BUTTON_DPAD_LEFT else 1
+				if f == SCHEMES.size() + LOCALES.size():
+					set_music(_hud.music_volume + d, false)
+				elif f == SCHEMES.size() + LOCALES.size() + 1:
+					set_sfx(_hud.sfx_volume + d, false)
+			JOY_BUTTON_A:
+				pick = f
+			JOY_BUTTON_B, JOY_BUTTON_BACK, JOY_BUTTON_START:
 				_set_options_open(false)
 	elif event is InputEventScreenTouch:
 		if event.pressed and (TOUCH.zone_at(event.position, _hud.slip_bottom()) == "options" or not _hud.options_panel().has_point(event.position)):
@@ -1480,6 +1908,13 @@ func _options_input(event: InputEvent) -> void:
 			set_sfx(_hud.sfx_volume + 1, false)
 		else:
 			_toggle_sfx()
+		return
+	if pick == SCHEMES.size() + LOCALES.size() + 2:
+		set_hints(not _hud.hints)
+		return
+	if pick == SCHEMES.size() + LOCALES.size() + 3:
+		if _hud.title_line:
+			to_title()
 		return
 	if pick < 0:
 		return
@@ -1524,6 +1959,25 @@ func set_sfx(volume: int, muted: bool) -> void:
 
 ## v0.11 on/off for the sound effects: what shows OFF (muted, or turned down to 0) comes back on
 ## at the default in one press (agy's review: at volume 0 it took two).
+## v0.12 accessibility (Mark, 15 Dec 2026: "we don't want red hints"; off by default): the drawn
+## attack telegraphs of v0.10-v0.11 for players who need them. Saved with the settings.
+func set_hints(on: bool) -> void:
+	_hud.hints = on
+	_fx.hints = on
+	_save_setting("access", "hints", "1" if on else "0")
+
+
+func _load_hints() -> void:
+	var on := false
+	if not config.get("bot", false) and not config.get("no_settings", false):
+		var cfg := ConfigFile.new()
+		if cfg.load(SETTINGS_PATH) == OK:
+			on = str(cfg.get_value("access", "hints", "0")) == "1"
+	on = on or config.get("hints", false)
+	_hud.hints = on
+	_fx.hints = on
+
+
 func _toggle_sfx() -> void:
 	if _hud.sfx_muted or _hud.sfx_volume <= 0:
 		set_sfx(_hud.sfx_volume if _hud.sfx_volume > 0 else SFX_DEFAULT, false)
@@ -1563,8 +2017,10 @@ func _load_music_settings() -> void:
 func _set_options_open(open: bool) -> void:
 	_options_open = open
 	_hud.options_open = open
-	# The touch controls stay out of the way of the menu.
-	_touch.visible = _touch.active and not open
+	_hud.title_line = open and _front != null and not _front_on
+	_hud.option_focus = -1
+	# The touch controls stay out of the way of the menu (and of the front screens and the pause menu).
+	_touch.visible = _touch.active and not open and not _front_on and not _menu_open
 	# The hitbox is drawn above the HUD (style guide §3 rule 1); not above the menu.
 	_hitbox.visible = not open
 	if not open:
@@ -1701,12 +2157,14 @@ func _render(stepped := true) -> void:
 		s.frame = (sim.tick / WALK_TICKS + en.id[k]) % s.hframes
 		s.flip_h = sim.player_pos.x < en.pos[k].x
 		s.modulate = Color(1.8, 1.8, 1.8) if sim.tick - en.hurt_tick[k] < 3 else _enemy_tint
-		# v0.10: a boss winding up a move blinks red (with the telegraph the effects layer draws).
-		# v0.11: every colleague's windup too, and it rises a pixel (the pose of the tell).
-		if en.mv_state[k] == EnemyPool.MV_WINDUP:
-			s.position.y -= 1
-			if (sim.tick / 4) % 2 == 0:
-				s.modulate = Color(1.7, 0.75, 0.75)
+		# v0.12 (Mark, 15 Dec 2026: "we don't want red hints"): no red blink; the colleague acts
+		# its move out with its body (game/enemy_pose.gd), so the player learns the poses.
+		var pose := EnemyPose.of(sim, k)
+		s.position += pose["off"]
+		s.scale = pose["scale"]
+		s.rotation = pose["rot"]
+		if int(pose["flip"]) >= 0:
+			s.flip_h = int(pose["flip"]) == 1
 		var g := _glow_sprites[k]
 		var gt: Texture2D = _glow_textures[t]
 		g.visible = gt != null
@@ -1914,10 +2372,16 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["waves"] = Array(a.substr(8).split(",", false)).map(func(x): return int(x))
 		elif a.begins_with("--show-menu="):
 			c["show_menu"] = int(a.substr(12))
+		elif a in ["--show-title", "--show-slots", "--show-confirm", "--show-menu", "--show-chars", "--show-challenges"]:
+			c["show_front"] = a.substr(7)
+		elif a == "--no-title":
+			c["no_title"] = true
 		elif a == "--endless":
 			c["endless"] = true
 		elif a == "--boom":
 			c["boom"] = true
+		elif a == "--hints":
+			c["hints"] = true
 		elif a == "--hold-fire":
 			c["hold_fire"] = true
 		elif a.begins_with("--show-card="):

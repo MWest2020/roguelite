@@ -63,6 +63,8 @@ var music_muted := false
 ## v0.11 the sound effects' line of the options (volume 0-10, muted).
 var sfx_volume := 7
 var sfx_muted := false
+## v0.12 accessibility: the drawn attack hints (off by default; game/fx_view.gd `hints`).
+var hints := false
 ## v0.8 signature taunt: [enemy type, text, seconds left] over the first live enemy of that type.
 var _taunts: Array = []
 ## v0.3: bubbles at a spot, not over an enemy (a suspicious monitor's excuse): [screen position,
@@ -93,6 +95,13 @@ var _toast_time := 0.0
 var _hint_time := 6.0
 ## True until the player starts the run: the controls hint stays up with the start prompt.
 var waiting := false
+## v0.12: the first screen shows the character pick only when no menu chose one; the pause
+## menu's achievements page alone (from the main menu); the options' "back to the main menu" line.
+var pick_on_intro := true
+var ach_only := false
+var title_line := false
+## v0.12 the options row the gamepad has in focus (OPTION_Y index), -1 without a pad.
+var option_focus := -1
 ## v0.9 (#51): the chosen character (main.gd) and where each name stands on the first screen.
 var character := 0
 var _char_rects: Array[Rect2] = []
@@ -112,7 +121,7 @@ var touch_on := false
 ## Baselines of the menu's lines: the presets in SCHEMES order, then the languages in main.gd's
 ## LOCALES order (option_at hit-tests them).
 ## v0.11: a sixth line, the sound effects (the panel grew to fit it).
-const OPTION_Y: Array[float] = [66.0, 83.0, 113.0, 130.0, 160.0, 194.0]
+const OPTION_Y: Array[float] = [66.0, 83.0, 113.0, 130.0, 160.0, 194.0, 211.0, 227.0]
 const OPTION_KEYS := {"mouse": "UI_SCHEME_MOUSE", "classic": "UI_SCHEME_CLASSIC"}
 const LOCALE_KEYS := {"nl": "UI_LANG_NL", "en": "UI_LANG_EN"}
 const OPTIONS_PANEL := Rect2(40, 20, 400, 246)
@@ -161,7 +170,7 @@ func options_panel() -> Rect2:
 
 ## The index (in OPTION_Y order) of the menu line under `p` (game pixels), or -1.
 func option_at(p: Vector2) -> int:
-	for k in OPTION_Y.size():
+	for k in OPTION_Y.size() if title_line else OPTION_Y.size() - 1:
 		if p.y > OPTION_Y[k] - 13.0 and p.y <= OPTION_Y[k] + 4.0 and absf(p.x - GameView.SIZE.x / 2.0) < 200.0:
 			return k
 	return -1
@@ -813,10 +822,15 @@ func _menu() -> void:
 	var titles := ["UI_MENU_SHEET", "UI_MENU_BESTIARY", "UI_MENU_ACHIEVEMENTS"]
 	var x := box.position.x + 8
 	for k in 3:
+		if ach_only and k != 2:
+			continue
 		var t := tr(titles[k])
 		_say(_small, SMALL_SIZE, t, Vector2(x, box.position.y + 12), _c("player") if k == menu_page else _c("wall"))
 		x += _small.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x + 16 if _small != null else 80
-	_say(_small, SMALL_SIZE, tr("UI_ACH_KEYS") + "   " + tr("UI_MENU_KEYS") if menu_page == 2 else tr("UI_MENU_KEYS"), Vector2(box.end.x - 8, box.end.y - 5), _c("wall"), true)
+	var keys := tr("UI_ACH_KEYS") + "   " + tr("UI_MENU_KEYS") if menu_page == 2 else tr("UI_MENU_KEYS")
+	if ach_only:
+		keys = tr("UI_FRONT_ACH_KEYS_TOUCH" if touch_on else "UI_FRONT_ACH_KEYS")
+	_say(_small, SMALL_SIZE, keys, Vector2(box.end.x - 8, box.end.y - 5), _c("wall"), true)
 	var top := box.position.y + 26
 	match menu_page:
 		0:
@@ -962,7 +976,7 @@ func _intro() -> void:
 	var money: PackedStringArray = _wrap_words(_small, SMALL_SIZE, tr("UI_BUDGET_EXPLAIN"), w) if pack != null and pack.string_keys.has("UI_BUDGET_EXPLAIN") else PackedStringArray()
 	# v0.9 (#60): the game's name on top; (#51) the characters to choose from, under the lore.
 	var title := tr("THEME_NAME") if pack != null and pack.string_keys.has("THEME_NAME") else ""
-	var chars: Array = pack.meta.get("characters", {}).get("list", []) if pack != null else []
+	var chars: Array = pack.meta.get("characters", {}).get("list", []) if pack != null and pick_on_intro else []
 	var desc: PackedStringArray = PackedStringArray()
 	if not chars.is_empty():
 		desc = _wrap_words(_small, SMALL_SIZE, tr(str(chars[clampi(character, 0, chars.size() - 1)].get("desc", ""))), w)
@@ -1050,6 +1064,10 @@ func _options() -> void:
 	draw_rect(Rect2(0, BAND, GameView.SIZE.x, GameView.SIZE.y - BAND), Color(_c("ink"), 0.7))
 	draw_rect(box, _c("night"))
 	draw_rect(box, _c("slate"), false, 1.0)
+	if option_focus >= 0 and option_focus < OPTION_Y.size():
+		var fy: float = OPTION_Y[option_focus]
+		draw_rect(Rect2(box.position.x + 20, fy - 14, box.size.x - 40, 18), Color(_c("player"), 0.18))
+		draw_rect(Rect2(box.position.x + 20, fy - 14, 3, 18), _c("player"))
 	_plated(_font, FONT_SIZE, tr("UI_OPTIONS"), box.position.y + 18.0, false)
 	_plated(_small, SMALL_SIZE, tr("UI_CONTROLS"), OPTION_Y[0] - 18.0, false)
 	var k := 0
@@ -1074,7 +1092,12 @@ func _options() -> void:
 	var sfx_off := sfx_muted or sfx_volume <= 0
 	var svol := tr("UI_SFX_OFF") if sfx_off else tr("UI_MUSIC_VOLUME") % (sfx_volume * 10)
 	_say_centred(_font, FONT_SIZE, svol, OPTION_Y[5], _c("wall") if sfx_off else _c("player"))
-	var keys := _wrap(_small, SMALL_SIZE, tr("UI_OPTIONS_KEYS_TOUCH" if touch_on else "UI_OPTIONS_KEYS") + ("" if touch_on else "   " + tr("UI_OPTIONS_KEYS_MUSIC") + "   " + tr("UI_OPTIONS_KEYS_SFX")), box.size.x - 16.0)
+	# v0.12 accessibility: the drawn attack hints, off by default (learn the poses and sounds).
+	_say_centred(_font, SMALL_FONT_UI, tr("UI_HINTS_ON" if hints else "UI_HINTS_OFF"), OPTION_Y[6], _c("player") if hints else _c("wall"))
+	# v0.12: back to the main menu, from a run that came from it.
+	if title_line:
+		_say_centred(_font, SMALL_FONT_UI, tr("UI_OPTIONS_TO_TITLE_TOUCH" if touch_on else "UI_OPTIONS_TO_TITLE"), OPTION_Y[7], _c("desk"))
+	var keys := _wrap(_small, SMALL_SIZE, tr("UI_OPTIONS_KEYS_TOUCH" if touch_on else "UI_OPTIONS_KEYS") + ("" if touch_on else "   " + tr("UI_OPTIONS_KEYS_MUSIC") + "   " + tr("UI_OPTIONS_KEYS_SFX") + "   " + tr("UI_OPTIONS_KEYS_HINTS")), box.size.x - 16.0)
 	for j in keys.size():
 		_plated(_small, SMALL_SIZE, keys[j], box.end.y - 8.0 - (keys.size() - 1 - j) * 10.0, false)
 

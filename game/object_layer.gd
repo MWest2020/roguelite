@@ -26,6 +26,14 @@ var _notes: Array = []
 var computer_sprites: Array = []
 var _sus: Array = []
 var _hidden := {}
+## v0.12 the computers' hit reaction: [Sprite2D, obstacle index, base key, base position] per
+## computer on screen, and per obstacle the hit points seen last frame and the tick of the last
+## hit (a white flash and a one-pixel shake; the cracked look as the hit points drop).
+var _computers: Array = []
+var _hp_seen := {}
+var _hit_tick := {}
+const FLASH_TICKS := 4
+const SHAKE_TICKS := 8
 var sus_events: Array = []
 const SUS_REACH := 110.0
 ## v0.5: usable props ([Sprite2D, Pickup, base key]: the lit sprite swaps in when in reach) and the
@@ -59,6 +67,8 @@ func invalidate() -> void:
 	_version = -1
 	_room = null
 	_hidden.clear()
+	_hp_seen.clear()
+	_hit_tick.clear()
 
 
 func refresh() -> void:
@@ -73,6 +83,7 @@ func refresh() -> void:
 	_floating.clear()
 	_notes.clear()
 	_sus.clear()
+	_computers.clear()
 	_terminal = null
 	var room := sim.room
 	if room.terminal >= 0 and _t("terminal") != null:
@@ -89,6 +100,7 @@ func refresh() -> void:
 			var sp := _put(_t(key), Vector2(r.get_center().x, r.end.y + 1))
 			if key == "sus":
 				_sus.append([sp, k])
+			_computers.append([sp, k, key, sp.position])
 	for i in room.broken.size():
 		var c: Vector2 = room.broken[i]
 		# v0.3: a scorch mark under the wreck of the computer that burst there.
@@ -235,6 +247,10 @@ func _animate() -> void:
 			_hidden[Vector3i(sim.floor_index, sim.room_index, k)] = true
 			sp.texture = _t("sus_hidden")
 			sus_events.append(c)
+			for cp in _computers:
+				if cp[0] == sp:
+					cp[2] = "sus_hidden"
+	_react_computers()
 	# Pickups and offered weapons bob one pixel (visual only, on the tick).
 	for f in _floating:
 		var s: Sprite2D = f[0]
@@ -260,6 +276,32 @@ func _animate() -> void:
 		var key := "terminal_lit" if near else "terminal"
 		if _t(key) != null and _terminal.texture != _t(key):
 			_terminal.texture = _t(key)
+
+
+## v0.12 a computer that takes a hit flashes white and shakes a pixel; below two thirds of its
+## hit points its screen cracks (<key>_hit1), below one third it cracks through (<key>_hit2).
+## Read from the room's screen_hp (the Core keeps it); visual only.
+func _react_computers() -> void:
+	var full := CoreSim.SCREEN_HP * (sim.quirk("screen_hp") if sim.floor_mode else 1.0)
+	for cp in _computers:
+		var sp: Sprite2D = cp[0]
+		var k: int = cp[1]
+		if not is_instance_valid(sp):
+			continue
+		var id := Vector3i(sim.floor_index, sim.room_index, k)
+		var hp: float = sim.room.screen_hp.get(k, full)
+		if hp < float(_hp_seen.get(id, full)) - 0.001:
+			_hit_tick[id] = sim.tick
+		_hp_seen[id] = hp
+		var frac := hp / maxf(full, 0.001)
+		var key: String = cp[2]
+		var want := key + ("_hit2" if frac <= 0.34 else "_hit1" if frac <= 0.67 else "")
+		if _t(want) != null and sp.texture != _t(want):
+			sp.texture = _t(want)
+		var since: int = sim.tick - int(_hit_tick.get(id, -1000))
+		sp.modulate = Color(2.2, 2.2, 2.2) if since < FLASH_TICKS else Color.WHITE
+		var base: Vector2 = cp[3]
+		sp.position = base + (Vector2(1 if since % 2 == 0 else -1, 0) if since < SHAKE_TICKS else Vector2.ZERO)
 
 
 ## True when the player stands close enough to read the terminal.

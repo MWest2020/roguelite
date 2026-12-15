@@ -26,7 +26,9 @@
    "interval": 2.4,
    "speed": 120,
    "count": 5,
-   "spread": 60
+   "spread": 60,
+   "pose": "wind",
+   "windup": 0.55
   },
   "memo_ring": {
    "_doc": "De Manager: a ring of twelve reply-all circles",
@@ -36,7 +38,9 @@
    "delay": 2.0,
    "speed": 85,
    "count": 12,
-   "spread": 330
+   "spread": 330,
+   "pose": "spin",
+   "windup": 0.75
   },
   "form_burst": {
    "_doc": "De Dame van HR (v0.2 boss): three forms in a narrow fan",
@@ -45,7 +49,9 @@
    "interval": 1.9,
    "speed": 125,
    "count": 3,
-   "spread": 28
+   "spread": 28,
+   "pose": "draw",
+   "windup": 0.55
   },
   "mandatory_training": {
    "_doc": "De Dame van HR: two interns join her mandatory training (at most four at a time)",
@@ -54,7 +60,9 @@
    "interval": 6.0,
    "delay": 3.0,
    "count": 2,
-   "max": 4
+   "max": 4,
+   "pose": "beckon",
+   "windup": 0.8
   },
   "paper_spit": {
    "_doc": "De Printer: one sheet of paper, slow",
@@ -91,7 +99,9 @@
    "interval": 2.2,
    "speed": 135,
    "count": 7,
-   "spread": 50
+   "spread": 50,
+   "pose": "wind",
+   "windup": 0.55
   },
   "coffee_ring": {
    "_doc": "De Muffe Kater: a ring of ten cold-coffee rings",
@@ -101,7 +111,9 @@
    "delay": 1.5,
    "speed": 80,
    "count": 10,
-   "spread": 324
+   "spread": 324,
+   "pose": "spin",
+   "windup": 0.75
   },
   "kater_nap": {
    "_doc": "De Muffe Kater below half: a denser ring, he has been up all night",
@@ -111,7 +123,9 @@
    "speed": 95,
    "count": 16,
    "spread": 337,
-   "below": 0.5
+   "below": 0.5,
+   "pose": "spin",
+   "windup": 0.75
   },
   "kpi_fan": {
    "_doc": "De Ambitieuze Trainee: five KPIs in a wide fan",
@@ -120,7 +134,9 @@
    "interval": 2.0,
    "speed": 130,
    "count": 5,
-   "spread": 50
+   "spread": 50,
+   "pose": "draw",
+   "windup": 0.55
   },
   "networking": {
    "_doc": "De Ambitieuze Trainee: calls two recruiters from her network (at most three)",
@@ -129,7 +145,9 @@
    "interval": 7.0,
    "delay": 3.0,
    "count": 2,
-   "max": 3
+   "max": 3,
+   "pose": "beckon",
+   "windup": 0.8
   },
   "overtime_ring": {
    "_doc": "De Ambitieuze Trainee below half: a ring of sixteen 5 a.m. alarms",
@@ -139,7 +157,9 @@
    "speed": 90,
    "count": 16,
    "spread": 337,
-   "below": 0.5
+   "below": 0.5,
+   "pose": "inflate",
+   "windup": 0.75
   },
   "complaint_fan": {
    "_doc": "Karen (boss_klant): three complaints",
@@ -148,7 +168,9 @@
    "interval": 2.0,
    "speed": 120,
    "count": 3,
-   "spread": 26
+   "spread": 26,
+   "pose": "wind",
+   "windup": 0.55
   },
   "ask_manager": {
    "_doc": "Karen (boss_klant): summons a manager (at most two, at a quarter of the hit points)",
@@ -158,7 +180,9 @@
    "delay": 4.0,
    "count": 1,
    "max": 2,
-   "hp": 0.25
+   "hp": 0.25,
+   "pose": "beckon",
+   "windup": 0.8
   },
   "paper_storm": {
    "_doc": "De Grote Printer: a ring of eighteen sheets",
@@ -168,7 +192,9 @@
    "delay": 1.0,
    "speed": 85,
    "count": 18,
-   "spread": 340
+   "spread": 340,
+   "pose": "inflate",
+   "windup": 0.75
   },
   "paper_jam": {
    "_doc": "De Grote Printer: prints two little printers (at most four)",
@@ -177,7 +203,9 @@
    "interval": 8.0,
    "delay": 4.0,
    "count": 2,
-   "max": 4
+   "max": 4,
+   "pose": "beckon",
+   "windup": 0.8
   },
   "toner_spray": {
    "_doc": "De Grote Printer below half: a fan of nine toner dots",
@@ -187,7 +215,9 @@
    "speed": 140,
    "count": 9,
    "spread": 70,
-   "below": 0.5
+   "below": 0.5,
+   "pose": "draw",
+   "windup": 0.55
   },
   "chat_ring": {
    "_doc": "C.T.H.U.L.H.U.: a ring of sixteen chat bubbles",
@@ -197,7 +227,9 @@
    "delay": 1.0,
    "speed": 85,
    "count": 16,
-   "spread": 337
+   "spread": 337,
+   "pose": "inflate",
+   "windup": 0.75
   },
   "possess": {
    "_doc": "C.T.H.U.L.H.U.: possesses three colleagues (at most six)",
@@ -211,7 +243,9 @@
    "interval": 7.0,
    "delay": 3.0,
    "count": 3,
-   "max": 6
+   "max": 6,
+   "pose": "beckon",
+   "windup": 0.8
   },
   "feed_fan": {
    "_doc": "C.T.H.U.L.H.U. below 70 %: seven posts from the feed",
@@ -221,7 +255,9 @@
    "speed": 125,
    "count": 7,
    "spread": 70,
-   "below": 0.7
+   "below": 0.7,
+   "pose": "draw",
+   "windup": 0.55
   },
   "doomscroll": {
    "_doc": "C.T.H.U.L.H.U. below 35 %: a dense ring, the endless scroll",
@@ -231,7 +267,9 @@
    "speed": 75,
    "count": 24,
    "spread": 345,
-   "below": 0.35
+   "below": 0.35,
+   "pose": "inflate",
+   "windup": 0.75
   },
   "objection_shot": {
    "_doc": "De Jurist (v0.4): one slow objection, then another",
@@ -251,7 +289,9 @@
    "delay": 1.5,
    "speed": 80,
    "count": 14,
-   "spread": 334
+   "spread": 334,
+   "pose": "spin",
+   "windup": 0.75
   },
   "minutes_fan": {
    "_doc": "De Eeuwige Vergadering: five minutes of the last meeting in a fan",
@@ -260,7 +300,9 @@
    "interval": 2.2,
    "speed": 125,
    "count": 5,
-   "spread": 48
+   "spread": 48,
+   "pose": "wind",
+   "windup": 0.55
   },
   "meeting_invite": {
    "_doc": "De Eeuwige Vergadering: invites two more attendees (at most four)",
@@ -273,7 +315,9 @@
    "interval": 7.0,
    "delay": 3.0,
    "count": 2,
-   "max": 4
+   "max": 4,
+   "pose": "beckon",
+   "windup": 0.8
   },
   "pressure_ring": {
    "_doc": "De Diepzeedirecteur (v0.4 elder Great): a slow, dense ring, the pressure of the deep",
@@ -283,7 +327,9 @@
    "delay": 1.0,
    "speed": 70,
    "count": 18,
-   "spread": 340
+   "spread": 340,
+   "pose": "inflate",
+   "windup": 0.75
   },
   "lure_fan": {
    "_doc": "De Diepzeedirecteur: three quick glints from the lure",
@@ -292,7 +338,9 @@
    "interval": 1.6,
    "speed": 140,
    "count": 3,
-   "spread": 16
+   "spread": 16,
+   "pose": "draw",
+   "windup": 0.55
   },
   "deep_call": {
    "_doc": "De Diepzeedirecteur below half: calls notifications up from the deep (at most eight)",
@@ -301,7 +349,9 @@
    "interval": 5.0,
    "count": 4,
    "max": 8,
-   "below": 0.5
+   "below": 0.5,
+   "pose": "beckon",
+   "windup": 0.8
   },
   "tick_burst": {
    "_doc": "De Deadline (v0.4 elder Great): twelve ticks of the clock in a ring",
@@ -311,7 +361,9 @@
    "delay": 1.0,
    "speed": 100,
    "count": 12,
-   "spread": 330
+   "spread": 330,
+   "pose": "spin",
+   "windup": 0.75
   },
   "deadline_fan": {
    "_doc": "De Deadline: seven deadlines in a fan, fast",
@@ -320,7 +372,9 @@
    "interval": 2.4,
    "speed": 130,
    "count": 7,
-   "spread": 54
+   "spread": 54,
+   "pose": "wind",
+   "windup": 0.55
   },
   "overtime_storm": {
    "_doc": "De Deadline below 40 %: a dense ring, it is past five",
@@ -330,7 +384,9 @@
    "speed": 92,
    "count": 20,
    "spread": 342,
-   "below": 0.4
+   "below": 0.4,
+   "pose": "spin",
+   "windup": 0.75
   },
   "warn_shot": {
    "kind": "shot",
@@ -365,7 +421,9 @@
    "delay": 1.5,
    "speed": 82,
    "count": 14,
-   "spread": 334
+   "spread": 334,
+   "pose": "spin",
+   "windup": 0.75
   },
   "golf_drive": {
    "kind": "shot",
@@ -373,7 +431,9 @@
    "interval": 2.2,
    "speed": 160,
    "count": 3,
-   "spread": 12
+   "spread": 12,
+   "pose": "wind",
+   "windup": 0.55
   },
   "reorg": {
    "kind": "summon",
@@ -385,7 +445,9 @@
    "delay": 3.0,
    "count": 2,
    "max": 4,
-   "below": 0.6
+   "below": 0.6,
+   "pose": "beckon",
+   "windup": 0.8
   },
   "budget_cut": {
    "kind": "shot",
@@ -393,7 +455,9 @@
    "interval": 2.4,
    "speed": 128,
    "count": 9,
-   "spread": 80
+   "spread": 80,
+   "pose": "draw",
+   "windup": 0.55
   },
   "audit_ring": {
    "kind": "shot",
@@ -402,7 +466,9 @@
    "speed": 85,
    "count": 16,
    "spread": 337,
-   "below": 0.5
+   "below": 0.5,
+   "pose": "inflate",
+   "windup": 0.75
   },
   "drone_strafe": {
    "kind": "shot",
@@ -410,7 +476,9 @@
    "interval": 1.8,
    "speed": 140,
    "count": 5,
-   "spread": 40
+   "spread": 40,
+   "pose": "wind",
+   "windup": 0.55
   },
   "migration_ring": {
    "kind": "shot",
@@ -419,7 +487,9 @@
    "delay": 1.5,
    "speed": 80,
    "count": 18,
-   "spread": 340
+   "spread": 340,
+   "pose": "spin",
+   "windup": 0.75
   },
   "hire_devs": {
    "kind": "summon",
@@ -431,18 +501,21 @@
    "delay": 3.0,
    "count": 2,
    "max": 4,
-   "below": 0.7
+   "below": 0.7,
+   "pose": "beckon",
+   "windup": 0.8
   },
   "spore_call": {
    "_doc": "v0.9 De Zwam (the spawner, #61): calls one colleague of the floor (the band's types) every few seconds, at most five of them alive, at 70 % of their hit points; summoned colleagues give no xp and no money",
    "kind": "summon",
    "band": true,
-   "interval": 3.4,
+   "interval": 2.45,
    "delay": 1.6,
    "count": 1,
    "max": 5,
    "hp": 0.7,
-   "windup": 0.8
+   "windup": 0.68,
+   "pose": "beckon"
   },
   "mgr_dash": {
    "_doc": "De Manager: 'can I see that?' — a dash to your desk",
@@ -454,8 +527,10 @@
    "time": 0.38,
    "recover": 0.3,
    "dazed": 0.7,
-   "from_floor": 2,
-   "min_reach": 120
+   "from_floor": 1,
+   "min_reach": 120,
+   "pose": "paw",
+   "damage": 2
   },
   "hr_slam": {
    "_doc": "De Dame van HR: the mandatory meeting lands on everyone within reach, and its forms fly out",
@@ -469,7 +544,9 @@
    "shot_speed": 85,
    "shape": "diamond",
    "recover": 0.4,
-   "from_floor": 2
+   "from_floor": 1,
+   "pose": "rise",
+   "damage": 2
   },
   "kater_bounce": {
    "_doc": "Smelly Cat: caffeine crash, ricochets off the walls",
@@ -480,7 +557,9 @@
    "speed": 250,
    "time": 2.6,
    "recover": 0.4,
-   "from_floor": 2
+   "from_floor": 1,
+   "pose": "coil",
+   "damage": 2
   },
   "ambitie_dash": {
    "_doc": "De Ambitieuze Trainee: three dashes in a row, always the extra mile",
@@ -493,8 +572,10 @@
    "count": 3,
    "recover": 0.3,
    "dazed": 0.6,
-   "from_floor": 2,
-   "min_reach": 120
+   "from_floor": 1,
+   "min_reach": 120,
+   "pose": "crouch",
+   "damage": 2
   },
   "klant_slam": {
    "_doc": "Karen: stamps her foot, complaints in a ring",
@@ -508,7 +589,9 @@
    "shot_speed": 90,
    "shape": "card",
    "recover": 0.4,
-   "from_floor": 2
+   "from_floor": 1,
+   "pose": "stomp",
+   "damage": 2
   },
   "printer_bounce": {
    "_doc": "De Grote Printer: a paper jam rattles it across the room",
@@ -519,7 +602,9 @@
    "speed": 220,
    "time": 3.0,
    "recover": 0.4,
-   "from_floor": 2
+   "from_floor": 1,
+   "pose": "spin",
+   "damage": 2
   },
   "ceo_dash": {
    "_doc": "De CEO: two strides towards the next acquisition",
@@ -531,8 +616,10 @@
    "time": 0.4,
    "count": 2,
    "recover": 0.3,
-   "from_floor": 2,
-   "min_reach": 120
+   "from_floor": 1,
+   "min_reach": 120,
+   "pose": "paw",
+   "damage": 2
   },
   "cfo_slam": {
    "_doc": "De CFO: the budget cut lands, coins in a ring",
@@ -546,7 +633,9 @@
    "shot_speed": 88,
    "shape": "card",
    "recover": 0.4,
-   "from_floor": 2
+   "from_floor": 1,
+   "pose": "rise",
+   "damage": 2
   },
   "cto_bounce": {
    "_doc": "De CTO: rides the drone round the room",
@@ -557,7 +646,9 @@
    "speed": 300,
    "time": 2.4,
    "recover": 0.4,
-   "from_floor": 2
+   "from_floor": 1,
+   "pose": "coil",
+   "damage": 2
   },
   "cthulhu_slam": {
    "_doc": "C.T.H.U.L.H.U. below 70 %: the whole feed lands on you, a ring of sixteen",
@@ -572,7 +663,9 @@
    "shape": "circle",
    "recover": 0.4,
    "below": 0.7,
-   "from_floor": 2
+   "from_floor": 1,
+   "pose": "rise",
+   "damage": 2
   },
   "cthulhu_dash": {
    "_doc": "C.T.H.U.L.H.U. below 35 %: lunges twice",
@@ -585,8 +678,10 @@
    "count": 2,
    "recover": 0.3,
    "below": 0.35,
-   "from_floor": 2,
-   "min_reach": 120
+   "from_floor": 1,
+   "min_reach": 120,
+   "pose": "crouch",
+   "damage": 2
   },
   "meeting_slam": {
    "_doc": "De Eeuwige Vergadering: the gavel of the eternal meeting",
@@ -600,7 +695,9 @@
    "shot_speed": 80,
    "shape": "circle",
    "recover": 0.4,
-   "from_floor": 2
+   "from_floor": 1,
+   "pose": "stomp",
+   "damage": 2
   },
   "deepsea_lunge": {
    "_doc": "De Diepzeedirecteur: two lunges from the deep",
@@ -612,8 +709,10 @@
    "time": 0.35,
    "count": 2,
    "recover": 0.3,
-   "from_floor": 2,
-   "min_reach": 120
+   "from_floor": 1,
+   "min_reach": 120,
+   "pose": "crouch",
+   "damage": 2
   },
   "deadline_bounce": {
    "_doc": "De Deadline: the clock hand sweeps the room",
@@ -624,7 +723,9 @@
    "speed": 320,
    "time": 2.2,
    "recover": 0.4,
-   "from_floor": 2
+   "from_floor": 1,
+   "pose": "coil",
+   "damage": 2
   },
   "bait_fan": {
    "_doc": "De Engagementboer (v0.10): three comment baits in a fan, 'agree?'",
@@ -654,7 +755,9 @@
    "speed": 125,
    "count": 7,
    "spread": 60,
-   "above": 0.5
+   "above": 0.5,
+   "pose": "draw",
+   "windup": 0.55
   },
   "cause_call": {
    "_doc": "De Chief Purpose Officer, rainbow phase: books two brand ambassadors for the cause of the week (at most four)",
@@ -664,7 +767,9 @@
    "delay": 3.0,
    "count": 2,
    "max": 4,
-   "above": 0.5
+   "above": 0.5,
+   "pose": "beckon",
+   "windup": 0.8
   },
   "pivot_dash": {
    "_doc": "De Chief Purpose Officer: the pivot, two dashes",
@@ -677,8 +782,10 @@
    "count": 2,
    "recover": 0.3,
    "dazed": 0.7,
-   "from_floor": 2,
-   "min_reach": 120
+   "from_floor": 1,
+   "min_reach": 120,
+   "pose": "crouch",
+   "damage": 2
   },
   "repost_ring": {
    "_doc": "De Chief Purpose Officer after 1 July (below half): the values statement reposted, a ring of eighteen",
@@ -688,7 +795,9 @@
    "speed": 88,
    "count": 18,
    "spread": 340,
-   "below": 0.5
+   "below": 0.5,
+   "pose": "inflate",
+   "windup": 0.75
   },
   "allhands_slam": {
    "_doc": "De Chief Purpose Officer after 1 July: the mandatory all-hands about the new values",
@@ -703,7 +812,9 @@
    "shape": "diamond",
    "recover": 0.4,
    "below": 0.5,
-   "from_floor": 2
+   "from_floor": 1,
+   "pose": "rise",
+   "damage": 2
   },
   "viral_bounce": {
    "_doc": "De Chief Purpose Officer after 1 July: goes viral, bounces off every wall",
@@ -715,400 +826,449 @@
    "time": 2.4,
    "recover": 0.4,
    "below": 0.5,
-   "from_floor": 2
+   "from_floor": 1,
+   "pose": "spin",
+   "damage": 2
   },
   "klant_storm": {
    "_doc": "v0.11 De Klant: storms the counter in a straight line (sidestep it; a wall dazes him)",
    "kind": "dash",
-   "windup": 0.7,
-   "interval": 3.4,
+   "windup": 0.59,
+   "interval": 2.45,
    "delay": 0.3,
    "speed": 400,
    "time": 0.38,
    "recover": 0.6,
    "dazed": 1.1,
    "min_reach": 80,
-   "reach": 300
+   "reach": 300,
+   "damage": 2,
+   "pose": "crouch"
   },
   "klant_complaint": {
    "_doc": "v0.11 De Klant: one complaint, aimed (the line shows where)",
    "kind": "shot",
-   "windup": 0.55,
+   "windup": 0.47,
    "shape": "card",
-   "interval": 4.2,
+   "interval": 3.02,
    "delay": 1.0,
-   "speed": 125,
-   "count": 1
+   "speed": 138,
+   "count": 1,
+   "pose": "draw"
   },
   "stagiair_eager": {
    "_doc": "v0.11 De Stagiair: an eager little rush from the side",
    "kind": "dash",
-   "windup": 0.45,
-   "interval": 2.8,
+   "windup": 0.4,
+   "interval": 2.02,
    "delay": 0.3,
    "speed": 340,
    "time": 0.3,
    "recover": 0.5,
    "dazed": 0.9,
-   "reach": 170
+   "reach": 170,
+   "damage": 2,
+   "pose": "paw"
   },
   "parcel_throw": {
    "_doc": "v0.11 De Postbode: three parcels in a fan, aimed",
    "kind": "shot",
-   "windup": 0.6,
+   "windup": 0.51,
    "shape": "card",
-   "interval": 3.2,
+   "interval": 2.3,
    "delay": 0.3,
-   "speed": 115,
+   "speed": 127,
    "count": 3,
-   "spread": 26
+   "spread": 26,
+   "pose": "draw"
   },
   "postbode_run": {
    "_doc": "v0.11 De Postbode: the delivery run, a long lane across the room",
    "kind": "dash",
-   "windup": 0.65,
-   "interval": 5.2,
+   "windup": 0.55,
+   "interval": 3.74,
    "delay": 1.0,
    "speed": 430,
    "time": 0.45,
    "recover": 0.5,
    "dazed": 1.0,
-   "min_reach": 150
+   "min_reach": 150,
+   "damage": 2,
+   "pose": "crouch"
   },
   "pm_push": {
    "_doc": "v0.11 De Projectmanager: 'deadline is vrijdag' - everyone near him hurries (the priority target)",
    "kind": "rally",
-   "windup": 0.9,
-   "interval": 6.0,
+   "windup": 0.77,
+   "interval": 4.32,
    "delay": 0.3,
    "radius": 220,
    "time": 3.5,
-   "recover": 0.4
+   "recover": 0.4,
+   "pose": "cheer"
   },
   "pm_ticket": {
    "_doc": "v0.11 De Projectmanager: a ticket, aimed",
    "kind": "shot",
-   "windup": 0.55,
+   "windup": 0.47,
    "shape": "card",
-   "interval": 3.6,
+   "interval": 2.59,
    "delay": 1.0,
-   "speed": 115,
-   "count": 1
+   "speed": 127,
+   "count": 1,
+   "pose": "draw"
   },
   "scrum_timebox": {
    "_doc": "v0.11 De Scrum Master: the timebox closes on whoever stands close, and its stickies fly",
    "kind": "slam",
-   "windup": 0.8,
-   "interval": 3.8,
+   "windup": 0.68,
+   "interval": 2.74,
    "delay": 0.3,
    "radius": 72,
    "reach": 105,
    "shots": 8,
    "shot_speed": 80,
    "shape": "diamond",
-   "recover": 0.6
+   "recover": 0.6,
+   "damage": 2,
+   "pose": "stomp"
   },
   "scrum_fan": {
    "_doc": "v0.11 De Scrum Master: three bad tickets in a fan, aimed",
    "kind": "shot",
-   "windup": 0.7,
+   "windup": 0.59,
    "shape": "card",
-   "interval": 4.4,
+   "interval": 3.17,
    "delay": 1.0,
-   "speed": 100,
+   "speed": 110,
    "count": 3,
-   "spread": 28
+   "spread": 28,
+   "pose": "wind"
   },
   "dev_merge": {
    "_doc": "v0.11 De Developer: a merge conflict, two shots; the laptop comes down while he aims",
    "kind": "shot",
-   "windup": 0.6,
+   "windup": 0.51,
    "shape": "card",
-   "interval": 3.0,
+   "interval": 2.16,
    "delay": 0.3,
-   "speed": 120,
+   "speed": 132,
    "count": 2,
-   "spread": 16
+   "spread": 16,
+   "pose": "wind"
   },
   "dev_rush": {
    "_doc": "v0.11 De Developer: rushes in behind his laptop",
    "kind": "dash",
-   "windup": 0.65,
-   "interval": 4.6,
+   "windup": 0.55,
+   "interval": 3.31,
    "delay": 1.0,
    "speed": 360,
    "time": 0.32,
    "recover": 0.7,
    "dazed": 1.0,
    "min_reach": 90,
-   "reach": 260
+   "reach": 260,
+   "damage": 2,
+   "pose": "paw"
   },
   "printer_feed": {
    "_doc": "v0.11 De Printer: one sheet, aimed",
    "kind": "shot",
-   "windup": 0.6,
+   "windup": 0.51,
    "shape": "card",
-   "interval": 3.2,
+   "interval": 2.3,
    "delay": 0.3,
-   "speed": 95,
-   "count": 1
+   "speed": 105,
+   "count": 1,
+   "pose": "draw"
   },
   "printer_toner": {
    "_doc": "v0.11 De Printer: a toner burst all round when you come close",
    "kind": "shot",
-   "windup": 0.9,
+   "windup": 0.77,
    "shape": "circle",
-   "interval": 5.0,
+   "interval": 3.6,
    "delay": 1.0,
-   "speed": 75,
+   "speed": 82,
    "count": 10,
    "spread": 324,
-   "reach": 200
+   "reach": 200,
+   "pose": "inflate"
   },
   "prog_burst": {
    "_doc": "v0.11 De Programmeur: four syntax errors in a narrow fan, aimed",
    "kind": "shot",
-   "windup": 0.7,
+   "windup": 0.59,
    "shape": "card",
-   "interval": 3.6,
+   "interval": 2.59,
    "delay": 0.3,
-   "speed": 105,
+   "speed": 116,
    "count": 4,
-   "spread": 24
+   "spread": 24,
+   "pose": "wind"
   },
   "prog_refactor": {
    "_doc": "v0.11 De Programmeur: refactors whoever comes too close",
    "kind": "slam",
-   "windup": 0.8,
-   "interval": 4.0,
+   "windup": 0.68,
+   "interval": 2.88,
    "delay": 1.0,
    "radius": 62,
    "reach": 90,
    "shots": 6,
    "shot_speed": 85,
    "shape": "card",
-   "recover": 0.5
+   "recover": 0.5,
+   "damage": 2,
+   "pose": "stomp"
   },
   "recruit_call": {
    "_doc": "v0.11 De Recruiter: recruits an intern (at most two of his own; the priority target)",
    "kind": "summon",
-   "windup": 0.9,
-   "interval": 5.2,
+   "windup": 0.77,
+   "interval": 3.74,
    "delay": 0.3,
    "enemy": "de_stagiair",
    "count": 1,
    "max": 2,
    "hp": 0.7,
-   "recover": 0.3
+   "recover": 0.3,
+   "pose": "beckon"
   },
   "recruiter_pitch": {
    "_doc": "v0.11 De Recruiter: the elevator pitch, a short rush",
    "kind": "dash",
-   "windup": 0.55,
-   "interval": 3.6,
+   "windup": 0.47,
+   "interval": 2.59,
    "delay": 1.0,
    "speed": 360,
    "time": 0.3,
    "recover": 0.5,
    "dazed": 0.9,
-   "reach": 210
+   "reach": 210,
+   "damage": 2,
+   "pose": "paw"
   },
   "objection_aimed": {
    "_doc": "v0.11 De Jurist: two objections, aimed; the binder comes down while he aims",
    "kind": "shot",
-   "windup": 0.6,
+   "windup": 0.51,
    "shape": "diamond",
-   "interval": 3.4,
+   "interval": 2.45,
    "delay": 0.3,
-   "speed": 100,
+   "speed": 110,
    "count": 2,
-   "spread": 14
+   "spread": 14,
+   "pose": "wind"
   },
   "jurist_injunction": {
    "_doc": "v0.11 De Jurist: an injunction on whoever stands close",
    "kind": "slam",
-   "windup": 0.9,
-   "interval": 4.6,
+   "windup": 0.77,
+   "interval": 3.31,
    "delay": 1.0,
    "radius": 76,
    "reach": 110,
-   "recover": 0.6
+   "recover": 0.6,
+   "damage": 2,
+   "pose": "stomp"
   },
   "warn_aimed": {
    "_doc": "v0.11 De Moderator: a warning, aimed",
    "kind": "shot",
-   "windup": 0.5,
+   "windup": 0.42,
    "shape": "diamond",
-   "interval": 3.0,
+   "interval": 2.16,
    "delay": 0.3,
-   "speed": 110,
-   "count": 1
+   "speed": 121,
+   "count": 1,
+   "pose": "draw"
   },
   "mod_ban": {
    "_doc": "v0.11 De Moderator: the ban hammer charge, a long lane",
    "kind": "dash",
-   "windup": 0.75,
-   "interval": 5.0,
+   "windup": 0.64,
+   "interval": 3.6,
    "delay": 1.0,
    "speed": 380,
    "time": 0.42,
    "recover": 0.6,
    "dazed": 1.1,
    "min_reach": 100,
-   "reach": 340
+   "reach": 340,
+   "damage": 2,
+   "pose": "crouch"
   },
   "like_aimed": {
    "_doc": "v0.11 De Influencer: three likes in a fan, aimed",
    "kind": "shot",
-   "windup": 0.6,
+   "windup": 0.51,
    "shape": "circle",
-   "interval": 3.6,
+   "interval": 2.59,
    "delay": 0.3,
-   "speed": 95,
+   "speed": 105,
    "count": 3,
-   "spread": 30
+   "spread": 30,
+   "pose": "draw"
   },
   "influencer_live": {
    "_doc": "v0.11 De Influencer: goes live - every colleague near her hurries for the camera (the priority target)",
    "kind": "rally",
-   "windup": 1.0,
-   "interval": 7.0,
+   "windup": 0.85,
+   "interval": 5.04,
    "delay": 1.0,
    "radius": 240,
    "time": 3.5,
-   "recover": 0.4
+   "recover": 0.4,
+   "pose": "cheer"
   },
   "bait_aimed": {
    "_doc": "v0.11 De Engagementboer: three comment baits in a fan, aimed",
    "kind": "shot",
-   "windup": 0.6,
+   "windup": 0.51,
    "shape": "card",
-   "interval": 3.4,
+   "interval": 2.45,
    "delay": 0.3,
-   "speed": 95,
+   "speed": 105,
    "count": 3,
-   "spread": 30
+   "spread": 30,
+   "pose": "wind"
   },
   "boer_sow": {
    "_doc": "v0.11 De Engagementboer: sows notifications (at most three of his own; the priority target)",
    "kind": "summon",
-   "windup": 0.8,
-   "interval": 6.0,
+   "windup": 0.68,
+   "interval": 4.32,
    "delay": 1.0,
    "enemy": "de_melding",
    "count": 2,
    "max": 3,
    "hp": 0.6,
-   "recover": 0.3
+   "recover": 0.3,
+   "pose": "beckon"
   },
   "amb_march": {
    "_doc": "v0.11 De Merkambassadeur: marches in behind the blank sign",
    "kind": "dash",
-   "windup": 0.6,
-   "interval": 3.8,
+   "windup": 0.51,
+   "interval": 2.74,
    "delay": 0.3,
    "speed": 380,
    "time": 0.35,
    "recover": 0.7,
    "dazed": 1.0,
    "min_reach": 70,
-   "reach": 240
+   "reach": 240,
+   "damage": 2,
+   "pose": "crouch"
   },
   "amb_chant": {
    "_doc": "v0.11 De Merkambassadeur: the paid chant, a blast and a ring of flyers",
    "kind": "slam",
-   "windup": 0.7,
-   "interval": 4.2,
+   "windup": 0.59,
+   "interval": 3.02,
    "delay": 1.0,
    "radius": 62,
    "reach": 85,
    "shots": 6,
    "shot_speed": 85,
    "shape": "card",
-   "recover": 0.6
+   "recover": 0.6,
+   "damage": 2,
+   "pose": "rise"
   },
   "ring_aimed_ring": {
    "_doc": "v0.11 De Ringlamp: a ring of eight flashes",
    "kind": "shot",
-   "windup": 0.9,
+   "windup": 0.77,
    "shape": "circle",
-   "interval": 4.6,
+   "interval": 3.31,
    "delay": 0.3,
-   "speed": 80,
+   "speed": 88,
    "count": 8,
-   "spread": 315
+   "spread": 315,
+   "pose": "spin"
   },
   "ring_flash": {
    "_doc": "v0.11 De Ringlamp: one fast flash, aimed",
    "kind": "shot",
-   "windup": 0.5,
+   "windup": 0.42,
    "shape": "circle",
-   "interval": 2.9,
+   "interval": 2.09,
    "delay": 1.0,
-   "speed": 150,
-   "count": 1
+   "speed": 165,
+   "count": 1,
+   "pose": "wind"
   },
   "megaphone_aimed": {
    "_doc": "v0.11 De Marketeer: three shouts in a fan, aimed",
    "kind": "shot",
-   "windup": 0.65,
+   "windup": 0.55,
    "shape": "circle",
-   "interval": 3.8,
+   "interval": 2.74,
    "delay": 0.3,
-   "speed": 90,
+   "speed": 99,
    "count": 3,
-   "spread": 36
+   "spread": 36,
+   "pose": "wind"
   },
   "campaign": {
    "_doc": "v0.11 De Marketeer: launches a campaign - everyone near him hurries",
    "kind": "rally",
-   "windup": 0.9,
-   "interval": 7.0,
+   "windup": 0.77,
+   "interval": 5.04,
    "delay": 1.0,
    "radius": 200,
    "time": 3.0,
-   "recover": 0.4
+   "recover": 0.4,
+   "pose": "cheer"
   },
   "ping_dash": {
    "_doc": "v0.11 De Melding: a ping, a short dart",
    "kind": "dash",
    "windup": 0.4,
-   "interval": 2.4,
+   "interval": 1.73,
    "delay": 0.3,
    "speed": 360,
    "time": 0.25,
    "recover": 0.4,
    "dazed": 0.8,
-   "reach": 150
+   "reach": 150,
+   "damage": 2,
+   "pose": "crouch"
   },
   "invoice_aimed": {
    "_doc": "v0.11 De Consultant: one invoice, aimed; the slide deck comes down while he aims",
    "kind": "shot",
-   "windup": 0.6,
+   "windup": 0.51,
    "shape": "diamond",
-   "interval": 3.6,
+   "interval": 2.59,
    "delay": 0.3,
-   "speed": 115,
-   "count": 1
+   "speed": 127,
+   "count": 1,
+   "pose": "wind"
   },
   "consult_billable": {
    "_doc": "v0.11 De Consultant: the billable hour, a blast and a ring of invoices",
    "kind": "slam",
-   "windup": 0.8,
-   "interval": 4.4,
+   "windup": 0.68,
+   "interval": 3.17,
    "delay": 1.0,
    "radius": 70,
    "reach": 100,
    "shots": 6,
    "shot_speed": 90,
    "shape": "diamond",
-   "recover": 0.6
+   "recover": 0.6,
+   "damage": 2,
+   "pose": "stomp"
   },
   "am_closing": {
    "_doc": "v0.11 De Accountmanager: closing the deal, two rushes in a row",
    "kind": "dash",
-   "windup": 0.6,
-   "interval": 4.2,
+   "windup": 0.51,
+   "interval": 3.02,
    "delay": 0.3,
    "speed": 400,
    "time": 0.3,
@@ -1116,48 +1276,55 @@
    "recover": 0.7,
    "dazed": 1.0,
    "min_reach": 70,
-   "reach": 280
+   "reach": 280,
+   "damage": 2,
+   "pose": "crouch"
   },
   "am_offer": {
    "_doc": "v0.11 De Accountmanager: an offer, aimed",
    "kind": "shot",
-   "windup": 0.5,
+   "windup": 0.42,
    "shape": "diamond",
-   "interval": 3.6,
+   "interval": 2.59,
    "delay": 1.0,
-   "speed": 120,
-   "count": 1
+   "speed": 132,
+   "count": 1,
+   "pose": "draw"
   },
   "plumber_wrench": {
    "_doc": "v0.11 De Loodgieter: the wrench comes down on whoever stands close",
    "kind": "slam",
-   "windup": 0.75,
-   "interval": 3.0,
+   "windup": 0.64,
+   "interval": 2.16,
    "delay": 0.3,
    "radius": 70,
    "reach": 95,
-   "recover": 0.6
+   "recover": 0.6,
+   "damage": 2,
+   "pose": "rise"
   },
   "plumber_throw": {
    "_doc": "v0.11 De Loodgieter: a thrown fitting, aimed",
    "kind": "shot",
-   "windup": 0.7,
+   "windup": 0.59,
    "shape": "diamond",
-   "interval": 4.0,
+   "interval": 2.88,
    "delay": 1.0,
-   "speed": 120,
-   "count": 1
+   "speed": 132,
+   "count": 1,
+   "pose": "draw"
   },
   "spore_ring": {
    "_doc": "v0.11 De Zwam: a slow ring of dry spores",
    "kind": "shot",
-   "windup": 1.0,
+   "windup": 0.85,
    "shape": "circle",
-   "interval": 5.0,
+   "interval": 3.6,
    "delay": 1.0,
-   "speed": 65,
+   "speed": 72,
    "count": 6,
-   "spread": 300
+   "spread": 300,
+   "pose": "inflate"
   }
  },
  "enemies": [
@@ -1167,7 +1334,7 @@
    "sprite": "characters/de-klant.png",
    "behaviour": "chase",
    "hp": 18,
-   "speed": 64,
+   "speed": 69,
    "radius": 16,
    "contactDamage": 1,
    "attacks": [
@@ -1177,7 +1344,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 22,
-    "up": 40,
+    "up": 52,
     "down": 16
    },
    "rivals": [
@@ -1195,7 +1362,7 @@
    "sprite": "characters/de-stagiair.png",
    "behaviour": "flank",
    "hp": 9,
-   "speed": 96,
+   "speed": 104,
    "radius": 13,
    "contactDamage": 1,
    "attacks": [
@@ -1204,7 +1371,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 20,
-    "up": 35,
+    "up": 47,
     "down": 16
    },
    "rivals": [
@@ -1223,7 +1390,7 @@
    "sprite": "characters/de-projectmanager.png",
    "behaviour": "ranged",
    "hp": 24,
-   "speed": 54,
+   "speed": 58,
    "radius": 14,
    "contactDamage": 1,
    "attacks": [
@@ -1233,7 +1400,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 22,
-    "up": 42,
+    "up": 58,
     "down": 16
    },
    "rivals": [
@@ -1245,7 +1412,7 @@
     "2": "characters/de-projectmanager-c2.png",
     "3": "characters/de-projectmanager-c3.png"
    },
-   "keepDistance": 190
+   "keepDistance": 162
   },
   {
    "id": "de_scrum_master",
@@ -1253,7 +1420,7 @@
    "sprite": "characters/de-scrum-master.png",
    "behaviour": "chase",
    "hp": 28,
-   "speed": 46,
+   "speed": 50,
    "radius": 16,
    "contactDamage": 1,
    "attacks": [
@@ -1263,7 +1430,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 22,
-    "up": 40,
+    "up": 58,
     "down": 16
    },
    "rivals": [
@@ -1282,7 +1449,7 @@
    "sprite": "characters/de-printer.png",
    "behaviour": "ranged",
    "hp": 30,
-   "speed": 44,
+   "speed": 48,
    "radius": 16,
    "contactDamage": 1,
    "attacks": [
@@ -1292,11 +1459,11 @@
    "frames": 4,
    "hurtbox": {
     "radius": 22,
-    "up": 28,
+    "up": 44,
     "down": 16
    },
    "xp": 2,
-   "keepDistance": 150,
+   "keepDistance": 128,
    "rivals": [
     "de_stagiair",
     "de_postbode"
@@ -1313,7 +1480,7 @@
    "sprite": "characters/de-recruiter.png",
    "behaviour": "flank",
    "hp": 20,
-   "speed": 88,
+   "speed": 95,
    "radius": 14,
    "contactDamage": 1,
    "attacks": [
@@ -1323,7 +1490,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 21,
-    "up": 40,
+    "up": 54,
     "down": 16
    },
    "xp": 1,
@@ -1342,7 +1509,7 @@
    "sprite": "characters/de-influencer.png",
    "behaviour": "ranged",
    "hp": 22,
-   "speed": 52,
+   "speed": 56,
    "radius": 14,
    "contactDamage": 1,
    "attacks": [
@@ -1352,11 +1519,11 @@
    "frames": 4,
    "hurtbox": {
     "radius": 21,
-    "up": 40,
+    "up": 52,
     "down": 16
    },
    "xp": 2,
-   "keepDistance": 170,
+   "keepDistance": 144,
    "tokens": 2,
    "rivals": [
     "de_jurist",
@@ -1374,7 +1541,7 @@
    "sprite": "characters/de-consultant.png",
    "behaviour": "chase",
    "hp": 38,
-   "speed": 58,
+   "speed": 63,
    "radius": 15,
    "contactDamage": 1,
    "attacks": [
@@ -1384,7 +1551,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 22,
-    "up": 41,
+    "up": 57,
     "down": 16
    },
    "xp": 2,
@@ -1408,7 +1575,7 @@
    "sprite": "characters/de-melding.png",
    "behaviour": "flank",
    "hp": 5,
-   "speed": 116,
+   "speed": 125,
    "radius": 9,
    "contactDamage": 1,
    "attacks": [
@@ -1436,7 +1603,7 @@
    "sprite": "characters/de-developer.png",
    "behaviour": "chase",
    "hp": 22,
-   "speed": 60,
+   "speed": 65,
    "radius": 14,
    "contactDamage": 1,
    "attacks": [
@@ -1446,7 +1613,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 21,
-    "up": 40,
+    "up": 56,
     "down": 16
    },
    "xp": 1,
@@ -1473,7 +1640,7 @@
    "sprite": "characters/de-accountmanager.png",
    "behaviour": "flank",
    "hp": 26,
-   "speed": 80,
+   "speed": 86,
    "radius": 14,
    "contactDamage": 1,
    "attacks": [
@@ -1483,7 +1650,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 21,
-    "up": 41,
+    "up": 55,
     "down": 16
    },
    "xp": 2,
@@ -1504,7 +1671,7 @@
    "sprite": "characters/de-jurist.png",
    "behaviour": "ranged",
    "hp": 32,
-   "speed": 46,
+   "speed": 50,
    "radius": 14,
    "contactDamage": 1,
    "attacks": [
@@ -1514,11 +1681,11 @@
    "frames": 4,
    "hurtbox": {
     "radius": 21,
-    "up": 40,
+    "up": 52,
     "down": 16
    },
    "xp": 2,
-   "keepDistance": 160,
+   "keepDistance": 136,
    "rivals": [
     "de_accountmanager",
     "de_influencer"
@@ -1539,7 +1706,7 @@
    "sprite": "characters/de-moderator.png",
    "behaviour": "ranged",
    "hp": 24,
-   "speed": 58,
+   "speed": 63,
    "radius": 14,
    "contactDamage": 1,
    "attacks": [
@@ -1549,11 +1716,11 @@
    "frames": 4,
    "hurtbox": {
     "radius": 21,
-    "up": 40,
+    "up": 56,
     "down": 16
    },
    "xp": 2,
-   "keepDistance": 140,
+   "keepDistance": 119,
    "rivals": [
     "de_influencer"
    ],
@@ -1569,7 +1736,7 @@
    "sprite": "characters/de-marketeer.png",
    "behaviour": "ranged",
    "hp": 22,
-   "speed": 60,
+   "speed": 65,
    "radius": 14,
    "contactDamage": 1,
    "attacks": [
@@ -1579,12 +1746,12 @@
    "frames": 4,
    "hurtbox": {
     "radius": 21,
-    "up": 40,
+    "up": 56,
     "down": 16
    },
    "xp": 2,
    "tokens": 2,
-   "keepDistance": 130,
+   "keepDistance": 110,
    "rivals": [
     "de_programmeur"
    ],
@@ -1600,7 +1767,7 @@
    "sprite": "characters/de-postbode.png",
    "behaviour": "ranged",
    "hp": 14,
-   "speed": 86,
+   "speed": 93,
    "radius": 13,
    "contactDamage": 1,
    "attacks": [
@@ -1610,7 +1777,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 20,
-    "up": 40,
+    "up": 52,
     "down": 16
    },
    "xp": 1,
@@ -1622,7 +1789,7 @@
     "2": "characters/de-postbode-c2.png",
     "3": "characters/de-postbode-c3.png"
    },
-   "keepDistance": 170
+   "keepDistance": 144
   },
   {
    "id": "de_programmeur",
@@ -1630,7 +1797,7 @@
    "sprite": "characters/de-programmeur.png",
    "behaviour": "ranged",
    "hp": 40,
-   "speed": 40,
+   "speed": 43,
    "radius": 15,
    "contactDamage": 1,
    "attacks": [
@@ -1640,12 +1807,12 @@
    "frames": 4,
    "hurtbox": {
     "radius": 22,
-    "up": 40,
+    "up": 54,
     "down": 16
    },
    "xp": 2,
    "tokens": 2,
-   "keepDistance": 150,
+   "keepDistance": 128,
    "rivals": [
     "de_marketeer"
    ],
@@ -1661,7 +1828,7 @@
    "sprite": "characters/de-loodgieter.png",
    "behaviour": "chase",
    "hp": 30,
-   "speed": 62,
+   "speed": 67,
    "radius": 15,
    "contactDamage": 1,
    "attacks": [
@@ -1671,7 +1838,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 22,
-    "up": 41,
+    "up": 59,
     "down": 16
    },
    "xp": 2,
@@ -1695,7 +1862,7 @@
    "radius": 18,
    "hurtbox": {
     "radius": 30,
-    "up": 56,
+    "up": 74,
     "down": 18
    },
    "contactDamage": 1,
@@ -1709,6 +1876,58 @@
    "tokens": 5,
    "variants": {
     "3": "characters/boss-manager-c3.png"
+   },
+   "pattern": {
+    "_doc": "v0.12: one move at a time, drawn at random (CoreSim._pattern_tick); three phases under 60 % and 30 % of its hit points",
+    "delay": 1.2,
+    "windup": 0.5,
+    "phases": [
+     {
+      "moves": [
+       "memo_fan",
+       "mgr_dash"
+      ],
+      "gap": [
+       0.3,
+       0.8
+      ]
+     },
+     {
+      "below": 0.6,
+      "roar": 0.9,
+      "moves": [
+       "memo_fan",
+       "memo_ring",
+       "mgr_dash"
+      ],
+      "gap": [
+       0.2,
+       0.6
+      ],
+      "combo": {
+       "mgr_dash": "memo_ring"
+      }
+     },
+     {
+      "below": 0.3,
+      "roar": 0.9,
+      "burst": 10,
+      "haste": 999,
+      "moves": [
+       "memo_fan",
+       "memo_ring",
+       "mgr_dash"
+      ],
+      "gap": [
+       0.1,
+       0.4
+      ],
+      "combo": {
+       "mgr_dash": "memo_fan"
+      },
+      "feint": 0.3
+     }
+    ]
    }
   },
   {
@@ -1722,7 +1941,7 @@
    "radius": 18,
    "hurtbox": {
     "radius": 28,
-    "up": 54,
+    "up": 70,
     "down": 18
    },
    "contactDamage": 1,
@@ -1736,6 +1955,59 @@
    "tokens": 5,
    "variants": {
     "3": "characters/boss-hr-c3.png"
+   },
+   "pattern": {
+    "_doc": "v0.12: one move at a time, drawn at random (CoreSim._pattern_tick); three phases under 60 % and 30 % of its hit points",
+    "delay": 1.2,
+    "windup": 0.5,
+    "phases": [
+     {
+      "moves": [
+       "form_burst",
+       "mandatory_training",
+       "hr_slam"
+      ],
+      "gap": [
+       0.3,
+       0.8
+      ]
+     },
+     {
+      "below": 0.6,
+      "roar": 0.9,
+      "moves": [
+       "form_burst",
+       "mandatory_training",
+       "hr_slam"
+      ],
+      "gap": [
+       0.2,
+       0.6
+      ],
+      "combo": {
+       "hr_slam": "form_burst"
+      }
+     },
+     {
+      "below": 0.3,
+      "roar": 0.9,
+      "burst": 10,
+      "haste": 999,
+      "moves": [
+       "form_burst",
+       "mandatory_training",
+       "hr_slam"
+      ],
+      "gap": [
+       0.1,
+       0.4
+      ],
+      "combo": {
+       "hr_slam": "form_burst"
+      },
+      "feint": 0.3
+     }
+    ]
    }
   },
   {
@@ -1749,7 +2021,7 @@
    "radius": 18,
    "hurtbox": {
     "radius": 30,
-    "up": 56,
+    "up": 76,
     "down": 18
    },
    "contactDamage": 1,
@@ -1764,6 +2036,60 @@
    "tokens": 5,
    "variants": {
     "3": "characters/boss-kater-c3.png"
+   },
+   "pattern": {
+    "_doc": "v0.12: one move at a time, drawn at random (CoreSim._pattern_tick); three phases under 60 % and 30 % of its hit points",
+    "delay": 1.2,
+    "windup": 0.5,
+    "phases": [
+     {
+      "moves": [
+       "keyboard_spam",
+       "kater_bounce"
+      ],
+      "gap": [
+       0.3,
+       0.8
+      ]
+     },
+     {
+      "below": 0.6,
+      "roar": 0.9,
+      "moves": [
+       "keyboard_spam",
+       "coffee_ring",
+       "kater_nap",
+       "kater_bounce"
+      ],
+      "gap": [
+       0.2,
+       0.6
+      ],
+      "combo": {
+       "kater_bounce": "coffee_ring"
+      }
+     },
+     {
+      "below": 0.3,
+      "roar": 0.9,
+      "burst": 10,
+      "haste": 999,
+      "moves": [
+       "keyboard_spam",
+       "coffee_ring",
+       "kater_nap",
+       "kater_bounce"
+      ],
+      "gap": [
+       0.1,
+       0.4
+      ],
+      "combo": {
+       "kater_bounce": "keyboard_spam"
+      },
+      "feint": 0.3
+     }
+    ]
    }
   },
   {
@@ -1777,7 +2103,7 @@
    "radius": 18,
    "hurtbox": {
     "radius": 28,
-    "up": 56,
+    "up": 74,
     "down": 18
    },
    "contactDamage": 1,
@@ -1792,6 +2118,61 @@
    "tokens": 5,
    "variants": {
     "3": "characters/boss-ambitie-c3.png"
+   },
+   "pattern": {
+    "_doc": "v0.12: one move at a time, drawn at random (CoreSim._pattern_tick); three phases under 60 % and 30 % of its hit points",
+    "delay": 1.2,
+    "windup": 0.5,
+    "phases": [
+     {
+      "moves": [
+       "kpi_fan",
+       "networking",
+       "ambitie_dash"
+      ],
+      "gap": [
+       0.3,
+       0.8
+      ]
+     },
+     {
+      "below": 0.6,
+      "roar": 0.9,
+      "moves": [
+       "kpi_fan",
+       "networking",
+       "overtime_ring",
+       "ambitie_dash"
+      ],
+      "gap": [
+       0.2,
+       0.6
+      ],
+      "combo": {
+       "ambitie_dash": "overtime_ring"
+      }
+     },
+     {
+      "below": 0.3,
+      "roar": 0.9,
+      "burst": 10,
+      "haste": 999,
+      "moves": [
+       "kpi_fan",
+       "networking",
+       "overtime_ring",
+       "ambitie_dash"
+      ],
+      "gap": [
+       0.1,
+       0.4
+      ],
+      "combo": {
+       "ambitie_dash": "kpi_fan"
+      },
+      "feint": 0.3
+     }
+    ]
    }
   },
   {
@@ -1805,7 +2186,7 @@
    "radius": 18,
    "hurtbox": {
     "radius": 30,
-    "up": 56,
+    "up": 76,
     "down": 18
    },
    "contactDamage": 1,
@@ -1819,6 +2200,59 @@
    "tokens": 5,
    "variants": {
     "3": "characters/boss-klant-c3.png"
+   },
+   "pattern": {
+    "_doc": "v0.12: one move at a time, drawn at random (CoreSim._pattern_tick); three phases under 60 % and 30 % of its hit points",
+    "delay": 1.2,
+    "windup": 0.5,
+    "phases": [
+     {
+      "moves": [
+       "complaint_fan",
+       "ask_manager",
+       "klant_slam"
+      ],
+      "gap": [
+       0.3,
+       0.8
+      ]
+     },
+     {
+      "below": 0.6,
+      "roar": 0.9,
+      "moves": [
+       "complaint_fan",
+       "ask_manager",
+       "klant_slam"
+      ],
+      "gap": [
+       0.2,
+       0.6
+      ],
+      "combo": {
+       "klant_slam": "complaint_fan"
+      }
+     },
+     {
+      "below": 0.3,
+      "roar": 0.9,
+      "burst": 10,
+      "haste": 999,
+      "moves": [
+       "complaint_fan",
+       "ask_manager",
+       "klant_slam"
+      ],
+      "gap": [
+       0.1,
+       0.4
+      ],
+      "combo": {
+       "klant_slam": "complaint_fan"
+      },
+      "feint": 0.3
+     }
+    ]
    }
   },
   {
@@ -1833,7 +2267,7 @@
    "radius": 18,
    "hurtbox": {
     "radius": 36,
-    "up": 62,
+    "up": 92,
     "down": 18
    },
    "contactDamage": 1,
@@ -1848,6 +2282,61 @@
    "tokens": 5,
    "variants": {
     "3": "characters/boss-printer-c3.png"
+   },
+   "pattern": {
+    "_doc": "v0.12: one move at a time, drawn at random (CoreSim._pattern_tick); three phases under 60 % and 30 % of its hit points",
+    "delay": 1.2,
+    "windup": 0.5,
+    "phases": [
+     {
+      "moves": [
+       "paper_storm",
+       "paper_jam",
+       "printer_bounce"
+      ],
+      "gap": [
+       0.3,
+       0.8
+      ]
+     },
+     {
+      "below": 0.6,
+      "roar": 0.9,
+      "moves": [
+       "paper_storm",
+       "paper_jam",
+       "toner_spray",
+       "printer_bounce"
+      ],
+      "gap": [
+       0.2,
+       0.6
+      ],
+      "combo": {
+       "printer_bounce": "paper_storm"
+      }
+     },
+     {
+      "below": 0.3,
+      "roar": 0.9,
+      "burst": 10,
+      "haste": 999,
+      "moves": [
+       "paper_storm",
+       "paper_jam",
+       "toner_spray",
+       "printer_bounce"
+      ],
+      "gap": [
+       0.1,
+       0.4
+      ],
+      "combo": {
+       "printer_bounce": "toner_spray"
+      },
+      "feint": 0.3
+     }
+    ]
    }
   },
   {
@@ -1861,7 +2350,7 @@
    "radius": 18,
    "hurtbox": {
     "radius": 30,
-    "up": 58,
+    "up": 78,
     "down": 18
    },
    "contactDamage": 1,
@@ -1876,6 +2365,60 @@
    "tokens": 5,
    "variants": {
     "3": "characters/boss-ceo-c3.png"
+   },
+   "pattern": {
+    "_doc": "v0.12: one move at a time, drawn at random (CoreSim._pattern_tick); three phases under 60 % and 30 % of its hit points",
+    "delay": 1.2,
+    "windup": 0.5,
+    "phases": [
+     {
+      "moves": [
+       "golf_drive",
+       "ceo_dash"
+      ],
+      "gap": [
+       0.3,
+       0.8
+      ]
+     },
+     {
+      "below": 0.6,
+      "roar": 0.9,
+      "moves": [
+       "keynote_ring",
+       "golf_drive",
+       "reorg",
+       "ceo_dash"
+      ],
+      "gap": [
+       0.2,
+       0.6
+      ],
+      "combo": {
+       "ceo_dash": "keynote_ring"
+      }
+     },
+     {
+      "below": 0.3,
+      "roar": 0.9,
+      "burst": 10,
+      "haste": 999,
+      "moves": [
+       "keynote_ring",
+       "golf_drive",
+       "reorg",
+       "ceo_dash"
+      ],
+      "gap": [
+       0.1,
+       0.4
+      ],
+      "combo": {
+       "ceo_dash": "golf_drive"
+      },
+      "feint": 0.3
+     }
+    ]
    }
   },
   {
@@ -1889,7 +2432,7 @@
    "radius": 18,
    "hurtbox": {
     "radius": 30,
-    "up": 56,
+    "up": 74,
     "down": 18
    },
    "contactDamage": 1,
@@ -1903,6 +2446,58 @@
    "tokens": 5,
    "variants": {
     "3": "characters/boss-cfo-c3.png"
+   },
+   "pattern": {
+    "_doc": "v0.12: one move at a time, drawn at random (CoreSim._pattern_tick); three phases under 60 % and 30 % of its hit points",
+    "delay": 1.2,
+    "windup": 0.5,
+    "phases": [
+     {
+      "moves": [
+       "budget_cut",
+       "cfo_slam"
+      ],
+      "gap": [
+       0.3,
+       0.8
+      ]
+     },
+     {
+      "below": 0.6,
+      "roar": 0.9,
+      "moves": [
+       "budget_cut",
+       "audit_ring",
+       "cfo_slam"
+      ],
+      "gap": [
+       0.2,
+       0.6
+      ],
+      "combo": {
+       "cfo_slam": "audit_ring"
+      }
+     },
+     {
+      "below": 0.3,
+      "roar": 0.9,
+      "burst": 10,
+      "haste": 999,
+      "moves": [
+       "budget_cut",
+       "audit_ring",
+       "cfo_slam"
+      ],
+      "gap": [
+       0.1,
+       0.4
+      ],
+      "combo": {
+       "cfo_slam": "budget_cut"
+      },
+      "feint": 0.3
+     }
+    ]
    }
   },
   {
@@ -1916,7 +2511,7 @@
    "radius": 18,
    "hurtbox": {
     "radius": 30,
-    "up": 56,
+    "up": 70,
     "down": 18
    },
    "contactDamage": 1,
@@ -1931,6 +2526,60 @@
    "tokens": 5,
    "variants": {
     "3": "characters/boss-cto-c3.png"
+   },
+   "pattern": {
+    "_doc": "v0.12: one move at a time, drawn at random (CoreSim._pattern_tick); three phases under 60 % and 30 % of its hit points",
+    "delay": 1.2,
+    "windup": 0.5,
+    "phases": [
+     {
+      "moves": [
+       "drone_strafe",
+       "cto_bounce"
+      ],
+      "gap": [
+       0.3,
+       0.8
+      ]
+     },
+     {
+      "below": 0.6,
+      "roar": 0.9,
+      "moves": [
+       "drone_strafe",
+       "migration_ring",
+       "hire_devs",
+       "cto_bounce"
+      ],
+      "gap": [
+       0.2,
+       0.6
+      ],
+      "combo": {
+       "cto_bounce": "migration_ring"
+      }
+     },
+     {
+      "below": 0.3,
+      "roar": 0.9,
+      "burst": 10,
+      "haste": 999,
+      "moves": [
+       "drone_strafe",
+       "migration_ring",
+       "hire_devs",
+       "cto_bounce"
+      ],
+      "gap": [
+       0.1,
+       0.4
+      ],
+      "combo": {
+       "cto_bounce": "drone_strafe"
+      },
+      "feint": 0.3
+     }
+    ]
    }
   },
   {
@@ -1959,7 +2608,64 @@
    "frames": 4,
    "xp": 40,
    "tokens": 8,
-   "chant": true
+   "chant": true,
+   "pattern": {
+    "_doc": "v0.12: one move at a time, drawn at random (CoreSim._pattern_tick); three phases under 60 % and 30 % of its hit points",
+    "delay": 1.2,
+    "windup": 0.5,
+    "phases": [
+     {
+      "moves": [
+       "chat_ring",
+       "possess"
+      ],
+      "gap": [
+       0.3,
+       0.8
+      ]
+     },
+     {
+      "below": 0.6,
+      "roar": 1.1,
+      "moves": [
+       "chat_ring",
+       "possess",
+       "feed_fan",
+       "cthulhu_slam"
+      ],
+      "gap": [
+       0.2,
+       0.6
+      ],
+      "combo": {
+       "cthulhu_slam": "chat_ring"
+      }
+     },
+     {
+      "below": 0.3,
+      "roar": 1.1,
+      "burst": 14,
+      "haste": 999,
+      "moves": [
+       "chat_ring",
+       "possess",
+       "feed_fan",
+       "doomscroll",
+       "cthulhu_slam",
+       "cthulhu_dash"
+      ],
+      "gap": [
+       0.1,
+       0.4
+      ],
+      "combo": {
+       "cthulhu_dash": "feed_fan",
+       "cthulhu_slam": "feed_fan"
+      },
+      "feint": 0.3
+     }
+    ]
+   }
   },
   {
    "id": "great_meeting",
@@ -1985,7 +2691,62 @@
    "frames": 4,
    "xp": 30,
    "tokens": 6,
-   "chant": true
+   "chant": true,
+   "pattern": {
+    "_doc": "v0.12: one move at a time, drawn at random (CoreSim._pattern_tick); three phases under 60 % and 30 % of its hit points",
+    "delay": 1.2,
+    "windup": 0.5,
+    "phases": [
+     {
+      "moves": [
+       "minutes_fan",
+       "meeting_invite",
+       "meeting_slam"
+      ],
+      "gap": [
+       0.4,
+       0.9
+      ]
+     },
+     {
+      "below": 0.6,
+      "roar": 1.1,
+      "moves": [
+       "agenda_ring",
+       "minutes_fan",
+       "meeting_invite",
+       "meeting_slam"
+      ],
+      "gap": [
+       0.2,
+       0.6
+      ],
+      "combo": {
+       "meeting_slam": "agenda_ring"
+      }
+     },
+     {
+      "below": 0.3,
+      "roar": 1.1,
+      "burst": 14,
+      "haste": 999,
+      "moves": [
+       "agenda_ring",
+       "minutes_fan",
+       "meeting_invite",
+       "meeting_slam"
+      ],
+      "gap": [
+       0.1,
+       0.4
+      ],
+      "combo": {
+       "meeting_slam": "minutes_fan"
+      },
+      "feint": 0.3
+     }
+    ]
+   }
   },
   {
    "id": "great_deepsea",
@@ -2011,7 +2772,61 @@
    "frames": 4,
    "xp": 30,
    "tokens": 6,
-   "chant": true
+   "chant": true,
+   "pattern": {
+    "_doc": "v0.12: one move at a time, drawn at random (CoreSim._pattern_tick); three phases under 60 % and 30 % of its hit points",
+    "delay": 1.2,
+    "windup": 0.5,
+    "phases": [
+     {
+      "moves": [
+       "lure_fan",
+       "deepsea_lunge"
+      ],
+      "gap": [
+       0.4,
+       0.9
+      ]
+     },
+     {
+      "below": 0.6,
+      "roar": 1.1,
+      "moves": [
+       "pressure_ring",
+       "lure_fan",
+       "deep_call",
+       "deepsea_lunge"
+      ],
+      "gap": [
+       0.2,
+       0.6
+      ],
+      "combo": {
+       "deepsea_lunge": "pressure_ring"
+      }
+     },
+     {
+      "below": 0.3,
+      "roar": 1.1,
+      "burst": 14,
+      "haste": 999,
+      "moves": [
+       "pressure_ring",
+       "lure_fan",
+       "deep_call",
+       "deepsea_lunge"
+      ],
+      "gap": [
+       0.1,
+       0.4
+      ],
+      "combo": {
+       "deepsea_lunge": "lure_fan"
+      },
+      "feint": 0.3
+     }
+    ]
+   }
   },
   {
    "id": "great_deadline",
@@ -2038,7 +2853,64 @@
    "frames": 4,
    "xp": 30,
    "tokens": 6,
-   "chant": true
+   "chant": true,
+   "pattern": {
+    "_doc": "v0.12: one move at a time, drawn at random (CoreSim._pattern_tick); three phases under 60 % and 30 % of its hit points",
+    "delay": 1.2,
+    "windup": 0.5,
+    "phases": [
+     {
+      "moves": [
+       "deadline_fan",
+       "deadline_bounce",
+       "mgr_dash"
+      ],
+      "gap": [
+       0.4,
+       0.9
+      ]
+     },
+     {
+      "below": 0.6,
+      "roar": 1.1,
+      "moves": [
+       "tick_burst",
+       "deadline_fan",
+       "deadline_bounce",
+       "mgr_dash"
+      ],
+      "gap": [
+       0.2,
+       0.6
+      ],
+      "combo": {
+       "deadline_bounce": "tick_burst"
+      }
+     },
+     {
+      "below": 0.3,
+      "roar": 1.1,
+      "burst": 14,
+      "haste": 999,
+      "moves": [
+       "tick_burst",
+       "deadline_fan",
+       "overtime_storm",
+       "deadline_bounce",
+       "mgr_dash"
+      ],
+      "gap": [
+       0.1,
+       0.4
+      ],
+      "combo": {
+       "mgr_dash": "deadline_fan",
+       "deadline_bounce": "deadline_fan"
+      },
+      "feint": 0.3
+     }
+    ]
+   }
   },
   {
    "id": "de_zwam",
@@ -2069,7 +2941,7 @@
    "sprite": "characters/de-engagementboer.png",
    "behaviour": "ranged",
    "hp": 26,
-   "speed": 62,
+   "speed": 67,
    "radius": 14,
    "contactDamage": 1,
    "attacks": [
@@ -2079,11 +2951,11 @@
    "frames": 4,
    "hurtbox": {
     "radius": 21,
-    "up": 40,
+    "up": 50,
     "down": 16
    },
    "xp": 2,
-   "keepDistance": 140,
+   "keepDistance": 119,
    "tokens": 2,
    "rivals": [
     "de_moderator"
@@ -2098,7 +2970,7 @@
    "sprite": "characters/de-ambassadeur.png",
    "behaviour": "chase",
    "hp": 18,
-   "speed": 72,
+   "speed": 78,
    "radius": 13,
    "contactDamage": 1,
    "attacks": [
@@ -2108,7 +2980,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 20,
-    "up": 40,
+    "up": 54,
     "down": 16
    },
    "xp": 1,
@@ -2130,7 +3002,7 @@
    "sprite": "characters/de-ringlamp.png",
    "behaviour": "ranged",
    "hp": 30,
-   "speed": 42,
+   "speed": 45,
    "radius": 14,
    "contactDamage": 1,
    "attacks": [
@@ -2140,11 +3012,11 @@
    "frames": 4,
    "hurtbox": {
     "radius": 20,
-    "up": 37,
+    "up": 53,
     "down": 14
    },
    "xp": 2,
-   "keepDistance": 180,
+   "keepDistance": 153,
    "tokens": 2,
    "variants": {
     "1": "characters/de-ringlamp-c1.png"
@@ -2161,7 +3033,7 @@
    "radius": 18,
    "hurtbox": {
     "radius": 30,
-    "up": 58,
+    "up": 80,
     "down": 18
    },
    "contactDamage": 1,
@@ -2179,9 +3051,68 @@
    "phase_sprite": {
     "below": 0.5,
     "sprite": "characters/boss-purpose-grijs.png"
+   },
+   "pattern": {
+    "_doc": "v0.12: one move at a time, drawn at random (CoreSim._pattern_tick); three phases under 60 % and 30 % of its hit points",
+    "delay": 1.2,
+    "windup": 0.5,
+    "phases": [
+     {
+      "moves": [
+       "values_fan",
+       "cause_call",
+       "pivot_dash"
+      ],
+      "gap": [
+       0.3,
+       0.8
+      ]
+     },
+     {
+      "below": 0.6,
+      "roar": 0.9,
+      "moves": [
+       "values_fan",
+       "cause_call",
+       "pivot_dash",
+       "repost_ring",
+       "allhands_slam",
+       "viral_bounce"
+      ],
+      "gap": [
+       0.2,
+       0.6
+      ],
+      "combo": {
+       "pivot_dash": "repost_ring"
+      }
+     },
+     {
+      "below": 0.3,
+      "roar": 0.9,
+      "burst": 10,
+      "haste": 999,
+      "moves": [
+       "pivot_dash",
+       "repost_ring",
+       "allhands_slam",
+       "viral_bounce"
+      ],
+      "gap": [
+       0.1,
+       0.4
+      ],
+      "combo": {
+       "viral_bounce": "repost_ring",
+       "pivot_dash": "allhands_slam"
+      },
+      "feint": 0.3
+     }
+    ]
    }
   }
  ],
  "_doc_v10": "v0.10 (Mark's mail of 14 Dec 2026: 'bosse more difficult please, mele attack paterns, bouncing, dashes.... visueal ques to avoid'; 'Floor 4 social media/ influences should not have the manager bosses ... can't be giant printer'): attack kinds dash, slam and bounce are the bosses' moves (CoreSim.MOVE_KINDS: a windup the game draws as a telegraph, then the move; fields windup, speed, time, count, radius, reach, min_reach, shots, shot_speed, recover, dazed, from_floor). Only the floor's own boss runs them and only from floor `from_floor` (2: floor 1 stays as it was). Floor 4 (Marketing & Socials) gets its own colleagues and boss: De Engagementboer, De Merkambassadeur (a 'protester' the company pays), De Ringlamp and the boss De Chief Purpose Officer, whose rainbow phase ends on 1 July (game only: `phase_sprite` {below, sprite} swaps the sprite under that share of the hit points). They stand after De Zwam so every older type index (and the seed goldens) stays.",
- "_doc_v11": "v0.11 (Mark's mail of 15 Dec 2026: 'we missen het tactisch element ... Wij hebben brainless shooting'; 'minder enemies, meer eigen moves per enemy en geluidseffecten per enemy'): every ordinary colleague has two or three moves of its own, each with a tell (a windup in which it stands still, blinks red, shows a '!' and the telegraph, and its type's tell sound). Attack kinds for colleagues: dash, slam (as the bosses' since v0.10, now at any rank for a non-boss type), shot or summon with a `windup` (an aimed shot: its lines show, it follows you for the first 40 % of the windup, then fires along the fixed line; a summon shows its circle), and rally (`radius`, `time`: every other colleague within reach hurries, CoreSim.HASTE_SPEED and HASTE_FIRE; the priority target). `behaviour` flank: walks round to the side you are not facing, then closes in. `shield` {arc degrees, turn degrees per second}: a raised shield stops your shots from the front (and guards whoever stands behind it); it comes down while its bearer winds up, attacks and recovers, and it turns only so fast, so you flank it, bait its attack or use what goes round or through (explosions, beams, bounces). Design and numbers: docs/explanation/v0.11-plan.md, docs/reference/tuning.md (v0.11). v0.11 sprites (art/clean-v11): the colleagues are drawn about 17 % taller, so their hurtboxes reach 17 % higher (`up`) and 10 % wider. The colleagues' first moves come soon after you walk in (delay 0.3 s for the first attack, 1.0 s for the second, on top of 0.5-1.5 times the interval): the room acts within a few seconds."
+ "_doc_v11": "v0.11 (Mark's mail of 15 Dec 2026: 'we missen het tactisch element ... Wij hebben brainless shooting'; 'minder enemies, meer eigen moves per enemy en geluidseffecten per enemy'): every ordinary colleague has two or three moves of its own, each with a tell (a windup in which it stands still, blinks red, shows a '!' and the telegraph, and its type's tell sound). Attack kinds for colleagues: dash, slam (as the bosses' since v0.10, now at any rank for a non-boss type), shot or summon with a `windup` (an aimed shot: its lines show, it follows you for the first 40 % of the windup, then fires along the fixed line; a summon shows its circle), and rally (`radius`, `time`: every other colleague within reach hurries, CoreSim.HASTE_SPEED and HASTE_FIRE; the priority target). `behaviour` flank: walks round to the side you are not facing, then closes in. `shield` {arc degrees, turn degrees per second}: a raised shield stops your shots from the front (and guards whoever stands behind it); it comes down while its bearer winds up, attacks and recovers, and it turns only so fast, so you flank it, bait its attack or use what goes round or through (explosions, beams, bounces). Design and numbers: docs/explanation/v0.11-plan.md, docs/reference/tuning.md (v0.11). v0.11 sprites (art/clean-v11): the colleagues are drawn about 17 % taller, so their hurtboxes reach 17 % higher (`up`) and 10 % wider. The colleagues' first moves come soon after you walk in (delay 0.3 s for the first attack, 1.0 s for the second, on top of 0.5-1.5 times the interval): the room acts within a few seconds.",
+ "_doc_v12": "v0.12 (Mark, 15 Dec 2026: \"we don't want red hints. You want the player to have to learn. No problem if a boss is hard or erratic the first (couple of) times\"): no drawn telegraph any more; every attack is told by its colleague's body: a `pose` the game acts out over the windup (crouch or paw before a dash, draw or wind before an aimed shot, inflate or spin before a ring, rise or stomp before a slam, beckon before a summon, cheer before a rally, spin or coil before a bounce; game/main.gd ENEMY_POSES) and a sound per move (<id>-tell-<kind>.ogg, tools/sfx/render.py). `track`: the share of the windup an aimed move still follows the player (default CoreSim.TRACK 0.55; 0.4 in v0.11). `damage` on a dash: the half-hearts its contact costs while it runs (a dash and a slam of a colleague cost a whole heart since v0.12: the moves you should have read hurt). `pattern` (bosses): one move at a time drawn at random from its phase's `moves`, with a random `gap`; phases under `below` of its hit points start with a `roar` (it shakes, its own sound), end in a `burst` ring of shots and may make it permanently hasty (`haste`); a `combo` chains one move into another; `feint` is the chance a windup turns into another move half way (the pose changes). Numbers and the bot's measurements: docs/reference/tuning.md (v0.12); design: docs/explanation/v0.12-plan.md."
 }
