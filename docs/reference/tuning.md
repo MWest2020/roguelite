@@ -501,3 +501,46 @@ Same probe and the same 48 seeds as v0.10 (`tools/survival_probe.gd -- --seeds=1
 Reading: half the colleagues, each with moves, cost the bot about as much on floors 1-4 as twice as many walkers did (floors 3-4 even less: a told move is a pause in which it shoots). From floor 5 the rooms cost more, and from floor 9 clearly more (aimed fans, shields and rallies together); the floor-8 boss and the second quarter end more runs, so fewer bots finish (6 of 48 against 12). The bot reads no telegraph: it never sidesteps a charge lane or leaves a slam ring, it only sidesteps shots that are already close and circles a raised shield. A human who reads the tells dodges most of what hits the bot here, so these numbers are a floor for a human. Rooms take 5-10 s to clear, as the v0.5 target asked.
 
 Levers, if Mark's playtest finds it too hard or too easy: the wave size (`floors.json` `scale` `wave_base`, `wave`, `wave_cap`; `balance.cfg` `[floor_wave]`), per attack its `windup` (the time to read it), `interval` and `delay` (`enemies.json`), per shield `arc` and `turn`, and the rally's `time` and `radius`.
+
+### v0.12: learn the tells, harder (Mark's feedback of 15 Dec 2026, "it's too easy still")
+
+Same probe and the same 48 seeds as v0.10 and v0.11 (`tools/survival_probe.gd -- --seeds=16 --first=0/16/32 --floors=14 --human --json=...`, three processes, merged), measured on the v0.12 branch with the art merged (bigger heads, so taller hurtboxes, and fewer, larger obstacles). "v0.11" is the v0.11 column above. The bot reads no tell: it neither saw v0.11's drawn telegraphs nor sees v0.12's poses, so these numbers move only with the numbers below, not with the change from drawn hints to poses and sounds. ½-hearts are the half-hearts lost.
+
+| Floor | v0.11: survive | v0.11: alive after | **v0.12: survive** | **v0.12: alive after** | v0.11: ½-hearts per room | **v0.12** | v0.11: ½-hearts per boss | **v0.12** | **v0.12: clear time** |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 98 % | 98 % | **100 %** | **100 %** | 0.14 | **0.35** | 1.64 | **1.33** | **5.8 s** |
+| 2 | 85 % | 83 % | **88 %** | **88 %** | 0.66 | **0.83** | 1.68 | **0.81** | **7.7 s** |
+| 3 | 95 % | 79 % | **76 %** | **67 %** | 0.34 | **1.22** | 1.18 | **1.64** | **10.6 s** |
+| 4 | 100 % | 79 % | **72 %** | **48 %** | 0.29 | **0.81** | 0.92 | **1.30** | **8.6 s** |
+| 5 | 89 % | 71 % | **83 %** | **40 %** | 0.53 | **0.60** | 1.32 | **0.95** | **9.6 s** |
+| 6 | 91 % | 65 % | **58 %** | **23 %** | 0.55 | **1.11** | 1.60 | **0.00** | **8.6 s** |
+| 7 | 87 % | 56 % | **100 %** | **23 %** | 0.71 | **0.96** | 3.85 | **1.27** | **10.0 s** |
+| 8 | 74 % | 42 % | **91 %** | **21 %** | 0.43 | **0.51** | 3.90 | **1.20** | **10.3 s** |
+| 9 | 80 % | 33 % | **100 %** | **21 %** | 1.69 | **0.43** | 1.50 | **0.30** | **11.9 s** |
+| 10 | 94 % | 31 % | **100 %** | **21 %** | 1.02 | **0.66** | 1.60 | **1.20** | **12.4 s** |
+| 11 | 67 % | 21 % | **100 %** | **21 %** | 1.26 | **1.05** | 0.75 | **0.75** | **10.7 s** |
+| 12 | 60 % | 12 % | **70 %** | **15 %** | 1.21 | **1.33** | 4.50 | **1.29** | **8.0 s** |
+| 13 | 100 % | 12 % | **86 %** | **12 %** | 1.44 | **0.94** | 3.00 | **2.25** | **3.6 s** |
+| 14 | 100 % | 12 % | **67 %** | **8 %** | 1.00 | **1.41** | 3.00 | **2.62** | **9.3 s** |
+
+| Measure | v0.11 | **v0.12** |
+|---|---|---|
+| Alive after floor 8 | 42 % | **21 %** |
+| Whole run (14 floors) finished | 6 of 48 | **4 of 48** |
+| Deaths: normal / champion / boss rooms | 18 / 4 / 20 | **20 / 6 / 18** |
+| Minutes for the bot (median run) | 14.6 | **6.2** |
+
+What moved it, each pass measured on the same 48 seeds (alive after floor 8):
+
+| Pass | Alive after floor 8 |
+|---|---|
+| v0.11 (before) | 42 % |
+| colleagues: tells x0.85 (at least 0.4 s), attacks every x0.8, aimed moves track 55 % of the windup (`CoreSim.TRACK`, 40 % before), shots x1.1, feet x1.08, ranged keep x0.85 the distance, a colleague's dash and slam cost a whole heart; bosses on patterns from floor 1 (without the art) | 44 % |
+| + one more colleague per room (`floors.json` `scale.wave_base` -8 to -7), every enemy +11 % hit points (`hp_base` 0.45 to 0.5), attacks every x0.9 again, boss gaps shorter (art merged from here) | 35 % |
+| + a boss's dash, slam and bounce cost a whole heart | 35 % |
+| + boss gaps shorter again (phase 1 0.3-0.8 s, 2 0.2-0.6 s, 3 0.1-0.4 s), bosses +6 % hit points (`big_hp` 0.85 to 0.9) | 33 % |
+| + **as merged**: `balance.cfg` `[floor_damage]` floors 3-4 x1.5 (three quarters of a heart a hit) and floor 6 x2.0 (a whole heart) | **21 %** |
+
+Reading: floors 1 and 2 cost the bot more than twice as much per room as in v0.11 (0.35 and 0.83 half-hearts against 0.14 and 0.66), but with three hearts it still clears floor 1 every time; the first deaths come on floor 2 and the wall is floors 3-6, where three quarters of a heart a hit and the heavier moves end half the runs. The bosses cost the bot less per fight than in v0.11 (one move at a time instead of every attack on its own cooldown), and are harder for a human the first times: the moves are drawn at random, the phases change the set, combos chain a move into the next and feints turn the pose half way. A human who learns the poses and sounds dodges the dashes and slams that cost a whole heart, so these numbers are a floor for a careful human, not a ceiling. Rooms take 6-12 s.
+
+Levers, if Mark's playtest finds it too hard or too easy: `balance.cfg` `[floor_damage]` (the steepest: floors 3-6), the wave size (`floors.json` `scale.wave_base`), per attack its `windup`, `interval`, `track` and `damage` (`enemies.json`), per boss its `pattern` (`gap` per phase, `feint`, `combo`, `roar`, `burst`).
