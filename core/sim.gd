@@ -2679,7 +2679,8 @@ func _shield_block(i: int, p0: Vector2) -> int:
 	var r: float = proj.radius[i]
 	var d := head - p0
 	var samples := maxi(1, ceili(d.length() / 8.0))
-	for k in range(1, samples + 1):
+	# From p0 itself (agy's second pass: a shot already in the pad stops there, not 8 units in).
+	for k in range(samples + 1):
 		var q := p0 + d * (float(k) / samples)
 		for e in _shields:
 			if enemies.alive[e] == 0 or not shield_up(e):
@@ -2692,6 +2693,9 @@ func _shield_block(i: int, p0: Vector2) -> int:
 			var out := q - axis
 			var dl := out.length()
 			if dl > enemies.hurt_r[e] + SHIELD_PAD + r:
+				continue
+			# Already moving away from the shield (it just bounced off): let it go.
+			if dl > 0.001 and v.dot(out) >= 0.0:
 				continue
 			var mid := q - (pe + Vector2(0.0, (enemies.hurt_down[e] - enemies.hurt_up[e]) * 0.5))
 			var front := (dl > 0.001 and out.dot(f) / dl >= enemies.shield_cos[e]) \

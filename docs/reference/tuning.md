@@ -469,3 +469,35 @@ What moved it, measured on the way (48 seeds each):
 | v0.10 as merged (no homing or side shots, a lighter transformation; dashes only close a gap of 120 units or more) | 12 of 48 | 50 % |
 
 Reading: floors 1-3 are as they were (the boss on floor 1 runs no moves; small differences come from the new items in the draws). The first quarter is harder: the bosses of floors 6 and 8 and the rooms of floors 6-8 cost more, and fewer runs get past floor 8 (50 % against 56 %). The bot never dodges, so for it a boss that stands still to wind up and recovers after a move is partly a pause: the elder Greats of floors 12-14, whose contact killed most v0.9 runs, now spend time in moves and kill fewer bots, and the mutations (with the transformation after three) make the late build stronger. That is why more bots finish (12 of 48 against 3). A human who reads the telegraphs gets the opposite trade: a dodged dash is free damage, a missed one costs a hit. If Mark finds the second quarter too easy in his playtest, the levers are the mutations' numbers (items/b_*.json with the tag `mutation`) and `from_floor`/`windup` per move in enemies.json.
+
+### v0.11: fewer colleagues with told moves (Mark's mail of 15 Dec 2026, "we missen het tactisch element")
+
+Same probe and the same 48 seeds as v0.10 (`tools/survival_probe.gd -- --seeds=16 --first=0/16/32 --human`, three processes, merged), measured on the v0.11 branch before agy's review tightened the shields (16ff078; the review fixes only make a raised shield stop the few shots that slipped past its edge). "Before" is the v0.10 "after" column above. Clear time is the mean seconds to clear a normal room.
+
+| Floor | v0.10: survive | v0.10: alive after | **v0.11: survive** | **v0.11: alive after** | v0.10: ½-hearts per room | **v0.11** | v0.10: ½-hearts per boss | **v0.11** | **v0.11: clear time** |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 100 % | 100 % | **98 %** | **98 %** | 0.25 | **0.14** | 1.85 | **1.64** | **5.1 s** |
+| 2 | 90 % | 90 % | **85 %** | **83 %** | 0.56 | **0.66** | 1.74 | **1.68** | **6.7 s** |
+| 3 | 98 % | 88 % | **95 %** | **79 %** | 0.58 | **0.34** | 1.24 | **1.18** | **8.4 s** |
+| 4 | 95 % | 83 % | **100 %** | **79 %** | 0.50 | **0.29** | 1.07 | **0.92** | **6.9 s** |
+| 5 | 92 % | 77 % | **89 %** | **71 %** | 0.42 | **0.53** | 1.01 | **1.32** | **10.3 s** |
+| 6 | 100 % | 77 % | **91 %** | **65 %** | 0.31 | **0.55** | 1.82 | **1.60** | **8.4 s** |
+| 7 | 76 % | 58 % | **87 %** | **56 %** | 0.56 | **0.71** | 2.00 | **3.85** | **8.9 s** |
+| 8 | 86 % | 50 % | **74 %** | **42 %** | 0.26 | **0.43** | 3.50 | **3.90** | **7.9 s** |
+| 9 | 96 % | 48 % | **80 %** | **33 %** | 0.68 | **1.69** | 1.11 | **1.50** | **10.7 s** |
+| 10 | 87 % | 42 % | **94 %** | **31 %** | 0.96 | **1.02** | 0.82 | **1.60** | **6.0 s** |
+| 11 | 90 % | 38 % | **67 %** | **21 %** | 1.09 | **1.26** | 0.75 | **0.75** | **6.6 s** |
+| 12 | 94 % | 35 % | **60 %** | **12 %** | 1.29 | **1.21** | 3.71 | **4.50** | **8.7 s** |
+| 13 | 71 % | 25 % | **100 %** | **12 %** | 1.58 | **1.44** | 2.00 | **3.00** | **4.8 s** |
+| 14 | 100 % | 25 % | **100 %** | **12 %** | 1.75 | **1.00** | 2.88 | **3.00** | **3.9 s** |
+
+| Measure | v0.10 | **v0.11** |
+|---|---|---|
+| Alive after floor 8 | 50 % | **42 %** |
+| Whole run (14 floors) finished | 12 of 48 | **6 of 48** |
+| Deaths: normal / champion / boss rooms | 18 / 6 / 12 | **18 / 4 / 20** |
+| Minutes for the bot (median run) | 15.8 | **14.6** |
+
+Reading: half the colleagues, each with moves, cost the bot about as much on floors 1-4 as twice as many walkers did (floors 3-4 even less: a told move is a pause in which it shoots). From floor 5 the rooms cost more, and from floor 9 clearly more (aimed fans, shields and rallies together); the floor-8 boss and the second quarter end more runs, so fewer bots finish (6 of 48 against 12). The bot reads no telegraph: it never sidesteps a charge lane or leaves a slam ring, it only sidesteps shots that are already close and circles a raised shield. A human who reads the tells dodges most of what hits the bot here, so these numbers are a floor for a human. Rooms take 5-10 s to clear, as the v0.5 target asked.
+
+Levers, if Mark's playtest finds it too hard or too easy: the wave size (`floors.json` `scale` `wave_base`, `wave`, `wave_cap`; `balance.cfg` `[floor_wave]`), per attack its `windup` (the time to read it), `interval` and `delay` (`enemies.json`), per shield `arc` and `turn`, and the rally's `time` and `radius`.

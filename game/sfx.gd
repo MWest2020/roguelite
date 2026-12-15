@@ -35,6 +35,8 @@ var _hits_taken := -1
 ## not a wall of them; agy's review of #78).
 const MAX_PER_TICK := 4
 var _this_tick := 0
+## When each voice last started (msec), for the voice that gives way.
+var _started: Array[int] = []
 
 
 func setup(pack: ThemePack) -> void:
@@ -53,6 +55,7 @@ func setup(pack: ThemePack) -> void:
 		a.bus = BUS
 		add_child(a)
 		_players.append(a)
+		_started.append(0)
 	apply_volume()
 
 
@@ -100,12 +103,12 @@ func apply_volume() -> void:
 func play(key: String, kind: String) -> bool:
 	if not live or not _streams.has(key) or _players.is_empty():
 		return false
+	if _this_tick >= MAX_PER_TICK:
+		return false
 	var now := Time.get_ticks_msec()
 	if now - int(_last.get(key, -100000)) < int(MIN_GAP_MS.get(kind, 80)):
 		return false
 	_last[key] = now
-	if _this_tick >= MAX_PER_TICK:
-		return false
 	_this_tick += 1
 	# An idle voice first; only when all ten play does the oldest started one give way.
 	var a: AudioStreamPlayer = null
@@ -116,8 +119,13 @@ func play(key: String, kind: String) -> bool:
 			_next = (_next + k + 1) % _players.size()
 			break
 	if a == null:
-		a = _players[_next]
-		_next = (_next + 1) % _players.size()
+		# All busy: the voice that started longest ago gives way.
+		var oldest := 0
+		for k in _players.size():
+			if _started[k] < _started[oldest]:
+				oldest = k
+		a = _players[oldest]
+	_started[_players.find(a)] = now
 	a.stream = _streams[key]
 	a.volume_db = float(LEVEL_DB.get(kind, 0.0))
 	a.play()
