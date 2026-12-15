@@ -1444,7 +1444,7 @@ func _options_input(event: InputEvent) -> void:
 			KEY_EQUAL, KEY_PLUS, KEY_KP_ADD:
 				set_music(_hud.music_volume + 1, false)
 			KEY_6, KEY_KP_6, KEY_N:
-				set_sfx(_hud.sfx_volume, not _hud.sfx_muted)
+				_toggle_sfx()
 			KEY_9, KEY_KP_9, KEY_BRACKETLEFT:
 				set_sfx(_hud.sfx_volume - 1, false)
 			KEY_0, KEY_KP_0, KEY_BRACKETRIGHT:
@@ -1479,7 +1479,7 @@ func _options_input(event: InputEvent) -> void:
 		elif dx > 22.0:
 			set_sfx(_hud.sfx_volume + 1, false)
 		else:
-			set_sfx(_hud.sfx_volume, not _hud.sfx_muted)
+			_toggle_sfx()
 		return
 	if pick < 0:
 		return
@@ -1522,6 +1522,15 @@ func set_sfx(volume: int, muted: bool) -> void:
 	_save_setting("audio", "sfx_muted", "1" if muted else "0")
 
 
+## v0.11 on/off for the sound effects: what shows OFF (muted, or turned down to 0) comes back on
+## at the default in one press (agy's review: at volume 0 it took two).
+func _toggle_sfx() -> void:
+	if _hud.sfx_muted or _hud.sfx_volume <= 0:
+		set_sfx(_hud.sfx_volume if _hud.sfx_volume > 0 else SFX_DEFAULT, false)
+	else:
+		set_sfx(_hud.sfx_volume, true)
+
+
 ## v0.11 (Mark, 15 Dec 2026: "De muziek mag ook zachter"): the music starts at MUSIC_DEFAULT (4,
 ## about -16 dB; 7 before). A saved volume of exactly the old default moves down once
 ## (`audio/defaults` 11 marks it), a volume someone chose stays.
@@ -1537,7 +1546,11 @@ func _load_music_settings() -> void:
 		_hud.music_muted = str(cfg.get_value("audio", "music_muted", "0")) == "1"
 		_hud.sfx_volume = clampi(int(str(cfg.get_value("audio", "sfx_volume", str(SFX_DEFAULT)))), 0, 10)
 		_hud.sfx_muted = str(cfg.get_value("audio", "sfx_muted", "0")) == "1"
-	_save_setting("audio", "defaults", "11")
+		if int(str(cfg.get_value("audio", "defaults", "0"))) < 11:
+			_save_setting("audio", "defaults", "11")
+	elif not config.get("no_settings", false) and not FileAccess.file_exists(SETTINGS_PATH):
+		# A first start: the defaults are already v0.11's.
+		_save_setting("audio", "defaults", "11")
 	_music.volume = _hud.music_volume
 	_music.muted = _hud.music_muted
 	_music.apply_volume()

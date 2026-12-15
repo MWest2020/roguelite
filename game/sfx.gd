@@ -31,6 +31,10 @@ var _streams := {}
 var _ids: Array[String] = []
 var _last := {}
 var _hits_taken := -1
+## At most this many sounds start in one tick (a piercing shot through a crowd is a few sounds,
+## not a wall of them; agy's review of #78).
+const MAX_PER_TICK := 4
+var _this_tick := 0
 
 
 func setup(pack: ThemePack) -> void:
@@ -100,8 +104,20 @@ func play(key: String, kind: String) -> bool:
 	if now - int(_last.get(key, -100000)) < int(MIN_GAP_MS.get(kind, 80)):
 		return false
 	_last[key] = now
-	var a := _players[_next]
-	_next = (_next + 1) % _players.size()
+	if _this_tick >= MAX_PER_TICK:
+		return false
+	_this_tick += 1
+	# An idle voice first; only when all ten play does the oldest started one give way.
+	var a: AudioStreamPlayer = null
+	for k in _players.size():
+		var c := _players[(_next + k) % _players.size()]
+		if not c.playing:
+			a = c
+			_next = (_next + k + 1) % _players.size()
+			break
+	if a == null:
+		a = _players[_next]
+		_next = (_next + 1) % _players.size()
 	a.stream = _streams[key]
 	a.volume_db = float(LEVEL_DB.get(kind, 0.0))
 	a.play()
@@ -113,17 +129,19 @@ func play(key: String, kind: String) -> bool:
 func follow(sim: CoreSim) -> void:
 	if sim == null:
 		return
-	for ev in sim.ev_tells:
-		play(_key(int(ev[0]), "tell"), "tell")
-	for ev in sim.ev_hits:
-		play(_key(int(ev[0]), "hit"), "hit")
-	for ev in sim.ev_defeated:
-		play(_key(int(ev[1]), "death"), "death")
-	if not sim.ev_shield_blocks.is_empty():
-		play("block", "block")
+	_this_tick = 0
+	# The player's hurt and the tells first: they carry information.
 	if _hits_taken >= 0 and sim.hits_taken > _hits_taken:
 		play("player-hurt", "hurt")
 	_hits_taken = sim.hits_taken
+	for ev in sim.ev_tells:
+		play(_key(int(ev[0]), "tell"), "tell")
+	for ev in sim.ev_defeated:
+		play(_key(int(ev[1]), "death"), "death")
+	for ev in sim.ev_hits:
+		play(_key(int(ev[0]), "hit"), "hit")
+	if not sim.ev_shield_blocks.is_empty():
+		play("block", "block")
 
 
 func _key(t: int, kind: String) -> String:

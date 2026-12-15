@@ -387,6 +387,7 @@ var ev_shield_blocks: Array = []
 var ev_hits: Array = []
 const HIT_EVENTS := 8
 var _shields: Array[int] = []
+var _shield_normal := Vector2.ZERO
 ## v0.10 the rubber duck (rule "duck"): the hit it just listened away.
 var ev_duck := false
 var _duck_floor := -1
@@ -2196,7 +2197,7 @@ func _update_enemies() -> void:
 			speed_mult *= HASTE_SPEED
 		# v0.11 a shield bearer turns towards the player at its own rate, so a player who circles
 		# faster than it turns gets round its shield.
-		if enemies.has_shield(e) and dist > 0.01 and enemies.stun[e] <= 0.0:
+		if dist > 0.01 and shield_up(e):
 			_turn_face(e, to_player / dist)
 		if enemies.stun[e] > 0.0:
 			enemies.stun[e] -= DT
@@ -2249,7 +2250,9 @@ func _update_enemies() -> void:
 				if enemies.shot_cd[slot] <= 0.0:
 					# v0.10 a melee move (`reach`) waits, ready, until the player is that close.
 					# v0.10: and a gap closer (`min_reach`) waits until the player is that far away.
-					if is_move and (dist > float(shot.get("reach", 1.0e9)) or dist < float(shot.get("min_reach", 0.0))):
+					# v0.11: a summon at its `max` waits too (no tell for nothing; agy's review).
+					if is_move and (dist > float(shot.get("reach", 1.0e9)) or dist < float(shot.get("min_reach", 0.0)) \
+							or (kind == "summon" and _summon_full(shot))):
 						enemies.shot_cd[slot] = 0.0
 						continue
 					enemies.shot_cd[slot] += float(shot.get("interval", 2.0)) / fire_rate_mult
@@ -2466,6 +2469,9 @@ func _flank_dir(e: int, p: Vector2, to_player: Vector2, dist: float) -> Vector2:
 	var target := player_pos + side.normalized() * FLANK_DIST
 	var inner := Rect2(RoomLayout.INNER).grow(-r - 8.0)
 	target = target.clamp(inner.position, inner.end)
+	# A spot pushed onto a wall where the flanker already stands: straight in (agy's review).
+	if target.distance_squared_to(p) < 144.0:
+		return room.steer(p, player_pos, r)
 	if room.line_clear(p, target, r):
 		return (target - p).normalized()
 	return room.steer(p, player_pos, r)
@@ -2515,6 +2521,21 @@ func _infight(a: int, b: int) -> void:
 
 ## A summon attack: `count` enemies of type `type` appear around enemy e (never more than `max`
 ## alive of that type). Positions come from the combat stream.
+## v0.11 true when summon `at` already has its `max` alive (every type it can call).
+func _summon_full(at: Dictionary) -> bool:
+	var t := int(at.get("type", -1))
+	var types: Array = at.get("types", [])
+	if at.get("band", false) and types.is_empty():
+		types = band.get("types", [])
+	if types.is_empty() and t < 0:
+		return true
+	var alive_of := 0
+	for o in enemies.count:
+		if enemies.alive[o] != 0 and (enemies.type[o] == t if types.is_empty() else types.has(enemies.type[o])):
+			alive_of += 1
+	return alive_of >= int(at.get("max", 6))
+
+
 func _summon(e: int, at: Dictionary) -> void:
 	var t := int(at.get("type", -1))
 	# v0.3: `types` (a list of type indices) summons one of them per call (combat stream).
@@ -2592,12 +2613,17 @@ func _update_projectiles() -> void:
 			normal = _wall_sweep(i, p0)
 		# v0.11 a raised shield stops the shot like a wall (bouncing shots bounce off it); it guards
 		# whoever stands behind it too. Beams (lasers) and explosions go through.
+		# (agy's review of #78: the shield is swept like a wall, the shot stops at the shield's face,
+		# outside the bearer's hurtbox, and whoever stands in front of the shield is still hit.)
 		if not _shields.is_empty() and proj.length[i] <= 0.0:
 			var guard := _shield_block(i, p0)
 			if guard >= 0:
+				_collide(i, p0)
+				if proj.dead[i] != 0:
+					continue
 				if ev_shield_blocks.size() < HIT_EVENTS:
 					ev_shield_blocks.append([proj.pos[i], enemies.type[guard]])
-				_hit.reset(HitCtx.WALL, -1, -1, enemies.face[guard])
+				_hit.reset(HitCtx.WALL, -1, -1, _shield_normal)
 				if _hit_modules_this_tick < HIT_MODULE_CAP:
 					_hit_modules_this_tick += 1
 					for m in build.hit:
@@ -2641,27 +2667,39 @@ func _update_projectiles() -> void:
 			return
 
 
-## v0.11 the slot of a raised shield that stops projectile i on its way from p0 (checked at its
-## head and halfway), or -1. A shield covers the front arc of its bearer (shield_cos) out to
-## SHIELD_PAD beyond the hurtbox, and only stops shots coming at its front.
+## v0.11 the slot of a raised shield that stops projectile i on its way from p0 to its position,
+## or -1. The way is sampled every 8 units (like _wall_sweep; SHIELD_PAD is wider, so no shot
+## skips the shield); at the first blocked sample the projectile is put there and _shield_normal
+## points away from the bearer. A shield is the bearer's hurtbox capsule grown by SHIELD_PAD, on
+## the side it faces (the front arc of shield_cos, seen from the capsule's axis or its middle),
+## and only stops shots coming at its front.
 func _shield_block(i: int, p0: Vector2) -> int:
 	var v: Vector2 = proj.vel[i]
 	var head: Vector2 = proj.pos[i]
-	for e in _shields:
-		if enemies.alive[e] == 0:
-			continue
-		var f: Vector2 = enemies.face[e]
-		if v.dot(f) >= 0.0:
-			continue
-		var c: Vector2 = enemies.pos[e] + Vector2(0.0, (enemies.hurt_down[e] - enemies.hurt_up[e]) * 0.5)
-		var reach: float = enemies.hurt_r[e] + absf(f.y) * (enemies.hurt_up[e] + enemies.hurt_down[e]) * 0.5 + SHIELD_PAD + proj.radius[i]
-		for q in [head, (head + p0) * 0.5]:
-			var d: Vector2 = q - c
-			var dl := d.length()
-			if dl > reach:
+	var r: float = proj.radius[i]
+	var d := head - p0
+	var samples := maxi(1, ceili(d.length() / 8.0))
+	for k in range(1, samples + 1):
+		var q := p0 + d * (float(k) / samples)
+		for e in _shields:
+			if enemies.alive[e] == 0 or not shield_up(e):
 				continue
-			if dl > 0.001 and d.dot(f) / dl < enemies.shield_cos[e]:
+			var f: Vector2 = enemies.face[e]
+			if v.dot(f) >= 0.0:
 				continue
+			var pe: Vector2 = enemies.pos[e]
+			var axis := Vector2(pe.x, clampf(q.y, pe.y - enemies.hurt_up[e], pe.y + enemies.hurt_down[e]))
+			var out := q - axis
+			var dl := out.length()
+			if dl > enemies.hurt_r[e] + SHIELD_PAD + r:
+				continue
+			var mid := q - (pe + Vector2(0.0, (enemies.hurt_down[e] - enemies.hurt_up[e]) * 0.5))
+			var front := (dl > 0.001 and out.dot(f) / dl >= enemies.shield_cos[e]) \
+				or (mid.length() > 0.001 and mid.normalized().dot(f) >= enemies.shield_cos[e])
+			if not front:
+				continue
+			proj.pos[i] = q
+			_shield_normal = out / dl if dl > 0.001 else f
 			return e
 	return -1
 

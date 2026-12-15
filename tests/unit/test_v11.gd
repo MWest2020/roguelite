@@ -29,16 +29,17 @@ func _sim(attacks: Array, at: Vector2, extra := {}, floor_index := 0, god := tru
 
 func test_aimed_shot_winds_up_then_fires_along_its_locked_line() -> void:
 	var aimed := {"kind": "shot", "windup": 0.6, "interval": 1.0, "speed": 120.0, "count": 1, "shape": "card"}
-	var s := _sim([aimed], F.at(240, 0))
+	var s := _sim([aimed], F.at(140, 0))
 	var windup_tick := -1
 	var fired_tick := -1
 	var told := 0
 	var shots_in_windup := 0
+	var line_from := Vector2.ZERO
 	for t in 150:
-		# The player walks down once the line is locked (60 % of the windup gone): the shot keeps
-		# the old line.
+		# The player walks down once the line is locked (the first 40 % of the windup gone): the
+		# shot keeps the old line.
 		var move := Vector2.ZERO
-		if windup_tick >= 0 and t - windup_tick > int(0.6 * 0.6 * CoreSim.TICKS_PER_SECOND) + 2 and fired_tick < 0:
+		if s.enemies.mv_state[0] == EnemyPool.MV_WINDUP and s.enemies.mv_t[0] < s.enemies.mv_len[0] * 0.6 - CoreSim.DT:
 			move = Vector2.DOWN
 		s.step(move, -1)
 		told += s.ev_tells.size()
@@ -53,9 +54,12 @@ func test_aimed_shot_winds_up_then_fires_along_its_locked_line() -> void:
 	check(told >= 1, "the windup is a tell (ev_tells: the sound and the '!')")
 	eq(shots_in_windup, 0, "nothing flies during the windup")
 	check(fired_tick - windup_tick >= int(0.6 * CoreSim.TICKS_PER_SECOND) - 1, "the shot leaves after its 0.6 s windup (%d ticks)" % (fired_tick - windup_tick))
+	check(s.eshots.count > 0, "a shot flew")
 	if s.eshots.count > 0:
 		var v: Vector2 = s.eshots.vel[0]
+		var to_now: Vector2 = s.player_pos - s.enemies.pos[0]
 		check(absf(v.angle_to(Vector2.LEFT)) < deg_to_rad(6.0), "it flies along the locked line to where the player stood (%.1f deg off)" % rad_to_deg(absf(v.angle_to(Vector2.LEFT))))
+		check(absf(v.angle_to(to_now)) > deg_to_rad(10.0), "not at where the player walked to (%.1f deg apart): the line was locked" % rad_to_deg(absf(v.angle_to(to_now))))
 
 
 func test_ordinary_moves_run_on_floor_one_at_any_rank() -> void:
@@ -100,6 +104,56 @@ func test_shield_stops_shots_from_the_front_only() -> void:
 	var hp1: float = s2.enemies.hp[0]
 	F.run(s2, 120, Vector2.ZERO, 0)
 	check(s2.enemies.hp[0] < hp1, "shots in its back hurt (%.0f -> %.0f)" % [hp1, s2.enemies.hp[0]])
+
+
+func test_shield_holds_against_fast_and_high_shots() -> void:
+	# agy's review of #78: a horizontal shot at head height, and a fast one, are stopped too.
+	var shield := {"shield": {"arc": 120.0, "turn": 1.0}}
+	for speed in [300.0, 900.0]:
+		for dy in [-34.0, -12.0, 0.0, 12.0]:
+			var s := _sim([], F.at(200, 0), shield)
+			s.enemies.face[0] = Vector2.LEFT
+			var hp0: float = s.enemies.hp[0]
+			var target: Vector2 = s.enemies.pos[0] + Vector2(0, dy)
+			for k in 6:
+				var i := s.spawn_projectile(target + Vector2(-90 - k * 20, 0), Vector2.RIGHT, 5.0, 0, -1)
+				if i >= 0:
+					s.proj.vel[i] = Vector2.RIGHT * speed
+			F.run(s, 90)
+			eq(s.enemies.hp[0], hp0, "speed %.0f, %.0f units off the middle: the shield stops it" % [speed, dy])
+
+
+func test_bounced_shot_does_not_hurt_the_bearer() -> void:
+	var bounce := F.item("t_bounce", [F.mod("bounce", "onHit", {"count": 3})])
+	var def := COLLEAGUE.duplicate(true)
+	def["attacks"] = []
+	def["shield"] = {"arc": 140.0, "turn": 1.0}
+	var s := CoreSim.new({"seed": "BOUNCE11", "items": [bounce] as Array[ItemDef], "enemy_defs": [def], "wave_sizes": [0], "god_mode": true})
+	s._add_enemy(0, F.at(160, 0))
+	s.enemies.face[0] = Vector2.LEFT
+	var hp0: float = s.enemies.hp[0]
+	var blocks := 0
+	for t in 120:
+		s.step(Vector2.ZERO, 0)
+		blocks += s.ev_shield_blocks.size()
+	check(blocks > 0, "shots met the shield (%d)" % blocks)
+	eq(s.enemies.hp[0], hp0, "a shot that bounces off the shield never hurts its bearer")
+
+
+func test_summon_at_its_max_gives_no_tell() -> void:
+	var def_s := COLLEAGUE.duplicate(true)
+	var def_i := COLLEAGUE.duplicate(true)
+	def_i["attacks"] = []
+	def_s["attacks"] = [{"kind": "summon", "windup": 0.5, "interval": 0.8, "type": 1, "count": 1, "max": 1}]
+	var s := CoreSim.new({"seed": "SUMMAX11", "items": [] as Array[ItemDef], "enemy_defs": [def_s, def_i], "wave_sizes": [0], "god_mode": true})
+	s._add_enemy(0, F.at(200, 0))
+	s._add_enemy(1, F.at(200, 120))
+	var tells := 0
+	F.run(s, 1)
+	for t in 240:
+		s.step(Vector2.ZERO, -1)
+		tells += s.ev_tells.size()
+	eq(tells, 0, "a summoner whose newcomers are all there waits without a tell")
 
 
 func test_shield_comes_down_for_its_own_attack() -> void:
@@ -269,11 +323,12 @@ func test_fewer_colleagues_and_designed_squads() -> void:
 			normal += 1
 			var wave: Array = r.layout.waves[0]
 			biggest = maxi(biggest, wave.size())
-			var head: Array = wave.slice(0, 3).map(func(e): return int(e[0]))
+			var head: Array = wave.map(func(e): return int(e[0]))
 			for sq in squads:
-				if head.slice(0, sq.size()) == sq:
+				if head.slice(0, mini(sq.size(), head.size())) == sq.slice(0, mini(sq.size(), head.size())):
 					with_squad += 1
 					break
+		check(normal > 0, "floor %d has normal rooms with a wave" % (idx + 1))
 		check(biggest <= int(limits[idx]), "floor %d: at most %d colleagues in a room (saw %d; v0.10 had 8-20)" % [idx + 1, limits[idx], biggest])
 		check(normal == 0 or with_squad * 2 >= normal, "floor %d: the rooms are built round a squad (%d of %d)" % [idx + 1, with_squad, normal])
 	for band in cfg["floors"]:
@@ -293,7 +348,7 @@ func test_sfx_bus_and_quieter_music() -> void:
 	Engine.get_main_loop().root.add_child(fx)
 	fx.setup(pack)
 	eq(AudioServer.bus_count, buses, "the sfx player adds no bus")
-	check(fx.loaded() >= pack.enemy_defs().size() * 3, "every type's three sounds load (%d)" % fx.loaded())
+	eq(fx.loaded(), pack.enemy_defs().size() * 3 + 2, "every type's three sounds and the two shared ones load")
 	check(not fx.play("de_klant-tell", "tell"), "silent before the first input (browser rule)")
 	fx.live = true
 	check(fx.play("de_klant-tell", "tell"), "then a tell plays")

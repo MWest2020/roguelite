@@ -37,7 +37,6 @@ func test_theme_enemies_attack_only_with_a_tell() -> void:
 		var told := {}
 		for t in 1800:
 			bot.decide(s)
-			var before := s.eshots.count
 			s.step(bot.move, bot.aim)
 			for ev in s.ev_tells:
 				tells += 1
@@ -46,7 +45,12 @@ func test_theme_enemies_attack_only_with_a_tell() -> void:
 			for m in s.ev_moves:
 				if m[0] == "shot" or m[0] == "slam":
 					fired_moves += 1
-			if s.eshots.count > before and fired_moves == 0:
+			# New shots this tick (age one tick; agy's review: a count delta misses some).
+			var fresh := 0
+			for i in s.eshots.count:
+				if s.eshots.dead[i] == 0 and s.eshots.age[i] <= CoreSim.DT * 1.5:
+					fresh += 1
+			if fresh > 0 and fired_moves == 0:
 				shots_untold += 1
 			if s.exit_door >= 0:
 				s.next_room()
