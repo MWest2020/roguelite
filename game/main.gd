@@ -10,6 +10,7 @@ extends Node2D
 ## readability check of style guide §3). --show-options (with --screenshot: the options menu over the frame).
 ## --show-intro[=touch] (with --screenshot: the first screen, the explainer the game waits on).
 ## --floor=N (start on floor N), --boom (with --screenshot: a computer bursts just before the capture).
+## --hold-fire (v0.11, with --screenshot: the bot never shoots, so the colleagues' tells show).
 ## The Core works in world units; everything here is drawn on the 480x270 game grid (GameView).
 ## `config` can be set by a test before the node enters the tree instead.
 
@@ -705,6 +706,10 @@ func _physics_process(_delta: float) -> void:
 		bot.decide(sim)
 		move = bot.move
 		aim = bot.aim
+		# v0.11 --hold-fire (screenshots): the bot walks but never shoots, so the colleagues live
+		# long enough to show their tells.
+		if config.get("hold_fire", false):
+			aim = -1
 	else:
 		var touch_on: bool = _touch.active
 		var r := read_controls(scheme,
@@ -1900,6 +1905,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["endless"] = true
 		elif a == "--boom":
 			c["boom"] = true
+		elif a == "--hold-fire":
+			c["hold_fire"] = true
 		elif a.begins_with("--show-card="):
 			c["show_card"] = a.substr(12)
 		elif a.begins_with("--floor="):

@@ -722,7 +722,7 @@
    "kind": "dash",
    "windup": 0.7,
    "interval": 3.4,
-   "delay": 1.4,
+   "delay": 0.3,
    "speed": 400,
    "time": 0.38,
    "recover": 0.6,
@@ -736,17 +736,16 @@
    "windup": 0.55,
    "shape": "card",
    "interval": 4.2,
-   "delay": 2.6,
+   "delay": 1.0,
    "speed": 125,
-   "count": 1,
-   "reach": 380
+   "count": 1
   },
   "stagiair_eager": {
    "_doc": "v0.11 De Stagiair: an eager little rush from the side",
    "kind": "dash",
    "windup": 0.45,
    "interval": 2.8,
-   "delay": 1.2,
+   "delay": 0.3,
    "speed": 340,
    "time": 0.3,
    "recover": 0.5,
@@ -759,18 +758,17 @@
    "windup": 0.6,
    "shape": "card",
    "interval": 3.2,
-   "delay": 1.4,
+   "delay": 0.3,
    "speed": 115,
    "count": 3,
-   "spread": 26,
-   "reach": 420
+   "spread": 26
   },
   "postbode_run": {
    "_doc": "v0.11 De Postbode: the delivery run, a long lane across the room",
    "kind": "dash",
    "windup": 0.65,
    "interval": 5.2,
-   "delay": 3.2,
+   "delay": 1.0,
    "speed": 430,
    "time": 0.45,
    "recover": 0.5,
@@ -782,7 +780,7 @@
    "kind": "rally",
    "windup": 0.9,
    "interval": 6.0,
-   "delay": 2.0,
+   "delay": 0.3,
    "radius": 220,
    "time": 3.5,
    "recover": 0.4
@@ -793,17 +791,16 @@
    "windup": 0.55,
    "shape": "card",
    "interval": 3.6,
-   "delay": 1.6,
+   "delay": 1.0,
    "speed": 115,
-   "count": 1,
-   "reach": 420
+   "count": 1
   },
   "scrum_timebox": {
    "_doc": "v0.11 De Scrum Master: the timebox closes on whoever stands close, and its stickies fly",
    "kind": "slam",
    "windup": 0.8,
    "interval": 3.8,
-   "delay": 1.5,
+   "delay": 0.3,
    "radius": 72,
    "reach": 105,
    "shots": 8,
@@ -817,11 +814,10 @@
    "windup": 0.7,
    "shape": "card",
    "interval": 4.4,
-   "delay": 2.6,
+   "delay": 1.0,
    "speed": 100,
    "count": 3,
-   "spread": 28,
-   "reach": 360
+   "spread": 28
   },
   "dev_merge": {
    "_doc": "v0.11 De Developer: a merge conflict, two shots; the laptop comes down while he aims",
@@ -829,18 +825,17 @@
    "windup": 0.6,
    "shape": "card",
    "interval": 3.0,
-   "delay": 1.5,
+   "delay": 0.3,
    "speed": 120,
    "count": 2,
-   "spread": 16,
-   "reach": 380
+   "spread": 16
   },
   "dev_rush": {
    "_doc": "v0.11 De Developer: rushes in behind his laptop",
    "kind": "dash",
    "windup": 0.65,
    "interval": 4.6,
-   "delay": 3.0,
+   "delay": 1.0,
    "speed": 360,
    "time": 0.32,
    "recover": 0.7,
@@ -854,10 +849,9 @@
    "windup": 0.6,
    "shape": "card",
    "interval": 3.2,
-   "delay": 1.5,
+   "delay": 0.3,
    "speed": 95,
-   "count": 1,
-   "reach": 440
+   "count": 1
   },
   "printer_toner": {
    "_doc": "v0.11 De Printer: a toner burst all round when you come close",
@@ -865,7 +859,7 @@
    "windup": 0.9,
    "shape": "circle",
    "interval": 5.0,
-   "delay": 2.5,
+   "delay": 1.0,
    "speed": 75,
    "count": 10,
    "spread": 324,
@@ -877,18 +871,17 @@
    "windup": 0.7,
    "shape": "card",
    "interval": 3.6,
-   "delay": 2.0,
+   "delay": 0.3,
    "speed": 105,
    "count": 4,
-   "spread": 24,
-   "reach": 460
+   "spread": 24
   },
   "prog_refactor": {
    "_doc": "v0.11 De Programmeur: refactors whoever comes too close",
    "kind": "slam",
    "windup": 0.8,
    "interval": 4.0,
-   "delay": 2.0,
+   "delay": 1.0,
    "radius": 62,
    "reach": 90,
    "shots": 6,
@@ -901,7 +894,7 @@
    "kind": "summon",
    "windup": 0.9,
    "interval": 5.2,
-   "delay": 2.0,
+   "delay": 0.3,
    "enemy": "de_stagiair",
    "count": 1,
    "max": 2,
@@ -913,7 +906,7 @@
    "kind": "dash",
    "windup": 0.55,
    "interval": 3.6,
-   "delay": 2.2,
+   "delay": 1.0,
    "speed": 360,
    "time": 0.3,
    "recover": 0.5,
@@ -926,18 +919,17 @@
    "windup": 0.6,
    "shape": "diamond",
    "interval": 3.4,
-   "delay": 2.0,
+   "delay": 0.3,
    "speed": 100,
    "count": 2,
-   "spread": 14,
-   "reach": 440
+   "spread": 14
   },
   "jurist_injunction": {
    "_doc": "v0.11 De Jurist: an injunction on whoever stands close",
    "kind": "slam",
    "windup": 0.9,
    "interval": 4.6,
-   "delay": 2.4,
+   "delay": 1.0,
    "radius": 76,
    "reach": 110,
    "recover": 0.6
@@ -948,17 +940,16 @@
    "windup": 0.5,
    "shape": "diamond",
    "interval": 3.0,
-   "delay": 1.5,
+   "delay": 0.3,
    "speed": 110,
-   "count": 1,
-   "reach": 420
+   "count": 1
   },
   "mod_ban": {
    "_doc": "v0.11 De Moderator: the ban hammer charge, a long lane",
    "kind": "dash",
    "windup": 0.75,
    "interval": 5.0,
-   "delay": 3.0,
+   "delay": 1.0,
    "speed": 380,
    "time": 0.42,
    "recover": 0.6,
@@ -972,18 +963,17 @@
    "windup": 0.6,
    "shape": "circle",
    "interval": 3.6,
-   "delay": 2.0,
+   "delay": 0.3,
    "speed": 95,
    "count": 3,
-   "spread": 30,
-   "reach": 440
+   "spread": 30
   },
   "influencer_live": {
    "_doc": "v0.11 De Influencer: goes live - every colleague near her hurries for the camera (the priority target)",
    "kind": "rally",
    "windup": 1.0,
    "interval": 7.0,
-   "delay": 2.5,
+   "delay": 1.0,
    "radius": 240,
    "time": 3.5,
    "recover": 0.4
@@ -994,18 +984,17 @@
    "windup": 0.6,
    "shape": "card",
    "interval": 3.4,
-   "delay": 2.0,
+   "delay": 0.3,
    "speed": 95,
    "count": 3,
-   "spread": 30,
-   "reach": 420
+   "spread": 30
   },
   "boer_sow": {
    "_doc": "v0.11 De Engagementboer: sows notifications (at most three of his own; the priority target)",
    "kind": "summon",
    "windup": 0.8,
    "interval": 6.0,
-   "delay": 2.5,
+   "delay": 1.0,
    "enemy": "de_melding",
    "count": 2,
    "max": 3,
@@ -1017,7 +1006,7 @@
    "kind": "dash",
    "windup": 0.6,
    "interval": 3.8,
-   "delay": 2.0,
+   "delay": 0.3,
    "speed": 380,
    "time": 0.35,
    "recover": 0.7,
@@ -1030,7 +1019,7 @@
    "kind": "slam",
    "windup": 0.7,
    "interval": 4.2,
-   "delay": 2.6,
+   "delay": 1.0,
    "radius": 62,
    "reach": 85,
    "shots": 6,
@@ -1044,7 +1033,7 @@
    "windup": 0.9,
    "shape": "circle",
    "interval": 4.6,
-   "delay": 2.2,
+   "delay": 0.3,
    "speed": 80,
    "count": 8,
    "spread": 315
@@ -1055,10 +1044,9 @@
    "windup": 0.5,
    "shape": "circle",
    "interval": 2.9,
-   "delay": 1.2,
+   "delay": 1.0,
    "speed": 150,
-   "count": 1,
-   "reach": 460
+   "count": 1
   },
   "megaphone_aimed": {
    "_doc": "v0.11 De Marketeer: three shouts in a fan, aimed",
@@ -1066,18 +1054,17 @@
    "windup": 0.65,
    "shape": "circle",
    "interval": 3.8,
-   "delay": 2.0,
+   "delay": 0.3,
    "speed": 90,
    "count": 3,
-   "spread": 36,
-   "reach": 420
+   "spread": 36
   },
   "campaign": {
    "_doc": "v0.11 De Marketeer: launches a campaign - everyone near him hurries",
    "kind": "rally",
    "windup": 0.9,
    "interval": 7.0,
-   "delay": 3.0,
+   "delay": 1.0,
    "radius": 200,
    "time": 3.0,
    "recover": 0.4
@@ -1087,7 +1074,7 @@
    "kind": "dash",
    "windup": 0.4,
    "interval": 2.4,
-   "delay": 1.0,
+   "delay": 0.3,
    "speed": 360,
    "time": 0.25,
    "recover": 0.4,
@@ -1100,17 +1087,16 @@
    "windup": 0.6,
    "shape": "diamond",
    "interval": 3.6,
-   "delay": 2.2,
+   "delay": 0.3,
    "speed": 115,
-   "count": 1,
-   "reach": 420
+   "count": 1
   },
   "consult_billable": {
    "_doc": "v0.11 De Consultant: the billable hour, a blast and a ring of invoices",
    "kind": "slam",
    "windup": 0.8,
    "interval": 4.4,
-   "delay": 2.6,
+   "delay": 1.0,
    "radius": 70,
    "reach": 100,
    "shots": 6,
@@ -1123,7 +1109,7 @@
    "kind": "dash",
    "windup": 0.6,
    "interval": 4.2,
-   "delay": 2.0,
+   "delay": 0.3,
    "speed": 400,
    "time": 0.3,
    "count": 2,
@@ -1138,17 +1124,16 @@
    "windup": 0.5,
    "shape": "diamond",
    "interval": 3.6,
-   "delay": 2.4,
+   "delay": 1.0,
    "speed": 120,
-   "count": 1,
-   "reach": 380
+   "count": 1
   },
   "plumber_wrench": {
    "_doc": "v0.11 De Loodgieter: the wrench comes down on whoever stands close",
    "kind": "slam",
    "windup": 0.75,
    "interval": 3.0,
-   "delay": 1.2,
+   "delay": 0.3,
    "radius": 70,
    "reach": 95,
    "recover": 0.6
@@ -1159,10 +1144,9 @@
    "windup": 0.7,
    "shape": "diamond",
    "interval": 4.0,
-   "delay": 2.4,
+   "delay": 1.0,
    "speed": 120,
-   "count": 1,
-   "reach": 400
+   "count": 1
   },
   "spore_ring": {
    "_doc": "v0.11 De Zwam: a slow ring of dry spores",
@@ -1170,7 +1154,7 @@
    "windup": 1.0,
    "shape": "circle",
    "interval": 5.0,
-   "delay": 3.0,
+   "delay": 1.0,
    "speed": 65,
    "count": 6,
    "spread": 300
@@ -1192,8 +1176,8 @@
    ],
    "frames": 4,
    "hurtbox": {
-    "radius": 20,
-    "up": 34,
+    "radius": 22,
+    "up": 40,
     "down": 16
    },
    "rivals": [
@@ -1219,8 +1203,8 @@
    ],
    "frames": 4,
    "hurtbox": {
-    "radius": 18,
-    "up": 30,
+    "radius": 20,
+    "up": 35,
     "down": 16
    },
    "rivals": [
@@ -1248,8 +1232,8 @@
    ],
    "frames": 4,
    "hurtbox": {
-    "radius": 20,
-    "up": 36,
+    "radius": 22,
+    "up": 42,
     "down": 16
    },
    "rivals": [
@@ -1278,8 +1262,8 @@
    ],
    "frames": 4,
    "hurtbox": {
-    "radius": 20,
-    "up": 34,
+    "radius": 22,
+    "up": 40,
     "down": 16
    },
    "rivals": [
@@ -1307,8 +1291,8 @@
    ],
    "frames": 4,
    "hurtbox": {
-    "radius": 20,
-    "up": 24,
+    "radius": 22,
+    "up": 28,
     "down": 16
    },
    "xp": 2,
@@ -1338,8 +1322,8 @@
    ],
    "frames": 4,
    "hurtbox": {
-    "radius": 19,
-    "up": 34,
+    "radius": 21,
+    "up": 40,
     "down": 16
    },
    "xp": 1,
@@ -1367,8 +1351,8 @@
    ],
    "frames": 4,
    "hurtbox": {
-    "radius": 19,
-    "up": 34,
+    "radius": 21,
+    "up": 40,
     "down": 16
    },
    "xp": 2,
@@ -1399,8 +1383,8 @@
    ],
    "frames": 4,
    "hurtbox": {
-    "radius": 20,
-    "up": 35,
+    "radius": 22,
+    "up": 41,
     "down": 16
    },
    "xp": 2,
@@ -1432,8 +1416,8 @@
    ],
    "frames": 4,
    "hurtbox": {
-    "radius": 13,
-    "up": 14,
+    "radius": 14,
+    "up": 16,
     "down": 10
    },
    "xp": 1,
@@ -1461,8 +1445,8 @@
    ],
    "frames": 4,
    "hurtbox": {
-    "radius": 19,
-    "up": 34,
+    "radius": 21,
+    "up": 40,
     "down": 16
    },
    "xp": 1,
@@ -1498,8 +1482,8 @@
    ],
    "frames": 4,
    "hurtbox": {
-    "radius": 19,
-    "up": 35,
+    "radius": 21,
+    "up": 41,
     "down": 16
    },
    "xp": 2,
@@ -1529,8 +1513,8 @@
    ],
    "frames": 4,
    "hurtbox": {
-    "radius": 19,
-    "up": 34,
+    "radius": 21,
+    "up": 40,
     "down": 16
    },
    "xp": 2,
@@ -1564,8 +1548,8 @@
    ],
    "frames": 4,
    "hurtbox": {
-    "radius": 19,
-    "up": 34,
+    "radius": 21,
+    "up": 40,
     "down": 16
    },
    "xp": 2,
@@ -1594,8 +1578,8 @@
    ],
    "frames": 4,
    "hurtbox": {
-    "radius": 19,
-    "up": 34,
+    "radius": 21,
+    "up": 40,
     "down": 16
    },
    "xp": 2,
@@ -1625,8 +1609,8 @@
    ],
    "frames": 4,
    "hurtbox": {
-    "radius": 18,
-    "up": 34,
+    "radius": 20,
+    "up": 40,
     "down": 16
    },
    "xp": 1,
@@ -1655,8 +1639,8 @@
    ],
    "frames": 4,
    "hurtbox": {
-    "radius": 20,
-    "up": 34,
+    "radius": 22,
+    "up": 40,
     "down": 16
    },
    "xp": 2,
@@ -1686,8 +1670,8 @@
    ],
    "frames": 4,
    "hurtbox": {
-    "radius": 20,
-    "up": 35,
+    "radius": 22,
+    "up": 41,
     "down": 16
    },
    "xp": 2,
@@ -2094,8 +2078,8 @@
    ],
    "frames": 4,
    "hurtbox": {
-    "radius": 19,
-    "up": 34,
+    "radius": 21,
+    "up": 40,
     "down": 16
    },
    "xp": 2,
@@ -2123,8 +2107,8 @@
    ],
    "frames": 4,
    "hurtbox": {
-    "radius": 18,
-    "up": 34,
+    "radius": 20,
+    "up": 40,
     "down": 16
    },
    "xp": 1,
@@ -2155,8 +2139,8 @@
    ],
    "frames": 4,
    "hurtbox": {
-    "radius": 18,
-    "up": 32,
+    "radius": 20,
+    "up": 37,
     "down": 14
    },
    "xp": 2,
@@ -2199,5 +2183,5 @@
   }
  ],
  "_doc_v10": "v0.10 (Mark's mail of 14 Dec 2026: 'bosse more difficult please, mele attack paterns, bouncing, dashes.... visueal ques to avoid'; 'Floor 4 social media/ influences should not have the manager bosses ... can't be giant printer'): attack kinds dash, slam and bounce are the bosses' moves (CoreSim.MOVE_KINDS: a windup the game draws as a telegraph, then the move; fields windup, speed, time, count, radius, reach, min_reach, shots, shot_speed, recover, dazed, from_floor). Only the floor's own boss runs them and only from floor `from_floor` (2: floor 1 stays as it was). Floor 4 (Marketing & Socials) gets its own colleagues and boss: De Engagementboer, De Merkambassadeur (a 'protester' the company pays), De Ringlamp and the boss De Chief Purpose Officer, whose rainbow phase ends on 1 July (game only: `phase_sprite` {below, sprite} swaps the sprite under that share of the hit points). They stand after De Zwam so every older type index (and the seed goldens) stays.",
- "_doc_v11": "v0.11 (Mark's mail of 15 Dec 2026: 'we missen het tactisch element ... Wij hebben brainless shooting'; 'minder enemies, meer eigen moves per enemy en geluidseffecten per enemy'): every ordinary colleague has two or three moves of its own, each with a tell (a windup in which it stands still, blinks red, shows a '!' and the telegraph, and its type's tell sound). Attack kinds for colleagues: dash, slam (as the bosses' since v0.10, now at any rank for a non-boss type), shot or summon with a `windup` (an aimed shot: its lines show, it follows you for the first 40 % of the windup, then fires along the fixed line; a summon shows its circle), and rally (`radius`, `time`: every other colleague within reach hurries, CoreSim.HASTE_SPEED and HASTE_FIRE; the priority target). `behaviour` flank: walks round to the side you are not facing, then closes in. `shield` {arc degrees, turn degrees per second}: a raised shield stops your shots from the front (and guards whoever stands behind it); it comes down while its bearer winds up, attacks and recovers, and it turns only so fast, so you flank it, bait its attack or use what goes round or through (explosions, beams, bounces). Design and numbers: docs/explanation/v0.11-plan.md, docs/reference/tuning.md (v0.11)."
+ "_doc_v11": "v0.11 (Mark's mail of 15 Dec 2026: 'we missen het tactisch element ... Wij hebben brainless shooting'; 'minder enemies, meer eigen moves per enemy en geluidseffecten per enemy'): every ordinary colleague has two or three moves of its own, each with a tell (a windup in which it stands still, blinks red, shows a '!' and the telegraph, and its type's tell sound). Attack kinds for colleagues: dash, slam (as the bosses' since v0.10, now at any rank for a non-boss type), shot or summon with a `windup` (an aimed shot: its lines show, it follows you for the first 40 % of the windup, then fires along the fixed line; a summon shows its circle), and rally (`radius`, `time`: every other colleague within reach hurries, CoreSim.HASTE_SPEED and HASTE_FIRE; the priority target). `behaviour` flank: walks round to the side you are not facing, then closes in. `shield` {arc degrees, turn degrees per second}: a raised shield stops your shots from the front (and guards whoever stands behind it); it comes down while its bearer winds up, attacks and recovers, and it turns only so fast, so you flank it, bait its attack or use what goes round or through (explosions, beams, bounces). Design and numbers: docs/explanation/v0.11-plan.md, docs/reference/tuning.md (v0.11). v0.11 sprites (art/clean-v11): the colleagues are drawn about 17 % taller, so their hurtboxes reach 17 % higher (`up`) and 10 % wider. The colleagues' first moves come soon after you walk in (delay 0.3 s for the first attack, 1.0 s for the second, on top of 0.5-1.5 times the interval): the room acts within a few seconds."
 }

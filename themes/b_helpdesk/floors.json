@@ -434,8 +434,7 @@
        "de_ambassadeur",
        "de_ambassadeur",
        "de_ambassadeur",
-       "de_ambassadeur",
-       "de_ambassadeur"
+       "de_influencer"
       ],
       "hp": 1.4
      },
@@ -707,7 +706,6 @@
        "de_consultant",
        "de_consultant",
        "de_consultant",
-       "de_consultant",
        "de_consultant"
       ],
       "hp": 1.5
@@ -840,8 +838,6 @@
      {
       "name": "ELITE_CONSULTANTS",
       "types": [
-       "de_consultant",
-       "de_consultant",
        "de_consultant",
        "de_consultant",
        "de_consultant",
@@ -1095,8 +1091,6 @@
      {
       "name": "ELITE_CONSULTANTS",
       "types": [
-       "de_consultant",
-       "de_consultant",
        "de_consultant",
        "de_consultant",
        "de_consultant",
@@ -1840,5 +1834,5 @@
  "_doc_v07": "v0.7 (Mark's playtest of v0.6: 'Floors moeten meer leven'): extra_notes gains a poster per floor (POSTER_<BAND>_n); Marketing & Socials hangs the half-repainted rainbow logo (NOTE_RAINBOW_n); a band's `events` give a normal room on its first visit, with `chance`, one event from `list` (CoreSim.room_event: speed, wave, alarm, budget; its card is EVENT_<ID>_NAME and _SUB). The Helpdesk has none: floor 1 stays as it was.",
  "_doc_v09": "v0.9 (Mark's playtest, 14 Dec 2026, #61: 'Moet nog moeilijker, kamers vaak minder enemies, meer champignons die enemies spawnen vanaf floor 4'): a band's `spawners` {chance, count [min, max], keep, type} turn that share of its ordinary normal rooms into thinner rooms (the wave keeps `keep` of its colleagues) with `count` spawners (De Zwam) that call the floor's colleagues until they are freed (FloorMap._draw_spawners). From floor 4 (Marketing) on; floors 1-3 have none and generate as before.",
  "_doc_v10": "v0.10 (Mark's mail of 14 Dec 2026: 'Floor 4 social media/ influences should not have the manager bosses ... Same for boss of this floor. can't be giant printer'): Marketing & Socials draws only its own social-media colleagues (De Influencer, De Engagementboer, De Merkambassadeur, De Ringlamp, De Marketeer, De Melding, De Moderator), no managers in its champion rooms (ELITE_MANAGERS out; ELITE_PROTEST, the paid protest, and ELITE_COLLAB in), and one boss: De Chief Purpose Officer. The satire aims at the company's performative virtue, never at people or identities (docs/explanation/humour-bible.md, C 11-14).",
- "_doc_v11": "v0.11 (Mark's mail of 15 Dec 2026: 'minder enemies ... je moet binnen 1 seconde de kamer analyseren en een plan formuleren'): fewer colleagues per room (scale: wave_base -8, wave 0.5 per floor, wave_cap 9, cycle_wave 2: four on floor 1, seven or eight by floor 8, where v0.10 had eight to twenty) and elite swarms of ordinary colleagues cut to six. Per band `squads`: designed compositions, one drawn per normal room (layout stream) as the core of its wave, the rest of the wave drawn from `types` as before. A squad pairs colleagues whose moves play off each other: a shield bearer in front of a shooter, a rally or a summoner behind chargers (the priority target), two chargers to bait into the furniture. docs/explanation/v0.11-plan.md."
+ "_doc_v11": "v0.11 (Mark's mail of 15 Dec 2026: 'minder enemies ... je moet binnen 1 seconde de kamer analyseren en een plan formuleren'): fewer colleagues per room (scale: wave_base -8, wave 0.5 per floor, wave_cap 9, cycle_wave 2: four on floor 1, seven or eight by floor 8, where v0.10 had eight to twenty) and elite swarms of ordinary colleagues cut to six. Per band `squads`: designed compositions, one drawn per normal room (layout stream) as the core of its wave, the rest of the wave drawn from `types` as before. A squad pairs colleagues whose moves play off each other: a shield bearer in front of a shooter, a rally or a summoner behind chargers (the priority target), two chargers to bait into the furniture. docs/explanation/v0.11-plan.md. Elite groups of shield bearers are four (a shield wall to walk round), and the paid protest brings a livestreamer (De Influencer's rally: the priority target)."
 }

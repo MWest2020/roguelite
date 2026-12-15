@@ -168,9 +168,13 @@ func add(def: Dictionary, type_index: int, p: Vector2, shot_phase: float) -> int
 	hurt_down[e] = clampf(float(hb.get("down", 0.0)), 0.0, MAX_HURT_REACH)
 	speed[e] = float(def.get("speed", 40.0))
 	var attacks = def.get("attacks", [])
+	# v0.11: a colleague's told move (a `windup`) comes within one interval of `delay` (0-1 times
+	# the interval, not 0.5-1.5), so a room starts acting soon after you walk in.
+	var boss: bool = def.get("boss", false)
 	for a in ATTACKS:
 		var at: Dictionary = attacks[a] if attacks is Array and a < attacks.size() and attacks[a] is Dictionary else {}
-		shot_cd[a * MAX + e] = float(at.get("interval", 2.0)) * (0.5 + shot_phase) + float(at.get("delay", 0.0))
+		var phase := shot_phase + (0.0 if not boss and at.has("windup") else 0.5)
+		shot_cd[a * MAX + e] = float(at.get("interval", 2.0)) * phase + float(at.get("delay", 0.0))
 	stun[e] = 0.0
 	alive[e] = 1
 	rank[e] = 0

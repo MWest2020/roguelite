@@ -309,16 +309,16 @@ func _telegraphs() -> void:
 					var ring := float(at.get("spread", 0.0)) >= 300.0
 					var length := 54.0 if ring else 150.0
 					var ca := red
-					ca.a = 0.4
+					ca.a = 0.6
 					var cs := red
-					cs.a = 0.9
+					cs.a = 0.95
 					for k in n:
 						var ang := dir.angle() if n == 1 else dir.angle() + (k / float(n - 1) - 0.5) * spread
 						var d := Vector2.RIGHT.rotated(ang)
 						var from := c0 + d * 8.0
 						var end := GameView.to_screen(p + d * length)
 						_dashed(from, end, ca, 1.0)
-						draw_line(from, from.lerp(end, fill), cs, 1.0)
+						draw_line(from, from.lerp(end, fill), cs, 2.0)
 				"summon":
 					# v0.11 a summon: a dashed circle on the floor where the newcomer appears.
 					var cr := red

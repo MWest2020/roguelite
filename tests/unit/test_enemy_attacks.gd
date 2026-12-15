@@ -1,19 +1,19 @@
 extends TestCase
-## Enemy attacks are data (Mark's mail of 4 Dec 2026): the theme's enemies do not shoot for now
-## (every `attacks` list is empty), and the code path stays ready: an enemy type given one of the
-## theme's designed attacks fires it.
+## Enemy attacks are data (Mark's mail of 4 Dec 2026). Since v0.11 every colleague has moves of its
+## own, each with a tell (test_v11); the code path for a plain shot stays: an enemy type given one
+## of the theme's designed attacks fires it.
 
 const F := preload("res://tests/lib/fixtures.gd")
 const GAME := preload("res://game/main.gd")
 
 
-func test_theme_enemies_do_not_shoot() -> void:
+func test_theme_enemies_attack_only_with_a_tell() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	var floors: Array = pack.floor_config()["floors"]
 	eq(pack.errors.size(), 0, "theme data (floors.json too) has no errors: %s" % str(pack.errors))
-	# v0.3: the first floor's enemies still do not shoot (Mark, 4 Dec 2026: "in het begin");
-	# the deeper floors' new types (the printer, the influencer, the consultant) have designed
-	# attacks of their own, and every boss attacks.
+	# v0.3: every boss attacks. v0.11 (Mark, 15 Dec 2026: "minder enemies, meer eigen moves per
+	# enemy"; it replaces "in het begin" of 4 Dec): the first floor's colleagues attack too, but
+	# never without a tell: every attack of theirs is a move with a windup the game telegraphs.
 	var first: Array = floors[0]["types"]
 	var defs: Array = []
 	for k in pack.enemy_defs().size():
@@ -23,21 +23,35 @@ func test_theme_enemies_do_not_shoot() -> void:
 			continue
 		check(not def.has("shot"), "enemy %s has no old-style shot" % def.get("id"))
 		if k in first:
-			eq(def.get("attacks", null), [], "first-floor enemy %s has no attacks" % def.get("id"))
+			check(not def.get("attacks", []).is_empty(), "first-floor enemy %s has moves" % def.get("id"))
+			for a in def.get("attacks", []):
+				check(CoreSim.is_move_attack(a) and float(a.get("windup", 0.0)) >= 0.4, "%s: every attack has a tell of at least 0.4 s" % def.get("id"))
 			defs.append(def)
 	check(not defs.is_empty(), "the first floor has enemy types")
 	for code in ["ATTACK01", "ATTACK02"]:
 		var s := CoreSim.new({"seed": code, "items": [] as Array[ItemDef], "enemy_defs": defs,
 			"wave_sizes": GAME.WAVES, "god_mode": true, "room_templates": pack.room_templates})
 		var bot := SimBot.new()
-		var most := 0
+		var tells := 0
+		var shots_untold := 0
+		var told := {}
 		for t in 1800:
 			bot.decide(s)
+			var before := s.eshots.count
 			s.step(bot.move, bot.aim)
-			most = maxi(most, s.eshots.count)
+			for ev in s.ev_tells:
+				tells += 1
+			# A shot only ever leaves at the end of a windup (ev_moves "shot"), never on its own.
+			var fired_moves := 0
+			for m in s.ev_moves:
+				if m[0] == "shot" or m[0] == "slam":
+					fired_moves += 1
+			if s.eshots.count > before and fired_moves == 0:
+				shots_untold += 1
 			if s.exit_door >= 0:
 				s.next_room()
-		eq(most, 0, "seed %s: no enemy shot in 30 s" % code)
+		check(tells > 0, "seed %s: the colleagues tell their moves (%d tells in 30 s)" % [code, tells])
+		eq(shots_untold, 0, "seed %s: no enemy shot without a windup" % code)
 
 
 func test_designed_attack_still_fires() -> void:
