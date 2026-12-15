@@ -1,0 +1,14 @@
+# Provenance of the v0.12 room kit and computers (AGENTS.md: every asset records its provenance).
+drawn_by: "code (art/props-v12/build.py), Claude sub-agent of the coding session, 2026-12-15"
+model: none
+reference_images: none
+sources:
+  - "theme.json palette only; drawn from rectangles, ellipses and lines, no source images"
+concept: "Mark's mail of 15 Dec 2026 on v0.11: 'larger obstacles, fewer, more quality. A computer you can blow up shouldn't be a small, almost indistinguishable thing. It should be outlines.' Hazard stripes and a glowing screen are general conventions for 'this one is dangerous'; no other game's furniture, sprites or palette used."
+outputs:
+  - "room/workstation.png, workstation-back.png, meeting-table.png, copier-station.png, planter.png: the room-template furniture (rooms.json)"
+  - "room/desk.png, desk-b.png, desk-back.png, copier.png, printer.png, cabinet.png, cooler.png, plant.png, plant-small.png: the wall furniture at its old footprint, redrawn"
+  - "props/screen.png, crt.png, tower.png, screen-sus.png, screen-hidden.png and their -hit1/-hit2 damage stages; props/screen-broken.png, crt-broken.png, tower-broken.png (the wrecks)"
+  - "docs/images/v0.12/props-before-after.png"
+removed: "room/boxes.png, room/chair.png, room/papers.png (floor clutter)"
+approved_by: "nobody yet (Mark sees it with v0.12)"

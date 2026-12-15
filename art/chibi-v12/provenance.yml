@@ -1,0 +1,17 @@
+# Provenance of the v0.12 chibi pass (AGENTS.md: every asset records its provenance).
+drawn_by: "code (art/chibi-v12/build.py), Claude sub-agent of the coding session, 2026-12-15"
+model: none
+reference_images: none
+sources:
+  - "themes/b_helpdesk/characters/*.png and wear/*.png at git 2d10cbc (v0.11): our own sprites, heads scaled 1.4x at the neck and re-outlined"
+concept: "Mark's mail of 15 Dec 2026 on v0.11: 'even a bit bigger heads, computers similar'. Chibi proportions are a general convention; no other game's sprites, proportions sheet or palette used."
+outputs:
+  - "characters/speler.png, speler-snel.png, speler-zwaar.png: head 1.4x"
+  - "characters/de-*.png (18 humanoid colleagues) and their -c1/-c2/-c3 variants: head 1.4x, the variant pixels in the head box move with the head"
+  - "characters/de-printer.png, boss-printer.png (+ variants): whole box 1.22x, re-outlined"
+  - "characters/boss-{ambitie,ceo,cfo,cto,hr,kater,klant,manager,purpose,purpose-grijs}.png (+ -c3): head 1.4x"
+  - "characters/npc-{collega,concierge,kantine}.png and npc-kantine-e1..e3: head 1.4x"
+  - "wear/*.png: speler's head transform, so the overlays stay on the head"
+  - "docs/images/v0.12/chibi-before-after.png"
+skipped: "de-melding, de-zwam, the elder Greats, boss-cthulhu, the familiars (duck, fan, snort, snorkast): no human head"
+approved_by: "nobody yet (Mark sees it with v0.12)"

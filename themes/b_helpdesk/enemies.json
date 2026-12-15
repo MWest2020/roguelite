@@ -1327,7 +1327,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 22,
-    "up": 40,
+    "up": 52,
     "down": 16
    },
    "rivals": [
@@ -1354,7 +1354,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 20,
-    "up": 35,
+    "up": 47,
     "down": 16
    },
    "rivals": [
@@ -1383,7 +1383,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 22,
-    "up": 42,
+    "up": 58,
     "down": 16
    },
    "rivals": [
@@ -1413,7 +1413,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 22,
-    "up": 40,
+    "up": 58,
     "down": 16
    },
    "rivals": [
@@ -1442,7 +1442,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 22,
-    "up": 28,
+    "up": 44,
     "down": 16
    },
    "xp": 2,
@@ -1473,7 +1473,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 21,
-    "up": 40,
+    "up": 54,
     "down": 16
    },
    "xp": 1,
@@ -1502,7 +1502,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 21,
-    "up": 40,
+    "up": 52,
     "down": 16
    },
    "xp": 2,
@@ -1534,7 +1534,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 22,
-    "up": 41,
+    "up": 57,
     "down": 16
    },
    "xp": 2,
@@ -1596,7 +1596,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 21,
-    "up": 40,
+    "up": 56,
     "down": 16
    },
    "xp": 1,
@@ -1633,7 +1633,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 21,
-    "up": 41,
+    "up": 55,
     "down": 16
    },
    "xp": 2,
@@ -1664,7 +1664,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 21,
-    "up": 40,
+    "up": 52,
     "down": 16
    },
    "xp": 2,
@@ -1699,7 +1699,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 21,
-    "up": 40,
+    "up": 56,
     "down": 16
    },
    "xp": 2,
@@ -1729,7 +1729,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 21,
-    "up": 40,
+    "up": 56,
     "down": 16
    },
    "xp": 2,
@@ -1760,7 +1760,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 20,
-    "up": 40,
+    "up": 52,
     "down": 16
    },
    "xp": 1,
@@ -1790,7 +1790,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 22,
-    "up": 40,
+    "up": 54,
     "down": 16
    },
    "xp": 2,
@@ -1821,7 +1821,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 22,
-    "up": 41,
+    "up": 59,
     "down": 16
    },
    "xp": 2,
@@ -1845,7 +1845,7 @@
    "radius": 18,
    "hurtbox": {
     "radius": 30,
-    "up": 56,
+    "up": 74,
     "down": 18
    },
    "contactDamage": 1,
@@ -1924,7 +1924,7 @@
    "radius": 18,
    "hurtbox": {
     "radius": 28,
-    "up": 54,
+    "up": 70,
     "down": 18
    },
    "contactDamage": 1,
@@ -2004,7 +2004,7 @@
    "radius": 18,
    "hurtbox": {
     "radius": 30,
-    "up": 56,
+    "up": 76,
     "down": 18
    },
    "contactDamage": 1,
@@ -2086,7 +2086,7 @@
    "radius": 18,
    "hurtbox": {
     "radius": 28,
-    "up": 56,
+    "up": 74,
     "down": 18
    },
    "contactDamage": 1,
@@ -2169,7 +2169,7 @@
    "radius": 18,
    "hurtbox": {
     "radius": 30,
-    "up": 56,
+    "up": 76,
     "down": 18
    },
    "contactDamage": 1,
@@ -2250,7 +2250,7 @@
    "radius": 18,
    "hurtbox": {
     "radius": 36,
-    "up": 62,
+    "up": 92,
     "down": 18
    },
    "contactDamage": 1,
@@ -2333,7 +2333,7 @@
    "radius": 18,
    "hurtbox": {
     "radius": 30,
-    "up": 58,
+    "up": 78,
     "down": 18
    },
    "contactDamage": 1,
@@ -2415,7 +2415,7 @@
    "radius": 18,
    "hurtbox": {
     "radius": 30,
-    "up": 56,
+    "up": 74,
     "down": 18
    },
    "contactDamage": 1,
@@ -2494,7 +2494,7 @@
    "radius": 18,
    "hurtbox": {
     "radius": 30,
-    "up": 56,
+    "up": 70,
     "down": 18
    },
    "contactDamage": 1,
@@ -2934,7 +2934,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 21,
-    "up": 40,
+    "up": 50,
     "down": 16
    },
    "xp": 2,
@@ -2963,7 +2963,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 20,
-    "up": 40,
+    "up": 54,
     "down": 16
    },
    "xp": 1,
@@ -2995,7 +2995,7 @@
    "frames": 4,
    "hurtbox": {
     "radius": 20,
-    "up": 37,
+    "up": 53,
     "down": 14
    },
    "xp": 2,
@@ -3016,7 +3016,7 @@
    "radius": 18,
    "hurtbox": {
     "radius": 30,
-    "up": 58,
+    "up": 80,
     "down": 18
    },
    "contactDamage": 1,

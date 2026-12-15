@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://v1rsndwlc43k"
-path="res://.godot/imported/chair.png-5cd698c5de92d9435697309eb54cdf55.ctex"
+uid="uid://djq5c52cyga37"
+path="res://.godot/imported/screen-hit1.png-3fd98a7b766a38bc519ea2fb4d0aa297.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://themes/b_helpdesk/room/chair.png"
-dest_files=["res://.godot/imported/chair.png-5cd698c5de92d9435697309eb54cdf55.ctex"]
+source_file="res://themes/b_helpdesk/props/screen-hit1.png"
+dest_files=["res://.godot/imported/screen-hit1.png-3fd98a7b766a38bc519ea2fb4d0aa297.ctex"]
 
 [params]
 

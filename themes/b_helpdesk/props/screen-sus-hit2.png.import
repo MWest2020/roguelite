@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dgqqi08o50fua"
-path="res://.godot/imported/boxes.png-7d15c4ce3933754dcddfd8173511eba6.ctex"
+uid="uid://vr3nwphdc33y"
+path="res://.godot/imported/screen-sus-hit2.png-915766daa0e17d9a48ce187569054b03.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://themes/b_helpdesk/room/boxes.png"
-dest_files=["res://.godot/imported/boxes.png-7d15c4ce3933754dcddfd8173511eba6.ctex"]
+source_file="res://themes/b_helpdesk/props/screen-sus-hit2.png"
+dest_files=["res://.godot/imported/screen-sus-hit2.png-915766daa0e17d9a48ce187569054b03.ctex"]
 
 [params]
 

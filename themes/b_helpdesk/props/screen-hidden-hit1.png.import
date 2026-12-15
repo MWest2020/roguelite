@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://0w0vv5kebc8h"
-path="res://.godot/imported/papers.png-6cc63983524e9efb9c5a484fe3ec0d91.ctex"
+uid="uid://mdnevkrpgeoh"
+path="res://.godot/imported/screen-hidden-hit1.png-da4b0e1713d7cf6c2c7544412fd46d11.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://themes/b_helpdesk/room/papers.png"
-dest_files=["res://.godot/imported/papers.png-6cc63983524e9efb9c5a484fe3ec0d91.ctex"]
+source_file="res://themes/b_helpdesk/props/screen-hidden-hit1.png"
+dest_files=["res://.godot/imported/screen-hidden-hit1.png-da4b0e1713d7cf6c2c7544412fd46d11.ctex"]
 
 [params]
 

@@ -127,3 +127,21 @@ func test_enemy_walks_around_a_desk() -> void:
 			reached = true
 			break
 	check(reached, "an enemy below a wide desk reaches the player above it (at %s)" % sim.enemies.pos[e])
+
+
+## v0.12 (Mark, 15 Dec 2026: "A computer you can blow up shouldn't be a small, almost
+## indistinguishable thing"): every breakable computer kind is large (at least 36 game pixels
+## wide, a 72-unit footprint) and has its two damaged looks for the hit reaction.
+func test_breakable_computers_are_large_with_damage_stages() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	var props: Dictionary = pack.meta.get("props", {})
+	check(RoomLayout.SCREEN_SIZE.x >= 72, "a computer's footprint is at least 72 units wide")
+	var kinds: Array = pack.floor_config({}).get("computer_sprites", [])
+	check(not kinds.is_empty(), "the theme names its computer kinds")
+	for k in kinds + ["sus_hidden"]:
+		var tex := pack.texture(str(props.get(k, "")))
+		if not check(tex != null, "computer %s has a sprite" % k):
+			continue
+		check(tex.get_width() >= 36, "computer %s is large (%d px wide)" % [k, tex.get_width()])
+		for stage in ["_hit1", "_hit2"]:
+			check(props.has(k + stage) and pack.texture(str(props[k + stage])) != null, "computer %s has its %s look" % [k, stage])
