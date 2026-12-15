@@ -509,7 +509,7 @@
    "_doc": "v0.9 De Zwam (the spawner, #61): calls one colleague of the floor (the band's types) every few seconds, at most five of them alive, at 70 % of their hit points; summoned colleagues give no xp and no money",
    "kind": "summon",
    "band": true,
-   "interval": 2.72,
+   "interval": 2.45,
    "delay": 1.6,
    "count": 1,
    "max": 5,
@@ -817,7 +817,7 @@
    "_doc": "v0.11 De Klant: storms the counter in a straight line (sidestep it; a wall dazes him)",
    "kind": "dash",
    "windup": 0.59,
-   "interval": 2.72,
+   "interval": 2.45,
    "delay": 0.3,
    "speed": 400,
    "time": 0.38,
@@ -833,7 +833,7 @@
    "kind": "shot",
    "windup": 0.47,
    "shape": "card",
-   "interval": 3.36,
+   "interval": 3.02,
    "delay": 1.0,
    "speed": 138,
    "count": 1,
@@ -843,7 +843,7 @@
    "_doc": "v0.11 De Stagiair: an eager little rush from the side",
    "kind": "dash",
    "windup": 0.4,
-   "interval": 2.24,
+   "interval": 2.02,
    "delay": 0.3,
    "speed": 340,
    "time": 0.3,
@@ -858,7 +858,7 @@
    "kind": "shot",
    "windup": 0.51,
    "shape": "card",
-   "interval": 2.56,
+   "interval": 2.3,
    "delay": 0.3,
    "speed": 127,
    "count": 3,
@@ -869,7 +869,7 @@
    "_doc": "v0.11 De Postbode: the delivery run, a long lane across the room",
    "kind": "dash",
    "windup": 0.55,
-   "interval": 4.16,
+   "interval": 3.74,
    "delay": 1.0,
    "speed": 430,
    "time": 0.45,
@@ -883,7 +883,7 @@
    "_doc": "v0.11 De Projectmanager: 'deadline is vrijdag' - everyone near him hurries (the priority target)",
    "kind": "rally",
    "windup": 0.77,
-   "interval": 4.8,
+   "interval": 4.32,
    "delay": 0.3,
    "radius": 220,
    "time": 3.5,
@@ -895,7 +895,7 @@
    "kind": "shot",
    "windup": 0.47,
    "shape": "card",
-   "interval": 2.88,
+   "interval": 2.59,
    "delay": 1.0,
    "speed": 127,
    "count": 1,
@@ -905,7 +905,7 @@
    "_doc": "v0.11 De Scrum Master: the timebox closes on whoever stands close, and its stickies fly",
    "kind": "slam",
    "windup": 0.68,
-   "interval": 3.04,
+   "interval": 2.74,
    "delay": 0.3,
    "radius": 72,
    "reach": 105,
@@ -921,7 +921,7 @@
    "kind": "shot",
    "windup": 0.59,
    "shape": "card",
-   "interval": 3.52,
+   "interval": 3.17,
    "delay": 1.0,
    "speed": 110,
    "count": 3,
@@ -933,7 +933,7 @@
    "kind": "shot",
    "windup": 0.51,
    "shape": "card",
-   "interval": 2.4,
+   "interval": 2.16,
    "delay": 0.3,
    "speed": 132,
    "count": 2,
@@ -944,7 +944,7 @@
    "_doc": "v0.11 De Developer: rushes in behind his laptop",
    "kind": "dash",
    "windup": 0.55,
-   "interval": 3.68,
+   "interval": 3.31,
    "delay": 1.0,
    "speed": 360,
    "time": 0.32,
@@ -960,7 +960,7 @@
    "kind": "shot",
    "windup": 0.51,
    "shape": "card",
-   "interval": 2.56,
+   "interval": 2.3,
    "delay": 0.3,
    "speed": 105,
    "count": 1,
@@ -971,7 +971,7 @@
    "kind": "shot",
    "windup": 0.77,
    "shape": "circle",
-   "interval": 4.0,
+   "interval": 3.6,
    "delay": 1.0,
    "speed": 82,
    "count": 10,
@@ -984,7 +984,7 @@
    "kind": "shot",
    "windup": 0.59,
    "shape": "card",
-   "interval": 2.88,
+   "interval": 2.59,
    "delay": 0.3,
    "speed": 116,
    "count": 4,
@@ -995,7 +995,7 @@
    "_doc": "v0.11 De Programmeur: refactors whoever comes too close",
    "kind": "slam",
    "windup": 0.68,
-   "interval": 3.2,
+   "interval": 2.88,
    "delay": 1.0,
    "radius": 62,
    "reach": 90,
@@ -1010,7 +1010,7 @@
    "_doc": "v0.11 De Recruiter: recruits an intern (at most two of his own; the priority target)",
    "kind": "summon",
    "windup": 0.77,
-   "interval": 4.16,
+   "interval": 3.74,
    "delay": 0.3,
    "enemy": "de_stagiair",
    "count": 1,
@@ -1023,7 +1023,7 @@
    "_doc": "v0.11 De Recruiter: the elevator pitch, a short rush",
    "kind": "dash",
    "windup": 0.47,
-   "interval": 2.88,
+   "interval": 2.59,
    "delay": 1.0,
    "speed": 360,
    "time": 0.3,
@@ -1038,7 +1038,7 @@
    "kind": "shot",
    "windup": 0.51,
    "shape": "diamond",
-   "interval": 2.72,
+   "interval": 2.45,
    "delay": 0.3,
    "speed": 110,
    "count": 2,
@@ -1049,7 +1049,7 @@
    "_doc": "v0.11 De Jurist: an injunction on whoever stands close",
    "kind": "slam",
    "windup": 0.77,
-   "interval": 3.68,
+   "interval": 3.31,
    "delay": 1.0,
    "radius": 76,
    "reach": 110,
@@ -1062,7 +1062,7 @@
    "kind": "shot",
    "windup": 0.42,
    "shape": "diamond",
-   "interval": 2.4,
+   "interval": 2.16,
    "delay": 0.3,
    "speed": 121,
    "count": 1,
@@ -1072,7 +1072,7 @@
    "_doc": "v0.11 De Moderator: the ban hammer charge, a long lane",
    "kind": "dash",
    "windup": 0.64,
-   "interval": 4.0,
+   "interval": 3.6,
    "delay": 1.0,
    "speed": 380,
    "time": 0.42,
@@ -1088,7 +1088,7 @@
    "kind": "shot",
    "windup": 0.51,
    "shape": "circle",
-   "interval": 2.88,
+   "interval": 2.59,
    "delay": 0.3,
    "speed": 105,
    "count": 3,
@@ -1099,7 +1099,7 @@
    "_doc": "v0.11 De Influencer: goes live - every colleague near her hurries for the camera (the priority target)",
    "kind": "rally",
    "windup": 0.85,
-   "interval": 5.6,
+   "interval": 5.04,
    "delay": 1.0,
    "radius": 240,
    "time": 3.5,
@@ -1111,7 +1111,7 @@
    "kind": "shot",
    "windup": 0.51,
    "shape": "card",
-   "interval": 2.72,
+   "interval": 2.45,
    "delay": 0.3,
    "speed": 105,
    "count": 3,
@@ -1122,7 +1122,7 @@
    "_doc": "v0.11 De Engagementboer: sows notifications (at most three of his own; the priority target)",
    "kind": "summon",
    "windup": 0.68,
-   "interval": 4.8,
+   "interval": 4.32,
    "delay": 1.0,
    "enemy": "de_melding",
    "count": 2,
@@ -1135,7 +1135,7 @@
    "_doc": "v0.11 De Merkambassadeur: marches in behind the blank sign",
    "kind": "dash",
    "windup": 0.51,
-   "interval": 3.04,
+   "interval": 2.74,
    "delay": 0.3,
    "speed": 380,
    "time": 0.35,
@@ -1150,7 +1150,7 @@
    "_doc": "v0.11 De Merkambassadeur: the paid chant, a blast and a ring of flyers",
    "kind": "slam",
    "windup": 0.59,
-   "interval": 3.36,
+   "interval": 3.02,
    "delay": 1.0,
    "radius": 62,
    "reach": 85,
@@ -1166,7 +1166,7 @@
    "kind": "shot",
    "windup": 0.77,
    "shape": "circle",
-   "interval": 3.68,
+   "interval": 3.31,
    "delay": 0.3,
    "speed": 88,
    "count": 8,
@@ -1178,7 +1178,7 @@
    "kind": "shot",
    "windup": 0.42,
    "shape": "circle",
-   "interval": 2.32,
+   "interval": 2.09,
    "delay": 1.0,
    "speed": 165,
    "count": 1,
@@ -1189,7 +1189,7 @@
    "kind": "shot",
    "windup": 0.55,
    "shape": "circle",
-   "interval": 3.04,
+   "interval": 2.74,
    "delay": 0.3,
    "speed": 99,
    "count": 3,
@@ -1200,7 +1200,7 @@
    "_doc": "v0.11 De Marketeer: launches a campaign - everyone near him hurries",
    "kind": "rally",
    "windup": 0.77,
-   "interval": 5.6,
+   "interval": 5.04,
    "delay": 1.0,
    "radius": 200,
    "time": 3.0,
@@ -1211,7 +1211,7 @@
    "_doc": "v0.11 De Melding: a ping, a short dart",
    "kind": "dash",
    "windup": 0.4,
-   "interval": 1.92,
+   "interval": 1.73,
    "delay": 0.3,
    "speed": 360,
    "time": 0.25,
@@ -1226,7 +1226,7 @@
    "kind": "shot",
    "windup": 0.51,
    "shape": "diamond",
-   "interval": 2.88,
+   "interval": 2.59,
    "delay": 0.3,
    "speed": 127,
    "count": 1,
@@ -1236,7 +1236,7 @@
    "_doc": "v0.11 De Consultant: the billable hour, a blast and a ring of invoices",
    "kind": "slam",
    "windup": 0.68,
-   "interval": 3.52,
+   "interval": 3.17,
    "delay": 1.0,
    "radius": 70,
    "reach": 100,
@@ -1251,7 +1251,7 @@
    "_doc": "v0.11 De Accountmanager: closing the deal, two rushes in a row",
    "kind": "dash",
    "windup": 0.51,
-   "interval": 3.36,
+   "interval": 3.02,
    "delay": 0.3,
    "speed": 400,
    "time": 0.3,
@@ -1268,7 +1268,7 @@
    "kind": "shot",
    "windup": 0.42,
    "shape": "diamond",
-   "interval": 2.88,
+   "interval": 2.59,
    "delay": 1.0,
    "speed": 132,
    "count": 1,
@@ -1278,7 +1278,7 @@
    "_doc": "v0.11 De Loodgieter: the wrench comes down on whoever stands close",
    "kind": "slam",
    "windup": 0.64,
-   "interval": 2.4,
+   "interval": 2.16,
    "delay": 0.3,
    "radius": 70,
    "reach": 95,
@@ -1291,7 +1291,7 @@
    "kind": "shot",
    "windup": 0.59,
    "shape": "diamond",
-   "interval": 3.2,
+   "interval": 2.88,
    "delay": 1.0,
    "speed": 132,
    "count": 1,
@@ -1302,7 +1302,7 @@
    "kind": "shot",
    "windup": 0.85,
    "shape": "circle",
-   "interval": 4.0,
+   "interval": 3.6,
    "delay": 1.0,
    "speed": 72,
    "count": 6,
@@ -1871,8 +1871,8 @@
        "mgr_dash"
       ],
       "gap": [
-       0.9,
-       1.5
+       0.6,
+       1.1
       ]
      },
      {
@@ -1884,8 +1884,8 @@
        "mgr_dash"
       ],
       "gap": [
-       0.6,
-       1.2
+       0.4,
+       0.9
       ],
       "combo": {
        "mgr_dash": "memo_ring"
@@ -1902,8 +1902,8 @@
        "mgr_dash"
       ],
       "gap": [
-       0.35,
-       0.85
+       0.25,
+       0.6
       ],
       "combo": {
        "mgr_dash": "memo_fan"
@@ -1951,8 +1951,8 @@
        "hr_slam"
       ],
       "gap": [
-       0.9,
-       1.5
+       0.6,
+       1.1
       ]
      },
      {
@@ -1964,8 +1964,8 @@
        "hr_slam"
       ],
       "gap": [
-       0.6,
-       1.2
+       0.4,
+       0.9
       ],
       "combo": {
        "hr_slam": "form_burst"
@@ -1982,8 +1982,8 @@
        "hr_slam"
       ],
       "gap": [
-       0.35,
-       0.85
+       0.25,
+       0.6
       ],
       "combo": {
        "hr_slam": "form_burst"
@@ -2031,8 +2031,8 @@
        "kater_bounce"
       ],
       "gap": [
-       0.9,
-       1.5
+       0.6,
+       1.1
       ]
      },
      {
@@ -2045,8 +2045,8 @@
        "kater_bounce"
       ],
       "gap": [
-       0.6,
-       1.2
+       0.4,
+       0.9
       ],
       "combo": {
        "kater_bounce": "coffee_ring"
@@ -2064,8 +2064,8 @@
        "kater_bounce"
       ],
       "gap": [
-       0.35,
-       0.85
+       0.25,
+       0.6
       ],
       "combo": {
        "kater_bounce": "keyboard_spam"
@@ -2114,8 +2114,8 @@
        "ambitie_dash"
       ],
       "gap": [
-       0.9,
-       1.5
+       0.6,
+       1.1
       ]
      },
      {
@@ -2128,8 +2128,8 @@
        "ambitie_dash"
       ],
       "gap": [
-       0.6,
-       1.2
+       0.4,
+       0.9
       ],
       "combo": {
        "ambitie_dash": "overtime_ring"
@@ -2147,8 +2147,8 @@
        "ambitie_dash"
       ],
       "gap": [
-       0.35,
-       0.85
+       0.25,
+       0.6
       ],
       "combo": {
        "ambitie_dash": "kpi_fan"
@@ -2196,8 +2196,8 @@
        "klant_slam"
       ],
       "gap": [
-       0.9,
-       1.5
+       0.6,
+       1.1
       ]
      },
      {
@@ -2209,8 +2209,8 @@
        "klant_slam"
       ],
       "gap": [
-       0.6,
-       1.2
+       0.4,
+       0.9
       ],
       "combo": {
        "klant_slam": "complaint_fan"
@@ -2227,8 +2227,8 @@
        "klant_slam"
       ],
       "gap": [
-       0.35,
-       0.85
+       0.25,
+       0.6
       ],
       "combo": {
        "klant_slam": "complaint_fan"
@@ -2278,8 +2278,8 @@
        "printer_bounce"
       ],
       "gap": [
-       0.9,
-       1.5
+       0.6,
+       1.1
       ]
      },
      {
@@ -2292,8 +2292,8 @@
        "printer_bounce"
       ],
       "gap": [
-       0.6,
-       1.2
+       0.4,
+       0.9
       ],
       "combo": {
        "printer_bounce": "paper_storm"
@@ -2311,8 +2311,8 @@
        "printer_bounce"
       ],
       "gap": [
-       0.35,
-       0.85
+       0.25,
+       0.6
       ],
       "combo": {
        "printer_bounce": "toner_spray"
@@ -2360,8 +2360,8 @@
        "ceo_dash"
       ],
       "gap": [
-       0.9,
-       1.5
+       0.6,
+       1.1
       ]
      },
      {
@@ -2374,8 +2374,8 @@
        "ceo_dash"
       ],
       "gap": [
-       0.6,
-       1.2
+       0.4,
+       0.9
       ],
       "combo": {
        "ceo_dash": "keynote_ring"
@@ -2393,8 +2393,8 @@
        "ceo_dash"
       ],
       "gap": [
-       0.35,
-       0.85
+       0.25,
+       0.6
       ],
       "combo": {
        "ceo_dash": "golf_drive"
@@ -2441,8 +2441,8 @@
        "cfo_slam"
       ],
       "gap": [
-       0.9,
-       1.5
+       0.6,
+       1.1
       ]
      },
      {
@@ -2454,8 +2454,8 @@
        "cfo_slam"
       ],
       "gap": [
-       0.6,
-       1.2
+       0.4,
+       0.9
       ],
       "combo": {
        "cfo_slam": "audit_ring"
@@ -2472,8 +2472,8 @@
        "cfo_slam"
       ],
       "gap": [
-       0.35,
-       0.85
+       0.25,
+       0.6
       ],
       "combo": {
        "cfo_slam": "budget_cut"
@@ -2521,8 +2521,8 @@
        "cto_bounce"
       ],
       "gap": [
-       0.9,
-       1.5
+       0.6,
+       1.1
       ]
      },
      {
@@ -2535,8 +2535,8 @@
        "cto_bounce"
       ],
       "gap": [
-       0.6,
-       1.2
+       0.4,
+       0.9
       ],
       "combo": {
        "cto_bounce": "migration_ring"
@@ -2554,8 +2554,8 @@
        "cto_bounce"
       ],
       "gap": [
-       0.35,
-       0.85
+       0.25,
+       0.6
       ],
       "combo": {
        "cto_bounce": "drone_strafe"
@@ -2603,8 +2603,8 @@
        "possess"
       ],
       "gap": [
-       1.0,
-       1.7
+       0.6,
+       1.1
       ]
      },
      {
@@ -2617,8 +2617,8 @@
        "cthulhu_slam"
       ],
       "gap": [
-       0.6,
-       1.2
+       0.4,
+       0.9
       ],
       "combo": {
        "cthulhu_slam": "chat_ring"
@@ -2638,8 +2638,8 @@
        "cthulhu_dash"
       ],
       "gap": [
-       0.35,
-       0.85
+       0.25,
+       0.6
       ],
       "combo": {
        "cthulhu_dash": "feed_fan",
@@ -2687,8 +2687,8 @@
        "meeting_slam"
       ],
       "gap": [
-       1.0,
-       1.7
+       0.7,
+       1.3
       ]
      },
      {
@@ -2701,8 +2701,8 @@
        "meeting_slam"
       ],
       "gap": [
-       0.6,
-       1.2
+       0.4,
+       0.9
       ],
       "combo": {
        "meeting_slam": "agenda_ring"
@@ -2720,8 +2720,8 @@
        "meeting_slam"
       ],
       "gap": [
-       0.35,
-       0.85
+       0.25,
+       0.6
       ],
       "combo": {
        "meeting_slam": "minutes_fan"
@@ -2767,8 +2767,8 @@
        "deepsea_lunge"
       ],
       "gap": [
-       1.0,
-       1.7
+       0.7,
+       1.3
       ]
      },
      {
@@ -2781,8 +2781,8 @@
        "deepsea_lunge"
       ],
       "gap": [
-       0.6,
-       1.2
+       0.4,
+       0.9
       ],
       "combo": {
        "deepsea_lunge": "pressure_ring"
@@ -2800,8 +2800,8 @@
        "deepsea_lunge"
       ],
       "gap": [
-       0.35,
-       0.85
+       0.25,
+       0.6
       ],
       "combo": {
        "deepsea_lunge": "lure_fan"
@@ -2849,8 +2849,8 @@
        "mgr_dash"
       ],
       "gap": [
-       1.0,
-       1.7
+       0.7,
+       1.3
       ]
      },
      {
@@ -2863,8 +2863,8 @@
        "mgr_dash"
       ],
       "gap": [
-       0.6,
-       1.2
+       0.4,
+       0.9
       ],
       "combo": {
        "deadline_bounce": "tick_burst"
@@ -2883,8 +2883,8 @@
        "mgr_dash"
       ],
       "gap": [
-       0.35,
-       0.85
+       0.25,
+       0.6
       ],
       "combo": {
        "mgr_dash": "deadline_fan",
@@ -3047,8 +3047,8 @@
        "pivot_dash"
       ],
       "gap": [
-       0.9,
-       1.5
+       0.6,
+       1.1
       ]
      },
      {
@@ -3063,8 +3063,8 @@
        "viral_bounce"
       ],
       "gap": [
-       0.6,
-       1.2
+       0.4,
+       0.9
       ],
       "combo": {
        "pivot_dash": "repost_ring"
@@ -3082,8 +3082,8 @@
        "viral_bounce"
       ],
       "gap": [
-       0.35,
-       0.85
+       0.25,
+       0.6
       ],
       "combo": {
        "viral_bounce": "repost_ring",
