@@ -40,6 +40,52 @@ checks that the site answers 200 with an `X-Robots-Tag: noindex` header.
 
 The window opens full screen. F11 switches to a window.
 
+## The start (v0.12)
+
+Mark, 15 Dec 2026: "we should start having a proper game menu to start. Press start. Select 1/3
+save games. Choose a character or view achievements. Maybe have some challenges."
+
+1. **Title:** the game's name over an office after hours. Any key, click, tap or pad button clocks
+   in.
+2. **Personnel files** (three save slots, kept on this computer or in this browser, never online):
+   each file shows its character, runs, best floor, achievements, challenges done and the day of
+   the last shift; an empty one says so. Left/right (or a tap) picks one, Enter (or a tap on it)
+   opens it: an empty file starts a new one. **Delete** or **X** (pad: Y, touch: the SHRED button
+   under a file) shreds a file, after a question whose answer starts on "No, keep it": you have to
+   move to "Yes, shred" and confirm. Progress from before v0.12 is in file 1.
+3. **Main menu:** Start shift, Challenges, Achievements (the achievements page of the pause menu,
+   for this file), Options (the usual options panel), Other file.
+4. **Start shift** shows the three characters with their stats (pips against the base: speed,
+   damage, fire rate, range, uptime) and start item. Left/right picks, Enter starts. The file
+   remembers the character. Then the run's first screen (the story and the controls) waits for a
+   key as before.
+5. **Challenges:** a run with a fixed seed or a changed rule, then the character pick. Done ones
+   get a tick in this file's list.
+
+| Challenge | What changes | Goal |
+|---|---|---|
+| Monday Stand-up (Maandagochtendoverleg) | everyone plays the same seed this week (from the week number; new every Monday); the code is in its briefing | clear floor 3 |
+| Budget Cuts (Bezuinigingsronde) | half your uptime | clear floor 2 |
+| Deadline Was Yesterday (Deadline Was Gisteren) | colleagues walk 25 % faster and attack 25 % more often | clear floor 2 |
+| Reassigned (Overgeplaatst) | start on floor 4, with only what the character brings | clear floor 4 |
+| Coffee on an Empty Stomach (Koffie op een Lege Maag) | damage x1.5, fire rate x1.25, a third of the uptime | clear floor 3 |
+
+The challenges are data: `themes/b_helpdesk/theme.json` `challenges` (`game/challenges.gd` lists
+every field). During a run, the options panel (O or Esc) has a last line **T: back to the main
+menu** (a tap on it on touch).
+
+| Menu action | Keyboard | Mouse / touch | Gamepad |
+|---|---|---|---|
+| Choose | arrow keys or WASD | click / tap a line (a character or challenge: tap again to go) | d-pad or left stick |
+| OK | Enter, Space or E | click / tap | A or Start |
+| Back | Esc or Backspace | right click | B or Back |
+| Shred a file | Delete or X | SHRED button | Y |
+
+Command line: `--no-title` starts straight into a run (with the file used last), as `--bot`,
+`--screenshot` and the tests always do. For screenshots, `--show-title`, `--show-slots`,
+`--show-confirm`, `--show-menu`, `--show-chars` and `--show-challenges` draw that screen with
+example files (nothing is read or written).
+
 ## Controls
 
 Two presets for keyboard and mouse (Mark's mail of 4 December 2026), chosen in the options menu
@@ -84,7 +130,7 @@ With touch the picture scales to fill the screen (not only by whole numbers).
 
 | Action | Touch |
 |---|---|
-| Start the run | tap |
+| Start the run | tap (the menus before it: tap a line) |
 | Move | put the left thumb anywhere on the left part of the screen and drag (a floating stick) |
 | Aim and shoot (8 directions) | put the right thumb anywhere on the right part and drag; it shoots while held past the centre |
 | Action (read a terminal, open a chest; v0.2 floors) | the USE button, right |

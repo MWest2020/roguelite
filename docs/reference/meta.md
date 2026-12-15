@@ -20,9 +20,14 @@ the menu, turns the pages and closes it after the last one.
 - `themes/b_helpdesk/achievements.json`: 12 achievements. Each one names a counter, a goal and
   optionally the item it unlocks. Mark's own *Potloodnek* / *Pencil Neck* is there: 25
   colleagues freed with pencil shots.
-- `game/progress.gd` keeps the counters and the earned achievements on the device
-  (`user://progress.cfg`; in a browser, its own storage). The bot, the tests and screenshots
-  never write the file.
+- `game/progress.gd` keeps the counters and the earned achievements on the device, per save
+  slot since v0.12 (`game/save_slots.gd`: `user://slot1.cfg` to `slot3.cfg`; in a browser, its
+  own storage). The old single file `user://progress.cfg` is copied into slot 1 once, the first
+  time v0.12 starts, and stays where it is as a backup (the settings remember the copy, so a
+  shredded slot 1 does not come back). Settings (controls, language, volume) stay global in
+  `user://settings.cfg`. The bot, the tests and screenshots never write a slot file.
+- Each slot also keeps (`meta`) its character, the day it was last played and, as counters
+  `challenge_<id>`, the challenges it has finished (`docs/how-to/playtest.md`, "The start").
 - The counters are fed by `game/main.gd` (`_count_progress`) from the sim's events. A kill
   counts for the pencil or the eraser when that is the build's projectile skin at the moment.
 - **Unlocks:** an item with `"unlock": "achievement:<id>"` only joins the run's pool once that

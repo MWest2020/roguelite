@@ -131,3 +131,57 @@ UI_OVERTIME_UNLOCKED,Overtime unlocked,Overwerk ontgrendeld
 UI_DEV_TEXT_TITLE,TEXT TWEAKS (dev build),TEKSTEN AANPASSEN (dev-build)
 UI_DEV_TEXT_HELP,"type to search, Enter: edit / save, Ctrl+E: export patch, F10: close","typ om te zoeken, Enter: bewerken / opslaan, Ctrl+E: patch exporteren, F10: sluiten"
 UI_DEV_TEXT_SAVED,Saved to %s,Opgeslagen in %s
+UI_FRONT_TAGLINE,AN OFFICE. AN AI. ONE HELPDESK.,EEN KANTOOR. EEN AI. EEN HELPDESK.
+UI_FRONT_PRESS,Press any key to clock in,Druk op een toets om in te klokken
+UI_FRONT_PRESS_TOUCH,Tap to clock in,Tik om in te klokken
+UI_FRONT_FILES_TITLE,Personnel files,Personeelsdossiers
+UI_FRONT_FILE,FILE %d,DOSSIER %d
+UI_FRONT_EMPTY,Empty,Leeg
+UI_FRONT_EMPTY_LINE,New hire. Start here and HR makes a file.,Nieuwe medewerker. Begin hier en HR maakt een dossier aan.
+UI_FRONT_RUNS,RUNS: %d,RUNS: %d
+UI_FRONT_BEST,BEST FLOOR: %d,BESTE VERDIEPING: %d
+UI_FRONT_ACH,ACHIEVEMENTS: %d/%d,ACHIEVEMENTS: %d/%d
+UI_FRONT_CHALLENGES_DONE,CHALLENGES: %d/%d,UITDAGINGEN: %d/%d
+UI_FRONT_LAST,LAST SHIFT %s,LAATSTE DIENST %s
+UI_FRONT_SHRED,SHRED,VERSNIPPEREN
+UI_FRONT_SHRED_Q,Shred file %d?,Dossier %d versnipperen?
+UI_FRONT_SHRED_BODY,%d runs and %d achievements go through the shredder. There is no backup. IT checked.,%d runs en %d achievements gaan door de versnipperaar. Er is geen back-up. IT heeft gekeken.
+UI_FRONT_SHRED_NO,"No, keep it","Nee, bewaren"
+UI_FRONT_SHRED_YES,"Yes, shred","Ja, versnipperen"
+UI_FRONT_SHREDDED,File %d shredded.,Dossier %d versnipperd.
+UI_FRONT_FILES_KEYS,LEFT/RIGHT: CHOOSE   ENTER: OPEN   DEL OR X: SHRED   ESC: BACK,LINKS/RECHTS: KIEZEN   ENTER: OPENEN   DEL OF X: VERSNIPPEREN   ESC: TERUG
+UI_FRONT_FILES_KEYS_TOUCH,TAP A FILE: OPEN   SHRED: DELETE,TIK OP EEN DOSSIER: OPENEN   VERSNIPPEREN: WISSEN
+UI_FRONT_CONFIRM_KEYS,LEFT/RIGHT: CHOOSE   ENTER: CONFIRM   ESC: KEEP,LINKS/RECHTS: KIEZEN   ENTER: BEVESTIGEN   ESC: BEWAREN
+UI_FRONT_CONFIRM_KEYS_TOUCH,TAP YOUR ANSWER,TIK OP JE ANTWOORD
+UI_FRONT_MENU_TITLE,Main menu,Hoofdmenu
+UI_FRONT_PLAY,Start shift,Dienst beginnen
+UI_FRONT_CHALLENGES,Challenges,Uitdagingen
+UI_FRONT_ACHIEVEMENTS,Achievements,Achievements
+UI_FRONT_OPTIONS,Options,Opties
+UI_FRONT_FILES,Other file,Ander dossier
+UI_FRONT_MEMO,MEMO FROM HR,MEMO VAN HR
+UI_FRONT_MENU_KEYS,UP/DOWN: CHOOSE   ENTER: OK   ESC: FILES,OMHOOG/OMLAAG: KIEZEN   ENTER: OK   ESC: DOSSIERS
+UI_FRONT_MENU_KEYS_TOUCH,TAP A LINE,TIK OP EEN REGEL
+UI_FRONT_CHARS_TITLE,Who clocks in?,Wie klokt er in?
+UI_FRONT_CHARS_KEYS,LEFT/RIGHT: CHOOSE   ENTER: START   ESC: BACK,LINKS/RECHTS: KIEZEN   ENTER: BEGINNEN   ESC: TERUG
+UI_FRONT_CHARS_KEYS_TOUCH,"TAP TO CHOOSE, TAP AGAIN TO START","TIK OM TE KIEZEN, NOG EENS OM TE BEGINNEN"
+UI_FRONT_START_WITH,Starts with: %s.,Begint met: %s.
+UI_FRONT_RANDOM_ITEM,a random item,een willekeurig item
+UI_FRONT_CHALLENGES_TITLE,Challenges,Uitdagingen
+UI_FRONT_CHALLENGE_ON,Challenge: %s,Uitdaging: %s
+UI_FRONT_CHALLENGE_DONE,Challenge done!,Uitdaging gehaald!
+UI_FRONT_CHALLENGES_KEYS,UP/DOWN: CHOOSE   ENTER: PICK A CHARACTER   ESC: BACK,OMHOOG/OMLAAG: KIEZEN   ENTER: PERSONAGE KIEZEN   ESC: TERUG
+UI_FRONT_CHALLENGES_KEYS_TOUCH,"TAP TO CHOOSE, TAP AGAIN TO GO","TIK OM TE KIEZEN, NOG EENS OM TE GAAN"
+UI_FRONT_BRIEF,BRIEFING,BRIEFING
+UI_FRONT_GOAL,GOAL: CLEAR FLOOR %d,DOEL: VERDIEPING %d UITSPELEN
+UI_FRONT_DONE,(DONE),(GEHAALD)
+UI_FRONT_RULE_WEEKLY,This week's seed for everyone: %s,"De seed van deze week, voor iedereen: %s"
+UI_FRONT_RULE_SEED,Seed: %s,Seed: %s
+UI_FRONT_RULE_FLOOR,Start on floor %d,Begin op verdieping %d
+UI_FRONT_RULE_SPEED,Colleagues walk %d %% faster,Collega's lopen %d %% sneller
+UI_FRONT_RULE_RATE,Colleagues attack %d %% more often,Collega's vallen %d %% vaker aan
+UI_FRONT_RULE_STAT,%s: %d %%,%s: %d %%
+UI_FRONT_ACH_KEYS,LEFT/RIGHT: CATEGORY   UP/DOWN: SCROLL   C: OUTFIT   ESC: BACK,LINKS/RECHTS: CATEGORIE   OMHOOG/OMLAAG: SCROLLEN   C: OUTFIT   ESC: TERUG
+UI_FRONT_ACH_KEYS_TOUCH,TAP TOP/BOTTOM: SCROLL   EDGES: CATEGORY   BAND: BACK,TIK BOVEN/ONDER: SCROLLEN   RANDEN: CATEGORIE   BALK: TERUG
+UI_OPTIONS_TO_TITLE,T: back to the main menu,T: terug naar het hoofdmenu
+UI_OPTIONS_TO_TITLE_TOUCH,Back to the main menu,Terug naar het hoofdmenu
