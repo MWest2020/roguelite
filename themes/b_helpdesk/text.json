@@ -462,15 +462,17 @@
       "ENEMY_DE_DAGON": {"nl": "Dagon", "en": "Dagon"},
       "BESTIARY_DE_DAGON": {"nl": "Kwam via het trappenhuis omhoog uit het kelderarchief, dat volgens niemand ooit onder water stond. Geschubd, kieuwen, enorm, met een keycord dat niemand heeft uitgegeven. Gooit vis. Spreekt alleen de oude taal, en de oude taal heeft geen woord voor 'overleg'.", "en": "Came up the stairwell from the basement archive, which nobody remembers being flooded. Scaled, gilled, huge, wearing a lanyard nobody issued. Throws fish. Speaks only the old tongue, and the old tongue has no word for 'meeting'."},
       "BARK_DE_DAGON": [
-        {"nl": "Iä! Iä! Dagon!", "en": "Iä! Iä! Dagon!"},
-        {"nl": "Ph'nglui mglw'nafh Dagon wgah'nagl fhtagn.", "en": "Ph'nglui mglw'nafh Dagon wgah'nagl fhtagn."},
-        {"nl": "Y'ha-nthlei... y'ha-nthlei...", "en": "Y'ha-nthlei... y'ha-nthlei..."},
+        {"nl": "Iä! Iä! Dagon roept!", "en": "Iä! Iä! Dagon calls!"},
+        {"nl": "Ph'nglui mglw'nafh Dagon. De diepte onthoudt.", "en": "Ph'nglui mglw'nafh Dagon. The deep remembers."},
+        {"nl": "Y'ha-nthlei heeft vacatures.", "en": "Y'ha-nthlei is hiring."},
         {"nl": "Iä! Vader Dagon! Iä! Moeder Hydra!", "en": "Iä! Father Dagon! Iä! Mother Hydra!"},
-        {"nl": "Fhtagn. Vis.", "en": "Fhtagn. Fish."},
-        {"nl": "Ygnaiih... thflthkh'ngha... Dagon fhtagn.", "en": "Ygnaiih... thflthkh'ngha... Dagon fhtagn."},
-        {"nl": "Wgah'nagl... uaaah... k'nath Dagon.", "en": "Wgah'nagl... uaaah... k'nath Dagon."},
-        {"nl": "Iä! R'lyeh! Cthulhu fhtagn!", "en": "Iä! R'lyeh! Cthulhu fhtagn!"},
-        {"nl": "Wat de diepte geeft, neemt de diepte terug.", "en": "What the deep gives, the deep takes back."}
+        {"nl": "Fhtagn. Neem een vis.", "en": "Fhtagn. Have a fish."},
+        {"nl": "Ygnaiih... het getij staat in de notulen.", "en": "Ygnaiih... the tide is in the minutes."},
+        {"nl": "Wgah'nagl... geen droog land op de agenda.", "en": "Wgah'nagl... no dry land on the agenda."},
+        {"nl": "Iä! R'lyeh! Cthulhu fhtagn! Allen beantwoorden!", "en": "Iä! R'lyeh! Cthulhu fhtagn! Reply all!"},
+        {"nl": "Wat de diepte geeft, neemt de diepte terug.", "en": "What the deep gives, the deep takes back."},
+        {"nl": "Uaaah... kieuwen staan in je contract.", "en": "Uaaah... your gills come with the contract."},
+        {"nl": "Iä! Verplicht zwemmen om negen uur.", "en": "Iä! Mandatory swim at nine."}
       ]
     },
 

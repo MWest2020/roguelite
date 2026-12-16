@@ -56,8 +56,13 @@ func test_theme_assets_present() -> void:
 		check(pack.texture(pack.meta["projectileDefaults"][mode]) != null, "default skin for %s loads" % mode)
 	var shots: Dictionary = pack.meta.get("enemyShots", {})
 	check(not shots.is_empty(), "the theme draws at least one enemy shot")
+	# v0.13: besides the Core shapes the table holds looks (theme.json enemyShotLooks).
+	var looks := {}
+	for id in pack.meta.get("enemyShotLooks", {}):
+		for sh in pack.meta["enemyShotLooks"][id]:
+			looks[str(pack.meta["enemyShotLooks"][id][sh])] = true
 	for shape in shots:
-		check(shape in EnemyShotPool.SHAPES, "enemy shot %s is a Core shape" % shape)
+		check(shape in EnemyShotPool.SHAPES or looks.has(shape), "enemy shot %s is a Core shape or a look in use" % shape)
 		check(pack.texture(shots[shape]["sprite"]) != null, "enemy shot %s sprite loads" % shape)
 	var table: Dictionary = ThemePack._read_json(pack.dir + pack.meta["enemies"]).get("attacks", {})
 	for attack_id in table:

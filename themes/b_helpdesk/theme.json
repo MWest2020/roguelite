@@ -241,6 +241,10 @@
       "sprite": "projectiles/e-ticket.png",
       "orient": "velocity4"
     },
+    "arrow": {
+      "sprite": "projectiles/e-fish.png",
+      "orient": "velocity"
+    },
     "like": {
       "sprite": "projectiles/e-like.png",
       "orient": "fixed"
