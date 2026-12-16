@@ -3229,8 +3229,8 @@
    ],
    "frames": 4,
    "hurtbox": {
-    "radius": 22,
-    "up": 60,
+    "radius": 24,
+    "up": 62,
     "down": 16
    },
    "xp": 3,

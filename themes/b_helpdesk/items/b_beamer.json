@@ -14,11 +14,11 @@
     "beam"
   ],
   "beam": {
-    "charge": 3.0,
-    "length": 560,
-    "width": 26,
-    "time": 0.7,
-    "damage": 9.0
+    "charge": 4.0,
+    "length": 520,
+    "width": 24,
+    "time": 0.6,
+    "damage": 5.0
   },
   "unlock": "default",
   "visual": {

@@ -180,7 +180,21 @@ phases:
       - {item: "The Tentacle Arm lashes (grab out of a wind-up, pull, hold, reel in pickups, swat shots)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.12-plan.md#the-tentacle-arm"}
       - {item: "Title screen, three local save slots (continue, new, delete with confirmation), main menu with character select, achievements and five challenges", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.12-plan.md#the-start"}
       - {item: "Sprites, rest of the clean pass: De Melding, De Zwam, the Greats and familiars in the bigger-head style where it fits", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.12-plan.md#not-in-v012"}
-      - {item: "Mark's playtest of v0.12 (can you learn the poses and sounds; are the bosses worth learning; hard enough)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.12-plan.md"}
+      - {item: "Mark's playtest of v0.12 (can you learn the poses and sounds; are the bosses worth learning; hard enough)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.13-plan.md"}
+  - id: v013
+    name: "v0.13: feel (Mark's playtest of v0.12, 16 Dec 2026)"
+    summary: "sounds that supplement instead of lead, a rare intercom, banners that never overlap, mutations in silence, mythos speech and Dagon who throws fish, a projectile per colleague, melee, a beam, a release and a hunter line, a C.T.H.U.L.H.U. with three phases to learn, closets and hallways; rounded obstacles, a detail pass, the terminal and vending machines at scale, OS-like screens and blinking mutations"
+    done_means:
+      - {item: "Every sound effect 5-7 dB softer and low-passed, the printer and programmer redone, fewer overlapping sounds, effects default 5 of 10", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/tools/sfx/README.md"}
+      - {item: "Intercom every 2-3 minutes between fights; floor banner lines never overlap, at most four; toasts wait for the banner; no mutation or level-up text; the tentacle says 'It lashes out.' and lashes by itself", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.13-plan.md"}
+      - {item: "Eldritch speech in the mythos (R'lyehian syllables, public-domain lines) and Dagon, a colleague who throws fish (floors 10-14)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.13-plan.md"}
+      - {item: "A projectile look per colleague that keeps its shape family (20 looks)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.13-plan.md"}
+      - {item: "Melee (swing), a charged beam, a release power and a hunter item line, covered by tests/unit/test_v13.gd", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.13-plan.md"}
+      - {item: "C.T.H.U.L.H.U. in three phases with their own patterns (spiral, walls with a gap, closing rings); new Core shot forms and volleys with tests", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.13-plan.md#cthulhus-three-phases"}
+      - {item: "Closets and hallways as room shapes, every door reachable (tests)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.13-plan.md#closets-and-hallways"}
+      - {item: "Art: rounded obstacles, detail pass on colleagues and players at the same height, terminal and vending machines at scale, OS-like screens per department, blinking mutations", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/80"}
+      - {item: "Higher pixel count: Mark's call between more detail at 480x270 (default) and a 960x540 redraw", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/81"}
+      - {item: "Mark's playtest of v0.13", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.13-plan.md"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"
@@ -227,7 +241,7 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "Geen rode hints meer: elke collega verraadt zijn aanval met zijn lijf en zijn geluid, dus je leert ze kennen; bazen wisselen van fase en zijn grillig, het is moeilijker, de koppen zijn groter, de tentakelarm grijpt en er is een titelscherm met drie opslagplekken en uitdagingen."
+  phase: "Het gevoel: geluiden ondersteunen in plaats van te overheersen, teksten overlappen niet meer, mutaties blijven een mysterie; Dagon gooit vis, elke collega gooit iets eigens, je kunt slaan, stralen en jagen, C.T.H.U.L.H.U. heeft drie fases om te leren, en er zijn kleine kamers en gangen; ronde meubels en meer detail."
   next:
-    - "Ik wacht op de speeltest van v0.12: leer je de houdingen en geluiden, zijn de bazen het leren waard, is het moeilijk genoeg"
+    - "Ik wacht op de speeltest van v0.13: zachtere geluiden, rustigere teksten, Dagon, de nieuwe krachten en de drie fases van C.T.H.U.L.H.U."
     - "Ik bouw de vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"

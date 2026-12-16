@@ -94,7 +94,7 @@ const SCREEN_SIZE := Vector2i(72, 28)
 ##   bottom), a corridor to each door off it.
 ## Waves in a shaped room are SHAPE_WAVE of the normal size (FloorMap); no template furniture.
 const SHAPES: Array[String] = ["closet", "hall"]
-const SHAPE_WAVE := {"closet": 0.55, "hall": 0.8}
+const SHAPE_WAVE := {"closet": 0.7, "hall": 0.9}
 const CLOSET_SIZE := Vector2i(432, 232)
 const HALL_DEPTH := 168
 const CORRIDOR := 96
