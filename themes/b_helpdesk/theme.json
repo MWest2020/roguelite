@@ -132,6 +132,12 @@
     "_doc": "v0.2 room objects (game/object_layer.gd), drawn by art/props/build.py",
     "terminal": "props/terminal.png",
     "terminal_lit": "props/terminal-lit.png",
+    "_doc_v13": "v0.13 (art/props-v13/build.py; Mark, 16 Dec 2026: 'Corner terminal for lore ... can have different skins or furniture ... has the old sizing'): three lore terminal skins at the v0.12 scale (an old kiosk, an info column, a laptop on a standing desk), each with its lit look; game/object_layer.gd picks one per room from terminal_skins (view only, a hash of floor and room). The breakable computers' other screen faces (pane, fruit, penguin) are files next to their kind's sprite (props/<kind>-<face>[-hit1|-hit2].png), picked by screenOs below",
+    "terminal_b": "props/terminal-b.png",
+    "terminal_b_lit": "props/terminal-b-lit.png",
+    "terminal_c": "props/terminal-c.png",
+    "terminal_c_lit": "props/terminal-c-lit.png",
+    "terminal_skins": ["terminal", "terminal_b", "terminal_c"],
     "screen": "props/screen.png",
     "screen_broken": "props/screen-broken.png",
     "parcel": "props/parcel.png",
@@ -454,5 +460,21 @@
     "charm": "possessed",
     "fear": "paper",
     "corrupt": "void"
+  },
+  "screenOs": {
+    "_doc": "v0.13 (Mark, 16 Dec 2026: 'All blowable computers now have a smile. Need variation ... Mac-like on marketing, Windows-like on most, Linux-like on server/tech departments'): the face on a breakable computer's screen, by weight per floor band id (default: every band not listed). Our own generic parodies, never a real logo: grin (the AI's face, v0.12), pane (a four-paned window on a blue boot screen), fruit (a pear under a rounded menu strip), penguin (a text console with a round bird). game/object_layer.gd picks one per computer from a hash of floor, room and computer (view only; the seeds and the Core do not change). The suspicious monitor keeps its browser.",
+    "default": {"pane": 5, "grin": 3, "fruit": 1, "penguin": 1},
+    "marketing": {"fruit": 6, "pane": 1, "grin": 2},
+    "server": {"penguin": 6, "pane": 1, "grin": 2},
+    "cloud": {"penguin": 5, "pane": 2, "grin": 2},
+    "orbit": {"penguin": 3, "pane": 2, "grin": 3},
+    "board": {"fruit": 3, "pane": 3, "grin": 2}
+  },
+  "blink": {
+    "_doc": "v0.13 (Mark, 16 Dec 2026: 'The second shadow pickup is nice, but should blink every once in a while; same for tentacle. Even larger eye size on explosions'): sprites with eyes and their two other looks, by the sprite's path: blink (eyes shut, for a few frames every few seconds) and wide (eyes wide, for a moment after an explosion nearby). game/main.gd swaps them on the wearables, game/object_layer.gd on the pickups. Drawn by art/detail-v13/build.py.",
+    "wear/m-shadow.png": {"blink": "wear/m-shadow-blink.png", "wide": "wear/m-shadow-wide.png"},
+    "wear/m-tentacle.png": {"blink": "wear/m-tentacle-blink.png", "wide": "wear/m-tentacle-wide.png"},
+    "props/icon-schaduw.png": {"blink": "props/icon-schaduw-blink.png", "wide": "props/icon-schaduw-wide.png"},
+    "props/icon-tentakel.png": {"blink": "props/icon-tentakel-blink.png", "wide": "props/icon-tentakel-wide.png"}
   }
 }

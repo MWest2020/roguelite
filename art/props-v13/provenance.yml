@@ -1,0 +1,14 @@
+# Provenance of the v0.13 room kit, computers, lore terminals and vending machines (AGENTS.md: every asset records its provenance).
+drawn_by: "code (art/props-v13/build.py on top of art/props-v12/build.py), Claude sub-agent of the coding session, 2026-12-16"
+model: none
+reference_images: none
+sources:
+  - "theme.json palette only; drawn from rectangles, ellipses and lines, no source images"
+concept: "Mark's mail of 16 Dec 2026 on v0.12: 'The obstacles should all have slight curved edges', 'Corner terminal for lore ... can have different skins or furniture ... has the old sizing; same for vending machines', 'All blowable computers now have a smile. Need variation: Windows-like logos every now and then; Mac-like on marketing, Windows-like on most, Linux-like on server/tech departments'. The screen faces are our own generic parodies (a literal four-paned window, a pear under a rounded menu strip, a round penguin-ish bird on a text console); no real logo, trademark, OS look or another game's art was used or traced."
+outputs:
+  - "room/*.png (the kit of v0.12): 1-px rounded corners on every box of 6x6 px or more, silhouette corners rounded by 2 px"
+  - "props/{screen,crt,tower}.png and -hit1/-hit2 (the grin), props/{screen,crt,tower}-{pane,fruit,penguin}.png and their -hit1/-hit2; props/screen-sus*, screen-hidden*, the wrecks (rounded)"
+  - "props/terminal.png, terminal-b.png, terminal-c.png and their -lit looks (a kiosk, an info column, a laptop on a standing desk)"
+  - "props/vending-snack.png, vending-snack-lit.png, vending-empty.png, vending-coffee.png, vending-coffee-lit.png"
+  - "docs/images/v0.13/art-props-before-after.png"
+approved_by: "nobody yet (Mark sees it with v0.13)"

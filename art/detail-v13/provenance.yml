@@ -1,0 +1,19 @@
+# Provenance of the v0.13 detail pass (AGENTS.md: every asset records its provenance).
+drawn_by: "code (art/detail-v13/build.py, using art/clean-v11 and art/chibi-v12), Claude sub-agent of the coding session, 2026-12-16"
+model: none
+reference_images: none
+sources:
+  - "art/model-sheets/raw/*.jpg (our own approved sheets, provenance in art/model-sheets/provenance.yml), re-reduced with more colours"
+  - "themes/b_helpdesk/characters/*-c1/-c2/-c3.png at git 85c771f (v0.10): the corruption variants, carried over as in v0.11"
+  - "themes/b_helpdesk/wear/*.png at git 2d10cbc (v0.11): the wearables, mapped onto the new speler"
+  - "props/icon-schaduw.png, icon-tentakel.png at git e87a0d0 (v0.12)"
+concept: "Mark's mail of 16 Dec 2026 on v0.12: 'Enemies are good size now, but lack detail ... main char can be same size as enemies', 'The second shadow pickup is nice, but should blink every once in a while; same for tentacle. Even larger eye size on explosions'. Dagon: the concept only of the public-domain 1919 story (a big fish-man), our own design with an office tie and lanyard; no other game's or film's creature, sprite or palette used."
+outputs:
+  - "characters/speler.png, speler-snel.png, speler-zwaar.png: re-reduced with detail at the colleagues' height (47 px figure, v0.12: 40), v0.12 head"
+  - "characters/de-{klant,stagiair,postbode,projectmanager,scrum-master,developer,programmeur,recruiter,jurist,moderator,influencer,engagementboer,ambassadeur,ringlamp,marketeer,consultant,accountmanager,loodgieter,printer}.png and their -c1/-c2/-c3: re-reduced with detail (15 colours, v0.11: 8; form light), same size and heads as v0.12"
+  - "wear/*.png: mapped onto the new speler frame, v0.12 head transform"
+  - "wear/m-shadow-{blink,wide}.png, wear/m-tentacle-{blink,wide}.png, props/icon-schaduw-{blink,wide}.png, props/icon-tentakel-{blink,wide}.png (the tentacle and its icon get an eye; their suckers turn mint)"
+  - "characters/de-dagon.png: a new colleague, drawn on the grid"
+  - "docs/images/v0.13/art-detail-before-after.png"
+skipped: "the bosses, De Melding, De Zwam, the elder Greats, C.T.H.U.L.H.U., the NPCs and the familiars keep their v0.12 sprites"
+approved_by: "nobody yet (Mark sees it with v0.13)"

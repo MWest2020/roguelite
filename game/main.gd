@@ -134,6 +134,9 @@ var _cert_wait := 0.0
 var _enemy_tint := Color.WHITE
 var _wear_sprites: Array[Sprite2D] = []
 var _wear_key := ""
+## v0.13 the wearables with eyes (theme.json `blink`) stay wide-eyed until this tick after an
+## explosion near the player.
+var _wear_wide_until := -1
 ## v0.4 corruption (Mark's playtest of 5 Dec 2026: "floor 1-3 menselijk, vanaf floor 5-7 elder
 ## being trekjes ... think tentacles, more eyes"): the band's stage (floors.json `corruption`) and,
 ## per stage, the enemy textures and their eye glow (enemies.json `variants`), built when a stage
@@ -784,6 +787,16 @@ func _apply_character_look() -> void:
 	_player.texture = tex
 	_player.hframes = int(pack.meta["player"].get("frames", 1))
 	_player.offset = Vector2(-_player.texture.get_width() / _player.hframes / 2.0, -_player.texture.get_height()).floor()
+	_align_wear()
+
+
+## v0.13 every wearable stands bottom-centred over the player's feet, whatever the width of the
+## character's strip (the overlays are drawn on speler's frame; the other characters' strips are
+## a few pixels wider).
+func _align_wear() -> void:
+	for w in _wear_sprites:
+		if w.texture != null:
+			w.offset = Vector2(-w.texture.get_width() / w.hframes / 2.0, -w.texture.get_height()).floor()
 
 
 ## Builds every skin's rotation atlas up front (GDScript rotation takes 50-100 ms per skin, a
@@ -926,8 +939,10 @@ func _build_nodes() -> void:
 		w.offset = _player.offset
 		w.visible = false
 		w.set_meta("wear", key)
+		w.set_meta("rel", str(pack.meta["wear"][key]))
 		_player.add_child(w)
 		_wear_sprites.append(w)
+	_align_wear()
 	# Light pools and vignette over the room, the player shots and the characters, under effects,
 	# enemy shots, the HUD and the hitbox.
 	_light = preload("res://game/light_view.gd").new()
@@ -2349,9 +2364,24 @@ func _update_wear() -> void:
 		worn[outfit] = true
 	for k in worn:
 		keys += k
+	# v0.13 eyes on the mutations: a blink now and then, wide after an explosion nearby.
+	if sim != null:
+		# A new run starts its ticks at 0 again: a startle of the last run does not carry over
+		# (agy's review of #80).
+		if _wear_wide_until > sim.tick + Blink.WIDE:
+			_wear_wide_until = -1
+		_wear_wide_until = Blink.startle(sim.ev_explosions, sim.player_pos, sim.tick, _wear_wide_until)
+	var blinks: Dictionary = pack.meta.get("blink", {})
 	for w in _wear_sprites:
 		w.visible = worn.has(w.get_meta("wear"))
 		if w.visible:
+			var rel := str(w.get_meta("rel", ""))
+			if blinks.has(rel) and sim != null:
+				var look := Blink.look(sim.tick, Blink.salt(rel.length(), w.get_index()), _wear_wide_until)
+				var alt := str(blinks[rel].get(look, "")) if not look.is_empty() else ""
+				var tex := pack.texture(alt if not alt.is_empty() else rel)
+				if tex != null and w.texture != tex:
+					w.texture = tex
 			w.frame = _player.frame
 			w.flip_h = _player.flip_h
 	_wear_key = keys
