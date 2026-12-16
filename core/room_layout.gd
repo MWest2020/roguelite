@@ -264,6 +264,14 @@ func _build_shape(cx: int, cy: int) -> void:
 		_add_obstacle(r, true)
 
 
+## v0.13 true when `c` lies inside one of the inner walls of a shaped room.
+func in_wall_block(c: Vector2) -> bool:
+	for b in wall_blocks:
+		if Rect2(b).has_point(c):
+			return true
+	return false
+
+
 ## v0.13 true when obstacle k is one of the inner walls of a shaped room.
 func _is_wall(k: int) -> bool:
 	return wall_from >= 0 and k >= wall_from and k < wall_from + wall_blocks.size()

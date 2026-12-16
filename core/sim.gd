@@ -554,7 +554,7 @@ func set_items(items: Array[ItemDef]) -> void:
 		lashes += 1
 		for k in it.lash:
 			var v := float(it.lash[k])
-			lash_cfg[k] = minf(float(lash_cfg.get(k, v)), v) if k == "cooldown" else maxf(float(lash_cfg.get(k, 0.0)), v)
+			lash_cfg[k] = minf(float(lash_cfg.get(k, v)), v) if k == "cooldown" or k == "auto" else maxf(float(lash_cfg.get(k, 0.0)), v)
 	if lashes > 1:
 		lash_cfg["reach"] = float(lash_cfg.get("reach", LASH_REACH)) + LASH_STACK * (lashes - 1)
 	# v0.13: the best of each number (the shortest swing time and beam charge).
@@ -2114,13 +2114,13 @@ func _fire() -> void:
 			ev_beam = true
 	if fire_cd > 0.0:
 		return
+	if release_left > 0.0 and _blade_cd <= 0.0:
+		_blade_cd = BLADE_GAP
+		blades.append([player_pos + DIRS8[aim] * 10.0, DIRS8[aim], BLADE_LIFE, {}])
 	if not swing_cfg.is_empty() and _swing_in_reach():
 		_swing()
 		fire_cd = maxf(fire_cd + float(swing_cfg.get("rate", 1.0)) / (stats.get_stat("fireRate") * _fire_tempo()), -DT)
 		return
-	if release_left > 0.0 and _blade_cd <= 0.0:
-		_blade_cd = BLADE_GAP
-		blades.append([player_pos + DIRS8[aim] * 10.0, DIRS8[aim], BLADE_LIFE, {}])
 	var volley: Array = [Shot.new(DIRS8[aim], 1.0)]
 	for m in build.fire:
 		m.on_fire(self, volley)
@@ -2216,9 +2216,10 @@ func _swing_in_reach() -> bool:
 	for e in enemies.count:
 		if enemies.alive[e] != 0 and _in_arc(enemies.pos[e], reach + enemies.radius[e], dir, half):
 			return true
-	for i in eshots.count:
-		if eshots.dead[i] == 0 and _in_arc(eshots.pos[i], reach, dir, half):
-			return true
+	if float(swing_cfg.get("deflect", 1.0)) > 0.0:
+		for i in eshots.count:
+			if eshots.dead[i] == 0 and _in_arc(eshots.pos[i], reach, dir, half):
+				return true
 	return false
 
 
@@ -2243,8 +2244,11 @@ func _swing() -> void:
 		var away: Vector2 = enemies.pos[e] - player_pos
 		var big: bool = enemy_defs[enemies.type[e]].get("boss", false)
 		if knock > 0.0 and not big:
-			var push := (away.normalized() if away.length_squared() > 0.01 else dir) * knock
-			enemies.pos[e] = room.resolve_circle(enemies.pos[e] + push, enemies.radius[e], false)
+			# In steps of at most 8 units, so a knock never pops a colleague through a desk.
+			var unit := away.normalized() if away.length_squared() > 0.01 else dir
+			var steps := maxi(int(ceil(knock / 8.0)), 1)
+			for st in steps:
+				enemies.pos[e] = room.resolve_circle(enemies.pos[e] + unit * (knock / steps), enemies.radius[e], false)
 			grid_dirty = true
 		damage_enemy(e, dmg, 0)
 	if float(swing_cfg.get("deflect", 1.0)) > 0.0:
@@ -2294,7 +2298,34 @@ func beam_end() -> Vector2:
 		t = minf(t, (inner.end.y - player_pos.y) / beam_dir.y)
 	elif beam_dir.y < -0.001:
 		t = minf(t, (inner.position.y - player_pos.y) / beam_dir.y)
+	# The inner walls of a closet or hallway stop it too (slab test per wall block).
+	for b in room.wall_blocks:
+		var hit := _ray_box(player_pos, beam_dir, Rect2(b))
+		if hit >= 0.0:
+			t = minf(t, hit)
 	return player_pos + beam_dir * maxf(t, 0.0)
+
+
+## The distance along `dir` (a unit vector) from `p` to box `b`, or -1 when the ray misses it.
+static func _ray_box(p: Vector2, dir: Vector2, b: Rect2) -> float:
+	var t0 := -INF
+	var t1 := INF
+	for ax in 2:
+		var o: float = p[ax]
+		var dv: float = dir[ax]
+		var lo: float = b.position[ax]
+		var hi: float = b.end[ax]
+		if absf(dv) < 0.000001:
+			if o < lo or o > hi:
+				return -1.0
+			continue
+		var a := (lo - o) / dv
+		var c := (hi - o) / dv
+		t0 = maxf(t0, minf(a, c))
+		t1 = minf(t1, maxf(a, c))
+	if t1 < maxf(t0, 0.0):
+		return -1.0
+	return maxf(t0, 0.0)
 
 
 ## v0.13 the blade waves of a release: they fly on, hit each colleague once and cut enemy shots.
@@ -2310,7 +2341,7 @@ func _update_blades() -> void:
 		var bl: Array = blades[k]
 		bl[0] = bl[0] + bl[1] * speed * DT
 		bl[2] = float(bl[2]) - DT
-		if float(bl[2]) <= 0.0 or not Rect2(RoomLayout.INNER).has_point(bl[0]):
+		if float(bl[2]) <= 0.0 or not Rect2(RoomLayout.INNER).has_point(bl[0]) or room.in_wall_block(bl[0]):
 			blades.remove_at(k)
 			continue
 		var hit: Dictionary = bl[3]
@@ -3119,10 +3150,10 @@ func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0) -> v
 	var form := str(shot.get("form", "fan"))
 	if form == "wall" or form == "close":
 		var gap := clampi(int(shot.get("gap", 2)), 0, maxi(n - 1, 0))
-		var skip := rng.combat.randi_range(0, maxi(n - gap, 0)) if gap > 0 else -100
+		var spots: Array[Vector2] = []
+		var dirs: Array[Vector2] = []
+		var open := PackedByteArray()
 		for k in n:
-			if k >= skip and k < skip + gap:
-				continue
 			var at: Vector2
 			var d: Vector2
 			if form == "wall":
@@ -3133,9 +3164,30 @@ func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0) -> v
 				var a := base + PI + TAU * k / float(n)
 				at = player_pos + Vector2.RIGHT.rotated(a) * float(shot.get("ring", 190.0))
 				d = (player_pos - at).normalized()
-			if not room.is_open(at):
+			spots.append(at)
+			dirs.append(d)
+			open.append(1 if room.is_open(at) else 0)
+		# The gap falls where every one of its places is open floor (agy's review of v0.13: a gap
+		# on places a wall already took left no way through); a ring's gap may wrap round.
+		var skip := -1
+		if gap > 0:
+			var starts: Array[int] = []
+			var last := n - 1 if form == "close" else n - gap
+			for st in last + 1:
+				var ok := true
+				for j in gap:
+					if open[(st + j) % n] == 0:
+						ok = false
+						break
+				if ok:
+					starts.append(st)
+			skip = starts[rng.combat.randi_range(0, starts.size() - 1)] if not starts.is_empty() else rng.combat.randi_range(0, maxi(last, 0))
+		for k in n:
+			if skip >= 0 and posmod(k - skip, n) < gap:
 				continue
-			eshots.add(at, d * speed, shape, dmg, enemies.type[e])
+			if open[k] == 0:
+				continue
+			eshots.add(spots[k], dirs[k] * speed, shape, dmg, enemies.type[e])
 	else:
 		for k in n:
 			var a := base if n == 1 else base + (k / float(n - 1) - 0.5) * spread
@@ -3143,10 +3195,13 @@ func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0) -> v
 			eshots.add(enemies.pos[e] + d * enemies.radius[e], d * speed, shape, dmg, enemies.type[e])
 	var more := clampi(int(shot.get("volleys", 1)), 1, VOLLEY_MAX)
 	if volley == 0 and more > 1:
-		_volleys.append([enemies.id[e], shot, float(shot.get("volley_gap", 0.3)), 1, more])
+		_volleys.append([enemies.id[e], shot, float(shot.get("volley_gap", 0.3)), 1, more, to_player])
 
 
-## v0.13 the volleys still to come: [enemy id, attack, s to the next, volley number, of].
+## v0.13 the volleys still to come: [enemy id, attack, s to the next, volley number, of, the first
+## volley's aim]. A fan keeps that aim (a spiral turns steadily, a school of fish flies where the
+## windup locked it); a wall or a closing ring is aimed anew. Volleys stop while the thrower is
+## frozen, charmed or held, and when the player is down.
 func _update_volleys() -> void:
 	var k := 0
 	while k < _volleys.size():
@@ -3160,10 +3215,12 @@ func _update_volleys() -> void:
 			if enemies.id[i] == int(v[0]) and enemies.alive[i] != 0:
 				e = i
 				break
-		if e < 0 or enemies.held[e] > 0.0:
+		if e < 0 or enemies.held[e] > 0.0 or player_dead or carded.has(enemies.id[e]) \
+				or (statuses.charm_index >= 0 and enemies.has_status(e, statuses.charm_index)):
 			_volleys.remove_at(k)
 			continue
-		_enemy_fire(e, v[1], player_pos - enemies.pos[e], int(v[3]))
+		var form := str(v[1].get("form", "fan"))
+		_enemy_fire(e, v[1], player_pos - enemies.pos[e] if form == "wall" or form == "close" else v[5], int(v[3]))
 		v[3] = int(v[3]) + 1
 		v[2] = float(v[1].get("volley_gap", 0.3))
 		if int(v[3]) >= int(v[4]):

@@ -144,9 +144,9 @@ func _draw_inner_walls(room: RoomLayout) -> void:
 			continue
 		var x := b.position.x
 		while x < b.end.x:
-			if room.is_open(Vector2(x + 4, b.end.y + 4)):
+			if not room.in_wall_block(Vector2(x + 4, b.end.y + 4)):
 				var x0 := x
-				while x < b.end.x and room.is_open(Vector2(x + 4, b.end.y + 4)):
+				while x < b.end.x and not room.in_wall_block(Vector2(x + 4, b.end.y + 4)):
 					x += RoomLayout.SHAPE_CELL
 				var seg := GameView.rect(Rect2(x0, b.end.y, x - x0, 0))
 				var f := Rect2(seg.position.x, seg.position.y - INNER_FACE, seg.size.x, INNER_FACE)

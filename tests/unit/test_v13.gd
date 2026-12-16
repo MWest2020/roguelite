@@ -48,6 +48,22 @@ func test_closing_ring_surrounds_the_player_and_flies_in() -> void:
 		check(s.eshots.vel[i].normalized().dot(to_player) > 0.99, "flying in")
 
 
+func test_a_closing_ring_in_a_corner_still_has_its_gap() -> void:
+	# agy's review: a gap drawn on places the wall already took left no way out.
+	for seed in ["CORNER01", "CORNER02", "CORNER03", "CORNER04", "CORNER05"]:
+		var s := _sim([], [DUMMY], seed)
+		s.player_pos = Vector2(RoomLayout.INNER.position) + Vector2(40, 40)
+		var e := s._add_enemy(0, F.at(200, 100))
+		var shot := {"form": "close", "count": 20, "gap": 4, "ring": 150.0, "speed": 60.0, "shape": "circle"}
+		var open := 0
+		for k in 20:
+			var a := (s.player_pos - s.enemies.pos[e]).angle() + PI + TAU * k / 20.0
+			if s.room.is_open(s.player_pos + Vector2.RIGHT.rotated(a) * 150.0):
+				open += 1
+		s._enemy_fire(e, shot, s.player_pos - s.enemies.pos[e])
+		check(s.eshots.count <= open - 4 + 1, "%s: a gap of four on open floor (%d shots of %d open places)" % [seed, s.eshots.count, open])
+
+
 func test_volleys_turn_and_stop_when_the_thrower_is_freed() -> void:
 	var s := _sim([])
 	var e := s._add_enemy(0, F.at(200, 0))

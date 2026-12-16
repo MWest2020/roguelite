@@ -23,14 +23,14 @@ const VOICES := 10
 ## A sound of the same key never starts twice within this many milliseconds (a fan of hits is
 ## one hit to the ear; a room of tells stays readable).
 ## v0.13 (Mark, 16 Dec 2026: "Sounds need to supplement, not be in the foreground"): longer gaps.
-const MIN_GAP_MS := {"tell": 220, "hit": 160, "death": 110, "block": 180, "hurt": 260}
+const MIN_GAP_MS := {"tell": 220, "hit": 160, "death": 110, "block": 180, "hurt": 260, "power": 120}
 ## v0.13: and across all keys of a kind (twelve colleagues taking a fan of shots are one hit to the
 ## ear, not twelve).
-const KIND_GAP_MS := {"tell": 90, "hit": 70, "death": 60, "block": 120, "hurt": 0}
+const KIND_GAP_MS := {"tell": 90, "hit": 70, "death": 60, "block": 120, "hurt": 0, "power": 0}
 ## The level differences are rendered into the files (tools/sfx/README.md): tells loudest, hits
 ## about 10 dB under them.
 ## v0.13: hits and blocks a further 3 dB under in the mix (they come in crowds).
-const LEVEL_DB := {"tell": 0.0, "hit": -3.0, "death": -1.5, "block": -4.0, "hurt": 0.0}
+const LEVEL_DB := {"tell": 0.0, "hit": -3.0, "death": -1.5, "block": -4.0, "hurt": 0.0, "power": 0.0}
 
 var volume := 5
 var muted := false
@@ -167,11 +167,11 @@ func follow(sim: CoreSim) -> void:
 		play("lash", "block")
 	# v0.13 the player's powers: the swing, the beam firing, the release.
 	if not sim.ev_swings.is_empty():
-		play("swing", "hit")
+		play("swing", "power")
 	if sim.ev_beam:
-		play("beam", "tell")
+		play("beam", "power")
 	if sim.ev_card and sim.ev_active == "release":
-		play("release", "tell")
+		play("release", "power")
 	for ev in sim.ev_defeated:
 		play(_key(int(ev[1]), "death"), "death")
 	for ev in sim.ev_hits:

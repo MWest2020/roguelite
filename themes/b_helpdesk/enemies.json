@@ -1331,7 +1331,7 @@
    "kind": "shot",
    "shape": "circle",
    "interval": 5.0,
-   "speed": 82,
+   "speed": 88,
    "count": 4,
    "spread": 270,
    "volleys": 10,
@@ -1346,7 +1346,7 @@
    "form": "wall",
    "shape": "card",
    "interval": 6.0,
-   "speed": 92,
+   "speed": 100,
    "count": 15,
    "spacing": 30,
    "gap": 3,
@@ -1361,7 +1361,7 @@
    "form": "close",
    "shape": "circle",
    "interval": 6.0,
-   "speed": 64,
+   "speed": 70,
    "count": 22,
    "ring": 200,
    "gap": 4,
@@ -1375,7 +1375,7 @@
    "kind": "shot",
    "shape": "circle",
    "interval": 5.0,
-   "speed": 96,
+   "speed": 102,
    "count": 5,
    "spread": 288,
    "volleys": 12,
@@ -2723,8 +2723,8 @@
        "possess"
       ],
       "gap": [
-       0.6,
-       1.1
+       0.4,
+       0.8
       ]
      },
      {
@@ -2739,8 +2739,8 @@
        "possess"
       ],
       "gap": [
-       0.4,
-       0.9
+       0.3,
+       0.7
       ],
       "combo": {
        "cthulhu_slam": "cth_spiral"
@@ -2758,8 +2758,8 @@
        "doomscroll"
       ],
       "gap": [
-       0.3,
-       0.7
+       0.2,
+       0.5
       ],
       "combo": {
        "cthulhu_dash": "cth_stars"
