@@ -3169,19 +3169,23 @@ func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0) -> v
 			open.append(1 if room.is_open(at) else 0)
 		# The gap falls where every one of its places is open floor (agy's review of v0.13: a gap
 		# on places a wall already took left no way through); a ring's gap may wrap round.
+		# Where no gap fits wholly on open floor, the places that cover the most of it win (agy's
+		# second review: the old fallback could land the gap on wall and leave none).
 		var skip := -1
 		if gap > 0:
 			var starts: Array[int] = []
+			var best := 0
 			var last := n - 1 if form == "close" else n - gap
 			for st in last + 1:
-				var ok := true
+				var c := 0
 				for j in gap:
-					if open[(st + j) % n] == 0:
-						ok = false
-						break
-				if ok:
+					c += open[(st + j) % n]
+				if c > best:
+					best = c
+					starts.clear()
+				if c == best:
 					starts.append(st)
-			skip = starts[rng.combat.randi_range(0, starts.size() - 1)] if not starts.is_empty() else rng.combat.randi_range(0, maxi(last, 0))
+			skip = starts[rng.combat.randi_range(0, starts.size() - 1)]
 		for k in n:
 			if skip >= 0 and posmod(k - skip, n) < gap:
 				continue
