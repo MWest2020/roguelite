@@ -1,0 +1,6 @@
+# Provenance (AGENTS.md: every asset records its provenance).
+drawn_by: "code (art/projectiles-v13/build.py, pixel maps), Claude, coding session, 2026-12-16"
+model: none
+reference_images: none
+concept: "Mark's playtest of v0.12, 16 Dec 2026. Our own drawings; no other game's sprites, palette or icons used."
+approved_by: "nobody yet (Mark sees it with v0.13)"

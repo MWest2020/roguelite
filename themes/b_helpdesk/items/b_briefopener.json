@@ -1,0 +1,30 @@
+{
+  "id": "b_briefopener",
+  "theme": "B",
+  "name": "ITEM_B_BRIEFOPENER_NAME",
+  "flavor": "ITEM_B_BRIEFOPENER_FLAVOR",
+  "type": "active",
+  "quality": 3,
+  "pools": [
+    "treasure",
+    "boss",
+    "shop"
+  ],
+  "tags": [
+    "release",
+    "melee"
+  ],
+  "active": {
+    "effect": "release",
+    "seconds": 7.0,
+    "charges": 1,
+    "rooms": 3,
+    "damage": 3.0,
+    "speed": 1.1,
+    "radius": 30
+  },
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-briefopener.png"
+  }
+}

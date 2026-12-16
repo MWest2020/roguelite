@@ -68,6 +68,13 @@ var terminal := -1
 var breakable := PackedByteArray()
 ## Hit points left per damaged screen (obstacle index -> hp), kept by CoreSim.
 var screen_hp := {}
+## v0.13 the room's shape ("" for the whole room, else one of SHAPES), the part of INNER the
+## player can walk in when it is a box or band (`open_rect`; INNER for an ordinary room), and the
+## inner walls (their obstacle indices are `wall_from` .. `wall_from + wall_blocks.size() - 1`).
+var shape := ""
+var open_rect := INNER
+var wall_blocks: Array[Rect2i] = []
+var wall_from := -1
 ## Where screens broke (world units), for the debris the game draws.
 var broken: Array[Vector2] = []
 ## v0.3: which computer each screen is (obstacle index -> kind index, the game picks the sprite;
@@ -80,6 +87,18 @@ const GONE := Rect2i(-4000, -4000, 1, 1)
 ## computer you can blow up shouldn't be a small, almost indistinguishable thing"): a big cart,
 ## 72x28 units (30x18 before), so it reads as a thing to shoot at and is real cover.
 const SCREEN_SIZE := Vector2i(72, 28)
+## v0.13 room shapes (Mark, 16 Dec 2026: "Room sizing: sometimes a toilet, a hallway?"): inner
+## walls (`wall_blocks`, solid obstacles that stop shots, drawn as wall) leave a smaller room.
+##   closet: a box of CLOSET_SIZE in the middle, a corridor of CORRIDOR units to each door;
+##   hall: a band HALL_DEPTH deep across the room (along the side doors, else from top to
+##   bottom), a corridor to each door off it.
+## Waves in a shaped room are SHAPE_WAVE of the normal size (FloorMap); no template furniture.
+const SHAPES: Array[String] = ["closet", "hall"]
+const SHAPE_WAVE := {"closet": 0.7, "hall": 0.9}
+const CLOSET_SIZE := Vector2i(432, 232)
+const HALL_DEPTH := 168
+const CORRIDOR := 96
+const SHAPE_CELL := 8
 const TERMINAL_SIZE := Vector2i(44, 22)
 
 
@@ -101,9 +120,15 @@ static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: i
 		Rect2i(cx - DOOR_WIDTH / 2, SCREEN.size.y - WALL, DOOR_WIDTH, WALL),
 		Rect2i(0, cy - DOOR_WIDTH / 2, WALL, DOOR_WIDTH),
 	]
+	# v0.13 a shaped room: its inner walls first (no template furniture, no desks along the walls).
+	room.shape = str(opts.get("shape", ""))
+	if not room.shape in SHAPES:
+		room.shape = ""
+	if not room.shape.is_empty():
+		room._build_shape(cx, cy)
 	# The furniture of a template, drawn from the layout stream (only when the theme has templates,
 	# so a theme without them keeps its old layouts).
-	if not templates.is_empty():
+	if not templates.is_empty() and room.shape.is_empty():
 		room.template = rng.randi_range(0, templates.size() - 1)
 		room.mirrored = rng.randi_range(0, 1) == 1
 		for o in templates[room.template].get("obstacles", []):
@@ -116,20 +141,21 @@ static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: i
 		# player who stood still) behind the terminal and the last enemy in front of it pushed
 		# against it forever (the deep-floor fuzz found it).
 		var left := rng.randi_range(0, 1) == 0
-		var tx := INNER.position.x if left else INNER.end.x - TERMINAL_SIZE.x
-		var box := Rect2i(tx, INNER.position.y, TERMINAL_SIZE.x, TERMINAL_SIZE.y)
+		var orc := room.open_rect
+		var tx := orc.position.x if left else orc.end.x - TERMINAL_SIZE.x
+		var box := Rect2i(tx, orc.position.y, TERMINAL_SIZE.x, TERMINAL_SIZE.y)
 		var clash := false
 		for other in room.obstacles:
 			if other.grow(14).intersects(box):
 				clash = true
 		if clash:
-			box.position.x = INNER.end.x - TERMINAL_SIZE.x if left else INNER.position.x
+			box.position.x = orc.end.x - TERMINAL_SIZE.x if left else orc.position.x
 		room.terminal = room.obstacles.size()
 		room._add_obstacle(box, true)
 		template_count += 1
 	# Desks against the top or bottom wall, clear of the doors and of each other.
 	var obstacle_count := template_count + rng.randi_range(2, 4)
-	var tries := 0
+	var tries := 0 if room.shape.is_empty() else 40
 	while room.obstacles.size() < obstacle_count and tries < 40:
 		tries += 1
 		var w := 48 if rng.randi_range(0, 1) == 0 else 72
@@ -179,6 +205,78 @@ static func template_rect(o: Dictionary, mirror: bool) -> Rect2i:
 	return r
 
 
+## v0.13 the inner walls of a closet or hall: every SHAPE_CELL cell of INNER outside the open part
+## (the box or band and a corridor to each door) is wall; rows of wall cells are merged into
+## rectangles, and equal runs of neighbouring rows into one.
+func _build_shape(cx: int, cy: int) -> void:
+	var open: Array[Rect2i] = []
+	var horizontal := has_door(1) or has_door(3) or not (has_door(0) or has_door(2))
+	if shape == "closet":
+		open_rect = Rect2i(cx - CLOSET_SIZE.x / 2, cy - CLOSET_SIZE.y / 2, CLOSET_SIZE.x, CLOSET_SIZE.y)
+	elif horizontal:
+		open_rect = Rect2i(INNER.position.x, cy - HALL_DEPTH / 2, INNER.size.x, HALL_DEPTH)
+	else:
+		open_rect = Rect2i(cx - HALL_DEPTH / 2, INNER.position.y, HALL_DEPTH, INNER.size.y)
+	open.append(open_rect)
+	if has_door(0):
+		open.append(Rect2i(cx - CORRIDOR / 2, INNER.position.y, CORRIDOR, cy - INNER.position.y))
+	if has_door(2):
+		open.append(Rect2i(cx - CORRIDOR / 2, cy, CORRIDOR, INNER.end.y - cy))
+	if has_door(3):
+		open.append(Rect2i(INNER.position.x, cy - CORRIDOR / 2, cx - INNER.position.x, CORRIDOR))
+	if has_door(1):
+		open.append(Rect2i(cx, cy - CORRIDOR / 2, INNER.end.x - cx, CORRIDOR))
+	var cols := INNER.size.x / SHAPE_CELL
+	var rows := INNER.size.y / SHAPE_CELL
+	var runs := {}
+	var rects: Array[Rect2i] = []
+	for row in rows:
+		var y := INNER.position.y + row * SHAPE_CELL
+		var row_runs := []
+		var start := -1
+		for col in cols + 1:
+			var wall := false
+			if col < cols:
+				var c := Vector2i(INNER.position.x + col * SHAPE_CELL + SHAPE_CELL / 2, y + SHAPE_CELL / 2)
+				wall = true
+				for o in open:
+					if o.has_point(c):
+						wall = false
+						break
+			if wall and start < 0:
+				start = col
+			elif not wall and start >= 0:
+				row_runs.append(Vector2i(start, col))
+				start = -1
+		var next := {}
+		for r in row_runs:
+			if runs.has(r):
+				var k: int = runs[r]
+				rects[k].size.y += SHAPE_CELL
+				next[r] = k
+			else:
+				next[r] = rects.size()
+				rects.append(Rect2i(INNER.position.x + r.x * SHAPE_CELL, y, (r.y - r.x) * SHAPE_CELL, SHAPE_CELL))
+		runs = next
+	wall_from = obstacles.size()
+	for r in rects:
+		wall_blocks.append(r)
+		_add_obstacle(r, true)
+
+
+## v0.13 true when `c` lies inside one of the inner walls of a shaped room.
+func in_wall_block(c: Vector2) -> bool:
+	for b in wall_blocks:
+		if Rect2(b).has_point(c):
+			return true
+	return false
+
+
+## v0.13 true when obstacle k is one of the inner walls of a shaped room.
+func _is_wall(k: int) -> bool:
+	return wall_from >= 0 and k >= wall_from and k < wall_from + wall_blocks.size()
+
+
 func _add_obstacle(box: Rect2i, shots: bool) -> void:
 	obstacles.append(box)
 	blocks_shots.append(1 if shots else 0)
@@ -189,15 +287,22 @@ func _add_obstacle(box: Rect2i, shots: bool) -> void:
 ## furniture; kept only when every door can still be reached from the start (a few tries, then
 ## none).
 func _place_screen(rng: RandomNumberGenerator) -> void:
+	var orc := open_rect
+	var mx := 90 if shape.is_empty() else 40
+	var my_top := 70 if shape.is_empty() else 30
+	var my_bot := 60 if shape.is_empty() else 30
+	if orc.size.x - 2 * mx - SCREEN_SIZE.x < 0 or orc.size.y - my_top - my_bot - SCREEN_SIZE.y < 0:
+		return
 	for tries in 12:
-		var x := rng.randi_range(INNER.position.x + 90, INNER.end.x - 90 - SCREEN_SIZE.x)
-		var y := rng.randi_range(INNER.position.y + 70, INNER.end.y - 60 - SCREEN_SIZE.y)
+		var x := rng.randi_range(orc.position.x + mx, orc.end.x - mx - SCREEN_SIZE.x)
+		var y := rng.randi_range(orc.position.y + my_top, orc.end.y - my_bot - SCREEN_SIZE.y)
 		var box := Rect2i(x - x % SPAWN_GRID, y - y % SPAWN_GRID, SCREEN_SIZE.x, SCREEN_SIZE.y)
 		if Vector2(box.get_center()).distance_to(Vector2(PLAYER_START)) < 90.0:
 			continue
 		var clash := false
-		for other in obstacles:
-			if other.grow(36).intersects(box):
+		for k in obstacles.size():
+			# v0.13 the inner walls of a shaped room keep 24 units, not 36 (a corridor-wide gap).
+			if obstacles[k].grow(24 if _is_wall(k) else 36).intersects(box):
 				clash = true
 		if clash:
 			continue
@@ -244,11 +349,14 @@ func has_door(d: int) -> bool:
 
 
 func _spawn_point(rng: RandomNumberGenerator) -> Vector2i:
+	# v0.13: in a shaped room, inside its box or band, nearer the middle allowed.
+	var orc := open_rect
+	var min_d := MIN_SPAWN_DISTANCE if shape.is_empty() else 110
 	for tries in 30:
-		var x := rng.randi_range(INNER.position.x + 36, INNER.end.x - 36)
-		var y := rng.randi_range(INNER.position.y + 36, INNER.end.y - 36)
+		var x := rng.randi_range(orc.position.x + 36, orc.end.x - 36)
+		var y := rng.randi_range(orc.position.y + 36, orc.end.y - 36)
 		var p := Vector2i(x - x % SPAWN_GRID, y - y % SPAWN_GRID)
-		if Vector2(p).distance_to(Vector2(PLAYER_START)) < MIN_SPAWN_DISTANCE:
+		if Vector2(p).distance_to(Vector2(PLAYER_START)) < min_d:
 			continue
 		var blocked := false
 		for o in obstacles:
@@ -256,7 +364,7 @@ func _spawn_point(rng: RandomNumberGenerator) -> Vector2i:
 				blocked = true
 		if not blocked and not _nav_blocked(_nav_cell(Vector2(p))):
 			return p
-	return Vector2i(INNER.position.x + 48, INNER.position.y + 48)
+	return Vector2i(orc.position.x + 48, orc.position.y + 48)
 
 
 ## v0.3 notes: a spot for a readable note, or Vector2.INF when none was found in a few tries.
@@ -266,6 +374,9 @@ func _spawn_point(rng: RandomNumberGenerator) -> Vector2i:
 func note_spot(rng: RandomNumberGenerator, back_wall: bool, taken: Array = []) -> Vector2:
 	for tries in 12:
 		if back_wall:
+			# v0.13: a shaped room has no back wall to hang a note on.
+			if not shape.is_empty():
+				return Vector2.INF
 			var x := rng.randi_range(INNER.position.x + 40, INNER.end.x - 40)
 			x -= x % SPAWN_GRID
 			if absi(x - SCREEN.size.x / 2) < DOOR_WIDTH + 30:

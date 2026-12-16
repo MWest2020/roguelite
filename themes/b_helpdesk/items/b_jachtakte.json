@@ -1,0 +1,25 @@
+{
+  "id": "b_jachtakte",
+  "theme": "B",
+  "name": "ITEM_B_JACHTAKTE_NAME",
+  "flavor": "ITEM_B_JACHTAKTE_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest",
+    "boss"
+  ],
+  "tags": [
+    "set:hunter"
+  ],
+  "hunt": {
+    "per_kill": 0.08,
+    "max": 0.4,
+    "window": 3.0
+  },
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-jachtakte.png"
+  }
+}

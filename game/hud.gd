@@ -10,6 +10,10 @@ const BAND := 18
 ## it is the tabular face too) at 16 and 20, Silkscreen (small capitals) at 8.
 const FONT_SIZE := 20
 const SMALL_SIZE := 8
+## v0.13 the floor banner: wrap width (game pixels), line height and at most this many lines.
+const BANNER_WRAP := 300.0
+const BANNER_LINE := 10.0
+const BANNER_MAX_LINES := 4
 ## VT323 one step down: the invoice amount, so the slip fits the band.
 const SMALL_FONT_UI := 16
 
@@ -61,7 +65,7 @@ var ach_pick := 0
 var music_volume := 4
 var music_muted := false
 ## v0.11 the sound effects' line of the options (volume 0-10, muted).
-var sfx_volume := 7
+var sfx_volume := 5
 var sfx_muted := false
 ## v0.12 accessibility: the drawn attack hints (off by default; game/fx_view.gd `hints`).
 var hints := false
@@ -92,6 +96,7 @@ var _pops: Array = []
 const POP_TIME := 1.1
 var _toast_text := ""
 var _toast_time := 0.0
+var _toast_pending := ""
 var _hint_time := 6.0
 ## True until the player starts the run: the controls hint stays up with the start prompt.
 var waiting := false
@@ -185,11 +190,24 @@ func money_pop(amount: int, at: Vector2) -> void:
 
 
 func toast(text: String) -> void:
+	# v0.13 (Mark: "unreadable due to overlap"): never on top of the floor banner or a title card;
+	# it waits for them (the latest one waiting wins).
+	if _banner_time > 0.0 or _intro_time > 0.0:
+		_toast_pending = text
+		return
 	_toast_text = text
 	_toast_time = 2.5
 
 
+## v0.13: true while a banner, a title card, a toast, a note or a box is on screen (the intercom
+## waits for a quiet moment instead of talking over them).
+func busy() -> bool:
+	return _banner_time > 0.0 or _intro_time > 0.0 or _toast_time > 0.0 or _note_time > 0.0 \
+		or _say_time > 0.0 or _lore_time > 0.0 or _level_time > 0.0
+
+
 func reset_run() -> void:
+	_toast_pending = ""
 	_taunts.clear()
 	_pops.clear()
 	_banner_time = 0.0
@@ -208,6 +226,7 @@ func reset_run() -> void:
 
 ## Drops the texts that were translated when they appeared (after a language switch).
 func clear_texts() -> void:
+	_toast_pending = ""
 	_taunts.clear()
 	_ending_time = 0.0
 	_banner_time = 0.0
@@ -235,11 +254,16 @@ func say_texts() -> Array:
 func banner(title: String, line: String, quirk := "") -> void:
 	_banner_title = title
 	_banner_line = line
-	_banner_lines = _wrap_words(_small, SMALL_SIZE, line, 380.0)
+	_banner_lines = _wrap_words(_small, SMALL_SIZE, line, BANNER_WRAP)
 	# v0.5: the floor's quirk as one more line under the boss hint.
 	if not quirk.is_empty():
-		_banner_lines.append_array(_wrap_words(_small, SMALL_SIZE, quirk, 380.0))
-	_banner_time = 5.0 if not quirk.is_empty() else 4.5
+		_banner_lines.append_array(_wrap_words(_small, SMALL_SIZE, quirk, BANNER_WRAP))
+	# v0.13 (Mark, 16 Dec 2026: "Floor messages sometimes too long / unreadable due to
+	# overlap"): narrower lines, at most four of them, and a little longer on screen per line.
+	if _banner_lines.size() > BANNER_MAX_LINES:
+		_banner_lines = _banner_lines.slice(0, BANNER_MAX_LINES)
+	_banner_time = 3.5 + 0.6 * _banner_lines.size()
+	_toast_time = 0.0
 
 
 ## v0.3: a whiteboard, the fridge note or a sticky note, read with the action button.
@@ -464,6 +488,10 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 			_room_text = "%s   %s   %s" % [tr("UI_FLOOR") % (sim.floor_index + 1), tr("UI_LEVEL") % sim.level, tr("UI_FREED") % sim.defeated_total]
 	if not waiting and not options_open and menu_page < 0:
 		_toast_time -= dt
+		if not _toast_pending.is_empty() and _banner_time <= 0.0 and _intro_time <= 0.0:
+			_toast_text = _toast_pending
+			_toast_time = 2.5
+			_toast_pending = ""
 		_hint_time -= dt
 		_lore_time -= dt
 		_say_time -= dt
@@ -558,7 +586,14 @@ func _draw() -> void:
 	if _hr_time > 0.0 and not _hr_setup.is_empty():
 		_hr_card()
 	if _toast_time > 0.0 and not _toast_text.is_empty():
-		_plated(_font, FONT_SIZE, _toast_text, 66.0)
+		# v0.13: a toast too wide for the big font (an intercom line) goes small and wrapped.
+		if _font != null and _font.get_string_size(_toast_text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x <= 400.0:
+			_plated(_font, FONT_SIZE, _toast_text, 66.0)
+		else:
+			var tl := _wrap_words(_small, SMALL_SIZE, _toast_text, BANNER_WRAP)
+			for pass_ in 2:
+				for k in tl.size():
+					_plated(_small, SMALL_SIZE, tl[k], 60.0 + k * BANNER_LINE, pass_ == 0, pass_ == 1)
 	if _hint_time > 0.0:
 		var lines := _wrap(_small, SMALL_SIZE, tr(HINT_KEYS.get(scheme, "UI_HINT_MOUSE")), 440.0)
 		for pass_ in 2:
@@ -642,8 +677,11 @@ func _floor_ui() -> void:
 		_plated(_small, SMALL_SIZE, _intro_line, 114.0)
 	elif _banner_time > 0.0:
 		_plated(_font, FONT_SIZE, _banner_title, 92.0)
-		for k in _banner_lines.size():
-			_plated(_small, SMALL_SIZE, _banner_lines[k], 106.0 + k * 9.0)
+		# v0.13: every plate first, then every line of text, a line height apart (v0.12 drew each
+		# plate over the line above it, 9 px apart with 11 px plates: the overlap Mark saw).
+		for pass_ in 2:
+			for k in _banner_lines.size():
+				_plated(_small, SMALL_SIZE, _banner_lines[k], 108.0 + k * BANNER_LINE, pass_ == 0, pass_ == 1)
 	if _note_time > 0.0 and _lore_time <= 0.0:
 		_panel(_note_title, _note_text, 206.0)
 	if _level_time > 0.0:

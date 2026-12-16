@@ -131,12 +131,31 @@ static func generate(rng: RngStreams, floor_index: int, cfg: Dictionary) -> Floo
 			f.bosses.append(int(left[rng.layout.randi_range(0, left.size() - 1)]))
 		f.boss_type = f.bosses[0]
 	var screens: Array = cfg.get("screens", [1, 2])
+	# v0.13 (Mark, 16 Dec 2026: "Room sizing: sometimes a toilet, a hallway?"): `room_shapes`
+	# {shape: chance} turns an ordinary fight room into a small one (closet) or a hallway (hall),
+	# RoomLayout.SHAPES; drawn from the layout stream only when the theme asks for it.
+	var shapes: Dictionary = cfg.get("room_shapes", {})
 	for r in f.rooms:
 		var w: Array = waves if r.kind == "normal" else []
+		var shape := ""
+		if r.kind == "normal" and not shapes.is_empty():
+			var roll := rng.layout.randf()
+			for sh in RoomLayout.SHAPES:
+				var ch := float(shapes.get(sh, 0.0))
+				if roll < ch:
+					shape = sh
+					break
+				roll -= ch
+		if not shape.is_empty():
+			var scaled: Array = []
+			for n in w:
+				scaled.append(maxi(int(round(int(n) * float(RoomLayout.SHAPE_WAVE[shape]))), 2))
+			w = scaled
 		var opts := {"terminal": true, "screens": rng.layout.randi_range(int(screens[0]), int(screens[1])) if r.kind == "normal" else 0,
-			"door_mask": r.mask, "clear_centre": r.kind != "normal", "types": cfg.get("types", []), "squads": cfg.get("squads", [])}
+			"door_mask": r.mask, "clear_centre": r.kind != "normal", "types": cfg.get("types", []), "squads": cfg.get("squads", []),
+			"shape": shape}
 		# The treasure and boss rooms keep their middle free (pedestals, the boss fight).
-		var t: Array = templates if r.kind == "normal" or r.kind == "start" else []
+		var t: Array = templates if (r.kind == "normal" or r.kind == "start") and shape.is_empty() else []
 		if r.kind == "review":
 			w = []
 		r.layout = RoomLayout.generate(rng.layout, floor_index * 64 + r.id, enemy_types, w, t, opts)

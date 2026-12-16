@@ -1,0 +1,30 @@
+{
+  "id": "b_de_headhunter",
+  "theme": "B",
+  "name": "ITEM_B_DE_HEADHUNTER_NAME",
+  "flavor": "ITEM_B_DE_HEADHUNTER_FLAVOR",
+  "type": "passive",
+  "quality": 4,
+  "pools": [
+    "start"
+  ],
+  "tags": [
+    "transform:hunter",
+    "needs:3",
+    "transformation"
+  ],
+  "stats": {
+    "damage": {
+      "mult": 1.1
+    },
+    "moveSpeed": {
+      "mult": 1.08
+    }
+  },
+  "hunt": {
+    "per_kill": 0.15,
+    "max": 1.0,
+    "window": 4.5
+  },
+  "unlock": "default"
+}

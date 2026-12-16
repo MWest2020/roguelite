@@ -54,6 +54,9 @@ const RALLY_LIFE := 0.45
 var hints := false
 ## v0.12 the tentacle arm's lash: [from, to, seconds left, what].
 var _lashes: Array = []
+## v0.13 the melee swings: [from, angle, reach, arc, seconds left].
+var _swings: Array = []
+const SWING_LIFE := 0.16
 const LASH_LIFE := 0.2
 
 
@@ -99,6 +102,11 @@ func ingest() -> void:
 		_auras.append([a[0], a[1], AURA_LIFE])
 	for l in sim.ev_lash:
 		_lashes.append([l[0], l[1], LASH_LIFE, l[2]])
+	for w in sim.ev_swings:
+		_swings.append([w[0], w[1], w[2], w[3], SWING_LIFE])
+	if sim.ev_beam:
+		_flash = maxf(_flash, 0.06)
+		shake = maxf(shake, 0.2)
 	# v0.12 a colleague crouching for a dash scuffs the carpet (part of its pose).
 	var en := sim.enemies
 	for e in en.count:
@@ -155,6 +163,12 @@ func ingest() -> void:
 
 
 func advance(dt: float) -> void:
+	var keep_sw := []
+	for w in _swings:
+		w[4] -= dt
+		if w[4] > 0.0:
+			keep_sw.append(w)
+	_swings = keep_sw
 	var keep_lash := []
 	for l in _lashes:
 		l[2] -= dt
@@ -297,6 +311,7 @@ func _draw() -> void:
 		_telegraphs()
 	_body_tells()
 	_lash_draw()
+	_powers_draw()
 	var en := sim.enemies
 	for e in en.count:
 		if en.alive[e] == 0:
@@ -489,6 +504,57 @@ func _lash_draw() -> void:
 		draw_polyline(pts, core, 2.0)
 		for k in range(2, pts.size() - 1, 3):
 			draw_rect(Rect2(pts[k].round(), Vector2(1, 1)), sucker)
+
+
+## v0.13 the player's powers: the swing (a bright sweep along the arc), the beam (its charge as a
+## growing glow at the player, then a wide bright band with a white core that flickers) and the
+## blade waves of a release (crescents facing where they fly). Player colours only (the
+## player-shot cyan and white), never the enemy-shot pink.
+func _powers_draw() -> void:
+	var cyan: Color = pal["player-shot"]
+	var white: Color = pal.get("paper", Color.WHITE)
+	for w in _swings:
+		var t: float = 1.0 - w[4] / SWING_LIFE
+		var c := GameView.to_screen(w[0]) + Vector2(0, -8)
+		var r: float = w[2] * GameView.SCALE
+		var half: float = w[3] * 0.5
+		var a0: float = w[1] - half
+		var sweep: float = w[3] * minf(t * 1.6, 1.0)
+		var col := cyan
+		col.a = 1.0 - t * 0.7
+		draw_arc(c, r, a0, a0 + sweep, 18, col, 4.0)
+		var wc := white
+		wc.a = 1.0 - t
+		draw_arc(c, r - 3.0, a0, a0 + sweep, 18, wc, 1.0)
+	var p := GameView.to_screen(sim.player_pos) + Vector2(0, -10)
+	if not sim.beam_cfg.is_empty() and sim.beam_left <= 0.0 and sim.beam_charge > 0.0:
+		var f := clampf(sim.beam_charge / float(sim.beam_cfg.get("charge", 3.0)), 0.0, 1.0)
+		var gc := cyan
+		gc.a = 0.25 + 0.5 * f
+		draw_circle(p, 1.0 + 4.0 * f, gc)
+		if f > 0.8:
+			draw_arc(p, 6.0 + 2.0 * sin(sim.tick * 0.9), 0.0, TAU, 16, white, 1.0)
+	if sim.beam_left > 0.0:
+		var to := GameView.to_screen(sim.beam_end()) + Vector2(0, -10)
+		var wdt := float(sim.beam_cfg.get("width", 24.0)) * GameView.SCALE
+		var flick := 0.85 + 0.15 * sin(sim.tick * 1.7)
+		var bc := cyan
+		bc.a = 0.55
+		draw_line(p, to, bc, wdt * flick)
+		draw_line(p, to, cyan, wdt * 0.55 * flick)
+		draw_line(p, to, white, maxf(wdt * 0.22, 1.0))
+		draw_circle(p, wdt * 0.5, white)
+	for bl in sim.blades:
+		var c := GameView.to_screen(bl[0]) + Vector2(0, -8)
+		var r := float(sim.release_cfg.get("radius", 30.0)) * GameView.SCALE
+		var ang: float = (bl[1] as Vector2).angle()
+		var fade := clampf(float(bl[2]) / 0.3, 0.0, 1.0)
+		var col := cyan
+		col.a = fade
+		draw_arc(c, r, ang - 1.2, ang + 1.2, 14, col, 4.0)
+		var wc := white
+		wc.a = fade
+		draw_arc(c, r + 1.0, ang - 0.9, ang + 0.9, 12, wc, 1.5)
 
 
 ## v0.11 a raised shield: a bold arc in front of its bearer, where the Core stops shots

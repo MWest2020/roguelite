@@ -1,0 +1,33 @@
+{
+  "id": "b_jagershoed",
+  "theme": "B",
+  "name": "ITEM_B_JAGERSHOED_NAME",
+  "flavor": "ITEM_B_JAGERSHOED_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "shop",
+    "secret"
+  ],
+  "tags": [
+    "set:hunter"
+  ],
+  "stats": {
+    "moveSpeed": {
+      "mult": 1.06
+    },
+    "range": {
+      "mult": 1.12
+    }
+  },
+  "hunt": {
+    "per_kill": 0.06,
+    "max": 0.3,
+    "window": 4.0
+  },
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-jagershoed.png"
+  }
+}

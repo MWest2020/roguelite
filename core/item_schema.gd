@@ -13,7 +13,7 @@ const RENDER_MODES: Array[String] = ["bullet", "laser", "wave", "boomerang", "or
 const ORIENTS: Array[String] = ["velocity", "spin", "tumble", "fixed"]
 const TOP_KEYS: Array[String] = [
 	"id", "theme", "name", "flavor", "type", "quality", "pools", "tags", "stats", "modules", "visual", "unlock",
-	"active", "familiar", "movement", "lash",
+	"active", "familiar", "movement", "lash", "swing", "beam", "hunt",
 ]
 ## v0.7 movement items (Mark's playtest of v0.6: "rollerblades, skateboards, items om sneller te
 ## worden, maar chaos, mayhem"): how a carried item changes the player's movement. Several items
@@ -33,7 +33,22 @@ const MOVEMENT_KEYS := [["inertia", 0.0, 0.98], ["bounce", 0.0, 1.0], ["ram", 0.
 ## attacks, its shield down, its windup broken off), pull (share of the way an ordinary colleague
 ## is pulled in), damage (x a shot's damage).
 const LASH_KEYS := [["reach", 40.0, 400.0], ["cooldown", 0.3, 10.0], ["hold", 0.0, 3.0], ["pull", 0.0, 1.0],
-	["damage", 0.0, 10.0]]
+	["damage", 0.0, 10.0], ["auto", 0.5, 20.0]]
+## v0.13 melee (Mark, 16 Dec 2026: "Still missing melee options"): with a `swing` the fire button
+## swings instead of shooting whenever a colleague or an enemy shot is within `reach` units in
+## the `arc` (degrees) round the aim: every colleague in it takes `damage` x a shot's damage and is
+## knocked `knockback` units back, every enemy shot in it is swatted away (`deflect` 1). A swing
+## takes `rate` x the time of a shot (CoreSim._swing).
+const SWING_KEYS := [["reach", 30.0, 200.0], ["arc", 30.0, 360.0], ["damage", 0.1, 20.0], ["knockback", 0.0, 200.0],
+	["deflect", 0.0, 1.0], ["rate", 0.3, 4.0]]
+## v0.13 the charged beam ("a big beam special"): `charge` s of holding fire fill it, then a beam
+## `length` units long and `width` wide burns along the aim for `time` s, `damage` x a shot's
+## damage per second to every colleague in it, and clears the enemy shots it crosses (CoreSim._beam).
+const BEAM_KEYS := [["charge", 0.5, 20.0], ["length", 100.0, 1200.0], ["width", 6.0, 120.0], ["time", 0.1, 3.0],
+	["damage", 0.5, 100.0]]
+## v0.13 the hunt ("a hunter must hunt", our own line): every colleague freed within `window` s of
+## the last raises the damage by `per_kill` (a share), up to `max`; a hit taken ends the streak.
+const HUNT_KEYS := [["per_kill", 0.01, 1.0], ["max", 0.05, 3.0], ["window", 0.5, 15.0]]
 ## v0.3 start familiars: how a familiar item behaves. guard: orbits the player, stops enemy shots
 ## and zaps the nearest intruder; shooter: follows the player and throws the player's shots.
 ## v0.3: orbit (circles close and bumps enemies it touches), aura (puts a status on the enemies
@@ -53,7 +68,10 @@ const FAMILIAR_KINDS: Array[String] = ["guard", "shooter", "orbit", "aura"]
 ## v0.8: turret (a paper-jam turret where the player stands, `seconds` long, throwing one of the
 ## player's shots at the nearest enemy every `interval` s at `damage` x the player's damage).
 ## `bubble`: the string key the game shows over the boss a freeze stops (default the card's).
-const ACTIVE_EFFECTS: Array[String] = ["freeze_enemies", "shockwave", "nuke", "heal", "charm", "shield", "rush", "charge", "turret"]
+## v0.13 release ("a sword-release style power", our own): for `seconds` every shot also throws a
+## blade wave (`damage` x a shot's damage to each colleague it passes, `speed` units/s, `radius`
+## units wide), which cuts through enemy shots (CoreSim._update_blades).
+const ACTIVE_EFFECTS: Array[String] = ["freeze_enemies", "shockwave", "nuke", "heal", "charm", "shield", "rush", "charge", "turret", "release"]
 const ACTIVE_KEYS: Array[String] = ["effect", "seconds", "charges", "rooms", "kills", "per_floor", "damage", "radius", "share", "boss_share", "heal",
 	"speed", "fire", "crash", "crash_mult", "knockback", "interval", "bubble"]
 const REQUIRED: Array[String] = ["id", "theme", "name", "flavor", "type", "quality", "pools", "tags"]
@@ -135,6 +153,12 @@ static func validate(d, ctx: Dictionary = {}) -> Array[String]:
 		_check_movement(d["movement"], where, e)
 	if d.has("lash"):
 		_check_keys(d["lash"], "lash", LASH_KEYS, where, e)
+	if d.has("swing"):
+		_check_keys(d["swing"], "swing", SWING_KEYS, where, e)
+	if d.has("beam"):
+		_check_keys(d["beam"], "beam", BEAM_KEYS, where, e)
+	if d.has("hunt"):
+		_check_keys(d["hunt"], "hunt", HUNT_KEYS, where, e)
 	return e
 
 

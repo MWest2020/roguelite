@@ -44,7 +44,9 @@ const SETTINGS_PATH := "user://settings.cfg"
 ## ook zachter"), the sound effects on their own line.
 const MUSIC_DEFAULT := 4
 const MUSIC_DEFAULT_V8 := 7
-const SFX_DEFAULT := 7
+## v0.13 (Mark, 16 Dec 2026: "Sounds need to supplement, not be in the foreground"): 5 (was 7).
+const SFX_DEFAULT := 5
+const SFX_DEFAULT_V11 := 7
 ## Languages (v0.2.1, Mark's mail of 4 Dec 2026: "language afhankelijk van browser? en
 ## aanpasbaar?"). The default follows the system language, which on the Web is the browser's
 ## (navigator.language), English for anything but Dutch; the options menu switches it, and the
@@ -79,6 +81,8 @@ var _light: Node2D
 var _fx: Node2D
 var _eshot_layers: Array[ProjectileLayer] = []
 var _eshot_orient: Array[String] = []
+## v0.13 per enemy type, the layer index of each shot shape (theme.json enemyShotLooks).
+var _eshot_look: Array[PackedInt32Array] = []
 var _player: Sprite2D
 ## Familiars (v0.3 start), drawn y-sorted with the characters; frames bob on the tick.
 var _familiar_sprites: Array[Sprite2D] = []
@@ -162,6 +166,9 @@ var _phase_shown := {}
 var _transforms_seen := 0
 ## v0.5: seconds until the floor's intercom speaks (PA_<BAND>_n, a toast).
 var _pa_wait := 25.0
+## v0.13: the floor intercom's first line comes 60-100 s into a floor, then every 120-200 s.
+const PA_FIRST := Vector2(60.0, 100.0)
+const PA_GAP := Vector2(120.0, 200.0)
 ## v0.12 the start flow: the title and menu screens (null when the game starts straight into a
 ## run), the open personnel file (0..2, -1 for none), where the files live, the running
 ## challenge (theme.json challenges; {} for a normal run) and whether it was done this run.
@@ -312,7 +319,9 @@ func _new_run(seed_code: String) -> void:
 	# floor (v0.4: congregation, a calm room of the Greats, when the floor has one).
 	if sim.floor_mode and config.has("room"):
 		for r in sim.floor.rooms:
-			if r.kind == config["room"] or (config["room"] == "congregation" and r.congregation) or (config["room"] == "spawner" and r.spawners):
+			# v0.13: closet|hall, a shaped fight room.
+			if r.kind == config["room"] or (config["room"] == "congregation" and r.congregation) or (config["room"] == "spawner" and r.spawners) \
+					or (r.layout != null and r.layout.shape == config["room"]):
 				sim.enter_room(r.id, -1)
 				break
 	_loot_given = false
@@ -851,13 +860,25 @@ func _build_nodes() -> void:
 	# A shape the theme does not draw falls back to its first enemy-shot sprite.
 	var fallback: Dictionary = shots.values()[0] if not shots.is_empty() else {"sprite": pack.meta["projectileDefaults"]["bullet"], "orient": "fixed"}
 	for shape in EnemyShotPool.SHAPES:
-		var spec: Dictionary = shots.get(shape, fallback)
-		var layer := ProjectileLayer.new()
-		var orient: String = spec.get("orient", "fixed")
-		layer.setup(_atlas(spec["sprite"], orient != "fixed"), EnemyShotPool.MAX)
-		add_child(layer)
-		_eshot_layers.append(layer)
-		_eshot_orient.append(orient)
+		_add_eshot_layer(shots.get(shape, fallback))
+	# v0.13 what each colleague throws (theme.json enemyShotLooks: enemy id -> {shape: look}):
+	# a layer per look, and per enemy type the layer of each shape (the shape's own by default).
+	var looks: Dictionary = pack.meta.get("enemyShotLooks", {})
+	var look_layer := {}
+	_eshot_look.clear()
+	for def in pack.enemy_defs():
+		var row := PackedInt32Array()
+		var mine: Dictionary = looks.get(str(def.get("id", "")), {})
+		for s in EnemyShotPool.SHAPES.size():
+			var look := str(mine.get(EnemyShotPool.SHAPES[s], ""))
+			if look.is_empty() or not shots.has(look):
+				row.append(s)
+				continue
+			if not look_layer.has(look):
+				look_layer[look] = _eshot_layers.size()
+				_add_eshot_layer(shots[look])
+			row.append(int(look_layer[look]))
+		_eshot_look.append(row)
 	for k in CoreSim.MAX_FAMILIARS:
 		var fs := Sprite2D.new()
 		fs.centered = false
@@ -1165,6 +1186,16 @@ func _physics_process(_delta: float) -> void:
 		_capture.call_deferred(config["screenshot"])
 
 
+## One drawing layer of enemy shots (a sprite and how it turns: fixed, velocity, velocity4).
+func _add_eshot_layer(spec: Dictionary) -> void:
+	var layer := ProjectileLayer.new()
+	var orient: String = spec.get("orient", "fixed")
+	layer.setup(_atlas(spec["sprite"], orient != "fixed"), EnemyShotPool.MAX)
+	add_child(layer)
+	_eshot_layers.append(layer)
+	_eshot_orient.append(orient)
+
+
 ## v0.5 per-floor identity: now and then the intercom of the floor (PA_<BAND>_n) as a toast.
 func _intercom() -> void:
 	if not sim.floor_mode or sim.player_dead:
@@ -1172,7 +1203,12 @@ func _intercom() -> void:
 	_pa_wait -= CoreSim.DT
 	if _pa_wait > 0.0:
 		return
-	_pa_wait = sim.rng.visual.randf_range(35.0, 60.0)
+	# v0.13 (Mark, 16 Dec 2026: "PA announcements should be infrequent"): two to three minutes
+	# apart (35-60 s before), and only between fights with nothing else on screen; else it waits.
+	if not sim.doors_open or _hud.busy():
+		_pa_wait = 6.0
+		return
+	_pa_wait = sim.rng.visual.randf_range(PA_GAP.x, PA_GAP.y)
 	var line := _line("PA_%s_" % str(sim.band.get("id", "")).to_upper())
 	if not line.is_empty():
 		_hud.toast(line)
@@ -1318,7 +1354,10 @@ func _floor_events() -> void:
 		var perk_names := PackedStringArray()
 		for id in sim.ev_level_up:
 			perk_names.append(tr("PERK_" + str(id).to_upper()))
-		_hud.level_up(tr("UI_LEVEL_UP") % sim.level, "  ·  ".join(perk_names))
+		# v0.13 (Mark, 16 Dec 2026: "Mutation messages and level-up messages don't need to be
+		# shown (leave mystery)"): only the sparkle; the perks still apply, unannounced.
+		if config.get("level_text", false):
+			_hud.level_up(tr("UI_LEVEL_UP") % sim.level, "  ·  ".join(perk_names))
 		_fx.level_up(sim.player_pos)
 	if sim.ev_card:
 		# v0.5: each active effect has its own toast (the onboarding card keeps its line).
@@ -1470,7 +1509,11 @@ func _v010_events() -> void:
 		_held_seen += 1
 		var key := it.name.trim_suffix("_NAME") + "_PICKUP"
 		if "mutation" in it.tags:
-			_hud.boss_intro(tr("MUTATION_CARD"), tr(key) if pack.string_keys.has(key) else tr(it.name))
+			# v0.13 (Mark: "leave mystery"): no card; the body changes and that is all. Only a
+			# mutation that acts on its own says so in one line (the tentacle: "It lashes out.").
+			var act := it.name.trim_suffix("_NAME") + "_ACTS"
+			if pack.string_keys.has(act):
+				_hud.toast(tr(act))
 			_fx.shake = maxf(_fx.shake, 0.3)
 			_fx.level_up(sim.player_pos)
 		elif pack.string_keys.has(key):
@@ -1480,7 +1523,9 @@ func _v010_events() -> void:
 		_transforms_seen = sim.transforms.size()
 		_apply_look()
 		var sub := tf.name.trim_suffix("_NAME") + "_PICKUP"
-		_hud.boss_intro(tr(tf.name), tr(sub) if pack.string_keys.has(sub) else "")
+		# v0.13: the mutation set's transformation stays a mystery too (no card, only the look).
+		if not "transform:mutation" in tf.tags:
+			_hud.boss_intro(tr(tf.name), tr(sub) if pack.string_keys.has(sub) else "")
 		_fx.shake = maxf(_fx.shake, 0.5)
 		_fx.shockwave(sim.player_pos, 120.0)
 		_fx.level_up(sim.player_pos)
@@ -1557,8 +1602,12 @@ func _floor_banner() -> void:
 	var hint := tr("%s%d" % [key, sim.rng.visual.randi_range(0, n - 1)]) if n > 0 else ""
 	# v0.5: the floor's quirk (QUIRK_<BAND>) under the hint, and the intercom starts again.
 	var quirk_key := "QUIRK_" + str(sim.band.get("id", "")).to_upper()
-	_hud.banner(title, hint, tr(quirk_key) if pack.string_keys.has(quirk_key) else "")
-	_pa_wait = sim.rng.visual.randf_range(18.0, 30.0)
+	# v0.13 (Mark: "Floor messages sometimes too long"): a band without a quirk says nothing about
+	# it (an empty `quirk` and no drift: the Helpdesk's "no floor effect" line is gone).
+	var has_quirk: bool = not (sim.band.get("quirk", {}) as Dictionary).is_empty() or float(sim.band.get("drift", 0.0)) > 0.0
+	var quirk := tr(quirk_key) if pack.string_keys.has(quirk_key) and has_quirk else ""
+	_hud.banner(title, hint, quirk)
+	_pa_wait = sim.rng.visual.randf_range(PA_FIRST.x, PA_FIRST.y)
 
 
 ## The department's room bases and the band's enemy tint (deeper floors look more taken over).
@@ -2014,12 +2063,16 @@ func _load_music_settings() -> void:
 			_save_setting("audio", "music_volume", str(MUSIC_DEFAULT))
 		_hud.music_muted = str(cfg.get_value("audio", "music_muted", "0")) == "1"
 		_hud.sfx_volume = clampi(int(str(cfg.get_value("audio", "sfx_volume", str(SFX_DEFAULT)))), 0, 10)
+		# v0.13: a saved sound volume of exactly the old default moves down once, like the music.
+		if int(str(cfg.get_value("audio", "defaults", "0"))) < 13 and _hud.sfx_volume == SFX_DEFAULT_V11:
+			_hud.sfx_volume = SFX_DEFAULT
+			_save_setting("audio", "sfx_volume", str(SFX_DEFAULT))
 		_hud.sfx_muted = str(cfg.get_value("audio", "sfx_muted", "0")) == "1"
-		if int(str(cfg.get_value("audio", "defaults", "0"))) < 11:
-			_save_setting("audio", "defaults", "11")
+		if int(str(cfg.get_value("audio", "defaults", "0"))) < 13:
+			_save_setting("audio", "defaults", "13")
 	elif not config.get("no_settings", false) and not FileAccess.file_exists(SETTINGS_PATH):
-		# A first start: the defaults are already v0.11's.
-		_save_setting("audio", "defaults", "11")
+		# A first start: the defaults are already v0.13's.
+		_save_setting("audio", "defaults", "13")
 	_music.volume = _hud.music_volume
 	_music.muted = _hud.music_muted
 	_music.apply_volume()
@@ -2197,6 +2250,9 @@ func _render(stepped := true) -> void:
 	var es := sim.eshots
 	for i in es.count:
 		var sh: int = es.shape[i]
+		var src: int = es.src[i]
+		if src >= 0 and src < _eshot_look.size():
+			sh = _eshot_look[src][sh]
 		var frame := 0
 		match _eshot_orient[sh]:
 			"velocity":

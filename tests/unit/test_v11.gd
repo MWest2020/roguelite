@@ -358,7 +358,7 @@ func test_sfx_bus_and_quieter_music() -> void:
 		if def.has("pattern"):
 			kinds["phase"] = true
 		moves += kinds.size()
-	eq(fx.loaded(), pack.enemy_defs().size() * 3 + moves + 3, "every type's three sounds, a tell per move and the three shared ones load")
+	eq(fx.loaded(), pack.enemy_defs().size() * 3 + moves + 6, "every type's three sounds, a tell per move and the six shared ones (v0.13: swing, beam, release) load")
 	check(not fx.play("de_klant-tell", "tell"), "silent before the first input (browser rule)")
 	fx.live = true
 	check(fx.play("de_klant-tell", "tell"), "then a tell plays")

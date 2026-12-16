@@ -544,3 +544,44 @@ What moved it, each pass measured on the same 48 seeds (alive after floor 8):
 Reading: floors 1 and 2 cost the bot more than twice as much per room as in v0.11 (0.35 and 0.83 half-hearts against 0.14 and 0.66), but with three hearts it still clears floor 1 every time; the first deaths come on floor 2 and the wall is floors 3-6, where three quarters of a heart a hit and the heavier moves end half the runs. The bosses cost the bot less per fight than in v0.11 (one move at a time instead of every attack on its own cooldown), and are harder for a human the first times: the moves are drawn at random, the phases change the set, combos chain a move into the next and feints turn the pose half way. A human who learns the poses and sounds dodges the dashes and slams that cost a whole heart, so these numbers are a floor for a careful human, not a ceiling. Rooms take 6-12 s.
 
 Levers, if Mark's playtest finds it too hard or too easy: `balance.cfg` `[floor_damage]` (the steepest: floors 3-6), the wave size (`floors.json` `scale.wave_base`), per attack its `windup`, `interval`, `track` and `damage` (`enemies.json`), per boss its `pattern` (`gap` per phase, `feint`, `combo`, `roar`, `burst`).
+
+### v0.13: feel and content (Mark's playtest of v0.12, 16 Dec 2026)
+
+Same probe and the same 48 seeds as v0.10-v0.12 (`tools/survival_probe.gd -- --seeds=16 --first=0/16/32 --floors=14 --human --json=...`, three processes, merged), on the v0.13 branch with the art of #80 merged. Mark did not ask for another difficulty step this time, so the aim was v0.12's curve with the new content in. What moves the bot: the new items in the pools (the bot takes the first weapon on a boss pedestal: the Beamer and the Headhunt Mandate are there now), closets and hallways (fewer colleagues), Dagon on floors 10-14, C.T.H.U.L.H.U.'s new patterns. The loot of a seed differs from v0.12 (more items in the pools), so a seed is not the same run as before; read the trend, not a single floor.
+
+| Floor | v0.12: survive | v0.12: alive after | **v0.13: survive** | **v0.13: alive after** | v0.12: ½-hearts per room | **v0.13** | v0.12: ½-hearts per boss | **v0.13** | **v0.13: clear time** |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 100 % | 100 % | **96 %** | **96 %** | 0.35 | **0.43** | 1.33 | **1.39** | **5.9 s** |
+| 2 | 88 % | 88 % | **83 %** | **79 %** | 0.83 | **0.96** | 0.81 | **0.55** | **8.2 s** |
+| 3 | 76 % | 67 % | **79 %** | **62 %** | 1.22 | **1.04** | 1.64 | **1.20** | **9.3 s** |
+| 4 | 72 % | 48 % | **87 %** | **54 %** | 0.81 | **0.58** | 1.30 | **1.04** | **7.8 s** |
+| 5 | 83 % | 40 % | **81 %** | **44 %** | 0.60 | **0.73** | 0.95 | **0.43** | **11.0 s** |
+| 6 | 58 % | 23 % | **76 %** | **33 %** | 1.11 | **0.54** | 0.00 | **2.00** | **10.3 s** |
+| 7 | 100 % | 23 % | **75 %** | **25 %** | 0.96 | **0.83** | 1.27 | **1.33** | **11.1 s** |
+| 8 | 91 % | 21 % | **92 %** | **23 %** | 0.51 | **0.15** | 1.20 | **0.18** | **7.9 s** |
+| 9 | 100 % | 21 % | **100 %** | **23 %** | 0.43 | **0.51** | 0.30 | **0.27** | **12.7 s** |
+| 10 | 100 % | 21 % | **100 %** | **23 %** | 0.66 | **0.33** | 1.20 | **0.27** | **12.3 s** |
+| 11 | 100 % | 21 % | **100 %** | **23 %** | 1.05 | **0.31** | 0.75 | **0.27** | **13.1 s** |
+| 12 | 70 % | 15 % | **91 %** | **21 %** | 1.33 | **0.55** | 1.29 | **4.65** | **11.4 s** |
+| 13 | 86 % | 12 % | **80 %** | **17 %** | 0.94 | **0.72** | 2.25 | **2.25** | **7.0 s** |
+| 14 | 67 % | 8 % | **100 %** | **17 %** | 1.41 | **0.60** | 2.62 | **8.44** | **6.9 s** |
+
+| Measure | v0.12 | **v0.13** |
+|---|---|---|
+| Alive after floor 8 | 21 % | **23 %** |
+| Whole run (14 floors) finished | 4 of 48 | **8 of 48** |
+| Deaths: normal / champion / boss rooms | 20 / 6 / 18 | **19 / 4 / 17** |
+| Minutes for the bot (median run) | 6.2 | **7.1** |
+
+The passes (alive after floor 8, same seeds):
+
+| Pass | Alive after floor 8 |
+|---|---|
+| v0.12 | 21 % |
+| v0.13 first cut: the Beamer at 9x a shot per second for 0.7 s every 3 s, closets 55 % and hallways 80 % of a room's colleagues, the Headhunt Mandate up to +60 % | 31 % |
+| + the Beamer 5x for 0.6 s every 4 s, closets 70 %, hallways 90 % | 33 % |
+| + **as merged**: the Headhunt Mandate +8 % a catch up to +40 %; C.T.H.U.L.H.U. a little faster (spiral 88 and 102, tide 100, closing ring 70 units/s; gaps between moves 0.4-0.8, 0.3-0.7, 0.2-0.5 s); agy's review fixes (a wall or ring's gap always on open floor, volleys keep their aim) | **23 %** |
+
+Reading: back on v0.12's curve (one in five alive after floor 8); the bot dies on floors 2-7 as before, quarter 2 stays lighter for the bot than quarter 1 (issue #76). The bot reads no tell and never uses the Letter Opener, and it does not dodge C.T.H.U.L.H.U.'s gaps on purpose (it sidesteps close shots), so the boss numbers say little about how the new phases feel to a human.
+
+Levers: `b_beamer.json` `beam` (charge, time, damage), `b_jachtakte.json` `hunt`, `RoomLayout.SHAPE_WAVE` and `floors.json` `room_shapes` (how many closets and hallways), per C.T.H.U.L.H.U. move `speed`, `count`, `gap`, `volleys` (`enemies.json`), and as before `balance.cfg` `[floor_damage]`.

@@ -86,6 +86,26 @@ Command line: `--no-title` starts straight into a run (with the file used last),
 `--show-confirm`, `--show-menu`, `--show-chars` and `--show-challenges` draw that screen with
 example files (nothing is read or written).
 
+## New in v0.13 (what to try)
+
+Design: `docs/explanation/v0.13-plan.md`. Nothing new to press: everything below works with the
+controls you know.
+
+- **Quieter:** sound effects 5-7 dB softer (default 5 of 10; a saved 7 moves to 5 once), the
+  intercom every two or three minutes, no level-up or mutation text. Banner lines never overlap.
+- **Melee:** the sysadmin (third character) swings his Five-Kilo Keyboard at anything within reach
+  in front of him, and bats enemy shots away; the **Telescopic Pointer** gives any character that
+  swing. Far away you still throw.
+- **The Beamer:** keep firing; a glow grows at your hands; after 4 s a wide beam burns along your
+  aim (sweep it by turning).
+- **Letter Opener** (active, the card button): seven seconds of blade waves with your shots.
+- **Headhunt Mandate, Headhunter's Hat, Telescopic Pointer:** free colleagues quickly one after
+  another and you hit harder; all three make THE HEADHUNTER.
+- **Tentacle Arm:** it now lashes by itself at a colleague winding up near you ("It lashes out.").
+- **C.T.H.U.L.H.U.** (floor 8): a spiral, then walls with a gap, then rings that close round you.
+- **Dagon** (floors 10-14) throws fish. Every colleague throws something of its own.
+- **Closets and hallways:** some fight rooms are small or a corridor.
+
 ## Controls
 
 Two presets for keyboard and mouse (Mark's mail of 4 December 2026), chosen in the options menu

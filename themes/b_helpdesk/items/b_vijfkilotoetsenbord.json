@@ -50,5 +50,13 @@
       "trail": null
     }
   },
-  "unlock": "default"
+  "unlock": "default",
+  "swing": {
+    "reach": 62,
+    "arc": 150,
+    "damage": 2.0,
+    "knockback": 40,
+    "deflect": 1,
+    "rate": 1.2
+  }
 }
