@@ -234,6 +234,193 @@
     "card": {
       "sprite": "projectiles/e-ticket.png",
       "orient": "velocity4"
+    },
+    "like": {
+      "sprite": "projectiles/e-like.png",
+      "orient": "fixed"
+    },
+    "coffee": {
+      "sprite": "projectiles/e-coffee.png",
+      "orient": "fixed"
+    },
+    "chat": {
+      "sprite": "projectiles/e-chat.png",
+      "orient": "fixed"
+    },
+    "toner": {
+      "sprite": "projectiles/e-toner.png",
+      "orient": "fixed"
+    },
+    "flash": {
+      "sprite": "projectiles/e-flash.png",
+      "orient": "fixed"
+    },
+    "spore": {
+      "sprite": "projectiles/e-spore.png",
+      "orient": "fixed"
+    },
+    "bubble": {
+      "sprite": "projectiles/e-bubble.png",
+      "orient": "fixed"
+    },
+    "invoice": {
+      "sprite": "projectiles/e-invoice.png",
+      "orient": "fixed"
+    },
+    "objection": {
+      "sprite": "projectiles/e-objection.png",
+      "orient": "fixed"
+    },
+    "kpi": {
+      "sprite": "projectiles/e-kpi.png",
+      "orient": "fixed"
+    },
+    "form": {
+      "sprite": "projectiles/e-form.png",
+      "orient": "fixed"
+    },
+    "memo": {
+      "sprite": "projectiles/e-memo.png",
+      "orient": "fixed"
+    },
+    "paper": {
+      "sprite": "projectiles/e-paper.png",
+      "orient": "velocity4"
+    },
+    "keycap": {
+      "sprite": "projectiles/e-keycap.png",
+      "orient": "velocity4"
+    },
+    "parcel": {
+      "sprite": "projectiles/e-parcel.png",
+      "orient": "velocity4"
+    },
+    "code": {
+      "sprite": "projectiles/e-code.png",
+      "orient": "velocity4"
+    },
+    "complaint": {
+      "sprite": "projectiles/e-complaint.png",
+      "orient": "velocity4"
+    },
+    "budget": {
+      "sprite": "projectiles/e-budget.png",
+      "orient": "velocity4"
+    },
+    "doom": {
+      "sprite": "projectiles/e-doom.png",
+      "orient": "velocity4"
+    },
+    "fish": {
+      "sprite": "projectiles/e-fish.png",
+      "orient": "velocity"
+    }
+  },
+  "_doc_enemyShotLooks": "v0.13 (Mark, 16 Dec 2026: 'Enemy projectiles should match the character/personality of each enemy type'): what each colleague throws, per Core shape family: enemy id -> {shape: look}, a look being a key of enemyShots. The Core keeps the shape (size and hit); only the drawing changes, and every look keeps its family's silhouette (round, pointed, oblong, the fish for arrows), so the shapes still tell the families apart (AGENTS.md rule 8). Drawn by art/projectiles-v13/build.py.",
+  "enemyShotLooks": {
+    "de_klant": {
+      "card": "complaint"
+    },
+    "de_scrum_master": {
+      "diamond": "memo"
+    },
+    "de_printer": {
+      "card": "paper",
+      "circle": "toner"
+    },
+    "de_influencer": {
+      "circle": "like"
+    },
+    "de_consultant": {
+      "diamond": "invoice"
+    },
+    "de_developer": {
+      "card": "code"
+    },
+    "de_accountmanager": {
+      "diamond": "kpi"
+    },
+    "de_jurist": {
+      "diamond": "form"
+    },
+    "de_moderator": {
+      "diamond": "objection"
+    },
+    "de_marketeer": {
+      "circle": "chat"
+    },
+    "de_postbode": {
+      "card": "parcel"
+    },
+    "de_programmeur": {
+      "card": "keycap"
+    },
+    "boss_manager": {
+      "diamond": "memo",
+      "circle": "chat"
+    },
+    "boss_hr": {
+      "diamond": "form"
+    },
+    "boss_kater": {
+      "card": "keycap",
+      "circle": "coffee"
+    },
+    "boss_ambitie": {
+      "diamond": "kpi",
+      "circle": "coffee"
+    },
+    "boss_klant": {
+      "card": "complaint"
+    },
+    "boss_printer": {
+      "card": "paper",
+      "diamond": "invoice"
+    },
+    "boss_ceo": {
+      "circle": "flash",
+      "diamond": "kpi"
+    },
+    "boss_cfo": {
+      "card": "budget",
+      "diamond": "invoice"
+    },
+    "boss_cto": {
+      "card": "code"
+    },
+    "boss_cthulhu": {
+      "circle": "chat",
+      "card": "doom",
+      "arrow": "fish"
+    },
+    "great_meeting": {
+      "circle": "coffee",
+      "diamond": "memo"
+    },
+    "great_deepsea": {
+      "circle": "bubble",
+      "arrow": "fish"
+    },
+    "great_deadline": {
+      "diamond": "memo",
+      "card": "paper"
+    },
+    "de_zwam": {
+      "circle": "spore"
+    },
+    "de_engagementboer": {
+      "card": "doom"
+    },
+    "de_ringlamp": {
+      "circle": "flash"
+    },
+    "boss_purpose": {
+      "diamond": "kpi",
+      "card": "doom"
+    },
+    "de_dagon": {
+      "arrow": "fish",
+      "circle": "bubble"
     }
   },
   "palette": {

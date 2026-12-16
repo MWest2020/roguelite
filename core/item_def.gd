@@ -24,6 +24,12 @@ extends Resource
 @export var movement: Dictionary
 ## v0.12 the lash (ItemSchema.LASH_KEYS): {reach, cooldown, hold, pull, damage}; empty for none.
 @export var lash: Dictionary
+## v0.13 (Mark, 16 Dec 2026: "Still missing melee options ... a big beam special ... a sword-release
+## style power ... a hunter"): swing (melee, ItemSchema.SWING_KEYS), beam (a charged beam,
+## BEAM_KEYS) and hunt (the hunt streak, HUNT_KEYS); empty for none.
+@export var swing: Dictionary
+@export var beam: Dictionary
+@export var hunt: Dictionary
 @export var unlock: String
 
 
@@ -49,6 +55,9 @@ static func from_dict(d: Dictionary) -> ItemDef:
 	item.movement = mv if mv is Dictionary else {}
 	var ls = d.get("lash", {})
 	item.lash = ls if ls is Dictionary else {}
+	for k in ["swing", "beam", "hunt"]:
+		var v = d.get(k, {})
+		item.set(k, v if v is Dictionary else {})
 	item.unlock = d.get("unlock", "default")
 	return item
 

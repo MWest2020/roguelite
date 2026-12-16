@@ -458,6 +458,22 @@
       ]
     },
 
+    "Dagon (de_dagon)": {
+      "ENEMY_DE_DAGON": {"nl": "Dagon", "en": "Dagon"},
+      "BESTIARY_DE_DAGON": {"nl": "Kwam via het trappenhuis omhoog uit het kelderarchief, dat volgens niemand ooit onder water stond. Geschubd, kieuwen, enorm, met een keycord dat niemand heeft uitgegeven. Gooit vis. Spreekt alleen de oude taal, en de oude taal heeft geen woord voor 'overleg'.", "en": "Came up the stairwell from the basement archive, which nobody remembers being flooded. Scaled, gilled, huge, wearing a lanyard nobody issued. Throws fish. Speaks only the old tongue, and the old tongue has no word for 'meeting'."},
+      "BARK_DE_DAGON": [
+        {"nl": "Iä! Iä! Dagon!", "en": "Iä! Iä! Dagon!"},
+        {"nl": "Ph'nglui mglw'nafh Dagon wgah'nagl fhtagn.", "en": "Ph'nglui mglw'nafh Dagon wgah'nagl fhtagn."},
+        {"nl": "Y'ha-nthlei... y'ha-nthlei...", "en": "Y'ha-nthlei... y'ha-nthlei..."},
+        {"nl": "Iä! Vader Dagon! Iä! Moeder Hydra!", "en": "Iä! Father Dagon! Iä! Mother Hydra!"},
+        {"nl": "Fhtagn. Vis.", "en": "Fhtagn. Fish."},
+        {"nl": "Ygnaiih... thflthkh'ngha... Dagon fhtagn.", "en": "Ygnaiih... thflthkh'ngha... Dagon fhtagn."},
+        {"nl": "Wgah'nagl... uaaah... k'nath Dagon.", "en": "Wgah'nagl... uaaah... k'nath Dagon."},
+        {"nl": "Iä! R'lyeh! Cthulhu fhtagn!", "en": "Iä! R'lyeh! Cthulhu fhtagn!"},
+        {"nl": "Wat de diepte geeft, neemt de diepte terug.", "en": "What the deep gives, the deep takes back."}
+      ]
+    },
+
     "De Engagementboer (de_engagementboer)": {
       "ENEMY_DE_ENGAGEMENTBOER": {"nl": "De Engagementboer", "en": "The Engagement Farmer"},
       "BESTIARY_DE_ENGAGEMENTBOER": {"nl": "Ruitjeshemd, strohoed, een telefoon in elke hand. Zaait meningen, oogst reacties, verkoopt het als 'gesprek'. Via het oortje telt elke reactie op jou als groei.", "en": "Plaid shirt, straw hat, a phone in each hand. Sows opinions, harvests comments, sells it as 'conversation'. Through the earpiece, every reply to you counts as growth."},
@@ -989,86 +1005,80 @@
     ],
 
     "ELDRITCH_SYL": [
-      {"nl": "glurpk", "en": "glurpk"},
-      {"nl": "syngl", "en": "syngl"},
-      {"nl": "krrag", "en": "krrag"},
-      {"nl": "blorp", "en": "blorp"},
-      {"nl": "vrrk", "en": "vrrk"},
-      {"nl": "murgl", "en": "murgl"},
-      {"nl": "zlrp", "en": "zlrp"},
-      {"nl": "quorx", "en": "quorx"},
-      {"nl": "brrgl", "en": "brrgl"},
-      {"nl": "kpix", "en": "kpix"},
-      {"nl": "flubr", "en": "flubr"},
-      {"nl": "tkrn", "en": "tkrn"},
-      {"nl": "sngl", "en": "sngl"},
-      {"nl": "plokr", "en": "plokr"},
-      {"nl": "grrm", "en": "grrm"},
-      {"nl": "vluum", "en": "vluum"},
-      {"nl": "drlp", "en": "drlp"},
-      {"nl": "skrit", "en": "skrit"},
-      {"nl": "bzzk", "en": "bzzk"},
-      {"nl": "mmoq", "en": "mmoq"},
-      {"nl": "chlup", "en": "chlup"},
-      {"nl": "qtrr", "en": "qtrr"},
-      {"nl": "wrgl", "en": "wrgl"},
-      {"nl": "zrrp", "en": "zrrp"},
-      {"nl": "fhtagn", "en": "fhtagn"},
-      {"nl": "mglw'nafh", "en": "mglw'nafh"},
       {"nl": "ph'nglui", "en": "ph'nglui"},
+      {"nl": "mglw'nafh", "en": "mglw'nafh"},
+      {"nl": "fhtagn", "en": "fhtagn"},
       {"nl": "wgah'nagl", "en": "wgah'nagl"},
       {"nl": "R'lyeh", "en": "R'lyeh"},
+      {"nl": "Cthulhu", "en": "Cthulhu"},
+      {"nl": "Iä", "en": "Iä"},
       {"nl": "Dagon", "en": "Dagon"},
       {"nl": "ygnaiih", "en": "ygnaiih"},
+      {"nl": "thflthkh'ngha", "en": "thflthkh'ngha"},
+      {"nl": "y'bthnk", "en": "y'bthnk"},
+      {"nl": "h'ehye", "en": "h'ehye"},
+      {"nl": "n'grkdl'lh", "en": "n'grkdl'lh"},
+      {"nl": "Y'ha-nthlei", "en": "Y'ha-nthlei"},
+      {"nl": "nafl'fhtagn", "en": "nafl'fhtagn"},
       {"nl": "k'nath", "en": "k'nath"},
       {"nl": "ulnagr'l", "en": "ulnagr'l"},
       {"nl": "ghn'tha", "en": "ghn'tha"},
       {"nl": "ng'ftaghu", "en": "ng'ftaghu"},
-      {"nl": "ya'ghn", "en": "ya'ghn"}
+      {"nl": "ya'ghn", "en": "ya'ghn"},
+      {"nl": "ch'tharr", "en": "ch'tharr"},
+      {"nl": "ep-ygnaiih", "en": "ep-ygnaiih"},
+      {"nl": "shagg'nagl", "en": "shagg'nagl"},
+      {"nl": "uaaah", "en": "uaaah"},
+      {"nl": "ehye", "en": "ehye"},
+      {"nl": "nilgh'ri", "en": "nilgh'ri"},
+      {"nl": "mnahn'", "en": "mnahn'"},
+      {"nl": "ph'shtagg", "en": "ph'shtagg"},
+      {"nl": "gof'nn", "en": "gof'nn"},
+      {"nl": "hupadgh", "en": "hupadgh"}
     ],
 
     "ELDRITCH_CRY": [
-      {"nl": "Kkktr... agenda...", "en": "Kkktr... agenda..."},
-      {"nl": "...quorum...", "en": "...quorum..."},
-      {"nl": "Gllllrr... ticket...", "en": "Gllllrr... ticket..."},
-      {"nl": "Tkt. Tkt. Tkt.", "en": "Tkt. Tkt. Tkt."},
-      {"nl": "Ooooouuu... Q4...", "en": "Ooooouuu... Q4..."},
-      {"nl": "...een moment...", "en": "...please hold..."},
-      {"nl": "Brrrzz... ping...", "en": "Brrrzz... ping..."},
-      {"nl": "Shhhk... dia...", "en": "Shhhk... slide..."},
-      {"nl": "UUUAAA... cc...", "en": "UUUAAA... cc..."},
-      {"nl": "...allen...", "en": "...reply all..."},
-      {"nl": "Krrrk... memo...", "en": "Krrrk... memo..."},
-      {"nl": "Vvvvrr... stil...", "en": "Vvvvrr... mute..."},
-      {"nl": "...wachtend...", "en": "...pending..."},
-      {"nl": "Grrbl... teken...", "en": "Grrbl... sign..."},
-      {"nl": "Klk. Klk... door...", "en": "Clk. Clk... next..."},
-      {"nl": "Hhhmmm... KPI...", "en": "Hhhmmm... KPI..."},
-      {"nl": "...spoed...", "en": "...urgent..."},
-      {"nl": "Zzzrrt... printer...", "en": "Zzzrrt... printer..."},
-      {"nl": "Oooo... overwerk...", "en": "Oooo... overtime..."},
-      {"nl": "...terugkoppelen...", "en": "...circle back..."},
-      {"nl": "Tsssk... pasje...", "en": "Tsssk... badge..."},
-      {"nl": "Mmmmrr... koffie...", "en": "Mmmmrr... coffee..."},
-      {"nl": "...sluiten...", "en": "...adjourn..."},
-      {"nl": "Krrk... 16:59...", "en": "Krrk... 16:59..."}
+      {"nl": "Iä! Iä! ...agenda...", "en": "Iä! Iä! ...agenda..."},
+      {"nl": "...fhtagn... quorum...", "en": "...fhtagn... quorum..."},
+      {"nl": "Ygnaiih... ticket...", "en": "Ygnaiih... ticket..."},
+      {"nl": "Iä... Q4... fhtagn...", "en": "Iä... Q4... fhtagn..."},
+      {"nl": "...wgah'nagl... een moment...", "en": "...wgah'nagl... please hold..."},
+      {"nl": "Ph'nglui... ping...", "en": "Ph'nglui... ping..."},
+      {"nl": "Iä! Dagon! ...dia...", "en": "Iä! Dagon! ...slide..."},
+      {"nl": "Uaaah... cc... fhtagn...", "en": "Uaaah... cc... fhtagn..."},
+      {"nl": "...R'lyeh... allen...", "en": "...R'lyeh... reply all..."},
+      {"nl": "Mglw'nafh... memo...", "en": "Mglw'nafh... memo..."},
+      {"nl": "...y'bthnk... stil...", "en": "...y'bthnk... mute..."},
+      {"nl": "...n'grkdl'lh... wachtend...", "en": "...n'grkdl'lh... pending..."},
+      {"nl": "Iä... teken... Iä...", "en": "Iä... sign... Iä..."},
+      {"nl": "Ehye... volgende...", "en": "Ehye... next..."},
+      {"nl": "Fhtagn... KPI...", "en": "Fhtagn... KPI..."},
+      {"nl": "...h'ehye... spoed...", "en": "...h'ehye... urgent..."},
+      {"nl": "Iä! Iä! Cthulhu fhtagn!", "en": "Iä! Iä! Cthulhu fhtagn!"},
+      {"nl": "Thflthkh'ngha... overwerk...", "en": "Thflthkh'ngha... overtime..."},
+      {"nl": "...terugkoppelen... fhtagn...", "en": "...circle back... fhtagn..."},
+      {"nl": "Y'ha-nthlei... pasje...", "en": "Y'ha-nthlei... badge..."},
+      {"nl": "Iä... koffie... Iä...", "en": "Iä... coffee... Iä..."},
+      {"nl": "...wgah'nagl... sluiten...", "en": "...wgah'nagl... adjourn..."},
+      {"nl": "Ygnaiih... 16:59...", "en": "Ygnaiih... 16:59..."}
     ],
 
     "ELDRITCH_CHANT": [
       {"nl": "Ph'nglui mglw'nafh Cthulhu R'lyeh wgah'nagl fhtagn.", "en": "Ph'nglui mglw'nafh Cthulhu R'lyeh wgah'nagl fhtagn."},
-      {"nl": "Iä. Iä. Cthulhu fhtagn.", "en": "Iä. Iä. Cthulhu fhtagn."},
-      {"nl": "Dagon... Dagon... Dagon...", "en": "Dagon... Dagon... Dagon..."},
+      {"nl": "In zijn huis in R'lyeh wacht de dode Cthulhu, dromend.", "en": "In his house at R'lyeh dead Cthulhu waits dreaming."},
+      {"nl": "Dat is niet dood wat eeuwig liggen kan, en in vreemde eonen sterft zelfs de dood.", "en": "That is not dead which can eternal lie, and with strange aeons even death may die."},
+      {"nl": "Iä! Iä! Cthulhu fhtagn!", "en": "Iä! Iä! Cthulhu fhtagn!"},
+      {"nl": "Ygnaiih... ygnaiih... thflthkh'ngha... y'bthnk... h'ehye... n'grkdl'lh...", "en": "Ygnaiih... ygnaiih... thflthkh'ngha... y'bthnk... h'ehye... n'grkdl'lh..."},
+      {"nl": "Iä! Vader Dagon! Iä! Moeder Hydra!", "en": "Iä! Father Dagon! Iä! Mother Hydra!"},
+      {"nl": "Wij zullen in Y'ha-nthlei wonen, te midden van wonder en glorie, voor altijd.", "en": "We shall dwell amidst wonder and glory in Y'ha-nthlei for ever."},
       {"nl": "Cthulhu fhtagn. Cthulhu fhtagn.", "en": "Cthulhu fhtagn. Cthulhu fhtagn."},
-      {"nl": "Ygnaiih... ygnaiih... thflthkh'ngha...", "en": "Ygnaiih... ygnaiih... thflthkh'ngha..."},
       {"nl": "Mglw'nafh ticket'nagl fhtagn.", "en": "Mglw'nafh ticket'nagl fhtagn."},
+      {"nl": "Iä! Iä! De sterren staan goed. De vergadering begint.", "en": "Iä! Iä! The stars are right. The meeting may begin."},
       {"nl": "Ph'nglui... ph'agenda... wgah'nagl...", "en": "Ph'nglui... ph'agenda... wgah'nagl..."},
-      {"nl": "Ya'ghn uln'fhtagn Dagon-ph'shtagg.", "en": "Ya'ghn uln'fhtagn Dagon-ph'shtagg."},
-      {"nl": "Hrr'ghaa... ng'ftaghu... ulnagr'l...", "en": "Hrr'ghaa... ng'ftaghu... ulnagr'l..."},
       {"nl": "Ehh'yhaa Cthulhu, mnahn' R'lyeh... k'nath.", "en": "Ehh'yhaa Cthulhu, mnahn' R'lyeh... k'nath."},
       {"nl": "Y'ngah ph'reply-all mglw'nafh fhtagn.", "en": "Y'ngah ph'reply-all mglw'nafh fhtagn."},
-      {"nl": "Iä Dagon. Iä ghn'tha. Fhtagn.", "en": "Iä Dagon. Iä ghn'tha. Fhtagn."},
       {"nl": "Wgah'nagl ph'kwartaal... k'nath fhtagn...", "en": "Wgah'nagl ph'quarter... k'nath fhtagn..."},
-      {"nl": "Shaggn' R'lyeh, ph'eh'yah, ng'mglw.", "en": "Shaggn' R'lyeh, ph'eh'yah, ng'mglw."}
+      {"nl": "Wat de diepte geeft, neemt de diepte terug. Iä Dagon.", "en": "What the deep gives, the deep takes back. Iä Dagon."}
     ]
   },
 
@@ -2786,7 +2796,7 @@
 
     "ITEM_B_VIJFKILOTOETSENBORD_NAME": {"nl": "Vijfkilotoetsenbord", "en": "Five-Kilo Keyboard"},
 
-    "ITEM_B_VIJFKILOTOETSENBORD_FLAVOR": {"nl": "Staal uit 1987. Elke aanslag is een harde reboot. Ook voor collega's.", "en": "Steel from 1987. Every keystroke is a hard reboot. Colleagues included."},
+    "ITEM_B_VIJFKILOTOETSENBORD_FLAVOR": {"nl": "Staal uit 1987. Elke aanslag is een harde reboot. Van dichtbij gooit hij niet, hij zwiept.", "en": "Steel from 1987. Every keystroke is a hard reboot. Up close it doesn't throw, it swings."},
 
     "ITEM_B_MECHANISCH_TOETSENBORD_NAME": {"nl": "Mechanisch Toetsenbord", "en": "Mechanical Keyboard"},
 
@@ -2963,9 +2973,10 @@
 
     "ITEM_B_TENTAKELARM_NAME": {"nl": "Tentakelarm", "en": "Tentacle Arm"},
 
-    "ITEM_B_TENTAKELARM_FLAVOR": {"nl": "Je rechterarm heeft een nieuwe hobby: grijpen. Gebruik-knop (E) met niks in de buurt: de arm zwiept uit, plukt een collega midden in z'n aanloop weg, trekt een schild opzij of haalt een hartje binnen.", "en": "Your right arm has a new hobby: grabbing. Use button (E) with nothing nearby to use: the arm lashes out, plucks a colleague out of its wind-up, yanks a shield aside or reels in a heart."},
+    "ITEM_B_TENTAKELARM_FLAVOR": {"nl": "Je rechterarm heeft een nieuwe hobby: grijpen. Hij haalt vanzelf uit naar wat in de buurt aanloopt, en op de gebruik-knop (E): hij plukt een collega midden in z'n aanloop weg, trekt een schild opzij of haalt een hartje binnen.", "en": "Your right arm has a new hobby: grabbing. It lashes out by itself at whatever winds up near you, and on the use button (E): it plucks a colleague out of its wind-up, yanks a shield aside or reels in a heart."},
 
     "ITEM_B_TENTAKELARM_PICKUP": {"nl": "Er groeit iets uit je schouder. Het zwaait naar de stagiair. Druk E: het zwaait niet meer, het grijpt.", "en": "Something grows out of your shoulder. It waves at the intern. Press E: it stops waving and starts grabbing."},
+    "ITEM_B_TENTAKELARM_ACTS": {"nl": "Hij haalt uit.", "en": "It lashes out."},
 
     "ITEM_B_DERDE_OOG_NAME": {"nl": "Derde Oog", "en": "Third Eye"},
 
@@ -3014,6 +3025,32 @@
     "ITEM_B_ONBOARDING_VOLTOOID_FLAVOR": {"nl": "Drie mutaties, één nieuwe collega: jij. Harder, taaier, en wat je raakt raakt besmet.", "en": "Three mutations, one new colleague: you. Harder, tougher, and what you hit gets infected."},
 
     "ITEM_B_ONBOARDING_VOLTOOID_PICKUP": {"nl": "Je badge opent nu elke deur. Ook de deuren die er niet zijn.", "en": "Your badge now opens every door. Even the ones that aren't there."},
+
+    "ITEM_B_TELESCOOPWIJZER_NAME": {"nl": "Uitschuifbare Aanwijsstok", "en": "Telescopic Pointer"},
+
+    "ITEM_B_TELESCOOPWIJZER_FLAVOR": {"nl": "Was voor dia 4. Nu voor wie te dichtbij komt: wie binnen bereik staat krijgt een zwiep in plaats van een worp, en wat er op je af vliegt slaat hij weg.", "en": "Was for pointing at slide 4. Now for whoever stands too close: anyone in reach gets a swing instead of a throw, and what flies at you gets batted away."},
+
+    "ITEM_B_BEAMER_NAME": {"nl": "De Beamer", "en": "The Beamer"},
+
+    "ITEM_B_BEAMER_FLAVOR": {"nl": "Blijf vuren en de lamp warmt op. Dan ziet de hele kamer je presentatie. In één keer.", "en": "Keep firing and the lamp warms up. Then the whole room sees your presentation. All at once."},
+
+    "ITEM_B_BRIEFOPENER_NAME": {"nl": "Briefopener", "en": "Letter Opener"},
+
+    "ITEM_B_BRIEFOPENER_FLAVOR": {"nl": "Twaalf jaar in een bruine envelop. Gebruik hem: versie 2.0 wordt vrijgegeven, en alles voor je ook.", "en": "Twelve years in a manila sheath. Use it: version 2.0 is released, and so is everything in front of you."},
+
+    "ITEM_B_JACHTAKTE_NAME": {"nl": "Jachtakte", "en": "Headhunt Mandate"},
+
+    "ITEM_B_JACHTAKTE_FLAVOR": {"nl": "Een headhunter moet headhunten. Elke collega die je vlak na de vorige vrijmaakt maakt je scherper; één treffer en de reeks is voorbij.", "en": "A headhunter must headhunt. Every colleague you free hot on the last one's heels makes you sharper; one hit and the streak is over."},
+
+    "ITEM_B_JAGERSHOED_NAME": {"nl": "Jagershoed", "en": "Headhunter's Hat"},
+
+    "ITEM_B_JAGERSHOED_FLAVOR": {"nl": "Rand laag, ogen op de talentenpool. Iets sneller, iets verder, iets hongeriger.", "en": "Brim low, eyes on the talent pool. A little faster, a little further, a little hungrier."},
+
+    "ITEM_B_DE_HEADHUNTER_NAME": {"nl": "DE HEADHUNTER", "en": "THE HEADHUNTER"},
+
+    "ITEM_B_DE_HEADHUNTER_FLAVOR": {"nl": "Drie stukken van de jacht: je werft niet meer, je verzamelt. De reeks duurt langer en gaat hoger.", "en": "Three pieces of the hunt: you no longer recruit, you collect. The streak lasts longer and goes higher."},
+
+    "ITEM_B_DE_HEADHUNTER_PICKUP": {"nl": "De talentenpool kijkt terug. Hij kijkt nerveus.", "en": "The talent pool looks back at you. It looks nervous."},
 
     "ITEM_B_BADEEND_NAME": {"nl": "Badeend", "en": "Rubber Duck"},
 
@@ -3140,6 +3177,8 @@
     "UI_ACTIVE_RUSH": {"nl": "Deploysap op. Pushen naar productie. Op vrijdag.", "en": "Deploy juice down. Pushing to prod. On a Friday."},
 
     "UI_ACTIVE_CHARGE": {"nl": "Kar los. Precies zo eindigde de kerstborrel.", "en": "Cart away. Exactly how the Christmas party ended."},
+
+    "UI_ACTIVE_RELEASE": {"nl": "VRIJGAVE. Versie 2.0 staat live.", "en": "RELEASE. Version 2.0 is live."},
 
     "UI_ACTIVE_FREEZE": {"nl": "Staking! Iedereen legt het werk neer.", "en": "Strike called! Everyone downs tools."},
 

@@ -390,6 +390,31 @@ var ev_lash: Array = []
 ## a shot. Empty: no lash. The use button lashes when nothing else is in reach to use.
 var lash_cfg := {}
 var lash_cd := 0.0
+## v0.13 the melee swing, the charged beam and the hunt of the carried items (ItemSchema
+## SWING_KEYS, BEAM_KEYS, HUNT_KEYS; empty: none), and their state.
+var swing_cfg := {}
+var beam_cfg := {}
+var hunt_cfg := {}
+## The beam: s of firing banked towards the next beam, s left of the live one, its direction.
+var beam_charge := 0.0
+var beam_left := 0.0
+var beam_dir := Vector2.RIGHT
+## The hunt: colleagues freed in the streak, and the tick of the last one.
+var hunt_stacks := 0
+var hunt_last := -100000
+## The release (active effect): s left, its numbers, and the blade waves in flight
+## ([pos, dir, s left, {enemy id: true}]).
+var release_left := 0.0
+var release_cfg := {}
+var blades: Array = []
+var _blade_cd := 0.0
+const BLADE_GAP := 0.3
+const BLADE_LIFE := 1.1
+const BLADE_SPEED := 300.0
+## This tick's swings: [from, angle (radians), reach, arc (radians)].
+var ev_swings: Array = []
+## The tick a beam started (the game's flash and sound), else false.
+var ev_beam := false
 var ev_shield_blocks: Array = []
 var ev_hits: Array = []
 const HIT_EVENTS := 8
@@ -532,10 +557,28 @@ func set_items(items: Array[ItemDef]) -> void:
 			lash_cfg[k] = minf(float(lash_cfg.get(k, v)), v) if k == "cooldown" else maxf(float(lash_cfg.get(k, 0.0)), v)
 	if lashes > 1:
 		lash_cfg["reach"] = float(lash_cfg.get("reach", LASH_REACH)) + LASH_STACK * (lashes - 1)
+	# v0.13: the best of each number (the shortest swing time and beam charge).
+	swing_cfg = _best_of(items, "swing", ["rate"])
+	beam_cfg = _best_of(items, "beam", ["charge"])
+	hunt_cfg = _best_of(items, "hunt", [])
+	if hunt_cfg.is_empty():
+		hunt_stacks = 0
 	var new_max := stats.get_stat("health")
 	if old_max > 0.0 and new_max > old_max:
 		player_hp += new_max - old_max
 	player_hp = minf(player_hp, new_max)
+
+
+## v0.13 one block (swing, beam, hunt) over the carried items: per number the largest, or the
+## smallest for the keys in `lowest`.
+func _best_of(items: Array[ItemDef], block: String, lowest: Array) -> Dictionary:
+	var out := {}
+	for it in items:
+		var b: Dictionary = it.get(block)
+		for k in b:
+			var v := float(b[k])
+			out[k] = (minf(float(out.get(k, v)), v) if k in lowest else maxf(float(out.get(k, v)), v))
+	return out
 
 
 ## v0.7: a new room starts still: no slide through the door, no charge, the alarm stays behind.
@@ -555,6 +598,9 @@ func start_room(index: int, entry_door: int = -1) -> void:
 	room = RoomLayout.generate(rng.layout, index, ordinary_types(), wave_sizes, room_templates)
 	proj.clear()
 	eshots.clear()
+	_volleys.clear()
+	blades.clear()
+	beam_left = 0.0
 	enemies.clear()
 	_kills.clear()
 	_infight_tick.clear()
@@ -727,6 +773,9 @@ func enter_room(id: int, entry_door: int) -> void:
 	room = r.layout
 	proj.clear()
 	eshots.clear()
+	_volleys.clear()
+	blades.clear()
+	beam_left = 0.0
 	enemies.clear()
 	_kills.clear()
 	_infight_tick.clear()
@@ -1225,6 +1274,11 @@ func _use_card(card: bool) -> void:
 			_rush = a
 			rush_left = secs
 			crash_left = 0.0
+		"release":
+			# v0.13 the release: `seconds` of blade waves with every shot.
+			release_cfg = a
+			release_left = secs
+			_blade_cd = 0.0
 		"turret":
 			# v0.8 tray 2: a paper-jam turret where the player stands.
 			turrets.append([player_pos, secs, 0.0, a])
@@ -1350,6 +1404,39 @@ func _update_pickups(use: bool) -> void:
 	_lash()
 
 
+## v0.13 (Mark, 16 Dec 2026: "a tentacle pickup should message 'It lashes out' — and it
+## should"): an arm with `auto` (seconds) also lashes by itself: every `auto` s at the nearest
+## colleague in reach that is winding up a move or running one (else the nearest within half the
+## reach), whichever way the player aims. The use button still lashes on its own cooldown.
+var lash_auto_cd := 0.0
+func _auto_lash() -> void:
+	if lash_cfg.is_empty() or not lash_cfg.has("auto") or player_dead:
+		return
+	lash_auto_cd = maxf(lash_auto_cd - DT, 0.0)
+	if lash_auto_cd > 0.0 or lash_cd > 0.0:
+		return
+	var reach := float(lash_cfg.get("reach", LASH_REACH))
+	var best := -1
+	var best_score := INF
+	for e in enemies.count:
+		if enemies.alive[e] == 0 or enemies.held[e] > 0.0:
+			continue
+		var l: float = enemies.pos[e].distance_to(player_pos)
+		if l > reach + enemies.radius[e]:
+			continue
+		var acting: bool = enemies.mv_state[e] in [EnemyPool.MV_WINDUP, EnemyPool.MV_DASH, EnemyPool.MV_BOUNCE]
+		if not acting and l > reach * 0.5:
+			continue
+		var score := l - (1000.0 if acting else 0.0)
+		if score < best_score:
+			best_score = score
+			best = e
+	if best < 0:
+		return
+	_lash(enemies.pos[best] - player_pos)
+	lash_auto_cd = float(lash_cfg["auto"])
+
+
 ## v0.12 the tentacle arm (Mark, 15 Dec 2026: "I love the tentacle arm, but it doesn't do
 ## anything?"): the use button lashes the arm out along the aim (else the way the player walks).
 ## It grabs the nearest colleague in a LASH_CONE in reach: interrupts whatever it winds up or
@@ -1361,12 +1448,14 @@ const LASH_REACH := 170.0
 const LASH_STACK := 50.0
 const LASH_CONE := 0.6
 const LASH_SWAT := 12.0
-func _lash() -> void:
+func _lash(toward := Vector2.ZERO) -> void:
 	if lash_cfg.is_empty() or lash_cd > 0.0 or player_dead:
 		return
 	lash_cd = float(lash_cfg.get("cooldown", 1.4))
 	var reach := float(lash_cfg.get("reach", LASH_REACH))
 	var dir: Vector2 = DIRS8[aim] if aim >= 0 and aim < DIRS8.size() else _last_dir
+	if toward != Vector2.ZERO:
+		dir = toward.normalized()
 	var best := -1
 	var best_d := INF
 	for e in enemies.count:
@@ -1737,6 +1826,8 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 	ev_moves.clear()
 	ev_tells.clear()
 	ev_lash.clear()
+	ev_swings.clear()
+	ev_beam = false
 	ev_shield_blocks.clear()
 	ev_hits.clear()
 	ev_duck = false
@@ -1778,7 +1869,10 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 			_lash()
 		_use_prev = use
 	_use_card(card)
+	_auto_lash()
 	_fire()
+	_update_beam()
+	_update_blades()
 	_update_chain()
 	_update_familiars()
 	_update_turrets()
@@ -1789,6 +1883,7 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 	_flush_blasts()
 	_process_kills()
 	_flush_blasts()
+	_update_volleys()
 	_update_enemy_shots()
 	max_live_projectiles = maxi(max_live_projectiles, proj.live)
 	proj.compact()
@@ -2005,11 +2100,27 @@ func _just_rammed(e: int) -> bool:
 
 func _fire() -> void:
 	fire_cd -= DT
+	_blade_cd = maxf(_blade_cd - DT, 0.0)
 	if aim < 0 or player_dead:
 		fire_cd = maxf(fire_cd, 0.0)
 		return
+	# v0.13 the beam fills while the player fires, and fires itself when full.
+	if not beam_cfg.is_empty() and beam_left <= 0.0:
+		beam_charge += DT
+		if beam_charge >= float(beam_cfg.get("charge", 3.0)):
+			beam_charge = 0.0
+			beam_left = float(beam_cfg.get("time", 0.6))
+			beam_dir = DIRS8[aim]
+			ev_beam = true
 	if fire_cd > 0.0:
 		return
+	if not swing_cfg.is_empty() and _swing_in_reach():
+		_swing()
+		fire_cd = maxf(fire_cd + float(swing_cfg.get("rate", 1.0)) / (stats.get_stat("fireRate") * _fire_tempo()), -DT)
+		return
+	if release_left > 0.0 and _blade_cd <= 0.0:
+		_blade_cd = BLADE_GAP
+		blades.append([player_pos + DIRS8[aim] * 10.0, DIRS8[aim], BLADE_LIFE, {}])
 	var volley: Array = [Shot.new(DIRS8[aim], 1.0)]
 	for m in build.fire:
 		m.on_fire(self, volley)
@@ -2018,7 +2129,7 @@ func _fire() -> void:
 			for k in range(VOLLEY_CAP, volley.size()):
 				volley[k % VOLLEY_CAP].dmg = minf(volley[k % VOLLEY_CAP].dmg + volley[k].dmg, ProjectileManager.MAX_DAMAGE)
 			volley.resize(VOLLEY_CAP)
-	var dmg := _damage
+	var dmg := hit_damage()
 	for s in volley:
 		spawn_projectile(player_pos + s.dir * 6.0, s.dir, dmg * s.dmg, 0, -1)
 	ev_fired = volley.size()
@@ -2083,7 +2194,136 @@ func merge_children(n: int, dmg: float, p: Vector2) -> void:
 ## The damage of one player hit: the damage stat with the v0.4 item-stacking factor. Modules
 ## use this, not the raw stat, so every player hit shares the diminishing returns.
 func hit_damage() -> float:
-	return _damage
+	return _damage * hunt_mult()
+
+
+## v0.13 the hunt: 1 + per_kill per colleague in the streak, at most 1 + max.
+func hunt_mult() -> float:
+	if hunt_cfg.is_empty() or hunt_stacks <= 0:
+		return 1.0
+	# The streak lasts while the hunt goes on: past the window without a catch, it is over.
+	if tick - hunt_last > int(float(hunt_cfg.get("window", 3.0)) * TICKS_PER_SECOND):
+		return 1.0
+	return 1.0 + minf(hunt_stacks * float(hunt_cfg.get("per_kill", 0.1)), float(hunt_cfg.get("max", 0.5)))
+
+
+## v0.13 melee: true when a colleague (its body) or an enemy shot is within the swing's reach in
+## its arc round the aim.
+func _swing_in_reach() -> bool:
+	var dir: Vector2 = DIRS8[aim]
+	var reach := float(swing_cfg.get("reach", 60.0))
+	var half := deg_to_rad(float(swing_cfg.get("arc", 120.0))) * 0.5
+	for e in enemies.count:
+		if enemies.alive[e] != 0 and _in_arc(enemies.pos[e], reach + enemies.radius[e], dir, half):
+			return true
+	for i in eshots.count:
+		if eshots.dead[i] == 0 and _in_arc(eshots.pos[i], reach, dir, half):
+			return true
+	return false
+
+
+func _in_arc(p: Vector2, reach: float, dir: Vector2, half: float) -> bool:
+	var d := p - player_pos
+	var l := d.length()
+	if l > reach:
+		return false
+	return l < 6.0 or absf(dir.angle_to(d)) <= half
+
+
+## v0.13 a swing: every colleague in the arc is hit and knocked back, every enemy shot in it swatted.
+func _swing() -> void:
+	var dir: Vector2 = DIRS8[aim]
+	var reach := float(swing_cfg.get("reach", 60.0))
+	var half := deg_to_rad(float(swing_cfg.get("arc", 120.0))) * 0.5
+	var dmg := hit_damage() * float(swing_cfg.get("damage", 2.0))
+	var knock := float(swing_cfg.get("knockback", 30.0))
+	for e in enemies.count:
+		if enemies.alive[e] == 0 or not _in_arc(enemies.pos[e], reach + enemies.radius[e], dir, half):
+			continue
+		var away: Vector2 = enemies.pos[e] - player_pos
+		var big: bool = enemy_defs[enemies.type[e]].get("boss", false)
+		if knock > 0.0 and not big:
+			var push := (away.normalized() if away.length_squared() > 0.01 else dir) * knock
+			enemies.pos[e] = room.resolve_circle(enemies.pos[e] + push, enemies.radius[e], false)
+			grid_dirty = true
+		damage_enemy(e, dmg, 0)
+	if float(swing_cfg.get("deflect", 1.0)) > 0.0:
+		for i in eshots.count:
+			if eshots.dead[i] == 0 and _in_arc(eshots.pos[i], reach, dir, half):
+				eshots.dead[i] = 1
+	ev_swings.append([player_pos, dir.angle(), reach, half * 2.0])
+	ev_fired = 1
+
+
+## v0.13 the live beam: it follows the aim, burns every colleague within half its width of the
+## line (walls stop it, furniture does not), and clears the enemy shots on it.
+func _update_beam() -> void:
+	if beam_left <= 0.0:
+		return
+	beam_left -= DT
+	if player_dead:
+		beam_left = 0.0
+		return
+	if aim >= 0:
+		beam_dir = DIRS8[aim]
+	var a := player_pos
+	var b := beam_end()
+	var half := float(beam_cfg.get("width", 24.0)) * 0.5
+	var dmg := hit_damage() * float(beam_cfg.get("damage", 8.0)) * DT
+	for e in enemies.count:
+		if enemies.alive[e] == 0:
+			continue
+		var q: Vector2 = Geometry2D.get_closest_point_to_segment(enemies.pos[e], a, b)
+		if q.distance_to(enemies.pos[e]) <= half + enemies.radius[e]:
+			damage_enemy(e, dmg, 0)
+	for i in eshots.count:
+		if eshots.dead[i] == 0 and Geometry2D.get_closest_point_to_segment(eshots.pos[i], a, b).distance_to(eshots.pos[i]) <= half:
+			eshots.dead[i] = 1
+
+
+## Where the beam ends: `length` along its direction, or the room's wall.
+func beam_end() -> Vector2:
+	var length := float(beam_cfg.get("length", 520.0))
+	var inner := Rect2(RoomLayout.INNER)
+	var t := length
+	if beam_dir.x > 0.001:
+		t = minf(t, (inner.end.x - player_pos.x) / beam_dir.x)
+	elif beam_dir.x < -0.001:
+		t = minf(t, (inner.position.x - player_pos.x) / beam_dir.x)
+	if beam_dir.y > 0.001:
+		t = minf(t, (inner.end.y - player_pos.y) / beam_dir.y)
+	elif beam_dir.y < -0.001:
+		t = minf(t, (inner.position.y - player_pos.y) / beam_dir.y)
+	return player_pos + beam_dir * maxf(t, 0.0)
+
+
+## v0.13 the blade waves of a release: they fly on, hit each colleague once and cut enemy shots.
+func _update_blades() -> void:
+	release_left = maxf(release_left - DT, 0.0)
+	if blades.is_empty():
+		return
+	var speed := float(release_cfg.get("speed", 1.0)) * BLADE_SPEED
+	var radius := float(release_cfg.get("radius", 30.0))
+	var dmg := hit_damage() * float(release_cfg.get("damage", 3.0))
+	var k := 0
+	while k < blades.size():
+		var bl: Array = blades[k]
+		bl[0] = bl[0] + bl[1] * speed * DT
+		bl[2] = float(bl[2]) - DT
+		if float(bl[2]) <= 0.0 or not Rect2(RoomLayout.INNER).has_point(bl[0]):
+			blades.remove_at(k)
+			continue
+		var hit: Dictionary = bl[3]
+		for e in enemies.count:
+			if enemies.alive[e] == 0 or hit.has(enemies.id[e]):
+				continue
+			if enemies.pos[e].distance_to(bl[0]) <= radius + enemies.radius[e]:
+				hit[enemies.id[e]] = true
+				damage_enemy(e, dmg, 0)
+		for i in eshots.count:
+			if eshots.dead[i] == 0 and eshots.pos[i].distance_to(bl[0]) <= radius:
+				eshots.dead[i] = 1
+		k += 1
 
 
 func flat_damage(e: int, dmg: float) -> void:
@@ -2232,6 +2472,7 @@ func _hurt_player(amount: float, source := -1) -> void:
 		return
 	player_iframes = IFRAMES
 	hits_taken += 1
+	hunt_stacks = 0
 	last_hit_by = source
 	if god_mode:
 		return
@@ -2562,6 +2803,9 @@ func _pattern_tick(e: int, def: Dictionary, attacks: Array, to_player: Vector2, 
 	var gap: Array = ph.get("gap", pat.get("gap", [0.8, 1.6]))
 	# A combo's follow-up comes at once, after the first move's recovery.
 	enemies.pat_cd[e] = 0.0 if enemies.combo[e] > 0 else rng.combat.randf_range(float(gap[0]), float(gap[-1])) / fire_rate_mult
+	# v0.13 a move of several volleys keeps the next one back until its last volley is out.
+	if enemies.combo[e] == 0:
+		enemies.pat_cd[e] += maxf(float(attacks[a].get("volleys", 1)) - 1.0, 0.0) * float(attacks[a].get("volley_gap", 0.3))
 	enemies.last_move[e] = a + 1
 	if float(ph.get("feint", 0.0)) > 0.0 and enemies.combo[e] == 0 and not from_combo and rng.combat.randf() < float(ph["feint"]):
 		var others: Array[int] = []
@@ -2849,17 +3093,83 @@ func _summon(e: int, at: Dictionary) -> void:
 
 
 ## `to_player`: the direction to fire in (any length; v0.11 aimed shots pass their fixed line).
-func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2) -> void:
+## v0.13 shot forms (Mark, 16 Dec 2026: "The C.T.H.U.L.H.U. boss has no interesting attack
+## patterns"; data in an attack, enemies.json):
+##   form "fan" (default): `count` shots spread over `spread` degrees around the aim.
+##   form "wall": `count` shots side by side across the aim, `spacing` units apart, all flying
+##     the same way; `gap` neighbours left out at a random place (the way through).
+##   form "close": `count` shots on a circle of `ring` units round the PLAYER, flying inwards;
+##     `gap` neighbours left out (the way out). Spots inside a wall or furniture are skipped.
+##   volleys: the form fires that many times, `volley_gap` s apart, each turned `turn` degrees
+##     further (a spiral); a wall or a closing ring is aimed anew each volley. A volley stops when
+##     its thrower is freed, held by the tentacle or the room ends.
+## Every random draw (the jitter, where the gap falls) is from the combat stream.
+const VOLLEY_MAX := 12
+var _volleys: Array = []
+
+
+func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0) -> void:
 	var n := int(shot.get("count", 1))
 	var spread := deg_to_rad(float(shot.get("spread", 0.0)))
 	var jitter := deg_to_rad(rng.combat.randf_range(-4.0, 4.0))
-	var base := to_player.angle() + jitter
+	var base := to_player.angle() + jitter + deg_to_rad(float(shot.get("turn", 0.0))) * volley
 	var speed := float(shot.get("speed", 90.0)) * shot_speed_mult
 	var shape := EnemyShotPool.shape_index(shot.get("shape", "circle"))
-	for k in n:
-		var a := base if n == 1 else base + (k / float(n - 1) - 0.5) * spread
-		var d := Vector2.RIGHT.rotated(a)
-		eshots.add(enemies.pos[e] + d * enemies.radius[e], d * speed, shape, float(shot.get("damage", 1.0)), enemies.type[e])
+	var dmg := float(shot.get("damage", 1.0))
+	var form := str(shot.get("form", "fan"))
+	if form == "wall" or form == "close":
+		var gap := clampi(int(shot.get("gap", 2)), 0, maxi(n - 1, 0))
+		var skip := rng.combat.randi_range(0, maxi(n - gap, 0)) if gap > 0 else -100
+		for k in n:
+			if k >= skip and k < skip + gap:
+				continue
+			var at: Vector2
+			var d: Vector2
+			if form == "wall":
+				d = Vector2.RIGHT.rotated(base)
+				var side := d.orthogonal() * (k - (n - 1) * 0.5) * float(shot.get("spacing", 28.0))
+				at = enemies.pos[e] + d * enemies.radius[e] + side
+			else:
+				var a := base + PI + TAU * k / float(n)
+				at = player_pos + Vector2.RIGHT.rotated(a) * float(shot.get("ring", 190.0))
+				d = (player_pos - at).normalized()
+			if not room.is_open(at):
+				continue
+			eshots.add(at, d * speed, shape, dmg, enemies.type[e])
+	else:
+		for k in n:
+			var a := base if n == 1 else base + (k / float(n - 1) - 0.5) * spread
+			var d := Vector2.RIGHT.rotated(a)
+			eshots.add(enemies.pos[e] + d * enemies.radius[e], d * speed, shape, dmg, enemies.type[e])
+	var more := clampi(int(shot.get("volleys", 1)), 1, VOLLEY_MAX)
+	if volley == 0 and more > 1:
+		_volleys.append([enemies.id[e], shot, float(shot.get("volley_gap", 0.3)), 1, more])
+
+
+## v0.13 the volleys still to come: [enemy id, attack, s to the next, volley number, of].
+func _update_volleys() -> void:
+	var k := 0
+	while k < _volleys.size():
+		var v: Array = _volleys[k]
+		v[2] = float(v[2]) - DT
+		if float(v[2]) > 0.0:
+			k += 1
+			continue
+		var e := -1
+		for i in enemies.count:
+			if enemies.id[i] == int(v[0]) and enemies.alive[i] != 0:
+				e = i
+				break
+		if e < 0 or enemies.held[e] > 0.0:
+			_volleys.remove_at(k)
+			continue
+		_enemy_fire(e, v[1], player_pos - enemies.pos[e], int(v[3]))
+		v[3] = int(v[3]) + 1
+		v[2] = float(v[1].get("volley_gap", 0.3))
+		if int(v[3]) >= int(v[4]):
+			_volleys.remove_at(k)
+		else:
+			k += 1
 
 
 func _update_projectiles() -> void:
@@ -3109,6 +3419,10 @@ func _process_kills() -> void:
 		k += 1
 		defeated_total += 1
 		ev_defeated.append([kill.pos, kill.type, kill.rank])
+		# v0.13 the hunt: a colleague freed within the window of the last one adds to the streak.
+		if not hunt_cfg.is_empty() and not kill.summoned:
+			hunt_stacks = hunt_stacks + 1 if tick - hunt_last <= int(float(hunt_cfg.get("window", 3.0)) * TICKS_PER_SECOND) else 1
+			hunt_last = tick
 		if not level_cfg.is_empty() and not kill.summoned:
 			xp += int(enemy_defs[kill.type].get("xp", 1))
 		if not kill.summoned and active_item != null and active_item.active.has("kills"):
@@ -3156,6 +3470,7 @@ func _update_room() -> void:
 	doors_open = true
 	room_cleared_tick = tick
 	eshots.clear()
+	_volleys.clear()
 	if floor_mode:
 		var r := floor.room(room_id)
 		if not r.cleared and not economy().is_empty():

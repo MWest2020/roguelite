@@ -1,0 +1,27 @@
+{
+  "id": "b_beamer",
+  "theme": "B",
+  "name": "ITEM_B_BEAMER_NAME",
+  "flavor": "ITEM_B_BEAMER_FLAVOR",
+  "type": "passive",
+  "quality": 3,
+  "pools": [
+    "treasure",
+    "boss",
+    "shop"
+  ],
+  "tags": [
+    "beam"
+  ],
+  "beam": {
+    "charge": 3.0,
+    "length": 560,
+    "width": 26,
+    "time": 0.7,
+    "damage": 9.0
+  },
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-beamer.png"
+  }
+}

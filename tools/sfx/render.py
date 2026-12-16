@@ -34,7 +34,7 @@ import soundfile as sf
 
 SR = 22050
 RENDER_DATE = "2026-12-16"   # bump when the sounds change
-SFX_VERSION = "v0.12"
+SFX_VERSION = "v0.13"
 REPO = Path(__file__).resolve().parents[2]
 OUT_DIR = REPO / "themes" / "b_helpdesk" / "audio" / "sfx"
 ENEMIES = REPO / "themes" / "b_helpdesk" / "enemies.json"
@@ -42,7 +42,10 @@ GENERATOR = "tools/sfx/render.py"
 TRUE_PEAK_DB = -3.0          # ceiling for every file (4x oversampled estimate, after decoding)
 PEAK_TARGET_DB = -4.5        # what the mix is scaled under before encoding (Vorbis overshoots a little)
 # Short-term level (loudest 50 ms window, dBFS RMS) per kind: tells loudest, hits about 10 dB under.
-LEVEL_DB = {"tell": -11.0, "move": -11.0, "death": -15.0, "hit": -21.0, "block": -17.0, "hurt": -14.0, "lash": -15.0}
+# v0.13 (Mark, 16 Dec 2026: "Sounds need to supplement, not be in the foreground"): every kind
+# 5-7 dB under v0.12's, and every file through soften() (a gentle two-pole low-pass, no edge).
+LEVEL_DB = {"tell": -16.5, "move": -16.5, "death": -21.0, "hit": -28.0, "block": -23.0, "hurt": -18.0, "lash": -20.0, "power": -18.0}
+SOFTEN_HZ = 4200.0
 TOTAL_LIMIT = 2_200_000
 VORBIS_LEVEL = 0.6
 # Allowed lengths in seconds (min, max); bosses and the elder Greats are deeper and longer.
@@ -52,6 +55,7 @@ LENGTHS = {
     ("block", False): (0.06, 0.2), ("hurt", False): (0.1, 0.35),
     # v0.12 a tell per move: the type's voice with the move's own shape on top.
     ("move", False): (0.25, 0.85), ("move", True): (0.4, 1.25), ("lash", False): (0.12, 0.35),
+    ("power", False): (0.3, 0.9),
 }
 
 
@@ -219,17 +223,22 @@ def t_tick(f0, d, rng):
 
 
 def t_motor(f0, d, rng):
-    am = 0.6 + 0.4 * sine(f0 * 0.31, d)
-    return onepole_lp(saw(glide(f0, f0 * 1.15, d), d, 16), 1800) * am * exp_env(d, d * 0.6, 0.006) * 1.6
+    # v0.13 (Mark: "The printer enemy sounds are too annoying"): a rounded hum (triangle and a
+    # soft fifth, low-passed at 700 Hz, shallow wobble) instead of v0.12's buzzing saw at 1.8 kHz.
+    am = 0.85 + 0.15 * sine(f0 * 0.31, d)
+    x = tri(glide(f0, f0 * 1.08, d), d) + 0.35 * sine(glide(f0, f0 * 1.08, d) * 1.5, d)
+    return onepole_lp(x, 700) * am * adsr(d, 0.03, 0.05, 0.8, d * 0.4) * 1.3
 
 
 def t_keys(f0, d, rng):
+    # v0.13 (Mark: "... or it's the senior programmer"): a soft typing patter, the clicks an
+    # octave lower and wider apart, low-passed; v0.12's was a bright rattle every 18-30 ms.
     out = silence(d)
     k = 0.0
     while k < d - 0.01:
-        c = svf(noise(rng, 0.015), f0 * rng.uniform(0.85, 1.2), 5) * exp_env(0.015, 0.003)
-        place(out, c, k, 2.5)
-        k += rng.uniform(0.018, 0.03)
+        c = svf(noise(rng, 0.015), f0 * 0.5 * rng.uniform(0.85, 1.2), 3) * exp_env(0.015, 0.004)
+        place(out, onepole_lp(c, 2200), k, 1.6)
+        k += rng.uniform(0.04, 0.06)
     return out
 
 
@@ -319,9 +328,10 @@ def t_arp(f0, d, rng):
 
 
 def t_grind(f0, d, rng):
-    x = soft(saw(f0 * (1 + 0.1 * noise(rng, d)), d, 10) * 3, 3)
-    am = (sine(23.0, d) > -0.2).astype(float) * 0.7 + 0.3
-    return onepole_lp(x * am, 1500) * adsr(d, 0.01, 0.05, 0.8, d * 0.25)
+    # v0.13: the big printer's grind without the hard 23 Hz gate and the drive (softer chug).
+    x = soft(saw(f0 * (1 + 0.05 * noise(rng, d)), d, 8) * 1.5, 1.5)
+    am = 0.7 + 0.3 * np.clip(sine(11.0, d) * 2, -1, 1)
+    return onepole_lp(x * am, 900) * adsr(d, 0.02, 0.05, 0.8, d * 0.3)
 
 
 def t_gong(f0, d, rng):
@@ -401,7 +411,8 @@ def tell_scrum_master(rng):
 def tell_printer(rng):
     d = 0.45
     x = t_motor(85, d, rng) * np.clip(tt(d) / 0.3, 0, 1)
-    parts = [(0.0, x, 1.0)] + [(0.1 + i * 0.1, t_tick(1500, 0.02, rng), 0.6) for i in range(3)]
+    # v0.13: two soft paper-feed ticks (three bright ones before)
+    parts = [(0.0, x, 1.0)] + [(0.14 + i * 0.14, onepole_lp(t_tick(900, 0.02, rng), 1500), 0.35) for i in range(2)]
     return seq(parts, d)
 
 
@@ -552,6 +563,15 @@ def tell_great_deepsea(rng):
                 (0.0, onepole_lp(noise(rng, d), 120) * adsr(d, 0.1, 0.1, 0.8, 0.2), 0.6)], d)
 
 
+def tell_dagon(rng):
+    # v0.13 Dagon: a low conch horn from the deep, two notes falling, with rising bubbles.
+    d = 0.47
+    parts = [(0.0, t_brass(98, 0.2, rng), 1.0), (0.18, t_brass(82, 0.27, rng), 1.0)]
+    for i in range(4):
+        parts.append((0.06 + i * 0.09, sine(glide(500 + 120 * i, 900 + 150 * i, 0.05), 0.05) * exp_env(0.05, 0.02), 0.35))
+    return seq(parts, d)
+
+
 def tell_great_deadline(rng):
     d = 0.76
     parts, at, gap = [], 0.0, 0.17
@@ -640,6 +660,29 @@ def move_for(eid, kind, rng):
     return move_shape(kind, base, f0, boss, rng)
 
 
+def swing_sfx(rng):
+    """v0.13 the melee swing: a short soft swish, low-passed, no impact."""
+    d = 0.16
+    sw = svf(noise(rng, d), glide(1800, 600, d, 0.7), 2.0) * np.sin(np.pi * tt(d) / d) ** 2
+    return onepole_lp(sw, 2500)
+
+
+def beam_sfx(rng):
+    """v0.13 the beam: a projector fan spinning up and a warm hum that swells and fades."""
+    d = 0.7
+    hum = (sine(glide(110, 220, d, 0.4), d) + 0.4 * sine(glide(220, 440, d, 0.4), d)) * adsr(d, 0.08, 0.1, 0.8, 0.25)
+    air = onepole_lp(noise(rng, d), 900) * adsr(d, 0.15, 0.1, 0.6, 0.3) * 0.5
+    return hum + air
+
+
+def release_sfx(rng):
+    """v0.13 the release: a paper-knife drawn from its sleeve (a bright rising scrape) and a ring."""
+    d = 0.5
+    scrape = svf(noise(rng, 0.22), glide(900, 3000, 0.22, 0.6), 4.0) * np.clip(tt(0.22) / 0.22, 0, 1)
+    ring = bell(1320, 0.3, decays=(0.25, 0.12, 0.06, 0.04)) * 0.6
+    return seq([(0.0, scrape, 1.0), (0.2, ring, 1.0)], d)
+
+
 def lash_sfx(rng):
     """The tentacle arm: a wet-free rubbery whip, a fast falling swish and a soft snap."""
     d = 0.2
@@ -687,6 +730,7 @@ VOICES = {
     "de_accountmanager": (t_whoosh, 700, False),
     "de_loodgieter": (t_metal, 300, False),
     "de_zwam": (t_puff, 1200, False),
+    "de_dagon": (t_brass, 110, False),
     "boss_manager": (t_stamp, 55, True),
     "boss_hr": (t_paper, 2200, True),
     "boss_kater": (t_drone, 82, True),
@@ -714,6 +758,7 @@ STYLE = {
     "de_melding": "tiny triple notification blip", "de_consultant": "cash register ka-ching",
     "de_accountmanager": "whoosh and a click", "de_loodgieter": "metal pipe clanks",
     "de_zwam": "soft dry spore puffs",
+    "de_dagon": "a low conch horn and rising bubbles (v0.13)",
     "boss_manager": "memo stamps and low brass", "boss_hr": "form shuffle and a stern two-note",
     "boss_kater": "tired falling synth drone", "boss_ambitie": "rising square arpeggio",
     "boss_klant": "service-bell dings, insistent", "boss_printer": "big paper-jam grind and stamp",
@@ -810,8 +855,15 @@ def true_peak_db(x):
     return 20 * np.log10(max(np.max(np.abs(up)), np.max(np.abs(x))) + 1e-12)
 
 
+def soften(x):
+    """v0.13: a gentle two-pole low-pass (SOFTEN_HZ) with a little of the dry signal kept, so
+    every sound keeps its colour but loses the edge that put it in front of the music."""
+    return 0.85 * onepole_lp(onepole_lp(x, SOFTEN_HZ), SOFTEN_HZ) + 0.15 * x
+
+
 def level(x, kind):
     x = x - np.mean(x)
+    x = soften(x)
     x = hp(x, 40)
     x = fade(x)
     # 4 ms of silence in front: the Vorbis pre-echo of a hard transient must not click at sample 0
@@ -886,6 +938,9 @@ def jobs():
             out.append((f"{eid}-tell-{k}", "move", VOICES[eid][2], eid, lambda r, e=eid, kk=k: move_for(e, kk, r)))
     out.append(("block", "block", False, None, block_sfx))
     out.append(("lash", "lash", False, None, lash_sfx))
+    out.append(("swing", "lash", False, None, swing_sfx))
+    out.append(("beam", "power", False, None, beam_sfx))
+    out.append(("release", "power", False, None, release_sfx))
     out.append(("player-hurt", "hurt", False, None, hurt_sfx))
     return out
 
@@ -968,10 +1023,12 @@ def main():
             files[f"{name}.ogg"] = dict(
                 kind=kind, enemy=eid, boss=boss,
                 style=(STYLE.get(eid, "") + "; " + name.rsplit("-", 1)[1] + " shape on top") if kind == "move" else
-                STYLE.get(eid, {"block": "shield block: dull plastic and metal clank", "lash": "tentacle lash: a falling swish and a soft snap"}.get(name, "player hurt: short falling buzz")),
+                STYLE.get(eid, {"block": "shield block: dull plastic and metal clank", "lash": "tentacle lash: a falling swish and a soft snap",
+                                "swing": "melee swing: a soft swish (v0.13)", "beam": "the beam: a projector spinning up, a warm hum (v0.13)",
+                                "release": "the release: a paper-knife drawn and a ring (v0.13)"}.get(name, "player hurt: short falling buzz")),
                 seed=seed_for(name), sample_rate=SR, sha256=hashlib.sha256(raw).hexdigest())
         prov = dict(
-            _doc="v0.11/v0.12 sound effects of Theme B: tell, hit and death per enemy type, a tell per move "
+            _doc="v0.11-v0.13 sound effects of Theme B: tell, hit and death per enemy type, a tell per move "
                  "(v0.12: <id>-tell-<kind>), plus block, player-hurt and lash. Synthesised by the generator from oscillators, noise, envelopes and "
                  "filters; no samples, no downloaded or third-party sounds. Licence: the repository's own.",
             generator=GENERATOR, render_date=RENDER_DATE, version=SFX_VERSION,

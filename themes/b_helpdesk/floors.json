@@ -24,6 +24,8 @@
  "rooms_growth": 1.0,
  "rooms_wobble": 1,
  "rooms_max": 12,
+ "room_shapes": {"closet": 0.12, "hall": 0.12},
+ "_doc_room_shapes": "v0.13 (Mark, 16 Dec 2026: 'Room sizing: sometimes a toilet, a hallway?'): the chance an ordinary fight room is a closet (a small box in the middle, a corridor to each door, about half the colleagues) or a hallway (a band across the room, four fifths of them); RoomLayout.SHAPES.",
  "shapes": true,
  "canteen": true,
  "review_from": 1,
@@ -1166,7 +1168,7 @@
    "tint": "#DDE4F4",
    "quarter": 2,
    "corruption": 3,
-   "types": [
+   "types": [ "de_dagon",
     "de_developer",
     "de_printer",
     "de_melding",
@@ -1286,7 +1288,7 @@
    "quarter": 2,
    "corruption": 3,
    "drift": 0.6,
-   "types": [
+   "types": [ "de_dagon",
     "de_scrum_master",
     "de_klant",
     "de_consultant",
@@ -1420,7 +1422,7 @@
    "quarter": 2,
    "corruption": 3,
    "drift": 1.0,
-   "types": [
+   "types": [ "de_dagon",
     "de_klant",
     "de_stagiair",
     "de_projectmanager",
@@ -1550,7 +1552,7 @@
    "quarter": 2,
    "corruption": 3,
    "drift": 0.8,
-   "types": [
+   "types": [ "de_dagon", "de_dagon",
     "de_klant",
     "de_stagiair",
     "de_projectmanager",
@@ -1678,7 +1680,7 @@
    "final": true,
    "ending": "END_Q2_",
    "hint": "BOSS_HINT_CONCLAVE_",
-   "types": [
+   "types": [ "de_dagon",
     "de_klant",
     "de_stagiair",
     "de_projectmanager",

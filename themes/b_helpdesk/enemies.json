@@ -1325,6 +1325,104 @@
    "count": 6,
    "spread": 300,
    "pose": "inflate"
+  },
+  "cth_spiral": {
+   "_doc": "v0.13 C.T.H.U.L.H.U. phase 1, the typing spiral: four arms of chat bubbles turning round it, ten volleys (walk round with the turn, or slip between two arms)",
+   "kind": "shot",
+   "shape": "circle",
+   "interval": 5.0,
+   "speed": 82,
+   "count": 4,
+   "spread": 270,
+   "volleys": 10,
+   "volley_gap": 0.16,
+   "turn": 13,
+   "pose": "spin",
+   "windup": 0.7
+  },
+  "cth_tide": {
+   "_doc": "v0.13 C.T.H.U.L.H.U. phase 2, the tide of the feed: three walls of phones across the room, each with a gap of three in a new place (find the gap)",
+   "kind": "shot",
+   "form": "wall",
+   "shape": "card",
+   "interval": 6.0,
+   "speed": 92,
+   "count": 15,
+   "spacing": 30,
+   "gap": 3,
+   "volleys": 3,
+   "volley_gap": 0.8,
+   "pose": "rise",
+   "windup": 0.85
+  },
+  "cth_stars": {
+   "_doc": "v0.13 C.T.H.U.L.H.U. phase 3, the stars are right: a ring of twenty-two closes round the player, a gap of four to step through; twice",
+   "kind": "shot",
+   "form": "close",
+   "shape": "circle",
+   "interval": 6.0,
+   "speed": 64,
+   "count": 22,
+   "ring": 200,
+   "gap": 4,
+   "volleys": 2,
+   "volley_gap": 1.3,
+   "pose": "inflate",
+   "windup": 0.9
+  },
+  "cth_spiral_fast": {
+   "_doc": "v0.13 C.T.H.U.L.H.U. phase 3: the spiral the other way round, five arms, faster",
+   "kind": "shot",
+   "shape": "circle",
+   "interval": 5.0,
+   "speed": 96,
+   "count": 5,
+   "spread": 288,
+   "volleys": 12,
+   "volley_gap": 0.13,
+   "turn": -15,
+   "pose": "spin",
+   "windup": 0.6
+  },
+  "fish_throw": {
+   "_doc": "v0.13 Dagon: one fish, aimed, thrown hard",
+   "kind": "shot",
+   "shape": "arrow",
+   "interval": 2.2,
+   "delay": 0.6,
+   "speed": 150,
+   "count": 1,
+   "pose": "wind",
+   "windup": 0.55
+  },
+  "fish_school": {
+   "_doc": "v0.13 Dagon: a school of fish, three fans of three in a row",
+   "kind": "shot",
+   "shape": "arrow",
+   "interval": 4.2,
+   "delay": 1.5,
+   "speed": 118,
+   "count": 3,
+   "spread": 34,
+   "volleys": 3,
+   "volley_gap": 0.28,
+   "pose": "draw",
+   "windup": 0.75
+  },
+  "dagon_tide": {
+   "_doc": "v0.13 Dagon: stamps the floor, a ring of bubbles rolls out; hurts close by",
+   "kind": "slam",
+   "windup": 0.8,
+   "interval": 5.0,
+   "delay": 2.0,
+   "radius": 80,
+   "reach": 110,
+   "shots": 10,
+   "shot_speed": 75,
+   "shape": "circle",
+   "recover": 0.6,
+   "damage": 2,
+   "pose": "stomp"
   }
  },
  "enemies": [
@@ -2603,66 +2701,70 @@
     "feed_fan",
     "doomscroll",
     "cthulhu_slam",
-    "cthulhu_dash"
+    "cthulhu_dash",
+    "cth_spiral",
+    "cth_tide",
+    "cth_stars",
+    "cth_spiral_fast"
    ],
    "frames": 4,
    "xp": 40,
    "tokens": 8,
    "chant": true,
    "pattern": {
-    "_doc": "v0.12: one move at a time, drawn at random (CoreSim._pattern_tick); three phases under 60 % and 30 % of its hit points",
+    "_doc": "v0.13 (Mark, 16 Dec 2026: 'The C.T.H.U.L.H.U. boss has no interesting attack patterns'): three phases, each with a pattern of its own to learn. 1, the helpdesk chat (100-60 %): the typing spiral, rings and possessed colleagues. 2, the tide (60-30 %): walls of the feed with a gap to find, the slam that always ends in a spiral. 3, the stars are right (under 30 %): rings that close round you with a way out, a faster spiral the other way, lunges that end in a closing ring, and feints.",
     "delay": 1.2,
     "windup": 0.5,
     "phases": [
      {
       "moves": [
+       "cth_spiral",
        "chat_ring",
        "possess"
       ],
       "gap": [
-       0.3,
-       0.8
+       0.6,
+       1.1
       ]
      },
      {
       "below": 0.6,
-      "roar": 1.1,
+      "roar": 1.2,
+      "burst": 12,
+      "burst_shape": "card",
       "moves": [
-       "chat_ring",
-       "possess",
+       "cth_tide",
+       "cthulhu_slam",
        "feed_fan",
-       "cthulhu_slam"
+       "possess"
       ],
       "gap": [
-       0.2,
-       0.6
+       0.4,
+       0.9
       ],
       "combo": {
-       "cthulhu_slam": "chat_ring"
+       "cthulhu_slam": "cth_spiral"
       }
      },
      {
       "below": 0.3,
-      "roar": 1.1,
-      "burst": 14,
+      "roar": 1.4,
+      "burst": 16,
       "haste": 999,
       "moves": [
-       "chat_ring",
-       "possess",
-       "feed_fan",
-       "doomscroll",
-       "cthulhu_slam",
-       "cthulhu_dash"
+       "cth_stars",
+       "cth_spiral_fast",
+       "cthulhu_dash",
+       "doomscroll"
       ],
       "gap": [
-       0.1,
-       0.4
+       0.3,
+       0.7
       ],
       "combo": {
-       "cthulhu_dash": "feed_fan",
-       "cthulhu_slam": "feed_fan"
+       "cthulhu_dash": "cth_stars"
       },
-      "feint": 0.3
+      "feint": 0.25
      }
     ]
    }
@@ -3110,9 +3212,35 @@
      }
     ]
    }
+  },
+  {
+   "id": "de_dagon",
+   "name": "ENEMY_DE_DAGON",
+   "sprite": "characters/de-dagon.png",
+   "behaviour": "ranged",
+   "hp": 46,
+   "speed": 62,
+   "radius": 16,
+   "contactDamage": 1,
+   "attacks": [
+    "fish_throw",
+    "fish_school",
+    "dagon_tide"
+   ],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 22,
+    "up": 60,
+    "down": 16
+   },
+   "xp": 3,
+   "tokens": 2,
+   "chant": true,
+   "keepDistance": 150
   }
  ],
  "_doc_v10": "v0.10 (Mark's mail of 14 Dec 2026: 'bosse more difficult please, mele attack paterns, bouncing, dashes.... visueal ques to avoid'; 'Floor 4 social media/ influences should not have the manager bosses ... can't be giant printer'): attack kinds dash, slam and bounce are the bosses' moves (CoreSim.MOVE_KINDS: a windup the game draws as a telegraph, then the move; fields windup, speed, time, count, radius, reach, min_reach, shots, shot_speed, recover, dazed, from_floor). Only the floor's own boss runs them and only from floor `from_floor` (2: floor 1 stays as it was). Floor 4 (Marketing & Socials) gets its own colleagues and boss: De Engagementboer, De Merkambassadeur (a 'protester' the company pays), De Ringlamp and the boss De Chief Purpose Officer, whose rainbow phase ends on 1 July (game only: `phase_sprite` {below, sprite} swaps the sprite under that share of the hit points). They stand after De Zwam so every older type index (and the seed goldens) stays.",
  "_doc_v11": "v0.11 (Mark's mail of 15 Dec 2026: 'we missen het tactisch element ... Wij hebben brainless shooting'; 'minder enemies, meer eigen moves per enemy en geluidseffecten per enemy'): every ordinary colleague has two or three moves of its own, each with a tell (a windup in which it stands still, blinks red, shows a '!' and the telegraph, and its type's tell sound). Attack kinds for colleagues: dash, slam (as the bosses' since v0.10, now at any rank for a non-boss type), shot or summon with a `windup` (an aimed shot: its lines show, it follows you for the first 40 % of the windup, then fires along the fixed line; a summon shows its circle), and rally (`radius`, `time`: every other colleague within reach hurries, CoreSim.HASTE_SPEED and HASTE_FIRE; the priority target). `behaviour` flank: walks round to the side you are not facing, then closes in. `shield` {arc degrees, turn degrees per second}: a raised shield stops your shots from the front (and guards whoever stands behind it); it comes down while its bearer winds up, attacks and recovers, and it turns only so fast, so you flank it, bait its attack or use what goes round or through (explosions, beams, bounces). Design and numbers: docs/explanation/v0.11-plan.md, docs/reference/tuning.md (v0.11). v0.11 sprites (art/clean-v11): the colleagues are drawn about 17 % taller, so their hurtboxes reach 17 % higher (`up`) and 10 % wider. The colleagues' first moves come soon after you walk in (delay 0.3 s for the first attack, 1.0 s for the second, on top of 0.5-1.5 times the interval): the room acts within a few seconds.",
- "_doc_v12": "v0.12 (Mark, 15 Dec 2026: \"we don't want red hints. You want the player to have to learn. No problem if a boss is hard or erratic the first (couple of) times\"): no drawn telegraph any more; every attack is told by its colleague's body: a `pose` the game acts out over the windup (crouch or paw before a dash, draw or wind before an aimed shot, inflate or spin before a ring, rise or stomp before a slam, beckon before a summon, cheer before a rally, spin or coil before a bounce; game/main.gd ENEMY_POSES) and a sound per move (<id>-tell-<kind>.ogg, tools/sfx/render.py). `track`: the share of the windup an aimed move still follows the player (default CoreSim.TRACK 0.55; 0.4 in v0.11). `damage` on a dash: the half-hearts its contact costs while it runs (a dash and a slam of a colleague cost a whole heart since v0.12: the moves you should have read hurt). `pattern` (bosses): one move at a time drawn at random from its phase's `moves`, with a random `gap`; phases under `below` of its hit points start with a `roar` (it shakes, its own sound), end in a `burst` ring of shots and may make it permanently hasty (`haste`); a `combo` chains one move into another; `feint` is the chance a windup turns into another move half way (the pose changes). Numbers and the bot's measurements: docs/reference/tuning.md (v0.12); design: docs/explanation/v0.12-plan.md."
+ "_doc_v12": "v0.12 (Mark, 15 Dec 2026: \"we don't want red hints. You want the player to have to learn. No problem if a boss is hard or erratic the first (couple of) times\"): no drawn telegraph any more; every attack is told by its colleague's body: a `pose` the game acts out over the windup (crouch or paw before a dash, draw or wind before an aimed shot, inflate or spin before a ring, rise or stomp before a slam, beckon before a summon, cheer before a rally, spin or coil before a bounce; game/main.gd ENEMY_POSES) and a sound per move (<id>-tell-<kind>.ogg, tools/sfx/render.py). `track`: the share of the windup an aimed move still follows the player (default CoreSim.TRACK 0.55; 0.4 in v0.11). `damage` on a dash: the half-hearts its contact costs while it runs (a dash and a slam of a colleague cost a whole heart since v0.12: the moves you should have read hurt). `pattern` (bosses): one move at a time drawn at random from its phase's `moves`, with a random `gap`; phases under `below` of its hit points start with a `roar` (it shakes, its own sound), end in a `burst` ring of shots and may make it permanently hasty (`haste`); a `combo` chains one move into another; `feint` is the chance a windup turns into another move half way (the pose changes). Numbers and the bot's measurements: docs/reference/tuning.md (v0.12); design: docs/explanation/v0.12-plan.md.",
+ "_doc_v13": "v0.13 (Mark, 16 Dec 2026): shot `form` (fan, wall: side by side across the aim with a `gap`, close: a ring round the player flying in with a `gap`), `volleys`/`volley_gap`/`turn` (a form fired again and again, turned each time: a spiral), a phase's `burst_shape`; CoreSim._enemy_fire. C.T.H.U.L.H.U. has three phases with patterns of their own (spiral, tide walls, closing rings). De Dagon (floors 10-14, from the public-domain 1919 story's fish-god, our own design): throws fish (shape arrow, look fish), a school of them, and stamps a ring of bubbles; speaks only in the mythos (chant)."
 }

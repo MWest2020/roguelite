@@ -16,18 +16,23 @@ extends Node
 ## a tell has a sound per move, <enemy id>-tell-<kind>.ogg (kind: CoreSim.tell_kind, so dash,
 ## slam, shot, ring, summon, rally, bounce, phase), each a variation on the type's own voice, so
 ## the ear learns the move with the pose; the type's plain tell is the fallback. Plus lash.ogg
-## (the tentacle arm).
+## (the tentacle arm). v0.13: swing.ogg, beam.ogg and release.ogg (the player's new powers).
 
 const BUS := "Sfx"
 const VOICES := 10
 ## A sound of the same key never starts twice within this many milliseconds (a fan of hits is
 ## one hit to the ear; a room of tells stays readable).
-const MIN_GAP_MS := {"tell": 120, "hit": 90, "death": 60, "block": 110, "hurt": 200}
+## v0.13 (Mark, 16 Dec 2026: "Sounds need to supplement, not be in the foreground"): longer gaps.
+const MIN_GAP_MS := {"tell": 220, "hit": 160, "death": 110, "block": 180, "hurt": 260}
+## v0.13: and across all keys of a kind (twelve colleagues taking a fan of shots are one hit to the
+## ear, not twelve).
+const KIND_GAP_MS := {"tell": 90, "hit": 70, "death": 60, "block": 120, "hurt": 0}
 ## The level differences are rendered into the files (tools/sfx/README.md): tells loudest, hits
 ## about 10 dB under them.
-const LEVEL_DB := {"tell": 0.0, "hit": 0.0, "death": 0.0, "block": -2.0, "hurt": 0.0}
+## v0.13: hits and blocks a further 3 dB under in the mix (they come in crowds).
+const LEVEL_DB := {"tell": 0.0, "hit": -3.0, "death": -1.5, "block": -4.0, "hurt": 0.0}
 
-var volume := 7
+var volume := 5
 var muted := false
 var live := false
 var _bus := -1
@@ -39,7 +44,7 @@ var _last := {}
 var _hits_taken := -1
 ## At most this many sounds start in one tick (a piercing shot through a crowd is a few sounds,
 ## not a wall of them; agy's review of #78).
-const MAX_PER_TICK := 4
+const MAX_PER_TICK := 3
 ## v0.12 the moves with a tell sound of their own (CoreSim.tell_kind).
 const TELL_KINDS: Array[String] = ["dash", "slam", "shot", "ring", "summon", "rally", "bounce", "phase"]
 var _this_tick := 0
@@ -57,7 +62,7 @@ func setup(pack: ThemePack) -> void:
 			_load(pack, "%s-%s" % [id, kind], dir)
 		for kind in TELL_KINDS:
 			_load(pack, "%s-tell-%s" % [id, kind], dir)
-	for g in ["block", "player-hurt", "lash"]:
+	for g in ["block", "player-hurt", "lash", "swing", "beam", "release"]:
 		_load(pack, g, dir)
 	_bus = ensure_bus()
 	for k in VOICES:
@@ -118,7 +123,10 @@ func play(key: String, kind: String) -> bool:
 	var now := Time.get_ticks_msec()
 	if now - int(_last.get(key, -100000)) < int(MIN_GAP_MS.get(kind, 80)):
 		return false
+	if now - int(_last.get("@" + kind, -100000)) < int(KIND_GAP_MS.get(kind, 0)):
+		return false
 	_last[key] = now
+	_last["@" + kind] = now
 	_this_tick += 1
 	# An idle voice first; only when all ten play does the oldest started one give way.
 	var a: AudioStreamPlayer = null
@@ -157,6 +165,13 @@ func follow(sim: CoreSim) -> void:
 		play(move if _streams.has(move) else _key(int(ev[0]), "tell"), "tell")
 	if not sim.ev_lash.is_empty():
 		play("lash", "block")
+	# v0.13 the player's powers: the swing, the beam firing, the release.
+	if not sim.ev_swings.is_empty():
+		play("swing", "hit")
+	if sim.ev_beam:
+		play("beam", "tell")
+	if sim.ev_card and sim.ev_active == "release":
+		play("release", "tell")
 	for ev in sim.ev_defeated:
 		play(_key(int(ev[1]), "death"), "death")
 	for ev in sim.ev_hits:

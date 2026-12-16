@@ -101,11 +101,39 @@ func _draw() -> void:
 		draw_texture(base, Vector2.ZERO)
 	for d in [0, 1, 3]:
 		_draw_door(d)
+	# v0.13 the inner walls of a closet or a hallway, under everything that stands in the room.
+	_draw_inner_walls(room)
 	# v0.12 (Mark, 15 Dec 2026: "fewer, more quality"): no loose papers or chairs on the floor.
 	_draw_decor(room)
 	for o in _wall_obstacles(room):
 		if o.get_center().y <= mid:
 			_draw_prop(o, true)
+
+
+## v0.13 (Mark, 16 Dec 2026: "Room sizing: sometimes a toilet, a hallway?"): the inner walls of a
+## shaped room (RoomLayout.wall_blocks), in the colours of the outer wall: a dark top with a
+## lighter rim, and a front face along every edge that looks down onto the floor, with skirting.
+const INNER_FACE := 10.0
+func _draw_inner_walls(room: RoomLayout) -> void:
+	if room.wall_blocks.is_empty():
+		return
+	var top_c: Color = pal.get("night", Color(0.12, 0.13, 0.19))
+	var rim: Color = pal.get("slate", Color(0.23, 0.27, 0.35))
+	var face: Color = pal.get("wall", Color(0.55, 0.58, 0.64))
+	var ink: Color = pal.get("ink", Color(0.08, 0.07, 0.11))
+	var shade := face.darkened(0.25)
+	for b in room.wall_blocks:
+		var r := GameView.rect(Rect2(b))
+		draw_rect(r, top_c)
+		# The front face: where the floor lies just below the block.
+		var below := Vector2(b.get_center().x, b.end.y + 4)
+		if b.end.y < RoomLayout.INNER.end.y and room.is_open(below):
+			var f := Rect2(r.position.x, r.end.y - INNER_FACE, r.size.x, INNER_FACE)
+			draw_rect(f, face)
+			draw_rect(Rect2(f.position.x, f.end.y - 2, f.size.x, 2), shade)
+			draw_rect(Rect2(f.position.x, f.position.y, f.size.x, 1), rim)
+		draw_rect(r.grow(-1), rim, false, 1.0)
+		draw_rect(r, ink, false, 1.0)
 
 
 ## Doors: 0 top (in the back wall), 1 right, 2 bottom (in the front strip), 3 left.
