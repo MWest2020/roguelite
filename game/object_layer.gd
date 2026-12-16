@@ -43,6 +43,9 @@ var _npcs: Array[Sprite2D] = []
 ## v0.13 pickups with eyes (theme.json `blink`): [Sprite2D, sprite path, world position, salt,
 ## wide-until tick]; they blink now and then and go wide-eyed at an explosion nearby.
 var _blinkers: Array = []
+## Wide-until ticks of the pickups by position, kept over a rebuild of the room's sprites (a
+## pickup taken mid-startle must not cut the others' wide eyes short; agy's review of #80).
+var _blink_wide := {}
 ## v0.13 the lore terminal's skin key this room (theme.json props terminal_skins).
 var _terminal_key := "terminal"
 
@@ -69,7 +72,9 @@ func _t(key: String) -> Texture2D:
 ## `default`); "grin" is the kind's own sprite. View only: a hash of floor, room and computer.
 func screen_face(k: int) -> String:
 	var table: Dictionary = pack.meta.get("screenOs", {})
-	var band := str(sim.band.get("id", "")) if sim != null else ""
+	if sim == null:
+		return "grin"
+	var band := str(sim.band.get("id", ""))
 	var w: Dictionary = table.get(band, table.get("default", {}))
 	var total := 0.0
 	for f in w:
@@ -131,6 +136,7 @@ func invalidate() -> void:
 	_version = -1
 	_room = null
 	_hidden.clear()
+	_blink_wide.clear()
 	_hp_seen.clear()
 	_hit_tick.clear()
 
@@ -256,7 +262,8 @@ func refresh() -> void:
 func _add_blinker(s: Sprite2D, p) -> void:
 	var rel: String = p.item.visual.get("sprite", "") if p.item != null else ""
 	if not rel.is_empty() and pack.meta.get("blink", {}).has(rel):
-		_blinkers.append([s, rel, p.pos, Blink.salt(int(p.pos.x), int(p.pos.y)), -1])
+		var wide := int(_blink_wide.get(Vector2i(p.pos), -1))
+		_blinkers.append([s, rel, p.pos, Blink.salt(int(p.pos.x), int(p.pos.y)), wide if wide <= sim.tick + Blink.WIDE else -1])
 
 
 ## v0.5: a shop item's icon: the item's own sprite, a weapon's skin, or the pickup's sprite.
@@ -358,6 +365,7 @@ func _animate() -> void:
 		if not is_instance_valid(s):
 			continue
 		b[4] = Blink.startle(sim.ev_explosions, b[2], sim.tick, int(b[4]))
+		_blink_wide[Vector2i(b[2])] = b[4]
 		var look := Blink.look(sim.tick, int(b[3]), int(b[4]))
 		var tex: Texture2D = _look_tex(b[1], look) if not look.is_empty() else null
 		if tex == null:

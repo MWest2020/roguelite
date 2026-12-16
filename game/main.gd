@@ -2310,6 +2310,10 @@ func _update_wear() -> void:
 		keys += k
 	# v0.13 eyes on the mutations: a blink now and then, wide after an explosion nearby.
 	if sim != null:
+		# A new run starts its ticks at 0 again: a startle of the last run does not carry over
+		# (agy's review of #80).
+		if _wear_wide_until > sim.tick + Blink.WIDE:
+			_wear_wide_until = -1
 		_wear_wide_until = Blink.startle(sim.ev_explosions, sim.player_pos, sim.tick, _wear_wide_until)
 	var blinks: Dictionary = pack.meta.get("blink", {})
 	for w in _wear_sprites:

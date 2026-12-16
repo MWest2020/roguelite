@@ -159,21 +159,23 @@ def face_screen(s: Sprite, x0, y0, x1, y1, kind="screen"):
     if FACE == "fruit":
         s.box(x0, y0, x1, y1, PALE)
         s.hline(x0, x1, y1, PALE_DK)
-        s.d.rounded_rectangle((x0 + 1, y0 + 1, x1 - 1, y0 + 3), radius=1, fill=BAR)
+        s.d.rounded_rectangle((x0 + 1, y0 + 1, x1 - 1, y0 + 2), radius=1, fill=BAR)
         for k in range(3):
-            s.px(x0 + 3 + 3 * k, y0 + 2, PALE_DK)
-        # a pear: a small top, a round bottom, a stalk and two leaves
-        py = cy + 1
+            s.px(x0 + 3 + 3 * k, y0 + 1, PALE_DK)
+        # a pear: a small top, a round bottom, a stalk and two leaves, kept under the menu strip
+        # and inside the screen on every kind (agy's review of #80)
+        py = min(max(cy + 1, y0 + 10), y1 - 5)
+        lt = max(py - 7, y0 + 3)
         s.d.ellipse((cx - 4, py - 1, cx + 3, py + 5), fill=PEAR, outline=PEAR_DK)
         s.d.ellipse((cx - 2, py - 4, cx + 1, py + 1), fill=PEAR, outline=PEAR_DK)
         s.px(cx - 1, py - 1, PEAR)
         s.px(cx, py - 1, PEAR)
-        s.vline(cx, py - 6, py - 4, c((96, 70, 44)))
-        s.px(cx + 1, py - 6, LEAF)
-        s.px(cx + 2, py - 6, LEAF)
-        s.px(cx + 2, py - 7, LEAF)
-        s.px(cx - 1, py - 7, LEAF_DK)
-        s.px(cx - 2, py - 7, LEAF_DK)
+        s.vline(cx, lt + 1, py - 4, c((96, 70, 44)))
+        s.px(cx + 1, lt + 1, LEAF)
+        s.px(cx + 2, lt + 1, LEAF)
+        s.px(cx + 2, lt, LEAF)
+        s.px(cx - 1, lt, LEAF_DK)
+        s.px(cx - 2, lt, LEAF_DK)
         s.px(cx - 2, py + 2, c((206, 240, 150)))
         return
     if FACE == "penguin":
@@ -187,7 +189,8 @@ def face_screen(s: Sprite, x0, y0, x1, y1, kind="screen"):
         if y0 + 14 <= y1:
             s.box(x0 + 4, y0 + 14, x0 + 5, y0 + 14, PROMPT)  # the cursor
         # the bird: round body, white belly, yellow beak and feet
-        bx, by = x1 - 7, y1 - 2
+        # the bird's head stays on the screen on the smaller screens too (agy's review of #80)
+        bx, by = x1 - 7, min(y1 - 1, max(y1 - 2, y0 + 14))
         s.d.ellipse((bx - 4, by - 9, bx + 4, by), fill=BIRD)
         s.d.ellipse((bx - 2, by - 6, bx + 2, by), fill=BELLY)
         s.d.ellipse((bx - 3, by - 13, bx + 3, by - 7), fill=BIRD)

@@ -629,7 +629,8 @@ def main(argv: list[str]) -> None:
             continue
         pairs.append(build_colleague(name, name in BOXES))
     extra = []
-    if not only or "eyes" in only or "wear" in only:
+    # the eyes go on the freshly mapped wearables, so a speler rebuild redraws them too
+    if not only or only & {"eyes", "wear", "speler"}:
         build_eyes()
     if not only or "dagon" in only:
         d = build_dagon()
