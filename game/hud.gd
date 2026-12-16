@@ -96,6 +96,7 @@ var _pops: Array = []
 const POP_TIME := 1.1
 var _toast_text := ""
 var _toast_time := 0.0
+var _toast_pending := ""
 var _hint_time := 6.0
 ## True until the player starts the run: the controls hint stays up with the start prompt.
 var waiting := false
@@ -189,6 +190,11 @@ func money_pop(amount: int, at: Vector2) -> void:
 
 
 func toast(text: String) -> void:
+	# v0.13 (Mark: "unreadable due to overlap"): never on top of the floor banner or a title card;
+	# it waits for them (the latest one waiting wins).
+	if _banner_time > 0.0 or _intro_time > 0.0:
+		_toast_pending = text
+		return
 	_toast_text = text
 	_toast_time = 2.5
 
@@ -201,6 +207,7 @@ func busy() -> bool:
 
 
 func reset_run() -> void:
+	_toast_pending = ""
 	_taunts.clear()
 	_pops.clear()
 	_banner_time = 0.0
@@ -219,6 +226,7 @@ func reset_run() -> void:
 
 ## Drops the texts that were translated when they appeared (after a language switch).
 func clear_texts() -> void:
+	_toast_pending = ""
 	_taunts.clear()
 	_ending_time = 0.0
 	_banner_time = 0.0
@@ -480,6 +488,10 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 			_room_text = "%s   %s   %s" % [tr("UI_FLOOR") % (sim.floor_index + 1), tr("UI_LEVEL") % sim.level, tr("UI_FREED") % sim.defeated_total]
 	if not waiting and not options_open and menu_page < 0:
 		_toast_time -= dt
+		if not _toast_pending.is_empty() and _banner_time <= 0.0 and _intro_time <= 0.0:
+			_toast_text = _toast_pending
+			_toast_time = 2.5
+			_toast_pending = ""
 		_hint_time -= dt
 		_lore_time -= dt
 		_say_time -= dt

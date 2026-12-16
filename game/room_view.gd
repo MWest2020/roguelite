@@ -113,27 +113,50 @@ func _draw() -> void:
 ## v0.13 (Mark, 16 Dec 2026: "Room sizing: sometimes a toilet, a hallway?"): the inner walls of a
 ## shaped room (RoomLayout.wall_blocks), in the colours of the outer wall: a dark top with a
 ## lighter rim, and a front face along every edge that looks down onto the floor, with skirting.
-const INNER_FACE := 10.0
+const INNER_FACE := 12.0
 func _draw_inner_walls(room: RoomLayout) -> void:
 	if room.wall_blocks.is_empty():
 		return
-	var top_c: Color = pal.get("night", Color(0.12, 0.13, 0.19))
-	var rim: Color = pal.get("slate", Color(0.23, 0.27, 0.35))
+	var top_c: Color = pal.get("slate", Color(0.23, 0.27, 0.35))
+	var hatch: Color = pal.get("night", Color(0.12, 0.13, 0.19))
 	var face: Color = pal.get("wall", Color(0.55, 0.58, 0.64))
 	var ink: Color = pal.get("ink", Color(0.08, 0.07, 0.11))
-	var shade := face.darkened(0.25)
+	var rim := top_c.lightened(0.25)
+	var shade := face.darkened(0.3)
 	for b in room.wall_blocks:
 		var r := GameView.rect(Rect2(b))
 		draw_rect(r, top_c)
-		# The front face: where the floor lies just below the block.
-		var below := Vector2(b.get_center().x, b.end.y + 4)
-		if b.end.y < RoomLayout.INNER.end.y and room.is_open(below):
-			var f := Rect2(r.position.x, r.end.y - INNER_FACE, r.size.x, INNER_FACE)
-			draw_rect(f, face)
-			draw_rect(Rect2(f.position.x, f.end.y - 2, f.size.x, 2), shade)
-			draw_rect(Rect2(f.position.x, f.position.y, f.size.x, 1), rim)
+		# A ceiling-tile grid on the top, so it reads as built wall, not as dark floor.
+		var gx := floorf(r.position.x / 8.0) * 8.0 + 8.0
+		while gx < r.end.x:
+			draw_rect(Rect2(gx, r.position.y, 1, r.size.y), hatch)
+			gx += 8.0
+		var gy := floorf(r.position.y / 8.0) * 8.0 + 8.0
+		while gy < r.end.y:
+			draw_rect(Rect2(r.position.x, gy, r.size.x, 1), hatch)
+			gy += 8.0
 		draw_rect(r.grow(-1), rim, false, 1.0)
 		draw_rect(r, ink, false, 1.0)
+	# The front faces: along every stretch of a block's bottom edge where floor lies below, a wall
+	# face with a skirting board and a soft shadow on the floor.
+	for b in room.wall_blocks:
+		if b.end.y >= RoomLayout.INNER.end.y:
+			continue
+		var x := b.position.x
+		while x < b.end.x:
+			if room.is_open(Vector2(x + 4, b.end.y + 4)):
+				var x0 := x
+				while x < b.end.x and room.is_open(Vector2(x + 4, b.end.y + 4)):
+					x += RoomLayout.SHAPE_CELL
+				var seg := GameView.rect(Rect2(x0, b.end.y, x - x0, 0))
+				var f := Rect2(seg.position.x, seg.position.y - INNER_FACE, seg.size.x, INNER_FACE)
+				draw_rect(f, face)
+				draw_rect(Rect2(f.position.x, f.position.y, f.size.x, 1), rim)
+				draw_rect(Rect2(f.position.x, f.end.y - 3, f.size.x, 3), shade)
+				draw_rect(Rect2(f.position.x, f.end.y, f.size.x, 3), Color(ink, 0.35))
+				draw_rect(Rect2(f.position.x, f.position.y - 1, f.size.x, f.size.y + 1), ink, false, 1.0)
+			else:
+				x += RoomLayout.SHAPE_CELL
 
 
 ## Doors: 0 top (in the back wall), 1 right, 2 bottom (in the front strip), 3 left.
@@ -196,6 +219,9 @@ const CORNER_DECOR := [
 
 
 func _draw_decor(room: RoomLayout) -> void:
+	# v0.13: a closet or hallway has its inner walls where the back-wall furniture would stand.
+	if not room.wall_blocks.is_empty():
+		return
 	var mid := RoomLayout.INNER.get_center().y
 	# The lore terminal (object_layer.gd) takes its corner too.
 	var taken := _wall_obstacles(room)

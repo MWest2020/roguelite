@@ -316,7 +316,9 @@ func _new_run(seed_code: String) -> void:
 	# floor (v0.4: congregation, a calm room of the Greats, when the floor has one).
 	if sim.floor_mode and config.has("room"):
 		for r in sim.floor.rooms:
-			if r.kind == config["room"] or (config["room"] == "congregation" and r.congregation) or (config["room"] == "spawner" and r.spawners):
+			# v0.13: closet|hall, a shaped fight room.
+			if r.kind == config["room"] or (config["room"] == "congregation" and r.congregation) or (config["room"] == "spawner" and r.spawners) \
+					or (r.layout != null and r.layout.shape == config["room"]):
 				sim.enter_room(r.id, -1)
 				break
 	_loot_given = false
@@ -1338,7 +1340,7 @@ func _floor_events() -> void:
 		for id in sim.ev_level_up:
 			perk_names.append(tr("PERK_" + str(id).to_upper()))
 		# v0.13 (Mark, 16 Dec 2026: "Mutation messages and level-up messages don't need to be
-		# shown (leave mystery)"): only the sparkle; the perks are in the pause menu's stats.
+		# shown (leave mystery)"): only the sparkle; the perks still apply, unannounced.
 		if config.get("level_text", false):
 			_hud.level_up(tr("UI_LEVEL_UP") % sim.level, "  ·  ".join(perk_names))
 		_fx.level_up(sim.player_pos)

@@ -23,6 +23,17 @@ rising triad, a bounce boings, a phase change is the voice slowed under a long s
 the plain tell. `<id>` is the id
 from `enemies.json` with its underscores (`de_klant-tell.ogg`).
 
+**v0.13, softer** (Mark, 16 Dec 2026: "The printer enemy sounds are too annoying; tone down (or
+it's the senior programmer). Sounds need to supplement, not be in the foreground"): every kind is
+rendered 5-7 dB under v0.12 (`LEVEL_DB`: tells and moves -16.5 dBFS short-term, deaths -21, hits
+-28, blocks -23, hurt -18) and through `soften()`, a gentle two-pole low-pass at 4.2 kHz with a
+little of the dry sound kept. The printer (`t_motor`) is a rounded triangle hum low-passed at 700
+Hz with two soft paper ticks (it was a buzzing saw at 1.8 kHz with three bright ticks), the
+programmer (`t_keys`) a soft typing patter an octave lower and wider apart, the big printer
+(`t_grind`) a chug without the hard 23 Hz gate. New: `de_dagon-*` (a low conch horn and rising
+bubbles), `swing.ogg` (the melee swing), `beam.ogg` (the beam) and `release.ogg` (the release).
+`game/sfx.gd` plays them with longer gaps per sound and a gap per kind across all colleagues.
+
 Every sound is made in the script from oscillators, noise, envelopes and filters: no samples, no
 downloaded sounds, nothing modelled on another game. No gore and no body sounds: a freed
 colleague dissolves into glitch and static. The character of each type (a bicycle bell for the
