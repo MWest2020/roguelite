@@ -40,12 +40,76 @@ const SUS_REACH := 110.0
 ## NPC sprites (they idle on the tick).
 var _uses: Array = []
 var _npcs: Array[Sprite2D] = []
+## v0.13 pickups with eyes (theme.json `blink`): [Sprite2D, sprite path, world position, salt,
+## wide-until tick]; they blink now and then and go wide-eyed at an explosion nearby.
+var _blinkers: Array = []
+## v0.13 the lore terminal's skin key this room (theme.json props terminal_skins).
+var _terminal_key := "terminal"
 
 
 func _t(key: String) -> Texture2D:
 	if not _tex.has(key):
 		var rel: String = pack.meta.get("props", {}).get(key, "")
+		# v0.13 a computer's other screen face, "<kind>@<face>[_hit1|_hit2]": the file next to the
+		# kind's own sprite, props/<kind>-<face>[-hit1|-hit2].png.
+		if rel.is_empty() and "@" in key:
+			var kind := key.get_slice("@", 0)
+			var rest := key.get_slice("@", 1)
+			var base: String = pack.meta.get("props", {}).get(kind, "")
+			if not base.is_empty():
+				rel = base.get_basename() + "-" + rest.replace("_", "-") + "." + base.get_extension()
+				if not ResourceLoader.exists(pack.dir + rel):
+					rel = ""
 		_tex[key] = pack.texture(rel) if not rel.is_empty() else null
+	return _tex[key]
+
+
+## v0.13 (Mark, 16 Dec 2026: "All blowable computers now have a smile. Need variation"): the screen
+## face of computer `k` in this room, by the band's weights in theme.json `screenOs` (else its
+## `default`); "grin" is the kind's own sprite. View only: a hash of floor, room and computer.
+func screen_face(k: int) -> String:
+	var table: Dictionary = pack.meta.get("screenOs", {})
+	var band := str(sim.band.get("id", "")) if sim != null else ""
+	var w: Dictionary = table.get(band, table.get("default", {}))
+	var total := 0.0
+	for f in w:
+		total += float(w[f])
+	if total <= 0.0:
+		return "grin"
+	var roll := float(Blink.salt(sim.floor_index + 1, sim.room_index + 1, k + 1) % 10007) / 10007.0 * total
+	for f in w:
+		roll -= float(w[f])
+		if roll < 0.0:
+			return str(f)
+	return "grin"
+
+
+## The sprite key of a computer of kind `key` with screen face `face` (falls back to the kind's
+## own sprite when the theme has no such face).
+func _face_key(key: String, face: String) -> String:
+	if face == "grin" or face.is_empty() or key in ["sus", "sus_hidden"]:
+		return key
+	var fk := key + "@" + face
+	return fk if _t(fk) != null and _t(fk + "_hit1") != null and _t(fk + "_hit2") != null else key
+
+
+## v0.13 the lore terminal's skin in this room (theme.json props terminal_skins, a hash of floor
+## and room): not every floor's terminal looks the same.
+func terminal_skin() -> String:
+	var skins: Array = pack.meta.get("props", {}).get("terminal_skins", ["terminal"])
+	if skins.is_empty():
+		return "terminal"
+	var key := str(skins[Blink.salt(sim.floor_index + 7, sim.room_index + 3) % skins.size()])
+	return key if _t(key) != null else "terminal"
+
+
+## A texture for a pickup's eye look ("blink", "wide"), or null.
+func _look_tex(rel: String, look: String) -> Texture2D:
+	var alt: Dictionary = pack.meta.get("blink", {}).get(rel, {})
+	var key := "look:%s:%s" % [rel, look]
+	if not _tex.has(key):
+		var r := str(alt.get(look, ""))
+		_tex[key] = pack.texture(r) if not r.is_empty() else null
 	return _tex[key]
 
 
@@ -85,14 +149,16 @@ func refresh() -> void:
 	_sus.clear()
 	_computers.clear()
 	_terminal = null
+	_blinkers.clear()
 	var room := sim.room
-	if room.terminal >= 0 and _t("terminal") != null:
+	_terminal_key = terminal_skin()
+	if room.terminal >= 0 and _t(_terminal_key) != null:
 		var r := GameView.rect(Rect2(room.obstacles[room.terminal]))
-		_terminal = _put(_t("terminal"), Vector2(r.get_center().x, r.end.y + 2))
+		_terminal = _put(_t(_terminal_key), Vector2(r.get_center().x, r.end.y + 2))
 	for k in room.breakable.size():
 		if room.breakable[k] == 0:
 			continue
-		var key := _computer_key(int(room.screen_kind.get(k, 0)))
+		var key := _face_key(_computer_key(int(room.screen_kind.get(k, 0))), screen_face(k))
 		if key == "sus" and _hidden.has(Vector3i(sim.floor_index, sim.room_index, k)):
 			key = "sus_hidden"
 		if _t(key) != null:
@@ -147,7 +213,9 @@ func refresh() -> void:
 					_put(_t("pedestal"), at + Vector2(0, 8))
 				var icon: Texture2D = _shop_icon(p)
 				if icon != null:
-					_floating.append([_put(icon, at + Vector2(0, 9), 19.0), at.y + 9])
+					var ss := _put(icon, at + Vector2(0, 9), 19.0)
+					_floating.append([ss, at.y + 9])
+					_add_blinker(ss, p)
 			"vending":
 				var vkey := _vending_key(p)
 				if _t(vkey) != null:
@@ -180,7 +248,15 @@ func refresh() -> void:
 					# Sorted just in front of its pedestal, drawn 19 px above it.
 					var s := _put(icon, at + Vector2(0, 9), 19.0)
 					_floating.append([s, at.y + 9])
+					_add_blinker(s, p)
 	_animate()
+
+
+## v0.13 an item icon with eyes (theme.json `blink`) joins the blinkers.
+func _add_blinker(s: Sprite2D, p) -> void:
+	var rel: String = p.item.visual.get("sprite", "") if p.item != null else ""
+	if not rel.is_empty() and pack.meta.get("blink", {}).has(rel):
+		_blinkers.append([s, rel, p.pos, Blink.salt(int(p.pos.x), int(p.pos.y)), -1])
 
 
 ## v0.5: a shop item's icon: the item's own sprite, a weapon's skin, or the pickup's sprite.
@@ -273,9 +349,21 @@ func _animate() -> void:
 			s.frame = 0 if (sim.tick / 30) % 4 != 3 else 2
 	if _terminal != null and is_instance_valid(_terminal):
 		var near := terminal_near()
-		var key := "terminal_lit" if near else "terminal"
+		var key := _terminal_key + ("_lit" if near else "")
 		if _t(key) != null and _terminal.texture != _t(key):
 			_terminal.texture = _t(key)
+	# v0.13 eyes on pickups: a blink now and then, wide at an explosion nearby.
+	for b in _blinkers:
+		var s: Sprite2D = b[0]
+		if not is_instance_valid(s):
+			continue
+		b[4] = Blink.startle(sim.ev_explosions, b[2], sim.tick, int(b[4]))
+		var look := Blink.look(sim.tick, int(b[3]), int(b[4]))
+		var tex: Texture2D = _look_tex(b[1], look) if not look.is_empty() else null
+		if tex == null:
+			tex = pack.texture(b[1])
+		if s.texture != tex:
+			s.texture = tex
 
 
 ## v0.12 a computer that takes a hit flashes white and shakes a pixel; below two thirds of its
