@@ -164,17 +164,18 @@ kkkkkyYykkk.
 
 SHOTS = {
     "staple": """
-kkkkkkkk
-kGGGGGGk
-kgkkkkgk
-kk....kk""",
+kkkkkkkkkkkk
+kGGGGGGGGGGk
+kgkkkkkkkkgk
+kgk......kgk
+kkk......kkk""",
     "rubberband": """
-.kkkkkk.
-kmmmmmmk
-kmk..kmk
-kmk..kMk
-kMMMMMMk
-.kkkkkk.""",
+.kkkkkkkkkk.
+kmmmmmmmmmmk
+kmk......kmk
+kMk......kMk
+kMMMMMMMMMMk
+.kkkkkkkkkk.""",
     "mug": """
 ..kkkkkk...
 .kwwwwwwk..
@@ -185,12 +186,13 @@ kwwwwwwwwkk.
 .kPPPPPPk..
 ..kkkkkk...""",
     "confetti": """
-.k..k.
-kpk.kwk
-.kkGk.
-.kwk.k
-kpk.kpk
-.k...k.""",
+.k...k...k...
+kpk.kwk.kmk..
+.kk..kGk.kk.k
+..kwk..kpk.kmk
+.kmk.k..k...k
+..k.kpk.kwk..
+.....k...k...""",
     "crescent": """
 ......kkk...
 .....kpwwk..
@@ -224,6 +226,8 @@ def main() -> None:
         ims.append(im)
     for name, art in SHOTS.items():
         im = draw(art)
+        # the item schema: a projectile skin is 12-24 px long
+        assert 12 <= max(im.size) <= 24, (name, im.size)
         im.save(THEME / "projectiles" / f"{name}.png")
         ims.append(im)
     sheet = Image.new("RGBA", (len(ims) * 16 + 4, 17), (59, 69, 88, 255))
