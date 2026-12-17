@@ -294,7 +294,8 @@ func test_every_colleague_has_moves_with_tells_and_sounds() -> void:
 		if def.has("shield"):
 			moves += 1
 		if not def.get("spawner", false):
-			check(moves >= 2 and moves <= 4, "%s has two or three moves of its own (%d)" % [id, moves])
+			# v0.14: a few colleagues learn one more move on the deeper floors (`from_floor`).
+			check(moves >= 2 and moves <= 5, "%s has two to four moves of its own (%d)" % [id, moves])
 		check(not attacks.is_empty(), "%s attacks" % id)
 		for a in attacks:
 			check(CoreSim.is_move_attack(a), "%s: every attack is a move with a tell" % id)

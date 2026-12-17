@@ -2622,6 +2622,8 @@ func _update_enemies() -> void:
 					dir = -to_player / maxf(dist, 0.001)
 				elif dist > keep * 1.2:
 					dir = room.steer(p, player_pos, enemies.radius[e])
+				elif ai.get("weave", false):
+					dir = _weave_dir(e, p)
 				else:
 					var side := 1.0 if enemies.id[e] % 2 == 0 else -1.0
 					dir = (to_player / maxf(dist, 0.001)).orthogonal() * side
@@ -2630,6 +2632,8 @@ func _update_enemies() -> void:
 			else:
 				# Towards the player around the furniture (straight when the way is clear).
 				dir = room.steer(p, player_pos, enemies.radius[e])
+			if dir != Vector2.ZERO and not charmed and not afraid and enemies.behaviour[e] != EnemyPool.B_RANGED and ai.get("weave", false):
+				dir = _approach_weave(e, p, dir, dist)
 			var v := dir * enemies.speed[e] * speed_mult * (ALARM_PANIC if alarm_left > 0.0 else 1.0) * float(room_event.get("speed", 1.0)) * DT
 			enemies.pos[e] = room.resolve_circle(p + v, enemies.radius[e], false)
 		if charmed or afraid:
@@ -3083,12 +3087,15 @@ func _flank_dir(e: int, p: Vector2, to_player: Vector2, dist: float) -> Vector2:
 ##   surround (bool, chasers): the colleagues closing in share the circle round the player, each
 ##     walking round the player (closing in to about SURROUND_R) to its own side before it goes
 ##     straight in: a pincer, never a queue.
-##   squad (bool): when it starts a told shot or dash, one colleague of the squad (two from floor 6)
+##   weave (bool): the player shoots in eight directions only; a ranged colleague at its distance
+##     steps off the nearest firing line and stands between them, one walking in veers off the line
+##     the player shoots along.
+##   squad (bool): when it starts a told shot or dash, one colleague of the squad (two from floor 4)
 ##     on another side of the player with a shot or dash nearly ready starts its own SQUAD_STAGGER
 ##     s later: crossfire. A caller waits SQUAD_CD s before it calls again.
 ## AI_RAMP scales lead and dodge on the first floors (index 0, 1, 2), so the start stays learnable;
 ## squads start on floor 2.
-const AI_RAMP: Array[float] = [0.4, 0.7, 0.9]
+const AI_RAMP: Array[float] = [0.5, 0.8, 1.0]
 const LEAD_MAX_T := 1.1
 const DODGE_HORIZON := 0.35
 const DODGE_PAD := 6.0
@@ -3100,13 +3107,16 @@ const DODGE_EVERY := 4
 const DODGE_SCAN := 160
 const COVER_EVERY := 30
 const COVER_PAD := 12.0
-const COVER_PEEK := 0.6
+const COVER_PEEK := 1.0
 const COVER_STALE := 3.5
 const SURROUND_R := 80.0
 const SURROUND_EVERY := 10
 ## A chaser more than this many radians off its side walks round the player first.
 const SURROUND_ARC := 1.0
-const SQUAD_PULL := 1.2
+## A weaving colleague leaves a firing line it stands within this many radians of (about 13 degrees).
+const WEAVE_BAND := 0.23
+const WEAVE_CLOSE := 90.0
+const SQUAD_PULL := 2.0
 const SQUAD_STAGGER := 0.18
 const SQUAD_COS := 0.77
 const SQUAD_RANGE := 420.0
@@ -3283,6 +3293,41 @@ func _start_dodge(e: int, w: Vector2, miss: Vector2, chance: float) -> bool:
 	return true
 
 
+## v0.14 `ai.weave` (a ranged colleague at its distance): the player shoots in eight directions
+## only, so it steps off the player's firing lines - round the player, away from the nearest of
+## the eight lines, while it stands within WEAVE_BAND radians of one - and stands its ground
+## between them.
+func _weave_dir(e: int, p: Vector2) -> Vector2:
+	var rel := p - player_pos
+	var d := rel.length()
+	if d < 1.0:
+		return Vector2.ZERO
+	var a := rel.angle()
+	var off := a - roundf(a / (PI / 4.0)) * (PI / 4.0)
+	if absf(off) >= WEAVE_BAND:
+		return Vector2.ZERO
+	# Godot's orthogonal() turns towards smaller angles.
+	var dir := (rel / d).orthogonal() * (-1.0 if off >= 0.0 else 1.0)
+	if room.is_open(p + dir * (enemies.radius[e] + 6.0)):
+		return dir
+	return -dir if room.is_open(p - dir * (enemies.radius[e] + 6.0)) else Vector2.ZERO
+
+
+## v0.14 `ai.weave` on a colleague walking in: while it is farther than WEAVE_CLOSE and stands on
+## the line the player is shooting along (within WEAVE_BAND), it veers off it as it comes, so a
+## stream of shots does not hit it all the way in.
+func _approach_weave(e: int, p: Vector2, dir: Vector2, dist: float) -> Vector2:
+	if aim < 0 or aim >= DIRS8.size() or dist < WEAVE_CLOSE:
+		return dir
+	var rel := (p - player_pos) / maxf(dist, 0.001)
+	var off := DIRS8[aim].angle_to(rel)
+	if absf(off) >= WEAVE_BAND:
+		return dir
+	var side := rel.orthogonal() * (-1.0 if off >= 0.0 else 1.0)
+	var out := (dir + side * 0.9).normalized()
+	return out if room.is_open(p + out * (enemies.radius[e] + 6.0)) else dir
+
+
 ## True when enemy e uses cover (a ranged type with `ai.cover`, the switch on).
 func _ai_covers(e: int, ai: Dictionary) -> bool:
 	return Tuning.ai_cover and ai.get("cover", false) and enemies.behaviour[e] == EnemyPool.B_RANGED
@@ -3369,6 +3414,8 @@ func _cover_dir(e: int, def: Dictionary, p: Vector2, dist: float) -> Vector2:
 		return -to / maxf(dist, 0.001)
 	if dist > keep * 1.2:
 		return room.steer(p, player_pos, r)
+	if def.get("ai", {}).get("weave", false):
+		return _weave_dir(e, p)
 	return (to / maxf(dist, 0.001)).orthogonal() * (1.0 if id % 2 == 0 else -1.0)
 
 
@@ -3452,7 +3499,7 @@ func _squad_call(e: int, def: Dictionary, at: Dictionary) -> void:
 	if tick < int(_ai_squad_ready.get(id, 0)):
 		return
 	var mine := (enemies.pos[e] - player_pos).normalized()
-	var want := 2 if floor_index >= 5 else 1
+	var want := 2 if floor_index >= 3 else 1
 	var picks: Array = []
 	for o in enemies.count:
 		if o == e or enemies.alive[o] == 0 or enemies.mv_state[o] != EnemyPool.MV_NONE or enemies.stun[o] > 0.0:

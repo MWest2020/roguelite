@@ -283,3 +283,28 @@ func test_theme_types_have_ai_blocks_and_no_extra_enemies() -> void:
 		if ai.get("cover", false):
 			eq(str(d.get("behaviour")), "ranged", "%s: cover is for ranged colleagues" % d.get("id"))
 	check(with_ai >= 20, "most colleagues think (%d)" % with_ai)
+
+
+# ---------------------------------------------------------------- weaving off the firing lines
+func test_a_weaving_shooter_leaves_the_firing_line_and_stands_between_lines() -> void:
+	var s := _sim([_def({"weave": true}, "ranged", [SHOT], 60.0)])
+	_bare(s)
+	var e := s._add_enemy(0, F.at(150, 0))
+	for t in 90:
+		s.step(Vector2.ZERO, -1)
+	var a := (s.enemies.pos[e] - s.player_pos).angle()
+	var off := absf(a - roundf(a / (PI / 4.0)) * (PI / 4.0))
+	check(off >= CoreSim.WEAVE_BAND - 0.02, "off the firing line (%.2f rad from the nearest)" % off)
+	var at: Vector2 = s.enemies.pos[e]
+	for t in 30:
+		s.step(Vector2.ZERO, -1)
+	check(s.enemies.pos[e].distance_to(at) < 2.0, "then it stands its ground")
+
+
+func test_a_weaving_walker_veers_off_the_line_being_shot_along() -> void:
+	var s := _sim([_def({"weave": true}, "chase", [], 70.0)])
+	_bare(s)
+	var e := s._add_enemy(0, F.at(300, 0))
+	for t in 40:
+		s.step(Vector2.ZERO, 0)
+	check(absf(s.enemies.pos[e].y - s.player_pos.y) > 15.0, "it leaves the line the player shoots along (%.0f off)" % absf(s.enemies.pos[e].y - s.player_pos.y))
