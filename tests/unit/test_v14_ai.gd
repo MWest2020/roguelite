@@ -110,7 +110,7 @@ func test_a_told_shot_is_fired_ahead_of_a_walking_player() -> void:
 
 # ---------------------------------------------------------------- dodging
 func _dodge_run(seed: String, chance: float) -> Array:
-	var s := _sim([_def({"dodge": chance})], seed)
+	var s := _sim([_def({"dodge": chance}, "chase", [], 20.0)], seed)
 	_bare(s)
 	var e := s._add_enemy(0, F.at(160, 0))
 	var start: Vector2 = s.enemies.pos[e]
@@ -126,7 +126,7 @@ func test_a_dodge_hops_aside_and_the_shot_misses() -> void:
 	var r := _dodge_run("V14AISED", 1.0)
 	eq(r[0], 1, "one sidestep")
 	var moved: Vector2 = r[1] - r[2]
-	check(absf(moved.y) > 30.0 and absf(moved.x) < 4.0, "aside, across the shot's line (%s)" % str(moved))
+	check(absf(moved.y) > 30.0 and absf(moved.y) > 2.0 * absf(moved.x), "aside, across the shot's line (%s)" % str(moved))
 	eq(r[3], r[4], "the shot missed")
 	var none := _dodge_run("V14AISED", 0.0)
 	eq(none[0], 0, "without `dodge` it never sidesteps")
@@ -311,21 +311,86 @@ func test_a_weaving_walker_veers_off_the_line_being_shot_along() -> void:
 
 
 func test_a_bracketed_shot_straddles_the_aim() -> void:
-	var s := _sim([_def({"bracket": true})], "V14AISED", 3)
-	_bare(s)
-	var e := s._add_enemy(0, F.at(-200, 0))
-	var shot := s._bracket(e, {"bracket": true}, {"kind": "shot", "count": 1, "speed": 120.0})
-	eq(int(shot["count"]), 2, "two shots")
-	s._enemy_fire(e, shot, s.player_pos - s.enemies.pos[e])
-	eq(s.eshots.count, 2, "fired as two")
-	for i in s.eshots.count:
-		var v: Vector2 = s.eshots.vel[i].normalized()
-		# Where it crosses the player's x: about BRACKET units above or below the player.
-		var t := (s.player_pos.x - s.eshots.pos[i].x) / v.x
-		var miss := absf(s.eshots.pos[i].y + v.y * t - s.player_pos.y)
-		check(miss > 12.0 and miss < 40.0, "passes beside the player (%.0f units)" % miss)
-	eq(int(s._bracket(e, {"bracket": true}, {"kind": "shot", "count": 3, "spread": 20.0})["count"]), 3, "a fan stays a fan")
+	for seed in ["V14AISED", "BRACKET1", "BRACKET2", "BRACKET3", "BRACKET4"]:
+		var s := _sim([_def({"bracket": true})], seed, 3)
+		_bare(s)
+		var e := s._add_enemy(0, F.at(-260, 0))
+		var shot := s._bracket(e, {"bracket": true}, {"kind": "shot", "count": 1, "speed": 120.0})
+		eq(int(shot["count"]), 2, "two shots")
+		s._enemy_fire(e, shot, s.player_pos - s.enemies.pos[e])
+		eq(s.eshots.count, 2, "fired as two")
+		var sides := 0
+		for i in s.eshots.count:
+			var v: Vector2 = s.eshots.vel[i].normalized()
+			# Where it crosses the player's x: beside the player, one above and one below.
+			var t := (s.player_pos.x - s.eshots.pos[i].x) / v.x
+			var off: float = s.eshots.pos[i].y + v.y * t - s.player_pos.y
+			check(absf(off) > 14.0 and absf(off) < 34.0, "%s: passes beside the player (%.0f units)" % [seed, off])
+			sides += 1 if off > 0.0 else -1
+		eq(sides, 0, "%s: one either side" % seed)
+	var s2 := _sim([_def({"bracket": true})], "V14AISED", 3)
+	_bare(s2)
+	var e2 := s2._add_enemy(0, F.at(-200, 0))
+	eq(int(s2._bracket(e2, {"bracket": true}, {"kind": "shot", "count": 3, "spread": 20.0})["count"]), 3, "a fan stays a fan")
 	var early := _sim([_def({"bracket": true})], "V14AISED", 1)
 	_bare(early)
-	var e2 := early._add_enemy(0, F.at(-200, 0))
-	eq(int(early._bracket(e2, {"bracket": true}, {"kind": "shot", "count": 1})["count"]), 1, "not on floors 1-2")
+	var e3 := early._add_enemy(0, F.at(-200, 0))
+	eq(int(early._bracket(e3, {"bracket": true}, {"kind": "shot", "count": 1})["count"]), 1, "not on floors 1-2")
+
+
+# ---------------------------------------------------------------- agy's review of v0.14
+func test_a_stun_ends_a_sidestep_and_a_frozen_colleague_does_not_hop() -> void:
+	var s := _sim([_def({"dodge": 1.0}, "chase", [], 20.0)])
+	_bare(s)
+	var e := s._add_enemy(0, F.at(160, 0))
+	s.spawn_projectile(s.player_pos + Vector2(10, 0), Vector2.RIGHT, 1.0, 0, -1)
+	var started := false
+	for t in 40:
+		s.step(Vector2.ZERO, -1)
+		if not s.ev_dodges.is_empty():
+			started = true
+			break
+	check(started, "it started a sidestep")
+	s.enemies.stun[e] = 1.0
+	s.step(Vector2.ZERO, -1)
+	check(s.dodge_fill(e) < 0.0, "a stun ends it")
+	var at: Vector2 = s.enemies.pos[e]
+	for t in 50:
+		s.step(Vector2.ZERO, -1)
+	check(s.enemies.pos[e].distance_to(at) < 1.0, "and it does not hop on afterwards")
+	var f := _sim([_def({"dodge": 1.0}, "chase", [], 20.0)])
+	_bare(f)
+	var e2 := f._add_enemy(0, F.at(160, 0))
+	var frozen := f.statuses.index_of("freeze")
+	if frozen >= 0:
+		f.apply_status(e2, frozen, 2.0, 0, false)
+		f.spawn_projectile(f.player_pos + Vector2(10, 0), Vector2.RIGHT, 1.0, 0, -1)
+		var hops := 0
+		for t in 40:
+			f.step(Vector2.ZERO, -1)
+			hops += f.ev_dodges.size()
+		eq(hops, 0, "a frozen colleague takes the hit")
+
+
+func test_a_new_room_forgets_the_colleagues_plans() -> void:
+	var s := _sim([_def({"dodge": 1.0, "surround": true}, "chase", [], 70.0)])
+	_bare(s)
+	s._add_enemy(0, F.at(200, -40))
+	s._add_enemy(0, F.at(200, 40))
+	s._ai_tick()
+	s._ai_dodge[999] = [0.1, Vector2.RIGHT]
+	s._ai_cover[999] = Vector2.ONE
+	check(not s._ai_slot.is_empty(), "slots dealt")
+	s.start_room(1)
+	check(s._ai_slot.is_empty() and s._ai_dodge.is_empty() and s._ai_cover.is_empty(), "all cleared in the next room")
+	eq(s.player_drift(), Vector2.ZERO, "the walk is read anew")
+
+
+func test_lead_when_the_player_is_as_fast_as_the_shot() -> void:
+	var s := _sim([_def({"lead": 1.0})])
+	_bare(s)
+	var e := s._add_enemy(0, F.at(300, 0))
+	# The player walks straight at the shooter as fast as the shot: they meet half way.
+	s._ai_pvel = Vector2(150, 0)
+	var at := s.lead_point(s.enemies.pos[e], 150.0, 1.0)
+	check(absf(at.x - (s.player_pos.x + 150.0)) < 1.0, "half way (%.0f from the player)" % (at.x - s.player_pos.x))

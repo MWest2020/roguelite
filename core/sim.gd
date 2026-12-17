@@ -2804,16 +2804,20 @@ func _update_enemies() -> void:
 		if dist > 0.01 and shield_up(e):
 			_turn_face(e, to_player / dist)
 		var ai: Dictionary = def.get("ai", {})
+		# v0.14 a stun, a move, a charm or fear ends a sidestep (agy's review: the hop resumed later).
+		if (enemies.stun[e] > 0.0 or enemies.mv_state[e] != EnemyPool.MV_NONE or charmed or afraid) \
+				and _ai_dodge.has(enemies.id[e]):
+			_ai_dodge.erase(enemies.id[e])
 		if enemies.stun[e] > 0.0:
 			enemies.stun[e] -= DT
 		elif enemies.mv_state[e] != EnemyPool.MV_NONE:
 			_update_move(e, def, to_player, dist, speed_mult)
-		elif not charmed and not afraid and _ai_dodging(e):
+		elif not charmed and not afraid and _ai_dodging(e, speed_mult):
 			# v0.14 a sidestep in progress (its hop is the view's; the attacks still count down).
 			pass
 		else:
 			var dir := Vector2.ZERO
-			if not charmed and not afraid and _ai_try_dodge(e, ai):
+			if not charmed and not afraid and speed_mult >= DODGE_MIN_SPEED and enemies.speed[e] > 0.0 and _ai_try_dodge(e, ai):
 				pass
 			elif charmed:
 				var o := enemies.nearest(p, 400.0, enemies.id[e])
@@ -2881,10 +2885,8 @@ func _update_enemies() -> void:
 						enemies.shot_cd[slot] = 0.0
 						continue
 					enemies.shot_cd[slot] += float(shot.get("interval", 2.0)) / fire_rate_mult
-					if kind == "shot":
-						_ai_fired[enemies.id[e]] = tick
 					if is_move:
-						_start_move(e, a, shot, _lead_aim(e, ai, shot, 0.0))
+						_start_move(e, a, shot, _lead_aim(e, ai, shot, float(shot.get("windup", 0.7))))
 						_squad_call(e, def, shot)
 						break
 					elif kind == "summon":
@@ -3084,7 +3086,7 @@ func _pattern_tick(e: int, def: Dictionary, attacks: Array, to_player: Vector2, 
 				others.append(k)
 		if not others.is_empty():
 			enemies.mv_feint[e] = others[rng.combat.randi_range(0, others.size() - 1)] + 1
-	_start_move(e, a, attacks[a], to_player, float(pat.get("windup", 0.6)))
+	_start_move(e, a, attacks[a], _lead_aim(e, def.get("ai", {}), attacks[a], float(attacks[a].get("windup", pat.get("windup", 0.6)))), float(pat.get("windup", 0.6)))
 
 
 func _start_move(e: int, a: int, at: Dictionary, to_player: Vector2, default_windup := 0.7) -> void:
@@ -3320,6 +3322,10 @@ const DODGE_MISS_CD := 0.5
 const DODGE_EVERY := 4
 const DODGE_SCAN := 120
 const DODGE_CHAOS := 300
+## A colleague slowed below this speed factor (frozen, say) does not sidestep.
+const DODGE_MIN_SPEED := 0.3
+## How far ahead a weave or a walk round the player looks for room (units).
+const STEP_PROBE := 20.0
 const COVER_EVERY := 30
 const COVER_PAD := 12.0
 const COVER_PEEK := 1.5
@@ -3399,7 +3405,9 @@ func _lead_aim(e: int, ai: Dictionary, at: Dictionary, extra: float) -> Vector2:
 		return to
 	if kind == "shot" and (str(at.get("form", "fan")) != "fan" or float(at.get("spread", 0.0)) >= 300.0):
 		return to
-	var speed := float(at.get("speed", 90.0)) * (shot_speed_mult if kind == "shot" else speed_mult)
+	# As the move flies: a shot at its speed x shot_speed_mult (_enemy_fire), a dash at its own
+	# speed (MV_DASH; 450 by default).
+	var speed := float(at.get("speed", 90.0)) * shot_speed_mult if kind == "shot" else float(at.get("speed", 450.0))
 	if kind == "dash":
 		lead *= DASH_LEAD
 	return lead_point(p, speed, lead, extra) - p
@@ -3418,7 +3426,11 @@ func lead_point(from: Vector2, speed: float, lead: float, extra := 0.0) -> Vecto
 	var b := 2.0 * start.dot(v)
 	var c := start.dot(start)
 	var t := start.length() / speed
-	if absf(a) > 0.001:
+	if absf(a) <= 0.001:
+		# As fast as the shot: b t + c = 0 (agy's review).
+		if b < 0.0:
+			t = -c / b
+	else:
 		var disc := b * b - 4.0 * a * c
 		if disc >= 0.0:
 			var sq := sqrt(disc)
@@ -3434,12 +3446,13 @@ func lead_point(from: Vector2, speed: float, lead: float, extra := 0.0) -> Vecto
 
 
 ## True (and moves it) while enemy e is in a sidestep.
-func _ai_dodging(e: int) -> bool:
+func _ai_dodging(e: int, speed_mult := 1.0) -> bool:
 	var id: int = enemies.id[e]
 	if not _ai_dodge.has(id):
 		return false
 	var d: Array = _ai_dodge[id]
-	enemies.pos[e] = room.resolve_circle(enemies.pos[e] + d[1] * DT, enemies.radius[e], false)
+	# A slowed colleague hops slower (a status's speed factor; agy's review).
+	enemies.pos[e] = room.resolve_circle(enemies.pos[e] + d[1] * speed_mult * DT, enemies.radius[e], false)
 	d[0] = float(d[0]) - DT
 	if float(d[0]) <= 0.0:
 		_ai_dodge.erase(id)
@@ -3501,9 +3514,9 @@ func _start_dodge(e: int, w: Vector2, miss: Vector2, chance: float) -> bool:
 		side = -side
 	var p: Vector2 = enemies.pos[e]
 	var hop := DODGE_SPEED * DODGE_TIME
-	if not room.is_open(p + side * hop):
+	if not _can_step(e, p, side, hop):
 		side = -side
-		if not room.is_open(p + side * hop):
+		if not _can_step(e, p, side, hop):
 			_ai_dodge_ready[id] = tick + int(DODGE_MISS_CD * TICKS_PER_SECOND)
 			return false
 	_ai_dodge[id] = [DODGE_TIME, side * DODGE_SPEED]
@@ -3527,9 +3540,9 @@ func _weave_dir(e: int, p: Vector2) -> Vector2:
 		return Vector2.ZERO
 	# Godot's orthogonal() turns towards smaller angles.
 	var dir := (rel / d).orthogonal() * (-1.0 if off >= 0.0 else 1.0)
-	if room.is_open(p + dir * (enemies.radius[e] + 6.0)):
+	if _can_step(e, p, dir, STEP_PROBE):
 		return dir
-	return -dir if room.is_open(p - dir * (enemies.radius[e] + 6.0)) else Vector2.ZERO
+	return -dir if _can_step(e, p, -dir, STEP_PROBE) else Vector2.ZERO
 
 
 ## v0.14 `ai.weave` on a colleague walking in: while it is farther than WEAVE_CLOSE and stands on
@@ -3544,7 +3557,7 @@ func _approach_weave(e: int, p: Vector2, dir: Vector2, dist: float) -> Vector2:
 		return dir
 	var side := rel.orthogonal() * (-1.0 if off >= 0.0 else 1.0)
 	var out := (dir + side * 0.9).normalized()
-	return out if room.is_open(p + out * (enemies.radius[e] + 6.0)) else dir
+	return out if _can_step(e, p, out, STEP_PROBE) else dir
 
 
 ## v0.14 `ai.bracket` (from floor 3): a single aimed shot goes as two, either side of the aim,
@@ -3558,7 +3571,16 @@ func _bracket(e: int, ai: Dictionary, at: Dictionary) -> Dictionary:
 	var out := at.duplicate()
 	out["count"] = 2
 	out["spread"] = rad_to_deg(2.0 * atan(BRACKET / dist))
+	out["jitter"] = 0.2
 	return out
+
+
+## True when enemy e's body can move `dist` units along `dir` from `p` without touching furniture
+## or a wall (agy's review: a point test let a body push into an inside corner every tick).
+func _can_step(e: int, p: Vector2, dir: Vector2, dist: float) -> bool:
+	var r: float = enemies.radius[e]
+	var q := p + dir * dist
+	return Rect2(RoomLayout.INNER).grow(-r).has_point(q) and room.line_clear(p, q, r)
 
 
 ## True when enemy e uses cover (a ranged type with `ai.cover`, the switch on).
@@ -3578,9 +3600,21 @@ func _fire_line(from: Vector2) -> bool:
 func _next_shot_in(e: int, def: Dictionary) -> float:
 	var attacks: Array = def.get("attacks", [])
 	var best := INF
+	var dist: float = enemies.pos[e].distance_to(player_pos)
+	var frac: float = enemies.hp[e] / maxf(enemies.max_hp[e], 0.001)
 	for a in mini(attacks.size(), EnemyPool.ATTACKS):
-		if str(attacks[a].get("kind", "shot")) == "shot":
-			best = minf(best, enemies.shot_cd[a * EnemyPool.MAX + e])
+		var at: Dictionary = attacks[a]
+		if str(at.get("kind", "shot")) != "shot":
+			continue
+		# Only a shot it could fire from where the player is (agy's review: a shot waiting for
+		# `reach`, a floor or a share of hit points kept it out of cover, or in it for good).
+		if dist > float(at.get("reach", 1.0e9)) or dist < float(at.get("min_reach", 0.0)):
+			continue
+		if frac > float(at.get("below", 1.0)) or frac <= float(at.get("above", 0.0)):
+			continue
+		if is_move_attack(at) and not _moves_on(e, def, at):
+			continue
+		best = minf(best, enemies.shot_cd[a * EnemyPool.MAX + e])
 	return best
 
 
@@ -3630,14 +3664,23 @@ func _cover_dir(e: int, def: Dictionary, p: Vector2, dist: float) -> Vector2:
 	var id: int = enemies.id[e]
 	var keep := float(def.get("keepDistance", 120.0))
 	var r: float = enemies.radius[e]
-	if tick >= int(_ai_cover_tick.get(id, 0)):
+	# The first choice staggered over COVER_EVERY ticks (agy's review: a whole wave chose at once).
+	if not _ai_cover_tick.has(id):
+		_ai_cover_tick[id] = tick + id % COVER_EVERY
+		_ai_fired[id] = tick
+	if tick >= int(_ai_cover_tick[id]):
 		_ai_cover_tick[id] = tick + COVER_EVERY + id % 7
 		_ai_cover[id] = cover_spot(e, keep)
 	var spot: Vector2 = _ai_cover.get(id, Vector2.INF)
-	var stale := tick - int(_ai_fired.get(id, tick - 1)) > int(COVER_STALE * TICKS_PER_SECOND) and _ai_fired.has(id)
+	# Hidden COVER_STALE s without a shot (since it took cover or last fired): out until it fires.
+	var stale := tick - int(_ai_fired.get(id, tick)) > int(COVER_STALE * TICKS_PER_SECOND)
 	if spot != Vector2.INF and dist > keep * 0.6 and _next_shot_in(e, def) > COVER_PEEK and not stale:
 		if p.distance_squared_to(spot) < 16.0:
 			return Vector2.ZERO
+		# Straight when the way is clear; around the furniture only when the spot's flow field is
+		# already known or few are asked for (agy's review: many spots thrashed the room's cache).
+		if room.line_clear(p, spot, r):
+			return (spot - p).normalized()
 		return room.steer(p, spot, r)
 	# Out of cover: as an ordinary ranged colleague, but towards the player while the line is blocked.
 	if not _fire_line(p):
@@ -3714,7 +3757,7 @@ func _slot_dir(e: int, p: Vector2, dist: float) -> Vector2:
 	var ring := SURROUND_R + r + PLAYER_CONTACT
 	# Godot's orthogonal() turns towards smaller angles: the way round is its opposite for off > 0.
 	var round_dir := (rel.orthogonal() * (-1.0 if off > 0.0 else 1.0) + rel * clampf((ring - dist) / ring, -1.5, 1.0)).normalized()
-	if room.is_open(p + round_dir * (r + 6.0)):
+	if _can_step(e, p, round_dir, STEP_PROBE):
 		return round_dir
 	return room.steer(p, player_pos, r)
 
@@ -3754,6 +3797,12 @@ func _squad_call(e: int, def: Dictionary, at: Dictionary) -> void:
 			var ob: Dictionary = attacks[b]
 			var ok: String = ob.get("kind", "shot")
 			if not (ok == "shot" or ok == "dash") or not is_move_attack(ob) or not _moves_on(o, od, ob):
+				continue
+			var frac: float = enemies.hp[o] / maxf(enemies.max_hp[o], 0.001)
+			if frac > float(ob.get("below", 1.0)) or frac <= float(ob.get("above", 0.0)):
+				continue
+			# A mate behind cover would only hold its shot (agy's review).
+			if ok == "shot" and _ai_covers(o, od.get("ai", {})) and not _fire_line(enemies.pos[o]):
 				continue
 			if d > float(ob.get("reach", 1.0e9)) or d < float(ob.get("min_reach", 0.0)):
 				continue
@@ -3878,9 +3927,11 @@ var _volleys: Array = []
 
 
 func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0) -> void:
+	_ai_fired[enemies.id[e]] = tick
 	var n := int(shot.get("count", 1))
 	var spread := deg_to_rad(float(shot.get("spread", 0.0)))
-	var jitter := deg_to_rad(rng.combat.randf_range(-4.0, 4.0))
+	# v0.14 `jitter` scales the aim's wobble (a bracketed pair keeps its straddle); the draw is the same.
+	var jitter := deg_to_rad(rng.combat.randf_range(-4.0, 4.0)) * float(shot.get("jitter", 1.0))
 	var base := to_player.angle() + jitter + deg_to_rad(float(shot.get("turn", 0.0))) * volley
 	var speed := float(shot.get("speed", 90.0)) * shot_speed_mult
 	var shape := EnemyShotPool.shape_index(shot.get("shape", "circle"))
