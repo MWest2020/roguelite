@@ -3078,7 +3078,7 @@ func _flank_dir(e: int, p: Vector2, to_player: Vector2, dist: float) -> Vector2:
 ##   lead (0..1): an aimed shot (a fan or a single; not a ring, a wall or a closing ring) aims that
 ##     share of the way to where the player will be when it arrives, from the player's walking
 ##     velocity (the actual movement, smoothed); a told shot or dash counts the rest of its windup
-##     too. A dash leads half as much. At most LEAD_MAX_T s ahead.
+##     too. A dash leads DASH_LEAD as much. At most LEAD_MAX_T s ahead.
 ##   dodge (chance): a player shot about to hit (within DODGE_HORIZON s) makes it hop aside
 ##     (DODGE_SPEED for DODGE_TIME s, once per DODGE_CD s; a failed roll waits DODGE_MISS_CD s).
 ##   cover (bool, ranged types): it waits behind shot-blocking furniture on the far side from the
@@ -3097,6 +3097,8 @@ func _flank_dir(e: int, p: Vector2, to_player: Vector2, dist: float) -> Vector2:
 ## squads start on floor 2.
 const AI_RAMP: Array[float] = [0.5, 0.8, 1.0]
 const LEAD_MAX_T := 1.1
+## The share of its `lead` a dash uses (a dash is fast; a full lead overshoots a player who stops).
+const DASH_LEAD := 0.8
 const DODGE_HORIZON := 0.35
 const DODGE_PAD := 6.0
 const DODGE_SPEED := 300.0
@@ -3120,7 +3122,7 @@ const SQUAD_PULL := 2.0
 const SQUAD_STAGGER := 0.18
 const SQUAD_COS := 0.77
 const SQUAD_RANGE := 420.0
-const SQUAD_CD := 2.5
+const SQUAD_CD := 1.5
 var _ai_pvel := Vector2.ZERO
 var _ai_prev := Vector2.ZERO
 ## id -> [s left, velocity] of a running sidestep; id -> tick from which it may dodge again.
@@ -3184,7 +3186,7 @@ func _lead_aim(e: int, ai: Dictionary, at: Dictionary, extra: float) -> Vector2:
 		return to
 	var speed := float(at.get("speed", 90.0)) * (shot_speed_mult if kind == "shot" else speed_mult)
 	if kind == "dash":
-		lead *= 0.5
+		lead *= DASH_LEAD
 	return lead_point(p, speed, lead, extra) - p
 
 
