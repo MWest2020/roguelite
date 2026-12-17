@@ -3318,7 +3318,8 @@ const DODGE_TIME := 0.16
 const DODGE_CD := 1.4
 const DODGE_MISS_CD := 0.5
 const DODGE_EVERY := 4
-const DODGE_SCAN := 160
+const DODGE_SCAN := 120
+const DODGE_CHAOS := 300
 const COVER_EVERY := 30
 const COVER_PAD := 12.0
 const COVER_PEEK := 1.5
@@ -3457,7 +3458,9 @@ func dodge_fill(e: int) -> float:
 ## roll of its `ai.dodge`, starts a sidestep away from the shot's line. True when it started one.
 func _ai_try_dodge(e: int, ai: Dictionary) -> bool:
 	var chance := float(ai.get("dodge", 0.0)) * Tuning.ai_dodge * ai_ramp()
-	if chance <= 0.0 or proj.count == 0:
+	# In a storm of the player's shots (DODGE_CHAOS live) nobody can read one shot: no sidesteps,
+	# and no scan cost on the busiest ticks.
+	if chance <= 0.0 or proj.count == 0 or proj.live > DODGE_CHAOS:
 		return false
 	var id: int = enemies.id[e]
 	if (tick + id) % DODGE_EVERY != 0 or tick < int(_ai_dodge_ready.get(id, 0)):
