@@ -206,9 +206,66 @@ The export workflow runs it on every Web build.
   branch. It adds the noindex header, and
   afterwards checks that the site answers 200 with `X-Robots-Tag: noindex`. No Cloudflare token
   lives in GitHub on purpose: the token on the host can do much more than deploy this site.
+- **itch.io:** on the agent host, `tools/export/deploy-itch.sh [--force] [playtest-tag]` pushes a
+  release to the public itch.io page (next section). Without a tag it takes the newest
+  `playtest-*` release, and it pushes each tag once, so it can run from cron.
 - **Locally:** export templates 4.7.2-stable (Linux, Windows, Web) are installed on the agent host;
   `godot --headless --path . --export-release Web build/web/index.html` (memory-capped, see
   AGENTS.md). `build/` is ignored by git.
+
+## itch.io
+
+The public page <https://mwest2020.itch.io/have-you-tried-turning-it-on-and-off-again> (itch.io
+user MWest2020, project 5631635) was made in December 2026 for the Indie Fund application.
+Each playtest release lands there with `tools/export/deploy-itch.sh`, which downloads the release's
+three zips with `gh release download` and pushes them with itch.io's
+[butler](https://itch.io/docs/butler/) to three channels, each with the tag as its version
+(`--userversion`):
+
+| Channel | From the release | On itch.io |
+|---|---|---|
+| `windows` | `roguelite-<tag>-windows-x86_64.zip` | download, tagged Windows |
+| `linux` | `roguelite-<tag>-linux-x86_64.zip` | download, tagged Linux |
+| `html5` | `roguelite-<tag>-web.zip` | played in the browser on the page |
+
+butler sends only what changed since the last push of a channel, so a new version is quick. The
+Web build goes up as it is (`index.wasm.gz` and the head shim that unpacks it): the shim works
+whether itch.io's server sends the `.gz` file plain or gzip-encoded.
+
+**Why on the agent host and not in the export workflow.** A step in `export.yml` with a
+`BUTLER_API_KEY` secret would push without anyone running anything. But an itch.io API key opens
+the whole itch.io account, not just this page, and the repository
+keeps such keys out of GitHub on purpose, as with the Cloudflare token for `deploy-web.sh`. The
+script on the host still runs by itself: it pushes each tag once (the last one pushed is kept in
+`~/.local/state/roguelite/itch-pushed`), so a cron line pushes every new release within minutes.
+
+**Set up once, on the agent host** (Mark enters the key; no agent types, prints or logs it):
+
+1. Install butler (Linux x86_64, from itch.io's own download server; not via Homebrew on the Mac,
+   where the `butler` cask is another app):
+
+   ```sh
+   mkdir -p ~/.local/share/butler && cd ~/.local/share/butler
+   curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+   unzip -o butler.zip && chmod +x butler && ln -sf "$PWD/butler" ~/.local/bin/butler
+   butler -V
+   ```
+
+2. The key: on <https://itch.io/user/settings/api-keys>, "Generate new API key". Put it in
+   `~/.config/itch/butler.env` as `BUTLER_API_KEY=<key>` and `chmod 600` that file (or run
+   `butler login` once, which keeps its own credentials).
+3. Push the current release by hand once: `tools/export/deploy-itch.sh`.
+4. On the page's edit screen (itch.io dashboard → the game → Edit game): set "Kind of project" to
+   HTML, tick "This file will be played in the browser" on the `html5` upload, set the viewport
+   (for instance 1280 x 720, with the fullscreen button on), and delete the old Windows zip that was
+   uploaded by hand (the `windows` channel replaces it). Save.
+5. Cron, so each new release follows by itself (`crontab -e`; replace `~/roguelite` with the
+   host's checkout, and give cron a PATH with `butler` and a signed-in `gh`):
+
+   ```sh
+   PATH=/home/<user>/.local/bin:/usr/local/bin:/usr/bin:/bin
+   */10 * * * * cd ~/roguelite && tools/export/deploy-itch.sh >> ~/.local/state/roguelite/itch.log 2>&1
+   ```
 
 ## Technical choices
 
