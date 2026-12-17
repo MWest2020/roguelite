@@ -29,6 +29,7 @@
   },
   "unlock": "default",
   "visual": {
-    "sprite": "props/icon-wijzer.png"
+    "sprite": "props/icon-wijzer.png",
+    "wear": "pointer"
   }
 }

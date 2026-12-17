@@ -218,6 +218,9 @@
   "drift": ["props/drift/chair.png", "props/drift/monitor.png", "props/drift/papers.png", "props/drift/mug.png", "props/drift/stapler.png", "props/drift/lamp.png", "props/drift/plant.png", "props/drift/phone.png", "props/drift/binder.png", "props/drift/keyboard.png"],
   "wear": {
     "_doc": "v0.3 wearables (Mark: 'Changes in appearance on the main character'): layered over the player in this order while an item with visual.wear carries the key; strips of 4 frames aligned to the player's (art/props-v03/build.py, by agy).",
+    "_doc_v14": "v0.14 (Mark, 17 Dec 2026: 'Headhunter's Hat item: no hat appears on the character - missed chance. Items that are wearables should show on the character.'): board and skates under everything, the Super Senior tiers (senior_1..senior_5, the content's transformation shows one at a time) after the mutations, then the headset, the hat and the two carried melee weapons on top; drawn by code (art/wear-v14/build.py). A strip may be taller than the player's: game/main.gd _align_wear draws every strip bottom-centred.",
+    "board": "wear/board.png",
+    "skates": "wear/skates.png",
     "cape": "wear/cape.png",
     "stain": "wear/stain.png",
     "tie": "wear/tie.png",
@@ -235,7 +238,16 @@
     "m_eyes": "wear/m-eyes.png",
     "m_eye3": "wear/m-eye3.png",
     "m_halo": "wear/m-halo.png",
-    "m_full": "wear/m-full.png"
+    "m_full": "wear/m-full.png",
+    "senior_1": "wear/senior-1.png",
+    "senior_2": "wear/senior-2.png",
+    "senior_3": "wear/senior-3.png",
+    "senior_4": "wear/senior-4.png",
+    "senior_5": "wear/senior-5.png",
+    "headset": "wear/headset.png",
+    "hat": "wear/hat.png",
+    "keyboard": "wear/keyboard.png",
+    "pointer": "wear/pointer.png"
   },
   "enemyShots": {
     "circle": {

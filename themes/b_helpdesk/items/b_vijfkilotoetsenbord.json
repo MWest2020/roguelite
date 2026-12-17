@@ -48,7 +48,8 @@
       ],
       "orient": "velocity",
       "trail": null
-    }
+    },
+    "wear": "keyboard"
   },
   "unlock": "default",
   "swing": {
