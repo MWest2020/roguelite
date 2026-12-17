@@ -111,6 +111,13 @@ const MODULES := {
 			"damageMult": ["float", 0.05, 3.0, 1.0],
 		},
 	},
+	# v0.14 last in the table: the fuzzer draws modules by index, so the older cases (and the
+	# night run's recorded seeds) stay the same.
+	"spray": {
+		"script": preload("res://core/modules/spray.gd"),
+		"hooks": ["onFire"],
+		"params": {"angle": ["float", 0.0, 30.0, 8.0]},
+	},
 }
 
 

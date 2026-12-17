@@ -86,6 +86,31 @@ Command line: `--no-title` starts straight into a run (with the file used last),
 `--show-confirm`, `--show-menu`, `--show-chars` and `--show-challenges` draw that screen with
 example files (nothing is read or written).
 
+## New in v0.14 (what to try)
+
+Design: `docs/explanation/v0.14-plan.md` (the art: `v0.14-art.md`; the enemies and the balance:
+`docs/reference/tuning.md`, v0.14).
+
+- **No room banners:** rooms no longer announce themselves. A champion group (the All-Hands
+  Meeting, the three managers), a boss and a room event show one small line under the top bar for
+  under two seconds.
+- **Melee for everyone:** hold fire with a colleague close in front and you swing (the headset
+  cord, the laptop, the keyboard). New melee items: the Lanyard Lasso (pulls in), the Guillotine
+  Paper Cutter (sends paper crescents), the Lost-and-Found Umbrella (lunges).
+- **Super Senior:** freeing colleagues fills the bar top right. When it blinks, press **F** (middle
+  mouse, the pad's right bumper, or the SENIOR touch button): you transform. Every transformation
+  in a run goes one tier up: Super Senior, 2, 3, God, God Super.
+- **New weapons:** the Staple Gun, the Box of Rubber Bands, the Boomerang Mug, the Shredder
+  Blunderbuss; and the Local Model, which slows the AI bill.
+- **Wearables show:** the Headhunter's Hat, headset, skates, hoverboard, the keyboard and pointer.
+- **Karen goes ballistic** (hand in the air, then a cone of complaints); HR tells you it is a
+  safe space while she attacks; floor 4 may now be **The Picket Line** instead of the Chief Purpose
+  Officer.
+- **The tentacle strikes** the nearest colleague by itself, visibly.
+- **Water coolers:** in a cleared room, E at a water cooler: a fact or a joke.
+- **Smarter colleagues:** they lead their shots, sidestep yours, take cover and come at you from
+  several sides at once (no more of them than before).
+
 ## New in v0.13 (what to try)
 
 Design: `docs/explanation/v0.13-plan.md`. Nothing new to press: everything below works with the
@@ -119,6 +144,7 @@ browser. The gamepad is the same in both.
 
 | Action (both presets) | Keyboard and mouse | Gamepad |
 |---|---|---|
+| Super Senior (v0.14, when the bar top right is full) | F or the middle mouse button | right bumper |
 | Start the run | any key or mouse button | any button or stick |
 | Options (control preset and language) | O or Esc; in the menu: up/down or 1/2 for the preset, left/right or 3/4 for the language, or a click on a line; Enter/Esc/O to go back | |
 | Use (chests, notes, shops, people); v0.12 with the Tentacle Arm and nothing to use in reach: **lash** (grab a colleague out of its wind-up, yank a shield bearer, reel in a heart, swat shots) | E or space | A |

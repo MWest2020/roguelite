@@ -27,7 +27,8 @@
     "alarm": 8.0
   },
   "visual": {
-    "sprite": "props/icon-hoverboard.png"
+    "sprite": "props/icon-hoverboard.png",
+    "wear": "board"
   },
   "unlock": "default"
 }

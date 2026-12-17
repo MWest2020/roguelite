@@ -1,0 +1,45 @@
+{
+  "id": "b_elastiekjes",
+  "theme": "B",
+  "name": "ITEM_B_ELASTIEKJES_NAME",
+  "flavor": "ITEM_B_ELASTIEKJES_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "projectile",
+    "bounce"
+  ],
+  "stats": {
+    "shotSpeed": {
+      "mult": 1.15
+    }
+  },
+  "modules": [
+    {
+      "hook": "onHit",
+      "module": "bounce",
+      "params": {
+        "count": 3,
+        "countPerStack": 1
+      }
+    }
+  ],
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-elastiek.png",
+    "projectileSprite": {
+      "skin": "projectiles/rubberband.png",
+      "fits": [
+        "bullet",
+        "boomerang"
+      ],
+      "orient": "tumble",
+      "trail": null
+    }
+  }
+}

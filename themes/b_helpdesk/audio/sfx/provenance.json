@@ -1,8 +1,8 @@
 {
  "_doc": "v0.11-v0.13 sound effects of Theme B: tell, hit and death per enemy type, a tell per move (v0.12: <id>-tell-<kind>), plus block, player-hurt and lash. Synthesised by the generator from oscillators, noise, envelopes and filters; no samples, no downloaded or third-party sounds. Licence: the repository's own.",
  "generator": "tools/sfx/render.py",
- "render_date": "2026-12-16",
- "version": "v0.13",
+ "render_date": "2026-12-17",
+ "version": "v0.14",
  "command": "uv run --quiet --with numpy --with soundfile python tools/sfx/render.py",
  "files": {
   "beam.ogg": {
@@ -634,6 +634,78 @@
    "seed": 2395940795,
    "sample_rate": 22050,
    "sha256": "dfeaefb7694f39be2accdbf56761c1196a22a7fd47d5a2ef5e6283e61a960539"
+  },
+  "boss_picket-death.ogg": {
+   "kind": "death",
+   "enemy": "boss_picket",
+   "boss": true,
+   "style": "two drum beats and a megaphone call (v0.14)",
+   "seed": 2265382841,
+   "sample_rate": 22050,
+   "sha256": "4e4a2b1040bc43916b37a92f9655d71f26eb6358b237f4890079a314171309b8"
+  },
+  "boss_picket-hit.ogg": {
+   "kind": "hit",
+   "enemy": "boss_picket",
+   "boss": true,
+   "style": "two drum beats and a megaphone call (v0.14)",
+   "seed": 712178576,
+   "sample_rate": 22050,
+   "sha256": "6a1c647ae867881e462d560cfc1bdbc233a3924c62235dcad6e982bf1c83cc00"
+  },
+  "boss_picket-tell-dash.ogg": {
+   "kind": "move",
+   "enemy": "boss_picket",
+   "boss": true,
+   "style": "two drum beats and a megaphone call (v0.14); dash shape on top",
+   "seed": 3532336518,
+   "sample_rate": 22050,
+   "sha256": "bc769cf77f25728d0ad22b2cf5b82f1d16b1e7be09691e85a90af3ae85a23107"
+  },
+  "boss_picket-tell-phase.ogg": {
+   "kind": "move",
+   "enemy": "boss_picket",
+   "boss": true,
+   "style": "two drum beats and a megaphone call (v0.14); phase shape on top",
+   "seed": 3039761710,
+   "sample_rate": 22050,
+   "sha256": "46c0aa9bf193c01767cefad9e9af1cc9403835e072e2c465789c6bdf3f4f1859"
+  },
+  "boss_picket-tell-shot.ogg": {
+   "kind": "move",
+   "enemy": "boss_picket",
+   "boss": true,
+   "style": "two drum beats and a megaphone call (v0.14); shot shape on top",
+   "seed": 3806492733,
+   "sample_rate": 22050,
+   "sha256": "ad0011202514bf7cdfc32a8ebe3a749434270500bcbcda6d31e4d06109b14bac"
+  },
+  "boss_picket-tell-slam.ogg": {
+   "kind": "move",
+   "enemy": "boss_picket",
+   "boss": true,
+   "style": "two drum beats and a megaphone call (v0.14); slam shape on top",
+   "seed": 520312239,
+   "sample_rate": 22050,
+   "sha256": "fdb130a7b25320b6e170a33fe0ee11dbd641b385d676ac7c6d3c9206d784f258"
+  },
+  "boss_picket-tell-summon.ogg": {
+   "kind": "move",
+   "enemy": "boss_picket",
+   "boss": true,
+   "style": "two drum beats and a megaphone call (v0.14); summon shape on top",
+   "seed": 470710749,
+   "sample_rate": 22050,
+   "sha256": "d9b471dc75c9f2192b21a9b0e3a6cc3c3d2e3e1584a9b203d640937817f6f6e0"
+  },
+  "boss_picket-tell.ogg": {
+   "kind": "tell",
+   "enemy": "boss_picket",
+   "boss": true,
+   "style": "two drum beats and a megaphone call (v0.14)",
+   "seed": 4159547995,
+   "sample_rate": 22050,
+   "sha256": "396128b9fd47f1304c48c9422e46f7b5ac45be1ba8b3bf3fe0adb2a26a45b9f1"
   },
   "boss_printer-death.ogg": {
    "kind": "death",
@@ -2011,6 +2083,15 @@
    "seed": 2655453981,
    "sample_rate": 22050,
    "sha256": "8461f547345daaf3664ef91bc8b560e3db56606222f4a9c5b2aa2853ae95c192"
+  },
+  "senior.ogg": {
+   "kind": "power",
+   "enemy": null,
+   "boss": false,
+   "style": "player hurt: short falling buzz",
+   "seed": 2906075414,
+   "sample_rate": 22050,
+   "sha256": "78a78f7c7975bfafbb6f2c06b95e6e041974ff80fe849c3dbf4a33a3cf68737f"
   },
   "swing.ogg": {
    "kind": "lash",

@@ -33,8 +33,8 @@ import numpy as np
 import soundfile as sf
 
 SR = 22050
-RENDER_DATE = "2026-12-16"   # bump when the sounds change
-SFX_VERSION = "v0.13"
+RENDER_DATE = "2026-12-17"   # bump when the sounds change
+SFX_VERSION = "v0.14"
 REPO = Path(__file__).resolve().parents[2]
 OUT_DIR = REPO / "themes" / "b_helpdesk" / "audio" / "sfx"
 ENEMIES = REPO / "themes" / "b_helpdesk" / "enemies.json"
@@ -588,6 +588,13 @@ def tell_boss_purpose(rng):
     return t_jingle(523, d, rng)
 
 
+def tell_boss_picket(rng):
+    """v0.14 The Picket Line: two drum beats and a megaphone call on the third."""
+    d = 0.72
+    return seq([(0.0, t_thud(70, 0.2, rng), 1.0), (0.18, t_thud(70, 0.2, rng), 0.9),
+                (0.34, t_squawk(300, 0.36, rng), 0.8)], d)
+
+
 # ---------------------------------------------------------------- v0.12 a tell per move
 # Mark, 15 Dec 2026: "we don't want red hints. You want the player to have to learn." The tell of
 # a move is the type's own tell (its voice) with the move's shape on top, so the ear learns both
@@ -675,6 +682,16 @@ def beam_sfx(rng):
     return hum + air
 
 
+def senior_sfx(rng):
+    """v0.14 the Super Senior transformation: static crackling up the carpet into a rising power
+    chord and a bright burst (our own synthesis, no sampled or modelled sound)."""
+    d = 0.85
+    crackle = hp(noise(rng, 0.5), 2500) * (rng.uniform(0, 1, n_of(0.5)) > 0.85) * np.clip(tt(0.5) / 0.5, 0, 1) * 0.8
+    rise = (saw(glide(110, 330, 0.55, 0.5), 0.55, 8) + 0.6 * saw(glide(165, 495, 0.55, 0.5), 0.55, 8)) * adsr(0.55, 0.3, 0.1, 0.8, 0.15) * 0.35
+    burst = bell(880, 0.35, decays=(0.3, 0.15, 0.08, 0.05)) * 0.7 + onepole_lp(noise(rng, 0.35), 3000) * exp_env(0.35, 0.06) * 0.5
+    return seq([(0.0, crackle, 1.0), (0.0, svf(rise, 1400, 1.2), 1.0), (0.48, burst, 1.0)], d)
+
+
 def release_sfx(rng):
     """v0.13 the release: a paper-knife drawn from its sleeve (a bright rising scrape) and a ring."""
     d = 0.5
@@ -745,6 +762,7 @@ VOICES = {
     "great_deepsea": (t_sonar, 1250, True),
     "great_deadline": (t_tick, 2600, True),
     "boss_purpose": (t_jingle, 523, True),
+    "boss_picket": (t_thud, 70, True),
 }
 STYLE = {
     "de_klant": "indignant buzzer, vowel-like formant blip", "de_stagiair": "quick eager rising chirps",
@@ -766,6 +784,7 @@ STYLE = {
     "boss_cthulhu": "deep detuned choir pad", "great_meeting": "clock ticks over an endless drone",
     "great_deepsea": "sonar ping with echo and rumble", "great_deadline": "accelerating ticks",
     "boss_purpose": "cheery jingle that goes flat",
+    "boss_picket": "two drum beats and a megaphone call (v0.14)",
 }
 
 
@@ -941,6 +960,7 @@ def jobs():
     out.append(("swing", "lash", False, None, swing_sfx))
     out.append(("beam", "power", False, None, beam_sfx))
     out.append(("release", "power", False, None, release_sfx))
+    out.append(("senior", "power", False, None, senior_sfx))
     out.append(("player-hurt", "hurt", False, None, hurt_sfx))
     return out
 

@@ -121,7 +121,8 @@ func test_floor_four_is_social_media() -> void:
 	for b in data["floors"]:
 		if b["id"] == "marketing":
 			band = b
-	eq(band.get("bosses", []), ["boss_purpose"], "floor 4's boss is De Chief Purpose Officer")
+	# v0.14 (Mark, 17 Dec 2026): "keep the Chief Purpose Officer, add an alternative boss".
+	eq(band.get("bosses", []), ["boss_purpose", "boss_picket"], "floor 4's boss is De Chief Purpose Officer or The Picket Line")
 	for id in band.get("types", []):
 		check(not "manager" in str(id) and str(id) != "de_scrum_master", "no manager types on floor 4 (%s)" % id)
 	for g in band.get("elite", {}).get("groups", []):

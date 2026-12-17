@@ -13,7 +13,7 @@ const RENDER_MODES: Array[String] = ["bullet", "laser", "wave", "boomerang", "or
 const ORIENTS: Array[String] = ["velocity", "spin", "tumble", "fixed"]
 const TOP_KEYS: Array[String] = [
 	"id", "theme", "name", "flavor", "type", "quality", "pools", "tags", "stats", "modules", "visual", "unlock",
-	"active", "familiar", "movement", "lash", "swing", "beam", "hunt",
+	"active", "familiar", "movement", "lash", "swing", "beam", "hunt", "bill", "senior",
 ]
 ## v0.7 movement items (Mark's playtest of v0.6: "rollerblades, skateboards, items om sneller te
 ## worden, maar chaos, mayhem"): how a carried item changes the player's movement. Several items
@@ -32,15 +32,33 @@ const MOVEMENT_KEYS := [["inertia", 0.0, 0.98], ["bounce", 0.0, 1.0], ["ram", 0.
 ## min, max]: reach (units), cooldown (s), hold (s a grabbed colleague is held: no feet, no
 ## attacks, its shield down, its windup broken off), pull (share of the way an ordinary colleague
 ## is pulled in), damage (x a shot's damage).
+## v0.14 (Mark, 17 Dec 2026: "Tentacle: nice, but it doesn't lash out/strike at enemies"):
+## strike (s): besides the auto lash at a colleague winding up, the arm strikes the nearest
+## colleague in reach every `strike` s, whatever it does (no hold, no pull: a hit and a shove),
+## for `strike_damage` x a shot's damage.
 const LASH_KEYS := [["reach", 40.0, 400.0], ["cooldown", 0.3, 10.0], ["hold", 0.0, 3.0], ["pull", 0.0, 1.0],
-	["damage", 0.0, 10.0], ["auto", 0.5, 20.0]]
+	["damage", 0.0, 10.0], ["auto", 0.5, 20.0], ["strike", 0.3, 10.0], ["strike_damage", 0.0, 10.0]]
 ## v0.13 melee (Mark, 16 Dec 2026: "Still missing melee options"): with a `swing` the fire button
 ## swings instead of shooting whenever a colleague or an enemy shot is within `reach` units in
 ## the `arc` (degrees) round the aim: every colleague in it takes `damage` x a shot's damage and is
 ## knocked `knockback` units back, every enemy shot in it is swatted away (`deflect` 1). A swing
 ## takes `rate` x the time of a shot (CoreSim._swing).
+## v0.14 (Mark, 17 Dec 2026: "WHERE ARE MY MELEE and ANIME attacks?"): wave (every `wave`-th
+## swing also sends a crescent flying along the aim for `wave_damage` x a shot's damage; 1: every
+## swing), pull (a share of the way a struck colleague is pulled IN instead of knocked back: a
+## lasso), lunge (units the player steps into the swing).
 const SWING_KEYS := [["reach", 30.0, 200.0], ["arc", 30.0, 360.0], ["damage", 0.1, 20.0], ["knockback", 0.0, 200.0],
-	["deflect", 0.0, 1.0], ["rate", 0.3, 4.0]]
+	["deflect", 0.0, 1.0], ["rate", 0.3, 4.0], ["wave", 0.0, 10.0], ["wave_damage", 0.1, 20.0], ["pull", 0.0, 1.0],
+	["lunge", 0.0, 120.0]]
+## v0.14 (Mark, 17 Dec 2026: "'AI Bill' boss-health mechanic is OK, but add an item like 'local
+## model' that takes some off"): rate (the share of the token rate the room still bills, the
+## lowest over the carried items) and boss (the share of the bill's boost to the final boss's hit
+## points that stays, the lowest).
+const BILL_KEYS := [["rate", 0.0, 1.0], ["boss", 0.0, 1.0]]
+## v0.14 the Super Senior meter (Mark: "a super senior (and super senior 2, 3, super senior god,
+## super senior god super)"): fill (x how fast freed colleagues fill it, the largest), tier (tiers
+## the first transformation skips ahead, the largest), time (seconds added to every transformation).
+const SENIOR_KEYS := [["fill", 0.1, 5.0], ["tier", 0.0, 4.0], ["time", 0.0, 10.0]]
 ## v0.13 the charged beam ("a big beam special"): `charge` s of holding fire fill it, then a beam
 ## `length` units long and `width` wide burns along the aim for `time` s, `damage` x a shot's
 ## damage per second to every colleague in it, and clears the enemy shots it crosses (CoreSim._beam).
@@ -159,6 +177,10 @@ static func validate(d, ctx: Dictionary = {}) -> Array[String]:
 		_check_keys(d["beam"], "beam", BEAM_KEYS, where, e)
 	if d.has("hunt"):
 		_check_keys(d["hunt"], "hunt", HUNT_KEYS, where, e)
+	if d.has("bill"):
+		_check_keys(d["bill"], "bill", BILL_KEYS, where, e)
+	if d.has("senior"):
+		_check_keys(d["senior"], "senior", SENIOR_KEYS, where, e)
 	return e
 
 

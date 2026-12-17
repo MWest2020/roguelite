@@ -388,7 +388,8 @@
     "de_moderator"
    ],
    "bosses": [
-    "boss_purpose"
+    "boss_purpose",
+    "boss_picket"
    ],
    "screens": [
     3,

@@ -28,6 +28,7 @@
   },
   "unlock": "default",
   "visual": {
-    "sprite": "props/icon-jagershoed.png"
+    "sprite": "props/icon-jagershoed.png",
+    "wear": "hat"
   }
 }

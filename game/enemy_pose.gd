@@ -25,6 +25,9 @@ extends RefCounted
 ##   beckon  (summon) sways side to side and hops once
 ##   cheer   (rally)  three quick jumps, stretching up
 ##   rage    (a boss's phase change) shakes hard and swells
+##   yell    (v0.14, Karen goes ballistic) rises onto her toes, leans in and trembles harder
+##           towards the release; the game also swaps in the sprite's `-yell` frame (the hand in
+##           the air) when the theme has one (`name` in `frame`)
 ##   (v0.14) a sidestep (CoreSim dodge_fill): a quick low hop aside
 
 const KIND_POSES := {
@@ -32,7 +35,9 @@ const KIND_POSES := {
 	"rally": "cheer", "bounce": "spin", "phase": "rage",
 }
 const POSES: Array[String] = ["crouch", "paw", "draw", "wind", "inflate", "spin", "coil", "rise", "stomp",
-	"beckon", "cheer", "rage"]
+	"beckon", "cheer", "rage", "yell"]
+## v0.14 poses with a drawn frame of their own (<sprite base>-<pose>.png, one frame).
+const FRAME_POSES: Array[String] = ["yell"]
 
 
 ## The pose of attack `at` (its `pose`, else its tell kind's).
@@ -46,7 +51,7 @@ static func pose_of(at: Dictionary) -> String:
 ## The sprite's transform for enemy slot e this tick: {off: Vector2 (game pixels), scale: Vector2,
 ## rot: float (radians, about the feet), flip: -1 (leave it) / 0 / 1, glint: bool}.
 static func of(sim: CoreSim, e: int) -> Dictionary:
-	var out := {"off": Vector2.ZERO, "scale": Vector2.ONE, "rot": 0.0, "flip": -1, "glint": false}
+	var out := {"off": Vector2.ZERO, "scale": Vector2.ONE, "rot": 0.0, "flip": -1, "glint": false, "frame": ""}
 	var en := sim.enemies
 	var state: int = en.mv_state[e]
 	# v0.14 a sidestep (CoreSim ai `dodge`): a quick low hop, squashed on take-off and landing.
@@ -74,7 +79,10 @@ static func of(sim: CoreSim, e: int) -> Dictionary:
 	match state:
 		EnemyPool.MV_WINDUP:
 			var f := clampf(1.0 - en.mv_t[e] / maxf(en.mv_len[e], 0.001), 0.0, 1.0)
-			return act(pose_of(at), f, dir, tick)
+			var pose := pose_of(at)
+			var acted := act(pose, f, dir, tick)
+			acted["frame"] = pose if pose in FRAME_POSES else ""
+			return acted
 		EnemyPool.MV_DASH:
 			# Leaning into the run, stretched along it.
 			var side := 1.0 if dir.x >= 0.0 else -1.0
@@ -89,7 +97,7 @@ static func of(sim: CoreSim, e: int) -> Dictionary:
 
 ## The pose `name` at windup share `f` (0..1), towards `dir`, on tick `tick`.
 static func act(name: String, f: float, dir: Vector2, tick: int) -> Dictionary:
-	var out := {"off": Vector2.ZERO, "scale": Vector2.ONE, "rot": 0.0, "flip": -1, "glint": false}
+	var out := {"off": Vector2.ZERO, "scale": Vector2.ONE, "rot": 0.0, "flip": -1, "glint": false, "frame": ""}
 	var side := 1.0 if dir.x >= 0.0 else -1.0
 	var sm := f * f * (3.0 - 2.0 * f)
 	match name:
@@ -148,6 +156,14 @@ static func act(name: String, f: float, dir: Vector2, tick: int) -> Dictionary:
 			var jump := absf(sin(f * 3.0 * PI))
 			out["off"] = Vector2(0.0, -5.0 * jump)
 			out["scale"] = Vector2(1.0 - 0.06 * jump, 1.0 + 0.12 * jump)
+		"yell":
+			out["off"] = Vector2(side * 1.5 * sm, -3.0 * sm)
+			out["scale"] = Vector2(1.0 - 0.05 * sm, 1.0 + 0.1 * sm)
+			out["rot"] = 0.1 * side * sm
+			if f > 0.4:
+				var amp := 1 + int(f * 2.0)
+				out["off"] += Vector2(float((tick % (2 * amp + 1)) - amp), 0.0)
+			out["flip"] = 1 if dir.x < 0.0 else 0
 		"rage":
 			out["off"] = Vector2(float((tick % 5) - 2), float((tick / 2) % 3 - 1))
 			var grow := 1.0 + 0.16 * sm

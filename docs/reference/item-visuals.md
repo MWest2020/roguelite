@@ -64,6 +64,24 @@ One overlay per key, whatever the number of items that give it.
 | `shades` | sunglasses | Achterdeur, Laserpointer |
 | `partyhat` | a party hat | Reply All |
 
+### v0.14 worn items (Mark, 17 Dec 2026: "Headhunter's Hat item: no hat appears on the character - missed chance. Items that are wearables should show on the character.")
+
+Drawn by code on the player's frame and walk cycle (`art/wear-v14/build.py`). A strip keeps the
+player's width (four frames) but may have rows on top (a hat, rising hair): `game/main.gd`
+`_align_wear` draws every strip bottom-centred on the feet. Layer order (theme.json `wear`): the
+board and the skates first, the mutations, the Super Senior tiers, then the headset, the hat and the
+two carried melee weapons on top.
+
+| Key | Look | Items |
+|---|---|---|
+| `board` | a white board under the feet with a glow strip, hovering a pixel on the step | Hoverboard |
+| `skates` | white inline skates over the shoes, wheels below | Rollerblades |
+| `headset` | big fresh white cushions and a mint band | Verse Oorkussens |
+| `hat` | a brown fedora with a red band | Jagershoed, THE HEADHUNTER |
+| `keyboard` | the beige keyboard carried upright in the right hand | Vijfkilotoetsenbord |
+| `pointer` | the telescopic pointer drawn out from the right hand, a red tip | Telescoopwijzer |
+| `senior_1` .. `senior_5` | the Super Senior tiers: spiky amber hair rising like static and an amber rim glow; plus blue sparks; long hair; the mythos teal and violet; white-hot with four orbiting sticky notes | (the content's transformation shows one tier at a time) |
+
 ### v0.10 mutations (Mark, 14 Dec 2026: "Some pickup need to (drastically) alter the character")
 
 Drawn by code (`art/mutations-v10/build.py`), layered in this order so several stack readably. A

@@ -24,12 +24,16 @@ var use := false
 ## stays replayable) the bot aims one 45-degree step off 25 % of the time and holds its fire
 ## another 15 %. Off by default: the fuzzer, the tests and the seed goldens play the plain bot.
 var human := false
+## v0.14 the power button (the Super Senior): pressed when the meter is full and at least two
+## colleagues are in the room (a press is a rising edge: every other tick).
+var power := false
 
 
 func decide(sim: CoreSim) -> void:
 	move = Vector2.ZERO
 	aim = -1
 	use = false
+	power = sim.senior_ready() and sim.enemies.alive_count() >= 2 and sim.tick % 2 == 0
 	var pp := sim.player_pos
 	if sim.doors_open and sim.floor_mode and open_chests:
 		for p in sim.pickups:

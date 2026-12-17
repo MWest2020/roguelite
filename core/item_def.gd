@@ -30,6 +30,10 @@ extends Resource
 @export var swing: Dictionary
 @export var beam: Dictionary
 @export var hunt: Dictionary
+## v0.14 bill (the Local Model: ItemSchema.BILL_KEYS) and senior (the Super Senior meter:
+## SENIOR_KEYS); empty for none.
+@export var bill: Dictionary
+@export var senior: Dictionary
 @export var unlock: String
 
 
@@ -55,7 +59,7 @@ static func from_dict(d: Dictionary) -> ItemDef:
 	item.movement = mv if mv is Dictionary else {}
 	var ls = d.get("lash", {})
 	item.lash = ls if ls is Dictionary else {}
-	for k in ["swing", "beam", "hunt"]:
+	for k in ["swing", "beam", "hunt", "bill", "senior"]:
 		var v = d.get(k, {})
 		item.set(k, v if v is Dictionary else {})
 	item.unlock = d.get("unlock", "default")

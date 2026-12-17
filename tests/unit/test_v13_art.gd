@@ -136,7 +136,8 @@ func test_player_at_the_colleagues_size_with_wearables_on_its_frame() -> void:
 		if str(key).begins_with("_"):
 			continue
 		var w := pack.texture(str(pack.meta["wear"][key]))
-		check(w != null and w.get_size() == sp.get_size(), "wearable %s is drawn on the player's frame" % key)
+		# v0.14: a strip may have rows on top (a hat, rising hair); main.gd draws it bottom-centred.
+		check(w != null and w.get_width() == sp.get_width() and w.get_height() >= sp.get_height(), "wearable %s is drawn on the player's frame" % key)
 	for c in pack.meta.get("characters", {}).get("list", []):
 		var t := pack.texture(str(c.get("sprite", "")))
 		check(t != null and absi(t.get_height() - sp.get_height()) <= 4, "character %s at the same height" % c.get("id"))

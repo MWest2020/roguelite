@@ -86,7 +86,7 @@ func _initialize() -> void:
 		for t in 60 * 60 * 90:
 			bot.decide(s)
 			_seek_pickups(s, bot)
-			s.step(bot.move, bot.aim, bot.use)
+			s.step(bot.move, bot.aim, bot.use, false, bot.power)
 			if s.hits_taken > hits_prev:
 				hits_prev = s.hits_taken
 				last_cause = _cause(s, defs)
