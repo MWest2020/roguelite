@@ -1,0 +1,46 @@
+{
+  "id": "b_nietpistool",
+  "theme": "B",
+  "name": "ITEM_B_NIETPISTOOL_NAME",
+  "flavor": "ITEM_B_NIETPISTOOL_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "projectile",
+    "rapid"
+  ],
+  "stats": {
+    "fireRate": {
+      "mult": 2.0
+    },
+    "damage": {
+      "mult": 0.55
+    }
+  },
+  "modules": [
+    {
+      "hook": "onFire",
+      "module": "spray",
+      "params": {
+        "angle": 9
+      }
+    }
+  ],
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-nietpistool.png",
+    "projectileSprite": {
+      "skin": "projectiles/staple.png",
+      "fits": [
+        "bullet"
+      ],
+      "orient": "velocity",
+      "trail": null
+    }
+  }
+}

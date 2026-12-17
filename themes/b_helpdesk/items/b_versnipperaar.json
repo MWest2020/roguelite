@@ -1,0 +1,59 @@
+{
+  "id": "b_versnipperaar",
+  "theme": "B",
+  "name": "ITEM_B_VERSNIPPERAAR_NAME",
+  "flavor": "ITEM_B_VERSNIPPERAAR_FLAVOR",
+  "type": "passive",
+  "quality": 3,
+  "pools": [
+    "treasure",
+    "shop",
+    "boss"
+  ],
+  "tags": [
+    "projectile",
+    "spread"
+  ],
+  "stats": {
+    "range": {
+      "mult": 0.5
+    },
+    "fireRate": {
+      "mult": 0.55
+    },
+    "damage": {
+      "mult": 1.1
+    }
+  },
+  "modules": [
+    {
+      "hook": "onFire",
+      "module": "extra_shots",
+      "params": {
+        "count": 4,
+        "angle": 12,
+        "damageMult": 0.75
+      }
+    },
+    {
+      "hook": "onHit",
+      "module": "knockback",
+      "params": {
+        "force": 20,
+        "forcePerStack": 6
+      }
+    }
+  ],
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-versnipperaar.png",
+    "projectileSprite": {
+      "skin": "projectiles/confetti.png",
+      "fits": [
+        "bullet"
+      ],
+      "orient": "tumble",
+      "trail": null
+    }
+  }
+}

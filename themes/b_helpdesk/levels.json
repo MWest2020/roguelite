@@ -72,5 +72,105 @@
    },
    "weight": 1
   }
- ]
+ ],
+ "senior": {
+  "_doc": "v0.14 the Super Senior (Mark, 17 Dec 2026: 'We need a [release]-style power-up and a super senior (and super senior 2, 3, super senior god, super senior god super)'): every freed colleague fills the meter by 1 (a boss by boss_points), up to need; with the meter full the power button (F, the right bumper, the SENIOR button on touch) transforms the player for a tier's time in seconds. Each transformation of a run reaches the next tier (the fifth stays the fifth). On the transformation a shockwave of shock units swats every enemy shot in it, knocks ordinary colleagues knock units back and deals shock_damage x a shot's damage; iframes seconds untouchable. A tier: damage, fire (fire rate) and speed factors, its swing (melee, item schema SWING_KEYS, merged over a carried swing by the largest number), and aura (damage per second x a shot's damage to every colleague within aura_reach units). name: the tier's string key (the game shows it; the Core never reads it). Numbers tuned with the bot, docs/reference/tuning.md.",
+  "need": 20,
+  "boss_points": 5,
+  "shock": 150,
+  "shock_damage": 3.0,
+  "knock": 60,
+  "iframes": 0.8,
+  "tiers": [
+   {
+    "name": "SENIOR_TIER_1",
+    "time": 7.0,
+    "damage": 1.4,
+    "fire": 1.2,
+    "speed": 1.1,
+    "swing": {
+     "reach": 80,
+     "arc": 160,
+     "damage": 2.4,
+     "knockback": 40,
+     "deflect": 1,
+     "rate": 0.9,
+     "wave": 2,
+     "wave_damage": 2.0
+    }
+   },
+   {
+    "name": "SENIOR_TIER_2",
+    "time": 8.0,
+    "damage": 1.6,
+    "fire": 1.3,
+    "speed": 1.12,
+    "swing": {
+     "reach": 84,
+     "arc": 170,
+     "damage": 2.6,
+     "knockback": 44,
+     "deflect": 1,
+     "rate": 0.85,
+     "wave": 1,
+     "wave_damage": 2.0
+    }
+   },
+   {
+    "name": "SENIOR_TIER_3",
+    "time": 9.0,
+    "damage": 1.8,
+    "fire": 1.4,
+    "speed": 1.15,
+    "swing": {
+     "reach": 94,
+     "arc": 200,
+     "damage": 2.8,
+     "knockback": 48,
+     "deflect": 1,
+     "rate": 0.8,
+     "wave": 1,
+     "wave_damage": 2.4
+    }
+   },
+   {
+    "name": "SENIOR_TIER_4",
+    "time": 10.0,
+    "damage": 2.0,
+    "fire": 1.5,
+    "speed": 1.18,
+    "aura": 1.2,
+    "aura_reach": 90,
+    "swing": {
+     "reach": 100,
+     "arc": 240,
+     "damage": 3.0,
+     "knockback": 52,
+     "deflect": 1,
+     "rate": 0.75,
+     "wave": 1,
+     "wave_damage": 2.6
+    }
+   },
+   {
+    "name": "SENIOR_TIER_5",
+    "time": 11.0,
+    "damage": 2.3,
+    "fire": 1.65,
+    "speed": 1.22,
+    "aura": 2.4,
+    "aura_reach": 120,
+    "swing": {
+     "reach": 110,
+     "arc": 360,
+     "damage": 3.4,
+     "knockback": 60,
+     "deflect": 1,
+     "rate": 0.7,
+     "wave": 1,
+     "wave_damage": 3.0
+    }
+   }
+  ]
+ }
 }

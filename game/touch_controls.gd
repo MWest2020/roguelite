@@ -25,6 +25,8 @@ const TOP := 22.0
 var slip_bottom_fn: Callable
 const ACTION_POS := Vector2(448, 170)
 const CARD_POS := Vector2(410, 140)
+## v0.14 the Super Senior's button, shown only while the meter is full (`power_ready`).
+const POWER_POS := Vector2(448, 112)
 const BUTTON_RADIUS := 15.0
 
 var pal := {}
@@ -38,6 +40,13 @@ var active := false
 var accept_input := true
 var _action_queued := false
 var _card_queued := false
+var _power_queued := false
+## v0.14 set by the game each frame: the SENIOR button shows (and takes touches) only when true.
+var power_ready := false:
+	set(v):
+		if v != power_ready:
+			power_ready = v
+			queue_redraw()
 ## A tap on the left of the HUD band (uptime): the pause menu (v0.3 start), even while waiting.
 var _menu_queued := false
 const MENU_ZONE := 120.0
@@ -45,7 +54,7 @@ const MENU_ZONE := 120.0
 ## controls), handled by main.gd, which also must not start the run on it.
 const OPTIONS_ZONE := 340.0
 ## The finger (touch index) that owns each stick or button, -1 for none.
-var _owner := {"move": -1, "aim": -1, "action": -1, "card": -1}
+var _owner := {"move": -1, "aim": -1, "action": -1, "card": -1, "power": -1}
 ## Where the finger first touched (the stick's true centre) and where it is now.
 var _move_origin := Vector2.ZERO
 var _move_at := Vector2.ZERO
@@ -79,6 +88,7 @@ func _release_all() -> void:
 	aim_vec = Vector2.ZERO
 	_action_queued = false
 	_card_queued = false
+	_power_queued = false
 
 
 ## True once per press of the action button.
@@ -92,6 +102,13 @@ func take_menu() -> bool:
 	var m := _menu_queued
 	_menu_queued = false
 	return m
+
+
+## v0.14 one press of the SENIOR button (held for one tick, like the card).
+func take_power() -> bool:
+	var c := _power_queued
+	_power_queued = false
+	return c
 
 
 func take_card() -> bool:
@@ -129,7 +146,9 @@ static func _is_desktop_input(event: InputEvent) -> bool:
 
 
 ## Which control a new touch at `p` (game pixels) belongs to.
-static func zone_at(p: Vector2, slip_bottom := TOP) -> String:
+static func zone_at(p: Vector2, slip_bottom := TOP, power := false) -> String:
+	if power and p.distance_to(POWER_POS) <= BUTTON_RADIUS + 4.0:
+		return "power"
 	if p.distance_to(ACTION_POS) <= BUTTON_RADIUS + 4.0:
 		return "action"
 	if p.distance_to(CARD_POS) <= BUTTON_RADIUS + 4.0:
@@ -147,7 +166,7 @@ func _touch(index: int, p: Vector2, pressed: bool) -> void:
 		if _owner[k] == index:
 			_owner[k] = -1
 	if pressed:
-		var z := zone_at(p, slip_bottom_fn.call() if slip_bottom_fn.is_valid() else TOP)
+		var z := zone_at(p, slip_bottom_fn.call() if slip_bottom_fn.is_valid() else TOP, power_ready)
 		if z == "menu":
 			_menu_queued = true
 			_update()
@@ -167,6 +186,8 @@ func _touch(index: int, p: Vector2, pressed: bool) -> void:
 				_action_queued = accept_input
 			"card":
 				_card_queued = accept_input
+			"power":
+				_power_queued = accept_input
 	_update()
 
 
@@ -212,6 +233,10 @@ func _draw() -> void:
 	_stick(_owner["aim"] >= 0, _aim_origin, _aim_at, Vector2(352, 206), "UI_TOUCH_AIM")
 	_button(ACTION_POS, _owner["action"] >= 0, "UI_TOUCH_ACTION", false)
 	_button(CARD_POS, _owner["card"] >= 0, "UI_TOUCH_CARD", true)
+	if power_ready:
+		draw_circle(POWER_POS, BUTTON_RADIUS, _c("player", 0.7 if _owner["power"] >= 0 else 0.45))
+		draw_arc(POWER_POS, BUTTON_RADIUS, 0.0, TAU, 28, _c("fluorescent", 0.9), 1.5)
+		_label(POWER_POS + Vector2(0, 3), tr("UI_TOUCH_POWER"))
 	# Held upright, the 16:9 game is a strip: ask to turn the phone.
 	var win := DisplayServer.window_get_size()
 	if win.y > win.x and font != null:

@@ -1,0 +1,24 @@
+{
+  "id": "b_promotiebrief",
+  "theme": "B",
+  "name": "ITEM_B_PROMOTIEBRIEF_NAME",
+  "flavor": "ITEM_B_PROMOTIEBRIEF_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "utility"
+  ],
+  "senior": {
+    "fill": 1.5,
+    "time": 2.0
+  },
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-promotiebrief.png"
+  }
+}

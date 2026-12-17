@@ -62,7 +62,7 @@ func setup(pack: ThemePack) -> void:
 			_load(pack, "%s-%s" % [id, kind], dir)
 		for kind in TELL_KINDS:
 			_load(pack, "%s-tell-%s" % [id, kind], dir)
-	for g in ["block", "player-hurt", "lash", "swing", "beam", "release"]:
+	for g in ["block", "player-hurt", "lash", "swing", "beam", "release", "senior"]:
 		_load(pack, g, dir)
 	_bus = ensure_bus()
 	for k in VOICES:
@@ -170,6 +170,9 @@ func follow(sim: CoreSim) -> void:
 		play("swing", "power")
 	if sim.ev_beam:
 		play("beam", "power")
+	# v0.14 the Super Senior transformation.
+	if sim.ev_senior > 0:
+		play("senior", "power")
 	if sim.ev_card and sim.ev_active == "release":
 		play("release", "power")
 	for ev in sim.ev_defeated:

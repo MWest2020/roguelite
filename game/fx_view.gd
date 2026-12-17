@@ -102,6 +102,22 @@ func ingest() -> void:
 		_auras.append([a[0], a[1], AURA_LIFE])
 	for l in sim.ev_lash:
 		_lashes.append([l[0], l[1], LASH_LIFE, l[2]])
+		# v0.14 a tentacle strike lands with a burst of teal and paper sparks where it hits.
+		if str(l[2]) == "strike" or str(l[2]) == "enemy":
+			for k in 8:
+				var a := TAU * k / 8.0 + rng.randf_range(-0.3, 0.3)
+				_parts.append([l[1] + Vector2(0, -10), Vector2(cos(a) * 70.0, sin(a) * 50.0 - 30.0), 0.25,
+					[pal.get("glitch-cyan", pal["paper"]), pal["paper"]][k % 2], 1])
+			shake = maxf(shake, 0.08)
+	# v0.14 the Super Senior: a flash, a hard shake, the shockwave ring and a column of sparks.
+	if sim.ev_senior > 0:
+		shockwave(sim.player_pos, float(sim.senior_cfg.get("shock", 150.0)))
+		_flash = maxf(_flash, 0.08)
+		shake = maxf(shake, 0.45)
+		for k in 36:
+			var a := TAU * k / 36.0
+			_parts.append([sim.player_pos + Vector2(cos(a) * 8.0, sin(a) * 4.0), Vector2(cos(a) * 30.0, -120.0 - 60.0 * rng.randf()), 0.7,
+				[pal["fluorescent"], pal["player"], pal["paper"]][k % 3], 2])
 	for w in sim.ev_swings:
 		_swings.append([w[0], w[1], w[2], w[3], SWING_LIFE])
 	if sim.ev_beam:
@@ -527,6 +543,15 @@ func _powers_draw() -> void:
 		wc.a = 1.0 - t
 		draw_arc(c, r - 3.0, a0, a0 + sweep, 18, wc, 1.0)
 	var p := GameView.to_screen(sim.player_pos) + Vector2(0, -10)
+	# v0.14 the Super Senior's aura (tiers with `aura`): a flickering ring at its reach.
+	if sim.senior_tier > 0 and sim.senior_tier <= (sim.senior_cfg.get("tiers", []) as Array).size():
+		var tier: Dictionary = sim.senior_cfg.get("tiers", [])[sim.senior_tier - 1]
+		if float(tier.get("aura", 0.0)) > 0.0:
+			var ar := float(tier.get("aura_reach", 90.0)) * GameView.SCALE
+			var ac: Color = pal["fluorescent"]
+			ac.a = 0.35 + 0.2 * sin(sim.tick * 0.5)
+			draw_arc(p, ar, 0.0, TAU, 40, ac, 1.0)
+			draw_arc(p, ar - 2.0, sim.tick * 0.08, sim.tick * 0.08 + PI, 20, Color(pal["player"], 0.5), 1.0)
 	if not sim.beam_cfg.is_empty() and sim.beam_left <= 0.0 and sim.beam_charge > 0.0:
 		var f := clampf(sim.beam_charge / float(sim.beam_cfg.get("charge", 3.0)), 0.0, 1.0)
 		var gc := cyan
@@ -546,7 +571,7 @@ func _powers_draw() -> void:
 		draw_circle(p, wdt * 0.5, white)
 	for bl in sim.blades:
 		var c := GameView.to_screen(bl[0]) + Vector2(0, -8)
-		var r := float(sim.release_cfg.get("radius", 30.0)) * GameView.SCALE
+		var r := (float(bl[5]) if bl.size() > 6 else float(sim.release_cfg.get("radius", 30.0))) * GameView.SCALE
 		var ang: float = (bl[1] as Vector2).angle()
 		var fade := clampf(float(bl[2]) / 0.3, 0.0, 1.0)
 		var col := cyan

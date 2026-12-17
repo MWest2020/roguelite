@@ -14,6 +14,16 @@ const SMALL_SIZE := 8
 const BANNER_WRAP := 300.0
 const BANNER_LINE := 10.0
 const BANNER_MAX_LINES := 4
+## v0.14 (Mark, 17 Dec 2026: "The red/white banner on entering a room is horrible: blocks view,
+## sticks too long, no value. No room banners."): the floor banner and the title cards (a boss,
+## a champion group, a room event) are one small ticker under the HUD band: a title and at most
+## TICKER_LINES short lines, gone after a moment. Seconds on screen:
+const TICKER_FLOOR := 2.6
+const TICKER_CARD := 1.8
+const TICKER_LINES := 2
+const TICKER_TOAST := 2.2
+const TICKER_WRAP := 380.0
+const TICKER_FADE := 0.35
 ## VT323 one step down: the invoice amount, so the slip fits the band.
 const SMALL_FONT_UI := 16
 
@@ -28,6 +38,8 @@ var _room_text := ""
 ## v0.2 floors: the object layer (prompts near a terminal, a chest or a pedestal), the theme's
 ## enemy types (bark keys, boss bar), and the text boxes.
 var objects: Node2D
+## v0.14 set by the game: a water cooler is in reach (the prompt).
+var cooler_near := false
 var _lore_text := ""
 var _lore_time := 0.0
 var _say_title := ""
@@ -80,6 +92,11 @@ var _barks: Array = []
 var _bark_last := {}
 var _bark_wait := 2.0
 const BARK_TIME := 2.8
+## v0.14 the share of an ordinary colleague's moves that come with a line (a boss: every move).
+const ATTACK_BARK_CHANCE := 0.35
+## v0.14 at least this many seconds between two attack lines (a boss moves every second or two).
+const ATTACK_BARK_GAP := 2.4
+var _attack_bark_wait := 0.0
 ## v0.4 rivals (Mark's playtest of 5 Dec 2026: "role types die elkaar niet mogen en comments over
 ## elkaar maken"): two roles that cannot stand each other (enemies.json `rivals`) and stand within
 ## RIVAL_REACH units bicker: one says RIVAL_<A>_VS_<B>_k, the other answers RIVAL_<A>_VS_<B>_Rk a
@@ -196,7 +213,7 @@ func toast(text: String) -> void:
 		_toast_pending = text
 		return
 	_toast_text = text
-	_toast_time = 2.5
+	_toast_time = TICKER_TOAST
 
 
 ## v0.13: true while a banner, a title card, a toast, a note or a box is on screen (the intercom
@@ -218,6 +235,7 @@ func reset_run() -> void:
 	_say_time = 0.0
 	_intro_time = 0.0
 	_hr_time = 0.0
+	_attack_bark_wait = 0.0
 	_barks.clear()
 	_free_bubbles.clear()
 	_reply = []
@@ -262,7 +280,11 @@ func banner(title: String, line: String, quirk := "") -> void:
 	# overlap"): narrower lines, at most four of them, and a little longer on screen per line.
 	if _banner_lines.size() > BANNER_MAX_LINES:
 		_banner_lines = _banner_lines.slice(0, BANNER_MAX_LINES)
-	_banner_time = 3.5 + 0.6 * _banner_lines.size()
+	# v0.14: the ticker shows the hint only (TICKER_LINES), briefly.
+	_banner_lines = _wrap_words(_small, SMALL_SIZE, line if not line.is_empty() else quirk, TICKER_WRAP)
+	if _banner_lines.size() > TICKER_LINES:
+		_banner_lines = _banner_lines.slice(0, TICKER_LINES)
+	_banner_time = TICKER_FLOOR
 	_toast_time = 0.0
 
 
@@ -360,7 +382,11 @@ func _shift_card() -> void:
 func boss_intro(boss_name: String, line: String) -> void:
 	_intro_name = boss_name
 	_intro_line = line
-	_intro_time = 3.2
+	_intro_time = TICKER_CARD
+	# One ticker at a time: a toast on screen waits until the card is gone.
+	if _toast_time > 0.0:
+		_toast_pending = _toast_text
+		_toast_time = 0.0
 
 
 ## Enemy one-liners (v0.2: "Enemies mogen one liners dropper in text boxes"): now and then a
@@ -385,6 +411,7 @@ func _update_barks(dt: float) -> void:
 				_barks = _barks.filter(func(b): return not str(b[1]).begins_with("RIVAL_"))
 				_barks.append([_reply[0], _reply[1], BARK_TIME])
 			_reply = []
+	_attack_barks(rng, dt)
 	for ev in sim.ev_infights:
 		if _reply.is_empty() and _barks.is_empty() and _banner_time <= 0.0:
 			_rival_exchange(sim.enemies.slot_of(ev[3]), sim.enemies.slot_of(ev[4]), rng)
@@ -425,6 +452,46 @@ func _update_barks(dt: float) -> void:
 		_bark_last[prefix] = k
 		# The key, translated when drawn (the language can change while a bubble is up).
 		_barks.append([sim.enemies.id[e], "%s%d" % [prefix, k], BARK_TIME])
+
+
+## v0.14 (Mark, 17 Dec 2026: "HR lady should say it's a safe space while attacking you"): when a
+## colleague starts a move, it may say a line of that move (BARK_<ID>_<ATTACK>_n) or of its
+## attacks in general (BARK_<ID>_ATTACK_n): a boss always, a colleague now and then. The line
+## replaces whatever that colleague was saying, so the words land with the blow.
+func _attack_barks(rng: RandomNumberGenerator, dt: float) -> void:
+	_attack_bark_wait -= dt
+	# Never over a boss's opening taunt (two bubbles on one head).
+	if _attack_bark_wait > 0.0 or not _taunts.is_empty():
+		return
+	for ev in sim.ev_tells:
+		if ev.size() < 5:
+			continue
+		var e := sim.enemies.slot_of(int(ev[3]))
+		if e < 0:
+			continue
+		var def: Dictionary = pack.enemy_defs()[int(ev[0])]
+		var id := str(def.get("id", "")).to_upper()
+		var ids: Array = def.get("attackIds", [])
+		var prefix := ""
+		var k_at := int(ev[4])
+		# A boss's phase change is no attack (its roar says enough).
+		if k_at < 0:
+			continue
+		if k_at >= 0 and k_at < ids.size() and pack.count_keys("BARK_%s_%s_" % [id, str(ids[k_at]).to_upper()]) > 0:
+			prefix = "BARK_%s_%s_" % [id, str(ids[k_at]).to_upper()]
+		elif pack.count_keys("BARK_%s_ATTACK_" % id) > 0:
+			prefix = "BARK_%s_ATTACK_" % id
+		if prefix.is_empty() or (not def.get("boss", false) and rng.randf() >= ATTACK_BARK_CHANCE):
+			continue
+		var n := pack.count_keys(prefix)
+		var k := rng.randi_range(0, n - 1)
+		if n > 1 and k == _bark_last.get(prefix, -1):
+			k = (k + 1) % n
+		_bark_last[prefix] = k
+		_barks = _barks.filter(func(b): return int(b[0]) != int(ev[3]))
+		_barks.append([int(ev[3]), "%s%d" % [prefix, k], BARK_TIME])
+		_attack_bark_wait = ATTACK_BARK_GAP
+		return
 
 
 ## Starts an exchange between the first pair of live rivals within RIVAL_REACH (slot order).
@@ -479,7 +546,8 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 	_items_text = ""
 	for n in item_names:
 		var t := n if _items_text.is_empty() else _items_text + "  " + n
-		if _small != null and _small.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x > 228:
+		# v0.14: narrower while the Super Senior prompt stands at the end of the line.
+		if _small != null and _small.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x > (100 if sim.senior_ready() else 228):
 			break
 		_items_text = t
 	if sim.floor_mode:
@@ -490,7 +558,7 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		_toast_time -= dt
 		if not _toast_pending.is_empty() and _banner_time <= 0.0 and _intro_time <= 0.0:
 			_toast_text = _toast_pending
-			_toast_time = 2.5
+			_toast_time = TICKER_TOAST
 			_toast_pending = ""
 		_hint_time -= dt
 		_lore_time -= dt
@@ -563,6 +631,7 @@ func _draw() -> void:
 			var fh := floorf(13.0 * fill)
 			draw_rect(Rect2(cx - 4, 15 - fh, 2, fh), _c("possessed"))
 	_invoice()
+	_senior_meter()
 	_say(_small, SMALL_SIZE, _room_text, Vector2(122, 7), _c("paper"))
 	_say(_small, SMALL_SIZE, _items_text, Vector2(122, 16), _c("wall"))
 	# The build version, always visible (bottom right), so a screenshot says which build it is.
@@ -586,14 +655,11 @@ func _draw() -> void:
 	if _hr_time > 0.0 and not _hr_setup.is_empty():
 		_hr_card()
 	if _toast_time > 0.0 and not _toast_text.is_empty():
-		# v0.13: a toast too wide for the big font (an intercom line) goes small and wrapped.
-		if _font != null and _font.get_string_size(_toast_text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x <= 400.0:
-			_plated(_font, FONT_SIZE, _toast_text, 66.0)
-		else:
-			var tl := _wrap_words(_small, SMALL_SIZE, _toast_text, BANNER_WRAP)
-			for pass_ in 2:
-				for k in tl.size():
-					_plated(_small, SMALL_SIZE, tl[k], 60.0 + k * BANNER_LINE, pass_ == 0, pass_ == 1)
+		# v0.14 (Mark: "blocks view, sticks too long"): a toast (an item, the intercom, a
+		# certificate) is the same small ticker under the HUD band, never in the middle of the room.
+		var tl := _wrap_words(_small, SMALL_SIZE, _toast_text, TICKER_WRAP)
+		if not tl.is_empty():
+			_ticker(tl[0], tl.slice(1, 1 + TICKER_LINES), _toast_time, "paper")
 	if _hint_time > 0.0:
 		var lines := _wrap(_small, SMALL_SIZE, tr(HINT_KEYS.get(scheme, "UI_HINT_MOUSE")), 440.0)
 		for pass_ in 2:
@@ -645,6 +711,8 @@ func _floor_ui() -> void:
 					prompt = tr("UI_USE_TALK")
 		elif objects.terminal_near() and _lore_time <= 0.0:
 			prompt = tr("UI_USE_READ")
+		elif cooler_near and _say_time <= 0.0:
+			prompt = tr("UI_USE_COOLER")
 		if not prompt.is_empty():
 			_bubble(GameView.to_screen(sim.player_pos) + Vector2(0, -34), prompt, true)
 		var ped = objects.pedestal_near()
@@ -673,15 +741,9 @@ func _floor_ui() -> void:
 	elif _say_time > 0.0:
 		_panel(_say_title, _say_line, 214.0)
 	if _intro_time > 0.0:
-		_plated(_font, FONT_SIZE, _intro_name, 100.0)
-		_plated(_small, SMALL_SIZE, _intro_line, 114.0)
+		_ticker(_intro_name, _wrap_words(_small, SMALL_SIZE, _intro_line, TICKER_WRAP).slice(0, TICKER_LINES), _intro_time)
 	elif _banner_time > 0.0:
-		_plated(_font, FONT_SIZE, _banner_title, 92.0)
-		# v0.13: every plate first, then every line of text, a line height apart (v0.12 drew each
-		# plate over the line above it, 9 px apart with 11 px plates: the overlap Mark saw).
-		for pass_ in 2:
-			for k in _banner_lines.size():
-				_plated(_small, SMALL_SIZE, _banner_lines[k], 108.0 + k * BANNER_LINE, pass_ == 0, pass_ == 1)
+		_ticker(_banner_title, _banner_lines, _banner_time)
 	if _note_time > 0.0 and _lore_time <= 0.0:
 		_panel(_note_title, _note_text, 206.0)
 	if _level_time > 0.0:
@@ -692,6 +754,53 @@ func _floor_ui() -> void:
 		var wrapped: PackedStringArray = _ending_lines[k]
 		for j in wrapped.size():
 			_plated(_font, FONT_SIZE, wrapped[j], 80.0 + j * 18.0)
+
+
+## v0.14 the Super Senior meter: a thin bar in the band's top right corner (left of the card),
+## the player's orange as it fills; full, it pulses; while transformed it runs down in white.
+const SENIOR_BAR := Rect2(290, 2, 48, 3)
+func _senior_meter() -> void:
+	if sim.senior_cfg.is_empty():
+		return
+	draw_rect(SENIOR_BAR.grow(1.0), _c("ink"))
+	draw_rect(SENIOR_BAR, _c("uptime-off"))
+	if sim.senior_tier > 0:
+		var left := clampf(sim.senior_left / maxf(sim.senior_time, 0.01), 0.0, 1.0)
+		draw_rect(Rect2(SENIOR_BAR.position, Vector2(floorf(SENIOR_BAR.size.x * left), SENIOR_BAR.size.y)), _c("paper"))
+		return
+	var f := sim.senior_fill()
+	var col := _c("player")
+	if f >= 1.0 and (sim.tick / 10) % 2 == 0:
+		col = _c("fluorescent")
+	draw_rect(Rect2(SENIOR_BAR.position, Vector2(floorf(SENIOR_BAR.size.x * f), SENIOR_BAR.size.y)), col)
+	if f >= 1.0:
+		_say(_small, SMALL_SIZE, tr("UI_SENIOR_READY_TOUCH" if touch_on else "UI_SENIOR_READY"), Vector2(SENIOR_BAR.end.x, SENIOR_BAR.end.y + 9), col, true)
+
+
+## v0.14 the ticker: the title (player orange) and its lines in the small font on one thin plate
+## under the HUD band, fading out over the last TICKER_FADE s. Never over the middle of the room.
+func _ticker(title: String, lines: PackedStringArray, left: float, title_colour := "player") -> void:
+	if _small == null:
+		return
+	var a := clampf(left / TICKER_FADE, 0.0, 1.0)
+	var rows := PackedStringArray([title])
+	rows.append_array(lines)
+	var w := 0.0
+	for r in rows:
+		w = maxf(w, _small.get_string_size(r, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x)
+	var h := rows.size() * BANNER_LINE + 3.0
+	# Under the boss bars when a fight has them (one row of 14 px each).
+	var bars := 0
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
+			bars += 1
+	var top := BAND + 2.0 + (mini(bars, 3) * 14.0 + 8.0 if bars > 0 else 0.0)
+	var box := Rect2(floorf((GameView.SIZE.x - w) / 2.0) - 4.0, top, ceilf(w) + 8.0, h)
+	draw_rect(box, Color(_c("ink"), 0.72 * a))
+	for k in rows.size():
+		var tw := _small.get_string_size(rows[k], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x
+		var col := Color(_c(title_colour) if k == 0 else _c("paper"), a)
+		_say(_small, SMALL_SIZE, rows[k], Vector2(floorf((GameView.SIZE.x - tw) / 2.0), top + 8.0 + k * BANNER_LINE), col)
 
 
 ## v0.5 (Mark: "Speech van de enemies moet naarmate ze veranderen in Eldritch wezen verzinken in

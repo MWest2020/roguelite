@@ -43,8 +43,20 @@ var item_pool: Array[ItemDef] = []
 const DEEP_FLOORS := 20
 
 
+## v0.14 theme items added after the v0.13 cases were pinned: drawn from a stream of their own
+## (below), so every older case keeps its item mix and its seed (the night run's seeds, the
+## frame-time history of each case); a new item joins a case on top of that mix.
+const LATE_ITEMS: Array[String] = ["b_bedrade_headset", "b_laptopklap", "b_lanyard_lasso", "b_papiersnijder", "b_paraplu",
+	"b_nietpistool", "b_elastiekjes", "b_boemerangmok", "b_versnipperaar", "b_lokaal_model", "b_promotiebrief"]
+var late_items: Array[ItemDef] = []
+
+
 func _init(items: Array[ItemDef], enemies: Array, templates: Array = []) -> void:
-	pack_items = items
+	for it in items:
+		if it.id in LATE_ITEMS:
+			late_items.append(it)
+		else:
+			pack_items.append(it)
 	enemy_defs = enemies
 	room_templates = templates
 
@@ -64,11 +76,22 @@ func case_for(r: int) -> Dictionary:
 			items.append(ItemDef.from_dict(d))
 		else:
 			items.append(pack_items[rng.randi_range(0, pack_items.size() - 1)])
-	return {"seed": RngStreams.code_from_entropy(rng.randi()), "items": items, "synthetic": dicts}
+	var seed_code := RngStreams.code_from_entropy(rng.randi())
+	if not late_items.is_empty():
+		var lr := RandomNumberGenerator.new()
+		lr.seed = RngStreams.stream_seed("FUZZ%06d" % r, "late")
+		for k in lr.randi_range(0, 2):
+			items.append(late_items[lr.randi_range(0, late_items.size() - 1)])
+	return {"seed": seed_code, "items": items, "synthetic": dicts}
+
+
+## v0.14 modules added after the night run of 4 Dec 2026: drawn from the item's own generator
+## (below), never from the case's, so the recorded cases keep their seeds.
+const LATE_MODULES: Array[String] = ["spray"]
 
 
 static func synthetic_item(rng: RandomNumberGenerator, id: String) -> Dictionary:
-	var ids := ModuleRegistry.ids()
+	var ids := ModuleRegistry.ids().filter(func(m): return not m in LATE_MODULES)
 	var mods := []
 	for k in rng.randi_range(1, 3):
 		var mid: String = ids[rng.randi_range(0, ids.size() - 1)]
@@ -94,6 +117,11 @@ static func synthetic_item(rng: RandomNumberGenerator, id: String) -> Dictionary
 				mv[k[0]] = snappedf(mr.randf_range(float(k[1]), float(k[2])), 0.01)
 		if not mv.is_empty():
 			d["movement"] = mv
+	# v0.14 a fifth of the synthetic items also carry a late module (the staple gun's spray).
+	if mr.randf() < 0.2:
+		var late: String = LATE_MODULES[mr.randi_range(0, LATE_MODULES.size() - 1)]
+		var hooks: Array = ModuleRegistry.spec(late)["hooks"]
+		mods.append({"hook": hooks[0], "module": late, "params": ModuleRegistry.random_params(late, mr, StatusTable.CORE_IDS)})
 	return d
 
 
@@ -136,7 +164,7 @@ func run_case(r: int, recheck: bool = true, deep: bool = false) -> Dictionary:
 	for t in ticks:
 		bot.decide(sim)
 		var t0 := Time.get_ticks_usec()
-		sim.step(bot.move, bot.aim)
+		sim.step(bot.move, bot.aim, false, false, bot.power)
 		var ms := (Time.get_ticks_usec() - t0) / 1000.0
 		if deep and sim.ev_floor:
 			if ms > FLOOR_GEN_BUDGET_MS * frame_budget_ms / 33.0:
