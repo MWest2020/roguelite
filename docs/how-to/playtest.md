@@ -206,9 +206,53 @@ The export workflow runs it on every Web build.
   branch. It adds the noindex header, and
   afterwards checks that the site answers 200 with `X-Robots-Tag: noindex`. No Cloudflare token
   lives in GitHub on purpose: the token on the host can do much more than deploy this site.
+- **itch.io:** a `playtest-*` tag also pushes the three builds to the public itch.io page
+  (next section), from the export workflow.
 - **Locally:** export templates 4.7.2-stable (Linux, Windows, Web) are installed on the agent host;
   `godot --headless --path . --export-release Web build/web/index.html` (memory-capped, see
   AGENTS.md). `build/` is ignored by git.
+
+## itch.io
+
+The public page <https://mwest2020.itch.io/have-you-tried-turning-it-on-and-off-again> (itch.io
+user MWest2020, project 5631635) was made in December 2026 for the Indie Fund application. Every
+`playtest-*` tag lands there by itself. After the release, the export workflow's step "itch.io"
+installs itch.io's [butler](https://itch.io/docs/butler/) (from itch.io's own download server) and
+pushes the builds to three channels, each with the tag as its version (`--userversion`):
+
+| Channel | Build | On itch.io |
+|---|---|---|
+| `windows` | `roguelite.exe` | download, tagged Windows |
+| `linux` | `roguelite.x86_64` | download, tagged Linux |
+| `html5` | the Web build | played in the browser on the page |
+
+butler sends only what changed since the last push of a channel. The Web build goes up as it is
+(`index.wasm.gz` and the head shim that unpacks it): the shim works whether itch.io's server sends
+the `.gz` file plain or gzip-encoded.
+
+**The key lives in GitHub, on purpose.** The Cloudflare token stays on the agent host
+(`deploy-web.sh`) because it can do much more than deploy this site. An itch.io API key also
+opens the whole itch.io account, but in December 2026 Mark chose to keep it as the repository
+secret `BUTLER_API_KEY` anyway, so that releases reach itch.io without any machine of his own.
+Only tag runs read it. Pull requests never do, and GitHub gives no secrets to forks. Without the
+secret the step only warns, and the release itself still succeeds.
+
+**Set up once** (Mark only; no agent types, sets or prints the key):
+
+1. On <https://itch.io/user/settings/api-keys>, "Generate new API key", then:
+
+   ```sh
+   gh secret set BUTLER_API_KEY --repo MWest2020/roguelite
+   ```
+
+   (it asks for the value; paste it there).
+2. After the first tag with this step: on the page's edit screen (itch.io dashboard → the game →
+   Edit game), set "Kind of project" to HTML, tick "This file will be played in the browser" on the
+   `html5` upload, set the viewport (for instance 1280 x 720, with the fullscreen button on), and
+   delete the Windows zip that was uploaded by hand. Save.
+
+Tags made before this step have no itch.io step in their own workflow file, so a manual run on an
+old tag does not push it: the first push comes with the next `playtest-*` tag.
 
 ## Technical choices
 

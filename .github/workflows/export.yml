@@ -6,6 +6,7 @@
 # The Web build ships index.wasm gzipped (Cloudflare Pages takes files up to 25 MiB; the page's
 # head shim unpacks it, export_presets.cfg). Deploying it to the public (noindex) Pages project is
 # done from the agent host with tools/export/deploy-web.sh, so no Cloudflare token lives in GitHub.
+# A tag also goes to the public itch.io page with butler (secret BUTLER_API_KEY; Mark's choice).
 name: export
 on:
   workflow_dispatch:
@@ -157,3 +158,28 @@ jobs:
             gh release create "$GITHUB_REF_NAME" dist/*.zip --prerelease --title "Playtest $GITHUB_REF_NAME" \
               --notes "Playtest build of $(git rev-parse --short HEAD). How to play: docs/how-to/playtest.md"
           fi
+      - name: itch.io (tags only; butler pushes the three builds to the public page)
+        # The public page https://mwest2020.itch.io/have-you-tried-turning-it-on-and-off-again
+        # (docs/how-to/playtest.md, itch.io). BUTLER_API_KEY is a repository secret that Mark set
+        # on purpose, although the Cloudflare token stays off GitHub: an itch.io key opens the whole
+        # itch.io account. Only tag runs get it, never a pull request. Without the secret the step
+        # warns and the release stays as it is.
+        if: github.ref_type == 'tag'
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$BUTLER_API_KEY" ]; then
+            echo "::warning::no BUTLER_API_KEY secret; ${LABEL} not pushed to itch.io"
+            exit 0
+          fi
+          tmp="$(mktemp -d)"
+          curl -fsSL -o "$tmp/butler.zip" https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q "$tmp/butler.zip" -d "$tmp/butler"
+          chmod +x "$tmp/butler/butler"
+          "$tmp/butler/butler" -V
+          target=mwest2020/have-you-tried-turning-it-on-and-off-again
+          "$tmp/butler/butler" push build/windows "$target:windows" --userversion "$LABEL"
+          "$tmp/butler/butler" push build/linux "$target:linux" --userversion "$LABEL"
+          "$tmp/butler/butler" push build/web "$target:html5" --userversion "$LABEL"
+          "$tmp/butler/butler" status "$target"
