@@ -134,8 +134,8 @@ def build(name: str) -> tuple[Image.Image, Image.Image]:
 
 
 def grey_purpose() -> None:
-    """The "1 July" look: every pixel nearest to a rainbow stripe colour (and close to it) turns to
-    that stripe's grey (art/corruption-v10 GREY_LT / GREY_DK)."""
+    """The "1 July" look: every pixel of a rainbow stripe colour turns to that stripe's grey
+    (art/corruption-v10 GREY_LT / GREY_DK)."""
     cr = _load("corr10", "art/corruption-v10/build.py")
     im = Image.open(CHAR_DIR / "boss-purpose.png").convert("RGBA")
     px = np.asarray(im).copy()
@@ -147,7 +147,9 @@ def grey_purpose() -> None:
     rgb = px[..., :3].astype(float)
     d = ((rgb[..., None, :] - src[None, None]) ** 2).sum(-1)
     idx = d.argmin(-1)
-    near = (d.min(-1) < 30 ** 2) & (px[..., 3] > 0)
+    # exact colours only: the grid edits keep RAINBOW's values through the head transform and the
+    # step (nearest-neighbour copies), and the heart's reds (close to the red stripe) stay red
+    near = (d.min(-1) < 1) & (px[..., 3] > 0)
     for k in range(len(dst)):
         px[near & (idx == k), :3] = dst[k]
     assert near.sum() > 0
@@ -257,7 +259,10 @@ def corrupt_c3(strip: Image.Image) -> Image.Image:
             row = body[y]
             f[y, row, :3] = (f[y, row, :3] * (1 - w) + np.array(VOID) * w).astype(np.uint8)
         # the banner's red pictograms (the top quarter) glow teal
-        q = top + (bottom - top) // 4
+        # the banner: the rows from the top down to the last one with a run of its pale cloth
+        cloth = body & (f[..., :3].astype(int).sum(-1) > 600)
+        rows = [y for y in range(top, top + (bottom - top) // 2) if cloth[y].sum() >= 8]
+        q = (max(rows) + 2) if rows else top + (bottom - top) // 4
         reds = body[:q] & (f[:q, :, 0].astype(int) > 150) & (f[:q, :, 1].astype(int) < 110)
         f[:q][reds, :3] = cb.TEAL
         a[:, k * fw:(k + 1) * fw] = f
@@ -270,6 +275,10 @@ def corrupt_c3(strip: Image.Image) -> Image.Image:
 # the viewer's right raised (whatever it held goes), the hand open above the hair, the mouth wide
 # open. game/ draws `<sprite>-<pose>.png` instead of the strip's frame while that pose runs.
 YELL = ["boss-klant", "de-klant"]
+# Where the closed mouth is in frame 0 of the v0.14 strips (x, y): it is painted over with skin
+# and the open mouth is drawn centred there (found by eye on the build's output; the build is
+# deterministic, so the spot stays).
+OLD_MOUTH = {"boss-klant": (31, 32), "de-klant": (22, 23)}
 MOUTH_IN, TONGUE = (96, 24, 40), (214, 92, 104)
 
 
@@ -325,16 +334,24 @@ def yell_frame(name: str) -> Image.Image:
     for x in (ax, ax + 2):
         f[top + 1, x] = skin + (255,)
     f[top + 4, ax - 1] = skin + (255,)        # the thumb
-    # 3. the mouth wide open, low in the face
-    face = skin_m.copy()
-    face[g["neck"]:] = False
-    face[:, ax - 1:] = False
-    ys, xs = np.nonzero(face)
-    cx = int(np.median(xs))
-    my = int(np.percentile(ys, 82)) - 1
+    # the sleeve joins the shoulder: a bridge from the torso's edge to the raised arm
+    for y in range(g["neck"] + 3, g["neck"] + 8):
+        for x in range(edge - 1, ax + 4):
+            if f[y, x, 3] < 255 or x >= edge:
+                f[y, x] = (sleeve_dk if y == g["neck"] + 7 else sleeve) + (255,)
+    # 3. the mouth wide open where the old one was: the old mouth is the mid-dark, non-skin pixels
+    #    enclosed by skin in the lower part of the face; it takes the skin colour, the open mouth
+    #    is drawn centred on it
+    cx, my = OLD_MOUTH[name]
+    for y in range(my - 1, my + 2):
+        for x in range(cx - 1, cx + 2):
+            if skin_m[y - 1:y + 2, x - 1:x + 2].sum() >= 4 and not skin_m[y, x] and f[y, x, 3] == 255 \
+                    and 80 <= rgb[y, x].sum() < 330:
+                f[y, x] = skin + (255,)
     mw = 4 if W < 40 else 5
     mh = 3 if W < 40 else 4
     x0 = cx - mw // 2
+    my = my - 1
     for y in range(my, my + mh):
         for x in range(x0, x0 + mw):
             corner = (y in (my, my + mh - 1)) and x in (x0, x0 + mw - 1)

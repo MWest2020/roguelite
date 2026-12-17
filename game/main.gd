@@ -930,6 +930,7 @@ func _build_nodes() -> void:
 	move_child(_props, _room_front.get_index())
 	_objects = preload("res://game/object_layer.gd").new()
 	_objects.pack = pack
+	_objects.rim_mat = _rim_mat
 	_objects.sort_root = _enemy_root
 	add_child(_objects)
 	# Floor-level objects (screen debris) draw over the room and under shots and characters.

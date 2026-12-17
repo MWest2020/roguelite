@@ -26,4 +26,5 @@ for base,alpha in (('room/deep/base.png',0),('room/deep/base.png',0.5),('room/ba
     rows.append(bg)
 out=Image.new('RGBA',(330,90*len(rows)))
 for i,r in enumerate(rows): out.alpha_composite(r,(0,90*i))
+Path('../../docs/images/v0.14').mkdir(parents=True, exist_ok=True)
 out.resize((330*4,90*len(rows)*4),Image.NEAREST).save('../../docs/images/v0.14/art-silhouette-rim.png')
