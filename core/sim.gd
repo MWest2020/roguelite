@@ -423,7 +423,7 @@ var ev_swings: Array = []
 ## v0.15 the starting kits' moves this tick (game/fx_view.gd draws them): ["dash", from, to],
 ## ["shock", centre, radius], ["whip", from, to], ["chain", from, to].
 var ev_kit: Array = []
-## v0.15 the Desk Hop: s untouchable after a hop, and how close a colleague's body must come to
+## v0.15 the Desk Hop: s untouchable after a hop (at most half its cooldown), and how close a colleague's body must come to
 ## the hopping body to be hit.
 const DASH_IFRAMES := 0.15
 const DASH_PAD := 6.0
@@ -2492,8 +2492,10 @@ func _desk_hop(sw: Dictionary, dir: Vector2, dmg: float) -> void:
 			if enemies.alive[e] != 0 and not passed.has(e) and enemies.pos[e].distance_to(player_pos) <= PLAYER_BODY + enemies.radius[e] + DASH_PAD:
 				passed.append(e)
 	# Untouchable only for a hop that went somewhere (a hop held into a wall is no shield).
+	# At most half the hop's own cooldown, so no fire rate turns the hops into a lasting shield.
 	if player_pos.distance_to(from) > 4.0:
-		player_iframes = maxf(player_iframes, DASH_IFRAMES)
+		var cd := float(sw.get("rate", 1.0)) / maxf(stats.get_stat("fireRate") * _fire_tempo(), 0.001)
+		player_iframes = maxf(player_iframes, minf(DASH_IFRAMES, cd * 0.5))
 	var knock := float(sw.get("knockback", 0.0))
 	var side := Vector2(-dir.y, dir.x)
 	for e in passed:

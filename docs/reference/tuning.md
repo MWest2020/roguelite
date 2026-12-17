@@ -686,9 +686,9 @@ Part 1 of the v0.15 design (PR #87, topic 2). The kits (item files, `swing` bloc
 | Character | Kit | Numbers | Stats |
 |---|---|---|---|
 | Mike | Wired Headset (`b_bedrade_headset`), the classic arc | unchanged: reach 66, arc 110, 1.6x, rate 1.0 | base |
-| Jonathan | Desk Hop (`b_bureauhop`): a dash through colleagues | `dash` 64 units (trigger: reach 78, arc 50), 2.0x to everyone passed (once each), knocked 22 aside, rate 1.2, untouchable `CoreSim.DASH_IFRAMES` 0.15 s only for a hop that moved | speed x1.22, fire x1.1, damage x0.9, -1 health, a random active item |
+| Jonathan | Desk Hop (`b_bureauhop`): a dash through colleagues | `dash` 64 units (trigger: reach 78, arc 50), 2.0x to everyone passed (once each), knocked 22 aside, rate 1.2, untouchable `CoreSim.DASH_IFRAMES` 0.15 s (at most half the hop's cooldown) only for a hop that moved | speed x1.22, fire x1.1, damage x0.9, -1 health, a random active item |
 | Hank | Five-Kilo Keyboard (`b_vijfkilotoetsenbord`) as a slam | reach 46, arc 360, 2.2x, knockback 36, rate 1.25; `shock` 3: every third slam a 96-unit shockwave for 1.6x, `CoreSim.SHOCK_KNOCK` 30 | as v0.9 (+6 health, short range) |
-| Vera | Patch Cable (`b_patchkabel`): a whip | reach 124, arc 30, `targets` 1 (the nearest), 2.4x, `pull` 0.35, `chain` 2 within 90 units for 0.8x each (capped at depth 3), swats shots in its line, rate 1.0 | -1 health, range x1.25 |
+| Vera | Patch Cable (`b_patchkabel`): a whip | reach 124, arc 30, `targets` 1 (the nearest), 2.4x, `pull` 0.35, `chain` 2 within 90 units, each for 0.8 of the whip's hit (1.92x) (capped at depth 3), swats shots in its line, rate 1.0 | -1 health, range x1.25 |
 
 How the numbers were found (bot, `tools/survival_probe.gd -- --seeds=16 --first=0/16/32
 --floors=14 --human --character=N`, 48 seeds per character, v0.14 = main at 72abf53 with the same

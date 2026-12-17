@@ -122,9 +122,16 @@ func test_desk_hop_stops_at_a_wall() -> void:
 
 
 func test_desk_hop_is_no_permanent_shield() -> void:
-	var s := _sim([_pack_item("b_bureauhop")])
-	var cd := float(_pack_item("b_bureauhop").swing["rate"]) / (s.stats.get_stat("fireRate") * 1.1)
-	check(CoreSim.DASH_IFRAMES < cd * 0.6, "the hop's untouchable moment (%.2f s) is well under its cooldown (%.2f s)" % [CoreSim.DASH_IFRAMES, cd])
+	# At any fire rate the untouchable moment is at most half the time between two hops.
+	for fr in [1.0, 4.4, 12.0, 40.0]:
+		var s := CoreSim.new({"seed": "V15HOPSS", "items": [_pack_item("b_bureauhop")] as Array[ItemDef], "enemy_defs": [DUMMY],
+			"wave_sizes": [0], "god_mode": true, "character_stats": {"fireRate": {"mult": fr / 4.0}}})
+		s._add_enemy(0, F.at(30, 0))
+		s.player_iframes = 0.0
+		s.step(Vector2.ZERO, 0)
+		var cd := float(_pack_item("b_bureauhop").swing["rate"]) / (s.stats.get_stat("fireRate") * s._fire_tempo())
+		check(s.player_iframes > 0.0 and s.player_iframes <= cd * 0.5 + 0.0001,
+			"fire rate %.1f: untouchable %.3f s, hop every %.3f s" % [s.stats.get_stat("fireRate"), s.player_iframes, cd])
 
 
 func test_kits_give_way_to_a_carried_weapon_and_the_super_senior() -> void:
@@ -186,27 +193,35 @@ func test_shockwave_reaches_beyond_the_slam_and_knocks_out() -> void:
 func test_whip_pulls_one_colleague_in_and_the_hit_chains_to_the_next() -> void:
 	var cable := _pack_item("b_patchkabel")
 	eq(int(cable.swing.get("targets", 0)), 1, "the cable strikes one")
+	eq(int(cable.swing.get("chain", 0)), 2, "and the hit jumps on twice")
 	var s := _sim([cable])
 	var first := s._add_enemy(0, F.at(100, 0))
 	var second := s._add_enemy(0, F.at(118, 4))
-	var by_first := s._add_enemy(0, F.at(150, 40))
+	var third := s._add_enemy(0, F.at(150, 40))
+	var fourth := s._add_enemy(0, F.at(190, 60))
 	var lonely := s._add_enemy(0, F.at(-150, 0))
 	var hp := {}
-	for e in [first, second, by_first, lonely]:
+	for e in [first, second, third, fourth, lonely]:
 		hp[e] = s.enemies.hp[e]
 	var d0: float = s.enemies.pos[first].distance_to(s.player_pos)
 	s.step(Vector2.ZERO, 0)
 	eq(s.ev_kit.filter(func(k): return k[0] == "whip").size(), 1, "the fire button whips")
 	check(s.enemies.pos[first].distance_to(s.player_pos) < d0 - 20.0, "the nearest is pulled in")
 	check(s.enemies.hp[first] < hp[first], "and hurt")
-	var hurt_others := 0
-	for e in [second, by_first]:
-		if s.enemies.hp[e] < hp[e]:
-			hurt_others += 1
-	eq(hurt_others, int(cable.swing["chain"]), "the hit jumps on, once per chain step (the next, then the one after)")
-	eq(s.ev_kit.filter(func(k): return k[0] == "chain").size(), int(cable.swing["chain"]), "a spark per jump")
+	check(s.enemies.hp[second] < hp[second] and s.enemies.hp[third] < hp[third], "the hit jumps to the next, then the one after")
+	eq(s.enemies.hp[fourth], hp[fourth], "and stops there (a third colleague in range is spared)")
+	eq(s.ev_kit.filter(func(k): return k[0] == "chain").size(), 2, "a spark per jump")
 	eq(s.enemies.hp[lonely], hp[lonely], "one far away is not hit")
-	check(s.enemies.pos[second].distance_to(F.at(118, 4)) < 1.0, "the other one is not pulled")
+	check(s.enemies.pos[second].distance_to(F.at(118, 4)) < 1.0, "the others are not pulled")
+
+
+func test_whip_swats_shots_in_its_line() -> void:
+	var s := _sim([_pack_item("b_patchkabel")])
+	s._add_enemy(0, F.at(110, 0))
+	var i: int = s.eshots.count
+	s.eshots.add(s.player_pos + Vector2(60, 0), Vector2(-60, 0), 0, 1.0)
+	s.step(Vector2.ZERO, 0)
+	eq(s.eshots.dead[i], 1, "a shot in the cable's line is swatted")
 
 
 func test_chain_stays_within_the_recursion_depth() -> void:
