@@ -2622,7 +2622,7 @@ func _update_enemies() -> void:
 					dir = -to_player / maxf(dist, 0.001)
 				elif dist > keep * 1.2:
 					dir = room.steer(p, player_pos, enemies.radius[e])
-				elif ai.get("weave", false):
+				elif Tuning.ai_weave and ai.get("weave", false):
 					dir = _weave_dir(e, p)
 				else:
 					var side := 1.0 if enemies.id[e] % 2 == 0 else -1.0
@@ -2632,7 +2632,7 @@ func _update_enemies() -> void:
 			else:
 				# Towards the player around the furniture (straight when the way is clear).
 				dir = room.steer(p, player_pos, enemies.radius[e])
-			if dir != Vector2.ZERO and not charmed and not afraid and enemies.behaviour[e] != EnemyPool.B_RANGED and ai.get("weave", false):
+			if dir != Vector2.ZERO and not charmed and not afraid and enemies.behaviour[e] != EnemyPool.B_RANGED and Tuning.ai_weave and ai.get("weave", false):
 				dir = _approach_weave(e, p, dir, dist)
 			var v := dir * enemies.speed[e] * speed_mult * (ALARM_PANIC if alarm_left > 0.0 else 1.0) * float(room_event.get("speed", 1.0)) * DT
 			enemies.pos[e] = room.resolve_circle(p + v, enemies.radius[e], false)
@@ -3416,7 +3416,7 @@ func _cover_dir(e: int, def: Dictionary, p: Vector2, dist: float) -> Vector2:
 		return -to / maxf(dist, 0.001)
 	if dist > keep * 1.2:
 		return room.steer(p, player_pos, r)
-	if def.get("ai", {}).get("weave", false):
+	if Tuning.ai_weave and def.get("ai", {}).get("weave", false):
 		return _weave_dir(e, p)
 	return (to / maxf(dist, 0.001)).orthogonal() * (1.0 if id % 2 == 0 else -1.0)
 

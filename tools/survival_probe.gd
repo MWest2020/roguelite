@@ -12,7 +12,7 @@ extends SceneTree
 ##   run length: minutes to death or to the end of the last floor.
 ## Cause attribution is a probe heuristic (the sim does not record who hit): contact means an
 ## enemy body within reach on the hit tick; otherwise the nearest enemy that has an attack.
-## godot --headless --path . --script res://tools/survival_probe.gd [-- --seeds=N --floors=F --human --no-chests --first=K --json=PATH --character=N]
+## godot --headless --path . --script res://tools/survival_probe.gd [-- --seeds=N --floors=F --human --no-chests --first=K --json=PATH --character=N --god]
 ## (--first: seed offset, to split a long measurement over processes; --json: raw sums to merge)
 
 func _initialize() -> void:
@@ -25,6 +25,9 @@ func _initialize() -> void:
 	## v0.9 (#51): --character=N (1-based) plays that character's stats and start weapon (no
 	## active items: the bot never uses one); 0 (default) plays the bare v0.8 player.
 	var character := 0
+	## v0.14: --god plays every floor without dying (the sim's god mode: hits still count), so
+	## the hits per room compare two builds without the noise of which runs die where.
+	var god := false
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--seeds="):
 			seeds = int(a.substr(8))
@@ -38,6 +41,8 @@ func _initialize() -> void:
 			chests = false
 		elif a == "--human":
 			human = true
+		elif a == "--god":
+			god = true
 		elif a.begins_with("--character="):
 			character = int(a.substr(12))
 	var pack := ThemePack.open("b_helpdesk")
@@ -62,7 +67,7 @@ func _initialize() -> void:
 				if it != null and it.active.is_empty():
 					start.append(it)
 		var s := CoreSim.new({"seed": code, "items": start, "enemy_defs": defs, "character_stats": char_stats,
-			"wave_sizes": pack.balance.waves(), "god_mode": false, "room_templates": pack.room_templates, "floor": true,
+			"wave_sizes": pack.balance.waves(), "god_mode": god, "room_templates": pack.room_templates, "floor": true,
 			"item_pool": pack.base_items(), "floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}),
 			"levels": pack.level_config()})
 		var bot := SimBot.new()
