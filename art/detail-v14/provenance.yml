@@ -1,0 +1,19 @@
+# Provenance of the v0.14 detail pass and the new boss (AGENTS.md: every asset records its provenance).
+drawn_by: "code (art/detail-v14/build.py, using art/detail-v13, art/clean-v11, art/chibi-v12, art/characters), Claude sub-agent of the coding session, 2026-12-17"
+model: "none for the detail pass; The Picket Line from one new model sheet (art/model-sheets/raw/ms14-picket.jpg, provenance in art/model-sheets/provenance.yml)"
+reference_images: none
+sources:
+  - "art/model-sheets/raw/*.jpg (our own approved sheets), re-reduced with 15 colours and the form light"
+  - "themes/b_helpdesk/characters/*-c3.png, de-melding-c1..c3, npc-kantine-e1..e3 at git 85c771f (v0.10): the corruption and eldritch stages, carried over"
+  - "themes/b_helpdesk/characters/de-zwam.png, duck.png, fan.png at git 6a90bec: form light only"
+concept: "Mark's mail of 17 Dec 2026 on v0.13: 'NPCs like the janitor and the other guy are still in the old sprite format', 'Karen goes ballistic (hand in the air)', floor 4 'a band of protesters with banners'. The Picket Line: three original office colleagues under one banner with three pictograms (fist, cup, heart); no text on the banner (text rule 9), no real person, no other game's characters."
+outputs:
+  - "characters/npc-collega.png, npc-concierge.png, npc-kantine.png (+ e1-e3): re-reduced with detail at the colleagues' height (x1.18), v0.12 head"
+  - "characters/boss-{manager,hr,kater,ambitie,klant,ceo,cfo,cto,purpose}.png (+ c3) and boss-purpose-grijs.png: re-reduced with detail at their own height, v0.12 head; the Purpose Officer's rainbow grid edits re-applied; the grey look greyed from the new strip"
+  - "characters/boss-printer.png (+ c3): re-reduced, v0.12 box scale"
+  - "characters/great-{meeting,deepsea,deadline}.png, boss-cthulhu.png, snort.png, snorkast.png, de-melding.png (+ c1-c3): re-reduced with detail"
+  - "characters/de-zwam.png, duck.png, fan.png: form light"
+  - "characters/boss-picket.png, boss-picket-c3.png: The Picket Line (new floor-4 boss), 4-frame march; c3 drawn by code (void-violet legs, teal pictograms)"
+  - "characters/boss-klant-yell.png, de-klant-yell.png: one pose frame each (the 'yell' tell): frame 0 with one arm raised, the hand open above the hair, the mouth wide open"
+  - "docs/images/v0.14/art-detail-before-after.png"
+approved_by: "nobody yet (Mark sees it with v0.14)"
