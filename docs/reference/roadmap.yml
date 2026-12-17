@@ -204,7 +204,7 @@ phases:
       - {item: "Karen's yell with her hand in the air; The Picket Line as floor 4's alternative boss; HR says it is a safe space while attacking (attack lines per move)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.14-plan.md"}
       - {item: "The tentacle strikes colleagues by itself, visibly; four new weapons; the Local Model on the AI bill; water coolers with facts and jokes", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.14-plan.md"}
       - {item: "Art: detail pass on NPCs, bosses, Greats and familiars; readable silhouettes; wearables on the character (hat, headset, skates, board, held melee)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.14-art.md"}
-      - {item: "Smarter colleagues (leading shots, dodging, cover, flanking slots, coordinated attacks), harder than v0.13 on the same 48 bot seeds", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/tuning.md"}
+      - {item: "Smarter colleagues (leading shots, dodging, cover, flanking slots, coordinated attacks), harder than v0.13 on the same 48 bot seeds", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/tuning.md#v014-smarter-colleagues-marks-playtest-of-v013-17-dec-2026"}
       - {item: "Mark's playtest of v0.14", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.14-plan.md"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"

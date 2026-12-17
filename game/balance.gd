@@ -39,6 +39,13 @@ const KNOBS := [
 	["rooms", "wave_size", 12, 1, 40],
 	["items", "stack_free", 3, 0, 40],
 	["items", "stack_damp", 0.92, 0.1, 1.0],
+	["ai", "lead", 1.0, 0.0, 3.0],
+	["ai", "dodge", 1.0, 0.0, 3.0],
+	["ai", "cover", true, null, null],
+	["ai", "surround", true, null, null],
+	["ai", "squad", true, null, null],
+	["ai", "weave", true, null, null],
+	["ai", "fall_back", false, null, null],
 	["humour", "hr_card", false, null, null],
 	["debug", "god_mode", false, null, null],
 	["debug", "one_hit_kills", false, null, null],
@@ -339,3 +346,10 @@ func apply_core() -> void:
 	for q in 5:
 		Tuning.quality_weight[q] = float(values["item_rarity/quality_%d" % q])
 	Tuning.one_hit_kills = bool(debug("one_hit_kills"))
+	Tuning.ai_lead = float(values["ai/lead"])
+	Tuning.ai_dodge = float(values["ai/dodge"])
+	Tuning.ai_cover = bool(values["ai/cover"])
+	Tuning.ai_surround = bool(values["ai/surround"])
+	Tuning.ai_squad = bool(values["ai/squad"])
+	Tuning.ai_weave = bool(values["ai/weave"])
+	Tuning.ai_fall_back = bool(values["ai/fall_back"])
