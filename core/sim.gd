@@ -2679,7 +2679,7 @@ func _update_enemies() -> void:
 					elif kind == "summon":
 						_summon(e, shot)
 					else:
-						_enemy_fire(e, shot, _lead_aim(e, ai, shot, 0.0))
+						_enemy_fire(e, _bracket(e, ai, shot), _lead_aim(e, ai, shot, 0.0))
 		if dist < enemies.radius[e] + PLAYER_CONTACT and charge_left <= 0.0 and not _just_rammed(e):
 			# v0.12: a running dash or bounce hits with its own `damage` (a move you should have read).
 			var touch := float(def.get("contactDamage", 1.0))
@@ -2944,7 +2944,7 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 				return
 			match kind:
 				"shot":
-					_enemy_fire(e, at, enemies.mv_dir[e])
+					_enemy_fire(e, _bracket(e, def.get("ai", {}), at), enemies.mv_dir[e])
 					ev_moves.append(["shot", p, 0.0])
 					_end_move(e, at)
 				"summon":
@@ -3090,6 +3090,7 @@ func _flank_dir(e: int, p: Vector2, to_player: Vector2, dist: float) -> Vector2:
 ##   weave (bool): the player shoots in eight directions only; a ranged colleague at its distance
 ##     steps off the nearest firing line and stands between them, one walking in veers off the line
 ##     the player shoots along.
+##   bracket (bool): see _bracket.
 ##   squad (bool): when it starts a told shot or dash, one colleague of the squad (two from floor 4)
 ##     on another side of the player with a shot or dash nearly ready starts its own SQUAD_STAGGER
 ##     s later: crossfire. A caller waits SQUAD_CD s before it calls again.
@@ -3109,8 +3110,8 @@ const DODGE_EVERY := 4
 const DODGE_SCAN := 160
 const COVER_EVERY := 30
 const COVER_PAD := 12.0
-const COVER_PEEK := 1.0
-const COVER_STALE := 3.5
+const COVER_PEEK := 1.5
+const COVER_STALE := 2.5
 const SURROUND_R := 80.0
 const SURROUND_EVERY := 10
 ## A chaser more than this many radians off its side walks round the player first.
@@ -3118,6 +3119,8 @@ const SURROUND_ARC := 1.0
 ## A weaving colleague leaves a firing line it stands within this many radians of (about 13 degrees).
 const WEAVE_BAND := 0.23
 const WEAVE_CLOSE := 90.0
+## Half the gap of a bracketed shot pair at the player (units).
+const BRACKET := 24.0
 const SQUAD_PULL := 2.0
 const SQUAD_STAGGER := 0.18
 const SQUAD_COS := 0.77
@@ -3328,6 +3331,20 @@ func _approach_weave(e: int, p: Vector2, dir: Vector2, dist: float) -> Vector2:
 	var side := rel.orthogonal() * (-1.0 if off >= 0.0 else 1.0)
 	var out := (dir + side * 0.9).normalized()
 	return out if room.is_open(p + out * (enemies.radius[e] + 6.0)) else dir
+
+
+## v0.14 `ai.bracket` (from floor 3): a single aimed shot goes as two, either side of the aim,
+## BRACKET units out at the player's distance: a step aside walks into one, standing still lets
+## both pass. It reads the dodge rather than adding fire (one attack, the same interval).
+func _bracket(e: int, ai: Dictionary, at: Dictionary) -> Dictionary:
+	if not ai.get("bracket", false) or floor_index < 2 or int(at.get("count", 1)) != 1 \
+			or str(at.get("form", "fan")) != "fan" or int(at.get("volleys", 1)) > 1:
+		return at
+	var dist := maxf(enemies.pos[e].distance_to(player_pos), 40.0)
+	var out := at.duplicate()
+	out["count"] = 2
+	out["spread"] = rad_to_deg(2.0 * atan(BRACKET / dist))
+	return out
 
 
 ## True when enemy e uses cover (a ranged type with `ai.cover`, the switch on).

@@ -308,3 +308,24 @@ func test_a_weaving_walker_veers_off_the_line_being_shot_along() -> void:
 	for t in 40:
 		s.step(Vector2.ZERO, 0)
 	check(absf(s.enemies.pos[e].y - s.player_pos.y) > 15.0, "it leaves the line the player shoots along (%.0f off)" % absf(s.enemies.pos[e].y - s.player_pos.y))
+
+
+func test_a_bracketed_shot_straddles_the_aim() -> void:
+	var s := _sim([_def({"bracket": true})], "V14AISED", 3)
+	_bare(s)
+	var e := s._add_enemy(0, F.at(-200, 0))
+	var shot := s._bracket(e, {"bracket": true}, {"kind": "shot", "count": 1, "speed": 120.0})
+	eq(int(shot["count"]), 2, "two shots")
+	s._enemy_fire(e, shot, s.player_pos - s.enemies.pos[e])
+	eq(s.eshots.count, 2, "fired as two")
+	for i in s.eshots.count:
+		var v: Vector2 = s.eshots.vel[i].normalized()
+		# Where it crosses the player's x: about BRACKET units above or below the player.
+		var t := (s.player_pos.x - s.eshots.pos[i].x) / v.x
+		var miss := absf(s.eshots.pos[i].y + v.y * t - s.player_pos.y)
+		check(miss > 12.0 and miss < 40.0, "passes beside the player (%.0f units)" % miss)
+	eq(int(s._bracket(e, {"bracket": true}, {"kind": "shot", "count": 3, "spread": 20.0})["count"]), 3, "a fan stays a fan")
+	var early := _sim([_def({"bracket": true})], "V14AISED", 1)
+	_bare(early)
+	var e2 := early._add_enemy(0, F.at(-200, 0))
+	eq(int(early._bracket(e2, {"bracket": true}, {"kind": "shot", "count": 1})["count"]), 1, "not on floors 1-2")
