@@ -75,7 +75,7 @@
  ],
  "senior": {
   "_doc": "v0.14 the Super Senior (Mark, 17 Dec 2026: 'We need a [release]-style power-up and a super senior (and super senior 2, 3, super senior god, super senior god super)'): every freed colleague fills the meter by 1 (a boss by boss_points), up to need; with the meter full the power button (F, the right bumper, the SENIOR button on touch) transforms the player for a tier's time in seconds. Each transformation of a run reaches the next tier (the fifth stays the fifth). On the transformation a shockwave of shock units swats every enemy shot in it, knocks ordinary colleagues knock units back and deals shock_damage x a shot's damage; iframes seconds untouchable. A tier: damage, fire (fire rate) and speed factors, its swing (melee, item schema SWING_KEYS, merged over a carried swing by the largest number), and aura (damage per second x a shot's damage to every colleague within aura_reach units). name: the tier's string key (the game shows it; the Core never reads it). Numbers tuned with the bot, docs/reference/tuning.md.",
-  "need": 20,
+  "need": 30,
   "boss_points": 5,
   "shock": 150,
   "shock_damage": 3.0,

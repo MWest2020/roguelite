@@ -585,3 +585,88 @@ The passes (alive after floor 8, same seeds):
 Reading: back on v0.12's curve (one in five alive after floor 8); the bot dies on floors 2-7 as before, quarter 2 stays lighter for the bot than quarter 1 (issue #76). The bot reads no tell and never uses the Letter Opener, and it does not dodge C.T.H.U.L.H.U.'s gaps on purpose (it sidesteps close shots), so the boss numbers say little about how the new phases feel to a human.
 
 Levers: `b_beamer.json` `beam` (charge, time, damage), `b_jachtakte.json` `hunt`, `RoomLayout.SHAPE_WAVE` and `floors.json` `room_shapes` (how many closets and hallways), per C.T.H.U.L.H.U. move `speed`, `count`, `gap`, `volleys` (`enemies.json`), and as before `balance.cfg` `[floor_damage]`.
+
+### v0.14: smarter colleagues (Mark's playtest of v0.13, 17 Dec 2026)
+
+Mark: "Game is still too easy. Do bot runs again ... Don't solve it with more enemies - make
+enemies smarter (flanking, leading shots, dodging, cover use, coordinated attacks)." The
+colleagues per room are unchanged. What they do now (CoreSim's AI section, per type an `ai` block
+in `enemies.json`, a switch or factor for each in `balance.cfg` `[ai]`; tests:
+`tests/unit/test_v14_ai.gd`):
+
+| Behaviour | What it does | Data |
+|---|---|---|
+| Leading shots | an aimed shot (a fan or a single, not a ring, wall or closing ring) aims that share of the way to where you will be when it arrives, from how you are actually walking; a told shot counts the rest of its windup too; a dash leads 0.8 as much; at most 1.1 s ahead | `lead` 0.6-1.0 (bosses 0.6); `[ai] lead` |
+| Bracketing | from floor 2 a single aimed shot of a sharp shooter goes as two, 24 units either side of the aim: a step aside walks into one, standing still lets both pass | `bracket`; `CoreSim.BRACKET` |
+| Dodging | a shot of yours that will hit within 0.35 s: on a roll of its chance the colleague hops aside (48 units, a quick low hop in the view), then 1 s before the next; never while winding up, stunned, charmed, afraid, frozen, or in a storm of more than 300 of your shots | `dodge` 0.2-0.6; `[ai] dodge` |
+| Cover | a ranged colleague waits behind furniture that stops shots, on the far side from you, steps out 1.5 s before its next shot and holds the shot until it has a line of fire; hidden 2.5 s without a shot, it comes out until it has fired | `cover`; `[ai] cover` |
+| Off the firing lines | you shoot in eight directions: a ranged colleague at its distance steps off the nearest line and stands between two, one walking in veers off the line you shoot along | `weave`; `[ai] weave` |
+| Surround | the colleagues walking at you share the circle round you, each walking round to its own side (a pincer, never a queue); flankers take their slot's side | `surround`; `[ai] surround` |
+| Coordinated attacks | when a colleague starts a told shot or dash, two squad mates on other sides of you (at least 40 degrees away) with one due within 2.5 s start theirs 0.18 and 0.36 s later: crossfire; from floor 2 | `squad`; `[ai] squad` |
+| Falling back | while you are Super Senior, ordinary colleagues keep 190 units away (ranged ones still shoot) | every type with an `ai` block; `[ai] fall_back` |
+| New moves | De Postbode's express delivery (three parcels in a row where you are heading, floor 3+), De Moderator's locked thread (a wall with one gap, floor 5+), De Jurist's fine print (a ring closing round you with one way out, floor 6+), De Programmeur's infinite loop (a slow spiral, floor 7+) | `enemies.json` attacks |
+
+Lead and dodge are softer on the first floors (x0.5 on floor 1, x0.8 on floor 2:
+`CoreSim.AI_RAMP`), squads and bracketing start on floor 2.
+
+Same probe and the same 48 seeds as v0.10-v0.13 (`tools/survival_probe.gd -- --seeds=16
+--first=0/16/32 --floors=14 --human --json=...`, merged), on the v0.14 AI branch with the art (#84)
+and the content (#85) merged. The bot now presses the Super Senior button when the bar is full
+(#85). "v0.13" is the v0.13 column above (re-measured on main before v0.14: the same numbers).
+
+| Floor | v0.13: survive | v0.13: alive after | **v0.14: survive** | **v0.14: alive after** | v0.13: ½-hearts per room | **v0.14** | v0.13: ½-hearts per boss | **v0.14** | **v0.14: clear time** |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 96 % | 96 % | **96 %** | **96 %** | 0.43 | **0.62** | 1.39 | **1.39** | **6.4 s** |
+| 2 | 83 % | 79 % | **80 %** | **77 %** | 0.96 | **1.00** | 0.55 | **0.81** | **7.7 s** |
+| 3 | 79 % | 62 % | **76 %** | **58 %** | 1.04 | **0.62** | 1.20 | **0.62** | **8.6 s** |
+| 4 | 87 % | 54 % | **93 %** | **54 %** | 0.58 | **0.44** | 1.04 | **2.02** | **9.8 s** |
+| 5 | 81 % | 44 % | **85 %** | **46 %** | 0.73 | **0.50** | 0.43 | **0.48** | **10.3 s** |
+| 6 | 76 % | 33 % | **77 %** | **35 %** | 0.54 | **0.66** | 2.00 | **0.53** | **10.1 s** |
+| 7 | 75 % | 25 % | **71 %** | **25 %** | 0.83 | **0.66** | 1.33 | **0.94** | **11.3 s** |
+| 8 | 92 % | 23 % | **50 %** | **12 %** | 0.15 | **0.28** | 0.18 | **1.88** | **7.6 s** |
+| 9 | 100 % | 23 % | **83 %** | **10 %** | 0.51 | **0.78** | 0.27 | **0.00** | **14.5 s** |
+| 10 | 100 % | 23 % | **100 %** | **10 %** | 0.33 | **0.20** | 0.27 | **0.30** | **10.7 s** |
+| 11 | 100 % | 23 % | **100 %** | **10 %** | 0.31 | **1.26** | 0.27 | **0.30** | **17.6 s** |
+| 12 | 91 % | 21 % | **60 %** | **6 %** | 0.55 | **1.18** | 4.65 | **8.50** | **13.1 s** |
+| 13 | 80 % | 17 % | **67 %** | **4 %** | 0.72 | **0.43** | 2.25 | **6.75** | **3.7 s** |
+| 14 | 100 % | 17 % | **100 %** | **4 %** | 0.60 | **0.75** | 8.44 | **9.75** | **5.2 s** |
+
+| Measure | v0.13 | **v0.14** |
+|---|---|---|
+| Alive after floor 8 | 23 % | **12 %** |
+| Whole run (14 floors) finished | 8 of 48 | **2 of 48** |
+| Deaths: normal / champion / boss rooms | 19 / 4 / 17 | **21 / 11 / 14** |
+| Minutes for the bot (median run) | 7.1 | **7.4** |
+
+The passes (alive after floor 8, same seeds):
+
+| Pass | Alive after floor 8 |
+|---|---|
+| v0.13 | 23 % |
+| the AI alone, before the content merge (lead, dodge, cover, surround, squads; then weave, stronger lead and squads) | 21 %, 17 % (9 floors), 23 % |
+| main after #85 (melee for everyone, the Super Senior, new weapons), no AI | 35 % |
+| + the AI and agy's review fixes, falling back | 42 % |
+| + squads of two from floor 2, more dodging, bracketing from floor 2 | 48 % |
+| + `[floor_damage]` floor 2 x1.5, floors 3-5 x2.0, 6-8 x2.5 (the Super Senior bar at 20) | 27 % |
+| + **as merged**: `[floor_damage]` floor 2 x1.25, floors 3-5 x1.75, 6-8 x2.25, and the Super Senior bar takes 30 colleagues (`levels.json` `senior.need`, 20 in #85) | **12 %** |
+
+Reading: against this bot the smart behaviours are not what makes the difference. The bot sidesteps
+every shot that comes within 30 units, perpendicular to it, whether it was aimed at it or ahead of
+it, so a led shot costs it no more than a plain one; a colleague that hides, weaves or falls back
+also shoots less at it. A god-mode comparison (`--god`: no deaths, hits per room; 16 seeds, floors
+1-6, before the content merge) put the AI's rooms within the noise of v0.13's (0.96 against 0.94
+hits per room), with cover lowering the hits and squads, weaving and surround raising them a
+little. What the bot shows is the content's power: melee for everyone and the Super Senior halved
+the half-hearts it loses per room (main after #85: 35 % alive after floor 8). The difficulty step
+therefore comes from two numbers on top of the AI: the hits on floors 2-8 a quarter of a heart
+harder, and the Super Senior every 30 freed colleagues instead of 20. Floor 1 stays as it was
+(96 %); the wall moves to floors 2-3 and floor 8 (C.T.H.U.L.H.U. at x2.25). A human does not
+sidestep like the bot: the leading, bracketed and crossed shots, the colleagues that step off your
+firing lines, take cover and come from several sides are what Mark's playtest should feel, so read
+these numbers as a floor for a careful human, as before.
+
+Levers: per type the `ai` block (`lead`, `dodge`, `cover`, `weave`, `surround`, `squad`,
+`bracket`), `balance.cfg` `[ai]` (factors on lead and dodge, the five behaviours on or off),
+`CoreSim.AI_RAMP` (the first floors), `SQUAD_PULL`, `SQUAD_CD`, `DODGE_CD`, `BRACKET`,
+`COVER_PEEK`, `FALL_BACK`; as before `balance.cfg` `[floor_damage]`, and `levels.json`
+`senior.need` (how often the Super Senior comes).

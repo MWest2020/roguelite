@@ -108,8 +108,11 @@ Design: `docs/explanation/v0.14-plan.md` (the art: `v0.14-art.md`; the enemies a
   Officer.
 - **The tentacle strikes** the nearest colleague by itself, visibly.
 - **Water coolers:** in a cleared room, E at a water cooler: a fact or a joke.
-- **Smarter colleagues:** they lead their shots, sidestep yours, take cover and come at you from
-  several sides at once (no more of them than before).
+- **Smarter colleagues** (no more of them than before): they aim where you are heading, hop aside
+  from a shot about to hit, hide behind furniture and step out to shoot, stay off your eight
+  firing lines, come at you from several sides, fire two at once from different sides, and from
+  floor 2 a single shot can come as a pair either side of you (stand still and both pass). While
+  you are Super Senior they keep out of your reach. The Super Senior bar takes 30 colleagues.
 
 ## New in v0.13 (what to try)
 
