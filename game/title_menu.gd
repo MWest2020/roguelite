@@ -324,6 +324,14 @@ func _title() -> void:
 		_centred(_font, 20, tr("UI_FRONT_PRESS_TOUCH" if touch_on else "UI_FRONT_PRESS"), 250.0, _c("paper"))
 
 
+## v0.15 a character's portrait (theme.json character `portrait`), or null.
+func _portrait(ch: Dictionary) -> Texture2D:
+	var rel := str(ch.get("portrait", ""))
+	if pack == null or rel.is_empty() or not ResourceLoader.exists(pack.dir + rel):
+		return null
+	return pack.texture(rel)
+
+
 func _sprite(ch: Dictionary, feet: Vector2, scale_: int) -> void:
 	if pack == null:
 		return
@@ -471,10 +479,21 @@ func _chars() -> void:
 		var r := Rect2(20 + k * col, 44, col - 8, 170)
 		draw_rect(r, Color(_c("night"), 0.9))
 		draw_rect(r, _c("player") if on else _c("slate"), false, 2.0 if on else 1.0)
-		_sprite(ch, Vector2(r.position.x + r.size.x / 2.0, r.position.y + 106), 2 if on else 1)
+		# v0.15 the portrait (the design sheet's bust) with the walking sprite beside it.
+		var por := _portrait(ch)
+		if por != null:
+			var pw := por.get_width()
+			var px := r.position.x + 6.0
+			draw_texture(por, Vector2(px, r.position.y + 6.0), Color.WHITE if on else Color(0.72, 0.72, 0.78))
+			_sprite(ch, Vector2(px + pw + (r.size.x - pw - 12.0) / 2.0 + 2.0, r.position.y + 70.0), 1)
+		else:
+			_sprite(ch, Vector2(r.position.x + r.size.x / 2.0, r.position.y + 70.0), 1)
 		var nm := tr(str(ch.get("name", "")))
-		_say(_font, 16, nm, Vector2(r.position.x + (r.size.x - _w(_font, 16, nm)) / 2.0, r.position.y + 122), _c("player") if on else _c("paper"))
-		var y := r.position.y + 134
+		_say(_font, 16, nm, Vector2(r.position.x + (r.size.x - _w(_font, 16, nm)) / 2.0, r.position.y + 86), _c("player") if on else _c("paper"))
+		var role := tr(str(ch.get("role", ""))) if ch.has("role") else ""
+		if not role.is_empty():
+			_say(_small, 8, role, Vector2(r.position.x + (r.size.x - _w(_small, 8, role)) / 2.0, r.position.y + 97), _c("desk"))
+		var y := r.position.y + 110
 		for id in STAT_ORDER:
 			_say(_small, 8, _stat_abbr(id), Vector2(r.position.x + 8, y), _c("wall"))
 			var pips := stat_pips(ch.get("stats", {}), id)

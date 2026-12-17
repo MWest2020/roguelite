@@ -54,6 +54,11 @@ const RALLY_LIFE := 0.45
 var hints := false
 ## v0.12 the tentacle arm's lash: [from, to, seconds left, what].
 var _lashes: Array = []
+## v0.15 the Desk Hop's streaks: [from, to, seconds left].
+var _hops: Array = []
+const HOP_LIFE := 0.22
+## v0.15 the Patch Cable's blue.
+const CABLE := Color(0.27, 0.55, 0.95)
 ## v0.13 the melee swings: [from, angle, reach, arc, seconds left].
 var _swings: Array = []
 const SWING_LIFE := 0.16
@@ -120,6 +125,24 @@ func ingest() -> void:
 				[pal["fluorescent"], pal["player"], pal["paper"]][k % 3], 2])
 	for w in sim.ev_swings:
 		_swings.append([w[0], w[1], w[2], w[3], SWING_LIFE])
+	# v0.15 the starting kits: Jonathan's hop leaves a cyan streak and a puff of carpet at both
+	# ends, Hank's slam a shockwave ring and a jolt, Vera's cable a whip out to the colleague and
+	# a spark along every jump of the chain.
+	for k in sim.ev_kit:
+		match str(k[0]):
+			"dash":
+				_hops.append([k[1], k[2], HOP_LIFE])
+				for end in [k[1], k[2]]:
+					for j in 5:
+						var a := rng.randf() * TAU
+						_parts.append([end + Vector2(0, 8), Vector2(cos(a) * 50.0, sin(a) * 20.0 - 20.0), 0.25, pal["wall"], 1])
+			"shock":
+				shockwave(k[1], float(k[2]))
+				shake = maxf(shake, 0.25)
+			"whip":
+				_lashes.append([k[1], k[2], LASH_LIFE, "whip"])
+			"chain":
+				_zaps.append([k[1], k[2], 0.16])
 	if sim.ev_beam:
 		_flash = maxf(_flash, 0.06)
 		shake = maxf(shake, 0.2)
@@ -185,6 +208,12 @@ func advance(dt: float) -> void:
 		if w[4] > 0.0:
 			keep_sw.append(w)
 	_swings = keep_sw
+	var keep_hop := []
+	for hp in _hops:
+		hp[2] -= dt
+		if hp[2] > 0.0:
+			keep_hop.append(hp)
+	_hops = keep_hop
 	var keep_lash := []
 	for l in _lashes:
 		l[2] -= dt
@@ -501,6 +530,8 @@ func _lash_draw() -> void:
 	var core: Color = pal.get("glitch-cyan", Color(0.3, 0.9, 0.9))
 	var sucker: Color = pal["paper"]
 	for l in _lashes:
+		# v0.15 Vera's Patch Cable: the same snap, a blue cable with an orange connector.
+		var whip := str(l[3]) == "whip"
 		var from := GameView.to_screen(l[0]) + Vector2(0, -10)
 		var to := GameView.to_screen(l[1]) + Vector2(0, -8)
 		var life: float = l[2] / LASH_LIFE
@@ -516,8 +547,11 @@ func _lash_draw() -> void:
 		for k in segs + 1:
 			var t := float(k) / segs
 			pts.append(from + dv * t + n * sin(t * TAU * 1.5 + l[2] * 40.0) * 3.0 * (1.0 - t * 0.5))
-		draw_polyline(pts, ink, 4.0)
-		draw_polyline(pts, core, 2.0)
+		draw_polyline(pts, ink, 4.0 if not whip else 3.0)
+		draw_polyline(pts, core if not whip else CABLE, 2.0 if not whip else 1.0)
+		if whip:
+			draw_rect(Rect2((tip - Vector2(1, 1)).round(), Vector2(3, 3)), pal["player"])
+			continue
 		for k in range(2, pts.size() - 1, 3):
 			draw_rect(Rect2(pts[k].round(), Vector2(1, 1)), sucker)
 
@@ -542,6 +576,16 @@ func _powers_draw() -> void:
 		var wc := white
 		wc.a = 1.0 - t
 		draw_arc(c, r - 3.0, a0, a0 + sweep, 18, wc, 1.0)
+	for hp in _hops:
+		var f: float = hp[2] / HOP_LIFE
+		var a := GameView.to_screen(hp[0]) + Vector2(0, -10)
+		var b := GameView.to_screen(hp[1]) + Vector2(0, -10)
+		var hc := cyan
+		hc.a = 0.6 * f
+		draw_line(a, b, hc, 8.0 * f + 1.0)
+		var hw := white
+		hw.a = f
+		draw_line(a.lerp(b, 0.3), b, hw, 1.0)
 	var p := GameView.to_screen(sim.player_pos) + Vector2(0, -10)
 	# v0.14 the Super Senior's aura (tiers with `aura`): a flickering ring at its reach.
 	if sim.senior_tier > 0 and sim.senior_tier <= (sim.senior_cfg.get("tiers", []) as Array).size():

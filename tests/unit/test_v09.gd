@@ -66,11 +66,11 @@ func test_spawner_calls_the_floor() -> void:
 	check(called >= 2 and called <= 5, "in 12 s it called 2-5 colleagues (got %d)" % called)
 
 
-## Three characters: as now, faster, and the heavy one in melee.
+## Three characters: as now, faster, and the heavy one in melee (v0.15: a fourth, Vera, test_v15).
 func test_three_characters() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	var list: Array = pack.meta.get("characters", {}).get("list", [])
-	eq(list.size(), 3, "three playable characters")
+	eq(list.size(), 4, "four playable characters (v0.15: Vera)")
 	var sims := []
 	for c in list:
 		for key in ["name", "desc"]:

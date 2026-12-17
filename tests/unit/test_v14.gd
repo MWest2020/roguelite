@@ -150,7 +150,8 @@ func test_every_character_starts_with_a_melee_swing() -> void:
 			if it != null and not it.swing.is_empty():
 				swings = true
 		check(swings, "%s starts with a melee swing" % ch.get("id"))
-	eq(int(pack.item("b_vijfkilotoetsenbord").swing.get("wave", 0)), 3, "the keyboard sends a crescent every third swing")
+	# v0.15 the keyboard became Hank's slam: a shockwave every third (test_v15).
+	eq(int(pack.item("b_vijfkilotoetsenbord").swing.get("shock", 0)), 3, "the keyboard sends a shockwave every third slam")
 
 
 func test_lasso_pulls_in_and_the_umbrella_lunges() -> void:

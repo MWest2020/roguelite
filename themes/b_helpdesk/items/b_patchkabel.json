@@ -1,0 +1,28 @@
+{
+  "id": "b_patchkabel",
+  "theme": "B",
+  "name": "ITEM_B_PATCHKABEL_NAME",
+  "flavor": "ITEM_B_PATCHKABEL_FLAVOR",
+  "type": "passive",
+  "quality": 1,
+  "pools": [
+    "start"
+  ],
+  "tags": [
+    "melee"
+  ],
+  "swing": {
+    "reach": 124,
+    "arc": 30,
+    "damage": 1.6,
+    "knockback": 0,
+    "deflect": 0,
+    "rate": 1.0,
+    "pull": 0.75,
+    "targets": 1,
+    "chain": 1,
+    "chain_range": 90,
+    "chain_damage": 0.8
+  },
+  "unlock": "default"
+}
