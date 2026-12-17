@@ -45,6 +45,7 @@ static var ai_cover := true
 static var ai_surround := true
 static var ai_squad := true
 static var ai_weave := true
+static var ai_fall_back := true
 
 
 static func reset() -> void:
@@ -71,6 +72,7 @@ static func reset() -> void:
 	ai_surround = true
 	ai_squad = true
 	ai_weave = true
+	ai_fall_back = true
 
 
 ## The factor of floor `index` (0-based, as CoreSim.floor_index) in `table`, 1.0 when not listed.

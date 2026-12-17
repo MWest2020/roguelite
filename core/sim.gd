@@ -2827,6 +2827,8 @@ func _update_enemies() -> void:
 						damage_enemy(o, dmg_stat * DT, 0)
 			elif afraid:
 				dir = -to_player / maxf(dist, 0.001)
+			elif _falls_back(e, def, ai, dist):
+				dir = _fall_back_dir(e, p, to_player, dist)
 			elif enemies.behaviour[e] == EnemyPool.B_FLANK:
 				dir = _flank_dir(e, p, to_player, dist)
 			elif enemies.behaviour[e] == EnemyPool.B_RANGED and _ai_covers(e, ai):
@@ -3304,6 +3306,7 @@ func _flank_dir(e: int, p: Vector2, to_player: Vector2, dist: float) -> Vector2:
 ##     steps off the nearest firing line and stands between them, one walking in veers off the line
 ##     the player shoots along.
 ##   bracket (bool): see _bracket.
+##   (every colleague with an `ai` block) falls back while the player is transformed: _falls_back.
 ##   squad (bool): when it starts a told shot or dash, one colleague of the squad (two from floor 4)
 ##     on another side of the player with a shot or dash nearly ready starts its own SQUAD_STAGGER
 ##     s later: crossfire. A caller waits SQUAD_CD s before it calls again.
@@ -3326,6 +3329,8 @@ const DODGE_CHAOS := 300
 const DODGE_MIN_SPEED := 0.3
 ## How far ahead a weave or a walk round the player looks for room (units).
 const STEP_PROBE := 20.0
+## Units an ordinary colleague keeps from a transformed player.
+const FALL_BACK := 190.0
 const COVER_EVERY := 30
 const COVER_PAD := 12.0
 const COVER_PEEK := 1.5
@@ -3573,6 +3578,26 @@ func _bracket(e: int, ai: Dictionary, at: Dictionary) -> Dictionary:
 	out["spread"] = rad_to_deg(2.0 * atan(BRACKET / dist))
 	out["jitter"] = 0.2
 	return out
+
+
+## v0.14 falling back (Mark's Super Senior is in the content PR): while the player is transformed
+## (CoreSim.senior_tier > 0) an ordinary colleague with an `ai` block keeps FALL_BACK units away,
+## backing off round the furniture; a ranged one still shoots from there. Bosses stand their ground.
+func _falls_back(e: int, def: Dictionary, ai: Dictionary, dist: float) -> bool:
+	return Tuning.ai_fall_back and senior_tier > 0 and not ai.is_empty() and not def.get("boss", false) \
+			and enemies.rank[e] != 2 and dist < FALL_BACK
+
+
+func _fall_back_dir(e: int, p: Vector2, to_player: Vector2, dist: float) -> Vector2:
+	var away := -to_player / maxf(dist, 0.001)
+	if _can_step(e, p, away, STEP_PROBE):
+		return away
+	# Against a wall or furniture: along it, the side that leads further from the player.
+	var side := away.orthogonal()
+	for d in [(away + side).normalized(), (away - side).normalized(), side, -side]:
+		if _can_step(e, p, d, STEP_PROBE):
+			return d
+	return Vector2.ZERO
 
 
 ## True when enemy e's body can move `dist` units along `dir` from `p` without touching furniture

@@ -394,3 +394,21 @@ func test_lead_when_the_player_is_as_fast_as_the_shot() -> void:
 	s._ai_pvel = Vector2(150, 0)
 	var at := s.lead_point(s.enemies.pos[e], 150.0, 1.0)
 	check(absf(at.x - (s.player_pos.x + 150.0)) < 1.0, "half way (%.0f from the player)" % (at.x - s.player_pos.x))
+
+
+func test_colleagues_fall_back_from_a_transformed_player() -> void:
+	var s := _sim([_def({"surround": true}, "chase", [], 70.0)])
+	_bare(s)
+	var e := s._add_enemy(0, F.at(120, 0))
+	s.senior_tier = 1
+	s.senior_left = 5.0
+	s.senior_cfg = {"tiers": [{"time": 5.0}]}
+	for t in 60:
+		s.step(Vector2.ZERO, -1)
+	check(s.enemies.pos[e].distance_to(s.player_pos) > 150.0, "it backs off (%.0f away)" % s.enemies.pos[e].distance_to(s.player_pos))
+	var plain := _sim([_def({"surround": true}, "chase", [], 70.0)])
+	_bare(plain)
+	var e2 := plain._add_enemy(0, F.at(120, 0))
+	for t in 60:
+		plain.step(Vector2.ZERO, -1)
+	check(plain.enemies.pos[e2].distance_to(plain.player_pos) < 60.0, "untransformed, it comes in")
