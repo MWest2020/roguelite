@@ -3331,10 +3331,15 @@ const DODGE_MIN_SPEED := 0.3
 const STEP_PROBE := 20.0
 ## Units an ordinary colleague keeps from a transformed player.
 const FALL_BACK := 190.0
+const FALL_BACK_HOLD := 25.0
+## A colleague falling back takes no direction that leads towards the player by more than this (dot).
+const FALL_BACK_TURN := -0.2
 const COVER_EVERY := 30
 const COVER_PAD := 12.0
 const COVER_PEEK := 1.5
 const COVER_STALE := 2.5
+## Flow fields of the room's cache (RoomLayout.NAV_CACHE) kept free for other targets.
+const COVER_FIELDS := 6
 const SURROUND_R := 80.0
 const SURROUND_EVERY := 10
 ## A chaser more than this many radians off its side walks round the player first.
@@ -3589,23 +3594,36 @@ func _falls_back(e: int, def: Dictionary, ai: Dictionary, dist: float) -> bool:
 
 
 func _fall_back_dir(e: int, p: Vector2, to_player: Vector2, dist: float) -> Vector2:
+	# Far enough (a band of FALL_BACK_HOLD units): it holds there, no stepping in and out.
+	if dist > FALL_BACK - FALL_BACK_HOLD:
+		return Vector2.ZERO
 	var away := -to_player / maxf(dist, 0.001)
 	if _can_step(e, p, away, STEP_PROBE):
 		return away
-	# Against a wall or furniture: along it, the side that leads further from the player.
-	var side := away.orthogonal()
-	for d in [(away + side).normalized(), (away - side).normalized(), side, -side]:
-		if _can_step(e, p, d, STEP_PROBE):
-			return d
-	return Vector2.ZERO
+	# Against a wall or furniture: the open one of the eight directions that leads most away
+	# (along a wall; out of a corner), never back at the player.
+	var best := Vector2.ZERO
+	var best_dot := FALL_BACK_TURN
+	for d in DIRS8:
+		var dot := d.dot(away)
+		if dot > best_dot and _can_step(e, p, d, STEP_PROBE):
+			best = d
+			best_dot = dot
+	return best
 
 
 ## True when enemy e's body can move `dist` units along `dir` from `p` without touching furniture
 ## or a wall (agy's review: a point test let a body push into an inside corner every tick).
 func _can_step(e: int, p: Vector2, dir: Vector2, dist: float) -> bool:
+	# The body fits at the half-way point and at the end (resolve_circle leaves a fitting spot where
+	# it is; agy's second review: a segment test from a body touching furniture or the right or
+	# bottom wall failed in every direction).
 	var r: float = enemies.radius[e]
-	var q := p + dir * dist
-	return Rect2(RoomLayout.INNER).grow(-r).has_point(q) and room.line_clear(p, q, r)
+	for f in [0.5, 1.0]:
+		var q: Vector2 = p + dir * dist * f
+		if room.resolve_circle(q, r, false).distance_squared_to(q) > 1.0:
+			return false
+	return true
 
 
 ## True when enemy e uses cover (a ranged type with `ai.cover`, the switch on).
@@ -3706,7 +3724,10 @@ func _cover_dir(e: int, def: Dictionary, p: Vector2, dist: float) -> Vector2:
 		# already known or few are asked for (agy's review: many spots thrashed the room's cache).
 		if room.line_clear(p, spot, r):
 			return (spot - p).normalized()
-		return room.steer(p, spot, r)
+		if room._flow_cache.has(room._nav_cell(spot)) or room._flow_cache.size() < RoomLayout.NAV_CACHE - COVER_FIELDS:
+			return room.steer(p, spot, r)
+		# The room's flow-field cache is nearly full: out in the open this time (towards the player).
+		return room.steer(p, player_pos, r)
 	# Out of cover: as an ordinary ranged colleague, but towards the player while the line is blocked.
 	if not _fire_line(p):
 		return room.steer(p, player_pos, r)

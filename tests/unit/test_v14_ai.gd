@@ -351,13 +351,14 @@ func test_a_stun_ends_a_sidestep_and_a_frozen_colleague_does_not_hop() -> void:
 			started = true
 			break
 	check(started, "it started a sidestep")
-	s.enemies.stun[e] = 1.0
+	s.enemies.stun[e] = 0.3
 	s.step(Vector2.ZERO, -1)
 	check(s.dodge_fill(e) < 0.0, "a stun ends it")
 	var at: Vector2 = s.enemies.pos[e]
 	for t in 50:
 		s.step(Vector2.ZERO, -1)
-	check(s.enemies.pos[e].distance_to(at) < 1.0, "and it does not hop on afterwards")
+	# After the stun it walks on (20 units/s for about half a second), it does not hop on.
+	check(s.enemies.pos[e].distance_to(at) < 15.0, "and it does not hop on afterwards (%.0f)" % s.enemies.pos[e].distance_to(at))
 	var f := _sim([_def({"dodge": 1.0}, "chase", [], 20.0)])
 	_bare(f)
 	var e2 := f._add_enemy(0, F.at(160, 0))
@@ -412,3 +413,67 @@ func test_colleagues_fall_back_from_a_transformed_player() -> void:
 	for t in 60:
 		plain.step(Vector2.ZERO, -1)
 	check(plain.enemies.pos[e2].distance_to(plain.player_pos) < 60.0, "untransformed, it comes in")
+
+
+
+func _transformed(s: CoreSim) -> void:
+	s.senior_tier = 1
+	s.senior_left = 5.0
+	s.senior_cfg = {"tiers": [{"time": 5.0}]}
+
+
+func test_falling_back_slides_along_a_wall_and_holds_its_distance() -> void:
+	var s := _sim([_def({"surround": true}, "chase", [], 70.0)])
+	_bare(s)
+	var right := float(RoomLayout.INNER.end.x) - 12.0
+	s.player_pos = Vector2(right - 100.0, s.player_pos.y)
+	var e := s._add_enemy(0, Vector2(right, s.player_pos.y + 10.0))
+	s.enemies.pos[e] = s.room.resolve_circle(s.enemies.pos[e], 12.0, false)
+	check(s._can_step(e, s.enemies.pos[e], Vector2.UP, 20.0), "flush on the right wall it can still step along it")
+	_transformed(s)
+	var at: Vector2 = s.enemies.pos[e]
+	for t in 40:
+		s.step(Vector2.ZERO, -1)
+	check(s.enemies.pos[e].distance_to(at) > 20.0, "it slides along the wall away from the player (%.0f)" % s.enemies.pos[e].distance_to(at))
+	var far := _sim([_def({"surround": true}, "chase", [], 70.0)])
+	_bare(far)
+	var e2 := far._add_enemy(0, F.at(175, 0))
+	_transformed(far)
+	var p0: Vector2 = far.enemies.pos[e2]
+	for t in 30:
+		far.step(Vector2.ZERO, -1)
+	check(far.enemies.pos[e2].distance_to(p0) < 1.0, "between FALL_BACK - HOLD and FALL_BACK it holds still")
+	Tuning.ai_fall_back = false
+	var off := _sim([_def({"surround": true}, "chase", [], 70.0)])
+	_bare(off)
+	var e3 := off._add_enemy(0, F.at(120, 0))
+	_transformed(off)
+	for t in 60:
+		off.step(Vector2.ZERO, -1)
+	check(off.enemies.pos[e3].distance_to(off.player_pos) < 60.0, "switched off: it comes in")
+	Tuning.reset()
+
+
+func test_a_squad_of_two_from_floor_two() -> void:
+	var s := _sim([_def({"squad": true}, "chase", [TOLD])], "V14AISED", 1)
+	_bare(s)
+	var a := s._add_enemy(0, F.at(-200, 0))
+	var b := s._add_enemy(0, F.at(200, 60))
+	var c := s._add_enemy(0, F.at(0, 200))
+	s.enemies.shot_cd[a] = 0.05
+	s.enemies.shot_cd[b] = 2.0
+	s.enemies.shot_cd[c] = 2.0
+	var ta := -1
+	var tb := -1
+	var tc := -1
+	for t in 90:
+		s.step(Vector2.ZERO, -1)
+		if ta < 0 and s.enemies.mv_state[a] == EnemyPool.MV_WINDUP:
+			ta = s.tick
+		if tb < 0 and s.enemies.mv_state[b] == EnemyPool.MV_WINDUP:
+			tb = s.tick
+		if tc < 0 and s.enemies.mv_state[c] == EnemyPool.MV_WINDUP:
+			tc = s.tick
+	check(ta > 0 and tb > 0 and tc > 0, "all three wound up")
+	check(maxi(tb, tc) - ta <= int(CoreSim.SQUAD_STAGGER * 2.0 * 60.0) + 2, "both mates follow within two staggers (%d, %d ticks)" % [tb - ta, tc - ta])
+	check(tb != tc, "one after the other, not at once")
