@@ -76,7 +76,9 @@ class Canvas:
 
 
 def geometry(f: np.ndarray) -> dict:
-    solid = f[..., 3] == 255
+    # the two floor-shadow rows below the feet do not count (frame 2 has ink there), as in walk_frames
+    solid = np.zeros(f.shape[:2], bool)
+    solid[:-2] = f[:-2, :, 3] == 255
     ys, xs = np.where(solid)
     top, bottom = ys.min(), ys.max()
     mid = (xs.min() + xs.max() + 1) // 2
@@ -111,8 +113,9 @@ STEEL, STEEL_DK, TIP = (196, 204, 220), (120, 128, 148), (229, 72, 77)
 
 def hat(g, k):
     c = Canvas(37, 61, 5)
+    # geometry() is per frame, so frame 2's bob is already in g["top"]
     up = 1 if k == 2 else 0
-    t = g["top"] - up
+    t = g["top"]
     cx = 19
     # crown: rows t-4 .. t+3, with a pinch on top; band; brim t+4..t+5
     for y in range(t - 4, t + 3):
@@ -130,8 +133,9 @@ def hat(g, k):
 
 def headset(g, k):
     c = Canvas(37, 61, 0)
+    # geometry() is per frame, so frame 2's bob is already in g["top"]
     up = 1 if k == 2 else 0
-    t = g["top"] - up
+    t = g["top"]
     # the band over the hair, mint
     for x in range(9, 30):
         y = t + 1 + (abs(x - 19) // 4)
@@ -231,11 +235,12 @@ def senior(g, k, tier):
     spec = TIERS[tier]
     top_pad = 9
     c = Canvas(37, 61, top_pad)
+    # geometry() is per frame, so frame 2's bob is already in g["top"]
     up = 1 if k == 2 else 0
-    t = g["top"] - up
+    t = g["top"]
     mid, light, dark = spec["hair"]
     solid = np.zeros_like(c.a[..., 3], bool)
-    solid[top_pad - up:top_pad - up + 61] = g["solid"] if up == 0 else np.vstack([g["solid"][1:], np.zeros((1, 37), bool)])
+    solid[top_pad:top_pad + 61] = g["solid"]
     # rim glow: two soft rings outside the silhouette
     p = np.pad(solid, 2)
     near = np.zeros_like(solid)
@@ -261,7 +266,7 @@ def senior(g, k, tier):
             r, gg, b, al = (int(v) for v in f[y, x])
             if al == 255 and y < g["top"] + 16 and r > 190 and 110 < gg < 215 and b < 110:
                 lum = (r + gg + b) / 3
-                hair.put(x, y - up, light if lum > 150 else (mid if lum > 118 else dark))
+                hair.put(x, y, light if lum > 150 else (mid if lum > 118 else dark))
     heights = [5, 8, 11, 13, 12, 9, 6] if tier != 4 else [3, 5, 6, 6, 5, 3]
     n = len(heights)
     x_lo, x_hi = 8, 31
@@ -332,7 +337,7 @@ def main() -> None:
     sp = Image.open(THEME / "characters" / "speler.png").convert("RGBA")
     cells = []
     for s in made:
-        for k in (0, 1):
+        for k in (0, 1, 2):
             fw = s.width // FRAMES
             cell = Image.new("RGBA", (fw, s.height), (59, 69, 88, 255))
             cell.alpha_composite(sp.crop((k * fw, 0, (k + 1) * fw, sp.height)), (0, s.height - sp.height))

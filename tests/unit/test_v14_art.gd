@@ -26,13 +26,18 @@ func test_old_format_sprites_got_the_detail_pass() -> void:
 	var klant := pack.texture("characters/de-klant.png")
 	for n in ["npc-collega", "npc-concierge", "npc-kantine"]:
 		var t := pack.texture("characters/%s.png" % n)
-		check(t != null and absi(t.get_height() - klant.get_height()) <= 3, "%s as tall as a colleague (%d / %d)" % [n, t.get_height(), klant.get_height()])
+		check(t != null, "%s exists" % n)
+		if t != null:
+			check(absi(t.get_height() - klant.get_height()) <= 3, "%s as tall as a colleague (%d / %d)" % [n, t.get_height(), klant.get_height()])
 	# Same footprint for the bosses: within two pixels of v0.13 (the hitboxes are the Core's).
 	var before := {"boss-manager": Vector2i(200, 76), "boss-hr": Vector2i(200, 72), "boss-klant": Vector2i(192, 77),
 		"boss-printer": Vector2i(264, 90), "boss-cthulhu": Vector2i(244, 108), "boss-purpose": Vector2i(224, 80)}
 	for n in before:
 		var t := pack.texture("characters/%s.png" % n)
-		check(t != null and absi(t.get_height() - before[n].y) <= 2, "%s keeps its height (%d)" % [n, t.get_height()])
+		check(t != null, "%s exists" % n)
+		if t != null:
+			check(absi(t.get_height() - before[n].y) <= 2 and absi(t.get_width() - before[n].x) <= 32,
+				"%s keeps its footprint (%dx%d)" % [n, t.get_width(), t.get_height()])
 	# The canteen host's eldritch stages and the bosses' third stage came along.
 	for n in ["npc-kantine-e1", "npc-kantine-e2", "npc-kantine-e3", "boss-klant-c3", "boss-printer-c3", "de-melding-c3"]:
 		check(pack.texture("characters/%s.png" % n) != null, "%s exists" % n)
@@ -59,15 +64,20 @@ func test_wearable_items_show_on_the_character() -> void:
 		check(wear.has(str(w)), "%s: wear key %s is in theme.json" % [it.id, w])
 		var t := pack.texture(str(wear.get(str(w), "")))
 		check(t != null and t.get_width() == sp.get_width() and t.get_height() >= sp.get_height(), "%s: the %s strip fits the player's frame" % [it.id, w])
-	# The hat really sits on the head: opaque pixels above the player's own top row.
-	var hat := pack.texture(str(wear.get("hat", ""))).get_image()
-	var top := hat.get_height() - sp.get_height()
-	var above := 0
-	for y in top + 2:
-		for x in hat.get_width() / 4:
-			if hat.get_pixel(x, y).a > 0.5:
-				above += 1
-	check(above > 10, "the hat rises above the head (%d px)" % above)
+	# The hat really sits on the head, in every frame: opaque pixels above the player's top row.
+	var hat_tex := pack.texture(str(wear.get("hat", "")))
+	check(hat_tex != null, "the hat strip exists")
+	if hat_tex != null:
+		var hat := hat_tex.get_image()
+		var top := hat.get_height() - sp.get_height()
+		var fw := hat.get_width() / 4
+		for k in 4:
+			var above := 0
+			for y in top + 2:
+				for x in fw:
+					if hat.get_pixel(k * fw + x, y).a > 0.5:
+						above += 1
+			check(above > 10, "the hat rises above the head in frame %d (%d px)" % [k, above])
 
 
 func test_new_sprites_for_the_content() -> void:
@@ -95,3 +105,52 @@ func test_new_sprites_for_the_content() -> void:
 		check(t != null and t.get_size() == Vector2(12, 13), "icon-%s.png at the pedestal size" % n)
 	for n in SHOTS:
 		check(pack.texture("projectiles/%s.png" % n) != null, "projectiles/%s.png exists" % n)
+
+
+func test_silhouette_rim_is_strongest_on_the_dark_floors() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	var sil: Dictionary = pack.meta.get("silhouette", {})
+	var by_look: Dictionary = sil.get("alpha", {})
+	var dflt := float(sil.get("default", 0.0))
+	check(dflt > 0.0 and dflt < 0.5, "a subtle rim on every floor (%s)" % dflt)
+	for look in ["deep", "cloud", "conclave"]:
+		check(float(by_look.get(look, 0.0)) > dflt, "a stronger rim on the dark %s floor" % look)
+	var shader := load("res://game/silhouette.gdshader") as Shader
+	check(shader != null and shader.code.contains("rim_alpha"), "the rim shader loads")
+
+
+func test_frames_have_empty_edges_for_the_rim() -> void:
+	# game/silhouette.gdshader samples the four neighbours of a transparent pixel; a strip whose
+	# frame touches its own left or right edge would leak a rim pixel into the next frame.
+	var pack := ThemePack.open("b_helpdesk")
+	var dir := DirAccess.open(pack.dir + "characters")
+	check(dir != null, "the characters folder opens")
+	if dir == null:
+		return
+	for f in dir.get_files():
+		if not f.ends_with(".png") or f.begins_with("preview") or f.ends_with("-yell.png"):
+			continue
+		var t := pack.texture("characters/" + f)
+		if t == null:
+			continue
+		var img := t.get_image()
+		var fw := img.get_width() / 4
+		var touching := 0
+		for k in 4:
+			for y in img.get_height():
+				if img.get_pixel(k * fw, y).a > 0.99 or img.get_pixel(k * fw + fw - 1, y).a > 0.99:
+					touching += 1
+		check(touching == 0, "%s: no frame touches its side edges" % f)
+
+
+func test_rim_material_follows_the_floor() -> void:
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://game/silhouette.gdshader")
+	var pack := ThemePack.open("b_helpdesk")
+	var sil: Dictionary = pack.meta.get("silhouette", {})
+	# what main.gd _apply_rim does for a look
+	for look in ["", "deep"]:
+		mat.set_shader_parameter("rim_alpha", float((sil.get("alpha", {}) as Dictionary).get(look, sil.get("default", 0.3))))
+		var a := float(mat.get_shader_parameter("rim_alpha"))
+		check(a > 0.0, "the rim is on for look '%s' (%s)" % [look, a])
+	check(float(mat.get_shader_parameter("rim_alpha")) >= 0.5, "the deep floor gets the strong rim")
