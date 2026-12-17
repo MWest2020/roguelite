@@ -2884,7 +2884,7 @@
 
     "ITEM_B_VIJFKILOTOETSENBORD_NAME": {"nl": "Vijfkilotoetsenbord", "en": "Five-Kilo Keyboard"},
 
-    "ITEM_B_VIJFKILOTOETSENBORD_FLAVOR": {"nl": "Staal uit 1987. Elke aanslag is een harde reboot. Van dichtbij gooit hij niet, hij zwiept.", "en": "Steel from 1987. Every keystroke is a hard reboot. Up close it doesn't throw, it swings."},
+    "ITEM_B_VIJFKILOTOETSENBORD_FLAVOR": {"nl": "Staal uit 1987. Elke aanslag is een harde reboot. Van dichtbij gooit hij niet, hij slaat neer.", "en": "Steel from 1987. Every keystroke is a hard reboot. Up close it doesn't throw, it slams."},
 
     "ITEM_B_MECHANISCH_TOETSENBORD_NAME": {"nl": "Mechanisch Toetsenbord", "en": "Mechanical Keyboard"},
 
@@ -3155,6 +3155,14 @@
     ],
     "ITEM_B_BEDRADE_HEADSET_NAME": {"nl": "Bedrade Headset", "en": "Wired Headset"},
     "ITEM_B_BEDRADE_HEADSET_FLAVOR": {"nl": "Het snoer is twee meter. Het oortje kreeg je er nooit in. Zwaai.", "en": "Two metres of cord. The earpiece never got in. Swing it."},
+    "ITEM_B_BUREAUHOP_NAME": {"nl": "Bureauhop", "en": "Desk Hop"},
+
+    "ITEM_B_BUREAUHOP_FLAVOR": {"nl": "Geen vaste plek, dus dwars door iedereen heen.", "en": "No fixed desk, so straight through everyone."},
+
+    "ITEM_B_PATCHKABEL_NAME": {"nl": "Patchkabel", "en": "Patch Cable"},
+
+    "ITEM_B_PATCHKABEL_FLAVOR": {"nl": "Cat6, drie meter, gelabeld. Komt altijd terug.", "en": "Cat6, three metres, labelled. Always comes back."},
+
     "ITEM_B_LAPTOPKLAP_NAME": {"nl": "Laptopklap", "en": "Laptop Bash"},
     "ITEM_B_LAPTOPKLAP_FLAVOR": {"nl": "Flexplek-reflex: een stap naar voren, deksel dicht, vol op de oortjes.", "en": "Hot-desk reflex: one step in, lid shut, right on the earpiece."},
     "ITEM_B_LANYARD_LASSO_NAME": {"nl": "Keycordlasso", "en": "Lanyard Lasso"},
@@ -3214,17 +3222,109 @@
 
     "STATUS_CORRUPT": {"nl": "Gecorrumpeerd", "en": "Corrupted"},
 
-    "CHAR_EERSTELIJNS_NAME": {"nl": "De Eerstelijns", "en": "First Line"},
+    "CHAR_EERSTELIJNS_NAME": {"nl": "Mike", "en": "Mike"},
 
-    "CHAR_EERSTELIJNS_DESC": {"nl": "Zoals altijd: houdt het hoofd koel en begint met de inwerkkaart.", "en": "As ever: keeps a cool head and starts with the onboarding card."},
+    "CHAR_EERSTELIJNS_ROLE": {"nl": "De Eerstelijns", "en": "First Line"},
 
-    "CHAR_HOTDESKER_NAME": {"nl": "De Hotdesker", "en": "The Hotdesker"},
+    "CHAR_EERSTELIJNS_DESC": {"nl": "Oprecht, overvriendelijk, gelooft in het script. Zegt sorry tegen meubels. Zwaait zijn headsetsnoer in een boog en begint met de inwerkkaart.", "en": "Earnest, over-friendly, believes the script. Says sorry to furniture. Swings his headset cord in an arc and starts with the onboarding card."},
 
-    "CHAR_HOTDESKER_DESC": {"nl": "Heeft geen vast bureau en dus nooit stilgestaan. Sneller, iets breekbaarder, start met een willekeurig item.", "en": "No fixed desk, so never stood still. Faster, a bit more fragile, starts with a random item."},
+    "CHAR_EERSTELIJNS_START_0": {"nl": "Goedemorgen! Uw melding is belangrijk voor mij. Echt waar.", "en": "Good morning! Your call is important to me. Truly."},
 
-    "CHAR_SYSADMIN_NAME": {"nl": "De Sysadmin", "en": "The Sysadmin"},
+    "CHAR_EERSTELIJNS_START_1": {"nl": "Oké! Uit, aan, en vriendelijk blijven.", "en": "Okay! Off, on, and stay friendly."},
 
-    "CHAR_SYSADMIN_DESC": {"nl": "Groot, traag en sinds 2009 niet onder de indruk. Slaat van dichtbij met een toetsenbord van vijf kilo. Meer uptime.", "en": "Big, slow and unimpressed since 2009. Hits up close with a five-kilo keyboard. More uptime."},
+    "CHAR_EERSTELIJNS_START_2": {"nl": "Sorry, bureau. Ik zag je niet staan.", "en": "Sorry, desk. Didn't see you there."},
+
+    "CHAR_EERSTELIJNS_HURT_0": {"nl": "Au! Sorry! Mijn fout!", "en": "Ow! Sorry! My fault!"},
+
+    "CHAR_EERSTELIJNS_HURT_1": {"nl": "Die noteer ik als feedback.", "en": "I'll log that as feedback."},
+
+    "CHAR_EERSTELIJNS_HURT_2": {"nl": "Ik blijf lachen. Staat in het script.", "en": "Still smiling. It's in the script."},
+
+    "CHAR_EERSTELIJNS_BOSS_0": {"nl": "Hoi! Ik ben Mike, ik help u vandaag.", "en": "Hi! I'm Mike, I'll be helping you today."},
+
+    "CHAR_EERSTELIJNS_BOSS_1": {"nl": "Laten we dit samen escaleren!", "en": "Let's escalate this. Together!"},
+
+    "CHAR_EERSTELIJNS_SENIOR_0": {"nl": "IK ESCALEER NAAR MEZELF!", "en": "ESCALATING TO MYSELF!"},
+
+    "CHAR_EERSTELIJNS_SENIOR_1": {"nl": "DIT GESPREK KAN WORDEN OPGENOMEN!", "en": "THIS CALL MAY BE RECORDED!"},
+
+    "CHAR_HOTDESKER_NAME": {"nl": "Jonathan", "en": "Jonathan"},
+
+    "CHAR_HOTDESKER_ROLE": {"nl": "De Hotdesker", "en": "The Hotdesker"},
+
+    "CHAR_HOTDESKER_DESC": {"nl": "Rusteloos en sarcastisch; sinds 2022 geen bureau, en dat is ieders probleem. Bureauhop: schiet dwars door collega's en raakt wie hij passeert. Snel, breekbaar, start met een willekeurig item.", "en": "Restless and sarcastic; no desk since 2022, and that is everyone's problem. Desk Hop: dashes through colleagues and hurts what he passes. Fast, fragile, starts with a random item."},
+
+    "CHAR_HOTDESKER_START_0": {"nl": "Nieuwe verdieping, nog steeds geen bureau. Klassiek.", "en": "New floor, still no desk. Classic."},
+
+    "CHAR_HOTDESKER_START_1": {"nl": "Er zit iemand op mijn plek. Elke plek is mijn plek.", "en": "Someone's in my spot. Every spot is my spot."},
+
+    "CHAR_HOTDESKER_START_2": {"nl": "Eerst koffie. Dan de apocalyps.", "en": "Coffee first. Then the apocalypse."},
+
+    "CHAR_HOTDESKER_HURT_0": {"nl": "Wauw. Onbeschoft.", "en": "Wow. Rude."},
+
+    "CHAR_HOTDESKER_HURT_1": {"nl": "Die komt in mijn exitgesprek.", "en": "That's going in my exit interview."},
+
+    "CHAR_HOTDESKER_HURT_2": {"nl": "Prima. Gaat prima. Alles prima.", "en": "Fine. I'm fine. Everything's fine."},
+
+    "CHAR_HOTDESKER_BOSS_0": {"nl": "Mooi, een meeting zonder geboekte zaal.", "en": "Great, a meeting nobody booked a room for."},
+
+    "CHAR_HOTDESKER_BOSS_1": {"nl": "Is dit bureau bezet? Jammer dan.", "en": "Is this desk taken? Too bad."},
+
+    "CHAR_HOTDESKER_SENIOR_0": {"nl": "OVERGEKLOKT! BOEK ME NU MAAR!", "en": "OVERCLOCKED! TRY BOOKING ME NOW!"},
+
+    "CHAR_HOTDESKER_SENIOR_1": {"nl": "VIERDE KOFFIE! GEEN SPIJT!", "en": "FOURTH COFFEE! NO REGRETS!"},
+
+    "CHAR_SYSADMIN_NAME": {"nl": "Hank", "en": "Hank"},
+
+    "CHAR_SYSADMIN_ROLE": {"nl": "De Sysadmin", "en": "The Sysadmin"},
+
+    "CHAR_SYSADMIN_DESC": {"nl": "Droog, sinds 2009 nergens van onder de indruk. Slaat een toetsenbord van vijf kilo rondom zich neer; elke derde klap een schokgolf. Veel uptime, korte reikwijdte.", "en": "Deadpan, unimpressed since 2009. Slams a five-kilo keyboard down all round him; every third slam sends a shockwave. Big uptime, short reach."},
+
+    "CHAR_SYSADMIN_START_0": {"nl": "Nee.", "en": "No."},
+
+    "CHAR_SYSADMIN_START_1": {"nl": "Ticket gelezen? Nee dus.", "en": "Read the ticket? Didn't think so."},
+
+    "CHAR_SYSADMIN_START_2": {"nl": "Erger gezien. 2009.", "en": "Seen worse. 2009."},
+
+    "CHAR_SYSADMIN_HURT_0": {"nl": "Hm.", "en": "Hm."},
+
+    "CHAR_SYSADMIN_HURT_1": {"nl": "Genoteerd. Genegeerd.", "en": "Noted. Ignored."},
+
+    "CHAR_SYSADMIN_HURT_2": {"nl": "Dat is jouw probleem.", "en": "That's a you problem."},
+
+    "CHAR_SYSADMIN_BOSS_0": {"nl": "Wijzigingsverzoek afgewezen.", "en": "Change request denied."},
+
+    "CHAR_SYSADMIN_BOSS_1": {"nl": "Toegang geweigerd. Altijd al.", "en": "Access denied. Always was."},
+
+    "CHAR_SYSADMIN_SENIOR_0": {"nl": "ROOT. NU.", "en": "ROOT. NOW."},
+
+    "CHAR_SYSADMIN_SENIOR_1": {"nl": "IK HEB ELKE FOUTMELDING GEZIEN.", "en": "I HAVE SEEN EVERY ERROR."},
+
+    "CHAR_VERA_NAME": {"nl": "Vera", "en": "Vera"},
+
+    "CHAR_VERA_ROLE": {"nl": "De Netwerkbeheerder", "en": "The Network Engineer"},
+
+    "CHAR_VERA_DESC": {"nl": "Droog, praktisch, onverstoorbaar. Labelde elke kabel in het gebouw; vertrouwt niets draadloos. Patchkabel: een lange zweep die één collega binnenhaalt, en de klap springt door naar de volgende. Minder uptime, meer bereik.", "en": "Dry, practical, unflappable. Labelled every cable in the building; trusts nothing wireless. Patch Cable: a long whip that pulls one colleague in, and the hit jumps to the next. Less uptime, more reach."},
+
+    "CHAR_VERA_START_0": {"nl": "Elke kabel hier heeft een label. Van mij.", "en": "Every cable here is labelled. By me."},
+
+    "CHAR_VERA_START_1": {"nl": "Wifi weer plat? Mooi.", "en": "Wi-Fi down again? Good."},
+
+    "CHAR_VERA_START_2": {"nl": "Goed. We volgen dit tot de bron.", "en": "Right. Let's trace this to the source."},
+
+    "CHAR_VERA_HURT_0": {"nl": "Pakketverlies. Genoteerd.", "en": "Packet loss. Noted."},
+
+    "CHAR_VERA_HURT_1": {"nl": "Dat zet ik op het label.", "en": "That's going on the label."},
+
+    "CHAR_VERA_HURT_2": {"nl": "Trek jezelf even uit het stopcontact.", "en": "Unplug yourself, please."},
+
+    "CHAR_VERA_BOSS_0": {"nl": "Jij bent de lus in mijn netwerk.", "en": "You're the loop in my network."},
+
+    "CHAR_VERA_BOSS_1": {"nl": "Stilstaan. Ik patch je door.", "en": "Hold still. I'll patch you through."},
+
+    "CHAR_VERA_SENIOR_0": {"nl": "FULL DUPLEX!", "en": "FULL DUPLEX!"},
+
+    "CHAR_VERA_SENIOR_1": {"nl": "ALLES OP DE KABEL!", "en": "EVERYTHING ON THE WIRE!"},
 
     "THEME_NAME": {"nl": "Have You Tried Turning It On and Off Again?", "en": "Have You Tried Turning It On and Off Again?"},
 

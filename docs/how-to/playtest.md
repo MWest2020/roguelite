@@ -86,6 +86,27 @@ Command line: `--no-title` starts straight into a run (with the file used last),
 `--show-confirm`, `--show-menu`, `--show-chars` and `--show-challenges` draw that screen with
 example files (nothing is read or written).
 
+## New in v0.15 (what to try)
+
+Design: the v0.15 design preview (PR #87, `docs/design/v0.15/`; Mark did not answer its questions, so the defaults hold); the art:
+`art/characters-v15/build.py`; the balance: `docs/reference/tuning.md`, v0.15.
+
+- **Four characters with a name and a temper:** **Mike** (First Line, earnest), **Jonathan** (the
+  Hotdesker, sarcastic), **Hank** (the Sysadmin, deadpan) and new **Vera** (the Network Engineer,
+  dry and practical). The pick screen shows their portraits; 1-4 picks on the first screen. Each
+  says a line when a run starts, now and then when hit, when a boss fight opens, and shouts their
+  own line when they turn Super Senior.
+- **Four different kits** (hold fire with a colleague in reach):
+  - Mike: the headset cord, the classic arc swing (unchanged).
+  - Jonathan: the **Desk Hop**: no swing; he dashes through the colleagues in front of him and
+    hurts every one he passes, untouchable for the hop (a desk stops it). Plus a random active item.
+  - Hank: the five-kilo keyboard as an **overhead slam** all round him (short reach), every third
+    slam a shockwave that hurts and pushes back everything close and swats shots.
+  - Vera: the **Patch Cable**: a long thin whip that strikes the nearest colleague in front of
+    her, pulls it part of the way in, swats shots in its line, and the hit jumps on to the next
+    colleague and the one after. Half a heart less, longer shots.
+- **Mike's headset** is a slim one-ear headset now (no big white cushions).
+
 ## New in v0.14 (what to try)
 
 Design: `docs/explanation/v0.14-plan.md` (the art: `v0.14-art.md`; the enemies and the balance:

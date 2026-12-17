@@ -53,13 +53,14 @@
   },
   "unlock": "default",
   "swing": {
-    "reach": 62,
-    "arc": 150,
-    "damage": 2.0,
-    "knockback": 40,
+    "reach": 46,
+    "arc": 360,
+    "damage": 2.2,
+    "knockback": 36,
     "deflect": 1,
-    "rate": 1.2,
-    "wave": 3,
-    "wave_damage": 2.0
+    "rate": 1.25,
+    "shock": 3,
+    "shock_radius": 96,
+    "shock_damage": 1.6
   }
 }

@@ -206,6 +206,16 @@ phases:
       - {item: "Art: detail pass on NPCs, bosses, Greats and familiars; readable silhouettes; wearables on the character (hat, headset, skates, board, held melee)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.14-art.md"}
       - {item: "Smarter colleagues (leading shots, dodging, cover, flanking slots, coordinated attacks), harder than v0.13 on the same 48 bot seeds", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/tuning.md#v014-smarter-colleagues-marks-playtest-of-v013-17-dec-2026"}
       - {item: "Mark's playtest of v0.14", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.14-plan.md"}
+  - id: v015
+    name: "v0.15: the design preview built in parts (Mark's mail of 17 Dec 2026: 'I LOVE these'; order 2, 1, 4, 5, 3)"
+    summary: "part 1 (playtest-v0.15a): four characters with names, personalities and their own lines (Mike, Jonathan, Hank and new Vera), four different starting kits (arc, dash-through, slam with shockwave, whip with pull and chain), portraits on the pick screen and Mike's slim headset; then the Super Senior per character, the bosses, six legendary melee weapons and an enemy movement catalogue"
+    done_means:
+      - {item: "Names, roles and personalities in game text (pick screen, a line at the start of a run, barks when hit, at a boss and as the Super Senior shout), NL and EN", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/how-to/playtest.md#new-in-v015-what-to-try"}
+      - {item: "Starting kits: Mike's arc, Jonathan's Desk Hop (dash damage), Hank's slam (a shockwave every third), Vera's Patch Cable (pull one, chain on); unit tests in tests/unit/test_v15.gd", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/tests/unit/test_v15.gd"}
+      - {item: "Vera's walk strip and four portraits at game scale from the design sheets; Mike's slim headset; provenance in art/model-sheets/provenance.yml", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/art/characters-v15/build.py"}
+      - {item: "Balance bot run with each character on 48 seeds against v0.14", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/tuning.md#v015a-four-characters-four-kits"}
+      - {item: "Super Senior per character (part 2), bosses (part 3), legendary melee (part 4), enemy movement catalogue (part 5)", status: open, evidence: "https://github.com/MWest2020/roguelite/pull/87"}
+      - {item: "Mark's playtest of v0.15a", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/how-to/playtest.md#new-in-v015-what-to-try"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"
@@ -224,7 +234,7 @@ phases:
     summary: "5 floors, 200 items, sets, the Deal room, meta-progression"
     done_means:
       - {item: "5 floors, 200 items, sets, the Deal room and meta-progression for Theme B", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#12-mijlpalen-en-acceptatiecriteria"}
-      - {item: "Multiple playable characters (Mark's playtest of 4 Dec 2026: \"nu nog niet, maar later\")", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.2-plan.md"}
+      - {item: "Multiple playable characters (Mark's playtest of 4 Dec 2026: \"nu nog niet, maar later\"): four since v0.15a", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/how-to/playtest.md#new-in-v015-what-to-try"}
       - {item: "A run takes 30-45 minutes and playtesters still find new items in run 5", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/spec.md#12-mijlpalen-en-acceptatiecriteria"}
       - {item: "40 or more enemies (the direction of the pitch of 14 Dec 2026, with 200 items)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.9-plan.md#planning-notes-from-the-pitch-14-dec-2026"}
       - {item: "R'lyehian on the deep floors: eldritch characters speak in R'lyehian-style lines as the floors get deeper (Mark's mail of 14 Dec 2026)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.9-plan.md#planning-notes-from-the-pitch-14-dec-2026"}
@@ -252,7 +262,8 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "Speeltest v0.13 verwerkt: geen kamerbanners meer, iedereen kan slaan, de Super Senior-transformatie in vijf trappen, Karen schreeuwt, De Stakingspost op verdieping 4, nieuwe wapens, alle personages op hetzelfde detailniveau en collega's die slimmer vechten in plaats van met meer."
+  phase: "Het v0.15-ontwerp wordt in delen gebouwd. Deel 1 (v0.15a) staat: vier personages met naam en karakter (Mike, Jonathan, Hank en nieuw: Vera), elk een eigen startwapen (boog, dwars-erdoor-sprint, slag met schokgolf, zweep die binnenhaalt en doorspringt), portretten en Mike's smalle headset."
   next:
-    - "Ik wacht op de speeltest van v0.14: geen kamerbanners, slaan met elk personage, Super Senior in vijf trappen, Karen die ontploft, De Stakingspost en slimmere collega's"
+    - "Ik wacht op de speeltest van v0.15a: vier personages met eigen startwapens en eigen zinnen"
+    - "Ik bouw deel 2 van v0.15: de Super Senior als zeldzaam item, met een eigen transformatie per personage"
     - "Ik bouw de vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"

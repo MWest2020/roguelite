@@ -47,9 +47,19 @@ const LASH_KEYS := [["reach", 40.0, 400.0], ["cooldown", 0.3, 10.0], ["hold", 0.
 ## swing also sends a crescent flying along the aim for `wave_damage` x a shot's damage; 1: every
 ## swing), pull (a share of the way a struck colleague is pulled IN instead of knocked back: a
 ## lasso), lunge (units the player steps into the swing).
+## v0.15 (the four starting kits, docs/design/v0.15 topic 2): dash (the swing is a hop of `dash`
+## units along the aim, through colleagues: everyone the body passes is hit once, the player is
+## untouchable for the hop; a desk ends it), shock (every `shock`-th swing also sends a shockwave
+## round the player: `shock_radius` units, `shock_damage` x a shot's damage, knocked out, shots in
+## it swatted), targets (only the `targets` nearest colleagues in the arc are hit; 0: all; an item
+## without it hits all, so it never narrows another weapon), chain (the hit jumps on from the
+## struck colleague to the next within `chain_range` units, `chain` times (at most the recursion
+## depth, spec §5.4), for `chain_damage` x the swing's damage).
 const SWING_KEYS := [["reach", 30.0, 200.0], ["arc", 30.0, 360.0], ["damage", 0.1, 20.0], ["knockback", 0.0, 200.0],
 	["deflect", 0.0, 1.0], ["rate", 0.3, 4.0], ["wave", 0.0, 10.0], ["wave_damage", 0.1, 20.0], ["pull", 0.0, 1.0],
-	["lunge", 0.0, 120.0]]
+	["lunge", 0.0, 120.0], ["dash", 0.0, 160.0], ["shock", 0.0, 10.0], ["shock_radius", 20.0, 240.0],
+	["shock_damage", 0.1, 20.0], ["targets", 0.0, 12.0], ["chain", 0.0, 6.0], ["chain_range", 10.0, 240.0],
+	["chain_damage", 0.05, 4.0]]
 ## v0.14 (Mark, 17 Dec 2026: "'AI Bill' boss-health mechanic is OK, but add an item like 'local
 ## model' that takes some off"): rate (the share of the token rate the room still bills, the
 ## lowest over the carried items) and boss (the share of the bill's boost to the final boss's hit

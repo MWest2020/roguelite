@@ -420,6 +420,15 @@ const WAVE_RADIUS := 34.0
 const WAVE_SPEED := 340.0
 ## This tick's swings: [from, angle (radians), reach, arc (radians)].
 var ev_swings: Array = []
+## v0.15 the starting kits' moves this tick (game/fx_view.gd draws them): ["dash", from, to],
+## ["shock", centre, radius], ["whip", from, to], ["chain", from, to].
+var ev_kit: Array = []
+## v0.15 the Desk Hop: s untouchable after a hop (at most half its cooldown), and how close a colleague's body must come to
+## the hopping body to be hit.
+const DASH_IFRAMES := 0.15
+const DASH_PAD := 6.0
+## v0.15 how far a shockwave knocks a colleague out.
+const SHOCK_KNOCK := 30.0
 ## v0.14 the Super Senior (Mark, 17 Dec 2026: "WHERE ARE MY MELEE and ANIME attacks? We need a
 ## [release]-style power-up and a super senior (and super senior 2, 3, super senior god, super
 ## senior god super)"): freed colleagues fill a meter (a colleague 1, a boss `boss_points`, up to
@@ -598,6 +607,16 @@ func set_items(items: Array[ItemDef]) -> void:
 		var w := float(it.swing.get("wave", 0.0))
 		if w > 0.0:
 			swing_cfg["wave"] = minf(float(swing_cfg.get("wave", w)), w) if float(swing_cfg.get("wave", 0.0)) > 0.0 else w
+		# v0.15 `shock` is "every n-th swing" too; `targets` narrows only while every carried
+		# swing narrows (a whip plus a wide chop hits all in the chop's arc).
+		var sh := float(it.swing.get("shock", 0.0))
+		if sh > 0.0:
+			swing_cfg["shock"] = minf(float(swing_cfg.get("shock", sh)), sh) if float(swing_cfg.get("shock", 0.0)) > 0.0 else sh
+		if not it.swing.is_empty() and float(it.swing.get("targets", 0.0)) <= 0.0:
+			swing_cfg.erase("targets")
+		# The same for the Desk Hop: carried with an ordinary weapon, the weapon swings.
+		if not it.swing.is_empty() and float(it.swing.get("dash", 0.0)) <= 0.0:
+			swing_cfg.erase("dash")
 	beam_cfg = _best_of(items, "beam", ["charge"])
 	hunt_cfg = _best_of(items, "hunt", [])
 	bill_cfg = _best_of(items, "bill", ["rate", "boss"])
@@ -1906,6 +1925,7 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false, po
 	ev_lash.clear()
 	ev_dodges.clear()
 	ev_swings.clear()
+	ev_kit.clear()
 	ev_beam = false
 	ev_shield_blocks.clear()
 	ev_hits.clear()
@@ -2317,13 +2337,18 @@ func cur_swing() -> Dictionary:
 	var out := swing_cfg.duplicate()
 	for k in ts:
 		var v := float(ts[k])
-		if k == "wave" and float(out.get("wave", 0.0)) > 0.0 and v > 0.0:
+		if (k == "wave" or k == "shock") and float(out.get(k, 0.0)) > 0.0 and v > 0.0:
 			out[k] = minf(float(out[k]), v)
 		else:
 			out[k] = (minf(float(out.get(k, v)), v) if k == "rate" else maxf(float(out.get(k, v)), v))
 	# A transformed swing knocks back: a carried lasso's pull does not turn it into a vacuum.
 	if not ts.has("pull"):
 		out["pull"] = 0.0
+	# v0.15 and it hits everyone in its arc (a whip's single target widens), as a swing, not a hop.
+	if not ts.has("targets"):
+		out.erase("targets")
+	if not ts.has("dash"):
+		out.erase("dash")
 	return out
 
 
@@ -2332,7 +2357,8 @@ func _in_arc(p: Vector2, reach: float, dir: Vector2, half: float) -> bool:
 	var l := d.length()
 	if l > reach:
 		return false
-	return l < 6.0 or absf(dir.angle_to(d)) <= half
+	# v0.15 a full circle (Hank's slam) also reaches straight behind (angle_to gives PI there).
+	return l < 6.0 or half >= PI - 0.001 or absf(dir.angle_to(d)) <= half
 
 
 ## v0.13 a swing: every colleague in the arc is hit and knocked back, every enemy shot in it swatted.
@@ -2344,9 +2370,26 @@ func _swing() -> void:
 	var dmg := hit_damage() * float(sw.get("damage", 2.0))
 	var knock := float(sw.get("knockback", 30.0))
 	var pull := float(sw.get("pull", 0.0))
+	# v0.15 the Desk Hop: the swing is a hop through the colleagues in its way.
+	if float(sw.get("dash", 0.0)) > 0.0:
+		_desk_hop(sw, dir, dmg)
+		_swing_count += 1
+		_swing_extras(sw, dir)
+		return
+	# v0.15 targets: only the n nearest colleagues in the arc (a whip strikes one).
+	var struck: Array[int] = []
 	for e in enemies.count:
-		if enemies.alive[e] == 0 or not _in_arc(enemies.pos[e], reach + enemies.radius[e], dir, half):
-			continue
+		if enemies.alive[e] != 0 and _in_arc(enemies.pos[e], reach + enemies.radius[e], dir, half):
+			struck.append(e)
+	var targets := int(sw.get("targets", 0.0))
+	if (targets > 0 and struck.size() > targets) or (float(sw.get("chain", 0.0)) > 0.0 and struck.size() > 1):
+		var at := player_pos
+		struck.sort_custom(func(a: int, b: int) -> bool: return enemies.pos[a].distance_squared_to(at) < enemies.pos[b].distance_squared_to(at))
+		if targets > 0 and struck.size() > targets:
+			struck.resize(targets)
+	# Where the nearest was struck, before a pull moves it (the cable's end, the chain's start).
+	var hit_pos: Vector2 = enemies.pos[struck[0]] if not struck.is_empty() else player_pos + dir * reach
+	for e in struck:
 		var away: Vector2 = enemies.pos[e] - player_pos
 		var big: bool = enemy_defs[enemies.type[e]].get("boss", false)
 		if pull > 0.0 and not big:
@@ -2372,19 +2415,131 @@ func _swing() -> void:
 		for i in eshots.count:
 			if eshots.dead[i] == 0 and _in_arc(eshots.pos[i], reach, dir, half):
 				eshots.dead[i] = 1
-	ev_swings.append([player_pos, dir.angle(), reach, half * 2.0])
 	ev_fired = 1
+	if targets > 0:
+		# v0.15 a whip: a cable out to the one it struck (or to its full reach on a swatted shot).
+		ev_kit.append(["whip", player_pos, hit_pos])
+	else:
+		ev_swings.append([player_pos, dir.angle(), reach, half * 2.0])
+	_whip_chain(sw, struck, dmg, hit_pos)
 	# v0.14 a lunge: after the blow lands, the player steps into it (in steps, never through a desk).
 	var lunge := float(sw.get("lunge", 0.0))
 	if lunge > 0.0:
 		var lsteps := maxi(int(ceil(lunge / 8.0)), 1)
 		for st in lsteps:
 			player_pos = room.resolve_circle(player_pos + dir * (lunge / lsteps), PLAYER_BODY, doors_open)
-	# v0.14 every `wave`-th swing also sends a crescent flying along the aim.
 	_swing_count += 1
+	_swing_extras(sw, dir)
+
+
+## v0.14 every `wave`-th swing also sends a crescent flying along the aim; v0.15 every
+## `shock`-th one a shockwave round the player.
+func _swing_extras(sw: Dictionary, dir: Vector2) -> void:
 	var wave := int(sw.get("wave", 0.0))
 	if wave > 0 and _swing_count % wave == 0:
 		blades.append([player_pos + dir * 10.0, dir, BLADE_LIFE, {}, hit_damage() * float(sw.get("wave_damage", 2.0)), WAVE_RADIUS, WAVE_SPEED])
+	var shock := int(sw.get("shock", 0.0))
+	if shock > 0 and _swing_count % shock == 0:
+		_shockwave(float(sw.get("shock_radius", 90.0)), hit_damage() * float(sw.get("shock_damage", 1.5)))
+
+
+## v0.15 a shockwave round the player (Hank's slam): every colleague whose body it reaches is hit
+## and knocked out (bosses stand), every enemy shot in it swatted.
+func _shockwave(radius: float, dmg: float) -> void:
+	for e in enemies.count:
+		if enemies.alive[e] == 0:
+			continue
+		var away: Vector2 = enemies.pos[e] - player_pos
+		if away.length() > radius + enemies.radius[e]:
+			continue
+		if not enemy_defs[enemies.type[e]].get("boss", false):
+			var unit := away.normalized() if away.length_squared() > 0.01 else Vector2.RIGHT
+			var steps := maxi(int(ceil(SHOCK_KNOCK / 8.0)), 1)
+			for st in steps:
+				enemies.pos[e] = room.resolve_circle(enemies.pos[e] + unit * (SHOCK_KNOCK / steps), enemies.radius[e], false)
+			grid_dirty = true
+		damage_enemy(e, dmg, 0)
+	for i in eshots.count:
+		if eshots.dead[i] == 0 and eshots.pos[i].distance_to(player_pos) <= radius:
+			eshots.dead[i] = 1
+	ev_kit.append(["shock", player_pos, radius])
+
+
+## v0.15 the Desk Hop (Jonathan): the player hops `dash` units along the aim in small steps (a desk
+## or a wall ends the hop), untouchable meanwhile; every colleague whose body the hop passes is
+## hit once and shoved aside. Shots in the swing's arc are swatted first, as by any swing.
+func _desk_hop(sw: Dictionary, dir: Vector2, dmg: float) -> void:
+	var reach := float(sw.get("reach", 60.0))
+	var half := deg_to_rad(float(sw.get("arc", 120.0))) * 0.5
+	if float(sw.get("deflect", 1.0)) > 0.0:
+		for i in eshots.count:
+			if eshots.dead[i] == 0 and _in_arc(eshots.pos[i], reach, dir, half):
+				eshots.dead[i] = 1
+	var from := player_pos
+	var dash := float(sw.get("dash", 0.0))
+	var steps := maxi(int(ceil(dash / 4.0)), 1)
+	var passed: Array[int] = []
+	# Those already touching the body are passed too (a hop into a desk still lands its blow).
+	for e in enemies.count:
+		if enemies.alive[e] != 0 and enemies.pos[e].distance_to(player_pos) <= PLAYER_BODY + enemies.radius[e] + DASH_PAD:
+			passed.append(e)
+	for st in steps:
+		var nxt := room.resolve_circle(player_pos + dir * (dash / steps), PLAYER_BODY, doors_open)
+		if nxt.distance_squared_to(player_pos) < 0.25:
+			break
+		player_pos = nxt
+		for e in enemies.count:
+			if enemies.alive[e] != 0 and not passed.has(e) and enemies.pos[e].distance_to(player_pos) <= PLAYER_BODY + enemies.radius[e] + DASH_PAD:
+				passed.append(e)
+	# Untouchable only for a hop that went somewhere (a hop held into a wall is no shield).
+	# At most half the hop's own cooldown, so no fire rate turns the hops into a lasting shield.
+	if player_pos.distance_to(from) > 4.0:
+		var cd := float(sw.get("rate", 1.0)) / maxf(stats.get_stat("fireRate") * _fire_tempo(), 0.001)
+		player_iframes = maxf(player_iframes, minf(DASH_IFRAMES, cd * 0.5))
+	var knock := float(sw.get("knockback", 0.0))
+	var side := Vector2(-dir.y, dir.x)
+	for e in passed:
+		if knock > 0.0 and not enemy_defs[enemies.type[e]].get("boss", false):
+			# Shoved to the side the colleague already stood on, in steps (never through a desk).
+			var unit := side if side.dot(enemies.pos[e] - player_pos) >= 0.0 else -side
+			var ksteps := maxi(int(ceil(knock / 8.0)), 1)
+			for st in ksteps:
+				enemies.pos[e] = room.resolve_circle(enemies.pos[e] + unit * (knock / ksteps), enemies.radius[e], false)
+			grid_dirty = true
+		damage_enemy(e, dmg, 0)
+	ev_fired = 1
+	ev_kit.append(["dash", from, player_pos])
+
+
+## v0.15 the whip's chain (Vera): from the struck colleague the hit jumps to the nearest other
+## within `chain_range`, `chain` times (at most the recursion depth), each for `chain_damage` x
+## the swing's damage.
+func _whip_chain(sw: Dictionary, struck: Array[int], dmg: float, from: Vector2) -> void:
+	var jumps := mini(int(sw.get("chain", 0.0)), ProjectileManager.MAX_DEPTH)
+	if jumps <= 0 or struck.is_empty():
+		return
+	var span := float(sw.get("chain_range", 80.0))
+	var cd := dmg * float(sw.get("chain_damage", 0.7))
+	var done: Array[int] = []
+	done.assign(struck)
+	# The first jump starts where the struck one stood when the cable hit (before its pull).
+	var at := from
+	for j in jumps:
+		var best := -1
+		var best_d := INF
+		for e in enemies.count:
+			if enemies.alive[e] == 0 or done.has(e):
+				continue
+			var d: float = enemies.pos[e].distance_to(at)
+			if d <= span + enemies.radius[e] and d < best_d:
+				best = e
+				best_d = d
+		if best < 0:
+			return
+		ev_kit.append(["chain", at, enemies.pos[best]])
+		damage_enemy(best, cd, 0)
+		done.append(best)
+		at = enemies.pos[best]
 
 
 ## v0.14 the Super Senior: the meter's goal.

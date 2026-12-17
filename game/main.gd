@@ -275,6 +275,10 @@ func reload_tweaks() -> void:
 
 
 func _new_run(seed_code: String) -> void:
+	_bark_started = false
+	_bark_hp = -1.0
+	_bark_wait = 0.0
+	_bark_boss = false
 	# Items from the command line, also after a restart.
 	var start: Array[ItemDef] = []
 	for id in config.get("items", []):
@@ -1277,9 +1281,13 @@ func _after_step() -> void:
 	if sim.ev_senior > 0:
 		var key := "SENIOR_TIER_%d" % sim.ev_senior
 		_hud.boss_intro(tr(key), tr(key + "_SUB"))
-		var shout := _line("SENIOR_SHOUT_")
+		# v0.15 the character's own shout, else the general one.
+		var shout := _char_line("SENIOR_")
+		if shout.is_empty():
+			shout = _line("SENIOR_SHOUT_")
 		if not shout.is_empty():
 			_hud.free_bubble(GameView.to_screen(sim.player_pos) + Vector2(0, -40), shout)
+	_char_barks()
 	_intercom()
 	_check_challenge()
 	if not sim.floor_mode and sim.doors_open and not _loot_given:
@@ -1631,6 +1639,47 @@ func _kantine_line() -> String:
 
 
 ## A random line of a numbered set (PREFIX0, PREFIX1, ...), from the visual stream.
+## v0.15 a line of the character's own (theme.json character `lines` + kind, e.g. START_), or "".
+func _char_line(kind: String) -> String:
+	var prefix := str(current_character().get("lines", ""))
+	return _line(prefix + kind) if not prefix.is_empty() else ""
+
+
+## v0.15 (Mark's design sheets: names and personalities): the character speaks over their head:
+## a line as the run starts, now and then when hit (at most one in BARK_HURT_GAP s, one hit in
+## three), and as a boss fight opens. The visual stream picks, so the run's draws stay the same.
+const BARK_HURT_GAP := 14.0
+var _bark_started := false
+var _bark_hp := -1.0
+var _bark_wait := 0.0
+var _bark_boss := false
+
+
+func _char_barks() -> void:
+	if config.get("bot", false) or not _started or sim.player_dead:
+		_bark_hp = sim.player_hp
+		return
+	_bark_wait = maxf(_bark_wait - CoreSim.DT, 0.0)
+	var line := ""
+	if not _bark_started:
+		if sim.tick > 40:
+			_bark_started = true
+			line = _char_line("START_")
+	elif _bark_hp >= 0.0 and sim.player_hp < _bark_hp and _bark_wait <= 0.0 and sim.rng.visual.randi_range(0, 2) == 0:
+		_bark_wait = BARK_HURT_GAP
+		line = _char_line("HURT_")
+	var r := sim.floor.room(sim.room_id) if sim.floor_mode else null
+	var boss := r != null and r.kind == "boss" and not r.cleared
+	if boss and not _bark_boss and sim.tick > 40:
+		_bark_boss = true
+		line = _char_line("BOSS_")
+	elif not boss:
+		_bark_boss = false
+	_bark_hp = sim.player_hp
+	if not line.is_empty():
+		_hud.free_bubble(GameView.to_screen(sim.player_pos) + Vector2(0, -40), line)
+
+
 func _line(prefix: String) -> String:
 	var n := pack.count_keys(prefix)
 	return tr("%s%d" % [prefix, sim.rng.visual.randi_range(0, n - 1)]) if n > 0 else ""
@@ -1824,10 +1873,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_hud.toast(tr("UI_MUSIC_OFF") if _hud.music_muted or _hud.music_volume <= 0 else tr("UI_MUSIC_VOLUME") % (_hud.music_volume * 10))
 		return
 	if not _started and not config.get("bot", false):
-		if event is InputEventKey and event.pressed and event.keycode in [KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3]:
+		var pick_keys := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_KP_4]
+		if event is InputEventKey and event.pressed and event.keycode in pick_keys:
 			# A held key repeats (echo): it never starts the run either.
 			if not event.echo:
-				pick_character([KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3].find(event.keycode) % 3)
+				pick_character(pick_keys.find(event.keycode) % 4)
 			return
 		if (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed:
 			var k: int = _hud.character_at(event.position)

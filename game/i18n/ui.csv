@@ -120,7 +120,7 @@ UI_SFX,SOUND EFFECTS,GELUIDSEFFECTEN
 UI_SFX_OFF,OFF (6),UIT (6)
 UI_OPTIONS_KEYS_SFX,6: EFFECTS ON/OFF   9/0: EFFECTS VOLUME,6: EFFECTEN AAN/UIT   9/0: EFFECTEN VOLUME
 UI_CHARACTER,Character,Personage
-UI_CHARACTER_KEYS,"1 / 2 / 3: choose, any other key: start","1 / 2 / 3: kiezen, andere toets: starten"
+UI_CHARACTER_KEYS,"1 / 2 / 3 / 4: choose, any other key: start","1 / 2 / 3 / 4: kiezen, andere toets: starten"
 UI_CHARACTER_TOUCH,"TAP A NAME: choose, tap elsewhere: start","TIK OP EEN NAAM: kiezen, ernaast: starten"
 UI_SHIFT_OVER,Shift over,Dienst zit erop
 UI_SHIFT_OVERTIME,E / SPACE: work overtime,E / SPATIE: overwerken
