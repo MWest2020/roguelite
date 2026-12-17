@@ -45,7 +45,8 @@ static var ai_cover := true
 static var ai_surround := true
 static var ai_squad := true
 static var ai_weave := true
-static var ai_fall_back := true
+## Off by default: measured, it made the transformed player safer (docs/reference/tuning.md v0.14).
+static var ai_fall_back := false
 
 
 static func reset() -> void:
@@ -72,7 +73,7 @@ static func reset() -> void:
 	ai_surround = true
 	ai_squad = true
 	ai_weave = true
-	ai_fall_back = true
+	ai_fall_back = false
 
 
 ## The factor of floor `index` (0-based, as CoreSim.floor_index) in `table`, 1.0 when not listed.

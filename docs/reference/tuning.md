@@ -603,7 +603,7 @@ in `enemies.json`, a switch or factor for each in `balance.cfg` `[ai]`; tests:
 | Off the firing lines | you shoot in eight directions: a ranged colleague at its distance steps off the nearest line and stands between two, one walking in veers off the line you shoot along | `weave`; `[ai] weave` |
 | Surround | the colleagues walking at you share the circle round you, each walking round to its own side (a pincer, never a queue); flankers take their slot's side | `surround`; `[ai] surround` |
 | Coordinated attacks | when a colleague starts a told shot or dash, two squad mates on other sides of you (at least 40 degrees away) with one due within 2.5 s start theirs 0.18 and 0.36 s later: crossfire; from floor 2 | `squad`; `[ai] squad` |
-| Falling back | while you are Super Senior, ordinary colleagues keep 190 units away (ranged ones still shoot) | every type with an `ai` block; `[ai] fall_back` |
+| Falling back (off) | while you are Super Senior, ordinary colleagues keep 190 units away (ranged ones still shoot); measured, it made the transformation safer, so it is off by default | every type with an `ai` block; `[ai] fall_back` |
 | New moves | De Postbode's express delivery (three parcels in a row where you are heading, floor 3+), De Moderator's locked thread (a wall with one gap, floor 5+), De Jurist's fine print (a ring closing round you with one way out, floor 6+), De Programmeur's infinite loop (a slow spiral, floor 7+) | `enemies.json` attacks |
 
 Lead and dodge are softer on the first floors (x0.5 on floor 1, x0.8 on floor 2:
@@ -616,57 +616,64 @@ and the content (#85) merged. The bot now presses the Super Senior button when t
 
 | Floor | v0.13: survive | v0.13: alive after | **v0.14: survive** | **v0.14: alive after** | v0.13: ½-hearts per room | **v0.14** | v0.13: ½-hearts per boss | **v0.14** | **v0.14: clear time** |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | 96 % | 96 % | **96 %** | **96 %** | 0.43 | **0.62** | 1.39 | **1.39** | **6.4 s** |
-| 2 | 83 % | 79 % | **80 %** | **77 %** | 0.96 | **1.00** | 0.55 | **0.81** | **7.7 s** |
-| 3 | 79 % | 62 % | **76 %** | **58 %** | 1.04 | **0.62** | 1.20 | **0.62** | **8.6 s** |
-| 4 | 87 % | 54 % | **93 %** | **54 %** | 0.58 | **0.44** | 1.04 | **2.02** | **9.8 s** |
-| 5 | 81 % | 44 % | **85 %** | **46 %** | 0.73 | **0.50** | 0.43 | **0.48** | **10.3 s** |
-| 6 | 76 % | 33 % | **77 %** | **35 %** | 0.54 | **0.66** | 2.00 | **0.53** | **10.1 s** |
-| 7 | 75 % | 25 % | **71 %** | **25 %** | 0.83 | **0.66** | 1.33 | **0.94** | **11.3 s** |
-| 8 | 92 % | 23 % | **50 %** | **12 %** | 0.15 | **0.28** | 0.18 | **1.88** | **7.6 s** |
-| 9 | 100 % | 23 % | **83 %** | **10 %** | 0.51 | **0.78** | 0.27 | **0.00** | **14.5 s** |
-| 10 | 100 % | 23 % | **100 %** | **10 %** | 0.33 | **0.20** | 0.27 | **0.30** | **10.7 s** |
-| 11 | 100 % | 23 % | **100 %** | **10 %** | 0.31 | **1.26** | 0.27 | **0.30** | **17.6 s** |
-| 12 | 91 % | 21 % | **60 %** | **6 %** | 0.55 | **1.18** | 4.65 | **8.50** | **13.1 s** |
-| 13 | 80 % | 17 % | **67 %** | **4 %** | 0.72 | **0.43** | 2.25 | **6.75** | **3.7 s** |
-| 14 | 100 % | 17 % | **100 %** | **4 %** | 0.60 | **0.75** | 8.44 | **9.75** | **5.2 s** |
+| 1 | 96 % | 96 % | **94 %** | **94 %** | 0.43 | **0.61** | 1.39 | **1.47** | **6.3 s** |
+| 2 | 83 % | 79 % | **73 %** | **69 %** | 0.96 | **1.29** | 0.55 | **0.86** | **7.9 s** |
+| 3 | 79 % | 62 % | **64 %** | **44 %** | 1.04 | **0.94** | 1.20 | **0.48** | **10.1 s** |
+| 4 | 87 % | 54 % | **86 %** | **38 %** | 0.58 | **0.52** | 1.04 | **0.67** | **9.0 s** |
+| 5 | 81 % | 44 % | **78 %** | **29 %** | 0.73 | **0.61** | 0.43 | **1.57** | **11.9 s** |
+| 6 | 76 % | 33 % | **64 %** | **19 %** | 0.54 | **0.83** | 2.00 | **0.56** | **11.7 s** |
+| 7 | 75 % | 25 % | **89 %** | **17 %** | 0.83 | **0.64** | 1.33 | **0.62** | **13.8 s** |
+| 8 | 92 % | 23 % | **88 %** | **15 %** | 0.15 | **0.47** | 0.18 | **0.71** | **10.0 s** |
+| 9 | 100 % | 23 % | **100 %** | **15 %** | 0.51 | **0.48** | 0.27 | **0.00** | **12.2 s** |
+| 10 | 100 % | 23 % | **86 %** | **12 %** | 0.33 | **0.50** | 0.27 | **0.75** | **12.7 s** |
+| 11 | 100 % | 23 % | **100 %** | **12 %** | 0.31 | **0.71** | 0.27 | **1.00** | **14.2 s** |
+| 12 | 91 % | 21 % | **83 %** | **10 %** | 0.55 | **0.68** | 4.65 | **0.90** | **12.7 s** |
+| 13 | 80 % | 17 % | **80 %** | **8 %** | 0.72 | **0.00** | 2.25 | **2.62** | **9.7 s** |
+| 14 | 100 % | 17 % | **75 %** | **6 %** | 0.60 | **0.15** | 8.44 | **0.00** | **9.8 s** |
 
 | Measure | v0.13 | **v0.14** |
 |---|---|---|
-| Alive after floor 8 | 23 % | **12 %** |
-| Whole run (14 floors) finished | 8 of 48 | **2 of 48** |
-| Deaths: normal / champion / boss rooms | 19 / 4 / 17 | **21 / 11 / 14** |
-| Minutes for the bot (median run) | 7.1 | **7.4** |
+| Alive after floor 8 | 23 % | **15 %** |
+| Whole run (14 floors) finished | 8 of 48 | **3 of 48** |
+| Deaths: normal / champion / boss rooms | 19 / 4 / 17 | **21 / 9 / 15** |
+| Minutes for the bot (median run) | 7.1 | **4.0** |
 
-The passes (alive after floor 8, same seeds):
+The passes (alive after floor 8, same 48 seeds; the numbers move about 7 points from noise alone):
 
 | Pass | Alive after floor 8 |
 |---|---|
 | v0.13 | 23 % |
-| the AI alone, before the content merge (lead, dodge, cover, surround, squads; then weave, stronger lead and squads) | 21 %, 17 % (9 floors), 23 % |
+| the AI alone, before the content merge: lead, dodge, cover, surround, squads / + weave, stronger lead and squads (9 floors) / + bracketing | 21 % / 17 % / 23 % |
 | main after #85 (melee for everyone, the Super Senior, new weapons), no AI | 35 % |
-| + the AI and agy's review fixes, falling back | 42 % |
+| + the AI, agy's first review fixed, falling back | 42 % |
 | + squads of two from floor 2, more dodging, bracketing from floor 2 | 48 % |
-| + `[floor_damage]` floor 2 x1.5, floors 3-5 x2.0, 6-8 x2.5 (the Super Senior bar at 20) | 27 % |
-| + **as merged**: `[floor_damage]` floor 2 x1.25, floors 3-5 x1.75, 6-8 x2.25, and the Super Senior bar takes 30 colleagues (`levels.json` `senior.need`, 20 in #85) | **12 %** |
+| + `[floor_damage]` floor 2 x1.25, floors 3-5 x1.75, 6-8 x2.25; the Super Senior bar 30 | 12 % |
+| + agy's second review fixed (step checks, falling back holds its band) | 33 % |
+| falling back off | 25 % |
+| + `[floor_damage]` floor 2 x1.5, floors 3-5 x2.0, 6-8 x2.5 | 23 % |
+| + the Super Senior bar 40 | 19 % |
+| + **as merged**: `[floor_hp]` floors 3-8 +0.25 | **15 %** |
 
 Reading: against this bot the smart behaviours are not what makes the difference. The bot sidesteps
 every shot that comes within 30 units, perpendicular to it, whether it was aimed at it or ahead of
-it, so a led shot costs it no more than a plain one; a colleague that hides, weaves or falls back
-also shoots less at it. A god-mode comparison (`--god`: no deaths, hits per room; 16 seeds, floors
-1-6, before the content merge) put the AI's rooms within the noise of v0.13's (0.96 against 0.94
-hits per room), with cover lowering the hits and squads, weaving and surround raising them a
-little. What the bot shows is the content's power: melee for everyone and the Super Senior halved
-the half-hearts it loses per room (main after #85: 35 % alive after floor 8). The difficulty step
-therefore comes from two numbers on top of the AI: the hits on floors 2-8 a quarter of a heart
-harder, and the Super Senior every 30 freed colleagues instead of 20. Floor 1 stays as it was
-(96 %); the wall moves to floors 2-3 and floor 8 (C.T.H.U.L.H.U. at x2.25). A human does not
-sidestep like the bot: the leading, bracketed and crossed shots, the colleagues that step off your
-firing lines, take cover and come from several sides are what Mark's playtest should feel, so read
-these numbers as a floor for a careful human, as before.
+it, so a led shot costs it no more than a plain one, and a colleague that hides or weaves also
+shoots at it less. A god-mode comparison (`--god`: no deaths, hits per room; 16 seeds, floors 1-6,
+before the content merge) put the AI's rooms within the noise of v0.13's (0.96 against 0.94 hits
+per room), with cover lowering the hits and squads, weaving and surround raising them a little.
+What the bot does show is the content's power: melee for everyone and the Super Senior halved the
+half-hearts it loses per room (main after #85: 35 % alive after floor 8). So the difficulty step
+comes from three numbers on top of the AI: hits on floors 2-8 half a heart harder than in v0.13
+(`[floor_damage]` floor 2 x1.5, floors 3-5 x2.0, floors 6-8 x2.5), a quarter more hit points on
+floors 3-8 (`[floor_hp]` +0.25), and the Super Senior every 40 freed colleagues instead of 20
+(`levels.json` `senior.need`). Falling back stays in the code but off: it made the transformation
+safer. Floor 1 stays (94 %); the wall is now floors 2-3 (73 % and 64 % survive, v0.13: 83 % and
+79 %), which is why the median bot run is shorter (4.0 minutes). A human does not sidestep like
+the bot: the leading, bracketed and crossed shots and the colleagues that step off the firing
+lines, take cover and come from several sides are what Mark's playtest should feel, so read these
+numbers as a floor for a careful human, as before.
 
 Levers: per type the `ai` block (`lead`, `dodge`, `cover`, `weave`, `surround`, `squad`,
 `bracket`), `balance.cfg` `[ai]` (factors on lead and dodge, the five behaviours on or off),
 `CoreSim.AI_RAMP` (the first floors), `SQUAD_PULL`, `SQUAD_CD`, `DODGE_CD`, `BRACKET`,
-`COVER_PEEK`, `FALL_BACK`; as before `balance.cfg` `[floor_damage]`, and `levels.json`
-`senior.need` (how often the Super Senior comes).
+`COVER_PEEK`; the steepest: `balance.cfg` `[floor_damage]` (floors 2-3 first), `[floor_hp]`, and
+`levels.json` `senior.need` (how often the Super Senior comes).

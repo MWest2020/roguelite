@@ -398,6 +398,7 @@ func test_lead_when_the_player_is_as_fast_as_the_shot() -> void:
 
 
 func test_colleagues_fall_back_from_a_transformed_player() -> void:
+	Tuning.ai_fall_back = true
 	var s := _sim([_def({"surround": true}, "chase", [], 70.0)])
 	_bare(s)
 	var e := s._add_enemy(0, F.at(120, 0))
@@ -413,6 +414,7 @@ func test_colleagues_fall_back_from_a_transformed_player() -> void:
 	for t in 60:
 		plain.step(Vector2.ZERO, -1)
 	check(plain.enemies.pos[e2].distance_to(plain.player_pos) < 60.0, "untransformed, it comes in")
+	Tuning.reset()
 
 
 
@@ -423,6 +425,7 @@ func _transformed(s: CoreSim) -> void:
 
 
 func test_falling_back_slides_along_a_wall_and_holds_its_distance() -> void:
+	Tuning.ai_fall_back = true
 	var s := _sim([_def({"surround": true}, "chase", [], 70.0)])
 	_bare(s)
 	var right := float(RoomLayout.INNER.end.x) - 12.0

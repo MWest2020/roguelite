@@ -45,7 +45,7 @@ const KNOBS := [
 	["ai", "surround", true, null, null],
 	["ai", "squad", true, null, null],
 	["ai", "weave", true, null, null],
-	["ai", "fall_back", true, null, null],
+	["ai", "fall_back", false, null, null],
 	["humour", "hr_card", false, null, null],
 	["debug", "god_mode", false, null, null],
 	["debug", "one_hit_kills", false, null, null],

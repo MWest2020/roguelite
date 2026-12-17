@@ -111,8 +111,9 @@ Design: `docs/explanation/v0.14-plan.md` (the art: `v0.14-art.md`; the enemies a
 - **Smarter colleagues** (no more of them than before): they aim where you are heading, hop aside
   from a shot about to hit, hide behind furniture and step out to shoot, stay off your eight
   firing lines, come at you from several sides, fire two at once from different sides, and from
-  floor 2 a single shot can come as a pair either side of you (stand still and both pass). While
-  you are Super Senior they keep out of your reach. The Super Senior bar takes 30 colleagues.
+  floor 2 a single shot can come as a pair either side of you (stand still and both pass). Harder:
+  hits on floors 2-8 and the colleagues there a little tougher, and the Super Senior bar takes 40
+  colleagues (`docs/reference/tuning.md`, v0.14).
 
 ## New in v0.13 (what to try)
 
