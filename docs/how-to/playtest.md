@@ -102,8 +102,9 @@ Design: the v0.15 design preview (PR #87, `docs/design/v0.15/`; Mark did not ans
     hurts every one he passes, untouchable for the hop (a desk stops it). Plus a random active item.
   - Hank: the five-kilo keyboard as an **overhead slam** all round him (short reach), every third
     slam a shockwave that hurts and pushes back everything close and swats shots.
-  - Vera: the **Patch Cable**: a long thin whip that pulls the nearest colleague in front of her
-    to her, and the hit jumps on to the next colleague near it. One heart less, longer shots.
+  - Vera: the **Patch Cable**: a long thin whip that strikes the nearest colleague in front of
+    her, pulls it part of the way in, swats shots in its line, and the hit jumps on to the next
+    colleague and the one after. Half a heart less, longer shots.
 - **Mike's headset** is a slim one-ear headset now (no big white cushions).
 
 ## New in v0.14 (what to try)
