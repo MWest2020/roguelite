@@ -44,10 +44,18 @@ func _tex(key: String) -> Texture2D:
 
 
 ## Draws `key` with its bottom centre at `foot` (screen pixels).
+## v0.14 (Mark, 17 Dec 2026: "Watercoolers: facts or jokes"): where the water coolers stand in
+## this room (their feet, game pixels), filled while the room is drawn; main.gd lets the player
+## read one with the action button.
+var coolers: Array[Vector2] = []
+
+
 func _put(key: String, foot: Vector2, flip := false) -> void:
 	var t := _tex(key)
 	if t == null:
 		return
+	if key == "cooler" and not front:
+		coolers.append(foot)
 	var s := t.get_size()
 	var at := (foot - Vector2(s.x / 2.0, s.y)).floor()
 	if flip:
@@ -85,6 +93,8 @@ func _draw() -> void:
 		return
 	var room := sim.room
 	var mid := RoomLayout.INNER.get_center().y
+	if not front:
+		coolers.clear()
 	if front:
 		for o in _wall_obstacles(room):
 			if o.get_center().y > mid:

@@ -39,7 +39,7 @@ const KNOBS := [
 	["rooms", "wave_size", 12, 1, 40],
 	["items", "stack_free", 3, 0, 40],
 	["items", "stack_damp", 0.92, 0.1, 1.0],
-	["humour", "hr_card", true, null, null],
+	["humour", "hr_card", false, null, null],
 	["debug", "god_mode", false, null, null],
 	["debug", "one_hit_kills", false, null, null],
 	["debug", "show_hitboxes", false, null, null],

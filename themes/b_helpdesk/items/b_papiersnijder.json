@@ -1,0 +1,36 @@
+{
+  "id": "b_papiersnijder",
+  "theme": "B",
+  "name": "ITEM_B_PAPIERSNIJDER_NAME",
+  "flavor": "ITEM_B_PAPIERSNIJDER_FLAVOR",
+  "type": "passive",
+  "quality": 3,
+  "pools": [
+    "treasure",
+    "shop",
+    "boss"
+  ],
+  "tags": [
+    "melee",
+    "heavy"
+  ],
+  "stats": {
+    "damage": {
+      "mult": 1.05
+    }
+  },
+  "swing": {
+    "reach": 82,
+    "arc": 170,
+    "damage": 3.0,
+    "knockback": 46,
+    "deflect": 1,
+    "rate": 1.4,
+    "wave": 2,
+    "wave_damage": 2.5
+  },
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-papiersnijder.png"
+  }
+}

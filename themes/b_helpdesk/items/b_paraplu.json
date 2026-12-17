@@ -1,0 +1,34 @@
+{
+  "id": "b_paraplu",
+  "theme": "B",
+  "name": "ITEM_B_PARAPLU_NAME",
+  "flavor": "ITEM_B_PARAPLU_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "melee"
+  ],
+  "stats": {
+    "shield": {
+      "flat": 1
+    }
+  },
+  "swing": {
+    "reach": 86,
+    "arc": 70,
+    "damage": 2.0,
+    "knockback": 30,
+    "deflect": 1,
+    "rate": 0.9,
+    "lunge": 30
+  },
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-paraplu.png"
+  }
+}

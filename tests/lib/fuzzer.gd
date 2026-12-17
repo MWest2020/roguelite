@@ -136,7 +136,7 @@ func run_case(r: int, recheck: bool = true, deep: bool = false) -> Dictionary:
 	for t in ticks:
 		bot.decide(sim)
 		var t0 := Time.get_ticks_usec()
-		sim.step(bot.move, bot.aim)
+		sim.step(bot.move, bot.aim, false, false, bot.power)
 		var ms := (Time.get_ticks_usec() - t0) / 1000.0
 		if deep and sim.ev_floor:
 			if ms > FLOOR_GEN_BUDGET_MS * frame_budget_ms / 33.0:

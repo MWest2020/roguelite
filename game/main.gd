@@ -943,6 +943,12 @@ func _build_nodes() -> void:
 		_player.add_child(w)
 		_wear_sprites.append(w)
 	_align_wear()
+	# v0.14 the Super Senior's look (wear/senior-<tier>.png), over every wearable.
+	_senior_sprite = Sprite2D.new()
+	_senior_sprite.hframes = _player.hframes
+	_senior_sprite.centered = false
+	_senior_sprite.visible = false
+	_player.add_child(_senior_sprite)
 	# Light pools and vignette over the room, the player shots and the characters, under effects,
 	# enemy shots, the HUD and the hitbox.
 	_light = preload("res://game/light_view.gd").new()
@@ -1156,15 +1162,26 @@ func _physics_process(_delta: float) -> void:
 		aim = r[1]
 	var use := false
 	var card := false
-	if not config.get("bot", false):
+	var power := false
+	if config.get("bot", false):
+		power = bot.power
+	else:
 		# The touch USE and CARD buttons hand out one press each: held for this one tick (the sim
 		# acts on the press).
 		var touch_use: bool = _touch.take_action()
 		var touch_card: bool = _touch.take_card()
 		use = Input.is_action_pressed("use") or touch_use
 		card = Input.is_action_pressed("card") or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or touch_card
+		power = Input.is_action_pressed("power") or _touch.take_power()
+		# v0.14 a water cooler in reach and nothing else to use: a fact or a joke.
+		if use and not _use_was and _cooler_near() and sim.interactable_near() == null and _objects.chest_near() == null \
+				and not _objects.terminal_near() and _objects.note_near() == null:
+			_hud.say(tr("COOLER_NAME"), _line("COOLER_"))
+		_use_was = use
+	_hud.cooler_near = sim.floor_mode and _cooler_near()
+	_touch.power_ready = sim.senior_ready()
 	var t0 := Time.get_ticks_usec()
-	sim.step(move, aim, use, card)
+	sim.step(move, aim, use, card, power)
 	tick_ms = lerpf(tick_ms, (Time.get_ticks_usec() - t0) / 1000.0, 0.1)
 	ticks += 1
 	if _sfx != null:
@@ -1184,6 +1201,27 @@ func _physics_process(_delta: float) -> void:
 		_stress(int(config["stress"]))
 	if config.has("screenshot") and ticks == int(config.get("frames", 300)):
 		_capture.call_deferred(config["screenshot"])
+
+
+## v0.14 true when a water cooler stands within reach of the player (game view only).
+var _use_was := false
+func _cooler_near() -> bool:
+	if _room_view == null or not sim.doors_open:
+		return false
+	for f in _room_view.coolers:
+		if GameView.to_world(f).distance_to(sim.player_pos) <= CoreSim.USE_REACH + 20.0:
+			return true
+	return false
+
+
+## v0.14 the frame of pose `pose` for enemy type `t` (<sprite base>-<pose>.png), or null.
+var _pose_textures := {}
+func _pose_texture(t: int, pose: String) -> Texture2D:
+	var key := "%d:%s" % [t, pose]
+	if not _pose_textures.has(key):
+		var rel := str(pack.enemy_defs()[t].get("sprite", "")).replace(".png", "-%s.png" % pose)
+		_pose_textures[key] = pack.texture(rel) if not rel.is_empty() and ResourceLoader.exists(pack.dir + rel) else null
+	return _pose_textures[key]
 
 
 ## One drawing layer of enemy shots (a sprite and how it turns: fixed, velocity, velocity4).
@@ -1215,6 +1253,13 @@ func _intercom() -> void:
 
 
 func _after_step() -> void:
+	# v0.14 the Super Senior: the tier's name in the ticker and a shout over the player.
+	if sim.ev_senior > 0:
+		var key := "SENIOR_TIER_%d" % sim.ev_senior
+		_hud.boss_intro(tr(key), tr(key + "_SUB"))
+		var shout := _line("SENIOR_SHOUT_")
+		if not shout.is_empty():
+			_hud.free_bubble(GameView.to_screen(sim.player_pos) + Vector2(0, -40), shout)
 	_intercom()
 	_check_challenge()
 	if not sim.floor_mode and sim.doors_open and not _loot_given:
@@ -1320,23 +1365,18 @@ func _floor_events() -> void:
 		elif r != null and r.kind == "normal" and r.elite >= 0 and not r.cleared:
 			var g: Dictionary = sim.band["elite"]["groups"][r.elite]
 			_hud.boss_intro(tr(str(g.get("name", "")) + "_NAME"), tr(str(g.get("name", "")) + "_SUB"))
+		# v0.14 (Mark, 17 Dec 2026: "No room banners. Only show messages like the all-hands
+		# meeting or the manager one when 3 happen at the same time"): an ordinary room no longer
+		# says its name, HR's memo card no longer drops over the door (balance.cfg humour hr_card,
+		# off by default), the canteen and the review room no longer put up a title card; the
+		# champion groups above, a boss and a room event keep a small, brief ticker.
 		elif r != null and r.kind == "normal" and not r.cleared and sim.ev_event.is_empty() and _hr_card_due():
 			# v0.9 (#69): HR's two-beat jokes as a card: the setup, then the punch.
 			var k := sim.rng.visual.randi_range(0, pack.count_keys("HRCARD_SETUP_") - 1)
 			_hud.hr_card(tr("HRCARD_SETUP_%d" % k), tr("HRCARD_PUNCH_%d" % k))
-		elif r != null and r.kind == "normal" and not r.cleared and sim.ev_event.is_empty():
-			# v0.7 per-floor identity: an ordinary room gets a name of its floor (ROOM_<BAND>_n).
-			var title := _line("ROOM_%s_" % str(sim.band.get("id", "")).to_upper())
-			if not title.is_empty():
-				_hud.toast(title)
-		elif r != null and r.kind == "treasure" and not r.offer.is_empty() and sim.pickups.size() > 0:
-			_hud.toast(tr("UI_PICK_ONE"))
 		elif r != null and r.kind == "canteen":
-			_hud.boss_intro(tr("ROOM_CANTEEN_NAME"), tr("ROOM_CANTEEN_SUB"))
 			# v0.10: every visit the host tells a joke she has not told this run.
 			_hud.say(tr("NPC_KANTINE_NAME"), _kantine_line())
-		elif r != null and r.kind == "review" and sim.pickups.any(func(p): return p.kind == "envelope" and not p.opened):
-			_hud.boss_intro(tr("ROOM_REVIEW_NAME"), tr("ROOM_REVIEW_SUB"))
 	for ev in sim.ev_defeated:
 		var def: Dictionary = pack.enemy_defs()[ev[1]]
 		# v0.5 feel: a short shake for a freed champion or boss (never for ordinary ones).
@@ -2228,6 +2268,16 @@ func _render(stepped := true) -> void:
 		# v0.12 (Mark, 15 Dec 2026: "we don't want red hints"): no red blink; the colleague acts
 		# its move out with its body (game/enemy_pose.gd), so the player learns the poses.
 		var pose := EnemyPose.of(sim, k)
+		# v0.14 a pose with a drawn frame (Karen's hand in the air): that one frame, when the theme
+		# has it (<sprite base>-<pose>.png), for the length of the windup.
+		if not str(pose["frame"]).is_empty():
+			var ptex := _pose_texture(t, str(pose["frame"]))
+			if ptex != null:
+				if s.texture != ptex:
+					s.texture = ptex
+					s.hframes = 1
+					s.offset = Vector2(-ptex.get_width() / 2.0, -ptex.get_height()).floor()
+				s.frame = 0
 		s.position += pose["off"]
 		s.scale = pose["scale"]
 		s.rotation = pose["rot"]
@@ -2318,6 +2368,7 @@ func _render(stepped := true) -> void:
 			_player.flip_h = ax < 0.0
 	_player.frame = 0 if _player_walk == 0.0 else (int(_player_walk) / WALK_TICKS + 1) % _player.hframes
 	_update_wear()
+	_update_senior_look()
 	_player.visible = sim.player_iframes <= 0.0 or int(sim.player_iframes * 20.0) % 2 == 0
 	if stepped:
 		_fx.ingest()
@@ -2385,6 +2436,34 @@ func _update_wear() -> void:
 			w.frame = _player.frame
 			w.flip_h = _player.flip_h
 	_wear_key = keys
+
+
+## v0.14 the Super Senior on the player: the tier's overlay (hair up like static, the tie afloat)
+## and a glow in the tier's colour that pulses (theme.json `senior_looks`: per tier [overlay,
+## colour]); the overlay shows only when the theme has it.
+var _senior_sprite: Sprite2D
+func _update_senior_look() -> void:
+	if _senior_sprite == null:
+		return
+	var tier := sim.senior_tier if sim != null else 0
+	_senior_sprite.visible = false
+	_player.self_modulate = Color.WHITE
+	if tier <= 0:
+		return
+	var looks: Array = pack.meta.get("senior_looks", [])
+	var look: Array = looks[tier - 1] if tier <= looks.size() else []
+	var rel := str(look[0]) if look.size() > 0 else "wear/senior-%d.png" % tier
+	if ResourceLoader.exists(pack.dir + rel):
+		var tex := pack.texture(rel)
+		if _senior_sprite.texture != tex:
+			_senior_sprite.texture = tex
+			_senior_sprite.offset = Vector2(-tex.get_width() / _senior_sprite.hframes / 2.0, -tex.get_height()).floor()
+		_senior_sprite.visible = true
+		_senior_sprite.frame = _player.frame % _senior_sprite.hframes
+		_senior_sprite.flip_h = _player.flip_h
+	var col := Color(str(look[1])) if look.size() > 1 else Color(1.0, 0.75, 0.2)
+	var pulse := 0.5 + 0.5 * sin(sim.tick * 0.35)
+	_player.self_modulate = Color.WHITE.lerp(col, 0.18 + 0.12 * pulse) * 1.15
 
 
 ## Readability check only: N bad tickets in a ring around the player, drifting outward. A local,
@@ -2507,6 +2586,20 @@ static func _setup_input() -> void:
 		x.device = -1
 		x.button_index = JOY_BUTTON_X
 		InputMap.action_add_event("card", x)
+	# v0.14 the power button (the Super Senior): F, the middle mouse button or the pad's right
+	# bumper.
+	if not InputMap.has_action("power"):
+		InputMap.add_action("power")
+		var f := InputEventKey.new()
+		f.physical_keycode = KEY_F
+		InputMap.action_add_event("power", f)
+		var rb := InputEventJoypadButton.new()
+		rb.device = -1
+		rb.button_index = JOY_BUTTON_RIGHT_SHOULDER
+		InputMap.action_add_event("power", rb)
+		var mm := InputEventMouseButton.new()
+		mm.button_index = MOUSE_BUTTON_MIDDLE
+		InputMap.action_add_event("power", mm)
 	# v0.2: the action button (read a terminal, open a chest): E, Space or the pad's A.
 	if not InputMap.has_action("use"):
 		InputMap.add_action("use")

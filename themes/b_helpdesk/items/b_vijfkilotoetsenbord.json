@@ -57,6 +57,8 @@
     "damage": 2.0,
     "knockback": 40,
     "deflect": 1,
-    "rate": 1.2
+    "rate": 1.2,
+    "wave": 3,
+    "wave_damage": 2.0
   }
 }

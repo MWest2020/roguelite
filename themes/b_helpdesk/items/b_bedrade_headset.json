@@ -1,0 +1,23 @@
+{
+  "id": "b_bedrade_headset",
+  "theme": "B",
+  "name": "ITEM_B_BEDRADE_HEADSET_NAME",
+  "flavor": "ITEM_B_BEDRADE_HEADSET_FLAVOR",
+  "type": "passive",
+  "quality": 1,
+  "pools": [
+    "start"
+  ],
+  "tags": [
+    "melee"
+  ],
+  "swing": {
+    "reach": 66,
+    "arc": 110,
+    "damage": 1.6,
+    "knockback": 24,
+    "deflect": 1,
+    "rate": 1.0
+  },
+  "unlock": "default"
+}

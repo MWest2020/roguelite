@@ -37,7 +37,9 @@
     "hold": 0.9,
     "pull": 0.7,
     "damage": 1.5,
-    "auto": 2.5
+    "auto": 2.5,
+    "strike": 0.9,
+    "strike_damage": 1.0
   },
   "unlock": "default",
   "visual": {

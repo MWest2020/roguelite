@@ -1,0 +1,24 @@
+{
+  "id": "b_lokaal_model",
+  "theme": "B",
+  "name": "ITEM_B_LOKAAL_MODEL_NAME",
+  "flavor": "ITEM_B_LOKAAL_MODEL_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "shop",
+    "secret"
+  ],
+  "tags": [
+    "utility"
+  ],
+  "bill": {
+    "rate": 0.6,
+    "boss": 0.5
+  },
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-lokaal-model.png"
+  }
+}

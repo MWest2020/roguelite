@@ -382,6 +382,8 @@ var ev_moves: Array = []
 ## ([type, position, kind]: an enemy started a windup, the game plays its type's tell sound), the
 ## player's shots a raised shield stopped ([position]) and the enemies a player shot hit
 ## ([type, position], at most HIT_EVENTS a tick: the game plays the type's hit sound).
+## v0.14: [type, position, tell kind, enemy id, attack index (-1 for a phase change)], so the
+## game can put a line in the attacker's mouth (BARK_<ID>_ATTACK_n, BARK_<ID>_<ATTACK>_n).
 var ev_tells: Array = []
 ## v0.12 the tentacle arm's lash this tick: [from, to, what ("enemy", "pickup", "miss"), enemy id].
 var ev_lash: Array = []
@@ -411,8 +413,35 @@ var _blade_cd := 0.0
 const BLADE_GAP := 0.3
 const BLADE_LIFE := 1.1
 const BLADE_SPEED := 300.0
+## v0.14 a swing's crescent: its radius and speed (its damage comes with it).
+const WAVE_RADIUS := 34.0
+const WAVE_SPEED := 340.0
 ## This tick's swings: [from, angle (radians), reach, arc (radians)].
 var ev_swings: Array = []
+## v0.14 the Super Senior (Mark, 17 Dec 2026: "WHERE ARE MY MELEE and ANIME attacks? We need a
+## [release]-style power-up and a super senior (and super senior 2, 3, super senior god, super
+## senior god super)"): freed colleagues fill a meter (a colleague 1, a boss `boss_points`, up to
+## `need`); the power button with the meter full transforms the player for the tier's `time` s.
+## Each transformation of a run reaches the next tier. Numbers in the levels config's `senior`
+## (themes: levels.json), the Core never reads a name. See _transform and _update_senior.
+var senior_cfg := {}
+var senior_meter := 0.0
+## The active tier (1-based), 0 when not transformed.
+var senior_tier := 0
+var senior_left := 0.0
+## Transformations so far this run.
+var senior_count := 0
+## The tier transformed into this tick (0: none).
+var ev_senior := 0
+var _senior_item := {}
+var _power_prev := false
+## v0.14 swings so far (every `wave`-th sends a crescent).
+var _swing_count := 0
+## v0.14 the Local Model (item block `bill`): the share of the token rate and of the bill's boss
+## boost that stays (1: as before).
+var bill_cfg := {}
+## v0.14 the tentacle's own strikes (lash `strike`).
+var lash_strike_cd := 0.0
 ## The tick a beam started (the game's flash and sound), else false.
 var ev_beam := false
 var ev_shield_blocks: Array = []
@@ -485,6 +514,7 @@ func _init(config: Dictionary) -> void:
 	items.assign(config.get("items", []))
 	held = items.duplicate()
 	level_cfg = config.get("levels", {})
+	senior_cfg = level_cfg.get("senior", {})
 	if not level_cfg.is_empty():
 		_start_item = ItemDef.from_dict({"id": "level_start", "stats": level_cfg.get("start", {})})
 		xp_next = _xp_for(1)
@@ -561,6 +591,8 @@ func set_items(items: Array[ItemDef]) -> void:
 	swing_cfg = _best_of(items, "swing", ["rate"])
 	beam_cfg = _best_of(items, "beam", ["charge"])
 	hunt_cfg = _best_of(items, "hunt", [])
+	bill_cfg = _best_of(items, "bill", ["rate", "boss"])
+	_senior_item = _best_of(items, "senior", [])
 	if hunt_cfg.is_empty():
 		hunt_stacks = 0
 	var new_max := stats.get_stat("health")
@@ -1069,7 +1101,8 @@ func _boss_left() -> bool:
 
 ## The final band's boss grows with the bill (spec §9: "wie traag is, voedt het monster").
 func _final_boss_hp() -> float:
-	return 1.0 + minf(invoice * float(floor_cfg.get("invoice_hp", 0.0)), float(floor_cfg.get("invoice_cap", 1.0)))
+	# v0.14 the Local Model keeps only `boss` of the boost.
+	return 1.0 + minf(invoice * float(floor_cfg.get("invoice_hp", 0.0)), float(floor_cfg.get("invoice_cap", 1.0))) * float(bill_cfg.get("boss", 1.0))
 
 
 ## A new room: familiars start at the player, no enemy is frozen any more.
@@ -1413,7 +1446,9 @@ func _auto_lash() -> void:
 	if lash_cfg.is_empty() or not lash_cfg.has("auto") or player_dead:
 		return
 	lash_auto_cd = maxf(lash_auto_cd - DT, 0.0)
+	lash_strike_cd = maxf(lash_strike_cd - DT, 0.0)
 	if lash_auto_cd > 0.0 or lash_cd > 0.0:
+		_strike()
 		return
 	var reach := float(lash_cfg.get("reach", LASH_REACH))
 	var best := -1
@@ -1432,9 +1467,40 @@ func _auto_lash() -> void:
 			best_score = score
 			best = e
 	if best < 0:
+		_strike()
 		return
 	_lash(enemies.pos[best] - player_pos)
 	lash_auto_cd = float(lash_cfg["auto"])
+
+
+## v0.14 (Mark, 17 Dec 2026: "Tentacle: nice, but it doesn't lash out/strike at enemies"): with
+## a `strike`, between its lashes the arm strikes the nearest colleague in reach every `strike` s,
+## whatever it is doing: `strike_damage` x a shot's damage and a shove of LASH_SHOVE units (a boss
+## does not move). No hold, no pull: the game draws the strike (ev_lash, what "strike").
+const LASH_SHOVE := 14.0
+func _strike() -> void:
+	if not lash_cfg.has("strike") or lash_strike_cd > 0.0:
+		return
+	var reach := float(lash_cfg.get("reach", LASH_REACH))
+	var best := -1
+	var best_d := INF
+	for e in enemies.count:
+		if enemies.alive[e] == 0:
+			continue
+		var l: float = enemies.pos[e].distance_to(player_pos) - enemies.radius[e]
+		if l <= reach and l < best_d:
+			best_d = l
+			best = e
+	if best < 0:
+		return
+	lash_strike_cd = float(lash_cfg["strike"])
+	var at: Vector2 = enemies.pos[best]
+	if not enemy_defs[enemies.type[best]].get("boss", false):
+		var away := (at - player_pos).normalized() if at.distance_squared_to(player_pos) > 0.01 else _last_dir
+		enemies.pos[best] = room.resolve_circle(at + away * LASH_SHOVE, enemies.radius[best], false)
+		grid_dirty = true
+	ev_lash.append([player_pos, at, "strike", enemies.id[best]])
+	damage_enemy(best, hit_damage() * float(lash_cfg.get("strike_damage", 1.0)), 0)
 
 
 ## v0.12 the tentacle arm (Mark, 15 Dec 2026: "I love the tentacle arm, but it doesn't do
@@ -1809,8 +1875,9 @@ func _spawn_wave(w: int) -> void:
 ## One fixed tick. `move`: stick or WASD vector (length <= 1). `aim_dir`: 0-7 (right, then
 ## clockwise in 45-degree steps) or -1 for not shooting. `use`: the action button is held (v0.2:
 ## read a terminal, open a chest; it acts on the press).
-func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) -> void:
+func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false, power: bool = false) -> void:
 	tick += 1
+	ev_senior = 0
 	ev_exit_held = false
 	ev_defeated.clear()
 	ev_explosions.clear()
@@ -1869,6 +1936,7 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 			_lash()
 		_use_prev = use
 	_use_card(card)
+	_update_senior(power)
 	_auto_lash()
 	_fire()
 	_update_beam()
@@ -1914,8 +1982,9 @@ func _bill() -> void:
 	for e in enemies.count:
 		if enemies.alive[e] != 0:
 			tokens += float(enemy_defs[enemies.type[e]].get("tokens", 1.0))
-	invoice += tokens * token_rate * DT
-	room_usage += tokens * token_rate * DT
+	var rate := token_rate * float(bill_cfg.get("rate", 1.0))
+	invoice += tokens * rate * DT
+	room_usage += tokens * rate * DT
 	room_tokens = maxf(room_tokens, tokens)
 
 
@@ -1925,7 +1994,7 @@ func _move_player(move: Vector2) -> void:
 		return
 	if move.length_squared() > 1.0:
 		move = move.normalized()
-	var speed := stats.get_stat("moveSpeed") * Tuning.move_speed_px
+	var speed := stats.get_stat("moveSpeed") * Tuning.move_speed_px * senior_mult("speed")
 	if move.length_squared() > 0.01:
 		_last_dir = move.normalized()
 	if move_cfg.is_empty() and rush_left <= 0.0 and crash_left <= 0.0 and charge_left <= 0.0 and alarm_left <= 0.0 and daze <= 0.0:
@@ -2018,10 +2087,10 @@ func tempo() -> float:
 ## The fire-rate factor of the same.
 func _fire_tempo() -> float:
 	if rush_left > 0.0:
-		return float(_rush.get("fire", 1.0))
+		return float(_rush.get("fire", 1.0)) * senior_mult("fire")
 	if crash_left > 0.0:
-		return float(_rush.get("crash_mult", 1.0))
-	return 1.0
+		return float(_rush.get("crash_mult", 1.0)) * senior_mult("fire")
+	return senior_mult("fire")
 
 
 ## Runs into every enemy within reach: `ram` x the player's damage and a push of `knock` units
@@ -2117,9 +2186,10 @@ func _fire() -> void:
 	if release_left > 0.0 and _blade_cd <= 0.0:
 		_blade_cd = BLADE_GAP
 		blades.append([player_pos + DIRS8[aim] * 10.0, DIRS8[aim], BLADE_LIFE, {}])
-	if not swing_cfg.is_empty() and _swing_in_reach():
+	var sw := cur_swing()
+	if not sw.is_empty() and _swing_in_reach():
 		_swing()
-		fire_cd = maxf(fire_cd + float(swing_cfg.get("rate", 1.0)) / (stats.get_stat("fireRate") * _fire_tempo()), -DT)
+		fire_cd = maxf(fire_cd + float(sw.get("rate", 1.0)) / (stats.get_stat("fireRate") * _fire_tempo()), -DT)
 		return
 	var volley: Array = [Shot.new(DIRS8[aim], 1.0)]
 	for m in build.fire:
@@ -2194,7 +2264,7 @@ func merge_children(n: int, dmg: float, p: Vector2) -> void:
 ## The damage of one player hit: the damage stat with the v0.4 item-stacking factor. Modules
 ## use this, not the raw stat, so every player hit shares the diminishing returns.
 func hit_damage() -> float:
-	return _damage * hunt_mult()
+	return _damage * hunt_mult() * senior_mult("damage")
 
 
 ## v0.13 the hunt: 1 + per_kill per colleague in the streak, at most 1 + max.
@@ -2210,17 +2280,33 @@ func hunt_mult() -> float:
 ## v0.13 melee: true when a colleague (its body) or an enemy shot is within the swing's reach in
 ## its arc round the aim.
 func _swing_in_reach() -> bool:
+	var sw := cur_swing()
 	var dir: Vector2 = DIRS8[aim]
-	var reach := float(swing_cfg.get("reach", 60.0))
-	var half := deg_to_rad(float(swing_cfg.get("arc", 120.0))) * 0.5
+	var reach := float(sw.get("reach", 60.0))
+	var half := deg_to_rad(float(sw.get("arc", 120.0))) * 0.5
 	for e in enemies.count:
 		if enemies.alive[e] != 0 and _in_arc(enemies.pos[e], reach + enemies.radius[e], dir, half):
 			return true
-	if float(swing_cfg.get("deflect", 1.0)) > 0.0:
+	if float(sw.get("deflect", 1.0)) > 0.0:
 		for i in eshots.count:
 			if eshots.dead[i] == 0 and _in_arc(eshots.pos[i], reach, dir, half):
 				return true
 	return false
+
+
+## v0.14 the swing in force: the carried items' swing, and while transformed the tier's swing over
+## it (per number the largest; the swing time the shortest).
+func cur_swing() -> Dictionary:
+	if senior_tier <= 0:
+		return swing_cfg
+	var ts: Dictionary = _senior_tier_cfg().get("swing", {})
+	if ts.is_empty():
+		return swing_cfg
+	var out := swing_cfg.duplicate()
+	for k in ts:
+		var v := float(ts[k])
+		out[k] = (minf(float(out.get(k, v)), v) if k == "rate" else maxf(float(out.get(k, v)), v))
+	return out
 
 
 func _in_arc(p: Vector2, reach: float, dir: Vector2, half: float) -> bool:
@@ -2233,17 +2319,30 @@ func _in_arc(p: Vector2, reach: float, dir: Vector2, half: float) -> bool:
 
 ## v0.13 a swing: every colleague in the arc is hit and knocked back, every enemy shot in it swatted.
 func _swing() -> void:
+	var sw := cur_swing()
 	var dir: Vector2 = DIRS8[aim]
-	var reach := float(swing_cfg.get("reach", 60.0))
-	var half := deg_to_rad(float(swing_cfg.get("arc", 120.0))) * 0.5
-	var dmg := hit_damage() * float(swing_cfg.get("damage", 2.0))
-	var knock := float(swing_cfg.get("knockback", 30.0))
+	var reach := float(sw.get("reach", 60.0))
+	var half := deg_to_rad(float(sw.get("arc", 120.0))) * 0.5
+	var dmg := hit_damage() * float(sw.get("damage", 2.0))
+	var knock := float(sw.get("knockback", 30.0))
+	var pull := float(sw.get("pull", 0.0))
+	# v0.14 a lunge: the player steps into the swing (in steps, never through a desk).
+	var lunge := float(sw.get("lunge", 0.0))
+	if lunge > 0.0:
+		var steps := maxi(int(ceil(lunge / 8.0)), 1)
+		for st in steps:
+			player_pos = room.resolve_circle(player_pos + dir * (lunge / steps), PLAYER_BODY, doors_open)
 	for e in enemies.count:
 		if enemies.alive[e] == 0 or not _in_arc(enemies.pos[e], reach + enemies.radius[e], dir, half):
 			continue
 		var away: Vector2 = enemies.pos[e] - player_pos
 		var big: bool = enemy_defs[enemies.type[e]].get("boss", false)
-		if knock > 0.0 and not big:
+		if pull > 0.0 and not big:
+			# v0.14 a lasso: pulled in, to just in front of the player.
+			var to := player_pos + away.normalized() * (PLAYER_BODY + enemies.radius[e] + 10.0)
+			enemies.pos[e] = room.resolve_circle(enemies.pos[e].lerp(to, clampf(pull, 0.0, 1.0)), enemies.radius[e], false)
+			grid_dirty = true
+		elif knock > 0.0 and not big:
 			# In steps of at most 8 units, so a knock never pops a colleague through a desk.
 			var unit := away.normalized() if away.length_squared() > 0.01 else dir
 			var steps := maxi(int(ceil(knock / 8.0)), 1)
@@ -2251,12 +2350,100 @@ func _swing() -> void:
 				enemies.pos[e] = room.resolve_circle(enemies.pos[e] + unit * (knock / steps), enemies.radius[e], false)
 			grid_dirty = true
 		damage_enemy(e, dmg, 0)
-	if float(swing_cfg.get("deflect", 1.0)) > 0.0:
+	if float(sw.get("deflect", 1.0)) > 0.0:
 		for i in eshots.count:
 			if eshots.dead[i] == 0 and _in_arc(eshots.pos[i], reach, dir, half):
 				eshots.dead[i] = 1
 	ev_swings.append([player_pos, dir.angle(), reach, half * 2.0])
 	ev_fired = 1
+	# v0.14 every `wave`-th swing also sends a crescent flying along the aim.
+	_swing_count += 1
+	var wave := int(sw.get("wave", 0.0))
+	if wave > 0 and _swing_count % wave == 0:
+		blades.append([player_pos + dir * 10.0, dir, BLADE_LIFE, {}, hit_damage() * float(sw.get("wave_damage", 2.0)), WAVE_RADIUS, WAVE_SPEED])
+
+
+## v0.14 the Super Senior: the meter's goal.
+func senior_need() -> float:
+	return maxf(float(senior_cfg.get("need", 20.0)), 1.0)
+
+
+## True when the power button would transform the player now.
+func senior_ready() -> bool:
+	return not senior_cfg.is_empty() and senior_tier == 0 and not player_dead and senior_meter >= senior_need()
+
+
+## The meter's fill, 0..1.
+func senior_fill() -> float:
+	return clampf(senior_meter / senior_need(), 0.0, 1.0)
+
+
+func _senior_tier_cfg() -> Dictionary:
+	var tiers: Array = senior_cfg.get("tiers", [])
+	return tiers[senior_tier - 1] if senior_tier > 0 and senior_tier <= tiers.size() else {}
+
+
+## A factor of the active tier (damage, fire, speed); 1 when not transformed.
+func senior_mult(key: String) -> float:
+	if senior_tier <= 0:
+		return 1.0
+	return float(_senior_tier_cfg().get(key, 1.0))
+
+
+## The tier the next transformation reaches (1-based).
+func senior_next() -> int:
+	var n: int = (senior_cfg.get("tiers", []) as Array).size()
+	return clampi(senior_count + 1 + int(_senior_item.get("tier", 0.0)), 1, maxi(n, 1))
+
+
+func _update_senior(power: bool) -> void:
+	if senior_cfg.is_empty():
+		return
+	if power and not _power_prev and senior_ready() and not (senior_cfg.get("tiers", []) as Array).is_empty():
+		_transform()
+	_power_prev = power
+	if senior_tier <= 0:
+		return
+	senior_left -= DT
+	if senior_left <= 0.0 or player_dead:
+		senior_tier = 0
+		senior_left = 0.0
+		return
+	# The aura (tiers 4 and 5): damage per second to every colleague close by.
+	var aura := float(_senior_tier_cfg().get("aura", 0.0))
+	if aura > 0.0:
+		var reach := float(_senior_tier_cfg().get("aura_reach", 90.0))
+		var dmg := hit_damage() * aura * DT
+		for e in enemies.count:
+			if enemies.alive[e] != 0 and enemies.pos[e].distance_to(player_pos) <= reach + enemies.radius[e]:
+				damage_enemy(e, dmg, 0)
+
+
+## The transformation: the next tier, its time, the meter empty, and the shockwave.
+func _transform() -> void:
+	senior_tier = senior_next()
+	senior_count += 1
+	senior_left = float(_senior_tier_cfg().get("time", 6.0)) + float(_senior_item.get("time", 0.0))
+	senior_meter = 0.0
+	ev_senior = senior_tier
+	player_iframes = maxf(player_iframes, float(senior_cfg.get("iframes", 0.6)))
+	var radius := float(senior_cfg.get("shock", 150.0))
+	var knock := float(senior_cfg.get("knock", 60.0))
+	var dmg := hit_damage() * float(senior_cfg.get("shock_damage", 3.0))
+	for i in eshots.count:
+		if eshots.dead[i] == 0 and eshots.pos[i].distance_to(player_pos) <= radius:
+			eshots.dead[i] = 1
+	for e in enemies.count:
+		if enemies.alive[e] == 0 or enemies.pos[e].distance_to(player_pos) > radius + enemies.radius[e]:
+			continue
+		if knock > 0.0 and not enemy_defs[enemies.type[e]].get("boss", false):
+			var away: Vector2 = enemies.pos[e] - player_pos
+			var unit := away.normalized() if away.length_squared() > 0.01 else _last_dir
+			var steps := maxi(int(ceil(knock / 8.0)), 1)
+			for st in steps:
+				enemies.pos[e] = room.resolve_circle(enemies.pos[e] + unit * (knock / steps), enemies.radius[e], false)
+			grid_dirty = true
+		damage_enemy(e, dmg, 0)
 
 
 ## v0.13 the live beam: it follows the aim, burns every colleague within half its width of the
@@ -2333,12 +2520,16 @@ func _update_blades() -> void:
 	release_left = maxf(release_left - DT, 0.0)
 	if blades.is_empty():
 		return
-	var speed := float(release_cfg.get("speed", 1.0)) * BLADE_SPEED
-	var radius := float(release_cfg.get("radius", 30.0))
-	var dmg := hit_damage() * float(release_cfg.get("damage", 3.0))
+	var speed0 := float(release_cfg.get("speed", 1.0)) * BLADE_SPEED
+	var radius0 := float(release_cfg.get("radius", 30.0))
+	var dmg0 := hit_damage() * float(release_cfg.get("damage", 3.0))
 	var k := 0
 	while k < blades.size():
 		var bl: Array = blades[k]
+		# v0.14 a swing's crescent carries its own damage, radius and speed.
+		var dmg: float = bl[4] if bl.size() > 6 else dmg0
+		var radius: float = bl[5] if bl.size() > 6 else radius0
+		var speed: float = bl[6] if bl.size() > 6 else speed0
 		bl[0] = bl[0] + bl[1] * speed * DT
 		bl[2] = float(bl[2]) - DT
 		if float(bl[2]) <= 0.0 or not Rect2(RoomLayout.INNER).has_point(bl[0]) or room.in_wall_block(bl[0]):
@@ -2775,7 +2966,7 @@ func _pattern_phase(e: int, def: Dictionary) -> void:
 	enemies.mv_t[e] = roar
 	enemies.mv_len[e] = roar
 	enemies.stun[e] = 0.0
-	ev_tells.append([enemies.type[e], enemies.pos[e], "phase"])
+	ev_tells.append([enemies.type[e], enemies.pos[e], "phase", enemies.id[e], -1])
 	ev_moves.append(["phase", enemies.pos[e], 0.0])
 
 
@@ -2863,7 +3054,7 @@ func _start_move(e: int, a: int, at: Dictionary, to_player: Vector2, default_win
 	enemies.mv_attack[e] = a
 	# A shot's `count` is its number of bullets, not a chain.
 	enemies.mv_left[e] = 0 if kind in WINDUP_KINDS else clampi(int(at.get("count", 1)) - 1, 0, 8)
-	ev_tells.append([enemies.type[e], enemies.pos[e], tell_kind(at)])
+	ev_tells.append([enemies.type[e], enemies.pos[e], tell_kind(at), enemies.id[e], a])
 
 
 func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, speed_mult: float) -> void:
@@ -2899,7 +3090,7 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 			enemies.mv_t[e] = w
 			enemies.mv_len[e] = w
 			enemies.mv_left[e] = 0 if attacks[b].get("kind", "shot") in WINDUP_KINDS else clampi(int(attacks[b].get("count", 1)) - 1, 0, 8)
-			ev_tells.append([enemies.type[e], p, tell_kind(attacks[b])])
+			ev_tells.append([enemies.type[e], p, tell_kind(attacks[b]), enemies.id[e], b])
 			ev_moves.append(["feint", p, 0.0])
 	var at: Dictionary = attacks[a]
 	var kind: String = at.get("kind", "dash")
@@ -3486,6 +3677,10 @@ func _process_kills() -> void:
 			hunt_last = tick
 		if not level_cfg.is_empty() and not kill.summoned:
 			xp += int(enemy_defs[kill.type].get("xp", 1))
+		# v0.14 the Super Senior meter fills with every colleague freed (not while transformed).
+		if not senior_cfg.is_empty() and not kill.summoned and senior_tier == 0:
+			var pts := float(senior_cfg.get("boss_points", 5.0)) if kill.rank == 2 else 1.0
+			senior_meter = minf(senior_meter + pts * float(_senior_item.get("fill", 1.0)), senior_need())
 		if not kill.summoned and active_item != null and active_item.active.has("kills"):
 			_charge_active(0, 1)
 		if quest_left > 0 and not kill.summoned:

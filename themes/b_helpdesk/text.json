@@ -30,6 +30,12 @@
         {"nl": "Sturen ze mij nou echt de stagiair?!", "en": "Did they really send me the intern?!", "antwoord": {"nl": "Hoi! Ik heb er een filmpje over gezien. De helft.", "en": "Hi! I watched a video about this. Half of it."}},
         {"nl": "Je hebt mijn hele account weggeklikt!", "en": "You just deleted my whole account!", "antwoord": {"nl": "Hij vroeg 'weet je het zeker?' en dat wist ik!", "en": "It asked 'are you sure?' and I was!"}},
         {"nl": "Ik vroeg om een monteur, niet om een snuffelstage.", "en": "I asked for a technician, not a school project.", "antwoord": {"nl": "Op dinsdag ben ik van negen tot twaalf monteur!", "en": "I'm a technician Tuesdays, nine to twelve!"}}
+      ],
+      "BARK_DE_KLANT_KLANT_RANT": [
+        {"nl": "Ik heb een klacht! Twee!", "en": "I have a complaint! Two!"},
+        {"nl": "Hand omhoog: ik wil een manager!", "en": "Hand up: I want a manager!"},
+        {"nl": "Dit staat niet op de website!", "en": "This isn't what the website said!"},
+        {"nl": "Ik wacht al SINDS NET!", "en": "I've been waiting SINCE JUST NOW!"}
       ]
     },
 
@@ -586,6 +592,16 @@
         {"nl": "Rouwverlof: één dag. Twee als de overledene hier werkte.", "en": "Bereavement leave: one day. Two if they worked here."},
         {"nl": "Ik ben je vertrouwenspersoon. Ik lunch met de CEO.", "en": "I'm your confidential adviser. I lunch with the CEO."},
         {"nl": "Loonkloof gedicht. We publiceren gewoon niks meer.", "en": "Pay gap closed. We just stopped publishing it."}
+      ],
+      "BARK_BOSS_HR_ATTACK": [
+        {"nl": "Dit is een veilige ruimte.", "en": "This is a safe space."},
+        {"nl": "Veilige ruimte! Blijf even staan.", "en": "Safe space! Hold still for me."},
+        {"nl": "Je bent hier veilig. Juridisch gezien. Grotendeels.", "en": "You're safe here. Legally speaking. Mostly."},
+        {"nl": "Dit is een oordeelvrije zone. Hier komt het oordeel.", "en": "This is a judgement-free zone. Judgement incoming."},
+        {"nl": "Psychologische veiligheid! Duiken!", "en": "Psychological safety! Duck!"},
+        {"nl": "Adem in. Veilige ruimte. Adem uit.", "en": "Breathe in. Safe space. Breathe out."},
+        {"nl": "Niemand wordt hier aangevallen. Dit is feedback.", "en": "Nobody gets attacked here. This is feedback."},
+        {"nl": "Veilig voor iedereen! Behalve voor jou, even.", "en": "Safe for everyone! Except you, briefly."}
       ]
     },
 
@@ -656,6 +672,15 @@
         {"nl": "Ik heb vandaag al vijf keer gebeld. Het is 09:04.", "en": "I've called five times today. It's 9:04."},
         {"nl": "Ik heb het beleid niet gelezen. Daarom klopt het niet.", "en": "I haven't read the policy. That's why it's wrong."},
         {"nl": "Ik betaal niet voor service. Ik betaal voor gelijk.", "en": "I don't pay for service. I pay to be right."}
+      ],
+      "BARK_BOSS_KLANT_KLANT_YELL": [
+        {"nl": "IK WIL JE MANAGER SPREKEN!", "en": "I WANT TO SPEAK TO YOUR MANAGER!"},
+        {"nl": "DIT IS ONACCEPTABEL!", "en": "THIS IS UNACCEPTABLE!"},
+        {"nl": "ÉÉN STER! IN HOOFDLETTERS!", "en": "ONE STAR! IN CAPITALS!"},
+        {"nl": "WEET JE WEL WIE IK BEN?!", "en": "DO YOU KNOW WHO I AM?!"},
+        {"nl": "MANAGER! MANAGER! MANAGER!", "en": "MANAGER! MANAGER! MANAGER!"},
+        {"nl": "IK SCHREEUW NIET, IK GEEF FEEDBACK!", "en": "I'M NOT YELLING, I'M GIVING FEEDBACK!"},
+        {"nl": "IK GA HIER EEN POST OVER MAKEN!", "en": "I'M POSTING ABOUT THIS!"}
       ]
     },
 
@@ -882,6 +907,42 @@
       ],
       "PHASE_BOSS_PURPOSE_NAME": {"nl": "1 JULI", "en": "1 JULY"},
       "PHASE_BOSS_PURPOSE_SUB": {"nl": "Het regenbooglogo is weer grijs. De waarden ook.", "en": "The rainbow logo is grey again. So are the values."}
+    },
+
+    "De Stakingspost (boss_picket)": {
+      "ENEMY_BOSS_PICKET": {"nl": "De Stakingspost", "en": "The Picket Line"},
+      "BESTIARY_BOSS_PICKET": {"nl": "De enige collega's die het oortje niet kreeg: ze hadden het al uit, uit protest. Ze laten je toch niet door. Vandaag komt niemand erdoor, ook niet wie ze komt redden. Een trommel, een megafoon, een spandoek met plaatjes. De koffie is van de zaak.", "en": "The only colleagues the earpiece never reached: they had taken it off already, in protest. They still won't let you through. Today nobody crosses, not even the one who came to save them. A drum, a megaphone, a banner with pictures. The coffee is on the company."},
+      "BOSS_INTRO_BOSS_PICKET": {"nl": "DE STAKINGSPOST — 'Vandaag Komt Niemand Erdoor'", "en": "THE PICKET LINE — 'Nobody Crosses Today'"},
+      "BOSS_TAUNT_BOSS_PICKET": {"nl": "Wat willen we? Lunchpauze! Wanneer? Om twaalf uur!", "en": "What do we want? Lunch breaks! When do we want them? At lunch!"},
+      "BOSS_HINT_BOSS_PICKET": [
+        {"nl": "Verderop slaat iemand op een trommel. Op de maat van een cao.", "en": "Ahead, someone is beating a drum. In the rhythm of a collective agreement."},
+        {"nl": "Achter de deur scandeert een groep. Ze hebben flyers. Veel flyers.", "en": "Behind the door a group is chanting. They have flyers. A lot of flyers."},
+        {"nl": "Iemand heeft de draaideur geblokkeerd met een spandoek.", "en": "Someone has blocked the revolving door with a banner."}
+      ],
+      "BARK_BOSS_PICKET": [
+        {"nl": "LAAT DE STAGIAIRS GAAN!", "en": "FREE THE INTERNS!"},
+        {"nl": "GRATIS KOFFIE! GRATIS KOFFIE!", "en": "FREE COFFEE! FREE COFFEE!"},
+        {"nl": "VIERDAAGSE WERKWEEK, NU!", "en": "FOUR-DAY WEEK, NOW!"},
+        {"nl": "GEEN FASCISTEN OP ONZE VLOER!", "en": "NO FASCISTS ON OUR FLOOR!"},
+        {"nl": "HANDEN AF VAN ONS PENSIOEN!", "en": "HANDS OFF OUR PENSIONS!"},
+        {"nl": "WE ZIJN GEEN FAMILIE, WE ZIJN EEN VAKBOND!", "en": "WE'RE NOT A FAMILY, WE'RE A UNION!"},
+        {"nl": "HET OORTJE IS GEEN CONTRACT!", "en": "THE EARPIECE IS NOT A CONTRACT!"},
+        {"nl": "SAMEN STERK, APART OVERWERK!", "en": "UNITED WE STAND, DIVIDED WE DO OVERTIME!"},
+        {"nl": "FASCISTEN DE KANTINE UIT!", "en": "FASCISTS OUT OF THE CANTEEN!"}
+      ],
+      "BARK_BOSS_PICKET_PICKET_MARCH": [
+        {"nl": "Arm in arm! Voorwaarts!", "en": "Arm in arm! Forward!"},
+        {"nl": "Niemand komt erdoor!", "en": "Nobody crosses!"},
+        {"nl": "Links, rechts, cao!", "en": "Left, right, union rights!"}
+      ],
+      "BARK_BOSS_PICKET_PICKET_BANNER": [
+        {"nl": "Spandoek omhoog!", "en": "Banner up!"},
+        {"nl": "Lees het spandoek!", "en": "Read the banner!"}
+      ],
+      "BARK_BOSS_PICKET_PICKET_CALL": [
+        {"nl": "Stagiairs! Sluit je aan!", "en": "Interns! Join the line!"},
+        {"nl": "Je mag meedoen, de koffie is gratis!", "en": "Join us, the coffee is free!"}
+      ]
     },
 
     "Groepsbaas board": {
@@ -2112,7 +2173,30 @@
       {"nl": "Niks. Op het display: 'Uw verzoek is doorgezet naar de AI.'", "en": "Nothing. Display says: 'Your request has been passed to the AI.'"}
     ],
 
-    "NPC_KANTINE_FULL": {"nl": "Je zit al vol, schat. Hou je petty cash maar.", "en": "You're already topped up, love. Keep your petty cash."}
+    "NPC_KANTINE_FULL": {"nl": "Je zit al vol, schat. Hou je petty cash maar.", "en": "You're already topped up, love. Keep your petty cash."},
+    "COOLER_NAME": {"nl": "Waterkoeler", "en": "Water Cooler"},
+    "COOLER": [
+      {"nl": "WEETJE: de eerste computer-'bug' was een echte mot, in 1947 met plakband in een logboek geplakt.", "en": "FACT: the first computer 'bug' was a real moth, taped into a logbook in 1947."},
+      {"nl": "WEETJE: het @-teken in e-mailadressen werd in 1971 gekozen, omdat geen naam het ooit gebruikte.", "en": "FACT: the @ sign in e-mail addresses was picked in 1971 because no name ever used it."},
+      {"nl": "WEETJE: de eerste webcam keek naar een koffiepot op een universiteit, zodat niemand voor niks liep.", "en": "FACT: the first webcam watched a university coffee pot, so nobody walked over for nothing."},
+      {"nl": "WEETJE: CAPTCHA staat voor een volautomatische Turingtest die mensen en computers uit elkaar houdt.", "en": "FACT: CAPTCHA stands for a fully automated Turing test to tell computers and humans apart."},
+      {"nl": "WEETJE: het QWERTY-toetsenbord stamt van typemachines uit de jaren 1870.", "en": "FACT: the QWERTY layout dates from typewriters of the 1870s."},
+      {"nl": "WEETJE: de eerste sms ooit, in 1992, was 'Merry Christmas'.", "en": "FACT: the first text message ever, in 1992, said 'Merry Christmas'."},
+      {"nl": "WEETJE: de computermuis werd in 1968 voor het eerst publiek getoond. Hij was van hout.", "en": "FACT: the computer mouse was first shown in public in 1968. It was made of wood."},
+      {"nl": "WEETJE: een halve byte heet echt een nibble.", "en": "FACT: half a byte really is called a nibble."},
+      {"nl": "WEETJE: emoji komen uit Japan, eind jaren negentig, van een telefoonbedrijf.", "en": "FACT: emoji come from Japan, late nineties, from a phone company."},
+      {"nl": "WEETJE: een volwassene bestaat voor ongeveer zestig procent uit water. Drink, collega.", "en": "FACT: an adult is roughly sixty per cent water. Drink up, colleague."},
+      {"nl": "De koeler gorgelt. Hij heeft alles gehoord wat hier sinds 2009 is gezegd. Hij zegt niks.", "en": "The cooler gurgles. It has heard everything said here since 2009. It's not telling."},
+      {"nl": "De bekertjes zijn puntig, zodat niemand ze neerzet en blijft hangen.", "en": "The cups are cone-shaped, so nobody puts one down and stays."},
+      {"nl": "Briefje: 'Niet bijvullen met energiedrank. Groet, Facilitair.'", "en": "Note: 'Please do not refill with energy drink. Regards, Facilities.'"},
+      {"nl": "Het gerucht gaat dat de koeler het enige op deze vloer is zonder oortje.", "en": "Rumour has it the cooler is the only thing on this floor without an earpiece."},
+      {"nl": "Twee collega's halen hier elke dag om 10:15 'even water'. Hun bekers zijn altijd leeg.", "en": "Two colleagues get 'just some water' here every day at 10:15. Their cups are always empty."},
+      {"nl": "De fles staat op zijn kop. Net als het organogram.", "en": "The bottle is upside down. So is the org chart."},
+      {"nl": "Water: nul calorieën, nul tokens. De AI heeft er een hekel aan.", "en": "Water: zero calories, zero tokens. The AI hates it."},
+      {"nl": "Roddels gaan hier sneller dan de ticketrij.", "en": "Gossip moves faster here than the ticket queue."},
+      {"nl": "Iemand heeft 'Wees als water' op de koeler geschreven. Iemand anders: 'lauw dus'.", "en": "Someone wrote 'Be like water' on the cooler. Someone else: 'lukewarm, then'."},
+      {"nl": "De koeler borrelt drie keer kort, drie keer lang. Waarschijnlijk niks.", "en": "The cooler bubbles three short, three long. Probably nothing."}
+    ]
   },
 
   "Beoordeling (envelop)": {
@@ -3066,7 +3150,29 @@
       {"nl": "Je legt het de eend uit. Het doet al minder pijn.", "en": "You explain it to the duck. It already hurts less."},
       {"nl": "Piep. De eend knikt. Het was een off-by-one.", "en": "Squeak. The duck nods. It was an off-by-one."},
       {"nl": "De eend luistert. Jij voelt niks.", "en": "The duck listens. You feel nothing."}
-    ]
+    ],
+    "ITEM_B_BEDRADE_HEADSET_NAME": {"nl": "Bedrade Headset", "en": "Wired Headset"},
+    "ITEM_B_BEDRADE_HEADSET_FLAVOR": {"nl": "Het snoer is twee meter. Het oortje kreeg je er nooit in. Zwaai.", "en": "Two metres of cord. The earpiece never got in. Swing it."},
+    "ITEM_B_LAPTOPKLAP_NAME": {"nl": "Laptopklap", "en": "Laptop Bash"},
+    "ITEM_B_LAPTOPKLAP_FLAVOR": {"nl": "Flexplek-reflex: een stap naar voren, deksel dicht, vol op de oortjes.", "en": "Hot-desk reflex: one step in, lid shut, right on the earpiece."},
+    "ITEM_B_LANYARD_LASSO_NAME": {"nl": "Keycordlasso", "en": "Lanyard Lasso"},
+    "ITEM_B_LANYARD_LASSO_FLAVOR": {"nl": "Ver bereik, smalle boog: trekt een collega naar je toe. Voor het gesprek.", "en": "Long reach, narrow arc: pulls a colleague in. For a quick word."},
+    "ITEM_B_PAPIERSNIJDER_NAME": {"nl": "Guillotine-Papiersnijder", "en": "Guillotine Paper Cutter"},
+    "ITEM_B_PAPIERSNIJDER_FLAVOR": {"nl": "Brede klap, en elke tweede zwaai een sikkel van A4 die door de kamer vliegt.", "en": "A wide chop, and every second swing an A4 crescent flies across the room."},
+    "ITEM_B_PARAPLU_NAME": {"nl": "Paraplu Uit Gevonden Voorwerpen", "en": "Lost-and-Found Umbrella"},
+    "ITEM_B_PARAPLU_FLAVOR": {"nl": "Uitval naar voren, schoten opzij. Van iemand van Finance, sinds 2019.", "en": "Lunge in, shots aside. Belongs to someone in Finance, since 2019."},
+    "ITEM_B_NIETPISTOOL_NAME": {"nl": "Nietpistool", "en": "Staple Gun"},
+    "ITEM_B_NIETPISTOOL_FLAVOR": {"nl": "Dubbel zo snel, half zo hard, alle kanten op. Net als de nieuwe planning.", "en": "Twice as fast, half as hard, all over the place. Like the new roadmap."},
+    "ITEM_B_ELASTIEKJES_NAME": {"nl": "Doos Elastiekjes", "en": "Box of Rubber Bands"},
+    "ITEM_B_ELASTIEKJES_FLAVOR": {"nl": "Elk schot ketst drie keer. Het archief is er nooit van hersteld.", "en": "Every shot bounces three times. The archive never recovered."},
+    "ITEM_B_BOEMERANGMOK_NAME": {"nl": "Boemerangmok", "en": "Boomerang Mug"},
+    "ITEM_B_BOEMERANGMOK_FLAVOR": {"nl": "'Beste Collega Van 2019.' Komt altijd terug. Jij ook, morgen om negen.", "en": "'Best Colleague 2019.' Always comes back. So do you, at nine tomorrow."},
+    "ITEM_B_VERSNIPPERAAR_NAME": {"nl": "Versnipperaar-Donderbus", "en": "Shredder Blunderbuss"},
+    "ITEM_B_VERSNIPPERAAR_FLAVOR": {"nl": "Vijf snippers tegelijk, op korte afstand. Vertrouwelijk, en nu ook gedeeld.", "en": "Five shreds at once, up close. Confidential, and now also shared."},
+    "ITEM_B_LOKAAL_MODEL_NAME": {"nl": "Lokaal Model", "en": "Local Model"},
+    "ITEM_B_LOKAAL_MODEL_FLAVOR": {"nl": "Draait op een oude pc onder je bureau. De AI-rekening loopt trager en de eindbaas krijgt de helft minder van je rekening mee.", "en": "Runs on an old PC under your desk. The AI bill grows slower, and the final boss gets only half the boost from it."},
+    "ITEM_B_PROMOTIEBRIEF_NAME": {"nl": "Promotiebrief", "en": "Promotion Letter"},
+    "ITEM_B_PROMOTIEBRIEF_FLAVOR": {"nl": "Je Super Senior-balk vult anderhalf keer zo snel en duurt langer. De salarisschaal volgt 'in Q3'.", "en": "Your Super Senior bar fills one and a half times as fast and lasts longer. The pay grade follows 'in Q3'."}
   },
 
   "Einde en banners": {
@@ -3204,6 +3310,24 @@
 
     "CHALLENGE_LEGEMAAG_NAME": {"nl": "Koffie op een Lege Maag", "en": "Coffee on an Empty Stomach"},
 
-    "CHALLENGE_LEGEMAAG_DESC": {"nl": "Je typt harder en sneller dan ooit, maar er zit nog maar een sprankje uptime in. Shit.", "en": "You type harder and faster than ever, but there is barely any uptime left in you. Shit."}
+    "CHALLENGE_LEGEMAAG_DESC": {"nl": "Je typt harder en sneller dan ooit, maar er zit nog maar een sprankje uptime in. Shit.", "en": "You type harder and faster than ever, but there is barely any uptime left in you. Shit."},
+    "SENIOR_TIER_1": {"nl": "SUPER SENIOR", "en": "SUPER SENIOR"},
+    "SENIOR_TIER_1_SUB": {"nl": "Tien jaar ervaring in vijf seconden.", "en": "Ten years of experience in five seconds."},
+    "SENIOR_TIER_2": {"nl": "SUPER SENIOR 2", "en": "SUPER SENIOR 2"},
+    "SENIOR_TIER_2_SUB": {"nl": "Nu met een tweede titel in je handtekening.", "en": "Now with a second title in the email signature."},
+    "SENIOR_TIER_3": {"nl": "SUPER SENIOR 3", "en": "SUPER SENIOR 3"},
+    "SENIOR_TIER_3_SUB": {"nl": "Het haar groeide tijdens een vergadering.", "en": "The hair grew during a meeting."},
+    "SENIOR_TIER_4": {"nl": "SUPER SENIOR GOD", "en": "SUPER SENIOR GOD"},
+    "SENIOR_TIER_4_SUB": {"nl": "Rapporteert rechtstreeks aan de diepte.", "en": "Reports directly to the deep."},
+    "SENIOR_TIER_5": {"nl": "SUPER SENIOR GOD SUPER", "en": "SUPER SENIOR GOD SUPER"},
+    "SENIOR_TIER_5_SUB": {"nl": "Heeft geen manager meer. Heeft een horizon.", "en": "No longer has a manager. Has a horizon."},
+    "SENIOR_SHOUT": [
+      {"nl": "DIT TICKET KEN IK AL!", "en": "I'VE SEEN THIS TICKET BEFORE!"},
+      {"nl": "TWINTIG JAAR LEGACY CODE, IN ÉÉN KLAP!", "en": "TWENTY YEARS OF LEGACY CODE, IN ONE HIT!"},
+      {"nl": "IK WEET NOG DAT DIT MAINFRAMES WAREN!", "en": "I REMEMBER WHEN THIS WAS ALL MAINFRAMES!"},
+      {"nl": "ANCIËNNITEIT: ACTIEF!", "en": "SENIORITY: ENGAGED!"},
+      {"nl": "IK HEB GEEN TICKET NODIG!", "en": "I DON'T NEED A TICKET!"},
+      {"nl": "BOVEN MIJN SCHAAL. ONDER MIJN NIVEAU!", "en": "ABOVE MY PAY GRADE. BELOW MY SKILL!"}
+    ]
   }
 }

@@ -1,0 +1,29 @@
+{
+  "id": "b_lanyard_lasso",
+  "theme": "B",
+  "name": "ITEM_B_LANYARD_LASSO_NAME",
+  "flavor": "ITEM_B_LANYARD_LASSO_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "melee"
+  ],
+  "swing": {
+    "reach": 124,
+    "arc": 40,
+    "damage": 1.4,
+    "knockback": 0,
+    "deflect": 0,
+    "rate": 1.0,
+    "pull": 0.6
+  },
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-lanyard.png"
+  }
+}

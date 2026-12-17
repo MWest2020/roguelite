@@ -16,6 +16,11 @@ const MODULES := {
 			"angle": ["float", 0.0, 60.0, 12.0], "damageMult": ["float", 0.05, 2.0, 0.8],
 		},
 	},
+	"spray": {
+		"script": preload("res://core/modules/spray.gd"),
+		"hooks": ["onFire"],
+		"params": {"angle": ["float", 0.0, 30.0, 8.0]},
+	},
 	"backshot": {
 		"script": preload("res://core/modules/backshot.gd"),
 		"hooks": ["onFire"],

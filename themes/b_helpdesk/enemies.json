@@ -1423,6 +1423,102 @@
    "recover": 0.6,
    "damage": 2,
    "pose": "stomp"
+  },
+  "klant_yell": {
+   "_doc": "v0.14 Karen goes ballistic (Mark, 17 Dec 2026: 'Karen gets a yell/complain attack, hand in the air'): one hand high in the air (pose yell), then she yells: three volleys of complaints in a wide cone, each a little turned (get out of the cone, or behind her)",
+   "kind": "shot",
+   "shape": "card",
+   "interval": 4.5,
+   "speed": 150,
+   "count": 7,
+   "spread": 70,
+   "volleys": 3,
+   "volley_gap": 0.2,
+   "turn": 9,
+   "pose": "yell",
+   "windup": 0.85,
+   "track": 0.45
+  },
+  "klant_rant": {
+   "_doc": "v0.14 De Klant: a short rant, hand in the air: two quick complaints straight at you",
+   "kind": "shot",
+   "shape": "card",
+   "interval": 3.6,
+   "delay": 1.5,
+   "speed": 150,
+   "count": 2,
+   "spread": 10,
+   "volleys": 2,
+   "volley_gap": 0.22,
+   "pose": "yell",
+   "windup": 0.6
+  },
+  "picket_megaphone": {
+   "_doc": "v0.14 The Picket Line: the megaphone, five slogans in a fan, aimed",
+   "kind": "shot",
+   "shape": "diamond",
+   "interval": 2.4,
+   "speed": 130,
+   "count": 5,
+   "spread": 40,
+   "pose": "draw",
+   "windup": 0.6
+  },
+  "picket_march": {
+   "_doc": "v0.14 The Picket Line: the march, a slow wide advance across the room (sidestep the whole line; a wall stops it)",
+   "kind": "dash",
+   "interval": 5.5,
+   "delay": 2.0,
+   "windup": 0.9,
+   "speed": 230,
+   "time": 1.1,
+   "recover": 0.5,
+   "dazed": 0.8,
+   "from_floor": 1,
+   "min_reach": 90,
+   "pose": "paw",
+   "damage": 2
+  },
+  "picket_banner": {
+   "_doc": "v0.14 The Picket Line: the banner wall, a row of slogans across the room with one gap, twice (find the gap)",
+   "kind": "shot",
+   "shape": "card",
+   "form": "wall",
+   "interval": 5.0,
+   "speed": 105,
+   "count": 13,
+   "gap": 2,
+   "volleys": 2,
+   "volley_gap": 0.7,
+   "pose": "cheer",
+   "windup": 0.85
+  },
+  "picket_chant": {
+   "_doc": "v0.14 The Picket Line: the chant, everyone stamps on the beat: a blast and a ring of flyers",
+   "kind": "slam",
+   "interval": 6.0,
+   "delay": 2.0,
+   "windup": 0.9,
+   "radius": 96,
+   "reach": 160,
+   "shots": 14,
+   "shot_speed": 92,
+   "shape": "card",
+   "recover": 0.4,
+   "from_floor": 1,
+   "pose": "stomp",
+   "damage": 2
+  },
+  "picket_call": {
+   "_doc": "v0.14 The Picket Line: the drum calls two interns off their desks to join the line (at most three)",
+   "kind": "summon",
+   "enemy": "de_stagiair",
+   "interval": 8.0,
+   "delay": 3.0,
+   "count": 2,
+   "max": 3,
+   "pose": "beckon",
+   "windup": 0.8
   }
  },
  "enemies": [
@@ -1437,7 +1533,8 @@
    "contactDamage": 1,
    "attacks": [
     "klant_storm",
-    "klant_complaint"
+    "klant_complaint",
+    "klant_rant"
    ],
    "frames": 4,
    "hurtbox": {
@@ -2291,7 +2388,8 @@
    "attacks": [
     "complaint_fan",
     "ask_manager",
-    "klant_slam"
+    "klant_slam",
+    "klant_yell"
    ],
    "frames": 4,
    "xp": 15,
@@ -2308,7 +2406,8 @@
       "moves": [
        "complaint_fan",
        "ask_manager",
-       "klant_slam"
+       "klant_slam",
+       "klant_yell"
       ],
       "gap": [
        0.3,
@@ -2321,14 +2420,16 @@
       "moves": [
        "complaint_fan",
        "ask_manager",
-       "klant_slam"
+       "klant_slam",
+       "klant_yell"
       ],
       "gap": [
        0.2,
        0.6
       ],
       "combo": {
-       "klant_slam": "complaint_fan"
+       "klant_slam": "complaint_fan",
+       "klant_yell": "complaint_fan"
       }
      },
      {
@@ -2339,14 +2440,16 @@
       "moves": [
        "complaint_fan",
        "ask_manager",
-       "klant_slam"
+       "klant_slam",
+       "klant_yell"
       ],
       "gap": [
        0.1,
        0.4
       ],
       "combo": {
-       "klant_slam": "complaint_fan"
+       "klant_slam": "complaint_fan",
+       "klant_yell": "klant_slam"
       },
       "feint": 0.3
      }
@@ -3237,10 +3340,97 @@
    "tokens": 2,
    "chant": true,
    "keepDistance": 150
+  },
+  {
+   "id": "boss_picket",
+   "name": "ENEMY_BOSS_PICKET",
+   "sprite": "characters/boss-picket.png",
+   "boss": true,
+   "behaviour": "chase",
+   "hp": 320,
+   "speed": 30,
+   "radius": 24,
+   "hurtbox": {
+    "radius": 42,
+    "up": 78,
+    "down": 18
+   },
+   "contactDamage": 1,
+   "frames": 4,
+   "xp": 15,
+   "tokens": 5,
+   "variants": {
+    "3": "characters/boss-picket-c3.png"
+   },
+   "attacks": [
+    "picket_megaphone",
+    "picket_march",
+    "picket_banner",
+    "picket_chant",
+    "picket_call"
+   ],
+   "pattern": {
+    "_doc": "v0.14 The Picket Line (Mark, 17 Dec 2026: floor 4's alternative boss, 'a band of protesters with banners'): one move at a time; the chant and the drum join under 60 %, everything faster under 30 %",
+    "delay": 1.2,
+    "windup": 0.5,
+    "phases": [
+     {
+      "moves": [
+       "picket_megaphone",
+       "picket_march",
+       "picket_banner"
+      ],
+      "gap": [
+       0.3,
+       0.8
+      ]
+     },
+     {
+      "below": 0.6,
+      "roar": 0.9,
+      "moves": [
+       "picket_megaphone",
+       "picket_march",
+       "picket_banner",
+       "picket_chant",
+       "picket_call"
+      ],
+      "gap": [
+       0.2,
+       0.6
+      ],
+      "combo": {
+       "picket_march": "picket_chant"
+      }
+     },
+     {
+      "below": 0.3,
+      "roar": 0.9,
+      "burst": 10,
+      "haste": 999,
+      "moves": [
+       "picket_megaphone",
+       "picket_march",
+       "picket_banner",
+       "picket_chant"
+      ],
+      "gap": [
+       0.1,
+       0.4
+      ],
+      "combo": {
+       "picket_march": "picket_chant",
+       "picket_banner": "picket_megaphone"
+      },
+      "feint": 0.3
+     }
+    ]
+   }
   }
  ],
  "_doc_v10": "v0.10 (Mark's mail of 14 Dec 2026: 'bosse more difficult please, mele attack paterns, bouncing, dashes.... visueal ques to avoid'; 'Floor 4 social media/ influences should not have the manager bosses ... can't be giant printer'): attack kinds dash, slam and bounce are the bosses' moves (CoreSim.MOVE_KINDS: a windup the game draws as a telegraph, then the move; fields windup, speed, time, count, radius, reach, min_reach, shots, shot_speed, recover, dazed, from_floor). Only the floor's own boss runs them and only from floor `from_floor` (2: floor 1 stays as it was). Floor 4 (Marketing & Socials) gets its own colleagues and boss: De Engagementboer, De Merkambassadeur (a 'protester' the company pays), De Ringlamp and the boss De Chief Purpose Officer, whose rainbow phase ends on 1 July (game only: `phase_sprite` {below, sprite} swaps the sprite under that share of the hit points). They stand after De Zwam so every older type index (and the seed goldens) stays.",
  "_doc_v11": "v0.11 (Mark's mail of 15 Dec 2026: 'we missen het tactisch element ... Wij hebben brainless shooting'; 'minder enemies, meer eigen moves per enemy en geluidseffecten per enemy'): every ordinary colleague has two or three moves of its own, each with a tell (a windup in which it stands still, blinks red, shows a '!' and the telegraph, and its type's tell sound). Attack kinds for colleagues: dash, slam (as the bosses' since v0.10, now at any rank for a non-boss type), shot or summon with a `windup` (an aimed shot: its lines show, it follows you for the first 40 % of the windup, then fires along the fixed line; a summon shows its circle), and rally (`radius`, `time`: every other colleague within reach hurries, CoreSim.HASTE_SPEED and HASTE_FIRE; the priority target). `behaviour` flank: walks round to the side you are not facing, then closes in. `shield` {arc degrees, turn degrees per second}: a raised shield stops your shots from the front (and guards whoever stands behind it); it comes down while its bearer winds up, attacks and recovers, and it turns only so fast, so you flank it, bait its attack or use what goes round or through (explosions, beams, bounces). Design and numbers: docs/explanation/v0.11-plan.md, docs/reference/tuning.md (v0.11). v0.11 sprites (art/clean-v11): the colleagues are drawn about 17 % taller, so their hurtboxes reach 17 % higher (`up`) and 10 % wider. The colleagues' first moves come soon after you walk in (delay 0.3 s for the first attack, 1.0 s for the second, on top of 0.5-1.5 times the interval): the room acts within a few seconds.",
  "_doc_v12": "v0.12 (Mark, 15 Dec 2026: \"we don't want red hints. You want the player to have to learn. No problem if a boss is hard or erratic the first (couple of) times\"): no drawn telegraph any more; every attack is told by its colleague's body: a `pose` the game acts out over the windup (crouch or paw before a dash, draw or wind before an aimed shot, inflate or spin before a ring, rise or stomp before a slam, beckon before a summon, cheer before a rally, spin or coil before a bounce; game/main.gd ENEMY_POSES) and a sound per move (<id>-tell-<kind>.ogg, tools/sfx/render.py). `track`: the share of the windup an aimed move still follows the player (default CoreSim.TRACK 0.55; 0.4 in v0.11). `damage` on a dash: the half-hearts its contact costs while it runs (a dash and a slam of a colleague cost a whole heart since v0.12: the moves you should have read hurt). `pattern` (bosses): one move at a time drawn at random from its phase's `moves`, with a random `gap`; phases under `below` of its hit points start with a `roar` (it shakes, its own sound), end in a `burst` ring of shots and may make it permanently hasty (`haste`); a `combo` chains one move into another; `feint` is the chance a windup turns into another move half way (the pose changes). Numbers and the bot's measurements: docs/reference/tuning.md (v0.12); design: docs/explanation/v0.12-plan.md.",
- "_doc_v13": "v0.13 (Mark, 16 Dec 2026): shot `form` (fan, wall: side by side across the aim with a `gap`, close: a ring round the player flying in with a `gap`), `volleys`/`volley_gap`/`turn` (a form fired again and again, turned each time: a spiral), a phase's `burst_shape`; CoreSim._enemy_fire. C.T.H.U.L.H.U. has three phases with patterns of their own (spiral, tide walls, closing rings). De Dagon (floors 10-14, from the public-domain 1919 story's fish-god, our own design): throws fish (shape arrow, look fish), a school of them, and stamps a ring of bubbles; speaks only in the mythos (chant)."
+ "_doc_v13": "v0.13 (Mark, 16 Dec 2026): shot `form` (fan, wall: side by side across the aim with a `gap`, close: a ring round the player flying in with a `gap`), `volleys`/`volley_gap`/`turn` (a form fired again and again, turned each time: a spiral), a phase's `burst_shape`; CoreSim._enemy_fire. C.T.H.U.L.H.U. has three phases with patterns of their own (spiral, tide walls, closing rings). De Dagon (floors 10-14, from the public-domain 1919 story's fish-god, our own design): throws fish (shape arrow, look fish), a school of them, and stamps a ring of bubbles; speaks only in the mythos (chant).",
+ "_doc_v14": "v0.14 (Mark, 17 Dec 2026): Karen goes ballistic (klant_yell: pose yell, her hand in the air; the game swaps in <sprite>-yell.png for that pose) and De Klant rants (klant_rant); The Picket Line (boss_picket), floor 4's alternative boss next to De Chief Purpose Officer: a megaphone fan, the march, the banner wall with a gap, the chant and the drum that calls interns to the line. New types stand at the end, so every older type index stays."
 }
