@@ -13,13 +13,13 @@
     "movement"
   ],
   "swing": {
-    "reach": 72,
+    "reach": 78,
     "arc": 50,
-    "damage": 1.6,
-    "knockback": 14,
+    "damage": 2.0,
+    "knockback": 22,
     "deflect": 1,
     "rate": 1.2,
-    "dash": 56
+    "dash": 64
   },
   "unlock": "default"
 }

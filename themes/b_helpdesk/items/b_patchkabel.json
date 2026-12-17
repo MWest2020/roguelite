@@ -14,13 +14,13 @@
   "swing": {
     "reach": 124,
     "arc": 30,
-    "damage": 1.6,
+    "damage": 2.0,
     "knockback": 0,
     "deflect": 0,
     "rate": 1.0,
-    "pull": 0.75,
+    "pull": 0.45,
     "targets": 1,
-    "chain": 1,
+    "chain": 2,
     "chain_range": 90,
     "chain_damage": 0.8
   },

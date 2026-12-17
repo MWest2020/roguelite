@@ -425,7 +425,7 @@ var ev_swings: Array = []
 var ev_kit: Array = []
 ## v0.15 the Desk Hop: s untouchable after a hop, and how close a colleague's body must come to
 ## the hopping body to be hit.
-const DASH_IFRAMES := 0.12
+const DASH_IFRAMES := 0.15
 const DASH_PAD := 6.0
 ## v0.15 how far a shockwave knocks a colleague out.
 const SHOCK_KNOCK := 30.0
