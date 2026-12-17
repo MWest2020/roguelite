@@ -3307,7 +3307,7 @@ func _flank_dir(e: int, p: Vector2, to_player: Vector2, dist: float) -> Vector2:
 ##     the player shoots along.
 ##   bracket (bool): see _bracket.
 ##   (every colleague with an `ai` block) falls back while the player is transformed: _falls_back.
-##   squad (bool): when it starts a told shot or dash, one colleague of the squad (two from floor 4)
+##   squad (bool): when it starts a told shot or dash, two colleagues of the squad
 ##     on another side of the player with a shot or dash nearly ready starts its own SQUAD_STAGGER
 ##     s later: crossfire. A caller waits SQUAD_CD s before it calls again.
 ## AI_RAMP scales lead and dodge on the first floors (index 0, 1, 2), so the start stays learnable;
@@ -3320,7 +3320,7 @@ const DODGE_HORIZON := 0.35
 const DODGE_PAD := 6.0
 const DODGE_SPEED := 300.0
 const DODGE_TIME := 0.16
-const DODGE_CD := 1.4
+const DODGE_CD := 1.0
 const DODGE_MISS_CD := 0.5
 const DODGE_EVERY := 4
 const DODGE_SCAN := 120
@@ -3344,11 +3344,11 @@ const WEAVE_BAND := 0.23
 const WEAVE_CLOSE := 90.0
 ## Half the gap of a bracketed shot pair at the player (units).
 const BRACKET := 24.0
-const SQUAD_PULL := 2.0
+const SQUAD_PULL := 2.5
 const SQUAD_STAGGER := 0.18
 const SQUAD_COS := 0.77
 const SQUAD_RANGE := 420.0
-const SQUAD_CD := 1.5
+const SQUAD_CD := 1.0
 var _ai_pvel := Vector2.ZERO
 var _ai_prev := Vector2.ZERO
 ## id -> [s left, velocity] of a running sidestep; id -> tick from which it may dodge again.
@@ -3565,11 +3565,11 @@ func _approach_weave(e: int, p: Vector2, dir: Vector2, dist: float) -> Vector2:
 	return out if _can_step(e, p, out, STEP_PROBE) else dir
 
 
-## v0.14 `ai.bracket` (from floor 3): a single aimed shot goes as two, either side of the aim,
+## v0.14 `ai.bracket` (from floor 2): a single aimed shot goes as two, either side of the aim,
 ## BRACKET units out at the player's distance: a step aside walks into one, standing still lets
 ## both pass. It reads the dodge rather than adding fire (one attack, the same interval).
 func _bracket(e: int, ai: Dictionary, at: Dictionary) -> Dictionary:
-	if not ai.get("bracket", false) or floor_index < 2 or int(at.get("count", 1)) != 1 \
+	if not ai.get("bracket", false) or floor_index < 1 or int(at.get("count", 1)) != 1 \
 			or str(at.get("form", "fan")) != "fan" or int(at.get("volleys", 1)) > 1:
 		return at
 	var dist := maxf(enemies.pos[e].distance_to(player_pos), 40.0)
@@ -3800,7 +3800,7 @@ func _squad_call(e: int, def: Dictionary, at: Dictionary) -> void:
 	if tick < int(_ai_squad_ready.get(id, 0)):
 		return
 	var mine := (enemies.pos[e] - player_pos).normalized()
-	var want := 2 if floor_index >= 3 else 1
+	var want := 2
 	var picks: Array = []
 	for o in enemies.count:
 		if o == e or enemies.alive[o] == 0 or enemies.mv_state[o] != EnemyPool.MV_NONE or enemies.stun[o] > 0.0:

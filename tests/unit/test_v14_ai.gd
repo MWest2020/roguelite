@@ -332,10 +332,10 @@ func test_a_bracketed_shot_straddles_the_aim() -> void:
 	_bare(s2)
 	var e2 := s2._add_enemy(0, F.at(-200, 0))
 	eq(int(s2._bracket(e2, {"bracket": true}, {"kind": "shot", "count": 3, "spread": 20.0})["count"]), 3, "a fan stays a fan")
-	var early := _sim([_def({"bracket": true})], "V14AISED", 1)
+	var early := _sim([_def({"bracket": true})], "V14AISED", 0)
 	_bare(early)
 	var e3 := early._add_enemy(0, F.at(-200, 0))
-	eq(int(early._bracket(e3, {"bracket": true}, {"kind": "shot", "count": 1})["count"]), 1, "not on floors 1-2")
+	eq(int(early._bracket(e3, {"bracket": true}, {"kind": "shot", "count": 1})["count"]), 1, "not on floor 1")
 
 
 # ---------------------------------------------------------------- agy's review of v0.14
