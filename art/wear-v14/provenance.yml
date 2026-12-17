@@ -1,0 +1,9 @@
+drawn_by: "code (art/wear-v14/build.py, on speler.png's frame and walk cycle), Claude sub-agent of the coding session, 2026-12-17"
+model: none
+reference_images: none
+concept: "Mark's mail of 17 Dec 2026: 'Headhunter's Hat item: no hat appears on the character - missed chance. Items that are wearables should show on the character.' and the 'Super Senior' tiers (super senior, 2, 3, god, god super). The tiers are our own look (hair rising like static off the office carpet, a rim glow; sparks; long hair; the mythos teal and violet; white-hot with orbiting sticky notes), not any anime's design."
+outputs:
+  - "wear/hat.png, headset.png, skates.png, board.png, keyboard.png, pointer.png (148 px wide, 4 frames; hat 66, keyboard 65, pointer 67 rows: extra rows on top, bottom-aligned)"
+  - "wear/senior-1.png .. senior-5.png (148x70: 9 rows on top for the hair)"
+  - "art/wear-v14/sheet.png (preview)"
+approved_by: "nobody yet"

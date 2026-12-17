@@ -26,7 +26,8 @@
     "wall_stun": 0.4
   },
   "visual": {
-    "sprite": "props/icon-rollerblades.png"
+    "sprite": "props/icon-rollerblades.png",
+    "wear": "skates"
   },
   "unlock": "default"
 }

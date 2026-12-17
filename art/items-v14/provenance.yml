@@ -1,0 +1,9 @@
+drawn_by: "code (art/items-v14/build.py: our own pixel maps), Claude sub-agent of the coding session, 2026-12-17"
+model: none
+reference_images: none
+concept: "Mark's mail of 17 Dec 2026 on v0.13: more melee options, more weapon diversity, a 'local model' item against the AI bill, the Super Senior line. Office objects only; no other game's icons."
+outputs:
+  - "props/icon-{lanyard,papiersnijder,paraplu,nietpistool,elastiek,mok,versnipperaar,lokaal-model,promotiebrief}.png (12x13)"
+  - "projectiles/{staple,rubberband,mug,confetti,crescent}.png"
+  - "art/items-v14/sheet.png (preview)"
+approved_by: "nobody yet"

@@ -10,6 +10,8 @@ var sim: CoreSim
 var pack: ThemePack
 ## The y-sorted root the sprites live in (main.gd's enemy root).
 var sort_root: Node2D
+## v0.14 the characters' rim light (game/silhouette.gdshader), set by main.gd: the NPCs wear it too.
+var rim_mat: Material
 var _version := -1
 var _room: RoomLayout
 var _sprites: Array[Sprite2D] = []
@@ -243,6 +245,7 @@ func refresh() -> void:
 					var sp := _put(tex, at + Vector2(0, 16))
 					sp.hframes = frames
 					sp.offset = Vector2(-floorf(tex.get_width() / frames / 2.0), -tex.get_height())
+					sp.material = rim_mat
 					_npcs.append(sp)
 			"pedestal":
 				if _t("pedestal") != null:

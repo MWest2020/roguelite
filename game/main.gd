@@ -86,6 +86,9 @@ var _eshot_look: Array[PackedInt32Array] = []
 var _player: Sprite2D
 ## Familiars (v0.3 start), drawn y-sorted with the characters; frames bob on the tick.
 var _familiar_sprites: Array[Sprite2D] = []
+## v0.14 readable silhouettes: one rim-light material for every character sprite (game/silhouette.gdshader,
+## theme.json `silhouette`: stronger on the dark floors).
+var _rim_mat: ShaderMaterial
 var _player_last := Vector2.ZERO
 var _player_walk := 0.0
 var _hitbox: Node2D
@@ -836,10 +839,14 @@ func _build_nodes() -> void:
 	_set_stage(0)
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_rim_mat = ShaderMaterial.new()
+	_rim_mat.shader = preload("res://game/silhouette.gdshader")
+	_apply_rim("")
 	for k in EnemyPool.MAX:
 		var s := Sprite2D.new()
 		s.visible = false
 		s.centered = false
+		s.material = _rim_mat
 		_enemy_root.add_child(s)
 		_enemy_sprites.append(s)
 		var g := Sprite2D.new()
@@ -882,10 +889,12 @@ func _build_nodes() -> void:
 	for k in CoreSim.MAX_FAMILIARS:
 		var fs := Sprite2D.new()
 		fs.centered = false
+		fs.material = _rim_mat
 		fs.visible = false
 		_enemy_root.add_child(fs)
 		_familiar_sprites.append(fs)
 	_player = Sprite2D.new()
+	_player.material = _rim_mat
 	_player.texture = pack.texture(pack.meta["player"]["sprite"])
 	_player.hframes = int(pack.meta["player"].get("frames", 1))
 	_player.centered = false
@@ -910,6 +919,7 @@ func _build_nodes() -> void:
 		var g := Sprite2D.new()
 		g.centered = false
 		g.visible = false
+		g.material = _rim_mat
 		_enemy_root.add_child(g)
 		_greats.append(g)
 	_props = preload("res://game/prop_layer.gd").new()
@@ -920,6 +930,7 @@ func _build_nodes() -> void:
 	move_child(_props, _room_front.get_index())
 	_objects = preload("res://game/object_layer.gd").new()
 	_objects.pack = pack
+	_objects.rim_mat = _rim_mat
 	_objects.sort_root = _enemy_root
 	add_child(_objects)
 	# Floor-level objects (screen debris) draw over the room and under shots and characters.
@@ -1621,10 +1632,23 @@ func _apply_band_look() -> void:
 	_enemy_tint = tint.lerp(pal.get("void", Color(0.42, 0.25, 0.85)), minf(0.08 * cycle, 0.3))
 	# v0.4: how far the enemies have turned (sprite variants) and the low gravity of the band.
 	_set_stage(int(sim.band.get("corruption", 0)) if sim.floor_mode else 0)
+	_apply_rim(look)
 	var drift := float(sim.band.get("drift", 0.0)) if sim.floor_mode else 0.0
 	_drift.drift = drift
 	_props.drift = drift
 	_place_greats()
+
+
+## v0.14 the characters' rim light for the band's floor (theme.json `silhouette`: `alpha` by look,
+## `default` otherwise, `color`).
+func _apply_rim(look: String) -> void:
+	if _rim_mat == null:
+		return
+	var sil: Dictionary = pack.meta.get("silhouette", {})
+	var by_look: Dictionary = sil.get("alpha", {})
+	_rim_mat.set_shader_parameter("rim_alpha", float(by_look.get(look, sil.get("default", 0.3))))
+	if sil.has("color"):
+		_rim_mat.set_shader_parameter("rim_color", Color(str(sil["color"])))
 
 
 ## v0.4 congregation lore rooms: the Greats of the room's group stand around the lectern (the
