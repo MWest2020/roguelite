@@ -25,6 +25,7 @@ extends RefCounted
 ##   beckon  (summon) sways side to side and hops once
 ##   cheer   (rally)  three quick jumps, stretching up
 ##   rage    (a boss's phase change) shakes hard and swells
+##   (v0.14) a sidestep (CoreSim dodge_fill): a quick low hop aside
 
 const KIND_POSES := {
 	"dash": "crouch", "shot": "draw", "ring": "inflate", "slam": "rise", "summon": "beckon",
@@ -48,6 +49,13 @@ static func of(sim: CoreSim, e: int) -> Dictionary:
 	var out := {"off": Vector2.ZERO, "scale": Vector2.ONE, "rot": 0.0, "flip": -1, "glint": false}
 	var en := sim.enemies
 	var state: int = en.mv_state[e]
+	# v0.14 a sidestep (CoreSim ai `dodge`): a quick low hop, squashed on take-off and landing.
+	var hop := sim.dodge_fill(e)
+	if hop >= 0.0 and state == EnemyPool.MV_NONE:
+		var up := sin(hop * PI)
+		out["off"] = Vector2(0.0, -5.0 * up)
+		out["scale"] = Vector2(1.0 + 0.12 * (1.0 - up), 1.0 - 0.12 * (1.0 - up))
+		return out
 	if state == EnemyPool.MV_NONE:
 		return out
 	var tick := sim.tick + en.id[e] * 7

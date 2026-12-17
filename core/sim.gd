@@ -385,6 +385,8 @@ var ev_moves: Array = []
 var ev_tells: Array = []
 ## v0.12 the tentacle arm's lash this tick: [from, to, what ("enemy", "pickup", "miss"), enemy id].
 var ev_lash: Array = []
+## v0.14 smarter colleagues (CoreSim AI section below): [pos, sidestep dir] per dodge this tick.
+var ev_dodges: Array = []
 ## v0.12 the tentacle arm (an item's `lash`, ItemSchema): reach in units, cooldown in seconds, how
 ## long a lashed colleague is held, the share of the way it is pulled in, the damage as a share of
 ## a shot. Empty: no lash. The use button lashes when nothing else is in reach to use.
@@ -606,6 +608,7 @@ func start_room(index: int, entry_door: int = -1) -> void:
 	_infight_tick.clear()
 	_spread_tick.clear()
 	_spread_from_tick.clear()
+	_ai_reset()
 	player_pos = Vector2(RoomLayout.PLAYER_START)
 	if entry_door >= 0:
 		var d := Vector2(room.doors[(entry_door + 2) % 4].get_center())
@@ -781,6 +784,7 @@ func enter_room(id: int, entry_door: int) -> void:
 	_infight_tick.clear()
 	_spread_tick.clear()
 	_spread_from_tick.clear()
+	_ai_reset()
 	player_pos = Vector2(RoomLayout.PLAYER_START)
 	if entry_door >= 0:
 		var d := Vector2(room.doors[(entry_door + 2) % 4].get_center())
@@ -1826,6 +1830,7 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false) ->
 	ev_moves.clear()
 	ev_tells.clear()
 	ev_lash.clear()
+	ev_dodges.clear()
 	ev_swings.clear()
 	ev_beam = false
 	ev_shield_blocks.clear()
@@ -2539,6 +2544,7 @@ func _update_enemies() -> void:
 	# v0.4: damage over time and charm hits follow the player's hit damage (with the item
 	# stacking factor), like every other player hit.
 	var dmg_stat := _damage
+	_ai_tick()
 	for e in enemies.count:
 		if enemies.alive[e] == 0:
 			continue
@@ -2586,13 +2592,19 @@ func _update_enemies() -> void:
 		# faster than it turns gets round its shield.
 		if dist > 0.01 and shield_up(e):
 			_turn_face(e, to_player / dist)
+		var ai: Dictionary = def.get("ai", {})
 		if enemies.stun[e] > 0.0:
 			enemies.stun[e] -= DT
 		elif enemies.mv_state[e] != EnemyPool.MV_NONE:
 			_update_move(e, def, to_player, dist, speed_mult)
+		elif not charmed and not afraid and _ai_dodging(e):
+			# v0.14 a sidestep in progress (its hop is the view's; the attacks still count down).
+			pass
 		else:
 			var dir := Vector2.ZERO
-			if charmed:
+			if not charmed and not afraid and _ai_try_dodge(e, ai):
+				pass
+			elif charmed:
 				var o := enemies.nearest(p, 400.0, enemies.id[e])
 				if o >= 0:
 					dir = (enemies.pos[o] - p).normalized()
@@ -2602,6 +2614,8 @@ func _update_enemies() -> void:
 				dir = -to_player / maxf(dist, 0.001)
 			elif enemies.behaviour[e] == EnemyPool.B_FLANK:
 				dir = _flank_dir(e, p, to_player, dist)
+			elif enemies.behaviour[e] == EnemyPool.B_RANGED and _ai_covers(e, ai):
+				dir = _cover_dir(e, def, p, dist)
 			elif enemies.behaviour[e] == EnemyPool.B_RANGED:
 				var keep := float(def.get("keepDistance", 120.0))
 				if dist < keep * 0.8:
@@ -2611,6 +2625,8 @@ func _update_enemies() -> void:
 				else:
 					var side := 1.0 if enemies.id[e] % 2 == 0 else -1.0
 					dir = (to_player / maxf(dist, 0.001)).orthogonal() * side
+			elif _ai_slot.has(enemies.id[e]):
+				dir = _slot_dir(e, p, dist)
 			else:
 				# Towards the player around the furniture (straight when the way is clear).
 				dir = room.steer(p, player_pos, enemies.radius[e])
@@ -2645,14 +2661,21 @@ func _update_enemies() -> void:
 							or (kind == "summon" and _summon_full(shot))):
 						enemies.shot_cd[slot] = 0.0
 						continue
+					# v0.14 a colleague behind cover holds its shot until it has stepped out.
+					if kind == "shot" and _ai_covers(e, ai) and not _fire_line(p):
+						enemies.shot_cd[slot] = 0.0
+						continue
 					enemies.shot_cd[slot] += float(shot.get("interval", 2.0)) / fire_rate_mult
+					if kind == "shot":
+						_ai_fired[enemies.id[e]] = tick
 					if is_move:
-						_start_move(e, a, shot, to_player)
+						_start_move(e, a, shot, _lead_aim(e, ai, shot, 0.0))
+						_squad_call(e, def, shot)
 						break
 					elif kind == "summon":
 						_summon(e, shot)
 					else:
-						_enemy_fire(e, shot, to_player)
+						_enemy_fire(e, shot, _lead_aim(e, ai, shot, 0.0))
 		if dist < enemies.radius[e] + PLAYER_CONTACT and charge_left <= 0.0 and not _just_rammed(e):
 			# v0.12: a running dash or bounce hits with its own `damage` (a move you should have read).
 			var touch := float(def.get("contactDamage", 1.0))
@@ -2909,7 +2932,10 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 			# v0.12: how long it follows the player before the line is fixed is the attack's `track`
 			# (share of the windup; 0.4 before v0.12).
 			if (kind == "dash" or kind == "shot") and enemies.mv_t[e] > enemies.mv_len[e] * (1.0 - float(at.get("track", TRACK))) and dist > 0.01:
-				enemies.mv_dir[e] = to_player / dist
+				# v0.14 a colleague with `ai.lead` aims where the player will be when the shot (or the
+				# dash) gets there, counting the rest of the windup too.
+				var led := _lead_aim(e, def.get("ai", {}), at, enemies.mv_t[e])
+				enemies.mv_dir[e] = led.normalized() if led.length_squared() > 0.01 else to_player / dist
 			if enemies.mv_t[e] > 0.0:
 				return
 			match kind:
@@ -3020,6 +3046,13 @@ func _flank_dir(e: int, p: Vector2, to_player: Vector2, dist: float) -> Vector2:
 	if rel.dot(front) < FLANK_SIDE:
 		return room.steer(p, player_pos, r)
 	var side := rel - front * rel.dot(front)
+	# v0.14 with a surround slot (more than one colleague closing in) the flanker takes its slot's
+	# side, so two flankers come round both sides instead of the same one.
+	var slot: Vector2 = _ai_slot.get(enemies.id[e], Vector2.ZERO)
+	if slot != Vector2.ZERO:
+		var want := slot - front * slot.dot(front)
+		if want.length_squared() > 0.0004:
+			side = want
 	if side.length_squared() < 0.0004:
 		side = front.orthogonal() * (1.0 if enemies.id[e] % 2 == 0 else -1.0)
 	var target := player_pos + side.normalized() * FLANK_DIST
@@ -3031,6 +3064,431 @@ func _flank_dir(e: int, p: Vector2, to_player: Vector2, dist: float) -> Vector2:
 	if room.line_clear(p, target, r):
 		return (target - p).normalized()
 	return room.steer(p, player_pos, r)
+
+
+## v0.14 smarter colleagues (Mark, 17 Dec 2026: "Game is still too easy ... Don't solve it with
+## more enemies - make enemies smarter (flanking, leading shots, dodging, cover use, coordinated
+## attacks)"). Per enemy type an `ai` block (enemies.json) turns each on; Tuning has a factor or a
+## switch for each (balance.cfg [ai]). Every draw is from the combat stream; the v0.12 tells still
+## come before every attack.
+##   lead (0..1): an aimed shot (a fan or a single; not a ring, a wall or a closing ring) aims that
+##     share of the way to where the player will be when it arrives, from the player's walking
+##     velocity (the actual movement, smoothed); a told shot or dash counts the rest of its windup
+##     too. A dash leads half as much. At most LEAD_MAX_T s ahead.
+##   dodge (chance): a player shot about to hit (within DODGE_HORIZON s) makes it hop aside
+##     (DODGE_SPEED for DODGE_TIME s, once per DODGE_CD s; a failed roll waits DODGE_MISS_CD s).
+##   cover (bool, ranged types): it waits behind shot-blocking furniture on the far side from the
+##     player, steps out when its next shot is due (COVER_PEEK s before) and holds its shot until it
+##     has a line of fire; after COVER_STALE s without a shot it stays out until it has fired.
+##   surround (bool, chasers): the colleagues closing in share the circle round the player, each
+##     walking round the player (closing in to about SURROUND_R) to its own side before it goes
+##     straight in: a pincer, never a queue.
+##   squad (bool): when it starts a told shot or dash, one colleague of the squad (two from floor 6)
+##     on another side of the player with a shot or dash nearly ready starts its own SQUAD_STAGGER
+##     s later: crossfire. A caller waits SQUAD_CD s before it calls again.
+## AI_RAMP scales lead and dodge on the first floors (index 0, 1, 2), so the start stays learnable;
+## squads start on floor 2.
+const AI_RAMP: Array[float] = [0.4, 0.7, 0.9]
+const LEAD_MAX_T := 1.1
+const DODGE_HORIZON := 0.35
+const DODGE_PAD := 6.0
+const DODGE_SPEED := 300.0
+const DODGE_TIME := 0.16
+const DODGE_CD := 1.4
+const DODGE_MISS_CD := 0.5
+const DODGE_EVERY := 4
+const DODGE_SCAN := 160
+const COVER_EVERY := 30
+const COVER_PAD := 12.0
+const COVER_PEEK := 0.6
+const COVER_STALE := 3.5
+const SURROUND_R := 80.0
+const SURROUND_EVERY := 10
+## A chaser more than this many radians off its side walks round the player first.
+const SURROUND_ARC := 1.0
+const SQUAD_PULL := 1.2
+const SQUAD_STAGGER := 0.18
+const SQUAD_COS := 0.77
+const SQUAD_RANGE := 420.0
+const SQUAD_CD := 2.5
+var _ai_pvel := Vector2.ZERO
+var _ai_prev := Vector2.ZERO
+## id -> [s left, velocity] of a running sidestep; id -> tick from which it may dodge again.
+var _ai_dodge := {}
+var _ai_dodge_ready := {}
+## id -> its cover spot (Vector2.INF: none) and the tick it chooses again; id -> tick of its last shot.
+var _ai_cover := {}
+var _ai_cover_tick := {}
+var _ai_fired := {}
+## id -> the unit vector of its side of the player (surround).
+var _ai_slot := {}
+var _ai_squad_ready := {}
+
+
+func _ai_reset() -> void:
+	_ai_pvel = Vector2.ZERO
+	_ai_prev = Vector2.INF
+	_ai_dodge.clear()
+	_ai_dodge_ready.clear()
+	_ai_cover.clear()
+	_ai_cover_tick.clear()
+	_ai_fired.clear()
+	_ai_slot.clear()
+	_ai_squad_ready.clear()
+
+
+## The factor on lead and dodge on this floor (AI_RAMP; 1.0 from floor 4, and outside a floor run
+## the first floor's).
+func ai_ramp() -> float:
+	return AI_RAMP[floor_index] if floor_index < AI_RAMP.size() else 1.0
+
+
+## Once per tick: the player's smoothed walking velocity (a jump, a new room, is not walking) and
+## the surround slots.
+func _ai_tick() -> void:
+	if _ai_prev != Vector2.INF:
+		var v := (player_pos - _ai_prev) / DT
+		if v.length() > 600.0:
+			v = Vector2.ZERO
+		_ai_pvel = _ai_pvel.lerp(v, 0.25)
+	_ai_prev = player_pos
+	if (tick % SURROUND_EVERY) == 0:
+		_assign_slots()
+
+
+## The velocity the colleagues read off the player (units/s).
+func player_drift() -> Vector2:
+	return _ai_pvel
+
+
+## Where enemy e aims attack `at`: the direction to the player, led by its `ai.lead` for an aimed
+## shot or a dash; `extra` s of windup still to come before it goes.
+func _lead_aim(e: int, ai: Dictionary, at: Dictionary, extra: float) -> Vector2:
+	var p: Vector2 = enemies.pos[e]
+	var to := player_pos - p
+	var kind: String = at.get("kind", "shot")
+	var lead := float(ai.get("lead", 0.0)) * Tuning.ai_lead * ai_ramp()
+	if lead <= 0.0 or player_dead or not (kind == "shot" or kind == "dash"):
+		return to
+	if kind == "shot" and (str(at.get("form", "fan")) != "fan" or float(at.get("spread", 0.0)) >= 300.0):
+		return to
+	var speed := float(at.get("speed", 90.0)) * (shot_speed_mult if kind == "shot" else speed_mult)
+	if kind == "dash":
+		lead *= 0.5
+	return lead_point(p, speed, lead, extra) - p
+
+
+## The point `lead` (0..1) of the way from the player to where it will be when something leaving
+## `from` at `speed` units/s after `extra` s reaches it (the player keeps its velocity), inside the room.
+func lead_point(from: Vector2, speed: float, lead: float, extra := 0.0) -> Vector2:
+	var to := player_pos - from
+	var v := _ai_pvel
+	if speed <= 1.0 or v.length_squared() < 1.0:
+		return player_pos
+	# |to + v (extra + t)| = speed t: the flight time t of the intercept.
+	var start := to + v * extra
+	var a := v.dot(v) - speed * speed
+	var b := 2.0 * start.dot(v)
+	var c := start.dot(start)
+	var t := start.length() / speed
+	if absf(a) > 0.001:
+		var disc := b * b - 4.0 * a * c
+		if disc >= 0.0:
+			var sq := sqrt(disc)
+			var best := INF
+			for x in [(-b - sq) / (2.0 * a), (-b + sq) / (2.0 * a)]:
+				if x > 0.0 and x < best:
+					best = x
+			if best < INF:
+				t = best
+	t = minf(t + extra, LEAD_MAX_T)
+	var inner := Rect2(RoomLayout.INNER).grow(-PLAYER_BODY)
+	return (player_pos + v * t * lead).clamp(inner.position, inner.end)
+
+
+## True (and moves it) while enemy e is in a sidestep.
+func _ai_dodging(e: int) -> bool:
+	var id: int = enemies.id[e]
+	if not _ai_dodge.has(id):
+		return false
+	var d: Array = _ai_dodge[id]
+	enemies.pos[e] = room.resolve_circle(enemies.pos[e] + d[1] * DT, enemies.radius[e], false)
+	d[0] = float(d[0]) - DT
+	if float(d[0]) <= 0.0:
+		_ai_dodge.erase(id)
+	return true
+
+
+## The share (0..1) of enemy slot e's sidestep done, or -1 when it is not dodging (for the view).
+func dodge_fill(e: int) -> float:
+	var d = _ai_dodge.get(enemies.id[e], null)
+	if d == null:
+		return -1.0
+	return clampf(1.0 - float(d[0]) / DODGE_TIME, 0.0, 1.0)
+
+
+## Looks (every DODGE_EVERY ticks, staggered) for a player shot about to hit enemy e and, on a
+## roll of its `ai.dodge`, starts a sidestep away from the shot's line. True when it started one.
+func _ai_try_dodge(e: int, ai: Dictionary) -> bool:
+	var chance := float(ai.get("dodge", 0.0)) * Tuning.ai_dodge * ai_ramp()
+	if chance <= 0.0 or proj.count == 0:
+		return false
+	var id: int = enemies.id[e]
+	if (tick + id) % DODGE_EVERY != 0 or tick < int(_ai_dodge_ready.get(id, 0)):
+		return false
+	if enemies.held[e] > 0.0 or shield_up(e):
+		return false
+	var p: Vector2 = enemies.pos[e]
+	# The hurtbox capsule's middle and a radius that covers most of it.
+	var c := p + Vector2(0.0, (enemies.hurt_down[e] - enemies.hurt_up[e]) * 0.5)
+	var reach: float = enemies.hurt_r[e] + (enemies.hurt_up[e] + enemies.hurt_down[e]) * 0.25 + DODGE_PAD
+	var stride := maxi(1, ceili(proj.count / float(DODGE_SCAN)))
+	var i := (tick / DODGE_EVERY) % stride
+	while i < proj.count:
+		if proj.dead[i] == 0:
+			var w: Vector2 = proj.vel[i]
+			var ww := w.length_squared()
+			if ww > 1.0:
+				var rel: Vector2 = c - proj.pos[i]
+				var t := rel.dot(w) / ww
+				if t > 0.0 and t < DODGE_HORIZON:
+					var miss := rel - w * t
+					if miss.length() <= reach:
+						return _start_dodge(e, w, miss, chance)
+		i += stride
+	return false
+
+
+func _start_dodge(e: int, w: Vector2, miss: Vector2, chance: float) -> bool:
+	var id: int = enemies.id[e]
+	if rng.combat.randf() >= chance:
+		_ai_dodge_ready[id] = tick + int(DODGE_MISS_CD * TICKS_PER_SECOND)
+		return false
+	var side := w.orthogonal().normalized()
+	if miss.length_squared() > 0.01:
+		if side.dot(miss) < 0.0:
+			side = -side
+	elif id % 2 == 1:
+		side = -side
+	var p: Vector2 = enemies.pos[e]
+	var hop := DODGE_SPEED * DODGE_TIME
+	if not room.is_open(p + side * hop):
+		side = -side
+		if not room.is_open(p + side * hop):
+			_ai_dodge_ready[id] = tick + int(DODGE_MISS_CD * TICKS_PER_SECOND)
+			return false
+	_ai_dodge[id] = [DODGE_TIME, side * DODGE_SPEED]
+	_ai_dodge_ready[id] = tick + int(DODGE_CD * TICKS_PER_SECOND)
+	ev_dodges.append([p, side])
+	return true
+
+
+## True when enemy e uses cover (a ranged type with `ai.cover`, the switch on).
+func _ai_covers(e: int, ai: Dictionary) -> bool:
+	return Tuning.ai_cover and ai.get("cover", false) and enemies.behaviour[e] == EnemyPool.B_RANGED
+
+
+## True when a shot from `from` reaches the player (no shot-blocking furniture in between).
+func _fire_line(from: Vector2) -> bool:
+	for k in room.obstacles.size():
+		if room.blocks_shots[k] != 0 and RoomLayout._segment_hits_rect(from, player_pos, Rect2(room.obstacles[k])):
+			return false
+	return true
+
+
+## Seconds until enemy e's next shot (told or not) is due; INF without one.
+func _next_shot_in(e: int, def: Dictionary) -> float:
+	var attacks: Array = def.get("attacks", [])
+	var best := INF
+	for a in mini(attacks.size(), EnemyPool.ATTACKS):
+		if str(attacks[a].get("kind", "shot")) == "shot":
+			best = minf(best, enemies.shot_cd[a * EnemyPool.MAX + e])
+	return best
+
+
+## A cover spot for enemy e: just behind a shot-blocking obstacle on the far side from the player,
+## at a fair distance from the player (`keepDistance` x 0.7 to x 2.2), open floor, not taken by
+## another colleague; the nearest such spot to e. Vector2.INF when there is none.
+func cover_spot(e: int, keep: float) -> Vector2:
+	var p: Vector2 = enemies.pos[e]
+	var r: float = enemies.radius[e]
+	var inner := Rect2(RoomLayout.INNER).grow(-r - 4.0)
+	var best := Vector2.INF
+	var best_score := INF
+	for k in room.obstacles.size():
+		if room.blocks_shots[k] == 0:
+			continue
+		var box := Rect2(room.obstacles[k])
+		if box.size.x < 12.0 or box.size.y < 12.0 or not inner.intersects(box):
+			continue
+		var centre := box.get_center()
+		var away := centre - player_pos
+		if away.length_squared() < 1.0:
+			continue
+		away = away.normalized()
+		var half := box.size * 0.5
+		var to_edge := minf(half.x / maxf(absf(away.x), 0.001), half.y / maxf(absf(away.y), 0.001))
+		var spot := centre + away * (to_edge + r + COVER_PAD)
+		if not inner.has_point(spot) or not room.is_open(spot) or room._nav_blocked(room._nav_cell(spot)):
+			continue
+		var pd := spot.distance_to(player_pos)
+		if pd < keep * 0.7 or pd > keep * 2.2:
+			continue
+		if not RoomLayout._segment_hits_rect(player_pos, spot, box):
+			continue
+		var score := p.distance_to(spot)
+		for o in enemies.count:
+			if o != e and enemies.alive[o] != 0 and _ai_cover.get(enemies.id[o], Vector2.INF).distance_squared_to(spot) < 900.0:
+				score += 200.0
+		if score < best_score:
+			best_score = score
+			best = spot
+	return best
+
+
+## A covering colleague's way: to its cover spot while its next shot is not due, else out into the
+## open as a ranged colleague (towards the player until it has a line of fire).
+func _cover_dir(e: int, def: Dictionary, p: Vector2, dist: float) -> Vector2:
+	var id: int = enemies.id[e]
+	var keep := float(def.get("keepDistance", 120.0))
+	var r: float = enemies.radius[e]
+	if tick >= int(_ai_cover_tick.get(id, 0)):
+		_ai_cover_tick[id] = tick + COVER_EVERY + id % 7
+		_ai_cover[id] = cover_spot(e, keep)
+	var spot: Vector2 = _ai_cover.get(id, Vector2.INF)
+	var stale := tick - int(_ai_fired.get(id, tick - 1)) > int(COVER_STALE * TICKS_PER_SECOND) and _ai_fired.has(id)
+	if spot != Vector2.INF and dist > keep * 0.6 and _next_shot_in(e, def) > COVER_PEEK and not stale:
+		if p.distance_squared_to(spot) < 16.0:
+			return Vector2.ZERO
+		return room.steer(p, spot, r)
+	# Out of cover: as an ordinary ranged colleague, but towards the player while the line is blocked.
+	if not _fire_line(p):
+		return room.steer(p, player_pos, r)
+	var to := player_pos - p
+	if dist < keep * 0.8:
+		return -to / maxf(dist, 0.001)
+	if dist > keep * 1.2:
+		return room.steer(p, player_pos, r)
+	return (to / maxf(dist, 0.001)).orthogonal() * (1.0 if id % 2 == 0 else -1.0)
+
+
+## The surround slots: the chasers (an ordinary colleague walking at the player, `ai.surround`)
+## share the circle round the player, in the order they stand round it, evenly spaced and turned
+## as little as possible from where they are. The slots are dealt again only when the chasers
+## change (one freed, one more in), so nobody swaps sides on the way. One chaser alone has none.
+func _assign_slots() -> void:
+	if not Tuning.ai_surround or player_dead:
+		_ai_slot.clear()
+		return
+	var who: Array = []
+	for e in enemies.count:
+		if enemies.alive[e] == 0 or enemies.rank[e] == 2:
+			continue
+		var b: int = enemies.behaviour[e]
+		if b == EnemyPool.B_RANGED or enemies.speed[e] <= 0.0:
+			continue
+		var t: int = enemies.type[e]
+		if t >= enemy_defs.size() or not enemy_defs[t].get("ai", {}).get("surround", false):
+			continue
+		var d: Vector2 = enemies.pos[e] - player_pos
+		who.append([d.angle(), enemies.id[e]])
+	var n := who.size()
+	if n < 2:
+		_ai_slot.clear()
+		return
+	var same := n == _ai_slot.size()
+	if same:
+		for w in who:
+			if not _ai_slot.has(int(w[1])):
+				same = false
+				break
+	if same:
+		return
+	_ai_slot.clear()
+	who.sort_custom(func(x, y): return x[0] < y[0] or (x[0] == y[0] and x[1] < y[1]))
+	var step := TAU / n
+	# The circular mean of (angle - k step): the turn that moves them least.
+	var sx := 0.0
+	var sy := 0.0
+	for k in n:
+		var a: float = who[k][0] - k * step
+		sx += cos(a)
+		sy += sin(a)
+	var base := atan2(sy, sx)
+	for k in n:
+		_ai_slot[int(who[k][1])] = Vector2.RIGHT.rotated(base + k * step)
+
+
+## A chaser with a slot: straight at the player (around the furniture) once it stands within
+## SURROUND_ARC of its side; else round the player towards its side, closing in to SURROUND_R
+## plus its reach on the way (out of the player's reach, never through the player).
+func _slot_dir(e: int, p: Vector2, dist: float) -> Vector2:
+	var r: float = enemies.radius[e]
+	var slot: Vector2 = _ai_slot[enemies.id[e]]
+	if dist < 1.0:
+		return Vector2.ZERO
+	var rel := (p - player_pos) / dist
+	var off := rel.angle_to(slot)
+	if absf(off) < SURROUND_ARC:
+		return room.steer(p, player_pos, r)
+	var ring := SURROUND_R + r + PLAYER_CONTACT
+	# Godot's orthogonal() turns towards smaller angles: the way round is its opposite for off > 0.
+	var round_dir := (rel.orthogonal() * (-1.0 if off > 0.0 else 1.0) + rel * clampf((ring - dist) / ring, -1.5, 1.0)).normalized()
+	if room.is_open(p + round_dir * (r + 6.0)):
+		return round_dir
+	return room.steer(p, player_pos, r)
+
+
+## Enemy e just started told attack `at`: one squad mate (two from floor 6) on another side of the
+## player, with a told shot or dash that fits and is due within SQUAD_PULL s, starts its own
+## SQUAD_STAGGER s later (the next one twice that).
+func _squad_call(e: int, def: Dictionary, at: Dictionary) -> void:
+	if not Tuning.ai_squad or floor_index < 1 or def.get("boss", false) or not def.get("ai", {}).get("squad", false):
+		return
+	var kind: String = at.get("kind", "shot")
+	if kind != "shot" and kind != "dash":
+		return
+	var id: int = enemies.id[e]
+	if tick < int(_ai_squad_ready.get(id, 0)):
+		return
+	var mine := (enemies.pos[e] - player_pos).normalized()
+	var want := 2 if floor_index >= 5 else 1
+	var picks: Array = []
+	for o in enemies.count:
+		if o == e or enemies.alive[o] == 0 or enemies.mv_state[o] != EnemyPool.MV_NONE or enemies.stun[o] > 0.0:
+			continue
+		var od: Dictionary = enemy_defs[enemies.type[o]]
+		if od.get("boss", false) or not od.get("ai", {}).get("squad", false) or _pattern_on(o, od):
+			continue
+		if tick < int(_ai_squad_ready.get(enemies.id[o], 0)):
+			continue
+		var to: Vector2 = enemies.pos[o] - player_pos
+		var d := to.length()
+		if d > SQUAD_RANGE or d < 1.0 or (to / d).dot(mine) > SQUAD_COS:
+			continue
+		if (statuses.charm_index >= 0 and enemies.has_status(o, statuses.charm_index)) \
+				or (statuses.flee_index >= 0 and enemies.has_status(o, statuses.flee_index)):
+			continue
+		var attacks: Array = od.get("attacks", [])
+		for b in mini(attacks.size(), EnemyPool.ATTACKS):
+			var ob: Dictionary = attacks[b]
+			var ok: String = ob.get("kind", "shot")
+			if not (ok == "shot" or ok == "dash") or not is_move_attack(ob) or not _moves_on(o, od, ob):
+				continue
+			if d > float(ob.get("reach", 1.0e9)) or d < float(ob.get("min_reach", 0.0)):
+				continue
+			var slot := b * EnemyPool.MAX + o
+			if enemies.shot_cd[slot] > SQUAD_PULL:
+				continue
+			picks.append([(to / d).dot(mine), o, slot])
+			break
+	if picks.is_empty():
+		return
+	picks.sort_custom(func(x, y): return x[0] < y[0] or (x[0] == y[0] and x[1] < y[1]))
+	_ai_squad_ready[id] = tick + int(SQUAD_CD * TICKS_PER_SECOND)
+	for k in mini(want, picks.size()):
+		enemies.shot_cd[int(picks[k][2])] = SQUAD_STAGGER * (k + 1)
+		_ai_squad_ready[enemies.id[int(picks[k][1])]] = tick + int(SQUAD_CD * TICKS_PER_SECOND)
 
 
 ## Pushes overlapping enemies apart (half each), in slot order, so a horde spreads out instead

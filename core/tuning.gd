@@ -37,6 +37,13 @@ static var reward_odds: Array = FloorMap.REWARD_ODDS.duplicate(true)
 static var quality_weight: Array = LootTable.QUALITY_WEIGHT.duplicate()
 ## Debug: every enemy falls to its first hit.
 static var one_hit_kills := false
+## v0.14 smarter colleagues (Mark, 17 Dec 2026: "make enemies smarter"; CoreSim, the `ai` block of
+## an enemy type): factors on every type's lead and dodge chance, and the three behaviours on/off.
+static var ai_lead := 1.0
+static var ai_dodge := 1.0
+static var ai_cover := true
+static var ai_surround := true
+static var ai_squad := true
 
 
 static func reset() -> void:
@@ -57,6 +64,11 @@ static func reset() -> void:
 	reward_odds = FloorMap.REWARD_ODDS.duplicate(true)
 	quality_weight = LootTable.QUALITY_WEIGHT.duplicate()
 	one_hit_kills = false
+	ai_lead = 1.0
+	ai_dodge = 1.0
+	ai_cover = true
+	ai_surround = true
+	ai_squad = true
 
 
 ## The factor of floor `index` (0-based, as CoreSim.floor_index) in `table`, 1.0 when not listed.
