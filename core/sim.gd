@@ -429,6 +429,8 @@ var senior_meter := 0.0
 ## The active tier (1-based), 0 when not transformed.
 var senior_tier := 0
 var senior_left := 0.0
+## The whole time of the running transformation (the HUD's countdown).
+var senior_time := 0.0
 ## Transformations so far this run.
 var senior_count := 0
 ## The tier transformed into this tick (0: none).
@@ -584,11 +586,16 @@ func set_items(items: Array[ItemDef]) -> void:
 		lashes += 1
 		for k in it.lash:
 			var v := float(it.lash[k])
-			lash_cfg[k] = minf(float(lash_cfg.get(k, v)), v) if k == "cooldown" or k == "auto" else maxf(float(lash_cfg.get(k, 0.0)), v)
+			lash_cfg[k] = minf(float(lash_cfg.get(k, v)), v) if k == "cooldown" or k == "auto" or k == "strike" else maxf(float(lash_cfg.get(k, 0.0)), v)
 	if lashes > 1:
 		lash_cfg["reach"] = float(lash_cfg.get("reach", LASH_REACH)) + LASH_STACK * (lashes - 1)
 	# v0.13: the best of each number (the shortest swing time and beam charge).
 	swing_cfg = _best_of(items, "swing", ["rate"])
+	# v0.14 `wave` is "every n-th swing": the most often wins (the smallest above 0).
+	for it in items:
+		var w := float(it.swing.get("wave", 0.0))
+		if w > 0.0:
+			swing_cfg["wave"] = minf(float(swing_cfg.get("wave", w)), w) if float(swing_cfg.get("wave", 0.0)) > 0.0 else w
 	beam_cfg = _best_of(items, "beam", ["charge"])
 	hunt_cfg = _best_of(items, "hunt", [])
 	bill_cfg = _best_of(items, "bill", ["rate", "boss"])
@@ -1443,11 +1450,11 @@ func _update_pickups(use: bool) -> void:
 ## reach), whichever way the player aims. The use button still lashes on its own cooldown.
 var lash_auto_cd := 0.0
 func _auto_lash() -> void:
-	if lash_cfg.is_empty() or not lash_cfg.has("auto") or player_dead:
+	if lash_cfg.is_empty() or player_dead:
 		return
 	lash_auto_cd = maxf(lash_auto_cd - DT, 0.0)
 	lash_strike_cd = maxf(lash_strike_cd - DT, 0.0)
-	if lash_auto_cd > 0.0 or lash_cd > 0.0:
+	if not lash_cfg.has("auto") or lash_auto_cd > 0.0 or lash_cd > 0.0:
 		_strike()
 		return
 	var reach := float(lash_cfg.get("reach", LASH_REACH))
@@ -2305,7 +2312,13 @@ func cur_swing() -> Dictionary:
 	var out := swing_cfg.duplicate()
 	for k in ts:
 		var v := float(ts[k])
-		out[k] = (minf(float(out.get(k, v)), v) if k == "rate" else maxf(float(out.get(k, v)), v))
+		if k == "wave" and float(out.get("wave", 0.0)) > 0.0 and v > 0.0:
+			out[k] = minf(float(out[k]), v)
+		else:
+			out[k] = (minf(float(out.get(k, v)), v) if k == "rate" else maxf(float(out.get(k, v)), v))
+	# A transformed swing knocks back: a carried lasso's pull does not turn it into a vacuum.
+	if not ts.has("pull"):
+		out["pull"] = 0.0
 	return out
 
 
@@ -2326,22 +2339,22 @@ func _swing() -> void:
 	var dmg := hit_damage() * float(sw.get("damage", 2.0))
 	var knock := float(sw.get("knockback", 30.0))
 	var pull := float(sw.get("pull", 0.0))
-	# v0.14 a lunge: the player steps into the swing (in steps, never through a desk).
-	var lunge := float(sw.get("lunge", 0.0))
-	if lunge > 0.0:
-		var steps := maxi(int(ceil(lunge / 8.0)), 1)
-		for st in steps:
-			player_pos = room.resolve_circle(player_pos + dir * (lunge / steps), PLAYER_BODY, doors_open)
 	for e in enemies.count:
 		if enemies.alive[e] == 0 or not _in_arc(enemies.pos[e], reach + enemies.radius[e], dir, half):
 			continue
 		var away: Vector2 = enemies.pos[e] - player_pos
 		var big: bool = enemy_defs[enemies.type[e]].get("boss", false)
 		if pull > 0.0 and not big:
-			# v0.14 a lasso: pulled in, to just in front of the player.
-			var to := player_pos + away.normalized() * (PLAYER_BODY + enemies.radius[e] + 10.0)
-			enemies.pos[e] = room.resolve_circle(enemies.pos[e].lerp(to, clampf(pull, 0.0, 1.0)), enemies.radius[e], false)
-			grid_dirty = true
+			# v0.14 a lasso: pulled in towards just in front of the player, in steps of at most 8
+			# units (never through a desk); one already that close stays.
+			var near := PLAYER_BODY + enemies.radius[e] + 10.0
+			var unit := away.normalized() if away.length_squared() > 0.01 else dir
+			var way := (away.length() - near) * clampf(pull, 0.0, 1.0)
+			if way > 0.0:
+				var steps := maxi(int(ceil(way / 8.0)), 1)
+				for st in steps:
+					enemies.pos[e] = room.resolve_circle(enemies.pos[e] - unit * (way / steps), enemies.radius[e], false)
+				grid_dirty = true
 		elif knock > 0.0 and not big:
 			# In steps of at most 8 units, so a knock never pops a colleague through a desk.
 			var unit := away.normalized() if away.length_squared() > 0.01 else dir
@@ -2356,6 +2369,12 @@ func _swing() -> void:
 				eshots.dead[i] = 1
 	ev_swings.append([player_pos, dir.angle(), reach, half * 2.0])
 	ev_fired = 1
+	# v0.14 a lunge: after the blow lands, the player steps into it (in steps, never through a desk).
+	var lunge := float(sw.get("lunge", 0.0))
+	if lunge > 0.0:
+		var lsteps := maxi(int(ceil(lunge / 8.0)), 1)
+		for st in lsteps:
+			player_pos = room.resolve_circle(player_pos + dir * (lunge / lsteps), PLAYER_BODY, doors_open)
 	# v0.14 every `wave`-th swing also sends a crescent flying along the aim.
 	_swing_count += 1
 	var wave := int(sw.get("wave", 0.0))
@@ -2424,6 +2443,7 @@ func _transform() -> void:
 	senior_tier = senior_next()
 	senior_count += 1
 	senior_left = float(_senior_tier_cfg().get("time", 6.0)) + float(_senior_item.get("time", 0.0))
+	senior_time = senior_left
 	senior_meter = 0.0
 	ev_senior = senior_tier
 	player_iframes = maxf(player_iframes, float(senior_cfg.get("iframes", 0.6)))

@@ -235,6 +235,7 @@ func reset_run() -> void:
 	_say_time = 0.0
 	_intro_time = 0.0
 	_hr_time = 0.0
+	_attack_bark_wait = 0.0
 	_barks.clear()
 	_free_bubbles.clear()
 	_reply = []
@@ -382,6 +383,10 @@ func boss_intro(boss_name: String, line: String) -> void:
 	_intro_name = boss_name
 	_intro_line = line
 	_intro_time = TICKER_CARD
+	# One ticker at a time: a toast on screen waits until the card is gone.
+	if _toast_time > 0.0:
+		_toast_pending = _toast_text
+		_toast_time = 0.0
 
 
 ## Enemy one-liners (v0.2: "Enemies mogen one liners dropper in text boxes"): now and then a
@@ -469,6 +474,9 @@ func _attack_barks(rng: RandomNumberGenerator, dt: float) -> void:
 		var ids: Array = def.get("attackIds", [])
 		var prefix := ""
 		var k_at := int(ev[4])
+		# A boss's phase change is no attack (its roar says enough).
+		if k_at < 0:
+			continue
 		if k_at >= 0 and k_at < ids.size() and pack.count_keys("BARK_%s_%s_" % [id, str(ids[k_at]).to_upper()]) > 0:
 			prefix = "BARK_%s_%s_" % [id, str(ids[k_at]).to_upper()]
 		elif pack.count_keys("BARK_%s_ATTACK_" % id) > 0:
@@ -538,7 +546,8 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 	_items_text = ""
 	for n in item_names:
 		var t := n if _items_text.is_empty() else _items_text + "  " + n
-		if _small != null and _small.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x > 228:
+		# v0.14: narrower while the Super Senior prompt stands at the end of the line.
+		if _small != null and _small.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x > (100 if sim.senior_ready() else 228):
 			break
 		_items_text = t
 	if sim.floor_mode:
@@ -756,8 +765,7 @@ func _senior_meter() -> void:
 	draw_rect(SENIOR_BAR.grow(1.0), _c("ink"))
 	draw_rect(SENIOR_BAR, _c("uptime-off"))
 	if sim.senior_tier > 0:
-		var tier: Dictionary = sim.senior_cfg.get("tiers", [])[sim.senior_tier - 1]
-		var left := clampf(sim.senior_left / maxf(float(tier.get("time", 6.0)), 0.01), 0.0, 1.0)
+		var left := clampf(sim.senior_left / maxf(sim.senior_time, 0.01), 0.0, 1.0)
 		draw_rect(Rect2(SENIOR_BAR.position, Vector2(floorf(SENIOR_BAR.size.x * left), SENIOR_BAR.size.y)), _c("paper"))
 		return
 	var f := sim.senior_fill()

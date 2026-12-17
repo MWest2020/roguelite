@@ -42,7 +42,11 @@ var _action_queued := false
 var _card_queued := false
 var _power_queued := false
 ## v0.14 set by the game each frame: the SENIOR button shows (and takes touches) only when true.
-var power_ready := false
+var power_ready := false:
+	set(v):
+		if v != power_ready:
+			power_ready = v
+			queue_redraw()
 ## A tap on the left of the HUD band (uptime): the pause menu (v0.3 start), even while waiting.
 var _menu_queued := false
 const MENU_ZONE := 120.0
@@ -84,6 +88,7 @@ func _release_all() -> void:
 	aim_vec = Vector2.ZERO
 	_action_queued = false
 	_card_queued = false
+	_power_queued = false
 
 
 ## True once per press of the action button.

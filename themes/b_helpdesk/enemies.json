@@ -2426,8 +2426,7 @@
        0.6
       ],
       "combo": {
-       "klant_slam": "complaint_fan",
-       "klant_yell": "complaint_fan"
+       "klant_slam": "complaint_fan"
       }
      },
      {
@@ -2446,8 +2445,7 @@
        0.4
       ],
       "combo": {
-       "klant_slam": "complaint_fan",
-       "klant_yell": "klant_slam"
+       "klant_slam": "complaint_fan"
       },
       "feint": 0.3
      }
@@ -3347,9 +3345,9 @@
    "behaviour": "chase",
    "hp": 320,
    "speed": 30,
-   "radius": 24,
+   "radius": 18,
    "hurtbox": {
-    "radius": 42,
+    "radius": 40,
     "up": 78,
     "down": 18
    },
@@ -3417,8 +3415,7 @@
        0.4
       ],
       "combo": {
-       "picket_march": "picket_chant",
-       "picket_banner": "picket_megaphone"
+       "picket_march": "picket_chant"
       },
       "feint": 0.3
      }

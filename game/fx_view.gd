@@ -544,7 +544,7 @@ func _powers_draw() -> void:
 		draw_arc(c, r - 3.0, a0, a0 + sweep, 18, wc, 1.0)
 	var p := GameView.to_screen(sim.player_pos) + Vector2(0, -10)
 	# v0.14 the Super Senior's aura (tiers with `aura`): a flickering ring at its reach.
-	if sim.senior_tier > 0:
+	if sim.senior_tier > 0 and sim.senior_tier <= (sim.senior_cfg.get("tiers", []) as Array).size():
 		var tier: Dictionary = sim.senior_cfg.get("tiers", [])[sim.senior_tier - 1]
 		if float(tier.get("aura", 0.0)) > 0.0:
 			var ar := float(tier.get("aura_reach", 90.0)) * GameView.SCALE
@@ -571,7 +571,7 @@ func _powers_draw() -> void:
 		draw_circle(p, wdt * 0.5, white)
 	for bl in sim.blades:
 		var c := GameView.to_screen(bl[0]) + Vector2(0, -8)
-		var r := float(sim.release_cfg.get("radius", 30.0)) * GameView.SCALE
+		var r := (float(bl[5]) if bl.size() > 6 else float(sim.release_cfg.get("radius", 30.0))) * GameView.SCALE
 		var ang: float = (bl[1] as Vector2).angle()
 		var fade := clampf(float(bl[2]) / 0.3, 0.0, 1.0)
 		var col := cyan

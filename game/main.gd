@@ -1185,10 +1185,18 @@ func _physics_process(_delta: float) -> void:
 		card = Input.is_action_pressed("card") or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or touch_card
 		power = Input.is_action_pressed("power") or _touch.take_power()
 		# v0.14 a water cooler in reach and nothing else to use: a fact or a joke.
-		if use and not _use_was and _cooler_near() and sim.interactable_near() == null and _objects.chest_near() == null \
-				and not _objects.terminal_near() and _objects.note_near() == null:
-			_hud.say(tr("COOLER_NAME"), _line("COOLER_"))
+		var pressed := use and not _use_was
 		_use_was = use
+		if pressed and sim.floor_mode and not sim.player_dead and _cooler_near() and sim.interactable_near() == null \
+				and _objects.chest_near() == null and not _objects.terminal_near() and _objects.note_near() == null:
+			_hud.say(tr("COOLER_NAME"), _line("COOLER_"))
+			_cooler_hold = true
+		# The cooler took the press: the sim sees no use until the button is let go (the tentacle
+		# does not lash at a cooler).
+		if not use:
+			_cooler_hold = false
+		if _cooler_hold:
+			use = false
 	_hud.cooler_near = sim.floor_mode and _cooler_near()
 	_touch.power_ready = sim.senior_ready()
 	var t0 := Time.get_ticks_usec()
@@ -1216,6 +1224,7 @@ func _physics_process(_delta: float) -> void:
 
 ## v0.14 true when a water cooler stands within reach of the player (game view only).
 var _use_was := false
+var _cooler_hold := false
 func _cooler_near() -> bool:
 	if _room_view == null or not sim.doors_open:
 		return false
@@ -1348,6 +1357,8 @@ func _floor_events() -> void:
 		_floor_banner()
 	if sim.ev_room:
 		_hud.hide_lore()
+		# v0.14 the new room's coolers are found when it is drawn.
+		_room_view.coolers.clear()
 		_apply_band_look()
 		var r := sim.floor.room(sim.room_id) if sim.floor_mode else null
 		if r != null and r.kind == "boss" and not r.cleared and sim.floor.boss_type >= 0:
@@ -2294,9 +2305,11 @@ func _render(stepped := true) -> void:
 		var pose := EnemyPose.of(sim, k)
 		# v0.14 a pose with a drawn frame (Karen's hand in the air): that one frame, when the theme
 		# has it (<sprite base>-<pose>.png), for the length of the windup.
+		var posed := false
 		if not str(pose["frame"]).is_empty():
 			var ptex := _pose_texture(t, str(pose["frame"]))
 			if ptex != null:
+				posed = true
 				if s.texture != ptex:
 					s.texture = ptex
 					s.hframes = 1
@@ -2309,12 +2322,13 @@ func _render(stepped := true) -> void:
 			s.flip_h = int(pose["flip"]) == 1
 		var g := _glow_sprites[k]
 		var gt: Texture2D = _glow_textures[t]
-		g.visible = gt != null
+		# v0.14 the walk strip's eye glow does not fit a pose's own frame: off while it shows.
+		g.visible = gt != null and not posed
 		if gt != null:
 			if g.texture != gt:
 				g.texture = gt
-				g.hframes = s.hframes
-				g.offset = s.offset
+				g.hframes = _enemy_frames[t]
+				g.offset = Vector2(-gt.get_width() / g.hframes / 2.0, -gt.get_height()).floor()
 			g.frame = s.frame
 			g.flip_h = s.flip_h
 			# A slow pulse, phased per enemy (visual only, no RNG).
