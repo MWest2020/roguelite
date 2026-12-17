@@ -1440,16 +1440,14 @@
    "track": 0.45
   },
   "klant_rant": {
-   "_doc": "v0.14 De Klant: a short rant, hand in the air: two quick complaints straight at you",
+   "_doc": "v0.14 De Klant: a short rant, hand in the air: three quick complaints in a narrow fan",
    "kind": "shot",
    "shape": "card",
    "interval": 3.6,
    "delay": 1.5,
    "speed": 150,
-   "count": 2,
-   "spread": 10,
-   "volleys": 2,
-   "volley_gap": 0.22,
+   "count": 3,
+   "spread": 18,
    "pose": "yell",
    "windup": 0.6
   },

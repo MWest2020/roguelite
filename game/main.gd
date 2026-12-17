@@ -12,6 +12,7 @@ extends Node2D
 ## --floor=N (start on floor N), --boom (with --screenshot: a computer bursts just before the capture).
 ## --hold-fire (v0.11, with --screenshot: the bot never shoots, so the colleagues' tells show).
 ## --hints (v0.12: the drawn attack hints of the accessibility option, for this run).
+## --senior=T (v0.14, screenshots: the Super Senior bar full, the next transformation tier T).
 ## v0.12 the start flow (title, personnel files, main menu; game/title_menu.gd) shows on a normal
 ## start only: never for --bot, --screenshot, a test (no_settings) or --no-title. With
 ## --screenshot, --show-title, --show-slots, --show-confirm, --show-menu (bare: the main menu),
@@ -324,6 +325,11 @@ func _new_run(seed_code: String) -> void:
 					or (r.layout != null and r.layout.shape == config["room"]):
 				sim.enter_room(r.id, -1)
 				break
+	# v0.14 --senior=T (screenshots): the Super Senior bar full, the next transformation tier T
+	# (the bot presses the power button with two colleagues about).
+	if config.has("senior") and not sim.senior_cfg.is_empty():
+		sim.senior_count = maxi(int(config["senior"]) - 1, 0)
+		sim.senior_meter = sim.senior_need()
 	_loot_given = false
 	_dead_time = 0.0
 	for n in [_room_view, _room_front, _props, _fx, _hitbox, _hud, _objects, _drift]:
@@ -2539,6 +2545,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["floor"] = int(a.substr(8))
 		elif a.begins_with("--room="):
 			c["room"] = a.substr(7)
+		elif a.begins_with("--senior="):
+			c["senior"] = int(a.substr(9))
 		elif a.begins_with("--frames="):
 			c["frames"] = int(a.substr(9))
 		elif a.begins_with("--stress="):

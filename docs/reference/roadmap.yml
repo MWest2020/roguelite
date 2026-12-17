@@ -194,7 +194,18 @@ phases:
       - {item: "Closets and hallways as room shapes, every door reachable (tests)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.13-plan.md#closets-and-hallways"}
       - {item: "Art: rounded obstacles, detail pass on colleagues and players at the same height, terminal and vending machines at scale, OS-like screens per department, blinking mutations", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/80"}
       - {item: "Higher pixel count: Mark's call between more detail at 480x270 (default) and a 960x540 redraw", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/81"}
-      - {item: "Mark's playtest of v0.13", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.13-plan.md"}
+      - {item: "Mark's playtest of v0.13", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.14-plan.md"}
+  - id: v014
+    name: "v0.14: Mark's playtest of v0.13 (17 Dec 2026)"
+    summary: "no room banners, melee for everyone and the Super Senior in five tiers, Karen goes ballistic, The Picket Line on floor 4, HR's safe space, a tentacle that strikes, four new weapons and the Local Model, water coolers with facts and jokes; every NPC and boss at the detail level, wearables on the character; smarter colleagues instead of more"
+    done_means:
+      - {item: "No room names, HR card or canteen/review cards on entry; champion groups, bosses and events as a small ticker of at most two seconds", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.14-plan.md"}
+      - {item: "Melee for every character from the start and three melee items (lasso, paper cutter, umbrella); the Super Senior transformation with five tiers on its own button (keyboard, pad, touch), covered by tests/unit/test_v14.gd", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.14-plan.md"}
+      - {item: "Karen's yell with her hand in the air; The Picket Line as floor 4's alternative boss; HR says it is a safe space while attacking (attack lines per move)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.14-plan.md"}
+      - {item: "The tentacle strikes colleagues by itself, visibly; four new weapons; the Local Model on the AI bill; water coolers with facts and jokes", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.14-plan.md"}
+      - {item: "Art: detail pass on NPCs, bosses, Greats and familiars; readable silhouettes; wearables on the character (hat, headset, skates, board, held melee)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.14-art.md"}
+      - {item: "Smarter colleagues (leading shots, dodging, cover, flanking slots, coordinated attacks), harder than v0.13 on the same 48 bot seeds", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/tuning.md"}
+      - {item: "Mark's playtest of v0.14", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.14-plan.md"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"
@@ -241,7 +252,7 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "Het gevoel: geluiden ondersteunen in plaats van te overheersen, teksten overlappen niet meer, mutaties blijven een mysterie; Dagon gooit vis, elke collega gooit iets eigens, je kunt slaan, stralen en jagen, C.T.H.U.L.H.U. heeft drie fases om te leren, en er zijn kleine kamers en gangen; ronde meubels en meer detail."
+  phase: "Speeltest v0.13 verwerkt: geen kamerbanners meer, iedereen kan slaan, de Super Senior-transformatie in vijf trappen, Karen schreeuwt, De Stakingspost op verdieping 4, nieuwe wapens, alle personages op hetzelfde detailniveau en collega's die slimmer vechten in plaats van met meer."
   next:
-    - "Ik wacht op de speeltest van v0.13: zachtere geluiden, rustigere teksten, Dagon, de nieuwe krachten en de drie fases van C.T.H.U.L.H.U."
+    - "Ik wacht op de speeltest van v0.14: geen kamerbanners, slaan met elk personage, Super Senior in vijf trappen, Karen die ontploft, De Stakingspost en slimmere collega's"
     - "Ik bouw de vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"

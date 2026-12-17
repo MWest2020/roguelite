@@ -67,8 +67,13 @@ func case_for(r: int) -> Dictionary:
 	return {"seed": RngStreams.code_from_entropy(rng.randi()), "items": items, "synthetic": dicts}
 
 
+## v0.14 modules added after the night run of 4 Dec 2026: drawn from the item's own generator
+## (below), never from the case's, so the recorded cases keep their seeds.
+const LATE_MODULES: Array[String] = ["spray"]
+
+
 static func synthetic_item(rng: RandomNumberGenerator, id: String) -> Dictionary:
-	var ids := ModuleRegistry.ids()
+	var ids := ModuleRegistry.ids().filter(func(m): return not m in LATE_MODULES)
 	var mods := []
 	for k in rng.randi_range(1, 3):
 		var mid: String = ids[rng.randi_range(0, ids.size() - 1)]
@@ -94,6 +99,11 @@ static func synthetic_item(rng: RandomNumberGenerator, id: String) -> Dictionary
 				mv[k[0]] = snappedf(mr.randf_range(float(k[1]), float(k[2])), 0.01)
 		if not mv.is_empty():
 			d["movement"] = mv
+	# v0.14 a fifth of the synthetic items also carry a late module (the staple gun's spray).
+	if mr.randf() < 0.2:
+		var late: String = LATE_MODULES[mr.randi_range(0, LATE_MODULES.size() - 1)]
+		var hooks: Array = ModuleRegistry.spec(late)["hooks"]
+		mods.append({"hook": hooks[0], "module": late, "params": ModuleRegistry.random_params(late, mr, StatusTable.CORE_IDS)})
 	return d
 
 

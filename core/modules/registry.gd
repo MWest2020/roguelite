@@ -16,11 +16,6 @@ const MODULES := {
 			"angle": ["float", 0.0, 60.0, 12.0], "damageMult": ["float", 0.05, 2.0, 0.8],
 		},
 	},
-	"spray": {
-		"script": preload("res://core/modules/spray.gd"),
-		"hooks": ["onFire"],
-		"params": {"angle": ["float", 0.0, 30.0, 8.0]},
-	},
 	"backshot": {
 		"script": preload("res://core/modules/backshot.gd"),
 		"hooks": ["onFire"],
@@ -115,6 +110,13 @@ const MODULES := {
 			"radius": ["float", 8.0, 120.0, 32.0], "radiusPerStack": ["float", 0.0, 60.0, 8.0],
 			"damageMult": ["float", 0.05, 3.0, 1.0],
 		},
+	},
+	# v0.14 last in the table: the fuzzer draws modules by index, so the older cases (and the
+	# night run's recorded seeds) stay the same.
+	"spray": {
+		"script": preload("res://core/modules/spray.gd"),
+		"hooks": ["onFire"],
+		"params": {"angle": ["float", 0.0, 30.0, 8.0]},
 	},
 }
 

@@ -21,6 +21,7 @@ const BANNER_MAX_LINES := 4
 const TICKER_FLOOR := 2.6
 const TICKER_CARD := 1.8
 const TICKER_LINES := 2
+const TICKER_TOAST := 2.2
 const TICKER_WRAP := 380.0
 const TICKER_FADE := 0.35
 ## VT323 one step down: the invoice amount, so the slip fits the band.
@@ -212,7 +213,7 @@ func toast(text: String) -> void:
 		_toast_pending = text
 		return
 	_toast_text = text
-	_toast_time = 2.5
+	_toast_time = TICKER_TOAST
 
 
 ## v0.13: true while a banner, a title card, a toast, a note or a box is on screen (the intercom
@@ -454,7 +455,8 @@ func _update_barks(dt: float) -> void:
 ## replaces whatever that colleague was saying, so the words land with the blow.
 func _attack_barks(rng: RandomNumberGenerator, dt: float) -> void:
 	_attack_bark_wait -= dt
-	if _attack_bark_wait > 0.0:
+	# Never over a boss's opening taunt (two bubbles on one head).
+	if _attack_bark_wait > 0.0 or not _taunts.is_empty():
 		return
 	for ev in sim.ev_tells:
 		if ev.size() < 5:
@@ -547,7 +549,7 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		_toast_time -= dt
 		if not _toast_pending.is_empty() and _banner_time <= 0.0 and _intro_time <= 0.0:
 			_toast_text = _toast_pending
-			_toast_time = 2.5
+			_toast_time = TICKER_TOAST
 			_toast_pending = ""
 		_hint_time -= dt
 		_lore_time -= dt
@@ -644,14 +646,11 @@ func _draw() -> void:
 	if _hr_time > 0.0 and not _hr_setup.is_empty():
 		_hr_card()
 	if _toast_time > 0.0 and not _toast_text.is_empty():
-		# v0.13: a toast too wide for the big font (an intercom line) goes small and wrapped.
-		if _font != null and _font.get_string_size(_toast_text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x <= 400.0:
-			_plated(_font, FONT_SIZE, _toast_text, 66.0)
-		else:
-			var tl := _wrap_words(_small, SMALL_SIZE, _toast_text, BANNER_WRAP)
-			for pass_ in 2:
-				for k in tl.size():
-					_plated(_small, SMALL_SIZE, tl[k], 60.0 + k * BANNER_LINE, pass_ == 0, pass_ == 1)
+		# v0.14 (Mark: "blocks view, sticks too long"): a toast (an item, the intercom, a
+		# certificate) is the same small ticker under the HUD band, never in the middle of the room.
+		var tl := _wrap_words(_small, SMALL_SIZE, _toast_text, TICKER_WRAP)
+		if not tl.is_empty():
+			_ticker(tl[0], tl.slice(1, 1 + TICKER_LINES), _toast_time, "paper")
 	if _hint_time > 0.0:
 		var lines := _wrap(_small, SMALL_SIZE, tr(HINT_KEYS.get(scheme, "UI_HINT_MOUSE")), 440.0)
 		for pass_ in 2:
@@ -772,7 +771,7 @@ func _senior_meter() -> void:
 
 ## v0.14 the ticker: the title (player orange) and its lines in the small font on one thin plate
 ## under the HUD band, fading out over the last TICKER_FADE s. Never over the middle of the room.
-func _ticker(title: String, lines: PackedStringArray, left: float) -> void:
+func _ticker(title: String, lines: PackedStringArray, left: float, title_colour := "player") -> void:
 	if _small == null:
 		return
 	var a := clampf(left / TICKER_FADE, 0.0, 1.0)
@@ -782,12 +781,18 @@ func _ticker(title: String, lines: PackedStringArray, left: float) -> void:
 	for r in rows:
 		w = maxf(w, _small.get_string_size(r, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x)
 	var h := rows.size() * BANNER_LINE + 3.0
-	var box := Rect2(floorf((GameView.SIZE.x - w) / 2.0) - 4.0, BAND + 2.0, ceilf(w) + 8.0, h)
+	# Under the boss bars when a fight has them (one row of 14 px each).
+	var bars := 0
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
+			bars += 1
+	var top := BAND + 2.0 + (mini(bars, 3) * 14.0 + 8.0 if bars > 0 else 0.0)
+	var box := Rect2(floorf((GameView.SIZE.x - w) / 2.0) - 4.0, top, ceilf(w) + 8.0, h)
 	draw_rect(box, Color(_c("ink"), 0.72 * a))
 	for k in rows.size():
 		var tw := _small.get_string_size(rows[k], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x
-		var col := Color(_c("player") if k == 0 else _c("paper"), a)
-		_say(_small, SMALL_SIZE, rows[k], Vector2(floorf((GameView.SIZE.x - tw) / 2.0), BAND + 10.0 + k * BANNER_LINE), col)
+		var col := Color(_c(title_colour) if k == 0 else _c("paper"), a)
+		_say(_small, SMALL_SIZE, rows[k], Vector2(floorf((GameView.SIZE.x - tw) / 2.0), top + 8.0 + k * BANNER_LINE), col)
 
 
 ## v0.5 (Mark: "Speech van de enemies moet naarmate ze veranderen in Eldritch wezen verzinken in

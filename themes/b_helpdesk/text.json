@@ -928,7 +928,9 @@
         {"nl": "WE ZIJN GEEN FAMILIE, WE ZIJN EEN VAKBOND!", "en": "WE'RE NOT A FAMILY, WE'RE A UNION!"},
         {"nl": "HET OORTJE IS GEEN CONTRACT!", "en": "THE EARPIECE IS NOT A CONTRACT!"},
         {"nl": "SAMEN STERK, APART OVERWERK!", "en": "UNITED WE STAND, DIVIDED WE DO OVERTIME!"},
-        {"nl": "FASCISTEN DE KANTINE UIT!", "en": "FASCISTS OUT OF THE CANTEEN!"}
+        {"nl": "FASCISTEN DE KANTINE UIT!", "en": "FASCISTS OUT OF THE CANTEEN!"},
+        {"nl": "ONS OVERWERK, ONZE REGELS!", "en": "OUR OVERTIME, OUR RULES!"},
+        {"nl": "GEEN OORTJE ZONDER OVERLEG!", "en": "NO EARPIECE WITHOUT A SAY!"}
       ],
       "BARK_BOSS_PICKET_PICKET_MARCH": [
         {"nl": "Arm in arm! Voorwaarts!", "en": "Arm in arm! Forward!"},
