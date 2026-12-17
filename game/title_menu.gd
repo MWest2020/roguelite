@@ -491,9 +491,14 @@ func _chars() -> void:
 		var nm := tr(str(ch.get("name", "")))
 		_say(_font, 16, nm, Vector2(r.position.x + (r.size.x - _w(_font, 16, nm)) / 2.0, r.position.y + 86), _c("player") if on else _c("paper"))
 		var role := tr(str(ch.get("role", ""))) if ch.has("role") else ""
-		if not role.is_empty():
-			_say(_small, 8, role, Vector2(r.position.x + (r.size.x - _w(_small, 8, role)) / 2.0, r.position.y + 97), _c("desk"))
 		var y := r.position.y + 110
+		if not role.is_empty():
+			# A long title (The Network Engineer) wraps inside the card.
+			var ry := r.position.y + 97
+			for line in _wrap_words(_small, 8, role, r.size.x - 8.0):
+				_say(_small, 8, line, Vector2(r.position.x + (r.size.x - _w(_small, 8, line)) / 2.0, ry), _c("desk"))
+				ry += 9
+			y = maxf(y, ry + 4)
 		for id in STAT_ORDER:
 			_say(_small, 8, _stat_abbr(id), Vector2(r.position.x + 8, y), _c("wall"))
 			var pips := stat_pips(ch.get("stats", {}), id)

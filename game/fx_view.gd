@@ -142,7 +142,8 @@ func ingest() -> void:
 			"whip":
 				_lashes.append([k[1], k[2], LASH_LIFE, "whip"])
 			"chain":
-				_zaps.append([k[1], k[2], 0.16])
+				# The zap line lifts only its end to a body's middle (a guard's zap): lift both.
+				_zaps.append([k[1] + Vector2(0, -24), k[2], 0.16])
 	if sim.ev_beam:
 		_flash = maxf(_flash, 0.06)
 		shake = maxf(shake, 0.2)

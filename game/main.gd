@@ -1671,8 +1671,10 @@ func _char_barks() -> void:
 	var r := sim.floor.room(sim.room_id) if sim.floor_mode else null
 	var boss := r != null and r.kind == "boss" and not r.cleared
 	if boss and not _bark_boss and sim.tick > 40:
+		_bark_boss = true
 		line = _char_line("BOSS_")
-	_bark_boss = boss
+	elif not boss:
+		_bark_boss = false
 	_bark_hp = sim.player_hp
 	if not line.is_empty():
 		_hud.free_bubble(GameView.to_screen(sim.player_pos) + Vector2(0, -40), line)

@@ -111,12 +111,37 @@ func test_desk_hop_dashes_through_and_hurts_every_colleague_it_passes() -> void:
 
 func test_desk_hop_stops_at_a_wall() -> void:
 	var s := _sim([_pack_item("b_bureauhop")])
-	s._add_enemy(0, F.at(30, 0))
-	# Far right in the room: the wall ends the hop inside the room.
-	s.player_pos = Vector2(RoomLayout.INNER.end.x - 20.0, s.player_pos.y)
-	s._add_enemy(0, s.player_pos + Vector2(14, 0))
+	# Far right in the room, a colleague touching him: the hop still lands, the wall ends it.
+	s.player_pos = Vector2(RoomLayout.INNER.end.x - CoreSim.PLAYER_BODY, s.player_pos.y)
+	var e := s._add_enemy(0, s.player_pos + Vector2(10, 0))
+	var hp0: float = s.enemies.hp[e]
 	s.step(Vector2.ZERO, 0)
-	check(s.player_pos.x <= RoomLayout.INNER.end.x, "never through the wall")
+	eq(s.ev_kit.filter(func(k): return k[0] == "dash").size(), 1, "the hop fires")
+	check(s.player_pos.x <= RoomLayout.INNER.end.x - CoreSim.PLAYER_BODY + 0.5, "never through the wall")
+	check(s.enemies.hp[e] < hp0, "the colleague touching him is still hit")
+
+
+func test_desk_hop_is_no_permanent_shield() -> void:
+	var s := _sim([_pack_item("b_bureauhop")])
+	var cd := float(_pack_item("b_bureauhop").swing["rate"]) / (s.stats.get_stat("fireRate") * 1.1)
+	check(CoreSim.DASH_IFRAMES < cd * 0.6, "the hop's untouchable moment (%.2f s) is well under its cooldown (%.2f s)" % [CoreSim.DASH_IFRAMES, cd])
+
+
+func test_kits_give_way_to_a_carried_weapon_and_the_super_senior() -> void:
+	var chop := _item({"id": "t_chop", "swing": {"reach": 82.0, "arc": 170.0, "damage": 1.0, "rate": 1.0}})
+	var s := _sim([_pack_item("b_bureauhop"), chop])
+	check(not s.swing_cfg.has("dash"), "the Desk Hop with an ordinary weapon: the weapon swings")
+	s._add_enemy(0, F.at(40, 30))
+	s.step(Vector2.ZERO, 0)
+	eq(s.ev_swings.size(), 1, "an arc, not a hop")
+	var t := _sim([_pack_item("b_bureauhop")])
+	t.senior_tier = 1
+	t.senior_cfg = {"tiers": [{"time": 5.0, "swing": {"reach": 80, "arc": 160, "damage": 2.0, "rate": 0.9}}]}
+	check(not t.cur_swing().has("dash"), "transformed, Jonathan swings the tier's big arc")
+	var v := _sim([_pack_item("b_patchkabel")])
+	v.senior_tier = 1
+	v.senior_cfg = t.senior_cfg
+	check(not v.cur_swing().has("targets"), "transformed, Vera's swing hits everyone in the arc")
 
 
 # ---------------------------------------------------------------- Hank: the slam
@@ -195,8 +220,16 @@ func test_chain_stays_within_the_recursion_depth() -> void:
 
 
 func test_targets_never_narrow_a_wide_weapon_carried_with_the_whip() -> void:
-	var s := _sim([_pack_item("b_patchkabel"), _item({"id": "t_chop", "swing": {"reach": 82.0, "arc": 170.0, "damage": 1.0, "rate": 1.0}})])
+	var chop := _item({"id": "t_chop", "swing": {"reach": 82.0, "arc": 170.0, "damage": 1.0, "rate": 1.0}})
+	var s := _sim([_pack_item("b_patchkabel"), chop])
 	check(not s.swing_cfg.has("targets"), "a wide chop carried with the cable hits everyone in its arc")
+	var a := s._add_enemy(0, F.at(40, -30))
+	var b := s._add_enemy(0, F.at(40, 30))
+	var c := s._add_enemy(0, F.at(100, 40))
+	var hp := [s.enemies.hp[a], s.enemies.hp[b], s.enemies.hp[c]]
+	s.step(Vector2.ZERO, 0)
+	check(s.enemies.hp[a] < hp[0] and s.enemies.hp[b] < hp[1], "both in the arc are hit")
+	check(s.enemies.hp[c] < hp[2], "and the cable's chain still jumps on to the next")
 	var t := _sim([_pack_item("b_patchkabel")])
 	eq(int(t.swing_cfg.get("targets", 0)), 1, "the cable alone strikes one")
 

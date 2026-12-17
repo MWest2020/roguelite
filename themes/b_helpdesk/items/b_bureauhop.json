@@ -18,7 +18,7 @@
     "damage": 1.6,
     "knockback": 14,
     "deflect": 1,
-    "rate": 0.8,
+    "rate": 1.2,
     "dash": 56
   },
   "unlock": "default"

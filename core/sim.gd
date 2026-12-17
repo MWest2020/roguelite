@@ -425,7 +425,7 @@ var ev_swings: Array = []
 var ev_kit: Array = []
 ## v0.15 the Desk Hop: s untouchable after a hop, and how close a colleague's body must come to
 ## the hopping body to be hit.
-const DASH_IFRAMES := 0.3
+const DASH_IFRAMES := 0.12
 const DASH_PAD := 6.0
 ## v0.15 how far a shockwave knocks a colleague out.
 const SHOCK_KNOCK := 30.0
@@ -614,6 +614,9 @@ func set_items(items: Array[ItemDef]) -> void:
 			swing_cfg["shock"] = minf(float(swing_cfg.get("shock", sh)), sh) if float(swing_cfg.get("shock", 0.0)) > 0.0 else sh
 		if not it.swing.is_empty() and float(it.swing.get("targets", 0.0)) <= 0.0:
 			swing_cfg.erase("targets")
+		# The same for the Desk Hop: carried with an ordinary weapon, the weapon swings.
+		if not it.swing.is_empty() and float(it.swing.get("dash", 0.0)) <= 0.0:
+			swing_cfg.erase("dash")
 	beam_cfg = _best_of(items, "beam", ["charge"])
 	hunt_cfg = _best_of(items, "hunt", [])
 	bill_cfg = _best_of(items, "bill", ["rate", "boss"])
@@ -2334,16 +2337,18 @@ func cur_swing() -> Dictionary:
 	var out := swing_cfg.duplicate()
 	for k in ts:
 		var v := float(ts[k])
-		if k == "wave" and float(out.get("wave", 0.0)) > 0.0 and v > 0.0:
+		if (k == "wave" or k == "shock") and float(out.get(k, 0.0)) > 0.0 and v > 0.0:
 			out[k] = minf(float(out[k]), v)
 		else:
 			out[k] = (minf(float(out.get(k, v)), v) if k == "rate" else maxf(float(out.get(k, v)), v))
 	# A transformed swing knocks back: a carried lasso's pull does not turn it into a vacuum.
 	if not ts.has("pull"):
 		out["pull"] = 0.0
-	# v0.15 and it hits everyone in its arc (a whip's single target widens).
+	# v0.15 and it hits everyone in its arc (a whip's single target widens), as a swing, not a hop.
 	if not ts.has("targets"):
 		out.erase("targets")
+	if not ts.has("dash"):
+		out.erase("dash")
 	return out
 
 
@@ -2377,10 +2382,13 @@ func _swing() -> void:
 		if enemies.alive[e] != 0 and _in_arc(enemies.pos[e], reach + enemies.radius[e], dir, half):
 			struck.append(e)
 	var targets := int(sw.get("targets", 0.0))
-	if targets > 0 and struck.size() > targets:
+	if (targets > 0 and struck.size() > targets) or (float(sw.get("chain", 0.0)) > 0.0 and struck.size() > 1):
 		var at := player_pos
 		struck.sort_custom(func(a: int, b: int) -> bool: return enemies.pos[a].distance_squared_to(at) < enemies.pos[b].distance_squared_to(at))
-		struck.resize(targets)
+		if targets > 0 and struck.size() > targets:
+			struck.resize(targets)
+	# Where the nearest was struck, before a pull moves it (the cable's end, the chain's start).
+	var hit_pos: Vector2 = enemies.pos[struck[0]] if not struck.is_empty() else player_pos + dir * reach
 	for e in struck:
 		var away: Vector2 = enemies.pos[e] - player_pos
 		var big: bool = enemy_defs[enemies.type[e]].get("boss", false)
@@ -2410,10 +2418,10 @@ func _swing() -> void:
 	ev_fired = 1
 	if targets > 0:
 		# v0.15 a whip: a cable out to the one it struck (or to its full reach on a swatted shot).
-		ev_kit.append(["whip", player_pos, enemies.pos[struck[0]] if not struck.is_empty() else player_pos + dir * reach])
-		_whip_chain(sw, struck, dmg)
+		ev_kit.append(["whip", player_pos, hit_pos])
 	else:
 		ev_swings.append([player_pos, dir.angle(), reach, half * 2.0])
+	_whip_chain(sw, struck, dmg, hit_pos)
 	# v0.14 a lunge: after the blow lands, the player steps into it (in steps, never through a desk).
 	var lunge := float(sw.get("lunge", 0.0))
 	if lunge > 0.0:
@@ -2471,6 +2479,10 @@ func _desk_hop(sw: Dictionary, dir: Vector2, dmg: float) -> void:
 	var dash := float(sw.get("dash", 0.0))
 	var steps := maxi(int(ceil(dash / 4.0)), 1)
 	var passed: Array[int] = []
+	# Those already touching the body are passed too (a hop into a desk still lands its blow).
+	for e in enemies.count:
+		if enemies.alive[e] != 0 and enemies.pos[e].distance_to(player_pos) <= PLAYER_BODY + enemies.radius[e] + DASH_PAD:
+			passed.append(e)
 	for st in steps:
 		var nxt := room.resolve_circle(player_pos + dir * (dash / steps), PLAYER_BODY, doors_open)
 		if nxt.distance_squared_to(player_pos) < 0.25:
@@ -2479,7 +2491,9 @@ func _desk_hop(sw: Dictionary, dir: Vector2, dmg: float) -> void:
 		for e in enemies.count:
 			if enemies.alive[e] != 0 and not passed.has(e) and enemies.pos[e].distance_to(player_pos) <= PLAYER_BODY + enemies.radius[e] + DASH_PAD:
 				passed.append(e)
-	player_iframes = maxf(player_iframes, DASH_IFRAMES)
+	# Untouchable only for a hop that went somewhere (a hop held into a wall is no shield).
+	if player_pos.distance_to(from) > 4.0:
+		player_iframes = maxf(player_iframes, DASH_IFRAMES)
 	var knock := float(sw.get("knockback", 0.0))
 	var side := Vector2(-dir.y, dir.x)
 	for e in passed:
@@ -2498,7 +2512,7 @@ func _desk_hop(sw: Dictionary, dir: Vector2, dmg: float) -> void:
 ## v0.15 the whip's chain (Vera): from the struck colleague the hit jumps to the nearest other
 ## within `chain_range`, `chain` times (at most the recursion depth), each for `chain_damage` x
 ## the swing's damage.
-func _whip_chain(sw: Dictionary, struck: Array[int], dmg: float) -> void:
+func _whip_chain(sw: Dictionary, struck: Array[int], dmg: float, from: Vector2) -> void:
 	var jumps := mini(int(sw.get("chain", 0.0)), ProjectileManager.MAX_DEPTH)
 	if jumps <= 0 or struck.is_empty():
 		return
@@ -2506,23 +2520,24 @@ func _whip_chain(sw: Dictionary, struck: Array[int], dmg: float) -> void:
 	var cd := dmg * float(sw.get("chain_damage", 0.7))
 	var done: Array[int] = []
 	done.assign(struck)
-	var last: int = struck[0]
+	# The first jump starts where the struck one stood when the cable hit (before its pull).
+	var at := from
 	for j in jumps:
 		var best := -1
 		var best_d := INF
 		for e in enemies.count:
 			if enemies.alive[e] == 0 or done.has(e):
 				continue
-			var d: float = enemies.pos[e].distance_to(enemies.pos[last])
+			var d: float = enemies.pos[e].distance_to(at)
 			if d <= span + enemies.radius[e] and d < best_d:
 				best = e
 				best_d = d
 		if best < 0:
 			return
-		ev_kit.append(["chain", enemies.pos[last], enemies.pos[best]])
+		ev_kit.append(["chain", at, enemies.pos[best]])
 		damage_enemy(best, cd, 0)
 		done.append(best)
-		last = best
+		at = enemies.pos[best]
 
 
 ## v0.14 the Super Senior: the meter's goal.
