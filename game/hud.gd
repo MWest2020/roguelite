@@ -596,8 +596,9 @@ func _draw() -> void:
 	# hollow (state by value, not colour alone).
 	var max_hp := int(sim.stats.get_stat("health"))
 	var hp := int(ceil(sim.player_hp))
-	# Segments narrow when health grows (overpowered is a feature), so the row stays 84 px wide.
-	var step := clampi(84 / maxi(max_hp, 1), 2, 7)
+	# Segments narrow when health grows (overpowered is a feature), so the row stays 64 px wide
+	# (v0.15: 84 before, and Hank's twelve pushed FIREWALL into the floor line).
+	var step := clampi(64 / maxi(max_hp, 1), 2, 7)
 	for k in max_hp:
 		var r := Rect2(5 + k * step, 10, step - 1, 6)
 		if k < hp:
@@ -608,7 +609,7 @@ func _draw() -> void:
 			draw_rect(r, _c("uptime-off"))
 			if r.size.x > 2:
 				draw_rect(r.grow(-1), _c("ink"))
-	var fx := 9 + mini(maxi(max_hp, 6) * step, 84)
+	var fx := 9 + mini(maxi(max_hp, 6) * step, 64)
 	_text(_small, "UI_FIREWALL", Vector2(fx, 7), _c("wall"))
 	var shields := int(ceil(sim.stats.get_stat("shield"))) + sim.player_shield
 	for k in maxi(shields, 1):
