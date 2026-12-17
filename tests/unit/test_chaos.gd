@@ -134,7 +134,11 @@ func test_wearables_exist() -> void:
 		var tex := pack.texture(table[key])
 		check(tex != null, "%s has a sprite" % key)
 		if tex != null:
-			eq(Vector2i(tex.get_size()), Vector2i(pack.texture(pack.meta["player"]["sprite"]).get_size()), "%s lines up with the player strip" % key)
+			# v0.14: same width (the player's four frames); a strip may have rows on top (a hat, rising
+			# hair): game/main.gd _align_wear draws it bottom-centred on the feet.
+			var sp_size := Vector2i(pack.texture(pack.meta["player"]["sprite"]).get_size())
+			eq(int(tex.get_width()), sp_size.x, "%s lines up with the player strip" % key)
+			check(int(tex.get_height()) >= sp_size.y, "%s is at least the player's height" % key)
 	var worn := 0
 	for it in pack.items:
 		var w = it.visual.get("wear", null)
