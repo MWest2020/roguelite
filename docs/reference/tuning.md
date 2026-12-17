@@ -677,3 +677,47 @@ Levers: per type the `ai` block (`lead`, `dodge`, `cover`, `weave`, `surround`, 
 `CoreSim.AI_RAMP` (the first floors), `SQUAD_PULL`, `SQUAD_CD`, `DODGE_CD`, `BRACKET`,
 `COVER_PEEK`; the steepest: `balance.cfg` `[floor_damage]` (floors 2-3 first), `[floor_hp]`, and
 `levels.json` `senior.need` (how often the Super Senior comes).
+
+### v0.15a: four characters, four kits
+
+Part 1 of the v0.15 design (PR #87, topic 2). The kits (item files, `swing` block; Core keys in
+`ItemSchema.SWING_KEYS`):
+
+| Character | Kit | Numbers | Stats |
+|---|---|---|---|
+| Mike | Wired Headset (`b_bedrade_headset`), the classic arc | unchanged: reach 66, arc 110, 1.6x, rate 1.0 | base |
+| Jonathan | Desk Hop (`b_bureauhop`): a dash through colleagues | `dash` 64 units (trigger: reach 78, arc 50), 2.0x to everyone passed (once each), knocked 22 aside, rate 1.2, untouchable `CoreSim.DASH_IFRAMES` 0.15 s only for a hop that moved | speed x1.22, fire x1.1, damage x0.9, -1 health, a random active item |
+| Hank | Five-Kilo Keyboard (`b_vijfkilotoetsenbord`) as a slam | reach 46, arc 360, 2.2x, knockback 36, rate 1.25; `shock` 3: every third slam a 96-unit shockwave for 1.6x, `CoreSim.SHOCK_KNOCK` 30 | as v0.9 (+6 health, short range) |
+| Vera | Patch Cable (`b_patchkabel`): a whip | reach 124, arc 30, `targets` 1 (the nearest), 2.4x, `pull` 0.35, `chain` 2 within 90 units for 0.8x each (capped at depth 3), swats shots in its line, rate 1.0 | -1 health, range x1.25 |
+
+How the numbers were found (bot, `tools/survival_probe.gd -- --seeds=16 --first=0/16/32
+--floors=14 --human --character=N`, 48 seeds per character, v0.14 = main at 72abf53 with the same
+command; merged by `table15.py` in the experiment folder):
+
+- First try (Desk Hop 56 units, 1.6x, rate 0.8, 0.3 s untouchable; Patch Cable 1.6x, pull 0.75,
+  one chain jump): Jonathan alive after floor 4 48 % (v0.14: 71 %), Vera 25 %: the hop put him in
+  the middle of the crowd and the cable pulled every colleague onto Vera.
+- agy's review: 0.3 s untouchable on a 0.18 s cooldown was a permanent shield; now 0.15 s on 0.27 s.
+- Second try (hop 64 units, 2.0x; cable pull 0.45, two jumps, 2.0x): Jonathan 58 %, Vera 42 %.
+- Third (cable 2.4x, pull 0.35, swats shots in its line): the table below.
+
+| Character | Build | seeds | alive after floor 2 | after 4 | after 8 | finished 14 | ½-hearts lost per room, floors 1-4 | clear time per room, floors 1-4 | median run (min) |
+|---|---|---|---|---|---|---|---|---|---|
+| Mike (arc) | v0.14 | 48 | 92 % | 69 % | 33 % | 3 | 0.36 | 8.8 s | 12.4 |
+| Mike (arc) | **v0.15a** | 48 | 92 % | 69 % | 33 % | 3 | 0.36 | 8.8 s | 12.4 |
+| Jonathan (v0.14: Laptop Bash) | v0.14 | 48 | 96 % | 71 % | 29 % | 1 | 0.42 | 8.1 s | 10.2 |
+| Jonathan (Desk Hop) | **v0.15a** | 48 | 90 % | 58 % | 21 % | 3 | 0.63 | 8.4 s | 8.2 |
+| Hank (v0.14: keyboard arc + crescent) | v0.14 | 48 | 100 % | 75 % | 12 % | 0 | 0.57 | 5.6 s | 8.9 |
+| Hank (slam + shockwave) | **v0.15a** | 48 | 100 % | 77 % | 23 % | 0 | 0.75 | 5.9 s | 7.7 |
+| Vera (Patch Cable, new) | **v0.15a** | 48 | 92 % | 69 % | 23 % | 3 | 0.43 | 7.6 s | 8.9 |
+
+Mike's row is identical to v0.14 on all 48 seeds (his kit did not change; the sim is
+deterministic), which also shows the other rows differ only by their kits. Hank gained the most
+(the shockwave clears crowds round him: alive after floor 8 doubles), Jonathan stays the fragile
+fast one (more hits taken per room, the hop goes into the crowd; 58 % alive after floor 4 against
+71 % with v0.14's Laptop Bash), and Vera, new, lands level with Mike. The bot fires along its
+eight directions and never lines up Vera's cable or Jonathan's hop on purpose; read the rows as a
+floor for a human.
+
+Levers: the item files above; `CoreSim.DASH_IFRAMES`, `DASH_PAD` (how close the hop must pass),
+`SHOCK_KNOCK`; the characters' `stats` in `theme.json`.

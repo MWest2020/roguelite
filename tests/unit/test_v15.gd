@@ -197,7 +197,7 @@ func test_whip_pulls_one_colleague_in_and_the_hit_chains_to_the_next() -> void:
 	var d0: float = s.enemies.pos[first].distance_to(s.player_pos)
 	s.step(Vector2.ZERO, 0)
 	eq(s.ev_kit.filter(func(k): return k[0] == "whip").size(), 1, "the fire button whips")
-	check(s.enemies.pos[first].distance_to(s.player_pos) < d0 - 25.0, "the nearest is pulled in")
+	check(s.enemies.pos[first].distance_to(s.player_pos) < d0 - 20.0, "the nearest is pulled in")
 	check(s.enemies.hp[first] < hp[first], "and hurt")
 	var hurt_others := 0
 	for e in [second, by_first]:
