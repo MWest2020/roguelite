@@ -943,12 +943,6 @@ func _build_nodes() -> void:
 		_player.add_child(w)
 		_wear_sprites.append(w)
 	_align_wear()
-	# v0.14 the Super Senior's look (wear/senior-<tier>.png), over every wearable.
-	_senior_sprite = Sprite2D.new()
-	_senior_sprite.hframes = _player.hframes
-	_senior_sprite.centered = false
-	_senior_sprite.visible = false
-	_player.add_child(_senior_sprite)
 	# Light pools and vignette over the room, the player shots and the characters, under effects,
 	# enemy shots, the HUD and the hitbox.
 	_light = preload("res://game/light_view.gd").new()
@@ -2413,6 +2407,9 @@ func _update_wear() -> void:
 	var outfit := str(progress.meta.get("outfit", "")) if progress != null else ""
 	if not outfit.is_empty() and progress.outfits().has(outfit):
 		worn[outfit] = true
+	# v0.14 the Super Senior's tier as a wearable (theme.json wear senior_<tier>, in the theme's order).
+	if sim != null and sim.senior_tier > 0:
+		worn["senior_%d" % sim.senior_tier] = true
 	for k in worn:
 		keys += k
 	# v0.13 eyes on the mutations: a blink now and then, wide after an explosion nearby.
@@ -2438,29 +2435,16 @@ func _update_wear() -> void:
 	_wear_key = keys
 
 
-## v0.14 the Super Senior on the player: the tier's overlay (hair up like static, the tie afloat)
-## and a glow in the tier's colour that pulses (theme.json `senior_looks`: per tier [overlay,
-## colour]); the overlay shows only when the theme has it.
-var _senior_sprite: Sprite2D
+## v0.14 the Super Senior on the player: the tier's overlay is a wearable (senior_<tier>,
+## _update_wear); here the glow in the tier's colour that pulses (theme.json `senior_looks`: per
+## tier [overlay, colour]).
 func _update_senior_look() -> void:
-	if _senior_sprite == null:
-		return
 	var tier := sim.senior_tier if sim != null else 0
-	_senior_sprite.visible = false
 	_player.self_modulate = Color.WHITE
 	if tier <= 0:
 		return
 	var looks: Array = pack.meta.get("senior_looks", [])
 	var look: Array = looks[tier - 1] if tier <= looks.size() else []
-	var rel := str(look[0]) if look.size() > 0 else "wear/senior-%d.png" % tier
-	if ResourceLoader.exists(pack.dir + rel):
-		var tex := pack.texture(rel)
-		if _senior_sprite.texture != tex:
-			_senior_sprite.texture = tex
-			_senior_sprite.offset = Vector2(-tex.get_width() / _senior_sprite.hframes / 2.0, -tex.get_height()).floor()
-		_senior_sprite.visible = true
-		_senior_sprite.frame = _player.frame % _senior_sprite.hframes
-		_senior_sprite.flip_h = _player.flip_h
 	var col := Color(str(look[1])) if look.size() > 1 else Color(1.0, 0.75, 0.2)
 	var pulse := 0.5 + 0.5 * sin(sim.tick * 0.35)
 	_player.self_modulate = Color.WHITE.lerp(col, 0.18 + 0.12 * pulse) * 1.15

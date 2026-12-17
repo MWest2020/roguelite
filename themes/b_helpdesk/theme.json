@@ -62,13 +62,13 @@
     ]
   },
   "senior_looks": [
-    ["wear/senior-1.png", "#FFB23A"],
-    ["wear/senior-2.png", "#FFC85A"],
-    ["wear/senior-3.png", "#FFD27A"],
-    ["wear/senior-4.png", "#7FE0D0"],
-    ["wear/senior-5.png", "#F4FAFF"]
+    ["senior_1", "#FFB23A"],
+    ["senior_2", "#FFC85A"],
+    ["senior_3", "#FFD27A"],
+    ["senior_4", "#7FE0D0"],
+    ["senior_5", "#F4FAFF"]
   ],
-  "_doc_senior_looks": "v0.14 the Super Senior per tier (levels.json `senior`): [overlay on the player (drawn like a wearable), the colour of the glow]. Our own look: hair standing up like static off the carpet and the tie afloat; amber, then sparks, long hair, the deep's teal and white-hot.",
+  "_doc_senior_looks": "v0.14 the Super Senior per tier (levels.json `senior`): [its wearable key (wear senior_<tier>), the colour of the glow]. Our own look: hair standing up like static off the carpet and the tie afloat; amber, then sparks, long hair, the deep's teal and white-hot.",
   "challenges": {
     "_doc": "v0.12 (Mark, 15 Dec 2026: 'Maybe have some challenges'): runs with a fixed seed or a changed rule, from the main menu's Challenges (game/challenges.gd has every field). name/desc: string keys. seed: 'weekly' (the same seed for everyone from Monday to Sunday) or a code; stats: on top of the character's (flat, mult); enemy_speed and enemy_attack_rate: factors on every colleague's walk speed and attack rate; start_floor: 1-based; goal_floor: the floor to clear (done when the next one starts, or on a win). Done ones are kept per personnel file (counter challenge_<id>).",
     "list": [

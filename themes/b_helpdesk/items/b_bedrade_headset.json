@@ -19,5 +19,8 @@
     "deflect": 1,
     "rate": 1.0
   },
-  "unlock": "default"
+  "unlock": "default",
+  "visual": {
+    "wear": "headset"
+  }
 }
