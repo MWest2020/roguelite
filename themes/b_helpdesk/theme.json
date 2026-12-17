@@ -207,6 +207,12 @@
     "host_e3": "characters/npc-kantine-e3.png"
   },
   "drift": ["props/drift/chair.png", "props/drift/monitor.png", "props/drift/papers.png", "props/drift/mug.png", "props/drift/stapler.png", "props/drift/lamp.png", "props/drift/plant.png", "props/drift/phone.png", "props/drift/binder.png", "props/drift/keyboard.png"],
+  "silhouette": {
+    "_doc": "v0.14 (Mark, 17 Dec 2026: 'clearer sprite details ... readable silhouettes'): a thin cool rim light round every character sprite (game/silhouette.gdshader); its strength per band look (floors.json `look`), `default` for the rest. The ink outline drowns on the darkest floors (luminance 22-28), so those get the strongest rim.",
+    "color": "#C8D6FF",
+    "default": 0.3,
+    "alpha": {"deep": 0.5, "cloud": 0.5, "conclave": 0.5, "board": 0.4, "roof": 0.4}
+  },
   "wear": {
     "_doc": "v0.3 wearables (Mark: 'Changes in appearance on the main character'): layered over the player in this order while an item with visual.wear carries the key; strips of 4 frames aligned to the player's (art/props-v03/build.py, by agy).",
     "_doc_v14": "v0.14 (Mark, 17 Dec 2026: 'Headhunter's Hat item: no hat appears on the character - missed chance. Items that are wearables should show on the character.'): board and skates under everything, the Super Senior tiers (senior_1..senior_5, the content's transformation shows one at a time) after the mutations, then the headset, the hat and the two carried melee weapons on top; drawn by code (art/wear-v14/build.py). A strip may be taller than the player's: game/main.gd _align_wear draws every strip bottom-centred.",

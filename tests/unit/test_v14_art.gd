@@ -95,3 +95,15 @@ func test_new_sprites_for_the_content() -> void:
 		check(t != null and t.get_size() == Vector2(12, 13), "icon-%s.png at the pedestal size" % n)
 	for n in SHOTS:
 		check(pack.texture("projectiles/%s.png" % n) != null, "projectiles/%s.png exists" % n)
+
+
+func test_silhouette_rim_is_strongest_on_the_dark_floors() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	var sil: Dictionary = pack.meta.get("silhouette", {})
+	var by_look: Dictionary = sil.get("alpha", {})
+	var dflt := float(sil.get("default", 0.0))
+	check(dflt > 0.0 and dflt < 0.5, "a subtle rim on every floor (%s)" % dflt)
+	for look in ["deep", "cloud", "conclave"]:
+		check(float(by_look.get(look, 0.0)) > dflt, "a stronger rim on the dark %s floor" % look)
+	var shader := load("res://game/silhouette.gdshader") as Shader
+	check(shader != null and shader.code.contains("rim_alpha"), "the rim shader loads")
