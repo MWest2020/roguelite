@@ -13,6 +13,7 @@ extends Node2D
 ## --hold-fire (v0.11, with --screenshot: the bot never shoots, so the colleagues' tells show).
 ## --hints (v0.12: the drawn attack hints of the accessibility option, for this run).
 ## --senior=T (v0.14, screenshots: the Super Senior bar full, the next transformation tier T).
+## --stand (v0.15f, with --bot: the player stands still at the start, for stills of the forms).
 ## --transform (v0.15b, with --senior=T: transformed at tier T from the first tick, for good; the
 ## bot stands still and holds fire, for a still of the character's form).
 ## --audio (v0.15c, with --bot: the music and sound effects play at their defaults, for the preview
@@ -1211,8 +1212,9 @@ func _physics_process(_delta: float) -> void:
 		# long enough to show their tells.
 		if config.get("hold_fire", false):
 			aim = -1
-		# v0.15b --transform (screenshots of the forms): the player stands still.
-		if config.get("transform", false):
+		# v0.15b --transform (screenshots of the forms): the player stands still; v0.15f --stand
+		# does the same without a transformation (the forms-2 preview's stills of the mutations).
+		if config.get("transform", false) or config.get("stand", false):
 			move = Vector2.ZERO
 			aim = -1
 	else:
@@ -2690,6 +2692,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["locale"] = a.substr(9)
 		elif a.begins_with("--character="):
 			c["character"] = int(a.substr(12))
+		elif a == "--stand":
+			c["stand"] = true
 		elif a == "--show-options":
 			c["show_options"] = true
 		elif a == "--show-intro" or a.begins_with("--show-intro="):
