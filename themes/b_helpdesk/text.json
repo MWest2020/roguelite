@@ -1171,7 +1171,7 @@
         {"nl": "OMROEP: Ticket #1 wordt vandaag 28. Taart bij lade 2.", "en": "PA: Ticket #1 turns 28 today. Cake at Tray 2."},
         {"nl": "OMROEP: SLA 99,9 %. De 0,1 % bent u, mevrouw Jansen.", "en": "PA: SLA 99.9 %. The 0.1 % is you, Mrs Jansen."},
         {"nl": "OMROEP: Wachtwoord resetten? Zeg het oude even hardop.", "en": "PA: Password reset? Say your old one out loud, please."},
-        {"nl": "OMROEP: Geef de reservemuis terug. We volgen de kabel al.", "en": "PA: Return the spare mouse. We're following its cable."},
+        {"nl": "OMROEP: Reservemuis kwijt? De kabel leidt naar u.", "en": "PA: Return the spare mouse. Its cable leads to you."},
         {"nl": "OMROEP: Bij storingen is de helpdesk dicht. Te druk.", "en": "PA: The helpdesk is closed during outages. Too busy."},
         {"nl": "OMROEP: Wachtrij leeg. Het wachtrijsysteem ligt eruit.", "en": "PA: Ticket queue cleared. The queue system crashed."}
       ],
