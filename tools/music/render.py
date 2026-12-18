@@ -27,16 +27,16 @@ import soundfile as sf
 
 SR = 44100
 BARS = 16
-RENDER_DATE = "2026-12-14"  # bump when the music changes
-MUSIC_VERSION = "v0.10"      # v0.10: dark, cinematic, orchestral rock (Mark's mail of 14 Dec 2026)
+RENDER_DATE = "2026-12-18"  # bump when the music changes
+MUSIC_VERSION = "v0.15e"     # v0.15e: 9 % slower; classic, alt and beyond tracks (Mark's mail of 18 Dec 2026)
 REPO = Path(__file__).resolve().parents[2]
 OUT_DIR = REPO / "themes" / "b_helpdesk" / "audio" / "music"
 GENERATOR = "tools/music/render.py"
 TRUE_PEAK_DB = -3.0          # ceiling for every file (4x oversampled estimate)
 KB_PER_SECOND = 10.8         # Vorbis budget per second of loop (about 86 kbit/s)
-MAX_FILE_KB = 400            # and never more than this per file (the long, slow loops)
+MAX_FILE_KB = 500            # and never more than this per file (v0.15e: the slower loops run up to 53 s)
 MAX_VORBIS_LEVEL = 0.9       # libsndfile's Vorbis encoder can crash (SIGSEGV) at levels near 1.0
-TOTAL_LIMIT = 7_000_000      # all files together (v0.9: 18 loops and the stinger; v0.8 had 3 MB for 8)
+TOTAL_LIMIT = 9_500_000      # all files together (v0.15e: 20 loops and the stinger; v0.9 had 7 MB for 18)
 
 # The run's identity: our own four-note hold-music figure, written for this game.
 # (semitones above the tonic, start in beats, length in beats)
@@ -2569,28 +2569,415 @@ def supply(T):
     }, t60=3.0, verb_lp=4500, dly_beats=1.5, dly_fb=0.35, lp=9000, lp_order=2)
 
 
-# name, bpm, seed, builder, loudness target (LUFS), style, purpose. Style: "office" (floors 1-8,
-# inside the tower), "sphere" (floors 9-14, out into space), "boss", "calm" (canteen, item rooms).
-# tests/unit/test_music_floors.gd reads the style from provenance.json.
+# ================================================================ v0.15e: the new direction
+# Mark's mail of 18 Dec 2026: "Music maybe a tad slower? And this is what I envision: Classic
+# floors: melodic, emotional, heavy percussion, gothic tones. Alt level (we will need them sooner
+# or later): industrial, atmospheric, distorted, horror-inspired. Beyond floor 8: glitchy,
+# experimental, ambient horror." docs/explanation/music-direction.md has the plan. The classic
+# floors are one composer (classic) with a set per floor: its own key, tempo, progression,
+# melody, lead voice, percussion and one quiet office detail, so every floor keeps a loop of its
+# own (#68). All voices are synthesised here; no samples, no borrowed melodies.
+
+def organ(rng, freqs, dur, *, att=0.05, rel=0.7, stops=((1, 1.0), (2, 0.55), (3, 0.22), (4, 0.3), (6, 0.1), (8, 0.12)),
+          chiff=0.12, trem=0.0, width=0.6, lp=5200.0):
+    """A pipe organ (additive): per note a few ranks of sine pipes at harmonic footages with a
+    small mistuning each, a breathy chiff as the pipe speaks, an optional tremulant. Stereo by
+    spreading the ranks."""
+    n = int((dur + rel) * SR)
+    t = np.arange(n) / SR
+    env = _env(t, dur, att, rel, "sustain")
+    sigs = []
+    for f in freqs:
+        for r, a in stops:
+            fr = f * r * 2 ** (rng.uniform(-4, 4) / 1200)
+            if fr > 11000:
+                continue
+            sigs.append(a * sine(phase(fr, n) + rng.random()))
+    x = _spread(sigs, width) / np.sqrt(max(1, len(sigs)) / 2)
+    if chiff:
+        nz = filt(rng.standard_normal(n), hp=min(freqs) * 3, lp=6000)
+        x += chiff * norm(nz)[:, None] * (np.exp(-t / 0.04) * np.minimum(t / 0.005, 1))[:, None]
+    if trem:
+        x *= (1 - trem * (0.5 + 0.5 * np.sin(2 * np.pi * 5.6 * t)))[:, None]
+    return fade(norm(filt(x, hp=30, lp=lp)) * env[:, None], fout=0.02)
+
+
+def church_bell(rng, f, decay=4.0):
+    """A big bell: a struck metal body tuned with a minor third in its partials (hum, prime,
+    tierce, quint, nominal), long and slightly beating. Stereo."""
+    return metal_hit(rng, f=f, decay=decay, length=decay * 1.6, ratios=(0.5, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0), noise=0.15)
+
+
+MINOR = (0, 2, 3, 5, 7, 8, 10)
+# Chord per bar for the four progressions (root as semitones above the tonic; the chord is built
+# from the minor scale, the dominant (7) major, gothic harmonic minor).
+PROGS = {
+    "P1": (0, 8, 3, 10, 0, 5, 7, 7),       # i VI III VII i iv V V
+    "P2": (0, 5, 8, 7, 0, 10, 8, 7),       # i iv VI V i VII VI V
+    "P3": (0, 10, 8, 10, 0, 3, 5, 7),      # i VII VI VII i III iv V
+    "P4": (0, 0, 8, 8, 5, 5, 7, 7),        # i i VI VI iv iv V V
+}
+# Our own melodies, one per progression: per bar [(semitones above the tonic, start beat, beats)].
+MELODIES = {
+    "P1": [[(7, 0, 2), (5, 2, 1), (3, 3, 1)], [(0, 0, 3), (3, 3, 1)], [(7, 0, 1.5), (10, 1.5, 0.5), (12, 2, 2)],
+           [(10, 0, 2), (7, 2, 1), (8, 3, 1)], [(7, 0, 3), (3, 3, 1)], [(5, 0, 1), (8, 1, 1), (12, 2, 1.5), (10, 3.5, 0.5)],
+           [(8, 0, 1), (7, 1, 1), (11, 2, 2)], [(11, 0, 2), (7, 2, 2)]],
+    "P2": [[(0, 0, 1), (3, 1, 1), (7, 2, 2)], [(8, 0, 1), (7, 1, 1), (5, 2, 2)], [(3, 0, 1), (5, 1, 1), (8, 2, 1), (12, 3, 1)],
+           [(11, 0, 3), (8, 3, 1)], [(7, 0, 1.5), (12, 1.5, 0.5), (15, 2, 2)], [(14, 0, 1), (12, 1, 1), (10, 2, 2)],
+           [(8, 0, 1), (12, 1, 1), (10, 2, 1), (8, 3, 1)], [(7, 0, 2), (11, 2, 2)]],
+    "P3": [[(12, 0, 3), (10, 3, 1)], [(7, 0, 2), (10, 2, 1), (14, 3, 1)], [(12, 0, 2), (8, 2, 2)],
+           [(10, 0, 1), (7, 1, 1), (5, 2, 2)], [(3, 0, 1), (7, 1, 1), (12, 2, 2)],
+           [(15, 0, 1.5), (14, 1.5, 0.5), (12, 2, 1), (10, 3, 1)], [(8, 0, 2), (5, 2, 1), (8, 3, 1)],
+           [(11, 0, 2), (12, 2, 1), (11, 3, 1)]],
+    "P4": [[(7, 0, 4)], [(8, 0, 2), (7, 2, 2)], [(12, 0, 3), (10, 3, 1)], [(8, 0, 4)], [(5, 0, 2), (8, 2, 2)],
+           [(12, 0, 2), (10, 2, 1), (8, 3, 1)], [(7, 0, 2), (11, 2, 2)], [(14, 0, 2), (11, 2, 2)]],
+}
+
+
+def chord_of(tonic, root):
+    """The triad on `root` (semitones above the tonic) in harmonic minor: the dominant is major."""
+    assert root % 12 in MINOR, f"chord root {root} is not in the minor scale"
+    octave = root - root % 12
+    deg = MINOR.index(root % 12)
+    third = octave + MINOR[(deg + 2) % 7] + (12 if deg + 2 >= 7 else 0)
+    fifth = octave + MINOR[(deg + 4) % 7] + (12 if deg + 4 >= 7 else 0)
+    if root % 12 == 7:
+        third = octave + 11
+    return [semi(tonic, root), semi(tonic, third), semi(tonic, fifth)]
+
+
+# One set per classic floor: its key, progression (and melody), lead voice, percussion, detail.
+CLASSIC = {
+    "helpdesk": dict(key="A3", prog="P1", lead="choir", perc="taiko", detail="tube"),
+    "openplan": dict(key="D3", prog="P2", lead="violin", perc="taiko", detail="whisper"),
+    "corporate": dict(key="C3", prog="P3", lead="horn", perc="march", detail="clock"),
+    "marketing": dict(key="E3", prog="P4", lead="bells", perc="taiko", detail="shutter"),
+    "service": dict(key="G3", prog="P1", lead="organ", perc="taiko", detail="ringback"),
+    "server": dict(key="B2", prog="P2", lead="guitar", perc="rock", detail="relay"),
+    "board": dict(key="F3", prog="P3", lead="organ", perc="march", detail="gavel"),
+    "cloud": dict(key="F#3", prog="P4", lead="strings", perc="rock", detail="chirp"),
+}
+
+
+def classic(T, cfg):
+    """The classic floors (Mark, 18 Dec 2026: "melodic, emotional, heavy percussion, gothic
+    tones"): an organ and a low choir hold the harmonic-minor progression, a church bell marks
+    the top of each half, the melody sings softly in the first eight bars and an octave up over
+    the full ensemble in the second (spiccato strings, low brass), over heavy drums (taiko, or a
+    march on timpani and snare, or a rock kit) with fills into each half. One quiet office
+    detail per floor stays as a horror detail."""
+    rng = T.rng
+    tonic = hz(cfg["key"])
+    prog = PROGS[cfg["prog"]]
+    mel = MELODIES[cfg["prog"]]
+    lead = cfg["lead"]
+
+    # Organ chords and a low choir, one chord per bar, the progression twice.
+    for bar in range(BARS):
+        ch = chord_of(tonic, prog[bar % 8])
+        voicing = [fold(f, 130.0, 262.0) for f in ch]
+        T.add("organ", T.t(bar), organ(rng, sorted(voicing), 4 * T.beat_s - 0.02, att=0.08, rel=0.25,
+                                       trem=0.15 if bar < 8 else 0.0), gain=0.8 if bar < 8 else 1.0)
+        T.add("bass", T.t(bar), organ(rng, [fold(ch[0], 41.0, 82.0)], 4 * T.beat_s - 0.02, att=0.03, rel=0.2,
+                                      stops=((1, 1.0), (2, 0.6), (4, 0.2)), chiff=0.05, width=0.1, lp=900))
+    # The choir holds a chord as long as the progression does (one bar, or two when the chord
+    # repeats), so it never sustains into the next chord (agy's review of #95).
+    bar = 0
+    while bar < BARS:
+        span = 2 if bar + 1 < BARS and prog[bar % 8] == prog[(bar + 1) % 8] else 1
+        ch = chord_of(tonic, prog[bar % 8])
+        T.add("choir", T.t(bar), choir(rng, [fold(f, 110.0, 220.0) for f in ch], 4 * span * T.beat_s - 0.25,
+                                       v_from="o", v_to="a" if bar >= 8 else "u", att=0.5 * span, rel=0.6),
+              gain=0.7 if bar < 8 else 1.0)
+        bar += span
+
+    # The melody: soft and low in bars 0-7, the lead an octave up in bars 8-15.
+    def voice(f, d, loud):
+        if lead == "choir":
+            return choir(rng, [f], d + 0.05, v_from="a", v_to="o", att=0.06, rel=0.5, detune=(-8, 0, 8), vib=10)
+        if lead == "violin":
+            return strings(rng, [f], d, att=0.08, rel=0.5, players=2, spread=4, vib=14, bright=1.2, width=0.2)
+        if lead == "horn":
+            return brass(rng, [f], d, att=0.05, rel=0.35, players=2, spread=4, bright=0.8 + 0.4 * loud, vib=5)
+        if lead == "bells":
+            return fm_bell(rng, f, d + 1.2, ratio=2.0, index=1.6, decay=1.0)
+        if lead == "organ":
+            return organ(rng, [f], d, att=0.03, rel=0.3, stops=((1, 1.0), (2, 0.4), (4, 0.25), (8, 0.1)), trem=0.2)
+        if lead == "guitar":
+            return guitar(rng, f, d, chord=(0,), mute=0.0, gain=6.0, rel=0.2, vib=18.0, decay=1.6)
+        return strings(rng, [f, 2 * f], d, att=0.06, rel=0.5, players=4, spread=6, vib=12, bright=1.1, width=0.5)
+
+    soft = {}
+    for half, (octave, loud) in enumerate(((1.0, 0.0), (2.0, 1.0))):
+        for b, notes_ in enumerate(mel):
+            for semis, st, ln in notes_:
+                f = semi(tonic, semis) * octave
+                d = ln * T.beat_s * 0.96
+                if half == 0:
+                    sig = memo(soft, (semis, ln), lambda: strings(rng, [semi(tonic, semis)], d, att=0.1, rel=0.6, players=3,
+                                                                   spread=5, vib=9, bright=0.8, width=0.3))
+                    T.add("mel_lo", T.t(half * 8 + b, 4 * st), sig, pan=-0.15)
+                else:
+                    T.add("lead", T.t(half * 8 + b, 4 * st), voice(f, d, loud), pan=0.1)
+
+    # Spiccato strings on the chord tones in eighths in the second half, low brass swells.
+    sc = {}
+    for bar in range(8, BARS):
+        c0, c1, c2 = (fold(f, 196.0, 392.0) for f in chord_of(tonic, prog[bar % 8]))
+        pat = [c0, c2, c1 * 2, c2, c0 * 2, c2, c1 * 2, c2]  # folded first, so the octave leaps stay
+        for i, ff in enumerate(pat):
+            sig = memo(sc, round(ff, 2), lambda: strings(rng, [ff], 1.5 * T.step_s, kind="spiccato", rel=0.12, players=4,
+                                                          spread=7, decay=0.1, width=0.5))
+            T.add("spic", T.t(bar, 2 * i), sig, pan=0.25, gain=1.0 if i % 4 == 0 else 0.7)
+    for bar in (8, 12):
+        ch = chord_of(tonic, prog[bar % 8])
+        bars = 2 if prog[bar % 8] == prog[(bar + 1) % 8] else 1  # never swell into another chord
+        T.add("brass", T.t(bar), brass(rng, [fold(ch[0], 65.0, 130.0), fold(ch[0], 130.0, 260.0)], 4 * bars * T.beat_s - 0.2,
+                                       kind="swell", att=0.6, rel=0.5, low=True, players=3), gain=0.9)
+
+    # Heavy percussion.
+    big = taiko(rng, f=52, decay=0.9, slap=0.3, length=2.4)
+    mid = taiko(rng, f=78, decay=0.45, slap=0.4, length=1.4)
+    toms = [taiko(rng, f=f, decay=0.3, slap=0.5, length=1.0) for f in (170, 130, 100, 80)]
+    sn = rock_snare(rng, tone=175, decay=0.22)
+    timp = {}
+    for bar in range(BARS):
+        full = bar >= 8
+        T.kick_at(T.t(bar, 0), big)
+        if cfg["perc"] == "taiko":
+            T.kick_at(T.t(bar, 6), mid, gain=0.65, duck=False)
+            T.kick_at(T.t(bar, 10), big if full else mid, gain=0.8, duck=full)
+            if full:
+                T.add("perc", T.t(bar, 8), sn, pan=0.05, gain=0.9)
+                for st in (3, 14):
+                    T.add("perc", T.t(bar, st), mid, pan=-0.3, gain=0.45)
+        elif cfg["perc"] == "march":
+            T.kick_at(T.t(bar, 8), mid, gain=0.75, duck=False)
+            f = fold(semi(tonic, prog[bar % 8]), 70.0, 140.0)
+            tp = memo(timp, round(f, 2), lambda: timpani(rng, f, decay=1.2))
+            T.add("perc", T.t(bar, 0), tp, pan=-0.2, gain=0.9)
+            if full:
+                for st in (4, 12):
+                    T.add("perc", T.t(bar, st), sn, pan=0.1, gain=0.85)
+                for st in (14, 15):
+                    T.add("perc", T.t(bar, st), sn, pan=0.1, gain=0.4)
+        else:  # rock
+            kit = memo(timp, "kit", lambda: rock_kit(rng, kick_f=(120.0, 44.0), snare_tone=180.0))
+            T.kick_at(T.t(bar, 10), kit["k"], gain=0.85)
+            if full:
+                T.kick_at(T.t(bar, 3), kit["k"], gain=0.6)
+                for st in range(0, 16, 2):
+                    T.add("perc", T.t(bar, st), kit["h"][st // 2 % 3], pan=0.3, gain=0.3 + 0.15 * (st % 4 == 0))
+            T.add("perc", T.t(bar, 8), kit["s"][bar % 2], pan=0.05, gain=0.95 if full else 0.6)
+    for bar in (7, 15):
+        for i, st in enumerate((12, 13, 14, 14.5, 15, 15.5)):
+            T.add("perc", T.t(bar, st), toms[min(3, i * 4 // 6)], pan=0.35 - 0.2 * i, gain=0.6 + 0.07 * i)
+    T.add("bell", T.t(0), church_bell(rng, fold(tonic, 98.0, 196.0)), pan=-0.3)
+    T.add("bell", T.t(8), church_bell(rng, fold(tonic, 98.0, 196.0)), pan=0.3)
+    T.add("impact", T.t(8), impact(rng, f0=48, tail=2.0, length=5.0))
+    rs = reverse_swell(rng, 2 * T.beat_s)
+    T.add("fx", T.t(8) - len(rs), rs)
+
+    # One office detail per floor, far off.
+    d = cfg["detail"]
+    if d == "tube":
+        buzz = circ_tone(T.N, 100.0, (1.0, 0.6, 0.45, 0.3, 0.22, 0.15))
+        hits = [(T.t(bar, int(st)), rng.uniform(0.5, 2.0) * T.step_s) for bar in range(4, 8) for st in rng.choice(16, 4, replace=False)]
+        T.add_loop("detail", buzz[:, None] * (0.2 + 0.8 * T.gate(hits))[:, None] * np.ones((1, 2)))
+    elif d == "whisper":
+        for bar in (3, 11):
+            T.add("detail", T.t(bar), whisper(rng, 4 * T.beat_s), pan=0.6)
+    elif d == "clock":
+        tk = hat(rng, decay=0.02, base=900, metal=0.8)
+        for bar in range(0, 8):
+            for b in range(4):
+                T.add("detail", T.t(bar, 4 * b), tk, pan=0.5, gain=0.7 if b % 2 == 0 else 0.5)
+    elif d == "shutter":
+        for bar, st in ((5, 6), (13, 10)):
+            T.add("detail", T.t(bar, st), shutter(rng), pan=0.5)
+    elif d == "ringback":
+        for bar in (2, 10):
+            T.add("detail", T.t(bar), ringback(1.2), pan=-0.5)
+    elif d == "relay":
+        for bar in range(4, 8):
+            for st in rng.choice(16, 3, replace=False):
+                T.add("detail", T.t(bar, int(st)), relay_click(rng), pan=0.6)
+    elif d == "gavel":
+        g = woodblock(rng, f=520, decay=0.05, thud=0.8)
+        for st in (0, 2):
+            T.add("detail", T.t(6, st), g, pan=-0.4)
+    elif d == "chirp":
+        for bar, st in ((5, 4), (13, 12)):
+            T.add("detail", T.t(bar, st), sweep_bleep(900, 2400, 0.09), pan=0.55)
+
+    return dict(spec={
+        "kick": dict(lvl=-9, verb=0.2), "perc": dict(lvl=-17, verb=0.35), "organ": dict(lvl=-18, verb=0.45, duck=0.1, hp=60),
+        "bass": dict(lvl=-17, duck=0.25, hp=30), "choir": dict(lvl=-21, verb=0.5, hp=90),
+        "mel_lo": dict(lvl=-17, verb=0.35), "lead": dict(lvl=-15, verb=0.4, dly=0.12),
+        "spic": dict(lvl=-19, verb=0.25, duck=0.1), "brass": dict(lvl=-21, verb=0.3, hp=40),
+        "bell": dict(lvl=-19, verb=0.6), "impact": dict(lvl=-17, verb=0.3), "fx": dict(lvl=-25, verb=0.2),
+        "detail": dict(lvl=-29, verb=0.5, hp=200),
+    }, t60=2.6, verb_lp=4200, dly_beats=0.75, dly_fb=0.3)
+
+
+def classic_track(band):
+    return lambda T: classic(T, CLASSIC[band])
+
+
+def alt_foundry(T):
+    """Alt levels (Mark, 18 Dec 2026: "industrial, atmospheric, distorted, horror-inspired"), in
+    D phrygian: a machine pulse of struck pipes and a press, a distorted low guitar drone that
+    swells and chokes, a kick that stamps like a forge, a gated noise snare, relays in sixteenths,
+    a cold bed of bowed metal and a beating drone, a tremolo string cluster, the run's motif bent
+    on a distorted lead; far-off groans of a building settling."""
+    rng = T.rng
+    D = hz("D2")
+    N = T.N
+    T.add_loop("bed", drone(rng, N, D, beat=0.3, cuts=(180, 900), cycles=2))
+    for bar in (0, 8):
+        T.add("metal", T.t(bar), bowed_metal(rng, hz("D4") * 1.06, 8 * T.beat_s * 4 - 1.0, rel=2.0), pan=-0.4)
+        T.add("metal", T.t(bar + 4), bowed_metal(rng, hz("G#3"), 4 * T.beat_s * 4 - 1.0, rel=2.0), pan=0.4)
+    k = kick(rng, f0=130.0, f1=42.0, ptau=0.02, atau=0.3, hold=0.02, length=0.6, click=0.5, drive=4.0)
+    press = impact(rng, f0=60, tail=0.6, length=1.5, crack=0.8)
+    pipes = [metal_hit(rng, f=f, decay=0.5) for f in (310.0, 465.0, 233.0)]
+    relay = [relay_click(rng, ping=p) for p in (2600.0, 3400.0)]
+    nz = filt(rng.standard_normal(int(0.25 * SR)), hp=600, lp=5000) * np.exp(-np.arange(int(0.25 * SR)) / SR / 0.06)
+    nz = fade(norm(np.tanh(3 * nz)), fout=0.01)
+    for bar in range(BARS):
+        full = bar >= 4
+        T.kick_at(T.t(bar, 0), k)
+        T.kick_at(T.t(bar, 7), k, gain=0.6)
+        if full:
+            T.kick_at(T.t(bar, 10), k, gain=0.85)
+            T.add("snare", T.t(bar, 8), nz, pan=0.05)
+            for st in range(16):
+                if rng.random() < 0.6:
+                    T.add("relay", T.t(bar, st), relay[st % 2], pan=0.6 - 1.2 * (st % 2), gain=0.4 + 0.3 * (st % 4 == 0))
+        for st in (3, 6, 11, 14):
+            T.add("pipes", T.t(bar, st), pipes[(bar + st) % 3], pan=-0.5 + (st % 3) * 0.5, gain=0.7)
+        if bar % 4 == 3:
+            T.add("press", T.t(bar, 12), press, gain=0.9)
+    gc = {}
+    roots = ("D2", "D2", "D#2", "D2", "D2", "D2", "C2", "D#2") * 2
+    for bar in range(4, BARS):
+        r = hz(roots[bar])
+        for st in (0, 3, 6, 10, 12):
+            for side, pan in ((0, -0.8), (1, 0.8)):
+                ch = memo(gc, (round(r, 2), side), lambda: guitar(rng, r, 0.9 * T.step_s, mute=0.9, gain=16.0, rel=0.03))
+                T.add("gtr", T.t(bar, st), ch, pan=pan, gain=1.0 if st == 0 else 0.75)
+    for bar in (0, 8):
+        g = guitar(rng, hz("D2"), 7 * T.beat_s, chord=(0, 1, 7), gain=18.0, rel=1.0, decay=6.0)
+        T.add("drone_gtr", T.t(bar), g, pan=-0.3)
+        T.add("drone_gtr", T.t(bar), guitar(rng, hz("D2"), 7 * T.beat_s, chord=(0, 1, 7), gain=18.0, rel=1.0, decay=6.0), pan=0.3)
+    T.add("strings", T.t(8), strings(rng, notes("D4 D#4 A4"), 16 * T.beat_s - 0.5, kind="swell", att=1.5, rel=1.5, trem=0.7,
+                                     vib=5, bright=1.1, players=5, width=0.9))
+    T.add("strings", T.t(0), strings(rng, notes("D3 G#3"), 16 * T.beat_s - 0.5, kind="swell", att=2.0, rel=1.5, players=4,
+                                     bright=0.6, vib=4, width=0.6))
+    motif_on(T, "lead", T.t(12), hz("D4"), lambda f, d: guitar(rng, f * 2 ** (-30 / 1200), d, chord=(0,), gain=9.0, rel=0.25,
+                                                                vib=25.0, decay=1.2), pan=0.2)
+    for bar in (5, 13):
+        T.add("fx", T.t(bar, 8), bowed_metal(rng, hz("A1"), 2.0, rel=2.0, ratios=((1.0, 1.0), (1.41, 0.7), (2.83, 0.4))), pan=0.7)
+    T.add("impact", T.t(4), impact(rng, f0=45, tail=2.5, length=6.0))
+    rs = reverse_swell(rng, 2 * T.beat_s)
+    T.add("impact", T.t(8) - len(rs), rs, gain=0.4)
+
+    def grit(out):
+        out[:] = np.tanh(1.3 * out / (np.max(np.abs(out)) + 1e-12)) * np.max(np.abs(out))
+
+    return dict(spec={
+        "kick": dict(lvl=-10, verb=0.1), "snare": dict(lvl=-19, verb=0.35), "relay": dict(lvl=-28, verb=0.2),
+        "pipes": dict(lvl=-22, verb=0.5, dly=0.15), "press": dict(lvl=-18, verb=0.3), "gtr": dict(lvl=-17, duck=0.3),
+        "drone_gtr": dict(lvl=-21, duck=0.2, hp=40), "bed": dict(lvl=-21, hp=40), "metal": dict(lvl=-21, verb=0.5),
+        "strings": dict(lvl=-22, verb=0.4), "lead": dict(lvl=-19, verb=0.35, dly=0.25), "fx": dict(lvl=-24, verb=0.6),
+        "impact": dict(lvl=-17, verb=0.3),
+    }, t60=2.4, verb_lp=3800, dly_beats=0.75, dly_fb=0.4, pre_fx=grit)
+
+
+def beyond_static(T):
+    """Beyond floor 8 (Mark, 18 Dec 2026: "glitchy, experimental, ambient horror"): no steady
+    beat. A beating drone and a breathing sub, bowed metal swelling in and out, a choir cluster
+    that bends, a heartbeat now and then, crackle, and the motif as a ghost that drifts out of
+    tune; then the loop itself stutters: slices of it repeat, freeze, and fall apart into
+    crushed bits before the room comes back."""
+    rng = T.rng
+    N = T.N
+    T.add_loop("bed", drone(rng, N, hz("C#2"), beat=0.18, cuts=(160, 1100), cycles=3))
+    T.add_loop("sub", np.stack([circ_tone(N, hz("C#1"), (1.0,)) * (0.6 + 0.4 * lfo(N, 4))] * 2, 1))
+    T.add_loop("air", 0.6 * crackle(rng, N, rate=6.0)[:, None] * np.ones((1, 2)) + 0.4 * moving_noise(rng, N, np.exp(np.log(900) + 0.9 * lfo(N, 2)), 300, 4000))
+    for bar, f, pan in ((0, hz("G#3"), -0.5), (4, hz("D4"), 0.5), (8, hz("C#4") * 1.03, -0.3), (12, hz("G3"), 0.4)):
+        T.add("metal", T.t(bar), bowed_metal(rng, f, 9 * T.beat_s, rel=3.0), pan=pan)
+    for bar in (2, 10):
+        c = choir(rng, notes("C#4 D4 G#4") if bar == 2 else notes("C4 C#4 G4"), 6 * T.beat_s, vowels=("u", "o", "a", "i"),
+                  att=2.0, rel=2.5, detune=(-30, -12, 0, 14, 33), vib=9)
+        T.add("choir", T.t(bar), c, pan=0.0)
+    hb = [taiko(rng, f=48, decay=0.25, slap=0.05, length=0.8), taiko(rng, f=44, decay=0.3, slap=0.05, length=0.8)]
+    for bar in (1, 3, 6, 9, 11, 14):
+        T.add("heart", T.t(bar, 0), hb[0], gain=0.9)
+        T.add("heart", T.t(bar, 1.5), hb[1], gain=0.7)
+    clicks = [relay_click(rng, ping=p) for p in (1800.0, 4100.0, 6200.0)]
+    for _ in range(40):
+        bar, st = int(rng.integers(0, BARS)), float(rng.integers(0, 64)) / 4
+        T.add("clicks", T.t(bar, st), clicks[int(rng.integers(0, 3))], pan=float(rng.uniform(-0.9, 0.9)), gain=float(rng.uniform(0.3, 1.0)))
+    ghost = voice_line(motif_notes(hz("C#5"), 2.0), T.beat_s, detune=25, wow=40, bend=0.8, tinny=False, tail=1.2)
+    T.add("ghost", T.t(5), ghost, pan=-0.4)
+    T.add("ghost", T.t(13), voice_line(motif_notes(hz("D5"), 2.0), T.beat_s, detune=40, wow=60, bend=1.5, tinny=True, tail=1.2), pan=0.5)
+    for bar in (7, 15):
+        rs = reverse_swell(rng, 3 * T.beat_s, decay=3.0)
+        T.add("fx", T.t(bar + 1) - len(rs), rs)
+    T.add("fx", T.t(8), impact(rng, f0=40, tail=3.0, length=7.0, crack=0.2), gain=0.8)
+
+    def stutter(out):
+        for bar, beats in ((3, 1.0), (7, 2.0), (10, 0.5), (12, 1.0), (15, 1.5)):
+            glitch(out, T.t(bar, 16 - 4 * beats), int(beats * T.spb), rng)
+
+    return dict(spec={
+        "bed": dict(lvl=-19, hp=45), "sub": dict(lvl=-24), "air": dict(lvl=-30, hp=200), "metal": dict(lvl=-20, verb=0.6),
+        "choir": dict(lvl=-21, verb=0.6), "heart": dict(lvl=-17, verb=0.2), "clicks": dict(lvl=-27, verb=0.3, dly=0.3),
+        "ghost": dict(lvl=-20, verb=0.6, dly=0.3), "fx": dict(lvl=-20, verb=0.5),
+    }, t60=4.0, verb_lp=3500, dly_beats=1.5, dly_fb=0.5, pre_fx=stutter)
+
+
+# name, bpm, seed, builder, loudness target (LUFS), style, purpose. Style: "classic" (floors 1-8,
+# inside the tower, since v0.15e), "sphere" (floors 9-14, out into space), "boss", "calm" (canteen,
+# item rooms), "alt" (the alt levels), "beyond" (beyond floor 8), "office" (the retired v0.10 floors
+# 1-8). tests/unit/test_music_floors.gd reads the style from provenance.json. The BPM in the older
+# builders' docstrings is their v0.10 tempo; the table below has the current one (9 % slower).
+# v0.15e: the v0.10 office loops of floors 1-8 are retired: the classic set below took their
+# floors (Mark, 18 Dec 2026). Their code stays; `--only helpdesk` (any retired name) still renders
+# one into the theme folder, for a comparison or to bring it back (wire it in theme.json `music`).
+RETIRED = [
+    ("helpdesk", 102, 1301, helpdesk, -16.0, "office", "floor 1: the helpdesk"),
+    ("openplan", 87, 1310, openplan, -16.5, "office", "floor 2: the open-plan office"),
+    ("corporate", 120, 1302, corporate, -16.0, "office", "floor 3: HR"),
+    ("marketing", 107, 1311, marketing, -16.0, "office", "floor 4: marketing"),
+    ("service", 82, 1312, service, -16.5, "office", "floor 5: customer service"),
+    ("server", 127, 1303, server, -15.5, "office", "floor 6: the server room"),
+    ("board", 84, 1313, board, -16.0, "office", "floor 7: the boardroom"),
+    ("cloud", 136, 1314, cloud, -15.5, "office", "floor 8: the cloud"),
+]
 TRACKS = [
-    ("helpdesk", 112, 1301, helpdesk, -16.0, "office", "floor 1: the helpdesk"),
-    ("openplan", 96, 1310, openplan, -16.5, "office", "floor 2: the open-plan office"),
-    ("corporate", 132, 1302, corporate, -16.0, "office", "floor 3: HR"),
-    ("marketing", 118, 1311, marketing, -16.0, "office", "floor 4: marketing"),
-    ("service", 90, 1312, service, -16.5, "office", "floor 5: customer service"),
-    ("server", 140, 1303, server, -15.5, "office", "floor 6: the server room"),
-    ("board", 92, 1313, board, -16.0, "office", "floor 7: the boardroom"),
-    ("cloud", 150, 1314, cloud, -15.5, "office", "floor 8: the cloud"),
-    ("upper", 88, 1315, upper, -17.0, "sphere", "floor 9: the top floor"),
-    ("ascent", 100, 1304, ascent, -17.0, "sphere", "floor 10: the roof"),
-    ("strato", 92, 1316, strato, -18.0, "sphere", "floor 11: the stratosphere office"),
-    ("orbit", 96, 1317, orbit, -18.0, "sphere", "floor 12: the orbit"),
-    ("deep", 90, 1305, deep, -17.5, "sphere", "floor 13: deep space"),
-    ("conclave", 90, 1318, conclave, -16.5, "sphere", "floor 14: the congregation of the elder Greats"),
-    ("boss", 156, 1306, boss, -15.5, "boss", "boss rooms"),
-    ("final", 164, 1307, final, -15.5, "boss", "final bosses"),
-    ("canteen", 88, 1308, canteen, -18.0, "calm", "the canteen"),
-    ("supply", 90, 1319, supply, -18.5, "calm", "item rooms (the treasure room): calm, no drums"),
+    ("upper", 80, 1315, upper, -17.0, "sphere", "floor 9: the top floor"),
+    ("ascent", 91, 1304, ascent, -17.0, "sphere", "floor 10: the roof"),
+    ("strato", 84, 1316, strato, -18.0, "sphere", "floor 11: the stratosphere office"),
+    ("orbit", 87, 1317, orbit, -18.0, "sphere", "floor 12: the orbit"),
+    ("deep", 82, 1305, deep, -17.5, "sphere", "floor 13: deep space"),
+    ("conclave", 82, 1318, conclave, -16.5, "sphere", "floor 14: the congregation of the elder Greats"),
+    ("boss", 142, 1306, boss, -15.5, "boss", "boss rooms"),
+    ("final", 149, 1307, final, -15.5, "boss", "final bosses"),
+    ("canteen", 80, 1308, canteen, -18.0, "calm", "the canteen"),
+    ("supply", 82, 1319, supply, -18.5, "calm", "item rooms (the treasure room): calm, no drums"),
+    # v0.15e (Mark, 18 Dec 2026): the classic floors, one set per floor (classic(), CLASSIC), and
+    # the tracks for the alt levels and beyond floor 8, in the repository and ready to wire.
+    ("classic_helpdesk", 92, 1401, classic_track("helpdesk"), -16.0, "classic", "floor 1: the helpdesk (classic)"),
+    ("classic_openplan", 84, 1402, classic_track("openplan"), -16.0, "classic", "floor 2: the open-plan office (classic)"),
+    ("classic_corporate", 100, 1403, classic_track("corporate"), -16.0, "classic", "floor 3: HR (classic)"),
+    ("classic_marketing", 88, 1404, classic_track("marketing"), -16.0, "classic", "floor 4: marketing (classic)"),
+    ("classic_service", 80, 1405, classic_track("service"), -16.5, "classic", "floor 5: customer service (classic)"),
+    ("classic_server", 104, 1406, classic_track("server"), -15.5, "classic", "floor 6: the server room (classic)"),
+    ("classic_board", 86, 1407, classic_track("board"), -16.0, "classic", "floor 7: the boardroom (classic)"),
+    ("classic_cloud", 100, 1408, classic_track("cloud"), -15.5, "classic", "floor 8: the cloud (classic)"),
+    ("alt_foundry", 84, 1409, alt_foundry, -16.0, "alt", "alt levels (not in the game yet): industrial, distorted"),
+    ("beyond_static", 72, 1410, beyond_static, -18.0, "beyond", "beyond floor 8 (not wired yet): glitchy ambient horror"),
 ]
 STINGER = ("stinger", 1309, "between rooms whose loops differ")
 
@@ -2710,9 +3097,12 @@ def check_file(path, expected_frames=None, bpm=None):
     )
 
 
+ACTIVE = {f"{t[0]}.ogg" for t in TRACKS} | {"stinger.ogg"}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--only", nargs="*", help="render only these tracks (names, or 'stinger')")
+    ap.add_argument("--only", nargs="+", help="render only these tracks (names, a retired one, or 'stinger')")
     ap.add_argument("--check", action="store_true", help="only verify the files that are already there")
     ap.add_argument("-v", "--verbose", action="store_true", help="print per-bus levels")
     args = ap.parse_args()
@@ -2721,10 +3111,15 @@ def main():
     prov = json.loads(prov_path.read_text()) if prov_path.exists() else {}
     files = prov.setdefault("files", {})
     wanted = set(args.only) if args.only else None
+    known = {t[0] for t in TRACKS + RETIRED} | {"stinger"}
+    if wanted and wanted - known:
+        raise SystemExit(f"unknown track(s): {sorted(wanted - known)}")
+    if not wanted and not args.check:
+        files.clear()  # a full render writes the active set only: no stale (retired) entries
 
     if not args.check:
-        for name, bpm, seed, fn, target, style, purpose in TRACKS:
-            if wanted and name not in wanted:
+        for name, bpm, seed, fn, target, style, purpose in TRACKS + RETIRED:
+            if (wanted and name not in wanted) or (not wanted and any(name == r[0] for r in RETIRED)):
                 continue
             t0 = time.time()
             T = Track(name, bpm, seed)
@@ -2773,13 +3168,14 @@ def main():
             ok = False
             continue
         r = check_file(p, meta.get("frames"), meta.get("bpm"))
-        total += p.stat().st_size
+        if fname in ACTIVE:  # the budget is the theme's own set; a retired one rendered on request is extra
+            total += p.stat().st_size
         flags = []
         digest = hashlib.sha256(p.read_bytes()).hexdigest()
         if digest in seen:  # v0.9: every floor has its own loop, so no two files may be the same
             flags.append(f"same as {seen[digest]}")
         seen[digest] = fname
-        if meta.get("style") not in ("office", "sphere", "boss", "calm", "stinger"):
+        if meta.get("style") not in ("office", "sphere", "boss", "calm", "stinger", "classic", "alt", "beyond"):
             flags.append("style")
         if r["nan"]:
             flags.append("NaN")
@@ -2799,7 +3195,10 @@ def main():
     print("peak/TP in dBFS (TP = 4x oversampled), LUFS = integrated estimate; hd-tl = RMS of the first 50 ms\n"
           "minus the last 50 ms (dB), bar9 = the same across the internal bar 8 -> 9 line for comparison;\n"
           "seam = jump at the loop point / 99.9th percentile of sample steps (< 1: no click); >8k% = energy share")
-    print(f"total {total / 1024:.1f} KB ({total} bytes)")
+    for name in sorted(ACTIVE - set(files)):
+        print(f"{name}: an active track without provenance (render it)")
+        ok = False
+    print(f"total {total / 1024:.1f} KB ({total} bytes, the active tracks)")
     if total >= TOTAL_LIMIT:
         print("total size over budget")
         ok = False

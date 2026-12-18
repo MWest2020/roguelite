@@ -51,7 +51,7 @@ func test_music_plays_after_the_first_input() -> void:
 	check(not m.live and m.current.is_empty(), "silent before the first input")
 	m.start(s)
 	check(m.live, "the first input starts the music")
-	eq(m.current, "helpdesk", "the floor's loop")
+	eq(m.current, "classic_helpdesk", "the floor's loop")
 	check(m._a.playing, "its player plays")
 	eq(str(m._a.bus), MusicPlayer.BUS, "on the Music bus")
 	var b := AudioServer.get_bus_index(MusicPlayer.BUS)
