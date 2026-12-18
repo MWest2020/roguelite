@@ -1703,7 +1703,8 @@ var _bark_boss := false
 
 
 func _char_barks() -> void:
-	if config.get("bot", false) or not _started or sim.player_dead:
+	# The bot's runs stay quiet, except a preview clip (--audio): there the lines are the point.
+	if (config.get("bot", false) and not config.get("audio", false)) or not _started or sim.player_dead:
 		_bark_hp = sim.player_hp
 		return
 	_bark_wait = maxf(_bark_wait - CoreSim.DT, 0.0)
