@@ -67,5 +67,5 @@ gets fixed. How the work is split between agy and the Claude factory:
   knobs) and `themes/b_helpdesk/text.json` (all theme text), `docs/how-to/tweak-and-run.md`.
   Change a default in code (`Balance.KNOBS`, the constants in `core/`) only together with the
   same value in `balance.cfg`. The tests play the defaults, not the file.
-- **Repository visibility:** private. Making it public needs Mark's explicit "mag openbaar".
+- **Repository visibility:** public since 18 Dec 2026 (Mark: "Die repo moet public", #90). Any other new public place (a site, a store page) still needs his explicit "mag openbaar".
 - **Secrets:** API keys live in the environment or OpenBao, never in the repo or in logs.
