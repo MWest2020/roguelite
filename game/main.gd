@@ -1310,7 +1310,7 @@ func _intercom() -> void:
 		return
 	# v0.13 (Mark, 16 Dec 2026: "PA announcements should be infrequent"): two to three minutes
 	# apart (35-60 s before), and only between fights with nothing else on screen; else it waits.
-	if false:  # PREVIEW ONLY (not sim.doors_open or _hud.busy())
+	if _hud.busy():  # PREVIEW ONLY (not sim.doors_open or _hud.busy())
 		_pa_wait = 6.0
 		return
 	_pa_wait = sim.rng.visual.randf_range(PA_GAP.x, PA_GAP.y)
