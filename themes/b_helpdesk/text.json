@@ -25,7 +25,7 @@
         {"nl": "Ik heb de map 'Belangrijk' gewist. Ik had ruimte nodig.", "en": "I deleted the folder 'Important'. Needed the space."},
         {"nl": "Ik print mijn mail en scan hem dan naar jou.", "en": "I print my emails, then scan them to you."},
         {"nl": "Laptop van de directeur. Zijn kleinzoon zat erop.", "en": "The director's laptop. His grandson was on it."},
-        {"nl": "Ik heb nergens aangezeten. Overal wel, maar voorzichtig.", "en": "I didn't touch anything. I touched everything, but gently."}
+        {"nl": "Ik heb nergens aangezeten. Overal wel, maar voorzichtig.", "en": "I didn't touch anything. Touched everything, but gently."}
       ],
       "RIVAL_DE_KLANT_VS_DE_STAGIAIR": [
         {"nl": "Sturen ze mij nou echt de stagiair?!", "en": "Did they really send me the intern?!", "antwoord": {"nl": "Hoi! Ik heb er een filmpje over gezien. De helft.", "en": "Hi! I watched a video about this. Half of it."}},

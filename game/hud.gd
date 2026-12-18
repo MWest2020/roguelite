@@ -796,7 +796,9 @@ func _ticker(title: String, lines: PackedStringArray, left: float, title_colour 
 	if _small == null:
 		return
 	var a := clampf(left / TICKER_FADE, 0.0, 1.0)
-	var rows := PackedStringArray([title])
+	# The title wraps too (a long band name in Dutch), so no row is wider than TICKER_WRAP.
+	var rows := _wrap_words(_small, SMALL_SIZE, title, TICKER_WRAP)
+	var title_rows := rows.size()
 	rows.append_array(lines)
 	var w := 0.0
 	for r in rows:
@@ -813,14 +815,14 @@ func _ticker(title: String, lines: PackedStringArray, left: float, title_colour 
 	var mid := box.position.x + box.size.x / 2.0
 	for k in rows.size():
 		var tw := _small.get_string_size(rows[k], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x
-		var col := Color(_c(title_colour) if k == 0 else _c("paper"), a)
+		var col := Color(_c(title_colour) if k < title_rows else _c("paper"), a)
 		_say(_small, SMALL_SIZE, rows[k], Vector2(floorf(mid - tw / 2.0), top + 8.0 + k * BANNER_LINE), col)
 
 
 ## The ticker's plate for text `w` px wide: centred on the screen, or as far right as it can stand
 ## without touching the petty-cash slip (SLIP_X).
 static func ticker_box(w: float, top: float, h: float) -> Rect2:
-	var bw := ceilf(w) + 8.0
+	var bw := minf(ceilf(w) + 8.0, SLIP_X - 5.0)
 	var x := floorf((GameView.SIZE.x - w) / 2.0) - 4.0
 	x = maxf(2.0, minf(x, SLIP_X - 3.0 - bw))
 	return Rect2(x, top, bw, h)

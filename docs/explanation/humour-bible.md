@@ -108,7 +108,8 @@ Mark's mail of 18 Dec 2026 (16:59), on preview jokes-1 (`docs/how-to/polish-prev
 
 - **All 20 lines of jokes-1 are kept** (the four characters' run-start and hurt lines, the intercom
   lines 9-12, the floor-1 barks, the Client, the Intern and the three item flavours). No cuts, so
-  there is no cut list yet.
+  there is no cut list yet. One trim for the 56-character bubble limit: the Client's line is now
+  "I didn't touch anything. Touched everything, but gently."
 - **The tone to aim for:** absurdist, dry, a little dark, situational; puns are allowed. The joke
   comes from the situation in the office (a queue that is in a ticket, a cable that leads back to
   the thief), told flat, without an exclamation mark or an explanation after the punchline. Dark
