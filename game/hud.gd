@@ -419,8 +419,8 @@ func _update_barks(dt: float) -> void:
 	# One bubble at a time, and none over a floor banner or a title card (readability).
 	if _bark_wait > 0.0 or sim.enemies.alive_count() == 0 or not _barks.is_empty() or _banner_time > 0.0 or _intro_time > 0.0:
 		return
-	_bark_wait = rng.randf_range(2.0, 3.0)  # PREVIEW ONLY (3.0-6.0)
-	if false and _reply.is_empty() and rng.randf() < RIVAL_CHANCE and _rival_nearby(rng):
+	_bark_wait = rng.randf_range(3.0, 6.0)
+	if _reply.is_empty() and rng.randf() < RIVAL_CHANCE and _rival_nearby(rng):
 		return
 	var live := []
 	for e in sim.enemies.count:
@@ -444,9 +444,6 @@ func _update_barks(dt: float) -> void:
 		var floor_prefix := "BARK_FLOOR_%s_" % str(sim.band.get("id", "")).to_upper()
 		if pack.count_keys(floor_prefix) > 0 and rng.randf() < 0.6:
 			prefix = floor_prefix
-	# PREVIEW ONLY (jokes-1): every bark from the preview pool.
-	if pack.count_keys("BARK_PREVIEW_") > 0:
-		prefix = "BARK_PREVIEW_"
 	var n := pack.count_keys(prefix)
 	if n > 0:
 		var k := rng.randi_range(0, n - 1)

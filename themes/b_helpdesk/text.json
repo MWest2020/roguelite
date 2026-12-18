@@ -1032,14 +1032,7 @@
   },
 
   "Alle collega's": {
-    "BARK_PREVIEW": [
-        {"nl": "Je ticket staat in de wachtrij. De wachtrij staat in een ticket.", "en": "Your ticket is in the queue. The queue is in a ticket."},
-        {"nl": "Ik ben eerstelijns. Tweedelijns is een gerucht.", "en": "I'm first line. Second line is a rumour."},
-        {"nl": "Uw melding is belangrijk voor ons. Blijf stilstaan.", "en": "Your call is important to us. Please hold still."},
-        {"nl": "Ik heb nergens aangezeten. Overal wel, maar voorzichtig.", "en": "I didn't touch anything. I touched everything, but gently."},
-        {"nl": "Ik heb alles geüpdatet. Ook wat 'niet doen' zei.", "en": "I updated everything. Even the ones that said 'don't'."}
-      ],
-      "BARK_SUPPORT": [
+    "BARK_SUPPORT": [
       {"nl": "Geen ticketnummer? Dan brandt het ook niet.", "en": "No ticket number means the fire isn't real."},
       {"nl": "Heb je je eigen wil al eens opnieuw opgestart?", "en": "Have you tried restarting your free will?"},
       {"nl": "Gesloten: niet te reproduceren. Jij bestaat niet meer.", "en": "Closed: cannot reproduce. You no longer exist."},
@@ -1174,6 +1167,10 @@
         {"nl": "SCHERM — Remote-sessie bij de directeur. Bureaublad: 312 iconen en 'Ideeen_helpdesk_vervangen.docx'. Laatst bewerkt: zojuist.", "en": "SCREEN — Remote session on the director's PC. Desktop: 312 icons and 'Ideas_replace_helpdesk.docx'. Last edited: just now."}
       ],
       "PA_HELPDESK": [
+        {"nl": "OMROEP: 1.000 tickets. Op volgorde in paniek raken.", "en": "PA: Queue past 1,000 tickets. Panic in numerical order."},
+        {"nl": "OMROEP: Ticket #1 wordt vandaag 28. Taart bij lade 2.", "en": "PA: Ticket #1 turns 28 today. Cake at Tray 2."},
+        {"nl": "OMROEP: SLA 99,9 %. De 0,1 % bent u, mevrouw Jansen.", "en": "PA: SLA 99.9 %. The 0.1 % is you, Mrs Jansen."},
+        {"nl": "OMROEP: Wachtwoord resetten? Zeg het oude even hardop.", "en": "PA: Password reset? Say your old one out loud, please."},
         {"nl": "OMROEP: Geef de reservemuis terug. We volgen de kabel al.", "en": "PA: Return the spare mouse. We're following its cable."},
         {"nl": "OMROEP: Bij storingen is de helpdesk dicht. Te druk.", "en": "PA: The helpdesk is closed during outages. Too busy."},
         {"nl": "OMROEP: Wachtrij leeg. Het wachtrijsysteem ligt eruit.", "en": "PA: Ticket queue cleared. The queue system crashed."}
@@ -3242,11 +3239,11 @@
 
     "CHAR_EERSTELIJNS_DESC": {"nl": "Oprecht, overvriendelijk, gelooft in het script. Zegt sorry tegen meubels. Zwaait zijn headsetsnoer in een boog en begint met de inwerkkaart.", "en": "Earnest, over-friendly, believes the script. Says sorry to furniture. Swings his headset cord in an arc and starts with the onboarding card."},
 
-    "CHAR_EERSTELIJNS_START_0": {"nl": "Nieuwe dienst! Van elke frons maken we een ticket!", "en": "New shift! Let's turn those frowns into tickets!"},
+    "CHAR_EERSTELIJNS_START_0": {"nl": "Goedemorgen! Uw melding is belangrijk voor mij. Echt waar.", "en": "Good morning! Your call is important to me. Truly."},
 
-    "CHAR_EERSTELIJNS_START_1": {"nl": "Nieuwe dienst! Van elke frons maken we een ticket!", "en": "New shift! Let's turn those frowns into tickets!"},
+    "CHAR_EERSTELIJNS_START_1": {"nl": "Oké! Uit, aan, en vriendelijk blijven.", "en": "Okay! Off, on, and stay friendly."},
 
-    "CHAR_EERSTELIJNS_START_2": {"nl": "Nieuwe dienst! Van elke frons maken we een ticket!", "en": "New shift! Let's turn those frowns into tickets!"},
+    "CHAR_EERSTELIJNS_START_2": {"nl": "Sorry, bureau. Ik zag je niet staan.", "en": "Sorry, desk. Didn't see you there."},
 
     "CHAR_EERSTELIJNS_START_3": {"nl": "Nieuwe dienst! Van elke frons maken we een ticket!", "en": "New shift! Let's turn those frowns into tickets!"},
 
@@ -3272,11 +3269,11 @@
 
     "CHAR_HOTDESKER_DESC": {"nl": "Rusteloos en sarcastisch; sinds 2022 geen bureau, en dat is ieders probleem. Bureauhop: schiet dwars door collega's en raakt wie hij passeert. Snel, breekbaar, start met een willekeurig item.", "en": "Restless and sarcastic; no desk since 2022, and that is everyone's problem. Desk Hop: dashes through colleagues and hurts what he passes. Fast, fragile, starts with a random item."},
 
-    "CHAR_HOTDESKER_START_0": {"nl": "Stilteplek geboekt. Naast de printer.", "en": "Booked a quiet desk. It's next to the printer."},
+    "CHAR_HOTDESKER_START_0": {"nl": "Nieuwe verdieping, nog steeds geen bureau. Klassiek.", "en": "New floor, still no desk. Classic."},
 
-    "CHAR_HOTDESKER_START_1": {"nl": "Stilteplek geboekt. Naast de printer.", "en": "Booked a quiet desk. It's next to the printer."},
+    "CHAR_HOTDESKER_START_1": {"nl": "Er zit iemand op mijn plek. Elke plek is mijn plek.", "en": "Someone's in my spot. Every spot is my spot."},
 
-    "CHAR_HOTDESKER_START_2": {"nl": "Stilteplek geboekt. Naast de printer.", "en": "Booked a quiet desk. It's next to the printer."},
+    "CHAR_HOTDESKER_START_2": {"nl": "Eerst koffie. Dan de apocalyps.", "en": "Coffee first. Then the apocalypse."},
 
     "CHAR_HOTDESKER_START_3": {"nl": "Stilteplek geboekt. Naast de printer.", "en": "Booked a quiet desk. It's next to the printer."},
 
@@ -3302,11 +3299,11 @@
 
     "CHAR_SYSADMIN_DESC": {"nl": "Droog, sinds 2009 nergens van onder de indruk. Slaat een toetsenbord van vijf kilo rondom zich neer; elke derde klap een schokgolf. Veel uptime, korte reikwijdte.", "en": "Deadpan, unimpressed since 2009. Slams a five-kilo keyboard down all round him; every third slam sends a shockwave. Big uptime, short reach."},
 
-    "CHAR_SYSADMIN_START_0": {"nl": "Servers draaien. Dus niet mijn probleem.", "en": "Servers are up. So it's not my problem."},
+    "CHAR_SYSADMIN_START_0": {"nl": "Nee.", "en": "No."},
 
-    "CHAR_SYSADMIN_START_1": {"nl": "Servers draaien. Dus niet mijn probleem.", "en": "Servers are up. So it's not my problem."},
+    "CHAR_SYSADMIN_START_1": {"nl": "Ticket gelezen? Nee dus.", "en": "Read the ticket? Didn't think so."},
 
-    "CHAR_SYSADMIN_START_2": {"nl": "Servers draaien. Dus niet mijn probleem.", "en": "Servers are up. So it's not my problem."},
+    "CHAR_SYSADMIN_START_2": {"nl": "Erger gezien. 2009.", "en": "Seen worse. 2009."},
 
     "CHAR_SYSADMIN_START_3": {"nl": "Servers draaien. Dus niet mijn probleem.", "en": "Servers are up. So it's not my problem."},
 
@@ -3332,11 +3329,11 @@
 
     "CHAR_VERA_DESC": {"nl": "Droog, praktisch, onverstoorbaar. Labelde elke kabel in het gebouw; vertrouwt niets draadloos. Patchkabel: een lange zweep die één collega binnenhaalt, en de klap springt door naar de volgende. Minder uptime, meer bereik.", "en": "Dry, practical, unflappable. Labelled every cable in the building; trusts nothing wireless. Patch Cable: a long whip that pulls one colleague in, and the hit jumps to the next. Less uptime, more reach."},
 
-    "CHAR_VERA_START_0": {"nl": "Kabels liegen niet. Draadloos wel.", "en": "Cables don't lie. Wireless does."},
+    "CHAR_VERA_START_0": {"nl": "Elke kabel hier heeft een label. Van mij.", "en": "Every cable here is labelled. By me."},
 
-    "CHAR_VERA_START_1": {"nl": "Kabels liegen niet. Draadloos wel.", "en": "Cables don't lie. Wireless does."},
+    "CHAR_VERA_START_1": {"nl": "Wifi weer plat? Mooi.", "en": "Wi-Fi down again? Good."},
 
-    "CHAR_VERA_START_2": {"nl": "Kabels liegen niet. Draadloos wel.", "en": "Cables don't lie. Wireless does."},
+    "CHAR_VERA_START_2": {"nl": "Goed. We volgen dit tot de bron.", "en": "Right. Let's trace this to the source."},
 
     "CHAR_VERA_START_3": {"nl": "Kabels liegen niet. Draadloos wel.", "en": "Cables don't lie. Wireless does."},
 
