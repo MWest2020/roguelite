@@ -4,9 +4,10 @@ hair is the same for all and it shows. It looks bad. Need a different transforma
 sprite"). The hair stays as it is; each character gets its own form, five tiers:
 
 * Mike, "Escalated" (the headset): the headset glows (orange -> gold -> white-gold), the cord comes
-  loose as a lightning tail, blank tickets orbit as a halo (3, 4, 5, 6, 8), cable-wings with plug
-  tips grow from his back (tiers 2-5: 2, 4, 5, 6), at tier 5 his eyes glow.
-* Jonathan, "Overclocked" (caffeine and speed): cyan afterimages trail him (1, 2, 2, 3, 3), the
+  loose as a lightning tail (every tier), blank tickets orbit as a halo (3, 4, 5, 6, 8), the headset broadcasts
+  signal arcs out of both sides of his head (1, 2, 2, 3, 4; v0.15f: they replaced the cable-wings,
+  which made his tier 5 look like Vera's), at tier 5 his eyes glow.
+* Jonathan, "Overclocked" (caffeine and speed): cyan afterimages trail him (1, 2, 3, 3, 3; v0.15f: tier 1's is crisper, with the speed streaks), the
   coffee steams harder, speed streaks at his feet, open laptops float at his shoulders (tier 3 one,
   4-5 two), at tier 5 the cup burns white.
 * Hank, "Greybeard" (the beard): the beard greys and grows (chin, chest, belt, knees, boots), the
@@ -237,34 +238,30 @@ def mike(frames, fw, h, dys, tier):
                     if abs(ddx) + abs(ddy) <= 2:
                         back.put(PAD_X + x + ddx, PAD_Y + y + ddy, ramp[0], 150 if tier < 4 else 210)
         cx, hy = PAD_X + 20, PAD_Y + 12 + dy
-        # Cable-wings from the shoulder blades, curving out and up, plug tips.
-        wings = [0, 2, 4, 5, 6][tier - 1]
-        wl = Layer(W, H)
-        angs = {2: [12], 4: [-8, 26], 5: [], 6: [-16, 10, 36]}
-        sway = [0, 1, 0, -1][k]
-        sides = []
-        for a in angs.get(wings, []):
-            sides += [(-1, a), (1, a)]
-        if wings == 5:
-            sides = [(-1, -12), (-1, 12), (-1, 36), (1, -4), (1, 24)]
-        for side, a in sides:
-            sx0, sy0 = cx + side * 5 - (1 if side > 0 else 0), PAD_Y + 35 + dy
-            L = 11 + tier * 2
-            rad = math.radians(a)
-            ex = sx0 + side * L * math.cos(rad)
-            ey = sy0 - L * math.sin(rad) + sway
-            mx, my = sx0 + side * L * 0.5, sy0 + 2
-            pts = [(sx0 + (mx - sx0) * t * 2 if t < .5 else mx + (ex - mx) * (t - .5) * 2,
-                    sy0 + (my - sy0) * t * 2 if t < .5 else my + (ey - my) * (t - .5) * 2) for t in np.linspace(0, 1, 12)]
-            wl.path(pts, ramp[1])
-            wl.stamp(PLUG, ex - 2, ey - 2, {"k": INK, "w": WHITE_GOLD[0], "y": ramp[1]})
-        wl.outline()
-        over(back.a, wl.a)
+        # v0.15f (forms-1, F4: Mike's tier 5 and Vera's shared a silhouette, cables fanning out with
+        # plugs): no cable-wings any more. The headset broadcasts: signal arcs out of both sides of
+        # the head, more and wider by tier (1, 2, 2, 3, 4), behind him. Vera keeps the cables.
+        arcs = [1, 2, 2, 3, 4][tier - 1]
+        al = Layer(W, H)
+        acx, acy = PAD_X + 19.5, PAD_Y + 22 + dy
+        pulse = k % 2
+        for i in range(arcs):
+            r = 17 + 4 * i + pulse
+            span = 30 + 3 * i
+            for side in (-1, 1):
+                pts = []
+                for t in np.linspace(-span, span, 18):
+                    a_ = math.radians(t)
+                    pts.append((acx + side * r * math.cos(a_), acy + r * math.sin(a_) * 0.9))
+                al.path(pts, ramp[1] if i < arcs - 1 or tier < 5 else ramp[0])
+        al.outline()
+        over(back.a, al.a)
         # The loose cord: a lightning tail from the cup down behind him (tiers 1-3).
-        if tier <= 3:
+        # v0.15f: the cord stays at tiers 4-5 too (agy: it vanished mid-climb).
+        if tier <= 5:
             tl = Layer(W, H)
             x0, y0 = PAD_X + 9, PAD_Y + 22 + dy
-            n = 4 + tier
+            n = 4 + min(tier, 4)
             pts = [(x0, y0)]
             for i in range(1, n + 1):
                 pts.append((x0 - 2 * i + (1 if (i + k) % 2 else -1) * 2, y0 + 3 * i))
@@ -303,8 +300,10 @@ def jonathan(frames, fw, h, dys, tier):
         back = Layer(W, H)
         front = Layer(W, H)
         # Afterimages: the frame in a cyan ramp by its brightness, behind and to the back.
-        n = [1, 2, 2, 3, 3][tier - 1]
-        alphas = [150, 105, 70] if tier >= 4 else [120, 80, 55]
+        # v0.15f (forms-1, F5: tier 1 hardly differed from the base): two afterimages from tier 1,
+        # stronger, and the speed streaks from tier 1.
+        n = [1, 2, 3, 3, 3][tier - 1]
+        alphas = [170, 120, 80] if tier >= 4 else ([190] if tier == 1 else [165, 115, 75])
         for i in range(n, 0, -1):
             ghost = np.zeros((H, W, 4), np.uint8)
             lum = body[..., :3].astype(int).sum(2)
@@ -344,7 +343,7 @@ wcwwwcw
                 fl.outline(CYAN[2], 200)
                 over(front.a, fl.a)
         # Speed streaks behind the feet.
-        if tier >= 2:
+        if tier >= 1:
             for i in range(2 + tier // 2):
                 y = PAD_Y + 52 + i * 2 + (k % 2)
                 x1 = PAD_X + 8 - i

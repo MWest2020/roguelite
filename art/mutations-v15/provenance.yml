@@ -1,0 +1,27 @@
+# Provenance of the v0.15f mutation wearables (AGENTS.md: every asset records its provenance).
+# Drawn by code: art/mutations-v15/build.py, pixel by pixel, no image model, no reference images.
+# Written by a Claude sub-agent of the coding session on 2026-12-18, after Mark's answer on preview
+# forms-1 (issue #93, mail of 18 Dec 2026 16:59: "Mutations need to be more clear ... some just
+# result in a colourful mess. I don't mind the frame of the character growing, but everything
+# cramped together is not an option."). Replaces the v0.10 drawings (art/mutations-v10/build.py,
+# remapped in v0.12/v0.13); the item icons (props/icon-*.png) are unchanged.
+# Palette: muted organic (mauve, bone, dusty rose, pewter, plum, smoky quartz, oxblood irises),
+# no teal, violet glow or the characters' signature colours (build.py checks it).
+drawn_by: "code (art/mutations-v15/build.py), Claude, 2026-12-18"
+model: none
+reference_images: none
+frame: "84 x 92 per frame, 4 frames; bottom-centred with 8 rows under the feet (theme.json wear_below); drawn behind the character (theme.json wear_behind)"
+outputs:
+  - wear/m-wings.png: "bat-like wings out of both shoulder blades, bone frame, mauve membrane, flapping a pixel"
+  - wear/m-gills.png: "three feathery dusty-rose frills out of each side of the head, swaying"
+  - wear/m-halo.png: "a pewter ring hovering just over the hair, three pale specks running round it"
+  - wear/m-eye3.png: "a big lidded eye floating high over the head (+ -blink, -wide)"
+  - wear/m-eyes.png: "three eyes on mauve stalks out of the right hip, looking about (+ -blink, -wide)"
+  - wear/m-crystals.png: "three smoky-quartz crystals out of the left hip, a glint running up"
+  - wear/m-tentacle.png: "a plum tentacle lying on the floor to the right, curling up, suckers, one eye (+ -blink, -wide)"
+  - wear/m-shadow.png: "a second shadow lying on the floor to the left, two bone eyes (+ -blink, -wide)"
+  - wear/m-full.png: "Onboarding complete: pale spores drifting up round the figure"
+  - docs/images/v0.15/mutations.png: "the check sheet: per character the base, each mutation alone, all eight, tier 5 with all eight"
+also_changed:
+  - art/characters-v15/senior.py: "Mike's tiers: signal arcs from the headset instead of cable-wings (F4: his tier 5 shared Vera's silhouette); Jonathan's tier 1: two stronger afterimages and the speed streaks (F5)"
+approved_by: "nobody yet: Mark sees the preview forms-2 (docs/how-to/polish-previews.md)"

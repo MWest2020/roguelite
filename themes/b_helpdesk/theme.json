@@ -225,6 +225,10 @@
     "default": 0.3,
     "alpha": {"deep": 0.5, "cloud": 0.5, "conclave": 0.5, "board": 0.4, "roof": 0.4}
   },
+  "wear_behind": ["m_full", "m_shadow", "m_tentacle", "m_wings", "m_crystals", "m_eyes", "m_gills", "m_halo", "m_eye3"],
+  "wear_below": {"m_full": 8, "m_shadow": 8, "m_tentacle": 8, "m_wings": 8, "m_crystals": 8, "m_eyes": 8, "m_gills": 8, "m_halo": 8, "m_eye3": 8},
+  "wear_lift": {"m_halo": ["m_eye3", 8]},
+  "_doc_wear_v15f": "wear_lift: a wearable that rises (rows) while another is worn too (the halo over the third eye). v0.15f (Mark, 18 Dec 2026, preview forms-1: 'Mutations need to be more clear ... some just result in a colourful mess. I don't mind the frame of the character growing, but everything cramped together is not an option'): the mutations are redrawn (art/mutations-v15/build.py), each in its own zone round the figure on an 84x92 frame, in a muted organic palette. wear_behind: wearables drawn behind the character (show_behind_parent), so they never cover a face, hair, glasses, a beard or a Super Senior form; wear_below: rows of the strip under the feet (the floor parts). The m_full transformation is spores now, behind the figure, drawn first.",
   "wear": {
     "_doc": "v0.3 wearables (Mark: 'Changes in appearance on the main character'): layered over the player in this order while an item with visual.wear carries the key; strips of 4 frames aligned to the player's (art/props-v03/build.py, by agy).",
     "_doc_v14": "v0.14 (Mark, 17 Dec 2026: 'Headhunter's Hat item: no hat appears on the character - missed chance. Items that are wearables should show on the character.'): board and skates under everything, the Super Senior tiers (senior_1..senior_5, the content's transformation shows one at a time) after the mutations, then the headset, the hat and the two carried melee weapons on top; drawn by code (art/wear-v14/build.py). A strip may be taller than the player's: game/main.gd _align_wear draws every strip bottom-centred. (v0.15b: the senior_<tier> overlays are retired; each character has its own tier strips, characters `senior`.)",
@@ -501,6 +505,8 @@
   },
   "blink": {
     "_doc": "v0.13 (Mark, 16 Dec 2026: 'The second shadow pickup is nice, but should blink every once in a while; same for tentacle. Even larger eye size on explosions'): sprites with eyes and their two other looks, by the sprite's path: blink (eyes shut, for a few frames every few seconds) and wide (eyes wide, for a moment after an explosion nearby). game/main.gd swaps them on the wearables, game/object_layer.gd on the pickups. Drawn by art/detail-v13/build.py.",
+    "wear/m-eye3.png": {"blink": "wear/m-eye3-blink.png", "wide": "wear/m-eye3-wide.png"},
+    "wear/m-eyes.png": {"blink": "wear/m-eyes-blink.png", "wide": "wear/m-eyes-wide.png"},
     "wear/m-shadow.png": {"blink": "wear/m-shadow-blink.png", "wide": "wear/m-shadow-wide.png"},
     "wear/m-tentacle.png": {"blink": "wear/m-tentacle-blink.png", "wide": "wear/m-tentacle-wide.png"},
     "props/icon-schaduw.png": {"blink": "props/icon-schaduw-blink.png", "wide": "props/icon-schaduw-wide.png"},

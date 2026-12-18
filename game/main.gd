@@ -835,9 +835,14 @@ func _apply_character_look() -> void:
 ## character's strip (the overlays are drawn on speler's frame; the other characters' strips are
 ## a few pixels wider).
 func _align_wear() -> void:
+	# v0.15f: a strip may reach below the feet (theme.json `wear_below`: rows under the feet, the
+	# mutations' floor parts: the second shadow, the tentacle).
+	var below: Dictionary = pack.meta.get("wear_below", {}) if pack != null else {}
 	for w in _wear_sprites:
 		if w.texture != null:
-			w.offset = Vector2(-w.texture.get_width() / w.hframes / 2.0, -w.texture.get_height()).floor()
+			var under := float(below.get(str(w.get_meta("wear", "")), 0))
+			w.offset = Vector2(-w.texture.get_width() / w.hframes / 2.0, -w.texture.get_height() + under).floor()
+			w.set_meta("y0", w.offset.y)
 
 
 ## Builds every skin's rotation atlas up front (GDScript rotation takes 50-100 ms per skin, a
@@ -989,6 +994,11 @@ func _build_nodes() -> void:
 		w.visible = false
 		w.set_meta("wear", key)
 		w.set_meta("rel", str(pack.meta["wear"][key]))
+		# v0.15f (Mark, 18 Dec 2026, preview forms-1: "Mutations need to be more clear ...
+		# everything cramped together is not an option"): the mutations grow behind the body
+		# (theme.json `wear_behind`), so no face, hair, beard, glasses or Super Senior form is
+		# ever covered; only what reaches out past the figure shows.
+		w.show_behind_parent = (pack.meta.get("wear_behind", []) as Array).has(key)
 		_player.add_child(w)
 		_wear_sprites.append(w)
 	_align_wear()
@@ -2574,8 +2584,15 @@ func _update_wear() -> void:
 			_wear_wide_until = -1
 		_wear_wide_until = Blink.startle(sim.ev_explosions, sim.player_pos, sim.tick, _wear_wide_until)
 	var blinks: Dictionary = pack.meta.get("blink", {})
+	# v0.15f: a wearable that makes way for another (theme.json wear_lift: key -> [other, rows]):
+	# the halo rises over the third eye when both are worn.
+	var lifts: Dictionary = pack.meta.get("wear_lift", {})
 	for w in _wear_sprites:
 		w.visible = worn.has(w.get_meta("wear"))
+		var lift: Array = lifts.get(str(w.get_meta("wear")), [])
+		var up := float(lift[1]) if lift.size() == 2 and worn.has(str(lift[0])) else 0.0
+		if w.has_meta("y0"):
+			w.offset.y = float(w.get_meta("y0")) - up
 		if w.visible:
 			var rel := str(w.get_meta("rel", ""))
 			if blinks.has(rel) and sim != null:
