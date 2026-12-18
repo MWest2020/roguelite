@@ -86,7 +86,6 @@ Command line: `--no-title` starts straight into a run (with the file used last),
 `--show-confirm`, `--show-menu`, `--show-chars` and `--show-challenges` draw that screen with
 example files (nothing is read or written).
 
-<<<<<<< HEAD
 ## New in v0.15c (what to try)
 
 - **No more clicks when colleagues shoot** (Mark, 18 Dec 2026: "The clicking on enemies shooting
@@ -95,8 +94,6 @@ example files (nothing is read or written).
   "pff": the ear still hears that a shot is coming, without the ticking. The other tells, the hits
   and the frees are unchanged (`tools/sfx/README.md`, v0.15c).
 
-=======
->>>>>>> origin/main
 ## New in v0.15b (what to try)
 
 Design: topic 1 of the v0.15 design preview (PR #87, option A, the default); the art:
