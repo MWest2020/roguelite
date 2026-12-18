@@ -100,3 +100,24 @@ die jij afvinkt; de agent zet ze niet zelf in de game (zie 41).
 | 43 | 1000 keer een 4 of 5 lukt niet (37 % → ~2700 kladversies, kwaliteit zakt). Voorstel: ~150 hoofd-achievements op 4/5, de rest systematisch en droog. | Zo gedaan. | |
 | 44 | Unlocktempo: als elke run tien dingen ontgrendelt voelt niets speciaal. Eerst veel, daarna afbouwen. | Item-unlocks hebben een eigen kader; certificaten komen samen als één melding. Systematische doelen lopen op (1, 50, 500). | |
 | 45 | De ballon van 56 tekens past bij oneliners; sommige HR-grappen hebben twee beats. Tweede ballon of een kaartje voor HR? | Nog niet gebouwd; vraag in de mail. | |
+
+## G. Mark's verdict on the first joke preview (jokes-1, 18 Dec 2026)
+
+Mark's mail of 18 Dec 2026 (16:59), on preview jokes-1 (`docs/how-to/polish-previews.md`, issue #93):
+"So far all good for now ... A little dark or dry is fine as well."
+
+- **All 20 lines of jokes-1 are kept** (the four characters' run-start and hurt lines, the intercom
+  lines 9-12, the floor-1 barks, the Client, the Intern and the three item flavours). No cuts, so
+  there is no cut list yet. One trim for the 56-character bubble limit: the Client's line is now
+  "I didn't touch anything. Touched everything, but gently."
+- **The tone to aim for:** absurdist, dry, a little dark, situational; puns are allowed. The joke
+  comes from the situation in the office (a queue that is in a ticket, a cable that leads back to
+  the thief), told flat, without an exclamation mark or an explanation after the punchline. Dark
+  means bleak office truths, never gore or bodily fluids (AGENTS.md rule 3). Concepts only: a
+  line never names or imitates another game, film or series.
+- **Bubbles over the banner** (J3): the speech bubbles are the top layer of the room since
+  v0.15d, over the floor banner and the ticker (Mark: "the top banner blocks talk balloons. I
+  think it should be the reverse").
+- **Intercom width** (J4): line 9 is shorter ("Return the spare mouse. Its cable leads to you."),
+  and since v0.15d no ticker line runs wider than the room left of the petty-cash slip
+  (`game/hud.gd` `TICKER_WRAP`, `ticker_box`).
