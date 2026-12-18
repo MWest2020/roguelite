@@ -33,8 +33,8 @@ import numpy as np
 import soundfile as sf
 
 SR = 22050
-RENDER_DATE = "2026-12-17"   # bump when the sounds change
-SFX_VERSION = "v0.14"
+RENDER_DATE = "2026-12-18"   # bump when the sounds change
+SFX_VERSION = "v0.15c"
 REPO = Path(__file__).resolve().parents[2]
 OUT_DIR = REPO / "themes" / "b_helpdesk" / "audio" / "sfx"
 ENEMIES = REPO / "themes" / "b_helpdesk" / "enemies.json"
@@ -599,7 +599,7 @@ def tell_boss_picket(rng):
 # Mark, 15 Dec 2026: "we don't want red hints. You want the player to have to learn." The tell of
 # a move is the type's own tell (its voice) with the move's shape on top, so the ear learns both
 # who and what: a dash revs up and whooshes, a slam drops in pitch over a rumble, an aimed shot
-# ends in two dry cocking clicks, a ring warbles and sweeps up, a summon rings two rising notes, a
+# ends in a soft breath drawn in (v0.15c; two dry cocking clicks before), a ring warbles and sweeps up, a summon rings two rising notes, a
 # rally whistles a rising triad, a bounce boings, and a boss's phase change is its voice slowed
 # under a long swell.
 def resample(x, ratio):
@@ -629,8 +629,17 @@ def move_shape(kind, base, f0, boss, rng):
         thump = onepole_lp(noise(rng, 0.12), 300) * exp_env(0.12, 0.03) * 2.0
         return seq([(0.0, b, 1.0), (0.0, rumble, 1.0), (d - 0.12, thump, 1.0)], d)
     if kind == "shot":
-        click = svf(noise(rng, 0.025), 2400, 5) * exp_env(0.025, 0.006) * 3
-        return seq([(0.0, base, 1.0), (d0 + 0.01, click, 1.0), (d0 + 0.07, click, 1.2)], d0 + 0.11)
+        # v0.15c (Mark, 18 Dec 2026: "The clicking on enemies shooting must drop. It's
+        # annoying."): no more cocking clicks after the voice. The aimed shot now ends in a soft
+        # breath drawn in (low-passed air, its cutoff rising 350 -> 1100 Hz, no transient) and a
+        # low round "pff" as it lets go: still its own shape, but nothing above ~1.5 kHz.
+        dd = 0.13
+        air = onepole_lp(onepole_lp(noise(rng, dd), 1100), 1100)
+        air = svf(air, glide(350, 1100, dd, 0.8), 1.2, "lp") * np.sin(np.pi * tt(dd) / dd) ** 2 * 1.6
+        pf_d = 0.07
+        pff = sine(glide(240, 150, pf_d, 0.8), pf_d) * np.sin(np.pi * tt(pf_d) / pf_d) * 0.5
+        at = max(d0 * 0.75, d0 - dd)
+        return seq([(0.0, base, 1.0), (at, air, 1.0), (at + dd - 0.02, pff, 1.0)], at + dd + pf_d)
     if kind == "ring":
         trem = 0.65 + 0.35 * np.sin(2 * np.pi * 17 * tt(d0))
         sw_d = 0.18
@@ -965,6 +974,17 @@ def jobs():
     return out
 
 
+SHOT_HF_MARGIN_DB = 4.0
+SHOT_HF_FLOOR_DB = -30.0
+
+
+def hf_level_db(x):
+    """The loudest 3 ms of the band above ~1.8 kHz (dBFS): where a click lives."""
+    h = hp(hp(x, 1800), 1800)
+    w = n_of(0.003)
+    return 20 * np.log10(np.max(np.convolve(np.abs(h), np.ones(w) / w, "same")) + 1e-12)
+
+
 def check_all(names_kinds):
     """Decodes every file and checks it; returns (ok, rows, total bytes)."""
     ok = True
@@ -1006,6 +1026,20 @@ def check_all(names_kinds):
             problems.append(f"true peak {tp:.1f} dBFS")
         if abs(x[0]) > 0.02 or abs(x[-1]) > 0.02:
             problems.append("click at an edge")
+        if name.endswith("-tell-shot"):
+            # v0.15c (Mark, 18 Dec 2026: "The clicking on enemies shooting must drop"): the aimed
+            # shot's move may add no click on top of the type's own voice. Its loudest high band
+            # (above ~1.8 kHz, 3 ms windows) stays within SHOT_HF_MARGIN_DB of the plain tell's
+            # (or under SHOT_HF_FLOOR_DB, for a voice with next to no high band of its own);
+            # v0.12-v0.15b's two cocking clicks were 6-40 dB over it.
+            plain = OUT_DIR / f"{name[:-len('-tell-shot')]}-tell.ogg"
+            if not plain.exists():
+                problems.append(f"no plain tell {plain.name} to compare the shot tell with")
+            else:
+                hf = hf_level_db(x)
+                over = hf - hf_level_db(sf.read(io.BytesIO(plain.read_bytes()), dtype="float64")[0])
+                if over > SHOT_HF_MARGIN_DB and hf > SHOT_HF_FLOOR_DB:
+                    problems.append(f"shot tell clicks: high band {over:.1f} dB over the plain tell")
         st = short_term_db(x)
         rows.append((name, f"{dur:5.3f} s  peak {tp:5.1f}  level {st:6.1f}  {len(raw) / 1024:5.1f} KB" + ("  " + "; ".join(problems) if problems else "")))
         ok = ok and not problems

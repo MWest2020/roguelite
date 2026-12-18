@@ -42,6 +42,15 @@ jobs:
           ln -sf ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64 ~/bin/godot
           echo "$HOME/bin" >> "$GITHUB_PATH"
       - run: godot --headless --version
+      # v0.15c (Mark, 18 Dec 2026: "The clicking on enemies shooting must drop"): the sound
+      # effects' own check (decode, lengths, peaks, edge clicks, and no click on an aimed shot's
+      # tell), so a re-render can never bring the clicks back unnoticed.
+      - name: sound effects check (tools/sfx/render.py --check)
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/sfx"
+          "$RUNNER_TEMP/sfx/bin/pip" install --quiet numpy==2.4.6 soundfile==0.14.0
+          "$RUNNER_TEMP/sfx/bin/python" tools/sfx/render.py --check | tail -3
       - name: import project
         run: timeout 300 godot --headless --path . --import
       - name: validate items (every theme)
