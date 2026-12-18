@@ -22,6 +22,7 @@ UI_PICK_ONE,Pick one weapon: the others vanish,Kies één wapen: de rest verdwij
 UI_PICKUP_HEAL,Uptime restored,Uptime hersteld
 UI_PICKUP_SHIELD,Firewall up,Firewall erbij
 UI_NEW_WEAPON,Weapon: %s,Wapen: %s
+UI_LEGENDARY,Legendary: %s,Legendarisch: %s
 UI_NEW_PASSIVE,In the box: %s,In de doos: %s
 UI_USE_READ,E/SPACE: READ,E/SPATIE: LEZEN
 UI_USE_OPEN,E/SPACE: OPEN,E/SPATIE: OPENEN

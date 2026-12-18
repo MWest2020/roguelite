@@ -94,12 +94,8 @@ func test_new_sprites_for_the_content() -> void:
 		var yell := pack.texture("characters/%s-yell.png" % n)
 		check(yell != null and base != null and yell.get_width() == base.get_width() / 4 and yell.get_height() == base.get_height(),
 			"%s-yell.png is one frame of %s" % [n, n])
-	var sp := pack.texture(str(pack.meta["player"]["sprite"]))
-	var wear: Dictionary = pack.meta.get("wear", {})
-	for k in range(1, 6):
-		var key := "senior_%d" % k
-		var t := pack.texture(str(wear.get(key, "")))
-		check(t != null and t.get_width() == sp.get_width() and t.get_height() > sp.get_height(), "Super Senior tier %d strip" % k)
+	# v0.15b: the Super Senior tiers are per character now (test_v15b checks the strips).
+	check(not pack.meta.get("wear", {}).has("senior_1"), "the shared hair overlays are retired")
 	for n in ICONS:
 		var t := pack.texture("props/icon-%s.png" % n)
 		check(t != null and t.get_size() == Vector2(12, 13), "icon-%s.png at the pedestal size" % n)

@@ -330,8 +330,9 @@ def main() -> None:
         s.save(WEAR / f"{name}.png", optimize=True)
         made.append(s)
     for tier in TIERS:
+        # v0.15b: the hair overlays are retired (art/characters-v15/senior.py draws one form per
+        # character); kept in the preview only, no longer written to the theme.
         s = strip([senior(g, k, tier) for k, g in enumerate(geos)])
-        s.save(WEAR / f"senior-{tier}.png", optimize=True)
         made.append(s)
     # a preview: every piece over speler, frame 0 and frame 1
     sp = Image.open(THEME / "characters" / "speler.png").convert("RGBA")

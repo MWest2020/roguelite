@@ -446,6 +446,11 @@ var senior_time := 0.0
 var senior_count := 0
 ## The tier transformed into this tick (0: none).
 var ev_senior := 0
+## v0.15b legendary items (ItemDef.legendary, ItemSchema.LEGENDARY_KEYS): drawn once at the start
+## of a run from the "legendary" stream: floor index -> [[ItemDef, "treasure" or "boss"], ...].
+var legendary_plan := {}
+## Pickup.group of a legendary pedestal: this plus the room id (never a room's own offer group).
+const LEGENDARY_GROUP := 100000
 var _senior_item := {}
 var _power_prev := false
 ## v0.14 swings so far (every `wave`-th sends a crescent).
@@ -553,6 +558,7 @@ func _init(config: Dictionary) -> void:
 	if floor_mode:
 		floor_cfg = config.get("floor_cfg", {})
 		token_rate = float(floor_cfg.get("token_rate", 0.0))
+		_plan_legendaries()
 		start_floor(0)
 	else:
 		start_room(0)
@@ -727,6 +733,7 @@ func start_floor(index: int) -> void:
 	set_items(_with_perks(held))
 	cfg["avoid_bosses"] = bosses_seen.duplicate()
 	floor = FloorMap.generate(rng, index, cfg)
+	_place_legendaries(index)
 	bosses_seen.append_array(floor.bosses)
 	quest_left = -1
 	quest_rewarded = false
@@ -736,6 +743,50 @@ func start_floor(index: int) -> void:
 	enter_room(floor.start_id(), -1)
 	# (After entering: the previous floor's last room is not a room of this floor.)
 	_prev_room = -1
+
+
+## v0.15b (design v0.15 topic 1, option A: the Twenty-Year Service Pin, "about 1 run in 5 sees
+## it"): every legendary item of the pool, in id order, draws chance, floor and room from the
+## run's "legendary" stream, always all three numbers, so one item's result never moves another's.
+func _plan_legendaries() -> void:
+	legendary_plan.clear()
+	var list: Array[ItemDef] = []
+	for it in item_pool:
+		if not it.legendary.is_empty():
+			list.append(it)
+	list.sort_custom(func(a, b): return a.id < b.id)
+	for it in list:
+		var lg := it.legendary
+		var roll := rng.legendary.randf()
+		var lo := maxi(int(lg.get("from_floor", 1.0)) - 1, 0)
+		var hi := maxi(int(lg.get("to_floor", float(lo + 1))) - 1, lo)
+		var at := rng.legendary.randi_range(lo, hi)
+		var boss := rng.legendary.randf() < float(lg.get("boss", 0.0))
+		if roll < float(lg.get("chance", 0.0)):
+			if not legendary_plan.has(at):
+				legendary_plan[at] = []
+			legendary_plan[at].append([it, "boss" if boss else "treasure"])
+
+
+## Puts the legendary item planned for floor `index` in its room (the treasure room, or the boss
+## room when the plan says so or the floor has no treasure room). Not when the player has it.
+func _place_legendaries(index: int) -> void:
+	for entry in legendary_plan.get(index, []):
+		var it: ItemDef = entry[0]
+		if held.has(it):
+			continue
+		var target: FloorMap.Room = null
+		for r in floor.rooms:
+			if r.kind == entry[1] and r.legendary == null:
+				target = r
+				break
+		if target == null:
+			for r in floor.rooms:
+				if r.kind == "boss" and r.legendary == null:
+					target = r
+					break
+		if target != null:
+			target.legendary = it
 
 
 ## The weapons and chest items a new floor may offer: [weapons, passives]. Items the player holds
@@ -943,6 +994,14 @@ func _put_offer(r: FloorMap.Room) -> void:
 		p.group = r.id
 		p.pos = Vector2(480 + (k - (n - 1) / 2.0) * 96.0, 196)
 		pickups.append(p)
+	# v0.15b a legendary item: its own pedestal below the row (its own group: take both).
+	if r.legendary != null and not held.has(r.legendary):
+		var lp := Pickup.new()
+		lp.kind = "pedestal"
+		lp.item = r.legendary
+		lp.group = LEGENDARY_GROUP + r.id
+		lp.pos = Vector2(480, 290)
+		pickups.append(lp)
 
 
 ## v0.5 the canteen: the host behind the counter (an NPC), the stock in a row in front of it.
@@ -2543,13 +2602,21 @@ func _whip_chain(sw: Dictionary, struck: Array[int], dmg: float, from: Vector2) 
 
 
 ## v0.14 the Super Senior: the meter's goal.
+## v0.15b (design v0.15 topic 1, option A): with `needs_item` in the levels config the run has the
+## meter only while it carries an item whose `senior` block has `bar` (the Twenty-Year Service Pin).
+func senior_enabled() -> bool:
+	if senior_cfg.is_empty():
+		return false
+	return not senior_cfg.get("needs_item", false) or float(_senior_item.get("bar", 0.0)) > 0.0
+
+
 func senior_need() -> float:
 	return maxf(float(senior_cfg.get("need", 20.0)), 1.0)
 
 
 ## True when the power button would transform the player now.
 func senior_ready() -> bool:
-	return not senior_cfg.is_empty() and senior_tier == 0 and not player_dead and senior_meter >= senior_need()
+	return senior_enabled() and senior_tier == 0 and not player_dead and senior_meter >= senior_need()
 
 
 ## The meter's fill, 0..1.
@@ -4477,7 +4544,7 @@ func _process_kills() -> void:
 		if not level_cfg.is_empty() and not kill.summoned:
 			xp += int(enemy_defs[kill.type].get("xp", 1))
 		# v0.14 the Super Senior meter fills with every colleague freed (not while transformed).
-		if not senior_cfg.is_empty() and not kill.summoned and senior_tier == 0:
+		if senior_enabled() and not kill.summoned and senior_tier == 0:
 			var pts := float(senior_cfg.get("boss_points", 5.0)) if kill.rank == 2 else 1.0
 			senior_meter = minf(senior_meter + pts * float(_senior_item.get("fill", 1.0)), senior_need())
 		if not kill.summoned and active_item != null and active_item.active.has("kills"):

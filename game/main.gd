@@ -334,7 +334,13 @@ func _new_run(seed_code: String) -> void:
 				break
 	# v0.14 --senior=T (screenshots): the Super Senior bar full, the next transformation tier T
 	# (the bot presses the power button with two colleagues about).
+	# v0.15b: the bar needs the Twenty-Year Service Pin; a screenshot with --senior is given it.
 	if config.has("senior") and not sim.senior_cfg.is_empty():
+		if not sim.senior_enabled():
+			for it in pack.items:
+				if float(it.senior.get("bar", 0.0)) > 0.0:
+					sim.give_item(it)
+					break
 		sim.senior_count = maxi(int(config["senior"]) - 1, 0)
 		sim.senior_meter = sim.senior_need()
 	_loot_given = false
@@ -792,6 +798,12 @@ func _apply_character_look() -> void:
 	if _player == null:
 		return
 	var rel := str(current_character().get("sprite", pack.meta["player"]["sprite"]))
+	# v0.15b (design v0.15 topic 1; Mark: "a different transformation for every sprite"): while
+	# transformed, the character's own strip for the tier (theme.json characters `senior.sprites`).
+	var tier := sim.senior_tier if sim != null else 0
+	var tiers: Array = current_character().get("senior", {}).get("sprites", [])
+	if tier > 0 and tier <= tiers.size():
+		rel = str(tiers[tier - 1])
 	if not ResourceLoader.exists(pack.dir + rel):
 		rel = pack.meta["player"]["sprite"]
 	var tex := pack.texture(rel)
@@ -1338,7 +1350,11 @@ func _floor_events() -> void:
 				_hud.toast(tr("UI_PICKUP_SHIELD"))
 			"pedestal":
 				_apply_look()
-				_hud.toast(tr("UI_NEW_WEAPON") % tr(ev[1].name))
+				# v0.15b a legendary item says so, with what it does.
+				if ev[1] != null and not ev[1].legendary.is_empty():
+					_hud.say(tr("UI_LEGENDARY") % tr(ev[1].name), tr(ev[1].flavor))
+				else:
+					_hud.toast(tr("UI_NEW_WEAPON") % tr(ev[1].name))
 	for ev in sim.ev_opened:
 		var line := tr("CHEST_LINE_%d" % sim.rng.visual.randi_range(0, maxi(pack.count_keys("CHEST_LINE_") - 1, 0)))
 		if ev[1] != null:
@@ -2501,8 +2517,9 @@ func _update_wear() -> void:
 	var outfit := str(progress.meta.get("outfit", "")) if progress != null else ""
 	if not outfit.is_empty() and progress.outfits().has(outfit):
 		worn[outfit] = true
-	# v0.14 the Super Senior's tier as a wearable (theme.json wear senior_<tier>, in the theme's order).
-	if sim != null and sim.senior_tier > 0:
+	# v0.14 the Super Senior's tier as a wearable (theme.json wear senior_<tier>), only for a
+	# character without its own tier strips (v0.15b: all four have them; _apply_character_look).
+	if sim != null and sim.senior_tier > 0 and current_character().get("senior", {}).get("sprites", []).is_empty():
 		worn["senior_%d" % sim.senior_tier] = true
 	for k in worn:
 		keys += k
@@ -2534,12 +2551,17 @@ func _update_wear() -> void:
 ## tier [overlay, colour]).
 func _update_senior_look() -> void:
 	var tier := sim.senior_tier if sim != null else 0
+	_apply_character_look()
 	_player.self_modulate = Color.WHITE
 	if tier <= 0:
 		return
+	# v0.15b: the character's own glow per tier (characters `senior.glow`), else the theme's.
+	var glow: Array = current_character().get("senior", {}).get("glow", [])
 	var looks: Array = pack.meta.get("senior_looks", [])
 	var look: Array = looks[tier - 1] if tier <= looks.size() else []
 	var col := Color(str(look[1])) if look.size() > 1 else Color(1.0, 0.75, 0.2)
+	if tier <= glow.size():
+		col = Color(str(glow[tier - 1]))
 	var pulse := 0.5 + 0.5 * sin(sim.tick * 0.35)
 	_player.self_modulate = Color.WHITE.lerp(col, 0.18 + 0.12 * pulse) * 1.15
 

@@ -34,6 +34,9 @@ extends Resource
 ## SENIOR_KEYS); empty for none.
 @export var bill: Dictionary
 @export var senior: Dictionary
+## v0.15b a legendary item (ItemSchema.LEGENDARY_KEYS): drawn once per run from its own stream
+## (CoreSim._plan_legendaries) instead of from a pool; empty for an ordinary item.
+@export var legendary: Dictionary
 @export var unlock: String
 
 
@@ -59,7 +62,7 @@ static func from_dict(d: Dictionary) -> ItemDef:
 	item.movement = mv if mv is Dictionary else {}
 	var ls = d.get("lash", {})
 	item.lash = ls if ls is Dictionary else {}
-	for k in ["swing", "beam", "hunt", "bill", "senior"]:
+	for k in ["swing", "beam", "hunt", "bill", "senior", "legendary"]:
 		var v = d.get(k, {})
 		item.set(k, v if v is Dictionary else {})
 	item.unlock = d.get("unlock", "default")
