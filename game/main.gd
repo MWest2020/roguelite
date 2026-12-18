@@ -843,7 +843,22 @@ func _align_wear() -> void:
 		if w.texture != null:
 			var under := float(below.get(str(w.get_meta("wear", "")), 0))
 			w.offset = Vector2(-w.texture.get_width() / w.hframes / 2.0, -w.texture.get_height() + under).floor()
+			w.set_meta("x0", w.offset.x)
 			w.set_meta("y0", w.offset.y)
+			_place_wear(w)
+
+
+## v0.15f: a wearable's offset from its resting place (x0, y0; _align_wear) for this frame: lifted
+## while another wearable is worn (wear_lift, the halo over the third eye: `lift` meta, set by
+## _update_wear), and, when mirrored, nudged by the difference in frame-width parity so a strip
+## wider than the player (the mutations) mirrors round the same axis as the player (agy's review).
+func _place_wear(w: Sprite2D) -> void:
+	if not w.has_meta("x0") or _player == null or _player.texture == null:
+		return
+	var pw := _player.texture.get_width() / _player.hframes
+	var ww := w.texture.get_width() / w.hframes
+	w.offset.x = float(w.get_meta("x0")) + (float((ww & 1) - (pw & 1)) if w.flip_h else 0.0)
+	w.offset.y = float(w.get_meta("y0")) - float(w.get_meta("lift", 0.0))
 
 
 ## Builds every skin's rotation atlas up front (GDScript rotation takes 50-100 ms per skin, a
@@ -2592,9 +2607,7 @@ func _update_wear() -> void:
 	for w in _wear_sprites:
 		w.visible = worn.has(w.get_meta("wear"))
 		var lift: Array = lifts.get(str(w.get_meta("wear")), [])
-		var up := float(lift[1]) if lift.size() == 2 and worn.has(str(lift[0])) else 0.0
-		if w.has_meta("y0"):
-			w.offset.y = float(w.get_meta("y0")) - up
+		w.set_meta("lift", float(lift[1]) if w.visible and lift.size() == 2 and worn.has(str(lift[0])) else 0.0)
 		if w.visible:
 			var rel := str(w.get_meta("rel", ""))
 			if blinks.has(rel) and sim != null:
@@ -2605,6 +2618,7 @@ func _update_wear() -> void:
 					w.texture = tex
 			w.frame = _player.frame
 			w.flip_h = _player.flip_h
+		_place_wear(w)
 	_wear_key = keys
 
 

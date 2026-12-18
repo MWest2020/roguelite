@@ -300,8 +300,8 @@ def jonathan(frames, fw, h, dys, tier):
         back = Layer(W, H)
         front = Layer(W, H)
         # Afterimages: the frame in a cyan ramp by its brightness, behind and to the back.
-        # v0.15f (forms-1, F5: tier 1 hardly differed from the base): two afterimages from tier 1,
-        # stronger, and the speed streaks from tier 1.
+        # v0.15f (forms-1, F5: tier 1 hardly differed from the base):
+        # one crisp afterimage at tier 1, two at tier 2, three from tier 3, and the speed streaks from tier 1.
         n = [1, 2, 3, 3, 3][tier - 1]
         alphas = [170, 120, 80] if tier >= 4 else ([190] if tier == 1 else [165, 115, 75])
         for i in range(n, 0, -1):

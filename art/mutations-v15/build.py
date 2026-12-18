@@ -32,10 +32,9 @@ and with all eight the four characters looked alike. This pass:
 * Moving parts move one pixel per frame (wings flap, gills sway, the tentacle's tip curls, the halo
   and the eye bob, the spores rise); eyes have a blink and a wide look (theme.json `blink`).
 
-Drawn by code on the pixel grid (numpy + Pillow), no image model, no reference images. Every frame
-is checked against the four characters' walk strips: the parts that show must lie outside every
-face (tests/unit/test_v15f.gd checks the files; this script checks the placement and writes the
-preview sheet).
+Drawn by code on the pixel grid (numpy + Pillow), no image model, no reference images. build.py checks the palette and that no two zones overlap (the halo and the eye
+excepted: the game lifts the halo when both are worn) and writes the preview sheet over the four
+characters' walk strips; tests/unit/test_v15f.gd checks the files in the game.
 
 Run: uv run --quiet --with numpy --with pillow python art/mutations-v15/build.py
 Writes: themes/b_helpdesk/wear/m-*.png (and the -blink / -wide looks), docs/images/v0.15/mutations.png.
@@ -277,9 +276,10 @@ def eye3(k, look="open"):
     lay = Layer(W, H)
     lay.stamp(EYE_BIG[look], X(-6.5), Y(-66 + b), EYE_PAL)
     # a dim mauve brow at each corner, so it sits on the head and does not float like an icon
-    for side in (-1, 1):
-        lay.put(X(side * 7.5), Y(-64 + b), MAUVE[2], 200)
-        lay.put(X(side * 8.5), Y(-63 + b), MAUVE[2], 140)
+    x0 = X(-6.5)
+    for bx, fx in ((x0 - 1, x0 - 2), (x0 + 13, x0 + 14)):
+        lay.put(bx, Y(-64 + b), MAUVE[2], 200)
+        lay.put(fx, Y(-63 + b), MAUVE[2], 140)
     return lay.a
 
 
@@ -428,7 +428,7 @@ def place(canvas_w, canvas_h, foot_row, fr):
     """A character frame on a mutation-sized canvas the way the game stands both: bottom-centred."""
     out = np.zeros((canvas_h, canvas_w, 4), np.uint8)
     h, w = fr.shape[:2]
-    x0 = int(math.floor(canvas_w / 2) - math.floor(w / 2))
+    x0 = int(math.floor(-w / 2.0) - math.floor(-canvas_w / 2.0))  # as game/main.gd stands both
     out[foot_row - h + 1:foot_row + 1, x0:x0 + w] = fr
     return out
 

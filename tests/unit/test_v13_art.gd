@@ -102,7 +102,7 @@ func test_terminal_skins_and_vending_at_the_new_scale() -> void:
 func test_eyes_blink_now_and_then_and_go_wide_at_an_explosion() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	var table: Dictionary = pack.meta.get("blink", {})
-	for rel in ["wear/m-shadow.png", "wear/m-tentacle.png", "props/icon-schaduw.png", "props/icon-tentakel.png"]:
+	for rel in ["wear/m-shadow.png", "wear/m-tentacle.png", "wear/m-eye3.png", "wear/m-eyes.png", "props/icon-schaduw.png", "props/icon-tentakel.png"]:
 		check(table.has(rel), "%s has eye looks" % rel)
 		var base := pack.texture(rel)
 		for look in ["blink", "wide"]:

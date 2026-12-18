@@ -72,19 +72,27 @@ func test_the_game_draws_them_behind_and_stands_them_on_the_feet() -> void:
 	eq(seen, MUTATIONS.size(), "every mutation has its overlay")
 	# The halo rises over the third eye only while the eye is worn too.
 	var pack := ThemePack.open("b_helpdesk")
-	var halo_y := 0.0
-	main.held.clear()
-	main.held.append(pack.item("b_leegte_halo"))
-	main._update_wear()
+	var halo_item := pack.item("b_leegte_halo")
+	var eye_item := pack.item("b_derde_oog")
+	check(halo_item != null and eye_item != null, "the halo and the third eye are items")
+	if halo_item == null or eye_item == null:
+		main.queue_free()
+		await tree.physics_frame
+		return
+	var halo: Sprite2D = null
 	for w in main._wear_sprites:
 		if w.get_meta("wear") == "m_halo":
-			halo_y = w.offset.y
-	main.held.append(pack.item("b_derde_oog"))
+			halo = w
+	var rest := -halo.texture.get_height() + 8
+	main.sim.give_item(eye_item)
 	main._update_wear()
-	for w in main._wear_sprites:
-		if w.get_meta("wear") == "m_halo":
-			check(w.visible, "the halo shows")
-			eq(int(w.offset.y), int(halo_y) - 8, "with the third eye worn too, the halo rises 8 rows")
+	check(not halo.visible and int(halo.offset.y) == rest, "the third eye alone: the hidden halo stays where it rests")
+	main.sim.give_item(halo_item)
+	main._update_wear()
+	check(halo.visible, "the halo shows")
+	eq(int(halo.offset.y), rest - 8, "with the third eye worn too, the halo rises 8 rows")
+	main._align_wear()
+	eq(int(halo.offset.y), rest - 8, "and stays up when the player's strip changes (a transformation)")
 	main.queue_free()
 
 
@@ -129,6 +137,9 @@ func test_mike_tier_5_is_not_vera_tier_5_and_tier_1_shows() -> void:
 	for pair in [["characters/speler.png", "characters/senior/eerstelijns-1.png"], ["characters/speler-snel.png", "characters/senior/hotdesker-1.png"]]:
 		var base := _img(pair[0])
 		var t1 := _img(pair[1])
+		check(base != null and t1 != null, "%s loads" % pair[1])
+		if base == null or t1 == null:
+			continue
 		var count := func(img: Image) -> int:
 			var n := 0
 			for y in img.get_height():
