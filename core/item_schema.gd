@@ -70,9 +70,9 @@ const BILL_KEYS := [["rate", 0.0, 1.0], ["boss", 0.0, 1.0]]
 ## super senior god super)"): fill (x how fast freed colleagues fill it, the largest), tier (tiers
 ## the first transformation skips ahead, the largest), time (seconds added to every transformation).
 ## v0.15b (design v0.15 topic 1, option A): bar (1: carrying the item gives the run the meter at
-## all, when the levels config's `senior` has `needs_item`; the Twenty-Year Service Pin).
+## all, when the levels config's `senior` has `needs_item`; a theme's legendary item).
 const SENIOR_KEYS := [["fill", 0.1, 5.0], ["tier", 0.0, 4.0], ["time", 0.0, 10.0], ["bar", 0.0, 1.0]]
-## v0.15b a legendary item (design v0.15 topic 1: "about 1 run in 5 sees it"): the run draws once,
+## v0.15b a legendary item (design v0.15 topic 1, a rare find): the run draws once,
 ## from its own seeded stream, whether it appears (`chance`), on which floor (`from_floor` to
 ## `to_floor`, 1-based) and where: the boss room's reward with the share `boss`, else the floor's
 ## treasure room. It stands on a pedestal of its own (taking it leaves the weapons). An item with

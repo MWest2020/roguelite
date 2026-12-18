@@ -48,8 +48,10 @@ func decide(sim: CoreSim) -> void:
 		# Floors (v0.2): take the first weapon on offer, then the way up; else walk on to the
 		# nearest room not visited yet (the boss room last). v0.15b: a legendary item stands on a
 		# pedestal of its own, so the bot takes it too, after the weapon.
+		var shut: bool = sim.rules.has("borrow_once") and sim._borrowed_room == sim.room_index
 		for p in sim.pickups:
-			if p.kind == "pedestal" or p.kind == "exit":
+			# A pedestal the one-item rule keeps shut is not walked to (it would never go away).
+			if (p.kind == "pedestal" and not (shut and p.group < CoreSim.LEGENDARY_GROUP)) or p.kind == "exit":
 				move = sim.room.steer(pp, p.pos, CoreSim.PLAYER_BODY)
 				return
 	if sim.doors_open:

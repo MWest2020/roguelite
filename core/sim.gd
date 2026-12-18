@@ -745,8 +745,8 @@ func start_floor(index: int) -> void:
 	_prev_room = -1
 
 
-## v0.15b (design v0.15 topic 1, option A: the Twenty-Year Service Pin, "about 1 run in 5 sees
-## it"): every legendary item of the pool, in id order, draws chance, floor and room from the
+## v0.15b (design v0.15 topic 1, option A: a legendary item gives the Super Senior bar): every
+## legendary item of the pool, in id order, draws chance, floor and room from the
 ## run's "legendary" stream, always all three numbers, so one item's result never moves another's.
 func _plan_legendaries() -> void:
 	legendary_plan.clear()
@@ -768,25 +768,31 @@ func _plan_legendaries() -> void:
 			legendary_plan[at].append([it, "boss" if boss else "treasure"])
 
 
-## Puts the legendary item planned for floor `index` in its room (the treasure room, or the boss
-## room when the plan says so or the floor has no treasure room). Not when the player has it.
+## Puts the legendary item planned for floor `index` in its room (the treasure room or the boss
+## room, as planned; the other one when that is missing or taken). Not when the player has it.
 func _place_legendaries(index: int) -> void:
 	for entry in legendary_plan.get(index, []):
 		var it: ItemDef = entry[0]
-		if held.has(it):
+		if holds(it.id):
 			continue
 		var target: FloorMap.Room = null
-		for r in floor.rooms:
-			if r.kind == entry[1] and r.legendary == null:
-				target = r
-				break
-		if target == null:
+		for kind in [entry[1], "boss" if entry[1] == "treasure" else "treasure"]:
 			for r in floor.rooms:
-				if r.kind == "boss" and r.legendary == null:
+				if r.kind == kind and r.legendary == null:
 					target = r
 					break
+			if target != null:
+				break
 		if target != null:
 			target.legendary = it
+
+
+## True when the player carries an item with this id.
+func holds(id: String) -> bool:
+	for h in held:
+		if h.id == id:
+			return true
+	return false
 
 
 ## The weapons and chest items a new floor may offer: [weapons, passives]. Items the player holds
@@ -995,7 +1001,7 @@ func _put_offer(r: FloorMap.Room) -> void:
 		p.pos = Vector2(480 + (k - (n - 1) / 2.0) * 96.0, 196)
 		pickups.append(p)
 	# v0.15b a legendary item: its own pedestal below the row (its own group: take both).
-	if r.legendary != null and not held.has(r.legendary):
+	if r.legendary != null and not holds(r.legendary.id):
 		var lp := Pickup.new()
 		lp.kind = "pedestal"
 		lp.item = r.legendary
@@ -1475,11 +1481,15 @@ func _update_pickups(use: bool) -> void:
 					continue
 				player_shield += 1
 			"pedestal":
-				if rules.has("borrow_once") and _borrowed_room == room_index:
+				# v0.15b a legendary pedestal is outside the one-item-per-room rule: it neither
+				# counts as the room's item nor is shut by it (agy's review of #89).
+				var legend: bool = p.group >= LEGENDARY_GROUP
+				if not legend and rules.has("borrow_once") and _borrowed_room == room_index:
 					ev_borrow = true
 					continue
 				give_item(p.item)
-				_borrowed_room = room_index
+				if not legend:
+					_borrowed_room = room_index
 				var g: int = p.group
 				pickups = pickups.filter(func(o): return o.kind != "pedestal" or o.group != g)
 			"exit":
@@ -2603,7 +2613,7 @@ func _whip_chain(sw: Dictionary, struck: Array[int], dmg: float, from: Vector2) 
 
 ## v0.14 the Super Senior: the meter's goal.
 ## v0.15b (design v0.15 topic 1, option A): with `needs_item` in the levels config the run has the
-## meter only while it carries an item whose `senior` block has `bar` (the Twenty-Year Service Pin).
+## meter only while it carries an item whose `senior` block has `bar` (a theme's legendary item).
 func senior_enabled() -> bool:
 	if senior_cfg.is_empty():
 		return false

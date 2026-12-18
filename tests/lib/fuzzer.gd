@@ -47,7 +47,8 @@ const DEEP_FLOORS := 20
 ## (below), so every older case keeps its item mix and its seed (the night run's seeds, the
 ## frame-time history of each case); a new item joins a case on top of that mix.
 const LATE_ITEMS: Array[String] = ["b_bedrade_headset", "b_laptopklap", "b_lanyard_lasso", "b_papiersnijder", "b_paraplu",
-	"b_nietpistool", "b_elastiekjes", "b_boemerangmok", "b_versnipperaar", "b_lokaal_model", "b_promotiebrief"]
+	"b_nietpistool", "b_elastiekjes", "b_boemerangmok", "b_versnipperaar", "b_lokaal_model", "b_promotiebrief",
+	"b_dienstjarenspeld"]
 var late_items: Array[ItemDef] = []
 
 

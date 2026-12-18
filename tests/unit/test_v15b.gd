@@ -1,6 +1,7 @@
 extends TestCase
 ## v0.15 part 2 (docs/design/v0.15 topic 1, option A, Mark's default): the Super Senior bar only
-## with the legendary Twenty-Year Service Pin (about 1 run in 5), drawn from the run's own seeded
+## with the legendary Twenty-Year Service Pin (placed in about 1 run in 4, so about 1 in 5 sees
+## it), drawn from the run's own seeded
 ## "legendary" stream; the five tiers still climb, the Promotion Letter still boosts; and each
 ## character's own transformation per tier (Mark: "Need a different transformation for every
 ## sprite"), the hair untouched.
@@ -74,6 +75,8 @@ func test_no_pool_ever_draws_the_pin() -> void:
 				for it in r.offer:
 					check(it.id != PIN, "no weapon pedestal")
 				check(r.chest_item == null or r.chest_item.id != PIN, "no chest")
+				check(r.review_item == null or r.review_item.id != PIN, "no review envelope")
+				check(r.npc_item == null or r.npc_item.id != PIN, "no NPC reward")
 				for sh in r.shop:
 					check(sh[1] == null or sh[1].id != PIN, "no canteen")
 
@@ -126,7 +129,7 @@ func test_the_pin_moves_no_floor_offer_or_chest() -> void:
 		var b := CoreSim.new({"seed": code, "items": [] as Array[ItemDef], "enemy_defs": pack.enemy_defs(), "wave_sizes": [12],
 			"room_templates": pack.room_templates, "god_mode": true, "floor": true, "item_pool": without,
 			"floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}), "levels": pack.level_config()})
-		for f in 3:
+		for f in 4:
 			if f > 0:
 				a.start_floor(f)
 				b.start_floor(f)
@@ -238,7 +241,6 @@ func test_every_character_has_its_own_form_per_tier() -> void:
 			prev = img
 			if k == 0:
 				firsts[c["id"]] = img
-		# The feet stand where they stood: the strip's bottom row holds the base's bottom row.
 	var ids := firsts.keys()
 	for i in ids.size():
 		for j in range(i + 1, ids.size()):
@@ -271,3 +273,129 @@ func test_the_body_and_feet_stay_put_in_every_tier() -> void:
 					if absf(o.r - b.r) + absf(o.g - b.g) + absf(o.b - b.b) + absf(o.a - b.a) < 0.03:
 						same += 1
 			check(total > 0 and float(same) / total > 0.5, "%s: the feet stay where they were (%d of %d)" % [rel, same, total])
+
+
+func _pin_room(kind: String, base: int) -> Array:
+	## [sim, room] for the first seed that plans the Pin in a room of `kind`, the floor started.
+	for k in 300:
+		var s := FLOOR.floor_sim(RngStreams.code_from_entropy(base + k))
+		for f in s.legendary_plan:
+			if s.legendary_plan[f][0][1] != kind:
+				continue
+			s.start_floor(f)
+			for r in s.floor.rooms:
+				if r.legendary != null and r.kind == kind:
+					return [s, r]
+	return []
+
+
+func _take(s: CoreSim, p) -> void:
+	s.player_pos = p.pos
+	s.room_cleared_tick = -1
+	s.step(Vector2.ZERO, -1, false, false)
+
+
+func test_the_pin_in_the_boss_room_after_the_boss_and_weapon_first() -> void:
+	var found := _pin_room("boss", 31000)
+	check(not found.is_empty(), "some seed drops the Pin in a boss room")
+	if found.is_empty():
+		return
+	var s: CoreSim = found[0]
+	var room: FloorMap.Room = found[1]
+	s.enter_room(room.id, -1)
+	check(not s.pickups.any(func(p): return p.kind == "pedestal"), "nothing on a pedestal before the boss")
+	s.floor.room(room.id).cleared = true
+	s._reward()
+	var pin_p = null
+	var weapon_p = null
+	for p in s.pickups:
+		if p.kind == "pedestal":
+			if p.item.id == PIN:
+				pin_p = p
+			elif weapon_p == null:
+				weapon_p = p
+	check(pin_p != null and weapon_p != null, "after the boss: the weapons, the Pin and the way up")
+	check(s.pickups.any(func(p): return p.kind == "exit"), "the exit is still there")
+	check(pin_p.pos.distance_to(Vector2(480, 400)) > 60.0, "the Pin does not stand on the exit")
+	_take(s, weapon_p)
+	check(s.pickups.has(pin_p), "taking a weapon first leaves the Pin")
+	_take(s, pin_p)
+	check(s.holds(PIN), "then the Pin")
+
+
+func test_the_one_item_rule_never_shuts_the_pin_and_the_bot_walks_on() -> void:
+	var found := _pin_room("treasure", 47000)
+	check(not found.is_empty(), "some seed puts the Pin in a treasure room")
+	if found.is_empty():
+		return
+	var s: CoreSim = found[0]
+	var room: FloorMap.Room = found[1]
+	var pack := ThemePack.open("b_helpdesk")
+	s.give_item(pack.item("b_borrow_checker"))
+	check(s.rules.has("borrow_once"), "the one-item-per-room rule is on")
+	s.enter_room(room.id, -1)
+	var pin_p = null
+	var weapon_p = null
+	for p in s.pickups:
+		if p.kind == "pedestal":
+			if p.item.id == PIN:
+				pin_p = p
+			elif weapon_p == null:
+				weapon_p = p
+	_take(s, weapon_p)
+	_take(s, pin_p)
+	check(s.holds(PIN), "the Pin is not shut by the rule after a weapon")
+	# The bot never stands forever on a pedestal the rule keeps shut: it leaves the room.
+	var again := _pin_room("treasure", 47000)
+	var s2: CoreSim = again[0]
+	s2.give_item(pack.item("b_borrow_checker"))
+	s2.enter_room(again[1].id, -1)
+	var bot := SimBot.new()
+	var start := s2.room_id
+	for t in 60 * 30:
+		bot.decide(s2)
+		s2.step(bot.move, bot.aim, bot.use, false, bot.power)
+		if s2.exit_door >= 0:
+			break
+	check(s2.exit_door >= 0 or s2.room_id != start, "the bot takes what it may and walks on")
+
+
+func test_a_second_legendary_falls_back_to_the_other_room() -> void:
+	var s := FLOOR.floor_sim("LEGTWO01")
+	var a := ItemDef.from_dict({"id": "t_leg_a", "pools": ["legendary"], "legendary": {"chance": 1.0}})
+	var b := ItemDef.from_dict({"id": "t_leg_b", "pools": ["legendary"], "legendary": {"chance": 1.0}})
+	s.legendary_plan = {2: [[a, "boss"], [b, "boss"]]}
+	s.start_floor(2)
+	var kinds := {}
+	for r in s.floor.rooms:
+		if r.legendary != null:
+			kinds[r.legendary.id] = r.kind
+	eq(kinds, {"t_leg_a": "boss", "t_leg_b": "treasure"}, "both placed: the second in the treasure room")
+
+
+func test_the_game_swaps_the_strip_per_tier_and_hides_redrawn_wear() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	var tree := Engine.get_main_loop() as SceneTree
+	var main = preload("res://game/main.tscn").instantiate()
+	main.config = {"seed": "SWAPHANK", "controls": "mouse", "locale": "en", "no_settings": true, "character": 3}
+	tree.root.add_child(main)
+	await tree.physics_frame
+	eq(str(main.current_character().get("id")), "sysadmin", "Hank")
+	check(main.start_actives().all(func(it): return it.legendary.is_empty()), "no legendary among the start actives")
+	eq(main._touch.power_ready, false, "no SENIOR button without the Pin")
+	var base: String = main._player.texture.resource_path
+	main.sim.give_item(pack.item(PIN))
+	main.sim.senior_meter = main.sim.senior_need()
+	main.sim._transform()
+	main._update_wear()
+	main._update_senior_look()
+	check(main._player.texture.resource_path.ends_with("characters/senior/sysadmin-1.png"), "tier 1 wears Hank's own strip")
+	for w in main._wear_sprites:
+		if w.get_meta("wear") == "keyboard":
+			check(not w.visible, "the shoulder keyboard hides: the form holds it as a staff")
+	main.sim.senior_tier = 0
+	main._update_wear()
+	main._update_senior_look()
+	eq(main._player.texture.resource_path, base, "back to the walk strip after the transformation")
+	main.queue_free()
+	await tree.physics_frame

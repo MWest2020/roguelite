@@ -493,15 +493,16 @@ ksSssk
 
 
 def _reink(f):
-    """Ink every transparent pixel that touches an opaque one (closes an outline after a cut)."""
-    m = f[..., 3] > 0
+    """Ink every transparent pixel that touches a coloured (not ink) one: closes an outline after a cut."""
+    # Only where a body pixel that is not ink touches: an existing outline needs no second one
+    # (agy's review of #89: counting the ink too doubled Hank's whole outline).
+    m = (f[..., 3] > 0) & (f[..., :3].astype(int).sum(2) >= 100)
     ring = np.zeros_like(m)
     ring[1:] |= m[:-1]
     ring[:-1] |= m[1:]
     ring[:, 1:] |= m[:, :-1]
     ring[:, :-1] |= m[:, 1:]
-    ring &= ~m
-    # Only where a body pixel that is not ink touches: an existing outline needs no second one.
+    ring &= f[..., 3] == 0
     f[ring] = (*INK, 255)
 
 

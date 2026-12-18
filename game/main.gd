@@ -277,6 +277,9 @@ func reload_tweaks() -> void:
 
 
 func _new_run(seed_code: String) -> void:
+	# v0.15b: the touch SENIOR button never carries over from the last run (agy's review of #89).
+	if _touch != null:
+		_touch.power_ready = false
 	_bark_started = false
 	_bark_hp = -1.0
 	_bark_wait = 0.0
@@ -380,7 +383,8 @@ func unlocked_items() -> Array[ItemDef]:
 
 ## v0.5: the active items a run may start with (unlocked, the card button's pool).
 func start_actives() -> Array:
-	return unlocked_items().filter(func(it): return not it.active.is_empty())
+	# v0.15b: never a legendary item (they come only from their own draw, CoreSim._plan_legendaries).
+	return unlocked_items().filter(func(it): return not it.active.is_empty() and it.legendary.is_empty())
 
 
 ## v0.9 (#69): an HR card for this room? On the HR band, when the balance file allows it, at most
@@ -2532,9 +2536,15 @@ func _update_wear() -> void:
 	if not outfit.is_empty() and progress.outfits().has(outfit):
 		worn[outfit] = true
 	# v0.14 the Super Senior's tier as a wearable (theme.json wear senior_<tier>), only for a
-	# character without its own tier strips (v0.15b: all four have them; _apply_character_look).
+	# character without its own tier strips (v0.15b: all four have them; _apply_character_look,
+	# and Theme B has no senior_<tier> wearables any more).
 	if sim != null and sim.senior_tier > 0 and current_character().get("senior", {}).get("sprites", []).is_empty():
 		worn["senior_%d" % sim.senior_tier] = true
+	# v0.15b: a form that redraws a worn piece (Hank's keyboard as a staff, Mike's headset) hides
+	# that wearable while transformed (characters `senior.hide_wear`; agy's review of #89).
+	if sim != null and sim.senior_tier > 0:
+		for k in current_character().get("senior", {}).get("hide_wear", []):
+			worn.erase(str(k))
 	for k in worn:
 		keys += k
 	# v0.13 eyes on the mutations: a blink now and then, wide after an explosion nearby.
@@ -2560,7 +2570,8 @@ func _update_wear() -> void:
 	_wear_key = keys
 
 
-## v0.14 the Super Senior on the player: the tier's overlay is a wearable (senior_<tier>,
+## v0.14 the Super Senior on the player (v0.15b: the character's own tier strip, swapped in by
+## _apply_character_look; the v0.14 overlay senior_<tier> only for a character without strips,
 ## _update_wear); here the glow in the tier's colour that pulses (theme.json `senior_looks`: per
 ## tier [overlay, colour]).
 func _update_senior_look() -> void:
