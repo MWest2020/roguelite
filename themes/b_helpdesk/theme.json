@@ -41,9 +41,9 @@
     },
     "floors": {
       "default": "classic_helpdesk",
-      "helpdesk": "classic_helpdesk", "open": "classic_openplan", "hr": "classic_corporate", "marketing": "classic_marketing",
+      "helpdesk": "classic_helpdesk", "open": "alt_foundry", "hr": "classic_corporate", "marketing": "classic_marketing",
       "service": "classic_service", "server": "classic_server", "board": "classic_board", "cloud": "classic_cloud",
-      "upper": "upper", "roof": "ascent", "strato": "strato",
+      "upper": "beyond_static", "roof": "ascent", "strato": "strato",
       "orbit": "orbit", "deep": "deep", "conclave": "conclave"
     },
     "boss": "boss",
