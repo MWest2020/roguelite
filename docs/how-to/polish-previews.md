@@ -39,7 +39,14 @@ through the usual PR, review and green CI.
    Every game flag works after the seconds (`--floor=N`, `--room=boss`, `--items=...`,
    `--character=...`, `--senior=T --transform`, `--hold-fire`). `--audio` (set by the script)
    plays the music and the sound effects at their defaults with the bot; the player's settings are
-   never read or written. ffmpeg comes from the `imageio-ffmpeg` wheel through `uv`.
+   never read or written, and the character's own lines show (the bot's runs are quiet otherwise).
+   The clip is the 480x270 grid at 3x (1440x810) with the sound brought to a normal level as a
+   whole. ffmpeg comes from the `imageio-ffmpeg` wheel through `uv`. Several parts in one clip,
+   each with the number Mark answers with:
+
+   ```sh
+   tools/preview/join.sh out.mp4 "1 Mike: 8 mutations" a.mp4 "2 Mike: Senior 5" b.mp4
+   ```
 3. **Stills** for the sheet: `--screenshot=path.png --frames=N` (4x, 1920x1080; under Xvfb as in
    `tools/art/screenshots.sh`).
 4. **Outside eye** (cheap, before Mark sees it): `agy -p` from `/tmp` on the sheet and the lines
