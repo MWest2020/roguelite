@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b0mjx0hi7tsg7"
-path="res://.godot/imported/senior-2.png-67e87c26de10ae8044fbbbe4a1059a31.ctex"
+uid="uid://0ke8pcouo4ho"
+path="res://.godot/imported/vera-5.png-0d40cc4e77098711dfaf8212d7a6d66a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://themes/b_helpdesk/wear/senior-2.png"
-dest_files=["res://.godot/imported/senior-2.png-67e87c26de10ae8044fbbbe4a1059a31.ctex"]
+source_file="res://themes/b_helpdesk/characters/senior/vera-5.png"
+dest_files=["res://.godot/imported/vera-5.png-0d40cc4e77098711dfaf8212d7a6d66a.ctex"]
 
 [params]
 

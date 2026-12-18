@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dogkcdyreiqh6"
-path="res://.godot/imported/senior-1.png-3b10f134bc68fca124af308f973fa99a.ctex"
+uid="uid://cyywukob8l3dj"
+path="res://.godot/imported/eerstelijns-5.png-cb55664118020e7715d08720d9662063.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://themes/b_helpdesk/wear/senior-1.png"
-dest_files=["res://.godot/imported/senior-1.png-3b10f134bc68fca124af308f973fa99a.ctex"]
+source_file="res://themes/b_helpdesk/characters/senior/eerstelijns-5.png"
+dest_files=["res://.godot/imported/eerstelijns-5.png-cb55664118020e7715d08720d9662063.ctex"]
 
 [params]
 

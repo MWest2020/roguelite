@@ -13,6 +13,8 @@ extends Node2D
 ## --hold-fire (v0.11, with --screenshot: the bot never shoots, so the colleagues' tells show).
 ## --hints (v0.12: the drawn attack hints of the accessibility option, for this run).
 ## --senior=T (v0.14, screenshots: the Super Senior bar full, the next transformation tier T).
+## --transform (v0.15b, with --senior=T: transformed at tier T from the first tick, for good; the
+## bot stands still and holds fire, for a still of the character's form).
 ## v0.12 the start flow (title, personnel files, main menu; game/title_menu.gd) shows on a normal
 ## start only: never for --bot, --screenshot, a test (no_settings) or --no-title. With
 ## --screenshot, --show-title, --show-slots, --show-confirm, --show-menu (bare: the main menu),
@@ -275,6 +277,9 @@ func reload_tweaks() -> void:
 
 
 func _new_run(seed_code: String) -> void:
+	# v0.15b: the touch SENIOR button never carries over from the last run (agy's review of #89).
+	if _touch != null:
+		_touch.power_ready = false
 	_bark_started = false
 	_bark_hp = -1.0
 	_bark_wait = 0.0
@@ -334,9 +339,23 @@ func _new_run(seed_code: String) -> void:
 				break
 	# v0.14 --senior=T (screenshots): the Super Senior bar full, the next transformation tier T
 	# (the bot presses the power button with two colleagues about).
+	# v0.15b: the bar needs the Twenty-Year Service Pin; a screenshot with --senior is given it.
 	if config.has("senior") and not sim.senior_cfg.is_empty():
+		if not sim.senior_enabled():
+			for it in pack.items:
+				if float(it.senior.get("bar", 0.0)) > 0.0:
+					sim.give_item(it)
+					break
 		sim.senior_count = maxi(int(config["senior"]) - 1, 0)
 		sim.senior_meter = sim.senior_need()
+		# v0.15b --transform (with --senior=T, screenshots): transformed at tier T from the start,
+		# and it lasts, so a still frame shows the character's form for that tier.
+		if config.get("transform", false):
+			sim._transform()
+			sim.senior_left = 1.0e6
+			sim.senior_time = sim.senior_left
+			# No blink of the transformation's untouchable moment on the still frame.
+			sim.player_iframes = 0.0
 	_loot_given = false
 	_dead_time = 0.0
 	for n in [_room_view, _room_front, _props, _fx, _hitbox, _hud, _objects, _drift]:
@@ -364,7 +383,8 @@ func unlocked_items() -> Array[ItemDef]:
 
 ## v0.5: the active items a run may start with (unlocked, the card button's pool).
 func start_actives() -> Array:
-	return unlocked_items().filter(func(it): return not it.active.is_empty())
+	# v0.15b: never a legendary item (they come only from their own draw, CoreSim._plan_legendaries).
+	return unlocked_items().filter(func(it): return not it.active.is_empty() and it.legendary.is_empty())
 
 
 ## v0.9 (#69): an HR card for this room? On the HR band, when the balance file allows it, at most
@@ -792,6 +812,12 @@ func _apply_character_look() -> void:
 	if _player == null:
 		return
 	var rel := str(current_character().get("sprite", pack.meta["player"]["sprite"]))
+	# v0.15b (design v0.15 topic 1; Mark: "a different transformation for every sprite"): while
+	# transformed, the character's own strip for the tier (theme.json characters `senior.sprites`).
+	var tier := sim.senior_tier if sim != null else 0
+	var tiers: Array = current_character().get("senior", {}).get("sprites", [])
+	if tier > 0 and tier <= tiers.size():
+		rel = str(tiers[tier - 1])
 	if not ResourceLoader.exists(pack.dir + rel):
 		rel = pack.meta["player"]["sprite"]
 	var tex := pack.texture(rel)
@@ -1162,6 +1188,10 @@ func _physics_process(_delta: float) -> void:
 		# long enough to show their tells.
 		if config.get("hold_fire", false):
 			aim = -1
+		# v0.15b --transform (screenshots of the forms): the player stands still.
+		if config.get("transform", false):
+			move = Vector2.ZERO
+			aim = -1
 	else:
 		var touch_on: bool = _touch.active
 		var r := read_controls(scheme,
@@ -1338,7 +1368,11 @@ func _floor_events() -> void:
 				_hud.toast(tr("UI_PICKUP_SHIELD"))
 			"pedestal":
 				_apply_look()
-				_hud.toast(tr("UI_NEW_WEAPON") % tr(ev[1].name))
+				# v0.15b a legendary item says so, with what it does.
+				if ev[1] != null and not ev[1].legendary.is_empty():
+					_hud.say(tr("UI_LEGENDARY") % tr(ev[1].name), tr(ev[1].flavor))
+				else:
+					_hud.toast(tr("UI_NEW_WEAPON") % tr(ev[1].name))
 	for ev in sim.ev_opened:
 		var line := tr("CHEST_LINE_%d" % sim.rng.visual.randi_range(0, maxi(pack.count_keys("CHEST_LINE_") - 1, 0)))
 		if ev[1] != null:
@@ -2501,9 +2535,16 @@ func _update_wear() -> void:
 	var outfit := str(progress.meta.get("outfit", "")) if progress != null else ""
 	if not outfit.is_empty() and progress.outfits().has(outfit):
 		worn[outfit] = true
-	# v0.14 the Super Senior's tier as a wearable (theme.json wear senior_<tier>, in the theme's order).
-	if sim != null and sim.senior_tier > 0:
+	# v0.14 the Super Senior's tier as a wearable (theme.json wear senior_<tier>), only for a
+	# character without its own tier strips (v0.15b: all four have them; _apply_character_look,
+	# and Theme B has no senior_<tier> wearables any more).
+	if sim != null and sim.senior_tier > 0 and current_character().get("senior", {}).get("sprites", []).is_empty():
 		worn["senior_%d" % sim.senior_tier] = true
+	# v0.15b: a form that redraws a worn piece (Hank's keyboard as a staff, Mike's headset) hides
+	# that wearable while transformed (characters `senior.hide_wear`; agy's review of #89).
+	if sim != null and sim.senior_tier > 0:
+		for k in current_character().get("senior", {}).get("hide_wear", []):
+			worn.erase(str(k))
 	for k in worn:
 		keys += k
 	# v0.13 eyes on the mutations: a blink now and then, wide after an explosion nearby.
@@ -2529,17 +2570,23 @@ func _update_wear() -> void:
 	_wear_key = keys
 
 
-## v0.14 the Super Senior on the player: the tier's overlay is a wearable (senior_<tier>,
+## v0.14 the Super Senior on the player (v0.15b: the character's own tier strip, swapped in by
+## _apply_character_look; the v0.14 overlay senior_<tier> only for a character without strips,
 ## _update_wear); here the glow in the tier's colour that pulses (theme.json `senior_looks`: per
 ## tier [overlay, colour]).
 func _update_senior_look() -> void:
 	var tier := sim.senior_tier if sim != null else 0
+	_apply_character_look()
 	_player.self_modulate = Color.WHITE
 	if tier <= 0:
 		return
+	# v0.15b: the character's own glow per tier (characters `senior.glow`), else the theme's.
+	var glow: Array = current_character().get("senior", {}).get("glow", [])
 	var looks: Array = pack.meta.get("senior_looks", [])
 	var look: Array = looks[tier - 1] if tier <= looks.size() else []
 	var col := Color(str(look[1])) if look.size() > 1 else Color(1.0, 0.75, 0.2)
+	if tier <= glow.size():
+		col = Color(str(glow[tier - 1]))
 	var pulse := 0.5 + 0.5 * sin(sim.tick * 0.35)
 	_player.self_modulate = Color.WHITE.lerp(col, 0.18 + 0.12 * pulse) * 1.15
 
@@ -2585,8 +2632,8 @@ func _capture(path: String) -> void:
 	var img := get_viewport().get_texture().get_image()
 	img.resize(img.get_width() * 4, img.get_height() * 4, Image.INTERPOLATE_NEAREST)
 	img.save_png(path)
-	print("screenshot saved: %s (tick %d, %d projectiles, %d enemies, modules: %s)" % [
-		path, sim.tick, sim.proj.count, sim.enemies.alive_count(), ", ".join(sim.build.module_ids())])
+	print("screenshot saved: %s (tick %d, %d projectiles, %d enemies, modules: %s, player at %s)" % [
+		path, sim.tick, sim.proj.count, sim.enemies.alive_count(), ", ".join(sim.build.module_ids()), GameView.to_screen(sim.player_pos)])
 	get_tree().quit()
 
 
@@ -2635,6 +2682,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["room"] = a.substr(7)
 		elif a.begins_with("--senior="):
 			c["senior"] = int(a.substr(9))
+		elif a == "--transform":
+			c["transform"] = true
 		elif a.begins_with("--frames="):
 			c["frames"] = int(a.substr(9))
 		elif a.begins_with("--stress="):

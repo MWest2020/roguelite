@@ -8,12 +8,13 @@ extends RefCounted
 
 const TYPES: Array[String] = ["passive", "active", "trinket", "consumable", "familiar"]
 ## v0.9 "start": a character's start item (themes' characters), never offered in a room.
-const POOLS: Array[String] = ["treasure", "chest", "shop", "boss", "secret", "deal", "challenge", "curse", "start"]
+## v0.15b "legendary": never drawn from a pool; the item's `legendary` block places it (LEGENDARY_KEYS).
+const POOLS: Array[String] = ["treasure", "chest", "shop", "boss", "secret", "deal", "challenge", "curse", "start", "legendary"]
 const RENDER_MODES: Array[String] = ["bullet", "laser", "wave", "boomerang", "orbit", "arc", "explode-at-range"]
 const ORIENTS: Array[String] = ["velocity", "spin", "tumble", "fixed"]
 const TOP_KEYS: Array[String] = [
 	"id", "theme", "name", "flavor", "type", "quality", "pools", "tags", "stats", "modules", "visual", "unlock",
-	"active", "familiar", "movement", "lash", "swing", "beam", "hunt", "bill", "senior",
+	"active", "familiar", "movement", "lash", "swing", "beam", "hunt", "bill", "senior", "legendary",
 ]
 ## v0.7 movement items (Mark's playtest of v0.6: "rollerblades, skateboards, items om sneller te
 ## worden, maar chaos, mayhem"): how a carried item changes the player's movement. Several items
@@ -68,7 +69,15 @@ const BILL_KEYS := [["rate", 0.0, 1.0], ["boss", 0.0, 1.0]]
 ## v0.14 the Super Senior meter (Mark: "a super senior (and super senior 2, 3, super senior god,
 ## super senior god super)"): fill (x how fast freed colleagues fill it, the largest), tier (tiers
 ## the first transformation skips ahead, the largest), time (seconds added to every transformation).
-const SENIOR_KEYS := [["fill", 0.1, 5.0], ["tier", 0.0, 4.0], ["time", 0.0, 10.0]]
+## v0.15b (design v0.15 topic 1, option A): bar (1: carrying the item gives the run the meter at
+## all, when the levels config's `senior` has `needs_item`; a theme's legendary item).
+const SENIOR_KEYS := [["fill", 0.1, 5.0], ["tier", 0.0, 4.0], ["time", 0.0, 10.0], ["bar", 0.0, 1.0]]
+## v0.15b a legendary item (design v0.15 topic 1, a rare find): the run draws once,
+## from its own seeded stream, whether it appears (`chance`), on which floor (`from_floor` to
+## `to_floor`, 1-based) and where: the boss room's reward with the share `boss`, else the floor's
+## treasure room. It stands on a pedestal of its own (taking it leaves the weapons). An item with
+## a `legendary` block has only the pool "legendary", so no chest, shop or offer draws it.
+const LEGENDARY_KEYS := [["chance", 0.0, 1.0], ["from_floor", 1.0, 40.0], ["to_floor", 1.0, 40.0], ["boss", 0.0, 1.0]]
 ## v0.13 the charged beam ("a big beam special"): `charge` s of holding fire fill it, then a beam
 ## `length` units long and `width` wide burns along the aim for `time` s, `damage` x a shot's
 ## damage per second to every colleague in it, and clears the enemy shots it crosses (CoreSim._beam).
@@ -191,6 +200,14 @@ static func validate(d, ctx: Dictionary = {}) -> Array[String]:
 		_check_keys(d["bill"], "bill", BILL_KEYS, where, e)
 	if d.has("senior"):
 		_check_keys(d["senior"], "senior", SENIOR_KEYS, where, e)
+	if d.has("legendary"):
+		_check_keys(d["legendary"], "legendary", LEGENDARY_KEYS, where, e)
+		var lg = d["legendary"]
+		if lg is Dictionary and float(lg.get("to_floor", 40.0)) < float(lg.get("from_floor", 1.0)):
+			e.append("%s: legendary.to_floor is before from_floor" % where)
+	var legend_pool: bool = d["pools"] is Array and "legendary" in d["pools"]
+	if legend_pool != d.has("legendary") or (legend_pool and d["pools"].size() != 1):
+		e.append("%s: a legendary item has a legendary block and the one pool \"legendary\"" % where)
 	return e
 
 

@@ -183,7 +183,8 @@ func tick(sim: CoreSim) -> Array:
 	# Items.
 	var picked: Array = []
 	for ev in sim.ev_pickups:
-		if ev[0] == "pedestal":
+		# v0.15b: a legendary item on its own pedestal is no weapon.
+		if ev[0] == "pedestal" and (ev[1] == null or ev[1].legendary.is_empty()):
 			_weapons += 1
 			got += progress.add("weapons_one_run", _weapons, true)
 		if ev[1] != null:

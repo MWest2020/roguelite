@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b18t015r2t8bx"
-path="res://.godot/imported/senior-4.png-19ddc46b0ef9ad772497711f7add81db.ctex"
+uid="uid://xeje1w7f1jv6"
+path="res://.godot/imported/hotdesker-2.png-5f2e7c1ddd328eabd16bb48b74d218dc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://themes/b_helpdesk/wear/senior-4.png"
-dest_files=["res://.godot/imported/senior-4.png-19ddc46b0ef9ad772497711f7add81db.ctex"]
+source_file="res://themes/b_helpdesk/characters/senior/hotdesker-2.png"
+dest_files=["res://.godot/imported/hotdesker-2.png-5f2e7c1ddd328eabd16bb48b74d218dc.ctex"]
 
 [params]
 

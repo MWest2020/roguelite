@@ -1,0 +1,28 @@
+{
+  "id": "b_dienstjarenspeld",
+  "theme": "B",
+  "name": "ITEM_B_DIENSTJARENSPELD_NAME",
+  "flavor": "ITEM_B_DIENSTJARENSPELD_FLAVOR",
+  "type": "passive",
+  "quality": 4,
+  "pools": [
+    "legendary"
+  ],
+  "tags": [
+    "utility",
+    "legendary"
+  ],
+  "senior": {
+    "bar": 1
+  },
+  "legendary": {
+    "chance": 0.25,
+    "from_floor": 2,
+    "to_floor": 4,
+    "boss": 0.3
+  },
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-dienstjarenspeld.png"
+  }
+}

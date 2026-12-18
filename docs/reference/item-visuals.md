@@ -80,7 +80,7 @@ two carried melee weapons on top.
 | `hat` | a brown fedora with a red band | Jagershoed, THE HEADHUNTER |
 | `keyboard` | the beige keyboard carried upright in the right hand | Vijfkilotoetsenbord |
 | `pointer` | the telescopic pointer drawn out from the right hand, a red tip | Telescoopwijzer |
-| `senior_1` .. `senior_5` | the Super Senior tiers: spiky amber hair rising like static and an amber rim glow; plus blue sparks; long hair; the mythos teal and violet; white-hot with four orbiting sticky notes | (the content's transformation shows one tier at a time) |
+| ~~`senior_1` .. `senior_5`~~ | retired in v0.15b (Mark: "the super senior hair is the same for all ... It looks bad"): each character now wears its own tier strip, `characters/senior/<id>-<tier>.png` (theme.json characters `senior`, `art/characters-v15/senior.py`); the game falls back to these keys only for a character without its own strips. |
 
 ### v0.10 mutations (Mark, 14 Dec 2026: "Some pickup need to (drastically) alter the character")
 

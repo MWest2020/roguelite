@@ -3182,7 +3182,9 @@
     "ITEM_B_LOKAAL_MODEL_NAME": {"nl": "Lokaal Model", "en": "Local Model"},
     "ITEM_B_LOKAAL_MODEL_FLAVOR": {"nl": "Draait op een oude pc onder je bureau. De AI-rekening loopt trager en de eindbaas krijgt de helft minder van je rekening mee.", "en": "Runs on an old PC under your desk. The AI bill grows slower, and the final boss gets only half the boost from it."},
     "ITEM_B_PROMOTIEBRIEF_NAME": {"nl": "Promotiebrief", "en": "Promotion Letter"},
-    "ITEM_B_PROMOTIEBRIEF_FLAVOR": {"nl": "Je Super Senior-balk vult anderhalf keer zo snel en duurt langer. De salarisschaal volgt 'in Q3'.", "en": "Your Super Senior bar fills one and a half times as fast and lasts longer. The pay grade follows 'in Q3'."}
+    "ITEM_B_PROMOTIEBRIEF_FLAVOR": {"nl": "Met het Twintigjarig Dienstspeldje vult je Super Senior-balk anderhalf keer zo snel en duurt langer. De salarisschaal volgt 'in Q3'.", "en": "With the Twenty-Year Service Pin, your Super Senior bar fills one and a half times as fast and lasts longer. The pay grade follows 'in Q3'."},
+    "ITEM_B_DIENSTJARENSPELD_NAME": {"nl": "Twintigjarig Dienstspeldje", "en": "Twenty-Year Service Pin"},
+    "ITEM_B_DIENSTJARENSPELD_FLAVOR": {"nl": "Legendarisch. Geeft je de Super Senior-balk: elke vrijgemaakte collega vult hem. Uitgereikt na twintig jaar; jij vond hem in een la.", "en": "Legendary. Gives you the Super Senior bar: every freed colleague fills it. Awarded after twenty years; you found it in a drawer."}
   },
 
   "Einde en banners": {
@@ -3418,7 +3420,7 @@
     "SENIOR_TIER_2": {"nl": "SUPER SENIOR 2", "en": "SUPER SENIOR 2"},
     "SENIOR_TIER_2_SUB": {"nl": "Nu met een tweede titel in je handtekening.", "en": "Now with a second title in the email signature."},
     "SENIOR_TIER_3": {"nl": "SUPER SENIOR 3", "en": "SUPER SENIOR 3"},
-    "SENIOR_TIER_3_SUB": {"nl": "Het haar groeide tijdens een vergadering.", "en": "The hair grew during a meeting."},
+    "SENIOR_TIER_3_SUB": {"nl": "Gepromoveerd tijdens een vergadering die niemand zich herinnert.", "en": "Promoted during a meeting nobody remembers."},
     "SENIOR_TIER_4": {"nl": "SUPER SENIOR GOD", "en": "SUPER SENIOR GOD"},
     "SENIOR_TIER_4_SUB": {"nl": "Rapporteert rechtstreeks aan de diepte.", "en": "Reports directly to the deep."},
     "SENIOR_TIER_5": {"nl": "SUPER SENIOR GOD SUPER", "en": "SUPER SENIOR GOD SUPER"},

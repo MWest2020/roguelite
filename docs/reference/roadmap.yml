@@ -208,13 +208,17 @@ phases:
       - {item: "Mark's playtest of v0.14", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/explanation/v0.14-plan.md"}
   - id: v015
     name: "v0.15: the design preview built in parts (Mark's mail of 17 Dec 2026: 'I LOVE these'; order 2, 1, 4, 5, 3)"
-    summary: "part 1 (playtest-v0.15a): four characters with names, personalities and their own lines (Mike, Jonathan, Hank and new Vera), four different starting kits (arc, dash-through, slam with shockwave, whip with pull and chain), portraits on the pick screen and Mike's slim headset; then the Super Senior per character, the bosses, six legendary melee weapons and an enemy movement catalogue"
+    summary: "part 1 (playtest-v0.15a): four characters with names, personalities and their own lines (Mike, Jonathan, Hank and new Vera), four different starting kits (arc, dash-through, slam with shockwave, whip with pull and chain), portraits on the pick screen and Mike's slim headset; part 2 (playtest-v0.15b): the Super Senior only with the legendary Twenty-Year Service Pin (about one run in four) and its own transformation per character (Escalated, Overclocked, Greybeard, Full Duplex); then the bosses, six legendary melee weapons and an enemy movement catalogue"
     done_means:
       - {item: "Names, roles and personalities in game text (pick screen, a line at the start of a run, barks when hit, at a boss and as the Super Senior shout), NL and EN", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/how-to/playtest.md#new-in-v015-what-to-try"}
       - {item: "Starting kits: Mike's arc, Jonathan's Desk Hop (dash damage), Hank's slam (a shockwave every third), Vera's Patch Cable (pull one, chain on); unit tests in tests/unit/test_v15.gd", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/tests/unit/test_v15.gd"}
       - {item: "Vera's walk strip and four portraits at game scale from the design sheets; Mike's slim headset; provenance in art/model-sheets/provenance.yml", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/art/characters-v15/build.py"}
       - {item: "Balance bot run with each character on 48 seeds against v0.14", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/tuning.md#v015a-four-characters-four-kits"}
-      - {item: "Super Senior per character (part 2), bosses (part 3), legendary melee (part 4), enemy movement catalogue (part 5)", status: open, evidence: "https://github.com/MWest2020/roguelite/pull/87"}
+      - {item: "Super Senior as a legendary item (the Twenty-Year Service Pin from a seeded stream of its own, about one run in four; no bar without it, five tiers, the Promotion Letter boosts); unit tests in tests/unit/test_v15b.gd", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/tests/unit/test_v15b.gd"}
+      - {item: "A different transformation per character, five tiers each, hair untouched (Mike Escalated, Jonathan Overclocked, Hank Greybeard with a production pass so he stays Hank, Vera Full Duplex); agy concepts, drawn on the grid; provenance in art/model-sheets/provenance.yml", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/art/characters-v15/senior.py"}
+      - {item: "Balance bot run with each character on 48 seeds against v0.15a (the Super Senior gated by the Pin)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/tuning.md#v015b-the-super-senior-only-with-the-pin"}
+      - {item: "Bosses (part 3), legendary melee (part 4), enemy movement catalogue (part 5)", status: open, evidence: "https://github.com/MWest2020/roguelite/pull/87"}
+      - {item: "Mark's playtest of v0.15b", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/how-to/playtest.md#new-in-v015b-what-to-try"}
       - {item: "Mark's playtest of v0.15a", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/how-to/playtest.md#new-in-v015-what-to-try"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
@@ -262,8 +266,8 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "Het v0.15-ontwerp wordt in delen gebouwd. Deel 1 (v0.15a) staat: vier personages met naam en karakter (Mike, Jonathan, Hank en nieuw: Vera), elk een eigen startwapen (boog, dwars-erdoor-sprint, slag met schokgolf, zweep die binnenhaalt en doorspringt), portretten en Mike's smalle headset."
+  phase: "Het v0.15-ontwerp wordt in delen gebouwd. Deel 1 (v0.15a) staat: vier personages met naam en karakter (Mike, Jonathan, Hank en nieuw: Vera), elk een eigen startwapen. Deel 2 (v0.15b) staat: de Super Senior is zeldzaam (alleen met het legendarische Twintigjarig Dienstspeldje, ongeveer één run op vier) en elk personage transformeert op zijn eigen manier, in vijf treden."
   next:
-    - "Ik wacht op de speeltest van v0.15a: vier personages met eigen startwapens en eigen zinnen"
-    - "Ik bouw deel 2 van v0.15: de Super Senior als zeldzaam item, met een eigen transformatie per personage"
+    - "Ik wacht op de speeltest van v0.15a en v0.15b: vier personages, eigen startwapens en elk een eigen Super Senior-vorm"
+    - "Ik bouw deel 3 van v0.15: de bazen (de Kantinedame, twee andere Smelly Cats, de Aanhankelijke Trainee)"
     - "Ik bouw de vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"

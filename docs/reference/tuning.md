@@ -722,3 +722,42 @@ floor for a human.
 
 Levers: the item files above; `CoreSim.DASH_IFRAMES`, `DASH_PAD` (how close the hop must pass),
 `SHOCK_KNOCK`; the characters' `stats` in `theme.json`.
+
+### v0.15b: the Super Senior only with the Pin
+
+Part 2 of the v0.15 design (PR #87, topic 1, option A). The Super Senior bar exists only in a run
+that carries the legendary Twenty-Year Service Pin (`b_dienstjarenspeld`: `legendary` chance 0.25,
+floors 2-4, 30 % as the boss's drop; `levels.json` `senior.needs_item`). The tiers and their
+numbers are unchanged.
+
+How it was measured (bot, `tools/survival_probe.gd -- --seeds=16 --first=0/16/32 --floors=14
+--human --character=N`, 48 seeds per character, on 11c1d1f; `table15b.py` in the experiment
+folder). v0.15a = the published v0.15a rows (main at 65e1c2a; one shard re-run on main gave the
+identical numbers, so the sim is deterministic across both). The probe now also records per run
+the floor the Pin was planned for, the floor the bot took it on, and the transformations. The bot
+takes every pedestal (the weapon first, then the Pin) and transforms whenever the bar is full
+with two colleagues about.
+
+| Character | Build | seeds | alive after floor 2 | after 4 | after 8 | finished 14 | ½-hearts lost per room, floors 1-4 | clear time per room, floors 1-4 | median run (min) | Pin planned / taken | transformations (runs with one) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Mike | v0.15a | 48 | 92 % | 69 % | 33 % | 3 | 0.36 | 8.8 s | 12.4 | - (every run has the bar) | (the bar in every run) |
+| Mike | **v0.15b** | 48 | 88 % | 58 % | 21 % | 3 | 0.42 | 9.1 s | 10.4 | 12 / 10 | 66 (8 runs) |
+| Jonathan | v0.15a | 48 | 88 % | 54 % | 21 % | 2 | 0.63 | 8.4 s | 7.0 | - (every run has the bar) | (the bar in every run) |
+| Jonathan | **v0.15b** | 48 | 83 % | 48 % | 15 % | 2 | 0.73 | 8.6 s | 5.7 | 12 / 9 | 29 (6 runs) |
+| Hank | v0.15a | 48 | 100 % | 77 % | 23 % | 0 | 0.75 | 5.9 s | 7.7 | - (every run has the bar) | (the bar in every run) |
+| Hank | **v0.15b** | 48 | 100 % | 77 % | 8 % | 0 | 0.77 | 6.1 s | 7.8 | 12 / 12 | 54 (10 runs) |
+| Vera | v0.15a | 48 | 92 % | 69 % | 23 % | 3 | 0.43 | 7.6 s | 8.9 | - (every run has the bar) | (the bar in every run) |
+| Vera | **v0.15b** | 48 | 92 % | 58 % | 19 % | 3 | 0.52 | 7.9 s | 7.7 | 12 / 10 | 37 (7 runs) |
+
+Pin over all 192 v0.15b runs: planned 48 (25 %), taken 41 (21 %), runs with a transformation 31 (16 %).
+
+Read: the Pin is seen and taken in about one run in five (41 of 192), as the design asked. Without
+it the run has no Super Senior, so the runs get harder: alive after floor 4 drops 5 to 11 points
+for Mike, Jonathan and Vera (Hank holds at 77 %), and alive after floor 8 drops most for Hank
+(23 % to 8 %: his slam cleared crowds best with the tier swings behind it). Mark asked for a
+harder game in v0.14; nothing is retuned here.
+
+Levers: the Pin's `legendary` block (`chance`, `from_floor`, `to_floor`, `boss`); `levels.json`
+`senior.need` (how fast the bar fills once you have it) and the tiers; the Promotion Letter
+(`senior.fill`, `time`).
+

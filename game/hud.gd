@@ -761,7 +761,8 @@ func _floor_ui() -> void:
 ## the player's orange as it fills; full, it pulses; while transformed it runs down in white.
 const SENIOR_BAR := Rect2(290, 2, 48, 3)
 func _senior_meter() -> void:
-	if sim.senior_cfg.is_empty():
+	# v0.15b: no bar without the Twenty-Year Service Pin (CoreSim.senior_enabled).
+	if not sim.senior_enabled():
 		return
 	draw_rect(SENIOR_BAR.grow(1.0), _c("ink"))
 	draw_rect(SENIOR_BAR, _c("uptime-off"))

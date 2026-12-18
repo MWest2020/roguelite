@@ -22,6 +22,7 @@ UI_PICK_ONE,Pick one weapon: the others vanish,Kies één wapen: de rest verdwij
 UI_PICKUP_HEAL,Uptime restored,Uptime hersteld
 UI_PICKUP_SHIELD,Firewall up,Firewall erbij
 UI_NEW_WEAPON,Weapon: %s,Wapen: %s
+UI_LEGENDARY,Legendary: %s,Legendarisch: %s
 UI_NEW_PASSIVE,In the box: %s,In de doos: %s
 UI_USE_READ,E/SPACE: READ,E/SPATIE: LEZEN
 UI_USE_OPEN,E/SPACE: OPEN,E/SPATIE: OPENEN
@@ -55,21 +56,21 @@ UI_LANG_EN,English,English
 UI_INTRO_MOUSE_0,WASD / ARROWS: walk,WASD / PIJLTJES: lopen
 UI_INTRO_MOUSE_1,LEFT MOUSE (HOLD): shoot at the pointer,LINKERMUIS (VASTHOUDEN): schieten naar de muis
 UI_INTRO_MOUSE_2,"E / SPACE: use (read, open, buy, talk)","E / SPATIE: actie (lezen, openen, kopen, praten)"
-UI_INTRO_MOUSE_3,"Q / RIGHT MOUSE: active item, F: SUPER SENIOR (bar full)","Q / RECHTERMUIS: actief item, F: SUPER SENIOR (balk vol)"
+UI_INTRO_MOUSE_3,"Q / RIGHT MOUSE: active item, F: SUPER SENIOR (with the Pin)","Q / RECHTERMUIS: actief item, F: SUPER SENIOR (met het speldje)"
 UI_INTRO_MOUSE_4,"TAB: character sheet, bestiary, achievements","TAB: karakterblad, bestiarium, prestaties"
 UI_INTRO_MOUSE_5,"O / ESC: options (controls, language)","O / ESC: opties (besturing, taal)"
 UI_INTRO_MOUSE_6,"GAMEPAD: sticks walk and shoot, A use, X card, RB senior","CONTROLLER: sticks lopen en schieten, A actie, X kaart, RB senior"
 UI_INTRO_CLASSIC_0,WASD: walk,WASD: lopen
 UI_INTRO_CLASSIC_1,ARROWS / LEFT MOUSE: shoot,PIJLTJES / LINKERMUIS: schieten
 UI_INTRO_CLASSIC_2,"E / SPACE: use (read, open, buy, talk)","E / SPATIE: actie (lezen, openen, kopen, praten)"
-UI_INTRO_CLASSIC_3,"Q / RIGHT MOUSE: active item, F: SUPER SENIOR (bar full)","Q / RECHTERMUIS: actief item, F: SUPER SENIOR (balk vol)"
+UI_INTRO_CLASSIC_3,"Q / RIGHT MOUSE: active item, F: SUPER SENIOR (with the Pin)","Q / RECHTERMUIS: actief item, F: SUPER SENIOR (met het speldje)"
 UI_INTRO_CLASSIC_4,"TAB: character sheet, bestiary, achievements","TAB: karakterblad, bestiarium, prestaties"
 UI_INTRO_CLASSIC_5,"O / ESC: options (controls, language)","O / ESC: opties (besturing, taal)"
 UI_INTRO_CLASSIC_6,"GAMEPAD: sticks walk and shoot, A use, X card, RB senior","CONTROLLER: sticks lopen en schieten, A actie, X kaart, RB senior"
 UI_INTRO_TOUCH_0,LEFT THUMB: walk,LINKERDUIM: lopen
 UI_INTRO_TOUCH_1,RIGHT THUMB: aim and shoot,RECHTERDUIM: richten en schieten
 UI_INTRO_TOUCH_2,"USE: read, open, buy, talk","ACTIE: lezen, openen, kopen, praten"
-UI_INTRO_TOUCH_3,"CARD: active item, SENIOR: when the bar is full","KAART: actief item, SENIOR: als de balk vol is"
+UI_INTRO_TOUCH_3,"CARD: active item, SENIOR: with the Pin, bar full","KAART: actief item, SENIOR: met het speldje, balk vol"
 UI_INTRO_TOUCH_4,"TAP UPTIME: character sheet, bestiary","TIK OP UPTIME: karakterblad, bestiarium"
 UI_INTRO_TOUCH_5,"TAP THE $$$: options (language, controls)","TIK OP DE $$$: opties (taal, besturing)"
 UI_LEVEL,Lv %d,Nv %d

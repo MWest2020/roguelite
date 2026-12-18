@@ -42,6 +42,8 @@ class Room:
 	var chest_pickups: Array[String] = []
 	## Weapons on the pedestals (treasure room, and the boss room after the boss).
 	var offer: Array[ItemDef] = []
+	## v0.15b a legendary item on a pedestal of its own (CoreSim places it after generate).
+	var legendary: ItemDef = null
 	## Which lore text the room's terminal shows (an index the game maps to its strings).
 	var lore := 0
 	## The pickups left in the room (CoreSim.Pickup), kept while the player is elsewhere.

@@ -120,9 +120,9 @@ func test_the_theme_has_five_tiers_with_names_and_looks() -> void:
 		check(tr("UI_SENIOR_READY") != "UI_SENIOR_READY", "%s: the meter's prompt" % loc)
 	eq(tr("SENIOR_TIER_5"), "SUPER SENIOR GOD SUPER", "Mark's names")
 	check(pack.count_keys("SENIOR_SHOUT_") >= 5, "the player shouts")
-	var wear: Dictionary = pack.meta.get("wear", {})
-	for k in 5:
-		check(wear.has("senior_%d" % (k + 1)), "tier %d has its look on the player" % (k + 1))
+	# v0.15b: each character has its own look per tier (test_v15b), not the hair overlays.
+	for c in pack.meta.get("characters", {}).get("list", []):
+		eq((c.get("senior", {}).get("sprites", []) as Array).size(), 5, "%s has a look for each tier" % c["id"])
 	check(ResourceLoader.exists(pack.dir + "audio/sfx/senior.ogg"), "and its sound")
 
 

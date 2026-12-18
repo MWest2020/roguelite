@@ -13,7 +13,9 @@ const ALPHABET := "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 const CODE_LENGTH := 8
 ## v0.3: "levels" draws the level-up perks (only level-ups draw from it, so when they happen
 ## never moves the floors, the loot or the fights).
-const STREAMS: Array[String] = ["layout", "loot", "combat", "visual", "levels"]
+## v0.15b: "legendary" places the legendary items once at the start of a run (CoreSim), so
+## adding one never moves a floor, an offer or a chest.
+const STREAMS: Array[String] = ["layout", "loot", "combat", "visual", "levels", "legendary"]
 
 var code: String
 var layout := RandomNumberGenerator.new()
@@ -21,6 +23,7 @@ var loot := RandomNumberGenerator.new()
 var combat := RandomNumberGenerator.new()
 var visual := RandomNumberGenerator.new()
 var levels := RandomNumberGenerator.new()
+var legendary := RandomNumberGenerator.new()
 
 
 func _init(seed_code: String) -> void:
@@ -30,6 +33,7 @@ func _init(seed_code: String) -> void:
 	combat.seed = stream_seed(code, "combat")
 	visual.seed = stream_seed(code, "visual")
 	levels.seed = stream_seed(code, "levels")
+	legendary.seed = stream_seed(code, "legendary")
 
 
 ## Upper-cases the code and drops characters outside the alphabet; pads or cuts to 8.
