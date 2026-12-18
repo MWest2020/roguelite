@@ -7,11 +7,30 @@
 # Default run: the latest successful export run of a playtest-* tag (a push: the push trigger
 # fires only for tags) or a manual run on main; never a pull request or a manual run on another
 # branch (an unreviewed branch must not reach the site).
+# v0.15c previews (docs/how-to/polish-previews.md): tools/export/deploy-web.sh --preview=<topic>
+# [run-id] deploys a manual export run of the branch preview/<topic> to the Pages branch
+# preview-<topic>, i.e. https://preview-<topic>.roguelite-playtest.pages.dev/, never to the main
+# site; the same noindex header.
 set -euo pipefail
 repo=MWest2020/roguelite
 project=roguelite-playtest
-run=${1:-$(gh run list -R "$repo" --workflow export.yml --status success --limit 30 --json databaseId,event,headBranch \
-  -q '[.[] | select((.event == "push" and (.headBranch | startswith("playtest-"))) or (.event == "workflow_dispatch" and .headBranch == "main"))][0].databaseId // empty')}
+topic=
+if [[ ${1:-} == --preview=* ]]; then
+  topic=${1#--preview=}
+  shift
+  [[ $topic =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || { echo "a preview topic is lowercase letters, digits and dashes" >&2; exit 1; }
+fi
+if [ -n "$topic" ]; then
+  run=${1:-$(gh run list -R "$repo" --workflow export.yml --status success --limit 30 --json databaseId,event,headBranch \
+    -q "[.[] | select(.event == \"workflow_dispatch\" and .headBranch == \"preview/$topic\")][0].databaseId // empty")}
+  pages_branch=preview-$topic
+  host=$pages_branch.$project.pages.dev
+else
+  run=${1:-$(gh run list -R "$repo" --workflow export.yml --status success --limit 30 --json databaseId,event,headBranch \
+    -q '[.[] | select((.event == "push" and (.headBranch | startswith("playtest-"))) or (.event == "workflow_dispatch" and .headBranch == "main"))][0].databaseId // empty')}
+  pages_branch=main
+  host=$project.pages.dev
+fi
 [ -n "$run" ] || { echo "no successful export run" >&2; exit 1; }
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -36,11 +55,11 @@ set -a; . ~/.config/cloudflare/worldofnines.env; set +a
 [ ! -e "$tmp/web/_headers" ] || { echo "the export now ships its own _headers; merge the noindex rule by hand" >&2; exit 1; }
 printf '/*\n  X-Robots-Tag: noindex, nofollow\n' > "$tmp/web/_headers"
 # From the temp dir, so wrangler's local cache (.wrangler/) never lands in the repository.
-(cd "$tmp" && npx -y wrangler@4.86.0 pages deploy "$tmp/web" --project-name "$project" --branch main \
+(cd "$tmp" && npx -y wrangler@4.86.0 pages deploy "$tmp/web" --project-name "$project" --branch "$pages_branch" \
   --commit-message "export run $run ($(cat "$tmp/web/version.txt" 2>/dev/null || echo '?'))")
-code=$(curl -sS -o /dev/null -w '%{http_code}' "https://$project.pages.dev/")
-[ "$code" = 200 ] || { echo "WARNING: https://$project.pages.dev/ answered $code, expected 200" >&2; exit 1; }
-hdrs=$(curl -sS -o /dev/null -D - "https://$project.pages.dev/" | tr -d '\r')
+code=$(curl -sS -o /dev/null -w '%{http_code}' "https://$host/")
+[ "$code" = 200 ] || { echo "WARNING: https://$host/ answered $code, expected 200" >&2; exit 1; }
+hdrs=$(curl -sS -o /dev/null -D - "https://$host/" | tr -d '\r')
 grep -qi '^x-robots-tag:[[:space:]]*noindex' <<< "$hdrs" \
-  || { echo "WARNING: https://$project.pages.dev/ has no X-Robots-Tag noindex header" >&2; exit 1; }
-echo "deployed run $run; https://$project.pages.dev/ is public (200) with noindex"
+  || { echo "WARNING: https://$host/ has no X-Robots-Tag noindex header" >&2; exit 1; }
+echo "deployed run $run; https://$host/ is public (200) with noindex"

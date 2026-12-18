@@ -15,6 +15,8 @@ extends Node2D
 ## --senior=T (v0.14, screenshots: the Super Senior bar full, the next transformation tier T).
 ## --transform (v0.15b, with --senior=T: transformed at tier T from the first tick, for good; the
 ## bot stands still and holds fire, for a still of the character's form).
+## --audio (v0.15c, with --bot: the music and sound effects play at their defaults, for the preview
+## clips of tools/preview/capture.sh; docs/how-to/polish-previews.md).
 ## v0.12 the start flow (title, personnel files, main menu; game/title_menu.gd) shows on a normal
 ## start only: never for --bot, --screenshot, a test (no_settings) or --no-title. With
 ## --screenshot, --show-title, --show-slots, --show-confirm, --show-menu (bare: the main menu),
@@ -230,7 +232,7 @@ func _ready() -> void:
 	_started = config.get("bot", false)
 	_seed = config.get("seed", RngStreams.code_from_entropy(Time.get_ticks_usec()))
 	_new_run(_seed)
-	if config.has("screenshot"):
+	if config.has("screenshot") or config.get("audio", false):
 		_hud.hide_hint()
 		if config.get("show_card", "") == "hr" and pack.count_keys("HRCARD_SETUP_") > 0:
 			_hud.hr_card(tr("HRCARD_SETUP_0"), tr("HRCARD_PUNCH_0"))
@@ -1011,6 +1013,15 @@ func _build_nodes() -> void:
 		_music.setup(pack)
 		_sfx.setup(pack)
 		_load_music_settings()
+	elif config.get("audio", false) and DisplayServer.get_name() != "headless":
+		# v0.15c --audio (preview clips, docs/how-to/polish-previews.md): the bot's run with the
+		# music and the sound effects at their defaults; the player's settings are never read or
+		# written. Both start live at once (nobody clicks in a capture).
+		_music.setup(pack)
+		_sfx.setup(pack)
+		_music.apply_volume()
+		_sfx.apply_volume()
+		_sfx.live = true
 	_load_hints()
 	# v0.8 turrets (tray 2): the printer standing where the player put it.
 	for k in 4:
@@ -1169,6 +1180,8 @@ func _physics_process(_delta: float) -> void:
 			_hud.menu_page += 1
 		else:
 			set_menu_open(false)
+	if _music != null and not _music.live and config.get("audio", false):
+		_music.start(sim)
 	if _music != null and _music.live:
 		_music.follow(sim, _delta)
 	if not _started or _options_open or _menu_open or (_dev != null and _dev.visible) or (_front_up() and not config.has("screenshot")):
@@ -2642,6 +2655,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 	for a in args:
 		if a == "--bot":
 			c["bot"] = true
+		elif a == "--audio":
+			c["audio"] = true
 		elif a == "--god":
 			c["god_mode"] = true
 		elif a.begins_with("--seed="):
