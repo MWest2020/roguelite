@@ -46,7 +46,8 @@ func decide(sim: CoreSim) -> void:
 				return
 	if sim.doors_open and sim.floor_mode:
 		# Floors (v0.2): take the first weapon on offer, then the way up; else walk on to the
-		# nearest room not visited yet (the boss room last).
+		# nearest room not visited yet (the boss room last). v0.15b: a legendary item stands on a
+		# pedestal of its own, so the bot takes it too, after the weapon.
 		for p in sim.pickups:
 			if p.kind == "pedestal" or p.kind == "exit":
 				move = sim.room.steer(pp, p.pos, CoreSim.PLAYER_BODY)

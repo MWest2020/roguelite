@@ -55,6 +55,9 @@ func _initialize() -> void:
 	var causes := {}
 	var death_kind := {}
 	var run_minutes: Array = []
+	## v0.15b per run: [the floor the legendary Pin was planned for (0-based, -1: none), the floor
+	## the bot took it on (-1: never), Super Senior transformations, the highest tier].
+	var legend: Array = []
 	for k in seeds:
 		var code := RngStreams.code_from_entropy(20261211 + first + k)
 		var start: Array[ItemDef] = []
@@ -83,10 +86,21 @@ func _initialize() -> void:
 		var hits_prev := 0
 		var last_cause := "unknown"
 		var counted_room := -1
+		var planned := -1
+		for pf in s.legendary_plan:
+			planned = int(pf)
+		var taken := -1
+		var transforms := 0
+		var top_tier := 0
 		for t in 60 * 60 * 90:
 			bot.decide(s)
 			_seek_pickups(s, bot)
 			s.step(bot.move, bot.aim, bot.use, false, bot.power)
+			if s.ev_senior > 0:
+				transforms += 1
+				top_tier = maxi(top_tier, s.ev_senior)
+			if taken < 0 and s.held.any(func(it): return not it.legendary.is_empty()):
+				taken = f
 			if s.hits_taken > hits_prev:
 				hits_prev = s.hits_taken
 				last_cause = _cause(s, defs)
@@ -138,6 +152,7 @@ func _initialize() -> void:
 					run_minutes.append(s.tick / 3600.0)
 					break
 				per[f]["reached"] += 1
+		legend.append([planned, taken, transforms, top_tier])
 	print("SURVIVAL seeds %d, floors %d, chests %s, human %s (bot, no god mode)" % [seeds, floors, chests, human])
 	print("floor  reached  died  survive  room: hits  lost(½)  clear s | champ: hits  lost | boss: hits  lost  share  time s | min  maxhp  dmg")
 	for f in floors:
@@ -169,7 +184,7 @@ func _initialize() -> void:
 	if not json_path.is_empty():
 		# Raw sums, so several processes (--first=K) can be merged.
 		var out := FileAccess.open(json_path, FileAccess.WRITE)
-		out.store_string(JSON.stringify({"per": per, "causes": causes, "death_kind": death_kind, "run_minutes": run_minutes, "seeds": seeds}))
+		out.store_string(JSON.stringify({"per": per, "causes": causes, "death_kind": death_kind, "run_minutes": run_minutes, "seeds": seeds, "legend": legend}))
 	quit()
 
 
