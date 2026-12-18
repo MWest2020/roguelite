@@ -1,7 +1,8 @@
 extends TestCase
 ## v0.9 (Mark, 14 Dec 2026, #68: "elke floor moet een ander muziek. Kamers met items of canteen
 ## geen muziek (of anders). Floors na 8 pas de alien-sferen muziek"): every floor band 1-14 has a
-## loop of its own, loaded, shared with no other band; floors 1-8 play the office loops and 9-14 the
+## loop of its own, loaded, shared with no other band; floors 1-8 play the classic loops (v0.15e;
+## the office loops before) and 9-14 the
 ## alien, spacey loops (the style render.py writes per file into provenance.json; v0.10, Mark's mail
 ## of 14 Dec 2026, made them dark and cinematic, but the styles did not change); overtime floors
 ## replay their band's loop; an item room (kind "treasure") and the canteen switch to a calm loop;
@@ -159,7 +160,16 @@ func test_the_alt_and_beyond_tracks_are_ready_but_not_wired() -> void:
 	for want in [["alt_foundry", "alt"], ["beyond_static", "beyond"]]:
 		check(m.tracks.get(want[0]) is AudioStreamOggVorbis, "%s is loaded" % want[0])
 		eq(styles.get(want[0], ""), want[1], "%s has the style %s" % [want[0], want[1]])
-		check(not m.floors.values().has(want[0]), "no band plays %s yet" % want[0])
+		check(not m.floors.values().has(want[0]) and not m.rooms.values().has(want[0]) \
+			and m.boss_track != want[0] and m.final_track != want[0], "no band or room plays %s yet" % want[0])
 	for name in m.tracks:
-		check(styles.get(name, "") != "office", "%s is no retired office loop" % name)
+		check(styles.get(name, "") in ["classic", "sphere", "boss", "calm", "alt", "beyond"],
+			"%s has a current style (%s), no retired office loop" % [name, styles.get(name, "")])
+	# The theme folder holds no retired loop either (the web download stays lean).
+	var prov = JSON.parse_string(FileAccess.get_file_as_string(pack.dir + "audio/music/provenance.json"))
+	for f in (prov.get("files", {}) as Dictionary):
+		check(str(prov["files"][f].get("style", "")) != "office", "%s: no retired office loop in provenance" % f)
+	for f in DirAccess.get_files_at(pack.dir + "audio/music"):
+		if f.ends_with(".ogg"):
+			check((prov.get("files", {}) as Dictionary).has(f), "%s is in provenance" % f)
 	m.queue_free()

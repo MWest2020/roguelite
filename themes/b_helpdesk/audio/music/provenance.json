@@ -213,7 +213,7 @@
       "samples": "none",
       "licence": "original; same licence as the repository",
       "loudness_target_lufs": -15.5,
-      "vorbis_compression_level": 0.75,
+      "vorbis_compression_level": 0.775,
       "music_version": "v0.15e"
     },
     "classic_service.ogg": {
@@ -231,7 +231,7 @@
       "samples": "none",
       "licence": "original; same licence as the repository",
       "loudness_target_lufs": -16.5,
-      "vorbis_compression_level": 0.775,
+      "vorbis_compression_level": 0.8,
       "music_version": "v0.15e"
     },
     "conclave.ogg": {
