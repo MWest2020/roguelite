@@ -6,23 +6,27 @@
 # an H.264/AAC mp4 that plays in any mail client and phone.
 #
 # Usage: tools/preview/capture.sh <out.mp4> <seconds> [game flags, e.g. --seed=KANTRFGH --floor=3 --god]
-# Needs a display: runs under Xvfb at 960x540 (the 480x270 grid at 2x), memory-capped like every
-# Godot run on the shared host.
+# Needs a display: runs under Xvfb at 960x540, memory-capped like every Godot run on the shared host.
 set -euo pipefail
-out=${1:?out.mp4}
-secs=${2:?seconds}
+[ $# -ge 2 ] || { echo "usage: $0 <out.mp4> <seconds> [game flags]" >&2; exit 1; }
+out=$(realpath -m "$1")
+secs=$2
 shift 2
+[[ $secs =~ ^[1-9][0-9]{0,3}$ ]] || { echo "seconds: a whole number from 1" >&2; exit 1; }
 fps=30
-cd "$(dirname "$0")/../.."
+repo=$(cd "$(dirname "$0")/../.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+rc=0
 timeout $((secs * 20 + 180)) systemd-run --user --scope -q -p MemoryMax=2G -p MemorySwapMax=0 \
-  xvfb-run -a -s "-screen 0 960x540x24" godot --path . --rendering-driver opengl3 \
+  xvfb-run -a -s "-screen 0 960x540x24" godot --path "$repo" --rendering-driver opengl3 \
   --write-movie "$tmp/clip.avi" --fixed-fps "$fps" --quit-after $((secs * fps)) \
-  -- --bot --audio --locale=en "$@" > "$tmp/godot.log" 2>&1 || true
+  -- --bot --audio --locale=en "$@" > "$tmp/godot.log" 2>&1 || rc=$?
+# A timeout, the memory cap or a crash leaves a truncated movie: never encode that as a preview.
+if [ "$rc" -ne 0 ]; then tail -20 "$tmp/godot.log" >&2; echo "the capture ended with code $rc" >&2; exit 1; fi
 if grep -E "SCRIPT ERROR" "$tmp/godot.log"; then echo "the run had script errors" >&2; exit 1; fi
 test -s "$tmp/clip.avi" || { tail -20 "$tmp/godot.log" >&2; echo "no movie written" >&2; exit 1; }
-ffmpeg=$(uv run --quiet --with imageio-ffmpeg==0.8.2 python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')
+ffmpeg=$(cd /tmp && uv run --quiet --with imageio-ffmpeg==0.8.2 python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')
 mkdir -p "$(dirname "$out")"
 # The movie maker writes the 480x270 game grid; 3x with hard pixel edges (1440x810) so the small
 # text reads on a phone. The audio is brought up to a normal listening level as a whole (the game's
