@@ -16,8 +16,8 @@ tentacle arm: a falling swish and a soft snap).
 have to learn"): `<id>-tell-<kind>.ogg` for every move an enemy type has (`kind` is
 `CoreSim.tell_kind`: dash, slam, shot, ring, summon, rally, bounce, and phase for a boss with a
 pattern). Each is the type's own tell (its voice: who) with the move's shape on top (what): a dash
-revs and whooshes, a slam drops in pitch over a rumble and a thump, an aimed shot ends in two dry
-cocking clicks, a ring warbles and sweeps up, a summon rings two rising notes, a rally whistles a
+revs and whooshes, a slam drops in pitch over a rumble and a thump, an aimed shot ends in a soft
+breath drawn in and a low round "pff" (v0.15c; two dry cocking clicks before), a ring warbles and sweeps up, a summon rings two rising notes, a rally whistles a
 rising triad, a bounce boings, a phase change is the voice slowed under a long swell. 0.25-0.85 s
 (bosses 0.4-1.25 s), at the tell's level. `game/sfx.gd` plays the move's file and falls back to
 the plain tell. `<id>` is the id
@@ -39,6 +39,14 @@ downloaded sounds, nothing modelled on another game. No gore and no body sounds:
 colleague dissolves into glitch and static. The character of each type (a bicycle bell for the
 mail carrier, gavel knocks for the lawyer, a gong for the CEO, ...) is in `STYLE` in the script
 and in `provenance.json` next to the files.
+
+**v0.15c, no clicks on a shot** (Mark, 18 Dec 2026: "The clicking on enemies shooting must drop.
+It's annoying."): the aimed shot's tell (`<id>-tell-shot.ogg`, nearly every type has one) ended in
+two dry cocking clicks, the brightest thing in the mix (the high band 6-40 dB over the type's own
+voice). Now it ends in a soft breath drawn in (low-passed air, cutoff rising 350 to 1100 Hz) and a
+low round "pff", nothing above about 1.5 kHz. `--check` (and CI) fails when a shot tell's high band
+(above ~1.8 kHz, loudest 3 ms) is more than 4 dB over its plain tell's and above -30 dBFS. Only the
+32 shot tells changed; every other file is byte-identical.
 
 ## Render
 

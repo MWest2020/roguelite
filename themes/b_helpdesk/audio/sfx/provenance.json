@@ -1,8 +1,8 @@
 {
  "_doc": "v0.11-v0.13 sound effects of Theme B: tell, hit and death per enemy type, a tell per move (v0.12: <id>-tell-<kind>), plus block, player-hurt and lash. Synthesised by the generator from oscillators, noise, envelopes and filters; no samples, no downloaded or third-party sounds. Licence: the repository's own.",
  "generator": "tools/sfx/render.py",
- "render_date": "2026-12-17",
- "version": "v0.14",
+ "render_date": "2026-12-18",
+ "version": "v0.15c",
  "command": "uv run --quiet --with numpy --with soundfile python tools/sfx/render.py",
  "files": {
   "beam.ogg": {
@@ -75,7 +75,7 @@
    "style": "rising square arpeggio; shot shape on top",
    "seed": 3752713123,
    "sample_rate": 22050,
-   "sha256": "db3eea4c3fb6708d933fadbea1fe8c934757fd7adc27d33da0c9bd3f18856853"
+   "sha256": "9e7aa8a968ed8e06d32be23f838548573be0599050eafc934f393eb70e5cf657"
   },
   "boss_ambitie-tell-summon.ogg": {
    "kind": "move",
@@ -147,7 +147,7 @@
    "style": "low gong swell; shot shape on top",
    "seed": 1866657442,
    "sample_rate": 22050,
-   "sha256": "a800162080964b0c281bf3146b344cfdacbef2eacfc7fbbed7e66287dde64c0c"
+   "sha256": "c367a8561e1e770e94b4fe8d21824c5669f458d55bd83ef64b7bd8f116125ab2"
   },
   "boss_ceo-tell-summon.ogg": {
    "kind": "move",
@@ -210,7 +210,7 @@
    "style": "coin cascade over a thud; shot shape on top",
    "seed": 417086546,
    "sample_rate": 22050,
-   "sha256": "b66fe156b94ff6a5cb3cb3b642aa7a18e01377c995ae0c68820823880291b16e"
+   "sha256": "621a81ded627902a8abbd8b0ab128eff4bb5caebde2af0091f6d2ca119014a87"
   },
   "boss_cfo-tell-slam.ogg": {
    "kind": "move",
@@ -282,7 +282,7 @@
    "style": "deep detuned choir pad; shot shape on top",
    "seed": 3235010144,
    "sample_rate": 22050,
-   "sha256": "5e05fd5c74013bbb928ecb4d6a864c6d3d391223c1acc9eca25b0c0903d7f93c"
+   "sha256": "4ae1fc631a7a1908e38f65d4d54fd8a54edbee213651293b43e6fd4b7de3821b"
   },
   "boss_cthulhu-tell-slam.ogg": {
    "kind": "move",
@@ -363,7 +363,7 @@
    "style": "servo whine over a drone; shot shape on top",
    "seed": 4177481521,
    "sample_rate": 22050,
-   "sha256": "8796d3f914790ff7cbb92fa01d26531959f58816c33ec3f92755874cde78e7dc"
+   "sha256": "bddacc4713fd4ab4b85df7250922b8e2150b509af566bf48af4b6d804201ae84"
   },
   "boss_cto-tell-summon.ogg": {
    "kind": "move",
@@ -417,7 +417,7 @@
    "style": "form shuffle and a stern two-note; shot shape on top",
    "seed": 4052551878,
    "sample_rate": 22050,
-   "sha256": "4f0e2de56399b07c01129f7eb43f00a7ca885ff98e3aa20d10cfaee4a96647e8"
+   "sha256": "361a0afd995c25cf034dbaeb7681835dd3980ea0933475fbae554f7326b93110"
   },
   "boss_hr-tell-slam.ogg": {
    "kind": "move",
@@ -498,7 +498,7 @@
    "style": "tired falling synth drone; shot shape on top",
    "seed": 2118183123,
    "sample_rate": 22050,
-   "sha256": "97c36fb06c3168b766f5d12b1f93b14e192076d4384ff24d865bad5c1fedc4e6"
+   "sha256": "e746d00ed07f3e7586041c81606d8c377b7797dd1e3095e58600b047e0872279"
   },
   "boss_kater-tell.ogg": {
    "kind": "tell",
@@ -543,7 +543,7 @@
    "style": "service-bell dings, insistent; shot shape on top",
    "seed": 4189446924,
    "sample_rate": 22050,
-   "sha256": "4072b8308f002ca2a9e9ded56c62b01e002ae0cfe1461dda93b412550f38c573"
+   "sha256": "22abe38967be6649ce2e5b63a71f74c76b33b40ef278e3743b6a0183610fc93c"
   },
   "boss_klant-tell-slam.ogg": {
    "kind": "move",
@@ -624,7 +624,7 @@
    "style": "memo stamps and low brass; shot shape on top",
    "seed": 271679797,
    "sample_rate": 22050,
-   "sha256": "ee1bda9815a74bf645b815acba3bd7e16c5bf15ec1edfe939063378105a2ead5"
+   "sha256": "06c1222923d62dcbd7a725e4e0659db4ff564afa40d47bf99a77768d8ef4a127"
   },
   "boss_manager-tell.ogg": {
    "kind": "tell",
@@ -678,7 +678,7 @@
    "style": "two drum beats and a megaphone call (v0.14); shot shape on top",
    "seed": 3806492733,
    "sample_rate": 22050,
-   "sha256": "ad0011202514bf7cdfc32a8ebe3a749434270500bcbcda6d31e4d06109b14bac"
+   "sha256": "6d35d218d1d7d9d5a720f518c6a4836cbff35a37b6580236f29bace21b4e3c5c"
   },
   "boss_picket-tell-slam.ogg": {
    "kind": "move",
@@ -759,7 +759,7 @@
    "style": "big paper-jam grind and stamp; shot shape on top",
    "seed": 510214350,
    "sample_rate": 22050,
-   "sha256": "72e3a6954f0d12b7365e2f5a57243fa25ab303d6adf31798701612c049db4c00"
+   "sha256": "d3d64fb63a2d0c1d5dda045ef75852938d23557ed43e58194dac4674ec03bad6"
   },
   "boss_printer-tell-summon.ogg": {
    "kind": "move",
@@ -840,7 +840,7 @@
    "style": "cheery jingle that goes flat; shot shape on top",
    "seed": 3809044683,
    "sample_rate": 22050,
-   "sha256": "44e392feaf4cc98dabe6453a1316468b4b6d2681eae8de74265ab04cb0c3a461"
+   "sha256": "8d3497a8389e8fee66732811cebaab14a3800a89fca34c0702926b32cd34a1b1"
   },
   "boss_purpose-tell-slam.ogg": {
    "kind": "move",
@@ -903,7 +903,7 @@
    "style": "whoosh and a click; shot shape on top",
    "seed": 1704465612,
    "sample_rate": 22050,
-   "sha256": "4555690ba414abd63dad3838d24820a521d923a211f237b0874c484b5293d91a"
+   "sha256": "fb6f911238060cd1728f42fe27fa592bca53d0a7c0a9111319d7fb18ae013451"
   },
   "de_accountmanager-tell.ogg": {
    "kind": "tell",
@@ -984,7 +984,7 @@
    "style": "cash register ka-ching; shot shape on top",
    "seed": 3975297709,
    "sample_rate": 22050,
-   "sha256": "3bd500ece418996078ebdc098e7ab3f50e4b2bb1de489c01e1e65522016a875a"
+   "sha256": "e8858ce698c60392ababedc16c4f8ae16833691279dc093d679b47e67c221c50"
   },
   "de_consultant-tell-slam.ogg": {
    "kind": "move",
@@ -1029,7 +1029,7 @@
    "style": "a low conch horn and rising bubbles (v0.13); shot shape on top",
    "seed": 3072457117,
    "sample_rate": 22050,
-   "sha256": "23b586da8ecdbc1ac22098b512fdd942cbb733c7904cd70ff26c4e805bdeefab"
+   "sha256": "30cd2d960f555e92ff03f934287418ce2b2718a9c4461cdbe44f3605dcdbeb4e"
   },
   "de_dagon-tell-slam.ogg": {
    "kind": "move",
@@ -1083,7 +1083,7 @@
    "style": "laptop start chime; shot shape on top",
    "seed": 2393090763,
    "sample_rate": 22050,
-   "sha256": "6553e6e234fd0efe444f6983d4d0b0cc2cea8ab82696b94dc514a7dcf96c38bf"
+   "sha256": "32767a05d47d6fff690d33962e559706499daa1288593021799eda082d4521b0"
   },
   "de_developer-tell.ogg": {
    "kind": "tell",
@@ -1119,7 +1119,7 @@
    "style": "notification pop pop; shot shape on top",
    "seed": 600580985,
    "sample_rate": 22050,
-   "sha256": "2901c88c31e9d7e38cd133ed78ca48b3969c40a91b38377ae8afe11c53f83eaa"
+   "sha256": "b6ec614aebda329e213fd0f78654206afce2fe14d5cb970c9483f6d92e42cbd2"
   },
   "de_engagementboer-tell-summon.ogg": {
    "kind": "move",
@@ -1173,7 +1173,7 @@
    "style": "flash charge whine and camera shutter; shot shape on top",
    "seed": 2433430769,
    "sample_rate": 22050,
-   "sha256": "05c2fbc5252e2846cdf4534e7bcf3c806aa9337c38cad199bda96cf9b6ea0f03"
+   "sha256": "a101f50c6471326d560d8f92139ce7d1a6054c3a89a43b2db1c86d4dd83aaf69"
   },
   "de_influencer-tell.ogg": {
    "kind": "tell",
@@ -1209,7 +1209,7 @@
    "style": "three wooden gavel knocks; shot shape on top",
    "seed": 3220987705,
    "sample_rate": 22050,
-   "sha256": "3b8ff1b6d6828da038c118cee5181e0d94050f5929b380f30655f0bde938c47e"
+   "sha256": "1c1a59aa88e7f5781e61d1031faa98a56d31a249bc720b016bb17aa1bc57e93e"
   },
   "de_jurist-tell-slam.ogg": {
    "kind": "move",
@@ -1263,7 +1263,7 @@
    "style": "indignant buzzer, vowel-like formant blip; shot shape on top",
    "seed": 592070054,
    "sample_rate": 22050,
-   "sha256": "7e215e196f66e6dc9d5b76cdaf85c0dec3289d0798da1f55ee305e394c59df81"
+   "sha256": "f65c82f84a64e97c11609ac2bbeebd22bf36a0db429740a74be9aec16123f156"
   },
   "de_klant-tell.ogg": {
    "kind": "tell",
@@ -1299,7 +1299,7 @@
    "style": "metal pipe clanks; shot shape on top",
    "seed": 3511556787,
    "sample_rate": 22050,
-   "sha256": "4c527c46cd8643174ed8c197ca2fbffd7513a4be05bab52891425f576b522e89"
+   "sha256": "6522a5979e0c29fc64f5320906623025b8540e21da71b757bf7d132005a78982"
   },
   "de_loodgieter-tell-slam.ogg": {
    "kind": "move",
@@ -1353,7 +1353,7 @@
    "style": "short brass fanfare stab; shot shape on top",
    "seed": 4262605907,
    "sample_rate": 22050,
-   "sha256": "a260e35e5677c36dc68f1724c1d553ecf848cd5b973a909897e7351e0d0a0449"
+   "sha256": "c27db9d2ef474a7d75e0de5b475a4ae471f8e32f617574684cf5c823615dbff8"
   },
   "de_marketeer-tell.ogg": {
    "kind": "tell",
@@ -1434,7 +1434,7 @@
    "style": "heavy hammer thud and a low tone; shot shape on top",
    "seed": 3373050734,
    "sample_rate": 22050,
-   "sha256": "de7bda5d2a777f1d2608e41482677930c06d9f8e8594cea92aa1eb3441407e03"
+   "sha256": "153f09533b60fc44f9a8a892440302fc3be27fcad8139e280f610de42b694773"
   },
   "de_moderator-tell.ogg": {
    "kind": "tell",
@@ -1479,7 +1479,7 @@
    "style": "bicycle-bell double ding; shot shape on top",
    "seed": 1849444454,
    "sample_rate": 22050,
-   "sha256": "96414c6e47e1c953f0914eb9723033e0cecdc93c6fff4a537208d985f268e527"
+   "sha256": "56bb465efbee5ad9ceece86d2c97edb97c6944083909828afa43721b20407579"
   },
   "de_postbode-tell.ogg": {
    "kind": "tell",
@@ -1524,7 +1524,7 @@
    "style": "mechanical whirr and paper feed; shot shape on top",
    "seed": 1966393487,
    "sample_rate": 22050,
-   "sha256": "89cb8159b6b047335425a2a12140772f65450341c6c2558e99a12910a3db2dd2"
+   "sha256": "bcceda2651ab4e46caa5cb53a930c01d52d9ffde5061d4cfba10bcb812da87dc"
   },
   "de_printer-tell.ogg": {
    "kind": "tell",
@@ -1560,7 +1560,7 @@
    "style": "keyboard rattle and a return key; shot shape on top",
    "seed": 2529294670,
    "sample_rate": 22050,
-   "sha256": "c613e024be1d770925a40aba9e11d3f3b49a71babed7969e3dcaa59440be9e8f"
+   "sha256": "a2644c713735eed29ae7725fb24271b393b2cb89357ebb4a012fafac790ed1ae"
   },
   "de_programmeur-tell-slam.ogg": {
    "kind": "move",
@@ -1614,7 +1614,7 @@
    "style": "calendar-reminder two-tone ping; shot shape on top",
    "seed": 3204148081,
    "sample_rate": 22050,
-   "sha256": "70e0e122178d9f940b66864fdd1d3708b4f0f491cd2827a4b381b408459a3c64"
+   "sha256": "9139b366ce6f109e7f975939a63837c1ae7ad681488a74f30188bff720ee4a9d"
   },
   "de_projectmanager-tell.ogg": {
    "kind": "tell",
@@ -1704,7 +1704,7 @@
    "style": "electric hum building to a zap; shot shape on top",
    "seed": 98244148,
    "sample_rate": 22050,
-   "sha256": "2ee5f2572435e0a57f5402b3aa57ab9df17158f57c505e5a6483e0af2e58cb9c"
+   "sha256": "72ea943063cedf3654a8af9da087e4a6e72e1b2cd3128b763d984dfc19e1bd41"
   },
   "de_ringlamp-tell.ogg": {
    "kind": "tell",
@@ -1740,7 +1740,7 @@
    "style": "egg-timer ticks and a ding; shot shape on top",
    "seed": 1960026037,
    "sample_rate": 22050,
-   "sha256": "803a5d42a40c009ac29c4fcd501071d40163892cf19214fc621d2f23e18de897"
+   "sha256": "57b1b95dd1f5e688452aba4e7c73229986f6bd1814a54bbeca69583fa3c798bc"
   },
   "de_scrum_master-tell-slam.ogg": {
    "kind": "move",
@@ -1902,7 +1902,7 @@
    "style": "accelerating ticks; shot shape on top",
    "seed": 1014093619,
    "sample_rate": 22050,
-   "sha256": "5a2a7bb5e5ce404463dd6730db86eeb24e867d887b35412ae6e666f660444dec"
+   "sha256": "be0fa5ef0a081bd85737cbd3c832e4b5d6cb5fb50dfd64a0c1f70232744807a6"
   },
   "great_deadline-tell.ogg": {
    "kind": "tell",
@@ -1965,7 +1965,7 @@
    "style": "sonar ping with echo and rumble; shot shape on top",
    "seed": 1623019527,
    "sample_rate": 22050,
-   "sha256": "e71848812cb8fbd93a1884cc94cf3742bf1cccf4420aaf2cfc584ffd89d6db9f"
+   "sha256": "b2317c75714c1e2a6c731c9582122c131eb62f2e42110729d59e4c644da1ac35"
   },
   "great_deepsea-tell-summon.ogg": {
    "kind": "move",
@@ -2028,7 +2028,7 @@
    "style": "clock ticks over an endless drone; shot shape on top",
    "seed": 265876848,
    "sample_rate": 22050,
-   "sha256": "c0f30f169f979102b500ef2e95f5bc1403a7a747266382aa9ef6de6d5c3e4e7e"
+   "sha256": "381c5f19e8dd6cbf899da7c6ef9c9da530f863c8db8a2226f1c3fbc44ae510de"
   },
   "great_meeting-tell-slam.ogg": {
    "kind": "move",
