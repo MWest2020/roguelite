@@ -219,6 +219,8 @@ phases:
       - {item: "Balance bot run with each character on 48 seeds against v0.15a (the Super Senior gated by the Pin)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/tuning.md#v015b-the-super-senior-only-with-the-pin"}
       - {item: "Bosses (part 3), legendary melee (part 4), enemy movement catalogue (part 5)", status: open, evidence: "https://github.com/MWest2020/roguelite/pull/87"}
       - {item: "v0.15c: no clicks on the colleagues' aimed-shot tells (Mark, 18 Dec 2026: 'The clicking on enemies shooting must drop'); tools/sfx/render.py --check guards it in CI, tests/unit/test_v15c.gd", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/tools/sfx/README.md"}
+      - {item: "Polish previews (Mark, 18 Dec 2026: 'start sending very exact previews for me to judge'): one aspect per preview, a clip with sound (tools/preview/capture.sh), a sheet, a judge list with one-word answers, a playable build on its own Pages branch (deploy-web.sh --preview); docs/how-to/polish-previews.md", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/how-to/polish-previews.md"}
+      - {item: "Mark's answers on the first three previews (jokes-1, forms-1, music-anim-1)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/how-to/polish-previews.md"}
       - {item: "Mark's playtest of v0.15b", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/how-to/playtest.md#new-in-v015b-what-to-try"}
       - {item: "Mark's playtest of v0.15a", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/how-to/playtest.md#new-in-v015-what-to-try"}
   - id: m2
