@@ -52,8 +52,8 @@ direction; none is taken from an existing piece.
 The v0.10 office loops of floors 1-8 (`helpdesk`, `openplan`, ... `cloud`) left the theme folder:
 the classic set took their floors, and keeping both would have grown the web download by about
 3 MB for files no floor plays. Their code stays in `render.py` (`RETIRED`);
-`--only helpdesk` renders one into the theme folder again, and one line per floor in
-`theme.json` (`music.floors`) wires it back. Rolling the whole change back is the revert of the
+`--only helpdesk` renders one into the theme folder again; to play it, add it to `theme.json`
+`music.tracks`, point the floor at it in `music.floors`, and import it with `loop=true`. Rolling the whole change back is the revert of the
 v0.15e PR, or the web build of v0.15d.
 
 ## Next

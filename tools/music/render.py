@@ -2569,9 +2569,6 @@ def supply(T):
     }, t60=3.0, verb_lp=4500, dly_beats=1.5, dly_fb=0.35, lp=9000, lp_order=2)
 
 
-# name, bpm, seed, builder, loudness target (LUFS), style, purpose. Style: "office" (floors 1-8,
-# inside the tower), "sphere" (floors 9-14, out into space), "boss", "calm" (canteen, item rooms).
-# tests/unit/test_music_floors.gd reads the style from provenance.json.
 # ================================================================ v0.15e: the new direction
 # Mark's mail of 18 Dec 2026: "Music maybe a tad slower? And this is what I envision: Classic
 # floors: melodic, emotional, heavy percussion, gothic tones. Alt level (we will need them sooner
@@ -2639,11 +2636,13 @@ MELODIES = {
 
 def chord_of(tonic, root):
     """The triad on `root` (semitones above the tonic) in harmonic minor: the dominant is major."""
-    deg = MINOR.index(root % 12) if root % 12 in MINOR else 0
-    third = MINOR[(deg + 2) % 7] + (12 if deg + 2 >= 7 else 0)
-    fifth = MINOR[(deg + 4) % 7] + (12 if deg + 4 >= 7 else 0)
+    assert root % 12 in MINOR, f"chord root {root} is not in the minor scale"
+    octave = root - root % 12
+    deg = MINOR.index(root % 12)
+    third = octave + MINOR[(deg + 2) % 7] + (12 if deg + 2 >= 7 else 0)
+    fifth = octave + MINOR[(deg + 4) % 7] + (12 if deg + 4 >= 7 else 0)
     if root % 12 == 7:
-        third = 11
+        third = octave + 11
     return [semi(tonic, root), semi(tonic, third), semi(tonic, fifth)]
 
 
@@ -2681,10 +2680,16 @@ def classic(T, cfg):
                                        trem=0.15 if bar < 8 else 0.0), gain=0.8 if bar < 8 else 1.0)
         T.add("bass", T.t(bar), organ(rng, [fold(ch[0], 41.0, 82.0)], 4 * T.beat_s - 0.02, att=0.03, rel=0.2,
                                       stops=((1, 1.0), (2, 0.6), (4, 0.2)), chiff=0.05, width=0.1, lp=900))
-    for bar in range(0, BARS, 2):
+    # The choir holds a chord as long as the progression does (one bar, or two when the chord
+    # repeats), so it never sustains into the next chord (agy's review of #95).
+    bar = 0
+    while bar < BARS:
+        span = 2 if bar + 1 < BARS and prog[bar % 8] == prog[(bar + 1) % 8] else 1
         ch = chord_of(tonic, prog[bar % 8])
-        T.add("choir", T.t(bar), choir(rng, [fold(f, 110.0, 220.0) for f in ch], 8 * T.beat_s - 0.3,
-                                       v_from="o", v_to="a" if bar >= 8 else "u", att=1.2, rel=1.2), gain=0.7 if bar < 8 else 1.0)
+        T.add("choir", T.t(bar), choir(rng, [fold(f, 110.0, 220.0) for f in ch], 4 * span * T.beat_s - 0.25,
+                                       v_from="o", v_to="a" if bar >= 8 else "u", att=0.5 * span, rel=0.6),
+              gain=0.7 if bar < 8 else 1.0)
+        bar += span
 
     # The melody: soft and low in bars 0-7, the lead an octave up in bars 8-15.
     def voice(f, d, loud):
@@ -2718,17 +2723,17 @@ def classic(T, cfg):
     # Spiccato strings on the chord tones in eighths in the second half, low brass swells.
     sc = {}
     for bar in range(8, BARS):
-        ch = chord_of(tonic, prog[bar % 8])
-        pat = [ch[0], ch[2], ch[1] * 2, ch[2], ch[0] * 2, ch[2], ch[1] * 2, ch[2]]
-        for i, f in enumerate(pat):
-            ff = fold(f, 196.0, 392.0)
+        c0, c1, c2 = (fold(f, 196.0, 392.0) for f in chord_of(tonic, prog[bar % 8]))
+        pat = [c0, c2, c1 * 2, c2, c0 * 2, c2, c1 * 2, c2]  # folded first, so the octave leaps stay
+        for i, ff in enumerate(pat):
             sig = memo(sc, round(ff, 2), lambda: strings(rng, [ff], 1.5 * T.step_s, kind="spiccato", rel=0.12, players=4,
                                                           spread=7, decay=0.1, width=0.5))
             T.add("spic", T.t(bar, 2 * i), sig, pan=0.25, gain=1.0 if i % 4 == 0 else 0.7)
     for bar in (8, 12):
         ch = chord_of(tonic, prog[bar % 8])
-        T.add("brass", T.t(bar), brass(rng, [fold(ch[0], 65.0, 130.0), fold(ch[0], 130.0, 260.0)], 8 * T.beat_s - 0.2,
-                                       kind="swell", att=0.8, rel=0.8, low=True, players=3), gain=0.9)
+        bars = 2 if prog[bar % 8] == prog[(bar + 1) % 8] else 1  # never swell into another chord
+        T.add("brass", T.t(bar), brass(rng, [fold(ch[0], 65.0, 130.0), fold(ch[0], 130.0, 260.0)], 4 * bars * T.beat_s - 0.2,
+                                       kind="swell", att=0.6, rel=0.5, low=True, players=3), gain=0.9)
 
     # Heavy percussion.
     big = taiko(rng, f=52, decay=0.9, slap=0.3, length=2.4)
@@ -2900,7 +2905,7 @@ def beyond_static(T):
     T.add_loop("sub", np.stack([circ_tone(N, hz("C#1"), (1.0,)) * (0.6 + 0.4 * lfo(N, 4))] * 2, 1))
     T.add_loop("air", 0.6 * crackle(rng, N, rate=6.0)[:, None] * np.ones((1, 2)) + 0.4 * moving_noise(rng, N, np.exp(np.log(900) + 0.9 * lfo(N, 2)), 300, 4000))
     for bar, f, pan in ((0, hz("G#3"), -0.5), (4, hz("D4"), 0.5), (8, hz("C#4") * 1.03, -0.3), (12, hz("G3"), 0.4)):
-        T.add("metal", T.t(bar), bowed_metal(rng, f, 3 * T.beat_s * 4 / 4 * 3, rel=3.0), pan=pan)
+        T.add("metal", T.t(bar), bowed_metal(rng, f, 9 * T.beat_s, rel=3.0), pan=pan)
     for bar in (2, 10):
         c = choir(rng, notes("C#4 D4 G#4") if bar == 2 else notes("C4 C#4 G4"), 6 * T.beat_s, vowels=("u", "o", "a", "i"),
                   att=2.0, rel=2.5, detune=(-30, -12, 0, 14, 33), vib=9)
@@ -2932,6 +2937,11 @@ def beyond_static(T):
     }, t60=4.0, verb_lp=3500, dly_beats=1.5, dly_fb=0.5, pre_fx=stutter)
 
 
+# name, bpm, seed, builder, loudness target (LUFS), style, purpose. Style: "classic" (floors 1-8,
+# inside the tower, since v0.15e), "sphere" (floors 9-14, out into space), "boss", "calm" (canteen,
+# item rooms), "alt" (the alt levels), "beyond" (beyond floor 8), "office" (the retired v0.10 floors
+# 1-8). tests/unit/test_music_floors.gd reads the style from provenance.json. The BPM in the older
+# builders' docstrings is their v0.10 tempo; the table below has the current one (9 % slower).
 # v0.15e: the v0.10 office loops of floors 1-8 are retired: the classic set below took their
 # floors (Mark, 18 Dec 2026). Their code stays; `--only helpdesk` (any retired name) still renders
 # one into the theme folder, for a comparison or to bring it back (wire it in theme.json `music`).
@@ -3087,9 +3097,12 @@ def check_file(path, expected_frames=None, bpm=None):
     )
 
 
+ACTIVE = {f"{t[0]}.ogg" for t in TRACKS} | {"stinger.ogg"}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--only", nargs="*", help="render only these tracks (names, or 'stinger')")
+    ap.add_argument("--only", nargs="+", help="render only these tracks (names, a retired one, or 'stinger')")
     ap.add_argument("--check", action="store_true", help="only verify the files that are already there")
     ap.add_argument("-v", "--verbose", action="store_true", help="print per-bus levels")
     args = ap.parse_args()
@@ -3098,6 +3111,11 @@ def main():
     prov = json.loads(prov_path.read_text()) if prov_path.exists() else {}
     files = prov.setdefault("files", {})
     wanted = set(args.only) if args.only else None
+    known = {t[0] for t in TRACKS + RETIRED} | {"stinger"}
+    if wanted and wanted - known:
+        raise SystemExit(f"unknown track(s): {sorted(wanted - known)}")
+    if not wanted and not args.check:
+        files.clear()  # a full render writes the active set only: no stale (retired) entries
 
     if not args.check:
         for name, bpm, seed, fn, target, style, purpose in TRACKS + RETIRED:
@@ -3150,7 +3168,8 @@ def main():
             ok = False
             continue
         r = check_file(p, meta.get("frames"), meta.get("bpm"))
-        total += p.stat().st_size
+        if fname in ACTIVE:  # the budget is the theme's own set; a retired one rendered on request is extra
+            total += p.stat().st_size
         flags = []
         digest = hashlib.sha256(p.read_bytes()).hexdigest()
         if digest in seen:  # v0.9: every floor has its own loop, so no two files may be the same
@@ -3176,7 +3195,10 @@ def main():
     print("peak/TP in dBFS (TP = 4x oversampled), LUFS = integrated estimate; hd-tl = RMS of the first 50 ms\n"
           "minus the last 50 ms (dB), bar9 = the same across the internal bar 8 -> 9 line for comparison;\n"
           "seam = jump at the loop point / 99.9th percentile of sample steps (< 1: no click); >8k% = energy share")
-    print(f"total {total / 1024:.1f} KB ({total} bytes)")
+    for name in sorted(ACTIVE - set(files)):
+        print(f"{name}: an active track without provenance (render it)")
+        ok = False
+    print(f"total {total / 1024:.1f} KB ({total} bytes, the active tracks)")
     if total >= TOTAL_LIMIT:
         print("total size over budget")
         ok = False

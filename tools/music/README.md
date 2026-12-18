@@ -58,7 +58,7 @@ From the repository root:
 uv run --quiet --with numpy --with soundfile python tools/music/render.py
 ```
 
-- `--only server boss` renders only those tracks (`stinger` is a valid name too).
+- `--only classic_server boss` renders only those tracks (unknown names are an error; a retired name such as `helpdesk` renders that v0.10 loop) (`stinger` is a valid name too).
 - `--check` renders nothing and only verifies the files that are there.
 - `-v` prints the level of every bus while mixing.
 
@@ -76,7 +76,8 @@ At the end the script checks every file and prints a table. For each file it che
 - there is no jump at the loop point;
 - no two files are the same;
 - every file has a known style;
-- no file is over 400 KB, and all files together stay under 7 MB. The budget is about 86 kbit/s
+- no file is over 500 KB, and the active files together stay under 9.5 MB (v0.15e; a retired loop
+  rendered on request does not count). The budget is about 86 kbit/s
   per loop. The Vorbis compression level stays at or below 0.9, because libsndfile's encoder
   can crash near 1.0.
 
@@ -84,8 +85,9 @@ It exits non-zero if any check fails.
 
 ## Tracks
 
-Style is written into `provenance.json` per file: `office` (floors 1-8, inside the tower),
-`sphere` (floors 9-14, out into space), `boss`, `calm` (canteen, item rooms) and `stinger`.
+Style is written into `provenance.json` per file: `classic` (floors 1-8, inside the tower, since
+v0.15e), `sphere` (floors 9-14, out into space), `boss`, `calm` (canteen, item rooms), `alt` (the
+alt levels), `beyond` (beyond floor 8), `stinger`, and `office` for the retired v0.10 floor loops.
 `tests/unit/test_music_floors.gd` reads it to prove that floors 1-8 never play a space loop.
 
 | file | floor or room | BPM | key | style | character |
@@ -113,7 +115,7 @@ Style is written into `provenance.json` per file: `office` (floors 1-8, inside t
 | `beyond_static.ogg` | beyond floor 8 (not wired) | 72, no beat | C# | beyond | glitchy ambient horror: a beating drone and a breathing sub, bowed metal, a bending choir cluster, a heartbeat, crackle, the motif as a ghost out of tune; slices of the loop stutter, freeze and crush |
 | `stinger.ogg` | between loops | none | A | stinger | about 1.3 s, played between rooms whose loops differ: a low drum under the intercom motif; not a loop |
 
-The eighteen loops must be imported with looping on (Godot import option `loop`). The stinger
+The twenty loops must be imported with looping on (Godot import option `loop`). The stinger
 must not loop.
 
 ### The voices
@@ -167,11 +169,12 @@ the stinger. Elsewhere it takes other guises:
 ## Mix rules
 
 - Loudness is about -16 LUFS integrated:
-  - -15.5: `server`, `cloud`, `boss` and `final`;
-  - -16.5: `openplan`, `service` and `conclave`;
+  - -15.5: `classic_server`, `classic_cloud`, `boss` and `final`;
+  - -16.5: `classic_service` and `conclave`;
+  - -16: the other classic loops and `alt_foundry`;
   - -17: `upper` and `ascent`;
   - -17.5: `deep`;
-  - -18: `strato`, `orbit` and `canteen`;
+  - -18: `strato`, `orbit`, `canteen` and `beyond_static`;
   - -18.5: `supply`.
 
   The true-peak ceiling is -3 dBFS.
