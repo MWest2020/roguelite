@@ -20,7 +20,8 @@ func _player(pack: ThemePack) -> MusicPlayer:
 	return m
 
 
-## Track name -> style ("office", "sphere", "boss", "calm") from the renderer's provenance.json.
+## Track name -> style ("classic", "sphere", "boss", "calm", "alt", "beyond") from the renderer's
+## provenance.json (v0.15e: "classic" replaced the retired "office" loops on floors 1-8).
 func _styles(pack: ThemePack) -> Dictionary:
 	var prov = JSON.parse_string(FileAccess.get_file_as_string(pack.dir + "audio/music/provenance.json"))
 	check(prov is Dictionary and prov.has("files"), "provenance.json is readable")
@@ -56,7 +57,7 @@ func test_every_floor_has_its_own_loop() -> void:
 			check(not paths.has(path), "floor %d: its file %s is no other floor's" % [i + 1, path])
 			paths[path] = true
 		if i < OFFICE_FLOORS:
-			eq(styles.get(want, ""), "office", "floor %d (%s): an office loop, not the alien/sphere music" % [i + 1, want])
+			eq(styles.get(want, ""), "classic", "floor %d (%s): a classic-floor loop, not the alien/sphere music" % [i + 1, want])
 		else:
 			eq(styles.get(want, ""), "sphere", "floor %d (%s): the alien/sphere music" % [i + 1, want])
 	eq(used.size(), BANDS, "14 floors, 14 different loops")
@@ -104,7 +105,7 @@ func test_the_player_switches_to_the_calm_loop_and_back() -> void:
 	var m := _player(pack)
 	var s: CoreSim = FLOOR.floor_sim("MUSIC092")
 	m.start(s)
-	eq(m.current, "helpdesk", "floor 1 starts with its loop")
+	eq(m.current, "classic_helpdesk", "floor 1 starts with its loop")
 	var before := s.digest()
 	var treasure := -1
 	for r in s.floor.rooms:
@@ -120,7 +121,7 @@ func test_the_player_switches_to_the_calm_loop_and_back() -> void:
 	s.enter_room(0, -1)
 	for i in 60:
 		m.follow(s, 1.0 / 60.0)
-	eq(m.current, "helpdesk", "out of the item room: the floor's loop again")
+	eq(m.current, "classic_helpdesk", "out of the item room: the floor's loop again")
 	check(m._a.playing, "and it plays")
 	check(before != "", "the sim has a digest")
 	m.stop()
@@ -145,4 +146,20 @@ func test_boss_rooms_still_switch_to_boss_and_final() -> void:
 				if final_band:
 					finals += 1
 	eq(finals, 2, "the final loop on floor 8 and floor 14")
+	m.queue_free()
+
+
+## v0.15e (Mark's mail of 18 Dec 2026): the alt levels' track (industrial, distorted) and the
+## beyond-floor-8 track (glitchy ambient horror) are in the theme and load, ready to wire; no band
+## plays them yet, and no floor plays a retired v0.10 office loop.
+func test_the_alt_and_beyond_tracks_are_ready_but_not_wired() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	var m := _player(pack)
+	var styles := _styles(pack)
+	for want in [["alt_foundry", "alt"], ["beyond_static", "beyond"]]:
+		check(m.tracks.get(want[0]) is AudioStreamOggVorbis, "%s is loaded" % want[0])
+		eq(styles.get(want[0], ""), want[1], "%s has the style %s" % [want[0], want[1]])
+		check(not m.floors.values().has(want[0]), "no band plays %s yet" % want[0])
+	for name in m.tracks:
+		check(styles.get(name, "") != "office", "%s is no retired office loop" % name)
 	m.queue_free()

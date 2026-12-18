@@ -1,7 +1,26 @@
 # tools/music: procedural music for Theme B
 
 `render.py` writes the Theme B (helpdesk) music to `themes/b_helpdesk/audio/music/`:
-eighteen seamless 16-bar loops, one short stinger and `provenance.json`.
+twenty seamless 16-bar loops, one short stinger and `provenance.json`.
+
+## What changed in v0.15e, and why
+
+Mark's mail of 18 Dec 2026: "Music maybe a tad slower? And this is what I envision: Classic
+floors: melodic, emotional, heavy percussion, gothic tones. Alt level (we will need them sooner
+or later): industrial, atmospheric, distorted, horror-inspired. Beyond floor 8: glitchy,
+experimental, ambient horror." The plan is `docs/explanation/music-direction.md`.
+
+- Every loop is 9 % slower (the BPM column below is the new tempo). The loops are written in
+  bars and beats, so each stays exactly 16 bars and seamless.
+- Floors 1-8 play the **classic** set: `classic()` with one set per floor (`CLASSIC`: key,
+  progression and our own melody, lead voice, drums, one office detail), files
+  `classic_<floor>.ogg`, style `classic`. New voices: `organ` (additive pipe ranks with a chiff
+  and a tremulant) and `church_bell`.
+- `alt_foundry.ogg` (style `alt`) for the alt levels and `beyond_static.ogg` (style `beyond`) for
+  beyond floor 8 are rendered and loaded, but no band plays them yet.
+- The v0.10 office loops of floors 1-8 are retired: their code stays (`RETIRED`), their files
+  left the theme. `--only helpdesk` renders one again.
+- Budgets: at most 500 KB per file (the slower loops run up to 53 s) and 9.5 MB in total.
 
 Since v0.9 (Mark, 14 Dec 2026, #68: "elke floor moet een ander muziek. Kamers met items of
 canteen geen muziek (of anders). Floors na 8 pas de alien-sferen muziek") every floor band has
@@ -71,24 +90,27 @@ Style is written into `provenance.json` per file: `office` (floors 1-8, inside t
 
 | file | floor or room | BPM | key | style | character |
 |---|---|---|---|---|---|
-| `helpdesk.ogg` | 1 helpdesk | 112 | A minor | office | after hours: spiccato cellos and violas pulse in eighths (3+3+2), palm-muted guitar chugs creep in, low drums, trembling high violins, an impact; the fluorescent tube flickers, the printer clunks far off |
-| `openplan.ogg` | 2 open-plan office | 96 | D minor | office | a triplet shuffle: creeping pizzicato strings, a woody mallet, low cellos, soft toms; the colleagues' murmur turns into whispering; a chair creaks, the stapler snaps like a trap |
-| `corporate.ogg` | 3 HR | 132 | C# minor | office | a thriller: the clock ticks in eighths, staccato strings in sixteenths, a sub pulse, a half-time kick and snare, low brass swells, timpani, a braam; the phone rings low and far, somebody types |
-| `marketing.ogg` | 4 marketing | 118 | E major, souring | office | glossy and hollow: a cold FM bell arpeggio and a glassy pad over a soft four-on-the-floor with big empty claps; then minor colours, a sagging arpeggio, an eerie high choir, low strings; camera shutters, slide swishes |
-| `service.ogg` | 5 customer service | 90, half-time | G minor | office | on hold forever: lounge hold music (electric piano, the motif on the intercom on repeat) on a tape that warps more and more, over trembling dread strings, a slow heartbeat, ring-back tones |
-| `server.ogg` | 6 server room | 140, half-time groove | E minor, phrygian stabs | office | industrial orchestral rock: dark double-tracked chugging guitars, a heavy half-time beat, machine percussion (struck pipes, relays, a press), a string ostinato, low brass, rack hum and fans |
-| `board.ogg` | 7 boardroom | 92 | C minor | office | stately and heavy: a brass chorale, timpani with rolls, low strings marching in eighths, a light snare, a low choir; the wall clock, the gavel, an impact |
-| `cloud.ogg` | 8 the cloud | 150 | F# minor | office | the most intense office floor, driving orchestral rock: rock drums with crashes and tom fills, a guitar riff, a sixteenth-note string ostinato, brass stabs, a choir, upload chirps that glitch |
-| `upper.ogg` | 9 top floor | 88, half-time | E minor | sphere | the first step out, somber and wide: slow strings, a felted low piano, a far-off drum every four bars, the lift's chime, the shaft's hum, a little wind |
-| `ascent.ogg` | 10 roof | 100 | D minor | sphere | wind and a long way up: violas pulse softly, wide strings swell over a pedal, toms like a heartbeat, high violins shimmer, a lone far-off horn |
-| `strato.ogg` | 11 stratosphere office | 92, half-time | B minor, raised 4th | sphere | thin air, no drums: glassy bells in the distance, high string harmonics, a faint choir, a breathing sub, radio crackle |
-| `orbit.ogg` | 12 orbit | 96 | F# whole-tone | sphere | weightless and lonely: bowed metal, a slow sub pulse, low strings in a bare tritone, plucked notes in threes against fours, satellites passing, a beacon, a muted horn |
-| `deep.ogg` | 13 deep space | 90, no beat | D minor | sphere | dark ambient horror: beating drones and a rumble, bowed metal, impacts with long tails, a braam, a low choir cluster, whispers, bending tones, a slow heartbeat |
-| `conclave.ogg` | 14 congregation of the elder Greats | 90 | D phrygian | sphere | a ritual: taiko drums gathering into an ensemble, sticks, a morphing choir, the motif chanted, a gong, a drone, a braam, low brass rising |
-| `boss.ogg` | boss rooms | 156 | G minor | boss | intense orchestral rock: driving drums with a double-time middle, guitars in sixteenths with open power chords, off-beat brass stabs, a string ostinato, braams |
-| `final.ogg` | final bosses (floors 8 and 14) | 164 | Bb against E | boss | the biggest and most dissonant: taiko and rock drums, guitars chugging a tritone, choir clusters, brass stabs and swells, a tremolo string cluster, impacts, crushed fills |
-| `canteen.ogg` | the canteen | 88 | Eb major | calm | a breather that is slightly off: swung lo-fi, brushes, an electric piano on a worn tape with now and then a wrong note, vinyl crackle, the coffee machine, the vending hum, one low string note that should not be there |
-| `supply.ogg` | item rooms (kind `treasure`) | 90, half-time | F minor | calm | no drums: a slightly out-of-tune music box on a worn spring over a dark pad of low strings, deep soft notes, the fluorescent tube far off |
+| `helpdesk.ogg` | 1 helpdesk | 102 | A minor | office (retired in v0.15e) | after hours: spiccato cellos and violas pulse in eighths (3+3+2), palm-muted guitar chugs creep in, low drums, trembling high violins, an impact; the fluorescent tube flickers, the printer clunks far off |
+| `openplan.ogg` | 2 open-plan office | 87 | D minor | office (retired in v0.15e) | a triplet shuffle: creeping pizzicato strings, a woody mallet, low cellos, soft toms; the colleagues' murmur turns into whispering; a chair creaks, the stapler snaps like a trap |
+| `corporate.ogg` | 3 HR | 120 | C# minor | office (retired in v0.15e) | a thriller: the clock ticks in eighths, staccato strings in sixteenths, a sub pulse, a half-time kick and snare, low brass swells, timpani, a braam; the phone rings low and far, somebody types |
+| `marketing.ogg` | 4 marketing | 107 | E major, souring | office (retired in v0.15e) | glossy and hollow: a cold FM bell arpeggio and a glassy pad over a soft four-on-the-floor with big empty claps; then minor colours, a sagging arpeggio, an eerie high choir, low strings; camera shutters, slide swishes |
+| `service.ogg` | 5 customer service | 82, half-time | G minor | office (retired in v0.15e) | on hold forever: lounge hold music (electric piano, the motif on the intercom on repeat) on a tape that warps more and more, over trembling dread strings, a slow heartbeat, ring-back tones |
+| `server.ogg` | 6 server room | 127, half-time groove | E minor, phrygian stabs | office (retired in v0.15e) | industrial orchestral rock: dark double-tracked chugging guitars, a heavy half-time beat, machine percussion (struck pipes, relays, a press), a string ostinato, low brass, rack hum and fans |
+| `board.ogg` | 7 boardroom | 84 | C minor | office (retired in v0.15e) | stately and heavy: a brass chorale, timpani with rolls, low strings marching in eighths, a light snare, a low choir; the wall clock, the gavel, an impact |
+| `cloud.ogg` | 8 the cloud | 136 | F# minor | office (retired in v0.15e) | the most intense office floor, driving orchestral rock: rock drums with crashes and tom fills, a guitar riff, a sixteenth-note string ostinato, brass stabs, a choir, upload chirps that glitch |
+| `upper.ogg` | 9 top floor | 80, half-time | E minor | sphere | the first step out, somber and wide: slow strings, a felted low piano, a far-off drum every four bars, the lift's chime, the shaft's hum, a little wind |
+| `ascent.ogg` | 10 roof | 91 | D minor | sphere | wind and a long way up: violas pulse softly, wide strings swell over a pedal, toms like a heartbeat, high violins shimmer, a lone far-off horn |
+| `strato.ogg` | 11 stratosphere office | 84, half-time | B minor, raised 4th | sphere | thin air, no drums: glassy bells in the distance, high string harmonics, a faint choir, a breathing sub, radio crackle |
+| `orbit.ogg` | 12 orbit | 87 | F# whole-tone | sphere | weightless and lonely: bowed metal, a slow sub pulse, low strings in a bare tritone, plucked notes in threes against fours, satellites passing, a beacon, a muted horn |
+| `deep.ogg` | 13 deep space | 82, no beat | D minor | sphere | dark ambient horror: beating drones and a rumble, bowed metal, impacts with long tails, a braam, a low choir cluster, whispers, bending tones, a slow heartbeat |
+| `conclave.ogg` | 14 congregation of the elder Greats | 82 | D phrygian | sphere | a ritual: taiko drums gathering into an ensemble, sticks, a morphing choir, the motif chanted, a gong, a drone, a braam, low brass rising |
+| `boss.ogg` | boss rooms | 142 | G minor | boss | intense orchestral rock: driving drums with a double-time middle, guitars in sixteenths with open power chords, off-beat brass stabs, a string ostinato, braams |
+| `final.ogg` | final bosses (floors 8 and 14) | 149 | Bb against E | boss | the biggest and most dissonant: taiko and rock drums, guitars chugging a tritone, choir clusters, brass stabs and swells, a tremolo string cluster, impacts, crushed fills |
+| `canteen.ogg` | the canteen | 80 | Eb major | calm | a breather that is slightly off: swung lo-fi, brushes, an electric piano on a worn tape with now and then a wrong note, vinyl crackle, the coffee machine, the vending hum, one low string note that should not be there |
+| `supply.ogg` | item rooms (kind `treasure`) | 82, half-time | F minor | calm | no drums: a slightly out-of-tune music box on a worn spring over a dark pad of low strings, deep soft notes, the fluorescent tube far off |
+| `classic_helpdesk.ogg` ... `classic_cloud.ogg` | 1-8 | 80-104 | one per floor | classic | the classic set, see `docs/explanation/music-direction.md` (key, progression, voice and drums per floor) |
+| `alt_foundry.ogg` | alt levels (not wired) | 84 | D phrygian | alt | industrial: struck pipes, a press, relays, a stamping kick, a gated noise snare, distorted low guitars on the half-step, a beating drone, bowed metal, a tremolo string cluster, the motif bent on a distorted lead |
+| `beyond_static.ogg` | beyond floor 8 (not wired) | 72, no beat | C# | beyond | glitchy ambient horror: a beating drone and a breathing sub, bowed metal, a bending choir cluster, a heartbeat, crackle, the motif as a ghost out of tune; slices of the loop stutter, freeze and crush |
 | `stinger.ogg` | between loops | none | A | stinger | about 1.3 s, played between rooms whose loops differ: a low drum under the intercom motif; not a loop |
 
 The eighteen loops must be imported with looping on (Godot import option `loop`). The stinger
