@@ -289,12 +289,13 @@ def eyes(k, look="open"):
     b = BOB[k]
     lay = Layer(W, H)
     root = (8, -12 + b)
-    spots = [(16, -15 + b), (24, -10 + b), (19, -4 + b)]
+    spots = [(16, -15 + b), (24, -10 + b), (18, -6 + b)]
     for i, (ex, ey) in enumerate(spots):
         pts = bezier(root, ((root[0] + ex) / 2, (root[1] + ey) / 2 + (1 if i == 0 else -1)), (ex, ey), 8)
-        lay.path([(X(x), Y(y)) for x, y in pts], MAUVE[1])
-        lay.path([(X(x), Y(y) + 1) for x, y in pts[:-2]], MAUVE[2])
-        lay.path([(X(x), Y(y) - 1) for x, y in pts[1:-3]], MAUVE[0])
+        # dusty rose like the gills, so the stalks read on the darkest floors too
+        lay.path([(X(x), Y(y)) for x, y in pts], LILAC[1])
+        lay.path([(X(x), Y(y) + 1) for x, y in pts[:-2]], LILAC[2])
+        lay.path([(X(x), Y(y) - 1) for x, y in pts[1:-3]], LILAC[0])
     lay.outline()
     for i, (ex, ey) in enumerate(spots):
         art = EYE_MID[look]
@@ -372,10 +373,10 @@ def shadow(k, look="open"):
     d.line([X(-14), Y(6), X(-19 - c), Y(7)], fill=255, width=2)
     mask = np.asarray(m) > 0
     lay.a[mask] = (*SHADE, 230)
-    lay.outline(MAUVE[2], 170)
-    ring = (lay.a[..., 3] == 170)
+    lay.outline(MAUVE[1], 210)
+    ring = (lay.a[..., 3] == 210)
     cols = np.arange(W)[None, :] <= X(-19)
-    lay.a[ring & cols] = (*MAUVE[1], 200)
+    lay.a[ring & cols] = (*MAUVE[0], 230)
     ex, ey = X(-32), Y(2)
     if look == "blink":
         lay.line(ex, ey, ex + 4, ey, BONE[2])
