@@ -13,6 +13,8 @@ extends Node2D
 ## --hold-fire (v0.11, with --screenshot: the bot never shoots, so the colleagues' tells show).
 ## --hints (v0.12: the drawn attack hints of the accessibility option, for this run).
 ## --senior=T (v0.14, screenshots: the Super Senior bar full, the next transformation tier T).
+## --transform (v0.15b, with --senior=T: transformed at tier T from the first tick, for good; the
+## bot stands still and holds fire, for a still of the character's form).
 ## v0.12 the start flow (title, personnel files, main menu; game/title_menu.gd) shows on a normal
 ## start only: never for --bot, --screenshot, a test (no_settings) or --no-title. With
 ## --screenshot, --show-title, --show-slots, --show-confirm, --show-menu (bare: the main menu),
@@ -343,6 +345,14 @@ func _new_run(seed_code: String) -> void:
 					break
 		sim.senior_count = maxi(int(config["senior"]) - 1, 0)
 		sim.senior_meter = sim.senior_need()
+		# v0.15b --transform (with --senior=T, screenshots): transformed at tier T from the start,
+		# and it lasts, so a still frame shows the character's form for that tier.
+		if config.get("transform", false):
+			sim._transform()
+			sim.senior_left = 1.0e6
+			sim.senior_time = sim.senior_left
+			# No blink of the transformation's untouchable moment on the still frame.
+			sim.player_iframes = 0.0
 	_loot_given = false
 	_dead_time = 0.0
 	for n in [_room_view, _room_front, _props, _fx, _hitbox, _hud, _objects, _drift]:
@@ -1173,6 +1183,10 @@ func _physics_process(_delta: float) -> void:
 		# v0.11 --hold-fire (screenshots): the bot walks but never shoots, so the colleagues live
 		# long enough to show their tells.
 		if config.get("hold_fire", false):
+			aim = -1
+		# v0.15b --transform (screenshots of the forms): the player stands still.
+		if config.get("transform", false):
+			move = Vector2.ZERO
 			aim = -1
 	else:
 		var touch_on: bool = _touch.active
@@ -2607,8 +2621,8 @@ func _capture(path: String) -> void:
 	var img := get_viewport().get_texture().get_image()
 	img.resize(img.get_width() * 4, img.get_height() * 4, Image.INTERPOLATE_NEAREST)
 	img.save_png(path)
-	print("screenshot saved: %s (tick %d, %d projectiles, %d enemies, modules: %s)" % [
-		path, sim.tick, sim.proj.count, sim.enemies.alive_count(), ", ".join(sim.build.module_ids())])
+	print("screenshot saved: %s (tick %d, %d projectiles, %d enemies, modules: %s, player at %s)" % [
+		path, sim.tick, sim.proj.count, sim.enemies.alive_count(), ", ".join(sim.build.module_ids()), GameView.to_screen(sim.player_pos)])
 	get_tree().quit()
 
 
@@ -2657,6 +2671,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["room"] = a.substr(7)
 		elif a.begins_with("--senior="):
 			c["senior"] = int(a.substr(9))
+		elif a == "--transform":
+			c["transform"] = true
 		elif a.begins_with("--frames="):
 			c["frames"] = int(a.substr(9))
 		elif a.begins_with("--stress="):

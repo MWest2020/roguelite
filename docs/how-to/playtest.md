@@ -86,6 +86,30 @@ Command line: `--no-title` starts straight into a run (with the file used last),
 `--show-confirm`, `--show-menu`, `--show-chars` and `--show-challenges` draw that screen with
 example files (nothing is read or written).
 
+## New in v0.15b (what to try)
+
+Design: topic 1 of the v0.15 design preview (PR #87, option A, the default); the art:
+`art/characters-v15/senior.py`; the balance: `docs/reference/tuning.md`, v0.15b.
+
+- **The Super Senior is rare now:** no bar by default. The legendary **Twenty-Year Service Pin**
+  gives the run the bar; it turns up in about one run in four (the seed decides: a treasure room
+  on floor 2, 3 or 4, or the boss's drop there), on a pedestal of its own below the weapons
+  (take both). With the Pin every freed colleague fills the bar as before, and the five tiers
+  still climb, one per transformation. The **Promotion Letter** still boosts the bar, once you
+  have the Pin.
+- **Each character transforms in their own way** (the hair stays):
+  - Mike, **Escalated**: the headset glows, the cord whips loose like lightning, tickets orbit his
+    head, cable-wings with plugs grow from his back.
+  - Jonathan, **Overclocked**: cyan afterimages trail him, the coffee steams harder (at the top
+    tier it burns white), speed streaks at his feet, laptops float at his shoulders.
+  - Hank, **Greybeard**: the beard greys and grows from his chin to his boots, the glasses glint
+    green, the keyboard becomes a staff in his hand and keycaps orbit him. Still Hank: hoodie,
+    lanyard, khakis, glasses.
+  - Vera, **Full Duplex**: the safety glasses come down over her eyes and glow, patch cables rise
+    from her belt (two to eight), link lights blink on her sleeves and ring her feet.
+- To see a form without finding the Pin: `--senior=T --transform` puts you in tier T for good
+  (with `--screenshot` the bot stands still for the still frame).
+
 ## New in v0.15 (what to try)
 
 Design: the v0.15 design preview (PR #87, `docs/design/v0.15/`; Mark did not answer its questions, so the defaults hold); the art:

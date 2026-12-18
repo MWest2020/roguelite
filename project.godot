@@ -9,7 +9,7 @@ config_version=5
 config/name="Roguelite"
 ; The build version, shown in the game (bottom right) and in the playtest tag and zip names
 ; (Mark, 4 Dec 2026: "noem de versie voorlopig, weten waar we over spreken").
-config/version="0.15a"
+config/version="0.15b"
 config/description="Twin-stick roguelite: one Core, two Theme Packs (docs/spec.md)."
 run/main_scene="res://game/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
