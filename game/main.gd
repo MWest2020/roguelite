@@ -173,10 +173,10 @@ var _held_seen := 0
 var _phase_shown := {}
 var _transforms_seen := 0
 ## v0.5: seconds until the floor's intercom speaks (PA_<BAND>_n, a toast).
-var _pa_wait := 25.0
+var _pa_wait := 3.0  # PREVIEW ONLY
 ## v0.13: the floor intercom's first line comes 60-100 s into a floor, then every 120-200 s.
-const PA_FIRST := Vector2(60.0, 100.0)
-const PA_GAP := Vector2(120.0, 200.0)
+const PA_FIRST := Vector2(3.0, 4.0)  # PREVIEW ONLY
+const PA_GAP := Vector2(5.0, 6.0)  # PREVIEW ONLY
 ## v0.12 the start flow: the title and menu screens (null when the game starts straight into a
 ## run), the open personnel file (0..2, -1 for none), where the files live, the running
 ## challenge (theme.json challenges; {} for a normal run) and whether it was done this run.
