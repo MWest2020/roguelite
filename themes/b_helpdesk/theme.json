@@ -16,15 +16,16 @@
   "levels": "levels.json",
   "music": {
     "_doc": "v0.8 (game/music.gd): original loops rendered by tools/music/render.py (no samples; provenance, BPM and style per file in audio/music/provenance.json). v0.9 (Mark, 14 Dec 2026, #68): every floor band has its own loop, office techno on floors 1-8, alien and spacey (style 'sphere') from floor 9; overtime floors play their band's loop. floors: band id -> track; rooms: room kind -> track (canteen: the canteen loop; treasure, the item room: the calm supply-room loop); boss: boss rooms; final: the boss room of a final band; stinger: between two loops. tests/unit/test_music_floors.gd checks the table.",
+    "_doc_v15e": "v0.15e (Mark, 18 Dec 2026: 'Music maybe a tad slower? ... Classic floors: melodic, emotional, heavy percussion, gothic tones. Alt level (we will need them sooner or later): industrial, atmospheric, distorted, horror-inspired. Beyond floor 8: glitchy, experimental, ambient horror.'): every loop 9 % slower; floors 1-8 play the classic set (classic_<floor>, style 'classic', one loop per floor); the v0.10 office loops are retired (tools/music/render.py RETIRED renders one again on request). alt_foundry (style 'alt') and beyond_static (style 'beyond') are loaded but no band plays them yet: there are no alt levels, and floors 9-14 keep their own loops until Mark has heard beyond_static. docs/explanation/music-direction.md.",
     "tracks": {
-      "helpdesk": "audio/music/helpdesk.ogg",
-      "openplan": "audio/music/openplan.ogg",
-      "corporate": "audio/music/corporate.ogg",
-      "marketing": "audio/music/marketing.ogg",
-      "service": "audio/music/service.ogg",
-      "server": "audio/music/server.ogg",
-      "board": "audio/music/board.ogg",
-      "cloud": "audio/music/cloud.ogg",
+      "classic_helpdesk": "audio/music/classic_helpdesk.ogg",
+      "classic_openplan": "audio/music/classic_openplan.ogg",
+      "classic_corporate": "audio/music/classic_corporate.ogg",
+      "classic_marketing": "audio/music/classic_marketing.ogg",
+      "classic_service": "audio/music/classic_service.ogg",
+      "classic_server": "audio/music/classic_server.ogg",
+      "classic_board": "audio/music/classic_board.ogg",
+      "classic_cloud": "audio/music/classic_cloud.ogg",
       "upper": "audio/music/upper.ogg",
       "ascent": "audio/music/ascent.ogg",
       "strato": "audio/music/strato.ogg",
@@ -34,12 +35,14 @@
       "boss": "audio/music/boss.ogg",
       "final": "audio/music/final.ogg",
       "canteen": "audio/music/canteen.ogg",
-      "supply": "audio/music/supply.ogg"
+      "supply": "audio/music/supply.ogg",
+      "alt_foundry": "audio/music/alt_foundry.ogg",
+      "beyond_static": "audio/music/beyond_static.ogg"
     },
     "floors": {
-      "default": "helpdesk",
-      "helpdesk": "helpdesk", "open": "openplan", "hr": "corporate", "marketing": "marketing",
-      "service": "service", "server": "server", "board": "board", "cloud": "cloud",
+      "default": "classic_helpdesk",
+      "helpdesk": "classic_helpdesk", "open": "classic_openplan", "hr": "classic_corporate", "marketing": "classic_marketing",
+      "service": "classic_service", "server": "classic_server", "board": "classic_board", "cloud": "classic_cloud",
       "upper": "upper", "roof": "ascent", "strato": "strato",
       "orbit": "orbit", "deep": "deep", "conclave": "conclave"
     },

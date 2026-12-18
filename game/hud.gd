@@ -22,7 +22,11 @@ const TICKER_FLOOR := 2.6
 const TICKER_CARD := 1.8
 const TICKER_LINES := 2
 const TICKER_TOAST := 2.2
-const TICKER_WRAP := 380.0
+## v0.15d (preview jokes-1, J4): a ticker line runs no wider than the room left of the petty-cash
+## slip (SLIP_X), so the ticker never slides under it; the ticker stands centred when it fits and
+## moves left when it does not.
+const SLIP_X := 361.0
+const TICKER_WRAP := 340.0
 const TICKER_FADE := 0.35
 ## VT323 one step down: the invoice amount, so the slip fits the band.
 const SMALL_FONT_UI := 16
@@ -644,17 +648,18 @@ func _draw() -> void:
 	if menu_page >= 0:
 		_menu()
 		return
+	_bubble_queue.clear()
 	if sim.floor_mode:
 		_floor_ui()
 	# Toast and hint sit on a dark plate so they read on any floor.
 	if waiting:
+		_flush_bubbles()
 		_intro()
 		return
 	if _shift_over:
+		_flush_bubbles()
 		_shift_card()
 		return
-	if _hr_time > 0.0 and not _hr_setup.is_empty():
-		_hr_card()
 	if _toast_time > 0.0 and not _toast_text.is_empty():
 		# v0.14 (Mark: "blocks view, sticks too long"): a toast (an item, the intercom, a
 		# certificate) is the same small ticker under the HUD band, never in the middle of the room.
@@ -666,6 +671,12 @@ func _draw() -> void:
 		for pass_ in 2:
 			for k in lines.size():
 				_plated(_small, SMALL_SIZE, lines[k], 260.0 - (lines.size() - 1 - k) * 8.0, pass_ == 0, pass_ == 1)
+	# v0.15d (Mark, 18 Dec 2026: "the top banner blocks talk balloons. I think it should be the
+	# reverse"): the speech bubbles are the top layer of the room, over the floor banner, the
+	# ticker and the panels; only a card (the HR card, the intro, the shift's end) covers them.
+	_flush_bubbles()
+	if _hr_time > 0.0 and not _hr_setup.is_empty():
+		_hr_card()
 	if show_debug:
 		_say(_small, SMALL_SIZE, _seed_text, Vector2(16, 40), _c("fluorescent"))
 		_say(_small, SMALL_SIZE, tr("UI_DEBUG") % [sim.proj.count, sim.proj.merges, sim.proj.flat_conversions, tick_ms, Engine.get_frames_per_second()],
@@ -681,20 +692,20 @@ func _floor_ui() -> void:
 			var key := "STATUS_ONBOARDING" if sim.active_item == null or "card" in sim.active_item.tags else "STATUS_STRIKE"
 			if sim.active_item != null and sim.active_item.active.has("bubble"):
 				key = str(sim.active_item.active["bubble"])
-			_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -44), tr(key), true)
+			_queue_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -44), tr(key), true)
 	for t in _taunts:
 		for e in sim.enemies.count:
 			if sim.enemies.alive[e] != 0 and sim.enemies.type[e] == t[0]:
-				_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -52), t[1])
+				_queue_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -52), t[1])
 				break
 	for b in _barks:
 		var e := sim.enemies.slot_of(b[0])
 		if e >= 0:
 			# v0.10: a chant is already the deep's own words: never drifted or swapped for a cry.
 			var said := tr(b[1]) if str(b[1]).begins_with("ELDRITCH_CHANT_") else speak(tr(b[1]), int(b[0]))
-			_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -36), said)
+			_queue_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -36), said)
 	for b in _free_bubbles:
-		_bubble(b[0], b[1])
+		_queue_bubble(b[0], b[1])
 	if objects != null:
 		var prompt := ""
 		var use = sim.interactable_near()
@@ -715,7 +726,7 @@ func _floor_ui() -> void:
 		elif cooler_near and _say_time <= 0.0:
 			prompt = tr("UI_USE_COOLER")
 		if not prompt.is_empty():
-			_bubble(GameView.to_screen(sim.player_pos) + Vector2(0, -34), prompt, true)
+			_queue_bubble(GameView.to_screen(sim.player_pos) + Vector2(0, -34), prompt, true)
 		var ped = objects.pedestal_near()
 		if ped != null and ped.item != null:
 			_panel(tr(ped.item.name), tr(ped.item.flavor), 214.0)
@@ -785,7 +796,9 @@ func _ticker(title: String, lines: PackedStringArray, left: float, title_colour 
 	if _small == null:
 		return
 	var a := clampf(left / TICKER_FADE, 0.0, 1.0)
-	var rows := PackedStringArray([title])
+	# The title wraps too (a long band name in Dutch), so no row is wider than TICKER_WRAP.
+	var rows := _wrap_words(_small, SMALL_SIZE, title, TICKER_WRAP)
+	var title_rows := rows.size()
 	rows.append_array(lines)
 	var w := 0.0
 	for r in rows:
@@ -797,12 +810,22 @@ func _ticker(title: String, lines: PackedStringArray, left: float, title_colour 
 		if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
 			bars += 1
 	var top := BAND + 2.0 + (mini(bars, 3) * 14.0 + 8.0 if bars > 0 else 0.0)
-	var box := Rect2(floorf((GameView.SIZE.x - w) / 2.0) - 4.0, top, ceilf(w) + 8.0, h)
+	var box := ticker_box(w, top, h)
 	draw_rect(box, Color(_c("ink"), 0.72 * a))
+	var mid := box.position.x + box.size.x / 2.0
 	for k in rows.size():
 		var tw := _small.get_string_size(rows[k], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x
-		var col := Color(_c(title_colour) if k == 0 else _c("paper"), a)
-		_say(_small, SMALL_SIZE, rows[k], Vector2(floorf((GameView.SIZE.x - tw) / 2.0), top + 8.0 + k * BANNER_LINE), col)
+		var col := Color(_c(title_colour) if k < title_rows else _c("paper"), a)
+		_say(_small, SMALL_SIZE, rows[k], Vector2(floorf(mid - tw / 2.0), top + 8.0 + k * BANNER_LINE), col)
+
+
+## The ticker's plate for text `w` px wide: centred on the screen, or as far right as it can stand
+## without touching the petty-cash slip (SLIP_X).
+static func ticker_box(w: float, top: float, h: float) -> Rect2:
+	var bw := minf(ceilf(w) + 8.0, SLIP_X - 5.0)
+	var x := floorf((GameView.SIZE.x - w) / 2.0) - 4.0
+	x = maxf(2.0, minf(x, SLIP_X - 3.0 - bw))
+	return Rect2(x, top, bw, h)
 
 
 ## v0.5 (Mark: "Speech van de enemies moet naarmate ze veranderen in Eldritch wezen verzinken in
@@ -839,6 +862,21 @@ func drift(line: String, share: int, salt: int) -> String:
 		if hi % 100 < share:
 			words[i] = tr("ELDRITCH_SYL_%d" % ((hi / 100) % syl))
 	return " ".join(words)
+
+
+## v0.15d: the bubbles of this frame, drawn last (_flush_bubbles) so nothing in the room's HUD
+## covers them: [tip, text, prompt].
+var _bubble_queue: Array = []
+
+
+func _queue_bubble(tip: Vector2, text: String, prompt := false) -> void:
+	_bubble_queue.append([tip, text, prompt])
+
+
+func _flush_bubbles() -> void:
+	for b in _bubble_queue:
+		_bubble(b[0], b[1], b[2])
+	_bubble_queue.clear()
 
 
 ## A speech bubble with its tail at `tip` (game pixels), clamped to the screen.
@@ -1325,7 +1363,7 @@ func _shield(at: Vector2, up: bool) -> void:
 ## The cloud invoice: a paper slip in the band's right end with a torn bottom edge, the label
 ## and the amount in fixed-width digit cells (tabular, so digits do not jump).
 func _invoice() -> void:
-	var x := 361.0
+	var x := SLIP_X
 	var w := 115.0
 	var h := _slip_height()
 	draw_rect(Rect2(x - 1, 0, w + 2, h + 1), _c("ink"))

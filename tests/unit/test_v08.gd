@@ -165,12 +165,12 @@ func test_music_picks_the_loop() -> void:
 	var m := MusicPlayer.new()
 	Engine.get_main_loop().root.add_child(m)
 	m.setup(pack)
-	eq(m.tracks.size(), 18, "eighteen loops load (v0.9: one per floor, boss, final, canteen, item room)")
+	eq(m.tracks.size(), 20, "twenty loops load (v0.9: one per floor, boss, final, canteen, item room; v0.15e: and the alt and beyond-8 tracks, ready to wire)")
 	check(m.stinger != null, "the stinger loads")
 	for t in m.tracks.values():
 		check((t as AudioStreamOggVorbis).loop, "a loop loops")
 	var s: CoreSim = load("res://tests/unit/test_floor.gd").floor_sim("MUSIC001")
-	eq(m.track_for(s), "helpdesk", "floor 1: the helpdesk loop")
+	eq(m.track_for(s), "classic_helpdesk", "floor 1: the helpdesk loop")
 	for r in s.floor.rooms:
 		if r.kind == "boss":
 			s.enter_room(r.id, -1)
