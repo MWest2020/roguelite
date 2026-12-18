@@ -28,7 +28,9 @@ func test_shot_tells_are_the_render_without_clicks() -> void:
 			continue
 		shots += 1
 		var path := PACK + "audio/sfx/" + str(name)
-		eq(FileAccess.get_sha256(path), str(files[name].get("sha256", "")), "%s is the rendered file" % name)
+		var want := str(files[name].get("sha256", ""))
+		check(FileAccess.file_exists(path) and not want.is_empty(), "%s exists and has its hash" % name)
+		eq(FileAccess.get_sha256(path), want, "%s is the rendered file" % name)
 		check(str(files[name].get("style", "")).ends_with("shot shape on top"), "%s is a move tell" % name)
 	check(shots >= 20, "every type that aims a shot has its shot tell (%d)" % shots)
 

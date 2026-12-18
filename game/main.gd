@@ -232,7 +232,7 @@ func _ready() -> void:
 	_started = config.get("bot", false)
 	_seed = config.get("seed", RngStreams.code_from_entropy(Time.get_ticks_usec()))
 	_new_run(_seed)
-	if config.has("screenshot") or config.get("audio", false):
+	if config.has("screenshot") or _preview_audio():
 		_hud.hide_hint()
 		if config.get("show_card", "") == "hr" and pack.count_keys("HRCARD_SETUP_") > 0:
 			_hud.hr_card(tr("HRCARD_SETUP_0"), tr("HRCARD_PUNCH_0"))
@@ -1013,7 +1013,7 @@ func _build_nodes() -> void:
 		_music.setup(pack)
 		_sfx.setup(pack)
 		_load_music_settings()
-	elif config.get("audio", false) and DisplayServer.get_name() != "headless":
+	elif config.get("bot", false) and config.get("audio", false) and DisplayServer.get_name() != "headless":
 		# v0.15c --audio (preview clips, docs/how-to/polish-previews.md): the bot's run with the
 		# music and the sound effects at their defaults; the player's settings are never read or
 		# written. Both start live at once (nobody clicks in a capture).
@@ -1180,7 +1180,7 @@ func _physics_process(_delta: float) -> void:
 			_hud.menu_page += 1
 		else:
 			set_menu_open(false)
-	if _music != null and not _music.live and config.get("audio", false):
+	if _music != null and not _music.live and _preview_audio():
 		_music.start(sim)
 	if _music != null and _music.live:
 		_music.follow(sim, _delta)
@@ -1704,7 +1704,7 @@ var _bark_boss := false
 
 func _char_barks() -> void:
 	# The bot's runs stay quiet, except a preview clip (--audio): there the lines are the point.
-	if (config.get("bot", false) and not config.get("audio", false)) or not _started or sim.player_dead:
+	if (config.get("bot", false) and not _preview_audio()) or not _started or sim.player_dead:
 		_bark_hp = sim.player_hp
 		return
 	_bark_wait = maxf(_bark_wait - CoreSim.DT, 0.0)
@@ -1726,6 +1726,11 @@ func _char_barks() -> void:
 	_bark_hp = sim.player_hp
 	if not line.is_empty():
 		_hud.free_bubble(GameView.to_screen(sim.player_pos) + Vector2(0, -40), line)
+
+
+## v0.15c --audio with --bot, on a real display: a preview clip (tools/preview/capture.sh).
+func _preview_audio() -> bool:
+	return config.get("bot", false) and config.get("audio", false) and DisplayServer.get_name() != "headless"
 
 
 func _line(prefix: String) -> String:

@@ -18,18 +18,30 @@ topic=
 if [[ ${1:-} == --preview=* ]]; then
   topic=${1#--preview=}
   shift
-  [[ $topic =~ ^[a-z0-9][a-z0-9-]{0,30}$ ]] || { echo "a preview topic is lowercase letters, digits and dashes" >&2; exit 1; }
+  [[ $topic =~ ^[a-z0-9]([a-z0-9-]{0,29}[a-z0-9])?$ ]] \
+    || { echo "a preview topic is lowercase letters, digits and inner dashes" >&2; exit 1; }
 fi
+# Anything else that looks like a flag, or a second argument, is a mistake (agy's review of #92:
+# "<run-id> --preview=x" must never fall through to the main site).
+[ $# -le 1 ] && [[ ${1:-} != -* ]] || { echo "usage: $0 [--preview=<topic>] [run-id]" >&2; exit 1; }
+[ -z "${1:-}" ] || [[ $1 =~ ^[0-9]+$ ]] || { echo "a run id is a number" >&2; exit 1; }
 if [ -n "$topic" ]; then
-  run=${1:-$(gh run list -R "$repo" --workflow export.yml --status success --limit 30 --json databaseId,event,headBranch \
-    -q "[.[] | select(.event == \"workflow_dispatch\" and .headBranch == \"preview/$topic\")][0].databaseId // empty")}
+  want="select(.event == \"workflow_dispatch\" and .headBranch == \"preview/$topic\")"
   pages_branch=preview-$topic
   host=$pages_branch.$project.pages.dev
 else
-  run=${1:-$(gh run list -R "$repo" --workflow export.yml --status success --limit 30 --json databaseId,event,headBranch \
-    -q '[.[] | select((.event == "push" and (.headBranch | startswith("playtest-"))) or (.event == "workflow_dispatch" and .headBranch == "main"))][0].databaseId // empty')}
+  want='select((.event == "push" and (.headBranch | startswith("playtest-"))) or (.event == "workflow_dispatch" and .headBranch == "main"))'
   pages_branch=main
   host=$project.pages.dev
+fi
+if [ -n "${1:-}" ]; then
+  # An explicit run must be one this target takes, too (a preview run never reaches main).
+  run=$(gh run view "$1" -R "$repo" --json databaseId,event,headBranch,conclusion \
+    -q "select(.conclusion == \"success\") | $want | .databaseId")
+  [ -n "$run" ] || { echo "run $1 is not a successful export run for $host" >&2; exit 1; }
+else
+  run=$(gh run list -R "$repo" --workflow export.yml --status success --limit 30 --json databaseId,event,headBranch \
+    -q "[.[] | $want][0].databaseId // empty")
 fi
 [ -n "$run" ] || { echo "no successful export run" >&2; exit 1; }
 tmp=$(mktemp -d)

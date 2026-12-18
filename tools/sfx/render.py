@@ -638,8 +638,8 @@ def move_shape(kind, base, f0, boss, rng):
         air = svf(air, glide(350, 1100, dd, 0.8), 1.2, "lp") * np.sin(np.pi * tt(dd) / dd) ** 2 * 1.6
         pf_d = 0.07
         pff = sine(glide(240, 150, pf_d, 0.8), pf_d) * np.sin(np.pi * tt(pf_d) / pf_d) * 0.5
-        return seq([(0.0, base, 1.0), (d0 * 0.75, air, 1.0), (d0 * 0.75 + dd - 0.02, pff, 1.0)],
-                   d0 * 0.75 + dd + pf_d)
+        at = max(d0 * 0.75, d0 - dd)
+        return seq([(0.0, base, 1.0), (at, air, 1.0), (at + dd - 0.02, pff, 1.0)], at + dd + pf_d)
     if kind == "ring":
         trem = 0.65 + 0.35 * np.sin(2 * np.pi * 17 * tt(d0))
         sw_d = 0.18
@@ -1033,7 +1033,9 @@ def check_all(names_kinds):
             # (or under SHOT_HF_FLOOR_DB, for a voice with next to no high band of its own);
             # v0.12-v0.15b's two cocking clicks were 6-40 dB over it.
             plain = OUT_DIR / f"{name[:-len('-tell-shot')]}-tell.ogg"
-            if plain.exists():
+            if not plain.exists():
+                problems.append(f"no plain tell {plain.name} to compare the shot tell with")
+            else:
                 hf = hf_level_db(x)
                 over = hf - hf_level_db(sf.read(io.BytesIO(plain.read_bytes()), dtype="float64")[0])
                 if over > SHOT_HF_MARGIN_DB and hf > SHOT_HF_FLOOR_DB:
