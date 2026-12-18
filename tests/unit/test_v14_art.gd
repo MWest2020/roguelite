@@ -63,7 +63,11 @@ func test_wearable_items_show_on_the_character() -> void:
 			continue
 		check(wear.has(str(w)), "%s: wear key %s is in theme.json" % [it.id, w])
 		var t := pack.texture(str(wear.get(str(w), "")))
-		check(t != null and t.get_width() == sp.get_width() and t.get_height() >= sp.get_height(), "%s: the %s strip fits the player's frame" % [it.id, w])
+		# v0.15f: the mutations' strips are wider (their frame grew round the figure, theme.json
+		# wear_behind); every strip still splits into the player's frames.
+		var grown: bool = (pack.meta.get("wear_behind", []) as Array).has(str(w))
+		check(t != null and (t.get_width() == sp.get_width() or (grown and t.get_width() % 4 == 0 and t.get_width() > sp.get_width())) \
+			and t.get_height() >= sp.get_height(), "%s: the %s strip fits the player's frame" % [it.id, w])
 	# The hat really sits on the head, in every frame: opaque pixels above the player's top row.
 	var hat_tex := pack.texture(str(wear.get("hat", "")))
 	check(hat_tex != null, "the hat strip exists")

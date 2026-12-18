@@ -102,7 +102,7 @@ func test_terminal_skins_and_vending_at_the_new_scale() -> void:
 func test_eyes_blink_now_and_then_and_go_wide_at_an_explosion() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	var table: Dictionary = pack.meta.get("blink", {})
-	for rel in ["wear/m-shadow.png", "wear/m-tentacle.png", "props/icon-schaduw.png", "props/icon-tentakel.png"]:
+	for rel in ["wear/m-shadow.png", "wear/m-tentacle.png", "wear/m-eye3.png", "wear/m-eyes.png", "props/icon-schaduw.png", "props/icon-tentakel.png"]:
 		check(table.has(rel), "%s has eye looks" % rel)
 		var base := pack.texture(rel)
 		for look in ["blink", "wide"]:
@@ -137,7 +137,9 @@ func test_player_at_the_colleagues_size_with_wearables_on_its_frame() -> void:
 			continue
 		var w := pack.texture(str(pack.meta["wear"][key]))
 		# v0.14: a strip may have rows on top (a hat, rising hair); main.gd draws it bottom-centred.
-		check(w != null and w.get_width() == sp.get_width() and w.get_height() >= sp.get_height(), "wearable %s is drawn on the player's frame" % key)
+		# v0.15f: the mutations (wear_behind) grew a wider frame round the figure.
+		var grown: bool = (pack.meta.get("wear_behind", []) as Array).has(key)
+		check(w != null and (w.get_width() == sp.get_width() or (grown and w.get_width() % frames == 0)) and w.get_height() >= sp.get_height(), "wearable %s is drawn on the player's frame" % key)
 	for c in pack.meta.get("characters", {}).get("list", []):
 		var t := pack.texture(str(c.get("sprite", "")))
 		check(t != null and absi(t.get_height() - sp.get_height()) <= 4, "character %s at the same height" % c.get("id"))

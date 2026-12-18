@@ -1,4 +1,5 @@
 # Provenance of the v0.10 mutation wearables and item icons (AGENTS.md: every asset records its provenance).
+# SUPERSEDED in v0.15f by art/mutations-v15/build.py (the wear strips); the icons stay from here.
 # Drawn by code: art/mutations-v10/build.py, pixel by pixel, no image model, no reference images. Written by a Claude
 # sub-agent of the coding session on 2026-12-14 (Mark, v0.10: "Some pickups need to (drastically) alter the
 # character. mutations, eldritch characteristics"). Theme palette plus the AI colours (void #6B3FD8 / #3A2466,

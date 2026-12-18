@@ -13,6 +13,7 @@ extends Node2D
 ## --hold-fire (v0.11, with --screenshot: the bot never shoots, so the colleagues' tells show).
 ## --hints (v0.12: the drawn attack hints of the accessibility option, for this run).
 ## --senior=T (v0.14, screenshots: the Super Senior bar full, the next transformation tier T).
+## --stand (v0.15f, with --bot: the player stands still at the start, for stills of the forms).
 ## --transform (v0.15b, with --senior=T: transformed at tier T from the first tick, for good; the
 ## bot stands still and holds fire, for a still of the character's form).
 ## --audio (v0.15c, with --bot: the music and sound effects play at their defaults, for the preview
@@ -835,9 +836,29 @@ func _apply_character_look() -> void:
 ## character's strip (the overlays are drawn on speler's frame; the other characters' strips are
 ## a few pixels wider).
 func _align_wear() -> void:
+	# v0.15f: a strip may reach below the feet (theme.json `wear_below`: rows under the feet, the
+	# mutations' floor parts: the second shadow, the tentacle).
+	var below: Dictionary = pack.meta.get("wear_below", {}) if pack != null else {}
 	for w in _wear_sprites:
 		if w.texture != null:
-			w.offset = Vector2(-w.texture.get_width() / w.hframes / 2.0, -w.texture.get_height()).floor()
+			var under := float(below.get(str(w.get_meta("wear", "")), 0))
+			w.offset = Vector2(-w.texture.get_width() / w.hframes / 2.0, -w.texture.get_height() + under).floor()
+			w.set_meta("x0", w.offset.x)
+			w.set_meta("y0", w.offset.y)
+			_place_wear(w)
+
+
+## v0.15f: a wearable's offset from its resting place (x0, y0; _align_wear) for this frame: lifted
+## while another wearable is worn (wear_lift, the halo over the third eye: `lift` meta, set by
+## _update_wear), and, when mirrored, nudged by the difference in frame-width parity so a strip
+## wider than the player (the mutations) mirrors round the same axis as the player (agy's review).
+func _place_wear(w: Sprite2D) -> void:
+	if not w.has_meta("x0") or _player == null or _player.texture == null:
+		return
+	var pw := _player.texture.get_width() / _player.hframes
+	var ww := w.texture.get_width() / w.hframes
+	w.offset.x = float(w.get_meta("x0")) + (float((ww & 1) - (pw & 1)) if w.flip_h else 0.0)
+	w.offset.y = float(w.get_meta("y0")) - float(w.get_meta("lift", 0.0))
 
 
 ## Builds every skin's rotation atlas up front (GDScript rotation takes 50-100 ms per skin, a
@@ -989,6 +1010,11 @@ func _build_nodes() -> void:
 		w.visible = false
 		w.set_meta("wear", key)
 		w.set_meta("rel", str(pack.meta["wear"][key]))
+		# v0.15f (Mark, 18 Dec 2026, preview forms-1: "Mutations need to be more clear ...
+		# everything cramped together is not an option"): the mutations grow behind the body
+		# (theme.json `wear_behind`), so no face, hair, beard, glasses or Super Senior form is
+		# ever covered; only what reaches out past the figure shows.
+		w.show_behind_parent = (pack.meta.get("wear_behind", []) as Array).has(key)
 		_player.add_child(w)
 		_wear_sprites.append(w)
 	_align_wear()
@@ -1201,8 +1227,9 @@ func _physics_process(_delta: float) -> void:
 		# long enough to show their tells.
 		if config.get("hold_fire", false):
 			aim = -1
-		# v0.15b --transform (screenshots of the forms): the player stands still.
-		if config.get("transform", false):
+		# v0.15b --transform (screenshots of the forms): the player stands still; v0.15f --stand
+		# does the same without a transformation (the forms-2 preview's stills of the mutations).
+		if config.get("transform", false) or config.get("stand", false):
 			move = Vector2.ZERO
 			aim = -1
 	else:
@@ -2574,8 +2601,13 @@ func _update_wear() -> void:
 			_wear_wide_until = -1
 		_wear_wide_until = Blink.startle(sim.ev_explosions, sim.player_pos, sim.tick, _wear_wide_until)
 	var blinks: Dictionary = pack.meta.get("blink", {})
+	# v0.15f: a wearable that makes way for another (theme.json wear_lift: key -> [other, rows]):
+	# the halo rises over the third eye when both are worn.
+	var lifts: Dictionary = pack.meta.get("wear_lift", {})
 	for w in _wear_sprites:
 		w.visible = worn.has(w.get_meta("wear"))
+		var lift: Array = lifts.get(str(w.get_meta("wear")), [])
+		w.set_meta("lift", float(lift[1]) if w.visible and lift.size() == 2 and worn.has(str(lift[0])) else 0.0)
 		if w.visible:
 			var rel := str(w.get_meta("rel", ""))
 			if blinks.has(rel) and sim != null:
@@ -2586,6 +2618,7 @@ func _update_wear() -> void:
 					w.texture = tex
 			w.frame = _player.frame
 			w.flip_h = _player.flip_h
+		_place_wear(w)
 	_wear_key = keys
 
 
@@ -2673,6 +2706,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["locale"] = a.substr(9)
 		elif a.begins_with("--character="):
 			c["character"] = int(a.substr(12))
+		elif a == "--stand":
+			c["stand"] = true
 		elif a == "--show-options":
 			c["show_options"] = true
 		elif a == "--show-intro" or a.begins_with("--show-intro="):

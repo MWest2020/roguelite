@@ -137,7 +137,11 @@ func test_wearables_exist() -> void:
 			# v0.14: same width (the player's four frames); a strip may have rows on top (a hat, rising
 			# hair): game/main.gd _align_wear draws it bottom-centred on the feet.
 			var sp_size := Vector2i(pack.texture(pack.meta["player"]["sprite"]).get_size())
-			eq(int(tex.get_width()), sp_size.x, "%s lines up with the player strip" % key)
+			# v0.15f: the mutations (wear_behind) grew a wider frame round the figure; still 4 frames.
+			if (pack.meta.get("wear_behind", []) as Array).has(key):
+				check(int(tex.get_width()) % 4 == 0 and int(tex.get_width()) > sp_size.x, "%s: 4 grown frames" % key)
+			else:
+				eq(int(tex.get_width()), sp_size.x, "%s lines up with the player strip" % key)
 			check(int(tex.get_height()) >= sp_size.y, "%s is at least the player's height" % key)
 	var worn := 0
 	for it in pack.items:
