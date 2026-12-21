@@ -311,6 +311,8 @@ func _new_run(seed_code: String) -> void:
 	for f in _freed:
 		f[0].visible = false
 	_freed.clear()
+	_player_hits = -1
+	_player_hurt = 0
 	# v0.15b: the touch SENIOR button never carries over from the last run (agy's review of #89).
 	if _touch != null:
 		_touch.power_ready = false
@@ -2702,8 +2704,9 @@ func _render(stepped := true) -> void:
 	if stepped:
 		if _player_hits >= 0 and sim.hits_taken > _player_hits:
 			_player_hurt = HIT_TICKS
+		else:
+			_player_hurt = maxi(_player_hurt - 1, 0)
 		_player_hits = sim.hits_taken
-		_player_hurt = maxi(_player_hurt - 1, 0)
 	var flinch := float(_player_hurt) / HIT_TICKS
 	_player.scale = Vector2(1.0 + 0.14 * flinch, 1.0 - 0.16 * flinch)
 	if stepped:
