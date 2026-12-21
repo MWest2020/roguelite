@@ -116,7 +116,8 @@ func test_the_strip_stands_over_the_shoulder_behind_the_wings() -> void:
 			if img.get_pixel(x, y).a > 0.0:
 				top = mini(top, y)
 				lowest = maxi(lowest, y)
-	check(feet_row - top >= 55, "its top stands well over the shoulder, beside the head (%d px over the feet)" % (feet_row - top))
+	# v0.15q: the chibi figure's head ends 39 px over the feet (the old figure's 53).
+	check(feet_row - top >= 42, "its top stands well over the shoulder, beside the head (%d px over the feet)" % (feet_row - top))
 	check(feet_row - lowest >= 14, "nothing of it lies on the floor (lowest %d px over the feet)" % (feet_row - lowest))
 	var keys := (pack.meta["wear"] as Dictionary).keys()
 	check(keys.find("m_tentacle") < keys.find("m_wings") and keys.find("m_tentacle") < keys.find("m_gills"), "stacked behind the wings and the gills")

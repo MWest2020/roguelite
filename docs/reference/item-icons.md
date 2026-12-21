@@ -73,13 +73,33 @@ front views next to 3/4 views. Those go to Mark in the judge list rather than an
 
 ## Characters
 
-The four playable characters were already in this direction (1 px ink outline, big heads, a floor
-shadow). `art/crisp-v15n/build.py` is a small, shape-neutral clean-up of the walk strips: single-pixel
-specks inside an area take the area's colour (the model-sheet reduction left grain in hair, shirts
-and trousers; eyes, mouth and highlights are kept), loose 1-4 pixel bits go, and every edge pixel is
-ink. No frame, pose or size changes, so the worn pieces, the Super Senior strips and the hitbox stay
-aligned; the Super Senior strips keep their designed sparks. Sheet:
-`docs/images/v0.15n/characters-before-after.png`.
+v0.15n cleaned the old walk strips (`art/crisp-v15n`). Mark's answer (21 Dec 2026): "Items heel nice
+en herkenbaar. Characters... not so much. Ik denk hoofden vooral iets groter. Lichaam mag kleiner.
+Dezelfde duidelijkheid/simpliciteit zoeken we." So v0.15q redraws the four in these icon rules at
+character size (`art/chibi-v15q`, concepts only):
 
-A deeper character pass (bigger heads, a redraw at game size) would be a design change of its own;
-it is a question in the judge list, not part of this change.
+| Rule | Value |
+|---|---|
+| Frame | 40x61 per frame, the feet on row 56 (outline 57) as before, so the game's alignment holds |
+| Proportion | head 26 px wide and 24 rows, about 60 % of the figure; torso 16 wide and 10 rows; legs 6 rows |
+| Parts | legs, torso, arms, head, back to front, each with its own 1 px ink outline (8-neighbour): the head reads as one shape over the body |
+| Light | the icons' rule: a colour area's top edge light, its bottom and right edges dark |
+| Faces | eyes 3x4 ink with a white catch-light top left, looking a little to the right (the sprite flips); brows in the hair's dark tone |
+| Colour | one ramp per material (3 tones), the orange lanyard as the one gameplay colour on the figure |
+| Idle | `<strip>-idle.png`, 8 frames: the breath (head and torso a row up) and the same with the eyes shut; game/main.gd shows it when the character stands still |
+
+`figures.py` holds the maps, `build.py` the walk and idle strips and the sheet
+`docs/images/v0.15q/characters-before-after.png`, `senior.py` the five Super Senior forms on the
+new figure (the v0.15b effects re-anchored, the form colours as ramp overrides), `wear.py` the 14
+worn pieces redrawn and the zone mutations moved with their zone (the tentacle's `root` and `rest`
+in theme.json moved with it). Run them in that order:
+
+```sh
+uv run --quiet --with numpy --with pillow python art/chibi-v15q/build.py
+uv run --quiet --with numpy --with pillow python art/chibi-v15q/senior.py
+uv run --quiet --with numpy --with pillow python art/chibi-v15q/wear.py
+```
+
+The older character scripts (`art/characters-v15/build.py` for Vera's strip, `mike.py`,
+`art/crisp-v15n`) are superseded for the walk strips; running one again overwrites a v0.15q strip.
+The colleagues (enemies) still have the old proportions: a separate pass after Mark's word on these.
