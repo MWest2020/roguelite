@@ -23,7 +23,7 @@ func test_repeats_vary_in_pitch_a_little() -> void:
 	for n in 64:
 		var p := SfxPlayer.pitch_for(n)
 		check(absf(p - 1.0) <= SfxPlayer.PITCH_SPREAD + 0.0001, "start %d stays within the spread (%.3f)" % [n, p])
-		check(not is_equal_approx(p, last), "start %d is not at the pitch of the one before" % n)
+		check(absf(p - last) >= 0.6 * SfxPlayer.PITCH_SPREAD or n == 0, "start %d is well away from the pitch of the one before" % n)
 		seen[snappedf(p, 0.005)] = true
 		last = p
 	check(seen.size() >= 12, "the pitches spread over the range (%d steps)" % seen.size())
@@ -44,6 +44,12 @@ func test_a_hit_waits_longer_and_counts_game_time() -> void:
 	check(fx.play("de_klant-hit", "hit"), "free again once the game time of the gap has passed")
 	var a: Array = fx._players.filter(func(p: AudioStreamPlayer) -> bool: return p.playing)
 	check(a.size() >= 1, "it plays on a voice")
+	# The pitch reaches the voices: two starts, two different pitches.
+	var pitches := {}
+	for p in a:
+		pitches[snappedf(p.pitch_scale, 0.001)] = true
+	check(pitches.size() >= 2 or a.size() < 2, "the voices play at different pitches (%s)" % str(pitches.keys()))
+	check(fx._starts >= 2, "every start takes the next pitch")
 	fx.stop()
 	fx.queue_free()
 
@@ -53,7 +59,10 @@ func test_the_frequent_sounds_were_rendered_soft() -> void:
 	check(prov is Dictionary, "provenance.json reads")
 	if not prov is Dictionary:
 		return
-	eq(str(prov.get("version", "")), "v0.15h", "the sound effects were rendered with v0.15h's soft frequent sounds")
+	var v := str(prov.get("version", ""))
+	check(v.begins_with("v0.") and v.substr(3).to_float() >= 15.0 and v != "v0.15c", "rendered since v0.15h (%s)" % v)
+	for f in ["block.ogg", "player-hurt.ogg", "lash.ogg", "de_klant-death.ogg", "de_klant-tell-shot.ogg"]:
+		check((prov.get("files", {}) as Dictionary).has(f), "%s is rendered" % f)
 	var hits := 0
 	for f in (prov.get("files", {}) as Dictionary):
 		if str(f).ends_with("-hit.ogg"):

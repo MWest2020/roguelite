@@ -50,8 +50,9 @@ SOFTEN_HZ = 4200.0
 # that come most often in a fight (a bot run with --audio: the hits, the player's hurt, the shield
 # block, the aimed shot's tell, the frees, the tentacle's lash) lose their high edge: a stronger
 # low-pass per kind (FREQUENT_SOFTEN_HZ, on top of soften()), no bright tick on a hit, a hit's pitch
-# folded down under HIT_MAX_HZ, a slower attack, and 1.5-3 dB less level. The rare sounds (the plain
-# tells, the powers) keep v0.13's colour. --check guards it (FREQUENT, harsh_db()).
+# folded down under HIT_MAX_HZ, a slower attack, and 1-3 dB less level (not the shot tells). The rare
+# sounds (the plain tells, the powers) keep v0.13's colour. --check guards it (frequent_key(),
+# harsh_db(), high_share_pct()).
 FREQUENT_SOFTEN_HZ = {"hit": 1700.0, "death": 2000.0, "block": 1700.0, "hurt": 1700.0, "lash": 2200.0, "shot": 2000.0}
 HIT_MAX_HZ = 520.0
 TOTAL_LIMIT = 2_200_000
@@ -854,7 +855,8 @@ def death_for(eid, rng):
     place(y, held, 0.0, 1.0)
     # static that fades out
     sd = d * 0.7
-    stat = onepole_lp(hp(noise(rng, sd), 600), 2400) * (rng.uniform(0, 1, n_of(sd)) > 0.5) * exp_env(sd, sd * 0.35, 0.01)
+    # gated first, then band-limited (agy's review of #98: a gate after the filter spread it out again)
+    stat = onepole_lp(hp(noise(rng, sd) * (rng.uniform(0, 1, n_of(sd)) > 0.5), 600), 2400) * exp_env(sd, sd * 0.35, 0.01)
     place(y, stat, 0.03, 0.35)
     # relief: a soft falling tone (a fifth down)
     rf = f0 if f0 > 200 else f0 * 6
@@ -918,7 +920,7 @@ def level(x, kind, name=""):
         # A voice that is bright by nature (a flash whine, a till's ring) gets the same low-pass
         # again until it sits under the check's bright limit, with a margin (at most three times).
         for _ in range(3):
-            if high_share_pct(x) <= 0.75 * HIGH_SHARE_MAX_PCT:
+            if high_share_pct(x) <= 0.75 * HIGH_SHARE_MAX_PCT and harsh_db(x) <= HARSH_MAX_DB - 1.5:
                 break
             x = onepole_lp(onepole_lp(x, FREQUENT_SOFTEN_HZ[fk]), FREQUENT_SOFTEN_HZ[fk])
     x = hp(x, 40)

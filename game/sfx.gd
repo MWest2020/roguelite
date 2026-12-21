@@ -35,7 +35,7 @@ const PITCH_SPREAD := 0.04
 var _starts := 0
 ## v0.15h: the gaps count in game time (CoreSim.DT per tick, follow()), not the wall clock: the same
 ## in a live game and in a preview clip that renders slower than real time.
-var _now_ms := 0
+var _now_ms := 0.0
 ## The level differences are rendered into the files (tools/sfx/README.md): tells loudest, hits
 ## about 10 dB under them.
 ## v0.13: hits and blocks a further 3 dB under in the mix (they come in crowds).
@@ -129,7 +129,7 @@ func play(key: String, kind: String) -> bool:
 		return false
 	if _this_tick >= MAX_PER_TICK:
 		return false
-	var now := _now_ms
+	var now := int(_now_ms)
 	if now - int(_last.get(key, -100000)) < int(MIN_GAP_MS.get(kind, 80)):
 		return false
 	if now - int(_last.get("@" + kind, -100000)) < int(KIND_GAP_MS.get(kind, 0)):
@@ -167,7 +167,7 @@ func follow(sim: CoreSim) -> void:
 	if sim == null:
 		return
 	_this_tick = 0
-	_now_ms += int(round(CoreSim.DT * 1000.0))
+	_now_ms += CoreSim.DT * 1000.0
 	# The player's hurt and the tells first: they carry information.
 	if _hits_taken >= 0 and sim.hits_taken > _hits_taken:
 		play("player-hurt", "hurt")
@@ -195,10 +195,11 @@ func follow(sim: CoreSim) -> void:
 		play("block", "block")
 
 
-## v0.15h: the pitch of the n-th start: spread evenly over +-PITCH_SPREAD (the golden angle), so
-## no two starts in a row share a pitch and none drifts far.
+## v0.15h: the pitch of the n-th start: the golden-ratio sequence over +-PITCH_SPREAD, so the
+## pitches spread evenly and two starts in a row are always at least a third of the range apart
+## (agy's review of #98: a sine of the golden angle let neighbours coincide).
 static func pitch_for(n: int) -> float:
-	return 1.0 + PITCH_SPREAD * sin(float(n) * 2.399963)
+	return 1.0 + PITCH_SPREAD * (2.0 * fposmod(float(n) * 0.6180339887498949 + 0.5, 1.0) - 1.0)
 
 
 func _key(t: int, kind: String) -> String:
