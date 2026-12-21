@@ -1,0 +1,12 @@
+# Provenance (AGENTS.md: every asset records its provenance).
+drawn_by: "hand-written flat colour maps (art/chibi-v15q/figures.py) rendered by code (build.py, senior.py, wear.py), Claude, coding session, 2026-12-21"
+model: none
+reference_images: "Mark's mail of 21 Dec 2026 (two reference sheets, concepts only: a big round head on a small body, a thick ink outline, flat areas, big simple eyes). Nothing traced, cut or copied; nothing in the repository names the reference."
+concept: "Mark, 21 Dec 2026: 'Characters... not so much. Ik denk hoofden vooral iets groter. Lichaam mag kleiner. Dezelfde duidelijkheid/simpliciteit zoeken we.' The four keep their identity (Mike: orange hair, slim headset, teal polo; Jonathan: dark hair, headphones, coffee; Hank: beard, glasses, green hoodie; Vera: plum bob, safety glasses on her head, mustard cardigan) and the orange lanyard (the one gameplay colour on the figure)."
+outputs:
+  - "themes/b_helpdesk/characters/speler.png, speler-snel.png, speler-zwaar.png, speler-vera.png (walk, 4 frames of 40x61)"
+  - "themes/b_helpdesk/characters/speler-idle.png, speler-snel-idle.png, speler-zwaar-idle.png, speler-vera-idle.png (idle, 8 frames)"
+  - "themes/b_helpdesk/characters/senior/<id>-<tier>.png (the five Super Senior forms per character, effects from art/characters-v15/senior.py re-anchored)"
+  - "themes/b_helpdesk/wear/*.png (14 worn pieces redrawn; the zone mutations moved with their zone)"
+  - "docs/images/v0.15q/characters-before-after.png, senior-tiers.png, wear.png"
+approved_by: "nobody yet (Mark judges the preview)"
