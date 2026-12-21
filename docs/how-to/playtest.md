@@ -103,6 +103,15 @@ Mark's answers of 19 Dec 2026 on the previews forms-2 and music-2 (issue #93).
   or two words of its type in a small bubble. And a new run shows its first certificates as one
   toast, about ten seconds in, instead of several.
 
+## New in v0.15p-r (what to try)
+
+- **Rooms** (v0.15p): three colleagues in an ordinary room on floors 1-4, never more than eight
+  anywhere; fewer desks and screens.
+- **Characters** (v0.15q): bigger heads, smaller bodies, in the item icons' clarity; stand still and
+  they breathe and blink. Every Super Senior form, worn piece and mutation on the new figure.
+- **Alive** (v0.15r): colleagues stop walking when they stand, breathe, flinch when hit and switch
+  off like an old screen when freed; go down to a printer, or twice in a row on one seed.
+
 ## New in v0.15c (what to try)
 
 - **No more clicks when colleagues shoot** (Mark, 18 Dec 2026: "The clicking on enemies shooting
