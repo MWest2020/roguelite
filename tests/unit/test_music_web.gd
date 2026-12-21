@@ -68,11 +68,25 @@ func test_music_plays_after_the_first_input() -> void:
 		m.follow(s, 1.0 / 60.0)
 	eq(m.current, "boss", "the boss room switches the loop")
 	check(m._a.playing, "and the new loop plays")
-	# A cleared room muffles: the low-pass on the desktop, the bus volume unchanged.
+	# v0.15g (Mark, 19 Dec 2026: "het volume wisselt soms"): a cleared room muffles by a small dip
+	# (and the top off on the desktop) that glides in, never a jump.
 	var vol := AudioServer.get_bus_volume_db(b)
 	m.set_muffled(true)
+	eq(AudioServer.get_bus_volume_db(b), vol, "the muffle does not jump in at once")
+	var last := vol
+	var steps := 0
+	while m.muffle < 1.0 and steps < 600:
+		m.glide_muffle(1.0 / 60.0)
+		var now := AudioServer.get_bus_volume_db(b)
+		check(last - now < 0.25, "the dip glides (%.2f dB in one frame)" % (last - now))
+		last = now
+		steps += 1
+	check(steps >= 60, "over about a second, not a frame (%d frames)" % steps)
 	check(not AudioServer.is_bus_mute(b), "muffled is not muted")
-	eq(AudioServer.get_bus_volume_db(b), vol, "the desktop muffles with the filter, not the volume")
+	check(vol - AudioServer.get_bus_volume_db(b) <= 3.0 + 0.01, "a small dip, at most 3 dB (%.1f)" % (vol - AudioServer.get_bus_volume_db(b)))
 	m.set_muffled(false)
+	for i in 120:
+		m.glide_muffle(1.0 / 60.0)
+	eq(AudioServer.get_bus_volume_db(b), vol, "and back to the volume when the next fight starts")
 	m.stop()
 	m.queue_free()

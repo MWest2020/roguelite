@@ -27,8 +27,8 @@ import soundfile as sf
 
 SR = 44100
 BARS = 16
-RENDER_DATE = "2026-12-18"  # bump when the music changes
-MUSIC_VERSION = "v0.15e"     # v0.15e: 9 % slower; classic, alt and beyond tracks (Mark's mail of 18 Dec 2026)
+RENDER_DATE = "2026-12-21"  # bump when the music changes
+MUSIC_VERSION = "v0.15g"     # v0.15g: one loudness, a leveller per loop, the beyond set for floors 9-14 (Mark, 19 Dec 2026)
 REPO = Path(__file__).resolve().parents[2]
 OUT_DIR = REPO / "themes" / "b_helpdesk" / "audio" / "music"
 GENERATOR = "tools/music/render.py"
@@ -37,6 +37,19 @@ KB_PER_SECOND = 10.8         # Vorbis budget per second of loop (about 86 kbit/s
 MAX_FILE_KB = 500            # and never more than this per file (v0.15e: the slower loops run up to 53 s)
 MAX_VORBIS_LEVEL = 0.9       # libsndfile's Vorbis encoder can crash (SIGSEGV) at levels near 1.0
 TOTAL_LIMIT = 9_500_000      # all files together (v0.15e: 20 loops and the stinger; v0.9 had 7 MB for 18)
+# v0.15g (Mark, 19 Dec 2026: "Muziek beter, maar het volume wisselt soms"): one loudness for every
+# loop, the boss loops and the calm ones included, measured as a reference meter does (exact
+# K-weighting), and a slow leveller inside each loop (level()). The checks hold every loop to
+# TARGET_LUFS +- LUFS_TOL and its short-term spread (3 s windows, 5th to 95th percentile) to
+# MAX_ST_SPAN.
+TARGET_LUFS = -18.0
+LUFS_TOL = 0.5
+MAX_ST_SPAN = 5.0
+LEVEL_KNEE = 0.5
+LEVEL_RATIO = 4.0
+LEVEL_BOOST = 8.0
+LEVEL_CUT = 6.0
+LEVEL_PASSES = 3
 
 # The run's identity: our own four-note hold-music figure, written for this game.
 # (semitones above the tonic, start in beats, length in beats)
@@ -1183,28 +1196,91 @@ def active_rms(x, frame=2048, floor_db=30):
     return float(np.sqrt(fr[fr > fr.max() * 10 ** (-floor_db / 10)].mean()))
 
 
+def _biquad_mag(f, b, a):
+    """|H(e^jw)| of one biquad at the frequencies f (Hz)."""
+    z = np.exp(-1j * 2 * np.pi * np.asarray(f) / SR)
+    return np.abs((b[0] + b[1] * z + b[2] * z * z) / (a[0] + a[1] * z + a[2] * z * z))
+
+
+def k_weight(f):
+    """v0.15g: the exact BS.1770 K-weighting (its high shelf and high pass, derived for this
+    sample rate) as a magnitude response. v0.15e's shelf was an approximation that put the
+    estimate 0.6 to 1.5 LU above what a reference meter (ffmpeg ebur128) reads, by a different
+    amount per track; that difference was part of "het volume wisselt" (Mark, 19 Dec 2026)."""
+    A = 10 ** (3.999843853973347 / 40)
+    w0 = 2 * np.pi * 1681.974450955533 / SR
+    al = np.sin(w0) / (2 * 0.7071752369554196)
+    c, rA = np.cos(w0), np.sqrt(A)
+    shelf = _biquad_mag(f, (A * ((A + 1) + (A - 1) * c + 2 * rA * al), -2 * A * ((A - 1) + (A + 1) * c),
+                            A * ((A + 1) + (A - 1) * c - 2 * rA * al)),
+                        ((A + 1) - (A - 1) * c + 2 * rA * al, 2 * ((A - 1) - (A + 1) * c), (A + 1) - (A - 1) * c - 2 * rA * al))
+    w0 = 2 * np.pi * 38.13547087602444 / SR
+    al = np.sin(w0) / (2 * 0.5003270373238773)
+    c = np.cos(w0)
+    hp = _biquad_mag(f, ((1 + c) / 2, -(1 + c), (1 + c) / 2), (1 + al, -2 * c, 1 - al))
+    return shelf * hp
+
+
+def _k_power(x):
+    """Per 100 ms hop, the K-weighted power summed over the channels (circular: one loop period)."""
+    y = circ_op(x, lambda X, f, nf: X * k_weight(f)[:, None])
+    hop = int(0.1 * SR)
+    n = len(y) // hop * hop
+    return (y[:n] ** 2).sum(1).reshape(-1, hop).mean(1)
+
+
 def lufs(x):
-    """Integrated loudness estimate (K-weighting by FFT, 400 ms blocks, BS.1770 gating)."""
-    n = len(x)
-
-    def kw(X, f, nf):
-        f = np.maximum(f, 1e-3)
-        g = 10 ** (4 / 20)
-        k = np.sqrt((1 + (g * f / 1500) ** 2) / (1 + (f / 1500) ** 2)) / np.sqrt(1 + (38 / f) ** 4)
-        return X * k[:, None]
-
-    y = circ_op(x, kw)
-    blk, hop = int(0.4 * SR), int(0.1 * SR)
-    cs = np.concatenate([np.zeros((1, 2)), np.cumsum(y ** 2, 0)])
-    st = np.arange(0, max(1, n - blk + 1), hop)
-    end = np.minimum(st + blk, n)
-    z = ((cs[end] - cs[st]) / blk).sum(1)
+    """Integrated loudness (BS.1770: K-weighting, 400 ms blocks every 100 ms, absolute and relative
+    gating), the loop read as one period of itself."""
+    p = _k_power(x)
+    if len(p) < 4:
+        return -99.0
+    z = np.convolve(np.concatenate([p, p[:3]]), np.ones(4) / 4, "valid")[:len(p)]
     lk = -0.691 + 10 * np.log10(z + 1e-20)
     g1 = lk > -70
     if not g1.any():
         return -99.0
     rel = -0.691 + 10 * np.log10(z[g1].mean()) - 10
     return float(-0.691 + 10 * np.log10(z[g1 & (lk > rel)].mean()))
+
+
+def short_term(x):
+    """BS.1770 short-term loudness (3 s windows) every 100 ms over one loop period, circular, so
+    the windows across the loop point count too."""
+    p = _k_power(x)
+    w = min(30, len(p))
+    z = np.convolve(np.concatenate([p, p[:w - 1]]), np.ones(w) / w, "valid")[:len(p)]
+    return -0.691 + 10 * np.log10(z + 1e-20)
+
+
+def st_span(x):
+    """The spread of the short-term loudness inside a loop: 95th minus 5th percentile (LU)."""
+    s = short_term(x)
+    s = s[s > -70]
+    return float(np.percentile(s, 95) - np.percentile(s, 5)) if len(s) else 0.0
+
+
+def level(x, knee=LEVEL_KNEE, ratio=LEVEL_RATIO, boost=LEVEL_BOOST, cut=LEVEL_CUT, passes=LEVEL_PASSES):
+    """v0.15g (Mark, 19 Dec 2026: "Muziek beter, maar het volume wisselt soms"): a slow leveller
+    for the inside of a loop. Where the 3 s loudness strays more than `knee` LU from the loop's
+    own integrated loudness, the excess is turned down by `ratio`, with at most `boost` dB up and
+    `cut` dB down per pass; the gain moves over seconds (a smoothed curve, circular), so beats and
+    accents keep their shape and only the long swells and dips are evened out. A few passes, each
+    on the result of the one before. Near-silence (more than 20 LU under) is left alone, so a
+    pause stays a pause."""
+    hop = int(0.1 * SR)
+    N = len(x)
+    w = 8
+    for _ in range(passes):
+        dev = short_term(x) - lufs(x)
+        over = np.sign(dev) * np.maximum(np.abs(dev) - knee, 0.0)
+        g = np.clip(-over * (1 - 1 / ratio), -cut, boost)
+        g[dev < -20] = 0.0
+        for _ in range(3):
+            g = np.convolve(np.concatenate([g[-w:], g, g[:w]]), np.ones(2 * w + 1) / (2 * w + 1), "valid")
+        gs = np.interp(np.arange(N) + 0.5, (np.arange(len(g)) + 0.5) * hop, g, period=len(g) * hop)
+        x = x * (10 ** (gs / 20))[:, None]
+    return x
 
 
 def true_peak_db(x, os=4, taps=32):
@@ -1242,9 +1318,10 @@ def limiter(x, ceiling, block=256):
     return np.clip(y, -ceiling, ceiling), float(-db(gs.min()))
 
 
-def master(x, target, lp=13000, lp_order=1):
+def master(x, target, lp=13000, lp_order=1, loop=True):
     """EQ (25 Hz high-pass, gentle top roll-off, -3 dB dip around 2-4 kHz for SFX room, mono below
-    140 Hz), then gain to the loudness target through the limiter, under the true-peak ceiling."""
+    140 Hz), the slow leveller (a loop only, v0.15g), then gain to the loudness target through the
+    limiter, under the true-peak ceiling."""
     def eq(X, f, nf):
         h = _resp(f, hp=25, order=2) * _resp(f, lp=lp, order=lp_order) * _resp(f, peaks=((3000, -3.0, 0.8),))
         Y = X * h[:, None]
@@ -1253,6 +1330,8 @@ def master(x, target, lp=13000, lp_order=1):
         return np.stack([M + S, M - S], 1)
 
     y = circ_op(x, eq)
+    if loop:
+        y = level(y)
     ceiling = 10 ** ((TRUE_PEAK_DB - 0.7) / 20)
     g = 10 ** ((target - lufs(y)) / 20)
     for _ in range(5):
@@ -2893,48 +2972,118 @@ def alt_foundry(T):
     }, t60=2.4, verb_lp=3800, dly_beats=0.75, dly_fb=0.4, pre_fx=grit)
 
 
-def beyond_static(T):
+# v0.15g (Mark's answer of 19 Dec 2026 on preview music-2, M4 default KEEP: "the beyond track
+# becomes a set for floors 9-14"): one composer, beyond(), with a set per floor in the climb out of
+# the tower, the way the classic floors have theirs. The top floor is the track Mark heard
+# (beyond_static, now beyond_upper); every other floor has its own key, tempo, clusters, ghost
+# motif, stutter pattern and one detail of where it is. No steady beat on any of them.
+BEYOND = {
+    "upper": dict(  # floor 9, the top floor: the track of the music-2 preview, plus the lift's chime far off
+        root="C#2", metal=((0, "G#3", -0.5), (4, "D4", 0.5), (8, "C#4", -0.3), (12, "G3", 0.4)), metal_detune=(1.0, 1.0, 1.03, 1.0),
+        choir=((2, "C#4 D4 G#4"), (10, "C4 C#4 G4")), heart=(1, 3, 6, 9, 11, 14),
+        ghost=((5, "C#5", 25, 40, 0.8, False, -0.4), (13, "D5", 40, 60, 1.5, True, 0.5)),
+        stutter=((3, 1.0), (7, 2.0), (10, 0.5), (12, 1.0), (15, 1.5)), impact=40, detail="chime"),
+    "roof": dict(  # floor 10, the roof: wind that comes and goes over the cluster
+        root="E2", metal=((0, "B3", 0.4), (4, "F4", -0.5), (8, "E4", 0.3), (12, "Bb3", -0.4)), metal_detune=(1.0, 1.0, 0.98, 1.0),
+        choir=((2, "E4 F4 B4"), (10, "D#4 E4 Bb4")), heart=(2, 5, 9, 13),
+        ghost=((6, "E5", 30, 45, 1.0, False, 0.4), (14, "F5", 45, 70, 1.8, True, -0.5)),
+        stutter=((4, 0.5), (7, 1.5), (11, 1.0), (15, 2.0)), impact=44, detail="wind"),
+    "strato": dict(  # floor 11, the stratosphere office: thin air, a radio that cuts in and out
+        root="B1", metal=((0, "F#4", -0.3), (4, "C5", 0.5), (8, "B4", -0.5), (12, "F4", 0.3)), metal_detune=(1.0, 1.02, 1.0, 1.0),
+        choir=((2, "B4 C5 F#5"), (10, "A#4 B4 F5")), heart=(3, 7, 12),
+        ghost=((5, "B5", 20, 35, 0.6, True, 0.3), (13, "C6", 35, 55, 1.2, True, -0.3)),
+        stutter=((2, 0.5), (5, 0.5), (9, 1.0), (13, 0.5), (15, 1.0)), impact=46, detail="radio"),
+    "orbit": dict(  # floor 12, the orbit: a satellite passing, a beacon, whole-tone clusters
+        root="F#1", metal=((0, "C4", 0.5), (4, "E4", -0.4), (8, "A#3", 0.4), (12, "D4", -0.5)), metal_detune=(1.0, 1.0, 1.0, 0.97),
+        choir=((2, "F#4 G#4 C5"), (10, "E4 F#4 A#4")), heart=(1, 6, 10, 14),
+        ghost=((6, "F#5", 30, 50, 1.0, False, -0.5), (14, "G#5", 40, 65, 1.6, False, 0.5)),
+        stutter=((3, 2.0), (8, 0.5), (12, 1.5), (15, 1.0)), impact=38, detail="satellite"),
+    "deep": dict(  # floor 13, deep space: the heartbeat comes closer, whispers, a braam
+        root="D2", metal=((0, "Ab3", -0.4), (4, "Eb4", 0.4), (8, "D4", -0.3), (12, "A3", 0.5)), metal_detune=(1.0, 0.97, 1.0, 1.0),
+        choir=((2, "D3 Eb3 A3"), (10, "C#3 D3 Ab3")), heart=(0, 2, 4, 6, 8, 10, 12, 14),
+        ghost=((5, "D4", 35, 40, 1.2, False, 0.3), (13, "Eb4", 50, 70, 2.0, False, -0.3)),
+        stutter=((3, 1.0), (6, 0.5), (10, 2.0), (14, 1.0)), impact=36, detail="whisper"),
+    "conclave": dict(  # floor 14, the congregation: a gong, far drums that never become a beat, the motif chanted
+        root="A1", metal=((0, "E3", 0.3), (4, "Bb3", -0.4), (8, "A3", 0.5), (12, "Eb3", -0.3)), metal_detune=(1.0, 1.0, 1.0, 1.02),
+        choir=((2, "A3 Bb3 E4"), (10, "G#3 A3 Eb4")), heart=(1, 4, 7, 9, 12, 15),
+        ghost=((4, "A4", 18, 25, 0.5, False, 0.15), (12, "Bb4", 30, 45, 1.5, False, -0.15)),
+        stutter=((5, 1.0), (9, 0.5), (11, 1.5), (15, 2.0)), impact=34, detail="ritual"),
+}
+
+
+def beyond(T, cfg):
     """Beyond floor 8 (Mark, 18 Dec 2026: "glitchy, experimental, ambient horror"): no steady
     beat. A beating drone and a breathing sub, bowed metal swelling in and out, a choir cluster
     that bends, a heartbeat now and then, crackle, and the motif as a ghost that drifts out of
-    tune; then the loop itself stutters: slices of it repeat, freeze, and fall apart into
-    crushed bits before the room comes back."""
+    tune; then the loop itself stutters: slices of it repeat, freeze, and fall apart into crushed
+    bits before the room comes back. One detail per floor of where the climb is."""
     rng = T.rng
     N = T.N
-    T.add_loop("bed", drone(rng, N, hz("C#2"), beat=0.18, cuts=(160, 1100), cycles=3))
-    T.add_loop("sub", np.stack([circ_tone(N, hz("C#1"), (1.0,)) * (0.6 + 0.4 * lfo(N, 4))] * 2, 1))
+    root = hz(cfg["root"])
+    T.add_loop("bed", drone(rng, N, root, beat=0.18, cuts=(160, 1100), cycles=3))
+    T.add_loop("sub", np.stack([circ_tone(N, root / 2, (1.0,)) * (0.6 + 0.4 * lfo(N, 4))] * 2, 1))
     T.add_loop("air", 0.6 * crackle(rng, N, rate=6.0)[:, None] * np.ones((1, 2)) + 0.4 * moving_noise(rng, N, np.exp(np.log(900) + 0.9 * lfo(N, 2)), 300, 4000))
-    for bar, f, pan in ((0, hz("G#3"), -0.5), (4, hz("D4"), 0.5), (8, hz("C#4") * 1.03, -0.3), (12, hz("G3"), 0.4)):
-        T.add("metal", T.t(bar), bowed_metal(rng, f, 9 * T.beat_s, rel=3.0), pan=pan)
-    for bar in (2, 10):
-        c = choir(rng, notes("C#4 D4 G#4") if bar == 2 else notes("C4 C#4 G4"), 6 * T.beat_s, vowels=("u", "o", "a", "i"),
-                  att=2.0, rel=2.5, detune=(-30, -12, 0, 14, 33), vib=9)
+    for (bar, n, pan), k in zip(cfg["metal"], cfg["metal_detune"]):
+        T.add("metal", T.t(bar), bowed_metal(rng, hz(n) * k, 9 * T.beat_s, rel=3.0), pan=pan)
+    for i, (bar, ch) in enumerate(cfg["choir"]):
+        c = choir(rng, notes(ch), 6 * T.beat_s, vowels=("u", "o", "a", "i"), att=2.0, rel=2.5, detune=(-30, -12, 0, 14, 33), vib=9)
         T.add("choir", T.t(bar), c, pan=0.0)
     hb = [taiko(rng, f=48, decay=0.25, slap=0.05, length=0.8), taiko(rng, f=44, decay=0.3, slap=0.05, length=0.8)]
-    for bar in (1, 3, 6, 9, 11, 14):
+    for bar in cfg["heart"]:
         T.add("heart", T.t(bar, 0), hb[0], gain=0.9)
         T.add("heart", T.t(bar, 1.5), hb[1], gain=0.7)
     clicks = [relay_click(rng, ping=p) for p in (1800.0, 4100.0, 6200.0)]
     for _ in range(40):
         bar, st = int(rng.integers(0, BARS)), float(rng.integers(0, 64)) / 4
         T.add("clicks", T.t(bar, st), clicks[int(rng.integers(0, 3))], pan=float(rng.uniform(-0.9, 0.9)), gain=float(rng.uniform(0.3, 1.0)))
-    ghost = voice_line(motif_notes(hz("C#5"), 2.0), T.beat_s, detune=25, wow=40, bend=0.8, tinny=False, tail=1.2)
-    T.add("ghost", T.t(5), ghost, pan=-0.4)
-    T.add("ghost", T.t(13), voice_line(motif_notes(hz("D5"), 2.0), T.beat_s, detune=40, wow=60, bend=1.5, tinny=True, tail=1.2), pan=0.5)
+    for bar, tonic, det, wow, bend, tinny, pan in cfg["ghost"]:
+        T.add("ghost", T.t(bar), voice_line(motif_notes(hz(tonic), 2.0), T.beat_s, detune=det, wow=wow, bend=bend, tinny=tinny,
+                                            tail=1.2), pan=pan)
     for bar in (7, 15):
         rs = reverse_swell(rng, 3 * T.beat_s, decay=3.0)
         T.add("fx", T.t(bar + 1) - len(rs), rs)
-    T.add("fx", T.t(8), impact(rng, f0=40, tail=3.0, length=7.0, crack=0.2), gain=0.8)
+    T.add("fx", T.t(8), impact(rng, f0=cfg["impact"], tail=3.0, length=7.0, crack=0.2), gain=0.8)
+
+    # The floor's detail, far off.
+    d = cfg["detail"]
+    tonic = fold(root, 523.0, 1046.0)
+    if d == "chime":  # the lift arriving at the top floor
+        for bar in (6, 14):
+            T.add("detail", T.t(bar, 0), fm_bell(rng, semi(tonic, 7), 3.0, ratio=3.5, index=1.2, decay=1.2), pan=0.5)
+            T.add("detail", T.t(bar, 4), fm_bell(rng, semi(tonic, 3), 3.5, ratio=3.5, index=1.2, decay=1.4), pan=0.5)
+    elif d == "wind":  # the roof
+        centre = 700 * 2 ** (1.2 * lfo(N, 2) + 0.5 * lfo(N, 5, 1.0))
+        swell = (0.5 - 0.5 * np.cos(2 * np.pi * 2 * np.arange(N) / N)) ** 1.5
+        T.add_loop("detail", moving_noise(rng, N, centre, 250, 2500, bands=7) * (0.2 + 0.8 * swell)[:, None])
+    elif d == "radio":  # a radio that cuts in and out
+        radio = crackle(rng, N, rate=14.0)
+        T.add_loop("detail", radio * T.gate([(T.t(b), 2 * T.beat_s) for b in (2, 5, 9, 12)], att=0.2, rel=0.4))
+    elif d == "satellite":  # a satellite passing, and a beacon
+        T.add("detail", T.t(3), doppler(rng, 1600.0, 12 * T.beat_s, drop=4.0))
+        for bar in range(0, BARS, 4):
+            T.add("detail", T.t(bar, 8), bleep(semi(tonic, 12), 0.05), pan=0.4, gain=0.6)
+    elif d == "whisper":  # whispers from the dark
+        for bar, bars, pan in ((3, 2, -0.6), (11, 3, 0.6)):
+            T.add("detail", T.t(bar), whisper(rng, bars * 4 * T.beat_s), pan=pan)
+    elif d == "ritual":  # a gong, and far drums that gather and fall apart again
+        T.add("detail", T.t(0), gong(rng, fold(root, 98.0, 196.0), 9.0), pan=-0.1)
+        far = taiko(rng, f=70, decay=0.6, slap=0.2, length=1.6)
+        for i, (bar, st) in enumerate(((9, 0), (9, 7), (10, 2), (10, 11), (11, 0), (11, 5), (11, 13))):
+            T.add("detail", T.t(bar, st), far, pan=0.4 * (-1) ** i, gain=0.4 + 0.08 * i)
 
     def stutter(out):
-        for bar, beats in ((3, 1.0), (7, 2.0), (10, 0.5), (12, 1.0), (15, 1.5)):
+        for bar, beats in cfg["stutter"]:
             glitch(out, T.t(bar, 16 - 4 * beats), int(beats * T.spb), rng)
 
     return dict(spec={
         "bed": dict(lvl=-19, hp=45), "sub": dict(lvl=-24), "air": dict(lvl=-30, hp=200), "metal": dict(lvl=-20, verb=0.6),
         "choir": dict(lvl=-21, verb=0.6), "heart": dict(lvl=-17, verb=0.2), "clicks": dict(lvl=-27, verb=0.3, dly=0.3),
-        "ghost": dict(lvl=-20, verb=0.6, dly=0.3), "fx": dict(lvl=-20, verb=0.5),
+        "ghost": dict(lvl=-20, verb=0.6, dly=0.3), "fx": dict(lvl=-20, verb=0.5), "detail": dict(lvl=-27, verb=0.6, hp=150),
     }, t60=4.0, verb_lp=3500, dly_beats=1.5, dly_fb=0.5, pre_fx=stutter)
+
+
+def beyond_track(floor):
+    return lambda T: beyond(T, BEYOND[floor])
 
 
 # name, bpm, seed, builder, loudness target (LUFS), style, purpose. Style: "classic" (floors 1-8,
@@ -2946,38 +3095,48 @@ def beyond_static(T):
 # floors (Mark, 18 Dec 2026). Their code stays; `--only helpdesk` (any retired name) still renders
 # one into the theme folder, for a comparison or to bring it back (wire it in theme.json `music`).
 RETIRED = [
-    ("helpdesk", 102, 1301, helpdesk, -16.0, "office", "floor 1: the helpdesk"),
-    ("openplan", 87, 1310, openplan, -16.5, "office", "floor 2: the open-plan office"),
-    ("corporate", 120, 1302, corporate, -16.0, "office", "floor 3: HR"),
-    ("marketing", 107, 1311, marketing, -16.0, "office", "floor 4: marketing"),
-    ("service", 82, 1312, service, -16.5, "office", "floor 5: customer service"),
-    ("server", 127, 1303, server, -15.5, "office", "floor 6: the server room"),
-    ("board", 84, 1313, board, -16.0, "office", "floor 7: the boardroom"),
-    ("cloud", 136, 1314, cloud, -15.5, "office", "floor 8: the cloud"),
+    ("helpdesk", 102, 1301, helpdesk, TARGET_LUFS, "office", "floor 1: the helpdesk"),
+    ("openplan", 87, 1310, openplan, TARGET_LUFS, "office", "floor 2: the open-plan office"),
+    ("corporate", 120, 1302, corporate, TARGET_LUFS, "office", "floor 3: HR"),
+    ("marketing", 107, 1311, marketing, TARGET_LUFS, "office", "floor 4: marketing"),
+    ("service", 82, 1312, service, TARGET_LUFS, "office", "floor 5: customer service"),
+    ("server", 127, 1303, server, TARGET_LUFS, "office", "floor 6: the server room"),
+    ("board", 84, 1313, board, TARGET_LUFS, "office", "floor 7: the boardroom"),
+    ("cloud", 136, 1314, cloud, TARGET_LUFS, "office", "floor 8: the cloud"),
+    # v0.15g: the v0.10 space loops of floors 9-14 are retired too: the beyond set took their floors
+    # (Mark's default on preview music-2, M4 KEEP).
+    ("upper", 80, 1315, upper, TARGET_LUFS, "sphere", "floor 9: the top floor"),
+    ("ascent", 91, 1304, ascent, TARGET_LUFS, "sphere", "floor 10: the roof"),
+    ("strato", 84, 1316, strato, TARGET_LUFS, "sphere", "floor 11: the stratosphere office"),
+    ("orbit", 87, 1317, orbit, TARGET_LUFS, "sphere", "floor 12: the orbit"),
+    ("deep", 82, 1305, deep, TARGET_LUFS, "sphere", "floor 13: deep space"),
+    ("conclave", 82, 1318, conclave, TARGET_LUFS, "sphere", "floor 14: the congregation of the elder Greats"),
 ]
+# v0.15g: one loudness for every loop (TARGET_LUFS; Mark, 19 Dec 2026: "het volume wisselt soms").
 TRACKS = [
-    ("upper", 80, 1315, upper, -17.0, "sphere", "floor 9: the top floor"),
-    ("ascent", 91, 1304, ascent, -17.0, "sphere", "floor 10: the roof"),
-    ("strato", 84, 1316, strato, -18.0, "sphere", "floor 11: the stratosphere office"),
-    ("orbit", 87, 1317, orbit, -18.0, "sphere", "floor 12: the orbit"),
-    ("deep", 82, 1305, deep, -17.5, "sphere", "floor 13: deep space"),
-    ("conclave", 82, 1318, conclave, -16.5, "sphere", "floor 14: the congregation of the elder Greats"),
-    ("boss", 142, 1306, boss, -15.5, "boss", "boss rooms"),
-    ("final", 149, 1307, final, -15.5, "boss", "final bosses"),
-    ("canteen", 80, 1308, canteen, -18.0, "calm", "the canteen"),
-    ("supply", 82, 1319, supply, -18.5, "calm", "item rooms (the treasure room): calm, no drums"),
+    ("boss", 142, 1306, boss, TARGET_LUFS, "boss", "boss rooms"),
+    ("final", 149, 1307, final, TARGET_LUFS, "boss", "final bosses"),
+    ("canteen", 80, 1308, canteen, TARGET_LUFS, "calm", "the canteen"),
+    ("supply", 82, 1319, supply, TARGET_LUFS, "calm", "item rooms (the treasure room): calm, no drums"),
     # v0.15e (Mark, 18 Dec 2026): the classic floors, one set per floor (classic(), CLASSIC), and
-    # the tracks for the alt levels and beyond floor 8, in the repository and ready to wire.
-    ("classic_helpdesk", 92, 1401, classic_track("helpdesk"), -16.0, "classic", "floor 1: the helpdesk (classic)"),
-    ("classic_openplan", 84, 1402, classic_track("openplan"), -16.0, "classic", "floor 2: the open-plan office (classic)"),
-    ("classic_corporate", 100, 1403, classic_track("corporate"), -16.0, "classic", "floor 3: HR (classic)"),
-    ("classic_marketing", 88, 1404, classic_track("marketing"), -16.0, "classic", "floor 4: marketing (classic)"),
-    ("classic_service", 80, 1405, classic_track("service"), -16.5, "classic", "floor 5: customer service (classic)"),
-    ("classic_server", 104, 1406, classic_track("server"), -15.5, "classic", "floor 6: the server room (classic)"),
-    ("classic_board", 86, 1407, classic_track("board"), -16.0, "classic", "floor 7: the boardroom (classic)"),
-    ("classic_cloud", 100, 1408, classic_track("cloud"), -15.5, "classic", "floor 8: the cloud (classic)"),
-    ("alt_foundry", 84, 1409, alt_foundry, -16.0, "alt", "alt levels (not in the game yet): industrial, distorted"),
-    ("beyond_static", 72, 1410, beyond_static, -18.0, "beyond", "beyond floor 8 (not wired yet): glitchy ambient horror"),
+    # the track for the alt levels, in the repository and ready to wire.
+    ("classic_helpdesk", 92, 1401, classic_track("helpdesk"), TARGET_LUFS, "classic", "floor 1: the helpdesk (classic)"),
+    ("classic_openplan", 84, 1402, classic_track("openplan"), TARGET_LUFS, "classic", "floor 2: the open-plan office (classic)"),
+    ("classic_corporate", 100, 1403, classic_track("corporate"), TARGET_LUFS, "classic", "floor 3: HR (classic)"),
+    ("classic_marketing", 88, 1404, classic_track("marketing"), TARGET_LUFS, "classic", "floor 4: marketing (classic)"),
+    ("classic_service", 80, 1405, classic_track("service"), TARGET_LUFS, "classic", "floor 5: customer service (classic)"),
+    ("classic_server", 104, 1406, classic_track("server"), TARGET_LUFS, "classic", "floor 6: the server room (classic)"),
+    ("classic_board", 86, 1407, classic_track("board"), TARGET_LUFS, "classic", "floor 7: the boardroom (classic)"),
+    ("classic_cloud", 100, 1408, classic_track("cloud"), TARGET_LUFS, "classic", "floor 8: the cloud (classic)"),
+    ("alt_foundry", 84, 1409, alt_foundry, TARGET_LUFS, "alt", "alt levels (not in the game yet): industrial, distorted"),
+    # v0.15g: beyond floor 8, a set per floor 9-14 (beyond(), BEYOND); the top floor's is the track
+    # of the music-2 preview (beyond_static until v0.15f, same seed).
+    ("beyond_upper", 72, 1410, beyond_track("upper"), TARGET_LUFS, "beyond", "floor 9: the top floor (beyond)"),
+    ("beyond_roof", 76, 1411, beyond_track("roof"), TARGET_LUFS, "beyond", "floor 10: the roof (beyond)"),
+    ("beyond_strato", 73, 1412, beyond_track("strato"), TARGET_LUFS, "beyond", "floor 11: the stratosphere office (beyond)"),
+    ("beyond_orbit", 75, 1413, beyond_track("orbit"), TARGET_LUFS, "beyond", "floor 12: the orbit (beyond)"),
+    ("beyond_deep", 72, 1414, beyond_track("deep"), TARGET_LUFS, "beyond", "floor 13: deep space (beyond)"),
+    ("beyond_conclave", 74, 1415, beyond_track("conclave"), TARGET_LUFS, "beyond", "floor 14: the congregation (beyond)"),
 ]
 STINGER = ("stinger", 1309, "between rooms whose loops differ")
 
@@ -3000,7 +3159,7 @@ def render_stinger(seed):
     for ch in range(2):
         wet[:, ch] = np.convolve(x[:, ch], ir[:, ch])[:n]
     x = fade(x + 0.3 * wet, fout=0.12)
-    y, gr = master(np.concatenate([x, np.zeros((int(0.2 * SR), 2))]), -16.0, lp=9000)
+    y, gr = master(np.concatenate([x, np.zeros((int(0.2 * SR), 2))]), TARGET_LUFS, lp=9000, loop=False)
     return fade(y[:n], fout=0.02), gr
 
 
@@ -3090,7 +3249,7 @@ def check_file(path, expected_frames=None, bpm=None):
     return dict(
         file=path.name, frames=len(x), seconds=len(x) / SR, kb=path.stat().st_size / 1024,
         nan=bool(np.isnan(x).any()), peak_db=db(np.abs(x).max()), true_peak_db=true_peak_db(x),
-        rms_db=db(rms), lufs=lufs(x), head_tail_db=db(head) - db(tail), bar9_db=ref,
+        rms_db=db(rms), lufs=lufs(x), st_span=st_span(x), head_tail_db=db(head) - db(tail), bar9_db=ref,
         seam_ratio=seam / (np.percentile(d, 99.9) + 1e-12),
         hf_pct=100 * float(X[f > 8000].sum() / X.sum()),
         len_err_ms=(abs(len(x) - expected_frames) / SR * 1000) if expected_frames else 0.0,
@@ -3143,7 +3302,7 @@ def main():
             files[f"{name}.ogg"] = dict(
                 purpose=purpose, style="stinger", bpm=None, bars=None, frames=len(y), seconds=round(len(y) / SR, 4), loop=False,
                 generator=GENERATOR, seed=seed, date=RENDER_DATE, samples="none",
-                licence="original; same licence as the repository", loudness_target_lufs=-16.0,
+                licence="original; same licence as the repository", loudness_target_lufs=TARGET_LUFS,
                 vorbis_compression_level=lvl, music_version=MUSIC_VERSION)
             print("  rendered stinger")
         prov.update({
@@ -3159,7 +3318,7 @@ def main():
 
     # Self-check every file in provenance.
     print(f"\n{'file':15s} {'sec':>7s} {'KB':>6s} {'peak':>6s} {'TP':>6s} {'RMS':>6s} {'LUFS':>6s} "
-          f"{'hd-tl':>6s} {'bar9':>5s} {'seam':>5s} {'>8k%':>5s}")
+          f"{'span':>5s} {'hd-tl':>6s} {'bar9':>5s} {'seam':>5s} {'>8k%':>5s}")
     ok, total, seen = True, 0, {}
     for fname, meta in sorted(files.items()):
         p = OUT_DIR / fname
@@ -3188,11 +3347,18 @@ def main():
                 flags.append("length")
             if r["seam_ratio"] > 1.0:
                 flags.append("seam")
+            # v0.15g (Mark, 19 Dec 2026: "het volume wisselt soms"): one loudness for every loop,
+            # and no long swells or dips inside one.
+            if abs(r["lufs"] - TARGET_LUFS) > LUFS_TOL:
+                flags.append("loudness")
+            if r["st_span"] > MAX_ST_SPAN:
+                flags.append("span")
         ok &= not flags
         print(f"{fname:15s} {r['seconds']:7.3f} {r['kb']:6.1f} {r['peak_db']:6.2f} {r['true_peak_db']:6.2f} "
-              f"{r['rms_db']:6.1f} {r['lufs']:6.1f} {r['head_tail_db']:6.1f} {r['bar9_db']:5.1f} {r['seam_ratio']:5.2f} {r['hf_pct']:5.2f} "
+              f"{r['rms_db']:6.1f} {r['lufs']:6.1f} {r['st_span']:5.1f} {r['head_tail_db']:6.1f} {r['bar9_db']:5.1f} {r['seam_ratio']:5.2f} {r['hf_pct']:5.2f} "
               f"{' '.join(flags)}")
-    print("peak/TP in dBFS (TP = 4x oversampled), LUFS = integrated estimate; hd-tl = RMS of the first 50 ms\n"
+    print("peak/TP in dBFS (TP = 4x oversampled), LUFS = integrated (BS.1770), span = 3 s loudness, 95th - 5th percentile (LU);\n"
+          "hd-tl = RMS of the first 50 ms\n"
           "minus the last 50 ms (dB), bar9 = the same across the internal bar 8 -> 9 line for comparison;\n"
           "seam = jump at the loop point / 99.9th percentile of sample steps (< 1: no click); >8k% = energy share")
     for name in sorted(ACTIVE - set(files)):

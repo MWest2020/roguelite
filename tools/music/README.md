@@ -3,6 +3,32 @@
 `render.py` writes the Theme B (helpdesk) music to `themes/b_helpdesk/audio/music/`:
 twenty seamless 16-bar loops, one short stinger and `provenance.json`.
 
+## What changed in v0.15g, and why
+
+Mark's answer of 19 Dec 2026 on preview music-2: "Muziek beter, maar het volume wisselt soms."
+His other music answers stayed at their defaults (keep the classic set, the tempo is fine, keep
+the alt track, and the beyond track becomes a set for floors 9-14).
+
+- **One loudness.** Every loop (floors, boss and final, canteen and item room, the alt track) is
+  rendered to -18 LUFS integrated (`TARGET_LUFS`); before, the targets ran from -15.5 to -18.5,
+  and the estimate itself was 0.6-1.5 LU off a reference meter by a different amount per track.
+  `lufs()` now uses the exact BS.1770 K-weighting (`k_weight()`); ffmpeg's ebur128 reads every
+  file at -18.0 +- 0.1.
+- **A leveller inside each loop** (`level()`, three passes, in `master()`): where the 3 s
+  loudness strays more than 0.5 LU from the loop's own, the excess is turned down 4:1 by a gain
+  that moves over seconds. The classic loops' quiet first half and loud second half, and the
+  ambient loops' swells, were 3-9 LU apart; now 1.5-4.4 (5th to 95th percentile).
+- **The checks** (`--check`, and CI since v0.15g) fail a loop more than 0.5 LU off the target
+  (`LUFS_TOL`) or with a short-term spread over 5 LU (`MAX_ST_SPAN`); the table shows `span`.
+- **Beyond floor 8 is a set** (`beyond()`, `BEYOND`): `beyond_upper` (floor 9, the track of the
+  preview, same seed), `beyond_roof`, `beyond_strato`, `beyond_orbit`, `beyond_deep` and
+  `beyond_conclave`, each with its own key, tempo (72-76 BPM, no steady beat), clusters, ghost
+  motif, stutter pattern and one detail of the place (the lift's chime, wind, a radio, a
+  satellite and a beacon, whispers, a gong and far drums). The v0.10 space loops (`upper` ...
+  `conclave`, style `sphere`) are retired like the office loops: code kept, files gone.
+- In the game (`game/music.gd`) a cleared room's muffle is a 2.5 dB dip (and on the desktop a
+  low-pass at 2.4 kHz) that glides in over 1.2 s; it was a jump of 7 dB on the web.
+
 ## What changed in v0.15e, and why
 
 Mark's mail of 18 Dec 2026: "Music maybe a tad slower? And this is what I envision: Classic
@@ -62,7 +88,7 @@ uv run --quiet --with numpy --with soundfile python tools/music/render.py
 - `--check` renders nothing and only verifies the files that are there.
 - `-v` prints the level of every bus while mixing.
 
-A full render takes about eight minutes and roughly 600 MB of memory. Tracks are rendered one at
+A full render takes about fourteen minutes (v0.15g: the leveller's passes) and roughly 650 MB of memory. Tracks are rendered one at
 a time. Each track has a fixed seed, and the Ogg stream serial number is pinned, so a re-render
 with the same script gives byte-identical files. If you change the music, bump `RENDER_DATE`
 (and `MUSIC_VERSION` for a new release) in the script.
@@ -100,19 +126,19 @@ alt levels), `beyond` (beyond floor 8), `stinger`, and `office` for the retired 
 | `server.ogg` | 6 server room | 127, half-time groove | E minor, phrygian stabs | office (retired in v0.15e) | industrial orchestral rock: dark double-tracked chugging guitars, a heavy half-time beat, machine percussion (struck pipes, relays, a press), a string ostinato, low brass, rack hum and fans |
 | `board.ogg` | 7 boardroom | 84 | C minor | office (retired in v0.15e) | stately and heavy: a brass chorale, timpani with rolls, low strings marching in eighths, a light snare, a low choir; the wall clock, the gavel, an impact |
 | `cloud.ogg` | 8 the cloud | 136 | F# minor | office (retired in v0.15e) | the most intense office floor, driving orchestral rock: rock drums with crashes and tom fills, a guitar riff, a sixteenth-note string ostinato, brass stabs, a choir, upload chirps that glitch |
-| `upper.ogg` | 9 top floor | 80, half-time | E minor | sphere | the first step out, somber and wide: slow strings, a felted low piano, a far-off drum every four bars, the lift's chime, the shaft's hum, a little wind |
-| `ascent.ogg` | 10 roof | 91 | D minor | sphere | wind and a long way up: violas pulse softly, wide strings swell over a pedal, toms like a heartbeat, high violins shimmer, a lone far-off horn |
-| `strato.ogg` | 11 stratosphere office | 84, half-time | B minor, raised 4th | sphere | thin air, no drums: glassy bells in the distance, high string harmonics, a faint choir, a breathing sub, radio crackle |
-| `orbit.ogg` | 12 orbit | 87 | F# whole-tone | sphere | weightless and lonely: bowed metal, a slow sub pulse, low strings in a bare tritone, plucked notes in threes against fours, satellites passing, a beacon, a muted horn |
-| `deep.ogg` | 13 deep space | 82, no beat | D minor | sphere | dark ambient horror: beating drones and a rumble, bowed metal, impacts with long tails, a braam, a low choir cluster, whispers, bending tones, a slow heartbeat |
-| `conclave.ogg` | 14 congregation of the elder Greats | 82 | D phrygian | sphere | a ritual: taiko drums gathering into an ensemble, sticks, a morphing choir, the motif chanted, a gong, a drone, a braam, low brass rising |
+| `upper.ogg` | 9 top floor | 80, half-time | E minor | sphere (retired in v0.15g) | the first step out, somber and wide: slow strings, a felted low piano, a far-off drum every four bars, the lift's chime, the shaft's hum, a little wind |
+| `ascent.ogg` | 10 roof | 91 | D minor | sphere (retired in v0.15g) | wind and a long way up: violas pulse softly, wide strings swell over a pedal, toms like a heartbeat, high violins shimmer, a lone far-off horn |
+| `strato.ogg` | 11 stratosphere office | 84, half-time | B minor, raised 4th | sphere (retired in v0.15g) | thin air, no drums: glassy bells in the distance, high string harmonics, a faint choir, a breathing sub, radio crackle |
+| `orbit.ogg` | 12 orbit | 87 | F# whole-tone | sphere (retired in v0.15g) | weightless and lonely: bowed metal, a slow sub pulse, low strings in a bare tritone, plucked notes in threes against fours, satellites passing, a beacon, a muted horn |
+| `deep.ogg` | 13 deep space | 82, no beat | D minor | sphere (retired in v0.15g) | dark ambient horror: beating drones and a rumble, bowed metal, impacts with long tails, a braam, a low choir cluster, whispers, bending tones, a slow heartbeat |
+| `conclave.ogg` | 14 congregation of the elder Greats | 82 | D phrygian | sphere (retired in v0.15g) | a ritual: taiko drums gathering into an ensemble, sticks, a morphing choir, the motif chanted, a gong, a drone, a braam, low brass rising |
 | `boss.ogg` | boss rooms | 142 | G minor | boss | intense orchestral rock: driving drums with a double-time middle, guitars in sixteenths with open power chords, off-beat brass stabs, a string ostinato, braams |
 | `final.ogg` | final bosses (floors 8 and 14) | 149 | Bb against E | boss | the biggest and most dissonant: taiko and rock drums, guitars chugging a tritone, choir clusters, brass stabs and swells, a tremolo string cluster, impacts, crushed fills |
 | `canteen.ogg` | the canteen | 80 | Eb major | calm | a breather that is slightly off: swung lo-fi, brushes, an electric piano on a worn tape with now and then a wrong note, vinyl crackle, the coffee machine, the vending hum, one low string note that should not be there |
 | `supply.ogg` | item rooms (kind `treasure`) | 82, half-time | F minor | calm | no drums: a slightly out-of-tune music box on a worn spring over a dark pad of low strings, deep soft notes, the fluorescent tube far off |
 | `classic_helpdesk.ogg` ... `classic_cloud.ogg` | 1-8 | 80-104 | one per floor | classic | the classic set, see `docs/explanation/music-direction.md` (key, progression, voice and drums per floor) |
 | `alt_foundry.ogg` | alt levels (not wired) | 84 | D phrygian | alt | industrial: struck pipes, a press, relays, a stamping kick, a gated noise snare, distorted low guitars on the half-step, a beating drone, bowed metal, a tremolo string cluster, the motif bent on a distorted lead |
-| `beyond_static.ogg` | beyond floor 8 (not wired) | 72, no beat | C# | beyond | glitchy ambient horror: a beating drone and a breathing sub, bowed metal, a bending choir cluster, a heartbeat, crackle, the motif as a ghost out of tune; slices of the loop stutter, freeze and crush |
+| `beyond_upper.ogg` ... `beyond_conclave.ogg` | 9-14 (since v0.15g) | 72-76, no beat | one per floor | beyond | glitchy ambient horror: a beating drone and a breathing sub, bowed metal, a bending choir cluster, a heartbeat, crackle, the motif as a ghost out of tune; slices of the loop stutter, freeze and crush; one detail per floor (`BEYOND`). Floor 9's is the `beyond_static` of v0.15e (same seed) |
 | `stinger.ogg` | between loops | none | A | stinger | about 1.3 s, played between rooms whose loops differ: a low drum under the intercom motif; not a loop |
 
 The twenty loops must be imported with looping on (Godot import option `loop`). The stinger
@@ -168,16 +194,10 @@ the stinger. Elsewhere it takes other guises:
 
 ## Mix rules
 
-- Loudness is about -16 LUFS integrated:
-  - -15.5: `classic_server`, `classic_cloud`, `boss` and `final`;
-  - -16.5: `classic_service` and `conclave`;
-  - -16: the other classic loops and `alt_foundry`;
-  - -17: `upper` and `ascent`;
-  - -17.5: `deep`;
-  - -18: `strato`, `orbit`, `canteen` and `beyond_static`;
-  - -18.5: `supply`.
-
-  The true-peak ceiling is -3 dBFS.
+- Loudness: -18 LUFS integrated for every loop since v0.15g (`TARGET_LUFS`, exact BS.1770
+  K-weighting), with the slow leveller inside each loop (`level()`); before v0.15g the targets
+  ran from -15.5 (boss, server, cloud) to -18.5 (supply). The stinger is mastered to the same
+  target and played 4 dB under the loops. The true-peak ceiling is -3 dBFS.
 - The full mix has a -3 dB dip around 2-4 kHz to leave room for sound effects.
 - Everything below 140 Hz is mono. Drones, hums and beds are high-passed at 45 Hz.
 - Office textures are horror details now: sparse, far off (more reverb) and well under the
