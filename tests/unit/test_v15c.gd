@@ -20,7 +20,9 @@ func _provenance() -> Dictionary:
 func test_shot_tells_are_the_render_without_clicks() -> void:
 	var prov := _provenance()
 	check(not prov.is_empty(), "the sound effects have their provenance")
-	eq(str(prov.get("version", "")), "v0.15c", "the sound effects are v0.15c's render (no shot clicks)")
+	# v0.15h re-rendered every file (softer frequent sounds); the shot tells still have no clicks,
+	# which tools/sfx/render.py --check guards in CI.
+	check(str(prov.get("version", "")) in ["v0.15c", "v0.15h"], "the sound effects are a render without shot clicks (%s)" % prov.get("version", ""))
 	var files: Dictionary = prov.get("files", {})
 	var shots := 0
 	for name in files:
