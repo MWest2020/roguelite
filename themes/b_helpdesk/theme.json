@@ -18,6 +18,7 @@
     "_doc": "v0.8 (game/music.gd): original loops rendered by tools/music/render.py (no samples; provenance, BPM and style per file in audio/music/provenance.json). v0.9 (Mark, 14 Dec 2026, #68): every floor band has its own loop, office techno on floors 1-8, alien and spacey (style 'sphere') from floor 9; overtime floors play their band's loop. floors: band id -> track; rooms: room kind -> track (canteen: the canteen loop; treasure, the item room: the calm supply-room loop); boss: boss rooms; final: the boss room of a final band; stinger: between two loops. tests/unit/test_music_floors.gd checks the table.",
     "_doc_v15e": "v0.15e (Mark, 18 Dec 2026: 'Music maybe a tad slower? ... Classic floors: melodic, emotional, heavy percussion, gothic tones. Alt level (we will need them sooner or later): industrial, atmospheric, distorted, horror-inspired. Beyond floor 8: glitchy, experimental, ambient horror.'): every loop 9 % slower; floors 1-8 play the classic set (classic_<floor>, style 'classic', one loop per floor); the v0.10 office loops are retired (tools/music/render.py RETIRED renders one again on request). alt_foundry (style 'alt') and beyond_static (style 'beyond') are loaded but no band plays them yet: there are no alt levels, and floors 9-14 keep their own loops until Mark has heard beyond_static. docs/explanation/music-direction.md.",
     "_doc_v15g": "v0.15g (Mark, 19 Dec 2026, on preview music-2: 'Muziek beter, maar het volume wisselt soms'; M1-M4 at their defaults): every loop has one loudness (-18 LUFS, tools/music/render.py TARGET_LUFS) and a leveller inside it, a cleared room's muffle is a small dip that glides (game/music.gd); beyond floor 8 is a set now, one loop per floor 9-14 (beyond_<floor>, style 'beyond'; floor 9's is the beyond_static Mark heard), and the v0.10 space loops are retired like the office ones. alt_foundry still waits for the alt levels.",
+    "_doc_v15k": "v0.15k (Mark, 21 Dec 2026, on polish-3: 'Ik wil geen dempen na een lege kamer'): the music has one level: no muffle or dip on a cleared room, no stinger between two loops (stinger.ogg stays in audio/music for a rollback: put \"stinger\" back here and revert game/music.gd), an equal-power crossfade of 0.4 s instead (game/music.gd CROSSFADE).",
     "tracks": {
       "classic_helpdesk": "audio/music/classic_helpdesk.ogg",
       "classic_openplan": "audio/music/classic_openplan.ogg",
@@ -48,8 +49,7 @@
     },
     "boss": "boss",
     "final": "final",
-    "rooms": {"canteen": "canteen", "treasure": "supply"},
-    "stinger": "audio/music/stinger.ogg"
+    "rooms": {"canteen": "canteen", "treasure": "supply"}
   },
   "player": {
     "sprite": "characters/speler.png",
