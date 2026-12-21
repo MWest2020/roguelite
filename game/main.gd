@@ -11,6 +11,8 @@ extends Node2D
 ## --show-intro[=touch] (with --screenshot: the first screen, the explainer the game waits on).
 ## --floor=N (start on floor N), --boom (with --screenshot: a computer bursts just before the capture).
 ## --hold-fire (v0.11, with --screenshot: the bot never shoots, so the colleagues' tells show).
+## --barks-often (v0.15j, preview clips: the colleagues' one- or two-word lines every 4-6 s instead
+## of every 18-32 s, so a short clip shows a few).
 ## --hints (v0.12: the drawn attack hints of the accessibility option, for this run).
 ## --senior=T (v0.14, screenshots: the Super Senior bar full, the next transformation tier T).
 ## --stand (v0.15f, with --bot: the player stands still at the start, for stills of the forms).
@@ -141,6 +143,9 @@ var _sfx: SfxPlayer
 var _turret_sprites: Array[Sprite2D] = []
 var _certs: Array = []
 var _cert_wait := 0.0
+## v0.15j (M5 of 18 Dec 2026, default TRIM: "Certificate toasts crowd the first ~10 s of a run"):
+## the certificates of a run's first CERT_START_WINDOW seconds come as one toast at its end.
+const CERT_START_WINDOW := 10.0
 ## v0.3: the band's enemy tint and the player's wearables (layered sprites from the items).
 var _enemy_tint := Color.WHITE
 var _wear_sprites: Array[Sprite2D] = []
@@ -329,6 +334,7 @@ func _new_run(seed_code: String) -> void:
 	held = sim.held
 	_feed.reset(sim)
 	_certs.clear()
+	_cert_wait = 0.0
 	# --floor=N (screenshots, tests) or the balance file's start_floor: start on floor N (1-based).
 	var first := int(config.get("floor", _challenge.get("start_floor", pack.balance.debug("start_floor"))))
 	if sim.floor_mode and first > 1:
@@ -1038,6 +1044,7 @@ func _build_nodes() -> void:
 	_hud = preload("res://game/hud.gd").new()
 	_hud.pal = pal
 	_hud.pack = pack
+	_hud.words_often = config.get("barks_often", false)
 	_hud.objects = _objects
 	add_child(_hud)
 	# v0.8 music: not for the bot, tests and screenshots (and nothing to hear headless).
@@ -1907,13 +1914,20 @@ func _count_progress() -> void:
 	if not title.is_empty() and title != progress.title_key(before):
 		_hud.say(tr("UI_ACH_NEW_TITLE") % tr(title), tr("ACH_CERTIFICATE"))
 	_cert_wait -= CoreSim.DT
-	if not _certs.is_empty() and _cert_wait <= 0.0:
+	# A run that ends inside the window still shows what it earned (agy's review).
+	if cert_toast_due(sim.tick, _cert_wait, _certs.size(), sim.player_dead and _dead_time == 0.0):
 		_hud.toast(tr("UI_ACH_CERTIFICATE") % Progress.text(_certs[0], "name") if _certs.size() == 1 else tr("UI_ACH_CERTIFICATES") % _certs.size())
 		_certs.clear()
 	var dying := sim.player_dead and _dead_time == 0.0
 	if not got.is_empty() or sim.room_cleared_tick == sim.tick or sim.ev_floor or dying or sim.ev_read >= 0 \
 			or not sim.ev_opened.is_empty() or not sim.ev_pickups.is_empty():
 		progress.save()
+
+
+## v0.15j (M5): the gathered certificates get their toast now: some are waiting, the last one came
+## a moment ago, and the run's first CERT_START_WINDOW seconds are over (those gather into one).
+static func cert_toast_due(tick: int, wait: float, pending: int, flush := false) -> bool:
+	return pending > 0 and (flush or (wait <= 0.0 and tick * CoreSim.DT >= CERT_START_WINDOW))
 
 
 ## v0.8.1: the first key, click, tap or button starts the music, on the first screen too and
@@ -2737,6 +2751,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["bot"] = true
 		elif a == "--audio":
 			c["audio"] = true
+		elif a == "--barks-often":
+			c["barks_often"] = true
 		elif a == "--god":
 			c["god_mode"] = true
 		elif a.begins_with("--seed="):

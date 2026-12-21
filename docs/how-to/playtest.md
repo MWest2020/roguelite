@@ -99,6 +99,9 @@ Mark's answers of 19 Dec 2026 on the previews forms-2 and music-2 (issue #93).
 - **v0.15i, the tentacle moves:** pick up the Tentacle Arm and let a colleague come close: the
   tentacle rises off the floor and points at it, and on every strike it whips out to the colleague
   and curls back.
+- **v0.15j, a word now and then:** every so often (every half minute or so) a colleague says one
+  or two words of its type in a small bubble. And a new run shows its first certificates as one
+  toast, about ten seconds in, instead of several.
 
 ## New in v0.15c (what to try)
 
