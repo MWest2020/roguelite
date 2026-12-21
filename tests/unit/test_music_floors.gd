@@ -21,7 +21,7 @@ func _player(pack: ThemePack) -> MusicPlayer:
 	return m
 
 
-## Track name -> style ("classic", "sphere", "boss", "calm", "alt", "beyond") from the renderer's
+## Track name -> style ("classic", "boss", "calm", "alt", "beyond"; "sphere" until v0.15g) from the renderer's
 ## provenance.json (v0.15e: "classic" replaced the retired "office" loops on floors 1-8).
 func _styles(pack: ThemePack) -> Dictionary:
 	var prov = JSON.parse_string(FileAccess.get_file_as_string(pack.dir + "audio/music/provenance.json"))
@@ -60,7 +60,8 @@ func test_every_floor_has_its_own_loop() -> void:
 		if i < OFFICE_FLOORS:
 			eq(styles.get(want, ""), "classic", "floor %d (%s): a classic-floor loop, not the alien/sphere music" % [i + 1, want])
 		else:
-			eq(styles.get(want, ""), "sphere", "floor %d (%s): the alien/sphere music" % [i + 1, want])
+			# v0.15g: the beyond set (glitchy ambient horror) took floors 9-14 from the space loops.
+			eq(styles.get(want, ""), "beyond", "floor %d (%s): the beyond-floor-8 music" % [i + 1, want])
 	eq(used.size(), BANDS, "14 floors, 14 different loops")
 	# Overtime: the bands from loop_from again, each with its band's loop.
 	var loop_from := int(s.floor_cfg.get("loop_from", 0))
@@ -150,26 +151,41 @@ func test_boss_rooms_still_switch_to_boss_and_final() -> void:
 	m.queue_free()
 
 
-## v0.15e (Mark's mail of 18 Dec 2026): the alt levels' track (industrial, distorted) and the
-## beyond-floor-8 track (glitchy ambient horror) are in the theme and load, ready to wire; no band
-## plays them yet, and no floor plays a retired v0.10 office loop.
-func test_the_alt_and_beyond_tracks_are_ready_but_not_wired() -> void:
+## v0.15e (Mark's mail of 18 Dec 2026): the alt levels' track (industrial, distorted) is in the
+## theme and loads, ready to wire; no band plays it yet. v0.15g: the beyond set plays floors 9-14
+## (one loop each, test above), and no floor plays a retired loop (the v0.10 office and space loops).
+func test_the_alt_track_is_ready_and_nothing_retired_is_left() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	var m := _player(pack)
 	var styles := _styles(pack)
-	for want in [["alt_foundry", "alt"], ["beyond_static", "beyond"]]:
-		check(m.tracks.get(want[0]) is AudioStreamOggVorbis, "%s is loaded" % want[0])
-		eq(styles.get(want[0], ""), want[1], "%s has the style %s" % [want[0], want[1]])
-		check(not m.floors.values().has(want[0]) and not m.rooms.values().has(want[0]) \
-			and m.boss_track != want[0] and m.final_track != want[0], "no band or room plays %s yet" % want[0])
+	check(m.tracks.get("alt_foundry") is AudioStreamOggVorbis, "alt_foundry is loaded")
+	eq(styles.get("alt_foundry", ""), "alt", "alt_foundry has the style alt")
+	check(not m.floors.values().has("alt_foundry") and not m.rooms.values().has("alt_foundry") \
+		and m.boss_track != "alt_foundry" and m.final_track != "alt_foundry", "no band or room plays alt_foundry yet")
 	for name in m.tracks:
-		check(styles.get(name, "") in ["classic", "sphere", "boss", "calm", "alt", "beyond"],
-			"%s has a current style (%s), no retired office loop" % [name, styles.get(name, "")])
+		check(styles.get(name, "") in ["classic", "boss", "calm", "alt", "beyond"],
+			"%s has a current style (%s), no retired office or space loop" % [name, styles.get(name, "")])
 	# The theme folder holds no retired loop either (the web download stays lean).
 	var prov = JSON.parse_string(FileAccess.get_file_as_string(pack.dir + "audio/music/provenance.json"))
 	for f in (prov.get("files", {}) as Dictionary):
-		check(str(prov["files"][f].get("style", "")) != "office", "%s: no retired office loop in provenance" % f)
+		check(not str(prov["files"][f].get("style", "")) in ["office", "sphere"], "%s: no retired loop in provenance" % f)
 	for f in DirAccess.get_files_at(pack.dir + "audio/music"):
 		if f.ends_with(".ogg"):
 			check((prov.get("files", {}) as Dictionary).has(f), "%s is in provenance" % f)
 	m.queue_free()
+
+
+## v0.15g (Mark, 19 Dec 2026: "Muziek beter, maar het volume wisselt soms"): every loop was rendered
+## to one loudness target and its short-term spread kept small (tools/music/render.py checks the
+## files themselves); here the provenance says so for every loop the game plays.
+func test_every_loop_has_one_loudness() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	var prov = JSON.parse_string(FileAccess.get_file_as_string(pack.dir + "audio/music/provenance.json"))
+	var target := -99.0
+	for f in (prov.get("files", {}) as Dictionary):
+		var meta: Dictionary = prov["files"][f]
+		if target < -98.0:
+			target = float(meta.get("loudness_target_lufs", 0.0))
+		eq(float(meta.get("loudness_target_lufs", 0.0)), target, "%s: the same loudness target as every other file" % f)
+		eq(str(meta.get("music_version", "")), "v0.15g", "%s: rendered with the v0.15g leveller" % f)
+	eq(target, -18.0, "the target is -18 LUFS")
