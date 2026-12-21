@@ -41,6 +41,16 @@ const FEET := 18
 const PLAYER_FEET := 16
 ## Ticks per walk-cycle frame (8 before the tempo pass: faster feet for the faster walk).
 const WALK_TICKS := 6
+## v0.15q (Mark, 21 Dec 2026: "Death animations, hit animations etc. Dit brengt een game tot leven.
+## Niet lopen, bij stilstaan."): standing still, the character breathes and blinks instead of
+## holding a walk frame: its `<sprite>-idle.png` (art/chibi-v15q/build.py), 8 frames: 0-3 the
+## breath (IDLE_TICKS each), 4-7 the same with the eyes shut (BLINK_TICKS every BLINK_EVERY).
+const IDLE_FRAMES := 8
+const IDLE_TICKS := 14
+const BLINK_EVERY := 197
+const BLINK_TICKS := 7
+## The worn pieces' frame for the idle breath (the walk strip's frame 1 is the body a row up).
+const IDLE_WEAR := [0, 1, 1, 0]
 ## Control presets (docs/how-to/playtest.md, Mark's mail of 4 Dec 2026):
 ## "mouse" (default): WASD or the arrow keys move, the held left mouse button shoots towards the
 ##   pointer;
@@ -101,6 +111,9 @@ var _familiar_sprites: Array[Sprite2D] = []
 var _rim_mat: ShaderMaterial
 var _player_last := Vector2.ZERO
 var _player_walk := 0.0
+## v0.15q: the player stands still (the idle strip shows) and the wearables' frame to match.
+var _player_idle := false
+var _wear_frame := 0
 var _hitbox: Node2D
 var _hud: Control
 var _touch: Control
@@ -834,11 +847,19 @@ func _apply_character_look() -> void:
 		rel = str(tiers[tier - 1])
 	if not ResourceLoader.exists(pack.dir + rel):
 		rel = pack.meta["player"]["sprite"]
+	# v0.15q: standing still (not transformed), the idle strip beside the walk strip.
+	var idle := false
+	if _player_idle and tier <= 0:
+		var irel := rel.get_basename() + "-idle.png"
+		if ResourceLoader.exists(pack.dir + irel):
+			rel = irel
+			idle = true
 	var tex := pack.texture(rel)
 	if _player.texture == tex:
 		return
+	_player.frame = 0
 	_player.texture = tex
-	_player.hframes = int(pack.meta["player"].get("frames", 1))
+	_player.hframes = IDLE_FRAMES if idle else int(pack.meta["player"].get("frames", 1))
 	_player.offset = Vector2(-_player.texture.get_width() / _player.hframes / 2.0, -_player.texture.get_height()).floor()
 	_align_wear()
 
@@ -2564,7 +2585,15 @@ func _render(stepped := true) -> void:
 		var ax := CoreSim.DIRS8[sim.aim].x
 		if absf(ax) > 0.1:
 			_player.flip_h = ax < 0.0
-	_player.frame = 0 if _player_walk == 0.0 else (int(_player_walk) / WALK_TICKS + 1) % _player.hframes
+	_player_idle = _player_walk == 0.0
+	_apply_character_look()
+	if _player.hframes == IDLE_FRAMES:
+		var breath := (sim.tick / IDLE_TICKS) % 4
+		_player.frame = breath + (4 if sim.tick % BLINK_EVERY < BLINK_TICKS else 0)
+		_wear_frame = IDLE_WEAR[breath]
+	else:
+		_player.frame = 0 if _player_walk == 0.0 else (int(_player_walk) / WALK_TICKS + 1) % _player.hframes
+		_wear_frame = _player.frame
 	# v0.15i: the tentacle moves first, so its strip hides in the same frame the drawn one shows.
 	_sync_tentacle()
 	if stepped and _tentacle != null:
@@ -2677,7 +2706,7 @@ func _update_wear() -> void:
 				var tex := pack.texture(alt if not alt.is_empty() else rel)
 				if tex != null and w.texture != tex:
 					w.texture = tex
-			w.frame = _player.frame
+			w.frame = _wear_frame
 			w.flip_h = _player.flip_h
 		_place_wear(w)
 	_wear_key = keys

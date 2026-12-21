@@ -75,9 +75,18 @@ func test_wearable_items_show_on_the_character() -> void:
 		var hat := hat_tex.get_image()
 		var top := hat.get_height() - sp.get_height()
 		var fw := hat.get_width() / 4
+		var spi := sp.get_image()
+		var pw := spi.get_width() / 4
 		for k in 4:
+			# v0.15q: the player's own top row in this frame (the chibi's head starts lower in its
+			# frame than the old figure's, so the hat strip no longer needs extra rows on top).
+			var head := spi.get_height()
+			for y in spi.get_height():
+				for x in pw:
+					if spi.get_pixel(k * pw + x, y).a > 0.5:
+						head = mini(head, y)
 			var above := 0
-			for y in top + 2:
+			for y in top + head + 2:
 				for x in fw:
 					if hat.get_pixel(k * fw + x, y).a > 0.5:
 						above += 1
