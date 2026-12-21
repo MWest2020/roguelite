@@ -2449,7 +2449,7 @@ def boss(T):
             if bar in (7, 15) and st >= 12:
                 continue
             ch = [r, semi(r, 3), semi(r, 7)]
-            b = memo(bc, round(r, 2), lambda: brass(rng, ch, 1.5 * T.step_s, kind="stab", decay=0.18, rel=0.2, bright=1.3, players=3))
+            b = memo(bc, (round(r, 2), *(round(c, 2) for c in chs)), lambda: brass(rng, ch, 1.5 * T.step_s, kind="stab", decay=0.18, rel=0.2, bright=1.3, players=3))
             T.add("brass", T.t(bar, st), b)
     for bar in (0, 8):
         T.add("braam", T.t(bar), braam(rng, hz("G1"), 3 * T.beat_s))
@@ -2821,7 +2821,7 @@ def drive(T, roots, chords, *, half_time=False, chug_from=0, stabs_from=8, kick_
             if bar in (7, 15) and st >= 12:
                 continue
             chs = [r, *(fold(c, r * 1.01, r * 2.02) for c in chords[bar][1:])]
-            b = memo(bc, round(r, 2), lambda: brass(rng, chs, 1.5 * T.step_s, kind="stab", decay=0.18, rel=0.2, bright=1.3,
+            b = memo(bc, (round(r, 2), *(round(c, 2) for c in chs)), lambda: brass(rng, chs, 1.5 * T.step_s, kind="stab", decay=0.18, rel=0.2, bright=1.3,
                                                     players=3))
             T.add("stab", T.t(bar, st), b)
 
@@ -2904,7 +2904,8 @@ def classic(T, cfg):
 
     # v0.15o: the boss engine under the floor (drive()), plus the floor's own colour percussion.
     roots = [fold(chord_of(tonic, prog[bar % 8])[0], 41.0, 82.0) for bar in range(BARS)]
-    chords = [sorted(fold(f, 196.0, 392.0) for f in chord_of(tonic, prog[bar % 8])) for bar in range(BARS)]
+    # root, third, fifth in that order (drive()'s stabs take [0] as the root; agy's review of #105)
+    chords = [[fold(f, 196.0, 392.0) for f in chord_of(tonic, prog[bar % 8])] for bar in range(BARS)]
     drive(T, roots, chords, chug_from=cfg.get("chug_from", 0), snare=cfg.get("snare", 188.0))
     big = taiko(rng, f=52, decay=0.9, slap=0.3, length=2.4)
     mid = taiko(rng, f=78, decay=0.45, slap=0.4, length=1.4)
@@ -3068,7 +3069,7 @@ BEYOND = {
         root="F#1", metal=((0, "C4", 0.5), (4, "E4", -0.4), (8, "A#3", 0.4), (12, "D4", -0.5)), metal_detune=(1.0, 1.0, 1.0, 0.97),
         choir=((2, "F#4 G#4 C5"), (10, "E4 F#4 A#4")), heart=(1, 6, 10, 14),
         ghost=((6, "F#5", 30, 50, 1.0, False, -0.5), (14, "G#5", 40, 65, 1.6, False, 0.5)),
-        stutter=((3, 2.0), (8, 0.5), (12, 1.5), (15, 1.0)), impact=38, detail="satellite", riff=(0, 0, 2, 0, 0, 0, 4, 2)),
+        stutter=((3, 2.0), (8, 0.5), (12, 1.5), (15, 1.0)), impact=38, detail="satellite", riff=(0, 0, 2, 0, 0, 0, 4, 2), mode="whole"),
     "deep": dict(  # floor 13, deep space: the heartbeat comes closer, whispers, a braam
         root="D2", metal=((0, "Ab3", -0.4), (4, "Eb4", 0.4), (8, "D4", -0.3), (12, "A3", 0.5)), metal_detune=(1.0, 0.97, 1.0, 1.0),
         choir=((2, "D3 Eb3 A3"), (10, "C#3 D3 Ab3")), heart=(0, 2, 4, 6, 8, 10, 12, 14),
@@ -3082,9 +3083,27 @@ BEYOND = {
 }
 
 
+PHRYGIAN = (0, 1, 3, 5, 7, 8, 10)
+
+
+def beyond_triad(offset, mode):
+    """The triad on a riff step (semitones above the floor's root), in the floor's mode (agy's review
+    of #105): phrygian = stacked scale thirds (the flat II and III major); a step outside the
+    scale is a diminished triad; whole = the augmented triad of the whole-tone scale."""
+    if mode == "whole":
+        return (0, 4, 8)
+    deg = offset % 12
+    if deg not in PHRYGIAN:
+        return (0, 3, 6)
+    i = PHRYGIAN.index(deg)
+    third = PHRYGIAN[(i + 2) % 7] + (12 if i + 2 >= 7 else 0) - deg
+    fifth = PHRYGIAN[(i + 4) % 7] + (12 if i + 4 >= 7 else 0) - deg
+    return (0, third, fifth)
+
+
 def beyond(T, cfg):
-    """Beyond floor 8 (Mark, 18 Dec 2026: "glitchy, experimental, ambient horror"): no steady
-    beat. A beating drone and a breathing sub, bowed metal swelling in and out, a choir cluster
+    """Beyond floor 8 (Mark, 18 Dec 2026: "glitchy, experimental, ambient horror"; v0.15o: with
+    drive()'s half-time beat under it, no longer beatless). A beating drone and a breathing sub, bowed metal swelling in and out, a choir cluster
     that bends, a heartbeat now and then, crackle, and the motif as a ghost that drifts out of
     tune; then the loop itself stutters: slices of it repeat, freeze, and fall apart into crushed
     bits before the room comes back. One detail per floor of where the climb is."""
@@ -3148,7 +3167,8 @@ def beyond(T, cfg):
     rr = fold(root, 41.0, 82.0)
     riff = cfg.get("riff", (0, 0, 1, 0, 0, 0, -2, 1))
     roots = [semi(rr, riff[bar % len(riff)]) for bar in range(BARS)]
-    chords = [sorted(fold(semi(r, c), 196.0, 392.0) for c in (0, 3, 7)) for r in roots]
+    chords = [[fold(semi(rr, o + c), 196.0, 392.0) for c in beyond_triad(o, cfg.get("mode", "phrygian"))]
+              for o in (riff[bar % len(riff)] for bar in range(BARS))]
     drive(T, roots, chords, half_time=True, stabs_from=BARS, kick_f=(130.0, 44.0), snare=170.0, string_fig=(0, 1, 2, 1))
 
     def stutter(out):
