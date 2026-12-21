@@ -140,10 +140,15 @@ func test_floor_four_is_social_media() -> void:
 		TranslationServer.set_locale(loc)
 		check(tr("BARK_BOSS_PURPOSE_0") != "BARK_BOSS_PURPOSE_0", "%s: the boss talks" % loc)
 		check(tr("PHASE_BOSS_PURPOSE_NAME") != "PHASE_BOSS_PURPOSE_NAME", "%s: the 1 July card" % loc)
-	# A floor-4 sim draws that boss.
-	var s: CoreSim = FLOOR.floor_sim("FLOOR410")
-	s.start_floor(3)
-	eq(str(pack.enemy_defs()[s.floor.boss_type]["id"]), "boss_purpose", "floor 4 draws De Chief Purpose Officer")
+	# Floor-4 sims draw that boss (or the alternative), and De Chief Purpose Officer within a few
+	# seeds (v0.15p: the layout stream draws fewer desks, so one fixed seed's boss moved).
+	var seen := {}
+	for code in ["FLOOR410", "FLOOR411", "FLOOR412", "FLOOR413", "FLOOR414", "FLOOR415"]:
+		var s: CoreSim = FLOOR.floor_sim(code)
+		s.start_floor(3)
+		seen[str(pack.enemy_defs()[s.floor.boss_type]["id"])] = true
+	check(seen.keys().all(func(b): return b in ["boss_purpose", "boss_picket"]), "floor 4 draws only its own bosses (%s)" % str(seen.keys()))
+	check(seen.has("boss_purpose"), "floor 4 draws De Chief Purpose Officer")
 
 
 func test_pickups_reach_further() -> void:
