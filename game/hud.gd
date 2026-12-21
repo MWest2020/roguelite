@@ -101,6 +101,16 @@ const ATTACK_BARK_CHANCE := 0.35
 ## v0.14 at least this many seconds between two attack lines (a boss moves every second or two).
 const ATTACK_BARK_GAP := 2.4
 var _attack_bark_wait := 0.0
+## v0.15j (Mark, 19 Dec 2026: "Ik denk heel af en toe gewoon 1-2 woorden per enemy type"): now and
+## then a colleague says one or two words of its type (text.json WORD_<ID>_n), in a small bubble:
+## rare (WORD_GAP seconds apart, drawn from the visual stream), short-lived (WORD_TIME), and never
+## while another bubble is up; an attack line that comes in takes its place.
+const WORD_GAP := Vector2(18.0, 32.0)
+const WORD_TIME := 1.6
+## --barks-often (preview clips only, game/main.gd): the gap drops to this, so a 40 s clip shows a few.
+const WORD_GAP_OFTEN := Vector2(4.0, 6.0)
+var words_often := false
+var _word_wait := 10.0
 ## v0.4 rivals (Mark's playtest of 5 Dec 2026: "role types die elkaar niet mogen en comments over
 ## elkaar maken"): two roles that cannot stand each other (enemies.json `rivals`) and stand within
 ## RIVAL_REACH units bicker: one says RIVAL_<A>_VS_<B>_k, the other answers RIVAL_<A>_VS_<B>_Rk a
@@ -203,7 +213,13 @@ func option_at(p: Vector2) -> int:
 
 
 func free_bubble(tip: Vector2, text: String) -> void:
+	_drop_words()
 	_free_bubbles.append([tip, text, BARK_TIME])
+
+
+## v0.15j: a colleague's short word makes way for any other bubble that comes in.
+func _drop_words() -> void:
+	_barks = _barks.filter(func(b): return not str(b[1]).begins_with("WORD_"))
 
 
 func money_pop(amount: int, at: Vector2) -> void:
@@ -244,6 +260,7 @@ func reset_run() -> void:
 	_free_bubbles.clear()
 	_reply = []
 	_bark_wait = 2.0
+	_word_wait = 10.0
 
 
 ## Drops the texts that were translated when they appeared (after a language switch).
@@ -330,6 +347,7 @@ func hide_lore() -> void:
 
 ## v0.8: a boss's signature line in a bubble over it, as the fight starts.
 func taunt(type: int, text: String) -> void:
+	_drop_words()
 	_taunts.append([type, text, 4.5])
 
 
@@ -416,6 +434,8 @@ func _update_barks(dt: float) -> void:
 				_barks.append([_reply[0], _reply[1], BARK_TIME])
 			_reply = []
 	_attack_barks(rng, dt)
+	if _words(rng, dt):
+		return
 	for ev in sim.ev_infights:
 		if _reply.is_empty() and _barks.is_empty() and _banner_time <= 0.0:
 			_rival_exchange(sim.enemies.slot_of(ev[3]), sim.enemies.slot_of(ev[4]), rng)
@@ -458,6 +478,39 @@ func _update_barks(dt: float) -> void:
 		_barks.append([sim.enemies.id[e], "%s%d" % [prefix, k], BARK_TIME])
 
 
+## v0.15j: a colleague's one or two words (WORD_<ID>_n), when one is due and the room is quiet:
+## no bubble up, no exchange waiting, no banner, title card or boss taunt. Returns true when one
+## started (the full lines wait their turn after it).
+func _words(rng: RandomNumberGenerator, dt: float) -> bool:
+	if words_often:
+		_word_wait = minf(_word_wait, WORD_GAP_OFTEN.y)
+	_word_wait -= dt
+	if _word_wait > 0.0:
+		return false
+	if not _barks.is_empty() or not _reply.is_empty() or not _taunts.is_empty() or not _free_bubbles.is_empty() \
+			or _banner_time > 0.0 or _intro_time > 0.0 or sim.enemies.alive_count() == 0:
+		return false
+	var live := []
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] != 0 and pack.count_keys("WORD_%s_" % str(pack.enemy_defs()[sim.enemies.type[e]].get("id", "")).to_upper()) > 0:
+			live.append(e)
+	if live.is_empty():
+		return false
+	var gap := WORD_GAP_OFTEN if words_often else WORD_GAP
+	_word_wait = rng.randf_range(gap.x, gap.y)
+	var e: int = live[rng.randi_range(0, live.size() - 1)]
+	var prefix := "WORD_%s_" % str(pack.enemy_defs()[sim.enemies.type[e]].get("id", "")).to_upper()
+	var n := pack.count_keys(prefix)
+	var k := rng.randi_range(0, n - 1)
+	if n > 1 and k == _bark_last.get(prefix, -1):
+		k = (k + 1) % n
+	_bark_last[prefix] = k
+	_barks.append([sim.enemies.id[e], "%s%d" % [prefix, k], WORD_TIME])
+	# The full lines keep their distance from it.
+	_bark_wait = maxf(_bark_wait, 3.0)
+	return true
+
+
 ## v0.14 (Mark, 17 Dec 2026: "HR lady should say it's a safe space while attacking you"): when a
 ## colleague starts a move, it may say a line of that move (BARK_<ID>_<ATTACK>_n) or of its
 ## attacks in general (BARK_<ID>_ATTACK_n): a boss always, a colleague now and then. The line
@@ -492,7 +545,8 @@ func _attack_barks(rng: RandomNumberGenerator, dt: float) -> void:
 		if n > 1 and k == _bark_last.get(prefix, -1):
 			k = (k + 1) % n
 		_bark_last[prefix] = k
-		_barks = _barks.filter(func(b): return int(b[0]) != int(ev[3]))
+		# v0.15j: a short word on another colleague makes way too (never two bubbles at once).
+		_barks = _barks.filter(func(b): return int(b[0]) != int(ev[3]) and not str(b[1]).begins_with("WORD_"))
 		_barks.append([int(ev[3]), "%s%d" % [prefix, k], BARK_TIME])
 		_attack_bark_wait = ATTACK_BARK_GAP
 		return

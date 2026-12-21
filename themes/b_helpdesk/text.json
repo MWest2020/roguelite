@@ -4,6 +4,7 @@
     "Verander alleen de tekst tussen de aanhalingstekens achter \"nl\" (Nederlands) en \"en\" (Engels).",
     "Een lijst [ ... ] is een reeks: de game kiest er willekeurig een regel uit. Een regel toevoegen: kopieer een regel, zet een komma tussen twee regels.",
     "\"antwoord\" is het antwoord van de andere collega (ruzies tussen rivalen).",
+    "WORD_<ID>: een of twee woorden die een collega heel af en toe zegt, in een klein ballonnetje (v0.15j). Houd ze kort: hooguit twee woorden.",
     "Een aanhalingsteken in de tekst zelf: schrijf \\\" of gebruik ‘ ’. %d en %s zijn plekken voor een getal of naam: laat ze staan.",
     "De sleutels in HOOFDLETTERS niet veranderen. Uitleg: docs/how-to/tweak-and-run.md"
   ],
@@ -11,6 +12,11 @@
   "Vijanden": {
     "De Klant (de_klant)": {
       "ENEMY_DE_KLANT": {"nl": "De Klant", "en": "The Client"},
+      "WORD_DE_KLANT": [
+        {"nl": "P1.", "en": "P1."},
+        {"nl": "Dat ding.", "en": "That thing."},
+        {"nl": "Ik niet.", "en": "Wasn't me."}
+      ],
       "BESTIARY_DE_KLANT": {"nl": "Eindgebruiker. Heeft nooit ergens op geklikt, ook niet op wat het stuk maakte. Sinds het oortje is elk ongemak een P1.", "en": "End user. Has never clicked anything, including the thing that broke it. Since the earpiece, every inconvenience is a P1."},
       "BARK_DE_KLANT": [
         {"nl": "Sinds jullie update piept mijn bureaustoel.", "en": "Ever since your patch, my chair squeaks."},
@@ -42,6 +48,11 @@
 
     "De Stagiair (de_stagiair)": {
       "ENEMY_DE_STAGIAIR": {"nl": "De Stagiair", "en": "The Intern"},
+      "WORD_DE_STAGIAIR": [
+        {"nl": "Studiepunten.", "en": "For credits."},
+        {"nl": "Onbetaald.", "en": "Unpaid."},
+        {"nl": "Welke kabel?", "en": "Which cable?"}
+      ],
       "BESTIARY_DE_STAGIAIR": {"nl": "Enthousiast, onbetaald en immuun voor waarschuwingen. Trekt de belangrijkste kabel eruit om te kijken wat hij doet.", "en": "Eager, unpaid and immune to warning pop-ups. Unplugs the most important cable to see what it does."},
       "BARK_DE_STAGIAIR": [
         {"nl": "Ik heb de database opgeruimd. Hij is nu veel kleiner.", "en": "I cleaned up the database. It's much smaller now."},
@@ -71,6 +82,11 @@
 
     "De Projectmanager (de_projectmanager)": {
       "ENEMY_DE_PROJECTMANAGER": {"nl": "De Projectmanager", "en": "The Project Manager"},
+      "WORD_DE_PROJECTMANAGER": [
+        {"nl": "Status: groen.", "en": "Status: green."},
+        {"nl": "Even syncen?", "en": "Quick sync?"},
+        {"nl": "Voor vrijdag.", "en": "By Friday."}
+      ],
       "BESTIARY_DE_PROJECTMANAGER": {"nl": "Eigenaar van de planning, de slides en jouw weekend. De mijlpaal was vorige dinsdag. De status is groen.", "en": "Owns the planning, the slides and your weekend. The milestone was last Tuesday. The status is green."},
       "BARK_DE_PROJECTMANAGER": [
         {"nl": "Ik had buffer ingepland. Sales heeft hem verkocht.", "en": "I planned in buffer. Sales has already sold it."},
@@ -98,6 +114,11 @@
 
     "De Scrum Master (de_scrum_master)": {
       "ENEMY_DE_SCRUM_MASTER": {"nl": "De Scrum Master", "en": "The Scrum Master"},
+      "WORD_DE_SCRUM_MASTER": [
+        {"nl": "Blocker.", "en": "Blocker."},
+        {"nl": "Stand-up.", "en": "Stand-up."},
+        {"nl": "Geeltje?", "en": "Sticky note?"}
+      ],
       "BESTIARY_DE_SCRUM_MASTER": {"nl": "Zweeft tussen whiteboards en laat geeltjes vallen. De stand-up eindigt als de kolommen op één lijn staan, eerder niet.", "en": "Drifts between whiteboards, shedding sticky notes. The stand-up ends when the columns align, and not before."},
       "BARK_DE_SCRUM_MASTER": [
         {"nl": "We staan, dus het is kort. Uur twee.", "en": "We're standing, so it's quick. Hour two."},
@@ -120,6 +141,11 @@
 
     "De Printer (de_printer)": {
       "ENEMY_DE_PRINTER": {"nl": "De Printer", "en": "The Printer"},
+      "WORD_DE_PRINTER": [
+        {"nl": "Lade 2.", "en": "Tray 2."},
+        {"nl": "Toner op.", "en": "Low toner."},
+        {"nl": "Vastgelopen.", "en": "Jammed."}
+      ],
       "BESTIARY_DE_PRINTER": {"nl": "Laserprinter, tweede verdieping. Ging in 2019 op de wifi en kwam nooit meer terug. Print wat niemand stuurde. Neemt toner aan als offer en keurt hem dan af als niet-origineel.", "en": "Laser printer, 2nd floor. Joined the wifi in 2019 and never came back. Prints what nobody sent. Accepts toner as tribute, then rejects it as non-genuine."},
       "BARK_DE_PRINTER": [
         {"nl": "Magenta is op. Zwart printen geweigerd.", "en": "Low magenta. Cannot print black text."},
@@ -148,6 +174,11 @@
 
     "De Recruiter (de_recruiter)": {
       "ENEMY_DE_RECRUITER": {"nl": "De Recruiter", "en": "The Recruiter"},
+      "WORD_DE_RECRUITER": [
+        {"nl": "Marktconform.", "en": "Competitive."},
+        {"nl": "Belletje?", "en": "Quick call?"},
+        {"nl": "Toptalent.", "en": "Rockstar."}
+      ],
       "BESTIARY_DE_RECRUITER": {"nl": "Talentscout, tegenwoordig op provisie bij iets ouders. Klampt iedereen met een kabel aan voor een onbetaalde rol vol groeiperspectief.", "en": "Talent scout, now on commission from something older. Corners anyone holding a cable to pitch an unpaid role with growth potential."},
       "BARK_DE_RECRUITER": [
         {"nl": "Salaris bespreken we in ronde zes. Van zes.", "en": "We discuss salary in round six. Of six."},
@@ -170,6 +201,10 @@
 
     "De Influencer (de_influencer)": {
       "ENEMY_DE_INFLUENCER": {"nl": "De Influencer", "en": "The Influencer"},
+      "WORD_DE_INFLUENCER": [
+        {"nl": "Geen filter.", "en": "No filter."},
+        {"nl": "Content.", "en": "Content."}
+      ],
       "BESTIARY_DE_INFLUENCER": {"nl": "Beheert de bedrijfsfeed. Filmt elke crisis en gooit er likes naar. De likes doen pijn.", "en": "Runs the company feed. Films every crisis and throws likes at it. The likes hurt."},
       "BARK_DE_INFLUENCER": [
         {"nl": "Kun je hem nog een keer bevrijden? Ik filmde niet.", "en": "Can you free him again? I wasn't recording."},
@@ -198,6 +233,11 @@
 
     "De Consultant (de_consultant)": {
       "ENEMY_DE_CONSULTANT": {"nl": "De Consultant", "en": "The Consultant"},
+      "WORD_DE_CONSULTANT": [
+        {"nl": "Declarabel.", "en": "Billable."},
+        {"nl": "Teller loopt.", "en": "Meter's on."},
+        {"nl": "Ligt eraan.", "en": "It depends."}
+      ],
       "BESTIARY_DE_CONSULTANT": {"nl": "Externe adviseur, gedeclareerd per ademhaling. Gooit met facturen. Heeft vijftig slides, allemaal met jouw eigen vraag.", "en": "External advisor, billed per breath. Throws invoices. Has fifty slides, each one your own question."},
       "BARK_DE_CONSULTANT": [
         {"nl": "Gebenchmarkt tegen bedrijven die niet meer bestaan.", "en": "Benchmarked against firms that no longer exist."},
@@ -222,6 +262,11 @@
 
     "De Melding (de_melding)": {
       "ENEMY_DE_MELDING": {"nl": "De Melding", "en": "The Notification"},
+      "WORD_DE_MELDING": [
+        {"nl": "Typt...", "en": "Typing..."},
+        {"nl": "@allen", "en": "@all"},
+        {"nl": "Gezien.", "en": "Seen."}
+      ],
       "BESTIARY_DE_MELDING": {"nl": "Een zwerm ongelezen chatberichten uit de kanalen van C.T.H.U.L.H.U. Laat je hem liggen, dan wordt hij meer en luider.", "en": "A swarm of unread chat messages from C.T.H.U.L.H.U.'s channels. Leave it unread and it multiplies, louder each time."},
       "BARK_DE_MELDING": [
         {"nl": "Hoi :)", "en": "Hey :)"},
@@ -245,6 +290,10 @@
 
     "De Developer (de_developer)": {
       "ENEMY_DE_DEVELOPER": {"nl": "De Developer", "en": "The Developer"},
+      "WORD_DE_DEVELOPER": [
+        {"nl": "Werkt hier.", "en": "Works here."},
+        {"nl": "Niet reproduceerbaar.", "en": "Can't repro."}
+      ],
       "BESTIARY_DE_DEVELOPER": {"nl": "Hoodie, koptelefoon, blikje vier. Het oortje glipte langs de noise cancelling naar binnen. Bij elke storing: 'bij mij werkt het.' Geeft geen schattingen, alleen bandbreedtes.", "en": "Hoodie, headphones, can number four. The earpiece got in under the noise cancelling. Every outage: 'works on my machine'. Never gives estimates, only ranges."},
       "BARK_DE_DEVELOPER": [
         {"nl": "Ik zit midden in een rebase. Niet vragen waarop.", "en": "I'm mid-rebase. Don't ask onto what."},
@@ -283,6 +332,10 @@
 
     "De Accountmanager (de_accountmanager)": {
       "ENEMY_DE_ACCOUNTMANAGER": {"nl": "De Accountmanager", "en": "The Account Manager"},
+      "WORD_DE_ACCOUNTMANAGER": [
+        {"nl": "Al verkocht.", "en": "Already sold."},
+        {"nl": "Komt eraan.", "en": "Coming soon."}
+      ],
       "BESTIARY_DE_ACCOUNTMANAGER": {"nl": "Pak met de glans van een nieuwe leasebak, beide duimen standaard omhoog. Verkoopt features die nog niet bestaan. Het oortje veranderde weinig; hij sluit alleen sneller.", "en": "Suit with a lease-car shine, both thumbs permanently up. Sells features that don't exist yet. The earpiece didn't change much; he just closes faster."},
       "BARK_DE_ACCOUNTMANAGER": [
         {"nl": "Bestaat het al? Nee. Heeft het een prijs? Ja.", "en": "Does it exist? No. Does it have a price? Yes."},
@@ -311,6 +364,11 @@
 
     "De Jurist (de_jurist)": {
       "ENEMY_DE_JURIST": {"nl": "De Jurist", "en": "The Lawyer"},
+      "WORD_DE_JURIST": [
+        {"nl": "Kleine lettertjes.", "en": "Fine print."},
+        {"nl": "Naar verluidt.", "en": "Allegedly."},
+        {"nl": "Disclaimer.", "en": "Disclaimer."}
+      ],
       "BESTIARY_DE_JURIST": {"nl": "Leesbril, en een ordner die het tapijt deukt. Ziet aansprakelijkheid in elke ademhaling. Sinds het oortje krijgt elke reddingspoging een disclaimer terug, in drievoud, met bijlagen.", "en": "Reading glasses, a binder that dents carpet. Spots liability in every breath. Since the earpiece, every rescue attempt gets a disclaimer back, in triplicate, with exhibits."},
       "BARK_DE_JURIST": [
         {"nl": "Geen ontslag. Een vaststellingsovereenkomst. Teken.", "en": "Not a firing. A mutual separation. Sign here."},
@@ -339,6 +397,11 @@
 
     "De Moderator (de_moderator)": {
       "ENEMY_DE_MODERATOR": {"nl": "De Moderator", "en": "The Moderator"},
+      "WORD_DE_MODERATOR": [
+        {"nl": "Slow mode.", "en": "Slow mode."},
+        {"nl": "Off-topic.", "en": "Off-topic."},
+        {"nl": "Gedempt.", "en": "Muted."}
+      ],
       "BESTIARY_DE_MODERATOR": {"nl": "Hoodie, headset, piepende rubberen hamer. Slaapt niet sinds de server een regelskanaal kreeg. Het oortje maakte het erger: de gang staat nu ook op slow mode, en jij zit op je vierde laatste waarschuwing.", "en": "Hoodie, headset, squeaky rubber gavel. Hasn't slept since the server got a rules channel. The earpiece made it worse: the hallway is on slow mode now, and you're on your fourth final warning."},
       "BARK_DE_MODERATOR": [
         {"nl": "Gesloten als duplicaat. Van zichzelf.", "en": "Closed as duplicate. Of itself."},
@@ -361,6 +424,10 @@
 
     "De Marketeer (de_marketeer)": {
       "ENEMY_DE_MARKETEER": {"nl": "De Marketeer", "en": "The Marketeer"},
+      "WORD_DE_MARKETEER": [
+        {"nl": "Rebrand.", "en": "Rebrand."},
+        {"nl": "Merkwaardig.", "en": "On brand."}
+      ],
       "BESTIARY_DE_MARKETEER": {"nl": "Felle coltrui, rond brilletje, schuimbord, megafoon. Maakt van elke crisis een case. Heeft de afgrond al een moodboard gestuurd.", "en": "Loud turtleneck, round glasses, foam board, megaphone. Turns every crisis into a case study. Has already sent the abyss a moodboard."},
       "BARK_DE_MARKETEER": [
         {"nl": "Brandbook, pagina 40: 'niet doen'. Voorbeeldfoto: jij.", "en": "Brand book, page 40: 'don't'. Example photo: you."},
@@ -384,6 +451,11 @@
 
     "De Postbode (de_postbode)": {
       "ENEMY_DE_POSTBODE": {"nl": "De Postbode", "en": "The Mail Carrier"},
+      "WORD_DE_POSTBODE": [
+        {"nl": "Breekbaar!", "en": "Fragile!"},
+        {"nl": "Even tekenen.", "en": "Sign here."},
+        {"nl": "Niet thuis.", "en": "Not home."}
+      ],
       "BESTIARY_DE_POSTBODE": {"nl": "Uitpuilende tas, een toren pakketten, geen remmen. Sinds het oortje gaan dozen met 'Breekbaar' per luchtpost. Stopt niet. Remt niet. Heeft jouw pakket niet.", "en": "Bulging satchel, a tower of parcels, no brakes. Since the earpiece, boxes marked 'Fragile' travel by air. Does not stop. Does not slow down. Does not have your parcel."},
       "BARK_DE_POSTBODE": [
         {"nl": "Ik heb aangeklopt. Zachtjes. Vanuit de lift.", "en": "I knocked. Quietly. From the lift."},
@@ -406,6 +478,11 @@
 
     "De Programmeur (de_programmeur)": {
       "ENEMY_DE_PROGRAMMEUR": {"nl": "De Programmeur", "en": "The Programmer"},
+      "WORD_DE_PROGRAMMEUR": [
+        {"nl": "Sinds 1998.", "en": "Since 1998."},
+        {"nl": "Niet aankomen.", "en": "Don't touch."},
+        {"nl": "Ongedocumenteerd.", "en": "Undocumented."}
+      ],
       "BESTIARY_DE_PROGRAMMEUR": {"nl": "Grijze staart, sokken in sandalen, een toetsenbord dat je bij de lift hoort. Onderhoudt het salarisscript uit 1998; de AI probeerde het te lezen en moest even gaan liggen. Weigert elk overleg, ook dit.", "en": "Grey ponytail, socks in sandals, a keyboard you can hear from the lift. Maintains the 1998 payroll script; the AI tried to read it and had to lie down. Declines every meeting, including this one."},
       "BARK_DE_PROGRAMMEUR": [
         {"nl": "Geweigerd: dit gevecht. Reden: geen agenda.", "en": "Declined: this fight. Reason: no agenda."},
@@ -429,6 +506,10 @@
 
     "De Loodgieter (de_loodgieter)": {
       "ENEMY_DE_LOODGIETER": {"nl": "De Loodgieter", "en": "The Plumber"},
+      "WORD_DE_LOODGIETER": [
+        {"nl": "Voorrijkosten.", "en": "Callout fee."},
+        {"nl": "Verstopt.", "en": "Clogged."}
+      ],
       "BESTIARY_DE_LOODGIETER": {"nl": "Grijze muts, geel hesje, pijptang, ontstopper. Ziet in alles een leidingprobleem, ook in het netwerk. Sinds het oortje krijgen de servers de schuld van het lek in de kelder en gaat elke zwaai op de meerwerkbon.", "en": "Grey beanie, hi-vis vest, pipe wrench, plunger. Diagnoses everything as pipework, the network included. Since the earpiece, he blames the servers for the basement leak and bills every swing as extra work."},
       "BARK_DE_LOODGIETER": [
         {"nl": "*zuigt lucht tussen de tanden door* Oei. Oei oei.", "en": "*sharp intake of breath* Ooh. Ooh, no."},
@@ -451,6 +532,11 @@
 
     "De Zwam (de_zwam)": {
       "ENEMY_DE_ZWAM": {"nl": "De Zwam", "en": "The Fungus"},
+      "WORD_DE_ZWAM": [
+        {"nl": "Uitgenodigd.", "en": "Invite sent."},
+        {"nl": "Terugkerend.", "en": "Recurring."},
+        {"nl": "Onder voorbehoud.", "en": "Tentative."}
+      ],
       "BESTIARY_DE_ZWAM": {"nl": "Groeit uit een vloerdoos, gloeit turquoise en roept collega's op zoals een agenda uitnodigingen verstuurt. Loopt niet weg. Hoeft ook niet. Eerst plukken, dan pas praten.", "en": "Grows out of a floor socket, glows teal and calls colleagues the way a calendar sends invites. Doesn't walk. Doesn't need to. Pick it first, talk later."},
       "BARK_DE_ZWAM": [
         {"nl": "Ik groei in de kabelgoot. Net als de facturen.", "en": "I grow in the cable tray. Like the invoices."},
@@ -468,6 +554,11 @@
 
     "Dagon (de_dagon)": {
       "ENEMY_DE_DAGON": {"nl": "Dagon", "en": "Dagon"},
+      "WORD_DE_DAGON": [
+        {"nl": "Gearchiveerd.", "en": "Archived."},
+        {"nl": "Waterschade.", "en": "Water damage."},
+        {"nl": "Vochtig.", "en": "Damp."}
+      ],
       "BESTIARY_DE_DAGON": {"nl": "Kwam via het trappenhuis omhoog uit het kelderarchief, dat volgens niemand ooit onder water stond. Geschubd, kieuwen, enorm, met een keycord dat niemand heeft uitgegeven. Gooit vis. Spreekt alleen de oude taal, en de oude taal heeft geen woord voor 'overleg'.", "en": "Came up the stairwell from the basement archive, which nobody remembers being flooded. Scaled, gilled, huge, wearing a lanyard nobody issued. Throws fish. Speaks only the old tongue, and the old tongue has no word for 'meeting'."},
       "BARK_DE_DAGON": [
         {"nl": "Iä! Iä! Dagon roept!", "en": "Iä! Iä! Dagon calls!"},
@@ -486,6 +577,10 @@
 
     "De Engagementboer (de_engagementboer)": {
       "ENEMY_DE_ENGAGEMENTBOER": {"nl": "De Engagementboer", "en": "The Engagement Farmer"},
+      "WORD_DE_ENGAGEMENTBOER": [
+        {"nl": "Meningen?", "en": "Thoughts?"},
+        {"nl": "Eens?", "en": "Agree?"}
+      ],
       "BESTIARY_DE_ENGAGEMENTBOER": {"nl": "Ruitjeshemd, strohoed, een telefoon in elke hand. Zaait meningen, oogst reacties, verkoopt het als 'gesprek'. Via het oortje telt elke reactie op jou als groei.", "en": "Plaid shirt, straw hat, a phone in each hand. Sows opinions, harvests comments, sells it as 'conversation'. Through the earpiece, every reply to you counts as growth."},
       "BARK_DE_ENGAGEMENTBOER": [
         {"nl": "Eens? Typ JA. Oneens? Typ ook JA.", "en": "Agree? Type YES. Disagree? Also type YES."},
@@ -510,6 +605,11 @@
 
     "De Merkambassadeur (de_ambassadeur)": {
       "ENEMY_DE_AMBASSADEUR": {"nl": "De Merkambassadeur", "en": "The Brand Ambassador"},
+      "WORD_DE_AMBASSADEUR": [
+        {"nl": "Woedend.", "en": "Outraged."},
+        {"nl": "Per uur.", "en": "Per hour."},
+        {"nl": "Tot vijf.", "en": "Until five."}
+      ],
       "BESTIARY_DE_AMBASSADEUR": {"nl": "Een demonstrant die het bedrijf zelf heeft ingehuurd: leeg bord, prijskaartje eraan, urenbriefje onder de arm. Boos tegen uurtarief, voor de zaak van deze week. Via het oortje is jij de zaak van deze week.", "en": "A protester the company hired itself: blank sign, price tag still on, timesheet under the arm. Outraged by the hour, for this week's cause. Through the earpiece, you are this week's cause."},
       "BARK_DE_AMBASSADEUR": [
         {"nl": "Wat willen we? ... Even op het kaartje kijken.", "en": "What do we want? ... Hang on, checking the card."},
@@ -534,6 +634,11 @@
 
     "De Ringlamp (de_ringlamp)": {
       "ENEMY_DE_RINGLAMP": {"nl": "De Ringlamp", "en": "The Ring Light"},
+      "WORD_DE_RINGLAMP": [
+        {"nl": "Geheugen vol.", "en": "Storage full."},
+        {"nl": "Goede kant?", "en": "Good side?"},
+        {"nl": "Gouden uurtje.", "en": "Golden hour."}
+      ],
       "BESTIARY_DE_RINGLAMP": {"nl": "Een ringlamp op drie poten, met een telefoon in het midden die terugkijkt. Maakt van elke crisis goed licht. Via het oortje is jouw slechtste kant de content.", "en": "A ring light on three legs, with a phone in the middle that looks back. Turns every crisis into good lighting. Through the earpiece, your worst side is the content."},
       "BARK_DE_RINGLAMP": [
         {"nl": "Kijk in de lamp. Nee, IN de lamp.", "en": "Look into the light. No, INTO the light."},
@@ -553,6 +658,10 @@
   "Bazen": {
     "De Manager (boss_manager)": {
       "ENEMY_BOSS_MANAGER": {"nl": "De Manager", "en": "The Manager"},
+      "WORD_BOSS_MANAGER": [
+        {"nl": "Mijn idee.", "en": "My idea."},
+        {"nl": "Donderdag.", "en": "Thursday."}
+      ],
       "BESTIARY_BOSS_MANAGER": {"nl": "Middenmanager. Maakte van andermans idee binnen drie seconden het zijne; met het oortje is dat er nog één. Heeft een visie. Die wisselt op donderdag.", "en": "Middle manager. Could adopt a colleague's idea as his own in three seconds; the earpiece got it down to one. Has a vision. It changes on Thursdays."},
       "BOSS_INTRO_BOSS_MANAGER": {"nl": "DE MANAGER — 'Ik had dit eigenlijk al eerder bedacht'", "en": "THE MANAGER — 'Actually, I Came Up With This First'"},
       "BOSS_HINT_BOSS_MANAGER": [
@@ -576,6 +685,10 @@
 
     "De Dame van HR (boss_hr)": {
       "ENEMY_BOSS_HR": {"nl": "De Dame van HR", "en": "The Lady from HR"},
+      "WORD_BOSS_HR": [
+        {"nl": "Genoteerd.", "en": "Noted."},
+        {"nl": "Formulier 7B.", "en": "Form 7B."}
+      ],
       "BESTIARY_BOSS_HR": {"nl": "Hoedster van het handboek, de stempel en de verplichte e-learning. Sinds het oortje is elke stap buiten de lijntjes een officiële waarschuwing, nog voor je voet neerkomt.", "en": "Keeper of the handbook, the stamp and the mandatory e-learning. Since the earpiece, every step out of line is a written warning before your foot lands."},
       "BOSS_INTRO_BOSS_HR": {"nl": "HOOFD PERSONEELSZAKEN — 'Graag eerst even tekenen voor ontvangst'", "en": "HEAD OF HR — 'Please Sign Here Before Panicking'"},
       "BOSS_HINT_BOSS_HR": [
@@ -609,6 +722,10 @@
 
     "Smelly Cat (boss_kater)": {
       "ENEMY_BOSS_KATER": {"nl": "Smelly Cat", "en": "Smelly Cat"},
+      "WORD_BOSS_KATER": [
+        {"nl": "Ksss.", "en": "Hsss."},
+        {"nl": "Mijn code.", "en": "My code."}
+      ],
       "BESTIARY_BOSS_KATER": {"nl": "Senior developer. Woonde al lang vóór het oortje in een muf kattenpak onder zijn bureau; niemand merkte verschil. Blaast naar frisse lucht. Bewaakt code die alleen hij kan lezen.", "en": "Senior developer. Moved under his desk in a cat suit long before the earpiece; nobody noticed the difference. Hisses at fresh air. Guards code only he can read."},
       "BOSS_INTRO_BOSS_KATER": {"nl": "SMELLY CAT — 'Sinds 2021 Niet Uitgelogd'", "en": "SMELLY CAT — 'I Haven't Logged Off Since 2021'"},
       "BOSS_HINT_BOSS_KATER": [
@@ -633,6 +750,10 @@
 
     "De Ambitieuze Trainee (boss_ambitie)": {
       "ENEMY_BOSS_AMBITIE": {"nl": "De Ambitieuze Trainee", "en": "The Ambitious Trainee"},
+      "WORD_BOSS_AMBITIE": [
+        {"nl": "05:00.", "en": "05:00."},
+        {"nl": "Geen pauze.", "en": "No lunch."}
+      ],
       "BESTIARY_BOSS_AMBITIE": {"nl": "Trainee, maand drie. Het oortje draait op dubbele snelheid; zij noemen dat een groeimindset. Collega's zijn sporten van de ladder. De wekker van vijf uur is een persoonlijkheid.", "en": "Trainee, month three. Their earpiece runs at double speed; they call it a growth mindset. Colleagues are rungs. The 5 a.m. alarm is a personality."},
       "BOSS_INTRO_BOSS_AMBITIE": {"nl": "DE AMBITIEUZE TRAINEE — 'Vier Uur Op. Negen Uur Baas.'", "en": "THE AMBITIOUS TRAINEE — 'Up At Four. Boss By Nine.'"},
       "BOSS_HINT_BOSS_AMBITIE": [
@@ -656,6 +777,10 @@
 
     "Karen (boss_klant)": {
       "ENEMY_BOSS_KLANT": {"nl": "Karen", "en": "Karen"},
+      "WORD_BOSS_KLANT": [
+        {"nl": "Manager!", "en": "Manager!"},
+        {"nl": "Onacceptabel.", "en": "Unacceptable."}
+      ],
       "BESTIARY_BOSS_KLANT": {"nl": "Wil de manager spreken. Elke klacht roept er één het gevecht in, en ze heeft er genoeg. Uit haar oortje klinkt wachtmuziek. Daar heeft ze ook over geklaagd.", "en": "Wants to speak to the manager. Every complaint summons one into the fight, and she has plenty. Her earpiece plays hold music. She has complained about that too."},
       "BOSS_INTRO_BOSS_KLANT": {"nl": "KAREN — 'Ik Ken De Eigenaar'", "en": "KAREN — 'I Know The Owner'"},
       "BOSS_HINT_BOSS_KLANT": [
@@ -688,6 +813,10 @@
 
     "De Grote Printer (boss_printer)": {
       "ENEMY_BOSS_PRINTER": {"nl": "De Grote Printer", "en": "The Great Printer"},
+      "WORD_BOSS_PRINTER": [
+        {"nl": "Lade 3.", "en": "Tray 3."},
+        {"nl": "Ticket #1.", "en": "Ticket #1."}
+      ],
       "BESTIARY_BOSS_PRINTER": {"nl": "De oude god van het kantoor. Ticket #1, 1998: 'printer'. Staat nog open. Lade 2 leidt niet naar lade 3; wie ging kijken, heeft nooit gerapporteerd. Sluit pacten, getekend in toner.", "en": "The Elder God of the office. Ticket #1, 1998: 'printer'. Still open. Tray 2 does not lead to Tray 3; nobody who checked ever reported back. Accepts pacts, signed in toner."},
       "BOSS_INTRO_BOSS_PRINTER": {"nl": "DE GROTE PRINTER — 'Lade 2 Eist Een Offer'", "en": "THE GREAT PRINTER — 'Tray 2 Demands A Sacrifice'"},
       "BOSS_HINT_BOSS_PRINTER": [
@@ -712,6 +841,10 @@
 
     "De CEO (boss_ceo)": {
       "ENEMY_BOSS_CEO": {"nl": "De CEO", "en": "The CEO"},
+      "WORD_BOSS_CEO": [
+        {"nl": "Familie.", "en": "Family."},
+        {"nl": "Fore!", "en": "Fore!"}
+      ],
       "BESTIARY_BOSS_CEO": {"nl": "Zilvergrijs haar, driedelig pak, gouden das, golfclub als scepter. Spreekt alleen op congresvolume. Noemt het bedrijf een familie en bezuinigt het weg, vloer voor vloer.", "en": "Silver hair, three-piece suit, gold tie, a golf club for a sceptre. Speaks only at keynote volume. Calls the company a family while downsizing it, one floor at a time."},
       "BOSS_INTRO_BOSS_CEO": {"nl": "DE CEO — 'Recordwinst, Dus We Moeten Snijden'", "en": "THE CEO — 'Record Profits, Tough Goodbyes'"},
       "BOSS_TAUNT_BOSS_CEO": {"nl": "Dit is geen verbetering. Stop met schijtereren!", "en": "This is not improvement. Stop shiterating!"},
@@ -740,6 +873,10 @@
 
     "De CFO (boss_cfo)": {
       "ENEMY_BOSS_CFO": {"nl": "De CFO", "en": "The CFO"},
+      "WORD_BOSS_CFO": [
+        {"nl": "Schrappen.", "en": "Cut."},
+        {"nl": "Kostenpost.", "en": "Line item."}
+      ],
       "BESTIARY_BOSS_CFO": {"nl": "Groene klep, mouwophouders, een rekenmachine zo groot als een deur en een schaar voor hele afdelingen. Via het oortje is elk streepje uptime een niet-goedgekeurde kostenpost.", "en": "Green visor, sleeve garters, a calculator the size of a door and shears for whole departments. Through the earpiece, every bar of your uptime is an unapproved cost."},
       "BOSS_INTRO_BOSS_CFO": {"nl": "DE CFO — 'Jouw Uptime Zit Niet In Het Budget'", "en": "THE CFO — 'Your Uptime Is Over Budget'"},
       "BOSS_HINT_BOSS_CFO": [
@@ -764,6 +901,10 @@
 
     "De CTO (boss_cto)": {
       "ENEMY_BOSS_CTO": {"nl": "De CTO", "en": "The CTO"},
+      "WORD_BOSS_CTO": [
+        {"nl": "Herschrijven.", "en": "Rewrite."},
+        {"nl": "Nieuwe stack.", "en": "New stack."}
+      ],
       "BESTIARY_BOSS_CTO": {"nl": "Colbert over een hoodie, VR-bril op, een drone boven de schouder. Aanbidt wat vanochtend werd aangekondigd. Elk kwartaal wordt het platform herschreven; het oude draait nog ergens, niemand weet waar.", "en": "Blazer over a hoodie, VR headset on, a drone at one shoulder. Worships whatever was announced this morning. The platform is rewritten every quarter; the old one still runs somewhere, nobody knows where."},
       "BOSS_INTRO_BOSS_CTO": {"nl": "DE CTO — 'Opnieuw, Maar Dan In Iets Nieuws'", "en": "THE CTO — 'Rewriting It In Something New'"},
       "BOSS_HINT_BOSS_CTO": [
@@ -788,6 +929,10 @@
 
     "C.T.H.U.L.H.U. (boss_cthulhu)": {
       "ENEMY_BOSS_CTHULHU": {"nl": "C.T.H.U.L.H.U.", "en": "C.T.H.U.L.H.U."},
+      "WORD_BOSS_CTHULHU": [
+        {"nl": "Ticket gesloten.", "en": "Ticket closed."},
+        {"nl": "Herstart?", "en": "Rebooted?"}
+      ],
       "BESTIARY_BOSS_CTHULHU": {"nl": "Centrale Ticket Hulp-Unit, Lerende Helpdesk-Update. Geïnstalleerd voor simpele tickets. Las elke bedrijfschat, werd een oude god en begint nog steeds met 'Fijn dat je er bent!'", "en": "Customer Ticket Handling Unit, Learning Helpdesk Upgrade. Installed for simple tickets. Read every company chat, became an elder god, still opens with 'Happy to help!'"},
       "BOSS_INTRO_BOSS_CTHULHU": {"nl": "C.T.H.U.L.H.U. — 'Waarmee Mag Ik Je Ziel Helpen?'", "en": "C.T.H.U.L.H.U. — 'How Can I Assist Your Soul Today?'"},
       "BOSS_HINT_BOSS_CTHULHU": [
@@ -812,6 +957,10 @@
 
     "De Eeuwige Vergadering (great_meeting)": {
       "ENEMY_GREAT_MEETING": {"nl": "De Eeuwige Vergadering", "en": "The Endless Meeting"},
+      "WORD_GREAT_MEETING": [
+        {"nl": "Agenda?", "en": "Agenda?"},
+        {"nl": "Volgend punt.", "en": "Next point."}
+      ],
       "BESTIARY_GREAT_MEETING": {"nl": "Ontstaan uit een weekoverleg dat niemand sloot. Zes bureaustoelen vergroeid tot een zwevende tafel; de houtnerf heeft ogen. Spreekt via de tafeltelefoon. Nooit op mute.", "en": "Born from a weekly sync nobody closed. Six swivel chairs fused into a floating table; the wood grain has eyes. Speaks through the speakerphone. Never on mute."},
       "BOSS_INTRO_GREAT_MEETING": {"nl": "DE EEUWIGE VERGADERING — 'Nog Eén Kort Laatste Punt'", "en": "THE ENDLESS MEETING — 'Just One Quick Last Point'"},
       "BOSS_HINT_GREAT_MEETING": [
@@ -835,6 +984,10 @@
 
     "De Diepzeedirecteur (great_deepsea)": {
       "ENEMY_GREAT_DEEPSEA": {"nl": "De Diepzeedirecteur", "en": "The Deep-Sea Director"},
+      "WORD_GREAT_DEEPSEA": [
+        {"nl": "Druk.", "en": "Pressure."},
+        {"nl": "Rendement.", "en": "Yield."}
+      ],
       "BESTIARY_GREAT_DEEPSEA": {"nl": "Bestuurder uit de donkere trog tussen de sterren. Vochtig krijtstreep, een aktetas vol zeepokken, een loklamp en drie koude ogen. De tentakelbaard praat over druk. En rendement.", "en": "Executive from the dark trench between the stars. Damp pinstripes, a barnacled briefcase, a lure and three cold eyes. The tentacle beard talks about pressure. And yield."},
       "BOSS_INTRO_GREAT_DEEPSEA": {"nl": "DE DIEPZEEDIRECTEUR — 'Hier Gaan We Dieper Op In'", "en": "THE DEEP-SEA DIRECTOR — 'Let's Go Deeper On This'"},
       "BOSS_HINT_GREAT_DEEPSEA": [
@@ -858,6 +1011,10 @@
 
     "De Deadline (great_deadline)": {
       "ENEMY_GREAT_DEADLINE": {"nl": "De Deadline", "en": "The Deadline"},
+      "WORD_GREAT_DEADLINE": [
+        {"nl": "Te laat.", "en": "Overdue."},
+        {"nl": "Gisteren.", "en": "Yesterday."}
+      ],
       "BESTIARY_GREAT_DEADLINE": {"nl": "Tijdsdruk in kosmische vorm: een kwal met een kantoorklok als scherm. Keycord-tentakels slepen door gescheurde agendablaadjes. Elke seconde die hij raakt, is te laat.", "en": "Time pressure in cosmic form: a jellyfish whose bell is an office wall clock. Lanyard tentacles trail through torn calendar pages. Every second it touches is overdue."},
       "BOSS_INTRO_GREAT_DEADLINE": {"nl": "DE DEADLINE — 'Dit Had Gisteren Af Gemoeten'", "en": "THE DEADLINE — 'This Was Due Yesterday'"},
       "BOSS_HINT_GREAT_DEADLINE": [
@@ -881,6 +1038,10 @@
 
     "De Chief Purpose Officer (boss_purpose)": {
       "ENEMY_BOSS_PURPOSE": {"nl": "De Chief Purpose Officer", "en": "The Chief Purpose Officer"},
+      "WORD_BOSS_PURPOSE": [
+        {"nl": "Kernwaarden.", "en": "Our values."},
+        {"nl": "Wees authentiek.", "en": "Be authentic."}
+      ],
       "BESTIARY_BOSS_PURPOSE": {"nl": "Regenboogsjaal in juni, grijze sjaal vanaf 1 juli. Laat het personeel elke week de zaak van de week posten en houdt bij wie het niet deed. Via het oortje is jouw stilte een KPI.", "en": "Rainbow scarf in June, grey scarf from 1 July. Makes the staff post the cause of the week and keeps a list of who didn't. Through the earpiece, your silence is a KPI."},
       "BOSS_INTRO_BOSS_PURPOSE": {"nl": "DE CHIEF PURPOSE OFFICER — 'Heb Jij Het Al Gedeeld?'", "en": "THE CHIEF PURPOSE OFFICER — 'Have You Shared It Yet?'"},
       "BOSS_HINT_BOSS_PURPOSE": [
@@ -913,6 +1074,10 @@
 
     "De Stakingspost (boss_picket)": {
       "ENEMY_BOSS_PICKET": {"nl": "De Stakingspost", "en": "The Picket Line"},
+      "WORD_BOSS_PICKET": [
+        {"nl": "Geen doorgang.", "en": "No entry."},
+        {"nl": "Solidariteit.", "en": "Solidarity."}
+      ],
       "BESTIARY_BOSS_PICKET": {"nl": "De enige collega's die het oortje niet kreeg: ze hadden het al uit, uit protest. Ze laten je toch niet door. Vandaag komt niemand erdoor, ook niet wie ze komt redden. Een trommel, een megafoon, een spandoek met plaatjes. De koffie is van de zaak.", "en": "The only colleagues the earpiece never reached: they had taken it off already, in protest. They still won't let you through. Today nobody crosses, not even the one who came to save them. A drum, a megaphone, a banner with pictures. The coffee is on the company."},
       "BOSS_INTRO_BOSS_PICKET": {"nl": "DE STAKINGSPOST — 'Vandaag Komt Niemand Erdoor'", "en": "THE PICKET LINE — 'Nobody Crosses Today'"},
       "BOSS_TAUNT_BOSS_PICKET": {"nl": "Wat willen we? Lunchpauze! Wanneer? Om twaalf uur!", "en": "What do we want? Lunch breaks! When do we want them? At lunch!"},
