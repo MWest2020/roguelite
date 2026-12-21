@@ -1,4 +1,4 @@
-# Music direction (v0.15e, v0.15g, v0.15k)
+# Music direction (v0.15e, v0.15g, v0.15k, v0.15o)
 
 Mark's mail of 18 Dec 2026, on preview music-anim-1 (issue #93):
 
@@ -24,8 +24,10 @@ Boss rooms, the final bosses, the canteen and the item rooms keep their v0.10 lo
 
 "A tad slower": every loop is 9 % slower than in v0.10 (helpdesk 112 to 102 BPM, boss 156 to 142,
 and so on). The loops are written in bars and beats, so a loop stays exactly 16 bars and stays
-seamless; `render.py` checks length and seam for every file. The classic set sits between 80 and
-104 BPM, the alt track at 84 and the beyond track at 72 (its pulse is felt, not played).
+seamless; `render.py` checks length and seam for every file. The classic set sat between 80 and
+104 BPM, the alt track at 84 and the beyond track at 72 (its pulse is felt, not played). Since
+v0.15o the floors are faster again (114-132 classic, 104-116 beyond; see v0.15o below); the BPM
+column in the table below is the v0.15e tempo.
 
 ## One loop per floor
 
@@ -94,6 +96,42 @@ Only the player's volume and mute in the settings move the Music bus. `stinger.o
 for a rollback (theme.json `music.stinger` and the v0.15j `game/music.gd`).
 `tests/unit/test_music_web.gd` checks that a cleared room leaves the bus alone and that the two loops
 keep one power through the crossfade.
+
+## v0.15o: the boss engine under every floor
+
+Mark's mail of 21 Dec 2026, on preview polish-4: "Muziek: boss music is meer wat ik zoek. Floor is
+meh."
+
+What the boss loop (`boss()`, 142 BPM) does that the floors did not:
+
+| Boss loop | Floors until v0.15n | Floors since v0.15o (`drive()` in `render.py`) |
+|---|---|---|
+| 142 BPM | 80-104 BPM (classic), 72-76 BPM without a beat (beyond) | 114-132 BPM classic, 104-116 BPM beyond: a step below the boss (142) and the final bosses (149) |
+| rock kit: syncopated kick (1, the "and" of 1, 2 ...), snare backbeat on 2 and 4, hats | one big taiko or timpani hit a bar, a backbeat only in the second half | the same kit and kick pattern; 8th hats in the first half, 16ths in the second; beyond: half-time (snare on 3), heavy |
+| palm-muted guitars in sixteenths, double-tracked, open power chords on the strong beats | none (one floor had a guitar lead) | the chug on the floor's own chord roots, 8ths in the first half, 16ths in the second |
+| a sixteenth-note spiccato string ostinato | eighth-note spiccato in the second half only | 16ths on the floor's chord tones, all 16 bars |
+| brass stabs on the off-beats | low brass swells | stabs on the off-beats in the second half (classic); the swells stay |
+| crash every four bars, tom fills into each half | tom fills | crash every four bars, kit toms into each half |
+| double-time section, braams | - | not on the floors: the boss room stays the peak |
+
+What stays per floor: the key, the progression and melody (soft in bars 1-8, the lead an octave up
+in 9-16), the lead voice (choir, violin, horn, bells, organ, guitar, strings), the colour
+percussion (taiko floors keep a taiko on the downbeat, the march floors a timpani on the chord
+root), the organ and choir underneath (lower in the mix), the church bell and the office detail.
+Beyond floor 8 keeps its drones, bending choir, ghost motif, crackle and the stutter, which now
+cuts through the beat as well (glitchy, with drive); each floor rides its own phrygian riff
+(`BEYOND[...]["riff"]`).
+
+| Floor | BPM before | BPM now |
+|---|---|---|
+| 1 Helpdesk / 2 Open-plan / 3 HR / 4 Marketing | 92 / 84 / 100 / 88 | 120 / 116 / 126 / 118 |
+| 5 Customer service / 6 Server room / 7 Boardroom / 8 The cloud | 80 / 104 / 86 / 100 | 114 / 132 / 122 / 128 |
+| 9 Top floor / 10 Roof / 11 Stratosphere | 72 / 76 / 73 | 110 / 114 / 108 |
+| 12 Orbit / 13 Deep space / 14 Congregation | 75 / 72 / 74 | 112 / 104 / 116 |
+
+Unchanged: one loudness for every loop (-18 LUFS), the leveller inside each (span checked in CI),
+no ducking or muffle between rooms (v0.15k), the seam and size checks. Boss, final, canteen and
+item-room loops are the same files. The v0.15n floor loops come back with a revert of the v0.15o PR.
 
 ## Next
 
