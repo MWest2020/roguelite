@@ -1,4 +1,4 @@
-# Music direction (v0.15e, v0.15g)
+# Music direction (v0.15e, v0.15g, v0.15k)
 
 Mark's mail of 18 Dec 2026, on preview music-anim-1 (issue #93):
 
@@ -68,7 +68,7 @@ Where the volume changed, and what was done:
 |---|---|---|
 | Different loudness per loop: floor -17.4, boss -16.7, item room -19.4, beyond -18.9 LUFS | 2.7 LU between loops | every loop -18.0 +- 0.1 LUFS (`TARGET_LUFS`, exact K-weighting) |
 | Inside a loop: the classic floors' soft first half and full second half; the ambient swells | 3-9 LU (3 s loudness, 5th-95th percentile) | 1.3-1.5 LU classic, 1.6-2.2 beyond, 1.0-1.4 the rest (`level()`, checked in CI) |
-| A cleared room: the music stepped down 7 dB on the web (900 Hz low-pass on the desktop) at the moment the doors opened, and back up at the next fight | a 7 dB jump | a 2.5 dB dip (and a 2.4 kHz low-pass on the desktop) that glides over 1.2 s (`game/music.gd`) |
+| A cleared room: the music stepped down 7 dB on the web (900 Hz low-pass on the desktop) at the moment the doors opened, and back up at the next fight | a 7 dB jump | a 2.5 dB dip (and a 2.4 kHz low-pass on the desktop) that glides over 1.2 s (`game/music.gd`); since v0.15k none at all |
 
 The beyond set (`beyond()` in `render.py`, `BEYOND`): one loop per floor 9-14, 72-76 BPM with no
 steady beat, each in its own key with its own clusters, ghost motif and stutter pattern, and one
@@ -76,6 +76,24 @@ detail of the place: the lift's chime (9, the track of the preview), wind (10), 
 and out (11), a satellite passing and a beacon (12), whispers (13), a gong and far drums that never
 become a beat (14). The v0.10 space loops are retired like the office loops (code kept,
 `--only upper` renders one again).
+
+## v0.15k: one level, nothing between rooms
+
+Mark's answer on polish-3 (21 Dec 2026): "Ik wil geen dempen na een lege kamer. Wanneer heb ik dat
+gevraagd? Zodra een lege kamer gedempt is, krijg je een verschil met de volgende kamer."
+
+He never asked for it: the muffle came in with v0.8 as our own idea and v0.15g only made it
+smaller. It is gone, with everything else that moved the music's level between rooms:
+
+| Was | Now |
+|---|---|
+| a cleared room: a 2.5 dB dip and (desktop) a 2.4 kHz low-pass, gliding over 1.2 s | nothing: the music stays where it was |
+| a switch of loops (item room, canteen, boss): the old loop fades over 0.35 s, a 1.3 s stinger on top, the new loop after 0.45 s | an equal-power crossfade of 0.4 s, no stinger, no gap (`CROSSFADE`) |
+
+Only the player's volume and mute in the settings move the Music bus. `stinger.ogg` stays on disk
+for a rollback (theme.json `music.stinger` and the v0.15j `game/music.gd`).
+`tests/unit/test_music_web.gd` checks that a cleared room leaves the bus alone and that the two loops
+keep one power through the crossfade.
 
 ## Next
 
