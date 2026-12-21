@@ -187,5 +187,6 @@ func test_every_loop_has_one_loudness() -> void:
 		if target < -98.0:
 			target = float(meta.get("loudness_target_lufs", 0.0))
 		eq(float(meta.get("loudness_target_lufs", 0.0)), target, "%s: the same loudness target as every other file" % f)
-		eq(str(meta.get("music_version", "")), "v0.15g", "%s: rendered with the v0.15g leveller" % f)
+		# v0.15o re-rendered the floor loops with the same leveller (the drive under them is new).
+		check(str(meta.get("music_version", "")) in ["v0.15g", "v0.15o"], "%s: rendered with the v0.15g leveller (%s)" % [f, meta.get("music_version", "")])
 	eq(target, -18.0, "the target is -18 LUFS")
