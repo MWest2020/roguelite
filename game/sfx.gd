@@ -23,10 +23,19 @@ const VOICES := 10
 ## A sound of the same key never starts twice within this many milliseconds (a fan of hits is
 ## one hit to the ear; a room of tells stays readable).
 ## v0.13 (Mark, 16 Dec 2026: "Sounds need to supplement, not be in the foreground"): longer gaps.
-const MIN_GAP_MS := {"tell": 220, "hit": 160, "death": 110, "block": 180, "hurt": 260, "power": 120}
+## v0.15h (Mark, 19 Dec 2026: "De sfx moet niet zo pingerig worden, werkt op de zenuwen"): the hits,
+## blocks and the hurt, the sounds a fight repeats most, wait longer.
+const MIN_GAP_MS := {"tell": 220, "hit": 240, "death": 110, "block": 300, "hurt": 400, "power": 120}
 ## v0.13: and across all keys of a kind (twelve colleagues taking a fan of shots are one hit to the
 ## ear, not twelve).
-const KIND_GAP_MS := {"tell": 90, "hit": 70, "death": 60, "block": 120, "hurt": 0, "power": 0}
+const KIND_GAP_MS := {"tell": 90, "hit": 120, "death": 60, "block": 200, "hurt": 0, "power": 0}
+## v0.15h: a repeated sound never comes back at exactly the same pitch: each start is tuned a
+## little up or down (at most PITCH_SPREAD), by a fixed sequence (no RNG, nothing random to seed).
+const PITCH_SPREAD := 0.04
+var _starts := 0
+## v0.15h: the gaps count in game time (CoreSim.DT per tick, follow()), not the wall clock: the same
+## in a live game and in a preview clip that renders slower than real time.
+var _now_ms := 0
 ## The level differences are rendered into the files (tools/sfx/README.md): tells loudest, hits
 ## about 10 dB under them.
 ## v0.13: hits and blocks a further 3 dB under in the mix (they come in crowds).
@@ -120,7 +129,7 @@ func play(key: String, kind: String) -> bool:
 		return false
 	if _this_tick >= MAX_PER_TICK:
 		return false
-	var now := Time.get_ticks_msec()
+	var now := _now_ms
 	if now - int(_last.get(key, -100000)) < int(MIN_GAP_MS.get(kind, 80)):
 		return false
 	if now - int(_last.get("@" + kind, -100000)) < int(KIND_GAP_MS.get(kind, 0)):
@@ -146,6 +155,8 @@ func play(key: String, kind: String) -> bool:
 	_started[_players.find(a)] = now
 	a.stream = _streams[key]
 	a.volume_db = float(LEVEL_DB.get(kind, 0.0))
+	a.pitch_scale = pitch_for(_starts)
+	_starts += 1
 	a.play()
 	return true
 
@@ -156,6 +167,7 @@ func follow(sim: CoreSim) -> void:
 	if sim == null:
 		return
 	_this_tick = 0
+	_now_ms += int(round(CoreSim.DT * 1000.0))
 	# The player's hurt and the tells first: they carry information.
 	if _hits_taken >= 0 and sim.hits_taken > _hits_taken:
 		play("player-hurt", "hurt")
@@ -181,6 +193,12 @@ func follow(sim: CoreSim) -> void:
 		play(_key(int(ev[0]), "hit"), "hit")
 	if not sim.ev_shield_blocks.is_empty():
 		play("block", "block")
+
+
+## v0.15h: the pitch of the n-th start: spread evenly over +-PITCH_SPREAD (the golden angle), so
+## no two starts in a row share a pitch and none drifts far.
+static func pitch_for(n: int) -> float:
+	return 1.0 + PITCH_SPREAD * sin(float(n) * 2.399963)
 
 
 func _key(t: int, kind: String) -> String:

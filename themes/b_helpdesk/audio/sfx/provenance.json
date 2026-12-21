@@ -1,8 +1,8 @@
 {
  "_doc": "v0.11-v0.13 sound effects of Theme B: tell, hit and death per enemy type, a tell per move (v0.12: <id>-tell-<kind>), plus block, player-hurt and lash. Synthesised by the generator from oscillators, noise, envelopes and filters; no samples, no downloaded or third-party sounds. Licence: the repository's own.",
  "generator": "tools/sfx/render.py",
- "render_date": "2026-12-18",
- "version": "v0.15c",
+ "render_date": "2026-12-21",
+ "version": "v0.15h",
  "command": "uv run --quiet --with numpy --with soundfile python tools/sfx/render.py",
  "files": {
   "beam.ogg": {
@@ -21,7 +21,7 @@
    "style": "shield block: dull plastic and metal clank",
    "seed": 2199623458,
    "sample_rate": 22050,
-   "sha256": "b5035e3d44c08af8b9e788f743c8c3be2b24e7d1671df22b09cfcfd57bd6fc64"
+   "sha256": "05e8c7794255f71078bbe75b03f5e16a1a83613c1900c17e8f8d99b5b220ef80"
   },
   "boss_ambitie-death.ogg": {
    "kind": "death",
@@ -30,7 +30,7 @@
    "style": "rising square arpeggio",
    "seed": 3247689918,
    "sample_rate": 22050,
-   "sha256": "dc3bf0afaab0124eed271bbe7638264ea024ded286b361024f39c776f3075aec"
+   "sha256": "f7a3a6441234bdf12c3f6850636cd25e8d4fa472cfa5a20c235b9dced7b9e390"
   },
   "boss_ambitie-hit.ogg": {
    "kind": "hit",
@@ -39,7 +39,7 @@
    "style": "rising square arpeggio",
    "seed": 42215627,
    "sample_rate": 22050,
-   "sha256": "da16ae73447bd338dae8f86d99393bb6012dc716b6659c95bf28d8a07e8fa0f7"
+   "sha256": "82d871c8cd6af9aefe6a9bdd2135fc12ab149f6637f8ba08559c5bcbd223c252"
   },
   "boss_ambitie-tell-dash.ogg": {
    "kind": "move",
@@ -75,7 +75,7 @@
    "style": "rising square arpeggio; shot shape on top",
    "seed": 3752713123,
    "sample_rate": 22050,
-   "sha256": "8126bdaf0883b4d07fa5c9ffcfb35f51eb713796b35bde47fcc26af8bdd59389"
+   "sha256": "a7bde52a196cfbbe7376c490cb9df2835132e0235f62d41c806838a303122eff"
   },
   "boss_ambitie-tell-summon.ogg": {
    "kind": "move",
@@ -102,7 +102,7 @@
    "style": "low gong swell",
    "seed": 4090272882,
    "sample_rate": 22050,
-   "sha256": "33b1eef12ff7d492432642ea3bb0a2db78544d22329d5176ae30db26c1e183e3"
+   "sha256": "6ec5e37b6e2fe9f9b0836ecea20ac9cad44f4aa6e62e1d7ce79bcdfc1e9f99ad"
   },
   "boss_ceo-hit.ogg": {
    "kind": "hit",
@@ -111,7 +111,7 @@
    "style": "low gong swell",
    "seed": 705222234,
    "sample_rate": 22050,
-   "sha256": "e88ae67833c21c2914ce6b5051920191b627c3e3a9dcd2225ce4f9a23c8a5084"
+   "sha256": "6b612ae038a9266abce3419c7efc5ed05bc67b1ab0e522f9ca934c6b654c6656"
   },
   "boss_ceo-tell-dash.ogg": {
    "kind": "move",
@@ -147,7 +147,7 @@
    "style": "low gong swell; shot shape on top",
    "seed": 1866657442,
    "sample_rate": 22050,
-   "sha256": "eecd7d9c6924c90aeade65a008d8042fd9f54258f5dedac6177346af729f6656"
+   "sha256": "4dbb019bdcef583d3e55cdb607f179b2a91c81220792c2bf014547ba54628e5b"
   },
   "boss_ceo-tell-summon.ogg": {
    "kind": "move",
@@ -174,7 +174,7 @@
    "style": "coin cascade over a thud",
    "seed": 2101582737,
    "sample_rate": 22050,
-   "sha256": "d2c2933ecb872af856c97053ce9a79656cfe76f2c8f2999a8b6c6762add41fa7"
+   "sha256": "3e30b079f95aa43fd491f4fefa6712b6fe7a7d19a9f344afaf4936cdfbdab0db"
   },
   "boss_cfo-hit.ogg": {
    "kind": "hit",
@@ -183,7 +183,7 @@
    "style": "coin cascade over a thud",
    "seed": 2895946996,
    "sample_rate": 22050,
-   "sha256": "59352eb9091fd5305c12348ab66fdd82414ac1fc1a41632ae10b72df4d1a9e7c"
+   "sha256": "82ec323c321704a490e19e465fb1f6ce931c6c915a4d5f81278f1082b6483efb"
   },
   "boss_cfo-tell-phase.ogg": {
    "kind": "move",
@@ -210,7 +210,7 @@
    "style": "coin cascade over a thud; shot shape on top",
    "seed": 417086546,
    "sample_rate": 22050,
-   "sha256": "31c5076ffa6c5dc72b90292364639fe78e9e6bed4a779a48cb0b122ba6824b8a"
+   "sha256": "1a96ce61b3a1dee2c379af2abd42ff623f8577acd59805fc310c6b2259ff9687"
   },
   "boss_cfo-tell-slam.ogg": {
    "kind": "move",
@@ -237,7 +237,7 @@
    "style": "deep detuned choir pad",
    "seed": 1395652419,
    "sample_rate": 22050,
-   "sha256": "b6c0035cea374bff0f6d1bcbef15c61fcf352e8d55061a0cbe34d639fd50e7d7"
+   "sha256": "c1a22e83914f9241fbccea391a60f3c7158e3c8d7a0ca2190cfbba6bac4d4037"
   },
   "boss_cthulhu-hit.ogg": {
    "kind": "hit",
@@ -246,7 +246,7 @@
    "style": "deep detuned choir pad",
    "seed": 3236168540,
    "sample_rate": 22050,
-   "sha256": "d799a7b36f72f2f906dd1b6a76ece8f323a32b9b64378146ea8495b10edbaa1b"
+   "sha256": "0dccb5bcb0a955acb0784a9ed2bc535dff37f5a1712dcde6c4b1df9ef9fcb99a"
   },
   "boss_cthulhu-tell-dash.ogg": {
    "kind": "move",
@@ -282,7 +282,7 @@
    "style": "deep detuned choir pad; shot shape on top",
    "seed": 3235010144,
    "sample_rate": 22050,
-   "sha256": "e75d7dffb09c0a5e1c620630922271add44e7fcb95eebf2350863966b4d36f56"
+   "sha256": "5503f37080d399b4093d8865341106f8496474ba40df13c9015779383d51344d"
   },
   "boss_cthulhu-tell-slam.ogg": {
    "kind": "move",
@@ -318,7 +318,7 @@
    "style": "servo whine over a drone",
    "seed": 1138601415,
    "sample_rate": 22050,
-   "sha256": "3b7dfbfb663bd3c242bd31497bac595741e980177274c5762a540da34a713d3b"
+   "sha256": "175d251d279fe5055eab02de6b53044af531c5acc92b36b4ac24ed3fd7b9410d"
   },
   "boss_cto-hit.ogg": {
    "kind": "hit",
@@ -327,7 +327,7 @@
    "style": "servo whine over a drone",
    "seed": 3800172388,
    "sample_rate": 22050,
-   "sha256": "1d215e274d9a5de08590a597b915b94b86acb835c9ce2d8c018cb0a5b93cebf7"
+   "sha256": "52e7015fcc201332375857f6bff09429790166de8bc766c584adf5feb4c596cb"
   },
   "boss_cto-tell-bounce.ogg": {
    "kind": "move",
@@ -363,7 +363,7 @@
    "style": "servo whine over a drone; shot shape on top",
    "seed": 4177481521,
    "sample_rate": 22050,
-   "sha256": "eae488c64a192cee8fc3657521f8aab48304eb8205f5b0ecbe8b2c0fa404f08e"
+   "sha256": "375399f06b22628090b5d36662859f9464bd789c7d0c265eb13a7b7f2d946359"
   },
   "boss_cto-tell-summon.ogg": {
    "kind": "move",
@@ -390,7 +390,7 @@
    "style": "form shuffle and a stern two-note",
    "seed": 249958647,
    "sample_rate": 22050,
-   "sha256": "b63801edff6367dc8812fa9010769902d0e9b4c2d451e43175760998c6b2dd82"
+   "sha256": "9887f649e98b60d6f6a812c19c3f71284ea55275e50199e7506024518e72ce4f"
   },
   "boss_hr-hit.ogg": {
    "kind": "hit",
@@ -399,7 +399,7 @@
    "style": "form shuffle and a stern two-note",
    "seed": 3988883453,
    "sample_rate": 22050,
-   "sha256": "83897fd8168e528a173fbcaa5d5249e0155184b21becbcf0e1b07e9424ee71cf"
+   "sha256": "ed78be0cc9c448a1fa55682e4f4d26a429c416c4fded1d9c71ba58dfd58c6d3a"
   },
   "boss_hr-tell-phase.ogg": {
    "kind": "move",
@@ -417,7 +417,7 @@
    "style": "form shuffle and a stern two-note; shot shape on top",
    "seed": 4052551878,
    "sample_rate": 22050,
-   "sha256": "c6d8c9b639d72a5125afd8156c7a9fabee3ad315eddf00874237c63d521b6f12"
+   "sha256": "94470aacca62daf222dab8a93fc6924aa7367bcfa919cc1695c6575560d990d7"
   },
   "boss_hr-tell-slam.ogg": {
    "kind": "move",
@@ -453,7 +453,7 @@
    "style": "tired falling synth drone",
    "seed": 34050443,
    "sample_rate": 22050,
-   "sha256": "2a06bed5283de9d68052c92a5b285d42382b7d84f97a7ca41fdb435b0bf8ef61"
+   "sha256": "b78c422be044824ebb93a0c7c0cb2afd32c362864315459dea04b2b778ad6469"
   },
   "boss_kater-hit.ogg": {
    "kind": "hit",
@@ -462,7 +462,7 @@
    "style": "tired falling synth drone",
    "seed": 523266441,
    "sample_rate": 22050,
-   "sha256": "5d493c8f48958030b1217b16666be16fcbeca9935fd2ef08ff803334b3ecbd4d"
+   "sha256": "8b1cc57ce9518591e6d0ab6d941c4a4a958dc046aa0a20cee3e7c9e849024576"
   },
   "boss_kater-tell-bounce.ogg": {
    "kind": "move",
@@ -498,7 +498,7 @@
    "style": "tired falling synth drone; shot shape on top",
    "seed": 2118183123,
    "sample_rate": 22050,
-   "sha256": "3cd984af532c7f7b53d4a26d49c24d4d3f486841fbc4480ffcc08e539278ce82"
+   "sha256": "b8b886f5a906c4885a71ed74b49caf158acc79157b75c2fd931cd2476e849a29"
   },
   "boss_kater-tell.ogg": {
    "kind": "tell",
@@ -516,7 +516,7 @@
    "style": "service-bell dings, insistent",
    "seed": 789853289,
    "sample_rate": 22050,
-   "sha256": "92859d9019d56a62307a2447f94abac000cebfd61fcd5ee9c2710261e13d84bd"
+   "sha256": "e08a9cb6a511d52e669a4b853f763c9196037108617c6753f9cc2a5d2270116f"
   },
   "boss_klant-hit.ogg": {
    "kind": "hit",
@@ -525,7 +525,7 @@
    "style": "service-bell dings, insistent",
    "seed": 1414842962,
    "sample_rate": 22050,
-   "sha256": "0e2f69eda79cf381240daa534fcf363d38077739e60cad863fda9329d0f29137"
+   "sha256": "f3b572f1adfc2296e020fba5914d0e8b97e5ca5b6d98c7bf8ace1fb486dfc06b"
   },
   "boss_klant-tell-phase.ogg": {
    "kind": "move",
@@ -543,7 +543,7 @@
    "style": "service-bell dings, insistent; shot shape on top",
    "seed": 4189446924,
    "sample_rate": 22050,
-   "sha256": "bba639b83fdf280749ce58c7fee4d34843fd822e44a0c66833d8edc7881da51d"
+   "sha256": "a50b54b092d38252cd0b5f170e4f15b06b2e5b5bafeefd62e31977626daa16cf"
   },
   "boss_klant-tell-slam.ogg": {
    "kind": "move",
@@ -579,7 +579,7 @@
    "style": "memo stamps and low brass",
    "seed": 661995340,
    "sample_rate": 22050,
-   "sha256": "132a15c355461105914d452bf63fa14b2f788412014508263ab27a9efadab336"
+   "sha256": "a3e4cde90745e0f7dced0c6b59888f1842fd99bd4c884dc91c8e19d3c8ccb08b"
   },
   "boss_manager-hit.ogg": {
    "kind": "hit",
@@ -588,7 +588,7 @@
    "style": "memo stamps and low brass",
    "seed": 3561471897,
    "sample_rate": 22050,
-   "sha256": "f370db0c3a0741540fa47f8f2fd308e7c09d34c26f8d8264d78979f0664fa955"
+   "sha256": "6a49ec70d2b281f84533797c2dac944bb7db243b613fb81ff6e39fda7fd7bf0a"
   },
   "boss_manager-tell-dash.ogg": {
    "kind": "move",
@@ -624,7 +624,7 @@
    "style": "memo stamps and low brass; shot shape on top",
    "seed": 271679797,
    "sample_rate": 22050,
-   "sha256": "a79faab2d390dd904996d7e58bbeb9c849b40386cde434d8b9cd11f8f7050477"
+   "sha256": "f4528b10541d0f8a12f23c76d5b5039f7e513797e767a3ef446938c04cfd7467"
   },
   "boss_manager-tell.ogg": {
    "kind": "tell",
@@ -642,7 +642,7 @@
    "style": "two drum beats and a megaphone call (v0.14)",
    "seed": 2265382841,
    "sample_rate": 22050,
-   "sha256": "4e4a2b1040bc43916b37a92f9655d71f26eb6358b237f4890079a314171309b8"
+   "sha256": "5d4a7277a65f4b6e02222383c8dcc0bfe3ed391f12a2c00dce8c87c79edf05b2"
   },
   "boss_picket-hit.ogg": {
    "kind": "hit",
@@ -651,7 +651,7 @@
    "style": "two drum beats and a megaphone call (v0.14)",
    "seed": 712178576,
    "sample_rate": 22050,
-   "sha256": "6a1c647ae867881e462d560cfc1bdbc233a3924c62235dcad6e982bf1c83cc00"
+   "sha256": "5f37e43eedb4ebd180aff2115d8fe17e850cb7908599aa9c13bf01ac08e52bc5"
   },
   "boss_picket-tell-dash.ogg": {
    "kind": "move",
@@ -678,7 +678,7 @@
    "style": "two drum beats and a megaphone call (v0.14); shot shape on top",
    "seed": 3806492733,
    "sample_rate": 22050,
-   "sha256": "ca09235f7237ed4067d3ea9d314c1d7aed34c96bf70184b5d8471d465c4129ba"
+   "sha256": "672d620555f33882246953856cf024c18443d029fe27f55ce0bc19b336999d4b"
   },
   "boss_picket-tell-slam.ogg": {
    "kind": "move",
@@ -714,7 +714,7 @@
    "style": "big paper-jam grind and stamp",
    "seed": 3802527326,
    "sample_rate": 22050,
-   "sha256": "a8ddedf43255dd886205d83b97997bf1c561103f6a74877e40f91863f61260d0"
+   "sha256": "24205b9c5f5e10cbc055beaf2c8ea87dffdaf075fef12ff28da512ea40ca74f8"
   },
   "boss_printer-hit.ogg": {
    "kind": "hit",
@@ -723,7 +723,7 @@
    "style": "big paper-jam grind and stamp",
    "seed": 2529949064,
    "sample_rate": 22050,
-   "sha256": "b9617165d9d1c20a665d0f0f647a1f32e30aafb79d70b6b0872bf29d551fe0e0"
+   "sha256": "6220a2bb6b0ebcfb5d9afa6161b94dc83cc39ea8bddf251523797ed30bd1f887"
   },
   "boss_printer-tell-bounce.ogg": {
    "kind": "move",
@@ -759,7 +759,7 @@
    "style": "big paper-jam grind and stamp; shot shape on top",
    "seed": 510214350,
    "sample_rate": 22050,
-   "sha256": "e9ec9a5f6457edf81557f8082ca93054526a30fb98f4000554d5e13b1cd4d488"
+   "sha256": "e179ccbfb56cc75f80815497bdd2732e1aff24f6010a13dd6333969f93b5a2f9"
   },
   "boss_printer-tell-summon.ogg": {
    "kind": "move",
@@ -786,7 +786,7 @@
    "style": "cheery jingle that goes flat",
    "seed": 347450181,
    "sample_rate": 22050,
-   "sha256": "6373b1129d41084e125d270c192a39b9658ff1c3751b87b2205b6058c182b439"
+   "sha256": "8fe1ff298e6acc9f388204f5d71adaffac90ccb1bbded6643499aeeff2cd81d3"
   },
   "boss_purpose-hit.ogg": {
    "kind": "hit",
@@ -795,7 +795,7 @@
    "style": "cheery jingle that goes flat",
    "seed": 1361408868,
    "sample_rate": 22050,
-   "sha256": "c98d17dc5f6c353bfcadd0e8d87817c0de666073ba384ca0940d3e3dfbc45323"
+   "sha256": "49b0096989a9d8816a81d52e97338aec2f56d88576aeb085a0f33f3e854d317e"
   },
   "boss_purpose-tell-bounce.ogg": {
    "kind": "move",
@@ -840,7 +840,7 @@
    "style": "cheery jingle that goes flat; shot shape on top",
    "seed": 3809044683,
    "sample_rate": 22050,
-   "sha256": "a0bbfc72c54bc1955a467f1451641983b31fa9e5fd50f5138e0ed924ae749ce4"
+   "sha256": "4ed5e0dc9f8f2b5ef136944533be66f48542db8687a711556ae39db0f907d418"
   },
   "boss_purpose-tell-slam.ogg": {
    "kind": "move",
@@ -876,7 +876,7 @@
    "style": "whoosh and a click",
    "seed": 3418312756,
    "sample_rate": 22050,
-   "sha256": "e35cbfc1e30a854242ef248e92f264c61ce101afd37b1070008b1e1c516968a5"
+   "sha256": "64cfbfebbcf1e1599048abeadc4eb90dcb9a71bc6d85a2edb61d64acff580560"
   },
   "de_accountmanager-hit.ogg": {
    "kind": "hit",
@@ -885,7 +885,7 @@
    "style": "whoosh and a click",
    "seed": 4122422645,
    "sample_rate": 22050,
-   "sha256": "d3e788a7e5612b5cbab129d700e8fc6c97e79cb46cf9a1f71b1aab42cad52168"
+   "sha256": "12f4aefeb64c97d5e37e51d0d691d08a2cdd74e9da7a93e527b888763bf1ddf4"
   },
   "de_accountmanager-tell-dash.ogg": {
    "kind": "move",
@@ -903,7 +903,7 @@
    "style": "whoosh and a click; shot shape on top",
    "seed": 1704465612,
    "sample_rate": 22050,
-   "sha256": "fb6f911238060cd1728f42fe27fa592bca53d0a7c0a9111319d7fb18ae013451"
+   "sha256": "88837133bb7944a3db4cd82d8673bcadb79dff40a0281a4db94c55a2e13efa01"
   },
   "de_accountmanager-tell.ogg": {
    "kind": "tell",
@@ -921,7 +921,7 @@
    "style": "megaphone squawk with feedback",
    "seed": 1745999515,
    "sample_rate": 22050,
-   "sha256": "3382173f5d5fd0badb2580c49958313e11502691017db9f8e424876c7566feb8"
+   "sha256": "592fbb8361d0d582d605fc025e30c376423c20b25ec44a584ff1fd1353ff8893"
   },
   "de_ambassadeur-hit.ogg": {
    "kind": "hit",
@@ -930,7 +930,7 @@
    "style": "megaphone squawk with feedback",
    "seed": 3297058604,
    "sample_rate": 22050,
-   "sha256": "69d01d513a070509283828544fe967df341eb36e63a50ced145ba8288de9520d"
+   "sha256": "1d2f108be95306085f0debc56791405f85ea40def3244d05aa458e36f08bef4a"
   },
   "de_ambassadeur-tell-dash.ogg": {
    "kind": "move",
@@ -966,7 +966,7 @@
    "style": "cash register ka-ching",
    "seed": 2223209926,
    "sample_rate": 22050,
-   "sha256": "9591cd09520937e976751904b634c0119c582049afc0db01403bfb5e3af15c15"
+   "sha256": "7e35a4cf56c993715524baaa8ff6e88aa8b29aa9032695ba0ba67614995951a2"
   },
   "de_consultant-hit.ogg": {
    "kind": "hit",
@@ -975,7 +975,7 @@
    "style": "cash register ka-ching",
    "seed": 1226611965,
    "sample_rate": 22050,
-   "sha256": "1026b88eb27c3597b454efb12d949e71c1af86e81d66b37edc0b8ba08d72dc80"
+   "sha256": "ea6f3186fbdbca0b623a71afe66525a790b955bae2bfaa590f18488c3c8523eb"
   },
   "de_consultant-tell-shot.ogg": {
    "kind": "move",
@@ -984,7 +984,7 @@
    "style": "cash register ka-ching; shot shape on top",
    "seed": 3975297709,
    "sample_rate": 22050,
-   "sha256": "e8858ce698c60392ababedc16c4f8ae16833691279dc093d679b47e67c221c50"
+   "sha256": "10851c153b0c9bfb3f6ff886f14838d2aa75abfc572aabf3e78940564b168996"
   },
   "de_consultant-tell-slam.ogg": {
    "kind": "move",
@@ -1011,7 +1011,7 @@
    "style": "a low conch horn and rising bubbles (v0.13)",
    "seed": 3083207208,
    "sample_rate": 22050,
-   "sha256": "c69bffc7245245d9a707767f375be46d00b1234e9f4256e708c0b3445a9af537"
+   "sha256": "f7ed78e4686cc098e7ad17dd6e7601c6cb3a0bda7d249c63e2910eb7da2082d8"
   },
   "de_dagon-hit.ogg": {
    "kind": "hit",
@@ -1020,7 +1020,7 @@
    "style": "a low conch horn and rising bubbles (v0.13)",
    "seed": 1118406738,
    "sample_rate": 22050,
-   "sha256": "72a2e93cf7d883028568b35a1fc12c3653f2da94e473ec7031e1b2d294f15b88"
+   "sha256": "1dae692a2ae0c39aa3b8569cf54a51cbac8f71a1247f154cfb869a7f3c070695"
   },
   "de_dagon-tell-shot.ogg": {
    "kind": "move",
@@ -1029,7 +1029,7 @@
    "style": "a low conch horn and rising bubbles (v0.13); shot shape on top",
    "seed": 3072457117,
    "sample_rate": 22050,
-   "sha256": "30cd2d960f555e92ff03f934287418ce2b2718a9c4461cdbe44f3605dcdbeb4e"
+   "sha256": "a7abc259051625ebc9cbe68bb8808b002746318311b70baae95e6bd80915d6d2"
   },
   "de_dagon-tell-slam.ogg": {
    "kind": "move",
@@ -1056,7 +1056,7 @@
    "style": "laptop start chime",
    "seed": 3547758227,
    "sample_rate": 22050,
-   "sha256": "3617bcdabd46daed182094f05f23b18030861720d075b92c5f8e0c966beca1e1"
+   "sha256": "ab4c0a7e6d0785f0b3bc37bdc4cf512a5f6aef398d0a72f0c7ea1151cfa8dba5"
   },
   "de_developer-hit.ogg": {
    "kind": "hit",
@@ -1065,7 +1065,7 @@
    "style": "laptop start chime",
    "seed": 756762488,
    "sample_rate": 22050,
-   "sha256": "122cdeb4bba07b6b70c1968750207e22f45e76803d1eea727ba64f2e04d08186"
+   "sha256": "cb097b49666b7b054140831f7bf84b0accdef1f3caec903fd9e0d3c235598666"
   },
   "de_developer-tell-dash.ogg": {
    "kind": "move",
@@ -1083,7 +1083,7 @@
    "style": "laptop start chime; shot shape on top",
    "seed": 2393090763,
    "sample_rate": 22050,
-   "sha256": "32767a05d47d6fff690d33962e559706499daa1288593021799eda082d4521b0"
+   "sha256": "7d69df45645da084aea387f3fc9f55f399b0e141b4b3d16ed61756c0212d1153"
   },
   "de_developer-tell.ogg": {
    "kind": "tell",
@@ -1101,7 +1101,7 @@
    "style": "notification pop pop",
    "seed": 3141776293,
    "sample_rate": 22050,
-   "sha256": "d33ac10f1d3484a40d4cc96e0d7ea62d8532ed7152dd810283dabc8086e0c0c4"
+   "sha256": "2312a0d0135fe55db4a152c6c62d3faeedde84e82dc43d997fcba2b16e175ceb"
   },
   "de_engagementboer-hit.ogg": {
    "kind": "hit",
@@ -1110,7 +1110,7 @@
    "style": "notification pop pop",
    "seed": 3942753855,
    "sample_rate": 22050,
-   "sha256": "2444655732ca75c2a5409d0fd4c0baf012d96f65c369d66fe70a77323340815e"
+   "sha256": "f9afe223abd4a9a09f9439ee5bb41ed4fe0f31d0aea340b640032ecb0edf0000"
   },
   "de_engagementboer-tell-shot.ogg": {
    "kind": "move",
@@ -1119,7 +1119,7 @@
    "style": "notification pop pop; shot shape on top",
    "seed": 600580985,
    "sample_rate": 22050,
-   "sha256": "b6ec614aebda329e213fd0f78654206afce2fe14d5cb970c9483f6d92e42cbd2"
+   "sha256": "eeb2ba632872bab4f4b12c579cf6b1581c9d229b87545a2416f62bb652f545fa"
   },
   "de_engagementboer-tell-summon.ogg": {
    "kind": "move",
@@ -1146,7 +1146,7 @@
    "style": "flash charge whine and camera shutter",
    "seed": 845701013,
    "sample_rate": 22050,
-   "sha256": "d01e85e35c87a57dd4d74a168224fbdfe3f7cb49cb4713fb67af1f561cf24b67"
+   "sha256": "bd6f00737f9aac9b430f6f5a84f09f2f1b8d765caf0a44564ca13db51b1b3f2b"
   },
   "de_influencer-hit.ogg": {
    "kind": "hit",
@@ -1155,7 +1155,7 @@
    "style": "flash charge whine and camera shutter",
    "seed": 1316968162,
    "sample_rate": 22050,
-   "sha256": "c1daff5dc6278f11eeca9a3e447588d7e20670c3f6cbde622dc264a5b3e6a80f"
+   "sha256": "6a59955d98550a084aedff2c8f00c4c6c5d85974a553aeeee6c8cfb4aef6252b"
   },
   "de_influencer-tell-rally.ogg": {
    "kind": "move",
@@ -1173,7 +1173,7 @@
    "style": "flash charge whine and camera shutter; shot shape on top",
    "seed": 2433430769,
    "sample_rate": 22050,
-   "sha256": "a101f50c6471326d560d8f92139ce7d1a6054c3a89a43b2db1c86d4dd83aaf69"
+   "sha256": "afc05b79cd737e6c9a177532b69a818786eb4012f9e7dfbc49165d8f1804ebe7"
   },
   "de_influencer-tell.ogg": {
    "kind": "tell",
@@ -1191,7 +1191,7 @@
    "style": "three wooden gavel knocks",
    "seed": 3604377205,
    "sample_rate": 22050,
-   "sha256": "4df7520cf2cf97d37d4393df7c3f1cecd8b81c1139d1cabbcc1d436d70fc5192"
+   "sha256": "a709bee10dc7a0b553cca6e7406ada1c2a13b1b2b29256f84f35d337910a8209"
   },
   "de_jurist-hit.ogg": {
    "kind": "hit",
@@ -1200,7 +1200,7 @@
    "style": "three wooden gavel knocks",
    "seed": 1611462808,
    "sample_rate": 22050,
-   "sha256": "3bd70ae007483dc190371dfff1b5b49732f6b02364a0656b4b68f0e6700cd218"
+   "sha256": "385e0a196602d4d6375a63550454fc337ebabdb76fb12efe706addeaeffe06aa"
   },
   "de_jurist-tell-shot.ogg": {
    "kind": "move",
@@ -1209,7 +1209,7 @@
    "style": "three wooden gavel knocks; shot shape on top",
    "seed": 3220987705,
    "sample_rate": 22050,
-   "sha256": "1c1a59aa88e7f5781e61d1031faa98a56d31a249bc720b016bb17aa1bc57e93e"
+   "sha256": "78817fc5ca33d313ec59be952c1a6ad19fa64bc4e671e9a5dc3af85450b4719a"
   },
   "de_jurist-tell-slam.ogg": {
    "kind": "move",
@@ -1236,7 +1236,7 @@
    "style": "indignant buzzer, vowel-like formant blip",
    "seed": 2917058506,
    "sample_rate": 22050,
-   "sha256": "725ff21067d0227a187157a16c74ea632d932ea793187068a9e203b258b5ae25"
+   "sha256": "3b0cce25668ae4c716086822a63695eee0812b2b16278bb10912680c10484a2b"
   },
   "de_klant-hit.ogg": {
    "kind": "hit",
@@ -1245,7 +1245,7 @@
    "style": "indignant buzzer, vowel-like formant blip",
    "seed": 2227780590,
    "sample_rate": 22050,
-   "sha256": "9d102f9633f630dde879ad18104caef404b2b4292197f8cc49f9ef07803e6dd6"
+   "sha256": "dc0b9f25fca421e3b8ab548bf7732cb4c6981b78f3f42e691f66fe3ec9fbee68"
   },
   "de_klant-tell-dash.ogg": {
    "kind": "move",
@@ -1263,7 +1263,7 @@
    "style": "indignant buzzer, vowel-like formant blip; shot shape on top",
    "seed": 592070054,
    "sample_rate": 22050,
-   "sha256": "f65c82f84a64e97c11609ac2bbeebd22bf36a0db429740a74be9aec16123f156"
+   "sha256": "d1a24497a2bfbc770e29b32dadf5a0757861f66e2ed4a8a3fda6cb2efd0b3521"
   },
   "de_klant-tell.ogg": {
    "kind": "tell",
@@ -1281,7 +1281,7 @@
    "style": "metal pipe clanks",
    "seed": 3756474541,
    "sample_rate": 22050,
-   "sha256": "5dcbd5057fbd4e214858e82946cac279321cc4c76e5eac3fadb0bf12d2631c28"
+   "sha256": "e5c8b0ad54da96bd942ccc039c492917267f573186b128acc11c49486f0790a8"
   },
   "de_loodgieter-hit.ogg": {
    "kind": "hit",
@@ -1290,7 +1290,7 @@
    "style": "metal pipe clanks",
    "seed": 173811209,
    "sample_rate": 22050,
-   "sha256": "9e58df0e88db79d3f3fc0b80bbf5d26d3bf58e0e9a9188dfa7bc87ba0b70425e"
+   "sha256": "bb247e85b2272ab572acdcee44b8ca5f61c082bf6fda2268ea7ba0f8d7055bea"
   },
   "de_loodgieter-tell-shot.ogg": {
    "kind": "move",
@@ -1299,7 +1299,7 @@
    "style": "metal pipe clanks; shot shape on top",
    "seed": 3511556787,
    "sample_rate": 22050,
-   "sha256": "6522a5979e0c29fc64f5320906623025b8540e21da71b757bf7d132005a78982"
+   "sha256": "cd7c0efc795cfa1036ee8b40085ff3c7f46d96ad60702ab31de56265758b6647"
   },
   "de_loodgieter-tell-slam.ogg": {
    "kind": "move",
@@ -1326,7 +1326,7 @@
    "style": "short brass fanfare stab",
    "seed": 3614710987,
    "sample_rate": 22050,
-   "sha256": "8a47f3de0a3e71c00b1c6dacd5a9e9278400eb1215fc54750ec11778254839bd"
+   "sha256": "2e0d6003faa5a9bc2f847bffa41bf64f2f32182b60d994233b074576e3fd216f"
   },
   "de_marketeer-hit.ogg": {
    "kind": "hit",
@@ -1335,7 +1335,7 @@
    "style": "short brass fanfare stab",
    "seed": 3205242257,
    "sample_rate": 22050,
-   "sha256": "0dc405e6c7cd6434f06588900010c7105d0e956bb2dee6727ebe1770e56d75ef"
+   "sha256": "7739bf54698590eb5fa406b26dcc0a138206adb7e45aeb554d9f5e0cf2998a77"
   },
   "de_marketeer-tell-rally.ogg": {
    "kind": "move",
@@ -1353,7 +1353,7 @@
    "style": "short brass fanfare stab; shot shape on top",
    "seed": 4262605907,
    "sample_rate": 22050,
-   "sha256": "c27db9d2ef474a7d75e0de5b475a4ae471f8e32f617574684cf5c823615dbff8"
+   "sha256": "e06a081f740dd4d3eb08d03168e0081c4141cb33105fdbca6b4ec158c3d45d0f"
   },
   "de_marketeer-tell.ogg": {
    "kind": "tell",
@@ -1371,7 +1371,7 @@
    "style": "tiny triple notification blip",
    "seed": 2615594077,
    "sample_rate": 22050,
-   "sha256": "aac2d697c74979d9616ae2a8ef41d6167eda01a27b65150b0f6f64b8bb9683f2"
+   "sha256": "633d2103928c90679eea177079b061696d8d782f93f60bc0f1d2b9a5113ee124"
   },
   "de_melding-hit.ogg": {
    "kind": "hit",
@@ -1380,7 +1380,7 @@
    "style": "tiny triple notification blip",
    "seed": 2877839822,
    "sample_rate": 22050,
-   "sha256": "0f2145edadbb506c59028f080b728ba1fac9012afc75ccb61cb03a7760aa6bba"
+   "sha256": "94a290b4f96716c93efcfe4a3761ed294806f33122ef68ad298a5916044fd5f4"
   },
   "de_melding-tell-dash.ogg": {
    "kind": "move",
@@ -1407,7 +1407,7 @@
    "style": "heavy hammer thud and a low tone",
    "seed": 2366452300,
    "sample_rate": 22050,
-   "sha256": "fcf7acf42ce96f12c367acc87700fae9b9a08f2ba072842a57517dfd780c056e"
+   "sha256": "0fb322b0aea9630874af19392c2a2504f629b95bf5c850497f80cf2e00742032"
   },
   "de_moderator-hit.ogg": {
    "kind": "hit",
@@ -1416,7 +1416,7 @@
    "style": "heavy hammer thud and a low tone",
    "seed": 2457818207,
    "sample_rate": 22050,
-   "sha256": "11b9e72ff5831813f1acf0a9c3a261fadf27cf3d95fc7d6ec75cb46c81203ad8"
+   "sha256": "1016c0f09301cb7ae42b9d84f0f9f6540f905c2308beef878253d11180b58e69"
   },
   "de_moderator-tell-dash.ogg": {
    "kind": "move",
@@ -1434,7 +1434,7 @@
    "style": "heavy hammer thud and a low tone; shot shape on top",
    "seed": 3373050734,
    "sample_rate": 22050,
-   "sha256": "153f09533b60fc44f9a8a892440302fc3be27fcad8139e280f610de42b694773"
+   "sha256": "08f3b4d30b29c141165e27bf077ce11446ac0b5779655bc51d1973d139a780a5"
   },
   "de_moderator-tell.ogg": {
    "kind": "tell",
@@ -1452,7 +1452,7 @@
    "style": "bicycle-bell double ding",
    "seed": 3480771577,
    "sample_rate": 22050,
-   "sha256": "30df7d58260cc52ac652682c5120bed3672e7a7c569758a3096a549d912001d0"
+   "sha256": "755c5aa94f3a76eedd6ebb05a34cc007b6bd8ec65ad37ae67bff5570d9c7813d"
   },
   "de_postbode-hit.ogg": {
    "kind": "hit",
@@ -1461,7 +1461,7 @@
    "style": "bicycle-bell double ding",
    "seed": 3020867876,
    "sample_rate": 22050,
-   "sha256": "51b7b4aa25cbcb57e15de564f30cf492c3c2f9118083221b93654b225fe04d01"
+   "sha256": "1623d1b3ee272a84d176bb180d5d4703724c52f0591fca518a8e6f90c9eada83"
   },
   "de_postbode-tell-dash.ogg": {
    "kind": "move",
@@ -1479,7 +1479,7 @@
    "style": "bicycle-bell double ding; shot shape on top",
    "seed": 1849444454,
    "sample_rate": 22050,
-   "sha256": "56bb465efbee5ad9ceece86d2c97edb97c6944083909828afa43721b20407579"
+   "sha256": "f8ff23635f8410a9b2e7d5a552492fe8885fbc8f63b24d03eeae5b832ea9a2bb"
   },
   "de_postbode-tell.ogg": {
    "kind": "tell",
@@ -1497,7 +1497,7 @@
    "style": "mechanical whirr and paper feed",
    "seed": 1127954456,
    "sample_rate": 22050,
-   "sha256": "c14d3a8d09b0affed7099b068e5797479182bc4699323442ebbdd2d71c8922a8"
+   "sha256": "94529e198b09b54795d117a56bba14a6bfc47615389ced28d9440be4212813d1"
   },
   "de_printer-hit.ogg": {
    "kind": "hit",
@@ -1506,7 +1506,7 @@
    "style": "mechanical whirr and paper feed",
    "seed": 335611435,
    "sample_rate": 22050,
-   "sha256": "649e84305deed82667f11e03935ca5fc46977815e0418cb71cebbfaca4ace060"
+   "sha256": "6fb0366099fc8ea3a4344b969fba683767898f08483610e317b8d25ae00d86ff"
   },
   "de_printer-tell-ring.ogg": {
    "kind": "move",
@@ -1524,7 +1524,7 @@
    "style": "mechanical whirr and paper feed; shot shape on top",
    "seed": 1966393487,
    "sample_rate": 22050,
-   "sha256": "bcceda2651ab4e46caa5cb53a930c01d52d9ffde5061d4cfba10bcb812da87dc"
+   "sha256": "07ff746cdeb9bad7e83b83457e92b2d713fe492cff32c1fe920696efc1622c7b"
   },
   "de_printer-tell.ogg": {
    "kind": "tell",
@@ -1542,7 +1542,7 @@
    "style": "keyboard rattle and a return key",
    "seed": 1599993680,
    "sample_rate": 22050,
-   "sha256": "0a2599150eb4f3b29ae9e7ab8a8a08b450fb54b34b86f237a6584f2f79078c53"
+   "sha256": "aabf697370ee7ff0bf5130f2260db325468873484b180d4b6da6c33384a0427a"
   },
   "de_programmeur-hit.ogg": {
    "kind": "hit",
@@ -1551,7 +1551,7 @@
    "style": "keyboard rattle and a return key",
    "seed": 3129307301,
    "sample_rate": 22050,
-   "sha256": "f2e48cdc6032f3087d1ccba3c3780bfe4717227fd4c130cfc4ee326c86274851"
+   "sha256": "06d7fe0205676915947f6d972ad76218fd58e9a8b89d24c1fbb8d89e1e0d6173"
   },
   "de_programmeur-tell-shot.ogg": {
    "kind": "move",
@@ -1560,7 +1560,7 @@
    "style": "keyboard rattle and a return key; shot shape on top",
    "seed": 2529294670,
    "sample_rate": 22050,
-   "sha256": "a2644c713735eed29ae7725fb24271b393b2cb89357ebb4a012fafac790ed1ae"
+   "sha256": "904a4f2bff5d0aef5bcc0568765236b74616996c70da9d2a96b3cc8e593445d8"
   },
   "de_programmeur-tell-slam.ogg": {
    "kind": "move",
@@ -1587,7 +1587,7 @@
    "style": "calendar-reminder two-tone ping",
    "seed": 2025890321,
    "sample_rate": 22050,
-   "sha256": "e150fe91f86aa893bf022c15f07548a33a5d63cfa6d994fc6bb9353433395ca2"
+   "sha256": "6a738efb2839c11534096671942538a80a650b0b077f3271fd897442218ae403"
   },
   "de_projectmanager-hit.ogg": {
    "kind": "hit",
@@ -1596,7 +1596,7 @@
    "style": "calendar-reminder two-tone ping",
    "seed": 294298851,
    "sample_rate": 22050,
-   "sha256": "89834537c31c914144e095f65d87c41dadf1ddfa41467e41ccdb30bc6af1d526"
+   "sha256": "e5640f6c1271f59fac77ecce9823a34e8e9fe763014e652f04babf3e1bdf9058"
   },
   "de_projectmanager-tell-rally.ogg": {
    "kind": "move",
@@ -1614,7 +1614,7 @@
    "style": "calendar-reminder two-tone ping; shot shape on top",
    "seed": 3204148081,
    "sample_rate": 22050,
-   "sha256": "9139b366ce6f109e7f975939a63837c1ae7ad681488a74f30188bff720ee4a9d"
+   "sha256": "f81a9800023d6b009c39a12688fde81eb59c36e87c591ef55bd7520eab535c53"
   },
   "de_projectmanager-tell.ogg": {
    "kind": "tell",
@@ -1632,7 +1632,7 @@
    "style": "desk-phone ring bursts",
    "seed": 3775922065,
    "sample_rate": 22050,
-   "sha256": "8956887830e23e5c93fdeadfe1aab9abe86d4d1d3af29740ec5d244715cb133f"
+   "sha256": "d70bfa753b603395ae12ac03420c75e4f2a686d999a3937c4fcd0eda375fde8d"
   },
   "de_recruiter-hit.ogg": {
    "kind": "hit",
@@ -1641,7 +1641,7 @@
    "style": "desk-phone ring bursts",
    "seed": 292099545,
    "sample_rate": 22050,
-   "sha256": "01617f4862ec97f4e6aa923dab14511adde85e01ef5042ab82c1d4bf53e05f08"
+   "sha256": "fe7870b01916ff9729e0bed56df79ba119fb2fc90ccdbdb40ee42e3fea3a9e58"
   },
   "de_recruiter-tell-dash.ogg": {
    "kind": "move",
@@ -1677,7 +1677,7 @@
    "style": "electric hum building to a zap",
    "seed": 3622980914,
    "sample_rate": 22050,
-   "sha256": "a7a97b5409a7e14673b8aa938a58217903384e9ce4a9d90d8449e21af3877d3c"
+   "sha256": "928711200e5e387b785a0008b3c6c5ddac6bda096c4fc0f1cfd7ada946fd6729"
   },
   "de_ringlamp-hit.ogg": {
    "kind": "hit",
@@ -1686,7 +1686,7 @@
    "style": "electric hum building to a zap",
    "seed": 1026017601,
    "sample_rate": 22050,
-   "sha256": "e73041f3956307d72cb0d3120ea911588a86cb59e1c7b932c4e63cfed3a930a0"
+   "sha256": "bd664fee82faf32a9887ad76a9628f4919af1897ced53eefc0d231eefbcffc1b"
   },
   "de_ringlamp-tell-ring.ogg": {
    "kind": "move",
@@ -1704,7 +1704,7 @@
    "style": "electric hum building to a zap; shot shape on top",
    "seed": 98244148,
    "sample_rate": 22050,
-   "sha256": "72ea943063cedf3654a8af9da087e4a6e72e1b2cd3128b763d984dfc19e1bd41"
+   "sha256": "c0fe804d5d86cd96940c15ce381ee9979afaca9a88e9330941b0ff7f7afe0946"
   },
   "de_ringlamp-tell.ogg": {
    "kind": "tell",
@@ -1722,7 +1722,7 @@
    "style": "egg-timer ticks and a ding",
    "seed": 3169038694,
    "sample_rate": 22050,
-   "sha256": "8303f7c31f08275e33fffd782c70171b210ad8fa0b4ce3388bdd2c576ec7b257"
+   "sha256": "57f5545da776af244098b8c600309971002658273eec525756007200d65aa491"
   },
   "de_scrum_master-hit.ogg": {
    "kind": "hit",
@@ -1731,7 +1731,7 @@
    "style": "egg-timer ticks and a ding",
    "seed": 4208800202,
    "sample_rate": 22050,
-   "sha256": "963968b14c6266259109e2e711e60f920dbf56717899e6a3d112379b540dc7ac"
+   "sha256": "1b89ae17b3162adfbd2f841df7a55cbc8dffdd04892424945643ca74977fca96"
   },
   "de_scrum_master-tell-shot.ogg": {
    "kind": "move",
@@ -1740,7 +1740,7 @@
    "style": "egg-timer ticks and a ding; shot shape on top",
    "seed": 1960026037,
    "sample_rate": 22050,
-   "sha256": "57b1b95dd1f5e688452aba4e7c73229986f6bd1814a54bbeca69583fa3c798bc"
+   "sha256": "f8ff3a5c11dd11ee5bb56166baadd5195ab051a3586155a7c9d378e84ddd4842"
   },
   "de_scrum_master-tell-slam.ogg": {
    "kind": "move",
@@ -1767,7 +1767,7 @@
    "style": "quick eager rising chirps",
    "seed": 1052647686,
    "sample_rate": 22050,
-   "sha256": "4b948916764d70ddd06f4d0e4572b1a4bdeed12030090568272bc38cd56e6aff"
+   "sha256": "f48d36fd2de8b03593fdffdcc4801b55113ac8e087c48ce32fa34da6668a5f50"
   },
   "de_stagiair-hit.ogg": {
    "kind": "hit",
@@ -1776,7 +1776,7 @@
    "style": "quick eager rising chirps",
    "seed": 2606385277,
    "sample_rate": 22050,
-   "sha256": "ede39bad3b96510d2af87d897f39b121553cead5c8e53b1ab12623fed3930ea8"
+   "sha256": "8b0feb1f34187de56842e5d2f80a9c3049bd3999c5d951228939ec5d14cb1401"
   },
   "de_stagiair-tell-dash.ogg": {
    "kind": "move",
@@ -1803,7 +1803,7 @@
    "style": "soft dry spore puffs",
    "seed": 2203567654,
    "sample_rate": 22050,
-   "sha256": "36b12b68fe5f20808ad75c2044d71679338eada79136e77566fa502bd604f080"
+   "sha256": "d15a698198c437170aed0f01f8aeb6544a5a6eca54e8ea3c0ef9e63d9dbe9320"
   },
   "de_zwam-hit.ogg": {
    "kind": "hit",
@@ -1812,7 +1812,7 @@
    "style": "soft dry spore puffs",
    "seed": 1345425803,
    "sample_rate": 22050,
-   "sha256": "ba43a297208fad9338a79bf6e263538b05b7f12b03aff5a68ede16d3079a48b3"
+   "sha256": "e16942a867c33546050288dfc19c2ff173990944ccf2a53fbfdca0f7c05c2e18"
   },
   "de_zwam-tell-ring.ogg": {
    "kind": "move",
@@ -1848,7 +1848,7 @@
    "style": "accelerating ticks",
    "seed": 2200903100,
    "sample_rate": 22050,
-   "sha256": "04dbeb8446b579930631d58630be97dfe6f784d0179b17247a610581c7aec5d1"
+   "sha256": "2a03fc2c7bf0cc200b8b080a55575e549fd5860bf114c498aef965b0beea92b3"
   },
   "great_deadline-hit.ogg": {
    "kind": "hit",
@@ -1857,7 +1857,7 @@
    "style": "accelerating ticks",
    "seed": 2355246019,
    "sample_rate": 22050,
-   "sha256": "f5022da41acd4ba8b3117e86b83a17978d45ca5458bf24ab56a9d0c157055728"
+   "sha256": "69cd421618b3311568c13f66e7c6268be81463a913244318f59b888191891aa4"
   },
   "great_deadline-tell-bounce.ogg": {
    "kind": "move",
@@ -1902,7 +1902,7 @@
    "style": "accelerating ticks; shot shape on top",
    "seed": 1014093619,
    "sample_rate": 22050,
-   "sha256": "fed3d7dee0a9c58bd460830498db80c34a4df8996426f520f3a134337e348bdc"
+   "sha256": "167309f2c79a25120c051252c2a2317a3229d5bc8ebc48a8eb5393a94671dcff"
   },
   "great_deadline-tell.ogg": {
    "kind": "tell",
@@ -1920,7 +1920,7 @@
    "style": "sonar ping with echo and rumble",
    "seed": 2501473940,
    "sample_rate": 22050,
-   "sha256": "5b22522ceb9a55671dab481a840ac47f3aca30eb067f06460300f7c74bf6635a"
+   "sha256": "b5f54ee0a18358c6f98dd24fe138e91f7bc33ace0cbee506b3fded7d4162e2b8"
   },
   "great_deepsea-hit.ogg": {
    "kind": "hit",
@@ -1929,7 +1929,7 @@
    "style": "sonar ping with echo and rumble",
    "seed": 768669501,
    "sample_rate": 22050,
-   "sha256": "395bf3c4765c0ddfed76399049fdeb38b60390f0dbd2b66b1074df8fc7094b1b"
+   "sha256": "4e944c3dbaadc3443f669527f6cf94cbb4e2506558ef49736a268940e074a9ff"
   },
   "great_deepsea-tell-dash.ogg": {
    "kind": "move",
@@ -1965,7 +1965,7 @@
    "style": "sonar ping with echo and rumble; shot shape on top",
    "seed": 1623019527,
    "sample_rate": 22050,
-   "sha256": "58be4ee7dcc505f525112ad17915873aa9ad5ef370e22cc205d0c202c841a6d4"
+   "sha256": "68bee9752cf8d0b10e3eac00fccbaa91e17be161cf39d78612dc962de3b75c97"
   },
   "great_deepsea-tell-summon.ogg": {
    "kind": "move",
@@ -1992,7 +1992,7 @@
    "style": "clock ticks over an endless drone",
    "seed": 473120133,
    "sample_rate": 22050,
-   "sha256": "31e54f78497d2de8e506684a954fc2a1c4095d72e62b18b642cdaf7a2d51c3d7"
+   "sha256": "44699f725ddaa7b04ccccb198b6422727682e5292e4fe9adb2b26f463a71e896"
   },
   "great_meeting-hit.ogg": {
    "kind": "hit",
@@ -2001,7 +2001,7 @@
    "style": "clock ticks over an endless drone",
    "seed": 4110287265,
    "sample_rate": 22050,
-   "sha256": "d99f3f5a677967959a3e2882950bea9f9a12934c7ce4ecbc9919c460e394c3ec"
+   "sha256": "15033294171c43f07b1dc4335c86a90d7e514d4a0b756e8b3918e57f017f1e90"
   },
   "great_meeting-tell-phase.ogg": {
    "kind": "move",
@@ -2028,7 +2028,7 @@
    "style": "clock ticks over an endless drone; shot shape on top",
    "seed": 265876848,
    "sample_rate": 22050,
-   "sha256": "4ce9a101afadc5bf0f73842125e7f831172a6aa0ad3348b96c1ef6398ccecd06"
+   "sha256": "319c53eb414105b58eccedf6bfcf21f9b38832d31fb4819d0c2eee559f8d26ca"
   },
   "great_meeting-tell-slam.ogg": {
    "kind": "move",
@@ -2064,7 +2064,7 @@
    "style": "tentacle lash: a falling swish and a soft snap",
    "seed": 1591408111,
    "sample_rate": 22050,
-   "sha256": "cc8b60bcb5f8a6a2fed8b769bcf17b247ffc87965966a4392cfdbdaf1bf589f9"
+   "sha256": "3e4cb03bc46bcf665304c9073484e3cc59ab79783fed46500d28760328992287"
   },
   "player-hurt.ogg": {
    "kind": "hurt",
@@ -2073,7 +2073,7 @@
    "style": "player hurt: short falling buzz",
    "seed": 3867535238,
    "sample_rate": 22050,
-   "sha256": "030ea2bc590915b0a0f544d073c6152d457478d49824dba5b6a9fd2165914e94"
+   "sha256": "9501940883d148428f9a082b9f4f3ff81dd660ac9f3c8ec5a543f8267b48538d"
   },
   "release.ogg": {
    "kind": "power",
@@ -2100,7 +2100,7 @@
    "style": "melee swing: a soft swish (v0.13)",
    "seed": 3776362330,
    "sample_rate": 22050,
-   "sha256": "91f67d527c432da6f822949fd6339198e5c1dcdabe4508672c152ec20c41c2aa"
+   "sha256": "f96026dbe92f74891eda4f55a749995cb9c68be9a8efbfde9221982b55439147"
   }
  }
 }

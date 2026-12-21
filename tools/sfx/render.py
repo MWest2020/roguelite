@@ -33,8 +33,8 @@ import numpy as np
 import soundfile as sf
 
 SR = 22050
-RENDER_DATE = "2026-12-18"   # bump when the sounds change
-SFX_VERSION = "v0.15c"
+RENDER_DATE = "2026-12-21"   # bump when the sounds change
+SFX_VERSION = "v0.15h"
 REPO = Path(__file__).resolve().parents[2]
 OUT_DIR = REPO / "themes" / "b_helpdesk" / "audio" / "sfx"
 ENEMIES = REPO / "themes" / "b_helpdesk" / "enemies.json"
@@ -44,8 +44,16 @@ PEAK_TARGET_DB = -4.5        # what the mix is scaled under before encoding (Vor
 # Short-term level (loudest 50 ms window, dBFS RMS) per kind: tells loudest, hits about 10 dB under.
 # v0.13 (Mark, 16 Dec 2026: "Sounds need to supplement, not be in the foreground"): every kind
 # 5-7 dB under v0.12's, and every file through soften() (a gentle two-pole low-pass, no edge).
-LEVEL_DB = {"tell": -16.5, "move": -16.5, "death": -21.0, "hit": -28.0, "block": -23.0, "hurt": -18.0, "lash": -20.0, "power": -18.0}
+LEVEL_DB = {"tell": -16.5, "move": -16.5, "death": -22.5, "hit": -31.0, "block": -26.0, "hurt": -19.0, "lash": -22.0, "power": -18.0}
 SOFTEN_HZ = 4200.0
+# v0.15h (Mark, 19 Dec 2026: "De sfx moet niet zo pingerig worden, werkt op de zenuwen"): the sounds
+# that come most often in a fight (a bot run with --audio: the hits, the player's hurt, the shield
+# block, the aimed shot's tell, the frees, the tentacle's lash) lose their high edge: a stronger
+# low-pass per kind (FREQUENT_SOFTEN_HZ, on top of soften()), no bright tick on a hit, a hit's pitch
+# folded down under HIT_MAX_HZ, a slower attack, and 1.5-3 dB less level. The rare sounds (the plain
+# tells, the powers) keep v0.13's colour. --check guards it (FREQUENT, harsh_db()).
+FREQUENT_SOFTEN_HZ = {"hit": 1700.0, "death": 2000.0, "block": 1700.0, "hurt": 1700.0, "lash": 2200.0, "shot": 2000.0}
+HIT_MAX_HZ = 520.0
 TOTAL_LIMIT = 2_200_000
 VORBIS_LEVEL = 0.6
 # Allowed lengths in seconds (min, max); bosses and the elder Greats are deeper and longer.
@@ -713,7 +721,7 @@ def lash_sfx(rng):
     """The tentacle arm: a wet-free rubbery whip, a fast falling swish and a soft snap."""
     d = 0.2
     swish = svf(noise(rng, 0.14), glide(3200, 700, 0.14, 0.8), 2.5) * np.sin(np.pi * tt(0.14) / 0.14) ** 1.5
-    snap = svf(noise(rng, 0.03), 1800, 6) * exp_env(0.03, 0.006) * 2
+    snap = svf(noise(rng, 0.03), 1100, 3) * exp_env(0.03, 0.008, 0.002) * 2  # v0.15h: lower, less ringing
     return seq([(0.0, swish, 1.0), (0.13, snap, 1.0)], d)
 
 
@@ -802,11 +810,15 @@ def tell_for(eid, rng):
 
 
 def hit_for(eid, rng):
+    """v0.15h: the type's timbre, its pitch folded down by octaves under HIT_MAX_HZ (a hit is a
+    knock, not a ping), a 6 ms attack, and a soft low thump on the front where v0.11-v0.15c had a
+    bright noise tick (the brightest thing in a fight, dozens of times a minute)."""
     timbre, f0, boss = VOICES[eid]
     d = 0.12 if boss else 0.09
-    x = timbre(f0, d, rng) * exp_env(d, d * 0.35, 0.001)
-    # a dry tick on the front so a hit reads even under music
-    x = x / (np.max(np.abs(x)) + 1e-9) + 0.35 * hp(noise(rng, d), 2000) * exp_env(d, 0.004)
+    while f0 > HIT_MAX_HZ:
+        f0 /= 2
+    x = timbre(f0, d, rng) * exp_env(d, d * 0.35, 0.006)
+    x = x / (np.max(np.abs(x)) + 1e-9) + 0.35 * onepole_lp(noise(rng, d), 700) * exp_env(d, 0.008, 0.003)
     return x
 
 
@@ -842,7 +854,7 @@ def death_for(eid, rng):
     place(y, held, 0.0, 1.0)
     # static that fades out
     sd = d * 0.7
-    stat = hp(noise(rng, sd), 1500) * (rng.uniform(0, 1, n_of(sd)) > 0.5) * exp_env(sd, sd * 0.35, 0.01)
+    stat = onepole_lp(hp(noise(rng, sd), 600), 2400) * (rng.uniform(0, 1, n_of(sd)) > 0.5) * exp_env(sd, sd * 0.35, 0.01)
     place(y, stat, 0.03, 0.35)
     # relief: a soft falling tone (a fifth down)
     rf = f0 if f0 > 200 else f0 * 6
@@ -855,15 +867,16 @@ def death_for(eid, rng):
 
 def block_sfx(rng):
     d = 0.12
-    clank = bell(820, d, ratios=(1.0, 1.7, 2.6), decays=(0.05, 0.03, 0.02), amps=(1, 0.6, 0.3))
-    thud = onepole_lp(noise(rng, d), 700) * exp_env(d, 0.012)
-    return clank * 0.6 + thud * 1.2
+    # v0.15h: the clank an octave lower and shorter, under a fuller thud (it was a bright ping).
+    clank = bell(410, d, ratios=(1.0, 1.7, 2.6), decays=(0.035, 0.02, 0.012), amps=(1, 0.5, 0.2))
+    thud = onepole_lp(noise(rng, d), 600) * exp_env(d, 0.014, 0.003)
+    return clank * 0.45 + thud * 1.3
 
 
 def hurt_sfx(rng):
     d = 0.22
-    x = square(glide(520, 210, d, 0.5), d, 2.5) * exp_env(d, 0.08)
-    return onepole_lp(x, 2500) + 0.4 * crush(noise(rng, d), 3) * exp_env(d, 0.02)
+    x = square(glide(520, 210, d, 0.5), d, 2.5) * exp_env(d, 0.08, 0.004)
+    return onepole_lp(x, 1800) + 0.25 * onepole_lp(crush(noise(rng, d), 3), 1500) * exp_env(d, 0.02, 0.003)
 
 
 # ---------------------------------------------------------------- levels, encode, check
@@ -889,9 +902,25 @@ def soften(x):
     return 0.85 * onepole_lp(onepole_lp(x, SOFTEN_HZ), SOFTEN_HZ) + 0.15 * x
 
 
-def level(x, kind):
+def frequent_key(name, kind):
+    """v0.15h: the FREQUENT_SOFTEN_HZ key of a sound that comes often in a fight, else None."""
+    if name.endswith("-tell-shot"):
+        return "shot"
+    return kind if kind in FREQUENT_SOFTEN_HZ else None
+
+
+def level(x, kind, name=""):
     x = x - np.mean(x)
     x = soften(x)
+    fk = frequent_key(name, kind)
+    if fk:
+        x = onepole_lp(onepole_lp(x, FREQUENT_SOFTEN_HZ[fk]), FREQUENT_SOFTEN_HZ[fk])
+        # A voice that is bright by nature (a flash whine, a till's ring) gets the same low-pass
+        # again until it sits under the check's bright limit, with a margin (at most three times).
+        for _ in range(3):
+            if high_share_pct(x) <= 0.75 * HIGH_SHARE_MAX_PCT:
+                break
+            x = onepole_lp(onepole_lp(x, FREQUENT_SOFTEN_HZ[fk]), FREQUENT_SOFTEN_HZ[fk])
     x = hp(x, 40)
     x = fade(x)
     # 4 ms of silence in front: the Vorbis pre-echo of a hard transient must not click at sample 0
@@ -976,6 +1005,27 @@ def jobs():
 
 SHOT_HF_MARGIN_DB = 4.0
 SHOT_HF_FLOOR_DB = -30.0
+# v0.15h (Mark, 19 Dec 2026: "De sfx moet niet zo pingerig worden"): the sounds that come often in
+# a fight (frequent_key: hits, frees, blocks, the hurt, the lash, the aimed shot's tell) may have no
+# harsh high edge: their loudest 3 ms above ~3 kHz stays HARSH_MAX_DB under the sound's own level,
+# and their energy above 2.5 kHz under HIGH_SHARE_MAX_PCT. v0.15c's hits reached -3.5 dB and 99.8 %
+# (a cash-register ka-ching on every shot that landed).
+HARSH_MAX_DB = -14.0
+HIGH_SHARE_MAX_PCT = 6.0
+
+
+def harsh_db(x):
+    """The loudest 3 ms of the band above ~3 kHz, relative to the sound's own level (dB)."""
+    h = hp(hp(x, 3000), 3000)
+    w = n_of(0.003)
+    return 20 * np.log10(np.max(np.convolve(np.abs(h), np.ones(w) / w, "same")) + 1e-12) - short_term_db(x)
+
+
+def high_share_pct(x):
+    """The share of the energy above 2.5 kHz (%)."""
+    X = np.abs(np.fft.rfft(x)) ** 2
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    return 100 * float(X[f > 2500].sum() / (X.sum() + 1e-20))
 
 
 def hf_level_db(x):
@@ -1040,6 +1090,12 @@ def check_all(names_kinds):
                 over = hf - hf_level_db(sf.read(io.BytesIO(plain.read_bytes()), dtype="float64")[0])
                 if over > SHOT_HF_MARGIN_DB and hf > SHOT_HF_FLOOR_DB:
                     problems.append(f"shot tell clicks: high band {over:.1f} dB over the plain tell")
+        if frequent_key(name, kind):
+            hd, hs = harsh_db(x), high_share_pct(x)
+            if hd > HARSH_MAX_DB:
+                problems.append(f"harsh: high band {hd:.1f} dB against its level (max {HARSH_MAX_DB})")
+            if hs > HIGH_SHARE_MAX_PCT:
+                problems.append(f"bright: {hs:.1f} % of the energy above 2.5 kHz (max {HIGH_SHARE_MAX_PCT})")
         st = short_term_db(x)
         rows.append((name, f"{dur:5.3f} s  peak {tp:5.1f}  level {st:6.1f}  {len(raw) / 1024:5.1f} KB" + ("  " + "; ".join(problems) if problems else "")))
         ok = ok and not problems
@@ -1064,7 +1120,7 @@ def main():
             if args.only and (eid or name) not in args.only:
                 continue
             rng = np.random.default_rng(seed_for(name))
-            x = level(fn(rng), kind)
+            x = level(fn(rng), kind, name)
             raw = encode(x)
             for _ in range(6):
                 # Vorbis can overshoot on broadband noise: measure the decoded file, step down.
