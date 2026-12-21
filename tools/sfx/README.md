@@ -1,4 +1,4 @@
-# tools/sfx: procedural sound effects for Theme B (v0.11)
+# tools/sfx: procedural sound effects for Theme B (v0.11; office foley since v0.15l)
 
 Mark's mail of 15 Dec 2026 asked for "geluidseffecten per enemy". `render.py` writes three
 sounds per enemy type in `themes/b_helpdesk/enemies.json` to `themes/b_helpdesk/audio/sfx/`:
@@ -72,6 +72,27 @@ and 99.8 %. In the game (`game/sfx.gd`) a repeated sound starts at a slightly di
 time (at most 4 % up or down, a fixed sequence), hits, blocks and the hurt wait longer before they
 repeat, and the gaps count in game time, so a preview clip sounds like the game.
 
+**v0.15l, office foley, nothing tonal** (Mark, 21 Dec 2026, on polish-3: "de SFX zijn echt major
+irritant. Ik wil geen pling alsof het een flipperkast is. Het slaat nergens op. Lore-wise is het echt
+gewoon bizar."): every sound is redesigned as a thing you hear in an office: dull thuds, paper
+slaps, stapler clacks, soft key clicks, knocks, chair creaks, printer and fan whirrs, a water
+cooler's gulp. The building blocks (`thud`, `slap`, `click`, `clack`, `knock`, `rustle`, `whirr`,
+`creak`, `rattle`, `swish`, `glug`, `tear`, `pop`, `flop`) are band-passed noise with a wide band
+(Q at most ~2, so nothing rings) over a body under ~200 Hz. Gone: every bell, chime, beep, gong,
+jingle, brass stab, choir and sine sweep, the frees' falling tone of relief (now papers settle and
+something soft is set down), the hurt's falling buzz, the summon's two notes, the rally's whistle,
+the bounce's boing. Who winds up is told by rhythm and material, not pitch (`STYLE`); every
+sound, not only the frequent ones, gets the second low-pass (`OTHER_SOFTEN_HZ` 2.4 kHz).
+
+`--check` (and CI) now fails any gameplay sound that is tonal (`tonality()`, 46 ms frames between
+300 Hz and 6 kHz): a spectral flatness under 0.35 once the slope is taken out (each bin over the
+median of its neighbours; noise is about 0.56, a bell about 0), a narrow peak that stays put for
+more than 45 ms (a ring), or for more than 20 ms above 2 kHz (a ping); and, for every sound now,
+the harsh-edge and bright-share limits of v0.15h. A self-test in the same run proves the check still
+catches a bell, a beep and a ping and passes noise and a thud. v0.15h's files under this check:
+197 of 233 fail; the v0.15l render: 233 of 233 pass. `--list` writes
+`docs/reference/sfx-list.md`: every sound with its old and new character and the check's numbers.
+
 ## Render
 
 From the repository root:
@@ -82,6 +103,7 @@ uv run --quiet --with numpy --with soundfile python tools/sfx/render.py
 
 - `--only de_klant block` renders only those (enemy ids, `block`, `player-hurt`).
 - `--check` renders nothing and only checks the files that are there.
+- `--list` also writes `docs/reference/sfx-list.md` (every sound, old vs new, with the numbers).
 
 A new enemy type needs an entry in `VOICES` and a `tell_<name>` function; the script stops and
 says so otherwise. Each file has a fixed seed (from its name) and a pinned Ogg serial, so a

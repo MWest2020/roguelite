@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Procedural sound effects for Theme B (the helpdesk theme), v0.11.
+"""Procedural sound effects for Theme B (the helpdesk theme), v0.11; office foley since v0.15l.
 
 Mark, 15 Dec 2026: "geluidseffecten per enemy". Every enemy type gets three sounds:
 
   <id>-tell.ogg   the wind-up before an attack: the cue to read the room and dodge
-  <id>-hit.ogg    it takes a shot: short and dry, in the type's own timbre
+  <id>-hit.ogg    it takes a shot: short and dry, on the type's own material
   <id>-death.ogg  it is freed: the possessing AI is pushed out (a glitchy dissolve into static,
-                  then a soft falling tone of relief). Never gore, never a body sound.
+                  then papers settle). Never gore, never a body sound.
 
-plus two generic ones: block.ogg (a player shot stopped by a shield) and player-hurt.ogg.
+plus the generic ones: block, player-hurt, lash, swing, beam, release, senior.
+
+v0.15l (Mark, 21 Dec 2026: "Ik wil geen pling alsof het een flipperkast is"): every sound is a thing
+heard in an office, low to mid, short, dry and not tonal; --check rejects anything tonal
+(tonality()) and --list writes docs/reference/sfx-list.md (every sound, old vs new).
 
 Every sound is synthesised in this file from oscillators, noise, envelopes and filters. There
 are no samples, no downloaded sounds and nothing modelled on another game's sounds. Each file has
@@ -34,7 +38,7 @@ import soundfile as sf
 
 SR = 22050
 RENDER_DATE = "2026-12-21"   # bump when the sounds change
-SFX_VERSION = "v0.15h"
+SFX_VERSION = "v0.15l"
 REPO = Path(__file__).resolve().parents[2]
 OUT_DIR = REPO / "themes" / "b_helpdesk" / "audio" / "sfx"
 ENEMIES = REPO / "themes" / "b_helpdesk" / "enemies.json"
@@ -50,11 +54,13 @@ SOFTEN_HZ = 4200.0
 # that come most often in a fight (a bot run with --audio: the hits, the player's hurt, the shield
 # block, the aimed shot's tell, the frees, the tentacle's lash) lose their high edge: a stronger
 # low-pass per kind (FREQUENT_SOFTEN_HZ, on top of soften()), no bright tick on a hit, a hit's pitch
-# folded down under HIT_MAX_HZ, a slower attack, and 1-3 dB less level (not the shot tells). The rare
+# folded down (v0.15l: hits are foley now), a slower attack, and 1-3 dB less level (not the shot tells). The rare
 # sounds (the plain tells, the powers) keep v0.13's colour. --check guards it (frequent_key(),
 # harsh_db(), high_share_pct()).
 FREQUENT_SOFTEN_HZ = {"hit": 1700.0, "death": 2000.0, "block": 1700.0, "hurt": 1700.0, "lash": 2200.0, "shot": 2000.0}
-HIT_MAX_HZ = 520.0
+# v0.15l (Mark, 21 Dec 2026: "Ik wil geen pling alsof het een flipperkast is"): every other sound
+# (the tells, the moves, the powers) gets the same second low-pass, so nothing in the game is bright.
+OTHER_SOFTEN_HZ = 2400.0
 TOTAL_LIMIT = 2_200_000
 VORBIS_LEVEL = 0.6
 # Allowed lengths in seconds (min, max); bosses and the elder Greats are deeper and longer.
@@ -166,14 +172,6 @@ def hp(x, cutoff):
     return x - onepole_lp(x, cutoff)
 
 
-def bell(freq, d, ratios=(1.0, 2.76, 5.4, 8.93), decays=(0.6, 0.3, 0.15, 0.08), amps=(1.0, 0.5, 0.3, 0.2)):
-    out = np.zeros(n_of(d))
-    for r, dc, a in zip(ratios, decays, amps):
-        if freq * r < SR * 0.45:
-            out += a * sine(freq * r, d) * exp_env(d, dc * d / 0.6 if d < 0.6 else dc)
-    return out
-
-
 def formant(x, f1, f2, q=6.0):
     return svf(x, f1, q) + 0.6 * svf(x, f2, q)
 
@@ -207,181 +205,129 @@ def soft(x, drive=1.0):
     return np.tanh(drive * x) / np.tanh(drive)
 
 
-# ---------------------------------------------------------------- timbres
-# timbre(f0, d, rng): a short sound in a type's own colour; the hit is one, the death dissolves one.
-def t_buzz(f0, d, rng):
-    x = square(glide(f0, f0 * 1.25, d), d, 3)
-    return formant(x, glide(500, 900, d), 1400, 4) * exp_env(d, d * 0.5, 0.004)
+# ---------------------------------------------------------------- v0.15l office foley
+# Mark, 21 Dec 2026, on polish-3: "de SFX zijn echt major irritant. Ik wil geen pling alsof het een
+# flipperkast is. Het slaat nergens op. Lore-wise is het echt gewoon bizar." Every sound is now a
+# thing you would hear in an office, low to mid, short, dry and not tonal: dull thuds, paper
+# slaps, stapler clacks, soft keyboard clicks, chair creaks, printer whirrs, muffled knocks. The
+# building blocks below are band-passed noise (a wide band, Q at most ~2, so nothing rings) over a
+# body under ~200 Hz (the "thud" of a thing landing); no bells, no beeps, no chimes, no melodies.
+# --check (tonality()) rejects any sound with a sustained narrow peak above 300 Hz or a spectrum
+# that is not noise-like once its slope is taken out.
+def bandnoise(rng, d, center, q=0.9, mode="bp"):
+    return svf(noise(rng, d), center, q, mode)
 
 
-def t_chirp(f0, d, rng):
-    return sine(glide(f0, f0 * 1.9, d, 0.6), d) * exp_env(d, d * 0.45)
+def body(f, d, decay, drop=1.6):
+    """The thud's body: a low sine falling from drop*f to f (f at most ~160 Hz), short decay."""
+    return sine(glide(f * drop, f, d, 0.3), d) * exp_env(d, decay, 0.002)
 
 
-def t_bell(f0, d, rng):
-    return bell(f0, d) + 0.3 * noise(rng, d) * exp_env(d, 0.004)
+def thud(rng, f=95, d=0.12, decay=0.035, grit=0.5):
+    """Something heavy-ish lands on a desk: a low body and a dull puff of low-passed noise."""
+    return body(f, d, decay) + grit * onepole_lp(noise(rng, d), 600) * exp_env(d, 0.012, 0.001)
 
 
-def t_ping(f0, d, rng):
-    return (sine(f0, d) + 0.25 * sine(f0 * 2.01, d)) * exp_env(d, d * 0.4)
+def slap(rng, d=0.08, center=1100, f=130):
+    """A sheet or a folder slapped down: a broad mid burst on a small thud."""
+    return 1.3 * bandnoise(rng, d, center, 0.8) * exp_env(d, 0.011, 0.001) + 0.5 * body(f, d, 0.02)
 
 
-def t_tick(f0, d, rng):
-    click = svf(noise(rng, d), f0, 8) * exp_env(d, 0.006)
-    return click * 3 + 0.4 * sine(f0 * 0.5, d) * exp_env(d, 0.02)
+def click(rng, center=1300, d=0.03, decay=0.004, low=150, low_gain=0.35):
+    """A soft click (a key, a pen, a latch): a tiny broad burst and a bottom-out thump."""
+    return 1.2 * bandnoise(rng, d, center, 0.9) * exp_env(d, decay, 0.0008) + low_gain * body(low, d, 0.01, 1.2)
 
 
-def t_motor(f0, d, rng):
-    # v0.13 (Mark: "The printer enemy sounds are too annoying"): a rounded hum (triangle and a
-    # soft fifth, low-passed at 700 Hz, shallow wobble) instead of v0.12's buzzing saw at 1.8 kHz.
-    am = 0.85 + 0.15 * sine(f0 * 0.31, d)
-    x = tri(glide(f0, f0 * 1.08, d), d) + 0.35 * sine(glide(f0, f0 * 1.08, d) * 1.5, d)
-    return onepole_lp(x, 700) * am * adsr(d, 0.03, 0.05, 0.8, d * 0.4) * 1.3
+def clack(rng, center=900, gap=0.024, f=110):
+    """A stapler: two hard plastic transients close together and a thud under them."""
+    d = gap + 0.07
+    return seq([(0.0, click(rng, center, 0.03, 0.005, f, 0.6), 1.0),
+                (gap, click(rng, center * 0.8, 0.04, 0.007, f * 0.8, 0.8), 1.0),
+                (gap, thud(rng, f, 0.06, 0.02, 0.3), 0.6)], d)
 
 
-def t_keys(f0, d, rng):
-    # v0.13 (Mark: "... or it's the senior programmer"): a soft typing patter, the clicks an
-    # octave lower and wider apart, low-passed; v0.12's was a bright rattle every 18-30 ms.
+def knock(rng, center=450, f=120, d=0.09):
+    """A knuckle or a gavel on wood: a mid burst with a short body, no ring."""
+    return 1.4 * bandnoise(rng, d, center, 1.6) * exp_env(d, 0.009, 0.001) + 0.7 * body(f, d, 0.025)
+
+
+def rustle(rng, d, center=1400, density=0.35):
+    """Paper shuffled: grains of band-passed noise, gated at random, rising and falling."""
+    gate = onepole_lp((rng.uniform(0, 1, n_of(d)) < density).astype(float), 300)
+    return bandnoise(rng, d, center, 0.7) * gate * np.sin(np.pi * tt(d) / d) ** 0.7 * 2.2
+
+
+def whirr(rng, d, center=450, am=32.0, center_to=None):
+    """A printer or a fan: band-passed noise beating at a motor's rate (noise AM: no tone)."""
+    c = center if center_to is None else glide(center, center_to, d, 0.8)
+    rate = np.broadcast_to(np.asarray(am, dtype=float), (n_of(d),))
+    beat = 0.55 + 0.45 * np.abs(np.sin(np.cumsum(np.pi * rate / SR)))
+    return (bandnoise(rng, d, c, 0.9) * beat + 0.4 * onepole_lp(noise(rng, d), 300)) * 1.6
+
+
+def rumble(rng, d, lp=160):
+    return onepole_lp(onepole_lp(noise(rng, d), lp), lp) * 3.0
+
+
+def creak(rng, d, rate0=35.0, rate1=70.0, center=750):
+    """A chair or a floorboard: stick-slip pulses at an irregular rate (jitter keeps it from
+    becoming a pitch), each a tiny mid burst."""
     out = silence(d)
-    k = 0.0
-    while k < d - 0.01:
-        c = svf(noise(rng, 0.015), f0 * 0.5 * rng.uniform(0.85, 1.2), 3) * exp_env(0.015, 0.004)
-        place(out, onepole_lp(c, 2200), k, 1.6)
-        k += rng.uniform(0.04, 0.06)
+    t = 0.0
+    while t < d - 0.015:
+        r = rate0 + (rate1 - rate0) * (t / d)
+        g = 0.6 + 0.4 * np.sin(np.pi * t / d)
+        place(out, bandnoise(rng, 0.012, center * rng.uniform(0.8, 1.25), 1.2) * exp_env(0.012, 0.002, 0.0005), t, g)
+        t += (1.0 / r) * rng.uniform(0.55, 1.45)
+    return out * 1.5
+
+
+def rattle(rng, d, rate=24.0, center=520, f=120):
+    """A phone buzzing on a desk, blinds, a drawer: irregular small knocks."""
+    out = silence(d)
+    t = 0.0
+    while t < d - 0.02:
+        place(out, knock(rng, center * rng.uniform(0.85, 1.2), f, 0.02), t, rng.uniform(0.5, 1.0))
+        t += (1.0 / rate) * rng.uniform(0.7, 1.3)
     return out
 
 
-def t_ring(f0, d, rng):
-    gate = (sine(20.0, d) > 0).astype(float)
-    x = sine(f0, d) * gate + sine(f0 * 1.2, d) * (1 - gate)
-    return onepole_lp(square(f0, d, 2) * 0.2 + x, 4000) * exp_env(d, d * 0.7, 0.003)
+def swish(rng, d, f0=1600, f1=500, q=1.2):
+    """Air moved by a sheet, a sleeve, a flip-chart page."""
+    return svf(noise(rng, d), glide(f0, f1, d, 0.7), q) * np.sin(np.pi * tt(d) / d) ** 1.5 * 2.0
 
 
-def t_wood(f0, d, rng):
-    knock = svf(noise(rng, d), f0, 10) * exp_env(d, 0.018) * 4
-    return knock + 0.6 * sine(glide(f0 * 0.3, f0 * 0.2, d), d) * exp_env(d, 0.03)
+def glug(rng, d=0.11, f0=240, f1=460):
+    """The water cooler swallowing a bubble: a sweep of band-passed noise and a low body."""
+    g = svf(noise(rng, d), glide(f0, f1, d, 0.6), 1.8) * np.sin(np.pi * tt(d) / d) * 2.0
+    return g + 0.6 * body(70, d, 0.04, 1.3)
 
 
-def t_thud(f0, d, rng):
-    body = sine(glide(f0 * 2.2, f0, d, 0.3), d) * exp_env(d, d * 0.35)
-    return body + 0.5 * onepole_lp(noise(rng, d), 900) * exp_env(d, 0.015)
+def tear(rng, d, center=1500):
+    """Paper torn: crackle that gets denser, band-limited."""
+    dens = np.linspace(0.15, 0.6, n_of(d))
+    gate = (rng.uniform(0, 1, n_of(d)) < dens).astype(float)
+    return bandnoise(rng, d, center, 0.8) * gate * np.clip(tt(d) / 0.02, 0, 1) * exp_env(d, d * 0.8) * 2.0
 
 
-def t_shutter(f0, d, rng):
-    out = silence(d)
-    for at in (0.0, min(0.045, d * 0.45)):
-        c = hp(noise(rng, 0.03), f0) * exp_env(0.03, 0.006)
-        place(out, c, at, 1.4)
-    return out + 0.2 * sine(f0 * 0.5, d) * exp_env(d, 0.01)
+def pop(rng, center=900):
+    """One cell of bubble wrap: a very short broad burst and a little thump."""
+    return click(rng, center, 0.04, 0.003, 160, 0.5) * 1.2
 
 
-def t_pop(f0, d, rng):
-    return sine(glide(f0 * 0.6, f0 * 1.6, d, 0.4), d) * exp_env(d, d * 0.3, 0.001)
+def flop(rng, f=80, d=0.16):
+    """A binder or a stack of reports dropped flat."""
+    return body(f, d, 0.05) + 0.9 * onepole_lp(noise(rng, d), 900) * exp_env(d, 0.025, 0.002)
 
 
-def t_squawk(f0, d, rng):
-    wob = f0 * (1 + 0.04 * sine(7.0, d))
-    x = soft(saw(wob, d, 12) * 3, 2.5)
-    return svf(x, 1300, 2.5) * exp_env(d, d * 0.6, 0.004) * 2
-
-
-def t_zap(f0, d, rng):
-    hum = square(f0, d, 6) * 0.4
-    crack = hp(noise(rng, d), 2500) * (rng.uniform(0, 1, n_of(d)) > 0.85)
-    return (hum + crack + 0.6 * sine(glide(f0 * 20, f0 * 4, d), d) * exp_env(d, 0.03)) * exp_env(d, d * 0.5)
-
-
-def t_brass(f0, d, rng):
-    x = saw(f0, d, 20) + 0.7 * saw(f0 * 1.5, d, 20) + 0.5 * saw(f0 * 2.0, d, 20)
-    return svf(x, glide(400, 2600, d, 0.3), 1.2, "lp") * adsr(d, 0.01, 0.05, 0.7, d * 0.3)
-
-
-def t_blip(f0, d, rng):
-    return sine(f0, d) * adsr(d, 0.002, 0.02, 0.6, d * 0.5)
-
-
-def t_whoosh(f0, d, rng):
-    return svf(noise(rng, d), glide(f0, f0 * 4, d, 0.7), 2.0) * np.sin(np.pi * tt(d) / d) * 2.5
-
-
-def t_metal(f0, d, rng):
-    return bell(f0, d, ratios=(1.0, 1.59, 2.14, 3.9), decays=(0.25, 0.15, 0.12, 0.05)) + 0.5 * noise(rng, d) * exp_env(d, 0.003)
-
-
-def t_puff(f0, d, rng):
-    return onepole_lp(svf(noise(rng, d), f0, 0.8), f0 * 1.5) * np.sin(np.pi * tt(d) / d) ** 2 * 3
-
-
-def t_stamp(f0, d, rng):
-    return t_thud(f0, d, rng) + 0.7 * hp(noise(rng, d), 1500) * exp_env(d, 0.01)
-
-
-def t_paper(f0, d, rng):
-    gr = (rng.uniform(0, 1, n_of(d)) > 0.6).astype(float)
-    return svf(noise(rng, d) * gr, f0, 1.5) * exp_env(d, d * 0.5, 0.01) * 2
-
-
-def t_drone(f0, d, rng):
-    x = saw(f0, d, 16) + saw(f0 * 1.007, d, 16)
-    return formant(x, glide(700, 350, d), 1100, 5) * adsr(d, 0.02, 0.05, 0.8, d * 0.3)
-
-
-def t_arp(f0, d, rng):
-    out = silence(d)
-    steps = (1, 1.26, 1.5, 2.0, 2.52, 3.0)
-    n = max(2, int(d / 0.05))
-    for i in range(n):
-        s = square(f0 * steps[i % len(steps)] * (2 if i >= len(steps) else 1), 0.05, 2) * exp_env(0.05, 0.03)
-        place(out, s, i * d / n, 0.8)
+def mix(*xs):
+    """Sounds of different lengths added, from their starts."""
+    out = np.zeros(max(len(x) for x in xs))
+    for x in xs:
+        out[:len(x)] += x
     return out
 
 
-def t_grind(f0, d, rng):
-    # v0.13: the big printer's grind without the hard 23 Hz gate and the drive (softer chug).
-    x = soft(saw(f0 * (1 + 0.05 * noise(rng, d)), d, 8) * 1.5, 1.5)
-    am = 0.7 + 0.3 * np.clip(sine(11.0, d) * 2, -1, 1)
-    return onepole_lp(x * am, 900) * adsr(d, 0.02, 0.05, 0.8, d * 0.3)
-
-
-def t_gong(f0, d, rng):
-    return bell(f0, d, ratios=(1.0, 1.48, 2.1, 2.9, 4.1), decays=(1.2, 0.8, 0.5, 0.3, 0.2), amps=(1, 0.7, 0.5, 0.35, 0.2)) \
-        * np.clip(tt(d) / 0.03, 0, 1)
-
-
-def t_coins(f0, d, rng):
-    out = silence(d)
-    k = 0.0
-    while k < d - 0.03:
-        place(out, bell(f0 * rng.uniform(0.9, 1.4), 0.05, decays=(0.04, 0.02, 0.01, 0.01)), k, 0.6)
-        k += rng.uniform(0.012, 0.03)
-    return out
-
-
-def t_servo(f0, d, rng):
-    f = glide(f0, f0 * 1.6, d, 0.8) * (1 + 0.01 * sine(31, d))
-    return (0.6 * square(f, d, 1.5) + 0.4 * saw(f0 * 0.25, d, 10)) * adsr(d, 0.02, 0.05, 0.8, d * 0.3)
-
-
-def t_choir(f0, d, rng):
-    x = sum(saw(f0 * r, d, 14) for r in (1.0, 1.006, 0.994, 1.5, 1.497))
-    return formant(x, glide(600, 400, d), 1000, 6) * adsr(d, 0.06, 0.1, 0.8, d * 0.3) * 0.6
-
-
-def t_sonar(f0, d, rng):
-    return sine(f0, d) * exp_env(d, d * 0.35, 0.002) + 0.3 * sine(f0 * 0.25, d) * exp_env(d, d * 0.6)
-
-
-def t_jingle(f0, d, rng):
-    out = silence(d)
-    notes = (1.0, 1.26, 1.5, 2.0)
-    for i, r in enumerate(notes):
-        sl = d / len(notes)
-        flat = 1.0 - 0.06 * max(0, i - 1)          # the cheer goes flat
-        place(out, tri(f0 * r * flat, sl) * exp_env(sl, sl * 0.6), i * sl, 0.9)
-    return out
-
-
-# ---------------------------------------------------------------- tells (the cues)
 def seq(parts, d):
     """parts: list of (time, array, gain)."""
     out = silence(d)
@@ -390,227 +336,219 @@ def seq(parts, d):
     return out
 
 
-def tell_klant(rng):
-    d = 0.4
-    return seq([(0.0, t_buzz(170, 0.1, rng), 1.0), (0.14, t_buzz(190, 0.24, rng), 1.2)], d)
+# ---------------------------------------------------------------- tells (the cues: who)
+# Each type has its own office sound, so the ear learns who winds up; the move's shape on top
+# (move_shape) says what. Rhythm and texture tell them apart, not pitch.
+def tell_klant(rng):          # two fists on the counter, the second harder
+    return seq([(0.0, thud(rng, 100, 0.14), 0.7), (0.16, thud(rng, 90, 0.18, 0.045), 1.0),
+                (0.16, slap(rng, 0.08, 900), 0.5)], 0.4)
 
 
-def tell_stagiair(rng):
-    d = 0.28
-    return seq([(i * 0.08, t_chirp(1300 + 250 * i, 0.07, rng), 1.0) for i in range(3)], d)
+def tell_stagiair(rng):       # an eager pen clicked three times, fast
+    return seq([(i * 0.07, click(rng, 1500, 0.03, 0.003, 180, 0.3), 1.0) for i in range(3)], 0.28)
 
 
-def tell_postbode(rng):
-    d = 0.42
-    return seq([(0.0, bell(2350, 0.2), 0.9), (0.11, bell(2350, 0.3), 1.0)], d)
+def tell_postbode(rng):       # the mail slot's flap clacks, a parcel lands
+    return seq([(0.0, clack(rng, 800, 0.03, 140), 0.8), (0.17, flop(rng, 85, 0.2), 1.0)], 0.42)
 
 
-def tell_projectmanager(rng):
-    d = 0.42
-    return seq([(0.0, t_ping(880, 0.2, rng), 1.0), (0.16, t_ping(1320, 0.26, rng), 1.0)], d)
+def tell_projectmanager(rng):  # two firm taps on the planning board, a binder snapped shut
+    return seq([(0.0, knock(rng, 650, 150), 0.7), (0.12, knock(rng, 650, 150), 0.7),
+                (0.27, clack(rng, 700, 0.018, 120), 1.0)], 0.42)
 
 
-def tell_scrum_master(rng):
-    d = 0.5
-    parts = [(i * 0.055, t_tick(3200, 0.02, rng), 0.8) for i in range(5)]
-    parts.append((0.3, bell(1760, 0.2, decays=(0.3, 0.15, 0.08, 0.05)), 1.0))
-    return seq(parts, d)
+def tell_scrum_master(rng):   # sticky notes slapped on the board, quicker and quicker
+    parts, at, gap = [], 0.0, 0.12
+    for _ in range(5):
+        parts.append((at, slap(rng, 0.05, 1300, 170), 0.8))
+        at += gap
+        gap *= 0.72
+    return seq(parts, 0.5)
 
 
-def tell_printer(rng):
+def tell_printer(rng):        # the printer whirrs up and feeds a sheet
     d = 0.45
-    x = t_motor(85, d, rng) * np.clip(tt(d) / 0.3, 0, 1)
-    # v0.13: two soft paper-feed ticks (three bright ones before)
-    parts = [(0.0, x, 1.0)] + [(0.14 + i * 0.14, onepole_lp(t_tick(900, 0.02, rng), 1500), 0.35) for i in range(2)]
-    return seq(parts, d)
+    return seq([(0.0, whirr(rng, d, 380, 30, 520) * np.clip(tt(d) / 0.25, 0, 1), 1.0),
+                (0.28, rustle(rng, 0.15, 1200, 0.6), 0.6)], d)
 
 
-def tell_programmeur(rng):
-    d = 0.36
-    return seq([(0.0, t_keys(2600, 0.26, rng), 1.0), (0.28, t_wood(900, 0.06, rng), 1.2)], d)
+def tell_programmeur(rng):    # a soft typing patter and the return key
+    parts, at = [], 0.0
+    while at < 0.24:
+        parts.append((at, click(rng, rng.uniform(1100, 1500), 0.03, 0.003, 170, 0.25), rng.uniform(0.5, 0.8)))
+        at += rng.uniform(0.04, 0.06)
+    parts.append((0.27, click(rng, 900, 0.06, 0.008, 120, 0.7), 1.2))
+    return seq(parts, 0.36)
 
 
-def tell_developer(rng):
+def tell_developer(rng):      # the laptop fan spins, the lid is shut
+    return seq([(0.0, whirr(rng, 0.28, 600, 45) * np.clip(tt(0.28) / 0.28, 0, 1), 0.6),
+                (0.26, thud(rng, 120, 0.12, 0.025), 0.8), (0.26, slap(rng, 0.06, 1000, 140), 0.7)], 0.45)
+
+
+def tell_recruiter(rng):      # a phone buzzing on the desk, twice
+    return seq([(0.0, rattle(rng, 0.17, 26, 480, 130), 1.0), (0.24, rattle(rng, 0.19, 26, 480, 130), 1.0)], 0.46)
+
+
+def tell_jurist(rng):         # three dull gavel knocks
+    return seq([(at, knock(rng, 420, 110, 0.1), 1.0) for at in (0.0, 0.18, 0.3)], 0.42)
+
+
+def tell_moderator(rng):      # a heavy hammer on the desk over a low rumble
+    return seq([(0.0, thud(rng, 58, 0.3, 0.08, 0.8), 1.4), (0.03, rumble(rng, 0.38, 140) * exp_env(0.38, 0.15), 0.7)], 0.46)
+
+
+def tell_influencer(rng):     # tap tap on a phone screen, the shutter clacks twice
+    return seq([(0.0, click(rng, 900, 0.03, 0.003, 200, 0.5), 0.6), (0.09, click(rng, 900, 0.03, 0.003, 200, 0.5), 0.6),
+                (0.24, clack(rng, 1200, 0.045, 150), 1.0)], 0.42)
+
+
+def tell_engagementboer(rng):  # bubble wrap, pop pop
+    return seq([(0.0, pop(rng, 850), 1.0), (0.11, pop(rng, 1000), 1.0)], 0.3)
+
+
+def tell_ambassadeur(rng):    # a megaphone picked up: two thumps on the mic and its fuzz
+    fuzz = rattle(rng, 0.2, 60, 900, 200) * 0.5 + bandnoise(rng, 0.2, 800, 0.7) * exp_env(0.2, 0.09)
+    return seq([(0.0, thud(rng, 140, 0.1, 0.02), 0.8), (0.1, thud(rng, 140, 0.1, 0.02), 0.8), (0.2, fuzz, 1.0)], 0.42)
+
+
+def tell_ringlamp(rng):       # a fluorescent tube flickering on: crackle, then it catches
     d = 0.45
-    return seq([(i * 0.06, t_ping(f, 0.3, rng), 0.7) for i, f in enumerate((523, 659, 784))], d)
+    crack = bandnoise(rng, 0.34, 700, 0.7) * (rng.uniform(0, 1, n_of(0.34)) > 0.8) * np.clip(tt(0.34) / 0.34, 0, 1) * 2
+    return seq([(0.0, crack, 1.0), (0.34, thud(rng, 130, 0.1, 0.02), 0.9), (0.34, click(rng, 800), 0.8)], d)
 
 
-def tell_recruiter(rng):
-    d = 0.46
-    return seq([(0.0, t_ring(1000, 0.18, rng), 1.0), (0.24, t_ring(1000, 0.2, rng), 1.0)], d)
+def tell_marketeer(rng):      # a flip-chart page swung over and slapped flat
+    return seq([(0.0, swish(rng, 0.2, 900, 400), 1.0), (0.19, slap(rng, 0.1, 1000, 120), 1.1)], 0.42)
 
 
-def tell_jurist(rng):
-    d = 0.42
-    return seq([(at, t_wood(620, 0.08, rng), 1.0) for at in (0.0, 0.18, 0.3)], d)
+def tell_melding(rng):        # the ticket printer: three dull ticks and the stub torn
+    return seq([(i * 0.05, click(rng, 1000, 0.025, 0.003, 160, 0.4), 0.8) for i in range(3)] +
+               [(0.16, tear(rng, 0.09, 1300), 0.9)], 0.26)
 
 
-def tell_moderator(rng):
-    d = 0.46
-    low = square(110, 0.4, 2) * adsr(0.4, 0.08, 0.05, 0.8, 0.1)
-    return seq([(0.0, t_thud(55, 0.25, rng), 1.4), (0.05, onepole_lp(low, 700), 0.6)], d)
+def tell_consultant(rng):     # the briefcase's two latches and a folder slapped down
+    return seq([(0.0, click(rng, 1100, 0.04, 0.005, 140, 0.7), 1.0), (0.07, click(rng, 1000, 0.04, 0.005, 130, 0.7), 1.0),
+                (0.2, slap(rng, 0.12, 900, 110), 1.0)], 0.45)
 
 
-def tell_influencer(rng):
-    d = 0.42
-    whine = sine(glide(1800, 5200, 0.3, 0.8), 0.3) * np.clip(tt(0.3) / 0.3, 0, 1) * 0.5
-    return seq([(0.0, whine, 1.0), (0.3, t_shutter(3000, 0.1, rng), 1.0)], d)
+def tell_accountmanager(rng):  # a sleeve's whoosh and a pen set down
+    return seq([(0.0, swish(rng, 0.3, 700, 1300), 1.0), (0.29, click(rng, 900, 0.05, 0.006, 140, 0.6), 1.0)], 0.36)
 
 
-def tell_engagementboer(rng):
-    d = 0.3
-    return seq([(0.0, t_pop(700, 0.08, rng), 1.0), (0.11, t_pop(1050, 0.1, rng), 1.0)], d)
+def tell_loodgieter(rng):     # a wrench on a pipe: two dull thunks
+    return seq([(0.0, knock(rng, 300, 120, 0.15), 1.0), (0.17, knock(rng, 260, 100, 0.2), 1.0)], 0.42)
 
 
-def tell_ambassadeur(rng):
-    d = 0.42
-    return seq([(0.0, t_squawk(330, 0.38, rng), 1.0), (0.0, sine(2900, 0.38) * exp_env(0.38, 0.15) * 0.12, 1.0)], d)
+def tell_zwam(rng):           # soft dry spore puffs
+    def puff(c, d):
+        return onepole_lp(svf(noise(rng, d), c, 0.8), c * 1.5) * np.sin(np.pi * tt(d) / d) ** 2 * 3
+    return seq([(0.0, puff(1100, 0.14), 1.0), (0.16, puff(1400, 0.18), 1.1)], 0.36)
 
 
-def tell_ringlamp(rng):
-    d = 0.45
-    hum = t_zap(100, 0.34, rng) * np.clip(tt(0.34) / 0.34, 0, 1)
-    zap = (hp(noise(rng, 0.09), 1800) + sine(glide(2400, 300, 0.09), 0.09)) * exp_env(0.09, 0.03)
-    return seq([(0.0, hum, 1.0), (0.34, zap, 1.2)], d)
+def tell_dagon(rng):          # the water cooler: two deep gulps
+    return seq([(0.0, glug(rng, 0.16, 200, 380), 1.0), (0.2, glug(rng, 0.2, 180, 330), 1.1),
+                (0.0, rumble(rng, 0.47, 120) * 0.4, 1.0)], 0.47)
 
 
-def tell_marketeer(rng):
-    d = 0.42
-    return seq([(0.0, t_brass(233, 0.1, rng), 0.9), (0.13, t_brass(349, 0.27, rng), 1.0)], d)
+# Bosses: deeper, longer, their own sound.
+def tell_boss_manager(rng):   # two memo stamps and a hand flat on the desk
+    return seq([(0.0, thud(rng, 70, 0.2, 0.05), 1.0), (0.0, slap(rng, 0.08, 1000, 120), 0.6),
+                (0.26, thud(rng, 65, 0.2, 0.05), 1.1), (0.26, slap(rng, 0.08, 1000, 120), 0.6),
+                (0.48, flop(rng, 60, 0.22), 1.2)], 0.7)
 
 
-def tell_melding(rng):
-    d = 0.26
-    return seq([(i * 0.07, t_blip(2093, 0.04, rng), 1.0) for i in range(3)], d)
+def tell_boss_hr(rng):        # a form shuffle, two stern stamps
+    return seq([(0.0, rustle(rng, 0.32, 1300, 0.45), 1.0), (0.34, thud(rng, 80, 0.15, 0.04), 1.0),
+                (0.34, slap(rng, 0.08, 900), 0.5), (0.5, thud(rng, 72, 0.18, 0.05), 1.1), (0.5, slap(rng, 0.08, 900), 0.5)], 0.7)
 
 
-def tell_consultant(rng):
-    d = 0.45
-    clack = svf(noise(rng, 0.03), 1200, 4) * exp_env(0.03, 0.008) * 3
-    ching = bell(3100, 0.35, ratios=(1.0, 1.34, 2.01, 2.7), decays=(0.3, 0.25, 0.12, 0.08))
-    return seq([(0.0, clack, 1.0), (0.04, clack, 0.8), (0.09, ching, 1.0), (0.09, t_coins(2400, 0.15, rng), 0.4)], d)
+def tell_boss_kater(rng):     # the blinds let down, a head on the desk
+    return seq([(0.0, rattle(rng, 0.45, 30, 600, 110) * np.linspace(1, 0.4, n_of(0.45)), 0.8),
+                (0.5, flop(rng, 60, 0.26), 1.2)], 0.78)
 
 
-def tell_accountmanager(rng):
-    d = 0.36
-    return seq([(0.0, t_whoosh(500, 0.3, rng), 1.0), (0.29, t_wood(1800, 0.05, rng), 1.0)], d)
+def tell_boss_ambitie(rng):   # stapler clacks, faster and faster
+    parts, at, gap = [], 0.0, 0.16
+    while at < 0.5:
+        parts.append((at, clack(rng, 850, 0.02, 120), 0.9))
+        at += gap
+        gap = max(gap * 0.75, 0.05)
+    return seq(parts, 0.6)
 
 
-def tell_loodgieter(rng):
-    d = 0.42
-    return seq([(0.0, t_metal(310, 0.2, rng), 1.0), (0.17, t_metal(260, 0.25, rng), 1.0)], d)
+def tell_boss_klant(rng):     # fists pounding the counter, four times
+    return seq([(at, thud(rng, 80, 0.16, 0.045), 1.0 + 0.1 * i) for i, at in enumerate((0.0, 0.14, 0.28, 0.42))] +
+               [(0.42, slap(rng, 0.1, 800, 100), 0.7)], 0.66)
 
 
-def tell_zwam(rng):
-    d = 0.36
-    return seq([(0.0, t_puff(1100, 0.14, rng), 1.0), (0.16, t_puff(1500, 0.18, rng), 1.1)], d)
-
-
-# Bosses: deeper, longer, their own motif.
-def tell_boss_manager(rng):
-    d = 0.7
-    parts = [(0.0, t_stamp(60, 0.25, rng), 1.2), (0.28, t_stamp(55, 0.3, rng), 1.3),
-             (0.3, t_brass(87, 0.38, rng), 0.6)]
-    return seq(parts, d)
-
-
-def tell_boss_hr(rng):
-    d = 0.7
-    return seq([(0.0, t_paper(2500, 0.35, rng), 1.0), (0.3, t_brass(110, 0.18, rng), 0.7),
-                (0.48, t_brass(98, 0.22, rng), 0.8)], d)
-
-
-def tell_boss_kater(rng):
-    d = 0.78
-    return t_drone(glide(98, 70, d), d, rng)
-
-
-def tell_boss_ambitie(rng):
+def tell_boss_printer(rng):   # a big paper jam grinding, then the stamp
     d = 0.6
-    return t_arp(220, d, rng)
+    grind = whirr(rng, d, 300, 11) + rattle(rng, d, 35, 380, 80) * 0.6
+    return seq([(0.0, grind * adsr(d, 0.05, 0.05, 0.8, 0.15), 1.0), (0.55, thud(rng, 50, 0.16, 0.05, 0.9), 1.2)], 0.72)
 
 
-def tell_boss_klant(rng):
-    d = 0.66
-    return seq([(at, bell(1900, 0.3, decays=(0.25, 0.12, 0.08, 0.05)), 1.0) for at in (0.0, 0.12, 0.24, 0.36)], d)
+def tell_boss_ceo(rng):       # the big leather chair creaks back, a hand slams the desk
+    return seq([(0.0, creak(rng, 0.42, 22, 45, 520), 0.9), (0.46, thud(rng, 50, 0.34, 0.1, 0.9), 1.4),
+                (0.46, slap(rng, 0.1, 800, 90), 0.6)], 0.8)
 
 
-def tell_boss_printer(rng):
-    d = 0.72
-    return seq([(0.0, t_grind(55, 0.6, rng), 1.0), (0.55, t_stamp(45, 0.16, rng), 1.0)], d)
+def tell_boss_cfo(rng):       # the adding machine runs, the receipt is torn, a thud
+    parts = [(i * 0.045, click(rng, 1100, 0.025, 0.003, 150, 0.35), 0.7) for i in range(8)]
+    parts += [(0.38, tear(rng, 0.14, 1300), 0.9), (0.5, thud(rng, 60, 0.16, 0.05), 1.0)]
+    return seq(parts, 0.66)
 
 
-def tell_boss_ceo(rng):
-    d = 0.8
-    return t_gong(73, d, rng)
-
-
-def tell_boss_cfo(rng):
-    d = 0.66
-    return seq([(0.0, t_coins(1800, 0.6, rng), 1.0), (0.0, t_thud(50, 0.3, rng), 0.8)], d)
-
-
-def tell_boss_cto(rng):
+def tell_boss_cto(rng):       # the server fans spin up, two relays clack
     d = 0.7
-    return t_servo(140, d, rng)
+    return seq([(0.0, whirr(rng, d, 300, 25, 750) * adsr(d, 0.3, 0.05, 0.9, 0.15), 1.0),
+                (0.4, clack(rng, 700, 0.02, 120), 0.8), (0.55, clack(rng, 700, 0.02, 120), 0.8)], d)
 
 
-def tell_boss_cthulhu(rng):
+def tell_boss_cthulhu(rng):   # the whole building groans
     d = 0.8
-    return t_choir(55, d, rng) + 0.3 * onepole_lp(noise(rng, d), 200) * adsr(d, 0.1, 0.1, 0.7, 0.2)
+    return seq([(0.0, rumble(rng, d, 120) * adsr(d, 0.15, 0.1, 0.8, 0.2), 1.2),
+                (0.05, creak(rng, 0.7, 14, 22, 320), 0.9)], d)
 
 
-def tell_great_meeting(rng):
+def tell_great_meeting(rng):  # the wall clock ticking over the ventilation
     d = 0.8
-    drone = t_drone(65, d, rng) * 0.6
-    return seq([(0.0, drone, 1.0)] + [(i * 0.2, t_tick(2200, 0.02, rng), 0.8) for i in range(4)], d)
+    return seq([(0.0, rumble(rng, d, 200) * adsr(d, 0.1, 0.1, 0.8, 0.2), 0.7)] +
+               [(i * 0.2, knock(rng, 900, 160, 0.04), 0.7) for i in range(4)], d)
 
 
-def tell_great_deepsea(rng):
+def tell_great_deepsea(rng):  # deep pipes swallowing, a rumble below
     d = 0.8
-    return seq([(0.0, t_sonar(1250, 0.5, rng), 1.0), (0.3, t_sonar(1250, 0.45, rng), 0.35),
-                (0.0, onepole_lp(noise(rng, d), 120) * adsr(d, 0.1, 0.1, 0.8, 0.2), 0.6)], d)
+    return seq([(0.0, glug(rng, 0.22, 140, 260), 1.0), (0.3, glug(rng, 0.25, 120, 220), 0.8),
+                (0.0, rumble(rng, d, 110) * adsr(d, 0.1, 0.1, 0.8, 0.2), 0.8)], d)
 
 
-def tell_dagon(rng):
-    # v0.13 Dagon: a low conch horn from the deep, two notes falling, with rising bubbles.
-    d = 0.47
-    parts = [(0.0, t_brass(98, 0.2, rng), 1.0), (0.18, t_brass(82, 0.27, rng), 1.0)]
-    for i in range(4):
-        parts.append((0.06 + i * 0.09, sine(glide(500 + 120 * i, 900 + 150 * i, 0.05), 0.05) * exp_env(0.05, 0.02), 0.35))
-    return seq(parts, d)
-
-
-def tell_great_deadline(rng):
-    d = 0.76
+def tell_great_deadline(rng):  # the clock's ticks speed up over a rumble
     parts, at, gap = [], 0.0, 0.17
-    while at < d - 0.05:
-        parts.append((at, t_tick(2600, 0.03, rng), 0.9))
+    while at < 0.71:
+        parts.append((at, knock(rng, 800, 150, 0.04), 0.8))
         at += gap
         gap = max(gap * 0.72, 0.035)
-    parts.append((0.0, square(55, d, 2) * adsr(d, 0.05, 0.05, 0.6, 0.15) * 0.4, 1.0))
-    return seq(parts, d)
+    parts.append((0.0, rumble(rng, 0.76, 150) * adsr(0.76, 0.05, 0.05, 0.7, 0.15), 0.8))
+    return seq(parts, 0.76)
 
 
-def tell_boss_purpose(rng):
-    d = 0.66
-    return t_jingle(523, d, rng)
+def tell_boss_purpose(rng):   # a party popper and the confetti settling
+    return seq([(0.0, clack(rng, 1000, 0.012, 150), 1.2), (0.05, rustle(rng, 0.55, 1500, 0.25) * np.linspace(1, 0.3, n_of(0.55)), 0.8)], 0.66)
 
 
-def tell_boss_picket(rng):
-    """v0.14 The Picket Line: two drum beats and a megaphone call on the third."""
-    d = 0.72
-    return seq([(0.0, t_thud(70, 0.2, rng), 1.0), (0.18, t_thud(70, 0.2, rng), 0.9),
-                (0.34, t_squawk(300, 0.36, rng), 0.8)], d)
+def tell_boss_picket(rng):    # two drum beats and a placard slapped on the floor
+    return seq([(0.0, thud(rng, 70, 0.2, 0.06), 1.0), (0.18, thud(rng, 70, 0.2, 0.06), 0.9),
+                (0.36, slap(rng, 0.16, 700, 90), 1.2), (0.36, flop(rng, 70, 0.2), 0.8)], 0.72)
 
 
-# ---------------------------------------------------------------- v0.12 a tell per move
-# Mark, 15 Dec 2026: "we don't want red hints. You want the player to have to learn." The tell of
-# a move is the type's own tell (its voice) with the move's shape on top, so the ear learns both
-# who and what: a dash revs up and whooshes, a slam drops in pitch over a rumble, an aimed shot
-# ends in a soft breath drawn in (v0.15c; two dry cocking clicks before), a ring warbles and sweeps up, a summon rings two rising notes, a
-# rally whistles a rising triad, a bounce boings, and a boss's phase change is its voice slowed
-# under a long swell.
+# ---------------------------------------------------------------- v0.12 a tell per move (what)
+# Mark, 15 Dec 2026: "we don't want red hints. You want the player to have to learn." The move's
+# tell is the type's own sound with the move's shape on top. v0.15l: every shape is office foley
+# too: a dash rolls a chair across the floor, a slam drops over a rumble and a thump, an aimed shot
+# draws a breath and lets a soft "pff" go, a ring sweeps a band of air up, a summon knocks twice on
+# a door, a rally claps three times, a bounce is a stress ball bouncing, a phase is the voice
+# slowed under a swell of rumble.
 def resample(x, ratio):
     """Plays x `ratio` times as fast (pitch up for ratio > 1)."""
     n = max(int(len(x) / ratio), 1)
@@ -621,109 +559,98 @@ def norm(x):
     return x / (np.max(np.abs(x)) + 1e-9)
 
 
-def move_shape(kind, base, f0, boss, rng):
+def move_shape(kind, base, boss, rng):
     d0 = len(base) / SR
     if kind == "dash":
         b = resample(base, 1.25)
         db = len(b) / SR
         sw_d = 0.22
-        sweep = svf(noise(rng, sw_d), 900, 3) * np.clip(tt(sw_d) / sw_d, 0, 1) ** 2
-        rev = saw(glide(f0 * 0.5 if f0 < 400 else 110, 330, sw_d, 0.7), sw_d, 10) * np.clip(tt(sw_d) / sw_d, 0, 1) * 0.35
-        return seq([(0.0, b, 1.0), (db * 0.6, sweep * 1.4 + rev, 1.0)], db * 0.6 + sw_d + 0.02)
+        roll = rattle(rng, sw_d, 45, 300, 90) * np.clip(tt(sw_d) / sw_d, 0, 1) * 0.6 + swish(rng, sw_d, 500, 1100) * 0.8
+        return seq([(0.0, b, 1.0), (db * 0.6, roll, 1.0)], db * 0.6 + sw_d + 0.02)
     if kind == "slam":
         b = resample(base, 0.8)
         db = len(b) / SR
         d = db + 0.16
-        rumble = sine(glide(70, 48, d, 1.0), d) * np.clip(tt(d) / d, 0, 1) ** 1.5 * 0.9
+        rum = sine(glide(70, 48, d, 1.0), d) * np.clip(tt(d) / d, 0, 1) ** 1.5 * 0.9
         thump = onepole_lp(noise(rng, 0.12), 300) * exp_env(0.12, 0.03) * 2.0
-        return seq([(0.0, b, 1.0), (0.0, rumble, 1.0), (d - 0.12, thump, 1.0)], d)
+        return seq([(0.0, b, 1.0), (0.0, rum, 1.0), (d - 0.12, thump, 1.0)], d)
     if kind == "shot":
-        # v0.15c (Mark, 18 Dec 2026: "The clicking on enemies shooting must drop. It's
-        # annoying."): no more cocking clicks after the voice. The aimed shot now ends in a soft
-        # breath drawn in (low-passed air, its cutoff rising 350 -> 1100 Hz, no transient) and a
-        # low round "pff" as it lets go: still its own shape, but nothing above ~1.5 kHz.
+        # v0.15c: no cocking clicks; a soft breath drawn in and a low round "pff" (v0.15l: of air).
         dd = 0.13
         air = onepole_lp(onepole_lp(noise(rng, dd), 1100), 1100)
-        air = svf(air, glide(350, 1100, dd, 0.8), 1.2, "lp") * np.sin(np.pi * tt(dd) / dd) ** 2 * 1.6
+        air = svf(air, glide(350, 1100, dd, 0.8), 0.7, "lp") * np.sin(np.pi * tt(dd) / dd) ** 2 * 1.6
         pf_d = 0.07
-        pff = sine(glide(240, 150, pf_d, 0.8), pf_d) * np.sin(np.pi * tt(pf_d) / pf_d) * 0.5
+        # v0.15l: the "pff" is air too (low-passed noise on a low body), no falling sine.
+        pff = mix(rumble(rng, pf_d, 380) * 0.5, sine(glide(170, 120, pf_d, 0.8), pf_d) * 0.3) * np.sin(np.pi * tt(pf_d) / pf_d)
         at = max(d0 * 0.75, d0 - dd)
         return seq([(0.0, base, 1.0), (at, air, 1.0), (at + dd - 0.02, pff, 1.0)], at + dd + pf_d)
     if kind == "ring":
         trem = 0.65 + 0.35 * np.sin(2 * np.pi * 17 * tt(d0))
         sw_d = 0.18
-        sweep = sine(glide(400, 1600, sw_d, 1.2), sw_d) * np.sin(np.pi * tt(sw_d) / sw_d) * 0.6
+        sweep = swish(rng, sw_d, 400, 1500, 1.0) * 0.7
         return seq([(0.0, base * trem, 1.0), (d0 * 0.7, sweep, 1.0)], d0 * 0.7 + sw_d + 0.02)
     if kind == "summon":
-        f = min(max(f0, 330), 1200)
-        n1 = tri(f * 1.5, 0.1) * exp_env(0.1, 0.05)
-        n2 = tri(f * 2.0, 0.14) * exp_env(0.14, 0.07)
-        return seq([(0.0, base, 1.0), (d0 * 0.6, n1, 0.9), (d0 * 0.6 + 0.09, n2, 0.9)], d0 * 0.6 + 0.25)
+        return seq([(0.0, base, 1.0), (d0 * 0.6, knock(rng, 380, 110, 0.1), 0.9), (d0 * 0.6 + 0.12, knock(rng, 380, 110, 0.1), 0.9)],
+                   d0 * 0.6 + 0.25)
     if kind == "rally":
         parts = [(0.0, base, 1.0)]
-        for i, r in enumerate((1.0, 1.26, 1.5)):
-            parts.append((d0 * 0.5 + i * 0.07, sine(1320 * r, 0.08) * exp_env(0.08, 0.05), 0.7))
+        for i in range(3):
+            parts.append((d0 * 0.5 + i * 0.08, slap(rng, 0.05, 1200, 200), 0.7))
         return seq(parts, d0 * 0.5 + 0.26)
     if kind == "bounce":
-        bd = 0.24
-        f = glide(520, 180, bd, 0.6) * (1 + 0.08 * np.sin(2 * np.pi * 28 * tt(bd)))
-        boing = sine(f, bd) * exp_env(bd, 0.12)
-        return seq([(0.0, base, 1.0), (d0 * 0.55, boing, 1.0)], d0 * 0.55 + bd + 0.02)
+        parts, at, gap, g = [(0.0, base, 1.0)], d0 * 0.55, 0.1, 1.0
+        for _ in range(3):
+            parts.append((at, thud(rng, 150, 0.06, 0.015, 0.4), g))
+            at += gap
+            gap *= 0.7
+            g *= 0.7
+        return seq(parts, d0 * 0.55 + 0.26)
     if kind == "phase":
         b = resample(base, 0.62)
         db = min(len(b) / SR, 0.9)
         b = b[:n_of(db)]
         d = db + 0.15
-        swell = (saw(55, d, 12) + saw(55.7, d, 12)) * np.clip(tt(d) / d, 0, 1) ** 2 * 0.3
-        return seq([(0.0, b, 1.0), (0.0, onepole_lp(swell, 900), 1.0)], d)
+        swell = rumble(rng, d, 220) * np.clip(tt(d) / d, 0, 1) ** 2 * 0.5 + sine(55, d) * np.clip(tt(d) / d, 0, 1) ** 2 * 0.25
+        return seq([(0.0, b, 1.0), (0.0, swell, 1.0)], d)
     raise ValueError(kind)
 
 
 def move_for(eid, kind, rng):
-    timbre, f0, boss = VOICES[eid]
     base = norm(tell_for(eid, rng))
-    return move_shape(kind, base, f0, boss, rng)
+    return move_shape(kind, base, VOICES[eid][1], rng)
 
 
+# ---------------------------------------------------------------- the player's own sounds
 def swing_sfx(rng):
-    """v0.13 the melee swing: a short soft swish, low-passed, no impact."""
-    d = 0.16
-    sw = svf(noise(rng, d), glide(1800, 600, d, 0.7), 2.0) * np.sin(np.pi * tt(d) / d) ** 2
-    return onepole_lp(sw, 2500)
+    """The melee swing: a short soft swish, no impact."""
+    return onepole_lp(swish(rng, 0.16, 1400, 500, 1.4), 2000)
 
 
 def beam_sfx(rng):
-    """v0.13 the beam: a projector fan spinning up and a warm hum that swells and fades."""
+    """The beam: a projector's fan spinning up and settling (v0.15l: no hum tone)."""
     d = 0.7
-    hum = (sine(glide(110, 220, d, 0.4), d) + 0.4 * sine(glide(220, 440, d, 0.4), d)) * adsr(d, 0.08, 0.1, 0.8, 0.25)
-    air = onepole_lp(noise(rng, d), 900) * adsr(d, 0.15, 0.1, 0.6, 0.3) * 0.5
-    return hum + air
+    return whirr(rng, d, 280, 22, 520) * adsr(d, 0.15, 0.1, 0.8, 0.25) + rumble(rng, d, 140) * adsr(d, 0.15, 0.1, 0.6, 0.3) * 0.5
 
 
 def senior_sfx(rng):
-    """v0.14 the Super Senior transformation: static crackling up the carpet into a rising power
-    chord and a bright burst (our own synthesis, no sampled or modelled sound)."""
+    """The Super Senior transformation: static crawling up the carpet, a swell of rumble and a
+    big landing thud (v0.15l: no chord, no bright burst)."""
     d = 0.85
-    crackle = hp(noise(rng, 0.5), 2500) * (rng.uniform(0, 1, n_of(0.5)) > 0.85) * np.clip(tt(0.5) / 0.5, 0, 1) * 0.8
-    rise = (saw(glide(110, 330, 0.55, 0.5), 0.55, 8) + 0.6 * saw(glide(165, 495, 0.55, 0.5), 0.55, 8)) * adsr(0.55, 0.3, 0.1, 0.8, 0.15) * 0.35
-    burst = bell(880, 0.35, decays=(0.3, 0.15, 0.08, 0.05)) * 0.7 + onepole_lp(noise(rng, 0.35), 3000) * exp_env(0.35, 0.06) * 0.5
-    return seq([(0.0, crackle, 1.0), (0.0, svf(rise, 1400, 1.2), 1.0), (0.48, burst, 1.0)], d)
+    crackle = bandnoise(rng, 0.5, 900, 0.7) * (rng.uniform(0, 1, n_of(0.5)) > 0.85) * np.clip(tt(0.5) / 0.5, 0, 1) * 1.5
+    swell = swish(rng, 0.5, 300, 900, 1.0) + rumble(rng, 0.5, 180) * np.clip(tt(0.5) / 0.5, 0, 1)
+    return seq([(0.0, crackle, 1.0), (0.0, swell, 1.0), (0.48, thud(rng, 55, 0.37, 0.11, 1.0), 1.4)], d)
 
 
 def release_sfx(rng):
-    """v0.13 the release: a paper-knife drawn from its sleeve (a bright rising scrape) and a ring."""
-    d = 0.5
-    scrape = svf(noise(rng, 0.22), glide(900, 3000, 0.22, 0.6), 4.0) * np.clip(tt(0.22) / 0.22, 0, 1)
-    ring = bell(1320, 0.3, decays=(0.25, 0.12, 0.06, 0.04)) * 0.6
-    return seq([(0.0, scrape, 1.0), (0.2, ring, 1.0)], d)
+    """The release: a paper knife drawn from its sleeve and stuck into the desk (v0.15l: no ring)."""
+    scrape = svf(noise(rng, 0.22), glide(600, 1500, 0.22, 0.6), 1.4) * np.clip(tt(0.22) / 0.22, 0, 1)
+    return seq([(0.0, scrape, 1.0), (0.2, knock(rng, 500, 120, 0.12), 1.2), (0.2, thud(rng, 110, 0.2, 0.04), 0.8)], 0.5)
 
 
 def lash_sfx(rng):
-    """The tentacle arm: a wet-free rubbery whip, a fast falling swish and a soft snap."""
-    d = 0.2
-    swish = svf(noise(rng, 0.14), glide(3200, 700, 0.14, 0.8), 2.5) * np.sin(np.pi * tt(0.14) / 0.14) ** 1.5
-    snap = svf(noise(rng, 0.03), 1100, 3) * exp_env(0.03, 0.008, 0.002) * 2  # v0.15h: lower, less ringing
-    return seq([(0.0, swish, 1.0), (0.13, snap, 1.0)], d)
+    """The tentacle arm: a rubbery swish and a dull slap where it lands."""
+    sw = swish(rng, 0.14, 1400, 500, 1.3)
+    return seq([(0.0, sw, 1.0), (0.13, slap(rng, 0.06, 700, 120), 0.9)], 0.2)
 
 
 def tell_kinds(enemy):
@@ -742,47 +669,83 @@ def tell_kinds(enemy):
     return kinds
 
 
-# id -> (timbre, f0 for hit/death, is_boss)
+# id -> (hit: the short sound when a shot lands, in the type's own material; is_boss)
 VOICES = {
-    "de_klant": (t_buzz, 180, False),
-    "de_stagiair": (t_chirp, 1500, False),
-    "de_postbode": (t_bell, 2350, False),
-    "de_projectmanager": (t_ping, 1000, False),
-    "de_scrum_master": (t_tick, 2800, False),
-    "de_printer": (t_motor, 90, False),
-    "de_programmeur": (t_keys, 2400, False),
-    "de_developer": (t_ping, 620, False),
-    "de_recruiter": (t_ring, 1000, False),
-    "de_jurist": (t_wood, 620, False),
-    "de_moderator": (t_thud, 60, False),
-    "de_influencer": (t_shutter, 3000, False),
-    "de_engagementboer": (t_pop, 800, False),
-    "de_ambassadeur": (t_squawk, 330, False),
-    "de_ringlamp": (t_zap, 100, False),
-    "de_marketeer": (t_brass, 262, False),
-    "de_melding": (t_blip, 2093, False),
-    "de_consultant": (t_bell, 3100, False),
-    "de_accountmanager": (t_whoosh, 700, False),
-    "de_loodgieter": (t_metal, 300, False),
-    "de_zwam": (t_puff, 1200, False),
-    "de_dagon": (t_brass, 110, False),
-    "boss_manager": (t_stamp, 55, True),
-    "boss_hr": (t_paper, 2200, True),
-    "boss_kater": (t_drone, 82, True),
-    "boss_ambitie": (t_arp, 260, True),
-    "boss_klant": (t_bell, 1900, True),
-    "boss_printer": (t_grind, 55, True),
-    "boss_ceo": (t_gong, 73, True),
-    "boss_cfo": (t_coins, 1800, True),
-    "boss_cto": (t_servo, 140, True),
-    "boss_cthulhu": (t_choir, 55, True),
-    "great_meeting": (t_tick, 2200, True),
-    "great_deepsea": (t_sonar, 1250, True),
-    "great_deadline": (t_tick, 2600, True),
-    "boss_purpose": (t_jingle, 523, True),
-    "boss_picket": (t_thud, 70, True),
+    "de_klant": (lambda r: thud(r, 100, 0.09, 0.025), False),
+    "de_stagiair": (lambda r: click(r, 1300, 0.06, 0.004, 170, 0.5), False),
+    "de_postbode": (lambda r: flop(r, 95, 0.09), False),
+    "de_projectmanager": (lambda r: knock(r, 600, 140, 0.09), False),
+    "de_scrum_master": (lambda r: slap(r, 0.09, 1200, 170), False),
+    "de_printer": (lambda r: mix(whirr(r, 0.09, 380, 30) * exp_env(0.09, 0.03), thud(r, 90, 0.09, 0.02)), False),
+    "de_programmeur": (lambda r: click(r, 1100, 0.07, 0.006, 140, 0.7), False),
+    "de_developer": (lambda r: mix(thud(r, 120, 0.09, 0.02), slap(r, 0.06, 1000, 140) * 0.5), False),
+    "de_recruiter": (lambda r: rattle(r, 0.09, 40, 480, 130), False),
+    "de_jurist": (lambda r: knock(r, 420, 110, 0.09), False),
+    "de_moderator": (lambda r: thud(r, 60, 0.09, 0.03, 0.8), False),
+    "de_influencer": (lambda r: clack(r, 1100, 0.02, 150)[:n_of(0.09)], False),
+    "de_engagementboer": (lambda r: pop(r, 900), False),
+    "de_ambassadeur": (lambda r: mix(thud(r, 140, 0.09, 0.02), 0.4 * bandnoise(r, 0.09, 800, 0.7) * exp_env(0.09, 0.02)), False),
+    "de_ringlamp": (lambda r: click(r, 800, 0.07, 0.006, 130, 0.6), False),
+    "de_marketeer": (lambda r: slap(r, 0.09, 1000, 120), False),
+    "de_melding": (lambda r: click(r, 1000, 0.06, 0.004, 160, 0.6), False),
+    "de_consultant": (lambda r: slap(r, 0.09, 900, 110), False),
+    "de_accountmanager": (lambda r: mix(swish(r, 0.09, 700, 1100) * 0.6, click(r, 900, 0.09, 0.006, 140, 0.6)), False),
+    "de_loodgieter": (lambda r: knock(r, 280, 110, 0.09), False),
+    "de_zwam": (lambda r: onepole_lp(svf(noise(r, 0.09), 1100, 0.8), 1500) * np.sin(np.pi * tt(0.09) / 0.09) ** 2 * 3, False),
+    "de_dagon": (lambda r: glug(r, 0.09, 200, 360), False),
+    "boss_manager": (lambda r: mix(thud(r, 70, 0.12, 0.035), slap(r, 0.08, 1000, 120) * 0.5), True),
+    "boss_hr": (lambda r: mix(rustle(r, 0.12, 1300, 0.6), thud(r, 80, 0.12, 0.03)), True),
+    "boss_kater": (lambda r: flop(r, 65, 0.12), True),
+    "boss_ambitie": (lambda r: clack(r, 850, 0.02, 120)[:n_of(0.12)], True),
+    "boss_klant": (lambda r: thud(r, 80, 0.12, 0.035), True),
+    "boss_printer": (lambda r: mix(whirr(r, 0.12, 300, 11) * exp_env(0.12, 0.05), thud(r, 55, 0.12, 0.04)), True),
+    "boss_ceo": (lambda r: thud(r, 55, 0.12, 0.04, 0.9), True),
+    "boss_cfo": (lambda r: mix(click(r, 1100, 0.12, 0.005, 140, 0.6), thud(r, 60, 0.12, 0.03) * 0.6), True),
+    "boss_cto": (lambda r: clack(r, 700, 0.02, 120)[:n_of(0.12)], True),
+    "boss_cthulhu": (lambda r: mix(rumble(r, 0.12, 130) * exp_env(0.12, 0.05), thud(r, 50, 0.12, 0.04)), True),
+    "great_meeting": (lambda r: knock(r, 850, 160, 0.12), True),
+    "great_deepsea": (lambda r: glug(r, 0.12, 140, 240), True),
+    "great_deadline": (lambda r: knock(r, 750, 150, 0.12), True),
+    "boss_purpose": (lambda r: mix(pop(r, 1000), rustle(r, 0.12, 1500, 0.3) * 0.4), True),
+    "boss_picket": (lambda r: thud(r, 70, 0.12, 0.04), True),
 }
 STYLE = {
+    "de_klant": "two fists on the counter", "de_stagiair": "an eager pen clicked three times",
+    "de_postbode": "the mail slot's flap clacks, a parcel lands", "de_projectmanager": "two taps on the planning board, a binder snapped shut",
+    "de_scrum_master": "sticky notes slapped on the board, quicker and quicker", "de_printer": "the printer whirrs up and feeds a sheet",
+    "de_programmeur": "soft typing and the return key", "de_developer": "a laptop fan, then the lid shut",
+    "de_recruiter": "a phone buzzing on the desk, twice", "de_jurist": "three dull gavel knocks",
+    "de_moderator": "a heavy hammer on the desk over a rumble", "de_influencer": "tap tap on a phone screen, a shutter clack",
+    "de_engagementboer": "bubble wrap, pop pop", "de_ambassadeur": "two thumps on a megaphone's mic and its fuzz",
+    "de_ringlamp": "a fluorescent tube flickering on", "de_marketeer": "a flip-chart page swung over and slapped flat",
+    "de_melding": "a ticket printer's ticks and the stub torn", "de_consultant": "briefcase latches and a folder slapped down",
+    "de_accountmanager": "a sleeve's whoosh and a pen set down", "de_loodgieter": "a wrench on a pipe, two dull thunks",
+    "de_zwam": "soft dry spore puffs", "de_dagon": "the water cooler, two deep gulps",
+    "boss_manager": "two memo stamps and a hand flat on the desk", "boss_hr": "a form shuffle and two stern stamps",
+    "boss_kater": "the blinds let down, a head on the desk", "boss_ambitie": "stapler clacks, faster and faster",
+    "boss_klant": "fists pounding the counter", "boss_printer": "a big paper jam grinding, then the stamp",
+    "boss_ceo": "the leather chair creaks back, a hand slams the desk", "boss_cfo": "the adding machine, a receipt torn, a thud",
+    "boss_cto": "server fans spinning up, two relays", "boss_cthulhu": "the whole building groans",
+    "great_meeting": "the wall clock ticking over the ventilation", "great_deepsea": "deep pipes swallowing over a rumble",
+    "great_deadline": "the clock's ticks speeding up over a rumble", "boss_purpose": "a party popper and the confetti settling",
+    "boss_picket": "two drum beats and a placard slapped on the floor",
+}
+HIT_STYLE = {
+    "de_klant": "a fist's thud", "de_stagiair": "a pen click", "de_postbode": "a parcel flopping down",
+    "de_projectmanager": "a knock on the board", "de_scrum_master": "a sticky-note slap", "de_printer": "a whirr and a thud",
+    "de_programmeur": "a key bottoming out", "de_developer": "a laptop lid's thud", "de_recruiter": "a phone's short buzz on the desk",
+    "de_jurist": "a gavel knock", "de_moderator": "a low hammer thud", "de_influencer": "a shutter clack",
+    "de_engagementboer": "one bubble-wrap pop", "de_ambassadeur": "a mic thump and fuzz", "de_ringlamp": "a lamp switch click",
+    "de_marketeer": "a page slapped flat", "de_melding": "a ticket-printer tick", "de_consultant": "a folder slap",
+    "de_accountmanager": "a sleeve swish and a click", "de_loodgieter": "a dull pipe knock", "de_zwam": "a spore puff",
+    "de_dagon": "a small gulp", "boss_manager": "a stamp", "boss_hr": "a form rustle and a thud", "boss_kater": "a soft flop",
+    "boss_ambitie": "a stapler clack", "boss_klant": "a heavy fist", "boss_printer": "a grind and a thud", "boss_ceo": "a deep desk thud",
+    "boss_cfo": "an adding-machine key and a thud", "boss_cto": "a relay clack", "boss_cthulhu": "a rumble and a thud",
+    "great_meeting": "a clock knock", "great_deepsea": "a deep gulp", "great_deadline": "a clock knock",
+    "boss_purpose": "a popper pop and confetti", "boss_picket": "a drum thud",
+}
+# The v0.11-v0.15h character of each sound, for the old-vs-new list (docs/reference/sfx-list.md).
+OLD_STYLE = {
     "de_klant": "indignant buzzer, vowel-like formant blip", "de_stagiair": "quick eager rising chirps",
     "de_postbode": "bicycle-bell double ding", "de_projectmanager": "calendar-reminder two-tone ping",
     "de_scrum_master": "egg-timer ticks and a ding", "de_printer": "mechanical whirr and paper feed",
@@ -793,16 +756,33 @@ STYLE = {
     "de_ringlamp": "electric hum building to a zap", "de_marketeer": "short brass fanfare stab",
     "de_melding": "tiny triple notification blip", "de_consultant": "cash register ka-ching",
     "de_accountmanager": "whoosh and a click", "de_loodgieter": "metal pipe clanks",
-    "de_zwam": "soft dry spore puffs",
-    "de_dagon": "a low conch horn and rising bubbles (v0.13)",
+    "de_zwam": "soft dry spore puffs", "de_dagon": "a low conch horn and rising bubbles",
     "boss_manager": "memo stamps and low brass", "boss_hr": "form shuffle and a stern two-note",
     "boss_kater": "tired falling synth drone", "boss_ambitie": "rising square arpeggio",
     "boss_klant": "service-bell dings, insistent", "boss_printer": "big paper-jam grind and stamp",
     "boss_ceo": "low gong swell", "boss_cfo": "coin cascade over a thud", "boss_cto": "servo whine over a drone",
     "boss_cthulhu": "deep detuned choir pad", "great_meeting": "clock ticks over an endless drone",
-    "great_deepsea": "sonar ping with echo and rumble", "great_deadline": "accelerating ticks",
-    "boss_purpose": "cheery jingle that goes flat",
-    "boss_picket": "two drum beats and a megaphone call (v0.14)",
+    "great_deepsea": "sonar ping with echo and rumble", "great_deadline": "accelerating ticks over a square drone",
+    "boss_purpose": "cheery jingle that goes flat", "boss_picket": "two drum beats and a megaphone call",
+}
+GENERIC_STYLE = {
+    "block": ("a shield block: a bell-like clank over a thud", "a plastic clipboard's dull thock"),
+    "player-hurt": ("a short falling square-wave buzz", "a dull punch into a stack of paper: a thud and a slap"),
+    "lash": ("a falling swish and a soft snap", "a rubbery swish and a dull slap where it lands"),
+    "swing": ("a soft swish", "a soft swish (unchanged in kind, a little duller)"),
+    "beam": ("a projector fan and a warm rising hum (tonal)", "a projector's fan spinning up, no hum"),
+    "release": ("a paper knife drawn, a bright scrape and a ring", "a paper knife drawn and stuck into the desk: a scrape and a knock"),
+    "senior": ("static, a rising power chord and a bright burst", "static on the carpet, a swell of rumble and a big landing thud"),
+}
+MOVE_STYLE = {
+    "dash": ("revs up (a saw) and whooshes", "a chair rolled across the floor"),
+    "slam": ("drops over a low rumble and a thump", "drops over a low rumble and a thump (unchanged)"),
+    "shot": ("a breath drawn in and a low pff", "a breath drawn in and a low pff (unchanged)"),
+    "ring": ("warbles and sweeps a sine up", "warbles and sweeps a band of air up"),
+    "summon": ("two rising notes", "two knocks on a door"),
+    "rally": ("a whistled rising triad", "three claps"),
+    "bounce": ("a boing", "a stress ball bouncing"),
+    "phase": ("the voice slowed under a sawtooth swell", "the voice slowed under a swell of rumble"),
 }
 
 
@@ -811,27 +791,21 @@ def tell_for(eid, rng):
 
 
 def hit_for(eid, rng):
-    """v0.15h: the type's timbre, its pitch folded down by octaves under HIT_MAX_HZ (a hit is a
-    knock, not a ping), a 6 ms attack, and a soft low thump on the front where v0.11-v0.15c had a
-    bright noise tick (the brightest thing in a fight, dozens of times a minute)."""
-    timbre, f0, boss = VOICES[eid]
+    """v0.15l: a shot lands on the type's own material (a thud, a slap, a click, a knock), dry."""
+    hit, boss = VOICES[eid]
     d = 0.12 if boss else 0.09
-    while f0 > HIT_MAX_HZ:
-        f0 /= 2
-    x = timbre(f0, d, rng) * exp_env(d, d * 0.35, 0.006)
-    x = x / (np.max(np.abs(x)) + 1e-9) + 0.35 * onepole_lp(noise(rng, d), 700) * exp_env(d, 0.008, 0.003)
-    return x
+    x = hit(rng)[:n_of(d)]
+    return np.concatenate([x, np.zeros(max(0, n_of(d) - len(x)))]) * exp_env(d, d * 0.45, 0.004)
 
 
 def death_for(eid, rng):
-    """The possessing AI pushed out: the type's timbre stutters, crushes and drops into static,
-    then a soft falling tone of relief."""
-    timbre, f0, boss = VOICES[eid]
+    """The possessing AI pushed out: the type's own sound stutters and crushes into static, then
+    the colleague comes to: papers settle and something soft is set down (v0.15l: no falling tone
+    of relief any more)."""
+    boss = VOICES[eid][1]
     d = 0.8 if boss else 0.5
     base_d = d * 0.55
-    base = timbre(f0, base_d, rng)
-    base = base / (np.max(np.abs(base)) + 1e-9)
-    # stutter: grains of 15-30 ms, some repeated
+    base = norm(tell_for(eid, rng))[:n_of(base_d)]
     out = []
     pos = 0
     gsize = n_of(0.022)
@@ -842,7 +816,6 @@ def death_for(eid, rng):
             out.append(g * 0.8)
         pos += gsize
     st = np.concatenate(out)[:n_of(base_d)]
-    # sample-and-hold decimation growing over the sound, coarser amplitude steps
     n = len(st)
     held = np.empty_like(st)
     i = 0
@@ -853,32 +826,26 @@ def death_for(eid, rng):
     held = crush(held, 6) * np.linspace(1, 0.3, n)
     y = silence(d)
     place(y, held, 0.0, 1.0)
-    # static that fades out
     sd = d * 0.7
-    # gated first, then band-limited (agy's review of #98: a gate after the filter spread it out again)
-    stat = onepole_lp(hp(noise(rng, sd) * (rng.uniform(0, 1, n_of(sd)) > 0.5), 600), 2400) * exp_env(sd, sd * 0.35, 0.01)
+    stat = onepole_lp(hp(noise(rng, sd) * (rng.uniform(0, 1, n_of(sd)) > 0.5), 600), 2000) * exp_env(sd, sd * 0.35, 0.01)
     place(y, stat, 0.03, 0.35)
-    # relief: a soft falling tone (a fifth down)
-    rf = f0 if f0 > 200 else f0 * 6
-    rf = min(rf, 900)
-    rd = d * 0.5
-    relief = sine(glide(rf, rf * 0.667, rd, 0.7), rd) * np.sin(np.pi * tt(rd) / rd) ** 1.5
-    place(y, relief, d * 0.45, 0.35)
+    rd = d * 0.45
+    place(y, rustle(rng, rd, 1100, 0.3) * np.linspace(1, 0.2, n_of(rd)), d * 0.45, 0.35)
+    place(y, flop(rng, 75 if not boss else 55, 0.14), d - 0.17, 0.4)
     return y
 
 
 def block_sfx(rng):
+    """A shot stopped by a shield: a plastic clipboard's dull thock (v0.15l: no clank)."""
     d = 0.12
-    # v0.15h: the clank an octave lower and shorter, under a fuller thud (it was a bright ping).
-    clank = bell(410, d, ratios=(1.0, 1.7, 2.6), decays=(0.035, 0.02, 0.012), amps=(1, 0.5, 0.2))
-    thud = onepole_lp(noise(rng, d), 600) * exp_env(d, 0.014, 0.003)
-    return clank * 0.45 + thud * 1.3
+    return knock(rng, 650, 130, d) * 0.9 + onepole_lp(noise(rng, d), 600) * exp_env(d, 0.014, 0.003) * 0.8
 
 
 def hurt_sfx(rng):
+    """The player is hit: a dull punch into a stack of paper (v0.15l: no falling buzz)."""
     d = 0.22
-    x = square(glide(520, 210, d, 0.5), d, 2.5) * exp_env(d, 0.08, 0.004)
-    return onepole_lp(x, 1800) + 0.25 * onepole_lp(crush(noise(rng, d), 3), 1500) * exp_env(d, 0.02, 0.003)
+    return seq([(0.0, thud(rng, 85, 0.2, 0.05, 0.9), 1.2), (0.01, slap(rng, 0.1, 900, 110), 0.8),
+                (0.05, rustle(rng, 0.14, 1100, 0.5), 0.35)], d)
 
 
 # ---------------------------------------------------------------- levels, encode, check
@@ -915,14 +882,15 @@ def level(x, kind, name=""):
     x = x - np.mean(x)
     x = soften(x)
     fk = frequent_key(name, kind)
-    if fk:
-        x = onepole_lp(onepole_lp(x, FREQUENT_SOFTEN_HZ[fk]), FREQUENT_SOFTEN_HZ[fk])
-        # A voice that is bright by nature (a flash whine, a till's ring) gets the same low-pass
-        # again until it sits under the check's bright limit, with a margin (at most three times).
-        for _ in range(3):
-            if high_share_pct(x) <= 0.75 * HIGH_SHARE_MAX_PCT and harsh_db(x) <= HARSH_MAX_DB - 1.5:
-                break
-            x = onepole_lp(onepole_lp(x, FREQUENT_SOFTEN_HZ[fk]), FREQUENT_SOFTEN_HZ[fk])
+    hz = FREQUENT_SOFTEN_HZ[fk] if fk else OTHER_SOFTEN_HZ
+    x = onepole_lp(onepole_lp(x, hz), hz)
+    # A sound that is bright by nature gets the same low-pass again until it sits under the
+    # check's bright limit, with a margin (at most three times). v0.15l: every sound, not only
+    # the frequent ones.
+    for _ in range(3):
+        if high_share_pct(x) <= 0.75 * HIGH_SHARE_MAX_PCT and harsh_db(x) <= HARSH_MAX_DB - 1.5:
+            break
+        x = onepole_lp(onepole_lp(x, hz), hz)
     x = hp(x, 40)
     x = fade(x)
     # 4 ms of silence in front: the Vorbis pre-echo of a hard transient must not click at sample 0
@@ -987,14 +955,14 @@ def jobs():
         sys.exit(f"no voice for {missing}: add one to VOICES and a tell_ function")
     out = []
     for eid in ids:
-        boss = VOICES[eid][2]
+        boss = VOICES[eid][1]
         out.append((f"{eid}-tell", "tell", boss, eid, lambda r, e=eid: tell_for(e, r)))
         out.append((f"{eid}-hit", "hit", boss, eid, lambda r, e=eid: hit_for(e, r)))
         out.append((f"{eid}-death", "death", boss, eid, lambda r, e=eid: death_for(e, r)))
     for en in enemies:
         eid = en["id"]
         for k in tell_kinds(en):
-            out.append((f"{eid}-tell-{k}", "move", VOICES[eid][2], eid, lambda r, e=eid, kk=k: move_for(e, kk, r)))
+            out.append((f"{eid}-tell-{k}", "move", VOICES[eid][1], eid, lambda r, e=eid, kk=k: move_for(e, kk, r)))
     out.append(("block", "block", False, None, block_sfx))
     out.append(("lash", "lash", False, None, lash_sfx))
     out.append(("swing", "lash", False, None, swing_sfx))
@@ -1030,11 +998,92 @@ def high_share_pct(x):
     return 100 * float(X[f > 2500].sum() / (X.sum() + 1e-20))
 
 
+# v0.15l (Mark, 21 Dec 2026, on polish-3: "de SFX zijn echt major irritant. Ik wil geen pling alsof
+# het een flipperkast is"): no gameplay sound may be tonal. tonality() looks at the spectrum in
+# 46 ms frames (hop 12 ms) between TONAL_LO_HZ and TONAL_HI_HZ (the body of a thud under 300 Hz is
+# allowed: that is what makes it a thud):
+#   - flatness: the spectral flatness after the slope is taken out (each bin over the median of its
+#     +-16 neighbours), weighted by the band's energy per frame. Noise is about 0.56, a struck bell
+#     or a beep near 0. At least FLAT_MIN, unless the band holds under BAND_MIN of the energy
+#     (a pure low thud has next to nothing there to judge).
+#   - ring: a narrow peak (PEAK_DB over its neighbours, within 30 dB of the frame's loudest bin)
+#     that stays in the same place frame after frame: a bell, a chime, a beep. At most RING_MAX_MS.
+#   - ping: the same above PING_HZ, where it pierces: at most PING_MAX_MS.
+# v0.15h's sounds measured: bells, pings and chimes 0.00-0.10 flat with 200-700 ms of ring; the
+# frees' falling tone of relief 220-430 ms; noise-like sounds (swish, block, lash) 0.5-0.6 flat.
+TONAL_LO_HZ = 300.0
+TONAL_HI_HZ = 6000.0
+PEAK_DB = 12.0
+FLAT_MIN = 0.35
+BAND_MIN = 0.05
+RING_MAX_MS = 45.0
+PING_HZ = 2000.0
+PING_MAX_MS = 20.0
+
+
+def tonality(x):
+    """(flatness, longest ring in ms, its frequency, the band's share of the energy, longest ring
+    above PING_HZ in ms) of a mono sound at SR."""
+    nfft, hop, k = 1024, 256, 16
+    x = np.concatenate([np.asarray(x, dtype=float), np.zeros(nfft)])
+    win = np.hanning(nfft)
+    starts = range(0, max(1, len(x) - nfft), hop)
+    S = np.abs(np.fft.rfft(np.array([x[i:i + nfft] * win for i in starts]), axis=1)) ** 2 + 1e-14
+    f = np.fft.rfftfreq(nfft, 1 / SR)
+    band = (f >= TONAL_LO_HZ) & (f <= TONAL_HI_HZ)
+    pad = np.pad(S, ((0, 0), (k, k)), mode="edge")
+    med = np.median(np.lib.stride_tricks.sliding_window_view(pad, 2 * k + 1, axis=1), axis=2)
+    ratio = S / med
+    r = ratio[:, band]
+    flat_t = np.exp(np.mean(np.log(r), axis=1)) / np.mean(r, axis=1)
+    be = S[:, band].sum(1)
+    act = be > be.max() * 1e-3
+    flat = float(np.sum(flat_t[act] * be[act]) / np.sum(be[act]))
+    lvl = 10 * np.log10(S)
+    loc = np.zeros_like(S, dtype=bool)
+    loc[:, 1:-1] = (S[:, 1:-1] >= S[:, :-2]) & (S[:, 1:-1] >= S[:, 2:])
+    peak = loc & (10 * np.log10(ratio) > PEAK_DB) & (lvl > lvl.max(1, keepdims=True) - 30) & band[None, :] & act[:, None]
+    run = np.zeros(S.shape[1], dtype=int)
+    best, best_hz, ping = 0, 0.0, 0
+    for t in range(S.shape[0]):
+        prev = np.maximum(np.maximum(run, np.roll(run, 1)), np.roll(run, -1))
+        run = np.where(peak[t], prev + 1, 0)
+        if run.max() > best:
+            best = int(run.max())
+            best_hz = float(f[int(run.argmax())])
+        hi = run[f >= PING_HZ]
+        ping = max(ping, int(hi.max()) if hi.size else 0)
+    ms = 1000.0 * hop / SR
+    # A run of n frames spans (n - 1) hops: one frame alone is no ring at all.
+    return flat, max(best - 1, 0) * ms, best_hz, float(be.sum() / S.sum()), max(ping - 1, 0) * ms
+
+
 def hf_level_db(x):
     """The loudest 3 ms of the band above ~1.8 kHz (dBFS): where a click lives."""
     h = hp(hp(x, 1800), 1800)
     w = n_of(0.003)
     return 20 * np.log10(np.max(np.convolve(np.abs(h), np.ones(w) / w, "same")) + 1e-12)
+
+
+MEASURED = {}
+
+
+def selftest():
+    """The tonal check must still catch what it was made for (a bell, a beep, a high ping) and pass
+    noise and a thud; run with every --check, so the check cannot quietly go blind."""
+    rng = np.random.default_rng(1)
+    d = 0.4
+    bell_ = sum(a * sine(880 * r, d) * exp_env(d, dc) for r, dc, a in ((1, 0.25, 1), (2.76, 0.12, 0.5), (5.4, 0.06, 0.3)))
+    beep = sine(1000, 0.15) * adsr(0.15, 0.005, 0.02, 0.8, 0.03)
+    ping = sine(2600, 0.2) * exp_env(0.2, 0.06)
+    fails = []
+    for nm, x, want in (("bell", bell_, False), ("beep", beep, False), ("ping", ping, False),
+                        ("noise", onepole_lp(noise(rng, d), 1500) * exp_env(d, 0.1), True), ("thud", thud(rng, 90, 0.2), True)):
+        fl, ring, _, bshare, pg = tonality(x)
+        passes = not ((bshare >= BAND_MIN and fl < FLAT_MIN) or ring > RING_MAX_MS or pg > PING_MAX_MS)
+        if passes != want:
+            fails.append(f"self-test: a {nm} {'passes' if passes else 'fails'} the tonal check (flat {fl:.2f}, ring {ring:.0f} ms)")
+    return fails
 
 
 def check_all(names_kinds):
@@ -1092,25 +1141,74 @@ def check_all(names_kinds):
                 over = hf - hf_level_db(sf.read(io.BytesIO(plain.read_bytes()), dtype="float64")[0])
                 if over > SHOT_HF_MARGIN_DB and hf > SHOT_HF_FLOOR_DB:
                     problems.append(f"shot tell clicks: high band {over:.1f} dB over the plain tell")
-        if frequent_key(name, kind):
-            hd, hs = harsh_db(x), high_share_pct(x)
-            if hd > HARSH_MAX_DB:
-                problems.append(f"harsh: high band {hd:.1f} dB against its level (max {HARSH_MAX_DB})")
-            if hs > HIGH_SHARE_MAX_PCT:
-                problems.append(f"bright: {hs:.1f} % of the energy above 2.5 kHz (max {HIGH_SHARE_MAX_PCT})")
+        # v0.15l: every gameplay sound, not only the frequent ones: no harsh high edge, little
+        # energy up high, and nothing tonal (tonality()).
+        fl, ring, ring_hz, bshare, ping = tonality(x)
+        if bshare >= BAND_MIN and fl < FLAT_MIN:
+            problems.append(f"tonal: flatness {fl:.2f} (min {FLAT_MIN})")
+        if ring > RING_MAX_MS:
+            problems.append(f"rings: a tone at {ring_hz:.0f} Hz for {ring:.0f} ms (max {RING_MAX_MS:.0f})")
+        if ping > PING_MAX_MS:
+            problems.append(f"pings: a tone above {PING_HZ:.0f} Hz for {ping:.0f} ms (max {PING_MAX_MS:.0f})")
+        hd, hs = harsh_db(x), high_share_pct(x)
+        if hd > HARSH_MAX_DB:
+            problems.append(f"harsh: high band {hd:.1f} dB against its level (max {HARSH_MAX_DB})")
+        if hs > HIGH_SHARE_MAX_PCT:
+            problems.append(f"bright: {hs:.1f} % of the energy above 2.5 kHz (max {HIGH_SHARE_MAX_PCT})")
         st = short_term_db(x)
-        rows.append((name, f"{dur:5.3f} s  peak {tp:5.1f}  level {st:6.1f}  {len(raw) / 1024:5.1f} KB" + ("  " + "; ".join(problems) if problems else "")))
+        rows.append((name, f"{dur:5.3f} s  peak {tp:5.1f}  level {st:6.1f}  flat {fl:4.2f}  ring {ring:3.0f} ms  {len(raw) / 1024:5.1f} KB" + ("  " + "; ".join(problems) if problems else "")))
+        MEASURED[name] = dict(flat=round(fl, 2), ring_ms=round(ring), high_pct=round(hs, 1))
         ok = ok and not problems
     if total > TOTAL_LIMIT:
         ok = False
         rows.append(("TOTAL", f"{total} bytes > {TOTAL_LIMIT}"))
+    for f in selftest():
+        ok = False
+        rows.append(("SELFTEST", f))
     return ok, rows, total
+
+
+LIST = REPO / "docs" / "reference" / "sfx-list.md"
+
+
+def write_list(js):
+    """v0.15l: every sound effect with its old (v0.11-v0.15h) and new character and the check's
+    numbers, for Mark (preview polish-4)."""
+    old_kind = {"tell": "", "hit": "the type's timbre, short (pitch folded under 520 Hz)",
+                "death": "the type's timbre stutters into static, then a soft falling tone of relief"}
+    new_kind = {"tell": "", "hit": "a dry hit on the type's own material",
+                "death": "the type's sound stutters into static, then papers settle and something soft is set down"}
+    out = ["# Sound effects: old vs new (v0.15l)", "",
+           "Mark, 21 Dec 2026, on polish-3: \"de SFX zijn echt major irritant. Ik wil geen pling alsof het een",
+           "flipperkast is. Het slaat nergens op. Lore-wise is het echt gewoon bizar.\"", "",
+           "Every gameplay sound is now office foley: low to mid, short, dry, not tonal. Written by",
+           "`tools/sfx/render.py --list`; the numbers are the check's (`tonality()`): **flat** is the spectral",
+           f"flatness with the slope taken out (noise ~0.56, a bell ~0; the check wants at least {FLAT_MIN}),",
+           f"**ring** the longest narrow peak above {TONAL_LO_HZ:.0f} Hz that stays put (at most {RING_MAX_MS:.0f} ms), **high** the",
+           f"share of energy above 2.5 kHz (at most {HIGH_SHARE_MAX_PCT:.0f} %). v0.15h's files under this check (21 Dec 2026): 197 of 233 fail.", "",
+           "| # | File | Kind | Old character (v0.11-v0.15h) | New character (v0.15l) | flat | ring ms | high % |",
+           "|---|---|---|---|---|---|---|---|"]
+    for i, (name, kind, boss, eid, _) in enumerate(js, 1):
+        m = MEASURED.get(name, {})
+        if eid and kind == "move":
+            mv = name.rsplit("-", 1)[1]
+            old = f"{OLD_STYLE[eid]}; then {MOVE_STYLE[mv][0]}"
+            new = f"{STYLE[eid]}; then {MOVE_STYLE[mv][1]}"
+        elif eid:
+            old = OLD_STYLE[eid] if kind == "tell" else old_kind[kind]
+            new = STYLE[eid] if kind == "tell" else (HIT_STYLE[eid] + ", dry" if kind == "hit" else new_kind[kind])
+        else:
+            old, new = GENERIC_STYLE[name]
+        out.append(f"| {i} | `{name}` | {kind} | {old} | {new} | {m.get('flat', '')} | {m.get('ring_ms', '')} | {m.get('high_pct', '')} |")
+    LIST.write_text("\n".join(out) + "\n")
+    print("wrote", LIST)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", nargs="*", help="enemy ids (or block, player-hurt) to render")
     ap.add_argument("--check", action="store_true", help="render nothing, only check the files")
+    ap.add_argument("--list", action="store_true", help="also write docs/reference/sfx-list.md (every sound, old vs new)")
     args = ap.parse_args()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     js = jobs()
@@ -1135,13 +1233,12 @@ def main():
             files[f"{name}.ogg"] = dict(
                 kind=kind, enemy=eid, boss=boss,
                 style=(STYLE.get(eid, "") + "; " + name.rsplit("-", 1)[1] + " shape on top") if kind == "move" else
-                STYLE.get(eid, {"block": "shield block: dull plastic and metal clank", "lash": "tentacle lash: a falling swish and a soft snap",
-                                "swing": "melee swing: a soft swish (v0.13)", "beam": "the beam: a projector spinning up, a warm hum (v0.13)",
-                                "release": "the release: a paper-knife drawn and a ring (v0.13)"}.get(name, "player hurt: short falling buzz")),
+                STYLE.get(eid, "") if eid else GENERIC_STYLE[name][1],
                 seed=seed_for(name), sample_rate=SR, sha256=hashlib.sha256(raw).hexdigest())
         prov = dict(
-            _doc="v0.11-v0.13 sound effects of Theme B: tell, hit and death per enemy type, a tell per move "
-                 "(v0.12: <id>-tell-<kind>), plus block, player-hurt and lash. Synthesised by the generator from oscillators, noise, envelopes and "
+            _doc="v0.11-v0.15l sound effects of Theme B: tell, hit and death per enemy type, a tell per move "
+                 "(v0.12: <id>-tell-<kind>), plus block, player-hurt, lash, swing, beam, release and senior. v0.15l: office "
+                 "foley only (thuds, slaps, clicks, knocks, creaks, whirrs), nothing tonal (docs/reference/sfx-list.md). Synthesised by the generator from oscillators, noise, envelopes and "
                  "filters; no samples, no downloaded or third-party sounds. Licence: the repository's own.",
             generator=GENERATOR, render_date=RENDER_DATE, version=SFX_VERSION,
             command="uv run --quiet --with numpy --with soundfile python tools/sfx/render.py",
@@ -1152,6 +1249,8 @@ def main():
         print(f"{name:28s} {info}")
     print(f"{len(js)} files, total {total} bytes ({total / 1024:.0f} KB, limit {TOTAL_LIMIT // 1000} KB)")
     print("CHECK OK" if ok else "CHECK FAILED")
+    if args.list:
+        write_list(js)
     return 0 if ok else 1
 
 

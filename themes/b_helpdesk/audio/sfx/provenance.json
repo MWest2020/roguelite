@@ -1,1800 +1,1800 @@
 {
- "_doc": "v0.11-v0.13 sound effects of Theme B: tell, hit and death per enemy type, a tell per move (v0.12: <id>-tell-<kind>), plus block, player-hurt and lash. Synthesised by the generator from oscillators, noise, envelopes and filters; no samples, no downloaded or third-party sounds. Licence: the repository's own.",
+ "_doc": "v0.11-v0.15l sound effects of Theme B: tell, hit and death per enemy type, a tell per move (v0.12: <id>-tell-<kind>), plus block, player-hurt, lash, swing, beam, release and senior. v0.15l: office foley only (thuds, slaps, clicks, knocks, creaks, whirrs), nothing tonal (docs/reference/sfx-list.md). Synthesised by the generator from oscillators, noise, envelopes and filters; no samples, no downloaded or third-party sounds. Licence: the repository's own.",
  "generator": "tools/sfx/render.py",
  "render_date": "2026-12-21",
- "version": "v0.15h",
+ "version": "v0.15l",
  "command": "uv run --quiet --with numpy --with soundfile python tools/sfx/render.py",
  "files": {
   "beam.ogg": {
    "kind": "power",
    "enemy": null,
    "boss": false,
-   "style": "the beam: a projector spinning up, a warm hum (v0.13)",
+   "style": "a projector's fan spinning up, no hum",
    "seed": 2979180124,
    "sample_rate": 22050,
-   "sha256": "856ef06aab13b15eb4f8718c25b70fb7fb356a058440a5cc7e92a94ea0867419"
+   "sha256": "b02a23a5951b00a1bbaed69a95d53ca12cc6298fd6a440fba3a2bb93e8d1585d"
   },
   "block.ogg": {
    "kind": "block",
    "enemy": null,
    "boss": false,
-   "style": "shield block: dull plastic and metal clank",
+   "style": "a plastic clipboard's dull thock",
    "seed": 2199623458,
    "sample_rate": 22050,
-   "sha256": "05e8c7794255f71078bbe75b03f5e16a1a83613c1900c17e8f8d99b5b220ef80"
+   "sha256": "ae8ebfcb7be96eee9791d25254641a34c2499281004a815efb3f66f4a948a943"
   },
   "boss_ambitie-death.ogg": {
    "kind": "death",
    "enemy": "boss_ambitie",
    "boss": true,
-   "style": "rising square arpeggio",
+   "style": "stapler clacks, faster and faster",
    "seed": 3247689918,
    "sample_rate": 22050,
-   "sha256": "54178701571c75e4c15c9b9446b8ea4fe4b65a6db055dc71523ee92cd7aa7032"
+   "sha256": "23398eafb456971937c02758b21497fb90367d96fcd82a6ff1dd5a3f93afa78a"
   },
   "boss_ambitie-hit.ogg": {
    "kind": "hit",
    "enemy": "boss_ambitie",
    "boss": true,
-   "style": "rising square arpeggio",
+   "style": "stapler clacks, faster and faster",
    "seed": 42215627,
    "sample_rate": 22050,
-   "sha256": "82d871c8cd6af9aefe6a9bdd2135fc12ab149f6637f8ba08559c5bcbd223c252"
+   "sha256": "aa937b568c325a5e505d210af76568f5b26cdd1b194648cc3433fc7f3bfb2762"
   },
   "boss_ambitie-tell-dash.ogg": {
    "kind": "move",
    "enemy": "boss_ambitie",
    "boss": true,
-   "style": "rising square arpeggio; dash shape on top",
+   "style": "stapler clacks, faster and faster; dash shape on top",
    "seed": 4022636056,
    "sample_rate": 22050,
-   "sha256": "18c8a866815f869ebd45e39735e0d342b44c8009dc2d92670dbd443f3be61407"
+   "sha256": "7772857b32cf6e84bd1929053685158f841470ccbe2af9a0f96322330a231669"
   },
   "boss_ambitie-tell-phase.ogg": {
    "kind": "move",
    "enemy": "boss_ambitie",
    "boss": true,
-   "style": "rising square arpeggio; phase shape on top",
+   "style": "stapler clacks, faster and faster; phase shape on top",
    "seed": 2728781006,
    "sample_rate": 22050,
-   "sha256": "806247983b39abd6ab66df0c17910f46969c70ff27bd2831159a8d36f67362b0"
+   "sha256": "53627daf04e9604d090d929423c824b52e4d6f61db62b6a0c030a3195d63ce63"
   },
   "boss_ambitie-tell-ring.ogg": {
    "kind": "move",
    "enemy": "boss_ambitie",
    "boss": true,
-   "style": "rising square arpeggio; ring shape on top",
+   "style": "stapler clacks, faster and faster; ring shape on top",
    "seed": 4218857070,
    "sample_rate": 22050,
-   "sha256": "b7c3ac0accda6e4164d18dec70a3ab3dc7b524ba5356575404c955f26eefc72b"
+   "sha256": "e3ec4c15e17d1a218b0edb3ad73962b71dec956c69f8961f66e3f5ddace68e63"
   },
   "boss_ambitie-tell-shot.ogg": {
    "kind": "move",
    "enemy": "boss_ambitie",
    "boss": true,
-   "style": "rising square arpeggio; shot shape on top",
+   "style": "stapler clacks, faster and faster; shot shape on top",
    "seed": 3752713123,
    "sample_rate": 22050,
-   "sha256": "a7bde52a196cfbbe7376c490cb9df2835132e0235f62d41c806838a303122eff"
+   "sha256": "0a205036b6926d11a92ee2f7423bb5496f160755b3f389a92fbc27b15b279d2f"
   },
   "boss_ambitie-tell-summon.ogg": {
    "kind": "move",
    "enemy": "boss_ambitie",
    "boss": true,
-   "style": "rising square arpeggio; summon shape on top",
+   "style": "stapler clacks, faster and faster; summon shape on top",
    "seed": 3155366228,
    "sample_rate": 22050,
-   "sha256": "ba5c3edf06fbc5aa30d65f7495b865e524194a0f14f9661549cf585f7dd64ca3"
+   "sha256": "cc2d04e24871b2b2a4ee1fab6a0af45d3f14ccb94bb7ddf6cc317759938f3438"
   },
   "boss_ambitie-tell.ogg": {
    "kind": "tell",
    "enemy": "boss_ambitie",
    "boss": true,
-   "style": "rising square arpeggio",
+   "style": "stapler clacks, faster and faster",
    "seed": 192730356,
    "sample_rate": 22050,
-   "sha256": "cc0bd48d1f89d7cdea65f4df2ab69d208b04bc6c2654763e0bb843cb3b60cb4b"
+   "sha256": "c6bdaeb7d94eed17a96ef5b55e69fe53fa460b6e6f8c62978804224d73caf52f"
   },
   "boss_ceo-death.ogg": {
    "kind": "death",
    "enemy": "boss_ceo",
    "boss": true,
-   "style": "low gong swell",
+   "style": "the leather chair creaks back, a hand slams the desk",
    "seed": 4090272882,
    "sample_rate": 22050,
-   "sha256": "291bc9d89567de80454c2c285d0c0761cd08f3873fc0780f76bbe3d3ac8e178b"
+   "sha256": "eaf705d2548c1d26b9e0c212495fe1ad95dd25ab9431f94ce58cd7717000b0d9"
   },
   "boss_ceo-hit.ogg": {
    "kind": "hit",
    "enemy": "boss_ceo",
    "boss": true,
-   "style": "low gong swell",
+   "style": "the leather chair creaks back, a hand slams the desk",
    "seed": 705222234,
    "sample_rate": 22050,
-   "sha256": "6b612ae038a9266abce3419c7efc5ed05bc67b1ab0e522f9ca934c6b654c6656"
+   "sha256": "247d78cf9b3e5de79037a2682931b6aef3b6312199812910bf2bc5d827b8d176"
   },
   "boss_ceo-tell-dash.ogg": {
    "kind": "move",
    "enemy": "boss_ceo",
    "boss": true,
-   "style": "low gong swell; dash shape on top",
+   "style": "the leather chair creaks back, a hand slams the desk; dash shape on top",
    "seed": 1596701465,
    "sample_rate": 22050,
-   "sha256": "ab112525a9742de39061cd6735436270ce0ebf959f483dd8e636015a98271621"
+   "sha256": "f885326d372d6e6d676c8720b3fcca4e82cb20e1ef3affa8edc485642a81d4d5"
   },
   "boss_ceo-tell-phase.ogg": {
    "kind": "move",
    "enemy": "boss_ceo",
    "boss": true,
-   "style": "low gong swell; phase shape on top",
+   "style": "the leather chair creaks back, a hand slams the desk; phase shape on top",
    "seed": 3574741869,
    "sample_rate": 22050,
-   "sha256": "59bd95669b618dc486e5d2cc566236ce9c96757095f5a11dbcde0fc2a8ea419f"
+   "sha256": "6ffc4d1df22ad6af9a5c3f7c5d0306f1315bb947c224f8d28160886dea3146e8"
   },
   "boss_ceo-tell-ring.ogg": {
    "kind": "move",
    "enemy": "boss_ceo",
    "boss": true,
-   "style": "low gong swell; ring shape on top",
+   "style": "the leather chair creaks back, a hand slams the desk; ring shape on top",
    "seed": 1268355951,
    "sample_rate": 22050,
-   "sha256": "4be4643d6245086343e223b6e3e317574ebcc2eb595cb6114a4f80e6cd959561"
+   "sha256": "27b3ce928213b32dfbad71637fc9c304963055dcf3e67be619b62ba39147fb0f"
   },
   "boss_ceo-tell-shot.ogg": {
    "kind": "move",
    "enemy": "boss_ceo",
    "boss": true,
-   "style": "low gong swell; shot shape on top",
+   "style": "the leather chair creaks back, a hand slams the desk; shot shape on top",
    "seed": 1866657442,
    "sample_rate": 22050,
-   "sha256": "4dbb019bdcef583d3e55cdb607f179b2a91c81220792c2bf014547ba54628e5b"
+   "sha256": "70a612a6e2e234a1b3584a1196ffa495f8fa78e43b6b6a69af8048b3f6f607e4"
   },
   "boss_ceo-tell-summon.ogg": {
    "kind": "move",
    "enemy": "boss_ceo",
    "boss": true,
-   "style": "low gong swell; summon shape on top",
+   "style": "the leather chair creaks back, a hand slams the desk; summon shape on top",
    "seed": 4089140441,
    "sample_rate": 22050,
-   "sha256": "b45f651bfcf236d242de674911a0fa9fdcd23b96f9efe594ababd684b4ec1264"
+   "sha256": "fb2281c75fb762e62b4ab656171980323916923b2196504e122f399a0bdae264"
   },
   "boss_ceo-tell.ogg": {
    "kind": "tell",
    "enemy": "boss_ceo",
    "boss": true,
-   "style": "low gong swell",
+   "style": "the leather chair creaks back, a hand slams the desk",
    "seed": 2354904024,
    "sample_rate": 22050,
-   "sha256": "8e7a70d9ff72a19db680b21fcfa569a405bfc86840c4c0889032a25ed74ca2f1"
+   "sha256": "6ae0b406908005815bb247c9ed90224551bdba8e12a469c999ad9d1ebaf7fd32"
   },
   "boss_cfo-death.ogg": {
    "kind": "death",
    "enemy": "boss_cfo",
    "boss": true,
-   "style": "coin cascade over a thud",
+   "style": "the adding machine, a receipt torn, a thud",
    "seed": 2101582737,
    "sample_rate": 22050,
-   "sha256": "a9da5ddc5711920b0eeacc240bc4247fcc44fba03b1b4fc83a120c9a8e2d01c4"
+   "sha256": "2c4f23ff278aa5679543145f3fc3ba59a7a7de25723cf8d9af63f70605b41105"
   },
   "boss_cfo-hit.ogg": {
    "kind": "hit",
    "enemy": "boss_cfo",
    "boss": true,
-   "style": "coin cascade over a thud",
+   "style": "the adding machine, a receipt torn, a thud",
    "seed": 2895946996,
    "sample_rate": 22050,
-   "sha256": "82ec323c321704a490e19e465fb1f6ce931c6c915a4d5f81278f1082b6483efb"
+   "sha256": "1bf52e4fe3afdd1d81a618c03e3542cd15fde2453a57df41ed2e1fea24604346"
   },
   "boss_cfo-tell-phase.ogg": {
    "kind": "move",
    "enemy": "boss_cfo",
    "boss": true,
-   "style": "coin cascade over a thud; phase shape on top",
+   "style": "the adding machine, a receipt torn, a thud; phase shape on top",
    "seed": 1759008675,
    "sample_rate": 22050,
-   "sha256": "8eb76f9d27babaf839320ecedff56f95970623b7257ce4048799cf29de9c37a2"
+   "sha256": "653307167367d42a2d703ecf3faff3f9654be50c5914ee2829c37a595d40dfa1"
   },
   "boss_cfo-tell-ring.ogg": {
    "kind": "move",
    "enemy": "boss_cfo",
    "boss": true,
-   "style": "coin cascade over a thud; ring shape on top",
+   "style": "the adding machine, a receipt torn, a thud; ring shape on top",
    "seed": 1007108511,
    "sample_rate": 22050,
-   "sha256": "9bc83f25abae8b45a735c2956db1f32fb8ba3abbc537e75373bb836b5f0c4fbc"
+   "sha256": "0fc7b54f6c0b052bbf9c045ee59a596181538972466376c825113631dab81e3d"
   },
   "boss_cfo-tell-shot.ogg": {
    "kind": "move",
    "enemy": "boss_cfo",
    "boss": true,
-   "style": "coin cascade over a thud; shot shape on top",
+   "style": "the adding machine, a receipt torn, a thud; shot shape on top",
    "seed": 417086546,
    "sample_rate": 22050,
-   "sha256": "1a96ce61b3a1dee2c379af2abd42ff623f8577acd59805fc310c6b2259ff9687"
+   "sha256": "1662f5536f498a9b2577fde773227ca08bd30419dc2987e97145b6df62b715a6"
   },
   "boss_cfo-tell-slam.ogg": {
    "kind": "move",
    "enemy": "boss_cfo",
    "boss": true,
-   "style": "coin cascade over a thud; slam shape on top",
+   "style": "the adding machine, a receipt torn, a thud; slam shape on top",
    "seed": 3845984704,
    "sample_rate": 22050,
-   "sha256": "874e4fa495a46a77687cea550032306ae7ffdf895b88a01160d417a3862c5a08"
+   "sha256": "b93bd275db83cc4d97b46c5e6f55d7d20b2dad8686e55a63e0e90414d81670f6"
   },
   "boss_cfo-tell.ogg": {
    "kind": "tell",
    "enemy": "boss_cfo",
    "boss": true,
-   "style": "coin cascade over a thud",
+   "style": "the adding machine, a receipt torn, a thud",
    "seed": 3182747973,
    "sample_rate": 22050,
-   "sha256": "11129848c22c190a4649160103ff74f157bc37d3e1298980f18ddfb5e12f8629"
+   "sha256": "b5a4492c4451b7eb7f409890e94bf1f945e2cbbf553c130a3596aa7da1e1d507"
   },
   "boss_cthulhu-death.ogg": {
    "kind": "death",
    "enemy": "boss_cthulhu",
    "boss": true,
-   "style": "deep detuned choir pad",
+   "style": "the whole building groans",
    "seed": 1395652419,
    "sample_rate": 22050,
-   "sha256": "4f4f5ed709e9c010c103199f690945fa84399d0731ca20f4b98f1abececf5204"
+   "sha256": "4740123ceee02b2e584b933d7f0357310a0725162677dd5065a9ce8f6ebb8e5e"
   },
   "boss_cthulhu-hit.ogg": {
    "kind": "hit",
    "enemy": "boss_cthulhu",
    "boss": true,
-   "style": "deep detuned choir pad",
+   "style": "the whole building groans",
    "seed": 3236168540,
    "sample_rate": 22050,
-   "sha256": "0dccb5bcb0a955acb0784a9ed2bc535dff37f5a1712dcde6c4b1df9ef9fcb99a"
+   "sha256": "548e26958a55c083f43f28e6928a9607a7a7f5177696656c9dc8a2f1f61dad53"
   },
   "boss_cthulhu-tell-dash.ogg": {
    "kind": "move",
    "enemy": "boss_cthulhu",
    "boss": true,
-   "style": "deep detuned choir pad; dash shape on top",
+   "style": "the whole building groans; dash shape on top",
    "seed": 4038788059,
    "sample_rate": 22050,
-   "sha256": "9343e1c043c4e4f0501abeab628610135d6622388f00390cb63d651c2dfa5270"
+   "sha256": "a8b93121c339e1b22e7d666ac5fd8f4f0b66ff9be75cf081c3309e42bf33fbb6"
   },
   "boss_cthulhu-tell-phase.ogg": {
    "kind": "move",
    "enemy": "boss_cthulhu",
    "boss": true,
-   "style": "deep detuned choir pad; phase shape on top",
+   "style": "the whole building groans; phase shape on top",
    "seed": 2698446921,
    "sample_rate": 22050,
-   "sha256": "9f939029d872c4d6c3ea3fa1d8edfd321d6f46e88024c70eaa612568aa108470"
+   "sha256": "d29f4cb5aeeb3398950ee5f785b40d30293ecb021d53216a5014325f81826b4d"
   },
   "boss_cthulhu-tell-ring.ogg": {
    "kind": "move",
    "enemy": "boss_cthulhu",
    "boss": true,
-   "style": "deep detuned choir pad; ring shape on top",
+   "style": "the whole building groans; ring shape on top",
    "seed": 3825806253,
    "sample_rate": 22050,
-   "sha256": "36a4eb9ea3f8dc1576e072928b265fa23d0dfd5d3ee118fb96bcbbda703d8705"
+   "sha256": "f76c61f7072600c43002c751d9559a5408a4c537cb46ca0abdd32811de983040"
   },
   "boss_cthulhu-tell-shot.ogg": {
    "kind": "move",
    "enemy": "boss_cthulhu",
    "boss": true,
-   "style": "deep detuned choir pad; shot shape on top",
+   "style": "the whole building groans; shot shape on top",
    "seed": 3235010144,
    "sample_rate": 22050,
-   "sha256": "5503f37080d399b4093d8865341106f8496474ba40df13c9015779383d51344d"
+   "sha256": "c7c9df79450997011dfe13d54de098077ce7e5dae63d978e06e7c2c3d0506014"
   },
   "boss_cthulhu-tell-slam.ogg": {
    "kind": "move",
    "enemy": "boss_cthulhu",
    "boss": true,
-   "style": "deep detuned choir pad; slam shape on top",
+   "style": "the whole building groans; slam shape on top",
    "seed": 1026784242,
    "sample_rate": 22050,
-   "sha256": "a29d199fa930d730a86637e2dcea4713a8dc3cb313a5558f695b372d09f489e8"
+   "sha256": "52d94152dab801b3341fad43ebe141be46f713a10a892397c915254028a445b9"
   },
   "boss_cthulhu-tell-summon.ogg": {
    "kind": "move",
    "enemy": "boss_cthulhu",
    "boss": true,
-   "style": "deep detuned choir pad; summon shape on top",
+   "style": "the whole building groans; summon shape on top",
    "seed": 3486348603,
    "sample_rate": 22050,
-   "sha256": "088c7650fa3925b3376931a1837296c35a091eb1d79fbc77166ea5227930f80d"
+   "sha256": "a971b02d24eeda42032faf13e1d4c64ac0babad63509f12ead20cf06c8a6ea4d"
   },
   "boss_cthulhu-tell.ogg": {
    "kind": "tell",
    "enemy": "boss_cthulhu",
    "boss": true,
-   "style": "deep detuned choir pad",
+   "style": "the whole building groans",
    "seed": 1708503608,
    "sample_rate": 22050,
-   "sha256": "cd338717c1c266e0f6e0304038eeabd8f338c74de6b2da109f4afc72533b7021"
+   "sha256": "ddb5c88b189b63bcc82498346d43612973139f9ab012dc2144ae5a1642a496f3"
   },
   "boss_cto-death.ogg": {
    "kind": "death",
    "enemy": "boss_cto",
    "boss": true,
-   "style": "servo whine over a drone",
+   "style": "server fans spinning up, two relays",
    "seed": 1138601415,
    "sample_rate": 22050,
-   "sha256": "72a6f296299529522fe54d1dae11cb02996d8dd4a0e48e3f6469269ca9d77b40"
+   "sha256": "aac77ed6a36e18cd1a518856c7ce6480def820263d4129e22811d1f4fe6330a9"
   },
   "boss_cto-hit.ogg": {
    "kind": "hit",
    "enemy": "boss_cto",
    "boss": true,
-   "style": "servo whine over a drone",
+   "style": "server fans spinning up, two relays",
    "seed": 3800172388,
    "sample_rate": 22050,
-   "sha256": "52e7015fcc201332375857f6bff09429790166de8bc766c584adf5feb4c596cb"
+   "sha256": "4d5c695c511edba5507a546910203defcb35a28ac72c0d3275b1c0bed7f24b74"
   },
   "boss_cto-tell-bounce.ogg": {
    "kind": "move",
    "enemy": "boss_cto",
    "boss": true,
-   "style": "servo whine over a drone; bounce shape on top",
+   "style": "server fans spinning up, two relays; bounce shape on top",
    "seed": 1179680883,
    "sample_rate": 22050,
-   "sha256": "a5de4c5e17db4a9a150b3483728d7066178c4b979b76a60ed04f98264b894e6b"
+   "sha256": "452acb4d07fc24ca195ee1d458bf811fb1f3e3d1febd8099d819002bc1d956ff"
   },
   "boss_cto-tell-phase.ogg": {
    "kind": "move",
    "enemy": "boss_cto",
    "boss": true,
-   "style": "servo whine over a drone; phase shape on top",
+   "style": "server fans spinning up, two relays; phase shape on top",
    "seed": 3162719282,
    "sample_rate": 22050,
-   "sha256": "ed99279086202ef5767fd0d5ec4477910ed6eccd5662ef56d4484d1d4eaa1f4f"
+   "sha256": "e488e07f34f9c485769870d2ccc3c1f3fef0fc275c3651265a7d5b589340ec6d"
   },
   "boss_cto-tell-ring.ogg": {
    "kind": "move",
    "enemy": "boss_cto",
    "boss": true,
-   "style": "servo whine over a drone; ring shape on top",
+   "style": "server fans spinning up, two relays; ring shape on top",
    "seed": 3693359868,
    "sample_rate": 22050,
-   "sha256": "4f08ffddabd173ca4ca7a4a595589b9e60bbb81c7c08ec9d1d50385842b541ee"
+   "sha256": "2c65e6ff921a7922a4f29913627440491a3746a9a8dac4cf4b7cf6d872389cf8"
   },
   "boss_cto-tell-shot.ogg": {
    "kind": "move",
    "enemy": "boss_cto",
    "boss": true,
-   "style": "servo whine over a drone; shot shape on top",
+   "style": "server fans spinning up, two relays; shot shape on top",
    "seed": 4177481521,
    "sample_rate": 22050,
-   "sha256": "375399f06b22628090b5d36662859f9464bd789c7d0c265eb13a7b7f2d946359"
+   "sha256": "d4d531617d943e15006c5dea8eadcd682a91f9839f3b08fa2c27df3a7c8b4b31"
   },
   "boss_cto-tell-summon.ogg": {
    "kind": "move",
    "enemy": "boss_cto",
    "boss": true,
-   "style": "servo whine over a drone; summon shape on top",
+   "style": "server fans spinning up, two relays; summon shape on top",
    "seed": 134646211,
    "sample_rate": 22050,
-   "sha256": "6ea37ba295b073e7fa23fab428de0b91707de56d1df236c508ec59737eb5be8b"
+   "sha256": "8b053c2dc952a6ab6fe95d1a9a9c498094e2ddcfdd8e9393de6f6b6a69295ca2"
   },
   "boss_cto-tell.ogg": {
    "kind": "tell",
    "enemy": "boss_cto",
    "boss": true,
-   "style": "servo whine over a drone",
+   "style": "server fans spinning up, two relays",
    "seed": 1307929762,
    "sample_rate": 22050,
-   "sha256": "c18de5e8fc0d503ea7cce32bc017214c71a77d744da0b815f460bc8ac77a4125"
+   "sha256": "a2442ce3e7ee8cff68476bdb93eadeb89c0a4a2201028e77534b97581e8109ec"
   },
   "boss_hr-death.ogg": {
    "kind": "death",
    "enemy": "boss_hr",
    "boss": true,
-   "style": "form shuffle and a stern two-note",
+   "style": "a form shuffle and two stern stamps",
    "seed": 249958647,
    "sample_rate": 22050,
-   "sha256": "a7586573a69ca62ed79ef8c56cfbbf8962acb9ae02fc6986c1d20ef4122fc1ee"
+   "sha256": "325fbe607e7124d3866b749efd91afbf5c8292976b39791c42904b7453529196"
   },
   "boss_hr-hit.ogg": {
    "kind": "hit",
    "enemy": "boss_hr",
    "boss": true,
-   "style": "form shuffle and a stern two-note",
+   "style": "a form shuffle and two stern stamps",
    "seed": 3988883453,
    "sample_rate": 22050,
-   "sha256": "ed78be0cc9c448a1fa55682e4f4d26a429c416c4fded1d9c71ba58dfd58c6d3a"
+   "sha256": "9deac2667647f9477661cf55d49d599a9c0ffe95e5263e62ec94fa08e0df3066"
   },
   "boss_hr-tell-phase.ogg": {
    "kind": "move",
    "enemy": "boss_hr",
    "boss": true,
-   "style": "form shuffle and a stern two-note; phase shape on top",
+   "style": "a form shuffle and two stern stamps; phase shape on top",
    "seed": 2673037770,
    "sample_rate": 22050,
-   "sha256": "694a12cb512c5103d5f764fc69fa9117b26934506bcf7597347520ccf72d768d"
+   "sha256": "80c46e9eb93cde15105846defc8f5841ec40eda5f7707bea0e6dc7c74276afc0"
   },
   "boss_hr-tell-shot.ogg": {
    "kind": "move",
    "enemy": "boss_hr",
    "boss": true,
-   "style": "form shuffle and a stern two-note; shot shape on top",
+   "style": "a form shuffle and two stern stamps; shot shape on top",
    "seed": 4052551878,
    "sample_rate": 22050,
-   "sha256": "94470aacca62daf222dab8a93fc6924aa7367bcfa919cc1695c6575560d990d7"
+   "sha256": "159b13ee169e13318eb92706aa4ce40762107e0ca78a635f7c154201441f247d"
   },
   "boss_hr-tell-slam.ogg": {
    "kind": "move",
    "enemy": "boss_hr",
    "boss": true,
-   "style": "form shuffle and a stern two-note; slam shape on top",
+   "style": "a form shuffle and two stern stamps; slam shape on top",
    "seed": 208414036,
    "sample_rate": 22050,
-   "sha256": "d1256e58fc61dff163b63529967684a34307e00ef50d5cb2b6783c23b04161c3"
+   "sha256": "a524347017cfe6e4b67dca25162fe6cca1c4d301e22300da64131e8610ebfc2c"
   },
   "boss_hr-tell-summon.ogg": {
    "kind": "move",
    "enemy": "boss_hr",
    "boss": true,
-   "style": "form shuffle and a stern two-note; summon shape on top",
+   "style": "a form shuffle and two stern stamps; summon shape on top",
    "seed": 3141739512,
    "sample_rate": 22050,
-   "sha256": "5e01350344c1f51699bb0674c64a58fa2c06e584f66a77f731e4703ce42c82e0"
+   "sha256": "7da2f155ab10ae1134caa266b85033ab80c6375897d9af79df396ce6c3c4c5d4"
   },
   "boss_hr-tell.ogg": {
    "kind": "tell",
    "enemy": "boss_hr",
    "boss": true,
-   "style": "form shuffle and a stern two-note",
+   "style": "a form shuffle and two stern stamps",
    "seed": 3291022530,
    "sample_rate": 22050,
-   "sha256": "c1f9ebce335ddcbc72aee830f7cca60f8dc92c8957d39ad9d8252fa1137fca92"
+   "sha256": "4d8173a1e0462ec60dd1c9b078cc39237b1e54e68bcf6ff2c0955bdd8c8e0be4"
   },
   "boss_kater-death.ogg": {
    "kind": "death",
    "enemy": "boss_kater",
    "boss": true,
-   "style": "tired falling synth drone",
+   "style": "the blinds let down, a head on the desk",
    "seed": 34050443,
    "sample_rate": 22050,
-   "sha256": "279ce90e545c7d397fa7020651a7eac06ae458a3e4d11401e88e9a02d2043c2b"
+   "sha256": "f49db60f23f2137ea40b1fe4da11df3487f6e31c20f4124a4c7d9b97694377cf"
   },
   "boss_kater-hit.ogg": {
    "kind": "hit",
    "enemy": "boss_kater",
    "boss": true,
-   "style": "tired falling synth drone",
+   "style": "the blinds let down, a head on the desk",
    "seed": 523266441,
    "sample_rate": 22050,
-   "sha256": "8b1cc57ce9518591e6d0ab6d941c4a4a958dc046aa0a20cee3e7c9e849024576"
+   "sha256": "8eb68fef98c8a9d871e64560f9639ae4a8a64fbaee28d2edebc198a688a51372"
   },
   "boss_kater-tell-bounce.ogg": {
    "kind": "move",
    "enemy": "boss_kater",
    "boss": true,
-   "style": "tired falling synth drone; bounce shape on top",
+   "style": "the blinds let down, a head on the desk; bounce shape on top",
    "seed": 1655349737,
    "sample_rate": 22050,
-   "sha256": "b13961e35da78afc26b886ae3d953406cd189efb15a17195634c71e9101873d8"
+   "sha256": "50f1919b9b2b1d641ec7a7182f0a9574d9f4f4f32b16ff84f388f591a5045ce5"
   },
   "boss_kater-tell-phase.ogg": {
    "kind": "move",
    "enemy": "boss_kater",
    "boss": true,
-   "style": "tired falling synth drone; phase shape on top",
+   "style": "the blinds let down, a head on the desk; phase shape on top",
    "seed": 4060182721,
    "sample_rate": 22050,
-   "sha256": "564f1e9c76c76d4a127f80152285ba0caa4bcdb14e0e91be02f706ee9ad448d9"
+   "sha256": "5c501abdfdda0f464101685b4af4b1fce6057cf07cf58ab94d594f1c47159723"
   },
   "boss_kater-tell-ring.ogg": {
    "kind": "move",
    "enemy": "boss_kater",
    "boss": true,
-   "style": "tired falling synth drone; ring shape on top",
+   "style": "the blinds let down, a head on the desk; ring shape on top",
    "seed": 1520145694,
    "sample_rate": 22050,
-   "sha256": "d0906fb348a2597a22c1d5ddf58186a965647b53e56bbd61dc464058ae9d64cc"
+   "sha256": "2df23b938405f2e017e8399e665f87944e40290a36b4e088a9f72b0f931d302f"
   },
   "boss_kater-tell-shot.ogg": {
    "kind": "move",
    "enemy": "boss_kater",
    "boss": true,
-   "style": "tired falling synth drone; shot shape on top",
+   "style": "the blinds let down, a head on the desk; shot shape on top",
    "seed": 2118183123,
    "sample_rate": 22050,
-   "sha256": "b8b886f5a906c4885a71ed74b49caf158acc79157b75c2fd931cd2476e849a29"
+   "sha256": "5670d39e6e26fc35134c26cf8b57c8e7138f14bd09a25ee367bf590a4683b93c"
   },
   "boss_kater-tell.ogg": {
    "kind": "tell",
    "enemy": "boss_kater",
    "boss": true,
-   "style": "tired falling synth drone",
+   "style": "the blinds let down, a head on the desk",
    "seed": 2477998089,
    "sample_rate": 22050,
-   "sha256": "3888c2ee7b3d38c53988767718f28b10953488a69d512e91501d45292a4eee99"
+   "sha256": "7d22ce71001594d21681408f266782466790820e8b98805be293676f44199f4f"
   },
   "boss_klant-death.ogg": {
    "kind": "death",
    "enemy": "boss_klant",
    "boss": true,
-   "style": "service-bell dings, insistent",
+   "style": "fists pounding the counter",
    "seed": 789853289,
    "sample_rate": 22050,
-   "sha256": "99192404df63c386260c86079a8275f7482390475d36709888f603bf60aff24a"
+   "sha256": "df8c8fa2413817c0365a5baad364c83a39f61eef91065d530f278caacbeb5db3"
   },
   "boss_klant-hit.ogg": {
    "kind": "hit",
    "enemy": "boss_klant",
    "boss": true,
-   "style": "service-bell dings, insistent",
+   "style": "fists pounding the counter",
    "seed": 1414842962,
    "sample_rate": 22050,
-   "sha256": "f3b572f1adfc2296e020fba5914d0e8b97e5ca5b6d98c7bf8ace1fb486dfc06b"
+   "sha256": "f14de5baeaa4e3e23ee3c0bc5d7f21c779389abcd439a4ef2c1bfebc9223a0d6"
   },
   "boss_klant-tell-phase.ogg": {
    "kind": "move",
    "enemy": "boss_klant",
    "boss": true,
-   "style": "service-bell dings, insistent; phase shape on top",
+   "style": "fists pounding the counter; phase shape on top",
    "seed": 3840557711,
    "sample_rate": 22050,
-   "sha256": "5a66f0e58194ce4f2e357acd1b8e579fe81a20a277c1c4a4588248c7894894b2"
+   "sha256": "7f7aa38ae30c8c7839eeadb408fa5dc040fcf5f9a3d2f37dbf31410ce184776a"
   },
   "boss_klant-tell-shot.ogg": {
    "kind": "move",
    "enemy": "boss_klant",
    "boss": true,
-   "style": "service-bell dings, insistent; shot shape on top",
+   "style": "fists pounding the counter; shot shape on top",
    "seed": 4189446924,
    "sample_rate": 22050,
-   "sha256": "a50b54b092d38252cd0b5f170e4f15b06b2e5b5bafeefd62e31977626daa16cf"
+   "sha256": "c67b79ad0268705485e61693d71254ecc1d16735344fc7d980a91db9b3d5a1f6"
   },
   "boss_klant-tell-slam.ogg": {
    "kind": "move",
    "enemy": "boss_klant",
    "boss": true,
-   "style": "service-bell dings, insistent; slam shape on top",
+   "style": "fists pounding the counter; slam shape on top",
    "seed": 72666782,
    "sample_rate": 22050,
-   "sha256": "e82c1d00990a0f95ddffccb62e9c701f8a65916522a75e25ad1ee172e87b55b6"
+   "sha256": "3e36dd1d135cd0e8fbfbb54e31ab1fdc9647433a4bfd44a9f957a3cff74a3bad"
   },
   "boss_klant-tell-summon.ogg": {
    "kind": "move",
    "enemy": "boss_klant",
    "boss": true,
-   "style": "service-bell dings, insistent; summon shape on top",
+   "style": "fists pounding the counter; summon shape on top",
    "seed": 3180212212,
    "sample_rate": 22050,
-   "sha256": "3fe26aa8e16d62da4f06c7d168a943bb3bcd10e4659b6a52a96b2e4e2c6a8c8c"
+   "sha256": "dc06d4453c8db10873e5352efa93a24302a9e54646317d5e08485030c8a23d0d"
   },
   "boss_klant-tell.ogg": {
    "kind": "tell",
    "enemy": "boss_klant",
    "boss": true,
-   "style": "service-bell dings, insistent",
+   "style": "fists pounding the counter",
    "seed": 2197368822,
    "sample_rate": 22050,
-   "sha256": "870c41f9f0db7d19262aea4e2c11f75c49ea383b0d107f4b34f33677ca25c479"
+   "sha256": "ec9cb363832eb407f167313f7e2375691f4619118e2eabf3ca8f43024e092594"
   },
   "boss_manager-death.ogg": {
    "kind": "death",
    "enemy": "boss_manager",
    "boss": true,
-   "style": "memo stamps and low brass",
+   "style": "two memo stamps and a hand flat on the desk",
    "seed": 661995340,
    "sample_rate": 22050,
-   "sha256": "45d7f3b3815f739a50e1cd7cb476ed6a60ca7eaa8ba082b674cacebdf0370cca"
+   "sha256": "8ac33453e4a96ad5b426d83e21117a1a708face4ceff2b301ff7460903438579"
   },
   "boss_manager-hit.ogg": {
    "kind": "hit",
    "enemy": "boss_manager",
    "boss": true,
-   "style": "memo stamps and low brass",
+   "style": "two memo stamps and a hand flat on the desk",
    "seed": 3561471897,
    "sample_rate": 22050,
-   "sha256": "6a49ec70d2b281f84533797c2dac944bb7db243b613fb81ff6e39fda7fd7bf0a"
+   "sha256": "49bb3bf905c221a65d450e0d05b43154adbf4421ea44574be55e9e9fde0fa9c9"
   },
   "boss_manager-tell-dash.ogg": {
    "kind": "move",
    "enemy": "boss_manager",
    "boss": true,
-   "style": "memo stamps and low brass; dash shape on top",
+   "style": "two memo stamps and a hand flat on the desk; dash shape on top",
    "seed": 542692494,
    "sample_rate": 22050,
-   "sha256": "d20583960f72b018b66572b80d32c9149405d4621d1b0c0ebd4e8869da1b950e"
+   "sha256": "6154e20d2347580efba05e835290b43bff0bd43900e8e79c2753096daf159b4a"
   },
   "boss_manager-tell-phase.ogg": {
    "kind": "move",
    "enemy": "boss_manager",
    "boss": true,
-   "style": "memo stamps and low brass; phase shape on top",
+   "style": "two memo stamps and a hand flat on the desk; phase shape on top",
    "seed": 3137752805,
    "sample_rate": 22050,
-   "sha256": "4477bba699d65a9c72a01569f4a1a3c85b4cb374c3cbb8ae0d3ba37997ba2e79"
+   "sha256": "623e927c95e1f85174b520888605dca30252531683ac3a17476be2d0c6a9d0b7"
   },
   "boss_manager-tell-ring.ogg": {
    "kind": "move",
    "enemy": "boss_manager",
    "boss": true,
-   "style": "memo stamps and low brass; ring shape on top",
+   "style": "two memo stamps and a hand flat on the desk; ring shape on top",
    "seed": 887815416,
    "sample_rate": 22050,
-   "sha256": "d4b87565d025347e30afd119609e6ddf66598d3a4fd82d450ca9a3b2ab9e57e9"
+   "sha256": "fb3138af74d5408f41bb251f76bc62002c5216b5987002c09ea40f8f1e918b3d"
   },
   "boss_manager-tell-shot.ogg": {
    "kind": "move",
    "enemy": "boss_manager",
    "boss": true,
-   "style": "memo stamps and low brass; shot shape on top",
+   "style": "two memo stamps and a hand flat on the desk; shot shape on top",
    "seed": 271679797,
    "sample_rate": 22050,
-   "sha256": "f4528b10541d0f8a12f23c76d5b5039f7e513797e767a3ef446938c04cfd7467"
+   "sha256": "704dbfb07c9d0097df92123c972f96a9f016f338ebf757a22031f7ccbbdea88a"
   },
   "boss_manager-tell.ogg": {
    "kind": "tell",
    "enemy": "boss_manager",
    "boss": true,
-   "style": "memo stamps and low brass",
+   "style": "two memo stamps and a hand flat on the desk",
    "seed": 2395940795,
    "sample_rate": 22050,
-   "sha256": "dfeaefb7694f39be2accdbf56761c1196a22a7fd47d5a2ef5e6283e61a960539"
+   "sha256": "a134f5de3019f8545ba6317e3c5b7550cd777bb07137e53b09e9fb420c8edd3b"
   },
   "boss_picket-death.ogg": {
    "kind": "death",
    "enemy": "boss_picket",
    "boss": true,
-   "style": "two drum beats and a megaphone call (v0.14)",
+   "style": "two drum beats and a placard slapped on the floor",
    "seed": 2265382841,
    "sample_rate": 22050,
-   "sha256": "4a5d90088754f47333da7ead06ff6ad103580a91b9aecff9fd29c789eac6fb41"
+   "sha256": "5f605c1202f3c2a1883f4ff283f58c311943b4f742e47f17157aa142020f0ba1"
   },
   "boss_picket-hit.ogg": {
    "kind": "hit",
    "enemy": "boss_picket",
    "boss": true,
-   "style": "two drum beats and a megaphone call (v0.14)",
+   "style": "two drum beats and a placard slapped on the floor",
    "seed": 712178576,
    "sample_rate": 22050,
-   "sha256": "5f37e43eedb4ebd180aff2115d8fe17e850cb7908599aa9c13bf01ac08e52bc5"
+   "sha256": "4163755d1227ebff7be6f6b4e40a26a68813057e3499c3d825ad5defcd1eede6"
   },
   "boss_picket-tell-dash.ogg": {
    "kind": "move",
    "enemy": "boss_picket",
    "boss": true,
-   "style": "two drum beats and a megaphone call (v0.14); dash shape on top",
+   "style": "two drum beats and a placard slapped on the floor; dash shape on top",
    "seed": 3532336518,
    "sample_rate": 22050,
-   "sha256": "bc769cf77f25728d0ad22b2cf5b82f1d16b1e7be09691e85a90af3ae85a23107"
+   "sha256": "b3b9143b412d95ea4b760cc77fa164f751f4b4c4676e5376c8a45767b5fd0e46"
   },
   "boss_picket-tell-phase.ogg": {
    "kind": "move",
    "enemy": "boss_picket",
    "boss": true,
-   "style": "two drum beats and a megaphone call (v0.14); phase shape on top",
+   "style": "two drum beats and a placard slapped on the floor; phase shape on top",
    "seed": 3039761710,
    "sample_rate": 22050,
-   "sha256": "46c0aa9bf193c01767cefad9e9af1cc9403835e072e2c465789c6bdf3f4f1859"
+   "sha256": "0f5796e1062fef67991f7572aa79f3a6e22b6da0ad98813b68460f3fc4e37269"
   },
   "boss_picket-tell-shot.ogg": {
    "kind": "move",
    "enemy": "boss_picket",
    "boss": true,
-   "style": "two drum beats and a megaphone call (v0.14); shot shape on top",
+   "style": "two drum beats and a placard slapped on the floor; shot shape on top",
    "seed": 3806492733,
    "sample_rate": 22050,
-   "sha256": "672d620555f33882246953856cf024c18443d029fe27f55ce0bc19b336999d4b"
+   "sha256": "7c5adba765c9018a672a258c60ead7baaa4f0237fb08a6f3f46929a01a4a249c"
   },
   "boss_picket-tell-slam.ogg": {
    "kind": "move",
    "enemy": "boss_picket",
    "boss": true,
-   "style": "two drum beats and a megaphone call (v0.14); slam shape on top",
+   "style": "two drum beats and a placard slapped on the floor; slam shape on top",
    "seed": 520312239,
    "sample_rate": 22050,
-   "sha256": "fdb130a7b25320b6e170a33fe0ee11dbd641b385d676ac7c6d3c9206d784f258"
+   "sha256": "dd69edf29da08b2fcdb424f0d4d73248579f0279efa37f13984ff7b5a28c87fc"
   },
   "boss_picket-tell-summon.ogg": {
    "kind": "move",
    "enemy": "boss_picket",
    "boss": true,
-   "style": "two drum beats and a megaphone call (v0.14); summon shape on top",
+   "style": "two drum beats and a placard slapped on the floor; summon shape on top",
    "seed": 470710749,
    "sample_rate": 22050,
-   "sha256": "d9b471dc75c9f2192b21a9b0e3a6cc3c3d2e3e1584a9b203d640937817f6f6e0"
+   "sha256": "6a6f54fdf9dcd34ebce9472dbcbfc681045b9bd155f529a439964f91325bf93b"
   },
   "boss_picket-tell.ogg": {
    "kind": "tell",
    "enemy": "boss_picket",
    "boss": true,
-   "style": "two drum beats and a megaphone call (v0.14)",
+   "style": "two drum beats and a placard slapped on the floor",
    "seed": 4159547995,
    "sample_rate": 22050,
-   "sha256": "396128b9fd47f1304c48c9422e46f7b5ac45be1ba8b3bf3fe0adb2a26a45b9f1"
+   "sha256": "3943cb280f29bc4de8ff2b39697c8e859dc62c80be77f6c1fb19c49ba51a51ea"
   },
   "boss_printer-death.ogg": {
    "kind": "death",
    "enemy": "boss_printer",
    "boss": true,
-   "style": "big paper-jam grind and stamp",
+   "style": "a big paper jam grinding, then the stamp",
    "seed": 3802527326,
    "sample_rate": 22050,
-   "sha256": "4ced5005144a8c2c3aa3df73f22da97c6dbdc3079efbe7f9deec8e9bcc505718"
+   "sha256": "5f39e1f3f070b14274573e70d75c76088fc7e13c193608e4f0af32b21add4f9f"
   },
   "boss_printer-hit.ogg": {
    "kind": "hit",
    "enemy": "boss_printer",
    "boss": true,
-   "style": "big paper-jam grind and stamp",
+   "style": "a big paper jam grinding, then the stamp",
    "seed": 2529949064,
    "sample_rate": 22050,
-   "sha256": "6220a2bb6b0ebcfb5d9afa6161b94dc83cc39ea8bddf251523797ed30bd1f887"
+   "sha256": "161a1d16d34ef8a7b747fe9a6ae96f176b8c04e10e319bd39a2df2862bfe5a63"
   },
   "boss_printer-tell-bounce.ogg": {
    "kind": "move",
    "enemy": "boss_printer",
    "boss": true,
-   "style": "big paper-jam grind and stamp; bounce shape on top",
+   "style": "a big paper jam grinding, then the stamp; bounce shape on top",
    "seed": 1170966022,
    "sample_rate": 22050,
-   "sha256": "d11d5bb84552d7ce295dca929717c5e9c0d846c7711ab8856f0da633cc1e488a"
+   "sha256": "f15bf1ea76d15b079963f07a76b55817898d236cb0a8432e0179bb4ef0dc20ee"
   },
   "boss_printer-tell-phase.ogg": {
    "kind": "move",
    "enemy": "boss_printer",
    "boss": true,
-   "style": "big paper-jam grind and stamp; phase shape on top",
+   "style": "a big paper jam grinding, then the stamp; phase shape on top",
    "seed": 2439462320,
    "sample_rate": 22050,
-   "sha256": "e97e065195b5241ad2eb1b7d20ea8152c1bec568101ddaa461340454e22a05a5"
+   "sha256": "d032060fb003ac6d4d1a72871acb84831ffee017ac6f7691855c9e1cbcc9e59d"
   },
   "boss_printer-tell-ring.ogg": {
    "kind": "move",
    "enemy": "boss_printer",
    "boss": true,
-   "style": "big paper-jam grind and stamp; ring shape on top",
+   "style": "a big paper jam grinding, then the stamp; ring shape on top",
    "seed": 984759555,
    "sample_rate": 22050,
-   "sha256": "e51cbcb2f18d20bb2d5a2233cb5d386d4085910261d4be9acb5456858cdf2725"
+   "sha256": "e7f75d5416b0b438f9613404bf3325c7da60549639508575084ca592010bdf26"
   },
   "boss_printer-tell-shot.ogg": {
    "kind": "move",
    "enemy": "boss_printer",
    "boss": true,
-   "style": "big paper-jam grind and stamp; shot shape on top",
+   "style": "a big paper jam grinding, then the stamp; shot shape on top",
    "seed": 510214350,
    "sample_rate": 22050,
-   "sha256": "e179ccbfb56cc75f80815497bdd2732e1aff24f6010a13dd6333969f93b5a2f9"
+   "sha256": "9134ca09feea11529b1a00a6f24a2455d0c93c8f5945ad2d71ed737b152e1683"
   },
   "boss_printer-tell-summon.ogg": {
    "kind": "move",
    "enemy": "boss_printer",
    "boss": true,
-   "style": "big paper-jam grind and stamp; summon shape on top",
+   "style": "a big paper jam grinding, then the stamp; summon shape on top",
    "seed": 194875318,
    "sample_rate": 22050,
-   "sha256": "85d00410f634169b5e7a9a4f6fe3dd06a6c3296b53fbf5b72ffdf43717b98171"
+   "sha256": "038705ee2f45cb3de3a0e31a1254a791728633d0148061ad336dde7660a5549b"
   },
   "boss_printer-tell.ogg": {
    "kind": "tell",
    "enemy": "boss_printer",
    "boss": true,
-   "style": "big paper-jam grind and stamp",
+   "style": "a big paper jam grinding, then the stamp",
    "seed": 3829238531,
    "sample_rate": 22050,
-   "sha256": "90690caaa8e87ff2d94cfbb5ba30ae0948565cfdfa891378fa577744cbc392d9"
+   "sha256": "b136ef64fffd5a59960ef62db6bac2c24930f52d3316fb13a2feb18af7737ff0"
   },
   "boss_purpose-death.ogg": {
    "kind": "death",
    "enemy": "boss_purpose",
    "boss": true,
-   "style": "cheery jingle that goes flat",
+   "style": "a party popper and the confetti settling",
    "seed": 347450181,
    "sample_rate": 22050,
-   "sha256": "fa28a8f8faa4125afebd4b217ff888e0ee597cfcd099426d3e85bfb4c9f57754"
+   "sha256": "be356688ebddfd2e23a94544dbaaaad2a12b46ed97f9948409c1e9ebf40e440a"
   },
   "boss_purpose-hit.ogg": {
    "kind": "hit",
    "enemy": "boss_purpose",
    "boss": true,
-   "style": "cheery jingle that goes flat",
+   "style": "a party popper and the confetti settling",
    "seed": 1361408868,
    "sample_rate": 22050,
-   "sha256": "49b0096989a9d8816a81d52e97338aec2f56d88576aeb085a0f33f3e854d317e"
+   "sha256": "5fd2b3d08c597afd898cc72aede88669e2f18feb58300191a728a65527ed360c"
   },
   "boss_purpose-tell-bounce.ogg": {
    "kind": "move",
    "enemy": "boss_purpose",
    "boss": true,
-   "style": "cheery jingle that goes flat; bounce shape on top",
+   "style": "a party popper and the confetti settling; bounce shape on top",
    "seed": 218703833,
    "sample_rate": 22050,
-   "sha256": "189cea6a2c4bb12ced5972515d457c02b96e08b9505adff1b384ce2f5446849a"
+   "sha256": "511d565a239a119116f24a287b833b5e69f7cad1714d8be1d22e58295984eb86"
   },
   "boss_purpose-tell-dash.ogg": {
    "kind": "move",
    "enemy": "boss_purpose",
    "boss": true,
-   "style": "cheery jingle that goes flat; dash shape on top",
+   "style": "a party popper and the confetti settling; dash shape on top",
    "seed": 3546299760,
    "sample_rate": 22050,
-   "sha256": "b19a35df915fed04a62501378bc0a1e3f9a8a369bf2fd208c846f90be81aef52"
+   "sha256": "aac6db6940c16b3b9bc17070668d85da73666a0bb5de74cb331b1d2792ef4eb5"
   },
   "boss_purpose-tell-phase.ogg": {
    "kind": "move",
    "enemy": "boss_purpose",
    "boss": true,
-   "style": "cheery jingle that goes flat; phase shape on top",
+   "style": "a party popper and the confetti settling; phase shape on top",
    "seed": 3790645527,
    "sample_rate": 22050,
-   "sha256": "7ea08a35cd2ef68ce9dd8ffcdeff85e58aa2b1b6dca7bea08fcfbc3e306340fa"
+   "sha256": "bbc02794eb6acd3fa7da2e279b9b860cca9d3e768a54b3e964b626f4c1892ae3"
   },
   "boss_purpose-tell-ring.ogg": {
    "kind": "move",
    "enemy": "boss_purpose",
    "boss": true,
-   "style": "cheery jingle that goes flat; ring shape on top",
+   "style": "a party popper and the confetti settling; ring shape on top",
    "seed": 3352433926,
    "sample_rate": 22050,
-   "sha256": "1c86aa1a03b62520c611c0f0b268c5afe12abe698c314b6c0b7b202149dd97b4"
+   "sha256": "724704aa89ab9e6be5a553ec435195799077f8dd9b70dc0719b6e91a69270378"
   },
   "boss_purpose-tell-shot.ogg": {
    "kind": "move",
    "enemy": "boss_purpose",
    "boss": true,
-   "style": "cheery jingle that goes flat; shot shape on top",
+   "style": "a party popper and the confetti settling; shot shape on top",
    "seed": 3809044683,
    "sample_rate": 22050,
-   "sha256": "4ed5e0dc9f8f2b5ef136944533be66f48542db8687a711556ae39db0f907d418"
+   "sha256": "bae0f123bc5e0bf12ee41685d795a0c6b41f386c832aa8b00de43e809096b481"
   },
   "boss_purpose-tell-slam.ogg": {
    "kind": "move",
    "enemy": "boss_purpose",
    "boss": true,
-   "style": "cheery jingle that goes flat; slam shape on top",
+   "style": "a party popper and the confetti settling; slam shape on top",
    "seed": 518538585,
    "sample_rate": 22050,
-   "sha256": "88f9894290bdeef98d27f931362b3a434956273942d9f4a076332b03504a905e"
+   "sha256": "29ea7f4cc1eb841d280dde70ff3fbd7795290b462ede07a692be7806d4fe106e"
   },
   "boss_purpose-tell-summon.ogg": {
    "kind": "move",
    "enemy": "boss_purpose",
    "boss": true,
-   "style": "cheery jingle that goes flat; summon shape on top",
+   "style": "a party popper and the confetti settling; summon shape on top",
    "seed": 1130311273,
    "sample_rate": 22050,
-   "sha256": "396152a433b85854de17ea7c55a38cf44a434e379591484b62e4a95bcdeeee29"
+   "sha256": "97ddfd6ab1b69048c97a9d786f702c957bba7af042b2b52f66d03b53fea7675f"
   },
   "boss_purpose-tell.ogg": {
    "kind": "tell",
    "enemy": "boss_purpose",
    "boss": true,
-   "style": "cheery jingle that goes flat",
+   "style": "a party popper and the confetti settling",
    "seed": 1296485334,
    "sample_rate": 22050,
-   "sha256": "003c23e02dd762c4d6f372596e8bad44f6c3f316596cc78871adbb56acc2cf0a"
+   "sha256": "80bbe0d0326987282f764f987e5d9bf925ffab2b490b8666680c39a413709791"
   },
   "de_accountmanager-death.ogg": {
    "kind": "death",
    "enemy": "de_accountmanager",
    "boss": false,
-   "style": "whoosh and a click",
+   "style": "a sleeve's whoosh and a pen set down",
    "seed": 3418312756,
    "sample_rate": 22050,
-   "sha256": "bf1853186105e2bd968c195385bc12de4ad3b265299b370a49f8c3158eaac730"
+   "sha256": "fd0cac21fccc712b869b8a5ff605827b290810c1b8b0ce786ffae68ea1260c32"
   },
   "de_accountmanager-hit.ogg": {
    "kind": "hit",
    "enemy": "de_accountmanager",
    "boss": false,
-   "style": "whoosh and a click",
+   "style": "a sleeve's whoosh and a pen set down",
    "seed": 4122422645,
    "sample_rate": 22050,
-   "sha256": "12f4aefeb64c97d5e37e51d0d691d08a2cdd74e9da7a93e527b888763bf1ddf4"
+   "sha256": "8a026a931100120c055188ff23fab58928e62fa77255b0e9c17d5e9ce90dfbfe"
   },
   "de_accountmanager-tell-dash.ogg": {
    "kind": "move",
    "enemy": "de_accountmanager",
    "boss": false,
-   "style": "whoosh and a click; dash shape on top",
+   "style": "a sleeve's whoosh and a pen set down; dash shape on top",
    "seed": 1441874295,
    "sample_rate": 22050,
-   "sha256": "130879d3e14853e0959b2297ba5c2bb9c3c7e4829b5d051b327fce29029bd5ae"
+   "sha256": "a9cbc6fad4ee6ef090f5a5100769cb263117136766841fb5e9125051f947d9c0"
   },
   "de_accountmanager-tell-shot.ogg": {
    "kind": "move",
    "enemy": "de_accountmanager",
    "boss": false,
-   "style": "whoosh and a click; shot shape on top",
+   "style": "a sleeve's whoosh and a pen set down; shot shape on top",
    "seed": 1704465612,
    "sample_rate": 22050,
-   "sha256": "88837133bb7944a3db4cd82d8673bcadb79dff40a0281a4db94c55a2e13efa01"
+   "sha256": "40bd9f241b946df43506fb337cf8c09c79a2d62d1bf0cda4134d95f0f3cb829e"
   },
   "de_accountmanager-tell.ogg": {
    "kind": "tell",
    "enemy": "de_accountmanager",
    "boss": false,
-   "style": "whoosh and a click",
+   "style": "a sleeve's whoosh and a pen set down",
    "seed": 659716474,
    "sample_rate": 22050,
-   "sha256": "44fa2ee4fb1990ed26d650cbba0e3b214609c874139e7209f29052f25d84c845"
+   "sha256": "56ba519a7baae1a0651d4fd599c1de946b7d0e9bab05f9c7ccb0e651c2039a71"
   },
   "de_ambassadeur-death.ogg": {
    "kind": "death",
    "enemy": "de_ambassadeur",
    "boss": false,
-   "style": "megaphone squawk with feedback",
+   "style": "two thumps on a megaphone's mic and its fuzz",
    "seed": 1745999515,
    "sample_rate": 22050,
-   "sha256": "0fa06645974c160f23b408c7f85960a38f20fcf1b0cbe2ab35eb09738ef9d567"
+   "sha256": "4f91e703584bef65320dc28d07520bc431f56627819e7ff6056f6af5edc27720"
   },
   "de_ambassadeur-hit.ogg": {
    "kind": "hit",
    "enemy": "de_ambassadeur",
    "boss": false,
-   "style": "megaphone squawk with feedback",
+   "style": "two thumps on a megaphone's mic and its fuzz",
    "seed": 3297058604,
    "sample_rate": 22050,
-   "sha256": "1d2f108be95306085f0debc56791405f85ea40def3244d05aa458e36f08bef4a"
+   "sha256": "68b31353947639d6c27f9b20ff4b80766860d338c5a693139e4fddaeeeebb31f"
   },
   "de_ambassadeur-tell-dash.ogg": {
    "kind": "move",
    "enemy": "de_ambassadeur",
    "boss": false,
-   "style": "megaphone squawk with feedback; dash shape on top",
+   "style": "two thumps on a megaphone's mic and its fuzz; dash shape on top",
    "seed": 3659156515,
    "sample_rate": 22050,
-   "sha256": "8d8392affd9b2b63446693e11b8d8e8ce00aff559ee972fb6a8da579be8d5589"
+   "sha256": "a8d38949bcc37d535493ccff48c0d8c4d8db24ca2d0d13154558c3afd17ba454"
   },
   "de_ambassadeur-tell-slam.ogg": {
    "kind": "move",
    "enemy": "de_ambassadeur",
    "boss": false,
-   "style": "megaphone squawk with feedback; slam shape on top",
+   "style": "two thumps on a megaphone's mic and its fuzz; slam shape on top",
    "seed": 395457546,
    "sample_rate": 22050,
-   "sha256": "be890c46abc64af50c49fac3aebf1692345c7beefc417d1bc96ff0eff58c2364"
+   "sha256": "d0a299e1e61ac020c38bcbfd547b3ddf3f2b0e9e248dc1f1a4ddfcf47e5834c1"
   },
   "de_ambassadeur-tell.ogg": {
    "kind": "tell",
    "enemy": "de_ambassadeur",
    "boss": false,
-   "style": "megaphone squawk with feedback",
+   "style": "two thumps on a megaphone's mic and its fuzz",
    "seed": 903127576,
    "sample_rate": 22050,
-   "sha256": "246880ac3cef36a9d95fabb2e622405c2f4268b575ed538d8c9a16f6cee6559c"
+   "sha256": "76f38063f040047c78fb89f7968daa84fed02c086d24d87bd9c90599a97f0857"
   },
   "de_consultant-death.ogg": {
    "kind": "death",
    "enemy": "de_consultant",
    "boss": false,
-   "style": "cash register ka-ching",
+   "style": "briefcase latches and a folder slapped down",
    "seed": 2223209926,
    "sample_rate": 22050,
-   "sha256": "0628e72b160617c2948e5f97e9078435d9216114790b59da92d1c7bbc6726f3c"
+   "sha256": "01f6dfb451b0fee97f570563dc0375d41e7080de260afc731458575a63cfdae4"
   },
   "de_consultant-hit.ogg": {
    "kind": "hit",
    "enemy": "de_consultant",
    "boss": false,
-   "style": "cash register ka-ching",
+   "style": "briefcase latches and a folder slapped down",
    "seed": 1226611965,
    "sample_rate": 22050,
-   "sha256": "ea6f3186fbdbca0b623a71afe66525a790b955bae2bfaa590f18488c3c8523eb"
+   "sha256": "85f568464bd7478c4cbcdf6b43142c5a36d764c8603abf206ca373991a8ea9e6"
   },
   "de_consultant-tell-shot.ogg": {
    "kind": "move",
    "enemy": "de_consultant",
    "boss": false,
-   "style": "cash register ka-ching; shot shape on top",
+   "style": "briefcase latches and a folder slapped down; shot shape on top",
    "seed": 3975297709,
    "sample_rate": 22050,
-   "sha256": "10851c153b0c9bfb3f6ff886f14838d2aa75abfc572aabf3e78940564b168996"
+   "sha256": "7ebbc0a05f7ae34ce62b6ed52ae47edc03d127dab82a6d5c556b5dcb57d1c1e2"
   },
   "de_consultant-tell-slam.ogg": {
    "kind": "move",
    "enemy": "de_consultant",
    "boss": false,
-   "style": "cash register ka-ching; slam shape on top",
+   "style": "briefcase latches and a folder slapped down; slam shape on top",
    "seed": 286463807,
    "sample_rate": 22050,
-   "sha256": "47e84b32a05a4bed88a6af167569ae91ef1de150e7ed4347612de1516190e6bd"
+   "sha256": "e147472adba68c6e532b8ce7e6109f96e67eb84c36205b06cff4a6b4da7fc168"
   },
   "de_consultant-tell.ogg": {
    "kind": "tell",
    "enemy": "de_consultant",
    "boss": false,
-   "style": "cash register ka-ching",
+   "style": "briefcase latches and a folder slapped down",
    "seed": 3297630681,
    "sample_rate": 22050,
-   "sha256": "4bbcdffb6d801e9e776877141a48a9689f9ed35df8d4766f85e16b00837153be"
+   "sha256": "35a75711e9d15b5d62781f8e54598c36fc35c547e71a831b12b7eaa547a7517c"
   },
   "de_dagon-death.ogg": {
    "kind": "death",
    "enemy": "de_dagon",
    "boss": false,
-   "style": "a low conch horn and rising bubbles (v0.13)",
+   "style": "the water cooler, two deep gulps",
    "seed": 3083207208,
    "sample_rate": 22050,
-   "sha256": "4163eb2373307e3f22c1702285fe8f7963be47eb205499ceb49a1fd8ba965295"
+   "sha256": "eb0cb73bd573efd0e53baf0a81973d4fd46519a5f0f6f6e1fa25fc685f31e68c"
   },
   "de_dagon-hit.ogg": {
    "kind": "hit",
    "enemy": "de_dagon",
    "boss": false,
-   "style": "a low conch horn and rising bubbles (v0.13)",
+   "style": "the water cooler, two deep gulps",
    "seed": 1118406738,
    "sample_rate": 22050,
-   "sha256": "1dae692a2ae0c39aa3b8569cf54a51cbac8f71a1247f154cfb869a7f3c070695"
+   "sha256": "78a71e9f3347eb18f57529b7573673dcf5d66e75ef18e4100d4f3626db36260d"
   },
   "de_dagon-tell-shot.ogg": {
    "kind": "move",
    "enemy": "de_dagon",
    "boss": false,
-   "style": "a low conch horn and rising bubbles (v0.13); shot shape on top",
+   "style": "the water cooler, two deep gulps; shot shape on top",
    "seed": 3072457117,
    "sample_rate": 22050,
-   "sha256": "a7abc259051625ebc9cbe68bb8808b002746318311b70baae95e6bd80915d6d2"
+   "sha256": "0795a97685873aeb9a860894fc4b3456974fc1ac8adbe5196c8db32711c5183e"
   },
   "de_dagon-tell-slam.ogg": {
    "kind": "move",
    "enemy": "de_dagon",
    "boss": false,
-   "style": "a low conch horn and rising bubbles (v0.13); slam shape on top",
+   "style": "the water cooler, two deep gulps; slam shape on top",
    "seed": 1254151183,
    "sample_rate": 22050,
-   "sha256": "dd4125a4a4afd7a0102ca240967e87edb070e831b724d5b9797f46b0ac36c845"
+   "sha256": "bfa32ad19e9806a3e5c4e82488375a7a74abf13aa67ffa787131518a092a9b9e"
   },
   "de_dagon-tell.ogg": {
    "kind": "tell",
    "enemy": "de_dagon",
    "boss": false,
-   "style": "a low conch horn and rising bubbles (v0.13)",
+   "style": "the water cooler, two deep gulps",
    "seed": 2196755124,
    "sample_rate": 22050,
-   "sha256": "35c4b21658e3d7ea47f5dcd2355ee354e92b6936acfbeb63eed589cade8a0074"
+   "sha256": "cbf75a5ae93968bd3f57b76990028565dd5daa7f2f2dbda09789646a703c4aae"
   },
   "de_developer-death.ogg": {
    "kind": "death",
    "enemy": "de_developer",
    "boss": false,
-   "style": "laptop start chime",
+   "style": "a laptop fan, then the lid shut",
    "seed": 3547758227,
    "sample_rate": 22050,
-   "sha256": "9d49a6bbcd070444e5e05bb441d90fbe8bc2d36d979c420efa72fd581283a091"
+   "sha256": "ab0f03ad923173ad860ad138cf60b6ba07cfc9b02a09705055b76405388031e9"
   },
   "de_developer-hit.ogg": {
    "kind": "hit",
    "enemy": "de_developer",
    "boss": false,
-   "style": "laptop start chime",
+   "style": "a laptop fan, then the lid shut",
    "seed": 756762488,
    "sample_rate": 22050,
-   "sha256": "cb097b49666b7b054140831f7bf84b0accdef1f3caec903fd9e0d3c235598666"
+   "sha256": "11f8bea3cdce678c637fbcc4cf0d6503f05321fc2ccaf17aded41bf301077562"
   },
   "de_developer-tell-dash.ogg": {
    "kind": "move",
    "enemy": "de_developer",
    "boss": false,
-   "style": "laptop start chime; dash shape on top",
+   "style": "a laptop fan, then the lid shut; dash shape on top",
    "seed": 3200974704,
    "sample_rate": 22050,
-   "sha256": "ba695364e39878a0be06d7fb663b92ede0ddb6a4a226e412b660599557b3bc72"
+   "sha256": "4a7b2e11aefe4d795b1055805346e8cbd18d6854f528a8f9a31b56b31b4fecc4"
   },
   "de_developer-tell-shot.ogg": {
    "kind": "move",
    "enemy": "de_developer",
    "boss": false,
-   "style": "laptop start chime; shot shape on top",
+   "style": "a laptop fan, then the lid shut; shot shape on top",
    "seed": 2393090763,
    "sample_rate": 22050,
-   "sha256": "7d69df45645da084aea387f3fc9f55f399b0e141b4b3d16ed61756c0212d1153"
+   "sha256": "b27fa949cb05ed03a2fbe39c6e259d2737353b9f84ee927e182a501b402e96e4"
   },
   "de_developer-tell.ogg": {
    "kind": "tell",
    "enemy": "de_developer",
    "boss": false,
-   "style": "laptop start chime",
+   "style": "a laptop fan, then the lid shut",
    "seed": 1497082285,
    "sample_rate": 22050,
-   "sha256": "223fb6f4dfe40714044222d86ea9569ad343320090d698073b18cf1cd6473cac"
+   "sha256": "a886407bed571fbe9197da20a6e8f2180bc7da52e56b19d9354cc3622124fa19"
   },
   "de_engagementboer-death.ogg": {
    "kind": "death",
    "enemy": "de_engagementboer",
    "boss": false,
-   "style": "notification pop pop",
+   "style": "bubble wrap, pop pop",
    "seed": 3141776293,
    "sample_rate": 22050,
-   "sha256": "9f71f9b448633fdba2f4a397eef03af9ad3a1d985da68c2240980810fdcdcf81"
+   "sha256": "4fbd4133497973df6ac5f230c8d84279a2da007ed361b20d61316611e2680d35"
   },
   "de_engagementboer-hit.ogg": {
    "kind": "hit",
    "enemy": "de_engagementboer",
    "boss": false,
-   "style": "notification pop pop",
+   "style": "bubble wrap, pop pop",
    "seed": 3942753855,
    "sample_rate": 22050,
-   "sha256": "f9afe223abd4a9a09f9439ee5bb41ed4fe0f31d0aea340b640032ecb0edf0000"
+   "sha256": "7f7bbc7a81b250054de93e6911beb3685fda796312150dc8fadf6a31fb8ea573"
   },
   "de_engagementboer-tell-shot.ogg": {
    "kind": "move",
    "enemy": "de_engagementboer",
    "boss": false,
-   "style": "notification pop pop; shot shape on top",
+   "style": "bubble wrap, pop pop; shot shape on top",
    "seed": 600580985,
    "sample_rate": 22050,
-   "sha256": "eeb2ba632872bab4f4b12c579cf6b1581c9d229b87545a2416f62bb652f545fa"
+   "sha256": "74174b0a7bdc8ad3e32aae49b9295de5e36adf33fb1fb3588f1f26ff76695df6"
   },
   "de_engagementboer-tell-summon.ogg": {
    "kind": "move",
    "enemy": "de_engagementboer",
    "boss": false,
-   "style": "notification pop pop; summon shape on top",
+   "style": "bubble wrap, pop pop; summon shape on top",
    "seed": 1956821646,
    "sample_rate": 22050,
-   "sha256": "69c26cbe3d881dd39da421ebbf79fe1ce47a2a9b5483438f2c9d78397128840a"
+   "sha256": "76f4b7c9f572306e9bb90804dd037b3d159c14dc15cebdda2d2cf63d120d4fe7"
   },
   "de_engagementboer-tell.ogg": {
    "kind": "tell",
    "enemy": "de_engagementboer",
    "boss": false,
-   "style": "notification pop pop",
+   "style": "bubble wrap, pop pop",
    "seed": 2974115711,
    "sample_rate": 22050,
-   "sha256": "3c170439c1ba694ad8bc3ae8e3f260ea74ffc86dabde829d87e97d47f2e57859"
+   "sha256": "0a1b95c528666357bd62d825107580f9c9bfed24d67ef6687b9e3558608ddc62"
   },
   "de_influencer-death.ogg": {
    "kind": "death",
    "enemy": "de_influencer",
    "boss": false,
-   "style": "flash charge whine and camera shutter",
+   "style": "tap tap on a phone screen, a shutter clack",
    "seed": 845701013,
    "sample_rate": 22050,
-   "sha256": "b799df53f868b518365a57ba0805c4398d34d262a849e8e19c49a96d41ea99f5"
+   "sha256": "30a4ae5316017ae90c4294a043eb97685b072fc9a3714ae4c74e1d1162b7412c"
   },
   "de_influencer-hit.ogg": {
    "kind": "hit",
    "enemy": "de_influencer",
    "boss": false,
-   "style": "flash charge whine and camera shutter",
+   "style": "tap tap on a phone screen, a shutter clack",
    "seed": 1316968162,
    "sample_rate": 22050,
-   "sha256": "6a59955d98550a084aedff2c8f00c4c6c5d85974a553aeeee6c8cfb4aef6252b"
+   "sha256": "8840c720337c3e3894cfb4a0cdfba84deaf8f1f8707b54f7e73cd65614834a37"
   },
   "de_influencer-tell-rally.ogg": {
    "kind": "move",
    "enemy": "de_influencer",
    "boss": false,
-   "style": "flash charge whine and camera shutter; rally shape on top",
+   "style": "tap tap on a phone screen, a shutter clack; rally shape on top",
    "seed": 4056264593,
    "sample_rate": 22050,
-   "sha256": "5a4e395cd76694296d71edbd1c0bd6efbe084403440d4e2f278aff0a60f0d659"
+   "sha256": "c74f06f7ec77b32196493ea851edbeb40f900fcc19f31bcbdb40b9e4eca96280"
   },
   "de_influencer-tell-shot.ogg": {
    "kind": "move",
    "enemy": "de_influencer",
    "boss": false,
-   "style": "flash charge whine and camera shutter; shot shape on top",
+   "style": "tap tap on a phone screen, a shutter clack; shot shape on top",
    "seed": 2433430769,
    "sample_rate": 22050,
-   "sha256": "afc05b79cd737e6c9a177532b69a818786eb4012f9e7dfbc49165d8f1804ebe7"
+   "sha256": "c27d6a191d76987e1299bbcd486b1d99be4727833ba4adb5d3a8499634914735"
   },
   "de_influencer-tell.ogg": {
    "kind": "tell",
    "enemy": "de_influencer",
    "boss": false,
-   "style": "flash charge whine and camera shutter",
+   "style": "tap tap on a phone screen, a shutter clack",
    "seed": 1233303526,
    "sample_rate": 22050,
-   "sha256": "9b3614c10b3439fc84058d43cb019a535cf80d6c0007af4db8ab74e4188e5599"
+   "sha256": "cfdaa686a81809c2d77fa65bac76cf3b4b49f9a85e3ca053eaf50f27a3706e63"
   },
   "de_jurist-death.ogg": {
    "kind": "death",
    "enemy": "de_jurist",
    "boss": false,
-   "style": "three wooden gavel knocks",
+   "style": "three dull gavel knocks",
    "seed": 3604377205,
    "sample_rate": 22050,
-   "sha256": "5364d7f200567b35a7d9e6d032396c9f9624e2b8f5f191a62368af472b195333"
+   "sha256": "8b347a6d2a6c772907ecb894572f969fcf7871556a2a1b830fecf9f7a22742b9"
   },
   "de_jurist-hit.ogg": {
    "kind": "hit",
    "enemy": "de_jurist",
    "boss": false,
-   "style": "three wooden gavel knocks",
+   "style": "three dull gavel knocks",
    "seed": 1611462808,
    "sample_rate": 22050,
-   "sha256": "385e0a196602d4d6375a63550454fc337ebabdb76fb12efe706addeaeffe06aa"
+   "sha256": "095562a1f6f8023c914cdd1fa967ff6dc031861563300e9d5a0fafebd70b2d8d"
   },
   "de_jurist-tell-shot.ogg": {
    "kind": "move",
    "enemy": "de_jurist",
    "boss": false,
-   "style": "three wooden gavel knocks; shot shape on top",
+   "style": "three dull gavel knocks; shot shape on top",
    "seed": 3220987705,
    "sample_rate": 22050,
-   "sha256": "78817fc5ca33d313ec59be952c1a6ad19fa64bc4e671e9a5dc3af85450b4719a"
+   "sha256": "8fb787997b31b0d5e2fe6198d5e3ce348be68e76235b1620d98307d138a17ae1"
   },
   "de_jurist-tell-slam.ogg": {
    "kind": "move",
    "enemy": "de_jurist",
    "boss": false,
-   "style": "three wooden gavel knocks; slam shape on top",
+   "style": "three dull gavel knocks; slam shape on top",
    "seed": 1109226155,
    "sample_rate": 22050,
-   "sha256": "4bc6196a8c6cb6b516061a3131cd9bf3cb4fb6f802facc889735e440572cb6bd"
+   "sha256": "5496fd80ca6ef82dcf3d5421113762eee12cdd2646f26021988a4d3b39685ef5"
   },
   "de_jurist-tell.ogg": {
    "kind": "tell",
    "enemy": "de_jurist",
    "boss": false,
-   "style": "three wooden gavel knocks",
+   "style": "three dull gavel knocks",
    "seed": 4185676906,
    "sample_rate": 22050,
-   "sha256": "893445a72cf41ae32d94c18994e5a982232a88f085e3a519852cc54de4f5f94b"
+   "sha256": "871dbb36324b053ec0d98df4f40f1d75c69ec02ca8ef3e9443ce4cf55590aadf"
   },
   "de_klant-death.ogg": {
    "kind": "death",
    "enemy": "de_klant",
    "boss": false,
-   "style": "indignant buzzer, vowel-like formant blip",
+   "style": "two fists on the counter",
    "seed": 2917058506,
    "sample_rate": 22050,
-   "sha256": "7132ad876cb35460c702f32602ac78c2a87b360feccbb31da299100fc6418211"
+   "sha256": "7b6c004825fd343e66a1fb8a72d0cd228fbf2f21448546462fec45a2d1414a57"
   },
   "de_klant-hit.ogg": {
    "kind": "hit",
    "enemy": "de_klant",
    "boss": false,
-   "style": "indignant buzzer, vowel-like formant blip",
+   "style": "two fists on the counter",
    "seed": 2227780590,
    "sample_rate": 22050,
-   "sha256": "dc0b9f25fca421e3b8ab548bf7732cb4c6981b78f3f42e691f66fe3ec9fbee68"
+   "sha256": "e401a27459c42fe4f5127ca25599c881a1a49473b7eb3bcdc400ef4e91572893"
   },
   "de_klant-tell-dash.ogg": {
    "kind": "move",
    "enemy": "de_klant",
    "boss": false,
-   "style": "indignant buzzer, vowel-like formant blip; dash shape on top",
+   "style": "two fists on the counter; dash shape on top",
    "seed": 321064989,
    "sample_rate": 22050,
-   "sha256": "891736aeece442f3689cb291293aa6e864630406a90bbaca5ca228abb4ee1f42"
+   "sha256": "9ea2bc244454cdc3924adaa4e24b1bdd306b24811ed8e708575bb65ad3f5adc5"
   },
   "de_klant-tell-shot.ogg": {
    "kind": "move",
    "enemy": "de_klant",
    "boss": false,
-   "style": "indignant buzzer, vowel-like formant blip; shot shape on top",
+   "style": "two fists on the counter; shot shape on top",
    "seed": 592070054,
    "sample_rate": 22050,
-   "sha256": "d1a24497a2bfbc770e29b32dadf5a0757861f66e2ed4a8a3fda6cb2efd0b3521"
+   "sha256": "2aaeb5ebc5ad0c5b7140354fb5dd25b540521da982f08c7391930d11742561ee"
   },
   "de_klant-tell.ogg": {
    "kind": "tell",
    "enemy": "de_klant",
    "boss": false,
-   "style": "indignant buzzer, vowel-like formant blip",
+   "style": "two fists on the counter",
    "seed": 1090407840,
    "sample_rate": 22050,
-   "sha256": "cf969a39cd5087fb073c584a6f14e418c052c0734869304c2d1740b601ba4574"
+   "sha256": "5b2fb10970eda172457b092e15be376b3f76b447f2610e8059605020271b500d"
   },
   "de_loodgieter-death.ogg": {
    "kind": "death",
    "enemy": "de_loodgieter",
    "boss": false,
-   "style": "metal pipe clanks",
+   "style": "a wrench on a pipe, two dull thunks",
    "seed": 3756474541,
    "sample_rate": 22050,
-   "sha256": "f7a3a62b11b2d1eef7605f5a5cc9546e88c9264450a8b2e57bbb58df65beee8d"
+   "sha256": "a116ec13b293f3d3846eb99f273f2bf342dd733e06f4414666bcdb12f11655c5"
   },
   "de_loodgieter-hit.ogg": {
    "kind": "hit",
    "enemy": "de_loodgieter",
    "boss": false,
-   "style": "metal pipe clanks",
+   "style": "a wrench on a pipe, two dull thunks",
    "seed": 173811209,
    "sample_rate": 22050,
-   "sha256": "bb247e85b2272ab572acdcee44b8ca5f61c082bf6fda2268ea7ba0f8d7055bea"
+   "sha256": "f79daf39d580a7484683b27732f6f6903c0c15cbca2efbfdb58551d22581c74a"
   },
   "de_loodgieter-tell-shot.ogg": {
    "kind": "move",
    "enemy": "de_loodgieter",
    "boss": false,
-   "style": "metal pipe clanks; shot shape on top",
+   "style": "a wrench on a pipe, two dull thunks; shot shape on top",
    "seed": 3511556787,
    "sample_rate": 22050,
-   "sha256": "cd7c0efc795cfa1036ee8b40085ff3c7f46d96ad60702ab31de56265758b6647"
+   "sha256": "3939eb6c68c584237cee34db655111c64e22672e0c917a4588a03a6fe6c2c3db"
   },
   "de_loodgieter-tell-slam.ogg": {
    "kind": "move",
    "enemy": "de_loodgieter",
    "boss": false,
-   "style": "metal pipe clanks; slam shape on top",
+   "style": "a wrench on a pipe, two dull thunks; slam shape on top",
    "seed": 749680417,
    "sample_rate": 22050,
-   "sha256": "2b3ea13ee708efea65ca4440864a8946487ca68e999e44fbe7f0f36fdcd70b25"
+   "sha256": "b8f67abc9df9543365ad46d3cd9a105dd9927848575e17a6747f555b359d6055"
   },
   "de_loodgieter-tell.ogg": {
    "kind": "tell",
    "enemy": "de_loodgieter",
    "boss": false,
-   "style": "metal pipe clanks",
+   "style": "a wrench on a pipe, two dull thunks",
    "seed": 2115940198,
    "sample_rate": 22050,
-   "sha256": "147112c60ad5249acbe027ef7dc40c9265ad765dc91e5d281809e0c6e6c2e33d"
+   "sha256": "0c22922272ad40483c23c270397bb6166c0bf2a4aaac50a5d37c9bf49a06e50f"
   },
   "de_marketeer-death.ogg": {
    "kind": "death",
    "enemy": "de_marketeer",
    "boss": false,
-   "style": "short brass fanfare stab",
+   "style": "a flip-chart page swung over and slapped flat",
    "seed": 3614710987,
    "sample_rate": 22050,
-   "sha256": "5d7dbcd6dd4505185f4d8090f0e98ba3ed1bccef7b41e307fce570750d36512d"
+   "sha256": "667e69dd7c1e3130753b24743c90d45c7893a902d2918c4c2d6f93cdb9a0b3b3"
   },
   "de_marketeer-hit.ogg": {
    "kind": "hit",
    "enemy": "de_marketeer",
    "boss": false,
-   "style": "short brass fanfare stab",
+   "style": "a flip-chart page swung over and slapped flat",
    "seed": 3205242257,
    "sample_rate": 22050,
-   "sha256": "7739bf54698590eb5fa406b26dcc0a138206adb7e45aeb554d9f5e0cf2998a77"
+   "sha256": "3a0a2dac06eaac2fcba0975c6df03fa90790fcf78507a0dafd44a7cacc3ebcfb"
   },
   "de_marketeer-tell-rally.ogg": {
    "kind": "move",
    "enemy": "de_marketeer",
    "boss": false,
-   "style": "short brass fanfare stab; rally shape on top",
+   "style": "a flip-chart page swung over and slapped flat; rally shape on top",
    "seed": 3379721301,
    "sample_rate": 22050,
-   "sha256": "9b98b0fb2202ba326158a7f404f6c6a0c62f6df297832605ad805f93b6917e8b"
+   "sha256": "f64877830ebf6782a19029e4acb090035e3be42772467aa354675702f62add68"
   },
   "de_marketeer-tell-shot.ogg": {
    "kind": "move",
    "enemy": "de_marketeer",
    "boss": false,
-   "style": "short brass fanfare stab; shot shape on top",
+   "style": "a flip-chart page swung over and slapped flat; shot shape on top",
    "seed": 4262605907,
    "sample_rate": 22050,
-   "sha256": "e06a081f740dd4d3eb08d03168e0081c4141cb33105fdbca6b4ec158c3d45d0f"
+   "sha256": "18c0436457f66a0f3e4a4e69185a445908ac53f8442ec14661273fedead83dda"
   },
   "de_marketeer-tell.ogg": {
    "kind": "tell",
    "enemy": "de_marketeer",
    "boss": false,
-   "style": "short brass fanfare stab",
+   "style": "a flip-chart page swung over and slapped flat",
    "seed": 2155865131,
    "sample_rate": 22050,
-   "sha256": "78cca1ef48fd2ac7c1d2c474411e32a5167ae3a9986ad54abb3cc2e0c8244f78"
+   "sha256": "f062bcfee91a050f19649d921d611dbb0d017b63de08b57deb5baa68781c736a"
   },
   "de_melding-death.ogg": {
    "kind": "death",
    "enemy": "de_melding",
    "boss": false,
-   "style": "tiny triple notification blip",
+   "style": "a ticket printer's ticks and the stub torn",
    "seed": 2615594077,
    "sample_rate": 22050,
-   "sha256": "5532b1c0ed18d533fe21548b312574f2a5c19d46ad35866d9561eb50737c40e3"
+   "sha256": "87978771d8d2d38cfbbb2b72ac086583a0befcca37fb49adf8dad0504b8a7409"
   },
   "de_melding-hit.ogg": {
    "kind": "hit",
    "enemy": "de_melding",
    "boss": false,
-   "style": "tiny triple notification blip",
+   "style": "a ticket printer's ticks and the stub torn",
    "seed": 2877839822,
    "sample_rate": 22050,
-   "sha256": "94a290b4f96716c93efcfe4a3761ed294806f33122ef68ad298a5916044fd5f4"
+   "sha256": "d4aa31c15fd4eb3e7c71d9299e300f5bf885ba856c1d78ef3a928b44ff893517"
   },
   "de_melding-tell-dash.ogg": {
    "kind": "move",
    "enemy": "de_melding",
    "boss": false,
-   "style": "tiny triple notification blip; dash shape on top",
+   "style": "a ticket printer's ticks and the stub torn; dash shape on top",
    "seed": 3888385923,
    "sample_rate": 22050,
-   "sha256": "9ff8c6822758322951186b3c51ad1754ba11d7098080751420bc10c930770ca0"
+   "sha256": "2ef25273092fcb43194524a80647cf76f3416c03ac808059ad9e1e09cc640a25"
   },
   "de_melding-tell.ogg": {
    "kind": "tell",
    "enemy": "de_melding",
    "boss": false,
-   "style": "tiny triple notification blip",
+   "style": "a ticket printer's ticks and the stub torn",
    "seed": 2076126218,
    "sample_rate": 22050,
-   "sha256": "2fdb75583caa403c3e1975f7e0e7abc7ca715e79045b9fecb60f2dbbc2699822"
+   "sha256": "434b7224b1485dbf65afa085c3b3174ef8b89d52fc1c34d9144146c87f5ee01a"
   },
   "de_moderator-death.ogg": {
    "kind": "death",
    "enemy": "de_moderator",
    "boss": false,
-   "style": "heavy hammer thud and a low tone",
+   "style": "a heavy hammer on the desk over a rumble",
    "seed": 2366452300,
    "sample_rate": 22050,
-   "sha256": "3f26d8c963dd82628d0d333f86c0877c544c53757c4ca258b727b9fa2b45baae"
+   "sha256": "46ccf7a6e01c4be81c0d791f504f998ff2faf9e986b73744e9c34beb18c7cf7a"
   },
   "de_moderator-hit.ogg": {
    "kind": "hit",
    "enemy": "de_moderator",
    "boss": false,
-   "style": "heavy hammer thud and a low tone",
+   "style": "a heavy hammer on the desk over a rumble",
    "seed": 2457818207,
    "sample_rate": 22050,
-   "sha256": "1016c0f09301cb7ae42b9d84f0f9f6540f905c2308beef878253d11180b58e69"
+   "sha256": "2fae4518cc301838925e7477eb93d59655dfeb71c77317784a0d2860bbe7c3f0"
   },
   "de_moderator-tell-dash.ogg": {
    "kind": "move",
    "enemy": "de_moderator",
    "boss": false,
-   "style": "heavy hammer thud and a low tone; dash shape on top",
+   "style": "a heavy hammer on the desk over a rumble; dash shape on top",
    "seed": 4184211157,
    "sample_rate": 22050,
-   "sha256": "5fd689e87436310fc22d9f47fd85190ae7a5201a33b43110a44dc7b234118576"
+   "sha256": "73b1c07a445262323c24fd76840724b13e72aa50f3b777ccf84eb4affb1c654f"
   },
   "de_moderator-tell-shot.ogg": {
    "kind": "move",
    "enemy": "de_moderator",
    "boss": false,
-   "style": "heavy hammer thud and a low tone; shot shape on top",
+   "style": "a heavy hammer on the desk over a rumble; shot shape on top",
    "seed": 3373050734,
    "sample_rate": 22050,
-   "sha256": "08f3b4d30b29c141165e27bf077ce11446ac0b5779655bc51d1973d139a780a5"
+   "sha256": "629570de29281dad52d4d8ae9cca1156b88dc5f979a0c844bcc00f9b8104cb9a"
   },
   "de_moderator-tell.ogg": {
    "kind": "tell",
    "enemy": "de_moderator",
    "boss": false,
-   "style": "heavy hammer thud and a low tone",
+   "style": "a heavy hammer on the desk over a rumble",
    "seed": 4237195477,
    "sample_rate": 22050,
-   "sha256": "8f2b19103368c3b5a2fb2da1a1f6355c921409adffed3dea6e0af88173a99b79"
+   "sha256": "d2b0221c73479d1cc05f55296e27f22f1d5f3c6f3d9cd2ce3d1ca232ab521766"
   },
   "de_postbode-death.ogg": {
    "kind": "death",
    "enemy": "de_postbode",
    "boss": false,
-   "style": "bicycle-bell double ding",
+   "style": "the mail slot's flap clacks, a parcel lands",
    "seed": 3480771577,
    "sample_rate": 22050,
-   "sha256": "40059e9c77980e66de6310e64c08b633cb1ece8f75867f9f4f9a7ff5b90fa31a"
+   "sha256": "8dbd31a993c097945e52e4f593e37b0fb319d8582dd5acb309250f3b6bbc6c0c"
   },
   "de_postbode-hit.ogg": {
    "kind": "hit",
    "enemy": "de_postbode",
    "boss": false,
-   "style": "bicycle-bell double ding",
+   "style": "the mail slot's flap clacks, a parcel lands",
    "seed": 3020867876,
    "sample_rate": 22050,
-   "sha256": "1623d1b3ee272a84d176bb180d5d4703724c52f0591fca518a8e6f90c9eada83"
+   "sha256": "b190ee853e07495cc4d5e1053f3c2ea59320e56570a2c4e0f56419f17b3d6c2f"
   },
   "de_postbode-tell-dash.ogg": {
    "kind": "move",
    "enemy": "de_postbode",
    "boss": false,
-   "style": "bicycle-bell double ding; dash shape on top",
+   "style": "the mail slot's flap clacks, a parcel lands; dash shape on top",
    "seed": 1582636509,
    "sample_rate": 22050,
-   "sha256": "d0ae220669ba0095d8fb4a2422711830d4bbb765548821d06b5276e0865e9dd8"
+   "sha256": "4ca606d9fe707cb024403b10720d9eb26c7d18b3255105eb345999b8e2cfdeac"
   },
   "de_postbode-tell-shot.ogg": {
    "kind": "move",
    "enemy": "de_postbode",
    "boss": false,
-   "style": "bicycle-bell double ding; shot shape on top",
+   "style": "the mail slot's flap clacks, a parcel lands; shot shape on top",
    "seed": 1849444454,
    "sample_rate": 22050,
-   "sha256": "f8ff23635f8410a9b2e7d5a552492fe8885fbc8f63b24d03eeae5b832ea9a2bb"
+   "sha256": "cc48428eea790c99cdf8a02cbe65811ad5789457a8144b34674eae04ebd7686d"
   },
   "de_postbode-tell.ogg": {
    "kind": "tell",
    "enemy": "de_postbode",
    "boss": false,
-   "style": "bicycle-bell double ding",
+   "style": "the mail slot's flap clacks, a parcel lands",
    "seed": 998220284,
    "sample_rate": 22050,
-   "sha256": "e8ea1d1496870762372ad246da97102362cd9f700e071acc736f4cc888bdae2f"
+   "sha256": "4c3634899d47a2b1637b618d7b6349ea052db5bb440b55ac331a35ffb07acfca"
   },
   "de_printer-death.ogg": {
    "kind": "death",
    "enemy": "de_printer",
    "boss": false,
-   "style": "mechanical whirr and paper feed",
+   "style": "the printer whirrs up and feeds a sheet",
    "seed": 1127954456,
    "sample_rate": 22050,
-   "sha256": "de89301e9bd50c0bb9c4b532d4359b6395e14c7ef7ea122774a42b3fd92b68a8"
+   "sha256": "cc63d96d9f1a64ede1378ae934f5d464f134ff34766b346d0b4fc39f6496280a"
   },
   "de_printer-hit.ogg": {
    "kind": "hit",
    "enemy": "de_printer",
    "boss": false,
-   "style": "mechanical whirr and paper feed",
+   "style": "the printer whirrs up and feeds a sheet",
    "seed": 335611435,
    "sample_rate": 22050,
-   "sha256": "6fb0366099fc8ea3a4344b969fba683767898f08483610e317b8d25ae00d86ff"
+   "sha256": "ad27c7e6814ca73503c9427547182eb6e870189060edddfaf93de31d62145c2b"
   },
   "de_printer-tell-ring.ogg": {
    "kind": "move",
    "enemy": "de_printer",
    "boss": false,
-   "style": "mechanical whirr and paper feed; ring shape on top",
+   "style": "the printer whirrs up and feeds a sheet; ring shape on top",
    "seed": 1374664002,
    "sample_rate": 22050,
-   "sha256": "f82f7edabebd6bdd7e82cd370f75b799eee21f0fc2fcdbb76f797b71b8322005"
+   "sha256": "56ceff09185763e9138f4bc3ca69561078ca35a291967de256003cb4acd6cb86"
   },
   "de_printer-tell-shot.ogg": {
    "kind": "move",
    "enemy": "de_printer",
    "boss": false,
-   "style": "mechanical whirr and paper feed; shot shape on top",
+   "style": "the printer whirrs up and feeds a sheet; shot shape on top",
    "seed": 1966393487,
    "sample_rate": 22050,
-   "sha256": "07ff746cdeb9bad7e83b83457e92b2d713fe492cff32c1fe920696efc1622c7b"
+   "sha256": "0bb7e5b0b03c75c48435565c84daa5c4eaf890765a225ec1aafcbb18ecb1a0ec"
   },
   "de_printer-tell.ogg": {
    "kind": "tell",
    "enemy": "de_printer",
    "boss": false,
-   "style": "mechanical whirr and paper feed",
+   "style": "the printer whirrs up and feeds a sheet",
    "seed": 2875241378,
    "sample_rate": 22050,
-   "sha256": "4f7c1314596851344dc50ac267ea5f2657987428ff482450960e3dcad1e48085"
+   "sha256": "f56c33e6d5538087fb55bd01e98cdbbbd2a13e17609759676fe4ef702d786d10"
   },
   "de_programmeur-death.ogg": {
    "kind": "death",
    "enemy": "de_programmeur",
    "boss": false,
-   "style": "keyboard rattle and a return key",
+   "style": "soft typing and the return key",
    "seed": 1599993680,
    "sample_rate": 22050,
-   "sha256": "dd0122765d15eae91f1a48d4904a3ee1b7ca5b332b52fb56e827d85e162ee37b"
+   "sha256": "38dfc4d87d67eaf4678683827b5dffb39dd21e61b2841607c852e58873a13661"
   },
   "de_programmeur-hit.ogg": {
    "kind": "hit",
    "enemy": "de_programmeur",
    "boss": false,
-   "style": "keyboard rattle and a return key",
+   "style": "soft typing and the return key",
    "seed": 3129307301,
    "sample_rate": 22050,
-   "sha256": "06d7fe0205676915947f6d972ad76218fd58e9a8b89d24c1fbb8d89e1e0d6173"
+   "sha256": "beeeb0cc26813b30dfc3900296b4dbecfc4b01a4a78a45bd60617884fd299ce0"
   },
   "de_programmeur-tell-shot.ogg": {
    "kind": "move",
    "enemy": "de_programmeur",
    "boss": false,
-   "style": "keyboard rattle and a return key; shot shape on top",
+   "style": "soft typing and the return key; shot shape on top",
    "seed": 2529294670,
    "sample_rate": 22050,
-   "sha256": "904a4f2bff5d0aef5bcc0568765236b74616996c70da9d2a96b3cc8e593445d8"
+   "sha256": "0dddcecf3b7676adce223cae84a7c051dde257ec63e9fa0cecf4d7c45f81a81a"
   },
   "de_programmeur-tell-slam.ogg": {
    "kind": "move",
    "enemy": "de_programmeur",
    "boss": false,
-   "style": "keyboard rattle and a return key; slam shape on top",
+   "style": "soft typing and the return key; slam shape on top",
    "seed": 1797313756,
    "sample_rate": 22050,
-   "sha256": "402ba260566f19f4edc96837adec3cc2d404057726bcf879554c6ade3eac438f"
+   "sha256": "289cc518978df683342fe4ef43ea989edecba18f54a803dacbd5a3658741f446"
   },
   "de_programmeur-tell.ogg": {
    "kind": "tell",
    "enemy": "de_programmeur",
    "boss": false,
-   "style": "keyboard rattle and a return key",
+   "style": "soft typing and the return key",
    "seed": 2714671603,
    "sample_rate": 22050,
-   "sha256": "80962c94ac319bc7fefd358a74dc9c59fb7bb263c8990463e43cd222403bd153"
+   "sha256": "bcbcadb4a29ea59bef26d7aa9fbe9d8cfd7910cb6b4c990a78760e137ad0a6c6"
   },
   "de_projectmanager-death.ogg": {
    "kind": "death",
    "enemy": "de_projectmanager",
    "boss": false,
-   "style": "calendar-reminder two-tone ping",
+   "style": "two taps on the planning board, a binder snapped shut",
    "seed": 2025890321,
    "sample_rate": 22050,
-   "sha256": "94f2f6e9c7b5b27602a60b4b0b33876b5af11c520028d932157611cda29c1d62"
+   "sha256": "3578779a0145921bcb73cd5c815a61d9ccf4ba15379908efb689d688360a5fcd"
   },
   "de_projectmanager-hit.ogg": {
    "kind": "hit",
    "enemy": "de_projectmanager",
    "boss": false,
-   "style": "calendar-reminder two-tone ping",
+   "style": "two taps on the planning board, a binder snapped shut",
    "seed": 294298851,
    "sample_rate": 22050,
-   "sha256": "e5640f6c1271f59fac77ecce9823a34e8e9fe763014e652f04babf3e1bdf9058"
+   "sha256": "0c1c862da36bac406b876c4746be33852f55c9c3945b21bbd41d006b3aef94e6"
   },
   "de_projectmanager-tell-rally.ogg": {
    "kind": "move",
    "enemy": "de_projectmanager",
    "boss": false,
-   "style": "calendar-reminder two-tone ping; rally shape on top",
+   "style": "two taps on the planning board, a binder snapped shut; rally shape on top",
    "seed": 475192558,
    "sample_rate": 22050,
-   "sha256": "d07e5b002245327e164c0c962fe52cd625cacd514eab473fe9361cd53b1943b4"
+   "sha256": "66e185a1954f3cc91e5b287eb07dc4629662fa460d64f20df6e49b92bace33d0"
   },
   "de_projectmanager-tell-shot.ogg": {
    "kind": "move",
    "enemy": "de_projectmanager",
    "boss": false,
-   "style": "calendar-reminder two-tone ping; shot shape on top",
+   "style": "two taps on the planning board, a binder snapped shut; shot shape on top",
    "seed": 3204148081,
    "sample_rate": 22050,
-   "sha256": "f81a9800023d6b009c39a12688fde81eb59c36e87c591ef55bd7520eab535c53"
+   "sha256": "c80e5d4aef83b6c91e7373b54528522b79ecd9dc6e7ca4532cba3ee9d64bf7f5"
   },
   "de_projectmanager-tell.ogg": {
    "kind": "tell",
    "enemy": "de_projectmanager",
    "boss": false,
-   "style": "calendar-reminder two-tone ping",
+   "style": "two taps on the planning board, a binder snapped shut",
    "seed": 1054503554,
    "sample_rate": 22050,
-   "sha256": "1b148bff70fd772ee2bc6714f92cfd3fcb028440f3482bd88a9900388adc066f"
+   "sha256": "af00501083bf45090d8def4072a8513f42f2db9455bddd11dd588db33b1a4b24"
   },
   "de_recruiter-death.ogg": {
    "kind": "death",
    "enemy": "de_recruiter",
    "boss": false,
-   "style": "desk-phone ring bursts",
+   "style": "a phone buzzing on the desk, twice",
    "seed": 3775922065,
    "sample_rate": 22050,
-   "sha256": "007b2d2f00b372e83102b5ecfd6e0a88a70f81b0daa7d103c99f5ece6b42f95a"
+   "sha256": "a13fcd62b56b4b6f730a7b2be378733988aa4a42f226112abaf4244953db6ec3"
   },
   "de_recruiter-hit.ogg": {
    "kind": "hit",
    "enemy": "de_recruiter",
    "boss": false,
-   "style": "desk-phone ring bursts",
+   "style": "a phone buzzing on the desk, twice",
    "seed": 292099545,
    "sample_rate": 22050,
-   "sha256": "fe7870b01916ff9729e0bed56df79ba119fb2fc90ccdbdb40ee42e3fea3a9e58"
+   "sha256": "f50eb63ba09422b4e184e6b103fa3bbd47e6333d326637bb04c73a451758f228"
   },
   "de_recruiter-tell-dash.ogg": {
    "kind": "move",
    "enemy": "de_recruiter",
    "boss": false,
-   "style": "desk-phone ring bursts; dash shape on top",
+   "style": "a phone buzzing on the desk, twice; dash shape on top",
    "seed": 3256800627,
    "sample_rate": 22050,
-   "sha256": "671c53063dfc4c8e480ee22e90b51ea4aa5bcb6688a7a8b145cbbf3f9391243e"
+   "sha256": "0768a71a58993e54b42d39efced846311c41b504ad6f258d40e905fe5c7a82dc"
   },
   "de_recruiter-tell-summon.ogg": {
    "kind": "move",
    "enemy": "de_recruiter",
    "boss": false,
-   "style": "desk-phone ring bursts; summon shape on top",
+   "style": "a phone buzzing on the desk, twice; summon shape on top",
    "seed": 3332572830,
    "sample_rate": 22050,
-   "sha256": "12da30e848369dcb40c97139911fa2c3df8f813c2d5d1b7fa9301bb99905e4a4"
+   "sha256": "e646245e0d036d7fe532752040c37615faf52c4e5259a989c86f0c62c822a7dd"
   },
   "de_recruiter-tell.ogg": {
    "kind": "tell",
    "enemy": "de_recruiter",
    "boss": false,
-   "style": "desk-phone ring bursts",
+   "style": "a phone buzzing on the desk, twice",
    "seed": 4174792833,
    "sample_rate": 22050,
-   "sha256": "6e75db76dbbd01bb6bc8bf82850cecc43a0af5365957758cbdf7665cd5dbea57"
+   "sha256": "0e718b504e55458baeac7f2ecb078234b8086239226c7d2eafa1dff4eb98dd91"
   },
   "de_ringlamp-death.ogg": {
    "kind": "death",
    "enemy": "de_ringlamp",
    "boss": false,
-   "style": "electric hum building to a zap",
+   "style": "a fluorescent tube flickering on",
    "seed": 3622980914,
    "sample_rate": 22050,
-   "sha256": "e797ff8c9655487c1f44077be5e2dbe2a95f444a20f34654e077d3dd8dbd2098"
+   "sha256": "a61a1b6fde7e84ddcf7f5d8c1a20ca555774c6319a88694fc3c287087772b12e"
   },
   "de_ringlamp-hit.ogg": {
    "kind": "hit",
    "enemy": "de_ringlamp",
    "boss": false,
-   "style": "electric hum building to a zap",
+   "style": "a fluorescent tube flickering on",
    "seed": 1026017601,
    "sample_rate": 22050,
-   "sha256": "bd664fee82faf32a9887ad76a9628f4919af1897ced53eefc0d231eefbcffc1b"
+   "sha256": "8ec44b0040b0db57392542dac19b6f8573b4e5174be2f57c14ff72f8db40c1f0"
   },
   "de_ringlamp-tell-ring.ogg": {
    "kind": "move",
    "enemy": "de_ringlamp",
    "boss": false,
-   "style": "electric hum building to a zap; ring shape on top",
+   "style": "a fluorescent tube flickering on; ring shape on top",
    "seed": 553675769,
    "sample_rate": 22050,
-   "sha256": "dc507a305ff7d020e340b662f741d98a1c3b611d5b53fdc41ea75005be036100"
+   "sha256": "7e47ac06c0baafd0bd869ecf4e9e0dbefeb919138c8858e0e1c024ef8a754ec6"
   },
   "de_ringlamp-tell-shot.ogg": {
    "kind": "move",
    "enemy": "de_ringlamp",
    "boss": false,
-   "style": "electric hum building to a zap; shot shape on top",
+   "style": "a fluorescent tube flickering on; shot shape on top",
    "seed": 98244148,
    "sample_rate": 22050,
-   "sha256": "c0fe804d5d86cd96940c15ce381ee9979afaca9a88e9330941b0ff7f7afe0946"
+   "sha256": "62fdd0870d3f9f3df7dc5eb9db52eed5ed07ede033475424d17c888e064203e6"
   },
   "de_ringlamp-tell.ogg": {
    "kind": "tell",
    "enemy": "de_ringlamp",
    "boss": false,
-   "style": "electric hum building to a zap",
+   "style": "a fluorescent tube flickering on",
    "seed": 103685419,
    "sample_rate": 22050,
-   "sha256": "9bd1e031f4d67f8fcf94f4a4e00778cbeaba8cf9934f11ea2efafe9942dad7a2"
+   "sha256": "08c7aa88e2458db67a7c54db98a138a839673aaf3f67cbe47dfaf77e148d448c"
   },
   "de_scrum_master-death.ogg": {
    "kind": "death",
    "enemy": "de_scrum_master",
    "boss": false,
-   "style": "egg-timer ticks and a ding",
+   "style": "sticky notes slapped on the board, quicker and quicker",
    "seed": 3169038694,
    "sample_rate": 22050,
-   "sha256": "a1ab7a796313fbf7298675ab3f3b52c882c90ea3f8660fabe8fc81967e85227b"
+   "sha256": "81855ef8d0f8615e961d8583b96543c8a7c4763d2f18717663e65b42a44902af"
   },
   "de_scrum_master-hit.ogg": {
    "kind": "hit",
    "enemy": "de_scrum_master",
    "boss": false,
-   "style": "egg-timer ticks and a ding",
+   "style": "sticky notes slapped on the board, quicker and quicker",
    "seed": 4208800202,
    "sample_rate": 22050,
-   "sha256": "1b89ae17b3162adfbd2f841df7a55cbc8dffdd04892424945643ca74977fca96"
+   "sha256": "3d32d70766a48fe84c82116593e2f501d619073ad1d32ca9c8d7078739f663c7"
   },
   "de_scrum_master-tell-shot.ogg": {
    "kind": "move",
    "enemy": "de_scrum_master",
    "boss": false,
-   "style": "egg-timer ticks and a ding; shot shape on top",
+   "style": "sticky notes slapped on the board, quicker and quicker; shot shape on top",
    "seed": 1960026037,
    "sample_rate": 22050,
-   "sha256": "f8ff3a5c11dd11ee5bb56166baadd5195ab051a3586155a7c9d378e84ddd4842"
+   "sha256": "612da246f0bf8b4f4f97a1012d88c9a60fdcfa084a26d9f73712704f1e74722f"
   },
   "de_scrum_master-tell-slam.ogg": {
    "kind": "move",
    "enemy": "de_scrum_master",
    "boss": false,
-   "style": "egg-timer ticks and a ding; slam shape on top",
+   "style": "sticky notes slapped on the board, quicker and quicker; slam shape on top",
    "seed": 2301800999,
    "sample_rate": 22050,
-   "sha256": "19665878ece8e375b21c130ffb99bbb3ee35fa679520d80011d98310dcf52018"
+   "sha256": "2c2a06fd35745c78346303325e0cfc6bc5c671ee10b02b7905ba25658217189c"
   },
   "de_scrum_master-tell.ogg": {
    "kind": "tell",
    "enemy": "de_scrum_master",
    "boss": false,
-   "style": "egg-timer ticks and a ding",
+   "style": "sticky notes slapped on the board, quicker and quicker",
    "seed": 2089008507,
    "sample_rate": 22050,
-   "sha256": "83ee73270d223a3e0b09e9a219ccf570b0999e48a6c32ec4acbccc11ac76f679"
+   "sha256": "f1bd4b7620356fc25d97928e098d921f60c5d1dbbeb14cbefc0c12d96656d6da"
   },
   "de_stagiair-death.ogg": {
    "kind": "death",
    "enemy": "de_stagiair",
    "boss": false,
-   "style": "quick eager rising chirps",
+   "style": "an eager pen clicked three times",
    "seed": 1052647686,
    "sample_rate": 22050,
-   "sha256": "d989ff80084085fa1d10516e62bcf4142f1c78a1c124614880e2bf0c2375da54"
+   "sha256": "b4e155153df794fe41e27a8f9c1be31f9da4fd2a06c7bfd4b1014909a6952db7"
   },
   "de_stagiair-hit.ogg": {
    "kind": "hit",
    "enemy": "de_stagiair",
    "boss": false,
-   "style": "quick eager rising chirps",
+   "style": "an eager pen clicked three times",
    "seed": 2606385277,
    "sample_rate": 22050,
-   "sha256": "8b0feb1f34187de56842e5d2f80a9c3049bd3999c5d951228939ec5d14cb1401"
+   "sha256": "9a62a65c7d9175a76791d1146935975c7a54699d2dd9548f4355be74b2a2c563"
   },
   "de_stagiair-tell-dash.ogg": {
    "kind": "move",
    "enemy": "de_stagiair",
    "boss": false,
-   "style": "quick eager rising chirps; dash shape on top",
+   "style": "an eager pen clicked three times; dash shape on top",
    "seed": 2385265896,
    "sample_rate": 22050,
-   "sha256": "d68799bc54ab50e8f790e2f840267796e99efbb760ac587245bb02f7648a42ce"
+   "sha256": "902c028f804b23f92f7a420226c86d160ec95a8d8876d637bbf1a6145e2d7e95"
   },
   "de_stagiair-tell.ogg": {
    "kind": "tell",
    "enemy": "de_stagiair",
    "boss": false,
-   "style": "quick eager rising chirps",
+   "style": "an eager pen clicked three times",
    "seed": 703011885,
    "sample_rate": 22050,
-   "sha256": "d1043de54b0dfb2f35f285ed7444c16804aeae41c8bc34dfdca0aa9e2d432e17"
+   "sha256": "e739830233faee551131c2c682f54be2ecfc1fb705701b354f9d04a04534b60f"
   },
   "de_zwam-death.ogg": {
    "kind": "death",
@@ -1803,7 +1803,7 @@
    "style": "soft dry spore puffs",
    "seed": 2203567654,
    "sample_rate": 22050,
-   "sha256": "a75c20e7916bbeece05ba168556059306787916548d9ae2b42a8d4dafacd6e94"
+   "sha256": "2590964398177e82d16ec4151620e77f82393cdad2ca0873eefe779e4df94f2b"
   },
   "de_zwam-hit.ogg": {
    "kind": "hit",
@@ -1812,7 +1812,7 @@
    "style": "soft dry spore puffs",
    "seed": 1345425803,
    "sample_rate": 22050,
-   "sha256": "e16942a867c33546050288dfc19c2ff173990944ccf2a53fbfdca0f7c05c2e18"
+   "sha256": "4f59983233afb43de08566b664e366a7dd84db2f7a6787594c6c8f562e5bd1ef"
   },
   "de_zwam-tell-ring.ogg": {
    "kind": "move",
@@ -1821,7 +1821,7 @@
    "style": "soft dry spore puffs; ring shape on top",
    "seed": 2892857873,
    "sample_rate": 22050,
-   "sha256": "3d430a8c74b0521ae304a1e6200a41580f8b062a2748155bff94bb37abcdf899"
+   "sha256": "f6e32aebfbaee057042e8794a985e36584b710eca60e9537dde9118dce4c4b69"
   },
   "de_zwam-tell-summon.ogg": {
    "kind": "move",
@@ -1830,7 +1830,7 @@
    "style": "soft dry spore puffs; summon shape on top",
    "seed": 683132839,
    "sample_rate": 22050,
-   "sha256": "9891cedb82b33f3f59855b8e46a7361ee974e305cb4f39f4232111c933d93f61"
+   "sha256": "0a0ae157d9f77a5cb1dcb0edcabe409f2cd786cc8b100f78436bb5babbb992ed"
   },
   "de_zwam-tell.ogg": {
    "kind": "tell",
@@ -1839,268 +1839,268 @@
    "style": "soft dry spore puffs",
    "seed": 2113020125,
    "sample_rate": 22050,
-   "sha256": "a8c9d8da4182d0a8b3d2c3898cdc573c28e07a053ea9becd0c3ea3d01d8b2bbf"
+   "sha256": "2c7ac78d688a517efe96c4363c3ebd34da9037509a4def908e6dedb3b5bc65b3"
   },
   "great_deadline-death.ogg": {
    "kind": "death",
    "enemy": "great_deadline",
    "boss": true,
-   "style": "accelerating ticks",
+   "style": "the clock's ticks speeding up over a rumble",
    "seed": 2200903100,
    "sample_rate": 22050,
-   "sha256": "9558deee19f6e876c053173fdf72db4d5aab2a3c3e6df44a4e1a11d901b54ac8"
+   "sha256": "b0b9a669a7179fdbd7bdf28cbfb542d02a40d6d38cd44bdcb1132340c38715df"
   },
   "great_deadline-hit.ogg": {
    "kind": "hit",
    "enemy": "great_deadline",
    "boss": true,
-   "style": "accelerating ticks",
+   "style": "the clock's ticks speeding up over a rumble",
    "seed": 2355246019,
    "sample_rate": 22050,
-   "sha256": "69cd421618b3311568c13f66e7c6268be81463a913244318f59b888191891aa4"
+   "sha256": "875c0ad61b4d5bd1edbb357baa4ef9f0aded8d88c6d991d9a3068a34e1ce59ea"
   },
   "great_deadline-tell-bounce.ogg": {
    "kind": "move",
    "enemy": "great_deadline",
    "boss": true,
-   "style": "accelerating ticks; bounce shape on top",
+   "style": "the clock's ticks speeding up over a rumble; bounce shape on top",
    "seed": 2326936841,
    "sample_rate": 22050,
-   "sha256": "52b21c42fb9f341312721ce500c3f3921ec497152f070cca1df7997e241b9569"
+   "sha256": "7246402a5e5355084a12ed784682b944e49308a3a4dac9f2a7251ab3294a5172"
   },
   "great_deadline-tell-dash.ogg": {
    "kind": "move",
    "enemy": "great_deadline",
    "boss": true,
-   "style": "accelerating ticks; dash shape on top",
+   "style": "the clock's ticks speeding up over a rumble; dash shape on top",
    "seed": 202932872,
    "sample_rate": 22050,
-   "sha256": "46c570470f1dc23e355d2b6d607f133b52b473b13bf680467229e35bf112f521"
+   "sha256": "b2be85c2391c9c832b7fce63b6eb4831da226839916f1beb0e75c169cf9a7234"
   },
   "great_deadline-tell-phase.ogg": {
    "kind": "move",
    "enemy": "great_deadline",
    "boss": true,
-   "style": "accelerating ticks; phase shape on top",
+   "style": "the clock's ticks speeding up over a rumble; phase shape on top",
    "seed": 1380559750,
    "sample_rate": 22050,
-   "sha256": "da85638b69d799c6948f5e6ff32648b8c1210e619d78605d4309c4d911392d93"
+   "sha256": "03eb8f57ede6207c143833733fdff768ba69264a497f5d71c14ecfe1b919ed26"
   },
   "great_deadline-tell-ring.ogg": {
    "kind": "move",
    "enemy": "great_deadline",
    "boss": true,
-   "style": "accelerating ticks; ring shape on top",
+   "style": "the clock's ticks speeding up over a rumble; ring shape on top",
    "seed": 413838078,
    "sample_rate": 22050,
-   "sha256": "774c4dd3851afe9c8974cebf9ef7e0d1ee9bb92f3e9acf0a0ac2df65a538c6a5"
+   "sha256": "a9813614cc53f37c7d58caf1b2e645110d789f0ce51b4a2b875f852832771f17"
   },
   "great_deadline-tell-shot.ogg": {
    "kind": "move",
    "enemy": "great_deadline",
    "boss": true,
-   "style": "accelerating ticks; shot shape on top",
+   "style": "the clock's ticks speeding up over a rumble; shot shape on top",
    "seed": 1014093619,
    "sample_rate": 22050,
-   "sha256": "167309f2c79a25120c051252c2a2317a3229d5bc8ebc48a8eb5393a94671dcff"
+   "sha256": "dc30d7fdb81873c84d3db3e7971d1525edb8d29207b7e4508119f17375cc87ac"
   },
   "great_deadline-tell.ogg": {
    "kind": "tell",
    "enemy": "great_deadline",
    "boss": true,
-   "style": "accelerating ticks",
+   "style": "the clock's ticks speeding up over a rumble",
    "seed": 86620893,
    "sample_rate": 22050,
-   "sha256": "624a13434c674f9a2ee2a83fc261ae817e60dca67b5fe0d40eca67b2406437e7"
+   "sha256": "5f1e040a83493577925f21ad4d572d2e50a1b9b36d9660ac6553ed5acf18026b"
   },
   "great_deepsea-death.ogg": {
    "kind": "death",
    "enemy": "great_deepsea",
    "boss": true,
-   "style": "sonar ping with echo and rumble",
+   "style": "deep pipes swallowing over a rumble",
    "seed": 2501473940,
    "sample_rate": 22050,
-   "sha256": "031b2c0995e5be5432db8baea93ffd8194af0733cb2b0299d0b41a756954aa44"
+   "sha256": "0b9c4000a2b09f3131ac4aaa9aa07c8fe4f391c0224299563135d5384233c30e"
   },
   "great_deepsea-hit.ogg": {
    "kind": "hit",
    "enemy": "great_deepsea",
    "boss": true,
-   "style": "sonar ping with echo and rumble",
+   "style": "deep pipes swallowing over a rumble",
    "seed": 768669501,
    "sample_rate": 22050,
-   "sha256": "4e944c3dbaadc3443f669527f6cf94cbb4e2506558ef49736a268940e074a9ff"
+   "sha256": "18183d4559b3d5218f92733d2e6b5acef8ed3606fc33c17c5978d83c81c8b79e"
   },
   "great_deepsea-tell-dash.ogg": {
    "kind": "move",
    "enemy": "great_deepsea",
    "boss": true,
-   "style": "sonar ping with echo and rumble; dash shape on top",
+   "style": "deep pipes swallowing over a rumble; dash shape on top",
    "seed": 1356072380,
    "sample_rate": 22050,
-   "sha256": "7b66f88747c327f064765bff53145ed55917c944b5a7060f9d3425ce9352f419"
+   "sha256": "1bfffcc84094b7179514a6f62ff2e9b2173da3d8109776571e4e9c2130b1d9de"
   },
   "great_deepsea-tell-phase.ogg": {
    "kind": "move",
    "enemy": "great_deepsea",
    "boss": true,
-   "style": "sonar ping with echo and rumble; phase shape on top",
+   "style": "deep pipes swallowing over a rumble; phase shape on top",
    "seed": 1939968948,
    "sample_rate": 22050,
-   "sha256": "80a71d2be7ebd9f7997bc13b6c95cf6eaffa6e582b3fd96d56fab94bdfd63f16"
+   "sha256": "efc15cbe6192c2ab1e0ad7881da11e8c99deb3dee57e769e3ed190571d794117"
   },
   "great_deepsea-tell-ring.ogg": {
    "kind": "move",
    "enemy": "great_deepsea",
    "boss": true,
-   "style": "sonar ping with echo and rumble; ring shape on top",
+   "style": "deep pipes swallowing over a rumble; ring shape on top",
    "seed": 1147547082,
    "sample_rate": 22050,
-   "sha256": "edfa88a528f74266e4eb67df381ba986c50cfa54090f54619a6d1fb834a21944"
+   "sha256": "42805f7f38bb005f36d2c19ff20ea784e966edd018b58b37c7180cd36f6d1589"
   },
   "great_deepsea-tell-shot.ogg": {
    "kind": "move",
    "enemy": "great_deepsea",
    "boss": true,
-   "style": "sonar ping with echo and rumble; shot shape on top",
+   "style": "deep pipes swallowing over a rumble; shot shape on top",
    "seed": 1623019527,
    "sample_rate": 22050,
-   "sha256": "68bee9752cf8d0b10e3eac00fccbaa91e17be161cf39d78612dc962de3b75c97"
+   "sha256": "0c2281608546cabe43fb360b3d48084107e566c29210f83821c49fffd513eadb"
   },
   "great_deepsea-tell-summon.ogg": {
    "kind": "move",
    "enemy": "great_deepsea",
    "boss": true,
-   "style": "sonar ping with echo and rumble; summon shape on top",
+   "style": "deep pipes swallowing over a rumble; summon shape on top",
    "seed": 202542337,
    "sample_rate": 22050,
-   "sha256": "5e14953c94e8374b0b710c53c2725c82ea12bfdc77f75ef13cc803b05e0ff082"
+   "sha256": "348c3442dc130a8581110b5b8b0cd54f80aa883ca3d0a8f200bc0c3120c12082"
   },
   "great_deepsea-tell.ogg": {
    "kind": "tell",
    "enemy": "great_deepsea",
    "boss": true,
-   "style": "sonar ping with echo and rumble",
+   "style": "deep pipes swallowing over a rumble",
    "seed": 1603131138,
    "sample_rate": 22050,
-   "sha256": "cdba7192026508133297798deee878d903c07b71d7bfe072465cfb30faa265f1"
+   "sha256": "3e1f20e466cb0b3b110086562c690b2b0f87e4bc9a4c5d549c5368470bb6c671"
   },
   "great_meeting-death.ogg": {
    "kind": "death",
    "enemy": "great_meeting",
    "boss": true,
-   "style": "clock ticks over an endless drone",
+   "style": "the wall clock ticking over the ventilation",
    "seed": 473120133,
    "sample_rate": 22050,
-   "sha256": "39940685680a54d9c21bcd55fd09f874a41bc01d2d6439b777cf13fe31056401"
+   "sha256": "645dddaff21ca3a1ce3d0f64ba0b33ec6c7f4da9beaea7f6f81b4914b5bb069e"
   },
   "great_meeting-hit.ogg": {
    "kind": "hit",
    "enemy": "great_meeting",
    "boss": true,
-   "style": "clock ticks over an endless drone",
+   "style": "the wall clock ticking over the ventilation",
    "seed": 4110287265,
    "sample_rate": 22050,
-   "sha256": "15033294171c43f07b1dc4335c86a90d7e514d4a0b756e8b3918e57f017f1e90"
+   "sha256": "f6e96e4bd4da3daca5efaf9df2d3d0d3a865b552b924c0ee5946e34f19ba174f"
   },
   "great_meeting-tell-phase.ogg": {
    "kind": "move",
    "enemy": "great_meeting",
    "boss": true,
-   "style": "clock ticks over an endless drone; phase shape on top",
+   "style": "the wall clock ticking over the ventilation; phase shape on top",
    "seed": 3182367374,
    "sample_rate": 22050,
-   "sha256": "7c108d71a31d54d24b373b93828d5865763ccc0324814a6a5088e6a056e6ed9e"
+   "sha256": "4ffe69a2ded2ec6da96fb1751e7acd819d49f66b212ebff10d4b0f49e7b8fec6"
   },
   "great_meeting-tell-ring.ogg": {
    "kind": "move",
    "enemy": "great_meeting",
    "boss": true,
-   "style": "clock ticks over an endless drone; ring shape on top",
+   "style": "the wall clock ticking over the ventilation; ring shape on top",
    "seed": 721651901,
    "sample_rate": 22050,
-   "sha256": "074eb9b685a3092ce10707b2fa22967eae0cc8db91e7c96884ccd5cdbea71d81"
+   "sha256": "db589aff93673c80982ffd7c3e00047e17f87c8e7f8b357eeba81da0f747d3ec"
   },
   "great_meeting-tell-shot.ogg": {
    "kind": "move",
    "enemy": "great_meeting",
    "boss": true,
-   "style": "clock ticks over an endless drone; shot shape on top",
+   "style": "the wall clock ticking over the ventilation; shot shape on top",
    "seed": 265876848,
    "sample_rate": 22050,
-   "sha256": "319c53eb414105b58eccedf6bfcf21f9b38832d31fb4819d0c2eee559f8d26ca"
+   "sha256": "fe0c5245ddbf696a97742f58466958c7b5360666efb0635388a21372d728f5d0"
   },
   "great_meeting-tell-slam.ogg": {
    "kind": "move",
    "enemy": "great_meeting",
    "boss": true,
-   "style": "clock ticks over an endless drone; slam shape on top",
+   "style": "the wall clock ticking over the ventilation; slam shape on top",
    "seed": 4063877346,
    "sample_rate": 22050,
-   "sha256": "746bf61c2b6920b2da59f26c8ee4bcc5228c05ea68357950e19220a8884cc72a"
+   "sha256": "41ed7c0f959b9664b41b0d3ea6fa1655a6d96e2d6012c27310b59e42c91ed568"
   },
   "great_meeting-tell-summon.ogg": {
    "kind": "move",
    "enemy": "great_meeting",
    "boss": true,
-   "style": "clock ticks over an endless drone; summon shape on top",
+   "style": "the wall clock ticking over the ventilation; summon shape on top",
    "seed": 3402652210,
    "sample_rate": 22050,
-   "sha256": "aac2d296b17f55ccb941a1443bccebae4a3dc69e4c63ecbde43b9b1fcc291c78"
+   "sha256": "a59c29fe664f2d970cd52e20f0f5c4f1d8384e0e7986d6ab13a1c5fecb8dd214"
   },
   "great_meeting-tell.ogg": {
    "kind": "tell",
    "enemy": "great_meeting",
    "boss": true,
-   "style": "clock ticks over an endless drone",
+   "style": "the wall clock ticking over the ventilation",
    "seed": 2800559771,
    "sample_rate": 22050,
-   "sha256": "8262202fd558d557eda805556e2b2e81f49cc2f5df4681261685e92f401050ca"
+   "sha256": "548a90946061a8a8a8dbd07deb441eb2467f65625875f784ad73e8d89e1ce844"
   },
   "lash.ogg": {
    "kind": "lash",
    "enemy": null,
    "boss": false,
-   "style": "tentacle lash: a falling swish and a soft snap",
+   "style": "a rubbery swish and a dull slap where it lands",
    "seed": 1591408111,
    "sample_rate": 22050,
-   "sha256": "3e4cb03bc46bcf665304c9073484e3cc59ab79783fed46500d28760328992287"
+   "sha256": "5a3cdc7f9f014fb586ef2df1c2433260714893b8e47fe19bee1f2e407193f0c3"
   },
   "player-hurt.ogg": {
    "kind": "hurt",
    "enemy": null,
    "boss": false,
-   "style": "player hurt: short falling buzz",
+   "style": "a dull punch into a stack of paper: a thud and a slap",
    "seed": 3867535238,
    "sample_rate": 22050,
-   "sha256": "9501940883d148428f9a082b9f4f3ff81dd660ac9f3c8ec5a543f8267b48538d"
+   "sha256": "4324115c6328ab1c0d64cbcf56aa1bdeb3035ba00ef3935442137688fe421748"
   },
   "release.ogg": {
    "kind": "power",
    "enemy": null,
    "boss": false,
-   "style": "the release: a paper-knife drawn and a ring (v0.13)",
+   "style": "a paper knife drawn and stuck into the desk: a scrape and a knock",
    "seed": 2655453981,
    "sample_rate": 22050,
-   "sha256": "8461f547345daaf3664ef91bc8b560e3db56606222f4a9c5b2aa2853ae95c192"
+   "sha256": "b737c082fbf79f12eb7e83f25fc4afd52e2978fb01a1fc9f6a2c7e813bf693b3"
   },
   "senior.ogg": {
    "kind": "power",
    "enemy": null,
    "boss": false,
-   "style": "player hurt: short falling buzz",
+   "style": "static on the carpet, a swell of rumble and a big landing thud",
    "seed": 2906075414,
    "sample_rate": 22050,
-   "sha256": "78a78f7c7975bfafbb6f2c06b95e6e041974ff80fe849c3dbf4a33a3cf68737f"
+   "sha256": "5d7687d72080d5ec981ab06d6da88608ae7a6077cb155d052e514ae2ed951d9e"
   },
   "swing.ogg": {
    "kind": "lash",
    "enemy": null,
    "boss": false,
-   "style": "melee swing: a soft swish (v0.13)",
+   "style": "a soft swish (unchanged in kind, a little duller)",
    "seed": 3776362330,
    "sample_rate": 22050,
-   "sha256": "f96026dbe92f74891eda4f55a749995cb9c68be9a8efbfde9221982b55439147"
+   "sha256": "146bd5993ce40f3c18bba4f8e16e4f44f33cef0758275da8b514e83c00cd5e0d"
   }
  }
 }
