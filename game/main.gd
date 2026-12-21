@@ -41,6 +41,15 @@ const FEET := 18
 const PLAYER_FEET := 16
 ## Ticks per walk-cycle frame (8 before the tempo pass: faster feet for the faster walk).
 const WALK_TICKS := 6
+## v0.15r: an enemy that stands still stops walking and breathes (a 1-pixel rise every IDLE_BOB
+## ticks, phased per enemy); a hit squashes it and knocks it back a little for HIT_TICKS; a freed
+## colleague switches off like an old screen (a white flash, then it collapses to a line and a dot)
+## in FREED_SECONDS (a boss in FREED_BOSS).
+const IDLE_BOB := 26
+const HIT_TICKS := 9
+const FREED_SECONDS := 0.45
+const FREED_BOSS := 0.9
+const FREED_POOL := 24
 ## Control presets (docs/how-to/playtest.md, Mark's mail of 4 Dec 2026):
 ## "mouse" (default): WASD or the arrow keys move, the held left mouse button shoots towards the
 ##   pointer;
@@ -79,6 +88,18 @@ var _shots: ProjectileLayer
 var _trails: ProjectileLayer
 var _enemy_root: Node2D
 var _enemy_sprites: Array[Sprite2D] = []
+## v0.15r (Mark, 21 Dec 2026: "Death animations, hit animations etc. Dit brengt een game tot leven.
+## Niet lopen, bij stilstaan."): where each enemy slot stood last frame (it walks only when it
+## moved), and the freed colleagues' last moments: [sprite, seconds left, length, feet, rank].
+var _enemy_last := PackedVector2Array()
+var _freed_sprites: Array[Sprite2D] = []
+var _freed: Array = []
+## The player's downs in a row on the same seed (the CEO's memo from the second one).
+var _down_seed := ""
+## v0.15r: the player's own hit reaction (a squash for a few ticks when a hit lands).
+var _player_hits := -1
+var _player_hurt := 0
+var _down_count := 0
 var _enemy_textures: Array[Texture2D] = []
 var _enemy_frames: Array[int] = []
 ## Per enemy type: the glow of its possessed teal eyes (additive), or null when the theme has none.
@@ -287,6 +308,9 @@ func reload_tweaks() -> void:
 
 
 func _new_run(seed_code: String) -> void:
+	for f in _freed:
+		f[0].visible = false
+	_freed.clear()
 	# v0.15b: the touch SENIOR button never carries over from the last run (agy's review of #89).
 	if _touch != null:
 		_touch.power_ready = false
@@ -919,12 +943,19 @@ func _build_nodes() -> void:
 		s.material = _rim_mat
 		_enemy_root.add_child(s)
 		_enemy_sprites.append(s)
+		_enemy_last.append(Vector2.ZERO)
 		var g := Sprite2D.new()
 		g.centered = false
 		g.material = add
 		g.visible = false
 		s.add_child(g)
 		_glow_sprites.append(g)
+	for k in FREED_POOL:
+		var fs := Sprite2D.new()
+		fs.visible = false
+		fs.centered = false
+		_enemy_root.add_child(fs)
+		_freed_sprites.append(fs)
 	_fx = preload("res://game/fx_view.gd").new()
 	_fx.pal = pal
 	var status_colors: Array[Color] = []
@@ -1403,9 +1434,85 @@ func _after_step() -> void:
 			if sim.token_rate > 0.0 and not bill[0].is_empty():
 				_hud.say(bill[0], bill[1])
 		elif _dead_time <= CoreSim.DT:
-			_hud.toast(tr("UI_DOWN"))
+			_hud.toast(_down_line())
 			if sim.token_rate > 0.0:
 				_hud.say(tr("UI_FINAL_BILL") % _hud.money(sim.invoice), tr("UI_BILL_REACHED") % [sim.floor_index + 1, sim.level])
+
+
+## v0.15r (Mark, 21 Dec 2026: "The shiterating joke. I still need it somewhere." and "Printer death
+## scale issue"): the toast when the player goes down. Whoever took you down may have the last word
+## (theme text DOWN_BY_<family>, else DOWN_BY_<id>: the printers say "Scale issue", the CEO his
+## line); from the second down in a row on the same seed the CEO sends a memo (DOWN_AGAIN_).
+func _down_line() -> String:
+	_down_count = _down_count + 1 if _down_seed == _seed else 1
+	_down_seed = _seed
+	if sim.last_hit_by >= 0 and sim.last_hit_by < pack.enemy_defs().size():
+		var killer: Dictionary = pack.enemy_defs()[sim.last_hit_by]
+		for key in ["DOWN_BY_" + str(killer.get("family", "")).to_upper(), "DOWN_BY_" + str(killer.get("id", "")).to_upper()]:
+			if key != "DOWN_BY_" and pack.string_keys.has(key):
+				return tr(key)
+	if _down_count >= 2 and pack.count_keys("DOWN_AGAIN_") > 0:
+		return _line("DOWN_AGAIN_")
+	return tr("UI_DOWN")
+
+
+## v0.15r: a freed colleague's last moment on screen: its sprite at the spot, facing the player.
+func _free_anim(at: Vector2, t: int, rank: int) -> void:
+	if t < 0 or t >= _enemy_textures.size() or _enemy_textures[t] == null:
+		return
+	var fs: Sprite2D = null
+	for c in _freed_sprites:
+		if not c.visible:
+			fs = c
+			break
+	if fs == null:
+		return
+	fs.texture = _enemy_textures[t]
+	fs.hframes = _enemy_frames[t]
+	fs.frame = 0
+	fs.offset = Vector2(-fs.texture.get_width() / fs.hframes / 2.0, -fs.texture.get_height()).floor()
+	fs.flip_h = sim.player_pos.x < at.x
+	fs.visible = true
+	var life := FREED_BOSS if rank >= 2 else FREED_SECONDS
+	_freed.append([fs, life, life, GameView.to_screen(at) + Vector2(0, FEET), rank])
+
+
+## v0.15r: the freed colleagues switch off like an old screen: a white pop (0-20 %), then the
+## sprite collapses to a bright line at its middle (to 75 %) and the line to a dot; it jitters a
+## pixel while it goes (the AI's static). A boss takes twice as long. View only, no RNG.
+func _freed_step(dt: float) -> void:
+	var keep: Array = []
+	for f in _freed:
+		var fs: Sprite2D = f[0]
+		f[1] -= dt
+		if f[1] <= 0.0 or _enemy_root == null:
+			fs.visible = false
+			fs.scale = Vector2.ONE
+			continue
+		var p: float = 1.0 - float(f[1]) / float(f[2])
+		var h := float(fs.texture.get_height())
+		var sx := 1.0
+		var sy := 1.0
+		if p < 0.2:
+			var q: float = p / 0.2
+			sx = 1.0 + 0.18 * sin(q * PI)
+			sy = 1.0 - 0.12 * sin(q * PI)
+			fs.modulate = Color(2.4, 2.4, 2.4, 1.0)
+		elif p < 0.75:
+			var q: float = (p - 0.2) / 0.55
+			sx = 1.0 + 0.35 * q
+			sy = maxf(1.0 - q, 0.04)
+			fs.modulate = Color(1.6 + q, 1.6 + q, 2.0 + q, 1.0)
+		else:
+			var q: float = (p - 0.75) / 0.25
+			sx = maxf(1.35 * (1.0 - q), 0.06)
+			sy = 0.04
+			fs.modulate = Color(3.0, 3.0, 3.0, 1.0 - q * 0.6)
+		fs.scale = Vector2(sx, sy)
+		var jitter: float = float((int(float(f[1]) * 60.0) % 3) - 1) if p > 0.2 else 0.0
+		fs.position = (f[3] as Vector2) - Vector2(-jitter, h * 0.5 * (1.0 - sy))
+		keep.append(f)
+	_freed = keep
 
 
 ## The M1 item after every room (endless mode), and the I/Y debug key.
@@ -1506,6 +1613,7 @@ func _floor_events() -> void:
 			_hud.say(tr("NPC_KANTINE_NAME"), _kantine_line())
 	for ev in sim.ev_defeated:
 		var def: Dictionary = pack.enemy_defs()[ev[1]]
+		_free_anim(ev[0], int(ev[1]), int(ev[2]))
 		# v0.5 feel: a short shake for a freed champion or boss (never for ordinary ones).
 		if ev[2] >= 1:
 			_fx.shake = maxf(_fx.shake, 0.32 if ev[2] == 2 else 0.14)
@@ -2457,7 +2565,15 @@ func _render(stepped := true) -> void:
 			s.offset = Vector2(-s.texture.get_width() / s.hframes / 2.0, -s.texture.get_height()).floor()
 		# The feet stand FEET px below the body centre; the walk cycle runs on the tick, phased per enemy.
 		s.position = GameView.to_screen(en.pos[k]) + Vector2(0, FEET)
-		s.frame = (sim.tick / WALK_TICKS + en.id[k]) % s.hframes
+		# v0.15r: it walks only while it moves; standing, it holds the first frame and breathes.
+		var moved := en.pos[k].distance_squared_to(_enemy_last[k]) > 0.04
+		_enemy_last[k] = en.pos[k]
+		if moved or en.mv_state[k] != EnemyPool.MV_NONE:
+			s.frame = (sim.tick / WALK_TICKS + en.id[k]) % s.hframes
+		else:
+			s.frame = 0
+			if ((sim.tick + en.id[k] * 11) / IDLE_BOB) % 2 == 1:
+				s.position.y -= 1.0
 		s.flip_h = sim.player_pos.x < en.pos[k].x
 		s.modulate = Color(1.8, 1.8, 1.8) if sim.tick - en.hurt_tick[k] < 3 else _enemy_tint
 		# v0.12 (Mark, 15 Dec 2026: "we don't want red hints"): no red blink; the colleague acts
@@ -2478,6 +2594,13 @@ func _render(stepped := true) -> void:
 		s.position += pose["off"]
 		s.scale = pose["scale"]
 		s.rotation = pose["rot"]
+		# v0.15r: a hit squashes it and knocks it back from the player, less for a boss.
+		var since := sim.tick - en.hurt_tick[k]
+		if en.hurt_tick[k] >= 0 and since >= 0 and since < HIT_TICKS:
+			var u := 1.0 - float(since) / HIT_TICKS
+			var amp := 0.5 if en.rank[k] >= 1 else 1.0
+			s.scale *= Vector2(1.0 + 0.16 * u * amp, 1.0 - 0.14 * u * amp)
+			s.position.x += signf(en.pos[k].x - sim.player_pos.x) * roundf(2.0 * u * amp)
 		if int(pose["flip"]) >= 0:
 			s.flip_h = int(pose["flip"]) == 1
 		var g := _glow_sprites[k]
@@ -2550,6 +2673,8 @@ func _render(stepped := true) -> void:
 			if g.visible:
 				_hud.free_bubble(g.position + Vector2(0, g.offset.y - 2), tr("CONGREGATION_BUBBLE_%d" % sim.rng.visual.randi_range(0, n - 1)))
 	_drift.refresh(stepped)
+	if stepped:
+		_freed_step(CoreSim.DT)
 	_player.position = GameView.to_screen(sim.player_pos) + Vector2(0, PLAYER_FEET)
 	var moved := sim.player_pos - _player_last
 	_player_last = sim.player_pos
@@ -2573,6 +2698,14 @@ func _render(stepped := true) -> void:
 	_update_wear()
 	_update_senior_look()
 	_player.visible = sim.player_iframes <= 0.0 or int(sim.player_iframes * 20.0) % 2 == 0
+	# v0.15r: a hit lands: the character flinches (squashed, then back) for HIT_TICKS.
+	if stepped:
+		if _player_hits >= 0 and sim.hits_taken > _player_hits:
+			_player_hurt = HIT_TICKS
+		_player_hits = sim.hits_taken
+		_player_hurt = maxi(_player_hurt - 1, 0)
+	var flinch := float(_player_hurt) / HIT_TICKS
+	_player.scale = Vector2(1.0 + 0.14 * flinch, 1.0 - 0.16 * flinch)
 	if stepped:
 		_fx.ingest()
 		_fx.advance(CoreSim.DT)
