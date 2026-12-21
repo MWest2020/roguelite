@@ -90,6 +90,8 @@ var _eshot_orient: Array[String] = []
 ## v0.13 per enemy type, the layer index of each shot shape (theme.json enemyShotLooks).
 var _eshot_look: Array[PackedInt32Array] = []
 var _player: Sprite2D
+## v0.15i the worn tentacle that moves (game/tentacle_view.gd): rises at a colleague, whips out.
+var _tentacle: TentacleView = null
 ## Familiars (v0.3 start), drawn y-sorted with the characters; frames bob on the tick.
 var _familiar_sprites: Array[Sprite2D] = []
 ## v0.14 readable silhouettes: one rim-light material for every character sprite (game/silhouette.gdshader,
@@ -1018,6 +1020,11 @@ func _build_nodes() -> void:
 		_player.add_child(w)
 		_wear_sprites.append(w)
 	_align_wear()
+	# v0.15i (Mark, 19 Dec 2026: "Tentacles beweegt ook als er een enemy komt? (it lashed out)"):
+	# the tentacle drawn by code while it rises or whips, behind the body like its strip.
+	_tentacle = TentacleView.new()
+	_tentacle.setup(pack.meta.get("tentacle", {}))
+	_player.add_child(_tentacle)
 	# Light pools and vignette over the room, the player shots and the characters, under effects,
 	# enemy shots, the HUD and the hitbox.
 	_light = preload("res://game/light_view.gd").new()
@@ -2535,6 +2542,11 @@ func _render(stepped := true) -> void:
 		if absf(ax) > 0.1:
 			_player.flip_h = ax < 0.0
 	_player.frame = 0 if _player_walk == 0.0 else (int(_player_walk) / WALK_TICKS + 1) % _player.hframes
+	# v0.15i: the tentacle moves first, so its strip hides in the same frame the drawn one shows.
+	if stepped and _tentacle != null:
+		_tentacle.sim = sim
+		_tentacle.ingest()
+		_tentacle.advance(CoreSim.DT)
 	_update_wear()
 	_update_senior_look()
 	_player.visible = sim.player_iframes <= 0.0 or int(sim.player_iframes * 20.0) % 2 == 0
@@ -2604,8 +2616,18 @@ func _update_wear() -> void:
 	# v0.15f: a wearable that makes way for another (theme.json wear_lift: key -> [other, rows]):
 	# the halo rises over the third eye when both are worn.
 	var lifts: Dictionary = pack.meta.get("wear_lift", {})
+	# v0.15i: while the tentacle rises or whips, the drawn one stands in for its strip.
+	var tentacle_key := ""
+	if _tentacle != null:
+		tentacle_key = str(_tentacle.cfg.get("wear", ""))
+		_tentacle.sim = sim
+		_tentacle.worn = sim != null and worn.has(tentacle_key)
+		_tentacle.flip = _player.flip_h
+		_fx.tentacle_worn = _tentacle.worn
 	for w in _wear_sprites:
 		w.visible = worn.has(w.get_meta("wear"))
+		if w.visible and _tentacle != null and str(w.get_meta("wear")) == tentacle_key and _tentacle.active():
+			w.visible = false
 		var lift: Array = lifts.get(str(w.get_meta("wear")), [])
 		w.set_meta("lift", float(lift[1]) if w.visible and lift.size() == 2 and worn.has(str(lift[0])) else 0.0)
 		if w.visible:

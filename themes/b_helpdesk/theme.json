@@ -228,6 +228,16 @@
     "default": 0.3,
     "alpha": {"deep": 0.5, "cloud": 0.5, "conclave": 0.5, "board": 0.4, "roof": 0.4}
   },
+  "tentacle": {
+    "_doc": "v0.15i (Mark, 19 Dec 2026, on preview forms-2: 'Tentacles beweegt ook als er een enemy komt? (it lashed out)'): the worn tentacle moves (game/tentacle_view.gd). A colleague within `alert` world units: it rises off the floor and points at it; a lash or a strike of the Tentacle Arm (CoreSim ev_lash, every 0.9 s at a colleague in reach): it whips out from its root (`root`, pixels from the feet, facing right) to the colleague, at most `max_reach` pixels, and curls back. At rest the strip `wear` shows (art/mutations-v15/build.py tentacle(): `rest` is its curve). `feet`: the player's feet under its position (main.gd PLAYER_FEET). Colours: the strip's plum ramp, its suckers and eye.",
+    "wear": "m_tentacle",
+    "alert": 110,
+    "max_reach": 96,
+    "feet": 16,
+    "root": [5, 0],
+    "rest": [[16, 6], [28, 3], [36, 0], [31, -5]],
+    "colors": {"light": "#a47c96", "mid": "#745470", "dark": "#48324c", "ink": "#14121c", "bone": "#ece4d2", "sclera": "#e8dec4", "iris": "#802c34"}
+  },
   "wear_behind": ["m_full", "m_shadow", "m_tentacle", "m_wings", "m_crystals", "m_eyes", "m_gills", "m_halo", "m_eye3"],
   "wear_below": {"m_full": 8, "m_shadow": 8, "m_tentacle": 8, "m_wings": 8, "m_crystals": 8, "m_eyes": 8, "m_gills": 8, "m_halo": 8, "m_eye3": 8},
   "wear_lift": {"m_halo": ["m_eye3", 8]},
