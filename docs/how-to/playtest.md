@@ -274,8 +274,8 @@ The music starts with the first key press, click or tap, already on the first sc
 only lets a page make sound after one (a gamepad button does not count there; on Windows and Linux
 it does). Volume and on/off are in the options (**O** or **Esc**): **-** and **+** for the volume,
 **5** or **M** for on/off, or a click on the music line; during a run **M** switches it on or off
-at once. The choice is remembered on that computer or browser. A cleared room plays the music
-muffled; in the browser a little quieter instead (the browser plays without Godot's bus effects).
+at once. The choice is remembered on that computer or browser. The music keeps one level all
+the time (v0.15k): a cleared room does not muffle it, and two different loops cross over smoothly.
 
 Since v0.11 (Mark, 15 Dec 2026: "De muziek mag ook zachter") the music starts at 40 % (70 %
 before; a saved 70 % moves down once, any other saved choice stays), and the **sound effects**
