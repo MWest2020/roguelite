@@ -21,7 +21,8 @@ and with all eight the four characters looked alike. This pass:
       left hip:        the crystals, three angular shards
       right hip:       the eyes, three eyes on stalks
       floor, left:     the second shadow, lying flat with two eyes
-      floor, right:    the tentacle, lying on the floor and curling up at the tip
+      floor, right:    the tentacle, lying on the floor and curling up at the tip (until v0.15l;
+                       since v0.15m out of the upper back, over the right shoulder)
 
 * **A muted, organic palette** that fights none of the characters' colours (Mike's orange and gold,
   Jonathan's cyan, Hank's green, Vera's yellow and blue): dusky mauve skin and membrane, bone,
@@ -333,12 +334,24 @@ def crystals(k):
     return out.a
 
 
+# v0.15m (Mark, 21 Dec 2026, on polish-3: "Tentakel is super cool, misschien vanuit rug laten
+# groeien, ipv op de grond?"): the tentacle grows out of the upper back, behind the torso, rises
+# past the right shoulder beside the head and curls out at the top. game/tentacle_view.gd draws the
+# same curve (theme.json tentacle.root and .rest) when it rises at a colleague or lashes.
+TENTACLE_ROOT = (1, -22)
+TENTACLE_REST = [(12, -27), (14, -40), (15, -56), (22, -53)]
+
+
 def tentacle(k, look="open"):
-    """A plum tentacle out from behind the right foot, lying on the floor and curling up at the
-    tip, pale suckers on its underside, one eye near the root (blink, wide)."""
+    """A plum tentacle out of the upper back: hidden at its root behind the torso, it rises past
+    the right shoulder beside the head and curls out at the tip; pale suckers on its outer side,
+    one eye near the top (blink, wide). Its tip curls a pixel per frame."""
     lay = Layer(W, H)
     curl = [0, 1, 0, -1][k]
-    path = bezier((5, 0), (16, 6), (28, 3), 12) + bezier((28, 3), (36 + curl, 0), (31, -5 + curl), 8)[1:]
+    b = BOB[k]
+    (ax, ay), (bx, by), (cx, cy), (dx, dy) = TENTACLE_REST
+    path = bezier(TENTACLE_ROOT, (ax, ay), (bx, by), 12) + bezier((bx, by), (cx + curl, cy), (dx, dy + curl), 8)[1:]
+    path = [(x, y + b) for x, y in path]
     n = len(path)
     for i, (x, y) in enumerate(path):
         r = 3.2 * (1 - i / n) + 0.8
@@ -346,13 +359,14 @@ def tentacle(k, look="open"):
     mask = lay.a[..., 3] > 0
     shade_mask(lay, mask, PLUM)
     for i, (x, y) in enumerate(path):
-        if 2 <= i < n - 4 and i % 2 == 0:
+        if 3 <= i < n - 4 and i % 2 == 0:
             r = 3.2 * (1 - i / n) + 0.8
-            lay.put(X(x), Y(y + r - 0.6), BONE[0])
-            lay.put(X(x) + 1, Y(y + r - 0.6), BONE[1])
+            lay.put(X(x + r - 0.6), Y(y), BONE[0])
+            lay.put(X(x + r - 0.6), Y(y) + 1, BONE[1])
     lay.outline()
-    # its eye near the curl (Mark, v0.13: the tentacle blinks), away from the hip's eye stalks
-    lay.stamp(EYE_SMALL[look], X(27) - 2, Y(2) - 3, EYE_PAL)
+    # its eye near the top (Mark, v0.13: the tentacle blinks)
+    ex, ey = path[n - 7]
+    lay.stamp(EYE_SMALL[look], X(ex) - 2, Y(ey) - 2, EYE_PAL)
     return lay.a
 
 
@@ -408,6 +422,10 @@ MUTATIONS = {
 }
 WITH_EYES = ("m-eye3", "m-eyes", "m-tentacle", "m-shadow")
 LIFTED = {"m-halo", "m-eye3"}
+# v0.15m: the tentacle grows from the back over the right shoulder, so it crosses the right wing's
+# root and the right gills (it is drawn behind them, as in the game: ORDER and wear_behind). Every other
+# pair keeps to its own zone.
+SHOULDER = [{"m-tentacle", "m-wings"}, {"m-tentacle", "m-gills"}]
 LIFT = 8  # theme.json wear_lift: the halo rises this far when the third eye is worn too
 ORDER = ["m-full", "m-shadow", "m-tentacle", "m-wings", "m-crystals", "m-eyes", "m-gills", "m-halo", "m-eye3"]
 
@@ -447,6 +465,8 @@ def check(wear):
         for b_ in names[i + 1:]:
             both = (occ[a] & occ[b_]).sum()
             if {a, b_} == LIFTED:  # the game lifts the halo over the eye when both are worn
+                continue
+            if {a, b_} in SHOULDER:  # v0.15m: the tentacle rises over the shoulder, past these
                 continue
             if both > 6:
                 bad.append(f"{a} and {b_} overlap ({both} px)")

@@ -18,7 +18,7 @@ outputs:
   - wear/m-eye3.png: "a big lidded eye floating high over the head (+ -blink, -wide)"
   - wear/m-eyes.png: "three eyes on mauve stalks out of the right hip, looking about (+ -blink, -wide)"
   - wear/m-crystals.png: "three smoky-quartz crystals out of the left hip, a glint running up"
-  - wear/m-tentacle.png: "a plum tentacle lying on the floor to the right, curling up, suckers, one eye (+ -blink, -wide)"
+  - wear/m-tentacle.png: "a plum tentacle out of the upper back, rising past the right shoulder beside the head and curling out, suckers, one eye (+ -blink, -wide); v0.15m, 21 Dec 2026 (Mark on polish-3: 'misschien vanuit rug laten groeien, ipv op de grond?'); until v0.15l it lay on the floor to the right"
   - wear/m-shadow.png: "a second shadow lying on the floor to the left, two bone eyes (+ -blink, -wide)"
   - wear/m-full.png: "Onboarding complete: pale spores drifting up round the figure"
   - docs/images/v0.15/mutations.png: "the check sheet: per character the base, each mutation alone, all eight, tier 5 with all eight"
