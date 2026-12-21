@@ -604,8 +604,10 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 	_items_text = ""
 	for n in item_names:
 		var t := n if _items_text.is_empty() else _items_text + "  " + n
-		# v0.14: narrower while the Super Senior prompt stands at the end of the line.
-		if _small != null and _small.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x > (100 if sim.senior_ready() else 228):
+		# v0.14: narrower while the Super Senior prompt stands at the end of the line; v0.15n: and
+		# clear of the active item's charge bar (x 340) when one is carried (agy's review of #106).
+		var cap := 100 if sim.senior_ready() else (214 if sim.active_item != null else 228)
+		if _small != null and _small.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x > cap:
 			break
 		_items_text = t
 	if sim.floor_mode:

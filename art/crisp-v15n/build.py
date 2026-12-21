@@ -13,7 +13,8 @@ so the worn pieces, the Super Senior strips and the hitbox stay aligned. Per wal
      cut off by the reduction) goes, with its outline;
   3. a closed outline: every opaque pixel next to empty space is ink (the floor shadow excepted).
 
-Idempotent: run it again and nothing changes.
+One pass by design (agy's review of #106: a second pass would find a few new 3-of-4 majorities and
+flatten more; one pass keeps 2-pixel details).
 
     uv run --quiet --with numpy --with pillow python art/crisp-v15n/build.py [--dry-run]
 """
@@ -28,7 +29,6 @@ CHAR = REPO / "themes" / "b_helpdesk" / "characters"
 # The walk strips only: the Super Senior forms keep their designed sparks and glow edges (v0.15b/f).
 STRIPS = ["speler.png", "speler-snel.png", "speler-zwaar.png", "speler-vera.png"]
 INK = (20, 18, 28)
-SHADOW_ALPHA = 175
 
 
 def lum(c):
@@ -86,7 +86,7 @@ def islands(a):
     return comps
 
 
-def loose(a, frame_w):
+def loose(a):
     out = a.copy()
     n = 0
     for comp in islands(a):
@@ -118,7 +118,7 @@ def outline(a):
 def crisp(path: Path, dry: bool):
     a = np.array(Image.open(path).convert("RGBA"))
     a1, n1 = despeckle(a)
-    a2, n2 = loose(a1, a.shape[1] // 4)
+    a2, n2 = loose(a1)
     a3, n3 = outline(a2)
     if not dry and (n1 or n2 or n3):
         Image.fromarray(a3, "RGBA").save(path, optimize=True)

@@ -22,9 +22,11 @@ func test_the_outline_is_closed() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	for it in pack.items:
 		var t := pack.texture(str(it.visual.get("sprite", "")))
+		check(t != null, "%s: the icon loads" % it.id)
 		if t == null:
 			continue
 		var img := t.get_image()
+		check(not img.is_invisible(), "%s: the icon is not empty" % it.id)
 		var open := 0
 		for y in img.get_height():
 			for x in img.get_width():
