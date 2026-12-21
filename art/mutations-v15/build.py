@@ -338,8 +338,8 @@ def crystals(k):
 # groeien, ipv op de grond?"): the tentacle grows out of the upper back, behind the torso, rises
 # past the right shoulder beside the head and curls out at the top. game/tentacle_view.gd draws the
 # same curve (theme.json tentacle.root and .rest) when it rises at a colleague or lashes.
-TENTACLE_ROOT = (1, -22)
-TENTACLE_REST = [(12, -27), (14, -40), (15, -56), (22, -53)]
+TENTACLE_ROOT = (3, -19)
+TENTACLE_REST = [(14, -25), (19, -32), (19, -44), (26, -41)]
 
 
 def tentacle(k, look="open"):
