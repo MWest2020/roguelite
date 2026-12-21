@@ -347,7 +347,7 @@ def main():
         lx = 40 + j * 450
         d.rectangle((lx, ly + 8, lx + 26, ly + 34), fill=c)
         d.text((lx + 36, ly + 2), t, font=small, fill=DIM)
-    d.text((40, ly + 46), "Mark decides 8 points: docs/plans/v0.16.md section 8 (defaults there).", font=small, fill=DIM)
+    d.text((40, ly + 46), "Mark decides 9 points: docs/plans/v0.16.md section 8 (defaults there).", font=small, fill=DIM)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     sheet.convert("RGB").save(OUT, optimize=True)
     print("wrote", OUT, sheet.size)
