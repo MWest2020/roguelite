@@ -26,8 +26,10 @@ the alt track, and the beyond track becomes a set for floors 9-14).
   motif, stutter pattern and one detail of the place (the lift's chime, wind, a radio, a
   satellite and a beacon, whispers, a gong and far drums). The v0.10 space loops (`upper` ...
   `conclave`, style `sphere`) are retired like the office loops: code kept, files gone.
-- In the game (`game/music.gd`) a cleared room's muffle is a 2.5 dB dip (and on the desktop a
-  low-pass at 2.4 kHz) that glides in over 1.2 s; it was a jump of 7 dB on the web.
+- In the game (`game/music.gd`) a cleared room's muffle was a 2.5 dB dip (and on the desktop a
+  low-pass at 2.4 kHz) that glided in over 1.2 s; it was a jump of 7 dB on the web. Since v0.15k
+  (Mark, 21 Dec 2026: "Ik wil geen dempen na een lege kamer") there is none: one music level,
+  and two different loops cross at equal power over 0.4 s.
 
 ## What changed in v0.15e, and why
 
@@ -139,7 +141,7 @@ alt levels), `beyond` (beyond floor 8), `stinger`, and `office` for the retired 
 | `classic_helpdesk.ogg` ... `classic_cloud.ogg` | 1-8 | 80-104 | one per floor | classic | the classic set, see `docs/explanation/music-direction.md` (key, progression, voice and drums per floor) |
 | `alt_foundry.ogg` | alt levels (not wired) | 84 | D phrygian | alt | industrial: struck pipes, a press, relays, a stamping kick, a gated noise snare, distorted low guitars on the half-step, a beating drone, bowed metal, a tremolo string cluster, the motif bent on a distorted lead |
 | `beyond_upper.ogg` ... `beyond_conclave.ogg` | 9-14 (since v0.15g) | 72-76, no beat | one per floor | beyond | glitchy ambient horror: a beating drone and a breathing sub, bowed metal, a bending choir cluster, a heartbeat, crackle, the motif as a ghost out of tune; slices of the loop stutter, freeze and crush; one detail per floor (`BEYOND`). Floor 9's is the `beyond_static` of v0.15e (same seed) |
-| `stinger.ogg` | between loops | none | A | stinger | about 1.3 s, played between rooms whose loops differ: a low drum under the intercom motif; not a loop |
+| `stinger.ogg` | not played since v0.15k | none | A | stinger | about 1.3 s, played between rooms whose loops differ until v0.15j: a low drum under the intercom motif; not a loop. Kept for a rollback (theme.json `music.stinger`) |
 
 The loops must be imported with looping on (Godot import option `loop`). The stinger
 must not loop.

@@ -166,7 +166,7 @@ func test_music_picks_the_loop() -> void:
 	Engine.get_main_loop().root.add_child(m)
 	m.setup(pack)
 	eq(m.tracks.size(), 19, "nineteen loops load (v0.9: one per floor, boss, final, canteen, item room; v0.15e: and the alt track, ready to wire; v0.15g: the beyond set took floors 9-14)")
-	check(m.stinger != null, "the stinger loads")
+	check(not ("stinger" in m), "v0.15k: no stinger between loops (Mark, 21 Dec 2026: one music level)")
 	for t in m.tracks.values():
 		check((t as AudioStreamOggVorbis).loop, "a loop loops")
 	var s: CoreSim = load("res://tests/unit/test_floor.gd").floor_sim("MUSIC001")
