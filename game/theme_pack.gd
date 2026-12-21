@@ -273,7 +273,7 @@ func floor_config(base: Dictionary = {}) -> Dictionary:
 	if rel.is_empty():
 		return cfg
 	var data := _read_json(dir + rel)
-	for key in ["token_rate", "invoice_hp", "invoice_cap", "scale", "loop_from", "rooms_growth", "rooms_wobble", "rooms_max", "shapes", "room_shapes", "economy", "canteen", "review_from", "review_chance"]:
+	for key in ["token_rate", "invoice_hp", "invoice_cap", "scale", "loop_from", "rooms_growth", "rooms_wobble", "rooms_max", "shapes", "room_shapes", "economy", "canteen", "review_from", "review_chance", "desks"]:
 		if data.has(key):
 			cfg[key] = data[key]
 	# v0.3 computers: [weight, note kind, text count] for the Core; the sprite keys for the game.
