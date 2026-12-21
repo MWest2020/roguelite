@@ -29,5 +29,8 @@
       }
     }
   ],
-  "unlock": "default"
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-spaghetticode.png"
+  }
 }

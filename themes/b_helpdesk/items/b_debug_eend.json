@@ -21,5 +21,8 @@
     "seconds": 2.5,
     "sprite": "characters/duck.png"
   },
-  "unlock": "default"
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-debug-eend.png"
+  }
 }

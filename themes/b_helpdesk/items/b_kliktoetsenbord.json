@@ -21,5 +21,8 @@
       "mult": 0.88
     }
   },
-  "unlock": "default"
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-kliktoetsenbord.png"
+  }
 }

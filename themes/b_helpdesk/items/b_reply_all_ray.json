@@ -47,7 +47,8 @@
       "orient": "velocity",
       "trail": null
     },
-    "wear": "partyhat"
+    "wear": "partyhat",
+    "sprite": "props/icon-reply-all-ray.png"
   },
   "unlock": "achievement:reply_all"
 }

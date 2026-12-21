@@ -34,7 +34,8 @@
       ],
       "orient": "velocity",
       "trail": null
-    }
+    },
+    "sprite": "props/icon-tentakel-muis.png"
   },
   "unlock": "default"
 }

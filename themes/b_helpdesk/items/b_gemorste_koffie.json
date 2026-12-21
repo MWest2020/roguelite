@@ -25,6 +25,7 @@
   ],
   "unlock": "default",
   "visual": {
-    "wear": "stain"
+    "wear": "stain",
+    "sprite": "props/icon-gemorste-koffie.png"
   }
 }

@@ -27,6 +27,7 @@
   ],
   "unlock": "default",
   "visual": {
-    "wear": "partyhat"
+    "wear": "partyhat",
+    "sprite": "props/icon-reply-all.png"
   }
 }

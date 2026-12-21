@@ -22,6 +22,7 @@
   },
   "unlock": "achievement:exit_interview",
   "visual": {
-    "wear": "cape"
+    "wear": "cape",
+    "sprite": "props/icon-opgevoerde-nietmachine.png"
   }
 }

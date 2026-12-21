@@ -1,0 +1,10 @@
+# Provenance (AGENTS.md: every asset records its provenance).
+drawn_by: "code (art/items-v15n/build.py: our own pixel maps in icons.py, light, shadow and outline applied by the build), Claude, coding session, 2026-12-21"
+model: none
+reference_images: none in the repository; the style follows general qualities Mark named from a reference sheet (concepts only, AGENTS.md rule 2)
+concept: "Mark's mail of 21 Dec 2026 on polish-4: approach the item style of his reference (one object, bold outline, strong silhouette, one accent, readable small). Office objects only; no other game's icons, shapes or items."
+outputs:
+  - "themes/b_helpdesk/props/icon-*.png (80 icons, 16x16; 42 new, 38 redrawn) and icon-{schaduw,tentakel}-{blink,wide}.png"
+  - "docs/images/v0.15n/item-icons.png, item-icons-before-after.png"
+review: "agy (Gemini) visual critique, three passes: 6/10, 7.5/10, 8.2/10"
+approved_by: "nobody yet (Mark sees it in the preview items-1 and in playtest v0.15n)"

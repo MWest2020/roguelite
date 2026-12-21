@@ -14,5 +14,8 @@
     "rule:hosts",
     "meta:unlock"
   ],
-  "unlock": "achievement:it_was_dns"
+  "unlock": "achievement:it_was_dns",
+  "visual": {
+    "sprite": "props/icon-hosts-bestand.png"
+  }
 }
