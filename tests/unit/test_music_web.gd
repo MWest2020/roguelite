@@ -83,13 +83,35 @@ func test_music_plays_after_the_first_input() -> void:
 	eq(m.current, "boss", "the boss room switches the loop at once")
 	check(m._fading != null, "the old loop fades under the new one")
 	var worst := 0.0
-	while m._fading != null:
+	var steps := 0
+	while m._fading != null and steps < 120:
 		var p := db_to_linear(m._fading.volume_db) ** 2 + db_to_linear(m._a.volume_db) ** 2
 		worst = maxf(worst, absf(p - 1.0))
+		moved = maxf(moved, absf(AudioServer.get_bus_volume_db(b) - vol))
 		m.follow(s, 1.0 / 60.0)
+		steps += 1
+	check(steps >= 20 and steps <= 30, "the crossfade takes about 0.4 s (%d frames)" % steps)
 	check(worst < 0.02, "the two together keep one power through the crossfade (%.3f off)" % worst)
 	check(m._a.playing and m._a.volume_db == 0.0, "and the new loop plays at full level")
-	eq(AudioServer.get_bus_volume_db(b), vol, "the bus never moved")
-	check(not m.has_node("stinger") and not ("stinger" in m), "no stinger any more")
+	eq(moved, 0.0, "the bus never moved")
+	check(not ("stinger" in m), "no stinger any more")
+	# Back out halfway through the next crossfade (in and out of a room): the two swap and carry on
+	# from where they are, no jump in either direction.
+	var boss_room := s.room_id
+	for r in s.floor.rooms:
+		if r.kind == "start" or (r.kind == "normal" and r.id != boss_room):
+			s.enter_room(r.id, -1)
+			break
+	for i in 12:
+		m.follow(s, 1.0 / 60.0)
+	check(m._fading != null and m.current != "boss", "halfway into the floor loop")
+	var before := db_to_linear(m._fading.volume_db) ** 2 + db_to_linear(m._a.volume_db) ** 2
+	var boss_gain := db_to_linear(m._fading.volume_db)
+	s.enter_room(boss_room, -1)
+	m.follow(s, 0.0)
+	eq(m.current, "boss", "back to the boss loop")
+	check(absf(db_to_linear(m._a.volume_db) - boss_gain) < 0.05, "which goes on from its own gain (%.2f vs %.2f)" % [db_to_linear(m._a.volume_db), boss_gain])
+	var after := db_to_linear(m._fading.volume_db) ** 2 + db_to_linear(m._a.volume_db) ** 2
+	check(absf(after - before) < 0.05 and absf(after - 1.0) < 0.05, "one power across the turn (%.2f to %.2f)" % [before, after])
 	m.stop()
 	m.queue_free()

@@ -44,7 +44,8 @@ var muted := false
 var current := ""
 var _a: AudioStreamPlayer
 var _fading: AudioStreamPlayer = null
-var _fade_left := 0.0
+## v0.15k: how far the crossfade is, 0 (all old loop) to 1 (all new loop, done).
+var _u := 1.0
 var _bus := -1
 ## True once the first input started the music (before the run itself starts).
 var live := false
@@ -138,14 +139,14 @@ func follow(sim: CoreSim, dt: float) -> void:
 	var want := track_for(sim)
 	if want != current and tracks.has(want):
 		_switch(want)
-	elif _fading == null and not _a.playing and tracks.has(want):
+	elif not _a.playing and tracks.has(want):
 		# The loop stopped on its own (a loop flag lost, the browser dropped the sample): back in.
 		current = ""
 		_switch(want)
 	if _fading != null:
-		_fade_left -= dt
-		_crossfade(clampf(1.0 - _fade_left / CROSSFADE, 0.0, 1.0))
-		if _fade_left <= 0.0:
+		_u = minf(_u + dt / CROSSFADE, 1.0)
+		_crossfade(_u)
+		if _u >= 1.0:
 			_drop_fading()
 			_a.volume_db = 0.0
 
@@ -160,23 +161,47 @@ func _crossfade(u: float) -> void:
 
 func _switch(want: String) -> void:
 	if current.is_empty() or not _a.playing:
-		# The first loop of the session (or nothing playing): straight in.
+		# The first loop of the session (or nothing playing): straight in, at full level.
+		_drop_fading()
+		_u = 1.0
 		current = want
 		_a.stream = tracks[want]
 		_a.volume_db = 0.0
 		_a.play()
 		return
-	# A switch while one is still crossing: the half-faded old loop stops, the current one fades.
-	_drop_fading()
-	_fading = _a
-	_fade_left = CROSSFADE
+	if _fading != null and _fading.stream == tracks[want]:
+		# Back to the loop that is still fading out (in and out of a room): the two swap roles and
+		# carry on from the gains they have now (agy's review of #101).
+		var t := _a
+		_a = _fading
+		_fading = t
+		_u = 1.0 - _u
+		current = want
+		_crossfade(_u)
+		return
+	var u := 0.0
+	if _fading != null:
+		# A third loop while two still cross: the quieter one goes; the louder one fades on from
+		# its own gain and the new one starts where the sum stays one power.
+		if _u < 0.5:
+			_a.stop()
+			_a.queue_free()
+			u = _u
+		else:
+			_drop_fading()
+			_fading = _a
+			u = 1.0 - _u
+	else:
+		_fading = _a
+	_u = u
 	current = want
 	_a = AudioStreamPlayer.new()
 	_a.bus = BUS
 	add_child(_a)
 	_a.stream = tracks[want]
+	# Its gain first, then play (agy's review: a fresh player starts at 0 dB).
+	_crossfade(_u)
 	_a.play()
-	_crossfade(0.0)
 
 
 func _drop_fading() -> void:
@@ -188,7 +213,9 @@ func _drop_fading() -> void:
 
 func stop() -> void:
 	_drop_fading()
+	_u = 1.0
 	if _a != null:
 		_a.stop()
+		_a.volume_db = 0.0
 	current = ""
 	live = false
