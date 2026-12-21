@@ -48,6 +48,30 @@ low round "pff", nothing above about 1.5 kHz. `--check` (and CI) fails when a sh
 (above ~1.8 kHz, loudest 3 ms) is more than 4 dB over its plain tell's and above -30 dBFS. Only the
 32 shot tells changed; every other file is byte-identical.
 
+**v0.15h, less "pingerig"** (Mark, 19 Dec 2026: "De sfx moet niet zo pingerig worden, werkt op de
+zenuwen"): a bot run with `--audio` (90 s each on floors 1, 4 and 10) counted which sounds start
+most often: the hits (up to 48 of one type), the player's hurt (46), the shield block (40), the
+aimed shot's tells (34) and the frees. Those, plus the tentacle's lash, are the **frequent** sounds
+(`frequent_key()`), and they lost their edge:
+
+- a hit has no bright noise tick on its front any more (a soft low thump instead), a 6 ms attack
+  instead of 1 ms, and its pitch folded down by octaves under 520 Hz (`HIT_MAX_HZ`): a knock, not
+  a ping;
+- every frequent sound goes through a second, stronger low-pass per kind (`FREQUENT_SOFTEN_HZ`,
+  1.7-2.2 kHz), repeated (at most three times) for a voice that is bright by nature (the flash
+  whine, the till's ring) until it sits under the check's limit;
+- the free's static is band-limited (600-2400 Hz), the block's clank an octave lower and shorter
+  under a fuller thud, the hurt's buzz darker, the lash's snap lower;
+- levels: hits -31 (was -28), frees -22.5 (-21), blocks -26 (-23), the hurt -19 (-18), the lash
+  -22 (-20) dBFS short-term. The plain tells and the powers keep v0.13's sound.
+
+`--check` (and CI) now fails when a frequent sound has a harsh high edge: its loudest 3 ms above
+~3 kHz less than 14 dB under its own level (`HARSH_MAX_DB`), or more than 6 % of its energy above
+2.5 kHz (`HIGH_SHARE_MAX_PCT`). v0.15c's hits reached -3.5 dB
+and 99.8 %. In the game (`game/sfx.gd`) a repeated sound starts at a slightly different pitch each
+time (at most 4 % up or down, a fixed sequence), hits, blocks and the hurt wait longer before they
+repeat, and the gaps count in game time, so a preview clip sounds like the game.
+
 ## Render
 
 From the repository root:

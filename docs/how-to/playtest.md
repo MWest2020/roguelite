@@ -93,6 +93,15 @@ Mark's answers of 19 Dec 2026 on the previews forms-2 and music-2 (issue #93).
 - **v0.15g, the music holds its volume:** every loop is equally loud now (floor, boss, item room,
   canteen), without long swells inside a loop, and a cleared room only dips the music a little,
   gliding. Floors 9-14 each play their own beyond-floor-8 loop (glitchy ambient horror).
+- **v0.15h, softer sound effects:** the sounds a fight repeats most (a shot landing, your hurt,
+  a shield block, a colleague taking aim, a colleague freed) are rounder and lower, a little quieter,
+  and a repeat is never at exactly the same pitch.
+- **v0.15i, the tentacle moves:** pick up the Tentacle Arm and let a colleague come close: the
+  tentacle rises off the floor and points at it, and on every strike it whips out to the colleague
+  and curls back.
+- **v0.15j, a word now and then:** every so often (every half minute or so) a colleague says one
+  or two words of its type in a small bubble. And a new run shows its first certificates as one
+  toast, about ten seconds in, instead of several.
 
 ## New in v0.15c (what to try)
 
