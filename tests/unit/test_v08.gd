@@ -165,7 +165,7 @@ func test_music_picks_the_loop() -> void:
 	var m := MusicPlayer.new()
 	Engine.get_main_loop().root.add_child(m)
 	m.setup(pack)
-	eq(m.tracks.size(), 20, "twenty loops load (v0.9: one per floor, boss, final, canteen, item room; v0.15e: and the alt and beyond-8 tracks, ready to wire)")
+	eq(m.tracks.size(), 19, "nineteen loops load (v0.9: one per floor, boss, final, canteen, item room; v0.15e: and the alt track, ready to wire; v0.15g: the beyond set took floors 9-14)")
 	check(m.stinger != null, "the stinger loads")
 	for t in m.tracks.values():
 		check((t as AudioStreamOggVorbis).loop, "a loop loops")

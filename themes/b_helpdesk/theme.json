@@ -17,6 +17,7 @@
   "music": {
     "_doc": "v0.8 (game/music.gd): original loops rendered by tools/music/render.py (no samples; provenance, BPM and style per file in audio/music/provenance.json). v0.9 (Mark, 14 Dec 2026, #68): every floor band has its own loop, office techno on floors 1-8, alien and spacey (style 'sphere') from floor 9; overtime floors play their band's loop. floors: band id -> track; rooms: room kind -> track (canteen: the canteen loop; treasure, the item room: the calm supply-room loop); boss: boss rooms; final: the boss room of a final band; stinger: between two loops. tests/unit/test_music_floors.gd checks the table.",
     "_doc_v15e": "v0.15e (Mark, 18 Dec 2026: 'Music maybe a tad slower? ... Classic floors: melodic, emotional, heavy percussion, gothic tones. Alt level (we will need them sooner or later): industrial, atmospheric, distorted, horror-inspired. Beyond floor 8: glitchy, experimental, ambient horror.'): every loop 9 % slower; floors 1-8 play the classic set (classic_<floor>, style 'classic', one loop per floor); the v0.10 office loops are retired (tools/music/render.py RETIRED renders one again on request). alt_foundry (style 'alt') and beyond_static (style 'beyond') are loaded but no band plays them yet: there are no alt levels, and floors 9-14 keep their own loops until Mark has heard beyond_static. docs/explanation/music-direction.md.",
+    "_doc_v15g": "v0.15g (Mark, 19 Dec 2026, on preview music-2: 'Muziek beter, maar het volume wisselt soms'; M1-M4 at their defaults): every loop has one loudness (-18 LUFS, tools/music/render.py TARGET_LUFS) and a leveller inside it, a cleared room's muffle is a small dip that glides (game/music.gd); beyond floor 8 is a set now, one loop per floor 9-14 (beyond_<floor>, style 'beyond'; floor 9's is the beyond_static Mark heard), and the v0.10 space loops are retired like the office ones. alt_foundry still waits for the alt levels.",
     "tracks": {
       "classic_helpdesk": "audio/music/classic_helpdesk.ogg",
       "classic_openplan": "audio/music/classic_openplan.ogg",
@@ -26,25 +27,24 @@
       "classic_server": "audio/music/classic_server.ogg",
       "classic_board": "audio/music/classic_board.ogg",
       "classic_cloud": "audio/music/classic_cloud.ogg",
-      "upper": "audio/music/upper.ogg",
-      "ascent": "audio/music/ascent.ogg",
-      "strato": "audio/music/strato.ogg",
-      "orbit": "audio/music/orbit.ogg",
-      "deep": "audio/music/deep.ogg",
-      "conclave": "audio/music/conclave.ogg",
+      "beyond_upper": "audio/music/beyond_upper.ogg",
+      "beyond_roof": "audio/music/beyond_roof.ogg",
+      "beyond_strato": "audio/music/beyond_strato.ogg",
+      "beyond_orbit": "audio/music/beyond_orbit.ogg",
+      "beyond_deep": "audio/music/beyond_deep.ogg",
+      "beyond_conclave": "audio/music/beyond_conclave.ogg",
       "boss": "audio/music/boss.ogg",
       "final": "audio/music/final.ogg",
       "canteen": "audio/music/canteen.ogg",
       "supply": "audio/music/supply.ogg",
-      "alt_foundry": "audio/music/alt_foundry.ogg",
-      "beyond_static": "audio/music/beyond_static.ogg"
+      "alt_foundry": "audio/music/alt_foundry.ogg"
     },
     "floors": {
       "default": "classic_helpdesk",
       "helpdesk": "classic_helpdesk", "open": "classic_openplan", "hr": "classic_corporate", "marketing": "classic_marketing",
       "service": "classic_service", "server": "classic_server", "board": "classic_board", "cloud": "classic_cloud",
-      "upper": "upper", "roof": "ascent", "strato": "strato",
-      "orbit": "orbit", "deep": "deep", "conclave": "conclave"
+      "upper": "beyond_upper", "roof": "beyond_roof", "strato": "beyond_strato",
+      "orbit": "beyond_orbit", "deep": "beyond_deep", "conclave": "beyond_conclave"
     },
     "boss": "boss",
     "final": "final",

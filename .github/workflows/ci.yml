@@ -51,6 +51,12 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/sfx"
           "$RUNNER_TEMP/sfx/bin/pip" install --quiet numpy==2.4.6 soundfile==0.14.0
           "$RUNNER_TEMP/sfx/bin/python" tools/sfx/render.py --check | tail -3
+      # v0.15g (Mark, 19 Dec 2026: "het volume wisselt soms"): the music's own check (decode,
+      # length, seam, true peak, size, and one loudness with a small short-term spread per loop).
+      - name: music check (tools/music/render.py --check)
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/sfx/bin/python" tools/music/render.py --check | tail -4
       - name: import project
         run: timeout 300 godot --headless --path . --import
       - name: validate items (every theme)
