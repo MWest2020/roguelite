@@ -423,7 +423,7 @@ MUTATIONS = {
 WITH_EYES = ("m-eye3", "m-eyes", "m-tentacle", "m-shadow")
 LIFTED = {"m-halo", "m-eye3"}
 # v0.15m: the tentacle grows from the back over the right shoulder, so it crosses the right wing's
-# root and the right gills (it is drawn behind them, as in the game: ORDER and wear_behind). Every other
+# root and the right gills (it is drawn behind them, as in the game: ORDER and theme.json wear order). Every other
 # pair keeps to its own zone.
 SHOULDER = [{"m-tentacle", "m-wings"}, {"m-tentacle", "m-gills"}]
 LIFT = 8  # theme.json wear_lift: the halo rises this far when the third eye is worn too

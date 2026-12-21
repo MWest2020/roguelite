@@ -123,8 +123,8 @@ static func _bez(p0: Vector2, p1: Vector2, p2: Vector2, t: float) -> Vector2:
 
 ## The resting curve of the sprite (theme.json `rest`: two quadratic segments), POINTS points.
 func rest_points() -> PackedVector2Array:
-	var root := _pt(cfg.get("root", [5, 0]))
-	var r: Array = cfg.get("rest", [[16, 6], [28, 3], [36, 0], [31, -5]])
+	var root := _pt(cfg.get("root", [1, -22]))
+	var r: Array = cfg.get("rest", [[12, -27], [14, -40], [15, -56], [22, -53]])
 	var a := _pt(r[0])
 	var b := _pt(r[1])
 	var c := _pt(r[2])
@@ -149,12 +149,15 @@ func alert_tip() -> Vector2:
 ## v0.15m: out of the back, its bend stays at least `arch` pixels above the shoulder, so it comes
 ## up over the shoulder before it goes anywhere.
 func reach_points(tip: Vector2, sway: float, wave := 0.0, phase := 0.0) -> PackedVector2Array:
-	var root := _pt(cfg.get("root", [5, 0]))
+	var root := _pt(cfg.get("root", [1, -22]))
 	var dv := tip - root
 	var n := Vector2(-dv.y, dv.x).normalized() if dv.length() > 0.1 else Vector2.UP
-	var ctrl := root.lerp(tip, 0.45) + n * sway + Vector2(0, -4)
+	var ctrl := root.lerp(tip, 0.45) + Vector2(0, -4)
 	if cfg.has("shoulder"):
-		ctrl.y = minf(ctrl.y, _pt(cfg["shoulder"]).y - float(cfg.get("arch", 26)))
+		# A colleague lower than the root pulls the curve down: the bend rises by half that drop
+		# too, so a lash at someone below still comes up over the shoulder first (agy's review).
+		ctrl.y = minf(ctrl.y, _pt(cfg["shoulder"]).y - float(cfg.get("arch", 26)) - 0.5 * maxf(tip.y - root.y, 0.0))
+	ctrl += n * sway
 	var out := PackedVector2Array()
 	for i in POINTS:
 		var t := float(i) / (POINTS - 1)
@@ -177,7 +180,7 @@ func pose() -> PackedVector2Array:
 		var ext := ease(u / WHIP_OUT, 0.4) if u < WHIP_OUT else 1.0 - ease((u - WHIP_OUT) / (1.0 - WHIP_OUT), 2.2)
 		var target: Vector2 = _mirror(w[0])
 		var max_len := float(cfg.get("max_reach", 110.0))
-		var root := _pt(cfg.get("root", [5, 0]))
+		var root := _pt(cfg.get("root", [1, -22]))
 		if (target - root).length() > max_len:
 			target = root + (target - root).normalized() * max_len
 		# The whip: an S-wave runs along it on the way out and dies down as it lands, then it curls back.
