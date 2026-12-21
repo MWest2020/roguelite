@@ -63,6 +63,9 @@ const CABLE := Color(0.27, 0.55, 0.95)
 var _swings: Array = []
 const SWING_LIFE := 0.16
 const LASH_LIFE := 0.2
+## v0.15i: the player wears the tentacle, so its lashes are drawn by the tentacle itself
+## (game/tentacle_view.gd); only the sparks where it lands are drawn here.
+var tentacle_worn := false
 
 
 func shockwave(at: Vector2, radius: float) -> void:
@@ -106,7 +109,8 @@ func ingest() -> void:
 	for a in sim.ev_auras:
 		_auras.append([a[0], a[1], AURA_LIFE])
 	for l in sim.ev_lash:
-		_lashes.append([l[0], l[1], LASH_LIFE, l[2]])
+		if not tentacle_worn or str(l[2]) == "whip":
+			_lashes.append([l[0], l[1], LASH_LIFE, l[2]])
 		# v0.14 a tentacle strike lands with a burst of teal and paper sparks where it hits.
 		if str(l[2]) == "strike" or str(l[2]) == "enemy":
 			for k in 8:

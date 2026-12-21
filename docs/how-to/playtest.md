@@ -96,6 +96,9 @@ Mark's answers of 19 Dec 2026 on the previews forms-2 and music-2 (issue #93).
 - **v0.15h, softer sound effects:** the sounds a fight repeats most (a shot landing, your hurt,
   a shield block, a colleague taking aim, a colleague freed) are rounder and lower, a little quieter,
   and a repeat is never at exactly the same pitch.
+- **v0.15i, the tentacle moves:** pick up the Tentacle Arm and let a colleague come close: the
+  tentacle rises off the floor and points at it, and on every strike it whips out to the colleague
+  and curls back.
 
 ## New in v0.15c (what to try)
 
