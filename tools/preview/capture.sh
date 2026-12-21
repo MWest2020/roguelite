@@ -31,7 +31,13 @@ mkdir -p "$(dirname "$out")"
 # The movie maker writes the 480x270 game grid; 3x with hard pixel edges (1440x810) so the small
 # text reads on a phone. The audio is brought up to a normal listening level as a whole (the game's
 # defaults are quiet on purpose); the balance between music and sound effects stays as in the game.
+# v0.15g (Mark, 19 Dec 2026, on music-2: "het volume wisselt soms"): one fixed gain for the whole
+# clip (measured first, ebur128), under a peak limiter that only catches peaks. v0.15c-f used
+# one-pass loudnorm, which turns the gain up and down while the clip plays: the clip itself made
+# the volume change.
+meas=$("$ffmpeg" -nostats -i "$tmp/clip.avi" -vn -af ebur128 -f null - 2>&1 | awk '/Summary:/{s=1} s && $1 == "I:" {print $2; exit}')
+gain=$(awk -v m="$meas" 'BEGIN { if (m == "" || m + 0 < -70) print 0; else printf "%.2f", -20 - m }')
 "$ffmpeg" -loglevel error -y -i "$tmp/clip.avi" -vf "scale=1440:810:flags=neighbor" \
   -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p \
-  -af "loudnorm=I=-20:TP=-1.5:LRA=14" -ar 48000 -c:a aac -b:a 128k -movflags +faststart "$out"
+  -af "volume=${gain}dB,alimiter=limit=0.84:attack=5:release=60:level=0" -ar 48000 -c:a aac -b:a 128k -movflags +faststart "$out"
 echo "wrote $out ($(du -h "$out" | cut -f1), ${secs} s)"

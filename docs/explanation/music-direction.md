@@ -67,7 +67,7 @@ Where the volume changed, and what was done:
 | Cause | Measured (ffmpeg ebur128) | Now |
 |---|---|---|
 | Different loudness per loop: floor -17.4, boss -16.7, item room -19.4, beyond -18.9 LUFS | 2.7 LU between loops | every loop -18.0 +- 0.1 LUFS (`TARGET_LUFS`, exact K-weighting) |
-| Inside a loop: the classic floors' soft first half and full second half; the ambient swells | 3-9 LU (3 s loudness, 5th-95th percentile) | 1.5-1.7 LU classic, at most 4.4 beyond (`level()`, checked in CI) |
+| Inside a loop: the classic floors' soft first half and full second half; the ambient swells | 3-9 LU (3 s loudness, 5th-95th percentile) | 1.3-1.5 LU classic, 1.6-2.2 beyond, 1.0-1.4 the rest (`level()`, checked in CI) |
 | A cleared room: the music stepped down 7 dB on the web (900 Hz low-pass on the desktop) at the moment the doors opened, and back up at the next fight | a 7 dB jump | a 2.5 dB dip (and a 2.4 kHz low-pass on the desktop) that glides over 1.2 s (`game/music.gd`) |
 
 The beyond set (`beyond()` in `render.py`, `BEYOND`): one loop per floor 9-14, 72-76 BPM with no

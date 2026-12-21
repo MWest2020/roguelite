@@ -81,12 +81,15 @@ func test_music_plays_after_the_first_input() -> void:
 		check(last - now < 0.25, "the dip glides (%.2f dB in one frame)" % (last - now))
 		last = now
 		steps += 1
-	check(steps >= 60, "over about a second, not a frame (%d frames)" % steps)
+	eq(m.muffle, 1.0, "the glide ends fully in")
+	check(steps >= 60 and steps <= 90, "over about a second, not a frame (%d frames)" % steps)
 	check(not AudioServer.is_bus_mute(b), "muffled is not muted")
 	check(vol - AudioServer.get_bus_volume_db(b) <= 3.0 + 0.01, "a small dip, at most 3 dB (%.1f)" % (vol - AudioServer.get_bus_volume_db(b)))
 	m.set_muffled(false)
 	for i in 120:
-		m.glide_muffle(1.0 / 60.0)
+		m.glide_muffle(1.0 / 75.0)
+	eq(m.muffle, 0.0, "the glide ends fully out")
 	eq(AudioServer.get_bus_volume_db(b), vol, "and back to the volume when the next fight starts")
+	check(m._lowpass < 0 or not AudioServer.is_bus_effect_enabled(b, m._lowpass), "and the low-pass is off again")
 	m.stop()
 	m.queue_free()

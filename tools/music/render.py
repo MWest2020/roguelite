@@ -1203,21 +1203,22 @@ def _biquad_mag(f, b, a):
 
 
 def k_weight(f):
-    """v0.15g: the exact BS.1770 K-weighting (its high shelf and high pass, derived for this
-    sample rate) as a magnitude response. v0.15e's shelf was an approximation that put the
-    estimate 0.6 to 1.5 LU above what a reference meter (ffmpeg ebur128) reads, by a different
-    amount per track; that difference was part of "het volume wisselt" (Mark, 19 Dec 2026)."""
-    A = 10 ** (3.999843853973347 / 40)
-    w0 = 2 * np.pi * 1681.974450955533 / SR
-    al = np.sin(w0) / (2 * 0.7071752369554196)
-    c, rA = np.cos(w0), np.sqrt(A)
-    shelf = _biquad_mag(f, (A * ((A + 1) + (A - 1) * c + 2 * rA * al), -2 * A * ((A - 1) + (A + 1) * c),
-                            A * ((A + 1) + (A - 1) * c - 2 * rA * al)),
-                        ((A + 1) - (A - 1) * c + 2 * rA * al, 2 * ((A - 1) - (A + 1) * c), (A + 1) - (A - 1) * c - 2 * rA * al))
-    w0 = 2 * np.pi * 38.13547087602444 / SR
-    al = np.sin(w0) / (2 * 0.5003270373238773)
-    c = np.cos(w0)
-    hp = _biquad_mag(f, ((1 + c) / 2, -(1 + c), (1 + c) / 2), (1 + al, -2 * c, 1 - al))
+    """v0.15g: the exact BS.1770 K-weighting (its high shelf and its high pass, the bilinear
+    coefficients derived for this sample rate, as in the standard's 48 kHz table) as a magnitude
+    response. v0.15e's shelf was an approximation that put the estimate 0.6 to 1.5 LU above what a
+    reference meter (ffmpeg ebur128) reads, by a different amount per track; that difference was
+    part of "het volume wisselt" (Mark, 19 Dec 2026). agy's review: the shelf's corner is
+    the pole frequency, not a cookbook shelf's midpoint, and the high pass is not normalised."""
+    K = np.tan(np.pi * 1681.974450955533 / SR)
+    Q = 0.7071752369554196
+    Vh = 10 ** (3.999843853973347 / 20)
+    Vb = Vh ** 0.4996667741545416
+    shelf = _biquad_mag(f, (Vh + Vb * K / Q + K * K, 2 * (K * K - Vh), Vh - Vb * K / Q + K * K),
+                        (1 + K / Q + K * K, 2 * (K * K - 1), 1 - K / Q + K * K))
+    K = np.tan(np.pi * 38.13547087602444 / SR)
+    Q = 0.5003270373238773
+    a0 = 1 + K / Q + K * K
+    hp = _biquad_mag(f, (a0, -2 * a0, a0), (a0, 2 * (K * K - 1), 1 - K / Q + K * K))
     return shelf * hp
 
 
@@ -1250,6 +1251,8 @@ def short_term(x):
     p = _k_power(x)
     w = min(30, len(p))
     z = np.convolve(np.concatenate([p, p[:w - 1]]), np.ones(w) / w, "valid")[:len(p)]
+    # Centred on its hop (agy's review: a forward window put the leveller's gain 1.5 s early).
+    z = np.roll(z, w // 2)
     return -0.691 + 10 * np.log10(z + 1e-20)
 
 
@@ -1268,7 +1271,6 @@ def level(x, knee=LEVEL_KNEE, ratio=LEVEL_RATIO, boost=LEVEL_BOOST, cut=LEVEL_CU
     accents keep their shape and only the long swells and dips are evened out. A few passes, each
     on the result of the one before. Near-silence (more than 20 LU under) is left alone, so a
     pause stays a pause."""
-    hop = int(0.1 * SR)
     N = len(x)
     w = 8
     for _ in range(passes):
@@ -1278,7 +1280,10 @@ def level(x, knee=LEVEL_KNEE, ratio=LEVEL_RATIO, boost=LEVEL_BOOST, cut=LEVEL_CU
         g[dev < -20] = 0.0
         for _ in range(3):
             g = np.convolve(np.concatenate([g[-w:], g, g[:w]]), np.ones(2 * w + 1) / (2 * w + 1), "valid")
-        gs = np.interp(np.arange(N) + 0.5, (np.arange(len(g)) + 0.5) * hop, g, period=len(g) * hop)
+        # Over the loop's true period N (agy's review: the hops cover only whole 100 ms, and
+        # a shorter period made the gain jump at the loop point).
+        step = N / len(g)
+        gs = np.interp(np.arange(N) + 0.5, (np.arange(len(g)) + 0.5) * step, g, period=N)
         x = x * (10 ** (gs / 20))[:, None]
     return x
 

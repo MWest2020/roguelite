@@ -175,7 +175,9 @@ func glide_muffle(dt: float) -> void:
 	if _bus < 0:
 		return
 	var want := 1.0 if _muffled else 0.0
-	if is_equal_approx(muffle, want):
+	# Exact: move_toward lands on `want` on its last step (agy's review: is_equal_approx
+	# stopped a hair short and left the desktop low-pass on).
+	if muffle == want:
 		return
 	muffle = move_toward(muffle, want, dt / MUFFLE_GLIDE)
 	if _lowpass >= 0 and _lowpass < AudioServer.get_bus_effect_count(_bus) and not OS.has_feature("web"):

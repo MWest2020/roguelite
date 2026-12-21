@@ -1,7 +1,7 @@
 # tools/music: procedural music for Theme B
 
 `render.py` writes the Theme B (helpdesk) music to `themes/b_helpdesk/audio/music/`:
-twenty seamless 16-bar loops, one short stinger and `provenance.json`.
+nineteen seamless 16-bar loops (v0.15g), one short stinger and `provenance.json`.
 
 ## What changed in v0.15g, and why
 
@@ -17,7 +17,7 @@ the alt track, and the beyond track becomes a set for floors 9-14).
 - **A leveller inside each loop** (`level()`, three passes, in `master()`): where the 3 s
   loudness strays more than 0.5 LU from the loop's own, the excess is turned down 4:1 by a gain
   that moves over seconds. The classic loops' quiet first half and loud second half, and the
-  ambient loops' swells, were 3-9 LU apart; now 1.5-4.4 (5th to 95th percentile).
+  ambient loops' swells, were 3-9 LU apart; now 1.0-2.2 (5th to 95th percentile).
 - **The checks** (`--check`, and CI since v0.15g) fail a loop more than 0.5 LU off the target
   (`LUFS_TOL`) or with a short-term spread over 5 LU (`MAX_ST_SPAN`); the table shows `span`.
 - **Beyond floor 8 is a set** (`beyond()`, `BEYOND`): `beyond_upper` (floor 9, the track of the
@@ -141,7 +141,7 @@ alt levels), `beyond` (beyond floor 8), `stinger`, and `office` for the retired 
 | `beyond_upper.ogg` ... `beyond_conclave.ogg` | 9-14 (since v0.15g) | 72-76, no beat | one per floor | beyond | glitchy ambient horror: a beating drone and a breathing sub, bowed metal, a bending choir cluster, a heartbeat, crackle, the motif as a ghost out of tune; slices of the loop stutter, freeze and crush; one detail per floor (`BEYOND`). Floor 9's is the `beyond_static` of v0.15e (same seed) |
 | `stinger.ogg` | between loops | none | A | stinger | about 1.3 s, played between rooms whose loops differ: a low drum under the intercom motif; not a loop |
 
-The twenty loops must be imported with looping on (Godot import option `loop`). The stinger
+The loops must be imported with looping on (Godot import option `loop`). The stinger
 must not loop.
 
 ### The voices
