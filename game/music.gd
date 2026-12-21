@@ -28,8 +28,16 @@ extends Node
 const BUS := "Music"
 const FADE_OUT := 0.35
 const START_DELAY := 0.45
-const MUFFLED_HZ := 900.0
-const MUFFLED_WEB_DB := -7.0
+## v0.15g (Mark, 19 Dec 2026: "Muziek beter, maar het volume wisselt soms"): a cleared room was a
+## step of -7 dB on the web (and a 900 Hz low-pass on the desktop) at the moment the doors opened,
+## and back at the next fight. Now the muffle is a small dip (MUFFLED_DB, the same everywhere) plus,
+## on the desktop, a low-pass that only takes the top off (MUFFLED_HZ), and both glide in over
+## MUFFLE_GLIDE seconds instead of jumping. The loops themselves have one loudness since v0.15g
+## (tools/music/render.py TARGET_LUFS and its leveller).
+const MUFFLED_HZ := 2400.0
+const OPEN_HZ := 20000.0
+const MUFFLED_DB := -2.5
+const MUFFLE_GLIDE := 1.2
 
 var tracks := {}
 var floors := {}
@@ -51,6 +59,8 @@ var _pending_left := 0.0
 var _bus := -1
 var _lowpass := -1
 var _muffled := false
+## v0.15g: how far the muffle is in, 0 (open) to 1 (muffled), gliding towards _muffled.
+var muffle := 0.0
 ## True once the first input started the music (before the run itself starts).
 var live := false
 
@@ -84,6 +94,7 @@ func setup(pack: ThemePack) -> void:
 		AudioServer.add_bus_effect(_bus, lp)
 		_lowpass = AudioServer.get_bus_effect_count(_bus) - 1
 	AudioServer.set_bus_effect_enabled(_bus, _lowpass, false)
+	muffle = 0.0
 	_a = AudioStreamPlayer.new()
 	_a.bus = BUS
 	add_child(_a)
@@ -133,8 +144,12 @@ func apply_volume() -> void:
 		return
 	AudioServer.set_bus_mute(_bus, muted or volume <= 0)
 	var lin := pow(clampf(volume / 10.0, 0.0, 1.0), 2.0)
-	var dip := MUFFLED_WEB_DB if _muffled and OS.has_feature("web") else 0.0
-	AudioServer.set_bus_volume_db(_bus, linear_to_db(maxf(lin, 0.0001)) + dip)
+	AudioServer.set_bus_volume_db(_bus, linear_to_db(maxf(lin, 0.0001)) + muffled_db())
+
+
+## v0.15g: the dip of the muffle as it glides (0 dB open, MUFFLED_DB in).
+func muffled_db() -> float:
+	return MUFFLED_DB * smoothstep(0.0, 1.0, muffle)
 
 
 ## The first key, click or tap (the game calls it before the run starts): the loop of where the
@@ -148,16 +163,29 @@ func start(sim: CoreSim) -> void:
 		_switch(want)
 
 
-## A cleared room: the low-pass on the desktop; on the web, where samples skip bus effects,
-## the music steps back a few dB instead.
+## A cleared room: a small dip, and on the desktop a low-pass that takes the top off; the
+## browser plays samples without bus effects, so on the web it is the dip alone. Both glide
+## (glide_muffle, every frame) instead of jumping (v0.15g).
 func set_muffled(on: bool) -> void:
-	if on == _muffled and _bus >= 0:
-		return
 	_muffled = on
+
+
+## v0.15g: moves the muffle towards where it should be, over MUFFLE_GLIDE seconds.
+func glide_muffle(dt: float) -> void:
 	if _bus < 0:
 		return
-	if _lowpass >= 0 and _lowpass < AudioServer.get_bus_effect_count(_bus):
-		AudioServer.set_bus_effect_enabled(_bus, _lowpass, on and not OS.has_feature("web"))
+	var want := 1.0 if _muffled else 0.0
+	# Exact: move_toward lands on `want` on its last step (agy's review: is_equal_approx
+	# stopped a hair short and left the desktop low-pass on).
+	if muffle == want:
+		return
+	muffle = move_toward(muffle, want, dt / MUFFLE_GLIDE)
+	if _lowpass >= 0 and _lowpass < AudioServer.get_bus_effect_count(_bus) and not OS.has_feature("web"):
+		var lp := AudioServer.get_bus_effect(_bus, _lowpass) as AudioEffectLowPassFilter
+		if lp != null:
+			# Exponential in frequency, so the glide sounds even.
+			lp.cutoff_hz = OPEN_HZ * pow(MUFFLED_HZ / OPEN_HZ, smoothstep(0.0, 1.0, muffle))
+		AudioServer.set_bus_effect_enabled(_bus, _lowpass, muffle > 0.0)
 	apply_volume()
 
 
@@ -167,6 +195,7 @@ func follow(sim: CoreSim, dt: float) -> void:
 		return
 	live = true
 	set_muffled(sim != null and sim.doors_open and not sim.player_dead)
+	glide_muffle(dt)
 	var want := track_for(sim)
 	var heading := _pending if not _pending.is_empty() else current
 	if want != heading and tracks.has(want):

@@ -1,4 +1,4 @@
-# Music direction (v0.15e)
+# Music direction (v0.15e, v0.15g)
 
 Mark's mail of 18 Dec 2026, on preview music-anim-1 (issue #93):
 
@@ -16,7 +16,7 @@ and its checks) is in `tools/music/README.md`; the files and their provenance ar
 |---|---|---|---|---|
 | Classic floors (1-8, the office tower) | melodic, emotional, heavy percussion, gothic tones | a sung melody that comes back (soft and low in bars 1-8, an octave up over the full ensemble in bars 9-16); harmonic minor with a major dominant; a pipe organ, a low choir, a church bell at the top of each half; heavy drums (big taiko, timpani and snare as a march, or a rock kit), tom fills into each half; low brass swells, spiccato strings; one office sound per floor stays as a far-off horror detail | `classic_<floor>.ogg`, one per floor | in the game since v0.15e |
 | Alt levels (do not exist yet) | industrial, atmospheric, distorted, horror-inspired | a machine pulse (struck pipes, a press, relays), a kick that stamps, a gated noise snare, distorted low guitars on a phrygian half-step, a beating drone and bowed metal as the room, a tremolo string cluster, the run's motif bent on a distorted lead | `alt_foundry.ogg` | rendered and loaded, no band plays it |
-| Beyond floor 8 (the climb out of the tower, 9-14) | glitchy, experimental, ambient horror | no steady beat: a beating drone and a breathing sub, bowed metal, a bending choir cluster, a heartbeat now and then, crackle, the motif as a ghost that drifts out of tune; the loop itself stutters (slices repeat, freeze and crush) | `beyond_static.ogg` | rendered and loaded, floors 9-14 keep their own loops until Mark has heard it |
+| Beyond floor 8 (the climb out of the tower, 9-14) | glitchy, experimental, ambient horror | no steady beat: a beating drone and a breathing sub, bowed metal, a bending choir cluster, a heartbeat now and then, crackle, the motif as a ghost that drifts out of tune; the loop itself stutters (slices repeat, freeze and crush) | `beyond_<floor>.ogg`, one per floor 9-14 | in the game since v0.15g (Mark's default on music-2: KEEP, then a set per floor) |
 
 Boss rooms, the final bosses, the canteen and the item rooms keep their v0.10 loops (9 % slower).
 
@@ -56,13 +56,31 @@ the classic set took their floors, and keeping both would have grown the web dow
 `music.tracks`, point the floor at it in `music.floors`, and import it with `loop=true`. Rolling the whole change back is the revert of the
 v0.15e PR, or the web build of v0.15d.
 
+## v0.15g: one loudness, and the beyond set
+
+Mark's answer on preview music-2 (19 Dec 2026): "Muziek beter, maar het volume wisselt soms."
+M1-M4 stayed at their defaults: KEEP the classic set, the tempo is OK, KEEP the alt track, KEEP
+the beyond track and make it a set for floors 9-14.
+
+Where the volume changed, and what was done:
+
+| Cause | Measured (ffmpeg ebur128) | Now |
+|---|---|---|
+| Different loudness per loop: floor -17.4, boss -16.7, item room -19.4, beyond -18.9 LUFS | 2.7 LU between loops | every loop -18.0 +- 0.1 LUFS (`TARGET_LUFS`, exact K-weighting) |
+| Inside a loop: the classic floors' soft first half and full second half; the ambient swells | 3-9 LU (3 s loudness, 5th-95th percentile) | 1.3-1.5 LU classic, 1.6-2.2 beyond, 1.0-1.4 the rest (`level()`, checked in CI) |
+| A cleared room: the music stepped down 7 dB on the web (900 Hz low-pass on the desktop) at the moment the doors opened, and back up at the next fight | a 7 dB jump | a 2.5 dB dip (and a 2.4 kHz low-pass on the desktop) that glides over 1.2 s (`game/music.gd`) |
+
+The beyond set (`beyond()` in `render.py`, `BEYOND`): one loop per floor 9-14, 72-76 BPM with no
+steady beat, each in its own key with its own clusters, ghost motif and stutter pattern, and one
+detail of the place: the lift's chime (9, the track of the preview), wind (10), a radio cutting in
+and out (11), a satellite passing and a beacon (12), whispers (13), a gong and far drums that never
+become a beat (14). The v0.10 space loops are retired like the office loops (code kept,
+`--only upper` renders one again).
+
 ## Next
 
-1. Mark's verdict on the preview music-2 (a classic floor, the alt track, the beyond track):
-   keep, darker, calmer, slower, or a new take per direction.
-2. Beyond floor 8: once Mark likes `beyond_static`, a set per floor 9-14 in the same way as the
-   classic floors (the space loops become the retired set).
-3. Alt levels: a set per alt level once the levels exist (a design topic of its own).
+1. Alt levels: a set per alt level once the levels exist (a design topic of its own).
+2. Mark's ear on the beyond set over a longer climb (floors 9-14), and on the even loudness.
 
 ## Rules (unchanged)
 

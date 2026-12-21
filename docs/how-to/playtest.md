@@ -86,6 +86,14 @@ Command line: `--no-title` starts straight into a run (with the file used last),
 `--show-confirm`, `--show-menu`, `--show-chars` and `--show-challenges` draw that screen with
 example files (nothing is read or written).
 
+## New since v0.15f (what to try)
+
+Mark's answers of 19 Dec 2026 on the previews forms-2 and music-2 (issue #93).
+
+- **v0.15g, the music holds its volume:** every loop is equally loud now (floor, boss, item room,
+  canteen), without long swells inside a loop, and a cleared room only dips the music a little,
+  gliding. Floors 9-14 each play their own beyond-floor-8 loop (glitchy ambient horror).
+
 ## New in v0.15c (what to try)
 
 - **No more clicks when colleagues shoot** (Mark, 18 Dec 2026: "The clicking on enemies shooting
