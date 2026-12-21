@@ -93,23 +93,10 @@ def sine(freq, d):
     return np.sin(phase(freq, d))
 
 
-def saw(freq, d, harmonics=24):
-    """Band-limited saw: harmonics only below Nyquist."""
-    ph = phase(freq, d)
-    f = np.broadcast_to(np.asarray(freq, dtype=float), ph.shape)
-    out = np.zeros_like(ph)
-    for k in range(1, harmonics + 1):
-        mask = (f * k) < SR * 0.45
-        out += mask * np.sin(k * ph) / k
-    return out * 0.6
 
 
-def square(freq, d, hardness=4.0):
-    return np.tanh(hardness * sine(freq, d)) / np.tanh(hardness)
 
 
-def tri(freq, d):
-    return 2 / np.pi * np.arcsin(sine(freq, d))
 
 
 def noise(rng, d):
@@ -172,8 +159,6 @@ def hp(x, cutoff):
     return x - onepole_lp(x, cutoff)
 
 
-def formant(x, f1, f2, q=6.0):
-    return svf(x, f1, q) + 0.6 * svf(x, f2, q)
 
 
 def place(dst, src, at, gain=1.0):
@@ -201,8 +186,6 @@ def crush(x, steps):
     return np.round(x * steps) / steps
 
 
-def soft(x, drive=1.0):
-    return np.tanh(drive * x) / np.tanh(drive)
 
 
 # ---------------------------------------------------------------- v0.15l office foley
@@ -575,12 +558,12 @@ def move_shape(kind, base, boss, rng):
         thump = onepole_lp(noise(rng, 0.12), 300) * exp_env(0.12, 0.03) * 2.0
         return seq([(0.0, b, 1.0), (0.0, rum, 1.0), (d - 0.12, thump, 1.0)], d)
     if kind == "shot":
-        # v0.15c: no cocking clicks; a soft breath drawn in and a low round "pff" (v0.15l: of air).
+        # v0.15c: no cocking clicks; a soft breath drawn in and a low round "pff" (v0.15l: air on a
+        # low body under 200 Hz, nothing pitched in the band the check judges).
         dd = 0.13
         air = onepole_lp(onepole_lp(noise(rng, dd), 1100), 1100)
         air = svf(air, glide(350, 1100, dd, 0.8), 0.7, "lp") * np.sin(np.pi * tt(dd) / dd) ** 2 * 1.6
         pf_d = 0.07
-        # v0.15l: the "pff" is air too (low-passed noise on a low body), no falling sine.
         pff = mix(rumble(rng, pf_d, 380) * 0.5, sine(glide(170, 120, pf_d, 0.8), pf_d) * 0.3) * np.sin(np.pi * tt(pf_d) / pf_d)
         at = max(d0 * 0.75, d0 - dd)
         return seq([(0.0, base, 1.0), (at, air, 1.0), (at + dd - 0.02, pff, 1.0)], at + dd + pf_d)
@@ -1016,16 +999,52 @@ TONAL_HI_HZ = 6000.0
 PEAK_DB = 12.0
 FLAT_MIN = 0.35
 BAND_MIN = 0.05
-RING_MAX_MS = 45.0
+RING_MAX_MS = 35.0
 PING_HZ = 2000.0
-PING_MAX_MS = 20.0
+PING_MAX_MS = 12.0
+# agy's review of #103: a low bell or drone (80-300 Hz) hides from the band above; a narrow peak
+# there may stay for a thud's body to die away (LOW_RING_MAX_MS), not for a held note.
+LOW_HZ = 80.0
+LOW_RING_MAX_MS = 150.0
+LOW_DECAY_DB = 0.8   # per 11.6 ms frame: a thud's body falls 1.5-3 dB a frame, a low bell 0.3
+# and a tone can hide in a loud noise burst's average: the quietest-but-audible frames (the 10th
+# percentile of those within 20 dB of the loudest) must be noise-like too.
+FLAT_LOW_MIN = 0.15
+
+
+def _runs(peak, f, lo, hi, lvl=None):
+    """The longest run of frames in which a narrow peak stays within +-2 bins, between lo and hi Hz:
+    (frames, its frequency). With `lvl`, only frames where the peak holds its level (falls less
+    than LOW_DECAY_DB a frame) carry a run on: a held or slowly dying note, not a thud's body."""
+    sel = (f >= lo) & (f < hi)
+    run = np.zeros(peak.shape[1], dtype=int)
+    best, best_hz = 0, 0.0
+    for t in range(peak.shape[0]):
+        prev = run.copy()
+        for sh in (1, 2):
+            prev[sh:] = np.maximum(prev[sh:], run[:-sh])
+            prev[:-sh] = np.maximum(prev[:-sh], run[sh:])
+        ok = peak[t] & sel
+        if lvl is not None and t > 0:
+            before = lvl[t - 1].copy()
+            for sh in (1, 2):
+                before[sh:] = np.maximum(before[sh:], lvl[t - 1][:-sh])
+                before[:-sh] = np.maximum(before[:-sh], lvl[t - 1][sh:])
+            ok &= (lvl[t] - before) > -LOW_DECAY_DB
+        run = np.where(ok, prev + 1, 0)
+        if run.max() > best:
+            best = int(run.max())
+            best_hz = float(f[int(run.argmax())])
+    return best, best_hz
 
 
 def tonality(x):
-    """(flatness, longest ring in ms, its frequency, the band's share of the energy, longest ring
-    above PING_HZ in ms) of a mono sound at SR."""
+    """The check's numbers for a mono sound at SR: flat (energy-weighted), flat_low (10th
+    percentile of the audible frames), ring ms and its Hz (TONAL_LO_HZ-TONAL_HI_HZ), ping ms (over
+    PING_HZ), low ring ms (LOW_HZ-TONAL_LO_HZ), the band's share of the energy."""
     nfft, hop, k = 1024, 256, 16
-    x = np.concatenate([np.asarray(x, dtype=float), np.zeros(nfft)])
+    # Half a window of silence in front, so a sound that starts hard is not under the Hann's edge.
+    x = np.concatenate([np.zeros(nfft // 2), np.asarray(x, dtype=float), np.zeros(nfft)])
     win = np.hanning(nfft)
     starts = range(0, max(1, len(x) - nfft), hop)
     S = np.abs(np.fft.rfft(np.array([x[i:i + nfft] * win for i in starts]), axis=1)) ** 2 + 1e-14
@@ -1039,23 +1058,39 @@ def tonality(x):
     be = S[:, band].sum(1)
     act = be > be.max() * 1e-3
     flat = float(np.sum(flat_t[act] * be[act]) / np.sum(be[act]))
+    loud = be > be.max() * 1e-2
+    flat_low = float(np.percentile(flat_t[loud], 10)) if loud.any() else 1.0
     lvl = 10 * np.log10(S)
     loc = np.zeros_like(S, dtype=bool)
     loc[:, 1:-1] = (S[:, 1:-1] >= S[:, :-2]) & (S[:, 1:-1] >= S[:, 2:])
-    peak = loc & (10 * np.log10(ratio) > PEAK_DB) & (lvl > lvl.max(1, keepdims=True) - 30) & band[None, :] & act[:, None]
-    run = np.zeros(S.shape[1], dtype=int)
-    best, best_hz, ping = 0, 0.0, 0
-    for t in range(S.shape[0]):
-        prev = np.maximum(np.maximum(run, np.roll(run, 1)), np.roll(run, -1))
-        run = np.where(peak[t], prev + 1, 0)
-        if run.max() > best:
-            best = int(run.max())
-            best_hz = float(f[int(run.argmax())])
-        hi = run[f >= PING_HZ]
-        ping = max(ping, int(hi.max()) if hi.size else 0)
+    peak = loc & (10 * np.log10(ratio) > PEAK_DB) & (lvl > lvl.max(1, keepdims=True) - 30)
+    allact = S.sum(1) > S.sum(1).max() * 1e-3
+    peak &= allact[:, None]
     ms = 1000.0 * hop / SR
+    ring, ring_hz = _runs(peak, f, TONAL_LO_HZ, TONAL_HI_HZ + 1)
+    ping, _ = _runs(peak, f, PING_HZ, TONAL_HI_HZ + 1)
+    low, _ = _runs(peak, f, LOW_HZ, TONAL_LO_HZ, lvl)
     # A run of n frames spans (n - 1) hops: one frame alone is no ring at all.
-    return flat, max(best - 1, 0) * ms, best_hz, float(be.sum() / S.sum()), max(ping - 1, 0) * ms
+    to_ms = lambda n: max(n - 1, 0) * ms  # noqa: E731
+    return dict(flat=flat, flat_low=flat_low, ring=to_ms(ring), ring_hz=ring_hz, ping=to_ms(ping),
+                low=to_ms(low), band=float(be.sum() / S.sum()))
+
+
+def tonal_problems(x):
+    """What makes a sound tonal, by the numbers of tonality(); empty when it passes."""
+    t = tonality(x)
+    out = []
+    if t["band"] >= BAND_MIN and t["flat"] < FLAT_MIN:
+        out.append(f"tonal: flatness {t['flat']:.2f} (min {FLAT_MIN})")
+    if t["band"] >= BAND_MIN and t["flat_low"] < FLAT_LOW_MIN:
+        out.append(f"tonal in places: flatness {t['flat_low']:.2f} in its quieter frames (min {FLAT_LOW_MIN})")
+    if t["ring"] > RING_MAX_MS:
+        out.append(f"rings: a tone at {t['ring_hz']:.0f} Hz for {t['ring']:.0f} ms (max {RING_MAX_MS:.0f})")
+    if t["ping"] > PING_MAX_MS:
+        out.append(f"pings: a tone above {PING_HZ:.0f} Hz for {t['ping']:.0f} ms (max {PING_MAX_MS:.0f})")
+    if t["low"] > LOW_RING_MAX_MS:
+        out.append(f"hums: a low tone ({LOW_HZ:.0f}-{TONAL_LO_HZ:.0f} Hz) for {t['low']:.0f} ms (max {LOW_RING_MAX_MS:.0f})")
+    return out, t
 
 
 def hf_level_db(x):
@@ -1069,20 +1104,30 @@ MEASURED = {}
 
 
 def selftest():
-    """The tonal check must still catch what it was made for (a bell, a beep, a high ping) and pass
-    noise and a thud; run with every --check, so the check cannot quietly go blind."""
+    """The tonal check must still catch what it was made for and pass what it must pass; run with
+    every --check, so the check cannot quietly go blind. Each bad case is built to trip one rule
+    (agy's review of #103: pure sines alone tripped all of them at once)."""
     rng = np.random.default_rng(1)
     d = 0.4
+
+    def nz(dd, lp=1500):
+        return onepole_lp(noise(rng, dd), lp) * exp_env(dd, dd * 0.4)
     bell_ = sum(a * sine(880 * r, d) * exp_env(d, dc) for r, dc, a in ((1, 0.25, 1), (2.76, 0.12, 0.5), (5.4, 0.06, 0.3)))
-    beep = sine(1000, 0.15) * adsr(0.15, 0.005, 0.02, 0.8, 0.03)
-    ping = sine(2600, 0.2) * exp_env(0.2, 0.06)
+    cases = (
+        ("bell", bell_, "tonal"), ("beep", sine(1000, 0.15) * exp_env(0.15, 0.1, 0.005), "rings"),
+        ("short high ping", mix(sine(2600, 0.04) * exp_env(0.04, 0.02), nz(0.3) * 0.3), "pings"),
+        ("low bell", sine(200, d) * exp_env(d, 0.3), "hums"),
+        ("tone in noise", mix(nz(d) * 2.0, sine(700, d) * exp_env(d, 0.5) * 0.25), "rings"),
+        ("noise", nz(d), None), ("thud", thud(rng, 90, 0.2), None), ("slap", slap(rng), None),
+        ("stapler", clack(rng), None), ("chair creak", creak(rng, 0.4), None))
     fails = []
-    for nm, x, want in (("bell", bell_, False), ("beep", beep, False), ("ping", ping, False),
-                        ("noise", onepole_lp(noise(rng, d), 1500) * exp_env(d, 0.1), True), ("thud", thud(rng, 90, 0.2), True)):
-        fl, ring, _, bshare, pg = tonality(x)
-        passes = not ((bshare >= BAND_MIN and fl < FLAT_MIN) or ring > RING_MAX_MS or pg > PING_MAX_MS)
-        if passes != want:
-            fails.append(f"self-test: a {nm} {'passes' if passes else 'fails'} the tonal check (flat {fl:.2f}, ring {ring:.0f} ms)")
+    for nm, x, want in cases:
+        probs, t = tonal_problems(x)
+        caught = any(p.startswith(want) for p in probs) if want else False
+        if want and not caught:
+            fails.append(f"self-test: a {nm} passes the '{want}' rule ({probs})")
+        if not want and probs:
+            fails.append(f"self-test: a {nm} fails: {probs}")
     return fails
 
 
@@ -1143,13 +1188,9 @@ def check_all(names_kinds):
                     problems.append(f"shot tell clicks: high band {over:.1f} dB over the plain tell")
         # v0.15l: every gameplay sound, not only the frequent ones: no harsh high edge, little
         # energy up high, and nothing tonal (tonality()).
-        fl, ring, ring_hz, bshare, ping = tonality(x)
-        if bshare >= BAND_MIN and fl < FLAT_MIN:
-            problems.append(f"tonal: flatness {fl:.2f} (min {FLAT_MIN})")
-        if ring > RING_MAX_MS:
-            problems.append(f"rings: a tone at {ring_hz:.0f} Hz for {ring:.0f} ms (max {RING_MAX_MS:.0f})")
-        if ping > PING_MAX_MS:
-            problems.append(f"pings: a tone above {PING_HZ:.0f} Hz for {ping:.0f} ms (max {PING_MAX_MS:.0f})")
+        tp_probs, tn = tonal_problems(x)
+        problems += tp_probs
+        fl, ring = tn["flat"], tn["ring"]
         hd, hs = harsh_db(x), high_share_pct(x)
         if hd > HARSH_MAX_DB:
             problems.append(f"harsh: high band {hd:.1f} dB against its level (max {HARSH_MAX_DB})")
@@ -1185,7 +1226,7 @@ def write_list(js):
            "`tools/sfx/render.py --list`; the numbers are the check's (`tonality()`): **flat** is the spectral",
            f"flatness with the slope taken out (noise ~0.56, a bell ~0; the check wants at least {FLAT_MIN}),",
            f"**ring** the longest narrow peak above {TONAL_LO_HZ:.0f} Hz that stays put (at most {RING_MAX_MS:.0f} ms), **high** the",
-           f"share of energy above 2.5 kHz (at most {HIGH_SHARE_MAX_PCT:.0f} %). v0.15h's files under this check (21 Dec 2026): 197 of 233 fail.", "",
+           f"share of energy above 2.5 kHz (at most {HIGH_SHARE_MAX_PCT:.0f} %). v0.15h's files under this check (21 Dec 2026): 206 of 233 fail.", "",
            "| # | File | Kind | Old character (v0.11-v0.15h) | New character (v0.15l) | flat | ring ms | high % |",
            "|---|---|---|---|---|---|---|---|"]
     for i, (name, kind, boss, eid, _) in enumerate(js, 1):

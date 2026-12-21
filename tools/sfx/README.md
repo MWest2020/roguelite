@@ -5,9 +5,9 @@ sounds per enemy type in `themes/b_helpdesk/enemies.json` to `themes/b_helpdesk/
 
 | File | When | Shape |
 |---|---|---|
-| `<id>-tell.ogg` | the wind-up before an attack: the cue to read and dodge | the loudest; 0.25-0.5 s (bosses 0.4-0.8 s), a pitch and rhythm of its own per type |
+| `<id>-tell.ogg` | the wind-up before an attack: the cue to read and dodge | the loudest; 0.25-0.5 s (bosses 0.4-0.8 s), a material and rhythm of its own per type (v0.15l: no pitch) |
 | `<id>-hit.ogg` | the enemy takes a shot | short and dry, about 10 dB under the tell; 60-140 ms (bosses up to 160 ms) |
-| `<id>-death.ogg` | the enemy is freed | the type's timbre stutters and crushes into static, then a soft falling tone of relief; 0.3-0.7 s (bosses 0.5-1.0 s) |
+| `<id>-death.ogg` | the enemy is freed | the type's sound stutters and crushes into static, then papers settle (v0.15h: a soft falling tone of relief); 0.3-0.7 s (bosses 0.5-1.0 s) |
 
 Plus `block.ogg` (a player shot stopped by a shield), `player-hurt.ogg` and (v0.12) `lash.ogg` (the
 tentacle arm: a falling swish and a soft snap).
@@ -87,10 +87,12 @@ sound, not only the frequent ones, gets the second low-pass (`OTHER_SOFTEN_HZ` 2
 `--check` (and CI) now fails any gameplay sound that is tonal (`tonality()`, 46 ms frames between
 300 Hz and 6 kHz): a spectral flatness under 0.35 once the slope is taken out (each bin over the
 median of its neighbours; noise is about 0.56, a bell about 0), a narrow peak that stays put for
-more than 45 ms (a ring), or for more than 20 ms above 2 kHz (a ping); and, for every sound now,
-the harsh-edge and bright-share limits of v0.15h. A self-test in the same run proves the check still
-catches a bell, a beep and a ping and passes noise and a thud. v0.15h's files under this check:
-197 of 233 fail; the v0.15l render: 233 of 233 pass. `--list` writes
+more than 35 ms (a ring), for more than 12 ms above 2 kHz (a ping), or between 80 and 300 Hz for more
+than 150 ms (a low bell or a drone; a thud's body dies sooner); its quieter frames must be noise-like
+too (a tone hidden under a burst); and, for every sound now, the harsh-edge and bright-share limits
+of v0.15h. A self-test in the same run proves each rule still catches its case (a bell, a beep, a
+short high ping, a low bell, a tone in noise) and passes noise, a thud, a slap, a stapler and a creak. v0.15h's files under this check:
+206 of 233 fail; the v0.15l render: 233 of 233 pass. `--list` writes
 `docs/reference/sfx-list.md`: every sound with its old and new character and the check's numbers.
 
 ## Render
