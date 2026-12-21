@@ -761,3 +761,33 @@ Levers: the Pin's `legendary` block (`chance`, `from_floor`, `to_floor`, `boss`)
 `senior.need` (how fast the bar fills once you have it) and the tiers; the Promotion Letter
 (`senior.fill`, `time`).
 
+
+### v0.15p: three colleagues the norm, eight the most (Mark, 21 Dec 2026)
+
+Mark: "iets minder obstakels en enemies per room. Ik denk 3 de norm, 8 max." (`docs/reference/floors.md`,
+v0.15p.) Measured with the bot (`tools/survival_probe.gd -- --seeds=16 --first=0 --floors=14 --human
+--character=N`, 16 seeds per character, one process at a time on the shared host). v0.15o = main at
+d3e4e8c, v0.15p = this change on top of it; same seeds.
+
+| Character | Build | alive after floor 2 | after 4 | after 8 | finished 14 | ½-hearts lost per room, floors 1-4 | clear time per room, floors 1-4 | ½-hearts per room, floors 5-8 | median run (min) |
+|---|---|---|---|---|---|---|---|---|---|
+| Mike | v0.15o | 94% | 56% | 25% | 2 | 0.34 | 8.5 s | 0.63 | 9.1 |
+| Mike | **v0.15p** | 100% | 69% | 38% | 1 | 0.18 | 6.2 s | 0.05 | 9.8 |
+| Jonathan | v0.15o | 88% | 62% | 19% | 1 | 0.65 | 8.0 s | 0.71 | 7.3 |
+| Jonathan | **v0.15p** | 100% | 50% | 31% | 0 | 0.22 | 5.9 s | 0.27 | 8.8 |
+| Hank | v0.15o | 100% | 75% | 19% | 0 | 0.70 | 6.1 s | 0.97 | 10.7 |
+| Hank | **v0.15p** | 100% | 69% | 6% | 0 | 0.39 | 4.7 s | 0.61 | 6.8 |
+| Vera | v0.15o | 94% | 62% | 25% | 2 | 0.48 | 7.8 s | 0.66 | 8.0 |
+| Vera | **v0.15p** | 94% | 56% | 31% | 0 | 0.25 | 5.9 s | 0.11 | 8.0 |
+
+Deaths by room over the 64 runs: v0.15o normal 25, champion 13, boss 21; v0.15p normal 23,
+champion 13, boss 27.
+
+Read: an ordinary room costs about half the half-hearts it did and is cleared about a quarter
+faster (three colleagues instead of five on floors 1-4). The run is not easier in the same
+measure: survival after floor 4 and floor 8 moves within the noise of 16 seeds (up for Mike and
+Jonathan to floor 8, down for Hank), the median run is about as long, and more runs end at a boss
+(fewer colleagues also means less experience and money before the boss). The difficulty now sits
+in the bosses and the champion groups, which this change leaves alone. Levers if Mark wants rooms
+harder again without more colleagues: `[enemies] hp_mult` or the per-floor `[floor_hp]`, or
+`levels.json` experience per colleague for the boss curve.

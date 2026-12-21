@@ -155,7 +155,7 @@ static func generate(rng: RngStreams, floor_index: int, cfg: Dictionary) -> Floo
 			w = scaled
 		var opts := {"terminal": true, "screens": rng.layout.randi_range(int(screens[0]), int(screens[1])) if r.kind == "normal" else 0,
 			"door_mask": r.mask, "clear_centre": r.kind != "normal", "types": cfg.get("types", []), "squads": cfg.get("squads", []),
-			"shape": shape}
+			"shape": shape, "desks": cfg.get("desks", [2, 4])}
 		# The treasure and boss rooms keep their middle free (pedestals, the boss fight).
 		var t: Array = templates if (r.kind == "normal" or r.kind == "start") and shape.is_empty() else []
 		if r.kind == "review":

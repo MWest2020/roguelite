@@ -308,8 +308,9 @@ func test_every_colleague_has_moves_with_tells_and_sounds() -> void:
 func test_fewer_colleagues_and_designed_squads() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	var cfg := pack.floor_config()
-	# v0.12 (Mark: "it's too easy still"): one more colleague per room than v0.11 (wave_base -7).
-	var limits := {0: 5, 3: 7, 7: 9}
+	# v0.15p (Mark, 21 Dec 2026: "3 de norm, 8 max"): three on floors 1-4, four on 5-8, seven at
+	# floor 14, never more than eight (v0.12: 5, 7, 9).
+	var limits := {0: 3, 3: 3, 7: 4, 13: 7}
 	for idx in limits:
 		var s: CoreSim = FLOOR.floor_sim("SQUAD%03d" % idx)
 		if idx > 0:
@@ -320,7 +321,8 @@ func test_fewer_colleagues_and_designed_squads() -> void:
 		var squads: Array = s.band.get("squads", [])
 		check(not squads.is_empty(), "floor %d has squads" % (idx + 1))
 		for r in s.floor.rooms:
-			if r.kind != "normal" or r.elite >= 0 or r.congregation or r.layout.waves.is_empty():
+			# A spawner room counts its De Zwam (one or two) on top: test_three_the_norm_eight_the_most.
+			if r.kind != "normal" or r.elite >= 0 or r.congregation or r.layout.waves.is_empty() or r.spawners:
 				continue
 			normal += 1
 			var wave: Array = r.layout.waves[0]
@@ -371,3 +373,34 @@ func test_sfx_bus_and_quieter_music() -> void:
 	fx.apply_volume()
 	fx.stop()
 	fx.queue_free()
+
+
+## v0.15p (Mark, 21 Dec 2026: "iets minder obstakels en enemies per room. Ik denk 3 de norm, 8
+## max"): the norm is three, and no ordinary room starts with more than eight, in overtime too and
+## with the spawners; fewer desks along the walls than v0.15o (2-4).
+func test_three_the_norm_eight_the_most() -> void:
+	var sizes := {}
+	var most := 0
+	var desks_seen := 0
+	var rooms_seen := 0
+	for idx in [0, 1, 2, 3, 5, 8, 13, 17, 24, 30]:
+		var s: CoreSim = FLOOR.floor_sim("DENSE%03d" % idx)
+		if idx > 0:
+			s.start_floor(idx)
+		check(s.room_max == 8, "floor %d: room_max 8 (%d)" % [idx + 1, s.room_max])
+		for r in s.floor.rooms:
+			if r.kind != "normal" or r.elite >= 0 or r.congregation or r.layout.waves.is_empty():
+				continue
+			var n: int = (r.layout.waves[0] as Array).size()
+			most = maxi(most, n)
+			if idx == 0 and r.layout.shape.is_empty():
+				sizes[n] = sizes.get(n, 0) + 1
+			if r.layout.shape.is_empty():
+				rooms_seen += 1
+				desks_seen += r.layout.obstacles.size() - r.layout.template_obstacles
+	check(most <= 8, "no ordinary room above eight (saw %d)" % most)
+	check(sizes.keys() == [3], "floor 1: three colleagues a room (%s)" % str(sizes))
+	check(rooms_seen > 0, "rooms seen")
+	# Desks (1-2) and screens; the screens are placed after the desks, so count both: at most a
+	# few pieces per room besides the template's own furniture and the terminal.
+	check(float(desks_seen) / rooms_seen <= 6.0, "few obstacles besides the template (%.1f a room)" % (float(desks_seen) / rooms_seen))
