@@ -346,6 +346,8 @@ var _rivals := {}
 ## The most enemies a wave may hold, whatever the quarter (EnemyPool holds 64; spec §11 counts
 ## on 40 on screen).
 const WAVE_MAX := 40
+## v0.15p: the most colleagues an ordinary room starts with (floors.json scale `room_max`).
+var room_max := WAVE_MAX
 const SPREAD_REACH := 140.0
 const SPREAD_COOLDOWN := 0.5
 var _spread_tick := {}
@@ -871,6 +873,12 @@ func _apply_band(index: int, cfg: Dictionary) -> void:
 	var wf := Tuning.per_floor(Tuning.floor_wave, index)
 	if wf != 1.0 and cfg.has("wave_sizes"):
 		cfg["wave_sizes"] = (cfg["wave_sizes"] as Array).map(func(n): return clampi(roundi(int(n) * wf), 1, WAVE_MAX))
+	# v0.15p (Mark, 21 Dec 2026: "3 de norm, 8 max"): no ordinary room above `room_max`, whatever
+	# the factors before it; a room event's extra wave and the spawners keep under it too.
+	room_max = clampi(int(sc.get("room_max", WAVE_MAX)), 1, WAVE_MAX)
+	if cfg.has("wave_sizes"):
+		cfg["wave_sizes"] = (cfg["wave_sizes"] as Array).map(func(n): return mini(int(n), room_max))
+	cfg["room_max"] = room_max
 	if q.has("screens") and cfg.has("screens"):
 		var sc0: Array = cfg["screens"]
 		cfg["screens"] = [maxi(int(sc0[0]) + int(q["screens"]), 0), maxi(int(sc0[1]) + int(q["screens"]), 0)]
@@ -1963,6 +1971,9 @@ func _spawn_wave(w: int) -> void:
 			enemies.rank[e] = 1
 	# v0.7 room event "wave": more of the same, from the mirrored spots.
 	var extra := int(round(room.waves[w].size() * (float(room_event.get("wave", 1.0)) - 1.0)))
+	# v0.15p: an ordinary room stays at room_max with the extra wave (champions, bosses excepted).
+	if not floor_mode or floor == null or floor.room(room_id).elite < 0:
+		extra = mini(extra, room_max - room.waves[w].size())
 	for k in clampi(extra, 0, room.waves[w].size()):
 		var entry: Array = room.waves[w][k]
 		var t: int = entry[0]
