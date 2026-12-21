@@ -48,6 +48,16 @@ func whipping() -> bool:
 	return worn and not _whips.is_empty()
 
 
+## A new run: nothing of the last one's whips or alert carries over.
+func reset() -> void:
+	_whips.clear()
+	_alert = 0.0
+	_alert_at = Vector2(24, -10)
+	_sway = 0.0
+	worn = false
+	queue_redraw()
+
+
 ## Once per simulated tick: the tick's lashes and the nearest colleague.
 func ingest() -> void:
 	if sim == null or not worn or cfg.is_empty():
@@ -58,7 +68,8 @@ func ingest() -> void:
 	for l in sim.ev_lash:
 		if str(l[2]) == "whip":
 			continue  # Vera's Patch Cable: its own cable from the hand (fx_view)
-		var to: Vector2 = GameView.to_screen_f(l[1]) + Vector2(0, -8) - feet - Vector2(0, float(cfg.get("feet", 16)))
+		# Where fx_view puts the sparks of the hit (10 world units up), from the feet.
+		var to: Vector2 = GameView.to_screen_f(l[1] + Vector2(0, -10)) - feet - Vector2(0, float(cfg.get("feet", 16)))
 		_whips = [[to, WHIP_LIFE]]
 	var near := -1
 	var best := float(cfg.get("alert", 110.0))
@@ -70,8 +81,10 @@ func ingest() -> void:
 			best = d
 			near = e
 	if near >= 0:
-		var rel: Vector2 = (sim.enemies.pos[near] - sim.player_pos) * GameView.SCALE
-		_alert_at = rel.normalized() * 22.0 + Vector2(0, -12)
+		var dir: Vector2 = (sim.enemies.pos[near] - sim.player_pos).normalized()
+		_alert_at = dir * 22.0 + Vector2(0, -16)
+		# Risen means off the floor, also at a colleague straight below.
+		_alert_at.y = minf(_alert_at.y, -6.0)
 
 
 ## Per tick, after ingest: the whips run down, the alert glides in or out.
@@ -119,8 +132,9 @@ func rest_points() -> PackedVector2Array:
 	return out
 
 
-## The tentacle risen and pointing at `tip` (local, facing right), swaying `sway` pixels.
-func reach_points(tip: Vector2, sway: float) -> PackedVector2Array:
+## The tentacle risen and pointing at `tip` (local, facing right): a bow of `sway` pixels, and an
+## S-wave of `wave` pixels travelling along it (`phase`), zero at the root and the tip.
+func reach_points(tip: Vector2, sway: float, wave := 0.0, phase := 0.0) -> PackedVector2Array:
 	var root := _pt(cfg.get("root", [5, 0]))
 	var dv := tip - root
 	var n := Vector2(-dv.y, dv.x).normalized() if dv.length() > 0.1 else Vector2.UP
@@ -128,7 +142,7 @@ func reach_points(tip: Vector2, sway: float) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for i in POINTS:
 		var t := float(i) / (POINTS - 1)
-		out.append(_bez(root, ctrl, tip, t))
+		out.append(_bez(root, ctrl, tip, t) + n * wave * sin(t * TAU - phase) * sin(t * PI))
 	return out
 
 
@@ -150,43 +164,66 @@ func pose() -> PackedVector2Array:
 		var root := _pt(cfg.get("root", [5, 0]))
 		if (target - root).length() > max_len:
 			target = root + (target - root).normalized() * max_len
-		# The whip: a wave travels along it on the way out, and it lands straight.
-		var wv := reach_points(pts[POINTS - 1].lerp(target, ext), 9.0 * sin(u * PI * 2.0) * (1.0 - ext * 0.6))
+		# The whip: an S-wave runs along it on the way out and dies down as it lands, then it curls back.
+		var wv := reach_points(pts[POINTS - 1].lerp(target, ext), 6.0 * (1.0 - u), 7.0 * (1.0 - ext * 0.7), u * TAU * 1.5)
 		for i in POINTS:
 			pts[i] = pts[i].lerp(wv[i], clampf(ext * 1.6, 0.0, 1.0))
 	return pts
 
 
+## The pose resampled every ~1.2 pixels along its length, so a long whip stays one body (agy's
+## review: 26 discs over 90 pixels came apart into dots).
+static func dense(pts: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in pts.size() - 1:
+		var a := pts[i]
+		var b := pts[i + 1]
+		var steps := maxi(1, int(ceilf(a.distance_to(b) / 1.2)))
+		for k in steps:
+			out.append(a.lerp(b, float(k) / steps))
+	out.append(pts[pts.size() - 1])
+	return out
+
+
 func _draw() -> void:
 	if not active():
 		return
-	var pts := pose()
+	var pts := dense(pose())
 	var col: Dictionary = cfg.get("colors", {})
 	var light := Color.html(str(col.get("light", "#a47c96")))
 	var mid := Color.html(str(col.get("mid", "#745470")))
 	var dark := Color.html(str(col.get("dark", "#48324c")))
-	var ink := Color.html(str(col.get("ink", "#1a1420")))
+	var ink := Color.html(str(col.get("ink", "#14121c")))
 	var bone := Color.html(str(col.get("bone", "#ece4d2")))
 	var sclera := Color.html(str(col.get("sclera", "#e8dec4")))
 	var iris := Color.html(str(col.get("iris", "#802c34")))
 	var s := -1.0 if flip else 1.0
-	var at := func(p: Vector2) -> Vector2: return Vector2(p.x * s + 0.5, p.y - 0.5).round()
-	var radius := func(i: int) -> float: return 3.2 * (1.0 - float(i) / POINTS) + 0.8
-	# Ink outline, the dark underside, the body, a light top: pixel discs along the curve.
-	for i in POINTS:
-		draw_circle(at.call(pts[i]), radius.call(i) + 1.0, ink, true, -1.0, false)
-	for i in POINTS:
-		draw_circle(at.call(pts[i]) + Vector2(0, 0.5), radius.call(i), dark, true, -1.0, false)
-	for i in POINTS:
-		draw_circle(at.call(pts[i]), radius.call(i) - 0.6, mid, true, -1.0, false)
-	for i in range(0, POINTS - 3):
-		draw_circle(at.call(pts[i]) + Vector2(0, -radius.call(i) * 0.45).round(), maxf(radius.call(i) * 0.35, 0.6), light, true, -1.0, false)
-	# Pale suckers along the underside.
-	for i in range(2, POINTS - 4, 2):
-		var p: Vector2 = at.call(pts[i])
-		draw_rect(Rect2(p + Vector2(0, roundf(radius.call(i) - 0.6)), Vector2(2, 1)), bone)
-	# Its eye near the tip (the sprite's eye, v0.13: it blinks there; here it is open, it is looking).
-	var e: Vector2 = at.call(pts[POINTS - 6]) + Vector2(-1, -1)
-	draw_rect(Rect2(e - Vector2(1, 1), Vector2(4, 4)), ink)
-	draw_rect(Rect2(e, Vector2(2, 2)), sclera)
-	draw_rect(Rect2(e + Vector2(1 if s > 0 else 0, 0), Vector2(1, 1)), iris)
+	var n := pts.size()
+	var at := PackedVector2Array()
+	var normal := PackedVector2Array()  # the underside: the normal that points down the screen
+	for i in n:
+		at.append(Vector2(pts[i].x * s, pts[i].y).round())
+		var tan := (pts[mini(i + 1, n - 1)] - pts[maxi(i - 1, 0)]) * Vector2(s, 1)
+		var nv := Vector2(-tan.y, tan.x).normalized() if tan.length() > 0.01 else Vector2.DOWN
+		normal.append(nv if nv.y >= 0.0 else -nv)
+	var radius := func(i: int) -> float: return 3.2 * (1.0 - float(i) / n) + 0.8
+	# Ink outline, the dark underside, the body, a light top.
+	for i in n:
+		draw_circle(at[i], radius.call(i) + 1.0, ink, true, -1.0, false)
+	for i in n:
+		draw_circle(at[i] + normal[i] * 0.5, radius.call(i), dark, true, -1.0, false)
+	for i in n:
+		draw_circle(at[i] - normal[i] * 0.3, maxf(radius.call(i) - 0.6, 0.5), mid, true, -1.0, false)
+	for i in range(0, n - 6):
+		draw_circle((at[i] - normal[i] * radius.call(i) * 0.45).round(), maxf(radius.call(i) * 0.3, 0.5), light, true, -1.0, false)
+	# Pale suckers on the underside, every few pixels, not too near the tip.
+	for i in range(3, n - 8, 4):
+		draw_rect(Rect2((at[i] + normal[i] * (radius.call(i) - 0.8)).round(), Vector2(1, 1)), bone)
+	# Its eye, a few pixels from the tip on a small swelling, looking where the tip goes.
+	var ke := maxi(n - 6, 0)
+	var e := at[ke]
+	var look := (at[n - 1] - at[maxi(n - 3, 0)]).normalized()
+	draw_circle(e, 3.0, ink, true, -1.0, false)
+	draw_circle(e, 2.2, mid, true, -1.0, false)
+	draw_rect(Rect2(e - Vector2(1, 1), Vector2(2, 2)), sclera)
+	draw_rect(Rect2((e - Vector2(0.5, 0.5) + look * 0.6).floor(), Vector2(1, 1)), iris)

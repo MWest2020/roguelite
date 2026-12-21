@@ -101,3 +101,40 @@ func test_without_the_tentacle_nothing_is_drawn() -> void:
 		v.advance(CoreSim.DT)
 	check(not v.active(), "not worn (a Senior form that hides it, or not carried): nothing drawn, fx_view keeps the plain lash")
 	v.queue_free()
+
+
+## agy's review: the cable whip of another item is not the tentacle's, a colleague straight below
+## still has it rise off the floor, and a new run starts clean.
+func test_cable_whips_south_alerts_and_a_new_run() -> void:
+	var s := _arm_sim()
+	var v := _view(s)
+	s.ev_lash.append([s.player_pos, s.player_pos + Vector2(100, 0), "whip", -1])
+	v.ingest()
+	check(not v.whipping(), "a Patch Cable whip is not the tentacle's")
+	s.ev_lash.clear()
+	s._add_enemy(0, s.player_pos + Vector2(0, 70))
+	for t in 20:
+		v.ingest()
+		v.advance(CoreSim.DT)
+	var p := v.pose()
+	check(p[p.size() - 1].y < -3.0, "at a colleague straight below it still rises (tip at %.1f)" % p[p.size() - 1].y)
+	v.reset()
+	check(not v.active() and not v.worn, "a new run: nothing carried over")
+	v.queue_free()
+
+
+func test_fx_draws_the_plain_lash_only_without_the_tentacle() -> void:
+	var s := _arm_sim()
+	var fx = preload("res://game/fx_view.gd").new()
+	fx.pal = {"glitch-cyan": Color.CYAN, "paper": Color.WHITE, "possessed": Color.RED, "void": Color.BLACK, "fluorescent": Color.YELLOW}
+	fx.sim = s
+	s.ev_lash.append([s.player_pos, s.player_pos + Vector2(100, 0), "strike", 1])
+	s.ev_lash.append([s.player_pos, s.player_pos + Vector2(80, 0), "whip", -1])
+	fx.tentacle_worn = true
+	fx.ingest()
+	eq(fx._lashes.size(), 1, "worn: only the cable whip is drawn by fx_view")
+	fx._lashes.clear()
+	fx.tentacle_worn = false
+	fx.ingest()
+	eq(fx._lashes.size(), 2, "not worn: fx_view draws both")
+	fx.free()

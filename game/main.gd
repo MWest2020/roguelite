@@ -371,6 +371,9 @@ func _new_run(seed_code: String) -> void:
 	_room_view._room_index = -1
 	_room_front._room_index = -1
 	_drift.reset()
+	if _tentacle != null:
+		_tentacle.reset()
+		_fx.tentacle_worn = false
 	_hud.reset_run()
 	_objects.invalidate()
 	_apply_look()
@@ -2543,8 +2546,8 @@ func _render(stepped := true) -> void:
 			_player.flip_h = ax < 0.0
 	_player.frame = 0 if _player_walk == 0.0 else (int(_player_walk) / WALK_TICKS + 1) % _player.hframes
 	# v0.15i: the tentacle moves first, so its strip hides in the same frame the drawn one shows.
+	_sync_tentacle()
 	if stepped and _tentacle != null:
-		_tentacle.sim = sim
 		_tentacle.ingest()
 		_tentacle.advance(CoreSim.DT)
 	_update_wear()
@@ -2582,8 +2585,9 @@ func _render(stepped := true) -> void:
 
 ## v0.3 wearables: the overlays of the carried items' `visual.wear`, following the player's frame
 ## and facing (Mark: "Changes in appearance on the main character").
-func _update_wear() -> void:
-	var keys := ""
+## v0.15i: the wearables shown now: the carried items', the outfit, the Super Senior's tier, minus
+## what a Senior form redraws (shared by _update_wear and _sync_tentacle).
+func _worn_now() -> Dictionary:
 	var worn := {}
 	for it in (held + sim.transforms if sim != null else held):
 		var w = it.visual.get("wear", null)
@@ -2603,6 +2607,27 @@ func _update_wear() -> void:
 	if sim != null and sim.senior_tier > 0:
 		for k in current_character().get("senior", {}).get("hide_wear", []):
 			worn.erase(str(k))
+	return worn
+
+
+## v0.15i: the moving tentacle learns, before it reads this tick's lashes, whether it is worn (also
+## not while a Senior form hides it), which way the player faces and which sim it follows; fx_view
+## draws the plain lash only when it is not (agy's review: in _update_wear this came a tick late).
+func _sync_tentacle() -> void:
+	if _tentacle == null:
+		return
+	var on := sim != null and _worn_now().has(str(_tentacle.cfg.get("wear", "")))
+	if on != _tentacle.worn or _player.flip_h != _tentacle.flip:
+		_tentacle.queue_redraw()
+	_tentacle.sim = sim
+	_tentacle.worn = on
+	_tentacle.flip = _player.flip_h
+	_fx.tentacle_worn = on
+
+
+func _update_wear() -> void:
+	var keys := ""
+	var worn := _worn_now()
 	for k in worn:
 		keys += k
 	# v0.13 eyes on the mutations: a blink now and then, wide after an explosion nearby.
@@ -2617,13 +2642,7 @@ func _update_wear() -> void:
 	# the halo rises over the third eye when both are worn.
 	var lifts: Dictionary = pack.meta.get("wear_lift", {})
 	# v0.15i: while the tentacle rises or whips, the drawn one stands in for its strip.
-	var tentacle_key := ""
-	if _tentacle != null:
-		tentacle_key = str(_tentacle.cfg.get("wear", ""))
-		_tentacle.sim = sim
-		_tentacle.worn = sim != null and worn.has(tentacle_key)
-		_tentacle.flip = _player.flip_h
-		_fx.tentacle_worn = _tentacle.worn
+	var tentacle_key := str(_tentacle.cfg.get("wear", "")) if _tentacle != null else ""
 	for w in _wear_sprites:
 		w.visible = worn.has(w.get_meta("wear"))
 		if w.visible and _tentacle != null and str(w.get_meta("wear")) == tentacle_key and _tentacle.active():
