@@ -19,5 +19,8 @@
     "radius": 46,
     "sprite": "characters/fan.png"
   },
-  "unlock": "default"
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-bureauventilator.png"
+  }
 }

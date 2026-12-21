@@ -28,6 +28,7 @@
   },
   "unlock": "default",
   "visual": {
-    "wear": "hat"
+    "wear": "hat",
+    "sprite": "props/icon-de-headhunter.png"
   }
 }

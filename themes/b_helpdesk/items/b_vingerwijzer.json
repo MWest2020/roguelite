@@ -26,5 +26,8 @@
       }
     }
   ],
-  "unlock": "achievement:blameless_postmortem"
+  "unlock": "achievement:blameless_postmortem",
+  "visual": {
+    "sprite": "props/icon-vingerwijzer.png"
+  }
 }

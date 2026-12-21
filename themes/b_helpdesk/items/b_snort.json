@@ -19,5 +19,8 @@
     "damageMult": 1.5,
     "sprite": "characters/snort.png"
   },
-  "unlock": "default"
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-snort.png"
+  }
 }

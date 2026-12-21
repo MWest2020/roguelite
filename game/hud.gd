@@ -677,11 +677,13 @@ func _draw() -> void:
 		var cx := 344.0
 		var rel: String = sim.active_item.visual.get("sprite", "")
 		var icon := pack.texture(rel) if not rel.is_empty() else null
+		# v0.15n: the icons are 16x16 (art/items-v15n), so the icon starts at the top and the
+		# charge pips sit one pixel high under it, above the band's edge.
 		if icon != null:
-			draw_texture(icon, Vector2(cx, 1))
+			draw_texture(icon, Vector2(cx - 1, 0))
 		var charges := mini(int(sim.active_item.active.get("charges", 1)), 6)
 		for k in charges:
-			draw_rect(Rect2(cx - 2 + k * 3, 15, 2, 2), _c("possessed") if k < sim.active_charges else _c("uptime-off"))
+			draw_rect(Rect2(cx - 2 + k * 3, 16, 2, 1), _c("possessed") if k < sim.active_charges else _c("uptime-off"))
 		# v0.5: the way to the next charge as a thin bar left of the icon (rooms or freed
 		# colleagues; an item saved for the boss shows none: it comes back on the next floor).
 		var fill := sim.active_fill()

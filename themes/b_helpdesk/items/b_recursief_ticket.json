@@ -31,7 +31,8 @@
     }
   ],
   "visual": {
-    "projectileTint": "#7fd1ff"
+    "projectileTint": "#7fd1ff",
+    "sprite": "props/icon-recursief-ticket.png"
   },
   "unlock": "default"
 }

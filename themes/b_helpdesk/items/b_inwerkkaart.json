@@ -19,7 +19,7 @@
     "charges": 2
   },
   "visual": {
-    "sprite": "props/card.png",
+    "sprite": "props/icon-inwerkkaart.png",
     "wear": "badge"
   },
   "unlock": "default"

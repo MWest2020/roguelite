@@ -102,7 +102,7 @@ func test_new_sprites_for_the_content() -> void:
 	check(not pack.meta.get("wear", {}).has("senior_1"), "the shared hair overlays are retired")
 	for n in ICONS:
 		var t := pack.texture("props/icon-%s.png" % n)
-		check(t != null and t.get_size() == Vector2(12, 13), "icon-%s.png at the pedestal size" % n)
+		check(t != null and t.get_size() == Vector2(16, 16), "icon-%s.png at the pedestal size (16x16 since v0.15n)" % n)
 	for n in SHOTS:
 		check(pack.texture("projectiles/%s.png" % n) != null, "projectiles/%s.png exists" % n)
 
