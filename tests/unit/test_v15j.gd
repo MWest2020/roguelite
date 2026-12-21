@@ -79,6 +79,37 @@ func test_another_bubble_takes_a_words_place() -> void:
 	h._barks.append([s.enemies.id[0], "WORD_DE_KLANT_0", HUD.WORD_TIME])
 	h.free_bubble(Vector2(100, 100), "x")
 	check(h._barks.filter(func(b): return str(b[1]).begins_with("WORD_")).is_empty(), "a line over the player makes the word go")
+	h._free_bubbles.clear()
+	h._barks.append([s.enemies.id[0], "WORD_DE_KLANT_0", HUD.WORD_TIME])
+	h.taunt(0, "x")
+	check(h._barks.filter(func(b): return str(b[1]).begins_with("WORD_")).is_empty(), "a boss taunt makes the word go")
+	h.free()
+
+
+func test_no_word_while_anything_else_is_up() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	var s: CoreSim = FLOOR.floor_sim("V15JHOLD")
+	s._add_enemy(0, s.player_pos + Vector2(120, 60))
+	var h = HUD.new()
+	h.pack = pack
+	h.sim = s
+	var setups := {
+		"a bubble over the player": func(): h._free_bubbles = [[Vector2(10, 10), "x", 2.0]],
+		"a boss taunt": func(): h._taunts = [[0, "x", 2.0]],
+		"a rival's reply waiting": func(): h._reply = [s.enemies.id[0], "x", 2.0],
+		"a floor banner": func(): h._banner_time = 2.0,
+		"a title card": func(): h._intro_time = 2.0,
+	}
+	for what in setups:
+		h._free_bubbles.clear()
+		h._taunts.clear()
+		h._reply = []
+		h._banner_time = 0.0
+		h._intro_time = 0.0
+		h._barks.clear()
+		setups[what].call()
+		h._word_wait = 0.0
+		check(not h._words(s.rng.visual, 0.1), "no word while %s is up" % what)
 	h.free()
 
 
@@ -90,3 +121,4 @@ func test_the_first_certificates_come_as_one_toast() -> void:
 	check(not MAIN.cert_toast_due(start_end + 600, 0.5, 1), "later in the run a new one still waits its moment")
 	check(MAIN.cert_toast_due(start_end + 600, -0.1, 1), "and then has its own toast, as before")
 	check(not MAIN.cert_toast_due(start_end + 600, -1.0, 0), "nothing gathered, nothing shown")
+	check(MAIN.cert_toast_due(120, 0.5, 2, true), "a run that ends inside the window still shows its certificates")

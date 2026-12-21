@@ -332,6 +332,7 @@ func _new_run(seed_code: String) -> void:
 	held = sim.held
 	_feed.reset(sim)
 	_certs.clear()
+	_cert_wait = 0.0
 	# --floor=N (screenshots, tests) or the balance file's start_floor: start on floor N (1-based).
 	var first := int(config.get("floor", _challenge.get("start_floor", pack.balance.debug("start_floor"))))
 	if sim.floor_mode and first > 1:
@@ -1903,7 +1904,8 @@ func _count_progress() -> void:
 	if not title.is_empty() and title != progress.title_key(before):
 		_hud.say(tr("UI_ACH_NEW_TITLE") % tr(title), tr("ACH_CERTIFICATE"))
 	_cert_wait -= CoreSim.DT
-	if cert_toast_due(sim.tick, _cert_wait, _certs.size()):
+	# A run that ends inside the window still shows what it earned (agy's review).
+	if cert_toast_due(sim.tick, _cert_wait, _certs.size(), sim.player_dead and _dead_time == 0.0):
 		_hud.toast(tr("UI_ACH_CERTIFICATE") % Progress.text(_certs[0], "name") if _certs.size() == 1 else tr("UI_ACH_CERTIFICATES") % _certs.size())
 		_certs.clear()
 	var dying := sim.player_dead and _dead_time == 0.0
@@ -1914,8 +1916,8 @@ func _count_progress() -> void:
 
 ## v0.15j (M5): the gathered certificates get their toast now: some are waiting, the last one came
 ## a moment ago, and the run's first CERT_START_WINDOW seconds are over (those gather into one).
-static func cert_toast_due(tick: int, wait: float, pending: int) -> bool:
-	return pending > 0 and wait <= 0.0 and tick * CoreSim.DT >= CERT_START_WINDOW
+static func cert_toast_due(tick: int, wait: float, pending: int, flush := false) -> bool:
+	return pending > 0 and (flush or (wait <= 0.0 and tick * CoreSim.DT >= CERT_START_WINDOW))
 
 
 ## v0.8.1: the first key, click, tap or button starts the music, on the first screen too and
