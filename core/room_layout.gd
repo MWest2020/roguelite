@@ -156,7 +156,7 @@ static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: i
 	# Desks against the top or bottom wall, clear of the doors and of each other.
 	# v0.15p (Mark: "iets minder obstakels"): opts `desks` [min, max] (2-4 before).
 	var desks: Array = opts.get("desks", [2, 4])
-	var obstacle_count := template_count + rng.randi_range(int(desks[0]), int(desks[desks.size() - 1]))
+	var obstacle_count := template_count + (0 if desks.is_empty() else rng.randi_range(int(desks[0]), int(desks[desks.size() - 1])))
 	var tries := 0 if room.shape.is_empty() else 40
 	while room.obstacles.size() < obstacle_count and tries < 40:
 		tries += 1
