@@ -1034,6 +1034,12 @@ func _build_nodes() -> void:
 	_tentacle = TentacleView.new()
 	_tentacle.setup(pack.meta.get("tentacle", {}))
 	_player.add_child(_tentacle)
+	# v0.15m: it grows from the back, behind the wings and the gills: drawn right after its strip
+	# (theme.json `wear` order: m_tentacle before m_wings), not over the other mutations.
+	for w in _wear_sprites:
+		if str(w.get_meta("wear")) == str(_tentacle.cfg.get("wear", "")):
+			_player.move_child(_tentacle, w.get_index() + 1)
+			break
 	# Light pools and vignette over the room, the player shots and the characters, under effects,
 	# enemy shots, the HUD and the hitbox.
 	_light = preload("res://game/light_view.gd").new()
