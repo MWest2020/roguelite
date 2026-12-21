@@ -19,6 +19,7 @@
   },
   "unlock": "default",
   "visual": {
-    "wear": "headset"
+    "wear": "headset",
+    "sprite": "props/icon-verse-oorkussens.png"
   }
 }

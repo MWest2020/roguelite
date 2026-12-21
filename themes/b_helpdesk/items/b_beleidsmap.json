@@ -23,6 +23,7 @@
   },
   "unlock": "default",
   "visual": {
-    "wear": "tie"
+    "wear": "tie",
+    "sprite": "props/icon-beleidsmap.png"
   }
 }

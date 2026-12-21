@@ -25,5 +25,8 @@
   "movement": {
     "immune": 1.0
   },
-  "unlock": "achievement:rust_evangelist"
+  "unlock": "achievement:rust_evangelist",
+  "visual": {
+    "sprite": "props/icon-borrow-checker.png"
+  }
 }

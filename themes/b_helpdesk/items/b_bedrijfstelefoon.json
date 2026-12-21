@@ -32,7 +32,8 @@
       ],
       "orient": "tumble",
       "trail": null
-    }
+    },
+    "sprite": "props/icon-bedrijfstelefoon.png"
   },
   "unlock": "default"
 }

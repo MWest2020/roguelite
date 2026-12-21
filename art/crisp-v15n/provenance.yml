@@ -1,0 +1,9 @@
+# Provenance (AGENTS.md: every asset records its provenance).
+drawn_by: "code (art/crisp-v15n/build.py: a shape-neutral clean-up of the four walk strips), Claude, coding session, 2026-12-21"
+model: none
+reference_images: none
+concept: "Mark's mail of 21 Dec 2026 on polish-4: characters as crisp as his reference (concepts only): no single-pixel grain, no loose bits, a closed ink outline. No pose, frame or size change."
+outputs:
+  - "themes/b_helpdesk/characters/speler.png, speler-snel.png, speler-zwaar.png, speler-vera.png (in place)"
+  - "docs/images/v0.15n/characters-before-after.png"
+approved_by: "nobody yet"

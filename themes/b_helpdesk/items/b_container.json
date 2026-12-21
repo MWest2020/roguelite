@@ -23,5 +23,8 @@
   "movement": {
     "immune": 1.0
   },
-  "unlock": "achievement:works_on_my_machine"
+  "unlock": "achievement:works_on_my_machine",
+  "visual": {
+    "sprite": "props/icon-container.png"
+  }
 }

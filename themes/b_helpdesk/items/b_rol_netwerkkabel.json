@@ -23,6 +23,7 @@
   },
   "unlock": "default",
   "visual": {
-    "wear": "cable"
+    "wear": "cable",
+    "sprite": "props/icon-rol-netwerkkabel.png"
   }
 }

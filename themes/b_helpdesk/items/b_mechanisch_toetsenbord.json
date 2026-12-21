@@ -42,7 +42,8 @@
       ],
       "orient": "velocity",
       "trail": null
-    }
+    },
+    "sprite": "props/icon-mechanisch-toetsenbord.png"
   },
   "unlock": "default"
 }
