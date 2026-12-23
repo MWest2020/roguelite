@@ -1,0 +1,32 @@
+{
+  "id": "b_draaistoel",
+  "theme": "B",
+  "name": "ITEM_B_DRAAISTOEL_NAME",
+  "flavor": "ITEM_B_DRAAISTOEL_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "melee",
+    "family:chairs"
+  ],
+  "swing": {
+    "reach": 58,
+    "arc": 360,
+    "damage": 1.6,
+    "knockback": 30,
+    "deflect": 1,
+    "rate": 0.75,
+    "spin": 1,
+    "spin_move": 0.7
+  },
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-draaistoel.png",
+    "wear": "swivelchair"
+  }
+}

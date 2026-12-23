@@ -1,0 +1,32 @@
+{
+  "id": "b_thermosbeker",
+  "theme": "B",
+  "name": "ITEM_B_THERMOSBEKER_NAME",
+  "flavor": "ITEM_B_THERMOSBEKER_FLAVOR",
+  "type": "passive",
+  "quality": 1,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "melee",
+    "family:mugs",
+    "status:wet"
+  ],
+  "swing": {
+    "status": "wet",
+    "reach": 56,
+    "arc": 110,
+    "damage": 1.6,
+    "knockback": 18,
+    "deflect": 1,
+    "rate": 0.8
+  },
+  "unlock": "achievement:welcome_aboard",
+  "visual": {
+    "sprite": "props/icon-thermosbeker.png",
+    "wear": "travelmug"
+  }
+}

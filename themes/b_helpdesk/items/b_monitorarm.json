@@ -1,0 +1,30 @@
+{
+  "id": "b_monitorarm",
+  "theme": "B",
+  "name": "ITEM_B_MONITORARM_NAME",
+  "flavor": "ITEM_B_MONITORARM_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "shop"
+  ],
+  "tags": [
+    "melee",
+    "family:rulers"
+  ],
+  "swing": {
+    "reach": 132,
+    "arc": 20,
+    "damage": 2.8,
+    "knockback": 28,
+    "deflect": 1,
+    "rate": 1.5,
+    "pierce": 3
+  },
+  "unlock": "achievement:desk_drawer_hoarder",
+  "visual": {
+    "sprite": "props/icon-monitorarm.png",
+    "wear": "monitorarm"
+  }
+}

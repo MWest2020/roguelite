@@ -1,0 +1,32 @@
+{
+  "id": "b_stalen_liniaal",
+  "theme": "B",
+  "name": "ITEM_B_STALEN_LINIAAL_NAME",
+  "flavor": "ITEM_B_STALEN_LINIAAL_FLAVOR",
+  "type": "passive",
+  "quality": 1,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "melee",
+    "family:rulers"
+  ],
+  "swing": {
+    "reach": 92,
+    "arc": 26,
+    "damage": 1.9,
+    "knockback": 18,
+    "deflect": 1,
+    "rate": 0.8,
+    "pierce": 2,
+    "lunge": 10
+  },
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-stalen-liniaal.png",
+    "wear": "ruler"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "b_golfparaplu",
+  "theme": "B",
+  "name": "ITEM_B_GOLFPARAPLU_NAME",
+  "flavor": "ITEM_B_GOLFPARAPLU_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "melee",
+    "family:umbrellas"
+  ],
+  "swing": {
+    "reach": 96,
+    "arc": 70,
+    "damage": 2.0,
+    "knockback": 30,
+    "deflect": 1,
+    "rate": 1.0,
+    "lunge": 34,
+    "parry": 1.0,
+    "parry_damage": 1.0
+  },
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-golfparaplu.png",
+    "wear": "golfbrolly"
+  }
+}

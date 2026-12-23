@@ -3418,7 +3418,79 @@
     "ITEM_B_PROMOTIEBRIEF_NAME": {"nl": "Promotiebrief", "en": "Promotion Letter"},
     "ITEM_B_PROMOTIEBRIEF_FLAVOR": {"nl": "Met het Twintigjarig Dienstspeldje vult je Super Senior-balk anderhalf keer zo snel en duurt langer. De salarisschaal volgt 'in Q3'.", "en": "With the Twenty-Year Service Pin, your Super Senior bar fills one and a half times as fast and lasts longer. The pay grade follows 'in Q3'."},
     "ITEM_B_DIENSTJARENSPELD_NAME": {"nl": "Twintigjarig Dienstspeldje", "en": "Twenty-Year Service Pin"},
-    "ITEM_B_DIENSTJARENSPELD_FLAVOR": {"nl": "Legendarisch. Geeft je de Super Senior-balk: elke vrijgemaakte collega vult hem. Uitgereikt na twintig jaar; jij vond hem in een la.", "en": "Legendary. Gives you the Super Senior bar: every freed colleague fills it. Awarded after twenty years; you found it in a drawer."}
+    "ITEM_B_DIENSTJARENSPELD_FLAVOR": {"nl": "Legendarisch. Geeft je de Super Senior-balk: elke vrijgemaakte collega vult hem. Uitgereikt na twintig jaar; jij vond hem in een la.", "en": "Legendary. Gives you the Super Senior bar: every freed colleague fills it. Awarded after twenty years; you found it in a drawer."},
+
+    "ITEM_B_NIETMACHINE_NAME": {"nl": "Nietmachine", "en": "Desk Stapler"},
+
+    "ITEM_B_NIETMACHINE_FLAVOR": {"nl": "Snelle tikken. Elke derde niet je de collega vast in een overleg.", "en": "Quick bashes. Every third staples the colleague into a meeting."},
+
+    "ITEM_B_PERFORATOR_NAME": {"nl": "Zware Perforator", "en": "Heavy Hole Punch"},
+
+    "ITEM_B_PERFORATOR_FLAVOR": {"nl": "Langzaam en van boven. Elke klap een kleine schokgolf en een regen confetti; wat hij raakt, gaat laggen.", "en": "Slow, from above. Every slam a small shockwave and a shower of confetti; whatever it hits starts to lag."},
+
+    "ITEM_B_STALEN_LINIAAL_NAME": {"nl": "Stalen Liniaal", "en": "Steel Ruler"},
+
+    "ITEM_B_STALEN_LINIAAL_FLAVOR": {"nl": "Een lange, smalle steek die door twee collega's heen gaat. Dertig centimeter gelijk hebben.", "en": "A long, narrow thrust through two colleagues. Thirty centimetres of being right."},
+
+    "ITEM_B_MONITORARM_NAME": {"nl": "Monitorarm", "en": "Monitor Arm"},
+
+    "ITEM_B_MONITORARM_FLAVOR": {"nl": "De langste steek van het gebouw, door drie collega's heen. Traag, want ergonomisch.", "en": "The longest thrust in the building, through three colleagues. Slow, because ergonomic."},
+
+    "ITEM_B_GESPLITST_TOETSENBORD_NAME": {"nl": "Gesplitst Toetsenbord", "en": "Split Keyboard"},
+
+    "ITEM_B_GESPLITST_TOETSENBORD_FLAVOR": {"nl": "Twee halve zwaaien, eerst links en dan rechts, elk met een kleine sikkel. Goed voor je polsen.", "en": "Two half swings, left then right, each with a small crescent. Good for your wrists."},
+
+    "ITEM_B_NUMPAD_NAME": {"nl": "Losse Numpad", "en": "Loose Numpad"},
+
+    "ITEM_B_NUMPAD_FLAVOR": {"nl": "Heel snel, heel licht. Na elke tiende tik vliegt er een sikkel cijfers achteraan.", "en": "Very fast, very light. Every tenth tap sends a crescent of digits after it."},
+
+    "ITEM_B_GOLFPARAPLU_NAME": {"nl": "Golfparaplu", "en": "Golf Umbrella"},
+
+    "ITEM_B_GOLFPARAPLU_FLAVOR": {"nl": "Uitval naar voren; daarna staat hij een seconde open en slaat hij schoten terug naar wie ze stuurde.", "en": "Lunge in; then it stays open for a second and bats shots back at whoever sent them."},
+
+    "ITEM_B_KANTINEDIENBLAD_NAME": {"nl": "Kantinedienblad", "en": "Canteen Tray"},
+
+    "ITEM_B_KANTINEDIENBLAD_FLAVOR": {"nl": "Een zwaai die een schot raakt, stuurt het dubbel zo hard terug. Kroketten niet inbegrepen.", "en": "A swing that meets a shot sends it back twice as hard. Croquettes not included."},
+
+    "ITEM_B_HOORN_KRULSNOER_NAME": {"nl": "Hoorn aan het Krulsnoer", "en": "Handset on a Coiled Cord"},
+
+    "ITEM_B_HOORN_KRULSNOER_FLAVOR": {"nl": "Zweept uit en veert terug. Wie hij raakt, staat in de wacht en meldt zich afwezig.", "en": "Whips out and springs back. Whoever it hits is put on hold and goes out of office."},
+
+    "ITEM_B_BADGEJOJO_NAME": {"nl": "Pasjesjojo", "en": "Badge Reel"},
+
+    "ITEM_B_BADGEJOJO_FLAVOR": {"nl": "Kort en snel heen en terug, en altijd raak bij de collega recht voor je. Die staat meteen in de CC.", "en": "Short and fast, out and back, and it always finds the colleague right in front of you. Straight into CC."},
+
+    "ITEM_B_LAPTOPLADER_NAME": {"nl": "Laptoplader", "en": "Charger Brick"},
+
+    "ITEM_B_LAPTOPLADER_FLAVOR": {"nl": "Een zware steen aan een snoer, in een brede zwaai. De helft van de keren een stroomstoot.", "en": "A heavy brick on a cable, swung wide. Half the time, a power surge."},
+
+    "ITEM_B_THERMOSBEKER_NAME": {"nl": "Thermosbeker", "en": "Travel Mug"},
+
+    "ITEM_B_THERMOSBEKER_FLAVOR": {"nl": "Een botte klap, de koffie spat in een kleine waaier. Lekt al sinds de kerstborrel.", "en": "A blunt hit, coffee splashes in a small cone. Has leaked since the Christmas drinks."},
+
+    "ITEM_B_KANTOORPLANT_NAME": {"nl": "Verwaarloosde Kantoorplant", "en": "Neglected Office Plant"},
+
+    "ITEM_B_KANTOORPLANT_FLAVOR": {"nl": "Zwaai met de pot; er vliegen droge blaadjes af en de lucht wordt giftig. Niemand gaf hem water.", "en": "Swing the pot; dry leaves fly off and the air turns toxic. Nobody watered it."},
+
+    "ITEM_B_ORDNER_NAME": {"nl": "Ordner", "en": "Lever-Arch File"},
+
+    "ITEM_B_ORDNER_FLAVOR": {"nl": "Een brede klets met flink wat terugslag. Elke vierde klapt hij dicht: even stilte.", "en": "A wide slap with plenty of knockback. Every fourth snaps shut: a moment of silence."},
+
+    "ITEM_B_KLEMBORD_NAME": {"nl": "Klembord", "en": "Clipboard"},
+
+    "ITEM_B_KLEMBORD_FLAVOR": {"nl": "Snelle lichte prikken; elke klap schrijft de collega op. In de CC.", "en": "Fast light jabs; every hit writes the colleague down. Into CC."},
+
+    "ITEM_B_PLAKBANDHOUDER_NAME": {"nl": "Plakbandhouder", "en": "Tape Dispenser"},
+
+    "ITEM_B_PLAKBANDHOUDER_FLAVOR": {"nl": "Traag en zwaar, en wat hij raakt zit vol plakband: papierstoring.", "en": "Slow and heavy, and whatever it hits is covered in tape: paper jam."},
+
+    "ITEM_B_DRAAISTOEL_NAME": {"nl": "Draaistoel", "en": "Swivel Chair"},
+
+    "ITEM_B_DRAAISTOEL_FLAVOR": {"nl": "Vasthouden en draaien: rondom raak, maar je loopt op zeventig procent.", "en": "Hold and spin: hits all round, but you walk at seventy percent."},
+
+    "ITEM_B_FLIPOVER_NAME": {"nl": "Flip-overstandaard", "en": "Flip-Chart Stand"},
+
+    "ITEM_B_FLIPOVER_FLAVOR": {"nl": "Even vasthouden, dan helemaal rond: heel breed, heel zwaar, heel traag. Volgende slide.", "en": "Hold it a moment, then all the way round: very wide, very heavy, very slow. Next slide."}
   },
 
   "Einde en banners": {

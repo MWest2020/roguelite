@@ -1,0 +1,33 @@
+{
+  "id": "b_flipover",
+  "theme": "B",
+  "name": "ITEM_B_FLIPOVER_NAME",
+  "flavor": "ITEM_B_FLIPOVER_FLAVOR",
+  "type": "passive",
+  "quality": 3,
+  "pools": [
+    "treasure",
+    "boss",
+    "shop"
+  ],
+  "tags": [
+    "melee",
+    "family:chairs"
+  ],
+  "swing": {
+    "reach": 84,
+    "arc": 360,
+    "damage": 3.4,
+    "knockback": 80,
+    "deflect": 1,
+    "rate": 1.6,
+    "spin": 1,
+    "spin_move": 0.6,
+    "hold": 0.6
+  },
+  "unlock": "achievement:h_quick_round",
+  "visual": {
+    "sprite": "props/icon-flipover.png",
+    "wear": "flipchart"
+  }
+}

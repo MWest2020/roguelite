@@ -1,0 +1,33 @@
+{
+  "id": "b_ordner",
+  "theme": "B",
+  "name": "ITEM_B_ORDNER_NAME",
+  "flavor": "ITEM_B_ORDNER_FLAVOR",
+  "type": "passive",
+  "quality": 1,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "melee",
+    "family:folders"
+  ],
+  "swing": {
+    "reach": 64,
+    "arc": 160,
+    "damage": 1.8,
+    "knockback": 60,
+    "deflect": 1,
+    "rate": 1.0,
+    "combo": 4,
+    "combo_damage": 1.5,
+    "combo_stun": 0.3
+  },
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-ordner.png",
+    "wear": "binder"
+  }
+}

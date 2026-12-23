@@ -1,0 +1,33 @@
+{
+  "id": "b_kantoorplant",
+  "theme": "B",
+  "name": "ITEM_B_KANTOORPLANT_NAME",
+  "flavor": "ITEM_B_KANTOORPLANT_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest"
+  ],
+  "tags": [
+    "melee",
+    "family:mugs",
+    "status:toxic"
+  ],
+  "swing": {
+    "status": "toxic",
+    "reach": 62,
+    "arc": 120,
+    "damage": 1.8,
+    "knockback": 22,
+    "deflect": 1,
+    "rate": 1.0,
+    "wave": 3,
+    "wave_damage": 0.8
+  },
+  "unlock": "achievement:v16_toxic_30",
+  "visual": {
+    "sprite": "props/icon-kantoorplant.png",
+    "wear": "plant"
+  }
+}

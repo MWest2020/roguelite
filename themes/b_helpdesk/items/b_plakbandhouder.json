@@ -1,0 +1,31 @@
+{
+  "id": "b_plakbandhouder",
+  "theme": "B",
+  "name": "ITEM_B_PLAKBANDHOUDER_NAME",
+  "flavor": "ITEM_B_PLAKBANDHOUDER_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest"
+  ],
+  "tags": [
+    "melee",
+    "family:folders",
+    "status:jam"
+  ],
+  "swing": {
+    "status": "jam",
+    "reach": 54,
+    "arc": 120,
+    "damage": 2.8,
+    "knockback": 20,
+    "deflect": 1,
+    "rate": 1.5
+  },
+  "unlock": "achievement:v16_jam_20",
+  "visual": {
+    "sprite": "props/icon-plakbandhouder.png",
+    "wear": "tapedispenser"
+  }
+}
