@@ -1,0 +1,28 @@
+{
+  "id": "b_pantoffels",
+  "theme": "B",
+  "name": "ITEM_B_PANTOFFELS_NAME",
+  "flavor": "ITEM_B_PANTOFFELS_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest"
+  ],
+  "tags": [
+    "passive",
+    "status:ooo"
+  ],
+  "triggers": [
+    {
+      "on": "proximity",
+      "radius": 26.0,
+      "status": "ooo"
+    }
+  ],
+  "unlock": "achievement:v16_ooo_15",
+  "visual": {
+    "sprite": "props/icon-pantoffels.png",
+    "wear": "slippers"
+  }
+}
