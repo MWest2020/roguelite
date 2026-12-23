@@ -45,6 +45,7 @@ func on_spawn(sim, i: int) -> void:
 		var cosv := cos(deg_to_rad(_seek))
 		var en: EnemyPool = sim.enemies
 		var best := INF
+		var best_dir := Vector2.ZERO
 		for e in en.count:
 			if en.alive[e] == 0:
 				continue
@@ -54,8 +55,12 @@ func on_spawn(sim, i: int) -> void:
 				continue
 			if d.dot(pm.dir0[i]) / l >= cosv:
 				best = l
+				best_dir = d / l
 		if best < INF:
-			to = maxf(best, 24.0)
+			# Thrown at the colleague it picked (the aim has 8 directions; agy's review).
+			to = minf(maxf(best, 24.0), maxf(full, 24.0))
+			pm.dir0[i] = best_dir
+			pm.vel[i] = best_dir * pm.vel[i].length()
 	pm.travel[i] = to
 	pm.arc0[i] = to
 	pm.flags[i] |= ProjectileManager.F_AIRBORNE
