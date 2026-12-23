@@ -88,7 +88,8 @@ func case_for(r: int) -> Dictionary:
 
 ## v0.14 modules added after the night run of 4 Dec 2026: drawn from the item's own generator
 ## (below), never from the case's, so the recorded cases keep their seeds.
-const LATE_MODULES: Array[String] = ["spray"]
+## v0.16: the lob, the zone and the burst too (docs/plans/v0.16.md §2.3).
+const LATE_MODULES: Array[String] = ["spray", "lob", "zone", "burst"]
 
 
 static func synthetic_item(rng: RandomNumberGenerator, id: String) -> Dictionary:
@@ -122,7 +123,8 @@ static func synthetic_item(rng: RandomNumberGenerator, id: String) -> Dictionary
 	if mr.randf() < 0.2:
 		var late: String = LATE_MODULES[mr.randi_range(0, LATE_MODULES.size() - 1)]
 		var hooks: Array = ModuleRegistry.spec(late)["hooks"]
-		mods.append({"hook": hooks[0], "module": late, "params": ModuleRegistry.random_params(late, mr, StatusTable.CORE_IDS)})
+		var hk: String = hooks[0] if hooks.size() == 1 else hooks[mr.randi_range(0, hooks.size() - 1)]
+		mods.append({"hook": hk, "module": late, "params": ModuleRegistry.random_params(late, mr, StatusTable.CORE_IDS)})
 	return d
 
 
