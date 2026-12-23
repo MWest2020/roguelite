@@ -86,6 +86,41 @@ Command line: `--no-title` starts straight into a run (with the file used last),
 `--show-confirm`, `--show-menu`, `--show-chars` and `--show-challenges` draw that screen with
 example files (nothing is read or written).
 
+## New in v0.16 (what to try)
+
+Mark's mail of 21 Dec 2026 ("100+ wapens, waarvan een hoop melee ... skins alteration (zoals de
+zonnebril etc.) voor vrijwel elk status-aanpassend item ... status effects ... Monday morning ...
+Weekend ... Toxic environment"); the plan `docs/plans/v0.16.md`, approved 23 Dec 2026 ("Ja akkoord
+v0.16"), every question at its default. This is v0.16a-d (#110, #111-#116), released as `playtest-v0.16`; batch 2 (to 105 weapons)
+waits for Mark's full run.
+
+- **Nine new statuses** (an 8-pixel icon over a colleague, the two longest; on you under the uptime
+  row with a bar that drains): **Monday Morning** (slow, slower tells; on you: slower, coffee or a
+  heal clears it), **Weekend** (hyped: faster; on you up to three stacks, but you take a little
+  more), **Toxic Environment** (poison that stacks; a toxic colleague freed leaves a cloud),
+  **Deadline Panic** (fast but wild aim), **Stuck in a Meeting** (rooted, no attacks), **CC'd**
+  (takes more, a hit jumps once to the next CC'd), **Out of Office** (wanders off), **Cake in the
+  Canteen** (walks to the cake), **Paper Jam** (60 % of its attacks fail in a paper puff).
+- **Statuses on you from colleagues:** the Project Manager's ticket and the Hangover's coffee ring
+  give you Monday; De Zwam's spores and HR's slam (a toxic patch) Toxic; the Influencer and the
+  Marketeer hype their colleagues; the Great Deadline panics its own.
+- **18 melee weapons in eight families:** staplers (every third staples into a meeting), rulers
+  (a thrust that pierces), keyboards (twin half swings, a crescent of digits), umbrellas and trays
+  (bat shots back at the shooter), cords (whips with a status), mugs (a splash), folders (big
+  knockback, a snap that stuns), chairs (hold to spin all the way round, slower feet).
+- **6 thrown and 8 ranged weapons:** lobbed coffee pods, a lunchbox (a toxic cloud) and a birthday
+  cake (everyone goes for it) fly over colleagues and desks and land on the one you aim at; a
+  stress ball, sticky notes, a tape roll; a paper plane that homes, a label printer, a gossip mill,
+  Monday Mail, a calendar invite, a print queue, a webcam light, a receipt roll.
+- **8 status passives:** Loud Shirt, Pyjama Top, Dust Mask, Deadline Headband, Slippers, Paper
+  Crown, Lanyard of Badges, Four-Day Week.
+- **Every status-changing item shows on you**, one look per body zone (head, ears, eyes, mouth,
+  neck, torso, each hand, feet, back): the better item of a zone shows, a tie goes to the last one
+  picked up. The melee weapon is in your right hand; Monday makes you greyer, Weekend warm, Toxic
+  sends wisps up.
+- **Unlocks:** 16 of the 40 are there from the start; the rest unlock with achievements (20 new
+  ones, e.g. "free 50 colleagues with a melee weapon"). The I key (cheat) grants a random item.
+
 ## New since v0.15f (what to try)
 
 Mark's answers of 19 Dec 2026 on the previews forms-2 and music-2 (issue #93).
