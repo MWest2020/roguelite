@@ -77,6 +77,13 @@ static func load_default() -> StatusTable:
 func set_statuses(rows: Array) -> void:
 	defs.clear()
 	ids.clear()
+	charm_index = -1
+	flee_index = -1
+	root_index = -1
+	wander_index = -1
+	lure_index = -1
+	jam_index = -1
+	mark_index = -1
 	for row in rows:
 		defs.append(row)
 		ids.append(row["id"])
@@ -143,8 +150,7 @@ func set_statuses(rows: Array) -> void:
 		boss_mult[k] = float(row.get("boss", 1.0))
 		on_freed.append(row.get("onFreed", {}) if row.get("onFreed", {}) is Dictionary else {})
 		player.append(row.get("player", {}) if on_player[k] != 0 and row.get("player", {}) is Dictionary else {})
-		if windup_mult[k] != 1.0 or attack_rate[k] != 1.0 or aim_spread[k] != 0.0 or no_lead[k] != 0 \
-				or no_attack[k] != 0 or behaviour[k] >= 2:
+		if windup_mult[k] != 1.0 or attack_rate[k] != 1.0 or aim_spread[k] != 0.0 or no_lead[k] != 0 or no_attack[k] != 0:
 			acting.append(k)
 	for k in n:
 		var c := PackedInt32Array()
@@ -239,12 +245,16 @@ static func validate_rows(status_rows: Array, reaction_rows: Array) -> Array[Str
 					errors.append("status %s: player.%s is unknown or not a number" % [row["id"], key])
 			if not pl.is_empty() and str(row.get("target", "enemy")) == "enemy":
 				errors.append("status %s: a player block needs target player or both" % row["id"])
-		if float(row.get("boss", 1.0)) < 0.0:
+		var b = row.get("boss", 1.0)
+		if (typeof(b) == TYPE_FLOAT or typeof(b) == TYPE_INT) and float(b) < 0.0:
 			errors.append("status %s: boss must be 0 or more" % row["id"])
+		if row.has("cancels") and not row["cancels"] is Array:
+			errors.append("status %s: cancels must be a list" % row["id"])
 	for row in status_rows:
 		if not row is Dictionary or not row.has("id"):
 			continue
-		for c in row.get("cancels", []):
+		var cl = row.get("cancels", [])
+		for c in (cl if cl is Array else []):
 			if c not in seen:
 				errors.append("status %s: cancels an unknown status %s" % [row["id"], c])
 		var fr = row.get("onFreed", {})

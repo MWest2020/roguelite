@@ -535,6 +535,7 @@ var status_mods := {}
 var triggers: Array = []
 var _streak: Array[int] = []
 var _streak_window := 0
+var _streak_fired := {}
 var _below_cd := 0.0
 ## v0.16 zones: a patch on the floor that puts its status on whoever stands in it every `every` s
 ## (docs/plans/v0.16.md §2.3): [pos, radius, seconds left, every, s to the next, status index,
@@ -2931,6 +2932,9 @@ func damage_enemy(e: int, dmg: float, dep: int) -> bool:
 	last_damage_tick = tick
 	if not _dot and dmg > 0.0:
 		_on_hit_status(e, dmg, dep)
+		# A reaction its status set off may have freed it already (agy's review of #110).
+		if enemies.alive[e] == 0:
+			return true
 	if enemies.hp[e] > 0.0:
 		return false
 	enemies.alive[e] = 0
@@ -3015,11 +3019,21 @@ func apply_status(e: int, k: int, duration: float, dep: int, react: bool = true,
 			_refresh_taken_mult(e)
 			if k in consumed:
 				return
+	# Without reactions (a rally's ally status) the statuses it cancels still go, both of them.
+	if not react:
+		for c in statuses.cancels[k]:
+			if enemies.status[c * EnemyPool.MAX + e] > 0.0:
+				enemies.status[c * EnemyPool.MAX + e] = 0.0
+				enemies.stacks[c * EnemyPool.MAX + e] = 0
+				_refresh_taken_mult(e)
+				return
 	var slot := k * EnemyPool.MAX + e
 	var was_on: bool = enemies.status[slot] > 0.0
+	enemies.smask[e] |= 1 << k
 	match statuses.stack_mode[k]:
 		StatusTable.STACK_EXTEND:
-			enemies.status[slot] = minf(enemies.status[slot] + statuses.stack_add[k], statuses.stack_max[k]) if was_on else duration
+			var cur: float = enemies.status[slot]
+			enemies.status[slot] = maxf(cur, minf(cur + statuses.stack_add[k], maxf(statuses.stack_max[k], duration))) if was_on else duration
 		StatusTable.STACK_INTENSITY:
 			enemies.stacks[slot] = mini(enemies.stacks[slot] + 1, int(statuses.stack_max[k])) if was_on else 1
 			enemies.status[slot] = maxf(enemies.status[slot], duration)
@@ -3069,11 +3083,11 @@ func _react(e: int, r: Dictionary, dep: int) -> void:
 			var reach := float(p.get("radius", SPREAD_REACH))
 			var from: Vector2 = enemies.pos[e]
 			for o in enemies.count:
-				if enemies.alive[o] != 0 and to >= 0 and enemies.has_status(o, to) and (enemies.pos[o] as Vector2).distance_to(from) <= reach:
+				if o != e and enemies.alive[o] != 0 and to >= 0 and enemies.has_status(o, to) and (enemies.pos[o] as Vector2).distance_to(from) <= reach:
 					for st in int(p.get("stacks_n", 1)):
 						apply_status(o, add, 0.0, dep, false)
 					var key: int = enemies.id[o]
-					if tick >= int(_spread_tick.get(key, -1)):
+					if dmg > 0.0 and tick >= int(_spread_tick.get(key, -1)):
 						_spread_tick[key] = tick + int(SPREAD_COOLDOWN * TICKS_PER_SECOND)
 						damage_enemy(o, dmg, dep)
 		"bonus_damage":
@@ -3130,15 +3144,20 @@ func apply_player_status(k: int, duration := 0.0) -> void:
 		if p_status[c] > 0.0:
 			p_status[c] = 0.0
 			p_stacks[c] = 0
-			ev_p_status.append(-1 - k)
+			ev_p_status.append(-1 - c)
 			return
 	if duration <= 0.0:
 		duration = statuses.player_value(k, "duration", statuses.duration[k])
 	duration *= float(status_mods.get("self_time", {}).get(k, 1.0))
 	var was_on := p_status[k] > 0.0
-	match statuses.stack_mode[k]:
+	# A status that costs half-hearts over time (Toxic) only refreshes on the player: its clock is
+	# the half-hearts, not stacks (agy's review of #110).
+	var mode := statuses.stack_mode[k]
+	if statuses.player_value(k, "heartEvery", 0.0) > 0.0:
+		mode = StatusTable.STACK_REFRESH
+	match mode:
 		StatusTable.STACK_EXTEND:
-			p_status[k] = minf(p_status[k] + statuses.stack_add[k], maxf(statuses.stack_max[k], duration)) if was_on else duration
+			p_status[k] = maxf(p_status[k], minf(p_status[k] + statuses.stack_add[k], maxf(statuses.stack_max[k], duration))) if was_on else duration
 		StatusTable.STACK_INTENSITY:
 			p_stacks[k] = mini(p_stacks[k] + 1, int(statuses.stack_max[k])) if was_on else 1
 			p_status[k] = maxf(p_status[k], duration)
@@ -3166,7 +3185,6 @@ func _update_player_status() -> void:
 		var t := p_status[k]
 		if t <= 0.0:
 			continue
-		any = true
 		var n := maxi(p_stacks[k], 1)
 		var pl: Dictionary = statuses.player[k]
 		p_move *= 1.0 + (float(pl.get("moveMult", 1.0)) - 1.0) * n
@@ -3177,6 +3195,7 @@ func _update_player_status() -> void:
 		p_spread += float(pl.get("aimSpread", 0.0))
 		var every := float(pl.get("heartEvery", 0.0))
 		if every > 0.0:
+			any = true
 			_p_heart += DT
 			if _p_heart >= every:
 				_p_heart = 0.0
@@ -3185,7 +3204,7 @@ func _update_player_status() -> void:
 		if t <= 0.0:
 			if n > 1:
 				p_stacks[k] = n - 1
-				t = statuses.player_value(k, "duration", statuses.duration[k])
+				t = statuses.player_value(k, "duration", statuses.duration[k]) * float(status_mods.get("self_time", {}).get(k, 1.0))
 			else:
 				p_stacks[k] = 0
 				t = 0.0
@@ -3209,8 +3228,7 @@ func _status_hurt() -> void:
 		player_shield -= 1
 		return
 	player_hp -= 1.0
-	if player_hp <= 0.0:
-		player_dead = true
+	_lethal()
 
 
 ## v0.16 coffee (a heal, the Coffee Pot) clears Monday on the player.
@@ -3252,7 +3270,6 @@ func add_zone(at: Vector2, radius: float, seconds: float, every: float, k: int, 
 	if k < 0 or seconds <= 0.0:
 		return -1
 	_count_event()
-	ev_zones.append([at, radius, k, side])
 	if zones.size() >= MAX_ZONES:
 		var best := -1
 		var best_d := INF
@@ -3262,13 +3279,14 @@ func add_zone(at: Vector2, radius: float, seconds: float, every: float, k: int, 
 				if d < best_d:
 					best_d = d
 					best = i
+		merged_zones += 1
 		if best < 0:
-			best = 0
+			return -1
 		var z: Array = zones[best]
 		z[1] = maxf(float(z[1]), radius)
 		z[2] = maxf(float(z[2]), seconds)
-		merged_zones += 1
 		return -1
+	ev_zones.append([at, radius, k, side])
 	zones.append([at, radius, seconds, maxf(every, 0.1), 0.0, k, n_stacks, 1 if lure else 0, side, dep])
 	return zones.size() - 1
 
@@ -3325,7 +3343,8 @@ func _update_triggers() -> void:
 	_below_cd = maxf(_below_cd - DT, 0.0)
 	while not _streak.is_empty() and tick - _streak[0] > _streak_window:
 		_streak.remove_at(0)
-	for t in triggers:
+	for ti in triggers.size():
+		var t: Dictionary = triggers[ti]
 		match str(t.get("on", "")):
 			"below_health":
 				if _below_cd <= 0.0 and player_hp <= float(t.get("hearts", 2.0)) * 2.0:
@@ -3333,19 +3352,21 @@ func _update_triggers() -> void:
 			"proximity":
 				var r := float(t.get("radius", 26.0))
 				var k := statuses.index_of(str(t.get("status", "")))
+				var bit := 1 << mini(ti, 7)
 				for e in enemies.count:
-					if enemies.alive[e] != 0 and enemies.near_done[e] == 0 \
+					if enemies.alive[e] != 0 and enemies.near_done[e] & bit == 0 \
 							and enemies.pos[e].distance_to(player_pos) <= r + enemies.radius[e] + PLAYER_BODY:
-						enemies.near_done[e] = 1
+						enemies.near_done[e] |= bit
 						apply_status(e, k, float(t.get("seconds", 0.0)), 0)
 			"streak":
 				var window := int(float(t.get("window", 3.0)) * TICKS_PER_SECOND)
 				var n := 0
+				var since := int(_streak_fired.get(ti, -1))
 				for at_tick in _streak:
-					if tick - at_tick <= window:
+					if tick - at_tick <= window and at_tick > since:
 						n += 1
 				if n >= int(t.get("count", 6)):
-					_streak.clear()
+					_streak_fired[ti] = tick
 					apply_player_status(statuses.index_of(str(t.get("status", ""))), float(t.get("seconds", 0.0)))
 	if _below_cd <= 0.0:
 		_below_cd = 0.5
@@ -3397,16 +3418,21 @@ func _hurt_player(amount: float, source := -1) -> bool:
 		player_shield -= 1
 		return true
 	player_hp -= scaled
+	_lethal()
+	return true
+
+
+## At or below zero uptime: the hosts file sends you back once per floor, else you are down.
+func _lethal() -> void:
 	if player_hp <= 0.0 and rules.has("hosts") and _hosts_floor != floor_index and floor_mode and _prev_room >= 0 \
 			and _prev_room != room_id and floor.room(_prev_room).cleared:
 		player_hp = 1.0
 		_hosts_floor = floor_index
 		_hosts_to = _prev_room
 		ev_hosts = true
-		return true
+		return
 	if player_hp <= 0.0:
 		player_dead = true
-	return true
 
 
 func _update_enemies() -> void:
@@ -3420,12 +3446,29 @@ func _update_enemies() -> void:
 			continue
 		var speed_mult := 1.0
 		var taken := 1.0
-		for k in n_status:
+		# v0.16 the acting statuses' factors on its tell, attack rate and aim, and whether it may attack.
+		var tell := 1.0
+		var rate := 1.0
+		var aim_add := 0.0
+		var no_lead := 0
+		var quiet := 0
+		# Only the statuses that may be on or still immune (the masks; agy's review of #110).
+		var mask: int = enemies.smask[e] | enemies.imask[e]
+		var k := 0
+		while mask != 0 and k < n_status:
+			var bit := 1 << k
+			if mask & bit == 0:
+				k += 1
+				continue
 			var slot := k * EnemyPool.MAX + e
 			var t: float = enemies.status[slot]
 			if t <= 0.0:
+				enemies.smask[e] &= ~bit
 				if enemies.immune[slot] > 0.0:
 					enemies.immune[slot] -= DT
+				else:
+					enemies.imask[e] &= ~bit
+				k += 1
 				continue
 			enemies.status[slot] = t - DT
 			# v0.16 an intensity status counts its stacks (each wears off on its own).
@@ -3433,37 +3476,30 @@ func _update_enemies() -> void:
 			if t - DT <= 0.0:
 				if n_st > 1:
 					enemies.stacks[slot] = n_st - 1
-					enemies.status[slot] = statuses.duration[k]
+					var boss_k: float = statuses.boss_mult[k] if enemy_defs[enemies.type[e]].get("boss", false) else 1.0
+					enemies.status[slot] = statuses.duration[k] * boss_k
 				else:
 					enemies.stacks[slot] = 0
-					enemies.immune[slot] = statuses.immune_after[k]
+					if statuses.immune_after[k] > 0.0:
+						enemies.immune[slot] = statuses.immune_after[k]
+						enemies.imask[e] |= bit
 			var sm: float = statuses.speed_mult[k]
 			speed_mult *= sm if n_st == 1 else maxf(1.0 + (sm - 1.0) * n_st, 0.0)
-			if t - DT > 0.0:
+			if enemies.status[slot] > 0.0:
 				taken *= statuses.damage_taken[k]
+				tell *= statuses.windup_mult[k]
+				rate *= 1.0 + (statuses.attack_rate[k] - 1.0) * n_st
+				aim_add += statuses.aim_spread[k]
+				no_lead |= statuses.no_lead[k]
+				quiet |= statuses.no_attack[k]
 			if statuses.dps[k] > 0.0:
 				_dot = true
 				damage_enemy(e, statuses.dps[k] * n_st * dmg_stat * DT, 0)
 				_dot = false
+			k += 1
 		enemies.taken_mult[e] = taken
 		if enemies.alive[e] == 0:
 			continue
-		# v0.16 the acting statuses' factors on its tell, attack rate and aim, and whether it may attack.
-		var tell := 1.0
-		var rate := 1.0
-		var aim_add := 0.0
-		var no_lead := 0
-		var quiet := 0
-		for k in statuses.acting:
-			var slot := k * EnemyPool.MAX + e
-			if enemies.status[slot] <= 0.0:
-				continue
-			var n_st: int = maxi(enemies.stacks[slot], 1)
-			tell *= statuses.windup_mult[k]
-			rate *= 1.0 + (statuses.attack_rate[k] - 1.0) * n_st
-			aim_add += statuses.aim_spread[k]
-			no_lead |= statuses.no_lead[k]
-			quiet |= statuses.no_attack[k]
 		enemies.tell_mult[e] = tell
 		enemies.rate_mult[e] = rate
 		enemies.aim_add[e] = aim_add
@@ -3889,7 +3925,7 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 					var n := int(at.get("shots", 0))
 					if n > 0:
 						_enemy_fire(e, {"count": n, "spread": 360.0 - 360.0 / n, "speed": at.get("shot_speed", 90.0), "shape": at.get("shape", "circle"),
-							"damage": float(at.get("damage", 1.0))}, to_player)
+							"damage": float(at.get("damage", 1.0))}, to_player, 0, false)
 					ev_moves.append(["slam", p, radius])
 					_end_move(e, at)
 				"bounce":
@@ -4689,9 +4725,9 @@ const VOLLEY_MAX := 12
 var _volleys: Array = []
 
 
-func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0) -> void:
+func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0, may_jam := true) -> void:
 	# v0.16 Paper Jam: the attack may fail (the tell played; a paper puff instead of the shot).
-	if volley == 0 and _jammed(e):
+	if volley == 0 and may_jam and _jammed(e):
 		return
 	_ai_fired[enemies.id[e]] = tick
 	if volley == 0 and shot.has("allyStatus"):

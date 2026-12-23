@@ -303,3 +303,28 @@ func test_statuses_stay_deterministic() -> void:
 		s.apply_player_status(s.statuses.index_of("deadline"))
 		F.run(s, 300, Vector2(0.3, 0.2), 2)
 	eq(a.digest(), b.digest(), "same seed, same statuses: same state")
+
+
+## agy's review of #110: a rally's Weekend still takes Monday away; a full zone list never merges a
+## zone into one of another status; two proximity items both fire.
+func test_review_fixes() -> void:
+	var s := _sim()
+	var e := F.add_enemy(s, F.at(200, 0))
+	var o := F.add_enemy(s, F.at(230, 0))
+	s.apply_status(o, _k(s, "monday"), 0.0, 0)
+	s._ally_status(e, {"status": "weekend", "radius": 100, "seconds": 5.0})
+	check(not s.enemies.has_status(o, _k(s, "monday")) and not s.enemies.has_status(o, _k(s, "weekend")), "Weekend from a rally cancels Monday too")
+	var z := _sim()
+	for n in CoreSim.MAX_ZONES:
+		z.add_zone(F.at(n * 10, 0), 40.0, 3.0, 1.0, _k(z, "toxic"), 1, false, 1)
+	z.add_zone(F.at(0, 100), 120.0, 3.0, 0.5, _k(z, "cake"), 1, true)
+	var biggest := 0.0
+	for zz in z.zones:
+		biggest = maxf(biggest, float(zz[1]))
+	eq(biggest, 40.0, "the cake did not swell an enemy's toxic cloud")
+	var a := _item("t_a", {"triggers": [{"on": "proximity", "radius": 30.0, "status": "ooo"}]})
+	var b := _item("t_b", {"triggers": [{"on": "proximity", "radius": 30.0, "status": "cc"}]})
+	var p := _sim([a, b])
+	var f := F.add_enemy(p, p.player_pos + Vector2(20, 0))
+	F.run(p, 2)
+	check(p.enemies.has_status(f, _k(p, "ooo")) and p.enemies.has_status(f, _k(p, "cc")), "both proximity items fire on the same colleague")
