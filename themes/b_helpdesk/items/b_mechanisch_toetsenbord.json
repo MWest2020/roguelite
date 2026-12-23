@@ -35,6 +35,7 @@
     }
   ],
   "visual": {
+    "wear": "mechkeys",
     "projectileSprite": {
       "skin": "projectiles/keyboard.png",
       "fits": [

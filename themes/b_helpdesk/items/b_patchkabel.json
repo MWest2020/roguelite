@@ -26,6 +26,7 @@
   },
   "unlock": "default",
   "visual": {
+    "wear": "patchcable",
     "sprite": "props/icon-patchkabel.png"
   }
 }

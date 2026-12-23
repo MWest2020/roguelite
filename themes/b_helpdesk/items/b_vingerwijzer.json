@@ -28,6 +28,7 @@
   ],
   "unlock": "achievement:blameless_postmortem",
   "visual": {
+    "wear": "foamfinger",
     "sprite": "props/icon-vingerwijzer.png"
   }
 }

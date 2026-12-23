@@ -20,6 +20,7 @@
   },
   "unlock": "default",
   "visual": {
+    "wear": "duck",
     "sprite": "props/icon-badeend.png"
   }
 }

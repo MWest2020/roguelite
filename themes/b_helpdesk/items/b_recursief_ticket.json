@@ -31,6 +31,7 @@
     }
   ],
   "visual": {
+    "wear": "ticket",
     "projectileTint": "#7fd1ff",
     "sprite": "props/icon-recursief-ticket.png"
   },

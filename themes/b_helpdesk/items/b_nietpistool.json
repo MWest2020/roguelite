@@ -33,6 +33,7 @@
   ],
   "unlock": "default",
   "visual": {
+    "wear": "staplegun",
     "sprite": "props/icon-nietpistool.png",
     "projectileSprite": {
       "skin": "projectiles/staple.png",

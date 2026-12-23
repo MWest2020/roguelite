@@ -22,6 +22,7 @@
   },
   "unlock": "default",
   "visual": {
+    "wear": "laptop",
     "sprite": "props/icon-laptopklap.png"
   }
 }

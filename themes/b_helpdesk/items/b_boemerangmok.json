@@ -41,6 +41,7 @@
   ],
   "unlock": "default",
   "visual": {
+    "wear": "mug",
     "sprite": "props/icon-mok.png",
     "projectileSprite": {
       "skin": "projectiles/mug.png",

@@ -46,6 +46,7 @@
   ],
   "unlock": "default",
   "visual": {
+    "wear": "blunderbuss",
     "sprite": "props/icon-versnipperaar.png",
     "projectileSprite": {
       "skin": "projectiles/confetti.png",
