@@ -103,3 +103,16 @@ wears `m_full` on top.
 
 A pedestal shows an item's own `visual.sprite` icon when it has one (v0.10), else its projectile skin.
 Since v0.15n every item has one: 16x16, one style, one accent per category (`docs/reference/item-icons.md`).
+
+## v0.16: skin alterations, one look per body zone
+
+Mark, 21 Dec 2026: "skins alteration (zoals de zonnebril etc.) voor vrijwel elk status-aanpassend
+item" (docs/plans/v0.16.md §4). Every item that changes a stat, the movement or the swing, applies
+a status or sets one off carries `visual.wear` (enforced by `tests/unit/test_v16d.gd`). Each wear
+key sits in one body zone (theme.json `wear_zones`: head_top, ears, eyes, mouth, neck, torso,
+right_hand, left_hand, feet, back); the game shows one look per zone (`game/wear_zones.gd`): the
+item of the highest quality, a tie to the one picked up last. The mutations have no zone and always
+show. Shirts (and the static hair) have a strip per character (`wear_variants`), and come off while a
+Super Senior form redraws the body. Mood looks while a status is on you are drawn by the game
+(Monday greyer and a pixel lower, Weekend warm, Toxic wisps, Deadline jitter). Strips:
+`art/wear-v16/build.py`; sheets `docs/images/v0.16/wear-v16.png`, `skins-mockups.png`.

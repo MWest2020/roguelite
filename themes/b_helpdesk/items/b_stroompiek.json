@@ -24,6 +24,7 @@
   ],
   "unlock": "default",
   "visual": {
+    "wear": "static",
     "sprite": "props/icon-stroompiek.png"
   }
 }

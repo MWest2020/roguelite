@@ -23,6 +23,7 @@
   },
   "unlock": "default",
   "visual": {
+    "wear": "sneakers",
     "sprite": "props/icon-bureauhop.png"
   }
 }

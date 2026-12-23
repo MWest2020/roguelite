@@ -29,6 +29,7 @@
   },
   "unlock": "default",
   "visual": {
+    "wear": "umbrella",
     "sprite": "props/icon-paraplu.png"
   }
 }

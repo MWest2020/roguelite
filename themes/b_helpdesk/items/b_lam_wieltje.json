@@ -23,6 +23,7 @@
   },
   "unlock": "default",
   "visual": {
+    "wear": "wobblewheel",
     "sprite": "props/icon-lam-wieltje.png"
   }
 }

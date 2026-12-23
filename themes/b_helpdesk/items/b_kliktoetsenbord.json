@@ -23,6 +23,7 @@
   },
   "unlock": "default",
   "visual": {
+    "wear": "beigekeys",
     "sprite": "props/icon-kliktoetsenbord.png"
   }
 }

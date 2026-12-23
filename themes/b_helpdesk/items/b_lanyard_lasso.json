@@ -24,6 +24,7 @@
   },
   "unlock": "default",
   "visual": {
+    "wear": "lasso",
     "sprite": "props/icon-lanyard.png"
   }
 }

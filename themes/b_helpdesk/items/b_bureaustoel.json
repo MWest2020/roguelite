@@ -26,6 +26,7 @@
     "knockback": 120.0
   },
   "visual": {
+    "wear": "castors",
     "sprite": "props/icon-bureaustoel.png"
   },
   "unlock": "default"

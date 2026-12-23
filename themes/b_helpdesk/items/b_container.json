@@ -25,6 +25,7 @@
   },
   "unlock": "achievement:works_on_my_machine",
   "visual": {
+    "wear": "containerpack",
     "sprite": "props/icon-container.png"
   }
 }

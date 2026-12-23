@@ -27,6 +27,7 @@
   },
   "unlock": "achievement:rust_evangelist",
   "visual": {
+    "wear": "padlock",
     "sprite": "props/icon-borrow-checker.png"
   }
 }
