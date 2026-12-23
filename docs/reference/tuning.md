@@ -816,13 +816,16 @@ Mark's mail on `playtest-v0.16`: "Mike should have the stress ball as beginning 
 better than a jira-ticket" and "Main character should start with less health". Mike's start is now
 the Stress Ball (`b_stressbal`: his shots are stress balls that bounce four times and shove) and
 the Wired Headset; the Onboarding Pass is no longer his start item (it stays in chests and the
-shop). The base health (`core/stats.gd` `BASE`, `game/balance.gd`, `balance.cfg` `[player]
-health`) goes from 6 to **5 half-hearts**: Mike 2½ hearts, Jonathan and Vera 2 (their -1 stays),
-Hank 5½ (+6).
+shop). The start of a run takes half a heart off (`levels.json` `start`, `health` flat -1, next to
+its damage x0.9), so everyone starts on **5 half-hearts** instead of 6: Mike 2½ hearts, Jonathan
+and Vera 2 (their -1 stays), Hank 5½ (+6). The base in `core/stats.gd` and `balance.cfg [player]
+health` stays 6, so the soft knee on health (2.5x the base, `docs/reference/stats.md`) does not
+move.
 
 Measured with the bot (`tools/survival_probe.gd -- --seeds=12 --first=0 --floors=8 --human
 --character=N`, 12 seeds per row, Mike with the Stress Ball in every row, one process at a time on
-the shared host; `balance.cfg [player] health` set per row; raw output in the agent host's
+the shared host; the start health set per row through `balance.cfg [player] health`, which also
+moves the health knee a little (it matters only above 12½ half-hearts); raw output in the agent host's
 `~/.local/state/experiments/roguelite-v016b/`):
 
 | Character | start health (½-hearts) | alive after floor 2 | after 4 | after 8 | ½-hearts lost per room, floors 1-4 | clear time per room, floors 1-4 | deaths: boss / champion / normal |
@@ -842,5 +845,6 @@ floors 1-4 and dies at the bosses, so one half-heart less moves survival by at m
 twelve (within the noise). Two less for Mike (4, two hearts) costs one more run by floor 4. The
 change is for a human, who takes more hits than the bot in the first rooms: 2½ hearts make the
 first floors tense without a wall. Why not 4: Jonathan and Vera would start on 1½ hearts, and a
-dash or slam of a colleague costs a whole heart since v0.12. Levers: `balance.cfg [player] health`
-(Mark's file), the characters' `stats.health` in `theme.json`.
+dash or slam of a colleague costs a whole heart since v0.12. Levers: `levels.json` `start` `health`
+(the half-heart off), `balance.cfg [player] health` (Mark's file; the start takes its half-heart off
+whatever the number), the characters' `stats.health` in `theme.json`.

@@ -85,7 +85,7 @@ func test_vera_starts_with_the_patch_cable_and_her_stats() -> void:
 	check(s.stats.get_stat("range") > m.stats.get_stat("range"), "+ reach")
 	eq(list[1]["start"], ["b_bureauhop"], "Jonathan starts with the Desk Hop")
 	check(list[1].get("random_active", false), "and a random active item")
-	eq(list[0]["start"], ["b_inwerkkaart", "b_bedrade_headset"], "Mike keeps the classic swing and the onboarding card")
+	eq(list[0]["start"], ["b_stressbal", "b_bedrade_headset"], "Mike keeps the classic swing and starts with the Stress Ball (v0.16b)")
 
 
 # ---------------------------------------------------------------- Jonathan: the Desk Hop

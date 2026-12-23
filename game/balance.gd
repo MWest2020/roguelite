@@ -19,7 +19,7 @@ extends RefCounted
 ## [section, key, default, min, max]. A bool knob has min and max null; an int knob has int
 ## bounds.
 const KNOBS := [
-	["player", "health", 5.0, 1.0, 40.0],
+	["player", "health", 6.0, 1.0, 40.0],
 	["player", "damage", 3.5, 0.1, 100.0],
 	["player", "fire_rate", 4.0, 0.25, 30.0],
 	["player", "move_speed", 170.0, 40.0, 400.0],

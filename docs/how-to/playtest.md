@@ -96,8 +96,8 @@ item. I love it." and "Main character should start with less health." Released a
   bounce and shove instead of tickets. The Onboarding Pass is no longer his start item; it can
   still turn up in a chest or the shop.
 - **Half a heart less for everyone at the start**: Mike 2½ hearts, Jonathan and Vera 2, Hank 5½
-  (`balance.cfg` `[player] health` = 5; it was 6). The bot measurement is in
-  `docs/reference/tuning.md`, v0.16b.
+  (`levels.json` `start` takes half a heart off; `balance.cfg` `[player] health` stays 6). The bot
+  measurement is in `docs/reference/tuning.md`, v0.16b.
 - Next: the v0.17 plan (`docs/plans/v0.17.md`): colleagues that move, wind up and strike readably,
   health as hearts with backup and overworked hearts, and three art directions to choose from.
 

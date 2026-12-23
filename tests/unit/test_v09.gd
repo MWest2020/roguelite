@@ -86,7 +86,7 @@ func test_three_characters() -> void:
 	var fast: CoreSim = sims[1]
 	var heavy: CoreSim = sims[2]
 	# v0.16b (Mark, 23 Dec 2026: "Mike should have the stress ball as beginning item"): the Stress Ball, no card.
-	check(one.items.any(func(it): return it.id == "b_stressbal") and one.active_item == null, "the first starts with the stress ball")
+	check(one.held.any(func(it): return it.id == "b_stressbal") and one.active_item == null, "the first starts with the stress ball")
 	check(fast.stats.get_stat("moveSpeed") > one.stats.get_stat("moveSpeed") * 1.15, "the Hotdesker is faster")
 	check(list[1].get("random_active", false) and not list[0].get("random_active", false), "the random start item belongs to the second")
 	check(heavy.stats.get_stat("moveSpeed") < one.stats.get_stat("moveSpeed"), "the Sysadmin is slower")
