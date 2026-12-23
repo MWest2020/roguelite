@@ -136,12 +136,11 @@ ooo..o
 .ooooo
 ..ooo.""", {"o": "#E8E6AA"}),                                                             # a crescent
     "cake": ("""
-.f....
-.b....
-.cc.c.
-ccc.cc
-pppppp
-.pppp.""", {"f": "#FFDC6E", "b": "#78AAE6", "c": "#FAEEE2", "p": "#F0C096"}),             # a circle with a wedge out, and a candle
+..f...
+..b...
+.cccc.
+rrrrrr
+dddddd""", {"f": "#FFDC6E", "b": "#78AAE6", "c": "#FAEEE2", "r": "#D9828C", "d": "#A0704A"}),  # v0.16 release: a whole cake with one candle in the middle (the cut-cake side view read as a raised fist at 1x)
     "jam": ("""
 ppppp.
 .ppppp
