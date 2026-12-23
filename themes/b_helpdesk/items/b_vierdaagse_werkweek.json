@@ -1,0 +1,36 @@
+{
+  "id": "b_vierdaagse_werkweek",
+  "theme": "B",
+  "name": "ITEM_B_VIERDAAGSE_WERKWEEK_NAME",
+  "flavor": "ITEM_B_VIERDAAGSE_WERKWEEK_FLAVOR",
+  "type": "passive",
+  "quality": 3,
+  "pools": [
+    "treasure",
+    "secret"
+  ],
+  "tags": [
+    "passive",
+    "status:weekend",
+    "status:monday"
+  ],
+  "triggers": [
+    {
+      "on": "streak",
+      "count": 6,
+      "window": 3.0,
+      "status": "weekend"
+    }
+  ],
+  "statusMods": {
+    "selfTime": {
+      "weekend": 1.5,
+      "monday": 0.5
+    }
+  },
+  "unlock": "achievement:v16_weekend_10",
+  "visual": {
+    "sprite": "props/icon-vierdaagse-werkweek.png",
+    "wear": "towel"
+  }
+}

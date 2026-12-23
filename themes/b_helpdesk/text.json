@@ -3546,7 +3546,39 @@
 
     "ITEM_B_PLAKBANDROL_NAME": {"nl": "Plakbandrol", "en": "Tape Roll"},
 
-    "ITEM_B_PLAKBANDROL_FLAVOR": {"nl": "Rolt weg en komt terug, en de helft van wat hij raakt zit vast: papierstoring.", "en": "Rolls out and back, and half of what it hits is stuck: paper jam."}
+    "ITEM_B_PLAKBANDROL_FLAVOR": {"nl": "Rolt weg en komt terug, en de helft van wat hij raakt zit vast: papierstoring.", "en": "Rolls out and back, and half of what it hits is stuck: paper jam."},
+
+    "ITEM_B_HAWAIHEMD_NAME": {"nl": "Hawaïhemd", "en": "Loud Shirt"},
+
+    "ITEM_B_HAWAIHEMD_FLAVOR": {"nl": "Een opgeruimde kamer en je hoofd zit al op het terras: zes seconden Weekend.", "en": "Clear a room and your head is already on a terrace: six seconds of Weekend."},
+
+    "ITEM_B_PYJAMASHIRT_NAME": {"nl": "Pyjamashirt", "en": "Pyjama Top"},
+
+    "ITEM_B_PYJAMASHIRT_FLAVOR": {"nl": "Maandag krijgt geen grip op je. Jouw Maandag duurt bij collega's twee keer zo lang.", "en": "Monday can't get a grip on you. Your Monday lasts twice as long on colleagues."},
+
+    "ITEM_B_STOFMASKER_NAME": {"nl": "Stofmasker", "en": "Dust Mask"},
+
+    "ITEM_B_STOFMASKER_FLAVOR": {"nl": "Giftige werksfeer komt er niet door. In een gifwolk schiet je juist sneller.", "en": "Toxic Environment can't get through. In a toxic cloud you even fire faster."},
+
+    "ITEM_B_DEADLINE_HOOFDBAND_NAME": {"nl": "Deadline-hoofdband", "en": "Deadline Headband"},
+
+    "ITEM_B_DEADLINE_HOOFDBAND_FLAVOR": {"nl": "Onder de twee hartjes: Deadlinepaniek. Sneller, wilder, en de pen achter je oor helpt niet.", "en": "Below two hearts: Deadline Panic. Faster, wilder, and the pen behind your ear isn't helping."},
+
+    "ITEM_B_PANTOFFELS_NAME": {"nl": "Pantoffels", "en": "Slippers"},
+
+    "ITEM_B_PANTOFFELS_FLAVOR": {"nl": "Slof dicht langs een collega en hij meldt zich afwezig. Eén keer per collega per kamer.", "en": "Shuffle close past a colleague and they go out of office. Once per colleague per room."},
+
+    "ITEM_B_PAPIEREN_KROON_NAME": {"nl": "Papieren Kroontje", "en": "Paper Crown"},
+
+    "ITEM_B_PAPIEREN_KROON_FLAVOR": {"nl": "Je actieve item zet ook een taart neer waar je mikt. Iedereen in de buurt gaat voor de taart.", "en": "Your active item also drops a cake where you aim. Everyone nearby goes for the cake."},
+
+    "ITEM_B_LANYARD_VOL_PASJES_NAME": {"nl": "Lanyard vol Pasjes", "en": "Lanyard of Badges"},
+
+    "ITEM_B_LANYARD_VOL_PASJES_FLAVOR": {"nl": "Je eerste klap op elke collega zet hem in de CC.", "en": "Your first hit on each colleague puts them in CC."},
+
+    "ITEM_B_VIERDAAGSE_WERKWEEK_NAME": {"nl": "Vierdaagse Werkweek", "en": "Four-Day Week"},
+
+    "ITEM_B_VIERDAAGSE_WERKWEEK_FLAVOR": {"nl": "Zes collega's vrij binnen drie seconden: Weekend. Weekend duurt de helft langer, Maandag de helft korter.", "en": "Free six colleagues within three seconds: Weekend. Weekend lasts half as long again, Monday half as long."}
   },
 
   "Einde en banners": {
