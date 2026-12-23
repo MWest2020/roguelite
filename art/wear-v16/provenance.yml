@@ -1,0 +1,12 @@
+# Provenance (AGENTS.md: every asset records its provenance).
+drawn_by: "hand-written maps rendered by code, Claude (Fable), 2026-12-23"
+model: none
+reference_images: "none. The eight mockups of docs/plans/v0.16.md 4.5 (art/plans-v16/sheet.py, our own drawings) were the starting point for the pyjama top, the dust mask, the loud shirt, the stapler, the headband, the slippers, the paper crown and the lanyard of badges."
+concept: "docs/plans/v0.16.md section 4 (Mark's akkoord of 23 Dec 2026; his wish: 'skins alteration (zoals de zonnebril etc.) voor vrijwel elk status-aanpassend item'): every look sits in one zone (head_top, ears, eyes, mouth, neck, torso, right_hand, left_hand, feet, back) and the game shows one look per zone. One drawing fits the four characters, who share the frame; the torso pieces are poured into each character's own shirt mask and the static hair takes the hair colour (a strip per character). Ordinary office objects, our own drawings: nothing traced, cut or copied. Palette: style guide B, ink outline #14121C, 2-3 shades lit from the top left; no enemy magenta range, no player orange, no red."
+renderer: "art/chibi-v15q (build.py render/paste, figures.py, senior.py anchors), extended by art/wear-v16/build.py"
+outputs:
+  - "themes/b_helpdesk/wear/<key>.png for the 62 keys of ZONES_NEW in build.py (4 frames of 40x61; the 7 back pieces 4 frames of 48x61, drawn behind the figure)"
+  - "themes/b_helpdesk/wear/loudshirt-<character id>.png, pyjama-<character id>.png, static-<character id>.png (eerstelijns, hotdesker, sysadmin, vera)"
+  - "themes/b_helpdesk/theme.json: the new keys in `wear` and `wear_behind`, and `wear_zones`, `wear_variants`, `_doc_wear_v16`"
+  - "docs/images/v0.16/wear-v16.png (every new strip, frame 0, on the four characters at 4x), docs/images/v0.16/skins-mockups.png (the eight mockups made real and a full build per character)"
+approved_by: "nobody yet"
