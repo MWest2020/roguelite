@@ -16,7 +16,10 @@ func test_the_eight_status_passives() -> void:
 			continue
 		check(not it.triggers.is_empty() or not it.status_mods.is_empty(), "%s sets a status off or changes one" % id)
 		check(it.visual.get("wear", null) is String, "%s shows on the character" % id)
-		check(it.tags.any(func(t): return t.begins_with("status:")), "%s is tagged with its status" % id)
+		var tagged := false
+		for t in it.tags:
+			tagged = tagged or t.begins_with("status:")
+		check(tagged, "%s is tagged with its status" % id)
 
 
 func test_loud_shirt_gives_weekend_after_a_cleared_room() -> void:
