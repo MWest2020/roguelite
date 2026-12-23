@@ -256,6 +256,17 @@ phases:
       - {item: "Mark's feedback on v0.16 (mail of 23 Dec 2026): unsure about the art direction; Mike's Stress Ball as his start item; the next main milestone enemy animation, movement and attacks; uptime as plain hearts, the firewall out, temporary hearts and hearts for negative statuses; less health at the start", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/how-to/playtest.md#new-in-v016b-what-to-try"}
       - {item: "v0.16b (Mark, 23 Dec 2026): Mike starts with the Stress Ball instead of the Onboarding Pass; the start takes half a heart off (levels.json start; 5 half-hearts instead of 6: Mike 2.5 hearts, Jonathan and Vera 2, Hank 5.5), measured with the survival probe per character; playtest-v0.16b", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/tuning.md#v016b-mikes-stress-ball-half-a-heart-less-at-the-start-mark-23-dec-2026"}
       - {item: "v0.16e batch 2 (to 105 weapons and 60 passives) and the weights against dilution, after Mark's full run", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.16.md#7-phasing"}
+  - id: v017
+    name: "v0.17: colleagues that move, wind up and strike; health as hearts (Mark's mail of 23 Dec 2026; plan proposed, waits for 'v0.17 akkoord')"
+    summary: "drawn animation states per enemy type (idle, walk, wind-up, strike, recover, hit, freed), a movement pattern per type, readable attack timing; uptime as hearts, backup hearts instead of the firewall, overworked hearts for bad statuses; Mark picks one of three art directions first"
+    done_means:
+      - {item: "The v0.17 plan with three art-direction mockups and the hearts sheet (docs/plans/v0.17.md, docs/images/v0.17/)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.17.md"}
+      - {item: "Mark's answer on the v0.17 plan ('v0.17 akkoord', with the art direction of question 1)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.17.md#9-mark-decides-each-with-the-default-if-there-is-no-answer"}
+      - {item: "v0.17a hearts: the HUD row, backup hearts instead of the firewall, overworked hearts, strings, tests", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.17.md#5-health-as-hearts"}
+      - {item: "v0.17b the animation pipeline (enemy phase in the Core, anim rows, fallback) and the first 6 colleagues and 2 bosses drawn in the chosen direction", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.17.md#2-enemy-animation-seven-states-per-type"}
+      - {item: "v0.17c movement patterns per type, with fuzzer cases and a bot run", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.17.md#3-movement-a-pattern-per-type"}
+      - {item: "v0.17d the attack pass (minimum timings, at most two tells at once, strike frames as hitboxes) and the other 29 types' sheets", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.17.md#4-attacks-telegraphed-and-readable"}
+      - {item: "playtest-v0.17 after the bot's balance run", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.17.md#7-phasing"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"
