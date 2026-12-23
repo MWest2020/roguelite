@@ -22,6 +22,9 @@ schema and the synergy fuzzer both read it. Tests: `tests/unit/test_pipeline.gd`
 | `knockback` | onHit | pushes the enemy along the shot | force 8 px (+4/copy) |
 | `kill_burst` | onKill | the freed enemy sends out a ring of projectiles | count 4 (+2/copy), damageMult 0.5 |
 | `explode` | onExpire, onHit, onKill | area damage around the point | radius 32 (+8/copy), damageMult 1.0 |
+| `lob` (v0.16) | shape | the shot is thrown: it flies over colleagues, desks and shields and lands on the nearest colleague within `seek` degrees of the aim (else at `rangeMult` x the range, or a wall); landing hits everyone within `landRadius` for `landDamage` x; then its onExpire modules run there (the plan's "onLand"). Only the thrown shot itself, not what it splits into | rangeMult 1, landRadius 28, landDamage 1, seek 25 |
+| `zone` (v0.16) | onExpire, onHit, onKill | a zone where the shot ended, hit or freed: `status` on every colleague in `radius` every `every` s for `seconds`; `lure` 1: colleagues with the lure status walk to it (the cake). Counts as a spawn (depth 3), at most 16 (merged above) | radius 50, seconds 3, every 1 |
+| `burst` (v0.16) | onFire | every `every`-th volley also fires `count` extra shots in a fan of `angle` (the Print Queue) | every 5, count 4 (+1/copy), angle 40, damageMult 0.6 |
 
 `<param>PerStack` in an item's params adds that much per extra copy of the item.
 
