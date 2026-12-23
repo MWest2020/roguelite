@@ -118,6 +118,10 @@ var held := PackedFloat32Array()
 ## the player's first hit landed (the Lanyard of Badges), near_done 1 once a proximity trigger
 ## fired on it (the Slippers).
 var stacks := PackedByteArray()
+## Bit k set while status k may be on (smask) or its immunity may run (imask): the enemy loop
+## visits only those (agy's review of #110: 64 x 17 slots every tick otherwise).
+var smask := PackedInt64Array()
+var imask := PackedInt64Array()
 var immune := PackedFloat32Array()
 var tell_mult := PackedFloat32Array()
 var rate_mult := PackedFloat32Array()
@@ -160,6 +164,8 @@ func _init(statuses: int) -> void:
 	taken_mult.resize(MAX)
 	status.resize(MAX * maxi(statuses, 1))
 	stacks.resize(MAX * maxi(statuses, 1))
+	smask.resize(MAX)
+	imask.resize(MAX)
 	immune.resize(MAX * maxi(statuses, 1))
 	tell_mult.resize(MAX)
 	rate_mult.resize(MAX)
@@ -240,6 +246,8 @@ func add(def: Dictionary, type_index: int, p: Vector2, shot_phase: float) -> int
 		status[k * MAX + e] = 0.0
 		stacks[k * MAX + e] = 0
 		immune[k * MAX + e] = 0.0
+	smask[e] = 0
+	imask[e] = 0
 	tell_mult[e] = 1.0
 	rate_mult[e] = 1.0
 	aim_add[e] = 0.0
@@ -326,6 +334,8 @@ func compact() -> void:
 				status[k * MAX + w] = status[k * MAX + r]
 				stacks[k * MAX + w] = stacks[k * MAX + r]
 				immune[k * MAX + w] = immune[k * MAX + r]
+			smask[w] = smask[r]
+			imask[w] = imask[r]
 			tell_mult[w] = tell_mult[r]
 			rate_mult[w] = rate_mult[r]
 			aim_add[w] = aim_add[r]

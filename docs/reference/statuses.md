@@ -27,7 +27,7 @@ enemies." Design: `docs/plans/v0.16.md` §5 (approved 23 Dec 2026, every questio
 |---|---|---|---|---|---|
 | `monday` | Maandagochtend / Monday Morning | speed × 0.7, tells 1.4× slower | move × 0.8, fire × 0.85, swing × 0.85 | 4 s (you 5 s); extend +1 s to 8 s; cancels Weekend | yes |
 | `weekend` | Weekend | speed × 1.25, attacks 1.2× faster, per stack | move × 1.2, fire × 1.25, swing × 1.2 per stack; damage taken × 1.15 once | 5 s; intensity, 3 stacks; cancels Monday | yes |
-| `toxic` | Giftige werksfeer / Toxic Environment | 0.12 × damage per second per stack; freed: a cloud (radius 50, 2.5 s, a stack per s) | half a heart every 4 s at most (the firewall first) | 4 s (you 1 s, refreshed in a cloud); intensity, 5 stacks | yes |
+| `toxic` | Giftige werksfeer / Toxic Environment | 0.12 × damage per second per stack; freed: a cloud (radius 50, 2.5 s, a stack per s) | half a heart every 4 s at most (the firewall first) | 4 s (you 1.2 s, refreshed in a cloud, no stacks on you); intensity, 5 stacks | yes |
 | `deadline` | Deadlinepaniek / Deadline Panic | speed × 1.3, aim +25°, no leading shots | move × 1.15, fire × 1.3, aim +8° | 3 s (you 4 s); refresh | yes |
 | `meeting` | Vastgezet in een overleg / Stuck in a Meeting | rooted, starts no attack | - | 1.2 s; refresh; 3 s immune after | half as long |
 | `cc` | In de CC / CC'd | damage taken × 1.2; a hit jumps once to the nearest other CC'd within 160 for 30 % | - | 6 s; refresh | yes |
