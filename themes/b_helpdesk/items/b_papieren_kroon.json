@@ -1,0 +1,35 @@
+{
+  "id": "b_papieren_kroon",
+  "theme": "B",
+  "name": "ITEM_B_PAPIEREN_KROON_NAME",
+  "flavor": "ITEM_B_PAPIEREN_KROON_FLAVOR",
+  "type": "passive",
+  "quality": 3,
+  "pools": [
+    "treasure",
+    "boss",
+    "shop"
+  ],
+  "tags": [
+    "passive",
+    "status:cake"
+  ],
+  "triggers": [
+    {
+      "on": "active",
+      "status": "cake",
+      "zone": {
+        "radius": 120.0,
+        "seconds": 3.0,
+        "every": 0.5,
+        "ahead": 90.0,
+        "lure": 1
+      }
+    }
+  ],
+  "unlock": "achievement:v16_cake_20",
+  "visual": {
+    "sprite": "props/icon-papieren-kroon.png",
+    "wear": "crown"
+  }
+}

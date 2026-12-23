@@ -1,0 +1,30 @@
+{
+  "id": "b_pyjamashirt",
+  "theme": "B",
+  "name": "ITEM_B_PYJAMASHIRT_NAME",
+  "flavor": "ITEM_B_PYJAMASHIRT_FLAVOR",
+  "type": "passive",
+  "quality": 1,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "passive",
+    "status:monday"
+  ],
+  "statusMods": {
+    "immune": [
+      "monday"
+    ],
+    "enemyTime": {
+      "monday": 2.0
+    }
+  },
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-pyjamashirt.png",
+    "wear": "pyjama"
+  }
+}
