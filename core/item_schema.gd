@@ -71,7 +71,7 @@ const LASH_KEYS := [["reach", 40.0, 400.0], ["cooldown", 0.3, 10.0], ["hold", 0.
 ## without it hits all, so it never narrows another weapon), chain (the hit jumps on from the
 ## struck colleague to the next within `chain_range` units, `chain` times (at most the recursion
 ## depth, spec §5.4), for `chain_damage` x the swing's damage).
-const SWING_KEYS := [["reach", 30.0, 200.0], ["arc", 30.0, 360.0], ["damage", 0.1, 20.0], ["knockback", 0.0, 200.0],
+const SWING_KEYS := [["reach", 30.0, 200.0], ["arc", 10.0, 360.0], ["damage", 0.1, 20.0], ["knockback", 0.0, 200.0],
 	["deflect", 0.0, 1.0], ["rate", 0.3, 4.0], ["wave", 0.0, 10.0], ["wave_damage", 0.1, 20.0], ["pull", 0.0, 1.0],
 	["lunge", 0.0, 120.0], ["dash", 0.0, 160.0], ["shock", 0.0, 10.0], ["shock_radius", 20.0, 240.0],
 	["shock_damage", 0.1, 20.0], ["targets", 0.0, 12.0], ["chain", 0.0, 6.0], ["chain_range", 10.0, 240.0],
