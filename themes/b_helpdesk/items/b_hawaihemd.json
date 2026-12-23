@@ -1,0 +1,28 @@
+{
+  "id": "b_hawaihemd",
+  "theme": "B",
+  "name": "ITEM_B_HAWAIHEMD_NAME",
+  "flavor": "ITEM_B_HAWAIHEMD_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "shop"
+  ],
+  "tags": [
+    "passive",
+    "status:weekend"
+  ],
+  "triggers": [
+    {
+      "on": "room_clear",
+      "status": "weekend",
+      "seconds": 6.0
+    }
+  ],
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-hawaihemd.png",
+    "wear": "loudshirt"
+  }
+}
