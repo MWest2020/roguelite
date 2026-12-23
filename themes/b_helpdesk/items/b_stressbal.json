@@ -1,0 +1,48 @@
+{
+  "id": "b_stressbal",
+  "theme": "B",
+  "name": "ITEM_B_STRESSBAL_NAME",
+  "flavor": "ITEM_B_STRESSBAL_FLAVOR",
+  "type": "passive",
+  "quality": 1,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "projectile",
+    "thrown"
+  ],
+  "modules": [
+    {
+      "hook": "onHit",
+      "module": "bounce",
+      "params": {
+        "count": 4,
+        "countPerStack": 2
+      }
+    },
+    {
+      "hook": "onHit",
+      "module": "knockback",
+      "params": {
+        "force": 14,
+        "forcePerStack": 4
+      }
+    }
+  ],
+  "visual": {
+    "sprite": "props/icon-stressbal.png",
+    "wear": "stressball",
+    "projectileSprite": {
+      "skin": "projectiles/stressball.png",
+      "fits": [
+        "bullet"
+      ],
+      "orient": "spin",
+      "trail": null
+    }
+  },
+  "unlock": "default"
+}

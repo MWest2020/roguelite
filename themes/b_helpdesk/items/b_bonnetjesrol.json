@@ -1,0 +1,54 @@
+{
+  "id": "b_bonnetjesrol",
+  "theme": "B",
+  "name": "ITEM_B_BONNETJESROL_NAME",
+  "flavor": "ITEM_B_BONNETJESROL_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest"
+  ],
+  "tags": [
+    "projectile"
+  ],
+  "stats": {
+    "fireRate": {
+      "mult": 0.55
+    },
+    "damage": {
+      "mult": 1.7
+    }
+  },
+  "modules": [
+    {
+      "hook": "shape",
+      "module": "wave",
+      "params": {
+        "amplitude": 4,
+        "frequency": 1
+      }
+    },
+    {
+      "hook": "onHit",
+      "module": "pierce",
+      "params": {
+        "count": 20,
+        "countPerStack": 10
+      }
+    }
+  ],
+  "visual": {
+    "sprite": "props/icon-bonnetjesrol.png",
+    "wear": "receipt",
+    "projectileSprite": {
+      "skin": "projectiles/receipt.png",
+      "fits": [
+        "wave"
+      ],
+      "orient": "velocity",
+      "trail": null
+    }
+  },
+  "unlock": "achievement:parcel_pilferer"
+}

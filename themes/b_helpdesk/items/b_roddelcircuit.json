@@ -1,0 +1,48 @@
+{
+  "id": "b_roddelcircuit",
+  "theme": "B",
+  "name": "ITEM_B_RODDELCIRCUIT_NAME",
+  "flavor": "ITEM_B_RODDELCIRCUIT_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "projectile",
+    "status:toxic"
+  ],
+  "modules": [
+    {
+      "hook": "shape",
+      "module": "wave",
+      "params": {
+        "amplitude": 8,
+        "frequency": 2
+      }
+    },
+    {
+      "hook": "onHit",
+      "module": "status",
+      "params": {
+        "status": "toxic",
+        "chance": 0.5
+      }
+    }
+  ],
+  "visual": {
+    "sprite": "props/icon-roddelcircuit.png",
+    "wear": "teacup",
+    "projectileSprite": {
+      "skin": "projectiles/gossip.png",
+      "fits": [
+        "wave"
+      ],
+      "orient": "velocity",
+      "trail": null
+    }
+  },
+  "unlock": "default"
+}

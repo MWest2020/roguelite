@@ -1,0 +1,40 @@
+{
+  "id": "b_kalenderuitnodiging",
+  "theme": "B",
+  "name": "ITEM_B_KALENDERUITNODIGING_NAME",
+  "flavor": "ITEM_B_KALENDERUITNODIGING_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "projectile",
+    "status:meeting"
+  ],
+  "modules": [
+    {
+      "hook": "onHit",
+      "module": "status",
+      "params": {
+        "status": "meeting",
+        "chance": 0.2
+      }
+    }
+  ],
+  "visual": {
+    "sprite": "props/icon-kalenderuitnodiging.png",
+    "wear": "calendar",
+    "projectileSprite": {
+      "skin": "projectiles/invite.png",
+      "fits": [
+        "bullet"
+      ],
+      "orient": "velocity",
+      "trail": null
+    }
+  },
+  "unlock": "achievement:talk_no_jutsu"
+}

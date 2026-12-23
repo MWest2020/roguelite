@@ -118,6 +118,32 @@ const MODULES := {
 		"hooks": ["onFire"],
 		"params": {"angle": ["float", 0.0, 30.0, 8.0]},
 	},
+	# v0.16 (docs/plans/v0.16.md §2.3): the thrown weapons' lob, the zone a shot leaves, the Print
+	# Queue's burst. Last in the table, so older fuzz cases stay the same.
+	"lob": {
+		"script": preload("res://core/modules/lob.gd"),
+		"hooks": ["shape"],
+		"params": {
+			"rangeMult": ["float", 0.4, 1.6, 1.0], "landRadius": ["float", 8.0, 120.0, 28.0],
+			"landDamage": ["float", 0.1, 4.0, 1.0], "seek": ["float", 0.0, 60.0, 25.0],
+		},
+	},
+	"zone": {
+		"script": preload("res://core/modules/zone.gd"),
+		"hooks": ["onExpire", "onHit", "onKill"],
+		"params": {
+			"status": ["status", null, null, "slow"], "radius": ["float", 16.0, 200.0, 50.0],
+			"seconds": ["float", 0.5, 10.0, 3.0], "every": ["float", 0.2, 5.0, 1.0], "lure": ["int", 0, 1, 0],
+		},
+	},
+	"burst": {
+		"script": preload("res://core/modules/burst.gd"),
+		"hooks": ["onFire"],
+		"params": {
+			"every": ["int", 2, 12, 5], "count": ["int", 1, 8, 4], "countPerStack": ["int", 0, 8, 1],
+			"angle": ["float", 0.0, 120.0, 40.0], "damageMult": ["float", 0.05, 2.0, 0.6],
+		},
+	},
 }
 
 

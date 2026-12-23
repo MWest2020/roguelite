@@ -1,0 +1,51 @@
+{
+  "id": "b_plakbriefjes",
+  "theme": "B",
+  "name": "ITEM_B_PLAKBRIEFJES_NAME",
+  "flavor": "ITEM_B_PLAKBRIEFJES_FLAVOR",
+  "type": "passive",
+  "quality": 1,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "projectile",
+    "thrown",
+    "status:slow"
+  ],
+  "modules": [
+    {
+      "hook": "onFire",
+      "module": "extra_shots",
+      "params": {
+        "count": 2,
+        "angle": 16,
+        "damageMult": 0.8
+      }
+    },
+    {
+      "hook": "onHit",
+      "module": "status",
+      "params": {
+        "status": "slow",
+        "chance": 1.0,
+        "duration": 1.5
+      }
+    }
+  ],
+  "visual": {
+    "sprite": "props/icon-plakbriefjes.png",
+    "wear": "stickynote",
+    "projectileSprite": {
+      "skin": "projectiles/sticky-note.png",
+      "fits": [
+        "bullet"
+      ],
+      "orient": "tumble",
+      "trail": null
+    }
+  },
+  "unlock": "achievement:v16_monday_25"
+}

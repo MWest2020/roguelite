@@ -1,0 +1,56 @@
+{
+  "id": "b_koffiecups",
+  "theme": "B",
+  "name": "ITEM_B_KOFFIECUPS_NAME",
+  "flavor": "ITEM_B_KOFFIECUPS_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "projectile",
+    "thrown",
+    "status:wet"
+  ],
+  "stats": {
+    "fireRate": {
+      "mult": 0.8
+    }
+  },
+  "modules": [
+    {
+      "hook": "shape",
+      "module": "lob",
+      "params": {
+        "landRadius": 30,
+        "landDamage": 1.0
+      }
+    },
+    {
+      "hook": "onExpire",
+      "module": "zone",
+      "params": {
+        "status": "wet",
+        "radius": 46,
+        "seconds": 3.0,
+        "every": 0.5
+      }
+    }
+  ],
+  "visual": {
+    "sprite": "props/icon-koffiecups.png",
+    "wear": "podbandolier",
+    "projectileSprite": {
+      "skin": "projectiles/coffee-pod.png",
+      "fits": [
+        "arc"
+      ],
+      "orient": "spin",
+      "trail": null
+    }
+  },
+  "unlock": "achievement:h_coffee_buddy"
+}

@@ -2568,6 +2568,10 @@ func _render(stepped := true) -> void:
 		var at: Vector2 = pm.pos[i]
 		if pm.length[i] > 0.0:
 			at -= dir * _laser_offset
+		# v0.16 a lobbed shot flies in an arc over the room (its height from the flight left).
+		if pm.arc0[i] > 0.0 and pm.flags[i] & ProjectileManager.F_AIRBORNE:
+			var t := clampf(1.0 - pm.travel[i] / pm.arc0[i], 0.0, 1.0)
+			at.y -= 4.0 * clampf(pm.arc0[i] * 0.3, 12.0, 48.0) * t * (1.0 - t)
 		_shots.put(GameView.to_screen(at), frame, scale_)
 		if _trail_on:
 			_trails.put(GameView.to_screen(at - dir * 14.0 * scale_), SpriteAtlas.frame_for(dir), scale_)

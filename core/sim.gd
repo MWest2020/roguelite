@@ -4949,6 +4949,30 @@ func _update_projectiles() -> void:
 		var pp: Vector2 = proj.pos[i]
 		if (pp - p0).length_squared() > 64.0 or room.near_solid(pp):
 			normal = _wall_sweep(i, p0)
+		# v0.16 a lobbed shot in the air passes over colleagues, desks and shields; a wall lands it.
+		if proj.flags[i] & ProjectileManager.F_AIRBORNE:
+			if normal != Vector2.ZERO and room.obstacle_at(proj.pos[i]) >= 0:
+				# Over a desk: it flies on (the sweep had stopped it at the desk's edge).
+				proj.pos[i] = p0 + stepv
+				if not Rect2(RoomLayout.SCREEN).has_point(proj.pos[i]):
+					proj.pos[i] = room.push_point_out(proj.pos[i])
+					proj.travel[i] = 0.0
+			elif normal != Vector2.ZERO:
+				proj.pos[i] = room.push_point_out(proj.pos[i])
+				proj.travel[i] = 0.0
+			if proj.travel[i] <= 0.0:
+				var landed := false
+				for m in build.range_end_mods:
+					if m.on_range_end(self, i):
+						landed = true
+						break
+				if not landed:
+					_expire(i)
+			elif proj.age[i] > ProjectileManager.MAX_AGE:
+				_expire(i)
+			if budget_exceeded:
+				return
+			continue
 		# v0.11 a raised shield stops the shot like a wall (bouncing shots bounce off it); it guards
 		# whoever stands behind it too. Beams (lasers) and explosions go through.
 		# (agy's review of #78: the shield is swept like a wall, the shot stops at the shield's face,
