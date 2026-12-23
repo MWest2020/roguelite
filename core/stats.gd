@@ -24,7 +24,7 @@ const NAMES: Array[String] = [
 ## per second; range in world units; shotSpeed and moveSpeed as multipliers of SHOT_SPEED_PX and
 ## MOVE_SPEED_PX; luck as an additive chance modifier; themeStat 0-100.
 const BASE := {
-	"health": 6.0, "shield": 0.0, "damage": 3.5, "fireRate": 4.0, "range": 280.0,
+	"health": 5.0, "shield": 0.0, "damage": 3.5, "fireRate": 4.0, "range": 280.0,
 	"shotSpeed": 1.0, "moveSpeed": 1.0, "luck": 0.0, "themeStat": 100.0,
 }
 ## World units per second (the room is 960x540 units, style guide §10).
