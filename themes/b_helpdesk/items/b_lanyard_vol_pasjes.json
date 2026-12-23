@@ -1,0 +1,27 @@
+{
+  "id": "b_lanyard_vol_pasjes",
+  "theme": "B",
+  "name": "ITEM_B_LANYARD_VOL_PASJES_NAME",
+  "flavor": "ITEM_B_LANYARD_VOL_PASJES_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "shop"
+  ],
+  "tags": [
+    "passive",
+    "status:cc"
+  ],
+  "triggers": [
+    {
+      "on": "first_hit",
+      "status": "cc"
+    }
+  ],
+  "unlock": "achievement:v16_cc_25",
+  "visual": {
+    "sprite": "props/icon-lanyard-vol-pasjes.png",
+    "wear": "badges"
+  }
+}

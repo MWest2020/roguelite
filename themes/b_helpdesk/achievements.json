@@ -92,6 +92,7 @@
   },
   {
    "id": "early_commute",
+   "unlocks": "b_deadline_hoofdband",
    "name": "ACH_EARLY_COMMUTE_NAME",
    "desc": "ACH_EARLY_COMMUTE_DESC",
    "counter": "fast_floors",
@@ -1636,6 +1637,7 @@
   },
   {
    "id": "v16_ooo_15",
+   "unlocks": "b_pantoffels",
    "category": "combo",
    "name": "ACH_V16_OOO_15_NAME",
    "desc": "ACH_V16_OOO_15_DESC",
@@ -1645,6 +1647,7 @@
   },
   {
    "id": "v16_cake_20",
+   "unlocks": "b_papieren_kroon",
    "category": "combo",
    "name": "ACH_V16_CAKE_20_NAME",
    "desc": "ACH_V16_CAKE_20_DESC",
@@ -1663,6 +1666,7 @@
   },
   {
    "id": "v16_cc_25",
+   "unlocks": "b_lanyard_vol_pasjes",
    "category": "combo",
    "name": "ACH_V16_CC_25_NAME",
    "desc": "ACH_V16_CC_25_DESC",
@@ -1681,6 +1685,7 @@
   },
   {
    "id": "v16_weekend_10",
+   "unlocks": "b_vierdaagse_werkweek",
    "category": "combo",
    "name": "ACH_V16_WEEKEND_10_NAME",
    "desc": "ACH_V16_WEEKEND_10_DESC",
