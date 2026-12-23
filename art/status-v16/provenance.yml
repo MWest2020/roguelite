@@ -1,0 +1,9 @@
+# Provenance (AGENTS.md: every asset records its provenance).
+drawn_by: "hand-written maps rendered by code, Claude (Fable), 2026-12-23 (art/status-v16/build.py)"
+model: none
+reference_images: none
+concept: "docs/plans/v0.16.md section 5.4 (Mark approved the plan on 23 Dec 2026): one 8x8 icon per status, a shape each (AGENTS.md rule 8), the nine new shapes as the plan names them (mocked up in art/plans-v16/sheet.py), the old eight in the colours of theme.json statusColors. Our own drawings; no other game's icons; no letters, no digits."
+outputs:
+  - "themes/b_helpdesk/status/<id>.png (17 icons, 8x8): slow freeze burn wet shock charm fear corrupt monday weekend toxic deadline meeting cc ooo cake jam"
+  - "docs/images/v0.16/status-icons.png"
+approved_by: "nobody yet"

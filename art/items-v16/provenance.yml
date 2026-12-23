@@ -1,0 +1,9 @@
+# Provenance (AGENTS.md: every asset records its provenance).
+drawn_by: "hand-written maps rendered by code, Claude (Fable), 2026-12-23 (art/items-v16/icons.py; light, shadow and outline by art/items-v15n/build.py, imported by art/items-v16/build.py)"
+model: none
+reference_images: none
+concept: "docs/plans/v0.16.md section 3 (Mark approved the plan on 23 Dec 2026): the 40 new weapons and passives, in the v0.15n icon style (docs/reference/item-icons.md). Office objects only, our own drawings; no other game's icons, shapes or items; no text, no digits."
+outputs:
+  - "themes/b_helpdesk/props/icon-<name>.png (40 icons, 16x16): 18 melee (red), 8 ranged and 6 thrown (orange), 8 passives (green)"
+  - "docs/images/v0.16/item-icons-v16.png"
+approved_by: "nobody yet"
