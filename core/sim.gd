@@ -4994,26 +4994,29 @@ func _update_projectiles() -> void:
 		var pp: Vector2 = proj.pos[i]
 		if (pp - p0).length_squared() > 64.0 or room.near_solid(pp):
 			normal = _wall_sweep(i, p0)
-		# v0.16 a lobbed shot in the air passes over colleagues, desks and shields; a wall lands it.
+		# v0.16 a lobbed shot in the air passes over colleagues, desks and shields; an outer wall
+		# lands it (sampled every 8 units along the step, desks ignored), and so does its range or
+		# its age. It lands out of any desk; only the lob's own landing runs (a boomerang never
+		# brings a lob back), then it ends and its onExpire modules (a zone) run where it landed.
 		if proj.flags[i] & ProjectileManager.F_AIRBORNE:
-			if normal != Vector2.ZERO and room.obstacle_at(proj.pos[i]) >= 0:
-				# Over a desk: it flies on (the sweep had stopped it at the desk's edge).
-				proj.pos[i] = p0 + stepv
-				if not Rect2(RoomLayout.SCREEN).has_point(proj.pos[i]):
-					proj.pos[i] = room.push_point_out(proj.pos[i])
+			# The sweep above may have stopped it at a desk: in the air it goes on.
+			proj.pos[i] = pp
+			var span: Vector2 = pp - p0
+			var samples := maxi(1, ceili(span.length() / 8.0))
+			for sk in range(1, samples + 1):
+				var q := p0 + span * (float(sk) / samples)
+				if room.near_solid(q) and room.wall_normal(q) != Vector2.ZERO and room.obstacle_at(q) < 0:
+					proj.pos[i] = room.push_point_out(q)
 					proj.travel[i] = 0.0
-			elif normal != Vector2.ZERO:
-				proj.pos[i] = room.push_point_out(proj.pos[i])
-				proj.travel[i] = 0.0
-			if proj.travel[i] <= 0.0:
-				var landed := false
+					break
+			if proj.travel[i] <= 0.0 or proj.age[i] > ProjectileManager.MAX_AGE:
+				if room.obstacle_at(proj.pos[i]) >= 0 or not room.is_open(proj.pos[i]):
+					proj.pos[i] = room.push_point_out(proj.pos[i])
 				for m in build.range_end_mods:
-					if m.on_range_end(self, i):
-						landed = true
+					if m.id == "lob":
+						m.on_range_end(self, i)
 						break
-				if not landed:
-					_expire(i)
-			elif proj.age[i] > ProjectileManager.MAX_AGE:
+				proj.flags[i] &= ~ProjectileManager.F_AIRBORNE
 				_expire(i)
 			if budget_exceeded:
 				return
