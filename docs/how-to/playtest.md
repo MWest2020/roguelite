@@ -86,6 +86,21 @@ Command line: `--no-title` starts straight into a run (with the file used last),
 `--show-confirm`, `--show-menu`, `--show-chars` and `--show-challenges` draw that screen with
 example files (nothing is read or written).
 
+## New in v0.16b (what to try)
+
+Mark's mail of 23 Dec 2026 on `playtest-v0.16`: "Mike should have the stress ball as beginning
+item. I love it." and "Main character should start with less health." Released as
+`playtest-v0.16b`.
+
+- **Mike starts with the Stress Ball** (and his Wired Headset): his shots are stress balls that
+  bounce and shove instead of tickets. The Onboarding Pass is no longer his start item; it can
+  still turn up in a chest or the shop.
+- **Half a heart less for everyone at the start**: Mike 2½ hearts, Jonathan and Vera 2, Hank 5½
+  (`levels.json` `start` takes half a heart off; `balance.cfg` `[player] health` stays 6). The bot
+  measurement is in `docs/reference/tuning.md`, v0.16b.
+- Next: the v0.17 plan (`docs/plans/v0.17.md`): colleagues that move, wind up and strike readably,
+  health as hearts with backup and overworked hearts, and three art directions to choose from.
+
 ## New in v0.16 (what to try)
 
 Mark's mail of 21 Dec 2026 ("100+ wapens, waarvan een hoop melee ... skins alteration (zoals de

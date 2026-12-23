@@ -809,3 +809,42 @@ No dud above 1.6x, nothing under 0.6x. Not yet measured (the plan's longer list)
 four characters x floors 1-4 per weapon, a melee-only against a ranged-only run to floor 4, the
 status uptimes and the 48-seed survival curve before and after; on the shared host (load 15-19
 during this build) those runs did not fit, they come with v0.16e's balance pass.
+
+### v0.16b: Mike's Stress Ball, half a heart less at the start (Mark, 23 Dec 2026)
+
+Mark's mail on `playtest-v0.16`: "Mike should have the stress ball as beginning item ... Much
+better than a jira-ticket" and "Main character should start with less health". Mike's start is now
+the Stress Ball (`b_stressbal`: his shots are stress balls that bounce four times and shove) and
+the Wired Headset; the Onboarding Pass is no longer his start item (it stays in chests and the
+shop). The start of a run takes half a heart off (`levels.json` `start`, `health` flat -1, next to
+its damage x0.9), so everyone starts on **5 half-hearts** instead of 6: Mike 2½ hearts, Jonathan
+and Vera 2 (their -1 stays), Hank 5½ (+6). The base in `core/stats.gd` and `balance.cfg [player]
+health` stays 6, so the soft knee on health (2.5x the base, `docs/reference/stats.md`) does not
+move.
+
+Measured with the bot (`tools/survival_probe.gd -- --seeds=12 --first=0 --floors=8 --human
+--character=N`, 12 seeds per row, Mike with the Stress Ball in every row, one process at a time on
+the shared host; the start health set per row through `balance.cfg [player] health`, which also
+moves the health knee a little (it matters only above 12½ half-hearts); raw output in the agent host's
+`~/.local/state/experiments/roguelite-v016b/`):
+
+| Character | start health (½-hearts) | alive after floor 2 | after 4 | after 8 | ½-hearts lost per room, floors 1-4 | clear time per room, floors 1-4 | deaths: boss / champion / normal |
+|---|---|---|---|---|---|---|---|
+| Mike | 6 (v0.16) | 11/12 | 9/12 | 5/12 | 0.13 | 5.7 s | 5 / 2 / 0 |
+| Mike | **5 (v0.16b)** | 10/12 | 9/12 | 6/12 | 0.14 | 5.7 s | 5 / 1 / 0 |
+| Mike | 4 (not taken) | 10/12 | 8/12 | 5/12 | 0.14 | 5.7 s | 5 / 1 / 1 |
+| Jonathan | 5 (v0.16) | 12/12 | 12/12 | 8/12 | 0.09 | 6.0 s | 3 / 1 / 0 |
+| Jonathan | **4 (v0.16b)** | 11/12 | 11/12 | 8/12 | 0.08 | 6.1 s | 4 / 0 / 0 |
+| Hank | 12 (v0.16) | 11/12 | 10/12 | 3/12 | 0.33 | 4.7 s | 6 / 1 / 2 |
+| Hank | **11 (v0.16b)** | 11/12 | 9/12 | 3/12 | 0.33 | 4.7 s | 5 / 2 / 2 |
+| Vera | 5 (v0.16) | 12/12 | 11/12 | 6/12 | 0.03 | 5.2 s | 3 / 2 / 1 |
+| Vera | **4 (v0.16b)** | 12/12 | 11/12 | 6/12 | 0.03 | 5.2 s | 2 / 2 / 2 |
+
+Read: the bot hardly notices half a heart. It loses 0.03-0.33 half-hearts in an ordinary room on
+floors 1-4 and dies at the bosses, so one half-heart less moves survival by at most one run in
+twelve (within the noise). Two less for Mike (4, two hearts) costs one more run by floor 4. The
+change is for a human, who takes more hits than the bot in the first rooms: 2½ hearts make the
+first floors tense without a wall. Why not 4: Jonathan and Vera would start on 1½ hearts, and a
+dash or slam of a colleague costs a whole heart since v0.12. Levers: `levels.json` `start` `health`
+(the half-heart off), `balance.cfg [player] health` (Mark's file; the start takes its half-heart off
+whatever the number), the characters' `stats.health` in `theme.json`.
