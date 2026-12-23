@@ -406,7 +406,7 @@ func _draw() -> void:
 			draw_rect(Rect2(at - Vector2(1, 1), Vector2(4, 4)), pal["ink"])
 			draw_rect(Rect2(at, Vector2(2, 2)), status_colors[k])
 			x += 1
-		var shown := 1 if best[1] < 0 else 2
+		var shown := 0 if best[0] < 0 else (1 if best[1] < 0 else 2)
 		for j in shown:
 			var tex: Texture2D = status_icons[best[j]]
 			var top: Vector2 = GameView.to_screen(en.pos[e]) + Vector2(-4.0 * shown + j * 9, -52)
