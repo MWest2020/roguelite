@@ -791,3 +791,21 @@ Jonathan to floor 8, down for Hank), the median run is about as long, and more r
 in the bosses and the champion groups, which this change leaves alone. Levers if Mark wants rooms
 harder again without more colleagues: `[enemies] hp_mult` or the per-floor `[floor_hp]`, or
 `levels.json` experience per colleague for the boss curve.
+
+### v0.16: one weapon each (the forced-build probe)
+
+`tools/weapon_probe.gd` (docs/plans/v0.16.md §6): every weapon of the theme on its own (the bare
+player, no character kit, the pedestals taken away), floor 1, god mode, three seeds; a weapon with
+a swing is played by the melee bot (`SimBot.melee`). Mean seconds to clear an ordinary room, over
+the median weapon (4.0 s); the plan's band is 0.6x-1.6x. Measured 23 Dec 2026 on the agent host:
+
+| Range | New weapons |
+|---|---|
+| 0.81x-0.92x | Sticky Note Pad, Charger Brick, Golf Umbrella, Steel Ruler, Handset, Heavy Hole Punch, Tape Dispenser, Webcam Light, Monitor Arm, Desk Stapler, Badge Reel, Travel Mug, Clipboard, Lever-Arch File, Canteen Tray, Swivel Chair, Label Printer, Loose Numpad, Split Keyboard, Office Plant |
+| 0.95x-1.13x | Print Queue, Paper Plane, Stress Ball, Receipt Roll, Gossip Mill, Monday Mail, Calendar Invite, Tape Roll, Flip-Chart Stand |
+| 1.15x-1.50x | Forgotten Lunchbox 1.15, Coffee Pods 1.20, Birthday Cake 1.50 (a lure, not damage) |
+
+No dud above 1.6x, nothing under 0.6x. Not yet measured (the plan's longer list): 24 seeds x
+four characters x floors 1-4 per weapon, a melee-only against a ranged-only run to floor 4, the
+status uptimes and the 48-seed survival curve before and after; on the shared host (load 15-19
+during this build) those runs did not fit, they come with v0.16e's balance pass.
