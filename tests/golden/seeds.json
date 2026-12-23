@@ -1,6 +1,6 @@
 {
   "2UWEFEEJ": {
-    "loot": "b_elastiekjes b_vierdaagse_werkweek b_hawaihemd b_vieze_bordenwisser b_telescoopwijzer b_gemorste_koffie b_laserpointer b_mulder b_glasvezel b_spaghetticode",
+    "loot": "b_escalatie b_tweede_schaduw b_hoorn_krulsnoer b_vierdaagse_werkweek b_stroompiek b_gesplitst_toetsenbord b_lanyard_vol_pasjes b_mulder b_glasvezel b_pyjamashirt",
     "rooms": [
       {
         "obstacles": "652,172 168x28 | 140,396 168x28 | 194,168 64x24 | 736,492 48x24 | 120,68 48x24 | 592,492 72x24",
@@ -26,7 +26,7 @@
     ]
   },
   "398SXQ8Z": {
-    "loot": "b_jachtakte b_elastiekjes b_papieren_kroon b_boemerangmok b_pyjamashirt b_vierdaagse_werkweek b_spaghetticode b_achterdeur b_automatisch_antwoord b_recursief_ticket",
+    "loot": "b_jagershoed b_escalatie b_oogjes_overal b_boemerangmok b_perforator b_thermosbeker b_promotiebrief b_achterdeur b_badgejojo b_plakbandhouder",
     "rooms": [
       {
         "obstacles": "148,330 184x40 | 650,164 152x28 | 88,68 72x24 | 664,68 72x24",
@@ -52,7 +52,7 @@
     ]
   },
   "439W2WAM": {
-    "loot": "b_lanyard_vol_pasjes b_versnipperaar b_automatisch_antwoord b_boemerangmok b_spaghetticode b_bedrijfstelefoon b_vliesvleugels b_glasvezel b_elastiekjes b_mulder",
+    "loot": "b_lanyard_lasso b_thermosbeker b_automatisch_antwoord b_bedrijfstelefoon b_pyjamashirt b_beamer b_vierdaagse_werkweek b_golfparaplu b_elastiekjes b_mechanisch_toetsenbord",
     "rooms": [
       {
         "obstacles": "652,172 168x28 | 140,396 168x28 | 194,168 64x24 | 72,68 48x24 | 312,68 48x24",
@@ -78,7 +78,7 @@
     ]
   },
   "4H25P4KD": {
-    "loot": "b_lanyard_vol_pasjes b_gemorste_koffie b_oogjes_overal b_achterdeur b_pyjamashirt b_cc_iedereen b_vieze_bordenwisser b_tentakelarm b_wachtmuziek b_bedrijfstelefoon",
+    "loot": "b_lanyard_vol_pasjes b_gesplitst_toetsenbord b_nietmachine b_automatisch_antwoord b_perforator b_cc_iedereen b_vierdaagse_werkweek b_telescoopwijzer b_wachtmuziek b_badgejojo",
     "rooms": [
       {
         "obstacles": "652,172 168x28 | 140,396 168x28 | 194,168 64x24 | 808,492 72x24 | 576,492 72x24 | 80,492 72x24",
@@ -104,7 +104,7 @@
     ]
   },
   "59EUPECR": {
-    "loot": "b_glasvezel b_promotiebrief b_stroompiek b_nietpistool b_gemorste_koffie b_bedrijfstelefoon b_hawaihemd b_achterdeur b_kristalhuid b_reply_all",
+    "loot": "b_hawaihemd b_pantoffels b_spaghetticode b_nietmachine b_gesplitst_toetsenbord b_boemerangmok b_glasvezel b_automatisch_antwoord b_jagershoed b_plakbandhouder",
     "rooms": [
       {
         "obstacles": "150,388 152x28 | 640,170 168x28 | 192,492 48x24 | 312,492 72x24 | 240,68 72x24 | 632,68 72x24",
@@ -130,7 +130,7 @@
     ]
   },
   "5UGMEJ73": {
-    "loot": "b_versnipperaar b_mechanisch_toetsenbord b_recursief_ticket b_kieuwen b_hawaihemd b_gemorste_koffie b_boemerangmok b_vierdaagse_werkweek b_paraplu b_spaghetticode",
+    "loot": "b_thermosbeker b_monitorarm b_perforator b_kieuwen b_hoorn_krulsnoer b_glasvezel b_boemerangmok b_terugbelverzoek b_oogjes_overal b_pyjamashirt",
     "rooms": [
       {
         "obstacles": "652,172 168x28 | 140,396 168x28 | 194,168 64x24 | 592,68 72x24 | 280,68 72x24",
@@ -156,7 +156,7 @@
     ]
   },
   "7MVTSTNS": {
-    "loot": "b_wachtmuziek b_lanyard_lasso b_mechanisch_toetsenbord b_promotiebrief b_terugbelverzoek b_jagershoed b_papieren_kroon b_nietpistool b_kieuwen b_glasvezel",
+    "loot": "b_vliesvleugels b_lanyard_lasso b_mulder b_perforator b_terugbelverzoek b_kantoorplant b_ordner b_nietmachine b_kieuwen b_hawaihemd",
     "rooms": [
       {
         "obstacles": "148,330 184x40 | 650,164 152x28 | 856,68 48x24 | 808,492 72x24 | 560,68 48x24 | 320,68 48x24",
@@ -182,7 +182,7 @@
     ]
   },
   "7XEQNE87": {
-    "loot": "b_mechanisch_toetsenbord b_recursief_ticket b_nietpistool b_automatisch_antwoord b_reply_all b_elastiekjes b_pyjamashirt b_beamer b_paraplu b_vliesvleugels",
+    "loot": "b_mechanisch_toetsenbord b_promotiebrief b_nietmachine b_badgejojo b_plakbandhouder b_flipover b_pyjamashirt b_beamer b_ordner b_vieze_bordenwisser",
     "rooms": [
       {
         "obstacles": "658,388 152x28 | 152,170 168x28 | 816,68 48x24 | 640,68 72x24 | 104,492 48x24",
@@ -208,7 +208,7 @@
     ]
   },
   "8NV6N23C": {
-    "loot": "b_automatisch_antwoord b_hawaihemd b_glasvezel b_lokaal_model b_briefopener b_bedrijfstelefoon b_spaghetticode b_jachtakte b_laserpointer b_terugbelverzoek",
+    "loot": "b_badgejojo b_hoorn_krulsnoer b_hawaihemd b_leegte_halo b_deadline_hoofdband b_boemerangmok b_recursief_ticket b_jachtakte b_laptoplader b_telescoopwijzer",
     "rooms": [
       {
         "obstacles": "150,388 152x28 | 640,170 168x28 | 744,492 48x24 | 48,68 72x24 | 96,492 48x24",
@@ -234,7 +234,7 @@
     ]
   },
   "96VCFQDC": {
-    "loot": "b_stroompiek b_pantoffels b_vieze_bordenwisser b_cc_iedereen b_kristalhuid b_mulder b_paraplu b_briefopener b_recursief_ticket b_escalatie",
+    "loot": "b_stalen_liniaal b_numpad b_versnipperaar b_deadline_hoofdband b_klembord b_monitorarm b_ordner b_cc_iedereen b_promotiebrief b_gemorste_koffie",
     "rooms": [
       {
         "obstacles": "602,180 168x28 | 196,400 64x24 | 328,68 48x24 | 840,492 72x24",
@@ -260,7 +260,7 @@
     ]
   },
   "9H98C2EW": {
-    "loot": "b_escalatie b_vieze_bordenwisser b_bedrijfstelefoon b_jagershoed b_nietpistool b_mechanisch_toetsenbord b_elastiekjes b_papieren_kroon b_lokaal_model b_versnipperaar",
+    "loot": "b_gemorste_koffie b_versnipperaar b_bedrijfstelefoon b_kantinedienblad b_nietmachine b_mechanisch_toetsenbord b_escalatie b_oogjes_overal b_lokaal_model b_thermosbeker",
     "rooms": [
       {
         "obstacles": "628,330 184x40 | 158,164 152x28 | 664,68 72x24 | 216,68 48x24 | 240,492 48x24",
@@ -286,7 +286,7 @@
     ]
   },
   "A94BNHWW": {
-    "loot": "b_boemerangmok b_beamer b_lanyard_lasso b_lanyard_vol_pasjes b_recursief_ticket b_achterdeur b_jagershoed b_tentakelarm b_reply_all b_pyjamashirt",
+    "loot": "b_boemerangmok b_badgejojo b_kristalhuid b_lanyard_lasso b_promotiebrief b_achterdeur b_jagershoed b_telescoopwijzer b_plakbandhouder b_paraplu",
     "rooms": [
       {
         "obstacles": "190,180 168x28 | 700,400 64x24 | 192,68 72x24 | 264,492 48x24",
@@ -312,7 +312,7 @@
     ]
   },
   "B78MHSZX": {
-    "loot": "b_achterdeur b_lokaal_model b_beamer b_lanyard_lasso b_escalatie b_mechanisch_toetsenbord b_hawaihemd b_mulder b_spaghetticode b_briefopener",
+    "loot": "b_automatisch_antwoord b_leegte_halo b_badgejojo b_kristalhuid b_gemorste_koffie b_mechanisch_toetsenbord b_jachtakte b_monitorarm b_recursief_ticket b_cc_iedereen",
     "rooms": [
       {
         "obstacles": "190,180 168x28 | 700,400 64x24 | 328,68 72x24 | 800,492 72x24",
@@ -338,7 +338,7 @@
     ]
   },
   "B94HM87U": {
-    "loot": "b_wachtmuziek b_oogjes_overal b_vliesvleugels b_boemerangmok b_vierdaagse_werkweek b_cc_iedereen b_jagershoed b_pantoffels b_papiersnijder b_telescoopwijzer",
+    "loot": "b_wachtmuziek b_nietpistool b_vieze_bordenwisser b_boemerangmok b_versnipperaar b_cc_iedereen b_kantinedienblad b_nietmachine b_ordner b_stroompiek",
     "rooms": [
       {
         "obstacles": "658,388 152x28 | 152,170 168x28 | 280,492 48x24 | 576,492 48x24 | 232,68 72x24 | 112,492 48x24",
@@ -364,7 +364,7 @@
     ]
   },
   "B9JRE5D5": {
-    "loot": "b_stroompiek b_beamer b_lanyard_vol_pasjes b_laserpointer b_elastiekjes b_hawaihemd b_glasvezel b_kieuwen b_pantoffels b_vieze_bordenwisser",
+    "loot": "b_stalen_liniaal b_badgejojo b_lanyard_vol_pasjes b_laptoplader b_escalatie b_jachtakte b_golfparaplu b_kantoorplant b_nietmachine b_vierdaagse_werkweek",
     "rooms": [
       {
         "obstacles": "628,330 184x40 | 158,164 152x28 | 240,68 72x24 | 304,492 72x24 | 552,68 48x24",
@@ -390,7 +390,7 @@
     ]
   },
   "BGEJ52YY": {
-    "loot": "b_lanyard_vol_pasjes b_deadline_hoofdband b_kristalhuid b_spaghetticode b_mechanisch_toetsenbord b_kieuwen b_boemerangmok b_terugbelverzoek b_tentakelarm b_wachtmuziek",
+    "loot": "b_lanyard_lasso b_draaistoel b_kieuwen b_pyjamashirt b_mechanisch_toetsenbord b_klembord b_boemerangmok b_tentakelarm b_tentakel_muis b_vieze_bordenwisser",
     "rooms": [
       {
         "obstacles": "658,388 152x28 | 152,170 168x28 | 704,492 72x24 | 264,68 72x24",
@@ -416,7 +416,7 @@
     ]
   },
   "BN2JSKFW": {
-    "loot": "b_wachtmuziek b_hawaihemd b_spaghetticode b_bedrijfstelefoon b_lanyard_vol_pasjes b_terugbelverzoek b_laserpointer b_tentakel_muis b_kieuwen b_nietpistool",
+    "loot": "b_wachtmuziek b_jachtakte b_spaghetticode b_beamer b_lanyard_vol_pasjes b_terugbelverzoek b_laptoplader b_telescoopwijzer b_kieuwen b_nietmachine",
     "rooms": [
       {
         "obstacles": "140,172 168x28 | 652,396 168x28 | 702,168 64x24 | 840,68 48x24 | 232,492 72x24 | 216,68 48x24",
@@ -442,7 +442,7 @@
     ]
   },
   "DAN4ZH7J": {
-    "loot": "b_achterdeur b_escalatie b_nietpistool b_wachtmuziek b_pyjamashirt b_glasvezel b_stroompiek b_cc_iedereen b_mechanisch_toetsenbord b_elastiekjes",
+    "loot": "b_achterdeur b_gemorste_koffie b_nietmachine b_vliesvleugels b_perforator b_hoorn_krulsnoer b_stalen_liniaal b_deadline_hoofdband b_mechanisch_toetsenbord b_elastiekjes",
     "rooms": [
       {
         "obstacles": "148,330 184x40 | 650,164 152x28 | 80,68 72x24 | 64,492 48x24 | 312,68 48x24 | 576,492 72x24",
@@ -468,7 +468,7 @@
     ]
   },
   "DFMS2ZBT": {
-    "loot": "b_elastiekjes b_jagershoed b_lanyard_lasso b_briefopener b_vieze_bordenwisser b_stroompiek b_promotiebrief b_paraplu b_deadline_hoofdband b_lokaal_model",
+    "loot": "b_escalatie b_jagershoed b_kristalhuid b_cc_iedereen b_tweede_schaduw b_stalen_liniaal b_papieren_kroon b_pantoffels b_draaistoel b_lokaal_model",
     "rooms": [
       {
         "obstacles": "652,172 168x28 | 140,396 168x28 | 194,168 64x24 | 720,68 72x24 | 600,492 72x24",
@@ -494,7 +494,7 @@
     ]
   },
   "DS3CKS5T": {
-    "loot": "b_lokaal_model b_escalatie b_spaghetticode b_cc_iedereen b_gemorste_koffie b_deadline_hoofdband b_beamer b_leegte_halo b_wachtmuziek b_lanyard_vol_pasjes",
+    "loot": "b_lokaal_model b_gemorste_koffie b_recursief_ticket b_cc_iedereen b_gesplitst_toetsenbord b_derde_oog b_badgejojo b_laserpointer b_wachtmuziek b_lanyard_vol_pasjes",
     "rooms": [
       {
         "obstacles": "602,180 168x28 | 196,400 64x24 | 808,492 48x24 | 624,492 72x24 | 720,492 48x24",
@@ -520,7 +520,7 @@
     ]
   },
   "DT9EXBJF": {
-    "loot": "b_kieuwen b_spaghetticode b_papieren_kroon b_escalatie b_tentakel_muis b_gemorste_koffie b_jachtakte b_derde_oog b_wachtmuziek b_stofmasker",
+    "loot": "b_kantoorplant b_pyjamashirt b_ordner b_gemorste_koffie b_stroompiek b_glasvezel b_jagershoed b_elastiekjes b_vliesvleugels b_stalen_liniaal",
     "rooms": [
       {
         "obstacles": "148,330 184x40 | 650,164 152x28 | 824,492 72x24 | 576,492 72x24",
@@ -546,7 +546,7 @@
     ]
   },
   "EF9UQ8VF": {
-    "loot": "b_mulder b_gemorste_koffie b_mechanisch_toetsenbord b_nietpistool b_hawaihemd b_lanyard_vol_pasjes b_jagershoed b_cc_iedereen b_kristalhuid b_glasvezel",
+    "loot": "b_mulder b_gesplitst_toetsenbord b_mechanisch_toetsenbord b_monitorarm b_hoorn_krulsnoer b_lanyard_lasso b_jagershoed b_deadline_hoofdband b_kantoorplant b_golfparaplu",
     "rooms": [
       {
         "obstacles": "190,180 168x28 | 700,400 64x24 | 672,68 72x24 | 72,492 48x24 | 728,492 72x24 | 96,68 48x24",
@@ -572,7 +572,7 @@
     ]
   },
   "EGU7ER38": {
-    "loot": "b_lanyard_vol_pasjes b_wachtmuziek b_reply_all b_spaghetticode b_laserpointer b_stofmasker b_glasvezel b_kieuwen b_hawaihemd b_bedrijfstelefoon",
+    "loot": "b_lanyard_lasso b_wachtmuziek b_pyjamashirt b_promotiebrief b_laptoplader b_stalen_liniaal b_hawaihemd b_kantoorplant b_hoorn_krulsnoer b_bedrijfstelefoon",
     "rooms": [
       {
         "obstacles": "658,388 152x28 | 152,170 168x28 | 784,492 72x24 | 176,492 48x24 | 848,68 48x24",
@@ -598,7 +598,7 @@
     ]
   },
   "EKQHKSB6": {
-    "loot": "b_papiersnijder b_cc_iedereen b_pantoffels b_glasvezel b_stroompiek b_tentakelarm b_spaghetticode b_jagershoed b_briefopener b_tweede_schaduw",
+    "loot": "b_ordner b_deadline_hoofdband b_numpad b_hawaihemd b_stalen_liniaal b_telescoopwijzer b_reply_all b_jagershoed b_cc_iedereen b_terugbelverzoek",
     "rooms": [
       {
         "obstacles": "148,330 184x40 | 650,164 152x28 | 224,492 48x24 | 104,492 48x24 | 600,492 72x24",
@@ -624,7 +624,7 @@
     ]
   },
   "GNCWWH87": {
-    "loot": "b_hawaihemd b_stofmasker b_pyjamashirt b_spaghetticode b_promotiebrief b_mulder b_wachtmuziek b_kristalhuid b_papiersnijder b_jachtakte",
+    "loot": "b_hoorn_krulsnoer b_spaghetticode b_paraplu b_pyjamashirt b_perforator b_nietmachine b_wachtmuziek b_kristalhuid b_papieren_kroon b_jagershoed",
     "rooms": [
       {
         "obstacles": "602,180 168x28 | 196,400 64x24 | 600,68 48x24 | 720,492 72x24 | 136,492 48x24 | 816,492 72x24",
@@ -650,7 +650,7 @@
     ]
   },
   "HQQFBDJJ": {
-    "loot": "b_gemorste_koffie b_terugbelverzoek b_pyjamashirt b_kieuwen b_bedrijfstelefoon b_mechanisch_toetsenbord b_kristalhuid b_achterdeur b_escalatie b_pantoffels",
+    "loot": "b_gesplitst_toetsenbord b_tentakelarm b_plakbandhouder b_kieuwen b_bedrijfstelefoon b_mechanisch_toetsenbord b_kantoorplant b_achterdeur b_gemorste_koffie b_numpad",
     "rooms": [
       {
         "obstacles": "190,180 168x28 | 700,400 64x24 | 352,68 48x24 | 864,492 48x24 | 768,68 48x24 | 656,68 72x24",
@@ -676,7 +676,7 @@
     ]
   },
   "KHBCUYDG": {
-    "loot": "b_glasvezel b_papieren_kroon b_kieuwen b_vliesvleugels b_oogjes_overal b_pyjamashirt b_telescoopwijzer b_cc_iedereen b_jagershoed b_deadline_hoofdband",
+    "loot": "b_glasvezel b_oogjes_overal b_kantoorplant b_vieze_bordenwisser b_nietmachine b_perforator b_stalen_liniaal b_deadline_hoofdband b_kantinedienblad b_draaistoel",
     "rooms": [
       {
         "obstacles": "602,180 168x28 | 196,400 64x24 | 152,68 48x24 | 64,492 72x24 | 592,68 72x24",
@@ -702,7 +702,7 @@
     ]
   },
   "KYM56YKV": {
-    "loot": "b_hawaihemd b_wachtmuziek b_pyjamashirt b_escalatie b_lokaal_model b_derde_oog b_jagershoed b_spaghetticode b_achterdeur b_gemorste_koffie",
+    "loot": "b_hawaihemd b_wachtmuziek b_promotiebrief b_gemorste_koffie b_lokaal_model b_escalatie b_kantoorplant b_reply_all b_automatisch_antwoord b_glasvezel",
     "rooms": [
       {
         "obstacles": "148,330 184x40 | 650,164 152x28 | 88,492 72x24 | 232,68 72x24 | 640,68 48x24",
@@ -728,7 +728,7 @@
     ]
   },
   "MPBYUXWQ": {
-    "loot": "b_lanyard_vol_pasjes b_mulder b_vierdaagse_werkweek b_stofmasker b_vliesvleugels b_hawaihemd b_glasvezel b_lokaal_model b_wachtmuziek b_derde_oog",
+    "loot": "b_lanyard_lasso b_mulder b_tweede_schaduw b_spaghetticode b_vieze_bordenwisser b_hoorn_krulsnoer b_hawaihemd b_laptoplader b_wachtmuziek b_elastiekjes",
     "rooms": [
       {
         "obstacles": "148,330 184x40 | 650,164 152x28 | 192,492 48x24 | 816,492 48x24 | 64,492 48x24 | 568,492 48x24",
@@ -754,7 +754,7 @@
     ]
   },
   "MR9U79SM": {
-    "loot": "b_escalatie b_glasvezel b_wachtmuziek b_pantoffels b_mulder b_cc_iedereen b_versnipperaar b_deadline_hoofdband b_tweede_schaduw b_pyjamashirt",
+    "loot": "b_gemorste_koffie b_golfparaplu b_wachtmuziek b_numpad b_mulder b_deadline_hoofdband b_thermosbeker b_cc_iedereen b_terugbelverzoek b_perforator",
     "rooms": [
       {
         "obstacles": "602,180 168x28 | 196,400 64x24 | 360,492 48x24 | 240,68 72x24",
@@ -780,7 +780,7 @@
     ]
   },
   "N76C7NPY": {
-    "loot": "b_glasvezel b_tentakel_muis b_kieuwen b_papiersnijder b_terugbelverzoek b_kristalhuid b_mulder b_telescoopwijzer b_gemorste_koffie b_tentakelarm",
+    "loot": "b_glasvezel b_stroompiek b_kantoorplant b_oogjes_overal b_tentakel_muis b_kieuwen b_mulder b_telescoopwijzer b_hawaihemd b_stofmasker",
     "rooms": [
       {
         "obstacles": "602,180 168x28 | 196,400 64x24 | 848,492 48x24 | 40,492 48x24 | 168,492 72x24 | 224,68 72x24",
@@ -806,7 +806,7 @@
     ]
   },
   "NF5PDNB9": {
-    "loot": "b_stofmasker b_recursief_ticket b_deadline_hoofdband b_derde_oog b_gemorste_koffie b_jachtakte b_versnipperaar b_automatisch_antwoord b_stroompiek b_briefopener",
+    "loot": "b_spaghetticode b_promotiebrief b_derde_oog b_draaistoel b_gesplitst_toetsenbord b_hoorn_krulsnoer b_thermosbeker b_automatisch_antwoord b_recursief_ticket b_cc_iedereen",
     "rooms": [
       {
         "obstacles": "190,180 168x28 | 700,400 64x24 | 608,68 72x24 | 104,492 72x24 | 840,492 48x24",
@@ -832,7 +832,7 @@
     ]
   },
   "PY8UZ58W": {
-    "loot": "b_mechanisch_toetsenbord b_leegte_halo b_kieuwen b_glasvezel b_reply_all b_gemorste_koffie b_kristalhuid b_laserpointer b_vieze_bordenwisser b_paraplu",
+    "loot": "b_mechanisch_toetsenbord b_leegte_halo b_kantoorplant b_hawaihemd b_plakbandhouder b_glasvezel b_kantinedienblad b_lanyard_vol_pasjes b_vierdaagse_werkweek b_ordner",
     "rooms": [
       {
         "obstacles": "658,388 152x28 | 152,170 168x28 | 760,68 48x24 | 184,492 48x24",
@@ -858,7 +858,7 @@
     ]
   },
   "QDCW38V5": {
-    "loot": "b_cc_iedereen b_kieuwen b_escalatie b_terugbelverzoek b_hawaihemd b_nietpistool b_telescoopwijzer b_mulder b_tweede_schaduw b_wachtmuziek",
+    "loot": "b_deadline_hoofdband b_kantoorplant b_gemorste_koffie b_tentakelarm b_hawaihemd b_mulder b_stofmasker b_nietmachine b_terugbelverzoek b_vliesvleugels",
     "rooms": [
       {
         "obstacles": "658,388 152x28 | 152,170 168x28 | 568,68 48x24 | 240,68 72x24 | 56,492 48x24 | 784,492 48x24",
@@ -884,7 +884,7 @@
     ]
   },
   "QZK3R8D9": {
-    "loot": "b_laserpointer b_reply_all b_gemorste_koffie b_wachtmuziek b_paraplu b_cc_iedereen b_lokaal_model b_elastiekjes b_jachtakte b_leegte_halo",
+    "loot": "b_laptoplader b_pyjamashirt b_glasvezel b_wachtmuziek b_pantoffels b_deadline_hoofdband b_lokaal_model b_escalatie b_hoorn_krulsnoer b_lanyard_lasso",
     "rooms": [
       {
         "obstacles": "628,330 184x40 | 158,164 152x28 | 752,68 48x24 | 240,68 48x24 | 680,492 72x24",
@@ -910,7 +910,7 @@
     ]
   },
   "R2MES2KT": {
-    "loot": "b_kieuwen b_lokaal_model b_derde_oog b_mechanisch_toetsenbord b_leegte_halo b_pyjamashirt b_deadline_hoofdband b_nietpistool b_wachtmuziek b_reply_all",
+    "loot": "b_kieuwen b_leegte_halo b_elastiekjes b_mechanisch_toetsenbord b_laserpointer b_paraplu b_escalatie b_nietmachine b_vliesvleugels b_pyjamashirt",
     "rooms": [
       {
         "obstacles": "658,388 152x28 | 152,170 168x28 | 152,492 72x24 | 592,68 48x24",
@@ -936,7 +936,7 @@
     ]
   },
   "SGPC98AH": {
-    "loot": "b_stroompiek b_pyjamashirt b_derde_oog b_spaghetticode b_kristalhuid b_gemorste_koffie b_vieze_bordenwisser b_pantoffels b_terugbelverzoek b_cc_iedereen",
+    "loot": "b_stalen_liniaal b_plakbandhouder b_elastiekjes b_recursief_ticket b_kristalhuid b_glasvezel b_tweede_schaduw b_ordner b_terugbelverzoek b_deadline_hoofdband",
     "rooms": [
       {
         "obstacles": "148,330 184x40 | 650,164 152x28 | 656,492 72x24 | 248,492 72x24 | 840,492 72x24",
@@ -962,7 +962,7 @@
     ]
   },
   "SNCMCAJ9": {
-    "loot": "b_kristalhuid b_tentakel_muis b_pyjamashirt b_recursief_ticket b_lanyard_vol_pasjes b_papieren_kroon b_lanyard_lasso b_reply_all b_paraplu b_glasvezel",
+    "loot": "b_klembord b_stroompiek b_perforator b_plakbandhouder b_lanyard_lasso b_ordner b_lanyard_vol_pasjes b_promotiebrief b_papieren_kroon b_golfparaplu",
     "rooms": [
       {
         "obstacles": "652,172 168x28 | 140,396 168x28 | 194,168 64x24 | 112,492 72x24 | 752,68 48x24",
@@ -988,7 +988,7 @@
     ]
   },
   "T359WMEE": {
-    "loot": "b_glasvezel b_spaghetticode b_kristalhuid b_wachtmuziek b_tentakelarm b_tentakel_muis b_hawaihemd b_recursief_ticket b_deadline_hoofdband b_gemorste_koffie",
+    "loot": "b_golfparaplu b_pyjamashirt b_kieuwen b_wachtmuziek b_telescoopwijzer b_stroompiek b_hawaihemd b_promotiebrief b_elastiekjes b_glasvezel",
     "rooms": [
       {
         "obstacles": "190,180 168x28 | 700,400 64x24 | 568,68 72x24 | 64,68 48x24 | 752,68 72x24 | 816,492 48x24",
@@ -1014,7 +1014,7 @@
     ]
   },
   "TCDZAK9X": {
-    "loot": "b_deadline_hoofdband b_pantoffels b_papieren_kroon b_recursief_ticket b_telescoopwijzer b_paraplu b_stroompiek b_elastiekjes b_spaghetticode b_lanyard_vol_pasjes",
+    "loot": "b_draaistoel b_numpad b_oogjes_overal b_promotiebrief b_stalen_liniaal b_pantoffels b_stofmasker b_escalatie b_pyjamashirt b_lanyard_vol_pasjes",
     "rooms": [
       {
         "obstacles": "150,388 152x28 | 640,170 168x28 | 560,492 48x24 | 696,68 72x24 | 176,492 48x24",
@@ -1040,7 +1040,7 @@
     ]
   },
   "TQURUSH9": {
-    "loot": "b_promotiebrief b_derde_oog b_wachtmuziek b_spaghetticode b_escalatie b_lokaal_model b_telescoopwijzer b_mechanisch_toetsenbord b_deadline_hoofdband b_gemorste_koffie",
+    "loot": "b_paraplu b_elastiekjes b_wachtmuziek b_reply_all b_gemorste_koffie b_mechanisch_toetsenbord b_stofmasker b_nietmachine b_draaistoel b_glasvezel",
     "rooms": [
       {
         "obstacles": "150,388 152x28 | 640,170 168x28 | 168,68 48x24 | 200,492 48x24 | 48,68 48x24 | 320,492 72x24",
@@ -1066,7 +1066,7 @@
     ]
   },
   "TYW6E5FQ": {
-    "loot": "b_achterdeur b_terugbelverzoek b_automatisch_antwoord b_pyjamashirt b_jagershoed b_pantoffels b_nietpistool b_spaghetticode b_cc_iedereen b_lanyard_vol_pasjes",
+    "loot": "b_achterdeur b_terugbelverzoek b_automatisch_antwoord b_perforator b_jagershoed b_oogjes_overal b_nietpistool b_pyjamashirt b_cc_iedereen b_laptoplader",
     "rooms": [
       {
         "obstacles": "190,180 168x28 | 700,400 64x24 | 48,68 48x24 | 592,492 48x24 | 288,68 48x24",
@@ -1092,7 +1092,7 @@
     ]
   },
   "U64AY3X4": {
-    "loot": "b_escalatie b_nietpistool b_glasvezel b_hawaihemd b_elastiekjes b_recursief_ticket b_automatisch_antwoord b_kristalhuid b_stofmasker b_gemorste_koffie",
+    "loot": "b_gemorste_koffie b_nietmachine b_golfparaplu b_glasvezel b_flipover b_plakbandhouder b_badgejojo b_kieuwen b_spaghetticode b_gesplitst_toetsenbord",
     "rooms": [
       {
         "obstacles": "652,172 168x28 | 140,396 168x28 | 194,168 64x24 | 872,68 48x24 | 248,492 48x24 | 760,68 72x24",
@@ -1118,7 +1118,7 @@
     ]
   },
   "V63S859N": {
-    "loot": "b_paraplu b_boemerangmok b_telescoopwijzer b_wachtmuziek b_tweede_schaduw b_briefopener b_spaghetticode b_pyjamashirt b_vieze_bordenwisser b_recursief_ticket",
+    "loot": "b_pantoffels b_boemerangmok b_stalen_liniaal b_wachtmuziek b_thermosbeker b_briefopener b_pyjamashirt b_perforator b_vieze_bordenwisser b_promotiebrief",
     "rooms": [
       {
         "obstacles": "150,388 152x28 | 640,170 168x28 | 632,492 48x24 | 736,68 48x24 | 328,68 48x24 | 808,68 72x24",
@@ -1144,7 +1144,7 @@
     ]
   },
   "V7ZGFC7S": {
-    "loot": "b_bedrijfstelefoon b_vieze_bordenwisser b_lokaal_model b_stroompiek b_kristalhuid b_papiersnijder b_wachtmuziek b_hawaihemd b_jagershoed b_stofmasker",
+    "loot": "b_beamer b_vierdaagse_werkweek b_lokaal_model b_stalen_liniaal b_klembord b_ordner b_wachtmuziek b_hawaihemd b_jagershoed b_stofmasker",
     "rooms": [
       {
         "obstacles": "602,180 168x28 | 196,400 64x24 | 216,492 48x24 | 648,68 72x24",
@@ -1170,7 +1170,7 @@
     ]
   },
   "V8FT7BG4": {
-    "loot": "b_jachtakte b_hawaihemd b_mechanisch_toetsenbord b_briefopener b_cc_iedereen b_jagershoed b_oogjes_overal b_versnipperaar b_elastiekjes b_bedrijfstelefoon",
+    "loot": "b_jagershoed b_hoorn_krulsnoer b_mechanisch_toetsenbord b_cc_iedereen b_deadline_hoofdband b_jachtakte b_nietmachine b_thermosbeker b_escalatie b_bedrijfstelefoon",
     "rooms": [
       {
         "obstacles": "652,172 168x28 | 140,396 168x28 | 194,168 64x24 | 736,68 72x24 | 336,68 48x24",
@@ -1196,7 +1196,7 @@
     ]
   },
   "VADWZDAU": {
-    "loot": "b_boemerangmok b_deadline_hoofdband b_papiersnijder b_tweede_schaduw b_oogjes_overal b_wachtmuziek b_jagershoed b_kristalhuid b_lanyard_lasso b_pyjamashirt",
+    "loot": "b_boemerangmok b_draaistoel b_ordner b_thermosbeker b_nietmachine b_wachtmuziek b_jagershoed b_kantoorplant b_kieuwen b_paraplu",
     "rooms": [
       {
         "obstacles": "148,330 184x40 | 650,164 152x28 | 624,68 72x24 | 704,492 72x24 | 40,492 72x24",
@@ -1222,7 +1222,7 @@
     ]
   },
   "WG6UZ29Q": {
-    "loot": "b_laserpointer b_mechanisch_toetsenbord b_reply_all b_spaghetticode b_mulder b_deadline_hoofdband b_bedrijfstelefoon b_vliesvleugels b_wachtmuziek b_versnipperaar",
+    "loot": "b_laptoplader b_monitorarm b_promotiebrief b_recursief_ticket b_nietmachine b_draaistoel b_bedrijfstelefoon b_vieze_bordenwisser b_wachtmuziek b_thermosbeker",
     "rooms": [
       {
         "obstacles": "140,172 168x28 | 652,396 168x28 | 702,168 64x24 | 672,68 72x24 | 280,68 72x24",
@@ -1248,7 +1248,7 @@
     ]
   },
   "X6SU2N8X": {
-    "loot": "b_nietpistool b_papieren_kroon b_pyjamashirt b_gemorste_koffie b_derde_oog b_lokaal_model b_jachtakte b_kristalhuid b_boemerangmok b_pantoffels",
+    "loot": "b_nietmachine b_oogjes_overal b_perforator b_glasvezel b_elastiekjes b_lokaal_model b_jagershoed b_klembord b_boemerangmok b_nietpistool",
     "rooms": [
       {
         "obstacles": "628,330 184x40 | 158,164 152x28 | 568,68 48x24 | 120,68 72x24",
@@ -1274,7 +1274,7 @@
     ]
   },
   "ZMXFGG4K": {
-    "loot": "b_tweede_schaduw b_reply_all b_glasvezel b_papiersnijder b_jachtakte b_mechanisch_toetsenbord b_mulder b_spaghetticode b_automatisch_antwoord b_wachtmuziek",
+    "loot": "b_terugbelverzoek b_promotiebrief b_hawaihemd b_oogjes_overal b_hoorn_krulsnoer b_mechanisch_toetsenbord b_monitorarm b_pyjamashirt b_badgejojo b_wachtmuziek",
     "rooms": [
       {
         "obstacles": "658,388 152x28 | 152,170 168x28 | 640,68 72x24 | 208,68 72x24",
