@@ -2787,7 +2787,13 @@ func _render(stepped := true) -> void:
 func _worn_now() -> Dictionary:
 	var worn := {}
 	# v0.16 one look per body zone (WearZones, theme.json `wear_zones`).
-	WearZones.pick(held + sim.transforms if sim != null else held, pack.meta.get("wear_zones", {}) if pack != null else {}, worn)
+	var wz: Dictionary = pack.meta.get("wear_zones", {}) if pack != null else {}
+	WearZones.pick(held + sim.transforms if sim != null else held, wz, worn)
+	# A Super Senior form redraws the body: a shirt cut from the walk frames would not fit it.
+	if sim != null and sim.senior_tier > 0:
+		for k in worn.keys():
+			if str(wz.get(k, "")) == "torso":
+				worn.erase(k)
 	# v0.8 cosmetics: the outfit chosen on the achievements page (C).
 	var outfit := str(progress.meta.get("outfit", "")) if progress != null else ""
 	if not outfit.is_empty() and progress.outfits().has(outfit):
