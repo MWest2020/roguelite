@@ -21,6 +21,7 @@
   },
   "unlock": "default",
   "visual": {
-    "wear": "headset"
+    "wear": "headset",
+    "sprite": "props/icon-bedrade-headset.png"
   }
 }

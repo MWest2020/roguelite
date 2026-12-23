@@ -35,7 +35,8 @@
       ],
       "orient": "spin",
       "trail": null
-    }
+    },
+    "sprite": "props/icon-vieze-bordenwisser.png"
   },
   "unlock": "default"
 }

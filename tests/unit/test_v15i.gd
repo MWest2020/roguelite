@@ -49,7 +49,8 @@ func test_it_rests_until_a_colleague_comes_near() -> void:
 	check(v.active(), "a colleague 80 units away: the tentacle rises")
 	var rest := v.rest_points()
 	var now := v.pose()
-	check(now[now.size() - 1].y < rest[rest.size() - 1].y - 4.0, "its tip is off the floor (%.1f vs %.1f)" % [now[now.size() - 1].y, rest[rest.size() - 1].y])
+	# v0.15m: it rests over the shoulder now, so risen means leaning out towards the colleague.
+	check(now[now.size() - 1].x > rest[rest.size() - 1].x + 4.0, "its tip leans out (%.1f vs %.1f)" % [now[now.size() - 1].x, rest[rest.size() - 1].x])
 	check(now[now.size() - 1].x > 0.0, "and points at the colleague (to the right)")
 	v.flip = true
 	var mirrored := v.pose()
@@ -117,7 +118,7 @@ func test_cable_whips_south_alerts_and_a_new_run() -> void:
 		v.ingest()
 		v.advance(CoreSim.DT)
 	var p := v.pose()
-	check(p[p.size() - 1].y < -3.0, "at a colleague straight below it still rises (tip at %.1f)" % p[p.size() - 1].y)
+	check(p[p.size() - 1].y < -3.0, "at a colleague straight below its tip stays off the floor (tip at %.1f)" % p[p.size() - 1].y)
 	v.reset()
 	check(not v.active() and not v.worn, "a new run: nothing carried over")
 	v.queue_free()

@@ -34,7 +34,8 @@
       ],
       "orient": "velocity",
       "trail": null
-    }
+    },
+    "sprite": "props/icon-mulder.png"
   },
   "unlock": "default"
 }

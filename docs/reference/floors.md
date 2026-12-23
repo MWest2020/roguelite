@@ -269,3 +269,23 @@ formuleren"; `docs/explanation/v0.11-plan.md`).
   `RoomLayout.generate` draws one squad per wave from the layout stream and puts its colleagues
   first, then fills the wave from the band's `types` as before. Same seed, same squads (the floor
   goldens were rewritten for the extra draw).
+
+## v0.15p: three the norm, eight the most, fewer obstacles
+
+Mark's mail of 21 Dec 2026: "iets minder obstakels en enemies per room. Ik denk 3 de norm, 8 max."
+
+- **Wave size** (`floors.json` `scale`): `wave_base` -9, `wave` 0.25 per floor, `wave_cap` 6,
+  `cycle_wave` 1 per quarter: three colleagues in an ordinary room on floors 1-4, four on 5-8, five
+  on 9-12, six on 13-14 (seven with the second quarter's step), one more per overtime quarter.
+- **`room_max`** 8 (`scale`): no ordinary room starts with more, whatever comes before it (the
+  balance file's `floor_wave`, a room event's extra wave; the spawner rooms keep 60 % of the wave
+  and add one or two De Zwam, so they stay under it too). Bosses, champion groups (at most six)
+  and congregations are not ordinary rooms and keep their own numbers. `CoreSim.room_max`.
+- **Fewer obstacles**: `desks` [1, 2] desks along the walls per room (`RoomLayout.generate` opts,
+  2-4 before), and every band's breakable `screens` one fewer (at least one). The template
+  furniture (two or three pieces) and the lore terminal stay.
+
+Measured over 8 seeds per floor (ordinary rooms, the probe in the PR): colleagues per room 5.0 to
+3.0 on floor 1, 7.1 to 4.2 on floor 8, 9.7 to 6.3 on floor 14, the most in any room 11 to 7;
+obstacles per plain room 7.1 to 4.7 on floor 1, 9.4 to 7.2 on floor 8. Test:
+`tests/unit/test_v11.gd` `test_three_the_norm_eight_the_most`.

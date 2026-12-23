@@ -604,8 +604,10 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 	_items_text = ""
 	for n in item_names:
 		var t := n if _items_text.is_empty() else _items_text + "  " + n
-		# v0.14: narrower while the Super Senior prompt stands at the end of the line.
-		if _small != null and _small.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x > (100 if sim.senior_ready() else 228):
+		# v0.14: narrower while the Super Senior prompt stands at the end of the line; v0.15n: and
+		# clear of the active item's charge bar (x 340) when one is carried (agy's review of #106).
+		var cap := 100 if sim.senior_ready() else (214 if sim.active_item != null else 228)
+		if _small != null and _small.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x > cap:
 			break
 		_items_text = t
 	if sim.floor_mode:
@@ -677,11 +679,13 @@ func _draw() -> void:
 		var cx := 344.0
 		var rel: String = sim.active_item.visual.get("sprite", "")
 		var icon := pack.texture(rel) if not rel.is_empty() else null
+		# v0.15n: the icons are 16x16 (art/items-v15n), so the icon starts at the top and the
+		# charge pips sit one pixel high under it, above the band's edge.
 		if icon != null:
-			draw_texture(icon, Vector2(cx, 1))
+			draw_texture(icon, Vector2(cx - 1, 0))
 		var charges := mini(int(sim.active_item.active.get("charges", 1)), 6)
 		for k in charges:
-			draw_rect(Rect2(cx - 2 + k * 3, 15, 2, 2), _c("possessed") if k < sim.active_charges else _c("uptime-off"))
+			draw_rect(Rect2(cx - 2 + k * 3, 16, 2, 1), _c("possessed") if k < sim.active_charges else _c("uptime-off"))
 		# v0.5: the way to the next charge as a thin bar left of the icon (rooms or freed
 		# colleagues; an item saved for the boss shows none: it comes back on the next floor).
 		var fill := sim.active_fill()

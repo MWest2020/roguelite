@@ -20,5 +20,8 @@
     "rate": 0.7,
     "lunge": 22
   },
-  "unlock": "default"
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-laptopklap.png"
+  }
 }

@@ -28,7 +28,7 @@ import soundfile as sf
 SR = 44100
 BARS = 16
 RENDER_DATE = "2026-12-21"  # bump when the music changes
-MUSIC_VERSION = "v0.15g"     # v0.15g: one loudness, a leveller per loop, the beyond set for floors 9-14 (Mark, 19 Dec 2026)
+MUSIC_VERSION = "v0.15o"     # v0.15o: the boss engine under the floors (drive()); v0.15g: one loudness, a leveller per loop (Mark, 19 and 21 Dec 2026)
 REPO = Path(__file__).resolve().parents[2]
 OUT_DIR = REPO / "themes" / "b_helpdesk" / "audio" / "music"
 GENERATOR = "tools/music/render.py"
@@ -2449,7 +2449,7 @@ def boss(T):
             if bar in (7, 15) and st >= 12:
                 continue
             ch = [r, semi(r, 3), semi(r, 7)]
-            b = memo(bc, round(r, 2), lambda: brass(rng, ch, 1.5 * T.step_s, kind="stab", decay=0.18, rel=0.2, bright=1.3, players=3))
+            b = memo(bc, (round(r, 2), *(round(c, 2) for c in chs)), lambda: brass(rng, ch, 1.5 * T.step_s, kind="stab", decay=0.18, rel=0.2, bright=1.3, players=3))
             T.add("brass", T.t(bar, st), b)
     for bar in (0, 8):
         T.add("braam", T.t(bar), braam(rng, hz("G1"), 3 * T.beat_s))
@@ -2743,13 +2743,104 @@ CLASSIC = {
 }
 
 
+# v0.15o (Mark, 21 Dec 2026, on polish-4: "Muziek: boss music is meer wat ik zoek. Floor is meh."):
+# what the boss loop does, under every floor. The boss loop (boss(), 142 BPM) drives because of five
+# things the floors lacked: a fast tempo, a palm-muted guitar chug in sixteenths (double-tracked,
+# open power chords on the strong beats), a rock kit with a syncopated kick and a backbeat, a
+# sixteenth-note spiccato string ostinato, and brass stabs on the off-beats; a crash every four
+# bars and tom fills into each half. The floors keep their own key, progression, melody, lead
+# voice, colour percussion and office detail, and stay a step below the boss in tempo and weight
+# (no double-time section, no braams), so the boss room is still the peak.
+def drive(T, roots, chords, *, half_time=False, chug_from=0, stabs_from=8, kick_f=(140.0, 48.0), snare=188.0,
+          string_fig=(0, 2, 1, 2), string_oct=1.0):
+    """The boss engine under a floor loop. roots: per bar the bass root (Hz); chords: per bar three
+    chord tones folded into one octave (Hz). half_time: the snare on beat 3 only (the beyond floors:
+    heavy, a slower feel at the same pulse). Buses: kick, dsnare, dhat, dcrash, dtom, gtr, ostin, stab."""
+    rng = T.rng
+    kit = rock_kit(rng, kick_f=kick_f, snare_tone=snare, hat_base=420)
+    for bar in range(BARS):
+        full = bar >= 8
+        fill = bar in (7, 15)
+        if half_time:
+            kicks, snares = ((0, 3, 6, 10, 11) if full else (0, 6, 10)), (8,)
+        else:
+            kicks, snares = ((0, 3, 6, 8, 10, 14) if full else (0, 6, 8, 11)), (4, 12)
+        for st in kicks:
+            if fill and st >= 12:
+                continue
+            T.kick_at(T.t(bar, st), kit["k"], gain=1.0 if st % 8 == 0 else 0.8)
+        for st in snares:
+            if fill and st >= 12:
+                continue
+            T.add("dsnare", T.t(bar, st), kit["s"][bar % 2], gain=1.0)
+        for st in range(0, 16, 1 if full else 2):
+            if fill and st >= 12:
+                continue
+            T.add("dhat", T.t(bar, st), kit["h"][int(rng.integers(3))], pan=0.3, gain=0.85 if st % 4 == 0 else 0.5)
+    for bar in (0, 4, 8, 12):
+        T.add("dcrash", T.t(bar), kit["cr"], pan=0.25 * (-1) ** (bar // 4))
+    tom_fill(T, kit, 7, 12, 0.5, bus="dtom")
+    tom_fill(T, kit, 15, 12, 0.5, bus="dtom")
+
+    gc = {}
+    for bar in range(chug_from, BARS):
+        r = roots[bar]
+        full = bar >= 8
+        opens = {0: 3, 8: 2} if full else {0: 4}
+        st = 0
+        while st < 16:
+            if bar in (7, 15) and st >= 12:
+                break
+            if st in opens:
+                ln = opens[st]
+                for side, pan in ((0, -0.85), (1, 0.85)):
+                    sig = memo(gc, ("o", round(r, 2), ln, side), lambda: guitar(rng, r, ln * T.step_s, rel=0.05, gain=11.0))
+                    T.add("gtr", T.t(bar, st), sig, pan=pan)
+                st += ln
+                continue
+            for side, pan in ((0, -0.85), (1, 0.85)):
+                sig = memo(gc, ("m", round(r, 2), side), lambda: guitar(rng, r, 0.8 * T.step_s, mute=0.9, rel=0.03, gain=11.0))
+                T.add("gtr", T.t(bar, st), sig, pan=pan, gain=0.9 if st % 4 == 0 else 0.7)
+            st += 1 if full else 2
+
+    sc = {}
+    for bar in range(BARS):
+        ch = chords[bar]
+        for st in range(16):
+            if bar in (7, 15) and st >= 12:
+                continue
+            i = string_fig[st % len(string_fig)]
+            f = ch[i] * string_oct * (2 if st % 8 >= 4 and i == 0 else 1)
+            sig = memo(sc, (round(f, 2), st % 2), lambda: strings(rng, [f], 0.7 * T.step_s, kind="spiccato", rel=0.08,
+                                                                 players=4, decay=0.06, bright=1.25))
+            T.add("ostin", T.t(bar, st), sig, pan=-0.3 if st % 2 else 0.1, gain=1.0 if st % 4 == 0 else 0.65)
+    bc = {}
+    for bar in range(stabs_from, BARS):
+        r = roots[bar] * 4
+        for st in (6, 10):
+            if bar in (7, 15) and st >= 12:
+                continue
+            chs = [r, *(fold(c, r * 1.01, r * 2.02) for c in chords[bar][1:])]
+            b = memo(bc, (round(r, 2), *(round(c, 2) for c in chs)), lambda: brass(rng, chs, 1.5 * T.step_s, kind="stab", decay=0.18, rel=0.2, bright=1.3,
+                                                    players=3))
+            T.add("stab", T.t(bar, st), b)
+
+
+DRIVE_SPEC = {
+    "kick": dict(lvl=-8), "dsnare": dict(lvl=-14, verb=0.2), "dhat": dict(lvl=-24), "dcrash": dict(lvl=-21, verb=0.1),
+    "dtom": dict(lvl=-17, verb=0.2), "gtr": dict(lvl=-13, duck=0.15), "ostin": dict(lvl=-18, verb=0.15),
+    "stab": dict(lvl=-17, verb=0.25),
+}
+
+
 def classic(T, cfg):
     """The classic floors (Mark, 18 Dec 2026: "melodic, emotional, heavy percussion, gothic
     tones"): an organ and a low choir hold the harmonic-minor progression, a church bell marks
     the top of each half, the melody sings softly in the first eight bars and an octave up over
     the full ensemble in the second (spiccato strings, low brass), over heavy drums (taiko, or a
     march on timpani and snare, or a rock kit) with fills into each half. One quiet office
-    detail per floor stays as a horror detail."""
+    detail per floor stays as a horror detail. v0.15o: the boss engine runs under it (drive():
+    rock kit, guitar chug, string ostinato, brass stabs); the taiko or timpani is the floor's colour."""
     rng = T.rng
     tonic = hz(cfg["key"])
     prog = PROGS[cfg["prog"]]
@@ -2804,58 +2895,34 @@ def classic(T, cfg):
                 else:
                     T.add("lead", T.t(half * 8 + b, 4 * st), voice(f, d, loud), pan=0.1)
 
-    # Spiccato strings on the chord tones in eighths in the second half, low brass swells.
-    sc = {}
-    for bar in range(8, BARS):
-        c0, c1, c2 = (fold(f, 196.0, 392.0) for f in chord_of(tonic, prog[bar % 8]))
-        pat = [c0, c2, c1 * 2, c2, c0 * 2, c2, c1 * 2, c2]  # folded first, so the octave leaps stay
-        for i, ff in enumerate(pat):
-            sig = memo(sc, round(ff, 2), lambda: strings(rng, [ff], 1.5 * T.step_s, kind="spiccato", rel=0.12, players=4,
-                                                          spread=7, decay=0.1, width=0.5))
-            T.add("spic", T.t(bar, 2 * i), sig, pan=0.25, gain=1.0 if i % 4 == 0 else 0.7)
+    # Low brass swells into the second half (v0.15o: the eighth-note spiccato is now drive()'s ostinato).
     for bar in (8, 12):
         ch = chord_of(tonic, prog[bar % 8])
         bars = 2 if prog[bar % 8] == prog[(bar + 1) % 8] else 1  # never swell into another chord
         T.add("brass", T.t(bar), brass(rng, [fold(ch[0], 65.0, 130.0), fold(ch[0], 130.0, 260.0)], 4 * bars * T.beat_s - 0.2,
                                        kind="swell", att=0.6, rel=0.5, low=True, players=3), gain=0.9)
 
-    # Heavy percussion.
+    # v0.15o: the boss engine under the floor (drive()), plus the floor's own colour percussion.
+    roots = [fold(chord_of(tonic, prog[bar % 8])[0], 41.0, 82.0) for bar in range(BARS)]
+    # root, third, fifth in that order (drive()'s stabs take [0] as the root; agy's review of #105)
+    chords = [[fold(f, 196.0, 392.0) for f in chord_of(tonic, prog[bar % 8])] for bar in range(BARS)]
+    drive(T, roots, chords, chug_from=cfg.get("chug_from", 0), snare=cfg.get("snare", 188.0))
     big = taiko(rng, f=52, decay=0.9, slap=0.3, length=2.4)
     mid = taiko(rng, f=78, decay=0.45, slap=0.4, length=1.4)
-    toms = [taiko(rng, f=f, decay=0.3, slap=0.5, length=1.0) for f in (170, 130, 100, 80)]
-    sn = rock_snare(rng, tone=175, decay=0.22)
     timp = {}
     for bar in range(BARS):
-        full = bar >= 8
-        T.kick_at(T.t(bar, 0), big)
         if cfg["perc"] == "taiko":
-            T.kick_at(T.t(bar, 6), mid, gain=0.65, duck=False)
-            T.kick_at(T.t(bar, 10), big if full else mid, gain=0.8, duck=full)
-            if full:
-                T.add("perc", T.t(bar, 8), sn, pan=0.05, gain=0.9)
-                for st in (3, 14):
-                    T.add("perc", T.t(bar, st), mid, pan=-0.3, gain=0.45)
+            T.add("perc", T.t(bar, 0), big, gain=0.9)
+            T.add("perc", T.t(bar, 10), mid, pan=-0.3, gain=0.6)
         elif cfg["perc"] == "march":
-            T.kick_at(T.t(bar, 8), mid, gain=0.75, duck=False)
             f = fold(semi(tonic, prog[bar % 8]), 70.0, 140.0)
             tp = memo(timp, round(f, 2), lambda: timpani(rng, f, decay=1.2))
             T.add("perc", T.t(bar, 0), tp, pan=-0.2, gain=0.9)
-            if full:
-                for st in (4, 12):
-                    T.add("perc", T.t(bar, st), sn, pan=0.1, gain=0.85)
-                for st in (14, 15):
-                    T.add("perc", T.t(bar, st), sn, pan=0.1, gain=0.4)
-        else:  # rock
-            kit = memo(timp, "kit", lambda: rock_kit(rng, kick_f=(120.0, 44.0), snare_tone=180.0))
-            T.kick_at(T.t(bar, 10), kit["k"], gain=0.85)
-            if full:
-                T.kick_at(T.t(bar, 3), kit["k"], gain=0.6)
-                for st in range(0, 16, 2):
-                    T.add("perc", T.t(bar, st), kit["h"][st // 2 % 3], pan=0.3, gain=0.3 + 0.15 * (st % 4 == 0))
-            T.add("perc", T.t(bar, 8), kit["s"][bar % 2], pan=0.05, gain=0.95 if full else 0.6)
-    for bar in (7, 15):
-        for i, st in enumerate((12, 13, 14, 14.5, 15, 15.5)):
-            T.add("perc", T.t(bar, st), toms[min(3, i * 4 // 6)], pan=0.35 - 0.2 * i, gain=0.6 + 0.07 * i)
+            if bar % 2:
+                T.add("perc", T.t(bar, 8), tp, pan=-0.2, gain=0.6)
+        else:  # rock: the kit is the colour; a taiko on the downbeat of every half
+            if bar in (0, 8):
+                T.add("perc", T.t(bar, 0), big)
     T.add("bell", T.t(0), church_bell(rng, fold(tonic, 98.0, 196.0)), pan=-0.3)
     T.add("bell", T.t(8), church_bell(rng, fold(tonic, 98.0, 196.0)), pan=0.3)
     T.add("impact", T.t(8), impact(rng, f0=48, tail=2.0, length=5.0))
@@ -2895,13 +2962,13 @@ def classic(T, cfg):
             T.add("detail", T.t(bar, st), sweep_bleep(900, 2400, 0.09), pan=0.55)
 
     return dict(spec={
-        "kick": dict(lvl=-9, verb=0.2), "perc": dict(lvl=-17, verb=0.35), "organ": dict(lvl=-18, verb=0.45, duck=0.1, hp=60),
-        "bass": dict(lvl=-17, duck=0.25, hp=30), "choir": dict(lvl=-21, verb=0.5, hp=90),
-        "mel_lo": dict(lvl=-17, verb=0.35), "lead": dict(lvl=-15, verb=0.4, dly=0.12),
-        "spic": dict(lvl=-19, verb=0.25, duck=0.1), "brass": dict(lvl=-21, verb=0.3, hp=40),
-        "bell": dict(lvl=-19, verb=0.6), "impact": dict(lvl=-17, verb=0.3), "fx": dict(lvl=-25, verb=0.2),
+        **DRIVE_SPEC, "perc": dict(lvl=-17, verb=0.3), "organ": dict(lvl=-21, verb=0.4, duck=0.15, hp=60),
+        "bass": dict(lvl=-18, duck=0.25, hp=30), "choir": dict(lvl=-23, verb=0.5, hp=90),
+        "mel_lo": dict(lvl=-16, verb=0.3), "lead": dict(lvl=-14, verb=0.3, dly=0.12),
+        "brass": dict(lvl=-21, verb=0.3, hp=40),
+        "bell": dict(lvl=-20, verb=0.6), "impact": dict(lvl=-17, verb=0.3), "fx": dict(lvl=-25, verb=0.2),
         "detail": dict(lvl=-29, verb=0.5, hp=200),
-    }, t60=2.6, verb_lp=4200, dly_beats=0.75, dly_fb=0.3)
+    }, t60=1.8, verb_lp=4500, dly_beats=0.75, dly_fb=0.3)
 
 
 def classic_track(band):
@@ -2987,38 +3054,56 @@ BEYOND = {
         root="C#2", metal=((0, "G#3", -0.5), (4, "D4", 0.5), (8, "C#4", -0.3), (12, "G3", 0.4)), metal_detune=(1.0, 1.0, 1.03, 1.0),
         choir=((2, "C#4 D4 G#4"), (10, "C4 C#4 G4")), heart=(1, 3, 6, 9, 11, 14),
         ghost=((5, "C#5", 25, 40, 0.8, False, -0.4), (13, "D5", 40, 60, 1.5, True, 0.5)),
-        stutter=((3, 1.0), (7, 2.0), (10, 0.5), (12, 1.0), (15, 1.5)), impact=40, detail="chime"),
+        stutter=((3, 1.0), (7, 2.0), (10, 0.5), (12, 1.0), (15, 1.5)), impact=40, detail="chime", riff=(0, 0, 1, 0, 0, 0, -2, 1)),
     "roof": dict(  # floor 10, the roof: wind that comes and goes over the cluster
         root="E2", metal=((0, "B3", 0.4), (4, "F4", -0.5), (8, "E4", 0.3), (12, "Bb3", -0.4)), metal_detune=(1.0, 1.0, 0.98, 1.0),
         choir=((2, "E4 F4 B4"), (10, "D#4 E4 Bb4")), heart=(2, 5, 9, 13),
         ghost=((6, "E5", 30, 45, 1.0, False, 0.4), (14, "F5", 45, 70, 1.8, True, -0.5)),
-        stutter=((4, 0.5), (7, 1.5), (11, 1.0), (15, 2.0)), impact=44, detail="wind"),
+        stutter=((4, 0.5), (7, 1.5), (11, 1.0), (15, 2.0)), impact=44, detail="wind", riff=(0, 0, 0, 1, 0, 0, 3, 1)),
     "strato": dict(  # floor 11, the stratosphere office: thin air, a radio that cuts in and out
         root="B1", metal=((0, "F#4", -0.3), (4, "C5", 0.5), (8, "B4", -0.5), (12, "F4", 0.3)), metal_detune=(1.0, 1.02, 1.0, 1.0),
         choir=((2, "B4 C5 F#5"), (10, "A#4 B4 F5")), heart=(3, 7, 12),
         ghost=((5, "B5", 20, 35, 0.6, True, 0.3), (13, "C6", 35, 55, 1.2, True, -0.3)),
-        stutter=((2, 0.5), (5, 0.5), (9, 1.0), (13, 0.5), (15, 1.0)), impact=46, detail="radio"),
+        stutter=((2, 0.5), (5, 0.5), (9, 1.0), (13, 0.5), (15, 1.0)), impact=46, detail="radio", riff=(0, 1, 0, -2, 0, 1, 3, 1)),
     "orbit": dict(  # floor 12, the orbit: a satellite passing, a beacon, whole-tone clusters
         root="F#1", metal=((0, "C4", 0.5), (4, "E4", -0.4), (8, "A#3", 0.4), (12, "D4", -0.5)), metal_detune=(1.0, 1.0, 1.0, 0.97),
         choir=((2, "F#4 G#4 C5"), (10, "E4 F#4 A#4")), heart=(1, 6, 10, 14),
         ghost=((6, "F#5", 30, 50, 1.0, False, -0.5), (14, "G#5", 40, 65, 1.6, False, 0.5)),
-        stutter=((3, 2.0), (8, 0.5), (12, 1.5), (15, 1.0)), impact=38, detail="satellite"),
+        stutter=((3, 2.0), (8, 0.5), (12, 1.5), (15, 1.0)), impact=38, detail="satellite", riff=(0, 0, 2, 0, 0, 0, 4, 2), mode="whole"),
     "deep": dict(  # floor 13, deep space: the heartbeat comes closer, whispers, a braam
         root="D2", metal=((0, "Ab3", -0.4), (4, "Eb4", 0.4), (8, "D4", -0.3), (12, "A3", 0.5)), metal_detune=(1.0, 0.97, 1.0, 1.0),
         choir=((2, "D3 Eb3 A3"), (10, "C#3 D3 Ab3")), heart=(0, 2, 4, 6, 8, 10, 12, 14),
         ghost=((5, "D4", 35, 40, 1.2, False, 0.3), (13, "Eb4", 50, 70, 2.0, False, -0.3)),
-        stutter=((3, 1.0), (6, 0.5), (10, 2.0), (14, 1.0)), impact=36, detail="whisper"),
+        stutter=((3, 1.0), (6, 0.5), (10, 2.0), (14, 1.0)), impact=36, detail="whisper", riff=(0, 0, 0, 1, 0, 0, -1, 1)),
     "conclave": dict(  # floor 14, the congregation: a gong, far drums that never become a beat, the motif chanted
         root="A1", metal=((0, "E3", 0.3), (4, "Bb3", -0.4), (8, "A3", 0.5), (12, "Eb3", -0.3)), metal_detune=(1.0, 1.0, 1.0, 1.02),
         choir=((2, "A3 Bb3 E4"), (10, "G#3 A3 Eb4")), heart=(1, 4, 7, 9, 12, 15),
         ghost=((4, "A4", 18, 25, 0.5, False, 0.15), (12, "Bb4", 30, 45, 1.5, False, -0.15)),
-        stutter=((5, 1.0), (9, 0.5), (11, 1.5), (15, 2.0)), impact=34, detail="ritual"),
+        stutter=((5, 1.0), (9, 0.5), (11, 1.5), (15, 2.0)), impact=34, detail="ritual", riff=(0, 1, 0, 0, 0, 1, 5, 6)),
 }
 
 
+PHRYGIAN = (0, 1, 3, 5, 7, 8, 10)
+
+
+def beyond_triad(offset, mode):
+    """The triad on a riff step (semitones above the floor's root), in the floor's mode (agy's review
+    of #105): phrygian = stacked scale thirds (the flat II and III major); a step outside the
+    scale is a diminished triad; whole = the augmented triad of the whole-tone scale."""
+    if mode == "whole":
+        return (0, 4, 8)
+    deg = offset % 12
+    if deg not in PHRYGIAN:
+        return (0, 3, 6)
+    i = PHRYGIAN.index(deg)
+    third = PHRYGIAN[(i + 2) % 7] + (12 if i + 2 >= 7 else 0) - deg
+    fifth = PHRYGIAN[(i + 4) % 7] + (12 if i + 4 >= 7 else 0) - deg
+    return (0, third, fifth)
+
+
 def beyond(T, cfg):
-    """Beyond floor 8 (Mark, 18 Dec 2026: "glitchy, experimental, ambient horror"): no steady
-    beat. A beating drone and a breathing sub, bowed metal swelling in and out, a choir cluster
+    """Beyond floor 8 (Mark, 18 Dec 2026: "glitchy, experimental, ambient horror"; v0.15o: with
+    drive()'s half-time beat under it, no longer beatless). A beating drone and a breathing sub, bowed metal swelling in and out, a choir cluster
     that bends, a heartbeat now and then, crackle, and the motif as a ghost that drifts out of
     tune; then the loop itself stutters: slices of it repeat, freeze, and fall apart into crushed
     bits before the room comes back. One detail per floor of where the climb is."""
@@ -3076,15 +3161,27 @@ def beyond(T, cfg):
         for i, (bar, st) in enumerate(((9, 0), (9, 7), (10, 2), (10, 11), (11, 0), (11, 5), (11, 13))):
             T.add("detail", T.t(bar, st), far, pan=0.4 * (-1) ** i, gain=0.4 + 0.08 * i)
 
+    # v0.15o (Mark, 21 Dec 2026: "boss music is meer wat ik zoek. Floor is meh."): the boss engine
+    # under the horror, half-time (the snare on beat 3) on a phrygian riff of the floor's root, the
+    # stutter cuts through all of it.
+    rr = fold(root, 41.0, 82.0)
+    riff = cfg.get("riff", (0, 0, 1, 0, 0, 0, -2, 1))
+    roots = [semi(rr, riff[bar % len(riff)]) for bar in range(BARS)]
+    chords = [[fold(semi(rr, o + c), 196.0, 392.0) for c in beyond_triad(o, cfg.get("mode", "phrygian"))]
+              for o in (riff[bar % len(riff)] for bar in range(BARS))]
+    drive(T, roots, chords, half_time=True, stabs_from=BARS, kick_f=(130.0, 44.0), snare=170.0, string_fig=(0, 1, 2, 1))
+
     def stutter(out):
         for bar, beats in cfg["stutter"]:
             glitch(out, T.t(bar, 16 - 4 * beats), int(beats * T.spb), rng)
 
+    spec = {k: v for k, v in DRIVE_SPEC.items() if k != "stab"}  # no brass stabs beyond floor 8
     return dict(spec={
-        "bed": dict(lvl=-19, hp=45), "sub": dict(lvl=-24), "air": dict(lvl=-30, hp=200), "metal": dict(lvl=-20, verb=0.6),
-        "choir": dict(lvl=-21, verb=0.6), "heart": dict(lvl=-17, verb=0.2), "clicks": dict(lvl=-27, verb=0.3, dly=0.3),
-        "ghost": dict(lvl=-20, verb=0.6, dly=0.3), "fx": dict(lvl=-20, verb=0.5), "detail": dict(lvl=-27, verb=0.6, hp=150),
-    }, t60=4.0, verb_lp=3500, dly_beats=1.5, dly_fb=0.5, pre_fx=stutter)
+        **spec, "bed": dict(lvl=-22, hp=45, duck=0.2), "sub": dict(lvl=-27), "air": dict(lvl=-31, hp=200),
+        "metal": dict(lvl=-21, verb=0.5), "choir": dict(lvl=-22, verb=0.5), "heart": dict(lvl=-22, verb=0.2),
+        "clicks": dict(lvl=-27, verb=0.3, dly=0.3), "ghost": dict(lvl=-18, verb=0.5, dly=0.3), "fx": dict(lvl=-21, verb=0.4),
+        "detail": dict(lvl=-27, verb=0.6, hp=150),
+    }, t60=2.4, verb_lp=3800, dly_beats=0.75, dly_fb=0.4, pre_fx=stutter)
 
 
 def beyond_track(floor):
@@ -3125,23 +3222,23 @@ TRACKS = [
     ("supply", 82, 1319, supply, TARGET_LUFS, "calm", "item rooms (the treasure room): calm, no drums"),
     # v0.15e (Mark, 18 Dec 2026): the classic floors, one set per floor (classic(), CLASSIC), and
     # the track for the alt levels, in the repository and ready to wire.
-    ("classic_helpdesk", 92, 1401, classic_track("helpdesk"), TARGET_LUFS, "classic", "floor 1: the helpdesk (classic)"),
-    ("classic_openplan", 84, 1402, classic_track("openplan"), TARGET_LUFS, "classic", "floor 2: the open-plan office (classic)"),
-    ("classic_corporate", 100, 1403, classic_track("corporate"), TARGET_LUFS, "classic", "floor 3: HR (classic)"),
-    ("classic_marketing", 88, 1404, classic_track("marketing"), TARGET_LUFS, "classic", "floor 4: marketing (classic)"),
-    ("classic_service", 80, 1405, classic_track("service"), TARGET_LUFS, "classic", "floor 5: customer service (classic)"),
-    ("classic_server", 104, 1406, classic_track("server"), TARGET_LUFS, "classic", "floor 6: the server room (classic)"),
-    ("classic_board", 86, 1407, classic_track("board"), TARGET_LUFS, "classic", "floor 7: the boardroom (classic)"),
-    ("classic_cloud", 100, 1408, classic_track("cloud"), TARGET_LUFS, "classic", "floor 8: the cloud (classic)"),
+    ("classic_helpdesk", 120, 1401, classic_track("helpdesk"), TARGET_LUFS, "classic", "floor 1: the helpdesk (classic)"),
+    ("classic_openplan", 116, 1402, classic_track("openplan"), TARGET_LUFS, "classic", "floor 2: the open-plan office (classic)"),
+    ("classic_corporate", 126, 1403, classic_track("corporate"), TARGET_LUFS, "classic", "floor 3: HR (classic)"),
+    ("classic_marketing", 118, 1404, classic_track("marketing"), TARGET_LUFS, "classic", "floor 4: marketing (classic)"),
+    ("classic_service", 114, 1405, classic_track("service"), TARGET_LUFS, "classic", "floor 5: customer service (classic)"),
+    ("classic_server", 132, 1406, classic_track("server"), TARGET_LUFS, "classic", "floor 6: the server room (classic)"),
+    ("classic_board", 122, 1407, classic_track("board"), TARGET_LUFS, "classic", "floor 7: the boardroom (classic)"),
+    ("classic_cloud", 128, 1408, classic_track("cloud"), TARGET_LUFS, "classic", "floor 8: the cloud (classic)"),
     ("alt_foundry", 84, 1409, alt_foundry, TARGET_LUFS, "alt", "alt levels (not in the game yet): industrial, distorted"),
     # v0.15g: beyond floor 8, a set per floor 9-14 (beyond(), BEYOND); the top floor's is the track
     # of the music-2 preview (beyond_static until v0.15f, same seed).
-    ("beyond_upper", 72, 1410, beyond_track("upper"), TARGET_LUFS, "beyond", "floor 9: the top floor (beyond)"),
-    ("beyond_roof", 76, 1411, beyond_track("roof"), TARGET_LUFS, "beyond", "floor 10: the roof (beyond)"),
-    ("beyond_strato", 73, 1412, beyond_track("strato"), TARGET_LUFS, "beyond", "floor 11: the stratosphere office (beyond)"),
-    ("beyond_orbit", 75, 1413, beyond_track("orbit"), TARGET_LUFS, "beyond", "floor 12: the orbit (beyond)"),
-    ("beyond_deep", 72, 1414, beyond_track("deep"), TARGET_LUFS, "beyond", "floor 13: deep space (beyond)"),
-    ("beyond_conclave", 74, 1415, beyond_track("conclave"), TARGET_LUFS, "beyond", "floor 14: the congregation (beyond)"),
+    ("beyond_upper", 110, 1410, beyond_track("upper"), TARGET_LUFS, "beyond", "floor 9: the top floor (beyond)"),
+    ("beyond_roof", 114, 1411, beyond_track("roof"), TARGET_LUFS, "beyond", "floor 10: the roof (beyond)"),
+    ("beyond_strato", 108, 1412, beyond_track("strato"), TARGET_LUFS, "beyond", "floor 11: the stratosphere office (beyond)"),
+    ("beyond_orbit", 112, 1413, beyond_track("orbit"), TARGET_LUFS, "beyond", "floor 12: the orbit (beyond)"),
+    ("beyond_deep", 104, 1414, beyond_track("deep"), TARGET_LUFS, "beyond", "floor 13: deep space (beyond)"),
+    ("beyond_conclave", 116, 1415, beyond_track("conclave"), TARGET_LUFS, "beyond", "floor 14: the congregation (beyond)"),
 ]
 STINGER = ("stinger", 1309, "between rooms whose loops differ")
 

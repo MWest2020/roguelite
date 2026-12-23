@@ -102,3 +102,4 @@ wears `m_full` on top.
 | `m_full` | teal seams and a violet rim over the body | Onboarding Voltooid (the transformation) |
 
 A pedestal shows an item's own `visual.sprite` icon when it has one (v0.10), else its projectile skin.
+Since v0.15n every item has one: 16x16, one style, one accent per category (`docs/reference/item-icons.md`).

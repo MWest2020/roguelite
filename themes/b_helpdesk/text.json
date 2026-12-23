@@ -3362,6 +3362,13 @@
   },
 
   "Einde en banners": {
+    "_v0.15q": "Ten onder (Mark, 21 dec 2026: 'The shiterating joke. I still need it somewhere.' en 'Printer death scale issue'): wie je neerhaalt zegt het laatste woord bij 'Systeem plat'. DOWN_BY_<familie of id>. DOWN_AGAIN: ga je voor de tweede keer op rij onderuit op dezelfde seed, dan stuurt de CEO een memo (iteratie, snap je).",
+    "DOWN_BY_PRINTER": {"nl": "Scale issue. Opnieuw opstarten...", "en": "Scale issue. Rebooting..."},
+    "DOWN_BY_BOSS_CEO": {"nl": "Dit is geen verbetering. Stop met schijtereren!", "en": "This is not improvement. Stop shiterating!"},
+    "DOWN_AGAIN": [
+      {"nl": "Memo van de CEO: dit is geen verbetering. Stop met schijtereren!", "en": "Memo from the CEO: this is not improvement. Stop shiterating!"}
+    ],
+
     "END": [
       {"nl": "Je trekt de stekker eruit. Uit. Het turquoise licht dooft en op alle acht verdiepingen vallen de oortjes stil.", "en": "You pull the plug. Off. The teal light dies, and on all eight floors the earpieces go quiet."},
       {"nl": "Beneden knipperen collega's met hun ogen. Wie heeft er 40.000 keycords besteld? Het is 16:58. Goed genoeg.", "en": "Downstairs, colleagues blink and ask who ordered forty thousand lanyards. It's 16:58. Close enough."},

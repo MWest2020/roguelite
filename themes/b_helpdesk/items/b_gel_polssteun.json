@@ -19,6 +19,7 @@
   },
   "unlock": "achievement:pencil_neck",
   "visual": {
-    "wear": "medal"
+    "wear": "medal",
+    "sprite": "props/icon-gel-polssteun.png"
   }
 }

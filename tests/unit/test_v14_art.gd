@@ -75,9 +75,18 @@ func test_wearable_items_show_on_the_character() -> void:
 		var hat := hat_tex.get_image()
 		var top := hat.get_height() - sp.get_height()
 		var fw := hat.get_width() / 4
+		var spi := sp.get_image()
+		var pw := spi.get_width() / 4
 		for k in 4:
+			# v0.15q: the player's own top row in this frame (the chibi's head starts lower in its
+			# frame than the old figure's, so the hat strip no longer needs extra rows on top).
+			var head := spi.get_height()
+			for y in spi.get_height():
+				for x in pw:
+					if spi.get_pixel(k * pw + x, y).a > 0.5:
+						head = mini(head, y)
 			var above := 0
-			for y in top + 2:
+			for y in top + head + 2:
 				for x in fw:
 					if hat.get_pixel(k * fw + x, y).a > 0.5:
 						above += 1
@@ -102,7 +111,7 @@ func test_new_sprites_for_the_content() -> void:
 	check(not pack.meta.get("wear", {}).has("senior_1"), "the shared hair overlays are retired")
 	for n in ICONS:
 		var t := pack.texture("props/icon-%s.png" % n)
-		check(t != null and t.get_size() == Vector2(12, 13), "icon-%s.png at the pedestal size" % n)
+		check(t != null and t.get_size() == Vector2(16, 16), "icon-%s.png at the pedestal size (16x16 since v0.15n)" % n)
 	for n in SHOTS:
 		check(pack.texture("projectiles/%s.png" % n) != null, "projectiles/%s.png exists" % n)
 

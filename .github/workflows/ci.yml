@@ -45,6 +45,10 @@ jobs:
       # v0.15c (Mark, 18 Dec 2026: "The clicking on enemies shooting must drop"): the sound
       # effects' own check (decode, lengths, peaks, edge clicks, and no click on an aimed shot's
       # tell), so a re-render can never bring the clicks back unnoticed.
+      # v0.15l (Mark, 21 Dec 2026: "Ik wil geen pling alsof het een flipperkast is"): and nothing
+      # tonal in any gameplay sound (tonality(): spectral flatness with the slope taken out, no
+      # sustained narrow peak above 300 Hz, no ping above 2 kHz, little energy above 2.5 kHz), with
+      # a self-test that the check still catches a bell, a beep and a ping.
       - name: sound effects check (tools/sfx/render.py --check)
         run: |
           set -euo pipefail

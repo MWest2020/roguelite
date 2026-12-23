@@ -1,0 +1,86 @@
+extends TestCase
+## v0.15r (Mark, 21 Dec 2026: "Death animations, hit animations etc. Dit brengt een game tot leven.
+## Niet lopen, bij stilstaan.", "The shiterating joke. I still need it somewhere.", "Printer death
+## scale issue"): colleagues stand still without walking, flinch on a hit, switch off when freed;
+## the down toast gives the last word to the printer and the CEO.
+
+
+func _main(seed_code: String):
+	var tree := Engine.get_main_loop() as SceneTree
+	var main = preload("res://game/main.tscn").instantiate()
+	main.config = {"seed": seed_code, "controls": "mouse", "locale": "en", "no_settings": true}
+	tree.root.add_child(main)
+	return main
+
+
+func test_the_last_word_when_you_go_down() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	for key in ["DOWN_BY_PRINTER", "DOWN_BY_BOSS_CEO", "DOWN_AGAIN_0"]:
+		check(pack.string_keys.has(key), "%s in the theme text" % key)
+	var main = _main("DOWNBY15")
+	await (Engine.get_main_loop() as SceneTree).physics_frame
+	var ids: Array = pack.enemy_defs().map(func(d): return str(d["id"]))
+	main.sim.last_hit_by = ids.find("de_printer")
+	eq(main._down_line(), main.tr("DOWN_BY_PRINTER"), "the little printer: scale issue")
+	main.sim.last_hit_by = ids.find("boss_printer")
+	eq(main._down_line(), main.tr("DOWN_BY_PRINTER"), "the great printer is a printer too (its family)")
+	main.sim.last_hit_by = ids.find("boss_ceo")
+	check(main.tr("DOWN_BY_BOSS_CEO").contains("shiterating"), "the CEO's line is the shiterating one")
+	eq(main._down_line(), main.tr("DOWN_BY_BOSS_CEO"), "the CEO has the last word")
+	# Someone without a line: the plain toast the first time on a seed, the CEO's memo after that.
+	main._down_seed = ""
+	main.sim.last_hit_by = ids.find("de_stagiair")
+	eq(main._down_line(), main.tr("UI_DOWN"), "first down on a seed: the plain toast")
+	check(main._down_line().contains("shiterating"), "second down in a row on the same seed: the CEO's memo")
+	main.queue_free()
+
+
+func test_a_colleague_standing_still_does_not_walk() -> void:
+	var main = _main("IDLE0015")
+	var tree := Engine.get_main_loop() as SceneTree
+	await tree.physics_frame
+	var sim: CoreSim = main.sim
+	var e: int = sim._add_enemy(0, Vector2(300, 300), 1.0, false)
+	main._render(false)
+	var frames := {}
+	var ys := {}
+	for k in 80:
+		sim.enemies.pos[e] = Vector2(300, 300)
+		main._render(false)
+		frames[main._enemy_sprites[e].frame] = true
+		ys[main._enemy_sprites[e].position.y] = true
+		sim.tick += 1
+	eq(frames.keys(), [0], "standing: the first frame only")
+	eq(ys.size(), 2, "standing: it breathes (a 1-pixel rise now and then)")
+	frames.clear()
+	for k in 40:
+		sim.enemies.pos[e] = Vector2(300 + k * 2, 300)
+		main._render(false)
+		frames[main._enemy_sprites[e].frame] = true
+		sim.tick += 1
+	check(frames.size() >= 3, "moving: it walks (%d frames)" % frames.size())
+	main.queue_free()
+
+
+func test_a_hit_squashes_and_a_freed_colleague_switches_off() -> void:
+	var main = _main("FLINCH15")
+	var tree := Engine.get_main_loop() as SceneTree
+	await tree.physics_frame
+	var sim: CoreSim = main.sim
+	var e: int = sim._add_enemy(0, Vector2(400, 300), 1.0, false)
+	sim.enemies.hurt_tick[e] = sim.tick
+	main._render(false)
+	check(main._enemy_sprites[e].scale.x > 1.05 and main._enemy_sprites[e].scale.y < 0.95, "hit: squashed (%s)" % str(main._enemy_sprites[e].scale))
+	sim.tick += main.HIT_TICKS + 1
+	main._render(false)
+	check(main._enemy_sprites[e].scale.is_equal_approx(Vector2.ONE), "and back after the flinch")
+	main._free_anim(Vector2(400, 300), 0, 0)
+	var fs: Sprite2D = main._freed[0][0]
+	check(fs.visible, "a freed colleague stays on screen a moment")
+	var heights := []
+	for k in int(main.FREED_SECONDS * 60.0) + 2:
+		main._freed_step(CoreSim.DT)
+		heights.append(fs.scale.y)
+	check(heights[20] < 0.5, "it collapses to a line (%.2f)" % heights[20])
+	check(not fs.visible and main._freed.is_empty(), "then it is gone")
+	main.queue_free()

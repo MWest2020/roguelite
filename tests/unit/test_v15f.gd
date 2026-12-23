@@ -45,6 +45,10 @@ func test_every_mutation_grows_behind_the_body_in_its_own_zone() -> void:
 			var b: String = MUTATIONS[j]
 			# The halo and the third eye share the crown: the game lifts the halo over the eye
 			# when both are worn (wear_lift), tested below.
+			# v0.15m: the tentacle grows from the back over the right shoulder, past the right wing's
+			# root and the right gills (behind both, as drawn); art/mutations-v15/build.py SHOULDER.
+			if [a, b] in [["m_wings", "m_tentacle"], ["m_tentacle", "m_gills"]]:
+				continue
 			if a == "m_full" or b == "m_full" or [a, b] == ["m_eye3", "m_halo"] or not masks.has(a) or not masks.has(b):
 				continue
 			var both := 0

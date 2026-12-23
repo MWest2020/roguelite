@@ -12,6 +12,12 @@ extends Node2D
 ## What the lash does is unchanged (v0.14, docs/explanation/v0.14-plan.md: a strike of 1x a shot's
 ## damage and a shove of CoreSim.LASH_SHOVE; the lash proper holds and pulls), so the balance is the
 ## same. View only: it reads the sim and never changes it. Theme data: theme.json `tentacle`.
+##
+## v0.15m (Mark, 21 Dec 2026, on polish-3: "Tentakel is super cool, misschien vanuit rug laten
+## groeien, ipv op de grond?"): it grows out of the upper back instead of the floor. The root sits
+## behind the torso (hidden by the body, this node draws behind its parent), the resting curve rises
+## past the right shoulder beside the head; risen, it points from the shoulder at the colleague; a
+## lash starts at the back, arches over the shoulder and comes down on the colleague.
 ## A child of the player sprite, drawn behind it like the mutation strips (show_behind_parent);
 ## (0, 0) is the player's feet.
 
@@ -30,7 +36,8 @@ var flip := false
 ## [target (local pixels from the feet, as on screen), seconds left]
 var _whips: Array = []
 var _alert := 0.0
-var _alert_at := Vector2(24, -10)
+## v0.15m: the direction (on screen) to the nearest colleague; the tip points from the shoulder.
+var _alert_dir := Vector2.RIGHT
 var _sway := 0.0
 
 
@@ -52,7 +59,7 @@ func whipping() -> bool:
 func reset() -> void:
 	_whips.clear()
 	_alert = 0.0
-	_alert_at = Vector2(24, -10)
+	_alert_dir = Vector2.RIGHT
 	_sway = 0.0
 	worn = false
 	queue_redraw()
@@ -81,10 +88,7 @@ func ingest() -> void:
 			best = d
 			near = e
 	if near >= 0:
-		var dir: Vector2 = (sim.enemies.pos[near] - sim.player_pos).normalized()
-		_alert_at = dir * 22.0 + Vector2(0, -16)
-		# Risen means off the floor, also at a colleague straight below.
-		_alert_at.y = minf(_alert_at.y, -6.0)
+		_alert_dir = (sim.enemies.pos[near] - sim.player_pos).normalized()
 
 
 ## Per tick, after ingest: the whips run down, the alert glides in or out.
@@ -119,8 +123,8 @@ static func _bez(p0: Vector2, p1: Vector2, p2: Vector2, t: float) -> Vector2:
 
 ## The resting curve of the sprite (theme.json `rest`: two quadratic segments), POINTS points.
 func rest_points() -> PackedVector2Array:
-	var root := _pt(cfg.get("root", [5, 0]))
-	var r: Array = cfg.get("rest", [[16, 6], [28, 3], [36, 0], [31, -5]])
+	var root := _pt(cfg.get("root", [1, -22]))
+	var r: Array = cfg.get("rest", [[12, -27], [14, -40], [15, -56], [22, -53]])
 	var a := _pt(r[0])
 	var b := _pt(r[1])
 	var c := _pt(r[2])
@@ -132,13 +136,28 @@ func rest_points() -> PackedVector2Array:
 	return out
 
 
+## v0.15m: where the risen tip points, local and facing right: from the shoulder towards the
+## colleague (mirrored when the player faces left), never below the hip.
+func alert_tip() -> Vector2:
+	var tip := _pt(cfg.get("shoulder", [14, -38])) + _mirror(_alert_dir) * float(cfg.get("point", 26))
+	tip.y = minf(tip.y, -12.0)
+	return tip
+
+
 ## The tentacle risen and pointing at `tip` (local, facing right): a bow of `sway` pixels, and an
 ## S-wave of `wave` pixels travelling along it (`phase`), zero at the root and the tip.
+## v0.15m: out of the back, its bend stays at least `arch` pixels above the shoulder, so it comes
+## up over the shoulder before it goes anywhere.
 func reach_points(tip: Vector2, sway: float, wave := 0.0, phase := 0.0) -> PackedVector2Array:
-	var root := _pt(cfg.get("root", [5, 0]))
+	var root := _pt(cfg.get("root", [1, -22]))
 	var dv := tip - root
 	var n := Vector2(-dv.y, dv.x).normalized() if dv.length() > 0.1 else Vector2.UP
-	var ctrl := root.lerp(tip, 0.45) + n * sway + Vector2(0, -4)
+	var ctrl := root.lerp(tip, 0.45) + Vector2(0, -4)
+	if cfg.has("shoulder"):
+		# A colleague lower than the root pulls the curve down: the bend rises by half that drop
+		# too, so a lash at someone below still comes up over the shoulder first (agy's review).
+		ctrl.y = minf(ctrl.y, _pt(cfg["shoulder"]).y - float(cfg.get("arch", 26)) - 0.5 * maxf(tip.y - root.y, 0.0))
+	ctrl += n * sway
 	var out := PackedVector2Array()
 	for i in POINTS:
 		var t := float(i) / (POINTS - 1)
@@ -151,7 +170,7 @@ func reach_points(tip: Vector2, sway: float, wave := 0.0, phase := 0.0) -> Packe
 func pose() -> PackedVector2Array:
 	var pts := rest_points()
 	if _alert > 0.0:
-		var a := reach_points(_mirror(_alert_at), 3.0 * sin(_sway * 5.0))
+		var a := reach_points(alert_tip(), 3.0 * sin(_sway * 5.0))
 		var k := smoothstep(0.0, 1.0, _alert)
 		for i in POINTS:
 			pts[i] = pts[i].lerp(a[i], k)
@@ -161,7 +180,7 @@ func pose() -> PackedVector2Array:
 		var ext := ease(u / WHIP_OUT, 0.4) if u < WHIP_OUT else 1.0 - ease((u - WHIP_OUT) / (1.0 - WHIP_OUT), 2.2)
 		var target: Vector2 = _mirror(w[0])
 		var max_len := float(cfg.get("max_reach", 110.0))
-		var root := _pt(cfg.get("root", [5, 0]))
+		var root := _pt(cfg.get("root", [1, -22]))
 		if (target - root).length() > max_len:
 			target = root + (target - root).normalized() * max_len
 		# The whip: an S-wave runs along it on the way out and dies down as it lands, then it curls back.

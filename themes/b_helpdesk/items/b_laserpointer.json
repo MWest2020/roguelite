@@ -34,7 +34,8 @@
       "orient": "velocity",
       "trail": null
     },
-    "wear": "shades"
+    "wear": "shades",
+    "sprite": "props/icon-laserpointer.png"
   },
   "unlock": "default"
 }

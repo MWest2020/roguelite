@@ -103,6 +103,15 @@ Mark's answers of 19 Dec 2026 on the previews forms-2 and music-2 (issue #93).
   or two words of its type in a small bubble. And a new run shows its first certificates as one
   toast, about ten seconds in, instead of several.
 
+## New in v0.15p-r (what to try)
+
+- **Rooms** (v0.15p): three colleagues in an ordinary room on floors 1-4, never more than eight
+  anywhere; fewer desks and screens.
+- **Characters** (v0.15q): bigger heads, smaller bodies, in the item icons' clarity; stand still and
+  they breathe and blink. Every Super Senior form, worn piece and mutation on the new figure.
+- **Alive** (v0.15r): colleagues stop walking when they stand, breathe, flinch when hit and switch
+  off like an old screen when freed; go down to a printer, or twice in a row on one seed.
+
 ## New in v0.15c (what to try)
 
 - **No more clicks when colleagues shoot** (Mark, 18 Dec 2026: "The clicking on enemies shooting
@@ -274,8 +283,8 @@ The music starts with the first key press, click or tap, already on the first sc
 only lets a page make sound after one (a gamepad button does not count there; on Windows and Linux
 it does). Volume and on/off are in the options (**O** or **Esc**): **-** and **+** for the volume,
 **5** or **M** for on/off, or a click on the music line; during a run **M** switches it on or off
-at once. The choice is remembered on that computer or browser. A cleared room plays the music
-muffled; in the browser a little quieter instead (the browser plays without Godot's bus effects).
+at once. The choice is remembered on that computer or browser. The music keeps one level all
+the time (v0.15k): a cleared room does not muffle it, and two different loops cross over smoothly.
 
 Since v0.11 (Mark, 15 Dec 2026: "De muziek mag ook zachter") the music starts at 40 % (70 %
 before; a saved 70 % moves down once, any other saved choice stays), and the **sound effects**

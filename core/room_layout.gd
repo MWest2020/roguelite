@@ -106,7 +106,7 @@ const TERMINAL_SIZE := Vector2i(44, 22)
 ## `templates`: the theme's room templates (may be empty: then only desks along the walls).
 ## `opts` (v0.2 floors, all optional): terminal (bool: a lore terminal near a back corner),
 ## screens (int: breakable screens on open floor), door_mask (int, see door_mask), types (Array
-## of enemy type indices the waves draw from, v0.3).
+## of enemy type indices the waves draw from, v0.3), desks ([min, max] desks along the walls, v0.15p).
 static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: int, wave_sizes: Array,
 		templates: Array = [], opts: Dictionary = {}) -> RoomLayout:
 	var room := RoomLayout.new()
@@ -154,7 +154,9 @@ static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: i
 		room._add_obstacle(box, true)
 		template_count += 1
 	# Desks against the top or bottom wall, clear of the doors and of each other.
-	var obstacle_count := template_count + rng.randi_range(2, 4)
+	# v0.15p (Mark: "iets minder obstakels"): opts `desks` [min, max] (2-4 before).
+	var desks: Array = opts.get("desks", [2, 4])
+	var obstacle_count := template_count + (0 if desks.is_empty() else rng.randi_range(int(desks[0]), int(desks[desks.size() - 1])))
 	var tries := 0 if room.shape.is_empty() else 40
 	while room.obstacles.size() < obstacle_count and tries < 40:
 		tries += 1

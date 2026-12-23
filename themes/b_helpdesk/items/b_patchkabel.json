@@ -24,5 +24,8 @@
     "chain_range": 90,
     "chain_damage": 0.8
   },
-  "unlock": "default"
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-patchkabel.png"
+  }
 }
