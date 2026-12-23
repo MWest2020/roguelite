@@ -21,7 +21,7 @@ const COUNTERS := ["freed_total", "freed_pencil", "freed_eraser", "bosses_freed"
 	"clock_friday_late", "clock_monday_early", "clock_night", "clock_weekend", "clock_lunch", "clock_1700",
 	"clock_xmas", "clock_newyear", "clock_april1", "clock_july1", "days_played", "play_streak"]
 const PREFIXES := ["freed_", "down_by_", "boss_nohit_", "boss_fast_", "boss_slow_", "floor_clean_", "down_on_floor_",
-	"event_", "reaction_", "active_", "pick_", "win_with_"]
+	"event_", "reaction_", "active_", "pick_", "win_with_", "self_"]
 const BOSS_FAST := 30.0
 const BOSS_SLOW := 180.0
 const FAST_FLOOR := 180.0
@@ -135,6 +135,12 @@ func tick(sim: CoreSim) -> Array:
 			got += progress.add("freed_pencil")
 		elif skin == "b_vieze_bordenwisser":
 			got += progress.add("freed_eraser")
+		# v0.16: freed while it carried a status (freed_<status id>) and freed by a swing (freed_melee).
+		if ev.size() > 4:
+			for k in ev[3]:
+				got += progress.add("freed_" + sim.statuses.ids[k])
+			if ev[4]:
+				got += progress.add("freed_melee")
 		_kill_ticks.append(sim.tick)
 		if ev[2] == 2:
 			got += progress.add("bosses_freed")
@@ -151,6 +157,10 @@ func tick(sim: CoreSim) -> Array:
 				got += progress.add("quarters_done")
 				for it in sim.held:
 					got += progress.add("win_with_" + it.id)
+	# v0.16 a status that landed on you (self_<status id>).
+	for k in sim.ev_p_status:
+		if k >= 0:
+			got += progress.add("self_" + sim.statuses.ids[k])
 	while not _kill_ticks.is_empty() and sim.tick - _kill_ticks[0] >= int(MULTIKILL_WINDOW * tps):
 		_kill_ticks.pop_front()
 	if not sim.ev_defeated.is_empty():

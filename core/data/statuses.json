@@ -1,5 +1,5 @@
 {
-  "_doc": "Core status effects (spec §5.2). Names per theme come from the theme's translation CSV (key STATUS_<ID>). Fields: duration (s, default when a module gives none), speedMult (movement), dps (x the player's damage stat, per second), stun (s at apply), damageTakenMult, behaviour (charm | flee). See docs/reference/statuses.md.",
+  "_doc": "Core status effects (spec §5.2). Names per theme come from the theme's text (key STATUS_<ID>). Fields: duration (s, default when a module gives none), speedMult (movement), dps (x the player's damage stat, per second, per stack), stun (s at apply), damageTakenMult, behaviour (charm | flee | root | wander | lure | jam | mark). v0.16 (docs/plans/v0.16.md §5, Mark 21 Dec 2026): target (enemy | player | both, default enemy), player (the player side while it is on you: moveMult, fireRateMult, swingMult, damageTakenMult, aimSpread degrees, heartEvery s per half-heart, duration), stack (mode refresh | extend | intensity, add s for extend, max: seconds for extend, stacks for intensity), cancels (statuses removed together with this one: both go), windupMult (an enemy's tell takes this much longer), attackRateMult (its attacks come this much faster), aimSpread (degrees added to its aim), noLead (it aims where you are, not where you go), noAttack (it starts no attack), jamChance (behaviour jam: the share of its attacks that fail), endHits (behaviour lure: hits that end it), endAfter (behaviour wander: a hit after this many s ends it), jump (behaviour mark: {share, range} of a hit that jumps to the nearest other marked enemy, once), immuneAfter (s it cannot come back after it ended), boss (durationMult on bosses; 0 = immune), onFreed (a zone left where an enemy with it is freed: radius, seconds, every, status), icon (true: the theme draws an icon for it). See docs/reference/statuses.md.",
   "statuses": [
     {"id": "slow",    "duration": 2.0, "speedMult": 0.5},
     {"id": "freeze",  "duration": 1.2, "speedMult": 0.0, "damageTakenMult": 1.25},
@@ -8,6 +8,29 @@
     {"id": "shock",   "duration": 1.0, "dps": 0.2, "stun": 0.15},
     {"id": "charm",   "duration": 3.0, "behaviour": "charm"},
     {"id": "fear",    "duration": 2.0, "behaviour": "flee"},
-    {"id": "corrupt", "duration": 4.0, "dps": 0.25}
+    {"id": "corrupt", "duration": 4.0, "dps": 0.25},
+    {"id": "monday",  "target": "both", "duration": 4.0, "speedMult": 0.7, "windupMult": 1.4,
+     "player": {"duration": 5.0, "moveMult": 0.8, "fireRateMult": 0.85, "swingMult": 0.85},
+     "stack": {"mode": "extend", "add": 1.0, "max": 8.0}, "cancels": ["weekend"], "icon": true},
+    {"id": "weekend", "target": "both", "duration": 5.0, "speedMult": 1.25, "attackRateMult": 1.2,
+     "player": {"duration": 5.0, "moveMult": 1.2, "fireRateMult": 1.25, "swingMult": 1.2, "damageTakenMult": 1.15},
+     "stack": {"mode": "intensity", "max": 3}, "cancels": ["monday"], "icon": true},
+    {"id": "toxic",   "target": "both", "duration": 4.0, "dps": 0.12,
+     "player": {"duration": 1.0, "heartEvery": 4.0},
+     "stack": {"mode": "intensity", "max": 5},
+     "onFreed": {"radius": 50.0, "seconds": 2.5, "every": 1.0, "status": "toxic"}, "icon": true},
+    {"id": "deadline", "target": "both", "duration": 3.0, "speedMult": 1.3, "aimSpread": 25.0, "noLead": true,
+     "player": {"duration": 4.0, "moveMult": 1.15, "fireRateMult": 1.3, "aimSpread": 8.0},
+     "stack": {"mode": "refresh"}, "icon": true},
+    {"id": "meeting", "duration": 1.2, "speedMult": 0.0, "behaviour": "root", "noAttack": true,
+     "stack": {"mode": "refresh"}, "immuneAfter": 3.0, "boss": 0.5, "icon": true},
+    {"id": "cc",      "duration": 6.0, "damageTakenMult": 1.2, "behaviour": "mark",
+     "jump": {"share": 0.3, "range": 160.0}, "stack": {"mode": "refresh"}, "icon": true},
+    {"id": "ooo",     "duration": 2.0, "speedMult": 0.45, "behaviour": "wander", "noAttack": true, "endAfter": 0.3,
+     "stack": {"mode": "refresh"}, "boss": 0.0, "icon": true},
+    {"id": "cake",    "duration": 3.0, "speedMult": 0.9, "behaviour": "lure", "noAttack": true, "endHits": 3,
+     "stack": {"mode": "refresh"}, "boss": 0.0, "icon": true},
+    {"id": "jam",     "duration": 5.0, "behaviour": "jam", "jamChance": 0.6,
+     "stack": {"mode": "refresh"}, "boss": 0.3, "icon": true}
   ]
 }

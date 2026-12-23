@@ -1515,6 +1515,186 @@
    "goal": 3,
    "provisional": true,
    "jury": 4
+  },
+  {
+   "id": "v16_melee_50",
+   "category": "combo",
+   "name": "ACH_V16_MELEE_50_NAME",
+   "desc": "ACH_V16_MELEE_50_DESC",
+   "flavor": "ACH_V16_MELEE_50_FLAVOR",
+   "counter": "freed_melee",
+   "goal": 50
+  },
+  {
+   "id": "v16_melee_200",
+   "category": "combo",
+   "name": "ACH_V16_MELEE_200_NAME",
+   "desc": "ACH_V16_MELEE_200_DESC",
+   "flavor": "ACH_V16_MELEE_200_FLAVOR",
+   "counter": "freed_melee",
+   "goal": 200
+  },
+  {
+   "id": "v16_melee_1000",
+   "category": "grind",
+   "name": "ACH_V16_MELEE_1000_NAME",
+   "desc": "ACH_V16_MELEE_1000_DESC",
+   "flavor": "ACH_V16_MELEE_1000_FLAVOR",
+   "counter": "freed_melee",
+   "goal": 1000
+  },
+  {
+   "id": "v16_toxic_30",
+   "category": "combo",
+   "name": "ACH_V16_TOXIC_30_NAME",
+   "desc": "ACH_V16_TOXIC_30_DESC",
+   "flavor": "ACH_V16_TOXIC_30_FLAVOR",
+   "counter": "freed_toxic",
+   "goal": 30
+  },
+  {
+   "id": "v16_toxic_300",
+   "category": "grind",
+   "name": "ACH_V16_TOXIC_300_NAME",
+   "desc": "ACH_V16_TOXIC_300_DESC",
+   "flavor": "ACH_V16_TOXIC_300_FLAVOR",
+   "counter": "freed_toxic",
+   "goal": 300
+  },
+  {
+   "id": "v16_toxic_self",
+   "category": "combo",
+   "name": "ACH_V16_TOXIC_SELF_NAME",
+   "desc": "ACH_V16_TOXIC_SELF_DESC",
+   "flavor": "ACH_V16_TOXIC_SELF_FLAVOR",
+   "counter": "self_toxic",
+   "goal": 10
+  },
+  {
+   "id": "v16_jam_20",
+   "category": "combo",
+   "name": "ACH_V16_JAM_20_NAME",
+   "desc": "ACH_V16_JAM_20_DESC",
+   "flavor": "ACH_V16_JAM_20_FLAVOR",
+   "counter": "freed_jam",
+   "goal": 20
+  },
+  {
+   "id": "v16_jam_100",
+   "category": "grind",
+   "name": "ACH_V16_JAM_100_NAME",
+   "desc": "ACH_V16_JAM_100_DESC",
+   "flavor": "ACH_V16_JAM_100_FLAVOR",
+   "counter": "freed_jam",
+   "goal": 100
+  },
+  {
+   "id": "v16_meeting_20",
+   "category": "combo",
+   "name": "ACH_V16_MEETING_20_NAME",
+   "desc": "ACH_V16_MEETING_20_DESC",
+   "flavor": "ACH_V16_MEETING_20_FLAVOR",
+   "counter": "freed_meeting",
+   "goal": 20
+  },
+  {
+   "id": "v16_monday_25",
+   "category": "combo",
+   "name": "ACH_V16_MONDAY_25_NAME",
+   "desc": "ACH_V16_MONDAY_25_DESC",
+   "flavor": "ACH_V16_MONDAY_25_FLAVOR",
+   "counter": "freed_monday",
+   "goal": 25
+  },
+  {
+   "id": "v16_monday_self",
+   "category": "combo",
+   "name": "ACH_V16_MONDAY_SELF_NAME",
+   "desc": "ACH_V16_MONDAY_SELF_DESC",
+   "flavor": "ACH_V16_MONDAY_SELF_FLAVOR",
+   "counter": "self_monday",
+   "goal": 10
+  },
+  {
+   "id": "v16_ooo_15",
+   "category": "combo",
+   "name": "ACH_V16_OOO_15_NAME",
+   "desc": "ACH_V16_OOO_15_DESC",
+   "flavor": "ACH_V16_OOO_15_FLAVOR",
+   "counter": "freed_ooo",
+   "goal": 15
+  },
+  {
+   "id": "v16_cake_20",
+   "category": "combo",
+   "name": "ACH_V16_CAKE_20_NAME",
+   "desc": "ACH_V16_CAKE_20_DESC",
+   "flavor": "ACH_V16_CAKE_20_FLAVOR",
+   "counter": "freed_cake",
+   "goal": 20
+  },
+  {
+   "id": "v16_cake_100",
+   "category": "grind",
+   "name": "ACH_V16_CAKE_100_NAME",
+   "desc": "ACH_V16_CAKE_100_DESC",
+   "flavor": "ACH_V16_CAKE_100_FLAVOR",
+   "counter": "freed_cake",
+   "goal": 100
+  },
+  {
+   "id": "v16_cc_25",
+   "category": "combo",
+   "name": "ACH_V16_CC_25_NAME",
+   "desc": "ACH_V16_CC_25_DESC",
+   "flavor": "ACH_V16_CC_25_FLAVOR",
+   "counter": "freed_cc",
+   "goal": 25
+  },
+  {
+   "id": "v16_cc_200",
+   "category": "grind",
+   "name": "ACH_V16_CC_200_NAME",
+   "desc": "ACH_V16_CC_200_DESC",
+   "flavor": "ACH_V16_CC_200_FLAVOR",
+   "counter": "freed_cc",
+   "goal": 200
+  },
+  {
+   "id": "v16_weekend_10",
+   "category": "combo",
+   "name": "ACH_V16_WEEKEND_10_NAME",
+   "desc": "ACH_V16_WEEKEND_10_DESC",
+   "flavor": "ACH_V16_WEEKEND_10_FLAVOR",
+   "counter": "self_weekend",
+   "goal": 10
+  },
+  {
+   "id": "v16_weekend_freed",
+   "category": "combo",
+   "name": "ACH_V16_WEEKEND_FREED_NAME",
+   "desc": "ACH_V16_WEEKEND_FREED_DESC",
+   "flavor": "ACH_V16_WEEKEND_FREED_FLAVOR",
+   "counter": "freed_weekend",
+   "goal": 25
+  },
+  {
+   "id": "v16_deadline_freed",
+   "category": "combo",
+   "name": "ACH_V16_DEADLINE_FREED_NAME",
+   "desc": "ACH_V16_DEADLINE_FREED_DESC",
+   "flavor": "ACH_V16_DEADLINE_FREED_FLAVOR",
+   "counter": "freed_deadline",
+   "goal": 10
+  },
+  {
+   "id": "v16_deadline_self",
+   "category": "combo",
+   "name": "ACH_V16_DEADLINE_SELF_NAME",
+   "desc": "ACH_V16_DEADLINE_SELF_DESC",
+   "flavor": "ACH_V16_DEADLINE_SELF_FLAVOR",
+   "counter": "self_deadline",
+   "goal": 5
   }
  ],
  "categories": [

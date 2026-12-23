@@ -108,6 +108,27 @@ var last_move := PackedByteArray()
 ## shield bearer's shield is down).
 var held := PackedFloat32Array()
 
+## v0.16 statuses 2.0 (docs/plans/v0.16.md §5): stacks[k * MAX + e] the stacks of an intensity
+## status (each stack wears off on its own: when the timer runs out one stack goes and the timer
+## starts again), immune[k * MAX + e] seconds the status cannot land again (immuneAfter);
+## per enemy the factors of its acting statuses this tick (CoreSim._update_enemies): its tell
+## (tell_mult), its attack rate (rate_mult), degrees added to its aim (aim_add), 1 when it aims
+## where the player is (no_lead) and 1 when it starts no attack (quiet); lure_hits counts hits
+## taken while lured (a cake), st_tick the tick a wander (out of office) began; marked is 1 once
+## the player's first hit landed (the Lanyard of Badges), near_done 1 once a proximity trigger
+## fired on it (the Slippers).
+var stacks := PackedByteArray()
+var immune := PackedFloat32Array()
+var tell_mult := PackedFloat32Array()
+var rate_mult := PackedFloat32Array()
+var aim_add := PackedFloat32Array()
+var no_lead := PackedByteArray()
+var quiet := PackedByteArray()
+var lure_hits := PackedByteArray()
+var st_tick := PackedInt32Array()
+var marked := PackedByteArray()
+var near_done := PackedByteArray()
+
 ## Enemy id -> slot, rebuilt on add and compact.
 var slot_by_id := {}
 
@@ -138,6 +159,17 @@ func _init(statuses: int) -> void:
 	hurt_tick.resize(MAX)
 	taken_mult.resize(MAX)
 	status.resize(MAX * maxi(statuses, 1))
+	stacks.resize(MAX * maxi(statuses, 1))
+	immune.resize(MAX * maxi(statuses, 1))
+	tell_mult.resize(MAX)
+	rate_mult.resize(MAX)
+	aim_add.resize(MAX)
+	no_lead.resize(MAX)
+	quiet.resize(MAX)
+	lure_hits.resize(MAX)
+	st_tick.resize(MAX)
+	marked.resize(MAX)
+	near_done.resize(MAX)
 	mv_state.resize(MAX)
 	mv_t.resize(MAX)
 	mv_len.resize(MAX)
@@ -206,6 +238,17 @@ func add(def: Dictionary, type_index: int, p: Vector2, shot_phase: float) -> int
 	taken_mult[e] = 1.0
 	for k in status_count:
 		status[k * MAX + e] = 0.0
+		stacks[k * MAX + e] = 0
+		immune[k * MAX + e] = 0.0
+	tell_mult[e] = 1.0
+	rate_mult[e] = 1.0
+	aim_add[e] = 0.0
+	no_lead[e] = 0
+	quiet[e] = 0
+	lure_hits[e] = 0
+	st_tick[e] = 0
+	marked[e] = 0
+	near_done[e] = 0
 	mv_state[e] = MV_NONE
 	mv_t[e] = 0.0
 	mv_len[e] = 0.0
@@ -281,6 +324,17 @@ func compact() -> void:
 			taken_mult[w] = taken_mult[r]
 			for k in status_count:
 				status[k * MAX + w] = status[k * MAX + r]
+				stacks[k * MAX + w] = stacks[k * MAX + r]
+				immune[k * MAX + w] = immune[k * MAX + r]
+			tell_mult[w] = tell_mult[r]
+			rate_mult[w] = rate_mult[r]
+			aim_add[w] = aim_add[r]
+			no_lead[w] = no_lead[r]
+			quiet[w] = quiet[r]
+			lure_hits[w] = lure_hits[r]
+			st_tick[w] = st_tick[r]
+			marked[w] = marked[r]
+			near_done[w] = near_done[r]
 			mv_state[w] = mv_state[r]
 			mv_t[w] = mv_t[r]
 			mv_len[w] = mv_len[r]

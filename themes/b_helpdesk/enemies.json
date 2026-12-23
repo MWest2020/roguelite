@@ -104,6 +104,8 @@
    "windup": 0.55
   },
   "coffee_ring": {
+   "status": "monday",
+   "_doc_v16": "v0.16: a cold-coffee ring that lands gives you Monday Morning",
    "_doc": "De Muffe Kater: a ring of ten cold-coffee rings",
    "kind": "shot",
    "shape": "circle",
@@ -354,6 +356,8 @@
    "windup": 0.8
   },
   "tick_burst": {
+   "allyStatus": {"status": "deadline", "radius": 260, "seconds": 3.0},
+   "_doc_v16": "v0.16: the clock ticks for everyone: Deadline Panic on its own colleagues",
    "_doc": "De Deadline (v0.4 elder Great): twelve ticks of the clock in a ring",
    "kind": "shot",
    "shape": "card",
@@ -533,6 +537,8 @@
    "damage": 2
   },
   "hr_slam": {
+   "zone": {"status": "toxic", "radius": 70, "seconds": 4.0, "every": 1.0},
+   "_doc_v16": "v0.16: the culture stays behind: a toxic patch where she slammed, 4 s",
    "_doc": "De Dame van HR: the mandatory meeting lands on everyone within reach, and its forms fly out",
    "kind": "slam",
    "interval": 5.5,
@@ -968,6 +974,8 @@
    "pose": "cheer"
   },
   "pm_ticket": {
+   "status": "monday",
+   "_doc_v16": "v0.16 (docs/plans/v0.16.md §5.2): the stand-up invite: a ticket that lands gives you Monday Morning",
    "_doc": "v0.11 De Projectmanager: a ticket, aimed",
    "kind": "shot",
    "windup": 0.47,
@@ -1173,6 +1181,8 @@
    "pose": "draw"
   },
   "influencer_live": {
+   "allyStatus": {"status": "weekend", "radius": 240, "seconds": 5.0},
+   "_doc_v16": "v0.16: going live hypes them: Weekend on every colleague in reach",
    "_doc": "v0.11 De Influencer: goes live - every colleague near her hurries for the camera (the priority target)",
    "kind": "rally",
    "windup": 0.85,
@@ -1274,6 +1284,8 @@
    "pose": "wind"
   },
   "campaign": {
+   "allyStatus": {"status": "weekend", "radius": 200, "seconds": 5.0},
+   "_doc_v16": "v0.16: the campaign hypes them: Weekend on every colleague in reach",
    "_doc": "v0.11 De Marketeer: launches a campaign - everyone near him hurries",
    "kind": "rally",
    "windup": 0.77,
@@ -1375,6 +1387,9 @@
    "pose": "draw"
   },
   "spore_ring": {
+   "status": "toxic",
+   "status_time": 5.0,
+   "_doc_v16": "v0.16: a spore that lands makes the air toxic around you (Toxic Environment)",
    "_doc": "v0.11 De Zwam: a slow ring of dry spores",
    "kind": "shot",
    "windup": 0.85,
@@ -3525,5 +3540,6 @@
  "_doc_v12": "v0.12 (Mark, 15 Dec 2026: \"we don't want red hints. You want the player to have to learn. No problem if a boss is hard or erratic the first (couple of) times\"): no drawn telegraph any more; every attack is told by its colleague's body: a `pose` the game acts out over the windup (crouch or paw before a dash, draw or wind before an aimed shot, inflate or spin before a ring, rise or stomp before a slam, beckon before a summon, cheer before a rally, spin or coil before a bounce; game/main.gd ENEMY_POSES) and a sound per move (<id>-tell-<kind>.ogg, tools/sfx/render.py). `track`: the share of the windup an aimed move still follows the player (default CoreSim.TRACK 0.55; 0.4 in v0.11). `damage` on a dash: the half-hearts its contact costs while it runs (a dash and a slam of a colleague cost a whole heart since v0.12: the moves you should have read hurt). `pattern` (bosses): one move at a time drawn at random from its phase's `moves`, with a random `gap`; phases under `below` of its hit points start with a `roar` (it shakes, its own sound), end in a `burst` ring of shots and may make it permanently hasty (`haste`); a `combo` chains one move into another; `feint` is the chance a windup turns into another move half way (the pose changes). Numbers and the bot's measurements: docs/reference/tuning.md (v0.12); design: docs/explanation/v0.12-plan.md.",
  "_doc_v13": "v0.13 (Mark, 16 Dec 2026): shot `form` (fan, wall: side by side across the aim with a `gap`, close: a ring round the player flying in with a `gap`), `volleys`/`volley_gap`/`turn` (a form fired again and again, turned each time: a spiral), a phase's `burst_shape`; CoreSim._enemy_fire. C.T.H.U.L.H.U. has three phases with patterns of their own (spiral, tide walls, closing rings). De Dagon (floors 10-14, from the public-domain 1919 story's fish-god, our own design): throws fish (shape arrow, look fish), a school of them, and stamps a ring of bubbles; speaks only in the mythos (chant).",
  "_doc_v14_ai": "v0.14 (Mark, 17 Dec 2026: \"Game is still too easy ... make enemies smarter (flanking, leading shots, dodging, cover use, coordinated attacks)\"; no more colleagues per room): per type an `ai` block - `lead` (0..1, aimed shots and dashes aim where you are heading), `dodge` (the chance to hop aside from a shot about to hit), `cover` (ranged: waits behind furniture, steps out to shoot), `surround` (chasers share the circle round you), `squad` (a told shot or dash pulls two mates on other sides into one of their own: crossfire), `weave` (off the player's eight firing lines), `bracket` (a single aimed shot as a pair either side of the aim, floor 2+); every type with an `ai` block can fall back while the player is Super Senior (balance.cfg [ai] fall_back, off by default). CoreSim AI section; balance.cfg [ai]; docs/reference/tuning.md v0.14. New moves: De Postbode's express delivery (floor 3+), De Moderator's locked thread (a wall with a gap, floor 5+), De Jurist's fine print (a closing ring, floor 6+), De Programmeur's infinite loop (a slow spiral, floor 7+).",
+ "_doc_v16": "v0.16 statuses (docs/plans/v0.16.md §5.2, Mark 21 Dec 2026): an attack may carry `status` (a core status id that lands on the player when its shot or slam hits; `status_time` s, 0 = the status's own), `allyStatus` {status, radius, seconds} (every other colleague within the radius gets it when the attack starts or the rally lands) and, on a slam, `zone` {status, radius, seconds, every} (a patch where it slammed that puts the status on the player while you stand in it). The Project Manager's ticket and the Hangover's coffee ring give Monday Morning, De Zwam's spores and HR's slam Toxic Environment, the Influencer's live and the Marketeer's campaign give their colleagues Weekend, the Great Deadline's ticks give its own Deadline Panic.",
  "_doc_v14": "v0.14 (Mark, 17 Dec 2026): Karen goes ballistic (klant_yell: pose yell, her hand in the air; the game swaps in <sprite>-yell.png for that pose) and De Klant rants (klant_rant); The Picket Line (boss_picket), floor 4's alternative boss next to De Chief Purpose Officer: a megaphone fan, the march, the banner wall with a gap, the chant and the drum that calls interns to the line. New types stand at the end, so every older type index stays."
 }

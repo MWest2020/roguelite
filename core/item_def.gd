@@ -38,6 +38,11 @@ extends Resource
 ## (CoreSim._plan_legendaries) instead of from a pool; empty for an ordinary item.
 @export var legendary: Dictionary
 @export var unlock: String
+## v0.16 (docs/plans/v0.16.md §2.3, §5): triggers (ItemSchema.TRIGGER_ONS: what sets a status off
+## on the player or a colleague) and status_mods (ItemSchema.STATUS_MOD_KEYS: immunity, duration
+## factors, fire rate in a zone); empty for none.
+@export var triggers: Array
+@export var status_mods: Dictionary
 
 
 static func from_dict(d: Dictionary) -> ItemDef:
@@ -66,6 +71,10 @@ static func from_dict(d: Dictionary) -> ItemDef:
 		var v = d.get(k, {})
 		item.set(k, v if v is Dictionary else {})
 	item.unlock = d.get("unlock", "default")
+	var tr = d.get("triggers", [])
+	item.triggers = tr if tr is Array else []
+	var sm = d.get("statusMods", {})
+	item.status_mods = sm if sm is Dictionary else {}
 	return item
 
 

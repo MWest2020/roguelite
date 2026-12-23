@@ -643,6 +643,29 @@ func _c(token: String) -> Color:
 	return pal.get(token, Color.MAGENTA)
 
 
+## v0.16 the statuses on the player (docs/plans/v0.16.md §5.4): under the uptime row, each its icon
+## (8 px) with a bar under it that drains as it runs out, and a pip per extra stack.
+var status_icons: Array = []
+
+
+func _player_statuses() -> void:
+	var x := 5.0
+	for k in sim.p_status.size():
+		var t: float = sim.p_status[k]
+		if t <= 0.0:
+			continue
+		var full := sim.statuses.player_value(k, "duration", sim.statuses.duration[k]) * float(sim.status_mods.get("self_time", {}).get(k, 1.0))
+		var at := Vector2(x, BAND + 2)
+		draw_rect(Rect2(at - Vector2(1, 1), Vector2(10, 12)), Color(_c("ink"), 0.75))
+		if k < status_icons.size() and status_icons[k] != null:
+			draw_texture(status_icons[k], at)
+		draw_rect(Rect2(at + Vector2(0, 9), Vector2(8, 1)), _c("uptime-off"))
+		draw_rect(Rect2(at + Vector2(0, 9), Vector2(floorf(8.0 * clampf(t / maxf(full, 0.01), 0.0, 1.0)), 1)), _c("paper"))
+		for j in maxi(int(sim.p_stacks[k]) - 1, 0):
+			draw_rect(Rect2(at + Vector2(9, 1 + j * 3), Vector2(1, 2)), _c("paper"))
+		x += 12.0
+
+
 func _draw() -> void:
 	if sim == null:
 		return
@@ -695,6 +718,7 @@ func _draw() -> void:
 			draw_rect(Rect2(cx - 4, 15 - fh, 2, fh), _c("possessed"))
 	_invoice()
 	_senior_meter()
+	_player_statuses()
 	_say(_small, SMALL_SIZE, _room_text, Vector2(122, 7), _c("paper"))
 	_say(_small, SMALL_SIZE, _items_text, Vector2(122, 16), _c("wall"))
 	# The build version, always visible (bottom right), so a screenshot says which build it is.

@@ -8,7 +8,7 @@
 # written in the first person, without issue numbers, names or client names.
 project: roguelite
 goal: "A top-down twin-stick roguelite with absurdly many items and synergies: one shared Core and two Theme Packs, the IT/cosmic-horror office first, the desert water drop after it."
-current: v012
+current: v016
 phases:
   - {id: prep, name: "Groundwork", summary: "the tools (agy, Godot 4 headless), the private repo with the spec, the rules and a tested skeleton, the work split between agy and the factory, and style frames for Theme B that Mark approves"}
   - id: m1
@@ -238,10 +238,21 @@ phases:
       - {item: "v0.15q characters (Mark, 21 Dec 2026: 'Characters... not so much. Ik denk hoofden vooral iets groter. Lichaam mag kleiner. Dezelfde duidelijkheid/simpliciteit zoeken we.'): the four redrawn as chibi figures in the item icons' rules (head about 60 % of the figure, own ink outline per part, light from the top left; art/chibi-v15q), an idle strip each (breath and blink) shown while standing still, the five Super Senior forms per character and the 14 worn pieces on the new figure, the zone mutations and the tentacle moved with their zone; agy 6.5/10, then 8/10; the colleagues keep their proportions until Mark's word", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-icons.md#characters"}
       - {item: "v0.15r alive (Mark, 21 Dec 2026: 'Death animations, hit animations etc. Dit brengt een game tot leven. Niet lopen, bij stilstaan.', 'The shiterating joke. I still need it somewhere.', 'Printer death scale issue'): a colleague walks only while it moves and breathes when it stands (a 1-px rise, phased per colleague); a hit squashes it and knocks it back from the player (half for champions and bosses); a freed colleague switches off like an old screen (white pop, collapse to a line and a dot, twice as long for a boss); the player flinches on a hit; the down toast gives the last word to whoever took you down (printers: 'Scale issue.', the CEO: 'Stop shiterating!') and from the second down in a row on the same seed the CEO sends his memo (text.json DOWN_BY_*, DOWN_AGAIN)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/game/main.gd"}
       - {item: "Mark's verdict on preview polish-3 (tentacle, even volume, beyond set, softer sfx, the words): mail of 21 Dec 2026, built as v0.15k-m", status: done, evidence: "https://github.com/MWest2020/roguelite/issues/93"}
-      - {item: "Mark's verdict on preview polish-4 (office sfx, one music level, the tentacle from the back) and on the v0.16 plan (docs/plans/v0.16.md, PR #102)", status: open, evidence: "https://github.com/MWest2020/roguelite/issues/93"}
+      - {item: "Mark's verdict on preview polish-4 (office sfx, one music level, the tentacle from the back) and on the v0.16 plan (docs/plans/v0.16.md, PR #102): the plan approved 23 Dec 2026 ('Ja akkoord v0.16'), every point at its default", status: done, evidence: "https://github.com/MWest2020/roguelite/issues/93"}
       - {item: "Mark's verdict on the redrawn mutations (preview forms-2): SHIP ('Super werk op de sprites', 19 Dec 2026)", status: done, evidence: "https://github.com/MWest2020/roguelite/issues/93"}
       - {item: "Mark's playtest of v0.15b", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/how-to/playtest.md#new-in-v015b-what-to-try"}
       - {item: "Mark's playtest of v0.15a", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/how-to/playtest.md#new-in-v015-what-to-try"}
+  - id: v016
+    name: "v0.16: 100+ weapons, skin alterations, status effects (Mark's mail of 21 Dec 2026; plan approved 23 Dec 2026)"
+    summary: "statuses 2.0 (nine new, on colleagues and on you, stacks, zones), the melee families and 18 melee weapons, thrown weapons and 8 ranged, a look for every status-changing item (one per body zone); batch 2 to 105 weapons and 60 passives after Mark's full run"
+    done_means:
+      - {item: "v0.16a statuses 2.0 in the Core: Monday Morning, Weekend, Toxic Environment, Deadline Panic, Stuck in a Meeting, CC'd, Out of Office, Cake in the Canteen, Paper Jam; player statuses, stacks, cancels, zones, the new behaviours, enemy attacks with a status, item triggers and status rules; icons and mood looks; 20 new achievements; tests/unit/test_v16a.gd", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/statuses.md"}
+      - {item: "v0.16a the eight status passives (Loud Shirt, Pyjama Top, Dust Mask, Deadline Headband, Slippers, Paper Crown, Lanyard of Badges, Four-Day Week)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.16.md#3-first-list-40-new-weapons-and-passives"}
+      - {item: "v0.16b melee: the swing extensions (status, combo, pierce, parry, spin, hold, twin), 18 melee weapons in eight families, the held weapon in the hand, SimBot closing in", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.16.md#22-melee-families"}
+      - {item: "v0.16c thrown and ranged: the lob shape, landing and zones; 6 thrown and 8 ranged weapons", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.16.md#7-phasing"}
+      - {item: "v0.16d skin alterations: a look for every status-changing item, one per body zone, enforced by a test", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.16.md#4-skin-alterations-every-status-changing-item-shows"}
+      - {item: "playtest-v0.16 for Mark's full run with the four characters", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/how-to/playtest.md"}
+      - {item: "v0.16e batch 2 (to 105 weapons and 60 passives) and the weights against dilution, after Mark's full run", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.16.md#7-phasing"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"
@@ -288,8 +299,8 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "Het v0.15-ontwerp wordt in delen gebouwd. Deel 1 (v0.15a) staat: vier personages met naam en karakter (Mike, Jonathan, Hank en nieuw: Vera), elk een eigen startwapen. Deel 2 (v0.15b) staat: de Super Senior is zeldzaam (alleen met het legendarische Twintigjarig Dienstspeldje, ongeveer één run op vier) en elk personage transformeert op zijn eigen manier, in vijf treden."
+  phase: "Het v0.16-ontwerp is goedgekeurd en ik bouw het in delen: eerst negen nieuwe statuseffecten (zoals Maandagochtend, Weekend en Giftige werksfeer), dan achttien slagwapens, dan werpwapens en nieuwe schietwapens, dan een zichtbaar uiterlijk voor elk item dat je verandert."
   next:
-    - "Ik wacht op de speeltest van v0.15a en v0.15b: vier personages, eigen startwapens en elk een eigen Super Senior-vorm"
-    - "Ik bouw deel 3 van v0.15: de bazen (de Kantinedame, twee andere Smelly Cats, de Aanhankelijke Trainee)"
-    - "Ik bouw de vertical slice: verdieping 1 (de Helpdesk) met alle kamertypes, 30 items, 10 vijanden en 2 bazen"
+    - "Ik bouw v0.16: statuseffecten, slagwapens, werpwapens en een uiterlijk per item"
+    - "Daarna een speeltestversie voor een volledige run met de vier personages"
+    - "Na die run de tweede reeks wapens, tot meer dan honderd"

@@ -21,6 +21,10 @@ var dmg := PackedFloat32Array()
 ## The enemy type (index into the sim's enemy_defs) that fired it, -1 when unknown: bookkeeping
 ## only (CoreSim.last_hit_by, the game's "who got you" achievements).
 var src := PackedInt32Array()
+## v0.16 the status a hit puts on the player (a StatusTable index, -1 none) and for how long
+## (0: the status's own player duration): the attack's `status` and `status_time`.
+var status := PackedInt32Array()
+var status_time := PackedFloat32Array()
 
 
 func _init() -> void:
@@ -31,6 +35,8 @@ func _init() -> void:
 	dead.resize(MAX)
 	dmg.resize(MAX)
 	src.resize(MAX)
+	status.resize(MAX)
+	status_time.resize(MAX)
 
 
 func clear() -> void:
@@ -41,7 +47,7 @@ static func shape_index(shape_id: String) -> int:
 	return maxi(SHAPES.find(shape_id), 0)
 
 
-func add(p: Vector2, v: Vector2, shape_i: int, damage := 1.0, source := -1) -> void:
+func add(p: Vector2, v: Vector2, shape_i: int, damage := 1.0, source := -1, status_i := -1, status_s := 0.0) -> void:
 	if count >= MAX:
 		return
 	var i := count
@@ -53,6 +59,8 @@ func add(p: Vector2, v: Vector2, shape_i: int, damage := 1.0, source := -1) -> v
 	dead[i] = 0
 	dmg[i] = damage
 	src[i] = source
+	status[i] = status_i
+	status_time[i] = status_s
 
 
 func compact() -> void:
@@ -67,6 +75,8 @@ func compact() -> void:
 			age[w] = age[r]
 			dmg[w] = dmg[r]
 			src[w] = src[r]
+			status[w] = status[r]
+			status_time[w] = status_time[r]
 			dead[w] = 0
 		w += 1
 	count = w

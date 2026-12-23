@@ -100,6 +100,10 @@ class KillCtx:
 	var depth := 0
 	var rank := 0
 	var summoned := false
+	## v0.16 the statuses it carried when freed (indices) and whether a swing freed it (the
+	## achievements' freed_<status> and freed_melee).
+	var statuses: Array = []
+	var melee := false
 
 
 var rng: RngStreams
@@ -511,6 +515,46 @@ var _pending_blasts := {}
 ## Explosions merged past the cap (tests and the fuzzer's report).
 var merged_explosions := 0
 
+## v0.16 statuses 2.0 (docs/plans/v0.16.md §5, Mark 21 Dec 2026: "Monday morning (demotivation is
+## slow), Weekend (hyped) etc. Toxic environment (poison effects)"). The player's own statuses:
+## seconds left and stacks per status index (StatusTable), kept apart from the enemy pool; their
+## factors this tick (p_move, p_fire, p_swing, p_taken, p_spread) come last, after the soft knees.
+var p_status := PackedFloat32Array()
+var p_stacks := PackedByteArray()
+var p_move := 1.0
+var p_fire := 1.0
+var p_swing := 1.0
+var p_taken := 1.0
+var p_spread := 0.0
+var _p_heart := 0.0
+## The carried items' status rules (ItemDef.status_mods merged): immune (status index -> true),
+## enemy_time / self_time (index -> duration factor), zone_fire (index -> fire-rate factor while
+## the player stands in a zone of that status).
+var status_mods := {}
+## The carried items' triggers (ItemDef.triggers), each a Dictionary with `on` and its numbers.
+var triggers: Array = []
+var _streak: Array[int] = []
+var _streak_window := 0
+var _below_cd := 0.0
+## v0.16 zones: a patch on the floor that puts its status on whoever stands in it every `every` s
+## (docs/plans/v0.16.md §2.3): [pos, radius, seconds left, every, s to the next, status index,
+## stacks, lure (1: colleagues with the lure status walk to it), side (0: the player's, it touches
+## colleagues; 1: an enemy's, it touches the player), depth]. At most MAX_ZONES; above that a new
+## zone merges into the nearest one of its status (like the 600-projectile rule).
+const MAX_ZONES := 16
+var zones: Array = []
+var merged_zones := 0
+var _dot := false
+var _melee := false
+var _jumping := false
+## Statuses whose enemy leaves a zone when freed (StatusTable.on_freed not empty).
+var _freed_ks := PackedInt32Array()
+## v0.16 events for the game: statuses that landed on the player this tick, attacks that jammed
+## (positions), zones made this tick.
+var ev_p_status: Array = []
+var ev_jams: Array = []
+var ev_zones: Array = []
+
 
 ## config: seed (String), items (Array[ItemDef]), enemy_defs (Array of Dictionary),
 ## wave_sizes (Array of int), god_mode (bool), statuses (StatusTable, default core table),
@@ -521,6 +565,11 @@ func _init(config: Dictionary) -> void:
 	if statuses == null:
 		statuses = StatusTable.load_default()
 	enemies = EnemyPool.new(statuses.count())
+	p_status.resize(statuses.count())
+	p_stacks.resize(statuses.count())
+	for k in statuses.count():
+		if not statuses.on_freed[k].is_empty():
+			_freed_ks.append(k)
 	enemy_defs = config.get("enemy_defs", [])
 	# v0.4 rivals: enemy type `rivalTypes` (type indices; the theme turns its ids into them).
 	for t in enemy_defs.size():
@@ -625,6 +674,23 @@ func set_items(items: Array[ItemDef]) -> void:
 		# The same for the Desk Hop: carried with an ordinary weapon, the weapon swings.
 		if not it.swing.is_empty() and float(it.swing.get("dash", 0.0)) <= 0.0:
 			swing_cfg.erase("dash")
+	# v0.16 triggers and status rules (docs/plans/v0.16.md §2.3, §5).
+	triggers = []
+	status_mods = {"immune": {}, "enemy_time": {}, "self_time": {}, "zone_fire": {}}
+	_streak_window = 0
+	for it in items:
+		for t in it.triggers:
+			triggers.append(t)
+			if str(t.get("on", "")) == "streak":
+				_streak_window = maxi(_streak_window, int(float(t.get("window", 3.0)) * TICKS_PER_SECOND))
+		for sid in it.status_mods.get("immune", []):
+			status_mods["immune"][statuses.index_of(str(sid))] = true
+		for key in ["enemy_time", "self_time", "zone_fire"]:
+			var src: Dictionary = it.status_mods.get({"enemy_time": "enemyTime", "self_time": "selfTime", "zone_fire": "zoneFire"}[key], {})
+			for sid in src:
+				var k := statuses.index_of(str(sid))
+				if k >= 0:
+					status_mods[key][k] = float(status_mods[key].get(k, 1.0)) * float(src[sid])
 	beam_cfg = _best_of(items, "beam", ["charge"])
 	hunt_cfg = _best_of(items, "hunt", [])
 	bill_cfg = _best_of(items, "bill", ["rate", "boss"])
@@ -651,6 +717,7 @@ func _best_of(items: Array[ItemDef], block: String, lowest: Array) -> Dictionary
 
 ## v0.7: a new room starts still: no slide through the door, no charge, the alarm stays behind.
 func _reset_motion() -> void:
+	zones.clear()
 	player_vel = Vector2.ZERO
 	charge_left = 0.0
 	alarm_left = 0.0
@@ -1368,6 +1435,7 @@ func _use_card(card: bool) -> void:
 	active_charges -= 1
 	ev_card = true
 	ev_active = effect
+	_fire_triggers("active")
 	var secs := float(a.get("seconds", 3.0))
 	match effect:
 		"shockwave":
@@ -1397,6 +1465,7 @@ func _use_card(card: bool) -> void:
 			eshots.clear()
 		"heal":
 			player_hp = minf(player_hp + float(a.get("heal", 2.0)), stats.get_stat("health"))
+			_coffee()
 		"charm":
 			if statuses.charm_index >= 0:
 				for e in enemies.count:
@@ -1484,6 +1553,7 @@ func _update_pickups(use: bool) -> void:
 				if player_hp >= max_hp:
 					continue
 				player_hp = minf(player_hp + 2.0, max_hp)
+				_coffee()
 			"shield":
 				if player_shield >= MAX_SHIELD:
 					continue
@@ -1753,6 +1823,7 @@ func _interact(p: Pickup) -> void:
 			match p.note:
 				"heal":
 					player_hp = minf(player_hp + 2.0, stats.get_stat("health"))
+					_coffee()
 				"shield":
 					player_shield = mini(player_shield + 1, MAX_SHIELD)
 				_:
@@ -2030,6 +2101,9 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false, po
 	ev_auras.clear()
 	ev_blocked = 0
 	ev_fired = 0
+	ev_p_status.clear()
+	ev_jams.clear()
+	ev_zones.clear()
 	ev_level_up.clear()
 	ev_note = []
 	ev_final = false
@@ -2039,6 +2113,7 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false, po
 	budget_exceeded = false
 	aim = aim_dir
 	lash_cd = maxf(lash_cd - DT, 0.0)
+	_update_player_status()
 	_move_player(move)
 	if floor_mode:
 		_update_pickups(use)
@@ -2057,6 +2132,8 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false, po
 	_update_familiars()
 	_update_turrets()
 	_update_enemies()
+	_update_zones()
+	_update_triggers()
 	enemies.build_grid()
 	grid_dirty = false
 	_update_projectiles()
@@ -2106,7 +2183,7 @@ func _move_player(move: Vector2) -> void:
 		return
 	if move.length_squared() > 1.0:
 		move = move.normalized()
-	var speed := stats.get_stat("moveSpeed") * Tuning.move_speed_px * senior_mult("speed")
+	var speed := stats.get_stat("moveSpeed") * Tuning.move_speed_px * senior_mult("speed") * p_move
 	if move.length_squared() > 0.01:
 		_last_dir = move.normalized()
 	if move_cfg.is_empty() and rush_left <= 0.0 and crash_left <= 0.0 and charge_left <= 0.0 and alarm_left <= 0.0 and daze <= 0.0:
@@ -2198,6 +2275,15 @@ func tempo() -> float:
 
 ## The fire-rate factor of the same.
 func _fire_tempo() -> float:
+	return _base_tempo() * p_fire
+
+
+## v0.16 the swing's tempo: the same, with the player statuses' swing factor.
+func _swing_tempo() -> float:
+	return _base_tempo() * p_swing
+
+
+func _base_tempo() -> float:
 	if rush_left > 0.0:
 		return float(_rush.get("fire", 1.0)) * senior_mult("fire")
 	if crash_left > 0.0:
@@ -2300,8 +2386,10 @@ func _fire() -> void:
 		blades.append([player_pos + DIRS8[aim] * 10.0, DIRS8[aim], BLADE_LIFE, {}])
 	var sw := cur_swing()
 	if not sw.is_empty() and _swing_in_reach():
+		_melee = true
 		_swing()
-		fire_cd = maxf(fire_cd + float(sw.get("rate", 1.0)) / (stats.get_stat("fireRate") * _fire_tempo()), -DT)
+		_melee = false
+		fire_cd = maxf(fire_cd + float(sw.get("rate", 1.0)) / (stats.get_stat("fireRate") * _swing_tempo()), -DT)
 		return
 	var volley: Array = [Shot.new(DIRS8[aim], 1.0)]
 	for m in build.fire:
@@ -2312,6 +2400,10 @@ func _fire() -> void:
 				volley[k % VOLLEY_CAP].dmg = minf(volley[k % VOLLEY_CAP].dmg + volley[k].dmg, ProjectileManager.MAX_DAMAGE)
 			volley.resize(VOLLEY_CAP)
 	var dmg := hit_damage()
+	# v0.16 Deadline Panic on the player: a wilder aim (combat stream, only while it is on).
+	if p_spread > 0.0:
+		for s in volley:
+			s.dir = s.dir.rotated(deg_to_rad(rng.combat.randf_range(-p_spread, p_spread)))
 	for s in volley:
 		spawn_projectile(player_pos + s.dir * 6.0, s.dir, dmg * s.dmg, 0, -1)
 	ev_fired = volley.size()
@@ -2589,6 +2681,10 @@ func _desk_hop(sw: Dictionary, dir: Vector2, dmg: float) -> void:
 		damage_enemy(e, dmg, 0)
 	ev_fired = 1
 	ev_kit.append(["dash", from, player_pos])
+	# v0.16 each dash takes a second off Monday on you (docs/plans/v0.16.md §5.2).
+	if statuses.index_of("monday") >= 0 and player_pos.distance_to(from) > 4.0:
+		var mk := statuses.index_of("monday")
+		p_status[mk] = maxf(p_status[mk] - 1.0, 0.0)
 
 
 ## v0.15 the whip's chain (Vera): from the struck colleague the hit jumps to the nearest other
@@ -2833,9 +2929,17 @@ func damage_enemy(e: int, dmg: float, dep: int) -> bool:
 		enemies.hp[e] = 0.0
 	enemies.hurt_tick[e] = tick
 	last_damage_tick = tick
+	if not _dot and dmg > 0.0:
+		_on_hit_status(e, dmg, dep)
 	if enemies.hp[e] > 0.0:
 		return false
 	enemies.alive[e] = 0
+	# v0.16 a colleague freed with a status that leaves something (Toxic: a cloud) leaves it.
+	for k in _freed_ks:
+		if enemies.has_status(e, k) and dep + 1 <= ProjectileManager.MAX_DEPTH:
+			var fr: Dictionary = statuses.on_freed[k]
+			add_zone(enemies.pos[e], float(fr.get("radius", 50.0)), float(fr.get("seconds", 2.5)), float(fr.get("every", 1.0)),
+				statuses.index_of(str(fr.get("status", statuses.ids[k]))), 1, false, 0, dep + 1)
 	var kill := KillCtx.new()
 	kill.pos = enemies.pos[e]
 	kill.enemy_id = enemies.id[e]
@@ -2843,6 +2947,10 @@ func damage_enemy(e: int, dmg: float, dep: int) -> bool:
 	kill.depth = dep
 	kill.rank = enemies.rank[e]
 	kill.summoned = enemies.summoned[e] != 0
+	kill.melee = _melee
+	for k in statuses.count():
+		if enemies.status[k * EnemyPool.MAX + e] > 0.0:
+			kill.statuses.append(k)
 	_kills.append(kill)
 	return true
 
@@ -2876,12 +2984,21 @@ func explode(center: Vector2, radius: float, dmg: float, dep: int, skip_id: int 
 
 ## Applies status k to enemy slot e; runs reactions with statuses it already has (data table,
 ## spec §5.2). A reaction never triggers another reaction.
-func apply_status(e: int, k: int, duration: float, dep: int, react: bool = true) -> void:
-	if e < 0 or enemies.alive[e] == 0 or k < 0:
+func apply_status(e: int, k: int, duration: float, dep: int, react: bool = true, from_player := true) -> void:
+	if e < 0 or enemies.alive[e] == 0 or k < 0 or statuses.on_enemy[k] == 0:
 		return
 	_count_event()
+	# v0.16: no chain-locking (immuneAfter), bosses take it shorter or not at all.
+	if enemies.immune[k * EnemyPool.MAX + e] > 0.0:
+		return
 	if duration <= 0.0:
 		duration = statuses.duration[k]
+	if from_player:
+		duration *= float(status_mods.get("enemy_time", {}).get(k, 1.0))
+	if enemy_defs[enemies.type[e]].get("boss", false):
+		if statuses.boss_mult[k] <= 0.0:
+			return
+		duration *= statuses.boss_mult[k]
 	if react:
 		# Only the statuses that react with k (StatusTable.partners, same order as checking all).
 		for other in statuses.partners.get(k, PackedInt32Array()):
@@ -2900,7 +3017,19 @@ func apply_status(e: int, k: int, duration: float, dep: int, react: bool = true)
 				return
 	var slot := k * EnemyPool.MAX + e
 	var was_on: bool = enemies.status[slot] > 0.0
-	enemies.status[slot] = maxf(enemies.status[slot], duration)
+	match statuses.stack_mode[k]:
+		StatusTable.STACK_EXTEND:
+			enemies.status[slot] = minf(enemies.status[slot] + statuses.stack_add[k], statuses.stack_max[k]) if was_on else duration
+		StatusTable.STACK_INTENSITY:
+			enemies.stacks[slot] = mini(enemies.stacks[slot] + 1, int(statuses.stack_max[k])) if was_on else 1
+			enemies.status[slot] = maxf(enemies.status[slot], duration)
+		_:
+			enemies.status[slot] = maxf(enemies.status[slot], duration)
+	if not was_on:
+		if k == statuses.wander_index:
+			enemies.st_tick[e] = tick
+		if k == statuses.lure_index:
+			enemies.lure_hits[e] = 0
 	enemies.stun[e] = maxf(enemies.stun[e], statuses.stun[k])
 	# The damage-taken multiplier only changes when a status comes on (v0.3: a refresh per hit
 	# was a measurable share of a deep-floor storm tick).
@@ -2941,13 +3070,299 @@ func _react(e: int, r: Dictionary, dep: int) -> void:
 			var from: Vector2 = enemies.pos[e]
 			for o in enemies.count:
 				if enemies.alive[o] != 0 and to >= 0 and enemies.has_status(o, to) and (enemies.pos[o] as Vector2).distance_to(from) <= reach:
-					apply_status(o, add, 0.0, dep, false)
+					for st in int(p.get("stacks_n", 1)):
+						apply_status(o, add, 0.0, dep, false)
 					var key: int = enemies.id[o]
 					if tick >= int(_spread_tick.get(key, -1)):
 						_spread_tick[key] = tick + int(SPREAD_COOLDOWN * TICKS_PER_SECOND)
 						damage_enemy(o, dmg, dep)
 		"bonus_damage":
 			damage_enemy(e, dmg, dep)
+		"cancel":
+			# v0.16 (Monday and Weekend): the consume takes both away; nothing else happens.
+			pass
+
+
+## v0.16 what a player hit does besides damage (not damage over time): it ends Out of Office
+## after its grace, counts towards the end of a lure, jumps once to the nearest other marked
+## colleague (CC'd), and the first hit on a colleague runs the `first_hit` triggers.
+func _on_hit_status(e: int, dmg: float, dep: int) -> void:
+	if statuses.wander_index >= 0 and enemies.has_status(e, statuses.wander_index):
+		var grace := float(statuses.defs[statuses.wander_index].get("endAfter", 0.3))
+		if tick - enemies.st_tick[e] > int(grace * TICKS_PER_SECOND):
+			enemies.status[statuses.wander_index * EnemyPool.MAX + e] = 0.0
+	if statuses.lure_index >= 0 and enemies.has_status(e, statuses.lure_index):
+		enemies.lure_hits[e] += 1
+		if enemies.lure_hits[e] >= int(statuses.defs[statuses.lure_index].get("endHits", 3)):
+			enemies.status[statuses.lure_index * EnemyPool.MAX + e] = 0.0
+	if enemies.marked[e] == 0:
+		enemies.marked[e] = 1
+		for t in triggers:
+			if str(t.get("on", "")) == "first_hit":
+				apply_status(e, statuses.index_of(str(t.get("status", ""))), float(t.get("seconds", 0.0)), dep)
+	if statuses.mark_index >= 0 and not _jumping and enemies.has_status(e, statuses.mark_index):
+		var jump: Dictionary = statuses.defs[statuses.mark_index].get("jump", {})
+		var reach := float(jump.get("range", 160.0))
+		var best := -1
+		var best_d := reach * reach
+		for o in enemies.count:
+			if o == e or enemies.alive[o] == 0 or not enemies.has_status(o, statuses.mark_index):
+				continue
+			var d: float = enemies.pos[o].distance_squared_to(enemies.pos[e])
+			if d <= best_d:
+				best_d = d
+				best = o
+		if best >= 0:
+			_jumping = true
+			ev_kit.append(["cc", enemies.pos[e], enemies.pos[best]])
+			damage_enemy(best, dmg * float(jump.get("share", 0.3)), dep)
+			_jumping = false
+
+
+## v0.16 a status on the player (docs/plans/v0.16.md §5): its own timers and stacks, the items'
+## immunity and duration factors, and `cancels` (Monday and Weekend take each other away).
+func apply_player_status(k: int, duration := 0.0) -> void:
+	if k < 0 or k >= p_status.size() or statuses.on_player[k] == 0 or player_dead:
+		return
+	if status_mods.get("immune", {}).has(k):
+		return
+	for c in statuses.cancels[k]:
+		if p_status[c] > 0.0:
+			p_status[c] = 0.0
+			p_stacks[c] = 0
+			ev_p_status.append(-1 - k)
+			return
+	if duration <= 0.0:
+		duration = statuses.player_value(k, "duration", statuses.duration[k])
+	duration *= float(status_mods.get("self_time", {}).get(k, 1.0))
+	var was_on := p_status[k] > 0.0
+	match statuses.stack_mode[k]:
+		StatusTable.STACK_EXTEND:
+			p_status[k] = minf(p_status[k] + statuses.stack_add[k], maxf(statuses.stack_max[k], duration)) if was_on else duration
+		StatusTable.STACK_INTENSITY:
+			p_stacks[k] = mini(p_stacks[k] + 1, int(statuses.stack_max[k])) if was_on else 1
+			p_status[k] = maxf(p_status[k], duration)
+		_:
+			p_status[k] = maxf(p_status[k], duration)
+	if not was_on:
+		ev_p_status.append(k)
+
+
+## Seconds left of status `id` on the player (0 when off), for the game and the tests.
+func player_status_left(id: String) -> float:
+	var k := statuses.index_of(id)
+	return p_status[k] if k >= 0 and k < p_status.size() else 0.0
+
+
+## v0.16 the player's statuses tick down and give this tick's factors (one pass over few statuses).
+func _update_player_status() -> void:
+	p_move = 1.0
+	p_fire = 1.0
+	p_swing = 1.0
+	p_taken = 1.0
+	p_spread = 0.0
+	var any := false
+	for k in p_status.size():
+		var t := p_status[k]
+		if t <= 0.0:
+			continue
+		any = true
+		var n := maxi(p_stacks[k], 1)
+		var pl: Dictionary = statuses.player[k]
+		p_move *= 1.0 + (float(pl.get("moveMult", 1.0)) - 1.0) * n
+		p_fire *= 1.0 + (float(pl.get("fireRateMult", 1.0)) - 1.0) * n
+		p_swing *= 1.0 + (float(pl.get("swingMult", 1.0)) - 1.0) * n
+		# Damage taken once, not per stack (agy's review of the plan).
+		p_taken *= float(pl.get("damageTakenMult", 1.0))
+		p_spread += float(pl.get("aimSpread", 0.0))
+		var every := float(pl.get("heartEvery", 0.0))
+		if every > 0.0:
+			_p_heart += DT
+			if _p_heart >= every:
+				_p_heart = 0.0
+				_status_hurt()
+		t -= DT
+		if t <= 0.0:
+			if n > 1:
+				p_stacks[k] = n - 1
+				t = statuses.player_value(k, "duration", statuses.duration[k])
+			else:
+				p_stacks[k] = 0
+				t = 0.0
+		p_status[k] = t
+	if not any:
+		_p_heart = 0.0
+	# v0.16 the Dust Mask: in a zone of a listed status the fire rate rises.
+	var zf: Dictionary = status_mods.get("zone_fire", {})
+	if not zf.is_empty():
+		for z in zones:
+			if zf.has(int(z[5])) and player_pos.distance_to(z[0]) <= float(z[1]):
+				p_fire *= float(zf[int(z[5])])
+				break
+
+
+## Half a heart from a status (Toxic), the firewall first; no invulnerability frames.
+func _status_hurt() -> void:
+	if god_mode or player_dead:
+		return
+	if player_shield > 0:
+		player_shield -= 1
+		return
+	player_hp -= 1.0
+	if player_hp <= 0.0:
+		player_dead = true
+
+
+## v0.16 coffee (a heal, the Coffee Pot) clears Monday on the player.
+func _coffee() -> void:
+	var mk := statuses.index_of("monday")
+	if mk >= 0 and p_status[mk] > 0.0:
+		p_status[mk] = 0.0
+		ev_p_status.append(-1 - mk)
+
+
+## v0.16 Paper Jam: true when enemy e's attack fails now (the combat stream; only while jammed).
+func _jammed(e: int) -> bool:
+	if statuses.jam_index < 0 or not enemies.has_status(e, statuses.jam_index):
+		return false
+	if rng.combat.randf() >= float(statuses.defs[statuses.jam_index].get("jamChance", 0.6)):
+		return false
+	ev_jams.append(enemies.pos[e])
+	return true
+
+
+## v0.16 an enemy attack's `allyStatus` ({status, radius, seconds}): every other colleague within
+## the radius gets it (Weekend from a rally, Deadline Panic from the Great Deadline).
+func _ally_status(e: int, cfg) -> void:
+	if not cfg is Dictionary:
+		return
+	var k := statuses.index_of(str(cfg.get("status", "")))
+	if k < 0:
+		return
+	var r := float(cfg.get("radius", 180.0))
+	var p: Vector2 = enemies.pos[e]
+	for o in enemies.count:
+		if o != e and enemies.alive[o] != 0 and enemies.pos[o].distance_squared_to(p) <= r * r:
+			apply_status(o, k, float(cfg.get("seconds", 0.0)), ProjectileManager.MAX_DEPTH, false, false)
+
+
+## v0.16 a zone (see `zones`). Returns its index, or -1 when it merged or could not be made.
+func add_zone(at: Vector2, radius: float, seconds: float, every: float, k: int, n_stacks := 1, lure := false,
+		side := 0, dep := 0) -> int:
+	if k < 0 or seconds <= 0.0:
+		return -1
+	_count_event()
+	ev_zones.append([at, radius, k, side])
+	if zones.size() >= MAX_ZONES:
+		var best := -1
+		var best_d := INF
+		for i in zones.size():
+			if int(zones[i][5]) == k and int(zones[i][8]) == side:
+				var d: float = (zones[i][0] as Vector2).distance_squared_to(at)
+				if d < best_d:
+					best_d = d
+					best = i
+		if best < 0:
+			best = 0
+		var z: Array = zones[best]
+		z[1] = maxf(float(z[1]), radius)
+		z[2] = maxf(float(z[2]), seconds)
+		merged_zones += 1
+		return -1
+	zones.append([at, radius, seconds, maxf(every, 0.1), 0.0, k, n_stacks, 1 if lure else 0, side, dep])
+	return zones.size() - 1
+
+
+func _update_zones() -> void:
+	var i := 0
+	while i < zones.size():
+		var z: Array = zones[i]
+		z[2] = float(z[2]) - DT
+		if float(z[2]) <= 0.0:
+			zones.remove_at(i)
+			continue
+		z[4] = float(z[4]) - DT
+		if float(z[4]) <= 0.0:
+			z[4] = float(z[3])
+			var at: Vector2 = z[0]
+			var r := float(z[1])
+			var k := int(z[5])
+			if int(z[8]) == 0:
+				for e in enemies.count:
+					if enemies.alive[e] != 0 and enemies.pos[e].distance_squared_to(at) <= (r + enemies.radius[e]) * (r + enemies.radius[e]):
+						for st in int(z[6]):
+							apply_status(e, k, 0.0, int(z[9]))
+			elif player_pos.distance_to(at) <= r + PLAYER_BODY:
+				apply_player_status(k, 0.0)
+		i += 1
+
+
+## v0.16 a lured colleague (Cake in the Canteen) walks to the nearest lure zone and stands there.
+func _lure_dir(e: int, p: Vector2) -> Vector2:
+	var best := -1
+	var best_d := INF
+	for i in zones.size():
+		if int(zones[i][7]) == 0:
+			continue
+		var d: float = (zones[i][0] as Vector2).distance_squared_to(p)
+		if d < best_d:
+			best_d = d
+			best = i
+	if best < 0:
+		return Vector2.ZERO
+	var to: Vector2 = zones[best][0]
+	if p.distance_to(to) < 14.0 + enemies.radius[e]:
+		return Vector2.ZERO
+	return room.steer(p, to, enemies.radius[e])
+
+
+## v0.16 item triggers (ItemDef.triggers; docs/reference/item-schema.md): `room_clear`, `active`
+## and `streak` fire from where they happen (_fire_triggers); `below_health` and `proximity` are
+## checked here every tick.
+func _update_triggers() -> void:
+	if triggers.is_empty() or player_dead:
+		return
+	_below_cd = maxf(_below_cd - DT, 0.0)
+	while not _streak.is_empty() and tick - _streak[0] > _streak_window:
+		_streak.remove_at(0)
+	for t in triggers:
+		match str(t.get("on", "")):
+			"below_health":
+				if _below_cd <= 0.0 and player_hp <= float(t.get("hearts", 2.0)) * 2.0:
+					apply_player_status(statuses.index_of(str(t.get("status", ""))), float(t.get("seconds", 0.0)))
+			"proximity":
+				var r := float(t.get("radius", 26.0))
+				var k := statuses.index_of(str(t.get("status", "")))
+				for e in enemies.count:
+					if enemies.alive[e] != 0 and enemies.near_done[e] == 0 \
+							and enemies.pos[e].distance_to(player_pos) <= r + enemies.radius[e] + PLAYER_BODY:
+						enemies.near_done[e] = 1
+						apply_status(e, k, float(t.get("seconds", 0.0)), 0)
+			"streak":
+				var window := int(float(t.get("window", 3.0)) * TICKS_PER_SECOND)
+				var n := 0
+				for at_tick in _streak:
+					if tick - at_tick <= window:
+						n += 1
+				if n >= int(t.get("count", 6)):
+					_streak.clear()
+					apply_player_status(statuses.index_of(str(t.get("status", ""))), float(t.get("seconds", 0.0)))
+	if _below_cd <= 0.0:
+		_below_cd = 0.5
+
+
+func _fire_triggers(on: String) -> void:
+	for t in triggers:
+		if str(t.get("on", "")) != on:
+			continue
+		var zc = t.get("zone", null)
+		if zc is Dictionary:
+			var dir: Vector2 = DIRS8[aim] if aim >= 0 else _last_dir
+			var at := room.resolve_circle(player_pos + dir * float(zc.get("ahead", 90.0)), 6.0, false)
+			add_zone(at, float(zc.get("radius", 120.0)), float(zc.get("seconds", 3.0)), float(zc.get("every", 0.5)),
+				statuses.index_of(str(t.get("status", ""))), 1, bool(zc.get("lure", false)), 0, 0)
+		else:
+			apply_player_status(statuses.index_of(str(t.get("status", ""))), float(t.get("seconds", 0.0)))
 
 
 func _count_event() -> void:
@@ -2957,30 +3372,30 @@ func _count_event() -> void:
 		budget_ticks += 1
 
 
-func _hurt_player(amount: float, source := -1) -> void:
+func _hurt_player(amount: float, source := -1) -> bool:
 	if player_iframes > 0.0 or player_dead:
-		return
+		return false
 	player_iframes = IFRAMES
 	hits_taken += 1
 	hunt_stacks = 0
 	last_hit_by = source
 	if god_mode:
-		return
+		return true
 	# The balance file's enemy damage, overall and on this floor (1.0 by default: hits stay whole
 	# half-hearts; 0.5 makes two hits per half-heart). A hit the file turned into nothing does not
 	# cost the firewall either.
-	var scaled := amount * Tuning.enemy_damage_mult * Tuning.per_floor(Tuning.floor_damage, floor_index)
+	var scaled := amount * Tuning.enemy_damage_mult * Tuning.per_floor(Tuning.floor_damage, floor_index) * p_taken
 	if scaled <= 0.0 and amount > 0.0:
-		return
+		return false
 	# v0.10 the rubber duck (rule "duck", Mark: "Rubber duck: he always listens"): the first hit
 	# on each floor is talked through with him instead of taken.
 	if rules.has("duck") and _duck_floor != floor_index:
 		_duck_floor = floor_index
 		ev_duck = true
-		return
+		return false
 	if player_shield > 0:
 		player_shield -= 1
-		return
+		return true
 	player_hp -= scaled
 	if player_hp <= 0.0 and rules.has("hosts") and _hosts_floor != floor_index and floor_mode and _prev_room >= 0 \
 			and _prev_room != room_id and floor.room(_prev_room).cleared:
@@ -2988,9 +3403,10 @@ func _hurt_player(amount: float, source := -1) -> void:
 		_hosts_floor = floor_index
 		_hosts_to = _prev_room
 		ev_hosts = true
-		return
+		return true
 	if player_hp <= 0.0:
 		player_dead = true
+	return true
 
 
 func _update_enemies() -> void:
@@ -3008,16 +3424,53 @@ func _update_enemies() -> void:
 			var slot := k * EnemyPool.MAX + e
 			var t: float = enemies.status[slot]
 			if t <= 0.0:
+				if enemies.immune[slot] > 0.0:
+					enemies.immune[slot] -= DT
 				continue
 			enemies.status[slot] = t - DT
-			speed_mult *= statuses.speed_mult[k]
+			# v0.16 an intensity status counts its stacks (each wears off on its own).
+			var n_st: int = maxi(enemies.stacks[slot], 1)
+			if t - DT <= 0.0:
+				if n_st > 1:
+					enemies.stacks[slot] = n_st - 1
+					enemies.status[slot] = statuses.duration[k]
+				else:
+					enemies.stacks[slot] = 0
+					enemies.immune[slot] = statuses.immune_after[k]
+			var sm: float = statuses.speed_mult[k]
+			speed_mult *= sm if n_st == 1 else maxf(1.0 + (sm - 1.0) * n_st, 0.0)
 			if t - DT > 0.0:
 				taken *= statuses.damage_taken[k]
 			if statuses.dps[k] > 0.0:
-				damage_enemy(e, statuses.dps[k] * dmg_stat * DT, 0)
+				_dot = true
+				damage_enemy(e, statuses.dps[k] * n_st * dmg_stat * DT, 0)
+				_dot = false
 		enemies.taken_mult[e] = taken
 		if enemies.alive[e] == 0:
 			continue
+		# v0.16 the acting statuses' factors on its tell, attack rate and aim, and whether it may attack.
+		var tell := 1.0
+		var rate := 1.0
+		var aim_add := 0.0
+		var no_lead := 0
+		var quiet := 0
+		for k in statuses.acting:
+			var slot := k * EnemyPool.MAX + e
+			if enemies.status[slot] <= 0.0:
+				continue
+			var n_st: int = maxi(enemies.stacks[slot], 1)
+			tell *= statuses.windup_mult[k]
+			rate *= 1.0 + (statuses.attack_rate[k] - 1.0) * n_st
+			aim_add += statuses.aim_spread[k]
+			no_lead |= statuses.no_lead[k]
+			quiet |= statuses.no_attack[k]
+		enemies.tell_mult[e] = tell
+		enemies.rate_mult[e] = rate
+		enemies.aim_add[e] = aim_add
+		enemies.no_lead[e] = no_lead
+		enemies.quiet[e] = quiet
+		var wander := statuses.wander_index >= 0 and enemies.has_status(e, statuses.wander_index)
+		var lured := statuses.lure_index >= 0 and enemies.has_status(e, statuses.lure_index)
 		var charmed := statuses.charm_index >= 0 and enemies.has_status(e, statuses.charm_index)
 		var afraid := statuses.flee_index >= 0 and enemies.has_status(e, statuses.flee_index)
 		var def: Dictionary = enemy_defs[enemies.type[e]]
@@ -3030,7 +3483,7 @@ func _update_enemies() -> void:
 		# first; it cannot be broken off).
 		if _pattern_on(e, def):
 			_pattern_phase(e, def)
-		if (charmed or afraid or enemies.stun[e] > 0.0) and enemies.mv_state[e] != EnemyPool.MV_NONE \
+		if (charmed or afraid or quiet != 0 or enemies.stun[e] > 0.0) and enemies.mv_state[e] != EnemyPool.MV_NONE \
 				and enemies.mv_state[e] != EnemyPool.MV_PHASE:
 			# A status or a shove breaks a move off (its pose goes with it), and any combo it opened.
 			enemies.mv_state[e] = EnemyPool.MV_NONE
@@ -3048,19 +3501,27 @@ func _update_enemies() -> void:
 			_turn_face(e, to_player / dist)
 		var ai: Dictionary = def.get("ai", {})
 		# v0.14 a stun, a move, a charm or fear ends a sidestep (agy's review: the hop resumed later).
-		if (enemies.stun[e] > 0.0 or enemies.mv_state[e] != EnemyPool.MV_NONE or charmed or afraid) \
+		if (enemies.stun[e] > 0.0 or enemies.mv_state[e] != EnemyPool.MV_NONE or charmed or afraid or quiet != 0) \
 				and _ai_dodge.has(enemies.id[e]):
 			_ai_dodge.erase(enemies.id[e])
 		if enemies.stun[e] > 0.0:
 			enemies.stun[e] -= DT
 		elif enemies.mv_state[e] != EnemyPool.MV_NONE:
 			_update_move(e, def, to_player, dist, speed_mult)
-		elif not charmed and not afraid and _ai_dodging(e, speed_mult):
+		elif not charmed and not afraid and quiet == 0 and _ai_dodging(e, speed_mult):
 			# v0.14 a sidestep in progress (its hop is the view's; the attacks still count down).
 			pass
 		else:
 			var dir := Vector2.ZERO
-			if not charmed and not afraid and speed_mult >= DODGE_MIN_SPEED and enemies.speed[e] > 0.0 and _ai_try_dodge(e, ai):
+			if not charmed and not afraid and quiet == 0 and speed_mult >= DODGE_MIN_SPEED and enemies.speed[e] > 0.0 and _ai_try_dodge(e, ai):
+				pass
+			elif lured:
+				dir = _lure_dir(e, p)
+			elif wander:
+				# v0.16 Out of Office: it drifts off on its own (a slow turn from its id and the clock).
+				var wa := float(enemies.id[e]) * 2.399 + float(tick - enemies.st_tick[e]) * 0.02
+				dir = room.steer(p, p + Vector2(cos(wa), sin(wa)) * 60.0, enemies.radius[e])
+			elif quiet != 0:
 				pass
 			elif charmed:
 				var o := enemies.nearest(p, 400.0, enemies.id[e])
@@ -3092,11 +3553,11 @@ func _update_enemies() -> void:
 			else:
 				# Towards the player around the furniture (straight when the way is clear).
 				dir = room.steer(p, player_pos, enemies.radius[e])
-			if dir != Vector2.ZERO and not charmed and not afraid and enemies.behaviour[e] != EnemyPool.B_RANGED and Tuning.ai_weave and ai.get("weave", false):
+			if dir != Vector2.ZERO and not charmed and not afraid and quiet == 0 and enemies.behaviour[e] != EnemyPool.B_RANGED and Tuning.ai_weave and ai.get("weave", false):
 				dir = _approach_weave(e, p, dir, dist)
 			var v := dir * enemies.speed[e] * speed_mult * (ALARM_PANIC if alarm_left > 0.0 else 1.0) * float(room_event.get("speed", 1.0)) * DT
 			enemies.pos[e] = room.resolve_circle(p + v, enemies.radius[e], false)
-		if charmed or afraid:
+		if charmed or afraid or quiet != 0:
 			continue
 		var attacks = def.get("attacks", [])
 		# v0.10: no shots and no new move while a boss move runs (one thing at a time, readable).
@@ -3116,7 +3577,7 @@ func _update_enemies() -> void:
 				if is_move and not _moves_on(e, def, shot):
 					continue
 				var slot := a * EnemyPool.MAX + e
-				enemies.shot_cd[slot] -= DT * (HASTE_FIRE if hasted else 1.0)
+				enemies.shot_cd[slot] -= DT * (HASTE_FIRE if hasted else 1.0) * enemies.rate_mult[e]
 				if enemies.shot_cd[slot] <= 0.0:
 					# v0.10 a melee move (`reach`) waits, ready, until the player is that close.
 					# v0.10: and a gap closer (`min_reach`) waits until the player is that far away.
@@ -3340,7 +3801,7 @@ func _start_move(e: int, a: int, at: Dictionary, to_player: Vector2, default_win
 	if kind == "bounce":
 		# Diagonal, towards the player's side: a clean ricochet path to read.
 		dir = Vector2(1.0 if dir.x >= 0.0 else -1.0, 1.0 if dir.y >= 0.0 else -1.0).normalized()
-	var w := maxf(float(at.get("windup", default_windup)), 0.1)
+	var w := maxf(float(at.get("windup", default_windup)), 0.1) * enemies.tell_mult[e]
 	enemies.mv_state[e] = EnemyPool.MV_WINDUP
 	enemies.mv_t[e] = w
 	enemies.mv_len[e] = w
@@ -3414,8 +3875,17 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 					_end_move(e, at)
 				"slam":
 					var radius := float(at.get("radius", 80.0))
+					if _jammed(e):
+						_end_move(e, at)
+						return
 					if dist <= radius + PLAYER_CONTACT * 0.5 and charge_left <= 0.0:
-						_hurt_player(float(at.get("damage", 1.0)) * damage_mult, enemies.type[e])
+						if _hurt_player(float(at.get("damage", 1.0)) * damage_mult, enemies.type[e]) and at.has("status"):
+							apply_player_status(statuses.index_of(str(at["status"])), float(at.get("status_time", 0.0)))
+					# v0.16 a slam may leave a zone that touches the player (HR's culture).
+					var zc = at.get("zone", null)
+					if zc is Dictionary:
+						add_zone(p, float(zc.get("radius", radius)), float(zc.get("seconds", 3.0)), float(zc.get("every", 1.0)),
+							statuses.index_of(str(zc.get("status", ""))), 1, false, 1, 0)
 					var n := int(at.get("shots", 0))
 					if n > 0:
 						_enemy_fire(e, {"count": n, "spread": 360.0 - 360.0 / n, "speed": at.get("shot_speed", 90.0), "shape": at.get("shape", "circle"),
@@ -3474,6 +3944,8 @@ func _rally(e: int, at: Dictionary) -> void:
 	for o in enemies.count:
 		if o != e and enemies.alive[o] != 0 and enemies.pos[o].distance_squared_to(p) <= r * r:
 			enemies.haste[o] = maxf(enemies.haste[o], t)
+	if at.has("allyStatus"):
+		_ally_status(e, at["allyStatus"])
 	ev_moves.append(["rally", p, r])
 
 
@@ -3654,7 +4126,7 @@ func _lead_aim(e: int, ai: Dictionary, at: Dictionary, extra: float) -> Vector2:
 	var to := player_pos - p
 	var kind: String = at.get("kind", "shot")
 	var lead := float(ai.get("lead", 0.0)) * Tuning.ai_lead * ai_ramp()
-	if lead <= 0.0 or player_dead or not (kind == "shot" or kind == "dash"):
+	if lead <= 0.0 or player_dead or not (kind == "shot" or kind == "dash") or enemies.no_lead[e] != 0:
 		return to
 	if kind == "shot" and (str(at.get("form", "fan")) != "fan" or float(at.get("spread", 0.0)) >= 300.0):
 		return to
@@ -4169,6 +4641,8 @@ func _summon_full(at: Dictionary) -> bool:
 
 
 func _summon(e: int, at: Dictionary) -> void:
+	if _jammed(e):
+		return
 	var t := int(at.get("type", -1))
 	# v0.3: `types` (a list of type indices) summons one of them per call (combat stream).
 	var types: Array = at.get("types", [])
@@ -4216,11 +4690,21 @@ var _volleys: Array = []
 
 
 func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0) -> void:
+	# v0.16 Paper Jam: the attack may fail (the tell played; a paper puff instead of the shot).
+	if volley == 0 and _jammed(e):
+		return
 	_ai_fired[enemies.id[e]] = tick
+	if volley == 0 and shot.has("allyStatus"):
+		_ally_status(e, shot["allyStatus"])
 	var n := int(shot.get("count", 1))
 	var spread := deg_to_rad(float(shot.get("spread", 0.0)))
 	# v0.14 `jitter` scales the aim's wobble (a bracketed pair keeps its straddle); the draw is the same.
 	var jitter := deg_to_rad(rng.combat.randf_range(-4.0, 4.0)) * float(shot.get("jitter", 1.0))
+	# v0.16 Deadline Panic on a colleague: a wilder aim (combat stream, only while it is on).
+	if enemies.aim_add[e] > 0.0:
+		jitter += deg_to_rad(rng.combat.randf_range(-enemies.aim_add[e], enemies.aim_add[e]))
+	var st_i := statuses.index_of(str(shot["status"])) if shot.has("status") else -1
+	var st_t := float(shot.get("status_time", 0.0))
 	var base := to_player.angle() + jitter + deg_to_rad(float(shot.get("turn", 0.0))) * volley
 	var speed := float(shot.get("speed", 90.0)) * shot_speed_mult
 	var shape := EnemyShotPool.shape_index(shot.get("shape", "circle"))
@@ -4269,12 +4753,12 @@ func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0) -> v
 				continue
 			if open[k] == 0:
 				continue
-			eshots.add(spots[k], dirs[k] * speed, shape, dmg, enemies.type[e])
+			eshots.add(spots[k], dirs[k] * speed, shape, dmg, enemies.type[e], st_i, st_t)
 	else:
 		for k in n:
 			var a := base if n == 1 else base + (k / float(n - 1) - 0.5) * spread
 			var d := Vector2.RIGHT.rotated(a)
-			eshots.add(enemies.pos[e] + d * enemies.radius[e], d * speed, shape, dmg, enemies.type[e])
+			eshots.add(enemies.pos[e] + d * enemies.radius[e], d * speed, shape, dmg, enemies.type[e], st_i, st_t)
 	var more := clampi(int(shot.get("volleys", 1)), 1, VOLLEY_MAX)
 	if volley == 0 and more > 1:
 		_volleys.append([enemies.id[e], shot, float(shot.get("volley_gap", 0.3)), 1, more, to_player])
@@ -4557,13 +5041,15 @@ func _process_kills() -> void:
 		var kill := _kills[k]
 		k += 1
 		defeated_total += 1
-		ev_defeated.append([kill.pos, kill.type, kill.rank])
+		ev_defeated.append([kill.pos, kill.type, kill.rank, kill.statuses, kill.melee])
 		# v0.13 the hunt: a colleague freed within the window of the last one adds to the streak.
 		if not hunt_cfg.is_empty() and not kill.summoned:
 			hunt_stacks = hunt_stacks + 1 if tick - hunt_last <= int(float(hunt_cfg.get("window", 3.0)) * TICKS_PER_SECOND) else 1
 			hunt_last = tick
 		if not level_cfg.is_empty() and not kill.summoned:
 			xp += int(enemy_defs[kill.type].get("xp", 1))
+		if _streak_window > 0:
+			_streak.append(tick)
 		# v0.14 the Super Senior meter fills with every colleague freed (not while transformed).
 		if senior_enabled() and not kill.summoned and senior_tier == 0:
 			var pts := float(senior_cfg.get("boss_points", 5.0)) if kill.rank == 2 else 1.0
@@ -4597,7 +5083,8 @@ func _update_enemy_shots() -> void:
 		var rr: float = EnemyShotPool.RADIUS[eshots.shape[i]] + PLAYER_RADIUS
 		if p.distance_squared_to(player_pos) <= rr * rr:
 			eshots.dead[i] = 1
-			_hurt_player(eshots.dmg[i] * damage_mult, eshots.src[i])
+			if _hurt_player(eshots.dmg[i] * damage_mult, eshots.src[i]) and eshots.status[i] >= 0:
+				apply_player_status(eshots.status[i], eshots.status_time[i])
 
 
 func _update_room() -> void:
@@ -4614,6 +5101,7 @@ func _update_room() -> void:
 	room_cleared_tick = tick
 	eshots.clear()
 	_volleys.clear()
+	_fire_triggers("room_clear")
 	if floor_mode:
 		var r := floor.room(room_id)
 		if not r.cleared and not economy().is_empty():

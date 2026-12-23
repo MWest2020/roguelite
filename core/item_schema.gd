@@ -15,7 +15,22 @@ const ORIENTS: Array[String] = ["velocity", "spin", "tumble", "fixed"]
 const TOP_KEYS: Array[String] = [
 	"id", "theme", "name", "flavor", "type", "quality", "pools", "tags", "stats", "modules", "visual", "unlock",
 	"active", "familiar", "movement", "lash", "swing", "beam", "hunt", "bill", "senior", "legendary",
+	"triggers", "statusMods",
 ]
+## v0.16 (docs/plans/v0.16.md §2.3, §5) `triggers`: a list of {on, status, seconds, ...}: what
+## sets a status off. room_clear (a cleared room: on the player), below_health (at or below
+## `hearts` hearts: on the player, refreshed), active (the active item is used: on the player, or
+## with `zone` {radius, seconds, every, ahead, lure} a zone of that status `ahead` units along the
+## aim), streak (`count` colleagues freed within `window` s: on the player), proximity (a colleague
+## within `radius` units of the player: on it, once each), first_hit (the first hit on each
+## colleague: on it). `statusMods`: immune (status ids that never land on the player), enemyTime
+## and selfTime (status id -> duration factor on colleagues the player hits / on the player),
+## zoneFire (status id -> fire-rate factor while the player stands in a zone of it).
+const TRIGGER_ONS: Array[String] = ["room_clear", "below_health", "active", "streak", "proximity", "first_hit"]
+const TRIGGER_KEYS := [["seconds", 0.0, 60.0], ["hearts", 0.5, 20.0], ["count", 1.0, 50.0], ["window", 0.5, 30.0],
+	["radius", 4.0, 300.0]]
+const ZONE_KEYS := [["radius", 8.0, 300.0], ["seconds", 0.2, 30.0], ["every", 0.1, 10.0], ["ahead", 0.0, 400.0], ["lure", 0.0, 1.0]]
+const STATUS_MOD_KEYS: Array[String] = ["immune", "enemyTime", "selfTime", "zoneFire"]
 ## v0.7 movement items (Mark's playtest of v0.6: "rollerblades, skateboards, items om sneller te
 ## worden, maar chaos, mayhem"): how a carried item changes the player's movement. Several items
 ## combine by the largest value per key. [key, min, max]:
@@ -200,6 +215,10 @@ static func validate(d, ctx: Dictionary = {}) -> Array[String]:
 		_check_keys(d["bill"], "bill", BILL_KEYS, where, e)
 	if d.has("senior"):
 		_check_keys(d["senior"], "senior", SENIOR_KEYS, where, e)
+	if d.has("triggers"):
+		_check_triggers(d["triggers"], where, e)
+	if d.has("statusMods"):
+		_check_status_mods(d["statusMods"], where, e)
 	if d.has("legendary"):
 		_check_keys(d["legendary"], "legendary", LEGENDARY_KEYS, where, e)
 		var lg = d["legendary"]
@@ -333,6 +352,60 @@ static func _check_keys(m, name: String, keys: Array, where: String, e: Array[St
 			e.append("%s: %s has unknown key \"%s\"" % [where, name, k])
 		elif not _is_number(m[k]) or float(m[k]) < known[k][1] or float(m[k]) > known[k][2]:
 			e.append("%s: %s.%s must be a number %s-%s" % [where, name, k, str(known[k][1]), str(known[k][2])])
+
+
+static func _check_triggers(list, where: String, e: Array[String]) -> void:
+	if not list is Array:
+		e.append("%s: triggers must be an array" % where)
+		return
+	for t in list:
+		if not t is Dictionary:
+			e.append("%s: a trigger must be an object" % where)
+			continue
+		if str(t.get("on", "")) not in TRIGGER_ONS:
+			e.append("%s: trigger on must be one of %s" % [where, TRIGGER_ONS])
+		if str(t.get("status", "")) not in StatusTable.CORE_IDS:
+			e.append("%s: trigger status %s is not a core status" % [where, t.get("status", "")])
+		for key in t:
+			if key in ["on", "status"]:
+				continue
+			if key == "zone":
+				_check_keys(t["zone"], "trigger zone", ZONE_KEYS, where, e)
+				continue
+			var spec = null
+			for row in TRIGGER_KEYS:
+				if row[0] == key:
+					spec = row
+			if spec == null:
+				e.append("%s: unknown trigger field \"%s\"" % [where, key])
+			elif not _is_number(t[key]) or float(t[key]) < spec[1] or float(t[key]) > spec[2]:
+				e.append("%s: trigger %s must be a number %s-%s" % [where, key, spec[1], spec[2]])
+
+
+static func _check_status_mods(m, where: String, e: Array[String]) -> void:
+	if not m is Dictionary:
+		e.append("%s: statusMods must be an object" % where)
+		return
+	for key in m:
+		if key not in STATUS_MOD_KEYS:
+			e.append("%s: unknown statusMods field \"%s\"" % [where, key])
+			continue
+		if key == "immune":
+			if not m[key] is Array:
+				e.append("%s: statusMods.immune must be a list of status ids" % where)
+				continue
+			for sid in m[key]:
+				if str(sid) not in StatusTable.CORE_IDS:
+					e.append("%s: statusMods.immune names an unknown status %s" % [where, sid])
+			continue
+		if not m[key] is Dictionary:
+			e.append("%s: statusMods.%s must be an object" % [where, key])
+			continue
+		for sid in m[key]:
+			if str(sid) not in StatusTable.CORE_IDS:
+				e.append("%s: statusMods.%s names an unknown status %s" % [where, key, sid])
+			elif not _is_number(m[key][sid]) or float(m[key][sid]) < 0.05 or float(m[key][sid]) > 10.0:
+				e.append("%s: statusMods.%s.%s must be a number 0.05-10" % [where, key, sid])
 
 
 static func _check_movement(m, where: String, e: Array[String]) -> void:
