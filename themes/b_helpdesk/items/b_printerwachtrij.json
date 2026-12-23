@@ -1,0 +1,49 @@
+{
+  "id": "b_printerwachtrij",
+  "theme": "B",
+  "name": "ITEM_B_PRINTERWACHTRIJ_NAME",
+  "flavor": "ITEM_B_PRINTERWACHTRIJ_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "shop"
+  ],
+  "tags": [
+    "projectile",
+    "status:jam"
+  ],
+  "modules": [
+    {
+      "hook": "onFire",
+      "module": "burst",
+      "params": {
+        "every": 5,
+        "count": 5,
+        "angle": 40,
+        "damageMult": 0.6
+      }
+    },
+    {
+      "hook": "onHit",
+      "module": "status",
+      "params": {
+        "status": "jam",
+        "chance": 0.2
+      }
+    }
+  ],
+  "visual": {
+    "sprite": "props/icon-printerwachtrij.png",
+    "wear": "printerpack",
+    "projectileSprite": {
+      "skin": "projectiles/page.png",
+      "fits": [
+        "bullet"
+      ],
+      "orient": "velocity",
+      "trail": null
+    }
+  },
+  "unlock": "achievement:h_ticket1_gesloten"
+}

@@ -1,0 +1,48 @@
+{
+  "id": "b_plakbandrol",
+  "theme": "B",
+  "name": "ITEM_B_PLAKBANDROL_NAME",
+  "flavor": "ITEM_B_PLAKBANDROL_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "projectile",
+    "thrown",
+    "status:jam"
+  ],
+  "modules": [
+    {
+      "hook": "shape",
+      "module": "boomerang",
+      "params": {
+        "rangeMult": 1.2
+      }
+    },
+    {
+      "hook": "onHit",
+      "module": "status",
+      "params": {
+        "status": "jam",
+        "chance": 0.5
+      }
+    }
+  ],
+  "visual": {
+    "sprite": "props/icon-plakbandrol.png",
+    "wear": "taperoll",
+    "projectileSprite": {
+      "skin": "projectiles/tape-roll.png",
+      "fits": [
+        "boomerang"
+      ],
+      "orient": "spin",
+      "trail": null
+    }
+  },
+  "unlock": "default"
+}

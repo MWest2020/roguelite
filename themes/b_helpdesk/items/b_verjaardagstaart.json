@@ -1,0 +1,57 @@
+{
+  "id": "b_verjaardagstaart",
+  "theme": "B",
+  "name": "ITEM_B_VERJAARDAGSTAART_NAME",
+  "flavor": "ITEM_B_VERJAARDAGSTAART_FLAVOR",
+  "type": "passive",
+  "quality": 3,
+  "pools": [
+    "treasure",
+    "boss",
+    "shop"
+  ],
+  "tags": [
+    "projectile",
+    "thrown",
+    "status:cake"
+  ],
+  "stats": {
+    "fireRate": {
+      "mult": 0.6
+    }
+  },
+  "modules": [
+    {
+      "hook": "shape",
+      "module": "lob",
+      "params": {
+        "landRadius": 30,
+        "landDamage": 0.6
+      }
+    },
+    {
+      "hook": "onExpire",
+      "module": "zone",
+      "params": {
+        "status": "cake",
+        "radius": 120,
+        "seconds": 3.0,
+        "every": 0.5,
+        "lure": 1
+      }
+    }
+  ],
+  "visual": {
+    "sprite": "props/icon-verjaardagstaart.png",
+    "wear": "cakeplate",
+    "projectileSprite": {
+      "skin": "projectiles/cake.png",
+      "fits": [
+        "arc"
+      ],
+      "orient": "fixed",
+      "trail": null
+    }
+  },
+  "unlock": "default"
+}

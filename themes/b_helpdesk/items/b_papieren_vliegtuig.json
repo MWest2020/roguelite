@@ -1,0 +1,47 @@
+{
+  "id": "b_papieren_vliegtuig",
+  "theme": "B",
+  "name": "ITEM_B_PAPIEREN_VLIEGTUIG_NAME",
+  "flavor": "ITEM_B_PAPIEREN_VLIEGTUIG_FLAVOR",
+  "type": "passive",
+  "quality": 1,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "projectile"
+  ],
+  "stats": {
+    "shotSpeed": {
+      "mult": 0.6
+    },
+    "range": {
+      "mult": 1.2
+    }
+  },
+  "modules": [
+    {
+      "hook": "onFlight",
+      "module": "homing",
+      "params": {
+        "turnRate": 260,
+        "radius": 180
+      }
+    }
+  ],
+  "visual": {
+    "sprite": "props/icon-papieren-vliegtuig.png",
+    "wear": "paperplane",
+    "projectileSprite": {
+      "skin": "projectiles/paper-plane.png",
+      "fits": [
+        "bullet"
+      ],
+      "orient": "velocity",
+      "trail": null
+    }
+  },
+  "unlock": "default"
+}

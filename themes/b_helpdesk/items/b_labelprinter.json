@@ -1,0 +1,49 @@
+{
+  "id": "b_labelprinter",
+  "theme": "B",
+  "name": "ITEM_B_LABELPRINTER_NAME",
+  "flavor": "ITEM_B_LABELPRINTER_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "projectile",
+    "status:cc"
+  ],
+  "modules": [
+    {
+      "hook": "shape",
+      "module": "laser",
+      "params": {
+        "speedMult": 2.0,
+        "length": 32,
+        "pierce": 3
+      }
+    },
+    {
+      "hook": "onHit",
+      "module": "status",
+      "params": {
+        "status": "cc",
+        "chance": 1.0
+      }
+    }
+  ],
+  "visual": {
+    "sprite": "props/icon-labelprinter.png",
+    "wear": "labelprinter",
+    "projectileSprite": {
+      "skin": "projectiles/label-strip.png",
+      "fits": [
+        "laser"
+      ],
+      "orient": "velocity",
+      "trail": null
+    }
+  },
+  "unlock": "achievement:v16_meeting_20"
+}

@@ -1,0 +1,58 @@
+{
+  "id": "b_lunchbakje",
+  "theme": "B",
+  "name": "ITEM_B_LUNCHBAKJE_NAME",
+  "flavor": "ITEM_B_LUNCHBAKJE_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest"
+  ],
+  "tags": [
+    "projectile",
+    "thrown",
+    "status:toxic"
+  ],
+  "stats": {
+    "fireRate": {
+      "mult": 0.75
+    },
+    "damage": {
+      "mult": 1.1
+    }
+  },
+  "modules": [
+    {
+      "hook": "shape",
+      "module": "lob",
+      "params": {
+        "landRadius": 34,
+        "landDamage": 1.0
+      }
+    },
+    {
+      "hook": "onExpire",
+      "module": "zone",
+      "params": {
+        "status": "toxic",
+        "radius": 56,
+        "seconds": 3.0,
+        "every": 1.0
+      }
+    }
+  ],
+  "visual": {
+    "sprite": "props/icon-lunchbakje.png",
+    "wear": "lunchbox",
+    "projectileSprite": {
+      "skin": "projectiles/lunchbox.png",
+      "fits": [
+        "arc"
+      ],
+      "orient": "spin",
+      "trail": null
+    }
+  },
+  "unlock": "achievement:called_in_sick"
+}

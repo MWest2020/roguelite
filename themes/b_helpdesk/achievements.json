@@ -30,6 +30,7 @@
   },
   {
    "id": "out_of_office",
+   "unlocks": "b_webcamlampje",
    "name": "ACH_OUT_OF_OFFICE_NAME",
    "desc": "ACH_OUT_OF_OFFICE_DESC",
    "counter": "rooms_clean",
@@ -38,6 +39,7 @@
   },
   {
    "id": "parcel_pilferer",
+   "unlocks": "b_bonnetjesrol",
    "name": "ACH_PARCEL_PILFERER_NAME",
    "desc": "ACH_PARCEL_PILFERER_DESC",
    "counter": "chests_opened",
@@ -73,6 +75,7 @@
   },
   {
    "id": "called_in_sick",
+   "unlocks": "b_lunchbakje",
    "name": "ACH_CALLED_IN_SICK_NAME",
    "desc": "ACH_CALLED_IN_SICK_DESC",
    "counter": "down_in_room_1",
@@ -195,6 +198,7 @@
   },
   {
    "id": "talk_no_jutsu",
+   "unlocks": "b_kalenderuitnodiging",
    "category": "npc",
    "name": "ACH_TALK_NO_JUTSU_NAME",
    "desc": "ACH_TALK_NO_JUTSU_DESC",
@@ -369,6 +373,7 @@
   },
   {
    "id": "h_ticket1_gesloten",
+   "unlocks": "b_printerwachtrij",
    "category": "boss",
    "name": "ACH_H_TICKET1_GESLOTEN_NAME",
    "desc": "ACH_H_TICKET1_GESLOTEN_DESC",
@@ -854,6 +859,7 @@
   },
   {
    "id": "h_coffee_buddy",
+   "unlocks": "b_koffiecups",
    "category": "npc",
    "name": "ACH_H_COFFEE_BUDDY_NAME",
    "desc": "ACH_H_COFFEE_BUDDY_DESC",
@@ -1602,6 +1608,7 @@
   },
   {
    "id": "v16_meeting_20",
+   "unlocks": "b_labelprinter",
    "category": "combo",
    "name": "ACH_V16_MEETING_20_NAME",
    "desc": "ACH_V16_MEETING_20_DESC",
@@ -1611,6 +1618,7 @@
   },
   {
    "id": "v16_monday_25",
+   "unlocks": "b_plakbriefjes",
    "category": "combo",
    "name": "ACH_V16_MONDAY_25_NAME",
    "desc": "ACH_V16_MONDAY_25_DESC",

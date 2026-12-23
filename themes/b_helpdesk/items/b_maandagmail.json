@@ -1,0 +1,40 @@
+{
+  "id": "b_maandagmail",
+  "theme": "B",
+  "name": "ITEM_B_MAANDAGMAIL_NAME",
+  "flavor": "ITEM_B_MAANDAGMAIL_FLAVOR",
+  "type": "passive",
+  "quality": 1,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "projectile",
+    "status:monday"
+  ],
+  "modules": [
+    {
+      "hook": "onHit",
+      "module": "status",
+      "params": {
+        "status": "monday",
+        "chance": 0.25
+      }
+    }
+  ],
+  "visual": {
+    "sprite": "props/icon-maandagmail.png",
+    "wear": "tiredeyes",
+    "projectileSprite": {
+      "skin": "projectiles/monday-mail.png",
+      "fits": [
+        "bullet"
+      ],
+      "orient": "velocity",
+      "trail": null
+    }
+  },
+  "unlock": "default"
+}

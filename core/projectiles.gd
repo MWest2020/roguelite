@@ -35,6 +35,9 @@ const CHILD_RANGE := 0.6
 ## Projectile flags.
 const F_MERGED := 1
 const F_RETURNING := 2
+## v0.16 a lobbed shot in the air: it passes over colleagues, desks and shields and lands at the
+## end of its flight (the `lob` shape; docs/plans/v0.16.md §2.3).
+const F_AIRBORNE := 4
 
 var count := 0
 var pos := PackedVector2Array()
@@ -54,6 +57,8 @@ var bounces := PackedInt32Array()
 var flags := PackedInt32Array()
 ## Capsule length for beams (0 = a circle).
 var length := PackedFloat32Array()
+## v0.16 a lob's whole flight in world units (0 for every other shot): the view draws its arc.
+var arc0 := PackedFloat32Array()
 ## hits[i * HIT_MEMORY + k]: enemy ids this projectile hit (ring, -1 empty); hit_next[i] the
 ## ring's write position.
 var hits := PackedInt32Array()
@@ -84,6 +89,7 @@ func _init() -> void:
 	travel.resize(CAPACITY)
 	age.resize(CAPACITY)
 	length.resize(CAPACITY)
+	arc0.resize(CAPACITY)
 	depth.resize(CAPACITY)
 	pierce.resize(CAPACITY)
 	bounce.resize(CAPACITY)
@@ -157,6 +163,7 @@ func add(p: Vector2, direction: Vector2, speed: float, dmg: float, range_px: flo
 	bounces[i] = 0
 	flags[i] = 0
 	length[i] = 0.0
+	arc0[i] = 0.0
 	clear_hits(i)
 	target[i] = -1
 	dead[i] = 0
@@ -212,6 +219,7 @@ func compact() -> void:
 			bounces[w] = bounces[r]
 			flags[w] = flags[r]
 			length[w] = length[r]
+			arc0[w] = arc0[r]
 			for k in HIT_MEMORY:
 				hits[w * HIT_MEMORY + k] = hits[r * HIT_MEMORY + k]
 			hit_next[w] = hit_next[r]

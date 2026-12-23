@@ -1,0 +1,54 @@
+{
+  "id": "b_webcamlampje",
+  "theme": "B",
+  "name": "ITEM_B_WEBCAMLAMPJE_NAME",
+  "flavor": "ITEM_B_WEBCAMLAMPJE_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "projectile",
+    "status:cc"
+  ],
+  "stats": {
+    "damage": {
+      "mult": 0.85
+    }
+  },
+  "modules": [
+    {
+      "hook": "shape",
+      "module": "laser",
+      "params": {
+        "speedMult": 3.0,
+        "length": 64,
+        "pierce": 8
+      }
+    },
+    {
+      "hook": "onHit",
+      "module": "status",
+      "params": {
+        "status": "cc",
+        "chance": 1.0
+      }
+    }
+  ],
+  "visual": {
+    "sprite": "props/icon-webcamlampje.png",
+    "wear": "webcam",
+    "projectileSprite": {
+      "skin": "projectiles/beam.png",
+      "fits": [
+        "laser"
+      ],
+      "orient": "velocity",
+      "trail": null
+    }
+  },
+  "unlock": "achievement:out_of_office"
+}

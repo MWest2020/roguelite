@@ -3492,6 +3492,62 @@
 
     "ITEM_B_FLIPOVER_FLAVOR": {"nl": "Even vasthouden, dan helemaal rond: heel breed, heel zwaar, heel traag. Volgende slide.", "en": "Hold it a moment, then all the way round: very wide, very heavy, very slow. Next slide."},
 
+    "ITEM_B_PAPIEREN_VLIEGTUIG_NAME": {"nl": "Papieren Vliegtuigje", "en": "Paper Plane"},
+
+    "ITEM_B_PAPIEREN_VLIEGTUIG_FLAVOR": {"nl": "Trage zwevers die zelf een collega zoeken. Gevouwen tijdens een overleg.", "en": "Slow gliders that find a colleague by themselves. Folded during a meeting."},
+
+    "ITEM_B_LABELPRINTER_NAME": {"nl": "Labelprinter", "en": "Label Printer"},
+
+    "ITEM_B_LABELPRINTER_FLAVOR": {"nl": "Een strook die door collega's heen gaat en op elk een etiket plakt: in de CC.", "en": "A strip that runs through colleagues and sticks a label on each: into CC."},
+
+    "ITEM_B_RODDELCIRCUIT_NAME": {"nl": "Roddelcircuit", "en": "Gossip Mill"},
+
+    "ITEM_B_RODDELCIRCUIT_FLAVOR": {"nl": "Je schoten verspreiden een gerucht. De helft van de keren wordt de sfeer er giftig van.", "en": "Your shots spread a rumour. Half the time the atmosphere turns toxic."},
+
+    "ITEM_B_MAANDAGMAIL_NAME": {"nl": "Maandagmail", "en": "Monday Mail"},
+
+    "ITEM_B_MAANDAGMAIL_FLAVOR": {"nl": "Eén op de vier schoten brengt de maandag mee naar een collega.", "en": "One shot in four brings Monday along to a colleague."},
+
+    "ITEM_B_KALENDERUITNODIGING_NAME": {"nl": "Kalenderuitnodiging", "en": "Calendar Invite"},
+
+    "ITEM_B_KALENDERUITNODIGING_FLAVOR": {"nl": "Eén op de vijf schoten boekt de collega in een overleg. Geaccepteerd, natuurlijk.", "en": "One shot in five books the colleague into a meeting. Accepted, of course."},
+
+    "ITEM_B_PRINTERWACHTRIJ_NAME": {"nl": "Printerwachtrij", "en": "Print Queue"},
+
+    "ITEM_B_PRINTERWACHTRIJ_FLAVOR": {"nl": "Elk vijfde schot is een salvo van vijf pagina's; soms loopt er een vast.", "en": "Every fifth shot is a burst of five pages; sometimes one jams."},
+
+    "ITEM_B_WEBCAMLAMPJE_NAME": {"nl": "Webcamlampje", "en": "Webcam Light"},
+
+    "ITEM_B_WEBCAMLAMPJE_FLAVOR": {"nl": "Een dunne straal die markeert wat hij raakt. Het lampje brandt; iedereen kijkt mee.", "en": "A thin beam that marks whatever it touches. The light is on; everyone's watching."},
+
+    "ITEM_B_BONNETJESROL_NAME": {"nl": "Bonnetjesrol", "en": "Receipt Roll"},
+
+    "ITEM_B_BONNETJESROL_FLAVOR": {"nl": "Eén lange papieren golf die door alles heen gaat. Traag, maar alles staat erop.", "en": "One long paper wave that goes through everything. Slow, but it's all itemised."},
+
+    "ITEM_B_STRESSBAL_NAME": {"nl": "Stressbal", "en": "Stress Ball"},
+
+    "ITEM_B_STRESSBAL_FLAVOR": {"nl": "Stuitert vier keer en duwt bij elke stuit. Knijpen helpt niet, gooien wel.", "en": "Bounces four times and shoves on every bounce. Squeezing doesn't help; throwing does."},
+
+    "ITEM_B_KOFFIECUPS_NAME": {"nl": "Koffiecupjes", "en": "Coffee Pods"},
+
+    "ITEM_B_KOFFIECUPS_FLAVOR": {"nl": "In een boog gegooid; waar ze landen ligt drie seconden een koffieplas.", "en": "Lobbed; where they land, a coffee puddle for three seconds."},
+
+    "ITEM_B_PLAKBRIEFJES_NAME": {"nl": "Plakbriefjesblok", "en": "Sticky Note Pad"},
+
+    "ITEM_B_PLAKBRIEFJES_FLAVOR": {"nl": "Een waaier van drie briefjes die blijven plakken en vertragen.", "en": "A fan of three notes that stick and slow."},
+
+    "ITEM_B_LUNCHBAKJE_NAME": {"nl": "Vergeten Lunchbakje", "en": "Forgotten Lunchbox"},
+
+    "ITEM_B_LUNCHBAKJE_FLAVOR": {"nl": "In een boog gegooid; het opent een wolk die drie seconden blijft hangen. Staat al sinds de zomer in de koelkast.", "en": "Lobbed; it opens a cloud that lingers for three seconds. In the fridge since summer."},
+
+    "ITEM_B_VERJAARDAGSTAART_NAME": {"nl": "Verjaardagstaart", "en": "Birthday Cake"},
+
+    "ITEM_B_VERJAARDAGSTAART_FLAVOR": {"nl": "Landt, en elke collega in de buurt gaat voor de taart.", "en": "Lands, and every colleague nearby goes for the cake."},
+
+    "ITEM_B_PLAKBANDROL_NAME": {"nl": "Plakbandrol", "en": "Tape Roll"},
+
+    "ITEM_B_PLAKBANDROL_FLAVOR": {"nl": "Rolt weg en komt terug, en de helft van wat hij raakt zit vast: papierstoring.", "en": "Rolls out and back, and half of what it hits is stuck: paper jam."},
+
     "ITEM_B_HAWAIHEMD_NAME": {"nl": "Hawaïhemd", "en": "Loud Shirt"},
 
     "ITEM_B_HAWAIHEMD_FLAVOR": {"nl": "Een opgeruimde kamer en je hoofd zit al op het terras: zes seconden Weekend.", "en": "Clear a room and your head is already on a terrace: six seconds of Weekend."},
