@@ -39,6 +39,10 @@ func render_mode() -> String:
 
 func on_spawn(sim, i: int) -> void:
 	var pm: ProjectileManager = sim.proj
+	# Only the thrown shot itself is lobbed: what it splits into or sets off flies on the ground
+	# (a field of 600 shots in the air that hit nothing was a fuzz case's 100 ms tick).
+	if pm.depth[i] > 0:
+		return
 	var full: float = pm.travel[i] * _range
 	var to := full
 	if _seek > 0.0:
