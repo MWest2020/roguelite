@@ -2786,10 +2786,8 @@ func _render(stepped := true) -> void:
 ## what a Senior form redraws (shared by _update_wear and _sync_tentacle).
 func _worn_now() -> Dictionary:
 	var worn := {}
-	for it in (held + sim.transforms if sim != null else held):
-		var w = it.visual.get("wear", null)
-		if w is String:
-			worn[w] = true
+	# v0.16 one look per body zone (WearZones, theme.json `wear_zones`).
+	WearZones.pick(held + sim.transforms if sim != null else held, pack.meta.get("wear_zones", {}) if pack != null else {}, worn)
 	# v0.8 cosmetics: the outfit chosen on the achievements page (C).
 	var outfit := str(progress.meta.get("outfit", "")) if progress != null else ""
 	if not outfit.is_empty() and progress.outfits().has(outfit):
@@ -2822,6 +2820,18 @@ func _sync_tentacle() -> void:
 	_fx.tentacle_worn = on
 
 
+## v0.16 a look drawn per character (theme.json `wear_variants`: key -> {character id: strip}; the
+## shirts, poured into each figure's torso) swaps in for the character being played.
+func _wear_variant(w: Sprite2D) -> void:
+	var variants: Dictionary = pack.meta.get("wear_variants", {}).get(str(w.get_meta("wear", "")), {})
+	if variants.is_empty():
+		return
+	var rel := str(variants.get(str(current_character().get("id", "")), w.get_meta("rel", "")))
+	if w.get_meta("shown_rel", "") != rel and ResourceLoader.exists(pack.dir + rel):
+		w.texture = pack.texture(rel)
+		w.set_meta("shown_rel", rel)
+
+
 func _update_wear() -> void:
 	var keys := ""
 	var worn := _worn_now()
@@ -2847,6 +2857,7 @@ func _update_wear() -> void:
 		var lift: Array = lifts.get(str(w.get_meta("wear")), [])
 		w.set_meta("lift", float(lift[1]) if w.visible and lift.size() == 2 and worn.has(str(lift[0])) else 0.0)
 		if w.visible:
+			_wear_variant(w)
 			var rel := str(w.get_meta("rel", ""))
 			if blinks.has(rel) and sim != null:
 				var look := Blink.look(sim.tick, Blink.salt(rel.length(), w.get_index()), _wear_wide_until)
