@@ -159,6 +159,11 @@ func ingest() -> void:
 	if tk >= 0 and sim.p_status[tk] > 0.0 and sim.tick % 5 == 0 and tk < status_colors.size():
 		_parts.append([sim.player_pos + Vector2(rng.randf_range(-8, 8), -10), Vector2(rng.randf_range(-8, 8), -45), 0.6,
 			status_colors[tk], 1])
+	# v0.16 a parry: a shot batted back flashes white where it turned.
+	for pp in sim.ev_parries:
+		for n in 6:
+			var a := rng.randf() * TAU
+			_parts.append([pp, Vector2(cos(a) * 70.0, sin(a) * 70.0), 0.18, pal["paper"], 1])
 	# v0.16 Paper Jam: an attack that failed ends in a puff of paper.
 	for j in sim.ev_jams:
 		for n in 9:
