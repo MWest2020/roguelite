@@ -71,11 +71,23 @@ const LASH_KEYS := [["reach", 40.0, 400.0], ["cooldown", 0.3, 10.0], ["hold", 0.
 ## without it hits all, so it never narrows another weapon), chain (the hit jumps on from the
 ## struck colleague to the next within `chain_range` units, `chain` times (at most the recursion
 ## depth, spec §5.4), for `chain_damage` x the swing's damage).
-const SWING_KEYS := [["reach", 30.0, 200.0], ["arc", 30.0, 360.0], ["damage", 0.1, 20.0], ["knockback", 0.0, 200.0],
+const SWING_KEYS := [["reach", 30.0, 200.0], ["arc", 10.0, 360.0], ["damage", 0.1, 20.0], ["knockback", 0.0, 200.0],
 	["deflect", 0.0, 1.0], ["rate", 0.3, 4.0], ["wave", 0.0, 10.0], ["wave_damage", 0.1, 20.0], ["pull", 0.0, 1.0],
 	["lunge", 0.0, 120.0], ["dash", 0.0, 160.0], ["shock", 0.0, 10.0], ["shock_radius", 20.0, 240.0],
 	["shock_damage", 0.1, 20.0], ["targets", 0.0, 12.0], ["chain", 0.0, 6.0], ["chain_range", 10.0, 240.0],
-	["chain_damage", 0.05, 4.0]]
+	["chain_damage", 0.05, 4.0],
+	# v0.16 the melee families (docs/plans/v0.16.md §2.2): status (a core status id, the one
+	# non-number) on every struck colleague with `status_chance`, for `status_time` s (0: its own),
+	# on every `status_every`-th swing only when set; `combo`: every n-th swing does `combo_damage` x
+	# and stuns `combo_stun` s; `pierce`: a thrust that hits the pierce + 1 nearest in its arc;
+	# `parry`: for that many s after a swing, shots coming into its arc are batted back at the
+	# shooter as your shots (`parry_damage` x a shot's damage; a swatted shot too when set); `spin`
+	# (1): the swing goes all the way round and you walk at `spin_move` x while it lasts; `hold`: s
+	# of fire held with a colleague in reach before the swing (only while every carried swing holds);
+	# `twin`: two half swings, left now and right `twin` s later.
+	["status_chance", 0.0, 1.0], ["status_time", 0.0, 20.0], ["status_every", 0.0, 12.0], ["combo", 0.0, 12.0],
+	["combo_damage", 0.1, 10.0], ["combo_stun", 0.0, 2.0], ["pierce", 0.0, 10.0], ["parry", 0.0, 3.0],
+	["parry_damage", 0.0, 5.0], ["spin", 0.0, 1.0], ["spin_move", 0.2, 1.0], ["hold", 0.0, 3.0], ["twin", 0.0, 1.0]]
 ## v0.14 (Mark, 17 Dec 2026: "'AI Bill' boss-health mechanic is OK, but add an item like 'local
 ## model' that takes some off"): rate (the share of the token rate the room still bills, the
 ## lowest over the carried items) and boss (the share of the bill's boost to the final boss's hit
@@ -206,7 +218,13 @@ static func validate(d, ctx: Dictionary = {}) -> Array[String]:
 	if d.has("lash"):
 		_check_keys(d["lash"], "lash", LASH_KEYS, where, e)
 	if d.has("swing"):
-		_check_keys(d["swing"], "swing", SWING_KEYS, where, e)
+		var sw = d["swing"]
+		if sw is Dictionary and sw.has("status"):
+			if str(sw["status"]) not in StatusTable.CORE_IDS:
+				e.append("%s: swing.status %s is not a core status" % [where, sw["status"]])
+			sw = sw.duplicate()
+			sw.erase("status")
+		_check_keys(sw, "swing", SWING_KEYS, where, e)
 	if d.has("beam"):
 		_check_keys(d["beam"], "beam", BEAM_KEYS, where, e)
 	if d.has("hunt"):

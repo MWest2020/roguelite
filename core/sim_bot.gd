@@ -27,6 +27,10 @@ var human := false
 ## v0.14 the power button (the Super Senior): pressed when the meter is full and at least two
 ## colleagues are in the room (a press is a rising edge: every other tick).
 var power := false
+## v0.16 (docs/plans/v0.16.md §6, §7 v0.16b): with a swing the bot closes in to within the swing's
+## reach instead of keeping its shooting distance, so a melee build is played as one (the forced-build
+## probe, tools/melee_probe.gd). Off by default: the fuzzer, the tests and the goldens play as before.
+var melee := false
 
 
 func decide(sim: CoreSim) -> void:
@@ -99,6 +103,8 @@ func decide(sim: CoreSim) -> void:
 	var true_aim := aim
 	var stuck := (sim.tick - sim.last_damage_tick) > int(STUCK_SECONDS * CoreSim.TICKS_PER_SECOND)
 	var want := clampf(sim.stats.get_stat("range") * 0.6, 60.0, 190.0)
+	if melee and not sim.cur_swing().is_empty():
+		want = maxf(float(sim.cur_swing().get("reach", 60.0)) * 0.7, 18.0)
 	if stuck:
 		move = sim.room.steer(pp, ep, CoreSim.PLAYER_BODY)
 	else:

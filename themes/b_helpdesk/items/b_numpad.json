@@ -1,0 +1,31 @@
+{
+  "id": "b_numpad",
+  "theme": "B",
+  "name": "ITEM_B_NUMPAD_NAME",
+  "flavor": "ITEM_B_NUMPAD_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest"
+  ],
+  "tags": [
+    "melee",
+    "family:keyboards"
+  ],
+  "swing": {
+    "reach": 48,
+    "arc": 90,
+    "damage": 0.6,
+    "knockback": 6,
+    "deflect": 1,
+    "rate": 0.3,
+    "wave": 10,
+    "wave_damage": 1.6
+  },
+  "unlock": "achievement:v16_melee_200",
+  "visual": {
+    "sprite": "props/icon-numpad.png",
+    "wear": "numpad"
+  }
+}

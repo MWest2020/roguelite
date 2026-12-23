@@ -403,6 +403,20 @@ var lash_cd := 0.0
 ## v0.13 the melee swing, the charged beam and the hunt of the carried items (ItemSchema
 ## SWING_KEYS, BEAM_KEYS, HUNT_KEYS; empty: none), and their state.
 var swing_cfg := {}
+## v0.16 melee: the carried swings' statuses, the second half of a twin swing (tick, direction,
+## half-arc), the parry window (s left, direction, reach, half-arc), the charge of a held swing
+## and the spin's slow walk (s left).
+var swing_statuses: Array = []
+## Twin swings' second halves still to come: [tick, direction, half-arc, swing number] (a queue:
+## a fast swing never cancels the half of the one before; agy's review).
+var _twin_queue: Array = []
+var _parry_left := 0.0
+var _parry_dir := Vector2.RIGHT
+var _parry_reach := 0.0
+var _parry_half := 0.0
+var _hold_t := 0.0
+var _spin_left := 0.0
+var ev_parries: Array = []
 var beam_cfg := {}
 var hunt_cfg := {}
 ## The beam: s of firing banked towards the next beam, s left of the live one, its direction.
@@ -660,6 +674,7 @@ func set_items(items: Array[ItemDef]) -> void:
 		lash_cfg["reach"] = float(lash_cfg.get("reach", LASH_REACH)) + LASH_STACK * (lashes - 1)
 	# v0.13: the best of each number (the shortest swing time and beam charge).
 	swing_cfg = _best_of(items, "swing", ["rate"])
+	var _no_hold := false
 	# v0.14 `wave` is "every n-th swing": the most often wins (the smallest above 0).
 	for it in items:
 		var w := float(it.swing.get("wave", 0.0))
@@ -675,6 +690,29 @@ func set_items(items: Array[ItemDef]) -> void:
 		# The same for the Desk Hop: carried with an ordinary weapon, the weapon swings.
 		if not it.swing.is_empty() and float(it.swing.get("dash", 0.0)) <= 0.0:
 			swing_cfg.erase("dash")
+		# v0.16 the melee families (docs/plans/v0.16.md §2.2): `combo` and `status_every` are
+		# "every n-th swing" (the most often wins); `hold` (charge before the swing) only while
+		# every carried swing holds, so a flip chart never slows your stapler down.
+		for key in ["combo", "status_every", "twin", "hold"]:
+			var n := float(it.swing.get(key, 0.0))
+			if n > 0.0:
+				swing_cfg[key] = minf(float(swing_cfg.get(key, n)), n)
+		if not it.swing.is_empty() and float(it.swing.get("hold", 0.0)) <= 0.0:
+			_no_hold = true
+		# A thrust's pierce narrows (to the pierce + 1 nearest), so like `targets` only while every
+		# carried swing pierces.
+		if not it.swing.is_empty() and float(it.swing.get("pierce", 0.0)) <= 0.0:
+			swing_cfg.erase("pierce")
+	if _no_hold:
+		swing_cfg.erase("hold")
+	# v0.16 each carried swing's own status: [status index, chance, seconds, every n-th swing].
+	swing_statuses = []
+	for it in items:
+		if it.swing.has("status"):
+			var sk := statuses.index_of(str(it.swing["status"]))
+			if sk >= 0:
+				swing_statuses.append([sk, float(it.swing.get("status_chance", 1.0)), float(it.swing.get("status_time", 0.0)),
+					int(it.swing.get("status_every", 0.0))])
 	# v0.16 triggers and status rules (docs/plans/v0.16.md §2.3, §5).
 	triggers = []
 	status_mods = {"immune": {}, "enemy_time": {}, "self_time": {}, "zone_fire": {}}
@@ -711,6 +749,9 @@ func _best_of(items: Array[ItemDef], block: String, lowest: Array) -> Dictionary
 	for it in items:
 		var b: Dictionary = it.get(block)
 		for k in b:
+			# v0.16 a swing's `status` is a status id, not a number (CoreSim.swing_statuses).
+			if b[k] is String:
+				continue
 			var v := float(b[k])
 			out[k] = (minf(float(out.get(k, v)), v) if k in lowest else maxf(float(out.get(k, v)), v))
 	return out
@@ -719,6 +760,10 @@ func _best_of(items: Array[ItemDef], block: String, lowest: Array) -> Dictionary
 ## v0.7: a new room starts still: no slide through the door, no charge, the alarm stays behind.
 func _reset_motion() -> void:
 	zones.clear()
+	_twin_queue.clear()
+	_parry_left = 0.0
+	_spin_left = 0.0
+	_hold_t = 0.0
 	player_vel = Vector2.ZERO
 	charge_left = 0.0
 	alarm_left = 0.0
@@ -2104,6 +2149,7 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false, po
 	ev_fired = 0
 	ev_p_status.clear()
 	ev_jams.clear()
+	ev_parries.clear()
 	ev_zones.clear()
 	ev_level_up.clear()
 	ev_note = []
@@ -2185,6 +2231,9 @@ func _move_player(move: Vector2) -> void:
 	if move.length_squared() > 1.0:
 		move = move.normalized()
 	var speed := stats.get_stat("moveSpeed") * Tuning.move_speed_px * senior_mult("speed") * p_move
+	if _spin_left > 0.0:
+		_spin_left -= DT
+		speed *= float(cur_swing().get("spin_move", 1.0))
 	if move.length_squared() > 0.01:
 		_last_dir = move.normalized()
 	if move_cfg.is_empty() and rush_left <= 0.0 and crash_left <= 0.0 and charge_left <= 0.0 and alarm_left <= 0.0 and daze <= 0.0:
@@ -2369,8 +2418,17 @@ func _just_rammed(e: int) -> bool:
 func _fire() -> void:
 	fire_cd -= DT
 	_blade_cd = maxf(_blade_cd - DT, 0.0)
+	# v0.16 the second half of a twin swing (on its own clock, whatever the fire button does).
+	while not _twin_queue.is_empty() and int(_twin_queue[0][0]) <= tick:
+		var q: Array = _twin_queue.pop_front()
+		var tw := cur_swing()
+		if not tw.is_empty() and not player_dead:
+			_melee = true
+			_swing_at(tw, q[1], float(q[2]), int(q[3]))
+			_melee = false
 	if aim < 0 or player_dead:
 		fire_cd = maxf(fire_cd, 0.0)
+		_hold_t = 0.0
 		return
 	# v0.13 the beam fills while the player fires, and fires itself when full.
 	if not beam_cfg.is_empty() and beam_left <= 0.0:
@@ -2386,7 +2444,16 @@ func _fire() -> void:
 		_blade_cd = BLADE_GAP
 		blades.append([player_pos + DIRS8[aim] * 10.0, DIRS8[aim], BLADE_LIFE, {}])
 	var sw := cur_swing()
-	if not sw.is_empty() and _swing_in_reach():
+	var in_reach := not sw.is_empty() and _swing_in_reach()
+	# v0.16 a held swing (the flip chart): fire held that long with a colleague in reach, then it swings.
+	var hold := float(sw.get("hold", 0.0))
+	if hold > 0.0:
+		_hold_t = _hold_t + DT if in_reach else 0.0
+		if in_reach and _hold_t < hold:
+			fire_cd = maxf(fire_cd, 0.0)
+			return
+	if in_reach:
+		_hold_t = 0.0
 		_melee = true
 		_swing()
 		_melee = false
@@ -2535,31 +2602,59 @@ func _in_arc(p: Vector2, reach: float, dir: Vector2, half: float) -> bool:
 
 
 ## v0.13 a swing: every colleague in the arc is hit and knocked back, every enemy shot in it swatted.
+## v0.16 (docs/plans/v0.16.md §2.2): a spin goes all the way round (and slows your feet for the
+## swing), a twin swing hits the left half now and the right half `twin` s later.
 func _swing() -> void:
 	var sw := cur_swing()
 	var dir: Vector2 = DIRS8[aim]
-	var reach := float(sw.get("reach", 60.0))
 	var half := deg_to_rad(float(sw.get("arc", 120.0))) * 0.5
-	var dmg := hit_damage() * float(sw.get("damage", 2.0))
-	var knock := float(sw.get("knockback", 30.0))
-	var pull := float(sw.get("pull", 0.0))
+	if float(sw.get("spin", 0.0)) > 0.0:
+		half = PI
+		_spin_left = maxf(float(sw.get("rate", 1.0)) / maxf(stats.get_stat("fireRate") * _swing_tempo(), 0.001), 0.2)
 	# v0.15 the Desk Hop: the swing is a hop through the colleagues in its way.
 	if float(sw.get("dash", 0.0)) > 0.0:
-		_desk_hop(sw, dir, dmg)
+		_desk_hop(sw, dir, hit_damage() * float(sw.get("damage", 2.0)))
 		_swing_count += 1
 		_swing_extras(sw, dir)
 		return
+	var twin := float(sw.get("twin", 0.0))
+	if twin > 0.0 and half < PI:
+		var th := half * 0.5
+		_swing_at(sw, dir.rotated(-th), th, _swing_count + 1)
+		if _twin_queue.size() < 8:
+			_twin_queue.append([tick + maxi(int(twin * TICKS_PER_SECOND), 1), dir.rotated(th), th, _swing_count + 1])
+	else:
+		_swing_at(sw, dir, half, _swing_count + 1)
+	_swing_count += 1
+	_swing_extras(sw, dir)
+
+
+## `num`: the swing's number (1-based; both halves of a twin share it) for every n-th effects.
+func _swing_at(sw: Dictionary, dir: Vector2, half: float, num: int) -> void:
+	var reach := float(sw.get("reach", 60.0))
+	var dmg := hit_damage() * float(sw.get("damage", 2.0))
+	var knock := float(sw.get("knockback", 30.0))
+	var pull := float(sw.get("pull", 0.0))
+	# v0.16 every `combo`-th swing hits harder and stuns (the binder's snap).
+	var combo := int(sw.get("combo", 0.0))
+	var is_combo := combo > 0 and num % combo == 0
+	if is_combo:
+		dmg *= float(sw.get("combo_damage", 1.0))
 	# v0.15 targets: only the n nearest colleagues in the arc (a whip strikes one).
 	var struck: Array[int] = []
 	for e in enemies.count:
 		if enemies.alive[e] != 0 and _in_arc(enemies.pos[e], reach + enemies.radius[e], dir, half):
 			struck.append(e)
 	var targets := int(sw.get("targets", 0.0))
-	if (targets > 0 and struck.size() > targets) or (float(sw.get("chain", 0.0)) > 0.0 and struck.size() > 1):
+	# v0.16 a thrust pierces: the `pierce` + 1 nearest along it (a cap, not a whip).
+	var cap := targets
+	if cap <= 0 and float(sw.get("pierce", 0.0)) > 0.0:
+		cap = int(sw.get("pierce", 0.0)) + 1
+	if (cap > 0 and struck.size() > cap) or (float(sw.get("chain", 0.0)) > 0.0 and struck.size() > 1):
 		var at := player_pos
 		struck.sort_custom(func(a: int, b: int) -> bool: return enemies.pos[a].distance_squared_to(at) < enemies.pos[b].distance_squared_to(at))
-		if targets > 0 and struck.size() > targets:
-			struck.resize(targets)
+		if cap > 0 and struck.size() > cap:
+			struck.resize(cap)
 	# Where the nearest was struck, before a pull moves it (the cable's end, the chain's start).
 	var hit_pos: Vector2 = enemies.pos[struck[0]] if not struck.is_empty() else player_pos + dir * reach
 	for e in struck:
@@ -2584,10 +2679,24 @@ func _swing() -> void:
 				enemies.pos[e] = room.resolve_circle(enemies.pos[e] + unit * (knock / steps), enemies.radius[e], false)
 			grid_dirty = true
 		damage_enemy(e, dmg, 0)
+		if enemies.alive[e] != 0:
+			if is_combo and float(sw.get("combo_stun", 0.0)) > 0.0:
+				enemies.stun[e] = maxf(enemies.stun[e], float(sw.get("combo_stun", 0.0)))
+			_swing_status(e, num)
+	var parry := float(sw.get("parry", 0.0))
 	if float(sw.get("deflect", 1.0)) > 0.0:
 		for i in eshots.count:
 			if eshots.dead[i] == 0 and _in_arc(eshots.pos[i], reach, dir, half):
-				eshots.dead[i] = 1
+				if parry > 0.0 or float(sw.get("parry_damage", 0.0)) > 0.0:
+					_reflect(i, float(sw.get("parry_damage", 1.0)), dir)
+				else:
+					eshots.dead[i] = 1
+	# v0.16 a parry: for `parry` s shots that come into the arc are batted back at the shooter.
+	if parry > 0.0:
+		_parry_left = parry
+		_parry_dir = dir
+		_parry_reach = reach
+		_parry_half = half
 	ev_fired = 1
 	if targets > 0:
 		# v0.15 a whip: a cable out to the one it struck (or to its full reach on a swatted shot).
@@ -2601,8 +2710,32 @@ func _swing() -> void:
 		var lsteps := maxi(int(ceil(lunge / 8.0)), 1)
 		for st in lsteps:
 			player_pos = room.resolve_circle(player_pos + dir * (lunge / lsteps), PLAYER_BODY, doors_open)
-	_swing_count += 1
-	_swing_extras(sw, dir)
+
+
+## v0.16 a swing's statuses on a struck colleague: each carried swing's own, with its chance (the
+## combat stream, drawn only below 1) and on every `every`-th swing only when it has one.
+func _swing_status(e: int, num: int) -> void:
+	for st in swing_statuses:
+		var every := int(st[3])
+		if every > 0 and num % every != 0:
+			continue
+		if float(st[1]) < 1.0 and rng.combat.randf() >= float(st[1]):
+			continue
+		apply_status(e, int(st[0]), float(st[2]), 0)
+
+
+## v0.16 an enemy shot batted back: it becomes one of the player's shots, flying back the way it
+## came, for `mult` x a shot's damage.
+func _reflect(i: int, mult: float, dir: Vector2) -> void:
+	eshots.dead[i] = 1
+	var v: Vector2 = eshots.vel[i]
+	var back := -v.normalized() if v.length_squared() > 0.01 else dir
+	var at: Vector2 = eshots.pos[i] + back * 4.0
+	if not room.is_open(at):
+		return
+	spawn_projectile(at, back, hit_damage() * maxf(mult, 0.1), 0, -1)
+	if ev_parries.size() < 16:
+		ev_parries.append(eshots.pos[i])
 
 
 ## v0.14 every `wave`-th swing also sends a crescent flying along the aim; v0.15 every
@@ -5107,6 +5240,10 @@ func _process_kills() -> void:
 
 
 func _update_enemy_shots() -> void:
+	var parrying := _parry_left > 0.0 and not player_dead
+	if _parry_left > 0.0:
+		_parry_left -= DT
+	var pdmg := float(cur_swing().get("parry_damage", 1.0)) if parrying else 1.0
 	for i in eshots.count:
 		if eshots.dead[i] != 0:
 			continue
@@ -5115,6 +5252,9 @@ func _update_enemy_shots() -> void:
 		eshots.pos[i] = p
 		if eshots.age[i] > EnemyShotPool.MAX_AGE or room.wall_normal(p) != Vector2.ZERO:
 			eshots.dead[i] = 1
+			continue
+		if parrying and _in_arc(p, _parry_reach, _parry_dir, _parry_half):
+			_reflect(i, pdmg, _parry_dir)
 			continue
 		var rr: float = EnemyShotPool.RADIUS[eshots.shape[i]] + PLAYER_RADIUS
 		if p.distance_squared_to(player_pos) <= rr * rr:

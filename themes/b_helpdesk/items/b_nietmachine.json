@@ -1,0 +1,33 @@
+{
+  "id": "b_nietmachine",
+  "theme": "B",
+  "name": "ITEM_B_NIETMACHINE_NAME",
+  "flavor": "ITEM_B_NIETMACHINE_FLAVOR",
+  "type": "passive",
+  "quality": 1,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "melee",
+    "family:staplers",
+    "status:meeting"
+  ],
+  "swing": {
+    "status": "meeting",
+    "reach": 54,
+    "arc": 100,
+    "damage": 1.1,
+    "knockback": 14,
+    "deflect": 1,
+    "rate": 0.55,
+    "status_every": 3
+  },
+  "unlock": "default",
+  "visual": {
+    "sprite": "props/icon-nietmachine.png",
+    "wear": "stapler"
+  }
+}

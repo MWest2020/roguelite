@@ -46,6 +46,7 @@
   },
   {
    "id": "watercooler_sleuth",
+   "unlocks": "b_klembord",
    "name": "ACH_WATERCOOLER_SLEUTH_NAME",
    "desc": "ACH_WATERCOOLER_SLEUTH_DESC",
    "counter": "terminals_read",
@@ -54,6 +55,7 @@
   },
   {
    "id": "zero_warranty",
+   "unlocks": "b_perforator",
    "name": "ACH_ZERO_WARRANTY_NAME",
    "desc": "ACH_ZERO_WARRANTY_DESC",
    "counter": "screens_broken",
@@ -62,6 +64,7 @@
   },
   {
    "id": "desk_drawer_hoarder",
+   "unlocks": "b_monitorarm",
    "name": "ACH_DESK_DRAWER_HOARDER_NAME",
    "desc": "ACH_DESK_DRAWER_HOARDER_DESC",
    "counter": "weapons_one_run",
@@ -95,6 +98,7 @@
   },
   {
    "id": "welcome_aboard",
+   "unlocks": "b_thermosbeker",
    "name": "ACH_WELCOME_ABOARD_NAME",
    "desc": "ACH_WELCOME_ABOARD_DESC",
    "counter": "card_on_boss",
@@ -827,6 +831,7 @@
   },
   {
    "id": "h_quick_round",
+   "unlocks": "b_flipover",
    "category": "event",
    "name": "ACH_H_QUICK_ROUND_NAME",
    "desc": "ACH_H_QUICK_ROUND_DESC",
@@ -860,6 +865,7 @@
   },
   {
    "id": "h_croquette_dd",
+   "unlocks": "b_kantinedienblad",
    "category": "npc",
    "name": "ACH_H_CROQUETTE_DD_NAME",
    "desc": "ACH_H_CROQUETTE_DD_DESC",
@@ -915,6 +921,7 @@
   },
   {
    "id": "h_blast_radius",
+   "unlocks": "b_laptoplader",
    "category": "combo",
    "name": "ACH_H_BLAST_RADIUS_NAME",
    "desc": "ACH_H_BLAST_RADIUS_DESC",
@@ -1519,6 +1526,7 @@
   },
   {
    "id": "v16_melee_50",
+   "unlocks": "b_gesplitst_toetsenbord",
    "category": "combo",
    "name": "ACH_V16_MELEE_50_NAME",
    "desc": "ACH_V16_MELEE_50_DESC",
@@ -1528,6 +1536,7 @@
   },
   {
    "id": "v16_melee_200",
+   "unlocks": "b_numpad",
    "category": "combo",
    "name": "ACH_V16_MELEE_200_NAME",
    "desc": "ACH_V16_MELEE_200_DESC",
@@ -1546,6 +1555,7 @@
   },
   {
    "id": "v16_toxic_30",
+   "unlocks": "b_kantoorplant",
    "category": "combo",
    "name": "ACH_V16_TOXIC_30_NAME",
    "desc": "ACH_V16_TOXIC_30_DESC",
@@ -1573,6 +1583,7 @@
   },
   {
    "id": "v16_jam_20",
+   "unlocks": "b_plakbandhouder",
    "category": "combo",
    "name": "ACH_V16_JAM_20_NAME",
    "desc": "ACH_V16_JAM_20_DESC",

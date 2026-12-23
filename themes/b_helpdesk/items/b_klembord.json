@@ -1,0 +1,32 @@
+{
+  "id": "b_klembord",
+  "theme": "B",
+  "name": "ITEM_B_KLEMBORD_NAME",
+  "flavor": "ITEM_B_KLEMBORD_FLAVOR",
+  "type": "passive",
+  "quality": 2,
+  "pools": [
+    "treasure",
+    "chest",
+    "shop"
+  ],
+  "tags": [
+    "melee",
+    "family:folders",
+    "status:cc"
+  ],
+  "swing": {
+    "status": "cc",
+    "reach": 58,
+    "arc": 80,
+    "damage": 0.9,
+    "knockback": 8,
+    "deflect": 1,
+    "rate": 0.45
+  },
+  "unlock": "achievement:watercooler_sleuth",
+  "visual": {
+    "sprite": "props/icon-klembord.png",
+    "wear": "clipboard"
+  }
+}
