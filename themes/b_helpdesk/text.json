@@ -3040,7 +3040,67 @@
     "ACH_H_W3_WELCOME_VIDEO_FLAVOR": {"nl": "Welkomstvideo, tiende keer. De zwaaiende CEO is al twee CEO's weg.", "en": "Welcome video, tenth time. The waving CEO left two CEOs ago."},
     "ACH_H_W3_FULL_RESPONSIBILITY_NAME": {"nl": "Volle verantwoordelijkheid", "en": "Full Responsibility"},
     "ACH_H_W3_FULL_RESPONSIBILITY_DESC": {"nl": "Ga 3 keer neer bij de CEO.", "en": "Go down to the CEO 3 times."},
-    "ACH_H_W3_FULL_RESPONSIBILITY_FLAVOR": {"nl": "De CEO neemt de volle verantwoordelijkheid. Het persbericht noemt jou.", "en": "The CEO takes full responsibility. The press release names you."}
+    "ACH_H_W3_FULL_RESPONSIBILITY_FLAVOR": {"nl": "De CEO neemt de volle verantwoordelijkheid. Het persbericht noemt jou.", "en": "The CEO takes full responsibility. The press release names you."},
+    "ACH_V16_MELEE_50_NAME": {"nl": "Handwerk", "en": "Hands-On"},
+    "ACH_V16_MELEE_50_DESC": {"nl": "Bevrijd 50 collega's met een slagwapen.", "en": "Free 50 colleagues with a melee weapon."},
+    "ACH_V16_MELEE_50_FLAVOR": {"nl": "Geen ticket, gewoon even langslopen.", "en": "No ticket. Just walked over."},
+    "ACH_V16_MELEE_200_NAME": {"nl": "Persoonlijk Contact", "en": "Face Time"},
+    "ACH_V16_MELEE_200_DESC": {"nl": "Bevrijd 200 collega's met een slagwapen.", "en": "Free 200 colleagues with a melee weapon."},
+    "ACH_V16_MELEE_200_FLAVOR": {"nl": "Het had een call kunnen zijn. Het hoefde niet.", "en": "Could have been a call. Didn't have to be."},
+    "ACH_V16_MELEE_1000_NAME": {"nl": "Hands-on Manager", "en": "Hands-On Manager"},
+    "ACH_V16_MELEE_1000_DESC": {"nl": "Bevrijd 1000 collega's met een slagwapen.", "en": "Free 1,000 colleagues with a melee weapon."},
+    "ACH_V16_MELEE_1000_FLAVOR": {"nl": "Micromanagement, maar dan letterlijk.", "en": "Micromanagement, literally."},
+    "ACH_V16_TOXIC_30_NAME": {"nl": "Ziek Gebouw", "en": "Sick Building"},
+    "ACH_V16_TOXIC_30_DESC": {"nl": "Bevrijd 30 collega's in een Giftige werksfeer.", "en": "Free 30 colleagues while they're in a Toxic Environment."},
+    "ACH_V16_TOXIC_30_FLAVOR": {"nl": "Het ligt aan de airco. Het ligt altijd aan de airco.", "en": "It's the air con. It's always the air con."},
+    "ACH_V16_TOXIC_300_NAME": {"nl": "Cultuurprobleem", "en": "Culture Problem"},
+    "ACH_V16_TOXIC_300_DESC": {"nl": "Bevrijd 300 collega's in een Giftige werksfeer.", "en": "Free 300 colleagues while they're in a Toxic Environment."},
+    "ACH_V16_TOXIC_300_FLAVOR": {"nl": "HR noemt het 'uitdagend'.", "en": "HR calls it 'challenging'."},
+    "ACH_V16_TOXIC_SELF_NAME": {"nl": "Open Kantoortuin", "en": "Open-Plan Office"},
+    "ACH_V16_TOXIC_SELF_DESC": {"nl": "Sta 10 keer in een Giftige werksfeer.", "en": "Catch Toxic Environment 10 times."},
+    "ACH_V16_TOXIC_SELF_FLAVOR": {"nl": "Iemand warmt vis op. Er is altijd iemand.", "en": "Someone's reheating fish. There's always someone."},
+    "ACH_V16_JAM_20_NAME": {"nl": "Lade 1 Leeg", "en": "Tray 1 Empty"},
+    "ACH_V16_JAM_20_DESC": {"nl": "Bevrijd 20 collega's met een Papierstoring.", "en": "Free 20 colleagues with a Paper Jam."},
+    "ACH_V16_JAM_20_FLAVOR": {"nl": "Open klep B. Open klep C. Zucht.", "en": "Open door B. Open door C. Sigh."},
+    "ACH_V16_JAM_100_NAME": {"nl": "Storingsmonteur", "en": "Jam Technician"},
+    "ACH_V16_JAM_100_DESC": {"nl": "Bevrijd 100 collega's met een Papierstoring.", "en": "Free 100 colleagues with a Paper Jam."},
+    "ACH_V16_JAM_100_FLAVOR": {"nl": "Het lampje knippert nog steeds oranje.", "en": "The light is still blinking orange."},
+    "ACH_V16_MEETING_20_NAME": {"nl": "Uitloop", "en": "Overrun"},
+    "ACH_V16_MEETING_20_DESC": {"nl": "Bevrijd 20 collega's die vastzitten in een overleg.", "en": "Free 20 colleagues stuck in a meeting."},
+    "ACH_V16_MEETING_20_FLAVOR": {"nl": "We nemen het mee naar het volgende overleg.", "en": "Let's take that to the next meeting."},
+    "ACH_V16_MONDAY_25_NAME": {"nl": "Maandagmotivatie", "en": "Monday Motivation"},
+    "ACH_V16_MONDAY_25_DESC": {"nl": "Bevrijd 25 collega's met Maandagochtend.", "en": "Free 25 colleagues with Monday Morning."},
+    "ACH_V16_MONDAY_25_FLAVOR": {"nl": "Eerst koffie. Dan de rest van de week.", "en": "Coffee first. Then the rest of the week."},
+    "ACH_V16_MONDAY_SELF_NAME": {"nl": "Maandagmens", "en": "Monday Person"},
+    "ACH_V16_MONDAY_SELF_DESC": {"nl": "Krijg 10 keer Maandagochtend.", "en": "Catch Monday Morning 10 times."},
+    "ACH_V16_MONDAY_SELF_FLAVOR": {"nl": "Niemand is een maandagmens. Jij bent er een geworden.", "en": "Nobody is a Monday person. You became one."},
+    "ACH_V16_OOO_15_NAME": {"nl": "Even Niet Bereikbaar", "en": "Away From Desk"},
+    "ACH_V16_OOO_15_DESC": {"nl": "Bevrijd 15 collega's die Afwezig zijn.", "en": "Free 15 colleagues who are Out of Office."},
+    "ACH_V16_OOO_15_FLAVOR": {"nl": "Ik ben er maandag weer. Welke maandag zeg ik niet.", "en": "Back on Monday. Didn't say which Monday."},
+    "ACH_V16_CAKE_20_NAME": {"nl": "Wie Is Er Jarig?", "en": "Whose Birthday Is It?"},
+    "ACH_V16_CAKE_20_DESC": {"nl": "Bevrijd 20 collega's bij de taart.", "en": "Free 20 colleagues at the cake."},
+    "ACH_V16_CAKE_20_FLAVOR": {"nl": "Niemand weet het. Iedereen pakt een tweede stuk.", "en": "Nobody knows. Everybody takes a second slice."},
+    "ACH_V16_CAKE_100_NAME": {"nl": "Taartcultuur", "en": "Cake Culture"},
+    "ACH_V16_CAKE_100_DESC": {"nl": "Bevrijd 100 collega's bij de taart.", "en": "Free 100 colleagues at the cake."},
+    "ACH_V16_CAKE_100_FLAVOR": {"nl": "Elke vrijdag taart. Niemand weet nog waarom.", "en": "Cake every Friday. Nobody remembers why."},
+    "ACH_V16_CC_25_NAME": {"nl": "Ter Kennisgeving", "en": "For Your Information"},
+    "ACH_V16_CC_25_DESC": {"nl": "Bevrijd 25 collega's in de CC.", "en": "Free 25 colleagues who were CC'd."},
+    "ACH_V16_CC_25_FLAVOR": {"nl": "Niemand las verder dan de onderwerpregel.", "en": "Nobody read past the subject line."},
+    "ACH_V16_CC_200_NAME": {"nl": "BCC Iedereen", "en": "BCC Everyone"},
+    "ACH_V16_CC_200_DESC": {"nl": "Bevrijd 200 collega's in de CC.", "en": "Free 200 colleagues who were CC'd."},
+    "ACH_V16_CC_200_FLAVOR": {"nl": "Dit keer zag niemand het.", "en": "This time nobody saw."},
+    "ACH_V16_WEEKEND_10_NAME": {"nl": "Vrijdagmiddaggevoel", "en": "Friday Feeling"},
+    "ACH_V16_WEEKEND_10_DESC": {"nl": "Krijg 10 keer Weekend.", "en": "Get Weekend 10 times."},
+    "ACH_V16_WEEKEND_10_FLAVOR": {"nl": "Het is dinsdag. Maakt niet uit.", "en": "It's Tuesday. Doesn't matter."},
+    "ACH_V16_WEEKEND_FREED_NAME": {"nl": "Feest Voorbij", "en": "Party's Over"},
+    "ACH_V16_WEEKEND_FREED_DESC": {"nl": "Bevrijd 25 collega's met Weekend.", "en": "Free 25 hyped colleagues (Weekend)."},
+    "ACH_V16_WEEKEND_FREED_FLAVOR": {"nl": "Maandag komt altijd.", "en": "Monday always comes."},
+    "ACH_V16_DEADLINE_FREED_NAME": {"nl": "Te Laat Ingeleverd", "en": "Handed In Late"},
+    "ACH_V16_DEADLINE_FREED_DESC": {"nl": "Bevrijd 10 collega's in Deadlinepaniek.", "en": "Free 10 colleagues in Deadline Panic."},
+    "ACH_V16_DEADLINE_FREED_FLAVOR": {"nl": "De deadline was een suggestie.", "en": "The deadline was a suggestion."},
+    "ACH_V16_DEADLINE_SELF_NAME": {"nl": "Last-Minute Werk", "en": "Last-Minute Work"},
+    "ACH_V16_DEADLINE_SELF_DESC": {"nl": "Krijg 5 keer Deadlinepaniek.", "en": "Panic about a deadline 5 times."},
+    "ACH_V16_DEADLINE_SELF_FLAVOR": {"nl": "Je beste werk doe je om 16:59.", "en": "Your best work happens at 16:59."}
   },
 
   "Items": {
@@ -3404,6 +3464,24 @@
     "STATUS_FEAR": {"nl": "Kernel panic", "en": "Kernel Panic"},
 
     "STATUS_CORRUPT": {"nl": "Gecorrumpeerd", "en": "Corrupted"},
+
+    "STATUS_MONDAY": {"nl": "Maandagochtend", "en": "Monday Morning"},
+
+    "STATUS_WEEKEND": {"nl": "Weekend", "en": "Weekend"},
+
+    "STATUS_TOXIC": {"nl": "Giftige werksfeer", "en": "Toxic Environment"},
+
+    "STATUS_DEADLINE": {"nl": "Deadlinepaniek", "en": "Deadline Panic"},
+
+    "STATUS_MEETING": {"nl": "Vastgezet in een overleg", "en": "Stuck in a Meeting"},
+
+    "STATUS_CC": {"nl": "In de CC", "en": "CC'd"},
+
+    "STATUS_OOO": {"nl": "Afwezig", "en": "Out of Office"},
+
+    "STATUS_CAKE": {"nl": "Taart in de kantine", "en": "Cake in the Canteen"},
+
+    "STATUS_JAM": {"nl": "Papierstoring", "en": "Paper Jam"},
 
     "CHAR_EERSTELIJNS_NAME": {"nl": "Mike", "en": "Mike"},
 

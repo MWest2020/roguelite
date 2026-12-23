@@ -986,6 +986,12 @@ func _build_nodes() -> void:
 	for id in StatusTable.CORE_IDS:
 		status_colors.append(pal.get(sc.get(id, "paper"), Color.WHITE))
 	_fx.status_colors = status_colors
+	# v0.16 status icons (the theme's status/<id>.png), shared by the colleagues' heads and the HUD.
+	var icons: Array = []
+	for id in StatusTable.CORE_IDS:
+		var rel := "status/%s.png" % id
+		icons.append(pack.texture(rel) if ResourceLoader.exists(pack.dir + rel) else null)
+	_fx.status_icons = icons
 	add_child(_fx)
 	var shots: Dictionary = pack.meta.get("enemyShots", {})
 	# A shape the theme does not draw falls back to its first enemy-shot sprite.
@@ -1104,6 +1110,7 @@ func _build_nodes() -> void:
 	_hud = preload("res://game/hud.gd").new()
 	_hud.pal = pal
 	_hud.pack = pack
+	_hud.status_icons = _fx.status_icons
 	_hud.words_often = config.get("barks_often", false)
 	_hud.objects = _objects
 	add_child(_hud)
@@ -2728,6 +2735,7 @@ func _render(stepped := true) -> void:
 		_tentacle.advance(CoreSim.DT)
 	_update_wear()
 	_update_senior_look()
+	_update_mood_look()
 	_player.visible = sim.player_iframes <= 0.0 or int(sim.player_iframes * 20.0) % 2 == 0
 	# v0.15r: a hit lands: the character flinches (squashed, then back) for HIT_TICKS.
 	if stepped:
@@ -2867,6 +2875,25 @@ func _update_senior_look() -> void:
 		col = Color(str(glow[tier - 1]))
 	var pulse := 0.5 + 0.5 * sin(sim.tick * 0.35)
 	_player.self_modulate = Color.WHITE.lerp(col, 0.18 + 0.12 * pulse) * 1.15
+
+
+## v0.16 mood looks (docs/plans/v0.16.md §4.2, Mark's V4: YES): while a status is on the player
+## the whole figure changes a little, drawn by the game: Monday greyer and a pixel lower, Weekend a
+## warm glow, Deadline Panic a jitter; Toxic's olive wisps rise from the fx layer (fx_view).
+func _update_mood_look() -> void:
+	if sim == null:
+		return
+	var mk := sim.statuses.index_of("monday")
+	var wk := sim.statuses.index_of("weekend")
+	var dk := sim.statuses.index_of("deadline")
+	if mk >= 0 and sim.p_status[mk] > 0.0:
+		_player.self_modulate = _player.self_modulate.lerp(Color(0.62, 0.66, 0.74), 0.45)
+		_player.position.y += 1.0
+	if wk >= 0 and sim.p_status[wk] > 0.0:
+		var pulse := 0.5 + 0.5 * sin(sim.tick * 0.25)
+		_player.self_modulate = _player.self_modulate.lerp(Color(1.0, 0.86, 0.45), 0.16 + 0.08 * pulse * sim.p_stacks[wk]) * 1.08
+	if dk >= 0 and sim.p_status[dk] > 0.0 and sim.tick % 8 < 2:
+		_player.position.x += 1.0 if sim.tick % 16 < 8 else -1.0
 
 
 ## Readability check only: N bad tickets in a ring around the player, drifting outward. A local,

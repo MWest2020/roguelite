@@ -1,9 +1,14 @@
 {
-  "_doc": "Status reactions (spec §5.2): when status b lands on an enemy that has status a (or the other way round), the effect runs. Effects the Core knows: area_damage (radius, damageMult x the player's damage, on every enemy in the radius), spread_status (every enemy with status `to` within `radius` units, default 140, gets status `apply` and damageMult x damage, at most once per 0.5 s per enemy; v0.4), bonus_damage (damageMult x damage on this enemy). consume: statuses removed from the enemy afterwards. A reaction never triggers another reaction. Add rows here; no code change needed. See docs/reference/statuses.md.",
+  "_doc": "Status reactions (spec §5.2): when status b lands on an enemy that has status a (or the other way round), the effect runs. Effects the Core knows: area_damage (radius, damageMult x the player's damage, on every enemy in the radius), spread_status (every enemy with status `to` within `radius` units, default 140, gets status `apply` (`stacks` times, default 1) and damageMult x damage, at most once per 0.5 s per enemy; v0.4), bonus_damage (damageMult x damage on this enemy), cancel (v0.16: nothing but the consume: the two statuses take each other away). consume: statuses removed from the enemy afterwards. A reaction never triggers another reaction. Add rows here; no code change needed. See docs/reference/statuses.md.",
   "reactions": [
     {"a": "burn",   "b": "wet",   "effect": "area_damage",   "params": {"radius": 40, "damageMult": 1.5}, "consume": ["burn", "wet"]},
     {"a": "wet",    "b": "shock", "effect": "spread_status", "params": {"to": "wet", "apply": "shock", "damageMult": 0.75, "radius": 140}, "consume": []},
     {"a": "freeze", "b": "shock", "effect": "bonus_damage",  "params": {"damageMult": 2.0}, "consume": ["freeze"]},
-    {"a": "corrupt", "b": "fear", "effect": "bonus_damage",  "params": {"damageMult": 1.0}, "consume": ["fear"]}
+    {"a": "corrupt", "b": "fear", "effect": "bonus_damage",  "params": {"damageMult": 1.0}, "consume": ["fear"]},
+    {"a": "monday", "b": "weekend", "effect": "cancel", "params": {}, "consume": ["monday", "weekend"]},
+    {"a": "toxic",  "b": "wet",   "effect": "spread_status", "params": {"to": "toxic", "apply": "slow", "damageMult": 0.0, "radius": 80}, "consume": ["toxic"]},
+    {"a": "cc",     "b": "shock", "effect": "spread_status", "params": {"to": "cc", "apply": "shock", "damageMult": 0.5, "radius": 160}, "consume": []},
+    {"a": "cake",   "b": "toxic", "effect": "spread_status", "params": {"to": "cake", "apply": "toxic", "stacks": 2, "damageMult": 0.0, "radius": 120}, "consume": []},
+    {"a": "meeting", "b": "jam",  "effect": "bonus_damage",  "params": {"damageMult": 1.5}, "consume": ["jam"]}
   ]
 }

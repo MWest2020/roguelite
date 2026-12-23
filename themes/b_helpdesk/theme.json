@@ -500,7 +500,9 @@
     "void": "#6B3FD8",
     "glitch-cyan": "#00E5FF",
     "glitch-red": "#FF3B5C",
-    "coffee": "#7A4E2D"
+    "coffee": "#7A4E2D",
+    "toxic-olive": "#A8B34A",
+    "weekend-warm": "#E9C46A"
   },
   "statusColors": {
     "slow": "wall",
@@ -510,7 +512,16 @@
     "shock": "fluorescent",
     "charm": "possessed",
     "fear": "paper",
-    "corrupt": "void"
+    "corrupt": "void",
+    "monday": "wall",
+    "weekend": "weekend-warm",
+    "toxic": "toxic-olive",
+    "deadline": "desk",
+    "meeting": "paper",
+    "cc": "glitch-cyan",
+    "ooo": "fluorescent",
+    "cake": "paper",
+    "jam": "paper"
   },
   "screenOs": {
     "_doc": "v0.13 (Mark, 16 Dec 2026: 'All blowable computers now have a smile. Need variation ... Mac-like on marketing, Windows-like on most, Linux-like on server/tech departments'): the face on a breakable computer's screen, by weight per floor band id (default: every band not listed). Our own generic parodies, never a real logo: grin (the AI's face, v0.12), pane (a four-paned window on a blue boot screen), fruit (a pear under a rounded menu strip), penguin (a text console with a round bird). game/object_layer.gd picks one per computer from a hash of floor, room and computer (view only; the seeds and the Core do not change). The suspicious monitor keeps its browser.",

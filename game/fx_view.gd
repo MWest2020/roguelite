@@ -10,6 +10,9 @@ const PUFF_LIFE := 0.5
 var sim: CoreSim
 var pal := {}
 var status_colors: Array[Color] = []
+## v0.16 (docs/plans/v0.16.md §5.4): an icon per status (the theme's status/<id>.png, null when it
+## has none); over a colleague the two that last longest, 8 px, above the head.
+var status_icons: Array = []
 var _parts: Array = []
 var _rings: Array = []
 ## v0.2: dust bursts (the eraser's chalk cloud, a bursting screen): three frames from the theme.
@@ -148,6 +151,19 @@ func ingest() -> void:
 			"chain":
 				# The zap line lifts only its end to a body's middle (a guard's zap): lift both.
 				_zaps.append([k[1] + Vector2(0, -24), k[2], 0.16])
+			"cc":
+				# v0.16 CC'd: the hit jumps once to the nearest other colleague in the CC.
+				_zaps.append([k[1] + Vector2(0, -24), k[2], 0.14])
+	# v0.16 Toxic on the player: olive wisps rise from the figure.
+	var tk := sim.statuses.index_of("toxic")
+	if tk >= 0 and sim.p_status[tk] > 0.0 and sim.tick % 5 == 0 and tk < status_colors.size():
+		_parts.append([sim.player_pos + Vector2(rng.randf_range(-8, 8), -10), Vector2(rng.randf_range(-8, 8), -45), 0.6,
+			status_colors[tk], 1])
+	# v0.16 Paper Jam: an attack that failed ends in a puff of paper.
+	for j in sim.ev_jams:
+		for n in 9:
+			var a := rng.randf() * TAU
+			_parts.append([j + Vector2(0, -18), Vector2(cos(a) * 45.0, sin(a) * 30.0 - 25.0), 0.4, [pal["paper"], pal["desk"]][n % 2], 2])
 	if sim.ev_beam:
 		_flash = maxf(_flash, 0.06)
 		shake = maxf(shake, 0.2)
@@ -356,6 +372,7 @@ func _draw() -> void:
 		draw_arc(GameView.to_screen(rl[0]), rl[1] * GameView.SCALE * (0.3 + 0.7 * t), 0.0, TAU, 40, c, 2.0)
 	if sim == null:
 		return
+	_zones_draw()
 	_shields_and_haste()
 	if hints:
 		_telegraphs()
@@ -366,13 +383,62 @@ func _draw() -> void:
 	for e in en.count:
 		if en.alive[e] == 0:
 			continue
+		# v0.16: the two statuses that last longest (an intensity status by its stacks first) as
+		# icons; a status without an icon keeps its pip.
+		var best := [-1, -1]
+		var best_t := [0.0, 0.0]
 		var x := 0
 		for k in sim.statuses.count():
-			if en.has_status(e, k) and k < status_colors.size():
-				var at: Vector2 = GameView.to_screen(en.pos[e]) + Vector2(-4 + x * 4, -42)
-				draw_rect(Rect2(at - Vector2(1, 1), Vector2(4, 4)), pal["ink"])
-				draw_rect(Rect2(at, Vector2(2, 2)), status_colors[k])
-				x += 1
+			if not en.has_status(e, k) or k >= status_colors.size():
+				continue
+			if k < status_icons.size() and status_icons[k] != null:
+				var t: float = en.status[k * EnemyPool.MAX + e] + 10.0 * en.stacks[k * EnemyPool.MAX + e]
+				if t > best_t[0]:
+					best[1] = best[0]
+					best_t[1] = best_t[0]
+					best[0] = k
+					best_t[0] = t
+				elif t > best_t[1]:
+					best[1] = k
+					best_t[1] = t
+				continue
+			var at: Vector2 = GameView.to_screen(en.pos[e]) + Vector2(-4 + x * 4, -42)
+			draw_rect(Rect2(at - Vector2(1, 1), Vector2(4, 4)), pal["ink"])
+			draw_rect(Rect2(at, Vector2(2, 2)), status_colors[k])
+			x += 1
+		var shown := 0 if best[0] < 0 else (1 if best[1] < 0 else 2)
+		for j in shown:
+			var tex: Texture2D = status_icons[best[j]]
+			var top: Vector2 = GameView.to_screen(en.pos[e]) + Vector2(-4.0 * shown + j * 9, -52)
+			draw_texture(tex, top.floor())
+
+
+## v0.16 zones (docs/plans/v0.16.md §5.4): a patch in its status colour with an ink edge and slow
+## fumes rising from it; Toxic olive-yellow (never the enemy magenta or the player's orange and
+## white); a lure (the cake) shows its icon in the middle. An enemy's zone gets a dashed edge.
+func _zones_draw() -> void:
+	for z in sim.zones:
+		var k := int(z[5])
+		var col: Color = status_colors[k] if k < status_colors.size() else Color(0.7, 0.7, 0.3)
+		var c: Vector2 = GameView.to_screen(z[0])
+		var r := float(z[1]) * GameView.SCALE
+		var fade := clampf(float(z[2]) / 0.6, 0.0, 1.0)
+		draw_circle(c, r, Color(col, 0.16 * fade))
+		var edge := Color(col, 0.55 * fade)
+		if int(z[8]) == 1:
+			for j in 16:
+				var a0 := TAU * j / 16.0
+				draw_arc(c, r, a0, a0 + TAU / 32.0, 3, edge, 1.0)
+		else:
+			draw_arc(c, r, 0.0, TAU, 32, edge, 1.0)
+		# Fumes: small puffs rising from fixed spots (the tick and the spot, no random draw).
+		for j in 6:
+			var a := TAU * j / 6.0 + float(j) * 0.7
+			var rise := fmod(float(sim.tick + j * 17) * 0.4, 12.0)
+			var at := c + Vector2(cos(a), sin(a) * 0.6) * r * 0.6 + Vector2(0, -rise)
+			draw_rect(Rect2(at.floor(), Vector2(2, 2)), Color(col.lightened(0.2), 0.6 * fade * (1.0 - rise / 12.0)))
+		if int(z[7]) != 0 and k < status_icons.size() and status_icons[k] != null:
+			draw_texture(status_icons[k], (c - Vector2(4, 4)).floor())
 
 
 ## v0.10 (Mark, 14 Dec 2026: "visueal ques to avoid"): what a boss is about to do, drawn while it
