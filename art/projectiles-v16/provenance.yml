@@ -1,0 +1,9 @@
+# Provenance (AGENTS.md: every asset records its provenance).
+drawn_by: "hand-written maps rendered by code, Claude (Fable), 2026-12-23 (art/projectiles-v16/build.py)"
+model: none
+reference_images: none
+concept: "docs/plans/v0.16.md section 3 (Mark approved the plan on 23 Dec 2026): what the new ranged and thrown items fire, by the rules of docs/reference/item-visuals.md (12-24 px, the light player-shot rim, never the enemy magenta, never the player orange). Our own drawings; no other game's sprites."
+outputs:
+  - "themes/b_helpdesk/projectiles/{paper-plane,label-strip,gossip,monday-mail,invite,page,receipt,stressball,coffee-pod,sticky-note,lunchbox,cake,tape-roll}.png (13 skins; the webcam uses the existing beam.png)"
+  - "docs/images/v0.16/projectiles-v16.png"
+approved_by: "nobody yet"
