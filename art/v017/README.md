@@ -419,3 +419,43 @@ Method (code only, no image model, no outside reference; concepts only):
   -> `docs/images/v0.17/colleagues-r5.png`.
 Not done: the legs under the Klant's coat and HR's skirt show little of the walk; arms are still
 straight bars at full stretch; the head has no turned or tipped drawing, it only moves on the neck.
+
+### Round 9: readable hits, a recoil, feet, a turn row (`build.py`, `heads.py`, `contact_r5.py`, 24 Dec 2026)
+
+Why: two reviewers on the round-8 build (art about 7.2, animation readability 6.9-7.5, movement
+believability about 6.5) with seven sheet-level asks. Method as before: code only (Claude, model
+claude-fable-5-2), no image model, no outside reference, concepts only; still no shear anywhere
+(`render` and `printer_frame` refuse lean, tilt, sway, rock, tip).
+
+- **Hit (row 4)**: frame 1 is a silhouette of its own: hips knocked back, chest out, the head three
+  pixels back past the hips on its neck, both arms flung up and out, the front foot off the floor,
+  the carried thing in the flung hand (`hit1` per type). The printer: up on its back caster (`rear`:
+  the box keeps upright sides, its floor line is drawn climbing to the front in level steps and
+  the casters hang under it), the lid jolted open, a paper scrap flying.
+- **Printer strike (rows 3 and 8, frame 1)**: a recoil (two pixels further back than the held tell,
+  reared, tray snapped in, lid shut, a puff of paper dust and scraps at the slot); the toner burst
+  blows the box flat, wide and off the floor. The feed wind-up rolls back 1, 2, 3 px (was 2, 4, 6)
+  so the recoil fits the cell.
+- **Walks**: the Klant's coat ends at mid-thigh (skirt 6 -> 3) over darker trousers, so his shoes
+  alternate in sight; HR's hem is 2 px shorter and her steps longer (`stride_k` 0.6 -> 0.85, lift 4).
+- **Continuity**: the slam's strike frame stays tall (knees giving, arms half way down, the thing
+  at the chest, a smear from overhead); the squash, the impact lines and the thing on the floor
+  are the follow-through (Scrum Master, HR). The Manager's charge (attack_b 1-2) is a bow: a
+  round back whose high point lies behind the shoulders, the head dropped ahead of the hips,
+  the arms coming down.
+- **Idle**: the Klant's watch arm comes up and out in front of his face and he taps it; the
+  Projectmanager raises her clipboard beside her face to read.
+- **Clusters**: an inner seam is one dark tone of the part beside it, the same along its run (it
+  was a blend, a new colour per pixel); `tidy` gives a lone pixel of shading (rim light, form
+  shade, seam) the colour of its neighbours, placed accents stay; a stage-0 idle frame went from
+  about 100-160 lone pixels to 50-70 and from 80-110 colours to 40-50. Redrawn by hand: the Manager's lower face, HR's
+  curls (lobes with a light and a shade cluster each), the Klant's crown (no spots) and coat
+  (lapels, a two-pixel belt, one front edge; no button line).
+- **Turn (row 11, 1 frame, frame 0)**: new. Seven front heads drawn as maps (`*_T` in `heads.py`,
+  keys `<name>_turn`), a front shoe, the shirt front centred, the printer's front face
+  (`printer_art(front=True)`). All stages. Every sheet is now 12 rows high.
+- `anchors.json` regenerated; merged into `themes/b_helpdesk/enemies.json` `anim.aim` (only the
+  printer's changed). `contact_r5.py`: before = febbbfb, eleven poses (with the fidget and the turn).
+Not done: the game does not use row 11 yet (`game/enemy_anim.gd` ROWS has no `turn`); the turn is
+one symmetric front pose, not a pair of three-quarter drawings; arms are still straight bars at
+full stretch; the head never tips; HR's and the Manager's hit keep a prop near the cell's edge.

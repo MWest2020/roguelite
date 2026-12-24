@@ -69,9 +69,11 @@ look. RGBA, transparent background.
 | 8 | `attack_b` | 3 | move B, as row 3 | |
 | 9 | `windup_c` | 3 | move C's tell | |
 | 10 | `attack_c` | 3 | move C (Klant's rant, the Manager's memo ring, HR's slam) | |
+| 11 | `turn` | 1 | round 9: frame 0 only: the body square to us, three-quarter between facing right and facing left (a drawn front head, both shoes toe-on, the thing still carried; the printer its front face). For the 3-4 ticks in which the facing flips. No contour. Corruption stages too | "it turns round", not a mirror flip |
 
-So a colleague's sheet is 264 x 576 (6 x 44 by 9 x 64), the Klant's included; the Stagiair has no
-move B: rows 7-8 stay empty (264 x 448 is fine too); HR's is 336 x 880.
+Since round 9 every sheet has twelve rows (row 11 is `turn`): a colleague's is 264 x 768 (6 x 44 by
+12 x 64), a boss's 336 x 960; rows a type has no move for stay empty (the Stagiair's 7-10, rows
+9-10 of the types without a move C).
 
 - **Possessed eyes** (rows 0-4, 6-10 and death frames 1-3): the teal of the old strips, a pixel
   colour with g > 0.59, b > 0.51, r < 0.59 and g - r > 0.23 (the game lights those pixels with a

@@ -116,7 +116,42 @@ def rim(a, cols):
         m = solid & (a[..., :3] == b).all(-1)
         out[m & (right | down)] = (*tone(b, -1), 255)
         out[m & (left | up) & ~(right & down)] = (*tone(b, 1), 255)
+        SHADES.update((tone(b, -1), tone(b, 1)))
     return out
+
+
+SHADES = set()                  # the shading colours of the frame being drawn (rim light, form shade, seams)
+
+
+def tidy(out, keep):
+    """Clean clusters: a single pixel of shading (a rim light, a form shade or a seam with no
+    pixel of its own colour next to it, diagonals count) is noise, not form: it takes the colour
+    most of its neighbours have. Placed accents (a buckle, a button, a glint) are not shading and
+    stay. `keep`: pixels left alone (the head has its own drawn clusters)."""
+    H, W = out.shape[:2]
+    for _ in range(2):
+        solid = out[..., 3] > 0
+        changed = False
+        for y, x in zip(*np.nonzero(solid & ~keep)):
+            c = tuple(int(v) for v in out[y, x, :3])
+            if c not in SHADES:
+                continue
+            near, alone = {}, True
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    yy, xx = y + dy, x + dx
+                    if (dy or dx) and 0 <= yy < H and 0 <= xx < W and solid[yy, xx]:
+                        n = tuple(int(v) for v in out[yy, xx, :3])
+                        if n == c:
+                            alone = False
+                        elif n != INK and not (dy and dx) and not keep[yy, xx]:
+                            near[n] = near.get(n, 0) + 1
+            if alone and near:
+                best = max(near.items(), key=lambda kv: (kv[1], -sum(abs(a_ - b_) for a_, b_ in zip(kv[0], c))))[0]
+                out[y, x, :3] = best
+                changed = True
+        if not changed:
+            break
 
 
 def lum(a):
@@ -998,7 +1033,12 @@ def draw_leg(ch, hip, foot_x, lift_, shoe, shade, cx, toes=0):
     sc = ch.shoe_sh if shade else ch.shoe
     lo = (w - 1) // 2
     M = Cell.M
-    if shoe == "down":
+    if shoe == "front":                         # seen from the front: a blunt toe as wide as the leg and a bit more
+        x0, x1 = ax - lo - 1, ax - lo + w
+        rect(a, x0, ay, x1, ay + sh - 1, sc)
+        rect(a, x0, ay + sh - 1, x1, ay + sh - 1, ch.sole)
+        rect(a, x0 + 1, ay, x0 + 2, ay, ch.shoe_hi)
+    elif shoe == "down":
         bot = min(ay + sh + 1, G)
         rect(a, ax - lo, ay, ax - lo + 2, bot, sc)
         px(a, ax - lo, bot, ch.sole)
@@ -1054,6 +1094,7 @@ def torso_shape(ch, cx, y0, y1, puff):
     t = blank()
     ws, wh, ww = ch.ws, ch.wh, getattr(ch, "ww", None)
     deep = tone(ch.top_sh, -0.8)
+    SHADES.update((ch.top_sh, ch.top_hi, deep))
     for y in range(y0, y1 + 1):
         f = (y - y0) / max(y1 - y0, 1)
         if ww is None:
@@ -1121,6 +1162,7 @@ def sel_out(out, keep):
     ink = solid & (out[..., :3] == INK).all(-1) & ~keep
     inner = ink & ~grow(~solid, True)
     H, W = inner.shape
+    seam = np.zeros_like(inner)
     for _ in range(3):
         ys, xs = np.nonzero(inner)
         if not len(ys):
@@ -1130,16 +1172,31 @@ def sel_out(out, keep):
             cols = []
             for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
                 yy, xx = y + dy, x + dx
-                if 0 <= yy < H and 0 <= xx < W and solid[yy, xx] and not ink[yy, xx]:
-                    cols.append(out[yy, xx, :3].astype(float))
-            if cols:
-                new[(y, x)] = np.clip(np.mean(cols, axis=0) * 0.6, 0, 255)
+                if 0 <= yy < H and 0 <= xx < W and solid[yy, xx] and not ink[yy, xx] and not seam[yy, xx]:
+                    cols.append(tuple(int(v) for v in out[yy, xx, :3]))
+            if cols:                                    # the darkest thing next to it, a step darker: one tone, not a blend
+                d = min(cols, key=lambda c: c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114)
+                new[(y, x)] = tuple(int(v * 0.62) for v in d)
         for (y, x), c in new.items():
             out[y, x, :3] = c
             inner[y, x] = False
             ink[y, x] = False
+            seam[y, x] = True
         if not new:
             break
+    for comp in components(seam):                       # along one run of seam: its commonest tones only
+        count = {}
+        for y, x in comp:
+            c = tuple(int(v) for v in out[y, x, :3])
+            count[c] = count.get(c, 0) + 1
+        main = sorted(count, key=lambda c: -count[c])
+        for y, x in comp:
+            c = tuple(int(v) for v in out[y, x, :3])
+            for m in main:
+                if sum(abs(a_ - b_) for a_, b_ in zip(m, c)) <= 70:
+                    out[y, x, :3] = m
+                    SHADES.add(m)
+                    break
 
 
 def contour(out, core, kind):
@@ -1168,6 +1225,8 @@ def render(ch, stage=0, **p):
     skin = SKINS[st]
     bad = {"lean", "tilt", "sway", "rock", "tip"} & set(p)
     assert not bad, f"{ch.name} {p.get('_tag', '?')}: {bad} is gone; pose the body (hipx, bob, drop, shift, hunch, head)"
+    SHADES.clear()
+    turn = g("turn", False)                             # square to us: the front head, the shirt front in the middle
     cx0 = CW // 2 + g("dx", 0)                          # the floor under the figure: the feet are placed from here
     cx = cx0 + sc(g("hipx", 0))                         # the hips travel over the planted feet
     bob, drop, puff = sc(g("bob", 0)), sc(g("drop", 0)), g("puff", 0) + ch.belly
@@ -1201,14 +1260,15 @@ def render(ch, stage=0, **p):
 
     ws, wh = ch.ws, ch.wh
     t = torso_shape(ch, tx, y0, y1, puff)
-    ch.detail(t, tx, y0, y1, hip_y, p, ch)
+    ch.detail(t, tx - (2 if turn else 0), y0, y1, hip_y, p, ch)
     top_at = lambda x: 0                                # how far the torso's top line lies under the neck at column x
     if hunch:
         # A stooped torso is its own shape, not a copy pushed over: the sides stay upright and
         # the hem level, the top line runs from the high point of the rounded back down to the
         # front shoulder in a curve (and the other way round for a chest thrown out).
         sgn = 1 if hunch > 0 else -1
-        xs_, span = tx - sgn * 3, ws + 3 + (puff + 1) // 2
+        back = 3 if abs(hunch) < 6 else ws * 2 // 3     # a deep bow: the high point of the back lies further back
+        xs_, span = tx - sgn * back, ws + back + (puff + 1) // 2
         top_at = lambda x: int(round(abs(hunch) * min(max(sgn * (x - xs_) / span, 0.0), 1.0) ** 1.4))
         M_ = Cell.M
         for x in range(tx - 40, tx + 40):
@@ -1236,12 +1296,12 @@ def render(ch, stage=0, **p):
             layers.append((45, sm))                     # over the torso, behind the head: the face stays clear
             fx_ids.add(id(sm))
 
-    hd = head_of(ch.name, st)
+    hd = head_of(ch.name + ("_turn" if turn else ""), st)
     hx_, hy_ = g("head", (0, 0))
     hx_, hy_ = sc(hx_), sc(hy_)
     img = hd.variant(g("eyes", "glow"), g("mouth", None))
     ox = oy = 0
-    if ch.name == "stagiair" and g("cap", True):
+    if ch.name == "stagiair" and g("cap", True) and not turn:
         img, ox, oy = with_cap(img, hd.off, g("cap_lift", 0))
     H_ = blank()                                        # the head: whole, its pixels intact, carried by the neck
     ax, ay = hd.anchor
@@ -1298,6 +1358,7 @@ def render(ch, stage=0, **p):
             core |= m
     LAST["hands"] = {k: (int(round(v[0])), int(round(v[1]))) for k, v in hands.items()}
     sel_out(out, from_head)
+    tidy(out, from_head)
     if vol is not None:                                 # the head's own ink where it lies on the big hair: a seam, not a ring
         solid = out[..., 3] > 0
         hm_ = H_[..., 3] > 0
@@ -1317,27 +1378,22 @@ def render(ch, stage=0, **p):
 
 # ------------------------------------------------------------------ the seven human types
 def klant_detail(t, cx, y0, y1, hip, p, ch):
-    """A trench coat: a lit collar, a shirt and a thin tie, a belt with a buckle, and below the belt
-    two long fold shadows (bands, not speckle)."""
+    """A short trench coat in three placed tones: a shirt and a tie in the open collar with two
+    lit lapels, a belt (a two-pixel band of shade with a buckle) and, below it, the front edge of
+    the coat as one band of shade. No button line, no loose pixels."""
     sh, hi = ch.top_sh, ch.top_hi
     for i in range(6):                                       # shirt and tie in the open collar
         hw = max(0, 2 - i // 2)
         rect(t, cx + 2 - hw, y0 + i, cx + 2 + hw, y0 + i, (236, 240, 232))
         px(t, cx + 2, y0 + i, (176, 48, 60))
-        px(t, cx + 1 - hw, y0 + i, hi, True); px(t, cx + 3 + hw, y0 + i, hi, True)      # the lapels
-        px(t, cx - hw, y0 + i, hi, True)
-    by = min(hip - 1, y1 - 3)
+        for k in (1, 2):                                     # the lapels: two pixels of light each side
+            px(t, cx + 2 - hw - k, y0 + i, hi, True); px(t, cx + 2 + hw + k, y0 + i, hi, True)
+    by = min(y0 + 9, y1 - 4)
     for x in range(cx - 24, cx + 24):                        # the belt
-        px(t, x, by, sh, True)
-    rect(t, cx + 1, by, cx + 3, by, (255, 220, 120))
-    for y in range(y0 + 7, by):                              # the button line
-        px(t, cx + 2, y, sh, True)
-    for y in range(by + 1, y1 + 1):                          # the skirt of the coat: two folds
-        rect(t, cx - 4, y, cx - 3, y, sh)
-        px(t, cx - 5, y, hi, True)
-        px(t, cx + 3, y, sh, True)
-    for x in range(cx - 24, cx + 24):
-        px(t, x, y1, sh, True)
+        px(t, x, by, sh, True); px(t, x, by + 1, sh, True)
+    rect(t, cx + 1, by, cx + 3, by + 1, (255, 220, 120))
+    for y in range(by + 2, y1 + 1):                          # the coat's front edge below the belt
+        rect(t, cx + 2, y, cx + 3, y, sh)
     for i in range(min(p.get("tails", 0), 3)):               # the coat lifting behind him in a dash
         x = cx - ch.wh - 1 - i
         rect(t, x, y1 - 4 + i, x, y1 - 1 - i // 2, sh if i == 2 else ch.top)
@@ -1507,9 +1563,9 @@ w = dict
 SHOES_W = dict(shoe=(240, 244, 248), shoe_sh=(184, 192, 208), shoe_hi=(255, 255, 255), sole=(120, 130, 156))
 # Chunky chibis, each with a body of its own: the Klant wide and heavy, the Stagiair thin and small,
 # the Projectmanager tall and upright, the Scrum Master stocky, the Recruiter lanky.
-K = Char(name="klant", neck=37, hip=50, skirt=6, ws=9, ww=12, wh=11, belly=1, leg=9, leg_w=5, arm=10, arm_w=4,
+K = Char(name="klant", neck=37, hip=50, skirt=3, ws=9, ww=12, wh=11, belly=1, leg=9, leg_w=5, arm=10, arm_w=4,
          top=(222, 180, 106), top_sh=(168, 124, 68), top_hi=(248, 216, 150), sleeve=(222, 180, 106),
-         pants=(132, 106, 78), pants_sh=(98, 78, 58), shoe=(160, 82, 44), shoe_sh=(120, 60, 36),
+         pants=(108, 90, 96), pants_sh=(78, 64, 74), shoe=(160, 82, 44), shoe_sh=(120, 60, 36),
          shoe_hi=(214, 126, 74), sole=(70, 40, 30), shoe_h=3, shoe_len=7, detail=klant_detail,
          arms=w(a=w(h=(-3, 7), el="back"), b=w(h=(8, 9))))
 S = Char(name="stagiair", neck=41, hip=52, skirt=1, ws=6, wh=6, leg=8, leg_w=3, arm=8,
@@ -1537,8 +1593,8 @@ MG = Char(name="manager", s=1.3, arm_w=6, neck=35, hip=58, skirt=3, ws=18, wh=17
           pants=(110, 114, 142), pants_sh=(80, 84, 110), shoe=(108, 72, 64), shoe_sh=(74, 50, 50),
           shoe_hi=(178, 138, 126), sole=(40, 30, 38), shoe_h=4, shoe_len=10, detail=manager_detail,
           cuff=(240, 242, 248), arms=w(a=w(h=(-10, 9), el="back"), b=w(h=(10, 5), el="fwd")))
-HR = Char(name="hr", s=1.3, arm_w=5, hair=0, neck=37, hip=55, skirt=12, ws=13, ww=11, wh=13, leg=10, leg_w=5, arm=14,
-          leg_top=10, stride_k=0.6,
+HR = Char(name="hr", s=1.3, arm_w=5, hair=0, neck=37, hip=55, skirt=10, ws=13, ww=11, wh=13, leg=10, leg_w=5, arm=14,
+          leg_top=8, stride_k=0.85,
           top=(176, 84, 136), top_sh=(124, 54, 98), top_hi=(226, 146, 188), sleeve=(176, 84, 136),
           pants=(226, 170, 134), pants_sh=(186, 130, 104), shoe=(110, 74, 126), shoe_sh=(76, 50, 90),
           shoe_hi=(176, 136, 188), sole=(40, 28, 48), shoe_h=3, shoe_len=8, detail=hr_detail,
@@ -1658,10 +1714,13 @@ SLAM = [
     w(eyes="angry", tell="body", toes=3, hipx=-1, head=(-1, 0), mouth="open", legs=w(a=(-4, 0), b=(3, 0)),
       arms=w(a=w(h=(2, -18), el="back", z=55), b=w(h=(10, -17), el="fwd", z=54)),
       things=[DUST((-9, -2, 2), (-11, -4, 1), (9, -2, 2), (12, -4, 1))]),
-    w(hipx=-2, bob=4, drop=3, hunch=4, head=(3, 4), mouth="yell", eyes="angry", legs=w(a=(-8, 0), b=(8, 0)),
-      arms=w(a=w(h=(6, 12), z=72), b=w(h=(10, 11), z=71, smear=(8, -8)))),
+    # the strike: still tall, the heels back on the floor and the knees giving, the arms half way
+    # down with the thing at the chest (the smear says where they came from)
+    w(bob=2, hunch=1, head=(1, 1), mouth="yell", eyes="angry", legs=w(a=(-7, 0), b=(7, 0)),
+      arms=w(a=w(h=(4, 3), el="back", z=72), b=w(h=(11, 2), el="fwd", z=71, smear=(9, -15)))),
+    # the follow-through: the squash, folded over the knees, the thing on the floor
     w(hipx=-2, bob=5, drop=4, hunch=5, head=(3, 6), mouth="open", eyes="shut", legs=w(a=(-8, 0), b=(8, 0)),
-      arms=w(a=w(h=(4, 12), hand="open", z=50), b=w(h=(10, 11), hand="open", z=50)), things=[DIZZY()]),
+      arms=w(a=w(h=(4, 12), hand="open", z=50), b=w(h=(10, 11), hand="open", z=50))),
     w(hipx=-3, bob=2, head=(-2, 0), mouth="open", eyes="shut", legs=w(a=(-7, 0), b=(5, 4, "up")),
       arms=w(a=w(h=(-13, -3), el="up", hand="open_l", z=10), b=w(h=(12, 2), el="fwd", hand="open")),
       things=[DIZZY(-2, -3), SWEAT(9, 2)]),
@@ -1692,8 +1751,12 @@ RALLY = [
 # a hit: a real recoil away from the player (to the left): the hips knocked back over buckling
 # knees, the head thrown back on the neck, the chest caved, the arms flung out; then half way back
 HIT = [
-    w(hipx=-3, bob=4, drop=1, puff=5, head=(-3, 0), eyes="shut", mouth="open", legs=w(a=(-9, 0), b=(7, 2, "up")),
-      arms=w(a=w(h=(-5, 6), el="back", z=72), b=w(h=(6, 5), el="fwd", z=72))),
+    # knocked back: the hips behind the planted back foot's knee, the chest out and the head
+    # thrown three pixels back past the hips on its neck, both arms flung up and out, the front
+    # foot kicked off the floor. A silhouette of its own, no flash needed.
+    w(hipx=-3, bob=2, hunch=-2, head=(-3, -1), eyes="shut", mouth="open", legs=w(a=(-8, 0), b=(7, 4, "up")),
+      arms=w(a=w(h=(-13, -6), el="up", hand="open_l", z=10), b=w(h=(12, -8), el="up", hand="open", z=72)),
+      things=[T("lines", "s", 13, 2, 5, pts=((0, 0, 4, False), (2, 5, 5, False), (0, 10, 3, False)))]),
     w(hipx=-2, bob=2, head=(-1, 0), eyes="shut", legs=w(a=(-6, 0), b=(5, 0)),
       arms=w(a=w(h=(-9, 5), el="back", hand="open_l"), b=w(h=(9, 4), el="fwd", hand="open"))),
 ]
@@ -1723,6 +1786,17 @@ FREED = [
       arms=w(a=w(h=(-9, -7), el="back"), b=w(h=(6, 10)))),
     w(eyes="plain", legs=w(a=(4, 0), b=(-5, 0)), arms=w(a=w(h=(-9, -5), el="back"), b=w(h=(5, 10)))),
 ]
+
+
+def turned(ch, arms=None, things=(), **kw):
+    """The `turn` row's one frame: the body square to us between facing right and facing left (the
+    front head, both shoes toe-on, the shoulders level, the arms a little out as it swings round)."""
+    hw = max(2, ch.leg_w // 2)
+    fo = (hw + 1) / ch.s / getattr(ch, "stride_k", 1.0)
+    base = w(turn=True, bob=1, legs=w(a=(-fo, 0, "front"), b=(fo, 0, "front")),
+             arms=w(a=w(h=(-(ch.ws + 2) / ch.s - 1, 9), el="back", z=70), b=w(h=((ch.ws + 2) / ch.s + 1, 9), el="fwd", z=69)),
+             things=list(things))
+    return [mrg(base, arms=arms or {}, **kw)]
 
 
 def build(seq, *mods):
@@ -1770,7 +1844,7 @@ def common(c):
     thing they carry (hold, fly, dangle) and the type's own touch per frame."""
     g = lambda *ks: mm(*[c.get(k) for k in ks])
     return dict(
-        hit=build(HIT, g("hold", "hit"), g("hold", "hit2")),
+        hit=build(HIT, mm(c.get("hit1", c.get("hold")), c.get("hit")), g("hold", "hit2")),
         surprised=build(SURPRISED, g("fly", "sur1"), g("hold", "sur2"), g("dangle", "dazed"), g("hold", "rage"),
                         g("hold", "rage", "roar")),
         jolt=mrg(JOLT, **g("fly")),
@@ -1779,14 +1853,15 @@ def common(c):
 
 
 def klant_rows():
-    watch = lambda z=72: T("watch", "a", -2, 1, z)
-    idle = [
+    watch = lambda z=74: T("watch", "b", -2, 2, z)
+    idle = [                      # arms down; the watch arm swings up and out in front of his face; he taps it; a huff
         w(arms=w(a=w(h=(-2, 6), el="back"))),
-        w(bob=1, head=(1, 1), arms=w(a=w(h=(1, 2), el="down")), things=[watch()]),
-        w(bob=2, head=(1, 2), arms=w(a=w(h=(1, 2), el="down"), b=w(h=(5, 2), hand="point_l", z=73)), things=[watch(66)]),
-        w(bob=1, head=(0, -1), mouth="open", legs=w(b=(4, 0, "up")),
-          arms=w(a=w(h=(1, 2), el="down"), b=w(h=(6, -1), hand="point_l", z=73)),
-          things=[watch(), T("stars", "a", -1, -3, 80, pts=((0, 0),), col=(255, 244, 170))]),
+        w(bob=1, head=(1, 1), arms=w(a=w(h=(-1, 6), el="back"), b=w(h=(13, 3), el="down", z=73)), things=[watch()]),
+        w(bob=1, head=(2, 2), arms=w(a=w(h=(8, 0), el="down", hand="point", z=75), b=w(h=(15, -5), el="down", z=73)),
+          things=[watch()]),
+        w(head=(1, 0), mouth="open", legs=w(b=(4, 0, "up")),
+          arms=w(a=w(h=(7, 2), el="down", hand="point", z=75), b=w(h=(15, -5), el="down", z=73)),
+          things=[watch(), T("stars", "b", -1, -5, 80, pts=((0, 0),), col=(255, 244, 170))]),
     ]
     # a heavy, impatient stomp: the head pushed forward on a round back, the fists swinging wide,
     # a deep dip and dust on every landing
@@ -1829,10 +1904,12 @@ def klant_rows():
         ],
     )
     rows.update(common(dict(
+        hit1=w(tails=3),
         sur1=w(tails=3, arms=w(a=w(h=(2, 3), el="back", z=73, hand="open"))),      # a hand at his chest: well, I never
         sur2=w(arms=w(b=w(h=(8, -2), el="fwd", hand="point_up", z=72))),
         rage=w(tails=2), roar=w(arms=w(b=w(h=(11, -10), el="fwd", z=72))),
     )))
+    rows["turn"] = turned(K, arms=w(a=w(h=(-11, 10)), b=w(h=(11, 10))))
     rows["tells"] = dict(windup="body", windup_b="shot", windup_c="shot")
     rows["aim"] = dict(B=("a", "card"), C=("b", "cards3"))
     return rows
@@ -1881,7 +1958,8 @@ def stagiair_rows():
     rows = dict(idle=idle, walk=walk, windup=windup, attack=attack)
     rows.update(common(dict(
         hold=w(add=[T("tray", "s", 8, 7, 76, cups=2, jig=1)]),
-        hit=w(cap_lift=2, add=[blob(13, -2)]),
+        hit1=w(cap_lift=4, add=[T("tray", "b", 1, -4, 76, cups=1, pitch=3), T("cup", "s", 3, -22, 76, lying=1), blob(8, -17)]),
+        hit=w(add=[blob(15, -1)]),
         fly=w(cap_lift=6, add=[T("tray", "s", 12, -6, 76, cups=1, pitch=3), T("cup", "s", 14, -17, 76, lying=1),
                                blob(18, -4), blob(5, -15)]),
         sur1=w(hop=3),
@@ -1890,6 +1968,7 @@ def stagiair_rows():
         dazed=w(cap_lift=1),
         rage=w(add=[T("puffs", "h", 0, 0, 82, pts=((-4, -5, 2), (-2, -8, 2), (4, -6, 2), (6, -9, 1)))]),
     )))
+    rows["turn"] = turned(S, arms=w(a=w(h=(-5, 7), el="down"), b=w(h=(5, 7), el="down", z=70)), things=[T("tray", "s", -1, 7, 76)])
     rows["tells"] = dict(windup="body")
     rows["aim"] = {}
     return rows
@@ -1900,8 +1979,10 @@ def pm_rows():
     idle = [
         w(things=[CLIP()]),
         w(bob=1, head=(1, 1), things=[CLIP()]),
-        w(bob=2, head=(1, 2), things=[CLIP()], arms=w(a=w(h=(2, 2), el="back", hand="point", z=76))),
-        w(bob=1, head=(0, 0), eyes="shut", things=[CLIP(y=1)], arms=w(a=w(h=(0, 4), el="back", hand="point", z=76)), legs=w(b=(4, 0, "up"))),
+        w(bob=1, head=(1, 1), things=[CLIP(x=1, y=-5, z=74)],          # raised to read: the board up beside her face
+          arms=w(a=w(h=(4, -2), el="down", hand="point", z=76), b=w(h=(10, -6), el="down", z=71))),
+        w(bob=1, head=(0, 0), eyes="shut", things=[CLIP(x=1, y=-2)], arms=w(a=w(h=(0, 4), el="back", hand="point", z=76), b=w(h=(8, 1), el="down", z=71)),
+          legs=w(b=(4, 0, "up"))),
     ]
     walk = gait(stride=8, lift=5, dip=2, up=-1,        # brisk and upright: a long stride, the clipboard a pendulum
                 arms=lambda p, i: w(a=w(h=(int(round(8 * p)) - 2, 10 - int(round(2 * abs(p)))), el="back" if p <= 0 else "down"),
@@ -1926,10 +2007,12 @@ def pm_rows():
     )
     rows.update(common(dict(
         hold=w(arms=w(b=w(h=(4, 5), el="fwd", z=74)), add=[T("clipboard", "s", 3, 6, 73, big=True)]),   # clutched to the chest
+        hit1=w(add=[T("clipboard", "b", 1, -6, 75, big=True, thumb=False)]),
         fly=w(add=[T("clipboard", "s", 12, -12, 75, big=True, flat=True, thumb=False)]),
         dangle=w(add=[T("clipboard", "b", 0, 6, 72, big=True, thumb=False)]),
         rage=w(arms=w(b=w(h=(9, 5), el="fwd"))),
     )))
+    rows["turn"] = turned(PM, arms=w(b=w(h=(3, 6), el="fwd", z=74)), things=[T("clipboard", "s", 0, 6, 73, big=True)])
     rows["tells"] = dict(windup="shot", windup_b="soft")
     rows["aim"] = dict(A=("a", "ticket"))
     return rows
@@ -1954,11 +2037,11 @@ def scrum_rows():
         # the timebox: the hourglass up high in both hands, then down on the floor
         windup=build(SLAM, w(add=[T("hourglass", "b", -3, -5, 75)]), w(add=[T("hourglass", "b", -3, -6, 75, big=True)]),
                      w(add=[T("hourglass", "b", -3, -8, 75, big=True, sand=1)])),
-        attack=build(SLAM[3:], w(add=[T("hourglass", "f", 9, -7, 75, big=True),
-                                      T("lines", "f", 8, 0, 82, pts=((-10, -1, 4, False), (7, -1, 3, False), (-8, -5, 3, False),
-                                                                     (6, -6, 2, False), (-3, -16, 3, True), (3, -17, 3, True))),
-                                      DUST((3, -3, 2), (1, -6, 1), (17, -5, 1))]),
-                     w(add=[T("hourglass", "f", 11, -3, 75, big=True, lying=True, sand=1)]),
+        attack=build(SLAM[3:], w(add=[T("hourglass", "b", -3, -4, 75, big=True, sand=1)]),
+                     w(add=[T("hourglass", "f", 10, -7, 75, big=True, sand=1),
+                            T("lines", "f", 9, 0, 82, pts=((-10, -1, 4, False), (7, -1, 3, False), (-8, -5, 3, False),
+                                                           (6, -6, 2, False), (-3, -17, 3, True), (3, -18, 3, True))),
+                            DUST((3, -3, 2), (1, -6, 1), (17, -5, 1))]),
                      w(add=[T("hourglass", "f", 11, -3, 75, big=True, lying=True, sand=1)])),
         # the fan of sticky notes
         windup_b=build(FAN, w(add=[T("notes", "a", 0, 0, 75, pts=((-3, -4),))]),
@@ -1967,6 +2050,7 @@ def scrum_rows():
     )
     rows.update(common(dict(
         hold=w(add=[HG(2, -4)]),
+        hit1=w(add=[HG(1, -5)]),
         fly=w(add=[T("hourglass", "h", 11, -4, 75, lying=True)]),
         dangle=w(add=[T("hourglass", "b", 0, 4, 75, sand=1)]),
         rage=w(add=[HG(1, -5, sand=1)]),
@@ -1974,6 +2058,7 @@ def scrum_rows():
     for r in rows["surprised"][3:]:                   # one hourglass, not two
         hg = [t for t in r["things"] if t["kind"] == "hourglass"]
         r["things"] = [t for t in r["things"] if t["kind"] != "hourglass"] + hg[-1:]
+    rows["turn"] = turned(SC, arms=w(b=w(h=(7, 4), el="fwd", z=72)), things=[T("hourglass", "b", 0, -4, 75)])
     rows["tells"] = dict(windup="body", windup_b="shot")
     rows["aim"] = dict(B=("a", "notes3"))
     return rows
@@ -2010,9 +2095,11 @@ def recruiter_rows():
     )
     rows.update(common(dict(
         hold=w(add=[PH(1, -3)]),
+        hit1=w(add=[PH(1, -4)]),
         fly=w(add=[T("phone", "s", 13, -14, 75, lying=True)]),
         dangle=w(arms=w(b=w(h=(6, 4), el="fwd", z=72)), add=[PH()]),
     )))
+    rows["turn"] = turned(RC, arms=w(b=w(h=(8, 3), el="fwd", z=72)), things=[T("phone", "b", 1, -3, 75)])
     rows["tells"] = dict(windup="soft", windup_b="body")
     rows["aim"] = {}
     return rows
@@ -2051,7 +2138,12 @@ def manager_rows():
         windup_b=build(DASH, None, w(add=[T("puffs", "h", 16, 22, 80, pts=((0, 0, 2),))]),
                        w(head=(2, 4), hunch=3, mouth=None, bob=4, arms=w(b=w(h=(10, -8), el="fwd", z=72)),
                          add=[T("puffs", "h", 17, 22, 80, pts=((0, 0, 2), (3, -2, 2), (5, 1, 1), (-34, 2, 2), (-37, 0, 1)))])),
-        attack_b=build(DASH[3:], w(tie=1, head=(3, 3), hunch=3, arms=w(b=w(h=(13, 1), el="down"))), w(tie=1), None),
+        attack_b=build(DASH[3:],
+                       w(hipx=-3, shift=2, bob=3, drop=2, hunch=8, head=(7, 6), legs=w(a=(-12, 1, "down"), b=(7, 0)),
+                         arms=w(a=w(h=(-13, 4), el="up", z=10), b=w(h=(12, 9), el="down", smear=(8, -8)))),
+                       w(hipx=-2, shift=2, bob=5, drop=4, hunch=9, head=(7, 10), legs=w(a=(-11, 3, "down"), b=(7, 0)),
+                         arms=w(a=w(h=(-9, 10), el="back", z=10, hand="open_l"), b=w(h=(11, 13), el="down", hand="open"))),
+                       None),
         # the memo ring: the chest swells, the memos circle him, then fly out all round
         windup_c=[
             w(puff=3, bob=2, head=(0, 1), legs=w(a=(-5, 0), b=(5, 0)), arms=w(a=w(h=(-4, 7), el="back"), b=w(h=(5, 6), el="fwd")),
@@ -2075,6 +2167,8 @@ def manager_rows():
     )
     rows.update(common(dict(
         hold=w(add=[MUG(3, -3), STACK()]),
+        hit1=w(arms=w(a=w(h=(-11, -7))), add=[T("mug", "b", 3, -4, 75, tip=1), T("stack", "f", -17, -13, 15, tall=True),
+                    T("sheets", "s", 0, 0, 76, pts=((17, 8), (12, 16)), w=4, h=5)]),
         fly=w(add=[T("mug", "s", 13, -12, 75, tip=1), T("sheets", "s", 0, 0, 76, pts=((-17, -6), (-13, -15)), w=4, h=5)]),
         dangle=w(add=[T("mug", "b", 3, 3, 75)]),
         rage=w(tie=1, add=[T("puffs", "h", 17, 20, 80, pts=((0, 0, 2), (3, -2, 2), (-36, 1, 2), (-39, -1, 2)))]),
@@ -2084,6 +2178,7 @@ def manager_rows():
     )))
     for r in rows["surprised"][4:]:                   # his hands are empty in the roar: the mug and the pile are down
         r["things"] = [t for t in r["things"] if t["kind"] not in ("mug", "stack")] + [T("stack", "f", -19, -13, 15, tall=True)]
+    rows["turn"] = turned(MG, arms=w(a=w(h=(-13, 9)), b=w(h=(11, 4), el="fwd", z=72)), things=[T("mug", "b", 3, -3, 75), T("stack", "s", -14, 4, 66, tall=True)])
     rows["tells"] = dict(windup="shot", windup_b="body", windup_c="shot")
     rows["aim"] = dict(A=("a", "memos"))
     return rows
@@ -2098,7 +2193,7 @@ def hr_rows():
         w(bob=1, arms=w(b=w(h=(10, 4), hand="point_l", z=72)), legs=w(b=(4, 0, "up")),
           things=[BIND(), T("stars", "s", 9, 0, 80, pts=((0, 0),))]),
     ]
-    walk = gait(stride=8, lift=3, dip=2, up=-1, nod=0,        # prim but going somewhere: quick short steps under the skirt, the chin up, the binder bouncing
+    walk = gait(stride=8, lift=4, dip=2, up=-1, nod=0,        # prim but going somewhere: quick short steps under the skirt, the chin up, the binder bouncing
                 arms=lambda p, i: w(a=w(h=(1, 9), z=70), b=w(h=(10, 8 - (2 if i % 3 == 2 else 0)), el="fwd", hand="open", z=72)),
                 things=lambda p, i: [BIND(5, 9 + (1 if i in (1, 4) else -1 if i in (2, 5) else 0))],
                 extra=lambda p, i: w(head=(0, -1 if i % 3 != 1 else 0)))
@@ -2136,16 +2231,16 @@ def hr_rows():
         windup_c=build(SLAM, w(add=[T("binder", "b", -4, -1, 68, huge=True)]), w(add=[T("binder", "b", -5, -8, 68, huge=True)]),
                        w(hipx=-1, arms=w(a=w(h=(2, -12), el="back", z=55), b=w(h=(10, -11), el="fwd", z=54)),
                          add=[T("binder", "b", -5, -8, 68, huge=True)])),
-        attack_c=build(SLAM[3:], w(add=[T("binder", "f", 11, 0, 75, big=True, flat=True),
-                                        T("lines", "f", 9, 0, 82, pts=((-14, -2, 5, False), (9, -2, 5, False), (-12, -7, 4, False),
-                                                                       (8, -8, 3, False), (-4, -12, 4, True), (4, -13, 4, True))),
-                                        DUST((2, -4, 2), (0, -8, 2), (23, -6, 2))]),
-                       w(add=[T("binder", "f", 11, 0, 75, big=True, flat=True)]),
+        attack_c=build(SLAM[3:], w(add=[T("binder", "b", -5, 6, 75, huge=True)]),
+                       w(add=[T("binder", "f", 11, 0, 75, big=True, flat=True),
+                              T("lines", "f", 9, 0, 82, pts=((-14, -2, 5, False), (9, -2, 5, False), (-12, -7, 4, False),
+                                                             (8, -8, 3, False), (-4, -12, 4, True), (4, -13, 4, True))),
+                              DUST((2, -4, 2), (0, -8, 2), (23, -6, 2))]),
                        w(add=[T("binder", "f", 11, 0, 75, big=True, flat=True)])),
     )
     rows.update(common(dict(
         hold=w(add=[BIND(5, 8, z=73)]),
-        hit=w(add=[T("sheets", "s", 12, -4, 76, pts=((0, 0),), w=4, h=5)]),
+        hit1=w(add=[T("binder", "b", 0, -6, 75, big=True), T("sheets", "s", 0, 0, 76, pts=((19, 6), (14, 14)), w=4, h=5)]),
         fly=w(add=[T("binder", "s", 9, -13, 75, huge=True), T("sheets", "s", 0, 0, 76, pts=((6, -20), (-15, -8)), w=4, h=5)]),
         sur1=w(arms=w(a=w(h=(2, 2), el="back", z=73, hand="open"))),
         dangle=w(arms=w(b=w(h=(6, 9), z=71)), add=[BIND(5, 10, z=68)]),
@@ -2153,6 +2248,8 @@ def hr_rows():
     )))
     for r in rows["surprised"][3:]:                   # in her rage the binder is down at her side
         r["things"] = [t for t in r["things"] if t["kind"] != "binder"] + [T("binder", "f", -18, -10, 20, huge=True)]
+    rows["turn"] = turned(HR, arms=w(a=w(h=(-5, 9), el="down", z=70), b=w(h=(5, 9), el="down", z=71)),
+                          things=[T("binder", "s", 0, 9, 68, huge=True)])
     rows["tells"] = dict(windup="shot", windup_b="soft", windup_c="body")
     rows["aim"] = dict(A=("a", "forms"))
     return rows
@@ -2223,49 +2320,59 @@ def mix_rows(a, b, seed):
 
 # ------------------------------------------------------------------ the printer (its body says it)
 PR_L, PR_W, PR_H = 6, 29, 40     # the art's left margin, the body's width and height (lid 0-5, body 6-39)
+PR_WF = 23                       # the body's width seen from the front (the `turn` row)
 PR_LID = ((70, 78, 112), (108, 118, 156), (46, 52, 80))            # the lid and the tray: base, light, shade
 PR_BODY = ((206, 210, 222), (240, 243, 248), (152, 160, 184), (112, 120, 148))
 PR_DARK = (30, 28, 46)
 PR_SCREEN = (36, 40, 64)
 
 
-def printer_art(stage, eyes="glow", led="on"):
+def printer_art(stage, eyes="glow", led="on", front=False):
     """The printer, drawn: a dark lid on a light body (four clusters of value: the lid, the lit
     front, the shaded side, the dark screen), and on the screen one clear face: two eyes of light
-    and a small crooked mouth. Body-local coordinates (u, v); returns the image."""
+    and a small crooked mouth. Body-local coordinates (u, v); returns the image. `front`: the box
+    seen square on (the `turn` row): narrower, the screen in the middle, a sliver of each side."""
     a = np.zeros((PR_H + 2, PR_L + PR_W + 6, 4), np.uint8)
     mul = {0: (1, 1, 1), 1: (0.98, 1, 1), 2: (0.84, 0.97, 0.9), 3: (0.8, 0.76, 1.0)}[stage]
     tn = lambda c: tuple(int(min(255, v * m)) for v, m in zip(c, mul))
     B, HI, SH, SH2 = (tn(c) for c in PR_BODY)
     LID, LID_HI, LID_SH = PR_LID
+    W = PR_WF if front else PR_W
+    side = 2 if front else 5                                    # the side panel's width
+    d = 1 if front else 0                                       # the screen's content, moved to the middle
+    s1 = 19 + d                                                 # the screen frame's right edge
 
     def R(u0, v0, u1, v1, col):
         a[v0:v1 + 1, PR_L + u0:PR_L + u1 + 1] = (*col, 255)
-    W1 = PR_W - 1
+    W1 = W - 1
     R(0, 6, W1, 39, B)
-    R(0, 7, 1, 39, HI); R(0, 7, W1 - 5, 7, HI)
-    R(W1 - 4, 7, W1, 39, SH); R(W1, 7, W1, 39, SH2)             # the side panel
+    R(0, 7, 1, 39, HI); R(0, 7, W1 - side, 7, HI)
+    R(W1 - side + 1, 7, W1, 39, SH); R(W1, 7, W1, 39, SH2)      # the side panel
     R(0, 6, W1, 6, PR_DARK)                                     # the seam under the lid
-    R(2, 22, W1 - 6, 24, PR_DARK)                               # the mouth of the paper path
-    R(2, 25, W1 - 6, 25, HI)
-    R(0, 27, W1 - 5, 27, SH)                                    # two drawers
-    R(0, 33, W1 - 5, 33, SH)
-    R(8, 29, 15, 30, SH2); R(8, 35, 15, 36, SH2)
+    R(2, 22, W1 - side - 1, 24, PR_DARK)                        # the mouth of the paper path
+    R(2, 25, W1 - side - 1, 25, HI)
+    R(0, 27, W1 - side, 27, SH)                                 # two drawers
+    R(0, 33, W1 - side, 33, SH)
+    R(8, 29, 15 - d, 30, SH2); R(8, 35, 15 - d, 36, SH2)
     R(0, 39, W1, 39, SH2)
-    R(2, 9, 19, 20, SH2); R(3, 10, 18, 19, PR_SCREEN)           # the screen in its frame
-    R(21, 14, 22, 15, SH2); R(21, 18, 22, 19, SH2)              # two keys
-    R(21, 10, 22, 11, {"on": (120, 244, 110), "off": (70, 78, 96), "red": (255, 84, 84)}[led])
-    R(-1, 0, PR_W, 5, LID); R(-1, 0, PR_W, 0, LID_HI); R(-1, 1, 0, 4, LID_HI)
-    R(-1, 5, PR_W, 5, LID_SH); R(PR_W - 4, 1, PR_W, 5, LID_SH)
+    R(2, 9, s1, 20, SH2); R(3, 10, s1 - 1, 19, PR_SCREEN)       # the screen in its frame
+    ledc = {"on": (120, 244, 110), "off": (70, 78, 96), "red": (255, 84, 84)}[led]
+    if front:
+        R(s1 - 1, 21, s1, 21, ledc)                             # the status light under the screen's corner
+    else:
+        R(21, 14, 22, 15, SH2); R(21, 18, 22, 19, SH2)          # two keys
+        R(21, 10, 22, 11, ledc)
+    R(-1, 0, W, 5, LID); R(-1, 0, W, 0, LID_HI); R(-1, 1, 0, 4, LID_HI)
+    R(-1, 5, W, 5, LID_SH); R(W - (2 if front else 4), 1, W, 5, LID_SH)
     R(5, 2, 13, 2, LID_HI)                                      # the light along its top
-    a[0, PR_L - 1] = 0; a[0, PR_L + PR_W] = 0
+    a[0, PR_L - 1] = 0; a[0, PR_L + W] = 0
     teal, mint, off = TEAL, (226, 255, 250), (84, 92, 116)
-    E = [(5, 12), (12, 12)]                                     # the two eyes: 4 x 4, top-left corners
+    E = [(5 + d, 12), (12 + d, 12)]                             # the two eyes: 4 x 4, top-left corners
     if stage == 3:                                              # the screen a void, five eyes opening in it
-        R(3, 10, 18, 19, (52, 36, 110))
+        R(3, 10, s1 - 1, 19, (52, 36, 110))
         for (u, v) in ((4, 11), (9, 10), (15, 11), (6, 16), (11, 15), (16, 17)):
-            R(u, v, u + 1, v + 1, (34, 24, 72))
-        E = [(4, 12), (13, 12), (9, 16)]
+            R(u + d, v, u + d + 1, v + 1, (34, 24, 72))
+        E = [(4 + d, 12), (13 + d, 12), (9 + d, 16)]
     for i, (u, v) in enumerate(E):
         if eyes == "dark":                                      # freed: a plain idle screen
             R(u + 1, v + 2, u + 2, v + 2, off)
@@ -2284,15 +2391,17 @@ def printer_art(stage, eyes="glow", led="on"):
     if stage < 3:                                               # the mouth: a short crooked line
         mc = (214, 222, 236) if eyes != "dark" else off
         for k, dv in enumerate((0, 1, 1, 0, 1, 1, 0)):
-            R(7 + k, 17 + dv, 7 + k, 17 + dv, mc)
+            R(7 + d + k, 17 + dv, 7 + d + k, 17 + dv, mc)
         if eyes in ("wide", "flare"):
-            R(8, 17, 12, 18, PR_DARK); R(8, 17, 12, 17, mc)
+            R(8 + d, 17, 12 + d, 18, PR_DARK); R(8 + d, 17, 12 + d, 17, mc)
     if stage == 1:                                              # a first crack of light in the glass
         for (u, v) in ((18, 10), (17, 11), (17, 12), (16, 13)):
-            R(u, v, u, v, mint if v == 12 else teal)
+            R(u + d, v, u + d, v, mint if v == 12 else teal)
     if stage >= 2:                                              # what hangs out of the paper path
         cols = [((126, 164, 152), TEAL)] if stage == 2 else [((60, 160, 150), TEAL), ((104, 72, 204), VIOLET)]
-        for k, u in enumerate((4, 9, 14, 19) if stage == 2 else (3, 7, 11, 15, 19, 21)):
+        us = ((4, 9, 14, 19) if stage == 2 else (3, 7, 11, 15, 19, 21)) if not front else \
+            ((4, 9, 13, 18) if stage == 2 else (3, 6, 9, 12, 15, 18))
+        for k, u in enumerate(us):
             ln = (3 + (k * 5) % 3) if stage == 2 else (7 + (k * 7) % 7)
             body_, tip_ = cols[k % len(cols)]
             for i in range(ln):
@@ -2301,7 +2410,7 @@ def printer_art(stage, eyes="glow", led="on"):
         seam = SKINS[3][1]
         for v in range(8, 39):
             if v not in range(9, 26) and (v // 3) % 2:
-                R(23, v, 23, v, seam)
+                R(W1 - side, v, W1 - side, v, seam)
     return a
 
 
@@ -2327,8 +2436,9 @@ def printer_frame(stage=0, **p):
     CW, G, M = Cell.W, Cell.GROUND, Cell.M
     eyes = g("eyes", "glow")
     st = 0 if eyes == "dark" else stage
-    sk = printer_art(st, eyes, g("led", "on"))
-    bxo, byo, BW, BH = PR_L, 0, PR_W, PR_H
+    front = g("front", False)
+    sk = printer_art(st, eyes, g("led", "on"), front)
+    bxo, byo, BW, BH = PR_L, 0, (PR_WF if front else PR_W), PR_H
     lid = g("lid", 0)
     P = 12
     sk = np.pad(sk, ((P, 0), (0, 0), (0, 0)))
@@ -2345,6 +2455,19 @@ def printer_frame(stage=0, **p):
                 sk[seam - 1, x] = (255, 248, 196, 255)
                 if l > 3:
                     sk[seam - 2, x] = (255, 214, 120, 255)
+    # Reared up on its back caster (a hit, a shot's kick). The box is not turned and nothing
+    # slides: its sides stay upright and its features where they are; the floor line of the box is
+    # drawn climbing toward the front in level steps, and the casters under it hang at their step.
+    rear = g("rear", 0)
+    step = lambda u: (max(0, min(u, BW - 1)) * (rear + 1)) // BW
+    if rear:
+        base = P + 39
+        for u in range(-1, BW + 1):
+            r_ = step(u)
+            if r_ and sk[base, bxo + u, 3]:
+                line = sk[base, bxo + u].copy()
+                sk[base - r_ + 1:base + 1, bxo + u] = 0
+                sk[base - r_, bxo + u] = line
     swell, tall = g("swell", 0), g("tall", 0)
     H0, W0 = sk.shape[:2]
     if swell or tall:
@@ -2369,12 +2492,12 @@ def printer_frame(stage=0, **p):
     cast = blank()
     roll = g("roll", 0)
     plant = g("plant", "")
-    for i, (u, side) in enumerate(((13, "m"), (3, "l"), (25, "r"))):      # the middle one first: it sits behind
+    for i, (u, side) in enumerate(((11, "m"), (3, "l"), (19, "r")) if front else ((13, "m"), (3, "l"), (25, "r"))):      # the middle one first: it sits behind
         X = U(u)
         colm = bodyl[:, X + M, 3]
         ys = np.nonzero(colm[:bot + M + 2])[0]
         yb = (ys.max() - M) if len(ys) else bot
-        up_ = 0 if side in plant else hop
+        up_ = (0 if side in plant else hop) + step(u)
         rect(cast, X, yb, X, G - 3 - up_, (120, 126, 150))
         dark = i == 0
         rect(cast, X - 2, G - 2 - up_, X + 2, G - up_, (104, 110, 140) if dark else (150, 158, 190))
@@ -2440,21 +2563,29 @@ def printer_rows():
               w(hop=1, plant="lmr", roll=1, tall=2, tray=3)],
         # the feed: the tray slides out, the lid lifts, the scanner bar lights (the sheet itself is
         # drawn by the game at the tray's mouth, turned to the aim); it rolls back on its casters
-        windup=[w(tray=3, sheet=1, lid=3, dx=-2),
-                w(tray=6, sheet=1, lid=7, dx=-4, tall=-1, scan=True),
-                w(tell="shot", tray=9, lid=11, dx=-6, tall=1, scan=True, eyes="wide")],
+        windup=[w(tray=3, sheet=1, lid=3, dx=-1),
+                w(tray=6, sheet=1, lid=7, dx=-2, tall=-1, scan=True),
+                w(tell="shot", tray=9, lid=11, dx=-3, tall=1, scan=True, eyes="wide")],
         # the shot kicks it back and flat; it bounces up on its back caster, then drops and sags
-        attack=[w(tray=7, tall=-4, swell=2, dx=-3, lid=2,
-                  things=[lines(((-4, -32, 9, False), (-6, -29, 12, False), (-3, -26, 8, False)), col=(226, 232, 246))]),
+        # the strike is a recoil: the box kicked two pixels further back and up on its back caster,
+        # the tray snapped in, the lid slammed shut, a puff of paper dust and scraps at the slot
+        attack=[w(tray=2, tall=-3, swell=1, dx=-5, rear=3, lid=0, eyes="wide",
+                  things=[cl(21, -23, 2, specks=False, col=(232, 236, 246)), PT("sheets", 23, -32, w=4, h=3), PT("sheets", 24, -17, w=3, h=3),
+                          PT("puffs", 0, 0, pts=((25, -26, 2), (18, -29, 1), (22, -18, 1)), col=PAPER),
+                          lines(((16, -36, 5, False), (17, -12, 4, False)), col=(226, 232, 246))]),
                 w(tray=4, droop=3, lid=5, hop=3, plant="l", tall=2, dx=-2, eyes="shut", led="red",
                   things=[cl(-4, -54, 2, specks=False), PT("puffs", -2, -58, pts=((0, 0, 2), (3, -2, 1)))]),
                 w(tray=5, droop=4, lid=6, tall=-4, swell=2, eyes="shut", led="off", dx=0,
                   things=[cl(2, -50, 1, specks=False), PT("puffs", 15, -40, pts=((0, 0, 2), (3, -2, 2), (5, 1, 1)), col=(206, 226, 255)),
                           dustl, dustr])],
         # a hit: crunched flat and shoved back
-        hit=[w(tall=-8, swell=3, dx=-3, lid=6, eyes="shut", led="red",
-               things=[]),
-             w(tall=-3, swell=1, dx=-2, lid=2, eyes="shut")],
+        # a hit: knocked back onto its back caster, the front ones in the air, the lid jolted wide
+        # open, a scrap of paper flying out of it; then it drops back
+        hit=[w(rear=5, dx=-4, lid=10, tall=-1, tray=2, droop=2, eyes="shut", led="red",
+               things=[PT("sheets", 6, -60, w=5, h=4), PT("sheets", 15, -55, w=3, h=3),
+                       PT("puffs", 0, 0, pts=((3, -55, 1), (13, -59, 1), (19, -51, 1)), col=PAPER),
+                       lines(((17, -40, 4, False), (19, -34, 5, False), (17, -28, 3, False)), col=(226, 232, 246))]),
+             w(rear=2, tall=-2, swell=1, dx=-2, lid=4, eyes="shut", things=[PT("sheets", 12, -56, w=4, h=3)])],
         # startled (it jumps, the lid and the tray fly open), landed flat, dazed (sagging on its
         # casters, a sheet hanging out), a rage
         surprised=[w(hop=3, dx=-2, lid=8, tray=3, sheet=1, tall=2, eyes="wide",
@@ -2472,10 +2603,13 @@ def printer_rows():
                   w(swell=3, tall=2, lid=1, dx=-1, things=[cl(-18, -42, 2), cl(18, -26, 1)]),
                   w(tell="shot", swell=8, tall=5, lid=2, eyes="wide", led="red",
                     things=[cl(-19, -44, 2), cl(19, -30, 2), cl(-10, -54, 2), cl(14, -50, 1), cl(-19, -18, 1)])],
-        attack_b=[w(swell=3, tall=-6, lid=7, eyes="flare", led="red",
-                    things=[cl(-18, -40, 3), cl(18, -42, 3), cl(-17, -12, 2), cl(18, -12, 2), cl(-6, -56, 3),
-                            cl(9, -58, 2), cl(-19, -26, 2), cl(19, -27, 2),
-                            lines(((-21, -50, 2, False), (20, -52, 2, False), (0, -62, 2, True)))]),
+        # the burst: the box blown flat and wide and off the floor, the lid thrown open, the tray
+        # shot out, toner bursting from every seam
+        attack_b=[w(swell=5, tall=-8, hop=3, lid=9, tray=3, droop=2, dx=-1, eyes="flare", led="red",
+                    things=[cl(-18, -40, 3), cl(18, -44, 3), cl(-17, -14, 3), cl(18, -12, 3), cl(-7, -57, 3),
+                            cl(8, -57, 3), cl(-19, -27, 2), cl(19, -28, 2), cl(0, -8, 2),
+                            lines(((-21, -51, 3, False), (19, -53, 3, False), (0, -61, 3, True), (-12, -60, 2, True),
+                                   (13, -61, 2, True), (-21, -20, 3, False), (19, -20, 3, False)), col=(255, 255, 255))]),
                   w(swell=-2, tall=-3, lid=4, eyes="shut", led="off",
                     things=[cl(-17, -6, 2), cl(17, -5, 2), cl(-8, -50, 1, specks=False),
                             PT("puffs", 15, -44, pts=((0, 0, 2), (3, -2, 2), (5, 1, 1)), col=(206, 226, 255))]),
@@ -2487,23 +2621,25 @@ def printer_rows():
              w(eyes="dark", tall=-2, swell=1, tray=3, sheet=3, dx=-2),
              w(eyes="dark", tray=3, sheet=5, sag=True, dx=-3)]
     rows.update(jolt=jolt, freed=freed)
+    rows["turn"] = [w(front=True, hop=1, plant="lr", tall=1)]      # square on, a caster off the floor: mid-pivot
     rows["tells"] = dict(windup="shot", windup_b="shot")
     rows["aim"] = dict(A=("grip", "sheet"))
     return rows
 
 
 # ------------------------------------------------------------------ sheets
-ROWS = ["idle", "walk", "windup", "attack", "hit", "death", "surprised", "windup_b", "attack_b", "windup_c", "attack_c"]
+ROWS = ["idle", "walk", "windup", "attack", "hit", "death", "surprised", "windup_b", "attack_b", "windup_c", "attack_c",
+        "turn"]
 SETS = dict(A=("windup", "attack"), B=("windup_b", "attack_b"), C=("windup_c", "attack_c"))
 TYPES = [                         # (sheet base, cell, rows in the sheet, stages, character, row function)
-    ("de-klant", (44, 64), 11, (0, 1, 2, 3), K, klant_rows),
-    ("de-stagiair", (44, 64), 9, (0, 1, 2, 3), S, stagiair_rows),
-    ("de-projectmanager", (44, 64), 9, (0, 1, 2, 3), PM, pm_rows),
-    ("de-scrum-master", (44, 64), 9, (0, 1, 2, 3), SC, scrum_rows),
-    ("de-printer", (44, 64), 9, (0, 1, 2, 3), None, printer_rows),
-    ("de-recruiter", (44, 64), 9, (0, 1, 2, 3), RC, recruiter_rows),
-    ("boss-manager", (56, 80), 11, (0, 3), MG, manager_rows),
-    ("boss-hr", (56, 80), 11, (0, 3), HR, hr_rows),
+    ("de-klant", (44, 64), 12, (0, 1, 2, 3), K, klant_rows),
+    ("de-stagiair", (44, 64), 12, (0, 1, 2, 3), S, stagiair_rows),
+    ("de-projectmanager", (44, 64), 12, (0, 1, 2, 3), PM, pm_rows),
+    ("de-scrum-master", (44, 64), 12, (0, 1, 2, 3), SC, scrum_rows),
+    ("de-printer", (44, 64), 12, (0, 1, 2, 3), None, printer_rows),
+    ("de-recruiter", (44, 64), 12, (0, 1, 2, 3), RC, recruiter_rows),
+    ("boss-manager", (56, 80), 12, (0, 3), MG, manager_rows),
+    ("boss-hr", (56, 80), 12, (0, 3), HR, hr_rows),
 ]
 
 
@@ -2758,7 +2894,7 @@ def pickup(kind):
 
 # ------------------------------------------------------------------ check.png
 BAR_COLS = [(120, 200, 255), (120, 230, 140), (255, 232, 84), (255, 120, 90), (230, 230, 240), (154, 107, 255),
-            (255, 150, 220), (255, 190, 60), (220, 80, 60), (200, 160, 40), (160, 50, 40)]
+            (255, 150, 220), (255, 190, 60), (220, 80, 60), (200, 160, 40), (160, 50, 40), (90, 220, 220)]
 
 
 def on_bg(sprite, col, scale=1, padx=0, pady=0):
