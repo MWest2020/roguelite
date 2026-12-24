@@ -3856,7 +3856,8 @@ func _update_enemies() -> void:
 			enemies.pos[e] = room.resolve_circle(p + v, enemies.radius[e], false)
 			# v0.17 round 9 (both reviewers: colleagues stood inside you): a walking colleague stops
 			# at arm's length (KEEP_OUT, inside the contact reach, so it still hurts); a dash runs on.
-			if Tuning.move_patterns and enemies.speed[e] > 0.0 and enemies.rank[e] < 2 and not def.get("boss", false):
+			# (Round 10: a walking boss keeps arm's length too; measured, without it floor 8 lost 8 points.)
+			if Tuning.move_patterns and enemies.speed[e] > 0.0:
 				var off_p: Vector2 = enemies.pos[e] - player_pos
 				var keep_d: float = enemies.radius[e] + KEEP_OUT
 				if off_p.length_squared() < keep_d * keep_d and off_p.length_squared() > 0.0001:
