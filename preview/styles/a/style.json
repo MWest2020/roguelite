@@ -1,0 +1,98 @@
+{
+  "name": "A",
+  "cell": [
+    44,
+    64
+  ],
+  "heart": [
+    15,
+    16
+  ],
+  "hud": {
+    "color": "#14121c",
+    "line": "#3c445a",
+    "slot": "#3b4558"
+  },
+  "clear": "#14121c",
+  "shadow": "#06060c8c",
+  "walk": [
+    24,
+    64,
+    456,
+    258
+  ],
+  "spawn_doors": [
+    [
+      20,
+      150
+    ],
+    [
+      460,
+      150
+    ]
+  ],
+  "props": [
+    {
+      "file": "prop-desk.png",
+      "pos": [
+        132,
+        124
+      ],
+      "solid": [
+        38,
+        10
+      ]
+    },
+    {
+      "file": "prop-desk.png",
+      "pos": [
+        348,
+        236
+      ],
+      "solid": [
+        38,
+        10
+      ]
+    },
+    {
+      "file": "prop-plant.png",
+      "pos": [
+        436,
+        92
+      ],
+      "solid": [
+        12,
+        6
+      ]
+    },
+    {
+      "file": "prop-cooler.png",
+      "pos": [
+        58,
+        94
+      ],
+      "solid": [
+        16,
+        6
+      ]
+    }
+  ],
+  "player_start": [
+    240,
+    200
+  ],
+  "pickups": [
+    [
+      110,
+      210
+    ],
+    [
+      370,
+      190
+    ]
+  ],
+  "glitch": [
+    "#4fe3d0",
+    "#9a6bff"
+  ]
+}

@@ -1,0 +1,211 @@
+{
+  "name": "B",
+  "cell": [
+    48,
+    68
+  ],
+  "heart": [
+    15,
+    16
+  ],
+  "hud": {
+    "color": "#070912",
+    "line": "#192b3e",
+    "slot": "#111b2d"
+  },
+  "clear": "#070912",
+  "shadow": "#04060e88",
+  "walk": [
+    24,
+    60,
+    456,
+    258
+  ],
+  "spawn_doors": [
+    [
+      16,
+      150
+    ],
+    [
+      464,
+      150
+    ]
+  ],
+  "props": [
+    {
+      "file": "prop-desk.png",
+      "pos": [
+        128,
+        106
+      ],
+      "solid": [
+        40,
+        10
+      ]
+    },
+    {
+      "file": "prop-desk.png",
+      "pos": [
+        118,
+        236
+      ],
+      "solid": [
+        40,
+        10
+      ]
+    },
+    {
+      "file": "prop-plant.png",
+      "pos": [
+        412,
+        94
+      ],
+      "solid": [
+        14,
+        6
+      ]
+    },
+    {
+      "file": "prop-cooler.png",
+      "pos": [
+        62,
+        84
+      ],
+      "solid": [
+        16,
+        6
+      ]
+    }
+  ],
+  "player_start": [
+    240,
+    196
+  ],
+  "pickups": [
+    [
+      92,
+      176
+    ],
+    [
+      384,
+      196
+    ]
+  ],
+  "glitch": [
+    "#2de2c4",
+    "#6b3fd8"
+  ],
+  "light": "light.png",
+  "glow": "glow.png",
+  "flicker": false,
+  "glow_flicker": "glow-flicker.png",
+  "flicker_pattern": [
+    [
+      2.6,
+      0.0
+    ],
+    [
+      0.06,
+      1.0
+    ],
+    [
+      0.08,
+      0.0
+    ],
+    [
+      0.05,
+      0.7
+    ],
+    [
+      0.5,
+      0.0
+    ],
+    [
+      0.04,
+      1.0
+    ],
+    [
+      0.04,
+      0.25
+    ],
+    [
+      0.3,
+      1.0
+    ],
+    [
+      0.05,
+      0.0
+    ],
+    [
+      0.07,
+      0.6
+    ],
+    [
+      3.4,
+      0.0
+    ],
+    [
+      0.05,
+      0.9
+    ],
+    [
+      0.12,
+      0.0
+    ],
+    [
+      0.9,
+      1.0
+    ],
+    [
+      0.06,
+      0.3
+    ],
+    [
+      0.06,
+      1.0
+    ],
+    [
+      1.5,
+      0.0
+    ]
+  ],
+  "shadow_file": "shadow.png",
+  "shadow_anchor": [
+    33,
+    5
+  ],
+  "lights": {
+    "tube": [
+      360,
+      30
+    ],
+    "dead_tube": [
+      120,
+      30
+    ],
+    "lamps": [
+      [
+        138,
+        69
+      ],
+      [
+        128,
+        199
+      ]
+    ]
+  },
+  "rim": {
+    "player": "#ffbe5a",
+    "enemy": "#96f0c8",
+    "windup": "#ff2e88"
+  },
+  "_notes": {
+    "flicker": "false: glow.png is the steady light (the working tube's cone, the two lamp pools) and must not flicker.",
+    "glow_flicker": "optional additive layer, same size and place as glow.png: the dead tube coming on. Draw it after glow.png with its alpha driven by flicker_pattern.",
+    "flicker_pattern": "a loop of [seconds, alpha] steps for glow-flicker.png (hold each alpha for that many seconds); any irregular flicker will do.",
+    "shadow_file": "shadow.png is a long shadow that falls down-left of the feet, so it is NOT bottom-centre anchored: put pixel shadow_anchor of the image on the feet point, do not mirror it. Without support for shadow_anchor, ignore the file and draw the ellipse in 'shadow'.",
+    "room": "room.png is pre-divided (room = (look - glow) / light): it is meant to be seen through light.png and glow.png, where it shows the two-ramp relit room exactly.",
+    "sprites": "characters carry their own rim light (cool for colleagues, warm for Mike) and a dim back edge; the held wind-up frame (row 2, frame 2) also carries a magenta contour.",
+    "lights/rim": "informational only (where the light sources are, the rim colours); the engine needs neither."
+  }
+}
