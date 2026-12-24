@@ -11,7 +11,7 @@ config/name="Roguelite"
 ; (Mark, 4 Dec 2026: "noem de versie voorlopig, weten waar we over spreken").
 config/version="0.16b"
 config/description="Twin-stick roguelite: one Core, two Theme Packs (docs/spec.md)."
-run/main_scene="res://game/main.tscn"
+run/main_scene="res://preview/style_preview.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]
