@@ -51,6 +51,8 @@ const CUE_OF := {"shot": "cue-shot", "ring": "cue-shot", "dash": "cue-body", "sl
 	"summon": "cue-soft", "rally": "cue-soft", "phase": "cue-soft"}
 ## How far a sound pans at the screen's edge (times the project's 2D panning strength, 0.5).
 const PAN := 1.6
+## Round 9: a few keys under their kind's level (the harmless cue the quietest of the three).
+const KEY_DB := {"cue-soft": -5.0}
 ## Round 8: ticks the type's tell voice follows its class cue; sounds waiting their turn.
 const TELL_LAG := 4
 var _later: Array = []
@@ -174,7 +176,7 @@ func play(key: String, kind: String, at := CENTRE) -> bool:
 	_started[_players.find(a)] = now
 	a.stream = _streams[key]
 	a.position = at
-	a.volume_db = float(LEVEL_DB.get(kind, 0.0))
+	a.volume_db = float(LEVEL_DB.get(kind, 0.0)) + float(KEY_DB.get(key, 0.0))
 	a.pitch_scale = pitch_for(_starts)
 	_starts += 1
 	a.play()

@@ -245,9 +245,9 @@ share of energy above 2.5 kHz (at most 6 %). v0.15h's files under this check (21
 | 232 | `senior` | power | static, a rising power chord and a bright burst | static on the carpet, a swell of rumble and a big landing thud | 0.53 | 0 | 0.5 |
 | 233 | `player-hurt` | hurt | a short falling square-wave buzz | a dull punch into a stack of paper: a thud and a slap | 0.57 | 0 | 0.0 |
 | 234 | `cue-body` | tell | (new in v0.17) | the threat-class cue of a dash or slam: a heavy shoe scuffed into the carpet and a stamp | 0.5 | 0 | 0.0 |
-| 235 | `cue-shot` | tell | (new in v0.17) | the threat-class cue of a thrown thing: a sheet pulled from a stack and a dull tick | 0.56 | 12 | 3.2 |
-| 236 | `cue-soft` | tell | (new in v0.17) | the threat-class cue of a harmless move: a soft sleeve rustle | 0.53 | 0 | 2.6 |
-| 237 | `lock` | block | (new in v0.17) | the aim locks: a dull ballpoint click | 0.64 | 0 | 0.1 |
+| 235 | `cue-shot` | tell | (new in v0.17) | the threat-class cue of a thrown thing: a sheet pulled from a stack and a dull tick | 0.54 | 0 | 3.3 |
+| 236 | `cue-soft` | tell | (new in v0.17) | the threat-class cue of a harmless move: a soft sleeve rustle | 0.52 | 0 | 0.5 |
+| 237 | `lock` | block | (new in v0.17) | the aim locks: a dull ballpoint click | 0.6 | 0 | 0.1 |
 | 238 | `rel-dash` | block | (new in v0.17) | a dash goes: an office chair kicked off, its castors rolling | 0.56 | 23 | 0.1 |
 | 239 | `rel-slam` | block | (new in v0.17) | a slam lands: a heavy binder dropped flat | 0.54 | 0 | 0.0 |
 | 240 | `rel-throw` | block | (new in v0.17) | a thing is thrown: a sheet flicked off the fingers | 0.57 | 0 | 3.6 |

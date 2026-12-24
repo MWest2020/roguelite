@@ -2629,7 +2629,8 @@ H_NINE = ["..##...##..",
 BOLT = [(6, 3), (5, 4), (4, 5), (5, 5), (6, 5), (5, 6), (4, 7)]
 CRACK = [(5, 1), (5, 2), (4, 3), (5, 4), (6, 5), (5, 6), (5, 7), (5, 8)]
 BANDAGE = [(1, 5), (2, 4), (3, 3), (4, 2), (1, 4), (2, 3), (3, 2)]      # (until round 6) a strip of plaster
-STAPLE = [(2, 3), (3, 3), (4, 3), (5, 3), (6, 3), (7, 3), (8, 3), (2, 4), (8, 4)]   # round 6-8: a staple across the crack
+STAPLE = [(2, 3), (3, 3), (4, 3), (5, 3), (6, 3), (7, 3), (8, 3), (3, 4), (4, 4), (5, 4), (6, 4), (7, 4),
+          (2, 4), (8, 4), (2, 5), (8, 5)]   # round 6-9: a broad staple across the crack, its legs into the heart
 HEART_COLS = dict(
     red=dict(fill=(236, 62, 70), rim=(150, 30, 52), hi=(255, 196, 190), lo=(196, 40, 60), dark=(70, 54, 76),
              rim_e=(196, 92, 112)),
@@ -2638,7 +2639,7 @@ HEART_COLS = dict(
     overworked=dict(fill=(170, 152, 214), rim=(92, 76, 132), hi=(214, 202, 242), lo=(142, 126, 186), dark=(28, 25, 41),
                     rim_e=(150, 138, 188)),
 )
-BOLT_COL = (255, 248, 214)
+BOLT_COL = (255, 255, 246)   # round 9: brighter, with BOLT_SH beside it
 BOLT_SH = (150, 84, 20)          # round 4: a dark edge beside the bolt so it reads on the amber
 BOLT_HALF = [(3, 3), (2, 4), (3, 4), (2, 5)]
 PIN, PIN_HI, PIN_OFF, PIN_BASE = (206, 210, 222), (244, 246, 250), (120, 122, 138), (74, 44, 14)

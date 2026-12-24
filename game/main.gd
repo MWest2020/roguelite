@@ -75,6 +75,9 @@ var _recoil := 0
 var _lock_tick := {}
 ## Round 6: the tick each colleague last turned round (by id).
 var _turn_tick := {}
+## Round 9: each colleague's walk phase (frames walked, by id).
+var _walk_phase := {}
+const STRIDE_UNITS := 7.0
 ## Round 8: the direction of the last shot that landed on each colleague (by id).
 var _hit_dir := {}
 var _recoil_dir := Vector2.ZERO
@@ -169,6 +172,7 @@ const FLASH_GAP := 6
 ## Round 6: the flash of a boss, a champion or a colleague in its windup (silhouette.gdshader reads
 ## a red between 2.4 and 2.9 as the half-strength flash).
 const FLASH_GAP_BIG := 12
+const TURN_TICKS := 4
 ## Round 8: above this speed (units/s) a colleague faces the way it walks.
 const WALK_FACE_SPEED := 18.0
 const SOFT_FLASH := Color(2.6, 2.6, 2.6)
@@ -1625,7 +1629,11 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 	var mvec: Vector2 = en.pos[k] - _enemy_last_anim[k] if _enemy_last_anim[k] != Vector2.ZERO else Vector2.ZERO
 	var speed := mvec.length() / CoreSim.DT
 	_enemy_last_anim[k] = en.pos[k]
-	var got := EnemyAnim.pick(sim, k, anim, moved, speed, pack.enemy_defs()[t].get("attackIds", []))
+	var id_k: int = en.id[k]
+	# Round 9: the walk cycle advances with the ground covered (STRIDE_UNITS a frame).
+	var wph: float = float(_walk_phase.get(id_k, 0.0)) + speed * CoreSim.DT / STRIDE_UNITS
+	_walk_phase[id_k] = wph
+	var got := EnemyAnim.pick(sim, k, anim, moved, speed, pack.enemy_defs()[t].get("attackIds", []), wph)
 	s.frame = mini(EnemyAnim.frame_index(str(got[0]), int(got[1])), s.hframes * s.vframes - 1)
 	var base := GameView.to_screen(en.pos[k]) + Vector2(0, FEET)
 	var off := Vector2.ZERO
@@ -1644,7 +1652,8 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 		want_left = dir.x < 0.0
 		_face[id] = [want_left, sim.tick]
 	elif state == EnemyPool.MV_NONE and speed > WALK_FACE_SPEED and absf(mvec.x) > absf(mvec.y) * 0.35 \
-			and not (en.mp_s[k] == 2 and en.move_pat[k] in [EnemyPool.MP_DART, EnemyPool.MP_PATROL]):
+			and not (en.mp_s[k] == 2 and en.move_pat[k] in [EnemyPool.MP_DART, EnemyPool.MP_PATROL]) \
+			and (not _face.has(id) or sim.tick - int(_face[id][1]) >= FACE_HOLD or _face[id][0] == (mvec.x < 0.0)):
 		# Round 8 (Mark: the movement made no sense; it walked backwards at you): walking, it
 		# faces where it goes; standing, winding up or striking, it faces you.
 		want_left = mvec.x < 0.0
@@ -1657,8 +1666,11 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 	if s.flip_h != want_left:
 		_turn_tick[id] = sim.tick
 	s.flip_h = want_left
-	# (Round 8: no scaled squash on a turn: a fractional scale breaks the 1 px outline; the drawn
-	# frames carry it.)
+	# Round 9: a turn shows the drawn turn frame (row 11) for TURN_TICKS when the sheet has it.
+	var since_turn := sim.tick - int(_turn_tick.get(id, -100))
+	if since_turn >= 0 and since_turn < TURN_TICKS and state == EnemyPool.MV_NONE and s.vframes > int(EnemyAnim.ROWS["turn"][0]) \
+			and str(got[0]) in ["idle", "walk"]:
+		s.frame = EnemyAnim.frame_index("turn", 0)
 	var side := -1.0 if want_left else 1.0
 	var fill := EnemyPhase.fill(sim, k) if state == EnemyPool.MV_WINDUP else 0.0
 	var tell := str(got[0]).begins_with("windup") and state == EnemyPool.MV_WINDUP
@@ -1700,7 +1712,7 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 		var amp := 0.5 if en.rank[k] >= 1 else 1.0
 		# Round 8: along the shot that landed (sim ev_hits), 5 px easing out (a boss half).
 		var away: Vector2 = _hit_dir.get(id, (en.pos[k] - sim.player_pos).normalized())
-		off += (away * 5.0 * u * u * amp).round()
+		off += (away * 6.0 * u * u * amp).round()
 		# v0.17 round 4: the body gives: squashed wide and low for two ticks, then a tick stretched
 		# tall, then back (scaled about the feet; a boss gives half as much).
 		# Round 8: the give is a whole-pixel dip (a scaled squash broke the 1 px outline); the hit
@@ -3012,6 +3024,7 @@ func _render(stepped := true) -> void:
 			_flash_tick.clear()
 			_lock_tick.clear()
 			_turn_tick.clear()
+			_walk_phase.clear()
 		if s.texture != want:
 			s.texture = want
 			s.hframes = _enemy_frames[t]
@@ -3205,7 +3218,10 @@ func _render(stepped := true) -> void:
 					_hitstop = maxi(_hitstop, HITSTOP_PUNISH)
 					break
 	var flinch := float(_player_hurt) / HIT_TICKS
-	_player.scale = Vector2(1.0 + 0.14 * flinch, 1.0 - 0.16 * flinch)
+	# Round 9: the flinch in whole pixels (a scaled squash broke the outline): a 1 px drop and back.
+	_player.scale = Vector2.ONE
+	if flinch > 0.4:
+		_player.position.y += 1.0
 	if stepped:
 		_fx.ingest()
 		_fx.advance(CoreSim.DT)

@@ -894,7 +894,7 @@
    "style": "the threat-class cue of a harmless move: a soft sleeve rustle",
    "seed": 3132098698,
    "sample_rate": 22050,
-   "sha256": "6c0e96310f8e64670f15275b2ec01e163670c56dc80b03d7eceaada82dd6dd4f"
+   "sha256": "de5043ae5e26d33f51fc437a1f1f7a2a46afe191b1baed92cfccb7092e4dfcd9"
   },
   "de_accountmanager-death.ogg": {
    "kind": "death",
@@ -2100,7 +2100,7 @@
    "style": "the aim locks: a dull ballpoint click",
    "seed": 2274335502,
    "sample_rate": 22050,
-   "sha256": "253625edff7d690127e9f93a0d2b18d30b361ad8afc31d978c7146d5324a827f"
+   "sha256": "49e2cee287b545d9050e9b622a9c6640d9da8bb61b5d5fde5a7eb2fa6840e977"
   },
   "player-hurt.ogg": {
    "kind": "hurt",
