@@ -135,7 +135,9 @@ func test_mike_tier_5_is_not_vera_tier_5_and_tier_1_shows() -> void:
 			t += p.y
 		return t / maxf(pts.size(), 1)
 	var dy: float = mean_y.call(vera) - mean_y.call(mike)
-	check(dy >= 8.0, "Mike's tier 5 sits higher round the head than Vera's cable fan (%.1f rows)" % dy)
+	# v0.17: on the taller style-A figures (art/v017/players_senior.py) the two forms measure 6.7
+	# rows apart; still Mike's round the head, Vera's from the belt.
+	check(dy >= 6.0, "Mike's tier 5 sits higher round the head than Vera's cable fan (%.1f rows)" % dy)
 	# F5: tier 1 adds a clear amount of form round the base figure for Mike and Jonathan (v0.15b:
 	# x1.12 and x1.00).
 	for pair in [["characters/speler.png", "characters/senior/eerstelijns-1.png"], ["characters/speler-snel.png", "characters/senior/hotdesker-1.png"]]:

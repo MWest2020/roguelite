@@ -261,6 +261,7 @@
     "board": "feet", "skates": "feet", "slippers": "feet", "sneakers": "feet", "castors": "feet", "wobblewheel": "feet",
     "printerpack": "back", "podbandolier": "back", "towel": "back", "containerpack": "back", "beigekeys": "back", "mechkeys": "back", "blunderbuss": "back", "cape": "back"
   },
+  "_doc_wear_v17": "v0.17 (round 4: the players redrawn in style A, art/v017/players.py): every worn piece re-seated per character on the new figures by art/v017/wear_remap.py (zone by zone, from players-anchors.json); the plain wear/<key>.png is Mike's fit and the fallback.",
   "wear_variants": {
     "printerpack": {"eerstelijns": "wear/printerpack-eerstelijns.png", "hotdesker": "wear/printerpack-hotdesker.png", "sysadmin": "wear/printerpack-sysadmin.png", "vera": "wear/printerpack-vera.png"},
     "podbandolier": {"eerstelijns": "wear/podbandolier-eerstelijns.png", "hotdesker": "wear/podbandolier-hotdesker.png", "sysadmin": "wear/podbandolier-sysadmin.png", "vera": "wear/podbandolier-vera.png"},
@@ -337,8 +338,7 @@
     "laptop": {"eerstelijns": "wear/laptop-eerstelijns.png", "hotdesker": "wear/laptop-hotdesker.png", "sysadmin": "wear/laptop-sysadmin.png", "vera": "wear/laptop-vera.png"},
     "cutter": {"eerstelijns": "wear/cutter-eerstelijns.png", "hotdesker": "wear/cutter-hotdesker.png", "sysadmin": "wear/cutter-sysadmin.png", "vera": "wear/cutter-vera.png"},
     "umbrella": {"eerstelijns": "wear/umbrella-eerstelijns.png", "hotdesker": "wear/umbrella-hotdesker.png", "sysadmin": "wear/umbrella-sysadmin.png", "vera": "wear/umbrella-vera.png"},
-    "patchcable": {"eerstelijns": "wear/patchcable-eerstelijns.png", "hotdesker": "wear/patchcable-hotdesker.png", "sysadmin": "wear/patchcable-sysadmin.png", "vera": "wear/patchcable-vera.png"},
-    "_doc_v17": "v0.17 (round 4: the players redrawn in style A, art/v017/players.py): every worn piece re-seated per character on the new figures by art/v017/wear_remap.py (zone by zone, from players-anchors.json); the plain wear/<key>.png is Mike's fit and the fallback."
+    "patchcable": {"eerstelijns": "wear/patchcable-eerstelijns.png", "hotdesker": "wear/patchcable-hotdesker.png", "sysadmin": "wear/patchcable-sysadmin.png", "vera": "wear/patchcable-vera.png"}
   },
   "wear": {
     "_doc": "v0.3 wearables (Mark: 'Changes in appearance on the main character'): layered over the player in this order while an item with visual.wear carries the key; strips of 4 frames aligned to the player's (art/props-v03/build.py, by agy).",
