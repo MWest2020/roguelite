@@ -339,3 +339,43 @@ By Claude (Anthropic, model claude-fable-5-2), 2026-12-24, in code; no image mod
   arm is a touch lighter than the body it lies on.
 - `anchors.json` is merged into `themes/b_helpdesk/enemies.json` (`anim.aim` per type).
 Not done: the Printer's face panel, per-type strike frames 2 and 3, new idle fidgets.
+
+### Round 5, third pass: bodies with weight, a drawn printer, tells by silhouette (`build.py`, `heads.py`)
+
+By Claude (Anthropic, model claude-fable-5-2), 2026-12-24, in code; no image model, no prompt.
+Inputs: the two reviewers' notes on the second pass and the sheets at commit 51e2937.
+- **Proportions**: one band per class. Colleagues stand about 2.3 to 2.7 heads tall (heads of
+  15 to 19 rows on figures of 40 to 49), the bosses about 2.8 (the Manager's head 24 rows of a
+  66 px figure; the `grown` step is no longer used): bigger bodies, not bigger heads.
+- **Heads** (`heads.py`): all seven maps redrawn smaller with a third and fourth skin value (`T`
+  light, `s` shade, `n` deep under the jaw and in the ear), brows, a lit clump in the hair. The
+  Manager has jowls, bags under a heavy lid and a down-turned mouth; HR's hair is six lobes of
+  curl with an arc of light each, drawn in the map (the dithered volume behind the head is
+  gone). Eye styles fit the smaller boxes; the bosses' open mouths are a size up.
+- **Torso** (`torso_shape`, `bend_rows`): rounded shoulders and hem corners, an optional waist
+  (`ww`), form light in three values plus one deep edge; a lean now bends the spine over level
+  hips (rows slide along a curve, no turn of the columns), scaled per type (`lean_k`). A seat
+  block joins the legs; HR's legs leave the hem of her skirt (`leg_top`, `stride_k`); shirt
+  cuffs (`cuff`). New details: the Klant's trench coat (belt, two fold shadows), the Scrum
+  Master's hoodie (hood, pouch, ribbed hem), the Recruiter's blazer, the Manager's suit (lapels
+  with a notch, closed front, pocket, the belly's own shadow, lifted trouser tone), HR's
+  cardigan (three values, a fold at the waist) and skirt.
+- **Printer**: no longer cut from the old strip. `printer_art` draws it: a dark lid on a light
+  body with a shaded side panel and one dark screen with a face (two eyes of light, a crooked
+  mouth); the stages are a crack in the glass, a grey-green cast with drips, a violet void with
+  eyes and hanging tendrils. The lid swings up as a dark wedge with the scanner's light in the
+  gap, the tray is the lid's colour and slides out further; the walk rocks harder on its casters.
+- **Animation**: strike smears are crescents 1 to 3 px wide in a light tint of the type's own
+  colour (`smear_arc`, `t_arc`); the white star is gone from hit frame 1 (the game draws the
+  impact); the recovery frame is a stumble (back heel up, torso over the front foot, one arm
+  flailing behind, eyes wide; the Projectmanager's clipboard dropped); slams lift the thing over
+  the head with the arms behind it; longer strides, hip shift and hem sway for the
+  Projectmanager, the Scrum Master, the Manager and HR. Held tells differ from idle in
+  greyscale: the Klant crouches 7 px with his head down and feet wide, the Projectmanager's arm
+  is at full stretch overhead, the fan arm is raised behind the shoulder, the Manager's ring
+  stance is wider than his fan, the Printer's lid and tray. The Manager's roar throws the head
+  back, drops the jaw and flings both arms out; his ring's top memo clears his head.
+- A lit edge of the body can no longer fall under the game's glow rule (the Scrum Master's
+  sleeve did). `anchors.json` regenerated and merged into `themes/b_helpdesk/enemies.json`.
+Not done: per-type follow-through frames, new idle fidgets, tapered limbs (arms are still
+straight bars when fully extended).
