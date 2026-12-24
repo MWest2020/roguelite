@@ -1661,8 +1661,9 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 				_flash_tick[id] = sim.tick
 			flash = true
 	s.modulate = HIT_FLASH if flash else _enemy_tint
-	# A colleague acting out a tell is drawn over the others (its tell is never hidden by a crowd).
-	s.z_index = 1 if state != EnemyPool.MV_NONE else 0
+	# (Round 3: no z lift for a colleague in a tell: it drew it over the player and the front walls;
+	# the crowd keeps its distance instead, CoreSim SPACE.)
+	s.z_index = 0
 	_draw_aim(k, t, s, str(got[0]), int(got[1]), dir, want_left)
 	if glint and _aim_sprites[k].visible:
 		_aim_sprites[k].modulate = HIT_FLASH

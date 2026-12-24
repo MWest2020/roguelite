@@ -648,6 +648,14 @@ func _c(token: String) -> Color:
 var status_icons: Array = []
 
 
+## v0.17 true when a colleague within 100 units of `p` acts out a tell (a bubble there would cover it).
+func _near_tell(p: Vector2) -> bool:
+	for o in sim.enemies.count:
+		if sim.enemies.alive[o] != 0 and sim.enemies.mv_state[o] == EnemyPool.MV_WINDUP and sim.enemies.pos[o].distance_to(p) < 100.0:
+			return true
+	return false
+
+
 ## v0.17 a status's own colour (theme.json `statusColors`), paper when it has none.
 func _status_colour(k: int) -> Color:
 	var sc: Dictionary = pack.meta.get("statusColors", {}) if pack != null else {}
@@ -938,7 +946,7 @@ func _floor_ui() -> void:
 		# v0.17 a bubble never covers a tell: hidden while its colleague winds up or runs its move
 		# (it shows once the blow has landed), and drawn above the taller drawn colleagues.
 		if e >= 0 and (sim.enemies.mv_state[e] in [EnemyPool.MV_WINDUP, EnemyPool.MV_DASH] \
-				or sim.enemies.pos[e].distance_to(sim.player_pos) < 110.0):
+				or sim.enemies.pos[e].distance_to(sim.player_pos) < 110.0 or _near_tell(sim.enemies.pos[e])):
 			continue
 		if e >= 0:
 			# v0.10: a chant is already the deep's own words: never drifted or swapped for a cry.

@@ -61,8 +61,7 @@ static func pick(sim: CoreSim, e: int, anim: Dictionary, moved: bool, speed := 0
 		EnemyPhase.STRIKE:
 			return ["attack" + rs, 0]
 		EnemyPhase.RECOVER:
-			if hit:
-				return ["hit", 0]
+			# A hit flinches over the recovery (main.gd), it never hides the opening.
 			var from := maxi(en.recover_tick[e], en.strike_tick[e] + int(EnemyPhase.STRIKE_S * CoreSim.TICKS_PER_SECOND))
 			var follow := sim.tick - from < int(FOLLOW_S * CoreSim.TICKS_PER_SECOND)
 			return ["attack" + rs, 1 if follow else 2]
@@ -78,7 +77,7 @@ static func pick(sim: CoreSim, e: int, anim: Dictionary, moved: bool, speed := 0
 	# v0.17 the Stagiair plants its feet before a burst, the Scrum Master spots you before a charge
 	# (CoreSim._pattern_move's ready state): the startle frame.
 	if en.mp_s[e] == 2 and en.move_pat[e] in [EnemyPool.MP_DART, EnemyPool.MP_PATROL]:
-		return ["windup", 1] if en.move_pat[e] == EnemyPool.MP_DART else ["windup", 2]
+		return ["windup", 1] if en.move_pat[e] == EnemyPool.MP_DART else ["surprised", 0]
 	if phase == EnemyPhase.MOVE:
 		# The cadence follows the feet: a dart or a charge pumps the legs faster.
 		var n := int(anim.get("frames", {}).get("walk", ROWS["walk"][1]))
