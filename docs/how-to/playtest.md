@@ -96,8 +96,9 @@ moeilijkheidsgraad zal wel vaker voorkomen voordat we echt klaar zijn". Released
 - **Bosses are tougher**: every boss has 1.3x its hit points (`balance.cfg [enemies]
   boss_hp_mult`). C.T.H.U.L.H.U. on floor 8 is at 0.75 of its own, so it stays about where it was
   (0.98x) and the wall at the end of quarter 1 is a little softer.
-- **The Great ones (the bosses of floors 12-14, also in some champion rooms of quarter 2) at half their hit points** (`[enemy_hp]` `great_meeting`,
-  `great_deepsea`, `great_deadline` 0.5): their fights took one to two minutes.
+- **The Great ones (the bosses of floors 12-14, also in some champion rooms of quarter 2) at about two thirds of their hit points** (`[enemy_hp]` `great_meeting`,
+  `great_deepsea`, `great_deadline` 0.5, on top of the bosses' 1.3x: 0.65): their fights took
+  one to two minutes.
 - **Thrown weapons hit point blank**: a colleague standing on you, or right next to you off your
   aim, is hit by the Coffee Pods, the Forgotten Lunchbox and the Birthday Cake (before, nothing
   could hit it and the room did not end).

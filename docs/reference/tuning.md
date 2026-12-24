@@ -823,7 +823,7 @@ in §8 of that file:
 | # | Change | Where |
 |---|---|---|
 | 1 | Bosses 1.3x their hit points; C.T.H.U.L.H.U. 0.75 of its own (x1.3 = 0.98) | `balance.cfg [enemies] boss_hp_mult`, `[enemy_hp] boss_cthulhu` |
-| 2 | The Great ones at half their hit points | `[enemy_hp] great_meeting`, `great_deepsea`, `great_deadline` 0.5 |
+| 2 | The Great ones at 0.5 of their own hit points, so 0.65 of before with the bosses' 1.3x (as #120 measured it) | `[enemy_hp] great_meeting`, `great_deepsea`, `great_deadline` 0.5 |
 | 3 | A lob hits point blank: a colleague within 24 + `landRadius` units is a target whatever the aim, one closer than 1 unit takes the aim's direction, and a lob whose blast could not reach back from 24 units lands on the colleague | `core/modules/lob.gd`; `tests/unit/test_v16c.gd` `test_a_lob_at_point_blank_hits` (red on the old code) |
 | 4 | Birthday Cake `landDamage` 0.6 → 1.0 | `b_verjaardagstaart.json` |
 | 5 | No numbers; the §6 test is now the kit plus melee weapons against the kit plus shot weapons | `docs/plans/v0.16.md` §6; `balance_probe.gd --build=kitmelee / kitshot` |
@@ -891,7 +891,7 @@ Against what #120 expected (24 seeds):
   turned further: 0.3 would bring floor 14 to about 30 s and make the end the easiest part of the
   run (#120 §8.2); a lever of its own if Mark wants it, `[floor_hp] floor_14` or the Greats again.
 - **Whole runs finished: 53 of 192** (48 + 1 at the cap before). Floors 12-14 got easier with the
-  Greats at half, which makes up for the harder bosses earlier; #120's 24-seed try had them
+  Greats at 0.65, which makes up for the harder bosses earlier; #120's 24-seed try had them
   unchanged too (21 against 22 of 96).
 
 Weapons (`weapon_probe.gd --only=<id> --character=N --seeds=12 --floors=4`, god mode, x the
