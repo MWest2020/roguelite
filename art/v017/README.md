@@ -220,7 +220,7 @@ row per stage (bosses: human, then c3), each row marked by a coloured bar on its
   widest frames; the script lists them when it runs.
 - The corruption stages change the head, the skin and the hanging tentacles; the clothes and
   the held things are the same on every stage, and c2 and c3 keep the eyes of the old strips.
-- The printer moves by shear, tilt and stretch of its old body, not by redrawn frames; its
+- The printer moves by hop, squash and stretch of its body and by its casters (round 8: no shear); its
   tell contour is clipped by a pixel at the cell's sides on c2 and c3.
 - The aimed object appears in the first two wind-up frames (drawn in the sprite, not turned to
   the aim) and is absent from the third on, where the game takes over.
@@ -379,3 +379,43 @@ Inputs: the two reviewers' notes on the second pass and the sheets at commit 51e
   sleeve did). `anchors.json` regenerated and merged into `themes/b_helpdesk/enemies.json`.
 Not done: per-type follow-through frames, new idle fidgets, tapered limbs (arms are still
 straight bars when fully extended).
+
+### Round 8: no shear anywhere, posed bodies (`build.py`, `players.py`, `contact_r5.py`, 24 Dec 2026)
+
+Why: the owner on the round-7 GIFs: the direction is right, but the enemies' slanted "italic"
+bodies make no sense. The rig leaned a torso by sliding its rows (`bend_rows`), snapped a head by
+shearing it (`tilt`), swung a skirt by sliding its rows (`sway`), rocked the printer by shearing
+rows (`rock`) and tipped it by sliding columns (`tip`). All of that is removed; `shear_rows` and
+`bend_rows` no longer exist, and `render` / `printer_frame` refuse the old keys.
+
+Method (code only, no image model, no outside reference; concepts only):
+- A pose is a body. The feet are placed from the cell's centre and stay planted; the hips travel
+  over them (`hipx`) and sink (`bob`, the knees bend by the two-bone legs); the torso is always
+  the upright drawn shape on the hips, shorter when it stoops (`drop`) and with a rounded back
+  (`hunch`: the top line is drawn as a curve from the high back down to the front shoulder, the
+  sides stay upright and the hem level; negative = chest out); `shift` puts the whole torso one
+  or two pixels off the hips; the head is placed whole on its neck (`head`), and a neck is drawn
+  when the head lifts or reaches. Floor things (`"f"`) stand on the cell's floor, not under the hips.
+- The shared moves were redrawn on that: the dash tell sits back into a crouch on the back foot
+  with the fists up, the strike drives the hips over a bent front knee with the back leg long on
+  its toe; throws step through from the back foot; the slam folds over bent knees with the seat
+  going back; the recovery is a stumble (hips past the front foot, back heel up, round back, arms
+  out); the hit knocks the hips back over buckling knees with the head thrown back on the neck.
+- `gait`: six frames, three a step (contact with the heel striking and the back foot on its toe,
+  down with the head a beat behind, passing with the free knee through); the standing foot goes
+  back the same distance every frame, the near arm swings against the near leg.
+- The printer is a box and stays a box: it walks on its casters (the body comes up, the caster it
+  stands on stays on the floor on a longer stem: `plant`), lands with a squash and dust, rebounds.
+- Props: the clipboard is upright or drawn lying on its long side (`flat`), the cap has no leaning
+  variant; the tray is level in a hand and only a thrown tray is drawn as a sloping board (`pitch`).
+- Players: `players.py` used `shear_rows` for a fixed one-pixel chest offset (Mike, Jonathan); it
+  now composes two upright blocks (waist on the hips, chest a pixel forward). The output is
+  pixel-identical, so the strips and `players-anchors.json` were not rewritten (note: running
+  `players.py` today would change some foot anchors, because `build.py`'s leg drawing changed
+  after round 4; that drift predates this round and was left alone).
+- `anchors.json` regenerated (hands moved) and merged into `themes/b_helpdesk/enemies.json`
+  (`anim.aim`, six types). Cells, rows, frame counts and contour colours unchanged.
+- `contact_r5.py`: before = commit 9bc2519, nine poses per type (with the walk's three phases)
+  -> `docs/images/v0.17/colleagues-r5.png`.
+Not done: the legs under the Klant's coat and HR's skirt show little of the walk; arms are still
+straight bars at full stretch; the head has no turned or tipped drawing, it only moves on the neck.

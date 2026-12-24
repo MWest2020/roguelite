@@ -9,7 +9,8 @@ floor** (B's idea, A's even readability: no silhouettes, no dark-on-dark).
 The reference for the look is style A's preview on branch `preview/style-a`
 (`art/style-previews/a/build.py`, `art/style-previews/a/check.png`,
 `art/style-previews/CONTRACT.md`): read it with `git show preview/style-a:<path>`. Its part rig
-(two-bone limbs, sheared torso, the old head on top, each part outlined) is the method to reuse.
+(two-bone limbs, the old head on top, each part outlined) is the method to reuse; its sheared torso is
+not (since round 8 no row or column of a body, head or prop is ever slid: poses come from hips, knees, a drawn torso and the arms).
 
 Rules (AGENTS.md 1-3): our own art; no names of games, studios or artists anywhere (files,
 prompts, comments); no gore (a colleague is *freed*: glitch pixels, then a confused plain
@@ -26,7 +27,7 @@ Provenance (model, date, method, repository sprites used) in `art/v017/README.md
 | De Stagiair `de_stagiair` | `de-stagiair` | dash `stagiair_eager` -> A | a quick scurry, bouncing |
 | De Projectmanager `de_projectmanager` | `de-projectmanager` | aimed shot `pm_ticket` -> A; rally `pm_push` -> B | a brisk, upright step |
 | De Scrum Master `de_scrum_master` | `de-scrum-master` | slam `scrum_timebox` -> A; fan shot `scrum_fan` -> B | a purposeful march, arms pumping |
-| De Printer `de_printer` | `de-printer` | aimed shot `printer_feed` -> A; ring `printer_toner` -> B | a printer on casters that scoots and rocks |
+| De Printer `de_printer` | `de-printer` | aimed shot `printer_feed` -> A; ring `printer_toner` -> B | a printer that walks on its casters (the box stays level) |
 | De Recruiter `de_recruiter` | `de-recruiter` | summon `recruit_call` -> A; dash `recruiter_pitch` -> B | a smooth, swaggering glide |
 | Boss Manager `boss_manager` | `boss-manager` | fan and ring shots `memo_fan`, `memo_ring` -> A; dash `mgr_dash` -> B | a heavy, deliberate stride |
 | Boss HR `boss_hr` | `boss-hr` | 3-form shot `form_burst` -> A; summon `mandatory_training` -> B; slam `hr_slam` -> C | a prim, upright glide |
@@ -34,7 +35,7 @@ Provenance (model, date, method, repository sprites used) in `art/v017/README.md
 Look and character come from today's strips (`themes/b_helpdesk/characters/<base>.png`) and the
 preview's three (Klant, Stagiair, PM are drawn in A already: start from them, but the rows below
 are the contract, not the preview's). The tells per kind are the same body language across types:
-a **dash** leans back and digs in, a fist or the head down; an **aimed shot** raises the arm with
+a **dash** sits back into a crouch on the back foot and digs in, a fist or the head down; an **aimed shot** raises the arm with
 the thing (ticket, sheet, card) and points; a **fan** winds the arm far back with a spread of
 things; a **ring** puffs up, the chest or the body swells; a **slam** goes up on the toes with the
 arms (and the thing) high; a **summon** beckons, phone or hand up; a **rally** cheers, an arm

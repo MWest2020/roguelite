@@ -390,12 +390,12 @@ def render(c, shut=False, **p):
     cx = FW // 2 + g("hipx", 0)
     up = g("up", 0)                      # the whole body a row up (the passing step)
     breath = g("breath", 0)              # only chest and head a row up (the in-breath)
-    toes, lean = g("toes", 0), g("lean", c.lean)
+    toes, chest = g("toes", 0), g("chest", c.chest)   # chest: the torso block a pixel forward of the hips
     hip_y = c.hip - up - toes
     y0 = c.neck - up - breath - toes
     y1 = hip_y + c.skirt
-    ref = FW // 2 + c.lean               # head and hands hang from here, whatever the hips do
-    tx = cx + lean
+    ref = FW // 2 + c.chest              # head and hands hang from here, whatever the hips do
+    tx = cx + chest
     layers = []
 
     legs = g("legs", {})
@@ -409,13 +409,22 @@ def render(c, shut=False, **p):
     layers.append((30, leg_a))
 
     t = B.blank()
+    # The torso is two upright blocks, each drawn whole: the waist on the hips and the chest on
+    # top of it. For the eager two (Mike, Jonathan) the chest block stands one pixel forward of
+    # the waist, a fixed part of how they are built, the same in every frame. No row slides with
+    # a pose: there is no lean in the players' poses at all (build.py's shear is gone).
     torso_base(c, t, cx, y0, y1, g("puff", 0))
     c.detail(c, t, cx, y0, y1, p)
-    t = B.shear_rows(t, y0, hip_y, tx - cx)
+    if tx != cx:
+        up_ = B.blank()
+        torso_base(c, up_, tx, y0, y1, g("puff", 0))
+        c.detail(c, up_, tx, y0, y1, p)
+        split = M + (y0 + hip_y + 1) // 2                  # the chest block ends above the middle row
+        t[:split] = up_[:split]
     torso = B.outline(t)
     layers.append((40, torso))
     if c.name == "jonathan":
-        layers.append((72, B.shear_rows(neckphones(cx, y0), y0, hip_y, tx - cx)))
+        layers.append((72, neckphones(tx, y0)))
 
     arms = g("arms", {})
     hands = {}
@@ -505,25 +514,25 @@ def ramps(c):
     return c
 
 
-MIKE_C = ramps(P(name="mike", strip="speler", id="eerstelijns", neck=28, hip=43, skirt=0, ws=7, wh=6, lean=1, head_x=1,
+MIKE_C = ramps(P(name="mike", strip="speler", id="eerstelijns", neck=28, hip=43, skirt=0, ws=7, wh=6, chest=1, head_x=1,
                  leg=9, leg_w=4, arm=9, arm_w=3, short=True, cuff=False,
                  top_r=((18, 98, 120), (32, 150, 168), (104, 206, 212)), sleeve_r=((18, 98, 120), (32, 150, 168), (104, 206, 212)),
                  pants_r=((44, 50, 78), (70, 80, 118), (108, 120, 160)),
                  shoe_r=((44, 40, 52), (74, 68, 84), (120, 114, 132)), sole=(226, 228, 236), shoe_h=3, shoe_len=6,
                  detail=mike_detail, arms=w(a=w(h=(-7, 11)), b=w(h=(8, 11)))))
-JON_C = ramps(P(name="jonathan", strip="speler-snel", id="hotdesker", neck=27, hip=42, skirt=0, ws=6, wh=5, lean=1, head_x=1,
+JON_C = ramps(P(name="jonathan", strip="speler-snel", id="hotdesker", neck=27, hip=42, skirt=0, ws=6, wh=5, chest=1, head_x=1,
                 leg=10, leg_w=3, arm=9, arm_w=3, short=False, cuff=True,
                 top_r=((150, 158, 182), (212, 218, 232), (246, 248, 255)), sleeve_r=((150, 158, 182), (212, 218, 232), (246, 248, 255)),
                 pants_r=((46, 50, 74), (72, 80, 112), (106, 116, 150)),
                 shoe_r=((104, 56, 32), (156, 92, 52), (208, 140, 88)), sole=(66, 38, 28), shoe_h=3, shoe_len=6,
                 detail=jonathan_detail, arms=w(a=w(h=(-6, 11)), b=w(h=(9, 7), el="down", z=71))))
-HANK_C = ramps(P(name="hank", strip="speler-zwaar", id="sysadmin", neck=28, hip=44, skirt=0, ws=9, wh=9, belly=2, lean=0, head_x=1,
+HANK_C = ramps(P(name="hank", strip="speler-zwaar", id="sysadmin", neck=28, hip=44, skirt=0, ws=9, wh=9, belly=2, chest=0, head_x=1,
                  leg=7, leg_w=5, arm=10, arm_w=4, short=False, cuff=True,
                  top_r=((34, 104, 60), (56, 152, 84), (118, 204, 124)), sleeve_r=((34, 104, 60), (56, 152, 84), (118, 204, 124)),
                  pants_r=((150, 124, 84), (202, 176, 124), (234, 214, 168)),
                  shoe_r=((62, 68, 44), (98, 106, 70), (146, 154, 108)), sole=(44, 44, 34), shoe_h=4, shoe_len=8,
                  detail=hank_detail, arms=w(a=w(h=(-10, 12)), b=w(h=(10, 12)))))
-VERA_C = ramps(P(name="vera", strip="speler-vera", id="vera", neck=28, hip=42, skirt=1, ws=6, wh=6, lean=0, head_x=1,
+VERA_C = ramps(P(name="vera", strip="speler-vera", id="vera", neck=28, hip=42, skirt=1, ws=6, wh=6, chest=0, head_x=1,
                  leg=8, leg_w=4, arm=9, arm_w=3, short=False, cuff=True,
                  top_r=((172, 112, 30), (228, 168, 48), (255, 214, 104)), sleeve_r=((172, 112, 30), (228, 168, 48), (255, 214, 104)),
                  pants_r=((48, 66, 112), (76, 100, 156), (118, 144, 196)),
