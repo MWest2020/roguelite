@@ -16,7 +16,7 @@
   "triggers": [
     {
       "on": "below_health",
-      "hearts": 2.0,
+      "hearts": 2.5,
       "status": "deadline"
     }
   ],

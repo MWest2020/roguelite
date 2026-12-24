@@ -8,6 +8,8 @@ File names in RAW_DIR (the experiment's convention):
   surv_c<N>_*.jsonl     balance_probe kit runs (the survival curve; floors 1-4 use seeds 0-23)
   melee_c<N>.jsonl, ranged_c<N>.jsonl   balance_probe melee-only and ranged-only runs
   closein_c<N>.jsonl    balance_probe kit runs with --melee-bot
+  survclose_c<N>_*.jsonl  the survival curve's runs with --melee-bot (v0.16d: a second row)
+  kitmelee_c<N>*.jsonl, kitshot_c<N>*.jsonl   the kit plus melee weapons / plus shot weapons (v0.16d)
   toxic_*.jsonl         balance_probe forced Toxic builds
   weap_c<N>_*.jsonl     weapon_probe rows (one per weapon and seed block)
 """
@@ -101,17 +103,24 @@ def table_floors_all(runs_by_char, floors=14):
     return "\n".join(out)
 
 
-def table_summary14(runs_by_char):
-    out = ["| Character | runs | timed out | rooms cleared to floor 4 (mean) | " + " | ".join("after %d" % n for n in (1, 2, 3, 4, 6, 8, 10, 12, 14)) + " | median run (min) | deaths boss / champion / normal |",
-           "|---|---|---|---|" + "---|" * 9 + "---|---|"]
+def table_summary14(runs_by_char, close=None):
+    """v0.16d (proposal 9 of #120): with `close` (the same runs played by the bot that closes in,
+    --melee-bot) each character gets a second row."""
+    out = ["| Character | bot | runs | timed out | rooms cleared to floor 4 (mean) | " + " | ".join("after %d" % n for n in (1, 2, 3, 4, 6, 8, 10, 12, 14)) + " | median run (min) | deaths boss / champion / normal |",
+           "|---|---|---|---|---|" + "---|" * 9 + "---|---|"]
+    rows = []
     for c, runs in runs_by_char.items():
+        rows.append((c, "kit", runs))
+        if close and c in close:
+            rows.append((c, "closes in", close[c]))
+    for c, bot, runs in rows:
         rc = []
         for r in runs:
             s = floor_sums([r], 1, 4)
             rc.append(s["normal_n"] + s["champ_n"] + s["boss_n"])
         dk = Counter(r["died_room"] for r in runs if r["died_floor"])
-        out.append("| %s | %d | %d | %.1f | %s | %.1f | %d / %d / %d |" % (
-            NAMES[c], len(runs), sum(1 for r in runs if r.get("timed_out")), statistics.mean(rc), " | ".join(pct(alive_after(runs, n), len(runs)) for n in (1, 2, 3, 4, 6, 8, 10, 12, 14)),
+        out.append("| %s | %s | %d | %d | %.1f | %s | %.1f | %d / %d / %d |" % (
+            NAMES[c], bot, len(runs), sum(1 for r in runs if r.get("timed_out")), statistics.mean(rc), " | ".join(pct(alive_after(runs, n), len(runs)) for n in (1, 2, 3, 4, 6, 8, 10, 12, 14)),
             statistics.median(r["minutes"] for r in runs), dk["boss"], dk["champion"], dk["normal"]))
     return "\n".join(out)
 
@@ -272,19 +281,24 @@ def main():
         print("## Floors 1-4, 24 seeds per character (kit)\n\n" + table_floors(first24) + "\n")
         n_seeds = max(len(v) for v in surv.values())
         n_runs = sum(len(v) for v in surv.values())
-        print("## Survival curve, %d seeds per character (kit), alive after floor N\n\n" % n_seeds + table_summary14(surv) + "\n")
+        close = defaultdict(list)
+        for r in load(os.path.join(raw, "survclose_c*.jsonl")):
+            close[r["character"]].append(r)
+        print("## Survival curve, %d seeds per character (kit), alive after floor N\n\n" % n_seeds + table_summary14(surv, close) + "\n")
         print("## Per floor, all characters (%d runs)\n\n" % n_runs + table_floors_all(surv) + "\n")
         print("## Deaths by cause (%d runs)\n\n" % n_runs + table_causes(surv) + "\n")
         print("## Statuses on colleagues, floors 1-14 of the kit runs\n\n" + table_status_enemy(surv) + "\n")
         print("## Statuses on you\n\n" + table_status_player(surv, 1, 4) + "\n\n" + table_status_player(surv, 1, 8) + "\n")
     builds = defaultdict(list)
-    for b in ("melee", "ranged", "closein"):
+    for b in ("melee", "ranged", "closein", "kitmelee", "kitshot"):
         for r in load(os.path.join(raw, b + "_c*.jsonl")):
             builds[(r["character"], r["build"])].append(r)
+    # The kit row on the same seeds as the build runs (seed 0 up).
+    n_b = max((len(v) for v in builds.values()), default=24)
     for c, runs in surv.items():
-        builds[(c, "kit")] = [r for r in runs if r["seed"] < 24]
+        builds[(c, "kit")] = [r for r in runs if r["seed"] < n_b]
     if builds:
-        print("## Melee-only against ranged-only, floors 1-4, 24 seeds\n\n" + table_builds(builds) + "\n")
+        print("## Builds, floors 1-4\n\n" + table_builds(builds) + "\n")
     toxic = {}
     for f in sorted(glob.glob(os.path.join(raw, "toxic_*.jsonl"))):
         toxic[os.path.basename(f)[:-6]] = load(f)

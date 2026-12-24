@@ -26,7 +26,7 @@
       "module": "lob",
       "params": {
         "landRadius": 30,
-        "landDamage": 0.6
+        "landDamage": 1.0
       }
     },
     {
