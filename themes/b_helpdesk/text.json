@@ -3737,7 +3737,7 @@
 
     "CHAR_VERA_ROLE": {"nl": "De Netwerkbeheerder", "en": "The Network Engineer"},
 
-    "CHAR_VERA_DESC": {"nl": "Droog, praktisch, onverstoorbaar. Labelde elke kabel in het gebouw; vertrouwt niets draadloos. Patchkabel: een lange zweep die één collega binnenhaalt, en de klap springt door naar de volgende. Minder uptime, meer bereik.", "en": "Dry, practical, unflappable. Labelled every cable in the building; trusts nothing wireless. Patch Cable: a long whip that pulls one colleague in, and the hit jumps to the next. Less uptime, more reach."},
+    "CHAR_VERA_DESC": {"nl": "Droog, praktisch, onverstoorbaar. Labelde elke kabel in het gebouw; vertrouwt niets draadloos. Patchkabel: een lange zweep die één collega binnenhaalt, en de klap springt door naar de volgende. Drie hartjes, meer bereik.", "en": "Dry, practical, unflappable. Labelled every cable in the building; trusts nothing wireless. Patch Cable: a long whip that pulls one colleague in, and the hit jumps to the next. Three hearts, more reach."},
 
     "CHAR_VERA_START_0": {"nl": "Elke kabel hier heeft een label. Van mij.", "en": "Every cable here is labelled. By me."},
 

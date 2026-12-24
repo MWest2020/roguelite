@@ -86,6 +86,15 @@ Command line: `--no-title` starts straight into a run (with the file used last),
 `--show-confirm`, `--show-menu`, `--show-chars` and `--show-challenges` draw that screen with
 example files (nothing is read or written).
 
+## New in v0.16c (what to try)
+
+Mark's mail of 24 Dec 2026: "Vera 3 hartjes". Released as `playtest-v0.16c`.
+
+- **Vera starts with three hearts** (6 half-hearts; she had 2 since v0.16b): her `stats.health` in
+  `theme.json` is +1 instead of -1, so after the start's half-heart she is on 3 hearts, half a
+  heart more than Mike (2½). Her reach stays. Jonathan (2), Mike (2½) and Hank (5½) are unchanged.
+  Bot measurement: `docs/reference/tuning.md`, v0.16c.
+
 ## New in v0.16b (what to try)
 
 Mark's mail of 23 Dec 2026 on `playtest-v0.16`: "Mike should have the stress ball as beginning
