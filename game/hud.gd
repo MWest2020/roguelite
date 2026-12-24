@@ -670,7 +670,31 @@ func _status_colour(k: int) -> Color:
 	return _c(str(sc.get(id, "paper")))
 
 
+var _held_badges: Array = []
+
+
+## Round 8: the badges of the statuses that hold a heart, under their hearts, over everything else
+## in the HUD (a floor banner or a toast never covers them).
+func _draw_held_badges() -> void:
+	var vio := Color(0.66, 0.6, 0.86)
+	for b in _held_badges:
+		var hx: float = b[0]
+		var k: int = b[1]
+		var left: float = b[2]
+		var sc: Color = b[3]
+		var ib := Vector2(hx + 1, BAND + 2)
+		draw_rect(Rect2(hx + 5, HEART_Y + HEART.y, 1, ib.y - HEART_Y - HEART.y - 1), vio)
+		draw_rect(Rect2(ib - Vector2(2, 2), Vector2(12, 16)), Color(0.11, 0.1, 0.16))
+		draw_rect(Rect2(ib - Vector2(1, 1), Vector2(10, 10)), vio, false, 1.0)
+		if k < status_icons.size() and status_icons[k] != null:
+			draw_texture(status_icons[k], ib, Color(1.25, 1.25, 1.25))
+		draw_rect(Rect2(ib + Vector2(-1, 10), Vector2(10, 3)), Color(0.22, 0.2, 0.32))
+		draw_rect(Rect2(ib + Vector2(-1, 10), Vector2(floorf(10.0 * left), 3)), sc.lightened(0.35))
+	_held_badges.clear()
+
+
 func _player_statuses() -> void:
+	_held_badges.clear()
 	# v0.17 (round-2 review) in the band: a bad status's timer runs as a bar under the heart it
 	# holds (its colour), and every status's icon sits right of the hearts with its own bar; what
 	# does not fit before the room line hangs under the band as before.
@@ -688,18 +712,8 @@ func _player_statuses() -> void:
 			# from the heart, its icon in a violet frame and one draining bar (no second badge).
 			var hx := _held_x[held]
 			held += 1
-			var vio := Color(0.59, 0.54, 0.74)
-			var ib := Vector2(hx + 1, BAND + 2)
-			draw_rect(Rect2(hx + 5, HEART_Y + HEART.y, 1, ib.y - HEART_Y - HEART.y - 1), vio)
-			# Round 6: the icon on a pale plate (the dark status icons vanished on ink), the timer a
-			# pale bar under it with an ink gap before the frame.
-			draw_rect(Rect2(ib - Vector2(1, 1), Vector2(10, 14)), _c("ink"))
-			draw_rect(Rect2(ib - Vector2(1, 1), Vector2(10, 14)), vio, false, 1.0)
-			draw_rect(Rect2(ib, Vector2(8, 8)), Color(0.85, 0.82, 0.94))
-			if k < status_icons.size() and status_icons[k] != null:
-				draw_texture(status_icons[k], ib)
-			draw_rect(Rect2(ib + Vector2(0, 9), Vector2(8, 2)), Color(0.22, 0.2, 0.32))
-			draw_rect(Rect2(ib + Vector2(0, 9), Vector2(floorf(8.0 * left), 2)), Color(0.91, 0.88, 1.0))
+			# Round 8: drawn after the tickers and banners (_draw_held_badges), never under them.
+			_held_badges.append([hx, k, left, _status_colour(k)])
 			continue
 		var at := Vector2(x, 4)
 		if x + 10.0 > 120.0:
@@ -972,6 +986,7 @@ func _draw() -> void:
 		var tl := _wrap_words(_small, SMALL_SIZE, _toast_text, TICKER_WRAP)
 		if not tl.is_empty():
 			_ticker(tl[0], tl.slice(1, 1 + TICKER_LINES), _toast_time, "paper")
+	_draw_held_badges()
 	if _hint_time > 0.0:
 		var lines := _wrap(_small, SMALL_SIZE, tr(HINT_KEYS.get(scheme, "UI_HINT_MOUSE")), 440.0)
 		for pass_ in 2:

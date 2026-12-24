@@ -31,6 +31,7 @@ const WALK_TICKS := 6
 ## A hit shows the hit row this long (the first half frame 1, then frame 2), when nothing with a
 ## promise runs (a hit never hides a tell: AGENTS.md rule 8, docs/plans/v0.17.md §4.4).
 const HIT_TICKS := 12
+const WALK_MIN := 14.0
 ## Round 4: the squash (frame 1) only HIT_F1 ticks, the recoil (frame 2) the rest, so under steady
 ## fire the second frame is seen too.
 const HIT_F1 := 4
@@ -95,7 +96,8 @@ static func pick(sim: CoreSim, e: int, anim: Dictionary, moved: bool, speed := 0
 		return ["windup" + row_set(anim, "dash", ""), 2]
 	if en.mp_s[e] == 2 and en.move_pat[e] == EnemyPool.MP_PATROL:
 		return ["surprised", 0]
-	if phase == EnemyPhase.MOVE:
+	# Round 8: a push from the crowd or a knock is no step: below WALK_MIN units/s it stands.
+	if phase == EnemyPhase.MOVE and speed >= WALK_MIN:
 		# The cadence follows the feet: a dart or a charge pumps the legs faster.
 		var n := int(anim.get("frames", {}).get("walk", ROWS["walk"][1]))
 		var per := clampi(roundi(float(WALK_TICKS) * 70.0 / maxf(speed, 1.0)), 3, 10)

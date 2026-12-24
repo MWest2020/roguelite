@@ -37,9 +37,9 @@ void fragment() {
 	// but keeps the ink and the tell's contour, so the pose and the threat still read.
 	if (v_mod.r > 2.4 && tex.a >= 0.01) {
 		// Round 6: a red over 2.9 is the full flash, 2.4-2.9 the half one (bosses, wind-ups).
-		float amt = v_mod.r > 2.9 ? 0.8 : 0.42;
+		float amt = v_mod.r > 2.9 ? 0.58 : 0.36;
 		float luma = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
-		if (is_contour(tex) || luma < 0.14) {
+		if (is_contour(tex) || luma < 0.22) {
 			COLOR = vec4(tex.rgb, tex.a * v_mod.a);
 		} else {
 			COLOR = vec4(mix(tex.rgb, vec3(1.0, 0.97, 0.9), amt), tex.a * v_mod.a);
