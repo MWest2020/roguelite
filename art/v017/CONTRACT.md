@@ -58,16 +58,16 @@ look. RGBA, transparent background.
 | Row | Name | Frames | Shown | Reads as |
 |---|---|---|---|---|
 | 0 | `idle` | 4 | standing (the code runs it at ~6 fps): a breath and a fidget of its own (the Klant taps his watch, the Stagiair bounces, the PM checks her clipboard, the Printer's status light blinks) | "not yet" |
-| 1 | `walk` | 4 | moving, the gait of the table | its personality |
+| 1 | `walk` | 6 | moving, the gait of the table (round 3: 6 frames for all eight) | its personality |
 | 2 | `windup` | 3 | move A's tell: frame 1 the start, 2 deeper, 3 the **held** tell (kept until it strikes). Frame 3 has a 1 px bright yellow contour `#ffe854` outside the ink (as in the preview) | what comes and from where |
-| 3 | `attack` | 2 | move A: frame 1 the strike (the lunge, the throw, the slam's impact), frame 2 the follow-through, off balance: the opening to punish | "now", then "hit it now" |
+| 3 | `attack` | 3 | move A: frame 1 the strike (the lunge, the throw, the slam's impact, a smear), frame 2 the follow-through, frame 3 the off-balance recovery: the opening to punish | "now", then "hit it now" |
 | 4 | `hit` | 2 | a hit lands: 1 thrown back, eyes shut; 2 half way back | it felt that |
 | 5 | `death` | 6 | freed (no gore): 1 a jolt, body stiff, eyes flare white; 2 and 3 the AI is pushed out: rows of the sprite slip sideways like a bad signal, teal `#4fe3d0` and violet `#9a6bff` pixels peel off the outline; 4 the plain colleague (plain white eyes with dark pupils, no teal anywhere) dazed, a hand at the head; 5 and 6 two steps of a confused walk away. The printer: 4-6 a plain printer, screen dark, a sheet sliding out, a small hop | gone, harmlessly |
-| 6 | `surprised` | 2 | 1 a startled hop (feet 3 px off the bottom row, arms out, eyes wide, mouth an O); 2 landed, leaning back, eyes still wide. Shown when it notices you at the start of a room and when it is dazed (a dash into a wall) | "!" without a "!" |
+| 6 | `surprised` | 5 | 1 a startled recoil away from the player (feet 3 px off the ground, hands up near the face); 2 landed, leaning back, eyes wide (coming in); 3 dazed with stars (a dash into a wall); 4-5 the roar of a boss's phase change (inhale and swell, then mouth wide and arms thrown wide). No contour | "!" without a "!" |
 | 7 | `windup_b` | 3 | move B's tell, as row 2 (frame 3 held, yellow contour) | |
-| 8 | `attack_b` | 2 | move B, as row 3 | |
-| 9 | `windup_c` | 3 | HR only: move C | |
-| 10 | `attack_c` | 2 | HR only: move C | |
+| 8 | `attack_b` | 3 | move B, as row 3 | |
+| 9 | `windup_c` | 3 | move C's tell | |
+| 10 | `attack_c` | 3 | move C (Klant's rant, the Manager's memo ring, HR's slam) | |
 
 So a colleague's sheet is 264 x 576 (6 x 44 by 9 x 64), the Klant's included; the Stagiair has no
 move B: rows 7-8 stay empty (264 x 448 is fine too); HR's is 336 x 880.
@@ -125,3 +125,12 @@ Outputs only under `art/v017/`, `themes/b_helpdesk/anim/`, `themes/b_helpdesk/hu
 listed PNGs in place. No `.gd`, no other JSON. Make a `check.png` per script (a composed still at 2x:
 the sheets laid out with row labels drawn as coloured bars, not text; a room base before and after;
 a few outlined strips) and look at it before handing back.
+
+## Review rounds (24 Dec 2026)
+
+After the first independent reviews the contract grew: the held tell's contour colour says the
+threat class (projectile lemon `#fff05a`, body hit vermilion `#ff4a2b`, harmless orchid `#d896ff`);
+the thrown thing of a directional set is not drawn in the held tell and strike frames but in
+`anim/<sheet>-aim.png` (16x16 cells A, B, C, pointing right, grip at (3, 8)), turned to the aim by
+the code at the hand given in `art/v017/anchors.json` (merged into `enemies.json` `anim.aim`);
+`hud/hearts.png` has 12 frames (the half containers 8-11) and `hud/backup-break.png` 3.

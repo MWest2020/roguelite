@@ -87,7 +87,9 @@ func level_up(at: Vector2) -> void:
 
 ## v0.17 (round-1 review, game feel): seconds of the red edge flash when the player is hit.
 var hurt_flash := 0.0
-const HURT_FLASH := 0.16
+const HURT_FLASH := 0.25
+## v0.17 the enemy types drawn from a sheet (main.gd): their tells need no extra glint.
+var anim_types := {}
 
 
 func ingest() -> void:
@@ -96,9 +98,9 @@ func ingest() -> void:
 	for ev in sim.ev_hits:
 		var hp: Vector2 = ev[1]
 		var away := (hp - sim.player_pos).normalized()
-		for k in 3:
-			var a := away.angle() + rng.randf_range(-0.7, 0.7)
-			_parts.append([hp + Vector2(0, -18) - away * 8.0, Vector2(cos(a), sin(a)) * rng.randf_range(50.0, 90.0), 0.14,
+		for k in 5:
+			var a := away.angle() + rng.randf_range(-0.6, 0.6)
+			_parts.append([hp + Vector2(0, -18) - away * 8.0, Vector2(cos(a), sin(a)) * rng.randf_range(60.0, 120.0), 0.16,
 				[pal["paper"], pal.get("glitch-cyan", pal["paper"]), pal["fluorescent"]][k % 3], 1])
 	if not sim.ev_defeated.is_empty():
 		# Every free gets a beat: a micro shake.
@@ -340,9 +342,9 @@ func _draw() -> void:
 		var c: Color = pal.get("alert", Color(0.9, 0.2, 0.25))
 		c.a = 0.55 * hurt_flash / HURT_FLASH
 		var sz := Vector2(GameView.SIZE)
-		for i in 3:
+		for i in 4:
 			var cc := c
-			cc.a *= 1.0 - i * 0.3
+			cc.a *= 1.0 - i * 0.22
 			draw_rect(Rect2(Vector2(i, 18 + i), sz - Vector2(2 * i, 18 + 2 * i)), cc, false, 1.0)
 	var ring_c: Color = pal["player-shot"]
 	for r in _rings:
@@ -607,11 +609,25 @@ func _body_tells() -> void:
 			continue
 		var c0 := GameView.to_screen(en.pos[e])
 		var head := c0 + Vector2(0, -float(en.hurt_up[e]) * GameView.SCALE - 4.0)
-		if en.mv_state[e] == EnemyPool.MV_WINDUP and EnemyPose.of(sim, e)["glint"]:
+		# v0.17 a drawn colleague tells with its sheet (the glint is the thing in its hand).
+		if en.mv_state[e] == EnemyPool.MV_WINDUP and not anim_types.has(int(en.type[e])) and EnemyPose.of(sim, e)["glint"]:
 			var d: Vector2 = en.mv_dir[e]
 			var at := c0 + Vector2(signf(d.x) * 7.0, -10.0)
 			draw_rect(Rect2(at - Vector2(2, 0), Vector2(5, 1)), glint)
 			draw_rect(Rect2(at - Vector2(0, 2), Vector2(1, 5)), glint)
+		# v0.17 a body hit (dash, slam) about to go: the feet scuff the carpet behind the line it
+		# will take (a shape cue next to the contour's colour).
+		if en.mv_state[e] == EnemyPool.MV_WINDUP and anim_types.has(int(en.type[e])) and EnemyPhase.move_kind(sim, e) in ["dash", "slam"]:
+			var f := EnemyPhase.fill(sim, e)
+			if f > 0.38:
+				var back: Vector2 = -en.mv_dir[e] if en.mv_dir[e].length_squared() > 0.01 else Vector2.LEFT
+				var feet := c0 + Vector2(0, 16)
+				var dust: Color = pal["wall"]
+				dust.a = 0.7
+				for k in 3:
+					var ph := float((sim.tick / 4 + k * 2) % 6) / 6.0
+					var at := feet + (back * (6.0 + 8.0 * ph) + back.orthogonal() * float(k - 1) * 3.0).round() + Vector2(0, -roundf(2.0 * ph))
+					draw_rect(Rect2(at, Vector2(2, 2)), dust)
 		if en.held[e] > 0.0:
 			var tc: Color = pal.get("glitch-cyan", Color(0.3, 0.9, 0.9))
 			var mid := c0 + Vector2(0, -4)

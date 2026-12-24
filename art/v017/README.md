@@ -23,10 +23,13 @@
   one becomes ink (never across a frame border; soft shadows and auras are left alone; a
   wearable gets no ink where it lies on the body). A pixel is possessed teal after the pass
   exactly when it was before (the glow rule of `game/main.gd` `_glow_texture`).
-- **Furniture and props.** Chroma down 30 %, a little cooler, 22 % darker, and luma above 0.40
-  keeps 45 % of its rise (second pass after the first reviews: no desk, cabinet or screen is
-  brighter than a colleague's face, also in greyscale; furniture tops out at luma 0.55); the
-  outline closed the same way.
+- **Furniture and props.** Chroma down 40 %, a little cooler, 32 % darker, and luma above 0.36
+  keeps 40 % of its rise (third pass after the reviews: no desk top, cabinet or screen is
+  brighter than a colleague's face, also in greyscale). The outline is closed the same way.
+  Furniture nobody can use (everything in `room/` but the water cooler, and `props/drift/`)
+  has its line in dark slate `#222534` instead of ink; what the player can use or break
+  (`props/`: terminals, vending machines, computers, parcels, notes) keeps true ink, like the
+  fighters and the pickups.
 - **The floor.** Inside the walkable floor (the shell geometry of `art/departments/build.py`):
   one flat tone in the look's own hue at luma 0.14 (a look that was darker keeps its level), the
   old checker found as a model (tile size and offset) and redrawn as faint tiles with a 1 px
@@ -34,6 +37,10 @@
   the dashed line, the ring) a step lighter in their own hue, and one low two-band pool of light
   under each ceiling panel (+0.016 luma per band). The old dither and baked shade are gone.
   The open-plan look leaves its olive brown for a cool grey-teal (it read warm and light).
+  Per look and per base variant two or three quiet details: a worn path between the four doors
+  (+0.010 luma, a ragged dithered edge), cable covers from a wall to a floor box (darker than
+  the floor), and on the carpet looks a rug (a border line, the field a touch darker). Pools
+  and details together never lift the tone by more than 0.032.
   Mean floor luma over the 42 bases: 0.168 before, 0.131 after (Helpdesk 0.223 to 0.142).
 - **Walls, doors, front walls.** Chroma down 15 %, a touch cooler, and luma above 0.22 keeps
   40 % of its rise, so a white wall no longer outshines the colleagues; the lamps' glass stays.

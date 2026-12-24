@@ -33,6 +33,15 @@ TH = "themes/b_helpdesk/"
 HERE = Path(__file__).resolve().parent
 
 INK = (0x14, 0x12, 0x1C)
+# The line of furniture nobody can use (desks, cabinets, plants, floating clutter): a dark slate,
+# so true ink stays with the fighters, the pickups and what the player can use or break.
+SLATE_LINE = (0x22, 0x25, 0x34)
+USABLE_ROOM = {"cooler.png"}                         # read with the action button (room_view.gd)
+DETAIL_STEP = 0.010       # a floor detail (worn path, rug) differs this much in luma
+FLOOR_LIFT_MAX = 0.032    # pools and details together never lift the floor's tone by more
+LOOK_KIND = {"": "carpet", "open": "carpet", "hr": "carpet", "marketing": "carpet", "board": "carpet",
+             "upper": "carpet", "service": "tech", "server": "tech", "strato": "tech", "orbit": "tech",
+             "roof": "tech", "cloud": "space", "deep": "space", "conclave": "space"}
 W, H = 480, 270
 # The room shell's geometry (art/departments/build.py; game/room_view.gd draws the base at 0,0 and
 # core/room_layout.gd INNER is the same rectangle in Core units, twice the size).
@@ -45,10 +54,10 @@ LIGHTS_X = (120, 360)
 
 CHAR_SAT = 1.30
 DARK_LIFT = 0.055         # added to a character's darkest tones, fading out towards the light ones
-PROP_SAT = 0.70
-PROP_GAIN = 0.78
-PROP_KNEE = 0.40          # furniture luma above this keeps PROP_SLOPE of its rise: nothing in the
-PROP_SLOPE = 0.45         # room is brighter than a colleague's face, also in greyscale
+PROP_SAT = 0.60
+PROP_GAIN = 0.68
+PROP_KNEE = 0.36          # furniture luma above this keeps PROP_SLOPE of its rise: nothing in the
+PROP_SLOPE = 0.40         # room is brighter than a colleague's face, also in greyscale
 WALL_SAT = 0.85
 WALL_KNEE = 0.22
 WALL_SLOPE = 0.40
@@ -207,7 +216,8 @@ def neighbours4(m: np.ndarray) -> np.ndarray:
     return p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
 
 
-def close_outline(a: np.ndarray, frames: int = 1, keep_clear: np.ndarray | None = None) -> np.ndarray:
+def close_outline(a: np.ndarray, frames: int = 1, keep_clear: np.ndarray | None = None,
+                  colour: tuple[int, int, int] = INK) -> np.ndarray:
     """A closed 1 px ink outline per frame. Most of the sprite's own edge is ink already (the
     strips were drawn with it): only where an opaque, not-dark pixel touches a transparent one,
     that transparent pixel becomes ink. Never across a frame border, and a silhouette that touches
@@ -225,7 +235,7 @@ def close_outline(a: np.ndarray, frames: int = 1, keep_clear: np.ndarray | None 
         if keep_clear is not None:
             ring &= ~keep_clear[:, f * fw:(f + 1) * fw]
         o = out[:, f * fw:(f + 1) * fw]
-        o[ring, 0], o[ring, 1], o[ring, 2], o[ring, 3] = INK[0] / 255.0, INK[1] / 255.0, INK[2] / 255.0, 1.0
+        o[ring, 0], o[ring, 1], o[ring, 2], o[ring, 3] = colour[0] / 255.0, colour[1] / 255.0, colour[2] / 255.0, 1.0
     return out
 
 
@@ -360,7 +370,7 @@ def pass_wear(counts: dict[str, int]) -> int:
 # ---------------------------------------------------------------------------------------------
 # furniture, props, walls
 
-def furniture(a: np.ndarray, outline: bool = True) -> np.ndarray:
+def furniture(a: np.ndarray, outline: bool = True, slate: bool = False) -> np.ndarray:
     out = a.copy()
     c = cool(saturate(a[..., :3], PROP_SAT)) * PROP_GAIN
     l = luma(c)
@@ -368,7 +378,10 @@ def furniture(a: np.ndarray, outline: bool = True) -> np.ndarray:
     out[..., :3] = c * (target / np.maximum(l, 1e-6))[..., None]
     ink = is_ink(a)
     out[ink] = a[ink]
-    return close_outline(out) if outline else out
+    if slate:
+        for k in range(3):
+            out[..., k][ink] = SLATE_LINE[k] / 255.0
+    return close_outline(out, colour=SLATE_LINE if slate else INK) if outline else out
 
 
 def wall_tone(rgb: np.ndarray) -> np.ndarray:
@@ -417,7 +430,7 @@ def lamp_mask(rgb: np.ndarray) -> np.ndarray:
     m = np.zeros((H, W), dtype=bool)
     for x in LIGHTS_X:
         box = l[HUD:38, x - 30:x + 31]
-        glass = (box > 0.62) & (box >= box.max() - 0.08)
+        glass = (box > 0.55) & (box >= np.percentile(box, 96) - 0.10)
         core = box_mean(glass, 1) > 6.5 / 9.0        # solid glass, not the dithered glow round it
         m[HUD:38, x - 30:x + 31] = glass & (box_mean(core, 1) > 0.0)
     return m
@@ -499,7 +512,58 @@ def drawn(mask: np.ndarray, least: int) -> np.ndarray:
     return out
 
 
-def dark_floor(rgb: np.ndarray, m: np.ndarray, family: tuple[float, float] | None = None) -> tuple[np.ndarray, float, float]:
+def floor_details(tone: np.ndarray, base_l: float, look: str, variant: int) -> np.ndarray:
+    """Two or three quiet things on the floor, per look and per base variant: a worn path between
+    the four doors (a touch lighter, a ragged dithered edge), cable covers from the back or a
+    side wall to a floor box, and on a carpet a rug (a border line, the field a touch darker).
+    Nothing lifts the floor's tone by more than FLOOR_LIFT_MAX in all; the dark lines are darker
+    than the floor, never lighter."""
+    kind = LOOK_KIND.get(look, "carpet")
+    ys, xs = np.mgrid[0:H, 0:W].astype(float)
+    bay = BAYER[ys.astype(int) & 3, xs.astype(int) & 3]
+    out = tone.copy()
+    cy, cx = 160.0, 240.0                                # the side doors' and the top door's line
+    # The worn path: a cross from door to door.
+    wob_h = 8.0 + 1.6 * np.sin(xs * 0.11 + variant * 2.1) + 1.2 * np.sin(xs * 0.037 + 1.0)
+    wob_v = 10.0 + 1.6 * np.sin(ys * 0.13 + variant * 1.3) + 1.2 * np.sin(ys * 0.041 + 2.0)
+    level = np.maximum((wob_h - np.abs(ys - cy)) / 3.0, (wob_v - np.abs(xs - cx)) / 3.0)
+    path = np.clip(level, 0.0, 1.0) > bay
+    rug = np.zeros((H, W), dtype=bool)
+    if kind == "carpet" and variant != 2:
+        x0, y0, x1, y1 = ((150, 128, 330, 206), (60, 176, 196, 240))[variant]
+        rug = (xs >= x0) & (xs <= x1) & (ys >= y0) & (ys <= y1)
+        border = rug & ((xs == x0) | (xs == x1) | (ys == y0) | (ys == y1))
+        inner = rug & ((xs == x0 + 3) | (xs == x1 - 3) | (ys == y0 + 3) | (ys == y1 - 3)) \
+            & (xs >= x0 + 3) & (xs <= x1 - 3) & (ys >= y0 + 3) & (ys <= y1 - 3)
+        out = np.where(rug, out - DETAIL_STEP * 0.6, out)
+        out = np.where(border, base_l * 0.74, out)
+        out = np.where(inner, out + DETAIL_STEP * 1.6, out)
+    if kind != "space" or variant == 0:
+        out = np.where(path & ~rug, out + DETAIL_STEP, out)
+    out = np.minimum(out, base_l * (1.0 + TILE_STEP) + FLOOR_LIFT_MAX)
+    # Cable covers: (x, y, length, vertical).
+    runs = {0: [(150, WALL_BOTTOM + 3, 54, True)], 1: [(332, WALL_BOTTOM + 3, 70, True)],
+            2: [(96, WALL_BOTTOM + 3, 44, True), (400, 214, 54, False)]}[variant]
+    if kind == "tech":
+        runs = runs + [((380, WALL_BOTTOM + 3, 40, True), (120, WALL_BOTTOM + 3, 62, True), (300, WALL_BOTTOM + 3, 36, True))[variant]]
+    xi, yi = xs.astype(int), ys.astype(int)
+    for x, y, n, vertical in runs:
+        along, across = (yi - y, xi - x) if vertical else (xi - x, yi - y)
+        on = (along >= 0) & (along < n)
+        out = np.where(on & (across == -1), base_l * 1.16, out)
+        out = np.where(on & ((across == 0) | (across == 1)), base_l * 0.72, out)
+        out = np.where(on & (across >= 0) & (across <= 1) & (along % 9 == 8), base_l * 0.58, out)
+        ex, ey = (x, y + n) if vertical else (x + n, y)
+        box = (np.abs(xi - ex - (0 if not vertical else 0)) <= 3) & (np.abs(yi - ey) <= 3)
+        rim = box & ((np.abs(xi - ex) == 3) | (np.abs(yi - ey) == 3))
+        out = np.where(box, base_l * 0.84, out)
+        out = np.where(rim, base_l * 0.60, out)
+        out = np.where((xi == ex) & (yi == ey), base_l * 1.20, out)
+    return out
+
+
+def dark_floor(rgb: np.ndarray, m: np.ndarray, family: tuple[float, float] | None = None,
+               look: str = "", variant: int = 0) -> tuple[np.ndarray, float, float]:
     """The floor of one room base, dark and calm, in the look's own colour family: one flat tone,
     the old checker as faint tiles with a 1 px seam, the old lines (cables, grid lines) a step
     darker and its specks (carpet grain, stars, the dashed line, the ring) a step lighter in
@@ -523,7 +587,7 @@ def dark_floor(rgb: np.ndarray, m: np.ndarray, family: tuple[float, float] | Non
     tiles = fit_checker(small / np.maximum(big, 1e-6) - 1.0, m)
     if tiles is not None:
         tone = np.where(tiles[1], base_l * SEAM, base_l * (1.0 + TILE_STEP * tiles[0]))
-    tone = tone + POOL_STEP * pools()
+    tone = floor_details(tone + POOL_STEP * pools(), base_l, look, variant)
     # The wall's foot and the side walls throw a little shade.
     ys = np.arange(H)[:, None] * np.ones((1, W))
     tone = np.where(ys <= WALL_BOTTOM + 2, tone * 0.78, tone)
@@ -545,12 +609,13 @@ def dark_floor(rgb: np.ndarray, m: np.ndarray, family: tuple[float, float] | Non
     return out, before, float(luma(out)[m].mean())
 
 
-def room_base(a: np.ndarray, m: np.ndarray, family: tuple[float, float] | None = None) -> tuple[np.ndarray, float, float]:
+def room_base(a: np.ndarray, m: np.ndarray, family: tuple[float, float] | None = None,
+              look: str = "", variant: int = 0) -> tuple[np.ndarray, float, float]:
     rgb = a[..., :3]
     walls = wall_tone(rgb)
     lamps = lamp_mask(rgb)
     walls[lamps] = rgb[lamps]
-    floor, before, after = dark_floor(rgb, m, family)
+    floor, before, after = dark_floor(rgb, m, family, look, variant)
     out = a.copy()
     out[..., :3] = np.where(m[..., None], floor, walls)
     return out, before, after
@@ -567,19 +632,22 @@ def pass_rooms() -> tuple[dict[str, int], dict[str, tuple[float, float]]]:
         name = Path(path).name
         a = load(path)
         if name.startswith("base"):
-            out, before, after = room_base(a, m, FLOOR_FAMILY.get(Path(path).parent.name))
+            look = Path(path).parent.name
+            look = "" if look == "room" else look
+            variant = int(name[5]) if name.startswith("base-") else 0
+            out, before, after = room_base(a, m, FLOOR_FAMILY.get(look), look, variant)
             lum[path[len(TH + "room/"):]] = (before, after)
         elif "door" in name or name.startswith("front-wall"):
             out = wall_sprite(a)
         else:
-            out = furniture(a)
+            out = furniture(a, slate=name not in USABLE_ROOM)
         save(path, out)
         n["room"] += 1
     for path in git_ls(TH + "props/"):
         name = Path(path).name
         if path in SKIP or name.startswith(FURNITURE_SKIP):
             continue
-        save(path, furniture(load(path)))
+        save(path, furniture(load(path), slate="/drift/" in path))
         n["props"] += 1
     return n, lum
 

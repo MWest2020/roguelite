@@ -4056,7 +4056,7 @@ func _pattern_tick(e: int, def: Dictionary, attacks: Array, to_player: Vector2, 
 
 
 ## v0.17 (docs/plans/v0.17.md §4.2) the readable minimum windup per tell kind, seconds.
-const MIN_WINDUP := {"shot": 0.35, "dash": 0.5, "slam": 0.6, "ring": 0.7, "summon": 0.7, "rally": 0.35, "bounce": 0.5}
+const MIN_WINDUP := {"shot": 0.45, "dash": 0.5, "slam": 0.6, "ring": 0.7, "summon": 0.7, "rally": 0.35, "bounce": 0.5}
 ## The next dash of a chain comes quicker (it is already told), but not quicker than this.
 const MIN_CHAIN_WINDUP := 0.3
 
@@ -4234,6 +4234,7 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 
 func _end_move(e: int, at: Dictionary) -> void:
 	enemies.mv_state[e] = EnemyPool.MV_NONE
+	enemies.recover_tick[e] = tick
 	enemies.stun[e] = maxf(enemies.stun[e], float(at.get("recover", 0.35)))
 
 
@@ -4406,8 +4407,8 @@ var _ai_squad_ready := {}
 ## A pattern blocked by a wall walks straight at you for MP_FALLBACK_TICKS.
 const MP_FALLBACK_TICKS := 30
 ## v0.17 the beat before a dart's burst and a patrol's charge (their tell), seconds.
-const READY_S := 0.16
-const ALERT_S := 0.25
+const READY_S := 0.35
+const ALERT_S := 0.35
 var _mp_blocked := {}
 
 
@@ -5038,8 +5039,8 @@ func _squad_call(e: int, def: Dictionary, at: Dictionary) -> void:
 ## of stacking on one spot. At most 64 enemies: about 2000 pair checks per tick.
 ## v0.17 personal space between colleagues: within SPACE x their two bodies they drift apart by
 ## SPACE_PUSH of the overlap per tick.
-const SPACE := 1.8
-const SPACE_PUSH := 0.06
+const SPACE := 2.4
+const SPACE_PUSH := 0.1
 
 
 func _separate_enemies() -> void:

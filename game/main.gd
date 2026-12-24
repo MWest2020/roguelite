@@ -51,10 +51,14 @@ const HIT_TICKS := 9
 const HIT_FLASH := Color(3.0, 3.0, 3.0)
 ## v0.17 a freed colleague's walk off, game units per second.
 const FREED_WALK := 70.0
+## A boss's glitch runs at this share of the colleagues' speed (it takes longer to let go).
+const BOSS_GLITCH_RATE := 0.4
 ## v0.17 hit-stop frames: a hit on the player, a boss or champion freed.
 const HITSTOP_HURT := 4
 const HITSTOP_BIG := 6
+const HITSTOP_FREE := 2
 var _hitstop := 0
+var _small_stop_tick := -100
 const FREED_SECONDS := 0.45
 const FREED_BOSS := 0.9
 const FREED_POOL := 24
@@ -138,6 +142,11 @@ const FACE_DEAD := 10.0
 const FACE_HOLD := 12
 ## The drawn sheets' eye glow, on top of the theme's strength (their eyes are small).
 const ANIM_GLOW := 0.6
+## v0.17 round 2: pixels a tell coils back along its line; the least ticks between two hit flashes.
+const COIL_PX := 5.0
+const FLASH_GAP := 6
+var _flash_tick := {}
+var _shadow_tex: Dictionary = {}
 ## Pixels from an aim thing's grip to its centre (the aim sheet's cells grip at x 3 of 16).
 const AIM_GRIP := 5.0
 var _glow_sprites: Array[Sprite2D] = []
@@ -1028,6 +1037,9 @@ func _build_nodes() -> void:
 		_freed_sprites.append(fs)
 	_fx = preload("res://game/fx_view.gd").new()
 	_fx.pal = pal
+	for t in pack.enemy_defs().size():
+		if pack.enemy_defs()[t].get("anim", null) is Dictionary:
+			_fx.anim_types[t] = true
 	var status_colors: Array[Color] = []
 	var sc: Dictionary = pack.meta.get("statusColors", {})
 	for id in StatusTable.CORE_IDS:
@@ -1605,23 +1617,22 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 	s.flip_h = want_left
 	var side := -1.0 if want_left else 1.0
 	var fill := EnemyPhase.fill(sim, k) if state == EnemyPool.MV_WINDUP else 0.0
-	var tell := str(got[0]).begins_with("windup")
-	var bright := 1.0
+	var tell := str(got[0]).begins_with("windup") and state == EnemyPool.MV_WINDUP
+	var glint := false
 	if tell:
 		# Coil back along the line, 2D: the body says which way, also straight up or down.
 		var coil := clampf(fill / EnemyAnim.WINDUP_HELD, 0.0, 1.0)
-		off -= (dir * 3.0 * coil).round()
+		off -= (dir * COIL_PX * coil).round()
 		if fill > EnemyAnim.WINDUP_HELD:
-			# The held tell trembles, faster towards the release.
+			# The held tell trembles across the line, faster towards the release.
 			var rate := 3 if fill < 0.85 else 1
-			off.x += float((sim.tick / rate + id) % 3 - 1)
-		# The line locks (the aim stops following) and the last moment before it goes: a flash.
+			off += (dir.orthogonal() * float((sim.tick / rate + id) % 3 - 1)).round()
+		# The line locks (the aim stops following) and the last moment before it goes: the thing
+		# in the hand glints white.
 		var at_idx := int(en.mv_attack[k])
 		var defs_at: Array = pack.enemy_defs()[t].get("attacks", [])
 		var track := float(defs_at[at_idx].get("track", CoreSim.TRACK)) if at_idx < defs_at.size() else CoreSim.TRACK
-		var left_s := en.mv_t[k]
-		if absf(fill - track) < 0.04 or left_s < 0.07:
-			bright = 1.25
+		glint = absf(fill - track) * en.mv_len[k] < 0.035 or en.mv_t[k] < 0.05
 	elif state == EnemyPool.MV_DASH:
 		off += (dir * 2.0).round()
 	elif state == EnemyPool.MV_PHASE:
@@ -1641,8 +1652,21 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 		var away := (en.pos[k] - sim.player_pos).normalized()
 		off += (away * 3.0 * u * amp).round()
 	s.position = base + off
-	s.modulate = HIT_FLASH if since >= 0 and since < 3 and en.hurt_tick[k] >= 0 else _enemy_tint * bright
+	# The flash: two ticks, at most once every FLASH_GAP ticks (under fire it never stays white).
+	var flash := false
+	if en.hurt_tick[k] >= 0 and since >= 0 and since < 2:
+		var last: int = _flash_tick.get(id, -1000)
+		if sim.tick - last >= FLASH_GAP or sim.tick - last < 2:
+			if sim.tick - last >= FLASH_GAP:
+				_flash_tick[id] = sim.tick
+			flash = true
+	s.modulate = HIT_FLASH if flash else _enemy_tint
+	# A colleague acting out a tell is drawn over the others (its tell is never hidden by a crowd).
+	s.z_index = 1 if state != EnemyPool.MV_NONE else 0
 	_draw_aim(k, t, s, str(got[0]), int(got[1]), dir, want_left)
+	if glint and _aim_sprites[k].visible:
+		_aim_sprites[k].modulate = HIT_FLASH
+	_shadow(k, cell, off)
 	var g := _glow_sprites[k]
 	var gt: Texture2D = _anim_glows[t] if t < _anim_glows.size() else null
 	g.visible = gt != null
@@ -1655,6 +1679,35 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 		g.frame = s.frame
 		g.flip_h = s.flip_h
 		g.self_modulate.a = _glow_strength * ANIM_GLOW * STAGE_GLOW[clampi(_stage, 0, 3)] * (0.75 + 0.25 * sin(sim.tick * 0.08 + en.id[k]))
+
+
+## v0.17 a contact shadow under a drawn colleague (the sheets have none baked in): a dark ellipse
+## under the feet that stays on the floor and shrinks while it is off the ground.
+func _shadow(k: int, cell: Vector2i, off: Vector2) -> void:
+	var s := _enemy_sprites[k]
+	var sh: Sprite2D = s.get_node_or_null("shadow")
+	if sh == null:
+		sh = Sprite2D.new()
+		sh.name = "shadow"
+		sh.show_behind_parent = true
+		sh.centered = true
+		s.add_child(sh)
+	var w := 26 if cell.x >= 56 else 20
+	if not _shadow_tex.has(w):
+		var img := Image.create(w, 6, false, Image.FORMAT_RGBA8)
+		for y in 6:
+			for x in w:
+				var dx := (x + 0.5 - w / 2.0) / (w / 2.0)
+				var dy := (y + 0.5 - 3.0) / 3.0
+				if dx * dx + dy * dy <= 1.0:
+					img.set_pixel(x, y, Color(0.043, 0.039, 0.07, 0.45))
+		_shadow_tex[w] = ImageTexture.create_from_image(img)
+	sh.texture = _shadow_tex[w]
+	sh.visible = true
+	# The shadow stays on the floor: undo the lift, keep the sideways shift.
+	sh.position = Vector2(0, -2 - minf(off.y, 0.0))
+	var lift := clampf(-off.y / 6.0, 0.0, 0.5)
+	sh.scale = Vector2(1.0 - lift, 1.0 - lift)
 
 
 ## v0.17 the thrown thing in the hand of a directional tell (enemies.json `anim.aim`: the sheet of
@@ -1681,7 +1734,8 @@ func _draw_aim(k: int, t: int, s: Sprite2D, row: String, frame: int, dir: Vector
 	a.frame = SpriteAtlas.frame_for(d)
 	# The grip sits AIM_GRIP px behind the thing's centre along the aim.
 	a.position = s.position + Vector2(hx, float(hand[1])) + (d.normalized() * AIM_GRIP).round()
-	a.modulate = s.modulate
+	a.modulate = _enemy_tint
+	a.z_index = s.z_index + 1
 	a.visible = true
 
 
@@ -1711,7 +1765,7 @@ func _free_anim(at: Vector2, t: int, rank: int) -> void:
 		fs.scale = Vector2.ONE
 		fs.z_index = 0
 		fs.visible = true
-		var span := EnemyAnim.death_span()
+		var span := EnemyAnim.death_span() + (EnemyAnim.DEATH_GLITCH / BOSS_GLITCH_RATE - EnemyAnim.DEATH_GLITCH if rank >= 2 else 0.0)
 		_freed.append([fs, span, span, GameView.to_screen(at) + Vector2(0, FEET), rank, true, 1.0 if at.x >= sim.player_pos.x else -1.0, at])
 		return
 	fs.texture = _enemy_textures[t]
@@ -1740,6 +1794,12 @@ func _freed_step(dt: float) -> void:
 			continue
 		if f.size() > 5 and f[5]:
 			var age := float(f[2]) - float(f[1])
+			# A boss is freed slowly: its glitch runs at BOSS_GLITCH speed, with a shake.
+			if int(f[4]) >= 2:
+				var slow := EnemyAnim.DEATH_GLITCH / BOSS_GLITCH_RATE
+				age = age * BOSS_GLITCH_RATE if age < slow else EnemyAnim.DEATH_GLITCH + (age - slow)
+				if age < EnemyAnim.DEATH_GLITCH:
+					_fx.shake = maxf(_fx.shake, 0.06)
 			var df := EnemyAnim.death_frame(age)
 			if int(df[0]) < 0:
 				fs.visible = false
@@ -1757,11 +1817,13 @@ func _freed_step(dt: float) -> void:
 			# The jolt: a flat white flash first, a pixel of static while the AI leaves.
 			var calm := age >= EnemyAnim.DEATH_GLITCH
 			fs.z_index = -1 if calm else 0
+			# Freed: no rim, faded and grey, so it never reads as one still in the fight.
+			fs.material = null if calm else _rim_mat
 			if age < 0.06:
 				fs.modulate = HIT_FLASH
 			else:
-				var a := float(df[1]) * (0.75 if calm else 1.0)
-				fs.modulate = Color(0.85, 0.85, 0.9, a) if calm else Color(1.3, 1.3, 1.3, a)
+				var a := float(df[1]) * (0.5 if calm else 1.0)
+				fs.modulate = Color(0.7, 0.7, 0.78, a) if calm else Color(1.3, 1.3, 1.3, a)
 			var jit := float((int(age * 60.0) % 3) - 1) if not calm and age > 0.06 else 0.0
 			fs.position = GameView.to_screen(f[7]) + Vector2(jit, FEET)
 			keep.append(f)
@@ -1893,6 +1955,10 @@ func _floor_events() -> void:
 		_free_anim(ev[0], int(ev[1]), int(ev[2]))
 		if int(ev[2]) >= 1:
 			_hitstop = maxi(_hitstop, HITSTOP_BIG)
+		elif sim.tick - _small_stop_tick >= 10:
+			# Every free gets a beat (at most one in ten ticks, so a sweep does not stutter).
+			_small_stop_tick = sim.tick
+			_hitstop = maxi(_hitstop, HITSTOP_FREE)
 		# v0.5 feel: a short shake for a freed champion or boss (never for ordinary ones).
 		if ev[2] >= 1:
 			_fx.shake = maxf(_fx.shake, 0.32 if ev[2] == 2 else 0.14)
@@ -2853,8 +2919,13 @@ func _render(stepped := true) -> void:
 			_draw_anim(k, t, sheet, moved_a)
 			continue
 		_enemy_last_anim[k] = Vector2.ZERO
+		s.z_index = 0
+		var old_sh: Node = s.get_node_or_null("shadow")
+		if old_sh != null:
+			old_sh.visible = false
 		if _face.size() > 512:
 			_face.clear()
+			_flash_tick.clear()
 		if s.texture != want:
 			s.texture = want
 			s.hframes = _enemy_frames[t]

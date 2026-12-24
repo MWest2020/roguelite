@@ -11,7 +11,7 @@ const F := preload("res://tests/lib/fixtures.gd")
 const FIRST_EIGHT := ["de_klant", "de_stagiair", "de_projectmanager", "de_scrum_master", "de_printer",
 	"de_recruiter", "boss_manager", "boss_hr"]
 ## Readable tell minimums per tell kind, seconds (§4.2).
-const MIN_WINDUP := {"shot": 0.35, "dash": 0.5, "slam": 0.6, "ring": 0.7, "summon": 0.7, "rally": 0.35, "bounce": 0.5}
+const MIN_WINDUP := {"shot": 0.45, "dash": 0.5, "slam": 0.6, "ring": 0.7, "summon": 0.7, "rally": 0.35, "bounce": 0.5}
 const MIN_RECOVER := 0.3
 
 
@@ -271,7 +271,7 @@ func test_the_hearts_sheet_is_there() -> void:
 	check(ResourceLoader.exists(pack.dir + "hud/hearts.png"), "hud/hearts.png exists")
 	if ResourceLoader.exists(pack.dir + "hud/hearts.png"):
 		var img := pack.texture("hud/hearts.png").get_image()
-		eq(img.get_width(), 8 * 11, "eight hearts of 11 px")
+		eq(img.get_width(), 12 * 11, "twelve hearts of 11 px (v0.17 round 2: the half containers)")
 		eq(img.get_height(), 10, "10 px high")
 
 

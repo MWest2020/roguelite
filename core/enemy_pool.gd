@@ -150,6 +150,8 @@ var near_done := PackedByteArray()
 var born_tick := PackedInt32Array()
 var strike_tick := PackedInt32Array()
 var daze_tick := PackedInt32Array()
+## v0.17 the tick its last move ended (the follow-through, then the recovery).
+var recover_tick := PackedInt32Array()
 ## The sim's tick, set by CoreSim every step, so add() can stamp born_tick.
 var now_tick := 0
 ## v0.17 movement patterns (enemies.json `move`; CoreSim._pattern_move): the pattern (MP_*), a
@@ -221,6 +223,7 @@ func _init(statuses: int) -> void:
 	born_tick.resize(MAX)
 	strike_tick.resize(MAX)
 	daze_tick.resize(MAX)
+	recover_tick.resize(MAX)
 	move_pat.resize(MAX)
 	mp_t.resize(MAX)
 	mp_s.resize(MAX)
@@ -316,6 +319,7 @@ func add(def: Dictionary, type_index: int, p: Vector2, shot_phase: float) -> int
 	born_tick[e] = now_tick
 	strike_tick[e] = -100000
 	daze_tick[e] = -100000
+	recover_tick[e] = -100000
 	var mv = def.get("move", null)
 	move_pat[e] = maxi(MOVE_PATTERNS.find(str(mv.get("pattern", "")) if mv is Dictionary else ""), 0)
 	mp_t[e] = 0.0
@@ -405,6 +409,7 @@ func compact() -> void:
 			born_tick[w] = born_tick[r]
 			strike_tick[w] = strike_tick[r]
 			daze_tick[w] = daze_tick[r]
+			recover_tick[w] = recover_tick[r]
 			move_pat[w] = move_pat[r]
 			mp_t[w] = mp_t[r]
 			mp_s[w] = mp_s[r]

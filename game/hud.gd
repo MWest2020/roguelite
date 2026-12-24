@@ -656,31 +656,35 @@ func _status_colour(k: int) -> Color:
 
 
 func _player_statuses() -> void:
-	# v0.17 a bad status hangs under the heart it holds (its timer stays visible there); the buffs
-	# follow the heart row.
-	var x := _hearts_end + 4.0
+	# v0.17 (round-2 review) in the band: a bad status's timer runs as a bar under the heart it
+	# holds (its colour), and every status's icon sits right of the hearts with its own bar; what
+	# does not fit before the room line hangs under the band as before.
+	var x := _hearts_end + 3.0
 	var held := 0
 	for k in sim.p_status.size():
 		var t: float = sim.p_status[k]
 		if t <= 0.0:
 			continue
 		var full := sim.statuses.player_value(k, "duration", sim.statuses.duration[k]) * float(sim.status_mods.get("self_time", {}).get(k, 1.0))
-		var at := Vector2(x, BAND + 2)
-		if sim.statuses.player_value(k, "locksHeart", 0.0) > 0.0 and held < _held_x.size():
-			at = Vector2(_held_x[held] + 1.0, BAND + 2)
-			held += 1
-		else:
-			x += 12.0
-		# v0.17 an opaque badge with a light rim, the icon, and a 2 px timer in the status's colour.
+		var left := clampf(t / maxf(full, 0.01), 0.0, 1.0)
 		var sc: Color = _status_colour(k)
-		draw_rect(Rect2(at - Vector2(2, 2), Vector2(12, 15)), _c("ink"))
-		draw_rect(Rect2(at - Vector2(2, 2), Vector2(12, 15)), Color(sc, 0.9), false, 1.0)
+		if sim.statuses.player_value(k, "locksHeart", 0.0) > 0.0 and held < _held_x.size():
+			var hx := _held_x[held]
+			held += 1
+			draw_rect(Rect2(hx + 1, HEART_Y + HEART.y + 1, HEART.x - 2, 2), _c("uptime-off"))
+			draw_rect(Rect2(hx + 1, HEART_Y + HEART.y + 1, floorf((HEART.x - 2) * left), 2), sc)
+		var at := Vector2(x, 4)
+		if x + 10.0 > 120.0:
+			at = Vector2(x - (_hearts_end + 3.0) + 5.0, BAND + 2)
+		draw_rect(Rect2(at - Vector2(1, 1), Vector2(10, 13)), _c("ink"))
+		draw_rect(Rect2(at - Vector2(1, 1), Vector2(10, 13)), Color(sc, 0.9), false, 1.0)
 		if k < status_icons.size() and status_icons[k] != null:
 			draw_texture(status_icons[k], at)
 		draw_rect(Rect2(at + Vector2(0, 9), Vector2(8, 2)), _c("uptime-off"))
-		draw_rect(Rect2(at + Vector2(0, 9), Vector2(floorf(8.0 * clampf(t / maxf(full, 0.01), 0.0, 1.0)), 2)), sc)
+		draw_rect(Rect2(at + Vector2(0, 9), Vector2(floorf(8.0 * left), 2)), sc)
 		for j in maxi(int(sim.p_stacks[k]) - 1, 0):
 			draw_rect(Rect2(at + Vector2(9, 1 + j * 3), Vector2(1, 2)), _c("paper"))
+		x += 12.0
 
 
 ## v0.17 health as hearts (docs/plans/v0.17.md §5; Mark 23 Dec 2026: "Uptime should just be health
@@ -808,8 +812,11 @@ func _hearts() -> void:
 		elif held and _lock_pulse > 0 and (_lock_pulse / 3) % 2 == 0:
 			tint = Color(1.8, 1.5, 2.2)
 		if beat and i == last_i:
+			# The beat: a pale halo one pixel round the heart, and the heart lifts.
 			at.y -= 1.0
-			tint = tint * Color(1.35, 1.2, 1.2)
+			for o in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
+				_heart(frame, at + o, Color(3.0, 2.2, 2.2, 0.55))
+			tint = tint * Color(1.3, 1.15, 1.15)
 		_heart(frame, at, tint)
 	for j in backs:
 		var at := Vector2(HEART_X + (containers + j) * step, HEART_Y + dy)
@@ -930,7 +937,8 @@ func _floor_ui() -> void:
 		var e := sim.enemies.slot_of(b[0])
 		# v0.17 a bubble never covers a tell: hidden while its colleague winds up or runs its move
 		# (it shows once the blow has landed), and drawn above the taller drawn colleagues.
-		if e >= 0 and sim.enemies.mv_state[e] in [EnemyPool.MV_WINDUP, EnemyPool.MV_DASH]:
+		if e >= 0 and (sim.enemies.mv_state[e] in [EnemyPool.MV_WINDUP, EnemyPool.MV_DASH] \
+				or sim.enemies.pos[e].distance_to(sim.player_pos) < 110.0):
 			continue
 		if e >= 0:
 			# v0.10: a chant is already the deep's own words: never drifted or swapped for a cry.
