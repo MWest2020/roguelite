@@ -54,7 +54,7 @@
 
 ## Enemy sheets and hearts
 
-`build.py` (CONTRACT.md sections 1 and 2, second pass after the first review round): the
+`build.py` (CONTRACT.md sections 1 and 2, third pass after two review rounds): the
 animation sheets of the first eight types, the aimed objects and their hand anchors, the HUD
 hearts and the two heart pickups.
 
@@ -80,10 +80,17 @@ hearts and the two heart pickups.
   shearing rows, the head on top, each part with its own ink outline `#14121c`), the Intern's
   cap, all held things, the printer's casters, tray, lifting lid, swelling and toner puffs, all
   dust, sweat, sparks, smears and motion lines, the aimed objects, the hearts and the pickups.
-- **Proportions.** The colleagues are chunky chibis (a big head on a short body, 44 to 50 px
-  tall, a little taller than the player characters). The two bosses fill their 56 x 80 cell:
-  shoulders 28 px wide, 5 px arms, 6 px legs, a darker block of value (charcoal suit, plum
-  cardigan).
+- **Proportions.** The colleagues are chunky chibis with a body of their own each, so the
+  greyscale silhouettes differ: the Klant wide and heavy (a 22 px coat with a belly), the
+  Stagiair thin and small, the Projectmanager tall and upright, the Scrum Master stocky, the
+  Recruiter lanky, the Printer a box. The two bosses fill their 56 x 80 cell: about 72 px tall,
+  shoulders 30 px wide, 5 px arms, 5 to 7 px legs, a darker block of value, and one oversized
+  thing each: the Manager a stack of memos from hip to chin under his arm, HR a huge binder and
+  a mass of hair drawn behind her old head.
+- **Ink.** `#14121c` is on the outer silhouette only. Inside a figure the seam between two
+  overlapping parts (an arm over the coat, a clipboard over a jacket) is a dark shade of the
+  colours next to it, so limbs and props make no black clumps. The head leans a little with
+  the body.
 - **Colour per type.** Klant tan raincoat, Stagiair pale hoodie and green cap, Projectmanager
   blue with a big cream clipboard, Scrum Master green hoodie, Recruiter mustard blazer,
   Manager charcoal, HR plum. Dark trousers and jackets are lifted so nobody is dark on dark.
@@ -94,8 +101,10 @@ hearts and the two heart pickups.
   flaring white (the death jolt) and plain (freed) are pixel edits of the same boxes. The
   deeper stages (c2, c3) keep the eyes of the old strips.
 - **The held tell** (third frame of each wind-up row) carries a 1 px contour by threat class:
-  a projectile move (aimed shot, fan, ring) yellow `#ffe854`, a body move that hits for two
-  (dash, slam) orange `#ff9a3c`, a harmless move (summon, rally) lilac `#c9a4ff`. The contour
+  a projectile move (aimed shot, fan, ring) lemon `#fff05a`, a body move that hits for two
+  (dash, slam) vermilion `#ff4a2b`, a harmless move (summon, rally) orchid `#d896ff`. The held
+  frame of a dash or slam also has dust puffs at the feet (a shape cue, outside the contour).
+  The first wind-up frame already breaks the idle silhouette (a lean, an arm off the body). The contour
   is one closed line round the body and what it holds; dust, sparks, toner puffs, loose specks
   and the printer's casters get none. No frame of the surprised row has a contour.
 - **Rules kept.** No text, letter or digit anywhere; no gore (the death row is a glitch, then
@@ -118,9 +127,10 @@ hearts and the two heart pickups.
 | `themes/b_helpdesk/props/uptime.png`, `props/firewall.png` | 15 x 14 | the heart and the backup-heart pickup |
 | `art/v017/check.png` | 4736 x 7904 | see below |
 
-Rows in every sheet: 0 `idle` (4 frames), 1 `walk` (4; **6 for De Klant and De Stagiair**),
-2 `windup` (3), 3 `attack` (2), 4 `hit` (2), 5 `death` (6), 6 `surprised` (4), 7 `windup_b` (3),
-8 `attack_b` (2), 9 `windup_c` (3), 10 `attack_c` (2). Rows 9 and 10 exist for De Klant, Boss
+Rows in every sheet: 0 `idle` (4 frames), 1 `walk` (**6 on all eight**), 2 `windup` (3),
+3 `attack` (**3**: strike, follow-through, off-balance recovery), 4 `hit` (2), 5 `death` (6),
+6 `surprised` (**5**: startle, landed, dazed, roar inhale, roar), 7 `windup_b` (3),
+8 `attack_b` (3), 9 `windup_c` (3), 10 `attack_c` (3). Rows 9 and 10 exist for De Klant, Boss
 Manager and Boss HR. The Intern has one move: his rows 7 and 8 are empty.
 
 ### Aimed objects and anchors
@@ -128,8 +138,9 @@ Manager and Boss HR. The Intern has one move: his rows 7 and 8 are empty.
 For the directional projectile sets the thrown thing is **not** in the held tell frame nor in
 the strike frame (an open hand is); the game draws it at the hand, turned to the aim. The first
 two wind-up frames still show it being drawn. `<sheet>-aim.png` has one 16 x 16 cell per set
-(A, B, C; an empty cell for a set without one): the thing pointing right, its grip point at
-cell pixel (3, 8). `anchors.json` gives, per sheet name (the stage sheets repeat their base)
+(A, B, C; an empty cell for a set without one): the thing pointing right (every one tapers to
+a coloured tip at the right; the stacked ones form an arrowhead), its grip point at cell
+pixel (3, 8). `anchors.json` gives, per sheet name (the stage sheets repeat their base)
 and set, `tell` and `strike`: the grip point in the held tell frame and in the strike frame, as
 `[x, y]` from the cell's bottom-centre (x = pixel column minus half the cell width, y = pixel
 row minus the cell height, so up is negative), facing right.
@@ -146,17 +157,21 @@ row minus the cell height, so up is negative), facing right.
 
 ### What each row shows
 
-Shared by the seven human types. **hit**: 1 a tight crunch away from the player (to the left):
-knees bent, head snapped back, arms in tight, eyes shut, an impact spark on the struck side;
-2 half way back. **death**: 1 a jolt, stiff, eyes flaring white; 2 rows slipping sideways, teal
+Shared by the seven human types. **hit**: 1 a real recoil away from the player (to the left):
+the torso squashed and thrown back, the head snapped back, both arms flung out, eyes shut, an
+impact spark on the struck side; 2 half way back. **death**: 1 a jolt, stiff, eyes flaring white; 2 rows slipping sideways, teal
 and violet pixels peeling off; 3 the possessed and the plain picture in bands of one bad signal;
 4 the plain colleague, dazed, a hand at the head, a swirl over it; 5 and 6 two confused steps
 away. **surprised**: 1 the startle, a recoil away from the player, hands up at the chest, feet
 3 px off the floor, eyes wide, mouth an O; 2 landed, still leaning back, wide-eyed; 3 dazed
 (after a dash into a wall): slumped, the head lolling, eyes shut, a swirl and stars over it;
-4 rage (a boss changing phase): the body swelled, fists clenched, shouting, static sparks.
-**Strikes** carry a white smear in front of the throwing or slamming arm; **follow-throughs**
-are hunched far forward, an arm dropped to the floor, a foot in the air.
+4 the roar's inhale: leaning back, the chest swelled, cheeks puffed; 5 the roar: the mouth wide,
+the arms thrown wide, a burst of static. **Attack rows** have three frames: the strike (a white
+smear in front of the arm, the arm clear of the body at full reach), the follow-through (hunched
+far forward, an arm dropped to the floor, a foot in the air) and the recovery (bent over, hands
+at the knees, eyes shut, panting; after a slam: wobbling up with a swirl over the head). The
+per-type cells below name the wind-up and the strike; walks are six frames (contact, dip,
+passing, twice).
 
 | Type | idle | walk | A (rows 2, 3) | B (rows 7, 8) | C (rows 9, 10) | its own touch |
 |---|---|---|---|---|---|---|
@@ -180,6 +195,10 @@ metal plug pins on a dark base and a cream-white bolt `#fff8d6` (the right pin g
 the right half is a dark void on the half frame); overworked is slate-violet, cracked down the
 middle, its right half dropped one pixel, with a strip of pale plaster over the left lobe (the
 crack and the plaster stay on the empty frame, so it differs from red in greyscale too).
+An empty container, and the empty half of a half-full one, is filled with a mid slate (about
+`#403a50`), so it does not vanish on the HUD ink. A half container (8 to 11) is the left half
+only with a thick closed straight edge and nothing drawn to its right; a damaged half heart
+(1, 6) keeps its slate right half.
 `backup-break.png`: a backup heart used up, in 3 frames: sparking with a crack, split in two
 with sparks, dark halves falling apart. `uptime.png` and `firewall.png` are the red and the
 backup heart with a 1 px ink outline and a 1 px light rim for the dark floor (15 x 14).
