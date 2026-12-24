@@ -847,24 +847,26 @@ pickups) or a backup heart of one half.
 After the quality rounds (24 Dec 2026, evening): a landed shot pushes a colleague 5 units
 (`balance.cfg` `[ai] shot_knock`), a contact hit shoves the colleague off you, the dart's plant and
 the charge's spot are told (0.45 s) and obey the tell cap, a boss's ring starts clear of his body,
-headings ease, a walking colleague stops at arm's length. Measured again on 24 seeds a character
+headings ease, a walking colleague (a boss too) stops at arm's length, the player is depth-sorted
+in the crowd, walks and runs follow each type's stride. Measured again (round 10) on 24 seeds a character
 (seeds 0-23, `--seeds=12 --first=0` and `--first=12`, both builds):
 
 | Character | build | alive after floor 2 | after 4 | after 8 | ½-hearts lost per room, floors 1-4 |
 |---|---|---|---|---|---|
 | Mike | v0.16d | 19/24 | 14/24 | 9/24 | 0.08 |
-| Mike | v0.17 | 21/24 | 16/24 | 6/24 | 0.12 |
+| Mike | v0.17 | 21/24 | 16/24 | 8/24 | 0.14 |
 | Jonathan | v0.16d | 21/24 | 16/24 | 7/24 | 0.07 |
-| Jonathan | v0.17 | 22/24 | 14/24 | 10/24 | 0.08 |
+| Jonathan | v0.17 | 21/24 | 14/24 | 10/24 | 0.12 |
 | Hank | v0.16d | 22/24 | 20/24 | 10/24 | 0.33 |
-| Hank | v0.17 | 22/24 | 19/24 | 10/24 | 0.37 |
+| Hank | v0.17 | 22/24 | 19/24 | 6/24 | 0.34 |
 | Vera | v0.16d | 22/24 | 19/24 | 12/24 | 0.09 |
-| Vera | v0.17 | 23/24 | 19/24 | 11/24 | 0.05 |
+| Vera | v0.17 | 24/24 | 21/24 | 12/24 | 0.07 |
 | all four | v0.16d | 88 % | 72 % | 40 % | |
-| all four | v0.17 | 92 % | 71 % | 39 % | |
+| all four | v0.17 | 92 % | 73 % | 38 % | |
 
 Read: within the noise of v0.16d at every depth (the earlier +11 points at floor 8 came back down
-with the knock-back-free bosses, the told dashes and the shove).
+with the told dashes and the shove). Measured on the way: exempting the bosses from the arm's-length
+keep-out cost 8 points at floor 8 (32 %), so a walking boss keeps it too.
 
 ### v0.16d: the balance proposals of the v0.16 measurement (Mark, 24 Dec 2026)
 
