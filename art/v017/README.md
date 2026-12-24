@@ -224,3 +224,70 @@ row per stage (bosses: human, then c3), each row marked by a coloured bar on its
   tell contour is clipped by a pixel at the cell's sides on c2 and c3.
 - The aimed object appears in the first two wind-up frames (drawn in the sprite, not turned to
   the aim) and is absent from the third on, where the game takes over.
+
+## The four players (`players.py`)
+
+Provenance: drawn by Claude (Anthropic, model claude-fable-5-2) on 2026-12-24, as code. No
+image model and no prompt: the heads are hand-written colour maps in the script (one letter a
+colour), the bodies come from this folder's part rig (`build.py` is imported, not changed:
+`draw_leg`, `two_bone`, `thick`, `outline`, `sel_out`, `shear_rows`, `fit`). Inputs: the
+contract above, the colleagues' sheets in `themes/b_helpdesk/anim/` (for proportion and
+saturation, by eye) and the identity list of the v0.15q figures (`art/chibi-v15q/figures.py`:
+who wears what). No repository sprite is copied into the strips; nothing from outside the
+repository. Deterministic (no random numbers). Run:
+`cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/v017/players.py`
+(an optional first argument writes a 6x working sheet; a second one picks a character).
+
+It replaces the front-view chibi players by figures in the colleagues' family: a 3/4 view
+facing right, a head of 23 to 24 by 20 to 21 px with its outline, 47 to 48 rows tall, feet's
+outline on row 57 of the 40 x 61 cell, 1 px ink on the outer silhouette, seams inside as a
+dark local hue, a three-step ramp per part lit from the top left, the far arm and leg a step
+darker. Each keeps what made it itself (Mike: orange spikes, slate headset with a mic, teal
+polo with bare forearms; Jonathan: blue-black quiff, headphones round the neck, grey shirt,
+the white cup; Hank: beard, rectangular glasses, green hoodie, khakis, olive boots, the widest
+body; Vera: plum bob, safety glasses pushed up, mustard cardigan over a white top, maroon
+boots) and the orange lanyard with a card.
+
+Writes `characters/speler.png`, `speler-snel.png`, `speler-zwaar.png`, `speler-vera.png` (the
+walk: contact, passing, contact, passing; the body a row up on the passing frames) and their
+`-idle.png` (frames 0 to 3 the breath, 4 to 7 the same with the eyes shut),
+`art/v017/players-anchors.json` (per frame: head box, eye centres, mouth, both hands, the
+shirt's box and colours, each shoe's heel and toe) and `docs/images/v0.17/players-before-after.png`
+(red bar: before, from git HEAD; green: after; at 1x and 5x beside four colleagues; blue: every
+new frame at 3x, walk then idle). The script asserts the rule the worn items need: the head and
+hands of idle frames 0 and 3 are those of walk frame 0, of idle frames 1 and 2 those of walk
+frame 1.
+
+Known limits: the worn-item strips in `themes/b_helpdesk/wear/` are still drawn for the old
+figures and must be re-aligned with the
+anchors; the head does not turn or tilt during the walk; the blink is one frame shape.
+
+## The Super Senior forms (`players_senior.py`)
+
+Provenance: drawn by Claude (Anthropic, model claude-fable-5-2) on 2026-12-24, as code; no
+image model, no prompt. It imports `players.py` (the figures and their per-frame anchors) and
+the helpers, ramps and small stamps of `art/characters-v15/senior.py` (ticket, keycap, laptop,
+connector), and ports the five tiers of `art/chibi-v15q/senior.py` to the new figures: the
+form's colours go into the head's palette (Mike's headset gold, Hank's beard and from tier 3
+his hair grey, his lenses green; Vera's head map with the safety glasses down), every effect
+hangs on that frame's anchors. Writes `characters/senior/<id>-<tier>.png` (4 walk frames of
+76 x 77, the 40 x 61 cell padded 18 px each side and 16 px on top, feet where the walk has
+them) and `docs/images/v0.17/players-senior.png` (per character: red bar the old tiers 1 to 5,
+green bar the new plain figure and its tiers, frame 0 at 3x). Deterministic. Run:
+`cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/v017/players_senior.py`
+(after `players.py`, whenever the base figures change).
+
+## The worn pieces on the new players (`wear_remap.py`, 24 Dec 2026)
+
+- Method: no new drawing. Every wear strip as it was at commit 703b0db (drawn by code in
+  `art/wear-v14`, `art/wear-v16`, `art/chibi-v15q/wear.py`, `art/mutations-v15`) is moved, frame by
+  frame, from the v0.15q chibi figure's anchors to the new figure's (`players-anchors.json`), by its
+  zone (`theme.json` `wear_zones`): head pieces scaled to the narrower head, eye pieces through the
+  eye centres, neck and torso pieces box to box (the torso patterns sampled into each figure's own
+  shirt pixels), held pieces with their hand, shoes with their foot, back pieces and mutations with
+  the torso and the head. One strip per piece and character (`wear/<key>-<character id>.png`,
+  `theme.json` `wear_variants`); the plain `wear/<key>.png` is Mike's fit (the headset's is
+  Jonathan's: Mike's own headset is on his figure, his variant is empty). The mutations stay one
+  strip each (their blink frames swap by path), fitted to Mike.
+- Tool: `art/v017/wear_remap.py` (deterministic, numpy + pillow), by Claude Opus 5.5; check sheet
+  `docs/images/v0.17/wear-v17.png`.
