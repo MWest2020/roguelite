@@ -810,6 +810,10 @@ four characters x floors 1-4 per weapon, a melee-only against a ranged-only run 
 status uptimes and the 48-seed survival curve before and after; on the shared host (load 15-19
 during this build) those runs did not fit, they come with v0.16e's balance pass.
 
+**Measured on 24 Dec 2026** (v0.16b, main at `83f013f`): every measure above, with proposals and
+their defaults, in `docs/reference/tuning-v016-measured.md` (tools `balance_probe.gd` and
+`balance_report.py`).
+
 ### v0.16b: Mike's Stress Ball, half a heart less at the start (Mark, 23 Dec 2026)
 
 Mark's mail on `playtest-v0.16`: "Mike should have the stress ball as beginning item ... Much
