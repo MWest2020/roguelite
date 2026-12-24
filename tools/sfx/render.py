@@ -756,6 +756,10 @@ GENERIC_STYLE = {
     "beam": ("a projector fan and a warm rising hum (tonal)", "a projector's fan spinning up, no hum"),
     "release": ("a paper knife drawn, a bright scrape and a ring", "a paper knife drawn and stuck into the desk: a scrape and a knock"),
     "senior": ("static, a rising power chord and a bright burst", "static on the carpet, a swell of rumble and a big landing thud"),
+    "cue-body": ("(new in v0.17)", "the threat-class cue of a dash or slam: a heavy shoe scuffed into the carpet and a stamp"),
+    "cue-shot": ("(new in v0.17)", "the threat-class cue of a thrown thing: a sheet pulled from a stack and a dull tick"),
+    "cue-soft": ("(new in v0.17)", "the threat-class cue of a harmless move: a soft sleeve rustle"),
+    "lock": ("(new in v0.17)", "the aim locks: a dull ballpoint click"),
 }
 MOVE_STYLE = {
     "dash": ("revs up (a saw) and whooshes", "a chair rolled across the floor"),
@@ -816,6 +820,36 @@ def death_for(eid, rng):
     place(y, rustle(rng, rd, 1100, 0.3) * np.linspace(1, 0.2, n_of(rd)), d * 0.45, 0.35)
     place(y, flop(rng, 75 if not boss else 55, 0.14), d - 0.17, 0.4)
     return y
+
+
+# v0.17 round 4 (the sound says the threat class and the side): a cue under every tell by the
+# contour's class (lemon: a thing is thrown at you; vermilion: a body comes for a whole heart;
+# orchid: harmless), the same for every colleague, so the ear learns three cues, not 30 voices.
+# The game pans it (and the tell) to the colleague's side. Office foley like the rest: no tone.
+def cue_body_sfx(rng):
+    """A body coming: a heavy shoe dug into the carpet (a low scuff dragged down) and a stamp."""
+    d = 0.3
+    scuff = svf(noise(rng, 0.2), glide(420, 150, 0.2, 0.8), 1.1) * np.clip(tt(0.2) / 0.05, 0, 1) * np.linspace(1, 0.5, n_of(0.2))
+    return seq([(0.0, scuff, 1.2), (0.03, rumble(rng, 0.2, 140), 0.6), (0.19, thud(rng, 80, 0.11, 0.03, 0.8), 1.3)], d)
+
+
+def cue_shot_sfx(rng):
+    """A thing about to be thrown: a sheet pulled quickly from a stack and a dull tick as it is held."""
+    d = 0.28
+    pull = svf(noise(rng, 0.16), glide(700, 1500, 0.16, 0.7), 1.3) * np.clip(tt(0.16) / 0.12, 0, 1)
+    return seq([(0.0, pull, 0.9), (0.17, knock(rng, 1000, 170, 0.06), 0.9)], d)
+
+
+def cue_soft_sfx(rng):
+    """Harmless: a soft cloth rustle, like a sleeve lifted (no thud, no tick)."""
+    d = 0.3
+    return rustle(rng, d, 900, 0.25) * np.sin(np.pi * np.clip(tt(d) / d, 0, 1)) * 0.9
+
+
+def lock_sfx(rng):
+    """The aim locks: a ballpoint pen clicked once, dull."""
+    d = 0.07
+    return knock(rng, 900, 160, d) * 0.9 + onepole_lp(noise(rng, d), 900) * exp_env(d, 0.006, 0.001) * 0.5
 
 
 def block_sfx(rng):
@@ -953,6 +987,10 @@ def jobs():
     out.append(("release", "power", False, None, release_sfx))
     out.append(("senior", "power", False, None, senior_sfx))
     out.append(("player-hurt", "hurt", False, None, hurt_sfx))
+    out.append(("cue-body", "tell", False, None, cue_body_sfx))
+    out.append(("cue-shot", "tell", False, None, cue_shot_sfx))
+    out.append(("cue-soft", "tell", False, None, cue_soft_sfx))
+    out.append(("lock", "block", False, None, lock_sfx))
     return out
 
 
