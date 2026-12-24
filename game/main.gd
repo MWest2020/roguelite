@@ -38,7 +38,8 @@ const RESTART_SECONDS := 1.0
 ## Game pixels from a character's body centre (the Core's position) down to its feet: the
 ## collision circle sits on the waist and lower torso of a 42-50 px sprite.
 const FEET := 18
-const PLAYER_FEET := 16
+## v0.17 round 4: 21 (was 16): the redrawn players are taller, the hitbox sits on the belly.
+const PLAYER_FEET := 21
 ## Ticks per walk-cycle frame (8 before the tempo pass: faster feet for the faster walk).
 const WALK_TICKS := 6
 ## v0.15r: an enemy that stands still stops walking and breathes (a 1-pixel rise every IDLE_BOB
