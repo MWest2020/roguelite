@@ -75,6 +75,9 @@ var _recoil := 0
 var _lock_tick := {}
 ## Round 6: the tick each colleague last turned round (by id).
 var _turn_tick := {}
+var _player_ghost: Sprite2D
+## Round 10: rows in each animated type's sheet (by type index), for the optional rows.
+var _anim_rows := {}
 ## Round 9: each colleague's walk phase (frames walked, by id).
 var _walk_phase := {}
 const STRIDE_UNITS := 7.0
@@ -968,6 +971,33 @@ func _apply_character_look() -> void:
 ## v0.13 every wearable stands bottom-centred over the player's feet, whatever the width of the
 ## character's strip (the overlays are drawn on speler's frame; the other characters' strips are
 ## a few pixels wider).
+## v0.17 round 10: the player's silhouette over the crowd while a colleague stands in front of it
+## (its feet lower on screen and its sprite over the player's).
+func _update_ghost() -> void:
+	if _player_ghost == null or _player == null or sim == null:
+		return
+	var covered := false
+	var en := sim.enemies
+	var pf := _player.position
+	for k in mini(_enemy_sprites.size(), en.count):
+		var s := _enemy_sprites[k]
+		if en.alive[k] == 0 or not s.visible:
+			continue
+		var d := s.position - pf
+		if d.y > 0.0 and d.y < 30.0 and absf(d.x) < 20.0:
+			covered = true
+			break
+	_player_ghost.visible = covered
+	if covered:
+		_player_ghost.texture = _player.texture
+		_player_ghost.hframes = _player.hframes
+		_player_ghost.frame = _player.frame
+		_player_ghost.flip_h = _player.flip_h
+		_player_ghost.offset = _player.offset
+		_player_ghost.position = _player.position
+		_player_ghost.scale = _player.scale
+
+
 func _align_wear() -> void:
 	# v0.15f: a strip may reach below the feet (theme.json `wear_below`: rows under the feet, the
 	# mutations' floor parts: the second shadow, the tentacle).
@@ -1119,7 +1149,17 @@ func _build_nodes() -> void:
 	_player.hframes = int(pack.meta["player"].get("frames", 1))
 	_player.centered = false
 	_player.offset = Vector2(-_player.texture.get_width() / _player.hframes / 2.0, -_player.texture.get_height()).floor()
-	add_child(_player)
+	# v0.17 round 10: the player stands in the y-sorted crowd (who is in front reads as depth), and
+	# a flat silhouette shows it through a colleague in front of it (_update_ghost).
+	_enemy_root.add_child(_player)
+	_player_ghost = Sprite2D.new()
+	_player_ghost.centered = false
+	_player_ghost.visible = false
+	var gm := ShaderMaterial.new()
+	gm.shader = preload("res://game/ghost.gdshader")
+	gm.set_shader_parameter("tint", pal.get("player", Color(1.0, 0.62, 0.11)))
+	_player_ghost.material = gm
+	add_child(_player_ghost)
 	_room_front = preload("res://game/room_view.gd").new()
 	_room_front.pal = pal
 	_room_front.pack = pack
@@ -1128,7 +1168,7 @@ func _build_nodes() -> void:
 	# Draw order: room, player shots, enemies and template furniture (y-sorted), player, the
 	# furniture in front of the player, front props, light and vignette, effects, enemy shots, HUD,
 	# hitbox. Enemy shots stay above every sprite (readability, style guide §3).
-	move_child(_player, _fx.get_index())
+	move_child(_player_ghost, _fx.get_index())
 	move_child(_room_front, _fx.get_index())
 	# The template furniture: sprites in the y-sorted root, and its occluding part over the player.
 	_drift = preload("res://game/drift_layer.gd").new()
@@ -1624,6 +1664,7 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 		s.texture = sheet
 		s.hframes = EnemyAnim.COLS
 		s.vframes = maxi(sheet.get_height() / maxi(cell.y, 1), 1)
+		_anim_rows[t] = s.vframes
 		s.offset = Vector2(-cell.x / 2.0, -cell.y).floor()
 	var anim: Dictionary = pack.enemy_defs()[t]["anim"]
 	var mvec: Vector2 = en.pos[k] - _enemy_last_anim[k] if _enemy_last_anim[k] != Vector2.ZERO else Vector2.ZERO
@@ -1631,9 +1672,15 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 	_enemy_last_anim[k] = en.pos[k]
 	var id_k: int = en.id[k]
 	# Round 9: the walk cycle advances with the ground covered (STRIDE_UNITS a frame).
-	var wph: float = float(_walk_phase.get(id_k, 0.0)) + speed * CoreSim.DT / STRIDE_UNITS
+	# Round 10: per type (enemies.json anim.stride: [walk, run] pixels a frame; the Core's units are
+	# two to a pixel), and the run row when the sheet has one (_anim_rows).
+	var has_run: bool = int(_anim_rows.get(t, 0)) > int(EnemyAnim.ROWS["run"][0])
+	var strides: Array = anim.get("stride", [STRIDE_UNITS / 2.0, STRIDE_UNITS / 2.0 * 1.6])
+	var run_now := has_run and EnemyAnim.running(sim, k, speed)
+	var stride_u: float = maxf(float(strides[1 if run_now else 0]) * 2.0, 1.0)
+	var wph: float = float(_walk_phase.get(id_k, 0.0)) + speed * CoreSim.DT / stride_u
 	_walk_phase[id_k] = wph
-	var got := EnemyAnim.pick(sim, k, anim, moved, speed, pack.enemy_defs()[t].get("attackIds", []), wph)
+	var got := EnemyAnim.pick(sim, k, anim, moved, speed, pack.enemy_defs()[t].get("attackIds", []), wph, has_run)
 	s.frame = mini(EnemyAnim.frame_index(str(got[0]), int(got[1])), s.hframes * s.vframes - 1)
 	var base := GameView.to_screen(en.pos[k]) + Vector2(0, FEET)
 	var off := Vector2.ZERO
@@ -3186,6 +3233,7 @@ func _render(stepped := true) -> void:
 	# Round 6: never invisible while invulnerable (you lost yourself in the crowd): it blinks to 45 %.
 	_player.visible = true
 	_player.modulate.a = 1.0 if sim.player_iframes <= 0.0 or int(sim.player_iframes * 20.0) % 2 == 0 else 0.45
+	_update_ghost()
 	# v0.15r: a hit lands: the character flinches (squashed, then back) for HIT_TICKS.
 	if stepped:
 		if _player_hits >= 0 and sim.hits_taken > _player_hits:

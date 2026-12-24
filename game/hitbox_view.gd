@@ -28,13 +28,16 @@ func _draw() -> void:
 	if alert:
 		draw_rect(Rect2(p - Vector2(6, 6), Vector2(12, 12)), pal["ink"])
 		draw_rect(Rect2(p - Vector2(5, 5), Vector2(10, 10)), pal["player"])
-	# At rest the ring is at REST_ALPHA over the figure; the white core always at full strength.
-	var a := 1.0 if alert else REST_ALPHA
+	# Round 10 (both reviewers: a sticker on the chest): at rest only the white core in a thin ink
+	# ring, half see-through; the orange target while a threat is near.
 	var ink: Color = pal["ink"]
-	var orange: Color = pal["player"]
-	draw_rect(Rect2(p - Vector2(4, 4), Vector2(8, 8)), Color(ink, a))
-	draw_rect(Rect2(p - Vector2(3, 3), Vector2(6, 6)), Color(orange, a))
-	draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Color.WHITE)
+	if alert:
+		draw_rect(Rect2(p - Vector2(4, 4), Vector2(8, 8)), ink)
+		draw_rect(Rect2(p - Vector2(3, 3), Vector2(6, 6)), pal["player"])
+		draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Color.WHITE)
+	else:
+		draw_rect(Rect2(p - Vector2(3, 3), Vector2(6, 6)), Color(ink, REST_ALPHA))
+		draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Color(1, 1, 1, REST_ALPHA + 0.2))
 
 
 const NEAR := 56.0

@@ -16,6 +16,9 @@ const ROWS := {
 	# Round 9: a drawn turn (three-quarter, between the facings), shown a few ticks after a flip;
 	# optional (a sheet without the row keeps the plain flip).
 	"turn": [11, 1],
+	# Round 10: a run (4 frames) for bursts, charges and anything much faster than its walk;
+	# optional like the turn.
+	"run": [12, 4],
 }
 ## The rows every sheet must have (the seven poses; move rows per `moves`).
 const POSES: Array[String] = ["idle", "walk", "windup", "attack", "hit", "death", "surprised"]
@@ -57,7 +60,7 @@ const DEATH_FADE := 0.6
 
 ## The row (name) and frame of enemy slot e this tick. `anim`: the type's `anim` block; `moved`:
 ## it moved this tick.
-static func pick(sim: CoreSim, e: int, anim: Dictionary, moved: bool, speed := 0.0, attack_ids: Array = [], walk_phase := -1.0) -> Array:
+static func pick(sim: CoreSim, e: int, anim: Dictionary, moved: bool, speed := 0.0, attack_ids: Array = [], walk_phase := -1.0, has_run := false) -> Array:
 	var en := sim.enemies
 	var phase := EnemyPhase.of(sim, e, moved)
 	var rs := row_set(anim, EnemyPhase.move_kind(sim, e), str(attack_ids[en.mv_attack[e]]) if en.mv_attack[e] < attack_ids.size() else "")
@@ -105,6 +108,9 @@ static func pick(sim: CoreSim, e: int, anim: Dictionary, moved: bool, speed := 0
 	var nw := int(anim.get("frames", {}).get("walk", ROWS["walk"][1]))
 	# Round 9 (agy): the walk frame from the distance walked (main.gd), so the feet never jump
 	# frames when the speed changes.
+	# Round 10: a burst, a charge or a pace well over its walk is a run (when the sheet has one).
+	if has_run and phase == EnemyPhase.MOVE and walk_phase >= 0.0 and running(sim, e, speed):
+		return ["run", int(walk_phase) % int(ROWS["run"][1])]
 	if phase == EnemyPhase.MOVE and speed >= SHUFFLE_MIN and walk_phase >= 0.0:
 		return ["walk", int(walk_phase) % nw]
 	if phase == EnemyPhase.MOVE and speed >= SHUFFLE_MIN and speed < WALK_MIN:
@@ -115,6 +121,17 @@ static func pick(sim: CoreSim, e: int, anim: Dictionary, moved: bool, speed := 0
 		var per := clampi(roundi(float(WALK_TICKS) * 70.0 / maxf(speed, 1.0)), 3, 10)
 		return ["walk", (sim.tick / per + en.id[e]) % n]
 	return ["idle", (sim.tick / IDLE_TICKS + en.id[e]) % int(ROWS["idle"][1])]
+
+
+## Round 10: true while colleague slot e runs: a dart's burst, a charge, or RUN_OVER x its walk.
+static func running(sim: CoreSim, e: int, speed: float) -> bool:
+	var en := sim.enemies
+	if en.mp_s[e] == 1 and en.move_pat[e] in [EnemyPool.MP_DART, EnemyPool.MP_PATROL]:
+		return true
+	return en.speed[e] > 0.0 and speed > en.speed[e] * RUN_OVER
+
+
+const RUN_OVER := 1.45
 
 
 ## The row set ("", "_b", "_c") of a move: by its attack id in `anim.moves`, else by its tell kind.

@@ -43,7 +43,7 @@ const PLAYER_CONTACT := 10.0
 const CONTACT_SHOVE := 16.0
 ## v0.17 round 9: a walking colleague comes no closer to you than its radius plus this (under
 ## PLAYER_CONTACT, so a touch still hurts).
-const KEEP_OUT := 7.0
+const KEEP_OUT := 9.0
 const CONTACT_BACKOFF := 0.18
 const IFRAMES := 1.0
 ## Seconds between the last enemy of a wave and the next wave (0.75 before the tempo pass).
