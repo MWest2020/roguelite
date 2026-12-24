@@ -63,7 +63,7 @@ look. RGBA, transparent background.
 | 2 | `windup` | 3 | move A's tell: frame 1 the start, 2 deeper, 3 the **held** tell (kept until it strikes). Frame 3 has a 1 px bright yellow contour `#ffe854` outside the ink (as in the preview) | what comes and from where |
 | 3 | `attack` | 3 | move A: frame 1 the strike (the lunge, the throw, the slam's impact, a smear), frame 2 the follow-through, frame 3 the off-balance recovery: the opening to punish | "now", then "hit it now" |
 | 4 | `hit` | 2 | a hit lands: 1 thrown back, eyes shut; 2 half way back | it felt that |
-| 5 | `death` | 6 | freed (no gore): 1 a jolt, body stiff, eyes flare white; 2 and 3 the AI is pushed out: rows of the sprite slip sideways like a bad signal, teal `#4fe3d0` and violet `#9a6bff` pixels peel off the outline; 4 the plain colleague (plain white eyes with dark pupils, no teal anywhere) dazed, a hand at the head; 5 and 6 two steps of a confused walk away. The printer: 4-6 a plain printer, screen dark, a sheet sliding out, a small hop | gone, harmlessly |
+| 5 | `death` | 6 | freed (no gore): 1 a jolt, body stiff, eyes flare white; 2 and 3 the AI is pushed out, and the figure stays this colleague (round 10): in frame 2 only 3-4 bands of rows slip sideways by 1-2 px, the head whole and the ink outline closed, teal `#4fe3d0` and violet `#9a6bff` peeling off the edges (a fringe at the ends of the slipped bands, a few flakes drifting up; none on the face); frame 3 breaks up more (5-6 bands up to 3 px, one may pass through the chin, two dead scan lines `#5c3eb0` inside the body, more flakes) but the silhouette is still the colleague's; 4 the plain colleague (plain white eyes with dark pupils, no teal anywhere) dazed, a hand at the head; 5 and 6 two steps of a confused walk away. The printer: 4-6 a plain printer, screen dark, a sheet sliding out, a small hop | gone, harmlessly |
 | 6 | `surprised` | 5 | 1 a startled recoil away from the player (feet 3 px off the ground, hands up near the face); 2 landed, leaning back, eyes wide (coming in); 3 dazed with stars (a dash into a wall); 4-5 the roar of a boss's phase change (inhale and swell, then mouth wide and arms thrown wide). No contour | "!" without a "!" |
 | 7 | `windup_b` | 3 | move B's tell, as row 2 (frame 3 held, yellow contour) | |
 | 8 | `attack_b` | 3 | move B, as row 3 | |
@@ -71,10 +71,27 @@ look. RGBA, transparent background.
 | 10 | `attack_c` | 3 | move C (Klant's rant, the Manager's memo ring, HR's slam) | |
 | 11 | `turn` | 1 | round 9: frame 0 only: the body square to us, three-quarter between facing right and facing left (a drawn front head, both shoes toe-on, the thing still carried; the printer its front face). For the 3-4 ticks in which the facing flips. No contour. Corruption stages too | "it turns round", not a mirror flip |
 
-Since round 9 every sheet has twelve rows (row 11 is `turn`): a colleague's is 264 x 768 (6 x 44 by
-12 x 64), a boss's 336 x 960; rows a type has no move for stay empty (the Stagiair's 7-10, rows
+| 12 | `run` | 4 | round 10: every type. Two frames a step: 1 and 3 the **contact** (the front foot lands flat a little ahead of the hips, the knee gives, the other leg folded up behind with its heel high), 2 and 4 the **flight** (both feet off the floor: the leg that pushed long behind on its toe, the other knee driven forward, the body 2-3 px higher). The torso drives forward as a drawn shape (chest block ahead of the hips, round back, front shoulder down, head out in front): nothing is slid. Arms pump bent at the elbow (the near elbow out behind like a piston, the far fist punched out in front), never across the chest; what is carried is clamped tight (the tray and the hourglass to the chest, the clipboard under the arm, the Manager's pile under his arm and his mug pulled in, HR's binder hugged). The Printer: a scoot, nose up on its back caster, the box low, the casters half a turn a frame, the lid chattering, dust and streaks behind. No contour. For the Stagiair's bursts, the Scrum Master's charges, the Klant at full surge and any fast run | "it is coming fast" |
+
+Since round 10 every sheet has thirteen rows (row 11 is `turn`, row 12 `run`): a colleague's is 264 x 832 (6 x 44 by
+13 x 64), a boss's 336 x 1040; rows a type has no move for stay empty (the Stagiair's 7-10, rows
 9-10 of the types without a move C).
 
+- **Stride** (round 10): in the walk the standing foot goes back along the floor by the same whole
+  number of pixels between every two frames (also from the passing frame to the next contact),
+  and in the run the foot that lands in a contact frame is a fixed number of pixels further back
+  in the flight frame after it. `art/v017/stride.py` measures both in the drawn sheets (by the
+  shoes' sole colour), refuses a walk that is not constant, and writes them to `enemies.json` as
+  `anim.stride` = [walk px per frame, run px per frame] (sheet pixels; the game converts), so the
+  feet can be pinned to the floor: advance one frame per `stride` pixels of ground covered. Now:
+  Klant [5, 15], Stagiair [4, 13], Projectmanager [5, 15], Scrum Master [5, 15], Recruiter
+  [5, 16], Manager [8, 19], HR [5, 14]; the Printer [3, 6] is not a foot but the distance its 5 px
+  casters roll (a quarter turn a walk frame, half a turn a run frame). The same script merges
+  `anchors.json` into `anim.aim`.
+- **No sheared bodies** (round 8, kept): `render()` refuses lean/tilt/sway/rock/tip. A tailored
+  torso (`cut` + `profile` on a type: the Manager's suit, the Klant's coat) is drawn from a
+  profile of half-widths, with sloping shoulders, planes in three values and fold clusters; a
+  hanging arm keeps an ink line between sleeve and body, and stands off it where the pose allows.
 - **Possessed eyes** (rows 0-4, 6-10 and death frames 1-3): the teal of the old strips, a pixel
   colour with g > 0.59, b > 0.51, r < 0.59 and g - r > 0.23 (the game lights those pixels with a
   glow; `game/main.gd` `_glow_texture`). No other teal on the body (the glow would light it too),

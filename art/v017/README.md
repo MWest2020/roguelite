@@ -459,3 +459,50 @@ claude-fable-5-2), no image model, no outside reference, concepts only; still no
 Not done: the game does not use row 11 yet (`game/enemy_anim.gd` ROWS has no `turn`); the turn is
 one symmetric front pose, not a pair of three-quarter drawings; arms are still straight bars at
 full stretch; the head never tips; HR's and the Manager's hit keep a prop near the cell's edge.
+
+### Round 10 (24 Dec 2026, after review rounds 8-9: what blocks an 8)
+
+Model: Claude Fable 5.2 (Claude Code agent), 24 Dec 2026. Method: the same deterministic part rig
+(`build.py`, `heads.py`; no image model, no reference images, no repository sprites beyond the
+heads already in the rig); every row looked at at 1x, in greyscale and as 4x strips. Nothing is
+sheared: `render()` still refuses lean/tilt/sway/rock/tip.
+
+- **Run (row 12, 4 frames, every type; all stages)**: new, `sprint()`. Contact, flight, contact,
+  flight: the landing foot flat a little ahead of the hips with the other leg folded up behind;
+  then both feet off the floor, the pushing leg long behind on its toe, the other knee driven
+  forward, the body 2-3 px higher. The forward drive is drawn (chest block 2 px ahead of the hips,
+  round back, front shoulder down, head out in front). Arms bent at the elbow, the near elbow out
+  behind and the far fist out in front in the second step; the things clamped tight (tray,
+  hourglass, clipboard, phone, the Manager's pile and mug, HR's binder). The Printer scoots nose-up
+  on its back caster. Every sheet is now 13 rows high (264 x 832, bosses 336 x 1040).
+- **Stride**: `gait()` takes `step`: the standing foot goes back by exactly that many pixels every
+  frame (it was 5, 4, 5 for most types); the Stagiair's hand-made scurry likewise (6, 2, -2, -6).
+  The bosses' feet are given in sheet pixels (`feet_px`). New `stride.py` measures the feet in the
+  drawn sheets by sole colour, refuses a walk that is not constant, and writes `anim.stride` =
+  [walk, run] px per frame into `themes/b_helpdesk/enemies.json`: Klant [5, 15], Stagiair [4, 13],
+  Projectmanager [5, 15], Scrum Master [5, 15], Printer [3, 6] (caster roll, not measured),
+  Recruiter [5, 16], Manager [8, 19], HR [5, 14]. It also merges `anchors.json` into `anim.aim`
+  (changed: the Manager's A strike, [22, -43] -> [19, -38]).
+- **Death frames 2-3 (row 5)**: `glitch()` rewritten. Frame 2: 3-4 bands of rows slipped 1-2 px,
+  the head whole, the outline closed again after the slip, a teal/violet fringe at the ends of
+  the slipped bands and a few flakes off the edges. Frame 3: 5-6 bands up to 3 px, two dead scan
+  lines inside the body, the plain colleague (same pose, own eyes) in some bands, more flakes.
+  `mix_rows` is no longer used for it. Bosses and the printer too (its lid and screen are kept).
+- **Volume**: `torso_cut()` draws a tailored torso from a per-type profile (the Manager's suit,
+  the Klant's coat): sloping shoulders, the back in under the arm, the belly forward; planes in
+  three values. Manager: lit near lapel and shaded far one with notches, the chin's shadow on the
+  collar, a pull fold from the button, light on the round of the belly, the belly's shadow,
+  sleeve creases in the elbow, the fronts cut away at the hem, a vent. Klant: a leather belt that
+  pulls the coat in with gathers above it and its shadow below, a flared skirt, a pocket flap, a
+  fold on the near panel that swings with the near leg, a notch where the front laps over, a
+  vent; his fists hang bowed out at his sides (a real gap between arm and coat in idle and walk).
+  A hanging arm of these two keeps an ink line against the body. The Manager's `attack` frame 0:
+  the arm leaves the shoulder swung round to the front and points down the line (arm key `sx`),
+  no slab across the chest.
+- `contact_r5.py`: before = 3c0988c (round 9), poses with death 2-3 and run contact/flight.
+
+Not done: the game does not use row 12 or `anim.stride` yet (`game/enemy_anim.gd` ROWS has no
+`run`); the two steps of a run differ only in which arm and leg is near (with 4 frames there is
+no passing pose); short-legged types (Klant, Stagiair, Scrum Master) have a cramped contact
+frame; the Manager's left side has the pile where a gap would be; the other five types still
+have the plain rounded torso; at full stretch arms are still straight bars.
