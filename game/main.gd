@@ -159,11 +159,14 @@ const FACE_HOLD := 12
 ## The drawn sheets' eye glow, on top of the theme's strength (their eyes are small).
 const ANIM_GLOW := 0.6
 ## v0.17 round 2: pixels a tell coils back along its line; the least ticks between two hit flashes.
-const COIL_PX := 7.0
+## Round 8: the coil is mostly in the drawn crouch now; the sprite itself slides back only 3 px.
+const COIL_PX := 3.0
 const FLASH_GAP := 6
 ## Round 6: the flash of a boss, a champion or a colleague in its windup (silhouette.gdshader reads
 ## a red between 2.4 and 2.9 as the half-strength flash).
 const FLASH_GAP_BIG := 12
+## Round 8: above this speed (units/s) a colleague faces the way it walks.
+const WALK_FACE_SPEED := 18.0
 const SOFT_FLASH := Color(2.6, 2.6, 2.6)
 var _flash_tick := {}
 var _shadow_tex: Dictionary = {}
@@ -1615,7 +1618,8 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 		s.vframes = maxi(sheet.get_height() / maxi(cell.y, 1), 1)
 		s.offset = Vector2(-cell.x / 2.0, -cell.y).floor()
 	var anim: Dictionary = pack.enemy_defs()[t]["anim"]
-	var speed := en.pos[k].distance_to(_enemy_last_anim[k]) / CoreSim.DT if _enemy_last_anim[k] != Vector2.ZERO else 0.0
+	var mvec: Vector2 = en.pos[k] - _enemy_last_anim[k] if _enemy_last_anim[k] != Vector2.ZERO else Vector2.ZERO
+	var speed := mvec.length() / CoreSim.DT
 	_enemy_last_anim[k] = en.pos[k]
 	var got := EnemyAnim.pick(sim, k, anim, moved, speed, pack.enemy_defs()[t].get("attackIds", []))
 	s.frame = mini(EnemyAnim.frame_index(str(got[0]), int(got[1])), s.hframes * s.vframes - 1)
@@ -1630,6 +1634,12 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 	var dir: Vector2 = en.mv_dir[k]
 	if (state == EnemyPool.MV_WINDUP or state == EnemyPool.MV_DASH) and absf(dir.x) > 0.05:
 		want_left = dir.x < 0.0
+		_face[id] = [want_left, sim.tick]
+	elif state == EnemyPool.MV_NONE and speed > WALK_FACE_SPEED and absf(mvec.x) > absf(mvec.y) * 0.35 \
+			and not (en.mp_s[k] == 2 and en.move_pat[k] in [EnemyPool.MP_DART, EnemyPool.MP_PATROL]):
+		# Round 8 (Mark: the movement made no sense; it walked backwards at you): walking, it
+		# faces where it goes; standing, winding up or striking, it faces you.
+		want_left = mvec.x < 0.0
 		_face[id] = [want_left, sim.tick]
 	elif absf(sim.player_pos.x - en.pos[k].x) < FACE_DEAD or (_face.has(id) and sim.tick - int(_face[id][1]) < FACE_HOLD):
 		want_left = _face[id][0] if _face.has(id) else want_left

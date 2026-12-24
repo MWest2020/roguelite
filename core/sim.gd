@@ -3819,6 +3819,14 @@ func _update_enemies() -> void:
 				dir = room.steer(p, player_pos, enemies.radius[e])
 			if dir != Vector2.ZERO and not own_gait and not charmed and not afraid and quiet == 0 and enemies.behaviour[e] != EnemyPool.B_RANGED and Tuning.ai_weave and ai.get("weave", false):
 				dir = _approach_weave(e, p, dir, dist)
+			# v0.17 round 8 (Mark: "het bewegen ... slaat nergens op"): a colleague with its own way
+			# of moving turns and starts with some weight: its heading eases toward the wanted one
+			# (TURN_RATE per second; a stop or a reversal takes a beat), no snapping, no sliding.
+			if enemies.move_pat[e] != EnemyPool.MP_NONE and Tuning.move_patterns:
+				var eid: int = enemies.id[e]
+				var was: Vector2 = _heading.get(eid, dir)
+				dir = was.move_toward(dir, TURN_RATE * DT)
+				_heading[eid] = dir
 			var v := dir * enemies.speed[e] * speed_mult * (ALARM_PANIC if alarm_left > 0.0 else 1.0) * float(room_event.get("speed", 1.0)) * DT
 			enemies.pos[e] = room.resolve_circle(p + v, enemies.radius[e], false)
 			# v0.17 a pattern that runs into a wall or a desk walks straight at the player for a
@@ -4432,6 +4440,10 @@ const MP_FALLBACK_TICKS := 30
 const READY_S := 0.45
 const ALERT_S := 0.45
 var _mp_blocked := {}
+## v0.17 round 8: each pattern mover's eased heading (by id), and how fast it turns (units of the
+## direction vector per second: about 0.15 s from standing to a full step, 0.3 s to reverse).
+var _heading := {}
+const TURN_RATE := 7.0
 
 
 ## A deterministic 0..1 from an enemy's id and a counter (no RNG stream).
@@ -4520,10 +4532,12 @@ func _pattern_move(e: int, def: Dictionary, p: Vector2, to_player: Vector2, dist
 			enemies.mp_t[e] += DT
 			# The square's centre drifts after the player, slowly.
 			enemies.mp_v[e] = enemies.mp_v[e].move_toward(player_pos, float(mv.get("drift", 22.0)) * DT)
+			# Round 8: it paces a line across your way (a guard on its beat), not a small square.
 			var side := float(mv.get("side", 48.0))
 			var leg := side / maxf(enemies.speed[e], 1.0)
-			var corner := int(enemies.mp_t[e] / leg) % 4
-			var c: Vector2 = enemies.mp_v[e] + Vector2([-0.5, 0.5, 0.5, -0.5][corner], [-0.5, -0.5, 0.5, 0.5][corner]) * side
+			var corner := int(enemies.mp_t[e] / leg) % 2
+			var across := toward.orthogonal()
+			var c: Vector2 = enemies.mp_v[e] + across * (side * (0.5 if corner == 0 else -0.5))
 			var to := c - p
 			return to.normalized() if to.length() > 2.0 else Vector2.ZERO
 		EnemyPool.MP_ANCHOR:
@@ -4562,6 +4576,7 @@ func _pattern_move(e: int, def: Dictionary, p: Vector2, to_player: Vector2, dist
 
 func _ai_reset() -> void:
 	_mp_blocked.clear()
+	_heading.clear()
 	_tell_starts.clear()
 	_tell_wait.clear()
 	_ai_pvel = Vector2.ZERO
