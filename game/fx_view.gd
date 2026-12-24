@@ -115,7 +115,7 @@ func ingest() -> void:
 	# v0.17 a shot leaves the player: a two-frame puff at the hand (round 4, game feel).
 	if sim.ev_fired > 0 and _muzzles.size() < 6:
 		var ad := CoreSim.DIRS8[sim.aim] if sim.aim >= 0 else Vector2.RIGHT
-		_muzzles.append([sim.player_pos + Vector2(0, -20) + ad * 12.0, ad, 0.0])
+		_muzzles.append([sim.player_pos + Vector2(0, -6) + ad * 14.0, ad, 0.0])
 	if not sim.ev_defeated.is_empty():
 		# Every free gets a beat: a micro shake.
 		shake = maxf(shake, 0.05)
