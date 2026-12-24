@@ -86,6 +86,33 @@ Command line: `--no-title` starts straight into a run (with the file used last),
 `--show-confirm`, `--show-menu`, `--show-chars` and `--show-challenges` draw that screen with
 example files (nothing is read or written).
 
+## New in v0.17 (what to try)
+
+Mark's mails of 23 and 24 Dec 2026: "Next main milestone to focus on is enemy animation, movement
+and attacks", "Uptime should just be health and hearts", style A "voor nu" with "een dark floor,
+wat conceptueel in B is getoond", "Ja je mag bouwen". Released as `playtest-v0.17`. The plan and
+what was built: `docs/plans/v0.17.md` (§11).
+
+- **Health is hearts.** The band's left shows red hearts (two halves each; 2½ for Mike). The
+  firewall is gone: its pickup, the shop's offer and the Umbrella give a **backup heart**
+  (Noodstroom: amber with plug pins), which takes damage before the red ones and never comes
+  back. A **bad status on you** (Monday Morning, Toxic Environment) holds your rightmost free red
+  heart: it turns **overworked** (slate-violet, cracked; its icon and timer hang under it) and no
+  heal reaches it until the status ends; it never costs health by itself. Coffee clears Monday
+  first, so that heart heals too.
+- **Eight colleagues drawn anew, in motion**: De Klant, De Stagiair, De Projectmanager, De Scrum
+  Master, De Printer, De Recruiter and the bosses Manager and HR stand, walk, wind up, strike,
+  flinch, are surprised and are freed in drawn frames. Watch the **wind-up**: the last frame is
+  held with a yellow edge until the move goes off, and each move has its sound. After a strike
+  they are off balance a moment: hit them then. The other colleagues keep their v0.16 look.
+- **Each of them moves its own way**: the Klant gets impatient and faster, the Stagiair darts and
+  stops, the Projectmanager keeps her distance and circles, the Scrum Master walks his round and
+  charges when you stand in line with him, the Printer stays put and scoots now and then, the
+  Recruiter comes round your back, the Manager paces in front of you, HR keeps her distance.
+- **Never more than two tells at once** from ordinary colleagues; bosses are outside that rule.
+- **A darker floor**: every room is darker and calmer, the lights softer, the characters crisper
+  (an ink outline and a little more colour).
+
 ## New in v0.16d (what to try)
 
 Mark's mail of 24 Dec 2026 on the balance measurement (#120): "ja, go. en balancing qua

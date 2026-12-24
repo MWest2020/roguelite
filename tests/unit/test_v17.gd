@@ -456,7 +456,7 @@ func test_a_drawn_colleague_stands_walks_and_is_freed_in_its_rows() -> void:
 	main._free_anim(Vector2(400, 300), t, 0)
 	var fs: Sprite2D = main._freed[-1][0]
 	var seen := {}
-	for k in int((EnemyAnim.DEATH_GLITCH + EnemyAnim.DEATH_WALK) * 60.0) + 3:
+	for k in int(EnemyAnim.death_span() * 60.0) + 3:
 		main._freed_step(CoreSim.DT)
 		if fs.visible:
 			seen[fs.frame] = true

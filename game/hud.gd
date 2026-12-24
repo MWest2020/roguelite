@@ -648,6 +648,13 @@ func _c(token: String) -> Color:
 var status_icons: Array = []
 
 
+## v0.17 a status's own colour (theme.json `statusColors`), paper when it has none.
+func _status_colour(k: int) -> Color:
+	var sc: Dictionary = pack.meta.get("statusColors", {}) if pack != null else {}
+	var id: String = StatusTable.CORE_IDS[k] if k < StatusTable.CORE_IDS.size() else ""
+	return _c(str(sc.get(id, "paper")))
+
+
 func _player_statuses() -> void:
 	# v0.17 a bad status hangs under the heart it holds (its timer stays visible there); the buffs
 	# follow the heart row.
@@ -664,21 +671,27 @@ func _player_statuses() -> void:
 			held += 1
 		else:
 			x += 12.0
-		draw_rect(Rect2(at - Vector2(1, 1), Vector2(10, 12)), Color(_c("ink"), 0.75))
+		# v0.17 an opaque badge with a light rim, the icon, and a 2 px timer in the status's colour.
+		var sc: Color = _status_colour(k)
+		draw_rect(Rect2(at - Vector2(2, 2), Vector2(12, 15)), _c("ink"))
+		draw_rect(Rect2(at - Vector2(2, 2), Vector2(12, 15)), Color(sc, 0.9), false, 1.0)
 		if k < status_icons.size() and status_icons[k] != null:
 			draw_texture(status_icons[k], at)
-		draw_rect(Rect2(at + Vector2(0, 9), Vector2(8, 1)), _c("uptime-off"))
-		draw_rect(Rect2(at + Vector2(0, 9), Vector2(floorf(8.0 * clampf(t / maxf(full, 0.01), 0.0, 1.0)), 1)), _c("paper"))
+		draw_rect(Rect2(at + Vector2(0, 9), Vector2(8, 2)), _c("uptime-off"))
+		draw_rect(Rect2(at + Vector2(0, 9), Vector2(floorf(8.0 * clampf(t / maxf(full, 0.01), 0.0, 1.0)), 2)), sc)
 		for j in maxi(int(sim.p_stacks[k]) - 1, 0):
 			draw_rect(Rect2(at + Vector2(9, 1 + j * 3), Vector2(1, 2)), _c("paper"))
 
 
 ## v0.17 health as hearts (docs/plans/v0.17.md §5; Mark 23 Dec 2026: "Uptime should just be health
 ## and hearts ... temporary hearts ... Gloom hearts for negative status"). The band's left: the red
-## heart containers (two halves each; an odd maximum ends on a half container), the rightmost ones
-## a bad status holds drawn overworked (slate-violet, cracked; their fill shows), then the backup
-## hearts (battery amber with plug pins). Shapes differ, not only colour (rule 8). A hit flashes the
-## row and shakes it a pixel; on the last heart it beats.
+## heart containers (two halves each; an odd maximum ends on a half container, drawn as half a
+## heart with a closed edge), the rightmost ones a bad status holds drawn overworked
+## (slate-violet, cracked, notched; their fill shows), then the backup hearts (battery amber with
+## plug pins and a bright bolt). Shapes differ, not only colour (rule 8). Feedback: the heart that
+## was lost flashes white and the row drops a pixel; a spent backup heart sparks apart
+## (hud/backup-break.png); a heart taken hostage or set free pulses violet; at two hearts or less
+## the last one beats (lub-dub), faster on the last half.
 const HEART := Vector2i(11, 10)
 const HEART_X := 5.0
 const HEART_Y := 4.0
@@ -691,23 +704,42 @@ const H_BACKUP_HALF := 4
 const H_OVER := 5
 const H_OVER_HALF := 6
 const H_OVER_EMPTY := 7
-## Ticks the row flashes after a loss.
+const H_RED_CAP := 8
+const H_RED_CAP_EMPTY := 9
+const H_OVER_CAP := 10
+const H_OVER_CAP_EMPTY := 11
+## Ticks a lost heart flashes, a spent backup heart breaks, a held heart pulses.
 const HEART_FLASH := 14
+const BREAK_TICKS := 12
+const LOCK_PULSE := 18
 var _hearts_tex: Texture2D = null
+var _break_tex: Texture2D = null
 var _hearts_tried := false
-var _last_hearts := -1.0
-var _heart_flash := 0
-var _heart_gain := 0
+var _prev_hp := -1
+var _prev_backup := -1
+var _prev_locked := 0
+var _drop := 0
+## Per container index: ticks of its white flash left; per lost backup heart [x, ticks left].
+var _flash := {}
+var _breaks: Array = []
+var _lock_pulse := 0
 ## The x of each held (overworked) heart, rightmost first, and where the row ends.
 var _held_x: Array[float] = []
 var _hearts_end := 0.0
 
 
-func _heart(frame: int, at: Vector2, half_cap := false, tint := Color.WHITE, grow := 0.0) -> void:
-	var w := float(HEART.x)
-	var src := Rect2(frame * HEART.x, 0, ceilf(w / 2.0) if half_cap else w, HEART.y)
-	var dst := Rect2(at - Vector2(grow, grow), src.size + Vector2(grow * 2.0, grow * 2.0))
-	draw_texture_rect_region(_hearts_tex, dst, src, tint)
+func _heart(frame: int, at: Vector2, tint := Color.WHITE) -> void:
+	if _hearts_tex == null:
+		return
+	var frames := _hearts_tex.get_width() / HEART.x
+	if frame >= frames:
+		# An older sheet without the half-container frames: the left half of the whole heart.
+		var whole := {H_RED_CAP: H_RED, H_RED_CAP_EMPTY: H_RED_EMPTY, H_OVER_CAP: H_OVER, H_OVER_CAP_EMPTY: H_OVER_EMPTY}
+		var src := Rect2(int(whole.get(frame, 0)) * HEART.x, 0, ceilf(HEART.x / 2.0), HEART.y)
+		draw_texture_rect_region(_hearts_tex, Rect2(at, src.size), src, tint)
+		return
+	var r := Rect2(frame * HEART.x, 0, HEART.x, HEART.y)
+	draw_texture_rect_region(_hearts_tex, Rect2(at, r.size), r, tint)
 
 
 func _hearts() -> void:
@@ -716,49 +748,89 @@ func _hearts() -> void:
 		_hearts_tried = true
 		if pack != null and ResourceLoader.exists(pack.dir + "hud/hearts.png"):
 			_hearts_tex = pack.texture("hud/hearts.png")
+		if pack != null and ResourceLoader.exists(pack.dir + "hud/backup-break.png"):
+			_break_tex = pack.texture("hud/backup-break.png")
 	var max_hp := int(sim.stats.get_stat("health"))
 	var hp := int(ceil(sim.player_hp))
 	var backup := int(ceil(sim.player_backup))
-	var now := float(hp + backup)
-	if _last_hearts >= 0.0 and now < _last_hearts:
-		_heart_flash = HEART_FLASH
-	elif _last_hearts >= 0.0 and now > _last_hearts:
-		_heart_gain = HEART_FLASH
-	_last_hearts = now
-	_heart_flash = maxi(_heart_flash - 1, 0)
-	_heart_gain = maxi(_heart_gain - 1, 0)
 	var containers := (max_hp + 1) / 2
 	var backs := (backup + 1) / 2
 	var total := maxi(containers + backs, 1)
 	# Twelve to the step; a long row (Hank with backup hearts, health items) closes up, never past
 	# the room line's text at x = 122.
-	var step := clampf(floorf(112.0 / total), 6.0, 12.0)
-	var shake := Vector2(float((_heart_flash / 2) % 2) * 2.0 - 1.0, 0.0) if _heart_flash > HEART_FLASH / 2 else Vector2.ZERO
+	var step := clampf(floorf(112.0 / total), 7.0, 12.0)
 	var locked := sim.locked_hearts()
-	var beat := hp <= 2 and hp > 0 and not sim.player_dead and (sim.tick / 8) % 6 == 0
+	# What changed since the last frame: the containers that lost fill flash, spent backup hearts break.
+	if _prev_hp >= 0 and hp < _prev_hp:
+		for i in containers:
+			var was := clampi(_prev_hp - 2 * i, 0, 2)
+			if clampi(hp - 2 * i, 0, 2) < was:
+				_flash[i] = HEART_FLASH
+		_drop = 4
+	if _prev_backup >= 0 and backup < _prev_backup:
+		var old_backs := (_prev_backup + 1) / 2
+		for j in range((backup + 1) / 2, old_backs):
+			_breaks.append([HEART_X + (containers + j) * step, BREAK_TICKS])
+		if backup % 2 == 1 and _prev_backup > backup and (backup + 1) / 2 == old_backs:
+			_flash[containers + backs - 1] = HEART_FLASH
+		_drop = 4
+	if locked != _prev_locked:
+		_lock_pulse = LOCK_PULSE
+	_prev_hp = hp
+	_prev_backup = backup
+	_prev_locked = locked
+	var dy := 1.0 if _drop > 0 else 0.0
+	_drop = maxi(_drop - 1, 0)
+	_lock_pulse = maxi(_lock_pulse - 1, 0)
+	# Lub-dub at two hearts or less (four half-hearts), faster on the last half.
+	var period := 36 if hp <= 1 else 60
+	var ph := sim.tick % period
+	var beat := hp <= 4 and hp > 0 and not sim.player_dead and (ph < 4 or (ph >= 8 and ph < 11))
+	var last_i := (hp - 1) / 2
 	for i in containers:
-		var at := Vector2(HEART_X + i * step, HEART_Y) + shake
+		var at := Vector2(HEART_X + i * step, HEART_Y + dy)
 		var cap := mini(2, max_hp - 2 * i)
 		var fill := clampi(hp - 2 * i, 0, cap)
 		var held := i >= containers - locked
 		var frame := H_RED_EMPTY
-		if held:
-			frame = H_OVER if fill >= 2 or (fill == 1 and cap == 1) else (H_OVER_HALF if fill == 1 else H_OVER_EMPTY)
-			_held_x.push_front(at.x)
+		if cap == 1:
+			frame = (H_OVER_CAP if fill > 0 else H_OVER_CAP_EMPTY) if held else (H_RED_CAP if fill > 0 else H_RED_CAP_EMPTY)
+		elif held:
+			frame = H_OVER if fill >= 2 else (H_OVER_HALF if fill == 1 else H_OVER_EMPTY)
 		else:
-			frame = H_RED if fill >= 2 or (fill == 1 and cap == 1) else (H_RED_HALF if fill == 1 else H_RED_EMPTY)
+			frame = H_RED if fill >= 2 else (H_RED_HALF if fill == 1 else H_RED_EMPTY)
+		if held:
+			_held_x.push_front(at.x)
 		var tint := Color.WHITE
-		# The heart that just went flashes white.
-		if _heart_flash > 0 and (_heart_flash / 3) % 2 == 0 and fill < cap and hp - 2 * i >= -1:
+		var f: int = _flash.get(i, 0)
+		if f > 0 and (f / 3) % 2 == 0:
 			tint = Color(3.0, 3.0, 3.0)
-		var last := fill > 0 and hp - 2 * i <= 2
-		if _hearts_tex != null:
-			_heart(frame, at, cap == 1, tint, 1.0 if (beat and last) or (_heart_gain > HEART_FLASH / 2 and last) else 0.0)
+		elif held and _lock_pulse > 0 and (_lock_pulse / 3) % 2 == 0:
+			tint = Color(1.8, 1.5, 2.2)
+		if beat and i == last_i:
+			at.y -= 1.0
+			tint = tint * Color(1.35, 1.2, 1.2)
+		_heart(frame, at, tint)
 	for j in backs:
-		var at := Vector2(HEART_X + (containers + j) * step, HEART_Y) + shake
-		var f := clampi(backup - 2 * j, 0, 2)
-		if _hearts_tex != null:
-			_heart(H_BACKUP if f >= 2 else H_BACKUP_HALF, at)
+		var at := Vector2(HEART_X + (containers + j) * step, HEART_Y + dy)
+		var bf := clampi(backup - 2 * j, 0, 2)
+		var f: int = _flash.get(containers + j, 0)
+		_heart(H_BACKUP if bf >= 2 else H_BACKUP_HALF, at, Color(3.0, 3.0, 3.0) if f > 0 and (f / 3) % 2 == 0 else Color.WHITE)
+	# A spent backup heart sparks apart where it was.
+	var keep: Array = []
+	for br in _breaks:
+		var k := int((BREAK_TICKS - int(br[1])) * 3 / BREAK_TICKS)
+		if _break_tex != null:
+			var r := Rect2(mini(k, 2) * HEART.x, 0, HEART.x, HEART.y)
+			draw_texture_rect_region(_break_tex, Rect2(Vector2(br[0], HEART_Y + dy), r.size), r)
+		br[1] = int(br[1]) - 1
+		if int(br[1]) > 0:
+			keep.append(br)
+	_breaks = keep
+	for key in _flash.keys():
+		_flash[key] = int(_flash[key]) - 1
+		if int(_flash[key]) <= 0:
+			_flash.erase(key)
 	_hearts_end = HEART_X + total * step
 
 
@@ -852,14 +924,18 @@ func _floor_ui() -> void:
 	for t in _taunts:
 		for e in sim.enemies.count:
 			if sim.enemies.alive[e] != 0 and sim.enemies.type[e] == t[0]:
-				_queue_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -52), t[1])
+				_queue_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -62), t[1])
 				break
 	for b in _barks:
 		var e := sim.enemies.slot_of(b[0])
+		# v0.17 a bubble never covers a tell: hidden while its colleague winds up or runs its move
+		# (it shows once the blow has landed), and drawn above the taller drawn colleagues.
+		if e >= 0 and sim.enemies.mv_state[e] in [EnemyPool.MV_WINDUP, EnemyPool.MV_DASH]:
+			continue
 		if e >= 0:
 			# v0.10: a chant is already the deep's own words: never drifted or swapped for a cry.
 			var said := tr(b[1]) if str(b[1]).begins_with("ELDRITCH_CHANT_") else speak(tr(b[1]), int(b[0]))
-			_queue_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -36), said)
+			_queue_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -50), said)
 	for b in _free_bubbles:
 		_queue_bubble(b[0], b[1])
 	if objects != null:

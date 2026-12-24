@@ -11,11 +11,15 @@ extends RefCounted
 const COLS := 6
 const ROWS := {
 	"idle": [0, 4], "walk": [1, 4], "windup": [2, 3], "attack": [3, 2], "hit": [4, 2],
-	"death": [5, 6], "surprised": [6, 2], "windup_b": [7, 3], "attack_b": [8, 2],
+	"death": [5, 6], "surprised": [6, 4], "windup_b": [7, 3], "attack_b": [8, 2],
 	"windup_c": [9, 3], "attack_c": [10, 2],
 }
 ## The rows every sheet must have (the seven poses; move rows per `moves`).
 const POSES: Array[String] = ["idle", "walk", "windup", "attack", "hit", "death", "surprised"]
+## The surprised row: 1-2 the startle (coming in, a charge spotted), 3 dazed (a dash into a wall),
+## 4 the roar (a boss's phase change).
+const SURPRISE_DAZED := 2
+const SURPRISE_ROAR := 3
 ## Ticks per idle frame (~6 fps at 60 ticks) and per walk frame.
 const IDLE_TICKS := 10
 const WALK_TICKS := 6
@@ -26,20 +30,21 @@ const HIT_TICKS := 12
 ## held tell (frame 3) until it strikes.
 const WINDUP_F1 := 0.25
 const WINDUP_HELD := 0.55
-## The freed colleague (the death row): the jolt and the glitch (frames 1-4) over DEATH_GLITCH s,
-## then it walks off (frames 5-6) for DEATH_WALK s, fading in the last half.
-const DEATH_GLITCH := 0.5
-const DEATH_WALK := 0.7
+## The freed colleague (the death row): the jolt and the glitch (frames 1-3) over DEATH_GLITCH s,
+## the plain colleague dazed (frame 4) for DEATH_DAZED s, then it walks off (frames 5-6) for
+## DEATH_WALK s, fading only in the last DEATH_FADE s.
+const DEATH_GLITCH := 0.36
+const DEATH_DAZED := 0.32
+const DEATH_WALK := 1.0
+const DEATH_FADE := 0.3
 
 
 ## The row (name) and frame of enemy slot e this tick. `anim`: the type's `anim` block; `moved`:
 ## it moved this tick.
-static func pick(sim: CoreSim, e: int, anim: Dictionary, moved: bool) -> Array:
+static func pick(sim: CoreSim, e: int, anim: Dictionary, moved: bool, speed := 0.0, attack_ids: Array = []) -> Array:
 	var en := sim.enemies
 	var phase := EnemyPhase.of(sim, e, moved)
-	var rs := str(anim.get("moves", {}).get(EnemyPhase.move_kind(sim, e), ""))
-	if not ROWS.has("windup" + rs):
-		rs = ""
+	var rs := row_set(anim, EnemyPhase.move_kind(sim, e), str(attack_ids[en.mv_attack[e]]) if en.mv_attack[e] < attack_ids.size() else "")
 	var since_hit: int = sim.tick - en.hurt_tick[e]
 	var hit := en.hurt_tick[e] >= 0 and since_hit >= 0 and since_hit < HIT_TICKS
 	match phase:
@@ -47,21 +52,37 @@ static func pick(sim: CoreSim, e: int, anim: Dictionary, moved: bool) -> Array:
 			var f := EnemyPhase.fill(sim, e)
 			return ["windup" + rs, 0 if f < WINDUP_F1 else (1 if f < WINDUP_HELD else 2)]
 		EnemyPhase.ROAR:
-			return ["windup", 2]
+			return ["surprised", SURPRISE_ROAR]
 		EnemyPhase.STRIKE:
 			return ["attack" + rs, 0]
 		EnemyPhase.RECOVER:
 			return ["hit", 0] if hit else ["attack" + rs, 1]
 		EnemyPhase.SURPRISED:
-			var since: int = sim.tick - maxi(en.born_tick[e], en.daze_tick[e])
+			if en.daze_tick[e] > en.born_tick[e]:
+				return ["surprised", SURPRISE_DAZED]
+			var since: int = sim.tick - en.born_tick[e]
 			return ["surprised", 0 if since < int(EnemyPhase.SURPRISE_S * 0.5 * CoreSim.TICKS_PER_SECOND) else 1]
 		EnemyPhase.STAGGER:
 			return ["hit", 0 if hit and since_hit < HIT_TICKS / 2 else 1]
 	if hit:
 		return ["hit", 0 if since_hit < HIT_TICKS / 2 else 1]
+	# v0.17 the Stagiair plants its feet before a burst, the Scrum Master spots you before a charge
+	# (CoreSim._pattern_move's ready state): the startle frame.
+	if en.mp_s[e] == 2 and en.move_pat[e] in [EnemyPool.MP_DART, EnemyPool.MP_PATROL]:
+		return ["windup", 0] if en.move_pat[e] == EnemyPool.MP_DART else ["surprised", 0]
 	if phase == EnemyPhase.MOVE:
-		return ["walk", (sim.tick / WALK_TICKS + en.id[e]) % int(ROWS["walk"][1])]
+		# The cadence follows the feet: a dart or a charge pumps the legs faster.
+		var n := int(anim.get("frames", {}).get("walk", ROWS["walk"][1]))
+		var per := clampi(roundi(float(WALK_TICKS) * 70.0 / maxf(speed, 1.0)), 3, 10)
+		return ["walk", (sim.tick / per + en.id[e]) % n]
 	return ["idle", (sim.tick / IDLE_TICKS + en.id[e]) % int(ROWS["idle"][1])]
+
+
+## The row set ("", "_b", "_c") of a move: by its attack id in `anim.moves`, else by its tell kind.
+static func row_set(anim: Dictionary, kind: String, attack_id: String) -> String:
+	var moves: Dictionary = anim.get("moves", {})
+	var rs := str(moves.get(attack_id, moves.get(kind, ""))) if not attack_id.is_empty() else str(moves.get(kind, ""))
+	return rs if ROWS.has("windup" + rs) else ""
 
 
 ## The frame index in a COLS-wide sheet of row `name`, frame `k`.
@@ -73,12 +94,19 @@ static func frame_index(name: String, k: int) -> int:
 ## The death row's frame and alpha at `age` s after the free; frame -1 when it is over.
 static func death_frame(age: float) -> Array:
 	if age < DEATH_GLITCH:
-		return [mini(int(age / DEATH_GLITCH * 4.0), 3), 1.0]
-	var w := age - DEATH_GLITCH
+		return [mini(int(age / DEATH_GLITCH * 3.0), 2), 1.0]
+	if age < DEATH_GLITCH + DEATH_DAZED:
+		return [3, 1.0]
+	var w := age - DEATH_GLITCH - DEATH_DAZED
 	if w >= DEATH_WALK:
 		return [-1, 0.0]
-	var fade := clampf((w / DEATH_WALK - 0.5) * 2.0, 0.0, 1.0)
-	return [4 + int(w / 0.12) % 2, 1.0 - fade]
+	var fade := clampf((w - (DEATH_WALK - DEATH_FADE)) / DEATH_FADE, 0.0, 1.0)
+	return [4 + int(w / 0.14) % 2, 1.0 - fade]
+
+
+## Seconds the death row plays in all.
+static func death_span() -> float:
+	return DEATH_GLITCH + DEATH_DAZED + DEATH_WALK
 
 
 ## The sheet of `anim` for corruption stage `stage` (the highest variant at or below it).
@@ -107,7 +135,21 @@ static func validate(def: Dictionary) -> Array[String]:
 	for kind in moves:
 		if not ROWS.has("windup" + str(moves[kind])):
 			out.append("%s: anim.moves.%s names no row set" % [def.get("id", "?"), kind])
-	for at in def.get("attacks", []):
-		if at is Dictionary and CoreSim.is_move_attack(at) and not moves.has(CoreSim.tell_kind(at)):
-			out.append("%s: attack kind %s has no windup row (anim.moves)" % [def.get("id", "?"), CoreSim.tell_kind(at)])
+	var ids: Array = def.get("attackIds", [])
+	var by_kind := {}
+	for i in def.get("attacks", []).size():
+		var at = def["attacks"][i]
+		var aid := str(ids[i]) if i < ids.size() else ""
+		if not at is Dictionary or not CoreSim.is_move_attack(at):
+			continue
+		var kind := CoreSim.tell_kind(at)
+		if not moves.has(kind) and not moves.has(aid):
+			out.append("%s: attack %s (%s) has no windup row (anim.moves)" % [def.get("id", "?"), aid, kind])
+			continue
+		# Two kinds of move never share a drawing (a feint between them would show nothing).
+		var rs := row_set(anim, kind, aid)
+		for other in by_kind:
+			if other != kind and by_kind[other] == rs:
+				out.append("%s: %s and %s share the row set '%s'" % [def.get("id", "?"), other, kind, rs])
+		by_kind[kind] = rs
 	return out

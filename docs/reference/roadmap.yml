@@ -261,16 +261,16 @@ phases:
       - {item: "The §6 melee test (kit plus melee weapons against kit plus shot weapons within 10 points): fails by 25-48 points after v0.16d; the lever (a shot weapon's trade on its shots only) waits for Mark", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/tuning.md#v016d-the-balance-proposals-of-the-v016-measurement-mark-24-dec-2026"}
       - {item: "v0.16e batch 2 (to 105 weapons and 60 passives) and the weights against dilution, after Mark's full run", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.16.md#7-phasing"}
   - id: v017
-    name: "v0.17: colleagues that move, wind up and strike; health as hearts (Mark's mail of 23 Dec 2026; plan proposed, waits for 'v0.17 akkoord')"
+    name: "v0.17: colleagues that move, wind up and strike; health as hearts (Mark's mail of 23 Dec 2026; built 24 Dec 2026 in style A with a dark floor)"
     summary: "drawn animation states per enemy type (idle, walk, wind-up, strike, recover, hit, freed), a movement pattern per type, readable attack timing; uptime as hearts, backup hearts instead of the firewall, overworked hearts for bad statuses; Mark picks one of three art directions first"
     done_means:
       - {item: "The v0.17 plan with three art-direction mockups and the hearts sheet (docs/plans/v0.17.md, docs/images/v0.17/)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.17.md"}
-      - {item: "Mark's answer on the v0.17 plan ('v0.17 akkoord', with the art direction of question 1)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.17.md#9-mark-decides-each-with-the-default-if-there-is-no-answer"}
-      - {item: "v0.17a hearts: the HUD row, backup hearts instead of the firewall, overworked hearts, strings, tests", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.17.md#5-health-as-hearts"}
-      - {item: "v0.17b the animation pipeline (enemy phase in the Core, anim rows, fallback) and the first 6 colleagues and 2 bosses drawn in the chosen direction", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.17.md#2-enemy-animation-seven-states-per-type"}
-      - {item: "v0.17c movement patterns per type, with fuzzer cases and a bot run", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.17.md#3-movement-a-pattern-per-type"}
-      - {item: "v0.17d the attack pass (minimum timings, at most two tells at once, strike frames as hitboxes) and the other 29 types' sheets", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.17.md#4-attacks-telegraphed-and-readable"}
-      - {item: "playtest-v0.17 after the bot's balance run", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.17.md#7-phasing"}
+      - {item: "Mark's answer on the v0.17 plan (24 Dec 2026: style A 'voor nu' with B's dark floor, 'Ja je mag bouwen', never under an 8 from the reviewers; the other questions at their defaults)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.17.md#9-mark-decides-each-with-the-default-if-there-is-no-answer"}
+      - {item: "v0.17a hearts: the HUD row, backup hearts instead of the firewall, overworked hearts held by every bad status, strings, tests/unit/test_v17.gd", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.17.md#5-health-as-hearts"}
+      - {item: "v0.17b the animation pipeline (core/enemy_phase.gd, game/enemy_anim.gd, anim rows, fallback) and the first 6 colleagues and 2 bosses drawn in style A with seven poses and their corruption stages (art/v017/), the style pass and the dark floor", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.17.md#2-enemy-animation-seven-states-per-type"}
+      - {item: "v0.17c movement patterns per type (chase, dart, keep_distance, patrol_charge, anchor, flank, stalk), with a fuzz case and the bot's survival run (docs/reference/tuning.md v0.17)", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.17.md#3-movement-a-pattern-per-type"}
+      - {item: "v0.17d the attack pass for the first eight (minimum timings, at most two tells at once) done in v0.17; open: the other 29 types' sheets and the minimums for their attacks", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.17.md#4-attacks-telegraphed-and-readable"}
+      - {item: "playtest-v0.17 released (tag, Windows/Linux/Web, itch, the playtest site), every deliverable scored at least 8 by two independent reviewers (docs/plans/v0.17.md §11)", status: done, evidence: "https://github.com/MWest2020/roguelite/releases/tag/playtest-v0.17"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"
@@ -317,7 +317,7 @@ done_means:
   - {item: "Mark approves the first batch in direction A (model sheets, projectile sprites and the item-to-skin data rule)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/reference/item-visuals.md"}
 nl:
   goal: "Een twin-stick roguelite met belachelijk veel items en synergieën: één gedeelde kern en twee thema's, eerst het kantoor met de hongerige AI, daarna de waterdruppel in de woestijn."
-  phase: "v0.16d staat in de speeltestversie: bazen taaier, de Groten korter, werpwapens raken van dichtbij, de taart en Toxic sterker; sinds v0.16c begint Vera met drie hartjes; sinds v0.16b begint Mike met de stressbal en iedereen met een half hartje minder; daarvoor kwamen in v0.16 negen statuseffecten, achttien slagwapens, zes werpwapens, acht schietwapens en acht status-items."
+  phase: "v0.17 staat in de speeltestversie: acht collega's (zes plus de Manager en HR) nieuw getekend en in beweging: staan, lopen, aanloop, aanval, geraakt, bevrijd en verrast, elk met een eigen manier van lopen; levens als hartjes met noodstroom en overwerkte hartjes; een donkere vloer in stijl A."
   next:
-    - "Het plan voor v0.17 (animatie, beweging en aanvallen van de collega's, levens als hartjes, een keuze uit drie art-richtingen) wacht op Marks akkoord"
+    - "v0.17d: de andere 29 collega's en bazen in dezelfde stijl tekenen, met hun aanvallen leesbaar getimed"
     - "De tweede reeks wapens, tot meer dan honderd, na v0.17"

@@ -28,7 +28,7 @@ const VOICES := 10
 const MIN_GAP_MS := {"tell": 220, "hit": 240, "death": 110, "block": 300, "hurt": 400, "power": 120}
 ## v0.13: and across all keys of a kind (twelve colleagues taking a fan of shots are one hit to the
 ## ear, not twelve).
-const KIND_GAP_MS := {"tell": 90, "hit": 120, "death": 60, "block": 200, "hurt": 0, "power": 0}
+const KIND_GAP_MS := {"tell": 40, "hit": 120, "death": 60, "block": 200, "hurt": 0, "power": 0}
 ## v0.15h: a repeated sound never comes back at exactly the same pitch: each start is tuned a
 ## little up or down (at most PITCH_SPREAD), by a fixed sequence (no RNG, nothing random to seed).
 const PITCH_SPREAD := 0.04

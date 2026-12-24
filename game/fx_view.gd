@@ -85,8 +85,24 @@ func level_up(at: Vector2) -> void:
 		_parts.append([at + Vector2(cos(a), sin(a) * 0.6) * 14.0, Vector2(cos(a) * 70.0, sin(a) * 40.0 - 90.0), 0.6, colour, 2])
 
 
+## v0.17 (round-1 review, game feel): seconds of the red edge flash when the player is hit.
+var hurt_flash := 0.0
+const HURT_FLASH := 0.16
+
+
 func ingest() -> void:
 	var rng := sim.rng.visual
+	# v0.17 a shot lands: a small burst of sparks off the colleague, away from the player.
+	for ev in sim.ev_hits:
+		var hp: Vector2 = ev[1]
+		var away := (hp - sim.player_pos).normalized()
+		for k in 3:
+			var a := away.angle() + rng.randf_range(-0.7, 0.7)
+			_parts.append([hp + Vector2(0, -18) - away * 8.0, Vector2(cos(a), sin(a)) * rng.randf_range(50.0, 90.0), 0.14,
+				[pal["paper"], pal.get("glitch-cyan", pal["paper"]), pal["fluorescent"]][k % 3], 1])
+	if not sim.ev_defeated.is_empty():
+		# Every free gets a beat: a micro shake.
+		shake = maxf(shake, 0.05)
 	for ev in sim.ev_defeated:
 		var p: Vector2 = ev[0]
 		for k in PUFF:
@@ -228,6 +244,7 @@ func ingest() -> void:
 
 
 func advance(dt: float) -> void:
+	hurt_flash = maxf(hurt_flash - dt, 0.0)
 	var keep_sw := []
 	for w in _swings:
 		w[4] -= dt
@@ -318,6 +335,15 @@ func advance(dt: float) -> void:
 
 
 func _draw() -> void:
+	# v0.17 the player is hit: a red edge round the room for a moment.
+	if hurt_flash > 0.0:
+		var c: Color = pal.get("alert", Color(0.9, 0.2, 0.25))
+		c.a = 0.55 * hurt_flash / HURT_FLASH
+		var sz := Vector2(GameView.SIZE)
+		for i in 3:
+			var cc := c
+			cc.a *= 1.0 - i * 0.3
+			draw_rect(Rect2(Vector2(i, 18 + i), sz - Vector2(2 * i, 18 + 2 * i)), cc, false, 1.0)
 	var ring_c: Color = pal["player-shot"]
 	for r in _rings:
 		var c := ring_c

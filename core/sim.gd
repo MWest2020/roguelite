@@ -4055,7 +4055,18 @@ func _pattern_tick(e: int, def: Dictionary, attacks: Array, to_player: Vector2, 
 	_start_move(e, a, attacks[a], _lead_aim(e, def.get("ai", {}), attacks[a], float(attacks[a].get("windup", pat.get("windup", 0.6)))), float(pat.get("windup", 0.6)))
 
 
-## v0.17 (docs/plans/v0.17.md §4.3): the ticks at which colleagues' tells started (bosses aside),
+## v0.17 (docs/plans/v0.17.md §4.2) the readable minimum windup per tell kind, seconds.
+const MIN_WINDUP := {"shot": 0.35, "dash": 0.5, "slam": 0.6, "ring": 0.7, "summon": 0.7, "rally": 0.35, "bounce": 0.5}
+## The next dash of a chain comes quicker (it is already told), but not quicker than this.
+const MIN_CHAIN_WINDUP := 0.3
+
+
+static func min_windup(at: Dictionary) -> float:
+	return float(MIN_WINDUP.get(tell_kind(at), 0.35))
+
+
+## v0.17 (docs/plans/v0.17.md §4.3): the ticks at which tells started (a boss's count too, so
+## the colleagues wait for it; a boss itself never waits),
 ## and per colleague id the tick its held tell began waiting.
 const TELL_WINDOW := 0.3
 var _tell_starts: Array[int] = []
@@ -4081,8 +4092,7 @@ func _tell_held(e: int, def: Dictionary) -> bool:
 
 
 func _start_move(e: int, a: int, at: Dictionary, to_player: Vector2, default_windup := 0.7) -> void:
-	if not enemy_defs[enemies.type[e]].get("boss", false):
-		_tell_starts.append(tick)
+	_tell_starts.append(tick)
 	var dir := to_player.normalized() if to_player.length_squared() > 0.01 else Vector2.RIGHT
 	var kind: String = at.get("kind", "shot")
 	if kind == "bounce":
@@ -4128,7 +4138,8 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 			if attacks[b].get("kind", "shot") == "bounce":
 				d = Vector2(1.0 if d.x >= 0.0 else -1.0, 1.0 if d.y >= 0.0 else -1.0).normalized()
 			enemies.mv_dir[e] = d
-			var w := maxf(float(attacks[b].get("windup", 0.6)) * 0.6, 0.2)
+			# v0.17 a feint's new tell keeps the readable minimum of its kind (docs/plans/v0.17.md §4.2).
+			var w := maxf(float(attacks[b].get("windup", 0.6)) * 0.6, min_windup(attacks[b]))
 			enemies.mv_t[e] = w
 			enemies.mv_len[e] = w
 			enemies.mv_left[e] = 0 if attacks[b].get("kind", "shot") in WINDUP_KINDS else clampi(int(attacks[b].get("count", 1)) - 1, 0, 8)
@@ -4203,7 +4214,7 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 				if enemies.mv_left[e] > 0:
 					enemies.mv_left[e] -= 1
 					enemies.mv_state[e] = EnemyPool.MV_WINDUP
-					var w := maxf(float(at.get("windup", 0.7)) * 0.6, 0.1)
+					var w := maxf(float(at.get("windup", 0.7)) * 0.6, MIN_CHAIN_WINDUP)
 					enemies.mv_t[e] = w
 					enemies.mv_len[e] = w
 				else:
@@ -4394,6 +4405,9 @@ var _ai_squad_ready := {}
 ##                  `pace` x its speed, turning every `flip` s (the Manager)
 ## A pattern blocked by a wall walks straight at you for MP_FALLBACK_TICKS.
 const MP_FALLBACK_TICKS := 30
+## v0.17 the beat before a dart's burst and a patrol's charge (their tell), seconds.
+const READY_S := 0.16
+const ALERT_S := 0.25
 var _mp_blocked := {}
 
 
@@ -4421,8 +4435,13 @@ func _pattern_move(e: int, def: Dictionary, p: Vector2, to_player: Vector2, dist
 			return room.steer(p, player_pos, r) * (1.0 + (surge - 1.0) * minf(enemies.mp_t[e] / ramp, 1.0))
 		EnemyPool.MP_DART:
 			enemies.mp_t[e] -= DT
+			# v0.17 (round-1 review): it plants its feet READY_S before a burst (mp_s 2, its tell).
+			if enemies.mp_t[e] <= 0.0 and enemies.mp_s[e] == 0:
+				enemies.mp_s[e] = 2
+				enemies.mp_t[e] = float(mv.get("ready", READY_S))
+				return Vector2.ZERO
 			if enemies.mp_t[e] <= 0.0:
-				enemies.mp_s[e] = 1 - enemies.mp_s[e]
+				enemies.mp_s[e] = 1 if enemies.mp_s[e] == 2 else 0
 				var n := int(enemies.mp_v[e].x) & 0xffff
 				if enemies.mp_s[e] == 1:
 					enemies.mp_t[e] = float(mv.get("burst", 0.35))
@@ -4459,11 +4478,18 @@ func _pattern_move(e: int, def: Dictionary, p: Vector2, to_player: Vector2, dist
 					enemies.mp_t[e] = 0.0
 					enemies.mp_v[e] = p
 				return room.steer(p, player_pos, r) * float(mv.get("charge_mult", 1.8))
+			if enemies.mp_s[e] == 2:
+				# v0.17 it spotted you in line: a beat of surprise (its tell), then the charge.
+				enemies.mp_t[e] -= DT
+				if enemies.mp_t[e] <= 0.0:
+					enemies.mp_s[e] = 1
+					enemies.mp_t[e] = float(mv.get("charge", 1.1))
+				return Vector2.ZERO
 			var line := float(mv.get("line", 26.0))
 			if since_move > TICKS_PER_SECOND and dist < float(mv.get("sight", 260.0)) and (absf(to_player.x) < line or absf(to_player.y) < line):
-				enemies.mp_s[e] = 1
-				enemies.mp_t[e] = float(mv.get("charge", 1.1))
-				return toward * float(mv.get("charge_mult", 1.8))
+				enemies.mp_s[e] = 2
+				enemies.mp_t[e] = float(mv.get("alert", ALERT_S))
+				return Vector2.ZERO
 			enemies.mp_t[e] += DT
 			# The square's centre drifts after the player, slowly.
 			enemies.mp_v[e] = enemies.mp_v[e].move_toward(player_pos, float(mv.get("drift", 22.0)) * DT)
@@ -5010,6 +5036,12 @@ func _squad_call(e: int, def: Dictionary, at: Dictionary) -> void:
 
 ## Pushes overlapping enemies apart (half each), in slot order, so a horde spreads out instead
 ## of stacking on one spot. At most 64 enemies: about 2000 pair checks per tick.
+## v0.17 personal space between colleagues: within SPACE x their two bodies they drift apart by
+## SPACE_PUSH of the overlap per tick.
+const SPACE := 1.8
+const SPACE_PUSH := 0.06
+
+
 func _separate_enemies() -> void:
 	for a in enemies.count:
 		if enemies.alive[a] == 0:
@@ -5021,6 +5053,17 @@ func _separate_enemies() -> void:
 			var min_d: float = enemies.radius[a] + enemies.radius[b]
 			var dist_sq := d.length_squared()
 			if dist_sq >= min_d * min_d:
+				# v0.17 personal space: the drawn colleagues are wider than their bodies, so two
+				# within SPACE x their bodies drift apart gently (a crowd stays readable, no blob).
+				var room_d := min_d * SPACE
+				if Tuning.move_patterns and dist_sq < room_d * room_d and enemies.mv_state[a] == EnemyPool.MV_NONE and enemies.mv_state[b] == EnemyPool.MV_NONE:
+					var dd := sqrt(dist_sq)
+					var nn := d / dd
+					var soft := nn * (room_d - dd) * SPACE_PUSH
+					if enemies.speed[a] > 0.0:
+						enemies.pos[a] = room.resolve_circle(enemies.pos[a] - soft, enemies.radius[a], false)
+					if enemies.speed[b] > 0.0:
+						enemies.pos[b] = room.resolve_circle(enemies.pos[b] + soft, enemies.radius[b], false)
 				continue
 			var dist := sqrt(dist_sq)
 			var n := d / dist if dist > 0.001 else Vector2.RIGHT.rotated(float(a + b))

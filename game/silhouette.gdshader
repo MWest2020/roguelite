@@ -19,6 +19,11 @@ void vertex() {
 }
 
 void fragment() {
+	// v0.17 a hit flash: a modulate of 3.0 or more (main.gd HIT_FLASH) draws the sprite flat warm
+	// white, ink included, so the flash reads as a hit and not as a pale wash.
+	if (v_mod.r > 2.9 && texture(TEXTURE, UV).a >= 0.01) {
+		COLOR = vec4(1.0, 0.97, 0.9, texture(TEXTURE, UV).a);
+	}
 	if (rim_alpha > 0.0 && texture(TEXTURE, UV).a < 0.01) {
 		vec2 px = TEXTURE_PIXEL_SIZE;
 		float n = step(0.99, texture(TEXTURE, UV + vec2(px.x, 0.0)).a);

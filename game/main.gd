@@ -47,6 +47,14 @@ const WALK_TICKS := 6
 ## in FREED_SECONDS (a boss in FREED_BOSS).
 const IDLE_BOB := 26
 const HIT_TICKS := 9
+## v0.17 a hit's flash: the rim shader draws a sprite with this modulate flat warm white.
+const HIT_FLASH := Color(3.0, 3.0, 3.0)
+## v0.17 a freed colleague's walk off, game units per second.
+const FREED_WALK := 70.0
+## v0.17 hit-stop frames: a hit on the player, a boss or champion freed.
+const HITSTOP_HURT := 4
+const HITSTOP_BIG := 6
+var _hitstop := 0
 const FREED_SECONDS := 0.45
 const FREED_BOSS := 0.9
 const FREED_POOL := 24
@@ -119,6 +127,19 @@ var _glow_textures: Array = []
 var _anim_textures: Array = []
 var _anim_glows: Array = []
 var _anim_cells: Array[Vector2i] = []
+## v0.17 per type the aim things (a SpriteAtlas per row set, or empty), per slot their sprite and
+## the last drawn position; per enemy id its facing [left, tick].
+var _aim_atlases: Array = []
+var _aim_sprites: Array[Sprite2D] = []
+var _enemy_last_anim: Array[Vector2] = []
+var _face := {}
+## Facing: the dead zone (game units) and the least ticks between two turns.
+const FACE_DEAD := 10.0
+const FACE_HOLD := 12
+## The drawn sheets' eye glow, on top of the theme's strength (their eyes are small).
+const ANIM_GLOW := 0.6
+## Pixels from an aim thing's grip to its centre (the aim sheet's cells grip at x 3 of 16).
+const AIM_GRIP := 5.0
 var _glow_sprites: Array[Sprite2D] = []
 var _glow_strength := 0.0
 var _light: Node2D
@@ -279,7 +300,7 @@ func _ready() -> void:
 	_started = config.get("bot", false)
 	_seed = config.get("seed", RngStreams.code_from_entropy(Time.get_ticks_usec()))
 	_new_run(_seed)
-	if config.has("screenshot") or _preview_audio():
+	if config.has("screenshot") or _preview_audio() or config.get("bot", false):
 		_hud.hide_hint()
 		if config.get("show_card", "") == "hr" and pack.count_keys("HRCARD_SETUP_") > 0:
 			_hud.hr_card(tr("HRCARD_SETUP_0"), tr("HRCARD_PUNCH_0"))
@@ -969,6 +990,7 @@ func _build_nodes() -> void:
 		_enemy_frames.append(int(def.get("frames", 1)))
 		var cell = def.get("anim", {}).get("cell", [0, 0]) if def.get("anim", null) is Dictionary else [0, 0]
 		_anim_cells.append(Vector2i(int(cell[0]), int(cell[1])))
+		_aim_atlases.append(_aim_sets(def))
 	_set_stage(0)
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -989,10 +1011,19 @@ func _build_nodes() -> void:
 		g.visible = false
 		s.add_child(g)
 		_glow_sprites.append(g)
+		var am := Sprite2D.new()
+		am.centered = true
+		am.visible = false
+		am.z_index = 1
+		am.material = _rim_mat
+		_enemy_root.add_child(am)
+		_aim_sprites.append(am)
+		_enemy_last_anim.append(Vector2.ZERO)
 	for k in FREED_POOL:
 		var fs := Sprite2D.new()
 		fs.visible = false
 		fs.centered = false
+		fs.material = _rim_mat
 		_enemy_root.add_child(fs)
 		_freed_sprites.append(fs)
 	_fx = preload("res://game/fx_view.gd").new()
@@ -1169,6 +1200,24 @@ func _build_nodes() -> void:
 	add_child(_hitbox)
 
 
+## v0.17 the aim things of a type with an `anim.aim` sheet: a SpriteAtlas per 16 px cell (A, B, C),
+## null for an empty cell; [] without one.
+func _aim_sets(def: Dictionary) -> Array:
+	var anim = def.get("anim", null)
+	if not anim is Dictionary or str(anim.get("aim_sheet", "")).is_empty():
+		return []
+	var rel := str(anim["aim_sheet"])
+	if not ResourceLoader.exists(pack.dir + rel):
+		return []
+	var img := pack.texture(rel).get_image()
+	img.decompress()
+	var out := []
+	for i in img.get_width() / 16:
+		var cellimg := img.get_region(Rect2i(i * 16, 0, 16, mini(16, img.get_height())))
+		out.append(null if cellimg.is_invisible() else SpriteAtlas.build(cellimg, true))
+	return out
+
+
 ## v0.4: the enemy textures of corruption stage `stage` (0 human .. 3 eldritch): per type the
 ## highest variant at or below the stage (enemies.json `variants`), else its own sprite.
 func _set_stage(stage: int) -> void:
@@ -1187,7 +1236,8 @@ func _set_stage(stage: int) -> void:
 			var arel := EnemyAnim.sheet_for(anim, stage) if not anim.is_empty() else ""
 			var atex: Texture2D = pack.texture(arel) if not arel.is_empty() and ResourceLoader.exists(pack.dir + arel) else null
 			anims.append(atex)
-			anim_glows.append(_glow_texture(atex, colour) if _glow_strength > 0.0 and atex != null else null)
+			# v0.17 the drawn sheets' eyes are small: a 1 px halo, softer, so the face still reads.
+			anim_glows.append(_glow_texture(atex, colour, 1, 0.55) if _glow_strength > 0.0 and atex != null else null)
 			var rel: String = def["sprite"]
 			var variants: Dictionary = def.get("variants", {})
 			for k in range(stage, 0, -1):
@@ -1206,7 +1256,7 @@ func _set_stage(stage: int) -> void:
 
 ## The glow around the possessed teal pixels (eyes, earpieces) of a character strip: each teal
 ## pixel lights its neighbours within 2 px, fading out, in `colour`. Drawn additively on top.
-static func _glow_texture(tex: Texture2D, colour: Color) -> Texture2D:
+static func _glow_texture(tex: Texture2D, colour: Color, radius := 2, peak := 0.9) -> Texture2D:
 	var img := tex.get_image()
 	img.decompress()
 	var w := img.get_width()
@@ -1220,13 +1270,13 @@ static func _glow_texture(tex: Texture2D, colour: Color) -> Texture2D:
 			if c.a < 0.5 or not (c.g > 0.59 and c.b > 0.51 and c.r < 0.59 and c.g - c.r > 0.23):
 				continue
 			found = true
-			for dy in range(-2, 3):
-				for dx in range(-2, 3):
+			for dy in range(-radius, radius + 1):
+				for dx in range(-radius, radius + 1):
 					var nx := x + dx
 					var ny := y + dy
 					if nx < 0 or ny < 0 or nx >= w or ny >= h:
 						continue
-					var v := 1.0 - sqrt(float(dx * dx + dy * dy)) / 3.0
+					var v := 1.0 - sqrt(float(dx * dx + dy * dy)) / float(radius + 1)
 					glow[ny * w + nx] = maxf(glow[ny * w + nx], v)
 	if not found:
 		return null
@@ -1235,7 +1285,7 @@ static func _glow_texture(tex: Texture2D, colour: Color) -> Texture2D:
 		var v := glow[i]
 		if v > 0.0:
 			# Two steps, so the glow stays a pixel-art halo instead of a smooth blur.
-			var q := 0.9 if v > 0.6 else 0.45
+			var q := peak if v > 0.6 else peak * 0.5
 			out.set_pixel(i % w, i / w, Color(colour.r, colour.g, colour.b, q))
 	return ImageTexture.create_from_image(out)
 
@@ -1324,6 +1374,12 @@ func _physics_process(_delta: float) -> void:
 		return
 	if _shift_choice:
 		_shift_input()
+		_render(false)
+		return
+	# v0.17 hit-stop: a hit on the player or a boss or champion freed holds the world a few frames
+	# (the sim simply does not step; nothing is skipped or drawn from an RNG).
+	if _hitstop > 0:
+		_hitstop -= 1
 		_render(false)
 		return
 	var move := Vector2.ZERO
@@ -1512,7 +1568,10 @@ func _down_line() -> String:
 
 
 ## v0.17 enemy slot k drawn from its sheet: the row and frame of its phase (EnemyAnim.pick), facing
-## the player (or the way its move goes), a hit's squash and knock-back, a held tell's tremble.
+## the player (or the way its move goes, with a dead zone so it does not flicker), its held tell
+## coiled back along the line it will take (also up and down: the sprites face only left and
+## right), the thrown thing in its hand turned to the aim (pre-rendered rotations), a flash when
+## the line locks and just before it goes, a hit's flat white flash and knock-back in whole pixels.
 func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 	var s := _enemy_sprites[k]
 	var en := sim.enemies
@@ -1523,31 +1582,67 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 		s.vframes = maxi(sheet.get_height() / maxi(cell.y, 1), 1)
 		s.offset = Vector2(-cell.x / 2.0, -cell.y).floor()
 	var anim: Dictionary = pack.enemy_defs()[t]["anim"]
-	var got := EnemyAnim.pick(sim, k, anim, moved)
+	var speed := en.pos[k].distance_to(_enemy_last_anim[k]) / CoreSim.DT if _enemy_last_anim[k] != Vector2.ZERO else 0.0
+	_enemy_last_anim[k] = en.pos[k]
+	var got := EnemyAnim.pick(sim, k, anim, moved, speed, pack.enemy_defs()[t].get("attackIds", []))
 	s.frame = mini(EnemyAnim.frame_index(str(got[0]), int(got[1])), s.hframes * s.vframes - 1)
-	s.position = GameView.to_screen(en.pos[k]) + Vector2(0, FEET)
+	var base := GameView.to_screen(en.pos[k]) + Vector2(0, FEET)
+	var off := Vector2.ZERO
 	s.scale = Vector2.ONE
 	s.rotation = 0.0
-	s.flip_h = sim.player_pos.x < en.pos[k].x
+	# Facing: towards the player, held for FACE_HOLD ticks and only past a FACE_DEAD dead zone.
+	var id: int = en.id[k]
+	var want_left := sim.player_pos.x < en.pos[k].x
 	var state: int = en.mv_state[k]
-	if (state == EnemyPool.MV_WINDUP or state == EnemyPool.MV_DASH) and absf(en.mv_dir[k].x) > 0.05:
-		s.flip_h = en.mv_dir[k].x < 0.0
-	# The held tell trembles a pixel (the last part of the windup), a roar shakes.
-	if state == EnemyPool.MV_WINDUP and EnemyPhase.fill(sim, k) > EnemyAnim.WINDUP_HELD:
-		s.position.x += float((sim.tick / 2 + en.id[k]) % 3 - 1)
+	var dir: Vector2 = en.mv_dir[k]
+	if (state == EnemyPool.MV_WINDUP or state == EnemyPool.MV_DASH) and absf(dir.x) > 0.05:
+		want_left = dir.x < 0.0
+		_face[id] = [want_left, sim.tick]
+	elif absf(sim.player_pos.x - en.pos[k].x) < FACE_DEAD or (_face.has(id) and sim.tick - int(_face[id][1]) < FACE_HOLD):
+		want_left = _face[id][0] if _face.has(id) else want_left
+	if not _face.has(id) or _face[id][0] != want_left:
+		_face[id] = [want_left, sim.tick]
+	s.flip_h = want_left
+	var side := -1.0 if want_left else 1.0
+	var fill := EnemyPhase.fill(sim, k) if state == EnemyPool.MV_WINDUP else 0.0
+	var tell := str(got[0]).begins_with("windup")
+	var bright := 1.0
+	if tell:
+		# Coil back along the line, 2D: the body says which way, also straight up or down.
+		var coil := clampf(fill / EnemyAnim.WINDUP_HELD, 0.0, 1.0)
+		off -= (dir * 3.0 * coil).round()
+		if fill > EnemyAnim.WINDUP_HELD:
+			# The held tell trembles, faster towards the release.
+			var rate := 3 if fill < 0.85 else 1
+			off.x += float((sim.tick / rate + id) % 3 - 1)
+		# The line locks (the aim stops following) and the last moment before it goes: a flash.
+		var at_idx := int(en.mv_attack[k])
+		var defs_at: Array = pack.enemy_defs()[t].get("attacks", [])
+		var track := float(defs_at[at_idx].get("track", CoreSim.TRACK)) if at_idx < defs_at.size() else CoreSim.TRACK
+		var left_s := en.mv_t[k]
+		if absf(fill - track) < 0.04 or left_s < 0.07:
+			bright = 1.7
+	elif state == EnemyPool.MV_DASH:
+		off += (dir * 2.0).round()
 	elif state == EnemyPool.MV_PHASE:
-		s.position += Vector2(float((sim.tick + en.id[k]) % 3 - 1) * 2.0, float((sim.tick / 2) % 2))
-	# A dodge hop (v0.14) lifts the drawn frame too.
+		off += Vector2(float((sim.tick + id) % 3 - 1) * 2.0, float((sim.tick / 2) % 2))
+	# v0.17 hops: a dodge, the Printer's scoot (anchor pattern) lift the drawn frame.
 	var hop := sim.dodge_fill(k)
 	if hop >= 0.0 and state == EnemyPool.MV_NONE:
-		s.position.y -= roundf(5.0 * sin(hop * PI))
-	s.modulate = Color(1.8, 1.8, 1.8) if sim.tick - en.hurt_tick[k] < 3 else _enemy_tint
+		off.y -= roundf(5.0 * sin(hop * PI))
+	elif en.move_pat[k] == EnemyPool.MP_ANCHOR and en.mp_s[k] == 1 and state == EnemyPool.MV_NONE:
+		var mv: Dictionary = pack.enemy_defs()[t].get("move", {})
+		var h := clampf(1.0 - en.mp_t[k] / maxf(float(mv.get("hop", 0.35)), 0.01), 0.0, 1.0)
+		off.y -= roundf(4.0 * sin(h * PI))
 	var since := sim.tick - en.hurt_tick[k]
 	if en.hurt_tick[k] >= 0 and since >= 0 and since < HIT_TICKS:
 		var u := 1.0 - float(since) / HIT_TICKS
 		var amp := 0.5 if en.rank[k] >= 1 else 1.0
-		s.scale = Vector2(1.0 + 0.12 * u * amp, 1.0 - 0.1 * u * amp)
-		s.position.x += signf(en.pos[k].x - sim.player_pos.x) * roundf(2.0 * u * amp)
+		var away := (en.pos[k] - sim.player_pos).normalized()
+		off += (away * 3.0 * u * amp).round()
+	s.position = base + off
+	s.modulate = HIT_FLASH if since >= 0 and since < 3 and en.hurt_tick[k] >= 0 else _enemy_tint * bright
+	_draw_aim(k, t, s, str(got[0]), int(got[1]), dir, want_left)
 	var g := _glow_sprites[k]
 	var gt: Texture2D = _anim_glows[t] if t < _anim_glows.size() else null
 	g.visible = gt != null
@@ -1559,7 +1654,35 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 			g.offset = s.offset
 		g.frame = s.frame
 		g.flip_h = s.flip_h
-		g.self_modulate.a = _glow_strength * STAGE_GLOW[clampi(_stage, 0, 3)] * (0.75 + 0.25 * sin(sim.tick * 0.08 + en.id[k]))
+		g.self_modulate.a = _glow_strength * ANIM_GLOW * STAGE_GLOW[clampi(_stage, 0, 3)] * (0.75 + 0.25 * sin(sim.tick * 0.08 + en.id[k]))
+
+
+## v0.17 the thrown thing in the hand of a directional tell (enemies.json `anim.aim`: the sheet of
+## things pointing right, one cell per row set, and the hand per set in the held tell and the
+## strike frame), turned to the aim with the pre-rendered rotations of SpriteAtlas.
+func _draw_aim(k: int, t: int, s: Sprite2D, row: String, frame: int, dir: Vector2, left: bool) -> void:
+	var a := _aim_sprites[k]
+	a.visible = false
+	var held := row.begins_with("windup") and frame == 2
+	var strike := row.begins_with("attack") and frame == 0
+	if not (held or strike) or t >= _aim_atlases.size() or _aim_atlases[t].is_empty():
+		return
+	var rs := row.substr(row.find("_") + 1) if row.contains("_") else "a"
+	var set_i: int = {"a": 0, "b": 1, "c": 2}.get(rs, 0)
+	var atlas: SpriteAtlas = _aim_atlases[t][set_i] if set_i < _aim_atlases[t].size() else null
+	var hands: Dictionary = pack.enemy_defs()[t]["anim"].get("aim", {}).get(["A", "B", "C"][set_i], {})
+	if atlas == null or hands.is_empty():
+		return
+	var hand: Array = hands.get("tell" if held else "strike", [0, 0])
+	var hx := float(hand[0]) * (-1.0 if left else 1.0)
+	var d := dir if dir.length_squared() > 0.01 else Vector2(-1.0 if left else 1.0, 0.0)
+	a.texture = atlas.texture
+	a.hframes = SpriteAtlas.FRAMES
+	a.frame = SpriteAtlas.frame_for(d)
+	# The grip sits AIM_GRIP px behind the thing's centre along the aim.
+	a.position = s.position + Vector2(hx, float(hand[1])) + (d.normalized() * AIM_GRIP).round()
+	a.modulate = s.modulate
+	a.visible = true
 
 
 ## v0.15r: a freed colleague's last moment on screen: its sprite at the spot, facing the player.
@@ -1586,9 +1709,10 @@ func _free_anim(at: Vector2, t: int, rank: int) -> void:
 		fs.flip_h = sim.player_pos.x < at.x
 		fs.modulate = _enemy_tint
 		fs.scale = Vector2.ONE
+		fs.z_index = 0
 		fs.visible = true
-		var span := EnemyAnim.DEATH_GLITCH + EnemyAnim.DEATH_WALK
-		_freed.append([fs, span, span, GameView.to_screen(at) + Vector2(0, FEET), rank, true, 1.0 if at.x >= sim.player_pos.x else -1.0])
+		var span := EnemyAnim.death_span()
+		_freed.append([fs, span, span, GameView.to_screen(at) + Vector2(0, FEET), rank, true, 1.0 if at.x >= sim.player_pos.x else -1.0, at])
 		return
 	fs.texture = _enemy_textures[t]
 	fs.hframes = _enemy_frames[t]
@@ -1596,6 +1720,7 @@ func _free_anim(at: Vector2, t: int, rank: int) -> void:
 	fs.frame = 0
 	fs.offset = Vector2(-fs.texture.get_width() / fs.hframes / 2.0, -fs.texture.get_height()).floor()
 	fs.flip_h = sim.player_pos.x < at.x
+	fs.z_index = 0
 	fs.visible = true
 	var life := FREED_BOSS if rank >= 2 else FREED_SECONDS
 	_freed.append([fs, life, life, GameView.to_screen(at) + Vector2(0, FEET), rank, false])
@@ -1620,15 +1745,25 @@ func _freed_step(dt: float) -> void:
 				fs.visible = false
 				continue
 			fs.frame = EnemyAnim.frame_index("death", int(df[0]))
-			# It faces the player while the AI leaves, then turns and walks off, away from the player.
+			# It faces the player while the AI leaves, stands dazed, then turns and walks off, away
+			# from the player and round the furniture (the room's own collision), behind the
+			# colleagues still in the fight, a little faded: no longer a threat.
 			var away: float = f[6]
-			fs.flip_h = away > 0.0 if age < EnemyAnim.DEATH_GLITCH else away < 0.0
-			var walk := maxf(age - EnemyAnim.DEATH_GLITCH, 0.0) * 34.0
-			# The jolt: a white flash in the first tenth, a pixel of static while the AI leaves.
-			var flash := 1.0 + 1.4 * clampf(1.0 - age / 0.1, 0.0, 1.0)
-			fs.modulate = Color(flash, flash, flash, float(df[1]))
-			var jit := float((int(age * 60.0) % 3) - 1) if age < EnemyAnim.DEATH_GLITCH and age > 0.1 else 0.0
-			fs.position = (f[3] as Vector2) + Vector2(roundf(walk * away) + jit, 0.0)
+			var gone := age >= EnemyAnim.DEATH_GLITCH + EnemyAnim.DEATH_DAZED
+			fs.flip_h = away > 0.0 if not gone else away < 0.0
+			if gone:
+				var w: Vector2 = f[7]
+				f[7] = sim.room.resolve_circle(w + Vector2(away * FREED_WALK * dt, 0.0), 10.0, false)
+			# The jolt: a flat white flash first, a pixel of static while the AI leaves.
+			var calm := age >= EnemyAnim.DEATH_GLITCH
+			fs.z_index = -1 if calm else 0
+			if age < 0.06:
+				fs.modulate = HIT_FLASH
+			else:
+				var a := float(df[1]) * (0.75 if calm else 1.0)
+				fs.modulate = Color(0.85, 0.85, 0.9, a) if calm else Color(1.3, 1.3, 1.3, a)
+			var jit := float((int(age * 60.0) % 3) - 1) if not calm and age > 0.06 else 0.0
+			fs.position = GameView.to_screen(f[7]) + Vector2(jit, FEET)
 			keep.append(f)
 			continue
 		var p: float = 1.0 - float(f[1]) / float(f[2])
@@ -1756,6 +1891,8 @@ func _floor_events() -> void:
 	for ev in sim.ev_defeated:
 		var def: Dictionary = pack.enemy_defs()[ev[1]]
 		_free_anim(ev[0], int(ev[1]), int(ev[2]))
+		if int(ev[2]) >= 1:
+			_hitstop = maxi(_hitstop, HITSTOP_BIG)
 		# v0.5 feel: a short shake for a freed champion or boss (never for ordinary ones).
 		if ev[2] >= 1:
 			_fx.shake = maxf(_fx.shake, 0.32 if ev[2] == 2 else 0.14)
@@ -2692,8 +2829,10 @@ func _render(stepped := true) -> void:
 	var en := sim.enemies
 	for k in _enemy_sprites.size():
 		var s := _enemy_sprites[k]
+		_aim_sprites[k].visible = false
 		if k >= en.count or en.alive[k] == 0:
 			s.visible = false
+			_enemy_last_anim[k] = Vector2.ZERO
 			continue
 		s.visible = true
 		var t: int = en.type[k]
@@ -2713,6 +2852,9 @@ func _render(stepped := true) -> void:
 			_enemy_last[k] = en.pos[k]
 			_draw_anim(k, t, sheet, moved_a)
 			continue
+		_enemy_last_anim[k] = Vector2.ZERO
+		if _face.size() > 512:
+			_face.clear()
 		if s.texture != want:
 			s.texture = want
 			s.hframes = _enemy_frames[t]
@@ -2730,7 +2872,7 @@ func _render(stepped := true) -> void:
 			if ((sim.tick + en.id[k] * 11) / IDLE_BOB) % 2 == 1:
 				s.position.y -= 1.0
 		s.flip_h = sim.player_pos.x < en.pos[k].x
-		s.modulate = Color(1.8, 1.8, 1.8) if sim.tick - en.hurt_tick[k] < 3 else _enemy_tint
+		s.modulate = HIT_FLASH if sim.tick - en.hurt_tick[k] < 3 else _enemy_tint
 		# v0.12 (Mark, 15 Dec 2026: "we don't want red hints"): no red blink; the colleague acts
 		# its move out with its body (game/enemy_pose.gd), so the player learns the poses.
 		var pose := EnemyPose.of(sim, k)
@@ -2868,6 +3010,10 @@ func _render(stepped := true) -> void:
 	if stepped:
 		if _player_hits >= 0 and sim.hits_taken > _player_hits:
 			_player_hurt = HIT_TICKS
+			# v0.17 a hit on you lands hard: a shake, a red edge, a short freeze (hit-stop).
+			_fx.shake = maxf(_fx.shake, 0.22)
+			_fx.hurt_flash = _fx.HURT_FLASH
+			_hitstop = maxi(_hitstop, HITSTOP_HURT)
 		else:
 			_player_hurt = maxi(_player_hurt - 1, 0)
 		_player_hits = sim.hits_taken
