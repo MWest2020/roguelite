@@ -23,11 +23,15 @@ import io
 import json
 import math
 import subprocess
+import sys
 import zlib
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import heads as HD  # noqa: E402  (the heads' colour maps)
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -83,6 +87,34 @@ def outline(a, col=INK, eight=False):
     a = a.copy()
     a[edge(a[..., 3], eight)] = (*col, 255)
     return a
+
+
+def tone(c, k):
+    """A step along a colour's ramp: k < 0 darker (and a little cooler), k > 0 lighter (warmer)."""
+    r, g, b = c
+    if k < 0:
+        f = 1.0 + 0.27 * k
+        return (int(r * f * 0.97), int(g * f * 0.98), int(min(255, b * f * 1.06)))
+    f = 0.3 * k
+    return (int(r + (255 - r) * f), int(g + (255 - g) * f * 0.96), int(b + (255 - b) * f * 0.8))
+
+
+def rim(a, cols):
+    """Form light from the top left on a flat part: a pixel in one of the base colours `cols`
+    with nothing on its left or above goes a step lighter, one with nothing on its right or below
+    a step darker. So every limb gets a three-step ramp (light edge, base, shaded edge)."""
+    out = a.copy()
+    solid = a[..., 3] > 0
+    e = ~solid
+    left = np.zeros_like(e); left[:, 1:] = e[:, :-1]
+    up = np.zeros_like(e); up[1:] = e[:-1]
+    right = np.zeros_like(e); right[:, :-1] = e[:, 1:]
+    down = np.zeros_like(e); down[:-1] = e[1:]
+    for b in {tuple(c) for c in cols}:
+        m = solid & (a[..., :3] == b).all(-1)
+        out[m & (right | down)] = (*tone(b, -1), 255)
+        out[m & (left | up) & ~(right & down)] = (*tone(b, 1), 255)
+    return out
 
 
 def lum(a):
@@ -288,93 +320,112 @@ class Head:
     the eye boxes and the face region the eye variants work in."""
 
     def __init__(self, name, stage):
-        sp = HEADSPEC[name]
-        self.name, self.stage, self.lens = name, stage, sp.get("lens", False)
-        base = src_frame(sp["file"])
-        h, w = base.shape[:2]
-        mask = np.zeros((h, w), bool)
-        last = max(sp["neck"])
-        mask[sp["top"]:last + 1] = True
-        for y, (x0, x1) in sp["neck"].items():
-            mask[y, :x0] = False
-            mask[y, x1 + 1:] = False
-        if sp["max_x"] is not None:
-            mask[:, sp["max_x"] + 1:] = False
-        mask &= base[..., 3] > 0
-        dx = dy = 0
-        if stage == 0:
-            img = base.copy()
-            img[~mask] = 0
-            hm = mask
-        else:
-            var = src_frame(f"{sp['file']}-c{stage}")
-            dx, dy = align(base, var)
-            H, W = var.shape[:2]
-            hm = np.zeros((H, W), bool)
-            hh, ww = min(h, H - dy), min(w, W - dx)
-            hm[dy:dy + hh, dx:dx + ww] = mask[:hh, :ww]
-            hm &= var[..., 3] > 0
-            diff = var[..., 3] > 0
-            same = np.zeros((H, W), bool)
-            same[dy:dy + hh, dx:dx + ww] = (var[dy:dy + hh, dx:dx + ww] == base[:hh, :ww]).all(-1)
-            diff &= ~same
-            hand = np.zeros((H, W), bool)                 # a recoloured hand of the old pose: not ours
-            hand[dy:dy + hh, dx:dx + ww] = skinish(base)[:hh, :ww] & ~mask[:hh, :ww]
-            t = diff & tentish(var) & ~hand
-            ink = diff & inkish(var) & grow(t)
-            loose = (t | ink) & ~hm
-            near = grow(hm)
-            for comp in components(loose):            # no specks: a tentacle hangs from the head or is big
-                if len(comp) < 30 and not any(near[y, x] for y, x in comp):
-                    for y, x in comp:
-                        loose[y, x] = False
-            keep = hm | loose
-            img = var.copy()
-            img[~keep] = 0
-        self.off = (dx, dy)
-        self.img = img
-        self.anchor = (sp["anchor"][0] + dx, sp["anchor"][1] + dy)
-        self.mouth_at = (sp["mouth"][0] + dx, sp["mouth"][1] + dy)
-        ear_x = sp["ear_x"] + dx
-        self.face = hm.copy()
-        self.face[:, :ear_x + 1] = False
-        self.ear = hm.copy()
-        self.ear[:, ear_x + 1:] = False
-        if stage <= 1:                                    # the eyes sit where the human's sit
-            b0 = sp.get("boxes") or head_of(name, 0).boxes if stage else sp.get("boxes")
-            if b0 is None:
-                b0 = []
-                bimg = base.copy(); bimg[~mask] = 0
-                bface = mask.copy(); bface[:, :sp["ear_x"] + 1] = False
-                for comp in components((is_glow(bimg) | is_mint(bimg)) & bface):
-                    if len(comp) >= 3:
-                        ys = [c[0] for c in comp]; xs = [c[1] for c in comp]
-                        b0.append([min(xs), min(ys), max(xs), max(ys)])
-                b0.sort()
-                merged = []
-                for b in b0:                              # one box per eye
-                    if merged and b[0] <= merged[-1][2] + 1:
-                        m = merged[-1]
-                        merged[-1] = [min(m[0], b[0]), min(m[1], b[1]), max(m[2], b[2]), max(m[3], b[3])]
-                    else:
-                        merged.append(b)
-                b0 = merged
-            self.boxes0 = [list(map(int, b)) for b in b0]
-            self.boxes = [[b[0] + dx, b[1] + dy, b[2] + dx, b[3] + dy] for b in (self.boxes0 if stage == 0 else head_of(name, 0).boxes0)]
-        else:
-            self.boxes = []
-        fpx = img[self.face & skinish(img)]
-        self.face_col = tuple(int(v) for v in np.median(fpx[:, :3], axis=0)) if len(fpx) else SKINS[0][0]
+        sp = HD.HEADS[name]
+        self.name, self.stage, self.lens, self.eye = name, stage, sp.get("lens", False), sp.get("eye", "narrow")
+        rows = HD.rows_of(sp["map"])
+        pl, pt, pr, pb = HD.PAD
+        wd = max(len(r) for r in rows)
+        skin, skin_sh = SKINS[stage]
+        blush = tuple((a_ + b_) // 2 for a_, b_ in zip(skin, (240, 124, 112))) if stage < 2 else skin_sh
+        pal = dict(S=skin, s=skin_sh, T=tone(skin, 0.6) if stage < 2 else skin, c=blush, a=skin_sh, u=skin_sh,
+                   E=TEAL, k=(40, 30, 48), w=(250, 250, 246), m=(130, 52, 56), D=(60, 44, 44), F=(70, 70, 96))
+        pal.update({k_: v for k_, v in sp["pal"].items() if not (stage >= 2 and k_ in ("a", "u"))})
+        if stage >= 2:
+            pal["m"] = skin_sh
+        img = np.zeros((len(rows) + pt + pb, wd + pl + pr, 4), np.uint8)
+        hm = np.zeros(img.shape[:2], bool)
+        facey = np.zeros(img.shape[:2], bool)              # what is face (not hair, beard, frame) right of the ear
+        for y, r in enumerate(rows):
+            for x, ch_ in enumerate(r):
+                if ch_ != ".":
+                    img[y + pt, x + pl] = (*pal[ch_], 255)
+                    hm[y + pt, x + pl] = True
+                    facey[y + pt, x + pl] = ch_ in "SsTcmauDEkwF" and x > sp["ear_x"]
+        sh = lambda b: [b[0] + pl, b[1] + pt, b[2] + pl, b[3] + pt]
+        near, far = sh(sp["near"]), sh(sp["far"])
+        mx, my = sp["mouth"][0] + pl, sp["mouth"][1] + pt
+        seed = sum(ord(c_) * (i_ + 3) for i_, c_ in enumerate(name))
+        teal, mint = (*TEAL, 255), (226, 255, 250, 255)
+        if stage == 1:                                    # a first crack of light down the brow
+            cx_, cy_ = near[2] + 2, near[1] - 4
+            for i_, dx_ in enumerate((0, 0, 1, 1, 0)):
+                if hm[cy_ + i_, cx_ + dx_] and facey[cy_ + i_, cx_ + dx_]:
+                    img[cy_ + i_, cx_ + dx_] = mint if i_ == 2 else teal
+        if stage == 2:                                    # the face a mask coming loose: seams, drips
+            seam = (*SKINS[3][1], 255)
+            cx_ = near[2] + 2
+            ys_ = np.nonzero(facey.any(1))[0]
+            for y in range(ys_.min(), ys_.max() + 1):
+                x = cx_ + (1 if (y + seed) % 5 < 2 else 0)
+                if facey[y, x]:
+                    img[y, x] = seam
+            for x in range(pl + sp["ear_x"] + 1, img.shape[1]):
+                y = near[3] + 2 + (1 if (x + seed) % 6 < 2 else 0)
+                if facey[y, x]:
+                    img[y, x] = seam
+            for b in (near, far):                         # the eyes wide open with light
+                img[b[1]:b[3] + 1, b[0]:b[2] + 1][facey[b[1]:b[3] + 1, b[0]:b[2] + 1]] = teal
+                img[(b[1] + b[3]) // 2, (b[0] + b[2] + 1) // 2] = mint
+        if stage == 3:                                    # the face gone: a violet void, eyes opening in it
+            v0, v1, v2 = (52, 36, 110, 255), (34, 24, 72, 255), (96, 64, 190, 255)
+            top_, bot_ = near[1] - 3, my + 3
+            void = facey.copy()
+            void[:top_] = False; void[bot_ + 1:] = False
+            ys_, xs_ = np.nonzero(void)
+            for y, x in zip(ys_, xs_):
+                img[y, x] = v0 if ((x // 2) + (y // 2)) % 2 else v1
+                if (x * 7 + y * 13 + seed) % 23 == 0:
+                    img[y, x] = v2
+            eyes_ = [(near[0] + 1, near[1]), (far[0], far[1]), (near[2] + 2, near[1] - 2), ((near[0] + far[2]) // 2, my - 1),
+                     (near[0] - 1, my), (far[0] + 1, near[3] + 2)]
+            for k_, (x, y) in enumerate(eyes_):
+                for dy_ in range(2):
+                    for dx_ in range(2 + (k_ < 2)):
+                        if void[y + dy_, x + dx_]:
+                            img[y + dy_, x + dx_] = mint if (dx_, dy_) == (0, 0) else teal
+        if stage >= 2:                                    # what hangs from the jaw
+            cols = [((126, 164, 152), (79, 227, 208))] if stage == 2 else [((60, 160, 150), (79, 227, 208)), ((104, 72, 204), (154, 107, 255))]
+            n_ = 3 if stage == 2 else 6
+            fx0, fx1 = pl + sp["ear_x"] + 2, near[0] + (far[2] - near[0])
+            for k_ in range(n_):
+                x = fx0 + (fx1 - fx0) * k_ // max(n_ - 1, 1)
+                col_ = np.nonzero(hm[:, x])[0]
+                if not len(col_):
+                    continue
+                y_ = int(col_.max())
+                ln = (3 + (seed + k_ * 5) % 3) if stage == 2 else (6 + (seed + k_ * 7) % 9)
+                body_, tip_ = cols[k_ % len(cols)]
+                for i_ in range(ln):
+                    xx = x + int(round(math.sin((i_ + k_ * 2 + seed) * 0.7) * (1.4 if stage == 3 else 0.6)))
+                    if y_ + 1 + i_ < img.shape[0] - 1:
+                        img[y_ + 1 + i_, xx] = (*(tip_ if i_ >= ln - 1 else body_), 255)
+                        if stage == 3 and i_ < ln // 3:
+                            img[y_ + 1 + i_, xx + 1] = (*body_, 255)
+        self.off = (0, 0)
+        self.top = pt
+        self.img = outline(img)
+        self.anchor = (sp["neck"][0] + pl, sp["neck"][1] + pt)
+        self.mouth_at = (mx, my)
+        ear_x = sp["ear_x"] + pl
+        self.face = hm.copy(); self.face[:, :ear_x + 1] = False
+        self.ear = hm.copy(); self.ear[:, ear_x + 1:] = False
+        self.boxes0 = [near, far]
+        self.boxes = [near, far] if stage <= 1 else []
+        self.face_col = skin
+        self.ear_col = skin_sh
         self.yell = None
-        if name == "klant" and stage <= 1:                # his open mouth comes from the old yell frame
-            ky = src_frame("de-klant-yell", 0, 1)
-            self.yell = (ky[21:26, 19:25].copy(), 19 + dx, 21 + dy)
-        # the colour the ear returns to when the glow is gone
-        near = grow((is_glow(img) | is_mint(img)) & self.ear) & (img[..., 3] > 0) & ~is_glow(img) & ~is_mint(img) \
-            & (lum(img) > 60)
-        self.ear_col = tuple(int(v) for v in np.median(img[near][:, :3], axis=0)) if near.any() else SKINS[0][1]
 
     def variant(self, eyes="glow", mouth=None):
+        if eyes == "angry":
+            a = self.variant("glow", mouth)
+            if self.stage <= 1:
+                for i, (x0, y0, x1, y1) in enumerate(self.boxes):
+                    n = x1 - x0 + 1
+                    for j in range(n):                    # down toward the nose: a scowl
+                        yy = y0 - 2 + (j * 2) // max(n, 1) if i == 0 else y0 - 1
+                        if a[yy, x0 + j, 3] > 0 and self.face[yy, x0 + j]:
+                            a[yy, x0 + j] = (*INK, 255)
+            return a
         a = self.img.copy()
         solid = a[..., 3] > 0
         gm_all = is_glow(a) | is_mint(a)
@@ -407,7 +458,7 @@ class Head:
         else:
             # The possessed eye is small: a dark socket (or the lens) and one or two teal pixels,
             # and every type has its own eye shape.
-            style = HEADSPEC[self.name].get("eye", "narrow")
+            style = self.eye
             fc = (*self.face_col, 255)
             lensc, sock, teal, ink = (206, 216, 226, 255), (44, 36, 72, 255), (*TEAL, 255), (*INK, 255)
 
@@ -492,7 +543,7 @@ class Head:
                 a[my, mx + 1] = (112, 44, 44, 255)
                 a[my - 1:my + 1, mx - 3:mx - 1] = (255, 140, 120, 255)
                 a[my - 1:my + 1, mx + 3:mx + 5] = (255, 140, 120, 255)
-        return saturate(a, 1.3, 1.03)
+        return a
 
 
 _HEADS = {}
@@ -509,36 +560,23 @@ CAP_SH = (30, 136, 84)
 CAP_HI = (150, 240, 170)
 
 
-def cap_layer(w, h, dx=0, dy=0, tilt=0):
-    """The Intern's cap in head-frame coordinates (crown over the hair, the peak to the right)."""
-    a = np.zeros((h + 12, w + 12, 4), np.uint8)
-    ox, oy = 6 + dx, 6 + dy
-    rows = {5: (12, 24), 6: (9, 27), 7: (7, 28), 8: (6, 29), 9: (6, 29), 10: (5, 30), 11: (5, 30)}
-    for y, (x0, x1) in rows.items():
-        sx = int(round(tilt * (11 - y) / 8))
-        a[oy + y, ox + x0 + sx:ox + x1 + 1 + sx] = (*CAP, 255)
-        a[oy + y, ox + x0 + sx:ox + x0 + 3 + sx] = (*CAP_SH, 255)
-    a[oy + 11, ox + 5:ox + 31] = (*CAP_SH, 255)
-    a[oy + 7, ox + 13:ox + 19] = (*CAP_HI, 255)
-    a[oy + 6, ox + 15:ox + 20] = (*CAP_HI, 255)
-    for y in range(6, 11):
-        a[oy + y, ox + 22 + int(round(tilt * (11 - y) / 8))] = (*CAP_SH, 255)
-    a[oy + 4, ox + 17 + int(round(tilt)):ox + 20 + int(round(tilt))] = (*CAP_SH, 255)
-    a[oy + 11:oy + 13, ox + 23:ox + 35] = (*CAP, 255)
-    a[oy + 12, ox + 23:ox + 35] = (*CAP_SH, 255)
-    return outline(a), 6, 6
+def cap_image(tilt=0):
+    """The Intern's cap from its map, outlined; `tilt` leans it (the flying cap)."""
+    rows = HD.rows_of(HD.CAP)
+    a = np.zeros((len(rows) + 2, max(len(r) for r in rows) + 6, 4), np.uint8)
+    for y, r in enumerate(rows):
+        sx = int(round(tilt * (len(rows) - 1 - y) / 6))
+        for x, ch_ in enumerate(r):
+            if ch_ != ".":
+                a[y + 1, x + 3 + sx] = (*HD.CAP_PAL[ch_], 255)
+    return outline(a)
 
 
 def with_cap(head_img, off, lift_=0):
     a = head_img.copy()
-    dx, dy = off
-    cap, _, _ = cap_layer(a.shape[1], a.shape[0], dx, dy - lift_)
-    big = np.zeros((a.shape[0] + 12, a.shape[1] + 12, 4), np.uint8)
-    if not lift_:
-        a[:7 + dy, dx:dx + 40] = 0                    # the hair that would stick out above it
-    over(big, a, 6, 6)
-    over(big, cap)
-    return big, 6, 6
+    pl, pt = HD.PAD[0], HD.PAD[1]
+    over(a, cap_image(), pl + HD.CAP_AT[0] - 3, pt + HD.CAP_AT[1] - 1 - lift_)
+    return a, 0, 0
 
 
 # ------------------------------------------------------------------ held things
@@ -808,10 +846,11 @@ def t_stars(x, y, pts=((0, 0),), col=(255, 236, 130)):
     """Small four-point sparks (dizzy stars, a ring of a bell, an impact)."""
     def draw(a):
         for (dx, dy) in pts:
-            px(a, x + dx, y + dy, (255, 255, 255))
-            for (u, v) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            rect(a, x + dx - 1, y + dy, x + dx + 1, y + dy, (255, 255, 255))
+            rect(a, x + dx, y + dy - 1, x + dx, y + dy + 1, (255, 255, 255))
+            for (u, v) in ((2, 0), (-2, 0), (0, 2), (0, -2)):
                 px(a, x + dx + u, y + dy + v, col)
-    return bare(draw)
+    return lay(draw)
 
 
 def t_arc(x, y, r=12, a0=-150, a1=-20, col=(255, 255, 255)):
@@ -837,11 +876,14 @@ def t_swirl(x, y):
         c = (255, 236, 130)
         for (dx, dy) in ((-4, 0), (-3, -1), (-2, -2), (-1, -2), (0, -2), (1, -2), (2, -1), (3, 0), (2, 1), (1, 1), (0, 1), (-1, 0)):
             px(a, x + dx, y + dy, c)
-        for (sx, sy) in ((-8, -1), (7, -3)):
-            px(a, x + sx, y + sy, (255, 255, 255))
-            for (u, v) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        for (dx, dy) in ((-3, 0), (-2, -1), (-1, -1), (0, -1), (1, -1), (2, 0)):
+            px(a, x + dx, y + dy, (255, 255, 255))
+        for (sx, sy) in ((-9, -1), (8, -4), (1, -7)):        # three stars, big enough to read at 1x
+            rect(a, x + sx - 1, y + sy, x + sx + 1, y + sy, (255, 255, 255))
+            rect(a, x + sx, y + sy - 1, x + sx, y + sy + 1, (255, 255, 255))
+            for (u, v) in ((2, 0), (-2, 0), (0, 2), (0, -2)):
                 px(a, x + sx + u, y + sy + v, c)
-    return bare(draw)
+    return lay(draw)
 
 
 def t_zaps(x, y):
@@ -877,8 +919,8 @@ def t_stack(x, y, tall=False):
 
 def t_cap(x, y, tilt=0):
     a = blank()
-    c, ox, oy = cap_layer(40, 28, tilt=tilt)
-    over(a, c, Cell.M + x - 20 - ox, Cell.M + y - 4 - oy)
+    c = cap_image(tilt)
+    over(a, c, Cell.M + x - 14, Cell.M + y - 4)
     return a
 
 
@@ -936,13 +978,13 @@ def draw_leg(ch, hip, foot_x, lift_, shoe, shade, cx, toes=0):
         if shoe == "up":
             a[ay + M - 1:ay + M + sh - 1, x1 - 1 + M:x1 + M + 1] = a[ay + M:ay + M + sh, x1 - 1 + M:x1 + M + 1]
             a[ay + M + sh - 1, x1 - 1 + M:x1 + M + 1] = 0
-    return outline(a)
+    return outline(rim(a, [col, sc]))
 
 
 def draw_arm(ch, shoulder, hand, bend, back, kind, skin):
     a = blank()
     el = two_bone(shoulder, hand, ch.arm / 2, bend)
-    col = ch.top_sh if back else ch.sleeve
+    col = ch.top_sh if back else tone(ch.sleeve, 0.45)
     w = ch.arm_w
     thick(a, shoulder, el, w, col)
     thick(a, el, hand, w, col)
@@ -962,7 +1004,7 @@ def draw_arm(ch, shoulder, hand, bend, back, kind, skin):
             px(a, hx + r + 1, hy - 1, sk); px(a, hx + r + 1, hy + 1, sk); px(a, hx, hy - 2, sk)
         elif kind == "open_l":
             px(a, hx - 2, hy - 1, sk); px(a, hx - 2, hy + 1, sk); px(a, hx, hy - 2, sk)
-    return outline(a)
+    return outline(rim(a, [col, sk]))
 
 
 BENDS = {"down": (0, 1), "up": (0, -1), "back": (-1, 0.3), "fwd": (1, 0.3)}
@@ -1076,8 +1118,10 @@ def render(ch, stage=0, **p):
         if y == y0:
             x0 += 1; x1 -= 1
         rect(t, x0, y, x1, y, ch.top)
-        rect(t, x0, y, x0 + 1, y, ch.top_sh)
-        px(t, x1, y, ch.top_hi)
+        rect(t, x1 - 1, y, x1, y, ch.top_sh)               # light from the top left: the far side shaded
+        px(t, x0, y, ch.top_hi)
+        if y <= y0 + 1:
+            rect(t, x0, y, x0 + 3, y, ch.top_hi)
     ch.detail(t, cx, y0, y1, hip_y, p, ch)
     sway = g("sway", 0)
     if sway and y1 > hip_y:                             # the skirt swings
@@ -1087,18 +1131,42 @@ def render(ch, stage=0, **p):
             if d:
                 t[y + M_] = np.roll(t[y + M_], d, axis=0)
     t = shear_rows(t, y0, hip_y, lean)
+    turn = lean / max(hip_y - y0, 1) * 0.6
+    if lean:
+        t2 = np.zeros_like(t)
+        for x in range(t.shape[1]):
+            d = int(round((x - M - cx) * turn))
+            col = t[:, x]
+            t2[:, x] = np.roll(col, d, axis=0) if d else col
+        t = t2
     layers.append((40, outline(t)))
 
     arms = g("arms", {})
+    fx_ids = set()
     wsp = ws + (puff + 1) // 2
     hands = {}
     for key, sx in (("b", wsp - 1), ("a", -wsp + 1)):
         spec = dict(ch.arms[key]); spec.update(arms.get(key, {}))
-        S = (tx + sx, y0 + 2)
+        S = (tx + sx, y0 + 2 + int(round(sx * turn)))
         H = (tx + sc(spec["h"][0]), y0 + sc(spec["h"][1]))
         hands[key] = H
         z = spec.get("z", 70 if key == "a" else 69)
         layers.append((z, draw_arm(ch, S, H, BENDS[spec.get("el", "down")], z < 40, spec.get("hand", "fist"), skin)))
+        if "smear" in spec:                             # where the hand came from: the limb stretched along its path
+            fx, fy = spec["smear"]
+            F0 = (tx + sc(fx), y0 + sc(fy))
+            sm = blank()
+            n = 3
+            for i in range(n, 0, -1):
+                t_ = i / (n + 1)
+                Hi = (H[0] + (F0[0] - H[0]) * t_, H[1] + (F0[1] - H[1]) * t_)
+                d_ = math.hypot(Hi[0] - S[0], Hi[1] - S[1]) or 1.0
+                Hi = (S[0] + (Hi[0] - S[0]) / d_ * max(d_, ch.arm * s * 1.15), S[1] + (Hi[1] - S[1]) / d_ * max(d_, ch.arm * s * 1.15))
+                thick(sm, ((S[0] + Hi[0]) / 2, (S[1] + Hi[1]) / 2), Hi, ch.arm_w - 1 if i > 1 else ch.arm_w,
+                      tone(ch.sleeve, 2 if i > 1 else 1))
+                rect(sm, Hi[0] - 1, Hi[1] - 1, Hi[0] + 1, Hi[1] + 1, tone(skin[0], 1) if spec.get("hand", "fist") != "none" else tone(ch.sleeve, 1))
+            layers.append((45, sm))                     # over the torso, behind the head: the face stays clear
+            fx_ids.add(id(sm))
 
     hd = head_of(ch.name, st)
     hx_, hy_ = g("head", (0, 0))
@@ -1111,9 +1179,12 @@ def render(ch, stage=0, **p):
     H_ = blank()
     ax, ay = hd.anchor
     over(H_, img, M + tx + hx_ - ax - ox, M + y0 + 1 + hy_ - ay - oy)
-    if tilt:
+    if abs(tilt) >= 3:                                  # a real snap of the head: sheared
         H_ = shear_rows(H_, y0 + 1 + hy_ - ay, y0 + 1 + hy_, tilt)
+    elif tilt:                                          # a nod: the whole head a pixel over, its pixels intact
+        H_ = np.roll(H_, 1 if tilt > 0 else -1, axis=1)
     layers.append((60, H_))
+    vol = None
     if ch.hair:                                         # big hair: more volume behind the head
         hy, hx = np.nonzero(H_[..., 3])
         top = hy.min()
@@ -1131,7 +1202,6 @@ def render(ch, stage=0, **p):
             rect(vol, xc - half, yy, xc - half + 2, yy, shade)
         layers.append((58, outline(vol)))
 
-    fx_ids = set()
     for th in g("things", []):
         at = th["at"]
         if at == "s":
@@ -1139,7 +1209,7 @@ def render(ch, stage=0, **p):
         elif at == "f":
             bx, by = cx + th["x"], G + th["y"]
         elif at == "h":                                   # the top of the head
-            bx, by = tx + hx_ + th["x"], y0 + 1 + hy_ - (ay - hd.off[1] - HEADSPEC[ch.name]["top"]) + th["y"]
+            bx, by = tx + hx_ + th["x"], y0 + 1 + hy_ - (ay - hd.top) + th["y"]
         else:
             bx, by = hands[at][0] + th["x"], hands[at][1] + th["y"]
         lyr = THINGS[th["kind"]](int(round(bx)), int(round(by)), **th["kw"])
@@ -1158,6 +1228,13 @@ def render(ch, stage=0, **p):
             core |= m
     LAST["hands"] = {k: (int(round(v[0])), int(round(v[1]))) for k, v in hands.items()}
     sel_out(out, from_head)
+    if vol is not None:                                 # the head's own ink where it lies on the big hair: a seam, not a ring
+        solid = out[..., 3] > 0
+        hm_ = H_[..., 3] > 0
+        hair_ = hm_ & (H_[..., 0] > 120) & (H_[..., 1] < 125) & (H_[..., 2] < 100)
+        seam = hm_ & grow(~hm_, False) & (lum(out) < 80) & ~grow(~solid, True) & grow((vol[..., 3] > 0) & ~hm_, False) \
+            & grow(hair_, True)
+        out[seam] = (*shade, 255)
     stray = is_glow(out) & ~from_head
     if stray.any():
         WARN.append(f"{ch.name} {p.get('_tag', '?')}: {int(stray.sum())} glow-rule px outside the head")
@@ -1289,8 +1366,13 @@ def hr_detail(t, cx, y0, y1, hip, p, ch):
     for y in range(hip, y1 + 1):
         for x in range(cx - 22, cx + 22):
             px(t, x, y, skirt, True)
-        px(t, cx - ch.wh, y, skirt_sh, True); px(t, cx - ch.wh + 1, y, skirt_sh, True)
-        px(t, cx - 2, y, skirt_sh, True)
+        xs = np.nonzero(t[y + Cell.M, :, 3])[0] - Cell.M
+        if len(xs):                                          # a pencil skirt with form: lit edge, shaded far side, two pleats
+            px(t, xs.min(), y, (140, 100, 152), True)
+            px(t, xs.max(), y, skirt_sh, True); px(t, xs.max() - 1, y, skirt_sh, True)
+        if y > hip + 2:
+            px(t, cx - 3, y, skirt_sh, True); px(t, cx + 5, y, skirt_sh, True)
+            px(t, cx - 2, y, (140, 100, 152), True)
     for x in range(cx - 22, cx + 22):
         px(t, x, hip - 1, ch.top_sh, True)
         px(t, x, y1, skirt_sh, True)
@@ -1325,7 +1407,7 @@ RC = Char(name="recruiter", neck=36, hip=49, skirt=2, ws=7, wh=6, leg=11, leg_w=
           arms=w(a=w(h=(-6, 10), el="back"), b=w(h=(5, 5), el="fwd")), **SHOES_W)
 # The bosses fill their cell: about 72 px tall, shoulders 30 px wide, thick limbs, a darker block
 # of value, and one oversized thing each (a tall stack of memos, a huge binder and big hair).
-MG = Char(name="manager", s=1.3, arm_w=5, neck=39, hip=59, skirt=3, ws=15, wh=14, belly=1, leg=16, leg_w=7, arm=14,
+MG = Char(name="manager", s=1.3, arm_w=6, neck=39, hip=59, skirt=3, ws=18, wh=16, belly=2, leg=16, leg_w=8, arm=15,
           top=(92, 94, 112), top_sh=(60, 62, 78), top_hi=(134, 138, 160), sleeve=(92, 94, 112),
           pants=(78, 80, 98), pants_sh=(54, 56, 72), shoe=(96, 66, 62), shoe_sh=(66, 46, 48),
           shoe_hi=(170, 132, 124), sole=(40, 30, 38), shoe_h=4, shoe_len=10, detail=manager_detail,
@@ -1393,10 +1475,10 @@ DASH = [
     w(lean=-6, bob=3, hipx=3, head=(-1, 1), legs=w(a=(-8, 0), b=(8, 0, "up")),
       arms=w(a=w(h=(-11, 5), el="up", z=10), b=w(h=(9, -4), el="fwd", z=72)),
       things=[DUST((12, -2, 1), (-11, -1, 1))]),
-    w(tell="body", lean=-7, bob=4, hipx=4, head=(-2, 1), tilt=-1, mouth="yell", legs=w(a=(-9, 0), b=(9, 0, "up")),
+    w(eyes="angry", tell="body", lean=-7, bob=4, hipx=4, head=(-2, 1), tilt=-1, mouth="yell", legs=w(a=(-9, 0), b=(9, 0, "up")),
       arms=w(a=w(h=(-12, 4), el="up", z=10), b=w(h=(11, -9), el="fwd", z=72)), things=[FEET()]),
-    w(lean=6, hipx=-4, head=(3, 1), mouth="yell", legs=w(a=(-11, 1, "down"), b=(8, 3)),
-      arms=w(a=w(h=(-13, 1), el="up", z=10), b=w(h=(15, 0), el="down")), things=[SPEED()]),
+    w(lean=6, hipx=-4, head=(3, 1), mouth="yell", eyes="angry", legs=w(a=(-11, 1, "down"), b=(8, 3)),
+      arms=w(a=w(h=(-13, 1), el="up", z=10), b=w(h=(16, 0), el="down", smear=(9, -10))), things=[SPEED()]),
     w(lean=8, drop=3, bob=3, hipx=-3, head=(3, 5), tilt=1, mouth="open", legs=w(a=(-8, 4, "down"), b=(5, 0)),
       arms=w(a=w(h=(-12, -3), el="up", z=10, hand="open_l"), b=w(h=(9, 12), hand="open")), things=[SWEAT(10, -3)]),
     RECOVER,
@@ -1405,11 +1487,11 @@ AIMED = [
     w(lean=-3, hipx=1, legs=w(a=(-6, 0), b=(5, 0)), arms=w(a=w(h=(-12, 2), z=70), b=w(h=(6, 5), el="fwd", z=69))),
     w(lean=-4, hipx=3, legs=w(a=(-7, 0), b=(7, 0)),
       arms=w(a=w(h=(-11, -5), z=70), b=w(h=(10, 2), hand="point", z=69))),
-    w(tell="shot", lean=-5, bob=1, hipx=4, tilt=-1, legs=w(a=(-8, 0), b=(8, 0, "up")),
+    w(eyes="angry", tell="shot", lean=-5, bob=1, hipx=4, tilt=-1, legs=w(a=(-8, 0), b=(8, 0, "up")),
       arms=w(a=w(h=(-9, -11), z=70, hand="open_l"), b=w(h=(13, -1), hand="point", z=69))),
-    w(lean=6, hipx=-5, legs=w(a=(-9, 1, "down"), b=(7, 0)),
-      arms=w(a=w(h=(15, -4), z=70, hand="open"), b=w(h=(-10, 4), z=10, hand="open_l")),
-      things=[ARC(0, 0, 17, -50, 8), ARC(0, 0, 13, -42, 2)]),
+    w(lean=6, hipx=-5, eyes="angry", mouth="open", legs=w(a=(-9, 1, "down"), b=(7, 0)),
+      arms=w(a=w(h=(16, -4), z=70, hand="open", smear=(4, -15)), b=w(h=(-10, 4), z=10, hand="open_l")),
+      things=[ARC(0, 0, 18, -62, 4)]),
     w(lean=9, drop=3, bob=2, hipx=-4, head=(3, 5), tilt=1, mouth="open", legs=w(a=(-9, 4, "down"), b=(5, 0)),
       arms=w(a=w(h=(9, 12), z=70, hand="open"), b=w(h=(-10, 1), z=10, hand="open_l")), things=[SWEAT(11, 0)]),
     RECOVER,
@@ -1418,11 +1500,11 @@ FAN = [
     w(lean=-3, hipx=1, legs=w(a=(-6, 0), b=(5, 0)), arms=w(a=w(h=(-12, 5), el="up"), b=w(h=(7, 5), el="fwd"))),
     w(lean=-5, hipx=3, bob=1, legs=w(a=(-7, 0), b=(7, 0)),
       arms=w(a=w(h=(-13, 2), el="up"), b=w(h=(9, 2), hand="open"))),
-    w(tell="shot", lean=-7, bob=2, hipx=5, tilt=-1, head=(-1, 0), legs=w(a=(-9, 0), b=(9, 0, "up")),
+    w(eyes="angry", tell="shot", lean=-7, bob=2, hipx=5, tilt=-1, head=(-1, 0), legs=w(a=(-9, 0), b=(9, 0, "up")),
       arms=w(a=w(h=(-14, -1), el="up", hand="open_l"), b=w(h=(12, -3), hand="open"))),
-    w(lean=6, hipx=-5, legs=w(a=(-9, 1, "down"), b=(7, 0)),
-      arms=w(a=w(h=(15, 1), hand="open"), b=w(h=(-10, 3), z=10, hand="open_l")),
-      things=[ARC(0, 3, 17, -36, 22), ARC(0, 3, 13, -28, 16)]),
+    w(lean=6, hipx=-5, eyes="angry", mouth="open", legs=w(a=(-9, 1, "down"), b=(7, 0)),
+      arms=w(a=w(h=(16, 1), hand="open", smear=(-2, -13)), b=w(h=(-10, 3), z=10, hand="open_l")),
+      things=[ARC(0, 3, 18, -50, 20)]),
     w(lean=9, drop=3, bob=2, hipx=-4, head=(3, 5), tilt=1, mouth="open", legs=w(a=(-9, 4, "down"), b=(5, 0)),
       arms=w(a=w(h=(4, 12), hand="open"), b=w(h=(-10, 1), z=10, hand="open_l")), things=[SWEAT(7, 1)]),
     RECOVER,
@@ -1431,11 +1513,11 @@ SLAM = [
     w(bob=4, lean=2, head=(0, 1), legs=w(a=(-7, 0), b=(6, 0)), arms=w(a=w(h=(4, 10)), b=w(h=(10, 9), z=71))),
     w(bob=-1, lean=-1, legs=w(a=(-5, 0), b=(4, 0)),
       arms=w(a=w(h=(5, -6), el="back", z=72), b=w(h=(12, -6), el="fwd", z=72))),
-    w(tell="body", toes=3, lean=-3, hipx=-3, head=(-2, 1), tilt=-1, mouth="open", legs=w(a=(-4, 0), b=(3, 0)),
+    w(eyes="angry", tell="body", toes=3, lean=-3, hipx=-3, head=(-2, 1), tilt=-1, mouth="open", legs=w(a=(-4, 0), b=(3, 0)),
       arms=w(a=w(h=(9, -16), el="back", z=72), b=w(h=(15, -15), el="fwd", z=72)),
       things=[DUST((-9, -2, 2), (-11, -4, 1), (9, -2, 2), (12, -4, 1))]),
-    w(bob=4, lean=7, drop=3, hipx=-3, head=(3, 5), mouth="yell", legs=w(a=(-7, 0), b=(5, 0)),
-      arms=w(a=w(h=(9, 12), z=50), b=w(h=(13, 11), z=50)), things=[ARC(1, 2, 15, -50, 30), ARC(1, 2, 11, -40, 20)]),
+    w(bob=1, lean=7, drop=3, hipx=-3, head=(3, 4), mouth="yell", eyes="angry", legs=w(a=(-6, 0), b=(6, 0, "up")),
+      arms=w(a=w(h=(9, 12), z=72, smear=(12, -9)), b=w(h=(14, 11), z=71, smear=(16, -8))), things=[ARC(1, 2, 16, -60, 34)]),
     w(bob=4, lean=5, drop=4, hipx=-2, head=(3, 6), mouth="open", eyes="shut", legs=w(a=(-7, 0), b=(5, 0)),
       arms=w(a=w(h=(4, 12), hand="open", z=50), b=w(h=(10, 11), hand="open", z=50)), things=[DIZZY()]),
     w(bob=2, lean=-2, hipx=-1, head=(-1, 2), tilt=-3, mouth="open", eyes="shut", legs=w(a=(-7, 0), b=(4, 0, "up")),
@@ -1447,7 +1529,7 @@ SUMMON = [
     w(tell="soft", lean=-3, toes=2, hipx=1, legs=w(a=(-6, 0), b=(5, 0)), head=(-1, 0), tilt=-1, mouth="open",
       arms=w(a=w(h=(-13, -7), el="up", hand="open_l"), b=w(h=(11, -14), el="fwd", z=72))),
     w(lean=5, hipx=-5, legs=w(a=(-8, 0), b=(6, 0)), mouth="yell",
-      arms=w(a=w(h=(15, -2), hand="point", z=72), b=w(h=(-4, -12), el="up", z=71)), things=[ARC(0, 1, 17, -45, 10)]),
+      arms=w(a=w(h=(16, -2), hand="point", z=72, smear=(2, -12)), b=w(h=(-4, -12), el="up", z=71)), things=[ARC(0, 1, 18, -55, 8)]),
     w(lean=3, drop=1, bob=1, hipx=-2, head=(2, 2), arms=w(a=w(h=(9, 8), hand="open", z=72), b=w(h=(-6, 3), el="back", z=71)),
       legs=w(a=(-6, 0), b=(5, 0))),
     w(lean=3, drop=3, bob=2, head=(2, 5), eyes="shut", arms=w(a=w(h=(-6, 11), hand="open_l"), b=w(h=(6, 5), el="fwd", z=72)),
@@ -1467,8 +1549,8 @@ RALLY = [
 # a hit: a real recoil away from the player (to the left): the head snapped back, the torso
 # squashed, the arms flung out; then half way back
 HIT = [
-    w(lean=-6, hipx=4, bob=4, drop=1, head=(-3, -1), tilt=-3, eyes="shut", mouth="open", legs=w(a=(-5, 0), b=(6, 2)),
-      arms=w(a=w(h=(-13, 0), el="up", z=10, hand="open_l"), b=w(h=(12, -2), el="up", hand="open", z=72)),
+    w(lean=-5, hipx=3, bob=5, drop=1, puff=5, head=(-3, 1), tilt=-3, eyes="shut", mouth="open", legs=w(a=(-9, 0), b=(8, 1)),
+      arms=w(a=w(h=(-5, 6), el="back", z=72), b=w(h=(6, 5), el="fwd", z=72)),
       things=[IMPACT(12, 4), T("lines", "s", 13, 1, 82, pts=((2, -4, 3, False), (3, 6, 3, False), (4, 1, 2, False)), col=(255, 255, 255))]),
     w(lean=-3, hipx=2, bob=2, head=(-1, 0), tilt=-1, eyes="shut", legs=w(a=(-5, 0), b=(5, 0)),
       arms=w(a=w(h=(-9, 5), el="back", hand="open_l"), b=w(h=(9, 4), el="fwd", hand="open"))),
@@ -1476,8 +1558,8 @@ HIT = [
 # surprised: a startled recoil, landed, dazed (after a dash into a wall), and the roar in two
 # frames (the inhale, then the mouth wide and the arms thrown out)
 SURPRISED = [
-    w(hop=3, lean=-4, hipx=2, head=(-2, -1), tilt=-1, eyes="wide", mouth="o", legs=w(a=(-6, 0), b=(5, 1)),
-      arms=w(a=w(h=(-7, 0), el="back", hand="open_l", z=72), b=w(h=(7, -1), el="fwd", hand="open", z=72)), things=[SHOCK()]),
+    w(hop=4, lean=-4, hipx=2, head=(-2, -1), tilt=-1, eyes="wide", mouth="o", legs=w(a=(-7, 1), b=(6, 3)),
+      arms=w(a=w(h=(-10, -5), el="back", hand="open_l", z=72), b=w(h=(10, -6), el="fwd", hand="open", z=72)), things=[SHOCK()]),
     w(lean=-5, hipx=1, bob=1, head=(-1, 0), tilt=-1, eyes="wide", mouth="o", legs=w(a=(-6, 0), b=(7, 0, "up")),
       arms=w(a=w(h=(-8, 3), el="back", hand="open_l"), b=w(h=(7, 2), el="fwd", hand="open", z=72))),
     w(lean=2, bob=2, head=(2, 3), tilt=3, eyes="shut", mouth="open", legs=w(a=(-7, 0), b=(6, 0)),
@@ -1628,7 +1710,7 @@ def stagiair_rows():
     attack = [
         w(lean=8, drop=1, hipx=-6, head=(3, 3), mouth="open", legs=w(a=(-9, 2, "down"), b=(8, 4)),
           arms=w(a=w(h=(-11, 2), el="up", z=10), b=w(h=(14, 4), hand="open")),
-          things=[T("tray", "a", -1, -2, 12, cups=1, tilt=3), T("cup", "s", -17, -8, 76, lying=-1),
+          things=[T("tray", "b", 2, -3, 75, cups=1, tilt=3), T("cup", "s", -17, -8, 76, lying=-1),
                   blob(-13, -11), blob(-9, 10), SPEED(-13, 6)]),
         w(lean=-6, hipx=3, bob=2, head=(-1, 0), mouth="o", eyes="wide", legs=w(a=(-1, 0, "up"), b=(7, 0, "up")),
           arms=w(a=w(h=(-12, -5), el="up", z=10, hand="open_l"), b=w(h=(12, -6), el="up", hand="open")),
@@ -1792,6 +1874,8 @@ def manager_rows():
                 + ([DUST((17, -1, 2), (19, -3, 1), (14, -3, 1))] if i in (1, 4) else []),
                 extra=lambda p, i: w(tilt=int(round(-2 * p)), hipx=int(round(p))))
     memo = lambda pts, **k: T("sheets", "a", 0, 0, 75, pts=pts, **k)
+    # the pile set down behind him: it stays where it stands while his hips travel (hipx of the frame)
+    DOWN = lambda hipx, dy=0: T("stack", "f", -20 - int(round(hipx * 1.3)), -13 + dy, 15, tall=True)
     def ring(r):
         pts = tuple((int(round(r * 1.15 * math.cos(math.radians(a_)))) - 2, int(round(r * math.sin(math.radians(a_)))) + 6)
                     for a_ in (-150, -90, -30, 30, 150))
@@ -1799,8 +1883,8 @@ def manager_rows():
     rows = dict(
         idle=idle, walk=walk,
         # the memo fan: the arm wound far back, flat, with a spread of sheets
-        windup=build(FAN, w(add=[memo(((-3, -6),))]), w(add=[memo(((-6, -7), (-1, -8)))]), None),
-        attack=build(FAN[3:], w(tie=1, mouth="yell"), None, None),
+        windup=build(FAN, w(add=[memo(((-3, -6),)), DOWN(1, -6), MUG()]), w(add=[memo(((-6, -7), (-1, -8))), DOWN(3), MUG()]), w(add=[DOWN(5), MUG()])),
+        attack=build(FAN[3:], w(tie=1, mouth="yell", add=[DOWN(-5)]), w(add=[DOWN(-4)]), w(add=[DOWN(-2)])),
         # the charge: head down like a bull, a fist cocked, steam
         windup_b=build(DASH, None, w(add=[T("puffs", "h", 16, 22, 80, pts=((0, 0, 2),))]),
                        w(head=(1, 3), tilt=2, mouth=None, bob=3, arms=w(b=w(h=(11, -10), el="fwd", z=72)),

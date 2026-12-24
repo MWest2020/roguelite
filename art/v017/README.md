@@ -291,3 +291,51 @@ green bar the new plain figure and its tiers, frame 0 at 3x). Deterministic. Run
   strip each (their blink frames swap by path), fitted to Mike.
 - Tool: `art/v017/wear_remap.py` (deterministic, numpy + pillow), by Claude Opus 5.5; check sheet
   `docs/images/v0.17/wear-v17.png`.
+
+## Round 5: the colleagues' finish (`build.py`, `contact_r5.py`)
+
+Changed by Claude (Anthropic, model claude-fable-5-2) on 2026-12-24, in code; no image model.
+Inputs: the reviewers' list of round 4 and the sheets as they were at commit 51e2937.
+- Shading: every limb gets a three-step ramp from a rim pass (`rim`, `tone`: lit on the top
+  left, shaded on the right and below); the torso is lit from the top left too (it was shaded
+  on the left).
+- Seams: the head's own dark line where it lies on HR's big hair becomes the hair's shade (no
+  second outline inside the hair); her skirt has a lit edge, a shaded far side and pleats.
+- A small head tilt moves the head a pixel instead of shearing it (no stair steps in the cap or
+  the hair); only a real snap (3 or more) still shears.
+- Strike frame 1: the striking arm leaves a smear (`smear` in an arm's pose: the limb stretched
+  15 % along the path it came, in two lighter tones, behind the head so the face stays clear),
+  one arc instead of two, the brows down (`eyes="angry"`) in the held tell and the strike.
+- Hit frame 1 squashes (wide stance, chest out, arms pulled in); startled frame 1 jumps 4 px
+  with the hands above the shoulders; the dizzy stars are bigger, white-cored and outlined.
+- The Manager has about a quarter more mass (shoulders, belly, arms, legs) and keeps his
+  things in the memo fan: the pile stands behind him, the mug stays in the off hand. The
+  Stagiair's tray leads his dash in the forward hand. The slam's impact keeps the legs under
+  the body.
+- `anchors.json` moved by a pixel where the strike hand now reaches further: merge it into
+  `enemies.json` again.
+`contact_r5.py` writes `docs/images/v0.17/colleagues-r5.png`: per type, left the sheets of
+commit 51e2937 (red bar), right the sheets on disk (green bar); poses idle, walk, held tell,
+strike, recovery, hit, startled; 3x on the floor colour.
+
+### Round 5, second pass: new heads, turned torsos (`heads.py`, `build.py`)
+
+By Claude (Anthropic, model claude-fable-5-2), 2026-12-24, in code; no image model, no prompt.
+- **Heads** (`heads.py`): the seven human types no longer take their head from the old strips.
+  Each is a hand-written colour map in a 3/4 view with a skull and a face of its own (Klant:
+  jowls under a bald crown, glasses, a scowl; Stagiair: a round face, big eyes, the cap as its
+  own layer; Projectmanager: long and narrow, a bun; Scrum Master: a square bearded jaw, a
+  headset with a boom; Recruiter: a quiff and a grin; Manager: a broad block of a jaw, slicked
+  hair, a size up via `grown`; HR: glasses in red curls). `build.py`'s `Head` reads the map;
+  the eye of the pose (the type's possessed eye, angry, shut, wide, flare, plain) and the
+  mouths are drawn into the map's eye boxes and mouth point as before.
+- **Corruption stages** come from the same map, no longer from the old variant strips: c1 the
+  paler skin and a first crack of light down the brow; c2 the grey-green skin, seams across
+  the face, the eyes filled with light, short drips from the jaw; c3 the face a violet void
+  with six small eyes and long teal and violet tentacles. The old `HEADSPEC`, `align` and the
+  strip helpers stay only for the Printer.
+- **Torso**: a lean now turns the torso (rows slide, then columns slide about the hips), so
+  hems, belts and lapels tilt with the body and the shoulders rise and fall with it; the near
+  arm is a touch lighter than the body it lies on.
+- `anchors.json` is merged into `themes/b_helpdesk/enemies.json` (`anim.aim` per type).
+Not done: the Printer's face panel, per-type strike frames 2 and 3, new idle fidgets.
