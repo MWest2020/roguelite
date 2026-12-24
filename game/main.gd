@@ -383,6 +383,9 @@ func _new_run(seed_code: String) -> void:
 	var first := int(config.get("floor", _challenge.get("start_floor", pack.balance.debug("start_floor"))))
 	if sim.floor_mode and first > 1:
 		sim.start_floor(first - 1)
+	# v0.17 --status=monday,toxic (screenshots of the heart row): these statuses on the player.
+	for id in config.get("status", []):
+		sim.apply_player_status(sim.statuses.index_of(str(id)), 9999.0)
 	# v0.17 --types=a,b (clips, screenshots): every wave is made of these types, in turn.
 	if config.has("types"):
 		var ids: Array = pack.enemy_defs().map(func(d): return str(d.get("id", "")))
@@ -3132,6 +3135,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["floor"] = int(a.substr(8))
 		elif a.begins_with("--room="):
 			c["room"] = a.substr(7)
+		elif a.begins_with("--status="):
+			c["status"] = Array(a.substr(9).split(",", false))
 		elif a.begins_with("--types="):
 			c["types"] = Array(a.substr(8).split(",", false))
 		elif a.begins_with("--senior="):
