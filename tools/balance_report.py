@@ -36,7 +36,16 @@ def load(pattern):
 
 
 def alive_after(runs, n):
-    return sum(1 for r in runs if r["died_floor"] == 0 or r["died_floor"] > n)
+    """Runs that cleared floor n (a run that hit the time cap without dying stops counting there)."""
+    return sum(1 for r in runs if r["floors_cleared"] >= n)
+
+
+def reached_floor(runs, f):
+    return [r for r in runs if len(r["per"]) >= f and r["floors_cleared"] >= f - 1]
+
+
+def per_room(total, n):
+    return "-" if n == 0 else "%.2f" % (total / n)
 
 
 def pct(a, b):
@@ -58,15 +67,16 @@ def table_floors(runs_by_char):
            "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for c, runs in runs_by_char.items():
         for f in range(1, 5):
-            reached = [r for r in runs if r["died_floor"] == 0 or r["died_floor"] >= f]
+            reached = reached_floor(runs, f)
             died = [r for r in reached if r["died_floor"] == f]
+            cleared = sum(1 for r in reached if r["floors_cleared"] >= f)
             s = floor_sums(reached, f, f)
-            n, ch, b = max(s["normal_n"], 1), max(s["champ_n"], 1), max(s["boss_n"], 1)
+            n, b = max(s["normal_n"], 1), max(s["boss_n"], 1)
             causes = Counter("%s: %s" % (r["died_room"], r["cause"].replace(" (contact)", " c").replace(" (shot)", " s")) for r in died)
-            out.append("| %s | %d | %d | %d | %s | %.2f | %.2f | %.1f | %.2f | %.2f | %.1f | %s |" % (
-                NAMES[c], f, len(reached), len(died), pct(len(reached) - len(died), len(reached)),
+            out.append("| %s | %d | %d | %d | %s | %.2f | %.2f | %.1f | %s | %.2f | %.1f | %s |" % (
+                NAMES[c], f, len(reached), len(died), pct(cleared, len(reached)),
                 s["normal_lost"] / n, s["normal_hits"] / n, s["normal_ticks"] / TPS / n,
-                s["champ_lost"] / ch, s["boss_lost"] / b, s["boss_ticks"] / TPS / b,
+                per_room(s["champ_lost"], s["champ_n"]), s["boss_lost"] / b, s["boss_ticks"] / TPS / b,
                 ", ".join("%s %d" % kv for kv in causes.most_common()) or "-"))
     return "\n".join(out)
 
@@ -76,32 +86,32 @@ def table_floors_all(runs_by_char, floors=14):
     out = ["| Floor | reached | died | survive | ½-hearts per normal room | s per normal room | ½-hearts per boss | boss s | main causes |",
            "|---|---|---|---|---|---|---|---|---|"]
     for f in range(1, floors + 1):
-        reached = [r for r in runs if r["died_floor"] == 0 or r["died_floor"] >= f]
-        reached = [r for r in reached if len(r["per"]) >= f]
+        reached = reached_floor(runs, f)
         if not reached:
             break
         died = [r for r in reached if r["died_floor"] == f]
+        cleared = sum(1 for r in reached if r["floors_cleared"] >= f)
         s = floor_sums(reached, f, f)
         n, b = max(s["normal_n"], 1), max(s["boss_n"], 1)
         causes = Counter(r["cause"] for r in died)
         out.append("| %d | %d | %d | %s | %.2f | %.1f | %.2f | %.1f | %s |" % (
-            f, len(reached), len(died), pct(len(reached) - len(died), len(reached)), s["normal_lost"] / n,
+            f, len(reached), len(died), pct(cleared, len(reached)), s["normal_lost"] / n,
             s["normal_ticks"] / TPS / n, s["boss_lost"] / b, s["boss_ticks"] / TPS / b,
             ", ".join("%s %d" % kv for kv in causes.most_common(3)) or "-"))
     return "\n".join(out)
 
 
 def table_summary14(runs_by_char):
-    out = ["| Character | runs | rooms cleared to floor 4 (mean) | " + " | ".join("after %d" % n for n in (1, 2, 3, 4, 6, 8, 10, 12, 14)) + " | median run (min) | deaths boss / champion / normal |",
-           "|---|---|---|" + "---|" * 9 + "---|---|"]
+    out = ["| Character | runs | timed out | rooms cleared to floor 4 (mean) | " + " | ".join("after %d" % n for n in (1, 2, 3, 4, 6, 8, 10, 12, 14)) + " | median run (min) | deaths boss / champion / normal |",
+           "|---|---|---|---|" + "---|" * 9 + "---|---|"]
     for c, runs in runs_by_char.items():
         rc = []
         for r in runs:
             s = floor_sums([r], 1, 4)
             rc.append(s["normal_n"] + s["champ_n"] + s["boss_n"])
         dk = Counter(r["died_room"] for r in runs if r["died_floor"])
-        out.append("| %s | %d | %.1f | %s | %.1f | %d / %d / %d |" % (
-            NAMES[c], len(runs), statistics.mean(rc), " | ".join(pct(alive_after(runs, n), len(runs)) for n in (1, 2, 3, 4, 6, 8, 10, 12, 14)),
+        out.append("| %s | %d | %d | %.1f | %s | %.1f | %d / %d / %d |" % (
+            NAMES[c], len(runs), sum(1 for r in runs if r.get("timed_out")), statistics.mean(rc), " | ".join(pct(alive_after(runs, n), len(runs)) for n in (1, 2, 3, 4, 6, 8, 10, 12, 14)),
             statistics.median(r["minutes"] for r in runs), dk["boss"], dk["champion"], dk["normal"]))
     return "\n".join(out)
 
@@ -121,15 +131,17 @@ def table_causes(runs_by_char, top=12):
 
 
 def table_builds(builds):
-    out = ["| Character | Build | runs | alive after 1 | after 2 | after 3 | after 4 | ½-hearts per normal room, 1-4 | s per normal room, 1-4 | ½-hearts per boss | boss s | deaths on floors 1-4: boss / champion / normal |",
-           "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    out = ["| Character | Build | runs | alive after 1 | after 2 | after 3 | after 4 | ½-hearts per normal room, 1-4 | s per normal room, 1-4 | ½-hearts per boss | boss s | deaths on floors 1-4: boss / champion / normal | player projectiles (melee build) |",
+           "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for (c, b), runs in sorted(builds.items()):
         s = floor_sums(runs, 1, 4)
         dk = Counter(r["died_room"] for r in runs if 0 < r["died_floor"] <= 4)
-        out.append("| %s | %s | %d | %s | %s | %s | %s | %.2f | %.1f | %.2f | %.1f | %d / %d / %d |" % (
+        leak = sum(r.get("shots_leaked", 0) for r in runs)
+        out.append("| %s | %s | %d | %s | %s | %s | %s | %.2f | %.1f | %.2f | %.1f | %d / %d / %d | %s |" % (
             NAMES[c], b, len(runs), *(pct(alive_after(runs, n), len(runs)) for n in (1, 2, 3, 4)),
             s["normal_lost"] / max(s["normal_n"], 1), s["normal_ticks"] / TPS / max(s["normal_n"], 1),
-            s["boss_lost"] / max(s["boss_n"], 1), s["boss_ticks"] / TPS / max(s["boss_n"], 1), dk["boss"], dk["champion"], dk["normal"]))
+            s["boss_lost"] / max(s["boss_n"], 1), s["boss_ticks"] / TPS / max(s["boss_n"], 1), dk["boss"], dk["champion"], dk["normal"],
+            "%d" % leak if b == "melee" else ""))
     return "\n".join(out)
 
 
@@ -166,11 +178,11 @@ def table_status_player(runs_by_char, lo=1, hi=8):
                     on += p["p_on"][k]
                     app += p["p_apply"][k]
                     ct += p["combat_ticks"]
-                    if p["counter_ticks"] == 0:
-                        on_nc += p["p_on"][k]
-                        ct_nc += p["combat_ticks"]
-            seen |= app > 0
-            cells.append("%.1f %% (%.1f %% w/o counters), %.2f / min" % (100.0 * on / max(ct, 1), 100.0 * on_nc / max(ct_nc, 1), app / max(ct / TPS / 60.0, 1e-9)))
+                    on_nc += p["p_on_nc"][k]
+                    ct_nc += p["p_ct_nc"][k]
+            seen |= on > 0
+            nc = "-" if ct_nc == 0 else "%.1f %%" % (100.0 * on_nc / ct_nc)
+            cells.append("%.1f %% (%s w/o counters), %.2f / min" % (100.0 * on / max(ct, 1), nc, app / max(ct / TPS / 60.0, 1e-9)))
         if seen:
             rows.append("| %s | %s |" % (sid, " | ".join(cells)))
     head = ["| Status on you (floors %d-%d) | %s |" % (lo, hi, " | ".join("%s: on %% of combat time, landings / min" % NAMES[c] for c in runs_by_char)),
@@ -258,9 +270,11 @@ def main():
     if surv:
         first24 = {c: [r for r in runs if r["seed"] < 24] for c, runs in surv.items()}
         print("## Floors 1-4, 24 seeds per character (kit)\n\n" + table_floors(first24) + "\n")
-        print("## Survival curve, %d seeds per character (kit), alive after floor N\n\n" % len(surv[1]) + table_summary14(surv) + "\n")
-        print("## Per floor, all four characters (%d runs)\n\n" % (4 * len(surv[1])) + table_floors_all(surv) + "\n")
-        print("## Deaths by cause (%d seeds x 4 characters)\n\n" % len(surv[1]) + table_causes(surv) + "\n")
+        n_seeds = max(len(v) for v in surv.values())
+        n_runs = sum(len(v) for v in surv.values())
+        print("## Survival curve, %d seeds per character (kit), alive after floor N\n\n" % n_seeds + table_summary14(surv) + "\n")
+        print("## Per floor, all characters (%d runs)\n\n" % n_runs + table_floors_all(surv) + "\n")
+        print("## Deaths by cause (%d runs)\n\n" % n_runs + table_causes(surv) + "\n")
         print("## Statuses on colleagues, floors 1-14 of the kit runs\n\n" + table_status_enemy(surv) + "\n")
         print("## Statuses on you\n\n" + table_status_player(surv, 1, 4) + "\n\n" + table_status_player(surv, 1, 8) + "\n")
     builds = defaultdict(list)

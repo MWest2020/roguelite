@@ -18,6 +18,10 @@ How (all bot, deterministic, same seeds as the earlier tables: seed `20261211 + 
 | Every weapon on its own, per character | `tools/weapon_probe.gd -- --character=N --seeds=6 --first=0/6 --floors=4` (god mode, the character's stats without its kit) | 66 weapons x 12 x 4 |
 | Proposals tried (not merged) | the same tools in scratch worktrees with the one change | see §8 |
 
+The status landings, the Toxic share and the melee-only rows were measured again after agy's
+review of the first version of this PR (it counted by enemy slot; the sim compacts its pool inside a
+tick). Survival, uptimes and the weapon table did not depend on that and are unchanged.
+
 Merged with `python3 tools/balance_report.py RAW_DIR` (this PR adds both `balance_probe.gd`
 and the report; `weapon_probe.gd` gains `--character`, `--first` and `--jsonl`). The bot is the
 survival probe's: it aims like a rough human (`--human`), opens chests, takes every pedestal,
@@ -33,13 +37,13 @@ changes everything after it); 48 seeds about 7.
 |---|---|---|---|---|---|
 | Alive after floor 4 | 75 % | 75 % | 85 % | 88 % | 58 / 48 / 77 / 58 % |
 | Alive after floor 8 | 44 % | 52 % | 42 % | 52 % | 21 / 15 / 8 / 19 % |
-| Whole run (14 floors) finished | 13 of 48 | 10 of 48 | 12 of 48 | 13 of 48 | 3 / 2 / 0 / 3 of 48 |
+| Whole run (14 floors) finished | 13 of 48 | 9 of 48 (+1 at the time cap) | 12 of 48 | 13 of 48 | 3 / 2 / 0 / 3 of 48 |
 | ½-hearts lost per ordinary room, floors 1-4 | 0.09 | 0.11 | 0.34 | 0.06 | 0.42 / 0.73 / 0.77 / 0.52 |
 | Seconds per ordinary room, floors 1-4 | 5.8 | 6.0 | 4.7 | 5.3 | 9.1 / 8.6 / 6.1 / 7.9 |
 | Median run (min) | 15.7 | 21.6 | 13.4 | 18.3 | 10.4 / 5.7 / 7.8 / 7.7 |
 | Melee-only / ranged-only alive after floor 4 | 92 / 25 % | 88 / 21 % | 96 / 17 % | 83 / 38 % | plan: within 10 points |
 
-- **The game got much easier for the bot since v0.15.** Survival after floor 8 is 20-34 points
+- **The game got much easier for the bot since v0.15.** Survival after floor 8 is 23-37 points
   above the v0.15b band for every character and five times as many runs finish. The plan's rule
   ("a shift of more than 5 points is a balance PR of its own") is broken by every character. Part
   of it is v0.15p (three colleagues the norm, Mark's call: 16 seeds then gave 6-38 % after floor
@@ -57,7 +61,7 @@ changes everything after it); 48 seeds about 7.
   Melee weapons median 0.76x, shot weapons median 1.10x.
 - **Statuses**: all nine new ones land; Deadline Panic almost never on colleagues (0.2-0.4 % of
   their time; only the Great Deadline gives it), Cake in 11 % of runs (a rare item). Monday on you
-  0.1-0.4 % of combat time (cap 20 %); Toxic 6-8 % of all damage in a full Toxic build (cap 35 %).
+  0.1-0.4 % of combat time (cap 20 %); Toxic 8-13 % of all damage in a full Toxic build (cap 35 %).
   Two old statuses never land: Frozen Screen and Overheated (no Theme B item applies them, so the
   steam reaction is dead data).
 
@@ -68,19 +72,19 @@ probe's attribution: the colleague touching you, else the nearest one with an at
 
 | Character | Floor | reached | died | survive | ½-hearts per normal room | hits per normal room | s per normal room | ½-hearts per champion room | ½-hearts per boss | boss s | deaths there (room: cause) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Mike | 1 | 24 | 1 | 96 % | 0.10 | 0.10 | 4.3 | 0.00 | 0.70 | 9.5 | boss: boss_manager c 1 |
+| Mike | 1 | 24 | 1 | 96 % | 0.10 | 0.10 | 4.3 | - | 0.70 | 9.5 | boss: boss_manager c 1 |
 | Mike | 2 | 23 | 3 | 87 % | 0.12 | 0.18 | 5.4 | 0.56 | 0.30 | 8.3 | boss: boss_manager c 1, boss: boss_hr s 1, normal: de_developer c 1 |
 | Mike | 3 | 20 | 2 | 90 % | 0.14 | 0.12 | 7.0 | 0.18 | 0.44 | 10.6 | boss: boss_ambitie c 2 |
 | Mike | 4 | 18 | 0 | 100 % | 0.02 | 0.06 | 6.5 | 0.10 | 0.89 | 10.9 | - |
-| Jonathan | 1 | 24 | 1 | 96 % | 0.12 | 0.15 | 4.3 | 0.00 | 0.17 | 12.9 | boss: boss_kater s 1 |
+| Jonathan | 1 | 24 | 1 | 96 % | 0.12 | 0.15 | 4.3 | - | 0.17 | 12.9 | boss: boss_kater s 1 |
 | Jonathan | 2 | 23 | 1 | 96 % | 0.24 | 0.23 | 5.6 | 1.12 | 0.20 | 11.9 | normal: de_developer c 1 |
 | Jonathan | 3 | 22 | 3 | 86 % | 0.05 | 0.18 | 7.5 | 0.00 | 0.21 | 15.4 | normal: de_recruiter c 1, champion: de_recruiter c 1, boss: boss_klant s 1 |
 | Jonathan | 4 | 19 | 0 | 100 % | 0.05 | 0.12 | 6.7 | 0.00 | 0.63 | 8.0 | - |
-| Hank | 1 | 24 | 0 | 100 % | 0.10 | 0.16 | 3.8 | 0.00 | 0.58 | 5.5 | - |
+| Hank | 1 | 24 | 0 | 100 % | 0.10 | 0.16 | 3.8 | - | 0.58 | 5.5 | - |
 | Hank | 2 | 24 | 1 | 96 % | 0.44 | 0.38 | 4.4 | 0.83 | 0.33 | 4.7 | boss: boss_hr s 1 |
 | Hank | 3 | 23 | 1 | 96 % | 0.65 | 0.37 | 5.2 | 0.31 | 1.18 | 6.0 | boss: boss_klant s 1 |
 | Hank | 4 | 22 | 3 | 86 % | 0.17 | 0.18 | 5.3 | 0.35 | 1.16 | 6.9 | normal: de_ambassadeur c 1, champion: de_ambassadeur c 1, boss: boss_purpose s 1 |
-| Vera | 1 | 24 | 0 | 100 % | 0.06 | 0.09 | 4.5 | 0.00 | 0.46 | 12.0 | - |
+| Vera | 1 | 24 | 0 | 100 % | 0.06 | 0.09 | 4.5 | - | 0.46 | 12.0 | - |
 | Vera | 2 | 24 | 2 | 92 % | 0.12 | 0.14 | 5.0 | 0.94 | 0.34 | 9.6 | boss: boss_ambitie c 1, normal: de_developer c 1 |
 | Vera | 3 | 22 | 3 | 86 % | 0.03 | 0.13 | 6.0 | 0.36 | 0.00 | 8.9 | normal: de_jurist c 1, champion: de_postbode c 1, boss: boss_ambitie c 1 |
 | Vera | 4 | 19 | 0 | 100 % | 0.02 | 0.14 | 5.8 | 0.08 | 0.32 | 9.3 | - |
@@ -93,12 +97,12 @@ De Developer on floor 2 (contact).
 
 ## 2. The survival curve (48 seeds per character)
 
-| Character | runs | rooms cleared to floor 4 (mean) | after 1 | after 2 | after 3 | after 4 | after 6 | after 8 | after 10 | after 12 | after 14 | median run (min) | deaths boss / champion / normal |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Mike | 48 | 18.6 | 96 % | 90 % | 77 % | 75 % | 67 % | 44 % | 42 % | 40 % | 27 % | 15.7 | 22 / 9 / 4 |
-| Jonathan | 48 | 18.6 | 96 % | 92 % | 79 % | 75 % | 67 % | 52 % | 52 % | 40 % | 21 % | 21.6 | 25 / 6 / 7 |
-| Hank | 48 | 20.5 | 100 % | 98 % | 96 % | 85 % | 65 % | 42 % | 42 % | 38 % | 25 % | 13.4 | 17 / 8 / 11 |
-| Vera | 48 | 20.0 | 100 % | 96 % | 90 % | 88 % | 67 % | 52 % | 50 % | 44 % | 27 % | 18.3 | 15 / 10 / 10 |
+| Character | runs | timed out | rooms cleared to floor 4 (mean) | after 1 | after 2 | after 3 | after 4 | after 6 | after 8 | after 10 | after 12 | after 14 | median run (min) | deaths boss / champion / normal |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Mike | 48 | 0 | 18.6 | 96 % | 90 % | 77 % | 75 % | 67 % | 44 % | 42 % | 40 % | 27 % | 15.7 | 22 / 9 / 4 |
+| Jonathan | 48 | 1 | 18.6 | 96 % | 92 % | 79 % | 75 % | 67 % | 52 % | 52 % | 38 % | 19 % | 21.6 | 25 / 6 / 7 |
+| Hank | 48 | 0 | 20.5 | 100 % | 98 % | 96 % | 85 % | 65 % | 42 % | 42 % | 38 % | 25 % | 13.4 | 17 / 8 / 11 |
+| Vera | 48 | 0 | 20.0 | 100 % | 96 % | 90 % | 88 % | 67 % | 52 % | 50 % | 44 % | 27 % | 18.3 | 15 / 10 / 10 |
 
 Against the v0.15 bands in `tuning.md`:
 
@@ -129,9 +133,9 @@ above the v0.15 band, which is the main finding of this pass (§8, proposal 1).
 | 9 | 91 | 0 | 100 % | 0.12 | 11.0 | 0.33 | 12.9 | - |
 | 10 | 91 | 2 | 98 % | 0.10 | 10.9 | 0.44 | 14.8 | great_meeting (contact) 1, de_recruiter (contact) 1 |
 | 11 | 89 | 4 | 96 % | 0.07 | 13.0 | 0.30 | 13.5 | de_jurist (shot) 1, great_deepsea (contact) 1, de_jurist (contact) 1 |
-| 12 | 85 | 8 | 91 % | 0.09 | 21.1 | 0.91 | 48.4 | great_deadline (contact) 4, de_jurist (shot) 1, great_deepsea (contact) 1 |
-| 13 | 77 | 8 | 90 % | 0.29 | 15.9 | 1.43 | 55.9 | great_deadline (contact) 4, great_deepsea (contact) 2, great_deadline (shot) 1 |
-| 14 | 69 | 21 | 70 % | 0.12 | 13.4 | 3.26 | 108.3 | great_deepsea (contact) 7, great_deadline (contact) 3, great_deadline (shot) 2 |
+| 12 | 85 | 8 | 89 % | 0.09 | 21.1 | 0.91 | 48.4 | great_deadline (contact) 4, de_jurist (shot) 1, great_deepsea (contact) 1 |
+| 13 | 76 | 8 | 89 % | 0.29 | 15.9 | 1.43 | 55.9 | great_deadline (contact) 4, great_deepsea (contact) 2, great_deadline (shot) 1 |
+| 14 | 68 | 21 | 69 % | 0.12 | 13.4 | 3.26 | 108.3 | great_deepsea (contact) 7, great_deadline (contact) 3, great_deadline (shot) 2 |
 
 | Cause (last hit) | deaths | Mike | Jonathan | Hank | Vera | floors |
 |---|---|---|---|---|---|---|
@@ -161,24 +165,29 @@ closes in and never fires unless a swing is in reach (so it never shoots). `--bu
 kit without its swing, swing pedestals left, the shooting bot. `kit+closein`: the normal kit
 played by the bot that closes in (SimBot `melee`), shooting when nothing is in reach.
 
-| Character | Build | runs | alive after 1 | after 2 | after 3 | after 4 | ½-hearts per normal room, 1-4 | s per normal room, 1-4 | ½-hearts per boss | boss s | deaths on floors 1-4: boss / champion / normal |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Mike | kit | 24 | 96 % | 83 % | 75 % | 75 % | 0.09 | 5.8 | 0.58 | 9.8 | 5 / 0 / 1 |
-| Mike | kit+closein | 24 | 100 % | 92 % | 79 % | 71 % | 0.30 | 3.8 | 0.49 | 5.4 | 4 / 1 / 2 |
-| Mike | melee | 24 | 100 % | 92 % | 92 % | 92 % | 0.11 | 3.7 | 0.41 | 4.1 | 0 / 1 / 1 |
-| Mike | ranged | 24 | 83 % | 67 % | 33 % | 25 % | 0.34 | 5.0 | 1.41 | 11.0 | 12 / 1 / 5 |
-| Jonathan | kit | 24 | 96 % | 92 % | 79 % | 79 % | 0.11 | 6.0 | 0.30 | 12.1 | 2 / 1 / 2 |
-| Jonathan | kit+closein | 24 | 88 % | 83 % | 58 % | 58 % | 0.20 | 3.5 | 0.39 | 5.2 | 4 / 1 / 5 |
-| Jonathan | melee | 24 | 96 % | 96 % | 92 % | 88 % | 0.06 | 3.4 | 0.19 | 4.1 | 1 / 1 / 1 |
-| Jonathan | ranged | 24 | 96 % | 58 % | 42 % | 21 % | 0.49 | 5.2 | 0.83 | 11.9 | 8 / 3 / 8 |
-| Hank | kit | 24 | 100 % | 96 % | 92 % | 79 % | 0.34 | 4.7 | 0.79 | 5.7 | 3 / 1 / 1 |
-| Hank | kit+closein | 24 | 100 % | 96 % | 79 % | 71 % | 0.54 | 4.3 | 0.87 | 4.3 | 5 / 0 / 2 |
-| Hank | melee | 24 | 100 % | 96 % | 96 % | 96 % | 0.19 | 3.6 | 0.40 | 3.4 | 1 / 0 / 0 |
-| Hank | ranged | 24 | 100 % | 75 % | 25 % | 17 % | 1.17 | 5.1 | 2.88 | 9.1 | 9 / 2 / 9 |
-| Vera | kit | 24 | 100 % | 92 % | 79 % | 79 % | 0.06 | 5.3 | 0.29 | 10.1 | 2 / 1 / 2 |
-| Vera | kit+closein | 24 | 100 % | 96 % | 79 % | 79 % | 0.05 | 3.2 | 0.24 | 4.6 | 1 / 1 / 3 |
-| Vera | melee | 24 | 100 % | 92 % | 92 % | 83 % | 0.10 | 3.0 | 0.14 | 3.8 | 0 / 2 / 2 |
-| Vera | ranged | 24 | 100 % | 79 % | 42 % | 38 % | 0.41 | 5.3 | 1.05 | 12.6 | 7 / 3 / 5 |
+| Character | Build | runs | alive after 1 | after 2 | after 3 | after 4 | ½-hearts per normal room, 1-4 | s per normal room, 1-4 | ½-hearts per boss | boss s | deaths on floors 1-4: boss / champion / normal | player projectiles (melee build) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Mike | kit | 24 | 96 % | 83 % | 75 % | 75 % | 0.09 | 5.8 | 0.58 | 9.8 | 5 / 0 / 1 |  |
+| Mike | kit+closein | 24 | 100 % | 92 % | 79 % | 71 % | 0.30 | 3.8 | 0.49 | 5.4 | 4 / 1 / 2 |  |
+| Mike | melee | 24 | 100 % | 92 % | 92 % | 92 % | 0.12 | 3.7 | 0.42 | 4.1 | 0 / 1 / 1 | 760 |
+| Mike | ranged | 24 | 83 % | 67 % | 33 % | 25 % | 0.34 | 5.0 | 1.41 | 11.0 | 12 / 1 / 5 |  |
+| Jonathan | kit | 24 | 96 % | 92 % | 79 % | 79 % | 0.11 | 6.0 | 0.30 | 12.1 | 2 / 1 / 2 |  |
+| Jonathan | kit+closein | 24 | 88 % | 83 % | 58 % | 58 % | 0.20 | 3.5 | 0.39 | 5.2 | 4 / 1 / 5 |  |
+| Jonathan | melee | 24 | 96 % | 96 % | 92 % | 88 % | 0.07 | 3.4 | 0.19 | 4.1 | 1 / 1 / 1 | 673 |
+| Jonathan | ranged | 24 | 96 % | 58 % | 42 % | 21 % | 0.49 | 5.2 | 0.83 | 11.9 | 8 / 3 / 8 |  |
+| Hank | kit | 24 | 100 % | 96 % | 92 % | 79 % | 0.34 | 4.7 | 0.79 | 5.7 | 3 / 1 / 1 |  |
+| Hank | kit+closein | 24 | 100 % | 96 % | 79 % | 71 % | 0.54 | 4.3 | 0.87 | 4.3 | 5 / 0 / 2 |  |
+| Hank | melee | 24 | 100 % | 96 % | 96 % | 96 % | 0.19 | 3.6 | 0.40 | 3.4 | 1 / 0 / 0 | 706 |
+| Hank | ranged | 24 | 100 % | 75 % | 25 % | 17 % | 1.17 | 5.1 | 2.88 | 9.1 | 9 / 2 / 9 |  |
+| Vera | kit | 24 | 100 % | 92 % | 79 % | 79 % | 0.06 | 5.3 | 0.29 | 10.1 | 2 / 1 / 2 |  |
+| Vera | kit+closein | 24 | 100 % | 96 % | 79 % | 79 % | 0.05 | 3.2 | 0.24 | 4.6 | 1 / 1 / 3 |  |
+| Vera | melee | 24 | 100 % | 92 % | 92 % | 83 % | 0.11 | 3.0 | 0.13 | 3.8 | 0 / 2 / 2 | 573 |
+| Vera | ranged | 24 | 100 % | 79 % | 42 % | 38 % | 0.41 | 5.3 | 1.05 | 12.6 | 7 / 3 / 5 |  |
+
+"Player projectiles (melee build)": every projectile the player spawned in the melee-only runs. The
+bot holds fire unless a swing is in reach, checked before the tick's move, so a shot can slip out
+when the move takes the colleague out of reach; a swing's own wave or shockwave (Hank's keyboard,
+the Office Plant) is a projectile too. The melee rows are the re-measured ones (agy's review).
 
 Read: the plan's test ("a melee-only run reaches floor 4 as often as a ranged-only run, within 10
 points") fails by 45-79 points. Melee-only reaches floor 4 in 83-96 % of runs, ranged-only in
@@ -200,6 +209,10 @@ test measures forced builds only.
 
 ## 5. Statuses: how often each lands and how long it is on
 
+(Re-measured after agy's review of #120: the first version counted by enemy slot, and the sim
+compacts its enemy pool inside a tick, so landings and the damage total were inflated. Uptimes
+were right then too.)
+
 Over the 192 kit runs (all floors; combat time only, doors shut). "Landings" counts a status going
 from off to on on one colleague (a refresh of one already on is not a landing). Weekend and
 Deadline on colleagues are mostly the colleagues' own (the Influencer's and Marketeer's rally, the
@@ -207,39 +220,41 @@ Great Deadline), not the player's.
 
 | Status | Mike: landings / min, on % of colleague-time | Jonathan: landings / min, on % of colleague-time | Hank: landings / min, on % of colleague-time | Vera: landings / min, on % of colleague-time | runs with at least one landing |
 |---|---|---|---|---|---|
-| slow | 12.2, 14.2 % | 11.9, 15.8 % | 8.4, 9.8 % | 13.2, 17.1 % | 60 % |
+| slow | 9.1, 14.2 % | 9.1, 15.8 % | 7.1, 9.8 % | 9.8, 17.1 % | 60 % |
 | freeze | 0.0, 0.0 % | 0.0, 0.0 % | 0.0, 0.0 % | 0.0, 0.0 % | 0 % |
 | burn | 0.0, 0.0 % | 0.0, 0.0 % | 0.0, 0.0 % | 0.0, 0.0 % | 0 % |
-| wet | 19.5, 38.1 % | 14.3, 20.6 % | 18.9, 27.3 % | 14.5, 23.2 % | 79 % |
-| shock | 6.6, 6.9 % | 9.0, 10.3 % | 11.3, 10.2 % | 8.1, 9.5 % | 36 % |
-| charm | 2.6, 2.6 % | 2.7, 2.2 % | 5.8, 5.9 % | 3.2, 2.7 % | 51 % |
-| fear | 4.9, 5.7 % | 4.9, 6.8 % | 1.5, 1.1 % | 1.9, 3.1 % | 11 % |
-| corrupt | 4.7, 5.8 % | 1.8, 2.0 % | 0.4, 0.7 % | 0.9, 1.2 % | 11 % |
-| monday (v0.16) | 8.1, 13.9 % | 4.0, 9.3 % | 4.0, 4.5 % | 4.4, 7.7 % | 30 % |
-| weekend (v0.16) | 1.8, 2.4 % | 2.0, 2.5 % | 1.4, 1.4 % | 1.5, 1.8 % | 79 % |
-| toxic (v0.16) | 6.5, 11.2 % | 9.3, 19.0 % | 7.7, 8.6 % | 9.3, 12.7 % | 48 % |
-| deadline (v0.16) | 0.2, 0.3 % | 0.1, 0.2 % | 0.3, 0.4 % | 0.2, 0.2 % | 29 % |
-| meeting (v0.16) | 10.2, 6.7 % | 3.4, 2.0 % | 8.3, 4.5 % | 6.6, 3.6 % | 40 % |
-| cc (v0.16) | 20.0, 34.6 % | 15.9, 25.5 % | 26.2, 30.3 % | 16.4, 21.6 % | 74 % |
-| ooo (v0.16) | 2.2, 0.9 % | 2.5, 0.8 % | 6.3, 2.6 % | 2.1, 0.8 % | 32 % |
-| cake (v0.16) | 5.2, 2.0 % | 25.4, 13.9 % | 10.4, 4.9 % | 19.5, 11.7 % | 11 % |
-| jam (v0.16) | 10.1, 11.0 % | 8.9, 12.1 % | 7.5, 7.3 % | 9.1, 10.2 % | 49 % |
+| wet | 12.4, 38.1 % | 9.6, 20.6 % | 14.0, 27.3 % | 10.1, 23.2 % | 79 % |
+| shock | 5.1, 6.9 % | 7.5, 10.3 % | 9.6, 10.2 % | 6.8, 9.5 % | 36 % |
+| charm | 2.4, 2.6 % | 2.4, 2.2 % | 5.4, 5.9 % | 3.0, 2.7 % | 51 % |
+| fear | 4.2, 5.7 % | 4.0, 6.8 % | 1.3, 1.1 % | 1.5, 3.1 % | 11 % |
+| corrupt | 3.4, 5.8 % | 1.4, 2.0 % | 0.4, 0.7 % | 0.7, 1.2 % | 11 % |
+| monday (v0.16) | 5.7, 13.9 % | 2.9, 9.3 % | 3.3, 4.5 % | 3.0, 7.7 % | 30 % |
+| weekend (v0.16) | 1.1, 2.4 % | 1.2, 2.5 % | 0.8, 1.4 % | 0.9, 1.8 % | 79 % |
+| toxic (v0.16) | 4.4, 11.2 % | 6.0, 19.0 % | 6.2, 8.6 % | 6.6, 12.7 % | 48 % |
+| deadline (v0.16) | 0.1, 0.3 % | 0.1, 0.2 % | 0.3, 0.4 % | 0.1, 0.2 % | 29 % |
+| meeting (v0.16) | 8.8, 6.7 % | 2.9, 2.0 % | 7.3, 4.5 % | 5.7, 3.6 % | 40 % |
+| cc (v0.16) | 13.5, 34.6 % | 11.0, 25.5 % | 20.5, 30.3 % | 11.9, 21.6 % | 74 % |
+| ooo (v0.16) | 2.0, 0.9 % | 2.2, 0.8 % | 5.6, 2.6 % | 1.9, 0.8 % | 32 % |
+| cake (v0.16) | 4.8, 2.0 % | 23.9, 13.9 % | 9.5, 4.9 % | 18.2, 11.7 % | 11 % |
+| jam (v0.16) | 7.8, 11.0 % | 7.0, 12.1 % | 6.2, 7.3 % | 7.4, 10.2 % | 49 % |
 
 | Status on you (floors 1-4) | Mike: on % of combat time, landings / min | Jonathan: on % of combat time, landings / min | Hank: on % of combat time, landings / min | Vera: on % of combat time, landings / min |
 |---|---|---|---|---|
 | monday | 0.2 % (0.2 % w/o counters), 0.06 / min | 0.1 % (0.1 % w/o counters), 0.03 / min | 0.4 % (0.5 % w/o counters), 0.15 / min | 0.1 % (0.1 % w/o counters), 0.03 / min |
-| weekend | 1.7 % (1.8 % w/o counters), 0.42 / min | 0.6 % (0.6 % w/o counters), 0.15 / min | 1.5 % (1.9 % w/o counters), 0.22 / min | 0.8 % (0.9 % w/o counters), 0.19 / min |
+| weekend | 1.7 % (1.7 % w/o counters), 0.40 / min | 0.6 % (0.6 % w/o counters), 0.15 / min | 1.5 % (1.5 % w/o counters), 0.21 / min | 0.8 % (0.8 % w/o counters), 0.19 / min |
 | toxic | 0.0 % (0.0 % w/o counters), 0.02 / min | 0.0 % (0.0 % w/o counters), 0.01 / min | 0.4 % (0.4 % w/o counters), 0.13 / min | 0.0 % (0.0 % w/o counters), 0.00 / min |
-| deadline | 0.0 % (0.1 % w/o counters), 0.01 / min | 0.0 % (0.0 % w/o counters), 0.00 / min | 0.0 % (0.0 % w/o counters), 0.00 / min | 0.3 % (0.4 % w/o counters), 0.02 / min |
+| deadline | 0.0 % (0.0 % w/o counters), 0.01 / min | 0.0 % (0.0 % w/o counters), 0.00 / min | 0.0 % (0.0 % w/o counters), 0.00 / min | 0.3 % (0.3 % w/o counters), 0.00 / min |
 
 | Status on you (floors 1-8) | Mike: on % of combat time, landings / min | Jonathan: on % of combat time, landings / min | Hank: on % of combat time, landings / min | Vera: on % of combat time, landings / min |
 |---|---|---|---|---|
-| monday | 0.2 % (0.3 % w/o counters), 0.04 / min | 0.2 % (0.2 % w/o counters), 0.03 / min | 0.3 % (0.5 % w/o counters), 0.09 / min | 0.1 % (0.1 % w/o counters), 0.01 / min |
-| weekend | 3.0 % (3.2 % w/o counters), 0.41 / min | 1.0 % (0.6 % w/o counters), 0.18 / min | 2.5 % (3.6 % w/o counters), 0.37 / min | 2.0 % (2.0 % w/o counters), 0.32 / min |
-| toxic | 0.0 % (0.0 % w/o counters), 0.01 / min | 0.2 % (0.2 % w/o counters), 0.03 / min | 0.2 % (0.3 % w/o counters), 0.07 / min | 0.0 % (0.0 % w/o counters), 0.00 / min |
-| deadline | 0.4 % (0.7 % w/o counters), 0.03 / min | 0.3 % (0.4 % w/o counters), 0.01 / min | 0.0 % (0.0 % w/o counters), 0.01 / min | 0.4 % (0.8 % w/o counters), 0.01 / min |
+| monday | 0.2 % (0.2 % w/o counters), 0.04 / min | 0.2 % (0.1 % w/o counters), 0.03 / min | 0.3 % (0.4 % w/o counters), 0.09 / min | 0.1 % (0.1 % w/o counters), 0.01 / min |
+| weekend | 3.0 % (3.0 % w/o counters), 0.41 / min | 1.0 % (1.0 % w/o counters), 0.18 / min | 2.5 % (2.5 % w/o counters), 0.37 / min | 2.0 % (2.0 % w/o counters), 0.32 / min |
+| toxic | 0.0 % (0.0 % w/o counters), 0.01 / min | 0.2 % (0.2 % w/o counters), 0.03 / min | 0.2 % (0.2 % w/o counters), 0.07 / min | 0.0 % (0.0 % w/o counters), 0.00 / min |
+| deadline | 0.4 % (0.4 % w/o counters), 0.03 / min | 0.3 % (0.3 % w/o counters), 0.01 / min | 0.0 % (0.0 % w/o counters), 0.01 / min | 0.4 % (0.4 % w/o counters), 0.00 / min |
 
-"w/o counters": combat time without the Coffee Pot, Pyjama Top or Dust Mask in hand.
+"w/o counters": per status, the combat time in which nothing carried makes you immune to it or
+shortens it on you (`status_mods` immune / self_time: the Pyjama Top, the Dust Mask, the Four-Day
+Week); the Coffee Pot is an active item and the bot never uses one.
 
 Read:
 
@@ -267,13 +282,13 @@ player in god mode so every run goes the whole way). Toxic's share is the damage
 
 | Run | runs | damage dealt | of which Toxic ticks | share | alive after 4 / 8 |
 |---|---|---|---|---|---|
-| toxic_c0 | 24 | 1260344 | 98761 | 7.8 % | 100 % / 100 % |
-| toxic_c1 | 24 | 279958 | 17978 | 6.4 % | 58 % / 25 % |
+| toxic_c0 | 24 | 745811 | 98757 | 13.2 % | 100 % / 92 % |
+| toxic_c1 | 24 | 216021 | 17977 | 8.3 % | 58 % / 25 % |
 
-Read: 6-8 %, far under the limit. Mike's Toxic build is weaker than his normal one (58 % alive
+Read: 8-13 %, far under the limit. Mike's Toxic build is weaker than his normal one (58 % alive
 after floor 4 against 75 %): the two Toxic shot weapons are 0.95-1.10x the median and the Office
-Plant's toxic swing replaces his Wired Headset (a run keeps the best swing of what it carries, so a
-second swing's status is lost).
+Plant only adds to his swing (carried swings merge number by number, the best wins, and every
+swing's status is kept), but the Lunchbox slows fire and swing alike to 0.75x.
 
 ## 7. Every weapon on its own (66 weapons, 12 seeds per character, floors 1-4)
 
@@ -429,10 +444,11 @@ baseline above; "measured" means these runs, 24 seeds per character unless said.
    are inside the plan's band and rule 7 says overpowered is a feature. **Default: leave them.**
 
 7. **Toxic: `core/data/statuses.json` toxic `dps` 0.12 → 0.18** (per stack, x your damage).
-   Measured (Mike's full Toxic build, floors 1-8): Toxic's share 6.4 → 8.0 % of all damage, alive
-   after floor 4 58 → 62 %, after 8 25 → 29 % (both within the noise). The 35 % limit is far
-   away; this makes the Toxic items pull a little more weight. **Default: take it** (0.18); 0.25
-   would be the next step (expected about 10 %, not measured).
+   Measured (the full Toxic build, floors 1-8): Toxic's share 8.3 → 10.0 % of all damage for Mike,
+   13.2 → 14.5 % for the bare player in god mode; Mike alive after floor 4 58 → 62 %, after 8
+   25 → 29 % (both within the noise). The 35 % limit is far away; this makes the Toxic items pull
+   a little more weight. **Default: take it** (0.18); 0.25 would be the next step (expected about
+   12-17 %, not measured).
 
 8. **Deadline Panic and the two statuses that never land:** Deadline is almost never on (0.2-0.4
    % of colleague time). The Deadline Headband (`b_deadline_hoofdband`, trigger
@@ -457,8 +473,14 @@ baseline above; "measured" means these runs, 24 seeds per character unless said.
   the chosen set is the check before it ships.
 - Monday on you, Toxic on you and the Weekend on you are bot numbers: the bot sidesteps every shot
   within 30 units. A human playtest says more about Monday than this table.
-- The full Toxic build in god mode was rerun with `dps` 0.18 too; that run did not finish in this
-  pass (the Mike build above is the measured one).
+- Three runs hit the probe's 90-minute cap without dying: Jonathan on seed `U64AY3X4` (index 36)
+  stuck on floor 12 after 86 rooms, and two god-mode Toxic runs of the bare player (seeds 4 and 20)
+  on floors 7-8. They count as alive up to the floor they cleared, not as finished. The Toxic ones
+  carry the Forgotten Lunchbox, a lob: most likely the point-blank lob stall of §7; Jonathan's was
+  not looked into.
+- The Toxic share is an estimate at the tick boundary: a colleague freed earlier in the same tick
+  by a swing still credits Toxic with its tick (capped at what it lost), and the first tick of a
+  fresh Toxic stack is missed. The sim does not record damage by source.
 - Not measured: the per-floor split of a weapon's clear time (the probe sums floors 1-4), the
   Pin/Super Senior runs separately (they are inside the curve), and the shop (the bot never buys).
 - The damage of statuses other than Toxic (burn, shock, corrupt) is not split out of "all damage".

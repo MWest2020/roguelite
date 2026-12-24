@@ -96,6 +96,10 @@ func _init() -> void:
 	var median: float = times[times.size() / 2] if not times.is_empty() else 1.0
 	if not jsonl.is_empty():
 		var out := FileAccess.open(jsonl, FileAccess.WRITE)
+		if out == null:
+			push_error("weapon_probe: cannot write %s" % jsonl)
+			quit(1)
+			return
 		for r in rows:
 			out.store_line(JSON.stringify({"weapon": r[0], "melee": r[4], "character": character, "first": first, "seeds": seeds,
 				"floors": floors, "rooms": r[2], "clear_ticks": r[5], "frees": r[6], "ticks": r[7], "new": r[0] in NEW_V16}))

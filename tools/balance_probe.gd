@@ -10,7 +10,11 @@ extends SceneTree
 ##   share of colleague-time in combat it is on;
 ##   on the player: how often it lands and the share of combat time it is on (per floor);
 ##   damage: the hit points the colleagues lose (all sources) and the part Toxic's ticks deal
-##   (dps x stacks x damage x the colleague's damage-taken factor, capped at its hit points).
+##   (dps x stacks x damage x the colleague's damage-taken factor, capped at what the colleague
+##   lost that tick; a boundary estimate: the sim does not record damage by source).
+## Per run also: shots_leaked (melee build: player projectiles spawned anyway; a swing's own wave
+## or shockwave counts too, so only a kit without those should read ~0) and
+## timed_out (the 90-minute cap hit without a death or the last floor).
 ## Builds (--build):
 ##   kit     the character's start items, every pedestal taken (the survival probe's bot);
 ##   melee   only the kit's swing items, pedestals with a shot weapon left, the melee bot (it closes
@@ -116,18 +120,14 @@ func _run(s: CoreSim, defs: Array, floors: int, build: String, human: bool, mele
 	var en_apply := PackedInt32Array()
 	en_apply.resize(n_st)
 	var en_ticks := 0
-	var prev_id := PackedInt32Array()
-	prev_id.resize(EnemyPool.MAX)
-	var prev_mask := PackedInt64Array()
-	prev_mask.resize(EnemyPool.MAX)
+	# Keyed by enemy id, not slot: the sim compacts its enemy pool inside step(), so a slot can
+	# hold another colleague after the tick (agy's review of #120).
+	var prev_mask := {}
 	var p_prev := PackedByteArray()
 	p_prev.resize(n_st)
 	var dmg_all := 0.0
 	var dmg_toxic := 0.0
-	var hp0 := PackedFloat32Array()
-	hp0.resize(EnemyPool.MAX)
-	var id0 := PackedInt32Array()
-	id0.resize(EnemyPool.MAX)
+	var shots_leaked := 0
 	var f := 0
 	var room_start := s.tick
 	var room_hits0 := 0
@@ -140,47 +140,54 @@ func _run(s: CoreSim, defs: Array, floors: int, build: String, human: bool, mele
 	var died_room := ""
 	var cause := ""
 	var rooms_cleared := 0
-	var counters := ["b_koffiepot", "b_pyjamashirt", "b_stofmasker"]
 	for t in 60 * 60 * 90:
-		bot.decide(s)
-		_seek_pickups(s, bot)
 		# One build only: the pedestals of the other kind are taken away before the bot walks to them.
 		if build != "kit":
 			s.pickups = s.pickups.filter(func(p): return p.kind != "pedestal" or p.item == null or _allowed(p.item, build))
+		bot.decide(s)
+		_seek_pickups(s, bot)
 		if build == "melee" and bot.aim >= 0 and not s.doors_open:
-			# Never shoot: fire only when a swing is in reach (the sim swings then, else it would shoot).
+			# Never shoot: fire only when a swing is in reach (the sim swings then, else it would
+			# shoot). Checked before the tick's move; a shot that still slips out is counted.
 			var keep := s.aim
 			s.aim = bot.aim
 			if s.cur_swing().is_empty() or not s._swing_in_reach():
 				bot.aim = -1
 			s.aim = keep
 		var combat := not s.doors_open
-		var toxic_est := 0.0
+		# Hit points and Toxic's tick per colleague before the tick, by enemy id.
+		var hp0 := {}
+		var tox0 := {}
 		if combat:
-			for e in s.enemies.count:
-				id0[e] = s.enemies.id[e] if s.enemies.alive[e] != 0 else -1
-				hp0[e] = s.enemies.hp[e]
-				if toxic >= 0 and s.enemies.alive[e] != 0 and s.enemies.smask[e] & (1 << toxic) != 0:
-					var slot := toxic * EnemyPool.MAX + e
-					if s.enemies.status[slot] > 0.0:
-						var dd: float = s.statuses.dps[toxic] * maxi(s.enemies.stacks[slot], 1) * s._damage * CoreSim.DT \
-							* s.enemies.taken_mult[e] * Tuning.player_damage_mult
-						toxic_est += minf(dd, maxf(s.enemies.hp[e], 0.0))
-		var n_before := s.enemies.count
-		s.step(bot.move, bot.aim, bot.use, false, bot.power)
-		if combat:
-			for e in mini(n_before, s.enemies.count):
-				if id0[e] < 0:
-					continue
-				if s.enemies.alive[e] == 0 or s.enemies.id[e] != id0[e]:
-					dmg_all += maxf(hp0[e], 0.0)
-				else:
-					dmg_all += maxf(hp0[e] - maxf(s.enemies.hp[e], 0.0), 0.0)
-			dmg_toxic += toxic_est
-			# Statuses on colleagues: time on, and landings (off -> on on the same colleague).
 			for e in s.enemies.count:
 				if s.enemies.alive[e] == 0:
-					prev_id[e] = -1
+					continue
+				var eid: int = s.enemies.id[e]
+				hp0[eid] = maxf(s.enemies.hp[e], 0.0)
+				if toxic >= 0 and s.enemies.smask[e] & (1 << toxic) != 0:
+					var slot := toxic * EnemyPool.MAX + e
+					if s.enemies.status[slot] > 0.0:
+						tox0[eid] = s.statuses.dps[toxic] * maxi(s.enemies.stacks[slot], 1) * s._damage * CoreSim.DT \
+							* s.enemies.taken_mult[e] * Tuning.player_damage_mult
+		var shots0: int = s.proj.spawned_total
+		s.step(bot.move, bot.aim, bot.use, false, bot.power)
+		if build == "melee":
+			shots_leaked += s.proj.spawned_total - shots0
+		if combat:
+			var hp1 := {}
+			for e in s.enemies.count:
+				if s.enemies.alive[e] != 0:
+					hp1[s.enemies.id[e]] = maxf(s.enemies.hp[e], 0.0)
+			for eid in hp0:
+				var lost := maxf(float(hp0[eid]) - float(hp1.get(eid, 0.0)), 0.0)
+				dmg_all += lost
+				# Toxic's share: its tick, never more than the colleague lost this tick.
+				if tox0.has(eid):
+					dmg_toxic += minf(float(tox0[eid]), lost)
+			# Statuses on colleagues: time on, and landings (off -> on on the same colleague).
+			var next_mask := {}
+			for e in s.enemies.count:
+				if s.enemies.alive[e] == 0:
 					continue
 				en_ticks += 1
 				var mask: int = s.enemies.smask[e]
@@ -192,28 +199,37 @@ func _run(s: CoreSim, defs: Array, floors: int, build: String, human: bool, mele
 						en_on[kk] += 1
 					mask &= ~(1 << kk)
 					kk += 1
-				var before: int = prev_mask[e] if prev_id[e] == s.enemies.id[e] else 0
-				var fresh := on & ~before
+				var eid: int = s.enemies.id[e]
+				var fresh: int = on & ~int(prev_mask.get(eid, 0))
 				kk = 0
 				while fresh != 0:
 					if fresh & 1:
 						en_apply[kk] += 1
 					fresh >>= 1
 					kk += 1
-				prev_id[e] = s.enemies.id[e]
-				prev_mask[e] = on
-			# Statuses on the player.
+				next_mask[eid] = on
+			prev_mask = next_mask
+			# Statuses on the player; "without counters": ticks where nothing you carry makes you
+			# immune to that status or shortens it on you (status_mods immune / self_time).
 			var pf: Dictionary = per[f]
 			pf["combat_ticks"] += 1
+			var immune: Dictionary = s.status_mods.get("immune", {})
+			var self_time: Dictionary = s.status_mods.get("self_time", {})
 			for kk in n_st:
 				var pon := s.p_status[kk] > 0.0
+				var countered: bool = immune.has(kk) or float(self_time.get(kk, 1.0)) < 1.0
 				if pon:
 					pf["p_on"][kk] += 1
 					if p_prev[kk] == 0:
 						pf["p_apply"][kk] += 1
-				p_prev[kk] = 1 if pon else 0
-			if s.held.any(func(it): return it.id in counters):
-				pf["counter_ticks"] += 1
+				if not countered:
+					pf["p_ct_nc"][kk] += 1
+					if pon:
+						pf["p_on_nc"][kk] += 1
+		else:
+			prev_mask = {}
+		for kk in n_st:
+			p_prev[kk] = 1 if s.p_status[kk] > 0.0 else 0
 		if s.hits_taken > hits_prev:
 			hits_prev = s.hits_taken
 			last_cause = _cause(s, defs)
@@ -258,7 +274,8 @@ func _run(s: CoreSim, defs: Array, floors: int, build: String, human: bool, mele
 	return {"floors": floors, "died_floor": died_floor, "died_room": died_room, "cause": cause,
 		"floors_cleared": f, "rooms_cleared": rooms_cleared, "minutes": s.tick / 3600.0, "per": per,
 		"statuses": ids, "en_on": Array(en_on), "en_apply": Array(en_apply), "en_ticks": en_ticks,
-		"dmg_all": dmg_all, "dmg_toxic": dmg_toxic, "held": held_ids}
+		"dmg_all": dmg_all, "dmg_toxic": dmg_toxic, "held": held_ids, "shots_leaked": shots_leaked,
+		"timed_out": died_floor == 0 and f < floors}
 
 
 func _floor_rec(n_st: int) -> Dictionary:
@@ -268,7 +285,10 @@ func _floor_rec(n_st: int) -> Dictionary:
 	var p_apply: Array = []
 	p_apply.resize(n_st)
 	p_apply.fill(0)
-	var d := {"died": 0, "cleared": 0, "max_hp": 0.0, "combat_ticks": 0, "counter_ticks": 0, "p_on": p_on, "p_apply": p_apply}
+	var p_on_nc: Array = p_on.duplicate()
+	var p_ct_nc: Array = p_on.duplicate()
+	var d := {"died": 0, "cleared": 0, "max_hp": 0.0, "combat_ticks": 0, "p_on": p_on, "p_apply": p_apply,
+		"p_on_nc": p_on_nc, "p_ct_nc": p_ct_nc}
 	for kind in ["normal", "champ", "boss"]:
 		d[kind + "_n"] = 0
 		d[kind + "_hits"] = 0
