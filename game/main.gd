@@ -54,10 +54,19 @@ const FREED_WALK := 70.0
 ## A boss's glitch runs at this share of the colleagues' speed (it takes longer to let go).
 const BOSS_GLITCH_RATE := 0.4
 ## v0.17 hit-stop frames: a hit on the player, a boss or champion freed.
+## v0.17 round 4: the player's shots at this opacity (style guide B section 4: 75 % on the old light
+## floor; on the dark floor they read dim).
+const SHOT_ALPHA := 0.95
 const HITSTOP_HURT := 4
 const HITSTOP_BIG := 6
-const HITSTOP_FREE := 2
+const HITSTOP_FREE := 3
+const HITSTOP_LAST := 5
 var _hitstop := 0
+var _shake_n := 0
+var _recoil := 0
+## v0.17 the tick each colleague's aim lock was last heard (by enemy id).
+var _lock_tick := {}
+var _recoil_dir := Vector2.ZERO
 var _small_stop_tick := -100
 const FREED_SECONDS := 0.45
 const FREED_BOSS := 0.9
@@ -1347,7 +1356,8 @@ func _apply_look() -> void:
 	if key == _skin_key:
 		return
 	_skin_key = key
-	_shots.setup(_atlas(rel, _skin_orient != "fixed", beam_len, tint), ProjectileManager.MAX_ACTIVE, 0.75)
+	# v0.17 round 4 (on the dark floor the 75 % shot read dim): SHOT_ALPHA.
+	_shots.setup(_atlas(rel, _skin_orient != "fixed", beam_len, tint), ProjectileManager.MAX_ACTIVE, SHOT_ALPHA)
 	_trail_on = not b.trail.is_empty() and pack.meta.get("trails", {}).has(b.trail)
 	if _trail_on:
 		_trails.setup(_atlas(pack.meta["trails"][b.trail], true), ProjectileManager.MAX_ACTIVE, 0.75)
@@ -1650,7 +1660,13 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 		var u := 1.0 - float(since) / HIT_TICKS
 		var amp := 0.5 if en.rank[k] >= 1 else 1.0
 		var away := (en.pos[k] - sim.player_pos).normalized()
-		off += (away * 3.0 * u * amp).round()
+		off += (away * 2.0 * u * amp).round()
+		# v0.17 round 4: the body gives: squashed wide and low for two ticks, then a tick stretched
+		# tall, then back (scaled about the feet; a boss gives half as much).
+		var sq := [Vector2(1.16, 0.86), Vector2(1.12, 0.9), Vector2(0.94, 1.06), Vector2(0.97, 1.03)]
+		if since < sq.size():
+			var v: Vector2 = sq[since]
+			s.scale = Vector2.ONE + (v - Vector2.ONE) * (0.45 if en.rank[k] >= 2 or pack.enemy_defs()[t].get("boss", false) else 1.0)
 	s.position = base + off
 	# The flash: two ticks, at most once every FLASH_GAP ticks (under fire it never stays white).
 	var flash := false
@@ -1667,6 +1683,10 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 	_draw_aim(k, t, s, str(got[0]), int(got[1]), dir, want_left)
 	if glint and _aim_sprites[k].visible:
 		_aim_sprites[k].modulate = HIT_FLASH
+		# v0.17 round 4: the lock is heard too, a dull click from that side (once per wind-up).
+		if _sfx != null and absi(sim.tick - int(_lock_tick.get(id, -1000))) > 30:
+			_lock_tick[id] = sim.tick
+			_sfx.lock_at(en.pos[k])
 	_shadow(k, cell, off)
 	var g := _glow_sprites[k]
 	var gt: Texture2D = _anim_glows[t] if t < _anim_glows.size() else null
@@ -1956,6 +1976,10 @@ func _floor_events() -> void:
 		_free_anim(ev[0], int(ev[1]), int(ev[2]))
 		if int(ev[2]) >= 1:
 			_hitstop = maxi(_hitstop, HITSTOP_BIG)
+		elif sim.enemies.alive_count() == 0:
+			# v0.17 round 4: the last one of a room always lands with a beat and a small shake.
+			_hitstop = maxi(_hitstop, HITSTOP_LAST)
+			_fx.shake = maxf(_fx.shake, 0.12)
 		elif sim.tick - _small_stop_tick >= 10:
 			# Every free gets a beat (at most one in ten ticks, so a sweep does not stutter).
 			_small_stop_tick = sim.tick
@@ -2927,6 +2951,7 @@ func _render(stepped := true) -> void:
 		if _face.size() > 512:
 			_face.clear()
 			_flash_tick.clear()
+			_lock_tick.clear()
 		if s.texture != want:
 			s.texture = want
 			s.hframes = _enemy_frames[t]
@@ -3047,6 +3072,14 @@ func _render(stepped := true) -> void:
 	if stepped:
 		_freed_step(CoreSim.DT)
 	_player.position = GameView.to_screen(sim.player_pos) + Vector2(0, PLAYER_FEET)
+	# v0.17 round 4: a shot kicks the player back a pixel for two ticks.
+	if stepped and sim.ev_fired > 0 and sim.aim >= 0:
+		_recoil = 2
+		_recoil_dir = -CoreSim.DIRS8[sim.aim]
+	elif stepped:
+		_recoil = maxi(_recoil - 1, 0)
+	if _recoil > 0:
+		_player.position += _recoil_dir.round()
 	var moved := sim.player_pos - _player_last
 	_player_last = sim.player_pos
 	if stepped:
@@ -3101,9 +3134,16 @@ func _render(stepped := true) -> void:
 				_hud.free_bubble(GameView.to_screen(c) + Vector2(0, -20), tr("SUS_BUBBLE_%d" % sim.rng.visual.randi_range(0, n - 1)))
 	# A computer burst shakes the room a little (never the HUD band, which stays put).
 	var sh := Vector2.ZERO
-	if _fx.shake > 0.0:
-		var amp := ceilf(_fx.shake * 12.0)
-		sh = Vector2(float((sim.tick * 7) % 3 - 1), float((sim.tick * 5) % 3 - 1)) * amp
+	_shake_n += 1
+	if _hitstop > 0:
+		# v0.17 round 4: during a hit-stop the world holds but the room trembles a pixel (from the
+		# frame count: the tick stands still, so a shake from it froze the room off centre).
+		sh = Vector2(float(_shake_n % 2) * 2.0 - 1.0, 0.0)
+	elif _fx.shake > 0.0:
+		# Eased out: the amplitude falls with the square of what is left.
+		var q := minf(_fx.shake / 0.3, 1.0)
+		var amp := ceilf(q * q * 4.0)
+		sh = Vector2(float((_shake_n * 7) % 3 - 1), float((_shake_n * 5) % 3 - 1)) * amp
 	position = sh
 	_hud.position = -sh
 	_touch.position = -sh

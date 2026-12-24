@@ -2466,6 +2466,21 @@ func _knock(e: int, dir: Vector2, dist: float, depth: int) -> void:
 			_knock(o, (away + dir).normalized(), d * 0.6, depth + 1)
 
 
+## v0.17 a shot that lands pushes the colleague a little along its flight (Tuning.shot_knock units
+## for a shot of the player's own damage, scaled 0.6-1.8 by the shot's damage; a champion a third,
+## a boss and a colleague in its dash not at all, so a charge stays a charge). No stun. The grid is
+## not rebuilt for it (a few units, far under a cell; a rebuild per landed shot cost the fuzzer's
+## frame time): the next tick builds it anew.
+func _shot_knock(e: int, vel: Vector2, dmg: float) -> void:
+	if Tuning.shot_knock <= 0.0 or vel.length_squared() < 0.0001 or enemies.alive[e] == 0:
+		return
+	if enemy_defs[enemies.type[e]].get("boss", false) or enemies.mv_state[e] == EnemyPool.MV_DASH:
+		return
+	var f := clampf(dmg / maxf(_damage, 0.01), 0.6, 1.8)
+	var d := Tuning.shot_knock * f * (0.34 if enemies.rank[e] > 0 else 1.0)
+	enemies.pos[e] = room.resolve_circle(enemies.pos[e] + vel.normalized() * d, enemies.radius[e], false)
+
+
 ## The fire alarm: the sprinklers wet every enemy in the room (wet + shock, anyone?), they panic
 ## (faster, ALARM_PANIC) and the floor turns slippery (ALARM_SLIDE) for ALARM_SECONDS.
 func _fire_alarm() -> void:
@@ -5479,8 +5494,12 @@ func _collide(i: int, p0: Vector2) -> void:
 		proj.add_hit(i, eid)
 		_hit.reset(HitCtx.ENEMY, e, eid, Vector2.ZERO)
 		if ev_hits.size() < HIT_EVENTS:
-			ev_hits.append([enemies.type[e], enemies.pos[e]])
+			# v0.17 [type, position, the shot's direction] (the hit sprite faces back along it).
+			var hv: Vector2 = proj.vel[i]
+			ev_hits.append([enemies.type[e], enemies.pos[e], hv.normalized() if hv.length_squared() > 0.0001 else proj.dir0[i]])
 		_hit.killed = damage_enemy(e, proj.damage[i], proj.depth[i])
+		if not _hit.killed:
+			_shot_knock(e, proj.vel[i], proj.damage[i])
 		proj.merge_exclude = i
 		if _hit_modules_this_tick < HIT_MODULE_CAP:
 			_hit_modules_this_tick += 1

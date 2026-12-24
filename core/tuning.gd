@@ -51,6 +51,8 @@ static var ai_fall_back := false
 static var move_patterns := true
 ## v0.17 at most this many colleagues' tells start within TELL_WINDOW s in a room (bosses aside).
 static var tell_cap := 2
+## v0.17 how far a landed shot pushes a colleague (units; CoreSim._shot_knock). 0 = none.
+static var shot_knock := 5.0
 
 
 static func reset() -> void:
@@ -80,6 +82,7 @@ static func reset() -> void:
 	ai_fall_back = false
 	move_patterns = true
 	tell_cap = 2
+	shot_knock = 5.0
 
 
 ## The factor of floor `index` (0-based, as CoreSim.floor_index) in `table`, 1.0 when not listed.
