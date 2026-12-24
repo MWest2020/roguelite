@@ -43,6 +43,13 @@ void fragment() {
 			COLOR = vec4(mix(tex.rgb, vec3(1.0, 0.97, 0.9), 0.8), tex.a * v_mod.a);
 		}
 	}
+	// v0.17 round 4: the tell's pulse, at the aim lock and just before it goes, for every move kind:
+	// a blue channel of 2 or more (main.gd contour_pulse) turns the threat contour white for those
+	// ticks; the rest is drawn with the band tint (blue minus 2).
+	if (v_mod.b > 1.9 && v_mod.r < 2.9 && tex.a >= 0.01) {
+		vec4 tint = vec4(v_mod.rg, v_mod.b - 2.0, v_mod.a);
+		COLOR = is_contour(tex) ? vec4(1.0, 1.0, 1.0, tex.a * v_mod.a) : tex * tint;
+	}
 	if (rim_alpha > 0.0 && tex.a < 0.01) {
 		vec2 px = TEXTURE_PIXEL_SIZE;
 		float n = solid(texture(TEXTURE, UV + vec2(px.x, 0.0)));

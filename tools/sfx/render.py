@@ -829,8 +829,9 @@ def death_for(eid, rng):
 def cue_body_sfx(rng):
     """A body coming: a heavy shoe dug into the carpet (a low scuff dragged down) and a stamp."""
     d = 0.3
-    scuff = svf(noise(rng, 0.2), glide(420, 150, 0.2, 0.8), 1.1) * np.clip(tt(0.2) / 0.05, 0, 1) * np.linspace(1, 0.5, n_of(0.2))
-    return seq([(0.0, scuff, 1.2), (0.03, rumble(rng, 0.2, 140), 0.6), (0.19, thud(rng, 80, 0.11, 0.03, 0.8), 1.3)], d)
+    scuff = svf(noise(rng, 0.2), glide(300, 110, 0.2, 0.8), 1.4) * np.clip(tt(0.2) / 0.05, 0, 1) * np.linspace(1, 0.5, n_of(0.2))
+    scuff = onepole_lp(scuff, 700)
+    return seq([(0.0, scuff, 1.4), (0.03, rumble(rng, 0.2, 140), 0.8), (0.19, thud(rng, 75, 0.11, 0.03, 0.6), 1.4)], d)
 
 
 def cue_shot_sfx(rng):
@@ -843,7 +844,7 @@ def cue_shot_sfx(rng):
 def cue_soft_sfx(rng):
     """Harmless: a soft cloth rustle, like a sleeve lifted (no thud, no tick)."""
     d = 0.3
-    return rustle(rng, d, 900, 0.25) * np.sin(np.pi * np.clip(tt(d) / d, 0, 1)) * 0.9
+    return svf(rustle(rng, d, 1100, 0.25), 1100, 0.9) * np.sin(np.pi * np.clip(tt(d) / d, 0, 1)) * 0.9
 
 
 def lock_sfx(rng):

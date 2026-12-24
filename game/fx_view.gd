@@ -16,6 +16,8 @@ var status_icons: Array = []
 var _parts: Array = []
 ## v0.17 the hit sprite: [where (world), the shot's direction, age s, variant]; IMPACT_LIFE long.
 var _impacts: Array = []
+## v0.17 round 4: each colleague's movement sub-state last tick (by id), for launch and landing puffs.
+var _mp_prev := {}
 const IMPACT_LIFE := 0.1
 ## v0.17 the player's muzzle puff: [where (world), aim, age s].
 var _muzzles: Array = []
@@ -116,6 +118,29 @@ func ingest() -> void:
 	if sim.ev_fired > 0 and _muzzles.size() < 6:
 		var ad := CoreSim.DIRS8[sim.aim] if sim.aim >= 0 else Vector2.RIGHT
 		_muzzles.append([sim.player_pos + Vector2(0, -6) + ad * 14.0, ad, 0.0])
+	# v0.17 round 4: the movement personalities shown: a dart's or a charge's launch kicks a puff
+	# of carpet dust behind it, the Printer's hop lands in a small ring of dust.
+	var men := sim.enemies
+	for e in men.count:
+		if men.alive[e] == 0:
+			continue
+		var id: int = men.id[e]
+		var was: int = _mp_prev.get(id, -1)
+		var now: int = men.mp_s[e]
+		_mp_prev[id] = now
+		var pat: int = men.move_pat[e]
+		var feet: Vector2 = men.pos[e] + Vector2(0, 2)
+		if was == 2 and now == 1 and (pat == EnemyPool.MP_DART or pat == EnemyPool.MP_PATROL):
+			var back := (men.pos[e] - sim.player_pos).normalized()
+			for k in 5:
+				var a := back.angle() + rng.randf_range(-0.7, 0.7)
+				_parts.append([feet, Vector2(cos(a), sin(a) * 0.6) * rng.randf_range(50.0, 95.0), rng.randf_range(0.18, 0.28), pal["paper"] if k % 2 == 0 else pal["wall"], 2])
+		elif was == 1 and now == 0 and pat == EnemyPool.MP_ANCHOR:
+			for k in 8:
+				var a := TAU * float(k) / 8.0
+				_parts.append([feet, Vector2(cos(a), sin(a) * 0.45) * 70.0, 0.22, pal["paper"] if k % 2 == 0 else pal["wall"], 2])
+	if _mp_prev.size() > 512:
+		_mp_prev.clear()
 	if not sim.ev_defeated.is_empty():
 		# Every free gets a beat: a micro shake.
 		shake = maxf(shake, 0.05)
@@ -691,18 +716,34 @@ func _body_tells() -> void:
 			draw_rect(Rect2(at - Vector2(2, 0), Vector2(5, 1)), glint)
 			draw_rect(Rect2(at - Vector2(0, 2), Vector2(1, 5)), glint)
 		# v0.17 a body hit (dash, slam) about to go: the feet scuff the carpet behind the line it
-		# will take (a shape cue next to the contour's colour).
+		# will take (a shape cue next to the contour's colour). Round 4: a dash kicks bright puffs
+		# straight back along its line (an up or down dash too), more and further as it nears the
+		# release; a slam presses a ring of dust out round both feet: line against circle.
 		if en.mv_state[e] == EnemyPool.MV_WINDUP and anim_types.has(int(en.type[e])) and EnemyPhase.move_kind(sim, e) in ["dash", "slam"]:
 			var f := EnemyPhase.fill(sim, e)
-			if f > 0.38:
-				var back: Vector2 = -en.mv_dir[e] if en.mv_dir[e].length_squared() > 0.01 else Vector2.LEFT
+			if f > EnemyAnim.WINDUP_F1:
 				var feet := c0 + Vector2(0, 16)
-				var dust: Color = pal["wall"]
-				dust.a = 0.7
-				for k in 3:
-					var ph := float((sim.tick / 4 + k * 2) % 6) / 6.0
-					var at := feet + (back * (6.0 + 8.0 * ph) + back.orthogonal() * float(k - 1) * 3.0).round() + Vector2(0, -roundf(2.0 * ph))
-					draw_rect(Rect2(at, Vector2(2, 2)), dust)
+				var dust: Color = pal["paper"]
+				var shade: Color = pal["wall"]
+				var grow := clampf((f - EnemyAnim.WINDUP_F1) / (1.0 - EnemyAnim.WINDUP_F1), 0.0, 1.0)
+				if EnemyPhase.move_kind(sim, e) == "dash":
+					var back: Vector2 = -en.mv_dir[e] if en.mv_dir[e].length_squared() > 0.01 else Vector2.LEFT
+					for k in 4:
+						var ph := float((sim.tick / 3 + k * 3) % 8) / 8.0
+						var at := feet + (back * (5.0 + (8.0 + 8.0 * grow) * ph) + back.orthogonal() * float(k % 3 - 1) * 3.0).round()
+						dust.a = 0.85 * (1.0 - ph)
+						shade.a = dust.a
+						draw_rect(Rect2(at + Vector2(0, 1), Vector2(3, 2)), shade)
+						draw_rect(Rect2(at, Vector2(3, 2)), dust)
+				else:
+					var r := 6.0 + 7.0 * grow
+					for k in 8:
+						var a := TAU * float(k) / 8.0 + float(sim.tick / 6) * 0.2
+						var at := feet + Vector2(cos(a) * r, sin(a) * r * 0.45).round()
+						dust.a = 0.45 + 0.4 * grow
+						shade.a = dust.a
+						draw_rect(Rect2(at + Vector2(0, 1), Vector2(2, 2)), shade)
+						draw_rect(Rect2(at, Vector2(2, 2)), dust)
 		if en.held[e] > 0.0:
 			var tc: Color = pal.get("glitch-cyan", Color(0.3, 0.9, 0.9))
 			var mid := c0 + Vector2(0, -4)

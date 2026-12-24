@@ -5072,7 +5072,9 @@ func _separate_enemies() -> void:
 				# v0.17 personal space: the drawn colleagues are wider than their bodies, so two
 				# within SPACE x their bodies drift apart gently (a crowd stays readable, no blob).
 				var room_d := min_d * SPACE
-				if Tuning.move_patterns and dist_sq < room_d * room_d and enemies.mv_state[a] == EnemyPool.MV_NONE and enemies.mv_state[b] == EnemyPool.MV_NONE:
+				# Round 4: also while one of them winds up (its held pose needs the room most); never
+				# during a dash.
+				if Tuning.move_patterns and dist_sq < room_d * room_d and enemies.mv_state[a] != EnemyPool.MV_DASH and enemies.mv_state[b] != EnemyPool.MV_DASH:
 					var dd := sqrt(dist_sq)
 					var nn := d / dd
 					var soft := nn * (room_d - dd) * SPACE_PUSH
@@ -5175,6 +5177,10 @@ const VOLLEY_MAX := 12
 var _volleys: Array = []
 
 
+## Round 4: units a boss's ring of shots starts beyond his body.
+const RING_CLEAR := 12.0
+
+
 func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0, may_jam := true) -> void:
 	# v0.16 Paper Jam: the attack may fail (the tell played; a paper puff instead of the shot).
 	if volley == 0 and may_jam and _jammed(e):
@@ -5241,10 +5247,12 @@ func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0, may_
 				continue
 			eshots.add(spots[k], dirs[k] * speed, shape, dmg, enemies.type[e], st_i, st_t)
 	else:
+		# Round 4: a boss's ring starts clear of his body (it was a wreath across the belly).
+		var r0: float = enemies.radius[e] + (RING_CLEAR if spread >= deg_to_rad(300.0) and enemy_defs[enemies.type[e]].get("boss", false) else 0.0)
 		for k in n:
 			var a := base if n == 1 else base + (k / float(n - 1) - 0.5) * spread
 			var d := Vector2.RIGHT.rotated(a)
-			eshots.add(enemies.pos[e] + d * enemies.radius[e], d * speed, shape, dmg, enemies.type[e], st_i, st_t)
+			eshots.add(enemies.pos[e] + d * r0, d * speed, shape, dmg, enemies.type[e], st_i, st_t)
 	var more := clampi(int(shot.get("volleys", 1)), 1, VOLLEY_MAX)
 	if volley == 0 and more > 1:
 		_volleys.append([enemies.id[e], shot, float(shot.get("volley_gap", 0.3)), 1, more, to_player])

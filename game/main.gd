@@ -62,8 +62,12 @@ const HITSTOP_HURT := 4
 const HITSTOP_BIG := 6
 const HITSTOP_FREE := 3
 const HITSTOP_LAST := 5
+## Round 4: a hit in a colleague's opening (its recovery) holds the world this many ticks.
+const HITSTOP_PUNISH := 2
+const PUNISH_GAP := 20
 var _hitstop := 0
 var _shake_n := 0
+var _punish_tick := -1000
 var _recoil := 0
 ## v0.17 the tick each colleague's aim lock was last heard (by enemy id).
 var _lock_tick := {}
@@ -153,7 +157,7 @@ const FACE_HOLD := 12
 ## The drawn sheets' eye glow, on top of the theme's strength (their eyes are small).
 const ANIM_GLOW := 0.6
 ## v0.17 round 2: pixels a tell coils back along its line; the least ticks between two hit flashes.
-const COIL_PX := 5.0
+const COIL_PX := 7.0
 const FLASH_GAP := 6
 var _flash_tick := {}
 var _shadow_tex: Dictionary = {}
@@ -1655,7 +1659,7 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 	elif en.move_pat[k] == EnemyPool.MP_ANCHOR and en.mp_s[k] == 1 and state == EnemyPool.MV_NONE:
 		var mv: Dictionary = pack.enemy_defs()[t].get("move", {})
 		var h := clampf(1.0 - en.mp_t[k] / maxf(float(mv.get("hop", 0.35)), 0.01), 0.0, 1.0)
-		off.y -= roundf(4.0 * sin(h * PI))
+		off.y -= roundf(6.0 * sin(h * PI))
 	var since := sim.tick - en.hurt_tick[k]
 	if en.hurt_tick[k] >= 0 and since >= 0 and since < HIT_TICKS:
 		var u := 1.0 - float(since) / HIT_TICKS
@@ -1678,6 +1682,10 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 				_flash_tick[id] = sim.tick
 			flash = true
 	s.modulate = HIT_FLASH if flash else _enemy_tint
+	# v0.17 round 4: every tell's contour pulses white at the lock and just before it goes (the
+	# shader reads a blue of 2 or more as the pulse; silhouette.gdshader).
+	if glint and not flash:
+		s.modulate = Color(_enemy_tint.r, _enemy_tint.g, _enemy_tint.b + 2.0, _enemy_tint.a)
 	# (Round 3: no z lift for a colleague in a tell: it drew it over the player and the front walls;
 	# the crowd keeps its distance instead, CoreSim SPACE.)
 	s.z_index = 0
@@ -3123,6 +3131,15 @@ func _render(stepped := true) -> void:
 		else:
 			_player_hurt = maxi(_player_hurt - 1, 0)
 		_player_hits = sim.hits_taken
+		# v0.17 round 4: a hit that lands in a colleague's opening (the recovery after its blow)
+		# gets a short beat: the punish is felt (at most one in PUNISH_GAP ticks).
+		if absi(sim.tick - _punish_tick) >= PUNISH_GAP:
+			var pen := sim.enemies
+			for k in pen.count:
+				if pen.alive[k] != 0 and pen.hurt_tick[k] == sim.tick and EnemyPhase.of(sim, k, false) == EnemyPhase.RECOVER:
+					_punish_tick = sim.tick
+					_hitstop = maxi(_hitstop, HITSTOP_PUNISH)
+					break
 	var flinch := float(_player_hurt) / HIT_TICKS
 	_player.scale = Vector2(1.0 + 0.14 * flinch, 1.0 - 0.16 * flinch)
 	if stepped:

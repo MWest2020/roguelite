@@ -31,17 +31,22 @@ const WALK_TICKS := 6
 ## A hit shows the hit row this long (the first half frame 1, then frame 2), when nothing with a
 ## promise runs (a hit never hides a tell: AGENTS.md rule 8, docs/plans/v0.17.md §4.4).
 const HIT_TICKS := 12
+## Round 4: the squash (frame 1) only HIT_F1 ticks, the recoil (frame 2) the rest, so under steady
+## fire the second frame is seen too.
+const HIT_F1 := 4
 ## The windup's frames: frame 1 until WINDUP_F1 of the windup, frame 2 until WINDUP_HELD, then the
 ## held tell (frame 3) until it strikes.
-const WINDUP_F1 := 0.15
-const WINDUP_HELD := 0.38
+## Round 4 (both reviewers): the motion into the pose gets half the windup, the held tell the rest.
+const WINDUP_F1 := 0.22
+const WINDUP_HELD := 0.52
 ## The freed colleague (the death row): the jolt and the glitch (frames 1-3) over DEATH_GLITCH s,
 ## the plain colleague dazed (frame 4) for DEATH_DAZED s, then it walks off (frames 5-6) for
-## DEATH_WALK s, fading only in the last DEATH_FADE s.
+## DEATH_WALK s, fading over the last DEATH_FADE s of it.
 const DEATH_GLITCH := 0.36
 const DEATH_DAZED := 0.32
 const DEATH_WALK := 0.6
-const DEATH_FADE := 0.25
+## Round 4: it fades over the whole walk (a freed colleague lingering at full strength was clutter).
+const DEATH_FADE := 0.6
 
 
 ## The row (name) and frame of enemy slot e this tick. `anim`: the type's `anim` block; `moved`:
@@ -71,13 +76,14 @@ static func pick(sim: CoreSim, e: int, anim: Dictionary, moved: bool, speed := 0
 			var since: int = sim.tick - en.born_tick[e]
 			return ["surprised", 0 if since < int(EnemyPhase.SURPRISE_S * 0.5 * CoreSim.TICKS_PER_SECOND) else 1]
 		EnemyPhase.STAGGER:
-			return ["hit", 0 if hit and since_hit < HIT_TICKS / 2 else 1]
+			return ["hit", 0 if hit and since_hit < HIT_F1 else 1]
 	if hit:
-		return ["hit", 0 if since_hit < HIT_TICKS / 2 else 1]
+		return ["hit", 0 if since_hit < HIT_F1 else 1]
 	# v0.17 the Stagiair plants its feet before a burst, the Scrum Master spots you before a charge
-	# (CoreSim._pattern_move's ready state): the startle frame.
+	# (CoreSim._pattern_move's ready state): the startle frame (round 4: never a wind-up frame, so
+	# every burst does not teach the player to ignore the start of the real tell).
 	if en.mp_s[e] == 2 and en.move_pat[e] in [EnemyPool.MP_DART, EnemyPool.MP_PATROL]:
-		return ["windup", 1] if en.move_pat[e] == EnemyPool.MP_DART else ["surprised", 0]
+		return ["surprised", 0]
 	if phase == EnemyPhase.MOVE:
 		# The cadence follows the feet: a dart or a charge pumps the legs faster.
 		var n := int(anim.get("frames", {}).get("walk", ROWS["walk"][1]))

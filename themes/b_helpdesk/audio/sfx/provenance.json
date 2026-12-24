@@ -876,7 +876,7 @@
    "style": "the threat-class cue of a dash or slam: a heavy shoe scuffed into the carpet and a stamp",
    "seed": 512894543,
    "sample_rate": 22050,
-   "sha256": "3319d5c23a6c9d8aae122b391b6fadc2eeabd02ae5cb0f66546f07a6938c0803"
+   "sha256": "aeeecbcbb76d0616596363d0ad0edd90b5ae1405f782fda17e8716cccb7b9e77"
   },
   "cue-shot.ogg": {
    "kind": "tell",
@@ -894,7 +894,7 @@
    "style": "the threat-class cue of a harmless move: a soft sleeve rustle",
    "seed": 3132098698,
    "sample_rate": 22050,
-   "sha256": "db28e1d1c67e0f27dd86dd4eda910eead9479df06cfeb29724c52b17c4fb3e04"
+   "sha256": "6c0e96310f8e64670f15275b2ec01e163670c56dc80b03d7eceaada82dd6dd4f"
   },
   "de_accountmanager-death.ogg": {
    "kind": "death",
