@@ -2450,14 +2450,16 @@ BOLT = [(6, 3), (5, 4), (4, 5), (5, 5), (6, 5), (5, 6), (4, 7)]
 CRACK = [(5, 1), (5, 2), (4, 3), (5, 4), (6, 5), (5, 6), (5, 7), (5, 8)]
 BANDAGE = [(1, 5), (2, 4), (3, 3), (4, 2), (1, 4), (2, 3), (3, 2)]      # a strip of plaster over the left lobe
 HEART_COLS = dict(
-    red=dict(fill=(236, 62, 70), rim=(150, 30, 52), hi=(255, 196, 190), lo=(196, 40, 60), dark=(64, 50, 70),
-             rim_e=(158, 46, 66)),
+    red=dict(fill=(236, 62, 70), rim=(150, 30, 52), hi=(255, 196, 190), lo=(196, 40, 60), dark=(70, 54, 76),
+             rim_e=(196, 92, 112)),
     backup=dict(fill=(248, 182, 58), rim=(160, 98, 24), hi=(255, 240, 170), lo=(216, 140, 40), dark=(66, 58, 64),
                 rim_e=(176, 120, 44)),
-    overworked=dict(fill=(140, 124, 178), rim=(84, 72, 122), hi=(204, 192, 230), lo=(112, 98, 150), dark=(56, 52, 86),
-                    rim_e=(128, 116, 166)),
+    overworked=dict(fill=(178, 132, 204), rim=(96, 74, 140), hi=(226, 206, 244), lo=(146, 104, 176), dark=(46, 42, 70),
+                    rim_e=(150, 138, 188)),
 )
 BOLT_COL = (255, 248, 214)
+BOLT_SH = (150, 84, 20)          # round 4: a dark edge beside the bolt so it reads on the amber
+BOLT_HALF = [(3, 3), (2, 4), (3, 4), (2, 5)]
 PIN, PIN_HI, PIN_OFF, PIN_BASE = (206, 210, 222), (244, 246, 250), (120, 122, 138), (74, 44, 14)
 
 
@@ -2500,15 +2502,20 @@ def heart(kind, fill="full", half=False):
             if on:
                 a[0, x0] = (*PIN_HI, 255)
             a[2, x0:x0 + 2] = (*PIN_BASE, 255)
-        for (x, y) in BOLT:
+        # Round 4: a half backup heart keeps a whole small bolt in its lit lobe (no sliced bolt).
+        for (x, y) in (BOLT if fill != "half" else BOLT_HALF):
             if lit[y, x]:
                 a[y, x] = (*BOLT_COL, 255)
+                if fill != "half" and x + 1 < 11 and lit[y, x + 1] and (x + 1, y) not in BOLT:
+                    a[y, x + 1] = (*BOLT_SH, 255)
         if lit[4, 2]:
             a[4, 2] = (*c["hi"], 255)
     elif kind == "overworked":
+        # Round 4: the crack is bright where the heart still holds health (it reads at 1x), dark
+        # where it is empty.
         for (x, y) in CRACK:
             if m[y, x]:
-                a[y, x] = (24, 20, 38, 255) if lit[y, x] else (*c["rim_e"], 255)
+                a[y, x] = (250, 244, 230, 255) if lit[y, x] else (24, 20, 38, 255)
         for (x, y) in BANDAGE:
             if m[y, x]:
                 a[y, x] = (238, 230, 208, 255) if lit[y, x] else (150, 146, 162, 255)

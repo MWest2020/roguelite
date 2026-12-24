@@ -869,6 +869,33 @@
    "sample_rate": 22050,
    "sha256": "80bbe0d0326987282f764f987e5d9bf925ffab2b490b8666680c39a413709791"
   },
+  "cue-body.ogg": {
+   "kind": "tell",
+   "enemy": null,
+   "boss": false,
+   "style": "the threat-class cue of a dash or slam: a heavy shoe scuffed into the carpet and a stamp",
+   "seed": 512894543,
+   "sample_rate": 22050,
+   "sha256": "aeeecbcbb76d0616596363d0ad0edd90b5ae1405f782fda17e8716cccb7b9e77"
+  },
+  "cue-shot.ogg": {
+   "kind": "tell",
+   "enemy": null,
+   "boss": false,
+   "style": "the threat-class cue of a thrown thing: a sheet pulled from a stack and a dull tick",
+   "seed": 1849533766,
+   "sample_rate": 22050,
+   "sha256": "83699f579f342f0f4df07fc313c4882ad8f059535fd8ca00f1e42a1f32524f73"
+  },
+  "cue-soft.ogg": {
+   "kind": "tell",
+   "enemy": null,
+   "boss": false,
+   "style": "the threat-class cue of a harmless move: a soft sleeve rustle",
+   "seed": 3132098698,
+   "sample_rate": 22050,
+   "sha256": "6c0e96310f8e64670f15275b2ec01e163670c56dc80b03d7eceaada82dd6dd4f"
+  },
   "de_accountmanager-death.ogg": {
    "kind": "death",
    "enemy": "de_accountmanager",
@@ -2065,6 +2092,15 @@
    "seed": 1591408111,
    "sample_rate": 22050,
    "sha256": "5a3cdc7f9f014fb586ef2df1c2433260714893b8e47fe19bee1f2e407193f0c3"
+  },
+  "lock.ogg": {
+   "kind": "block",
+   "enemy": null,
+   "boss": false,
+   "style": "the aim locks: a dull ballpoint click",
+   "seed": 2274335502,
+   "sample_rate": 22050,
+   "sha256": "753cd213a7e5d7bd510b94c9b58cf298629f766d96d0d1d946d72bce2006fb03"
   },
   "player-hurt.ogg": {
    "kind": "hurt",

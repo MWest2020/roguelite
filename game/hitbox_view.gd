@@ -24,15 +24,21 @@ func _draw() -> void:
 	# v0.17 round 4 (the 12 px target hid the redrawn figure): 8 px at rest, an ink square, a
 	# player-orange ring and the white core; the full 12 px target comes back while an enemy shot
 	# is within NEAR units, when it matters.
-	if _shot_near():
+	var alert := _shot_near() or sim.player_iframes > 0.0
+	if alert:
 		draw_rect(Rect2(p - Vector2(6, 6), Vector2(12, 12)), pal["ink"])
 		draw_rect(Rect2(p - Vector2(5, 5), Vector2(10, 10)), pal["player"])
-	draw_rect(Rect2(p - Vector2(4, 4), Vector2(8, 8)), pal["ink"])
-	draw_rect(Rect2(p - Vector2(3, 3), Vector2(6, 6)), pal["player"])
+	# At rest the ring is at REST_ALPHA over the figure; the white core always at full strength.
+	var a := 1.0 if alert else REST_ALPHA
+	var ink: Color = pal["ink"]
+	var orange: Color = pal["player"]
+	draw_rect(Rect2(p - Vector2(4, 4), Vector2(8, 8)), Color(ink, a))
+	draw_rect(Rect2(p - Vector2(3, 3), Vector2(6, 6)), Color(orange, a))
 	draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Color.WHITE)
 
 
 const NEAR := 56.0
+const REST_ALPHA := 0.6
 
 
 func _shot_near() -> bool:

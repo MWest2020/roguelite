@@ -2466,6 +2466,21 @@ func _knock(e: int, dir: Vector2, dist: float, depth: int) -> void:
 			_knock(o, (away + dir).normalized(), d * 0.6, depth + 1)
 
 
+## v0.17 a shot that lands pushes the colleague a little along its flight (Tuning.shot_knock units
+## for a shot of the player's own damage, scaled 0.6-1.8 by the shot's damage; a champion a third,
+## a boss and a colleague in its dash not at all, so a charge stays a charge). No stun. The grid is
+## not rebuilt for it (a few units, far under a cell; a rebuild per landed shot cost the fuzzer's
+## frame time): the next tick builds it anew.
+func _shot_knock(e: int, vel: Vector2, dmg: float) -> void:
+	if Tuning.shot_knock <= 0.0 or vel.length_squared() < 0.0001 or enemies.alive[e] == 0:
+		return
+	if enemy_defs[enemies.type[e]].get("boss", false) or enemies.mv_state[e] == EnemyPool.MV_DASH:
+		return
+	var f := clampf(dmg / maxf(_damage, 0.01), 0.6, 1.8)
+	var d := Tuning.shot_knock * f * (0.34 if enemies.rank[e] > 0 else 1.0)
+	enemies.pos[e] = room.resolve_circle(enemies.pos[e] + vel.normalized() * d, enemies.radius[e], false)
+
+
 ## The fire alarm: the sprinklers wet every enemy in the room (wet + shock, anyone?), they panic
 ## (faster, ALARM_PANIC) and the floor turns slippery (ALARM_SLIDE) for ALARM_SECONDS.
 func _fire_alarm() -> void:
@@ -5057,7 +5072,9 @@ func _separate_enemies() -> void:
 				# v0.17 personal space: the drawn colleagues are wider than their bodies, so two
 				# within SPACE x their bodies drift apart gently (a crowd stays readable, no blob).
 				var room_d := min_d * SPACE
-				if Tuning.move_patterns and dist_sq < room_d * room_d and enemies.mv_state[a] == EnemyPool.MV_NONE and enemies.mv_state[b] == EnemyPool.MV_NONE:
+				# Round 4: also while one of them winds up (its held pose needs the room most); never
+				# during a dash.
+				if Tuning.move_patterns and dist_sq < room_d * room_d and enemies.mv_state[a] != EnemyPool.MV_DASH and enemies.mv_state[b] != EnemyPool.MV_DASH:
 					var dd := sqrt(dist_sq)
 					var nn := d / dd
 					var soft := nn * (room_d - dd) * SPACE_PUSH
@@ -5160,6 +5177,10 @@ const VOLLEY_MAX := 12
 var _volleys: Array = []
 
 
+## Round 4: units a boss's ring of shots starts beyond his body.
+const RING_CLEAR := 12.0
+
+
 func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0, may_jam := true) -> void:
 	# v0.16 Paper Jam: the attack may fail (the tell played; a paper puff instead of the shot).
 	if volley == 0 and may_jam and _jammed(e):
@@ -5226,10 +5247,12 @@ func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0, may_
 				continue
 			eshots.add(spots[k], dirs[k] * speed, shape, dmg, enemies.type[e], st_i, st_t)
 	else:
+		# Round 4: a boss's ring starts clear of his body (it was a wreath across the belly).
+		var r0: float = enemies.radius[e] + (RING_CLEAR if spread >= deg_to_rad(300.0) and enemy_defs[enemies.type[e]].get("boss", false) else 0.0)
 		for k in n:
 			var a := base if n == 1 else base + (k / float(n - 1) - 0.5) * spread
 			var d := Vector2.RIGHT.rotated(a)
-			eshots.add(enemies.pos[e] + d * enemies.radius[e], d * speed, shape, dmg, enemies.type[e], st_i, st_t)
+			eshots.add(enemies.pos[e] + d * r0, d * speed, shape, dmg, enemies.type[e], st_i, st_t)
 	var more := clampi(int(shot.get("volleys", 1)), 1, VOLLEY_MAX)
 	if volley == 0 and more > 1:
 		_volleys.append([enemies.id[e], shot, float(shot.get("volley_gap", 0.3)), 1, more, to_player])
@@ -5479,8 +5502,12 @@ func _collide(i: int, p0: Vector2) -> void:
 		proj.add_hit(i, eid)
 		_hit.reset(HitCtx.ENEMY, e, eid, Vector2.ZERO)
 		if ev_hits.size() < HIT_EVENTS:
-			ev_hits.append([enemies.type[e], enemies.pos[e]])
+			# v0.17 [type, position, the shot's direction] (the hit sprite faces back along it).
+			var hv: Vector2 = proj.vel[i]
+			ev_hits.append([enemies.type[e], enemies.pos[e], hv.normalized() if hv.length_squared() > 0.0001 else proj.dir0[i]])
 		_hit.killed = damage_enemy(e, proj.damage[i], proj.depth[i])
+		if not _hit.killed:
+			_shot_knock(e, proj.vel[i], proj.damage[i])
 		proj.merge_exclude = i
 		if _hit_modules_this_tick < HIT_MODULE_CAP:
 			_hit_modules_this_tick += 1

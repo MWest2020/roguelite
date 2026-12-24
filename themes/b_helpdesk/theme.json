@@ -227,8 +227,9 @@
   "silhouette": {
     "_doc": "v0.14 (Mark, 17 Dec 2026: 'clearer sprite details ... readable silhouettes'): a thin cool rim light round every character sprite (game/silhouette.gdshader); its strength per band look (floors.json `look`), `default` for the rest. The ink outline drowns on the darkest floors (luminance 22-28), so those get the strongest rim.",
     "color": "#C8D6FF",
-    "default": 0.3,
-    "alpha": {"deep": 0.5, "cloud": 0.5, "conclave": 0.5, "board": 0.4, "roof": 0.4}
+    "default": 0.12,
+    "alpha": {"deep": 0.25, "cloud": 0.25, "conclave": 0.25, "board": 0.2, "roof": 0.2},
+    "_doc_v17": "v0.17 round 5 (review: a frosty halo round hair, shoes and suits): style A has its own ink outline and three-step rims and the floors are dark, so the cool rim is a faint lift now (0.12; the darkest bands 0.2-0.25)."
   },
   "tentacle": {
     "_doc": "v0.15i (Mark, 19 Dec 2026, on preview forms-2: 'Tentacles beweegt ook als er een enemy komt? (it lashed out)'): the worn tentacle moves (game/tentacle_view.gd). A colleague within `alert` world units: it rises off the floor and points at it; a lash or a strike of the Tentacle Arm (CoreSim ev_lash, every 0.9 s at a colleague in reach): it whips out from its root (`root`, pixels from the feet, facing right) to the colleague, at most `max_reach` pixels, and curls back. At rest the strip `wear` shows (art/mutations-v15/build.py tentacle(): `rest` is its curve). `feet`: the player's feet under its position (main.gd PLAYER_FEET). Colours: the strip's plum ramp, its suckers and eye.",

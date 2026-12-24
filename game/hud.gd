@@ -281,7 +281,8 @@ func clear_texts() -> void:
 func say(title: String, line: String) -> void:
 	_say_title = title
 	_say_line = line
-	_say_time = 4.5
+	# v0.17 round 4: shorter while colleagues are in the room (it sits in the field).
+	_say_time = 2.5 if sim != null and sim.enemies.alive_count() > 0 else 4.5
 
 
 ## The current two-line box ([title, line], empty when none), so a restart can keep it.
@@ -648,6 +649,12 @@ func _c(token: String) -> Color:
 var status_icons: Array = []
 
 
+## v0.17 round 4: colleague slot e winds up, runs its move, strikes or recovers (no bubble on it).
+func _acting(e: int) -> bool:
+	return sim.enemies.mv_state[e] in [EnemyPool.MV_WINDUP, EnemyPool.MV_DASH] \
+		or EnemyPhase.of(sim, e, false) in [EnemyPhase.STRIKE, EnemyPhase.RECOVER]
+
+
 ## v0.17 true when a colleague within 100 units of `p` acts out a tell (a bubble there would cover it).
 func _near_tell(p: Vector2) -> bool:
 	for o in sim.enemies.count:
@@ -677,10 +684,20 @@ func _player_statuses() -> void:
 		var left := clampf(t / maxf(full, 0.01), 0.0, 1.0)
 		var sc: Color = _status_colour(k)
 		if sim.statuses.player_value(k, "locksHeart", 0.0) > 0.0 and held < _held_x.size():
+			# Round 4: the status that holds a heart hangs right under that heart: a violet tick
+			# from the heart, its icon in a violet frame and one draining bar (no second badge).
 			var hx := _held_x[held]
 			held += 1
-			draw_rect(Rect2(hx + 1, HEART_Y + HEART.y + 1, HEART.x - 2, 2), _c("uptime-off"))
-			draw_rect(Rect2(hx + 1, HEART_Y + HEART.y + 1, floorf((HEART.x - 2) * left), 2), sc)
+			var vio := Color(0.59, 0.54, 0.74)
+			var ib := Vector2(hx + 1, BAND + 2)
+			draw_rect(Rect2(hx + 5, HEART_Y + HEART.y, 1, ib.y - HEART_Y - HEART.y - 1), vio)
+			draw_rect(Rect2(ib - Vector2(1, 1), Vector2(10, 13)), _c("ink"))
+			draw_rect(Rect2(ib - Vector2(1, 1), Vector2(10, 13)), vio, false, 1.0)
+			if k < status_icons.size() and status_icons[k] != null:
+				draw_texture(status_icons[k], ib)
+			draw_rect(Rect2(ib + Vector2(0, 9), Vector2(8, 2)), Color(0.22, 0.2, 0.32))
+			draw_rect(Rect2(ib + Vector2(0, 9), Vector2(floorf(8.0 * left), 2)), vio)
+			continue
 		var at := Vector2(x, 4)
 		if x + 10.0 > 120.0:
 			at = Vector2(x - (_hearts_end + 3.0) + 5.0, BAND + 2)
@@ -734,6 +751,11 @@ var _drop := 0
 ## Per container index: ticks of its white flash left; per lost backup heart [x, ticks left].
 var _flash := {}
 var _breaks: Array = []
+## Round 4: chips off a lost red heart [where, velocity px/tick, ticks left]; hearts just gained.
+var _chips: Array = []
+var _gain := {}
+const CHIP_TICKS := 14
+const GAIN_TICKS := 6
 var _lock_pulse := 0
 ## The x of each held (overworked) heart, rightmost first, and where the row ends.
 var _held_x: Array[float] = []
@@ -770,7 +792,10 @@ func _hearts() -> void:
 	var total := maxi(containers + backs, 1)
 	# Twelve to the step; a long row (Hank with backup hearts, health items) closes up, never past
 	# the room line's text at x = 122.
-	var step := clampf(floorf(112.0 / total), 7.0, 12.0)
+	# Round 4: never closer than 10 (the 11 px hearts overlapped at 7); what does not fit wraps
+	# onto a second row just under the band.
+	var step := clampf(floorf(112.0 / total), 10.0, 12.0)
+	var per_row := maxi(int(floorf(112.0 / step)), 1)
 	var locked := sim.locked_hearts()
 	# What changed since the last frame: the containers that lost fill flash, spent backup hearts break.
 	if _prev_hp >= 0 and hp < _prev_hp:
@@ -778,21 +803,24 @@ func _hearts() -> void:
 			var was := clampi(_prev_hp - 2 * i, 0, 2)
 			if clampi(hp - 2 * i, 0, 2) < was:
 				_flash[i] = HEART_FLASH
-		_drop = 4
+				for c in 3:
+					_chips.append([_slot(i, step, per_row) + Vector2(5, 4), Vector2(float(c - 1) * 0.6, -0.9 - 0.3 * c), CHIP_TICKS])
+	if _prev_hp >= 0 and hp > _prev_hp:
+		for i in containers:
+			if clampi(hp - 2 * i, 0, 2) > clampi(_prev_hp - 2 * i, 0, 2):
+				_gain[i] = GAIN_TICKS
 	if _prev_backup >= 0 and backup < _prev_backup:
 		var old_backs := (_prev_backup + 1) / 2
 		for j in range((backup + 1) / 2, old_backs):
-			_breaks.append([HEART_X + (containers + j) * step, BREAK_TICKS])
+			_breaks.append([_slot(containers + j, step, per_row), BREAK_TICKS])
 		if backup % 2 == 1 and _prev_backup > backup and (backup + 1) / 2 == old_backs:
 			_flash[containers + backs - 1] = HEART_FLASH
-		_drop = 4
 	if locked != _prev_locked:
 		_lock_pulse = LOCK_PULSE
 	_prev_hp = hp
 	_prev_backup = backup
 	_prev_locked = locked
-	var dy := 1.0 if _drop > 0 else 0.0
-	_drop = maxi(_drop - 1, 0)
+	var dy := 0.0
 	_lock_pulse = maxi(_lock_pulse - 1, 0)
 	# Lub-dub at two hearts or less (four half-hearts), faster on the last half.
 	var period := 36 if hp <= 1 else 60
@@ -800,7 +828,7 @@ func _hearts() -> void:
 	var beat := hp <= 4 and hp > 0 and not sim.player_dead and (ph < 4 or (ph >= 8 and ph < 11))
 	var last_i := (hp - 1) / 2
 	for i in containers:
-		var at := Vector2(HEART_X + i * step, HEART_Y + dy)
+		var at := _slot(i, step, per_row)
 		var cap := mini(2, max_hp - 2 * i)
 		var fill := clampi(hp - 2 * i, 0, cap)
 		var held := i >= containers - locked
@@ -815,6 +843,13 @@ func _hearts() -> void:
 			_held_x.push_front(at.x)
 		var tint := Color.WHITE
 		var f: int = _flash.get(i, 0)
+		# Round 4: the heart that lost fill shakes on its own (the row stays put).
+		if f > HEART_FLASH - 8:
+			at.x += 1.0 if (f / 2) % 2 == 0 else -1.0
+		var g: int = _gain.get(i, 0)
+		if g > 0:
+			at.y -= 1.0
+			tint = Color(1.6, 1.6, 1.6)
 		if f > 0 and (f / 3) % 2 == 0:
 			tint = Color(3.0, 3.0, 3.0)
 		elif held and _lock_pulse > 0 and (_lock_pulse / 3) % 2 == 0:
@@ -827,9 +862,11 @@ func _hearts() -> void:
 			tint = tint * Color(1.3, 1.15, 1.15)
 		_heart(frame, at, tint)
 	for j in backs:
-		var at := Vector2(HEART_X + (containers + j) * step, HEART_Y + dy)
+		var at := _slot(containers + j, step, per_row)
 		var bf := clampi(backup - 2 * j, 0, 2)
 		var f: int = _flash.get(containers + j, 0)
+		if f > HEART_FLASH - 8:
+			at.x += 1.0 if (f / 2) % 2 == 0 else -1.0
 		_heart(H_BACKUP if bf >= 2 else H_BACKUP_HALF, at, Color(3.0, 3.0, 3.0) if f > 0 and (f / 3) % 2 == 0 else Color.WHITE)
 	# A spent backup heart sparks apart where it was.
 	var keep: Array = []
@@ -837,16 +874,35 @@ func _hearts() -> void:
 		var k := int((BREAK_TICKS - int(br[1])) * 3 / BREAK_TICKS)
 		if _break_tex != null:
 			var r := Rect2(mini(k, 2) * HEART.x, 0, HEART.x, HEART.y)
-			draw_texture_rect_region(_break_tex, Rect2(Vector2(br[0], HEART_Y + dy), r.size), r)
+			draw_texture_rect_region(_break_tex, Rect2(br[0], r.size), r)
 		br[1] = int(br[1]) - 1
 		if int(br[1]) > 0:
 			keep.append(br)
 	_breaks = keep
+	# A red heart that lost fill throws three chips that fall away.
+	var keep_c: Array = []
+	for ch in _chips:
+		var t := float(CHIP_TICKS - int(ch[2]))
+		var p: Vector2 = ch[0] + Vector2(ch[1].x * t, ch[1].y * t + 0.06 * t * t)
+		draw_rect(Rect2(p.floor(), Vector2(1, 1)), Color(0.93, 0.24, 0.27))
+		ch[2] = int(ch[2]) - 1
+		if int(ch[2]) > 0:
+			keep_c.append(ch)
+	_chips = keep_c
+	for key in _gain.keys():
+		_gain[key] = int(_gain[key]) - 1
+		if int(_gain[key]) <= 0:
+			_gain.erase(key)
 	for key in _flash.keys():
 		_flash[key] = int(_flash[key]) - 1
 		if int(_flash[key]) <= 0:
 			_flash.erase(key)
-	_hearts_end = HEART_X + total * step
+	_hearts_end = HEART_X + mini(total, per_row) * step
+
+
+## Round 4: where heart slot i sits (the second row, if any, just under the band).
+func _slot(i: int, step: float, per_row: int) -> Vector2:
+	return Vector2(HEART_X + (i % per_row) * step, HEART_Y + float(i / per_row) * (BAND - 1.0))
 
 
 func _draw() -> void:
@@ -939,14 +995,15 @@ func _floor_ui() -> void:
 	for t in _taunts:
 		for e in sim.enemies.count:
 			if sim.enemies.alive[e] != 0 and sim.enemies.type[e] == t[0]:
-				_queue_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -62), t[1])
+				# Round 4: a boss's taunt waits while it acts out a move, like the barks.
+				if not _acting(e):
+					_queue_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -62), t[1])
 				break
 	for b in _barks:
 		var e := sim.enemies.slot_of(b[0])
 		# v0.17 a bubble never covers a tell: hidden while its colleague winds up or runs its move
 		# (it shows once the blow has landed), and drawn above the taller drawn colleagues.
-		if e >= 0 and (sim.enemies.mv_state[e] in [EnemyPool.MV_WINDUP, EnemyPool.MV_DASH] \
-				or sim.enemies.pos[e].distance_to(sim.player_pos) < 110.0 or _near_tell(sim.enemies.pos[e])):
+		if e >= 0 and (_acting(e) or sim.enemies.pos[e].distance_to(sim.player_pos) < 110.0 or _near_tell(sim.enemies.pos[e])):
 			continue
 		if e >= 0:
 			# v0.10: a chant is already the deep's own words: never drifted or swapped for a cry.
@@ -999,7 +1056,7 @@ func _floor_ui() -> void:
 	if _lore_time > 0.0:
 		_panel(tr("UI_TERMINAL_TITLE"), _lore_text, 206.0, true)
 	elif _say_time > 0.0:
-		_panel(_say_title, _say_line, 214.0)
+		_corner_panel(_say_title, _say_line)
 	if _intro_time > 0.0:
 		_ticker(_intro_name, _wrap_words(_small, SMALL_SIZE, _intro_line, TICKER_WRAP).slice(0, TICKER_LINES), _intro_time)
 	elif _banner_time > 0.0:
@@ -1170,6 +1227,29 @@ func _wrap_words(font: Font, font_size: int, text: String, width: float) -> Pack
 
 ## A text panel across the lower screen: a title and wrapped body text (the terminal panel in the
 ## terminal's green).
+## v0.17 round 4 (the full-width plate covered the bottom of the room in a fight): the two-line
+## box as a compact plate in the bottom left corner, as wide as its text (at most CORNER_W).
+const CORNER_W := 200.0
+
+
+func _corner_panel(title: String, body: String) -> void:
+	if _small == null:
+		return
+	var lines := _wrap_words(_small, SMALL_SIZE, body, CORNER_W - 12.0)
+	var w := _small.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x
+	for l in lines:
+		w = maxf(w, _small.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x)
+	var h := 14.0 + lines.size() * 9.0
+	var box := Rect2(6, GameView.SIZE.y - h - 6.0, ceilf(minf(w, CORNER_W - 12.0)) + 12.0, h)
+	draw_rect(box.grow(1.0), _c("ink"))
+	draw_rect(box, Color(_c("night"), 0.92))
+	draw_rect(box, _c("slate"), false, 1.0)
+	if not title.is_empty():
+		draw_string(_small, Vector2(box.position.x + 6, box.position.y + 10), title, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE, _c("player"))
+	for k in lines.size():
+		draw_string(_small, Vector2(box.position.x + 6, box.position.y + 20 + k * 9.0), lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE, _c("paper"))
+
+
 func _panel(title: String, body: String, y: float, terminal := false) -> void:
 	if _small == null:
 		return

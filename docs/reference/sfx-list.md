@@ -244,3 +244,7 @@ share of energy above 2.5 kHz (at most 6 %). v0.15h's files under this check (21
 | 231 | `release` | power | a paper knife drawn, a bright scrape and a ring | a paper knife drawn and stuck into the desk: a scrape and a knock | 0.55 | 0 | 0.8 |
 | 232 | `senior` | power | static, a rising power chord and a bright burst | static on the carpet, a swell of rumble and a big landing thud | 0.53 | 0 | 0.5 |
 | 233 | `player-hurt` | hurt | a short falling square-wave buzz | a dull punch into a stack of paper: a thud and a slap | 0.57 | 0 | 0.0 |
+| 234 | `cue-body` | tell | (new in v0.17) | the threat-class cue of a dash or slam: a heavy shoe scuffed into the carpet and a stamp | 0.53 | 12 | 0.1 |
+| 235 | `cue-shot` | tell | (new in v0.17) | the threat-class cue of a thrown thing: a sheet pulled from a stack and a dull tick | 0.56 | 0 | 2.6 |
+| 236 | `cue-soft` | tell | (new in v0.17) | the threat-class cue of a harmless move: a soft sleeve rustle | 0.55 | 0 | 4.3 |
+| 237 | `lock` | block | (new in v0.17) | the aim locks: a dull ballpoint click | 0.63 | 0 | 0.1 |
