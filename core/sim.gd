@@ -4499,6 +4499,8 @@ func _pattern_move(e: int, def: Dictionary, p: Vector2, to_player: Vector2, dist
 				ev_tells.append([enemies.type[e], p, "dash", id, -2])
 				return Vector2.ZERO
 			if enemies.mp_t[e] <= 0.0:
+				if enemies.mp_s[e] == 2:
+					ev_strikes.append([enemies.type[e], p, "dash"])      # round 8: the burst is heard
 				enemies.mp_s[e] = 1 if enemies.mp_s[e] == 2 else 0
 				var n := int(enemies.mp_v[e].x) & 0xffff
 				if enemies.mp_s[e] == 1:
@@ -4538,6 +4540,7 @@ func _pattern_move(e: int, def: Dictionary, p: Vector2, to_player: Vector2, dist
 				if enemies.mp_t[e] <= 0.0:
 					enemies.mp_s[e] = 1
 					enemies.mp_t[e] = float(mv.get("charge", 1.1))
+					ev_strikes.append([enemies.type[e], p, "dash"])      # round 8: the charge is heard
 				return Vector2.ZERO
 			var line := float(mv.get("line", 26.0))
 			if since_move > TICKS_PER_SECOND and dist < float(mv.get("sight", 260.0)) and (absf(to_player.x) < line or absf(to_player.y) < line):
@@ -5549,7 +5552,7 @@ func _collide(i: int, p0: Vector2) -> void:
 		if ev_hits.size() < HIT_EVENTS:
 			# v0.17 [type, position, the shot's direction] (the hit sprite faces back along it).
 			var hv: Vector2 = proj.vel[i]
-			ev_hits.append([enemies.type[e], enemies.pos[e], hv.normalized() if hv.length_squared() > 0.0001 else proj.dir0[i]])
+			ev_hits.append([enemies.type[e], enemies.pos[e], hv.normalized() if hv.length_squared() > 0.0001 else proj.dir0[i], eid])
 		_hit.killed = damage_enemy(e, proj.damage[i], proj.depth[i])
 		if not _hit.killed:
 			_shot_knock(e, proj.vel[i], proj.damage[i])

@@ -25,7 +25,7 @@ const VOICES := 10
 ## v0.13 (Mark, 16 Dec 2026: "Sounds need to supplement, not be in the foreground"): longer gaps.
 ## v0.15h (Mark, 19 Dec 2026: "De sfx moet niet zo pingerig worden, werkt op de zenuwen"): the hits,
 ## blocks and the hurt, the sounds a fight repeats most, wait longer.
-const MIN_GAP_MS := {"tell": 220, "hit": 240, "death": 110, "block": 300, "hurt": 400, "power": 120, "cue": 110, "lock": 140, "release": 120}
+const MIN_GAP_MS := {"tell": 220, "hit": 240, "death": 110, "block": 300, "hurt": 400, "power": 120, "cue": 40, "lock": 140, "release": 120}
 ## v0.13: and across all keys of a kind (twelve colleagues taking a fan of shots are one hit to the
 ## ear, not twelve).
 const KIND_GAP_MS := {"tell": 40, "hit": 120, "death": 60, "block": 200, "hurt": 0, "power": 0, "cue": 40, "lock": 60, "release": 50}
@@ -51,6 +51,9 @@ const CUE_OF := {"shot": "cue-shot", "ring": "cue-shot", "dash": "cue-body", "sl
 	"summon": "cue-soft", "rally": "cue-soft", "phase": "cue-soft"}
 ## How far a sound pans at the screen's edge (times the project's 2D panning strength, 0.5).
 const PAN := 1.6
+## Round 8: ticks the type's tell voice follows its class cue; sounds waiting their turn.
+const TELL_LAG := 4
+var _later: Array = []
 const CENTRE := Vector2(240, 135)
 
 var volume := 5
@@ -185,6 +188,14 @@ func follow(sim: CoreSim) -> void:
 		return
 	_this_tick = 0
 	_now_ms += CoreSim.DT * 1000.0
+	var still: Array = []
+	for l in _later:
+		l[3] = int(l[3]) - 1
+		if int(l[3]) <= 0:
+			play(str(l[0]), str(l[1]), l[2])
+		else:
+			still.append(l)
+	_later = still
 	# The player's hurt and the tells first: they carry information.
 	if _hits_taken >= 0 and sim.hits_taken > _hits_taken:
 		play("player-hurt", "hurt", _screen(sim.player_pos))
@@ -192,9 +203,13 @@ func follow(sim: CoreSim) -> void:
 	for ev in sim.ev_tells:
 		var move := _key(int(ev[0]), "tell-" + str(ev[2]))
 		var at := _screen(ev[1])
-		play(move if _streams.has(move) else _key(int(ev[0]), "tell"), "tell", at)
+		# Round 8: the class cue leads, the type's voice follows TELL_LAG ticks later (they no
+		# longer start on the same tick in the same band).
 		if CUE_OF.has(str(ev[2])):
 			play(str(CUE_OF[str(ev[2])]), "cue", at)
+			_later.append([move if _streams.has(move) else _key(int(ev[0]), "tell"), "tell", at, TELL_LAG])
+		else:
+			play(move if _streams.has(move) else _key(int(ev[0]), "tell"), "tell", at)
 	for ev in sim.ev_strikes:
 		if RELEASE_OF.has(str(ev[2])):
 			play(str(RELEASE_OF[str(ev[2])]), "release", _screen(ev[1]))

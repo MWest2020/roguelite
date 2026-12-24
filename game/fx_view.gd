@@ -21,7 +21,7 @@ var _mp_prev := {}
 const IMPACT_LIFE := 0.14
 ## v0.17 the player's muzzle puff: [where (world), aim, age s].
 var _muzzles: Array = []
-const MUZZLE_LIFE := 0.067
+const MUZZLE_LIFE := 0.09
 var _rings: Array = []
 ## v0.2: dust bursts (the eraser's chalk cloud, a bursting screen): three frames from the theme.
 var dust_frames: Array[Texture2D] = []
@@ -107,7 +107,10 @@ func ingest() -> void:
 	for ev in sim.ev_hits:
 		var hp: Vector2 = ev[1]
 		var dir: Vector2 = ev[2] if ev.size() > 2 else (hp - sim.player_pos).normalized()
-		var at := hp + Vector2(0, -18) - dir * 9.0
+		# Round 8: at the torso's height of this colleague (tall bosses too).
+		var e_hit := sim.enemies.slot_of(int(ev[3])) if ev.size() > 3 else -1
+		var up := float(sim.enemies.hurt_up[e_hit]) * 0.55 if e_hit >= 0 else 18.0
+		var at := hp + Vector2(0, -maxf(up, 10.0)) - dir * 9.0
 		if _impacts.size() < 24:
 			_impacts.append([at, dir, 0.0, rng.randi_range(0, 1)])
 		for k in 6:
@@ -428,8 +431,8 @@ func _impacts_draw() -> void:
 		var big: bool = mz[2] < MUZZLE_LIFE * 0.5
 		var a: Vector2 = mz[1]
 		if big:
-			draw_rect(Rect2(c - Vector2(1, 1), Vector2(3, 3)), cyan)
-			draw_rect(Rect2(c, Vector2(1, 1)), white)
+			draw_rect(Rect2(c - Vector2(2, 2), Vector2(5, 5)), cyan)
+			draw_rect(Rect2(c - Vector2(1, 1), Vector2(3, 3)), white)
 			draw_rect(Rect2(c + (a * 3.0).round(), Vector2(1, 1)), white)
 		else:
 			draw_rect(Rect2(c + (a * 2.0).round() - Vector2(1, 1), Vector2(1, 1)), cream)
@@ -754,6 +757,23 @@ func _body_tells() -> void:
 						shade.a = dust.a
 						draw_rect(Rect2(at + Vector2(0, 1), Vector2(2, 2)), shade)
 						draw_rect(Rect2(at, Vector2(2, 2)), dust)
+		# Round 8: a running dash, a dart's burst or a charge leaves short speed lines behind it
+		# (neutral paper, not a floor hint), so a fast body reads as running, not sliding.
+		var run_dir := Vector2.ZERO
+		if en.mv_state[e] == EnemyPool.MV_DASH:
+			run_dir = en.mv_dir[e]
+		elif en.mv_state[e] == EnemyPool.MV_NONE and en.mp_s[e] == 1 and en.move_pat[e] == EnemyPool.MP_DART:
+			run_dir = en.mp_v[e].normalized()
+		elif en.mv_state[e] == EnemyPool.MV_NONE and en.mp_s[e] == 1 and en.move_pat[e] == EnemyPool.MP_PATROL:
+			run_dir = (sim.player_pos - en.pos[e]).normalized()
+		if run_dir.length_squared() > 0.01:
+			var lc: Color = pal["paper"]
+			lc.a = 0.55
+			var mid := c0 + Vector2(0, -10)
+			for j in 3:
+				var o := run_dir.orthogonal() * float(j - 1) * 5.0
+				var a0 := mid - run_dir * (8.0 + float((sim.tick + j * 2) % 4)) + o
+				draw_line(a0.round(), (a0 - run_dir * (5.0 + float(j % 2) * 3.0)).round(), lc, 1.0)
 		if en.held[e] > 0.0:
 			var tc: Color = pal.get("glitch-cyan", Color(0.3, 0.9, 0.9))
 			var mid := c0 + Vector2(0, -4)

@@ -75,6 +75,8 @@ var _recoil := 0
 var _lock_tick := {}
 ## Round 6: the tick each colleague last turned round (by id).
 var _turn_tick := {}
+## Round 8: the direction of the last shot that landed on each colleague (by id).
+var _hit_dir := {}
 var _recoil_dir := Vector2.ZERO
 var _small_stop_tick := -100
 const FREED_SECONDS := 0.45
@@ -1675,6 +1677,9 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 		var defs_at: Array = pack.enemy_defs()[t].get("attacks", [])
 		var track := float(defs_at[at_idx].get("track", CoreSim.TRACK)) if at_idx < defs_at.size() else CoreSim.TRACK
 		glint = absf(fill - track) * en.mv_len[k] < 0.035 or en.mv_t[k] < 0.05
+	# Round 8: a plant or a spot pulses just before it goes, like a wind-up.
+	if state == EnemyPool.MV_NONE and en.mp_s[k] == 2 and en.move_pat[k] in [EnemyPool.MP_DART, EnemyPool.MP_PATROL] and en.mp_t[k] < 0.08:
+		glint = true
 	elif plant:
 		off -= (dir * COIL_PX).round()
 	elif state == EnemyPool.MV_DASH:
@@ -1693,8 +1698,9 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 	if en.hurt_tick[k] >= 0 and since >= 0 and since < HIT_TICKS:
 		var u := 1.0 - float(since) / HIT_TICKS
 		var amp := 0.5 if en.rank[k] >= 1 else 1.0
-		var away := (en.pos[k] - sim.player_pos).normalized()
-		off += (away * 3.0 * u * u * amp).round()
+		# Round 8: along the shot that landed (sim ev_hits), 5 px easing out (a boss half).
+		var away: Vector2 = _hit_dir.get(id, (en.pos[k] - sim.player_pos).normalized())
+		off += (away * 5.0 * u * u * amp).round()
 		# v0.17 round 4: the body gives: squashed wide and low for two ticks, then a tick stretched
 		# tall, then back (scaled about the feet; a boss gives half as much).
 		# Round 8: the give is a whole-pixel dip (a scaled squash broke the 1 px outline); the hit
@@ -1724,6 +1730,11 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 	# the crowd keeps its distance instead, CoreSim SPACE.)
 	s.z_index = 0
 	_draw_aim(k, t, s, str(got[0]), int(got[1]), dir, want_left)
+	var dash_lock := glint and state == EnemyPool.MV_WINDUP and EnemyPhase.move_kind(sim, k) == "dash"
+	if dash_lock and _sfx != null and absi(sim.tick - int(_lock_tick.get(id, -1000))) > 30:
+		# Round 8: a dash's lock is heard too (it tracks you until then).
+		_lock_tick[id] = sim.tick
+		_sfx.lock_at(en.pos[k])
 	if glint and _aim_sprites[k].visible:
 		_aim_sprites[k].modulate = HIT_FLASH
 		# v0.17 round 4: the lock is heard too, a dull click from that side (once per wind-up).
@@ -3175,6 +3186,11 @@ func _render(stepped := true) -> void:
 		_player_hits = sim.hits_taken
 		# v0.17 round 8: opening fire lands: the first hit after a pause of FIRST_HIT_GAP ticks
 		# holds the world one tick.
+		for ev in sim.ev_hits:
+			if ev.size() > 3:
+				_hit_dir[int(ev[3])] = ev[2]
+		if _hit_dir.size() > 512:
+			_hit_dir.clear()
 		if not sim.ev_hits.is_empty():
 			if absi(sim.tick - _last_hit_tick) >= FIRST_HIT_GAP:
 				_hitstop = maxi(_hitstop, 1)
