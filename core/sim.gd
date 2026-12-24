@@ -3900,7 +3900,7 @@ func _update_enemies() -> void:
 			# v0.17 round 8: a colleague that bumped into you for a hit steps back off you (no
 			# standing inside you): a short shove and a beat before it comes again (not a boss,
 			# not a dash, which runs on).
-			if hits_taken > before and not def.get("boss", false) and enemies.mv_state[e] == EnemyPool.MV_NONE:
+			if hits_taken > before and touch > 0.0 and not def.get("boss", false) and enemies.rank[e] < 2 and enemies.mv_state[e] == EnemyPool.MV_NONE:
 				var away := (p - player_pos).normalized() if p.distance_squared_to(player_pos) > 0.01 else Vector2.RIGHT
 				enemies.pos[e] = room.resolve_circle(enemies.pos[e] + away * CONTACT_SHOVE, enemies.radius[e], false)
 				enemies.stun[e] = maxf(enemies.stun[e], CONTACT_BACKOFF)
