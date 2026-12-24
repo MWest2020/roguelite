@@ -814,6 +814,125 @@ during this build) those runs did not fit, they come with v0.16e's balance pass.
 their defaults, in `docs/reference/tuning-v016-measured.md` (tools `balance_probe.gd` and
 `balance_report.py`).
 
+### v0.16d: the balance proposals of the v0.16 measurement (Mark, 24 Dec 2026)
+
+Mark's mail of 24 Dec 2026 on `tuning-v016-measured.md` (#120): "ja, go. en balancing qua
+moeilijkheidsgraad zal wel vaker voorkomen voordat we echt klaar zijn". Taken, each as its default
+in §8 of that file:
+
+| # | Change | Where |
+|---|---|---|
+| 1 | Bosses 1.3x their hit points; C.T.H.U.L.H.U. 0.75 of its own (x1.3 = 0.98) | `balance.cfg [enemies] boss_hp_mult`, `[enemy_hp] boss_cthulhu` |
+| 2 | The Great ones at 0.5 of their own hit points, so 0.65 of before with the bosses' 1.3x (as #120 measured it) | `[enemy_hp] great_meeting`, `great_deepsea`, `great_deadline` 0.5 |
+| 3 | A lob hits point blank: a colleague within 24 + `landRadius` units is a target whatever the aim, one closer than 1 unit takes the aim's direction, and a lob whose blast could not reach back from 24 units lands on the colleague | `core/modules/lob.gd`; `tests/unit/test_v16c.gd` `test_a_lob_at_point_blank_hits` (red on the old code) |
+| 4 | Birthday Cake `landDamage` 0.6 → 1.0 | `b_verjaardagstaart.json` |
+| 5 | No numbers; the §6 test is now the kit plus melee weapons against the kit plus shot weapons | `docs/plans/v0.16.md` §6; `balance_probe.gd --build=kitmelee / kitshot` |
+| 7 | Toxic `dps` 0.12 → 0.18 | `core/data/statuses.json`, `docs/reference/statuses.md` |
+| 8 | Deadline Headband at 2½ hearts or less (was 2) | `b_deadline_hoofdband.json`, its text (NL/EN) |
+| 9 | The survival table gets the closing-in bot (`--melee-bot`) as a second row | `balance_report.py` (`survclose_c*` files) |
+
+The code defaults and the tests are untouched (the knobs are in `balance.cfg`, as `[floor_hp]`
+since v0.6); the status, item and lob changes are data and Core and the tests play them.
+
+**The 90-minute run** (Jonathan, seed `U64AY3X4`, #120 §9): not a softlock. On floor 12 a room
+held De Zwam (a spawner: it stands still and calls a colleague every 2.45 s, at most five alive)
+at the far wall; the bot always aims at the nearest colleague, so it traded with the calls for
+over an hour while the Zwam's 278 hit points never moved. A person walks to it. The probe's bot now
+does too: `SimBot.spawner_after` (off by default, so the fuzzer, the tests and the goldens play as
+before; `balance_probe.gd` sets 60 s) walks at the nearest spawner once a fight has lasted a
+minute. The same seed then clears floor 12 and dies on floor 13 at 52 minutes, and no run of the
+re-measurement hit the cap.
+
+Measured on 48 seeds per character (`balance_probe.gd -- --character=N --seeds=24 --first=0/24
+--floors=14`, the same seeds as #120, merged with `balance_report.py`; raw output in the agent
+host's `~/.local/state/experiments/roguelite-v016d/`). Before: #120's 48-seed curve (v0.16b) for
+Mike, Jonathan and Hank, and for Vera the same 48 seeds on main at v0.16c (three hearts), with the
+new bot:
+
+| Character | before: alive after 4 / 8 / whole run (of 48) | **v0.16d: after 4 / 8 / whole run** | change after 4 / 8 |
+|---|---|---|---|
+| Mike | 75 % / 44 % / 13 | **56 % / 35 % / 11** | -19 / -9 |
+| Jonathan | 75 % / 52 % / 9 (+1 at the cap) | **67 % / 38 % / 12** | -8 / -14 |
+| Hank | 85 % / 42 % / 12 | **85 % / 40 % / 12** | 0 / -2 |
+| Vera | 94 % / 56 % / 14 (v0.16c) | **81 % / 54 % / 18** | -13 / -2 |
+| v0.15b band (48 seeds) | 58 / 48 / 77 / 58 % after 4; 21 / 15 / 8 / 19 % after 8 | | |
+
+The whole curve, with the closing-in bot (`--melee-bot`, proposal 9) as the second row:
+
+| Character | bot | runs | timed out | rooms cleared to floor 4 (mean) | after 1 | after 2 | after 3 | after 4 | after 6 | after 8 | after 10 | after 12 | after 14 | median run (min) | deaths boss / champion / normal |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Mike | kit | 48 | 0 | 16.7 | 92 % | 79 % | 65 % | 56 % | 52 % | 35 % | 31 % | 31 % | 23 % | 11.2 | 27 / 6 / 4 |
+| Mike | closes in | 48 | 0 | 13.8 | 94 % | 67 % | 38 % | 33 % | 25 % | 21 % | 19 % | 17 % | 17 % | 2.7 | 29 / 3 / 8 |
+| Jonathan | kit | 48 | 0 | 17.9 | 98 % | 85 % | 75 % | 67 % | 48 % | 38 % | 33 % | 33 % | 25 % | 11.0 | 23 / 4 / 9 |
+| Jonathan | closes in | 48 | 0 | 15.6 | 92 % | 75 % | 58 % | 50 % | 35 % | 23 % | 23 % | 19 % | 8 % | 4.5 | 23 / 6 / 15 |
+| Hank | kit | 48 | 0 | 20.1 | 100 % | 96 % | 92 % | 85 % | 69 % | 40 % | 38 % | 35 % | 25 % | 12.5 | 22 / 7 / 7 |
+| Hank | closes in | 48 | 0 | 18.8 | 98 % | 94 % | 79 % | 71 % | 60 % | 42 % | 38 % | 33 % | 27 % | 12.4 | 17 / 11 / 7 |
+| Vera | kit | 48 | 0 | 20.1 | 100 % | 96 % | 90 % | 81 % | 69 % | 54 % | 54 % | 50 % | 38 % | 23.7 | 16 / 9 / 5 |
+| Vera | closes in | 48 | 0 | 20.0 | 100 % | 100 % | 85 % | 79 % | 65 % | 46 % | 46 % | 40 % | 25 % | 10.9 | 23 / 9 / 4 |
+
+The closing-in bot does worse than the kit bot for Mike and Jonathan (33 and 50 % after floor 4,
+against 71 and 58 % in #120's floors 1-4 runs): with the bosses at 1.3x it stands in reach of
+them for longer, and most of its deaths are bosses (29 and 23 of 48). For Hank and Vera the two
+bots stay within about 10 points of each other.
+
+Against what #120 expected (24 seeds):
+
+- **Alive after floor 4: -10 points on average** (expected about -10), after floor 8 -7
+  (expected about -5). Mike drops most (-19, the proposal measured -17 for him): he is back at his
+  v0.15b band (58 %) after floor 4; the others stay above theirs. After floor 8 all four are still
+  20-30 points above the v0.15b band; the playtest says whether floors 5-8 need `[floor_hp]` too.
+- **Floor 8**: 13 of the 192 runs die there (21 in v0.16b), 11 of them to De Cthulhu (16); its
+  fight 20 s median (23 s).
+- **The bosses of floors 1-7** take 8-14 s at the median (7-13 s), within Mark's 30 s.
+- **The Great ones** (boss fights, median / mean): floor 12 27 / 34 s (41 / 48 s), floor 13
+  33 / 39 s (48 / 56 s), floor 14 71 / 99 s (94 / 108 s). Floors 12-13 land as expected; floor 14
+  (all three Greats at once, `boss_count` 3) sits at the top of the expected 35-70 s at the median,
+  and its mean stays high from a tail of long fights (a quarter over 2 minutes, the longest 8). Not
+  turned further: 0.3 would bring floor 14 to about 30 s and make the end the easiest part of the
+  run (#120 §8.2); a lever of its own if Mark wants it, `[floor_hp] floor_14` or the Greats again.
+- **Whole runs finished: 53 of 192** (48 + 1 at the cap before). Floors 12-14 got easier with the
+  Greats at 0.65, which makes up for the harder bosses earlier; #120's 24-seed try had them
+  unchanged too (21 against 22 of 96).
+
+Weapons (`weapon_probe.gd --only=<id> --character=N --seeds=12 --floors=4`, god mode, x the
+character's median weapon of #120, the other 63 weapons unchanged from #120):
+
+| Weapon | Mike | Jonathan | Hank | Vera | mean | #120 |
+|---|---|---|---|---|---|---|
+| Coffee Pods (lob fix) | 1.04 | 1.01 | 1.07 | 1.01 | 1.03 | 1.74 / 1.03 / 1.07 / 1.04, mean 1.22 |
+| Birthday Cake (landDamage 1.0) | 1.11 | 1.10 | 1.19 | 1.09 | 1.12 | 1.58 / 1.57 / 1.57 / 1.60, mean 1.58 |
+| Forgotten Lunchbox (lob fix, Toxic) | 0.94 | 0.91 | 0.98 | 0.91 | 0.93 | 0.94 / 0.93 / 0.99 / 0.95, mean 0.95 |
+
+No weapon above 1.4x any more; the three fastest melee weapons are unchanged (0.68-0.70x, proposal
+6: left).
+
+Toxic (the full Toxic build of #120, floors 1-8, 24 seeds): Toxic's share of all damage 11.8 % for
+Mike (8.3 %) and 12.1 % for the bare player in god mode (13.2 %); the limit is 35 %. The god-mode
+share did not rise: with the lob fix the Lunchbox's landings hit colleagues it used to miss, so
+the direct damage grew too. Mike's Toxic build alive after floor 4 / 8: 42 / 21 % (58 / 25 % in
+v0.16b, now with the bosses at 1.3x).
+
+The Deadline Headband at 2½ hearts: on you 2.2 % of combat time in the 31 runs that carry it
+(2.1 % in the 37 of #120). The bot finds it late, when it has more hearts, so the change is for a
+person low on health more than for the bot.
+
+**The §6 test as changed** (`--build=kitmelee`: the kit, pedestals with a shot weapon left;
+`--build=kitshot`: the kit, pedestals with a swing left; both the kit bot, 48 seeds, floors 1-4):
+
+| Character | kit | kit + melee weapons | kit + shot weapons | gap (melee - shot) |
+|---|---|---|---|---|
+| Mike | 56 % | 58 % | 31 % | 27 |
+| Jonathan | 67 % | 69 % | 44 % | 25 |
+| Hank | 85 % | 98 % | 50 % | 48 |
+| Vera | 81 % | 88 % | 50 % | 38 |
+
+It fails too, by 25-48 points (the old test: 45-79). The kit plus shot weapons is worse than the
+bare kit: a shot weapon's trade (Birthday Cake fire rate x0.6, Staple Gun damage x0.55, the
+Lunchbox x0.75) is a stat, and the kit's swing follows the same stats, so picking up shot weapons
+weakens the swing that does most of the work. The lever is the one #120 named and did not measure:
+a shot weapon's trade on its shots only (or `[player] shot_damage_mult`), a small Core change;
+not taken here (Mark took "no number changes").
+
 ### v0.16c: Vera starts with three hearts (Mark, 24 Dec 2026)
 
 Mark's mail of 24 Dec 2026: "Vera 3 hartjes". Vera's `stats.health` in `theme.json` is **+1**

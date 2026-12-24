@@ -61,6 +61,26 @@ func test_a_lob_lands_on_its_target_and_leaves_a_zone() -> void:
 	check(s.enemies.has_status(e, s.statuses.index_of("wet")), "the puddle makes it wet")
 
 
+## v0.16d (docs/reference/tuning.md, proposal 3 of #120): a colleague standing on you, or right
+## next to you off the aim, is hit by a lob (it was never picked: the Coffee Pods' stalled room).
+func test_a_lob_at_point_blank_hits() -> void:
+	# A shot starts 6 units ahead of you (CoreSim._fire; agy's review): F.at(6, 0) is exactly on its
+	# start (the aim's direction, then it lands on the colleague), F.at(9, 0) with a small landing
+	# lands on the colleague instead of 24 units out, the other two are behind the start, off the aim.
+	for case in [[F.at(6, 0), 20.0, "exactly where the shot starts"], [F.at(9, 0), 6.0, "on you, with a small landing"],
+			[F.at(0.5, 0), 20.0, "standing on you"], [F.at(-12, 6), 30.0, "behind you, off the aim"]]:
+		var lob := F.item("t_lob", [F.mod("lob", "shape", {"landRadius": case[1], "landDamage": 1.0})])
+		var s := F.sim([lob], "LOBNEAR1")
+		var e := F.add_enemy(s, case[0])
+		var hp0: float = s.enemies.hp[e]
+		s.step(Vector2.ZERO, 0)
+		for t in 90:
+			if s.enemies.hp[e] < hp0 or s.proj.live == 0:
+				break
+			s.step(Vector2.ZERO, -1)
+		check(s.enemies.hp[e] < hp0, "a lob hits a colleague %s" % case[2])
+
+
 func test_a_lob_flies_over_a_desk() -> void:
 	var lob := F.item("t_lob", [F.mod("lob", "shape", {"seek": 0.0})])
 	var s := F.sim([lob], "LOBDESK1")

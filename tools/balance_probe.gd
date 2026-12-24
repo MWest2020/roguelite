@@ -20,10 +20,13 @@ extends SceneTree
 ##   melee   only the kit's swing items, pedestals with a shot weapon left, the melee bot (it closes
 ##           in) and it holds fire unless a swing is in reach, so it never shoots;
 ##   ranged  the kit without swing items, pedestals with a swing left, the ranged bot.
+## v0.16d (the §6 test as Mark took it, 24 Dec 2026: every character carries a swing):
+##   kitmelee the whole kit, pedestals with a shot weapon left (the kit plus melee weapons);
+##   kitshot  the whole kit, pedestals with a swing left (the kit plus shot weapons).
 ## --items=a,b adds start items (a forced build, e.g. a full Toxic build). --melee-bot plays any build
 ## with the melee bot (it closes in to swing reach; with the kit it still shoots out of reach).
 ## godot --headless --path . --script res://tools/balance_probe.gd -- --character=N [--seeds=N
-##   --first=K --floors=F --build=kit|melee|ranged --items=id,id --god --no-human --jsonl=PATH]
+##   --first=K --floors=F --build=kit|melee|ranged|kitmelee|kitshot --items=id,id --god --no-human --jsonl=PATH]
 
 func _initialize() -> void:
 	var seeds := 24
@@ -107,6 +110,8 @@ func _run(s: CoreSim, defs: Array, floors: int, build: String, human: bool, mele
 	bot.open_chests = true
 	bot.human = human
 	bot.melee = build == "melee" or melee_bot
+	# v0.16d: after a minute of one fight it goes for the spawner (the 90-minute run of #120).
+	bot.spawner_after = 60.0
 	var n_st := s.statuses.count()
 	var ids: Array = []
 	for k in n_st:
@@ -299,9 +304,9 @@ func _floor_rec(n_st: int) -> Dictionary:
 
 ## A weapon of the other build is not taken (a shot weapon: modules and no swing).
 static func _allowed(it: ItemDef, build: String) -> bool:
-	if build == "melee":
+	if build == "melee" or build == "kitmelee":
 		return not (it.swing.is_empty() and not it.modules.is_empty())
-	if build == "ranged":
+	if build == "ranged" or build == "kitshot":
 		return it.swing.is_empty()
 	return true
 

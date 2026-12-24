@@ -31,6 +31,12 @@ var power := false
 ## reach instead of keeping its shooting distance, so a melee build is played as one (the forced-build
 ## probe, tools/melee_probe.gd). Off by default: the fuzzer, the tests and the goldens play as before.
 var melee := false
+## v0.16d (docs/reference/tuning.md, the 90-minute run of #120): after this many seconds of one
+## fight the bot walks at the nearest spawner (De Zwam calls a colleague every few seconds, and
+## the nearest-first bot could trade with its calls for an hour on floor 12 while a person walks
+## to it). 0 is off, the default: the fuzzer, the tests and the goldens play as before.
+var spawner_after := 0.0
+var _fight_ticks := 0
 
 
 func decide(sim: CoreSim) -> void:
@@ -39,6 +45,7 @@ func decide(sim: CoreSim) -> void:
 	use = false
 	power = sim.senior_ready() and sim.enemies.alive_count() >= 2 and sim.tick % 2 == 0
 	var pp := sim.player_pos
+	_fight_ticks = 0 if sim.doors_open else _fight_ticks + 1
 	if sim.doors_open and sim.floor_mode and open_chests:
 		for p in sim.pickups:
 			if p.kind == "chest" and not p.opened:
@@ -97,11 +104,17 @@ func decide(sim: CoreSim) -> void:
 			t = alt
 		else:
 			circle = true
+	var hunt := -1
+	if spawner_after > 0.0 and _fight_ticks > int(spawner_after * CoreSim.TICKS_PER_SECOND):
+		hunt = _nearest_spawner(sim, pp)
+		if hunt >= 0:
+			t = hunt
+			circle = false
 	var ep: Vector2 = sim.enemies.pos[t]
 	var to_e := ep - pp
 	aim = posmod(roundi(to_e.angle() / (PI / 4.0)), 8)
 	var true_aim := aim
-	var stuck := (sim.tick - sim.last_damage_tick) > int(STUCK_SECONDS * CoreSim.TICKS_PER_SECOND)
+	var stuck := hunt >= 0 or (sim.tick - sim.last_damage_tick) > int(STUCK_SECONDS * CoreSim.TICKS_PER_SECOND)
 	var want := clampf(sim.stats.get_stat("range") * 0.6, 60.0, 190.0)
 	if melee and not sim.cur_swing().is_empty():
 		want = maxf(float(sim.cur_swing().get("reach", 60.0)) * 0.7, 18.0)
@@ -135,6 +148,20 @@ func decide(sim: CoreSim) -> void:
 			aim = posmod(true_aim + (1 if h % 2 == 0 else -1), 8)
 		elif h < 40:
 			aim = -1
+
+
+## The nearest living spawner (enemies.json `spawner`), or -1.
+static func _nearest_spawner(sim: CoreSim, from: Vector2) -> int:
+	var best := -1
+	var best_d := INF
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] == 0 or not sim.enemy_defs[sim.enemies.type[e]].get("spawner", false):
+			continue
+		var d := sim.enemies.pos[e].distance_squared_to(from)
+		if d < best_d:
+			best_d = d
+			best = e
+	return best
 
 
 ## Floors: the door on the shortest way to the nearest unvisited room (the boss room only when
