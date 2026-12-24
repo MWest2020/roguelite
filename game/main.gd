@@ -1843,7 +1843,10 @@ func _freed_step(dt: float) -> void:
 			fs.flip_h = away > 0.0 if not gone else away < 0.0
 			if gone:
 				var w: Vector2 = f[7]
-				f[7] = sim.room.resolve_circle(w + Vector2(away * FREED_WALK * dt, 0.0), 10.0, false)
+				# Round 4: away from the player in 2D (straight sideways walked into desks in place).
+				var dir2 := (w - sim.player_pos).normalized() if w.distance_squared_to(sim.player_pos) > 1.0 else Vector2(away, 0.0)
+				dir2 = (dir2 + Vector2(away * 0.6, 0.0)).normalized()
+				f[7] = sim.room.resolve_circle(w + dir2 * FREED_WALK * dt, 10.0, false)
 			# The jolt: a flat white flash first, a pixel of static while the AI leaves.
 			var calm := age >= EnemyAnim.DEATH_GLITCH
 			fs.z_index = -1 if calm else 0
@@ -1852,10 +1855,13 @@ func _freed_step(dt: float) -> void:
 			if age < 0.06:
 				fs.modulate = HIT_FLASH
 			else:
-				var a := float(df[1]) * (0.5 if calm else 1.0)
+				var a := float(df[1]) * (0.7 if calm else 1.0)
 				fs.modulate = Color(0.7, 0.7, 0.78, a) if calm else Color(1.3, 1.3, 1.3, a)
 			var jit := float((int(age * 60.0) % 3) - 1) if not calm and age > 0.06 else 0.0
 			fs.position = GameView.to_screen(f[7]) + Vector2(jit, FEET)
+			# Round 5: the free lands as an impact: a pop (1.12 down to 1) over the first 0.1 s.
+			var pop := clampf(1.0 - age / 0.1, 0.0, 1.0) * (0.06 if int(f[4]) >= 2 else 0.12)
+			fs.scale = Vector2(1.0 + pop, 1.0 + pop)
 			keep.append(f)
 			continue
 		var p: float = 1.0 - float(f[1]) / float(f[2])

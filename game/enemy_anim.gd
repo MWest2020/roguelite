@@ -39,6 +39,7 @@ const HIT_F1 := 4
 ## Round 4 (both reviewers): the motion into the pose gets half the windup, the held tell the rest.
 const WINDUP_F1 := 0.22
 const WINDUP_HELD := 0.52
+const MOTION_TICKS := 6.0
 ## The freed colleague (the death row): the jolt and the glitch (frames 1-3) over DEATH_GLITCH s,
 ## the plain colleague dazed (frame 4) for DEATH_DAZED s, then it walks off (frames 5-6) for
 ## DEATH_WALK s, fading over the last DEATH_FADE s of it.
@@ -59,8 +60,13 @@ static func pick(sim: CoreSim, e: int, anim: Dictionary, moved: bool, speed := 0
 	var hit := en.hurt_tick[e] >= 0 and since_hit >= 0 and since_hit < HIT_TICKS
 	match phase:
 		EnemyPhase.WINDUP:
+			# Round 5: the two motion frames get at least MOTION_TICKS each, even in a short windup
+			# (never more than a third of it each); the held tell takes the rest.
 			var f := EnemyPhase.fill(sim, e)
-			return ["windup" + rs, 0 if f < WINDUP_F1 else (1 if f < WINDUP_HELD else 2)]
+			var w := maxf(en.mv_len[e] * CoreSim.TICKS_PER_SECOND, 1.0)
+			var f1 := maxf(WINDUP_F1, minf(MOTION_TICKS, w / 3.0) / w)
+			var f2 := maxf(WINDUP_HELD, f1 + minf(MOTION_TICKS, w / 3.0) / w)
+			return ["windup" + rs, 0 if f < f1 else (1 if f < f2 else 2)]
 		EnemyPhase.ROAR:
 			return ["surprised", SURPRISE_ROAR + (sim.tick / ROAR_TICKS) % 2]
 		EnemyPhase.STRIKE:

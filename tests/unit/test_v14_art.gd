@@ -162,4 +162,6 @@ func test_rim_material_follows_the_floor() -> void:
 		mat.set_shader_parameter("rim_alpha", float((sil.get("alpha", {}) as Dictionary).get(look, sil.get("default", 0.3))))
 		var a := float(mat.get_shader_parameter("rim_alpha"))
 		check(a > 0.0, "the rim is on for look '%s' (%s)" % [look, a])
-	check(float(mat.get_shader_parameter("rim_alpha")) >= 0.5, "the deep floor gets the strong rim")
+	# v0.17 round 5: on style A's own outlines the rim is a faint lift; the deep floor still gets
+	# about twice the default.
+	check(float(mat.get_shader_parameter("rim_alpha")) >= 2.0 * float(sil.get("default", 0.3)) - 0.001, "the deep floor gets the stronger rim")

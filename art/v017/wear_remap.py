@@ -172,7 +172,15 @@ def shirt_mask(fig, shirt, box):
     """The new figure's shirt pixels: near one of its three tones, inside the torso box (+1)."""
     rgb = fig[..., :3].astype(int)
     d = np.min([np.abs(rgb - np.array(c)).sum(-1) for c in shirt], axis=0)
-    m = (d <= 60) & (fig[..., 3] > 0)
+    m = (d <= 40) & (fig[..., 3] > 0)
+    # round 5: never on the figure's edge pixels (next to transparent or to ink), so a pattern
+    # stays inside the shirt's outline
+    solid = fig[..., 3] > 0
+    ink = solid & (fig[..., :3].astype(int).sum(-1) < 110)
+    bad = ~solid | ink
+    near = np.zeros_like(bad)
+    near[1:] |= bad[:-1]; near[:-1] |= bad[1:]; near[:, 1:] |= bad[:, :-1]; near[:, :-1] |= bad[:, 1:]
+    m &= ~near
     keep = np.zeros_like(m)
     keep[max(box[1] - 1, 0):box[3] + 2, max(box[0] - 1, 0):box[2] + 2] = True
     return m & keep
@@ -204,7 +212,10 @@ def main():
     wear = {k: v for k, v in theme["wear"].items() if not k.startswith("_")}
     zones = {k: v for k, v in theme["wear_zones"].items() if not k.startswith("_")}
     below = theme.get("wear_below", {})
-    variants = {k: v for k, v in theme["wear_variants"].items() if not k.startswith("_")}
+    # the pieces' own per-character strips as they were at SRC_COMMIT (a re-run reads the same)
+    src_theme = json.loads(subprocess.run(["git", "-C", str(REPO), "show", f"{SRC_COMMIT}:themes/b_helpdesk/theme.json"],
+                                          capture_output=True, check=True).stdout)
+    variants = {k: v for k, v in src_theme["wear_variants"].items() if not k.startswith("_")}
     blink = {k: v for k, v in theme["blink"].items() if not k.startswith("_") and k.startswith("wear/")}
     OLD, NEW = old_anchors(), new_anchors()
     figs = {}
