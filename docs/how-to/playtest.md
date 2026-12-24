@@ -90,8 +90,9 @@ example files (nothing is read or written).
 
 Mark's mails of 23 and 24 Dec 2026: "Next main milestone to focus on is enemy animation, movement
 and attacks", "Uptime should just be health and hearts", style A "voor nu" with "een dark floor,
-wat conceptueel in B is getoond", "Ja je mag bouwen". Released as `playtest-v0.17`. The plan and
-what was built: `docs/plans/v0.17.md` (§11).
+wat conceptueel in B is getoond", "Ja je mag bouwen". Built on branch `v017`, **not released
+yet**: Mark's bar is a score of 8 from two independent reviewers and after three rounds it stands at
+6.4-7.1 (`docs/plans/v0.17.md` §11). The plan and what was built: `docs/plans/v0.17.md` (§11).
 
 - **Health is hearts.** The band's left shows red hearts (two halves each; 2½ for Mike). The
   firewall is gone: its pickup, the shop's offer and the Umbrella give a **backup heart**
