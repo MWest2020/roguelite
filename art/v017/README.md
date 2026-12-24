@@ -23,14 +23,17 @@
   one becomes ink (never across a frame border; soft shadows and auras are left alone; a
   wearable gets no ink where it lies on the body). A pixel is possessed teal after the pass
   exactly when it was before (the glow rule of `game/main.gd` `_glow_texture`).
-- **Furniture and props.** Chroma down 20 %, a little cooler, 7 % darker, the outline closed the
-  same way.
+- **Furniture and props.** Chroma down 30 %, a little cooler, 22 % darker, and luma above 0.40
+  keeps 45 % of its rise (second pass after the first reviews: no desk, cabinet or screen is
+  brighter than a colleague's face, also in greyscale; furniture tops out at luma 0.55); the
+  outline closed the same way.
 - **The floor.** Inside the walkable floor (the shell geometry of `art/departments/build.py`):
   one flat tone in the look's own hue at luma 0.14 (a look that was darker keeps its level), the
   old checker found as a model (tile size and offset) and redrawn as faint tiles with a 1 px
   seam, the old lines (cables, grid lines) a step darker, the old specks (carpet grain, stars,
   the dashed line, the ring) a step lighter in their own hue, and one low two-band pool of light
   under each ceiling panel (+0.016 luma per band). The old dither and baked shade are gone.
+  The open-plan look leaves its olive brown for a cool grey-teal (it read warm and light).
   Mean floor luma over the 42 bases: 0.168 before, 0.131 after (Helpdesk 0.223 to 0.142).
 - **Walls, doors, front walls.** Chroma down 15 %, a touch cooler, and luma above 0.22 keeps
   40 % of its rise, so a white wall no longer outshines the colleagues; the lamps' glass stays.
@@ -44,8 +47,9 @@
 
 ## Enemy sheets and hearts
 
-`build.py` (CONTRACT.md sections 1 and 2): the animation sheets of the first eight types, the
-HUD hearts and the two heart pickups.
+`build.py` (CONTRACT.md sections 1 and 2, second pass after the first review round): the
+animation sheets of the first eight types, the aimed objects and their hand anchors, the HUD
+hearts and the two heart pickups.
 
 - **Provenance.** Model: claude-fable (Claude Code session), 2026-12-24. No image model, no
   prompt-to-image step, no reference images from outside this repository. One deterministic
@@ -67,78 +71,130 @@ HUD hearts and the two heart pickups.
 - **Drawn new in the script, from primitives:** every body, arm, leg and shoe and every pose
   (a small part rig, the method of style A's preview: two-bone limbs, a torso that leans by
   shearing rows, the head on top, each part with its own ink outline `#14121c`), the Intern's
-  cap, all held things (coffee tray and cups, clipboard, ticket, till slip, hourglass, sticky
-  notes, phone, business card, mug, memos, binder, forms, hand bell), the printer's casters,
-  tray, lifting lid, swelling and toner puffs, all dust, sweat, sparks and motion lines, the
-  hearts and the pickups. Eye variants (glowing, shut, wide, flaring white, plain) are pixel
-  edits of the old eyes.
+  cap, all held things, the printer's casters, tray, lifting lid, swelling and toner puffs, all
+  dust, sweat, sparks, smears and motion lines, the aimed objects, the hearts and the pickups.
+- **Proportions.** The colleagues are chunky chibis (a big head on a short body, 44 to 50 px
+  tall, a little taller than the player characters). The two bosses fill their 56 x 80 cell:
+  shoulders 28 px wide, 5 px arms, 6 px legs, a darker block of value (charcoal suit, plum
+  cardigan).
+- **Colour per type.** Klant tan raincoat, Stagiair pale hoodie and green cap, Projectmanager
+  blue with a big cream clipboard, Scrum Master green hoodie, Recruiter mustard blazer,
+  Manager charcoal, HR plum. Dark trousers and jackets are lifted so nobody is dark on dark.
+- **Eyes.** The possessed teal is one or two pixels per eye (plus the old glow at the ear), in
+  an eye shape of the type's own: the Klant squints behind his glasses, the Stagiair's are
+  wide, the Projectmanager's a level line, the Scrum Master's small and round, the Recruiter's
+  half-lidded, the Manager's under a heavy brow, HR's round behind hers. Wide (startled), shut,
+  flaring white (the death jolt) and plain (freed) are pixel edits of the same boxes. The
+  deeper stages (c2, c3) keep the eyes of the old strips.
+- **The held tell** (third frame of each wind-up row) carries a 1 px contour by threat class:
+  a projectile move (aimed shot, fan, ring) yellow `#ffe854`, a body move that hits for two
+  (dash, slam) orange `#ff9a3c`, a harmless move (summon, rally) lilac `#c9a4ff`. The contour
+  is one closed line round the body and what it holds; dust, sparks, toner puffs, loose specks
+  and the printer's casters get none. No frame of the surprised row has a contour.
 - **Rules kept.** No text, letter or digit anywhere; no gore (the death row is a glitch, then
   the plain colleague walks off; the freed frames use the human head and skin on every stage).
   The script checks every frame: a pixel inside the game's glow rule may only come from the
   head layer (the possessed eyes and the old tentacles) or the death glitch, and anything that
   falls outside a cell is cut, inked at the cut and reported on the console.
-- **The held tell** (third frame of each wind-up row) carries the 1 px contour `#ffe854`
-  outside the ink.
 
 ### Files
 
 | File | Size | Grid |
 |---|---|---|
-| `themes/b_helpdesk/anim/de-klant.png`, `de-stagiair.png`, `de-projectmanager.png`, `de-scrum-master.png`, `de-printer.png`, `de-recruiter.png`, each with `-c1`, `-c2`, `-c3` | 264 x 576 | 6 x 9 cells of 44 x 64 |
-| `themes/b_helpdesk/anim/boss-manager.png`, `boss-manager-c3.png` | 336 x 720 | 6 x 9 cells of 56 x 80 |
-| `themes/b_helpdesk/anim/boss-hr.png`, `boss-hr-c3.png` | 336 x 880 | 6 x 11 cells of 56 x 80 |
-| `themes/b_helpdesk/hud/hearts.png` | 88 x 10 | 8 frames of 11 x 10 |
+| `themes/b_helpdesk/anim/de-klant.png` and `-c1`, `-c2`, `-c3` | 264 x 704 | 6 x 11 cells of 44 x 64 |
+| `themes/b_helpdesk/anim/de-stagiair.png`, `de-projectmanager.png`, `de-scrum-master.png`, `de-printer.png`, `de-recruiter.png`, each with `-c1`, `-c2`, `-c3` | 264 x 576 | 6 x 9 cells of 44 x 64 |
+| `themes/b_helpdesk/anim/boss-manager.png`, `boss-hr.png`, each with `-c3` | 336 x 880 | 6 x 11 cells of 56 x 80 |
+| `themes/b_helpdesk/anim/<sheet>-aim.png` for de-klant, de-projectmanager, de-scrum-master, de-printer, boss-manager, boss-hr and their stage sheets | 48 x 16 | 3 cells of 16 x 16: sets A, B, C |
+| `art/v017/anchors.json` | | the hand's grip point per directional set |
+| `themes/b_helpdesk/hud/hearts.png` | 132 x 10 | 12 frames of 11 x 10 |
+| `themes/b_helpdesk/hud/backup-break.png` | 33 x 10 | 3 frames of 11 x 10 |
 | `themes/b_helpdesk/props/uptime.png`, `props/firewall.png` | 15 x 14 | the heart and the backup-heart pickup |
-| `art/v017/check.png` | 4736 x 6488 | see below |
+| `art/v017/check.png` | 4736 x 7904 | see below |
 
-Rows in every sheet: 0 `idle` (4 frames), 1 `walk` (4), 2 `windup` (3), 3 `attack` (2), 4 `hit`
-(2), 5 `death` (6), 6 `surprised` (2), 7 `windup_b` (3), 8 `attack_b` (2), and for HR 9
-`windup_c` (3), 10 `attack_c` (2). The Intern has one move: his rows 7 and 8 are empty.
+Rows in every sheet: 0 `idle` (4 frames), 1 `walk` (4; **6 for De Klant and De Stagiair**),
+2 `windup` (3), 3 `attack` (2), 4 `hit` (2), 5 `death` (6), 6 `surprised` (4), 7 `windup_b` (3),
+8 `attack_b` (2), 9 `windup_c` (3), 10 `attack_c` (2). Rows 9 and 10 exist for De Klant, Boss
+Manager and Boss HR. The Intern has one move: his rows 7 and 8 are empty.
+
+### Aimed objects and anchors
+
+For the directional projectile sets the thrown thing is **not** in the held tell frame nor in
+the strike frame (an open hand is); the game draws it at the hand, turned to the aim. The first
+two wind-up frames still show it being drawn. `<sheet>-aim.png` has one 16 x 16 cell per set
+(A, B, C; an empty cell for a set without one): the thing pointing right, its grip point at
+cell pixel (3, 8). `anchors.json` gives, per sheet name (the stage sheets repeat their base)
+and set, `tell` and `strike`: the grip point in the held tell frame and in the strike frame, as
+`[x, y]` from the cell's bottom-centre (x = pixel column minus half the cell width, y = pixel
+row minus the cell height, so up is negative), facing right.
+
+| Sheet | Set | Thing |
+|---|---|---|
+| de-klant | B | a complaint card with a red stamp |
+| de-klant | C | three cards, fanned (in his front hand) |
+| de-projectmanager | A | the ticket |
+| de-scrum-master | B | three sticky notes, fanned |
+| de-printer | A | a sheet (the anchor is the tray's mouth) |
+| boss-manager | A | a spread of memos |
+| boss-hr | A | three forms |
 
 ### What each row shows
 
-Shared by the seven human types: **hit** 1 thrown back, eyes shut, arms out, what he held in
-the air; 2 half way back. **death** 1 a jolt, stiff, eyes flaring white; 2 rows slipping
-sideways, teal and violet pixels peeling off; 3 the possessed and the plain picture in bands
-of one bad signal; 4 the plain colleague, dazed, a hand at the head, stars over it; 5 and 6
-two confused steps away. **surprised** 1 a hop (feet 3 px up), arms out, eyes wide, mouth an
-O; 2 landed, leaning back, hands up.
+Shared by the seven human types. **hit**: 1 a tight crunch away from the player (to the left):
+knees bent, head snapped back, arms in tight, eyes shut, an impact spark on the struck side;
+2 half way back. **death**: 1 a jolt, stiff, eyes flaring white; 2 rows slipping sideways, teal
+and violet pixels peeling off; 3 the possessed and the plain picture in bands of one bad signal;
+4 the plain colleague, dazed, a hand at the head, a swirl over it; 5 and 6 two confused steps
+away. **surprised**: 1 the startle, a recoil away from the player, hands up at the chest, feet
+3 px off the floor, eyes wide, mouth an O; 2 landed, still leaning back, wide-eyed; 3 dazed
+(after a dash into a wall): slumped, the head lolling, eyes shut, a swirl and stars over it;
+4 rage (a boss changing phase): the body swelled, fists clenched, shouting, static sparks.
+**Strikes** carry a white smear in front of the throwing or slamming arm; **follow-throughs**
+are hunched far forward, an arm dropped to the floor, a foot in the air.
 
-| Type | idle | walk | windup / attack (move A) | windup_b / attack_b (move B) | its own touch in hit, surprised, death |
-|---|---|---|---|---|---|
-| De Klant | looks at and taps his watch, a foot tapping | a stomp, one foot lifted high, dust | **dash**: drops low and leans far back, heel dug in, a fist raised, shouting, dust; the lunge with coat tails flying; then bent over, hands at the knees, panting | **aimed shot and rant**: a long till slip held high over the head, the other hand pointing, shouting; the arm thrown forward, the slip leaving; then bent forward, off balance | coat tails fly up in the hop |
-| De Stagiair | bounces with the coffee tray, a blink | a scurry, the back foot kicked up, the cups jiggling | **dash**: a sprinter's start, head down, cheeks puffed, the tray clutched, coffee slopping, dust; headlong with the tray trailing and a cup flying off; then skidding on his heels, arms flailing, tray and cups in the air | none | the cap jumps off his head; freed, he holds the empty tray on edge |
-| De Projectmanager | lifts and checks her clipboard, a blink | a brisk, upright step | **aimed shot**: a large ticket held high behind the head, the other hand pointing; the arm thrown forward, the ticket leaving; then bent forward, off balance | **rally**: a crouch, then up on the toes, the clipboard raised like a flag and a fist pumping high; a jump with both arms up and sparks; then landed, hands hanging, puffing | the clipboard in the air; freed, it dangles from her hand |
-| De Scrum Master | holds his hourglass, looks at it, turns it over, a foot tapping | a march, knees high, arms pumping | **slam** (the timebox): the hourglass lifted, then up on the toes with it high in both hands; down on the floor with dust and impact lines; then crouched over it, eyes shut, stars round the head, the hourglass on its side | **fan**: the arm wound far back with a spread of sticky notes, the other palm forward; the arm swept forward, three notes leaving in a fan; then bent over, off balance | the hourglass tumbles; freed, it hangs from his hand |
-| De Printer | the status light blinks, the body hums, a sheet peeks out | scoots and rocks on its casters, tipping front and back, a small hop between | **aimed shot** (the feed): the tray slides out with a sheet, the lid lifts wide, the scanner bar lit; the lid slams shut, the body lunges and the sheet flies; then tipped forward, tray drooping, lid ajar, a puff of smoke, the light red | **ring** (the toner): the whole machine swells in three steps, lid ajar, toner puffing at the seams; flattened wide with a ring of toner clouds, the lid blown open; then shrunk and sagging, clouds settling | hit: rocked back, the lid popped, a sheet jolted out; surprised: a hop, lid and tray fly open, sheets in the air; death 4-6: a plain printer, screen dark, a sheet sliding out, a small hop |
-| De Recruiter | scrolls his phone, taps it, a hand through the quiff with a grin | a swagger: leaning back, long sliding steps, the free arm swinging | **summon**: the phone held high with signal lines, the other arm beckoning, on his toes; the arm swept forward, pointing; then looking at his phone | **dash** (the pitch): leans back and digs in, a business card held out front with a glint; the lunge with the card; then bent over, panting, the card in the air | the phone fumbled into the air |
-| Boss Manager | sips his mug, a foot tapping | a heavy stride, a deep dip and dust on each landing | **fan and ring** (the memos): the chest swells in three steps while the arm winds back and up with a spread of five sheets; the arm swept forward, four sheets leaving in a fan, the tie flying; then bent over, off balance | **dash**: head down like a bull, a fist cocked high, steam at the ears, a heel scraping; the lunge, tie flying; then bent over, panting | the mug in the air, tipping |
-| Boss HR | the binder clasped to the chest, adjusts her glasses, taps the binder | prim: tiny steps under the skirt, the body hardly moving, the nose up | **3-form shot**: four forms fanned high over the head, the other hand pointing; the arm thrown forward, three forms leaving; then bent forward, off balance | **summon** (the training): a hand bell lifted, then rung high on her toes, the other arm beckoning; the arm swept forward, pointing; then lowered | **slam** (rows 9, 10): the binder lifted, then up on the toes with it high in both hands; flat on the floor with dust and impact lines; then crouched over it, eyes shut, stars. Hit and surprised: the binder and loose sheets in the air |
+| Type | idle | walk | A (rows 2, 3) | B (rows 7, 8) | C (rows 9, 10) | its own touch |
+|---|---|---|---|---|---|---|
+| De Klant | taps his watch, looks up with a sigh, a foot tapping | 6 frames: a heavy stomp far forward, fists swinging, dust on each stomp | **dash** (orange): drops low and leans far back, heel dug in, a fist raised, shouting; the lunge, coat tails flying; then stumbling, hunched | **aimed card** (yellow): one hand high behind the head, the other pointing; the throw; then hunched forward | **rant** (yellow): the chest swells, a huge yell, both hands flung up; both arms flung forward; then bent over, hands at the knees, panting | startled with a hand at his chest; his rage shakes a fist |
+| De Stagiair | bounces with the coffee tray, a real hop, a blink | 6 frames: a high bouncy scurry, off the floor between steps, cap and cups jumping | **dash** (orange): a sprinter's start, head down, cheeks puffed, the tray clutched, dust; headlong, the tray trailing, a cup flying; then skidding on his heels, tray and cups in the air | none | none | the cap jumps off his head; freed, he holds the empty tray on edge |
+| De Projectmanager | checks her big clipboard, taps it, a blink and a foot tap | brisk and upright, the clipboard swinging like a pendulum | **aimed shot** (yellow): one hand high behind the head, the other pointing, the clipboard tucked; the throw; then hunched, the clipboard dropped low | **rally** (lilac): a crouch, then up on the toes, the clipboard raised like a flag, a fist pumping; a jump, both arms up, sparks; then landed, puffing | none | hit and startled: the clipboard clutched to the chest or in the air |
+| De Scrum Master | looks at his hourglass, turns it over, a foot tapping | a march: knees high, fists pumping to the chin | **slam** (orange): the hourglass lifted, then up on the toes with it high in both hands; down on the floor, dust and impact lines; then kneeling over it, eyes shut, a swirl, the hourglass on its side | **fan** (yellow): the arm wound far back and flat, the other palm forward; the arm swept forward; then hunched | none | the hourglass tumbles over his head; in his rage he shakes it |
+| De Printer | the status light blinks, the body hums up and down, a sheet peeks out | scoots and rocks on its casters, tipping front and back, a hop between, the tray bouncing | **aimed shot** (yellow): the tray slides out, the lid lifts wide, the scanner bar lit; the lid slams, the body lunges; then tipped forward, tray drooping, lid ajar, smoke, the light red | **ring** (yellow): the whole machine swells in three steps, toner puffing at the seams; flattened wide in a ring of toner clouds, the lid blown open; then shrunk and sagging | none | hit: crunched flat and shoved back; startled: lid and tray jump open, sheets in the air; dazed: tipped, a sheet hanging out; rage: swollen, sparks and smoke; death 4-6: a plain printer, screen dark, a sheet sliding out, a small hop |
+| De Recruiter | scrolls his phone, taps it, a hand through the quiff with a grin | a swagger: leaning back, the hips leading, the free arm swinging wide | **summon** (lilac): the phone held high with signal lines, the other arm beckoning, on his toes; the arm swept forward, pointing; then slumped over his phone | **dash** (orange): leans back and digs in, a business card held out with a glint; the lunge with the card; then stumbling, the card in the air | none | the phone fumbled into the air |
+| Boss Manager | a stack of memos under one arm, sips his mug, a foot tapping | heavy and deliberate: long strides, a deep dip and dust on each landing | **memo fan** (yellow): the arm wound far back and flat, the other palm forward; the arm swept forward, tie flying; then hunched | **dash** (orange): head down like a bull, a fist cocked high, steam at the ears; the lunge, tie flying; then stumbling | **memo ring** (yellow): the chest swells in three steps, arms spread, five memos circling him; a stomp, arms flung wide, the memos flying out all round; then deflated and slumped, one memo fluttering | mug and memos in the air when startled; his rage swells the chest, steam at the ears |
+| Boss HR | the binder clasped to the chest, adjusts her glasses, taps the binder | prim: tiny quick steps under the skirt, the nose up, the free hand flicking | **3-form shot** (yellow): the forms drawn low at the hip like a blade, crouched, the other hand pointing; a low sweep forward; then hunched | **summon** (lilac): the hand bell lifted, then rung high on her toes, the other arm beckoning; the arm swept forward, pointing; then lowered | **slam** (orange): the binder lifted, then up on the toes with it high in both hands; flat on the floor, dust and impact lines; then kneeling over it, a swirl | startled with a hand at her chest, binder and sheets in the air; in her rage forms fly round her |
 
 ### Hearts
 
-`hearts.png`, left to right: red full, red half (left half filled), red empty; backup full,
-backup half; overworked full, overworked half, overworked empty. The shapes differ, not only
-the colour: red is a plain round heart with a highlight; backup is amber with two metal plug
-pins on top and a dark bolt (the right pin goes dull on the half); overworked is slate-violet,
-cracked down the middle, its right half dropped one pixel. Every heart has a rim of its own
-hue, so it reads on the HUD ink and in greyscale; an empty one is rim and a dark inside.
-`uptime.png` and `firewall.png` are the red and the backup heart with a 1 px ink outline and
-a 1 px light rim for the dark floor (15 x 14; they were 11 x 13 and 11 x 12).
+`hearts.png`, 12 frames: 0 red full, 1 red half (left half filled), 2 red empty, 3 backup full,
+4 backup half, 5 overworked full, 6 overworked half, 7 overworked empty, 8 red half container
+full (the left half of a heart, closed on its straight edge), 9 red half container empty,
+10 overworked half container full, 11 overworked half container empty. The shapes differ, not
+only the colour: red is a plain round heart with a highlight; backup is amber with two light
+metal plug pins on a dark base and a cream-white bolt `#fff8d6` (the right pin goes dull and
+the right half is a dark void on the half frame); overworked is slate-violet, cracked down the
+middle, its right half dropped one pixel, with a strip of pale plaster over the left lobe (the
+crack and the plaster stay on the empty frame, so it differs from red in greyscale too).
+`backup-break.png`: a backup heart used up, in 3 frames: sparking with a crack, split in two
+with sparks, dark halves falling apart. `uptime.png` and `firewall.png` are the red and the
+backup heart with a 1 px ink outline and a 1 px light rim for the dark floor (15 x 14).
 
 ### check.png
 
-Top band: the hearts at 1x on `#14121c`, the same in greyscale, both again at 4x; the two
-pickups on the floor colour at 1x and 4x. Below it, per type: the first idle frame next to the
-held tell of each move, on the floor colour `#1b1f2e`, at 1x (colour and greyscale), then at 2x
-in colour and at 2x in greyscale. Then every sheet at 2x, a column per type and a row per
-stage (bosses: human, then c3), each row of a sheet marked by a coloured bar on its left.
+Top band: the hearts and the break strip at 1x on `#14121c`, in greyscale, both again at 4x
+with the HUD's gap between them; the two pickups on the floor colour at 1x and 4x. Then, per
+type, the first idle frame next to the held tell of each move on the floor colour `#1b1f2e`
+(the aimed object put in the hand at its anchor, pointing right, as the game will): at 1x in
+colour and greyscale, at 2x in colour, at 2x in greyscale. Then the eight human-stage sheets
+side by side at 1x, in colour and greyscale. Then every sheet at 2x, a column per type and a
+row per stage (bosses: human, then c3), each row marked by a coloured bar on its left.
 
 ### Known limits
 
-- The cell is the limit of every pose: a few effect pixels (a sweat drop, the tip of a card)
-  and, on c2 and c3, tentacle tips are cut at the cell edge in the widest frames; the script
-  lists them when it runs.
+- The cell is the limit of every pose: on the human-stage sheets a few effect pixels (the end
+  of a smear, a sweat drop) and on c1 to c3 tentacle tips are cut at the cell edge in the
+  widest frames; the script lists them when it runs.
 - The corruption stages change the head, the skin and the hanging tentacles; the clothes and
-  the held things are the same on every stage.
-- The printer's tell contour is clipped by one pixel at the cell's sides on c2 and c3.
+  the held things are the same on every stage, and c2 and c3 keep the eyes of the old strips.
+- The printer moves by shear, tilt and stretch of its old body, not by redrawn frames; its
+  tell contour is clipped by a pixel at the cell's sides on c2 and c3.
+- The aimed object appears in the first two wind-up frames (drawn in the sprite, not turned to
+  the aim) and is absent from the third on, where the game takes over.

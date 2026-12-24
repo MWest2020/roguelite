@@ -1621,7 +1621,7 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 		var track := float(defs_at[at_idx].get("track", CoreSim.TRACK)) if at_idx < defs_at.size() else CoreSim.TRACK
 		var left_s := en.mv_t[k]
 		if absf(fill - track) < 0.04 or left_s < 0.07:
-			bright = 1.7
+			bright = 1.25
 	elif state == EnemyPool.MV_DASH:
 		off += (dir * 2.0).round()
 	elif state == EnemyPool.MV_PHASE:

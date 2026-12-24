@@ -45,8 +45,10 @@ LIGHTS_X = (120, 360)
 
 CHAR_SAT = 1.30
 DARK_LIFT = 0.055         # added to a character's darkest tones, fading out towards the light ones
-PROP_SAT = 0.80
-PROP_GAIN = 0.93
+PROP_SAT = 0.70
+PROP_GAIN = 0.78
+PROP_KNEE = 0.40          # furniture luma above this keeps PROP_SLOPE of its rise: nothing in the
+PROP_SLOPE = 0.45         # room is brighter than a colleague's face, also in greyscale
 WALL_SAT = 0.85
 WALL_KNEE = 0.22
 WALL_SLOPE = 0.40
@@ -60,6 +62,9 @@ LINE = 0.66              # cables, grid lines
 SPECK = 1.40             # stars, the dashed line, the ring
 POOL_STEP = 0.016        # one band of a light pool lifts the floor's luma by this
 # Never written here: the other v0.17 script (build.py) draws them.
+# A look whose floor leaves its old family: (hue 0-1, saturation). The open-plan floor's olive
+# brown read warm and lighter than it measured; it is a cool grey-teal now.
+FLOOR_FAMILY = {"open": (0.53, 0.22)}
 SKIP = {TH + "props/uptime.png", TH + "props/firewall.png"}
 
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], dtype=float) / 16.0
@@ -357,7 +362,10 @@ def pass_wear(counts: dict[str, int]) -> int:
 
 def furniture(a: np.ndarray, outline: bool = True) -> np.ndarray:
     out = a.copy()
-    out[..., :3] = cool(saturate(a[..., :3], PROP_SAT)) * PROP_GAIN
+    c = cool(saturate(a[..., :3], PROP_SAT)) * PROP_GAIN
+    l = luma(c)
+    target = np.where(l > PROP_KNEE, PROP_KNEE + (l - PROP_KNEE) * PROP_SLOPE, l)
+    out[..., :3] = c * (target / np.maximum(l, 1e-6))[..., None]
     ink = is_ink(a)
     out[ink] = a[ink]
     return close_outline(out) if outline else out
@@ -491,7 +499,7 @@ def drawn(mask: np.ndarray, least: int) -> np.ndarray:
     return out
 
 
-def dark_floor(rgb: np.ndarray, m: np.ndarray) -> tuple[np.ndarray, float, float]:
+def dark_floor(rgb: np.ndarray, m: np.ndarray, family: tuple[float, float] | None = None) -> tuple[np.ndarray, float, float]:
     """The floor of one room base, dark and calm, in the look's own colour family: one flat tone,
     the old checker as faint tiles with a 1 px seam, the old lines (cables, grid lines) a step
     darker and its specks (carpet grain, stars, the dashed line, the ring) a step lighter in
@@ -507,6 +515,8 @@ def dark_floor(rgb: np.ndarray, m: np.ndarray) -> tuple[np.ndarray, float, float
     fam = np.median(rgb[m], axis=0)                                  # the family: the floor's median colour
     fh, fs = hue_sat(fam[None, :])
     fh, fs = float(fh[0]), min(float(fs[0]) * FLOOR_SAT, FLOOR_SAT_MAX)
+    if family is not None:
+        fh, fs = family
     before = float(l[m].mean())
     base_l = max(min(FLOOR_L, before), FLOOR_L_MIN)
     tone = np.full((H, W), base_l)
@@ -527,20 +537,20 @@ def dark_floor(rgb: np.ndarray, m: np.ndarray) -> tuple[np.ndarray, float, float
     tone = np.where(line, base_l * LINE, tone)
     tone = np.where(speck, tone * SPECK, tone)
     own = line | speck                                               # these keep their own hue
-    hh = np.where(own, h, fh)
-    ss = np.where(own, np.minimum(s * FLOOR_SAT, 0.60), fs)
+    hh = np.where(own & (family is None), h, fh)
+    ss = np.where(own & (family is None), np.minimum(s * FLOOR_SAT, 0.60), fs)
     new = at_luma(hh, ss, tone)
     out = rgb.copy()
     out[m] = new[m]
     return out, before, float(luma(out)[m].mean())
 
 
-def room_base(a: np.ndarray, m: np.ndarray) -> tuple[np.ndarray, float, float]:
+def room_base(a: np.ndarray, m: np.ndarray, family: tuple[float, float] | None = None) -> tuple[np.ndarray, float, float]:
     rgb = a[..., :3]
     walls = wall_tone(rgb)
     lamps = lamp_mask(rgb)
     walls[lamps] = rgb[lamps]
-    floor, before, after = dark_floor(rgb, m)
+    floor, before, after = dark_floor(rgb, m, family)
     out = a.copy()
     out[..., :3] = np.where(m[..., None], floor, walls)
     return out, before, after
@@ -557,7 +567,7 @@ def pass_rooms() -> tuple[dict[str, int], dict[str, tuple[float, float]]]:
         name = Path(path).name
         a = load(path)
         if name.startswith("base"):
-            out, before, after = room_base(a, m)
+            out, before, after = room_base(a, m, FLOOR_FAMILY.get(Path(path).parent.name))
             lum[path[len(TH + "room/"):]] = (before, after)
         elif "door" in name or name.startswith("front-wall"):
             out = wall_sprite(a)
