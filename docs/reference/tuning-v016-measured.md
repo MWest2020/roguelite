@@ -386,6 +386,10 @@ Read:
 
 ## 8. Proposals (none merged; Mark decides, each with its default)
 
+**Taken in v0.16d** (Mark, 24 Dec 2026: "ja, go"): 1, 2, 3, 4, 5 (the test, no numbers), 7, 8 and
+9 as their defaults; 6 left as its default says. Re-measured on 48 seeds per character in
+`docs/reference/tuning.md` (v0.16d), which also explains the 90-minute run of §9.
+
 Each tried change ran in a scratch worktree with only that change, on the same seeds as the
 baseline above; "measured" means these runs, 24 seeds per character unless said.
 
@@ -477,7 +481,8 @@ baseline above; "measured" means these runs, 24 seeds per character unless said.
   stuck on floor 12 after 86 rooms, and two god-mode Toxic runs of the bare player (seeds 4 and 20)
   on floors 7-8. They count as alive up to the floor they cleared, not as finished. The Toxic ones
   carry the Forgotten Lunchbox, a lob: most likely the point-blank lob stall of §7; Jonathan's was
-  not looked into.
+  not looked into. (v0.16d: Jonathan's was the bot trading with a spawner's calls, not a softlock;
+  `docs/reference/tuning.md`, v0.16d.)
 - The Toxic share is an estimate at the tick boundary: a colleague freed earlier in the same tick
   by a swing still credits Toxic with its tick (capped at what it lost), and the first tick of a
   fresh Toxic stack is missed. The sim does not record damage by source.

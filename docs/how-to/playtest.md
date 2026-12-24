@@ -86,6 +86,26 @@ Command line: `--no-title` starts straight into a run (with the file used last),
 `--show-confirm`, `--show-menu`, `--show-chars` and `--show-challenges` draw that screen with
 example files (nothing is read or written).
 
+## New in v0.16d (what to try)
+
+Mark's mail of 24 Dec 2026 on the balance measurement (#120): "ja, go. en balancing qua
+moeilijkheidsgraad zal wel vaker voorkomen voordat we echt klaar zijn". Released as
+`playtest-v0.16d`. The proposals of `docs/reference/tuning-v016-measured.md` §8, re-measured on
+48 seeds per character in `docs/reference/tuning.md` (v0.16d):
+
+- **Bosses are tougher**: every boss has 1.3x its hit points (`balance.cfg [enemies]
+  boss_hp_mult`). C.T.H.U.L.H.U. on floor 8 is at 0.75 of its own, so it stays about where it was
+  (0.98x) and the wall at the end of quarter 1 is a little softer.
+- **The Great ones (the bosses of floors 12-14, also in some champion rooms of quarter 2) at about two thirds of their hit points** (`[enemy_hp]` `great_meeting`,
+  `great_deepsea`, `great_deadline` 0.5, on top of the bosses' 1.3x: 0.65): their fights took
+  one to two minutes.
+- **Thrown weapons hit point blank**: a colleague standing on you, or right next to you off your
+  aim, is hit by the Coffee Pods, the Forgotten Lunchbox and the Birthday Cake (before, nothing
+  could hit it and the room did not end).
+- **Birthday Cake** lands for a full hit (was 0.6).
+- **Toxic Environment** ticks harder (0.18 x your damage per second per stack, was 0.12).
+- **Deadline Headband** starts at 2½ hearts or less (was two), so Mike has it from his start.
+
 ## New in v0.16c (what to try)
 
 Mark's mail of 24 Dec 2026: "Vera 3 hartjes". Released as `playtest-v0.16c`.

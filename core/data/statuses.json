@@ -15,7 +15,7 @@
     {"id": "weekend", "target": "both", "duration": 5.0, "speedMult": 1.25, "attackRateMult": 1.2,
      "player": {"duration": 5.0, "moveMult": 1.2, "fireRateMult": 1.25, "swingMult": 1.2, "damageTakenMult": 1.15},
      "stack": {"mode": "intensity", "max": 3}, "cancels": ["monday"], "icon": true},
-    {"id": "toxic",   "target": "both", "duration": 4.0, "dps": 0.12,
+    {"id": "toxic",   "target": "both", "duration": 4.0, "dps": 0.18,
      "player": {"duration": 1.2, "heartEvery": 4.0},
      "stack": {"mode": "intensity", "max": 5},
      "onFreed": {"radius": 50.0, "seconds": 2.5, "every": 1.0, "status": "toxic"}, "icon": true},

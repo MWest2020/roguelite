@@ -11,6 +11,9 @@ var _radius := 28.0
 var _land := 1.0
 var _seek := 25.0
 
+## The shortest throw (units): a lob lands at least this far out.
+const MIN_LAND := 24.0
+
 
 func _init() -> void:
 	uses_spawn = true
@@ -50,19 +53,32 @@ func on_spawn(sim, i: int) -> void:
 		var en: EnemyPool = sim.enemies
 		var best := INF
 		var best_dir := Vector2.ZERO
+		# v0.16d point blank (docs/reference/tuning.md): a colleague this close is a target
+		# whatever the aim, so one standing on you can be hit (it was never picked: a stalled room,
+		# a softlock risk for every lob weapon, rule 7).
+		var near := MIN_LAND + _radius
 		for e in en.count:
 			if en.alive[e] == 0:
 				continue
 			var d: Vector2 = en.pos[e] - pm.pos[i]
 			var l := d.length()
-			if l < 1.0 or l > full or l >= best:
+			if l > full or l >= best:
 				continue
-			if d.dot(pm.dir0[i]) / l >= cosv:
+			if l < 1.0:
+				# On top of you: throw along the aim.
+				best = l
+				best_dir = pm.dir0[i]
+			elif l <= near or d.dot(pm.dir0[i]) / l >= cosv:
 				best = l
 				best_dir = d / l
 		if best < INF:
-			# Thrown at the colleague it picked (the aim has 8 directions; agy's review).
-			to = minf(maxf(best, 24.0), maxf(full, 24.0))
+			# Thrown at the colleague it picked (the aim has 8 directions; agy's review). It lands at
+			# least MIN_LAND out; closer than that it lands on the colleague when its blast would not
+			# reach back to it.
+			var at := maxf(best, MIN_LAND)
+			if at - best >= _radius:
+				at = maxf(best, 1.0)
+			to = minf(at, maxf(full, MIN_LAND))
 			pm.dir0[i] = best_dir
 			pm.vel[i] = best_dir * pm.vel[i].length()
 	pm.travel[i] = to
