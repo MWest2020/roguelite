@@ -876,7 +876,7 @@
    "style": "the threat-class cue of a dash or slam: a heavy shoe scuffed into the carpet and a stamp",
    "seed": 512894543,
    "sample_rate": 22050,
-   "sha256": "aeeecbcbb76d0616596363d0ad0edd90b5ae1405f782fda17e8716cccb7b9e77"
+   "sha256": "13aaf026540e03e716a4fce097753daa9704b386d08d924914e6da6066216e35"
   },
   "cue-shot.ogg": {
    "kind": "tell",
@@ -885,7 +885,7 @@
    "style": "the threat-class cue of a thrown thing: a sheet pulled from a stack and a dull tick",
    "seed": 1849533766,
    "sample_rate": 22050,
-   "sha256": "83699f579f342f0f4df07fc313c4882ad8f059535fd8ca00f1e42a1f32524f73"
+   "sha256": "eac3c61842d0be687559d6e38cfe56d06bc7c55fab8f44db1bbab0a0c686ccff"
   },
   "cue-soft.ogg": {
    "kind": "tell",
@@ -2100,7 +2100,7 @@
    "style": "the aim locks: a dull ballpoint click",
    "seed": 2274335502,
    "sample_rate": 22050,
-   "sha256": "753cd213a7e5d7bd510b94c9b58cf298629f766d96d0d1d946d72bce2006fb03"
+   "sha256": "253625edff7d690127e9f93a0d2b18d30b361ad8afc31d978c7146d5324a827f"
   },
   "player-hurt.ogg": {
    "kind": "hurt",
@@ -2110,6 +2110,33 @@
    "seed": 3867535238,
    "sample_rate": 22050,
    "sha256": "4324115c6328ab1c0d64cbcf56aa1bdeb3035ba00ef3935442137688fe421748"
+  },
+  "rel-dash.ogg": {
+   "kind": "block",
+   "enemy": null,
+   "boss": false,
+   "style": "a dash goes: an office chair kicked off, its castors rolling",
+   "seed": 2928938062,
+   "sample_rate": 22050,
+   "sha256": "0d9cd8ce070baab8c38517bf3a2066dc071924579fd37115b281d94247edf352"
+  },
+  "rel-slam.ogg": {
+   "kind": "block",
+   "enemy": null,
+   "boss": false,
+   "style": "a slam lands: a heavy binder dropped flat",
+   "seed": 1662809191,
+   "sample_rate": 22050,
+   "sha256": "f0f797d76b5bddf56ecc7ef4f497abc817c12dce719607931c4fa6217cc89836"
+  },
+  "rel-throw.ogg": {
+   "kind": "block",
+   "enemy": null,
+   "boss": false,
+   "style": "a thing is thrown: a sheet flicked off the fingers",
+   "seed": 3737311089,
+   "sample_rate": 22050,
+   "sha256": "d23ce7012cdf94bd6bd52c0eb3e6c1456238a588b833b2d5a64f68b51b478a44"
   },
   "release.ogg": {
    "kind": "power",

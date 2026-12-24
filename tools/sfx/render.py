@@ -760,6 +760,9 @@ GENERIC_STYLE = {
     "cue-shot": ("(new in v0.17)", "the threat-class cue of a thrown thing: a sheet pulled from a stack and a dull tick"),
     "cue-soft": ("(new in v0.17)", "the threat-class cue of a harmless move: a soft sleeve rustle"),
     "lock": ("(new in v0.17)", "the aim locks: a dull ballpoint click"),
+    "rel-dash": ("(new in v0.17)", "a dash goes: an office chair kicked off, its castors rolling"),
+    "rel-slam": ("(new in v0.17)", "a slam lands: a heavy binder dropped flat"),
+    "rel-throw": ("(new in v0.17)", "a thing is thrown: a sheet flicked off the fingers"),
 }
 MOVE_STYLE = {
     "dash": ("revs up (a saw) and whooshes", "a chair rolled across the floor"),
@@ -831,14 +834,14 @@ def cue_body_sfx(rng):
     d = 0.3
     scuff = svf(noise(rng, 0.2), glide(300, 110, 0.2, 0.8), 1.4) * np.clip(tt(0.2) / 0.05, 0, 1) * np.linspace(1, 0.5, n_of(0.2))
     scuff = onepole_lp(scuff, 700)
-    return seq([(0.0, scuff, 1.4), (0.03, rumble(rng, 0.2, 140), 0.8), (0.19, thud(rng, 75, 0.11, 0.03, 0.6), 1.4)], d)
+    return hp(seq([(0.0, scuff, 1.4), (0.03, rumble(rng, 0.2, 140), 0.8), (0.19, thud(rng, 75, 0.11, 0.03, 0.6), 1.4)], d), 60)
 
 
 def cue_shot_sfx(rng):
     """A thing about to be thrown: a sheet pulled quickly from a stack and a dull tick as it is held."""
     d = 0.28
     pull = svf(noise(rng, 0.16), glide(700, 1500, 0.16, 0.7), 1.3) * np.clip(tt(0.16) / 0.12, 0, 1)
-    return seq([(0.0, pull, 0.9), (0.17, knock(rng, 1000, 170, 0.06), 0.9)], d)
+    return hp(seq([(0.0, pull, 0.9), (0.17, knock(rng, 1000, 170, 0.06), 0.9)], d), 140)
 
 
 def cue_soft_sfx(rng):
@@ -850,7 +853,27 @@ def cue_soft_sfx(rng):
 def lock_sfx(rng):
     """The aim locks: a ballpoint pen clicked once, dull."""
     d = 0.07
-    return knock(rng, 900, 160, d) * 0.9 + onepole_lp(noise(rng, d), 900) * exp_env(d, 0.006, 0.001) * 0.5
+    return hp(knock(rng, 900, 160, d) * 0.9 + onepole_lp(noise(rng, d), 900) * exp_env(d, 0.006, 0.001) * 0.5, 140)
+
+
+# v0.17 round 6: the release, by class, at the windup's end (the "now" to the ear).
+def rel_dash_sfx(rng):
+    """A dash goes: an office chair kicked off, its castors rolling away (a short low roll)."""
+    d = 0.2
+    roll = svf(noise(rng, d), glide(500, 260, d, 0.8), 1.2) * exp_env(d, 0.08, 0.004)
+    return hp(seq([(0.0, knock(rng, 380, 110, 0.06), 0.8), (0.01, roll, 1.0)], d), 120)
+
+
+def rel_slam_sfx(rng):
+    """A slam lands: a heavy binder dropped flat on the floor."""
+    d = 0.18
+    return hp(seq([(0.0, slap(rng, 0.08, 700, 95), 1.0), (0.0, thud(rng, 70, 0.16, 0.04, 0.7), 1.2)], d), 90)
+
+
+def rel_throw_sfx(rng):
+    """A thing is thrown: a sheet flicked off the fingers."""
+    d = 0.1
+    return hp(svf(noise(rng, d), glide(1200, 1900, d, 0.7), 1.6) * exp_env(d, 0.025, 0.002), 150)
 
 
 def block_sfx(rng):
@@ -992,6 +1015,9 @@ def jobs():
     out.append(("cue-shot", "tell", False, None, cue_shot_sfx))
     out.append(("cue-soft", "tell", False, None, cue_soft_sfx))
     out.append(("lock", "block", False, None, lock_sfx))
+    out.append(("rel-dash", "block", False, None, rel_dash_sfx))
+    out.append(("rel-slam", "block", False, None, rel_slam_sfx))
+    out.append(("rel-throw", "block", False, None, rel_throw_sfx))
     return out
 
 

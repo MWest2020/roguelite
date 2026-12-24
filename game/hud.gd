@@ -691,12 +691,15 @@ func _player_statuses() -> void:
 			var vio := Color(0.59, 0.54, 0.74)
 			var ib := Vector2(hx + 1, BAND + 2)
 			draw_rect(Rect2(hx + 5, HEART_Y + HEART.y, 1, ib.y - HEART_Y - HEART.y - 1), vio)
-			draw_rect(Rect2(ib - Vector2(1, 1), Vector2(10, 13)), _c("ink"))
-			draw_rect(Rect2(ib - Vector2(1, 1), Vector2(10, 13)), vio, false, 1.0)
+			# Round 6: the icon on a pale plate (the dark status icons vanished on ink), the timer a
+			# pale bar under it with an ink gap before the frame.
+			draw_rect(Rect2(ib - Vector2(1, 1), Vector2(10, 14)), _c("ink"))
+			draw_rect(Rect2(ib - Vector2(1, 1), Vector2(10, 14)), vio, false, 1.0)
+			draw_rect(Rect2(ib, Vector2(8, 8)), Color(0.85, 0.82, 0.94))
 			if k < status_icons.size() and status_icons[k] != null:
 				draw_texture(status_icons[k], ib)
 			draw_rect(Rect2(ib + Vector2(0, 9), Vector2(8, 2)), Color(0.22, 0.2, 0.32))
-			draw_rect(Rect2(ib + Vector2(0, 9), Vector2(floorf(8.0 * left), 2)), vio)
+			draw_rect(Rect2(ib + Vector2(0, 9), Vector2(floorf(8.0 * left), 2)), Color(0.91, 0.88, 1.0))
 			continue
 		var at := Vector2(x, 4)
 		if x + 10.0 > 120.0:
@@ -803,8 +806,9 @@ func _hearts() -> void:
 			var was := clampi(_prev_hp - 2 * i, 0, 2)
 			if clampi(hp - 2 * i, 0, 2) < was:
 				_flash[i] = HEART_FLASH
-				for c in 3:
-					_chips.append([_slot(i, step, per_row) + Vector2(5, 4), Vector2(float(c - 1) * 0.6, -0.9 - 0.3 * c), CHIP_TICKS])
+				for c in 5:
+					_chips.append([_slot(i, step, per_row) + Vector2(5, 4), Vector2(float(c - 2) * 0.5, -1.0 - 0.25 * float(c % 3)), CHIP_TICKS])
+				_drop = 3
 	if _prev_hp >= 0 and hp > _prev_hp:
 		for i in containers:
 			if clampi(hp - 2 * i, 0, 2) > clampi(_prev_hp - 2 * i, 0, 2):
@@ -820,15 +824,18 @@ func _hearts() -> void:
 	_prev_hp = hp
 	_prev_backup = backup
 	_prev_locked = locked
-	var dy := 0.0
+	# Round 6: the row dips a pixel for three ticks when red fill is lost (with the shake and chips).
+	var dy := 1.0 if _drop > 0 else 0.0
+	_drop = maxi(_drop - 1, 0)
 	_lock_pulse = maxi(_lock_pulse - 1, 0)
 	# Lub-dub at two hearts or less (four half-hearts), faster on the last half.
 	var period := 36 if hp <= 1 else 60
 	var ph := sim.tick % period
-	var beat := hp <= 4 and hp > 0 and not sim.player_dead and (ph < 4 or (ph >= 8 and ph < 11))
+	# Round 6: not while backup hearts still stand in front of the red ones.
+	var beat := hp + backup <= 4 and hp > 0 and not sim.player_dead and (ph < 4 or (ph >= 8 and ph < 11))
 	var last_i := (hp - 1) / 2
 	for i in containers:
-		var at := _slot(i, step, per_row)
+		var at := _slot(i, step, per_row) + Vector2(0, dy)
 		var cap := mini(2, max_hp - 2 * i)
 		var fill := clampi(hp - 2 * i, 0, cap)
 		var held := i >= containers - locked
@@ -884,7 +891,7 @@ func _hearts() -> void:
 	for ch in _chips:
 		var t := float(CHIP_TICKS - int(ch[2]))
 		var p: Vector2 = ch[0] + Vector2(ch[1].x * t, ch[1].y * t + 0.06 * t * t)
-		draw_rect(Rect2(p.floor(), Vector2(1, 1)), Color(0.93, 0.24, 0.27))
+		draw_rect(Rect2(p.floor(), Vector2(2 if int(ch[2]) > CHIP_TICKS / 2 else 1, 1)), Color(0.93, 0.24, 0.27))
 		ch[2] = int(ch[2]) - 1
 		if int(ch[2]) > 0:
 			keep_c.append(ch)
@@ -1195,7 +1202,14 @@ func _bubble(tip: Vector2, text: String, prompt := false) -> void:
 	var h := lines.size() * 8.0 + 4.0
 	var box := Rect2(floorf(tip.x - w / 2.0 - 3.0), floorf(tip.y - h - 3.0), ceilf(w) + 6.0, h)
 	box.position.x = clampf(box.position.x, 2.0, GameView.SIZE.x - box.size.x - 2.0)
-	box.position.y = clampf(box.position.y, BAND + 2.0, GameView.SIZE.y - box.size.y - 2.0)
+	# Round 6: never over a boss's bar and name (x 140-340, under the band).
+	var top := BAND + 2.0
+	if box.position.x < 342.0 and box.position.x + box.size.x > 138.0:
+		for e in sim.enemies.count:
+			if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
+				top = BAND + 22.0
+				break
+	box.position.y = clampf(box.position.y, top, GameView.SIZE.y - box.size.y - 2.0)
 	var bg := _c("ink") if prompt else _c("paper")
 	var fg := _c("paper") if prompt else _c("ink")
 	draw_rect(box.grow(1.0), _c("ink"))

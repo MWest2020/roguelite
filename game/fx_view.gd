@@ -18,7 +18,7 @@ var _parts: Array = []
 var _impacts: Array = []
 ## v0.17 round 4: each colleague's movement sub-state last tick (by id), for launch and landing puffs.
 var _mp_prev := {}
-const IMPACT_LIFE := 0.1
+const IMPACT_LIFE := 0.14
 ## v0.17 the player's muzzle puff: [where (world), aim, age s].
 var _muzzles: Array = []
 const MUZZLE_LIFE := 0.067
@@ -146,6 +146,11 @@ func ingest() -> void:
 		shake = maxf(shake, 0.05)
 	for ev in sim.ev_defeated:
 		var p: Vector2 = ev[0]
+		# Round 6: every free throws a ring of paper chips in the glitch colours.
+		for k in 10:
+			var a := TAU * float(k) / 10.0 + rng.randf_range(-0.15, 0.15)
+			_parts.append([p + Vector2(0, -16), Vector2(cos(a) * 110.0, sin(a) * 75.0), 0.22,
+				[pal["paper"], pal["glitch-cyan"], pal["possessed"]][k % 3], 2])
 		for k in PUFF:
 			var colour: Color = [pal["possessed"], pal["void"], pal["glitch-cyan"], pal["paper"]][rng.randi_range(0, 3)]
 			_parts.append([p + Vector2(rng.randf_range(-6, 6), rng.randf_range(-14, 4)),
@@ -401,21 +406,23 @@ func _impacts_draw() -> void:
 		var diag := int(im[3]) == 1
 		var rays := [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)] if diag else [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]
 		if f == 0:
-			draw_rect(Rect2(c - Vector2(2, 2), Vector2(5, 5)), cream)
+			# Round 6: a 7 px core and rays to 6 px (the 5 px burst read as a twinkle).
+			draw_rect(Rect2(c - Vector2(3, 2), Vector2(7, 5)), cream)
+			draw_rect(Rect2(c - Vector2(2, 3), Vector2(5, 7)), cream)
 			draw_rect(Rect2(c - Vector2(1, 1), Vector2(3, 3)), white)
 			for r in rays:
-				draw_rect(Rect2(c + r * 3.0, Vector2(1, 1)), white)
-				draw_rect(Rect2(c + r * 4.0, Vector2(1, 1)), cream)
+				for k in range(4, 7):
+					draw_rect(Rect2(c + r * float(k), Vector2(1, 1)), white if k < 6 else cream)
 		elif f == 1:
 			draw_rect(Rect2(c, Vector2(1, 1)), white)
 			for r in rays:
 				# The ray against the shot is the long one (the spray goes back the way it came).
-				var n := 5 if r.normalized().dot(-d) > 0.5 else 3
-				for k in range(2, 2 + n):
+				var n := 6 if r.normalized().dot(-d) > 0.5 else 4
+				for k in range(3, 3 + n):
 					draw_rect(Rect2(c + r * float(k), Vector2(1, 1)), white if k < 4 else cyan)
 		else:
 			for r in rays:
-				draw_rect(Rect2(c + r * 6.0, Vector2(1, 1)), cream)
+				draw_rect(Rect2(c + r * 8.0, Vector2(2, 1)), cream)
 	for mz in _muzzles:
 		var c := GameView.to_screen(mz[0]).floor()
 		var big: bool = mz[2] < MUZZLE_LIFE * 0.5
@@ -719,15 +726,18 @@ func _body_tells() -> void:
 		# will take (a shape cue next to the contour's colour). Round 4: a dash kicks bright puffs
 		# straight back along its line (an up or down dash too), more and further as it nears the
 		# release; a slam presses a ring of dust out round both feet: line against circle.
-		if en.mv_state[e] == EnemyPool.MV_WINDUP and anim_types.has(int(en.type[e])) and EnemyPhase.move_kind(sim, e) in ["dash", "slam"]:
-			var f := EnemyPhase.fill(sim, e)
+		# Round 6: a dart's plant and a charge's spot are told dashes too (toward the player).
+		var ready := en.mv_state[e] == EnemyPool.MV_NONE and en.mp_s[e] == 2 and en.move_pat[e] in [EnemyPool.MP_DART, EnemyPool.MP_PATROL]
+		if (ready or (en.mv_state[e] == EnemyPool.MV_WINDUP and EnemyPhase.move_kind(sim, e) in ["dash", "slam"])) and anim_types.has(int(en.type[e])):
+			var f := EnemyPhase.fill(sim, e) if not ready else clampf(1.0 - en.mp_t[e] / 0.45, 0.0, 1.0)
 			if f > EnemyAnim.WINDUP_F1:
 				var feet := c0 + Vector2(0, 16)
 				var dust: Color = pal["paper"]
 				var shade: Color = pal["wall"]
 				var grow := clampf((f - EnemyAnim.WINDUP_F1) / (1.0 - EnemyAnim.WINDUP_F1), 0.0, 1.0)
-				if EnemyPhase.move_kind(sim, e) == "dash":
-					var back: Vector2 = -en.mv_dir[e] if en.mv_dir[e].length_squared() > 0.01 else Vector2.LEFT
+				if ready or EnemyPhase.move_kind(sim, e) == "dash":
+					var line: Vector2 = (sim.player_pos - en.pos[e]).normalized() if ready else en.mv_dir[e]
+					var back: Vector2 = -line if line.length_squared() > 0.01 else Vector2.LEFT
 					for k in 4:
 						var ph := float((sim.tick / 3 + k * 3) % 8) / 8.0
 						var at := feet + (back * (5.0 + (8.0 + 8.0 * grow) * ph) + back.orthogonal() * float(k % 3 - 1) * 3.0).round()
