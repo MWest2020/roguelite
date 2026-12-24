@@ -11,7 +11,7 @@ extends Node2D
 ## right stick / hold the mouse / touch the right half to throw.
 ## Command line (after --): --style=a|b|c, --demo (the bot plays, never hands over), --seed=N.
 
-const DEFAULT_STYLE := "a"
+const DEFAULT_STYLE := "c"
 const HUD_H := 18
 const STATES := {"idle": 0, "walk": 1, "windup": 2, "strike": 3, "recover": 4, "hit": 5, "freed": 6}
 const KINDS := {
