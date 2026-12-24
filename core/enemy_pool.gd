@@ -50,6 +50,16 @@ const MV_BOUNCE := 3
 ## stands and shakes for the phase's `roar` seconds (its own pose and sound), then plays the new
 ## phase's moves.
 const MV_PHASE := 4
+## v0.17 movement patterns (docs/plans/v0.17.md §3).
+const MP_NONE := 0
+const MP_CHASE := 1
+const MP_DART := 2
+const MP_KEEP := 3
+const MP_PATROL := 4
+const MP_ANCHOR := 5
+const MP_FLANK := 6
+const MP_STALK := 7
+const MOVE_PATTERNS: Array[String] = ["", "chase", "dart", "keep_distance", "patrol_charge", "anchor", "flank", "stalk"]
 
 var count := 0
 var next_id := 1
@@ -133,6 +143,22 @@ var st_tick := PackedInt32Array()
 var marked := PackedByteArray()
 var near_done := PackedByteArray()
 
+## v0.17 (docs/plans/v0.17.md §2-§3): what the drawn rows need from the Core, by tick: when the
+## enemy came in (born_tick: it is surprised a moment), when its last move struck (strike_tick:
+## the strike frame, then the follow-through while it recovers) and when it last ran into a wall
+## (daze_tick). The Core knows phases, never sprites (rule 6): EnemyPhase names them.
+var born_tick := PackedInt32Array()
+var strike_tick := PackedInt32Array()
+var daze_tick := PackedInt32Array()
+## The sim's tick, set by CoreSim every step, so add() can stamp born_tick.
+var now_tick := 0
+## v0.17 movement patterns (enemies.json `move`; CoreSim._pattern_move): the pattern (MP_*), a
+## timer, a small state and a vector (a burst's way, a patrol's centre).
+var move_pat := PackedByteArray()
+var mp_t := PackedFloat32Array()
+var mp_s := PackedByteArray()
+var mp_v := PackedVector2Array()
+
 ## Enemy id -> slot, rebuilt on add and compact.
 var slot_by_id := {}
 
@@ -192,6 +218,13 @@ func _init(statuses: int) -> void:
 	mv_feint.resize(MAX)
 	last_move.resize(MAX)
 	held.resize(MAX)
+	born_tick.resize(MAX)
+	strike_tick.resize(MAX)
+	daze_tick.resize(MAX)
+	move_pat.resize(MAX)
+	mp_t.resize(MAX)
+	mp_s.resize(MAX)
+	mp_v.resize(MAX)
 	grid_head.resize(GRID_W * GRID_H)
 	grid_next.resize(MAX)
 
@@ -280,6 +313,14 @@ func add(def: Dictionary, type_index: int, p: Vector2, shot_phase: float) -> int
 	mv_feint[e] = 0
 	last_move[e] = 0
 	held[e] = 0.0
+	born_tick[e] = now_tick
+	strike_tick[e] = -100000
+	daze_tick[e] = -100000
+	var mv = def.get("move", null)
+	move_pat[e] = maxi(MOVE_PATTERNS.find(str(mv.get("pattern", "")) if mv is Dictionary else ""), 0)
+	mp_t[e] = 0.0
+	mp_s[e] = 0
+	mp_v[e] = p
 	return e
 
 
@@ -361,6 +402,13 @@ func compact() -> void:
 			mv_feint[w] = mv_feint[r]
 			last_move[w] = last_move[r]
 			held[w] = held[r]
+			born_tick[w] = born_tick[r]
+			strike_tick[w] = strike_tick[r]
+			daze_tick[w] = daze_tick[r]
+			move_pat[w] = move_pat[r]
+			mp_t[w] = mp_t[r]
+			mp_s[w] = mp_s[r]
+			mp_v[w] = mp_v[r]
 		w += 1
 	count = w
 	slot_by_id.clear()

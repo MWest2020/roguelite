@@ -46,6 +46,8 @@ const KNOBS := [
 	["ai", "squad", true, null, null],
 	["ai", "weave", true, null, null],
 	["ai", "fall_back", false, null, null],
+	["ai", "move_patterns", true, null, null],
+	["ai", "tell_cap", 2, 0, 12],
 	["humour", "hr_card", false, null, null],
 	["debug", "god_mode", false, null, null],
 	["debug", "one_hit_kills", false, null, null],
@@ -353,3 +355,5 @@ func apply_core() -> void:
 	Tuning.ai_squad = bool(values["ai/squad"])
 	Tuning.ai_weave = bool(values["ai/weave"])
 	Tuning.ai_fall_back = bool(values["ai/fall_back"])
+	Tuning.move_patterns = bool(values["ai/move_patterns"])
+	Tuning.tell_cap = int(values["ai/tell_cap"])

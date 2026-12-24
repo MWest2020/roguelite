@@ -126,7 +126,7 @@ func test_v09_texts() -> void:
 		check(tr("UI_AI_BILL") != "UI_AI_BILL", "%s: the slip names the AI bill" % loc)
 		for key in ["UI_HINT_MOUSE", "UI_HINT_CLASSIC"]:
 			check(not tr(key).contains("F3") and not tr(key).contains("I/Y"), "%s: %s shows no test keys" % [loc, key])
-		check(tr("UI_HINT_TOUCH").contains("UPTIME"), "%s: the touch hint is whole (commas quoted)" % loc)
+		check(tr("UI_HINT_TOUCH").contains("$$$"), "%s: the touch hint is whole (commas quoted)" % loc)
 		eq(tr("ENEMY_BOSS_KATER"), "Smelly Cat", "%s: Smelly Cat keeps its name (#22)" % loc)
 		eq(tr("THEME_NAME"), "Have You Tried Turning It On and Off Again?", "%s: the game's name (#60)" % loc)
 		check(tr("ITEM_B_MULDER_FLAVOR").to_lower().contains("plafond") or tr("ITEM_B_MULDER_FLAVOR").to_lower().contains("ceiling"), "%s: Mulder is stuck in the ceiling (#5)" % loc)

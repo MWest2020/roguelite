@@ -649,13 +649,21 @@ var status_icons: Array = []
 
 
 func _player_statuses() -> void:
-	var x := 5.0
+	# v0.17 a bad status hangs under the heart it holds (its timer stays visible there); the buffs
+	# follow the heart row.
+	var x := _hearts_end + 4.0
+	var held := 0
 	for k in sim.p_status.size():
 		var t: float = sim.p_status[k]
 		if t <= 0.0:
 			continue
 		var full := sim.statuses.player_value(k, "duration", sim.statuses.duration[k]) * float(sim.status_mods.get("self_time", {}).get(k, 1.0))
 		var at := Vector2(x, BAND + 2)
+		if sim.statuses.player_value(k, "locksHeart", 0.0) > 0.0 and held < _held_x.size():
+			at = Vector2(_held_x[held] + 1.0, BAND + 2)
+			held += 1
+		else:
+			x += 12.0
 		draw_rect(Rect2(at - Vector2(1, 1), Vector2(10, 12)), Color(_c("ink"), 0.75))
 		if k < status_icons.size() and status_icons[k] != null:
 			draw_texture(status_icons[k], at)
@@ -663,7 +671,95 @@ func _player_statuses() -> void:
 		draw_rect(Rect2(at + Vector2(0, 9), Vector2(floorf(8.0 * clampf(t / maxf(full, 0.01), 0.0, 1.0)), 1)), _c("paper"))
 		for j in maxi(int(sim.p_stacks[k]) - 1, 0):
 			draw_rect(Rect2(at + Vector2(9, 1 + j * 3), Vector2(1, 2)), _c("paper"))
-		x += 12.0
+
+
+## v0.17 health as hearts (docs/plans/v0.17.md §5; Mark 23 Dec 2026: "Uptime should just be health
+## and hearts ... temporary hearts ... Gloom hearts for negative status"). The band's left: the red
+## heart containers (two halves each; an odd maximum ends on a half container), the rightmost ones
+## a bad status holds drawn overworked (slate-violet, cracked; their fill shows), then the backup
+## hearts (battery amber with plug pins). Shapes differ, not only colour (rule 8). A hit flashes the
+## row and shakes it a pixel; on the last heart it beats.
+const HEART := Vector2i(11, 10)
+const HEART_X := 5.0
+const HEART_Y := 4.0
+## Frames of hud/hearts.png, left to right.
+const H_RED := 0
+const H_RED_HALF := 1
+const H_RED_EMPTY := 2
+const H_BACKUP := 3
+const H_BACKUP_HALF := 4
+const H_OVER := 5
+const H_OVER_HALF := 6
+const H_OVER_EMPTY := 7
+## Ticks the row flashes after a loss.
+const HEART_FLASH := 14
+var _hearts_tex: Texture2D = null
+var _hearts_tried := false
+var _last_hearts := -1.0
+var _heart_flash := 0
+var _heart_gain := 0
+## The x of each held (overworked) heart, rightmost first, and where the row ends.
+var _held_x: Array[float] = []
+var _hearts_end := 0.0
+
+
+func _heart(frame: int, at: Vector2, half_cap := false, tint := Color.WHITE, grow := 0.0) -> void:
+	var w := float(HEART.x)
+	var src := Rect2(frame * HEART.x, 0, ceilf(w / 2.0) if half_cap else w, HEART.y)
+	var dst := Rect2(at - Vector2(grow, grow), src.size + Vector2(grow * 2.0, grow * 2.0))
+	draw_texture_rect_region(_hearts_tex, dst, src, tint)
+
+
+func _hearts() -> void:
+	_held_x.clear()
+	if not _hearts_tried:
+		_hearts_tried = true
+		if pack != null and ResourceLoader.exists(pack.dir + "hud/hearts.png"):
+			_hearts_tex = pack.texture("hud/hearts.png")
+	var max_hp := int(sim.stats.get_stat("health"))
+	var hp := int(ceil(sim.player_hp))
+	var backup := int(ceil(sim.player_backup))
+	var now := float(hp + backup)
+	if _last_hearts >= 0.0 and now < _last_hearts:
+		_heart_flash = HEART_FLASH
+	elif _last_hearts >= 0.0 and now > _last_hearts:
+		_heart_gain = HEART_FLASH
+	_last_hearts = now
+	_heart_flash = maxi(_heart_flash - 1, 0)
+	_heart_gain = maxi(_heart_gain - 1, 0)
+	var containers := (max_hp + 1) / 2
+	var backs := (backup + 1) / 2
+	var total := maxi(containers + backs, 1)
+	# Twelve to the step; a long row (Hank with backup hearts, health items) closes up, never past
+	# the room line's text at x = 122.
+	var step := clampf(floorf(112.0 / total), 6.0, 12.0)
+	var shake := Vector2(float((_heart_flash / 2) % 2) * 2.0 - 1.0, 0.0) if _heart_flash > HEART_FLASH / 2 else Vector2.ZERO
+	var locked := sim.locked_hearts()
+	var beat := hp <= 2 and hp > 0 and not sim.player_dead and (sim.tick / 8) % 6 == 0
+	for i in containers:
+		var at := Vector2(HEART_X + i * step, HEART_Y) + shake
+		var cap := mini(2, max_hp - 2 * i)
+		var fill := clampi(hp - 2 * i, 0, cap)
+		var held := i >= containers - locked
+		var frame := H_RED_EMPTY
+		if held:
+			frame = H_OVER if fill >= 2 or (fill == 1 and cap == 1) else (H_OVER_HALF if fill == 1 else H_OVER_EMPTY)
+			_held_x.push_front(at.x)
+		else:
+			frame = H_RED if fill >= 2 or (fill == 1 and cap == 1) else (H_RED_HALF if fill == 1 else H_RED_EMPTY)
+		var tint := Color.WHITE
+		# The heart that just went flashes white.
+		if _heart_flash > 0 and (_heart_flash / 3) % 2 == 0 and fill < cap and hp - 2 * i >= -1:
+			tint = Color(3.0, 3.0, 3.0)
+		var last := fill > 0 and hp - 2 * i <= 2
+		if _hearts_tex != null:
+			_heart(frame, at, cap == 1, tint, 1.0 if (beat and last) or (_heart_gain > HEART_FLASH / 2 and last) else 0.0)
+	for j in backs:
+		var at := Vector2(HEART_X + (containers + j) * step, HEART_Y) + shake
+		var f := clampi(backup - 2 * j, 0, 2)
+		if _hearts_tex != null:
+			_heart(H_BACKUP if f >= 2 else H_BACKUP_HALF, at)
+	_hearts_end = HEART_X + total * step
 
 
 func _draw() -> void:
@@ -674,29 +770,7 @@ func _draw() -> void:
 	# v0.3: the xp towards the next level as a teal line along the band's bottom edge.
 	if not sim.level_cfg.is_empty() and sim.xp_next > 0:
 		draw_rect(Rect2(0, BAND - 1, floorf(GameView.SIZE.x * clampf(float(sim.xp) / sim.xp_next, 0.0, 1.0)), 1), _c("possessed"))
-	_text(_small, "UI_UPTIME", Vector2(5, 7), _c("wall"))
-	# Uptime segments, one per health point: up = filled with a light top edge, down = dark and
-	# hollow (state by value, not colour alone).
-	var max_hp := int(sim.stats.get_stat("health"))
-	var hp := int(ceil(sim.player_hp))
-	# Segments narrow when health grows (overpowered is a feature), so the row stays 64 px wide
-	# (v0.15: 84 before, and Hank's twelve pushed FIREWALL into the floor line).
-	var step := clampi(64 / maxi(max_hp, 1), 2, 7)
-	for k in max_hp:
-		var r := Rect2(5 + k * step, 10, step - 1, 6)
-		if k < hp:
-			draw_rect(r, _c("uptime-on"))
-			draw_rect(Rect2(r.position, Vector2(r.size.x, 1)), _c("fluorescent"))
-			draw_rect(Rect2(r.position + Vector2(0, 5), Vector2(r.size.x, 1)), _c("uptime-on").darkened(0.35))
-		else:
-			draw_rect(r, _c("uptime-off"))
-			if r.size.x > 2:
-				draw_rect(r.grow(-1), _c("ink"))
-	var fx := 9 + mini(maxi(max_hp, 6) * step, 64)
-	_text(_small, "UI_FIREWALL", Vector2(fx, 7), _c("wall"))
-	var shields := int(ceil(sim.stats.get_stat("shield"))) + sim.player_shield
-	for k in maxi(shields, 1):
-		_shield(Vector2(fx + k * 9, 9), shields > 0)
+	_hearts()
 	# The active item (the card): its icon left of the invoice slip, its charges as pips under it.
 	if sim.active_item != null and pack != null:
 		var cx := 344.0

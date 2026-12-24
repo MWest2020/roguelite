@@ -1,0 +1,2123 @@
+#!/usr/bin/env python3
+"""v0.17 enemy sheets, HUD hearts and heart pickups (art/v017/CONTRACT.md sections 1 and 2).
+
+Style A on a dark floor: crisp chibi figures, a 1 px ink outline round every part, saturation
+up, the colleagues the brightest things in the room.
+
+Method (no image model, no reference images from outside this repository): the heads (and, for
+the deeper floors, the skin, eyes, tentacles and seams) come from this repository's own strips
+as they were at commit d1c6d72 (read with `git show`, never from the working tree, so a style
+pass over characters/ can not double-outline them). Every body, limb, held thing and pose is
+drawn here from primitives by a small part rig (legs and arms by two-bone IK, a torso that leans
+by shearing rows, the head on top, each part with its own ink outline). The printer keeps its
+old body as a skin and gets new casters, a sliding tray, a lifting lid and a swelling body.
+No text, letter or digit is drawn anywhere. Deterministic: the only random draws (the glitch of
+the death row) use fixed seeds.
+
+Run: cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/v017/build.py
+Writes: themes/b_helpdesk/anim/*.png, themes/b_helpdesk/hud/hearts.png,
+        themes/b_helpdesk/props/uptime.png, themes/b_helpdesk/props/firewall.png,
+        art/v017/check.png
+"""
+import io
+import math
+import subprocess
+import zlib
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+THEME = REPO / "themes" / "b_helpdesk"
+SRC_COMMIT = "d1c6d72"          # the strips before the v0.17 style pass
+
+INK = (20, 18, 28)
+PAPER = (244, 241, 232)
+TEAL = (79, 227, 208)
+VIOLET = (154, 107, 255)
+MAGENTA = (255, 46, 136)
+TELL = (255, 232, 84)           # the 1 px contour on a held wind-up frame
+FLOOR = (27, 31, 46)            # the dark floor the sheets are judged on (check.png only)
+SKINS = [((246, 178, 128), (204, 122, 92)),      # stage 0: human
+         ((232, 186, 146), (186, 136, 108)),     # c1: paler
+         ((160, 198, 170), (104, 146, 128)),     # c2: grey-green
+         ((126, 164, 152), (70, 108, 108))]      # c3: deep
+
+
+# ------------------------------------------------------------------ the cell (set per sheet)
+class Cell:
+    W, H, M, GROUND = 44, 64, 30, 62
+
+
+def set_cell(w, h):
+    Cell.W, Cell.H, Cell.GROUND = w, h, h - 2
+
+
+# ------------------------------------------------------------------ pixel helpers
+def edge(alpha, eight=False):
+    m = alpha > 0
+    n = np.zeros_like(m)
+    n[1:] |= m[:-1]; n[:-1] |= m[1:]; n[:, 1:] |= m[:, :-1]; n[:, :-1] |= m[:, 1:]
+    if eight:
+        n[1:, 1:] |= m[:-1, :-1]; n[:-1, :-1] |= m[1:, 1:]
+        n[1:, :-1] |= m[:-1, 1:]; n[:-1, 1:] |= m[1:, :-1]
+    return n & ~m
+
+
+def grow(m, eight=True):
+    n = m.copy()
+    n[1:] |= m[:-1]; n[:-1] |= m[1:]; n[:, 1:] |= m[:, :-1]; n[:, :-1] |= m[:, 1:]
+    if eight:
+        n[1:, 1:] |= m[:-1, :-1]; n[:-1, :-1] |= m[1:, 1:]
+        n[1:, :-1] |= m[:-1, 1:]; n[:-1, 1:] |= m[1:, :-1]
+    return n
+
+
+def outline(a, col=INK, eight=False):
+    a = a.copy()
+    a[edge(a[..., 3], eight)] = (*col, 255)
+    return a
+
+
+def lum(a):
+    return a[..., :3].astype(float) @ np.array([0.299, 0.587, 0.114])
+
+
+def close_outline(a):
+    """Ink only where the border of a sprite is not dark already (old sprites carry their own)."""
+    a = a.copy()
+    light = (a[..., 3] > 0) & (lum(a) > 60)
+    a[grow(light, False) & (a[..., 3] == 0)] = (*INK, 255)
+    return a
+
+
+def is_glow(a):
+    """The game's rule for a possessed-eye pixel (game/main.gd _glow_texture)."""
+    r, g, b = (a[..., i].astype(float) / 255 for i in range(3))
+    return (a[..., 3] > 0) & (g > 0.59) & (b > 0.51) & (r < 0.59) & (g - r > 0.23)
+
+
+def is_mint(a):
+    """The pale core of a possessed eye (not plain white: paper and teeth stay out)."""
+    return (a[..., 3] > 0) & (a[..., 0] > 170) & (a[..., 1] > 220) & (a[..., 2] > 200) \
+        & (a[..., 1].astype(int) - a[..., 0].astype(int) >= 25)
+
+
+def saturate(a, s, v=1.0):
+    """Saturation up; a pixel never crosses the glow rule (in or out) by it."""
+    rgb = a[..., :3].astype(float)
+    g = rgb @ np.array([0.299, 0.587, 0.114])
+    rgb = (g[..., None] + (rgb - g[..., None]) * s) * v
+    out = a.copy()
+    out[..., :3] = np.clip(rgb, 0, 255)
+    flip = is_glow(out) != is_glow(a)
+    out[flip] = a[flip]
+    return out
+
+
+def over(dst, src, ox=0, oy=0):
+    """Composite src on dst (hard alpha) with its top-left at (ox, oy); clips."""
+    h, w = src.shape[:2]
+    x0, y0 = max(ox, 0), max(oy, 0)
+    x1, y1 = min(ox + w, dst.shape[1]), min(oy + h, dst.shape[0])
+    if x1 <= x0 or y1 <= y0:
+        return dst
+    s = src[y0 - oy:y1 - oy, x0 - ox:x1 - ox]
+    m = s[..., 3] > 0
+    dst[y0:y1, x0:x1][m] = s[m]
+    return dst
+
+
+def blank():
+    return np.zeros((Cell.H + 2 * Cell.M, Cell.W + 2 * Cell.M, 4), np.uint8)
+
+
+def rect(a, x0, y0, x1, y1, col):
+    """Filled rectangle, inclusive, in cell coordinates."""
+    M = Cell.M
+    x0, x1 = sorted((int(round(x0)), int(round(x1)))); y0, y1 = sorted((int(round(y0)), int(round(y1))))
+    a[max(y0 + M, 0):max(y1 + M + 1, 0), max(x0 + M, 0):max(x1 + M + 1, 0)] = (*col, 255)
+
+
+def px(a, x, y, col, only_on=False):
+    x, y = int(round(x)) + Cell.M, int(round(y)) + Cell.M
+    if 0 <= y < a.shape[0] and 0 <= x < a.shape[1] and (not only_on or a[y, x, 3] > 0):
+        a[y, x] = (*col, 255)
+
+
+def thick(a, p0, p1, w, col):
+    """A line of square stamps, w pixels wide."""
+    (x0, y0), (x1, y1) = p0, p1
+    n = int(max(abs(x1 - x0), abs(y1 - y0)) * 2) + 1
+    lo, hi = (w - 1) // 2, w // 2
+    for i in range(n + 1):
+        t = i / n
+        x, y = round(x0 + (x1 - x0) * t), round(y0 + (y1 - y0) * t)
+        rect(a, x - lo, y - lo, x + hi, y + hi, col)
+
+
+def shear_rows(a, y_top, y_pivot, amount):
+    """Shift rows sideways: `amount` px at y_top, nothing at y_pivot and below (cell coords)."""
+    if not amount or y_pivot <= y_top:
+        return a
+    out = a.copy()
+    M = Cell.M
+    for y in range(-M, Cell.H + M):
+        t = (y_pivot - y) / (y_pivot - y_top)
+        dx = int(round(amount * max(t, 0.0)))
+        if dx:
+            out[y + M] = np.roll(a[y + M], dx, axis=0)
+    return out
+
+
+def two_bone(p0, p1, seg, bend):
+    """The middle joint of a two-segment limb from p0 to p1; `bend` is the side it bulges to."""
+    (x0, y0), (x1, y1) = p0, p1
+    dx, dy = x1 - x0, y1 - y0
+    d = math.hypot(dx, dy)
+    mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+    if d >= 2 * seg or d < 0.01:
+        return (mx, my)
+    h = math.sqrt(seg * seg - (d / 2) ** 2)
+    nx, ny = -dy / d, dx / d
+    bx, by = bend
+    if nx * bx + ny * by < 0:
+        nx, ny = -nx, -ny
+    return (mx + nx * h, my + ny * h)
+
+
+def components(mask):
+    """8-connected components of a small boolean image, as lists of (y, x)."""
+    seen = np.zeros_like(mask)
+    out = []
+    for y, x in zip(*np.nonzero(mask)):
+        if seen[y, x]:
+            continue
+        stack, comp = [(y, x)], []
+        seen[y, x] = True
+        while stack:
+            cy, cx = stack.pop()
+            comp.append((cy, cx))
+            for ny in (cy - 1, cy, cy + 1):
+                for nx in (cx - 1, cx, cx + 1):
+                    if 0 <= ny < mask.shape[0] and 0 <= nx < mask.shape[1] and mask[ny, nx] and not seen[ny, nx]:
+                        seen[ny, nx] = True
+                        stack.append((ny, nx))
+        out.append(comp)
+    return out
+
+
+# ------------------------------------------------------------------ the old strips (from git)
+_SRC = {}
+
+
+def src_frame(name, i=0, n=4, folder="characters"):
+    key = (name, i, n, folder)
+    if key not in _SRC:
+        raw = subprocess.run(["git", "-C", str(REPO), "show", f"{SRC_COMMIT}:themes/b_helpdesk/{folder}/{name}.png"],
+                             check=True, capture_output=True).stdout
+        im = Image.open(io.BytesIO(raw)).convert("RGBA")
+        w = im.width // n
+        a = np.asarray(im.crop((i * w, 0, (i + 1) * w, im.height))).copy()
+        a[a[..., 3] < 255] = 0          # drop the baked soft shadow; the game draws its own
+        _SRC[key] = a
+    return _SRC[key].copy()
+
+
+def align(base, var):
+    """Where the base frame sits inside a (bigger) variant frame: the best pixel match."""
+    h, w = base.shape[:2]
+    H, W = var.shape[:2]
+    big = np.zeros((H + 8, W, 4), np.uint8)
+    big[:H] = var
+    best = (-1, 0, 0)
+    solid = base[..., 3] > 0
+    for dy in range(0, H + 8 - h + 1):
+        for dx in range(0, W - w + 1):
+            m = int(((big[dy:dy + h, dx:dx + w] == base).all(-1) & solid).sum())
+            if m > best[0]:
+                best = (m, dx, dy)
+    return best[1], best[2]
+
+
+def tentish(a):
+    """Tentacle, seam and void colours of the corruption stages (teal-green or violet family)."""
+    r, g, b = (a[..., i].astype(int) for i in range(3))
+    return (a[..., 3] > 0) & (((g >= r + 12) & (b >= r)) | ((b > r + 20) & (b > g + 20)))
+
+
+def inkish(a):
+    return (a[..., 3] > 0) & (lum(a) < 40)
+
+
+def skinish(a):
+    return (a[..., 3] > 0) & (a[..., 0].astype(int) > a[..., 1].astype(int) + 25) & (a[..., 0] > 150)
+
+
+HEADSPEC = dict(
+    klant=dict(file="de-klant", top=3, neck={26: (9, 26), 27: (10, 26), 28: (13, 23)}, max_x=29,
+               anchor=(19, 28), ear_x=13, lens=True, mouth=(21, 24),
+               boxes=[(16, 19, 20, 21), (25, 19, 28, 21)]),
+    stagiair=dict(file="de-stagiair", top=4, neck={26: (11, 27), 27: (13, 26)}, max_x=None,
+                  anchor=(20, 27), ear_x=14, mouth=(21, 24),
+                  boxes=[(17, 18, 20, 22), (26, 19, 27, 22)]),
+    pm=dict(file="de-projectmanager", top=2, neck={29: (12, 33), 30: (15, 29)}, max_x=None,
+            anchor=(22, 30), ear_x=16, mouth=(24, 28),
+            boxes=[(20, 22, 22, 25), (28, 22, 30, 25)]),
+    scrum=dict(file="de-scrum-master", top=3, neck={29: (10, 31), 30: (10, 31), 31: (10, 30), 32: (10, 29),
+                                                     33: (10, 28), 34: (11, 27)}, max_x=33,
+               anchor=(20, 34), ear_x=17, mouth=(23, 32),
+               boxes=[(20, 21, 24, 23), (30, 21, 31, 23)]),
+    recruiter=dict(file="de-recruiter", top=3, neck={28: (10, 26), 29: (12, 23)}, max_x=None,
+                   anchor=(18, 29), ear_x=12, mouth=(18, 27)),
+    manager=dict(file="boss-manager", top=3, neck={35: (13, 33), 36: (15, 29)}, max_x=None,
+                 anchor=(22, 36), ear_x=15, mouth=(24, 33)),
+    hr=dict(file="boss-hr", top=2, neck={30: (7, 39), 31: (11, 32), 32: (17, 31), 33: (19, 30)}, max_x=None,
+            anchor=(24, 33), ear_x=17, lens=True, mouth=(25, 31)),
+)
+
+
+class Head:
+    """A head cut from an old strip: the image (in its frame's coordinates), the neck anchor,
+    the eye boxes and the face region the eye variants work in."""
+
+    def __init__(self, name, stage):
+        sp = HEADSPEC[name]
+        self.name, self.stage, self.lens = name, stage, sp.get("lens", False)
+        base = src_frame(sp["file"])
+        h, w = base.shape[:2]
+        mask = np.zeros((h, w), bool)
+        last = max(sp["neck"])
+        mask[sp["top"]:last + 1] = True
+        for y, (x0, x1) in sp["neck"].items():
+            mask[y, :x0] = False
+            mask[y, x1 + 1:] = False
+        if sp["max_x"] is not None:
+            mask[:, sp["max_x"] + 1:] = False
+        mask &= base[..., 3] > 0
+        dx = dy = 0
+        if stage == 0:
+            img = base.copy()
+            img[~mask] = 0
+            hm = mask
+        else:
+            var = src_frame(f"{sp['file']}-c{stage}")
+            dx, dy = align(base, var)
+            H, W = var.shape[:2]
+            hm = np.zeros((H, W), bool)
+            hh, ww = min(h, H - dy), min(w, W - dx)
+            hm[dy:dy + hh, dx:dx + ww] = mask[:hh, :ww]
+            hm &= var[..., 3] > 0
+            diff = var[..., 3] > 0
+            same = np.zeros((H, W), bool)
+            same[dy:dy + hh, dx:dx + ww] = (var[dy:dy + hh, dx:dx + ww] == base[:hh, :ww]).all(-1)
+            diff &= ~same
+            hand = np.zeros((H, W), bool)                 # a recoloured hand of the old pose: not ours
+            hand[dy:dy + hh, dx:dx + ww] = skinish(base)[:hh, :ww] & ~mask[:hh, :ww]
+            t = diff & tentish(var) & ~hand
+            ink = diff & inkish(var) & grow(t)
+            loose = (t | ink) & ~hm
+            near = grow(hm)
+            for comp in components(loose):            # no specks: a tentacle hangs from the head or is big
+                if len(comp) < 30 and not any(near[y, x] for y, x in comp):
+                    for y, x in comp:
+                        loose[y, x] = False
+            keep = hm | loose
+            img = var.copy()
+            img[~keep] = 0
+        self.off = (dx, dy)
+        self.img = img
+        self.anchor = (sp["anchor"][0] + dx, sp["anchor"][1] + dy)
+        self.mouth_at = (sp["mouth"][0] + dx, sp["mouth"][1] + dy)
+        ear_x = sp["ear_x"] + dx
+        self.face = hm.copy()
+        self.face[:, :ear_x + 1] = False
+        self.ear = hm.copy()
+        self.ear[:, ear_x + 1:] = False
+        if stage <= 1:                                    # the eyes sit where the human's sit
+            b0 = sp.get("boxes") or head_of(name, 0).boxes if stage else sp.get("boxes")
+            if b0 is None:
+                b0 = []
+                bimg = base.copy(); bimg[~mask] = 0
+                bface = mask.copy(); bface[:, :sp["ear_x"] + 1] = False
+                for comp in components((is_glow(bimg) | is_mint(bimg)) & bface):
+                    if len(comp) >= 3:
+                        ys = [c[0] for c in comp]; xs = [c[1] for c in comp]
+                        b0.append([min(xs), min(ys), max(xs), max(ys)])
+                b0.sort()
+                merged = []
+                for b in b0:                              # one box per eye
+                    if merged and b[0] <= merged[-1][2] + 1:
+                        m = merged[-1]
+                        merged[-1] = [min(m[0], b[0]), min(m[1], b[1]), max(m[2], b[2]), max(m[3], b[3])]
+                    else:
+                        merged.append(b)
+                b0 = merged
+            self.boxes0 = [list(map(int, b)) for b in b0]
+            self.boxes = [[b[0] + dx, b[1] + dy, b[2] + dx, b[3] + dy] for b in (self.boxes0 if stage == 0 else head_of(name, 0).boxes0)]
+        else:
+            self.boxes = []
+        self.yell = None
+        if name == "klant" and stage <= 1:                # his open mouth comes from the old yell frame
+            ky = src_frame("de-klant-yell", 0, 1)
+            self.yell = (ky[21:26, 19:25].copy(), 19 + dx, 21 + dy)
+        # the colour the ear returns to when the glow is gone
+        near = grow((is_glow(img) | is_mint(img)) & self.ear) & (img[..., 3] > 0) & ~is_glow(img) & ~is_mint(img) \
+            & (lum(img) > 60)
+        self.ear_col = tuple(int(v) for v in np.median(img[near][:, :3], axis=0)) if near.any() else SKINS[0][1]
+
+    def variant(self, eyes="glow", mouth=None):
+        a = self.img.copy()
+        solid = a[..., 3] > 0
+        gm_all = is_glow(a) | is_mint(a)
+        gm = gm_all & self.face
+        deep = self.stage >= 2
+        skin, skin_sh = SKINS[self.stage]
+        if eyes == "plain":
+            a[gm] = (246, 246, 240, 255)
+            for (x0, y0, x1, y1) in self.boxes:
+                ym = (y0 + y1) // 2
+                a[ym:ym + 2, max(x1 - 1, x0):x1 + 1][solid[ym:ym + 2, max(x1 - 1, x0):x1 + 1]] = (46, 34, 44, 255)
+            a[gm_all & self.ear] = (*self.ear_col, 255)
+            left = is_glow(a)
+            a[left] = (*self.ear_col, 255)
+        elif eyes == "shut":
+            if deep:
+                a[gm] = (52, 40, 86, 255)
+            else:
+                a[gm] = ((200, 208, 210, 255) if self.lens else (*skin_sh, 255))
+                for (x0, y0, x1, y1) in self.boxes:
+                    ym = (y0 + y1 + 1) // 2
+                    row = np.zeros(a.shape[:2], bool)
+                    row[ym, x0:x1 + 1] = True
+                    a[row & solid] = (*INK, 255)
+        elif deep:
+            if eyes in ("wide", "flare"):
+                ring = grow(gm, eyes == "flare") & solid & ~gm
+                a[ring] = (*TEAL, 255)
+                a[gm] = (255, 255, 255, 255) if eyes == "flare" else (226, 255, 250, 255)
+        else:
+            for (x0, y0, x1, y1) in self.boxes:
+                if eyes == "wide":
+                    y0 -= 1; y1 += 1; x1 += 1
+                elif eyes == "flare":
+                    y0 -= 1; y1 += 1; x1 += 1; x0 -= 1
+                reg = np.zeros(a.shape[:2], bool)
+                reg[y0:y1 + 1, x0:x1 + 1] = True
+                ring = np.zeros(a.shape[:2], bool)
+                ring[y0 - 1:y1 + 2, x0 - 1:x1 + 2] = True
+                a[ring & solid & ~reg] = (*TEAL, 255)
+                core = (255, 255, 255, 255) if eyes == "flare" else (214, 255, 248, 255)
+                a[reg & solid] = core
+                if eyes == "glow":
+                    a[y0, x0:x1 + 1][solid[y0, x0:x1 + 1]] = (150, 248, 230, 255)
+                    for (fx, fy) in ((x1, y0 - 2), (x1, y0 - 3), (x1 + 1, y0 - 4), (x0, y0 - 2)):
+                        if 0 <= fy and fx < a.shape[1] and solid[fy, fx]:
+                            a[fy, fx] = (*TEAL, 255)
+                elif eyes == "wide":                       # a pin-prick of a pupil: startled
+                    ym = (y0 + y1) // 2
+                    a[ym, x1 - 1] = (*TEAL, 255)
+        if mouth and not deep:
+            mx, my = self.mouth_at
+            if self.yell is not None and mouth in ("open", "yell", "o"):
+                patch, px_, py_ = self.yell
+                a[py_:py_ + patch.shape[0], px_:px_ + patch.shape[1]] = patch
+            elif mouth in ("open", "yell"):
+                wdt = 3 if mouth == "yell" else 2
+                a[my, mx:mx + wdt] = (112, 44, 44, 255)
+                a[my + 1, mx:mx + wdt] = (*INK, 255)
+                if mouth == "yell":
+                    a[my - 1, mx:mx + wdt] = (112, 44, 44, 255)
+            elif mouth == "o":                             # a round O
+                a[my - 1:my + 2, mx:mx + 2] = (*INK, 255)
+                a[my, mx:mx + 2] = (112, 44, 44, 255)
+            elif mouth == "puff":
+                a[my, mx + 1] = (112, 44, 44, 255)
+                a[my - 1:my + 1, mx - 3:mx - 1] = (255, 140, 120, 255)
+                a[my - 1:my + 1, mx + 3:mx + 5] = (255, 140, 120, 255)
+        return saturate(a, 1.3, 1.03)
+
+
+_HEADS = {}
+
+
+def head_of(name, stage):
+    if (name, stage) not in _HEADS:
+        _HEADS[(name, stage)] = Head(name, stage)
+    return _HEADS[(name, stage)]
+
+
+CAP = (52, 196, 104)
+CAP_SH = (30, 136, 84)
+CAP_HI = (150, 240, 170)
+
+
+def cap_layer(w, h, dx=0, dy=0, tilt=0):
+    """The Intern's cap in head-frame coordinates (crown over the hair, the peak to the right)."""
+    a = np.zeros((h + 12, w + 12, 4), np.uint8)
+    ox, oy = 6 + dx, 6 + dy
+    rows = {5: (12, 24), 6: (9, 27), 7: (7, 28), 8: (6, 29), 9: (6, 29), 10: (5, 30), 11: (5, 30)}
+    for y, (x0, x1) in rows.items():
+        sx = int(round(tilt * (11 - y) / 8))
+        a[oy + y, ox + x0 + sx:ox + x1 + 1 + sx] = (*CAP, 255)
+        a[oy + y, ox + x0 + sx:ox + x0 + 3 + sx] = (*CAP_SH, 255)
+    a[oy + 11, ox + 5:ox + 31] = (*CAP_SH, 255)
+    a[oy + 7, ox + 13:ox + 19] = (*CAP_HI, 255)
+    a[oy + 6, ox + 15:ox + 20] = (*CAP_HI, 255)
+    for y in range(6, 11):
+        a[oy + y, ox + 22 + int(round(tilt * (11 - y) / 8))] = (*CAP_SH, 255)
+    a[oy + 4, ox + 17 + int(round(tilt)):ox + 20 + int(round(tilt))] = (*CAP_SH, 255)
+    a[oy + 11:oy + 13, ox + 23:ox + 35] = (*CAP, 255)
+    a[oy + 12, ox + 23:ox + 35] = (*CAP_SH, 255)
+    return outline(a), 6, 6
+
+
+def with_cap(head_img, off, lift_=0):
+    a = head_img.copy()
+    dx, dy = off
+    cap, _, _ = cap_layer(a.shape[1], a.shape[0], dx, dy - lift_)
+    big = np.zeros((a.shape[0] + 12, a.shape[1] + 12, 4), np.uint8)
+    if not lift_:
+        a[:7 + dy, dx:dx + 40] = 0                    # the hair that would stick out above it
+    over(big, a, 6, 6)
+    over(big, cap)
+    return big, 6, 6
+
+
+# ------------------------------------------------------------------ held things
+def lay(fn):
+    a = blank()
+    fn(a)
+    return outline(a)
+
+
+def bare(fn):
+    a = blank()
+    fn(a)
+    return a
+
+
+def t_tray(x, y, cups=2, tilt=0, jig=0):
+    def draw(a):
+        for i in range(-5, 7):
+            yy = y + int(round(tilt * i / 6))
+            rect(a, x + i, yy, x + i, yy + 1, (206, 150, 84))
+            px(a, x + i, yy + 1, (156, 104, 58))
+        for n, cx_ in enumerate((-4, 2)[:cups]):
+            yy = y + int(round(tilt * (cx_ + 1) / 6)) - (jig if n == 1 else 0)
+            rect(a, x + cx_, yy - 4, x + cx_ + 2, yy - 1, (244, 244, 238))
+            rect(a, x + cx_, yy - 5, x + cx_ + 2, yy - 5, (128, 80, 48))
+            rect(a, x + cx_, yy - 2, x + cx_ + 2, yy - 2, (232, 122, 60))
+    return lay(draw)
+
+
+def t_tray_side(x, y, h=9):
+    def draw(a):
+        rect(a, x, y, x + 1, y + h, (206, 150, 84))
+        rect(a, x, y, x, y + h, (156, 104, 58))
+    return lay(draw)
+
+
+def t_cup(x, y, lying=0):
+    def draw(a):
+        if lying:
+            rect(a, x, y, x + 3, y + 2, (244, 244, 238))
+            rect(a, x + (4 if lying > 0 else -1), y, x + (4 if lying > 0 else -1), y + 2, (128, 80, 48))
+            rect(a, x + 1, y, x + 1, y + 2, (232, 122, 60))
+        else:
+            rect(a, x, y, x + 2, y + 3, (244, 244, 238))
+            rect(a, x, y - 1, x + 2, y - 1, (128, 80, 48))
+            rect(a, x, y + 2, x + 2, y + 2, (232, 122, 60))
+    return lay(draw)
+
+
+def t_blob(x, y, s=2):
+    def draw(a):
+        rect(a, x, y, x + s - 1, y + s - 1, (150, 86, 44))
+        px(a, x, y, (222, 160, 96))
+    return lay(draw)
+
+
+def t_clipboard(x, y, tilt=0, thumb=True):
+    def draw(a):
+        for j in range(-5, 4):
+            sx = int(round(tilt * (-j) / 5))
+            rect(a, x - 3 + sx, y + j, x + 3 + sx, y + j, (150, 100, 60))
+            if -4 <= j <= 2:
+                rect(a, x - 2 + sx, y + j, x + 2 + sx, y + j, (240, 236, 218))
+            if j in (-2, 0):
+                rect(a, x - 1 + sx, y + j, x + 1 + sx, y + j, (150, 156, 170))
+            if j == -5:
+                rect(a, x - 1 + sx, y + j, x + 1 + sx, y + j, (172, 180, 198))
+        if thumb:
+            rect(a, x - 3, y + 2, x - 2, y + 3, SKINS[0][0])
+    return lay(draw)
+
+
+def t_ticket(x, y, big=False):
+    def draw(a):
+        if big:
+            rect(a, x - 4, y - 3, x + 4, y + 2, MAGENTA)
+            rect(a, x - 3, y - 2, x + 3, y + 1, PAPER)
+            rect(a, x - 2, y - 1, x + 2, y - 1, (255, 150, 196))
+            rect(a, x - 2, y + 1, x + 1, y + 1, (255, 150, 196))
+        else:
+            rect(a, x - 2, y - 2, x + 3, y + 1, MAGENTA)
+            rect(a, x - 1, y - 1, x + 2, y - 1, (255, 214, 232))
+            px(a, x + 3, y - 2, (255, 150, 196))
+    return lay(draw)
+
+
+def t_receipt(x, y, n=10, wave=1, flat=False):
+    """The Customer's complaint: a long till slip with a red stamp, hanging from (x, y) or flying."""
+    def draw(a):
+        for i in range(n):
+            if flat:
+                sx = x + i
+                sy = y + (1 if (i // 3) % 2 else 0) * wave
+                rect(a, sx, sy - 2, sx, sy + 2, PAPER)
+                if i % 2 == 0 and i:
+                    rect(a, sx, sy - 1, sx, sy + (0 if i % 4 else 1), (255, 150, 196))
+            else:
+                sx = x + (1 if (i // 3) % 2 else 0) * wave
+                sy = y + i
+                rect(a, sx - 2, sy, sx + 2, sy, PAPER)
+                if i % 2 == 1:
+                    rect(a, sx - 1, sy, sx + (0 if i % 4 == 1 else 1), sy, (255, 150, 196))
+        if flat:
+            rect(a, x + 1, y - 1, x + 2, y, MAGENTA)
+        else:
+            rect(a, x - 1, y + 1, x, y + 2, MAGENTA)
+    return lay(draw)
+
+
+def t_hourglass(x, y, big=False, lying=False, sand=0):
+    """The Scrum Master's timebox: an hourglass, centre (x, y)."""
+    wood, glass, amber, amber_d = (190, 120, 62), (214, 228, 244), (255, 196, 60), (214, 140, 40)
+    hw, hh = (4, 6) if big else (3, 4)
+
+    def draw(a):
+        def p(u, v, col):                 # u across, v along the axis
+            if lying:
+                px(a, x + v, y + u, col)
+            else:
+                px(a, x + u, y + v, col)
+        for v in range(-hh, hh + 1):
+            wd = hw if abs(v) == hh else max(1, int(round((hw - 1) * abs(v) / (hh - 1))) if hh > 1 else 1)
+            for u in range(-wd, wd + 1):
+                if abs(v) == hh:
+                    col = wood
+                else:
+                    filled = (v > 0 and v >= hh - 1 - (hh - 2) * (1 - sand)) or (v < 0 and -v <= (hh - 1) * sand and abs(u) < wd)
+                    col = amber if filled else glass
+                    if filled and u == -wd + 1:
+                        col = amber_d
+                p(u, v, col)
+        p(0, 0, amber)
+    return lay(draw)
+
+
+NOTE_COLS = [((255, 222, 84), (214, 168, 40)), ((255, 122, 172), (206, 70, 124)), ((255, 164, 72), (214, 110, 36)),
+             ((255, 240, 150), (214, 190, 90)), ((255, 170, 210), (214, 110, 160))]
+
+
+def t_notes(x, y, pts=((0, 0),), s=4, cols=NOTE_COLS):
+    """Sticky notes (squares) at offsets from (x, y)."""
+    def draw(a):
+        for i, (dx, dy) in enumerate(pts):
+            c, d = cols[i % len(cols)]
+            rect(a, x + dx, y + dy, x + dx + s - 1, y + dy + s - 1, c)
+            rect(a, x + dx, y + dy + s - 1, x + dx + s - 1, y + dy + s - 1, d)
+            px(a, x + dx + s - 1, y + dy, (255, 255, 240))
+    return lay(draw)
+
+
+def t_sheets(x, y, pts=((0, 0),), w=5, h=6, band=None):
+    """Paper sheets (memos, forms) at offsets from (x, y); `band` colours a header strip."""
+    def draw(a):
+        for i, (dx, dy) in enumerate(pts):
+            rect(a, x + dx, y + dy, x + dx + w - 1, y + dy + h - 1, PAPER)
+            if band:
+                rect(a, x + dx, y + dy, x + dx + w - 1, y + dy, band)
+            for j in range(2, h - 1, 2):
+                rect(a, x + dx + 1, y + dy + j, x + dx + w - 2 - (j // 2) % 2, y + dy + j, (164, 170, 190))
+    return lay(draw)
+
+
+def t_phone(x, y, lying=False):
+    def draw(a):
+        if lying:
+            rect(a, x - 3, y - 1, x + 3, y + 1, (58, 62, 92))
+            rect(a, x - 2, y - 1, x + 2, y, (255, 246, 214))
+        else:
+            rect(a, x - 1, y - 3, x + 2, y + 3, (58, 62, 92))
+            rect(a, x, y - 2, x + 1, y + 1, (255, 246, 214))
+            px(a, x, y - 2, (255, 255, 255))
+    return lay(draw)
+
+
+def t_card(x, y):
+    def draw(a):
+        rect(a, x - 2, y - 2, x + 3, y + 1, PAPER)
+        rect(a, x - 1, y - 1, x + 1, y - 1, (240, 180, 60))
+        rect(a, x - 1, y + 1, x + 2, y + 1, (164, 170, 190))
+    return lay(draw)
+
+
+def t_mug(x, y, tip=0):
+    def draw(a):
+        rect(a, x - 2, y - 2, x + 1, y + 2, (246, 246, 240))
+        rect(a, x - 2, y - 2, x + 1, y - 2, (128, 80, 48))
+        rect(a, x - 2, y, x + 1, y, (214, 60, 70))
+        rect(a, x + 2, y - 1, x + 3, y + 1, (246, 246, 240))
+        px(a, x + 2, y, INK)
+        if tip:
+            rect(a, x - 4, y - 4, x - 3, y - 3, (150, 86, 44))
+            px(a, x - 6, y - 6, (150, 86, 44))
+    return lay(draw)
+
+
+BINDER = (72, 118, 226)
+BINDER_SH = (44, 76, 160)
+
+
+def t_binder(x, y, big=False, flat=False):
+    """HR's binder, centre (x, y): a thick cover, white pages on the open side, a blank label."""
+    w, h = (6, 7) if big else (4, 5)
+
+    def draw(a):
+        if flat:                         # lying on the floor, seen from the side
+            rect(a, x - h, y - 3, x + h, y, BINDER)
+            rect(a, x - h + 1, y - 2, x + h, y - 1, PAPER)
+            rect(a, x - h, y - 3, x - h, y, BINDER_SH)
+            return
+        rect(a, x - w, y - h, x + w, y + h, BINDER)
+        rect(a, x - w, y - h, x - w + 1, y + h, BINDER_SH)
+        rect(a, x + w - 1, y - h + 1, x + w, y + h - 1, PAPER)
+        rect(a, x - w + 3, y - h + 2, x + w - 3, y - h + 4, (250, 250, 246))
+        px(a, x - w, y, (214, 220, 240))
+    return lay(draw)
+
+
+def t_bell(x, y, swing=0):
+    gold, gold_d = (255, 206, 72), (204, 140, 40)
+
+    def draw(a):
+        rect(a, x - 1, y - 5, x, y - 3, (120, 80, 60))
+        for j, hw in enumerate((1, 2, 3, 3)):
+            sx = int(round(swing * (j + 1) / 4))
+            rect(a, x - hw + sx, y - 2 + j, x + hw - 1 + sx, y - 2 + j, gold)
+            px(a, x - hw + sx, y - 2 + j, gold_d)
+        px(a, x + swing + (1 if swing >= 0 else -2), y + 2, (120, 80, 60))
+        px(a, x, y - 1, (255, 250, 210))
+    return lay(draw)
+
+
+def t_puffs(x, y, pts=(), col=(226, 232, 244)):
+    def draw(a):
+        for (dx, dy, s) in pts:
+            rect(a, x + dx, y + dy, x + dx + s - 1, y + dy + s - 1, col)
+    return bare(draw)
+
+
+def t_lines(x, y, pts=(), col=PAPER):
+    """Short motion lines: (dx, dy, length, vertical)."""
+    def draw(a):
+        for (dx, dy, n, vert) in pts:
+            if vert:
+                rect(a, x + dx, y + dy, x + dx, y + dy + n - 1, col)
+            else:
+                rect(a, x + dx, y + dy, x + dx + n - 1, y + dy, col)
+    return bare(draw)
+
+
+def t_stars(x, y, pts=((0, 0),), col=(255, 236, 130)):
+    """Small four-point sparks (dizzy stars, a ring of a bell, an impact)."""
+    def draw(a):
+        for (dx, dy) in pts:
+            px(a, x + dx, y + dy, (255, 255, 255))
+            for (u, v) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                px(a, x + dx + u, y + dy + v, col)
+    return bare(draw)
+
+
+def t_cap(x, y, tilt=0):
+    a = blank()
+    c, ox, oy = cap_layer(40, 28, tilt=tilt)
+    over(a, c, Cell.M + x - 20 - ox, Cell.M + y - 4 - oy)
+    return a
+
+
+def t_watch(x, y):
+    return bare(lambda a: (rect(a, x, y, x + 1, y + 1, (255, 208, 70)), px(a, x, y, (255, 250, 200))))
+
+
+THINGS = dict(tray=t_tray, tray_side=t_tray_side, cup=t_cup, blob=t_blob, clipboard=t_clipboard, ticket=t_ticket,
+              receipt=t_receipt, hourglass=t_hourglass, notes=t_notes, sheets=t_sheets, phone=t_phone, card=t_card,
+              mug=t_mug, binder=t_binder, bell=t_bell, puffs=t_puffs, lines=t_lines, stars=t_stars, cap=t_cap,
+              watch=t_watch)
+
+
+def T(kind, at="s", x=0, y=0, z=75, **kw):
+    """A thing in a pose: anchored at the shoulders "s", a hand "a"/"b" or the floor "f"."""
+    return dict(kind=kind, at=at, x=x, y=y, z=z, kw=kw)
+
+
+# ------------------------------------------------------------------ the part rig
+class Char:
+    def __init__(self, **kw):
+        self.s, self.arm_w = 1.0, 3
+        self.__dict__.update(kw)
+
+
+def draw_leg(ch, hip, foot_x, lift_, shoe, shade, cx, toes=0):
+    a = blank()
+    G = Cell.GROUND
+    sh = ch.shoe_h
+    ay = G - sh + 1 - lift_ - toes
+    ankle = (cx + foot_x, ay - 1)
+    seg = ch.leg / 2 + 0.6
+    knee = two_bone(hip, ankle, seg, (1, -0.2))
+    col = ch.pants_sh if shade else ch.pants
+    w = ch.leg_w
+    thick(a, hip, knee, w, col)
+    thick(a, knee, ankle, w, col)
+    ax = cx + foot_x
+    sc = ch.shoe_sh if shade else ch.shoe
+    lo = (w - 1) // 2
+    M = Cell.M
+    if shoe == "down":
+        bot = min(ay + sh + 1, G)
+        rect(a, ax - lo, ay, ax - lo + 2, bot, sc)
+        px(a, ax - lo, bot, ch.sole)
+    else:
+        x0, x1 = ax - lo, ax - lo + ch.shoe_len - 1
+        rect(a, x0, ay, x1, ay + sh - 1, sc)
+        rect(a, x0, ay + sh - 1, x1, ay + sh - 1, ch.sole)
+        px(a, x1 - 1, ay, ch.shoe_hi)
+        if toes:                                # up on the toes: the heel lifted, the toe on the floor
+            rect(a, x1 - 2, ay + sh, x1, G, sc)
+            rect(a, x1 - 2, G, x1, G, ch.sole)
+        if shoe == "up":
+            a[ay + M - 1:ay + M + sh - 1, x1 - 1 + M:x1 + M + 1] = a[ay + M:ay + M + sh, x1 - 1 + M:x1 + M + 1]
+            a[ay + M + sh - 1, x1 - 1 + M:x1 + M + 1] = 0
+    return outline(a)
+
+
+def draw_arm(ch, shoulder, hand, bend, back, kind, skin):
+    a = blank()
+    el = two_bone(shoulder, hand, ch.arm / 2, bend)
+    col = ch.top_sh if back else ch.sleeve
+    w = ch.arm_w
+    thick(a, shoulder, el, w, col)
+    thick(a, el, hand, w, col)
+    hx, hy = int(round(hand[0])), int(round(hand[1]))
+    sk, sk_sh = skin
+    r = 1 if w <= 3 else 2
+    if kind != "none":
+        rect(a, hx - 1, hy - 1, hx + r, hy + r, sk)
+        px(a, hx - 1, hy + r, sk_sh)
+        if kind == "point":
+            rect(a, hx + r + 1, hy, hx + r + 2, hy, sk)
+        elif kind == "point_l":
+            rect(a, hx - 3, hy, hx - 2, hy, sk)
+        elif kind == "point_up":
+            rect(a, hx, hy - 3, hx, hy - 2, sk)
+        elif kind == "open":
+            px(a, hx + r + 1, hy - 1, sk); px(a, hx + r + 1, hy + 1, sk); px(a, hx, hy - 2, sk)
+        elif kind == "open_l":
+            px(a, hx - 2, hy - 1, sk); px(a, hx - 2, hy + 1, sk); px(a, hx, hy - 2, sk)
+    return outline(a)
+
+
+BENDS = {"down": (0, 1), "up": (0, -1), "back": (-1, 0.3), "fwd": (1, 0.3)}
+WARN = []
+
+
+def fit(out, tag):
+    """Crop the working canvas to the cell; anything outside is cut and the cut inked."""
+    M, CW, CH = Cell.M, Cell.W, Cell.H
+    cell = out[M:M + CH, M:M + CW].copy()
+    spill = out.copy()
+    spill[M:M + CH, M:M + CW] = 0
+    if spill[..., 3].any():
+        sm = spill[..., 3] > 0
+        hit = np.zeros((CH, CW), bool)
+        hit[:, 0] = sm[M:M + CH, M - 1]; hit[:, -1] |= sm[M:M + CH, M + CW]
+        hit[0, :] |= sm[M - 1, M:M + CW]
+        hit &= cell[..., 3] > 0
+        cell[hit] = (*INK, 255)
+        ys, xs = np.nonzero(sm[:M + CH])            # below the feet only the contour falls off
+        solid = sm[:M + CH] & ~(spill[:M + CH, :, :3] == TELL).all(-1) & ~(spill[:M + CH, :, :3] == INK).all(-1)
+        if solid.sum() > 0:
+            ys, xs = np.nonzero(solid)
+            WARN.append(f"{tag}: {len(xs)} px outside the cell (x {xs.min() - M}..{xs.max() - M}, "
+                        f"y {ys.min() - M}..{ys.max() - M})")
+    return cell
+
+
+def render(ch, stage=0, **p):
+    """One frame of a human type. Offsets of hands and things are in the type's own scale."""
+    g = lambda k, d: p.get(k, d)
+    s = ch.s
+    sc = lambda v: int(round(v * s))
+    CW, G, M = Cell.W, Cell.GROUND, Cell.M
+    plain = g("eyes", "glow") == "plain"
+    st = 0 if plain else stage                          # the freed colleague is plain again
+    skin = SKINS[st]
+    cx = CW // 2 + sc(g("hipx", 0))
+    bob, drop, lean, puff = sc(g("bob", 0)), sc(g("drop", 0)), sc(g("lean", 0)), g("puff", 0)
+    hop, toes = g("hop", 0), g("toes", 0)
+    hip_y = ch.hip + bob - hop - toes
+    y0 = ch.neck + bob + drop - hop - toes
+    y1 = hip_y + ch.skirt
+    tx = cx + lean
+    layers = []
+
+    legs = g("legs", {})
+    la = tuple(legs.get("a", (-4, 0, "flat")))
+    lb = tuple(legs.get("b", (3, 0, "flat")))
+    la = la + ("flat",) * (3 - len(la))
+    lb = lb + ("flat",) * (3 - len(lb))
+    hw = max(2, ch.leg_w // 2)
+    layers.append((20, draw_leg(ch, (cx + hw, hip_y), sc(lb[0]), sc(lb[1]) + hop, lb[2], True, cx, toes)))
+    layers.append((30, draw_leg(ch, (cx - hw, hip_y), sc(la[0]), sc(la[1]) + hop, la[2], False, cx, toes)))
+
+    t = blank()
+    ws, wh = ch.ws, ch.wh
+    for y in range(y0, y1 + 1):
+        f = (y - y0) / max(y1 - y0, 1)
+        half = ws + (wh - ws) * f + puff * math.sin(math.pi * min(f * 1.25, 1.0)) * 0.5 + (puff * 0.25)
+        x0, x1 = int(round(cx - half)), int(round(cx + half)) - 1
+        if y == y0:
+            x0 += 1; x1 -= 1
+        rect(t, x0, y, x1, y, ch.top)
+        rect(t, x0, y, x0 + 1, y, ch.top_sh)
+        px(t, x1, y, ch.top_hi)
+    ch.detail(t, cx, y0, y1, hip_y, p, ch)
+    t = shear_rows(t, y0, hip_y, lean)
+    layers.append((40, outline(t)))
+
+    arms = g("arms", {})
+    wsp = ws + (puff + 1) // 2
+    hands = {}
+    for key, sx in (("b", wsp - 1), ("a", -wsp + 1)):
+        spec = dict(ch.arms[key]); spec.update(arms.get(key, {}))
+        S = (tx + sx, y0 + 2)
+        H = (tx + sc(spec["h"][0]), y0 + sc(spec["h"][1]))
+        hands[key] = H
+        z = spec.get("z", 70 if key == "a" else 69)
+        layers.append((z, draw_arm(ch, S, H, BENDS[spec.get("el", "down")], z < 40, spec.get("hand", "fist"), skin)))
+
+    hd = head_of(ch.name, st)
+    hx_, hy_ = g("head", (0, 0))
+    hx_, hy_ = sc(hx_), sc(hy_)
+    img = hd.variant(g("eyes", "glow"), g("mouth", None))
+    ox = oy = 0
+    if ch.name == "stagiair" and g("cap", True):
+        img, ox, oy = with_cap(img, hd.off, g("cap_lift", 0))
+    tilt = g("tilt", 0)
+    H_ = blank()
+    ax, ay = hd.anchor
+    over(H_, img, M + tx + hx_ - ax - ox, M + y0 + 1 + hy_ - ay - oy)
+    if tilt:
+        H_ = shear_rows(H_, y0 + 1 + hy_ - ay, y0 + 1 + hy_, tilt)
+    layers.append((60, H_))
+    head_px = H_[..., 3] > 0
+
+    for th in g("things", []):
+        at = th["at"]
+        if at == "s":
+            bx, by = tx + sc(th["x"]), y0 + sc(th["y"])
+        elif at == "f":
+            bx, by = cx + th["x"], G + th["y"]
+        elif at == "h":                                   # the top of the head
+            bx, by = tx + hx_ + th["x"], y0 + 1 + hy_ - (ay - hd.off[1] - HEADSPEC[ch.name]["top"]) + th["y"]
+        else:
+            bx, by = hands[at][0] + th["x"], hands[at][1] + th["y"]
+        layers.append((th["z"], THINGS[th["kind"]](int(round(bx)), int(round(by)), **th["kw"])))
+
+    out = blank()
+    from_head = np.zeros(out.shape[:2], bool)
+    for z, lyr in sorted(layers, key=lambda q: q[0]):
+        over(out, lyr)
+        m = lyr[..., 3] > 0
+        from_head[m] = (lyr is H_)
+    stray = is_glow(out) & ~from_head
+    if stray.any():
+        WARN.append(f"{ch.name} {p.get('_tag', '?')}: {int(stray.sum())} glow-rule px outside the head")
+    if g("tell", False):
+        out[edge(out[..., 3], eight=True)] = (*TELL, 255)
+    return fit(out, f"{ch.name}-c{stage} {p.get('_tag', '?')}")
+
+
+# ------------------------------------------------------------------ the seven human types
+def klant_detail(t, cx, y0, y1, hip, p, ch):
+    sh = ch.top_sh
+    for y in range(y0, min(y0 + 9, y1)):
+        rect(t, cx + 1, y, cx + 3, y, (236, 240, 232))
+        px(t, cx, y, sh, True); px(t, cx + 4, y, sh, True)
+    for y in range(y0 + 1, min(y0 + 8, y1)):
+        px(t, cx + 2, y, (176, 48, 60))
+    by = y0 + 10
+    if by < y1 - 1:
+        for x in range(cx - 9, cx + 9):
+            px(t, x, by, sh, True)
+        px(t, cx + 2, by, (255, 220, 120), True)
+        for y in range(by + 1, y1 + 1):
+            px(t, cx + 2, y, sh, True)
+    for x in range(cx - 10, cx + 10):
+        px(t, x, y1, sh, True)
+    for i in range(p.get("tails", 0)):                       # coat tails flying behind
+        x = cx - ch.wh - 1 - i
+        top = y1 - 5 + (i * 2) // 3 - (1 if i > 2 else 0)
+        rect(t, x, top - i // 2, x, y1 - 1 - i, ch.top if i % 3 else sh)
+
+
+def stagiair_detail(t, cx, y0, y1, hip, p, ch):
+    sh = ch.top_sh
+    for x in range(cx - 10, cx + 10):
+        px(t, x, y0, sh, True)
+        px(t, x, y1, sh, True)
+    for y in range(y0, min(y0 + 9, y1)):
+        px(t, cx - 4, y, (64, 70, 108), True)
+        px(t, cx + 5, y, (64, 70, 108), True)
+    for i in range(3):
+        px(t, cx - 1 + i, y0 + 1 + i, (52, 206, 120), True)
+        px(t, cx + 4 - i, y0 + 1 + i, (52, 206, 120), True)
+    rect(t, cx + 1, y0 + 4, cx + 2, y0 + 6, (250, 250, 246))
+    px(t, cx + 1, y0 + 4, (52, 206, 120)); px(t, cx + 2, y0 + 4, (52, 206, 120))
+    if y1 - y0 > 11:
+        for x in range(cx - 2, cx + 4):
+            px(t, x, y0 + 10, sh, True)
+
+
+def pm_detail(t, cx, y0, y1, hip, p, ch):
+    white = (246, 246, 250)
+    vee = [(cx - 1, cx + 4), (cx, cx + 3), (cx, cx + 3), (cx + 1, cx + 2), (cx + 1, cx + 2)]
+    for i, (x0, x1) in enumerate(vee):
+        if y0 + i < y1:
+            rect(t, x0, y0 + i, x1, y0 + i, white)
+            px(t, x0 - 1, y0 + i, ch.top_hi, True); px(t, x1 + 1, y0 + i, ch.top_hi, True)
+    coral = (255, 104, 96)
+    for i in range(1, 5):
+        px(t, cx + 1, y0 + i, coral); px(t, cx + 2, y0 + i, coral)
+    rect(t, cx + 1, y0 + 5, cx + 2, y0 + 7, (250, 250, 246))
+    px(t, cx + 1, y0 + 5, coral); px(t, cx + 2, y0 + 5, coral)
+    px(t, cx + 2, y0 + 10, ch.top_hi, True)
+    for x in range(cx - 9, cx + 9):
+        px(t, x, y1, ch.top_sh, True)
+
+
+def scrum_detail(t, cx, y0, y1, hip, p, ch):
+    sh, hi = ch.top_sh, ch.top_hi
+    for x in range(cx - 10, cx + 10):                        # the hood round the neck, the hem
+        px(t, x, y0, sh, True); px(t, x, y0 + 1, sh, True)
+        px(t, x, y1, sh, True)
+    for i in range(2, 7):                                    # two drawstrings
+        px(t, cx, y0 + i, (244, 244, 236), True)
+        px(t, cx + 3, y0 + i - (1 if i > 5 else 0), (244, 244, 236), True)
+    for x in range(cx - 3, cx + 6):                          # the pouch
+        px(t, x, y0 + 9, sh, True)
+    px(t, cx - 4, y0 + 10, sh, True); px(t, cx + 6, y0 + 10, sh, True)
+    px(t, cx - 5, y0 + 4, hi, True); px(t, cx - 5, y0 + 5, hi, True)
+
+
+def recruiter_detail(t, cx, y0, y1, hip, p, ch):
+    white = (248, 248, 250)
+    for y in range(y0, y1):
+        w_ = 3 if y - y0 < 8 else 2
+        rect(t, cx + 1, y, cx + w_, y, white)
+        px(t, cx, y, ch.top_hi, True); px(t, cx + w_ + 1, y, ch.top_sh, True)
+    for i in range(3):                                       # lapels
+        px(t, cx - 1 - i // 2, y0 + 1 + i, ch.top_hi, True)
+        px(t, cx + 5 + i // 2, y0 + 1 + i, ch.top_hi, True)
+    rect(t, cx - 5, y0 + 4, cx - 4, y0 + 4, (255, 206, 72))   # a pocket square
+    for x in range(cx - 9, cx + 9):
+        px(t, x, y1, ch.top_sh, True)
+
+
+def manager_detail(t, cx, y0, y1, hip, p, ch):
+    white, red, red_d = (240, 242, 248), (226, 52, 66), (160, 32, 52)
+    for i in range(8):
+        hw = max(1, 4 - i // 2)
+        rect(t, cx + 2 - hw, y0 + i, cx + 2 + hw, y0 + i, white)
+        px(t, cx + 1 - hw, y0 + i, ch.top_hi, True); px(t, cx + 3 + hw, y0 + i, ch.top_hi, True)
+    fly = p.get("tie", 0)
+    if fly:                                                  # the tie flying back over the shoulder
+        for i in range(9):
+            rect(t, cx + 2 - i, y0 + 1 - (i // 3), cx + 3 - i, y0 + 2 - (i // 3), red if i % 4 else red_d)
+    else:
+        rect(t, cx + 1, y0, cx + 3, y0 + 1, red_d)
+        for i in range(2, 12):
+            rect(t, cx + 1, y0 + i, cx + 3, y0 + i, red)
+            px(t, cx + 1, y0 + i, red_d)
+        px(t, cx + 2, y0 + 12, red)
+    for y in range(y0 + 8, y1):
+        px(t, cx + 5, y, ch.top_sh, True)
+    px(t, cx + 6, y0 + 10, ch.top_hi, True); px(t, cx + 6, y0 + 13, ch.top_hi, True)
+    rect(t, cx - 7, y0 + 5, cx - 5, y0 + 5, white)
+    for x in range(cx - 14, cx + 14):
+        px(t, x, y1, ch.top_sh, True)
+
+
+def hr_detail(t, cx, y0, y1, hip, p, ch):
+    cream, skirt, skirt_sh = (252, 240, 214), (104, 70, 118), (72, 48, 86)
+    for i in range(7):
+        hw = max(0, 3 - i // 2)
+        rect(t, cx + 1 - hw, y0 + i, cx + 2 + hw, y0 + i, cream)
+    for i in range(1, 6):                                    # a lanyard and a badge
+        px(t, cx - 1 + (i + 1) // 3, y0 + i, (255, 130, 160)); px(t, cx + 4 - (i + 1) // 3, y0 + i, (255, 130, 160))
+    rect(t, cx + 1, y0 + 6, cx + 3, y0 + 8, (250, 250, 246))
+    px(t, cx + 2, y0 + 7, (255, 130, 160))
+    for y in range(y0 + 8, hip):
+        px(t, cx + 2, y, ch.top_sh, True)
+    for y in range(hip, y1 + 1):
+        for x in range(cx - 14, cx + 14):
+            px(t, x, y, skirt, True)
+        px(t, cx - ch.wh, y, skirt_sh, True); px(t, cx - ch.wh + 1, y, skirt_sh, True)
+        px(t, cx - 2, y, skirt_sh, True)
+    for x in range(cx - 14, cx + 14):
+        px(t, x, hip - 1, ch.top_sh, True)
+        px(t, x, y1, skirt_sh, True)
+
+
+w = dict
+SHOES_W = dict(shoe=(240, 244, 248), shoe_sh=(184, 192, 208), shoe_hi=(255, 255, 255), sole=(120, 130, 156))
+K = Char(name="klant", neck=34, hip=48, skirt=6, ws=7, wh=8, leg=12, leg_w=4, arm=10,
+         top=(214, 174, 104), top_sh=(160, 118, 66), top_hi=(238, 204, 140), sleeve=(214, 174, 104),
+         pants=(104, 84, 60), pants_sh=(76, 60, 46), shoe=(150, 76, 40), shoe_sh=(112, 56, 34),
+         shoe_hi=(206, 120, 70), sole=(70, 40, 30), shoe_h=3, shoe_len=6, detail=klant_detail,
+         arms=w(a=w(h=(-2, 7), el="back"), b=w(h=(7, 12))))
+S = Char(name="stagiair", neck=36, hip=49, skirt=1, ws=7, wh=7, leg=11, leg_w=4, arm=10,
+         top=(210, 216, 230), top_sh=(150, 160, 186), top_hi=(240, 244, 250), sleeve=(210, 216, 230),
+         pants=(64, 76, 128), pants_sh=(46, 54, 94), shoe_h=3, shoe_len=6, detail=stagiair_detail,
+         arms=w(a=w(h=(5, 10), z=70), b=w(h=(10, 10), z=50)), **SHOES_W)
+PM = Char(name="pm", neck=33, hip=47, skirt=1, ws=6, wh=6, leg=13, leg_w=3, arm=10,
+          top=(58, 78, 150), top_sh=(40, 52, 106), top_hi=(96, 122, 200), sleeve=(58, 78, 150),
+          pants=(48, 56, 104), pants_sh=(36, 40, 76), shoe=(196, 52, 80), shoe_sh=(140, 38, 62),
+          shoe_hi=(255, 130, 150), sole=(90, 24, 44), shoe_h=2, shoe_len=5, detail=pm_detail,
+          arms=w(a=w(h=(-3, 10), el="back", z=50), b=w(h=(1, 6), z=69)))
+SC = Char(name="scrum", neck=37, hip=50, skirt=1, ws=7, wh=7, leg=10, leg_w=4, arm=10,
+          top=(60, 160, 88), top_sh=(38, 110, 66), top_hi=(124, 206, 120), sleeve=(60, 160, 88),
+          pants=(88, 118, 172), pants_sh=(60, 84, 128), shoe=(164, 92, 48), shoe_sh=(120, 66, 38),
+          shoe_hi=(216, 142, 84), sole=(70, 40, 30), shoe_h=3, shoe_len=6, detail=scrum_detail,
+          arms=w(a=w(h=(-6, 8), el="back"), b=w(h=(7, 6), el="fwd")))
+RC = Char(name="recruiter", neck=34, hip=48, skirt=2, ws=7, wh=7, leg=12, leg_w=4, arm=10,
+          top=(86, 96, 154), top_sh=(56, 62, 110), top_hi=(130, 142, 204), sleeve=(86, 96, 154),
+          pants=(216, 180, 120), pants_sh=(166, 132, 86), shoe_h=3, shoe_len=6, detail=recruiter_detail,
+          arms=w(a=w(h=(-6, 10), el="back"), b=w(h=(5, 5), el="fwd")), **SHOES_W)
+MG = Char(name="manager", s=1.3, arm_w=4, neck=43, hip=60, skirt=2, ws=10, wh=11, leg=15, leg_w=5, arm=13,
+          top=(98, 104, 138), top_sh=(64, 68, 96), top_hi=(142, 150, 188), sleeve=(98, 104, 138),
+          pants=(74, 78, 106), pants_sh=(50, 52, 76), shoe=(92, 64, 66), shoe_sh=(62, 44, 50),
+          shoe_hi=(160, 126, 126), sole=(40, 30, 38), shoe_h=4, shoe_len=8, detail=manager_detail,
+          arms=w(a=w(h=(-7, 10), el="back"), b=w(h=(7, 6), el="fwd")))
+HR = Char(name="hr", s=1.3, arm_w=4, neck=42, hip=58, skirt=9, ws=9, wh=10, leg=18, leg_w=4, arm=13,
+          top=(194, 112, 152), top_sh=(140, 76, 112), top_hi=(230, 162, 192), sleeve=(194, 112, 152),
+          pants=(226, 170, 134), pants_sh=(186, 130, 104), shoe=(104, 70, 118), shoe_sh=(72, 48, 86),
+          shoe_hi=(170, 130, 180), sole=(40, 28, 48), shoe_h=3, shoe_len=7, detail=hr_detail,
+          arms=w(a=w(h=(0, 8), z=70), b=w(h=(6, 8), z=71)))
+
+
+def mrg(base, **ov):
+    """A pose from a base pose: `arms` and `legs` merge per limb, `add` appends things."""
+    out = {k: (dict(v) if isinstance(v, dict) else list(v) if isinstance(v, list) else v) for k, v in base.items()}
+    for k, v in ov.items():
+        if k == "arms":
+            arms = {kk: dict(vv) for kk, vv in out.get("arms", {}).items()}
+            for kk, vv in v.items():
+                arms[kk] = {**arms.get(kk, {}), **vv}
+            out["arms"] = arms
+        elif k == "legs":
+            out["legs"] = {**out.get("legs", {}), **v}
+        elif k == "add":
+            out["things"] = list(out.get("things", [])) + list(v)
+        else:
+            out[k] = v
+    return out
+
+
+SWEAT = lambda x=11, y=0: T("puffs", "s", x, y, 80, pts=((0, 0, 2), (3, -2, 2), (6, 0, 1), (4, 2, 1)), col=(206, 226, 255))
+DUST = lambda *pts: T("puffs", "f", 0, 0, 80, pts=pts, col=(176, 182, 204))
+SPEED = lambda x=-14, y=1: T("lines", "s", x, y, 5, pts=((0, 0, 5, False), (-2, 5, 6, False), (1, 10, 4, False)))
+DIZZY = lambda x=0, y=-4: T("stars", "h", x, y, 82, pts=((-7, 0), (1, -3), (8, 1)))
+SHOCK = lambda x=0, y=0: T("lines", "h", x, y, 82, pts=((-12, 5, 2, False), (-10, 1, 2, True), (0, -2, 2, True),
+                                                          (10, 1, 2, True), (11, 5, 2, False)), col=(255, 244, 170))
+
+# --- the body language per kind of move: three wind-up frames (the third is held), a strike, a follow-through
+DASH = [
+    w(lean=-3, bob=1, head=(-1, 0), legs=w(a=(-6, 0), b=(6, 0, "up")),
+      arms=w(a=w(h=(-10, 9), el="back", z=10), b=w(h=(4, 8), el="back"))),
+    w(lean=-5, bob=3, hipx=2, head=(-1, 1), legs=w(a=(-7, 0), b=(8, 0, "up")),
+      arms=w(a=w(h=(-11, 7), el="up", z=10), b=w(h=(8, -2), el="fwd")),
+      things=[DUST((12, -2, 1), (-11, -1, 1))]),
+    w(tell=True, lean=-7, bob=5, hipx=4, head=(-2, 1), tilt=-2, mouth="yell", legs=w(a=(-8, 0), b=(9, 0, "up")),
+      arms=w(a=w(h=(-11, 6), el="up", z=10), b=w(h=(10, -8), el="fwd", z=72)),
+      things=[DUST((14, -2, 2), (12, -5, 2), (15, -6, 1), (-13, -1, 2), (-14, -4, 1))]),
+    w(lean=8, drop=2, bob=1, hipx=-4, head=(2, 2), mouth="yell", legs=w(a=(-10, 0, "down"), b=(7, 5)),
+      arms=w(a=w(h=(-13, 5), el="up", z=10), b=w(h=(13, 3), el="down")), things=[SPEED()]),
+    w(lean=6, drop=4, bob=3, hipx=-3, head=(2, 6), mouth="open", eyes="shut", legs=w(a=(-7, 0), b=(6, 0)),
+      arms=w(a=w(h=(-5, 12), hand="open", z=50), b=w(h=(7, 12), hand="open")), things=[SWEAT(9, 1), SWEAT(10, -5)]),
+]
+AIMED = [
+    w(lean=-1, arms=w(a=w(h=(-10, 3), z=70), b=w(h=(3, 9), z=50))),
+    w(lean=-3, hipx=2, legs=w(a=(-6, 0), b=(6, 0)),
+      arms=w(a=w(h=(-11, -4), z=70), b=w(h=(9, 4), hand="point", z=69))),
+    w(tell=True, lean=-4, bob=1, hipx=5, tilt=-1, legs=w(a=(-8, 0), b=(8, 0, "up")),
+      arms=w(a=w(h=(-9, -9), z=70), b=w(h=(13, 1), hand="point", z=69))),
+    w(lean=4, hipx=-3, legs=w(a=(-7, 1, "down"), b=(6, 0)),
+      arms=w(a=w(h=(10, 2), z=70, hand="open"), b=w(h=(8, 11), z=50))),
+    w(lean=7, drop=2, hipx=-3, head=(2, 3), mouth="open", legs=w(a=(-8, 3, "down"), b=(6, 0)),
+      arms=w(a=w(h=(10, 10), z=70, hand="open"), b=w(h=(-5, 11), z=50, hand="open_l")), things=[SWEAT(11, 0)]),
+]
+FAN = [
+    w(lean=-2, arms=w(a=w(h=(-9, 6)), b=w(h=(5, 8)))),
+    w(lean=-4, hipx=2, bob=1, legs=w(a=(-6, 0), b=(6, 0)),
+      arms=w(a=w(h=(-13, 1), el="up"), b=w(h=(8, 3), hand="open"))),
+    w(tell=True, lean=-6, bob=2, hipx=5, tilt=-1, head=(-1, 0), legs=w(a=(-9, 0), b=(9, 0, "up")),
+      arms=w(a=w(h=(-13, -5), el="up"), b=w(h=(11, -1), hand="open"))),
+    w(lean=6, hipx=-3, legs=w(a=(-8, 1, "down"), b=(7, 0)),
+      arms=w(a=w(h=(13, 0), hand="open"), b=w(h=(-6, 8), z=10))),
+    w(lean=8, drop=3, hipx=-2, head=(2, 4), mouth="open", legs=w(a=(-9, 4, "down"), b=(6, 0)),
+      arms=w(a=w(h=(6, 12), hand="open"), b=w(h=(-9, 6), z=10, hand="open_l")), things=[SWEAT(11, 1)]),
+]
+SLAM = [
+    w(bob=3, lean=1, head=(0, 1), legs=w(a=(-6, 0), b=(5, 0)), arms=w(a=w(h=(3, 10)), b=w(h=(9, 10), z=71))),
+    w(bob=-1, legs=w(a=(-5, 0), b=(4, 0)),
+      arms=w(a=w(h=(4, -4), el="back", z=72), b=w(h=(11, -4), el="fwd", z=72))),
+    w(tell=True, toes=3, lean=-3, hipx=-3, head=(-2, 1), tilt=-2, mouth="open", legs=w(a=(-4, 0), b=(3, 0)),
+      arms=w(a=w(h=(9, -16), el="back", z=72), b=w(h=(15, -15), el="fwd", z=72))),
+    w(bob=5, lean=7, drop=3, hipx=-3, head=(3, 5), mouth="yell", legs=w(a=(-7, 0), b=(5, 0)),
+      arms=w(a=w(h=(9, 13), z=50), b=w(h=(13, 12), z=50))),
+    w(bob=4, lean=5, drop=4, hipx=-2, head=(3, 6), mouth="open", eyes="shut", legs=w(a=(-7, 0), b=(5, 0)),
+      arms=w(a=w(h=(4, 13), hand="open", z=50), b=w(h=(10, 12), hand="open", z=50)), things=[DIZZY()]),
+]
+SUMMON = [
+    w(lean=-1, arms=w(a=w(h=(-7, 7)), b=w(h=(6, 1), el="fwd"))),
+    w(lean=-2, bob=-1, arms=w(a=w(h=(-11, 2), el="back", hand="open_l"), b=w(h=(8, -6), el="fwd", z=72))),
+    w(tell=True, lean=-3, toes=2, hipx=1, legs=w(a=(-6, 0), b=(5, 0)), head=(-1, 0), tilt=-1, mouth="open",
+      arms=w(a=w(h=(-13, -7), el="up", hand="open_l"), b=w(h=(11, -14), el="fwd", z=72))),
+    w(lean=4, hipx=-4, legs=w(a=(-6, 0), b=(6, 0)), mouth="yell",
+      arms=w(a=w(h=(13, 3), hand="point", z=72), b=w(h=(8, -11), el="fwd", z=71))),
+    w(lean=2, drop=1, bob=1, head=(1, 2), arms=w(a=w(h=(-6, 11), hand="open_l"), b=w(h=(6, 3), el="fwd", z=72))),
+]
+RALLY = [
+    w(bob=3, head=(0, 1), legs=w(a=(-6, 0), b=(5, 0)), arms=w(a=w(h=(-5, 6), el="back"), b=w(h=(5, 5), el="fwd"))),
+    w(lean=-1, arms=w(a=w(h=(-9, -2), el="back"), b=w(h=(8, -5), el="fwd", z=72))),
+    w(tell=True, toes=2, lean=-2, mouth="yell", head=(-1, 0), tilt=-1, legs=w(a=(-6, 0), b=(5, 0)),
+      arms=w(a=w(h=(-12, -9), el="up", z=72), b=w(h=(10, -15), el="fwd", z=72))),
+    w(hop=4, mouth="yell", legs=w(a=(-7, 1), b=(6, 2)),
+      arms=w(a=w(h=(-12, -13), el="up", z=72), b=w(h=(12, -13), el="fwd", z=72))),
+    w(bob=3, lean=4, drop=2, head=(2, 4), mouth="open", legs=w(a=(-6, 0), b=(5, 0)),
+      arms=w(a=w(h=(-6, 12), hand="open_l"), b=w(h=(7, 12), hand="open")), things=[SWEAT(11, 1)]),
+]
+HIT = [
+    w(lean=-5, hipx=4, head=(-3, -1), tilt=-3, eyes="shut", mouth="open", legs=w(a=(-5, 0), b=(6, 3)),
+      arms=w(a=w(h=(-14, -1), z=10, hand="open_l"), b=w(h=(14, -2), hand="open")),
+      things=[T("stars", "s", 12, 6, 82, pts=((0, 0),), col=(255, 255, 255))]),
+    w(lean=-2, hipx=1, head=(-1, 0), tilt=-1, eyes="shut", legs=w(a=(-5, 0), b=(5, 1)),
+      arms=w(a=w(h=(-10, 5), z=10, hand="open_l"), b=w(h=(10, 4), hand="open"))),
+]
+SURPRISED = [
+    w(hop=3, eyes="wide", mouth="o", head=(0, -1), legs=w(a=(-7, 0), b=(6, 1)),
+      arms=w(a=w(h=(-13, -7), el="up", hand="open_l"), b=w(h=(13, -8), el="up", hand="open")), things=[SHOCK()]),
+    w(lean=-4, hipx=2, bob=1, eyes="wide", mouth="o", head=(-1, 0), tilt=-1, legs=w(a=(-6, 0), b=(7, 0, "up")),
+      arms=w(a=w(h=(-11, 0), el="back", hand="open_l"), b=w(h=(10, -3), el="fwd", hand="open"))),
+]
+JOLT = w(hop=1, eyes="flare", mouth="o", head=(0, -1), legs=w(a=(-3, 0), b=(2, 0)),
+         arms=w(a=w(h=(-11, 6), el="back", hand="open_l"), b=w(h=(11, 6), el="fwd", hand="open")))
+FREED = [
+    w(eyes="plain", bob=1, tilt=1, legs=w(a=(-5, 0), b=(4, 0)),
+      arms=w(a=w(h=(-9, -5), el="back"), b=w(h=(7, 12))), things=[DIZZY()]),
+    w(eyes="plain", tilt=1, lean=1, legs=w(a=(-2, 0), b=(1, 3)),
+      arms=w(a=w(h=(-9, -7), el="back"), b=w(h=(6, 12)))),
+    w(eyes="plain", lean=1, legs=w(a=(4, 0), b=(-5, 0)), arms=w(a=w(h=(-9, -5), el="back"), b=w(h=(5, 12)))),
+]
+
+
+def build(seq, *mods):
+    """A row from a base sequence and one override dict per frame (None = as the base)."""
+    return [mrg(b, **(m or {})) for b, m in zip(seq, mods)]
+
+
+def common(carry):
+    """hit, surprised and the death poses of a human type; `carry` gives what the hands hold."""
+    c = lambda k: carry.get(k, {})
+    return dict(
+        hit=build(HIT, c("fly"), c("half")),
+        surprised=build(SURPRISED, c("fly"), c("half")),
+        jolt=mrg(JOLT, **c("fly")),
+        freed=build(FREED, c("dangle"), c("dangle"), c("dangle")),
+    )
+
+
+def klant_rows():
+    idle = [
+        w(),
+        w(bob=1, head=(1, 1), arms=w(a=w(h=(0, 4), el="down")), things=[T("watch", "s", -2, 5, 72)]),
+        w(bob=1, head=(1, 1), arms=w(a=w(h=(0, 4), el="down"), b=w(h=(4, 4), hand="point_l")),
+          things=[T("watch", "s", -2, 5, 66)]),
+        w(head=(1, 0), tilt=-1, legs=w(b=(4, 0, "up")), arms=w(a=w(h=(0, 4), el="down"), b=w(h=(5, 1), hand="point_l")),
+          things=[T("watch", "s", -2, 5, 72), T("stars", "s", -1, 1, 80, pts=((0, 0),), col=(255, 244, 170))]),
+    ]
+    walk = [
+        w(lean=2, bob=1, legs=w(a=(-7, 0), b=(6, 0, "up")), arms=w(a=w(h=(-1, 8)), b=w(h=(4, 12)))),
+        w(lean=2, bob=-1, legs=w(a=(-2, 0), b=(2, 7)), arms=w(a=w(h=(-6, 10)), b=w(h=(8, 10)))),
+        w(lean=2, bob=1, legs=w(a=(6, 0, "up"), b=(-7, 0)), arms=w(a=w(h=(-9, 9)), b=w(h=(11, 9))),
+          things=[DUST((10, -1, 1))]),
+        w(lean=2, bob=-1, legs=w(a=(2, 7), b=(-2, 0)), arms=w(a=w(h=(-5, 10)), b=w(h=(8, 11)))),
+    ]
+    slip = lambda at, x, y, n, **k: T("receipt", at, x, y, 75, n=n, **k)
+    rows = dict(
+        idle=idle, walk=walk,
+        windup=build(DASH, None, None, None), attack=build(DASH[3:], w(tails=4), w(tails=2)),
+        # the complaint and the rant: the till slip held high, the other hand pointing
+        windup_b=build(AIMED, w(add=[slip("a", -1, 1, 6)]), w(mouth="open", add=[slip("a", -1, -2, 9)]),
+                       w(mouth="yell", arms=w(a=w(h=(-8, -15))), add=[slip("a", -1, -10, 14, wave=1)])),
+        attack_b=build(AIMED[3:], w(mouth="yell", add=[slip("a", 3, -1, 8, flat=True)]), w(mouth="open")),
+    )
+    rows.update(common({}))
+    rows["surprised"][0]["tails"] = 3
+    return rows
+
+
+def stagiair_rows():
+    TRAY = lambda x=9, y=9, z=55, **kw: T("tray", "s", x, y, z, **kw)
+    idle = [
+        w(things=[TRAY()]),
+        w(bob=1, things=[TRAY(9, 9)]),
+        w(hop=2, things=[TRAY(9, 8, jig=1)], arms=w(a=w(h=(5, 9)), b=w(h=(10, 9)))),
+        w(bob=1, eyes="shut", things=[TRAY(9, 10)], arms=w(a=w(h=(5, 11)), b=w(h=(10, 11)))),
+    ]
+    walk = [
+        w(lean=3, legs=w(a=(-7, 4, "down"), b=(4, 0)), things=[TRAY(10, 9)]),
+        w(lean=3, bob=1, legs=w(a=(-1, 1), b=(1, 0)), things=[TRAY(10, 10, jig=1)],
+          arms=w(a=w(h=(5, 11)), b=w(h=(10, 11)))),
+        w(lean=3, legs=w(a=(4, 0), b=(-7, 4, "down")), things=[TRAY(10, 9)]),
+        w(lean=3, bob=1, legs=w(a=(1, 0), b=(-1, 1)), things=[TRAY(10, 10, jig=1)],
+          arms=w(a=w(h=(5, 11)), b=w(h=(10, 11)))),
+    ]
+    blob = lambda x, y: T("blob", "s", x, y, 76)
+    # the eager dash: a sprinter's start, the head down, the tray clutched; then headlong, cups flying
+    windup = [
+        w(bob=2, lean=-1, head=(0, 1), legs=w(a=(-6, 0), b=(5, 0)), things=[TRAY(6, 9)],
+          arms=w(a=w(h=(3, 10)), b=w(h=(8, 10)))),
+        w(bob=4, lean=-4, hipx=2, head=(0, 2), legs=w(a=(-8, 0), b=(7, 0, "up")), things=[TRAY(5, 9, z=75, jig=1)],
+          arms=w(a=w(h=(-1, 10), el="back", z=76), b=w(h=(9, 10), el="fwd", z=50))),
+        w(tell=True, bob=6, lean=-7, hipx=4, head=(1, 3), tilt=2, mouth="puff", legs=w(a=(-9, 0), b=(9, 0, "up")),
+          arms=w(a=w(h=(-3, 9), el="back", z=76), b=w(h=(10, 8), el="fwd", z=50)),
+          things=[TRAY(4, 8, z=75, jig=2, tilt=-1), blob(1, -1), blob(9, -3),
+                  DUST((14, -2, 2), (12, -5, 2), (15, -6, 1), (-14, -1, 2), (-15, -4, 1), (-12, -3, 1))]),
+    ]
+    attack = [
+        w(lean=9, drop=2, hipx=-4, head=(3, 3), mouth="open", legs=w(a=(-10, 2, "down"), b=(8, 5)),
+          arms=w(a=w(h=(-12, 3), el="up", z=10), b=w(h=(12, 6), hand="open")),
+          things=[T("tray", "a", -1, -2, 12, cups=1, tilt=3), T("cup", "s", -17, -6, 76, lying=-1),
+                  blob(-13, -9), blob(-9, 12), SPEED(-13, 8)]),
+        w(lean=-5, hipx=0, bob=2, head=(-1, 0), mouth="o", eyes="wide", legs=w(a=(-1, 0, "up"), b=(8, 0, "up")),
+          arms=w(a=w(h=(-12, -5), el="up", z=10, hand="open_l"), b=w(h=(12, -6), el="up", hand="open")),
+          things=[T("tray", "s", 14, -18, 76, cups=0, tilt=-3), T("cup", "s", 17, -9, 76, lying=1),
+                  T("cup", "s", 8, -24, 76, lying=1), blob(19, -1), blob(13, -13), blob(20, -20),
+                  DUST((13, -2, 2), (16, -4, 1), (5, -1, 1))]),
+    ]
+    side = w(arms=w(b=w(h=(8, 11), z=74)), add=[T("tray_side", "s", 9, 4, 72)])
+    carry = dict(
+        fly=w(cap_lift=5, add=[T("tray", "s", 10, -8, 76, cups=1, tilt=3), T("cup", "s", 13, -18, 76, lying=1),
+                               blob(17, -4), blob(4, -15)]),
+        half=w(cap_lift=2, add=[T("tray", "s", 11, 4, 76, cups=1, tilt=2), blob(15, -3)]),
+        dangle=side)
+    rows = dict(idle=idle, walk=walk, windup=windup, attack=attack)
+    rows.update(common(carry))
+    return rows
+
+
+def pm_rows():
+    CLIP = lambda x=-3, y=8, z=68, **kw: T("clipboard", "s", x, y, z, **kw)
+    idle = [
+        w(things=[CLIP()]),
+        w(bob=1, head=(0, 1), things=[CLIP(-1, 4)], arms=w(a=w(h=(-2, 7)), b=w(h=(4, 8)))),
+        w(bob=1, head=(0, 1), things=[CLIP(-1, 4)], arms=w(a=w(h=(-2, 7)), b=w(h=(4, 4), hand="point_l", z=72))),
+        w(eyes="shut", things=[CLIP(-1, 5)], arms=w(a=w(h=(-2, 8)), b=w(h=(5, 7)))),
+    ]
+    walk = [
+        w(lean=1, legs=w(a=(-6, 0, "down"), b=(6, 0, "up")), things=[CLIP()], arms=w(b=w(h=(2, 11)))),
+        w(lean=1, bob=-1, legs=w(a=(-1, 3), b=(1, 0)), things=[CLIP()], arms=w(b=w(h=(6, 11)))),
+        w(lean=1, legs=w(a=(6, 0, "up"), b=(-6, 0, "down")), things=[CLIP()], arms=w(b=w(h=(10, 9)))),
+        w(lean=1, bob=-1, legs=w(a=(1, 0), b=(-1, 3)), things=[CLIP()], arms=w(b=w(h=(6, 11)))),
+    ]
+    tuck = lambda x=2, y=8: CLIP(x, y, z=45, thumb=False)
+    tk = lambda x, y, **k: T("ticket", "a", x, y, 75, **k)
+    rows = dict(
+        idle=idle, walk=walk,
+        windup=build(AIMED, w(add=[tuck(2, 7), tk(-1, -3)]), w(add=[tuck(0, 8), tk(0, -4)]),
+                     w(add=[tuck(-2, 9), tk(1, -7, big=True)])),
+        attack=build(AIMED[3:], w(add=[tuck(7, 9), tk(5, 0)]), w(add=[tuck(5, 10)])),
+        # the rally: the clipboard up like a flag, a fist pumping
+        windup_b=build(RALLY, w(add=[T("clipboard", "a", -1, -3, 75, thumb=False)]),
+                       w(add=[T("clipboard", "a", -1, -5, 75, thumb=False)]),
+                       w(add=[T("clipboard", "a", -1, -6, 75, thumb=False, tilt=-1),
+                              T("lines", "b", 0, -7, 82, pts=((-3, 0, 2, True), (0, -2, 3, True), (3, 0, 2, True)),
+                                col=(255, 244, 170))])),
+        attack_b=build(RALLY[3:], w(add=[T("clipboard", "a", -1, -6, 75, thumb=False, tilt=-2),
+                                         T("stars", "s", 0, -24, 82, pts=((-16, 8), (15, 6), (-9, -1), (9, -2)))]),
+                       w(add=[T("clipboard", "a", 0, 5, 75, thumb=False, tilt=1)])),
+    )
+    carry = dict(
+        fly=w(add=[T("clipboard", "s", 11, -13, 75, tilt=-3, thumb=False)]),
+        half=w(add=[T("clipboard", "s", 11, -3, 75, tilt=2, thumb=False)]),
+        dangle=w(add=[T("clipboard", "b", 0, 5, 72, thumb=False)]))
+    rows.update(common(carry))
+    rows["hit"][0]["hipx"] = 7                       # her bun needs the room
+    return rows
+
+
+def scrum_rows():
+    HG = lambda x=1, y=-4, **kw: T("hourglass", "b", x, y, 75, **kw)
+    idle = [
+        w(things=[HG()]),
+        w(bob=1, head=(1, 1), arms=w(b=w(h=(7, 3))), things=[HG()]),
+        w(bob=1, head=(1, 1), arms=w(b=w(h=(7, 2)), a=w(h=(3, 0), el="back", hand="point", z=76)),
+          things=[HG(2, -4, lying=True)]),
+        w(arms=w(b=w(h=(7, 3)), a=w(h=(-6, 8), el="back")), legs=w(b=(4, 0, "up")),
+          things=[HG(sand=1), T("stars", "b", 6, -8, 80, pts=((0, 0),))]),
+    ]
+    walk = [                      # a march: knees high, arms pumping
+        w(lean=1, bob=1, legs=w(a=(-6, 0), b=(6, 0, "up")), arms=w(a=w(h=(6, 3), el="down", z=72), b=w(h=(-4, 9), el="back", z=35)),
+          things=[HG(-1, -4)]),
+        w(lean=1, bob=-1, legs=w(a=(-1, 0), b=(3, 7)), arms=w(a=w(h=(1, 8), el="back"), b=w(h=(3, 8), el="fwd", z=35)),
+          things=[HG(0, -4)]),
+        w(lean=1, bob=1, legs=w(a=(6, 0, "up"), b=(-6, 0)), arms=w(a=w(h=(-8, 6), el="back"), b=w(h=(10, 1), el="down")),
+          things=[HG(0, -4)]),
+        w(lean=1, bob=-1, legs=w(a=(3, 7), b=(-1, 0)), arms=w(a=w(h=(-3, 8), el="back"), b=w(h=(8, 5), el="fwd")),
+          things=[HG(0, -4)]),
+    ]
+    fan3 = ((-6, -3), (-6, -10), (-1, -14), (5, -12))
+    rows = dict(
+        idle=idle, walk=walk,
+        # the timebox: the hourglass up high in both hands, then down on the floor
+        windup=build(SLAM, w(add=[T("hourglass", "b", -3, -5, 75)]), w(add=[T("hourglass", "b", -3, -6, 75, big=True)]),
+                     w(add=[T("hourglass", "b", -3, -8, 75, big=True, sand=1),
+                            T("lines", "b", -3, -18, 82, pts=((-5, 1, 2, True), (0, -1, 3, True), (5, 1, 2, True)),
+                              col=(255, 244, 170))])),
+        attack=build(SLAM[3:], w(add=[T("hourglass", "f", 15, -7, 75, big=True),
+                                      T("lines", "f", 15, 0, 82, pts=((-9, -1, 3, False), (7, -1, 2, False), (-7, -5, 2, False),
+                                                                     (6, -6, 1, False))),
+                                      DUST((6, -3, 2), (4, -6, 1), (20, -5, 1))]),
+                     w(add=[T("hourglass", "f", 15, -3, 75, big=True, lying=True, sand=1)])),
+        # the fan of sticky notes
+        windup_b=build(FAN, w(add=[T("notes", "a", 0, 0, 75, pts=((-3, -4),))]),
+                       w(add=[T("notes", "a", 0, 0, 75, pts=((-5, -5), (-1, -6)))]),
+                       w(arms=w(a=w(h=(-10, -7), el="up")), add=[T("notes", "a", 0, 0, 75, pts=fan3, s=5)])),
+        attack_b=build(FAN[3:], w(add=[T("notes", "a", 0, 0, 75, pts=((-2, -11), (1, -3), (-2, 5)), s=4),
+                                       T("lines", "a", 0, 0, 5, pts=((-8, -9, 4, False), (-7, -1, 5, False), (-8, 7, 4, False)))]),
+                        None),
+    )
+    carry = dict(
+        fly=w(add=[T("hourglass", "b", 3, -9, 75, lying=True)]),
+        half=w(add=[T("hourglass", "b", 3, -5, 75)]),
+        dangle=w(add=[T("hourglass", "b", 0, 4, 75, sand=1)]))
+    rows.update(common(carry))
+    return rows
+
+
+def recruiter_rows():
+    PH = lambda x=1, y=-3, **kw: T("phone", "b", x, y, 75, **kw)
+    idle = [
+        w(things=[PH()]),
+        w(bob=1, head=(1, 1), things=[PH()]),
+        w(bob=1, head=(1, 1), arms=w(a=w(h=(3, 3), el="back", hand="point", z=76)), things=[PH()]),
+        w(head=(0, 0), tilt=-1, mouth="open", arms=w(a=w(h=(-1, -7), el="back", z=76)), things=[PH(),
+          T("stars", "s", 4, -4, 82, pts=((0, 0),), col=(255, 255, 255))]),
+    ]
+    walk = [                      # a swagger: leaning back, long sliding steps, the free arm swinging wide
+        w(lean=-1, hipx=1, legs=w(a=(-7, 0), b=(7, 0, "up")), arms=w(a=w(h=(4, 10), el="down")), things=[PH()]),
+        w(lean=-2, hipx=0, legs=w(a=(-2, 0), b=(2, 2)), arms=w(a=w(h=(-4, 11), el="back")), things=[PH()]),
+        w(lean=-1, hipx=-1, legs=w(a=(7, 0, "up"), b=(-7, 0)), arms=w(a=w(h=(-10, 8), el="back")), things=[PH()]),
+        w(lean=-2, hipx=0, legs=w(a=(2, 2), b=(-2, 0)), arms=w(a=w(h=(-4, 11), el="back")), things=[PH()]),
+    ]
+    waves = lambda: T("lines", "b", 1, -8, 82, pts=((-4, -1, 2, True), (-2, -3, 2, False), (2, -3, 2, False), (5, -1, 2, True),
+                                                    (-6, -4, 2, True), (7, -4, 2, True), (0, -6, 2, False)),
+                      col=(255, 244, 170))
+    card = lambda x=3, y=-1: T("card", "b", x, y, 75)
+    rows = dict(
+        idle=idle, walk=walk,
+        # the call for back-up: the phone held high, the other arm beckoning
+        windup=build(SUMMON, w(add=[PH()]), w(add=[PH(1, -4)]), w(add=[PH(1, -4), waves()])),
+        attack=build(SUMMON[3:], w(add=[PH(1, -4), T("lines", "a", 4, 0, 82, pts=((1, -3, 2, False), (2, 0, 3, False), (1, 3, 2, False)))]),
+                     w(add=[PH(1, -3)])),
+        # the pitch: a business card out front, then the lunge with it
+        windup_b=build(DASH, w(arms=w(b=w(h=(6, 4), el="fwd")), add=[card()]),
+                       w(arms=w(b=w(h=(9, 1), el="fwd")), add=[card()]),
+                       w(mouth="open", arms=w(b=w(h=(11, -4), el="fwd", z=72)), add=[card(3, -1),
+                         T("stars", "b", 7, -5, 82, pts=((0, 0),), col=(255, 255, 255))])),
+        attack_b=build(DASH[3:], w(mouth="open", arms=w(b=w(h=(12, 1), el="down")), add=[card(3, 0)]),
+                       w(add=[T("card", "s", 14, -8, 75)])),
+    )
+    carry = dict(
+        fly=w(add=[T("phone", "s", 13, -15, 75, lying=True)]),
+        half=w(add=[T("phone", "b", 1, -6, 75)]),
+        dangle=w(arms=w(b=w(h=(6, 5), el="fwd", z=72)), add=[PH()]))
+    rows.update(common(carry))
+    return rows
+
+
+def manager_rows():
+    MUG = lambda x=2, y=-3, **kw: T("mug", "b", x, y, 75, **kw)
+    idle = [
+        w(things=[MUG()]),
+        w(bob=1, arms=w(b=w(h=(6, 2))), things=[MUG()]),
+        w(bob=1, head=(0, 1), tilt=-1, arms=w(b=w(h=(5, -1), z=72)), things=[MUG(1, -2),
+          T("puffs", "b", 0, -9, 80, pts=((0, 0, 1), (2, -2, 1)))]),
+        w(arms=w(b=w(h=(7, 5))), legs=w(b=(4, 0, "up")), things=[MUG()]),
+    ]
+    walk = [                      # heavy and deliberate: long strides, a deep dip on each landing
+        w(lean=1, bob=2, legs=w(a=(-7, 0), b=(7, 0, "up")), arms=w(a=w(h=(2, 10), el="down")), things=[MUG(),
+          DUST((14, -1, 1), (15, -3, 1))]),
+        w(lean=1, bob=-1, legs=w(a=(-2, 0), b=(2, 5)), arms=w(a=w(h=(-5, 11))), things=[MUG(2, -4)]),
+        w(lean=1, bob=2, legs=w(a=(7, 0, "up"), b=(-7, 0)), arms=w(a=w(h=(-9, 9))), things=[MUG(),
+          DUST((14, -1, 1), (15, -3, 1))]),
+        w(lean=1, bob=-1, legs=w(a=(2, 5), b=(-2, 0)), arms=w(a=w(h=(-5, 11))), things=[MUG(2, -4)]),
+    ]
+    memo = lambda pts, **k: T("sheets", "a", 0, 0, 75, pts=pts, **k)
+    fan5 = ((-11, -5), (-8, -11), (-2, -14), (5, -13), (10, -9))
+    rows = dict(
+        idle=idle, walk=walk,
+        # the memos (fan and ring): the chest swells, the arm winds far back with a spread of sheets
+        windup=build(FAN, w(puff=2, add=[memo(((-3, -6),))]), w(puff=5, mouth="open", add=[memo(((-6, -7), (-1, -8)))]),
+                     w(puff=8, mouth="open", arms=w(a=w(h=(-11, -14), el="up", z=72)), add=[memo(fan5, w=6, h=7)])),
+        attack=build(FAN[3:], w(puff=2, mouth="yell", arms=w(a=w(h=(11, 0))), tie=1,
+                                add=[memo(((-3, -17), (2, -9), (3, 0), (-2, 8)), w=5, h=6),
+                                     T("lines", "a", 0, 0, 5, pts=((-10, -14, 5, False), (-9, -6, 6, False), (-9, 3, 6, False),
+                                                                  (-10, 11, 5, False)))]),
+                     None),
+        # the charge: head down like a bull, a fist cocked, steam
+        windup_b=build(DASH, None, w(add=[T("puffs", "h", 16, 22, 80, pts=((0, 0, 2),))]),
+                       w(head=(1, 3), tilt=2, mouth=None, bob=3, arms=w(b=w(h=(12, -11), el="fwd", z=72)),
+                         add=[T("puffs", "h", 17, 22, 80, pts=((0, 0, 2), (3, -2, 2), (5, 1, 1), (-34, 2, 2), (-37, 0, 1)))])),
+        attack_b=build(DASH[3:], w(tie=1, head=(3, 4)), w(tie=1)),
+    )
+    carry = dict(
+        fly=w(add=[T("mug", "s", 12, -14, 75, tip=1)]),
+        half=w(add=[T("mug", "b", 2, -6, 75)]),
+        dangle=w(add=[T("mug", "b", 2, 3, 75)]))
+    rows.update(common(carry))
+    return rows
+
+
+def hr_rows():
+    BIND = lambda x=4, y=9, z=68, **kw: T("binder", "s", x, y, z, **kw)
+    idle = [
+        w(things=[BIND()]),
+        w(bob=1, things=[BIND()]),
+        w(bob=1, head=(0, 0), tilt=-1, arms=w(b=w(h=(9, -6), el="fwd", hand="point_l", z=76)), things=[BIND()]),
+        w(arms=w(b=w(h=(9, 5), hand="point_l", z=72)), things=[BIND(), T("stars", "s", 8, 1, 80, pts=((0, 0),))]),
+    ]
+    walk = [                      # prim: tiny steps under the skirt, the body hardly moving, the nose up
+        w(head=(0, -1), legs=w(a=(-4, 0), b=(4, 0)), things=[BIND()]),
+        w(head=(0, -1), bob=-1, legs=w(a=(-1, 0), b=(2, 1)), things=[BIND()]),
+        w(head=(0, -1), legs=w(a=(3, 0), b=(-3, 0)), things=[BIND()]),
+        w(head=(0, -1), bob=-1, legs=w(a=(1, 1), b=(-1, 0)), things=[BIND()]),
+    ]
+    tuck = lambda x=5, y=10: BIND(x, y, z=45)
+    forms = lambda pts, **k: T("sheets", "a", 0, 0, 75, pts=pts, band=MAGENTA, **k)
+    bell = lambda x=1, y=-5, **k: T("bell", "b", x, y, 75, **k)
+    ring = lambda: T("lines", "b", 1, -6, 82, pts=((-6, -1, 2, True), (-4, -5, 2, False), (4, -5, 2, False), (7, -1, 2, True),
+                                                   (-9, -4, 2, True), (10, -4, 2, True)), col=(255, 244, 170))
+    rows = dict(
+        idle=idle, walk=walk,
+        # the three forms: fanned high in one hand, the other pointing
+        windup=build(AIMED, w(add=[tuck(), forms(((-3, -6),))]), w(add=[tuck(), forms(((-5, -7), (0, -8)))]),
+                     w(arms=w(a=w(h=(-10, -15))), add=[tuck(4, 11), forms(((-10, -6), (-5, -12), (2, -13), (8, -9)), w=6, h=7)])),
+        attack=build(AIMED[3:], w(add=[tuck(8, 10), forms(((1, -10), (4, -3), (1, 4)))]), w(add=[tuck(6, 11)])),
+        # the mandatory training: the hand bell up, the other arm beckoning
+        windup_b=build(SUMMON, w(add=[tuck(), bell()]), w(add=[tuck(), bell(swing=-1)]),
+                       w(add=[tuck(), bell(swing=2), ring()])),
+        attack_b=build(SUMMON[3:], w(add=[tuck(), bell(swing=-2), ring()]), w(add=[tuck(), bell(1, -4)])),
+        # the slam: the binder high in both hands, then flat on the floor
+        windup_c=build(SLAM, w(add=[T("binder", "b", -4, -1, 68)]), w(add=[T("binder", "b", -4, -5, 68, big=True)]),
+                       w(hipx=-1, add=[T("binder", "b", -3, -7, 68, big=True),
+                              T("lines", "b", -3, -18, 82, pts=((-7, 1, 2, True), (0, -1, 3, True), (7, 1, 2, True)),
+                                col=(255, 244, 170))])),
+        attack_c=build(SLAM[3:], w(add=[T("binder", "f", 19, 0, 75, big=True, flat=True),
+                                        T("lines", "f", 19, 0, 82, pts=((-13, -2, 4, False), (9, -2, 4, False), (-11, -7, 3, False),
+                                                                       (8, -8, 3, False), (-4, -10, 3, True), (4, -11, 3, True))),
+                                        DUST((6, -4, 2), (4, -8, 2), (27, -6, 2))]),
+                       w(add=[T("binder", "f", 19, 0, 75, big=True, flat=True)])),
+    )
+    carry = dict(
+        fly=w(add=[T("binder", "s", 13, -12, 75), T("sheets", "s", 0, 0, 76, pts=((5, -20), (-14, -8)), w=4, h=5)]),
+        half=w(add=[T("binder", "s", 11, -1, 75)]),
+        dangle=w(arms=w(b=w(h=(6, 9), z=71)), add=[BIND(5, 10, z=68)]))
+    rows.update(common(carry))
+    return rows
+
+
+# ------------------------------------------------------------------ the death glitch
+def seed_of(*parts):
+    return zlib.crc32("/".join(str(p) for p in parts).encode())
+
+
+def glitch(cell, level, seed):
+    """Rows slip sideways like a bad signal; teal and violet pixels peel off the outline."""
+    rng = np.random.default_rng(seed)
+    CH, CW = cell.shape[:2]
+    out = np.zeros_like(cell)
+    y = 0
+    while y < CH:
+        h = int(rng.integers(2, 6))
+        sh = int(rng.integers(-2 * level - 1, 2 * level + 2))
+        if rng.random() < 0.3:
+            sh = 0
+        band = cell[y:y + h]
+        moved = np.zeros_like(band)
+        if sh > 0:
+            moved[:, sh:] = band[:, :-sh]
+        elif sh < 0:
+            moved[:, :sh] = band[:, -sh:]
+        else:
+            moved = band.copy()
+        if sh:
+            for r in range(moved.shape[0]):
+                xs = np.nonzero(moved[r, :, 3])[0]
+                if len(xs) > 4:
+                    moved[r, xs[0]] = (*VIOLET, 255)
+                    moved[r, xs[-1]] = (*TEAL, 255)
+        if level >= 2 and rng.random() < 0.35:
+            moved[::2] = 0
+        out[y:y + h] = moved
+        y += h
+    e = edge(out[..., 3], True)
+    ys, xs = np.nonzero(e)
+    if len(xs):
+        for i in rng.choice(len(xs), size=min(len(xs), 12 * level), replace=False):
+            col = TEAL if rng.random() < 0.55 else VIOLET
+            out[ys[i], xs[i]] = (*col, 255)
+            for k in range(1, level + 2):
+                if rng.random() < 0.6:
+                    yy = ys[i] - int(rng.integers(1, 4)) * k
+                    xx = xs[i] + int(rng.integers(-2, 4)) * k
+                    if 0 <= yy < CH and 0 <= xx < CW and out[yy, xx, 3] == 0:
+                        out[yy, xx] = (*col, 255)
+    return out
+
+
+def mix_rows(a, b, seed):
+    """Two pictures in one bad signal: bands of rows from the one, then from the other."""
+    rng = np.random.default_rng(seed)
+    out = a.copy()
+    y, use_b = 0, False
+    while y < a.shape[0]:
+        h = int(rng.integers(2, 5))
+        if use_b:
+            out[y:y + h] = b[y:y + h]
+        use_b = not use_b
+        y += h
+    return out
+
+
+# ------------------------------------------------------------------ the printer (its body says it)
+PR_BOX = (5, 3, 40, 43)          # the body in the old frame (x0, y0, x1, y1); the two legs below are cut
+PR_DROP = (4, 7, 10)             # three flat columns of the side panel taken out: room for the tray
+_PSKIN = {}
+
+
+def printer_skin(stage):
+    """The old printer as a skin: (image, x of the body's left edge, y of its top, width, height)."""
+    if stage in _PSKIN:
+        return _PSKIN[stage]
+    base = src_frame("de-printer")
+    bx0, by0, bx1, by1 = PR_BOX
+    dx = dy = 0
+    if stage == 0:
+        sk = base.copy()
+        sk[by1 + 1:] = 0
+    else:
+        var = src_frame(f"de-printer-c{stage}")
+        dx, dy = align(base, var)
+        H, W = var.shape[:2]
+        h, w_ = base.shape[:2]
+        hh, ww = min(h, H - dy), min(w_, W - dx)
+        same = np.zeros((H, W), bool)
+        same[dy:dy + hh, dx:dx + ww] = (var[dy:dy + hh, dx:dx + ww] == base[:hh, :ww]).all(-1)
+        diff = (var[..., 3] > 0) & ~same
+        t = diff & tentish(var)
+        ink = diff & inkish(var) & grow(t)
+        low = np.zeros((H, W), bool)
+        low[by1 + dy + 1:] = True
+        sk = var.copy()
+        sk[low & ~(t | ink)] = 0
+    x0, x1 = bx0 + dx, bx1 + dx
+    ys, xs = np.nonzero(sk[..., 3])
+    L, R = x0 - xs.min(), xs.max() - x1
+
+    def squeeze(n, keep=3):                 # the side tentacles squeezed into the cell's margin
+        return list(range(n)) if n <= keep else [int(round(i * (n - 1) / (keep - 1))) for i in range(keep)]
+    left = [x0 - L + i for i in squeeze(L)]
+    right = [x1 + 1 + i for i in squeeze(R)]
+    mid = [x for x in range(x0, x1 + 1) if (x - x0) not in PR_DROP]
+    sk = sk[:, left + mid + right]
+    top = ys.min()
+    sk = sk[top:ys.max() + 1]
+    sk = saturate(sk, 1.25, 1.04)
+    _PSKIN[stage] = (sk, len(left), by0 + dy - top, len(mid), by1 - by0 + 1)
+    return _PSKIN[stage]
+
+
+def t_cloud(x, y, s=2, specks=True, col=(176, 170, 204)):
+    """A toner puff: an outlined cloud with a magenta and a yellow speck."""
+    def draw(a):
+        rect(a, x - s, y - s + 1, x + s, y + s - 1, col)
+        rect(a, x - s + 1, y - s, x + s - 1, y + s, col)
+        px(a, x - s + 1, y - s + 1, (226, 222, 244))
+        if specks:
+            px(a, x + s - 1, y, MAGENTA)
+            px(a, x - 1, y + s - 1, (255, 222, 84))
+    return lay(draw)
+
+
+THINGS["cloud"] = t_cloud
+PT = lambda kind, x=0, y=0, z=80, **kw: dict(kind=kind, x=x, y=y, z=z, kw=kw)
+
+
+def printer_frame(stage=0, **p):
+    """One frame of the printer. Extra things are placed from the floor centre under it."""
+    g = p.get
+    CW, G, M = Cell.W, Cell.GROUND, Cell.M
+    eyes = g("eyes", "glow")
+    st = 0 if eyes == "dark" else stage
+    sk, bxo, byo, BW, BH = printer_skin(st)
+    sk = sk.copy()
+    solid = sk[..., 3] > 0
+    body = np.zeros(sk.shape[:2], bool)
+    body[byo:byo + BH, bxo:bxo + BW] = True
+    gm_all = is_glow(sk) | is_mint(sk)
+    gm = gm_all & body
+    if eyes == "dark":
+        sk[gm_all] = (50, 54, 74, 255)
+    elif eyes == "shut":
+        sk[gm] = (84, 92, 116, 255)
+    elif eyes == "flare":
+        sk[grow(gm) & solid & ~gm & body] = (*TEAL, 255)
+        sk[gm] = (255, 255, 255, 255)
+    elif eyes == "wide":
+        sk[grow(gm, False) & solid & ~gm & body] = (226, 255, 250, 255)
+    led = {"on": (120, 244, 110), "off": (70, 78, 96), "red": (255, 84, 84)}[g("led", "on")]
+    sk[byo + 30:byo + 32, bxo + 19:bxo + 21] = (*led, 255)
+    sk[byo + 29, bxo + 19:bxo + 21] = (*INK, 255)
+
+    lid = g("lid", 0)
+    P = 10
+    sk = np.pad(sk, ((P, 0), (0, 0), (0, 0)))
+    if lid:
+        seam = P + byo + 10
+        for x in range(bxo, bxo + BW):
+            l = int(round(lid * (x - bxo) / (BW - 1)))
+            if not l:
+                continue
+            col = sk[:, x].copy()
+            if not col[seam - 1, 3]:
+                continue
+            sk[:seam - l, x] = col[l:seam]
+            sk[seam - l:seam, x] = (30, 26, 44, 255)
+            if g("scan", False):
+                sk[seam - 1, x] = (255, 248, 196, 255)
+    swell, tall = g("swell", 0), g("tall", 0)
+    H0, W0 = sk.shape[:2]
+    if swell or tall:
+        im = Image.fromarray(sk).resize((W0 + swell, H0 + tall), Image.NEAREST)
+        sk = np.asarray(im).copy()
+    sx, sy = sk.shape[1] / W0, sk.shape[0] / H0
+    cx = CW // 2 + g("dx", 0)
+    hop = g("hop", 0)
+    bot = G - 4 - hop                                   # the body's lowest row; the casters go below
+    ox = cx - int(round((bxo + BW / 2) * sx))
+    oy = bot - int(round((P + byo + BH) * sy)) + 1
+    U = lambda u: ox + int(round((bxo + u) * sx))
+    V = lambda v: oy + int(round((P + byo + v) * sy))
+
+    bodyl = blank()
+    over(bodyl, sk, M + ox, M + oy)
+    bodyl = close_outline(bodyl)
+
+    cast = blank()
+    roll = g("roll", 0)
+    for i, u in enumerate((14, 3, 30)):                 # the middle one first: it sits behind
+        X = U(u)
+        colm = bodyl[:, X + M, 3]
+        ys = np.nonzero(colm[:bot + M + 2])[0]
+        yb = (ys.max() - M) if len(ys) else bot
+        rect(cast, X, yb, X, G - 3 - hop, (120, 126, 150))
+        dark = i == 0
+        rect(cast, X - 2, G - 2 - hop, X + 2, G - hop, (104, 110, 140) if dark else (150, 158, 190))
+        rect(cast, X - 1, G - 3 - hop, X + 1, G - 3 - hop, (104, 110, 140) if dark else (150, 158, 190))
+        hx, hy = ((-1, -2), (1, -2), (1, 0), (-1, 0))[(roll + i) % 4]
+        px(cast, X + hx, G - hop + hy, (236, 240, 250))
+        px(cast, X, G - 1 - hop, (40, 40, 58))
+    cast = outline(cast)
+
+    trayl = blank()
+    tray, sheet, droop = g("tray", 0), g("sheet", 0), g("droop", 0)
+    if tray or sheet:
+        tx0, ty = U(BW - 3), V(31)
+        for i in range(tray + 3):
+            yy = ty + int(round(droop * max(i - 2, 0) / max(tray, 1)))
+            rect(trayl, tx0 + i, yy + 1, tx0 + i, yy + 3, (150, 160, 184))
+            px(trayl, tx0 + i, yy + 3, (100, 108, 134))
+        px(trayl, tx0 + tray + 2, ty + droop, (150, 160, 184))
+        for i in range(tray + sheet + 2 if sheet else 0):
+            sag = max(0, i - tray - 2) // 2 if g("sag", False) else 0
+            yy = ty + int(round(droop * max(i - 2, 0) / max(tray, 1))) + sag
+            rect(trayl, tx0 + 1 + i, yy - 1, tx0 + 1 + i, yy, PAPER)
+            if i % 3 == 1:
+                px(trayl, tx0 + 1 + i, yy, (255, 150, 196))
+        trayl = outline(trayl)
+
+    out = blank()
+    over(out, cast); over(out, bodyl); over(out, trayl)
+    rock, tip = g("rock", 0), g("tip", 0)
+    top_y = V(0) - lid
+    out = shear_rows(out, top_y, G, rock)
+    if tip:                                             # tipped: columns slide, right side down for tip > 0
+        half = BW * sx / 2
+        res = np.zeros_like(out)
+        for x in range(out.shape[1]):
+            d = int(round(tip * (x - M - cx) / (2 * half)))
+            res[:, x] = np.roll(out[:, x], d, axis=0)
+        ys = np.nonzero(res[..., 3].any(1))[0]
+        res = np.roll(res, (G + 1 - hop + M) - ys.max(), axis=0)
+        out = res
+    for th in g("things", []):
+        lyr = THINGS[th["kind"]](cx + th["x"], G + th["y"], **th["kw"])
+        if th["z"] < 0:
+            lyr2 = lyr.copy(); over(lyr2, out); out = lyr2
+        else:
+            over(out, lyr)
+    if g("tell", False):
+        out[edge(out[..., 3], eight=True)] = (*TELL, 255)
+    return fit(out, f"printer-c{stage} {p.get('_tag', '?')}")
+
+
+def printer_rows():
+    sheet = lambda x, y, **k: PT("sheets", x, y, w=6, h=4, **k)
+    cl = lambda x, y, s=2, **k: PT("cloud", x, y, s=s, **k)
+    lines = lambda pts, **k: PT("lines", 0, 0, pts=pts, **k)
+    stars = lambda pts, **k: PT("stars", 0, 0, pts=pts, **k)
+    rows = dict(
+        idle=[w(), w(led="off", tall=1), w(tray=1, sheet=1), w(led="off", tall=-1)],
+        # it scoots and rocks on its casters
+        walk=[w(rock=3, tip=4, roll=0, dx=1, things=[PT("puffs", -20, -1, pts=((0, 0, 2), (-2, -3, 1)), col=(176, 182, 204))]),
+              w(hop=2, roll=1, dx=1, tall=1),
+              w(rock=-3, tip=-4, roll=2, dx=-1, things=[PT("puffs", 18, -1, pts=((0, 0, 2), (2, -3, 1)), col=(176, 182, 204))]),
+              w(hop=2, roll=3, tall=1)],
+        # the feed: the tray slides out, the lid lifts, the scanner bar lights
+        windup=[w(tray=2, lid=2, dx=-1),
+                w(tray=3, sheet=1, lid=5, rock=-1, dx=-2, scan=True),
+                w(tell=True, tray=6, sheet=2, lid=10, dx=-4, tall=2, scan=True, eyes="wide",
+                  things=[stars(((20, -30),), col=(255, 255, 255))])],
+        attack=[w(tray=4, tall=-4, swell=1, rock=3, dx=-1, things=[PT("sheets", 14, -31, w=7, h=5, band=MAGENTA),
+                                                                  lines(((6, -33, 6, False), (4, -27, 8, False), (7, -24, 5, False)))]),
+                w(tray=4, droop=3, lid=5, rock=3, tip=7, dx=-1, eyes="shut", led="red",
+                  things=[cl(-4, -51, 2, specks=False), PT("puffs", -2, -57, pts=((0, 0, 2), (3, -3, 1)))])],
+        hit=[w(rock=-3, tip=-4, dx=-2, lid=4, eyes="shut", led="red",
+               things=[sheet(-2, -58), stars(((19, -30),), col=(255, 255, 255))]),
+             w(rock=-1, tip=-2, dx=-1, lid=1, eyes="shut")],
+        surprised=[w(hop=3, lid=9, tray=4, sheet=1, tall=2, eyes="wide",
+                     things=[sheet(-12, -62), sheet(4, -60),
+                             lines(((-19, -52, 2, True), (18, -54, 2, True)), col=(255, 244, 170))]),
+                   w(rock=-2, tip=-2, tall=-2, lid=3, tray=2, eyes="wide", things=[sheet(-13, -55)])],
+        # the toner: the whole machine swells, panels bulging, toner puffing at the seams
+        windup_b=[w(swell=2, tall=1, things=[cl(-17, -40, 1)]),
+                  w(swell=3, tall=2, lid=1, dx=-1, things=[cl(-18, -42, 2), cl(18, -26, 1)]),
+                  w(tell=True, swell=5, tall=4, lid=2, eyes="wide", led="red",
+                    things=[cl(-19, -44, 2), cl(19, -30, 2), cl(-10, -54, 2), cl(14, -50, 1), cl(-19, -18, 1)])],
+        attack_b=[w(swell=3, tall=-6, lid=7, eyes="flare", led="red",
+                    things=[cl(-18, -40, 3), cl(18, -42, 3), cl(-17, -12, 2), cl(18, -12, 2), cl(-6, -56, 3),
+                            cl(9, -58, 2), cl(-19, -26, 2), cl(19, -27, 2),
+                            lines(((-21, -50, 2, False), (20, -52, 2, False), (0, -62, 2, True)))]),
+                  w(swell=-2, tall=-3, lid=4, tip=-2, eyes="shut", led="off",
+                    things=[cl(-17, -6, 2), cl(17, -5, 2), cl(-8, -50, 1, specks=False),
+                            PT("puffs", 15, -44, pts=((0, 0, 2), (3, -2, 2), (5, 1, 1)), col=(206, 226, 255))])],
+    )
+    jolt = w(tall=5, swell=-2, hop=1, eyes="flare", led="red", lid=1)
+    freed = [w(eyes="dark", hop=2, tray=3, sheet=1, tall=1),
+             w(eyes="dark", tall=-2, swell=1, tray=3, sheet=3, dx=-2),
+             w(eyes="dark", tray=3, sheet=5, sag=True, dx=-3)]
+    rows.update(jolt=jolt, freed=freed)
+    return rows
+
+
+# ------------------------------------------------------------------ sheets
+ROWS = ["idle", "walk", "windup", "attack", "hit", "death", "surprised", "windup_b", "attack_b", "windup_c", "attack_c"]
+TYPES = [                         # (sheet base, cell, rows in the sheet, stages, character, row function)
+    ("de-klant", (44, 64), 9, (0, 1, 2, 3), K, klant_rows),
+    ("de-stagiair", (44, 64), 9, (0, 1, 2, 3), S, stagiair_rows),
+    ("de-projectmanager", (44, 64), 9, (0, 1, 2, 3), PM, pm_rows),
+    ("de-scrum-master", (44, 64), 9, (0, 1, 2, 3), SC, scrum_rows),
+    ("de-printer", (44, 64), 9, (0, 1, 2, 3), None, printer_rows),
+    ("de-recruiter", (44, 64), 9, (0, 1, 2, 3), RC, recruiter_rows),
+    ("boss-manager", (56, 80), 9, (0, 3), MG, manager_rows),
+    ("boss-hr", (56, 80), 11, (0, 3), HR, hr_rows),
+]
+
+
+def make_sheet(base, cell, nrows, stage, ch, rows):
+    set_cell(*cell)
+    CW, CH = cell
+    if ch is None:
+        draw = lambda pose, tag, st=stage: printer_frame(st, _tag=tag, **pose)
+    else:
+        draw = lambda pose, tag, st=stage: render(ch, st, _tag=tag, **pose)
+    sheet = np.zeros((nrows * CH, 6 * CW, 4), np.uint8)
+    for r, name in enumerate(ROWS[:nrows]):
+        if name == "death":
+            jolt, freed = rows["jolt"], rows["freed"]
+            stiff = {**jolt, "hop": 0}
+            f2 = glitch(draw(stiff, "death1"), 1, seed_of(base, stage, 1))
+            f3 = glitch(mix_rows(draw(stiff, "death2"), draw(freed[0], "death2b", 0), seed_of(base, stage, 2)),
+                        2, seed_of(base, stage, 3))
+            frames = [draw(jolt, "death0"), f2, f3] + [draw(f, f"death{3 + i}") for i, f in enumerate(freed)]
+        elif name in rows:
+            frames = [draw(f, f"{name}{i}") for i, f in enumerate(rows[name])]
+        else:
+            frames = []
+        for c, f in enumerate(frames):
+            sheet[r * CH:(r + 1) * CH, c * CW:(c + 1) * CW] = f
+    return sheet
+
+
+# ------------------------------------------------------------------ hearts and pickups
+H_RED = ["..##...##..",
+         ".####.####.",
+         "###########",
+         "###########",
+         "###########",
+         ".#########.",
+         "..#######..",
+         "...#####...",
+         "....###....",
+         ".....#....."]
+H_BACKUP = ["..##...##..",        # two plug pins
+            "..##...##..",
+            ".#########.",
+            "###########",
+            "###########",
+            "###########",
+            ".#########.",
+            "..#######..",
+            "...#####...",
+            ".....#....."]
+H_NINE = ["..##...##..",
+          ".####.####.",
+          "###########",
+          "###########",
+          ".#########.",
+          "..#######..",
+          "...#####...",
+          "....###....",
+          ".....#....."]
+BOLT = [(6, 3), (5, 4), (4, 5), (5, 5), (6, 5), (5, 6), (4, 7)]
+CRACK = [(5, 1), (5, 2), (4, 3), (5, 4), (6, 5), (5, 6), (5, 7), (5, 8)]
+HEART_COLS = dict(
+    red=dict(fill=(236, 62, 70), rim=(150, 30, 52), hi=(255, 196, 190), lo=(196, 40, 60), dark=(44, 26, 40),
+             rim_e=(168, 52, 70)),
+    backup=dict(fill=(248, 182, 58), rim=(160, 98, 24), hi=(255, 240, 170), lo=(216, 140, 40), dark=(50, 38, 30),
+                rim_e=(176, 120, 44)),
+    overworked=dict(fill=(140, 124, 178), rim=(84, 72, 122), hi=(204, 192, 230), lo=(112, 98, 150), dark=(36, 30, 52),
+                    rim_e=(110, 98, 146)),
+)
+
+
+def mask_of(rows_):
+    return np.array([[c == "#" for c in r] for r in rows_])
+
+
+def heart(kind, fill="full"):
+    """One 11x10 HUD heart. Shape carries the meaning: red is a plain round heart, backup has two
+    plug pins and a bolt, overworked is cracked down the middle with its right half dropped."""
+    c = HEART_COLS[kind]
+    a = np.zeros((10, 11, 4), np.uint8)
+    if kind == "overworked":
+        nine = mask_of(H_NINE)
+        m = np.zeros((10, 11), bool)
+        m[0:9, :5] = nine[:, :5]
+        m[1:10, 5:] = nine[:, 5:]
+    else:
+        m = mask_of(H_RED if kind == "red" else H_BACKUP)
+    inner = m.copy()
+    pm_ = np.pad(m, 1)
+    inner &= pm_[2:, 1:-1] & pm_[:-2, 1:-1] & pm_[1:-1, 2:] & pm_[1:-1, :-2]
+    xs = np.arange(11)[None, :].repeat(10, 0)
+    lit = np.ones((10, 11), bool) if fill == "full" else (xs <= 4 if fill == "half" else np.zeros((10, 11), bool))
+    a[m] = (*c["rim"], 255) if fill != "empty" else (*c["rim_e"], 255)
+    a[m & ~lit] = (*c["rim_e"], 255)
+    a[inner & lit] = (*c["fill"], 255)
+    a[inner & ~lit] = (*c["dark"], 255)
+    ys = np.arange(10)[:, None].repeat(11, 1)
+    a[inner & lit & (ys >= 6)] = (*c["lo"], 255)
+    if kind == "backup":
+        pin_on, pin_off = (236, 238, 246), (112, 112, 130)
+        for (x0, on) in ((2, fill != "empty"), (7, fill == "full")):
+            a[0:2, x0:x0 + 2] = (*(pin_on if on else pin_off), 255)
+        for (x, y) in BOLT:
+            if lit[y, x]:
+                a[y, x] = (96, 50, 16, 255)
+            else:
+                a[y, x] = (*c["rim_e"], 255)
+        if lit[3, 2]:
+            a[3, 2] = (*c["hi"], 255)
+    elif kind == "overworked":
+        for (x, y) in CRACK:
+            if m[y, x]:
+                a[y, x] = (30, 24, 46, 255)
+        if lit[2, 2]:
+            a[2, 2] = (*c["hi"], 255)
+    else:
+        if lit[2, 2]:
+            a[2, 2] = (*c["hi"], 255); a[1, 2] = (*c["hi"], 255); a[2, 1] = (255, 236, 232, 255)
+    return a
+
+
+def hearts_strip():
+    order = [("red", "full"), ("red", "half"), ("red", "empty"), ("backup", "full"), ("backup", "half"),
+             ("overworked", "full"), ("overworked", "half"), ("overworked", "empty")]
+    return np.concatenate([heart(k, f) for k, f in order], axis=1)
+
+
+def pickup(kind):
+    """A heart pickup for the dark floor: the HUD heart, a 1 px ink outline, a 1 px light rim."""
+    a = np.pad(heart(kind), ((2, 2), (2, 2), (0, 0)))
+    a = outline(a)
+    rim = (255, 226, 220) if kind == "red" else (255, 246, 190)
+    return outline(a, rim, eight=True)
+
+
+# ------------------------------------------------------------------ check.png
+BAR_COLS = [(120, 200, 255), (120, 230, 140), (255, 232, 84), (255, 120, 90), (230, 230, 240), (154, 107, 255),
+            (255, 150, 220), (255, 190, 60), (220, 80, 60), (200, 160, 40), (160, 50, 40)]
+
+
+def on_bg(sprite, col, scale=1, padx=0, pady=0):
+    h, w_ = sprite.shape[:2]
+    im = Image.new("RGBA", (w_ + 2 * padx, h + 2 * pady), (*col, 255))
+    im.alpha_composite(Image.fromarray(sprite), (padx, pady))
+    if scale != 1:
+        im = im.resize((im.width * scale, im.height * scale), Image.NEAREST)
+    return im
+
+
+def grey(im):
+    return im.convert("L").convert("RGBA")
+
+
+def sheet_panel(sheet, cell, scale=2):
+    """A sheet on the floor colour, the cells in a faint checker, a coloured bar per row."""
+    CW, CH = cell
+    rows_, cols = sheet.shape[0] // CH, sheet.shape[1] // CW
+    bar = 5
+    im = Image.new("RGBA", (bar + cols * CW, rows_ * CH), (*FLOOR, 255))
+    pxs = im.load()
+    alt = tuple(min(255, c + 7) for c in FLOOR)
+    for r in range(rows_):
+        for c in range(cols):
+            if (r + c) % 2:
+                im.paste((*alt, 255), (bar + c * CW, r * CH, bar + (c + 1) * CW, (r + 1) * CH))
+        im.paste((*BAR_COLS[r], 255), (0, r * CH + 2, bar - 2, (r + 1) * CH - 2))
+    im.alpha_composite(Image.fromarray(sheet), (bar, 0))
+    return im.resize((im.width * scale, im.height * scale), Image.NEAREST)
+
+
+def make_check(sheets, hearts, pick_heart, pick_backup):
+    gap = 16
+    # --- top band: hearts, pickups, tells
+    band = []
+    hud = on_bg(hearts, INK, 1, 6, 5)
+    band.append(hud); band.append(grey(hud))
+    hud4 = on_bg(hearts, INK, 4, 3, 3)
+    band.append(hud4); band.append(grey(hud4))
+    pk = np.zeros((16, 40, 4), np.uint8)
+    over(pk, pick_heart, 2, 1); over(pk, pick_backup, 22, 1)
+    band.append(on_bg(pk, FLOOR, 1, 4, 4)); band.append(on_bg(pk, FLOOR, 4, 2, 2))
+    tells = []
+    for (base, cell, nrows, stages, ch, fn) in TYPES:
+        CW, CH = cell
+        sh = sheets[(base, 0)]
+        fr = lambda r, c: sh[r * CH:(r + 1) * CH, c * CW:(c + 1) * CW]
+        rws = [2, 7] + ([9] if nrows > 9 else [])
+        cells = [fr(0, 0)] + [fr(r, 2) for r in rws if fr(r, 2)[..., 3].any()]
+        tells.append(np.concatenate(cells, axis=1))
+    th = max(t.shape[0] for t in tells)
+    strip = np.zeros((th, sum(t.shape[1] + 6 for t in tells), 4), np.uint8)
+    x = 0
+    for t in tells:
+        over(strip, t, x, th - t.shape[0])
+        x += t.shape[1] + 6
+    t1 = on_bg(strip, FLOOR, 1, 4, 4)
+    t2 = on_bg(strip, FLOOR, 2, 4, 4)
+    # --- the sheets: a column per type, a row per stage
+    cols = []
+    for (base, cell, nrows, stages, ch, fn) in TYPES:
+        cols.append([sheet_panel(sheets[(base, st)], cell) for st in stages])
+    nrow = max(len(c) for c in cols)
+    row_h = [max((c[i].height for c in cols if i < len(c)), default=0) for i in range(nrow)]
+    col_w = [c[0].width for c in cols]
+    W = gap + sum(wd + gap for wd in col_w)
+    top_h = gap + max(i.height for i in band) + gap + t1.height + gap + t2.height + gap + t2.height + gap
+    Hh = top_h + sum(h + gap for h in row_h)
+    out = Image.new("RGBA", (max(W, t2.width + 2 * gap), Hh), (14, 16, 26, 255))
+    x = gap
+    for im in band:
+        out.alpha_composite(im, (x, gap))
+        x += im.width + gap
+    y = gap + max(i.height for i in band) + gap
+    out.alpha_composite(t1, (gap, y)); out.alpha_composite(grey(t1), (gap + t1.width + gap, y))
+    y += t1.height + gap
+    out.alpha_composite(t2, (gap, y))
+    y += t2.height + gap
+    out.alpha_composite(grey(t2), (gap, y))
+    x = gap
+    for c, wd in zip(cols, col_w):
+        y = top_h
+        for i, im in enumerate(c):
+            out.alpha_composite(im, (x, y))
+            y += row_h[i] + gap
+        x += wd + gap
+    return out
+
+
+# ------------------------------------------------------------------ main
+def save(arr, path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(arr, "RGBA").save(path, optimize=True)
+    return path
+
+
+def main():
+    written = []
+    sheets = {}
+    for (base, cell, nrows, stages, ch, fn) in TYPES:
+        set_cell(*cell)
+        rows = fn()
+        for st in stages:
+            sh = make_sheet(base, cell, nrows, st, ch, rows)
+            sheets[(base, st)] = sh
+            name = base + (f"-c{st}" if st else "")
+            written.append(save(sh, THEME / "anim" / f"{name}.png"))
+    hearts = hearts_strip()
+    written.append(save(hearts, THEME / "hud" / "hearts.png"))
+    pu, pb = pickup("red"), pickup("backup")
+    written.append(save(pu, THEME / "props" / "uptime.png"))
+    written.append(save(pb, THEME / "props" / "firewall.png"))
+    chk = make_check(sheets, hearts, pu, pb)
+    chk.save(HERE / "check.png", optimize=True)
+    written.append(HERE / "check.png")
+    for wn in WARN:
+        print("  !", wn)
+    for pth in written:
+        im = Image.open(pth)
+        print(f"{pth.relative_to(REPO)}  {im.width}x{im.height}")
+
+
+if __name__ == "__main__":
+    main()

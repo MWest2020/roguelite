@@ -13,6 +13,16 @@ func _main(seed_code: String):
 	return main
 
 
+## v0.17: a type drawn as a strip (no `anim` sheet): the v0.15r look these tests check. The drawn
+## sheets have their own tests (tests/unit/test_v17.gd).
+func _plain_type() -> int:
+	var defs := ThemePack.open("b_helpdesk").enemy_defs()
+	for t in defs.size():
+		if not defs[t].has("anim") and not defs[t].get("boss", false):
+			return t
+	return 0
+
+
 func test_the_last_word_when_you_go_down() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	for key in ["DOWN_BY_PRINTER", "DOWN_BY_BOSS_CEO", "DOWN_AGAIN_0"]:
@@ -40,7 +50,8 @@ func test_a_colleague_standing_still_does_not_walk() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	await tree.physics_frame
 	var sim: CoreSim = main.sim
-	var e: int = sim._add_enemy(0, Vector2(300, 300), 1.0, false)
+	var e: int = sim._add_enemy(_plain_type(), Vector2(300, 300), 1.0, false)
+	sim.enemies.born_tick[e] = -1000
 	main._render(false)
 	var frames := {}
 	var ys := {}
@@ -67,14 +78,14 @@ func test_a_hit_squashes_and_a_freed_colleague_switches_off() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	await tree.physics_frame
 	var sim: CoreSim = main.sim
-	var e: int = sim._add_enemy(0, Vector2(400, 300), 1.0, false)
+	var e: int = sim._add_enemy(_plain_type(), Vector2(400, 300), 1.0, false)
 	sim.enemies.hurt_tick[e] = sim.tick
 	main._render(false)
 	check(main._enemy_sprites[e].scale.x > 1.05 and main._enemy_sprites[e].scale.y < 0.95, "hit: squashed (%s)" % str(main._enemy_sprites[e].scale))
 	sim.tick += main.HIT_TICKS + 1
 	main._render(false)
 	check(main._enemy_sprites[e].scale.is_equal_approx(Vector2.ONE), "and back after the flinch")
-	main._free_anim(Vector2(400, 300), 0, 0)
+	main._free_anim(Vector2(400, 300), _plain_type(), 0)
 	var fs: Sprite2D = main._freed[0][0]
 	check(fs.visible, "a freed colleague stays on screen a moment")
 	var heights := []

@@ -312,7 +312,7 @@ func _seek_pickups(s: CoreSim, bot: SimBot) -> void:
 		return
 	var max_hp := s.stats.get_stat("health")
 	for p in s.pickups:
-		if (p.kind == "heal" and s.player_hp < max_hp) or (p.kind == "shield" and s.player_shield < CoreSim.MAX_SHIELD) or p.kind == "coin":
+		if (p.kind == "heal" and s.player_hp < max_hp) or (p.kind == "shield" and s.player_backup < CoreSim.MAX_BACKUP) or p.kind == "coin":
 			bot.move = s.room.steer(s.player_pos, p.pos, CoreSim.PLAYER_BODY)
 			bot.use = false
 			return

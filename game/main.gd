@@ -114,6 +114,11 @@ var _enemy_textures: Array[Texture2D] = []
 var _enemy_frames: Array[int] = []
 ## Per enemy type: the glow of its possessed teal eyes (additive), or null when the theme has none.
 var _glow_textures: Array = []
+## v0.17 per type its drawn sheet for this stage (enemies.json `anim`; null: the walk strip and the
+## procedural poses), its eye glow and its cell size.
+var _anim_textures: Array = []
+var _anim_glows: Array = []
+var _anim_cells: Array[Vector2i] = []
 var _glow_sprites: Array[Sprite2D] = []
 var _glow_strength := 0.0
 var _light: Node2D
@@ -378,6 +383,12 @@ func _new_run(seed_code: String) -> void:
 	var first := int(config.get("floor", _challenge.get("start_floor", pack.balance.debug("start_floor"))))
 	if sim.floor_mode and first > 1:
 		sim.start_floor(first - 1)
+	# v0.17 --types=a,b (clips, screenshots): every wave is made of these types, in turn.
+	if config.has("types"):
+		var ids: Array = pack.enemy_defs().map(func(d): return str(d.get("id", "")))
+		for id in config["types"]:
+			if ids.has(str(id)):
+				sim.force_types.append(ids.find(str(id)))
 	# --room=treasure|boss|normal|congregation (screenshots, tests): start in that room of the
 	# floor (v0.4: congregation, a calm room of the Greats, when the floor has one).
 	if sim.floor_mode and config.has("room"):
@@ -953,6 +964,8 @@ func _build_nodes() -> void:
 	_glow_strength = float(glow.get("strength", 0.0))
 	for def in pack.enemy_defs():
 		_enemy_frames.append(int(def.get("frames", 1)))
+		var cell = def.get("anim", {}).get("cell", [0, 0]) if def.get("anim", null) is Dictionary else [0, 0]
+		_anim_cells.append(Vector2i(int(cell[0]), int(cell[1])))
 	_set_stage(0)
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -1164,7 +1177,14 @@ func _set_stage(stage: int) -> void:
 		var colour: Color = pal.get(glow.get("color", "possessed"), Color(0.18, 0.89, 0.77))
 		var textures: Array[Texture2D] = []
 		var glows: Array = []
+		var anims: Array = []
+		var anim_glows: Array = []
 		for def in pack.enemy_defs():
+			var anim: Dictionary = def.get("anim", {}) if def.get("anim", null) is Dictionary else {}
+			var arel := EnemyAnim.sheet_for(anim, stage) if not anim.is_empty() else ""
+			var atex: Texture2D = pack.texture(arel) if not arel.is_empty() and ResourceLoader.exists(pack.dir + arel) else null
+			anims.append(atex)
+			anim_glows.append(_glow_texture(atex, colour) if _glow_strength > 0.0 and atex != null else null)
 			var rel: String = def["sprite"]
 			var variants: Dictionary = def.get("variants", {})
 			for k in range(stage, 0, -1):
@@ -1174,9 +1194,11 @@ func _set_stage(stage: int) -> void:
 			var tex := pack.texture(rel)
 			textures.append(tex)
 			glows.append(_glow_texture(tex, colour) if _glow_strength > 0.0 and tex != null else null)
-		_stage_cache[stage] = [textures, glows]
+		_stage_cache[stage] = [textures, glows, anims, anim_glows]
 	_enemy_textures = _stage_cache[stage][0]
 	_glow_textures = _stage_cache[stage][1]
+	_anim_textures = _stage_cache[stage][2]
+	_anim_glows = _stage_cache[stage][3]
 
 
 ## The glow around the possessed teal pixels (eyes, earpieces) of a character strip: each teal
@@ -1486,6 +1508,57 @@ func _down_line() -> String:
 	return tr("UI_DOWN")
 
 
+## v0.17 enemy slot k drawn from its sheet: the row and frame of its phase (EnemyAnim.pick), facing
+## the player (or the way its move goes), a hit's squash and knock-back, a held tell's tremble.
+func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
+	var s := _enemy_sprites[k]
+	var en := sim.enemies
+	var cell: Vector2i = _anim_cells[t]
+	if s.texture != sheet:
+		s.texture = sheet
+		s.hframes = EnemyAnim.COLS
+		s.vframes = maxi(sheet.get_height() / maxi(cell.y, 1), 1)
+		s.offset = Vector2(-cell.x / 2.0, -cell.y).floor()
+	var anim: Dictionary = pack.enemy_defs()[t]["anim"]
+	var got := EnemyAnim.pick(sim, k, anim, moved)
+	s.frame = mini(EnemyAnim.frame_index(str(got[0]), int(got[1])), s.hframes * s.vframes - 1)
+	s.position = GameView.to_screen(en.pos[k]) + Vector2(0, FEET)
+	s.scale = Vector2.ONE
+	s.rotation = 0.0
+	s.flip_h = sim.player_pos.x < en.pos[k].x
+	var state: int = en.mv_state[k]
+	if (state == EnemyPool.MV_WINDUP or state == EnemyPool.MV_DASH) and absf(en.mv_dir[k].x) > 0.05:
+		s.flip_h = en.mv_dir[k].x < 0.0
+	# The held tell trembles a pixel (the last part of the windup), a roar shakes.
+	if state == EnemyPool.MV_WINDUP and EnemyPhase.fill(sim, k) > EnemyAnim.WINDUP_HELD:
+		s.position.x += float((sim.tick / 2 + en.id[k]) % 3 - 1)
+	elif state == EnemyPool.MV_PHASE:
+		s.position += Vector2(float((sim.tick + en.id[k]) % 3 - 1) * 2.0, float((sim.tick / 2) % 2))
+	# A dodge hop (v0.14) lifts the drawn frame too.
+	var hop := sim.dodge_fill(k)
+	if hop >= 0.0 and state == EnemyPool.MV_NONE:
+		s.position.y -= roundf(5.0 * sin(hop * PI))
+	s.modulate = Color(1.8, 1.8, 1.8) if sim.tick - en.hurt_tick[k] < 3 else _enemy_tint
+	var since := sim.tick - en.hurt_tick[k]
+	if en.hurt_tick[k] >= 0 and since >= 0 and since < HIT_TICKS:
+		var u := 1.0 - float(since) / HIT_TICKS
+		var amp := 0.5 if en.rank[k] >= 1 else 1.0
+		s.scale = Vector2(1.0 + 0.12 * u * amp, 1.0 - 0.1 * u * amp)
+		s.position.x += signf(en.pos[k].x - sim.player_pos.x) * roundf(2.0 * u * amp)
+	var g := _glow_sprites[k]
+	var gt: Texture2D = _anim_glows[t] if t < _anim_glows.size() else null
+	g.visible = gt != null
+	if gt != null:
+		if g.texture != gt:
+			g.texture = gt
+			g.hframes = s.hframes
+			g.vframes = s.vframes
+			g.offset = s.offset
+		g.frame = s.frame
+		g.flip_h = s.flip_h
+		g.self_modulate.a = _glow_strength * STAGE_GLOW[clampi(_stage, 0, 3)] * (0.75 + 0.25 * sin(sim.tick * 0.08 + en.id[k]))
+
+
 ## v0.15r: a freed colleague's last moment on screen: its sprite at the spot, facing the player.
 func _free_anim(at: Vector2, t: int, rank: int) -> void:
 	if t < 0 or t >= _enemy_textures.size() or _enemy_textures[t] == null:
@@ -1497,14 +1570,32 @@ func _free_anim(at: Vector2, t: int, rank: int) -> void:
 			break
 	if fs == null:
 		return
+	# v0.17 a type with a sheet plays its death row: the jolt, the AI glitching out, the plain
+	# colleague, who then walks off away from the player (EnemyAnim.death_frame).
+	var sheet: Texture2D = _anim_textures[t] if t < _anim_textures.size() else null
+	if sheet != null:
+		var cell: Vector2i = _anim_cells[t]
+		fs.texture = sheet
+		fs.hframes = EnemyAnim.COLS
+		fs.vframes = maxi(sheet.get_height() / maxi(cell.y, 1), 1)
+		fs.frame = EnemyAnim.frame_index("death", 0)
+		fs.offset = Vector2(-cell.x / 2.0, -cell.y).floor()
+		fs.flip_h = sim.player_pos.x < at.x
+		fs.modulate = _enemy_tint
+		fs.scale = Vector2.ONE
+		fs.visible = true
+		var span := EnemyAnim.DEATH_GLITCH + EnemyAnim.DEATH_WALK
+		_freed.append([fs, span, span, GameView.to_screen(at) + Vector2(0, FEET), rank, true, 1.0 if at.x >= sim.player_pos.x else -1.0])
+		return
 	fs.texture = _enemy_textures[t]
 	fs.hframes = _enemy_frames[t]
+	fs.vframes = 1
 	fs.frame = 0
 	fs.offset = Vector2(-fs.texture.get_width() / fs.hframes / 2.0, -fs.texture.get_height()).floor()
 	fs.flip_h = sim.player_pos.x < at.x
 	fs.visible = true
 	var life := FREED_BOSS if rank >= 2 else FREED_SECONDS
-	_freed.append([fs, life, life, GameView.to_screen(at) + Vector2(0, FEET), rank])
+	_freed.append([fs, life, life, GameView.to_screen(at) + Vector2(0, FEET), rank, false])
 
 
 ## v0.15r: the freed colleagues switch off like an old screen: a white pop (0-20 %), then the
@@ -1518,6 +1609,24 @@ func _freed_step(dt: float) -> void:
 		if f[1] <= 0.0 or _enemy_root == null:
 			fs.visible = false
 			fs.scale = Vector2.ONE
+			continue
+		if f.size() > 5 and f[5]:
+			var age := float(f[2]) - float(f[1])
+			var df := EnemyAnim.death_frame(age)
+			if int(df[0]) < 0:
+				fs.visible = false
+				continue
+			fs.frame = EnemyAnim.frame_index("death", int(df[0]))
+			# It faces the player while the AI leaves, then turns and walks off, away from the player.
+			var away: float = f[6]
+			fs.flip_h = away > 0.0 if age < EnemyAnim.DEATH_GLITCH else away < 0.0
+			var walk := maxf(age - EnemyAnim.DEATH_GLITCH, 0.0) * 34.0
+			# The jolt: a white flash in the first tenth, a pixel of static while the AI leaves.
+			var flash := 1.0 + 1.4 * clampf(1.0 - age / 0.1, 0.0, 1.0)
+			fs.modulate = Color(flash, flash, flash, float(df[1]))
+			var jit := float((int(age * 60.0) % 3) - 1) if age < EnemyAnim.DEATH_GLITCH and age > 0.1 else 0.0
+			fs.position = (f[3] as Vector2) + Vector2(roundf(walk * away) + jit, 0.0)
+			keep.append(f)
 			continue
 		var p: float = 1.0 - float(f[1]) / float(f[2])
 		var h := float(fs.texture.get_height())
@@ -2593,9 +2702,18 @@ func _render(stepped := true) -> void:
 			var prel := str(phase.get("sprite", ""))
 			if not prel.is_empty() and ResourceLoader.exists(pack.dir + prel):
 				want = pack.texture(prel)
+		# v0.17 a type with a drawn sheet: the row of its phase (game/enemy_anim.gd), no procedural
+		# pose but a small shake, the eye glow from the sheet's own frame.
+		var sheet: Texture2D = _anim_textures[t] if t < _anim_textures.size() else null
+		if sheet != null and phase.is_empty():
+			var moved_a := en.pos[k].distance_squared_to(_enemy_last[k]) > 0.04
+			_enemy_last[k] = en.pos[k]
+			_draw_anim(k, t, sheet, moved_a)
+			continue
 		if s.texture != want:
 			s.texture = want
 			s.hframes = _enemy_frames[t]
+			s.vframes = 1
 			s.offset = Vector2(-s.texture.get_width() / s.hframes / 2.0, -s.texture.get_height()).floor()
 		# The feet stand FEET px below the body centre; the walk cycle runs on the tick, phased per enemy.
 		s.position = GameView.to_screen(en.pos[k]) + Vector2(0, FEET)
@@ -2623,6 +2741,7 @@ func _render(stepped := true) -> void:
 				if s.texture != ptex:
 					s.texture = ptex
 					s.hframes = 1
+					s.vframes = 1
 					s.offset = Vector2(-ptex.get_width() / 2.0, -ptex.get_height()).floor()
 				s.frame = 0
 		s.position += pose["off"]
@@ -2645,6 +2764,7 @@ func _render(stepped := true) -> void:
 			if g.texture != gt:
 				g.texture = gt
 				g.hframes = _enemy_frames[t]
+				g.vframes = 1
 				g.offset = Vector2(-gt.get_width() / g.hframes / 2.0, -gt.get_height()).floor()
 			g.frame = s.frame
 			g.flip_h = s.flip_h
@@ -3012,6 +3132,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["floor"] = int(a.substr(8))
 		elif a.begins_with("--room="):
 			c["room"] = a.substr(7)
+		elif a.begins_with("--types="):
+			c["types"] = Array(a.substr(8).split(",", false))
 		elif a.begins_with("--senior="):
 			c["senior"] = int(a.substr(9))
 		elif a == "--transform":
