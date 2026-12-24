@@ -97,6 +97,16 @@ func _ready() -> void:
 	if tex.has("glow-flicker"):
 		_flicker = _overlay(tex["glow-flicker"], CanvasItemMaterial.BLEND_MODE_ADD)
 		add_child(_flicker)
+	# The floor-1 loop of the game, the same for all three styles (and the export's audio probe).
+	var music := AudioStreamPlayer.new()
+	var ogg = load("res://themes/b_helpdesk/audio/music/classic_helpdesk.ogg")
+	if ogg != null:
+		if "loop" in ogg:
+			ogg.loop = true
+		music.stream = ogg
+		music.volume_db = -6.0
+		add_child(music)
+		music.play()
 	_hud = Node2D.new()
 	add_child(_hud)
 	_hud.draw.connect(_draw_hud)
