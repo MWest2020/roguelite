@@ -3743,8 +3743,8 @@ func _update_enemies() -> void:
 		var to_player := player_pos - p
 		var dist := to_player.length()
 		# Round 9: a move, a stun or a knock-out ends the walk: it starts again from standing.
-		if enemies.mv_state[e] != EnemyPool.MV_NONE or enemies.stun[e] > 0.0:
-			_heading.erase(enemies.id[e])
+		if (enemies.mv_state[e] != EnemyPool.MV_NONE or enemies.stun[e] > 0.0) and e < _hd_id.size():
+			_hd_id[e] = -1
 		if enemies.held[e] > 0.0:
 			enemies.held[e] -= DT
 		# v0.12 a boss with a pattern changes phase under its phases' `below` (a shake and its sound
@@ -3837,9 +3837,17 @@ func _update_enemies() -> void:
 			if enemies.move_pat[e] != EnemyPool.MP_NONE and Tuning.move_patterns:
 				var eid: int = enemies.id[e]
 				var want_spd := dir.length()
-				var h: Array = _heading.get(eid, [dir / want_spd if want_spd > 0.001 else Vector2.ZERO, 0.0])
-				var unit: Vector2 = h[0]
-				var spd: float = h[1]
+				# Round 10: by slot in packed arrays (a dictionary of arrays per tick cost the deep
+				# fuzzer its frame time); a slot taken by another colleague starts from standing.
+				if _hd_id.size() <= e:
+					_hd_id.resize(e + 1); _hd_unit.resize(e + 1); _hd_spd.resize(e + 1)
+					_hd_id[e] = -1
+				if _hd_id[e] != eid:
+					_hd_id[e] = eid
+					_hd_unit[e] = dir / want_spd if want_spd > 0.001 else Vector2.ZERO
+					_hd_spd[e] = 0.0
+				var unit: Vector2 = _hd_unit[e]
+				var spd: float = _hd_spd[e]
 				if want_spd < 0.001:
 					spd = move_toward(spd, 0.0, BRAKE * DT)
 				else:
@@ -3850,7 +3858,8 @@ func _update_enemies() -> void:
 						var ang := unit.angle_to(want_dir)
 						unit = unit.rotated(clampf(ang, -TURN_RATE * DT, TURN_RATE * DT))
 					spd = move_toward(spd, want_spd, (ACCEL if want_spd > spd else BRAKE) * DT)
-				_heading[eid] = [unit, spd]
+				_hd_unit[e] = unit
+				_hd_spd[e] = spd
 				dir = unit * spd
 			var v := dir * enemies.speed[e] * speed_mult * (ALARM_PANIC if alarm_left > 0.0 else 1.0) * float(room_event.get("speed", 1.0)) * DT
 			enemies.pos[e] = room.resolve_circle(p + v, enemies.radius[e], false)
@@ -4484,6 +4493,9 @@ var _mp_blocked := {}
 ## v0.17 round 8: each pattern mover's eased heading (by id), and how fast it turns (units of the
 ## direction vector per second: about 0.15 s from standing to a full step, 0.3 s to reverse).
 var _heading := {}
+var _hd_id := PackedInt32Array()
+var _hd_unit := PackedVector2Array()
+var _hd_spd := PackedFloat32Array()
 ## Round 9: each pacing colleague's current leg end and leg count (by id).
 var _patrol_goal := {}
 var _patrol_leg := {}
@@ -4639,6 +4651,7 @@ func _pattern_move(e: int, def: Dictionary, p: Vector2, to_player: Vector2, dist
 func _ai_reset() -> void:
 	_mp_blocked.clear()
 	_heading.clear()
+	_hd_id.fill(-1)
 	_patrol_goal.clear()
 	_patrol_leg.clear()
 	_tell_starts.clear()

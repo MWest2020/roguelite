@@ -444,7 +444,8 @@ func test_a_drawn_colleague_stands_walks_and_is_freed_in_its_rows() -> void:
 	check(rows.has(0), "then it stands in its idle row")
 	rows.clear()
 	for k in 40:
-		sim.enemies.pos[e] = Vector2(302 + k * 2, 300)
+		# (v0.17 round 10: at its own walking pace; much faster is the run row)
+		sim.enemies.pos[e] = Vector2(302 + k * sim.enemies.speed[e] / 60.0, 300)
 		main._render(false)
 		rows[main._enemy_sprites[e].frame / cols] = true
 		sim.tick += 1
