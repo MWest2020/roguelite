@@ -251,10 +251,11 @@ def main():
         end = txt.index("\n  },", start) + 5
         lines = ['"wear_variants": {']
         body = [f'    "{k}": ' + json.dumps(v, ensure_ascii=False) for k, v in new_variants.items()]
-        body.append('    "_doc_v17": ' + json.dumps(
+        # (the doc sits beside the block as "_doc_wear_v17": code iterates wear_variants' values)
+        doc_v17 = (
             "v0.17 (round 4: the players redrawn in style A, art/v017/players.py): every worn piece "
             "re-seated per character on the new figures by art/v017/wear_remap.py (zone by zone, from "
-            "players-anchors.json); the plain wear/<key>.png is Mike's fit and the fallback.", ensure_ascii=False))
+            "players-anchors.json); the plain wear/<key>.png is Mike's fit and the fallback.")
         lines.append(",\n".join(body))
         lines.append("  },")
         txt = txt[:start] + "\n".join(lines) + txt[end:]
