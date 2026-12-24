@@ -6,8 +6,10 @@ extends SceneTree
 ## played by the melee bot (SimBot.melee). Prints per weapon the mean seconds to clear an ordinary
 ## room and its ratio to the median weapon; the plan's band is 0.6x-1.6x (above 1.6x: a dud to buff;
 ## below 0.6x: fine, overpowered is a feature, but listed).
-## godot --headless --path . --script res://tools/weapon_probe.gd [-- --seeds=N --floors=F --only=<id substring> --new]
-## (--new: only the v0.16 weapons and the median of all; the median is always over every weapon run)
+## godot --headless --path . --script res://tools/weapon_probe.gd [-- --seeds=N --floors=F --only=<id substring>
+##   --character=N --first=K --jsonl=PATH]
+## (--character: that character's stats, without its kit, with the one weapon; --first: seed offset;
+## --jsonl: one line per weapon with the raw sums, merged by tools/balance_report.py)
 
 const NEW_V16 := ["b_nietmachine", "b_perforator", "b_stalen_liniaal", "b_monitorarm", "b_gesplitst_toetsenbord",
 	"b_numpad", "b_golfparaplu", "b_kantinedienblad", "b_hoorn_krulsnoer", "b_badgejojo", "b_laptoplader",
@@ -21,6 +23,9 @@ func _init() -> void:
 	var seeds := 4
 	var floors := 1
 	var only := ""
+	var character := 0
+	var first := 0
+	var jsonl := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--seeds="):
 			seeds = int(a.substr(8))
@@ -28,9 +33,19 @@ func _init() -> void:
 			floors = int(a.substr(9))
 		elif a.begins_with("--only="):
 			only = a.substr(7)
+		elif a.begins_with("--character="):
+			character = int(a.substr(12))
+		elif a.begins_with("--first="):
+			first = int(a.substr(8))
+		elif a.begins_with("--jsonl="):
+			jsonl = a.substr(8)
 	Balance.force_defaults = true
 	var pack := ThemePack.open("b_helpdesk")
 	var defs := pack.enemy_defs()
+	var char_stats := {}
+	var chars: Array = pack.meta.get("characters", {}).get("list", [])
+	if character > 0 and character <= chars.size():
+		char_stats = chars[character - 1].get("stats", {})
 	var weapons: Array[ItemDef] = []
 	for it in pack.items:
 		if it.pools.has("treasure") and (not it.modules.is_empty() or not it.swing.is_empty()) and it.active.is_empty():
@@ -43,9 +58,9 @@ func _init() -> void:
 		var frees := 0
 		var ticks := 0
 		for k in seeds:
-			var code := RngStreams.code_from_entropy(20261223 + k)
+			var code := RngStreams.code_from_entropy(20261223 + first + k)
 			var start: Array[ItemDef] = [w]
-			var s := CoreSim.new({"seed": code, "items": start, "enemy_defs": defs, "wave_sizes": pack.balance.waves(),
+			var s := CoreSim.new({"seed": code, "items": start, "enemy_defs": defs, "character_stats": char_stats, "wave_sizes": pack.balance.waves(),
 				"god_mode": true, "room_templates": pack.room_templates, "floor": true, "item_pool": pack.base_items(),
 				"floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}), "levels": pack.level_config()})
 			var bot := SimBot.new()
@@ -74,10 +89,20 @@ func _init() -> void:
 					if f >= floors:
 						break
 			ticks += s.tick
-		rows.append([w.id, clear_ticks / 60.0 / maxf(rooms, 1), rooms, frees / maxf(ticks / 3600.0, 0.001), not w.swing.is_empty()])
+		rows.append([w.id, clear_ticks / 60.0 / maxf(rooms, 1), rooms, frees / maxf(ticks / 3600.0, 0.001), not w.swing.is_empty(),
+			clear_ticks, frees, ticks])
 	var times := rows.map(func(r): return float(r[1]))
 	times.sort()
 	var median: float = times[times.size() / 2] if not times.is_empty() else 1.0
+	if not jsonl.is_empty():
+		var out := FileAccess.open(jsonl, FileAccess.WRITE)
+		if out == null:
+			push_error("weapon_probe: cannot write %s" % jsonl)
+			quit(1)
+			return
+		for r in rows:
+			out.store_line(JSON.stringify({"weapon": r[0], "melee": r[4], "character": character, "first": first, "seeds": seeds,
+				"floors": floors, "rooms": r[2], "clear_ticks": r[5], "frees": r[6], "ticks": r[7], "new": r[0] in NEW_V16}))
 	print("WEAPONS seeds %d, floors %d, god mode, one weapon each; median clear %.1f s" % [seeds, floors, median])
 	print("weapon                          kind    clear s  rooms  frees/min  x median  band")
 	rows.sort_custom(func(a, b): return a[1] < b[1])
