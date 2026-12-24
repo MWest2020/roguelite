@@ -43,7 +43,7 @@ const PLAYER_CONTACT := 10.0
 const CONTACT_SHOVE := 16.0
 ## v0.17 round 9: a walking colleague comes no closer to you than its radius plus this (under
 ## PLAYER_CONTACT, so a touch still hurts).
-const KEEP_OUT := 7.0
+const KEEP_OUT := 9.0
 const CONTACT_BACKOFF := 0.18
 const IFRAMES := 1.0
 ## Seconds between the last enemy of a wave and the next wave (0.75 before the tempo pass).
@@ -3856,7 +3856,7 @@ func _update_enemies() -> void:
 			enemies.pos[e] = room.resolve_circle(p + v, enemies.radius[e], false)
 			# v0.17 round 9 (both reviewers: colleagues stood inside you): a walking colleague stops
 			# at arm's length (KEEP_OUT, inside the contact reach, so it still hurts); a dash runs on.
-			if Tuning.move_patterns:
+			if Tuning.move_patterns and enemies.speed[e] > 0.0 and enemies.rank[e] < 2 and not def.get("boss", false):
 				var off_p: Vector2 = enemies.pos[e] - player_pos
 				var keep_d: float = enemies.radius[e] + KEEP_OUT
 				if off_p.length_squared() < keep_d * keep_d and off_p.length_squared() > 0.0001:
@@ -5149,6 +5149,10 @@ const SPACE_PUSH := 0.2
 
 
 func _separate_enemies() -> void:
+	# Round 10: who gives way, once per colleague (not per pair: the fuzzer's frame time).
+	_give.resize(enemies.count)
+	for e in enemies.count:
+		_give[e] = 1 if enemies.alive[e] != 0 and _gives_way(e) else 0
 	for a in enemies.count:
 		if enemies.alive[a] == 0:
 			continue
@@ -5166,8 +5170,8 @@ func _separate_enemies() -> void:
 				# during a dash.
 				# Round 9 (agy): only a walking colleague gives way; one that is planted, pausing,
 				# anchored or winding up stands (no puck-like drift), the walker takes the whole push.
-				var ma := _gives_way(a)
-				var mb := _gives_way(b)
+				var ma := _give[a] != 0
+				var mb := _give[b] != 0
 				if Tuning.move_patterns and dist_sq < room_d * room_d and (ma or mb):
 					var dd := sqrt(dist_sq)
 					var nn := d / dd
@@ -5190,6 +5194,9 @@ func _separate_enemies() -> void:
 				enemies.pos[a] = room.resolve_circle(enemies.pos[a] - push * (2.0 if still_b else 1.0), enemies.radius[a], false)
 			if not still_b:
 				enemies.pos[b] = room.resolve_circle(enemies.pos[b] + push * (2.0 if still_a else 1.0), enemies.radius[b], false)
+
+
+var _give := PackedByteArray()
 
 
 ## v0.17 round 9: a colleague that is walking (no move running, not planted, not anchored still).
