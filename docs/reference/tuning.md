@@ -814,6 +814,27 @@ during this build) those runs did not fit, they come with v0.16e's balance pass.
 their defaults, in `docs/reference/tuning-v016-measured.md` (tools `balance_probe.gd` and
 `balance_report.py`).
 
+### v0.16c: Vera starts with three hearts (Mark, 24 Dec 2026)
+
+Mark's mail of 24 Dec 2026: "Vera 3 hartjes". Vera's `stats.health` in `theme.json` is **+1**
+(it was -1), so after the start's half-heart (`levels.json` `start`, v0.16b) she begins on
+**6 half-hearts = 3 hearts**, half a heart more than Mike (2½). Nothing else changes: her reach
+(x1.25), the Patch Cable, the other characters and the health knee.
+
+Measured with the bot the same way as v0.16b (`tools/survival_probe.gd -- --seeds=12 --first=0
+--floors=8 --human --character=4`, raw output in the agent host's
+`~/.local/state/experiments/roguelite-v016c/vera-6.txt`):
+
+| Character | start health (½-hearts) | alive after floor 2 | after 4 | after 8 | ½-hearts lost per room, floors 1-4 | clear time per room, floors 1-4 | deaths: boss / champion / normal |
+|---|---|---|---|---|---|---|---|
+| Vera | 4 (v0.16b) | 12/12 | 11/12 | 6/12 | 0.03 | 5.2 s | 2 / 2 / 2 |
+| Vera | **6 (v0.16c)** | 12/12 | 12/12 | 6/12 | 0.07 | 5.3 s | 3 / 2 / 1 |
+
+Read: as with v0.16b, the bot barely feels a heart at the start (it loses well under half a heart
+per ordinary room on floors 1-4 and dies late, at bosses and champions), so survival to floor 8
+stays at 6 of 12; by floor 4 all twelve runs are alive. The change is for a human's first rooms:
+Vera now has room for one more dash or slam before her first heart pickup.
+
 ### v0.16b: Mike's Stress Ball, half a heart less at the start (Mark, 23 Dec 2026)
 
 Mark's mail on `playtest-v0.16`: "Mike should have the stress ball as beginning item ... Much

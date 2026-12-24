@@ -81,7 +81,10 @@ func test_vera_starts_with_the_patch_cable_and_her_stats() -> void:
 		"god_mode": true, "levels": pack.level_config(), "character_stats": vera["stats"]})
 	var m := CoreSim.new({"seed": "VERASTAT", "items": [] as Array[ItemDef], "enemy_defs": pack.enemy_defs(), "wave_sizes": [0],
 		"god_mode": true, "levels": pack.level_config(), "character_stats": mike["stats"]})
-	check(s.stats.get_stat("health") < m.stats.get_stat("health"), "-1 health")
+	# v0.16c (Mark, 24 Dec 2026: "Vera 3 hartjes"): +1 on the base, so 6 half-hearts after the start's -1.
+	check(s.stats.get_stat("health") > m.stats.get_stat("health"), "+1 health")
+	eq(s.stats.get_stat("health"), 6.0, "Vera's health is three hearts")
+	eq(s.player_hp, 6.0, "and the run starts her on three full hearts")
 	check(s.stats.get_stat("range") > m.stats.get_stat("range"), "+ reach")
 	eq(list[1]["start"], ["b_bureauhop"], "Jonathan starts with the Desk Hop")
 	check(list[1].get("random_active", false), "and a random active item")
