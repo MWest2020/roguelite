@@ -841,7 +841,9 @@ def cue_shot_sfx(rng):
     """A thing about to be thrown: a sheet pulled quickly from a stack and a dull tick as it is held."""
     d = 0.28
     pull = svf(noise(rng, 0.16), glide(700, 1500, 0.16, 0.7), 1.3) * np.clip(tt(0.16) / 0.12, 0, 1)
-    return hp(seq([(0.0, pull, 0.9), (0.17, knock(rng, 1000, 170, 0.06), 0.9)], d), 140)
+    # round 8: a sharp paper snap first (under 20 ms), so its onset differs from the soft cue's
+    snap = hp(noise(rng, 0.018), 1200) * exp_env(0.018, 0.004, 0.0005)
+    return hp(seq([(0.0, snap, 0.7), (0.012, pull, 0.9), (0.17, knock(rng, 1000, 170, 0.06), 0.9)], d), 140)
 
 
 def cue_soft_sfx(rng):

@@ -39,6 +39,9 @@ const HIT_MODULE_CAP := 100
 const PLAYER_RADIUS := 4.0
 const PLAYER_BODY := 6.0
 const PLAYER_CONTACT := 10.0
+## v0.17 round 8: after a contact hit the colleague is shoved this far off you and pauses (s).
+const CONTACT_SHOVE := 16.0
+const CONTACT_BACKOFF := 0.18
 const IFRAMES := 1.0
 ## Seconds between the last enemy of a wave and the next wave (0.75 before the tempo pass).
 const NEXT_WAVE_DELAY := 0.35
@@ -3892,7 +3895,15 @@ func _update_enemies() -> void:
 				var mv_at: Array = def.get("attacks", [])
 				if int(enemies.mv_attack[e]) < mv_at.size():
 					touch = float(mv_at[enemies.mv_attack[e]].get("damage", touch))
+			var before := hits_taken
 			_hurt_player(touch * damage_mult, enemies.type[e])
+			# v0.17 round 8: a colleague that bumped into you for a hit steps back off you (no
+			# standing inside you): a short shove and a beat before it comes again (not a boss,
+			# not a dash, which runs on).
+			if hits_taken > before and not def.get("boss", false) and enemies.mv_state[e] == EnemyPool.MV_NONE:
+				var away := (p - player_pos).normalized() if p.distance_squared_to(player_pos) > 0.01 else Vector2.RIGHT
+				enemies.pos[e] = room.resolve_circle(enemies.pos[e] + away * CONTACT_SHOVE, enemies.radius[e], false)
+				enemies.stun[e] = maxf(enemies.stun[e], CONTACT_BACKOFF)
 	_separate_enemies()
 	_process_kills()
 
@@ -4472,8 +4483,17 @@ func _pattern_move(e: int, def: Dictionary, p: Vector2, to_player: Vector2, dist
 			enemies.mp_t[e] -= DT
 			# v0.17 (round-1 review): it plants its feet READY_S before a burst (mp_s 2, its tell).
 			if enemies.mp_t[e] <= 0.0 and enemies.mp_s[e] == 0:
+				# Round 8: the plant is a tell like any other: it waits while two tells just started
+				# (the 0.3 s cap), and it picks its line now, so the body shows where it will go.
+				if _tell_held(e, def):
+					return Vector2.ZERO
+				_tell_starts.append(tick)
 				enemies.mp_s[e] = 2
 				enemies.mp_t[e] = float(mv.get("ready", READY_S))
+				var spread := deg_to_rad(float(mv.get("spread", 35.0)))
+				var ang := (_mp_noise(id, tick) * 2.0 - 1.0) * spread
+				var aim := room.steer(p, player_pos, r)
+				enemies.mp_v[e] = (aim if aim != Vector2.ZERO else toward).rotated(ang) * 1000.0
 				# Round 6: the burst hurts on contact, so its plant is a told dash (attack index -2:
 				# no bark, the type's dash voice and the body cue).
 				ev_tells.append([enemies.type[e], p, "dash", id, -2])
@@ -4483,10 +4503,6 @@ func _pattern_move(e: int, def: Dictionary, p: Vector2, to_player: Vector2, dist
 				var n := int(enemies.mp_v[e].x) & 0xffff
 				if enemies.mp_s[e] == 1:
 					enemies.mp_t[e] = float(mv.get("burst", 0.35))
-					var spread := deg_to_rad(float(mv.get("spread", 35.0)))
-					var ang := (_mp_noise(id, tick) * 2.0 - 1.0) * spread
-					var aim := room.steer(p, player_pos, r)
-					enemies.mp_v[e] = (aim if aim != Vector2.ZERO else toward).rotated(ang) * 1000.0
 				else:
 					var pause: Array = mv.get("pause", [0.3, 0.55])
 					enemies.mp_t[e] = lerpf(float(pause[0]), float(pause[-1]), _mp_noise(id, tick + n))
@@ -4525,6 +4541,9 @@ func _pattern_move(e: int, def: Dictionary, p: Vector2, to_player: Vector2, dist
 				return Vector2.ZERO
 			var line := float(mv.get("line", 26.0))
 			if since_move > TICKS_PER_SECOND and dist < float(mv.get("sight", 260.0)) and (absf(to_player.x) < line or absf(to_player.y) < line):
+				if _tell_held(e, def):
+					return Vector2.ZERO
+				_tell_starts.append(tick)
 				enemies.mp_s[e] = 2
 				enemies.mp_t[e] = float(mv.get("alert", ALERT_S))
 				ev_tells.append([enemies.type[e], p, "dash", id, -2])

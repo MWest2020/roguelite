@@ -693,13 +693,14 @@ func _player_statuses() -> void:
 			draw_rect(Rect2(hx + 5, HEART_Y + HEART.y, 1, ib.y - HEART_Y - HEART.y - 1), vio)
 			# Round 6: the icon on a pale plate (the dark status icons vanished on ink), the timer a
 			# pale bar under it with an ink gap before the frame.
-			draw_rect(Rect2(ib - Vector2(1, 1), Vector2(10, 14)), _c("ink"))
-			draw_rect(Rect2(ib - Vector2(1, 1), Vector2(10, 14)), vio, false, 1.0)
-			draw_rect(Rect2(ib, Vector2(8, 8)), Color(0.85, 0.82, 0.94))
+			# Round 8: a pale frame round the icon (not a grey plate), a 3 px timer as wide as the
+			# frame in the status's own colour, lightened.
+			draw_rect(Rect2(ib - Vector2(2, 2), Vector2(12, 16)), _c("ink"))
+			draw_rect(Rect2(ib - Vector2(1, 1), Vector2(10, 10)), Color(0.88, 0.85, 0.96), false, 1.0)
 			if k < status_icons.size() and status_icons[k] != null:
 				draw_texture(status_icons[k], ib)
-			draw_rect(Rect2(ib + Vector2(0, 9), Vector2(8, 2)), Color(0.22, 0.2, 0.32))
-			draw_rect(Rect2(ib + Vector2(0, 9), Vector2(floorf(8.0 * left), 2)), Color(0.91, 0.88, 1.0))
+			draw_rect(Rect2(ib + Vector2(-1, 10), Vector2(10, 3)), Color(0.22, 0.2, 0.32))
+			draw_rect(Rect2(ib + Vector2(-1, 10), Vector2(floorf(10.0 * left), 3)), sc.lightened(0.35))
 			continue
 		var at := Vector2(x, 4)
 		if x + 10.0 > 120.0:

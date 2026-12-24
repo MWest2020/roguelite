@@ -63,11 +63,13 @@ const HITSTOP_BIG := 6
 const HITSTOP_FREE := 3
 const HITSTOP_LAST := 5
 ## Round 4: a hit in a colleague's opening (its recovery) holds the world this many ticks.
-const HITSTOP_PUNISH := 2
+const HITSTOP_PUNISH := 3
 const PUNISH_GAP := 20
 var _hitstop := 0
 var _shake_n := 0
 var _punish_tick := -1000
+var _last_hit_tick := -1000
+const FIRST_HIT_GAP := 10
 var _recoil := 0
 ## v0.17 the tick each colleague's aim lock was last heard (by enemy id).
 var _lock_tick := {}
@@ -1632,7 +1634,11 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 	var want_left := sim.player_pos.x < en.pos[k].x
 	var state: int = en.mv_state[k]
 	var dir: Vector2 = en.mv_dir[k]
-	if (state == EnemyPool.MV_WINDUP or state == EnemyPool.MV_DASH) and absf(dir.x) > 0.05:
+	# Round 8: the Stagiair's plant shows the line it picked: it faces it and coils back along it.
+	var plant := state == EnemyPool.MV_NONE and en.mp_s[k] == 2 and en.move_pat[k] == EnemyPool.MP_DART
+	if plant and en.mp_v[k].length_squared() > 1.0:
+		dir = en.mp_v[k].normalized()
+	if (state == EnemyPool.MV_WINDUP or state == EnemyPool.MV_DASH or plant) and absf(dir.x) > 0.05:
 		want_left = dir.x < 0.0
 		_face[id] = [want_left, sim.tick]
 	elif state == EnemyPool.MV_NONE and speed > WALK_FACE_SPEED and absf(mvec.x) > absf(mvec.y) * 0.35 \
@@ -1649,9 +1655,8 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 	if s.flip_h != want_left:
 		_turn_tick[id] = sim.tick
 	s.flip_h = want_left
-	var since_turn := sim.tick - int(_turn_tick.get(id, -100))
-	if since_turn >= 0 and since_turn < 2:
-		s.scale = Vector2(0.9, 1.05)
+	# (Round 8: no scaled squash on a turn: a fractional scale breaks the 1 px outline; the drawn
+	# frames carry it.)
 	var side := -1.0 if want_left else 1.0
 	var fill := EnemyPhase.fill(sim, k) if state == EnemyPool.MV_WINDUP else 0.0
 	var tell := str(got[0]).begins_with("windup") and state == EnemyPool.MV_WINDUP
@@ -1670,6 +1675,8 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 		var defs_at: Array = pack.enemy_defs()[t].get("attacks", [])
 		var track := float(defs_at[at_idx].get("track", CoreSim.TRACK)) if at_idx < defs_at.size() else CoreSim.TRACK
 		glint = absf(fill - track) * en.mv_len[k] < 0.035 or en.mv_t[k] < 0.05
+	elif plant:
+		off -= (dir * COIL_PX).round()
 	elif state == EnemyPool.MV_DASH:
 		off += (dir * 2.0).round()
 	elif state == EnemyPool.MV_PHASE:
@@ -1690,10 +1697,10 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 		off += (away * 3.0 * u * u * amp).round()
 		# v0.17 round 4: the body gives: squashed wide and low for two ticks, then a tick stretched
 		# tall, then back (scaled about the feet; a boss gives half as much).
-		var sq := [Vector2(1.16, 0.86), Vector2(1.12, 0.9), Vector2(0.94, 1.06), Vector2(0.97, 1.03)]
-		if since < sq.size():
-			var v: Vector2 = sq[since]
-			s.scale = Vector2.ONE + (v - Vector2.ONE) * (0.45 if en.rank[k] >= 2 or pack.enemy_defs()[t].get("boss", false) else 1.0)
+		# Round 8: the give is a whole-pixel dip (a scaled squash broke the 1 px outline); the hit
+		# row draws the squash itself.
+		if since < 2:
+			off.y += 1.0
 	s.position = base + off
 	# The flash: two ticks, at most once every FLASH_GAP ticks (under fire it never stays white).
 	# Round 6: a boss, a champion and anyone winding up flash one tick, half strength, at most
@@ -1887,8 +1894,7 @@ func _freed_step(dt: float) -> void:
 			var jit := float((int(age * 60.0) % 3) - 1) if not calm and age > 0.06 else 0.0
 			fs.position = GameView.to_screen(f[7]) + Vector2(jit, FEET)
 			# Round 5: the free lands as an impact: a pop (1.12 down to 1) over the first 0.1 s.
-			var pop := clampf(1.0 - age / 0.1, 0.0, 1.0) * (0.06 if int(f[4]) >= 2 else 0.12)
-			fs.scale = Vector2(1.0 + pop, 1.0 + pop)
+			fs.scale = Vector2.ONE
 			keep.append(f)
 			continue
 		var p: float = 1.0 - float(f[1]) / float(f[2])
@@ -3167,6 +3173,12 @@ func _render(stepped := true) -> void:
 		else:
 			_player_hurt = maxi(_player_hurt - 1, 0)
 		_player_hits = sim.hits_taken
+		# v0.17 round 8: opening fire lands: the first hit after a pause of FIRST_HIT_GAP ticks
+		# holds the world one tick.
+		if not sim.ev_hits.is_empty():
+			if absi(sim.tick - _last_hit_tick) >= FIRST_HIT_GAP:
+				_hitstop = maxi(_hitstop, 1)
+			_last_hit_tick = sim.tick
 		# v0.17 round 4: a hit that lands in a colleague's opening (the recovery after its blow)
 		# gets a short beat: the punish is felt (at most one in PUNISH_GAP ticks).
 		if absi(sim.tick - _punish_tick) >= PUNISH_GAP:
