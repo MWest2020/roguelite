@@ -13,6 +13,9 @@ const ROWS := {
 	"idle": [0, 4], "walk": [1, 6], "windup": [2, 3], "attack": [3, 3], "hit": [4, 2],
 	"death": [5, 6], "surprised": [6, 5], "windup_b": [7, 3], "attack_b": [8, 3],
 	"windup_c": [9, 3], "attack_c": [10, 3],
+	# Round 9: a drawn turn (three-quarter, between the facings), shown a few ticks after a flip;
+	# optional (a sheet without the row keeps the plain flip).
+	"turn": [11, 1],
 }
 ## The rows every sheet must have (the seven poses; move rows per `moves`).
 const POSES: Array[String] = ["idle", "walk", "windup", "attack", "hit", "death", "surprised"]
@@ -32,6 +35,7 @@ const WALK_TICKS := 6
 ## promise runs (a hit never hides a tell: AGENTS.md rule 8, docs/plans/v0.17.md §4.4).
 const HIT_TICKS := 12
 const WALK_MIN := 14.0
+const SHUFFLE_MIN := 3.0
 ## Round 4: the squash (frame 1) only HIT_F1 ticks, the recoil (frame 2) the rest, so under steady
 ## fire the second frame is seen too.
 const HIT_F1 := 4
@@ -53,7 +57,7 @@ const DEATH_FADE := 0.6
 
 ## The row (name) and frame of enemy slot e this tick. `anim`: the type's `anim` block; `moved`:
 ## it moved this tick.
-static func pick(sim: CoreSim, e: int, anim: Dictionary, moved: bool, speed := 0.0, attack_ids: Array = []) -> Array:
+static func pick(sim: CoreSim, e: int, anim: Dictionary, moved: bool, speed := 0.0, attack_ids: Array = [], walk_phase := -1.0) -> Array:
 	var en := sim.enemies
 	var phase := EnemyPhase.of(sim, e, moved)
 	var rs := row_set(anim, EnemyPhase.move_kind(sim, e), str(attack_ids[en.mv_attack[e]]) if en.mv_attack[e] < attack_ids.size() else "")
@@ -97,6 +101,14 @@ static func pick(sim: CoreSim, e: int, anim: Dictionary, moved: bool, speed := 0
 	if en.mp_s[e] == 2 and en.move_pat[e] == EnemyPool.MP_PATROL:
 		return ["surprised", 0]
 	# Round 8: a push from the crowd or a knock is no step: below WALK_MIN units/s it stands.
+	# Round 9: a small push is a shuffle (the slowest cadence), not a slide.
+	var nw := int(anim.get("frames", {}).get("walk", ROWS["walk"][1]))
+	# Round 9 (agy): the walk frame from the distance walked (main.gd), so the feet never jump
+	# frames when the speed changes.
+	if phase == EnemyPhase.MOVE and speed >= SHUFFLE_MIN and walk_phase >= 0.0:
+		return ["walk", int(walk_phase) % nw]
+	if phase == EnemyPhase.MOVE and speed >= SHUFFLE_MIN and speed < WALK_MIN:
+		return ["walk", (sim.tick / 10 + en.id[e]) % nw]
 	if phase == EnemyPhase.MOVE and speed >= WALK_MIN:
 		# The cadence follows the feet: a dart or a charge pumps the legs faster.
 		var n := int(anim.get("frames", {}).get("walk", ROWS["walk"][1]))

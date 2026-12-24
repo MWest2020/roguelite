@@ -41,6 +41,9 @@ const PLAYER_BODY := 6.0
 const PLAYER_CONTACT := 10.0
 ## v0.17 round 8: after a contact hit the colleague is shoved this far off you and pauses (s).
 const CONTACT_SHOVE := 16.0
+## v0.17 round 9: a walking colleague comes no closer to you than its radius plus this (under
+## PLAYER_CONTACT, so a touch still hurts).
+const KEEP_OUT := 7.0
 const CONTACT_BACKOFF := 0.18
 const IFRAMES := 1.0
 ## Seconds between the last enemy of a wave and the next wave (0.75 before the tempo pass).
@@ -3739,6 +3742,9 @@ func _update_enemies() -> void:
 		var p: Vector2 = enemies.pos[e]
 		var to_player := player_pos - p
 		var dist := to_player.length()
+		# Round 9: a move, a stun or a knock-out ends the walk: it starts again from standing.
+		if enemies.mv_state[e] != EnemyPool.MV_NONE or enemies.stun[e] > 0.0:
+			_heading.erase(enemies.id[e])
 		if enemies.held[e] > 0.0:
 			enemies.held[e] -= DT
 		# v0.12 a boss with a pattern changes phase under its phases' `below` (a shake and its sound
@@ -3825,13 +3831,36 @@ func _update_enemies() -> void:
 			# v0.17 round 8 (Mark: "het bewegen ... slaat nergens op"): a colleague with its own way
 			# of moving turns and starts with some weight: its heading eases toward the wanted one
 			# (TURN_RATE per second; a stop or a reversal takes a beat), no snapping, no sliding.
+			# Round 9 (agy): the direction turns at TURN_RATE rad/s, the speed ramps up at ACCEL and
+			# brakes at BRAKE, separately: a plant or a landing stops crisply, a burst launches fast,
+			# a turn takes a beat.
 			if enemies.move_pat[e] != EnemyPool.MP_NONE and Tuning.move_patterns:
 				var eid: int = enemies.id[e]
-				var was: Vector2 = _heading.get(eid, dir)
-				dir = was.move_toward(dir, TURN_RATE * DT)
-				_heading[eid] = dir
+				var want_spd := dir.length()
+				var h: Array = _heading.get(eid, [dir / want_spd if want_spd > 0.001 else Vector2.ZERO, 0.0])
+				var unit: Vector2 = h[0]
+				var spd: float = h[1]
+				if want_spd < 0.001:
+					spd = move_toward(spd, 0.0, BRAKE * DT)
+				else:
+					var want_dir := dir / want_spd
+					if unit == Vector2.ZERO:
+						unit = want_dir
+					else:
+						var ang := unit.angle_to(want_dir)
+						unit = unit.rotated(clampf(ang, -TURN_RATE * DT, TURN_RATE * DT))
+					spd = move_toward(spd, want_spd, (ACCEL if want_spd > spd else BRAKE) * DT)
+				_heading[eid] = [unit, spd]
+				dir = unit * spd
 			var v := dir * enemies.speed[e] * speed_mult * (ALARM_PANIC if alarm_left > 0.0 else 1.0) * float(room_event.get("speed", 1.0)) * DT
 			enemies.pos[e] = room.resolve_circle(p + v, enemies.radius[e], false)
+			# v0.17 round 9 (both reviewers: colleagues stood inside you): a walking colleague stops
+			# at arm's length (KEEP_OUT, inside the contact reach, so it still hurts); a dash runs on.
+			if Tuning.move_patterns:
+				var off_p: Vector2 = enemies.pos[e] - player_pos
+				var keep_d: float = enemies.radius[e] + KEEP_OUT
+				if off_p.length_squared() < keep_d * keep_d and off_p.length_squared() > 0.0001:
+					enemies.pos[e] = room.resolve_circle(player_pos + off_p.normalized() * keep_d, enemies.radius[e], false)
 			# v0.17 a pattern that runs into a wall or a desk walks straight at the player for a
 			# moment (docs/plans/v0.17.md §3), and a burst or a charge ends there.
 			if own_gait and v.length_squared() > 0.0001 and enemies.pos[e].distance_to(p) < v.length() * MOVE_BLOCKED:
@@ -4454,7 +4483,12 @@ var _mp_blocked := {}
 ## v0.17 round 8: each pattern mover's eased heading (by id), and how fast it turns (units of the
 ## direction vector per second: about 0.15 s from standing to a full step, 0.3 s to reverse).
 var _heading := {}
-const TURN_RATE := 7.0
+## Round 9: each pacing colleague's current leg end and leg count (by id).
+var _patrol_goal := {}
+var _patrol_leg := {}
+const TURN_RATE := 9.0       # rad/s: a reversal in about a third of a second
+const ACCEL := 14.0          # direction-lengths per second: a walk in 0.07 s, a 2x burst in 0.15 s
+const BRAKE := 30.0          # a stop in a few ticks (a plant, a landing, a pause)
 
 
 ## A deterministic 0..1 from an enemy's id and a counter (no RNG stream).
@@ -4554,13 +4588,18 @@ func _pattern_move(e: int, def: Dictionary, p: Vector2, to_player: Vector2, dist
 			enemies.mp_t[e] += DT
 			# The square's centre drifts after the player, slowly.
 			enemies.mp_v[e] = enemies.mp_v[e].move_toward(player_pos, float(mv.get("drift", 22.0)) * DT)
-			# Round 8: it paces a line across your way (a guard on its beat), not a small square.
+			# Round 8-9: it paces a line across your way (a guard on its beat): each leg's end is
+			# fixed when the leg starts, and it turns there (or after a leg and a half of time).
 			var side := float(mv.get("side", 48.0))
 			var leg := side / maxf(enemies.speed[e], 1.0)
-			var corner := int(enemies.mp_t[e] / leg) % 2
-			var across := toward.orthogonal()
-			var c: Vector2 = enemies.mp_v[e] + across * (side * (0.5 if corner == 0 else -0.5))
-			var to := c - p
+			var goal: Vector2 = _patrol_goal.get(id, Vector2.INF)
+			if goal == Vector2.INF or p.distance_to(goal) < 12.0 or enemies.mp_t[e] > leg * 1.5:
+				var turn_side := 1.0 if int(_patrol_leg.get(id, 0)) % 2 == 0 else -1.0
+				_patrol_leg[id] = int(_patrol_leg.get(id, 0)) + 1
+				goal = room.resolve_circle(enemies.mp_v[e] + toward.orthogonal() * side * 0.5 * turn_side, r, false)
+				_patrol_goal[id] = goal
+				enemies.mp_t[e] = 0.0
+			var to := goal - p
 			return to.normalized() if to.length() > 2.0 else Vector2.ZERO
 		EnemyPool.MP_ANCHOR:
 			enemies.mp_t[e] -= DT
@@ -4599,6 +4638,8 @@ func _pattern_move(e: int, def: Dictionary, p: Vector2, to_player: Vector2, dist
 func _ai_reset() -> void:
 	_mp_blocked.clear()
 	_heading.clear()
+	_patrol_goal.clear()
+	_patrol_leg.clear()
 	_tell_starts.clear()
 	_tell_wait.clear()
 	_ai_pvel = Vector2.ZERO
@@ -5103,7 +5144,8 @@ func _squad_call(e: int, def: Dictionary, at: Dictionary) -> void:
 ## v0.17 personal space between colleagues: within SPACE x their two bodies they drift apart by
 ## SPACE_PUSH of the overlap per tick.
 const SPACE := 2.4
-const SPACE_PUSH := 0.1
+## Round 9: a firmer personal space (colleagues stood in each other).
+const SPACE_PUSH := 0.2
 
 
 func _separate_enemies() -> void:
@@ -5122,13 +5164,17 @@ func _separate_enemies() -> void:
 				var room_d := min_d * SPACE
 				# Round 4: also while one of them winds up (its held pose needs the room most); never
 				# during a dash.
-				if Tuning.move_patterns and dist_sq < room_d * room_d and enemies.mv_state[a] != EnemyPool.MV_DASH and enemies.mv_state[b] != EnemyPool.MV_DASH:
+				# Round 9 (agy): only a walking colleague gives way; one that is planted, pausing,
+				# anchored or winding up stands (no puck-like drift), the walker takes the whole push.
+				var ma := _gives_way(a)
+				var mb := _gives_way(b)
+				if Tuning.move_patterns and dist_sq < room_d * room_d and (ma or mb):
 					var dd := sqrt(dist_sq)
 					var nn := d / dd
-					var soft := nn * (room_d - dd) * SPACE_PUSH
-					if enemies.speed[a] > 0.0:
+					var soft := nn * (room_d - dd) * SPACE_PUSH * (1.0 if ma and mb else 2.0)
+					if ma:
 						enemies.pos[a] = room.resolve_circle(enemies.pos[a] - soft, enemies.radius[a], false)
-					if enemies.speed[b] > 0.0:
+					if mb:
 						enemies.pos[b] = room.resolve_circle(enemies.pos[b] + soft, enemies.radius[b], false)
 				continue
 			var dist := sqrt(dist_sq)
@@ -5144,6 +5190,18 @@ func _separate_enemies() -> void:
 				enemies.pos[a] = room.resolve_circle(enemies.pos[a] - push * (2.0 if still_b else 1.0), enemies.radius[a], false)
 			if not still_b:
 				enemies.pos[b] = room.resolve_circle(enemies.pos[b] + push * (2.0 if still_a else 1.0), enemies.radius[b], false)
+
+
+## v0.17 round 9: a colleague that is walking (no move running, not planted, not anchored still).
+func _gives_way(e: int) -> bool:
+	if enemies.speed[e] <= 0.0 or enemies.mv_state[e] != EnemyPool.MV_NONE or enemies.stun[e] > 0.0:
+		return false
+	var pat: int = enemies.move_pat[e]
+	if enemies.mp_s[e] == 2 and (pat == EnemyPool.MP_DART or pat == EnemyPool.MP_PATROL):
+		return false
+	if pat == EnemyPool.MP_ANCHOR and enemies.mp_s[e] == 0:
+		return false
+	return true
 
 
 func _may_infight(e: int) -> bool:

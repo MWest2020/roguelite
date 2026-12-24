@@ -848,14 +848,18 @@ def cue_shot_sfx(rng):
 
 def cue_soft_sfx(rng):
     """Harmless: a soft cloth rustle, like a sleeve lifted (no thud, no tick)."""
-    d = 0.3
-    return svf(rustle(rng, d, 1100, 0.25), 1100, 0.9) * np.sin(np.pi * np.clip(tt(d) / d, 0, 1)) * 0.9
+    d = 0.26
+    # round 9: shorter, quieter, lower-mid: the harmless cue the least energetic of the three
+    return svf(rustle(rng, d, 750, 0.22), 750, 0.9) * np.sin(np.pi * np.clip(tt(d) / d, 0, 1)) * 0.55
 
 
 def lock_sfx(rng):
     """The aim locks: a ballpoint pen clicked once, dull."""
     d = 0.07
-    return hp(knock(rng, 900, 160, d) * 0.9 + onepole_lp(noise(rng, d), 900) * exp_env(d, 0.006, 0.001) * 0.5, 140)
+    # round 9: a short 1-3 kHz click on top so the ear can place it left or right
+    tick = svf(noise(rng, 0.012), 1900, 1.2) * exp_env(0.012, 0.003, 0.0005)
+    body = knock(rng, 900, 160, d) * 0.9 + onepole_lp(noise(rng, d), 900) * exp_env(d, 0.006, 0.001) * 0.5
+    return hp(seq([(0.0, body, 1.0), (0.0, tick, 0.6)], d), 140)
 
 
 # v0.17 round 6: the release, by class, at the windup's end (the "now" to the ear).
