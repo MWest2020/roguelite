@@ -398,6 +398,8 @@ var ev_moves: Array = []
 ## v0.14: [type, position, tell kind, enemy id, attack index (-1 for a phase change)], so the
 ## game can put a line in the attacker's mouth (BARK_<ID>_ATTACK_n, BARK_<ID>_<ATTACK>_n).
 var ev_tells: Array = []
+## v0.17 round 6: [type, position, tell kind] of every windup that released this tick.
+var ev_strikes: Array = []
 ## v0.12 the tentacle arm's lash this tick: [from, to, what ("enemy", "pickup", "miss"), enemy id].
 var ev_lash: Array = []
 ## v0.14 smarter colleagues (CoreSim AI section below): [pos, sidestep dir] per dodge this tick.
@@ -2197,6 +2199,7 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false, po
 	ev_beam = false
 	ev_shield_blocks.clear()
 	ev_hits.clear()
+	ev_strikes.clear()
 	ev_duck = false
 	ev_money.clear()
 	ev_shop.clear()
@@ -4176,6 +4179,8 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 				return
 			# v0.17 the strike: the view's strike frame starts here (EnemyPhase).
 			enemies.strike_tick[e] = tick
+			# Round 6: the release is heard (game/sfx.gd: a sound by threat class).
+			ev_strikes.append([enemies.type[e], p, kind])
 			match kind:
 				"shot":
 					_enemy_fire(e, _bracket(e, def.get("ai", {}), at), enemies.mv_dir[e])
@@ -4422,8 +4427,10 @@ var _ai_squad_ready := {}
 ## A pattern blocked by a wall walks straight at you for MP_FALLBACK_TICKS.
 const MP_FALLBACK_TICKS := 30
 ## v0.17 the beat before a dart's burst and a patrol's charge (their tell), seconds.
-const READY_S := 0.35
-const ALERT_S := 0.35
+## Round 6: a real tell now (its sound, the body cue, the dash's contour), so as long as a dash's
+## readable minimum about.
+const READY_S := 0.45
+const ALERT_S := 0.45
 var _mp_blocked := {}
 
 
@@ -4455,6 +4462,9 @@ func _pattern_move(e: int, def: Dictionary, p: Vector2, to_player: Vector2, dist
 			if enemies.mp_t[e] <= 0.0 and enemies.mp_s[e] == 0:
 				enemies.mp_s[e] = 2
 				enemies.mp_t[e] = float(mv.get("ready", READY_S))
+				# Round 6: the burst hurts on contact, so its plant is a told dash (attack index -2:
+				# no bark, the type's dash voice and the body cue).
+				ev_tells.append([enemies.type[e], p, "dash", id, -2])
 				return Vector2.ZERO
 			if enemies.mp_t[e] <= 0.0:
 				enemies.mp_s[e] = 1 if enemies.mp_s[e] == 2 else 0
@@ -4505,6 +4515,7 @@ func _pattern_move(e: int, def: Dictionary, p: Vector2, to_player: Vector2, dist
 			if since_move > TICKS_PER_SECOND and dist < float(mv.get("sight", 260.0)) and (absf(to_player.x) < line or absf(to_player.y) < line):
 				enemies.mp_s[e] = 2
 				enemies.mp_t[e] = float(mv.get("alert", ALERT_S))
+				ev_tells.append([enemies.type[e], p, "dash", id, -2])
 				return Vector2.ZERO
 			enemies.mp_t[e] += DT
 			# The square's centre drifts after the player, slowly.

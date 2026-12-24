@@ -88,7 +88,12 @@ static func pick(sim: CoreSim, e: int, anim: Dictionary, moved: bool, speed := 0
 	# v0.17 the Stagiair plants its feet before a burst, the Scrum Master spots you before a charge
 	# (CoreSim._pattern_move's ready state): the startle frame (round 4: never a wind-up frame, so
 	# every burst does not teach the player to ignore the start of the real tell).
-	if en.mp_s[e] == 2 and en.move_pat[e] in [EnemyPool.MP_DART, EnemyPool.MP_PATROL]:
+	# Round 6: the Stagiair's plant is a told dash now (CoreSim emits its tell): his dash's held
+	# pose with the vermilion contour; the Scrum Master's spot stays the startle (his own held pose
+	# is the slam's).
+	if en.mp_s[e] == 2 and en.move_pat[e] == EnemyPool.MP_DART:
+		return ["windup" + row_set(anim, "dash", ""), 2]
+	if en.mp_s[e] == 2 and en.move_pat[e] == EnemyPool.MP_PATROL:
 		return ["surprised", 0]
 	if phase == EnemyPhase.MOVE:
 		# The cadence follows the feet: a dart or a charge pumps the legs faster.

@@ -25,10 +25,10 @@ const VOICES := 10
 ## v0.13 (Mark, 16 Dec 2026: "Sounds need to supplement, not be in the foreground"): longer gaps.
 ## v0.15h (Mark, 19 Dec 2026: "De sfx moet niet zo pingerig worden, werkt op de zenuwen"): the hits,
 ## blocks and the hurt, the sounds a fight repeats most, wait longer.
-const MIN_GAP_MS := {"tell": 220, "hit": 240, "death": 110, "block": 300, "hurt": 400, "power": 120, "cue": 110, "lock": 140}
+const MIN_GAP_MS := {"tell": 220, "hit": 240, "death": 110, "block": 300, "hurt": 400, "power": 120, "cue": 110, "lock": 140, "release": 120}
 ## v0.13: and across all keys of a kind (twelve colleagues taking a fan of shots are one hit to the
 ## ear, not twelve).
-const KIND_GAP_MS := {"tell": 40, "hit": 120, "death": 60, "block": 200, "hurt": 0, "power": 0, "cue": 40, "lock": 60}
+const KIND_GAP_MS := {"tell": 40, "hit": 120, "death": 60, "block": 200, "hurt": 0, "power": 0, "cue": 40, "lock": 60, "release": 50}
 ## v0.15h: a repeated sound never comes back at exactly the same pitch: each start is tuned a
 ## little up or down (at most PITCH_SPREAD), by a fixed sequence (no RNG, nothing random to seed).
 const PITCH_SPREAD := 0.04
@@ -39,11 +39,14 @@ var _now_ms := 0.0
 ## The level differences are rendered into the files (tools/sfx/README.md): tells loudest, hits
 ## about 10 dB under them.
 ## v0.13: hits and blocks a further 3 dB under in the mix (they come in crowds).
-const LEVEL_DB := {"tell": 0.0, "hit": -3.0, "death": -1.5, "block": -4.0, "hurt": 0.0, "power": 0.0, "cue": -2.0, "lock": -1.0}
+const LEVEL_DB := {"tell": 0.0, "hit": -3.0, "death": -1.5, "block": -4.0, "hurt": 0.0, "power": 0.0, "cue": -2.0, "lock": -1.0, "release": -1.0}
 ## v0.17 round 4 (the sound says the threat class and the side): under every tell a cue by the
 ## held contour's class (CUE_OF: tell kind -> cue sound): a thrown thing, a body for a whole heart,
 ## something harmless; the same three for every colleague. Every sound is panned to where it
 ## happens on screen (the voices are AudioStreamPlayer2D, no fall-off with distance).
+## Round 6: the release by class (the windup's end): a chair kicked off for a dash, a binder
+## dropped for a slam, a sheet flicked for a thrown thing.
+const RELEASE_OF := {"dash": "rel-dash", "bounce": "rel-dash", "slam": "rel-slam", "shot": "rel-throw", "ring": "rel-throw"}
 const CUE_OF := {"shot": "cue-shot", "ring": "cue-shot", "dash": "cue-body", "slam": "cue-body", "bounce": "cue-body",
 	"summon": "cue-soft", "rally": "cue-soft", "phase": "cue-soft"}
 ## How far a sound pans at the screen's edge (times the project's 2D panning strength, 0.5).
@@ -80,7 +83,7 @@ func setup(pack: ThemePack) -> void:
 			_load(pack, "%s-%s" % [id, kind], dir)
 		for kind in TELL_KINDS:
 			_load(pack, "%s-tell-%s" % [id, kind], dir)
-	for g in ["block", "player-hurt", "lash", "swing", "beam", "release", "senior", "cue-body", "cue-shot", "cue-soft", "lock"]:
+	for g in ["block", "player-hurt", "lash", "swing", "beam", "release", "senior", "cue-body", "cue-shot", "cue-soft", "lock", "rel-dash", "rel-slam", "rel-throw"]:
 		_load(pack, g, dir)
 	_bus = ensure_bus()
 	for k in VOICES:
@@ -192,6 +195,9 @@ func follow(sim: CoreSim) -> void:
 		play(move if _streams.has(move) else _key(int(ev[0]), "tell"), "tell", at)
 		if CUE_OF.has(str(ev[2])):
 			play(str(CUE_OF[str(ev[2])]), "cue", at)
+	for ev in sim.ev_strikes:
+		if RELEASE_OF.has(str(ev[2])):
+			play(str(RELEASE_OF[str(ev[2])]), "release", _screen(ev[1]))
 	if not sim.ev_lash.is_empty():
 		play("lash", "block", _screen(sim.player_pos))
 	# v0.13 the player's powers: the swing, the beam firing, the release.

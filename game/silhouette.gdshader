@@ -35,18 +35,20 @@ void fragment() {
 	vec4 tex = texture(TEXTURE, UV);
 	// v0.17 a hit flash: a modulate of 3.0 or more (main.gd HIT_FLASH) turns the fill warm white,
 	// but keeps the ink and the tell's contour, so the pose and the threat still read.
-	if (v_mod.r > 2.9 && tex.a >= 0.01) {
+	if (v_mod.r > 2.4 && tex.a >= 0.01) {
+		// Round 6: a red over 2.9 is the full flash, 2.4-2.9 the half one (bosses, wind-ups).
+		float amt = v_mod.r > 2.9 ? 0.8 : 0.42;
 		float luma = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
 		if (is_contour(tex) || luma < 0.14) {
 			COLOR = vec4(tex.rgb, tex.a * v_mod.a);
 		} else {
-			COLOR = vec4(mix(tex.rgb, vec3(1.0, 0.97, 0.9), 0.8), tex.a * v_mod.a);
+			COLOR = vec4(mix(tex.rgb, vec3(1.0, 0.97, 0.9), amt), tex.a * v_mod.a);
 		}
 	}
 	// v0.17 round 4: the tell's pulse, at the aim lock and just before it goes, for every move kind:
 	// a blue channel of 2 or more (main.gd contour_pulse) turns the threat contour white for those
 	// ticks; the rest is drawn with the band tint (blue minus 2).
-	if (v_mod.b > 1.9 && v_mod.r < 2.9 && tex.a >= 0.01) {
+	if (v_mod.b > 1.9 && v_mod.r < 2.0 && tex.a >= 0.01) {
 		vec4 tint = vec4(v_mod.rg, v_mod.b - 2.0, v_mod.a);
 		COLOR = is_contour(tex) ? vec4(1.0, 1.0, 1.0, tex.a * v_mod.a) : tex * tint;
 	}

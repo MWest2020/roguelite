@@ -56,8 +56,10 @@ CHAR_SAT = 1.30
 DARK_LIFT = 0.055         # added to a character's darkest tones, fading out towards the light ones
 PROP_SAT = 0.60
 PROP_GAIN = 0.68
-PROP_KNEE = 0.36          # furniture luma above this keeps PROP_SLOPE of its rise: nothing in the
-PROP_SLOPE = 0.40         # room is brighter than a colleague's face, also in greyscale
+PROP_KNEE = 0.30          # furniture luma above this keeps PROP_SLOPE of its rise: nothing in the
+PROP_SLOPE = 0.30         # room is brighter than a colleague's face, also in greyscale (round 6: the
+                          # desk tops were the brightest shapes on the dark floor; knee 0.36 -> 0.30,
+                          # slope 0.40 -> 0.30)
 WALL_SAT = 0.85
 WALL_KNEE = 0.22
 WALL_SLOPE = 0.40
@@ -328,6 +330,8 @@ def pass_characters(counts: dict[str, int]) -> int:
     for path in git_ls(TH + "characters/"):
         if Path(path).name.startswith("preview-"):
             continue                                # contact sheets of older art passes, not game sprites
+        if Path(path).name.startswith("speler") or "/senior/" in path:
+            continue                                # round 4: the players are drawn in style A (players.py)
         save(path, character(load(path), counts[path[len(TH):]]))
         n += 1
     return n
@@ -792,9 +796,13 @@ def check_sheet(counts: dict[str, int], palette: dict[str, tuple[str, str]]) -> 
 # ---------------------------------------------------------------------------------------------
 
 def main() -> None:
+    import sys
     counts = frame_counts()
-    n_chars = pass_characters(counts)
-    n_wear = pass_wear(counts)
+    # Round 4+: the worn pieces are re-seated on the new players by wear_remap.py (from their
+    # style-passed state at 703b0db): this pass no longer writes them. --rooms-only: rooms and props.
+    rooms_only = "--rooms-only" in sys.argv
+    n_chars = 0 if rooms_only else pass_characters(counts)
+    n_wear = 0
     n_rooms, lum = pass_rooms()
     palette = pass_palette()
     check_sheet(counts, palette)

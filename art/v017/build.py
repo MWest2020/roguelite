@@ -2617,13 +2617,14 @@ H_NINE = ["..##...##..",
           ".....#....."]
 BOLT = [(6, 3), (5, 4), (4, 5), (5, 5), (6, 5), (5, 6), (4, 7)]
 CRACK = [(5, 1), (5, 2), (4, 3), (5, 4), (6, 5), (5, 6), (5, 7), (5, 8)]
-BANDAGE = [(1, 5), (2, 4), (3, 3), (4, 2), (1, 4), (2, 3), (3, 2)]      # a strip of plaster over the left lobe
+BANDAGE = [(1, 5), (2, 4), (3, 3), (4, 2), (1, 4), (2, 3), (3, 2)]      # (until round 6) a strip of plaster
+STAPLE = [(3, 3), (4, 3), (5, 3), (6, 3), (7, 3), (3, 4), (7, 4)]        # round 6: a staple across the crack
 HEART_COLS = dict(
     red=dict(fill=(236, 62, 70), rim=(150, 30, 52), hi=(255, 196, 190), lo=(196, 40, 60), dark=(70, 54, 76),
              rim_e=(196, 92, 112)),
     backup=dict(fill=(248, 182, 58), rim=(160, 98, 24), hi=(255, 240, 170), lo=(216, 140, 40), dark=(66, 58, 64),
                 rim_e=(176, 120, 44)),
-    overworked=dict(fill=(178, 132, 204), rim=(96, 74, 140), hi=(226, 206, 244), lo=(146, 104, 176), dark=(46, 42, 70),
+    overworked=dict(fill=(122, 108, 156), rim=(70, 58, 100), hi=(176, 164, 206), lo=(100, 88, 134), dark=(40, 36, 60),
                     rim_e=(150, 138, 188)),
 )
 BOLT_COL = (255, 248, 214)
@@ -2682,12 +2683,14 @@ def heart(kind, fill="full", half=False):
     elif kind == "overworked":
         # Round 4: the crack is bright where the heart still holds health (it reads at 1x), dark
         # where it is empty.
+        # Round 6 (both reviewers): a solid slate-violet heart split by a jagged ink crack and held
+        # together by a steel staple across it: "held", not shine and not a bandage.
         for (x, y) in CRACK:
             if m[y, x]:
-                a[y, x] = (250, 244, 230, 255) if lit[y, x] else (24, 20, 38, 255)
-        for (x, y) in BANDAGE:
+                a[y, x] = (24, 20, 38, 255) if lit[y, x] else (*c["rim_e"], 255)
+        for (x, y) in STAPLE:
             if m[y, x]:
-                a[y, x] = (238, 230, 208, 255) if lit[y, x] else (150, 146, 162, 255)
+                a[y, x] = (214, 218, 230, 255) if (x, y) != (5, 3) else (244, 246, 250, 255)
         if lit[2, 1]:
             a[2, 1] = (*c["hi"], 255)
     else:
