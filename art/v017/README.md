@@ -566,3 +566,21 @@ contours; still no shear anywhere (no row or column is slid; cloth is added, not
   the light cones, a small banded pool of light walks with the player. Plain canvas in Godot, not a
   three.js layer (one WebGL context, follows the y-sort and the hit-stop); a few additive sprites
   and at most 56 one-pixel rects a frame. Not measured on a phone yet.
+
+## Animation pass, round 3 (26 Dec 2026, after the round-2 reviews: Opus 7.2/7.0/7.0, agy 6.8/7.3/7.0)
+
+- **The freed colleague was never seen** (Opus): `game/main.gd` `_freed_step` set `z_index = -1`
+  once the glitch was over, which put death frames 4-6 (the plain colleague dazed, then walking
+  off) under the room floor. It stays at 0 in the y-sorted crowd now, lighter (0.8 grey, 85 %),
+  dazed 0.45 s and walking off 0.9 s, fading over the last 0.4 s (`game/enemy_anim.gd`).
+- **Death timing**: the glitch frames uneven (`DEATH_GLITCH_AT`: the jolt 0.08 s, the sag to 0.20 s,
+  the slump to 0.42 s) so the slump is seen; the flung prop is at the top of its arc in frame 2
+  and lies on the floor by the front foot in frame 3.
+- **Idle**: idle frame 1 is frame 0 with the chest a row up (`make_sheet`), so the slow breath
+  (36 ticks a frame) never pumps an arm; the type's fidget (frames 2-3) runs on a timer of its own
+  per colleague, every 4-8 s.
+- **HR** (`fitted=True`): the pencil skirt never flares.
+- **Players**: on the second contact the near arm swings forward past the body and the far arm
+  back behind it.
+- **The player seen through a colleague** (`game/ghost.gdshader`): a 1 px outline in the player's
+  colour with a 12 % fill, not a flat 45 % body over the colleague's pose and contour.

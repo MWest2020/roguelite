@@ -1319,7 +1319,7 @@ def render(ch, stage=0, **p):
     t = (torso_cut if getattr(ch, "cut", None) else torso_shape)(ch, tx, y0, y1, puff)
     ch.detail(t, tx - (2 if turn else 0), y0, y1, hip_y, p, ch)
     flare = int(g("flare", 0))
-    if flare and ch.skirt >= 2 and not turn:
+    if flare and ch.skirt >= 2 and not turn and not getattr(ch, "fitted", False):
         # The anim pass (25 Dec): cloth with weight. The hem of a coat, a jacket or a skirt trails
         # behind the move and swings out when the body drops (overlap): pixels are added at the back
         # edge of the bottom rows, most at the hem, in the edge's own colour and a fold shade; the
@@ -1750,7 +1750,7 @@ MG = Char(name="manager", s=1.3, arm_w=6, neck=35, hip=58, skirt=3, ws=18, wh=17
           pants=(110, 114, 142), pants_sh=(80, 84, 110), shoe=(108, 72, 64), shoe_sh=(74, 50, 50),
           shoe_hi=(178, 138, 126), sole=(40, 30, 38), shoe_h=4, shoe_len=10, detail=manager_detail,
           cuff=(240, 242, 248), arms=w(a=w(h=(-10, 9), el="back"), b=w(h=(10, 5), el="fwd")))
-HR = Char(name="hr", s=1.3, arm_w=5, hair=0, neck=37, hip=55, skirt=10, ws=13, ww=11, wh=13, leg=10, leg_w=5, arm=14,
+HR = Char(name="hr", fitted=True, s=1.3, arm_w=5, hair=0, neck=37, hip=55, skirt=10, ws=13, ww=11, wh=13, leg=10, leg_w=5, arm=14,
           leg_top=8, stride_k=0.85,
           top=(176, 84, 136), top_sh=(124, 54, 98), top_hi=(226, 146, 188), sleeve=(176, 84, 136),
           pants=(226, 170, 134), pants_sh=(186, 130, 104), shoe=(110, 74, 126), shoe_sh=(76, 50, 90),
@@ -3013,7 +3013,9 @@ def make_sheet(base, cell, nrows, stage, ch, rows, anchors=None):
                     arms_ = {kk: dict(vv, h=(int(round(vv["h"][0] * (0.85 if k == 1 else 0.6))), vv["h"][1] + 4 * k), el="down")
                              for kk, vv in stiff.get("arms", {}).items() if "h" in vv}
                     # round 2: what was flung up falls, faster each frame (+4, then +9 px)
-                    th_ = [dict(t_, y=t_["y"] + (0, 4, 9)[k]) for t_ in stiff.get("things", [])]
+                    # round 3: frame 2 the top of its arc, frame 3 on the floor beside the front foot
+                    th_ = [dict(t_, y=t_["y"] - 2) if k == 1 else dict(t_, at="f", x=11 + 4 * j, y=-4)
+                           for j, t_ in enumerate(stiff.get("things", []))]
                     return mrg(stiff, bob=2 * k, drop=k, hunch=(0, 1, 3)[k], head=(hx_ + k - 1, hy_ + 2 * k), arms=arms_, things=th_)
                 LAST.pop("head_bottom", None)
                 b2 = draw(sag(1), "death1")
@@ -3034,6 +3036,11 @@ def make_sheet(base, cell, nrows, stage, ch, rows, anchors=None):
         elif name in rows:
             frames = []
             src = rows[name][:3] if name.startswith(("windup", "attack")) else rows[name]
+            if name == "idle" and ch is not None:
+                # anim pass round 3: frame 1 is the in-breath of frame 0 (the chest a row up), so the
+                # slow 0-1 breath never pumps an arm; frames 2-3 are the type's fidget (its own timer)
+                f0 = src[0]
+                src = [f0, mrg(f0, drop=f0.get("drop", 0) - 1)] + list(src[2:4])
             for i, f in enumerate(src):
                 frames.append(draw(f, f"{name}{i}"))
                 if anchors is not None and (name, i) in where:
