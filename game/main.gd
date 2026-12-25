@@ -80,6 +80,8 @@ var _player_ghost: Sprite2D
 var _anim_rows := {}
 ## Round 9: each colleague's walk phase (frames walked, by id).
 var _walk_phase := {}
+## Anim pass: the row each colleague showed last tick (a walk restarts from contact after a stand).
+var _walk_row := {}
 const STRIDE_UNITS := 7.0
 ## Round 8: the direction of the last shot that landed on each colleague (by id).
 var _hit_dir := {}
@@ -201,6 +203,9 @@ var _familiar_sprites: Array[Sprite2D] = []
 var _rim_mat: ShaderMaterial
 var _player_last := Vector2.ZERO
 var _player_walk := 0.0
+var _player_back := false
+## Anim pass: screen pixels the player covers per walk frame (the drawn stride: a contact to a passing).
+const PLAYER_STRIDE := 5.5
 ## v0.15q: the player stands still (the idle strip shows) and the wearables' frame to match.
 var _player_idle := false
 var _wear_frame := 0
@@ -1678,9 +1683,19 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 	var strides: Array = anim.get("stride", [STRIDE_UNITS / 2.0, STRIDE_UNITS / 2.0 * 1.6])
 	var run_now := has_run and EnemyAnim.running(sim, k, speed)
 	var stride_u: float = maxf(float(strides[1 if run_now else 0]) * 2.0, 1.0)
-	var wph: float = float(_walk_phase.get(id_k, 0.0)) + speed * CoreSim.DT / stride_u
-	_walk_phase[id_k] = wph
+	# Anim pass (25 Dec, agy round 10): the cycle is kept as a fraction of a whole cycle (0..1), so a
+	# switch between the 6-frame walk and the 4-frame run keeps the foot that is forward (both rows
+	# start their first half on the same foot); a colleague that stood, wound up or was hit starts
+	# again from the contact frame instead of mid-stride.
+	var nfr: int = int(EnemyAnim.ROWS["run"][1]) if run_now else int(anim.get("frames", {}).get("walk", EnemyAnim.ROWS["walk"][1]))
+	var cyc: float = float(_walk_phase.get(id_k, 0.0))
+	if not (str(_walk_row.get(id_k, "")) in ["walk", "run"]):
+		cyc = 0.0
+	cyc = fposmod(cyc + speed * CoreSim.DT / (stride_u * float(nfr)), 1.0)
+	_walk_phase[id_k] = cyc
+	var wph: float = cyc * float(nfr)
 	var got := EnemyAnim.pick(sim, k, anim, moved, speed, pack.enemy_defs()[t].get("attackIds", []), wph, has_run)
+	_walk_row[id_k] = str(got[0])
 	s.frame = mini(EnemyAnim.frame_index(str(got[0]), int(got[1])), s.hframes * s.vframes - 1)
 	var base := GameView.to_screen(en.pos[k]) + Vector2(0, FEET)
 	var off := Vector2.ZERO
@@ -1716,7 +1731,7 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 	# Round 9: a turn shows the drawn turn frame (row 11) for TURN_TICKS when the sheet has it.
 	var since_turn := sim.tick - int(_turn_tick.get(id, -100))
 	if since_turn >= 0 and since_turn < TURN_TICKS and state == EnemyPool.MV_NONE and s.vframes > int(EnemyAnim.ROWS["turn"][0]) \
-			and str(got[0]) in ["idle", "walk"]:
+			and str(got[0]) in ["idle", "walk", "run"]:
 		s.frame = EnemyAnim.frame_index("turn", 0)
 	var side := -1.0 if want_left else 1.0
 	var fill := EnemyPhase.fill(sim, k) if state == EnemyPool.MV_WINDUP else 0.0
@@ -3072,6 +3087,7 @@ func _render(stepped := true) -> void:
 			_lock_tick.clear()
 			_turn_tick.clear()
 			_walk_phase.clear()
+			_walk_row.clear()
 		if s.texture != want:
 			s.texture = want
 			s.hframes = _enemy_frames[t]
@@ -3204,15 +3220,21 @@ func _render(stepped := true) -> void:
 	_player_last = sim.player_pos
 	if stepped:
 		if moved.length_squared() > 0.01:
-			_player_walk += 1.0
+			# Anim pass (25 Dec, agy round 10): the walk frame follows the ground covered
+			# (PLAYER_STRIDE pixels a frame), not the ticks, so the feet keep to the floor at any speed.
+			_player_walk += maxf(GameView.to_screen(sim.player_pos).distance_to(GameView.to_screen(sim.player_pos - moved)), 0.0) / PLAYER_STRIDE
+			_player_walk = maxf(_player_walk, 0.001)
 			if absf(moved.x) > 0.05:
 				_player.flip_h = moved.x < 0.0
 		else:
 			_player_walk = 0.0
+	_player_back = false
 	if sim.aim >= 0:
 		var ax := CoreSim.DIRS8[sim.aim].x
 		if absf(ax) > 0.1:
 			_player.flip_h = ax < 0.0
+			# Walking away from where you shoot: the steps run backwards (a backpedal, no moonwalk).
+			_player_back = _player_walk > 0.0 and moved.x * ax < -0.05
 	_player_idle = _player_walk == 0.0
 	_apply_character_look()
 	if _player.hframes == IDLE_FRAMES:
@@ -3220,7 +3242,11 @@ func _render(stepped := true) -> void:
 		_player.frame = breath + (4 if sim.tick % BLINK_EVERY < BLINK_TICKS else 0)
 		_wear_frame = IDLE_WEAR[breath]
 	else:
-		_player.frame = 0 if _player_walk == 0.0 else (int(_player_walk) / WALK_TICKS + 1) % _player.hframes
+		if _player_walk == 0.0:
+			_player.frame = 0
+		else:
+			var pf := (int(_player_walk) + 1) % _player.hframes
+			_player.frame = (_player.hframes - pf) % _player.hframes if _player_back else pf
 		_wear_frame = _player.frame
 	# v0.15i: the tentacle moves first, so its strip hides in the same frame the drawn one shows.
 	_sync_tentacle()

@@ -506,3 +506,33 @@ Not done: the game does not use row 12 or `anim.stride` yet (`game/enemy_anim.gd
 no passing pose); short-legged types (Klant, Stagiair, Scrum Master) have a cramped contact
 frame; the Manager's left side has the pile where a gap would be; the other five types still
 have the plain rounded torso; at full stretch arms are still straight bars.
+
+## Animation pass, round 1 (25-26 Dec 2026, `build.py`, `game/main.gd`)
+
+A pass on motion only, after review round 10 named animation as what held the scores under 8
+(walks with weight, costume overlap, hit and death frames). Same cells, rows, frame counts and
+contours; still no shear anywhere (no row or column is slid; cloth is added, not moved).
+
+- **Walk** (`gait`, `weight=True`): squash and stretch in whole pixels: the down frame's torso a row
+  shorter (`drop` +1), the passing frame's neck a row longer (the head rides up a beat after the
+  hips). Overlap: the hands and what the torso carries trail the bob by a pixel (`lag`: up as the
+  body drops, down as it rises). A coat's, a jacket's or a skirt's hem swings out at the back
+  (`flare`: added cloth pixels at the back edge of the bottom rows, the edge colour and a fold
+  shade; most when the body drops; `cloth=1` for the Klant's coat, the Manager's jacket and HR's
+  skirt). Only figures with a skirt of 2 rows or more get the flare.
+- **Run** (`sprint`): the landing squashes a row, the flight stretches the neck a row, the hem
+  flies out behind (2, 3 in the flight), the carried things trail a pixel.
+- **Hit** (`HIT`, row 4): redrawn so it no longer reads as the startle: the body is knocked back
+  away from the player and folds round the blow (seat back behind the heels, the torso doubled
+  over and shorter, the head dropped forward, eyes shut) while the arms trail forward toward the
+  blow; the front foot skids; frame 2 half way back with a wince.
+- **Death** (row 5, frames 2-3, the human types): the body gives as the AI is pushed out: frame 2
+  the knees buckle and the arms drop, frame 3 it sags over bent knees with the head hanging, each
+  glitched as before (the head whole, the outline closed); then the plain colleague comes back up.
+- **Game** (`game/main.gd`): the walk cycle is a fraction of a whole cycle, so switching between
+  the 6-frame walk and the 4-frame run keeps the forward foot, and a colleague that stood, wound up
+  or was hit starts again from the contact frame; the drawn turn frame also shows on a run's
+  reversal; the player's walk frame follows the ground covered (`PLAYER_STRIDE` px a frame, not
+  ticks) and runs backwards while walking away from the aim (a backpedal).
+- **Not changed:** the players' drawn walk stays 4 frames: every worn piece, mutation overlay and
+  Super Senior strip is a 4-frame strip aligned to it.

@@ -1318,6 +1318,28 @@ def render(ch, stage=0, **p):
     ws, wh = ch.ws, ch.wh
     t = (torso_cut if getattr(ch, "cut", None) else torso_shape)(ch, tx, y0, y1, puff)
     ch.detail(t, tx - (2 if turn else 0), y0, y1, hip_y, p, ch)
+    flare = int(g("flare", 0))
+    if flare and ch.skirt >= 2 and not turn:
+        # The anim pass (25 Dec): cloth with weight. The hem of a coat, a jacket or a skirt trails
+        # behind the move and swings out when the body drops (overlap): pixels are added at the back
+        # edge of the bottom rows, most at the hem, in the edge's own colour and a fold shade; the
+        # body itself is not slid (no row moves).
+        n_ = min(ch.skirt + 2, 6)
+        for k in range(n_):
+            y = y1 - k
+            ext = flare - k // 2
+            if ext <= 0:
+                break
+            row = t[y + M]
+            xs_ = np.nonzero(row[:, 3] > 0)[0]
+            if not len(xs_):
+                continue
+            xl = int(xs_.min())
+            col = tuple(int(v) for v in row[min(xl + 1, int(xs_.max())), :3])
+            fold = tone(col, -0.7)
+            t[y + M, xl - ext:xl] = (*col, 255)
+            if ext >= 2:
+                t[y + M, xl - ext + 1] = (*fold, 255)
     top_at = lambda x: 0                                # how far the torso's top line lies under the neck at column x
     if hunch:
         # A stooped torso is its own shape, not a copy pushed over: the sides stay upright and
@@ -1345,7 +1367,7 @@ def render(ch, stage=0, **p):
         if "sx" in spec:                                # the shoulder brought round to the front (a throw's strike): the arm
             sx = sc(spec["sx"])                         # leaves the chest there, it does not lie across it
         S = (tx + sx, y0 + 2 + getattr(ch, "sh_drop", 0) + top_at(tx + sx))
-        H = (tx + sc(spec["h"][0]), y0 + sc(spec["h"][1]))
+        H = (tx + sc(spec["h"][0]), y0 + sc(spec["h"][1]) + g("lag", 0))      # lag: the hands a beat behind the bob
         hands[key] = H
         z = spec.get("z", 70 if key == "a" else 69)
         arm_ = draw_arm(ch, S, H, BENDS[spec.get("el", "down")], z < 40, spec.get("hand", "fist"), skin)
@@ -1399,7 +1421,7 @@ def render(ch, stage=0, **p):
     for th in g("things", []):
         at = th["at"]
         if at == "s":
-            bx, by = tx + sc(th["x"]), y0 + sc(th["y"])
+            bx, by = tx + sc(th["x"]), y0 + sc(th["y"]) + g("lag", 0)
         elif at == "f":
             bx, by = cx0 + th["x"], G + th["y"]
         elif at == "h":                                   # the top of the head
@@ -1886,14 +1908,17 @@ RALLY = [
 # a hit: a real recoil away from the player (to the left): the hips knocked back over buckling
 # knees, the head thrown back on the neck, the chest caved, the arms flung out; then half way back
 HIT = [
-    # knocked back: the hips behind the planted back foot's knee, the chest out and the head
-    # thrown three pixels back past the hips on its neck, both arms flung up and out, the front
-    # foot kicked off the floor. A silhouette of its own, no flash needed.
-    w(hipx=-3, bob=2, hunch=-2, head=(-3, -1), eyes="shut", mouth="open", legs=w(a=(-8, 0), b=(7, 4, "up")),
-      arms=w(a=w(h=(-13, -6), el="up", hand="open_l", z=10), b=w(h=(12, -8), el="up", hand="open", z=72)),
-      things=[T("lines", "s", 13, 2, 5, pts=((0, 0, 4, False), (2, 5, 5, False), (0, 10, 3, False)))]),
-    w(hipx=-2, bob=2, head=(-1, 0), eyes="shut", legs=w(a=(-6, 0), b=(5, 0)),
-      arms=w(a=w(h=(-9, 5), el="back", hand="open_l"), b=w(h=(9, 4), el="fwd", hand="open"))),
+    # The anim pass (25 Dec; the reviews: the old hit, arms flung up and the head thrown back, read
+    # as "surprised"): a blow that lands. The body is knocked back AWAY from the player and folds
+    # round the impact: the seat goes back behind the heels, the torso doubles over (shorter, a
+    # round back), the head drops forward, eyes shut, and the arms trail forward toward the blow
+    # (the body went, they did not); the front foot skids off the floor, impact lines at the front.
+    w(hipx=-4, bob=3, drop=2, hunch=4, head=(1, 3), eyes="shut", mouth="open", legs=w(a=(-9, 0), b=(6, 3, "up")),
+      arms=w(a=w(h=(5, 10), el="down", hand="open", z=72), b=w(h=(12, 7), el="down", hand="open", z=73)),
+      things=[T("lines", "s", 15, 3, 5, pts=((0, 0, 4, False), (2, 5, 5, False), (0, 10, 3, False)))]),
+    # half way back: the weight comes up over the knees, the arms come in, a wince
+    w(hipx=-2, bob=2, drop=1, hunch=2, head=(1, 1), eyes="shut", legs=w(a=(-7, 0), b=(5, 0)),
+      arms=w(a=w(h=(-6, 8), el="back", hand="open_l"), b=w(h=(9, 7), el="fwd", hand="open"))),
 ]
 # surprised: a startled jump back, landed on the heels, dazed (after a dash into a wall: knees
 # soft, the head hanging), and the roar in two frames (the inhale, then the mouth wide and the
@@ -1940,7 +1965,7 @@ def build(seq, *mods):
     return [mrg(b, **(m or {})) for b, m in zip(seq, mods)]
 
 
-def gait(stride=6, lift=4, dip=2, up=-1, nod=1, arms=None, things=None, extra=None, step=None, px=False):
+def gait(stride=6, lift=4, dip=2, up=-1, nod=1, arms=None, things=None, extra=None, step=None, px=False, weight=True, cloth=0):
     """A six-frame walk with weight, three frames a step: the contact (the front heel strikes with
     the toe up, the back foot rolls onto its toe; the body a little down), the down (the weight
     lands on the front leg, its knee bends, the body at its lowest and the head a beat behind it:
@@ -1977,6 +2002,19 @@ def gait(stride=6, lift=4, dip=2, up=-1, nod=1, arms=None, things=None, extra=No
             f["things"] = things(ph[i], i)
         if extra:
             f = mrg(f, **(extra(ph[i], i) or {}))
+        if weight:
+            # The anim pass (25 Dec): squash and stretch in whole pixels, and overlap. On the down
+            # frame the torso is a row shorter (the weight lands; `drop`), on the passing frame the
+            # neck stretches a row (the head rides up a beat after the hips); the hands and what the
+            # torso carries trail the bob by a pixel (`lag`: up as the body drops, down as it rises);
+            # a coat's or a skirt's hem swings out at the back when the body drops (`flare`).
+            k = i % 3
+            hx, hy = f.get("head", (0, 0))
+            f["drop"] = f.get("drop", 0) + (1 if k == 1 else 0)
+            if k == 2:
+                f["head"] = (hx, hy - 1)
+            f["lag"] = (0, -1, 1)[k]
+            f["flare"] = (1, 2, 1)[k] + cloth
         out.append(f)
     return out
 
@@ -2025,6 +2063,16 @@ def sprint(reach=5, step=13, kick=5, knee=4, air=2, dip=2, hunch=3, shift=2, hea
             f["things"] = things(i)
         if extra:
             f = mrg(f, **(extra(i) or {}))
+        # The anim pass: the landing squashes a row, the flight stretches the neck a row; the hem
+        # flies out behind (more in the flight); what is carried trails the body by a pixel.
+        hx, hy = f.get("head", (0, 0))
+        if i % 2 == 0:
+            f["drop"] = f.get("drop", 0) + 1
+            f["lag"] = -1
+        else:
+            f["head"] = (hx, hy - 1)
+            f["lag"] = 1
+        f["flare"] = 2 if i % 2 == 0 else 3
         out.append(f)
     return out
 
@@ -2055,7 +2103,7 @@ def klant_rows():
     ]
     # a heavy, impatient stomp: the head pushed forward on a round back, the fists swinging wide,
     # a deep dip and dust on every landing
-    walk = gait(stride=7, step=5, lift=5, dip=3, up=0, nod=0,
+    walk = gait(stride=7, step=5, lift=5, dip=3, up=0, nod=0, cloth=1,
                 arms=lambda p, i: w(a=w(h=(-12 + int(round(5 * p)), 9 - int(round(2 * abs(p)))), el="back"),      # (round 10: at his sides, off the coat)
                                     b=w(h=(11 - int(round(5 * p)), 9 - int(round(2 * abs(p)))), el="fwd")),
                 things=lambda p, i: [DUST((11, -1, 2), (13, -3, 1), (9, -3, 1))] if i % 3 == 1 else [],
@@ -2331,7 +2379,7 @@ def manager_rows():
           T("puffs", "b", 0, -9, 80, pts=((0, 0, 1), (2, -2, 1)))]),
         w(bob=1, arms=w(b=w(h=(9, 4))), legs=w(b=(5, 0, "up")), things=[MUG(), STACK()]),
     ]
-    walk = gait(stride=12, step=8, px=True, lift=5, dip=3, up=-1, nod=1,        # heavy: a long stride, a deep dip on each landing, the head a beat behind
+    walk = gait(stride=12, step=8, px=True, lift=5, dip=3, up=-1, nod=1, cloth=1,        # heavy: a long stride, a deep dip on each landing, the head a beat behind
                 arms=lambda p, i: w(a=w(h=(-10 + int(round(4 * p)), 9), el="back"), b=w(h=(9 + int(round(-2 * p)), 5 + int(round(abs(p)))), el="fwd")),
                 things=lambda p, i: [MUG(3, -3 if i % 3 else -2), STACK(-13, 4 + (1 if i in (1, 4) else 0))]
                 + ([DUST((17, -1, 2), (19, -3, 1), (14, -3, 1))] if i in (1, 4) else []))
@@ -2423,7 +2471,7 @@ def hr_rows():
         w(bob=1, arms=w(b=w(h=(10, 4), hand="point_l", z=72)), legs=w(b=(4, 0, "up")),
           things=[BIND(), T("stars", "s", 9, 0, 80, pts=((0, 0),))]),
     ]
-    walk = gait(stride=8, step=5, px=True, lift=4, dip=2, up=-1, nod=0,        # prim but going somewhere: quick short steps under the skirt, the chin up, the binder bouncing
+    walk = gait(stride=8, step=5, px=True, lift=4, dip=2, up=-1, nod=0, cloth=1,        # prim but going somewhere: quick short steps under the skirt, the chin up, the binder bouncing
                 arms=lambda p, i: w(a=w(h=(1, 9), z=70), b=w(h=(10, 8 - (2 if i % 3 == 2 else 0)), el="fwd", hand="open", z=72)),
                 things=lambda p, i: [BIND(5, 9 + (1 if i in (1, 4) else -1 if i in (2, 5) else 0))],
                 extra=lambda p, i: w(head=(0, -1 if i % 3 != 1 else 0)))
@@ -2947,8 +2995,26 @@ def make_sheet(base, cell, nrows, stage, ch, rows, anchors=None):
             body = draw(stiff, "death1")
             hb = LAST.get("head_bottom")                  # (the printer has none: its lid and screen are kept)
             same = draw({**stiff, "eyes": "dark" if ch is None else "plain", "things": []}, "death2b", 0)      # this colleague, its own eyes back
-            f2 = glitch(body, 1, seed_of(base, stage, 1), hb)
-            f3 = glitch(body, 2, seed_of(base, stage, 3), hb, same)
+            if ch is not None:
+                # The anim pass (25 Dec): the body gives as the AI is pushed out, so the death has
+                # weight: frame 2 the knees buckle and the arms drop, frame 3 it sags over bent
+                # knees, head hanging, arms limp; then frame 4 the plain colleague comes back up.
+                def sag(k):
+                    hx_, hy_ = stiff.get("head", (0, 0))
+                    arms_ = {kk: dict(vv, h=(int(round(vv["h"][0] * (0.85 if k == 1 else 0.6))), vv["h"][1] + 4 * k), el="down")
+                             for kk, vv in stiff.get("arms", {}).items() if "h" in vv}
+                    return mrg(stiff, bob=2 * k, drop=k, hunch=(0, 1, 3)[k], head=(hx_ + k - 1, hy_ + 2 * k), arms=arms_)
+                LAST.pop("head_bottom", None)
+                b2 = draw(sag(1), "death1")
+                hb2 = LAST.get("head_bottom", hb)
+                b3 = draw(sag(2), "death2")
+                hb3 = LAST.get("head_bottom", hb)
+                same3 = draw({**sag(2), "eyes": "plain", "things": []}, "death2b", 0)
+                f2 = glitch(b2, 1, seed_of(base, stage, 1), hb2)
+                f3 = glitch(b3, 2, seed_of(base, stage, 3), hb3, same3)
+            else:
+                f2 = glitch(body, 1, seed_of(base, stage, 1), hb)
+                f3 = glitch(body, 2, seed_of(base, stage, 3), hb, same)
             frames = [draw(jolt, "death0"), f2, f3] + [draw(f, f"death{3 + i}") for i, f in enumerate(freed)]
         elif name in rows:
             frames = []
