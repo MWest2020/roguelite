@@ -82,6 +82,8 @@ var _anim_rows := {}
 var _walk_phase := {}
 ## Anim pass: the row each colleague showed last tick (a walk restarts from contact after a stand).
 var _walk_row := {}
+var _walk_stop := {}
+const WALK_RESTART := 6
 const STRIDE_UNITS := 7.0
 ## Round 8: the direction of the last shot that landed on each colleague (by id).
 var _hit_dir := {}
@@ -1242,6 +1244,15 @@ func _build_nodes() -> void:
 	_light.pal = pal
 	add_child(_light)
 	move_child(_light, _fx.get_index())
+	# Anim pass round 2: the light-and-particle overlay trial, off unless asked for (--light-fx, or
+	# ?lightfx=1 on the Web); game/light_fx.gd.
+	if config.get("light_fx", false) or _web_flag("lightfx"):
+		var lfx: Node2D = preload("res://game/light_fx.gd").new()
+		lfx.pack = pack
+		lfx.pal = pal
+		lfx.host = self
+		add_child(lfx)
+		move_child(lfx, _fx.get_index())
 	_hud = preload("res://game/hud.gd").new()
 	_hud.pal = pal
 	_hud.pack = pack
@@ -1689,8 +1700,12 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 	# again from the contact frame instead of mid-stride.
 	var nfr: int = int(EnemyAnim.ROWS["run"][1]) if run_now else int(anim.get("frames", {}).get("walk", EnemyAnim.ROWS["walk"][1]))
 	var cyc: float = float(_walk_phase.get(id_k, 0.0))
-	if not (str(_walk_row.get(id_k, "")) in ["walk", "run"]):
-		cyc = 0.0
+	if str(_walk_row.get(id_k, "")) in ["walk", "run"]:
+		_walk_stop[id_k] = -1
+	elif int(_walk_stop.get(id_k, -1)) < 0:
+		_walk_stop[id_k] = sim.tick
+	elif sim.tick - int(_walk_stop[id_k]) >= WALK_RESTART:
+		cyc = 0.0                                   # (round 2: only after a real stand, not a tick's push in a crowd)
 	cyc = fposmod(cyc + speed * CoreSim.DT / (stride_u * float(nfr)), 1.0)
 	_walk_phase[id_k] = cyc
 	var wph: float = cyc * float(nfr)
@@ -1722,6 +1737,10 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 		_face[id] = [want_left, sim.tick]
 	elif absf(sim.player_pos.x - en.pos[k].x) < FACE_DEAD or (_face.has(id) and sim.tick - int(_face[id][1]) < FACE_HOLD):
 		want_left = _face[id][0] if _face.has(id) else want_left
+	# Anim pass round 2: the hit row folds away from the player, so a colleague that is hit faces
+	# the shot that landed (it may have been walking away), else the fold and the knock contradict.
+	if str(got[0]) == "hit" and _hit_dir.has(id) and absf(Vector2(_hit_dir[id]).x) > 0.3:
+		want_left = Vector2(_hit_dir[id]).x > 0.0
 	if not _face.has(id) or _face[id][0] != want_left:
 		_face[id] = [want_left, sim.tick]
 	# Round 6: a turn reads as a turn: two ticks squashed after the facing changes.
@@ -1786,7 +1805,7 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 	# Round 6: a boss, a champion and anyone winding up flash one tick, half strength, at most
 	# every FLASH_GAP_BIG ticks: under fire their pose and their tell stay readable.
 	var big: bool = en.rank[k] >= 1 or pack.enemy_defs()[t].get("boss", false) or state == EnemyPool.MV_WINDUP
-	var span := 1 if big else 2
+	var span := 1                                   # anim pass round 2: one white tick, so the hit pose shows in colour
 	var gap := FLASH_GAP_BIG if big else FLASH_GAP
 	var flash := false
 	if en.hurt_tick[k] >= 0 and since >= 0 and since < span:
@@ -3088,6 +3107,7 @@ func _render(stepped := true) -> void:
 			_turn_tick.clear()
 			_walk_phase.clear()
 			_walk_row.clear()
+			_walk_stop.clear()
 		if s.texture != want:
 			s.texture = want
 			s.hframes = _enemy_frames[t]
@@ -3245,7 +3265,7 @@ func _render(stepped := true) -> void:
 		if _player_walk == 0.0:
 			_player.frame = 0
 		else:
-			var pf := (int(_player_walk) + 1) % _player.hframes
+			var pf := int(_player_walk) % _player.hframes      # (round 2: the first step starts on the contact frame)
 			_player.frame = (_player.hframes - pf) % _player.hframes if _player_back else pf
 		_wear_frame = _player.frame
 	# v0.15i: the tentacle moves first, so its strip hides in the same frame the drawn one shows.
@@ -3516,11 +3536,21 @@ func _capture(path: String) -> void:
 	get_tree().quit()
 
 
+## Anim pass round 2: a trial switch from the Web address (?name=1); false off the Web.
+static func _web_flag(name: String) -> bool:
+	if not OS.has_feature("web"):
+		return false
+	var v: Variant = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('%s') || ''" % name, true)
+	return str(v) == "1"
+
+
 static func _parse_args(args: PackedStringArray) -> Dictionary:
 	var c := {}
 	for a in args:
 		if a == "--bot":
 			c["bot"] = true
+		elif a == "--light-fx":
+			c["light_fx"] = true
 		elif a == "--audio":
 			c["audio"] = true
 		elif a == "--barks-often":
