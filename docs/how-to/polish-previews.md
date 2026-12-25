@@ -37,7 +37,7 @@ through the usual PR, review and green CI.
    ```
 
    Every game flag works after the seconds (`--floor=N`, `--room=boss`, `--items=...`,
-   `--character=...`, `--senior=T --transform`, `--hold-fire`). `--audio` (set by the script)
+   `--character=...`, `--senior=T --transform`, `--hold-fire`, `--light-fx`: the light-and-particle overlay trial of v0.17's anim pass, off by default; on the Web `?lightfx=1`). `--audio` (set by the script)
    plays the music and the sound effects at their defaults with the bot; the player's settings are
    never read or written, and the character's own lines show (the bot's runs are quiet otherwise).
    The clip is the 480x270 grid at 3x (1440x810) with the sound brought to a normal level as a

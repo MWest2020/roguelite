@@ -547,39 +547,46 @@ def frames_of(c):
     keeps (its hands and head are the walk's, see the rule at the top)."""
     n = c.name
 
-    def gait(s, lift, A0, A1, A2, back=0):
+    def gait(s, lift, A0, A1, A2, back=0, A3=None):
+        # anim pass round 2: frame 3 (the second passing) has its own arms, swinging the other way
         return [w(legs=w(a=(s - 1, 0, "up"), b=(-s - back, 0)), arms=A0),
                 w(up=1, legs=w(a=(-1, 0), b=(1, lift)), arms=A1),
                 w(legs=w(a=(-s - back, 0), b=(s - 1, 0, "up")), arms=A2),
-                w(up=1, legs=w(a=(0, lift), b=(-2, 0)), arms=A1)]
+                w(up=1, legs=w(a=(0, lift), b=(-2, 0)), arms=A3 or A1)]
 
     if n == "mike":          # eager: a springy step leaning in, fists up a little; idle bouncing
         A0 = w(a=w(h=(-9, 9), el="back"), b=w(h=(9, 8), el="fwd"))
         A1 = w(a=w(h=(-7, 10), el="back"), b=w(h=(8, 10), el="fwd"))
-        A2 = w(a=w(h=(-3, 9), el="back"), b=w(h=(5, 10), el="fwd"))
-        walk = gait(6, 3, A0, A1, A2)
+        # anim pass round 2: the arms swing through: on the second contact the near fist is forward
+        # and the far one back behind the body (it was a 4-6 px twitch)
+        A2 = w(a=w(h=(-2, 10), el="down"), b=w(h=(0, 10), el="back", z=10))
+        A3 = w(a=w(h=(-3, 10), el="back"), b=w(h=(4, 10), el="fwd"))
+        walk = gait(6, 3, A0, A1, A2, A3=A3)
         idle = [w(legs=w(a=(-3, 0), b=(3, 0)), arms=A0),
                 w(up=1, legs=w(a=(-3, 0), b=(3, 0)), arms=A1)]
     elif n == "jonathan":    # quick and light: a long stride, the coffee held level
         cup = w(h=(9, 7), el="down", z=71)
         A0 = w(a=w(h=(-8, 9), el="back"), b=cup)
         A1 = w(a=w(h=(-6, 10), el="back"), b=cup)
-        A2 = w(a=w(h=(-2, 9), el="back"), b=cup)
-        walk = gait(7, 4, A0, A1, A2, back=1)
+        A2 = w(a=w(h=(-1, 10), el="down"), b=cup)
+        A3 = w(a=w(h=(-2, 10), el="back"), b=cup)
+        walk = gait(7, 4, A0, A1, A2, back=1, A3=A3)
         idle = [w(hipx=-1, legs=w(a=(-3, 0), b=(4, 0, "down")), arms=A0, leg_order="ba"),
                 w(hipx=-1, breath=1, legs=w(a=(-3, 0), b=(4, 0, "down")), arms=A1, leg_order="ba")]
     elif n == "hank":        # heavy and planted: a short wide step, the arms hanging out
         A0 = w(a=w(h=(-11, 11), el="back"), b=w(h=(11, 11), el="fwd"))
         A1 = w(a=w(h=(-10, 12), el="back"), b=w(h=(10, 12), el="fwd"))
-        A2 = w(a=w(h=(-8, 12), el="back"), b=w(h=(8, 12), el="fwd"))
-        walk = gait(4, 2, A0, A1, A2, back=1)
+        A2 = w(a=w(h=(-4, 12), el="down"), b=w(h=(2, 12), el="back", z=10))
+        A3 = w(a=w(h=(-6, 12), el="back"), b=w(h=(7, 12), el="fwd"))
+        walk = gait(4, 2, A0, A1, A2, back=1, A3=A3)
         idle = [w(legs=w(a=(-5, 0), b=(4, 0)), arms=A0),
                 w(breath=1, puff=2, legs=w(a=(-5, 0), b=(4, 0)), arms=A1)]
     else:                    # Vera, confident: upright, a measured stride, weight on one hip in idle
         A0 = w(a=w(h=(-8, 10), el="back"), b=w(h=(8, 9), el="fwd"))
         A1 = w(a=w(h=(-7, 10), el="back"), b=w(h=(7, 10), el="fwd"))
-        A2 = w(a=w(h=(-4, 9), el="back"), b=w(h=(5, 10), el="fwd"))
-        walk = gait(5, 3, A0, A1, A2)
+        A2 = w(a=w(h=(-2, 10), el="down"), b=w(h=(0, 10), el="back", z=10))
+        A3 = w(a=w(h=(-3, 10), el="back"), b=w(h=(4, 10), el="fwd"))
+        walk = gait(5, 3, A0, A1, A2, A3=A3)
         idle = [w(hipx=-1, legs=w(a=(-2, 0), b=(4, 0)), arms=A0),
                 w(hipx=-1, breath=1, legs=w(a=(-2, 0), b=(4, 0)), arms=A1)]
     return walk, [idle[0], idle[1], idle[1], idle[0]]

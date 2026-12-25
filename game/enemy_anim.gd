@@ -33,6 +33,8 @@ const ROAR_TICKS := 6
 const FOLLOW_S := 0.12
 ## Ticks per idle frame (~6 fps at 60 ticks) and per walk frame.
 const IDLE_TICKS := 10
+const IDLE_SEQ := [0, 1, 0, 1, 0, 1, 2, 3, 2, 1]
+const IDLE_STEP := 12
 const WALK_TICKS := 6
 ## A hit shows the hit row this long (the first half frame 1, then frame 2), when nothing with a
 ## promise runs (a hit never hides a tell: AGENTS.md rule 8, docs/plans/v0.17.md §4.4).
@@ -41,7 +43,8 @@ const WALK_MIN := 14.0
 const SHUFFLE_MIN := 3.0
 ## Round 4: the squash (frame 1) only HIT_F1 ticks, the recoil (frame 2) the rest, so under steady
 ## fire the second frame is seen too.
-const HIT_F1 := 4
+## Anim pass round 2: 7 (was 4), so the folded key pose is seen in colour after the one white tick.
+const HIT_F1 := 7
 ## The windup's frames: frame 1 until WINDUP_F1 of the windup, frame 2 until WINDUP_HELD, then the
 ## held tell (frame 3) until it strikes.
 ## Round 4 (both reviewers): the motion into the pose gets half the windup, the held tell the rest.
@@ -120,7 +123,9 @@ static func pick(sim: CoreSim, e: int, anim: Dictionary, moved: bool, speed := 0
 		var n := int(anim.get("frames", {}).get("walk", ROWS["walk"][1]))
 		var per := clampi(roundi(float(WALK_TICKS) * 70.0 / maxf(speed, 1.0)), 3, 10)
 		return ["walk", (sim.tick / per + en.id[e]) % n]
-	return ["idle", (sim.tick / IDLE_TICKS + en.id[e]) % int(ROWS["idle"][1])]
+	# Anim pass round 2: a calm breath with the type's fidget as a beat now and then, not a loop of
+	# gestures every 0.7 s.
+	return ["idle", IDLE_SEQ[(sim.tick / IDLE_STEP + en.id[e]) % IDLE_SEQ.size()]]
 
 
 ## Round 10: true while colleague slot e runs: a dart's burst, a charge, or RUN_OVER x its walk.
