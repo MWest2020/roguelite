@@ -559,7 +559,7 @@ def frames_of(c):
         A1 = w(a=w(h=(-7, 10), el="back"), b=w(h=(8, 10), el="fwd"))
         # anim pass round 2: the arms swing through: on the second contact the near fist is forward
         # and the far one back behind the body (it was a 4-6 px twitch)
-        A2 = w(a=w(h=(-2, 10), el="down"), b=w(h=(0, 10), el="back", z=10))
+        A2 = w(a=w(h=(6, 9), el="down", z=72), b=w(h=(-9, 10), el="back", z=10))
         A3 = w(a=w(h=(-3, 10), el="back"), b=w(h=(4, 10), el="fwd"))
         walk = gait(6, 3, A0, A1, A2, A3=A3)
         idle = [w(legs=w(a=(-3, 0), b=(3, 0)), arms=A0),
@@ -568,7 +568,7 @@ def frames_of(c):
         cup = w(h=(9, 7), el="down", z=71)
         A0 = w(a=w(h=(-8, 9), el="back"), b=cup)
         A1 = w(a=w(h=(-6, 10), el="back"), b=cup)
-        A2 = w(a=w(h=(-1, 10), el="down"), b=cup)
+        A2 = w(a=w(h=(6, 9), el="down", z=72), b=cup)
         A3 = w(a=w(h=(-2, 10), el="back"), b=cup)
         walk = gait(7, 4, A0, A1, A2, back=1, A3=A3)
         idle = [w(hipx=-1, legs=w(a=(-3, 0), b=(4, 0, "down")), arms=A0, leg_order="ba"),
@@ -576,7 +576,7 @@ def frames_of(c):
     elif n == "hank":        # heavy and planted: a short wide step, the arms hanging out
         A0 = w(a=w(h=(-11, 11), el="back"), b=w(h=(11, 11), el="fwd"))
         A1 = w(a=w(h=(-10, 12), el="back"), b=w(h=(10, 12), el="fwd"))
-        A2 = w(a=w(h=(-4, 12), el="down"), b=w(h=(2, 12), el="back", z=10))
+        A2 = w(a=w(h=(5, 12), el="down", z=72), b=w(h=(-10, 12), el="back", z=10))
         A3 = w(a=w(h=(-6, 12), el="back"), b=w(h=(7, 12), el="fwd"))
         walk = gait(4, 2, A0, A1, A2, back=1, A3=A3)
         idle = [w(legs=w(a=(-5, 0), b=(4, 0)), arms=A0),
@@ -584,7 +584,7 @@ def frames_of(c):
     else:                    # Vera, confident: upright, a measured stride, weight on one hip in idle
         A0 = w(a=w(h=(-8, 10), el="back"), b=w(h=(8, 9), el="fwd"))
         A1 = w(a=w(h=(-7, 10), el="back"), b=w(h=(7, 10), el="fwd"))
-        A2 = w(a=w(h=(-2, 10), el="down"), b=w(h=(0, 10), el="back", z=10))
+        A2 = w(a=w(h=(6, 9), el="down", z=72), b=w(h=(-9, 10), el="back", z=10))
         A3 = w(a=w(h=(-3, 10), el="back"), b=w(h=(4, 10), el="fwd"))
         walk = gait(5, 3, A0, A1, A2, A3=A3)
         idle = [w(hipx=-1, legs=w(a=(-2, 0), b=(4, 0)), arms=A0),

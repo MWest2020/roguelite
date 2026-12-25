@@ -1987,14 +1987,14 @@ func _freed_step(dt: float) -> void:
 				f[7] = sim.room.resolve_circle(w + dir2 * FREED_WALK * dt, 10.0, false)
 			# The jolt: a flat white flash first, a pixel of static while the AI leaves.
 			var calm := age >= EnemyAnim.DEATH_GLITCH
-			fs.z_index = -1 if calm else 0
+			fs.z_index = 0      # (anim pass round 3: -1 put the freed colleague under the room floor: unseen)
 			# Freed: no rim, faded and grey, so it never reads as one still in the fight.
 			fs.material = null if calm else _rim_mat
 			if age < 0.06:
 				fs.modulate = HIT_FLASH
 			else:
-				var a := float(df[1]) * (0.7 if calm else 1.0)
-				fs.modulate = Color(0.55, 0.55, 0.62, a) if calm else Color(1.3, 1.3, 1.3, a)
+				var a := float(df[1]) * (0.85 if calm else 1.0)
+				fs.modulate = Color(0.8, 0.8, 0.86, a) if calm else Color(1.3, 1.3, 1.3, a)
 			var jit := float((int(age * 60.0) % 3) - 1) if not calm and age > 0.06 else 0.0
 			fs.position = GameView.to_screen(f[7]) + Vector2(jit, FEET)
 			# Round 5: the free lands as an impact: a pop (1.12 down to 1) over the first 0.1 s.
