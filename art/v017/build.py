@@ -1940,11 +1940,13 @@ SURPRISED = [
 JOLT = w(hop=1, eyes="flare", mouth="o", head=(0, -1), legs=w(a=(-3, 0), b=(2, 0)),
          arms=w(a=w(h=(-11, 6), el="back", hand="open_l"), b=w(h=(11, 6), el="fwd", hand="open")))
 FREED = [
-    w(eyes="plain", bob=1, head=(1, 0), legs=w(a=(-5, 0), b=(4, 0)),
-      arms=w(a=w(h=(-9, -5), el="back"), b=w(h=(7, 10))), things=[DIZZY()]),
+    # round 2 of the anim pass: half risen out of the slump (knees still bent, the back still round,
+    # one hand at the head), so the plain colleague comes back up instead of popping upright
+    w(eyes="plain", bob=3, drop=1, hunch=2, head=(1, 2), legs=w(a=(-5, 0), b=(4, 0)),
+      arms=w(a=w(h=(-9, -3), el="back"), b=w(h=(6, 12))), things=[DIZZY()]),
     w(eyes="plain", head=(1, 0), legs=w(a=(-2, 0), b=(1, 3)),
       arms=w(a=w(h=(-9, -7), el="back"), b=w(h=(6, 10)))),
-    w(eyes="plain", legs=w(a=(4, 0), b=(-5, 0)), arms=w(a=w(h=(-9, -5), el="back"), b=w(h=(5, 10)))),
+    w(eyes="plain", bob=1, legs=w(a=(4, 0), b=(-5, 0)), arms=w(a=w(h=(-9, -5), el="back"), b=w(h=(5, 10)))),
 ]
 
 
@@ -2011,10 +2013,10 @@ def gait(stride=6, lift=4, dip=2, up=-1, nod=1, arms=None, things=None, extra=No
             k = i % 3
             hx, hy = f.get("head", (0, 0))
             f["drop"] = f.get("drop", 0) + (1 if k == 1 else 0)
-            if k == 2:
+            if k == 2 and hy >= 0:                      # (round 2: never on top of a type's own lifted chin)
                 f["head"] = (hx, hy - 1)
             f["lag"] = (0, -1, 1)[k]
-            f["flare"] = (1, 2, 1)[k] + cloth
+            f["flare"] = (0, 2, 1 + cloth)[k]
         out.append(f)
     return out
 
@@ -2072,7 +2074,8 @@ def sprint(reach=5, step=13, kick=5, knee=4, air=2, dip=2, hunch=3, shift=2, hea
         else:
             f["head"] = (hx, hy - 1)
             f["lag"] = 1
-        f["flare"] = 2 if i % 2 == 0 else 3
+        if not f.get("tails"):                            # (the Klant's coat tails are the flare already)
+            f["flare"] = 2 if i % 2 == 0 else 3
         out.append(f)
     return out
 
@@ -2175,6 +2178,12 @@ def stagiair_rows():
           arms=w(a=w(h=(5, 7)), b=w(h=(10, 7)))),
         w(hop=1, legs=w(a=(-2, 0), b=(2, 3)), things=[TRAY(10, 7, jig=1)]),
     ]
+    for i, f in enumerate(walk):  # anim pass round 2: the landing squashes a row, the push-off stretches the neck, the tray trails the bounce
+        k = i % 3
+        if k == 0:
+            f["drop"], f["lag"] = 1, -1
+        elif k == 1:
+            f["head"], f["lag"] = (0, -1), 1
     blob_ = lambda x, y: T("blob", "s", x, y, 76)
     # the sprint: the tray clamped to his chest in the far arm, the near arm pumping, cups jumping, coffee flying behind
     run = sprint(reach=7, step=13, kick=5, knee=4, air=3, dip=0, hunch=3, shift=2, head=(2, 2), far=False,
@@ -2445,7 +2454,7 @@ def manager_rows():
     )
     rows.update(common(dict(
         hold=w(add=[MUG(3, -3), STACK()]),
-        hit1=w(arms=w(a=w(h=(-11, -7))), add=[T("mug", "b", 3, -4, 75, tip=1), T("stack", "f", -17, -13, 15, tall=True),
+        hit1=w(add=[T("mug", "b", 3, -4, 75, tip=1), T("stack", "f", -17, -13, 15, tall=True),
                     T("sheets", "s", 0, 0, 76, pts=((17, 8), (12, 16)), w=4, h=5)]),
         fly=w(add=[T("mug", "s", 13, -12, 75, tip=1), T("sheets", "s", 0, 0, 76, pts=((-17, -6), (-13, -15)), w=4, h=5)]),
         dangle=w(add=[T("mug", "b", 3, 3, 75)]),
@@ -2471,7 +2480,7 @@ def hr_rows():
         w(bob=1, arms=w(b=w(h=(10, 4), hand="point_l", z=72)), legs=w(b=(4, 0, "up")),
           things=[BIND(), T("stars", "s", 9, 0, 80, pts=((0, 0),))]),
     ]
-    walk = gait(stride=8, step=5, px=True, lift=4, dip=2, up=-1, nod=0, cloth=1,        # prim but going somewhere: quick short steps under the skirt, the chin up, the binder bouncing
+    walk = gait(stride=8, step=5, px=True, lift=4, dip=2, up=-1, nod=0,        # prim but going somewhere: quick short steps under the skirt, the chin up, the binder bouncing
                 arms=lambda p, i: w(a=w(h=(1, 9), z=70), b=w(h=(10, 8 - (2 if i % 3 == 2 else 0)), el="fwd", hand="open", z=72)),
                 things=lambda p, i: [BIND(5, 9 + (1 if i in (1, 4) else -1 if i in (2, 5) else 0))],
                 extra=lambda p, i: w(head=(0, -1 if i % 3 != 1 else 0)))
@@ -3003,7 +3012,9 @@ def make_sheet(base, cell, nrows, stage, ch, rows, anchors=None):
                     hx_, hy_ = stiff.get("head", (0, 0))
                     arms_ = {kk: dict(vv, h=(int(round(vv["h"][0] * (0.85 if k == 1 else 0.6))), vv["h"][1] + 4 * k), el="down")
                              for kk, vv in stiff.get("arms", {}).items() if "h" in vv}
-                    return mrg(stiff, bob=2 * k, drop=k, hunch=(0, 1, 3)[k], head=(hx_ + k - 1, hy_ + 2 * k), arms=arms_)
+                    # round 2: what was flung up falls, faster each frame (+4, then +9 px)
+                    th_ = [dict(t_, y=t_["y"] + (0, 4, 9)[k]) for t_ in stiff.get("things", [])]
+                    return mrg(stiff, bob=2 * k, drop=k, hunch=(0, 1, 3)[k], head=(hx_ + k - 1, hy_ + 2 * k), arms=arms_, things=th_)
                 LAST.pop("head_bottom", None)
                 b2 = draw(sag(1), "death1")
                 hb2 = LAST.get("head_bottom", hb)
@@ -3013,8 +3024,12 @@ def make_sheet(base, cell, nrows, stage, ch, rows, anchors=None):
                 f2 = glitch(b2, 1, seed_of(base, stage, 1), hb2)
                 f3 = glitch(b3, 2, seed_of(base, stage, 3), hb3, same3)
             else:
-                f2 = glitch(body, 1, seed_of(base, stage, 1), hb)
-                f3 = glitch(body, 2, seed_of(base, stage, 3), hb, same)
+                # round 2: the printer gives too: the box sinks on its casters and the lid drops open
+                b2 = draw({**stiff, "tall": 1, "swell": 0, "lid": 2, "droop": 1}, "death1")
+                b3 = draw({**stiff, "tall": -2, "swell": 1, "lid": 4, "droop": 3}, "death2")
+                same3 = draw({**stiff, "tall": -2, "swell": 1, "lid": 4, "droop": 3, "eyes": "dark", "things": []}, "death2b", 0)
+                f2 = glitch(b2, 1, seed_of(base, stage, 1), hb)
+                f3 = glitch(b3, 2, seed_of(base, stage, 3), hb, same3)
             frames = [draw(jolt, "death0"), f2, f3] + [draw(f, f"death{3 + i}") for i, f in enumerate(freed)]
         elif name in rows:
             frames = []

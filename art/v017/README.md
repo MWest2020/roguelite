@@ -536,3 +536,33 @@ contours; still no shear anywhere (no row or column is slid; cloth is added, not
   ticks) and runs backwards while walking away from the aim (a backpedal).
 - **Not changed:** the players' drawn walk stays 4 frames: every worn piece, mutation overlay and
   Super Senior strip is a 4-frame strip aligned to it.
+
+## Animation pass, round 2 (26 Dec 2026, after the round-1 reviews: Opus 7.2/7.3/7.0, agy 6.6/7.3/6.9)
+
+- **Hem**: the flare settles on the contact frame and kicks out on the down frame (`0, 2, 1`, the
+  coats `0, 2, 2`); HR's pencil skirt has no extra cloth; the Klant's run uses his own coat tails,
+  not both; a type that lifts its own chin on the passing frame gets no second lift (HR's neck).
+- **The Stagiair's scurry** (his own six frames, not `gait`): the landing squashes a row, the push-off
+  stretches the neck, the tray trails the bounce.
+- **Death**: what was flung up in the jolt falls in frames 2-3 (+4, then +9 px); the printer sinks
+  on its casters with the lid dropping open; frame 4 (the dazed, plain colleague) is half risen out
+  of the slump (knees still bent, back round), so it comes back up instead of popping upright;
+  frame 6 has a step's bob.
+- **Hit**: the Manager's hit no longer flings his near arm up (both trail toward the blow).
+- **Players** (`players.py`, then `players_senior.py` and `wear_remap.py` so every worn piece and
+  Super Senior strip follows): the arms swing through; on the second contact the far arm is back
+  behind the body and the near one hangs forward, the second passing frame has its own arms. Still
+  4 frames (the wear rule: idle frames 0-3 reuse walk frames 0 and 1, whose head and hands are
+  unchanged). Note: a re-run of `players.py` also takes up the rig's later fixes (a foot a pixel
+  off in a few frames); that drift was there before this pass.
+- **Game**: a colleague in its hit row faces the shot that landed (the fold and the knock agree);
+  the hit's white flash is one tick and the folded key pose 7 ticks (`HIT_F1`, was 4); a walk
+  restarts from the contact frame only after 6 ticks standing (no stutter from a tick's push in a
+  crowd); the idle is a calm breath with the type's fidget as a beat now and then
+  (`IDLE_SEQ`, 12 ticks a step), not the four frames in a loop; the player's first step is the
+  contact frame.
+- **Trial, off by default** (`game/light_fx.gd`; `--light-fx` or `?lightfx=1` on the Web): in the
+  floor's start room the ceiling pools hum and now and then stutter, dust motes drift down through
+  the light cones, a small banded pool of light walks with the player. Plain canvas in Godot, not a
+  three.js layer (one WebGL context, follows the y-sort and the hit-stop); a few additive sprites
+  and at most 56 one-pixel rects a frame. Not measured on a phone yet.
