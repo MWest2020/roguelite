@@ -739,7 +739,7 @@ func _front_input(event: InputEvent) -> void:
 		return
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		action = "back"
-	elif event is InputEventMouseMotion and not _touch.active:
+	elif event is InputEventMouseMotion and not _touch.active and event.relative.length() > 2.0:
 		_front.hover(event.position)
 	if not action.is_empty():
 		_front_do(_front.press(action))
@@ -785,13 +785,7 @@ func _front_stick() -> void:
 	var on_pause := _pause_open and not _options_open and not _menu_open
 	if not (_front_up() and not _options_open) and not on_pause:
 		return
-	var pads := Input.get_connected_joypads()
-	var v := Vector2.ZERO
-	if not pads.is_empty():
-		v = Vector2(Input.get_joy_axis(pads[0], JOY_AXIS_LEFT_X), Input.get_joy_axis(pads[0], JOY_AXIS_LEFT_Y))
-	var dir := Vector2.ZERO
-	if v.length() > 0.6:
-		dir = Vector2(signf(v.x), 0) if absf(v.x) > absf(v.y) else Vector2(0, signf(v.y))
+	var dir := _stick_dir()
 	if dir != _front_axis and dir != Vector2.ZERO:
 		var step: String = {Vector2.UP: "up", Vector2.DOWN: "down", Vector2.LEFT: "left", Vector2.RIGHT: "right"}[dir]
 		if on_pause:
@@ -799,6 +793,17 @@ func _front_stick() -> void:
 		else:
 			_front_do(_front.press(step))
 	_front_axis = dir
+
+
+## The pad's left stick as one of the four directions (past half way), or zero.
+static func _stick_dir() -> Vector2:
+	var pads := Input.get_connected_joypads()
+	var v := Vector2.ZERO
+	if not pads.is_empty():
+		v = Vector2(Input.get_joy_axis(pads[0], JOY_AXIS_LEFT_X), Input.get_joy_axis(pads[0], JOY_AXIS_LEFT_Y))
+	if v.length() <= 0.6:
+		return Vector2.ZERO
+	return Vector2(signf(v.x), 0) if absf(v.x) > absf(v.y) else Vector2(0, signf(v.y))
 
 
 ## The achievements page from the main menu: the pause menu's page 2 keys; Esc, B or a tap on
@@ -990,6 +995,7 @@ func to_title() -> void:
 	_started = false
 	_hitstop = 0
 	_fx.shake = 0.0
+	_front_axis = _stick_dir()
 	_front_on = true
 	if slot >= 0:
 		_front.opened(slot, SaveSlots.summary_of(progress))
@@ -1631,6 +1637,20 @@ func _physics_process(_delta: float) -> void:
 		use = Input.is_action_pressed("use") or touch_use
 		card = Input.is_action_pressed("card") or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or touch_card
 		power = Input.is_action_pressed("power") or _touch.take_power()
+		# v0.17 after a menu closes, a button still held from it (A or Space on "Resume", the click
+		# on a line) is not a fresh press in the room: nothing is used, shot or played until all of
+		# them are let go.
+		if _hold_release:
+			# (A finger resting on the screen also holds the emulated left button: not with touch.)
+			var mouse_held: bool = not _touch.active and (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))
+			if use or card or power or mouse_held:
+				use = false
+				card = false
+				power = false
+				if mouse_held:
+					aim = -1
+			else:
+				_hold_release = false
 		# v0.14 a water cooler in reach and nothing else to use: a fact or a joke.
 		var pressed := use and not _use_was
 		_use_was = use
@@ -1644,19 +1664,6 @@ func _physics_process(_delta: float) -> void:
 			_cooler_hold = false
 		if _cooler_hold:
 			use = false
-	# v0.17 after a menu closes, a button still held from it (A or Space on "Resume", the click
-	# on a line) is not a fresh press in the room: nothing is used, shot or played until all of
-	# them are let go.
-	if _hold_release and not config.get("bot", false):
-		var mouse_held := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
-		if use or card or power or mouse_held:
-			use = false
-			card = false
-			power = false
-			if mouse_held:
-				aim = -1
-		else:
-			_hold_release = false
 	_hud.cooler_near = sim.floor_mode and _cooler_near()
 	_touch.power_ready = sim.senior_ready()
 	var t0 := Time.get_ticks_usec()
@@ -2992,10 +2999,18 @@ func _menu_input(event: InputEvent) -> void:
 			match event.button_index:
 				JOY_BUTTON_B, JOY_BUTTON_BACK, JOY_BUTTON_START:
 					close = true
-				JOY_BUTTON_A, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_DPAD_RIGHT:
+				JOY_BUTTON_A, JOY_BUTTON_RIGHT_SHOULDER:
 					next = true
-				JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_DPAD_LEFT:
+				JOY_BUTTON_LEFT_SHOULDER:
 					back = true
+				JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_LEFT:
+					# On the achievements page left/right change the category, as the keys do.
+					if _hud.menu_page == 2:
+						_menu_input(_key_event(KEY_RIGHT if event.button_index == JOY_BUTTON_DPAD_RIGHT else KEY_LEFT))
+					elif event.button_index == JOY_BUTTON_DPAD_RIGHT:
+						next = true
+					else:
+						back = true
 				JOY_BUTTON_DPAD_UP:
 					_menu_input(_key_event(KEY_UP))
 				JOY_BUTTON_DPAD_DOWN:
@@ -3056,6 +3071,8 @@ func set_menu_open(open: bool) -> void:
 	_menu_open = open
 	if not open:
 		_hold_release = true
+		# The tap that closed it (on the hearts) must not open it again.
+		_touch.take_menu()
 	_touch.visible = _touch.active and not open and not _front_on and not _options_open and not _pause_open
 	_hud.menu_page = 0 if open else -1
 	_hud.progress = progress
@@ -3081,6 +3098,8 @@ func set_pause_open(open: bool) -> void:
 		_pause.open(_front != null, _started and sim != null and not sim.player_dead and not _shift_choice)
 		_pause.floor_no = sim.floor_index + 1 if sim != null else 1
 		_pause.seed_code = _seed
+		# The stick held while walking is no step in the menu: a step needs a return to neutral.
+		_front_axis = _stick_dir()
 		# A hit-stop or a shake would hold the frozen room off centre under the menu.
 		_hitstop = 0
 		_fx.shake = 0.0
@@ -3092,6 +3111,8 @@ func set_pause_open(open: bool) -> void:
 	if not open:
 		_options_closed_frame = Engine.get_process_frames()
 		_touch.take_menu()
+		# A finger that slid on the menu does not own a stick in the room.
+		_touch._release_all()
 		_hold_release = true
 
 
@@ -3137,7 +3158,7 @@ func _pause_input(event: InputEvent) -> void:
 		return
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		action = "back"
-	elif event is InputEventMouseMotion and not _touch.active:
+	elif event is InputEventMouseMotion and not _touch.active and event.relative.length() > 2.0:
 		_pause.hover(event.position)
 	if not action.is_empty():
 		_pause_do(_pause.press(action))
@@ -3171,7 +3192,8 @@ func _ask_title() -> void:
 	if not _pause_open:
 		set_pause_open(true)
 	_pause.pick = _pause.items.find("title")
-	_pause.press("ok")
+	# (Asks while a run is going; once the player is down it goes straight back.)
+	_pause_do(_pause.press("ok"))
 
 
 static func _key_event(code: int) -> InputEventKey:

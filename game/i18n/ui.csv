@@ -236,3 +236,4 @@ UI_CREDITS_KEYS_TOUCH,TAP: LICENCES   ARROW: BACK,TIK: LICENTIES   PIJL: TERUG
 UI_CREDITS_LICENCES,Licences,Licenties
 UI_CREDITS_LICENCE_KEYS,ENTER OR ESC: BACK,ENTER OF ESC: TERUG
 UI_CREDITS_LICENCE_KEYS_TOUCH,TAP: BACK,TIK: TERUG
+UI_CREDITS_THIRD_PARTY,"The engine also contains, each under its own licence: %s.","De engine bevat ook, elk onder een eigen licentie: %s."

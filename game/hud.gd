@@ -1739,9 +1739,9 @@ func _invoice() -> void:
 	if touch_on:
 		# v0.17 on touch the slip is the pause button (the pause menu, with the settings in it): a
 		# pause sign in its top right corner.
-		draw_rect(Rect2(x + w - 15, 0, 12, 8), _c("ink"))
-		draw_rect(Rect2(x + w - 12, 1, 2, 6), _c("paper"))
-		draw_rect(Rect2(x + w - 8, 1, 2, 6), _c("paper"))
+		draw_rect(Rect2(x + w - 15, 0, 12, 7), _c("ink"))
+		draw_rect(Rect2(x + w - 12, 1, 2, 5), _c("paper"))
+		draw_rect(Rect2(x + w - 8, 1, 2, 5), _c("paper"))
 	if _font == null:
 		return
 	var bonus := sim.room_bonus() if not sim.doors_open and sim.enemies.alive_count() > 0 else -1

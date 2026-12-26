@@ -101,8 +101,8 @@ func _answer_buttons(box: Rect2, labels: Array, yes_on: bool, danger: Color) -> 
 		var r := Rect2(box.position.x + 20 + k * (w + 20), box.end.y - 34, w, 22)
 		var own: Color = danger if k == 1 else _c("slate")
 		# The picked one filled; the other in its own colour's outline, still clearly a button.
-		draw_rect(r, own if on else own.darkened(0.6))
-		draw_rect(r, _c("paper") if on else own.lightened(0.25), false, 1.0)
+		draw_rect(r, own if on else _c("ink"))
+		draw_rect(r, _c("paper") if on else own.lightened(0.15), false, 1.0)
 		var t: String = labels[k]
 		_say(_font, 16, t, Vector2(r.position.x + (r.size.x - _w(_font, 16, t)) / 2.0, r.end.y - 6), _c("paper") if on else Color(_c("paper"), 0.8))
 		_hits.append([r, "confirm", k])
