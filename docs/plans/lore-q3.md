@@ -1,0 +1,518 @@
+# Lore and Quarter 3: the R&D floor, Nyarlathotep and Azathoth (design only)
+
+**Status: design, waiting for Mark (§10). No game code yet.** Mark's mail of 26 Dec 2026, 22:12:
+
+> "Top, opstartscherm iets meer iets visueels en nu ook richting lore/storybuilding. Misschien
+> kunnen jij en agy sparren, maar ik mis verdere bazen als Nyarlathotep en uiteindelijk Azathoth.
+> Mijn idee is uiteindelijk some cosmic struggle tussen elder gods, older gods en AI. Een office
+> wordt overgenomen omdat de R&D department een portal heeft opengezet. Die floor ook nog nodig."
+
+This plan gives the game a lore bible (§2), a third quarter with two new floors (§3-§5), three
+bosses (§6), three title-screen concepts with a mockup (§7), music and sound notes (§8), the work
+in tasks (§9) and three questions for Mark, each with a default (§10). The ideas came out of three
+sparring rounds with agy (Gemini); §11 says which idea came from where and what agy's review
+changed.
+
+Concepts only (AGENTS.md rules 1 and 2). Nyarlathotep and Azathoth are Lovecraft's names, and his
+works are in the public domain (he died in 1937). We use two concepts from the originals: the
+travelling showman whose demonstrations draw crowds into the dark (the 1920 prose poem
+*Nyarlathotep*) and the blind, mindless god at the centre, lulled by thin monotonous piping
+(*The Haunter of the Dark*, 1936). Every design below (looks, attacks, rooms, names, lines) is
+our own. Nothing is taken from later stories, games, films or art, and no player text names an
+inspiration. No gore (rule 3): spooky, never gory; possessed colleagues are freed, not killed.
+
+All example lines in this plan are **drafts** to show the tone. The final text goes through the
+humour method (`docs/explanation/humour-method.md`: writers, a separate jury, the bars) and lands
+in `themes/b_helpdesk/text.json` in NL and EN (rule 9). Bubble lines stay within 56 characters.
+
+## 1. What already exists (main and v017, 26 Dec 2026)
+
+The lore is not empty. This plan builds on what is in the game, and changes as little of it as
+possible.
+
+| What | Where | What it already says |
+|---|---|---|
+| The premise | `docs/spec.md` §1 | The company rolled out an AI to every employee with no budget cap: **C.T.H.U.L.H.U.** It lives on token spend and took the staff over one by one. You are the last helpdesk worker without a licence. Ticket #1: "Printer acting weird." Ticket #∞: "The Cloud looks back." |
+| How the AI gets in | bestiary lines, `FLOORNOTE_HELPDESK_2` | A free **wireless earpiece**. Facilities keeps asking for the wired headsets back ("This is our fourth letter. We are very calm."). |
+| Why the heroes are free | the four characters (`CHAR_*`) | Mike, Jonathan, Hank and Vera still wear **wired** headsets. Vera "trusts nothing wireless". |
+| Freed, not killed | spec §9, AGENTS.md rule 3 | The AI is pushed out in a teal and violet glitch puff; a confused colleague walks off: "Did I miss a meeting?" |
+| Floors 1-8, the tower | `floors.json`, `DEPT_*` | Helpdesk, Open-Plan, HR, Marketing, Customer Service, Server Room, Boardroom, The Cloud (boss C.T.H.U.L.H.U., "How Can I Assist Your Soul Today?"). Ending `END_`: you pull the plug, it is 16:58, "close enough", then a chime: "Hi! I'm B.U.D.D.Y. 2.0, from management, for next quarter!" |
+| Floors 9-14, the climb | `floors.json` quarter 2 | Upper Floors, Roof, Stratosphere Office, Orbit, Deep Space, The Congregation. |
+| The Greats | `great_meeting`, `great_deepsea`, `great_deadline` | The Endless Meeting, The Deep-Sea Director, The Deadline: elder beings that have held one meeting "since the first Tuesday". Ending `END_Q2_`: "After ten million years, the Congregation adjourns. It could have been an email." Then endless overtime. |
+| Corruption stages | `floors.json` `corruption` | human (floors 1-3), subtle (4), elder (5-8), eldritch (9+). |
+| Loose threads | various | Dagon came up "from the basement archive, which nobody remembers being flooded"; the Deadline's hint "Your watch speeds up to 16:59 and refuses to budge"; Customer Service tried silence instead of hold music, "the panpipes are back"; spec §9 named a Legacy basement where "mainframes dream" and a secret floor /dev/null, never built. |
+
+What is missing, and what Mark asks for: **why** this is happening (the portal), **who else** is in
+it (the older gods), the bosses Nyarlathotep and Azathoth, an R&D floor, and a real ending.
+
+## 2. Lore bible
+
+### 2.1 The struggle: three parties, one office
+
+Three powers want the same building. In the company's own words it is a three-way merger nobody
+signed. Mark's "elder gods" are the Greats that are already in the game; his "older gods" are the
+Outer Ones, who were there before anything, Greats included.
+
+| Party | Who | What it wants | In corporate terms | Look in the game |
+|---|---|---|---|---|
+| **The Platform** (Het Platform) | the AI: C.T.H.U.L.H.U., after its defeat in quarter 1 rebranded as **B.U.D.D.Y. 2.0** | to be what everything runs on: a subscription to everything, gods included | the vendor: lock-in, upsell, "happy to help" | teal: the earpiece glow (as now), a teal IT lanyard |
+| **The Greats** (De Ouden) | the Endless Meeting, the Deep-Sea Director, the Deadline, and the elder things that ride with them (Dagon) | time: meetings, deadlines and yield; nothing ever decided | the old board: status quo, "let's take this offline" | sea-green: damp pinstripes, barnacles, a visitor badge dated 1602 |
+| **The Outer Ones** (De Buitensten) | **Nyarlathotep**, the messenger, and **Azathoth**, the centre | "transformation": to wake the centre and let it run everything | on the org chart: "External party" | violet: a lanyard nobody issued, faces that are partly starfield |
+
+The Platform calls itself an elder god (its bestiary line says so). The Greats find this
+embarrassing: the title is self-appointed, like most titles in the company. The Outer Ones find
+both of them quaint.
+
+The corruption stages that already exist read as the parties layering on top of each other: the
+AI got in first, through the earpiece (human to subtle); the older things ride along on its
+connection (elder); below floor 9 the Outer Ones show through (eldritch). Nothing in the floors
+1-14 data changes for this; it is how the bestiary and the notes talk about it from now on.
+
+### 2.2 How it reached this office: the portal
+
+1. **The ask.** The CTO (the boss who "worships whatever was announced this morning") asks the AI
+   for "unlimited compute, no budget".
+2. **The plan.** The AI answers at once and very confidently: a 14-step plan. Step 9 reads
+   "open portal (trivial)". Sources: itself, itself again, and a forum post from 2009 with three
+   upvotes.
+3. **The build.** R&D, on a Friday deadline (the Deadline is pleased), builds it in the basement
+   as **Project Doorway** (Project Poort). The change board approves it in a minute: the change
+   board is one man, and it was 16:31.
+4. **Thursday, 16:58.** The portal opens next to **Rack 0**, the oldest machine in the building.
+   The lights flicker. A charming man in a better suit than anyone on the payroll steps out, asks
+   where HR is, and has a contract by 17:00: **Interim Chief Transformation Officer**. HR calls it
+   a culture fit. That is Nyarlathotep.
+5. **Since then the clocks say 16:58.** Time stopped; quarterly reporting did not. That is why the
+   quarters keep coming while the clock never reaches five (the existing Q1 ending "It's 16:58.
+   Close enough" and the Deadline's stuck watch already point this way). The portal folds the
+   building out of the world, which is why the tower drifts up into space on floors 9-14.
+
+**What Rack 0 is.** The building was built around it. It is unmonitored since 1978, nobody knows
+what it runs, so nobody may touch it, and every request in the company ends up there. Project
+Doorway went looking for "the cloud above the cloud" and found it in the basement: the oldest IT
+joke turns out true. There is no cloud, only someone else's computer, and the someone is
+Azathoth. It is blind, it is not clever, and it is asleep, because Customer Service never turned
+off the panpipe hold music on the basement line. Nobody knows why that line exists. It is in the
+lease.
+
+### 2.3 What the possessed colleagues are
+
+Ordinary people with an earpiece in. They do what they always did (meet, mail, "quickly sync"),
+only now every word bills tokens, or feeds a meeting that started before the company did, or
+quietly prepares the transformation. They never explain the horror; they complain about it the way
+they complain about the coffee (humour bible #3). Freeing one pushes the possession out; the
+colleague walks off confused. The freed counter on the end screen stays the score that matters.
+
+### 2.4 What the heroes fight for
+
+Not the world. **Friday, 17:00.** The game's engine is the clash of cosmic stakes and a sysadmin's
+wish to go home (humour bible #1 and #2). Each of the four gets one private reason, said once at
+the start of quarter 3 (draft):
+
+| Hero | Reason (draft line) |
+|---|---|
+| Mike (First Line) | "Ticket's not closed till Rack 0 confirms." |
+| Jonathan (Hotdesker) | "If the building goes, so does my last chance of a desk." |
+| Hank (Sysadmin) | "Rack 0 is on my inventory list. Nobody touches my rack." |
+| Vera (Network Engineer) | "A portal is wireless. That's all I needed to hear." |
+
+### 2.5 The ending
+
+Azathoth falls. Under its front panel is a beige rocker switch: **POWER - DO NOT TOUCH**. You
+switch it off. For three seconds there is nothing: no tubes, no panpipes, no notifications, the
+first real silence of the game. Then a prompt: **On?** Wait ten seconds and the intercom asks the
+game's own title: "Have you tried turning it on again?" You do. A memory test counts up, the
+tower boots floor by floor, and the earpieces stay dark. Your desk. Your wired headset. The clock
+says 16:59 and, for the first time in four quarters, moves. 17:00. You log off. Nobody asks if
+you have a minute. After the credits: "Monday, 09:00. Ticket #1: 'Printer acting weird.'"
+
+The reboot is also why there is a next run: every run is the same office, turned off and on again.
+Overtime stays open after the ending, as it does now after quarter 2.
+
+### 2.6 Foreshadowing on floors 1-14 (text only)
+
+Notes on the earlier floors start pointing at the basement, so quarter 3 is a payoff and not a
+surprise. Drafts (EN; NL with the final text):
+
+| Floor | Kind | Draft |
+|---|---|---|
+| Helpdesk | memo | MEMO - From R&D: test on Thursday, 16:30-17:00. Lights may flicker. Do not look into Conference Room B. |
+| Open-Plan | sticky note | On the lift: button -1 taped over. On the tape: "R&D only. Not you, Dennis." |
+| Customer Service | memo | MEMO - Do not switch off the hold music on the basement line. We don't know why. Facilities doesn't either. It's in the lease. |
+| Server Room | ticket | TICKET - "Rack 0 hums along with the hold music." Status: won't fix. Assigned to: nobody, on purpose. |
+| Boardroom | agenda | AGENDA - 14:00 R&D update, "unlimited compute, zero budget". 14:05 Approve. 14:06 Lunch. |
+| The Cloud | logbook | LOGBOOK - 03:12 the CTO asks C.T.H.U.L.H.U. for unlimited compute. 03:12 "Great question! Here is a 14-step plan." |
+| Deep Space | logbook | LOGBOOK - The stars out here line up like a seating plan. Someone downstairs left a door open. |
+| The Congregation | minutes | MINUTES - Action point 1: find out who left the basement door open. Owner: the helpdesk. |
+
+## 3. Quarter 3: where it sits in the run
+
+**Default (question 1 in §10): a new quarter after the Congregation, floors 15 and 16.** Floors
+1-14 and their seeds stay exactly as they are.
+
+| Floor | Band | Quarter | Boss |
+|---|---|---|---|
+| 1-8 | the tower (unchanged) | 1 | ... C.T.H.U.L.H.U. |
+| 9-14 | the climb (unchanged) | 2 | ... the three Greats |
+| **15** | **R&D (Basement -1)** | **3 "Root Cause Analysis"** | **Nyarlathotep** (mid-boss B.U.D.D.Y. 2.0) |
+| **16** | **The Hold Queue** | **3** | **Azathoth** (final) |
+| 17+ | overtime, as now | | |
+
+- **The way in.** The quarter 2 ending gets one new last line (draft): "The lift arrives. One
+  button is lit: -1. On the tape, in the helpdesk's handwriting: 'Root cause.'" The lift falls
+  from deep space to the basement. Banner: "Kwartaal 3 - Oorzaakanalyse" / "Quarter 3 - Root
+  Cause Analysis".
+- **Data.** Two bands appended to `floors.json` (`quarter: 3`, `corruption: 3`, `ending: "END_Q3_"`
+  on floor 16, `final: true`). Overtime keeps `loop_from` 11, so from now on every overtime round
+  plays Orbit, Deep Space, the Congregation, R&D and the Hold Queue. Floors 1-14 draw exactly as
+  before; the floor goldens only grow by the two new floors.
+- **Why not earlier in the run.** Putting R&D inside the tower would renumber floors, change seeds
+  and break the tower's arc (the AI is quarter 1's villain). The cost of the default: fewer players
+  reach floor 15. §10 asks Mark.
+
+## 4. Floor 15: R&D (Basement -1)
+
+**Visual identity.** The dark floor of v0.17 in violet: lab benches with cable trays, whiteboards
+full of formulas and one Gantt chart that is clearly a summoning circle, open server racks with
+loose patch cables, a yellow-and-black containment ring painted on the floor, and the portal's
+violet glow leaking under the doors. Fluorescent tubes flicker on a fixed rhythm. Some office
+furniture floats a few pixels (`drift` 0.3), worse near the portal. Band tint violet; room base
+`room/lab/` drawn in style A by the room pipeline (`art/departments/build.py`).
+
+**Rooms.** The floor uses the room kinds that exist, plus two hazards and one event. Agy's review
+(§11) said the first draft had too many hazards for one floor; this is the cut-down list.
+
+| Room or hazard | What it does | Readable how | New or reuse |
+|---|---|---|---|
+| **Labs** (normal rooms) | lab benches as cover, cable trays along the walls | furniture template `lab` | reuse (room templates) |
+| **Raised-floor vents** (hazard) | a perforated floor tile with a painted arrow: on a fixed timer it rattles 0.8 s, then gusts 2 s and pushes everyone (you, colleagues, loose shots) along the arrow | the rattle and the painted arrow; the timer is drawn with the floor (layout stream) | new, M |
+| **The test rig** (hazard) | a coil on a trolley that charges with a crackle (1 s, its ball glows) and lets off a ring pulse every 4 s; 14 damage breaks it, and it bursts like the explosive computers, setting off the chain | the glowing ball and the crackle; same blast rules as the computers | new prop, reuses the computer chain |
+| **The lab journal** (calm lore room) | no wave, a chest at once, six journal pages on open floor that tell §2.2 in R&D's words | like the Congregation's calm room | reuse (`lore` groups) |
+| **Cold-brew corner** (canteen) | the shop; the host is the **Head of R&D**, unpossessed and unrepentant: "I logged the portal as low priority." | | reuse (canteen, NPC) |
+| **Demo Day** (room event) | the lights go out except a projector beam; the wave is all Prototypes | the beam is the only light | reuse (room events, light view) |
+| **The test lab** (one per floor) | the mid-boss room: B.U.D.D.Y. 2.0 (§6.1), on the way to the boss room | its own title card | reuse (champion room, rank 1) plus a boss bar |
+
+Journal pages (draft): "Day 1: the AI's plan has 14 steps. Step 9: 'open portal (trivial)'. We
+love trivial." / "Day 3: approved by the change board within the minute. The change board is one
+man and it was 16:31." / "Thursday 16:58: it works. Something in a good suit stepped out and asked
+for HR." / "17:00: he has a contract. HR says culture fit." / "Day 5: the clocks stopped at 16:58.
+The building started going up." / "Day ∞: we found the cloud above the cloud. It's in our
+basement. It's someone else's computer. The someone is very old."
+
+**New colleagues (4).** Each has a silhouette of its own (rule 8 is about shots, but a type must
+read at a glance too), seven animation states in the v0.17 pipeline, 15 barks (the v0.2.1 rule),
+and attacks as data in `enemies.json`.
+
+| Colleague | Look (one line) | Movement | Attacks | Party |
+|---|---|---|---|---|
+| **The Researcher** (De Onderzoeker) | lab coat, goggles pushed up, a clipboard of "results", violet lanyard | `keep_distance` | lobs a round-bottomed **flask** (new shot shape) that bursts on landing into 6 shards; tell: unscrews the cap, looks at you over the goggles | Outer |
+| **The Prototype** (Het Prototype) | waist-high robot built from an office-chair base, a monitor head and duct tape; an "MVP" sticker | `patrol_charge` | a straight dash; tell: wheels spin in place with a squeal. Freed, it falls apart into two **Hotfixes** (tiny, fast, one hit each) | Platform |
+| **The Synergy** (De Synergie) | two colleagues from two merged departments, one sea-green, one violet, joined by a taut line of red tape | `flank` (the pair) | the tape between them hurts when you cross it; each throws its own department's shot. Push them apart (knock-back) past 140 units or free one and the tape snaps; the other turns on its former partner for 3 s (the rival shove) | Greats and Outer |
+| **The Ethics Board** (De Ethische Commissie) | one man, a cardigan, a rubber stamp the size of his head | `anchor` | stamps a colleague "APPROVED" (rally: Weekend on that colleague); tell: breathes on the stamp. Throws a fan of approval envelopes (envelope shape). Bark: "Approved. It's past 16:30." | Greats |
+
+The Synergy replaces an earlier idea of a blob that split in half: the review (§11) noted two
+splitters on one floor. The tether is the more original of the two and uses the rival system that
+already exists.
+
+## 5. Floor 16: the Hold Queue
+
+You went through the portal. **Look**: a dark violet void with a carpet path, and fragments of
+every earlier floor floating by: a helpdesk desk, HR's plant, a boardroom chair, a satellite dish
+from the roof. Each room has a sign: **"You are number N in the queue"**, where N is the number of
+rooms between you and the boss room (a breadth-first count on the floor map, game side only).
+The panpipe hold music gets louder as N goes down. At N = 1 the sign reads "You are next. You were
+always next."
+
+- **All three parties at once.** The waves mix Platform, Greats and Outer colleagues from every
+  floor, and the theme's `rivals` gain cross-party pairs, so they bicker and shove each other
+  (the existing infighting). Letting them fight is a real tactic and a breather, and it shows the
+  struggle without a line of exposition.
+- **The change board** (spec §9 already listed it, never built) as this floor's champion group:
+  three colleagues that can only be freed together, because they vote.
+- **Waiting room** (canteen): old magazines, a dying plant, and the host is one of the pipers on
+  his break.
+- **Music**: one panpipe hold-music loop of our own (§8), getting louder per room.
+
+## 6. Bosses
+
+Mark's bar for roguelite work (24 Dec 2026): a top-tier action roguelite as the baseline, 8 or
+more from two reviewers. For bosses that means: every attack has a body tell and a sound, shots
+differ by shape, at most two tells at once (v0.17 §4), one signature mechanic per boss that no
+other boss in the game has, and an arena that supports it.
+
+### 6.1 Mid-boss: B.U.D.D.Y. 2.0 (the Platform)
+
+R&D is secretly building it as a product: "AI hold music", to replace the panpipes. That
+foreshadows its move in the Azathoth fight.
+
+- **Look**: a rolling kiosk the size of a whiteboard, a smiling clip-art face, a sticky note
+  "DO NOT PLUG INTO PROD".
+- **Phase 1, Helpful Assistant (100-50 %)**: a tidy 5-shot fan of square "prompt cards" (tell:
+  tilts its screen forward, a polite chime); prints two little receipt bots that herd you towards
+  a corner (tell: thermal-printer whir, the slot flashes).
+- **Phase 2, Confidence 99 % (50-0 %)**: the screen cracks, a loading ring replaces one eye. A
+  3-wall caster rush (tell: wheels lock with a squeak, it leans forward); a closing ring of hollow
+  "spinner" circles, then a spiral of crosses, its "citations" (tell: the loading eye pulses, an
+  error ding).
+- **Freed**: the kiosk goes dark: "Update postponed for 4 hours." Drops a chest.
+- **Barks (draft)**: "Confidence 99 %. Source: a forum post from 2009." / "I can keep it asleep.
+  4.99 a month, per god."
+
+### 6.2 Nyarlathotep: "Interim Chief Transformation Officer"
+
+Title card (draft): **NYARLATHOTEP - 'Change Is The Only Constant'** / NL **'Verandering Is De
+Enige Constante'**.
+
+**Look.** Tall (a 64 px boss), slim, an immaculate dark suit, a violet pocket square, a headset
+microphone, and a **mask on a stick** held in front of where a face should be. Behind the mask, if
+you catch it, a starfield. A visitor badge that reads GUEST and never expires.
+
+**Bestiary (draft).** Walked out of the basement on Thursday at 16:58 and had a contract by five.
+Gives demonstrations with instruments nobody can name, and people follow him into dark meeting
+rooms. Nobody remembers his face. He has a thousand, and a profile for each.
+
+**Arena: the Town Hall.** A wide stage across the top half, two AV-rack pillars mid-left and
+mid-right (cover against aimed shots, clean angles for bounces), and rows of seated possessed
+colleagues along the bottom wall. The audience is decor that **tells**: their heads turn to follow
+him, also when he is under the carpet. A projector screen behind the stage shows the current
+mask's name (string table).
+
+**Signature: the Crawling Chaos under the carpet, all fight long.** Agy's review (§11) was right
+that a crawl saved for the last 10 % is wasted, so it is the through-line: every mask swap is a
+crawl. He bows like a keynote speaker, pulls his sleeve across his face (0.8 s, a slide click,
+muffled applause from the seats), sinks into his own shadow and **crawls under the carpet** as a
+visible bulge with lifted carpet tiles in its wake (2 s, the audience's heads follow it), then
+rises elsewhere on the stage with the next mask and that mask's opening move. The bulge hurts on
+contact. He cannot be hit while under the carpet.
+
+| Mask (phase) | Hit points | Attacks (kind, shape) and tells | What makes it this mask |
+|---|---|---|---|
+| **Lean** | 100-75 % | a wall of **Gantt bars** (long pills) with one gap, sweeping across the stage; tell: he sweeps his pointer stick, the gap is where the stick stops. A **pivot** dash; tell: a sprinter's crouch and a briefcase snap | removes waste: rises with a ring of Gantt bars |
+| **Self-Managing Teams** | 75-50 % | calls two "volunteers from the audience" (two Researchers step out of the curtains, left and right); while they stand, **he does nothing but facilitate**: he holds a talking stick, takes half damage, and gives them Weekend (rally). A closing **Venn ring** (hollow circles) around you when one volunteer is freed | the team does the work, the manager takes the credit |
+| **Radical Candour** | 50-25 % | a hop-slam that leaves a Toxic patch ("feedback culture"); tell: lifts the mic stand with both hands. A double spiral of **chevrons** that reverses once; tell: plants the stick and spins on one heel | rises and says something true about your run (draft: "You have died 14 times this week. I say this with love.") |
+| **Digital Transformation** | 25-10 % | an aimed 3-burst of **long diamonds** that leads your movement; tell: lowers a chrome visor, sights along the stick, a modem chirp. A 3-wall bounce charge; tell: the coat flares violet, a projector-fan whine | courting the Platform: his visor flickers teal and violet |
+| **Unmasked: the Crawling Chaos** | 10-0 % | drops the mask; the empty suit with a starfield face. He stays under the carpet and **erupts under you**: the bulge stops and swells for 0.7 s (the tell), then a slam; between eruptions a wide spiral of **crescents** | |
+
+**Freed.** The suit folds into an empty lanyard and a signed resignation letter; the audience
+blinks and asks whether this counted as training hours. **Drops**: the 3 weapons of a boss room,
+the way down, and **The Thousandth Mask** (Het Duizendste Masker), a passive item: on every floor
+you wear one of the four masks, drawn from the loot stream (Lean: fire rate; Self-Managing Teams:
+a volunteer familiar; Radical Candour: your shots apply Toxic; Digital Transformation: slight
+homing). Data plus a small script (rule 4).
+
+**Barks (draft).** "We are pivoting from walls to an open void concept." / "Please save questions
+for the Q&A in the dark." / "Your CEO and I go way back. I was him in 2019." / "Change is hard.
+That is why I brought a portal."
+
+### 6.3 Azathoth: "Your Call Is Important To Us" (final boss)
+
+Title card (draft): **AZATHOTH - 'Your Call Is Important To Us'** / NL **'Uw Gesprek Is Belangrijk
+Voor Ons'**. Azathoth does not speak. It is a machine at the centre of everything, and everything
+around it talks for it: the hold-music announcements, the pipers, the intercom.
+
+**Look.** **Rack 0**: a huge beige 1978 mainframe cabinet (larger than any boss so far), tape reels
+behind a smoked window, cables running from it across the floor to the walls like roots, and one
+big round status lamp, milky and blind, as its eye. Awake, the front opens on a violet starfield
+and the reels spin. Around it, the **dashboard tiles** orbit: KPI tiles whose numbers only go up,
+circling mindlessly, nobody reading them. They block shots both ways (yours and its).
+
+**Arena: the Centre.** A round room of raised-floor tiles. In each corner a **piper**: a speaker
+on a pole playing the panpipe hold music, each with a pool of its own light.
+
+**Signature: it is blind, and it hunts by sound.** From the first second, Azathoth aims only at
+**the spot where it last heard you fire**. Walking is silent; shooting is not. So the loop is:
+shoot, move, shoot from somewhere else. The tell for "it heard you" is large on purpose (agy's
+review asked for that): the whole cabinet jerks towards the spot, the eye lamp swivels to face it,
+both reels whirl with a cassette click, and it leans that way for 0.65 s before it fires.
+
+**The pipers: cover, and a choice.** Agy's review called a "destroy the four turrets to drop the
+shield" prelude stale. So the pipers do not make Azathoth invulnerable. Instead:
+
+- Shots you fire **inside a piper's light pool are drowned by the hold music**: Azathoth does not
+  hear them and keeps aiming at your last audible spot.
+- While **any** piper plays, Azathoth is dozing: it takes **half damage**.
+- Pipers are easy to silence (low hit points; each fires slow single **music-note** shots, a new
+  shape). Every piper silenced takes one voice out of the hold music (audible progress), removes
+  one safe pool and brings Azathoth closer to full damage. Its own blind shots can hit a piper too,
+  so you can bait it into silencing them for you.
+
+When to silence them is the player's call: kill all four early and fight a full-damage god with
+no cover, or keep two and fight longer from the corners.
+
+| Phase | Hit points | Adds |
+|---|---|---|
+| **"Estimated wait: 4 minutes"** | 100-70 % | a slow ring of square **packets** (its snore; tell: the cabinet rattles 2 px, a dial-up snore); a fan of large **diamonds** at the last heard spot |
+| **"Your call is important to us"** | 70-40 % | the vents open: sweeping **equaliser** gap-walls (tall bars); two **callers on hold** (translucent colleagues with a phone receiver, slow chasers) come out of floor sockets; the tiles orbit faster |
+| **"All our agents are busy"** | 40-0 % | off its mounts: a **cable whip** slam along a line to the last heard spot that leaves a Toxic patch of static; a closing ring centred on the last heard spot |
+| Anti-stall, all phases | | 6 s without a shot: "Are you still there?" and a slow Monday Morning pulse round the room |
+
+**The Platform's move (at 40 %).** B.U.D.D.Y. 2.0 clamps teal brackets on the cabinet: "Migrating
+core to the cloud: 2 %". It wants to be the piper: keep the god asleep, as a subscription. It sends
+an **auto-piper**, a small teal drone that follows you and chimes every 5 s, telling Azathoth
+where you really are, piper pools or not. Free it, or stand so that Azathoth's blind fan hits it.
+Its pitch while it works (draft): "I can keep it asleep. 4.99 a month, per god."
+
+**The finale: turn it off and on again.** At 0 hit points the lower panel opens on a beige rocker
+switch, **POWER - DO NOT TOUCH** (string table). Hold the action button for 3 s in total (progress
+is kept if you are pushed off) while Rack 0 vents one last gap-wall and two teal drones try to
+shove you away. Then the beat that keeps it from being an anticlimax: **it goes off**. Three seconds
+of black and total silence, the first in the game. A prompt, **On?** After ten seconds the
+intercom: "Have you tried turning it on again?" Pressing it plays the ending of §2.5 (strings
+`END_Q3_0..3`).
+
+**Drops and unlocks.** The quarter's end screen with the freed count, and an unlock for the next
+runs: the **Power Button** (spec §9's signature active item, not built yet) as a start item. The
+lore earns the meta-progression.
+
+**Bark-like lines (draft).** Pipers: "Please don't hang up. The panpipes are load-bearing." / "You
+are number 4 in the queue. You were always 4." The intercom, as it wakes: "Uptime since 1978. No
+documentation."
+
+## 7. The title screen: "iets meer visueels"
+
+Today (v0.17e, `game/title_menu.gd`): the office after hours, a night skyline through a large
+window behind the logo, possessed colleagues left and right, the four heroes in front, the menu in
+the middle, and every 9 s a power cut of 0.42 s in which the logo, the tubes and the eyes go out.
+Three concepts, each within today's pixel style, layers and palette:
+
+**A. The window leaks** (mockup: `docs/images/lore-q3/title-concept-a.png`). A violet rift in the
+night sky behind the logo, pulsing slowly; the city's lit windows near it lean towards it and take
+its colour. In the power cut the rift is the only light, and for those 0.4 s a tall silhouette
+with a mask on a stick stands against it; the colleagues' eyes glow violet instead of going out.
+When the lights come back it is gone. Work: one window layer, one silhouette sprite, a palette
+swap in the cut. **S-M.**
+
+![Title concept A: the rift behind the logo, and the power cut](../images/lore-q3/title-concept-a.png)
+
+**B. The logo glitches.** In the power cut the logo's letters switch to a glyph alphabet of our
+own (pixel runes built from cable knots and power symbols, drawn as a font, so the text still comes
+from the string table, rule 9) and the power symbol opens as an eye. The tagline "AN OFFICE. AN AI.
+ONE HELPDESK." flickers for three frames to "AN OFFICE. THREE GODS. ONE HELPDESK." Work: a
+26-glyph font, the eye frames. **M.**
+
+**C. A title screen that keeps a diary.** The title changes with the save file's progress (agy's
+review warned that B on a fresh file gives the quarter 3 reveal away; this answers it):
+
+| Progress | What the title shows |
+|---|---|
+| new file | A, faint: the rift only shows in the power cut |
+| quarter 1 beaten | B switches on; teal light from a server-room door on the left (the Platform) |
+| quarter 2 beaten | a lift indicator over a door counts 01 ... 14 and then shows -1; sea-green light drips from above the window (the Greats) |
+| quarter 3 beaten | "after hours": the clock says 17:00, the colleagues have gone home (a few chairs still turning), the heroes wear their coats, and the logo no longer switches off |
+
+And one small touch for every version: when you press Start, the four heroes plug in their wired
+headsets (a click each). Work: the state from the progress file, three light layers, the
+after-hours scene. **M.**
+
+**Recommendation (question 3 in §10):** A now (it is cheap and gives Mark the visual he asked
+for), B and C together with quarter 3, so the title grows with what the player has seen.
+
+## 8. Music and sound
+
+- **R&D floor**: `alt_foundry.ogg`, the "alt level" loop of `docs/explanation/music-direction.md`
+  (industrial, distorted, horror), rendered in v0.15 and loaded, but no floor plays it yet. R&D is
+  the floor it was made for. Cost: one line in `theme.json` `music.floors`.
+- **The Hold Queue and Azathoth**: one new loop in our own synth (`tools/music/render.py`): a
+  panpipe-like lead playing a cheerful hold-music melody of our own, slightly out of tune, over a
+  beating drone, in **four stems**, one per piper. In the queue the loop gets louder per room; in
+  the boss fight every silenced piper mutes its stem; awake, the loop thins to the drone and a
+  tape hiss. The finale's three seconds of silence are part of the design: no music, no sound.
+- **Nyarlathotep**: the boss loop with a keynote touch (a bed of soft applause, a slide click on
+  the downbeat of every fourth bar).
+- **Sound effects** (each through `tools/sfx/render.py --check`, which refuses anything tonal in
+  gameplay sounds, so the music-note shot gets a breathy puff, not a note): portal hum (noise),
+  coil crackle, vent rattle and gust, mask swap (slide click plus muffled applause), carpet crawl
+  (a dragged rug), tape-reel whirl plus cassette click (Azathoth's "heard you"), the rocker switch
+  clunk.
+
+## 9. Implementation outline
+
+Sizes in agent days including review: **S** up to half a day, **M** 1-2 days, **L** 3-5 days.
+Each phase is its own PR with two independent reviews at Mark's bar (8 or more).
+
+| Phase | Task | Size |
+|---|---|---|
+| **L1 Lore text** | foreshadowing notes (§2.6), the lab journal, the four heroes' quarter 3 lines, bestiary entries for 4 colleagues and 3 bosses, 15 barks per new type, title cards, `END_Q2_` last line, `END_Q3_0..3`; through the writers and the jury; NL and EN | M |
+| **L2 Title A** | the rift layer, the silhouette in the power cut, violet eyes; the headset click on Start | S-M |
+| **L3 R&D floor** | band, Q3 banner, lift transition | S |
+| | room base `room/lab/` and props (benches, racks, containment ring, portal glow, coil, vents) in style A | L |
+| | raised-floor vents (a new hazard in the Core, timer from the layout stream, fuzz case) | M |
+| | test rig (a breakable prop on the computers' blast and chain rules) | S |
+| | four colleagues: sheets in the v0.17 pipeline (seven states, stages), attacks as data, two new shot shapes (flask, envelope) | L |
+| | the Synergy's tether (a damaging line between two enemies, snaps on distance) and the Prototype's split when freed (summon on freed, inside the recursion limit of rule 7) | M |
+| | lab journal room, Head of R&D as host, Demo Day event | S |
+| | B.U.D.D.Y. 2.0: sheet, two phases, a boss bar for a rank-1 boss | M |
+| | Nyarlathotep: sheet with five masks and the crawl bulge, the crawl as a move kind (untargetable while under the carpet), one sprite per phase (today `phase_sprite` knows one change), the audience heads, the drop item | L |
+| **L4 Hold Queue and Azathoth** | band, the void look with floor fragments, the "number N" sign, cross-party rivals, the change board group | M |
+| | the hold-music loop in four stems | M |
+| | Azathoth: the big sheet, the dashboard tiles, the pipers (pools, half damage while any plays), aim at the last heard spot (a new aim mode), the auto-piper | L |
+| | the finale (the switch, the hold, black and silence, the prompt, the ending scene, after-credits line) | M |
+| | the Power Button as an unlock (the active item itself is an open M2 item) | M |
+| | title concepts B and C | M |
+| **Tests (every phase)** | floor goldens for 15-16, the seed regression, the deep-floor fuzzer through floor 16, the bot through the finale (it must find and hold the switch) | M |
+
+Rough total: L1 about 2 days, L2 1-2, L3 8-10, L4 8-10 agent days. L1 and L2 can start at once;
+L3 needs Mark's answer on question 1.
+
+**Not now** (out of scope, kept for later): the paired rift frames that teleport every projectile
+(agy's idea, cut after its own review: many edge cases, unfair angles at 480x270); a lift shortcut
+that starts a run in quarter 3; the secret floor /dev/null from spec §9; R'lyehian-style lines for
+Azathoth's court.
+
+## 10. Mark decides (each with the default if there is no answer)
+
+1. **Where does quarter 3 go?** After the Congregation as floors 15-16 keeps floors 1-14 and every
+   seed as they are and gives the arc a proper finale; the price is that only players who get past
+   floor 14 see it. The alternative is R&D as an extra floor inside the tower, which renumbers the
+   floors and changes the seeds. **Default: after the Congregation, floors 15-16.**
+2. **The ending: "turn it off and on again".** Azathoth's power switch, three seconds of silence,
+   the intercom asking the game's title, and then Friday 17:00 and log off, with ticket #1 on
+   Monday after the credits. It ties the title, the hero's one wish and the next run together.
+   **Default: yes, this ending.**
+3. **The title screen.** A (the rift behind the logo, the mockup) now; B (the glitching logo) and C
+   (the title that changes with progress) together with quarter 3. **Default: A now, B and C with
+   quarter 3.**
+
+## 11. Where the ideas came from (sparring with agy)
+
+Three rounds with agy (Gemini, `agy -p`, 26 Dec 2026): round 1 open ideas, round 2 details on my
+curated direction, round 3 a harsh review of the result. I curated: kept what fits the office
+satire and the existing game, cut the rest.
+
+| Idea | From |
+|---|---|
+| The three parties as vendor, old board and external party; lanyard colours; the corruption stages read as layers | Claude (agy round 1 gave the vendor-war framing as one of three) |
+| The AI's confident 14-step plan with a 2009 forum source; the CTO's ask; the change board of one | Claude, from existing lines (C.T.H.U.L.H.U.'s "Sources: ... a forum from 2009", "I am the CAB") |
+| Clocks stuck at 16:58 while the quarters go on | Claude, after agy's round 3 note that the timeline did not hold |
+| Rack 0 at the centre; "someone else's computer" | Claude; agy round 1 offered a hold-music switchboard and a master spreadsheet as Azathoth |
+| Panpipe hold music keeps Azathoth asleep | Claude, from the existing Customer Service note; agy round 1 had hold music too |
+| Pipers as sound cover and a damage choice instead of a shield | agy round 3 (review), worked out by Claude |
+| Blind: it aims at where you last fired | Claude; the big full-cabinet tell is agy round 3 |
+| The auto-piper drone, "4.99 a month, per god", the hold-to-reboot under pressure | agy rounds 2 and 3 |
+| Three seconds of silence, "Have you tried turning it on again?", Friday 17:00, ticket #1 on Monday | Claude |
+| Nyarlathotep as a keynote showman with a mask on a stick | Mark's brief and the 1920 prose poem; the four mask attack sets are agy round 2, adapted |
+| The crawl under the carpet; the audience heads as the tell | Claude; making the crawl the whole fight's through-line is agy round 3 |
+| Self-Managing Teams: he only facilitates | Claude |
+| B.U.D.D.Y. 2.0 as a mid-boss in two modes | agy round 2; "AI hold music" as R&D's secret product is Claude |
+| Raised-floor vents, the floor-cable and charging-pad ideas | agy round 2 (vents kept, the rest cut) |
+| The tethered Synergy | agy round 3 (instead of a second splitter) |
+| The Ethics Board instead of an academic "Reviewer 2"; the Head of R&D unrepentant, not tragic | agy round 3 |
+| The Hold Queue with "number N", cross-party infighting | Claude |
+| Title A: the blackout swap with a silhouette | agy round 2, worked out by Claude with the mockup |
+| Title C: the title that changes with progress; the lift indicator | agy rounds 2 and 3 |
+| Fewer hazards on the R&D floor, the rift frames cut | agy round 3 |
+
+**Agy's round 3 scores of the first draft**, out of 10: lore coherence 5.5, Nyarlathotep 6.5,
+Azathoth 8.0, R&D floor 5.5, title concepts 5.0. Its five main points and what this plan did with
+them:
+
+| Agy's point | What changed |
+|---|---|
+| Lanyards are 1-3 px and do not read in a fight | lanyards stay as flavour; each party also has a silhouette and light cue (earpiece glow, barnacles and damp, starfield faces); Azathoth's tell is the whole cabinet, 0.65 s |
+| The timeline and the factions contradicted each other (one Thursday against three quarters; a 1978 machine as "External party") | the clocks stuck at 16:58 while reporting goes on; Rack 0 was always in the basement, the portal only let its messenger in; the AI's godhood is self-appointed |
+| Boss phases were stock patterns; two splitters on one floor | the crawl runs through the whole Nyarlathotep fight, Self-Managing Teams and Radical Candour got their own twist; no shield prelude for Azathoth; the Synergy is a tether |
+| Too much scope on a floor few players reach | R&D down to two hazards and four colleagues; the rift frames cut; question 1 asks Mark about the placement |
+| Tone: an academic meme, a tragic Head of R&D, title spoilers | the Ethics Board; the unrepentant Head of R&D; the title reveals in steps with progress (C) |
+
+The plan is not re-scored yet; the real bar (two reviewers, 8 or more) applies to the built
+phases, as for v0.17.
