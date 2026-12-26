@@ -66,7 +66,10 @@ func test_wearable_items_show_on_the_character() -> void:
 		# v0.15f: the mutations' strips are wider (their frame grew round the figure, theme.json
 		# wear_behind); every strip still splits into the player's frames.
 		var grown: bool = (pack.meta.get("wear_behind", []) as Array).has(str(w))
-		check(t != null and (t.get_width() == sp.get_width() or (grown and t.get_width() % 4 == 0 and t.get_width() > sp.get_width())) \
+		# (anim pass round 5: a worn strip has the player's walk frames and two idle frames, main.gd WEAR_FRAMES)
+		var wf := preload("res://game/main.gd").WEAR_FRAMES
+		var pf := int(pack.meta["player"].get("frames", 1))
+		check(t != null and (t.get_width() == sp.get_width() / pf * wf or (grown and t.get_width() % wf == 0 and t.get_width() / wf > sp.get_width() / pf)) \
 			and t.get_height() >= sp.get_height(), "%s: the %s strip fits the player's frame" % [it.id, w])
 	# The hat really sits on the head, in every frame: opaque pixels above the player's top row.
 	var hat_tex := pack.texture(str(wear.get("hat", "")))
@@ -74,10 +77,11 @@ func test_wearable_items_show_on_the_character() -> void:
 	if hat_tex != null:
 		var hat := hat_tex.get_image()
 		var top := hat.get_height() - sp.get_height()
-		var fw := hat.get_width() / 4
+		var fw := hat.get_width() / preload("res://game/main.gd").WEAR_FRAMES
 		var spi := sp.get_image()
-		var pw := spi.get_width() / 4
-		for k in 4:
+		var pfr := int(pack.meta["player"].get("frames", 1))
+		var pw := spi.get_width() / pfr
+		for k in pfr:
 			# v0.15q: the player's own top row in this frame (the chibi's head starts lower in its
 			# frame than the old figure's, so the hat strip no longer needs extra rows on top).
 			var head := spi.get_height()
@@ -143,9 +147,11 @@ func test_frames_have_empty_edges_for_the_rim() -> void:
 		if t == null:
 			continue
 		var img := t.get_image()
-		var fw := img.get_width() / 4
+		# (anim pass round 5: the players' walk strips are six frames)
+		var nf := int(pack.meta["player"].get("frames", 4)) if f.begins_with("speler") and not f.contains("-idle") else 4
+		var fw := img.get_width() / nf
 		var touching := 0
-		for k in 4:
+		for k in nf:
 			for y in img.get_height():
 				if img.get_pixel(k * fw, y).a > 0.99 or img.get_pixel(k * fw + fw - 1, y).a > 0.99:
 					touching += 1
@@ -162,4 +168,6 @@ func test_rim_material_follows_the_floor() -> void:
 		mat.set_shader_parameter("rim_alpha", float((sil.get("alpha", {}) as Dictionary).get(look, sil.get("default", 0.3))))
 		var a := float(mat.get_shader_parameter("rim_alpha"))
 		check(a > 0.0, "the rim is on for look '%s' (%s)" % [look, a])
-	check(float(mat.get_shader_parameter("rim_alpha")) >= 0.5, "the deep floor gets the strong rim")
+	# v0.17 round 5: on style A's own outlines the rim is a faint lift; the deep floor still gets
+	# about twice the default.
+	check(float(mat.get_shader_parameter("rim_alpha")) >= 2.0 * float(sil.get("default", 0.3)) - 0.001, "the deep floor gets the stronger rim")

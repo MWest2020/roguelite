@@ -47,6 +47,12 @@ static var ai_squad := true
 static var ai_weave := true
 ## Off by default: measured, it made the transformed player safer (docs/reference/tuning.md v0.14).
 static var ai_fall_back := false
+## v0.17 each colleague its own way of moving (enemies.json `move`, CoreSim._pattern_move).
+static var move_patterns := true
+## v0.17 at most this many colleagues' tells start within TELL_WINDOW s in a room (bosses aside).
+static var tell_cap := 2
+## v0.17 how far a landed shot pushes a colleague (units; CoreSim._shot_knock). 0 = none.
+static var shot_knock := 5.0
 
 
 static func reset() -> void:
@@ -74,6 +80,9 @@ static func reset() -> void:
 	ai_squad = true
 	ai_weave = true
 	ai_fall_back = false
+	move_patterns = true
+	tell_cap = 2
+	shot_knock = 5.0
 
 
 ## The factor of floor `index` (0-based, as CoreSim.floor_index) in `table`, 1.0 when not listed.

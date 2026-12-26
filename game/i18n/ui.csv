@@ -19,8 +19,8 @@ UI_VERSION,v%s,v%s
 UI_FLOOR,Floor %d,Verdieping %d
 UI_ROOM_OF,Room %d/%d,Kamer %d/%d
 UI_PICK_ONE,Pick one weapon: the others vanish,Kies één wapen: de rest verdwijnt
-UI_PICKUP_HEAL,Uptime restored,Uptime hersteld
-UI_PICKUP_SHIELD,Firewall up,Firewall erbij
+UI_PICKUP_HEAL,A heart back,Hartje erbij
+UI_PICKUP_SHIELD,Backup power: a spare heart,Noodstroom: een reservehartje
 UI_NEW_WEAPON,Weapon: %s,Wapen: %s
 UI_LEGENDARY,Legendary: %s,Legendarisch: %s
 UI_NEW_PASSIVE,In the box: %s,In de doos: %s
@@ -47,7 +47,7 @@ UI_TOUCH_AIM,AIM + SHOOT,RICHTEN + SCHIETEN
 UI_TOUCH_ACTION,USE,ACTIE
 UI_TOUCH_CARD,CARD,KAART
 UI_TOUCH_ROTATE,TURN YOUR PHONE SIDEWAYS,DRAAI JE TELEFOON EEN KWARTSLAG
-UI_HINT_TOUCH,"left thumb: move   right thumb: aim and shoot   USE: read, open, buy, talk   CARD: the active item   tap UPTIME: menu   tap the $$$: options","linkerduim: lopen   rechterduim: richten en schieten   ACTIE: lezen, openen, kopen, praten   KAART: het actieve item   tik op UPTIME: menu   tik op de $$$: opties"
+UI_HINT_TOUCH,"left thumb: move   right thumb: aim and shoot   USE: read, open, buy, talk   CARD: the active item   tap the hearts: menu   tap the $$$: options","linkerduim: lopen   rechterduim: richten en schieten   ACTIE: lezen, openen, kopen, praten   KAART: het actieve item   tik op de hartjes: menu   tik op de $$$: opties"
 UI_START_TOUCH,Tap to start,Tik om te beginnen
 UI_OPTIONS_KEYS_TOUCH,TAP A LINE: CHOOSE   TAP OUTSIDE OR THE $$$: BACK,TIK OP EEN REGEL: KIEZEN   TIK ERNAAST OF OP DE $$$: TERUG
 UI_LANGUAGE,LANGUAGE / TAAL,TAAL / LANGUAGE
@@ -71,7 +71,7 @@ UI_INTRO_TOUCH_0,LEFT THUMB: walk,LINKERDUIM: lopen
 UI_INTRO_TOUCH_1,RIGHT THUMB: aim and shoot,RECHTERDUIM: richten en schieten
 UI_INTRO_TOUCH_2,"USE: read, open, buy, talk","ACTIE: lezen, openen, kopen, praten"
 UI_INTRO_TOUCH_3,"CARD: active item, SENIOR: with the Pin, bar full","KAART: actief item, SENIOR: met het speldje, balk vol"
-UI_INTRO_TOUCH_4,"TAP UPTIME: character sheet, bestiary","TIK OP UPTIME: karakterblad, bestiarium"
+UI_INTRO_TOUCH_4,"TAP THE HEARTS: character sheet, bestiary","TIK OP DE HARTJES: karakterblad, bestiarium"
 UI_INTRO_TOUCH_5,"TAP THE $$$: options (language, controls)","TIK OP DE $$$: opties (taal, besturing)"
 UI_LEVEL,Lv %d,Nv %d
 UI_LEVEL_UP,PROMOTION! Level %d,PROMOTIE! Niveau %d

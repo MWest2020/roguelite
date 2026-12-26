@@ -39,6 +39,12 @@ const HIT_MODULE_CAP := 100
 const PLAYER_RADIUS := 4.0
 const PLAYER_BODY := 6.0
 const PLAYER_CONTACT := 10.0
+## v0.17 round 8: after a contact hit the colleague is shoved this far off you and pauses (s).
+const CONTACT_SHOVE := 16.0
+## v0.17 round 9: a walking colleague comes no closer to you than its radius plus this (under
+## PLAYER_CONTACT, so a touch still hurts).
+const KEEP_OUT := 9.0
+const CONTACT_BACKOFF := 0.18
 const IFRAMES := 1.0
 ## Seconds between the last enemy of a wave and the next wave (0.75 before the tempo pass).
 const NEXT_WAVE_DELAY := 0.35
@@ -173,9 +179,16 @@ var bosses_seen: Array[int] = []
 var held: Array[ItemDef] = []
 ## Pickups and interactables in the current room (Pickup), kept per room when the player leaves.
 var pickups: Array = []
-## Firewall: each point takes one hit instead of uptime (v0.2 drops).
-var player_shield := 0
-const MAX_SHIELD := 6
+## v0.17 Noodstroom / Backup Power (docs/plans/v0.17.md §5.2, Mark 23 Dec 2026: "Firewall left
+## out, but ... do something with temporary hearts"): backup hearts in half-hearts after the red
+## ones. They take damage first (a hit, Toxic's half-heart), are never healed back and stay from
+## floor to floor. A pickup, the shop and the items' `shield` stat give whole ones (2 halves).
+var player_backup := 0.0
+const MAX_BACKUP := 6.0
+## Half-hearts of backup per pickup, shop buy or point of the items' `shield` stat.
+const BACKUP_PER := 2.0
+## The items' `shield` stat already turned into backup hearts (only a rise gives more).
+var _shield_granted := 0.0
 ## v0.10 (Mark, 14 Dec 2026: "Hitboxes of pick up items need to be larger"): 28 (16 before), plus
 ## the player's body; still under half the 96 units between two pedestals of one offer.
 const PICKUP_REACH := 28.0
@@ -391,6 +404,8 @@ var ev_moves: Array = []
 ## v0.14: [type, position, tell kind, enemy id, attack index (-1 for a phase change)], so the
 ## game can put a line in the attacker's mouth (BARK_<ID>_ATTACK_n, BARK_<ID>_<ATTACK>_n).
 var ev_tells: Array = []
+## v0.17 round 6: [type, position, tell kind] of every windup that released this tick.
+var ev_strikes: Array = []
 ## v0.12 the tentacle arm's lash this tick: [from, to, what ("enemy", "pickup", "miss"), enemy id].
 var ev_lash: Array = []
 ## v0.14 smarter colleagues (CoreSim AI section below): [pos, sidestep dir] per dodge this tick.
@@ -620,6 +635,9 @@ func _init(config: Dictionary) -> void:
 	if active_item == null and not starts.is_empty():
 		give_item(starts[rng.loot.randi_range(0, starts.size() - 1)])
 	player_hp = stats.get_stat("health")
+	player_backup = 0.0
+	_shield_granted = 0.0
+	_grant_shield_stat()
 	floor_mode = config.get("floor", false)
 	if floor_mode:
 		floor_cfg = config.get("floor_cfg", {})
@@ -740,6 +758,61 @@ func set_items(items: Array[ItemDef]) -> void:
 	if old_max > 0.0 and new_max > old_max:
 		player_hp += new_max - old_max
 	player_hp = minf(player_hp, new_max)
+	_grant_shield_stat()
+
+
+## v0.17 the items' `shield` stat (the umbrella): each point that comes in is a backup heart.
+func _grant_shield_stat() -> void:
+	var have := floorf(stats.get_stat("shield"))
+	if have > _shield_granted:
+		add_backup((have - _shield_granted) * BACKUP_PER)
+		_shield_granted = have
+
+
+## v0.17 backup hearts in, up to MAX_BACKUP half-hearts. False when there was no room.
+func add_backup(halves: float) -> bool:
+	if player_backup >= MAX_BACKUP:
+		return false
+	player_backup = minf(player_backup + halves, MAX_BACKUP)
+	return true
+
+
+## v0.17 Overwerkt / Overworked (docs/plans/v0.17.md §5.3; Mark's defaults VAST and ALLE-SLECHTE):
+## every bad status on the player (statuses.json `player.locksHeart`) holds the rightmost red heart
+## container that is not held yet, for as long as it lasts: no heal reaches it, and it keeps the
+## fill it had (a lock never costs health by itself). The number of held containers.
+func locked_hearts() -> int:
+	var n := 0
+	for k in p_status.size():
+		if p_status[k] > 0.0 and statuses.player_value(k, "locksHeart", 0.0) > 0.0:
+			n += 1
+	return mini(n, int(ceilf(stats.get_stat("health") / 2.0)))
+
+
+## v0.17 the highest a heal may bring the red hearts to: the free containers (never below what
+## the player has: a held heart keeps its fill).
+func heal_cap() -> float:
+	var top := stats.get_stat("health") - 2.0 * locked_hearts()
+	return maxf(top, minf(player_hp, stats.get_stat("health")))
+
+
+## v0.17 every heal of the player goes through here: coffee (`clears`) first clears Monday, so the
+## heart that status held is free and heals too; then up to heal_cap(). The half-hearts gained.
+## v0.17 true when a heal would do something: a free heart to fill, or Monday to clear (that frees
+## a held heart that has room).
+func can_heal() -> bool:
+	if player_hp >= stats.get_stat("health"):
+		return false
+	var mk := statuses.index_of("monday")
+	return player_hp < heal_cap() or (mk >= 0 and p_status[mk] > 0.0)
+
+
+func heal_player(amount: float, clears := true) -> float:
+	if clears:
+		_coffee()
+	var before := player_hp
+	player_hp = maxf(player_hp, minf(player_hp + amount, heal_cap()))
+	return player_hp - before
 
 
 ## v0.13 one block (swing, beam, hunt) over the carried items: per number the largest, or the
@@ -1291,7 +1364,7 @@ func _check_level() -> void:
 		perks.append(ItemDef.from_dict({"id": "perk_" + str(pick.get("id", "")), "stats": pick.get("stats", {})}))
 		ev_level_up.append(str(pick.get("id", "")))
 	set_items(_with_perks(held))
-	player_hp = minf(player_hp + float(level_cfg.get("heal", 2.0)) * gained, stats.get_stat("health"))
+	heal_player(float(level_cfg.get("heal", 2.0)) * gained, false)
 
 
 ## Adds an enemy of type `t` scaled to the floor (hp_mult, speed_mult) and `extra` hit points.
@@ -1476,7 +1549,7 @@ func _use_card(card: bool) -> void:
 	var a := active_item.active
 	var effect := str(a.get("effect", "freeze_enemies"))
 	# A heal at full health keeps its charge.
-	if effect == "heal" and player_hp >= stats.get_stat("health"):
+	if effect == "heal" and not can_heal():
 		return
 	active_charges -= 1
 	ev_card = true
@@ -1510,8 +1583,7 @@ func _use_card(card: bool) -> void:
 				flat_damage(e, enemies.max_hp[e] * float(a.get("boss_share" if big else "share", 0.25 if big else 1.0)))
 			eshots.clear()
 		"heal":
-			player_hp = minf(player_hp + float(a.get("heal", 2.0)), stats.get_stat("health"))
-			_coffee()
+			heal_player(float(a.get("heal", 2.0)))
 		"charm":
 			if statuses.charm_index >= 0:
 				for e in enemies.count:
@@ -1596,14 +1668,12 @@ func _update_pickups(use: bool) -> void:
 			continue
 		match p.kind:
 			"heal":
-				if player_hp >= max_hp:
+				if not can_heal():
 					continue
-				player_hp = minf(player_hp + 2.0, max_hp)
-				_coffee()
+				heal_player(2.0)
 			"shield":
-				if player_shield >= MAX_SHIELD:
+				if not add_backup(BACKUP_PER):
 					continue
-				player_shield += 1
 			"pedestal":
 				# v0.15b a legendary pedestal is outside the one-item-per-room rule: it neither
 				# counts as the room's item nor is shut by it (agy's review of #89).
@@ -1856,7 +1926,7 @@ func _interact(p: Pickup) -> void:
 	var r := floor.room(room_id)
 	match p.kind:
 		"shop":
-			if (p.note == "heal" and player_hp >= stats.get_stat("health")) or (p.note == "shield" and player_shield >= MAX_SHIELD):
+			if (p.note == "heal" and not can_heal()) or (p.note == "shield" and player_backup >= MAX_BACKUP):
 				ev_shop.append(["full", p.item, p.text, p.note])
 				return
 			if budget < p.text:
@@ -1868,10 +1938,9 @@ func _interact(p: Pickup) -> void:
 			earn(-p.text, p.pos, "shop")
 			match p.note:
 				"heal":
-					player_hp = minf(player_hp + 2.0, stats.get_stat("health"))
-					_coffee()
+					heal_player(2.0)
 				"shield":
-					player_shield = mini(player_shield + 1, MAX_SHIELD)
+					add_backup(BACKUP_PER)
 				_:
 					if p.item != null:
 						give_item(p.item)
@@ -2069,13 +2138,22 @@ func _update_chain() -> void:
 			_hit_obstacle(q[1], SCREEN_HP)
 
 
+## v0.17 debug: type indices every wave is made of instead (main.gd --types=); empty: the floor's.
+var force_types: Array[int] = []
+
+
 func _spawn_wave(w: int) -> void:
 	if w >= room.waves.size():
 		return
 	var centre := Vector2(RoomLayout.SCREEN.size) / 2.0 + Vector2(0, RoomLayout.HUD_BAND / 2.0)
 	var elite := floor.room(room_id).elite_hp if floor_mode and floor != null else 1.0
+	var k_forced := 0
 	for entry in room.waves[w]:
 		var t: int = entry[0]
+		# v0.17 debug (clips, screenshots: --types=): the waves are drawn from these types only.
+		if not force_types.is_empty():
+			t = force_types[k_forced % force_types.size()]
+			k_forced += 1
 		var at := Vector2(entry[1])
 		# Never on top of a player who came in through a door: such a spawn moves to the
 		# mirrored spot across the room.
@@ -2104,6 +2182,7 @@ func _spawn_wave(w: int) -> void:
 ## read a terminal, open a chest; it acts on the press).
 func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false, power: bool = false) -> void:
 	tick += 1
+	enemies.now_tick = tick
 	ev_senior = 0
 	ev_exit_held = false
 	ev_defeated.clear()
@@ -2126,6 +2205,7 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false, po
 	ev_beam = false
 	ev_shield_blocks.clear()
 	ev_hits.clear()
+	ev_strikes.clear()
 	ev_duck = false
 	ev_money.clear()
 	ev_shop.clear()
@@ -2393,6 +2473,21 @@ func _knock(e: int, dir: Vector2, dist: float, depth: int) -> void:
 		if enemies.alive[o] != 0:
 			var away := (p - from).normalized() if p.distance_squared_to(from) > 0.01 else dir
 			_knock(o, (away + dir).normalized(), d * 0.6, depth + 1)
+
+
+## v0.17 a shot that lands pushes the colleague a little along its flight (Tuning.shot_knock units
+## for a shot of the player's own damage, scaled 0.6-1.8 by the shot's damage; a champion a third,
+## a boss and a colleague in its dash not at all, so a charge stays a charge). No stun. The grid is
+## not rebuilt for it (a few units, far under a cell; a rebuild per landed shot cost the fuzzer's
+## frame time): the next tick builds it anew.
+func _shot_knock(e: int, vel: Vector2, dmg: float) -> void:
+	if Tuning.shot_knock <= 0.0 or vel.length_squared() < 0.0001 or enemies.alive[e] == 0:
+		return
+	if enemy_defs[enemies.type[e]].get("boss", false) or enemies.mv_state[e] == EnemyPool.MV_DASH:
+		return
+	var f := clampf(dmg / maxf(_damage, 0.01), 0.6, 1.8)
+	var d := Tuning.shot_knock * f * (0.34 if enemies.rank[e] > 0 else 1.0)
+	enemies.pos[e] = room.resolve_circle(enemies.pos[e] + vel.normalized() * d, enemies.radius[e], false)
 
 
 ## The fire alarm: the sprinklers wet every enemy in the room (wet + shock, anyone?), they panic
@@ -3353,15 +3448,19 @@ func _update_player_status() -> void:
 				break
 
 
-## Half a heart from a status (Toxic), the firewall first; no invulnerability frames.
+## Half a heart from a status (Toxic), backup hearts first; no invulnerability frames.
 func _status_hurt() -> void:
 	if god_mode or player_dead:
 		return
-	if player_shield > 0:
-		player_shield -= 1
-		return
-	player_hp -= 1.0
+	player_hp -= _absorb(1.0)
 	_lethal()
+
+
+## v0.17 the backup hearts take what they can of a hit (half-hearts); what is left for the red ones.
+func _absorb(amount: float) -> float:
+	var take := minf(player_backup, amount)
+	player_backup -= take
+	return amount - take
 
 
 ## v0.16 coffee (a heal, the Coffee Pot) clears Monday on the player.
@@ -3547,10 +3646,7 @@ func _hurt_player(amount: float, source := -1) -> bool:
 		_duck_floor = floor_index
 		ev_duck = true
 		return false
-	if player_shield > 0:
-		player_shield -= 1
-		return true
-	player_hp -= scaled
+	player_hp -= _absorb(scaled)
 	_lethal()
 	return true
 
@@ -3646,6 +3742,9 @@ func _update_enemies() -> void:
 		var p: Vector2 = enemies.pos[e]
 		var to_player := player_pos - p
 		var dist := to_player.length()
+		# Round 9: a move, a stun or a knock-out ends the walk: it starts again from standing.
+		if (enemies.mv_state[e] != EnemyPool.MV_NONE or enemies.stun[e] > 0.0) and e < _hd_id.size():
+			_hd_id[e] = -1
 		if enemies.held[e] > 0.0:
 			enemies.held[e] -= DT
 		# v0.12 a boss with a pattern changes phase under its phases' `below` (a shake and its sound
@@ -3682,6 +3781,7 @@ func _update_enemies() -> void:
 			pass
 		else:
 			var dir := Vector2.ZERO
+			var own_gait := false
 			if not charmed and not afraid and quiet == 0 and speed_mult >= DODGE_MIN_SPEED and enemies.speed[e] > 0.0 and _ai_try_dodge(e, ai):
 				pass
 			elif lured:
@@ -3702,6 +3802,10 @@ func _update_enemies() -> void:
 				dir = -to_player / maxf(dist, 0.001)
 			elif _falls_back(e, def, ai, dist):
 				dir = _fall_back_dir(e, p, to_player, dist)
+			elif enemies.move_pat[e] != EnemyPool.MP_NONE and Tuning.move_patterns:
+				# v0.17 the type's own way of moving (enemies.json `move`).
+				dir = _pattern_move(e, def, p, to_player, dist)
+				own_gait = enemies.move_pat[e] in [EnemyPool.MP_DART, EnemyPool.MP_ANCHOR, EnemyPool.MP_PATROL, EnemyPool.MP_KEEP, EnemyPool.MP_STALK]
 			elif enemies.behaviour[e] == EnemyPool.B_FLANK:
 				dir = _flank_dir(e, p, to_player, dist)
 			elif enemies.behaviour[e] == EnemyPool.B_RANGED and _ai_covers(e, ai):
@@ -3722,10 +3826,60 @@ func _update_enemies() -> void:
 			else:
 				# Towards the player around the furniture (straight when the way is clear).
 				dir = room.steer(p, player_pos, enemies.radius[e])
-			if dir != Vector2.ZERO and not charmed and not afraid and quiet == 0 and enemies.behaviour[e] != EnemyPool.B_RANGED and Tuning.ai_weave and ai.get("weave", false):
+			if dir != Vector2.ZERO and not own_gait and not charmed and not afraid and quiet == 0 and enemies.behaviour[e] != EnemyPool.B_RANGED and Tuning.ai_weave and ai.get("weave", false):
 				dir = _approach_weave(e, p, dir, dist)
+			# v0.17 round 8 (Mark: "het bewegen ... slaat nergens op"): a colleague with its own way
+			# of moving turns and starts with some weight: its heading eases toward the wanted one
+			# (TURN_RATE per second; a stop or a reversal takes a beat), no snapping, no sliding.
+			# Round 9 (agy): the direction turns at TURN_RATE rad/s, the speed ramps up at ACCEL and
+			# brakes at BRAKE, separately: a plant or a landing stops crisply, a burst launches fast,
+			# a turn takes a beat.
+			if enemies.move_pat[e] != EnemyPool.MP_NONE and Tuning.move_patterns:
+				var eid: int = enemies.id[e]
+				var want_spd := dir.length()
+				# Round 10: by slot in packed arrays (a dictionary of arrays per tick cost the deep
+				# fuzzer its frame time); a slot taken by another colleague starts from standing.
+				if _hd_id.size() <= e:
+					_hd_id.resize(e + 1); _hd_unit.resize(e + 1); _hd_spd.resize(e + 1)
+					_hd_id[e] = -1
+				if _hd_id[e] != eid:
+					_hd_id[e] = eid
+					_hd_unit[e] = dir / want_spd if want_spd > 0.001 else Vector2.ZERO
+					_hd_spd[e] = 0.0
+				var unit: Vector2 = _hd_unit[e]
+				var spd: float = _hd_spd[e]
+				if want_spd < 0.001:
+					spd = move_toward(spd, 0.0, BRAKE * DT)
+				else:
+					var want_dir := dir / want_spd
+					if unit == Vector2.ZERO:
+						unit = want_dir
+					else:
+						var ang := unit.angle_to(want_dir)
+						unit = unit.rotated(clampf(ang, -TURN_RATE * DT, TURN_RATE * DT))
+					spd = move_toward(spd, want_spd, (ACCEL if want_spd > spd else BRAKE) * DT)
+				_hd_unit[e] = unit
+				_hd_spd[e] = spd
+				dir = unit * spd
 			var v := dir * enemies.speed[e] * speed_mult * (ALARM_PANIC if alarm_left > 0.0 else 1.0) * float(room_event.get("speed", 1.0)) * DT
 			enemies.pos[e] = room.resolve_circle(p + v, enemies.radius[e], false)
+			# v0.17 round 9 (both reviewers: colleagues stood inside you): a walking colleague stops
+			# at arm's length (KEEP_OUT, inside the contact reach, so it still hurts); a dash runs on.
+			# (Round 10: a walking boss keeps arm's length too; measured, without it floor 8 lost 8 points.)
+			if Tuning.move_patterns and enemies.speed[e] > 0.0:
+				var off_p: Vector2 = enemies.pos[e] - player_pos
+				var keep_d: float = enemies.radius[e] + KEEP_OUT
+				if off_p.length_squared() < keep_d * keep_d and off_p.length_squared() > 0.0001:
+					enemies.pos[e] = room.resolve_circle(player_pos + off_p.normalized() * keep_d, enemies.radius[e], false)
+			# v0.17 a pattern that runs into a wall or a desk walks straight at the player for a
+			# moment (docs/plans/v0.17.md §3), and a burst or a charge ends there.
+			if own_gait and v.length_squared() > 0.0001 and enemies.pos[e].distance_to(p) < v.length() * MOVE_BLOCKED:
+				_mp_blocked[enemies.id[e]] = tick + MP_FALLBACK_TICKS
+				if enemies.move_pat[e] in [EnemyPool.MP_DART, EnemyPool.MP_PATROL, EnemyPool.MP_ANCHOR]:
+					enemies.mp_s[e] = 0
+					enemies.mp_v[e] = enemies.pos[e]
+				elif enemies.move_pat[e] in [EnemyPool.MP_KEEP, EnemyPool.MP_STALK]:
+					enemies.mp_s[e] ^= 1
 		if charmed or afraid or quiet != 0:
 			continue
 		var attacks = def.get("attacks", [])
@@ -3759,6 +3913,11 @@ func _update_enemies() -> void:
 					if kind == "shot" and _ai_covers(e, ai) and not _fire_line(p):
 						enemies.shot_cd[slot] = 0.0
 						continue
+					# v0.17 no pile-up of tells: a colleague's tell that would be the third within
+					# TELL_WINDOW waits (at most TELL_WINDOW), so a room never acts out six at once.
+					if is_move and _tell_held(e, def):
+						enemies.shot_cd[slot] = 0.0
+						continue
 					enemies.shot_cd[slot] += float(shot.get("interval", 2.0)) / fire_rate_mult
 					if is_move:
 						_start_move(e, a, shot, _lead_aim(e, ai, shot, float(shot.get("windup", 0.7))))
@@ -3775,7 +3934,15 @@ func _update_enemies() -> void:
 				var mv_at: Array = def.get("attacks", [])
 				if int(enemies.mv_attack[e]) < mv_at.size():
 					touch = float(mv_at[enemies.mv_attack[e]].get("damage", touch))
+			var before := hits_taken
 			_hurt_player(touch * damage_mult, enemies.type[e])
+			# v0.17 round 8: a colleague that bumped into you for a hit steps back off you (no
+			# standing inside you): a short shove and a beat before it comes again (not a boss,
+			# not a dash, which runs on).
+			if hits_taken > before and touch > 0.0 and not def.get("boss", false) and enemies.rank[e] < 2 and enemies.mv_state[e] == EnemyPool.MV_NONE:
+				var away := (p - player_pos).normalized() if p.distance_squared_to(player_pos) > 0.01 else Vector2.RIGHT
+				enemies.pos[e] = room.resolve_circle(enemies.pos[e] + away * CONTACT_SHOVE, enemies.radius[e], false)
+				enemies.stun[e] = maxf(enemies.stun[e], CONTACT_BACKOFF)
 	_separate_enemies()
 	_process_kills()
 
@@ -3964,7 +4131,44 @@ func _pattern_tick(e: int, def: Dictionary, attacks: Array, to_player: Vector2, 
 	_start_move(e, a, attacks[a], _lead_aim(e, def.get("ai", {}), attacks[a], float(attacks[a].get("windup", pat.get("windup", 0.6)))), float(pat.get("windup", 0.6)))
 
 
+## v0.17 (docs/plans/v0.17.md §4.2) the readable minimum windup per tell kind, seconds.
+const MIN_WINDUP := {"shot": 0.45, "dash": 0.5, "slam": 0.6, "ring": 0.7, "summon": 0.7, "rally": 0.35, "bounce": 0.5}
+## The next dash of a chain comes quicker (it is already told), but not quicker than this.
+const MIN_CHAIN_WINDUP := 0.3
+
+
+static func min_windup(at: Dictionary) -> float:
+	return float(MIN_WINDUP.get(tell_kind(at), 0.35))
+
+
+## v0.17 (docs/plans/v0.17.md §4.3): the ticks at which tells started (a boss's count too, so
+## the colleagues wait for it; a boss itself never waits),
+## and per colleague id the tick its held tell began waiting.
+const TELL_WINDOW := 0.3
+var _tell_starts: Array[int] = []
+var _tell_wait := {}
+
+
+func _tell_held(e: int, def: Dictionary) -> bool:
+	if Tuning.tell_cap <= 0 or def.get("boss", false):
+		return false
+	var window := int(TELL_WINDOW * TICKS_PER_SECOND)
+	while not _tell_starts.is_empty() and tick - _tell_starts[0] >= window:
+		_tell_starts.pop_front()
+	var id: int = enemies.id[e]
+	if _tell_starts.size() < Tuning.tell_cap:
+		_tell_wait.erase(id)
+		return false
+	var since: int = _tell_wait.get(id, tick)
+	_tell_wait[id] = since
+	if tick - since >= window:
+		_tell_wait.erase(id)
+		return false
+	return true
+
+
 func _start_move(e: int, a: int, at: Dictionary, to_player: Vector2, default_windup := 0.7) -> void:
+	_tell_starts.append(tick)
 	var dir := to_player.normalized() if to_player.length_squared() > 0.01 else Vector2.RIGHT
 	var kind: String = at.get("kind", "shot")
 	if kind == "bounce":
@@ -4010,7 +4214,8 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 			if attacks[b].get("kind", "shot") == "bounce":
 				d = Vector2(1.0 if d.x >= 0.0 else -1.0, 1.0 if d.y >= 0.0 else -1.0).normalized()
 			enemies.mv_dir[e] = d
-			var w := maxf(float(attacks[b].get("windup", 0.6)) * 0.6, 0.2)
+			# v0.17 a feint's new tell keeps the readable minimum of its kind (docs/plans/v0.17.md §4.2).
+			var w := maxf(float(attacks[b].get("windup", 0.6)) * 0.6, min_windup(attacks[b]))
 			enemies.mv_t[e] = w
 			enemies.mv_len[e] = w
 			enemies.mv_left[e] = 0 if attacks[b].get("kind", "shot") in WINDUP_KINDS else clampi(int(attacks[b].get("count", 1)) - 1, 0, 8)
@@ -4030,6 +4235,10 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 				enemies.mv_dir[e] = led.normalized() if led.length_squared() > 0.01 else to_player / dist
 			if enemies.mv_t[e] > 0.0:
 				return
+			# v0.17 the strike: the view's strike frame starts here (EnemyPhase).
+			enemies.strike_tick[e] = tick
+			# Round 6: the release is heard (game/sfx.gd: a sound by threat class).
+			ev_strikes.append([enemies.type[e], p, kind])
 			match kind:
 				"shot":
 					_enemy_fire(e, _bracket(e, def.get("ai", {}), at), enemies.mv_dir[e])
@@ -4075,6 +4284,7 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 			enemies.pos[e] = q
 			if q.distance_to(p) < stride.length() * MOVE_BLOCKED:
 				ev_moves.append(["wall", q, 0.0])
+				enemies.daze_tick[e] = tick
 				enemies.mv_state[e] = EnemyPool.MV_NONE
 				enemies.stun[e] = float(at.get("dazed", 0.6))
 				return
@@ -4082,7 +4292,7 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 				if enemies.mv_left[e] > 0:
 					enemies.mv_left[e] -= 1
 					enemies.mv_state[e] = EnemyPool.MV_WINDUP
-					var w := maxf(float(at.get("windup", 0.7)) * 0.6, 0.1)
+					var w := maxf(float(at.get("windup", 0.7)) * 0.6, MIN_CHAIN_WINDUP)
 					enemies.mv_t[e] = w
 					enemies.mv_len[e] = w
 				else:
@@ -4102,6 +4312,7 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 
 func _end_move(e: int, at: Dictionary) -> void:
 	enemies.mv_state[e] = EnemyPool.MV_NONE
+	enemies.recover_tick[e] = tick
 	enemies.stun[e] = maxf(enemies.stun[e], float(at.get("recover", 0.35)))
 
 
@@ -4252,7 +4463,199 @@ var _ai_slot := {}
 var _ai_squad_ready := {}
 
 
+## v0.17 movement patterns (docs/plans/v0.17.md §3; enemies.json `move` {pattern, numbers}).
+## The pattern decides where a colleague wants to be; the v0.14 `ai` block bends it (a dodge hop
+## and the fall-back of a cornered ranged one come first; `cover` is the anchor's hop target).
+## No RNG: what varies between colleagues comes from their id and the tick, so the combat stream
+## is not touched.
+##   chase          straight at you, getting impatient: up to `surge` x its speed after `ramp` s of
+##                  walking, back to 1 after each of its moves (De Klant)
+##   dart           bursts of `burst` s at `burst_mult` x its speed towards you (`spread` degrees
+##                  off the line), then stands `pause` [min, max] s (De Stagiair)
+##   keep_distance  holds `min`..`max` units away and strafes round you, turning the other way
+##                  every `flip` s or at a wall (De Projectmanager, HR)
+##   patrol_charge  walks a square of `side` units round a point that drifts after you; when you
+##                  are in line (within `line` units on x or y) and within `sight`, it charges at
+##                  `charge_mult` x its speed for `charge` s (De Scrum Master)
+##   anchor         stays put; every `every` s a hop of `hop` s at `hop_mult` x its speed, to cover
+##                  (ai.cover) or to `keep` units away (De Printer)
+##   flank          the v0.11 flank: wide round to your back half (De Recruiter)
+##   stalk          walks at you until `near` units, then paces side to side in front of you at
+##                  `pace` x its speed, turning every `flip` s (the Manager)
+## A pattern blocked by a wall walks straight at you for MP_FALLBACK_TICKS.
+const MP_FALLBACK_TICKS := 30
+## v0.17 the beat before a dart's burst and a patrol's charge (their tell), seconds.
+## Round 6: a real tell now (its sound, the body cue, the dash's contour), so as long as a dash's
+## readable minimum about.
+const READY_S := 0.45
+const ALERT_S := 0.45
+var _mp_blocked := {}
+## v0.17 round 8: each pattern mover's eased heading (by id), and how fast it turns (units of the
+## direction vector per second: about 0.15 s from standing to a full step, 0.3 s to reverse).
+var _heading := {}
+var _hd_id := PackedInt32Array()
+var _hd_unit := PackedVector2Array()
+var _hd_spd := PackedFloat32Array()
+## Round 9: each pacing colleague's current leg end and leg count (by id).
+var _patrol_goal := {}
+var _patrol_leg := {}
+const TURN_RATE := 9.0       # rad/s: a reversal in about a third of a second
+const ACCEL := 14.0          # direction-lengths per second: a walk in 0.07 s, a 2x burst in 0.15 s
+const BRAKE := 30.0          # a stop in a few ticks (a plant, a landing, a pause)
+
+
+## A deterministic 0..1 from an enemy's id and a counter (no RNG stream).
+static func _mp_noise(id: int, n: int) -> float:
+	var x := sin(float(id) * 12.9898 + float(n) * 78.233) * 43758.5453
+	return x - floorf(x)
+
+
+func _pattern_move(e: int, def: Dictionary, p: Vector2, to_player: Vector2, dist: float) -> Vector2:
+	var mv: Dictionary = def.get("move", {})
+	var id: int = enemies.id[e]
+	var r: float = enemies.radius[e]
+	var toward := to_player / maxf(dist, 0.001)
+	if int(_mp_blocked.get(id, -1)) > tick:
+		return room.steer(p, player_pos, r)
+	var since_move := tick - enemies.strike_tick[e]
+	match int(enemies.move_pat[e]):
+		EnemyPool.MP_CHASE:
+			if since_move < TICKS_PER_SECOND:
+				enemies.mp_t[e] = 0.0
+			enemies.mp_t[e] += DT
+			var surge := float(mv.get("surge", 1.0))
+			var ramp := maxf(float(mv.get("ramp", 2.0)), 0.1)
+			return room.steer(p, player_pos, r) * (1.0 + (surge - 1.0) * minf(enemies.mp_t[e] / ramp, 1.0))
+		EnemyPool.MP_DART:
+			enemies.mp_t[e] -= DT
+			# v0.17 (round-1 review): it plants its feet READY_S before a burst (mp_s 2, its tell).
+			if enemies.mp_t[e] <= 0.0 and enemies.mp_s[e] == 0:
+				# Round 8: the plant is a tell like any other: it waits while two tells just started
+				# (the 0.3 s cap), and it picks its line now, so the body shows where it will go.
+				if _tell_held(e, def):
+					return Vector2.ZERO
+				_tell_starts.append(tick)
+				enemies.mp_s[e] = 2
+				enemies.mp_t[e] = float(mv.get("ready", READY_S))
+				var spread := deg_to_rad(float(mv.get("spread", 35.0)))
+				var ang := (_mp_noise(id, tick) * 2.0 - 1.0) * spread
+				var aim := room.steer(p, player_pos, r)
+				enemies.mp_v[e] = (aim if aim != Vector2.ZERO else toward).rotated(ang) * 1000.0
+				# Round 6: the burst hurts on contact, so its plant is a told dash (attack index -2:
+				# no bark, the type's dash voice and the body cue).
+				ev_tells.append([enemies.type[e], p, "dash", id, -2])
+				return Vector2.ZERO
+			if enemies.mp_t[e] <= 0.0:
+				if enemies.mp_s[e] == 2:
+					ev_strikes.append([enemies.type[e], p, "dash"])      # round 8: the burst is heard
+				enemies.mp_s[e] = 1 if enemies.mp_s[e] == 2 else 0
+				var n := int(enemies.mp_v[e].x) & 0xffff
+				if enemies.mp_s[e] == 1:
+					enemies.mp_t[e] = float(mv.get("burst", 0.35))
+				else:
+					var pause: Array = mv.get("pause", [0.3, 0.55])
+					enemies.mp_t[e] = lerpf(float(pause[0]), float(pause[-1]), _mp_noise(id, tick + n))
+			if enemies.mp_s[e] == 1:
+				return enemies.mp_v[e].normalized() * float(mv.get("burst_mult", 2.0))
+			return Vector2.ZERO
+		EnemyPool.MP_KEEP:
+			enemies.mp_t[e] -= DT
+			if enemies.mp_t[e] <= 0.0:
+				enemies.mp_t[e] = float(mv.get("flip", 2.2)) * (0.8 + 0.4 * _mp_noise(id, tick))
+				enemies.mp_s[e] ^= 1
+			var lo := float(mv.get("min", 150.0))
+			var hi := float(mv.get("max", 210.0))
+			if dist > hi:
+				return room.steer(p, player_pos, r)
+			var side := 1.0 if enemies.mp_s[e] == 0 else -1.0
+			var radial := 0.0
+			if dist < lo:
+				radial = -1.0
+			var d := toward.orthogonal() * side * 0.8 + toward * radial
+			return d.normalized() if d.length_squared() > 0.0001 else Vector2.ZERO
+		EnemyPool.MP_PATROL:
+			if enemies.mp_s[e] == 1:
+				enemies.mp_t[e] -= DT
+				if enemies.mp_t[e] <= 0.0 or dist < r + PLAYER_CONTACT:
+					enemies.mp_s[e] = 0
+					enemies.mp_t[e] = 0.0
+					enemies.mp_v[e] = p
+				return room.steer(p, player_pos, r) * float(mv.get("charge_mult", 1.8))
+			if enemies.mp_s[e] == 2:
+				# v0.17 it spotted you in line: a beat of surprise (its tell), then the charge.
+				enemies.mp_t[e] -= DT
+				if enemies.mp_t[e] <= 0.0:
+					enemies.mp_s[e] = 1
+					enemies.mp_t[e] = float(mv.get("charge", 1.1))
+					ev_strikes.append([enemies.type[e], p, "dash"])      # round 8: the charge is heard
+				return Vector2.ZERO
+			var line := float(mv.get("line", 26.0))
+			if since_move > TICKS_PER_SECOND and dist < float(mv.get("sight", 260.0)) and (absf(to_player.x) < line or absf(to_player.y) < line):
+				if _tell_held(e, def):
+					return Vector2.ZERO
+				_tell_starts.append(tick)
+				enemies.mp_s[e] = 2
+				enemies.mp_t[e] = float(mv.get("alert", ALERT_S))
+				ev_tells.append([enemies.type[e], p, "dash", id, -2])
+				return Vector2.ZERO
+			enemies.mp_t[e] += DT
+			# The square's centre drifts after the player, slowly.
+			enemies.mp_v[e] = enemies.mp_v[e].move_toward(player_pos, float(mv.get("drift", 22.0)) * DT)
+			# Round 8-9: it paces a line across your way (a guard on its beat): each leg's end is
+			# fixed when the leg starts, and it turns there (or after a leg and a half of time).
+			var side := float(mv.get("side", 48.0))
+			var leg := side / maxf(enemies.speed[e], 1.0)
+			var goal: Vector2 = _patrol_goal.get(id, Vector2.INF)
+			if goal == Vector2.INF or p.distance_to(goal) < 12.0 or enemies.mp_t[e] > leg * 1.5:
+				var turn_side := 1.0 if int(_patrol_leg.get(id, 0)) % 2 == 0 else -1.0
+				_patrol_leg[id] = int(_patrol_leg.get(id, 0)) + 1
+				goal = room.resolve_circle(enemies.mp_v[e] + toward.orthogonal() * side * 0.5 * turn_side, r, false)
+				_patrol_goal[id] = goal
+				enemies.mp_t[e] = 0.0
+			var to := goal - p
+			return to.normalized() if to.length() > 2.0 else Vector2.ZERO
+		EnemyPool.MP_ANCHOR:
+			enemies.mp_t[e] -= DT
+			if enemies.mp_t[e] <= 0.0:
+				enemies.mp_s[e] = 1 - enemies.mp_s[e]
+				enemies.mp_t[e] = float(mv.get("hop", 0.35)) if enemies.mp_s[e] == 1 else float(mv.get("every", 2.6)) * (0.8 + 0.4 * _mp_noise(id, tick))
+			if enemies.mp_s[e] == 0:
+				return Vector2.ZERO
+			var hop := float(mv.get("hop_mult", 1.6))
+			var ai: Dictionary = def.get("ai", {})
+			if _ai_covers(e, ai):
+				return _cover_dir(e, def, p, dist) * hop
+			var keep := float(mv.get("keep", def.get("keepDistance", 130.0)))
+			if dist < keep * 0.8:
+				return -toward * hop
+			if dist > keep * 1.25:
+				return room.steer(p, player_pos, r) * hop
+			return toward.orthogonal() * (1.0 if id % 2 == 0 else -1.0) * hop
+		EnemyPool.MP_FLANK:
+			return _flank_dir(e, p, to_player, dist)
+		EnemyPool.MP_STALK:
+			var near := float(mv.get("near", 110.0))
+			if dist > near * 1.3:
+				enemies.mp_t[e] = 0.0
+				return room.steer(p, player_pos, r)
+			enemies.mp_t[e] -= DT
+			if enemies.mp_t[e] <= 0.0:
+				enemies.mp_t[e] = float(mv.get("flip", 1.6))
+				enemies.mp_s[e] ^= 1
+			var side := 1.0 if enemies.mp_s[e] == 0 else -1.0
+			var d := toward.orthogonal() * side + (toward * 0.4 if dist > near else -toward * 0.3)
+			return d.normalized() * float(mv.get("pace", 0.7))
+	return room.steer(p, player_pos, r)
+
+
 func _ai_reset() -> void:
+	_mp_blocked.clear()
+	_heading.clear()
+	_hd_id.fill(-1)
+	_patrol_goal.clear()
+	_patrol_leg.clear()
+	_tell_starts.clear()
+	_tell_wait.clear()
 	_ai_pvel = Vector2.ZERO
 	_ai_prev = Vector2.INF
 	_ai_dodge.clear()
@@ -4752,7 +5155,18 @@ func _squad_call(e: int, def: Dictionary, at: Dictionary) -> void:
 
 ## Pushes overlapping enemies apart (half each), in slot order, so a horde spreads out instead
 ## of stacking on one spot. At most 64 enemies: about 2000 pair checks per tick.
+## v0.17 personal space between colleagues: within SPACE x their two bodies they drift apart by
+## SPACE_PUSH of the overlap per tick.
+const SPACE := 2.4
+## Round 9: a firmer personal space (colleagues stood in each other).
+const SPACE_PUSH := 0.2
+
+
 func _separate_enemies() -> void:
+	# Round 10: who gives way, once per colleague (not per pair: the fuzzer's frame time).
+	_give.resize(enemies.count)
+	for e in enemies.count:
+		_give[e] = 1 if enemies.alive[e] != 0 and _gives_way(e) else 0
 	for a in enemies.count:
 		if enemies.alive[a] == 0:
 			continue
@@ -4763,6 +5177,23 @@ func _separate_enemies() -> void:
 			var min_d: float = enemies.radius[a] + enemies.radius[b]
 			var dist_sq := d.length_squared()
 			if dist_sq >= min_d * min_d:
+				# v0.17 personal space: the drawn colleagues are wider than their bodies, so two
+				# within SPACE x their bodies drift apart gently (a crowd stays readable, no blob).
+				var room_d := min_d * SPACE
+				# Round 4: also while one of them winds up (its held pose needs the room most); never
+				# during a dash.
+				# Round 9 (agy): only a walking colleague gives way; one that is planted, pausing,
+				# anchored or winding up stands (no puck-like drift), the walker takes the whole push.
+				var ma := _give[a] != 0
+				var mb := _give[b] != 0
+				if Tuning.move_patterns and dist_sq < room_d * room_d and (ma or mb):
+					var dd := sqrt(dist_sq)
+					var nn := d / dd
+					var soft := nn * (room_d - dd) * SPACE_PUSH * (1.0 if ma and mb else 2.0)
+					if ma:
+						enemies.pos[a] = room.resolve_circle(enemies.pos[a] - soft, enemies.radius[a], false)
+					if mb:
+						enemies.pos[b] = room.resolve_circle(enemies.pos[b] + soft, enemies.radius[b], false)
 				continue
 			var dist := sqrt(dist_sq)
 			var n := d / dist if dist > 0.001 else Vector2.RIGHT.rotated(float(a + b))
@@ -4777,6 +5208,21 @@ func _separate_enemies() -> void:
 				enemies.pos[a] = room.resolve_circle(enemies.pos[a] - push * (2.0 if still_b else 1.0), enemies.radius[a], false)
 			if not still_b:
 				enemies.pos[b] = room.resolve_circle(enemies.pos[b] + push * (2.0 if still_a else 1.0), enemies.radius[b], false)
+
+
+var _give := PackedByteArray()
+
+
+## v0.17 round 9: a colleague that is walking (no move running, not planted, not anchored still).
+func _gives_way(e: int) -> bool:
+	if enemies.speed[e] <= 0.0 or enemies.mv_state[e] != EnemyPool.MV_NONE or enemies.stun[e] > 0.0:
+		return false
+	var pat: int = enemies.move_pat[e]
+	if enemies.mp_s[e] == 2 and (pat == EnemyPool.MP_DART or pat == EnemyPool.MP_PATROL):
+		return false
+	if pat == EnemyPool.MP_ANCHOR and enemies.mp_s[e] == 0:
+		return false
+	return true
 
 
 func _may_infight(e: int) -> bool:
@@ -4858,6 +5304,10 @@ const VOLLEY_MAX := 12
 var _volleys: Array = []
 
 
+## Round 4: units a boss's ring of shots starts beyond his body.
+const RING_CLEAR := 12.0
+
+
 func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0, may_jam := true) -> void:
 	# v0.16 Paper Jam: the attack may fail (the tell played; a paper puff instead of the shot).
 	if volley == 0 and may_jam and _jammed(e):
@@ -4924,10 +5374,12 @@ func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0, may_
 				continue
 			eshots.add(spots[k], dirs[k] * speed, shape, dmg, enemies.type[e], st_i, st_t)
 	else:
+		# Round 4: a boss's ring starts clear of his body (it was a wreath across the belly).
+		var r0: float = enemies.radius[e] + (RING_CLEAR if spread >= deg_to_rad(300.0) and enemy_defs[enemies.type[e]].get("boss", false) else 0.0)
 		for k in n:
 			var a := base if n == 1 else base + (k / float(n - 1) - 0.5) * spread
 			var d := Vector2.RIGHT.rotated(a)
-			eshots.add(enemies.pos[e] + d * enemies.radius[e], d * speed, shape, dmg, enemies.type[e], st_i, st_t)
+			eshots.add(enemies.pos[e] + d * r0, d * speed, shape, dmg, enemies.type[e], st_i, st_t)
 	var more := clampi(int(shot.get("volleys", 1)), 1, VOLLEY_MAX)
 	if volley == 0 and more > 1:
 		_volleys.append([enemies.id[e], shot, float(shot.get("volley_gap", 0.3)), 1, more, to_player])
@@ -5177,8 +5629,12 @@ func _collide(i: int, p0: Vector2) -> void:
 		proj.add_hit(i, eid)
 		_hit.reset(HitCtx.ENEMY, e, eid, Vector2.ZERO)
 		if ev_hits.size() < HIT_EVENTS:
-			ev_hits.append([enemies.type[e], enemies.pos[e]])
+			# v0.17 [type, position, the shot's direction] (the hit sprite faces back along it).
+			var hv: Vector2 = proj.vel[i]
+			ev_hits.append([enemies.type[e], enemies.pos[e], hv.normalized() if hv.length_squared() > 0.0001 else proj.dir0[i], eid])
 		_hit.killed = damage_enemy(e, proj.damage[i], proj.depth[i])
+		if not _hit.killed:
+			_shot_knock(e, proj.vel[i], proj.damage[i])
 		proj.merge_exclude = i
 		if _hit_modules_this_tick < HIT_MODULE_CAP:
 			_hit_modules_this_tick += 1

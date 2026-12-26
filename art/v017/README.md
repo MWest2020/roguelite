@@ -1,0 +1,650 @@
+
+## Style pass
+
+`style_pass.py` (CONTRACT.md section 3): style A's crisp, readable figures on a dark, calm floor.
+
+- **Provenance.** Model: claude-fable (Claude Code session), 2026-12-24. No image model, no
+  prompt-to-image step, no reference images from outside this repository. One deterministic
+  script (Pillow + numpy, no random draws); it reads every original from git commit `d1c6d72`
+  and writes the processed file in place, so a second run gives the same bytes. Run:
+  `cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/v017/style_pass.py`
+- **Inputs** (all our own art, `themes/b_helpdesk/` at `d1c6d72`): every PNG in `characters/`
+  (not the three `preview-c*.png` contact sheets) and `wear/`; `room/` (the furniture, the doors,
+  the front walls and the 42 room bases of the 14 looks); the furniture-like sprites of `props/`
+  and `props/drift/` (not the item icons, coin, card and dust, which keep their colour; not
+  `uptime.png` and `firewall.png`, which `build.py` draws). Frame counts come from where the game
+  reads them: `enemies.json` `frames`, `theme.json` `player.frames`, `game/main.gd`
+  `IDLE_FRAMES`, the familiars' 4 and the NPC rule of `game/object_layer.gd`. The look follows
+  `art/style-previews/a/` on branch `preview/style-a`, with the dark floor Mark picked.
+- **Characters and wearables.** Chroma up 30 % round each pixel's own luma (less where a channel
+  would clip, so no hue shifts), the darkest tones lifted a little so a dark suit is not dark on
+  dark, and the 1 px ink outline `#14121c` closed per frame: the strips carry that outline
+  already on about 95 % of their edge, so only a transparent pixel next to an opaque, not-dark
+  one becomes ink (never across a frame border; soft shadows and auras are left alone; a
+  wearable gets no ink where it lies on the body). A pixel is possessed teal after the pass
+  exactly when it was before (the glow rule of `game/main.gd` `_glow_texture`).
+- **Furniture and props.** Chroma down 40 %, a little cooler, 32 % darker, and luma above 0.36
+  keeps 40 % of its rise (third pass after the reviews: no desk top, cabinet or screen is
+  brighter than a colleague's face, also in greyscale). The outline is closed the same way.
+  Furniture nobody can use (everything in `room/` but the water cooler, and `props/drift/`)
+  has its line in dark slate `#222534` instead of ink; what the player can use or break
+  (`props/`: terminals, vending machines, computers, parcels, notes) keeps true ink, like the
+  fighters and the pickups.
+- **The floor.** Inside the walkable floor (the shell geometry of `art/departments/build.py`):
+  one flat tone in the look's own hue at luma 0.14 (a look that was darker keeps its level), the
+  old checker found as a model (tile size and offset) and redrawn as faint tiles with a 1 px
+  seam, the old lines (cables, grid lines) a step darker, the old specks (carpet grain, stars,
+  the dashed line, the ring) a step lighter in their own hue, and one low two-band pool of light
+  under each ceiling panel (+0.016 luma per band). The old dither and baked shade are gone.
+  The open-plan look leaves its olive brown for a cool grey-teal (it read warm and light).
+  Per look and per base variant two or three quiet details: a worn path between the four doors
+  (+0.010 luma, a ragged dithered edge), cable covers from a wall to a floor box (darker than
+  the floor), and on the carpet looks a rug (a border line, the field a touch darker). Pools
+  and details together never lift the tone by more than 0.032.
+  Mean floor luma over the 42 bases: 0.168 before, 0.131 after (Helpdesk 0.223 to 0.142).
+- **Walls, doors, front walls.** Chroma down 15 %, a touch cooler, and luma above 0.22 keeps
+  40 % of its rise, so a white wall no longer outshines the colleagues; the lamps' glass stays.
+- **Palette.** `slate` `#3B4558` to `#2B3140` and `wall` `#8C93A3` to `#6A7182` (the inner wall
+  blocks' top and face, `game/room_view.gd` `_draw_inner_walls`); `night` and `ink` are used
+  there too but stay (the vignette and every outline use them). Nothing else in `theme.json`.
+- **Check.** `style-check.png`: Helpdesk, HR (warm) and the server room (cool), before and
+  after at 2x with furniture, an inner wall block, seven colleagues and two player characters;
+  on the right both in greyscale at 1x. The game's own light layer (`theme.json` `lighting`) is
+  not in the sheet.
+
+## Enemy sheets and hearts
+
+`build.py` (CONTRACT.md sections 1 and 2, third pass after two review rounds): the
+animation sheets of the first eight types, the aimed objects and their hand anchors, the HUD
+hearts and the two heart pickups.
+
+- **Provenance.** Model: claude-fable (Claude Code session), 2026-12-24. No image model, no
+  prompt-to-image step, no reference images from outside this repository. One deterministic
+  script (Pillow + numpy); the only random draws, the glitch of the death row, use fixed seeds
+  (a CRC of sheet name, stage and frame). Run:
+  `cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/v017/build.py`
+- **Repository sprites used as a base** (all our own art, read with `git show` from commit
+  `d1c6d72`, never from the working tree, so the style pass can not double-outline them):
+  - frame 1 of `characters/de-klant.png`, `de-stagiair.png`, `de-projectmanager.png`,
+    `de-scrum-master.png`, `de-recruiter.png`, `boss-manager.png`, `boss-hr.png`: the **heads**
+    only; `de-klant-yell.png`: his open mouth only;
+  - frame 1 of their `-c1`, `-c2`, `-c3` strips (bosses `-c3`): the head as it is there, plus
+    every pixel that differs from the human strip and is tentacle, seam or void coloured
+    (found by laying the human frame over the variant frame at the best pixel match). Loose
+    specks that do not hang from the head are dropped; the hands take the stage's skin tone;
+  - frame 1 of `characters/de-printer.png` and its three variants: the whole body as a skin
+    (the two legs cut, three flat columns of the side panel taken out for room, the side
+    tentacles of c2 and c3 squeezed to three columns so they fit the 44 px cell).
+- **Drawn new in the script, from primitives:** every body, arm, leg and shoe and every pose
+  (a small part rig, the method of style A's preview: two-bone limbs, a torso that leans by
+  shearing rows, the head on top, each part with its own ink outline `#14121c`), the Intern's
+  cap, all held things, the printer's casters, tray, lifting lid, swelling and toner puffs, all
+  dust, sweat, sparks, smears and motion lines, the aimed objects, the hearts and the pickups.
+- **Proportions.** The colleagues are chunky chibis with a body of their own each, so the
+  greyscale silhouettes differ: the Klant wide and heavy (a 22 px coat with a belly), the
+  Stagiair thin and small, the Projectmanager tall and upright, the Scrum Master stocky, the
+  Recruiter lanky, the Printer a box. The two bosses fill their 56 x 80 cell: about 72 px tall,
+  shoulders 30 px wide, 5 px arms, 5 to 7 px legs, a darker block of value, and one oversized
+  thing each: the Manager a stack of memos from hip to chin under his arm, HR a huge binder and
+  a mass of hair drawn behind her old head.
+- **Ink.** `#14121c` is on the outer silhouette only. Inside a figure the seam between two
+  overlapping parts (an arm over the coat, a clipboard over a jacket) is a dark shade of the
+  colours next to it, so limbs and props make no black clumps. The head leans a little with
+  the body.
+- **Colour per type.** Klant tan raincoat, Stagiair pale hoodie and green cap, Projectmanager
+  blue with a big cream clipboard, Scrum Master green hoodie, Recruiter mustard blazer,
+  Manager charcoal, HR plum. Dark trousers and jackets are lifted so nobody is dark on dark.
+- **Eyes.** The possessed teal is one or two pixels per eye (plus the old glow at the ear), in
+  an eye shape of the type's own: the Klant squints behind his glasses, the Stagiair's are
+  wide, the Projectmanager's a level line, the Scrum Master's small and round, the Recruiter's
+  half-lidded, the Manager's under a heavy brow, HR's round behind hers. Wide (startled), shut,
+  flaring white (the death jolt) and plain (freed) are pixel edits of the same boxes. The
+  deeper stages (c2, c3) keep the eyes of the old strips.
+- **The held tell** (third frame of each wind-up row) carries a 1 px contour by threat class:
+  a projectile move (aimed shot, fan, ring) lemon `#fff05a`, a body move that hits for two
+  (dash, slam) vermilion `#ff4a2b`, a harmless move (summon, rally) orchid `#d896ff`. The held
+  frame of a dash or slam also has dust puffs at the feet (a shape cue, outside the contour).
+  The first wind-up frame already breaks the idle silhouette (a lean, an arm off the body). The contour
+  is one closed line round the body and what it holds; dust, sparks, toner puffs, loose specks
+  and the printer's casters get none. No frame of the surprised row has a contour.
+- **Rules kept.** No text, letter or digit anywhere; no gore (the death row is a glitch, then
+  the plain colleague walks off; the freed frames use the human head and skin on every stage).
+  The script checks every frame: a pixel inside the game's glow rule may only come from the
+  head layer (the possessed eyes and the old tentacles) or the death glitch, and anything that
+  falls outside a cell is cut, inked at the cut and reported on the console.
+
+### Files
+
+| File | Size | Grid |
+|---|---|---|
+| `themes/b_helpdesk/anim/de-klant.png` and `-c1`, `-c2`, `-c3` | 264 x 704 | 6 x 11 cells of 44 x 64 |
+| `themes/b_helpdesk/anim/de-stagiair.png`, `de-projectmanager.png`, `de-scrum-master.png`, `de-printer.png`, `de-recruiter.png`, each with `-c1`, `-c2`, `-c3` | 264 x 576 | 6 x 9 cells of 44 x 64 |
+| `themes/b_helpdesk/anim/boss-manager.png`, `boss-hr.png`, each with `-c3` | 336 x 880 | 6 x 11 cells of 56 x 80 |
+| `themes/b_helpdesk/anim/<sheet>-aim.png` for de-klant, de-projectmanager, de-scrum-master, de-printer, boss-manager, boss-hr and their stage sheets | 48 x 16 | 3 cells of 16 x 16: sets A, B, C |
+| `art/v017/anchors.json` | | the hand's grip point per directional set |
+| `themes/b_helpdesk/hud/hearts.png` | 132 x 10 | 12 frames of 11 x 10 |
+| `themes/b_helpdesk/hud/backup-break.png` | 33 x 10 | 3 frames of 11 x 10 |
+| `themes/b_helpdesk/props/uptime.png`, `props/firewall.png` | 15 x 14 | the heart and the backup-heart pickup |
+| `art/v017/check.png` | 4736 x 7904 | see below |
+
+Rows in every sheet: 0 `idle` (4 frames), 1 `walk` (**6 on all eight**), 2 `windup` (3),
+3 `attack` (**3**: strike, follow-through, off-balance recovery), 4 `hit` (2), 5 `death` (6),
+6 `surprised` (**5**: startle, landed, dazed, roar inhale, roar), 7 `windup_b` (3),
+8 `attack_b` (3), 9 `windup_c` (3), 10 `attack_c` (3). Rows 9 and 10 exist for De Klant, Boss
+Manager and Boss HR. The Intern has one move: his rows 7 and 8 are empty.
+
+### Aimed objects and anchors
+
+For the directional projectile sets the thrown thing is **not** in the held tell frame nor in
+the strike frame (an open hand is); the game draws it at the hand, turned to the aim. The first
+two wind-up frames still show it being drawn. `<sheet>-aim.png` has one 16 x 16 cell per set
+(A, B, C; an empty cell for a set without one): the thing pointing right (every one tapers to
+a coloured tip at the right; the stacked ones form an arrowhead), its grip point at cell
+pixel (3, 8). `anchors.json` gives, per sheet name (the stage sheets repeat their base)
+and set, `tell` and `strike`: the grip point in the held tell frame and in the strike frame, as
+`[x, y]` from the cell's bottom-centre (x = pixel column minus half the cell width, y = pixel
+row minus the cell height, so up is negative), facing right.
+
+| Sheet | Set | Thing |
+|---|---|---|
+| de-klant | B | a complaint card with a red stamp |
+| de-klant | C | three cards, fanned (in his front hand) |
+| de-projectmanager | A | the ticket |
+| de-scrum-master | B | three sticky notes, fanned |
+| de-printer | A | a sheet (the anchor is the tray's mouth) |
+| boss-manager | A | a spread of memos |
+| boss-hr | A | three forms |
+
+### What each row shows
+
+Shared by the seven human types. **hit**: 1 a real recoil away from the player (to the left):
+the torso squashed and thrown back, the head snapped back, both arms flung out, eyes shut, an
+impact spark on the struck side; 2 half way back. **death**: 1 a jolt, stiff, eyes flaring white; 2 rows slipping sideways, teal
+and violet pixels peeling off; 3 the possessed and the plain picture in bands of one bad signal;
+4 the plain colleague, dazed, a hand at the head, a swirl over it; 5 and 6 two confused steps
+away. **surprised**: 1 the startle, a recoil away from the player, hands up at the chest, feet
+3 px off the floor, eyes wide, mouth an O; 2 landed, still leaning back, wide-eyed; 3 dazed
+(after a dash into a wall): slumped, the head lolling, eyes shut, a swirl and stars over it;
+4 the roar's inhale: leaning back, the chest swelled, cheeks puffed; 5 the roar: the mouth wide,
+the arms thrown wide, a burst of static. **Attack rows** have three frames: the strike (a white
+smear in front of the arm, the arm clear of the body at full reach), the follow-through (hunched
+far forward, an arm dropped to the floor, a foot in the air) and the recovery (bent over, hands
+at the knees, eyes shut, panting; after a slam: wobbling up with a swirl over the head). The
+per-type cells below name the wind-up and the strike; walks are six frames (contact, dip,
+passing, twice).
+
+| Type | idle | walk | A (rows 2, 3) | B (rows 7, 8) | C (rows 9, 10) | its own touch |
+|---|---|---|---|---|---|---|
+| De Klant | taps his watch, looks up with a sigh, a foot tapping | 6 frames: a heavy stomp far forward, fists swinging, dust on each stomp | **dash** (orange): drops low and leans far back, heel dug in, a fist raised, shouting; the lunge, coat tails flying; then stumbling, hunched | **aimed card** (yellow): one hand high behind the head, the other pointing; the throw; then hunched forward | **rant** (yellow): the chest swells, a huge yell, both hands flung up; both arms flung forward; then bent over, hands at the knees, panting | startled with a hand at his chest; his rage shakes a fist |
+| De Stagiair | bounces with the coffee tray, a real hop, a blink | 6 frames: a high bouncy scurry, off the floor between steps, cap and cups jumping | **dash** (orange): a sprinter's start, head down, cheeks puffed, the tray clutched, dust; headlong, the tray trailing, a cup flying; then skidding on his heels, tray and cups in the air | none | none | the cap jumps off his head; freed, he holds the empty tray on edge |
+| De Projectmanager | checks her big clipboard, taps it, a blink and a foot tap | brisk and upright, the clipboard swinging like a pendulum | **aimed shot** (yellow): one hand high behind the head, the other pointing, the clipboard tucked; the throw; then hunched, the clipboard dropped low | **rally** (lilac): a crouch, then up on the toes, the clipboard raised like a flag, a fist pumping; a jump, both arms up, sparks; then landed, puffing | none | hit and startled: the clipboard clutched to the chest or in the air |
+| De Scrum Master | looks at his hourglass, turns it over, a foot tapping | a march: knees high, fists pumping to the chin | **slam** (orange): the hourglass lifted, then up on the toes with it high in both hands; down on the floor, dust and impact lines; then kneeling over it, eyes shut, a swirl, the hourglass on its side | **fan** (yellow): the arm wound far back and flat, the other palm forward; the arm swept forward; then hunched | none | the hourglass tumbles over his head; in his rage he shakes it |
+| De Printer | the status light blinks, the body hums up and down, a sheet peeks out | scoots and rocks on its casters, tipping front and back, a hop between, the tray bouncing | **aimed shot** (yellow): the tray slides out, the lid lifts wide, the scanner bar lit; the lid slams, the body lunges; then tipped forward, tray drooping, lid ajar, smoke, the light red | **ring** (yellow): the whole machine swells in three steps, toner puffing at the seams; flattened wide in a ring of toner clouds, the lid blown open; then shrunk and sagging | none | hit: crunched flat and shoved back; startled: lid and tray jump open, sheets in the air; dazed: tipped, a sheet hanging out; rage: swollen, sparks and smoke; death 4-6: a plain printer, screen dark, a sheet sliding out, a small hop |
+| De Recruiter | scrolls his phone, taps it, a hand through the quiff with a grin | a swagger: leaning back, the hips leading, the free arm swinging wide | **summon** (lilac): the phone held high with signal lines, the other arm beckoning, on his toes; the arm swept forward, pointing; then slumped over his phone | **dash** (orange): leans back and digs in, a business card held out with a glint; the lunge with the card; then stumbling, the card in the air | none | the phone fumbled into the air |
+| Boss Manager | a stack of memos under one arm, sips his mug, a foot tapping | heavy and deliberate: long strides, a deep dip and dust on each landing | **memo fan** (yellow): the arm wound far back and flat, the other palm forward; the arm swept forward, tie flying; then hunched | **dash** (orange): head down like a bull, a fist cocked high, steam at the ears; the lunge, tie flying; then stumbling | **memo ring** (yellow): the chest swells in three steps, arms spread, five memos circling him; a stomp, arms flung wide, the memos flying out all round; then deflated and slumped, one memo fluttering | mug and memos in the air when startled; his rage swells the chest, steam at the ears |
+| Boss HR | the binder clasped to the chest, adjusts her glasses, taps the binder | prim: tiny quick steps under the skirt, the nose up, the free hand flicking | **3-form shot** (yellow): the forms drawn low at the hip like a blade, crouched, the other hand pointing; a low sweep forward; then hunched | **summon** (lilac): the hand bell lifted, then rung high on her toes, the other arm beckoning; the arm swept forward, pointing; then lowered | **slam** (orange): the binder lifted, then up on the toes with it high in both hands; flat on the floor, dust and impact lines; then kneeling over it, a swirl | startled with a hand at her chest, binder and sheets in the air; in her rage forms fly round her |
+
+### Hearts
+
+`hearts.png`, 12 frames: 0 red full, 1 red half (left half filled), 2 red empty, 3 backup full,
+4 backup half, 5 overworked full, 6 overworked half, 7 overworked empty, 8 red half container
+full (the left half of a heart, closed on its straight edge), 9 red half container empty,
+10 overworked half container full, 11 overworked half container empty. The shapes differ, not
+only the colour: red is a plain round heart with a highlight; backup is amber with two light
+metal plug pins on a dark base and a cream-white bolt `#fff8d6` (the right pin goes dull and
+the right half is a dark void on the half frame); overworked is slate-violet, cracked down the
+middle, its right half dropped one pixel, with a strip of pale plaster over the left lobe (the
+crack and the plaster stay on the empty frame, so it differs from red in greyscale too).
+An empty container, and the empty half of a half-full one, is filled with a mid slate (about
+`#403a50`), so it does not vanish on the HUD ink. A half container (8 to 11) is the left half
+only with a thick closed straight edge and nothing drawn to its right; a damaged half heart
+(1, 6) keeps its slate right half.
+`backup-break.png`: a backup heart used up, in 3 frames: sparking with a crack, split in two
+with sparks, dark halves falling apart. `uptime.png` and `firewall.png` are the red and the
+backup heart with a 1 px ink outline and a 1 px light rim for the dark floor (15 x 14).
+
+### check.png
+
+Top band: the hearts and the break strip at 1x on `#14121c`, in greyscale, both again at 4x
+with the HUD's gap between them; the two pickups on the floor colour at 1x and 4x. Then, per
+type, the first idle frame next to the held tell of each move on the floor colour `#1b1f2e`
+(the aimed object put in the hand at its anchor, pointing right, as the game will): at 1x in
+colour and greyscale, at 2x in colour, at 2x in greyscale. Then the eight human-stage sheets
+side by side at 1x, in colour and greyscale. Then every sheet at 2x, a column per type and a
+row per stage (bosses: human, then c3), each row marked by a coloured bar on its left.
+
+### Known limits
+
+- The cell is the limit of every pose: on the human-stage sheets a few effect pixels (the end
+  of a smear, a sweat drop) and on c1 to c3 tentacle tips are cut at the cell edge in the
+  widest frames; the script lists them when it runs.
+- The corruption stages change the head, the skin and the hanging tentacles; the clothes and
+  the held things are the same on every stage, and c2 and c3 keep the eyes of the old strips.
+- The printer moves by hop, squash and stretch of its body and by its casters (round 8: no shear); its
+  tell contour is clipped by a pixel at the cell's sides on c2 and c3.
+- The aimed object appears in the first two wind-up frames (drawn in the sprite, not turned to
+  the aim) and is absent from the third on, where the game takes over.
+
+## The four players (`players.py`)
+
+Provenance: drawn by Claude (Anthropic, model claude-fable-5-2) on 2026-12-24, as code. No
+image model and no prompt: the heads are hand-written colour maps in the script (one letter a
+colour), the bodies come from this folder's part rig (`build.py` is imported, not changed:
+`draw_leg`, `two_bone`, `thick`, `outline`, `sel_out`, `shear_rows`, `fit`). Inputs: the
+contract above, the colleagues' sheets in `themes/b_helpdesk/anim/` (for proportion and
+saturation, by eye) and the identity list of the v0.15q figures (`art/chibi-v15q/figures.py`:
+who wears what). No repository sprite is copied into the strips; nothing from outside the
+repository. Deterministic (no random numbers). Run:
+`cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/v017/players.py`
+(an optional first argument writes a 6x working sheet; a second one picks a character).
+
+It replaces the front-view chibi players by figures in the colleagues' family: a 3/4 view
+facing right, a head of 23 to 24 by 20 to 21 px with its outline, 47 to 48 rows tall, feet's
+outline on row 57 of the 40 x 61 cell, 1 px ink on the outer silhouette, seams inside as a
+dark local hue, a three-step ramp per part lit from the top left, the far arm and leg a step
+darker. Each keeps what made it itself (Mike: orange spikes, slate headset with a mic, teal
+polo with bare forearms; Jonathan: blue-black quiff, headphones round the neck, grey shirt,
+the white cup; Hank: beard, rectangular glasses, green hoodie, khakis, olive boots, the widest
+body; Vera: plum bob, safety glasses pushed up, mustard cardigan over a white top, maroon
+boots) and the orange lanyard with a card.
+
+Writes `characters/speler.png`, `speler-snel.png`, `speler-zwaar.png`, `speler-vera.png` (the
+walk: contact, passing, contact, passing; the body a row up on the passing frames) and their
+`-idle.png` (frames 0 to 3 the breath, 4 to 7 the same with the eyes shut),
+`art/v017/players-anchors.json` (per frame: head box, eye centres, mouth, both hands, the
+shirt's box and colours, each shoe's heel and toe) and `docs/images/v0.17/players-before-after.png`
+(red bar: before, from git HEAD; green: after; at 1x and 5x beside four colleagues; blue: every
+new frame at 3x, walk then idle). The script asserts the rule the worn items need: the head and
+hands of idle frames 0 and 3 are those of walk frame 0, of idle frames 1 and 2 those of walk
+frame 1.
+
+Known limits: the worn-item strips in `themes/b_helpdesk/wear/` are still drawn for the old
+figures and must be re-aligned with the
+anchors; the head does not turn or tilt during the walk; the blink is one frame shape.
+
+## The Super Senior forms (`players_senior.py`)
+
+Provenance: drawn by Claude (Anthropic, model claude-fable-5-2) on 2026-12-24, as code; no
+image model, no prompt. It imports `players.py` (the figures and their per-frame anchors) and
+the helpers, ramps and small stamps of `art/characters-v15/senior.py` (ticket, keycap, laptop,
+connector), and ports the five tiers of `art/chibi-v15q/senior.py` to the new figures: the
+form's colours go into the head's palette (Mike's headset gold, Hank's beard and from tier 3
+his hair grey, his lenses green; Vera's head map with the safety glasses down), every effect
+hangs on that frame's anchors. Writes `characters/senior/<id>-<tier>.png` (4 walk frames of
+76 x 77, the 40 x 61 cell padded 18 px each side and 16 px on top, feet where the walk has
+them) and `docs/images/v0.17/players-senior.png` (per character: red bar the old tiers 1 to 5,
+green bar the new plain figure and its tiers, frame 0 at 3x). Deterministic. Run:
+`cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/v017/players_senior.py`
+(after `players.py`, whenever the base figures change).
+
+## The worn pieces on the new players (`wear_remap.py`, 24 Dec 2026)
+
+- Method: no new drawing. Every wear strip as it was at commit 703b0db (drawn by code in
+  `art/wear-v14`, `art/wear-v16`, `art/chibi-v15q/wear.py`, `art/mutations-v15`) is moved, frame by
+  frame, from the v0.15q chibi figure's anchors to the new figure's (`players-anchors.json`), by its
+  zone (`theme.json` `wear_zones`): head pieces scaled to the narrower head, eye pieces through the
+  eye centres, neck and torso pieces box to box (the torso patterns sampled into each figure's own
+  shirt pixels), held pieces with their hand, shoes with their foot, back pieces and mutations with
+  the torso and the head. One strip per piece and character (`wear/<key>-<character id>.png`,
+  `theme.json` `wear_variants`); the plain `wear/<key>.png` is Mike's fit (the headset's is
+  Jonathan's: Mike's own headset is on his figure, his variant is empty). The mutations stay one
+  strip each (their blink frames swap by path), fitted to Mike.
+- Tool: `art/v017/wear_remap.py` (deterministic, numpy + pillow), by Claude Opus 5.5; check sheet
+  `docs/images/v0.17/wear-v17.png`.
+
+## Round 5: the colleagues' finish (`build.py`, `contact_r5.py`)
+
+Changed by Claude (Anthropic, model claude-fable-5-2) on 2026-12-24, in code; no image model.
+Inputs: the reviewers' list of round 4 and the sheets as they were at commit 51e2937.
+- Shading: every limb gets a three-step ramp from a rim pass (`rim`, `tone`: lit on the top
+  left, shaded on the right and below); the torso is lit from the top left too (it was shaded
+  on the left).
+- Seams: the head's own dark line where it lies on HR's big hair becomes the hair's shade (no
+  second outline inside the hair); her skirt has a lit edge, a shaded far side and pleats.
+- A small head tilt moves the head a pixel instead of shearing it (no stair steps in the cap or
+  the hair); only a real snap (3 or more) still shears.
+- Strike frame 1: the striking arm leaves a smear (`smear` in an arm's pose: the limb stretched
+  15 % along the path it came, in two lighter tones, behind the head so the face stays clear),
+  one arc instead of two, the brows down (`eyes="angry"`) in the held tell and the strike.
+- Hit frame 1 squashes (wide stance, chest out, arms pulled in); startled frame 1 jumps 4 px
+  with the hands above the shoulders; the dizzy stars are bigger, white-cored and outlined.
+- The Manager has about a quarter more mass (shoulders, belly, arms, legs) and keeps his
+  things in the memo fan: the pile stands behind him, the mug stays in the off hand. The
+  Stagiair's tray leads his dash in the forward hand. The slam's impact keeps the legs under
+  the body.
+- `anchors.json` moved by a pixel where the strike hand now reaches further: merge it into
+  `enemies.json` again.
+`contact_r5.py` writes `docs/images/v0.17/colleagues-r5.png`: per type, left the sheets of
+commit 51e2937 (red bar), right the sheets on disk (green bar); poses idle, walk, held tell,
+strike, recovery, hit, startled; 3x on the floor colour.
+
+### Round 5, second pass: new heads, turned torsos (`heads.py`, `build.py`)
+
+By Claude (Anthropic, model claude-fable-5-2), 2026-12-24, in code; no image model, no prompt.
+- **Heads** (`heads.py`): the seven human types no longer take their head from the old strips.
+  Each is a hand-written colour map in a 3/4 view with a skull and a face of its own (Klant:
+  jowls under a bald crown, glasses, a scowl; Stagiair: a round face, big eyes, the cap as its
+  own layer; Projectmanager: long and narrow, a bun; Scrum Master: a square bearded jaw, a
+  headset with a boom; Recruiter: a quiff and a grin; Manager: a broad block of a jaw, slicked
+  hair, a size up via `grown`; HR: glasses in red curls). `build.py`'s `Head` reads the map;
+  the eye of the pose (the type's possessed eye, angry, shut, wide, flare, plain) and the
+  mouths are drawn into the map's eye boxes and mouth point as before.
+- **Corruption stages** come from the same map, no longer from the old variant strips: c1 the
+  paler skin and a first crack of light down the brow; c2 the grey-green skin, seams across
+  the face, the eyes filled with light, short drips from the jaw; c3 the face a violet void
+  with six small eyes and long teal and violet tentacles. The old `HEADSPEC`, `align` and the
+  strip helpers stay only for the Printer.
+- **Torso**: a lean now turns the torso (rows slide, then columns slide about the hips), so
+  hems, belts and lapels tilt with the body and the shoulders rise and fall with it; the near
+  arm is a touch lighter than the body it lies on.
+- `anchors.json` is merged into `themes/b_helpdesk/enemies.json` (`anim.aim` per type).
+Not done: the Printer's face panel, per-type strike frames 2 and 3, new idle fidgets.
+
+### Round 5, third pass: bodies with weight, a drawn printer, tells by silhouette (`build.py`, `heads.py`)
+
+By Claude (Anthropic, model claude-fable-5-2), 2026-12-24, in code; no image model, no prompt.
+Inputs: the two reviewers' notes on the second pass and the sheets at commit 51e2937.
+- **Proportions**: one band per class. Colleagues stand about 2.3 to 2.7 heads tall (heads of
+  15 to 19 rows on figures of 40 to 49), the bosses about 2.8 (the Manager's head 24 rows of a
+  66 px figure; the `grown` step is no longer used): bigger bodies, not bigger heads.
+- **Heads** (`heads.py`): all seven maps redrawn smaller with a third and fourth skin value (`T`
+  light, `s` shade, `n` deep under the jaw and in the ear), brows, a lit clump in the hair. The
+  Manager has jowls, bags under a heavy lid and a down-turned mouth; HR's hair is six lobes of
+  curl with an arc of light each, drawn in the map (the dithered volume behind the head is
+  gone). Eye styles fit the smaller boxes; the bosses' open mouths are a size up.
+- **Torso** (`torso_shape`, `bend_rows`): rounded shoulders and hem corners, an optional waist
+  (`ww`), form light in three values plus one deep edge; a lean now bends the spine over level
+  hips (rows slide along a curve, no turn of the columns), scaled per type (`lean_k`). A seat
+  block joins the legs; HR's legs leave the hem of her skirt (`leg_top`, `stride_k`); shirt
+  cuffs (`cuff`). New details: the Klant's trench coat (belt, two fold shadows), the Scrum
+  Master's hoodie (hood, pouch, ribbed hem), the Recruiter's blazer, the Manager's suit (lapels
+  with a notch, closed front, pocket, the belly's own shadow, lifted trouser tone), HR's
+  cardigan (three values, a fold at the waist) and skirt.
+- **Printer**: no longer cut from the old strip. `printer_art` draws it: a dark lid on a light
+  body with a shaded side panel and one dark screen with a face (two eyes of light, a crooked
+  mouth); the stages are a crack in the glass, a grey-green cast with drips, a violet void with
+  eyes and hanging tendrils. The lid swings up as a dark wedge with the scanner's light in the
+  gap, the tray is the lid's colour and slides out further; the walk rocks harder on its casters.
+- **Animation**: strike smears are crescents 1 to 3 px wide in a light tint of the type's own
+  colour (`smear_arc`, `t_arc`); the white star is gone from hit frame 1 (the game draws the
+  impact); the recovery frame is a stumble (back heel up, torso over the front foot, one arm
+  flailing behind, eyes wide; the Projectmanager's clipboard dropped); slams lift the thing over
+  the head with the arms behind it; longer strides, hip shift and hem sway for the
+  Projectmanager, the Scrum Master, the Manager and HR. Held tells differ from idle in
+  greyscale: the Klant crouches 7 px with his head down and feet wide, the Projectmanager's arm
+  is at full stretch overhead, the fan arm is raised behind the shoulder, the Manager's ring
+  stance is wider than his fan, the Printer's lid and tray. The Manager's roar throws the head
+  back, drops the jaw and flings both arms out; his ring's top memo clears his head.
+- A lit edge of the body can no longer fall under the game's glow rule (the Scrum Master's
+  sleeve did). `anchors.json` regenerated and merged into `themes/b_helpdesk/enemies.json`.
+Not done: per-type follow-through frames, new idle fidgets, tapered limbs (arms are still
+straight bars when fully extended).
+
+### Round 8: no shear anywhere, posed bodies (`build.py`, `players.py`, `contact_r5.py`, 24 Dec 2026)
+
+Why: the owner on the round-7 GIFs: the direction is right, but the enemies' slanted "italic"
+bodies make no sense. The rig leaned a torso by sliding its rows (`bend_rows`), snapped a head by
+shearing it (`tilt`), swung a skirt by sliding its rows (`sway`), rocked the printer by shearing
+rows (`rock`) and tipped it by sliding columns (`tip`). All of that is removed; `shear_rows` and
+`bend_rows` no longer exist, and `render` / `printer_frame` refuse the old keys.
+
+Method (code only, no image model, no outside reference; concepts only):
+- A pose is a body. The feet are placed from the cell's centre and stay planted; the hips travel
+  over them (`hipx`) and sink (`bob`, the knees bend by the two-bone legs); the torso is always
+  the upright drawn shape on the hips, shorter when it stoops (`drop`) and with a rounded back
+  (`hunch`: the top line is drawn as a curve from the high back down to the front shoulder, the
+  sides stay upright and the hem level; negative = chest out); `shift` puts the whole torso one
+  or two pixels off the hips; the head is placed whole on its neck (`head`), and a neck is drawn
+  when the head lifts or reaches. Floor things (`"f"`) stand on the cell's floor, not under the hips.
+- The shared moves were redrawn on that: the dash tell sits back into a crouch on the back foot
+  with the fists up, the strike drives the hips over a bent front knee with the back leg long on
+  its toe; throws step through from the back foot; the slam folds over bent knees with the seat
+  going back; the recovery is a stumble (hips past the front foot, back heel up, round back, arms
+  out); the hit knocks the hips back over buckling knees with the head thrown back on the neck.
+- `gait`: six frames, three a step (contact with the heel striking and the back foot on its toe,
+  down with the head a beat behind, passing with the free knee through); the standing foot goes
+  back the same distance every frame, the near arm swings against the near leg.
+- The printer is a box and stays a box: it walks on its casters (the body comes up, the caster it
+  stands on stays on the floor on a longer stem: `plant`), lands with a squash and dust, rebounds.
+- Props: the clipboard is upright or drawn lying on its long side (`flat`), the cap has no leaning
+  variant; the tray is level in a hand and only a thrown tray is drawn as a sloping board (`pitch`).
+- Players: `players.py` used `shear_rows` for a fixed one-pixel chest offset (Mike, Jonathan); it
+  now composes two upright blocks (waist on the hips, chest a pixel forward). The output is
+  pixel-identical, so the strips and `players-anchors.json` were not rewritten (note: running
+  `players.py` today would change some foot anchors, because `build.py`'s leg drawing changed
+  after round 4; that drift predates this round and was left alone).
+- `anchors.json` regenerated (hands moved) and merged into `themes/b_helpdesk/enemies.json`
+  (`anim.aim`, six types). Cells, rows, frame counts and contour colours unchanged.
+- `contact_r5.py`: before = commit 9bc2519, nine poses per type (with the walk's three phases)
+  -> `docs/images/v0.17/colleagues-r5.png`.
+Not done: the legs under the Klant's coat and HR's skirt show little of the walk; arms are still
+straight bars at full stretch; the head has no turned or tipped drawing, it only moves on the neck.
+
+### Round 9: readable hits, a recoil, feet, a turn row (`build.py`, `heads.py`, `contact_r5.py`, 24 Dec 2026)
+
+Why: two reviewers on the round-8 build (art about 7.2, animation readability 6.9-7.5, movement
+believability about 6.5) with seven sheet-level asks. Method as before: code only (Claude, model
+claude-fable-5-2), no image model, no outside reference, concepts only; still no shear anywhere
+(`render` and `printer_frame` refuse lean, tilt, sway, rock, tip).
+
+- **Hit (row 4)**: frame 1 is a silhouette of its own: hips knocked back, chest out, the head three
+  pixels back past the hips on its neck, both arms flung up and out, the front foot off the floor,
+  the carried thing in the flung hand (`hit1` per type). The printer: up on its back caster (`rear`:
+  the box keeps upright sides, its floor line is drawn climbing to the front in level steps and
+  the casters hang under it), the lid jolted open, a paper scrap flying.
+- **Printer strike (rows 3 and 8, frame 1)**: a recoil (two pixels further back than the held tell,
+  reared, tray snapped in, lid shut, a puff of paper dust and scraps at the slot); the toner burst
+  blows the box flat, wide and off the floor. The feed wind-up rolls back 1, 2, 3 px (was 2, 4, 6)
+  so the recoil fits the cell.
+- **Walks**: the Klant's coat ends at mid-thigh (skirt 6 -> 3) over darker trousers, so his shoes
+  alternate in sight; HR's hem is 2 px shorter and her steps longer (`stride_k` 0.6 -> 0.85, lift 4).
+- **Continuity**: the slam's strike frame stays tall (knees giving, arms half way down, the thing
+  at the chest, a smear from overhead); the squash, the impact lines and the thing on the floor
+  are the follow-through (Scrum Master, HR). The Manager's charge (attack_b 1-2) is a bow: a
+  round back whose high point lies behind the shoulders, the head dropped ahead of the hips,
+  the arms coming down.
+- **Idle**: the Klant's watch arm comes up and out in front of his face and he taps it; the
+  Projectmanager raises her clipboard beside her face to read.
+- **Clusters**: an inner seam is one dark tone of the part beside it, the same along its run (it
+  was a blend, a new colour per pixel); `tidy` gives a lone pixel of shading (rim light, form
+  shade, seam) the colour of its neighbours, placed accents stay; a stage-0 idle frame went from
+  about 100-160 lone pixels to 50-70 and from 80-110 colours to 40-50. Redrawn by hand: the Manager's lower face, HR's
+  curls (lobes with a light and a shade cluster each), the Klant's crown (no spots) and coat
+  (lapels, a two-pixel belt, one front edge; no button line).
+- **Turn (row 11, 1 frame, frame 0)**: new. Seven front heads drawn as maps (`*_T` in `heads.py`,
+  keys `<name>_turn`), a front shoe, the shirt front centred, the printer's front face
+  (`printer_art(front=True)`). All stages. Every sheet is now 12 rows high.
+- `anchors.json` regenerated; merged into `themes/b_helpdesk/enemies.json` `anim.aim` (only the
+  printer's changed). `contact_r5.py`: before = febbbfb, eleven poses (with the fidget and the turn).
+Not done: the game does not use row 11 yet (`game/enemy_anim.gd` ROWS has no `turn`); the turn is
+one symmetric front pose, not a pair of three-quarter drawings; arms are still straight bars at
+full stretch; the head never tips; HR's and the Manager's hit keep a prop near the cell's edge.
+
+### Round 10 (24 Dec 2026, after review rounds 8-9: what blocks an 8)
+
+Model: Claude Fable 5.2 (Claude Code agent), 24 Dec 2026. Method: the same deterministic part rig
+(`build.py`, `heads.py`; no image model, no reference images, no repository sprites beyond the
+heads already in the rig); every row looked at at 1x, in greyscale and as 4x strips. Nothing is
+sheared: `render()` still refuses lean/tilt/sway/rock/tip.
+
+- **Run (row 12, 4 frames, every type; all stages)**: new, `sprint()`. Contact, flight, contact,
+  flight: the landing foot flat a little ahead of the hips with the other leg folded up behind;
+  then both feet off the floor, the pushing leg long behind on its toe, the other knee driven
+  forward, the body 2-3 px higher. The forward drive is drawn (chest block 2 px ahead of the hips,
+  round back, front shoulder down, head out in front). Arms bent at the elbow, the near elbow out
+  behind and the far fist out in front in the second step; the things clamped tight (tray,
+  hourglass, clipboard, phone, the Manager's pile and mug, HR's binder). The Printer scoots nose-up
+  on its back caster. Every sheet is now 13 rows high (264 x 832, bosses 336 x 1040).
+- **Stride**: `gait()` takes `step`: the standing foot goes back by exactly that many pixels every
+  frame (it was 5, 4, 5 for most types); the Stagiair's hand-made scurry likewise (6, 2, -2, -6).
+  The bosses' feet are given in sheet pixels (`feet_px`). New `stride.py` measures the feet in the
+  drawn sheets by sole colour, refuses a walk that is not constant, and writes `anim.stride` =
+  [walk, run] px per frame into `themes/b_helpdesk/enemies.json`: Klant [5, 15], Stagiair [4, 13],
+  Projectmanager [5, 15], Scrum Master [5, 15], Printer [3, 6] (caster roll, not measured),
+  Recruiter [5, 16], Manager [8, 19], HR [5, 14]. It also merges `anchors.json` into `anim.aim`
+  (changed: the Manager's A strike, [22, -43] -> [19, -38]).
+- **Death frames 2-3 (row 5)**: `glitch()` rewritten. Frame 2: 3-4 bands of rows slipped 1-2 px,
+  the head whole, the outline closed again after the slip, a teal/violet fringe at the ends of
+  the slipped bands and a few flakes off the edges. Frame 3: 5-6 bands up to 3 px, two dead scan
+  lines inside the body, the plain colleague (same pose, own eyes) in some bands, more flakes.
+  `mix_rows` is no longer used for it. Bosses and the printer too (its lid and screen are kept).
+- **Volume**: `torso_cut()` draws a tailored torso from a per-type profile (the Manager's suit,
+  the Klant's coat): sloping shoulders, the back in under the arm, the belly forward; planes in
+  three values. Manager: lit near lapel and shaded far one with notches, the chin's shadow on the
+  collar, a pull fold from the button, light on the round of the belly, the belly's shadow,
+  sleeve creases in the elbow, the fronts cut away at the hem, a vent. Klant: a leather belt that
+  pulls the coat in with gathers above it and its shadow below, a flared skirt, a pocket flap, a
+  fold on the near panel that swings with the near leg, a notch where the front laps over, a
+  vent; his fists hang bowed out at his sides (a real gap between arm and coat in idle and walk).
+  A hanging arm of these two keeps an ink line against the body. The Manager's `attack` frame 0:
+  the arm leaves the shoulder swung round to the front and points down the line (arm key `sx`),
+  no slab across the chest.
+- `contact_r5.py`: before = 3c0988c (round 9), poses with death 2-3 and run contact/flight.
+
+Not done: the game does not use row 12 or `anim.stride` yet (`game/enemy_anim.gd` ROWS has no
+`run`); the two steps of a run differ only in which arm and leg is near (with 4 frames there is
+no passing pose); short-legged types (Klant, Stagiair, Scrum Master) have a cramped contact
+frame; the Manager's left side has the pile where a gap would be; the other five types still
+have the plain rounded torso; at full stretch arms are still straight bars.
+
+## Animation pass, round 1 (25-26 Dec 2026, `build.py`, `game/main.gd`)
+
+A pass on motion only, after review round 10 named animation as what held the scores under 8
+(walks with weight, costume overlap, hit and death frames). Same cells, rows, frame counts and
+contours; still no shear anywhere (no row or column is slid; cloth is added, not moved).
+
+- **Walk** (`gait`, `weight=True`): squash and stretch in whole pixels: the down frame's torso a row
+  shorter (`drop` +1), the passing frame's neck a row longer (the head rides up a beat after the
+  hips). Overlap: the hands and what the torso carries trail the bob by a pixel (`lag`: up as the
+  body drops, down as it rises). A coat's, a jacket's or a skirt's hem swings out at the back
+  (`flare`: added cloth pixels at the back edge of the bottom rows, the edge colour and a fold
+  shade; most when the body drops; `cloth=1` for the Klant's coat, the Manager's jacket and HR's
+  skirt). Only figures with a skirt of 2 rows or more get the flare.
+- **Run** (`sprint`): the landing squashes a row, the flight stretches the neck a row, the hem
+  flies out behind (2, 3 in the flight), the carried things trail a pixel.
+- **Hit** (`HIT`, row 4): redrawn so it no longer reads as the startle: the body is knocked back
+  away from the player and folds round the blow (seat back behind the heels, the torso doubled
+  over and shorter, the head dropped forward, eyes shut) while the arms trail forward toward the
+  blow; the front foot skids; frame 2 half way back with a wince.
+- **Death** (row 5, frames 2-3, the human types): the body gives as the AI is pushed out: frame 2
+  the knees buckle and the arms drop, frame 3 it sags over bent knees with the head hanging, each
+  glitched as before (the head whole, the outline closed); then the plain colleague comes back up.
+- **Game** (`game/main.gd`): the walk cycle is a fraction of a whole cycle, so switching between
+  the 6-frame walk and the 4-frame run keeps the forward foot, and a colleague that stood, wound up
+  or was hit starts again from the contact frame; the drawn turn frame also shows on a run's
+  reversal; the player's walk frame follows the ground covered (`PLAYER_STRIDE` px a frame, not
+  ticks) and runs backwards while walking away from the aim (a backpedal).
+- **Not changed:** the players' drawn walk stays 4 frames: every worn piece, mutation overlay and
+  Super Senior strip is a 4-frame strip aligned to it.
+
+## Animation pass, round 2 (26 Dec 2026, after the round-1 reviews: Opus 7.2/7.3/7.0, agy 6.6/7.3/6.9)
+
+- **Hem**: the flare settles on the contact frame and kicks out on the down frame (`0, 2, 1`, the
+  coats `0, 2, 2`); HR's pencil skirt has no extra cloth; the Klant's run uses his own coat tails,
+  not both; a type that lifts its own chin on the passing frame gets no second lift (HR's neck).
+- **The Stagiair's scurry** (his own six frames, not `gait`): the landing squashes a row, the push-off
+  stretches the neck, the tray trails the bounce.
+- **Death**: what was flung up in the jolt falls in frames 2-3 (+4, then +9 px); the printer sinks
+  on its casters with the lid dropping open; frame 4 (the dazed, plain colleague) is half risen out
+  of the slump (knees still bent, back round), so it comes back up instead of popping upright;
+  frame 6 has a step's bob.
+- **Hit**: the Manager's hit no longer flings his near arm up (both trail toward the blow).
+- **Players** (`players.py`, then `players_senior.py` and `wear_remap.py` so every worn piece and
+  Super Senior strip follows): the arms swing through; on the second contact the far arm is back
+  behind the body and the near one hangs forward, the second passing frame has its own arms. Still
+  4 frames (the wear rule: idle frames 0-3 reuse walk frames 0 and 1, whose head and hands are
+  unchanged). Note: a re-run of `players.py` also takes up the rig's later fixes (a foot a pixel
+  off in a few frames); that drift was there before this pass.
+- **Game**: a colleague in its hit row faces the shot that landed (the fold and the knock agree);
+  the hit's white flash is one tick and the folded key pose 7 ticks (`HIT_F1`, was 4); a walk
+  restarts from the contact frame only after 6 ticks standing (no stutter from a tick's push in a
+  crowd); the idle is a calm breath with the type's fidget as a beat now and then
+  (`IDLE_SEQ`, 12 ticks a step), not the four frames in a loop; the player's first step is the
+  contact frame.
+- **Trial, off by default** (`game/light_fx.gd`; `--light-fx` or `?lightfx=1` on the Web): in the
+  floor's start room the ceiling pools hum and now and then stutter, dust motes drift down through
+  the light cones, a small banded pool of light walks with the player. Plain canvas in Godot, not a
+  three.js layer (one WebGL context, follows the y-sort and the hit-stop); a few additive sprites
+  and at most 56 one-pixel rects a frame. Not measured on a phone yet.
+
+## Animation pass, round 3 (26 Dec 2026, after the round-2 reviews: Opus 7.2/7.0/7.0, agy 6.8/7.3/7.0)
+
+- **The freed colleague was never seen** (Opus): `game/main.gd` `_freed_step` set `z_index = -1`
+  once the glitch was over, which put death frames 4-6 (the plain colleague dazed, then walking
+  off) under the room floor. It stays at 0 in the y-sorted crowd now, lighter (0.8 grey, 85 %),
+  dazed 0.45 s and walking off 0.9 s, fading over the last 0.4 s (`game/enemy_anim.gd`).
+- **Death timing**: the glitch frames uneven (`DEATH_GLITCH_AT`: the jolt 0.08 s, the sag to 0.20 s,
+  the slump to 0.42 s) so the slump is seen; the flung prop is at the top of its arc in frame 2
+  and lies on the floor by the front foot in frame 3.
+- **Idle**: idle frame 1 is frame 0 with the chest a row up (`make_sheet`), so the slow breath
+  (36 ticks a frame) never pumps an arm; the type's fidget (frames 2-3) runs on a timer of its own
+  per colleague, every 4-8 s.
+- **HR** (`fitted=True`): the pencil skirt never flares.
+- **Players**: on the second contact the near arm swings forward past the body and the far arm
+  back behind it.
+- **The player seen through a colleague** (`game/ghost.gdshader`): a 1 px outline in the player's
+  colour with a 12 % fill, not a flat 45 % body over the colleague's pose and contour.
+
+## Animation pass, round 4 (26 Dec 2026, after the round-3 reviews: Opus 7.1/7.3/7.1, agy 7.3/7.5/7.4)
+
+- **Death**: the flung prop rises 9 px in frame 2 (the top of its arc, clear of the sagging head);
+  only the main prop lands, on the floor by the front foot, in frame 3 (a binder or a stack a bit
+  higher so it stays in the cell), with a dust tick; frame 4 is a lower dazed crouch, so 3 -> 4
+  is a rise.
+- **The freed colleague** (`game/main.gd`): lifted and see-through (1.12, 72 %), not a grey
+  multiply that made it a dim live colleague; it walks off at 45 units/s (was 70) with a step every
+  0.22 s (`game/enemy_anim.gd`).
+- **Idle**: a long exhale (frame 0, 80 ticks) and a shorter in-breath (frame 1, 40 ticks).
+- **Walk**: the down frame is a pixel wider as it squashes (`puff` +1).
+- **Hit**: the Manager's near arm back (it lay across his chest as a flat bar).
+- **Contact shadows** under the colleagues 0.62 alpha (was 0.45): the feet plant on the dark floor.
+- **The see-through outline** (`game/ghost.gdshader`) only takes opaque pixels: the player's baked
+  floor shadow is not outlined.
+
+## Animation pass, round 5 (26 Dec 2026, after the round-4 reviews: Opus 7.5/7.3/7.2, agy 7.2/7.6/7.4, and Mark on the preview)
+
+- **The dropped prop is a thing of the room**: the freed colleague walks off empty-handed (death
+  frames 4-6 have no prop in the hand); what it dropped is drawn alone in the sheet's `prop` cell
+  (row 11, frame 6; `CONTRACT.md`), flat where it can lie flat (HR's binder on its back, the
+  Manager's mug on its side, the tray level), beside the front foot. Death frame 3 no longer has
+  it baked in (it was glitched with the body): the game lays the prop on the floor at the landing
+  (`game/main.gd` `_drop_prop`), under every character, steady, a little dimmer than the
+  colleagues, until the room changes (at most 16 at once). The landing's dust tick is drawn over
+  the glitch.
+- **No pop where the glitch ends**: each freed sprite has its own rim material; the rim, the
+  brightness and the alpha ease from the glitch's look to the calm one over 0.2 s (`CALM_RAMP`).
+- **A calmer walk**: every colleague's head travels 3-4 px a cycle (was 5-8): shallower dips, no
+  nod on top of the squash (measured from the sheets: Klant 4, Stagiair 3, Scrum Master 4,
+  Printer 4, Recruiter 3, Manager 5, HR 3). The Stagiair's scurry is grounded: one foot always on
+  the floor, a lean into it, the cups jiggling instead of the body hopping. The Manager's pile and
+  HR's binder lost a hand-set bounce that cancelled gait's trailing lag (agy).
+- **One stiff walk, on purpose** (Mark, 26 Dec: "Wel kan dit stijf lopen bij 1 character grappig
+  zijn"): the Projectmanager walks by the book: knees locked (`stiff`: the legs drawn as straight
+  bars, `draw_leg(straight=True)`), the legs swinging like a pair of compasses low over the floor,
+  heel striking toe-up, a two-pixel vault over each straight leg; above the belt nothing moves:
+  the chest out, the chin up, the near arm flat to her side, the clipboard held square in front
+  like a shield. The only figure without overlap, so it reads as her character.
+- **Tells over the crowd**: a colleague in its held tell with a colleague or the player standing in
+  front of it gets its threat contour drawn again over the crowd (`game/tellghost.gdshader`: only
+  the contour pixels, the pulse white as on the sprite; under the front furniture and the effects).
+  No z lift (round 3 showed that drew the whole body over the player and the front walls).
+- **The see-through player** is ice cyan (`GHOST_TINT`), apart from all six tell colours and the
+  warm-white hit flash, with a 6 % fill (was the player's orange and 12 %).
+- **The players walk in six frames** (contact, down, passing, twice; `players.py`): the standing
+  foot goes back a whole number of pixels every frame (Mike 4, Jonathan 5, Hank 3, Vera 3:
+  theme.json characters `stride`, so `main.gd` keeps the feet on the floor per character), the
+  body a row down on the down frame and a row up on the passing (2 px of head travel), the arms a
+  pendulum widest at the contacts; the near arm stays at the hip going forward (it hangs from the
+  back of the torso and lay across the chest as a bar), the far arm swings behind the body. The
+  Super Senior strips follow (`players_senior.py`, six frames). The worn pieces have eight frames
+  (`wear_remap.py`): the six walk frames and the idle's two breath poses (`IDLE_WEAR` 6, 7, 7, 6),
+  so the walk no longer has to keep the idle's hands; a hand keeps its piece through the swing
+  (by identity: sorting by x swapped them mid-stride), and a piece in the far hand is cut behind
+  the body while that arm is back.
+- **After the round-5 reviews** (Opus 7.4/7.0/7.1, agy 7.4/7.6/7.5): the Projectmanager's clipboard
+  held square in front of her chest like a shield (both hands under it), a 3 px vault, the locked
+  free leg higher at the passing; a contact shadow under every dropped prop, which is brighter
+  (0.94, was 0.84); the Stagiair's dropped tray has its two cups lying beside it; a freed colleague
+  still walking off no longer carries over into the next room; the see-through player also shows
+  behind a boss (bounds by the colleague's cell).
+- **Light overlay**: unchanged, off.

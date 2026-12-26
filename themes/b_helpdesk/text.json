@@ -1453,7 +1453,7 @@
         {"nl": "Je functietitel heeft nu het woord 'Senior'.", "en": "Your job title now includes the word 'Senior'."}
       ],
       "DEPT_HR": {"nl": "HR-afdeling", "en": "Human Resources"},
-      "QUIRK_HR": {"nl": "Bevrijde collega's laten soms uptime vallen. Heet 'verloop'.", "en": "Freed staff sometimes drop uptime. HR calls it attrition."},
+      "QUIRK_HR": {"nl": "Bevrijde collega's laten soms een hartje vallen. Heet 'verloop'.", "en": "Freed staff sometimes drop a heart. HR calls it attrition."},
       "FLOORNOTE_HR": [
         {"nl": "MEMO — Goed nieuws: het werkgeluk steeg 12 % nadat we 'Ontevreden' uit de enquête haalden.", "en": "MEMO — Good news: staff happiness rose 12 % after we removed 'Unhappy' from the survey."},
         {"nl": "BRIEF — Gefeliciteerd met 5 jaar! Bijgesloten je oorkonde, in zwart-wit. Kleur is voor het management.", "en": "LETTER — Congratulations on 5 years! Your certificate is enclosed, in greyscale. Colour is for leadership."},
@@ -2324,7 +2324,7 @@
       {"nl": "Thuis denken ze dat ik op heisessie ben. Week vier.", "en": "My family thinks I'm at an offsite. Week four."}
     ],
 
-    "NPC_COLLEGA_TRADE": {"nl": "Eén hartje uptime voor $%d uit de petty cash. Niet vragen.", "en": "One heart of uptime for $%d of petty cash. Don't ask."},
+    "NPC_COLLEGA_TRADE": {"nl": "Eén hartje voor $%d uit de petty cash. Niet vragen.", "en": "One heart for $%d of petty cash. Don't ask."},
 
     "NPC_COLLEGA_TRADED": {"nl": "Deal. Uitgeven voor het kwartaal sluit.", "en": "Deal. Spend it before the quarter closes."},
 
@@ -2594,7 +2594,7 @@
     "ACH_T_DOWN_RICH": {"nl": "Petty cash niet opgemaakt: %d", "en": "Petty Cash Unspent: %d"},
     "ACH_D_DOWN_RICH": {"nl": "Ga %d keer neer met € 500 of meer.", "en": "Go down holding € 500 or more %d times."},
     "ACH_T_DOWN_FULL_UPTIME_ROOM": {"nl": "Van groen naar rood: %d", "en": "Green To Red: %d"},
-    "ACH_D_DOWN_FULL_UPTIME_ROOM": {"nl": "Ga %d keer neer in een kamer die je vol binnenliep.", "en": "Go down %d times in a room you entered at full uptime."},
+    "ACH_D_DOWN_FULL_UPTIME_ROOM": {"nl": "Ga %d keer neer in een kamer die je met alle hartjes vol binnenliep.", "en": "Go down %d times in a room you entered with every heart full."},
     "ACH_T_DAYS_PLAYED": {"nl": "Dagen gewerkt: %d", "en": "Days Worked: %d"},
     "ACH_D_DAYS_PLAYED": {"nl": "Speel op %d verschillende dagen.", "en": "Play on %d different days."},
     "ACH_T_PLAY_STREAK": {"nl": "Aaneengesloten: %d", "en": "Consecutive: %d"},
@@ -2991,7 +2991,7 @@
     "ACH_H_W3_CLAWBACK_DESC": {"nl": "Ga 10 keer neer met $500 of meer petty cash op zak.", "en": "Go down 10 times with $500+ of petty cash unspent."},
     "ACH_H_W3_CLAWBACK_FLAVOR": {"nl": "Het restant gaat terug naar de pot. De pot heet 'bonus CEO'.", "en": "The remainder goes back to the pot. The pot is called 'CEO bonus'."},
     "ACH_H_W3_ALL_SYSTEMS_OPERATIONAL_NAME": {"nl": "Status: alles operationeel", "en": "Status: All Systems Operational"},
-    "ACH_H_W3_ALL_SYSTEMS_OPERATIONAL_DESC": {"nl": "Ga neer in een kamer die je met volle uptime betrad.", "en": "Go down in a room you entered at full uptime."},
+    "ACH_H_W3_ALL_SYSTEMS_OPERATIONAL_DESC": {"nl": "Ga neer in een kamer die je met alle hartjes vol betrad.", "en": "Go down in a room you entered with every heart full."},
     "ACH_H_W3_ALL_SYSTEMS_OPERATIONAL_FLAVOR": {"nl": "Het dashboard stond op groen. Het dashboard staat altijd op groen.", "en": "The dashboard was green. The dashboard is always green."},
     "ACH_H_W3_SELF_DOS_NAME": {"nl": "Self-DoS", "en": "Self-DoS"},
     "ACH_H_W3_SELF_DOS_DESC": {"nl": "Ga 10 keer neer door je eigen item.", "en": "Go down to your own item 10 times."},
@@ -3206,7 +3206,7 @@
 
     "ITEM_B_VERSE_OORKUSSENS_NAME": {"nl": "Verse Oorkussens", "en": "Fresh Headset Cushions"},
 
-    "ITEM_B_VERSE_OORKUSSENS_FLAVOR": {"nl": "Dempt zeventig procent van het kantoortuingezucht. Meer uptime.", "en": "Blocks seventy percent of open-plan sighing. More uptime."},
+    "ITEM_B_VERSE_OORKUSSENS_FLAVOR": {"nl": "Dempt zeventig procent van het kantoortuingezucht. Een hartje erbij.", "en": "Blocks seventy percent of open-plan sighing. One more heart."},
 
     "ITEM_B_OPGEVOERDE_NIETMACHINE_NAME": {"nl": "Opgevoerde Nietmachine", "en": "Overwound Stapler"},
 
@@ -3242,7 +3242,7 @@
 
     "ITEM_B_KOFFIEPOT_NAME": {"nl": "Verse Koffiepot", "en": "Fresh Coffee Pot"},
 
-    "ITEM_B_KOFFIEPOT_FLAVOR": {"nl": "Verse filterkoffie, minder dan een week oud. Herstelt uptime; vult na een paar kamers bij.", "en": "Fresh filter coffee, brewed less than a week ago. Restores uptime; refills after a few rooms."},
+    "ITEM_B_KOFFIEPOT_FLAVOR": {"nl": "Verse filterkoffie, minder dan een week oud. Geeft een hartje terug; vult na een paar kamers bij.", "en": "Fresh filter coffee, brewed less than a week ago. Gives a heart back; refills after a few rooms."},
 
     "ITEM_B_TEAMUITJE_NAME": {"nl": "Teamuitje-bon", "en": "Team Outing Voucher"},
 
@@ -3707,7 +3707,7 @@
 
     "CHAR_SYSADMIN_ROLE": {"nl": "De Sysadmin", "en": "The Sysadmin"},
 
-    "CHAR_SYSADMIN_DESC": {"nl": "Droog, sinds 2009 nergens van onder de indruk. Slaat een toetsenbord van vijf kilo rondom zich neer; elke derde klap een schokgolf. Veel uptime, korte reikwijdte.", "en": "Deadpan, unimpressed since 2009. Slams a five-kilo keyboard down all round him; every third slam sends a shockwave. Big uptime, short reach."},
+    "CHAR_SYSADMIN_DESC": {"nl": "Droog, sinds 2009 nergens van onder de indruk. Slaat een toetsenbord van vijf kilo rondom zich neer; elke derde klap een schokgolf. Veel hartjes, korte reikwijdte.", "en": "Deadpan, unimpressed since 2009. Slams a five-kilo keyboard down all round him; every third slam sends a shockwave. Lots of hearts, short reach."},
 
     "CHAR_SYSADMIN_START_0": {"nl": "Nee.", "en": "No."},
 
@@ -3765,9 +3765,9 @@
 
     "THEME_NAME": {"nl": "Have You Tried Turning It On and Off Again?", "en": "Have You Tried Turning It On and Off Again?"},
 
-    "UI_UPTIME": {"nl": "UPTIME", "en": "UPTIME"},
+    "UI_UPTIME": {"nl": "HARTJES", "en": "HEARTS"},
 
-    "UI_FIREWALL": {"nl": "FIREWALL", "en": "FIREWALL"},
+    "UI_FIREWALL": {"nl": "NOODSTROOM", "en": "BACKUP POWER"},
 
     "UI_INVOICE_LABEL": {"nl": "Verbruik deze maand:", "en": "Usage this month:"},
 
@@ -3801,7 +3801,7 @@
 
     "PERK_FIRE_RATE": {"nl": "+Behendigheid: snellere handjes", "en": "+Dexterity: faster hands, more throws"},
 
-    "PERK_HEALTH": {"nl": "+Conditie: twee blokjes uptime erbij", "en": "+Constitution: two more uptime blocks"},
+    "PERK_HEALTH": {"nl": "+Conditie: een hartje erbij", "en": "+Constitution: one more heart"},
 
     "PERK_MOVE_SPEED": {"nl": "+Snelheid: als eerste bij de taart", "en": "+Speed: first to the cake"},
 
@@ -3815,7 +3815,7 @@
 
     "UI_ACTIVE_NUKE": {"nl": "NOODSTOP! Volle klap voor de hele kamer!", "en": "EMERGENCY STOP! Maximum impact!"},
 
-    "UI_ACTIVE_HEAL": {"nl": "Verse koffie! Uptime weer aangevuld.", "en": "Fresh coffee! Uptime restored."},
+    "UI_ACTIVE_HEAL": {"nl": "Verse koffie! Een hartje terug.", "en": "Fresh coffee! A heart back."},
 
     "UI_ACTIVE_CHARM": {"nl": "Teamuitje! Ze gaan elkaar te lijf!", "en": "Team outing! Let them argue!"},
 
@@ -3837,7 +3837,7 @@
 
     "CHALLENGE_BEZUINIGING_NAME": {"nl": "Bezuinigingsronde", "en": "Budget Cuts"},
 
-    "CHALLENGE_BEZUINIGING_DESC": {"nl": "De helft van je uptime is wegbezuinigd. De targets niet.", "en": "Half your uptime has been cut. The targets have not."},
+    "CHALLENGE_BEZUINIGING_DESC": {"nl": "De helft van je hartjes is wegbezuinigd. De targets niet.", "en": "Half your hearts have been cut. The targets have not."},
 
     "CHALLENGE_DEADLINE_NAME": {"nl": "Deadline Was Gisteren", "en": "Deadline Was Yesterday"},
 
@@ -3849,7 +3849,7 @@
 
     "CHALLENGE_LEGEMAAG_NAME": {"nl": "Koffie op een Lege Maag", "en": "Coffee on an Empty Stomach"},
 
-    "CHALLENGE_LEGEMAAG_DESC": {"nl": "Je typt harder en sneller dan ooit, maar er zit nog maar een sprankje uptime in. Shit.", "en": "You type harder and faster than ever, but there is barely any uptime left in you. Shit."},
+    "CHALLENGE_LEGEMAAG_DESC": {"nl": "Je typt harder en sneller dan ooit, maar je hebt nog maar een half hartje. Shit.", "en": "You type harder and faster than ever, but you are down to half a heart. Shit."},
     "SENIOR_TIER_1": {"nl": "SUPER SENIOR", "en": "SUPER SENIOR"},
     "SENIOR_TIER_1_SUB": {"nl": "Tien jaar ervaring in vijf seconden.", "en": "Ten years of experience in five seconds."},
     "SENIOR_TIER_2": {"nl": "SUPER SENIOR 2", "en": "SUPER SENIOR 2"},

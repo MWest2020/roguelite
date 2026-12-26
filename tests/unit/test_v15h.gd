@@ -42,7 +42,7 @@ func test_a_hit_waits_longer_and_counts_game_time() -> void:
 	for i in 3:
 		fx.follow(s)
 	check(fx.play("de_klant-hit", "hit"), "free again once the game time of the gap has passed")
-	var a: Array = fx._players.filter(func(p: AudioStreamPlayer) -> bool: return p.playing)
+	var a: Array = fx._players.filter(func(p: AudioStreamPlayer2D) -> bool: return p.playing)
 	check(a.size() >= 1, "it plays on a voice")
 	# The pitch reaches the voices: two starts, two different pitches.
 	var pitches := {}
