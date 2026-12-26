@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """v0.17 the worn pieces re-seated on the style-A players (art/v017/players.py).
 
+Anim pass round 5: the player walks in six frames; every strip is now eight frames, the six walk
+frames and the idle's two breath poses (6-7), each re-seated from the old frame of the same moment
+(OLD_OF) onto the new frame's anchors; a hand keeps its piece through the swing (by identity, not
+by which side it is on), and a piece in the far hand is cut behind the body while that arm is back.
+
 The 105 wear strips (themes/b_helpdesk/wear/) were drawn on the v0.15q chibi figures (one frame
 geometry for all four: a 28 px front-facing head on rows 16-42, the hands on rows 44-46). The new
 figures are 3/4 view, the head 23-24 px wide on rows 9-30, the hands on rows 33-40, and each
@@ -84,15 +89,25 @@ def old_anchors():
     return out
 
 
+# Anim pass round 5: the player's walk is six frames; a worn piece has those six and the idle's two
+# breath poses (frames 6-7; game/main.gd IDLE_WEAR). Each new frame takes its pixels from the old
+# chibi frame of the same moment (OLD_OF) and its place from the new figure's own anchors.
+WALK_N = 6
+OLD_OF = [0, 0, 1, 2, 2, 3, 0, 1]
+FRAMES = len(OLD_OF)
+
+
 def new_anchors():
     a = json.loads((HERE / "players-anchors.json").read_text())["characters"]
     out = {}
     for cid, c in a.items():
         fr = []
-        for f in c["walk"]:
-            hands = sorted([f["hand_r"], f["hand_l"]], key=lambda p: p[0])
+        for f in list(c["walk"]) + [c["idle"][0], c["idle"][1]]:
+            # (round 5: a hand keeps its piece through the swing: the near hand (the character's
+            # right, the image's left at rest) takes what the old figure held on the viewer's left,
+            # whichever side of the body it swings to; sorting by x swapped them mid-stride)
             feet = sorted([f["feet"]["near"]["box"], f["feet"]["far"]["box"]], key=lambda b: b[0])
-            fr.append(dict(head=f["head"], eyes=sorted(f["eyes"], key=lambda p: p[0]), hand_l=hands[0], hand_r=hands[1],
+            fr.append(dict(head=f["head"], eyes=sorted(f["eyes"], key=lambda p: p[0]), hand_l=f["hand_r"], hand_r=f["hand_l"],
                            torso=f["torso"], feet=[[(b[0] + b[2]) / 2, (b[1] + b[3]) / 2 + 0.5] for b in feet]))
         out[cid] = dict(frames=fr, shirt=[tuple(int(c["shirt"][k][i:i + 2], 16) for i in (1, 3, 5)) for k in ("dark", "base", "light")])
     return out
@@ -221,7 +236,9 @@ def main():
     figs = {}
     for cid in CHARS:
         strip = {"eerstelijns": "speler", "hotdesker": "speler-snel", "sysadmin": "speler-zwaar", "vera": "speler-vera"}[cid]
-        figs[cid] = np.asarray(Image.open(THEME / "characters" / f"{strip}.png").convert("RGBA"))
+        walk_ = np.asarray(Image.open(THEME / "characters" / f"{strip}.png").convert("RGBA"))
+        idle_ = np.asarray(Image.open(THEME / "characters" / f"{strip}-idle.png").convert("RGBA"))
+        figs[cid] = np.concatenate([walk_[:, :WALK_N * FW], idle_[:, :2 * FW]], 1)      # the figure under frames 0-7
     new_variants = {}
     written = 0
     for key, rel in wear.items():
@@ -235,16 +252,26 @@ def main():
                 fh, sw = src.shape[0], src.shape[1] // 4
                 pad, top = (sw - FW) // 2, fh - int(below.get(key, 0)) - FH
                 frames = []
-                for k in range(4):
+                for j in range(FRAMES):
+                    k = OLD_OF[j]
                     s = src[:, k * sw:(k + 1) * sw]
-                    o, n = OLD[cid][k], NEW[cid]["frames"][k]
+                    o, n = OLD[cid][k], NEW[cid]["frames"][j]
                     if zone == "torso" and key in variants:
-                        fig = figs[cid][:, k * FW:(k + 1) * FW]
+                        fig = figs[cid][:, j * FW:(j + 1) * FW]
                         frames.append(pour(s, shirt_mask(fig, NEW[cid]["shirt"], n["torso"]), o, n, pad, top))
                     elif key == "headset" and cid == "eerstelijns":
                         frames.append(np.zeros_like(s))      # Mike's own headset is on his figure
                     else:
-                        frames.append(remap_frame(s, mapper(zone, key, o, n), o, n, pad, top))
+                        fr_ = remap_frame(s, mapper(zone, key, o, n), o, n, pad, top)
+                        # (round 5: while the far arm swings back behind the body, what its hand
+                        # holds is behind the body too: cut where the figure is)
+                        tc = (n["torso"][0] + n["torso"][2]) / 2
+                        if zone == "right_hand" and n["hand_r"][0] < tc:
+                            fig = figs[cid][:, j * FW:(j + 1) * FW]
+                            body = np.zeros(fr_.shape[:2], bool)
+                            body[top:top + FH, pad:pad + FW] = fig[..., 3] > 0
+                            fr_[body] = 0
+                        frames.append(fr_)
                 img = Image.fromarray(np.concatenate(frames, 1), "RGBA")
                 base = Path(alt).stem
                 if per_char:
@@ -298,7 +325,7 @@ def sheet(wear, zones, new_variants, figs):
         for j, cid in enumerate(CHARS):
             rel = new_variants.get(key, {}).get(cid, wear[key])
             w = Image.open(THEME / rel).convert("RGBA")
-            sw = w.width // 4
+            sw = w.width // FRAMES
             wf = w.crop((0, 0, sw, w.height))
             fig = Image.fromarray(figs[cid][:, :FW].copy(), "RGBA")
             cell = Image.new("RGBA", (CW, CH), (27, 31, 46, 255))
