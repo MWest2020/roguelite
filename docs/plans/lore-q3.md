@@ -17,7 +17,7 @@ Concepts only (AGENTS.md rules 1 and 2). Nyarlathotep and Azathoth are Lovecraft
 works are in the public domain (he died in 1937). We use two concepts from the originals: the
 travelling showman whose demonstrations draw crowds into the dark (the 1920 prose poem
 *Nyarlathotep*) and the blind, mindless god at the centre, lulled by thin monotonous piping
-(*The Dream-Quest of Unknown Kadath*). Every design below (looks, attacks, rooms, names, lines) is
+(*The Haunter of the Dark*, 1936). Every design below (looks, attacks, rooms, names, lines) is
 our own. Nothing is taken from later stories, games, films or art, and no player text names an
 inspiration. No gore (rule 3): spooky, never gory; possessed colleagues are freed, not killed.
 
