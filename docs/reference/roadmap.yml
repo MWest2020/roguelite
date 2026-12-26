@@ -273,6 +273,14 @@ phases:
       - {item: "v0.17e (Mark, 26 Dec 2026: 'geen manier om terug te gaan naar main menu ... een vervanging nodig voor het godot scherm. Een titelscreen dus.'): a pause menu (Esc, the pad's Start, the invoice slip on touch) with the way back to the main menu and a question before a run is lost; a title screen drawn from the game's own sprites with Continue, Start, Settings, Credits; our own boot splash and icon (no engine logo); tests/unit/test_v17_menus.gd", status: done, evidence: "https://github.com/MWest2020/roguelite/pull/130"}
       - {item: "Mark's bar (24 Dec 2026: 'nooit onder een 8', the quality of a top-tier action roguelite as the baseline): two independent reviewers score art, animation readability, attack telegraphing, game feel and the hearts UI at 8 or more; after three rounds 6.4-7.1 (docs/plans/v0.17.md §11)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.17.md#11-built-v017-24-dec-2026"}
       - {item: "playtest-v0.17 released (tag, Windows/Linux/Web, itch, the playtest site), once the bar above is met or Mark says ship", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/main/docs/plans/v0.17.md#7-phasing"}
+  - id: lore-q3
+    name: "Lore and quarter 3: the R&D floor, Nyarlathotep, Azathoth (Mark's mail of 26 Dec 2026, 22:12)"
+    summary: "a lore bible (the AI, the Greats and the Outer Ones in one office; R&D's portal), quarter 3 after the Congregation with the R&D floor and the Hold Queue, Nyarlathotep, Azathoth and the mid-boss B.U.D.D.Y. 2.0, an ending, and a more visual title screen"
+    done_means:
+      - {item: "The design (docs/plans/lore-q3.md): lore bible, floor plan for R&D and the Hold Queue, three bosses with phases and tells, three title concepts with a mockup, implementation outline, three questions with defaults; sparred with agy over three rounds", status: done, evidence: "https://github.com/MWest2020/roguelite/blob/v017/docs/plans/lore-q3.md"}
+      - {item: "Mark's answer on the three questions of docs/plans/lore-q3.md §10 (placement, ending, title), or the defaults", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/v017/docs/plans/lore-q3.md#10-mark-decides-each-with-the-default-if-there-is-no-answer"}
+      - {item: "L1 lore text and L2 title concept A built, each reviewed at Mark's bar (two reviewers, 8 or more)", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/v017/docs/plans/lore-q3.md#9-implementation-outline"}
+      - {item: "L3 the R&D floor with Nyarlathotep and B.U.D.D.Y. 2.0, and L4 the Hold Queue with Azathoth and the ending, built and reviewed at Mark's bar", status: open, evidence: "https://github.com/MWest2020/roguelite/blob/v017/docs/plans/lore-q3.md#9-implementation-outline"}
   - id: m2
     name: "M2: Vertical slice (Theme B)"
     summary: "floor 1 (the Helpdesk), every room type, 30 items, 10 enemies, 2 bosses, the power button, Sanity in its basic form"
@@ -324,3 +332,4 @@ nl:
     - "v0.17: wat de reviewers nog missen (de speler in stijl A, rijkere tekeningen, meer impact per treffer) of op Marks woord toch uitbrengen"
     - "v0.17d: de andere 29 collega's en bazen in dezelfde stijl tekenen, met hun aanvallen leesbaar getimed"
     - "De tweede reeks wapens, tot meer dan honderd, na v0.17"
+    - "Het verhaal en kwartaal 3: een R&D-vloer met een portaal, Nyarlathotep en Azathoth als nieuwe bazen; het ontwerp is klaar, de bouw volgt"
