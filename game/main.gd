@@ -100,7 +100,7 @@ const CALM_RAMP := 0.2
 ## DROP_POOL at once (the oldest goes), a little dimmer than the colleagues (DROP_TINT).
 const DROP_CELL := Vector2i(5, 11)
 const DROP_POOL := 16
-const DROP_TINT := Color(0.84, 0.84, 0.9, 1.0)
+const DROP_TINT := Color(0.94, 0.94, 0.98, 1.0)      # (round 5, Opus: 0.84 melted into the dark floor)
 ## Anim pass round 5: a held tell covered by a colleague or the player in front of it shows its
 ## threat contour over the crowd (TELL_GHOSTS at once): the tell is never hidden in a scrum.
 const TELL_GHOSTS := 8
@@ -169,6 +169,8 @@ var _drop_sprites: Array[Sprite2D] = []
 var _drop_next := 0
 var _drop_room: Object = null
 var _drop_has := {}
+var _freed_room: Object = null
+var _drop_mid := {}
 var _tell_root: Node2D
 var _tell_ghosts: Array[Sprite2D] = []
 var _held_now: Array[int] = []
@@ -1018,7 +1020,9 @@ func _update_ghost() -> void:
 		if en.alive[k] == 0 or not s.visible:
 			continue
 		var d := s.position - pf
-		if d.y > 0.0 and d.y < 30.0 and absf(d.x) < 20.0:
+		# (round 5, agy: by the colleague's own cell, so a boss in front shows it too)
+		var c: Vector2i = _anim_cells[en.type[k]] if en.type[k] < _anim_cells.size() and _anim_cells[en.type[k]].x > 0 else Vector2i(44, 50)
+		if d.y > 0.0 and d.y < maxf(30.0, c.y * 0.6) and absf(d.x) < maxf(20.0, c.x * 0.45):
 			covered = true
 			break
 	_player_ghost.visible = covered
@@ -1259,6 +1263,12 @@ func _build_nodes() -> void:
 		ds.visible = false
 		_drops.add_child(ds)
 		_drop_sprites.append(ds)
+		# (round 5, Opus: a contact shadow under it, so it lies on the floor and reads at 1x)
+		var dsh := Sprite2D.new()
+		dsh.name = "shadow"
+		dsh.show_behind_parent = true
+		dsh.centered = true
+		ds.add_child(dsh)
 	_fx.dust_frames.assign(pack.meta.get("props", {}).get("dust", []).map(func(rel): return pack.texture(rel)))
 	_fx.boom_frames.assign(pack.meta.get("props", {}).get("boom", []).map(func(rel): return pack.texture(rel)))
 	var spark_rel: String = pack.meta.get("props", {}).get("spark", "")
@@ -1910,7 +1920,10 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 
 ## v0.17 a contact shadow under a drawn colleague (the sheets have none baked in): a dark ellipse
 ## under the feet that stays on the floor and shrinks while it is off the ground.
-func _shadow(k: int, cell: Vector2i, off: Vector2) -> void:
+func _shadow(k: int, cell: Vector2i, off: Vector2, only_w := 0) -> void:
+	if only_w > 0:                      # (round 5: only build the shadow texture of that width)
+		_shadow_tex[only_w] = _shadow_texture(only_w)
+		return
 	var s := _enemy_sprites[k]
 	var sh: Sprite2D = s.get_node_or_null("shadow")
 	if sh == null:
@@ -1921,20 +1934,24 @@ func _shadow(k: int, cell: Vector2i, off: Vector2) -> void:
 		s.add_child(sh)
 	var w := 26 if cell.x >= 56 else 20
 	if not _shadow_tex.has(w):
-		var img := Image.create(w, 6, false, Image.FORMAT_RGBA8)
-		for y in 6:
-			for x in w:
-				var dx := (x + 0.5 - w / 2.0) / (w / 2.0)
-				var dy := (y + 0.5 - 3.0) / 3.0
-				if dx * dx + dy * dy <= 1.0:
-					img.set_pixel(x, y, Color(0.043, 0.039, 0.07, 0.62))      # (round 4: 0.45 hardly showed; the feet plant)
-		_shadow_tex[w] = ImageTexture.create_from_image(img)
+		_shadow_tex[w] = _shadow_texture(w)
 	sh.texture = _shadow_tex[w]
 	sh.visible = true
 	# The shadow stays on the floor: undo the lift, keep the sideways shift.
 	sh.position = Vector2(0, -2 - minf(off.y, 0.0))
 	var lift := clampf(-off.y / 6.0, 0.0, 0.5)
 	sh.scale = Vector2(1.0 - lift, 1.0 - lift)
+
+
+func _shadow_texture(w: int) -> ImageTexture:
+	var img := Image.create(w, 6, false, Image.FORMAT_RGBA8)
+	for y in 6:
+		for x in w:
+			var dx := (x + 0.5 - w / 2.0) / (w / 2.0)
+			var dy := (y + 0.5 - 3.0) / 3.0
+			if dx * dx + dy * dy <= 1.0:
+				img.set_pixel(x, y, Color(0.043, 0.039, 0.07, 0.62))      # (round 4: 0.45 hardly showed; the feet plant)
+	return ImageTexture.create_from_image(img)
 
 
 ## v0.17 the thrown thing in the hand of a directional tell (enemies.json `anim.aim`: the sheet of
@@ -2072,7 +2089,7 @@ func _freed_step(dt: float) -> void:
 				fs.modulate = Color(lerpf(1.3, 1.12, ramp), lerpf(1.3, 1.12, ramp), lerpf(1.3, 1.18, ramp), a)
 			var jit := float((int(age * 60.0) % 3) - 1) if not calm and age > 0.06 else 0.0
 			fs.position = GameView.to_screen(f[7]) + Vector2(jit, FEET)
-			# Round 5: the free lands as an impact: a pop (1.12 down to 1) over the first 0.1 s.
+			# (v0.17 round 5 once had a pop, 1.12 down to 1; a scale breaks the 1 px outline: whole size)
 			fs.scale = Vector2.ONE
 			keep.append(f)
 			continue
@@ -2126,7 +2143,11 @@ func _sheet_drops(sheet: Texture2D, cell: Vector2i) -> bool:
 			if img != null:
 				if img.is_compressed():
 					img.decompress()
-				has = not img.get_region(r).is_invisible()
+				var reg := img.get_region(r)
+				has = not reg.is_invisible()
+				if has:          # where the prop's pixels are, from the cell's bottom centre (its shadow goes there)
+					var u := reg.get_used_rect()
+					_drop_mid[key] = Vector2(u.get_center().x - cell.x / 2.0, u.end.y - cell.y)
 		_drop_has[key] = has
 	return bool(_drop_has[key])
 
@@ -2153,6 +2174,16 @@ func _drop_prop(fs: Sprite2D, t: int, feet: Vector2) -> void:
 	ds.position = feet.floor()
 	ds.modulate = Color(_enemy_tint.r * DROP_TINT.r, _enemy_tint.g * DROP_TINT.g, _enemy_tint.b * DROP_TINT.b, 1.0)
 	ds.visible = true
+	var dsh: Sprite2D = ds.get_node_or_null("shadow")
+	if dsh != null:
+		# under the prop's own pixels: the prop cell lies beside the front foot, its centre about
+		# cell.x / 4 in front of the feet (mirrored with the sprite)
+		var w := 14 if cell.x >= 56 else 12
+		if not _shadow_tex.has(w):
+			_shadow(-1, cell, Vector2.ZERO, w)
+		dsh.texture = _shadow_tex[w]
+		var mid: Vector2 = _drop_mid.get(fs.texture.get_rid(), Vector2(cell.x * 0.25, 0.0))
+		dsh.position = Vector2((-1.0 if ds.flip_h else 1.0) * roundf(mid.x), mid.y - 1.0)
 
 
 func _clear_drops() -> void:
@@ -2165,6 +2196,14 @@ func _clear_drops() -> void:
 func _drops_step() -> void:
 	if _drop_room != null and sim != null and _drop_room != sim.room:
 		_clear_drops()
+	# (round 5, agy: a freed colleague still walking off carried over into the next room)
+	if sim != null and _freed_room != sim.room:
+		if _freed_room != null:
+			for f in _freed:
+				f[0].visible = false
+				f[0].scale = Vector2.ONE
+			_freed.clear()
+		_freed_room = sim.room
 
 
 ## Round 5: a colleague in its held tell (its threat contour drawn) with a colleague or the player
