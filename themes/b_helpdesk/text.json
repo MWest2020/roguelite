@@ -3765,6 +3765,8 @@
 
     "THEME_NAME": {"nl": "Have You Tried Turning It On and Off Again?", "en": "Have You Tried Turning It On and Off Again?"},
 
+    "THEME_LOGO": {"nl": "Have You Tried\nTurning It On\nand Off Again?", "en": "Have You Tried\nTurning It On\nand Off Again?"},
+
     "UI_UPTIME": {"nl": "HARTJES", "en": "HEARTS"},
 
     "UI_FIREWALL": {"nl": "NOODSTROOM", "en": "BACKUP POWER"},

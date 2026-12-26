@@ -10,7 +10,7 @@ UI_DEBUG,projectiles %d  merged %d  flat %d  tick %.2f ms  fps %d,projectielen %
 UI_THEME_ERRORS,Theme data errors: %d (see log),Fouten in themadata: %d (zie log)
 UI_ITEM_COPIES,%s x%d,%s x%d
 UI_START,Press any key or button to start,Druk op een toets of knop om te beginnen
-UI_OPTIONS,Options,Opties
+UI_OPTIONS,Settings,Instellingen
 UI_CONTROLS,CONTROLS,BESTURING
 UI_SCHEME_MOUSE,WASD/arrows move + mouse aims and shoots,WASD/pijltjes lopen + muis richten/schieten
 UI_SCHEME_CLASSIC,WASD moves + arrows shoot (classic),WASD lopen + pijltjes schieten (klassiek)
@@ -58,21 +58,21 @@ UI_INTRO_MOUSE_1,LEFT MOUSE (HOLD): shoot at the pointer,LINKERMUIS (VASTHOUDEN)
 UI_INTRO_MOUSE_2,"E / SPACE: use (read, open, buy, talk)","E / SPATIE: actie (lezen, openen, kopen, praten)"
 UI_INTRO_MOUSE_3,"Q / RIGHT MOUSE: active item, F: SUPER SENIOR (with the Pin)","Q / RECHTERMUIS: actief item, F: SUPER SENIOR (met het speldje)"
 UI_INTRO_MOUSE_4,"TAB: character sheet, bestiary, achievements","TAB: karakterblad, bestiarium, prestaties"
-UI_INTRO_MOUSE_5,"O / ESC: options (controls, language)","O / ESC: opties (besturing, taal)"
-UI_INTRO_MOUSE_6,"GAMEPAD: sticks walk and shoot, A use, X card, RB senior","CONTROLLER: sticks lopen en schieten, A actie, X kaart, RB senior"
+UI_INTRO_MOUSE_5,"ESC: pause (settings, main menu), O: settings","ESC: pauze (instellingen, hoofdmenu), O: instellingen"
+UI_INTRO_MOUSE_6,"GAMEPAD: sticks walk and shoot, A use, X card, START pause","CONTROLLER: sticks lopen en schieten, A actie, X kaart, START pauze"
 UI_INTRO_CLASSIC_0,WASD: walk,WASD: lopen
 UI_INTRO_CLASSIC_1,ARROWS / LEFT MOUSE: shoot,PIJLTJES / LINKERMUIS: schieten
 UI_INTRO_CLASSIC_2,"E / SPACE: use (read, open, buy, talk)","E / SPATIE: actie (lezen, openen, kopen, praten)"
 UI_INTRO_CLASSIC_3,"Q / RIGHT MOUSE: active item, F: SUPER SENIOR (with the Pin)","Q / RECHTERMUIS: actief item, F: SUPER SENIOR (met het speldje)"
 UI_INTRO_CLASSIC_4,"TAB: character sheet, bestiary, achievements","TAB: karakterblad, bestiarium, prestaties"
-UI_INTRO_CLASSIC_5,"O / ESC: options (controls, language)","O / ESC: opties (besturing, taal)"
-UI_INTRO_CLASSIC_6,"GAMEPAD: sticks walk and shoot, A use, X card, RB senior","CONTROLLER: sticks lopen en schieten, A actie, X kaart, RB senior"
+UI_INTRO_CLASSIC_5,"ESC: pause (settings, main menu), O: settings","ESC: pauze (instellingen, hoofdmenu), O: instellingen"
+UI_INTRO_CLASSIC_6,"GAMEPAD: sticks walk and shoot, A use, X card, START pause","CONTROLLER: sticks lopen en schieten, A actie, X kaart, START pauze"
 UI_INTRO_TOUCH_0,LEFT THUMB: walk,LINKERDUIM: lopen
 UI_INTRO_TOUCH_1,RIGHT THUMB: aim and shoot,RECHTERDUIM: richten en schieten
 UI_INTRO_TOUCH_2,"USE: read, open, buy, talk","ACTIE: lezen, openen, kopen, praten"
 UI_INTRO_TOUCH_3,"CARD: active item, SENIOR: with the Pin, bar full","KAART: actief item, SENIOR: met het speldje, balk vol"
 UI_INTRO_TOUCH_4,"TAP THE HEARTS: character sheet, bestiary","TIK OP DE HARTJES: karakterblad, bestiarium"
-UI_INTRO_TOUCH_5,"TAP THE $$$: options (language, controls)","TIK OP DE $$$: opties (taal, besturing)"
+UI_INTRO_TOUCH_5,PAUSE BUTTON (TOP RIGHT): pause and main menu,PAUZEKNOP (RECHTSBOVEN): pauze en hoofdmenu
 UI_LEVEL,Lv %d,Nv %d
 UI_LEVEL_UP,PROMOTION! Level %d,PROMOTIE! Niveau %d
 UI_SHEET_XP,Level %d  -  xp %d/%d,Niveau %d  -  xp %d/%d
@@ -158,7 +158,7 @@ UI_FRONT_MENU_TITLE,Main menu,Hoofdmenu
 UI_FRONT_PLAY,Start shift,Dienst beginnen
 UI_FRONT_CHALLENGES,Challenges,Uitdagingen
 UI_FRONT_ACHIEVEMENTS,Achievements,Achievements
-UI_FRONT_OPTIONS,Options,Opties
+UI_FRONT_OPTIONS,Settings,Instellingen
 UI_FRONT_FILES,Other file,Ander dossier
 UI_FRONT_MEMO,MEMO FROM HR,MEMO VAN HR
 UI_FRONT_MENU_KEYS,UP/DOWN: CHOOSE   ENTER: OK   ESC: FILES,OMHOOG/OMLAAG: KIEZEN   ENTER: OK   ESC: DOSSIERS
@@ -193,3 +193,39 @@ UI_TOUCH_POWER,SENIOR,SENIOR
 UI_SENIOR_READY,F: SUPER SENIOR,F: SUPER SENIOR
 UI_SENIOR_READY_TOUCH,SUPER SENIOR,SUPER SENIOR
 UI_USE_COOLER,E/SPACE: WATER COOLER,E/SPATIE: WATERKOELER
+UI_PAUSE_TITLE_BAR,Coffee break,Koffiepauze
+UI_PAUSE_SUB,FLOOR %d  ·  SEED %s,VERDIEPING %d  ·  SEED %s
+UI_PAUSE_RESUME,Resume,Verder spelen
+UI_PAUSE_RESTART,New run,Nieuwe run
+UI_PAUSE_SHEET,Character sheet,Karakterblad
+UI_PAUSE_OPTIONS,Settings,Instellingen
+UI_PAUSE_TITLE,Back to main menu,Terug naar hoofdmenu
+UI_PAUSE_KEYS,UP/DOWN: CHOOSE   ENTER: OK   ESC: RESUME,OMHOOG/OMLAAG: KIEZEN   ENTER: OK   ESC: VERDER
+UI_PAUSE_KEYS_TOUCH,TAP A LINE   TAP OUTSIDE: RESUME,TIK OP EEN REGEL   TIK ERNAAST: VERDER
+UI_PAUSE_Q_TITLE,Back to the main menu?,Terug naar het hoofdmenu?
+UI_PAUSE_Q_TITLE_BODY,"This run is lost. Your file, achievements and unlocks stay saved.","Deze run gaat verloren. Je dossier, prestaties en ontgrendelingen blijven bewaard."
+UI_PAUSE_Q_RESTART,Start a new run?,Een nieuwe run beginnen?
+UI_PAUSE_Q_RESTART_BODY,"This run is lost and a new one starts. Your file, achievements and unlocks stay saved.","Deze run gaat verloren en er begint een nieuwe. Je dossier, prestaties en ontgrendelingen blijven bewaard."
+UI_PAUSE_NO,"No, play on","Nee, verder"
+UI_PAUSE_YES_TITLE,"Yes, stop","Ja, stoppen"
+UI_PAUSE_YES_RESTART,"Yes, new run","Ja, opnieuw"
+UI_TITLE_CONTINUE,Continue,Doorgaan
+UI_TITLE_CONTINUE_SUB,FILE %d  ·  %s,DOSSIER %d  ·  %s
+UI_TITLE_START,Start,Start
+UI_TITLE_START_SUB,PICK ONE OF THREE PERSONNEL FILES,KIES EEN VAN DRIE PERSONEELSDOSSIERS
+UI_TITLE_OPTIONS,Settings,Instellingen
+UI_TITLE_OPTIONS_SUB,"CONTROLS, LANGUAGE, SOUND","BESTURING, TAAL, GELUID"
+UI_TITLE_CREDITS,Credits,Credits
+UI_TITLE_CREDITS_SUB,WHO MADE THIS,WIE DIT GEMAAKT HEEFT
+UI_TITLE_QUIT,Clock out,Uitklokken
+UI_TITLE_QUIT_SUB,QUIT THE GAME,HET SPEL AFSLUITEN
+UI_CREDITS_TITLE,Credits,Credits
+UI_CREDITS_ROLE_0,A GAME BY,EEN SPEL VAN
+UI_CREDITS_TEXT_0,Westerweel Works,Westerweel Works
+UI_CREDITS_ROLE_1,"DESIGN, CODE, PIXEL ART, MUSIC AND SOUND","ONTWERP, CODE, PIXELART, MUZIEK EN GELUID"
+UI_CREDITS_TEXT_1,Made for this game,Speciaal voor dit spel gemaakt
+UI_CREDITS_ROLE_2,FONTS (SIL OPEN FONT LICENSE 1.1),LETTERTYPES (SIL OPEN FONT LICENSE 1.1)
+UI_CREDITS_TEXT_2,VT323 (c) 2011 The VT323 Project Authors; Silkscreen (c) 2001 The Silkscreen Project Authors,VT323 (c) 2011 The VT323 Project Authors; Silkscreen (c) 2001 The Silkscreen Project Authors
+UI_CREDITS_ROLE_3,ENGINE (MIT LICENSE),ENGINE (MIT-LICENTIE)
+UI_CREDITS_TEXT_3,"Godot Engine (c) 2014-present Godot Engine contributors, (c) 2007-2014 Juan Linietsky, Ariel Manzur","Godot Engine (c) 2014-heden Godot Engine contributors, (c) 2007-2014 Juan Linietsky, Ariel Manzur"
+UI_CREDITS_THANKS,Thanks for clocking in.,Bedankt voor het inklokken.

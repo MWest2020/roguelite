@@ -88,6 +88,29 @@
       {"id": "legemaag", "name": "CHALLENGE_LEGEMAAG_NAME", "desc": "CHALLENGE_LEGEMAAG_DESC", "stats": {"damage": {"mult": 1.5}, "fireRate": {"mult": 1.25}, "health": {"mult": 0.34}}, "goal_floor": 3}
     ]
   },
+  "title": {
+    "_doc": "v0.17 the title screen (game/title_menu.gd; Mark, 26 Dec 2026: 'een titelscreen ... de artstyle wat er allemaal in de game zit'): logo is the string key of the name as a logo (lines split on a newline); floor_y where the wall meets the carpet; props stand on the wall's foot (x their middle, bottom their lowest pixel); cast are the possessed colleagues in their idle row (enemies.json id, x of the feet, feet y, flip to face left); the four player characters stand at players_x on players_feet, the two on the right facing left.",
+    "logo": "THEME_LOGO",
+    "floor_y": 132,
+    "props": [
+      {"sprite": "props/vending-coffee-lit.png", "x": 22, "bottom": 140},
+      {"sprite": "room/cooler.png", "x": 50, "bottom": 136},
+      {"sprite": "room/plant.png", "x": 432, "bottom": 136},
+      {"sprite": "room/copier.png", "x": 460, "bottom": 137}
+    ],
+    "cast": [
+      {"id": "boss_manager", "x": 82, "feet": 166},
+      {"id": "de_klant", "x": 128, "feet": 160},
+      {"id": "de_stagiair", "x": 40, "feet": 176},
+      {"id": "de_scrum_master", "x": 150, "feet": 182},
+      {"id": "boss_hr", "x": 398, "feet": 166, "flip": true},
+      {"id": "de_projectmanager", "x": 352, "feet": 160, "flip": true},
+      {"id": "de_printer", "x": 440, "feet": 176, "flip": true},
+      {"id": "de_recruiter", "x": 330, "feet": 182, "flip": true}
+    ],
+    "players_x": [44, 106, 374, 436],
+    "players_feet": 244
+  },
   "ui": {
     "font": "fonts/VT323-Regular.ttf",
     "smallFont": "fonts/Silkscreen-Regular.ttf",

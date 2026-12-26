@@ -1,0 +1,121 @@
+class_name PixelUi
+extends Control
+## v0.17 the shared drawing of the menu screens that are their own Control (the title and menu
+## screens, game/title_menu.gd; the pause menu, game/pause_menu.gd): the theme's two pixel faces
+## set up for the 480x270 grid, the palette, and the HUD's text and list helpers on this canvas.
+## A screen sets `pack` and `pal` before it enters the tree.
+
+var pack: ThemePack
+var pal := {}
+var touch_on := false
+var _font: FontFile
+var _small: FontFile
+## [Rect2, kind, index] of what can be clicked on the screen drawn last.
+var _hits: Array = []
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	size = Vector2(GameView.SIZE)
+	var ui: Dictionary = pack.meta.get("ui", {}) if pack != null else {}
+	_font = _pixel_font(ui.get("font", ""))
+	_small = _pixel_font(ui.get("smallFont", ""))
+
+
+func _pixel_font(rel: String) -> FontFile:
+	if rel.is_empty() or pack == null:
+		return null
+	var f: FontFile = pack.dir_resource(rel)
+	if f == null:
+		return null
+	f.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+	f.hinting = TextServer.HINTING_NONE
+	f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+	return f
+
+
+func _c(token: String) -> Color:
+	return pal.get(token, Color.MAGENTA)
+
+
+## The kind and index of the first hit rect under `p`, or ["", -1].
+func hit_at(p: Vector2) -> Array:
+	for h in _hits:
+		if (h[0] as Rect2).has_point(p):
+			return [h[1], h[2]]
+	return ["", -1]
+
+
+## A vertical list of menu lines in the main menu's look: the picked one on a faint orange bar
+## with a bar at its left edge, in the player's orange. Each line is a hit rect of `kind`.
+## `subs` (optional, per line) is a small grey line beside the label.
+func _menu_list(labels: Array, pick: int, x: float, y0: float, step: float, width: float, kind: String, subs: Array = [], font_size := 20) -> void:
+	for k in labels.size():
+		var on := k == pick
+		var y := y0 + k * step
+		var r := Rect2(x, y - roundf(font_size * 0.85), width, step - 2)
+		if on:
+			draw_rect(r, Color(_c("player"), 0.18))
+			draw_rect(Rect2(r.position, Vector2(3, r.size.y)), _c("player"))
+		_say(_font, font_size, str(labels[k]), Vector2(x + 10, y), _c("player") if on else _c("paper"))
+		if k < subs.size() and not str(subs[k]).is_empty():
+			_say(_small, 8, str(subs[k]), Vector2(r.end.x - 6, y - 4), _c("wall") if not on else _c("desk"), true)
+		_hits.append([r, kind, k])
+
+
+## A dark panel with a 1 px frame (the confirmations and the pause menu).
+func _panel(box: Rect2, frame: Color) -> void:
+	draw_rect(box.grow(1), _c("ink"))
+	draw_rect(box, _c("night"))
+	draw_rect(box, frame, false, 1.0)
+
+
+## Two answer buttons side by side in `box` (no on the left, yes on the right); `yes_on` marks
+## the picked one. Hit kind "confirm", index 0 (no) or 1 (yes).
+func _answer_buttons(box: Rect2, labels: Array, yes_on: bool, danger: Color) -> void:
+	var w := (box.size.x - 60.0) / 2.0
+	for k in 2:
+		var on := (k == 1) == yes_on
+		var r := Rect2(box.position.x + 20 + k * (w + 20), box.end.y - 34, w, 22)
+		draw_rect(r, (danger if k == 1 else _c("slate")) if on else _c("ink"))
+		draw_rect(r, _c("paper") if on else _c("slate"), false, 1.0)
+		var t: String = labels[k]
+		_say(_font, 16, t, Vector2(r.position.x + (r.size.x - _w(_font, 16, t)) / 2.0, r.end.y - 6), _c("paper") if on else _c("wall"))
+		_hits.append([r, "confirm", k])
+
+
+# --- text helpers (the HUD's, on this canvas) ---------------------------------------------------
+
+func _w(font: Font, font_size: int, text: String) -> float:
+	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x if font != null else 0.0
+
+
+func _centred(font: Font, font_size: int, text: String, y: float, colour: Color, cx := -1.0) -> void:
+	if font == null or text.is_empty():
+		return
+	var mid := GameView.SIZE.x / 2.0 if cx < 0.0 else cx
+	draw_string(font, Vector2(floorf(mid - _w(font, font_size, text) / 2.0), y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
+
+
+func _say(font: Font, font_size: int, text: String, at: Vector2, colour: Color, right := false) -> void:
+	if font == null or text.is_empty():
+		return
+	var x := at.x - (_w(font, font_size, text) if right else 0.0)
+	draw_string(font, Vector2(floorf(x), floorf(at.y)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
+
+
+func _wrap_words(font: Font, font_size: int, text: String, width: float) -> PackedStringArray:
+	var out := PackedStringArray()
+	if font == null:
+		return out
+	var line := ""
+	for word in text.split(" ", false):
+		var t: String = word if line.is_empty() else line + " " + word
+		if not line.is_empty() and _w(font, font_size, t) > width:
+			out.append(line)
+			line = word
+		else:
+			line = t
+	if not line.is_empty():
+		out.append(line)
+	return out
