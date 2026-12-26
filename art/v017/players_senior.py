@@ -13,7 +13,7 @@ that frame's own anchors (head box, eyes, hands, shirt, feet), so nothing is pla
 The canvas is 18 px wider each side and 16 px taller than the 40 x 61 walk cell (76 x 77), the
 feet where the walk strip has them (the game stands every strip bottom-centred on the feet).
 
-Writes themes/b_helpdesk/characters/senior/<character id>-<tier>.png (4 walk frames) and the
+Writes themes/b_helpdesk/characters/senior/<character id>-<tier>.png (6 walk frames since anim pass round 5) and the
 sheet docs/images/v0.17/players-senior.png. Deterministic: no random numbers. Run as
   cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/players_senior.py
 """
@@ -47,7 +47,7 @@ BY_NAME = {c.name: c for c in P.ALL}
 
 
 def walk(name, pal=None, head_map=None):
-    """The four walk frames of a character (cells without the floor shadow) and their anchors,
+    """The walk frames (six) of a character (cells without the floor shadow) and their anchors,
     with palette letters of the head replaced and, if given, another head map."""
     c = BY_NAME[name]
     keep = copy.deepcopy(P.HEADS[name])
@@ -164,7 +164,7 @@ def jonathan(tier):
             x1 = PX + 9 - i
             front.line(x1 - (4 + tier + (i * 3 + k) % 4), y, x1, y, S.CYAN[1], 200)
         laps = [0, 0, 1, 2, 2][tier - 1]
-        bob = [0, -1, 0, 1][k]
+        bob = [0, -1, -1, 0, 1, 1][k]                    # (round 5: six walk frames)
         sy = PY + A["torso"][1]
         for i, (lx, ly) in enumerate([(PX - 6, sy - 8), (PX + FW - 3, sy - 16)][:laps]):
             lp = Layer(W, H)
@@ -269,7 +269,7 @@ def vera(tier):
         back, front = Layer(W, H), Layer(W, H)
         tx0, ty0, tx1, ty1 = A["torso"]
         n = [2, 4, 5, 6, 8][tier - 1]
-        sway = [0, 1, 0, -1][k]
+        sway = [0, 1, 1, 0, -1, -1][k]                   # (round 5: six walk frames)
         fans = {2: [(-1, 40), (1, 40)], 4: [(-1, 25), (-1, 60), (1, 25), (1, 60)],
                 5: [(-1, 20), (-1, 50), (-1, 80), (1, 30), (1, 65)],
                 6: [(-1, 15), (-1, 45), (-1, 75), (1, 15), (1, 45), (1, 75)],

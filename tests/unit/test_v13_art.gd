@@ -139,7 +139,10 @@ func test_player_at_the_colleagues_size_with_wearables_on_its_frame() -> void:
 		# v0.14: a strip may have rows on top (a hat, rising hair); main.gd draws it bottom-centred.
 		# v0.15f: the mutations (wear_behind) grew a wider frame round the figure.
 		var grown: bool = (pack.meta.get("wear_behind", []) as Array).has(key)
-		check(w != null and (w.get_width() == sp.get_width() or (grown and w.get_width() % frames == 0)) and w.get_height() >= sp.get_height(), "wearable %s is drawn on the player's frame" % key)
+		# Anim pass round 5: a worn piece has the player's walk frames and two idle frames
+		# (main.gd WEAR_FRAMES), each the player's frame width (a mutation's wider).
+		var wf := preload("res://game/main.gd").WEAR_FRAMES
+		check(w != null and (w.get_width() == sp.get_width() / frames * wf or (grown and w.get_width() % wf == 0)) and w.get_height() >= sp.get_height(), "wearable %s is drawn on the player's frame" % key)
 	for c in pack.meta.get("characters", {}).get("list", []):
 		var t := pack.texture(str(c.get("sprite", "")))
 		check(t != null and absi(t.get_height() - sp.get_height()) <= 4, "character %s at the same height" % c.get("id"))

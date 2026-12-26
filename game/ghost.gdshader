@@ -7,7 +7,7 @@ shader_type canvas_item;
 
 uniform vec4 tint : source_color = vec4(1.0, 0.75, 0.4, 1.0);
 uniform float alpha = 0.45;
-uniform float fill = 0.12;
+uniform float fill = 0.06;      // (anim pass round 5: 0.12 muddied the colleague in front)
 
 void fragment() {
 	vec2 px = TEXTURE_PIXEL_SIZE;
