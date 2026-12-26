@@ -641,4 +641,10 @@ contours; still no shear anywhere (no row or column is slid; cloth is added, not
   so the walk no longer has to keep the idle's hands; a hand keeps its piece through the swing
   (by identity: sorting by x swapped them mid-stride), and a piece in the far hand is cut behind
   the body while that arm is back.
+- **After the round-5 reviews** (Opus 7.4/7.0/7.1, agy 7.4/7.6/7.5): the Projectmanager's clipboard
+  held square in front of her chest like a shield (both hands under it), a 3 px vault, the locked
+  free leg higher at the passing; a contact shadow under every dropped prop, which is brighter
+  (0.94, was 0.84); the Stagiair's dropped tray has its two cups lying beside it; a freed colleague
+  still walking off no longer carries over into the next room; the see-through player also shows
+  behind a boss (bounds by the colleague's cell).
 - **Light overlay**: unchanged, off.

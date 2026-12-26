@@ -2274,15 +2274,18 @@ def pm_rows():
     # clipboard held up square in front of her like a shield. Everyone else walks with weight and
     # overlap, so this reads as her, not as a missing frame. The standing foot still goes back
     # 5 px a frame (stride.py pins it).
+    # (round 5, Opus: the clipboard square in front of her chest like a shield, both hands at its
+    # lower corners, not presented at the side; the vault 3 px, the locked free leg higher at the
+    # passing, so the compass sweep shows at 1x)
     pose = dict(hunch=-1, head=(1, -1), stiff=True, eyes="glow",
-                arms=w(a=w(h=(-3, 12), el="back", z=34), b=w(h=(7, 4), el="down", z=71)))
+                arms=w(a=w(h=(-1, 12), el="down", z=74), b=w(h=(6, 12), el="down", z=74)))
     walk = []
     for i in range(6):
         k = i % 3
         front = [(8, 0, "up"), (3, 0, "flat"), (-2, 0, "flat")][k]            # the standing leg
-        swing = [(-7, 0, "down"), (-5, 1, "down"), (2, 2, "flat")][k]          # the free leg, locked, just off the floor
+        swing = [(-7, 0, "down"), (-5, 1, "down"), (2, 3, "flat")][k]          # the free leg, locked, just off the floor
         legs = w(a=swing, b=front) if i < 3 else w(a=front, b=swing)
-        walk.append(mrg(w(**pose), legs=legs, bob=(1, 1, -1)[k], things=[CLIP(y=2)]))
+        walk.append(mrg(w(**pose), legs=legs, bob=(1, 0, -2)[k], things=[T("clipboard", "s", 3, 7, 76, big=True, thumb=False)]))
     tuck = lambda x=5, y=9: T("clipboard", "s", x, y, 45, big=True, thumb=False)
     # the run: long legs, the clipboard clamped under the far arm against her side, the near arm pumping
     run = sprint(reach=7, step=15, kick=6, knee=5, air=2, dip=1, hunch=3, shift=2, head=(3, 1), far=False,
@@ -3085,8 +3088,12 @@ def make_sheet(base, cell, nrows, stage, ch, rows, anchors=None):
                 if landed["things"]:
                     # the prop alone, drawn where render() puts a floor thing (its own outline)
                     th_ = landed["things"][0]
-                    prop = fit(THINGS[th_["kind"]](CW // 2 + landed.get("dx", 0) + th_["x"], Cell.GROUND + th_["y"], **th_["kw"]),
-                               f"{base} prop")
+                    px0 = CW // 2 + landed.get("dx", 0) + th_["x"]
+                    raw = THINGS[th_["kind"]](px0, Cell.GROUND + th_["y"], **th_["kw"])
+                    if th_["kind"] == "tray":         # (round 5, Opus: a bare bar did not read: its cups lie beside it)
+                        over(raw, t_cup(px0 - 10, Cell.GROUND - 2, lying=1))
+                        over(raw, t_cup(px0 - 16, Cell.GROUND - 3, lying=-1))
+                    prop = fit(raw, f"{base} prop")
                     # and the dust tick of the landing, over the glitched frame (it jitters with it)
                     dusty = draw(mrg(sag(2), things=[DUST((10, -1, 1), (17, -2, 1))]), "death2d")
                     dd = (dusty != b3).any(-1) & (dusty[..., 3] > 0)
