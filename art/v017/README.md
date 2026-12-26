@@ -720,3 +720,6 @@ contours; still no shear anywhere (no row or column is slid; cloth is added, not
   cone with it. Credits: the thanks line clear of the walkers, the licence page with the engine's
   third-party parts (Engine.get_copyright_info) and real paragraph gaps. Splash: no floating bar
   under the foot; the Web splash drawn pixelated.
+- **After the round-3 review** (Opus 8/8/6.5/8, overall 8): the licence page scrolls (up/down, Enter
+  a screenful on, arrows mark more above or below), so the engine's third-party list is no longer
+  cut off; the credits' keys line under the walkers. `--show-licences` for screenshots.

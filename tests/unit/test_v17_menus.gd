@@ -243,6 +243,15 @@ func test_title_menu() -> void:
 	eq(m.credits_page, 1, "turns to the licences")
 	m.press("back")
 	eq(m.credits_page, 0, "back: the credits")
+	m.credits_page = 1
+	m._licence_lines = 60
+	m.press("down")
+	eq(m.licence_scroll, 4, "down scrolls the licences")
+	m.press("ok")
+	eq(m.licence_scroll, 4 + TitleMenu.LICENCE_ROWS - 2, "ok: the next screenful")
+	m.press("ok")
+	m.press("ok")
+	eq(m.credits_page, 0, "past the end: back to the credits")
 	m.click(TitleMenu.BACK_RECT.get_center())
 	eq(m.state, TitleMenu.S.TITLE, "the back arrow: the title")
 	check(not m.title_items().has("quit"), "no Quit unless the build can quit")
