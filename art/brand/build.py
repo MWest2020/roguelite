@@ -110,14 +110,11 @@ def crt(scale_glow=True):
 
 def splash():
     """The emblem at twice its pixel size (76x72 of the 480x270 grid: big enough on a phone), a
-    flat two-step floor shadow under its foot; nothing else on the game's own background."""
+    nothing else on the game's own background."""
     img = Image.new("RGBA", (480, 270), INK)
     emblem = crt().resize((38 * 2, 36 * 2), Image.NEAREST)
     ex = (480 - emblem.width) // 2
     ey = (270 - emblem.height) // 2 - 8
-    foot = ey + emblem.height - 4
-    rect(img, ex + 10, foot + 3, ex + emblem.width - 11, foot + 4, SLATE)
-    rect(img, ex + 18, foot + 5, ex + emblem.width - 19, foot + 6, NIGHT)
     img.alpha_composite(emblem, (ex, ey))
     return img
 

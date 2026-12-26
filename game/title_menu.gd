@@ -529,14 +529,16 @@ func _title_scene() -> void:
 	if not cut:
 		for k in 2:
 			var cx := 112.0 + k * 256.0
+			# The right tube's flicker takes its light with it.
+			if k == 1 and not (fmod(_t, 7.0) < 6.6 or int(_t * 20.0) % 3 != 0):
+				continue
 			for step in 3:
-				var top := 18.0 + step * 4.0
 				var bot := floor_y + 40.0
 				var a := 0.035 + step * 0.012
 				var tw := 20.0 - step * 5.0
 				var bw := 70.0 - step * 18.0
 				draw_colored_polygon(PackedVector2Array([Vector2(cx - tw, 8), Vector2(cx + tw, 8), Vector2(cx + bw, bot), Vector2(cx - bw, bot)]),
-					Color(_c("fluorescent"), a * (1.0 if top > 0 else 1.0)))
+					Color(_c("fluorescent"), a))
 			_pool(Vector2(cx, floor_y + 40.0), Vector2(78, 18), _c("fluorescent"), 0.05)
 		for side in 2:
 			var px := (float(xs[0]) + float(xs[1])) / 2.0 if side == 0 else (float(xs[2]) + float(xs[3])) / 2.0
@@ -571,6 +573,11 @@ func _title_scene() -> void:
 		if on:
 			draw_rect(Rect2(x - 6, 8, 52, 1), Color(_c("fluorescent"), 0.25))
 	_vignette()
+	if cut:
+		# The power cut darkens the whole office (the city outside stays lit); the menu stays.
+		draw_rect(Rect2(Vector2.ZERO, GameView.SIZE), Color(_c("ink"), 0.62))
+		if _skyline != null:
+			draw_texture_rect(_skyline, WINDOW, false, Color(1, 1, 1, 0.75))
 
 
 ## A light pool on the floor: three flat stepped ellipses (pixel art: no gradient).
@@ -748,13 +755,13 @@ func _credits() -> void:
 			y += 12 if not long else 10
 		y += 7
 		k += 1
-	_centred(_font, 16, tr("UI_CREDITS_THANKS"), 206, _c("player"))
+	_centred(_font, 16, tr("UI_CREDITS_THANKS"), 200, _c("player"))
 	# The four walking left to right, one after another, their feet on the carpet.
 	var n := characters.size()
 	for j in n:
 		var ch: Dictionary = characters[j]
 		var x := fmod(_t * 26.0 + j * 64.0, 480.0 + 64.0 * n) - 40.0
-		_walker(ch, Vector2(x, 254), x + 40.0)
+		_walker(ch, Vector2(x, 262), x + 40.0)
 	_hint("UI_CREDITS_KEYS")
 
 
@@ -762,7 +769,12 @@ func _licences() -> void:
 	_header("UI_CREDITS_LICENCES")
 	draw_rect(Rect2(16, 34, 448, 222), Color(_c("ink"), 0.85))
 	var y := 46.0
-	var text := Engine.get_license_text().replace("\n\n", "\n \n")
+	var parts := []
+	for info in Engine.get_copyright_info():
+		var nm := str(info.get("name", ""))
+		if not nm.is_empty() and nm != "Godot Engine":
+			parts.append(nm)
+	var text := Engine.get_license_text().replace("\n\n", "\n \n") + "\n \n" + tr("UI_CREDITS_THIRD_PARTY") % ", ".join(parts)
 	for para in text.split("\n"):
 		for line in _wrap_words(_small, 8, para, 432.0):
 			if y > 248.0:
@@ -770,7 +782,7 @@ func _licences() -> void:
 			_say(_small, 8, line, Vector2(24, y), _c("paper"))
 			y += 9
 		if para.strip_edges().is_empty():
-			y -= 4
+			y += 4
 	_hint("UI_CREDITS_LICENCE_KEYS")
 
 

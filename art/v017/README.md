@@ -708,3 +708,15 @@ contours; still no shear anywhere (no row or column is slid; cloth is added, not
   eyes out, first after 3.6 s, then every 9 s. Continue falls back to the first filled file when the
   last one was shredded. Credits on a plate, the licence lines bright, a keys line, a second page
   with the engine's licence text (Engine.get_license_text). The splash's emblem at 2x.
+- **After the round-2 reviews** (Opus 7.5/7.5/6.5/7.5, overall 7.5; agy 8/7.5/6.5/7.5, overall 7.5): the
+  left stick held while walking no longer steps the pause cursor (a step needs neutral first); a
+  finger resting on the screen no longer keeps the room's controls latched after resume, and a
+  finger that slid on the menu owns no stick; the tap on the hearts that closes the sheet does not
+  reopen it; the pad's left/right change the achievements' category on page 3; the cooler cannot
+  take a press held from the menu; the settings' main-menu line goes straight back once the player
+  is down; the mouse picks a line only when it really moves. The question's unpicked answer is an
+  outline only; its keys line sits flush under it and the pause hint behind it is gone. The power
+  cut darkens the whole office (the city stays lit), the right tube's flicker takes its light
+  cone with it. Credits: the thanks line clear of the walkers, the licence page with the engine's
+  third-party parts (Engine.get_copyright_info) and real paragraph gaps. Splash: no floating bar
+  under the foot; the Web splash drawn pixelated.

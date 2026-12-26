@@ -141,11 +141,12 @@ func _draw() -> void:
 		var dy := y + safe.size() * STEP - 16 + DIVIDER / 2.0
 		draw_rect(Rect2(x + 8, dy, w - 16, 1), Color(_c("slate"), 0.9))
 		_menu_list(ends, shown, x, y + safe.size() * STEP + DIVIDER, STEP, w, "item", [], 20, safe.size())
+	if not confirm.is_empty():
+		_confirm()
+		return
 	var keys := _wrap_hint(tr("UI_PAUSE_KEYS_TOUCH" if touch_on else "UI_PAUSE_KEYS"), box.size.x - 16)
 	for j in keys.size():
 		_centred(_small, 8, keys[j], box.end.y - 6 - (keys.size() - 1 - j) * 10, _c("wall"))
-	if not confirm.is_empty():
-		_confirm()
 
 
 ## A paper cup with a wisp of steam (the coffee break), 10x14, the steam drifting slowly.
@@ -174,6 +175,6 @@ func _confirm() -> void:
 		y += 10
 	_answer_buttons(box, [tr("UI_PAUSE_NO"), tr("UI_PAUSE_YES_TITLE" if confirm == "title" else "UI_PAUSE_YES_RESTART")], confirm_yes, _c("alert"))
 	var keys := _wrap_hint(tr("UI_PAUSE_Q_KEYS_TOUCH" if touch_on else "UI_PAUSE_Q_KEYS"), GameView.SIZE.x - 40)
-	draw_rect(Rect2(box.position.x, box.end.y + 3, box.size.x, 4 + keys.size() * 10), Color(_c("ink"), 0.92))
+	draw_rect(Rect2(box.position.x - 1, box.end.y + 1, box.size.x + 2, 5 + keys.size() * 10), _c("ink"))
 	for j in keys.size():
-		_centred(_small, 8, keys[j], box.end.y + 12 + j * 10, _c("wall"))
+		_centred(_small, 8, keys[j], box.end.y + 10 + j * 10, _c("wall"))
