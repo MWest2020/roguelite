@@ -92,6 +92,19 @@ var _small_stop_tick := -100
 const FREED_SECONDS := 0.45
 const FREED_BOSS := 0.9
 const FREED_POOL := 24
+## Anim pass round 5: the freed colleague eases from the glitch's look (bright, rimmed, solid) to
+## the calm one (lifted, no rim, see-through) over CALM_RAMP s, instead of switching in a tick.
+const CALM_RAMP := 0.2
+## Anim pass round 5: what a freed colleague dropped (the sheet's `prop` cell, row 11 frame 6)
+## lies on the floor where it fell, under every character, until the room changes; at most
+## DROP_POOL at once (the oldest goes), a little dimmer than the colleagues (DROP_TINT).
+const DROP_CELL := Vector2i(5, 11)
+const DROP_POOL := 16
+const DROP_TINT := Color(0.94, 0.94, 0.98, 1.0)      # (round 5, Opus: 0.84 melted into the dark floor)
+## Anim pass round 5: a held tell covered by a colleague or the player in front of it shows its
+## threat contour over the crowd (TELL_GHOSTS at once): the tell is never hidden in a scrum.
+const TELL_GHOSTS := 8
+const GHOST_TINT := Color(0.42, 0.93, 1.0)
 ## v0.15q (Mark, 21 Dec 2026: "Death animations, hit animations etc. Dit brengt een game tot leven.
 ## Niet lopen, bij stilstaan."): standing still, the character breathes and blinks instead of
 ## holding a walk frame: its `<sprite>-idle.png` (art/chibi-v15q/build.py), 8 frames: 0-3 the
@@ -101,7 +114,10 @@ const IDLE_TICKS := 14
 const BLINK_EVERY := 197
 const BLINK_TICKS := 7
 ## The worn pieces' frame for the idle breath (the walk strip's frame 1 is the body a row up).
-const IDLE_WEAR := [0, 1, 1, 0]
+## Anim pass round 5: a worn piece's strip is the player's six walk frames and the idle's two breath
+## poses (6, 7; art/v017/wear_remap.py): the breath frames 0-3 show wear frames 6, 7, 7, 6.
+const IDLE_WEAR := [6, 7, 7, 6]
+const WEAR_FRAMES := 8
 ## Control presets (docs/how-to/playtest.md, Mark's mail of 4 Dec 2026):
 ## "mouse" (default): WASD or the arrow keys move, the held left mouse button shoots towards the
 ##   pointer;
@@ -146,6 +162,18 @@ var _enemy_sprites: Array[Sprite2D] = []
 var _enemy_last := PackedVector2Array()
 var _freed_sprites: Array[Sprite2D] = []
 var _freed: Array = []
+## Anim pass round 5: each freed sprite's own rim material (its rim fades out as it calms down).
+var _freed_mats: Array[ShaderMaterial] = []
+var _drops: Node2D
+var _drop_sprites: Array[Sprite2D] = []
+var _drop_next := 0
+var _drop_room: Object = null
+var _drop_has := {}
+var _freed_room: Object = null
+var _drop_mid := {}
+var _tell_root: Node2D
+var _tell_ghosts: Array[Sprite2D] = []
+var _held_now: Array[int] = []
 ## The player's downs in a row on the same seed (the CEO's memo from the second one).
 var _down_seed := ""
 ## v0.15r: the player's own hit reaction (a squash for a few ticks when a hit lands).
@@ -400,6 +428,7 @@ func _new_run(seed_code: String) -> void:
 	for f in _freed:
 		f[0].visible = false
 	_freed.clear()
+	_clear_drops()
 	_player_hits = -1
 	_player_hurt = 0
 	# v0.15b: the touch SENIOR button never carries over from the last run (agy's review of #89).
@@ -991,7 +1020,9 @@ func _update_ghost() -> void:
 		if en.alive[k] == 0 or not s.visible:
 			continue
 		var d := s.position - pf
-		if d.y > 0.0 and d.y < 30.0 and absf(d.x) < 20.0:
+		# (round 5, agy: by the colleague's own cell, so a boss in front shows it too)
+		var c: Vector2i = _anim_cells[en.type[k]] if en.type[k] < _anim_cells.size() and _anim_cells[en.type[k]].x > 0 else Vector2i(44, 50)
+		if d.y > 0.0 and d.y < maxf(30.0, c.y * 0.6) and absf(d.x) < maxf(20.0, c.x * 0.45):
 			covered = true
 			break
 	_player_ghost.visible = covered
@@ -1100,9 +1131,12 @@ func _build_nodes() -> void:
 		var fs := Sprite2D.new()
 		fs.visible = false
 		fs.centered = false
-		fs.material = _rim_mat
+		var fm := ShaderMaterial.new()
+		fm.shader = _rim_mat.shader
+		fs.material = fm
 		_enemy_root.add_child(fs)
 		_freed_sprites.append(fs)
+		_freed_mats.append(fm)
 	_fx = preload("res://game/fx_view.gd").new()
 	_fx.pal = pal
 	for t in pack.enemy_defs().size():
@@ -1164,9 +1198,25 @@ func _build_nodes() -> void:
 	_player_ghost.visible = false
 	var gm := ShaderMaterial.new()
 	gm.shader = preload("res://game/ghost.gdshader")
-	gm.set_shader_parameter("tint", pal.get("player", Color(1.0, 0.62, 0.11)))
+	# Anim pass round 5 (both reviewers of round 4: the warm outline read like a threat contour or
+	# merged with warm coats): ice cyan, apart from every tell colour (lemon, vermilion, orchid,
+	# yellow, orange, lilac) and from the warm-white hit flash.
+	gm.set_shader_parameter("tint", GHOST_TINT)
 	_player_ghost.material = gm
 	add_child(_player_ghost)
+	# Anim pass round 5: the held tells' contours over the crowd (under the player's see-through
+	# outline, the front furniture and the effects).
+	_tell_root = Node2D.new()
+	add_child(_tell_root)
+	var tm := ShaderMaterial.new()
+	tm.shader = preload("res://game/tellghost.gdshader")
+	for k in TELL_GHOSTS:
+		var tg := Sprite2D.new()
+		tg.centered = false
+		tg.visible = false
+		tg.material = tm
+		_tell_root.add_child(tg)
+		_tell_ghosts.append(tg)
 	_room_front = preload("res://game/room_view.gd").new()
 	_room_front.pal = pal
 	_room_front.pack = pack
@@ -1175,6 +1225,7 @@ func _build_nodes() -> void:
 	# Draw order: room, player shots, enemies and template furniture (y-sorted), player, the
 	# furniture in front of the player, front props, light and vignette, effects, enemy shots, HUD,
 	# hitbox. Enemy shots stay above every sprite (readability, style guide §3).
+	move_child(_tell_root, _fx.get_index())
 	move_child(_player_ghost, _fx.get_index())
 	move_child(_room_front, _fx.get_index())
 	# The template furniture: sprites in the y-sorted root, and its occluding part over the player.
@@ -1202,6 +1253,22 @@ func _build_nodes() -> void:
 	add_child(_objects)
 	# Floor-level objects (screen debris) draw over the room and under shots and characters.
 	move_child(_objects, _trails.get_index())
+	# Anim pass round 5: the things freed colleagues dropped, on the floor over the debris.
+	_drops = Node2D.new()
+	add_child(_drops)
+	move_child(_drops, _trails.get_index())
+	for k in DROP_POOL:
+		var ds := Sprite2D.new()
+		ds.centered = false
+		ds.visible = false
+		_drops.add_child(ds)
+		_drop_sprites.append(ds)
+		# (round 5, Opus: a contact shadow under it, so it lies on the floor and reads at 1x)
+		var dsh := Sprite2D.new()
+		dsh.name = "shadow"
+		dsh.show_behind_parent = true
+		dsh.centered = true
+		ds.add_child(dsh)
 	_fx.dust_frames.assign(pack.meta.get("props", {}).get("dust", []).map(func(rel): return pack.texture(rel)))
 	_fx.boom_frames.assign(pack.meta.get("props", {}).get("boom", []).map(func(rel): return pack.texture(rel)))
 	var spark_rel: String = pack.meta.get("props", {}).get("spark", "")
@@ -1212,7 +1279,7 @@ func _build_nodes() -> void:
 			continue
 		var w := Sprite2D.new()
 		w.texture = pack.texture(pack.meta["wear"][key])
-		w.hframes = _player.hframes
+		w.hframes = WEAR_FRAMES
 		w.centered = false
 		w.offset = _player.offset
 		w.visible = false
@@ -1822,6 +1889,8 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 	# (Round 3: no z lift for a colleague in a tell: it drew it over the player and the front walls;
 	# the crowd keeps its distance instead, CoreSim SPACE.)
 	s.z_index = 0
+	if str(got[0]).begins_with("windup") and int(got[1]) == 2:      # (also the Stagiair's plant: a told dash)
+		_held_now.append(k)
 	_draw_aim(k, t, s, str(got[0]), int(got[1]), dir, want_left)
 	var dash_lock := glint and state == EnemyPool.MV_WINDUP and EnemyPhase.move_kind(sim, k) == "dash"
 	if dash_lock and _sfx != null and absi(sim.tick - int(_lock_tick.get(id, -1000))) > 30:
@@ -1851,7 +1920,10 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 
 ## v0.17 a contact shadow under a drawn colleague (the sheets have none baked in): a dark ellipse
 ## under the feet that stays on the floor and shrinks while it is off the ground.
-func _shadow(k: int, cell: Vector2i, off: Vector2) -> void:
+func _shadow(k: int, cell: Vector2i, off: Vector2, only_w := 0) -> void:
+	if only_w > 0:                      # (round 5: only build the shadow texture of that width)
+		_shadow_tex[only_w] = _shadow_texture(only_w)
+		return
 	var s := _enemy_sprites[k]
 	var sh: Sprite2D = s.get_node_or_null("shadow")
 	if sh == null:
@@ -1862,20 +1934,24 @@ func _shadow(k: int, cell: Vector2i, off: Vector2) -> void:
 		s.add_child(sh)
 	var w := 26 if cell.x >= 56 else 20
 	if not _shadow_tex.has(w):
-		var img := Image.create(w, 6, false, Image.FORMAT_RGBA8)
-		for y in 6:
-			for x in w:
-				var dx := (x + 0.5 - w / 2.0) / (w / 2.0)
-				var dy := (y + 0.5 - 3.0) / 3.0
-				if dx * dx + dy * dy <= 1.0:
-					img.set_pixel(x, y, Color(0.043, 0.039, 0.07, 0.62))      # (round 4: 0.45 hardly showed; the feet plant)
-		_shadow_tex[w] = ImageTexture.create_from_image(img)
+		_shadow_tex[w] = _shadow_texture(w)
 	sh.texture = _shadow_tex[w]
 	sh.visible = true
 	# The shadow stays on the floor: undo the lift, keep the sideways shift.
 	sh.position = Vector2(0, -2 - minf(off.y, 0.0))
 	var lift := clampf(-off.y / 6.0, 0.0, 0.5)
 	sh.scale = Vector2(1.0 - lift, 1.0 - lift)
+
+
+func _shadow_texture(w: int) -> ImageTexture:
+	var img := Image.create(w, 6, false, Image.FORMAT_RGBA8)
+	for y in 6:
+		for x in w:
+			var dx := (x + 0.5 - w / 2.0) / (w / 2.0)
+			var dy := (y + 0.5 - 3.0) / 3.0
+			if dx * dx + dy * dy <= 1.0:
+				img.set_pixel(x, y, Color(0.043, 0.039, 0.07, 0.62))      # (round 4: 0.45 hardly showed; the feet plant)
+	return ImageTexture.create_from_image(img)
 
 
 ## v0.17 the thrown thing in the hand of a directional tell (enemies.json `anim.aim`: the sheet of
@@ -1933,8 +2009,11 @@ func _free_anim(at: Vector2, t: int, rank: int) -> void:
 		fs.scale = Vector2.ONE
 		fs.z_index = 0
 		fs.visible = true
+		var fm := _own_rim(fs)
 		var span := EnemyAnim.death_span() + (EnemyAnim.DEATH_GLITCH / BOSS_GLITCH_RATE - EnemyAnim.DEATH_GLITCH if rank >= 2 else 0.0)
-		_freed.append([fs, span, span, GameView.to_screen(at) + Vector2(0, FEET), rank, true, 1.0 if at.x >= sim.player_pos.x else -1.0, at])
+		# [sprite, left, span, feet, rank, sheet, away, where, dropped, rim alpha, type]
+		_freed.append([fs, span, span, GameView.to_screen(at) + Vector2(0, FEET), rank, true, 1.0 if at.x >= sim.player_pos.x else -1.0, at,
+			false, float(fm.get_shader_parameter("rim_alpha")), t])
 		return
 	fs.texture = _enemy_textures[t]
 	fs.hframes = _enemy_frames[t]
@@ -1944,6 +2023,7 @@ func _free_anim(at: Vector2, t: int, rank: int) -> void:
 	fs.flip_h = sim.player_pos.x < at.x
 	fs.z_index = 0
 	fs.visible = true
+	_own_rim(fs)
 	var life := FREED_BOSS if rank >= 2 else FREED_SECONDS
 	_freed.append([fs, life, life, GameView.to_screen(at) + Vector2(0, FEET), rank, false])
 
@@ -1973,6 +2053,11 @@ func _freed_step(dt: float) -> void:
 				fs.visible = false
 				continue
 			fs.frame = EnemyAnim.frame_index("death", int(df[0]))
+			# Round 5: the prop lands (death frame 3, drawn without it): from here it is a thing on
+			# the floor of the room, steady, out of the glitch; the colleague walks off without it.
+			if int(df[0]) >= 2 and f.size() > 10 and not f[8]:
+				f[8] = true
+				_drop_prop(fs, int(f[10]), GameView.to_screen(f[7]) + Vector2(0, FEET))
 			# It faces the player while the AI leaves, stands dazed, then turns and walks off, away
 			# from the player and round the furniture (the room's own collision), behind the
 			# colleagues still in the fight, a little faded: no longer a threat.
@@ -1989,17 +2074,22 @@ func _freed_step(dt: float) -> void:
 			var calm := age >= EnemyAnim.DEATH_GLITCH
 			fs.z_index = 0      # (anim pass round 3: -1 put the freed colleague under the room floor: unseen)
 			# Freed: no rim, faded and grey, so it never reads as one still in the fight.
-			fs.material = null if calm else _rim_mat
+			# Round 5 (both reviewers of round 4: a pop where the glitch ends): the rim, the
+			# brightness and the alpha ease to the calm look over CALM_RAMP s.
+			var ramp := clampf((age - EnemyAnim.DEATH_GLITCH) / CALM_RAMP, 0.0, 1.0) if calm else 0.0
+			var fm := fs.material as ShaderMaterial
+			if fm != null and f.size() > 9:
+				fm.set_shader_parameter("rim_alpha", float(f[9]) * (1.0 - ramp))
 			if age < 0.06:
 				fs.modulate = HIT_FLASH
 			else:
 				# Round 4: lifted, not darkened (a grey multiply made it a dim live colleague on the
 				# dark floor); see-through, so it never covers a live one's tell for long.
-				var a := float(df[1]) * (0.72 if calm else 1.0)
-				fs.modulate = Color(1.12, 1.12, 1.18, a) if calm else Color(1.3, 1.3, 1.3, a)
+				var a := float(df[1]) * lerpf(1.0, 0.72, ramp)
+				fs.modulate = Color(lerpf(1.3, 1.12, ramp), lerpf(1.3, 1.12, ramp), lerpf(1.3, 1.18, ramp), a)
 			var jit := float((int(age * 60.0) % 3) - 1) if not calm and age > 0.06 else 0.0
 			fs.position = GameView.to_screen(f[7]) + Vector2(jit, FEET)
-			# Round 5: the free lands as an impact: a pop (1.12 down to 1) over the first 0.1 s.
+			# (v0.17 round 5 once had a pop, 1.12 down to 1; a scale breaks the 1 px outline: whole size)
 			fs.scale = Vector2.ONE
 			keep.append(f)
 			continue
@@ -2027,6 +2117,135 @@ func _freed_step(dt: float) -> void:
 		fs.position = (f[3] as Vector2) - Vector2(-jitter, h * 0.5 * (1.0 - sy))
 		keep.append(f)
 	_freed = keep
+
+
+## Round 5: a freed sprite's own copy of the rim (the room's rim colour and strength now).
+func _own_rim(fs: Sprite2D) -> ShaderMaterial:
+	var fm := fs.material as ShaderMaterial
+	if fm == null or fm == _rim_mat:
+		fm = ShaderMaterial.new()
+		fm.shader = _rim_mat.shader
+		fs.material = fm
+	fm.set_shader_parameter("rim_color", _rim_mat.get_shader_parameter("rim_color"))
+	var ra = _rim_mat.get_shader_parameter("rim_alpha")
+	fm.set_shader_parameter("rim_alpha", float(ra) if ra != null else 0.3)
+	return fm
+
+
+## Round 5: true when `sheet` draws a dropped prop (its `prop` cell is not empty); asked once a sheet.
+func _sheet_drops(sheet: Texture2D, cell: Vector2i) -> bool:
+	var key := sheet.get_rid()
+	if not _drop_has.has(key):
+		var has := false
+		var r := Rect2i(DROP_CELL.x * cell.x, DROP_CELL.y * cell.y, cell.x, cell.y)
+		if r.end.x <= sheet.get_width() and r.end.y <= sheet.get_height():
+			var img := sheet.get_image()
+			if img != null:
+				if img.is_compressed():
+					img.decompress()
+				var reg := img.get_region(r)
+				has = not reg.is_invisible()
+				if has:          # where the prop's pixels are, from the cell's bottom centre (its shadow goes there)
+					var u := reg.get_used_rect()
+					_drop_mid[key] = Vector2(u.get_center().x - cell.x / 2.0, u.end.y - cell.y)
+		_drop_has[key] = has
+	return bool(_drop_has[key])
+
+
+## Round 5: what freed colleague sprite `fs` (type t) dropped, on the floor at `feet`, facing as
+## it faced when it fell.
+func _drop_prop(fs: Sprite2D, t: int, feet: Vector2) -> void:
+	if _drop_sprites.is_empty() or t < 0 or t >= _anim_cells.size() or fs.texture == null:
+		return
+	var cell: Vector2i = _anim_cells[t]
+	if cell.x <= 0 or not _sheet_drops(fs.texture, cell):
+		return
+	if _drop_room != sim.room:
+		_clear_drops()
+		_drop_room = sim.room
+	var ds := _drop_sprites[_drop_next % _drop_sprites.size()]
+	_drop_next += 1
+	ds.texture = fs.texture
+	ds.hframes = fs.hframes
+	ds.vframes = fs.vframes
+	ds.frame = DROP_CELL.y * EnemyAnim.COLS + DROP_CELL.x
+	ds.offset = fs.offset
+	ds.flip_h = fs.flip_h
+	ds.position = feet.floor()
+	ds.modulate = Color(_enemy_tint.r * DROP_TINT.r, _enemy_tint.g * DROP_TINT.g, _enemy_tint.b * DROP_TINT.b, 1.0)
+	ds.visible = true
+	var dsh: Sprite2D = ds.get_node_or_null("shadow")
+	if dsh != null:
+		# under the prop's own pixels: the prop cell lies beside the front foot, its centre about
+		# cell.x / 4 in front of the feet (mirrored with the sprite)
+		var w := 14 if cell.x >= 56 else 12
+		if not _shadow_tex.has(w):
+			_shadow(-1, cell, Vector2.ZERO, w)
+		dsh.texture = _shadow_tex[w]
+		var mid: Vector2 = _drop_mid.get(fs.texture.get_rid(), Vector2(cell.x * 0.25, 0.0))
+		dsh.position = Vector2((-1.0 if ds.flip_h else 1.0) * roundf(mid.x), mid.y - 1.0)
+
+
+func _clear_drops() -> void:
+	for ds in _drop_sprites:
+		ds.visible = false
+	_drop_room = null
+
+
+## Round 5: the dropped things belong to their room: gone when the room changes.
+func _drops_step() -> void:
+	if _drop_room != null and sim != null and _drop_room != sim.room:
+		_clear_drops()
+	# (round 5, agy: a freed colleague still walking off carried over into the next room)
+	if sim != null and _freed_room != sim.room:
+		if _freed_room != null:
+			for f in _freed:
+				f[0].visible = false
+				f[0].scale = Vector2.ONE
+			_freed.clear()
+		_freed_room = sim.room
+
+
+## Round 5: a colleague in its held tell (its threat contour drawn) with a colleague or the player
+## standing in front of it gets its contour drawn again over the crowd (game/tellghost.gdshader).
+func _update_tell_ghosts() -> void:
+	var n := 0
+	var en := sim.enemies
+	for k in _held_now:
+		if n >= _tell_ghosts.size():
+			break
+		var s := _enemy_sprites[k]
+		if not s.visible or s.texture == null:
+			continue
+		var cell: Vector2i = _anim_cells[en.type[k]] if en.type[k] < _anim_cells.size() else Vector2i(44, 64)
+		var covered := false
+		var p := _player.position - s.position
+		if p.y > 0.0 and p.y < cell.y * 0.8 and absf(p.x) < cell.x * 0.6:
+			covered = true
+		if not covered:
+			for j in mini(_enemy_sprites.size(), en.count):
+				var o := _enemy_sprites[j]
+				if j == k or en.alive[j] == 0 or not o.visible:
+					continue
+				var d := o.position - s.position
+				if d.y > 0.0 and d.y < cell.y * 0.8 and absf(d.x) < cell.x * 0.6:
+					covered = true
+					break
+		if not covered:
+			continue
+		var g := _tell_ghosts[n]
+		n += 1
+		g.texture = s.texture
+		g.hframes = s.hframes
+		g.vframes = s.vframes
+		g.frame = s.frame
+		g.flip_h = s.flip_h
+		g.offset = s.offset
+		g.position = s.position
+		g.modulate = s.modulate
+		g.visible = true
+	for i in range(n, _tell_ghosts.size()):
+		_tell_ghosts[i].visible = false
 
 
 ## The M1 item after every room (endless mode), and the I/Y debug key.
@@ -3072,6 +3291,7 @@ func _render(stepped := true) -> void:
 	_shots.finish()
 	_trails.finish()
 	var en := sim.enemies
+	_held_now.clear()
 	for k in _enemy_sprites.size():
 		var s := _enemy_sprites[k]
 		_aim_sprites[k].visible = false
@@ -3229,6 +3449,7 @@ func _render(stepped := true) -> void:
 	_drift.refresh(stepped)
 	if stepped:
 		_freed_step(CoreSim.DT)
+	_drops_step()
 	_player.position = GameView.to_screen(sim.player_pos) + Vector2(0, PLAYER_FEET)
 	# v0.17 round 4: a shot kicks the player back a pixel for two ticks.
 	if stepped and sim.ev_fired > 0 and sim.aim >= 0:
@@ -3244,7 +3465,10 @@ func _render(stepped := true) -> void:
 		if moved.length_squared() > 0.01:
 			# Anim pass (25 Dec, agy round 10): the walk frame follows the ground covered
 			# (PLAYER_STRIDE pixels a frame), not the ticks, so the feet keep to the floor at any speed.
-			_player_walk += maxf(GameView.to_screen(sim.player_pos).distance_to(GameView.to_screen(sim.player_pos - moved)), 0.0) / PLAYER_STRIDE
+			# Anim pass round 5: per character (theme.json characters `stride`: the drawn foot's
+			# travel per frame of the six-frame walk).
+			var stride := float(current_character().get("stride", PLAYER_STRIDE))
+			_player_walk += maxf(GameView.to_screen(sim.player_pos).distance_to(GameView.to_screen(sim.player_pos - moved)), 0.0) / maxf(stride, 1.0)
 			_player_walk = maxf(_player_walk, 0.001)
 			if absf(moved.x) > 0.05:
 				_player.flip_h = moved.x < 0.0
@@ -3282,6 +3506,7 @@ func _render(stepped := true) -> void:
 	_player.visible = true
 	_player.modulate.a = 1.0 if sim.player_iframes <= 0.0 or int(sim.player_iframes * 20.0) % 2 == 0 else 0.45
 	_update_ghost()
+	_update_tell_ghosts()
 	# v0.15r: a hit lands: the character flinches (squashed, then back) for HIT_TICKS.
 	if stepped:
 		if _player_hits >= 0 and sim.hits_taken > _player_hits:

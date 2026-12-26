@@ -600,3 +600,51 @@ contours; still no shear anywhere (no row or column is slid; cloth is added, not
 - **Contact shadows** under the colleagues 0.62 alpha (was 0.45): the feet plant on the dark floor.
 - **The see-through outline** (`game/ghost.gdshader`) only takes opaque pixels: the player's baked
   floor shadow is not outlined.
+
+## Animation pass, round 5 (26 Dec 2026, after the round-4 reviews: Opus 7.5/7.3/7.2, agy 7.2/7.6/7.4, and Mark on the preview)
+
+- **The dropped prop is a thing of the room**: the freed colleague walks off empty-handed (death
+  frames 4-6 have no prop in the hand); what it dropped is drawn alone in the sheet's `prop` cell
+  (row 11, frame 6; `CONTRACT.md`), flat where it can lie flat (HR's binder on its back, the
+  Manager's mug on its side, the tray level), beside the front foot. Death frame 3 no longer has
+  it baked in (it was glitched with the body): the game lays the prop on the floor at the landing
+  (`game/main.gd` `_drop_prop`), under every character, steady, a little dimmer than the
+  colleagues, until the room changes (at most 16 at once). The landing's dust tick is drawn over
+  the glitch.
+- **No pop where the glitch ends**: each freed sprite has its own rim material; the rim, the
+  brightness and the alpha ease from the glitch's look to the calm one over 0.2 s (`CALM_RAMP`).
+- **A calmer walk**: every colleague's head travels 3-4 px a cycle (was 5-8): shallower dips, no
+  nod on top of the squash (measured from the sheets: Klant 4, Stagiair 3, Scrum Master 4,
+  Printer 4, Recruiter 3, Manager 5, HR 3). The Stagiair's scurry is grounded: one foot always on
+  the floor, a lean into it, the cups jiggling instead of the body hopping. The Manager's pile and
+  HR's binder lost a hand-set bounce that cancelled gait's trailing lag (agy).
+- **One stiff walk, on purpose** (Mark, 26 Dec: "Wel kan dit stijf lopen bij 1 character grappig
+  zijn"): the Projectmanager walks by the book: knees locked (`stiff`: the legs drawn as straight
+  bars, `draw_leg(straight=True)`), the legs swinging like a pair of compasses low over the floor,
+  heel striking toe-up, a two-pixel vault over each straight leg; above the belt nothing moves:
+  the chest out, the chin up, the near arm flat to her side, the clipboard held square in front
+  like a shield. The only figure without overlap, so it reads as her character.
+- **Tells over the crowd**: a colleague in its held tell with a colleague or the player standing in
+  front of it gets its threat contour drawn again over the crowd (`game/tellghost.gdshader`: only
+  the contour pixels, the pulse white as on the sprite; under the front furniture and the effects).
+  No z lift (round 3 showed that drew the whole body over the player and the front walls).
+- **The see-through player** is ice cyan (`GHOST_TINT`), apart from all six tell colours and the
+  warm-white hit flash, with a 6 % fill (was the player's orange and 12 %).
+- **The players walk in six frames** (contact, down, passing, twice; `players.py`): the standing
+  foot goes back a whole number of pixels every frame (Mike 4, Jonathan 5, Hank 3, Vera 3:
+  theme.json characters `stride`, so `main.gd` keeps the feet on the floor per character), the
+  body a row down on the down frame and a row up on the passing (2 px of head travel), the arms a
+  pendulum widest at the contacts; the near arm stays at the hip going forward (it hangs from the
+  back of the torso and lay across the chest as a bar), the far arm swings behind the body. The
+  Super Senior strips follow (`players_senior.py`, six frames). The worn pieces have eight frames
+  (`wear_remap.py`): the six walk frames and the idle's two breath poses (`IDLE_WEAR` 6, 7, 7, 6),
+  so the walk no longer has to keep the idle's hands; a hand keeps its piece through the swing
+  (by identity: sorting by x swapped them mid-stride), and a piece in the far hand is cut behind
+  the body while that arm is back.
+- **After the round-5 reviews** (Opus 7.4/7.0/7.1, agy 7.4/7.6/7.5): the Projectmanager's clipboard
+  held square in front of her chest like a shield (both hands under it), a 3 px vault, the locked
+  free leg higher at the passing; a contact shadow under every dropped prop, which is brighter
+  (0.94, was 0.84); the Stagiair's dropped tray has its two cups lying beside it; a freed colleague
+  still walking off no longer carries over into the next room; the see-through player also shows
+  behind a boss (bounds by the colleague's cell).
+- **Light overlay**: unchanged, off.

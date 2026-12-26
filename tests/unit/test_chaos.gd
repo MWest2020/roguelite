@@ -3,6 +3,7 @@ extends TestCase
 ## familiar, Snorkast's burst, the fan and the duck, the suspicious monitor's note, wearables.
 
 const FLOOR := preload("res://tests/unit/test_floor.gd")
+const GAME := preload("res://game/main.gd")
 
 
 static func _pack() -> ThemePack:
@@ -134,14 +135,18 @@ func test_wearables_exist() -> void:
 		var tex := pack.texture(table[key])
 		check(tex != null, "%s has a sprite" % key)
 		if tex != null:
-			# v0.14: same width (the player's four frames); a strip may have rows on top (a hat, rising
+			# v0.14: same frame width as the player; a strip may have rows on top (a hat, rising
 			# hair): game/main.gd _align_wear draws it bottom-centred on the feet.
+			# Anim pass round 5: the player walks in six frames and a worn piece has eight (the six
+			# and the idle's two breath poses, main.gd WEAR_FRAMES).
 			var sp_size := Vector2i(pack.texture(pack.meta["player"]["sprite"]).get_size())
-			# v0.15f: the mutations (wear_behind) grew a wider frame round the figure; still 4 frames.
+			var nf := int(pack.meta["player"].get("frames", 1))
+			var fw := sp_size.x / nf
+			# v0.15f: the mutations (wear_behind) grew a wider frame round the figure.
 			if (pack.meta.get("wear_behind", []) as Array).has(key):
-				check(int(tex.get_width()) % 4 == 0 and int(tex.get_width()) > sp_size.x, "%s: 4 grown frames" % key)
+				check(int(tex.get_width()) % GAME.WEAR_FRAMES == 0 and int(tex.get_width()) / GAME.WEAR_FRAMES > fw, "%s: grown frames" % key)
 			else:
-				eq(int(tex.get_width()), sp_size.x, "%s lines up with the player strip" % key)
+				eq(int(tex.get_width()), fw * GAME.WEAR_FRAMES, "%s lines up with the player's frames" % key)
 			check(int(tex.get_height()) >= sp_size.y, "%s is at least the player's height" % key)
 	var worn := 0
 	for it in pack.items:

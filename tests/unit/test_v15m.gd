@@ -106,7 +106,7 @@ func test_lashes_down_and_facing_left_arch_too() -> void:
 func test_the_strip_stands_over_the_shoulder_behind_the_wings() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	var img := pack.texture(str(pack.meta["wear"]["m_tentacle"])).get_image()
-	var fw := img.get_width() / 4
+	var fw := img.get_width() / preload("res://game/main.gd").WEAR_FRAMES      # (anim pass round 5: 8 frames)
 	var below := int((pack.meta.get("wear_below", {}) as Dictionary).get("m_tentacle", 8))
 	var feet_row := img.get_height() - 1 - below
 	var top := img.get_height()

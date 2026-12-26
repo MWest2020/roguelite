@@ -6,6 +6,7 @@ extends TestCase
 ## shares Vera's cable silhouette (F4) and the tier-1 forms differ from the base (F5).
 
 const PACK := "res://themes/b_helpdesk/"
+const P_FRAMES := 6      # the player's walk frames (theme.json player.frames; anim pass round 5)
 const MUTATIONS := ["m_shadow", "m_wings", "m_crystals", "m_tentacle", "m_gills", "m_eyes", "m_eye3", "m_halo", "m_full"]
 
 
@@ -19,7 +20,7 @@ func test_every_mutation_grows_behind_the_body_in_its_own_zone() -> void:
 	var behind: Array = pack.meta.get("wear_behind", [])
 	var below: Dictionary = pack.meta.get("wear_below", {})
 	var wear: Dictionary = pack.meta.get("wear", {})
-	var frames := int(pack.meta["player"].get("frames", 1))
+	var frames: int = preload("res://game/main.gd").WEAR_FRAMES      # (anim pass round 5: a worn strip's frames, walk and idle)
 	var masks := {}
 	for key in MUTATIONS:
 		check(behind.has(key), "%s is drawn behind the character" % key)
@@ -107,8 +108,8 @@ func _effects(form_rel: String, base_rel: String) -> Array:
 	var out := []
 	if form == null or base == null:
 		return out
-	var fw := form.get_width() / 4
-	var bw := base.get_width() / 4
+	var fw := form.get_width() / P_FRAMES      # (anim pass round 5: six walk frames)
+	var bw := base.get_width() / P_FRAMES
 	for y in 80:
 		for x in 80:
 			var fx := x - (40 - fw / 2)
@@ -149,7 +150,7 @@ func test_mike_tier_5_is_not_vera_tier_5_and_tier_1_shows() -> void:
 		var count := func(img: Image) -> int:
 			var n := 0
 			for y in img.get_height():
-				for x in img.get_width() / 4:
+				for x in img.get_width() / P_FRAMES:
 					if img.get_pixel(x, y).a > 0.5:
 						n += 1
 			return n

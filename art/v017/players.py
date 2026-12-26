@@ -6,7 +6,7 @@ Jonathan, Hank and Vera in the colleagues' proportion family (a 3/4 view facing 
 about 23 x 20 px, about 46-48 rows tall, two-bone limbs, a 1 px ink outline on the outer
 silhouette, inner seams as a dark local hue, a 3-step ramp lit from the top left) and writes
 
-  themes/b_helpdesk/characters/<strip>.png        the walk, 4 frames of 40 x 61
+  themes/b_helpdesk/characters/<strip>.png        the walk, 6 frames of 40 x 61 (4 until anim pass round 5)
   themes/b_helpdesk/characters/<strip>-idle.png   8 frames: 0-3 the breath, 4-7 the same, eyes shut
   art/v017/players-anchors.json                   where head, eyes, mouth, hands, shirt and feet are
   docs/images/v0.17/players-before-after.png      the comparison sheet
@@ -16,9 +16,8 @@ build.py (draw_leg, two_bone, thick, outline, sel_out, fit), which this script i
 not change. Deterministic: no random numbers. Run as
   cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/players.py
 
-Rule kept by construction and checked at the end: in idle the game shows a worn item's walk frame
-[0, 1, 1, 0] for the breath frames 0-3, so the head and the hands of breath frames 0 and 3 are
-exactly those of walk frame 0, and those of breath frames 1 and 2 exactly those of walk frame 1.
+Since anim pass round 5 the worn pieces carry the idle's two breath poses as frames 6-7 of their
+own (art/v017/wear_remap.py, game/main.gd IDLE_WEAR), so the walk's hands are free to swing.
 
 Our own art: concepts only (a friendly helpdesk worker with a lanyard); no shape, character or
 colour scheme taken from anywhere. No text, letters or digits in the images.
@@ -541,52 +540,82 @@ VERA_C = ramps(P(name="vera", strip="speler-vera", id="vera", neck=28, hip=42, s
 ALL = [MIKE_C, JON_C, HANK_C, VERA_C]
 
 
+# Anim pass round 5: the walk is six frames (contact, down, passing, twice), like the colleagues'.
+# The standing foot goes back STEP[name] px every frame (the game's stride per character, theme.json
+# characters `stride`), the free foot comes through low, lifted most at the passing; the body is a
+# row down on the down frame (the weight lands, a pixel wider) and a row up on the passing, so the
+# head travels 2 px. The arms swing as a pendulum, widest at the contacts, past the body at the
+# passings, the near one in front of the torso while it is forward and the far one behind it while
+# it is back. The worn pieces have the six walk frames and two idle frames of their own (6-7, the
+# breath's two poses), so the walk no longer has to keep the idle's hands in a frame.
+STEP = dict(mike=4, jonathan=5, hank=3, vera=3)
+PHASE = [1, 0.5, -0.5, -1, -0.5, 0.5]          # the near arm's swing: 1 = back, -1 = forward
+
+
+def swing_arms(k, near, far, y_ext, y_mid, far_fixed=None):
+    """The arms of walk frame k. near / far: (back x, forward x) of the hand; y_ext the hand's row at
+    the ends of the swing, y_mid at the bottom of the arc."""
+    # (the near arm hangs from the back of the torso in this rig: forward it stays at the hip, it
+    # never lies across the chest as a bar; the far arm carries the swing in front)
+    p = PHASE[k]
+    y = int(round(y_mid - (y_mid - y_ext) * abs(p)))
+    nb, nf = near
+    nx = int(round((nb + nf) / 2 - (nf - nb) / 2 * p))
+    a = w(h=(nx, y), el="back") if nx <= 0 else w(h=(nx, y), el="down", z=72)
+    if far_fixed is not None:
+        return w(a=a, b=far_fixed)
+    fb, ff = far
+    fx = int(round((fb + ff) / 2 + (ff - fb) / 2 * p))
+    b = w(h=(fx, y), el="fwd") if fx >= 0 else w(h=(fx, y + 1), el="back", z=10)
+    return w(a=a, b=b)
+
+
 def frames_of(c):
-    """The walk (4: contact, passing, contact, passing) and the breath (4) of a character, as pose
-    dicts. Walk frame 0 has the near arm back and the far arm forward: the open stance the idle
-    keeps (its hands and head are the walk's, see the rule at the top)."""
+    """The walk (6: contact, down, passing, contact, down, passing) and the breath (4) of a
+    character, as pose dicts."""
     n = c.name
 
-    def gait(s, lift, A0, A1, A2, back=0, A3=None):
-        # anim pass round 2: frame 3 (the second passing) has its own arms, swinging the other way
-        return [w(legs=w(a=(s - 1, 0, "up"), b=(-s - back, 0)), arms=A0),
-                w(up=1, legs=w(a=(-1, 0), b=(1, lift)), arms=A1),
-                w(legs=w(a=(-s - back, 0), b=(s - 1, 0, "up")), arms=A2),
-                w(up=1, legs=w(a=(0, lift), b=(-2, 0)), arms=A3 or A1)]
+    def gait(s, lift, arms):
+        d = STEP[n]
+        back = s - 3 * d
+        stand = [(s, 0, "up"), (s - d, 0), (s - 2 * d, 0)]
+        free = [(back, 0, "down"), (back + d, max(1, lift // 2), "down"), (back + 2 * d, lift)]
+        out = []
+        for i in range(6):
+            k = i % 3
+            legs = w(a=stand[k], b=free[k]) if i < 3 else w(a=free[k], b=stand[k])
+            f = w(legs=legs, arms=arms(i))
+            if k == 1:
+                f["up"], f["puff"] = -1, 1
+            elif k == 2:
+                f["up"] = 1
+            out.append(f)
+        return out
 
     if n == "mike":          # eager: a springy step leaning in, fists up a little; idle bouncing
         A0 = w(a=w(h=(-9, 9), el="back"), b=w(h=(9, 8), el="fwd"))
         A1 = w(a=w(h=(-7, 10), el="back"), b=w(h=(8, 10), el="fwd"))
-        # anim pass round 2: the arms swing through: on the second contact the near fist is forward
-        # and the far one back behind the body (it was a 4-6 px twitch)
-        A2 = w(a=w(h=(6, 9), el="down", z=72), b=w(h=(-9, 10), el="back", z=10))
-        A3 = w(a=w(h=(-3, 10), el="back"), b=w(h=(4, 10), el="fwd"))
-        walk = gait(6, 3, A0, A1, A2, A3=A3)
+        walk = gait(6, 3, lambda i: swing_arms(i, (-9, 3), (-9, 9), 9, 11))
         idle = [w(legs=w(a=(-3, 0), b=(3, 0)), arms=A0),
                 w(up=1, legs=w(a=(-3, 0), b=(3, 0)), arms=A1)]
     elif n == "jonathan":    # quick and light: a long stride, the coffee held level
         cup = w(h=(9, 7), el="down", z=71)
         A0 = w(a=w(h=(-8, 9), el="back"), b=cup)
         A1 = w(a=w(h=(-6, 10), el="back"), b=cup)
-        A2 = w(a=w(h=(6, 9), el="down", z=72), b=cup)
-        A3 = w(a=w(h=(-2, 10), el="back"), b=cup)
-        walk = gait(7, 4, A0, A1, A2, back=1, A3=A3)
+        walk = gait(7, 4, lambda i: swing_arms(i, (-8, 3), None, 9, 11, far_fixed=cup))
         idle = [w(hipx=-1, legs=w(a=(-3, 0), b=(4, 0, "down")), arms=A0, leg_order="ba"),
                 w(hipx=-1, breath=1, legs=w(a=(-3, 0), b=(4, 0, "down")), arms=A1, leg_order="ba")]
     elif n == "hank":        # heavy and planted: a short wide step, the arms hanging out
         A0 = w(a=w(h=(-11, 11), el="back"), b=w(h=(11, 11), el="fwd"))
         A1 = w(a=w(h=(-10, 12), el="back"), b=w(h=(10, 12), el="fwd"))
-        A2 = w(a=w(h=(5, 12), el="down", z=72), b=w(h=(-10, 12), el="back", z=10))
-        A3 = w(a=w(h=(-6, 12), el="back"), b=w(h=(7, 12), el="fwd"))
-        walk = gait(4, 2, A0, A1, A2, back=1, A3=A3)
+        # (round 5, agy: his near fist across the belly read as a green bar: it stops short, lower)
+        walk = gait(4, 2, lambda i: swing_arms(i, (-11, 1), (-10, 11), 11, 13))
         idle = [w(legs=w(a=(-5, 0), b=(4, 0)), arms=A0),
                 w(breath=1, puff=2, legs=w(a=(-5, 0), b=(4, 0)), arms=A1)]
     else:                    # Vera, confident: upright, a measured stride, weight on one hip in idle
         A0 = w(a=w(h=(-8, 10), el="back"), b=w(h=(8, 9), el="fwd"))
         A1 = w(a=w(h=(-7, 10), el="back"), b=w(h=(7, 10), el="fwd"))
-        A2 = w(a=w(h=(6, 9), el="down", z=72), b=w(h=(-9, 10), el="back", z=10))
-        A3 = w(a=w(h=(-3, 10), el="back"), b=w(h=(4, 10), el="fwd"))
-        walk = gait(5, 3, A0, A1, A2, A3=A3)
+        walk = gait(5, 3, lambda i: swing_arms(i, (-8, 3), (-9, 8), 9, 11))
         idle = [w(hipx=-1, legs=w(a=(-2, 0), b=(4, 0)), arms=A0),
                 w(hipx=-1, breath=1, legs=w(a=(-2, 0), b=(4, 0)), arms=A1)]
     return walk, [idle[0], idle[1], idle[1], idle[0]]
@@ -596,9 +625,11 @@ def build_char(c):
     walk_p, idle_p = frames_of(c)
     walk, wa = zip(*[render(c, _tag=f"walk{i}", **p) for i, p in enumerate(walk_p)])
     idle, ia = zip(*[render(c, shut=(i >= 4), _tag=f"idle{i}", **idle_p[i % 4]) for i in range(8)])
-    for i, wi in enumerate((0, 1, 1, 0) * 2):           # the wear rule
+    # (round 5: the worn pieces have idle frames of their own, 6-7 = breath poses 0 and 1, so the
+    # idle need not share hands and head with a walk frame; the breath's own frames do agree)
+    for i, j in ((3, 0), (2, 1)):
         for k in ("head", "hand_r", "hand_l", "eyes", "mouth"):
-            assert ia[i][k] == wa[wi][k], (c.name, i, k, ia[i][k], wa[wi][k])
+            assert ia[i][k] == ia[j][k], (c.name, i, k)
     return list(walk), list(idle), list(wa), list(ia)
 
 
