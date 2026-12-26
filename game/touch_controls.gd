@@ -51,7 +51,8 @@ var power_ready := false:
 var _menu_queued := false
 const MENU_ZONE := 120.0
 ## A tap on the right of the band (the invoice slip): the options menu (v0.2.1: language and
-## controls), handled by main.gd, which also must not start the run on it.
+## controls), since v0.17 the pause menu (with the settings in it; the HUD draws a pause sign on the
+## slip on touch), handled by main.gd, which also must not start the run on it.
 const OPTIONS_ZONE := 340.0
 ## The finger (touch index) that owns each stick or button, -1 for none.
 var _owner := {"move": -1, "aim": -1, "action": -1, "card": -1, "power": -1}

@@ -118,8 +118,12 @@ func test_menu_navigation() -> void:
 	m.challenges = [{"id": "one", "name": "N", "desc": "D", "goal_floor": 2}, {"id": "two", "name": "N", "desc": "D", "goal_floor": 2}]
 	m.summaries = [{"empty": false, "runs": 3, "character": 1}, {"empty": true}, {"empty": true}]
 	eq(m.state, TitleMenu.S.TITLE, "starts on the title")
+	eq(m.title_items(), ["start", "options", "credits"] as Array[String], "no file used last: no Continue")
 	m.press("left")
-	eq(m.state, TitleMenu.S.SLOTS, "any press goes to the files")
+	eq(m.state, TitleMenu.S.TITLE, "v0.17 a key that is no ok stays on the title (it has a menu now)")
+	m.title_pick = 0
+	m.press("ok")
+	eq(m.state, TitleMenu.S.SLOTS, "Start goes to the files")
 	m.press("right")
 	eq(m.slot_pick, 1, "right: the next file")
 	m.press("delete")
@@ -203,8 +207,10 @@ func test_front_in_game() -> void:
 	var t: int = main.sim.tick
 	await tree.physics_frame
 	eq(main.sim.tick, t, "the room waits behind the menus")
-	main._unhandled_input(_key(KEY_A))
-	eq(main._front.state, TitleMenu.S.SLOTS, "a key: the files")
+	eq(main._front.title_items()[0], "continue", "the example file 1 was used last: Continue first")
+	main._unhandled_input(_key(KEY_DOWN))
+	main._unhandled_input(_key(KEY_ENTER))
+	eq(main._front.state, TitleMenu.S.SLOTS, "Start: the files")
 	main._unhandled_input(_key(KEY_ENTER))
 	eq(main._front.state, TitleMenu.S.MENU, "enter opens file 1")
 	eq(main.slot, 0, "file 1 is open")
@@ -232,7 +238,13 @@ func test_front_in_game() -> void:
 	eq(main._hud.hints, hints_before, "and back")
 	check(main._options_open, "A on a row does not close the options")
 	main._unhandled_input(_key(KEY_T))
-	check(main._front_on and not main._started and not main._options_open, "T: back to the menu")
+	check(main._pause_open and main._pause.confirm == "title" and not main._options_open, "v0.17 T in a run: the pause menu asks first")
+	# (The rest of the closing press's frame is swallowed, as for the options.)
+	await tree.process_frame
+	await tree.process_frame
+	main._unhandled_input(_key(KEY_RIGHT))
+	main._unhandled_input(_key(KEY_ENTER))
+	check(main._front_on and not main._started and not main._options_open and not main._pause_open, "yes: back to the menu")
 	eq(main._front.state, TitleMenu.S.MENU, "the main menu of the same file")
 	# The rest of the closing press's frame is swallowed (as for the options).
 	await tree.process_frame

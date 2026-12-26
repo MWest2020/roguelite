@@ -12,6 +12,13 @@ config/name="Roguelite"
 config/version="0.17"
 config/description="Twin-stick roguelite: one Core, two Theme Packs (docs/spec.md)."
 run/main_scene="res://game/main.tscn"
+; v0.17 (Mark, 26 Dec 2026: "een vervanging nodig voor het godot scherm"): our own boot splash and
+; icon (art/brand/build.py), on the game's background colour, scaled to fit without filtering.
+config/icon="res://game/brand/icon.png"
+boot_splash/bg_color=Color(0.0784, 0.0706, 0.1098, 1)
+boot_splash/image="res://game/brand/splash.png"
+boot_splash/stretch_mode=1
+boot_splash/use_filter=false
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [display]
