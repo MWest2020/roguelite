@@ -1734,6 +1734,12 @@ func _invoice() -> void:
 	# usage eats it (fast is rich). Under it the run's AI bill, red while it runs: the bill that
 	# grows the final boss, so it is always in sight (it left the slip in v0.5 as "monthly usage").
 	_text(_small, "UI_BUDGET_LABEL", Vector2(x + 4, 7), _c("ink"))
+	if touch_on:
+		# v0.17 on touch the slip is the pause button (the pause menu, with the settings in it): a
+		# pause sign in its top right corner.
+		draw_rect(Rect2(x + w - 12, 0, 9, 7), _c("ink"))
+		draw_rect(Rect2(x + w - 10, 1, 2, 5), _c("paper"))
+		draw_rect(Rect2(x + w - 6, 1, 2, 5), _c("paper"))
 	if _font == null:
 		return
 	var bonus := sim.room_bonus() if not sim.doors_open and sim.enemies.alive_count() > 0 else -1

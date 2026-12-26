@@ -1,7 +1,7 @@
 class_name PauseMenu
 extends PixelUi
 ## v0.17 the pause menu (Mark, 26 Dec 2026: "Wat opvalt is geen manier om terug te gaan naar main
-## menu"): Esc, the pad's Start or the drawn pause button (touch) in a run opens it over the
+## menu"): Esc, the pad's Start or a tap on the invoice slip (touch; a pause sign on it) opens it over the
 ## frozen room. Five lines: go on, a new run, the character sheet (the Tab pages), the settings
 ## and back to the main menu. A new run and the main menu ask first while a run is going ("this
 ## run is lost"); the file, the achievements and the unlocks are saved as they are earned, so

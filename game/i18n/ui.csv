@@ -72,7 +72,7 @@ UI_INTRO_TOUCH_1,RIGHT THUMB: aim and shoot,RECHTERDUIM: richten en schieten
 UI_INTRO_TOUCH_2,"USE: read, open, buy, talk","ACTIE: lezen, openen, kopen, praten"
 UI_INTRO_TOUCH_3,"CARD: active item, SENIOR: with the Pin, bar full","KAART: actief item, SENIOR: met het speldje, balk vol"
 UI_INTRO_TOUCH_4,"TAP THE HEARTS: character sheet, bestiary","TIK OP DE HARTJES: karakterblad, bestiarium"
-UI_INTRO_TOUCH_5,PAUSE BUTTON (TOP RIGHT): pause and main menu,PAUZEKNOP (RECHTSBOVEN): pauze en hoofdmenu
+UI_INTRO_TOUCH_5,"TAP THE $$$ (II): pause, settings, main menu","TIK OP DE $$$ (II): pauze, instellingen, hoofdmenu"
 UI_LEVEL,Lv %d,Nv %d
 UI_LEVEL_UP,PROMOTION! Level %d,PROMOTIE! Niveau %d
 UI_SHEET_XP,Level %d  -  xp %d/%d,Niveau %d  -  xp %d/%d

@@ -274,8 +274,8 @@ var _options_closed_frame := -1
 var progress: Progress
 var _menu_open := false
 ## v0.17 the pause menu (game/pause_menu.gd; Mark, 26 Dec 2026: "geen manier om terug te gaan naar
-## main menu"): Esc, the pad's Start or Back, or the touch pause button. The settings and the
-## character sheet open over it and close back to it.
+## main menu"): Esc, the pad's Start or Back, or a tap on the invoice slip (touch). The settings
+## and the character sheet open over it and close back to it.
 var _pause: PauseMenu
 var _pause_open := false
 ## v0.8: the counters' bookkeeping (game/achievement_feed.gd), the music (game/music.gd), the
@@ -1552,9 +1552,6 @@ func _physics_process(_delta: float) -> void:
 		_front.visible = _front_up() and not _options_open
 		_front_stick()
 	_touch.accept_input = _started and not _options_open and not _menu_open and not _pause_open
-	# v0.17 the touch pause button: the pause menu (in a run or on its first screen).
-	if _touch.take_pause() and not _front_on and not _options_open and not _menu_open and not _pause_open:
-		set_pause_open(true)
 	# Touch: a tap on the uptime corner opens the pause menu and turns its pages, then closes it.
 	if _touch.take_menu() and _started and not _options_open and not _pause_open:
 		if not _menu_open:
@@ -2846,15 +2843,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			_front_input(event)
 		return
-	# Touch: a tap on the invoice slip (the right of the HUD band) opens the options, also on
-	# the first screen, without starting the run. The click a touch also sends comes first and
-	# is ignored there.
 	if _pause_open and not _menu_open:
 		_pause_input(event)
 		return
+	# Touch: a tap on the invoice slip (the right of the HUD band) opens the options, also on
+	# the first screen, without starting the run. The click a touch also sends comes first and
+	# is ignored there. v0.17: the pause menu (the settings are one of its lines; the HUD draws
+	# a pause sign on the slip on touch).
 	if _in_options_zone(event):
 		if event is InputEventScreenTouch and not _menu_open:
-			_set_options_open(true)
+			set_pause_open(true)
 		return
 	if _menu_open or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB and _started):
 		_menu_input(event)
@@ -3016,7 +3014,6 @@ func set_pause_open(open: bool) -> void:
 	_hitbox.visible = not open and not _options_open and not _menu_open
 	if not open:
 		_options_closed_frame = Engine.get_process_frames()
-		_touch.take_pause()
 		_touch.take_menu()
 
 
@@ -3872,8 +3869,8 @@ func _capture(path: String) -> void:
 		_hud.options_open = true
 		_hud.queue_redraw()
 		_hitbox.visible = false
-	# v0.17 --show-pause[=title|restart|touch]: the pause menu over the frame (its question, or with
-	# the touch controls and their pause button behind it).
+	# v0.17 --show-pause[=title|restart|touch|touch-button]: the pause menu over the frame (its
+	# question, or with the touch controls behind it; touch-button: only the slip's pause sign).
 	if config.has("show_pause"):
 		_started = true
 		var how := str(config["show_pause"])

@@ -57,9 +57,8 @@ func test_pause_menu_machine() -> void:
 
 func test_touch_pause_zone() -> void:
 	var t := preload("res://game/touch_controls.gd")
-	eq(t.zone_at(t.PAUSE_POS), "pause", "the pause button")
-	eq(t.zone_at(t.PAUSE_POS, 30.0), "pause", "also while the invoice slip is long")
-	eq(t.zone_at(Vector2(420, 8)), "options", "the invoice slip still opens the settings")
+	eq(t.zone_at(Vector2(420, 8)), "options", "the invoice slip: the pause menu on touch")
+	eq(t.zone_at(Vector2(470, 26), 30.0), "options", "all of it while the slip is long")
 	eq(t.zone_at(Vector2(30, 8)), "menu", "the hearts still open the character sheet")
 
 
@@ -171,7 +170,7 @@ func test_pause_in_game() -> void:
 	await tree.process_frame
 
 
-## The touch pause button opens the pause menu in a run; a tap outside the panel resumes.
+## A tap on the invoice slip opens the pause menu in a run; a tap outside the panel resumes.
 func test_touch_pause_in_game() -> void:
 	var main = preload("res://game/main.tscn").instantiate()
 	main.config = {"seed": "PAUSETCH", "controls": "mouse", "locale": "en", "no_settings": true, "no_title": true}
@@ -180,10 +179,11 @@ func test_touch_pause_in_game() -> void:
 	main._started = true
 	main._hud.waiting = false
 	main._touch.set_active(true)
-	main._touch._touch(0, main._touch.PAUSE_POS, true)
-	main._touch._touch(0, main._touch.PAUSE_POS, false)
-	await tree.physics_frame
-	check(main._pause_open, "the touch pause button opens the pause menu")
+	var slip := InputEventScreenTouch.new()
+	slip.position = Vector2(468, 6)
+	slip.pressed = true
+	main._unhandled_input(slip)
+	check(main._pause_open, "a tap on the slip's pause sign opens the pause menu")
 	check(not main._pause.items.has("title"), "no title screen behind this run: no main menu line")
 	var tap := InputEventScreenTouch.new()
 	tap.position = Vector2(20, 250)

@@ -651,9 +651,10 @@ contours; still no shear anywhere (no row or column is slid; cloth is added, not
 
 ## Round 6: a pause menu, a title screen, our own boot splash (26 Dec 2026, Mark's mail 11:17: "geen manier om terug te gaan naar main menu ... een vervanging nodig voor het godot scherm. Een titelscreen dus. De artstyle wat er allemaal in de game zit.")
 
-- **Pause menu** (`game/pause_menu.gd`): Esc, the pad's Start or Back, or the new touch pause button
-  (two bars in a ring under the HUD band, left of the invoice slip: `touch_controls.gd` `PAUSE_POS`)
-  open a "Koffiepauze" panel over the frozen room: Verder spelen, Nieuwe run, Karakterblad,
+- **Pause menu** (`game/pause_menu.gd`): Esc, the pad's Start or Back, or on touch a tap on the
+  invoice slip (it opened the settings; now it carries a pause sign in its top right corner, and the
+  settings are a line of the pause menu: a separate button under the band collided with the floor's
+  ticker) open a "Koffiepauze" panel over the frozen room: Verder spelen, Nieuwe run, Karakterblad,
   Instellingen, Terug naar hoofdmenu. A new run and the main menu ask first while a run is going
   ("Deze run gaat verloren. Je dossier, prestaties en ontgrendelingen blijven bewaard."); before
   the run starts they go at once. The settings and the character sheet open over the pause menu and
