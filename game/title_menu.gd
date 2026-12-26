@@ -83,6 +83,10 @@ var _skyline: ImageTexture
 var _blinkers: Array = []
 ## The credits' page: 0 the people and tools, 1 the engine's licence text.
 var credits_page := 0
+## The licence page's first line shown (it is longer than a screen), and how many lines it has.
+var licence_scroll := 0
+var _licence_lines := 0
+const LICENCE_ROWS := 22
 ## A short line on the screen (e.g. "File 2 shredded."), for NOTICE_TIME seconds.
 var _notice := ""
 var _notice_t := 0.0
@@ -166,10 +170,22 @@ func press(action: String) -> Dictionary:
 		S.CREDITS:
 			match action:
 				"ok":
-					credits_page = 1 - credits_page
+					# On the licences: on through the text, then back to the credits.
+					if credits_page == 1 and licence_scroll + LICENCE_ROWS < _licence_lines:
+						licence_scroll += LICENCE_ROWS - 2
+					else:
+						credits_page = 1 - credits_page
+						licence_scroll = 0
+				"down", "right":
+					if credits_page == 1:
+						licence_scroll = clampi(licence_scroll + 4, 0, maxi(_licence_lines - LICENCE_ROWS, 0))
+				"up", "left":
+					if credits_page == 1:
+						licence_scroll = maxi(licence_scroll - 4, 0)
 				"back":
 					if credits_page == 1:
 						credits_page = 0
+						licence_scroll = 0
 					else:
 						state = S.TITLE
 		S.SLOTS:
@@ -755,34 +771,46 @@ func _credits() -> void:
 			y += 12 if not long else 10
 		y += 7
 		k += 1
-	_centred(_font, 16, tr("UI_CREDITS_THANKS"), 200, _c("player"))
+	_centred(_font, 16, tr("UI_CREDITS_THANKS"), 198, _c("player"))
 	# The four walking left to right, one after another, their feet on the carpet.
 	var n := characters.size()
 	for j in n:
 		var ch: Dictionary = characters[j]
 		var x := fmod(_t * 26.0 + j * 64.0, 480.0 + 64.0 * n) - 40.0
-		_walker(ch, Vector2(x, 262), x + 40.0)
-	_hint("UI_CREDITS_KEYS")
+		_walker(ch, Vector2(x, 254), x + 40.0)
+	_centred(_small, 8, tr("UI_CREDITS_KEYS_TOUCH" if touch_on else "UI_CREDITS_KEYS"), 267.0, _c("wall"))
 
 
 func _licences() -> void:
 	_header("UI_CREDITS_LICENCES")
 	draw_rect(Rect2(16, 34, 448, 222), Color(_c("ink"), 0.85))
-	var y := 46.0
 	var parts := []
 	for info in Engine.get_copyright_info():
 		var nm := str(info.get("name", ""))
 		if not nm.is_empty() and nm != "Godot Engine":
 			parts.append(nm)
-	var text := Engine.get_license_text().replace("\n\n", "\n \n") + "\n \n" + tr("UI_CREDITS_THIRD_PARTY") % ", ".join(parts)
+	var text := Engine.get_license_text() + "\n\n" + tr("UI_CREDITS_THIRD_PARTY") % ", ".join(parts)
+	# All of it as lines ("" for a paragraph gap), then the rows from licence_scroll.
+	var lines := []
 	for para in text.split("\n"):
-		for line in _wrap_words(_small, 8, para, 432.0):
-			if y > 248.0:
-				break
-			_say(_small, 8, line, Vector2(24, y), _c("paper"))
-			y += 9
 		if para.strip_edges().is_empty():
-			y += 4
+			if not lines.is_empty() and lines[-1] != "":
+				lines.append("")
+			continue
+		lines.append_array(_wrap_words(_small, 8, para, 432.0))
+	_licence_lines = lines.size()
+	licence_scroll = clampi(licence_scroll, 0, maxi(lines.size() - LICENCE_ROWS, 0))
+	var y := 46.0
+	for k in range(licence_scroll, mini(licence_scroll + LICENCE_ROWS, lines.size())):
+		_say(_small, 8, str(lines[k]), Vector2(24, y), _c("paper"))
+		y += 9
+	# More below (or above): a small arrow at the right edge.
+	if licence_scroll + LICENCE_ROWS < lines.size():
+		for i in 4:
+			draw_rect(Rect2(452 - (3 - i), 242 + i, 1 + 2 * (3 - i), 1), _c("player"))
+	if licence_scroll > 0:
+		for i in 4:
+			draw_rect(Rect2(452 - i, 40 + i, 1 + 2 * i, 1), _c("player"))
 	_hint("UI_CREDITS_LICENCE_KEYS")
 
 

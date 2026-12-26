@@ -686,6 +686,9 @@ func _show_front(which: String) -> void:
 			_front.state = TitleMenu.S.CHALLENGES
 		"credits":
 			_front.state = TitleMenu.S.CREDITS
+		"licences":
+			_front.state = TitleMenu.S.CREDITS
+			_front.credits_page = 1
 		_:
 			_front.state = TitleMenu.S.TITLE
 
@@ -4069,7 +4072,7 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["show_menu"] = int(a.substr(12))
 		elif a == "--show-pause" or a.begins_with("--show-pause="):
 			c["show_pause"] = a.substr(13) if a.length() > 13 else "list"
-		elif a in ["--show-title", "--show-slots", "--show-confirm", "--show-menu", "--show-chars", "--show-challenges", "--show-credits"]:
+		elif a in ["--show-title", "--show-slots", "--show-confirm", "--show-menu", "--show-chars", "--show-challenges", "--show-credits", "--show-licences"]:
 			c["show_front"] = a.substr(7)
 		elif a == "--no-title":
 			c["no_title"] = true
