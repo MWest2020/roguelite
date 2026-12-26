@@ -687,3 +687,24 @@ contours; still no shear anywhere (no row or column is slid; cloth is added, not
   question, the settings and the sheet over the pause menu, the room waiting, the counters kept;
   the title's lines; the splash settings), `test_v12_menu.gd` updated for the title's menu.
 - Screenshots: `--show-title`, `--show-credits`, `--show-pause[=title|restart|touch|touch-button]`.
+- **After the reviews** (agy 6/5/5/5 overall 5, Opus 6.5/5/6/5 overall 5.5 for title/pause/splash/code):
+  the character sheet opened from the pause menu now works on touch (a tap turns the page, closes
+  after the last), the pad (A/RB/right next, LB/left back, B/Back/Start close) and the mouse (it took
+  keys only: a soft-lock); a button still held when a menu closes is no press in the room (A on
+  Verder spelen bought a shop item); the pad's Start on the run's first screen starts the run; Esc,
+  P and the pad open the pause, the left stick steps through it, F11 works in it, Tab/O wait for the
+  question; the main menu gets a fresh floor-1 room behind it (no boss music, no shake carried
+  over); a hit-stop or shake is cleared when the pause opens; the banners, notes and barks wait
+  while paused; the run pauses itself on focus loss; a new run saves first; no question once the
+  player is down. The pause menu: the two lines that end the run under a divider, mouse hover,
+  "Annuleren" instead of "Nee, verder", a readable unpicked answer, its own keys line, a lighter
+  header, the floor line in the language of the moment, the keys hint with its three-space gaps.
+  The title: the window lower so the tagline stands on the wall, the sky behind the logo calm
+  (darker towers, no lit windows there; the skyline drawn once into a texture), the power symbol
+  centred with its line, the tubes' stepped light cones and pools (two warm pools where the four
+  stand), a vignette, pixel-ellipse contact shadows, the cast spaced in a back and a front row
+  (cooler and copier gone), a wider menu plate with 19 px lines, the bar centred on the text, hover;
+  the logo's joke is now an office power cut: 0.42 s with the logo, the tubes and the colleagues'
+  eyes out, first after 3.6 s, then every 9 s. Continue falls back to the first filled file when the
+  last one was shredded. Credits on a plate, the licence lines bright, a keys line, a second page
+  with the engine's licence text (Engine.get_license_text). The splash's emblem at 2x.

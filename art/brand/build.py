@@ -3,8 +3,8 @@ scherm"): our own emblem, an office CRT with the power symbol on its screen, in 
 (theme.json palette) and style A's rules (a 1 px ink outline, flat planes in three values).
 No text, letters or digits (AGENTS.md rule 9). Deterministic: no randomness at all.
 
-Writes game/brand/splash.png (480x270, the game's grid; the engine scales it by whole pixels,
-project.godot application/boot_splash) and game/brand/icon.png (32x32 drawn, saved at 128x128).
+Writes game/brand/splash.png (480x270, the game's grid, the emblem at 2x; the engine scales it
+to fit without filtering, project.godot application/boot_splash) and game/brand/icon.png (32x32 drawn, saved at 128x128).
 Run: cd /tmp && uv run --quiet --with pillow python <abs path>/art/brand/build.py
 """
 from pathlib import Path
@@ -109,15 +109,15 @@ def crt(scale_glow=True):
 
 
 def splash():
+    """The emblem at twice its pixel size (76x72 of the 480x270 grid: big enough on a phone), a
+    flat two-step floor shadow under its foot; nothing else on the game's own background."""
     img = Image.new("RGBA", (480, 270), INK)
-    emblem = crt()
+    emblem = crt().resize((38 * 2, 36 * 2), Image.NEAREST)
     ex = (480 - emblem.width) // 2
-    ey = (270 - emblem.height) // 2 - 6
-    # A soft floor shadow under the foot, two flat steps (no blur: pixel art).
-    for x in range(ex + 4, ex + emblem.width - 4):
-        img.putpixel((x, ey + emblem.height + 1), NIGHT)
-    for x in range(ex + 9, ex + emblem.width - 9):
-        img.putpixel((x, ey + emblem.height + 2), NIGHT)
+    ey = (270 - emblem.height) // 2 - 8
+    foot = ey + emblem.height - 4
+    rect(img, ex + 10, foot + 3, ex + emblem.width - 11, foot + 4, SLATE)
+    rect(img, ex + 18, foot + 5, ex + emblem.width - 19, foot + 6, NIGHT)
     img.alpha_composite(emblem, (ex, ey))
     return img
 
