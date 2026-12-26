@@ -2284,7 +2284,15 @@ def pm_rows():
         k = i % 3
         front = [(8, 0, "up"), (3, 0, "flat"), (-2, 0, "flat")][k]            # the standing leg
         swing = [(-7, 0, "down"), (-5, 1, "down"), (2, 3, "flat")][k]          # the free leg, locked, just off the floor
-        legs = w(a=swing, b=front) if i < 3 else w(a=front, b=swing)
+        # (round 6, after the round-5 reviews: the hips stand 4 px apart (a at -2, b at +2), so in the
+        # second half-cycle the free leg b swings from 4 px further right: at the passing frame it
+        # meets the standing foot (-6 from b's hip = the standing foot of a at -4), the same closed
+        # X as frame 2 (frame 5 stood as || before). The contact frames and the standing leg are
+        # untouched, so the stride stays 5 px a frame.)
+        if i < 3:
+            legs = w(a=swing, b=front)
+        else:
+            legs = w(a=front, b=(swing[0] if k < 2 else -6, swing[1], swing[2]))
         walk.append(mrg(w(**pose), legs=legs, bob=(1, 0, -2)[k], things=[T("clipboard", "s", 3, 7, 76, big=True, thumb=False)]))
     tuck = lambda x=5, y=9: T("clipboard", "s", x, y, 45, big=True, thumb=False)
     # the run: long legs, the clipboard clamped under the far arm against her side, the near arm pumping

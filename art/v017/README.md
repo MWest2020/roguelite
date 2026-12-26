@@ -648,3 +648,11 @@ contours; still no shear anywhere (no row or column is slid; cloth is added, not
   still walking off no longer carries over into the next room; the see-through player also shows
   behind a boss (bounds by the colleague's cell).
 - **Light overlay**: unchanged, off.
+
+## Round 6: the Projectmanager's compass (26 Dec 2026, a round-5 open item)
+
+- Her stiff walk's second passing frame (walk frame 6) stood as two parallel legs (`||`) where the
+  first (frame 3) closes into the compass's X: her hips stand 4 px apart, so the second
+  half-cycle's free leg (b) now meets the standing foot at the passing frame (-6 from its hip),
+  like frame 3. The contact frames and the standing leg are untouched: `stride.py --check` still
+  measures 5 px every frame ([5, 15]). Only her four sheets changed (build.py is deterministic).
