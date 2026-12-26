@@ -93,22 +93,20 @@
     "logo": "THEME_LOGO",
     "floor_y": 132,
     "props": [
-      {"sprite": "props/vending-coffee-lit.png", "x": 22, "bottom": 140},
-      {"sprite": "room/cooler.png", "x": 50, "bottom": 136},
-      {"sprite": "room/plant.png", "x": 432, "bottom": 136},
-      {"sprite": "room/copier.png", "x": 460, "bottom": 137}
+      {"sprite": "props/vending-coffee-lit.png", "x": 18, "bottom": 140},
+      {"sprite": "room/plant.png", "x": 466, "bottom": 136}
     ],
     "cast": [
-      {"id": "boss_manager", "x": 82, "feet": 166},
-      {"id": "de_klant", "x": 128, "feet": 160},
-      {"id": "de_stagiair", "x": 40, "feet": 176},
-      {"id": "de_scrum_master", "x": 150, "feet": 182},
-      {"id": "boss_hr", "x": 398, "feet": 166, "flip": true},
-      {"id": "de_projectmanager", "x": 352, "feet": 160, "flip": true},
-      {"id": "de_printer", "x": 440, "feet": 176, "flip": true},
-      {"id": "de_recruiter", "x": 330, "feet": 182, "flip": true}
+      {"id": "de_stagiair", "x": 54, "feet": 166},
+      {"id": "boss_manager", "x": 106, "feet": 162},
+      {"id": "de_klant", "x": 148, "feet": 158},
+      {"id": "de_scrum_master", "x": 76, "feet": 196},
+      {"id": "de_projectmanager", "x": 332, "feet": 158, "flip": true},
+      {"id": "boss_hr", "x": 376, "feet": 162, "flip": true},
+      {"id": "de_printer", "x": 428, "feet": 166, "flip": true},
+      {"id": "de_recruiter", "x": 404, "feet": 196, "flip": true}
     ],
-    "players_x": [44, 106, 374, 436],
+    "players_x": [44, 108, 372, 436],
     "players_feet": 244
   },
   "ui": {

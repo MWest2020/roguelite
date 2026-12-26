@@ -651,9 +651,10 @@ contours; still no shear anywhere (no row or column is slid; cloth is added, not
 
 ## Round 6: a pause menu, a title screen, our own boot splash (26 Dec 2026, Mark's mail 11:17: "geen manier om terug te gaan naar main menu ... een vervanging nodig voor het godot scherm. Een titelscreen dus. De artstyle wat er allemaal in de game zit.")
 
-- **Pause menu** (`game/pause_menu.gd`): Esc, the pad's Start or Back, or the new touch pause button
-  (two bars in a ring under the HUD band, left of the invoice slip: `touch_controls.gd` `PAUSE_POS`)
-  open a "Koffiepauze" panel over the frozen room: Verder spelen, Nieuwe run, Karakterblad,
+- **Pause menu** (`game/pause_menu.gd`): Esc, the pad's Start or Back, or on touch a tap on the
+  invoice slip (it opened the settings; now it carries a pause sign in its top right corner, and the
+  settings are a line of the pause menu: a separate button under the band collided with the floor's
+  ticker) open a "Koffiepauze" panel over the frozen room: Verder spelen, Nieuwe run, Karakterblad,
   Instellingen, Terug naar hoofdmenu. A new run and the main menu ask first while a run is going
   ("Deze run gaat verloren. Je dossier, prestaties en ontgrendelingen blijven bewaard."); before
   the run starts they go at once. The settings and the character sheet open over the pause menu and
@@ -686,3 +687,24 @@ contours; still no shear anywhere (no row or column is slid; cloth is added, not
   question, the settings and the sheet over the pause menu, the room waiting, the counters kept;
   the title's lines; the splash settings), `test_v12_menu.gd` updated for the title's menu.
 - Screenshots: `--show-title`, `--show-credits`, `--show-pause[=title|restart|touch|touch-button]`.
+- **After the reviews** (agy 6/5/5/5 overall 5, Opus 6.5/5/6/5 overall 5.5 for title/pause/splash/code):
+  the character sheet opened from the pause menu now works on touch (a tap turns the page, closes
+  after the last), the pad (A/RB/right next, LB/left back, B/Back/Start close) and the mouse (it took
+  keys only: a soft-lock); a button still held when a menu closes is no press in the room (A on
+  Verder spelen bought a shop item); the pad's Start on the run's first screen starts the run; Esc,
+  P and the pad open the pause, the left stick steps through it, F11 works in it, Tab/O wait for the
+  question; the main menu gets a fresh floor-1 room behind it (no boss music, no shake carried
+  over); a hit-stop or shake is cleared when the pause opens; the banners, notes and barks wait
+  while paused; the run pauses itself on focus loss; a new run saves first; no question once the
+  player is down. The pause menu: the two lines that end the run under a divider, mouse hover,
+  "Annuleren" instead of "Nee, verder", a readable unpicked answer, its own keys line, a lighter
+  header, the floor line in the language of the moment, the keys hint with its three-space gaps.
+  The title: the window lower so the tagline stands on the wall, the sky behind the logo calm
+  (darker towers, no lit windows there; the skyline drawn once into a texture), the power symbol
+  centred with its line, the tubes' stepped light cones and pools (two warm pools where the four
+  stand), a vignette, pixel-ellipse contact shadows, the cast spaced in a back and a front row
+  (cooler and copier gone), a wider menu plate with 19 px lines, the bar centred on the text, hover;
+  the logo's joke is now an office power cut: 0.42 s with the logo, the tubes and the colleagues'
+  eyes out, first after 3.6 s, then every 9 s. Continue falls back to the first filled file when the
+  last one was shredded. Credits on a plate, the licence lines bright, a keys line, a second page
+  with the engine's licence text (Engine.get_license_text). The splash's emblem at 2x.

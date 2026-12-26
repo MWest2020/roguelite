@@ -72,7 +72,7 @@ UI_INTRO_TOUCH_1,RIGHT THUMB: aim and shoot,RECHTERDUIM: richten en schieten
 UI_INTRO_TOUCH_2,"USE: read, open, buy, talk","ACTIE: lezen, openen, kopen, praten"
 UI_INTRO_TOUCH_3,"CARD: active item, SENIOR: with the Pin, bar full","KAART: actief item, SENIOR: met het speldje, balk vol"
 UI_INTRO_TOUCH_4,"TAP THE HEARTS: character sheet, bestiary","TIK OP DE HARTJES: karakterblad, bestiarium"
-UI_INTRO_TOUCH_5,PAUSE BUTTON (TOP RIGHT): pause and main menu,PAUZEKNOP (RECHTSBOVEN): pauze en hoofdmenu
+UI_INTRO_TOUCH_5,"TAP THE $$$ (II): pause, settings, main menu","TIK OP DE $$$ (II): pauze, instellingen, hoofdmenu"
 UI_LEVEL,Lv %d,Nv %d
 UI_LEVEL_UP,PROMOTION! Level %d,PROMOTIE! Niveau %d
 UI_SHEET_XP,Level %d  -  xp %d/%d,Niveau %d  -  xp %d/%d
@@ -206,7 +206,7 @@ UI_PAUSE_Q_TITLE,Back to the main menu?,Terug naar het hoofdmenu?
 UI_PAUSE_Q_TITLE_BODY,"This run is lost. Your file, achievements and unlocks stay saved.","Deze run gaat verloren. Je dossier, prestaties en ontgrendelingen blijven bewaard."
 UI_PAUSE_Q_RESTART,Start a new run?,Een nieuwe run beginnen?
 UI_PAUSE_Q_RESTART_BODY,"This run is lost and a new one starts. Your file, achievements and unlocks stay saved.","Deze run gaat verloren en er begint een nieuwe. Je dossier, prestaties en ontgrendelingen blijven bewaard."
-UI_PAUSE_NO,"No, play on","Nee, verder"
+UI_PAUSE_NO,Cancel,Annuleren
 UI_PAUSE_YES_TITLE,"Yes, stop","Ja, stoppen"
 UI_PAUSE_YES_RESTART,"Yes, new run","Ja, opnieuw"
 UI_TITLE_CONTINUE,Continue,Doorgaan
@@ -229,3 +229,10 @@ UI_CREDITS_TEXT_2,VT323 (c) 2011 The VT323 Project Authors; Silkscreen (c) 2001 
 UI_CREDITS_ROLE_3,ENGINE (MIT LICENSE),ENGINE (MIT-LICENTIE)
 UI_CREDITS_TEXT_3,"Godot Engine (c) 2014-present Godot Engine contributors, (c) 2007-2014 Juan Linietsky, Ariel Manzur","Godot Engine (c) 2014-heden Godot Engine contributors, (c) 2007-2014 Juan Linietsky, Ariel Manzur"
 UI_CREDITS_THANKS,Thanks for clocking in.,Bedankt voor het inklokken.
+UI_PAUSE_Q_KEYS,LEFT/RIGHT: CHOOSE   ENTER: OK   ESC: CANCEL,LINKS/RECHTS: KIEZEN   ENTER: OK   ESC: ANNULEREN
+UI_PAUSE_Q_KEYS_TOUCH,TAP AN ANSWER   TAP OUTSIDE: CANCEL,TIK OP EEN ANTWOORD   TIK ERNAAST: ANNULEREN
+UI_CREDITS_KEYS,ENTER: LICENCES   ESC: BACK,ENTER: LICENTIES   ESC: TERUG
+UI_CREDITS_KEYS_TOUCH,TAP: LICENCES   ARROW: BACK,TIK: LICENTIES   PIJL: TERUG
+UI_CREDITS_LICENCES,Licences,Licenties
+UI_CREDITS_LICENCE_KEYS,ENTER OR ESC: BACK,ENTER OF ESC: TERUG
+UI_CREDITS_LICENCE_KEYS_TOUCH,TAP: BACK,TIK: TERUG

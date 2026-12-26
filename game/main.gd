@@ -274,10 +274,12 @@ var _options_closed_frame := -1
 var progress: Progress
 var _menu_open := false
 ## v0.17 the pause menu (game/pause_menu.gd; Mark, 26 Dec 2026: "geen manier om terug te gaan naar
-## main menu"): Esc, the pad's Start or Back, or the touch pause button. The settings and the
-## character sheet open over it and close back to it.
+## main menu"): Esc, the pad's Start or Back, or a tap on the invoice slip (touch). The settings
+## and the character sheet open over it and close back to it.
 var _pause: PauseMenu
 var _pause_open := false
+## Set when a menu closes: until every button is let go the room gets no use, card or click.
+var _hold_release := false
 ## v0.8: the counters' bookkeeping (game/achievement_feed.gd), the music (game/music.gd), the
 ## turrets on screen, and the certificates of this room (announced together).
 var _feed: AchievementFeed
@@ -645,7 +647,7 @@ func _build_front() -> void:
 	_front.last_slot = _last_slot() if _keep_progress else (0 if config.has("show_front") else -1)
 	_front.can_quit = OS.has_feature("pc") and not OS.has_feature("web") and not config.get("no_settings", false)
 	var glow_col: Color = pal.get("possessed", Color.CYAN)
-	_front.glow_fn = func(tex: Texture2D) -> Texture2D: return _glow_texture(tex, glow_col)
+	_front.glow_fn = func(tex: Texture2D) -> Texture2D: return _glow_texture(tex, glow_col, 1, 0.55)
 	add_child(_front)
 	move_child(_front, _hitbox.get_index())
 	_front_on = true
@@ -737,6 +739,8 @@ func _front_input(event: InputEvent) -> void:
 		return
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		action = "back"
+	elif event is InputEventMouseMotion and not _touch.active:
+		_front.hover(event.position)
 	if not action.is_empty():
 		_front_do(_front.press(action))
 
@@ -778,7 +782,8 @@ static func front_action_for_key(code: int) -> String:
 
 ## The pad's left stick steps through the menus (one step per push).
 func _front_stick() -> void:
-	if not _front_up() or _options_open:
+	var on_pause := _pause_open and not _options_open and not _menu_open
+	if not (_front_up() and not _options_open) and not on_pause:
 		return
 	var pads := Input.get_connected_joypads()
 	var v := Vector2.ZERO
@@ -788,7 +793,11 @@ func _front_stick() -> void:
 	if v.length() > 0.6:
 		dir = Vector2(signf(v.x), 0) if absf(v.x) > absf(v.y) else Vector2(0, signf(v.y))
 	if dir != _front_axis and dir != Vector2.ZERO:
-		_front_do(_front.press({Vector2.UP: "up", Vector2.DOWN: "down", Vector2.LEFT: "left", Vector2.RIGHT: "right"}[dir]))
+		var step: String = {Vector2.UP: "up", Vector2.DOWN: "down", Vector2.LEFT: "left", Vector2.RIGHT: "right"}[dir]
+		if on_pause:
+			_pause_do(_pause.press(step))
+		else:
+			_front_do(_front.press(step))
 	_front_axis = dir
 
 
@@ -974,6 +983,13 @@ func to_title() -> void:
 	_shift_choice = false
 	_hud.shift_over(false)
 	_hud.waiting = false
+	# v0.17 a fresh room waits behind the menus, as at the start: the music of floor 1, not the
+	# boss loop of the run that was left; no shake, no freed colleagues carried over.
+	_seed = _fresh_seed()
+	_new_run(_seed)
+	_started = false
+	_hitstop = 0
+	_fx.shake = 0.0
 	_front_on = true
 	if slot >= 0:
 		_front.opened(slot, SaveSlots.summary_of(progress))
@@ -1550,19 +1566,13 @@ func _physics_process(_delta: float) -> void:
 		_touch.visible = _touch.active and not _front_on and not _options_open and not _menu_open and not _pause_open
 		_front.touch_on = _touch.active
 		_front.visible = _front_up() and not _options_open
-		_front_stick()
 	_touch.accept_input = _started and not _options_open and not _menu_open and not _pause_open
-	# v0.17 the touch pause button: the pause menu (in a run or on its first screen).
-	if _touch.take_pause() and not _front_on and not _options_open and not _menu_open and not _pause_open:
-		set_pause_open(true)
-	# Touch: a tap on the uptime corner opens the pause menu and turns its pages, then closes it.
-	if _touch.take_menu() and _started and not _options_open and not _pause_open:
-		if not _menu_open:
-			set_menu_open(true)
-		elif _hud.menu_page < 2:
-			_hud.menu_page += 1
-		else:
-			set_menu_open(false)
+	# The pad's left stick steps through the front menus and the pause menu.
+	_front_stick()
+	# Touch: a tap on the uptime corner opens the character sheet (v0.17: its pages turn and it
+	# closes in _menu_input, on any tap, also when it was opened from the pause menu).
+	if _touch.take_menu() and _started and not _options_open and not _pause_open and not _menu_open:
+		set_menu_open(true)
 	if _music != null and not _music.live and _preview_audio():
 		_music.start(sim)
 	if _music != null and _music.live:
@@ -1634,6 +1644,19 @@ func _physics_process(_delta: float) -> void:
 			_cooler_hold = false
 		if _cooler_hold:
 			use = false
+	# v0.17 after a menu closes, a button still held from it (A or Space on "Resume", the click
+	# on a line) is not a fresh press in the room: nothing is used, shot or played until all of
+	# them are let go.
+	if _hold_release and not config.get("bot", false):
+		var mouse_held := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+		if use or card or power or mouse_held:
+			use = false
+			card = false
+			power = false
+			if mouse_held:
+				aim = -1
+		else:
+			_hold_release = false
 	_hud.cooler_near = sim.floor_mode and _cooler_near()
 	_touch.power_ready = sim.senior_ready()
 	var t0 := Time.get_ticks_usec()
@@ -2846,22 +2869,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			_front_input(event)
 		return
-	# Touch: a tap on the invoice slip (the right of the HUD band) opens the options, also on
-	# the first screen, without starting the run. The click a touch also sends comes first and
-	# is ignored there.
 	if _pause_open and not _menu_open:
 		_pause_input(event)
 		return
+	# Touch: a tap on the invoice slip (the right of the HUD band) opens the options, also on
+	# the first screen, without starting the run. The click a touch also sends comes first and
+	# is ignored there. v0.17: the pause menu (the settings are one of its lines; the HUD draws
+	# a pause sign on the slip on touch).
 	if _in_options_zone(event):
 		if event is InputEventScreenTouch and not _menu_open:
-			_set_options_open(true)
+			set_pause_open(true)
 		return
 	if _menu_open or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB and _started):
 		_menu_input(event)
 		return
-	# v0.17 Esc, or the pad's Start or Back: the pause menu; O still opens the settings at once.
-	if not config.get("bot", false) and (_is_key(event, KEY_ESCAPE) or (event is InputEventJoypadButton and event.pressed \
-			and event.button_index in [JOY_BUTTON_START, JOY_BUTTON_BACK])):
+	# v0.17 Esc or P, or the pad's Start or Back: the pause menu; O still opens the settings at
+	# once. On the run's first screen ("press any key or button") Start starts the run.
+	var pad_pause: bool = event is InputEventJoypadButton and event.pressed and (event.button_index == JOY_BUTTON_BACK \
+		or (event.button_index == JOY_BUTTON_START and _started))
+	if not config.get("bot", false) and (_is_key(event, KEY_ESCAPE) or _is_key(event, KEY_P) or pad_pause):
 		set_pause_open(true)
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_O \
@@ -2950,6 +2976,37 @@ static func read_controls(preset: String, wasd: Vector2, arrows: Vector2, stick:
 ## The pause menu (v0.3 start): Tab opens the character sheet and turns the page (sheet,
 ## bestiary, achievements), up/down picks a bestiary entry, Esc closes.
 func _menu_input(event: InputEvent) -> void:
+	# v0.17 touch, the pad and the mouse work the sheet too (it opens from the pause menu): a tap
+	# or a left click turns the page and closes after the last; the pad's B, Back or Start and a
+	# right click close it; A, RB or right turn the page, LB or left go back.
+	if _menu_open and not event is InputEventKey:
+		var next := false
+		var close := false
+		var back := false
+		if event is InputEventScreenTouch and event.pressed:
+			next = true
+		elif event is InputEventMouseButton and event.pressed and event.device != InputEvent.DEVICE_ID_EMULATION:
+			next = event.button_index == MOUSE_BUTTON_LEFT
+			close = event.button_index == MOUSE_BUTTON_RIGHT
+		elif event is InputEventJoypadButton and event.pressed:
+			match event.button_index:
+				JOY_BUTTON_B, JOY_BUTTON_BACK, JOY_BUTTON_START:
+					close = true
+				JOY_BUTTON_A, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_DPAD_RIGHT:
+					next = true
+				JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_DPAD_LEFT:
+					back = true
+				JOY_BUTTON_DPAD_UP:
+					_menu_input(_key_event(KEY_UP))
+				JOY_BUTTON_DPAD_DOWN:
+					_menu_input(_key_event(KEY_DOWN))
+		if close or (next and _hud.menu_page >= 2):
+			set_menu_open(false)
+		elif next:
+			_hud.menu_page += 1
+		elif back:
+			_hud.menu_page = maxi(_hud.menu_page - 1, 0)
+		return
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	match event.keycode:
@@ -2997,6 +3054,8 @@ func _menu_input(event: InputEvent) -> void:
 
 func set_menu_open(open: bool) -> void:
 	_menu_open = open
+	if not open:
+		_hold_release = true
 	_touch.visible = _touch.active and not open and not _front_on and not _options_open and not _pause_open
 	_hud.menu_page = 0 if open else -1
 	_hud.progress = progress
@@ -3005,19 +3064,35 @@ func set_menu_open(open: bool) -> void:
 		_hud.menu_quip = sim.rng.visual.randi_range(0, maxi(pack.count_keys("SHEET_QUIP_") - 1, 0))
 
 
+## v0.17 a run pauses itself when the window or the browser tab loses focus (alt-tab, a call).
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
+		if is_inside_tree() and _pause != null and _started and not _front_on and not _pause_open and not _options_open \
+				and not _menu_open and not config.get("bot", false) and not config.has("screenshot"):
+			set_pause_open(true)
+
+
 ## v0.17 opens or closes the pause menu (game/pause_menu.gd); the room waits while it is open.
 func set_pause_open(open: bool) -> void:
 	_pause_open = open
+	_hud.paused = open
 	if open:
-		_pause.open(_front != null, _started)
-		_pause.subtitle = tr("UI_PAUSE_SUB") % [sim.floor_index + 1 if sim != null else 1, _seed]
+		# Nothing to lose once the player is down or on the end-of-run card.
+		_pause.open(_front != null, _started and sim != null and not sim.player_dead and not _shift_choice)
+		_pause.floor_no = sim.floor_index + 1 if sim != null else 1
+		_pause.seed_code = _seed
+		# A hit-stop or a shake would hold the frozen room off centre under the menu.
+		_hitstop = 0
+		_fx.shake = 0.0
+		_touch.accept_input = false
+		_touch._release_all()
+		_hitbox.visible = false
 	_pause.visible = open and not _options_open and not _menu_open
 	_touch.visible = _touch.active and not open and not _front_on and not _options_open and not _menu_open
-	_hitbox.visible = not open and not _options_open and not _menu_open
 	if not open:
 		_options_closed_frame = Engine.get_process_frames()
-		_touch.take_pause()
 		_touch.take_menu()
+		_hold_release = true
 
 
 ## Keys, pad, mouse and touch on the pause menu, as PauseMenu actions.
@@ -3027,11 +3102,14 @@ func _pause_input(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_P:
 				action = "back"
-			KEY_TAB:
-				_pause_do({"do": "sheet"})
+			KEY_TAB, KEY_O:
+				# Not over the question (it is answered first).
+				if _pause.confirm.is_empty():
+					_pause_do({"do": "sheet" if event.keycode == KEY_TAB else "options"})
 				return
-			KEY_O:
-				_pause_do({"do": "options"})
+			KEY_F11:
+				var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 				return
 			_:
 				action = front_action_for_key(event.keycode)
@@ -3059,6 +3137,8 @@ func _pause_input(event: InputEvent) -> void:
 		return
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		action = "back"
+	elif event is InputEventMouseMotion and not _touch.active:
+		_pause.hover(event.position)
 	if not action.is_empty():
 		_pause_do(_pause.press(action))
 
@@ -3069,6 +3149,7 @@ func _pause_do(cmd: Dictionary) -> void:
 		"resume":
 			set_pause_open(false)
 		"restart":
+			progress.save()
 			set_pause_open(false)
 			_seed = _fresh_seed()
 			_new_run(_seed)
@@ -3091,6 +3172,13 @@ func _ask_title() -> void:
 		set_pause_open(true)
 	_pause.pick = _pause.items.find("title")
 	_pause.press("ok")
+
+
+static func _key_event(code: int) -> InputEventKey:
+	var k := InputEventKey.new()
+	k.keycode = code
+	k.pressed = true
+	return k
 
 
 static func _is_key(event: InputEvent, code: int) -> bool:
@@ -3307,6 +3395,7 @@ func _set_options_open(open: bool) -> void:
 	# The hitbox is drawn above the HUD (style guide §3 rule 1); not above the menu.
 	_hitbox.visible = not open and not _pause_open
 	if not open:
+		_hold_release = true
 		_options_closed_frame = Engine.get_process_frames()
 		# A closing tap on the uptime corner must not also open the pause menu.
 		_touch.take_menu()
@@ -3872,8 +3961,8 @@ func _capture(path: String) -> void:
 		_hud.options_open = true
 		_hud.queue_redraw()
 		_hitbox.visible = false
-	# v0.17 --show-pause[=title|restart|touch]: the pause menu over the frame (its question, or with
-	# the touch controls and their pause button behind it).
+	# v0.17 --show-pause[=title|restart|touch|touch-button]: the pause menu over the frame (its
+	# question, or with the touch controls behind it; touch-button: only the slip's pause sign).
 	if config.has("show_pause"):
 		_started = true
 		var how := str(config["show_pause"])

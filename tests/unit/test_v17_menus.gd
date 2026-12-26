@@ -36,8 +36,10 @@ func test_pause_menu_machine() -> void:
 	eq(m.press("ok"), {"do": "sheet"}, "the character sheet")
 	m.pick = m.items.find("options")
 	eq(m.press("ok"), {"do": "options"}, "the settings")
+	eq(m.items, ["resume", "sheet", "options", "restart", "title"] as Array[String], "the lines that end the run come last")
 	m.press("down")
-	eq(m.pick, m.items.find("title"), "down: the next line")
+	eq(m.pick, m.items.find("restart"), "down: the next line")
+	m.press("down")
 	m.press("down")
 	eq(m.pick, 0, "the list wraps")
 	# Before the run starts nothing is lost: no question; without a title screen no main menu.
@@ -57,9 +59,8 @@ func test_pause_menu_machine() -> void:
 
 func test_touch_pause_zone() -> void:
 	var t := preload("res://game/touch_controls.gd")
-	eq(t.zone_at(t.PAUSE_POS), "pause", "the pause button")
-	eq(t.zone_at(t.PAUSE_POS, 30.0), "pause", "also while the invoice slip is long")
-	eq(t.zone_at(Vector2(420, 8)), "options", "the invoice slip still opens the settings")
+	eq(t.zone_at(Vector2(420, 8)), "options", "the invoice slip: the pause menu on touch")
+	eq(t.zone_at(Vector2(470, 26), 30.0), "options", "all of it while the slip is long")
 	eq(t.zone_at(Vector2(30, 8)), "menu", "the hearts still open the character sheet")
 
 
@@ -92,6 +93,10 @@ func test_pause_in_game() -> void:
 	main._unhandled_input(_key(KEY_ENTER))
 	main._unhandled_input(_key(KEY_ENTER))
 	check(not main._front_on and main._hud.waiting, "the run's first screen")
+	main._unhandled_input(_pad(JOY_BUTTON_START))
+	check(main._started and not main._pause_open, "the pad's Start on the first screen starts the run, as it says")
+	main._started = false
+	main._hud.waiting = true
 	main._unhandled_input(_key(KEY_ESCAPE))
 	check(main._pause_open, "Esc on the first screen: the pause menu")
 	check(not main._pause.in_run, "nothing to lose yet")
@@ -122,6 +127,23 @@ func test_pause_in_game() -> void:
 	await tree.physics_frame
 	check(main._pause.visible, "and shows again")
 	await tree.process_frame
+	# The character sheet from the pause menu on the pad: A turns the page, B closes it back to
+	# the pause menu (it took only keys before).
+	main._pause.pick = main._pause.items.find("sheet")
+	main._unhandled_input(_pad(JOY_BUTTON_A))
+	check(main._menu_open and main._pause_open, "A on Karakterblad: the sheet over the pause menu")
+	main._unhandled_input(_pad(JOY_BUTTON_A))
+	eq(main._hud.menu_page, 1, "A turns the page")
+	main._unhandled_input(_pad(JOY_BUTTON_B))
+	check(not main._menu_open and main._pause_open, "B closes the sheet, the pause menu stays")
+	# And on touch: a tap turns the pages and closes after the last.
+	main._pause_do({"do": "sheet"})
+	var tap := InputEventScreenTouch.new()
+	tap.position = Vector2(240, 150)
+	tap.pressed = true
+	for i in 3:
+		main._unhandled_input(tap)
+	check(not main._menu_open and main._pause_open, "three taps: through the pages and back to the pause menu")
 	# The character sheet the same way.
 	main._unhandled_input(_key(KEY_TAB))
 	check(main._menu_open and main._pause_open, "Tab: the character sheet over the pause menu")
@@ -138,6 +160,7 @@ func test_pause_in_game() -> void:
 	check(main._pause_open, "Start: the pause menu (no longer a new run)")
 	main._unhandled_input(_pad(JOY_BUTTON_B))
 	check(not main._pause_open, "B: resume")
+	check(main._hold_release, "a button still held from the menu is no press in the room")
 	await tree.process_frame
 	await tree.process_frame
 	# A new run asks first; yes gives a new seed and the run goes on at once.
@@ -171,7 +194,7 @@ func test_pause_in_game() -> void:
 	await tree.process_frame
 
 
-## The touch pause button opens the pause menu in a run; a tap outside the panel resumes.
+## A tap on the invoice slip opens the pause menu in a run; a tap outside the panel resumes.
 func test_touch_pause_in_game() -> void:
 	var main = preload("res://game/main.tscn").instantiate()
 	main.config = {"seed": "PAUSETCH", "controls": "mouse", "locale": "en", "no_settings": true, "no_title": true}
@@ -180,10 +203,11 @@ func test_touch_pause_in_game() -> void:
 	main._started = true
 	main._hud.waiting = false
 	main._touch.set_active(true)
-	main._touch._touch(0, main._touch.PAUSE_POS, true)
-	main._touch._touch(0, main._touch.PAUSE_POS, false)
-	await tree.physics_frame
-	check(main._pause_open, "the touch pause button opens the pause menu")
+	var slip := InputEventScreenTouch.new()
+	slip.position = Vector2(468, 6)
+	slip.pressed = true
+	main._unhandled_input(slip)
+	check(main._pause_open, "a tap on the slip's pause sign opens the pause menu")
 	check(not main._pause.items.has("title"), "no title screen behind this run: no main menu line")
 	var tap := InputEventScreenTouch.new()
 	tap.position = Vector2(20, 250)
@@ -199,7 +223,10 @@ func test_title_menu() -> void:
 	m.characters = [{"name": "A"}, {"name": "B"}]
 	m.summaries = [{"empty": true}, {"empty": false, "runs": 3, "character": 1}, {"empty": true}]
 	m.last_slot = 0
-	eq(m.title_items()[0], "start", "the file used last is empty: no Continue")
+	eq(m.continue_slot(), 1, "the file used last was shredded: Continue opens the first filled one")
+	m.summaries[1] = {"empty": true}
+	eq(m.title_items()[0], "start", "no filled file: no Continue")
+	m.summaries[1] = {"empty": false, "runs": 3, "character": 1}
 	m.last_slot = 1
 	eq(m.title_items(), ["continue", "start", "options", "credits"] as Array[String], "Continue with a filled file used last")
 	eq(m.press("ok"), {"do": "continue", "slot": 1}, "Continue opens it")
@@ -213,7 +240,11 @@ func test_title_menu() -> void:
 	eq(m.state, TitleMenu.S.TITLE, "back: the title")
 	m.state = TitleMenu.S.CREDITS
 	eq(m.click(Vector2(240, 135)), {}, "a tap on the credits")
-	eq(m.state, TitleMenu.S.TITLE, "goes back")
+	eq(m.credits_page, 1, "turns to the licences")
+	m.press("back")
+	eq(m.credits_page, 0, "back: the credits")
+	m.click(TitleMenu.BACK_RECT.get_center())
+	eq(m.state, TitleMenu.S.TITLE, "the back arrow: the title")
 	check(not m.title_items().has("quit"), "no Quit unless the build can quit")
 	m.can_quit = true
 	m.title_pick = m.title_items().find("quit")

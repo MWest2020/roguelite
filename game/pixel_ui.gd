@@ -47,20 +47,42 @@ func hit_at(p: Vector2) -> Array:
 
 
 ## A vertical list of menu lines in the main menu's look: the picked one on a faint orange bar
-## with a bar at its left edge, in the player's orange. Each line is a hit rect of `kind`.
-## `subs` (optional, per line) is a small grey line beside the label.
-func _menu_list(labels: Array, pick: int, x: float, y0: float, step: float, width: float, kind: String, subs: Array = [], font_size := 20) -> void:
+## with a bar at its left edge, in the player's orange; the bar is centred on the text's ascent
+## and descent. Each line is a hit rect of `kind`, its index counted from `first`; `pick` is
+## compared to that index. `subs` (optional, per line) is a small grey line at the right.
+func _menu_list(labels: Array, pick: int, x: float, y0: float, step: float, width: float, kind: String, subs: Array = [], font_size := 20, first := 0) -> void:
+	var asc := roundf(_font.get_ascent(font_size)) if _font != null else font_size * 0.8
+	var desc := roundf(_font.get_descent(font_size)) if _font != null else font_size * 0.2
 	for k in labels.size():
-		var on := k == pick
+		var idx := first + k
+		var on := idx == pick
 		var y := y0 + k * step
-		var r := Rect2(x, y - roundf(font_size * 0.85), width, step - 2)
+		var r := Rect2(x, y - asc, width, asc + desc + 1)
 		if on:
 			draw_rect(r, Color(_c("player"), 0.18))
 			draw_rect(Rect2(r.position, Vector2(3, r.size.y)), _c("player"))
 		_say(_font, font_size, str(labels[k]), Vector2(x + 10, y), _c("player") if on else _c("paper"))
 		if k < subs.size() and not str(subs[k]).is_empty():
 			_say(_small, 8, str(subs[k]), Vector2(r.end.x - 6, y - 4), _c("wall") if not on else _c("desk"), true)
-		_hits.append([r, kind, k])
+		# The hit rect reaches half way to the next line, so a tap between two lines is never lost.
+		_hits.append([Rect2(x, y - asc - (step - asc - desc) / 2.0, width, step), kind, idx])
+
+
+## A keys hint ("UP/DOWN: CHOOSE   ENTER: OK"): its parts (three spaces apart) are kept whole and
+## the three spaces kept, wrapped at `width`.
+func _wrap_hint(text: String, width: float) -> PackedStringArray:
+	var out := PackedStringArray()
+	var line := ""
+	for part in text.split("   ", false):
+		var t: String = part.strip_edges() if line.is_empty() else line + "   " + part.strip_edges()
+		if not line.is_empty() and _w(_small, 8, t) > width:
+			out.append(line)
+			line = part.strip_edges()
+		else:
+			line = t
+	if not line.is_empty():
+		out.append(line)
+	return out
 
 
 ## A dark panel with a 1 px frame (the confirmations and the pause menu).
@@ -77,10 +99,12 @@ func _answer_buttons(box: Rect2, labels: Array, yes_on: bool, danger: Color) -> 
 	for k in 2:
 		var on := (k == 1) == yes_on
 		var r := Rect2(box.position.x + 20 + k * (w + 20), box.end.y - 34, w, 22)
-		draw_rect(r, (danger if k == 1 else _c("slate")) if on else _c("ink"))
-		draw_rect(r, _c("paper") if on else _c("slate"), false, 1.0)
+		var own: Color = danger if k == 1 else _c("slate")
+		# The picked one filled; the other in its own colour's outline, still clearly a button.
+		draw_rect(r, own if on else own.darkened(0.6))
+		draw_rect(r, _c("paper") if on else own.lightened(0.25), false, 1.0)
 		var t: String = labels[k]
-		_say(_font, 16, t, Vector2(r.position.x + (r.size.x - _w(_font, 16, t)) / 2.0, r.end.y - 6), _c("paper") if on else _c("wall"))
+		_say(_font, 16, t, Vector2(r.position.x + (r.size.x - _w(_font, 16, t)) / 2.0, r.end.y - 6), _c("paper") if on else Color(_c("paper"), 0.8))
 		_hits.append([r, "confirm", k])
 
 

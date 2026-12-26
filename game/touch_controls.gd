@@ -28,10 +28,6 @@ const CARD_POS := Vector2(410, 140)
 ## v0.14 the Super Senior's button, shown only while the meter is full (`power_ready`).
 const POWER_POS := Vector2(448, 112)
 const BUTTON_RADIUS := 15.0
-## v0.17 the pause button (two bars), under the HUD band just left of the invoice slip: the pause
-## menu (game/pause_menu.gd) with the way back to the main menu.
-const PAUSE_POS := Vector2(350, 31)
-const PAUSE_RADIUS := 9.0
 
 var pal := {}
 var font: Font
@@ -53,10 +49,10 @@ var power_ready := false:
 			queue_redraw()
 ## A tap on the left of the HUD band (uptime): the pause menu (v0.3 start), even while waiting.
 var _menu_queued := false
-var _pause_queued := false
 const MENU_ZONE := 120.0
 ## A tap on the right of the band (the invoice slip): the options menu (v0.2.1: language and
-## controls), handled by main.gd, which also must not start the run on it.
+## controls), since v0.17 the pause menu (with the settings in it; the HUD draws a pause sign on the
+## slip on touch), handled by main.gd, which also must not start the run on it.
 const OPTIONS_ZONE := 340.0
 ## The finger (touch index) that owns each stick or button, -1 for none.
 var _owner := {"move": -1, "aim": -1, "action": -1, "card": -1, "power": -1}
@@ -101,13 +97,6 @@ func take_action() -> bool:
 	var a := _action_queued
 	_action_queued = false
 	return a
-
-
-## True once per press of the pause button.
-func take_pause() -> bool:
-	var p := _pause_queued
-	_pause_queued = false
-	return p
 
 
 func take_menu() -> bool:
@@ -161,8 +150,6 @@ static func _is_desktop_input(event: InputEvent) -> bool:
 static func zone_at(p: Vector2, slip_bottom := TOP, power := false) -> String:
 	if power and p.distance_to(POWER_POS) <= BUTTON_RADIUS + 4.0:
 		return "power"
-	if p.distance_to(PAUSE_POS) <= PAUSE_RADIUS + 4.0:
-		return "pause"
 	if p.distance_to(ACTION_POS) <= BUTTON_RADIUS + 4.0:
 		return "action"
 	if p.distance_to(CARD_POS) <= BUTTON_RADIUS + 4.0:
@@ -183,10 +170,6 @@ func _touch(index: int, p: Vector2, pressed: bool) -> void:
 		var z := zone_at(p, slip_bottom_fn.call() if slip_bottom_fn.is_valid() else TOP, power_ready)
 		if z == "menu":
 			_menu_queued = true
-			_update()
-			return
-		if z == "pause":
-			_pause_queued = true
 			_update()
 			return
 		if z.is_empty() or z == "options" or _owner[z] >= 0:
@@ -251,11 +234,6 @@ func _draw() -> void:
 	_stick(_owner["aim"] >= 0, _aim_origin, _aim_at, Vector2(352, 206), "UI_TOUCH_AIM")
 	_button(ACTION_POS, _owner["action"] >= 0, "UI_TOUCH_ACTION", false)
 	_button(CARD_POS, _owner["card"] >= 0, "UI_TOUCH_CARD", true)
-	# The pause button: two bars in a ring, as see-through as the other buttons.
-	draw_circle(PAUSE_POS, PAUSE_RADIUS, _c("ink", 0.55))
-	draw_arc(PAUSE_POS, PAUSE_RADIUS, 0.0, TAU, 24, _c("paper", 0.6), 1.0)
-	draw_rect(Rect2(PAUSE_POS + Vector2(-3, -4), Vector2(2, 8)), _c("paper", 0.8))
-	draw_rect(Rect2(PAUSE_POS + Vector2(1, -4), Vector2(2, 8)), _c("paper", 0.8))
 	if power_ready:
 		draw_circle(POWER_POS, BUTTON_RADIUS, _c("player", 0.7 if _owner["power"] >= 0 else 0.45))
 		draw_arc(POWER_POS, BUTTON_RADIUS, 0.0, TAU, 28, _c("fluorescent", 0.9), 1.5)
