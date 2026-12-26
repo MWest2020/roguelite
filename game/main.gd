@@ -51,7 +51,7 @@ const HIT_TICKS := 9
 ## v0.17 a hit's flash: the rim shader draws a sprite with this modulate flat warm white.
 const HIT_FLASH := Color(3.0, 3.0, 3.0)
 ## v0.17 a freed colleague's walk off, game units per second.
-const FREED_WALK := 70.0
+const FREED_WALK := 45.0      # (anim pass round 4: 70 read as a scurry; a dazed colleague shambles off)
 ## A boss's glitch runs at this share of the colleagues' speed (it takes longer to let go).
 const BOSS_GLITCH_RATE := 0.4
 ## v0.17 hit-stop frames: a hit on the player, a boss or champion freed.
@@ -1868,7 +1868,7 @@ func _shadow(k: int, cell: Vector2i, off: Vector2) -> void:
 				var dx := (x + 0.5 - w / 2.0) / (w / 2.0)
 				var dy := (y + 0.5 - 3.0) / 3.0
 				if dx * dx + dy * dy <= 1.0:
-					img.set_pixel(x, y, Color(0.043, 0.039, 0.07, 0.45))
+					img.set_pixel(x, y, Color(0.043, 0.039, 0.07, 0.62))      # (round 4: 0.45 hardly showed; the feet plant)
 		_shadow_tex[w] = ImageTexture.create_from_image(img)
 	sh.texture = _shadow_tex[w]
 	sh.visible = true
@@ -1993,8 +1993,10 @@ func _freed_step(dt: float) -> void:
 			if age < 0.06:
 				fs.modulate = HIT_FLASH
 			else:
-				var a := float(df[1]) * (0.85 if calm else 1.0)
-				fs.modulate = Color(0.8, 0.8, 0.86, a) if calm else Color(1.3, 1.3, 1.3, a)
+				# Round 4: lifted, not darkened (a grey multiply made it a dim live colleague on the
+				# dark floor); see-through, so it never covers a live one's tell for long.
+				var a := float(df[1]) * (0.72 if calm else 1.0)
+				fs.modulate = Color(1.12, 1.12, 1.18, a) if calm else Color(1.3, 1.3, 1.3, a)
 			var jit := float((int(age * 60.0) % 3) - 1) if not calm and age > 0.06 else 0.0
 			fs.position = GameView.to_screen(f[7]) + Vector2(jit, FEET)
 			# Round 5: the free lands as an impact: a pop (1.12 down to 1) over the first 0.1 s.

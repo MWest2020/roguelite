@@ -1942,7 +1942,7 @@ JOLT = w(hop=1, eyes="flare", mouth="o", head=(0, -1), legs=w(a=(-3, 0), b=(2, 0
 FREED = [
     # round 2 of the anim pass: half risen out of the slump (knees still bent, the back still round,
     # one hand at the head), so the plain colleague comes back up instead of popping upright
-    w(eyes="plain", bob=3, drop=1, hunch=2, head=(1, 2), legs=w(a=(-5, 0), b=(4, 0)),
+    w(eyes="plain", bob=5, drop=2, hunch=3, head=(1, 3), legs=w(a=(-6, 0), b=(5, 0)),      # (round 4: lower: a dazed crouch)
       arms=w(a=w(h=(-9, -3), el="back"), b=w(h=(6, 12))), things=[DIZZY()]),
     w(eyes="plain", head=(1, 0), legs=w(a=(-2, 0), b=(1, 3)),
       arms=w(a=w(h=(-9, -7), el="back"), b=w(h=(6, 10)))),
@@ -2013,6 +2013,8 @@ def gait(stride=6, lift=4, dip=2, up=-1, nod=1, arms=None, things=None, extra=No
             k = i % 3
             hx, hy = f.get("head", (0, 0))
             f["drop"] = f.get("drop", 0) + (1 if k == 1 else 0)
+            if k == 1:                                  # (round 4: the squash keeps its volume: a pixel wider)
+                f["puff"] = f.get("puff", 0) + 1
             if k == 2 and hy >= 0:                      # (round 2: never on top of a type's own lifted chin)
                 f["head"] = (hx, hy - 1)
             f["lag"] = (0, -1, 1)[k]
@@ -2454,7 +2456,7 @@ def manager_rows():
     )
     rows.update(common(dict(
         hold=w(add=[MUG(3, -3), STACK()]),
-        hit1=w(add=[T("mug", "b", 3, -4, 75, tip=1), T("stack", "f", -17, -13, 15, tall=True),
+        hit1=w(arms=w(a=w(h=(-4, 9), el="back")), add=[T("mug", "b", 3, -4, 75, tip=1), T("stack", "f", -17, -13, 15, tall=True),
                     T("sheets", "s", 0, 0, 76, pts=((17, 8), (12, 16)), w=4, h=5)]),
         fly=w(add=[T("mug", "s", 13, -12, 75, tip=1), T("sheets", "s", 0, 0, 76, pts=((-17, -6), (-13, -15)), w=4, h=5)]),
         dangle=w(add=[T("mug", "b", 3, 3, 75)]),
@@ -3014,8 +3016,13 @@ def make_sheet(base, cell, nrows, stage, ch, rows, anchors=None):
                              for kk, vv in stiff.get("arms", {}).items() if "h" in vv}
                     # round 2: what was flung up falls, faster each frame (+4, then +9 px)
                     # round 3: frame 2 the top of its arc, frame 3 on the floor beside the front foot
-                    th_ = [dict(t_, y=t_["y"] - 2) if k == 1 else dict(t_, at="f", x=11 + 4 * j, y=-4)
-                           for j, t_ in enumerate(stiff.get("things", []))]
+                    # (round 4: the top of the arc is well above where it left the hand, clear of the
+                    # sagging head; the landing gets a dust tick)
+                    things_ = stiff.get("things", [])
+                    th_ = [dict(t_, y=t_["y"] - 9) for t_ in things_] if k == 1 else \
+                        [dict(t_, at="f", x=8, y=-11 if t_["kind"] in ("binder", "stack") else -4) for t_ in things_[:1]]      # (only the main prop lands)
+                    if k == 2 and th_:
+                        th_.append(DUST((10, -1, 1), (17, -2, 1)))
                     return mrg(stiff, bob=2 * k, drop=k, hunch=(0, 1, 3)[k], head=(hx_ + k - 1, hy_ + 2 * k), arms=arms_, things=th_)
                 LAST.pop("head_bottom", None)
                 b2 = draw(sag(1), "death1")
