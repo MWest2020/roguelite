@@ -163,7 +163,7 @@ func test_language_in_options_menu() -> void:
 	main._unhandled_input(_key(KEY_3))
 	eq(main.locale, "nl", "3 picks Dutch")
 	eq(TranslationServer.get_locale(), "nl", "the game speaks Dutch at once")
-	eq(tr("UI_OPTIONS"), "Opties", "the menu title follows")
+	eq(tr("UI_OPTIONS"), "Instellingen", "the menu title follows (v0.17: Instellingen, Mark's word)")
 	main._unhandled_input(_key(KEY_RIGHT))
 	eq(main.locale, "en", "right toggles back to English")
 	main._unhandled_input(_key(KEY_4))
