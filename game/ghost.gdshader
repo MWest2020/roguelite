@@ -11,9 +11,9 @@ uniform float fill = 0.12;
 
 void fragment() {
 	vec2 px = TEXTURE_PIXEL_SIZE;
-	float a = step(0.5, texture(TEXTURE, UV).a);
-	float n = step(0.5, texture(TEXTURE, UV + vec2(px.x, 0.0)).a) * step(0.5, texture(TEXTURE, UV - vec2(px.x, 0.0)).a)
-		* step(0.5, texture(TEXTURE, UV + vec2(0.0, px.y)).a) * step(0.5, texture(TEXTURE, UV - vec2(0.0, px.y)).a);
+	float a = step(0.99, texture(TEXTURE, UV).a);      // (round 4: the baked floor shadow is see-through: not outlined)
+	float n = step(0.99, texture(TEXTURE, UV + vec2(px.x, 0.0)).a) * step(0.99, texture(TEXTURE, UV - vec2(px.x, 0.0)).a)
+		* step(0.99, texture(TEXTURE, UV + vec2(0.0, px.y)).a) * step(0.99, texture(TEXTURE, UV - vec2(0.0, px.y)).a);
 	float edge = a * (1.0 - n);
 	COLOR = vec4(tint.rgb, max(edge * min(alpha * 2.0, 0.95), a * fill));
 }
