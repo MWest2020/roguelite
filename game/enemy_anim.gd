@@ -33,8 +33,8 @@ const ROAR_TICKS := 6
 const FOLLOW_S := 0.12
 ## Ticks per idle frame (~6 fps at 60 ticks) and per walk frame.
 const IDLE_TICKS := 10
-const IDLE_SEQ := [0, 1, 0, 1, 0, 1, 2, 3, 2, 1]
-const IDLE_STEP := 12
+const IDLE_STEP := 14
+const IDLE_BREATH := 36
 const WALK_TICKS := 6
 ## A hit shows the hit row this long (the first half frame 1, then frame 2), when nothing with a
 ## promise runs (a hit never hides a tell: AGENTS.md rule 8, docs/plans/v0.17.md §4.4).
@@ -54,11 +54,15 @@ const MOTION_TICKS := 6.0
 ## The freed colleague (the death row): the jolt and the glitch (frames 1-3) over DEATH_GLITCH s,
 ## the plain colleague dazed (frame 4) for DEATH_DAZED s, then it walks off (frames 5-6) for
 ## DEATH_WALK s, fading over the last DEATH_FADE s of it.
-const DEATH_GLITCH := 0.36
-const DEATH_DAZED := 0.32
-const DEATH_WALK := 0.6
+## Anim pass round 3: the glitch frames uneven (DEATH_GLITCH_AT: the jolt short, the slump held,
+## so the sag is seen), the dazed and walk-off beats longer (the freed colleague was drawn under the
+## floor until this round, so nobody saw them; main.gd _freed_step).
+const DEATH_GLITCH := 0.42
+const DEATH_GLITCH_AT := [0.08, 0.20]
+const DEATH_DAZED := 0.45
+const DEATH_WALK := 0.9
 ## Round 4: it fades over the whole walk (a freed colleague lingering at full strength was clutter).
-const DEATH_FADE := 0.6
+const DEATH_FADE := 0.4
 
 
 ## The row (name) and frame of enemy slot e this tick. `anim`: the type's `anim` block; `moved`:
@@ -125,7 +129,13 @@ static func pick(sim: CoreSim, e: int, anim: Dictionary, moved: bool, speed := 0
 		return ["walk", (sim.tick / per + en.id[e]) % n]
 	# Anim pass round 2: a calm breath with the type's fidget as a beat now and then, not a loop of
 	# gestures every 0.7 s.
-	return ["idle", IDLE_SEQ[(sim.tick / IDLE_STEP + en.id[e]) % IDLE_SEQ.size()]]
+	# Round 3 (the reviews of round 2: it panted): the breath holds each frame IDLE_BREATH ticks;
+	# the fidget (frames 2, 3) comes on a timer of its own per colleague, every 4-8 s.
+	var period := 240 + (en.id[e] * 97) % 240
+	var ph := (sim.tick + en.id[e] * 53) % period
+	if ph < 2 * IDLE_STEP:
+		return ["idle", 2 + ph / IDLE_STEP]
+	return ["idle", (sim.tick / IDLE_BREATH + en.id[e]) % 2]
 
 
 ## Round 10: true while colleague slot e runs: a dart's burst, a charge, or RUN_OVER x its walk.
@@ -155,7 +165,7 @@ static func frame_index(name: String, k: int) -> int:
 ## The death row's frame and alpha at `age` s after the free; frame -1 when it is over.
 static func death_frame(age: float) -> Array:
 	if age < DEATH_GLITCH:
-		return [mini(int(age / DEATH_GLITCH * 3.0), 2), 1.0]
+		return [0 if age < DEATH_GLITCH_AT[0] else (1 if age < DEATH_GLITCH_AT[1] else 2), 1.0]
 	if age < DEATH_GLITCH + DEATH_DAZED:
 		return [3, 1.0]
 	var w := age - DEATH_GLITCH - DEATH_DAZED
