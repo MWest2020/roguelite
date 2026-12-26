@@ -584,3 +584,19 @@ contours; still no shear anywhere (no row or column is slid; cloth is added, not
   back behind it.
 - **The player seen through a colleague** (`game/ghost.gdshader`): a 1 px outline in the player's
   colour with a 12 % fill, not a flat 45 % body over the colleague's pose and contour.
+
+## Animation pass, round 4 (26 Dec 2026, after the round-3 reviews: Opus 7.1/7.3/7.1, agy 7.3/7.5/7.4)
+
+- **Death**: the flung prop rises 9 px in frame 2 (the top of its arc, clear of the sagging head);
+  only the main prop lands, on the floor by the front foot, in frame 3 (a binder or a stack a bit
+  higher so it stays in the cell), with a dust tick; frame 4 is a lower dazed crouch, so 3 -> 4
+  is a rise.
+- **The freed colleague** (`game/main.gd`): lifted and see-through (1.12, 72 %), not a grey
+  multiply that made it a dim live colleague; it walks off at 45 units/s (was 70) with a step every
+  0.22 s (`game/enemy_anim.gd`).
+- **Idle**: a long exhale (frame 0, 80 ticks) and a shorter in-breath (frame 1, 40 ticks).
+- **Walk**: the down frame is a pixel wider as it squashes (`puff` +1).
+- **Hit**: the Manager's near arm back (it lay across his chest as a flat bar).
+- **Contact shadows** under the colleagues 0.62 alpha (was 0.45): the feet plant on the dark floor.
+- **The see-through outline** (`game/ghost.gdshader`) only takes opaque pixels: the player's baked
+  floor shadow is not outlined.

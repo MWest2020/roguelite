@@ -34,7 +34,7 @@ const FOLLOW_S := 0.12
 ## Ticks per idle frame (~6 fps at 60 ticks) and per walk frame.
 const IDLE_TICKS := 10
 const IDLE_STEP := 14
-const IDLE_BREATH := 36
+const IDLE_BREATH := 40
 const WALK_TICKS := 6
 ## A hit shows the hit row this long (the first half frame 1, then frame 2), when nothing with a
 ## promise runs (a hit never hides a tell: AGENTS.md rule 8, docs/plans/v0.17.md §4.4).
@@ -135,7 +135,9 @@ static func pick(sim: CoreSim, e: int, anim: Dictionary, moved: bool, speed := 0
 	var ph := (sim.tick + en.id[e] * 53) % period
 	if ph < 2 * IDLE_STEP:
 		return ["idle", 2 + ph / IDLE_STEP]
-	return ["idle", (sim.tick / IDLE_BREATH + en.id[e]) % 2]
+	# Round 4: a long exhale (frame 0, 2 x IDLE_BREATH), a shorter in-breath (frame 1).
+	var br := (sim.tick + en.id[e] * 29) % (IDLE_BREATH * 3)
+	return ["idle", 0 if br < IDLE_BREATH * 2 else 1]
 
 
 ## Round 10: true while colleague slot e runs: a dart's burst, a charge, or RUN_OVER x its walk.
@@ -172,7 +174,7 @@ static func death_frame(age: float) -> Array:
 	if w >= DEATH_WALK:
 		return [-1, 0.0]
 	var fade := clampf((w - (DEATH_WALK - DEATH_FADE)) / DEATH_FADE, 0.0, 1.0)
-	return [4 + int(w / 0.14) % 2, 1.0 - fade]
+	return [4 + int(w / 0.22) % 2, 1.0 - fade]      # (round 4: steps that match the slower walk-off)
 
 
 ## Seconds the death row plays in all.
