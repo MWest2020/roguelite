@@ -152,6 +152,8 @@ const HR_PUNCH_AT := 1.6
 var scheme := "mouse"
 ## The options menu (main.gd) is open: drawn over the room, the game waits.
 var options_open := false
+## v0.17 the pause menu is open: the banners, notes, tickers and barks wait with the room.
+var paused := false
 ## The touch controls are on (main.gd): the first screen and the options menu show touch help.
 var touch_on := false
 ## Baselines of the menu's lines: the presets in SCHEMES order, then the languages in main.gd's
@@ -615,7 +617,7 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		_room_text = "%s   %s" % [tr("UI_FLOOR") % (sim.floor_index + 1), tr("UI_FREED") % sim.defeated_total]
 		if not sim.level_cfg.is_empty():
 			_room_text = "%s   %s   %s" % [tr("UI_FLOOR") % (sim.floor_index + 1), tr("UI_LEVEL") % sim.level, tr("UI_FREED") % sim.defeated_total]
-	if not waiting and not options_open and menu_page < 0:
+	if not waiting and not options_open and menu_page < 0 and not paused:
 		_toast_time -= dt
 		if not _toast_pending.is_empty() and _banner_time <= 0.0 and _intro_time <= 0.0:
 			_toast_text = _toast_pending
@@ -1734,6 +1736,12 @@ func _invoice() -> void:
 	# usage eats it (fast is rich). Under it the run's AI bill, red while it runs: the bill that
 	# grows the final boss, so it is always in sight (it left the slip in v0.5 as "monthly usage").
 	_text(_small, "UI_BUDGET_LABEL", Vector2(x + 4, 7), _c("ink"))
+	if touch_on:
+		# v0.17 on touch the slip is the pause button (the pause menu, with the settings in it): a
+		# pause sign in its top right corner.
+		draw_rect(Rect2(x + w - 15, 0, 12, 8), _c("ink"))
+		draw_rect(Rect2(x + w - 12, 1, 2, 6), _c("paper"))
+		draw_rect(Rect2(x + w - 8, 1, 2, 6), _c("paper"))
 	if _font == null:
 		return
 	var bonus := sim.room_bonus() if not sim.doors_open and sim.enemies.alive_count() > 0 else -1

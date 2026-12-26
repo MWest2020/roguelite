@@ -1,5 +1,5 @@
 class_name TitleMenu
-extends Control
+extends PixelUi
 ## v0.12 the start flow (Mark, 15 Dec 2026: "we should start having a proper game menu to start.
 ## Press start. Select 1/3 save games. Choose a character or view achievements. Maybe have some
 ## challenges."): the title, the three personnel files (save slots, SaveSlots), the main menu,
@@ -14,8 +14,33 @@ extends Control
 ##   {"do": "delete", "slot": k}          shred file k (after the confirmation here)
 ##   {"do": "achievements"} / {"do": "options"}
 ##   {"do": "start", "character": c, "challenge": id}   start the run ("" for no challenge)
+##   {"do": "continue", "slot": k}        v0.17 the title's Continue: open the file used last
+##   {"do": "quit"}                       v0.17 the title's Quit (desktop builds only)
+##
+## v0.17 the title screen (Mark, 26 Dec 2026: "een vervanging nodig voor het godot scherm. Een
+## titelscreen dus. De artstyle wat er allemaal in de game zit."): the office after hours with the
+## city through the window, the possessed colleagues and the four player characters breathing in
+## their idle poses, the name as a logo that now and then switches off and on again, and a menu:
+## Continue (the file used last), Start (the files), Settings, Credits (and Quit on a desktop).
+## What stands where is the theme's (theme.json `title`); every string is in the string tables.
 
-enum S { TITLE, SLOTS, CONFIRM, MENU, CHARS, CHALLENGES, ACHIEVEMENTS }
+enum S { TITLE, SLOTS, CONFIRM, MENU, CHARS, CHALLENGES, ACHIEVEMENTS, CREDITS }
+
+const TITLE_KEYS := {"continue": "UI_TITLE_CONTINUE", "start": "UI_TITLE_START", "options": "UI_TITLE_OPTIONS",
+	"credits": "UI_TITLE_CREDITS", "quit": "UI_TITLE_QUIT"}
+## The title's menu plate (the lines hit-test inside it).
+const TITLE_MENU_X := 170.0
+const TITLE_MENU_Y := 146.0
+const TITLE_MENU_W := 140.0
+const TITLE_STEP := 19.0
+## Seconds between the logo's switch-offs, and how long it stays off.
+## The office's power cut: the logo, the tubes and the colleagues' eyes go out for LOGO_OFF s,
+## first LOGO_FIRST s after the title shows, then every LOGO_CYCLE s, and come back with a flash.
+const LOGO_CYCLE := 9.0
+const LOGO_OFF := 0.42
+const LOGO_FIRST := 3.6
+## The window onto the city (the logo stands in front of it).
+const WINDOW := Rect2(64, 18, 352, 74)
 
 const MENU_ITEMS: Array[String] = ["play", "challenges", "achievements", "options", "files"]
 const MENU_KEYS := {"play": "UI_FRONT_PLAY", "challenges": "UI_FRONT_CHALLENGES", "achievements": "UI_FRONT_ACHIEVEMENTS",
@@ -23,6 +48,13 @@ const MENU_KEYS := {"play": "UI_FRONT_PLAY", "challenges": "UI_FRONT_CHALLENGES"
 const STAT_ORDER: Array[String] = ["moveSpeed", "damage", "fireRate", "range", "health"]
 
 var state := S.TITLE
+var title_pick := 0
+## Set by the game: the file used last (settings slots/last; -1 for none) for Continue, and
+## whether this build may quit (a desktop build, not the Web).
+var last_slot := -1
+var can_quit := false
+## Set by the game: f(texture) -> the possessed eyes' glow texture (main.gd _glow_texture), or null.
+var glow_fn: Callable
 var slot_pick := 0
 ## The open file (0..2), -1 before one is chosen.
 var slot := -1
@@ -37,42 +69,26 @@ var summaries: Array = [{"empty": true}, {"empty": true}, {"empty": true}]
 ## The theme's characters (theme.json characters.list) and challenges (Challenges.list).
 var characters: Array = []
 var challenges: Array = []
-var touch_on := false
-var pack: ThemePack
-var pal := {}
 ## Set by the game: the seed of this week's challenge (shown with it).
 var weekly_code := ""
-var _font: FontFile
-var _small: FontFile
 var _t := 0.0
+## The title scene, built on first draw from theme.json `title`: [texture, glow or null, cell
+## size, position of the feet, flipped, phase] per colleague; [texture, position] per prop.
+var _cast: Array = []
+var _props: Array = []
+var _scene_built := false
+## The skyline drawn once (the window's static pixels) and its few windows that switch on and
+## off: [position, lit colour, dark colour, id, lit at first].
+var _skyline: ImageTexture
+var _blinkers: Array = []
+## The credits' page: 0 the people and tools, 1 the engine's licence text.
+var credits_page := 0
 ## A short line on the screen (e.g. "File 2 shredded."), for NOTICE_TIME seconds.
 var _notice := ""
 var _notice_t := 0.0
 const NOTICE_TIME := 2.5
 ## The back button, top left, on the screens a touch could otherwise not leave.
 const BACK_RECT := Rect2(6, 6, 24, 16)
-## [Rect2, kind, index] of what can be clicked on the screen drawn last.
-var _hits: Array = []
-
-
-func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	size = Vector2(GameView.SIZE)
-	var ui: Dictionary = pack.meta.get("ui", {}) if pack != null else {}
-	_font = _pixel_font(ui.get("font", ""))
-	_small = _pixel_font(ui.get("smallFont", ""))
-
-
-func _pixel_font(rel: String) -> FontFile:
-	if rel.is_empty() or pack == null:
-		return null
-	var f: FontFile = pack.dir_resource(rel)
-	if f == null:
-		return null
-	f.antialiasing = TextServer.FONT_ANTIALIASING_NONE
-	f.hinting = TextServer.HINTING_NONE
-	f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
-	return f
 
 
 func _process(delta: float) -> void:
@@ -95,11 +111,67 @@ func covering() -> bool:
 
 # --- navigation -------------------------------------------------------------------------------
 
+## The title menu's lines: Continue only with a file used last that is on disk, Quit only where
+## a build can quit.
+func title_items() -> Array[String]:
+	var out: Array[String] = []
+	if continue_slot() >= 0:
+		out.append("continue")
+	out.append_array(["start", "options", "credits"])
+	if can_quit:
+		out.append("quit")
+	return out
+
+
+## The file Continue opens: the one used last, or (shredded since) the first filled one; -1 none.
+func continue_slot() -> int:
+	if last_slot >= 0 and not _summary(last_slot).get("empty", true):
+		return last_slot
+	if last_slot < 0:
+		return -1
+	for k in SaveSlots.COUNT:
+		if not _summary(k).get("empty", true):
+			return k
+	return -1
+
+
+func _title_ok() -> Dictionary:
+	var items := title_items()
+	match items[clampi(title_pick, 0, items.size() - 1)]:
+		"continue":
+			return {"do": "continue", "slot": continue_slot()}
+		"start":
+			state = S.SLOTS
+		"options":
+			return {"do": "options"}
+		"credits":
+			state = S.CREDITS
+			credits_page = 0
+		"quit":
+			return {"do": "quit"}
+	return {}
+
+
 func press(action: String) -> Dictionary:
 	match state:
 		S.TITLE:
-			if action != "":
-				state = S.SLOTS
+			var n := title_items().size()
+			match action:
+				"up", "left":
+					title_pick = posmod(title_pick - 1, n)
+				"down", "right":
+					title_pick = posmod(title_pick + 1, n)
+				"ok":
+					return _title_ok()
+		S.CREDITS:
+			match action:
+				"ok":
+					credits_page = 1 - credits_page
+				"back":
+					if credits_page == 1:
+						credits_page = 0
+					else:
+						state = S.TITLE
 		S.SLOTS:
 			match action:
 				"left", "up":
@@ -114,6 +186,7 @@ func press(action: String) -> Dictionary:
 						state = S.CONFIRM
 				"back":
 					state = S.TITLE
+					title_pick = 0
 		S.CONFIRM:
 			match action:
 				"left", "right", "up", "down":
@@ -191,9 +264,22 @@ func opened(k: int, summary: Dictionary) -> void:
 	state = S.MENU
 
 
+## The mouse over a line of the title or the main menu picks it.
+func hover(p: Vector2) -> void:
+	for h in _hits:
+		if not (h[0] as Rect2).has_point(p):
+			continue
+		match h[1]:
+			"title":
+				title_pick = h[2]
+			"menu":
+				menu_pick = h[2]
+		return
+
+
 ## A click or tap at `p` (game pixels): picks and activates what is there.
 func click(p: Vector2) -> Dictionary:
-	if state == S.TITLE:
+	if state == S.CREDITS and not BACK_RECT.has_point(p):
 		return press("ok")
 	if has_back() and BACK_RECT.has_point(p):
 		return press("back")
@@ -202,6 +288,9 @@ func click(p: Vector2) -> Dictionary:
 			continue
 		var k: int = h[2]
 		match h[1]:
+			"title":
+				title_pick = k
+				return press("ok")
 			"slot":
 				slot_pick = k
 				return press("ok")
@@ -235,15 +324,12 @@ func _summary(k: int) -> Dictionary:
 
 # --- drawing ----------------------------------------------------------------------------------
 
-func _c(token: String) -> Color:
-	return pal.get(token, Color.MAGENTA)
-
-
 func _draw() -> void:
 	_hits.clear()
 	if state == S.ACHIEVEMENTS:
 		return
-	_backdrop()
+	if state != S.TITLE:
+		_backdrop()
 	match state:
 		S.TITLE:
 			_title()
@@ -257,6 +343,8 @@ func _draw() -> void:
 			_chars()
 		S.CHALLENGES:
 			_challenges()
+		S.CREDITS:
+			_credits()
 	if has_back():
 		_back_button()
 	if _notice_t > 0.0 and not _notice.is_empty():
@@ -269,7 +357,7 @@ func _draw() -> void:
 
 ## The screens with a drawn back button.
 func has_back() -> bool:
-	return state in [S.SLOTS, S.CHARS, S.CHALLENGES]
+	return state in [S.SLOTS, S.CHARS, S.CHALLENGES, S.CREDITS]
 
 
 ## A button with a left arrow (drawn, no text): back one screen, for touch and the mouse.
@@ -307,21 +395,399 @@ func _backdrop() -> void:
 		draw_rect(Rect2(x, 152 + (x / 16 % 2) * 30, 8, 1), Color(_c("carpet"), 0.25))
 
 
+## v0.17 the title screen: the office after hours (the window, the props and the colleagues of
+## theme.json `title`), the light of its two tubes, the logo, the menu plate and a line about the
+## picked line.
 func _title() -> void:
-	var name_ := tr("THEME_NAME")
-	var lines := _wrap_words(_font, 32, name_, 220.0)
-	var y := 42.0
-	for line in lines:
-		_centred(_font, 32, line, y + 2.0, _c("ink"))
-		_centred(_font, 32, line, y, _c("player"))
-		y += 25.0
-	_centred(_small, 8, tr("UI_FRONT_TAGLINE"), y - 6.0, _c("possessed"))
-	# The three colleagues of the player, standing on the carpet.
+	_build_scene()
+	_title_scene()
+	_logo()
+	_title_menu()
+
+
+func _title_cfg() -> Dictionary:
+	return pack.meta.get("title", {}) if pack != null else {}
+
+
+## A small integer hash for the scene's fixed "random" layout (no RNG: it is the same every time).
+static func _hash(a: int, b: int) -> int:
+	var h := (a * 73856093) ^ (b * 19349663) ^ 0x5bd1e995
+	h = (h ^ (h >> 13)) * 1274126177
+	return (h ^ (h >> 16)) & 0x7fffffff
+
+
+## True during the office's power cut (the logo's joke).
+func power_cut() -> bool:
+	if _t < LOGO_FIRST:
+		return false
+	return fmod(_t - LOGO_FIRST, LOGO_CYCLE) < LOGO_OFF
+
+
+## True for the bright flash just after the power comes back.
+func _power_flash() -> bool:
+	if _t < LOGO_FIRST + LOGO_OFF:
+		return false
+	var ph := fmod(_t - LOGO_FIRST, LOGO_CYCLE)
+	return ph >= LOGO_OFF and ph < LOGO_OFF + 0.1
+
+
+## Reads the scene once: each colleague's idle row (row 0 of its v0.17 sheet) as its own texture,
+## with the glow of its possessed eyes (as the game draws it), the props and the skyline.
+func _build_scene() -> void:
+	if _scene_built or pack == null:
+		return
+	_scene_built = true
+	var cfg := _title_cfg()
+	var defs := {}
+	for d in pack.enemy_defs():
+		defs[str(d.get("id", ""))] = d
+	for c in cfg.get("cast", []):
+		var d: Dictionary = defs.get(str(c.get("id", "")), {})
+		var anim = d.get("anim", null)
+		if not anim is Dictionary or not ResourceLoader.exists(pack.dir + str(anim.get("sheet", ""))):
+			continue
+		var cell := Vector2i(int(anim.get("cell", [44, 64])[0]), int(anim.get("cell", [44, 64])[1]))
+		var img := pack.texture(str(anim["sheet"])).get_image()
+		img.decompress()
+		var row := ImageTexture.create_from_image(img.get_region(Rect2i(0, 0, cell.x * 4, cell.y)))
+		var glow: Texture2D = glow_fn.call(row) if glow_fn.is_valid() else null
+		_cast.append([row, glow, cell, Vector2(float(c.get("x", 0)), float(c.get("feet", 160))), bool(c.get("flip", false)),
+			float(_hash(_cast.size(), 7) % 100) / 100.0])
+	for pr in cfg.get("props", []):
+		var rel := str(pr.get("sprite", ""))
+		if rel.is_empty() or not ResourceLoader.exists(pack.dir + rel):
+			continue
+		_props.append([pack.texture(rel), Vector2(float(pr.get("x", 0)), float(pr.get("bottom", 134))), bool(pr.get("flip", false))])
+	# Back to front: who stands higher is drawn first.
+	_cast.sort_custom(func(a, b): return a[3].y < b[3].y)
+	_build_skyline()
+
+
+## The night skyline through the window, drawn once into a texture: two rows of towers and their
+## windows, a few of which switch on and off slowly (drawn over it each frame). Behind the logo
+## (the middle of the window) the towers are darker and their windows stay dark, so the name
+## reads against a calm sky.
+func _build_skyline() -> void:
+	var r := WINDOW
+	var w := int(r.size.x)
+	var h := int(r.size.y)
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var sky := _c("night").darkened(0.45)
+	img.fill(sky)
+	img.fill_rect(Rect2i(0, h - 30, w, 30), sky.lerp(_c("void"), 0.1))
+	var calm := Rect2(r.size.x / 2.0 - 112.0, 0, 224.0, r.size.y - 6.0)
+	for layer in 2:
+		var bld := _c("slate").darkened(0.35) if layer == 0 else _c("slate").darkened(0.1)
+		var lit := bld.lerp(_c("fluorescent"), 0.35) if layer == 0 else bld.lerp(_c("weekend-warm"), 0.6)
+		var x := -float(_hash(layer, 9) % 10)
+		var i := 0
+		while x < w:
+			var bw := 12 + _hash(i, 11 + layer) % (18 if layer == 0 else 26)
+			var bh := mini((30 if layer == 0 else 12) + _hash(i, 21 + layer) % (36 if layer == 0 else 30), h - 4)
+			var top := h - bh
+			var x0 := maxi(int(x), 0)
+			var x1 := mini(int(x) + bw, w)
+			if x1 > x0:
+				var mid := (x0 + x1) / 2.0
+				var col := bld.darkened(0.3) if calm.has_point(Vector2(mid, top)) or calm.has_point(Vector2(mid, h - 8)) else bld
+				img.fill_rect(Rect2i(x0, top, x1 - x0, bh), col)
+				for wy in range(top + 3, h - 2, 5):
+					for wx in range(int(x) + 2, int(x) + bw - 2, 4):
+						if wx < x0 or wx + 2 > x1 or calm.has_point(Vector2(wx, wy)):
+							continue
+						var id := i * 7919 + wy * 31 + wx + layer * 104729
+						var on := _hash(id, 3) % (11 if layer == 0 else 7) == 0
+						if _hash(id, 4) % 17 == 0:
+							_blinkers.append([r.position + Vector2(wx, wy), lit, col, id, on])
+						elif on:
+							img.fill_rect(Rect2i(wx, wy, 2, 2), lit)
+			x += bw + 1 + _hash(i, 31 + layer) % (4 if layer == 0 else 7)
+			i += 1
+	_skyline = ImageTexture.create_from_image(img)
+
+
+func _title_scene() -> void:
+	var w := float(GameView.SIZE.x)
+	var floor_y := float(_title_cfg().get("floor_y", 132))
+	var cut := power_cut()
+	draw_rect(Rect2(0, 0, w, floor_y), _c("night"))
+	# The wall's panels.
+	var grid := Color(_c("slate"), 0.35)
+	for x in range(0, int(w), 40):
+		draw_rect(Rect2(x, 0, 1, floor_y), grid)
+	draw_rect(Rect2(0, 14, w, 1), grid)
+	_window(WINDOW)
+	# The carpet and the skirting.
+	draw_rect(Rect2(0, floor_y, w, GameView.SIZE.y - floor_y), _c("carpet").darkened(0.62))
+	draw_rect(Rect2(0, floor_y, w, 2), _c("slate"))
+	for x in range(0, int(w), 16):
+		draw_rect(Rect2(x, floor_y + 22 + (x / 16 % 2) * 34, 8, 1), Color(_c("carpet"), 0.18))
+	# The tubes' light: a stepped cone down the wall and a pool on the carpet (as the rooms'
+	# light, game/light_view.gd), and two pools where the four stand. Off during the power cut.
+	var xs: Array = _title_cfg().get("players_x", [44, 108, 372, 436])
+	var py := float(_title_cfg().get("players_feet", 244))
+	if not cut:
+		for k in 2:
+			var cx := 112.0 + k * 256.0
+			for step in 3:
+				var top := 18.0 + step * 4.0
+				var bot := floor_y + 40.0
+				var a := 0.035 + step * 0.012
+				var tw := 20.0 - step * 5.0
+				var bw := 70.0 - step * 18.0
+				draw_colored_polygon(PackedVector2Array([Vector2(cx - tw, 8), Vector2(cx + tw, 8), Vector2(cx + bw, bot), Vector2(cx - bw, bot)]),
+					Color(_c("fluorescent"), a * (1.0 if top > 0 else 1.0)))
+			_pool(Vector2(cx, floor_y + 40.0), Vector2(78, 18), _c("fluorescent"), 0.05)
+		for side in 2:
+			var px := (float(xs[0]) + float(xs[1])) / 2.0 if side == 0 else (float(xs[2]) + float(xs[3])) / 2.0
+			_pool(Vector2(px, py), Vector2(66, 14), _c("weekend-warm"), 0.05)
+	for pr in _props:
+		var tex: Texture2D = pr[0]
+		var at: Vector2 = pr[1]
+		draw_texture_rect(tex, Rect2(Vector2(at.x - tex.get_width() / 2.0, at.y - tex.get_height()).floor(), tex.get_size() * Vector2(-1 if pr[2] else 1, 1)), false)
+	# The colleagues, possessed, each breathing on its own beat (the idle row at ~6 fps).
+	for c in _cast:
+		var row: Texture2D = c[0]
+		var cell: Vector2i = c[2]
+		var feet: Vector2 = c[3]
+		var frame := int((_t + float(c[5]) * 4.0) * 6.0) % 4
+		var at := Vector2(feet.x - cell.x / 2.0, feet.y - cell.y).floor()
+		var src := Rect2(frame * cell.x, 0, cell.x, cell.y)
+		var dst := Rect2(at, Vector2(cell) * Vector2(-1 if c[4] else 1, 1))
+		_shadow(feet, cell.x * 0.56)
+		draw_texture_rect_region(row, dst, src)
+		if c[1] != null and not cut:
+			# The eyes' glow, breathing slowly; out in the power cut.
+			var a := 0.65 + 0.35 * sin(_t * 2.1 + float(c[5]) * TAU)
+			draw_texture_rect_region(c[1], dst, src, Color(1, 1, 1, a))
+	# The four players in front, two a side, facing the middle: the idle breath and a blink.
+	for k in mini(characters.size(), xs.size()):
+		_idle_player(characters[k], Vector2(float(xs[k]), py), float(xs[k]) > w / 2.0, k)
+	# The tubes themselves (the right one flickers now and then), drawn last over the wall.
+	for k in 2:
+		var x := 92.0 + k * 256.0
+		var on := not cut and (k == 0 or fmod(_t, 7.0) < 6.6 or int(_t * 20.0) % 3 != 0)
+		draw_rect(Rect2(x, 4, 40, 4), _c("fluorescent") if on else _c("slate"))
+		if on:
+			draw_rect(Rect2(x - 6, 8, 52, 1), Color(_c("fluorescent"), 0.25))
+	_vignette()
+
+
+## A light pool on the floor: three flat stepped ellipses (pixel art: no gradient).
+func _pool(at: Vector2, radius: Vector2, col: Color, alpha: float) -> void:
+	for step in 3:
+		var f := 1.0 - step * 0.3
+		var pts := PackedVector2Array()
+		for i in 20:
+			var a := TAU * i / 20.0
+			pts.append((at + Vector2(cos(a) * radius.x * f, sin(a) * radius.y * f)).round())
+		draw_colored_polygon(pts, Color(col, alpha))
+
+
+## A contact shadow: a small pixel ellipse of three rows under the feet.
+func _shadow(feet: Vector2, width: float) -> void:
+	var w := roundf(width)
+	var c := Color(_c("ink"), 0.5)
+	draw_rect(Rect2(roundf(feet.x - w / 2.0) + 3, feet.y - 2, w - 6, 1), c)
+	draw_rect(Rect2(roundf(feet.x - w / 2.0), feet.y - 1, w, 2), c)
+	draw_rect(Rect2(roundf(feet.x - w / 2.0) + 3, feet.y + 1, w - 6, 1), c)
+
+
+## The dark edges of the rooms' light (light_view.gd's vignette), in four flat bands.
+func _vignette() -> void:
+	var w := float(GameView.SIZE.x)
+	var h := float(GameView.SIZE.y)
+	for k in 4:
+		var a := 0.16 - k * 0.04
+		var d := 6.0 * k
+		draw_rect(Rect2(d, 0, 6, h), Color(_c("ink"), a))
+		draw_rect(Rect2(w - d - 6, 0, 6, h), Color(_c("ink"), a))
+		draw_rect(Rect2(0, h - d - 6, w, 6), Color(_c("ink"), a))
+
+
+func _window(r: Rect2) -> void:
+	draw_rect(r.grow(3), _c("slate"))
+	draw_rect(r.grow(1), _c("ink"))
+	if _skyline != null:
+		draw_texture(_skyline, r.position)
+	for b in _blinkers:
+		var on: bool = b[4]
+		if int((_t + float(_hash(int(b[3]), 5) % 9)) / 5.0) % 2 == 1:
+			on = not on
+		if on:
+			draw_rect(Rect2(b[0], Vector2(2, 2)), b[1])
+	# The mullions and the sill.
+	for k in range(1, 4):
+		draw_rect(Rect2(r.position.x + k * r.size.x / 4.0 - 1, r.position.y, 2, r.size.y), _c("slate"))
+	draw_rect(Rect2(r.position.x, r.position.y + 26, r.size.x, 1), Color(_c("slate"), 0.6))
+	draw_rect(Rect2(r.position.x - 6, r.end.y + 3, r.size.x + 12, 3), _c("wall").darkened(0.45))
+	draw_rect(Rect2(r.position.x - 6, r.end.y + 6, r.size.x + 12, 1), _c("ink"))
+
+
+## A player character standing: its `-idle` strip (0-3 the breath, 4-7 the same with the eyes
+## shut), each on its own beat; the walk strip's first frame when it has none.
+func _idle_player(ch: Dictionary, feet: Vector2, flip: bool, k: int) -> void:
+	if pack == null:
+		return
+	var rel := str(ch.get("sprite", pack.meta.get("player", {}).get("sprite", "")))
+	var irel := rel.get_basename() + "-idle.png"
+	var frames := 8
+	if not ResourceLoader.exists(pack.dir + irel):
+		irel = rel
+		frames = int(pack.meta.get("player", {}).get("frames", 1))
+	if not ResourceLoader.exists(pack.dir + irel):
+		return
+	var tex := pack.texture(irel)
+	var fw := tex.get_width() / frames
+	var fh := tex.get_height()
+	var frame := 0
+	if frames == 8:
+		var t := _t + k * 0.83
+		frame = int(t * 4.3) % 4 + (4 if fmod(t + k * 1.7, 3.3) < 0.12 else 0)
+	var at := Vector2(feet.x - fw / 2.0, feet.y - fh).floor()
+	_shadow(feet, fw * 0.64)
+	draw_texture_rect_region(tex, Rect2(at, Vector2(fw * (-1 if flip else 1), fh)), Rect2(frame * fw, 0, fw, fh))
+
+
+## The theme's name as a logo: the first line small and pale with a power symbol before it (the
+## two centred together), the rest big in the player's orange with an ink outline and a dark
+## extrusion. In the office's power cut (power_cut) it goes dark, with the symbol red, and it
+## comes back with a short bright flash: the name's joke as the title's idle.
+func _logo() -> void:
+	var key := str(_title_cfg().get("logo", "THEME_NAME"))
+	var raw := tr(key)
+	var lines := raw.split("\n", false) if raw.contains("\n") else _wrap_words(_font, 32, raw, 300.0)
+	var off := power_cut()
+	var flash := _power_flash()
+	var y := 34.0
+	for k in lines.size():
+		var big := k > 0 or lines.size() == 1
+		var size_ := 32 if big else 20
+		var text: String = lines[k]
+		var tw := _w(_font, size_, text)
+		var icon := 16.0 if (k == 0 and not big) else 0.0
+		var x := floorf((GameView.SIZE.x - tw - icon) / 2.0) + icon
+		if off:
+			_say(_font, size_, text, Vector2(x, y), Color(_c("slate"), 0.9))
+		else:
+			var face: Color = (_c("player") if big else _c("paper"))
+			if flash:
+				face = _c("fluorescent")
+			var depth := 2 if big else 1
+			for dx in range(-1, depth + 2):
+				for dy in range(-1, depth + 2):
+					if absi(dx - depth / 2) + absi(dy - depth / 2) <= depth + 1:
+						_say(_font, size_, text, Vector2(x + dx, y + dy), _c("ink"))
+			for d in range(depth, 0, -1):
+				_say(_font, size_, text, Vector2(x + d, y + d), (_c("player").darkened(0.55) if big else _c("slate")))
+			_say(_font, size_, text, Vector2(x, y), face)
+		if icon > 0.0:
+			# The power symbol before the small line: teal while on, red in the power cut.
+			_power_icon(Vector2(x - icon, y - 11), _c("alert") if off else _c("possessed"))
+		y += 24.0 if big else 24.0
+	# The tagline under the window's sill, on the wall.
+	_centred(_small, 8, tr("UI_FRONT_TAGLINE"), WINDOW.end.y + 18.0, _c("possessed") if not off else _c("slate"))
+
+
+## A 11x11 power symbol (a ring open at the top with a bar through the gap), ink-outlined.
+func _power_icon(at: Vector2, col: Color) -> void:
+	var ring := [Vector2i(3, 2), Vector2i(2, 3), Vector2i(1, 4), Vector2i(1, 5), Vector2i(1, 6), Vector2i(2, 7), Vector2i(3, 8),
+		Vector2i(4, 9), Vector2i(5, 9), Vector2i(6, 9), Vector2i(7, 8), Vector2i(8, 7), Vector2i(9, 6), Vector2i(9, 5),
+		Vector2i(9, 4), Vector2i(8, 3), Vector2i(7, 2), Vector2i(5, 0), Vector2i(5, 1), Vector2i(5, 2), Vector2i(5, 3), Vector2i(5, 4)]
+	for p in ring:
+		draw_rect(Rect2(at + Vector2(p) - Vector2(1, 1), Vector2(3, 3)), _c("ink"))
+	for p in ring:
+		draw_rect(Rect2(at + Vector2(p), Vector2(1, 1)), col)
+
+
+func _title_menu() -> void:
+	var items := title_items()
+	title_pick = clampi(title_pick, 0, items.size() - 1)
+	var plate := Rect2(TITLE_MENU_X, TITLE_MENU_Y, TITLE_MENU_W, items.size() * TITLE_STEP + 8)
+	draw_rect(plate.grow(1), Color(_c("ink"), 0.92))
+	draw_rect(plate, Color(_c("night"), 0.94))
+	draw_rect(plate, _c("slate"), false, 1.0)
+	var labels := []
+	for id in items:
+		labels.append(tr(TITLE_KEYS[id]))
+	_menu_list(labels, title_pick, plate.position.x + 4, plate.position.y + 17, TITLE_STEP, plate.size.x - 8, "title", [], 16)
+	# One line under the plate about the picked line (Continue: which file).
+	var id: String = items[title_pick]
+	var line := tr(TITLE_KEYS[id] + "_SUB")
+	if id == "continue":
+		var cs := continue_slot()
+		var s := _summary(cs)
+		var ch: Dictionary = characters[clampi(int(s.get("character", 0)), 0, characters.size() - 1)] if not characters.is_empty() else {}
+		line = line % [cs + 1, tr(str(ch.get("name", ""))).to_upper()]
+	_centred(_small, 8, line, plate.end.y + 10, _c("desk"))
+
+
+## v0.17 the credits: who and what made the game (the string tables' UI_CREDITS_ROLE_n and
+## UI_CREDITS_TEXT_n) on a plate, the four player characters walking across the carpet below;
+## page 2 the engine's licence text (Engine.get_license_text, as the MIT licence asks).
+func _credits() -> void:
+	if credits_page == 1:
+		_licences()
+		return
+	_header("UI_CREDITS_TITLE")
+	draw_rect(Rect2(36, 40, 408, 152), Color(_c("ink"), 0.82))
+	var y := 54.0
+	var k := 0
+	while true:
+		var rk := "UI_CREDITS_ROLE_%d" % k
+		var role := tr(rk)
+		if role == rk:
+			break
+		_centred(_small, 8, role, y, _c("desk"))
+		var text := tr("UI_CREDITS_TEXT_%d" % k)
+		# A long line (the licences) in the small face, so the page stays one screen.
+		var long := text.length() > 40
+		y += 13 if not long else 11
+		for line in _wrap_words(_small if long else _font, 8 if long else 16, text, 390.0):
+			_centred(_small if long else _font, 8 if long else 16, line, y, _c("paper"))
+			y += 12 if not long else 10
+		y += 7
+		k += 1
+	_centred(_font, 16, tr("UI_CREDITS_THANKS"), 206, _c("player"))
+	# The four walking left to right, one after another, their feet on the carpet.
 	var n := characters.size()
-	for k in n:
-		_sprite(characters[k], Vector2(240.0 + (k - (n - 1) / 2.0) * 70.0, 222.0), 2)
-	if fmod(_t, 1.0) < 0.62:
-		_centred(_font, 20, tr("UI_FRONT_PRESS_TOUCH" if touch_on else "UI_FRONT_PRESS"), 250.0, _c("paper"))
+	for j in n:
+		var ch: Dictionary = characters[j]
+		var x := fmod(_t * 26.0 + j * 64.0, 480.0 + 64.0 * n) - 40.0
+		_walker(ch, Vector2(x, 254), x + 40.0)
+	_hint("UI_CREDITS_KEYS")
+
+
+func _licences() -> void:
+	_header("UI_CREDITS_LICENCES")
+	draw_rect(Rect2(16, 34, 448, 222), Color(_c("ink"), 0.85))
+	var y := 46.0
+	var text := Engine.get_license_text().replace("\n\n", "\n \n")
+	for para in text.split("\n"):
+		for line in _wrap_words(_small, 8, para, 432.0):
+			if y > 248.0:
+				break
+			_say(_small, 8, line, Vector2(24, y), _c("paper"))
+			y += 9
+		if para.strip_edges().is_empty():
+			y -= 4
+	_hint("UI_CREDITS_LICENCE_KEYS")
+
+
+func _walker(ch: Dictionary, feet: Vector2, dist: float) -> void:
+	if pack == null:
+		return
+	var rel := str(ch.get("sprite", pack.meta.get("player", {}).get("sprite", "")))
+	if not ResourceLoader.exists(pack.dir + rel):
+		return
+	var tex := pack.texture(rel)
+	var frames := int(pack.meta.get("player", {}).get("frames", 1))
+	var fw := tex.get_width() / frames
+	var fh := tex.get_height()
+	var frame := posmod(int(dist / maxf(float(ch.get("stride", 4)), 1.0)), frames)
+	var at := Vector2(feet.x - fw / 2.0, feet.y - fh).floor()
+	_shadow(feet, fw * 0.6)
+	draw_texture_rect_region(tex, Rect2(at, Vector2(fw, fh)), Rect2(frame * fw, 0, fw, fh))
 
 
 ## v0.15 a character's portrait (theme.json character `portrait`), or null.
@@ -620,40 +1086,4 @@ func rule_lines(c: Dictionary) -> Array:
 		var m := float(st[id].get("mult", 1.0))
 		if not is_equal_approx(m, 1.0):
 			out.append(tr("UI_FRONT_RULE_STAT") % [tr("SHEET_STAT_" + str(id).to_upper()), roundi(m * 100.0)])
-	return out
-
-
-# --- text helpers (the HUD's, on this canvas) ---------------------------------------------------
-
-func _w(font: Font, font_size: int, text: String) -> float:
-	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x if font != null else 0.0
-
-
-func _centred(font: Font, font_size: int, text: String, y: float, colour: Color) -> void:
-	if font == null or text.is_empty():
-		return
-	draw_string(font, Vector2(floorf((GameView.SIZE.x - _w(font, font_size, text)) / 2.0), y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
-
-
-func _say(font: Font, font_size: int, text: String, at: Vector2, colour: Color, right := false) -> void:
-	if font == null or text.is_empty():
-		return
-	var x := at.x - (_w(font, font_size, text) if right else 0.0)
-	draw_string(font, Vector2(floorf(x), floorf(at.y)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
-
-
-func _wrap_words(font: Font, font_size: int, text: String, width: float) -> PackedStringArray:
-	var out := PackedStringArray()
-	if font == null:
-		return out
-	var line := ""
-	for word in text.split(" ", false):
-		var t: String = word if line.is_empty() else line + " " + word
-		if not line.is_empty() and _w(font, font_size, t) > width:
-			out.append(line)
-			line = word
-		else:
-			line = t
-	if not line.is_empty():
-		out.append(line)
 	return out

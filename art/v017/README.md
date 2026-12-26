@@ -648,3 +648,63 @@ contours; still no shear anywhere (no row or column is slid; cloth is added, not
   still walking off no longer carries over into the next room; the see-through player also shows
   behind a boss (bounds by the colleague's cell).
 - **Light overlay**: unchanged, off.
+
+## Round 6: a pause menu, a title screen, our own boot splash (26 Dec 2026, Mark's mail 11:17: "geen manier om terug te gaan naar main menu ... een vervanging nodig voor het godot scherm. Een titelscreen dus. De artstyle wat er allemaal in de game zit.")
+
+- **Pause menu** (`game/pause_menu.gd`): Esc, the pad's Start or Back, or on touch a tap on the
+  invoice slip (it opened the settings; now it carries a pause sign in its top right corner, and the
+  settings are a line of the pause menu: a separate button under the band collided with the floor's
+  ticker) open a "Koffiepauze" panel over the frozen room: Verder spelen, Nieuwe run, Karakterblad,
+  Instellingen, Terug naar hoofdmenu. A new run and the main menu ask first while a run is going
+  ("Deze run gaat verloren. Je dossier, prestaties en ontgrendelingen blijven bewaard."); before
+  the run starts they go at once. The settings and the character sheet open over the pause menu and
+  close back to it. The settings' old "back to the main menu" line goes through the same question.
+  O still opens the settings directly, Tab the sheet, R a new run; the pad's Start no longer starts
+  a new run (that is the pause menu's Nieuwe run now). Nothing is lost that was saved: the file's
+  counters, achievements and unlocks are written as they are earned (`to_title` saves once more).
+- **Title screen** (`game/title_menu.gd` `_title`, theme.json `title`): the office after hours,
+  drawn from the game's own sprites: the night skyline through a window (towers and lit windows
+  from a fixed hash, a few switching on and off), the coffee machine, cooler, plant and copier of
+  the rooms, the six colleagues and the two bosses possessed (their v0.17 idle rows at ~6 fps, each
+  on its own beat, the eyes' glow breathing), the four player characters in front in their idle
+  breath with a blink, two a side facing the middle. The name is a logo (`THEME_LOGO`, three lines
+  in the string tables): the first line small, the rest in the player's orange with an ink outline
+  and a two-pixel extrusion, a teal power symbol beside it; every 9 s it switches off for a blink
+  (the symbol red) and comes back with a short bright flash: the game's name as its idle
+  animation. The menu: Doorgaan (the file used last, with its number and character under the
+  plate), Start (the three files), Instellingen, Credits, and Uitklokken (quit) on a desktop
+  build only. Any key no longer starts; the menu has the focus. Credits list the maker, the fonts
+  (SIL OFL 1.1) and the engine's MIT notice, with the four players walking across the carpet.
+  Concepts only: our own composition from the repository's sprites, nothing generated for it.
+- **Boot splash and icon** (`art/brand/build.py` -> `game/brand/splash.png`, `icon.png`;
+  project.godot `application/boot_splash/*`, `config/icon`): an office CRT with the power symbol
+  on its screen (style A: ink outline, three-value planes, no text), centred on the game's own
+  background colour `#14121C` (= the clear colour, so splash, loading page and first frame are one
+  colour), 480x270 scaled by whole pixels without filtering; the Web build's loading bar in the
+  player's orange (export_presets.cfg head_include). The icon (32x32, saved at 128) is the
+  emblem's screen alone so it reads as a favicon. No engine logo anywhere.
+- Tests: `tests/unit/test_v17_menus.gd` (the pause machine, Esc/Start/touch in the game, the
+  question, the settings and the sheet over the pause menu, the room waiting, the counters kept;
+  the title's lines; the splash settings), `test_v12_menu.gd` updated for the title's menu.
+- Screenshots: `--show-title`, `--show-credits`, `--show-pause[=title|restart|touch|touch-button]`.
+- **After the reviews** (agy 6/5/5/5 overall 5, Opus 6.5/5/6/5 overall 5.5 for title/pause/splash/code):
+  the character sheet opened from the pause menu now works on touch (a tap turns the page, closes
+  after the last), the pad (A/RB/right next, LB/left back, B/Back/Start close) and the mouse (it took
+  keys only: a soft-lock); a button still held when a menu closes is no press in the room (A on
+  Verder spelen bought a shop item); the pad's Start on the run's first screen starts the run; Esc,
+  P and the pad open the pause, the left stick steps through it, F11 works in it, Tab/O wait for the
+  question; the main menu gets a fresh floor-1 room behind it (no boss music, no shake carried
+  over); a hit-stop or shake is cleared when the pause opens; the banners, notes and barks wait
+  while paused; the run pauses itself on focus loss; a new run saves first; no question once the
+  player is down. The pause menu: the two lines that end the run under a divider, mouse hover,
+  "Annuleren" instead of "Nee, verder", a readable unpicked answer, its own keys line, a lighter
+  header, the floor line in the language of the moment, the keys hint with its three-space gaps.
+  The title: the window lower so the tagline stands on the wall, the sky behind the logo calm
+  (darker towers, no lit windows there; the skyline drawn once into a texture), the power symbol
+  centred with its line, the tubes' stepped light cones and pools (two warm pools where the four
+  stand), a vignette, pixel-ellipse contact shadows, the cast spaced in a back and a front row
+  (cooler and copier gone), a wider menu plate with 19 px lines, the bar centred on the text, hover;
+  the logo's joke is now an office power cut: 0.42 s with the logo, the tubes and the colleagues'
+  eyes out, first after 3.6 s, then every 9 s. Continue falls back to the first filled file when the
+  last one was shredded. Credits on a plate, the licence lines bright, a keys line, a second page
+  with the engine's licence text (Engine.get_license_text). The splash's emblem at 2x.
