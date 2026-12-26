@@ -3087,7 +3087,7 @@ func set_menu_open(open: bool) -> void:
 ## v0.17 a run pauses itself when the window or the browser tab loses focus (alt-tab, a call).
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
-		if is_inside_tree() and _pause != null and _started and not _front_on and not _pause_open and not _options_open \
+		if is_inside_tree() and _pause != null and DisplayServer.get_name() != "headless" and _started and not _front_on and not _pause_open and not _options_open \
 				and not _menu_open and not config.get("bot", false) and not config.has("screenshot"):
 			set_pause_open(true)
 

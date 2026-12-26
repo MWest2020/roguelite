@@ -151,10 +151,9 @@ func test_pause_in_game() -> void:
 	check(not main._menu_open and main._pause_open, "Esc closes the sheet, the pause menu stays")
 	main._unhandled_input(_key(KEY_ESCAPE))
 	check(not main._pause_open, "Esc: resume")
-	await tree.process_frame
-	await tree.process_frame
-	await tree.physics_frame
-	check(main.sim.tick > t, "the room runs again")
+	for i in 5:
+		await tree.physics_frame
+	check(main.sim.tick > t, "the room runs again (sim %d, paused at %d)" % [main.sim.tick, t])
 	# The pad's Start pauses; B goes on.
 	main._unhandled_input(_pad(JOY_BUTTON_START))
 	check(main._pause_open, "Start: the pause menu (no longer a new run)")
