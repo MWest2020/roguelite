@@ -107,7 +107,9 @@
       {"id": "de_recruiter", "x": 404, "feet": 196, "flip": true}
     ],
     "players_x": [44, 108, 372, 436],
-    "players_feet": 244
+    "players_feet": 244,
+    "_doc_rift": "Lore phase 1 (docs/plans/lore-q3.md §7, concept A): the violet rift in the window behind the logo; x its centre within the window (game/title_menu.gd WINDOW, 352 wide); figure the sprite that stands against it in the power cut (art/title-lore/build.py).",
+    "rift": {"x": 302, "figure": "title/rift-figure.png"}
   },
   "ui": {
     "font": "fonts/VT323-Regular.ttf",

@@ -23,6 +23,13 @@ extends PixelUi
 ## their idle poses, the name as a logo that now and then switches off and on again, and a menu:
 ## Continue (the file used last), Start (the files), Settings, Credits (and Quit on a desktop).
 ## What stands where is the theme's (theme.json `title`); every string is in the string tables.
+##
+## Lore phase 1 (docs/plans/lore-q3.md §7, concept A "the window leaks"; Mark, 26 Dec 2026:
+## "opstartscherm iets meer iets visueels"): when the theme's `title` has a `rift`, a violet rift
+## stands in the night sky behind the logo, pulsing slowly, and the city's lit windows near it take
+## its colour. In the power cut the rift is the only light: its glow widens, a tall figure with a
+## mask on a stick (`rift.figure`) stands against it, and the colleagues' eyes glow violet instead
+## of going out. No RNG: the rift's shape and the dither are fixed.
 
 enum S { TITLE, SLOTS, CONFIRM, MENU, CHARS, CHALLENGES, ACHIEVEMENTS, CREDITS }
 
@@ -81,6 +88,17 @@ var _scene_built := false
 ## off: [position, lit colour, dark colour, id, lit at first].
 var _skyline: ImageTexture
 var _blinkers: Array = []
+## Concept A: the rift's two looks (lit office, power cut), the figure, the rift's x in the window
+## (-1: no rift), and per colleague its eyes' glow recoloured violet (null without a glow).
+var _rift_tex: ImageTexture
+var _rift_cut_tex: ImageTexture
+var _rift_figure: Texture2D
+var _rift_x := -1
+var _violet_glow: Array = []
+## The ordered dither of the rift's glow (style guide §10: no gradients).
+const BAYER4 := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+## The rift's sideways wobble per 4 rows of the window (a fixed jagged crack).
+const RIFT_WOBBLE := [0, 1, 1, 2, 1, 0, -1, -1, 0, 1, 2, 2, 1, 0, -1, -2, -1, 0, 1, 1]
 ## The credits' page: 0 the people and tools, 1 the engine's licence text.
 var credits_page := 0
 ## The licence page's first line shown (it is longer than a screen), and how many lines it has.
@@ -476,7 +494,70 @@ func _build_scene() -> void:
 		_props.append([pack.texture(rel), Vector2(float(pr.get("x", 0)), float(pr.get("bottom", 134))), bool(pr.get("flip", false))])
 	# Back to front: who stands higher is drawn first.
 	_cast.sort_custom(func(a, b): return a[3].y < b[3].y)
+	var rift: Dictionary = cfg.get("rift", {})
+	if not rift.is_empty():
+		_rift_x = int(rift.get("x", int(WINDOW.size.x) - 52))
+		var frel := str(rift.get("figure", ""))
+		if not frel.is_empty() and ResourceLoader.exists(pack.dir + frel):
+			_rift_figure = pack.texture(frel)
+		for c in _cast:
+			_violet_glow.append(_recolour(c[1], _c("void").lightened(0.35)))
 	_build_skyline()
+	if _rift_x >= 0:
+		_rift_tex = _build_rift(1.0, 14.0)
+		_rift_cut_tex = _build_rift(1.6, 34.0)
+
+
+## A glow texture with its colour swapped (its alpha kept), or null.
+static func _recolour(glow: Texture2D, col: Color) -> Texture2D:
+	if glow == null:
+		return null
+	var img := glow.get_image()
+	img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	for y in img.get_height():
+		for x in img.get_width():
+			var a := img.get_pixel(x, y).a
+			if a > 0.0:
+				img.set_pixel(x, y, Color(col, a))
+	return ImageTexture.create_from_image(img)
+
+
+## The rift's centre x (in the window) on row y of the window.
+func _rift_centre(y: int) -> int:
+	return _rift_x + int(RIFT_WOBBLE[(y / 4) % RIFT_WOBBLE.size()])
+
+
+## The rift's half-width on row y: widest a little above the middle, a hairline at the ends.
+func _rift_half(y: int) -> int:
+	var t := float(y) / WINDOW.size.y
+	return 1 + int(3.0 * (1.0 - absf(t - 0.45) * 2.0) + 0.5)
+
+
+## The rift drawn once into a window-sized texture: a pale core, a violet edge, and a glow that
+## fades out over `reach` pixels in the ordered dither. `strength` widens it (the power cut).
+func _build_rift(strength: float, reach: float) -> ImageTexture:
+	var w := int(WINDOW.size.x)
+	var h := int(WINDOW.size.y)
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var core := _c("paper").lerp(_c("void"), 0.22)
+	var edge := _c("void").lightened(0.35)
+	var deep := _c("void").darkened(0.2)
+	var dim := _c("void").darkened(0.55)
+	for y in range(2, h - 2):
+		var cx := _rift_centre(y)
+		var hw := _rift_half(y)
+		for x in range(maxi(cx - int(reach) - hw - 1, 0), mini(cx + int(reach) + hw + 2, w)):
+			var d := absi(x - cx)
+			if d <= hw - 1:
+				img.set_pixel(x, y, core)
+			elif d <= hw:
+				img.set_pixel(x, y, edge)
+			else:
+				var glow := maxf(0.0, 1.0 - float(d - hw) / reach) * minf(strength, 1.0)
+				if glow > float(BAYER4[(y % 4) * 4 + x % 4]) / 16.0:
+					img.set_pixel(x, y, deep if glow > 0.55 else dim)
+	return ImageTexture.create_from_image(img)
 
 
 ## The night skyline through the window, drawn once into a texture: two rows of towers and their
@@ -492,6 +573,8 @@ func _build_skyline() -> void:
 	img.fill(sky)
 	img.fill_rect(Rect2i(0, h - 30, w, 30), sky.lerp(_c("void"), 0.1))
 	var calm := Rect2(r.size.x / 2.0 - 112.0, 0, 224.0, r.size.y - 6.0)
+	# Concept A: lit windows near the rift take its colour (the city leans towards it).
+	var pulled := _c("void").lightened(0.45)
 	for layer in 2:
 		var bld := _c("slate").darkened(0.35) if layer == 0 else _c("slate").darkened(0.1)
 		var lit := bld.lerp(_c("fluorescent"), 0.35) if layer == 0 else bld.lerp(_c("weekend-warm"), 0.6)
@@ -513,10 +596,13 @@ func _build_skyline() -> void:
 							continue
 						var id := i * 7919 + wy * 31 + wx + layer * 104729
 						var on := _hash(id, 3) % (11 if layer == 0 else 7) == 0
+						var lit_here := lit
+						if _rift_x >= 0 and absi(wx - _rift_x) < 26:
+							lit_here = pulled if absi(wx - _rift_x) < 14 else lit.lerp(pulled, 0.6)
 						if _hash(id, 4) % 17 == 0:
-							_blinkers.append([r.position + Vector2(wx, wy), lit, col, id, on])
+							_blinkers.append([r.position + Vector2(wx, wy), lit_here, col, id, on])
 						elif on:
-							img.fill_rect(Rect2i(wx, wy, 2, 2), lit)
+							img.fill_rect(Rect2i(wx, wy, 2, 2), lit_here)
 			x += bw + 1 + _hash(i, 31 + layer) % (4 if layer == 0 else 7)
 			i += 1
 	_skyline = ImageTexture.create_from_image(img)
@@ -594,6 +680,30 @@ func _title_scene() -> void:
 		draw_rect(Rect2(Vector2.ZERO, GameView.SIZE), Color(_c("ink"), 0.62))
 		if _skyline != null:
 			draw_texture_rect(_skyline, WINDOW, false, Color(1, 1, 1, 0.75))
+		if _rift_cut_tex != null:
+			_rift_in_cut()
+
+
+## Concept A in the power cut: the rift the only light, wide; the figure against it, behind the
+## glass (the mullions over it); the colleagues' eyes violet.
+func _rift_in_cut() -> void:
+	draw_texture(_rift_cut_tex, WINDOW.position)
+	if _rift_figure != null:
+		var fw := _rift_figure.get_width()
+		var at := Vector2(WINDOW.position.x + _rift_x - fw / 2.0 - 3.0, WINDOW.end.y - _rift_figure.get_height()).floor()
+		draw_texture(_rift_figure, at)
+	_mullions(WINDOW)
+	for k in _cast.size():
+		var c: Array = _cast[k]
+		var glow: Texture2D = _violet_glow[k] if k < _violet_glow.size() else null
+		if glow == null:
+			continue
+		var cell: Vector2i = c[2]
+		var feet: Vector2 = c[3]
+		var frame := int((_t + float(c[5]) * 4.0) * 6.0) % 4
+		var at := Vector2(feet.x - cell.x / 2.0, feet.y - cell.y).floor()
+		draw_texture_rect_region(glow, Rect2(at, Vector2(cell) * Vector2(-1 if c[4] else 1, 1)),
+			Rect2(frame * cell.x, 0, cell.x, cell.y))
 
 
 ## A light pool on the floor: three flat stepped ellipses (pixel art: no gradient).
@@ -639,7 +749,15 @@ func _window(r: Rect2) -> void:
 			on = not on
 		if on:
 			draw_rect(Rect2(b[0], Vector2(2, 2)), b[1])
-	# The mullions and the sill.
+	# Concept A: the rift, breathing slowly (a brighter beat every few seconds), behind the glass.
+	if _rift_tex != null:
+		var a := 0.88 + 0.1 * sin(_t * 1.6) + (0.06 if fmod(_t, 5.3) < 0.25 else 0.0)
+		draw_texture(_rift_tex, r.position, Color(1, 1, 1, clampf(a, 0.0, 1.0)))
+	_mullions(r)
+
+
+## The window's mullions, its middle bar and the sill.
+func _mullions(r: Rect2) -> void:
 	for k in range(1, 4):
 		draw_rect(Rect2(r.position.x + k * r.size.x / 4.0 - 1, r.position.y, 2, r.size.y), _c("slate"))
 	draw_rect(Rect2(r.position.x, r.position.y + 26, r.size.x, 1), Color(_c("slate"), 0.6))

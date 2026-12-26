@@ -1,6 +1,9 @@
-# Lore and Quarter 3: the R&D floor, Nyarlathotep and Azathoth (design only)
+# Lore and Quarter 3: the R&D floor, Nyarlathotep and Azathoth
 
-**Status: design, waiting for Mark (§10). No game code yet.** Mark's mail of 26 Dec 2026, 22:12:
+**Status: approved; phase 1 (lore text, title concept A) built (§12).** Mark answered on 26 Dec
+2026, 23:40 and 23:41: "Klinkt goed!" (the three defaults of §10 stand) and "Wil ook iets met
+tijdreizen en interdimensie. Houden we deur open voor van alles." (§2.7). His first mail, 26 Dec
+2026, 22:12:
 
 > "Top, opstartscherm iets meer iets visueels en nu ook richting lore/storybuilding. Misschien
 > kunnen jij en agy sparren, maar ik mis verdere bazen als Nyarlathotep en uiteindelijk Azathoth.
@@ -132,7 +135,8 @@ Overtime stays open after the ending, as it does now after quarter 2.
 ### 2.6 Foreshadowing on floors 1-14 (text only)
 
 Notes on the earlier floors start pointing at the basement, so quarter 3 is a payoff and not a
-surprise. Drafts (EN; NL with the final text):
+surprise. Built in phase 1 with the time and dimension hints of §2.7; the final lines are in
+`themes/b_helpdesk/text.json` (§12). The first drafts:
 
 | Floor | Kind | Draft |
 |---|---|---|
@@ -144,6 +148,48 @@ surprise. Drafts (EN; NL with the final text):
 | The Cloud | logbook | LOGBOOK - 03:12 the CTO asks C.T.H.U.L.H.U. for unlimited compute. 03:12 "Great question! Here is a 14-step plan." |
 | Deep Space | logbook | LOGBOOK - The stars out here line up like a seating plan. Someone downstairs left a door open. |
 | The Congregation | minutes | MINUTES - Action point 1: find out who left the basement door open. Owner: the helpdesk. |
+
+### 2.7 Time and other offices: an open door
+
+Mark, 26 Dec 2026, 23:41: "Wil ook iets met tijdreizen en interdimensie. Houden we deur open voor
+van alles." This section makes room for that without deciding any of it: no floor, boss or rule
+below is promised, and nothing in quarters 1-3 depends on it.
+
+**What the portal really is.** Project Doorway was meant to reach "the cloud above the cloud". It
+reached Rack 0, and Rack 0 is wired to more than this building. Three readings, all true at once,
+each feeding one party:
+
+| Reading | What it means | Who profits | The satire |
+|---|---|---|---|
+| **The 16:58 dam** | Freezing Thursday at 16:58 did not stop time; it dammed it. Every postponed Friday, cancelled launch and "next quarter" piles up behind the one clock face, and older and newer eras start leaking onto the floor plan | the Greats: centuries of rescheduled meetings and not one deliverable done | putting something off to next quarter has mass |
+| **Reboots are forks** | Turning Rack 0 off and on again (the ending, every run) does not erase the old office; it saves a new copy. The old ones linger, like every strategy management ever dropped, in a shared folder you can reach by the stairs | the Platform: it trains on every copy and quietly merges the one that resists least | `company_final_v2_FINAL` |
+| **The switchboard** | Rack 0's 1978 phone trunk connects to every office that ever installed the same machine, in any year and any branch of history. Travelling between them is being transferred | the Outer Ones: Nyarlathotep runs "transformation" in every branch at once | interdimensional travel is a cold transfer to a regional office that says you have the wrong extension |
+
+**The door itself (a hook, not built).** Next to the portal in the Hold Queue stands a beige
+switchboard with a laminated extension list and one lit button: "Ext. 0 - Rack 0". Today every
+other extension plays three seconds of another place (a punch-card hum, an echoing auditorium)
+and a polite recording: "That branch is currently undergoing restructuring." A later content drop
+lights an extension, and dialling it sends the run's exit from the Hold Queue to that time or
+office. Colleagues freed there and items found there come back marked "out of network", so the
+base game can react to them without changing floors 1-16.
+
+**Other offices, as seeds** (ideas for later, none decided):
+
+| Seed | Premise | Twist |
+|---|---|---|
+| **Commissioning Day, 1978** | the basement the afternoon Rack 0 comes off the freight lift: yellow tubes, punch cards, ozone | the 1978 board already knew it dreams; the panpipe tape is on the original purchase order, because a cassette licence was cheaper than a priest |
+| **Friday 17:01** | the office where the reboot worked: clocks past five, half-drunk mugs, dark screens, total quiet | the car park opens onto an asteroid belt; the AI's out-of-office reply is booking Monday onboarding for anyone who walks in |
+| **The paper branch** | a timeline where IT killed the AI pilot in 2021: pneumatic tubes, green-bar ledgers, calm | without the AI the Greats took over through paperwork alone; a stairwell opens with three stamped carbon copies |
+| **The acquired shell** | ten minutes before 16:58 a bigger company bought this one: banker's boxes on every desk | the parent company is a larger build of the AI under a fresher logo, laying off its own earlier version |
+| **The all-hands archipelago** | an office where the Greats abolished desks: auditoriums joined by catwalks, slide 4 of 900 since 2019 | nobody holds the clicker; the deck moves on whenever someone nears an exit |
+| **The seed-round garage** | a pocket dimension in a two-car garage: folding tables, a table-tennis table as a server rack | every co-founder is Nyarlathotep in a different fleece vest, pitching the 14-step plan to Rack 0 on speakerphone |
+
+**Hints already in the game (phase 1).** A sticky note in your own handwriting that you never wrote;
+a calendar invite that overlaps with itself fourteen times, organiser "you, branch 09"; ticket
+#0004, closed in 1978: lift B stopped at floor 16 in a building of 14 floors; a yoghurt from 1983,
+still cold, next to a mug with the logo from after the next rebrand; a voicemail from extension
+0000 that is your own sigh; an R&D log about an office exactly like ours where someone waved with
+your mug; and Facilities' memo that the clocks are not broken, it is simply 16:58.
 
 ## 3. Quarter 3: where it sits in the run
 
@@ -461,6 +507,8 @@ Azathoth's court.
 
 ## 10. Mark decides (each with the default if there is no answer)
 
+**Answered 26 Dec 2026, 23:40: "Klinkt goed!"** All three defaults stand.
+
 1. **Where does quarter 3 go?** After the Congregation as floors 15-16 keeps floors 1-14 and every
    seed as they are and gives the arc a proper finale; the price is that only players who get past
    floor 14 see it. The alternative is R&D as an extra floor inside the tower, which renumbers the
@@ -501,6 +549,7 @@ satire and the existing game, cut the rest.
 | Title A: the blackout swap with a silhouette | agy round 2, worked out by Claude with the mockup |
 | Title C: the title that changes with progress; the lift indicator | agy rounds 2 and 3 |
 | Fewer hazards on the R&D floor, the rift frames cut | agy round 3 |
+| §2.7: the 16:58 dam, reboots as forks, the switchboard and its extension door, the six other offices, most of the time hints | agy round 4 (27 Dec 2026, on Mark's time-travel ask), curated by Claude: which party profits from each reading, "out of network", and the hints rewritten in the house style |
 
 **Agy's round 3 scores of the first draft**, out of 10: lore coherence 5.5, Nyarlathotep 6.5,
 Azathoth 8.0, R&D floor 5.5, title concepts 5.0. Its five main points and what this plan did with
@@ -516,3 +565,28 @@ them:
 
 The plan is not re-scored yet; the real bar (two reviewers, 8 or more) applies to the built
 phases, as for v0.17.
+
+## 12. Phase 1 built (27 Dec 2026): lore text and title concept A
+
+**Lore text** (`themes/b_helpdesk/text.json`, NL and EN, the two languages the game ships). I wrote
+the Dutch lines, agy drafted the English and scored each joke, and I proofread and took four of
+its fixes ("Especially if it works", "Remedy: panpipes", the mug "with the logo from after the next
+rebrand", "Priority: low").
+
+- **13 floor notes** (`FLOORNOTE_<BAND>_n`) on twelve floors: the basement and R&D (§2.6) and the
+  time and dimension hints (§2.7).
+- **4 lore-terminal lines** (`LORE_20..23`): Project Doorway's status report (step 9), the log of
+  Thursday 16:58, the office through the portal where someone had your mug, and Facilities on the
+  clocks.
+- The floor goldens (`tests/golden/floors.json`) change only in which floor note a seed shows
+  (more notes to draw from); layout, rooms, loot and offers are the same, checked seed by seed.
+
+**Title concept A** (`game/title_menu.gd`, `theme.json` `title.rift`):
+
+- A violet rift in the night sky behind the logo, right of the logo's calm sky, pulsing slowly with
+  a brighter beat now and then; the lit windows near it take its colour.
+- In the power cut the rift is the only light and its glow widens. A tall figure with a mask on a
+  stick stands against it behind the glass (`themes/b_helpdesk/title/rift-figure.png`, drawn by
+  `art/title-lore/build.py`), and the colleagues' eyes glow violet instead of going out.
+- Fixed shape, ordered dither, no RNG. A theme without `title.rift` looks as before.
+- Test: `tests/unit/test_lore_q3.gd`.
