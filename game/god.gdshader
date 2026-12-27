@@ -20,7 +20,7 @@ uniform float tell = 0.0;
 uniform float alpha = 1.0;
 // Art pass (lore-q3 section 25): `pull` 0-1, the drain as a pull-in: at the power-off his mass is
 // drawn into `sink` (the rack, in pixels from his centre) along swirling arms, not shrunk; `vsq`:
-// how far he is flattened so his top stays under the boss bar (his voids follow).
+// how far he is flattened so his body stays under the HUD band (his voids follow).
 uniform float pull = 0.0;
 uniform vec2 sink = vec2(0.0, 29.0);
 uniform float vsq = 1.0;

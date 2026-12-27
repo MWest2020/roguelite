@@ -27,7 +27,7 @@ const UPDATE_EVERY := 2
 ## (the review of #149); the boss bar stands on its own ink plate over him instead.
 const HUD_CLEAR := 19.0
 const SQUASH_MAX := 24.0
-## His outline's lumps and wobble reach this far past his radii.
+## The margin kept over his radii (0: his lumps and wobble may run under the HUD band).
 const LUMP := 0.0
 
 var sim: CoreSim
@@ -169,7 +169,7 @@ func update_view() -> void:
 	var dy := float(g.get("dy", -170.0))
 	position = GameView.to_screen(feet + Vector2(0.0, dy))
 	var radii := Vector2(float(g.get("rx", 150.0)), float(g.get("ry", 88.0)))
-	# his top under the boss bar: flattened from the top by what the camera hides of him
+	# his body under the HUD band: flattened from the top by what the camera hides of him
 	var ry0 := radii.y
 	var squash := squash_for(position.y - GameView.cam.y - radii.y - LUMP)
 	radii.y -= squash / 2.0

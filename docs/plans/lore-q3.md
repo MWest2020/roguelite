@@ -1247,7 +1247,10 @@ edge survives as a line.
     0.20 to 0.14); their luminance contrast is unchanged (cyan 3.1-3.4, violet 2.2-2.8).
 
 - **The amber party is lifted** (band `type_gain`, `PartyTint`): a tint only darkens, so the Greats'
-  dark sprites came out olive brown. Their tint is now 1.3 times amber, on this floor only.
+  dark sprites came out olive brown. Their tint is now 1.15 times amber, on this floor only. It is
+  kept small: at 1.3 a third of their pixels clipped and their luminance contrast with the floor
+  fell by about a third (the final review of #149), against the spec's own rule. The silhouette
+  shader reads a tint's size as a signal (a hit flash, a tell), so a gain must stay well under 2.
 - **The chairs are slate** (`art/queue-room/props.py`): the teal seats sat next to the cyan party and
   the orange one next to the amber party.
 
@@ -1311,6 +1314,21 @@ Fixed from their findings:
 - **The runner was the loudest shape in the room, the chairs were off-palette, the lane did not
   arrive** (Opus): the three changes above.
 - **The lamp's blink followed the display's rate** (Opus): it is on the wall clock.
+
+The final review (Opus on ed9f08d: no block; code 8, boss 8, art 7.5, floor 16 7.5, finale 8,
+polish 7.5, phone 7; agy: art 7.5, floor 16 7.5, finale 7.5, polish 7, phone 6.5) brought the amber
+gain down from 1.3 to 1.15, kept the lamp's pool on the runner (its dither past the edge read as
+noise) and found the runner drawn 2 px off its template in that commit (a padding change in
+`lanes.py` without the template's `at`); it is back in place, and a test now checks that each run
+lies in the middle of its gap.
+
+Open after this pass, for Mark:
+- **Azathoth and the HUD at the hall's front.** The two reviewers disagree. agy wants his whole top
+  clear of the boss bar, the slip and the speech plate; Opus wants his full size and found the
+  first version (clear of the bar) cost him a third of his height. Built: the middle (24 px at most,
+  his top edge behind the boss bar). A real fix is on the HUD's side: the boss bar at the bottom in
+  this hall, or the intercom plate elsewhere.
+- **The slinger's serving mat** is half under the top belt's rope.
 
 Not done: the letter f of VT323 has a foot that some read as a pound sign (the face's own glyph);
 the belts' rope still lies over the runner's edge; the player can be buried in a crowd of colleagues

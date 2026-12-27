@@ -11,7 +11,7 @@ Each runner is 14 px wide, in the belt's own blue family (the belts and the runn
 flat on the floor: a soft dark edge instead of the props' ink outline, a navy binding line inside
 it, a two-tone weave light enough for a colleague to stand out on, a walked-pale middle, small navy
 chevrons that point the way every 18 px, a hatched threshold at the mouth and, at the counter, the only warm thing on the
-floor: an amber "wait here" line with a dithered pool of the counter lamp's light past it. No letters
+floor: an amber "wait here" mat in a dithered pool of the counter lamp's light. No letters
 or digits; nothing rotated. The game draws a decal with its top left at the template's `floor` entry
 (`at`, world units = 2 x the pixels printed here) and mirrors it with the room.
 
@@ -68,7 +68,7 @@ def build(name):
     pts = PATHS[name]
     xs = [p[0] for p in pts]
     ys = [p[1] for p in pts]
-    pad = HALF + 14                    # room for the lamp's pool past the end
+    pad = HALF + 12                    # room for the lamp's pool past the end
     x0, y0 = min(xs) - pad, min(ys) - pad
     w, h = max(xs) - min(xs) + 2 * pad, max(ys) - min(ys) + 2 * pad
     Y, X = np.mgrid[0:h, 0:w]
@@ -135,19 +135,14 @@ def build(name):
             edge_k = k in (-HALF + 2, HALF - 3)
             if t >= 19 or edge_k:
                 a[qy, qx, :3] = AMBER if t != 19 or edge_k else AMBER_SH
-    for k in ():
-        for t, c in ((6, AMBER), (5, AMBER_SH)):
-            qx, qy = ex - edx * t - x0 - (1 if edx > 0 else 0), ey + k - y0
-            a[qy, qx, :3] = c
     pool_c = (ex - edx * 10, ey - 3)
     d = np.sqrt(((gx - pool_c[0]) / 26.0) ** 2 + ((gy - pool_c[1]) / 13.0) ** 2)
     glow = np.clip(1.0 - d, 0, 1) * 1.1
     lit = glow > BAYER[gy % 4, gx % 4]
     on = lit & inside & ~edge
     a[on, :3] = (a[on, :3] * 0.45 + np.array(AMBER) * 0.55).astype(np.uint8)
-    off = lit & ~inside & (glow > 0.2)
-    a[off, :3] = AMBER
-    a[off, 3] = 96                     # past the runner: a faint warm wash on the vinyl
+    # (agy on #149: the pool's dither past the runner read as noise on the crisp floor and over
+    # the belt's rope: the light stays on the runner)
     return a, (x0, y0)
 
 

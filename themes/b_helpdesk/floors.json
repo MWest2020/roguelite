@@ -2061,9 +2061,9 @@
    },
    "type_gain": {
     "_doc": "Art pass, 28 Dec 2026 (lore-q3 section 25): the amber party's tint lifted above 1 (PartyTint; view only), so their dark sprites read amber, not olive brown",
-    "de_klant": 1.3,
-    "de_engagementboer": 1.3,
-    "de_ambassadeur": 1.3
+    "de_klant": 1.15,
+    "de_engagementboer": 1.15,
+    "de_ambassadeur": 1.15
    },
    "room_templates": [
     "wachtrij_slinger",

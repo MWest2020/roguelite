@@ -183,6 +183,9 @@ func test_the_queue_lane_winds_between_the_belts() -> void:
 				var x0 := maxf(ba.position.x, bb.position.x)
 				var x1 := minf(ba.end.x, bb.end.x)
 				check(solid.call(Vector2((x0 + x1) / 2.0, y)), "%s: a run of carpet between belt rows %d and %d" % [t.get("id", "?"), k, k + 1])
+				# (and it runs down the middle of the gap: 14 px of carpet in 20 px of floor, so a decal
+				# placed 2 px off its template fails here)
+				check(solid.call(Vector2((x0 + x1) / 2.0, y - 12.0)) and solid.call(Vector2((x0 + x1) / 2.0, y + 12.0)), "%s: the run between rows %d and %d is centred" % [t.get("id", "?"), k, k + 1])
 			# the lane arrives: carpet right in front of the counter (the first cover of the template)
 			var counter := Rect2(t["obstacles"][0]["rect"][0], t["obstacles"][0]["rect"][1], t["obstacles"][0]["rect"][2], t["obstacles"][0]["rect"][3])
 			check(solid.call(Vector2(counter.get_center().x, counter.end.y + 18.0)), "%s: the lane ends in front of the counter" % t.get("id", "?"))
@@ -253,7 +256,7 @@ func test_the_amber_party_is_lifted() -> void:
 			band = b
 	var wash := Color("#B9A4FF")
 	var amber := PartyTint.of({"id": "de_klant"}, band, wash)
-	check(amber.r > 1.2 and amber.r > amber.g and amber.g > amber.b, "the Greats' tint is a lifted amber (%s)" % amber)
+	check(amber.r > 1.05 and amber.r > amber.g and amber.g > amber.b, "the Greats' tint is a lifted amber (%s)" % amber)
 	var cyan := PartyTint.of({"id": "de_developer"}, band, wash)
 	check(cyan.r <= 1.0 and cyan.g <= 1.0 and cyan.b <= 1.0, "the Platform's tint is not lifted")
 	eq(PartyTint.of({"id": "de_klant"}, {}, wash), wash, "nothing is lifted on other floors")
