@@ -2191,9 +2191,10 @@ func _free_anim(at: Vector2, t: int, rank: int) -> void:
 	# v0.17 a type with a sheet plays its death row: the jolt, the AI glitching out, the plain
 	# colleague, who then walks off away from the player (EnemyAnim.death_frame).
 	var sheet: Texture2D = _anim_textures[t] if t < _anim_textures.size() else null
-	# Lore round 3 (agy's review: "the shattered rack reassembles"): a boss is freed in its last
-	# phase, so its death row comes from that phase's sheet (Rack 0's shards, not the whole rack).
-	if sheet != null and rank >= 2 and _phase_sheets.has([_stage, t]):
+	# Lore round 3 (agy's review: "the shattered rack reassembles"): a god-sized boss is freed in
+	# its last phase, so its death row comes from that phase's sheet (Rack 0's shards, not the
+	# whole rack); other bosses keep their first sheet's death row.
+	if sheet != null and rank >= 2 and _phase_sheets.has([_stage, t]) and pack.enemy_defs()[t].get("god", null) is Dictionary:
 		var lowest := 2.0
 		for ph in _phase_sheets[[_stage, t]]:
 			if float(ph[0]) < lowest and ph[1] != null:
