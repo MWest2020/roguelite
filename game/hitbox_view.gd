@@ -60,6 +60,12 @@ func _draw_enemies() -> void:
 			continue
 		var c := GameView.to_screen_f(en.pos[e])
 		var r: float = en.hurt_r[e] * s
+		# Lore round 3: a wide hurtbox, the rounded box (c.x +- w, c.y - up .. c.y) grown by r.
+		if en.hurt_w[e] > 0.0:
+			var box := Rect2(c + Vector2(-en.hurt_w[e], -en.hurt_up[e]) * s, Vector2(en.hurt_w[e] * 2.0, en.hurt_up[e]) * s)
+			draw_rect(box.grow(r), HURT_COLOR, false, 1.0)
+			draw_arc(c, (en.radius[e] + CoreSim.PLAYER_CONTACT) * s, 0.0, TAU, 24, BODY_COLOR, 1.0)
+			continue
 		var top := c - Vector2(0, en.hurt_up[e] * s)
 		var bottom := c + Vector2(0, en.hurt_down[e] * s)
 		draw_arc(top, r, PI, TAU, 16, HURT_COLOR, 1.0)

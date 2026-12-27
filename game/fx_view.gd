@@ -458,7 +458,7 @@ func _draw() -> void:
 		for i in 4:
 			var cc := c
 			cc.a *= 1.0 - i * 0.22
-			draw_rect(Rect2(Vector2(i, 18 + i), sz - Vector2(2 * i, 18 + 2 * i)), cc, false, 1.0)
+			draw_rect(Rect2(GameView.cam + Vector2(i, 18 + i), sz - Vector2(2 * i, 18 + 2 * i)), cc, false, 1.0)
 	var ring_c: Color = pal["player-shot"]
 	for r in _rings:
 		var c := ring_c
@@ -511,7 +511,7 @@ func _draw() -> void:
 		draw_rect(Rect2(GameView.to_screen(p[0]), Vector2(p[4], p[4])), p[3])
 	_impacts_draw()
 	if _flash > 0.0:
-		draw_rect(Rect2(Vector2.ZERO, Vector2(GameView.SIZE)), Color(1, 1, 1, 0.22 * _flash / 0.08))
+		draw_rect(Rect2(GameView.cam, Vector2(GameView.SIZE)), Color(1, 1, 1, 0.22 * _flash / 0.08))
 	for sl in _slams:
 		var t: float = 1.0 - sl[2] / sl[3]
 		# v0.12: the blow itself, in paper white (red is no hint colour any more).

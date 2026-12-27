@@ -277,3 +277,57 @@ func test_wall_space_only_in_plain_rooms() -> void:
 	var x1: float = s.enemies.pos[e].x
 	s._separate_enemies()
 	eq(s.enemies.pos[e].x, x1, "a shaped room is left alone")
+
+
+## Lore round 3 (Mark, 27 Dec 2026: "half scherm grootte ... misschien de kamer groter"): his hall is
+## larger than the screen, his bulk blocks walking, and awake he can be hit all over.
+func test_the_hall_is_larger_than_the_screen() -> void:
+	var r := boss_sim("AZAT0101")
+	var s: CoreSim = r[0]
+	eq(s.room.screen.size, Vector2i(1440, 668), "the hall's size")
+	eq(s.room.inner.end, Vector2i(1440 - RoomLayout.WALL, 668 - RoomLayout.WALL), "its walls")
+	eq(s.room.nav_w, 60, "the nav grid covers it")
+	check(s.room.is_open(Vector2(1380, 600)), "the far corner is floor")
+	check(not s.room.is_open(Vector2(720, 200)), "his bulk blocks walking")
+	eq(s.room.blocks_shots[s.room.obstacles.size() - 1], 0, "the body is walk-only")
+	var field := s.room.flow_field(Vector2(1380, 600))
+	check(field[s.room._nav_cell(Vector2(80, 600))] >= 0, "the far side is reachable round him")
+
+
+func test_an_ordinary_room_keeps_its_size() -> void:
+	var s := Util.sim("AZAT0102")
+	s.start_floor(15)
+	eq(s.room.screen, RoomLayout.SCREEN, "the start room of the floor")
+	eq(s.room.nav_w, RoomLayout.NAV_W, "its nav grid")
+
+
+func test_awake_he_is_hit_all_over() -> void:
+	var r := boss_sim("AZAT0103")
+	var s: CoreSim = r[0]
+	var e: int = r[1]
+	var feet: Vector2 = s.enemies.pos[e]
+	# asleep: only the rack can be hit (a shot at his flank misses)
+	check(not s._touches(e, feet + Vector2(-250, -150), feet + Vector2(-250, -140), 4.0), "asleep: his flank is not the rack")
+	check(s._touches(e, feet + Vector2(0, -60), feet + Vector2(0, -50), 4.0), "the rack is")
+	s.enemies.hp[e] = s.enemies.max_hp[e] * 0.6
+	s._pattern_phase(e, s.enemy_defs[s.enemies.type[e]])
+	eq(int(s.enemies.pat_phase[e]), 1, "awake")
+	check(s.enemies.hurt_w[e] > 0.0, "a wide hurtbox")
+	check(s._touches(e, feet + Vector2(-250, -150), feet + Vector2(-250, -140), 4.0), "awake: his flank is hit")
+	check(not s._touches(e, feet + Vector2(-400, -150), feet + Vector2(-400, -140), 4.0), "beyond his body: a miss")
+
+
+func test_his_dancers_circle_his_whole_body() -> void:
+	var r := boss_sim("AZAT0104")
+	var s: CoreSim = r[0]
+	var e: int = r[1]
+	var feet: Vector2 = s.enemies.pos[e]
+	var before := s.tile_rects()
+	s.enemies.hp[e] = s.enemies.max_hp[e] * 0.6
+	s._pattern_phase(e, s.enemy_defs[s.enemies.type[e]])
+	var after := s.tile_rects()
+	var far := 0.0
+	for t in after:
+		far = maxf(far, absf(t.get_center().x - feet.x))
+	check(far > 250.0, "the ring reaches round his body (%.0f)" % far)
+	check(after[0].size.x > before[0].size.x, "the dancers are bigger than the tiles")
