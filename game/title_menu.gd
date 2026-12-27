@@ -552,7 +552,7 @@ func _rift_open(y: int) -> float:
 
 ## The rift's half-width on row y (0: only the hairline).
 func _rift_half(y: int) -> int:
-	return int(round(3.0 * _rift_open(y)))
+	return int(round(2.0 * _rift_open(y)))
 
 
 ## The rift drawn once into a window-sized texture: a pale core, a violet edge, and a glow that
@@ -573,10 +573,11 @@ func _build_rift(strength: float, reach: float, full := false) -> ImageTexture:
 		var hw := _rift_half(y)
 		# The glow's reach follows the opening, with a little left past the ends.
 		var ends := 1.0 - clampf(maxf(RIFT_TOP - y, y - RIFT_BOTTOM) / 6.0, 0.0, 1.0)
-		var r := reach * maxf(0.3 + 0.7 * open, 0.3 * ends)
+		var r := reach * (0.3 * ends + 0.7 * open)
 		if full and y > RIFT_BOTTOM:
-			# Widening with depth: the light falls down behind the figure, no box.
-			r = reach * (0.6 + 0.45 * float(y - RIFT_BOTTOM) / float(maxi(h - RIFT_BOTTOM, 1)))
+			# Widening with depth from where the tip left off: the light falls down behind the
+			# figure, no box and no step.
+			r = reach * (0.3 + 0.75 * float(y - RIFT_BOTTOM) / float(maxi(h - RIFT_BOTTOM, 1)))
 		if r < 1.0:
 			continue
 		for x in range(maxi(cx - int(r) - hw - 1, 0), mini(cx + int(r) + hw + 2, w)):
