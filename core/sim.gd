@@ -5581,6 +5581,24 @@ const SPACE_PUSH := 0.2
 
 func _separate_enemies() -> void:
 	var space_mult := float(band.get("space", 1.0))
+	# Lore phase 4, round 5: a band's `wall_space` keeps walking colleagues that far off the walls
+	# (the Hold Queue's crowd no longer piles up against the side where the player came in).
+	var ws := float(band.get("wall_space", 0.0))
+	# (only in a plain room, and only for a colleague inside it: a closet's or hall's corridors lie
+	# outside open_rect, where the push would grow without end)
+	if ws > 0.0 and Tuning.move_patterns and room.shape.is_empty():
+		var inner := Rect2(room.open_rect)
+		for e in enemies.count:
+			if enemies.alive[e] == 0 or not _gives_way(e):
+				continue
+			var p: Vector2 = enemies.pos[e]
+			if not inner.has_point(p):
+				continue
+			var push := Vector2.ZERO
+			push.x += maxf(ws - (p.x - inner.position.x), 0.0) - maxf(ws - (inner.end.x - p.x), 0.0)
+			push.y += maxf(ws - (p.y - inner.position.y), 0.0) - maxf(ws - (inner.end.y - p.y), 0.0)
+			if push != Vector2.ZERO:
+				enemies.pos[e] = room.resolve_circle(p + push * SPACE_PUSH * 0.5, enemies.radius[e], false)
 	# Round 10: who gives way, once per colleague (not per pair: the fuzzer's frame time).
 	_give.resize(enemies.count)
 	for e in enemies.count:

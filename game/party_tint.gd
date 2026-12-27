@@ -5,7 +5,8 @@ extends RefCounted
 ## parties (the Hold Queue's three), the band's own wash drained a little towards it so the room
 ## stays one place; any other type takes the band's wash. View only.
 
-const PARTY_WEIGHT := 0.85
+## Round 5: the full party colour (0.85 let the band's lavender wash mute the amber).
+const PARTY_WEIGHT := 1.0
 
 
 static func of(def: Dictionary, band: Dictionary, wash: Color) -> Color:

@@ -910,21 +910,24 @@ Same provenance (claude-opus-5-5, no image model, no reference images); same run
 - **Hold Queue art** (`art/queue-room/build.py`; drawn by Claude claude-opus-5-5, 27 Dec 2026, as code: no image
   model, no prompt-to-image step, no reference images, fixed seeds, a second run gives the same bytes; run
   `cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/queue-room/build.py [check dir]`,
-  which also writes `q16-check-*.png`). Design: `docs/plans/lore-q3.md` sections 5 and 2.2-2.4. Repository art
+  which also writes `floor-check-base*.png` and `q16-check-*.png`). Design: `docs/plans/lore-q3.md` sections 5 and 2.2-2.4. Repository art
   used as a base: the per-pixel median of `room/lab/base*.png` for the shell (HUD band, side walls, the dark rows
   under the floor; the median drops the floor cables that ran into the side walls) and the layout of
   `room/lab/front-wall.png`. `room/queue/base.png`, `base-1.png`, `base-2.png` (480 x 270): the back wall band a
   dark nebula wall (dithered violet, magenta and blue clouds, stars, a faint dotted grid, one flat "held line"
-  with a small blip every 64 px); the floor a rust office carpet (quarter-turned 16 px tiles, a dot and diamond
-  motif, a dark binding with a pinstripe, luma ~0.165) laid over the void, which shows along the sides (3-7 px,
-  ragged, opening 8 px below the back wall's foot) and the front (2-6 px) and through torn gaps with stars; along
-  the back wall the carpet runs right up to the wall's foot, no void strip (fixed 27 Dec 2026 after review:
-  enemies walking along the wall looked as if they stood in space); tongues of carpet reach the four doors; fragments of
+  with a small blip every 64 px); the floor institutional waiting-room vinyl (re-floored 27 Dec 2026 after review:
+  the first version, a dark rust carpet over the void with torn gaps, "reads like a cave rather than a waiting
+  room"): wall to wall over the whole walkable rectangle, no void and no gaps inside the walls (the void shows only
+  in the back wall band and beyond the walls), large 24 px tiles in a cool cream and grey-blue checker (field luma
+  ~0.59 against the carpet's ~0.165) with fine chips, a one pixel seam and a slight per-tile tone, a slate border
+  band 8 px wide along every wall with a darker cove and a light inlay stripe, heel scuffs, and worn paths between
+  the doors where the wax is walked off (duller, lower contrast); pink 8 px enemy dots stay clear on it by hue
+  and saturation (pink luma ~0.46), checked in `floor-check-mock*.png`; fragments of
   earlier floors float in front of the nebula wall, each on a broken slab of its own floor (the helpdesk desk and
   monitor on grey-blue tile, HR's plant on wood, a boardroom chair on parquet, the roof's dish on gravel) with a
-  violet halo, never behind the back door. Per base other fragments and places and more wear: base a light path
-  and one gap; base-1 a worn path, two gaps, two coffee rings; base-2 a bald path down to the backing, three
-  gaps, three rings and one replaced carpet tile in the helpdesk's grey-blue. `room/queue/front-wall.png`
+  violet halo, never behind the back door. Per base other fragments and places and more wear: base two faint
+  paths and a few scuffs; base-1 two worn paths, more scuffs, two dried cup rings, one chipped tile corner; base-2
+  three paths, the most scuffs, two rings, two chipped corners and one replaced tile in a newer, yellower cream. `room/queue/front-wall.png`
   (480 x 6, the file name the game loads for a look). `props/queue-sign.png` (72 x 22: a dark LCD in a thin beige
   frame on two short chains, a small power LED; the clear area for the game's text is x 4-67, y 7-18, 64 x 12, one
   flat colour), `props/queue-magazines.png` (20 x 10, four faded magazines, no letters), `props/queue-plant.png`
@@ -946,7 +949,13 @@ Same provenance (claude-opus-5-5, no image model, no reference images); same run
   `room/queue-dispenser.png` (18 x 34: a take-a-number dispenser on a chrome pole, a red housing, a paper ticket
   hanging from its slot, no digits). `props/now-serving.png` (104 x 31: queue-sign's beige frame and two chains,
   two blank dark LCD panels stacked; their clear areas, one flat colour each for the game's text, are x 4-99,
-  y 6-15 and x 4-99, y 19-28, both 96 x 10).
+  y 6-15 and x 4-99, y 19-28, both 96 x 10). `room/queue-counter.png` (72 x 34, added 27 Dec 2026 with the vinyl
+  floor: the service window at the head of the queue, 3/4 from the front: a beige desk front in three panels over
+  a dark plinth, its top with a stack of forms and a small brass bell, a two-pane glass window in an aluminium
+  frame on the top's back edge with a narrow dark slot at its foot, an unlit round "next" lamp on the frame, no
+  text; foot bottom centre (36, 34)). The belt was checked on the light floor and kept unchanged (the dark blue
+  belt reads more strongly on it). `floor-check-mock*.png`: a switchback of three belt rows leading up to the
+  counter, chairs, enemies, pink dots and real enemy shots on base and base-2.
 - **The Centre's hall** (`art/queue-room/hall.py`; drawn by Claude claude-opus-5-5, 27 Dec 2026, as code: no image
   model, no reference images, fixed seeds, a second run gives the same bytes; run
   `cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/queue-room/hall.py [check dir]`, which

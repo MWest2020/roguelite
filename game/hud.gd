@@ -342,7 +342,7 @@ const QUEUE_TICKET := 99
 ## The board's two blank panels (props/now-serving.png).
 const SERVING_TOP := Rect2(4, 6, 96, 10)
 const SERVING_BOTTOM := Rect2(4, 19, 96, 10)
-const QUEUE_SIGN_AT := Vector2(40, 22)
+const QUEUE_SIGN_AT := Vector2(52, 24)
 
 
 ## Lore phase 4: an ending is still rolling.
@@ -1147,8 +1147,10 @@ func _ending_plates() -> void:
 	if _ending_time > 0.0 and not _ending.is_empty():
 		var k := clampi(int((ENDING_LINE * (_ending.size() + 1) - _ending_time) / ENDING_LINE), 0, _ending_lines.size() - 1)
 		var wrapped: PackedStringArray = _ending_lines[k]
+		# Round 5: in the quarter 3 cinematic the lines sit in the lower third, clear of Rack 0.
+		var top := 228.0 if cinematic else 80.0
 		for j in wrapped.size():
-			_plated(_font, FONT_SIZE, wrapped[j], 80.0 + j * 18.0)
+			_plated(_font, FONT_SIZE, wrapped[j], top + j * 18.0)
 
 
 ## v0.14 the Super Senior meter: a thin bar in the band's top right corner (left of the card),

@@ -254,3 +254,26 @@ func test_aimed_volleys_and_its_own_hall() -> void:
 	check(float(snore.get("spread", 0.0)) < 90.0 and int(snore.get("volleys", 1)) >= 2, "aimed volleys")
 	var ar: Dictionary = s.enemy_defs[t]["arena"]
 	check(ResourceLoader.exists("res://themes/b_helpdesk/" + str(ar.get("base", ""))), "the hall's own base")
+
+
+## Round 5 review: the band's wall_space nudges walking colleagues off the walls of a plain room,
+## and leaves a shaped room's corridors alone.
+func test_wall_space_only_in_plain_rooms() -> void:
+	var s := Util.sim("QUEUE005")
+	s.start_floor(15)
+	var t := type_of(s, "de_developer")
+	var plain := -1
+	for r in s.floor.rooms:
+		if r.kind == "normal" and r.layout.shape.is_empty():
+			plain = r.id
+			break
+	s.enter_room(plain, -1)
+	s.enemies.clear()
+	var e := s._add_enemy(t, Vector2(RoomLayout.INNER.position.x + 18, 300), 1.0, false)
+	var x0: float = s.enemies.pos[e].x
+	s._separate_enemies()
+	check(s.enemies.pos[e].x > x0, "pushed off the left wall (%.1f -> %.1f)" % [x0, s.enemies.pos[e].x])
+	s.room.shape = "hall"
+	var x1: float = s.enemies.pos[e].x
+	s._separate_enemies()
+	eq(s.enemies.pos[e].x, x1, "a shaped room is left alone")
