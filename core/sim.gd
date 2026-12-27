@@ -901,10 +901,10 @@ func start_room(index: int, entry_door: int = -1) -> void:
 	_spread_tick.clear()
 	_spread_from_tick.clear()
 	_ai_reset()
-	player_pos = Vector2(RoomLayout.PLAYER_START)
+	player_pos = Vector2(room.player_start)
 	if entry_door >= 0:
 		var d := Vector2(room.doors[(entry_door + 2) % 4].get_center())
-		player_pos = d + (Vector2(RoomLayout.PLAYER_START) - d).normalized() * 42.0
+		player_pos = d + (Vector2(room.player_start) - d).normalized() * 42.0
 	wave = 0
 	wave_timer = 0.0
 	doors_open = false
@@ -1149,10 +1149,10 @@ func enter_room(id: int, entry_door: int) -> void:
 	_spread_tick.clear()
 	_spread_from_tick.clear()
 	_ai_reset()
-	player_pos = Vector2(RoomLayout.PLAYER_START)
+	player_pos = Vector2(room.player_start)
 	if entry_door >= 0:
 		var d := Vector2(room.doors[(entry_door + 2) % 4].get_center())
-		player_pos = d + (Vector2(RoomLayout.PLAYER_START) - d).normalized() * 42.0
+		player_pos = d + (Vector2(room.player_start) - d).normalized() * 42.0
 	wave = 0
 	wave_timer = 0.0
 	exit_door = -1
@@ -1344,15 +1344,20 @@ func tile_rects() -> Array[Rect2]:
 	var n := int(tc.get("count", 5))
 	var rr := float(tc.get("radius", 130.0))
 	var sz := Vector2(float(tc.get("w", 24.0)), float(tc.get("h", 18.0))) * 2.0
-	# Azathoth round 3: once the rack has burst they are his dancers, with their own size.
+	var squash := float(tc.get("squash", 0.62))
+	# Azathoth round 3: once the rack has burst they are his dancers, with their own size (lore
+	# round 3: and their own ring round his body, `dancer_radius`, `dancer_squash`).
 	if tc.has("dancer_w"):
 		for e in enemies.count:
 			if enemies.alive[e] != 0 and enemies.rank[e] == 2 and enemies.pat_phase[e] >= 1:
 				sz = Vector2(float(tc["dancer_w"]), float(tc.get("dancer_h", tc["dancer_w"]))) * 2.0
+				rr = float(tc.get("dancer_radius", rr))
+				squash = float(tc.get("dancer_squash", squash))
+				c.y += float(tc.get("dancer_dy", 0.0))
 				break
 	for k in n:
 		var a := tile_angle + TAU * k / float(n)
-		var at := c + Vector2(cos(a), sin(a) * 0.62) * rr
+		var at := c + Vector2(cos(a), sin(a) * squash) * rr
 		out.append(Rect2(at - sz / 2.0, sz))
 	return out
 
@@ -1731,7 +1736,7 @@ func _update_familiars() -> void:
 			# Shooters line up behind the player in a small arc.
 			var b := PI * 0.5 + (k - (n - 1) * 0.5) * 0.5
 			f[1] = f[1] + (player_pos + Vector2(cos(b), sin(b) * 0.6) * 30.0 - f[1]) * 0.08
-		f[1] = (f[1] as Vector2).clamp(Vector2(RoomLayout.INNER.position) + Vector2(4, 4), Vector2(RoomLayout.INNER.end) - Vector2(4, 4))
+		f[1] = (f[1] as Vector2).clamp(Vector2(room.inner.position) + Vector2(4, 4), Vector2(room.inner.end) - Vector2(4, 4))
 		var p: Vector2 = f[1]
 		if kind == "guard":
 			for i in eshots.count:
@@ -2428,7 +2433,7 @@ var force_types: Array[int] = []
 func _spawn_wave(w: int) -> void:
 	if w >= room.waves.size():
 		return
-	var centre := Vector2(RoomLayout.SCREEN.size) / 2.0 + Vector2(0, RoomLayout.HUD_BAND / 2.0)
+	var centre := Vector2(room.screen.size) / 2.0 + Vector2(0, RoomLayout.HUD_BAND / 2.0)
 	var elite := floor.room(room_id).elite_hp if floor_mode and floor != null else 1.0
 	var k_forced := 0
 	for entry in room.waves[w]:
@@ -3364,7 +3369,7 @@ func _update_beam() -> void:
 ## Where the beam ends: `length` along its direction, or the room's wall.
 func beam_end() -> Vector2:
 	var length := float(beam_cfg.get("length", 520.0))
-	var inner := Rect2(RoomLayout.INNER)
+	var inner := Rect2(room.inner)
 	var t := length
 	if beam_dir.x > 0.001:
 		t = minf(t, (inner.end.x - player_pos.x) / beam_dir.x)
@@ -3421,7 +3426,7 @@ func _update_blades() -> void:
 		var speed: float = bl[6] if bl.size() > 6 else speed0
 		bl[0] = bl[0] + bl[1] * speed * DT
 		bl[2] = float(bl[2]) - DT
-		if float(bl[2]) <= 0.0 or not Rect2(RoomLayout.INNER).has_point(bl[0]) or room.in_wall_block(bl[0]):
+		if float(bl[2]) <= 0.0 or not Rect2(room.inner).has_point(bl[0]) or room.in_wall_block(bl[0]):
 			blades.remove_at(k)
 			continue
 		var hit: Dictionary = bl[3]
@@ -3507,7 +3512,7 @@ func explode(center: Vector2, radius: float, dmg: float, dep: int, skip_id: int 
 			continue
 		# Against the hurtbox (v0.2): the nearest point of the capsule's spine to the centre.
 		var c: Vector2 = enemies.pos[e]
-		var q := Vector2(c.x, clampf(center.y, c.y - enemies.hurt_up[e], c.y + enemies.hurt_down[e]))
+		var q := Vector2(clampf(center.x, c.x - enemies.hurt_w[e], c.x + enemies.hurt_w[e]), clampf(center.y, c.y - enemies.hurt_up[e], c.y + enemies.hurt_down[e]))
 		var r := radius + enemies.hurt_r[e]
 		if q.distance_squared_to(center) <= r * r:
 			damage_enemy(e, dmg, dep)
@@ -4371,6 +4376,9 @@ func _pattern_phase(e: int, def: Dictionary) -> void:
 		return
 	enemies.pat_phase[e] = want
 	var ph: Dictionary = phases[want]
+	# Lore round 3: a phase may change what can be hit (Azathoth: the rack, then his whole body).
+	if ph.get("hurtbox", null) is Dictionary:
+		enemies.set_hurtbox(e, ph["hurtbox"])
 	enemies.combo[e] = 0
 	enemies.mv_feint[e] = 0
 	enemies.held[e] = 0.0
@@ -4418,11 +4426,11 @@ func audience_spots(t: int, n: int) -> Array[Vector2]:
 	var ar = enemy_defs[t].get("arena", null) if t >= 0 and t < enemy_defs.size() else null
 	if ar is Dictionary:
 		lip = int(ar.get("lip", lip))
-	var y := float(RoomLayout.INNER.end.y) - lip * 0.5
-	var w := float(RoomLayout.INNER.size.x - 80)
+	var y := float(room.inner.end.y) - lip * 0.5
+	var w := float(room.inner.size.x - 80)
 	var out: Array[Vector2] = []
 	for k in n:
-		out.append(Vector2(RoomLayout.INNER.position.x + 40.0 + w * (k + 0.5) / float(maxi(n, 1)), y))
+		out.append(Vector2(room.inner.position.x + 40.0 + w * (k + 0.5) / float(maxi(n, 1)), y))
 	return out
 
 
@@ -4790,7 +4798,7 @@ func _flank_dir(e: int, p: Vector2, to_player: Vector2, dist: float) -> Vector2:
 	if side.length_squared() < 0.0004:
 		side = front.orthogonal() * (1.0 if enemies.id[e] % 2 == 0 else -1.0)
 	var target := player_pos + side.normalized() * FLANK_DIST
-	var inner := Rect2(RoomLayout.INNER).grow(-r - 8.0)
+	var inner := Rect2(room.inner).grow(-r - 8.0)
 	target = target.clamp(inner.position, inner.end)
 	# A spot pushed onto a wall where the flanker already stands: straight in (agy's review).
 	if target.distance_squared_to(p) < 144.0:
@@ -5161,7 +5169,7 @@ func lead_point(from: Vector2, speed: float, lead: float, extra := 0.0) -> Vecto
 			if best < INF:
 				t = best
 	t = minf(t + extra, LEAD_MAX_T)
-	var inner := Rect2(RoomLayout.INNER).grow(-PLAYER_BODY)
+	var inner := Rect2(room.inner).grow(-PLAYER_BODY)
 	return (player_pos + v * t * lead).clamp(inner.position, inner.end)
 
 
@@ -5203,7 +5211,7 @@ func _ai_try_dodge(e: int, ai: Dictionary) -> bool:
 	var p: Vector2 = enemies.pos[e]
 	# The hurtbox capsule's middle and a radius that covers most of it.
 	var c := p + Vector2(0.0, (enemies.hurt_down[e] - enemies.hurt_up[e]) * 0.5)
-	var reach: float = enemies.hurt_r[e] + (enemies.hurt_up[e] + enemies.hurt_down[e]) * 0.25 + DODGE_PAD
+	var reach: float = enemies.hurt_r[e] + enemies.hurt_w[e] + (enemies.hurt_up[e] + enemies.hurt_down[e]) * 0.25 + DODGE_PAD
 	var stride := maxi(1, ceili(proj.count / float(DODGE_SCAN)))
 	var i := (tick / DODGE_EVERY) % stride
 	while i < proj.count:
@@ -5377,7 +5385,7 @@ func _next_shot_in(e: int, def: Dictionary) -> float:
 func cover_spot(e: int, keep: float) -> Vector2:
 	var p: Vector2 = enemies.pos[e]
 	var r: float = enemies.radius[e]
-	var inner := Rect2(RoomLayout.INNER).grow(-r - 4.0)
+	var inner := Rect2(room.inner).grow(-r - 4.0)
 	var best := Vector2.INF
 	var best_score := INF
 	for k in room.obstacles.size():
@@ -6152,6 +6160,20 @@ func _touches(e: int, a: Vector2, b: Vector2, r: float) -> bool:
 	var rr: float = r + enemies.hurt_r[e]
 	var up: float = enemies.hurt_up[e]
 	var down: float = enemies.hurt_down[e]
+	# Lore round 3: a wide hurtbox, the box (c.x +- wd, c.y - up .. c.y) grown by its radius.
+	var wd: float = enemies.hurt_w[e]
+	if wd > 0.0:
+		if maxf(a.x, b.x) < c.x - wd - rr or minf(a.x, b.x) > c.x + wd + rr or maxf(a.y, b.y) < c.y - up - rr or minf(a.y, b.y) > c.y + rr:
+			return false
+		var box := Rect2(c.x - wd, c.y - up, wd * 2.0, up)
+		if box.has_point(a) or box.has_point(b):
+			return true
+		for edge in [[box.position, Vector2(box.end.x, box.position.y)], [Vector2(box.position.x, box.end.y), box.end],
+				[box.position, Vector2(box.position.x, box.end.y)], [Vector2(box.end.x, box.position.y), box.end]]:
+			var hp := Geometry2D.get_closest_points_between_segments(a, b, edge[0], edge[1])
+			if hp[0].distance_squared_to(hp[1]) <= rr * rr:
+				return true
+		return false
 	# Cheap box reject before the segment test.
 	if maxf(a.x, b.x) < c.x - rr or minf(a.x, b.x) > c.x + rr or maxf(a.y, b.y) < c.y - up - rr or minf(a.y, b.y) > c.y + down + rr:
 		return false
@@ -6175,7 +6197,7 @@ func _flush_blasts() -> void:
 				if enemies.alive[e] == 0:
 					continue
 				var c: Vector2 = enemies.pos[e]
-				var q := Vector2(c.x, clampf(center.y, c.y - enemies.hurt_up[e], c.y + enemies.hurt_down[e]))
+				var q := Vector2(clampf(center.x, c.x - enemies.hurt_w[e], c.x + enemies.hurt_w[e]), clampf(center.y, c.y - enemies.hurt_up[e], c.y + enemies.hurt_down[e]))
 				var r: float = b[1] + enemies.hurt_r[e]
 				if q.distance_squared_to(center) <= r * r:
 					damage_enemy(e, b[2], b[3])
@@ -6331,7 +6353,7 @@ func check_invariants() -> String:
 		return "player velocity is not finite"
 	if proj.count > ProjectileManager.MAX_ACTIVE:
 		return "%d projectiles, above the cap" % proj.count
-	var bounds := Rect2(RoomLayout.SCREEN).grow(64.0)
+	var bounds := Rect2(room.screen).grow(64.0)
 	for i in proj.count:
 		var p: Vector2 = proj.pos[i]
 		if not (is_finite(p.x) and is_finite(p.y)):
@@ -6534,7 +6556,7 @@ func _update_tethers() -> void:
 ## three spots across the top third (the stage of the boss room), the farthest from where it sank
 ## (then from the player); no RNG.
 func _burrow_target(e: int, at: Dictionary) -> Vector2:
-	var inner := Rect2(RoomLayout.INNER).grow(-enemies.radius[e] - 24.0)
+	var inner := Rect2(room.inner).grow(-enemies.radius[e] - 24.0)
 	if str(at.get("to", "away")) == "player":
 		return player_pos.clamp(inner.position, inner.end)
 	# Three spots across the stage; the one farthest from where it sank (then from the player).
@@ -6585,19 +6607,27 @@ func _apply_arena() -> void:
 		if r.kind != "boss" or r.layout == null:
 			continue
 		var l: RoomLayout = r.layout
+		# Lore round 3 (Mark: "Misschien de kamer groter"): a hall larger than the screen; the game's
+		# camera follows the player through it.
+		var asz = arena.get("size", null)
+		if asz is Array and asz.size() == 2:
+			l.resize(Vector2i(int(asz[0]), int(asz[1])))
 		if arena.get("clear", false):
 			for k in l.obstacles.size():
 				if k != l.terminal and l.obstacles[k] != RoomLayout.GONE and not l._is_wall(k):
 					l.remove_obstacle(k)
 		for pr in arena.get("pillars", []):
 			l.add_fixture(Rect2i(int(pr[0]), int(pr[1]), int(pr[2]), int(pr[3])), true)
+		# Lore round 3: `body`, the boss's own bulk: blocks walking, never shots (they hit it).
+		for pr in arena.get("body", []):
+			l.add_fixture(Rect2i(int(pr[0]), int(pr[1]), int(pr[2]), int(pr[3])), false)
 		var lip := int(arena.get("lip", 0))
 		if lip > 0:
-			var inner := RoomLayout.INNER
+			var inner := l.inner
 			var y := inner.end.y - lip
 			if l.door_mask & 4:
 				var gap := RoomLayout.DOOR_WIDTH / 2 + 40
-				var cx := RoomLayout.SCREEN.size.x / 2
+				var cx := l.screen.size.x / 2
 				l.add_fixture(Rect2i(inner.position.x, y, cx - gap - inner.position.x, lip), false)
 				l.add_fixture(Rect2i(cx + gap, y, inner.end.x - cx - gap, lip), false)
 			else:

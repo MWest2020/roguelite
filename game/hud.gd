@@ -225,7 +225,7 @@ func _drop_words() -> void:
 
 
 func money_pop(amount: int, at: Vector2) -> void:
-	_pops.append([("+" if amount > 0 else "-") + tr("UI_BUDGET_AMOUNT") % str(absi(amount)), GameView.to_screen(at) + Vector2(0, -26), POP_TIME, amount > 0])
+	_pops.append([("+" if amount > 0 else "-") + tr("UI_BUDGET_AMOUNT") % str(absi(amount)), GameView.to_view(at) + Vector2(0, -26), POP_TIME, amount > 0])
 
 
 func toast(text: String, force := false, after_fight := false) -> void:
@@ -679,7 +679,8 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		return
 	if not waiting and not options_open and menu_page < 0 and not paused:
 		_toast_time -= dt
-		if _toast_pending.is_empty() and not _toast_later.is_empty() and _toast_time <= 0.0 and not _boss_up():
+		# (lore round 3: and never in the dark, the "On?" or the ending: they wait for the light)
+		if _toast_pending.is_empty() and not _toast_later.is_empty() and _toast_time <= 0.0 and not _boss_up() and power_state == 0 and not cinematic:
 			_toast_pending = _toast_later
 			_toast_later = ""
 		if not _toast_pending.is_empty() and _banner_time <= 0.0 and _intro_time <= 0.0:
@@ -1053,7 +1054,7 @@ func _draw() -> void:
 		_flush_bubbles()
 		_shift_card()
 		return
-	if _toast_time > 0.0 and not _toast_text.is_empty():
+	if _toast_time > 0.0 and not _toast_text.is_empty() and power_state == 0:
 		# v0.14 (Mark: "blocks view, sticks too long"): a toast (an item, the intercom, a
 		# certificate) is the same small ticker under the HUD band, never in the middle of the room.
 		var tl := _wrap_words(_small, SMALL_SIZE, _toast_text, TICKER_WRAP)
@@ -1086,13 +1087,13 @@ func _floor_ui() -> void:
 			var key := "STATUS_ONBOARDING" if sim.active_item == null or "card" in sim.active_item.tags else "STATUS_STRIKE"
 			if sim.active_item != null and sim.active_item.active.has("bubble"):
 				key = str(sim.active_item.active["bubble"])
-			_queue_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -44), tr(key), true)
+			_queue_bubble(GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -44), tr(key), true)
 	for t in _taunts:
 		for e in sim.enemies.count:
 			if sim.enemies.alive[e] != 0 and sim.enemies.type[e] == t[0]:
 				# Round 4: a boss's taunt waits while it acts out a move, like the barks.
 				if not _acting(e):
-					_queue_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -62), t[1])
+					_queue_bubble(GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -62), t[1])
 				break
 	for b in _barks:
 		var e := sim.enemies.slot_of(b[0])
@@ -1103,7 +1104,7 @@ func _floor_ui() -> void:
 		if e >= 0:
 			# v0.10: a chant is already the deep's own words: never drifted or swapped for a cry.
 			var said := tr(b[1]) if str(b[1]).begins_with("ELDRITCH_CHANT_") else speak(tr(b[1]), int(b[0]))
-			_queue_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -50), said)
+			_queue_bubble(GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -50), said)
 	for b in _free_bubbles:
 		_queue_bubble(b[0], b[1])
 	if objects != null:
@@ -1126,7 +1127,7 @@ func _floor_ui() -> void:
 		elif cooler_near and _say_time <= 0.0:
 			prompt = tr("UI_USE_COOLER")
 		if not prompt.is_empty():
-			_queue_bubble(GameView.to_screen(sim.player_pos) + Vector2(0, -34), prompt, true)
+			_queue_bubble(GameView.to_view(sim.player_pos) + Vector2(0, -34), prompt, true)
 		var ped = objects.pedestal_near()
 		if ped != null and ped.item != null:
 			_panel(tr(ped.item.name), tr(ped.item.flavor), 214.0)
@@ -1136,7 +1137,7 @@ func _floor_ui() -> void:
 		for p in sim.pickups:
 			if p.kind == "shop":
 				var tag := tr("UI_BUDGET_AMOUNT") % str(p.text)
-				var at := GameView.to_screen(p.pos) + Vector2(0, 16)
+				var at := GameView.to_view(p.pos) + Vector2(0, 16)
 				var tw := _small.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x if _small != null else 0.0
 				draw_rect(Rect2(floorf(at.x - tw / 2.0 - 2), at.y - 7, ceilf(tw) + 4, 9), _c("ink"))
 				_say(_small, SMALL_SIZE, tag, Vector2(floorf(at.x - tw / 2.0), at.y), _c("uptime-on") if sim.budget >= p.text else _c("wall"))
@@ -1151,7 +1152,7 @@ func _floor_ui() -> void:
 		var fin: Dictionary = pack.enemy_defs()[sim.floor.boss_type].get("finale", {}) if sim.floor != null and sim.floor.boss_type >= 0 else {}
 		if sim.player_pos.distance_to(sim.finale_pos) <= float(fin.get("reach", 48.0)):
 			# Improvement round: on touch it is three taps (each tap holds a second).
-			_queue_bubble(GameView.to_screen(sim.finale_pos) + Vector2(0, -32), tr("FINALE_TAP" if touch_on else "FINALE_HOLD"), true)
+			_queue_bubble(GameView.to_view(sim.finale_pos) + Vector2(0, -32), tr("FINALE_TAP" if touch_on else "FINALE_HOLD"), true)
 	_minimap()
 	_boss_bar()
 	if _lore_time > 0.0:
@@ -1326,7 +1327,7 @@ func _bubble(tip: Vector2, text: String, prompt := false) -> void:
 	# touches the player it is drawn see-through. Prompts (the player's own) stay put.
 	var see_through := false
 	if not prompt and sim != null:
-		var feet := GameView.to_screen(sim.player_pos)
+		var feet := GameView.to_view(sim.player_pos)
 		var pr := Rect2(feet.x - 9.0, feet.y - 32.0, 18.0, 36.0)
 		if box.intersects(pr):
 			var side := box
@@ -1392,7 +1393,7 @@ func _corner_panel(title: String, body: String) -> void:
 	var box := Rect2(6, GameView.SIZE.y - h - 6.0, ceilf(minf(w, CORNER_W - 12.0)) + 12.0, h)
 	# Phase 4 prep: the plate moves to the other bottom corner while the player stands under it.
 	if sim != null:
-		var feet := GameView.to_screen(sim.player_pos)
+		var feet := GameView.to_view(sim.player_pos)
 		if box.grow(10.0).has_point(feet) or box.grow(10.0).has_point(feet + Vector2(0, -24)):
 			box.position.x = GameView.SIZE.x - box.size.x - 6.0
 	draw_rect(box.grow(1.0), _c("ink"))
