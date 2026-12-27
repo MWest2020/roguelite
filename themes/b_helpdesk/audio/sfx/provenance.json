@@ -122,15 +122,6 @@
    "sample_rate": 22050,
    "sha256": "2b41577d91321034d8eff855b5688c4241ac48b69061fd9ecd79b00b1104e49a"
   },
-  "boss_azathoth-tell-ring.ogg": {
-   "kind": "move",
-   "enemy": "boss_azathoth",
-   "boss": true,
-   "style": "tape reels whirl, a rumble, a cassette click; ring shape on top",
-   "seed": 493217712,
-   "sample_rate": 22050,
-   "sha256": "32fb54f44ff35153f78d9a725869eecfc1c8388e0f27d782461d33577064c690"
-  },
   "boss_azathoth-tell-shot.ogg": {
    "kind": "move",
    "enemy": "boss_azathoth",
