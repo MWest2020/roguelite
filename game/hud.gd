@@ -1229,13 +1229,37 @@ func _bubble(tip: Vector2, text: String, prompt := false) -> void:
 				top = BAND + 22.0
 				break
 	box.position.y = clampf(box.position.y, top, GameView.SIZE.y - box.size.y - 2.0)
+	# Phase 4 prep (agy: "white boxes cover the player and the shots"): a bubble never sits on
+	# the player: it steps aside, away from the player, or else below its speaker; if it still
+	# touches the player it is drawn see-through. Prompts (the player's own) stay put.
+	var see_through := false
+	if not prompt and sim != null:
+		var feet := GameView.to_screen(sim.player_pos)
+		var pr := Rect2(feet.x - 9.0, feet.y - 32.0, 18.0, 36.0)
+		if box.intersects(pr):
+			var side := box
+			side.position.x = pr.end.x + 4.0 if tip.x >= feet.x else pr.position.x - box.size.x - 4.0
+			side.position.x = clampf(side.position.x, 2.0, GameView.SIZE.x - box.size.x - 2.0)
+			var below := box
+			below.position.y = clampf(tip.y + 30.0, top, GameView.SIZE.y - box.size.y - 2.0)
+			if not side.intersects(pr):
+				box = side
+			elif not below.intersects(pr):
+				box = below
+			else:
+				see_through = true
 	var bg := _c("ink") if prompt else _c("paper")
 	var fg := _c("paper") if prompt else _c("ink")
-	draw_rect(box.grow(1.0), _c("ink"))
+	if see_through:
+		bg.a = 0.45
+		fg.a = 0.7
+	draw_rect(box.grow(1.0), Color(_c("ink"), 0.5) if see_through else _c("ink"))
 	draw_rect(box, bg)
-	var tx := clampf(tip.x, box.position.x + 3.0, box.end.x - 4.0)
-	draw_rect(Rect2(tx - 1.0, box.end.y, 3.0, 1.0), bg)
-	draw_rect(Rect2(tx, box.end.y + 1.0, 1.0, 1.0), bg)
+	# The tail only when the bubble still sits over its speaker (a moved bubble has none).
+	if tip.y >= box.end.y and tip.x >= box.position.x and tip.x <= box.end.x:
+		var tx := clampf(tip.x, box.position.x + 3.0, box.end.x - 4.0)
+		draw_rect(Rect2(tx - 1.0, box.end.y, 3.0, 1.0), bg)
+		draw_rect(Rect2(tx, box.end.y + 1.0, 1.0, 1.0), bg)
 	for k in lines.size():
 		draw_string(_small, Vector2(box.position.x + 3.0, box.position.y + 8.0 + k * 8.0), lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE, fg)
 
@@ -1274,6 +1298,11 @@ func _corner_panel(title: String, body: String) -> void:
 		w = maxf(w, _small.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x)
 	var h := 14.0 + lines.size() * 9.0
 	var box := Rect2(6, GameView.SIZE.y - h - 6.0, ceilf(minf(w, CORNER_W - 12.0)) + 12.0, h)
+	# Phase 4 prep: the plate moves to the other bottom corner while the player stands under it.
+	if sim != null:
+		var feet := GameView.to_screen(sim.player_pos)
+		if box.grow(10.0).has_point(feet) or box.grow(10.0).has_point(feet + Vector2(0, -24)):
+			box.position.x = GameView.SIZE.x - box.size.x - 6.0
 	draw_rect(box.grow(1.0), _c("ink"))
 	draw_rect(box, Color(_c("night"), 0.92))
 	draw_rect(box, _c("slate"), false, 1.0)
