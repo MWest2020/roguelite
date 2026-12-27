@@ -122,7 +122,7 @@ func _load_enemies() -> void:
 			var a = table.get(attack_id, null) if attack_id is String and not attack_id.begins_with("_") else null
 			# v0.10: the bosses' moves (dash, slam, bounce: CoreSim.MOVE_KINDS) are attacks too.
 			# v0.11: and the colleagues' rally.
-			if not (a is Dictionary) or not a.get("kind", "shot") in ["shot", "summon", "dash", "slam", "bounce", "rally"]:
+			if not (a is Dictionary) or not a.get("kind", "shot") in ["shot", "summon", "dash", "slam", "bounce", "rally", "burrow"]:
 				errors.append("%s: enemy %s has an unknown attack %s" % [path, def.get("id", "?"), str(attack_id)])
 				continue
 			if a.get("kind") == "summon":
@@ -167,6 +167,12 @@ func _load_enemies() -> void:
 					else:
 						errors.append("%s: enemy %s: pattern combo %s is not one of its attacks" % [path, def.get("id", "?"), str(m)])
 				q["combo"] = combos
+				# Lore phase 3: the move a phase opens with (Nyarlathotep's crawl at each mask swap).
+				if ph.has("first"):
+					if index_of.has(ph["first"]):
+						q["first"] = index_of[ph["first"]]
+					else:
+						errors.append("%s: enemy %s: pattern first %s is not one of its attacks" % [path, def.get("id", "?"), str(ph["first"])])
 				phases.append(q)
 			out["phases"] = phases
 			def["pattern"] = out

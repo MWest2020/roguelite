@@ -1257,6 +1257,37 @@
         {"nl": "Ik heb geen gevoelens. Wel een abonnement.", "en": "I have no feelings. I do have a subscription."},
         {"nl": "Laadt... laadt... laadt... sorry, ik ben er weer!", "en": "Loading... loading... loading... sorry, I'm back!"}
       ]
+    },
+
+    "Nyarlathotep (boss_nyarlathotep)": {
+      "ENEMY_BOSS_NYARLATHOTEP": {"nl": "Nyarlathotep", "en": "Nyarlathotep"},
+      "WORD_BOSS_NYARLATHOTEP": [
+        {"nl": "Transformatie.", "en": "Transformation."},
+        {"nl": "Draagvlak.", "en": "Buy-in."}
+      ],
+      "BESTIARY_BOSS_NYARLATHOTEP": {"nl": "Stapte donderdag om 16:58 uit de kelder en had om vijf uur een contract: Interim Chief Transformation Officer. Geeft demonstraties met instrumenten die niemand kan benoemen; mensen volgen hem vergaderzalen in die er gisteren nog niet waren. Niemand weet hoe hij eruitziet. Hij heeft duizend gezichten, en voor elk gezicht een profiel.", "en": "Walked out of the basement on Thursday at 16:58 and had a contract by five: Interim Chief Transformation Officer. Gives demonstrations with instruments no one can name; people follow him into meeting rooms that weren't there yesterday. Nobody knows what he looks like. He has a thousand faces, and a profile for each."},
+      "BOSS_INTRO_BOSS_NYARLATHOTEP": {"nl": "NYARLATHOTEP — 'Verandering Is De Enige Constante'", "en": "NYARLATHOTEP — 'Change Is The Only Constant'"},
+      "BARK_BOSS_NYARLATHOTEP": [
+        {"nl": "We pivoteren van muren naar een open leegte-concept.", "en": "We're pivoting from walls to an open-plan void."},
+        {"nl": "Vragen graag bewaren voor de Q&A in het donker.", "en": "Please hold questions for the Q&A in the dark."},
+        {"nl": "Ik ken jullie CEO goed. In 2019 was ik hem.", "en": "I know your CEO well. In 2019, I was him."},
+        {"nl": "Verandering is lastig. Daarom nam ik een portaal mee.", "en": "Change is difficult. That's why I brought a portal."},
+        {"nl": "Ik draag dit masker voor jou. Ik heb er duizend.", "en": "I'm wearing this mask for you. I have a thousand."},
+        {"nl": "Iedereen mee in de transformatie. Echt iedereen.", "en": "Everyone joins the transformation. No exceptions."},
+        {"nl": "Stilstand is achteruitgang. Jij staat stil.", "en": "Standing still is going backwards. You aren't moving."},
+        {"nl": "Dit is geen reorganisatie. Dit is een kosmische reset.", "en": "This is not a restructure. This is a cosmic reset."},
+        {"nl": "Mijn uurtarief is uw ziel. Exclusief btw.", "en": "My hourly rate is your soul. Excluding VAT."},
+        {"nl": "Ik zie veel weerstand. Prachtig. Weerstand is brandstof.", "en": "I see a lot of resistance. Lovely. Resistance is fuel."},
+        {"nl": "Dag één van de rest van jullie tijdlijn.", "en": "Day one of the rest of your timeline."},
+        {"nl": "Applaus graag. Het publiek heeft geen keus.", "en": "Applause, please. The audience has no choice."}
+      ],
+      "NYARL_MASK": [
+        {"nl": "Lean", "en": "Lean"},
+        {"nl": "Zelfsturende Teams", "en": "Self-Managing Teams"},
+        {"nl": "Radicale Openheid", "en": "Radical Candour"},
+        {"nl": "Digitale Transformatie", "en": "Digital Transformation"},
+        {"nl": "Geen masker", "en": "No mask"}
+      ]
     }
   },
 
@@ -2279,9 +2310,9 @@
         {"nl": "Peer review is een feestje. Mijn peer is het portaal.", "en": "Peer review is a delight. My peer is the portal."}
       ],
       "BOSS_HINT_RND": [
-        {"nl": "Verderop zoemt een drone. Iemand in colbert en hoodie roept 'stap tien!' tegen een portaal.", "en": "Further ahead, a drone hums. Someone in a blazer and hoodie shouts 'step ten!' at a portal."},
-        {"nl": "Op een whiteboard: 'onbeperkte rekenkracht' met een hartje eromheen, in het handschrift van de CTO.", "en": "On a whiteboard: 'unlimited compute' with a little heart around it, in the CTO's handwriting."},
-        {"nl": "Een keynote-klikker ligt naast het portaal. Iemand heeft vanochtend iets aangekondigd.", "en": "A keynote clicker lies next to the portal. Someone announced something this morning."}
+        {"nl": "Achter de laatste labdeur klinkt applaus voor iemand die niemand heeft uitgenodigd.", "en": "Behind the last lab door, there is applause for someone nobody invited."},
+        {"nl": "Een rij bureaustoelen, allemaal naar dezelfde deur gedraaid. Op de deur: 'Town Hall, nu.'", "en": "A row of office chairs, all turned towards the same door. On the door: 'Town Hall, now.'"},
+        {"nl": "Op een flip-over in een vreemd handschrift: 'Fase 1: Lean. Fase 5: geen gezicht meer.'", "en": "On a flipchart in strange handwriting: 'Phase 1: Lean. Phase 5: no face left.'"}
       ],
       "EVENT_RND_DEMO_NAME": {"nl": "Livedemo", "en": "Live Demo"},
       "EVENT_RND_DEMO_SUB": {"nl": "Alles moet nu werken. Niets werkt nu.", "en": "Everything has to work now. Nothing works now."}
@@ -3814,7 +3845,10 @@
 
     "ITEM_B_VIERDAAGSE_WERKWEEK_NAME": {"nl": "Vierdaagse Werkweek", "en": "Four-Day Week"},
 
-    "ITEM_B_VIERDAAGSE_WERKWEEK_FLAVOR": {"nl": "Zes collega's vrij binnen drie seconden: Weekend. Weekend duurt de helft langer, Maandag de helft korter.", "en": "Free six colleagues within three seconds: Weekend. Weekend lasts half as long again, Monday half as long."}
+    "ITEM_B_VIERDAAGSE_WERKWEEK_FLAVOR": {"nl": "Zes collega's vrij binnen drie seconden: Weekend. Weekend duurt de helft langer, Maandag de helft korter.", "en": "Free six colleagues within three seconds: Weekend. Weekend lasts half as long again, Monday half as long."},
+
+    "ITEM_B_DUIZENDSTE_MASKER_NAME": {"nl": "Het Duizendste Masker", "en": "The Thousandth Mask"},
+    "ITEM_B_DUIZENDSTE_MASKER_FLAVOR": {"nl": "Elke verdieping een ander gezicht. Niemand vraagt van wie.", "en": "A different face on every floor. Nobody asks whose."}
   },
 
   "Einde en banners": {

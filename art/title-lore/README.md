@@ -6,7 +6,7 @@ The rift itself is drawn in code (`game/title_menu.gd`, `_build_rift`), not from
 
 | File | What |
 |---|---|
-| `themes/b_helpdesk/title/rift-figure.png` | 36x66, transparent: the figure from the chest up, ink with a 1-pixel violet rim on the rift side (backlit), lapels and a tie knot, a tall pale mask with two long eye slits and no mouth on a stick |
+| `themes/b_helpdesk/title/rift-figure.png` | 36x66, transparent: the figure from the chest up, ink with a 1-pixel violet rim on the rift side (backlit), lapels and a tie knot, a tall pale mask with a tapering jaw, two narrow horizontal eye slits in shadowed sockets and no mouth on a stick |
 
 ## Provenance
 

@@ -46,9 +46,9 @@ const LEVEL_DB := {"tell": 0.0, "hit": -3.0, "death": -1.5, "block": -4.0, "hurt
 ## happens on screen (the voices are AudioStreamPlayer2D, no fall-off with distance).
 ## Round 6: the release by class (the windup's end): a chair kicked off for a dash, a binder
 ## dropped for a slam, a sheet flicked for a thrown thing.
-const RELEASE_OF := {"dash": "rel-dash", "bounce": "rel-dash", "slam": "rel-slam", "shot": "rel-throw", "ring": "rel-throw"}
+const RELEASE_OF := {"dash": "rel-dash", "bounce": "rel-dash", "slam": "rel-slam", "shot": "rel-throw", "ring": "rel-throw", "burrow": "rel-slam"}
 const CUE_OF := {"shot": "cue-shot", "ring": "cue-shot", "dash": "cue-body", "slam": "cue-body", "bounce": "cue-body",
-	"summon": "cue-soft", "rally": "cue-soft", "phase": "cue-soft"}
+	"summon": "cue-soft", "rally": "cue-soft", "phase": "cue-soft", "burrow": "cue-body"}
 ## How far a sound pans at the screen's edge (times the project's 2D panning strength, 0.5).
 const PAN := 1.6
 ## Round 9: a few keys under their kind's level (the harmless cue the quietest of the three).
@@ -72,7 +72,7 @@ var _hits_taken := -1
 ## not a wall of them; agy's review of #78).
 const MAX_PER_TICK := 4
 ## v0.12 the moves with a tell sound of their own (CoreSim.tell_kind).
-const TELL_KINDS: Array[String] = ["dash", "slam", "shot", "ring", "summon", "rally", "bounce", "phase"]
+const TELL_KINDS: Array[String] = ["dash", "slam", "shot", "ring", "summon", "rally", "bounce", "phase", "burrow"]
 var _this_tick := 0
 ## When each voice last started (msec), for the voice that gives way.
 var _started: Array[int] = []

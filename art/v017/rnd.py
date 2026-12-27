@@ -36,12 +36,15 @@ def register(build):
     """Take build.py's names into this module (the rig, the poses, the helpers), then add the types."""
     _define()
     build.THINGS.update(fglow=t_fglow, flask=t_flask, stamp=t_stamp, envelopes=t_envelopes, tape=t_tape, tick=t_tick,
-                        prompts=t_prompts, receipt_bot=t_receipt_bot)
+                        prompts=t_prompts, receipt_bot=t_receipt_bot, rings=t_rings, cross=t_cross,
+                        dispenser=t_dispenser)
     build.FX.update({"tick", "fglow"})
     build.AIM_EXTRA.update(memos4=lambda: aim_art(AIM_MEMOS4), flask=lambda: aim_art(AIM_FLASK), pages3=lambda: aim_art(AIM_PAGES),
                            slide=lambda: aim_art(AIM_SLIDE), envelopes3=lambda: aim_art(AIM_ENVELOPES),
                            prompts5=lambda: aim_art(AIM_PROMPTS))
     build.TYPES.extend(RND_TYPES)
+    import nyarl                                             # (floor 15's boss, Nyarlathotep: art/v017/nyarl.py)
+    nyarl.register(build)
 
 
 # ------------------------------------------------------------------ colour helpers
@@ -99,8 +102,9 @@ def remap(a, fn, mask=None):
 
 # ------------------------------------------------------------------ held things
 FLASK_GLASS = (214, 230, 242)
-FLASK_LIQ = (150, 98, 232)
-FLASK_LIQ_HI = (204, 170, 255)
+FLASK_LIQ = (118, 226, 44)                  # (art fix round 2) acid green, toxic: it stands out on the violet floor and her coat
+FLASK_LIQ_HI = (226, 255, 168)              # its light core
+FLASK_LIQ_SH = (64, 160, 40)
 CORK = (176, 120, 70)
 
 
@@ -110,8 +114,8 @@ def t_flask(x, y, tilt=0):
     def draw(a):
         for dy in range(-3, 4):
             hw = int(round(math.sqrt(max(0.0, 12.5 - dy * dy))))
-            rect(a, x - hw, y + 1 + dy, x + hw, y + 1 + dy, FLASK_GLASS if dy < 0 else FLASK_LIQ)
-        rect(a, x - 3, y + 1, x + 3, y + 1, FLASK_LIQ_HI)
+            rect(a, x - hw, y + 1 + dy, x + hw, y + 1 + dy, FLASK_GLASS if dy < 0 else FLASK_LIQ_SH if dy == 3 else FLASK_LIQ)
+        rect(a, x - 1, y + 1, x + 1, y + 2, FLASK_LIQ_HI)              # the light core of the brew
         px(a, x - 2, y - 1, (255, 255, 255)); px(a, x - 1, y - 2, (255, 255, 255))
         nx = x + tilt
         rect(a, nx - 1, y - 5, nx, y - 3, FLASK_GLASS)
@@ -162,12 +166,12 @@ def t_stamp(x, y, low=False, big=True):
 
 
 def t_fglow(x, y):
-    """The flask's glow: a few soft violet specks round it (an effect: no outline, never teal)."""
+    """The flask's glow: a few acid-green specks round it (an effect: no outline, never teal)."""
     def draw(a):
         for (dx, dy) in ((-5, -1), (4, -2), (-4, 3), (5, 2), (0, -9), (-2, 5), (3, 5)):
-            px(a, x + dx, y + dy, (196, 160, 255))
+            px(a, x + dx, y + dy, (200, 255, 130))
         for (dx, dy) in ((-4, 0), (4, 0), (0, 5)):
-            px(a, x + dx, y + dy, (150, 104, 236))
+            px(a, x + dx, y + dy, (110, 214, 50))
     return bare(draw)
 
 
@@ -209,6 +213,47 @@ def t_tape(x, y, pts=((-2, 2), (-4, 4), (-6, 5), (-7, 5))):
     return lay(draw)
 
 
+DISP_PAL = {"r": (222, 46, 56), "H": (255, 132, 124), "R": (178, 30, 46), "S": (122, 20, 38), "b": (64, 40, 54),
+            "T": (236, 228, 206), "t": (190, 176, 150), "k": (90, 70, 66), "g": (196, 204, 222), "G": (130, 138, 160)}
+DISPENSER = """
+...TTTTT......
+..TtttttT.....
+.rTtkkktTr....
+rHTtkkktTHrr..
+rHTtttttTrrrgg
+rRHTTTTTRRRRRg
+SSSSSSSSSSSSSS
+.bbbbbbbbbbbb.
+"""
+
+
+def t_dispenser(x, y, trail=((-2, 2), (-4, 4), (-6, 5), (-8, 5)), lying=False):
+    """(art fix round 2) The Synergy's unmistakable prop: a chunky red tape dispenser, the heavy kind with
+    a weighted base, seen from the side: the shell high at the back over the roll of tape (a light
+    roll with its dark core), sloping to a chrome cutter at the nose. Held in both hands, (x, y) the
+    grip at its middle; the red tape runs off the back of the roll and trails behind (`trail`, from
+    the shell's back edge; never closer than 2 px to the cell's side). `lying`: dropped on its side."""
+    rows = DISPENSER.strip("\n").split("\n")
+
+    def draw(a):
+        x0, y0 = x - 6, y - 4
+        for v, r in enumerate(rows):
+            for u, ch_ in enumerate(r):
+                if ch_ != ".":
+                    px(a, x0 + u, y0 + v + (1 if lying and u > 6 else 0), DISP_PAL[ch_])
+        prev = (x0, y0 + 3)
+        for i, (dx, dy) in enumerate(trail):
+            cur = (max(x0 + dx, 2), y0 + 3 + dy)
+            n = max(abs(cur[0] - prev[0]), abs(cur[1] - prev[1]), 1)
+            for k in range(n + 1):
+                X = prev[0] + (cur[0] - prev[0]) * k / n
+                Y = prev[1] + (cur[1] - prev[1]) * k / n
+                rect(a, X, Y, X + 1, Y, TAPE)
+                px(a, X, Y, TAPE_HI if (i + k) % 3 else TAPE_SH)
+            prev = cur
+    return lay(draw)
+
+
 def t_prompts(x, y, pts=((0, 0),)):
     """B.U.D.D.Y.'s prompt cards: square cards with a speech-bubble pictogram."""
     def draw(a):
@@ -233,7 +278,7 @@ def t_receipt_bot(x, y, f=0):
 
 
 # ------------------------------------------------------------------ aimed objects (16 x 16, pointing right, grip at 3, 8)
-AIM_PAL = {"k": (20, 18, 28), "g": FLASK_GLASS, "v": FLASK_LIQ, "V": FLASK_LIQ_HI, "c": CORK, "w": (255, 255, 255),
+AIM_PAL = {"k": (20, 18, 28), "g": FLASK_GLASS, "v": FLASK_LIQ, "V": FLASK_LIQ_HI, "n": FLASK_LIQ_SH, "c": CORK, "w": (255, 255, 255),
            "p": PAPER, "l": (164, 170, 190), "r": (214, 60, 70), "e": ENV, "E": ENV_SH, "f": ENV_FLAP,
            "b": (150, 196, 255), "s": (196, 200, 214), "m": (122, 92, 200), "M": (78, 160, 128)}
 AIM_FLASK = """
@@ -243,12 +288,12 @@ AIM_FLASK = """
 .......ggg......
 ......gwggg.....
 .....gwggggg....
-....gVVVVVVgcc..
-...vvvvvvvvvgcc.
-...vvvvvvvvvgcc.
-....vvvvvvvgcc..
-.....vvvvvv.....
-.......vvv......
+....gvvvvvvgcc..
+...vvvVVVvvvgcc.
+...vvVVwVvvvgcc.
+....vvVVVvvgcc..
+.....nvvvvn.....
+.......nnn......
 ................
 ................
 ................
@@ -390,7 +435,27 @@ def onderzoeker_detail(t, cx, y0, y1, hip, p, ch):
 
 
 SG, SG_SH, SG_HI = (78, 160, 128), (50, 114, 96), (160, 216, 186)          # the Greats' sea-green
-SV, SV_SH, SV_HI = (124, 94, 204), (86, 62, 152), (172, 148, 238)          # the Outer Ones' violet
+LAV_K = 0.45                    # (art fix round 2) the violet half lifted to a light lavender: it reads on the violet lab floor
+
+
+def lift(c, k=LAV_K):
+    return tuple(int(round(v + (255 - v) * k)) for v in c)
+
+
+def unlift(c, k=LAV_K):
+    return tuple(min(255, max(0, int(round((v - 255 * k) / (1 - k))))) for v in c)
+
+
+def lavender_to_green(c):
+    """A lavender of the Synergy's light half as the sea-green of its other half: back to the violet it
+    was lifted from, then through violet_to_green, so the green half stays the green it always was."""
+    h, s, v = rgb2hsv(c)
+    if not (0.62 <= h <= 0.85 and s > 0.1):
+        return c
+    return violet_to_green(unlift(c))
+
+
+SV, SV_SH, SV_HI = lift((124, 94, 204)), lift((86, 62, 152)), lift((172, 148, 238))     # the Outer Ones' violet, as lavender
 
 
 def synergie_detail(t, cx, y0, y1, hip, p, ch):
@@ -400,7 +465,7 @@ def synergie_detail(t, cx, y0, y1, hip, p, ch):
     split = cx
     mask = np.zeros(t.shape[:2], bool)
     mask[:, :split + M_] = True
-    remap(t, violet_to_green, mask)
+    remap(t, lavender_to_green, mask)
     for y in range(y0 + 1, y1 + 1):                          # the seam where the two halves meet
         px(t, split, y, (40, 34, 60), True)
     for i in range(5):                                       # the shirt collar: white, small
@@ -409,7 +474,7 @@ def synergie_detail(t, cx, y0, y1, hip, p, ch):
     px(t, split, y0 + 1, (40, 34, 60))
     for i in range(1, 7):                                    # two lanyards
         px(t, split - 1 - i // 2, y0 + i, (120, 230, 170), True)
-        px(t, split + 1 + i // 2, y0 + i, (188, 150, 255), True)
+        px(t, split + 1 + i // 2, y0 + i, (104, 64, 196), True)
     rect(t, split - 5, y0 + 7, split - 3, y0 + 9, (250, 250, 246)); px(t, split - 4, y0 + 8, SG)
     rect(t, split + 3, y0 + 7, split + 5, y0 + 9, (250, 250, 246)); px(t, split + 4, y0 + 8, SV)
     by = hip - 1
@@ -422,7 +487,7 @@ def synergie_detail(t, cx, y0, y1, hip, p, ch):
 
 def _swap_arm(key, a):
     if key == "a":                                           # the near sleeve is the sea-green half
-        remap(a, violet_to_green)
+        remap(a, lavender_to_green)
     return a
 
 
@@ -433,7 +498,7 @@ LOAFER = dict(shoe=(132, 76, 52), shoe_sh=(96, 54, 42), shoe_hi=(196, 128, 90))
 def _swap_leg(key, a):
     if key != "a":
         return a
-    remap(a, violet_to_green)                                # the near trouser leg: sea-green
+    remap(a, lavender_to_green)                              # the near trouser leg: sea-green
     pairs = {}
     for k in ("shoe", "shoe_sh", "shoe_hi"):                 # and a white sneaker on that foot (the sole stays: stride.py)
         pairs[LOAFER[k]] = SNEAKER[k]
@@ -525,7 +590,7 @@ def _define():
               arms=w(a=w(h=(-6, 10), el="back"), b=w(h=(4, 6), z=71)), **R_SHOE)
     SY = Char(name="synergie", neck=36, hip=50, skirt=1, ws=8, ww=7, wh=7, leg=10, leg_w=4, arm=11,
               top=SV, top_sh=SV_SH, top_hi=SV_HI, sleeve=SV, cuff=(244, 244, 240),
-              pants=(84, 70, 130), pants_sh=(60, 50, 100), sole=(40, 30, 38), shoe_h=3, shoe_len=6,
+              pants=lift((84, 70, 130)), pants_sh=lift((60, 50, 100)), sole=(40, 30, 38), shoe_h=3, shoe_len=6,
               detail=synergie_detail, arm_hook=_swap_arm, leg_hook=_swap_leg,
               arms=w(a=w(h=(-8, 10), el="back"), b=w(h=(6, 8), el="fwd")), **LOAFER)
     ET = Char(name="ethicus", neck=37, hip=51, skirt=2, ws=9, ww=9, wh=10, belly=1, leg=9, leg_w=4, arm=10, arm_w=4,
@@ -547,8 +612,8 @@ def _define():
         ("de-synergie", (44, 64), 13, (0, 3), SY, synergie_rows),
         ("de-ethicus", (44, 64), 13, (0, 3), ET, ethicus_rows),
         ("de-prototype", (44, 64), 13, (0, 3), PROTO, prototype_rows),
-        ("boss-buddy", (56, 80), 13, (0, 3), BUDDY, buddy_rows),
-        ("boss-buddy-cracked", (56, 80), 13, (0, 3), BUDDY_CRACKED, buddy_rows),
+        ("boss-buddy", (56, 80), 17, (0, 3), BUDDY, buddy_rows),                 # (rows 13-16: sets D and E)
+        ("boss-buddy-cracked", (56, 80), 17, (0, 3), BUDDY_CRACKED, buddy_rows),
     ]
 
 
@@ -576,7 +641,7 @@ def hoofd_detail(t, cx, y0, y1, hip, p, ch):
 def onderzoeker_rows():
     CLIP = lambda at="b", x=1, y=0, z=73, **kw: T("clipboard", at, x, y, z, **kw)
     flask = lambda x=0, y=-4, **k: T("flask", "a", x, y, 75, **k)
-    # (fix round, agy: she must read as the flask thrower) a glowing flask in the near hand in idle, walk and run
+    # (fix round, agy: she must read as the flask thrower; art fix round 2: acid green) a glowing flask in the near hand in idle, walk and run
     lit = lambda x=0, y=-4, **k: [T("flask", "a", x, y, 77, **k), T("fglow", "a", x, y + 1, 78)]
     idle = [
         w(arms=w(a=w(h=(-7, 9), el="back")), things=[CLIP()] + lit()),
@@ -603,7 +668,7 @@ def onderzoeker_rows():
         # the flask: taken from the coat, the cap given a twist, held up high behind the head; a look over the goggles
         windup=build(AIMED, w(arms=w(a=w(h=(-4, 6), el="down", z=76)), add=[flask(0, -3), tuck()]),
                      w(bob=1, head=(1, 1), arms=w(a=w(h=(-11, 6), el="back", z=70)),
-                       add=[flask(0, -4, tilt=1), tuck(), T("puffs", "a", 3, -10, 80, pts=((0, 0, 1), (2, -2, 1)), col=(204, 170, 255))]),
+                       add=[flask(0, -4, tilt=1), tuck(), T("puffs", "a", 3, -10, 80, pts=((0, 0, 1), (2, -2, 1)), col=(200, 255, 130))]),
                      # (the held tell: an underarm lob, not an overhead throw: the flask hand swung low behind the hip,
                      # a crouch, the other hand pointing; it reads apart from the fan's high flat wind-up)
                      w(bob=3, hunch=1, head=(0, 1), arms=w(a=w(h=(-13, 10), el="back", hand="open_l", z=10)), add=[tuck()])),
@@ -640,75 +705,80 @@ def _with_tape(rows, keys):
 
 
 def synergie_rows():
-    memo = lambda x=1, y=-3: T("sheets", "b", x, y, 75, pts=((0, 0),), w=5, h=6)
+    # (art fix round 2) the tape dispenser held in both hands in front of the belly: the far hand under it (the
+    # grip), the near hand on its back over the roll; the red tape trailing off the back. In the two moves the far
+    # hand keeps it (spread wide in A, held at the chest in B) and the near hand does the throwing.
+    D = lambda x=0, y=0, z=77, **kw: T("dispenser", "b", x, y, z, **kw)
+    BOTH = w(a=w(h=(2, 9), el="down", hand="open", z=78), b=w(h=(8, 9), el="fwd", z=72))
+    flat = ((-2, 1), (-4, 1), (-6, 0), (-7, -1))
     idle = [
-        w(things=[memo()]),
-        w(bob=1, head=(1, 1), things=[memo()]),
-        # a handshake with itself: both hands clasped in front, a big grin
-        w(bob=1, head=(1, 1), mouth="open", arms=w(a=w(h=(4, 6), el="down", z=76), b=w(h=(6, 6), el="fwd", z=75)),
-          things=[T("stars", "a", 3, -5, 80, pts=((0, 0),), col=(255, 255, 255))]),
-        # points both ways at once: the two departments disagree
-        w(head=(-1, 0), arms=w(a=w(h=(-12, 4), el="back", hand="point_l", z=72), b=w(h=(12, 3), el="fwd", hand="point", z=72)),
-          legs=w(b=(4, 0, "up"))),
+        w(arms=BOTH, things=[D()]),
+        w(bob=1, head=(1, 1), arms=BOTH, things=[D()]),
+        # tugs a length of tape off the roll with the near hand, a big grin: more alignment
+        w(bob=1, head=(1, 1), mouth="open", arms=w(a=w(h=(-5, 4), el="back", hand="open_l", z=78), b=w(h=(8, 8), el="fwd", z=72)),
+          things=[D(trail=((-3, -2), (-5, -4), (-8, -5)))]),
+        # holds it up proudly in both hands, at the chest, a foot tapping
+        w(head=(1, -1), arms=w(a=w(h=(3, 4), el="down", hand="open", z=78), b=w(h=(9, 4), el="fwd", z=72)),
+          legs=w(b=(4, 0, "up")), things=[D()]),
     ]
-    walk = gait(stride=7, step=5, lift=4, dip=2, up=-1, nod=0,           # a bouncy, overeager step, both arms swinging wide
-                arms=lambda p, i: w(a=w(h=(-9 + int(round(5 * p)), 9 - int(round(2 * abs(p)))), el="back"),
-                                    b=w(h=(8 - int(round(5 * p)), 8 - int(round(2 * abs(p)))), el="fwd")),
-                things=lambda p, i: [memo()])
-    run = sprint(reach=7, step=15, kick=5, knee=4, air=2, dip=1, hunch=3, shift=2, head=(3, 1),
+    walk = gait(stride=7, step=5, lift=4, dip=2, up=-1, nod=0,           # a bouncy, overeager step, the dispenser carried before it
+                arms=lambda p, i: w(a=w(h=(2, 9 - int(round(abs(p)))), el="down", hand="open", z=78),
+                                    b=w(h=(8, 9 - int(round(abs(p)))), el="fwd", z=72)),
+                things=lambda p, i: [D()])
+    run = sprint(reach=7, step=15, kick=5, knee=4, air=2, dip=1, hunch=3, shift=2, head=(3, 1), near=False, far=False,
                  fwd=(0, 3), mid=(13, 1), rear=(-13, 4),
-                 things=lambda i: [T("sheets", "b", 1, -3, 75 if i in (1, 2) else 5, pts=((0, 0),), w=5, h=6)]
-                 + ([SPEED(-15, 2)] if i % 2 else []))
+                 things=lambda i: [D(trail=flat if i % 2 else ((-2, 2), (-4, 3), (-7, 3)))] + ([SPEED(-15, 2)] if i % 2 else []),
+                 extra=lambda i: w(arms=w(a=w(h=(4, 5), el="down", hand="open", z=78), b=w(h=(10, 5), el="fwd", z=72))))
     memos = lambda pts: T("sheets", "a", 0, 0, 75, pts=pts, w=5, h=6)
-    slide = lambda x=-1, y=-3: T("card", "a", x, y, 75)
     rows = dict(
         idle=idle, walk=walk, run=run,
-        # (fix round) A: the memo fan opens WIDE: both arms spread out to the sides, two memos in each hand,
-        # the chest thrown out; then both arms sweep in, flinging four
+        # A: the memo fan opens WIDE: both arms spread out to the sides, two memos in the near hand, the dispenser
+        # swung out in the far one, the chest thrown out; then the near arm sweeps in, flinging four
         windup=[
             w(bob=2, puff=1, legs=w(a=(-6, 0), b=(6, 0)), arms=w(a=w(h=(-9, 4), el="back", z=72), b=w(h=(9, 3), el="fwd", z=72)),
-              things=[memos(((-3, -4),)), T("sheets", "b", 0, 0, 75, pts=((-1, -4),), w=5, h=6)]),
+              things=[memos(((-3, -4),)), D(trail=((-2, 2), (-4, 3), (-6, 3)))]),
             w(bob=1, puff=2, hunch=-1, legs=w(a=(-8, 0), b=(8, 0)), mouth="open",
-              arms=w(a=w(h=(-13, -1), el="up", z=72), b=w(h=(13, -2), el="up", z=72)),
-              things=[memos(((-5, -6), (-2, -4))), T("sheets", "b", 0, 0, 75, pts=((-1, -6), (2, -4)), w=5, h=6)]),
+              arms=w(a=w(h=(-13, -1), el="up", z=72), b=w(h=(12, 4), el="down", z=72)),
+              things=[memos(((-5, -6), (-2, -4))), D(0, 0, trail=((-2, 3), (-3, 6), (-5, 8)))]),
             w(tell="shot", toes=1, puff=3, hunch=-2, head=(0, -1), mouth="huge", eyes="angry", legs=w(a=(-9, 0), b=(9, 0)),
-              arms=w(a=w(h=(-15, -6), el="up", hand="open_l", z=72), b=w(h=(15, -7), el="up", hand="open", z=72))),
+              arms=w(a=w(h=(-15, -6), el="up", hand="open_l", z=72), b=w(h=(14, 5), el="down", z=72)),
+              things=[D(-1, 0, trail=((-2, 3), (-3, 6), (-4, 9)))]),
         ],
         attack=[
             w(hipx=2, bob=2, hunch=2, head=(2, 2), mouth="yell", eyes="angry", legs=w(a=(-9, 1, "down"), b=(8, 0)),
-              arms=w(a=w(h=(12, 2), el="down", hand="open", z=72, smear=(-12, -8)), b=w(h=(14, 4), el="down", hand="open", z=73)),
-              things=[ARC(0, 2, 15, -80, 12)]),
-            build(FAN[3:], None)[1],
-            RECOVER,
+              arms=w(a=w(h=(12, 2), el="down", hand="open", z=72, smear=(-12, -8)), b=w(h=(10, 6), el="down", z=73)),
+              things=[ARC(0, 2, 15, -80, 12), D(trail=flat)]),
+            mrg(build(FAN[3:], None)[1], arms=w(b=w(h=(-6, 8), el="back", z=10)), add=[T("dispenser", "b", 0, 0, 9, trail=flat)]),
+            mrg(RECOVER, add=[T("dispenser", "b", 0, 0, 77, trail=((-2, -2), (-4, -3), (-7, -3)))]),
         ],
-        # B: one quick aimed slide, a tight silhouette: the slide held at the chest, then flicked off a straight arm
+        # B: one quick aimed slide, a tight silhouette: the slide held at the chest beside the dispenser, then flicked
+        # off a straight near arm while the far hand hugs the dispenser to the chest
         windup_b=[
-            w(hipx=-1, legs=w(a=(-5, 0), b=(5, 0)), arms=w(a=w(h=(2, 6), el="down", z=76), b=w(h=(6, 4), el="fwd", z=72)),
-              things=[T("card", "a", 0, -2, 77)]),
+            w(hipx=-1, legs=w(a=(-5, 0), b=(5, 0)), arms=w(a=w(h=(2, 6), el="down", z=78), b=w(h=(8, 7), el="fwd", z=72)),
+              things=[T("card", "a", 0, -2, 79), D()]),
             w(hipx=-1, bob=1, legs=w(a=(-6, 0), b=(6, 0)), eyes="angry",
-              arms=w(a=w(h=(3, 4), el="down", z=76), b=w(h=(10, 1), el="fwd", hand="point", z=72)), things=[T("card", "a", 0, -2, 77)]),
+              arms=w(a=w(h=(-3, 2), el="back", z=78), b=w(h=(8, 6), el="fwd", z=72)), things=[T("card", "a", 0, -2, 79), D()]),
             w(tell="shot", hipx=-1, bob=1, head=(1, 0), eyes="angry", legs=w(a=(-6, 0), b=(6, 0)),
-              arms=w(a=w(h=(4, 3), el="down", hand="open", z=76), b=w(h=(14, -1), el="fwd", hand="point", z=72))),
+              arms=w(a=w(h=(-8, 0), el="back", hand="open_l", z=78), b=w(h=(9, 5), el="fwd", z=72)), things=[D()]),
         ],
         attack_b=[
             w(hipx=2, bob=1, head=(2, 1), mouth="open", eyes="angry", legs=w(a=(-8, 1, "down"), b=(7, 0)),
-              arms=w(a=w(h=(15, -1), el="down", hand="open", z=76, smear=(4, 4)), b=w(h=(8, 6), el="fwd", z=72))),
+              arms=w(a=w(h=(15, -1), el="down", hand="open", z=78, smear=(-6, 2)), b=w(h=(8, 6), el="fwd", z=72)), things=[D(trail=flat)]),
             w(hipx=2, bob=2, drop=1, hunch=2, head=(2, 2), legs=w(a=(-8, 2, "down"), b=(7, 0)),
-              arms=w(a=w(h=(10, 6), el="down", hand="open", z=76), b=w(h=(6, 8), el="fwd", z=72))),
-            RECOVER,
+              arms=w(a=w(h=(10, 6), el="down", hand="open", z=78), b=w(h=(6, 8), el="fwd", z=72)), things=[D(z=74)]),
+            mrg(RECOVER, add=[T("dispenser", "b", 0, 0, 77, trail=((-2, -2), (-4, -3), (-7, -3)))]),
         ],
     )
     rows.update(common(dict(
-        hold=w(add=[memo(1, -4)]),
-        hit1=w(add=[memo(1, -5)]),
-        fly=w(add=[T("sheets", "s", 12, -14, 75, pts=((0, 0), (-4, 3)), w=5, h=6)]),
-        dangle=w(add=[memo(0, 3)]),
+        hold=w(add=[D()]),
+        hit1=w(add=[D(0, -2, trail=flat)]),
+        fly=w(add=[T("dispenser", "s", 12, -12, 75, trail=((-2, 1), (-4, 3), (-6, 6), (-7, 9)))]),
+        dangle=w(add=[D(0, 3, trail=((-2, 1), (-4, 2), (-6, 2)))]),
     )))
-    rows["turn"] = turned(SY, things=[])
-    _with_tape(rows, ("idle", "walk", "run", "windup", "attack", "windup_b", "attack_b", "hit", "surprised", "turn"))
-    rows["jolt"]["things"] = list(rows["jolt"].get("things", [])) + [T("tape", "a", 0, 1, 76)]
-    for f in rows["freed"]:                                   # freed: the tape snapped, a short end left on the wrist
-        f["things"] = list(f.get("things", [])) + [T("tape", "a", 0, 1, 76, pts=((-1, 2), (-2, 4)))]
+    for f in rows["surprised"][4:]:                          # (the roar's far hand flung wide: the dispenser hangs from it, in the cell)
+        f["things"] = [dict(t_, x=-3, y=6) if t_["kind"] == "dispenser" else t_ for t_ in f["things"]]
+    rows["turn"] = turned(SY, arms=w(a=w(h=(-3, 9), el="down", hand="open", z=78), b=w(h=(3, 9), el="fwd", z=72)),
+                          things=[T("dispenser", "b", -1, 0, 77)])
     rows["tells"] = dict(windup="shot", windup_b="shot")
     rows["aim"] = dict(A=("a", "memos4"), B=("a", "slide"))
     return rows

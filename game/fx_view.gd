@@ -263,6 +263,16 @@ func ingest() -> void:
 				shake = maxf(shake, 0.3)
 			"rally":
 				_rallies.append([m[1], m[2], RALLY_LIFE])
+			"burrow", "rise", "erupt":
+				# Lore phase 3: Nyarlathotep sinks into or rises out of the carpet: lifted tiles and
+				# violet static; an eruption is also a slam's ring.
+				if m[0] == "erupt":
+					_slams.append([m[1], m[2], SLAM_LIFE, SLAM_LIFE])
+					shake = maxf(shake, 0.35)
+				for k in (16 if m[0] == "erupt" else 10):
+					var a := rng.randf() * TAU
+					_parts.append([m[1] + Vector2(0, 8), Vector2(cos(a) * 90.0, sin(a) * 50.0 - 50.0), 0.45,
+						[pal.get("void", pal["wall"]), pal["carpet"], pal["ink"]][k % 3], 2])
 			"wall":
 				shake = maxf(shake, 0.2)
 				for k in 12:
@@ -659,6 +669,9 @@ func _telegraphs() -> void:
 					var co := red
 					co.a = 0.85 if blink else 0.55
 					draw_arc(c0, r, 0.0, TAU, 40, co, 2.0)
+				"burrow":
+					# Lore phase 3: a crawl's tell is the bow and the bulge (object_layer), no lane.
+					pass
 				"bounce":
 					# The first diagonal it will take, and a ring: it will not stop at a wall.
 					var cb := red

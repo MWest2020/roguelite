@@ -29,14 +29,14 @@ WALK_FRAMES = (0, 2, 3, 5)
 SOLES = {"de-onderzoeker": rnd.R_SHOE["sole"], "de-synergie": (40, 30, 38), "de-ethicus": (34, 26, 30)}
 ROLL = [3, 6]
 # the row set of each move (enemies.json `anim.moves`): by attack id where a type has two moves of one kind
-# (the attack ids of themes/b_helpdesk/enemies.json), else by tell kind. B.U.D.D.Y.'s phase-2 shots
-# (buddy_spinner, buddy_citations) are tell kind "shot" and so play row set A (the screen tipping forward).
+# (the attack ids of themes/b_helpdesk/enemies.json), else by tell kind. B.U.D.D.Y. (art fix round 2) has a set per
+# move: the spinner plays D (rows 13-14), the citations E (rows 15-16).
 MOVES = {
     "de-onderzoeker": {"rnd_flask": "", "rnd_results": "_b"},
     "de-synergie": {"syn_memo": "", "syn_aimed": "_b"},
     "de-ethicus": {"rally": "", "shot": "_b"},
     "de-prototype": {"dash": "", "slam": "_b"},
-    "boss-buddy": {"shot": "", "summon": "_b", "bounce": "_c"},
+    "boss-buddy": {"buddy_prompts": "", "buddy_print": "_b", "buddy_rush": "_c", "buddy_spinner": "_d", "buddy_citations": "_e"},
 }
 IDS = {"de-onderzoeker": "de_onderzoeker", "de-synergie": "de_synergie", "de-ethicus": "de_ethicus",
        "de-prototype": "de_prototype", "boss-buddy": "boss_buddy"}

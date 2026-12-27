@@ -15,7 +15,7 @@ const ORIENTS: Array[String] = ["velocity", "spin", "tumble", "fixed"]
 const TOP_KEYS: Array[String] = [
 	"id", "theme", "name", "flavor", "type", "quality", "pools", "tags", "stats", "modules", "visual", "unlock",
 	"active", "familiar", "movement", "lash", "swing", "beam", "hunt", "bill", "senior", "legendary",
-	"triggers", "statusMods",
+	"triggers", "statusMods", "rotate",
 ]
 ## v0.16 (docs/plans/v0.16.md §2.3, §5) `triggers`: a list of {on, status, seconds, ...}: what
 ## sets a status off. room_clear (a cleared room: on the player), below_health (at or below
@@ -205,6 +205,13 @@ static func validate(d, ctx: Dictionary = {}) -> Array[String]:
 		e.append("%s: unlock must be a string" % where)
 	if d.has("stats"):
 		_check_stats(d["stats"], where, e)
+	# Lore phase 3: `rotate`, 2-8 stat blocks; one counts per floor (The Thousandth Mask).
+	if d.has("rotate"):
+		if not d["rotate"] is Array or d["rotate"].size() < 2 or d["rotate"].size() > 8:
+			e.append("%s: rotate must be a list of 2-8 stat blocks" % where)
+		else:
+			for blk in d["rotate"]:
+				_check_stats(blk, where + " rotate", e)
 	if d.has("modules"):
 		_check_modules(d["modules"], where, e)
 	if d.has("visual"):

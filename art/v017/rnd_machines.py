@@ -454,7 +454,13 @@ def buddy_frame(m, stage=0, **p):
     fcx, fcy = sx0 + sw // 2, sy0 + sh // 2
     r = min(sw, sh) // 2 - 1
     face, face_sh = (K_WARN, K_WARN_SH) if cracked else (K_FACE, K_FACE_SH)
-    if eyes != "dark":
+    spin_ = g("ring", None)                                  # (set D) the loading spinner: one big ring fills the screen
+    docs_ = g("docs", None)                                  # (set E) the citations: source documents scrolling up the screen
+    if eyes != "dark" and spin_ is not None:
+        spinner_screen(scr, fcx, fcy, min(sw, sh) // 2 - 1, spin_, cracked, void, eyes)
+    elif eyes != "dark" and docs_ is not None:
+        docs_screen(scr, sx0, sy0, sw, sh, docs_, cracked, void)
+    elif eyes != "dark":
         # the clip-art face (kept on stage 3 so the boss reads as itself: a void behind it, a third eye)
         for yy in range(-r, r + 1):
             hw = int(round(math.sqrt(max(0.0, r * r - yy * yy))))
@@ -524,7 +530,12 @@ def buddy_frame(m, stage=0, **p):
                 q = scr[yy + Cell.M, xx + Cell.M]
                 if q[3] and tuple(q[:3]) not in ((240, 246, 255), (34, 30, 48)):
                     scr[yy + Cell.M, xx + Cell.M, :3] = (q[:3] * 0.55).astype(np.uint8)
+    if cracked and eyes != "dark" and spin_ is not None:      # (set D) the ring shines through the cracked glass
+        spinner_screen(scr, fcx, fcy, min(sw, sh) // 2 - 1, spin_, cracked, void, eyes)
     layers.append((30, outline(scr)))
+    side_out = g("sidebar", 0)
+    if side_out and eyes != "dark":                          # (set E) a sidebar of citations slides out of the screen's front edge
+        layers.append((33, outline(sidebar(sx0 + sw, sy0, sh, side_out, g("cites", 4)))))
     LAST["head_bottom"] = int(round(turn(sx0, sy1)[1]))
     gxy = turn(sx0 + sw, sy0 + sh // 2)
     LAST["grip"] = (int(round(gxy[0])), int(round(gxy[1])))
@@ -588,6 +599,103 @@ def buddy_frame(m, stage=0, **p):
     return fit(out, f"buddy{'-cracked' if cracked else ''}-c{stage} {p.get('_tag', '?')}")
 
 
+RING_LIT = [(255, 255, 255), (214, 232, 255), (164, 196, 246), (120, 152, 222)]
+RING_LIT_WARN = [(255, 255, 240), (255, 226, 150), (246, 170, 90), (196, 110, 70)]
+RING_LIT_VOID = [(255, 255, 255), (226, 210, 255), (186, 160, 250), (140, 112, 222)]
+
+
+def spinner_screen(scr, cx, cy, r, phase, cracked, void, eyes):
+    """The loading spinner (B.U.D.D.Y.'s set D): the face gives way to one big ring of twelve dashes
+    round the screen's middle, a bright head of four dashes running round it (`phase`, 0-11: where the
+    head is), the rest dim; in its hub the possessed eye, a teal dot. Drawn, not turned: each dash
+    is a short thick stroke along its own radius."""
+    lit = RING_LIT_WARN if cracked else RING_LIT_VOID if void else RING_LIT
+    dim = (206, 110, 110) if cracked else (104, 84, 180) if void else (40, 66, 140)
+    big = eyes in ("wide", "flare")
+    if cracked:                                                # on the cracked glass a dark disc behind it, so it reads
+        for yy in range(-r - 1, r + 2):
+            hw = int(math.sqrt(max(0.0, (r + 1.5) ** 2 - yy * yy)))
+            rect(scr, cx - hw, cy + yy, cx + hw, cy + yy, (58, 14, 28))
+    for k in range(12):
+        ang = math.radians(k * 30 - 90)
+        age = (phase - k) % 12                                 # 0: the head, 1-3 its fading tail
+        col = lit[age] if age < 4 else dim
+        r0, r1 = r - 5 - big, r - (0 if age < 4 else 1)
+        for t in np.linspace(r0, r1, 8):
+            for dw in ((-1.1, 0.0, 1.1) if age < 4 else (-0.6, 0.6)):
+                xx = cx + t * math.cos(ang) - dw * math.sin(ang)
+                yy = cy + t * math.sin(ang) + dw * math.cos(ang)
+                px(scr, int(round(xx)), int(round(yy)), col)
+    rect(scr, cx - 1, cy - 1, cx, cy, TEAL)
+    px(scr, cx - 1, cy - 1, (255, 255, 255) if eyes == "flare" else (226, 255, 250))
+
+
+DOC, DOC_SH, DOC_LINE, DOC_TAG = (246, 246, 240), (196, 200, 214), (150, 156, 178), (255, 214, 72)
+
+
+def docs_screen(scr, x0, y0, sw, sh, scroll, cracked, void):
+    """The citations (set E): the screen a column of source documents scrolling up past a scroll
+    bar: pages of grey lines, each with a coloured tab; `scroll` how far they have run (px). Two
+    small teal eyes stay in the screen's corner, reading."""
+    bg = (60, 22, 36) if cracked else (40, 30, 86) if void else (56, 92, 170)
+    rect(scr, x0, y0, x0 + sw - 1, y0 + sh - 1, bg)
+    pitch = 13
+    for k in range(-1, 4):
+        top = y0 + 2 + k * pitch - (scroll % pitch)
+        for yy in range(top, top + 11):
+            if y0 <= yy < y0 + sh:
+                rect(scr, x0 + 4, yy, x0 + sw - 9, yy, DOC)
+                px(scr, x0 + sw - 9, yy, DOC_SH)
+                q = yy - top
+                if 2 <= q <= 8 and q % 2 == 0:
+                    rect(scr, x0 + 6, yy, x0 + sw - 12 - (6 if q == 8 else (q * 3) % 5), yy, DOC_LINE)
+                if q in (1, 2):
+                    rect(scr, x0 + sw - 14, yy, x0 + sw - 12, yy, ((226, 56, 66), DOC_TAG, (90, 140, 240))[(k + 7) % 3])
+    rect(scr, x0 + sw - 4, y0 + 1, x0 + sw - 3, y0 + sh - 2, (30, 24, 44))      # the scroll bar and its thumb
+    th = y0 + 2 + (scroll * 2) % max(sh - 9, 1)
+    rect(scr, x0 + sw - 4, th, x0 + sw - 3, th + 5, (226, 232, 246))
+    rect(scr, x0 + 1, y0 + 1, x0 + 2, y0 + 2, TEAL)           # a reading eye, small, top left
+    px(scr, x0 + 1, y0 + 1, (226, 255, 250))
+
+
+def sidebar(x, y, h, out, n):
+    """The sidebar of citations popping out of the screen's front edge: a panel `out` px wide with up
+    to `n` little reference cards on it (a paper card, a coloured tag, two grey lines)."""
+    a = part()
+    rect(a, x, y + 1, x + out, y + h - 2, (58, 62, 88))
+    rect(a, x + 1, y + 2, x + out, y + h - 3, (226, 230, 242))
+    if out >= 5:
+        for k in range(n):
+            cy = y + 3 + k * 6
+            if cy + 4 > y + h - 3:
+                break
+            rect(a, x + 2, cy, x + out - 1, cy + 4, DOC)
+            rect(a, x + 2, cy, x + 3, cy + 1, ((226, 56, 66), DOC_TAG, (90, 140, 240), (120, 200, 120))[k % 4])
+            if out >= 7:
+                rect(a, x + 4, cy + 2, x + out - 2, cy + 2, DOC_LINE)
+            rect(a, x + 2, cy + 4, x + out - 1, cy + 4, DOC_SH)
+    return a
+
+
+def t_cross(x, y, pts=((0, 0),), col=(255, 255, 255)):
+    """Small citation crosses leaving the sidebar (an effect: the citations spiral)."""
+    def draw(a):
+        for dx, dy in pts:
+            rect(a, x + dx - 2, y + dy, x + dx + 2, y + dy, col)
+            rect(a, x + dx, y + dy - 2, x + dx, y + dy + 2, col)
+            px(a, x + dx, y + dy, (255, 120, 170))
+    return lay(draw)
+
+
+def t_rings(x, y, pts=((0, 0, 3),), col=(214, 232, 255)):
+    """Hollow loading rings flung out of the screen (an effect: the spinner burst)."""
+    def draw(a):
+        for dx, dy, r in pts:
+            for t in range(0, 360, 15):
+                px(a, x + dx + int(round(r * math.cos(math.radians(t)))), y + dy + int(round(r * math.sin(math.radians(t)))), col)
+    return lay(draw)
+
+
 def buddy_rows():
     speed = lambda y=-40: LINESP(((-27, y, 4, False), (-25, y + 10, 5, False), (-27, y + 20, 4, False), (-25, y + 30, 3, False)))
     chime = lambda: LINESP(((18, -66, 2, True), (21, -62, 2, False), (17, -70, 2, False)), col=(255, 244, 170))
@@ -638,11 +746,37 @@ def buddy_rows():
              w(push=2, squat=1, tilt=2, dx=4, roll=2, hop=1, things=[speed(-43)])],
         turn=[w(front=True, hop=1)],
     )
+    # (set D) the loading spinner: the face gives way to one big ring that runs round the screen; the kiosk
+    # hums, upright: it gathers on its casters, then stretches tall and buzzes; then rings fly off the screen
+    hum = lambda k=0: LINESP(((-23, -52 + k, 3, True), (-23, -36 - k, 4, True), (24, -54 + k, 3, True), (24, -38 - k, 4, True),
+                              (-24, -44, 2, True), (25, -46, 2, True)), col=(200, 220, 255))
+    clampx = lambda v: max(-20, min(v, 21))                  # (the rings stay inside the cell)
+    flung = lambda r: PT("rings", -2, -39, pts=tuple((clampx(int(round(r * 1.1 * math.cos(math.radians(a_))))),
+                                                      int(round(r * math.sin(math.radians(a_)))), 3 + (i % 2))
+                                                     for i, a_ in enumerate((-150, -105, -60, -15, 25, 160))))
+    rows.update(
+        windup_d=[w(ring=0, squat=1, tall=-1, things=[hum()]),
+                  w(ring=4, tall=2, swell=1, smoke=1, things=[hum(1)]),
+                  w(tell="shot", ring=8, tall=3, swell=1, eyes="wide", led="red", things=[hum(2)])],
+        attack_d=[w(ring=11, tall=-1, swell=2, squat=1, eyes="flare", things=[flung(20), hum(1)]),
+                  w(ring=2, tall=-2, swell=1, smoke=1, things=[flung(26)]),
+                  w(tall=-3, squat=1, eyes="shut", led="red", things=[PT("swirl", -2, -66)])],
+        # (set E) the citations: the screen scrolls a stack of source documents, a sidebar of references
+        # slides out of its front edge and the kiosk swells; then the references fly off as crosses
+        windup_e=[w(docs=0, swell=1, things=[]),
+                  w(docs=5, sidebar=5, swell=1, tall=1, smoke=1),
+                  w(tell="shot", docs=10, sidebar=9, swell=2, tall=1, eyes="wide", note=1)],
+        attack_e=[w(docs=16, sidebar=9, cites=2, swell=2, hop=1,
+                    things=[PT("cross", 23, -60, pts=((0, 0), (3, 9), (-3, -8))),
+                            LINESP(((21, -48, 3, False), (21, -38, 3, False)), col=(255, 244, 170))]),
+                  w(docs=21, sidebar=4, swell=1, smoke=1, things=[PT("cross", 27, -50, pts=((0, -12), (-1, 6)))]),
+                  w(tall=-3, squat=1, eyes="shut", things=[PT("puffs", 6, -76, pts=((0, 0, 2), (3, -2, 1)), col=(206, 226, 255))])],
+    )
     rows["jolt"] = w(tall=2, hop=1, eyes="flare", led="red", flash=1)
     rows["sag"] = [w(tall=0, tilt=1, eyes="flare", led="red"), w(tall=-3, tilt=3, eyes="shut", led="off", paper=4)]
     rows["freed"] = [w(eyes="dark", hop=2, paper=6), w(eyes="dark", tall=-2, tilt=2, dx=-2, paper=8),
                      w(eyes="dark", tilt=3, dx=-3, paper=9)]
-    rows["tells"] = dict(windup="shot", windup_b="soft", windup_c="body")
+    rows["tells"] = dict(windup="shot", windup_b="soft", windup_c="body", windup_d="shot", windup_e="shot")
     rows["aim"] = dict(A=("grip", "prompts5"))
     return rows
 

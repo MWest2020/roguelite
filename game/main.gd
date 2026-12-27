@@ -189,7 +189,9 @@ var _glow_textures: Array = []
 ## procedural poses), its eye glow and its cell size.
 var _anim_textures: Array = []
 var _anim_glows: Array = []
-## Lore phase 2: [stage, type] -> the sheet of a type's last phase (anim.phase_sheet).
+## Lore phase 2-3: [stage, type] -> [[below, sheet], ...] sorted by below (anim.phase_sheet, anim.phase_sheets).
+## Lore phase 3: per enemy id the pattern phase whose look it shows (it changes under the carpet).
+var _shown_phase: Dictionary = {}
 var _phase_sheets: Dictionary = {}
 var _anim_cells: Array[Vector2i] = []
 ## v0.17 per type the aim things (a SpriteAtlas per row set, or empty), per slot their sprite and
@@ -1460,10 +1462,21 @@ func _set_stage(stage: int) -> void:
 			var atex: Texture2D = pack.texture(arel) if not arel.is_empty() and ResourceLoader.exists(pack.dir + arel) else null
 			# Lore phase 2: a sheet for the type's last phase (anim.phase_sheet {below, sheet,
 			# variants}: B.U.D.D.Y. 2.0's cracked screen), swapped in under `below` of its hit points.
-			var ph: Dictionary = anim.get("phase_sheet", {}) if anim.get("phase_sheet", null) is Dictionary else {}
-			var prel := EnemyAnim.sheet_for(ph, stage) if not ph.is_empty() else ""
-			if not prel.is_empty() and ResourceLoader.exists(pack.dir + prel):
-				_phase_sheets[[stage, anims.size()]] = pack.texture(prel)
+			# Lore phase 3: or a list of them (anim.phase_sheets: Nyarlathotep's masks), each under its own `below`.
+			var phs: Array = []
+			if anim.get("phase_sheet", null) is Dictionary:
+				phs.append(anim["phase_sheet"])
+			for e in anim.get("phase_sheets", []):
+				if e is Dictionary:
+					phs.append(e)
+			var built: Array = []
+			for ph in phs:
+				var prel := EnemyAnim.sheet_for(ph, stage)
+				if not prel.is_empty() and ResourceLoader.exists(pack.dir + prel):
+					built.append([float(ph.get("below", 0.5)), pack.texture(prel)])
+			if not built.is_empty():
+				built.sort_custom(func(a, b): return a[0] < b[0])
+				_phase_sheets[[stage, anims.size()]] = built
 			anims.append(atex)
 			# v0.17 the drawn sheets' eyes are small: a 1 px halo, softer, so the face still reads.
 			anim_glows.append(_glow_texture(atex, colour, 1, 0.55) if _glow_strength > 0.0 and atex != null else null)
@@ -2420,6 +2433,15 @@ func _floor_events() -> void:
 		elif r != null and r.kind == "canteen":
 			# v0.10: every visit the host tells a joke she has not told this run.
 			_hud.say(tr(_hk("NAME")), _kantine_line())
+	# Lore phase 3: Nyarlathotep rises with a new mask: its name on the ticker (NYARL_MASK_<phase>).
+	for m in sim.ev_moves:
+		if m[0] == "rise" or m[0] == "erupt":
+			for e in sim.enemies.count:
+				if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2 and pack.enemy_defs()[sim.enemies.type[e]].get("audience", false):
+					var key := "NYARL_MASK_%d" % int(sim.enemies.pat_phase[e])
+					if m[0] == "rise" and pack.string_keys.has(key):
+						_hud.toast(tr(key))
+					break
 	for ev in sim.ev_defeated:
 		var def: Dictionary = pack.enemy_defs()[ev[1]]
 		_free_anim(ev[0], int(ev[1]), int(ev[2]))
@@ -3557,6 +3579,13 @@ func _render(stepped := true) -> void:
 			s.visible = false
 			_enemy_last_anim[k] = Vector2.ZERO
 			continue
+		# Lore phase 3: under the carpet only the bulge shows (game/object_layer.gd draws it).
+		# (the first 0.3 s of the crawl the sink still shows: the strike of its attack_c row)
+		if en.mv_state[k] == EnemyPool.MV_BURROW and en.mv_len[k] - en.mv_t[k] > 0.3:
+			s.visible = false
+			if k < _glow_sprites.size():
+				_glow_sprites[k].visible = false
+			continue
 		s.visible = true
 		var t: int = en.type[k]
 		var want: Texture2D = _enemy_textures[t]
@@ -3571,9 +3600,20 @@ func _render(stepped := true) -> void:
 		# pose but a small shake, the eye glow from the sheet's own frame.
 		var sheet: Texture2D = _anim_textures[t] if t < _anim_textures.size() else null
 		if sheet != null and _phase_sheets.has([_stage, t]):
-			var ph: Dictionary = pack.enemy_defs()[t]["anim"]["phase_sheet"]
-			if en.hp[k] <= en.max_hp[k] * float(ph.get("below", 0.5)):
-				sheet = _phase_sheets[[_stage, t]]
+			# The lowest `below` the hit points are under (the sheets sorted by `below`); a patterned
+			# boss shows the phase it last rose with (Nyarlathotep's new mask appears after the crawl,
+			# not during the bow): its phase's `below`, taken over while it is under the carpet.
+			var frac: float = en.hp[k] / maxf(en.max_hp[k], 1.0)
+			var pat = pack.enemy_defs()[t].get("pattern", null)
+			if pat is Dictionary and pat.get("phases", []).size() > 1:
+				if en.mv_state[k] == EnemyPool.MV_BURROW or not _shown_phase.has(en.id[k]):
+					_shown_phase[en.id[k]] = int(en.pat_phase[k])
+				var shown: int = _shown_phase[en.id[k]]
+				frac = 1.0 if shown <= 0 else float(pat["phases"][mini(shown, pat["phases"].size() - 1)].get("below", 1.0)) - 0.0001
+			for ph in _phase_sheets[[_stage, t]]:
+				if frac <= float(ph[0]):
+					sheet = ph[1]
+					break
 		if sheet != null and phase.is_empty():
 			var moved_a := en.pos[k].distance_squared_to(_enemy_last[k]) > 0.04
 			_enemy_last[k] = en.pos[k]

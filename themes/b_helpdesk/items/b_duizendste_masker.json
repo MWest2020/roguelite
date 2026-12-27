@@ -1,0 +1,24 @@
+{
+  "id": "b_duizendste_masker",
+  "theme": "B",
+  "name": "ITEM_B_DUIZENDSTE_MASKER_NAME",
+  "flavor": "ITEM_B_DUIZENDSTE_MASKER_FLAVOR",
+  "type": "passive",
+  "quality": 3,
+  "pools": [
+    "boss"
+  ],
+  "tags": [
+    "mask",
+    "lore:nyarlathotep"
+  ],
+  "rotate": [
+    {"fireRate": {"mult": 1.2}},
+    {"damage": {"mult": 1.15}, "moveSpeed": {"mult": 1.08}},
+    {"damage": {"mult": 1.25}, "range": {"mult": 0.9}},
+    {"shotSpeed": {"mult": 1.2}, "range": {"mult": 1.15}}
+  ],
+  "visual": {
+    "sprite": "props/icon-duizendste-masker.png"
+  }
+}

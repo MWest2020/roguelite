@@ -1770,6 +1770,168 @@
    "volley_gap": 0.3,
    "turn": 25,
    "pose": "spin"
+  },
+  "nyarl_gantt": {
+   "_doc": "Lore phase 3, Nyarlathotep (Lean): a wall of Gantt bars with one gap, swept across the stage; the gap is where his pointer stops",
+   "kind": "shot",
+   "form": "wall",
+   "windup": 0.8,
+   "shape": "card",
+   "interval": 3.5,
+   "delay": 1.0,
+   "speed": 95,
+   "count": 9,
+   "spacing": 26,
+   "gap": 2,
+   "pose": "wind"
+  },
+  "nyarl_pivot": {
+   "_doc": "Lore phase 3, Nyarlathotep (Lean): the pivot, a straight dash after a sprinter's crouch",
+   "kind": "dash",
+   "windup": 0.75,
+   "interval": 5.0,
+   "delay": 2.0,
+   "speed": 430,
+   "time": 0.4,
+   "recover": 0.4,
+   "dazed": 0.6,
+   "min_reach": 120,
+   "damage": 2,
+   "pose": "crouch"
+  },
+  "nyarl_volunteers": {
+   "_doc": "Lore phase 3, Nyarlathotep (Self-Managing Teams): two volunteers from the audience (Researchers); while they stand he only facilitates and takes half damage (the phase's guard)",
+   "kind": "summon",
+   "enemy": "de_onderzoeker",
+   "windup": 0.8,
+   "interval": 7.0,
+   "delay": 0.5,
+   "count": 2,
+   "max": 2,
+   "hp": 0.6,
+   "recover": 0.3,
+   "pose": "beckon"
+  },
+  "nyarl_venn": {
+   "_doc": "Lore phase 3, Nyarlathotep (Self-Managing Teams): a closing ring of Venn circles round you, one way out",
+   "kind": "shot",
+   "form": "close",
+   "windup": 0.8,
+   "shape": "circle",
+   "interval": 6.0,
+   "delay": 2.0,
+   "speed": 70,
+   "count": 12,
+   "ring": 170,
+   "gap": 3,
+   "pose": "inflate"
+  },
+  "nyarl_candour_slam": {
+   "_doc": "Lore phase 3, Nyarlathotep (Radical Candour): a hop-slam with the mic stand; feedback culture stays behind (Toxic, 3 s)",
+   "kind": "slam",
+   "windup": 0.9,
+   "interval": 6.0,
+   "delay": 2.0,
+   "radius": 90,
+   "reach": 170,
+   "shots": 10,
+   "shot_speed": 90,
+   "shape": "diamond",
+   "recover": 0.5,
+   "pose": "stomp",
+   "damage": 2,
+   "zone": {
+    "status": "toxic",
+    "radius": 60,
+    "seconds": 3.0,
+    "every": 1.0
+   }
+  },
+  "nyarl_spiral": {
+   "_doc": "Lore phase 3, Nyarlathotep (Radical Candour): plants the stick and spins: a spiral of chevrons",
+   "kind": "shot",
+   "windup": 0.75,
+   "shape": "arrow",
+   "interval": 5.5,
+   "delay": 2.5,
+   "speed": 95,
+   "count": 4,
+   "spread": 270,
+   "volleys": 5,
+   "volley_gap": 0.25,
+   "turn": 30,
+   "pose": "spin"
+  },
+  "nyarl_burst": {
+   "_doc": "Lore phase 3, Nyarlathotep (Digital Transformation): sights along the stick: three bursts of long diamonds, leading",
+   "kind": "shot",
+   "windup": 0.6,
+   "shape": "diamond",
+   "interval": 2.8,
+   "delay": 0.8,
+   "speed": 150,
+   "count": 3,
+   "spread": 10,
+   "volleys": 3,
+   "volley_gap": 0.18,
+   "pose": "draw"
+  },
+  "nyarl_bounce": {
+   "_doc": "Lore phase 3, Nyarlathotep (Digital Transformation): the coat flares, a 3-wall charge round the hall",
+   "kind": "bounce",
+   "windup": 0.8,
+   "interval": 7.0,
+   "delay": 3.0,
+   "speed": 300,
+   "time": 2.2,
+   "recover": 0.5,
+   "damage": 2,
+   "pose": "coil"
+  },
+  "nyarl_crawl": {
+   "_doc": "Lore phase 3, Nyarlathotep: the mask swap: a bow, he sinks into his shadow and crawls under the carpet across the hall (untouchable; the audience's heads follow the bulge), and rises with the next mask",
+   "kind": "burrow",
+   "windup": 0.8,
+   "interval": 9.0,
+   "delay": 0.0,
+   "time": 1.8,
+   "to": "away",
+   "speed": 320,
+   "recover": 0.2,
+   "pose": "crouch"
+  },
+  "nyarl_erupt": {
+   "_doc": "Lore phase 3, Nyarlathotep unmasked: under the carpet he follows you, stops and swells (0.7 s: the tell), then erupts where you were",
+   "kind": "burrow",
+   "windup": 0.6,
+   "interval": 4.5,
+   "delay": 1.0,
+   "time": 2.2,
+   "to": "player",
+   "swell": 0.7,
+   "speed": 230,
+   "radius": 80,
+   "shots": 12,
+   "shot_speed": 95,
+   "shape": "star",
+   "damage": 2,
+   "recover": 0.5,
+   "pose": "crouch"
+  },
+  "nyarl_crescents": {
+   "_doc": "Lore phase 3, Nyarlathotep unmasked: a wide spiral of crescents",
+   "kind": "shot",
+   "windup": 0.7,
+   "shape": "star",
+   "interval": 5.0,
+   "delay": 2.0,
+   "speed": 90,
+   "count": 5,
+   "spread": 288,
+   "volleys": 3,
+   "volley_gap": 0.3,
+   "turn": 20,
+   "pose": "spin"
   }
  },
  "enemies": [
@@ -4019,9 +4181,11 @@
      "3": "anim/boss-buddy-c3.png"
     },
     "moves": {
-     "shot": "",
-     "summon": "_b",
-     "bounce": "_c"
+     "buddy_prompts": "",
+     "buddy_print": "_b",
+     "buddy_rush": "_c",
+     "buddy_spinner": "_d",
+     "buddy_citations": "_e"
     },
     "aim_sheet": "anim/boss-buddy-aim.png",
     "aim": {
@@ -4129,6 +4293,205 @@
       "gap": [
        0.2,
        0.5
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "boss_nyarlathotep",
+   "name": "ENEMY_BOSS_NYARLATHOTEP",
+   "sprite": "characters/boss-nyarl.png",
+   "anim": {
+    "sheet": "anim/boss-nyarl-lean.png",
+    "cell": [
+     56,
+     80
+    ],
+    "variants": {
+     "3": "anim/boss-nyarl-lean-c3.png"
+    },
+    "moves": {
+     "nyarl_gantt": "",
+     "nyarl_pivot": "_b",
+     "nyarl_crawl": "_c",
+     "nyarl_volunteers": "",
+     "nyarl_venn": "_b",
+     "nyarl_candour_slam": "",
+     "nyarl_spiral": "_b",
+     "nyarl_burst": "",
+     "nyarl_bounce": "_b",
+     "nyarl_erupt": "",
+     "nyarl_crescents": "_b"
+    },
+    "aim_sheet": "anim/boss-nyarl-digital-aim.png",
+    "aim": {
+     "A": {
+      "strike": [
+       8,
+       -54
+      ],
+      "tell": [
+       12,
+       -51
+      ]
+     }
+    },
+    "stride": [
+     8,
+     19
+    ],
+    "phase_sheets": [
+     {
+      "below": 0.75,
+      "sheet": "anim/boss-nyarl-team.png",
+      "variants": {
+       "3": "anim/boss-nyarl-team-c3.png"
+      }
+     },
+     {
+      "below": 0.5,
+      "sheet": "anim/boss-nyarl-candour.png",
+      "variants": {
+       "3": "anim/boss-nyarl-candour-c3.png"
+      }
+     },
+     {
+      "below": 0.25,
+      "sheet": "anim/boss-nyarl-digital.png",
+      "variants": {
+       "3": "anim/boss-nyarl-digital-c3.png"
+      }
+     },
+     {
+      "below": 0.1,
+      "sheet": "anim/boss-nyarl-unmasked.png",
+      "variants": {
+       "3": "anim/boss-nyarl-unmasked-c3.png"
+      }
+     }
+    ]
+   },
+   "boss": true,
+   "behaviour": "chase",
+   "move": {
+    "pattern": "keep_distance",
+    "min": 140,
+    "max": 220,
+    "flip": 4.5
+   },
+   "ai": {
+    "lead": 0.6
+   },
+   "hp": 320,
+   "speed": 46,
+   "radius": 18,
+   "hurtbox": {
+    "radius": 24,
+    "up": 78,
+    "down": 18
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "nyarl_gantt",
+    "nyarl_pivot",
+    "nyarl_volunteers",
+    "nyarl_venn",
+    "nyarl_candour_slam",
+    "nyarl_spiral",
+    "nyarl_burst",
+    "nyarl_bounce",
+    "nyarl_crawl",
+    "nyarl_erupt",
+    "nyarl_crescents"
+   ],
+   "frames": 4,
+   "xp": 20,
+   "tokens": 6,
+   "drop": "b_duizendste_masker",
+   "audience": true,
+   "variants": {
+    "3": "characters/boss-nyarl-c3.png"
+   },
+   "pattern": {
+    "_doc": "Lore phase 3 (docs/plans/lore-q3.md §6.2): four masks as phases (Lean, Self-Managing Teams, Radical Candour, Digital Transformation) and the unmasked Crawling Chaos; every swap is a keynote bow (the roar) and a crawl under the carpet (`first`), then the new mask's opening move (combo). `guarded`: a phase's `guard` (Self-Managing Teams: half damage while a volunteer stands). `drop`: The Thousandth Mask on its own pedestal. `audience`: the boss room's seated audience turns its heads after him (the game).",
+    "guarded": true,
+    "delay": 1.2,
+    "windup": 0.6,
+    "phases": [
+     {
+      "moves": [
+       "nyarl_gantt",
+       "nyarl_pivot"
+      ],
+      "gap": [
+       0.4,
+       0.9
+      ]
+     },
+     {
+      "below": 0.75,
+      "roar": 0.5,
+      "first": "nyarl_crawl",
+      "combo": {
+       "nyarl_crawl": "nyarl_volunteers"
+      },
+      "guard": 0.5,
+      "moves": [
+       "nyarl_volunteers",
+       "nyarl_venn"
+      ],
+      "gap": [
+       0.5,
+       1.0
+      ]
+     },
+     {
+      "below": 0.5,
+      "roar": 0.5,
+      "first": "nyarl_crawl",
+      "combo": {
+       "nyarl_crawl": "nyarl_candour_slam"
+      },
+      "moves": [
+       "nyarl_candour_slam",
+       "nyarl_spiral"
+      ],
+      "gap": [
+       0.4,
+       0.8
+      ]
+     },
+     {
+      "below": 0.25,
+      "roar": 0.5,
+      "first": "nyarl_crawl",
+      "combo": {
+       "nyarl_crawl": "nyarl_burst"
+      },
+      "moves": [
+       "nyarl_burst",
+       "nyarl_bounce"
+      ],
+      "gap": [
+       0.3,
+       0.7
+      ]
+     },
+     {
+      "below": 0.1,
+      "roar": 0.5,
+      "first": "nyarl_crawl",
+      "combo": {
+       "nyarl_crawl": "nyarl_crescents"
+      },
+      "moves": [
+       "nyarl_erupt",
+       "nyarl_crescents"
+      ],
+      "gap": [
+       0.3,
+       0.6
       ]
      }
     ]
