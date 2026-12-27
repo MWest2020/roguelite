@@ -20,6 +20,7 @@ var achievement_categories: Array = []
 var promotions := {}
 ## Room templates (rooms.json "templates"): obstacles for the Core, props for the view.
 var room_templates: Array = []
+var band_templates: Array = []
 var string_keys := PackedStringArray()
 ## The balance file (game/balance.gd); the defaults when the theme has none.
 var balance := Balance.defaults()
@@ -45,7 +46,12 @@ static func open(theme_id: String) -> ThemePack:
 		if t.meta.has("achievementsSystematic"):
 			t.achievements = t.achievements + _read_json(t.dir + t.meta["achievementsSystematic"]).get("achievements", [])
 	if t.meta.has("rooms"):
-		t.room_templates = _read_json(t.dir + t.meta["rooms"]).get("templates", [])
+		# Lore phase 4, round 4: a template with a `band` belongs to that band only (floors.json
+		# room_templates): room_templates keeps the rest, in their order, so every older floor, the
+		# seed goldens and the fuzzers draw from exactly the list they always had.
+		var all: Array = _read_json(t.dir + t.meta["rooms"]).get("templates", [])
+		t.room_templates = all.filter(func(x): return not (x as Dictionary).has("band"))
+		t.band_templates = all.filter(func(x): return (x as Dictionary).has("band"))
 	if t.meta.has("items"):
 		t._load_items()
 	return t

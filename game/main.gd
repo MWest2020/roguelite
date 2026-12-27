@@ -486,7 +486,7 @@ func _new_run(seed_code: String) -> void:
 	# the M1 endless rooms with an item after every room.
 	# v0.12 a challenge: its stats on top of the character's, its enemy speed and attack rate.
 	sim = CoreSim.new({"seed": seed_code, "items": start, "enemy_defs": Challenges.enemy_defs(pack.enemy_defs(), _challenge), "wave_sizes": config.get("waves", pack.balance.waves()),
-		"room_templates": pack.room_templates, "god_mode": config.get("god_mode", false) or pack.balance.debug("god_mode"),
+		"room_templates": pack.room_templates, "band_templates": pack.band_templates, "god_mode": config.get("god_mode", false) or pack.balance.debug("god_mode"),
 		"floor": not config.get("endless", false), "item_pool": unlocked_items(),
 		"floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}),
 		"levels": pack.level_config(), "character_stats": Challenges.merge_stats(ch.get("stats", {}), _challenge),

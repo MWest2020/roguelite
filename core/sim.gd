@@ -124,6 +124,8 @@ var enemy_defs: Array = []
 var wave_sizes: Array = [4, 5]
 ## The theme's room templates (data; see RoomLayout). Empty: desks along the walls only.
 var room_templates: Array = []
+## Lore phase 4, round 4: the band-only room templates (ThemePack.band_templates).
+var band_templates: Array = []
 var god_mode := false
 
 var tick := 0
@@ -644,6 +646,7 @@ func _init(config: Dictionary) -> void:
 			_rivals[int(r) * 1024 + t] = true
 	wave_sizes = config.get("wave_sizes", wave_sizes)
 	room_templates = config.get("room_templates", [])
+	band_templates = config.get("band_templates", [])
 	god_mode = config.get("god_mode", false)
 	var items: Array[ItemDef] = []
 	items.assign(config.get("items", []))
@@ -1095,7 +1098,7 @@ func _apply_band(index: int, cfg: Dictionary) -> void:
 	# draws from the templates without a `band`, as before (the same list in the same order).
 	if band.get("room_templates", null) is Array:
 		var ids: Array = band["room_templates"]
-		cfg["room_templates"] = room_templates.filter(func(t): return ids.has(str(t.get("id", ""))))
+		cfg["room_templates"] = band_templates.filter(func(t): return ids.has(str(t.get("id", ""))))
 	# v0.5 band quirks (floors.json `quirk`): the enemies' speed, more or fewer computers.
 	var q: Dictionary = band.get("quirk", {})
 	speed_mult *= float(q.get("speed", 1.0))

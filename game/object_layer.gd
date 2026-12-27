@@ -948,4 +948,9 @@ func _husk() -> void:
 	# (the feet where main.gd stands a colleague's sprite: its position plus FEET screen pixels)
 	var foot := GameView.to_screen(Vector2(def["spawn"][0], def["spawn"][1])) + Vector2(0, HUSK_FEET)
 	draw_texture_rect_region(tex, Rect2(Vector2(foot.x - fw / 2.0, foot.y - tex.get_height()).floor(), Vector2(fw, tex.get_height())),
-		Rect2(0, 0, fw, tex.get_height()), Color(0.42, 0.40, 0.48, 1.0))
+		Rect2(0, 0, fw, tex.get_height()), Color(0.42, 0.40, 0.48, 1.0) if not cinematic else Color(0.85, 0.85, 0.9, 1.0))
+	# (in the ending it is on again: lit, with one green status light)
+	if cinematic:
+		var led := Vector2(foot.x - 2.0, foot.y - tex.get_height() * 0.55).floor()
+		draw_rect(Rect2(led - Vector2.ONE, Vector2(4, 4)), Color("#14121C"))
+		draw_rect(Rect2(led, Vector2(2, 2)), Color("#6BFF8E") if (sim.tick / 20) % 2 == 0 else Color("#3FBF63"))
