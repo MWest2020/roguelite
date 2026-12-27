@@ -1828,8 +1828,11 @@ func _update_cam() -> void:
 		if cam_cfg is Dictionary:
 			for e in sim.enemies.count:
 				if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
-					var god: Vector2 = sim.enemies.pos[e] + Vector2(0.0, float(cam_cfg.get("focus_dy", 0.0)))
-					focus = focus.lerp(GameView.to_screen_f(god), float(cam_cfg.get("pull", 0.3)))
+					var god: Vector2 = GameView.to_screen_f(sim.enemies.pos[e] + Vector2(0.0, float(cam_cfg.get("focus_dy", 0.0))))
+					# (up and down it leans harder on him, `pull_y`, so his top stays clear of the HUD
+					# as long as the player is not at the very front)
+					var pull := float(cam_cfg.get("pull", 0.3))
+					focus = Vector2(lerpf(focus.x, god.x, pull), lerpf(focus.y, god.y, float(cam_cfg.get("pull_y", pull))))
 					break
 	var want := (focus - Vector2(GameView.SIZE) / 2.0).clamp(Vector2.ZERO, span)
 	if _cam_room != room:
@@ -2188,6 +2191,14 @@ func _free_anim(at: Vector2, t: int, rank: int) -> void:
 	# v0.17 a type with a sheet plays its death row: the jolt, the AI glitching out, the plain
 	# colleague, who then walks off away from the player (EnemyAnim.death_frame).
 	var sheet: Texture2D = _anim_textures[t] if t < _anim_textures.size() else null
+	# Lore round 3 (agy's review: "the shattered rack reassembles"): a boss is freed in its last
+	# phase, so its death row comes from that phase's sheet (Rack 0's shards, not the whole rack).
+	if sheet != null and rank >= 2 and _phase_sheets.has([_stage, t]):
+		var lowest := 2.0
+		for ph in _phase_sheets[[_stage, t]]:
+			if float(ph[0]) < lowest and ph[1] != null:
+				lowest = float(ph[0])
+				sheet = ph[1]
 	if sheet != null:
 		var cell: Vector2i = _anim_cells[t]
 		fs.texture = sheet

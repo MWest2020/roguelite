@@ -116,12 +116,14 @@ float dancer(vec2 q, vec4 dn) {
 	float ph = dn.w;
 	vec2 hs = dn.zz * vec2(1.0, 0.86);
 	float d = (length(q / (hs * vec2(1.0 + 0.12 * sin(t * 4.0 + ph), 1.0 - 0.12 * sin(t * 4.0 + ph)))) - 1.0) * hs.y;
-	for (int i = 0; i < 3; i++) {
+	for (int i = 0; i < 4; i++) {
 		float fi = float(i);
-		float a = ph + fi * 2.09 + t * 1.6;
-		vec2 c = vec2(cos(a), sin(a) * 0.7) * hs * 0.75;
-		d = smin(d, length(q - c) - hs.y * (0.32 + 0.16 * sin(t * 5.0 + fi * 2.0 + ph)), 4.0);
+		float a = ph + fi * 1.57 + t * (1.2 + 0.4 * fi);
+		vec2 c = vec2(cos(a), sin(a) * 0.75) * hs * (0.7 + 0.25 * sin(t * 3.0 + fi));
+		d = smin(d, length(q - c) - hs.y * (0.26 + 0.2 * sin(t * 5.0 + fi * 2.0 + ph)), 3.0);
 	}
+	// and a ragged, flopping outline
+	d += 1.5 * sin(atan(q.y, q.x) * 4.0 + t * 3.0 + ph);
 	return d;
 }
 
@@ -251,16 +253,28 @@ void fragment() {
 		float sv = shade * 4.0;
 		int i0 = int(clamp(floor(sv), 0.0, 3.0));
 		vec3 c = (fract(sv) > bx) ? ramp[i0 + 1] : ramp[i0];
-		// bubbling: cells whose bubble grows and pops
-		vec2 cell = floor((p + vec2(t * 3.0, -t * 5.0)) / 17.0);
-		vec2 f = (p + vec2(t * 3.0, -t * 5.0)) / 17.0 - cell;
-		float h = hash(cell);
-		float br = fract(t * (0.18 + 0.2 * h) + h) * 0.42;
-		float bd = length(f - vec2(0.3 + 0.4 * h, 0.3 + 0.4 * fract(h * 7.3)));
-		if (depth > 4.0 && br > 0.06 && abs(bd - br) < 0.06) {
-			c = mix(D3, D4, awake);
-		} else if (depth > 4.0 && bd < br) {
-			c = D2;
+		// bubbling: two sizes of cells (big and slow, small and quick) whose bubble swells and
+		// pops; a bubble shows as a darker hollow with a lit rim on its upper side only, and only
+		// some cells have one, so the surface does not read as a pattern
+		for (int s = 0; s < 2; s++) {
+			float cs = s == 0 ? 23.0 : 11.0;
+			vec2 drift = s == 0 ? vec2(t * 2.0, -t * 3.5) : vec2(-t * 3.0, -t * 6.0);
+			vec2 q = (p + drift) / cs;
+			vec2 cell = floor(q);
+			vec2 f = q - cell;
+			float h = hash(cell + float(s) * 17.0);
+			if (h < 0.45 || depth < 4.0) {
+				continue;
+			}
+			float br = fract(t * (0.15 + 0.22 * h) + h) * 0.4;
+			vec2 bc = vec2(0.3 + 0.4 * h, 0.3 + 0.4 * fract(h * 7.3));
+			vec2 bv = f - bc;
+			float bd = length(bv);
+			if (br > 0.07 && abs(bd - br) < 0.07 && bv.y < 0.0) {
+				c = mix(D2, D4, awake * 0.8);
+			} else if (bd < br) {
+				c = D1;
+			}
 		}
 		// the limbs are a shade lighter, with a dark core line
 		if (dl < db && dl < -2.0 && dl > -3.5) {
@@ -279,14 +293,16 @@ void fragment() {
 			float blink = smoothstep(0.0, 0.08, abs(fract(t * (0.09 + 0.017 * fk) + fk * 0.37) - 0.5) - 0.42);
 			float open_k = mix(0.12, 1.0, awake * (1.0 - blink * 0.85));
 			vec2 vr = vec2(v.z, max(v.w * open_k, 0.6)) * grow;
-			float e = length((p - vc) / vr);
+			vec2 dv = p - vc;
+			// a ragged hollow, not an eye: its edge wavers
+			float e = length(dv / vr) * (1.0 + 0.16 * sin(atan(dv.y, dv.x) * 5.0 + fk * 1.7 + t * 0.8));
 			if (e < 1.0) {
 				c = VOID;
-				if (hash(floor(p) + fk) > 0.985 && sin(t * 3.0 + fk + p.x) > 0.0) {
+				if (hash(floor(p) + fk * 3.1) > 0.993 && sin(t * 3.0 + fk + p.x) > 0.0) {
 					c = STAR;
 				}
 			} else if (e < 1.0 + 1.5 / vr.y) {
-				c = mix(D4, RIM_HI, clamp(tell, 0.0, 1.0));
+				c = mix(D3, RIM, clamp(tell, 0.0, 1.0));
 			} else if (e < 1.0 + 3.5 / vr.y && bx < 0.35 * awake) {
 				c = D4;
 			}

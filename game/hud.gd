@@ -1069,6 +1069,7 @@ func _draw() -> void:
 	# v0.15d (Mark, 18 Dec 2026: "the top banner blocks talk balloons. I think it should be the
 	# reverse"): the speech bubbles are the top layer of the room, over the floor banner, the
 	# ticker and the panels; only a card (the HR card, the intro, the shift's end) covers them.
+	_offscreen_marks()
 	_flush_bubbles()
 	if _hr_time > 0.0 and not _hr_setup.is_empty():
 		_hr_card()
@@ -1291,6 +1292,29 @@ var _bubble_queue: Array = []
 
 func _queue_bubble(tip: Vector2, text: String, prompt := false) -> void:
 	_bubble_queue.append([tip, text, prompt])
+
+
+## Lore round 3 (the review: "the pipers in the corners go off screen with no indicator, though they
+## halve the damage he takes"): in a hall larger than the screen, a small lilac arrow at the
+## screen's edge points at each piper (an enemy with a `pool`) the camera does not show.
+func _offscreen_marks() -> void:
+	if GameView.cam == Vector2.ZERO or pack == null:
+		return
+	var lo := Vector2(6, BAND + 6)
+	var hi := Vector2(GameView.SIZE) - Vector2(6, 6)
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] == 0 or float(pack.enemy_defs()[sim.enemies.type[e]].get("pool", 0.0)) <= 0.0:
+			continue
+		var v := GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -16)
+		if v.x >= 0.0 and v.y >= BAND and v.x < GameView.SIZE.x and v.y < GameView.SIZE.y:
+			continue
+		var at := v.clamp(lo, hi).round()
+		var dir := (v - at).normalized()
+		var side := dir.orthogonal()
+		var pts := PackedVector2Array([at + dir * 5.0, at - dir * 2.0 + side * 4.0, at - dir * 2.0 - side * 4.0])
+		draw_colored_polygon(pts, Color("#14121C"))
+		var inner := PackedVector2Array([at + dir * 3.5, at - dir * 1.0 + side * 2.5, at - dir * 1.0 - side * 2.5])
+		draw_colored_polygon(inner, Color("#C9B2FF"))
 
 
 func _flush_bubbles() -> void:

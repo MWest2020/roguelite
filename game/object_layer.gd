@@ -970,6 +970,19 @@ func _husk() -> void:
 			_husk_t = sim.tick
 		if sim.tick - _husk_t < HUSK_WAIT:
 			return
+	# Lore round 3 (agy's review: "the shattered rack magically reassembles"): while a god-sized boss
+	# lingers, freed, only the rack's shards stand (its last phase sheet's first cell); it is whole
+	# again only once he has drained back into it at the power-off.
+	if _god_sized() and sim.finale_on and drain_t < 0.0 and not cinematic:
+		var ps: Array = def.get("anim", {}).get("phase_sheets", [])
+		var cell: Array = def.get("anim", {}).get("cell", [96, 112])
+		if not ps.is_empty() and ResourceLoader.exists(pack.dir + str(ps[ps.size() - 1].get("sheet", ""))):
+			var sh := pack.texture(str(ps[ps.size() - 1]["sheet"]))
+			var cw := float(cell[0])
+			var chh := float(cell[1])
+			var ft := GameView.to_screen(Vector2(def["spawn"][0], def["spawn"][1])) + Vector2(0, HUSK_FEET)
+			draw_texture_rect_region(sh, Rect2(Vector2(ft.x - cw / 2.0, ft.y - chh).floor(), Vector2(cw, chh)), Rect2(0, 0, cw, chh), Color(0.8, 0.78, 0.86, 1.0))
+			return
 	# (round 3: the scarred husk when the theme has it, else the walk strip's first frame)
 	var husk := _t("azathoth_husk")
 	var rel := str(def.get("sprite", ""))

@@ -1126,7 +1126,7 @@ scherm grootte. Misschien de kamer groter, en de grootte van 1 normale kamer."
   - **blind voids, not eyes:** seven black, starry hollows with no pupils and no whites. They open
     when he wakes, close now and then, and their rims flare pale when he winds up a move;
   - **a chromatic edge:** a flickering fringe, violet on his right and cyan on his left;
-  - **space bends near him** (`game/god_warp.gdshader`): the floor and his body shift by whole
+  - **space bends near him** (`game/floor_warp.gdshader`, a material on the room view: no screen copy): the floor and his body shift by whole
     pixels in a band round his edge. Shots and characters are drawn after it and never bend.
 - **The story in phases:**
   - **Phase 1:** he sleeps round Rack 0, a dark breathing bulk with his voids shut.
@@ -1147,6 +1147,21 @@ scherm grootte. Misschien de kamer groter, en de grootte van 1 normale kamer."
   Behind him they pass dimmed.
 - **The pipers** stand in the hall's four corners, on the floor's lighter spots.
 - **No toasts in the dark:** none in the dark, the "On?" or the ending.
-- **Balance** (the bot, the same seeds): with his whole body hittable he fell in 63, 57 and
-  224 s. At 130 hit points (85 before) he takes **78, 87 and 362 s** against Nyarlathotep's 171,
-  93 and 306 s: at most 1.18 times.
+- **Balance** (the bot, the same seeds):
+  - with his whole body hittable he fell in 63, 57 and 224 s;
+  - at 130 hit points: 78, 87 and 362 s;
+  - after every weapon hit his whole body (the fixes below), at 130: 122, 61 and 311 s;
+  - **at 160 hit points (85 before): 145, 74 and 366 s** against Nyarlathotep's 171, 93 and 306 s,
+    0.80 to 1.20 times his time on every seed.
+
+Fixed after the reviews of this round:
+- **Entering the hall:** a door behind his bulk no longer puts the player inside it. The player comes in at the hall's own start spot (arena `start`), in front of him.
+- **Once he is freed, his bulk is gone** (`body` blocks walking only while he lives). The pedestals and the way out keep to the hall's middle line, moved down below him (arena `drops_dy`; `CoreSim._drop_shift`). In overtime the weapons are reachable again.
+- **Every weapon now hits his whole body:** swings, the beam, blades and the lash (`_body_point`, `_body_reach`), not only shots and blasts. Other enemies are unchanged.
+- **Art:**
+  - The voids are ragged hollows with a dim rim (lilac when he winds up), with fewer stars: no white-rimmed "eyes".
+  - The bubbles come in two sizes, on only some cells, lit on their upper side: no polka dots.
+  - The dancers are more amorphous: four lobes and a ragged outline.
+- **The rack while he lingers:** only its shards stand, and the boss's death row plays from his last phase's sheet. It is whole again only after he has drained back into it.
+- **The camera** leans harder on him up and down (`pull_y`), so his top stays clear of the HUD unless the player is at the very front.
+- **Off-screen pipers:** a small lilac arrow at the screen's edge points at each piper the camera does not show.
