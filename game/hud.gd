@@ -1356,6 +1356,14 @@ func _boss_bar() -> void:
 		draw_rect(r.grow(1.0), _c("ink"))
 		draw_rect(r, _c("uptime-off"))
 		draw_rect(Rect2(r.position, Vector2(floorf(r.size.x * frac), r.size.y)), _c("alert"))
+		# Lore phase 3 (review): a notch at every phase of a patterned boss, so a mask swap is
+		# seen coming.
+		var pat = def.get("pattern", null)
+		if pat is Dictionary:
+			for ph in pat.get("phases", []):
+				if ph is Dictionary and ph.has("below"):
+					var nx := floorf(r.position.x + r.size.x * float(ph["below"]))
+					draw_rect(Rect2(nx, r.position.y - 1.0, 1.0, r.size.y + 2.0), _c("ink"))
 		_say(_small, SMALL_SIZE, tr(def["name"]), Vector2(140, y - 2), _c("paper"))
 		row += 1
 

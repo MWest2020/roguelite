@@ -725,3 +725,30 @@ and agy's (art 4.5-6.5, design 5.5, boss 6, floor 5) found:
   one, picked by the seed and the floor, with no RNG draw.
 - Text (NL and EN), sounds (a slide clicker and muffled applause; the crawl as a rug dragged),
   and tests in `tests/unit/test_nyarlathotep.gd`.
+
+**Review round (27 Dec 2026).** Independent Opus review: code 7, boss design 7, art 7, polish 8,
+floor 7. agy: Nyarlathotep art 5.5, boss design 5.5, audience/arena 3.5, polish 5.0, floor 5.5.
+
+- **Fixed:**
+  - The sink plays at the start of the crawl, and a plain rise no longer replays it.
+  - The new mask appears after the crawl, not during the bow (the look follows the phase he rose
+    with).
+  - The eruption's reach shows as a ripple ring in the carpet while the bulge swells, and the
+    bulge gets a light ring.
+  - The guard shows: gold lines from the volunteers and a ring round him. The volunteers are freed
+    at the next mask swap.
+  - A patterned boss's bar has a notch at every phase.
+  - A combo move after the crawl still checks its reach.
+  - `rotate` picks with `RngStreams.stream_seed` (the engine's hash may change between versions).
+  - No audience seat inside the furniture, and the audience stays once he is freed.
+  - The flask shot is pink again, with green inside (every enemy shot is pink).
+  - The dodge test checks hit points only.
+- **Open** (design §6.2 not yet built):
+  - the AV-rack pillars and the projector screen;
+  - in Self-Managing Teams he still attacks, and there is no Weekend rally;
+  - the chevron spiral does not reverse;
+  - the "something true about your run" line;
+  - The Thousandth Mask's faces are stat blocks, not four mechanics;
+  - a stage lip that keeps the audience strip clear of the arena;
+  - the boss bar's mask icon;
+  - B.U.D.D.Y.'s shots still come out over its screen.

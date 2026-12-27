@@ -3,7 +3,7 @@
 each look keeps its family's silhouette and size (circle 11x11, card 13x9 pointing right), the
 enemy-shot palette (ink outline, signal pink, white core, one light pink), no letters.
 
-  e-flask     circle  The Researcher's round-bottomed flask (it bursts on landing), acid green since the art fix round 2
+  e-flask     circle  The Researcher's round-bottomed flask: a signal-pink bulb with acid-green liquid (phase 3 review)
   e-results   card    The Researcher's page of results (a dog-eared sheet with a rising bar chart)
   e-envelope  card    The Ethics Board's approval envelope (a V flap and a seal)
   e-prompt    card    B.U.D.D.Y.'s prompt card (a speech bubble on a card)
@@ -33,6 +33,10 @@ OUT = P13.OUT
 # (art fix round 2, 27 Dec 2026) the Researcher's flask is acid green, toxic, with a light core, so it stands out on
 # the violet lab floor and against her lavender coat; still the circle family (11 x 11), an ink outline, a white core.
 P13.PAL.update({"a": (118, 226, 44, 255), "A": (64, 160, 40, 255), "L": (226, 255, 168, 255), "g": (206, 236, 226, 255)})
+# (lore phase 3 review, 27 Dec 2026: "acid-green flasks read as pickups") the projectile keeps the
+# enemy-shot rule after all: a signal-pink glass bulb (every enemy shot is pink), the acid-green
+# liquid inside as the core. The Researcher's held flask (her sheet) stays green.
+P13.PAL.update({"a": (255, 46, 136, 255), "A": (190, 24, 98, 255), "L": (118, 226, 44, 255)})
 
 LOOKS = {
     "flask": """

@@ -669,6 +669,9 @@ func _telegraphs() -> void:
 					var co := red
 					co.a = 0.85 if blink else 0.55
 					draw_arc(c0, r, 0.0, TAU, 40, co, 2.0)
+				"burrow":
+					# Lore phase 3: a crawl's tell is the bow and the bulge (object_layer), no lane.
+					pass
 				"bounce":
 					# The first diagonal it will take, and a ring: it will not stop at a wall.
 					var cb := red
