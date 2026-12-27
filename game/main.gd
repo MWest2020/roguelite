@@ -3692,7 +3692,13 @@ func _render(stepped := true) -> void:
 				# Arena pass 2: a phase with `reveal` (the unmasking) shows at once, from the bow on:
 				# the mask comes off as he bows, not after the crawl.
 				var cur_ph: Dictionary = pat["phases"][clampi(int(en.pat_phase[k]), 0, pat["phases"].size() - 1)]
-				if en.mv_state[k] == EnemyPool.MV_BURROW or not _shown_phase.has(en.id[k]) or cur_ph.get("reveal", false):
+				# Lore redesign (§22): only a boss whose new phase opens with a crawl under the carpet
+				# waits for it (Nyarlathotep); any other shows its new phase's sheet at once (Rack 0
+				# bursts at the roar; until now it kept its first sheet all fight).
+				var atk: Array = pack.enemy_defs()[t].get("attacks", [])
+				var fi = cur_ph.get("first", -1)
+				var crawls: bool = fi is int and fi >= 0 and fi < atk.size() and str(atk[fi].get("kind", "")) == "burrow"
+				if en.mv_state[k] == EnemyPool.MV_BURROW or not _shown_phase.has(en.id[k]) or cur_ph.get("reveal", false) or not crawls:
 					_shown_phase[en.id[k]] = int(en.pat_phase[k])
 				var shown: int = _shown_phase[en.id[k]]
 				frac = 1.0 if shown <= 0 else float(pat["phases"][mini(shown, pat["phases"].size() - 1)].get("below", 1.0)) - 0.0001

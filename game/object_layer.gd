@@ -825,6 +825,8 @@ var _heard_flash := 0
 ## main.gd PLAYER_FEET: the player's feet, screen pixels below its position.
 const RETICLE_FEET := 21.0
 func _court() -> void:
+	# Lore redesign (§22): the god himself behind his burst vessel, under everything else.
+	_azathoth_mass()
 	for o in sim.enemies.count:
 		if sim.enemies.alive[o] == 0:
 			continue
@@ -833,14 +835,16 @@ func _court() -> void:
 			var c := GameView.to_screen(sim.enemies.pos[o]) + Vector2(0, 4)
 			PixelDraw.dither_disc(self, c, pr * GameView.SCALE, Color("#FFE7A8", 0.16))
 			PixelDraw.ring(self, c, pr * GameView.SCALE, Color("#FFE7A8", 0.45), 1, 12)
+	# Lore redesign (§22): once the rack has burst the tiles are his mindless amorphous dancers.
 	var tiles := sim.tile_rects()
-	var tt := _t("kpi_tile")
+	var tt := _t("azathoth_dancers") if _god_phase() >= 1 and _t("azathoth_dancers") != null else _t("kpi_tile")
 	for r in tiles:
 		var sr := Rect2(GameView.to_screen(r.position), r.size * GameView.SCALE)
 		if tt != null:
 			var fw := tt.get_width() / 4
-			var f := (sim.tick / 20) % 4
-			draw_texture_rect_region(tt, Rect2(sr.position.floor(), Vector2(fw, tt.get_height())), Rect2(f * fw, 0, fw, tt.get_height()))
+			var f := (sim.tick / (8 if _god_phase() >= 1 else 20) + int(sr.position.x) / 7) % 4
+			var at := (sr.get_center() - Vector2(fw, tt.get_height()) / 2.0).floor()
+			draw_texture_rect_region(tt, Rect2(at, Vector2(fw, tt.get_height())), Rect2(f * fw, 0, fw, tt.get_height()))
 		else:
 			draw_rect(sr, Color("#1B1630"))
 			draw_rect(sr, Color("#6AE8FF"), false, 1.0)
@@ -959,3 +963,50 @@ func _husk() -> void:
 			draw_rect(Rect2(led - Vector2(2, 2), Vector2(8, 8)), Color("#6BFF8E", 0.3))
 		draw_rect(Rect2(led - Vector2.ONE, Vector2(6, 6)), Color("#14121C"))
 		draw_rect(Rect2(led, Vector2(4, 4)), Color("#8DFFAA") if on else Color("#2F8F4A"))
+
+
+
+## Lore redesign (§22): the phase the blind god's boss shows (0 the possessed rack, 1 burst, 2 the
+## migration), -1 when none stands; it changes at the phase's roar, with the rack bursting.
+var _god_seen_phase := -1
+var _god_burst_t := -1
+func _god_phase() -> int:
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2 and pack.enemy_defs()[sim.enemies.type[e]].get("blind", false):
+			return int(sim.enemies.pat_phase[e])
+	return -1
+
+
+## The god behind his burst vessel: props.azathoth_mass (4 frames, bubbling) round the rack's feet,
+## growing out of it over the first second after the burst; the burst's puff (props.azathoth_burst,
+## 3 frames) over the rack at that moment.
+const MASS_FOOT := Vector2(160, 150)
+func _azathoth_mass() -> void:
+	var ph := _god_phase()
+	var e := -1
+	for k in sim.enemies.count:
+		if sim.enemies.alive[k] != 0 and sim.enemies.rank[k] == 2 and pack.enemy_defs()[sim.enemies.type[k]].get("blind", false):
+			e = k
+	if e < 0:
+		_god_seen_phase = -1
+		return
+	if ph >= 1 and _god_seen_phase < 1:
+		_god_burst_t = sim.tick
+	_god_seen_phase = ph
+	if ph < 1:
+		return
+	var foot := GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, HUSK_FEET)
+	var mass := _t("azathoth_mass")
+	var grow := clampf(float(sim.tick - _god_burst_t) / 60.0, 0.15, 1.0) if _god_burst_t >= 0 else 1.0
+	if mass != null:
+		var fw := mass.get_width() / 4
+		var f := (sim.tick / 9) % 4
+		var size := Vector2(fw, mass.get_height()) * grow
+		var at := (foot - MASS_FOOT * grow).floor()
+		draw_texture_rect_region(mass, Rect2(at, size.floor()), Rect2(f * fw, 0, fw, mass.get_height()))
+	var burst := _t("azathoth_burst")
+	if burst != null and _god_burst_t >= 0 and sim.tick - _god_burst_t < 36:
+		var bw := burst.get_width() / 3
+		var bf := clampi((sim.tick - _god_burst_t) / 12, 0, 2)
+		draw_texture_rect_region(burst, Rect2((foot - Vector2(bw / 2.0, burst.get_height() * 0.85)).floor(), Vector2(bw, burst.get_height())),
+			Rect2(bf * bw, 0, bw, burst.get_height()))

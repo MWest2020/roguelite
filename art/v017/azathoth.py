@@ -10,10 +10,14 @@ never sheared, leaned, tilted or turned; every move is a frame swap or a small t
 "heard you" jerk is 2-3 px sideways). No text, letter or digit; the power switch carries only a
 drawn power pictogram.
 
-  boss-azathoth          phase 1, dozing: the lamp dim, the reels slow.
-  boss-azathoth-awake    phase 2: the middle door swung open on a violet starfield, reels fast, lamp bright.
-  boss-azathoth-clamped  phase 3 (< 40 %): awake, plus B.U.D.D.Y. 2.0's teal brackets on the front's four corners
-                         and a small teal progress bar (no digits) clamped on its top.
+  boss-azathoth          phase 1, dozing: the lamp dim, the reels slow; something sleeps inside (lore §22): short
+                         runs of faint violet seep out of the panel seams and a slow bubble rises behind the smoked glass.
+  boss-azathoth-awake    phase 2, "the rack bursts" (lore §22, burst_frame): the cabinet split by a zig-zag crack (the
+                         void showing in it), the front blown open, the god's formless violet-black starry mass bulging
+                         out of it and over the plinth onto the floor, the tape reels hanging loose, the lamp gone;
+                         blind: only pale sealed bulges, no eyes. The mass does every tell (burst_rows).
+  boss-azathoth-clamped  phase 3 (< 40 %), "migration": the burst look plus B.U.D.D.Y. 2.0's teal C-clamps bitten onto the
+                         mass, teal cables, a staple across the crack and a small teal progress bar (no digits) on the cap.
   each with a -c3 variant (corruption stage 3): a cooler, greyer beige, a violet void behind the smoked glass,
   violet light in the panel seams and cables, the lamp's blind glow a possessed teal; rnd.finish on top.
 
@@ -246,6 +250,8 @@ def cabinet_frame(m, stage=0, **p):
     lampm = g("lamp", "bright" if awake else "dim")
     spin, streak = g("spin", 0), g("streak", 1 if awake else 0)
     tw = g("tw", 0)
+    shell = g("shell", False)                          # (the burst look draws over this cabinet: no seep, no bubble)
+    bph = g("bph", int(spin // 20) % 6)                # the sleeper's slow bubble, a step a frame
     layers = []
 
     # --- the cables from its foot: to holes in the floor on the left; the loose one with a plug on the right
@@ -269,7 +275,7 @@ def cabinet_frame(m, stage=0, **p):
         lie=[wb, (fx1 + 10, base - 3), (CW - 4, base - 1)],
         back=[wb, (fx1 + 6, base + 1), (CW - 11, base - 1)],
     )
-    if not front:
+    if not front and not g("no_whip", False):
         q = wpath[whip]
         pts = bezier(q[0], q[1], q[2], 40)
         if whip == "lie":                              # the follow-through: a wiggle travelling along it
@@ -326,6 +332,16 @@ def cabinet_frame(m, stage=0, **p):
         if P["seam"]:
             for xx in range(fx0 + 3, fx1 - 2, 7):
                 px(body, xx, yy, P["seam"])
+    if look_ == "doze" and not shell:                 # something sleeps inside: a faint violet seep at the seams
+        seep, bead = mix(P["sh"], VIOLET, 0.62), mix(P["body"], VIOLET, 0.4)
+        for j, yy in enumerate(seam_rows):
+            for i, xx in enumerate(range(fx0 + 5 + 3 * j, fx1 - 4, 9)):
+                n = 1 + (i + j) % 3                   # short runs of violet light leaking out of the seam
+                rect(body, xx, yy, xx + n - 1, yy, seep)
+                if (i + j + bph) % 4 == 0:            # now and then a bead of it creeps out below the seam
+                    px(body, xx + n // 2, yy + 1, bead)
+        for yy in range(y0 + 69, yb - 2, 5):          # and down the lower door's edge
+            px(body, fx1 - 3, yy + bph % 2, seep)
     # the stripe
     rect(body, fx0, y0 + 25, fx1, y0 + 26, P["stripe"])
     rect(body, fx0, y0 + 27, fx1, y0 + 27, P["stripe_sh"])
@@ -367,6 +383,10 @@ def cabinet_frame(m, stage=0, **p):
     stopped = g("stopped", False)
     reel(body, wx0 + 11, (wy0 + wy1) // 2, spin, 0 if stopped else streak, P)
     reel(body, wx1 - 11, (wy0 + wy1) // 2, spin + 40, 0 if stopped else streak, P)
+    if look_ == "doze" and not shell:                 # a slow bubble rising behind the smoked glass, between the reels
+        bx, by = (wx0 + wx1) // 2 + bph % 2, wy1 - 4 - 2 * bph
+        ring(body, bx, by, 2 if bph < 3 else 3, mix(VIOLET, P["glass"], 0.4), step=10)
+        px(body, bx - 1, by - 1, mix((236, 228, 255), P["glass"], 0.3))
     for k in range(3):                                # the glare across the glass, top left
         for i in range(7 - 2 * k):
             px(body, wx0 + 2 + i + k * 3, wy0 + 6 - i + k * 0, P["glare"]) if wy0 + 6 - i >= wy0 else None
@@ -426,9 +446,10 @@ def cabinet_frame(m, stage=0, **p):
         layers.append((24, outline(dd)))
 
     # --- the eye
-    eye = part()
-    lamp(eye, lx, ly, lampm, g("look", 0), stage, breath=g("drop", 0) < 0)
-    layers.append((30, eye))
+    if lampm != "none":                               # (the burst rack has lost its lamp)
+        eye = part()
+        lamp(eye, lx, ly, lampm, g("look", 0), stage, breath=g("drop", 0) < 0)
+        layers.append((30, eye))
 
     # --- B.U.D.D.Y. 2.0's clamps (phase 3)
     if look_ == "clamp":
@@ -620,6 +641,439 @@ def rows_for(look):
     return rows
 
 
+# ================================================================== the god (lore §22): the rack bursts
+# "the blind idiot god Azathoth ... encircled by his flopping horde of mindless and amorphous dancers" (Lovecraft,
+# The Haunter of the Dark) and "that last amorphous blight of nethermost confusion which blasphemes and bubbles at
+# the centre of all infinity" (The Dream-Quest of Unknown Kadath): a formless, bubbling, blind mass. Rack 0 is only
+# the vessel he seeped into in his sleep. Blind: no eyes, only pale sealed bulges. No teeth, nothing staring.
+GOD, GOD_D, GOD_N, GOD_RIM = (31, 19, 60), (20, 12, 42), (64, 42, 122), (150, 120, 226)
+GOD_BUB, GOD_BUB_HI = (126, 100, 204), (220, 210, 252)
+BULGE, BULGE_SH, BULGE_HI = (204, 196, 222), (152, 142, 182), (242, 238, 250)
+POP = (236, 226, 255)
+INSIDE, INSIDE_D = (34, 28, 42), (22, 18, 30)
+WIRES = [(200, 70, 60), (70, 110, 200), (220, 190, 70)]
+
+
+def hsh(x, y, s=0):
+    """A small integer hash (deterministic texture, no RNG)."""
+    h = (int(x) * 374761393 + int(y) * 668265263 + int(s) * 2246822519) & 0xFFFFFFFF
+    h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+    return h ^ (h >> 16)
+
+
+def hsh_np(u, v, s=0):
+    u = (np.asarray(u, np.int64) + 4096).astype(np.uint64)
+    v = (np.asarray(v, np.int64) + 4096).astype(np.uint64)
+    h = (u * np.uint64(374761393) + v * np.uint64(668265263) + np.uint64(s * 2246822519 % 2 ** 32)) & np.uint64(0xFFFFFFFF)
+    h = ((h ^ (h >> np.uint64(13))) * np.uint64(1274126177)) & np.uint64(0xFFFFFFFF)
+    return h ^ (h >> np.uint64(16))
+
+
+def jag(i, s, amp=2):
+    return int(hsh(i, s) % (2 * amp + 1)) - amp
+
+
+def god_mask(shape, blobs, M=None):
+    """Union of ellipses (x, y, rx, ry) in cell coordinates on an array of `shape` (with the margin M)."""
+    M = Cell.M if M is None else M
+    H, W = shape[:2]
+    yy, xx = np.mgrid[0:H, 0:W]
+    xx, yy = xx - M, yy - M
+    m = np.zeros((H, W), bool)
+    for b in blobs:
+        x, y, rx = b[:3]
+        ry = b[3] if len(b) > 3 else rx
+        if rx < 1 or ry < 1:
+            continue
+        m |= ((xx - x) / (rx + 0.5)) ** 2 + ((yy - y) / (ry + 0.5)) ** 2 <= 1
+    return m, xx, yy
+
+
+def god_fill(a, mask, xx, yy, ox, oy, seed=0, stars=True, rim=True):
+    """The void inside the mass: dark violet with a dither, nebula wisps and stars fixed to the mass (ox, oy),
+    a pale violet rim along the top and left (so it reads on the dark floor)."""
+    u, v = xx - ox, yy - oy
+    a[mask] = (*GOD, 255)
+    a[mask & ((u + v) % 2 == 0) & ((u * 3 + v * 5) % 7 < 3)] = (*GOD_D, 255)
+    neb = (np.sin(u * 0.31 + v * 0.17 + seed) + np.sin(v * 0.43 - u * 0.11 + 2 * seed)) > 1.2
+    a[mask & neb & ((u + v) % 2 == 0)] = (*GOD_N, 255)
+    if stars:
+        h = hsh_np(u, v, seed)
+        a[mask & (h % 71 == 0)] = (*STAR_D, 255)
+        a[mask & (h % 157 == 3)] = (*STAR, 255)
+    if rim:
+        out = ~mask
+        top = np.zeros_like(mask); top[1:] = out[:-1]
+        left = np.zeros_like(mask); left[:, 1:] = out[:, :-1]
+        a[mask & (top | left)] = (*GOD_RIM, 255)
+
+
+def bubble(a, x, y, r, col=GOD_BUB, hi=GOD_BUB_HI):
+    if r <= 1:
+        px(a, x, y, col); px(a, x - 1, y - 1, hi)
+        return
+    ring(a, x, y, r, col, step=8 if r < 4 else 5)
+    px(a, x - r // 2, y - r // 2, hi)
+    if r >= 4:
+        px(a, x - r // 2 + 1, y - r // 2, hi)
+
+
+def bulge(a, x, y, rx, ry, lit=0):
+    """A pale blind bulge: a milky dome, shaded underneath, no pupil, nothing that looks back."""
+    base, sh, hi = BULGE, BULGE_SH, BULGE_HI
+    if lit:
+        base, sh = mix(BULGE, (255, 255, 255), 0.35 * lit), mix(BULGE_SH, BULGE, 0.4 * lit)
+    for yy in range(-ry, ry + 1):
+        hw = int(math.floor(rx * math.sqrt(max(0.0, 1 - (yy / (ry + 0.5)) ** 2)) + 0.3))
+        rect(a, x - hw, y + yy, x + hw, y + yy, base if yy < ry // 2 or ry < 2 else sh)
+    rect(a, x - rx + 1, y + ry, x + rx - 1, y + ry, sh)
+    px(a, x - rx // 2, y - ry + (1 if ry > 1 else 0), hi)
+
+
+def pop(a, x, y, r=3, big=False):
+    """A bubble bursting: short rays and a broken ring."""
+    for t in range(0, 360, 45):
+        n = 3 if big and t % 90 == 0 else 2
+        for rr in range(r, r + n):
+            px(a, x + int(round(rr * math.cos(math.radians(t)))), y + int(round(rr * math.sin(math.radians(t)))),
+               (255, 255, 255) if rr == r else POP)
+    ring(a, x, y, max(1, r - 2), GOD_BUB_HI, step=40)
+
+
+def god_shape(cx, cy, base, fx0, fx1, k=1.0, sw=0, ph=0, spill=True, up=True):
+    """The ellipses of the mass bulging out of the burst front (cx, cy: the hole's middle), bubbling with `ph`;
+    `k` < 1 sinks it back into the hole (the death)."""
+    wob = lambda i: (1 if (i + ph) % 3 == 0 else 0) - (1 if (i + 2 * ph) % 5 == 1 else 0)
+    B = [(cx + 1, cy + 1, 22 + sw, 17 + sw),                     # the core, bulging out of the hole
+         (cx - 20, cy - 2, 9 + sw // 2, 10), (cx + 23, cy + 1, 10 + sw // 2, 11),   # shoulders pushing past its sides
+         (cx - 9, cy - 12, 10, 7), (cx + 10, cy - 11, 10, 7),
+         (cx, cy + 17, 15 + sw, 11 + sw),                        # the belly, over the lower door
+         (cx - 19, cy + 26, 9, 10), (cx + 20, cy + 28, 10, 10)]  # lobes sagging down its sides to the floor
+    if spill:                                                     # and spilling over the plinth onto the floor
+        B += [(cx - 19, base - 3, 11, 4), (cx + 21, base - 3, 12, 4), (cx + 1, base - 2, 6, 3),
+              (fx1 + 10, base - 2, 4, 2), (fx0 - 9, base - 2, 3, 2)]
+    out = []
+    for i, (x, y, rx, ry) in enumerate(B):
+        rx, ry = rx + wob(i), ry + wob(i + 1)
+        if k < 1:
+            x, y = cx + (x - cx) * k, cy + (y - cy) * k
+            rx, ry = rx * k, ry * k
+        out.append((x, y, rx, ry))
+    return out
+
+
+def loose_reel(a, x, y, ang, P):
+    """A tape reel hanging loose (no glass in front of it any more)."""
+    disc(a, x, y, 7, REEL_RIM)
+    disc(a, x, y, 6, TAPE)
+    disc(a, x, y, 3, HUB)
+    px(a, x, y, (60, 56, 64))
+    for k in range(3):
+        th = math.radians(ang + k * 120)
+        hx, hy = x + 5 * math.cos(th), y + 5 * math.sin(th)
+        rect(a, hx, hy, hx, hy, (60, 56, 64))
+    for t in range(200, 280, 12):
+        px(a, x + int(round(7 * math.cos(math.radians(t)))), y + int(round(7 * math.sin(math.radians(t)))), (240, 242, 248))
+    px(a, x + 3, y + 4, TAPE_HI)
+
+
+def burst_frame(m, stage=0, **p):
+    """The rack bursts (phase 2) / migration (phase 3): the cabinet split in two, its front blown open, the god's
+    formless starry mass bulging out of it and over the plinth, the tape reels hanging loose. Every move is the
+    mass's: a pseudopod lifting, the mass swelling, bubbles bursting."""
+    g = p.get
+    CW, G, M = Cell.W, Cell.GROUND, Cell.M
+    P = pal(stage)
+    front = g("front", False)
+    dx, hop = g("dx", 0), g("hop", 0)
+    FW, SD = 54, (0 if front else 8)
+    xl = (CW // 2 - 27 if front else 10) + dx
+    fx0, fx1 = xl + SD, xl + SD + FW - 1
+    fc = (fx0 + fx1) // 2
+    base = G - hop
+    yb = base - 7
+    y0 = yb - 82
+    ph = g("ph", 0)
+    sx = g("split", 7)
+    k = g("k", 1.0)
+    sw = g("swell", 0)
+
+    # --- the vessel: the dozing cabinet (dead lamp, no loose cable), then its front torn out and the cabinet split
+    shell = cabinet_frame(Cab("doze"), stage, shell=True, no_whip=True, front=front, dx=dx, hop=hop, lamp="none",
+                          leds=g("leds", "awake"), ledk=ph, stopped=True, door=g("door", 0), pilot=g("pilot", True),
+                          _tag=p.get("_tag", "?"))
+    H_, W_ = shell.shape[:2]
+    hole = np.zeros((H_, W_), bool)
+    ht, hb = y0 + 28, y0 + 66
+    for y in range(ht - 2, hb + 2):
+        xL = fx0 + 3 + max(0, jag(y - y0, 1, 2))
+        xR = fx1 - 3 - max(0, jag(y - y0, 2, 2))
+        for x in range(xL, xR + 1):
+            yT = ht + max(0, jag(x - fx0, 3, 2)) - (1 if (x - fx0) % 11 == 5 else 0)
+            yB = hb - max(0, jag(x - fx0, 4, 1))
+            if yT <= y <= yB and 0 <= y < H_ and 0 <= x < W_:
+                hole[y, x] = True
+    rim_out = grow(hole, False) & ~hole & (shell[..., 3] > 0)
+    rim_in = hole & grow(~hole, False)
+    shell[hole] = (*INSIDE, 255)
+    yy_, xx_ = np.nonzero(hole)
+    dark = hole.copy()
+    dark[yy_[(yy_ - ht) > 8], xx_[(yy_ - ht) > 8]] = False
+    shell[dark & ((np.indices(hole.shape).sum(0)) % 2 == 0)] = (*INSIDE_D, 255)
+    shell[rim_in] = (*mix(P["sh2"], (0, 0, 0), 0.35), 255)
+    shell[rim_out] = (*P["hi"], 255)
+    for j, x in enumerate(range(fx0 + 7, fx1 - 5, 6)):        # torn wires hanging from the top edge
+        col = WIRES[j % 3]
+        n = 3 + (hsh(j, 7) % 4)
+        for i in range(n):
+            xx = x + (1 if i >= n - 1 and j % 2 else 0)
+            if 0 <= ht + 1 + i < H_:
+                shell[ht + 1 + i, xx] = (*col, 255)
+    # the split: everything right of a jagged line pushed sx px out; the gap dark inside
+    cut = np.zeros_like(shell)
+    gap = np.zeros(shell.shape[:2], bool)
+    zig = (0, 1, 2, 3, 2, 1, 0, -1, -2, -1)                    # a zig-zag crack, top to bottom
+    xs_of = lambda y: fc - 1 + zig[(y - y0 + 40) // 2 % 10] + (jag(y - y0, 5, 1) if (y - y0) % 7 == 3 else 0)
+    for y in range(H_):
+        row = shell[y]
+        if not row[..., 3].any():
+            continue
+        xs = xs_of(y)
+        cut[y, :xs + 1] = row[:xs + 1]
+        if y0 - 5 <= y < y0 + 67:                              # (the lower door and the plinth hold: the switch stays whole)
+            cut[y, min(W_, xs + 1 + sx):] = row[xs + 1:W_ - sx]
+            if row[xs, 3] > 0 or row[min(W_ - 1, xs + 1), 3] > 0:
+                cut[y, xs + 1:xs + 1 + sx] = (*INSIDE_D, 255)
+                gap[y, xs + 1:xs + 1 + sx] = True
+                cut[y, xs] = (*INK, 255)
+                if xs + 1 + sx < W_:
+                    cut[y, xs + 1 + sx] = (*INK, 255)
+        else:
+            cut[y, xs + 1:] = row[xs + 1:]
+    shell = cut
+    if k > 0.3:                                                # the void shows all the way up the split
+        gy, gx = np.mgrid[0:H_, 0:W_]
+        god_fill(shell, gap, gx, gy, fc, y0, seed=3, rim=False)
+    layers = [(14, shell)]
+    hx0, hx1 = fx0, fx1 + sx                                   # (the right half now ends sx further out)
+    cx, cy = fc + sx // 2, (ht + hb) // 2 + 1
+
+    # --- the mass
+    blobs = god_shape(cx, cy, base, hx0, hx1, k, sw, ph, spill=k > 0.55, up=k > 0.7)
+    mass = part()
+    mk, xx, yy = god_mask(mass.shape, blobs)
+    if k > 0.02 and mk.any():
+        god_fill(mass, mk, xx, yy, cx, cy, seed=3)
+        inside = lambda x, y: 0 <= y + M < mk.shape[0] and 0 <= x + M < mk.shape[1] and mk[int(y) + M, int(x) + M]
+        for j in range(5):                                     # bubbles rising through it
+            bx = cx + (-11, 6, -3, 13, 1)[j]
+            by = cy + 34 - ((ph * 3 + j * 11) % 44)
+            r = 1 + (j + ph) % 3 + (1 if j == 1 else 0)
+            if inside(bx, by) and inside(bx, by - r) and inside(bx - r, by) and inside(bx + r, by):
+                bubble(mass, bx, by, r)
+        if k >= 0.7:                                           # pale sealed bulges: blind, odd, never a pair
+            lit = g("bulge", 0)
+            bulge(mass, cx - 8, cy - 4, 4 + (1 if lit else 0), 3 + (1 if lit > 1 else 0), lit)
+            bulge(mass, cx + 10, cy + 9, 3, 2)
+            bulge(mass, cx + 3, cy + 20, 4, 2)
+            bulge(mass, cx - 18, cy + 27, 2, 1)
+        layers.append((26, outline(mass)))
+
+    # --- the reels, hanging loose on their tape
+    if not g("no_reels", False):
+        rl = part()
+        sway = (0, 1, 1, 0, -1, -1)[ph % 6]
+        tops = [(fx0 + 7, ht + 1), (hx1 - 7, ht + 1)]          # dangling off the torn top corners, swinging a pixel
+        hubs = [(fx0 - 1 + sway, ht + 26 + (1 if ph % 3 == 2 else 0)), (hx1 + 3 - sway, ht + 36)]
+        if front:
+            hubs = [(fx0 + 1 + sway, ht + 26), (hx1 - 1 - sway, ht + 34)]
+        for (tx, ty), (rx_, ry_) in zip(tops, hubs):
+            for (x_, y_) in bezier((tx, ty), ((tx + rx_) / 2 + 2, (ty + ry_) / 2), (rx_ + 2, ry_ - 7), 24):
+                px(rl, x_, y_, TAPE)
+            loose_reel(rl, rx_, ry_, ph * 25 + rx_, P)
+        layers.append((32, outline(rl)))
+
+    # --- a pseudopod (set D; at rest a lobe lying on the floor)
+    pod = g("pod", "rest")
+    if not front and k > 0.55 and pod:
+        wb = (hx1 + 2, base - 5)
+        wpath = dict(
+            rest=[wb, (hx1 + 6, base - 1), (hx1 + 11, base - 3)],
+            lift1=[wb, (hx1 + 12, base - 2), (CW - 10, base - 18)],
+            lift2=[wb, (hx1 + 18, base - 6), (CW - 11, base - 38)],
+            lift3=[wb, (hx1 + 22, base - 20), (CW - 16, base - 60)],
+            slam=[wb, (hx1 + 10, base), (CW - 5, base - 3)],
+            lie=[wb, (hx1 + 10, base - 3), (CW - 6, base - 3)],
+            back=[wb, (hx1 + 6, base), (CW - 14, base - 3)],
+        )[pod]
+        pts = bezier(*wpath, 30)
+        n = len(pts)
+        discs = [(x_, y_ - (1 if pod == "lie" and (i // 5) % 2 and i > 8 else 0), 6 - 3.0 * i / (n - 1)) for i, (x_, y_) in enumerate(pts)]
+        discs.append((pts[-1][0] - 1, pts[-1][1], 4))               # a knob at its tip
+        pl = part()
+        pm, pxx, pyy = god_mask(pl.shape, [(x_, y_, r_, r_) for x_, y_, r_ in discs])
+        god_fill(pl, pm, pxx, pyy, cx, cy, seed=3)
+        if pod in ("lift2", "lift3"):
+            bubble(pl, int(pts[n // 2][0]), int(pts[n // 2][1]), 1)
+        layers.append((52 if pod.startswith("lift") else 28, outline(pl)))
+
+    # --- B.U.D.D.Y. 2.0's migration: teal clamps bitten onto the mass, teal cables, a small progress bar
+    LAST["grip"] = (cx + 1, cy - 12)
+    if m.look == "clamp" and k > 0.55:
+        cl = part()
+        row = lambda y: np.nonzero(mk[int(y) + M])[0] - M
+        yl, yr = cy - 2, cy + 6
+        lx_, rx_ = int(row(yl).min()), int(row(yr).max())
+        cables = [((lx_ - 3, yl), (lx_ - 12, yl + 18), (1, base - 26)),
+                  ((rx_ + 3, yr), (rx_ + 10, yr - 16), (CW - 2, cy - 30))]
+        for (s_, c_, e_) in cables:
+            pts = bezier(s_, c_, e_, 30)
+            for i in range(len(pts) - 1):
+                thick(cl, pts[i], pts[i + 1], 2, BR_SH)
+            for (x_, y_) in pts[::2]:
+                px(cl, x_, y_, BR)
+        for (x_, y_, s_) in ((lx_, yl, 1), (rx_, yr, -1)):    # C-clamps biting the edge (s_: which way the jaws face)
+            bx = x_ - 3 * s_
+            rect(cl, bx - (1 if s_ > 0 else 0), y_ - 6, bx + (0 if s_ > 0 else 1), y_ + 6, BR)
+            rect(cl, bx, y_ - 6, x_ + 3 * s_, y_ - 5, BR)
+            rect(cl, bx, y_ + 5, x_ + 3 * s_, y_ + 6, BR)
+            rect(cl, bx, y_ - 6, x_ + 3 * s_, y_ - 6, BR_HI)
+            rect(cl, bx - (1 if s_ > 0 else 0), y_ - 6, bx - (1 if s_ > 0 else 0), y_ + 6, BR_HI if s_ > 0 else BR_SH)
+            px(cl, x_ + 3 * s_, y_ - 4, (236, 244, 240)); px(cl, x_ + 3 * s_, y_ + 4, (236, 244, 240))   # the bolts
+        if k > 0.7:                                            # a collar round the stalk over the cap
+            ty_ = y0 - 3                                       # a staple across the split on the cap
+            rect(cl, cx - 9, ty_ - 1, cx + 5, ty_, BR)
+            rect(cl, cx - 9, ty_ - 1, cx + 5, ty_ - 1, BR_HI)
+            rect(cl, cx - 9, ty_, cx - 9, ty_ + 2, BR); rect(cl, cx + 5, ty_, cx + 5, ty_ + 2, BR_SH)
+            px(cl, cx - 2, ty_, (236, 244, 240))
+            pts = bezier((cx - 9, ty_), (cx - 14, ty_ - 4), (xl + 12, y0 - 8), 20)
+            for i in range(len(pts) - 1):
+                thick(cl, pts[i], pts[i + 1], 2, BR_SH)
+        prog = g("prog", 0.3)                                  # the progress bar, on the left half's cap (no digits)
+        bx0, bx1, by0, by1 = xl + 1, xl + 23, y0 - 13, y0 - 8
+        rect(cl, xl + 11, by1, xl + 13, y0 - 4, BR_SH)
+        rect(cl, bx0, by0, bx1, by1, BR_SH)
+        rect(cl, bx0 + 1, by0 + 1, bx1 - 1, by1 - 1, (22, 30, 38))
+        fill_ = bx0 + 1 + int(round((bx1 - bx0 - 2) * prog))
+        if fill_ > bx0 + 1:
+            rect(cl, bx0 + 1, by0 + 1, fill_, by1 - 1, BR)
+            rect(cl, bx0 + 1, by0 + 1, fill_, by0 + 1, BR_HI)
+        layers.append((40, outline(cl)))
+
+    LAST["head_bottom"] = ht - 1                               # (the death glitch keeps the header whole)
+    LAST["hands"] = {"a": LAST["grip"], "b": LAST["grip"]}
+
+    out = blank()
+    core = np.zeros(out.shape[:2], bool)
+    for z, lyr in sorted(layers, key=lambda q: q[0]):
+        if z == 14:
+            over(out, lyr, M, M)
+            core[M:M + H_, M:M + W_] |= lyr[..., 3] > 0
+            continue
+        over(out, lyr)
+        core |= lyr[..., 3] > 0
+    fx = part()
+    for where in g("pops", []):                                # bubbles bursting on its skin
+        at = dict(top=(cx + 2, cy - 51), left=(cx - 22, cy - 13), right=(cx + 25, cy - 9), low=(cx - 6, cy + 30),
+                  belly=(cx + 9, cy + 14))[where]
+        pop(fx, at[0], at[1], 3, big=where == "top")
+    pulse = g("pulse", 0)                                      # set E: the mass swells, rings go out of it
+    for kk in range(pulse):
+        rr = 26 + 4 * kk
+        col = (255, 255, 255) if kk == pulse - 1 else (200, 176, 255)
+        ring(fx, cx + 1, cy, rr, col, step=3, skip=lambda t: 60 < t < 120)
+    for th_ in g("things", []):
+        over(fx, THINGS[th_["kind"]](fc + th_["x"], G + th_["y"], **th_["kw"]))
+    over(out, fx)
+    contour(out, core, g("tell", None))
+    return fit(out, f"azathoth-burst-{m.look}-c{stage} {p.get('_tag', '?')}")
+
+
+class Burst:
+    def __init__(self, look):
+        self.look, self.name = look, "azathoth-burst-" + look
+
+    def frame(self, stage=0, **p):
+        return burst_frame(self, stage, **p)
+
+
+GODPUFF = (150, 120, 226)
+
+
+def burst_rows(look):
+    """The awake (burst) and clamped (migration) sheets: the same 17 rows and five sets as the dozing rack, but the
+    mass does the tell. A "heard you": it jerks, a pale bulge swells, bubbles burst; B the snore: it swells and
+    rattles, bubbles burst and throw packets; C callers: a coiled cord rises out of the puddle; D a pseudopod lifts
+    and slams along the floor; E the mass swells and rings go out of it."""
+    clamp = look == "clamp"
+    P_ = lambda k: dict(prog=0.22 + 0.06 * k) if clamp else {}
+    f = lambda **k: w(**{**P_(k.pop("pk", 0)), **k})
+    rattle = lambda k=0: LN(((-40, -70 + k, 3, True), (-40, -52 - k, 4, True), (-40, -34, 2, True),
+                             (36, -72 + k, 3, True), (36, -54 - k, 4, True), (36, -36, 2, True)), col=(200, 176, 255))
+    jerk = lambda k=0: LN(((-44, -86, 4 + k, False), (-45, -66, 5 + k, False), (-44, -46, 4 + k, False), (-45, -26, 3 + k, False)),
+                          col=(200, 186, 236))
+    impact = lambda: LN(((35, -64, 4, False), (37, -56, 5, False), (35, -48, 3, False)), col=(255, 255, 255))
+    vpuff = lambda y=-104: PUFF(((-4, y, 2), (-2, y - 3, 2), (-5, y - 6, 1)), col=GODPUFF)
+    rows = dict(
+        idle=[f(ph=i, pk=i, swell=(0, 0, 1, 0)[i]) for i in range(4)],
+        walk=[f(ph=i, pk=i % 4, dx=(0, 0, 1, 0, 0, -1)[i], swell=(0, 1, 1, 0, 0, 1)[i]) for i in range(6)],
+        windup=[f(dx=2, ph=1, bulge=1, swell=1),
+                f(dx=3, ph=2, bulge=2, swell=1, things=[jerk()]),
+                f(tell="shot", dx=3, ph=3, bulge=2, swell=2, things=[jerk(1)])],
+        attack=[f(dx=3, ph=4, swell=2, bulge=1, pops=["top", "left"]),
+                f(dx=2, ph=5, swell=1, pops=["right"]),
+                f(dx=1, ph=0, things=[vpuff()])],
+        hit=[f(dx=-2, swell=-1, ph=1, things=[impact()]), f(dx=-1, ph=2)],
+        surprised=[f(hop=2, dx=-2, swell=2, bulge=1, pops=["top"],
+                     things=[LN(((-30, -100, 3, True), (32, -100, 3, True)))]),
+                   f(dx=-2, swell=1, ph=1),
+                   f(ph=2, swell=-1, things=[PT("swirl", -2, -96)]),
+                   f(ph=3, swell=1, bulge=1),
+                   f(hop=1, ph=4, swell=3, bulge=2, pops=["top", "left", "right"],
+                     things=[LN(((-42, -80, 3, False), (44, -82, 3, False), (-38, -100, 2, True), (38, -100, 2, True)),
+                                col=(255, 255, 255))])],
+        windup_b=[f(dx=-1, swell=1, ph=1), f(dx=1, swell=0, ph=2, things=[rattle()]),
+                  f(tell="shot", dx=-2, swell=2, ph=3, things=[rattle(1)])],
+        attack_b=[f(dx=1, swell=2, ph=4, pops=["left", "right"],
+                    things=[PT("packets", -40, -62, pts=((0, 0), (-1, 10), (79, -4), (78, 8))), rattle()]),
+                  f(swell=1, ph=5, pops=["belly"], things=[PT("packets", -40, -66, pts=((-2, 2), (81, 2)))]),
+                  f(swell=0, ph=0, things=[PUFF(((-38, -60, 2), (-40, -63, 1)), col=GODPUFF)])],
+        windup_c=[f(ph=1, pops=["low"]), f(ph=2, things=[PT("cord", 2, -6, n=3)]),
+                  f(tell="soft", ph=3, swell=1, things=[PT("cord", 2, -6, n=6),
+                                                         LN(((-8, -20, 2, True), (11, -20, 2, True), (-10, -16, 2, False), (12, -16, 2, False), (1, -24, 2, True)))])],
+        attack_c=[f(ph=4, swell=1, things=[LN(((-16, -2, 6, False), (24, -2, 6, False), (-14, -6, 4, False), (24, -6, 4, False)),
+                                              col=(220, 200, 255)), PT("cord", 2, -6, n=8)]),
+                  f(ph=5, things=[PT("cord", 2, -6, n=3)]),
+                  f(ph=0, things=[PUFF(((4, -6, 2), (8, -8, 1)), col=GODPUFF)])],
+        windup_d=[f(pod="lift1", ph=1), f(pod="lift2", ph=2, dx=-1),
+                  f(tell="body", pod="lift3", ph=3, dx=-1, swell=1, things=[PUFF(((35, -4, 2), (39, -6, 1)), col=GODPUFF)])],
+        attack_d=[f(pod="slam", ph=4, dx=1, things=[PT("arc", 28, -24, r=20, a0=-95, a1=-5, col=(226, 214, 255), dim=(150, 130, 210)),
+                                                    PT("stars", 38, -7, pts=((0, 0), (12, -2)), col=POP),
+                                                    PUFF(((32, -6, 2), (44, -7, 2), (47, -5, 1), (37, -9, 1)), col=GODPUFF),
+                                                    LN(((34, -3, 3, False), (42, -3, 4, False)), col=(255, 255, 255))]),
+                  f(pod="lie", ph=5, things=[PT("stars", 42, -5, pts=((0, 0),), col=POP)]),
+                  f(pod="back", ph=0, things=[PUFF(((36, -3, 2), (40, -5, 1)), col=GODPUFF)])],
+        windup_e=[f(pulse=1, swell=1, ph=1), f(pulse=2, swell=2, ph=2),
+                  f(tell="shot", pulse=3, swell=3, ph=3, bulge=1)],
+        attack_e=[f(pulse=4, swell=3, ph=4, pops=["top", "left", "right", "belly"]), f(pulse=2, swell=1, ph=5),
+                  f(ph=0, things=[vpuff()])],
+        turn=[f(front=True, ph=1, pk=1)],
+    )
+    # death: the mass flares, then sinks back into its vessel; the lower door drops open on the power switch
+    rows["death_poses"] = [
+        f(hop=1, swell=3, bulge=2, ph=1, pops=["top", "left", "right"]),
+        f(k=0.7, door=1, ph=2, pk=2),
+        f(k=0.42, door=2, ph=3, leds="doze", pk=1),
+        f(k=0.18, door=3, ph=4, leds="off"),
+        f(k=0.0, door=3, leds="off", things=[vpuff(-90)]),
+        f(k=0.0, door=3, leds="off", things=[PUFF(((-5, -96, 2), (-3, -100, 1), (-6, -101, 1)), col=(176, 170, 180))]),
+    ]
+    rows["jolt"] = rows["death_poses"][0]
+    rows["tells"] = dict(windup="shot", windup_b="shot", windup_c="soft", windup_d="body", windup_e="shot")
+    rows["aim"] = dict(A=("grip", None), B=("grip", None), C=("grip", None), D=("grip", None), E=("grip", None))
+    return rows
+
+
 def install():
     B.THINGS.update(THINGS_AZ)
     B.FX.update({"packets", "cord"})
@@ -661,8 +1115,10 @@ def main():
     strips = {}
     for look, base in (("doze", "boss-azathoth"), ("awake", "boss-azathoth-awake"), ("clamp", "boss-azathoth-clamped")):
         set_cell(*CELL)
-        rows = rows_for(look)
-        m = Cab(look)
+        if look == "doze":
+            rows, m = rows_for(look), Cab(look)
+        else:                                        # (lore §22: the rack bursts; migration)
+            rows, m = burst_rows(look), Burst(look)
         for st in (0, 3):
             anchors = {}
             sh = make_sheet(base, CELL, NROWS, st, m, rows, anchors)
