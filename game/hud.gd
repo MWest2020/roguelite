@@ -334,7 +334,7 @@ var power_state := 0
 var power_t := 0.0
 ## The sign's plate (props/queue-sign.png) and the rectangle of its blank panel.
 var queue_sign_tex: Texture2D = null
-const QUEUE_SIGN_AT := Vector2(40, 21)
+const QUEUE_SIGN_AT := Vector2(8, 21)
 
 
 ## Lore phase 4: an ending is still rolling.

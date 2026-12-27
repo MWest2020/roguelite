@@ -1599,7 +1599,8 @@ func _physics_process(_delta: float) -> void:
 	_hud.touch_on = _touch.active
 	# The hitbox is drawn above the HUD (style guide §3 rule 1), but not above a menu or the
 	# first screen's explainer.
-	_hitbox.visible = not _hud.waiting and not _hud.options_open and _hud.menu_page < 0 and not _shift_choice and not _front_up() and not _pause_open
+	_hitbox.visible = not _hud.waiting and not _hud.options_open and _hud.menu_page < 0 and not _shift_choice and not _front_up() and not _pause_open \
+		and _power_state == 0
 	_pause.visible = _pause_open and not _options_open and not _menu_open
 	_pause.touch_on = _touch.active
 	if _front != null:
@@ -1995,11 +1996,13 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 			if sim.tick - last >= gap:
 				_flash_tick[id] = sim.tick
 			flash = true
-	s.modulate = (SOFT_FLASH if big else HIT_FLASH) if flash else _enemy_tint
+	# Lore phase 4: an `untinted` type keeps its own colours (Rack 0's beige, not the band's wash).
+	var tn: Color = Color.WHITE if pack.enemy_defs()[en.type[k]].get("untinted", false) else _enemy_tint
+	s.modulate = (SOFT_FLASH if big else HIT_FLASH) if flash else tn
 	# v0.17 round 4: every tell's contour pulses white at the lock and just before it goes (the
 	# shader reads a blue of 2 or more as the pulse; silhouette.gdshader).
 	if glint and not flash:
-		s.modulate = Color(_enemy_tint.r, _enemy_tint.g, _enemy_tint.b + 2.0, _enemy_tint.a)
+		s.modulate = Color(tn.r, tn.g, tn.b + 2.0, tn.a)
 	# (Round 3: no z lift for a colleague in a tell: it drew it over the player and the front walls;
 	# the crowd keeps its distance instead, CoreSim SPACE.)
 	s.z_index = 0
@@ -2496,7 +2499,8 @@ func _floor_events() -> void:
 		if ev[2] >= 1:
 			_fx.shake = maxf(_fx.shake, 0.32 if ev[2] == 2 else 0.14)
 		if ev[2] == 2 and not sim.ev_final:
-			_hud.toast(tr("UI_BOSS_DOWN") % tr(def["name"]))
+			# Lore phase 4: Rack 0 down is not the way out yet: the switch first.
+			_hud.toast(tr("FINALE_DOWN") if sim.finale_on else tr("UI_BOSS_DOWN") % tr(def["name"]))
 	if sim.ev_power_off:
 		# Lore phase 4: Rack 0 is switched off: black and silence first; the ending waits for "On?".
 		_power_state = 1
@@ -3492,6 +3496,8 @@ func _load_music_settings() -> void:
 
 
 func _set_options_open(open: bool) -> void:
+	if open and _power_state > 0:
+		return
 	_options_open = open
 	_hud.options_open = open
 	_hud.title_line = open and _front != null and not _front_on

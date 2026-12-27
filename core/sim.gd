@@ -6176,7 +6176,7 @@ func _process_kills() -> void:
 			# (in overtime the hall comes back, its finale and ending do not)
 			if fin is Dictionary and floor_index < (floor_cfg.get("floors", []) as Array).size():
 				finale_on = true
-				finale_pos = kill.pos + Vector2(0, 30)
+				finale_pos = room.resolve_circle(kill.pos + Vector2(0, 70), PLAYER_BODY, false)
 				finale_left = float(fin.get("hold", 3.0))
 				var pushers = fin.get("pushers", null)
 				if pushers is Dictionary:

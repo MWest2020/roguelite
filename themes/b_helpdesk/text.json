@@ -4401,10 +4401,8 @@
       ]
     },
     "Het einde van kwartaal 3": {
-      "FINALE_HOLD": {
-        "nl": "Ingedrukt houden: AAN/UIT",
-        "en": "Hold: POWER"
-      },
+      "FINALE_DOWN": {"nl": "Rack 0 ligt stil. Onderaan zit een schakelaar.", "en": "Rack 0 is down. There is a switch at the bottom."},
+      "FINALE_HOLD": {"nl": "Ingedrukt houden (of tikken): AAN/UIT", "en": "Hold (or tap): POWER"},
       "FINALE_ON": {
         "nl": "Aan?",
         "en": "On?"
