@@ -822,6 +822,8 @@ func _seat_reaction(k: int) -> int:
 ## heard (a pixel ripple, bigger when it just heard you), and after it falls the power switch
 ## with the hold's progress.
 var _heard_flash := 0
+## main.gd PLAYER_FEET: the player's feet, screen pixels below its position.
+const RETICLE_FEET := 21.0
 func _court() -> void:
 	for o in sim.enemies.count:
 		if sim.enemies.alive[o] == 0:
@@ -852,7 +854,8 @@ func _court() -> void:
 	if blind_up:
 		# Round 3: the heard spot as a clear pixel reticle on the floor (an ink-edged ring, four
 		# ticks and a dot, breathing), and a double ripple each time it hears you.
-		var hc := GameView.to_screen(sim.heard_pos).round()
+		# (at the feet where the shot was fired: the player's position plus its feet offset)
+		var hc := (GameView.to_screen(sim.heard_pos) + Vector2(0, RETICLE_FEET)).round()
 		if _heard_flash > 0:
 			_heard_flash -= 1
 			var f := (24 - _heard_flash) / 24.0
@@ -866,7 +869,8 @@ func _court() -> void:
 			var r: Rect2 = Rect2(hc + tk.position, tk.size)
 			draw_rect(r.grow(1.0), ink)
 			draw_rect(r, rc)
-		draw_rect(Rect2(hc - Vector2(1, 1), Vector2(2, 2)), rc)
+		draw_rect(Rect2(hc - Vector2(1, 1), Vector2(3, 3)), ink)
+		draw_rect(Rect2(hc, Vector2.ONE), rc)
 	if sim.finale_on:
 		var sw := _t("power_switch")
 		var fc := GameView.to_screen(sim.finale_pos)
@@ -901,6 +905,15 @@ func set_cinematic(on: bool) -> void:
 
 
 
+var _husk_room := -1
+var _husk_alive := false
+var _husk_t := -1
+## Ticks the freed animation of a boss lasts (EnemyAnim's glitch, daze and walk-off, about 1.8 s).
+const HUSK_WAIT := 110
+## main.gd FEET: a colleague's sprite stands that many screen pixels below its position.
+const HUSK_FEET := 18.0
+
+
 ## Round 3: a boss with a `finale` stays where it stood once freed (Rack 0, switched off): its walk
 ## strip's first frame, dark, on its spawn spot, in its own hall.
 func _husk() -> void:
@@ -909,16 +922,35 @@ func _husk() -> void:
 	var def: Dictionary = pack.enemy_defs()[sim.floor.boss_type]
 	if not def.get("finale", null) is Dictionary or not def.get("spawn", null) is Array:
 		return
+	if _husk_room != sim.room_id:
+		_husk_room = sim.room_id
+		_husk_alive = false
+		_husk_t = -1
 	for e in sim.enemies.count:
 		if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
+			_husk_alive = true
+			_husk_t = -1
 			return
 	if not (sim.finale_on or sim.floor.room(sim.room_id).cleared or cinematic):
 		return
+	# Round 4: freed here and now, the husk waits until the boss's own freed animation is over
+	# (no two Racks at once); on a later visit it is simply there.
+	if _husk_alive and not cinematic:
+		if _husk_t < 0:
+			_husk_t = sim.tick
+		if sim.tick - _husk_t < HUSK_WAIT:
+			return
 	var rel := str(def.get("sprite", ""))
 	if rel.is_empty() or not ResourceLoader.exists(pack.dir + rel):
 		return
 	var tex := pack.texture(rel)
 	var fw := tex.get_width() / maxi(int(def.get("frames", 4)), 1)
-	var foot := GameView.to_screen(Vector2(def["spawn"][0], def["spawn"][1])) + Vector2(0, float(def.get("hurtbox", {}).get("down", 8)) * GameView.SCALE)
+	# (the feet where main.gd stands a colleague's sprite: its position plus FEET screen pixels)
+	var foot := GameView.to_screen(Vector2(def["spawn"][0], def["spawn"][1])) + Vector2(0, HUSK_FEET)
 	draw_texture_rect_region(tex, Rect2(Vector2(foot.x - fw / 2.0, foot.y - tex.get_height()).floor(), Vector2(fw, tex.get_height())),
-		Rect2(0, 0, fw, tex.get_height()), Color(0.42, 0.40, 0.48, 1.0))
+		Rect2(0, 0, fw, tex.get_height()), Color(0.42, 0.40, 0.48, 1.0) if not cinematic else Color(0.85, 0.85, 0.9, 1.0))
+	# (in the ending it is on again: lit, with one green status light)
+	if cinematic:
+		var led := Vector2(foot.x - 2.0, foot.y - tex.get_height() * 0.55).floor()
+		draw_rect(Rect2(led - Vector2.ONE, Vector2(4, 4)), Color("#14121C"))
+		draw_rect(Rect2(led, Vector2(2, 2)), Color("#6BFF8E") if (sim.tick / 20) % 2 == 0 else Color("#3FBF63"))

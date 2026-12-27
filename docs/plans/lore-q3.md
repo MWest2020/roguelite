@@ -965,3 +965,30 @@ The open points of §18's rescores:
 - **The crossfade bump:** a quick way back into the hall fades the loop out from where it was; the first loop after the stems fades in from silence.
 - **Behaviour tests** (`tests/unit/test_phase4_view.gd`): the party colours differ in hue; the stems and the loop fade (no hard cut); the snore's packets fly at the heard spot; the beam gives the player away.
 - **Balance re-measured** (the bot, the same seeds, after the aimed volleys, the beam's noise and the guard per piper): Azathoth **115, 138, 390 s** against Nyarlathotep's 171, 93, 306 s, about 0.7 to 1.5 times.
+
+## 20. Round 4 on phase 4 (27 Dec 2026)
+
+**Bugs from §19's rescore**
+- The freed colleagues' animations are cleared at the power-off (they stepped only with the sim, so one stood frozen in the dark and the ending).
+- The husk waits until Rack 0's own freed animation is over (no two Racks), and stands on main.gd's FEET line (it sat 14 px high).
+- A dropped prop takes the party colour.
+- The reticle sits at the player's feet with even ticks.
+- The colour test measures the colour you see: each party's corrupted sprites times their tint under the band's real wash.
+
+**Queue architecture** (rooms.json templates with `band` queue, named by the band's `room_templates`; every other band draws from the templates without a `band`, the same list as before)
+- `wachtrij_lanes` and `wachtkamer`:
+  - belt barriers on chrome stanchions as lanes: they block walking, not shots;
+  - rows of waiting chairs as cover;
+  - a take-a-number dispenser.
+- No desks along the walls (`desks` [0, 0]) and no computers (`screens` [0, 0]) on floor 16.
+- A "now serving" board on the back wall ties the queue to the number: "Now serving: 99 - N" over "You are number N".
+
+**Parties that read** (measured on the corrupted sprites):
+- the Platform: developers, programmers, account managers, in cyan;
+- the Greats: customers, engagement farmers, ambassadors, in amber (no green Dagon);
+- the Outer: researchers, printers, influencers, in violet.
+
+**Bounds**
+- The queue bases' carpet runs up to the back wall's foot (no starry strip where colleagues seemed to stand in space).
+- The band's `space` (1.35) widens the colleagues' personal space so the crowd keeps apart.
+- The board hangs in the cleared top-left corner.

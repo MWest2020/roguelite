@@ -336,7 +336,13 @@ var power_state := 0
 var power_t := 0.0
 ## The sign's plate (props/queue-sign.png) and the rectangle of its blank panel.
 var queue_sign_tex: Texture2D = null
-const QUEUE_SIGN_AT := Vector2(8, 21)
+var now_serving_tex: Texture2D = null
+## Your ticket on the now-serving board (the number served is this less the queue number).
+const QUEUE_TICKET := 99
+## The board's two blank panels (props/now-serving.png).
+const SERVING_TOP := Rect2(4, 6, 96, 10)
+const SERVING_BOTTOM := Rect2(4, 19, 96, 10)
+const QUEUE_SIGN_AT := Vector2(40, 22)
 
 
 ## Lore phase 4: an ending is still rolling.
@@ -1905,6 +1911,11 @@ func _queue_sign() -> void:
 	# (round 3: never together with a ticker plate: the sign waits until the banner has gone)
 	if _intro_time > 0.0 or _banner_time > 0.0 or _toast_time > 0.0:
 		return
+	# Round 4: the "now serving" board when the theme has it: the number being served (your ticket
+	# less the rooms still between you and the boss) over your place in the queue.
+	if now_serving_tex != null:
+		_now_serving()
+		return
 	var key := "QUEUE_NOW" if queue_n == 0 else ("QUEUE_NEXT" if queue_n == 1 else "QUEUE_NUMBER")
 	var text := tr(key) % queue_n if key == "QUEUE_NUMBER" else tr(key)
 	var tw := _small.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x
@@ -1919,3 +1930,17 @@ func _queue_sign() -> void:
 	var blink := queue_n == 1 and (Time.get_ticks_msec() / 500) % 2 == 0
 	# (the sign's blank panel: x 4-67, y 7-18 of props/queue-sign.png)
 	_say(_small, SMALL_SIZE, text, Vector2(floorf(at.x + (w - tw) / 2.0), at.y + (14.0 if queue_sign_tex != null else 10.0)), Color("#9DFFB2") if not blink else Color("#E9FFE9"))
+
+
+
+func _now_serving() -> void:
+	var at := QUEUE_SIGN_AT
+	draw_texture(now_serving_tex, at)
+	var lines := [tr("QUEUE_SERVING") % (QUEUE_TICKET - queue_n), tr("QUEUE_NEXT") if queue_n == 1 else tr("QUEUE_NUMBER") % queue_n]
+	var rects := [SERVING_TOP, SERVING_BOTTOM]
+	var blink := queue_n == 1 and (Time.get_ticks_msec() / 500) % 2 == 0
+	for k in 2:
+		var r: Rect2 = rects[k]
+		var tw := _small.get_string_size(lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x
+		var col := Color("#FFC36A") if k == 0 else (Color("#E9FFE9") if blink else Color("#9DFFB2"))
+		_say(_small, SMALL_SIZE, lines[k], Vector2(floorf(at.x + r.position.x + (r.size.x - tw) / 2.0), at.y + r.position.y + 8.0), col)

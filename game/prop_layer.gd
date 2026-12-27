@@ -41,10 +41,13 @@ func _rebuild() -> void:
 	for s in _sprites:
 		s.queue_free()
 	_sprites.clear()
-	if _room.template < 0 or _room.template >= pack.room_templates.size():
-		return
+	var tdef: Dictionary = _room.template_def
+	if tdef.is_empty():
+		if _room.template < 0 or _room.template >= pack.room_templates.size():
+			return
+		tdef = pack.room_templates[_room.template]
 	var kit: Dictionary = pack.meta.get("room", {})
-	for p in pack.room_templates[_room.template].get("props", []):
+	for p in tdef.get("props", []):
 		var rel: String = kit.get(p.get("sprite", ""), "")
 		if rel.is_empty():
 			continue

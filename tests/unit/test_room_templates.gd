@@ -12,7 +12,9 @@ const BAND_BOTTOM := 460
 
 
 func _templates() -> Array:
-	return ThemePack.open("b_helpdesk").room_templates
+	# (lore phase 4, round 4: the band-only templates keep the same rules)
+	var pack := ThemePack.open("b_helpdesk")
+	return pack.room_templates + pack.band_templates
 
 
 func _room_from(t: Dictionary, mirror: bool) -> RoomLayout:

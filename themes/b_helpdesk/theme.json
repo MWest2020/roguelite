@@ -150,7 +150,10 @@
     "workstation_back": "room/workstation-back.png",
     "meeting_table": "room/meeting-table.png",
     "copier_station": "room/copier-station.png",
-    "planter": "room/planter.png"
+    "planter": "room/planter.png",
+    "queue_belt": "room/queue-belt.png",
+    "queue_chairs": "room/queue-chairs.png",
+    "queue_dispenser": "room/queue-dispenser.png"
   },
   "lighting": {
     "_doc": "game/light_view.gd, the only source of the floor light: cones and pools under the ceiling panels (game px), free floor pools [x, y, rx, ry, weight], hard bands with a dithered seam, a vignette; eyeGlow: the glow of the possessed teal eyes (main.gd).",
@@ -218,6 +221,7 @@
     "bulge": "props/nyarl-bulge.png",
     "audience": "props/audience.png",
     "queue_sign": "props/queue-sign.png",
+    "now_serving": "props/now-serving.png",
     "kpi_tile": "props/kpi-tile.png",
     "power_switch": "props/power-switch.png",
     "audience_react": "props/audience-react.png",
