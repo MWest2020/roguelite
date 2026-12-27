@@ -9,10 +9,12 @@ the door gaps and the back wall's foot (y 59) are exactly those of every other l
   - the back wall band (rows 18-56) is a dark nebula wall: dithered violet and magenta clouds,
     small stars, a faint dotted grid and one flat "held line" with a small blip now and then;
   - the floor is a worn office carpet laid over the void: carpet tiles in a warm brown with
-    alternating pile, a bound edge, a walked path between the four doors, coffee rings. The void
-    shows along the side and front edges (ragged, 6-14 px) and through a few torn gaps, with
-    stars; the carpet's cut edge shows its thickness where the void is below it, and the void's
-    violet light catches its rim;
+    alternating pile, a bound edge, a walked path between the four doors, coffee rings. Along the
+    back wall the carpet runs right up to the wall's foot (no void strip there, so nobody walking
+    along the wall stands in space); the void shows only along the side edges (ragged, 3-7 px,
+    opening 8 px below the wall's foot) and the front edge (2-6 px), and through a few torn gaps,
+    with stars; the carpet's cut edge shows its thickness where the void is below it, and the
+    void's violet light catches its rim;
   - fragments of earlier floors float in front of the nebula wall, out of reach, each on a broken
     slab of its own floor: the helpdesk desk with its monitor (grey-blue carpet tile), HR's potted
     plant (warm wood), a boardroom chair (dark parquet), the roof's satellite dish (gravel), and a
@@ -449,20 +451,25 @@ WEAR = [  # per base: path width, path wear, bald spots, holes [(cx, cy, rx, ry)
 ]
 
 
+CARPET_TOP_CLEAR = 8                 # the side margins start this far below the wall's foot
+
+
 def carpet_shape(i, fm):
     """The carpet's outline over the floor: ragged margins along the sides and the front, tongues
-    out to the four doors, a near-straight top edge under the back wall."""
+    out to the four doors. Along the back wall it runs right up to the wall's foot (and under it):
+    no void between the wall and the carpet, and the side margins only open 8 px lower, tapering in
+    over 8 more rows, so the back corners are carpet too."""
     m = np.zeros((H, W), bool)
-    left = 6 + np.round(8 * noise1(200 + i, H, 22)).astype(int)
-    right = 6 + np.round(8 * noise1(300 + i, H, 22)).astype(int)
-    top = np.round(2.4 * noise1(400 + i, W, 30)).astype(int)
-    bottom = 4 + np.round(6 * noise1(500 + i, W, 26)).astype(int)
+    left = 3 + np.round(4 * noise1(200 + i, H, 22)).astype(int)
+    right = 3 + np.round(4 * noise1(300 + i, H, 22)).astype(int)
+    bottom = 2 + np.round(4 * noise1(500 + i, W, 26)).astype(int)
+    y_open = WALL_BOTTOM + 1 + CARPET_TOP_CLEAR
     for y in range(WALL_BOTTOM + 1, FLOOR_BOTTOM):
         s = side_w(y)
-        x0, x1 = s + left[y], W - s - right[y]
+        k = min(max((y - y_open) / 8.0, 0.0), 1.0)
+        x0, x1 = s + int(round(left[y] * k)), W - s - int(round(right[y] * k))
         m[y, x0:x1] = True
     for x in range(W):
-        m[:WALL_BOTTOM + 1 + top[x], x] = False
         m[FLOOR_BOTTOM - bottom[x]:, x] = False
     # tongues to the doors
     for y in range(SIDE_DOOR_Y - 17, SIDE_DOOR_Y + 18):
@@ -474,7 +481,7 @@ def carpet_shape(i, fm):
     # a few frayed bites along the edge
     Y, X = np.mgrid[0:H, 0:W]
     edge = m & ~erode(m, 1)
-    bite = edge & (hashf(X, Y, 600 + i) < 0.07)
+    bite = edge & (hashf(X, Y, 600 + i) < 0.07) & (Y >= WALL_BOTTOM + 1 + CARPET_TOP_CLEAR)
     m &= ~bite
     return m & fm
 
@@ -541,7 +548,10 @@ def draw_carpet(a, i, fm):
         ring = (d > 2.6) & (d < 3.8) & ~((X - rx > 1) & (Y - ry < -1))
         col[ring] = np.array([42, 28, 26])
     # the bound edge: a dark binding 2 px wide with a light pinstripe inside it
-    inner1 = erode(shape | holes, 1)
+    # (the carpet runs on under the back wall, so there is no binding along the wall's foot)
+    whole = shape | holes
+    whole[:WALL_BOTTOM + 1] = whole[WALL_BOTTOM + 1]
+    inner1 = erode(whole, 1)
     inner2 = erode(inner1, 1)
     inner3 = erode(inner2, 1)
     bind = (shape | holes) & ~inner2

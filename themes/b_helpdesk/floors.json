@@ -1957,46 +1957,46 @@
    "drift": 0.2,
    "final": true,
    "ending": "END_Q3_",
-   "_doc": "Lore phase 4 (docs/plans/lore-q3.md §5): quarter 3, floor 16, the Hold Queue past the portal. Every room's sign says how many rooms lie between you and the boss (`queue_sign`, game side: a breadth-first count on the floor map), and the hold music gets louder as the number goes down (`queue_music`). All three parties at once: the Platform (the developers, the prototypes), the Greats (the deep ones, the marketeers) and the Outer (the researchers, the ethics board), with cross-party `rivals` (band level: they shove and fight each other; floors 1-15 keep their own). The canteen host is a piper on his break (`host` piper). The boss is Azathoth, Rack 0 (`final`, ending END_Q3_: the off-and-on-again ending).",
+   "_doc": "Lore phase 4 (docs/plans/lore-q3.md §5): quarter 3, floor 16, the Hold Queue past the portal. Every room's sign says how many rooms lie between you and the boss (`queue_sign`, game side: a breadth-first count on the floor map), and the hold music gets louder as the number goes down (`queue_music`). All three parties at once: the Platform (the developers, the programmers, the account managers), the Greats (the customers, the engagement farmers, the ambassadors) and the Outer (the researchers, the printers, the influencers), with cross-party `rivals` (band level: they shove and fight each other; floors 1-15 keep their own). The canteen host is a piper on his break (`host` piper). The boss is Azathoth, Rack 0 (`final`, ending END_Q3_: the off-and-on-again ending).",
    "hint": "BOSS_HINT_QUEUE_",
    "types": [
     "de_developer",
     "de_programmeur",
-    "de_prototype",
-    "de_dagon",
-    "de_marketeer",
-    "de_influencer",
+    "de_accountmanager",
+    "de_klant",
+    "de_engagementboer",
+    "de_ambassadeur",
     "de_onderzoeker",
-    "de_ethicus",
-    "de_consultant"
+    "de_printer",
+    "de_influencer"
    ],
    "bosses": [
     "boss_azathoth"
    ],
    "screens": [
-    1,
-    2
-   ],
+   0,
+   0
+  ],
    "rivals": [
     [
      "de_developer",
-     "de_dagon"
+     "de_klant"
     ],
     [
      "de_programmeur",
      "de_onderzoeker"
     ],
     [
-     "de_prototype",
-     "de_marketeer"
+     "de_accountmanager",
+     "de_engagementboer"
     ],
     [
-     "de_dagon",
-     "de_ethicus"
+     "de_klant",
+     "de_printer"
     ],
     [
-     "de_influencer",
-     "de_consultant"
+     "de_ambassadeur",
+     "de_influencer"
     ],
     [
      "de_onderzoeker",
@@ -2006,18 +2006,18 @@
    "squads": [
     [
      "de_developer",
-     "de_dagon",
+     "de_klant",
      "de_onderzoeker"
     ],
     [
-     "de_prototype",
-     "de_marketeer",
-     "de_ethicus"
+     "de_accountmanager",
+     "de_engagementboer",
+     "de_printer"
     ],
     [
      "de_programmeur",
-     "de_influencer",
-     "de_consultant"
+     "de_ambassadeur",
+     "de_influencer"
     ]
    ],
    "elite": {
@@ -2027,17 +2027,33 @@
       "name": "ELITE_QUEUE_ESCALATION",
       "types": [
        "de_developer",
-       "de_dagon",
+       "de_klant",
        "de_onderzoeker",
-       "de_prototype"
+       "de_accountmanager"
       ],
       "hp": 1.3
      }
     ]
    },
    "speech": 1,
-   "quirk": {"elite": 1.3},
-   "type_tints": {"_doc": "Lore phase 4 improvement round: the three parties in their own colour (the Platform cold cyan, the Greats amber, the Outer violet), on this band only", "de_developer": "#7FE3FF", "de_programmeur": "#7FE3FF", "de_prototype": "#7FE3FF", "de_dagon": "#FFC36A", "de_marketeer": "#FFC36A", "de_influencer": "#FFC36A", "de_onderzoeker": "#D9A2FF", "de_ethicus": "#D9A2FF", "de_consultant": "#D9A2FF"},
+   "quirk": {
+    "elite": 1.3
+   },
+   "type_tints": {
+    "_doc": "Lore phase 4, round 4: the three parties in their own colour on this band only (PartyTint): the Platform cold cyan, the Greats amber, the Outer violet; each party's colleagues picked so the colour reads on their corrupted sprites (tests/unit/test_phase4_view.gd measures it)",
+    "de_developer": "#7FE3FF",
+    "de_programmeur": "#7FE3FF",
+    "de_accountmanager": "#7FE3FF",
+    "de_klant": "#FFC36A",
+    "de_engagementboer": "#FFC36A",
+    "de_ambassadeur": "#FFC36A",
+    "de_onderzoeker": "#D9A2FF",
+    "de_printer": "#D9A2FF",
+    "de_influencer": "#D9A2FF"
+   },
+   "room_templates": ["wachtrij_lanes", "wachtkamer"],
+   "desks": [0, 0],
+   "space": 1.35,
    "queue_sign": true,
    "decor": false,
    "queue_music": true,

@@ -198,7 +198,7 @@ func test_cross_party_rivals_only_in_the_queue() -> void:
 	var s := Util.sim("QUEUE003")
 	s.start_floor(15)
 	var a := type_of(s, "de_developer")
-	var b := type_of(s, "de_dagon")
+	var b := type_of(s, "de_klant")
 	check(s._is_rival(a, b), "the Platform and the Greats shove in the queue")
 	var s2 := Util.sim("QUEUE004")
 	s2.start_floor(12)

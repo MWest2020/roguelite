@@ -46,6 +46,48 @@
     {"sprite": "workstation", "foot": [274, 208]},
     {"sprite": "planter", "foot": [732, 424]}
    ]
+  },
+  {
+   "id": "wachtrij_lanes",
+   "band": "queue",
+   "_doc": "Lore phase 4, round 4: the Hold Queue's lanes: four belt barriers (stanchions and a belt: they block walking, not shots) as two lanes either side of the middle, two rows of waiting chairs (cover), a take-a-number dispenser; only the band that names it (floors.json room_templates) draws it",
+   "obstacles": [
+    {"rect": [120, 186, 248, 14], "blocksShots": false},
+    {"rect": [592, 186, 248, 14], "blocksShots": false},
+    {"rect": [120, 330, 248, 14], "blocksShots": false},
+    {"rect": [592, 330, 248, 14], "blocksShots": false},
+    {"rect": [150, 422, 168, 28], "blocksShots": true},
+    {"rect": [642, 422, 168, 28], "blocksShots": true},
+    {"rect": [860, 130, 24, 20], "blocksShots": true}
+   ],
+   "props": [
+    {"sprite": "queue_belt", "foot": [244, 200]},
+    {"sprite": "queue_belt", "foot": [716, 200]},
+    {"sprite": "queue_belt", "foot": [244, 344]},
+    {"sprite": "queue_belt", "foot": [716, 344]},
+    {"sprite": "queue_chairs", "foot": [234, 450]},
+    {"sprite": "queue_chairs", "foot": [726, 450]},
+    {"sprite": "queue_dispenser", "foot": [872, 150]}
+   ]
+  },
+  {
+   "id": "wachtkamer",
+   "band": "queue",
+   "_doc": "Lore phase 4, round 4: the Hold Queue's waiting room: two rows of chairs up front (cover), two belt barriers below as lanes, a take-a-number dispenser",
+   "obstacles": [
+    {"rect": [150, 160, 168, 28], "blocksShots": true},
+    {"rect": [642, 160, 168, 28], "blocksShots": true},
+    {"rect": [120, 380, 248, 14], "blocksShots": false},
+    {"rect": [592, 380, 248, 14], "blocksShots": false},
+    {"rect": [84, 446, 24, 20], "blocksShots": true}
+   ],
+   "props": [
+    {"sprite": "queue_chairs", "foot": [234, 188]},
+    {"sprite": "queue_chairs", "foot": [726, 188]},
+    {"sprite": "queue_belt", "foot": [244, 394]},
+    {"sprite": "queue_belt", "foot": [716, 394]},
+    {"sprite": "queue_dispenser", "foot": [96, 466]}
+   ]
   }
  ]
 }

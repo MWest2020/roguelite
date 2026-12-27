@@ -886,7 +886,7 @@ func start_room(index: int, entry_door: int = -1) -> void:
 	room_index = index
 	turrets.clear()
 	_reset_motion()
-	room = RoomLayout.generate(rng.layout, index, ordinary_types(), wave_sizes, room_templates)
+	room = RoomLayout.generate(rng.layout, index, ordinary_types(), wave_sizes, _plain_templates())
 	proj.clear()
 	eshots.clear()
 	_volleys.clear()
@@ -943,7 +943,7 @@ func start_floor(index: int) -> void:
 	var passives: Array[ItemDef] = pools[1]
 	var cfg := floor_cfg.duplicate()
 	cfg["wave_sizes"] = wave_sizes
-	cfg["room_templates"] = room_templates
+	cfg["room_templates"] = _plain_templates()
 	cfg["weapons"] = weapons
 	cfg["passives"] = passives
 	_apply_band(index, cfg)
@@ -1087,9 +1087,15 @@ func _apply_band(index: int, cfg: Dictionary) -> void:
 			grown.append(maxi(mini(mini(int(size) + int(sc.get("wave_base", 0)) + int(float(sc["wave"]) * index), int(sc.get("wave_cap", 40))) + int(sc.get("cycle_wave", 0)) * quarter, WAVE_MAX), 1))
 		cfg["wave_sizes"] = grown
 	# Lore phase 2: a band may bring its own computer kinds and floor vents.
-	for key in ["types", "boss_types", "boss_count", "screens", "notes", "quirk", "spawners", "squads", "computers", "vents"]:
+	for key in ["types", "boss_types", "boss_count", "screens", "notes", "quirk", "spawners", "squads", "computers", "vents", "desks"]:
 		if band.has(key):
 			cfg[key] = band[key]
+	# Lore phase 4, round 4: a band's own room templates (`room_templates`: ids of rooms.json
+	# templates marked with that `band`): the Hold Queue's lanes and waiting rows. Every other band
+	# draws from the templates without a `band`, as before (the same list in the same order).
+	if band.get("room_templates", null) is Array:
+		var ids: Array = band["room_templates"]
+		cfg["room_templates"] = room_templates.filter(func(t): return ids.has(str(t.get("id", ""))))
 	# v0.5 band quirks (floors.json `quirk`): the enemies' speed, more or fewer computers.
 	var q: Dictionary = band.get("quirk", {})
 	speed_mult *= float(q.get("speed", 1.0))
@@ -1424,6 +1430,12 @@ func _is_rival(ta: int, tb: int) -> bool:
 				_band_rivals[int(idx[str(pr[0])]) * 1024 + int(idx[str(pr[1])])] = true
 				_band_rivals[int(idx[str(pr[1])]) * 1024 + int(idx[str(pr[0])])] = true
 	return _band_rivals.has(ta * 1024 + tb)
+
+
+## The room templates without a `band` (lore phase 4: the band-only ones are left out, so every
+## older floor draws from exactly the list it always had).
+func _plain_templates() -> Array:
+	return room_templates.filter(func(t): return not (t as Dictionary).has("band"))
 
 
 func _store_pickups() -> void:
@@ -5565,6 +5577,7 @@ const SPACE_PUSH := 0.2
 
 
 func _separate_enemies() -> void:
+	var space_mult := float(band.get("space", 1.0))
 	# Round 10: who gives way, once per colleague (not per pair: the fuzzer's frame time).
 	_give.resize(enemies.count)
 	for e in enemies.count:
@@ -5581,7 +5594,8 @@ func _separate_enemies() -> void:
 			if dist_sq >= min_d * min_d:
 				# v0.17 personal space: the drawn colleagues are wider than their bodies, so two
 				# within SPACE x their bodies drift apart gently (a crowd stays readable, no blob).
-				var room_d := min_d * SPACE
+				# (lore phase 4, round 4: a band's `space` widens it: the Hold Queue's crowd keeps apart)
+				var room_d := min_d * SPACE * space_mult
 				# Round 4: also while one of them winds up (its held pose needs the room most); never
 				# during a dash.
 				# Round 9 (agy): only a walking colleague gives way; one that is planted, pausing,

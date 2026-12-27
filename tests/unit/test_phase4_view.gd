@@ -14,7 +14,7 @@ func test_party_colours_read_apart_and_skip_untinted() -> void:
 			band = b
 	var wash := Color("#B9A4FF")
 	var hues := []
-	for id in ["de_developer", "de_dagon", "de_onderzoeker"]:
+	for id in ["de_developer", "de_klant", "de_onderzoeker"]:
 		var c := PartyTint.of({"id": id}, band, wash)
 		hues.append(c.h)
 	for i in 3:
@@ -23,7 +23,7 @@ func test_party_colours_read_apart_and_skip_untinted() -> void:
 			d = minf(d, 1.0 - d)
 			check(d > 0.12, "parties %d and %d differ in hue (%.2f)" % [i, j, d])
 	eq(PartyTint.of({"id": "boss_azathoth", "untinted": true}, band, wash), Color.WHITE, "Rack 0 keeps its own colours")
-	eq(PartyTint.of({"id": "de_klant"}, band, wash), wash, "anyone else takes the band's wash")
+	eq(PartyTint.of({"id": "de_stagiair"}, band, wash), wash, "anyone else takes the band's wash")
 	eq(PartyTint.of({"id": "de_developer"}, {}, wash), wash, "no party colours on other floors")
 
 
@@ -88,3 +88,43 @@ func test_the_beam_is_heard() -> void:
 		s.tick += 1
 	s._update_beam()
 	check(s.heard_pos.distance_to(s.player_pos) < 1.0, "a beam gives the player away")
+
+
+
+## Round 4: the colour you see, not the tint: each party's corrupted sprites (stage 3, as on floor
+## 16) times their PartyTint under the band's real wash land in their own hue, saturated enough to
+## read (agy: "no amber party is legible": the green lizard is out of the amber party).
+func test_the_visible_party_colours() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	var band: Dictionary = {}
+	for b in pack.floor_config({})["floors"]:
+		if str(b.get("id", "")) == "queue":
+			band = b
+	var wash := Color(str(band.get("tint", "#FFFFFF"))).lerp(Color(0.42, 0.25, 0.85), 0.16)
+	var want := {"#7FE3FF": [0.48, 0.64, "cyan"], "#FFC36A": [0.02, 0.16, "amber"], "#D9A2FF": [0.66, 0.86, "violet"]}
+	var defs := {}
+	for d in pack.enemy_defs():
+		defs[str(d.get("id", ""))] = d
+	var tints: Dictionary = band["type_tints"]
+	for id in tints:
+		if str(id).begins_with("_"):
+			continue
+		var d: Dictionary = defs[id]
+		var anim: Dictionary = d.get("anim", {})
+		var rel := str(anim.get("variants", {}).get("3", anim.get("sheet", d["sprite"])))
+		var img: Image = (load(pack.dir + rel) as Texture2D).get_image()
+		img.decompress()
+		var sum := Vector3.ZERO
+		var n := 0
+		for y in range(0, img.get_height(), 2):
+			for x in range(0, img.get_width(), 2):
+				var c := img.get_pixel(x, y)
+				if c.a > 0.5:
+					sum += Vector3(c.r, c.g, c.b)
+					n += 1
+		var m := sum / maxf(n, 1)
+		var t := PartyTint.of(d, band, wash)
+		var seen := Color(m.x * t.r, m.y * t.g, m.z * t.b)
+		var w: Array = want[str(tints[id]).to_upper()]
+		check(seen.h >= float(w[0]) and seen.h <= float(w[1]), "%s reads %s (hue %.2f)" % [id, w[2], seen.h])
+		check(seen.s >= 0.2, "%s is coloured enough to read (saturation %.2f)" % [id, seen.s])
