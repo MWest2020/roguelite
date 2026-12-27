@@ -508,6 +508,14 @@ func _draw() -> void:
 	# Round 3: Rack 0 stays in its hall, switched off; in the ending's cinematic it is all there is.
 	# (drawn after the court, so the god's mass stays behind his vessel)
 	if cinematic:
+		# (sprites made after the cinematic began, the pedestals and the way up the room-clear
+		# brings, are hidden as well, and come back with the rest)
+		for sp in _sprites:
+			if is_instance_valid(sp) and sp.visible:
+				sp.set_meta("cin_vis", true)
+				sp.visible = false
+		if drain_t >= 0.0:
+			_azathoth_mass()
 		_husk()
 		return
 	_hall_light()
@@ -967,9 +975,9 @@ func _husk() -> void:
 	# (the feet where main.gd stands a colleague's sprite: its position plus FEET screen pixels)
 	var foot := GameView.to_screen(Vector2(def["spawn"][0], def["spawn"][1])) + Vector2(0, HUSK_FEET)
 	draw_texture_rect_region(tex, Rect2(Vector2(foot.x - fw / 2.0, foot.y - tex.get_height()).floor(), Vector2(fw, tex.get_height())),
-		Rect2(0, 0, fw, tex.get_height()), (Color(0.75, 0.72, 0.8, 1.0) if husk != null else Color(0.42, 0.40, 0.48, 1.0)) if not cinematic else Color(1, 1, 1, 1))
+		Rect2(0, 0, fw, tex.get_height()), (Color(0.75, 0.72, 0.8, 1.0) if husk != null else Color(0.42, 0.40, 0.48, 1.0)) if not cinematic or drain_t >= 0.0 else Color(1, 1, 1, 1))
 	# (in the ending it is on again: lit, with one green status light)
-	if cinematic:
+	if cinematic and drain_t < 0.0:
 		# (round 5: a 4 px lamp with a soft glow round it, blinking slowly)
 		var led := Vector2(foot.x - 2.0, foot.y - tex.get_height() * 0.55).floor()
 		var on := (sim.tick / 30) % 2 == 0

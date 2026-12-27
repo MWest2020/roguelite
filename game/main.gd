@@ -1637,9 +1637,12 @@ func _physics_process(_delta: float) -> void:
 	# still while the quarter's ending and the credits roll (the hall is cleared).
 	if _q3_ending and not _hud.ending_on():
 		_q3_ending = false
-	_hud.cinematic = _q3_ending
-	_objects.set_cinematic(_q3_ending)
-	_drops.visible = not _q3_ending
+	# (also during the drain at the power-off: the cleared room, its rewards and the achievement
+	# plate stay hidden until after the ending)
+	var cine := _q3_ending or _power_state == 1
+	_hud.cinematic = cine
+	_objects.set_cinematic(cine)
+	_drops.visible = not cine
 	# Round 3: in the dark and in the ending, nothing of the fight shows: no touch controls, no
 	# drifting junk, no familiars.
 	var cin := _q3_ending or _power_state > 0
@@ -2534,8 +2537,12 @@ func _floor_events() -> void:
 		# Lore phase 4: Rack 0 is switched off: black and silence first; the ending waits for "On?".
 		_power_state = 1
 		_power_t = 0.0
-		# (the drain starts on this very frame: the god's mass is still known to the object layer)
+		# (the drain starts on this very frame: the god's mass is still known to the object layer,
+		# and the cleared room is hidden from this frame on)
 		_objects.drain_t = 0.0
+		_hud.cinematic = true
+		_objects.set_cinematic(true)
+		_drops.visible = false
 		# Round 4: the freed colleagues' animations step only with the sim, which now stands still:
 		# off with them, or their first frame stays in the dark and the ending.
 		for f in _freed:
