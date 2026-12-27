@@ -2498,7 +2498,7 @@ func _floor_events() -> void:
 					if sim.enemies.alive[e] != 0 and sim.enemies.type[e] == int(tl[0]):
 						var tkey := str(tpat["phase_ticker"]) + str(int(sim.enemies.pat_phase[e]))
 						if pack.string_keys.has(tkey):
-							_hud.toast(tr(tkey))
+							_hud.toast(tr(tkey), true)
 						break
 	# Lore phase 3: Nyarlathotep rises with a new mask: its name on the ticker (NYARL_MASK_<phase>).
 	for m in sim.ev_moves:
@@ -2507,7 +2507,7 @@ func _floor_events() -> void:
 				if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2 and pack.enemy_defs()[sim.enemies.type[e]].get("audience", false):
 					var key := "NYARL_MASK_%d" % int(sim.enemies.pat_phase[e])
 					if m[0] == "rise" and pack.string_keys.has(key):
-						_hud.toast(tr(key))
+						_hud.toast(tr(key), true)
 					break
 	for ev in sim.ev_defeated:
 		var def: Dictionary = pack.enemy_defs()[ev[1]]
@@ -4390,7 +4390,9 @@ func _phase4_frame(dt: float) -> void:
 		AudioServer.set_bus_mute(0, true)
 		if _power_state == 1:
 			_touch.take_action()       # (a tap in the dark does not skip "On?")
-			if _power_t >= 3.0:
+			# Azathoth round 3: first the god drains back into his vessel (DRAIN_TIME), then black.
+			_objects.drain_t = _power_t if _power_t < ObjectLayer.DRAIN_TIME else -1.0
+			if _power_t >= ObjectLayer.DRAIN_TIME + 3.0:
 				_power_state = 2
 				_power_t = 0.0
 		elif _power_state == 2 and (Input.is_action_just_pressed("use") or Input.is_action_just_pressed("ui_accept") or _touch.take_action() \
@@ -4401,7 +4403,8 @@ func _phase4_frame(dt: float) -> void:
 				_music.set_silent(false)
 			_hud.ending(_q3_ending_lines(), tr("UI_FINAL_BILL") % _hud.money(sim.invoice))
 			_q3_ending = true
-	_hud.power_state = _power_state
+	# (the drain shows before the dark: the overlay waits for it)
+	_hud.power_state = 0 if _power_state == 1 and _power_t < ObjectLayer.DRAIN_TIME else _power_state
 	_hud.power_t = _power_t
 
 

@@ -110,13 +110,13 @@ func test_quiet_too_long_and_it_finds_you() -> void:
 	check(s.heard_pos.distance_to(s.player_pos) < 30.0, "\"Are you still there?\"")
 
 
-## While any piper plays it takes half damage; with all silent, full.
+## While the four pipers play it takes 0.6 of its damage (a tenth off each); with all silent, full.
 func test_the_pipers_halve_its_damage() -> void:
 	var r := boss_sim("AZAT0005")
 	var s: CoreSim = r[0]
 	var e: int = r[1]
 	s._refresh_taken_mult(e)
-	check(absf(s.enemies.taken_mult[e] - 0.5) < 0.01, "dozing: half damage (%.2f)" % s.enemies.taken_mult[e])
+	check(absf(s.enemies.taken_mult[e] - 0.6) < 0.01, "lulled: 0.6 of the damage (%.2f)" % s.enemies.taken_mult[e])
 	for p in pipers(s):
 		s.enemies.hp[p] = 0.0
 		s.damage_enemy(p, 0.001, 0)

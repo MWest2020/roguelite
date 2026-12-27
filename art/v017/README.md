@@ -1021,7 +1021,8 @@ blind idiot god Azathoth, Lord of All Things, encircled by his flopping horde of
 lulled by the thin monotonous piping of a daemoniac flute held in nameless paws" (*The Haunter of the Dark*) and "that
 last amorphous blight of nethermost confusion which blasphemes and bubbles at the centre of all infinity" (*The
 Dream-Quest of Unknown Kadath*). So the god is a formless, bubbling, blind mass of void and stars; Rack 0 is only the
-vessel he seeped into in his sleep. All-ages: no gore, no teeth, no eyes (blind: pale sealed bulges only). No text or
+vessel he seeped into in his sleep. All-ages: no gore, no teeth, no eyes
+(blind: since the second pass nothing pale, only dim sealed folds). No text or
 digits; nothing tilted or turned. Deterministic: the textures are integer hashes and fixed-seed value noise, a second
 run gives the same bytes. Cells and row layouts unchanged (96 x 112, 17 rows, 576 x 1904), so the game data holds.
 
@@ -1031,30 +1032,66 @@ run gives the same bytes. Cells and row layouts unchanged (96 x 112, 17 rows, 57
 - **Phase 1** `boss-azathoth(-c3)` (and the `characters/` idle strips): the dozing rack as before, plus short runs of
   faint violet seeping out of the panel seams (a bead creeping out now and then, a dot down the lower door's edge) and
   a slow violet bubble rising behind the smoked glass between the reels, a step a frame.
-- **Phase 2, "the rack bursts"** `boss-azathoth-awake(-c3)` (`burst_frame`, `burst_rows`): the dozing cabinet with its
-  lamp gone, the front torn open (dark inside, torn wires), split by a zig-zag crack 7 px wide with the void showing
-  in it (the lower door and plinth hold, so the power switch stays whole); the god's mass bulges out of the hole, past
-  the cabinet's sides and over the plinth onto the floor: violet-black, dithered, nebula wisps, stars, a pale violet
-  rim, bubbles rising, four pale sealed bulges (never a pair); the two tape reels hang loose on their tape. The mass
-  does every tell: A it jerks, a bulge swells and brightens, bubbles burst; B it swells and rattles, bubbles burst and
-  throw packets; C a coiled cord rises out of the puddle; D a bulbous pseudopod lifts up the right side and slams along
-  the floor (at rest a lobe on the floor); E it swells and rings go out of it. Death: it flares, then sinks back into
-  the vessel; the lower door drops open on the rocker switch.
-- **Phase 3, "migration"** `boss-azathoth-clamped(-c3)`: the burst look plus B.U.D.D.Y. 2.0's teal C-clamps bitten onto
-  the mass's sides, teal cables out to the cell's edges, a teal staple across the crack on the cap and the small teal
-  progress bar (no digits) on the left of the cap, filling frame by frame.
-- **`props/azathoth-mass.png`** 1280 x 180 (4 frames of 320 x 180): the god himself, drawn under the rack: a heaving
-  heap of void lumps (each lit on its upper left, creased where it meets the next) with fixed stars, rising and
-  bursting bubbles, six pale blind bulges, short bulbous pseudopods that reach and draw back a few px; darkest in the
-  middle where the rack stands; the edge falls off in a 9 px halo through a 4x4 ordered dither (alpha only 0 or 255).
-  Frames swap only the bubbling and the pseudopods. **Anchor: frame pixel (160, 150) sits on the rack's feet**
-  (object_layer.gd `MASS_FOOT`). Mean luma of its opaque pixels 28.7 (max 206, the brightest star), mean saturation
-  0.57, opaque share 0.71: dark enough that the pink shots stay the brightest thing on it.
-- **`props/azathoth-dancers.png`** 104 x 26 (4 frames of 26 x 26): a mindless amorphous dancer, a blob of void a step
-  lighter than the mass (so it reads in front of it) with a pale rim and an ink edge, two stars, no face: sitting,
-  stretched up off the floor (a dithered shadow), flopped over at the top, splatted wide.
+- **Second pass, 27 Dec 2026 ("not a mainframe").** The reviews: the beige rack still dominated every phase, the mass
+  read as pretty starry goo, the pale bulges as pebbles, the dancers as jellybeans with white outlines and eye dots. So
+  the rack now shatters, the mass is near-black violet and writhes, nothing on the god is pale, and the dancers lost
+  their faces. Same concept sources, same rules (no gore, no text or digits, nothing tilted or turned: every change
+  between frames is a new drawing or a small translation). Check images:
+
+      cd /tmp && uv run --quiet --with pillow --with numpy python <repo>/art/v017/azathoth_check.py <out dir> --cosmic2
+        (cosmic2-check-<sheet>.png, cosmic2-check-props.png, cosmic2-check-hall-p2.png / -p3.png and -2x: the hall in
+         phase 2 and 3; cosmic2-check-ending.png: the drain's frames round the husk)
+
+- **Phase 2, "the rack shatters"** `boss-azathoth-awake(-c3)` (`burst_frame`, `burst_rows`): of the cabinet only a
+  jagged lower shell is left (the lower door with the power switch, the plinth with its hatch, a stub of the side; its
+  top edge a few long torn breaks with a light lip) and four shards cut out of the cabinet floating apart, each bobbing
+  a pixel on its own beat (the header's two halves with their indicator lamps, a stripe piece with a tape reel hanging
+  off it on its tape, a piece of the vented door). The god's mass stands in the shell and is the body: in every live
+  frame 71-73 % of the figure's pixels (the shell, shards, reel and floor cables the rest). Metaball lobes in four
+  dithered near-black violet tones (`G_T`, darkest (8, 5, 15)), lit only along their upper-left outline with a 1 px dim
+  violet rim, deep creases where lobes meet, heaving surface lobes (a dark dome, a dim lit arc, a crease under it), two
+  bulbous pseudopods, a ring of outer lobes that each shift, swell and shrink on their own beat (4 frames to a loop), so
+  the outline changes every frame; drips over the shell's torn lip; a few dim stars and dim bubbles. Blind: no eyes and
+  nothing pale on it, only three dim sealed folds (never a pair). The tells are the mass's: A it jerks and its crown lobe
+  rears up 3-8 px, the shards jolt, dim bubbles burst; B it swells and rattles, throws packets; C the hatch in the
+  shell's plinth opens and a coiled cord rises; D a pseudopod lifts up the right side and slams along the floor (at
+  rest a lobe on the floor); E it swells and rings go out of its upper half. Death: it flares, then sinks into the
+  shell; the shards drop to the floor beside it; the lower door drops open on the whole rocker switch.
+- **Phase 3, "migration"** `boss-azathoth-clamped(-c3)`: the mass has swallowed the shards (only a corner of the plinth
+  pokes out at its foot; 77-78 % of the figure is mass), a little narrower so the clamps fit. B.U.D.D.Y. 2.0's bold teal
+  C-clamps bite its left and right sides and its crown: 3 px spines and jaws with a light top-left edge (`BR_HI`) and a
+  dark lower-right one, bolts, screw handles; the mass bulges out between the jaws. 3 px teal cables with a light ridge
+  run from the side clamps down into floor plugs, a third from the crown clamp to a small teal progress bar (no
+  digits) in the cell's top left, filling frame by frame. The body teal is (50, 150, 146), under the game's glow rule.
+  Death as phase 2 (it lets the shards go, the clamps fall away).
+- **Anchors** (anchors.json style, from the cell's bottom-centre): every set's aim is the crown of the mass,
+  A tell (2, -96) / strike (2, -86), B (-3, -88) / (0, -88), C (-1, -88), D (-2, -88) / (0, -88), E (-1, -90), the same
+  in both sheets. The cells, row layout (17 rows, 576 x 1904) and feet (row 110) are unchanged.
+- **`props/azathoth-mass.png`** 1280 x 180 (4 frames of 320 x 180): the god himself under the rack, now near-black
+  violet (`M_TONES`, five tones from (7, 4, 13)): the lumps only faintly lit, creased where they meet; the rim of
+  outer lumps writhes (each shifts 4-6 px and swells or shrinks on its own beat) and the pseudopods reach, draw back
+  and curl one way then the other, so the outer silhouette changes every frame; about a third of the old stars,
+  dimmer; dim bubbles; no pale bulges. The dithered falloff stays (a 9 px halo, alpha only 0 or 255).
+  **Anchor: frame pixel (160, 150) sits on the rack's feet** (object_layer.gd `MASS_FOOT`). Mean luma of its opaque
+  pixels 16.2 (was 28.7), max 119 (a rare star), opaque share 0.72: the pink shots are by far the brightest thing on it.
+- **`props/azathoth-dancers.png`** 104 x 26 (4 frames of 26 x 26): a mindless amorphous dancer, a shape of void (body
+  (30, 20, 52), a step lighter than the mass so it reads in front of it) with a dim violet rim (lighter, (118, 90, 190),
+  on its top-left edge; never white) and an ink edge; no face, no eyes, no dots, no stars. It flops: slumped, stretched
+  up off the floor (a dithered shadow), flopped over to one side, splatted wide. The body (without the ink) stays inside
+  columns 3-22 and rows 4-21 in every frame, the central 20 x 18 (its collider).
 - **`props/azathoth-burst.png`** 420 x 140 (3 frames of 140 x 140), the rack's feet at (70, 119) (object_layer.gd draws
   it at 0.85 of its height): 1 the dozing rack shaken, its lamp flaring, violet cracks with white cores across the
-  front, light leaking from the seams, a wisp of void over the cap; 2 the rack split wide, a puff of starry void
-  bursting out with rays, bubbles and square bits of the beige panel; 3 the puff thinned (dithered) and spread round
-  the burst rack, the bits further out and falling.
+  front, light leaking from the seams, a wisp of void over the cap; 2 the rack shattered, a puff of the mass's own
+  near-black void bursting out with rays, dim bubbles and square bits of the beige panel; 3 the puff thinned
+  (dithered) and spread round the shattered rack, the bits further out and falling. (Redrawn with the second pass:
+  frames 2 and 3 use the new phase-2 look and the dark puff.)
+- **`props/azathoth-drain.png`** 1280 x 180 (4 frames of 320 x 180), **the mass's frame and anchor (160, 150)**: the
+  ending, the god draining back into the rack's feet. Each frame is the mass's lumps drawn in towards the feet and
+  round them on a spiral (the outer ones further round), with two thin spiral arms trailing in: 70 %, 44 %, 22 % of
+  his size, then only a small puddle at the feet and a few last drops (opaque pixels 24960, 11199, 4281, 238).
+- **`props/azathoth-husk.png`** 96 x 112, one frame, the boss sheet's cell: **bottom-centre anchored, the feet on row
+  110** like every boss-azathoth cell (the cabinet seen three-quarter, standing left of centre as in the sheets). Rack 0
+  standing again for the ending, scarred: the dozing cabinet with its lamp dim and the tape reels back behind the
+  glass, a sealed crack zig-zagging down the front where it split (a dark seam, a light filler ridge, three teal
+  staples; the lamp left whole), soft dithered scorch marks (the window's corner, the side, the middle door, the cap),
+  a dent in the lower door with its corner bent in, dark violet residue in the panel seams and down the side seam.
