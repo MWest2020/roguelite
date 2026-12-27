@@ -1298,7 +1298,7 @@ func _queue_bubble(tip: Vector2, text: String, prompt := false) -> void:
 ## halve the damage he takes"): in a hall larger than the screen, a small lilac arrow at the
 ## screen's edge points at each piper (an enemy with a `pool`) the camera does not show.
 func _offscreen_marks() -> void:
-	if GameView.cam == Vector2.ZERO or pack == null:
+	if pack == null or sim.room == null or sim.room.screen.size == RoomLayout.SCREEN.size:
 		return
 	var lo := Vector2(6, BAND + 6)
 	var hi := Vector2(GameView.SIZE) - Vector2(6, 6)
