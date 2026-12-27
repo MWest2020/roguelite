@@ -26,7 +26,7 @@ HEAD_X, HEAD_TOP = 12, 11
 HEAD_ROWS = [4, 8, 10, 12, 12, 12, 12, 12, 12, 12, 10, 10, 8, 6]
 # The mask: a pale oval above the hand, clear of the window's middle bar (which crosses at
 # sprite row 18 when the sprite stands on the window's foot).
-MASK_X, MASK_Y, MASK_R = 28, 9, 6
+MASK_X, MASK_Y, MASK_RX, MASK_RY = 28, 9, 5, 7
 
 
 def silhouette():
@@ -76,15 +76,13 @@ def main():
     # The mask: pale, an ink outline on its dark side, hollow eyes, a thin fixed smile.
     for y in range(H):
         for x in range(W):
-            d = ((x - MASK_X) ** 2 + (y - MASK_Y) ** 2) ** 0.5
-            if d <= MASK_R - 0.5:
-                px[x, y] = MASK if x >= MASK_X - 2 else MASK_SHADE
-            elif d <= MASK_R + 0.5:
+            d = (((x - MASK_X) / MASK_RX) ** 2 + ((y - MASK_Y) / MASK_RY) ** 2) ** 0.5
+            if d <= 0.86:
+                px[x, y] = MASK if x >= MASK_X - 1 else MASK_SHADE
+            elif d <= 1.12:
                 px[x, y] = RIM if x > MASK_X else INK
-    for x, y in ((25, 6), (25, 7), (25, 8), (31, 6), (31, 7), (31, 8)):  # hollow slit eyes
-        px[x, y] = INK
-    for x in range(26, 31):                    # a thin straight mouth: no expression at all
-        px[x, 12] = INK
+    for x, y in ((26, 6), (26, 7), (26, 8), (26, 9), (30, 6), (30, 7), (30, 8), (30, 9)):
+        px[x, y] = INK                         # two long hollow slits; no mouth, no expression
     OUT.parent.mkdir(parents=True, exist_ok=True)
     img.save(OUT)
     print(OUT)
