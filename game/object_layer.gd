@@ -533,7 +533,7 @@ func _draw() -> void:
 		# The floor's boss decides whether the hall has an audience; it stays after he is freed,
 		# heads to the middle.
 		var bt: int = sim.floor.boss_type
-		var has_aud := bt >= 0 and bt < pack.enemy_defs().size() and pack.enemy_defs()[bt].get("audience", false)
+		var has_aud: bool = bt >= 0 and bt < pack.enemy_defs().size() and bool(pack.enemy_defs()[bt].get("audience", false))
 		var boss_x := GameView.SIZE.x / 2.0
 		for e in sim.enemies.count:
 			if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2 and pack.enemy_defs()[sim.enemies.type[e]].get("audience", false):
