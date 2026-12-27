@@ -634,6 +634,12 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		_room_text = "%s   %s" % [tr("UI_FLOOR") % (sim.floor_index + 1), tr("UI_FREED") % sim.defeated_total]
 		if not sim.level_cfg.is_empty():
 			_room_text = "%s   %s   %s" % [tr("UI_FLOOR") % (sim.floor_index + 1), tr("UI_LEVEL") % sim.level, tr("UI_FREED") % sim.defeated_total]
+	# Round 3: in the ending's cinematic only the ending runs; toasts, the achievement plate and
+	# everything else wait (they show after the credits).
+	if cinematic and not paused:
+		_ending_time -= dt
+		queue_redraw()
+		return
 	if not waiting and not options_open and menu_page < 0 and not paused:
 		_toast_time -= dt
 		if not _toast_pending.is_empty() and _banner_time <= 0.0 and _intro_time <= 0.0:
@@ -1895,6 +1901,9 @@ func _centred_text(font: Font, size: int, text: String, y: float, col: Color) ->
 ## between you and the boss), "You are next" at 1, and in the boss room "Connecting you now".
 func _queue_sign() -> void:
 	if queue_n < 0 or _small == null:
+		return
+	# (round 3: never together with a ticker plate: the sign waits until the banner has gone)
+	if _intro_time > 0.0 or _banner_time > 0.0 or _toast_time > 0.0:
 		return
 	var key := "QUEUE_NOW" if queue_n == 0 else ("QUEUE_NEXT" if queue_n == 1 else "QUEUE_NUMBER")
 	var text := tr(key) % queue_n if key == "QUEUE_NUMBER" else tr(key)

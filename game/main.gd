@@ -298,6 +298,16 @@ var _cert_wait := 0.0
 const CERT_START_WINDOW := 10.0
 ## v0.3: the band's enemy tint and the player's wearables (layered sprites from the items).
 var _enemy_tint := Color.WHITE
+## Lore phase 4: per enemy type its colour this band (PartyTint: `untinted`, the band's
+## `type_tints`, else the band's wash), cached until the band changes.
+var _tints := {}
+
+
+func _tint_of(t: int) -> Color:
+	if not _tints.has(t):
+		var def: Dictionary = pack.enemy_defs()[t] if t >= 0 and t < pack.enemy_defs().size() else {}
+		_tints[t] = PartyTint.of(def, sim.band if sim != null and sim.floor_mode else {}, _enemy_tint)
+	return _tints[t]
 var _wear_sprites: Array[Sprite2D] = []
 var _wear_key := ""
 ## v0.13 the wearables with eyes (theme.json `blink`) stay wide-eyed until this tick after an
@@ -1605,7 +1615,8 @@ func _physics_process(_delta: float) -> void:
 	_pause.touch_on = _touch.active
 	if _front != null:
 		# v0.12: the touch sticks only in a run (or on its first screen), never over the menus.
-		_touch.visible = _touch.active and not _front_on and not _options_open and not _menu_open and not _pause_open
+		_touch.visible = _touch.active and not _front_on and not _options_open and not _menu_open and not _pause_open \
+			and _power_state != 1 and not _q3_ending
 		_front.touch_on = _touch.active
 		_front.visible = _front_up() and not _options_open
 	_touch.accept_input = _started and not _options_open and not _menu_open and not _pause_open
@@ -1627,6 +1638,18 @@ func _physics_process(_delta: float) -> void:
 	_hud.cinematic = _q3_ending
 	_objects.set_cinematic(_q3_ending)
 	_drops.visible = not _q3_ending
+	# Round 3: in the dark and in the ending, nothing of the fight shows: no touch controls, no
+	# drifting junk, no familiars.
+	var cin := _q3_ending or _power_state > 0
+	# (and a boss hall with `arena.still`, Rack 0's machine room, has no drifting office junk)
+	var still := false
+	if sim.floor_mode and sim.floor != null and sim.floor.room(sim.room_id).kind == "boss" and sim.floor.boss_type >= 0:
+		var ar = pack.enemy_defs()[sim.floor.boss_type].get("arena", null)
+		still = ar is Dictionary and bool(ar.get("still", false))
+	_drift.visible = not cin and not still
+	# (the touch buttons come back for "On?": a tap on USE turns it on)
+	if _q3_ending or _power_state == 1:
+		_touch.visible = false
 	if _power_state > 0 or _q3_ending:
 		_render(false)
 		return
@@ -2000,13 +2023,7 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 			if sim.tick - last >= gap:
 				_flash_tick[id] = sim.tick
 			flash = true
-	# Lore phase 4: an `untinted` type keeps its own colours (Rack 0's beige, not the band's wash).
-	var tn: Color = Color.WHITE if pack.enemy_defs()[en.type[k]].get("untinted", false) else _enemy_tint
-	# Lore phase 4 improvement round: a band's `type_tints` colour its parties (the Hold Queue).
-	if sim.floor_mode and sim.band.get("type_tints", null) is Dictionary:
-		var tid := str(pack.enemy_defs()[en.type[k]].get("id", ""))
-		if sim.band["type_tints"].has(tid):
-			tn = Color(str(sim.band["type_tints"][tid]))
+	var tn: Color = _tint_of(en.type[k])
 	s.modulate = (SOFT_FLASH if big else HIT_FLASH) if flash else tn
 	# v0.17 round 4: every tell's contour pulses white at the lock and just before it goes (the
 	# shader reads a blue of 2 or more as the pulse; silhouette.gdshader).
@@ -2104,7 +2121,7 @@ func _draw_aim(k: int, t: int, s: Sprite2D, row: String, frame: int, dir: Vector
 	a.frame = SpriteAtlas.frame_for(d)
 	# The grip sits AIM_GRIP px behind the thing's centre along the aim.
 	a.position = s.position + Vector2(hx, float(hand[1])) + (d.normalized() * AIM_GRIP).round()
-	a.modulate = _enemy_tint
+	a.modulate = _tint_of(t)
 	a.z_index = s.z_index + 1
 	a.visible = true
 
@@ -2131,7 +2148,7 @@ func _free_anim(at: Vector2, t: int, rank: int) -> void:
 		fs.frame = EnemyAnim.frame_index("death", 0)
 		fs.offset = Vector2(-cell.x / 2.0, -cell.y).floor()
 		fs.flip_h = sim.player_pos.x < at.x
-		fs.modulate = _enemy_tint
+		fs.modulate = _tint_of(t)
 		fs.scale = Vector2.ONE
 		fs.z_index = 0
 		fs.visible = true
@@ -2839,6 +2856,7 @@ func _apply_band_look() -> void:
 	# Later quarters drain a little more colour towards the void.
 	var cycle := sim.quarter if sim.floor_mode else 0
 	_enemy_tint = tint.lerp(pal.get("void", Color(0.42, 0.25, 0.85)), minf(0.08 * cycle, 0.3))
+	_tints.clear()
 	# v0.4: how far the enemies have turned (sprite variants) and the low gravity of the band.
 	_set_stage(int(sim.band.get("corruption", 0)) if sim.floor_mode else 0)
 	_apply_rim(look)
@@ -3711,7 +3729,7 @@ func _render(stepped := true) -> void:
 			if ((sim.tick + en.id[k] * 11) / IDLE_BOB) % 2 == 1:
 				s.position.y -= 1.0
 		s.flip_h = sim.player_pos.x < en.pos[k].x
-		s.modulate = HIT_FLASH if sim.tick - en.hurt_tick[k] < 3 else _enemy_tint
+		s.modulate = HIT_FLASH if sim.tick - en.hurt_tick[k] < 3 else _tint_of(en.type[k])
 		# v0.12 (Mark, 15 Dec 2026: "we don't want red hints"): no red blink; the colleague acts
 		# its move out with its body (game/enemy_pose.gd), so the player learns the poses.
 		var pose := EnemyPose.of(sim, k)
@@ -3775,7 +3793,7 @@ func _render(stepped := true) -> void:
 		layer.finish()
 	for k in _familiar_sprites.size():
 		var fs := _familiar_sprites[k]
-		if k >= sim.familiars.size():
+		if k >= sim.familiars.size() or _q3_ending or _power_state > 0:
 			fs.visible = false
 			continue
 		var it: ItemDef = sim.familiars[k][0]

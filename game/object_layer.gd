@@ -505,6 +505,10 @@ func _draw() -> void:
 	_tethers_drawn = false
 	if sim == null:
 		return
+	# Round 3: Rack 0 stays in its hall, switched off; in the ending's cinematic it is all there is.
+	_husk()
+	if cinematic:
+		return
 	_hall_light()
 	# The vents' strips, faint, while they rattle and gust (where the push will go).
 	for vv in _vents:
@@ -846,11 +850,23 @@ func _court() -> void:
 	if not sim.ev_heard.is_empty():
 		_heard_flash = 24
 	if blind_up:
-		var hc := GameView.to_screen(sim.heard_pos)
+		# Round 3: the heard spot as a clear pixel reticle on the floor (an ink-edged ring, four
+		# ticks and a dot, breathing), and a double ripple each time it hears you.
+		var hc := GameView.to_screen(sim.heard_pos).round()
 		if _heard_flash > 0:
 			_heard_flash -= 1
-			PixelDraw.ring(self, hc, 6.0 + (24 - _heard_flash) * 0.6, Color("#E9DDFF", _heard_flash / 24.0), 1)
-		PixelDraw.ring(self, hc, 5.0, Color("#E9DDFF", 0.55), 1, 4)
+			var f := (24 - _heard_flash) / 24.0
+			PixelDraw.ring(self, hc, 8.0 + f * 16.0, Color("#F4ECFF", 1.0 - f), 1)
+			PixelDraw.ring(self, hc, 4.0 + f * 12.0, Color("#C9B2FF", (1.0 - f) * 0.8), 1)
+		var pulse := 0.65 + 0.35 * sin(float(sim.tick) * 0.15)
+		var rc := Color("#F4ECFF", pulse)
+		var ink := Color("#14121C", 0.8)
+		PixelDraw.ring(self, hc, 7.0, rc, 2, 0, ink)
+		for tk in [Rect2(9, 0, 3, 1), Rect2(-11, 0, 3, 1), Rect2(0, 9, 1, 3), Rect2(0, -11, 1, 3)]:
+			var r: Rect2 = Rect2(hc + tk.position, tk.size)
+			draw_rect(r.grow(1.0), ink)
+			draw_rect(r, rc)
+		draw_rect(Rect2(hc - Vector2(1, 1), Vector2(2, 2)), rc)
 	if sim.finale_on:
 		var sw := _t("power_switch")
 		var fc := GameView.to_screen(sim.finale_pos)
@@ -873,7 +889,7 @@ func set_cinematic(on: bool) -> void:
 	if on == cinematic:
 		return
 	cinematic = on
-	visible = not on
+	queue_redraw()
 	for sp in _sprites:
 		if not is_instance_valid(sp):
 			continue
@@ -882,3 +898,27 @@ func set_cinematic(on: bool) -> void:
 			sp.visible = false
 		else:
 			sp.visible = bool(sp.get_meta("cin_vis", true))
+
+
+
+## Round 3: a boss with a `finale` stays where it stood once freed (Rack 0, switched off): its walk
+## strip's first frame, dark, on its spawn spot, in its own hall.
+func _husk() -> void:
+	if sim.floor == null or not sim.floor_mode or sim.floor.room(sim.room_id).kind != "boss" or sim.floor.boss_type < 0:
+		return
+	var def: Dictionary = pack.enemy_defs()[sim.floor.boss_type]
+	if not def.get("finale", null) is Dictionary or not def.get("spawn", null) is Array:
+		return
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
+			return
+	if not (sim.finale_on or sim.floor.room(sim.room_id).cleared or cinematic):
+		return
+	var rel := str(def.get("sprite", ""))
+	if rel.is_empty() or not ResourceLoader.exists(pack.dir + rel):
+		return
+	var tex := pack.texture(rel)
+	var fw := tex.get_width() / maxi(int(def.get("frames", 4)), 1)
+	var foot := GameView.to_screen(Vector2(def["spawn"][0], def["spawn"][1])) + Vector2(0, float(def.get("hurtbox", {}).get("down", 8)) * GameView.SCALE)
+	draw_texture_rect_region(tex, Rect2(Vector2(foot.x - fw / 2.0, foot.y - tex.get_height()).floor(), Vector2(fw, tex.get_height())),
+		Rect2(0, 0, fw, tex.get_height()), Color(0.42, 0.40, 0.48, 1.0))
