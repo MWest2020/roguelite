@@ -176,7 +176,8 @@ func stems_on(mask: int, dt: float) -> void:
 		stems_live = true
 		_stems_out = false
 		_drop_fading()
-		_loop_out = 1.0 if _a != null and _a.playing else 0.0
+		# (from wherever the loop's own fade-in had got to: no bump on a quick way back in)
+		_loop_out = _loop_in if _a != null and _a.playing else 0.0
 		current = ""
 		if not _stems[0].playing:
 			for k in 4:
@@ -198,6 +199,7 @@ const STEM_FADE := 0.6
 var _loop_out := 0.0
 var _stems_out := false
 var _loop_in := 1.0
+var _after_stems := false
 
 
 func stems_off() -> void:
@@ -207,6 +209,7 @@ func stems_off() -> void:
 	stems_live = false
 	_stems_out = true
 	_loop_in = 0.0
+	_after_stems = true
 
 
 func _stems_fade_out(dt: float) -> void:
@@ -232,6 +235,11 @@ func follow(sim: CoreSim, dt: float) -> void:
 	_stems_fade_out(dt)
 	var want := track_for(sim)
 	if want != current and tracks.has(want):
+		# (a crossfade takes over the level, except the first loop after the stems: that one fades
+		# in from silence while they fade out)
+		if not _after_stems:
+			_loop_in = 1.0
+		_after_stems = false
 		_switch(want)
 	elif not _a.playing and tracks.has(want):
 		# The loop stopped on its own (a loop flag lost, the browser dropped the sample): back in.
@@ -312,6 +320,7 @@ func stop() -> void:
 	stems_off()
 	_stems_out = false
 	_loop_in = 1.0
+	_after_stems = false
 	for pl in _stems:
 		pl.stop()
 	_drop_fading()

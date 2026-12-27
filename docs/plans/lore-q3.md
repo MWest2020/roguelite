@@ -949,3 +949,19 @@ The coordinator's list after the phase 4 rescores:
 The queue sign now draws over the ticker (a champion banner had covered it).
 
 **Not judged by ear:** the hold music and its four stems have only been checked by numbers (loudness, sync, that the stems sum to the mix). A 55 s mp3 for listening (the queue loop rising, then the four stems dropping one by one) is in `~/.local/state/experiments/roguelite-lore4/roguelite-hold-music.mp3`.
+
+## 19. Round 3 on phase 4 (27 Dec 2026)
+
+The open points of §18's rescores:
+
+- **Sign and banner:** the queue sign waits while a ticker plate (a banner, a title card, a toast) is on screen; they never overlap.
+- **The cinematic:**
+  - in the dark and in the ending, the touch buttons, the drifting junk and the familiars are hidden (the touch buttons come back for "On?");
+  - toasts and the achievement plate wait until after the credits;
+  - Rack 0 stays in its hall, switched off and dark (`object_layer._husk`), also during the ending.
+- **The hall:** no drifting office junk (`arena.still`).
+- **Party colours that read apart:** cyan, amber and violet, through `PartyTint` on every path: the walk, the anim sheets, the held props and the freed colleague's frames.
+- **The heard spot:** a pixel reticle on the floor (an ink-edged ring with four ticks and a dot, breathing), with a double ripple each time it hears you.
+- **The crossfade bump:** a quick way back into the hall fades the loop out from where it was; the first loop after the stems fades in from silence.
+- **Behaviour tests** (`tests/unit/test_phase4_view.gd`): the party colours differ in hue; the stems and the loop fade (no hard cut); the snore's packets fly at the heard spot; the beam gives the player away.
+- **Balance re-measured** (the bot, the same seeds, after the aimed volleys, the beam's noise and the guard per piper): Azathoth **115, 138, 390 s** against Nyarlathotep's 171, 93, 306 s, about 0.7 to 1.5 times.
