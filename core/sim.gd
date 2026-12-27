@@ -1878,8 +1878,9 @@ func _lash(toward := Vector2.ZERO) -> void:
 		end = at
 		var big: bool = enemy_defs[enemies.type[e]].get("boss", false)
 		var hold := float(lash_cfg.get("hold", 0.9)) * (0.45 if big else 1.0)
-		# A boss's phase change cannot be broken off or held.
-		if enemies.mv_state[e] != EnemyPool.MV_PHASE:
+		# A boss's phase change cannot be broken off or held (arena pass 2: nor its set opening, the
+		# mask swap's crawl).
+		if enemies.mv_state[e] != EnemyPool.MV_PHASE and not _is_phase_first(e, enemy_defs[enemies.type[e]]):
 			enemies.mv_state[e] = EnemyPool.MV_NONE
 			enemies.mv_feint[e] = 0
 			enemies.combo[e] = 0
@@ -4150,6 +4151,22 @@ func _phase_start(e: int, ph: Dictionary, to_player: Vector2) -> void:
 		enemies.pat_cd[e] = 0.0
 
 
+## Arena pass 2: where an `audience` shot form's `n` questions come from (enemy type `t`): evenly
+## along the stage lip of its arena (the seats behind it), no random draw.
+const AUDIENCE_CLEAR := 48.0
+func audience_spots(t: int, n: int) -> Array[Vector2]:
+	var lip := 44
+	var ar = enemy_defs[t].get("arena", null) if t >= 0 and t < enemy_defs.size() else null
+	if ar is Dictionary:
+		lip = int(ar.get("lip", lip))
+	var y := float(RoomLayout.INNER.end.y) - lip * 0.5
+	var w := float(RoomLayout.INNER.size.x - 80)
+	var out: Array[Vector2] = []
+	for k in n:
+		out.append(Vector2(RoomLayout.INNER.position.x + 40.0 + w * (k + 0.5) / float(maxi(n, 1)), y))
+	return out
+
+
 ## Arena pass 2: the move under way is its phase's set opening (`first`: the mask swap's crawl),
 ## which a stun or a status does not break off.
 func _is_phase_first(e: int, def: Dictionary) -> bool:
@@ -5487,12 +5504,11 @@ func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0, may_
 		var ar = enemy_defs[enemies.type[e]].get("arena", null)
 		if ar is Dictionary:
 			lip = int(ar.get("lip", lip))
-		var y := float(RoomLayout.INNER.end.y - lip - 10)
-		var w := float(RoomLayout.INNER.size.x - 80)
-		for k in n:
-			var x := RoomLayout.INNER.position.x + 40.0 + w * (k + 0.5) / float(n) + rng.combat.randf_range(-18.0, 18.0)
-			var at := Vector2(x, y)
-			if not room.is_open(at):
+		# The seats are fixed (audience_spots: the game marks them during the windup); a seat right
+		# by the player keeps quiet (no shot born inside the player).
+		for at in audience_spots(enemies.type[e], n):
+			# (the seats are behind the stage lip, which stops feet but not shots)
+			if room.obstacle_at(at) >= 0 or at.distance_to(player_pos) < AUDIENCE_CLEAR:
 				continue
 			var d := (player_pos - at).rotated(jitter * 2.0).normalized()
 			eshots.add(at, d * speed, shape, dmg, enemies.type[e], st_i, st_t)
@@ -6224,8 +6240,6 @@ func _apply_arena() -> void:
 			for k in l.obstacles.size():
 				if k != l.terminal and l.obstacles[k] != RoomLayout.GONE and not l._is_wall(k):
 					l.remove_obstacle(k)
-			# Arena pass 2: the template's loose props (plants, paper) go with its furniture.
-			l.template = -1
 		for pr in arena.get("pillars", []):
 			l.add_fixture(Rect2i(int(pr[0]), int(pr[1]), int(pr[2]), int(pr[3])), true)
 		var lip := int(arena.get("lip", 0))

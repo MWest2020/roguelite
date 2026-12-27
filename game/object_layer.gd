@@ -645,7 +645,7 @@ func _draw() -> void:
 			# off the bulge means stepping out of this ring.
 			var reach := float(at.get("radius", 0.0)) * GameView.SCALE
 			if reach > 0.0:
-				PixelDraw.dither_disc(self, c + Vector2(0, 4), reach, Color("#C9B2FF", 0.18 + 0.2 * pulse))
+				PixelDraw.dither_disc(self, c + Vector2(0, 4), reach, Color("#E9DDFF", 0.4 + 0.25 * pulse))
 				PixelDraw.ring(self, c + Vector2(0, 4), reach, Color("#E9DDFF", 0.5 + 0.4 * pulse), 2, 0, Color("#14121C", 0.6))
 			for k in 6:
 				var a := TAU * k / 6.0 + float(sim.tick) * 0.15
@@ -725,8 +725,10 @@ func _hall_track() -> void:
 			_hall_boss = e
 			break
 	if _hall_boss < 0:
-		if _hall_seen and _hall_freed < 0:
-			_hall_freed = sim.tick
+		# Freed: now (the cheer plays) or on an earlier visit (the room is cleared: only the empty
+		# seats of those who fled are left).
+		if _hall_freed < 0:
+			_hall_freed = sim.tick if _hall_seen else sim.tick - 60 * 60
 		return
 	_hall_seen = true
 	_hall_freed = -1
@@ -753,15 +755,15 @@ func _hall_light() -> void:
 		col = Color("#F4ECFF")
 	var e := _hall_boss
 	var bowing: bool = e >= 0 and sim.enemies.mv_state[e] == EnemyPool.MV_PHASE
-	if bowing and (sim.tick / 3) % 2 == 0:
-		return
 	if e >= 0 and _slide >= PHASE_LIGHT.size() - 1:
-		draw_rect(Rect2(GameView.to_screen(inner.position), inner.size * GameView.SCALE), Color("#0B0714", 0.35))
-	if pool == null:
+		draw_rect(Rect2(GameView.to_screen(inner.position), inner.size * GameView.SCALE), Color("#07040E", 0.55))
+	# (only the pools flicker at the bow, not the whole hall)
+	if pool == null or (bowing and (sim.tick / 4) % 2 == 0):
+		_hall_mantle()
 		return
 	for fx in [0.18, 0.5, 0.82]:
 		var c := GameView.to_screen(Vector2(inner.position.x + inner.size.x * fx, inner.position.y + inner.size.y * 0.28 + 20.0))
-		draw_texture(pool, (c - pool.get_size() / 2.0).floor(), Color(col, 0.45))
+		draw_texture(pool, (c - pool.get_size() / 2.0).floor(), Color(col, 0.75))
 	if e >= 0 and sim.enemies.mv_state[e] != EnemyPool.MV_BURROW:
 		var f := GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, 8)
 		draw_texture(pool, (f - pool.get_size() / 2.0).floor(), Color(col, 1.0))
@@ -792,7 +794,8 @@ func _seat_reaction(k: int) -> int:
 			return -1
 		if (k * 5 + 2) % 3 == 0:
 			return 6
-		return (4 + beat) if sim.tick - _hall_freed < 60 * 8 else -1
+		# (cheer: arms up, then a wave; the clapping frame read as grief at game scale)
+		return (4 if beat == 0 else 0) if sim.tick - _hall_freed < 60 * 8 else -1
 	var e := _hall_boss
 	if _slide >= PHASE_LIGHT.size() - 1 or (sim.enemies.mv_state[e] == EnemyPool.MV_PHASE and int(sim.enemies.pat_phase[e]) >= PHASE_LIGHT.size() - 1):
 		return 2 + beat
