@@ -1148,7 +1148,7 @@ func _ending_plates() -> void:
 		var k := clampi(int((ENDING_LINE * (_ending.size() + 1) - _ending_time) / ENDING_LINE), 0, _ending_lines.size() - 1)
 		var wrapped: PackedStringArray = _ending_lines[k]
 		# Round 5: in the quarter 3 cinematic the lines sit in the lower third, clear of Rack 0.
-		var top := 200.0 if cinematic else 80.0
+		var top := 228.0 if cinematic else 80.0
 		for j in wrapped.size():
 			_plated(_font, FONT_SIZE, wrapped[j], top + j * 18.0)
 
