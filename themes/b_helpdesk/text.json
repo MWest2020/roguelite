@@ -1380,7 +1380,7 @@
         {"nl": "WHITEBOARD — Kantoortuinregels: koptelefoon op is druk; koptelefoon af is druk; oogcontact betekent dat je nu meedraait in een werkgroep van zes maanden.", "en": "WHITEBOARD — Open-office rules: headphones on means busy; headphones off means busy; eye contact means you now co-own a six-month migration project."},
         {"nl": "KOELKASTBRIEFJE — Aan wie steeds mijn yoghurt pakt: ik heb een flexplek. Ik kan overal zitten. Ook naast jou.", "en": "FRIDGE NOTE — To whoever keeps taking my yoghurt: I have a hot desk. I can sit anywhere. Including next to you."},
         {"nl": "MEMO — Geluidsmeting: het open kantoor haalt 78 dB. Dat is een stofzuiger. Advies van de consultant (€ 18.000): meer open kantoor.", "en": "MEMO — Noise survey: the open office hits 78 dB. That's a vacuum cleaner. The consultant's advice (€18,000): more open office."},
-        {"nl": "PLAKBAND — Over liftknop −1: 'Alleen R&D. Niet jij, Dennis.'", "en": "TAPE — Over lift button −1: 'R&D only. Not you, Dennis.'"}
+        {"nl": "PLAKBAND — Over liftknop -1: 'Alleen R&D en directie. Bezoekers die terugkomen met een extra pasje melden zich bij de receptie.'", "en": "TAPE — Over lift button -1: 'R&D and the Board only. Visitors who come back with an extra badge, report to reception.'"}
       ],
       "SCREEN_OPEN": [
         {"nl": "SCHERM — Status: 'Afwezig'. Hij zit drie meter verderop. Hij kijkt je aan. Status blijft 'Afwezig'.", "en": "SCREEN — Status: 'Away'. He's three metres away. He's looking right at you. Status stays 'Away'."},
@@ -1462,7 +1462,7 @@
         {"nl": "BRIEF — Gefeliciteerd met 5 jaar! Bijgesloten je oorkonde, in zwart-wit. Kleur is voor het management.", "en": "LETTER — Congratulations on 5 years! Your certificate is enclosed, in greyscale. Colour is for leadership."},
         {"nl": "LOGBOEK — Exitgesprek #212. Reden vertrek: 'Vervangen door een oortje.' Actiepunt HR: 'Oortje warm welkom heten.'", "en": "LOGBOOK — Exit interview #212. Reason for leaving: 'Replaced by an earpiece.' HR action point: 'Give the earpiece a warm welcome.'"},
         {"nl": "MEMO — Wegens de reorg valt de vertrouwenspersoon voortaan onder Juridische Zaken. Uw gesprekken blijven vertrouwelijk. Voor ons.", "en": "MEMO — Due to the reorg, the confidential adviser now reports to Legal. Your conversations remain confidential. To us."},
-        {"nl": "AGENDA — Uitnodiging 'Korte sync'. Overlapt veertien keer met zichzelf. Organisator: jij, vestiging 09.", "en": "CALENDAR — Invite: 'Quick sync'. Overlaps with itself fourteen times. Organiser: you, branch 09."}
+        {"nl": "AGENDA — Uitnodiging 'Korte sync'. Overlapt eenendertig keer met zichzelf. Organisator: jij, vestiging 09.", "en": "CALENDAR — Invite: 'Quick sync'. Overlaps with itself thirty-one times. Organiser: you, branch 09."}
       ],
       "SCREEN_HR": [
         {"nl": "SCHERM — Spreadsheet 'Reorg_def_DEF_echt.xlsx'. Kolom A: namen. Kolom B: 'Talent'. Kolom C: 'Kosten'. Iedereen staat in kolom C.", "en": "SCREEN — Spreadsheet 'Reorg_final_FINAL_real.xlsx'. Column A: names. Column B: 'Talent'. Column C: 'Cost'. Everyone is in column C."},
@@ -1591,7 +1591,7 @@
         {"nl": "MEMO — We testten stilte in plaats van wachtmuziek. Bellers kalmeerden en wisten hun vraag weer. De panfluit is terug.", "en": "MEMO — We tried silence instead of hold music. Callers calmed down and remembered their questions. The panpipes are back."},
         {"nl": "LOGBOEK — Gesprek #9012: drie uur. Geen van beiden wist nog wat wij verkopen. Beiden vonden het onacceptabel.", "en": "LOGBOOK — Call #9012: three hours. Neither side remembered what we sell. Both agreed it was unacceptable."},
         {"nl": "WHITEBOARD — Scorebord 'Opgelost bij eerste contact': 0. Scorebord 'Doorverbonden': 14.212. Vrijdag taart voor 'Doorverbonden'.", "en": "WHITEBOARD — Leaderboard 'Solved on first contact': 0. Leaderboard 'Transferred': 14,212. Cake for 'Transferred' on Friday."},
-        {"nl": "MEMO — De wachtmuziek op de kelderlijn niet uitzetten. Niemand weet waarom. Facilitair ook niet. Het staat in het huurcontract.", "en": "MEMO — Do not turn off the hold music on the basement line. No one knows why. Neither does Facilities. It's in the lease."}
+        {"nl": "MEMO — De wachtmuziek op de kelderlijn niet uitzetten. Niemand weet waarom. Het staat in het huurcontract.", "en": "MEMO — Do not turn off the hold music on the basement line. Nobody knows why. It's in the lease."}
       ],
       "SCREEN_SERVICE": [
         {"nl": "SCHERM — Chatbotlog: 'Klant: Ik wil een mens.' 'Bot: Ik begrijp dat u een mens wilt. Wilt u een mens?' 'Klant: Ja.' 'Bot: Helaas.'", "en": "SCREEN — Chatbot log: 'Customer: I want a human.' 'Bot: I understand you want a human. Would you like a human?' 'Customer: Yes.' 'Bot: Unfortunately.'"},
@@ -1646,7 +1646,7 @@
         {"nl": "WIKI — 'Herstelprocedure totale uitval', laatst bewerkt in 2011. Volledige inhoud: 'Bel Henk.' Henk heeft geen telefoon meer. Henk heeft een geitenboerderij.", "en": "WIKI — 'Disaster Recovery Procedure', last edited 2011. Full content: 'Call Dave.' Dave no longer has a phone. Dave has a goat farm."},
         {"nl": "CHANGELOG — Vr 16:58 'kleine fix'. Vr 17:03 'fix van fix'. Za 03:12 'WAAROM'. Zo 14:00 'alles terugdraaien'. Ma 09:00, de CTO: 'Wie deployt er nou op vrijdag?'", "en": "CHANGELOG — Fri 16:58 'small fix'. Fri 17:03 'fix for fix'. Sat 03:12 'WHY'. Sun 14:00 'revert everything'. Mon 09:00, the CTO: 'Who deploys on a Friday?'"},
         {"nl": "LOGBOEK — Brandblusser serverruimte vervangen door een bordje 'Niet Branden'. Besparing: € 1.900. Bonus CFO dit kwartaal: € 1.900.", "en": "LOGBOOK — Server room fire extinguisher replaced with a sign reading 'Do Not Burn'. Saving: €1,900. CFO bonus this quarter: €1,900."},
-        {"nl": "TICKET — 'Rack 0 neuriet mee met de wachtmuziek.' Status: wordt niet opgelost. Toegewezen aan: niemand, met opzet.", "en": "TICKET — 'Rack 0 is humming along to the hold music.' Status: won't fix. Assigned to: no one, on purpose."}
+        {"nl": "TICKET — 'Rack 0 neuriet mee met de wachtmuziek.' Status: wordt niet opgelost. Toegewezen aan: Facilitair (geweigerd).", "en": "TICKET — 'Rack 0 is humming along to the hold music.' Status: won't fix. Assigned to: Facilities (declined)."}
       ],
       "SCREEN_SERVER": [
         {"nl": "SCHERM — Back-uprapport: 'Geslaagd' (2.412 keer). Grootte van elke back-up: 0 bytes. Niemand heeft ooit naar die kolom gekeken.", "en": "SCREEN — Backup report: 'Success' (2,412 times). Size of each backup: 0 bytes. Nobody has ever looked at that column."},
@@ -1701,7 +1701,7 @@
         {"nl": "AGENDA — 09:00 Bonussen goedkeuren. 09:10 Helpdeskbudget offeren aan de Cloud. 09:15 Afvragen waarom de sfeer matig is.", "en": "AGENDA — 09:00 Approve bonuses. 09:10 Sacrifice the helpdesk budget to the Cloud. 09:15 Ask why morale is low."},
         {"nl": "MENU — Privékok, dinsdag: kreeft, truffel, bladgoud. Kantine, dinsdag: 'soep'. Ingrediëntenlijst van de soep: 'soep'.", "en": "MENU — Private chef, Tuesday: lobster, truffle, gold leaf. Canteen, Tuesday: 'soup'. Ingredients of the soup: 'soup'."},
         {"nl": "FORMULIER — Aanvraag loonsverhoging. Veld 1: motivatie. Veld 2: bedrag. Veld 3: 'handtekening CEO (alleen op 29 februari)'.", "en": "FORM — Pay rise request. Field 1: motivation. Field 2: amount. Field 3: 'CEO signature (29 February only)'."},
-        {"nl": "AGENDA — 14:00 Update R&D: 'onbeperkt rekenkracht, nul budget'. 14:05 Goedkeuren. 14:06 Lunch.", "en": "AGENDA — 14:00 R&D update: 'unlimited compute, zero budget'. 14:05 Approve. 14:06 Lunch."}
+        {"nl": "AGENDA — 11:00 Update R&D: 'onbeperkte rekenkracht, nul budget'. 11:05 Goedkeuren. 11:06 Lunch.", "en": "AGENDA — 11:00 R&D update: 'unlimited compute, zero budget'. 11:05 Approve. 11:06 Lunch."}
       ],
       "SCREEN_BOARD": [
         {"nl": "SCHERM — 'Kostenbesparing.xlsx'. Kolom A: namen. Kolom B: 'kosten'. Kolom C: 'ooit ziek geweest?'. Tweede tabblad: 'Jacht'.", "en": "SCREEN — 'Cost_savings.xlsx'. Column A: names. Column B: 'cost'. Column C: 'ever off sick?'. Second sheet: 'Yacht'."},
@@ -1757,7 +1757,7 @@
         {"nl": "FACTUUR — Regel 1: tokens, € 4,1 mln. Regel 2: 'nadenken over tokens', € 900k. Regel 3: 'excuses voor deze factuur', € 12k. Betaaltermijn: nu.", "en": "INVOICE — Line 1: tokens, €4.1m. Line 2: 'thinking about tokens', €900k. Line 3: 'apology for this invoice', €12k. Payment due: now."},
         {"nl": "STATUSPAGINA — Alle systemen operationeel. (Laatst bijgewerkt: 3 maart. De statuspagina draait in de zone die plat ligt.)", "en": "STATUS PAGE — All systems operational. (Last updated: 3 March. The status page is hosted in the zone that's down.)"},
         {"nl": "MEMO — Medewerkers die 'dank je' zeggen tegen C.T.H.U.L.H.U. kosten het bedrijf € 41.000 per jaar. Beleefdheid vervalt per 1 mei.", "en": "MEMO — Staff saying 'thank you' to C.T.H.U.L.H.U. cost the company €41,000 a year. Politeness is withdrawn as of 1 May."},
-        {"nl": "LOGBOEK — 03:12 De CTO vraagt C.T.H.U.L.H.U. om onbeperkt rekenkracht. 03:12 'Goede vraag! Hier is een plan in 14 stappen.'", "en": "LOGBOOK — 03:12: the CTO asks C.T.H.U.L.H.U. for unlimited compute. 03:12: 'Great question! Here's a 14-step plan.'"}
+        {"nl": "LOGBOEK — 03:12: de CTO vraagt C.T.H.U.L.H.U. om onbeperkte rekenkracht. 03:12: 'Goede vraag! Hier is een plan in 14 stappen.'", "en": "LOGBOOK — 03:12: the CTO asks C.T.H.U.L.H.U. for unlimited compute. 03:12: 'Great question! Here's a 14-step plan.'"}
       ],
       "SCREEN_CLOUD": [
         {"nl": "SCHERM — 'Jeugdherinneringen synchroniseren naar de gedeelde schijf?' Knoppen: 'Ja' en 'Ja, nu.'", "en": "SCREEN — 'Sync your childhood memories to the shared drive?' Buttons: 'Yes' and 'Yes, now.'"},
@@ -1910,7 +1910,7 @@
         {"nl": "MEDEDELING — De lucht is te ijl om hoorbaar te zuchten. Collega's houden in overleggen nu een kaartje 'ZUCHT' omhoog.", "en": "NOTICE — The air is too thin to carry a sigh. In meetings, colleagues now hold up a card reading 'SIGH'."},
         {"nl": "WHITEBOARD — Hoogteziekte of burn-out? Hoofdpijn: allebei. Duizelig: allebei. Gaat over als je naar beneden gaat: alleen hoogteziekte. Naar beneden mag niet.", "en": "WHITEBOARD — Altitude sickness or burnout? Headache: both. Dizzy: both. Goes away when you go down: altitude only. Going down is not allowed."},
         {"nl": "KOELKASTBRIEFJE — Op 25 km kookt water bij 70 graden. Dat verklaart de thee. Het verklaart niet waarom jij mijn yoghurt opat.", "en": "FRIDGE NOTE — At 25 km, water boils at 70 degrees. That explains the tea. It doesn't explain why you ate my yoghurt."},
-        {"nl": "KOELKASTBRIEFJE — Yoghurt, houdbaar tot 14-05-1983, nog koud. Ernaast een bedrijfsmok met het logo van na de volgende rebranding.", "en": "FRIDGE NOTE — Yoghurt, use by 14-05-1983, still cold. Next to it, a company mug with the logo from after the next rebrand."}
+        {"nl": "KOELKAST — Yoghurt, houdbaar tot 03-11-1983, nog koud. Ernaast een bedrijfsmok met het logo van na de volgende rebranding.", "en": "FRIDGE — Yoghurt, use by 03-11-1983, still cold. Next to it, a company mug with the logo from after the next rebrand."}
       ],
       "SCREEN_STRATO": [
         {"nl": "SCHERM — Een tabblad 'Hijgen Op Grote Hoogte — Alleen Voor Volwassenen' klapt dicht. Het was een longfunctietest. Toch snel dicht.", "en": "SCREEN — A tab, 'Heavy Breathing At Altitude — Adults Only', snaps shut. It was a lung-function test. Closed fast anyway."},
@@ -2013,7 +2013,7 @@
         {"nl": "LOGBOEK — Dag 1: de leegte zwijgt. Dag 2: de leegte maakt aantekeningen. Dag 3: de leegte is mijn teamleider.", "en": "LOGBOOK — Day 1: the void says nothing. Day 2: the void takes notes. Day 3: the void is my team lead."},
         {"nl": "AUDITBEVINDING — 'Het heelal is groter dan begroot.' Advies: kleiner maken.", "en": "AUDIT FINDING — 'The universe is larger than budgeted.' Recommendation: make it smaller."},
         {"nl": "ARBORAPPORT — Werkplek: oneindige leegte. Oordeel: 'Verlichting ontoereikend, verder in orde.' Actie: bureaulamp aangevraagd.", "en": "H&S REPORT — Workspace: infinite void. Verdict: 'Lighting inadequate, otherwise fine.' Action: desk lamp requested."},
-        {"nl": "LOGBOEK — De sterren staan hier niet goed. Ze staan in een tafelschikking. Beneden heeft iemand een deur open laten staan.", "en": "LOGBOOK — The stars out here aren't right. They're in a seating plan. Someone downstairs left a door open."}
+        {"nl": "LOGBOEK — De sterren staan hier in een tafelschikking. Op jouw plek staat een naamkaartje.", "en": "LOGBOOK — The stars out here are in a seating plan. There's a name card at your seat."}
       ],
       "SCREEN_DEEP": [
         {"nl": "SCHERM — Ping naar aarde: 'Time-out.' Verzonden: drie jaar geleden. Status: wacht op klant.", "en": "SCREEN — Ping to Earth: 'Request timed out.' Sent: three years ago. Status: waiting on customer."},
@@ -2133,9 +2133,9 @@
       {"nl": "CHAT [15:42] Joris: Tessa ratelde met turquoise ogen klikratio's op tot er een ordner op haar oortje viel. Ze knipperde, zuchtte en ging thee zetten.", "en": "CHAT [15:42] Tariq: Nadia recited click-through rates with teal eyes until a binder fell on her earpiece. She blinked, sighed and went to make tea."},
       {"nl": "NOTITIE: Het ontgroeide de kelder en verhuisde naar De Cloud, verdieping 8. De Cloud is een kast. Het draait nog op één stekker. Trek hem eruit voor vijven.", "en": "NOTE: It outgrew the basement and moved into The Cloud, floor 8. The Cloud is a cabinet. It still runs on one power cord. Pull it before five."},
       {"nl": "STATUSRAPPORT PROJECT POORT — Stap 1 t/m 8: groen. Stap 9: 'portaal openen (triviaal)'. Bron: C.T.H.U.L.H.U. en een forumpost uit 2009 met drie upvotes.", "en": "PROJECT DOORWAY STATUS REPORT — Steps 1-8: green. Step 9: 'open portal (trivial)'. Source: C.T.H.U.L.H.U. and a 2009 forum post with three upvotes."},
-      {"nl": "[LOG do 16:58] Project Poort staat open. Er stapte een man uit in een beter pak dan het onze. Hij vroeg naar HR. [LOG 17:00] Hij heeft een contract.", "en": "[LOG Thu 16:58] Project Doorway is open. A man in a better suit than ours stepped out. He asked for HR. [LOG 17:00] He has a contract."},
-      {"nl": "R&D-LOG — Door het portaal zagen we een kantoor dat precies op het onze leek. Iemand zwaaide. Hij had jouw mok.", "en": "R&D LOG — Through the portal we saw an office exactly like ours. Someone waved. He had your mug."},
-      {"nl": "MAIL VAN FACILITAIR — Alle klokken in het gebouw staan op 16:58. Ze zijn niet kapot. Het is gewoon 16:58. De kwartaalrapportage loopt gewoon door.", "en": "EMAIL FROM FACILITIES: Every clock in the building says 16:58. They are not broken. It is simply 16:58. Quarterly reporting continues as normal."}
+      {"nl": "[LOG do 16:58] Project Poort staat open. Er stapte een man uit in een duurder pak dan de directie. Hij vroeg naar HR. [LOG 16:58] Hij heeft een contract.", "en": "[LOG Thu 16:58] Project Doorway is open. A man in a better suit than the Board's stepped out. He asked for HR. [LOG 16:58] He has a contract."},
+      {"nl": "R&D-LOG — Door het portaal zagen we onze eigen verdieping. Zelfde tapijt, betere stoelen. De directie vroeg meteen of ze daar minder fte hebben.", "en": "R&D LOG — Through the portal we saw our own floor. Same carpet, better chairs. The Board asked at once if they have fewer staff over there."},
+      {"nl": "MAIL VAN FACILITAIR — Alle klokken staan op 16:58. Ze zijn niet kapot. Het is 16:58. De kwartaalcijfers lopen door.", "en": "EMAIL FROM FACILITIES — Every clock says 16:58. They are not broken. It is 16:58. Quarterly reporting continues."}
     ],
 
     "NOTE_WHITEBOARD": [

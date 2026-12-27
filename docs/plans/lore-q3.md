@@ -185,11 +185,12 @@ base game can react to them without changing floors 1-16.
 | **The seed-round garage** | a pocket dimension in a two-car garage: folding tables, a table-tennis table as a server rack | every co-founder is Nyarlathotep in a different fleece vest, pitching the 14-step plan to Rack 0 on speakerphone |
 
 **Hints already in the game (phase 1).** A sticky note in your own handwriting that you never wrote;
-a calendar invite that overlaps with itself fourteen times, organiser "you, branch 09"; ticket
+a calendar invite that overlaps with itself thirty-one times, organiser "you, branch 09"; ticket
 #0004, closed in 1978: lift B stopped at floor 16 in a building of 14 floors; a yoghurt from 1983,
 still cold, next to a mug with the logo from after the next rebrand; a voicemail from extension
-0000 that is your own sigh; an R&D log about an office exactly like ours where someone waved with
-your mug; and Facilities' memo that the clocks are not broken, it is simply 16:58.
+0000 that is your own sigh; an R&D log that saw our own floor through the portal, same carpet,
+better chairs; tape on lift button -1 for visitors who come back with an extra badge; and
+Facilities' memo that the clocks are not broken, it is 16:58.
 
 ## 3. Quarter 3: where it sits in the run
 
@@ -571,12 +572,14 @@ phases, as for v0.17.
 **Lore text** (`themes/b_helpdesk/text.json`, NL and EN, the two languages the game ships). I wrote
 the Dutch lines, agy drafted the English and scored each joke, and I proofread and took four of
 its fixes ("Especially if it works", "Remedy: panpipes", the mug "with the logo from after the next
-rebrand", "Priority: low").
+rebrand", "Priority: low"). The review round (an independent Opus reviewer and agy) then cut the
+sideways Dennis joke, the repeated open door, a doubled "nobody knows" and the overused 14,
+fixed two Dutch slips ("onbeperkte rekenkracht") and made the Thursday log say 16:58 twice.
 
 - **13 floor notes** (`FLOORNOTE_<BAND>_n`) on twelve floors: the basement and R&D (§2.6) and the
   time and dimension hints (§2.7).
 - **4 lore-terminal lines** (`LORE_20..23`): Project Doorway's status report (step 9), the log of
-  Thursday 16:58, the office through the portal where someone had your mug, and Facilities on the
+  Thursday 16:58, our own floor seen through the portal (better chairs), and Facilities on the
   clocks.
 - The floor goldens (`tests/golden/floors.json`) change only in which floor note a seed shows
   (more notes to draw from); layout, rooms, loot and offers are the same, checked seed by seed.
@@ -589,4 +592,9 @@ rebrand", "Priority: low").
   stick stands against it behind the glass (`themes/b_helpdesk/title/rift-figure.png`, drawn by
   `art/title-lore/build.py`), and the colleagues' eyes glow violet instead of going out.
 - Fixed shape, ordered dither, no RNG. A theme without `title.rift` looks as before.
+- After the review round: the rift is a lens that closes at both ends above the lower towers and
+  is drawn over the tubes' light; its glow follows the opening (no box); in the cut the glow runs
+  down to the sill, the light spills violet over the sill and the carpet, the mullions dim, the
+  eyes are near-white violet, and the figure has a pale mask with hollow eyes, clear of the
+  window's middle bar, with its rim light on the rift's side.
 - Test: `tests/unit/test_lore_q3.gd`.

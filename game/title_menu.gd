@@ -494,18 +494,24 @@ func _build_scene() -> void:
 		_props.append([pack.texture(rel), Vector2(float(pr.get("x", 0)), float(pr.get("bottom", 134))), bool(pr.get("flip", false))])
 	# Back to front: who stands higher is drawn first.
 	_cast.sort_custom(func(a, b): return a[3].y < b[3].y)
-	var rift: Dictionary = cfg.get("rift", {})
-	if not rift.is_empty():
+	_rift_x = -1
+	_rift_figure = null
+	_rift_tex = null
+	_rift_cut_tex = null
+	_violet_glow.clear()
+	var rift = cfg.get("rift", {})
+	if rift is Dictionary and not rift.is_empty():
 		_rift_x = int(rift.get("x", int(WINDOW.size.x) - 52))
 		var frel := str(rift.get("figure", ""))
 		if not frel.is_empty() and ResourceLoader.exists(pack.dir + frel):
 			_rift_figure = pack.texture(frel)
+		# Bright, near-white violet: the eyes must read in a 0.42 s cut.
 		for c in _cast:
-			_violet_glow.append(_recolour(c[1], _c("void").lightened(0.35)))
+			_violet_glow.append(_recolour(c[1], _c("paper").lerp(_c("void"), 0.4)))
 	_build_skyline()
 	if _rift_x >= 0:
-		_rift_tex = _build_rift(1.0, 14.0)
-		_rift_cut_tex = _build_rift(1.6, 34.0)
+		_rift_tex = _build_rift(0.8, 9.0)
+		_rift_cut_tex = _build_rift(1.0, 30.0, true)
 
 
 ## A glow texture with its colour swapped (its alpha kept), or null.
@@ -513,6 +519,8 @@ static func _recolour(glow: Texture2D, col: Color) -> Texture2D:
 	if glow == null:
 		return null
 	var img := glow.get_image()
+	if img == null:
+		return null
 	img.decompress()
 	img.convert(Image.FORMAT_RGBA8)
 	for y in img.get_height():
@@ -523,20 +531,35 @@ static func _recolour(glow: Texture2D, col: Color) -> Texture2D:
 	return ImageTexture.create_from_image(img)
 
 
+## The rift's rows in the window: a tear in the sky, ending above the lower towers.
+const RIFT_TOP := 3
+const RIFT_BOTTOM := 50
+
+
 ## The rift's centre x (in the window) on row y of the window.
 func _rift_centre(y: int) -> int:
-	return _rift_x + int(RIFT_WOBBLE[(y / 4) % RIFT_WOBBLE.size()])
+	return _rift_x + int(RIFT_WOBBLE[(y >> 2) % RIFT_WOBBLE.size()])
 
 
-## The rift's half-width on row y: widest a little above the middle, a hairline at the ends.
+## How open the rift is on row y, 0..1: a lens, widest a little above its middle, closed at
+## both ends.
+func _rift_open(y: int) -> float:
+	if y < RIFT_TOP or y > RIFT_BOTTOM:
+		return 0.0
+	var t := float(y - RIFT_TOP) / float(RIFT_BOTTOM - RIFT_TOP)
+	return sin(PI * pow(t, 0.8))
+
+
+## The rift's half-width on row y (0: only the hairline).
 func _rift_half(y: int) -> int:
-	var t := float(y) / WINDOW.size.y
-	return 1 + int(3.0 * (1.0 - absf(t - 0.45) * 2.0) + 0.5)
+	return int(round(3.0 * _rift_open(y)))
 
 
 ## The rift drawn once into a window-sized texture: a pale core, a violet edge, and a glow that
-## fades out over `reach` pixels in the ordered dither. `strength` widens it (the power cut).
-func _build_rift(strength: float, reach: float) -> ImageTexture:
+## fades out over `reach` pixels (wider where the rift is open, tapering at its ends) in the
+## ordered dither; `strength` scales how dense the glow is. `full` (the power cut) lets the glow
+## run on down to the sill below the crack, so the whole figure stands against light.
+func _build_rift(strength: float, reach: float, full := false) -> ImageTexture:
 	var w := int(WINDOW.size.x)
 	var h := int(WINDOW.size.y)
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
@@ -544,17 +567,25 @@ func _build_rift(strength: float, reach: float) -> ImageTexture:
 	var edge := _c("void").lightened(0.35)
 	var deep := _c("void").darkened(0.2)
 	var dim := _c("void").darkened(0.55)
-	for y in range(2, h - 2):
-		var cx := _rift_centre(y)
+	for y in range(maxi(RIFT_TOP - 6, 0), h if full else mini(RIFT_BOTTOM + 7, h)):
+		var cx := _rift_centre(clampi(y, RIFT_TOP, RIFT_BOTTOM))
+		var open := _rift_open(y)
 		var hw := _rift_half(y)
-		for x in range(maxi(cx - int(reach) - hw - 1, 0), mini(cx + int(reach) + hw + 2, w)):
+		# The glow's reach follows the opening, with a little left past the ends.
+		var ends := 1.0 - clampf(maxf(RIFT_TOP - y, y - RIFT_BOTTOM) / 6.0, 0.0, 1.0)
+		var r := reach * maxf(0.3 + 0.7 * open, 0.3 * ends)
+		if full and y > RIFT_BOTTOM:
+			r = reach * 1.05
+		if r < 1.0:
+			continue
+		for x in range(maxi(cx - int(r) - hw - 1, 0), mini(cx + int(r) + hw + 2, w)):
 			var d := absi(x - cx)
-			if d <= hw - 1:
+			if open > 0.0 and d <= hw - 1:
 				img.set_pixel(x, y, core)
-			elif d <= hw:
+			elif open > 0.0 and d <= hw:
 				img.set_pixel(x, y, edge)
 			else:
-				var glow := maxf(0.0, 1.0 - float(d - hw) / reach) * minf(strength, 1.0)
+				var glow := clampf((1.0 - float(d - hw) / r) * strength, 0.0, 1.0)
 				if glow > float(BAYER4[(y % 4) * 4 + x % 4]) / 16.0:
 					img.set_pixel(x, y, deep if glow > 0.55 else dim)
 	return ImageTexture.create_from_image(img)
@@ -645,6 +676,7 @@ func _title_scene() -> void:
 		for side in 2:
 			var px := (float(xs[0]) + float(xs[1])) / 2.0 if side == 0 else (float(xs[2]) + float(xs[3])) / 2.0
 			_pool(Vector2(px, py), Vector2(66, 14), _c("weekend-warm"), 0.05)
+		_rift_lit()
 	for pr in _props:
 		var tex: Texture2D = pr[0]
 		var at: Vector2 = pr[1]
@@ -689,10 +721,20 @@ func _title_scene() -> void:
 func _rift_in_cut() -> void:
 	draw_texture(_rift_cut_tex, WINDOW.position)
 	if _rift_figure != null:
-		var fw := _rift_figure.get_width()
-		var at := Vector2(WINDOW.position.x + _rift_x - fw / 2.0 - 3.0, WINDOW.end.y - _rift_figure.get_height()).floor()
+		# The crack runs between its head and the mask; the rim light is on the rift's side.
+		var at := Vector2(WINDOW.position.x + _rift_x - 20.0, WINDOW.end.y - _rift_figure.get_height()).floor()
 		draw_texture(_rift_figure, at)
-	_mullions(WINDOW)
+	_mullions(WINDOW, 0.45)
+	# The rift's light spills over the sill and onto the carpet below the window, in flat steps.
+	var spill_x := WINDOW.position.x + _rift_x
+	var floor_y := float(_title_cfg().get("floor_y", 132))
+	for step in 3:
+		var a := 0.05 + step * 0.03
+		var tw := 26.0 - step * 7.0
+		var bw := 60.0 - step * 16.0
+		draw_colored_polygon(PackedVector2Array([Vector2(spill_x - tw, WINDOW.end.y + 3), Vector2(spill_x + tw, WINDOW.end.y + 3),
+			Vector2(spill_x + bw, floor_y + 30.0), Vector2(spill_x - bw, floor_y + 30.0)]), Color(_c("void"), a))
+	_pool(Vector2(spill_x, floor_y + 30.0), Vector2(62, 12), _c("void"), 0.07)
 	for k in _cast.size():
 		var c: Array = _cast[k]
 		var glow: Texture2D = _violet_glow[k] if k < _violet_glow.size() else null
@@ -702,8 +744,11 @@ func _rift_in_cut() -> void:
 		var feet: Vector2 = c[3]
 		var frame := int((_t + float(c[5]) * 4.0) * 6.0) % 4
 		var at := Vector2(feet.x - cell.x / 2.0, feet.y - cell.y).floor()
-		draw_texture_rect_region(glow, Rect2(at, Vector2(cell) * Vector2(-1 if c[4] else 1, 1)),
-			Rect2(frame * cell.x, 0, cell.x, cell.y))
+		var dst := Rect2(at, Vector2(cell) * Vector2(-1 if c[4] else 1, 1))
+		var src := Rect2(frame * cell.x, 0, cell.x, cell.y)
+		# Twice: a soft glow alone is too dim to read in the cut.
+		draw_texture_rect_region(glow, dst, src)
+		draw_texture_rect_region(glow, dst, src)
 
 
 ## A light pool on the floor: three flat stepped ellipses (pixel art: no gradient).
@@ -749,20 +794,30 @@ func _window(r: Rect2) -> void:
 			on = not on
 		if on:
 			draw_rect(Rect2(b[0], Vector2(2, 2)), b[1])
-	# Concept A: the rift, breathing slowly (a brighter beat every few seconds), behind the glass.
-	if _rift_tex != null:
-		var a := 0.88 + 0.1 * sin(_t * 1.6) + (0.06 if fmod(_t, 5.3) < 0.25 else 0.0)
-		draw_texture(_rift_tex, r.position, Color(1, 1, 1, clampf(a, 0.0, 1.0)))
 	_mullions(r)
 
 
-## The window's mullions, its middle bar and the sill.
-func _mullions(r: Rect2) -> void:
+## Concept A, lit: the rift over the tubes' light (it is light itself, and the cone must not wash
+## it out), breathing in three flat steps with a brighter beat every few seconds; the mullions
+## over it again, so it stays behind the glass.
+func _rift_lit() -> void:
+	if _rift_tex == null:
+		return
+	var steps := [0.7, 0.85, 1.0]
+	var k := int(floor((sin(_t * 1.6) + 1.0) * 1.5)) % 3
+	if fmod(_t, 5.3) < 0.25:
+		k = 2
+	draw_texture(_rift_tex, WINDOW.position, Color(1, 1, 1, steps[k]))
+	_mullions(WINDOW)
+
+
+## The window's mullions, its middle bar and the sill; `a` dims them (the power cut).
+func _mullions(r: Rect2, a := 1.0) -> void:
 	for k in range(1, 4):
-		draw_rect(Rect2(r.position.x + k * r.size.x / 4.0 - 1, r.position.y, 2, r.size.y), _c("slate"))
-	draw_rect(Rect2(r.position.x, r.position.y + 26, r.size.x, 1), Color(_c("slate"), 0.6))
-	draw_rect(Rect2(r.position.x - 6, r.end.y + 3, r.size.x + 12, 3), _c("wall").darkened(0.45))
-	draw_rect(Rect2(r.position.x - 6, r.end.y + 6, r.size.x + 12, 1), _c("ink"))
+		draw_rect(Rect2(r.position.x + k * r.size.x / 4.0 - 1, r.position.y, 2, r.size.y), Color(_c("slate"), a))
+	draw_rect(Rect2(r.position.x, r.position.y + 26, r.size.x, 1), Color(_c("slate"), 0.6 * a))
+	draw_rect(Rect2(r.position.x - 6, r.end.y + 3, r.size.x + 12, 3), Color(_c("wall").darkened(0.45), a))
+	draw_rect(Rect2(r.position.x - 6, r.end.y + 6, r.size.x + 12, 1), Color(_c("ink"), a))
 
 
 ## A player character standing: its `-idle` strip (0-3 the breath, 4-7 the same with the eyes

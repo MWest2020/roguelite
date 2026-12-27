@@ -17,7 +17,7 @@ func test_title_rift() -> void:
 	# A pale core on every row but the ends, and the power cut's glow reaches further.
 	var lit := m._rift_tex.get_image()
 	var cut := m._rift_cut_tex.get_image()
-	for y in range(4, int(TitleMenu.WINDOW.size.y) - 4, 7):
+	for y in range(TitleMenu.RIFT_TOP + 3, TitleMenu.RIFT_BOTTOM - 2, 6):
 		check(lit.get_pixel(m._rift_centre(y), y).a > 0.9, "the core on row %d" % y)
 	var reach_lit := 0
 	var reach_cut := 0
@@ -30,13 +30,23 @@ func test_title_rift() -> void:
 	again.pack = m.pack
 	again._build_scene()
 	eq(again._rift_tex.get_image().get_data(), lit.get_data(), "the rift is drawn the same every time")
-	# Without a rift in the theme, nothing changes.
-	var plain := TitleMenu.new()
-	plain._build_scene()
-	eq(plain._rift_x, -1, "no pack, no rift")
+	# Without a rift in the theme (or with a broken one), nothing changes.
+	for bad in [null, true]:
+		var plain := TitleMenu.new()
+		plain.pack = ThemePack.open("b_helpdesk")
+		var title: Dictionary = plain.pack.meta["title"].duplicate()
+		if bad == null:
+			title.erase("rift")
+		else:
+			title["rift"] = bad
+		plain.pack.meta["title"] = title
+		plain._build_scene()
+		eq(plain._rift_x, -1, "no rift in the theme (%s): none drawn" % str(bad))
+		check(plain._rift_tex == null and plain._rift_figure == null and plain._violet_glow.is_empty(), "nothing built for it")
+		check(plain._skyline != null, "the rest of the scene still builds")
+		plain.free()
 	m.free()
 	again.free()
-	plain.free()
 
 
 func test_lore_lines_in_every_language() -> void:
