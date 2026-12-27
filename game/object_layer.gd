@@ -505,6 +505,7 @@ func _draw() -> void:
 	_tethers_drawn = false
 	if sim == null:
 		return
+	_hall_light()
 	# The vents' strips, faint, while they rattle and gust (where the push will go).
 	for vv in _vents:
 		var st := sim.vent_state(vv[1])
@@ -545,14 +546,9 @@ func _draw() -> void:
 			# Hung on the back wall, under the HUD band (its foot a little onto the wall's foot).
 			var at := Vector2(top.x - scr.get_width() / 2.0, maxf(top.y - scr.get_height() + 14.0, 19.0)).floor()
 			draw_texture(scr, at)
-			# The slide of the boss's phase; after he is freed, the last one stays up.
-			var phase := _slide
-			for e in sim.enemies.count:
-				if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
-					phase = int(sim.enemies.pat_phase[e])
-					break
-			_slide = phase
-			var slide := _t("projector_%d" % phase)
+			# The slide of the mask he shows (arena pass 2: it changes with the mask, after the
+			# crawl, not at the bow); after he is freed, the last one stays up.
+			var slide := _t("projector_%d" % _slide)
 			if slide != null:
 				draw_texture(slide, at)
 		var lip := _t("stage_lip")
@@ -617,6 +613,14 @@ func _draw() -> void:
 					continue
 				var col := 0 if boss_x < cx - 24.0 else (2 if boss_x > cx + 24.0 else 1)
 				var row := (k * 7 + 1) % 3
+				# Arena pass 2: the audience reacts (props.audience_react: hand up, panic, cheer,
+				# an empty seat), each seat a little out of step with its neighbours.
+				var react := _seat_reaction(k)
+				var rx := _t("audience_react")
+				if react >= 0 and rx != null:
+					draw_texture_rect_region(rx, Rect2(Vector2(cx - cw / 2.0, foot - ch).floor(), Vector2(cw, ch)),
+						Rect2(react * cw, row * ch, cw, ch))
+					continue
 				draw_texture_rect_region(aud, Rect2(Vector2(cx - cw / 2.0, foot - ch).floor(), Vector2(cw, ch)),
 					Rect2(col * cw, row * ch, cw, ch))
 			_tethers_drawn = true
@@ -633,15 +637,16 @@ func _draw() -> void:
 		# Review of phase 3 ("the bulge disappears into the floor"): a light ring round it, and
 		# while it swells a pulsing wider one and specks of carpet: the tell reads on the dark floor.
 		var pulse := 0.5 + 0.5 * sin(float(sim.tick) * 0.6)
-		draw_arc(c + Vector2(0, 4), 14.0, 0.0, TAU, 20, Color("#E9DDFF", 0.55), 1.0)
+		# Arena pass 2: on whole pixels (PixelDraw), the eruption's reach a dithered danger area.
+		PixelDraw.ring(self, c + Vector2(0, 4), 14.0, Color("#E9DDFF", 0.55), 1, 8)
 		if swelling:
-			draw_arc(c + Vector2(0, 4), 18.0 + 6.0 * pulse, 0.0, TAU, 24, Color("#F4ECFF", 0.5 + 0.4 * pulse), 2.0)
+			PixelDraw.ring(self, c + Vector2(0, 4), 18.0 + 6.0 * pulse, Color("#F4ECFF", 0.5 + 0.4 * pulse), 2)
 			# Review of phase 3: the reach of the eruption, as a ripple in the carpet, so stepping
 			# off the bulge means stepping out of this ring.
 			var reach := float(at.get("radius", 0.0)) * GameView.SCALE
 			if reach > 0.0:
-				draw_arc(c + Vector2(0, 4), reach, 0.0, TAU, 40, Color("#14121C", 0.5), 3.0)
-				draw_arc(c + Vector2(0, 4), reach, 0.0, TAU, 40, Color("#E9DDFF", 0.35 + 0.35 * pulse), 1.0)
+				PixelDraw.dither_disc(self, c + Vector2(0, 4), reach, Color("#E9DDFF", 0.4 + 0.25 * pulse))
+				PixelDraw.ring(self, c + Vector2(0, 4), reach, Color("#E9DDFF", 0.5 + 0.4 * pulse), 2, 0, Color("#14121C", 0.6))
 			for k in 6:
 				var a := TAU * k / 6.0 + float(sim.tick) * 0.15
 				draw_rect(Rect2(c + Vector2(cos(a), sin(a) * 0.5) * (16.0 + 4.0 * pulse) - Vector2(1, 1), Vector2(2, 2)), Color("#C9B2FF", 0.8))
@@ -670,7 +675,8 @@ func _draw() -> void:
 				var vp := GameView.to_screen(sim.enemies.pos[o]) + Vector2(0, -16)
 				draw_line(vp, bp, Color("#14121C", 0.6), 3.0)
 				draw_line(vp, bp, Color("#E9C46A", 0.85), 1.0)
-		draw_arc(bp + Vector2(0, 10), 26.0, 0.0, TAU, 28, Color("#E9C46A", 0.7), 1.0)
+		# The guard: a dashed gold pixel ring with a dark edge (half damage while it shows).
+		PixelDraw.ring(self, bp + Vector2(0, 10), 26.0, Color("#E9C46A", 0.85), 2, 10, Color("#14121C", 0.6))
 		_tethers_drawn = true
 	for pr in sim.tether_pairs:
 		var a: int = sim.enemies.slot_of(int(pr[0]))
@@ -697,3 +703,109 @@ func _arena() -> Dictionary:
 		return {}
 	var a = pack.enemy_defs()[bt].get("arena", null)
 	return a if a is Dictionary else {}
+
+
+## Arena pass 2: the hall's boss this frame (its slot, or -1 when he is freed or elsewhere), and
+## the mask he shows (`_slide`: it changes as he crawls, or at once for a `reveal` phase, like the
+## sprite in main.gd), and when he was freed (`_hall_freed`: the tick, -1 while he stands).
+var _hall_boss := -1
+var _hall_seen := false
+var _hall_freed := -1
+const PHASE_LIGHT := ["#8DFFB8", "#FFD36A", "#FF9F6E", "#6AE8FF", "#B98CFF"]
+
+
+func _hall_track() -> void:
+	_hall_boss = -1
+	if _arena().is_empty():
+		_hall_seen = false
+		_hall_freed = -1
+		return
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
+			_hall_boss = e
+			break
+	if _hall_boss < 0:
+		# Freed: now (the cheer plays) or on an earlier visit (the room is cleared: only the empty
+		# seats of those who fled are left).
+		if _hall_freed < 0:
+			_hall_freed = sim.tick if _hall_seen else sim.tick - 60 * 60
+		return
+	_hall_seen = true
+	_hall_freed = -1
+	var e := _hall_boss
+	var def: Dictionary = pack.enemy_defs()[sim.enemies.type[e]]
+	var phases: Array = def.get("pattern", {}).get("phases", []) if def.get("pattern", null) is Dictionary else []
+	var cur := int(sim.enemies.pat_phase[e])
+	var ph: Dictionary = phases[clampi(cur, 0, phases.size() - 1)] if not phases.is_empty() else {}
+	if sim.enemies.mv_state[e] == EnemyPool.MV_BURROW or ph.get("reveal", false) or cur < _slide:
+		_slide = cur
+
+
+## Arena pass 2: the stage lights, in the colour of the mask he shows: a pool on each of his
+## three stage spots and a brighter one following him; they flicker while he bows into a new
+## phase; unmasked, the hall goes dark round them; once he is freed, plain white work light.
+func _hall_light() -> void:
+	_hall_track()
+	if _arena().is_empty():
+		return
+	var pool := _t("stage_light")
+	var inner := Rect2(RoomLayout.INNER)
+	var col := Color(PHASE_LIGHT[clampi(_slide, 0, PHASE_LIGHT.size() - 1)])
+	if _hall_boss < 0:
+		col = Color("#F4ECFF")
+	var e := _hall_boss
+	var bowing: bool = e >= 0 and sim.enemies.mv_state[e] == EnemyPool.MV_PHASE
+	if e >= 0 and _slide >= PHASE_LIGHT.size() - 1:
+		draw_rect(Rect2(GameView.to_screen(inner.position), inner.size * GameView.SCALE), Color("#07040E", 0.55))
+	# (only the pools flicker at the bow, not the whole hall)
+	if pool == null or (bowing and (sim.tick / 4) % 2 == 0):
+		_hall_mantle()
+		return
+	for fx in [0.18, 0.5, 0.82]:
+		var c := GameView.to_screen(Vector2(inner.position.x + inner.size.x * fx, inner.position.y + inner.size.y * 0.28 + 20.0))
+		draw_texture(pool, (c - pool.get_size() / 2.0).floor(), Color(col, 0.75))
+	if e >= 0 and sim.enemies.mv_state[e] != EnemyPool.MV_BURROW:
+		var f := GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, 8)
+		draw_texture(pool, (f - pool.get_size() / 2.0).floor(), Color(col, 1.0))
+	_hall_mantle()
+
+
+## Arena pass 2: unmasked, a starfield mantle spreads behind him (props.nyarl_mantle, 4 frames):
+## his outline is no longer a man in a suit.
+func _hall_mantle() -> void:
+	var e := _hall_boss
+	var tex := _t("nyarl_mantle")
+	if e < 0 or tex == null or _slide < PHASE_LIGHT.size() - 1 or sim.enemies.mv_state[e] == EnemyPool.MV_BURROW:
+		return
+	var fw := tex.get_width() / 4
+	var f := (sim.tick / 7) % 4
+	var foot := GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, 9)
+	draw_texture_rect_region(tex, Rect2(Vector2(foot.x - fw / 2.0, foot.y - tex.get_height()).floor(), Vector2(fw, tex.get_height())),
+		Rect2(f * fw, 0, fw, tex.get_height()))
+
+
+## Arena pass 2: seat `k`'s reaction (a column of props.audience_react), or -1 for the plain look
+## after him: a hand up while he rallies or opens the floor, panic once he unmasks, and after he
+## is freed some cheer and some have fled (an empty seat).
+func _seat_reaction(k: int) -> int:
+	var beat := ((sim.tick + k * 5) / 9) % 2
+	if _hall_boss < 0:
+		if _hall_freed < 0:
+			return -1
+		if (k * 5 + 2) % 3 == 0:
+			return 6
+		# (cheer: arms up, then a wave; the clapping frame read as grief at game scale)
+		return (4 if beat == 0 else 0) if sim.tick - _hall_freed < 60 * 8 else -1
+	var e := _hall_boss
+	if _slide >= PHASE_LIGHT.size() - 1 or (sim.enemies.mv_state[e] == EnemyPool.MV_PHASE and int(sim.enemies.pat_phase[e]) >= PHASE_LIGHT.size() - 1):
+		return 2 + beat
+	var st := int(sim.enemies.mv_state[e])
+	if st == EnemyPool.MV_NONE or st == EnemyPool.MV_PHASE or st == EnemyPool.MV_BURROW:
+		return -1
+	var def: Dictionary = pack.enemy_defs()[sim.enemies.type[e]]
+	var a := int(sim.enemies.mv_attack[e])
+	var at: Dictionary = def["attacks"][a] if a < def["attacks"].size() else {}
+	if at.get("kind", "") == "rally" or at.get("form", "") == "audience":
+		# Every other seat raises a hand (the Q&A's askers, the rally's cheerleaders).
+		return beat if k % 2 == 0 else -1
+	return -1

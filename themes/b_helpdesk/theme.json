@@ -212,6 +212,10 @@
     "_doc_nyarl": "Lore phase 3: the bulge of Nyarlathotep's crawl under the carpet (4 frames: moving 1-2, swelling 3-4) and the seated audience of his boss room",
     "bulge": "props/nyarl-bulge.png",
     "audience": "props/audience.png",
+    "audience_react": "props/audience-react.png",
+    "nyarl_mantle": "props/nyarl-mantle.png",
+    "stage_light": "props/stage-light.png",
+    "hall_curtain": "props/hall-curtain.png",
     "av_rack": "props/av-rack.png",
     "projector": "props/projector.png",
     "projector_0": "props/projector-0.png",
@@ -568,10 +572,6 @@
       "sprite": "projectiles/e-gantt.png",
       "orient": "velocity4"
     },
-    "venn": {
-      "sprite": "projectiles/e-venn.png",
-      "orient": "fixed"
-    },
     "chevron": {
       "sprite": "projectiles/e-chevron.png",
       "orient": "velocity"
@@ -634,7 +634,7 @@
     },
     "boss_nyarlathotep": {
       "card": "gantt",
-      "circle": "venn",
+      "circle": "chat",
       "arrow": "chevron",
       "diamond": "ldiamond",
       "star": "crescent"

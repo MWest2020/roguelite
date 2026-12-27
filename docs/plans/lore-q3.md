@@ -799,3 +799,64 @@ Fixed after the rescore:
 Open:
 - agy wants stage lighting that changes per phase, an audience that reacts (rallying, panicking at the unmasking, cheering at the end) and an unmasked form that breaks the silhouette;
 - Opus wants pressure in Self-Managing Teams once the volunteers are down, and more or smaller pillars.
+
+## 16. Arena pass 2 (27 Dec 2026)
+
+The coordinator's list after the rescore of §15:
+
+1. **The unmasked phase with the Digital visor** had two causes:
+   - **A stun could cancel the mask swap.** A stun or a status during the crawl's windup broke the crawl off, and the old mask stayed until the next burrow. A phase's opening move (`first`) can no longer be broken off (`CoreSim._is_phase_first`), and a test covers it.
+   - **The swap was out of step.** The projector and the light changed at the bow, the sprite only after the crawl. Now the projector follows the mask he shows, and the unmasking phase has `reveal`: the mask comes off as he bows.
+2. **Stage lights:**
+   - a pool on each of his three stage spots and one following him, in the colour of his mask (`props/stage-light.png`, dithered);
+   - they flicker while he bows into a new phase;
+   - unmasked, the hall goes dark round them;
+   - after the fight, plain white light.
+3. **An audience that reacts** (`props/audience-react.png`, frame swaps):
+   - every other seat raises a hand while he rallies or opens the floor;
+   - they panic once he unmasks;
+   - after the fight two in three cheer and the rest have fled (an empty seat).
+4. **The back wall:** a stage curtain (`props/hall-curtain.png`) instead of the office. The back-wall furniture and the corner plants are gone. The floating papers, plants and staplers are the floor's drifting debris, kept on purpose. The entrance door and the lore terminal stay.
+5. **Pixel telegraphs** (`game/pixel_draw.gd`): rings are midpoint circles on whole pixels, and danger areas are a checkerboard dither. This covers:
+   - the slam, rally, summon and bounce tells (every floor);
+   - the crawl's bulge rings and the eruption's reach;
+   - the Teams guard ring.
+6. **Pressure in Teams:**
+   - the rally `needs` a volunteer standing;
+   - once none stands he opens the floor for questions (`nyarl_qa`, shot form `audience`): five chat bubbles from the seats along the bottom wall, each aimed at the player. He still only facilitates.
+7. **The unmasked silhouette:** a starfield mantle (`props/nyarl-mantle.png`, 4 frames) spreads behind him like torn wings, so his outline is no longer a man in a suit.
+
+Also: the unused `nyarl_venn` attack and its shot look are removed.
+
+**Rescore (27 Dec 2026, PR #139 head 44c304f).**
+
+| Area | Opus (was) | agy (was) |
+|---|---|---|
+| Code quality and safety | 6.5 (7) | – |
+| Boss design | 7.5 (7) | 7.5 (6.5) |
+| Art | 8 (7.5) | 7.5 (6.5) |
+| Arena/audience | 7 (6) | 6.5 (4.5) |
+| Floor identity and fun | 7.5 (7) | 7.5 (6.0) |
+| Polish | 7 (7) | 6.0 (5.5) |
+
+Fixed after the rescore:
+- **PixelDraw:** scanline annulus runs (no pinholes on the diagonals, no quadratic build), cached per radius.
+- **The tentacle lash** no longer cancels the crawl either.
+- **The Q&A:**
+  - its seats are fixed along the lip, where the seats are drawn;
+  - no question is born within 48 units of the player;
+  - the windup marks every seat that will ask, instead of a lane from the boss.
+- **The hall:**
+  - when you come back after the fight, the empty seats stay, without a fresh cheer;
+  - only the pools flicker at the bow, not the whole hall;
+  - the unmasked hall is darker and the pools brighter;
+  - the cheer is arms up and then a wave;
+  - the eruption's danger dither is brighter.
+- **Boss bar:** a dark backing under the boss name, so the curtain studs don't run into its letters.
+- **Removed:** the orphaned `e-venn.png`.
+
+Open:
+- speech bubbles and toasts over the playfield (all floors);
+- the AV racks hiding him when he stands behind one;
+- more of the audience row on screen (it is cut at the bottom wall);
+- the pillars' count and size.

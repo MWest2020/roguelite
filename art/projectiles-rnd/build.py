@@ -10,7 +10,7 @@ enemy-shot palette (ink outline, signal pink, white core, one light pink), no le
 The Synergy reuses e-memo (its fan) and e-results (its aimed slide); no e-memo2.
 Nyarlathotep (art/v017/nyarl.py), one look per mask, each its family's frame and size:
   e-gantt     card     Lean: a Gantt bar, a long pill with its tick marks (13x9)
-  e-venn      circle   Self-Managing Teams: a hollow Venn ring, thick, a white inner edge (11x11)
+  e-venn      circle   (removed in arena pass 2: unused)
   e-chevron   arrow    Radical Candour: a chevron, its point where it flies (13x11)
   e-ldiamond  diamond  Digital Transformation: a long diamond (13x13)
   e-crescent  star     Unmasked: a crescent (13x13)

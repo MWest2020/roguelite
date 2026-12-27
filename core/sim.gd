@@ -1878,8 +1878,9 @@ func _lash(toward := Vector2.ZERO) -> void:
 		end = at
 		var big: bool = enemy_defs[enemies.type[e]].get("boss", false)
 		var hold := float(lash_cfg.get("hold", 0.9)) * (0.45 if big else 1.0)
-		# A boss's phase change cannot be broken off or held.
-		if enemies.mv_state[e] != EnemyPool.MV_PHASE:
+		# A boss's phase change cannot be broken off or held (arena pass 2: nor its set opening, the
+		# mask swap's crawl).
+		if enemies.mv_state[e] != EnemyPool.MV_PHASE and not _is_phase_first(e, enemy_defs[enemies.type[e]]):
 			enemies.mv_state[e] = EnemyPool.MV_NONE
 			enemies.mv_feint[e] = 0
 			enemies.combo[e] = 0
@@ -3815,7 +3816,8 @@ func _update_enemies() -> void:
 		if _pattern_on(e, def) and def["pattern"].has("guarded"):
 			_refresh_taken_mult(e)
 		if (charmed or afraid or quiet != 0 or enemies.stun[e] > 0.0) and enemies.mv_state[e] != EnemyPool.MV_NONE \
-				and enemies.mv_state[e] != EnemyPool.MV_PHASE and enemies.mv_state[e] != EnemyPool.MV_BURROW:
+				and enemies.mv_state[e] != EnemyPool.MV_PHASE and enemies.mv_state[e] != EnemyPool.MV_BURROW \
+				and not _is_phase_first(e, def):
 			# A status or a shove breaks a move off (its pose goes with it), and any combo it opened.
 			enemies.mv_state[e] = EnemyPool.MV_NONE
 			enemies.mv_feint[e] = 0
@@ -4149,11 +4151,50 @@ func _phase_start(e: int, ph: Dictionary, to_player: Vector2) -> void:
 		enemies.pat_cd[e] = 0.0
 
 
+## Arena pass 2: where an `audience` shot form's `n` questions come from (enemy type `t`): evenly
+## along the stage lip of its arena (the seats behind it), no random draw.
+const AUDIENCE_CLEAR := 48.0
+func audience_spots(t: int, n: int) -> Array[Vector2]:
+	var lip := 44
+	var ar = enemy_defs[t].get("arena", null) if t >= 0 and t < enemy_defs.size() else null
+	if ar is Dictionary:
+		lip = int(ar.get("lip", lip))
+	var y := float(RoomLayout.INNER.end.y) - lip * 0.5
+	var w := float(RoomLayout.INNER.size.x - 80)
+	var out: Array[Vector2] = []
+	for k in n:
+		out.append(Vector2(RoomLayout.INNER.position.x + 40.0 + w * (k + 0.5) / float(maxi(n, 1)), y))
+	return out
+
+
+## Arena pass 2: the move under way is its phase's set opening (`first`: the mask swap's crawl),
+## which a stun or a status does not break off.
+func _is_phase_first(e: int, def: Dictionary) -> bool:
+	if not def.get("pattern", null) is Dictionary:
+		return false
+	var phases: Array = def["pattern"].get("phases", [])
+	if phases.is_empty():
+		return false
+	var ph: Dictionary = phases[clampi(enemies.pat_phase[e], 0, phases.size() - 1)]
+	return ph.has("first") and int(ph["first"]) == int(enemies.mv_attack[e])
+
+
 func _pattern_fits(e: int, def: Dictionary, at: Dictionary, dist: float) -> bool:
 	if not _moves_on(e, def, at):
 		return false
 	if dist > float(at.get("reach", 1.0e9)) or dist < float(at.get("min_reach", 0.0)):
 		return false
+	# Arena pass 2: `needs` "allies" (someone it summoned stands: a rally) or "alone" (nobody does:
+	# Nyarlathotep's Q&A once his volunteers are down).
+	var needs := str(at.get("needs", ""))
+	if needs == "allies" or needs == "alone":
+		var any := false
+		for o in enemies.count:
+			if o != e and enemies.alive[o] != 0 and enemies.summoned[o] != 0:
+				any = true
+				break
+		if any != (needs == "allies"):
+			return false
 	return not (at.get("kind", "shot") == "summon" and _summon_full(at))
 
 
@@ -5412,6 +5453,10 @@ func _summon(e: int, at: Dictionary) -> void:
 ##     the same way; `gap` neighbours left out at a random place (the way through).
 ##   form "close": `count` shots on a circle of `ring` units round the PLAYER, flying inwards;
 ##     `gap` neighbours left out (the way out). Spots inside a wall or furniture are skipped.
+##   form "audience" (arena pass 2): `count` shots from the seats along the bottom wall (above
+##     the thrower's arena `lip`), spread over the room's width, each aimed at the player.
+##   `reverse`: a spiral turns back half way; `origin` [x, y]: where a fan leaves the body.
+##   An attack's `needs` "allies" / "alone": only while someone it summoned stands / nobody does.
 ##   volleys: the form fires that many times, `volley_gap` s apart, each turned `turn` degrees
 ##     further (a spiral); a wall or a closing ring is aimed anew each volley. A volley stops when
 ##     its thrower is freed, held by the tentacle or the room ends.
@@ -5452,6 +5497,22 @@ func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0, may_
 	var shape := EnemyShotPool.shape_index(shot.get("shape", "circle"))
 	var dmg := float(shot.get("damage", 1.0))
 	var form := str(shot.get("form", "fan"))
+	if form == "audience":
+		# Arena pass 2: the audience asks (Nyarlathotep's Q&A): the shots leave from the seats along
+		# the bottom wall, spread over the hall, each aimed at the player; he only points.
+		var lip := 44
+		var ar = enemy_defs[enemies.type[e]].get("arena", null)
+		if ar is Dictionary:
+			lip = int(ar.get("lip", lip))
+		# The seats are fixed (audience_spots: the game marks them during the windup); a seat right
+		# by the player keeps quiet (no shot born inside the player).
+		for at in audience_spots(enemies.type[e], n):
+			# (the seats are behind the stage lip, which stops feet but not shots)
+			if room.obstacle_at(at) >= 0 or at.distance_to(player_pos) < AUDIENCE_CLEAR:
+				continue
+			var d := (player_pos - at).rotated(jitter * 2.0).normalized()
+			eshots.add(at, d * speed, shape, dmg, enemies.type[e], st_i, st_t)
+		return
 	if form == "wall" or form == "close":
 		var gap := clampi(int(shot.get("gap", 2)), 0, maxi(n - 1, 0))
 		var spots: Array[Vector2] = []

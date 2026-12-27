@@ -198,3 +198,68 @@ func test_the_spiral_reverses() -> void:
 	# (each volley's aim wobbles up to 4 degrees: the combat stream's jitter)
 	check(absf(angle_difference(first_dirs[1], first_dirs[int(at["volleys"]) - 1])) < 0.16, "the last volley is back where volley 1 was")
 	check(absf(angle_difference(first_dirs[1], first_dirs[3])) > 0.7, "the middle volley turned away first")
+
+
+## Arena pass 2: a stun during the crawl's windup does not cancel the mask swap (it had: the
+## unmasked phase then kept showing the Digital visor, the game swapping masks on the crawl).
+func test_a_stun_does_not_cancel_the_crawl() -> void:
+	var r := boss_sim("NYARL007")
+	var s: CoreSim = r[0]
+	var e: int = r[1]
+	var t: int = s.enemies.type[e]
+	var crawl := attack_index(s, t, "nyarl_crawl")
+	s.enemies.hp[e] = s.enemies.max_hp[e] * 0.09
+	var burrowed := false
+	var stunned := false
+	for k in 60 * 6:
+		if not stunned and s.enemies.mv_state[e] == EnemyPool.MV_WINDUP and int(s.enemies.mv_attack[e]) == crawl:
+			s.enemies.stun[e] = 0.5
+			stunned = true
+		s.step(Vector2.ZERO, -1)
+		# (the crawl itself: the unmasked phase's eruption burrows too)
+		if s.enemies.mv_state[e] == EnemyPool.MV_BURROW and int(s.enemies.mv_attack[e]) == crawl:
+			burrowed = true
+			break
+	check(stunned, "stunned during the crawl's windup")
+	check(burrowed, "the crawl happened despite the stun")
+
+
+## Arena pass 2: Self-Managing Teams keeps the pressure on: the rally needs a volunteer standing,
+## the Q&A needs none, and the Q&A's questions come from the seats along the bottom wall.
+func test_teams_without_volunteers_opens_the_floor() -> void:
+	var r := boss_sim("NYARL008")
+	var s: CoreSim = r[0]
+	var e: int = r[1]
+	var t: int = s.enemies.type[e]
+	var def: Dictionary = s.enemy_defs[t]
+	var rally: Dictionary = def["attacks"][attack_index(s, t, "nyarl_rally")]
+	var qa: Dictionary = def["attacks"][attack_index(s, t, "nyarl_qa")]
+	check(not s._pattern_fits(e, def, rally, 100.0), "no rally without volunteers")
+	check(s._pattern_fits(e, def, qa, 100.0), "the Q&A without volunteers")
+	var v := s._add_enemy(type_of(s, "de_onderzoeker"), Vector2(300, 300), 1.0, false)
+	s.enemies.summoned[v] = 1
+	check(s._pattern_fits(e, def, rally, 100.0), "a rally with a volunteer")
+	check(not s._pattern_fits(e, def, qa, 100.0), "no Q&A with a volunteer")
+	s.player_pos = Vector2(480, 250)
+	var before: int = s.eshots.count
+	s._enemy_fire(e, qa, s.player_pos - s.enemies.pos[e])
+	check(s.eshots.count - before >= 3, "the seats ask (%d)" % (s.eshots.count - before))
+	for k in range(before, s.eshots.count):
+		check(s.eshots.pos[k].y > RoomLayout.INNER.end.y - 70, "from the bottom wall")
+		check(s.eshots.vel[k].y < 0.0, "towards the player")
+
+
+## Arena pass 2 (review): no question is born next to the player; the seats are fixed.
+func test_the_qa_spares_the_spot_by_the_player() -> void:
+	var r := boss_sim("NYARL009")
+	var s: CoreSim = r[0]
+	var e: int = r[1]
+	var t: int = s.enemies.type[e]
+	var qa: Dictionary = s.enemy_defs[t]["attacks"][attack_index(s, t, "nyarl_qa")]
+	var spots := s.audience_spots(t, int(qa["count"]))
+	s.player_pos = spots[2] + Vector2(0, -20)
+	var before: int = s.eshots.count
+	s._enemy_fire(e, qa, s.player_pos - s.enemies.pos[e])
+	eq(s.eshots.count - before, int(qa["count"]) - 1, "the seat by the player keeps quiet")
+	for k in range(before, s.eshots.count):
+		check(s.eshots.pos[k].distance_to(s.player_pos) >= CoreSim.AUDIENCE_CLEAR, "clear of the player")

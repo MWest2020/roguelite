@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dsfc1b2vg7ct4"
-path="res://.godot/imported/e-venn.png-c8bfef332d6467fb1226dfdd265d78ff.ctex"
+uid="uid://b07oo03w71iml"
+path="res://.godot/imported/nyarl-mantle.png-250276fc9a98b0f34d6cae1b8ca33aeb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://themes/b_helpdesk/projectiles/e-venn.png"
-dest_files=["res://.godot/imported/e-venn.png-c8bfef332d6467fb1226dfdd265d78ff.ctex"]
+source_file="res://themes/b_helpdesk/props/nyarl-mantle.png"
+dest_files=["res://.godot/imported/nyarl-mantle.png-250276fc9a98b0f34d6cae1b8ca33aeb.ctex"]
 
 [params]
 

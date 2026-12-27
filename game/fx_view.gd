@@ -622,6 +622,16 @@ func _telegraphs() -> void:
 		if en.mv_state[e] == EnemyPool.MV_WINDUP:
 			var fill := clampf(1.0 - en.mv_t[e] / maxf(en.mv_len[e], 0.001), 0.0, 1.0)
 			match kind:
+				"shot" when str(at.get("form", "")) == "audience":
+					# Arena pass 2: the Q&A: a blinking pixel ring over every seat that will ask
+					# (CoreSim.audience_spots), not a lane from the boss.
+					var cq := red
+					cq.a = 0.55 + 0.4 * fill
+					for spot in sim.audience_spots(t, int(at.get("count", 1))):
+						if spot.distance_to(sim.player_pos) < CoreSim.AUDIENCE_CLEAR:
+							continue
+						var sc := GameView.to_screen(spot)
+						PixelDraw.ring(self, sc, 7.0 - 3.0 * fill, cq, 1 if blink else 2, 0, Color(pal["ink"], 0.6))
 				"shot":
 					# v0.11 an aimed shot: a dashed line per bullet (or short spokes all round for a
 					# ring), filling up as the windup runs out; fixed once the aim is locked.
@@ -646,29 +656,25 @@ func _telegraphs() -> void:
 					cr.a = 0.5 + 0.4 * fill
 					var feet := c0 + Vector2(0, 6)
 					var rad := 10.0 + 8.0 * fill
-					var segs := 12
-					for k in segs:
-						if k % 2 == 0:
-							draw_arc(feet, rad, TAU * k / segs, TAU * (k + 1) / segs, 3, cr, 1.0)
+					# Arena pass 2: on whole pixels (PixelDraw), not a smooth arc.
+					PixelDraw.ring(self, feet, rad, cr, 1, 6)
 				"rally":
 					# v0.11 a rally: the ring it will reach, dashed, closing in as the windup runs.
 					var rr := float(at.get("radius", 180.0)) * GameView.SCALE
 					var cq: Color = pal["fluorescent"]
 					cq.a = 0.25 + 0.5 * fill
-					var segs := 32
-					for k in segs:
-						if k % 2 == 0:
-							draw_arc(c0, rr, TAU * k / segs, TAU * (k + 1) / segs, 3, cq, 1.0)
+					PixelDraw.ring(self, c0, rr, cq, 1, 16)
 					cq.a = 0.7
-					draw_arc(c0, rr * fill, 0.0, TAU, 32, cq, 1.0)
+					PixelDraw.ring(self, c0, rr * fill, cq)
 				"slam":
 					var r := float(at.get("radius", 80.0)) * GameView.SCALE
 					var cf := red
-					cf.a = 0.12 + 0.22 * fill
-					draw_circle(c0, r * fill, cf)
+					# Arena pass 2: a dithered danger area growing to a two-pixel ring (PixelDraw).
+					cf.a = 0.3 + 0.35 * fill
+					PixelDraw.dither_disc(self, c0, r * fill, cf)
 					var co := red
 					co.a = 0.85 if blink else 0.55
-					draw_arc(c0, r, 0.0, TAU, 40, co, 2.0)
+					PixelDraw.ring(self, c0, r, co, 2, 0, Color(pal["ink"], 0.5))
 				"burrow":
 					# Lore phase 3: a crawl's tell is the bow and the bulge (object_layer), no lane.
 					pass
@@ -682,7 +688,7 @@ func _telegraphs() -> void:
 					draw_line(end, end - dir * 6.0 + side, cb, 2.0)
 					draw_line(end, end - dir * 6.0 - side, cb, 2.0)
 					cb.a = 0.35 + 0.4 * fill
-					draw_arc(c0 + Vector2(0, -8), 14.0 + 4.0 * fill, 0.0, TAU, 20, cb, 1.0)
+					PixelDraw.ring(self, c0 + Vector2(0, -8), 14.0 + 4.0 * fill, cb)
 				_:
 					var length := float(at.get("speed", 450.0)) * float(at.get("time", 0.4))
 					var end := GameView.to_screen(p + dir * length)

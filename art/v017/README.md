@@ -892,6 +892,15 @@ Same provenance (claude-opus-5-5, no image model, no reference images); same run
   slide: Lean's green arrow over rising bars, Team's gold pie, Candour's cracked keyhole shield, Digital's visor
   band on scan lines, Unmasked's starfield), `props/stage-lip.png` (32 x 12, tileable: the stage's top edge with
   a lilac nosing, the front face in panels with an amber step light every 32 px, a half-transparent shadow row).
+- **Hall, art round 5** (`art/nyarl-props/hall.py`; drawn by Claude claude-opus-5-5, 27 Dec 2026, as code: no image
+  model, no reference images, one fixed seed; run `cd /tmp && uv run --quiet --with pillow --with numpy python
+  <abs path>/art/nyarl-props/hall.py [check dir]`, which also writes `art5-check-*.png`): `props/audience-react.png`
+  (224 x 108, the audience's 3 rows in 32 x 36 cells, chair pixel for pixel as in `audience.png`; columns 0-1 a hand
+  up waving, 2-3 panic with a 1 px jolt in B, 4-5 cheer and clap, 6 the empty seat with desk, laptop, mug and a
+  fallen sheet), `props/nyarl-mantle.png` (4 frames of 104 x 72, behind the unmasked sprite, bottom row at his feet:
+  a torn starfield cloak with a ragged collar and tendrils, only their tips move), `props/stage-light.png` (80 x 28,
+  white, alpha 0.45 / 0.30 / 0.15 / 0 in Bayer-dithered bands, tinted by the game), `props/hall-curtain.png`
+  (32 x 42, tileable: plum velvet folds, a valance with swags and gold tassels, gold trim on top, a 2-row shadow).
 - **Unchanged**: anchors, strides ([8, 19] on every sheet), the aim strip, the bulge, the audience, the icon.
 - **Known limits.** Stage 0 and 3 still differ only by `rnd.finish`. The digital charge frames hold the visor 3 px
   back so it stays in the cell. The rack's lights are one still image (a blink would need frames or a shader).
