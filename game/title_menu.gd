@@ -678,6 +678,8 @@ func _title_scene() -> void:
 		for side in 2:
 			var px := (float(xs[0]) + float(xs[1])) / 2.0 if side == 0 else (float(xs[2]) + float(xs[3])) / 2.0
 			_pool(Vector2(px, py), Vector2(66, 14), _c("weekend-warm"), 0.05)
+		if _rift_tex != null:
+			_rift_spill(0.3)
 		_rift_lit()
 	elif _rift_cut_tex != null:
 		_rift_spill()
@@ -730,17 +732,18 @@ func _right_tube_on() -> bool:
 
 ## Concept A in the power cut: the rift's light spills over the sill and onto the carpet below
 ## the window, in flat steps. Drawn under the colleagues (the light falls on the wall and the
-## floor, not on their faces) and before the cut's dark overlay, so it is drawn brighter.
-func _rift_spill() -> void:
+## floor, not on their faces) and before the cut's dark overlay, so it is drawn brighter; with
+## the lights on a faint `k` of it balances the dark right half.
+func _rift_spill(k := 1.0) -> void:
 	var spill_x := WINDOW.position.x + _rift_x
 	var floor_y := float(_title_cfg().get("floor_y", 132))
 	for step in 3:
-		var a := 0.13 + step * 0.08
+		var a := (0.13 + step * 0.08) * k
 		var tw := 26.0 - step * 7.0
 		var bw := 60.0 - step * 16.0
 		draw_colored_polygon(PackedVector2Array([Vector2(spill_x - tw, WINDOW.end.y + 3), Vector2(spill_x + tw, WINDOW.end.y + 3),
 			Vector2(spill_x + bw, floor_y + 30.0), Vector2(spill_x - bw, floor_y + 30.0)]), Color(_c("void"), a))
-	_pool(Vector2(spill_x, floor_y + 30.0), Vector2(62, 12), _c("void"), 0.18)
+	_pool(Vector2(spill_x, floor_y + 30.0), Vector2(62, 12), _c("void"), 0.18 * k)
 
 
 ## Concept A in the power cut: the rift the only light, wide; the figure against it, behind the
