@@ -11,7 +11,7 @@ extends TestCase
 
 const FLOOR := preload("res://tests/unit/test_floor.gd")
 const OFFICE_FLOORS := 8
-const BANDS := 15
+const BANDS := 16
 
 
 func _player(pack: ThemePack) -> MusicPlayer:
@@ -42,7 +42,7 @@ func test_every_floor_has_its_own_loop() -> void:
 	var styles := _styles(pack)
 	var s: CoreSim = FLOOR.floor_sim("MUSIC090")
 	var bands: Array = s.floor_cfg.get("floors", [])
-	eq(bands.size(), BANDS, "a run has 15 floor bands (lore phase 2: R&D)")
+	eq(bands.size(), BANDS, "a run has 16 floor bands (lore phase 4: the Hold Queue)")
 	var used := {}
 	var paths := {}
 	for i in bands.size():
@@ -59,13 +59,16 @@ func test_every_floor_has_its_own_loop() -> void:
 			paths[path] = true
 		if i < OFFICE_FLOORS:
 			eq(styles.get(want, ""), "classic", "floor %d (%s): a classic-floor loop, not the alien/sphere music" % [i + 1, want])
-		elif i >= 14:
+		elif i == 14:
 			# Lore phase 2: R&D plays the alt-level loop it was made for (industrial, distorted).
 			eq(styles.get(want, ""), "alt", "floor %d (%s): the alt-level loop" % [i + 1, want])
+		elif i >= 15:
+			# Lore phase 4: the Hold Queue plays our own hold music (style hold, four stems).
+			eq(styles.get(want, ""), "hold", "floor %d (%s): the hold music" % [i + 1, want])
 		else:
 			# v0.15g: the beyond set (glitchy ambient horror) took floors 9-14 from the space loops.
 			eq(styles.get(want, ""), "beyond", "floor %d (%s): the beyond-floor-8 music" % [i + 1, want])
-	eq(used.size(), BANDS, "15 floors, 15 different loops")
+	eq(used.size(), BANDS, "16 floors, 16 different loops")
 	# Overtime: the bands from loop_from again, each with its band's loop.
 	var loop_from := int(s.floor_cfg.get("loop_from", 0))
 	var span := bands.size() - loop_from
@@ -150,7 +153,7 @@ func test_boss_rooms_still_switch_to_boss_and_final() -> void:
 				eq(styles.get(want, ""), "boss", "floor %d: %s is a boss loop" % [i + 1, want])
 				if final_band:
 					finals += 1
-	eq(finals, 2, "the final loop on floor 8 and floor 14")
+	eq(finals, 3, "the final loop on floors 8, 14 and 16 (lore phase 4: the Hold Queue, under its stems)")
 	m.queue_free()
 
 
@@ -168,7 +171,7 @@ func test_the_alt_track_is_ready_and_nothing_retired_is_left() -> void:
 	eq(alt_bands, ["rnd"], "only R&D plays alt_foundry")
 	check(not m.rooms.values().has("alt_foundry") and m.boss_track != "alt_foundry" and m.final_track != "alt_foundry", "no room plays alt_foundry")
 	for name in m.tracks:
-		check(styles.get(name, "") in ["classic", "boss", "calm", "alt", "beyond"],
+		check(styles.get(name, "") in ["classic", "boss", "calm", "alt", "beyond", "hold"],
 			"%s has a current style (%s), no retired office or space loop" % [name, styles.get(name, "")])
 	# The theme folder holds no retired loop either (the web download stays lean).
 	var prov = JSON.parse_string(FileAccess.get_file_as_string(pack.dir + "audio/music/provenance.json"))
@@ -193,5 +196,5 @@ func test_every_loop_has_one_loudness() -> void:
 			target = float(meta.get("loudness_target_lufs", 0.0))
 		eq(float(meta.get("loudness_target_lufs", 0.0)), target, "%s: the same loudness target as every other file" % f)
 		# v0.15o re-rendered the floor loops with the same leveller (the drive under them is new).
-		check(str(meta.get("music_version", "")) in ["v0.15g", "v0.15o"], "%s: rendered with the v0.15g leveller (%s)" % [f, meta.get("music_version", "")])
+		check(str(meta.get("music_version", "")) in ["v0.15g", "v0.15o", "v0.17"], "%s: rendered with the v0.15g leveller (%s)" % [f, meta.get("music_version", "")])
 	eq(target, -18.0, "the target is -18 LUFS")

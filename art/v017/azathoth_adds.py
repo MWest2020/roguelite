@@ -1,0 +1,722 @@
+"""Azathoth's room (docs/plans/lore-q3.md 6.3): the adds, props and shots. See azathoth.py for the boss.
+
+  de-piper       a hold-music piper: a beige loudspeaker on a tall chrome pole with a tripod foot, a faint face
+                 on its grille (two small possessed eyes, the cone its mouth). Stationary: walk = idle, the cone
+                 pulsing. A (its music-note shot): the cone swells, then a puff comes out. Death: the AI pushed out,
+                 the speaker sags 2 px on its pole, the face goes dark, a small spark. Cell 32 x 56.
+  de-autopiper   B.U.D.D.Y. 2.0's auto-piper: a small teal hovering drone with two rotors, a little screen face and a
+                 gold chime bell under it. It floats: walk = a bob. A (the chime): the bell swings and rings, rings
+                 of sound drawn as pixel arcs round the bell, inside the cell. Death: it drops to the floor, dark.
+                 Cell 32 x 32.
+  de-caller      "a caller on hold": a pale, translucent colleague (alpha 0.6, the ink line 0.9, the possessed eyes
+                 whole) with a phone receiver at its ear, slow and weary. A full colleague sheet on the v0.17 rig
+                 (build.py render): a slow shuffling walk, A = lunges the receiver forward (a translation and the
+                 arm; nothing leans). Cell 44 x 64 like every colleague.
+  props/kpi-tile.png      4 frames of 24 x 18: a dark dashboard tile, a bright border, an up-trend sparkline that climbs.
+  props/power-switch.png  2 frames of 32 x 28: a big beige rocker switch in a panel, ON (lit) and OFF (dark).
+  props/icon-power-button.png  16 x 16, the item icon (the same rocker, a power pictogram, no letters).
+  projectiles/e-note, e-packet, e-bigdiamond, e-eqbar, e-static: enemy shots in the v13 palette (ink, signal pink,
+                 white core, light pink), each its own shape.
+  characters/de-piper(-c3), de-autopiper(-c3), de-caller(-c3): plain 4-frame strips (idle, or the walk) for `sprite`.
+
+Every sheet has the v0.17 grid (6 columns, 13 rows; rows without a move stay empty) and a -c3 variant.
+No text, letter or digit in any image; nothing sheared or turned. Deterministic.
+Run: cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/v017/azathoth_adds.py
+Drawn by Claude (claude-opus-5-5), 27 Dec 2026, as code: no image model, no reference images.
+"""
+import importlib.util
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build as B  # noqa: E402
+globals().update({k: v for k, v in vars(B).items() if not k.startswith("__")})
+import heads as HD  # noqa: E402
+import rnd as R  # noqa: E402
+import azathoth as AZ  # noqa: E402
+
+part = blank
+PT, LN, PUFF = AZ.PT, AZ.LN, AZ.PUFF
+mix, disc, ring = AZ.mix, AZ.disc, AZ.ring
+NROWS = 13
+BEIGE, BEIGE_HI, BEIGE_SH, BEIGE_SH2 = (218, 204, 168), (242, 232, 204), (176, 160, 126), (136, 120, 94)
+CHROME, CHROME_SH = (190, 194, 208), (120, 124, 142)
+LEG, LEG_HI = (72, 74, 92), (118, 120, 140)
+GRILLE, GRILLE_D = (96, 84, 82), (70, 60, 62)
+CONE, CONE_HI, CAP = (150, 134, 126), (186, 172, 160), (58, 50, 54)
+
+
+def body_out(layers, things, cx, tell, tag, core_min=14):
+    out = blank()
+    core = np.zeros(out.shape[:2], bool)
+    for z, lyr in sorted(layers, key=lambda q: q[0]):
+        over(out, lyr)
+        if z >= core_min:
+            core |= lyr[..., 3] > 0
+    for th in things:
+        over(out, THINGS[th["kind"]](cx + th["x"], Cell.GROUND + th["y"], **th["kw"]))
+    contour(out, core, tell)
+    return fit(out, tag)
+
+
+# ================================================================== the piper
+def piper_frame(m, stage=0, **p):
+    g = p.get
+    CW, G = Cell.W, Cell.GROUND
+    front = g("front", False)
+    dx, hop = g("dx", 0), g("hop", 0)
+    cx = CW // 2 + dx
+    base = G - hop
+    sag = g("sag", 0)
+    eyes = g("eyes", "glow")
+    layers = []
+    # the tripod foot and the pole
+    tri = part()
+    hub = (cx, base - 8)
+    for (fx, wd, col) in ((cx - 9, 2, LEG_HI), (cx + 9, 2, LEG), (cx + 1, 2, LEG)):
+        thick(tri, hub, (fx, base if fx != cx + 1 else base - 2), wd, col)
+    rect(tri, cx - 1, base - 10, cx + 1, base - 7, LEG)
+    layers.append((10, outline(tri)))
+    top = base - 29 + sag                              # the pole's top (the box sits on it)
+    pole = part()
+    rect(pole, cx - 1, top, cx, base - 9, CHROME)
+    rect(pole, cx, top, cx, base - 9, CHROME_SH)
+    rect(pole, cx - 2, top + 9, cx + 1, top + 10, LEG)  # the clamp half way
+    layers.append((12, outline(pole)))
+    # the speaker box
+    swell = g("swell", 0)
+    BW, SD = 16, (0 if front else 3)
+    BH = 18
+    bx0 = cx - BW // 2 + 1 + (0 if front else 1)
+    by1 = top - 1
+    by0 = by1 - BH + 1
+    box = part()
+    if SD:
+        rect(box, bx0 - SD, by0 + 1, bx0 - 1, by1, BEIGE_SH)
+        rect(box, bx0 - SD, by0 + 1, bx0 - SD, by1, BEIGE_SH2)
+    rect(box, bx0 - swell, by0, bx0 + BW - 1 + swell, by1, BEIGE)
+    rect(box, bx0 - swell, by0, bx0 + BW - 1 + swell, by0, BEIGE_HI)
+    rect(box, bx0 - swell, by0, bx0 - swell, by1, BEIGE_HI)
+    rect(box, bx0 + BW - 1 + swell, by0 + 1, bx0 + BW - 1 + swell, by1, BEIGE_SH)
+    rect(box, bx0 - swell, by1, bx0 + BW - 1 + swell, by1, BEIGE_SH)
+    gx0, gx1, gy0, gy1 = bx0 + 2 - swell, bx0 + BW - 3 + swell, by0 + 2, by1 - 2
+    rect(box, gx0, gy0, gx1, gy1, GRILLE)
+    for yy in range(gy0, gy1 + 1):                     # the grille cloth's weave
+        for xx in range(gx0 + (yy % 2), gx1 + 1, 2):
+            px(box, xx, yy, GRILLE_D)
+    fcx = (gx0 + gx1) // 2 + (0 if (gx1 - gx0) % 2 == 0 else 1)
+    r = g("cone", 4)
+    ccy = gy1 - 5
+    disc(box, fcx, ccy, r, CONE)
+    ring(box, fcx, ccy, r, CONE_HI if r < 6 else (220, 206, 190), step=8)
+    disc(box, fcx, ccy, max(1, r // 3), CAP)
+    if r >= 6:
+        px(box, fcx - 1, ccy - 1, (255, 250, 236))
+    # the faint face: two small eyes above the cone (the possessed teal), dark once freed
+    ey = gy0 + 2
+    for ex in (fcx - 4, fcx + 3):
+        if eyes == "dark":
+            px(box, ex, ey + 1, (60, 54, 58)); px(box, ex + 1, ey + 1, (60, 54, 58))
+        elif eyes == "shut":
+            rect(box, ex, ey + 1, ex + 1, ey + 1, (40, 120, 116))
+        elif eyes in ("wide", "flare"):
+            rect(box, ex, ey - (1 if eyes == "flare" else 0), ex + 1, ey + 1, TEAL)
+            px(box, ex, ey, (255, 255, 255) if eyes == "flare" else (226, 255, 250))
+        else:
+            rect(box, ex, ey, ex + 1, ey, TEAL)
+            px(box, ex, ey, (226, 255, 250))
+    if stage == 3 and eyes != "dark":                  # (c3) a third eye, a crack of violet down the cloth
+        rect(box, fcx - 1, gy0, fcx, gy0, TEAL)
+        for k in range(4):
+            px(box, gx0 + 1 + (k % 2), gy0 + 3 + k * 2, (154, 107, 255))
+        px(box, gx1, gy0 + 5, (154, 107, 255))
+    px(box, bx0 + BW - 3 + swell, by0 + 1, (255, 176, 60) if eyes not in ("dark",) else (60, 54, 58))   # a pilot dot
+    layers.append((20, outline(box)))
+    LAST["head_bottom"] = by1
+    LAST["grip"] = (bx0 + BW, ccy)
+    LAST["hands"] = {"a": LAST["grip"], "b": LAST["grip"]}
+    return body_out(layers, g("things", []), cx, g("tell", None), f"piper-c{stage} {g('_tag', '?')}")
+
+
+def t_notepuff(x, y, s=1, col=(255, 200, 226)):
+    """The breathy puff out of the cone (an effect): three soft blobs, bigger with `s`."""
+    def draw(a):
+        for (dx, dy, r_) in ((0, 0, 2 + s), (4 + s, -2, 1 + s), (3 + 2 * s, 3, 1)):
+            disc(a, x + dx, y + dy, r_, col)
+            px(a, x + dx - 1, y + dy - 1, (255, 255, 255))
+    return lay(draw)
+
+
+def piper_rows():
+    tick = lambda k=0: LN(((12, -36 + k, 2, False), (12, -40, 2, False), (12, -32 - k, 2, False)), col=(255, 220, 236))
+    idle = [w(cone=4), w(cone=5, things=[tick()]), w(cone=4), w(cone=5, things=[tick(1)])]
+    rows = dict(
+        idle=idle,
+        walk=[dict(idle[i % 4]) for i in range(6)],
+        windup=[w(cone=5, swell=0), w(cone=6, swell=1, eyes="wide"), w(tell="shot", cone=7, swell=1, eyes="wide")],
+        attack=[w(cone=4, things=[PT("notepuff", 8, -36, s=1)]), w(cone=4, things=[PT("notepuff", 10, -37, s=0, col=(236, 210, 226))]),
+                w(cone=3, sag=1, eyes="shut")],
+        hit=[w(dx=-2, cone=3, eyes="shut", things=[LN(((11, -42, 3, False), (12, -38, 3, False), (11, -34, 2, False)), col=(255, 255, 255))]),
+             w(dx=-1, cone=4, eyes="shut")],
+        surprised=[w(hop=2, dx=-1, cone=5, eyes="wide", things=[LN(((-10, -50, 2, True), (10, -50, 2, True)))]),
+                   w(dx=-1, cone=4, eyes="wide"), w(cone=3, sag=1, eyes="shut", things=[PT("swirl", 1, -45)]),
+                   w(cone=6, swell=1, eyes="wide"), w(cone=7, swell=1, eyes="flare", things=[LN(((-14, -40, 3, False), (12, -40, 3, False), (-12, -46, 2, True), (11, -46, 2, True), (0, -54, 2, True)), col=(255, 255, 255))])],
+        turn=[w(front=True, cone=4)],
+    )
+    rows["death_poses"] = [w(hop=1, cone=6, eyes="flare"), w(cone=5, sag=1), w(cone=3, sag=2, eyes="shut"),
+                           w(cone=3, sag=2, eyes="dark", things=[PT("stars", 9, -30, pts=((0, 0),), col=(255, 226, 110))]),
+                           w(cone=3, sag=2, eyes="dark", things=[PT("stars", -8, -27, pts=((0, 0),), col=(255, 226, 110))]),
+                           w(cone=3, sag=2, eyes="dark", things=[PUFF(((-2, -50, 1), (0, -52, 1)), col=(176, 170, 180))])]
+    rows["tells"] = dict(windup="shot")
+    rows["aim"] = dict(A=("grip", None))
+    return rows
+
+
+# ================================================================== the auto-piper
+DR, DR_HI, DR_SH = AZ.BR, AZ.BR_HI, AZ.BR_SH
+BELL, BELL_SH, BELL_HI = (255, 208, 70), (204, 150, 40), (255, 244, 180)
+
+
+def drone_frame(m, stage=0, **p):
+    g = p.get
+    CW, G = Cell.W, Cell.GROUND
+    front = g("front", False)
+    cx = CW // 2 + g("dx", 0)
+    y = G - 15 - g("bob", 0) + g("fall", 0)              # the body's centre row
+    eyes = g("eyes", "glow")
+    layers = []
+    # rotors
+    rot = part()
+    blur = g("blur", 0)
+    for sx in (-6, 6):
+        rect(rot, cx + sx, y - 7, cx + sx, y - 4, LEG)
+        if g("stopped", False):
+            rect(rot, cx + sx - 2, y - 8, cx + sx + 2, y - 8, (170, 174, 190))
+        elif blur:
+            rect(rot, cx + sx - 4, y - 8, cx + sx + 4, y - 8, (150, 156, 176))
+            px(rot, cx + sx - 4, y - 8, (110, 114, 134)); px(rot, cx + sx + 4, y - 8, (110, 114, 134))
+        else:
+            rect(rot, cx + sx - 3, y - 8, cx + sx + 3, y - 8, (206, 210, 224))
+            px(rot, cx + sx, y - 9, (206, 210, 224))
+    layers.append((14, outline(rot)))
+    # the body: a rounded pod
+    pod = part()
+    for yy in range(-4, 4):
+        hw = 8 - max(0, abs(yy + 0.5) - 2.5) * 1.6
+        rect(pod, cx - hw, y + yy, cx + hw, y + yy, DR)
+    rect(pod, cx - 6, y - 4, cx + 3, y - 4, DR_HI)
+    rect(pod, cx - 7, y - 3, cx - 6, y, DR_HI)
+    rect(pod, cx - 5, y + 3, cx + 5, y + 3, DR_SH)
+    # the little screen face
+    sx0 = cx - 2 if front else cx
+    rect(pod, sx0 - 1, y - 2, sx0 + 5, y + 1, (30, 34, 48))
+    for k, ex in enumerate((sx0, sx0 + 3)):
+        if eyes == "dark":
+            px(pod, ex, y, (70, 76, 96))
+        elif eyes == "shut":
+            rect(pod, ex, y, ex + 1, y, (40, 120, 116))
+        elif eyes == "flare":
+            rect(pod, ex, y - 2, ex + 1, y + 1, TEAL); px(pod, ex, y - 1, (255, 255, 255))
+        else:
+            rect(pod, ex, y - 1, ex + 1, y, TEAL); px(pod, ex, y - 1, (226, 255, 250))
+    if stage == 3 and eyes != "dark":
+        px(pod, sx0 + 2, y - 2, TEAL)
+        rect(pod, cx - 7, y + 1, cx - 5, y + 1, (154, 107, 255))
+    layers.append((20, outline(pod)))
+    # the chime bell on a short stem
+    bell = part()
+    bs = g("swing", 0)
+    by = y + 5
+    rect(bell, cx, y + 4, cx, by, LEG)
+    bx = cx + bs
+    rect(bell, bx - 1, by + 1, bx + 1, by + 1, BELL)
+    rect(bell, bx - 2, by + 2, bx + 2, by + 4, BELL)
+    rect(bell, bx - 3, by + 5, bx + 3, by + 5, BELL)
+    rect(bell, bx + 1, by + 2, bx + 2, by + 5, BELL_SH)
+    px(bell, bx - 1, by + 2, BELL_HI)
+    px(bell, bx - bs, by + 6, BELL_SH)                 # the clapper, swinging the other way
+    layers.append((22, outline(bell)))
+    LAST["head_bottom"] = y - 3
+    LAST["grip"] = (cx, by + 3)
+    LAST["hands"] = {"a": LAST["grip"], "b": LAST["grip"]}
+    return body_out(layers, g("things", []), cx, g("tell", None), f"drone-c{stage} {g('_tag', '?')}")
+
+
+def t_chime(x, y, rs=(5,), col=(255, 244, 170)):
+    """Rings of sound round the bell (an effect): arcs either side, broken at top and bottom."""
+    def draw(a):
+        for i, r_ in enumerate(rs):
+            c = (255, 255, 255) if i == len(rs) - 1 else col
+            for t in range(0, 360, 4):
+                tt = t % 180
+                if 40 < tt < 140:                     # only the sides: ")" and "("
+                    continue
+                xx = x + int(round(r_ * math.cos(math.radians(t))))
+                yy = y + int(round(r_ * 0.8 * math.sin(math.radians(t))))
+                if 0 <= xx < Cell.W and 0 <= yy < Cell.H:
+                    px(a, xx, yy, c)
+    return bare(draw)
+
+
+def drone_rows():
+    by = -11                                           # the bell's middle, from the floor (at bob 0)
+    idle = [w(bob=0, blur=0), w(bob=1, blur=1), w(bob=1, blur=0), w(bob=0, blur=1)]
+    rows = dict(
+        idle=idle,
+        walk=[w(bob=b, blur=i % 2) for i, b in enumerate((0, 1, 2, 2, 1, 0))],
+        windup=[w(bob=1, swing=-1, blur=1), w(bob=2, swing=1, blur=0, things=[PT("chime", 0, by - 2, rs=(5,))]),
+                w(tell="soft", bob=2, swing=-1, blur=1, eyes="wide", things=[PT("chime", 0, by - 2, rs=(5, 8))])],
+        attack=[w(bob=2, swing=1, blur=0, eyes="flare", things=[PT("chime", 0, by - 2, rs=(6, 10, 14))]),
+                w(bob=1, swing=-1, blur=1, things=[PT("chime", 0, by - 1, rs=(12, 15), col=(214, 210, 190))]),
+                w(bob=0, swing=0, blur=0, eyes="shut")],
+        hit=[w(dx=-2, bob=0, swing=2, eyes="shut", things=[LN(((10, -18, 3, False), (11, -14, 2, False)), col=(255, 255, 255))]),
+             w(dx=-1, bob=1, swing=1, eyes="shut", blur=1)],
+        surprised=[w(bob=4, dx=-1, eyes="wide", swing=-2, things=[LN(((-9, -28, 2, True), (9, -28, 2, True)))]),
+                   w(bob=2, dx=-1, eyes="wide", blur=1), w(bob=0, eyes="shut", stopped=True, things=[PT("swirl", 1, -21)]),
+                   w(bob=2, eyes="wide", blur=1), w(bob=3, eyes="flare", swing=2, things=[PT("chime", 0, by - 3, rs=(7, 10))])],
+        turn=[w(front=True, bob=1, blur=1)],
+    )
+    rows["death_poses"] = [w(bob=3, eyes="flare", blur=1), w(bob=2, blur=0, swing=1), w(bob=0, fall=3, eyes="shut", stopped=True),
+                           w(fall=4, eyes="dark", stopped=True, things=[PT("stars", 8, -10, pts=((0, 0),), col=(255, 226, 110))]),
+                           w(fall=4, eyes="dark", stopped=True, swing=0),
+                           w(fall=4, eyes="dark", stopped=True, things=[PUFF(((-3, -20, 1), (-1, -22, 1)), col=(176, 170, 180))])]
+    rows["tells"] = dict(windup="soft")
+    rows["aim"] = dict(A=("grip", None))
+    return rows
+
+
+# ================================================================== the caller on hold
+CALLER = """
+.....hHHHHHHHh.....
+...hHHLLHHHHHHHh...
+..hHHLHHHHHHHHHHh..
+.hHHHHHHHHHHHHHHHh.
+.hHHHhHHHhSShHHhHh.
+hHHHhSSSSSSSSSShSs.
+hHHSSSSDDDSSSDDDSs.
+hHnSSSSSEEESSSEESS.
+.hnnSSSSEEESSSEEST.
+..nsSSSSssSSSSssSs.
+..ssSSSSSSSSSSSSs..
+..sSSSSSSSmmmmSSs..
+...sSSSSSSSSSSSs...
+....nssSSSSSssn....
+......nnsssnn......
+"""
+CALLER_T = """
+....hHHHHHHHHh....
+..hHHLLHHHHHHHHh..
+.hHHLHHHHHHHHHHHh.
+.hHHHHHHHHHHHHHHh.
+hHHhHSSSSSSSShHHHh
+hHhSSSSSSSSSSSShHh
+hHSSDDDSSSSDDDSSHh
+hnSSEEESSSSEEESSnh
+.nSSEEESSSSEEESSn.
+.sSSssSSSSSSssSSs.
+.sSSSSSSSSSSSSSSs.
+..sSSSSmmmmSSSSs..
+..ssSSSSSSSSSSss..
+...nssSSSSSSssn...
+.....nnssssnn.....
+"""
+C_PAL = dict(H=(110, 98, 92), h=(74, 66, 66), L=(150, 138, 128), D=(84, 70, 66), m=(140, 72, 76))
+SHIRT, SHIRT_SH, SHIRT_HI = (176, 196, 226), (124, 144, 182), (220, 232, 248)
+TIE, TIE_SH = (120, 84, 150), (86, 58, 112)
+C_SOLE = (52, 44, 58)
+RECEIVER_COLS = ((58, 40, 86), (96, 70, 140), (150, 124, 200))     # a violet handset: it stays solid on the pale ghost
+
+
+def install_heads():
+    HD.HEADS["caller"] = dict(map=CALLER, neck=(9, 14), near=(8, 7, 10, 8), far=(14, 7, 15, 8), mouth=(10, 11), ear_x=3,
+                              eye="narrow", pal=C_PAL, tent_n=3, tent_len=(3, 3))
+    HD.HEADS["caller_turn"] = dict(map=CALLER_T, neck=(9, 14), near=(4, 7, 6, 8), far=(11, 7, 13, 8), mouth=(7, 11), ear_x=1,
+                                   eye="narrow", pal=C_PAL, tent_n=3, tent_len=(3, 3))
+
+
+def caller_detail(t, cx, y0, y1, hip, p, ch):
+    """A pale shirt with a loosened tie, the collar open, a pocket with a pen."""
+    for i in range(8):
+        px(t, cx + 1, y0 + 2 + i, TIE if i % 3 else TIE_SH, True)
+        if i in (2, 3):
+            px(t, cx + 2, y0 + 2 + i, TIE, True)
+    px(t, cx, y0 + 1, SHIRT_HI, True); px(t, cx + 2, y0 + 1, SHIRT_HI, True)
+    rect(t, cx - 5, y0 + 4, cx - 3, y0 + 4, SHIRT_SH)
+    px(t, cx - 4, y0 + 3, (64, 96, 200))
+
+
+def t_receiver(x, y, fwd=False, cord=4):
+    """The phone handset: two thick ends on a grip, the earpiece at the top-left (held at the ear) or pointing
+    forward (`fwd`, the lunge), its curly cord hanging from the mouthpiece."""
+    dark, mid, hi = RECEIVER_COLS
+
+    def draw(a):
+        if fwd:
+            rect(a, x - 3, y - 1, x + 6, y, mid)
+            rect(a, x + 5, y - 2, x + 8, y + 1, dark); rect(a, x - 5, y - 2, x - 2, y + 1, dark)
+            rect(a, x - 3, y - 1, x + 4, y - 1, hi)
+            cy0 = y + 2
+            for i in range(cord):
+                px(a, x - 4 + (i % 2), cy0 + i, mid)
+        else:
+            for i in range(6):
+                rect(a, x - 2 + i // 2, y - 4 + i, x - 1 + i // 2, y - 4 + i, mid)
+            rect(a, x - 4, y - 7, x - 1, y - 4, dark)          # the earpiece
+            rect(a, x + 1, y + 1, x + 4, y + 3, dark)           # the mouthpiece
+            px(a, x - 3, y - 7, hi)
+            for i in range(cord):
+                px(a, x + 2 + (i % 2), y + 4 + i, mid)
+    return lay(draw)
+
+
+def caller_rows(CH_):
+    rec = lambda **k: T("receiver", "a", 0, 0, 76, **k)
+    EAR = w(a=w(h=(-1, -2), el="down", z=74))         # the hand at the ear, the elbow hanging
+    hang = lambda p_: w(b=w(h=(5 + int(round(2 * p_)), 10), el="fwd", z=69))
+    idle = [
+        w(hunch=2, head=(1, 1), arms=mrg(w(), arms=EAR)["arms"] | {"b": w(h=(5, 10), el="fwd", z=69)}, things=[rec()]),
+        w(hunch=2, head=(1, 1), bob=1, arms=EAR | {"b": w(h=(5, 10), el="fwd", z=69)}, things=[rec()]),
+        # it sighs: shoulders drop, the head sinks, the receiver still pressed to its ear
+        w(hunch=3, head=(1, 2), bob=1, drop=1, arms=EAR | {"b": w(h=(4, 11), el="fwd", z=69)}, things=[rec()]),
+        # a tired shift of weight, the free hand rubbing its eye
+        w(hunch=2, head=(1, 1), arms=EAR | {"b": w(h=(5, 2), el="fwd", z=72, hand="open")}, legs=w(b=(4, 0, "up")), things=[rec()]),
+    ]
+    walk = gait(stride=5, step=3, lift=2, dip=1, up=0, nod=1, cloth=0,
+                arms=lambda p_, i: EAR | hang(p_), things=lambda p_, i: [rec()],
+                extra=lambda p_, i: w(hunch=3, head=(2, 2)))
+    run = sprint(reach=6, step=12, kick=4, knee=3, air=1, dip=1, hunch=4, shift=2, head=(3, 2), far=False,
+                 fwd=(0, 3), mid=(10, 2), rear=(-10, 4),
+                 things=lambda i: [rec()] + ([SPEED(-15, 2)] if i % 2 else []),
+                 extra=lambda i: w(arms=EAR))
+    thrust = lambda **k: T("receiver", "a", 1, 0, 76, fwd=True, **k)
+    rows = dict(
+        idle=idle, walk=walk, run=run,
+        # the lunge: it takes the receiver from its ear and draws it back past the hip, sinking on its back foot,
+        # then lunges, the receiver thrust out in front (a step and the arm; the body stays upright)
+        windup=[w(hipx=-1, hunch=2, head=(1, 1), legs=w(a=(-6, 0), b=(5, 0)), arms=w(a=w(h=(-4, 4), el="down", z=74), b=w(h=(6, 8), el="fwd")),
+                  things=[thrust(cord=3)]),
+                w(hipx=-2, bob=1, hunch=2, head=(0, 1), legs=w(a=(-7, 0), b=(7, 0)), eyes="angry",
+                  arms=w(a=w(h=(-10, 4), el="back", z=74), b=w(h=(8, 4), el="fwd", hand="open")), things=[thrust(cord=2)]),
+                w(tell="body", hipx=-3, bob=2, hunch=2, head=(0, 1), legs=w(a=(-8, 0), b=(8, 0, "up")), eyes="angry", mouth="open",
+                  arms=w(a=w(h=(-12, 3), el="back", z=74), b=w(h=(10, 2), el="fwd", hand="open")), things=[thrust(cord=2)])],
+        attack=[w(dx=1, hipx=2, bob=1, hunch=1, head=(2, 1), legs=w(a=(-11, 1, "down"), b=(8, 0)), eyes="angry", mouth="open",
+                  arms=w(a=w(h=(9, -1), el="down", z=76, smear=(-8, 6)), b=w(h=(-8, 6), el="back", z=10, hand="open_l")),
+                  things=[thrust(cord=5)]),
+                w(dx=2, hipx=3, bob=3, drop=1, hunch=3, head=(3, 3), legs=w(a=(-9, 3, "down"), b=(8, 0)), mouth="open",
+                  arms=w(a=w(h=(7, 4), el="down", z=76), b=w(h=(-8, 4), el="back", z=10, hand="open_l")), things=[thrust(cord=6)]),
+                mrg(RECOVER, dx=2, things=[T("receiver", "a", 0, 2, 76, fwd=True, cord=6), SWEAT(-10, -8)])],
+    )
+    hold = w(arms=EAR, add=[rec()])
+    rows.update(common(dict(
+        hold=hold, hit1=w(add=[T("receiver", "a", 0, -3, 76)]),
+        fly=w(add=[T("receiver", "s", 13, -12, 76, fwd=True, cord=3)]),
+        dangle=w(add=[T("receiver", "b", 0, 4, 72, fwd=True, cord=5)]),
+    )))
+    rows["turn"] = turned(CH_, arms=w(a=w(h=(-4, -3), el="down", z=74)), things=[T("receiver", "a", 0, 0, 76)])
+    rows["tells"] = dict(windup="body")
+    rows["aim"] = dict(A=("a", None))
+    return rows
+
+
+def ghost(sheet):
+    """The caller's look: pale and translucent. Body colours lifted toward a cold white, alpha 0.6; the ink
+    line at 0.9; the possessed eyes, the tell contour and the death glitch whole."""
+    out = sheet.copy()
+    solid = out[..., 3] > 0
+    rgb = out[..., :3].astype(float)
+    ink = solid & (out[..., :3] == np.array(INK)).all(-1)
+    keep = is_glow(out) | is_mint(out)
+    for tc in TELLS.values():
+        keep |= solid & (out[..., :3] == np.array(tc)).all(-1)
+    keep |= solid & (out[..., :3] == np.array(VIOLET)).all(-1)
+    phone = np.zeros_like(solid)
+    for pc in RECEIVER_COLS:                             # the receiver stays a dark solid thing, so it reads
+        phone |= solid & (out[..., :3] == np.array(pc)).all(-1)
+    keep |= phone
+    lum_ = rgb @ np.array([0.299, 0.587, 0.114])
+    pale = np.array([236, 244, 255], float)
+    grey = lum_[..., None] * np.array([0.92, 0.98, 1.08])
+    body = solid & ~ink & ~keep
+    new = rgb.copy()
+    new[body] = grey[body] * 0.35 + pale * 0.65
+    new = np.clip(np.rint(new), 0, 255).astype(np.uint8)
+    out[body, :3] = new[body]
+    out[body, 3] = 153
+    out[ink, 3] = 230
+    out[phone, 3] = 235
+    flip = is_glow(out) != is_glow(sheet)
+    out[flip & body, 2] = np.minimum(out[flip & body, 2], 120)
+    return out
+
+
+def stride_of(im, cell, sole):
+    """art/v017/stride.py's measure, on an array (the sheet before the ghost pass changes the sole colour)."""
+    import stride as ST
+    CW, CH = cell
+    fr = lambda r, c: im[r * CH:(r + 1) * CH, c * CW:(c + 1) * CW]
+    is_sole = lambda f: (f[..., 3] > 0) & (f[..., :3] == np.array(sole)).all(-1)
+    L = max(x1 - x0 + 1 for c in range(6) for y in range(CH) for x0, x1 in ST.runs(is_sole(fr(1, c))[y]))
+
+    def feet(f, toe_up=False):
+        m = is_sole(f)
+        flat = [(y, x0, x1) for y in range(CH) for x0, x1 in ST.runs(m[y]) if x1 - x0 >= 2]
+        y = max(q[0] for q in flat)
+        _, x0, x1 = max((q for q in flat if q[0] == y), key=lambda q: q[1])
+        return (x0 if toe_up else x1 - L + 1), int(np.nonzero(m[y])[0].min())
+    stand, back = zip(*[feet(fr(1, c), c % 3 == 0) for c in range(6)])
+    steps = [stand[c] - back[(c + 1) % 6] if c % 3 == 2 else stand[c] - stand[(c + 1) % 6] for c in range(6)]
+    run = []
+    for c in (0, 2):
+        land = feet(fr(12, c))[0]
+        ys, xs = np.nonzero(is_sole(fr(12, c + 1)))
+        run.append(int(land - xs.min()))
+    return steps, run
+
+
+class Mach:
+    def __init__(self, name, fn):
+        self.name, self.fn = name, fn
+
+    def frame(self, stage=0, **p):
+        return self.fn(self, stage, **p)
+
+
+# ================================================================== props
+def kpi_tiles():
+    W_, H_ = 24, 18
+    out = np.zeros((H_, W_ * 4, 4), np.uint8)
+    PANEL, PANEL_HI, BORDER, BORDER_HI = (30, 38, 60), (44, 54, 82), (176, 214, 255), (236, 246, 255)
+    LINE, LINE_HI, BAR = (120, 236, 130), (210, 255, 200), (70, 90, 130)
+    base_pts = [10, 11, 9, 10, 8, 8, 6, 7, 5, 4, 4, 3]
+    for f in range(4):
+        a = np.zeros((H_, W_, 4), np.uint8)
+        a[1:H_ - 1, 1:W_ - 1] = (*INK, 255)
+        a[2:H_ - 2, 2:W_ - 2] = (*BORDER, 255)
+        a[2, 2:W_ - 2] = (*BORDER_HI, 255)
+        a[2:H_ - 2, 2] = (*BORDER_HI, 255)
+        a[3:H_ - 3, 3:W_ - 3] = (*PANEL, 255)
+        a[3, 3:W_ - 3] = (*PANEL_HI, 255)
+        for k in range(4):                            # small bars along the foot, growing
+            hgt = 1 + (k + f) % 3 if k < 3 else 1 + f % 2
+            a[H_ - 4 - hgt + 1:H_ - 3, 5 + k * 3] = (*BAR, 255)
+        # a scrolling chart whose numbers only go up: each frame the line moves a step left and a new, higher
+        # point comes in at the right; the scale stays, so the whole line climbs from frame to frame
+        vals = [0, 1, 0.6, 1.6, 1.3, 2.4, 2.1, 3.2, 3.0, 4.1, 3.9, 5.0, 4.8, 5.9, 5.7]
+        pts = [(4 + i * 1.5, 13 - vals[i + f] * 1.45) for i in range(11)]
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            n = 6
+            for t in range(n + 1):
+                xx = int(round(x0 + (x1 - x0) * t / n))
+                yy = int(round(y0 + (y1 - y0) * t / n))
+                a[yy, xx] = (*LINE, 255)
+                if yy + 1 < H_ - 3:
+                    a[yy + 1, xx] = (*mix(LINE, PANEL, 0.6), 255)
+        hx, hy = int(round(pts[-1][0])), int(round(pts[-1][1]))
+        a[hy - 1:hy + 2, hx - 1:hx + 2] = (*LINE, 255)          # the head of the line, bright
+        a[hy, hx] = (*LINE_HI, 255)
+        out[:, f * W_:(f + 1) * W_] = a
+    return out
+
+
+def rocker_panel(on, W_=32, H_=28):
+    a = np.zeros((H_, W_, 4), np.uint8)
+
+    def r_(x0, y0, x1, y1, c):
+        a[y0:y1 + 1, x0:x1 + 1] = (*c, 255)
+    r_(1, 1, W_ - 2, H_ - 2, INK)
+    r_(2, 2, W_ - 3, H_ - 3, AZ.BEIGE if hasattr(AZ, "BEIGE") else BEIGE)
+    r_(2, 2, W_ - 3, 2, BEIGE_HI); r_(2, 2, 2, H_ - 3, BEIGE_HI)
+    r_(W_ - 3, 3, W_ - 3, H_ - 3, BEIGE_SH); r_(3, H_ - 3, W_ - 3, H_ - 3, BEIGE_SH)
+    for (u, v) in ((4, 4), (W_ - 5, 4), (4, H_ - 5), (W_ - 5, H_ - 5)):      # four screws
+        a[v, u] = (*BEIGE_SH2, 255)
+    r_(8, 5, 23, 23, (40, 34, 38))                                       # the recess
+    r_(8, 5, 23, 5, (24, 20, 26))
+    S, SH, SHI, SD = AZ.SWITCH, AZ.SWITCH_SH, AZ.SWITCH_HI, AZ.SWITCH_D
+    if on:                                                                # the top half pressed out
+        r_(10, 6, 21, 13, SHI); r_(10, 6, 21, 6, (255, 252, 236))
+        r_(10, 14, 21, 21, SH); r_(10, 21, 21, 21, SD); r_(21, 7, 21, 21, SD)
+        sy = 9
+    else:                                                                 # the bottom half pressed out
+        r_(10, 7, 21, 13, SH); r_(10, 7, 21, 7, SD)
+        r_(10, 14, 21, 21, SHI); r_(10, 14, 21, 14, (255, 252, 236)); r_(21, 15, 21, 21, SD)
+        sy = 17
+    cx_ = 15                                                              # the power pictogram, in shape only
+    for t in range(0, 360, 12):
+        if 300 < t or t < 60:
+            pass
+        ang = math.radians(t - 90)
+        if -40 < (t if t <= 180 else t - 360) < 40:
+            continue
+        a[sy + int(round(2.6 * math.sin(ang))), cx_ + int(round(2.6 * math.cos(ang)))] = (*SD, 255)
+    a[sy - 3:sy + 1, cx_] = (*SD, 255)
+    lit = (255, 176, 60) if on else (60, 52, 50)
+    r_(14, 24, 17, 25, lit)                                               # the pilot light under it
+    if on:
+        a[24, 15] = (255, 236, 170, 255)
+        for (u, v) in ((13, 24), (18, 24), (13, 25), (18, 25)):
+            a[v, u] = (*mix(lit, BEIGE, 0.5), 255)
+    return a
+
+
+def power_switch():
+    return np.concatenate([rocker_panel(True), rocker_panel(False)], axis=1)
+
+
+def icon():
+    """The item icon: the rocker in its plate, the top half pressed out, a power pictogram (shape only), the
+    amber pilot light lit; 16 x 16, ink outline, like the other icon-*.png."""
+    a = np.zeros((16, 16, 4), np.uint8)
+    r_ = lambda x0, y0, x1, y1, c: a.__setitem__((slice(y0, y1 + 1), slice(x0, x1 + 1)), (*c, 255))
+    r_(1, 1, 14, 14, INK)
+    r_(2, 2, 13, 13, BEIGE); r_(2, 2, 13, 2, BEIGE_HI); r_(2, 2, 2, 13, BEIGE_HI)
+    r_(13, 3, 13, 13, BEIGE_SH); r_(3, 13, 13, 13, BEIGE_SH)
+    r_(3, 3, 12, 12, INK)                                     # the recess
+    r_(4, 3, 11, 10, AZ.SWITCH_HI); r_(4, 3, 11, 3, (255, 252, 236))      # the top half pressed out, up to the rim
+    r_(4, 11, 11, 11, AZ.SWITCH_SH); r_(11, 4, 11, 11, AZ.SWITCH_SH)
+    glyph = ["...d...", "d..d..d", "d..d..d", "d.....d", "d.....d", ".d...d.", "..ddd.."]
+    for j, row in enumerate(glyph):
+        for i, c in enumerate(row):
+            if c == "d":
+                a[4 + j, 4 + i] = (*AZ.SWITCH_D, 255)
+    r_(12, 13, 13, 13, (255, 176, 60)); a[13, 12] = (255, 236, 170, 255)     # the pilot light, lit
+    return a
+
+
+# ================================================================== projectiles (v13's palette and drawer)
+SHOTS = {
+    "note": """
+....kkk..
+....kpwk.
+....kpkwk
+....kpk.k
+..kkkpk..
+.kpwwpk..
+kpwwppk..
+kppppk...
+.kkkk....""",
+    "packet": """
+kkkkkkkk
+kppppplk
+kpwwwwpk
+kpwkkwpk
+kpwkkwpk
+kpwwwwpk
+klpppppk
+kkkkkkkk""",
+    "bigdiamond": """
+......k......
+.....kpk.....
+....kpppk....
+...kplkppk...
+..kplkwkppk..
+.kplkwwwkppk.
+kplkwwwwwkppk
+.kppkwwwkppk.
+..kppkwkppk..
+...kppkppk...
+....kpppk....
+.....kpk.....
+......k......""",
+    "eqbar": """
+.kkkk.
+kwwwwk
+kppppk
+kkkkkk
+kppppk
+kllllk
+kkkkkk
+kppppk
+kllllk
+kkkkkk
+kppppk
+kllllk
+kppppk
+.kkkk.""",
+    "static": """
+...k.....
+..kpk..k.
+..kpwkkpk
+.kkpwwpk.
+kppwwwk..
+.kkwwwpkk
+.kpkwppk.
+kpk.kpk..
+.k...k...""",
+}
+
+
+def shots():
+    spec = importlib.util.spec_from_file_location("p13", B.REPO / "art" / "projectiles-v13" / "build.py")
+    P13 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(P13)
+    out = {}
+    for name, art in SHOTS.items():
+        im = P13.draw(art)
+        out[name] = im
+        im.save(B.THEME / "projectiles" / f"e-{name}.png")
+    return out
+
+
+# ================================================================== main
+SHEETS = [("de-piper", (32, 56), "piper"), ("de-autopiper", (32, 32), "drone"), ("de-caller", (44, 64), "caller")]
+
+
+def main():
+    AZ.install()
+    install_heads()
+    B.THINGS.update(notepuff=t_notepuff, chime=t_chime, receiver=t_receiver)
+    B.FX.update({"notepuff", "chime"})
+    CALLER_CH = Char(name="caller", neck=34, hip=48, skirt=1, ws=6, ww=6, wh=7, leg=12, leg_w=3, arm=11,
+                     top=SHIRT, top_sh=SHIRT_SH, top_hi=SHIRT_HI, sleeve=SHIRT, cuff=SHIRT_HI,
+                     pants=(92, 92, 110), pants_sh=(66, 66, 82), shoe=(74, 62, 72), shoe_sh=(58, 48, 58),
+                     shoe_hi=(120, 104, 116), sole=C_SOLE, shoe_h=3, shoe_len=5, detail=caller_detail,
+                     arms=w(a=w(h=(-1, -2), el="down", z=74), b=w(h=(5, 10), el="fwd", z=69)))
+    meta = {}
+    for base, cell, kind in SHEETS:
+        set_cell(*cell)
+        if kind == "piper":
+            ch, rows = Mach("piper", piper_frame), piper_rows()
+        elif kind == "drone":
+            ch, rows = Mach("drone", drone_frame), drone_rows()
+        else:
+            ch, rows = CALLER_CH, caller_rows(CALLER_CH)
+        for st in (0, 3):
+            anchors = {}
+            sh = make_sheet(base, cell, NROWS, st, ch, rows, anchors)
+            info = dict(size=[sh.shape[1], sh.shape[0]], cell=list(cell), aim=anchors)
+            if kind == "caller":
+                steps, run = stride_of(sh, cell, C_SOLE)
+                info["stride_measured"] = dict(walk=steps, run=run)
+                sh = R.finish(sh, st, cell)
+                sh = ghost(sh)
+            elif st == 3:
+                sh = R.finish(sh, st, cell)
+            sh = AZ.clear_edges(sh, cell)
+            name = base + ("-c3" if st else "")
+            B.save(sh, B.THEME / "anim" / f"{name}.png")
+            CW, CH = cell
+            strip_row = 1 if kind == "caller" else 0           # the plain strip: the caller's walk, the others' idle
+            strip = sh[strip_row * CH:(strip_row + 1) * CH, 0:4 * CW]
+            B.save(strip, B.THEME / "characters" / f"{name}.png")
+            info["glow_px"] = int(is_glow(sh).sum())
+            meta[name] = info
+    B.save(kpi_tiles(), B.THEME / "props" / "kpi-tile.png")
+    B.save(power_switch(), B.THEME / "props" / "power-switch.png")
+    B.save(icon(), B.THEME / "props" / "icon-power-button.png")
+    sh_ = shots()
+    meta["projectiles"] = {f"e-{k}": list(v.size) for k, v in sh_.items()}
+    for wn in WARN:
+        print("  !", wn)
+    print(json.dumps(meta, indent=1))
+    if len(sys.argv) > 1:                            # (a path: the run's numbers for azathoth_check.py)
+        Path(sys.argv[1]).write_text(json.dumps(meta, indent=1) + "\n")
+    return meta
+
+
+if __name__ == "__main__":
+    main()

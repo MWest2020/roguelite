@@ -860,3 +860,72 @@ Open:
 - the AV racks hiding him when he stands behind one;
 - more of the audience row on screen (it is cut at the bottom wall);
 - the pillars' count and size.
+
+## 17. Phase 4 built (27 Dec 2026): the Hold Queue, Azathoth and the ending
+
+First, for every floor: speech bubbles step away from the player (else drop below their speaker, else are drawn see-through); the bottom-left plate moves off the player; every remaining full ring is drawn on whole pixels (PR #140).
+
+### Floor 16, the Hold Queue (`floors.json` band `queue`)
+
+- **Look:** the void past the portal (`room/queue/`): a nebula back wall with a held line, a worn carpet over the void, fragments of earlier floors floating beyond its edges. No office furniture (`decor` false).
+- **Sign:** "You are number N" on every room's sign: `FloorMap.rooms_to_boss`, a breadth-first count; "You are next" at 1. The hall itself has no sign (the boss bar is there).
+- **Music:** our own hold-music loop (`hold_queue`) gets louder as N goes down: -12 dB far away, full at 1 (`game/music.gd` `set_extra`).
+- **Three parties:** the waves mix the Platform (developers, programmers, prototypes), the Greats (the deep ones, marketeers, influencers) and the Outer (researchers, the ethics board, consultants). The band's own `rivals` make them shove and fight each other; floors 1-15 keep their own rivals (`CoreSim._is_rival`).
+- **Canteen:** the host is a piper on his break (`host` piper).
+
+### Azathoth, Rack 0 (`boss_azathoth`)
+
+- **Blind** (`blind`): it aims only at `CoreSim.heard_pos`.
+  - That spot updates on every shot or swing (`_noise`), unless the player stands in a piper's pool (`pool`), where the hold music drowns it.
+  - After 6 s of quiet it finds you ("Are you still there?").
+  - Its closing rings close round the heard spot.
+  - The game marks the heard spot with a pixel ripple.
+- **The pipers** (`de_piper`, arena `guards`): four in the corners.
+  - Each has a pool of light and fires slow note puffs.
+  - Each piper still playing takes an eighth off Azathoth's damage, half with all four (`pattern.guard_by`, `guard_each`).
+  - Its own blind shots hurt them (`hit_by_boss`), so it can be baited.
+  - Each silenced piper takes a stem out of the hold music (four stems in step, `music.gd` `stems_on`).
+- **The dashboard tiles** (arena `tiles`): four KPI tiles orbit it and stop shots both ways, and shove the player out (no shelter). They speed up per phase (`tiles_speed`).
+- **Phases:**
+  - *Estimated wait*: diamonds at the heard spot, the snore's packet ring.
+  - *Your call is important to us* (70 %): the callers on hold come first, then equaliser walls.
+  - *All our agents are busy* (40 %): B.U.D.D.Y. 2.0 clamps on (the clamped sheet, its auto-piper, whose chime gives your spot away), then the cable whip with a Toxic patch at the heard spot, and the closing ring.
+  - Each phase is named on the ticker (`phase_ticker`).
+- **The finale** (`finale`): freed, it leaves the power switch.
+  - Hold use for 3 s in reach; the progress stays if you step off. Two auto-pipers harass you meanwhile. The hall's doors stay shut until it is off; in overtime the hall comes back without the finale.
+  - Then black and silence for 3 s, "On?", and after 10 s the intercom asks the game's title.
+  - Use turns it on: END_Q3_0..3, the credits (the title screen's roles), then "Monday, 09:00. Ticket #1".
+- **The Power Button** (`b_power_button`): an active item that turns everything off and on again once per floor (a shockwave without damage that clears every shot). It is unlocked by the achievement *Off and On Again* (counter `q3_done`).
+
+**Balance** (the bot, god mode, kit build, the same three seeds):
+
+| | Nyarlathotep (floor 15) | Azathoth (floor 16) |
+|---|---|---|
+| Fight times | 171, 93, 306 s | 214, 149, 847 s at hp 120 (280, 210, 867 s at hp 170) |
+
+Lowering the hit points barely moved the slowest seed: the bot camps in a pool and the tiles eat its shots. After the review fixes (the guard per piper, the tiles shove the player out, one tile fewer, the callers every 14 s), the same seeds took **193, 138 and 504 s**, about 1.1 to 1.7 times Nyarlathotep's.
+
+**Rescore at f2c83c1:**
+
+| Area | Opus | agy |
+|---|---|---|
+| Code | 7.5 | – |
+| Boss design | 6.5 | 5 |
+| Art | 7 | 4 |
+| Floor 16 | 6.5 | 4 |
+| Finale/ending | 7.5 | 4 |
+| Polish | 6 | 3 |
+
+Fixed after the rescore:
+- the boss-down banner says the switch is there, not "take the stairs";
+- the switch sits below the rack;
+- no options and no hitbox marker in the dark;
+- Rack 0 and the pipers keep their own colours (`untinted`; agy: the band's wash made the beige rack lavender);
+- the queue sign moved clear of the ticker.
+
+Open:
+- agy wants the mock's dark raised-floor server hall instead of the carpet;
+- the HUD, pedestals and stairs hidden during the ending;
+- directional volleys rather than rings, so baiting by sound matters more;
+- faction colours;
+- the beam's noise and the stems' crossfade.

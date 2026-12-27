@@ -46,6 +46,13 @@ func decide(sim: CoreSim) -> void:
 	power = sim.senior_ready() and sim.enemies.alive_count() >= 2 and sim.tick % 2 == 0
 	var pp := sim.player_pos
 	_fight_ticks = 0 if sim.doors_open else _fight_ticks + 1
+	# Lore phase 4: Rack 0 is down: walk to the power switch and hold use there.
+	if sim.finale_on:
+		if pp.distance_to(sim.finale_pos) <= 30.0:
+			use = true
+		else:
+			move = sim.room.steer(pp, sim.finale_pos, CoreSim.PLAYER_BODY)
+		return
 	if sim.doors_open and sim.floor_mode and open_chests:
 		for p in sim.pickups:
 			if p.kind == "chest" and not p.opened:

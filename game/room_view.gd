@@ -121,7 +121,8 @@ func _draw() -> void:
 	# v0.13 the inner walls of a closet or a hallway, under everything that stands in the room.
 	_draw_inner_walls(room)
 	# v0.12 (Mark, 15 Dec 2026: "fewer, more quality"): no loose papers or chairs on the floor.
-	if not hall:
+	# (lore phase 4: a band with `decor` false, the Hold Queue's void, has no office furniture)
+	if not hall and sim.band.get("decor", true):
 		_draw_decor(room)
 	for o in _wall_obstacles(room):
 		if o.get_center().y <= mid:
@@ -280,7 +281,9 @@ func _is_hall() -> bool:
 	if not sim.floor_mode or sim.floor == null or sim.floor.room(sim.room_id).kind != "boss":
 		return false
 	var bt: int = sim.floor.boss_type
-	return bt >= 0 and bt < pack.enemy_defs().size() and pack.enemy_defs()[bt].get("arena", null) is Dictionary
+	# (lore phase 4: only a hall with a `curtain`: Nyarlathotep's town hall, not Azathoth's Centre)
+	return bt >= 0 and bt < pack.enemy_defs().size() and pack.enemy_defs()[bt].get("arena", null) is Dictionary \
+		and bool(pack.enemy_defs()[bt]["arena"].get("curtain", false))
 
 
 ## Arena pass 2: the hall's curtain (props.hall_curtain, tiled) over the back wall's face.

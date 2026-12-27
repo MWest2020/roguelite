@@ -342,6 +342,23 @@ var _char_item: ItemDef = null
 var ev_level_up: Array = []
 var ev_note: Array = []
 var ev_final := false
+## Lore phase 4 (docs/plans/lore-q3.md §6.3): the last place a blind boss (`blind`, Azathoth)
+## heard the player: every shot or swing outside a piper's pool (`pool`), a chime (`chime`), or
+## after STILL_THERE s of quiet the player's own spot ("Are you still there?"). ev_heard: [spot,
+## why] this tick ("shot", "chime", "still").
+var heard_pos := Vector2(480, 380)
+var heard_tick := -1
+var ev_heard: Array = []
+const STILL_THERE := 6.0
+## Lore phase 4: the dashboard tiles orbiting a boss with an arena `tiles` (their angle; they stop
+## shots both ways) and the finale (a boss with `finale`: freed, it leaves the power switch:
+## finale_left s of holding `use` in reach, then ev_power_off and the ending).
+var tile_angle := 0.0
+var finale_on := false
+var finale_pos := Vector2.ZERO
+var finale_left := 0.0
+var hold_use := false
+var ev_power_off := false
 ## Computers set off by a burst: [tick, obstacle index], in the order they were set off.
 var _chain: Array = []
 ## Lore phase 2 (docs/plans/lore-q3.md §4; data-driven, the Core names no theme): the floor's
@@ -1110,6 +1127,11 @@ func enter_room(id: int, entry_door: int) -> void:
 	proj.clear()
 	eshots.clear()
 	_volleys.clear()
+	heard_pos = Vector2(480, 380)
+	heard_tick = tick
+	tile_angle = 0.0
+	finale_on = false
+	_anchors.clear()
 	blades.clear()
 	beam_left = 0.0
 	enemies.clear()
@@ -1199,14 +1221,209 @@ func enter_room(id: int, entry_door: int) -> void:
 			var nb := floor.bosses.size()
 			for k in nb:
 				var b: int = floor.bosses[k]
-				var e := _add_enemy(b, Vector2(480 + (k - (nb - 1) / 2.0) * 180.0, 200), _final_boss_hp() if band.get("final", false) else 1.0, true)
+				# Lore phase 4: a boss's own `spawn` [x, y] (Rack 0 stands in the middle of its hall).
+				var sp: Vector2 = Vector2(enemy_defs[b]["spawn"][0], enemy_defs[b]["spawn"][1]) if enemy_defs[b].get("spawn", null) is Array \
+					else Vector2(480 + (k - (nb - 1) / 2.0) * 180.0, 200)
+				var e := _add_enemy(b, sp, _final_boss_hp() if band.get("final", false) else 1.0, true)
 				if e >= 0:
 					enemies.rank[e] = 2
+					_anchor(e)
+					_spawn_guards(b)
 		elif not enemy_defs.is_empty():
 			_spawn_wave(0)
 		if room_event.get("alarm", false):
 			_fire_alarm()
 	objects_version += 1
+
+
+## Lore phase 4: a boss's arena `guards` {type, spots}: they stand at their spots from the start
+## (Azathoth's four pipers in the corners); summoned, so they go when the boss is freed.
+func _spawn_guards(b: int) -> void:
+	var ar = enemy_defs[b].get("arena", null)
+	if not ar is Dictionary or not ar.get("guards", null) is Dictionary:
+		return
+	var g: Dictionary = ar["guards"]
+	var t := -1
+	for k in enemy_defs.size():
+		if str(enemy_defs[k].get("id", "")) == str(g.get("type", "")):
+			t = k
+	if t < 0:
+		return
+	for sp in g.get("spots", []):
+		var o := _add_enemy(t, Vector2(float(sp[0]), float(sp[1])), 1.0, false)
+		if o >= 0:
+			enemies.summoned[o] = 1
+			_anchor(o)
+
+
+## Lore phase 4: an `anchored` type (Rack 0, the pipers) stays where it stood: no knock, ram,
+## shove or blast moves it (its spot is put back every tick), by enemy id.
+var _anchors := {}
+func _anchor(e: int) -> void:
+	if enemy_defs[enemies.type[e]].get("anchored", false):
+		_anchors[enemies.id[e]] = enemies.pos[e]
+
+
+## Lore phase 4: anchored types back on their spots, at the end of the tick (after every push).
+func _phase4_anchor() -> void:
+	if _anchors.is_empty():
+		return
+	for e in enemies.count:
+		if enemies.alive[e] != 0 and _anchors.has(enemies.id[e]):
+			enemies.pos[e] = _anchors[enemies.id[e]]
+
+
+## Lore phase 4: the player made a sound (a shot or a swing): a blind boss hears it unless the
+## player stands in a piper's pool (an enemy type with `pool`: the hold music drowns it).
+func _noise() -> void:
+	# (only a blind boss's floor listens: no cost on any other floor)
+	if not _blind_on():
+		return
+	for o in enemies.count:
+		if enemies.alive[o] == 0:
+			continue
+		var pr := float(enemy_defs[enemies.type[o]].get("pool", 0.0))
+		if pr > 0.0 and enemies.pos[o].distance_to(player_pos) <= pr:
+			return
+	heard_pos = player_pos
+	heard_tick = tick
+	ev_heard.append([player_pos, "shot"])
+
+
+## Lore phase 4: where enemy `e` aims: the player, or for a blind one the last spot it heard.
+func _target_of(e: int) -> Vector2:
+	return heard_pos if _is_blind(enemies.type[e]) else player_pos
+
+
+## Lore phase 4: per enemy type, `blind` (built once; the hot loops ask per shot and per tick).
+var _blind_types := PackedByteArray()
+var _any_blind := false
+func _is_blind(t: int) -> bool:
+	if _blind_types.size() != enemy_defs.size():
+		_blind_types.resize(enemy_defs.size())
+		_any_blind = false
+		for k in enemy_defs.size():
+			_blind_types[k] = 1 if enemy_defs[k].get("blind", false) else 0
+			_any_blind = _any_blind or _blind_types[k] != 0
+	return t >= 0 and t < _blind_types.size() and _blind_types[t] != 0
+
+
+## Lore phase 4: this floor's boss is blind (so the quiet clock runs at all).
+func _blind_on() -> bool:
+	return floor_mode and floor != null and floor.boss_type >= 0 and _is_blind(floor.boss_type)
+
+
+## Lore phase 4: the boss's dashboard tiles this tick (arena `tiles` {count, radius, speed, w, h}
+## round the boss), [] when the room has none. Deterministic: tile_angle only.
+func tile_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if not floor_mode or floor == null or floor.room(room_id).kind != "boss" or floor.boss_type < 0:
+		return out
+	var ar = enemy_defs[floor.boss_type].get("arena", null)
+	if not ar is Dictionary or not ar.get("tiles", null) is Dictionary:
+		return out
+	var c := Vector2(480, 200)
+	var any := false
+	for e in enemies.count:
+		if enemies.alive[e] != 0 and enemies.rank[e] == 2:
+			c = enemies.pos[e]
+			any = true
+			break
+	if not any:
+		return out
+	var tc: Dictionary = ar["tiles"]
+	var n := int(tc.get("count", 5))
+	var rr := float(tc.get("radius", 130.0))
+	var sz := Vector2(float(tc.get("w", 24.0)), float(tc.get("h", 18.0))) * 2.0
+	for k in n:
+		var a := tile_angle + TAU * k / float(n)
+		var at := c + Vector2(cos(a), sin(a) * 0.62) * rr
+		out.append(Rect2(at - sz / 2.0, sz))
+	return out
+
+
+func _tile_speed() -> float:
+	if floor == null or floor.boss_type < 0:
+		return 0.0
+	var ar = enemy_defs[floor.boss_type].get("arena", null)
+	if not ar is Dictionary or not ar.get("tiles", null) is Dictionary:
+		return 0.0
+	var mult := 1.0
+	for e in enemies.count:
+		if enemies.alive[e] != 0 and enemies.rank[e] == 2:
+			var pat = enemy_defs[enemies.type[e]].get("pattern", null)
+			if pat is Dictionary:
+				var phases: Array = pat.get("phases", [])
+				if not phases.is_empty():
+					mult = float(phases[clampi(enemies.pat_phase[e], 0, phases.size() - 1)].get("tiles_speed", 1.0))
+			break
+	return float(ar["tiles"].get("speed", 0.35)) * mult
+
+
+func _in_tile(p: Vector2, tiles: Array[Rect2]) -> bool:
+	for r in tiles:
+		if r.has_point(p):
+			return true
+	return false
+
+
+## Lore phase 4: the blind boss's quiet clock, the tiles' turn and the finale's hold, once a tick.
+func _phase4_tick() -> void:
+	var spd := _tile_speed()
+	if spd != 0.0:
+		tile_angle = fposmod(tile_angle + spd * DT, TAU)
+		# A tile is not a shelter: it shoves the player out of it (it stops shots both ways).
+		for r in tile_rects():
+			var g := r.grow(PLAYER_BODY)
+			if g.has_point(player_pos):
+				var dl := player_pos.x - g.position.x
+				var dr := g.end.x - player_pos.x
+				var du := player_pos.y - g.position.y
+				var dd := g.end.y - player_pos.y
+				var mn := minf(minf(dl, dr), minf(du, dd))
+				var to := player_pos + (Vector2(-dl, 0) if mn == dl else (Vector2(dr, 0) if mn == dr else (Vector2(0, -du) if mn == du else Vector2(0, dd))))
+				player_pos = room.resolve_circle(to, PLAYER_BODY, false)
+	for e in enemies.count if _blind_on() else 0:
+		if enemies.alive[e] != 0 and _is_blind(enemies.type[e]):
+			if tick - heard_tick > int(STILL_THERE * TICKS_PER_SECOND):
+				heard_pos = player_pos
+				heard_tick = tick
+				ev_heard.append([player_pos, "still"])
+			break
+	if finale_on:
+		var fin: Dictionary = enemy_defs[floor.boss_type].get("finale", {}) if floor != null and floor.boss_type >= 0 else {}
+		if hold_use and not player_dead and player_pos.distance_to(finale_pos) <= float(fin.get("reach", 48.0)):
+			finale_left -= DT
+		if finale_left <= 0.0:
+			finale_on = false
+			ev_power_off = true
+			ev_final = true
+			for o in enemies.count:
+				if enemies.alive[o] != 0:
+					enemies.hp[o] = 0.0
+					flat_damage(o, 0.001)
+
+
+## v0.4 rivals, and (lore phase 4) the band's own cross-party `rivals` [[id, id], ...] (the Hold
+## Queue's three parties), which add to the types' own only on that band.
+var _band_rivals := {}
+var _band_rivals_of := ""
+func _is_rival(ta: int, tb: int) -> bool:
+	if _rivals.has(ta * 1024 + tb):
+		return true
+	if not band.has("rivals"):
+		return false
+	if _band_rivals_of != str(band.get("id", "")):
+		_band_rivals_of = str(band.get("id", ""))
+		_band_rivals.clear()
+		var idx := {}
+		for k in enemy_defs.size():
+			idx[str(enemy_defs[k].get("id", ""))] = k
+		for pr in band["rivals"]:
+			if pr is Array and pr.size() == 2 and idx.has(str(pr[0])) and idx.has(str(pr[1])):
+				_band_rivals[int(idx[str(pr[0])]) * 1024 + int(idx[str(pr[1])])] = true
+				_band_rivals[int(idx[str(pr[1])]) * 1024 + int(idx[str(pr[0])])] = true
+	return _band_rivals.has(ta * 1024 + tb)
 
 
 func _store_pickups() -> void:
@@ -2226,6 +2443,7 @@ func _spawn_wave(w: int) -> void:
 ## clockwise in 45-degree steps) or -1 for not shooting. `use`: the action button is held (v0.2:
 ## read a terminal, open a chest; it acts on the press).
 func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false, power: bool = false) -> void:
+	hold_use = use
 	tick += 1
 	enemies.now_tick = tick
 	ev_senior = 0
@@ -2279,6 +2497,8 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false, po
 	ev_level_up.clear()
 	ev_note = []
 	ev_final = false
+	ev_heard.clear()
+	ev_power_off = false
 	events_this_tick = 0
 	_explosions_this_tick = 0
 	_hit_modules_this_tick = 0
@@ -2298,6 +2518,7 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false, po
 	_update_senior(power)
 	_auto_lash()
 	_fire()
+	_phase4_tick()
 	_update_beam()
 	_update_blades()
 	_update_chain()
@@ -2324,6 +2545,7 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false, po
 	_check_level()
 	_bill()
 	_update_room()
+	_phase4_anchor()
 	if _hosts_to >= 0 and room_cleared_tick == tick:
 		# The room was cleared on the same tick: the player stays (with the half heart).
 		_hosts_to = -1
@@ -2601,6 +2823,7 @@ func _fire() -> void:
 		_swing()
 		_melee = false
 		fire_cd = maxf(fire_cd + float(sw.get("rate", 1.0)) / (stats.get_stat("fireRate") * _swing_tempo()), -DT)
+		_noise()
 		return
 	var volley: Array = [Shot.new(DIRS8[aim], 1.0)]
 	for m in build.fire:
@@ -2620,6 +2843,7 @@ func _fire() -> void:
 	ev_fired = volley.size()
 	# At most one volley per tick: a fire rate above 60/s must not bank an ever-growing debt.
 	fire_cd = maxf(fire_cd + 1.0 / (stats.get_stat("fireRate") * _fire_tempo()), -DT)
+	_noise()
 
 
 ## A new projectile at `dep`; runs the spawn modules (shape and counters). -1 when it merged
@@ -3341,10 +3565,21 @@ func _refresh_taken_mult(e: int) -> void:
 		var phases: Array = def["pattern"].get("phases", [])
 		var ph: Dictionary = phases[clampi(enemies.pat_phase[e], 0, phases.size() - 1)] if not phases.is_empty() else {}
 		if ph.has("guard"):
+			# Lore phase 4: `guard_by` (an enemy id): only those guard (Azathoth's pipers), not
+			# everyone it summoned.
+			var by := str(def["pattern"].get("guard_by", ""))
+			# `guard_each`: every guard standing takes that share off, down to `guard` (Azathoth's
+			# four pipers: an eighth each); without it one guard is enough for the whole `guard`.
+			var each := float(ph.get("guard_each", 0.0))
+			var n := 0
 			for o in enemies.count:
-				if o != e and enemies.alive[o] != 0 and enemies.summoned[o] != 0:
-					m *= float(ph["guard"])
-					break
+				if o != e and enemies.alive[o] != 0 and enemies.summoned[o] != 0 \
+						and (by.is_empty() or str(enemy_defs[enemies.type[o]].get("id", "")) == by):
+					n += 1
+					if each <= 0.0:
+						break
+			if n > 0:
+				m *= float(ph["guard"]) if each <= 0.0 else maxf(1.0 - each * n, float(ph["guard"]))
 	enemies.taken_mult[e] = m
 
 
@@ -4483,6 +4718,10 @@ func _rally(e: int, at: Dictionary) -> void:
 			enemies.haste[o] = maxf(enemies.haste[o], t)
 	if at.has("allyStatus"):
 		_ally_status(e, at["allyStatus"])
+	if at.get("chime", false):
+		heard_pos = player_pos
+		heard_tick = tick
+		ev_heard.append([player_pos, "chime"])
 	ev_moves.append(["rally", p, r])
 
 
@@ -4852,6 +5091,9 @@ func player_drift() -> Vector2:
 ## shot or a dash; `extra` s of windup still to come before it goes.
 func _lead_aim(e: int, ai: Dictionary, at: Dictionary, extra: float) -> Vector2:
 	var p: Vector2 = enemies.pos[e]
+	# Lore phase 4: a blind boss aims at the last spot it heard, never leads.
+	if _is_blind(enemies.type[e]):
+		return heard_pos - p
 	var to := player_pos - p
 	var kind: String = at.get("kind", "shot")
 	var lead := float(ai.get("lead", 0.0)) * Tuning.ai_lead * ai_ramp()
@@ -5355,7 +5597,7 @@ func _separate_enemies() -> void:
 			var dist := sqrt(dist_sq)
 			var n := d / dist if dist > 0.001 else Vector2.RIGHT.rotated(float(a + b))
 			var push := n * (min_d - dist) * 0.5
-			if not _rivals.is_empty() and _rivals.has(enemies.type[a] * 1024 + enemies.type[b]) and _may_infight(a) and _may_infight(b):
+			if _is_rival(enemies.type[a], enemies.type[b]) and _may_infight(a) and _may_infight(b):
 				push += n * INFIGHT_PUSH
 				_infight(a, b)
 			# v0.9: a body that never walks (a spawner, speed 0) stays put; the other takes the push.
@@ -5476,6 +5718,16 @@ func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0, may_
 	_ai_fired[enemies.id[e]] = tick
 	if volley == 0 and shot.has("allyStatus"):
 		_ally_status(e, shot["allyStatus"])
+	# Lore phase 4: a `chime` tells a blind boss where the player really is (B.U.D.D.Y.'s
+	# auto-piper); a shot's `zone` {radius, seconds, every, status} is left where it was aimed.
+	if volley == 0 and shot.get("chime", false):
+		heard_pos = player_pos
+		heard_tick = tick
+		ev_heard.append([player_pos, "chime"])
+	if volley == 0 and shot.get("zone", null) is Dictionary:
+		var zc: Dictionary = shot["zone"]
+		add_zone(_target_of(e) if _is_blind(enemies.type[e]) else enemies.pos[e] + to_player, float(zc.get("radius", 40.0)), float(zc.get("seconds", 3.0)), float(zc.get("every", 1.0)),
+			statuses.index_of(str(zc.get("status", ""))), 1, false, 1, 0)
 	var n := int(shot.get("count", 1))
 	var spread := deg_to_rad(float(shot.get("spread", 0.0)))
 	# v0.14 `jitter` scales the aim's wobble (a bracketed pair keeps its straddle); the draw is the same.
@@ -5527,8 +5779,10 @@ func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0, may_
 				at = enemies.pos[e] + d * enemies.radius[e] + side
 			else:
 				var a := base + PI + TAU * k / float(n)
-				at = player_pos + Vector2.RIGHT.rotated(a) * float(shot.get("ring", 190.0))
-				d = (player_pos - at).normalized()
+				# Lore phase 4: a blind boss closes its ring round the spot it heard.
+				var ctr := _target_of(e)
+				at = ctr + Vector2.RIGHT.rotated(a) * float(shot.get("ring", 190.0))
+				d = (ctr - at).normalized()
 			spots.append(at)
 			dirs.append(d)
 			open.append(1 if room.is_open(at) else 0)
@@ -5594,7 +5848,7 @@ func _update_volleys() -> void:
 			_volleys.remove_at(k)
 			continue
 		var form := str(v[1].get("form", "fan"))
-		_enemy_fire(e, v[1], player_pos - enemies.pos[e] if form == "wall" or form == "close" else v[5], int(v[3]))
+		_enemy_fire(e, v[1], _target_of(e) - enemies.pos[e] if form == "wall" or form == "close" else v[5], int(v[3]))
 		v[3] = int(v[3]) + 1
 		v[2] = float(v[1].get("volley_gap", 0.3))
 		if int(v[3]) >= int(v[4]):
@@ -5603,7 +5857,10 @@ func _update_volleys() -> void:
 			k += 1
 
 
+## Lore phase 4: the tiles of this tick (tile_rects), shared by both shot updates.
+var p4_tiles: Array[Rect2] = []
 func _update_projectiles() -> void:
+	p4_tiles = tile_rects()
 	var n := proj.count
 	var max_sq := ProjectileManager.MAX_SPEED_PX * ProjectileManager.MAX_SPEED_PX
 	# v0.11 the shields held up this tick (few: only shield bearers).
@@ -5627,6 +5884,10 @@ func _update_projectiles() -> void:
 		for m in build.motion_mods:
 			m.on_motion(self, i, DT)
 		proj.travel[i] -= stepv.length()
+		# Lore phase 4: a dashboard tile stops the shot.
+		if not p4_tiles.is_empty() and _in_tile(proj.pos[i], p4_tiles):
+			proj.dead[i] = 1
+			continue
 		# Walls and obstacles: the first blocked point along the move (sampled when the step is
 		# long). Most shots move a few pixels through cells with no wall near: no test needed.
 		var normal := Vector2.ZERO
@@ -5903,7 +6164,32 @@ func _process_kills() -> void:
 		if floor_mode and not kill.summoned and quirk("heal_drop") < 1.0 and rng.combat.randf() < quirk("heal_drop"):
 			_add_pickup("heal", kill.pos)
 		if kill.rank == 2 and band.get("final", false) and not _boss_left():
-			ev_final = true
+			# Lore phase 4: the boss's arena guards go with it (the pipers fall silent), and a boss
+			# with `finale` leaves its power switch; the ending waits for it.
+			var kar = enemy_defs[kill.type].get("arena", null)
+			if kar is Dictionary and kar.get("guards", null) is Dictionary:
+				for o in enemies.count:
+					if enemies.alive[o] != 0 and enemies.summoned[o] != 0:
+						enemies.hp[o] = 0.0
+						flat_damage(o, 0.001)
+			var fin = enemy_defs[kill.type].get("finale", null)
+			# (in overtime the hall comes back, its finale and ending do not)
+			if fin is Dictionary and floor_index < (floor_cfg.get("floors", []) as Array).size():
+				finale_on = true
+				finale_pos = room.resolve_circle(kill.pos + Vector2(0, 70), PLAYER_BODY, false)
+				finale_left = float(fin.get("hold", 3.0))
+				var pushers = fin.get("pushers", null)
+				if pushers is Dictionary:
+					var pt := -1
+					for t2 in enemy_defs.size():
+						if str(enemy_defs[t2].get("id", "")) == str(pushers.get("type", "")):
+							pt = t2
+					for j in int(pushers.get("count", 0)) if pt >= 0 else 0:
+						var o := _add_enemy(pt, finale_pos + Vector2(-60 + 120 * j, -40), 1.0, false)
+						if o >= 0:
+							enemies.summoned[o] = 1
+			else:
+				ev_final = true
 		for m in build.kill:
 			m.on_kill(self, kill)
 		if budget_exceeded:
@@ -5925,6 +6211,22 @@ func _update_enemy_shots() -> void:
 		if eshots.age[i] > EnemyShotPool.MAX_AGE or room.wall_normal(p) != Vector2.ZERO:
 			eshots.dead[i] = 1
 			continue
+		# Lore phase 4: a dashboard tile stops its shots too; a blind boss's shot hits what it
+		# meets of its own court (`hit_by_boss`: the pipers), so it can be baited into silencing them.
+		if not p4_tiles.is_empty() and _in_tile(p, p4_tiles):
+			eshots.dead[i] = 1
+			continue
+		if eshots.src[i] >= 0 and _is_blind(eshots.src[i]):
+			var hit := false
+			for o in enemies.count:
+				var hb := float(enemy_defs[enemies.type[o]].get("hit_by_boss", 0.0)) if enemies.alive[o] != 0 else 0.0
+				if hb > 0.0 and p.distance_to(enemies.pos[o]) <= enemies.radius[o] + EnemyShotPool.RADIUS[eshots.shape[i]]:
+					flat_damage(o, eshots.dmg[i] * hb)
+					hit = true
+					break
+			if hit:
+				eshots.dead[i] = 1
+				continue
 		if parrying and _in_arc(p, _parry_reach, _parry_dir, _parry_half):
 			_reflect(i, pdmg, _parry_dir)
 			continue
@@ -5937,6 +6239,9 @@ func _update_enemy_shots() -> void:
 
 func _update_room() -> void:
 	if doors_open or enemies.alive_count() > 0:
+		return
+	# Lore phase 4: the hall stays shut until Rack 0 is switched off.
+	if finale_on:
 		return
 	if wave < room.waves.size() - 1:
 		wave_timer += DT

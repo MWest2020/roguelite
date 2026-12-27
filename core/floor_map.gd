@@ -614,6 +614,22 @@ func digest_text() -> String:
 
 
 ## Lore phase 2: the rooms next to room `id`.
+## Lore phase 4 ("You are number N in the queue"): the rooms between room `from` and the boss
+## room, a breadth-first count over the doors (0 in the boss room, -1 without one).
+func rooms_to_boss(from: int) -> int:
+	var dist := {from: 0}
+	var todo := [from]
+	while not todo.is_empty():
+		var id: int = todo.pop_front()
+		if room(id).kind == "boss":
+			return dist[id]
+		for nb in neighbours_of(id):
+			if not dist.has(nb):
+				dist[nb] = dist[id] + 1
+				todo.append(nb)
+	return -1
+
+
 func neighbours_of(id: int) -> Array:
 	var out := []
 	for d in 4:

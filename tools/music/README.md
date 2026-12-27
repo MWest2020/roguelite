@@ -1,7 +1,36 @@
 # tools/music: procedural music for Theme B
 
 `render.py` writes the Theme B (helpdesk) music to `themes/b_helpdesk/audio/music/`:
-nineteen seamless 16-bar loops (v0.15g), one short stinger and `provenance.json`.
+twenty seamless 16-bar loops (v0.17), the four stems of one of them, one short stinger and
+`provenance.json`.
+
+## What changed in v0.17, and why
+
+Lore Q3 (`docs/plans/lore-q3.md` §5, §6.3 and §8): floor 16, the Hold Queue, and Azathoth's fight
+play one loop of panpipe hold music of our own, in four stems, one per piper. In the queue the
+loop gets louder per room; in the fight each silenced piper mutes its stem.
+
+- `hold_queue.ogg` (style `hold`, 88 BPM, G major, 16 bars, 43.6 s): a panpipe lead (`panpipe()`:
+  a sine with a weak third harmonic, breath round the pitch, a puff at the start, a late vibrato)
+  plays our own tune, which opens on the run's motif in G; a second, lower panpipe answers; a
+  round bass walks under a soft pad; under it a beating drone on G and D, a soft lounge beat
+  (kick, a rim on a clave, a shaker) and tape hiss. The lead is a few cents sharp and the second
+  piper a few cents flat, so they beat; two notes are a third of a semitone off; everything tonal
+  is on one worn tape (`tape_warp`).
+- **Stems** (`STEMS`): `hold_stem1` the lead, `hold_stem2` the counter-melody, `hold_stem3` the
+  bass and the pad, `hold_stem4` the drone, the beat and the hiss. `Track.mix_stems()` mixes each
+  part with its own echo and reverb send through one shared room, and `master(stems=)` puts every
+  part through the mix's own chain (the EQ and the gain curves of the leveller, the loudness gain
+  and the limiter computed on the full mix), so before Vorbis the four parts sum to the mix
+  exactly. Each stem file is then raised to `TARGET_LUFS`, so it stands alone and passes the loop
+  checks; `provenance.json` gives each stem its `mix_gain_db`, the gain that undoes the raise.
+  **Play every stem at its `mix_gain_db`** (plus any fade): the four together are then the mix.
+- The check decodes the mix and its stems, sums the stems at their `mix_gain_db` and fails the mix
+  if the sum is more than 0.2 LU off (`STEM_SUM_LU`) or differs from it by more than -14 dB
+  (`STEM_RESIDUAL_DB`; Vorbis's own noise between five separately coded files is about -18 to
+  -21 dB, a stem left out shows as -10 dB or worse).
+- A stem's Vorbis budget is 8.5 KB per second (`STEM_KB_PER_SECOND`), so the theme's music stays
+  near 9.1 of its 9.5 MB.
 
 ## What changed in v0.15g, and why
 
@@ -86,6 +115,7 @@ From the repository root:
 uv run --quiet --with numpy --with soundfile python tools/music/render.py
 ```
 
+- `--only hold_queue` renders the Hold Queue's mix and its four stems (a stem has no name of its own).
 - `--only classic_server boss` renders only those tracks (unknown names are an error; a retired name such as `helpdesk` renders that v0.10 loop) (`stinger` is a valid name too).
 - `--check` renders nothing and only verifies the files that are there.
 - `-v` prints the level of every bus while mixing.
@@ -115,7 +145,8 @@ It exits non-zero if any check fails.
 
 Style is written into `provenance.json` per file: `classic` (floors 1-8, inside the tower, since
 v0.15e), `sphere` (floors 9-14, out into space), `boss`, `calm` (canteen, item rooms), `alt` (the
-alt levels), `beyond` (beyond floor 8), `stinger`, and `office` for the retired v0.10 floor loops.
+alt levels), `beyond` (beyond floor 8), `hold` (v0.17: the Hold Queue and Azathoth, the mix and its
+stems), `stinger`, and `office` for the retired v0.10 floor loops.
 `tests/unit/test_music_floors.gd` reads it to prove that floors 1-8 never play a space loop.
 
 | file | floor or room | BPM | key | style | character |
@@ -139,6 +170,8 @@ alt levels), `beyond` (beyond floor 8), `stinger`, and `office` for the retired 
 | `canteen.ogg` | the canteen | 80 | Eb major | calm | a breather that is slightly off: swung lo-fi, brushes, an electric piano on a worn tape with now and then a wrong note, vinyl crackle, the coffee machine, the vending hum, one low string note that should not be there |
 | `supply.ogg` | item rooms (kind `treasure`) | 82, half-time | F minor | calm | no drums: a slightly out-of-tune music box on a worn spring over a dark pad of low strings, deep soft notes, the fluorescent tube far off |
 | `classic_helpdesk.ogg` ... `classic_cloud.ogg` | 1-8 | 80-104 | one per floor | classic | the classic set, see `docs/explanation/music-direction.md` (key, progression, voice and drums per floor) |
+| `hold_queue.ogg` | 16 the Hold Queue, and Azathoth | 88 | G major | hold | cheerful panpipe hold music of our own, slightly out of tune, over a beating drone, a soft lounge beat and tape hiss; the full mix of the four stems below |
+| `hold_stem1.ogg` ... `hold_stem4.ogg` | the pipers of Azathoth's fight | 88 | G major | hold | stem 1 the lead panpipe, 2 the counter-melody, 3 the bass and the pad, 4 the drone, the beat and the tape hiss; each at -18 LUFS alone, played at its `mix_gain_db` they sum to `hold_queue.ogg` |
 | `alt_foundry.ogg` | alt levels (not wired) | 84 | D phrygian | alt | industrial: struck pipes, a press, relays, a stamping kick, a gated noise snare, distorted low guitars on the half-step, a beating drone, bowed metal, a tremolo string cluster, the motif bent on a distorted lead |
 | `beyond_upper.ogg` ... `beyond_conclave.ogg` | 9-14 (since v0.15g) | 72-76, no beat | one per floor | beyond | glitchy ambient horror: a beating drone and a breathing sub, bowed metal, a bending choir cluster, a heartbeat, crackle, the motif as a ghost out of tune; slices of the loop stutter, freeze and crush; one detail per floor (`BEYOND`). Floor 9's is the `beyond_static` of v0.15e (same seed) |
 | `stinger.ogg` | not played since v0.15k | none | A | stinger | about 1.3 s, played between rooms whose loops differ until v0.15j: a low drum under the intercom motif; not a loop. Kept for a rollback (theme.json `music.stinger`) |

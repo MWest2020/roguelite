@@ -538,7 +538,7 @@ func _draw() -> void:
 	# Lore phase 3 review round: the hall's projector screen on the back wall with the current
 	# mask's slide (props projector, projector_<phase>), and the stage lip along the bottom wall.
 	var arena_d := _arena()
-	if not arena_d.is_empty():
+	if arena_d.get("stage", false):
 		var scr := _t("projector")
 		if scr != null:
 			# On the back wall at the left (the boss bar covers the middle, the petty-cash slip the right).
@@ -746,7 +746,8 @@ func _hall_track() -> void:
 ## phase; unmasked, the hall goes dark round them; once he is freed, plain white work light.
 func _hall_light() -> void:
 	_hall_track()
-	if _arena().is_empty():
+	_court()
+	if not _arena().get("stage", false):
 		return
 	var pool := _t("stage_light")
 	var inner := Rect2(RoomLayout.INNER)
@@ -809,3 +810,57 @@ func _seat_reaction(k: int) -> int:
 		# Every other seat raises a hand (the Q&A's askers, the rally's cheerleaders).
 		return beat if k % 2 == 0 else -1
 	return -1
+
+
+
+## Lore phase 4 (docs/plans/lore-q3.md §6.3): Azathoth's court on the floor: each piper's pool of
+## light (a dither where shots are drowned), the dashboard tiles orbiting it, the spot it last
+## heard (a pixel ripple, bigger when it just heard you), and after it falls the power switch
+## with the hold's progress.
+var _heard_flash := 0
+func _court() -> void:
+	for o in sim.enemies.count:
+		if sim.enemies.alive[o] == 0:
+			continue
+		var pr := float(pack.enemy_defs()[sim.enemies.type[o]].get("pool", 0.0))
+		if pr > 0.0:
+			var c := GameView.to_screen(sim.enemies.pos[o]) + Vector2(0, 4)
+			PixelDraw.dither_disc(self, c, pr * GameView.SCALE, Color("#FFE7A8", 0.16))
+			PixelDraw.ring(self, c, pr * GameView.SCALE, Color("#FFE7A8", 0.45), 1, 12)
+	var tiles := sim.tile_rects()
+	var tt := _t("kpi_tile")
+	for r in tiles:
+		var sr := Rect2(GameView.to_screen(r.position), r.size * GameView.SCALE)
+		if tt != null:
+			var fw := tt.get_width() / 4
+			var f := (sim.tick / 20) % 4
+			draw_texture_rect_region(tt, Rect2(sr.position.floor(), Vector2(fw, tt.get_height())), Rect2(f * fw, 0, fw, tt.get_height()))
+		else:
+			draw_rect(sr, Color("#1B1630"))
+			draw_rect(sr, Color("#6AE8FF"), false, 1.0)
+	var blind_up := false
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] != 0 and pack.enemy_defs()[sim.enemies.type[e]].get("blind", false):
+			blind_up = true
+			break
+	if not sim.ev_heard.is_empty():
+		_heard_flash = 24
+	if blind_up:
+		var hc := GameView.to_screen(sim.heard_pos)
+		if _heard_flash > 0:
+			_heard_flash -= 1
+			PixelDraw.ring(self, hc, 6.0 + (24 - _heard_flash) * 0.6, Color("#E9DDFF", _heard_flash / 24.0), 1)
+		PixelDraw.ring(self, hc, 5.0, Color("#E9DDFF", 0.55), 1, 4)
+	if sim.finale_on:
+		var sw := _t("power_switch")
+		var fc := GameView.to_screen(sim.finale_pos)
+		if sw != null:
+			var fw2 := sw.get_width() / 2
+			draw_texture_rect_region(sw, Rect2((fc - Vector2(fw2 / 2.0, sw.get_height())).floor(), Vector2(fw2, sw.get_height())), Rect2(0, 0, fw2, sw.get_height()))
+		var fin: Dictionary = pack.enemy_defs()[sim.floor.boss_type].get("finale", {}) if sim.floor != null and sim.floor.boss_type >= 0 else {}
+		var hold := float(fin.get("hold", 3.0))
+		var done := clampf(1.0 - sim.finale_left / maxf(hold, 0.01), 0.0, 1.0)
+		var bw := 30.0
+		draw_rect(Rect2(fc + Vector2(-bw / 2.0 - 1, 4), Vector2(bw + 2, 5)), Color("#14121C"))
+		draw_rect(Rect2(fc + Vector2(-bw / 2.0, 5), Vector2(bw * done, 3)), Color("#F4ECFF"))
+		PixelDraw.ring(self, fc + Vector2(0, -8), float(fin.get("reach", 48.0)) * GameView.SCALE, Color("#F4ECFF", 0.4), 1, 10)

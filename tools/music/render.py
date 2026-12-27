@@ -27,13 +27,14 @@ import soundfile as sf
 
 SR = 44100
 BARS = 16
-RENDER_DATE = "2026-12-21"  # bump when the music changes
-MUSIC_VERSION = "v0.15o"     # v0.15o: the boss engine under the floors (drive()); v0.15g: one loudness, a leveller per loop (Mark, 19 and 21 Dec 2026)
+RENDER_DATE = "2026-12-27"  # bump when the music changes
+MUSIC_VERSION = "v0.17"      # v0.17: the Hold Queue's loop in four stems (lore Q3); v0.15o: the boss engine under the floors (drive()); v0.15g: one loudness, a leveller per loop (Mark, 19 and 21 Dec 2026)
 REPO = Path(__file__).resolve().parents[2]
 OUT_DIR = REPO / "themes" / "b_helpdesk" / "audio" / "music"
 GENERATOR = "tools/music/render.py"
 TRUE_PEAK_DB = -3.0          # ceiling for every file (4x oversampled estimate)
 KB_PER_SECOND = 10.8         # Vorbis budget per second of loop (about 86 kbit/s)
+STEM_KB_PER_SECOND = 8.5     # v0.17: a stem's (about 68 kbit/s), so the four stems leave the music budget room
 MAX_FILE_KB = 500            # and never more than this per file (v0.15e: the slower loops run up to 53 s)
 MAX_VORBIS_LEVEL = 0.9       # libsndfile's Vorbis encoder can crash (SIGSEGV) at levels near 1.0
 TOTAL_LIMIT = 9_500_000      # all files together (v0.15e: 20 loops and the stinger; v0.9 had 7 MB for 18)
@@ -1263,14 +1264,14 @@ def st_span(x):
     return float(np.percentile(s, 95) - np.percentile(s, 5)) if len(s) else 0.0
 
 
-def level(x, knee=LEVEL_KNEE, ratio=LEVEL_RATIO, boost=LEVEL_BOOST, cut=LEVEL_CUT, passes=LEVEL_PASSES):
+def level(x, knee=LEVEL_KNEE, ratio=LEVEL_RATIO, boost=LEVEL_BOOST, cut=LEVEL_CUT, passes=LEVEL_PASSES, gains=None):
     """v0.15g (Mark, 19 Dec 2026: "Muziek beter, maar het volume wisselt soms"): a slow leveller
     for the inside of a loop. Where the 3 s loudness strays more than `knee` LU from the loop's
     own integrated loudness, the excess is turned down by `ratio`, with at most `boost` dB up and
     `cut` dB down per pass; the gain moves over seconds (a smoothed curve, circular), so beats and
     accents keep their shape and only the long swells and dips are evened out. A few passes, each
     on the result of the one before. Near-silence (more than 20 LU under) is left alone, so a
-    pause stays a pause."""
+    pause stays a pause. gains: a list that receives each pass's gain curve (v0.17, for stems)."""
     N = len(x)
     w = 8
     for _ in range(passes):
@@ -1284,6 +1285,8 @@ def level(x, knee=LEVEL_KNEE, ratio=LEVEL_RATIO, boost=LEVEL_BOOST, cut=LEVEL_CU
         # a shorter period made the gain jump at the loop point).
         step = N / len(g)
         gs = np.interp(np.arange(N) + 0.5, (np.arange(len(g)) + 0.5) * step, g, period=N)
+        if gains is not None:
+            gains.append(10 ** (gs / 20))
         x = x * (10 ** (gs / 20))[:, None]
     return x
 
@@ -1307,8 +1310,9 @@ def db(v):
 
 
 # ---------------------------------------------------------------- master
-def limiter(x, ceiling, block=256):
-    """Circular look-ahead peak limiter: block peaks -> held minimum gain -> smooth curve."""
+def limiter(x, ceiling, block=256, gain_out=None):
+    """Circular look-ahead peak limiter: block peaks -> held minimum gain -> smooth curve.
+    gain_out: a list that receives the gain curve (v0.17, for stems)."""
     N = len(x)
     a = np.max(np.abs(x), axis=1)
     nb = int(np.ceil(N / block))
@@ -1319,14 +1323,20 @@ def limiter(x, ceiling, block=256):
     w = block
     cs = np.concatenate([[0.0], np.cumsum(np.concatenate([gs[-w // 2:], gs, gs[:w // 2]]))])
     gs = np.minimum(gs, (cs[w:w + N] - cs[:N]) / w)
+    if gain_out is not None:
+        gain_out.append(gs)
     y = x * gs[:, None]
     return np.clip(y, -ceiling, ceiling), float(-db(gs.min()))
 
 
-def master(x, target, lp=13000, lp_order=1, loop=True):
+def master(x, target, lp=13000, lp_order=1, loop=True, stems=None):
     """EQ (25 Hz high-pass, gentle top roll-off, -3 dB dip around 2-4 kHz for SFX room, mono below
     140 Hz), the slow leveller (a loop only, v0.15g), then gain to the loudness target through the
-    limiter, under the true-peak ceiling."""
+    limiter, under the true-peak ceiling.
+
+    stems (v0.17): parts that sum to x. Each gets the very same chain, the EQ and the gain curves
+    that the leveller, the loudness gain and the limiter computed on the full mix, so the mastered
+    parts still sum to the mastered mix (up to the limiter's last clip). Returns them third."""
     def eq(X, f, nf):
         h = _resp(f, hp=25, order=2) * _resp(f, lp=lp, order=lp_order) * _resp(f, peaks=((3000, -3.0, 0.8),))
         Y = X * h[:, None]
@@ -1335,8 +1345,9 @@ def master(x, target, lp=13000, lp_order=1, loop=True):
         return np.stack([M + S, M - S], 1)
 
     y = circ_op(x, eq)
+    lev = [] if stems is not None else None
     if loop:
-        y = level(y)
+        y = level(y, gains=lev)
     ceiling = 10 ** ((TRUE_PEAK_DB - 0.7) / 20)
     g = 10 ** ((target - lufs(y)) / 20)
     for _ in range(5):
@@ -1345,11 +1356,22 @@ def master(x, target, lp=13000, lp_order=1, loop=True):
         if abs(cur - target) < 0.05:
             break
         g *= 10 ** ((target - cur) / 20)
-    z, gr = limiter(y * g, ceiling)
+    lim = [] if stems is not None else None
+    z, gr = limiter(y * g, ceiling, gain_out=lim)
     tp = true_peak_db(z)
+    k = 1.0
     if tp > TRUE_PEAK_DB - 0.35:
-        z *= 10 ** ((TRUE_PEAK_DB - 0.35 - tp) / 20)
-    return z, gr
+        k = 10 ** ((TRUE_PEAK_DB - 0.35 - tp) / 20)
+        z *= k
+    if stems is None:
+        return z, gr
+    out = []
+    for s in stems:
+        s = circ_op(s, eq)
+        for f in lev:
+            s = s * f[:, None]
+        out.append(s * g * lim[0][:, None] * k)
+    return z, gr, out
 
 
 # ---------------------------------------------------------------- track container
@@ -1446,6 +1468,53 @@ class Track:
         if np.any(vin):
             out += conv_circ(vin, reverb_ir(self.rng, t60, verb_lp))
         return out
+
+    def mix_stems(self, spec, stems, t60=1.6, verb_lp=5000, dly_beats=0.75, dly_fb=0.4, verbose=False):
+        """v0.17: mix in parts. stems = [(name, purpose, buses)], every bus of the spec in exactly one
+        part. Each part gets its own echo and its own reverb send through one shared room, so the
+        parts sum to the full mix (the same as mix() of all the buses) and each also stands alone.
+        Returns (mix, [part, ...])."""
+        owner = {}
+        for i, (name, _, buses) in enumerate(stems):
+            for b in buses:
+                if b in owner or b not in spec:
+                    raise SystemExit(f"{self.name}: bus {b!r} of stem {name} is in no mix spec or in two stems")
+                owner[b] = i
+        if set(spec) != set(owner):
+            raise SystemExit(f"{self.name}: buses in no stem: {sorted(set(spec) - set(owner))}")
+        N = self.N
+        ir = reverb_ir(self.rng, t60, verb_lp)
+        parts = []
+        for i, (name, _, buses) in enumerate(stems):
+            out = np.zeros((N, 2))
+            vin = np.zeros((N, 2))
+            din = np.zeros((N, 2))
+            for bus in buses:
+                c = spec[bus]
+                b = self.buses.pop(bus, None)
+                if b is None:
+                    raise SystemExit(f"{self.name}: bus {bus!r} in the mix spec was never written")
+                if c.get("hp"):
+                    b = filt(b, hp=c["hp"], order=2, circular=True)
+                r = active_rms(b)
+                if r <= 0:
+                    continue
+                b *= 10 ** (c["lvl"] / 20) / r
+                if verbose:
+                    print(f"    {name} {bus:8s} active {db(active_rms(b)):6.1f} dB  overall {db(np.sqrt(np.mean(b**2))):6.1f} dB")
+                out += b
+                vin += c.get("verb", 0.0) * b
+                din += c.get("dly", 0.0) * b
+            if np.any(din):
+                d = delay(din, int(round(dly_beats * self.spb)), dly_fb)
+                out += d
+                vin += 0.35 * d
+            if np.any(vin):
+                out += conv_circ(vin, ir)
+            parts.append(out)
+        if self.buses:
+            raise SystemExit(f"{self.name}: buses not in the mix spec: {sorted(self.buses)}")
+        return np.sum(parts, axis=0), parts
 
 
 # ================================================================ tracks (v0.10)
@@ -3188,10 +3257,147 @@ def beyond_track(floor):
     return lambda T: beyond(T, BEYOND[floor])
 
 
+# ================================================================ v0.17: the Hold Queue (lore Q3)
+# docs/plans/lore-q3.md sections 5, 6.3 and 8: floor 16 (the Hold Queue) and Azathoth's fight play
+# one loop of panpipe hold music of our own, in four stems, one per piper. In the queue the loop
+# gets louder per room; in the fight each silenced piper mutes its stem; awake, it thins to the
+# fourth stem (the drone, the beat and the tape hiss). Written here: melody, counter-line,
+# chords and beat are ours, no borrowed tune.
+
+def panpipe(rng, f, dur, *, cents=0.0, vib=14.0, rate=5.2, breath=1.0, bright=1.0, att=0.035, rel=0.14):
+    """A panpipe-like voice: a stopped pipe's tone (a sine, a weak third harmonic, a trace of the
+    second), breath in a narrow band round the pitch, a puff of air at the start, a small scoop up
+    into the pitch and a vibrato that comes in late. cents puts the note out of tune."""
+    n = int((dur + rel + 0.02) * SR)
+    t = np.arange(n) / SR
+    vd = np.clip((t - 0.12) / 0.35, 0, 1) ** 2
+    vph = 2 * np.pi * rate * t + rng.uniform(0, 2 * np.pi)
+    c = cents - 28 * np.exp(-t / 0.035) + vib * vd * np.sin(vph) + 2.5 * wander(rng, n, 4.0)
+    ph = phase(f * 2 ** (c / 1200)) + rng.random()
+    tone = sine(ph) + bright * (0.035 * sine(2 * ph) + 0.10 * sine(3 * ph) + 0.02 * sine(5 * ph))
+    tone *= 1 + 0.06 * vd * np.sin(vph)
+    band = filt(rng.standard_normal(n), hp=f * 0.93, lp=f * 1.07, order=4)
+    band /= np.sqrt(np.mean(band ** 2)) + 1e-12
+    air = filt(rng.standard_normal(n), hp=1600, lp=7500)
+    air /= np.sqrt(np.mean(air ** 2)) + 1e-12
+    env = _env(t, dur, att, rel) * (0.88 + 0.12 * np.exp(-t / 0.18))
+    puff = np.exp(-t / 0.03) * np.minimum(t / 0.004, 1)
+    y = env * (tone + breath * (0.16 * band + 0.035 * air)) + breath * 0.2 * puff * air
+    return fade(y, fout=0.01)
+
+
+def bar_line(s):
+    """'G4:.75 D5:.25 r:1 ...' -> [(Hz or None, start_beats, len_beats)] for one 4/4 bar."""
+    out, pos = [], 0.0
+    for tok in s.split():
+        name, ln = tok.split(":")
+        if name != "r":
+            out.append((hz(name), pos, float(ln)))
+        pos += float(ln)
+    assert abs(pos - 4.0) < 1e-9, f"bar of {pos} beats: {s}"
+    return out
+
+
+# Our own hold-music tune in G major (bars 1 and 5 open on the run's motif, MOTIF, in G).
+HOLD_LEAD = (
+    "G4:.75 D5:.25 C5:.5 F5:1 E5:.5 D5:1", "E5:1.5 D5:.5 B4:1 G4:1",
+    "C5:.75 G5:.25 F5:.5 E5:1 D5:.5 C5:1", "D5:1 A4:.5 B4:.5 C5:.5 B4:.5 A4:1",
+    "G4:.75 D5:.25 C5:.5 F5:1 E5:.5 D5:1", "G5:1.5 F#5:.5 E5:1 B4:1",
+    "C5:1 E5:.5 A5:1.5 G5:.5 E5:.5", "F#5:1 E5:.5 D5:.5 C5:1 A4:1",
+    "E5:.5 G5:.5 C6:1 B5:.5 A5:.5 G5:1", "F#5:.5 A5:.5 D6:1 C6:.5 A5:.5 F#5:1",
+    "B4:.5 D5:.5 F#5:1 A5:.5 F#5:.5 D5:1", "E5:.75 B5:.25 A5:.5 D6:1 C6:.5 B5:1",
+    "G5:1 E5:.5 C5:.5 E5:.5 G5:.5 A5:1", "F#5:1.5 E5:.5 D5:1 A4:1",
+    "C5:.5 E5:.5 G5:.5 E5:.5 A5:1 G5:1", "F#5:1 E5:.5 D5:.5 C5:.5 B4:.5 A4:1",
+)
+HOLD_COUNTER = (
+    "B3:2 D4:2", "G4:2 E4:1 B3:1", "E4:2 G4:2", "F#4:2 A4:1 F#4:1",
+    "D4:2 B3:2", "B3:1 E4:1 G4:2", "A4:2 E4:2", "D4:1 F#4:1 A4:1 C5:1",
+    "G4:2 E4:2", "A4:2 F#4:2", "F#4:2 D4:2", "G4:2 B4:2",
+    "E4:1.5 G4:.5 C5:2", "A4:2 F#4:1 D4:1", "E4:2 A4:2", "C5:1 A4:1 F#4:1 D4:1",
+)
+HOLD_CHORDS = ("B3 D4 E4 G4", "B3 E4 G4", "C4 E4 G4 B4", "A3 D4 F#4", "B3 D4 E4 G4", "B3 E4 G4", "A3 C4 E4 G4",
+               "A3 C4 D4 F#4", "C4 E4 G4 B4", "A3 D4 F#4", "A3 B3 D4 F#4", "D4 E4 G4 B4", "C4 E4 G4 B4", "A3 D4 F#4",
+               "A3 C4 E4 G4", "A3 C4 D4 F#4")
+HOLD_ROOTS = ("G2", "E2", "C2", "D2", "G2", "E2", "A2", "D2", "C2", "D2", "B1", "E2", "C2", "D2", "A1", "D2")
+# The four stems, one per piper (each in its own file, the four together are hold_queue.ogg).
+STEMS = {"hold_queue": (
+    ("hold_stem1", "piper 1: the lead melody (panpipe)", ("lead",)),
+    ("hold_stem2", "piper 2: the counter-melody and harmony (a second, lower panpipe)", ("counter",)),
+    ("hold_stem3", "piper 3: the bass and the pad", ("bass", "pad")),
+    ("hold_stem4", "piper 4: the beating drone, the beat and the tape hiss", ("drone", "kick", "rim", "shaker", "hiss")),
+)}
+
+
+def hold_queue(T):
+    """88 BPM in G major, cheerful and slightly out of tune: the hold music of the Hold Queue and
+    of Azathoth's court. A panpipe lead plays our own tune (a few cents sharp, a note or two
+    further off), a second, lower panpipe answers in thirds and sixths (a few cents flat, so the
+    two pipers beat against each other), a round bass walks under a soft pad, and under it all a
+    beating drone on G and D, a light lounge beat (soft kick, a rim on a clave, a shaker) and tape
+    hiss. Everything tonal is on one worn tape (wow and flutter). Four stems, STEMS."""
+    rng = T.rng
+    sharp, flat = 7.0, -8.0
+    for bar, line in enumerate(HOLD_LEAD):
+        for i, (f, st, ln) in enumerate(bar_line(line)):
+            off = -32.0 if (bar, i) in ((6, 3), (13, 2)) else 0.0  # the pipe that is off
+            d = ln * T.beat_s * (0.95 if ln >= 1 else 0.85)
+            T.add("lead", T.t(bar) + int(round(st * T.spb)),
+                  panpipe(rng, f, d, cents=sharp + off + rng.uniform(-5, 5)), pan=-0.15,
+                  gain=(1.0 if st % 1 == 0 else 0.85) * (0.9 + 0.1 * rng.random()))
+    for bar, line in enumerate(HOLD_COUNTER):
+        for f, st, ln in bar_line(line):
+            T.add("counter", T.t(bar) + int(round(st * T.spb)),
+                  panpipe(rng, f, ln * T.beat_s * 0.97, cents=flat + rng.uniform(-4, 4), vib=9.0, rate=4.7,
+                          breath=1.3, bright=0.6, att=0.06, rel=0.2), pan=0.3, gain=0.9 + 0.1 * rng.random())
+    for bar, ch in enumerate(HOLD_CHORDS):
+        T.add("pad", T.t(bar), pad(rng, notes(ch), 4 * T.beat_s, rel=1.2, att=0.35, detune=(-7, -2, 2, 7), cut=(450, 1200)))
+    bev = []
+    for bar in range(BARS):
+        r = hz(HOLD_ROOTS[bar])
+        nxt = hz(HOLD_ROOTS[(bar + 1) % BARS])
+        walk = ((0, r, 1.5, 1.0), (8, r * 1.5, 1.0, 0.8), (14, semi(nxt, -1 if bar % 2 else 2), 0.45, 0.6))
+        for st, f, beats, v in walk:
+            bev.append(dict(t=T.t(bar, st), f=[f], gate=beats * T.beat_s, vel=v))
+    for e, y in zip(bev, synth(bev, 1.0, wave="saw", sub=1.2, amp=(0.006, 0.4, 0.7, 0.07), fenv=(0.003, 0.12, 0.0, 0.08),
+                               cutoff=150, env_oct=1.0, q=0.7, rng=rng)):
+        T.add("bass", e["t"], y)
+    T.add_loop("drone", drone(rng, T.N, hz("G2"), beat=0.31, cuts=(220, 900), cycles=2)
+               + 0.6 * drone(rng, T.N, hz("D3"), beat=0.23, cuts=(300, 1100), cycles=3, ph=1.0))
+    for bus in ("lead", "counter", "pad", "bass", "drone"):
+        T.buses[bus] = tape_warp(T.buses[bus], depth=0.0025, cycles=9, flutter=0.00025, swell=1.0)
+
+    k = kick(rng, f0=120, f1=58, atau=0.12, click=0.03)
+    rim = [woodblock(rng, f=1850 + 60 * i, decay=0.011) for i in range(3)]
+    shk = [brush(rng, length=0.09, att=0.008, decay=0.028) for _ in range(4)]
+    for bar in range(BARS):
+        turn = bar in (7, 15)
+        for st, v in ((0, 1.0), (6, 0.45), (8, 0.8), (14, 0.4)):
+            if not (turn and st == 14):
+                T.add("kick", T.t(bar, st), k, gain=v)
+        for st in ((0, 6, 12) if bar % 2 == 0 else (4, 8)):
+            T.add("rim", T.t(bar, st), rim[rng.integers(3)], pan=0.2, gain=0.8 + 0.2 * rng.random())
+        for st in range(16):
+            if turn and st >= 12 and st % 2:
+                continue
+            T.add("shaker", T.t(bar, st), shk[rng.integers(4)], pan=-0.25,
+                  gain=(0.35, 0.2, 0.7, 0.25)[st % 4] * (0.85 + 0.3 * rng.random()))
+    T.add_loop("hiss", circ_noise(rng, T.N, ch=2, hp=2800, lp=10000) * (1 + 0.15 * lfo(T.N, 23))[:, None])
+
+    return dict(spec={
+        "lead": dict(lvl=-14, verb=0.25, dly=0.12), "counter": dict(lvl=-18.5, verb=0.3, dly=0.06),
+        "pad": dict(lvl=-22, verb=0.3), "bass": dict(lvl=-16.5),
+        # Stem 4 soft enough on its transients (rim, shaker) to reach TARGET_LUFS alone under the
+        # true-peak ceiling.
+        "drone": dict(lvl=-22.5, hp=45), "kick": dict(lvl=-21), "rim": dict(lvl=-28, verb=0.15),
+        "shaker": dict(lvl=-30), "hiss": dict(lvl=-36),
+    }, stems=STEMS["hold_queue"], t60=1.6, verb_lp=5000, dly_beats=0.75, dly_fb=0.3, lp=8500, lp_order=2)
+
+
 # name, bpm, seed, builder, loudness target (LUFS), style, purpose. Style: "classic" (floors 1-8,
 # inside the tower, since v0.15e), "sphere" (floors 9-14, out into space), "boss", "calm" (canteen,
 # item rooms), "alt" (the alt levels), "beyond" (beyond floor 8), "office" (the retired v0.10 floors
-# 1-8). tests/unit/test_music_floors.gd reads the style from provenance.json. The BPM in the older
+# 1-8), "hold" (v0.17: the Hold Queue and Azathoth, the mix and its stems). tests/unit/test_music_floors.gd
+# reads the style from provenance.json. The BPM in the older
 # builders' docstrings is their v0.10 tempo; the table below has the current one (9 % slower).
 # v0.15e: the v0.10 office loops of floors 1-8 are retired: the classic set below took their
 # floors (Mark, 18 Dec 2026). Their code stays; `--only helpdesk` (any retired name) still renders
@@ -3239,6 +3445,8 @@ TRACKS = [
     ("beyond_orbit", 112, 1413, beyond_track("orbit"), TARGET_LUFS, "beyond", "floor 12: the orbit (beyond)"),
     ("beyond_deep", 104, 1414, beyond_track("deep"), TARGET_LUFS, "beyond", "floor 13: deep space (beyond)"),
     ("beyond_conclave", 116, 1415, beyond_track("conclave"), TARGET_LUFS, "beyond", "floor 14: the congregation (beyond)"),
+    # v0.17 (lore Q3, docs/plans/lore-q3.md 5, 6.3, 8): floor 16 and Azathoth, with four stems (STEMS).
+    ("hold_queue", 88, 1501, hold_queue, TARGET_LUFS, "hold", "floor 16: the Hold Queue, and Azathoth (the full mix of its four stems)"),
 ]
 STINGER = ("stinger", 1309, "between rooms whose loops differ")
 
@@ -3358,7 +3566,38 @@ def check_file(path, expected_frames=None, bpm=None):
     )
 
 
-ACTIVE = {f"{t[0]}.ogg" for t in TRACKS} | {"stinger.ogg"}
+ACTIVE = ({f"{t[0]}.ogg" for t in TRACKS} | {"stinger.ogg"}
+          | {f"{st[0]}.ogg" for t in TRACKS for st in STEMS.get(t[0], ())})
+# v0.17: the stems at their mix_gain_db, summed, read as loud as the decoded mix (to STEM_SUM_LU), and
+# the difference stays STEM_RESIDUAL_DB under it. Before Vorbis the sum is exact (the render prints it);
+# after, five separately coded files differ by the codec's own noise (about -21 dB, most of it in the
+# breath, the shaker and the hiss above 3 kHz). A stem left out or a wrong gain shows as -10 dB or worse.
+STEM_SUM_LU = 0.2
+STEM_RESIDUAL_DB = -14.0
+
+
+def check_stems(mix_name, files):
+    """v0.17: decode a mix and its stems, play each stem at its mix_gain_db and sum: the sum must be
+    the mix (its loudness within STEM_SUM_LU, the difference at least STEM_RESIDUAL_DB under it),
+    and every stem as long as the mix. Returns (flags, loudness difference, residual dB)."""
+    stems = sorted((f, m) for f, m in files.items() if m.get("stem_of") == mix_name)
+    mix = sf.read(str(OUT_DIR / mix_name))[0]
+    if len(stems) != len(STEMS.get(mix_name[:-4], ())):
+        return ["stems missing"], 0.0, 0.0
+    acc = np.zeros_like(mix)
+    for f, m in stems:
+        x = sf.read(str(OUT_DIR / f))[0]
+        if x.shape != mix.shape:
+            return [f"{f} length"], 0.0, 0.0
+        acc += x * 10 ** (m["mix_gain_db"] / 20)
+    dl = lufs(acc) - lufs(mix)
+    res = db(np.sqrt(np.mean((acc - mix) ** 2))) - db(np.sqrt(np.mean(mix ** 2)))
+    flags = []
+    if abs(dl) > STEM_SUM_LU:
+        flags.append("stem sum loudness")
+    if res > STEM_RESIDUAL_DB:
+        flags.append("stem sum")
+    return flags, dl, res
 
 
 def main():
@@ -3385,17 +3624,49 @@ def main():
             t0 = time.time()
             T = Track(name, bpm, seed)
             cfg = fn(T)
-            mx = T.mix(cfg["spec"], cfg["t60"], cfg["verb_lp"], cfg["dly_beats"], cfg["dly_fb"], cfg.get("pre_fx"), args.verbose)
+            parts = None
+            if cfg.get("stems"):
+                mx, parts = T.mix_stems(cfg["spec"], cfg["stems"], cfg["t60"], cfg["verb_lp"], cfg["dly_beats"],
+                                        cfg["dly_fb"], args.verbose)
+            else:
+                mx = T.mix(cfg["spec"], cfg["t60"], cfg["verb_lp"], cfg["dly_beats"], cfg["dly_fb"], cfg.get("pre_fx"), args.verbose)
             del T.buses
-            y, gr = master(mx, target, lp=cfg.get("lp", 13000), lp_order=cfg.get("lp_order", 1))
+            y, gr, *rest = master(mx, target, lp=cfg.get("lp", 13000), lp_order=cfg.get("lp_order", 1), stems=parts)
             raw, lvl = encode(y, min(MAX_FILE_KB, KB_PER_SECOND * T.N / SR))
             (OUT_DIR / f"{name}.ogg").write_bytes(raw)
-            files[f"{name}.ogg"] = dict(
-                purpose=purpose, style=style, bpm=bpm, bars=BARS, beats_per_bar=4, frames=T.N, seconds=round(T.N / SR, 4),
-                loop=True, generator=GENERATOR, seed=seed, date=RENDER_DATE, samples="none",
-                licence="original; same licence as the repository", loudness_target_lufs=target,
-                vorbis_compression_level=lvl, music_version=MUSIC_VERSION)
+            base = dict(bpm=bpm, bars=BARS, beats_per_bar=4, frames=T.N, seconds=round(T.N / SR, 4),
+                        loop=True, generator=GENERATOR, seed=seed, date=RENDER_DATE, samples="none",
+                        licence="original; same licence as the repository", loudness_target_lufs=target)
+            files[f"{name}.ogg"] = dict(purpose=purpose, style=style, **base, vorbis_compression_level=lvl,
+                                        music_version=MUSIC_VERSION)
+            if parts:
+                files[f"{name}.ogg"]["stems"] = [f"{st[0]}.ogg" for st in cfg["stems"]]
             print(f"  rendered {name:10s} {time.time() - t0:5.1f} s  limiter GR max {gr:4.1f} dB  vorbis level {lvl}")
+            # v0.17: each stem is the mix's own part through the mix's master chain (master(stems=)),
+            # then raised to TARGET_LUFS so that it also stands alone and passes the loop checks;
+            # mix_gain_db is the gain that undoes the raise: the four stems played at their
+            # mix_gain_db sum to the mix (check_stems proves it on the decoded files).
+            if rest:
+                res = db(np.sqrt(np.mean((np.sum(rest[0], axis=0) - y) ** 2))) - db(np.sqrt(np.mean(y ** 2)))
+                print(f"  {name}: its mastered stems summed differ from the mix by {res:.1f} dB (before Vorbis)")
+            for (sname, spurpose, _), part in zip(cfg.get("stems") or (), rest[0] if rest else ()):
+                rise = TARGET_LUFS - lufs(part)
+                ceiling = TRUE_PEAK_DB - 0.35
+                tp = true_peak_db(part) + rise
+                if tp > ceiling:
+                    print(f"  {sname}: true peak {tp:.2f} dBFS at the loudness target; turned down to the ceiling")
+                    rise -= tp - ceiling
+                sy = part * 10 ** (rise / 20)
+                sraw, slvl = encode(sy, min(MAX_FILE_KB, STEM_KB_PER_SECOND * T.N / SR))
+                (OUT_DIR / f"{sname}.ogg").write_bytes(sraw)
+                dec = sf.read(io.BytesIO(sraw))[0]
+                gain = db(float(np.sum(dec * part) / np.sum(dec * dec)))  # least squares: file -> its part of the mix
+                files[f"{sname}.ogg"] = dict(
+                    purpose=f"{spurpose}; a stem of {name}.ogg", style=style, stem_of=f"{name}.ogg", **base,
+                    mix_gain_db=round(gain, 3), lufs_in_mix=round(lufs(part), 2), vorbis_compression_level=slvl,
+                    music_version=MUSIC_VERSION)
+                print(f"  rendered {sname:10s} in the mix at {lufs(part):6.2f} LUFS, file +{rise:5.2f} dB, "
+                      f"mix_gain_db {gain:6.2f}, vorbis level {slvl}")
         if not wanted or "stinger" in wanted:
             name, seed, purpose = STINGER
             y, gr = render_stinger(seed)
@@ -3436,7 +3707,7 @@ def main():
         if digest in seen:  # v0.9: every floor has its own loop, so no two files may be the same
             flags.append(f"same as {seen[digest]}")
         seen[digest] = fname
-        if meta.get("style") not in ("office", "sphere", "boss", "calm", "stinger", "classic", "alt", "beyond"):
+        if meta.get("style") not in ("office", "sphere", "boss", "calm", "stinger", "classic", "alt", "beyond", "hold"):
             flags.append("style")
         if r["nan"]:
             flags.append("NaN")
@@ -3455,10 +3726,15 @@ def main():
                 flags.append("loudness")
             if r["st_span"] > MAX_ST_SPAN:
                 flags.append("span")
+        stem_note = ""
+        if meta.get("stems"):
+            sflags, dl, res = check_stems(fname, files)
+            flags += sflags
+            stem_note = f"  stems summed: {dl:+.2f} LU, difference {res:.1f} dB"
         ok &= not flags
         print(f"{fname:15s} {r['seconds']:7.3f} {r['kb']:6.1f} {r['peak_db']:6.2f} {r['true_peak_db']:6.2f} "
               f"{r['rms_db']:6.1f} {r['lufs']:6.1f} {r['st_span']:5.1f} {r['head_tail_db']:6.1f} {r['bar9_db']:5.1f} {r['seam_ratio']:5.2f} {r['hf_pct']:5.2f} "
-              f"{' '.join(flags)}")
+              f"{' '.join(flags)}{stem_note}")
     print("peak/TP in dBFS (TP = 4x oversampled), LUFS = integrated (BS.1770), span = 3 s loudness, 95th - 5th percentile (LU);\n"
           "hd-tl = RMS of the first 50 ms\n"
           "minus the last 50 ms (dB), bar9 = the same across the internal bar 8 -> 9 line for comparison;\n"

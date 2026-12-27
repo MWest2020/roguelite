@@ -437,6 +437,13 @@ func reload_tweaks() -> void:
 
 
 func _new_run(seed_code: String) -> void:
+	# Lore phase 4: a power-off or a quarter 3 ending never carries into the next run.
+	_power_state = 0
+	_power_t = 0.0
+	_q3_ending = false
+	AudioServer.set_bus_mute(0, false)
+	if _music != null:
+		_music.set_silent(false)
 	for f in _freed:
 		f[0].visible = false
 	_freed.clear()
@@ -1592,7 +1599,8 @@ func _physics_process(_delta: float) -> void:
 	_hud.touch_on = _touch.active
 	# The hitbox is drawn above the HUD (style guide §3 rule 1), but not above a menu or the
 	# first screen's explainer.
-	_hitbox.visible = not _hud.waiting and not _hud.options_open and _hud.menu_page < 0 and not _shift_choice and not _front_up() and not _pause_open
+	_hitbox.visible = not _hud.waiting and not _hud.options_open and _hud.menu_page < 0 and not _shift_choice and not _front_up() and not _pause_open \
+		and _power_state == 0
 	_pause.visible = _pause_open and not _options_open and not _menu_open
 	_pause.touch_on = _touch.active
 	if _front != null:
@@ -1611,6 +1619,14 @@ func _physics_process(_delta: float) -> void:
 		_music.start(sim)
 	if _music != null and _music.live:
 		_music.follow(sim, _delta)
+	_phase4_frame(_delta)
+	# Lore phase 4: while Rack 0 is off (black, then "On?") the office stands still, and it stays
+	# still while the quarter's ending and the credits roll (the hall is cleared).
+	if _q3_ending and not _hud.ending_on():
+		_q3_ending = false
+	if _power_state > 0 or _q3_ending:
+		_render(false)
+		return
 	if not _started or _options_open or _menu_open or _pause_open or (_dev != null and _dev.visible) or (_front_up() and not config.has("screenshot")):
 		_render(false)
 		return
@@ -1657,12 +1673,22 @@ func _physics_process(_delta: float) -> void:
 	var power := false
 	if config.get("bot", false):
 		power = bot.power
+		# Lore phase 4: the bot holds the power switch (only there: elsewhere the game's bot runs
+		# have always played without the use button).
+		use = bot.use and sim.finale_on
 	else:
 		# The touch USE and CARD buttons hand out one press each: held for this one tick (the sim
 		# acts on the press).
 		var touch_use: bool = _touch.take_action()
 		var touch_card: bool = _touch.take_card()
 		use = Input.is_action_pressed("use") or touch_use
+		# Lore phase 4: a touch tap on USE holds the power switch for half a second (a tap is one
+		# press; the switch wants a hold).
+		if touch_use:
+			_touch_hold_t = 1.0
+		_touch_hold_t = maxf(_touch_hold_t - _delta, 0.0)
+		if sim.finale_on and _touch_hold_t > 0.0:
+			use = true
 		card = Input.is_action_pressed("card") or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or touch_card
 		power = Input.is_action_pressed("power") or _touch.take_power()
 		# v0.17 after a menu closes, a button still held from it (A or Space on "Resume", the click
@@ -1970,11 +1996,13 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 			if sim.tick - last >= gap:
 				_flash_tick[id] = sim.tick
 			flash = true
-	s.modulate = (SOFT_FLASH if big else HIT_FLASH) if flash else _enemy_tint
+	# Lore phase 4: an `untinted` type keeps its own colours (Rack 0's beige, not the band's wash).
+	var tn: Color = Color.WHITE if pack.enemy_defs()[en.type[k]].get("untinted", false) else _enemy_tint
+	s.modulate = (SOFT_FLASH if big else HIT_FLASH) if flash else tn
 	# v0.17 round 4: every tell's contour pulses white at the lock and just before it goes (the
 	# shader reads a blue of 2 or more as the pulse; silhouette.gdshader).
 	if glint and not flash:
-		s.modulate = Color(_enemy_tint.r, _enemy_tint.g, _enemy_tint.b + 2.0, _enemy_tint.a)
+		s.modulate = Color(tn.r, tn.g, tn.b + 2.0, tn.a)
 	# (Round 3: no z lift for a colleague in a tell: it drew it over the player and the front walls;
 	# the crowd keeps its distance instead, CoreSim SPACE.)
 	s.z_index = 0
@@ -2433,6 +2461,18 @@ func _floor_events() -> void:
 		elif r != null and r.kind == "canteen":
 			# v0.10: every visit the host tells a joke she has not told this run.
 			_hud.say(tr(_hk("NAME")), _kantine_line())
+	# Lore phase 4: a boss with `pattern.phase_ticker` names each new phase as it roars (Azathoth's
+	# "Your call is important to us").
+	for tl in sim.ev_tells:
+		if tl[2] == "phase" and int(tl[0]) < pack.enemy_defs().size():
+			var tpat = pack.enemy_defs()[int(tl[0])].get("pattern", null)
+			if tpat is Dictionary and tpat.has("phase_ticker"):
+				for e in sim.enemies.count:
+					if sim.enemies.alive[e] != 0 and sim.enemies.type[e] == int(tl[0]):
+						var tkey := str(tpat["phase_ticker"]) + str(int(sim.enemies.pat_phase[e]))
+						if pack.string_keys.has(tkey):
+							_hud.toast(tr(tkey))
+						break
 	# Lore phase 3: Nyarlathotep rises with a new mask: its name on the ticker (NYARL_MASK_<phase>).
 	for m in sim.ev_moves:
 		if m[0] == "rise" or m[0] == "erupt":
@@ -2459,8 +2499,13 @@ func _floor_events() -> void:
 		if ev[2] >= 1:
 			_fx.shake = maxf(_fx.shake, 0.32 if ev[2] == 2 else 0.14)
 		if ev[2] == 2 and not sim.ev_final:
-			_hud.toast(tr("UI_BOSS_DOWN") % tr(def["name"]))
-	if sim.ev_final and (sim.floor_index < sim.floor_cfg.get("floors", []).size() or not sim.band.has("quarter")):
+			# Lore phase 4: Rack 0 down is not the way out yet: the switch first.
+			_hud.toast(tr("FINALE_DOWN") if sim.finale_on else tr("UI_BOSS_DOWN") % tr(def["name"]))
+	if sim.ev_power_off:
+		# Lore phase 4: Rack 0 is switched off: black and silence first; the ending waits for "On?".
+		_power_state = 1
+		_power_t = 0.0
+	elif sim.ev_final and (sim.floor_index < sim.floor_cfg.get("floors", []).size() or not sim.band.has("quarter")):
 		# v0.4: each final band names its ending (floor 8 ends the first quarter, floor 14 the run);
 		# in overtime the hall of the Greats comes back, its ending does not.
 		var end_key := str(sim.band.get("ending", "END_"))
@@ -3131,6 +3176,9 @@ func _notification(what: int) -> void:
 
 ## v0.17 opens or closes the pause menu (game/pause_menu.gd); the room waits while it is open.
 func set_pause_open(open: bool) -> void:
+	# Lore phase 4: no pause in the dark (the power-off is a beat, not a menu).
+	if open and _power_state > 0:
+		return
 	_pause_open = open
 	_hud.paused = open
 	if open:
@@ -3448,6 +3496,8 @@ func _load_music_settings() -> void:
 
 
 func _set_options_open(open: bool) -> void:
+	if open and _power_state > 0:
+		return
 	_options_open = open
 	_hud.options_open = open
 	_hud.title_line = open and _front != null and not _front_on
@@ -4240,3 +4290,93 @@ func _hk(k: String) -> String:
 		if pack.string_keys.has(pre + "NAME"):
 			return pre + k
 	return "NPC_KANTINE_" + k
+
+
+
+## Lore phase 4 (docs/plans/lore-q3.md §5, §6.3): the Hold Queue's number and its music, the
+## pipers' stems in Azathoth's hall, and the finale's power-off: black and silent for 3 s, then
+## "On?" (after 10 s the intercom asks the game's title); the use button turns it on again and the
+## quarter's ending rolls with the credits.
+var _power_state := 0
+var _power_t := 0.0
+var _touch_hold_t := 0.0
+var _q3_ending := false
+var _queue_room := -2
+
+
+func _phase4_frame(dt: float) -> void:
+	if sim == null or _hud == null:
+		return
+	var n := -1
+	if sim.floor_mode and sim.floor != null and sim.band.get("queue_sign", false):
+		n = sim.floor.rooms_to_boss(sim.room_id)
+		if n == 0:
+			n = -1      # (the hall itself has no sign: the boss bar is there)
+	_hud.queue_n = n
+	if _hud.queue_sign_tex == null and pack.meta.get("props", {}).has("queue_sign"):
+		_hud.queue_sign_tex = pack.texture(str(pack.meta["props"]["queue_sign"]))
+	if _music != null:
+		# Louder as the number goes down: -12 dB far away, full at "you are next" and in the hall.
+		var gain := 0.0
+		if n >= 0 and sim.band.get("queue_music", false):
+			gain = -12.0 * clampf((n - 1) / 6.0, 0.0, 1.0)
+		_music.set_extra(gain)
+		# The hall: a stem per piper still playing (lead, counter, bass go as they fall silent; the
+		# drone stays); stems_off when the boss is freed or elsewhere.
+		var pipers := -1
+		var boss_up := false
+		if sim.floor_mode and sim.floor != null and sim.floor.room(sim.room_id).kind == "boss" and sim.band.get("queue_music", false):
+			pipers = 0
+			for e in sim.enemies.count:
+				if sim.enemies.alive[e] == 0:
+					continue
+				if sim.enemies.rank[e] == 2:
+					boss_up = true
+				elif float(pack.enemy_defs()[sim.enemies.type[e]].get("pool", 0.0)) > 0.0:
+					pipers += 1
+		if boss_up and _music.live and _power_state == 0:
+			# 4 pipers: all four stems; 3: without the counter-melody; 2: lead and drone; 1 or 0:
+			# the drone alone (awake, the loop thins to the drone).
+			var mask: int = [8, 8, 9, 13, 15][clampi(pipers, 0, 4)]
+			_music.stems_on(mask, dt)
+		else:
+			_music.stems_off()
+	if _power_state > 0:
+		_power_t += dt
+		if _music != null:
+			_music.set_silent(true)
+		AudioServer.set_bus_mute(0, true)
+		if _power_state == 1:
+			_touch.take_action()       # (a tap in the dark does not skip "On?")
+			if _power_t >= 3.0:
+				_power_state = 2
+				_power_t = 0.0
+		elif _power_state == 2 and (Input.is_action_just_pressed("use") or Input.is_action_just_pressed("ui_accept") or _touch.take_action() \
+				or (config.get("bot", false) and _power_t >= 11.5)):
+			_power_state = 0
+			AudioServer.set_bus_mute(0, false)
+			if _music != null:
+				_music.set_silent(false)
+			_hud.ending(_q3_ending_lines(), tr("UI_FINAL_BILL") % _hud.money(sim.invoice))
+			_q3_ending = true
+	_hud.power_state = _power_state
+	_hud.power_t = _power_t
+
+
+## Lore phase 4: the quarter 3 ending: its lines (END_Q3_0..), the credits (UI_CREDITS_ROLE_n and
+## UI_CREDITS_TEXT_n, as on the title screen) and the line after them (END_Q3_AFTER).
+func _q3_ending_lines() -> Array:
+	var end_key := str(sim.band.get("ending", "END_Q3_"))
+	var out := []
+	var k := 0
+	while pack.string_keys.has(end_key + str(k)):
+		out.append(tr(end_key + str(k)))
+		k += 1
+	k = 0
+	# (the credits live in the game's own UI table, game/i18n/ui.csv)
+	while tr("UI_CREDITS_ROLE_%d" % k) != "UI_CREDITS_ROLE_%d" % k:
+		out.append(tr("UI_CREDITS_ROLE_%d" % k) + ": " + tr("UI_CREDITS_TEXT_%d" % k))
+		k += 1
+	if pack.string_keys.has(end_key + "AFTER"):
+		out.append(tr(end_key + "AFTER"))
+	return out

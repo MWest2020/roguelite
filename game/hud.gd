@@ -327,6 +327,21 @@ func level_up(title: String, line: String) -> void:
 
 
 ## v0.3: the ending after the final boss, one line after another, then the bill.
+## Lore phase 4: the Hold Queue's sign ("You are number N", queue_n; -1: no sign) and the finale's
+## power-off (power_state 1: black and silent; 2: the "On?" prompt, power_t s into it).
+var queue_n := -1
+var power_state := 0
+var power_t := 0.0
+## The sign's plate (props/queue-sign.png) and the rectangle of its blank panel.
+var queue_sign_tex: Texture2D = null
+const QUEUE_SIGN_AT := Vector2(8, 21)
+
+
+## Lore phase 4: an ending is still rolling.
+func ending_on() -> bool:
+	return _ending_time > 0.0
+
+
 func ending(lines: Array, bill: String) -> void:
 	_ending = lines
 	_ending_bill = bill
@@ -1075,6 +1090,12 @@ func _floor_ui() -> void:
 		c.a = 1.0 if t < 0.7 else (1.0 - t) / 0.3
 		var tw := _small.get_string_size(pp[0], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x if _small != null else 0.0
 		_say(_small, SMALL_SIZE, pp[0], (pp[1] + Vector2(-tw / 2.0, -14.0 * t)).floor(), c)
+	_queue_sign()
+	# Lore phase 4: the power switch's prompt while the player stands in reach.
+	if sim != null and sim.finale_on and _small != null:
+		var fin: Dictionary = pack.enemy_defs()[sim.floor.boss_type].get("finale", {}) if sim.floor != null and sim.floor.boss_type >= 0 else {}
+		if sim.player_pos.distance_to(sim.finale_pos) <= float(fin.get("reach", 48.0)):
+			_queue_bubble(GameView.to_screen(sim.finale_pos) + Vector2(0, -32), tr("FINALE_HOLD"), true)
 	_minimap()
 	_boss_bar()
 	if _lore_time > 0.0:
@@ -1090,6 +1111,15 @@ func _floor_ui() -> void:
 	if _level_time > 0.0:
 		_plated(_font, FONT_SIZE, _level_title, 140.0)
 		_plated(_small, SMALL_SIZE, _level_line, 152.0)
+	if power_state > 0:
+		# Lore phase 4: off. Black, nothing, then the question.
+		draw_rect(Rect2(Vector2.ZERO, Vector2(GameView.SIZE)), Color(0, 0, 0, 1))
+		if power_state == 2:
+			var blink := int(power_t * 2.0) % 2 == 0
+			_centred_text(_font, FONT_SIZE, tr("FINALE_ON") + (" _" if blink else "  "), 136.0, _c("paper"))
+			if power_t >= 10.0:
+				_centred_text(_small, SMALL_SIZE, tr("FINALE_INTERCOM"), 160.0, _c("wall"))
+		return
 	if _ending_time > 0.0 and not _ending.is_empty():
 		var k := clampi(int((ENDING_LINE * (_ending.size() + 1) - _ending_time) / ENDING_LINE), 0, _ending_lines.size() - 1)
 		var wrapped: PackedStringArray = _ending_lines[k]
@@ -1205,6 +1235,10 @@ func _queue_bubble(tip: Vector2, text: String, prompt := false) -> void:
 
 
 func _flush_bubbles() -> void:
+	# Lore phase 4: nothing talks while the power is off.
+	if power_state > 0:
+		_bubble_queue.clear()
+		return
 	for b in _bubble_queue:
 		_bubble(b[0], b[1], b[2])
 	_bubble_queue.clear()
@@ -1835,3 +1869,32 @@ func money(v: float) -> String:
 func _money(v: float) -> String:
 	var s := "%.2f" % v
 	return s.replace(".", tr("UI_DECIMAL_MARK"))
+
+
+## Lore phase 4: centred text at height `y` (game pixels).
+func _centred_text(font: Font, size: int, text: String, y: float, col: Color) -> void:
+	if font == null:
+		return
+	var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	_say(font, size, text, Vector2(floorf((GameView.SIZE.x - tw) / 2.0), y), col)
+
+
+## Lore phase 4: the Hold Queue's sign on the back wall: "You are number N in the queue" (N rooms
+## between you and the boss), "You are next" at 1, and in the boss room "Connecting you now".
+func _queue_sign() -> void:
+	if queue_n < 0 or _small == null:
+		return
+	var key := "QUEUE_NOW" if queue_n == 0 else ("QUEUE_NEXT" if queue_n == 1 else "QUEUE_NUMBER")
+	var text := tr(key) % queue_n if key == "QUEUE_NUMBER" else tr(key)
+	var tw := _small.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x
+	var w := maxf(72.0, ceilf(tw) + 12.0)
+	var at := QUEUE_SIGN_AT
+	if queue_sign_tex != null and tw + 12.0 <= queue_sign_tex.get_width():
+		draw_texture(queue_sign_tex, at)
+		w = queue_sign_tex.get_width()
+	else:
+		draw_rect(Rect2(at, Vector2(w, 14)).grow(1.0), _c("desk"))
+		draw_rect(Rect2(at, Vector2(w, 14)), Color("#0E1A12"))
+	var blink := queue_n == 1 and (Time.get_ticks_msec() / 500) % 2 == 0
+	# (the sign's blank panel: x 4-67, y 7-18 of props/queue-sign.png)
+	_say(_small, SMALL_SIZE, text, Vector2(floorf(at.x + (w - tw) / 2.0), at.y + (14.0 if queue_sign_tex != null else 10.0)), Color("#9DFFB2") if not blink else Color("#E9FFE9"))
