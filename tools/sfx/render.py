@@ -434,6 +434,34 @@ def tell_dagon(rng):          # the water cooler: two deep gulps
                 (0.0, rumble(rng, 0.47, 120) * 0.4, 1.0)], 0.47)
 
 
+# Lore phase 2 (the R&D floor, docs/plans/lore-q3.md §4).
+def tell_onderzoeker(rng):    # a glass stopper twisted out of a flask, a clipboard tapped
+    return seq([(0.0, creak(rng, 0.14, 40, 60, 2200) * 0.6, 0.8), (0.18, knock(rng, 700, 150, 0.07), 0.8),
+                (0.26, knock(rng, 650, 140, 0.07), 0.7)], 0.38)
+
+
+def tell_prototype(rng):      # castors spun in place, a gas lift hisses
+    d = 0.42
+    return seq([(0.0, rattle(rng, 0.26, 34, 520, 140), 0.9),
+                (0.24, onepole_lp(svf(noise(rng, 0.16), 2200, 0.7), 3000) * exp_env(0.16, 0.06), 0.6)], d)
+
+
+def tell_synergie(rng):       # two staplers, a beat apart, never quite together
+    return seq([(0.0, clack(rng, 820, 0.02, 120), 0.9), (0.06, clack(rng, 760, 0.02, 120), 0.8),
+                (0.22, clack(rng, 820, 0.02, 120), 0.9), (0.29, clack(rng, 760, 0.02, 120), 0.8)], 0.38)
+
+
+def tell_ethicus(rng):        # a breath on the stamp, then the stamp
+    return seq([(0.0, onepole_lp(svf(noise(rng, 0.2), 900, 0.6), 1200) * np.sin(np.pi * tt(0.2) / 0.2) ** 2, 0.7),
+                (0.24, thud(rng, 90, 0.12, 0.03), 1.0), (0.24, slap(rng, 0.06, 1100, 140), 0.6)], 0.4)
+
+
+def tell_boss_buddy(rng):     # a kiosk wakes: a fan spins up, the paper slot feeds
+    d = 0.65
+    return seq([(0.0, whirr(rng, d, 420, 30, 640) * adsr(d, 0.25, 0.05, 0.9, 0.15), 0.9),
+                (0.35, rustle(rng, 0.2, 1300, 0.6), 0.7), (0.55, click(rng, 1000, 0.05, 0.006, 140, 0.6), 0.7)], d)
+
+
 # Bosses: deeper, longer, their own sound.
 def tell_boss_manager(rng):   # two memo stamps and a hand flat on the desk
     return seq([(0.0, thud(rng, 70, 0.2, 0.05), 1.0), (0.0, slap(rng, 0.08, 1000, 120), 0.6),
@@ -676,6 +704,11 @@ VOICES = {
     "de_loodgieter": (lambda r: knock(r, 280, 110, 0.09), False),
     "de_zwam": (lambda r: onepole_lp(svf(noise(r, 0.09), 1100, 0.8), 1500) * np.sin(np.pi * tt(0.09) / 0.09) ** 2 * 3, False),
     "de_dagon": (lambda r: glug(r, 0.09, 200, 360), False),
+    "de_onderzoeker": (lambda r: knock(r, 720, 150, 0.09), False),
+    "de_prototype": (lambda r: mix(thud(r, 110, 0.09, 0.02), rattle(r, 0.06, 40, 520, 140) * 0.5), False),
+    "de_synergie": (lambda r: clack(r, 800, 0.02, 130)[:n_of(0.09)], False),
+    "de_ethicus": (lambda r: mix(thud(r, 95, 0.09, 0.025), slap(r, 0.05, 1100, 140) * 0.5), False),
+    "boss_buddy": (lambda r: mix(whirr(r, 0.12, 420, 30) * exp_env(0.12, 0.04), thud(r, 70, 0.12, 0.035)), True),
     "boss_manager": (lambda r: mix(thud(r, 70, 0.12, 0.035), slap(r, 0.08, 1000, 120) * 0.5), True),
     "boss_hr": (lambda r: mix(rustle(r, 0.12, 1300, 0.6), thud(r, 80, 0.12, 0.03)), True),
     "boss_kater": (lambda r: flop(r, 65, 0.12), True),
@@ -704,6 +737,9 @@ STYLE = {
     "de_melding": "a ticket printer's ticks and the stub torn", "de_consultant": "briefcase latches and a folder slapped down",
     "de_accountmanager": "a sleeve's whoosh and a pen set down", "de_loodgieter": "a wrench on a pipe, two dull thunks",
     "de_zwam": "soft dry spore puffs", "de_dagon": "the water cooler, two deep gulps",
+    "de_onderzoeker": "a glass stopper twisted out, a clipboard tapped twice", "de_prototype": "castors spun in place, a gas lift hisses",
+    "de_synergie": "two staplers a beat apart, never together", "de_ethicus": "a breath on the stamp, then the stamp",
+    "boss_buddy": "a kiosk fan spins up, the paper slot feeds, a click",
     "boss_manager": "two memo stamps and a hand flat on the desk", "boss_hr": "a form shuffle and two stern stamps",
     "boss_kater": "the blinds let down, a head on the desk", "boss_ambitie": "stapler clacks, faster and faster",
     "boss_klant": "fists pounding the counter", "boss_printer": "a big paper jam grinding, then the stamp",
@@ -721,7 +757,8 @@ HIT_STYLE = {
     "de_engagementboer": "one bubble-wrap pop", "de_ambassadeur": "a mic thump and fuzz", "de_ringlamp": "a lamp switch click",
     "de_marketeer": "a page slapped flat", "de_melding": "a ticket-printer tick", "de_consultant": "a folder slap",
     "de_accountmanager": "a sleeve swish and a click", "de_loodgieter": "a dull pipe knock", "de_zwam": "a spore puff",
-    "de_dagon": "a small gulp", "boss_manager": "a stamp", "boss_hr": "a form rustle and a thud", "boss_kater": "a soft flop",
+    "de_dagon": "a small gulp", "de_onderzoeker": "a clipboard knock", "de_prototype": "a thud and a castor rattle",
+    "de_synergie": "a stapler clack", "de_ethicus": "a stamp", "boss_buddy": "a fan whirr and a thud", "boss_manager": "a stamp", "boss_hr": "a form rustle and a thud", "boss_kater": "a soft flop",
     "boss_ambitie": "a stapler clack", "boss_klant": "a heavy fist", "boss_printer": "a grind and a thud", "boss_ceo": "a deep desk thud",
     "boss_cfo": "an adding-machine key and a thud", "boss_cto": "a relay clack", "boss_cthulhu": "a rumble and a thud",
     "great_meeting": "a clock knock", "great_deepsea": "a deep gulp", "great_deadline": "a clock knock",
@@ -729,6 +766,8 @@ HIT_STYLE = {
 }
 # The v0.11-v0.15h character of each sound, for the old-vs-new list (docs/reference/sfx-list.md).
 OLD_STYLE = {
+    "de_onderzoeker": "(new in lore phase 2)", "de_prototype": "(new in lore phase 2)", "de_synergie": "(new in lore phase 2)",
+    "de_ethicus": "(new in lore phase 2)", "boss_buddy": "(new in lore phase 2)",
     "de_klant": "indignant buzzer, vowel-like formant blip", "de_stagiair": "quick eager rising chirps",
     "de_postbode": "bicycle-bell double ding", "de_projectmanager": "calendar-reminder two-tone ping",
     "de_scrum_master": "egg-timer ticks and a ding", "de_printer": "mechanical whirr and paper feed",

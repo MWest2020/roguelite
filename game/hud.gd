@@ -1342,9 +1342,12 @@ func _minimap() -> void:
 func _boss_bar() -> void:
 	var row := 0
 	for e in sim.enemies.count:
-		if sim.enemies.alive[e] == 0 or sim.enemies.rank[e] != 2 or row >= 3:
+		if sim.enemies.alive[e] == 0 or row >= 3:
 			continue
 		var def: Dictionary = pack.enemy_defs()[sim.enemies.type[e]]
+		# Lore phase 2: a `midboss` (B.U.D.D.Y. 2.0) shows its bar as a champion too.
+		if sim.enemies.rank[e] != 2 and not (sim.enemies.rank[e] == 1 and def.get("midboss", false)):
+			continue
 		var frac := clampf(sim.enemies.hp[e] / maxf(sim.enemies.max_hp[e], 1.0), 0.0, 1.0)
 		var y := BAND + 12 + row * 14
 		var r := Rect2(140, y, 200, 5)

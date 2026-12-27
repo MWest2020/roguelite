@@ -289,3 +289,33 @@ Measured over 8 seeds per floor (ordinary rooms, the probe in the PR): colleague
 3.0 on floor 1, 7.1 to 4.2 on floor 8, 9.7 to 6.3 on floor 14, the most in any room 11 to 7;
 obstacles per plain room 7.1 to 4.7 on floor 1, 9.4 to 7.2 on floor 8. Test:
 `tests/unit/test_v11.gd` `test_three_the_norm_eight_the_most`.
+
+## Lore phase 2: quarter 3, floor 15 is R&D
+
+`docs/plans/lore-q3.md` §3-4 (Mark, 26 Dec 2026: "Een office wordt overgenomen omdat de R&D
+department een portal heeft opengezet. Die floor ook nog nodig."; his answer at 23:40, "Klinkt
+goed!": quarter 3 comes after the Congregation). `floors.json` has a fifteenth band, `rnd`
+(`quarter` 3, `corruption` 3, look `lab`, music `alt_foundry`). Floor 14's ending stays where it was;
+the lift then goes down to floor 15. The overtime after floor 15 loops Orbit, Deep Space, the
+Congregation and R&D (`loop_from` 11), one quarter up per round.
+
+**Floors 1-14 do not change.** `tests/golden/floors_q12.json` was written from v017 before the band
+existed (six seeds, every floor of the climb made in order, with layouts and waves), and
+`tests/unit/test_rnd_floor.gd` checks it. Every new draw is made only when a band has the new keys,
+and the vents are drawn last.
+
+New band keys (the Core stays theme-free; all of it is data):
+
+| Key | What |
+|---|---|
+| `computers` | the band's own computer kinds, packed like the global ones (`ThemePack`). A kind may carry `pulse` {every, charge, count, speed, shape}: it charges for `charge` s (`CoreSim.pulse_charging`; the game shows `<sprite>_charge`), then fires a ring of `count` shots from the edge of its box every `every` s while the room has colleagues, each rig on its own beat (offset by its index; no RNG); never a ring whose charge began within the first half period after entering. It still bursts and chains like any computer. R&D: the test rig. |
+| `vents` | floor vents {chance, count [min, max], every, rattle, gust, push, reach, width}: placed on free floor of normal rooms (`FloorMap._draw_vents`, the layout stream, last), each with a direction and a phase. `CoreSim.vent_state` is quiet, then rattling (the tell) for `rattle` s, then gusting for `gust` s, when the player and colleagues in its strip are pushed along it; the game draws the strip faintly while it rattles and gusts. A cleared room's vents are still (no gust may carry the player out through an open door). Placed clear of the furniture. |
+| `elite.fixed` {group} and a group's `fixed_only` | the group is placed once per floor in the normal room nearest the boss room (fewest steps from it; a full room before a shaped one, one no chance champion took, then the lower id; no draw), and is never drawn by chance. The room's computers are taken out (a fair room for a mid-boss). R&D: the test lab with B.U.D.D.Y. 2.0. |
+| `host` | the canteen host of this band: `theme.json` `npcs.<host>` and the strings `NPC_<HOST>_NAME/HELLO/BUY/BROKE/FULL/JOKE` (R&D: the Head of R&D). |
+
+New enemy keys: `midboss` (a boss type that plays its `pattern`, its moves and its boss bar as a
+champion, rank 1: B.U.D.D.Y. 2.0); `tether` {snap, damage, width} (De Synergie: two of a type
+tie together in pool order; the line hurts like contact (after a second's grace in a new room), and
+pulled past `snap` it tears for good; `CoreSim.tether_pairs` holds enemy ids for the game's red
+tape, drawn as wide as it hurts); `anim.phase_sheet` {below, sheet, variants} (the
+sheet a type swaps to under `below` of its hit points: B.U.D.D.Y. 2.0's cracked screen).

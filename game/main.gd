@@ -189,6 +189,8 @@ var _glow_textures: Array = []
 ## procedural poses), its eye glow and its cell size.
 var _anim_textures: Array = []
 var _anim_glows: Array = []
+## Lore phase 2: [stage, type] -> the sheet of a type's last phase (anim.phase_sheet).
+var _phase_sheets: Dictionary = {}
 var _anim_cells: Array[Vector2i] = []
 ## v0.17 per type the aim things (a SpriteAtlas per row set, or empty), per slot their sprite and
 ## the last drawn position; per enemy id its facing [left, tick].
@@ -505,7 +507,11 @@ func _new_run(seed_code: String) -> void:
 	if sim.floor_mode and config.has("room"):
 		for r in sim.floor.rooms:
 			# v0.13: closet|hall, a shaped fight room.
-			if r.kind == config["room"] or (config["room"] == "congregation" and r.congregation) or (config["room"] == "spawner" and r.spawners) \
+			# Lore phase 2: testlab, the band's fixed champion room (B.U.D.D.Y. 2.0); vents, a room with floor vents.
+			var fixed := int(sim.band.get("elite", {}).get("fixed", {}).get("group", -1))
+			if (config["room"] == "testlab" and fixed >= 0 and r.elite == fixed) or (config["room"] == "vents" and r.layout != null and not r.layout.vents.is_empty()) \
+					or (config["room"] == "lore" and r.congregation) \
+					or r.kind == config["room"] or (config["room"] == "congregation" and r.congregation) or (config["room"] == "spawner" and r.spawners) \
 					or (r.layout != null and r.layout.shape == config["room"]):
 				sim.enter_room(r.id, -1)
 				break
@@ -1452,6 +1458,12 @@ func _set_stage(stage: int) -> void:
 			var anim: Dictionary = def.get("anim", {}) if def.get("anim", null) is Dictionary else {}
 			var arel := EnemyAnim.sheet_for(anim, stage) if not anim.is_empty() else ""
 			var atex: Texture2D = pack.texture(arel) if not arel.is_empty() and ResourceLoader.exists(pack.dir + arel) else null
+			# Lore phase 2: a sheet for the type's last phase (anim.phase_sheet {below, sheet,
+			# variants}: B.U.D.D.Y. 2.0's cracked screen), swapped in under `below` of its hit points.
+			var ph: Dictionary = anim.get("phase_sheet", {}) if anim.get("phase_sheet", null) is Dictionary else {}
+			var prel := EnemyAnim.sheet_for(ph, stage) if not ph.is_empty() else ""
+			if not prel.is_empty() and ResourceLoader.exists(pack.dir + prel):
+				_phase_sheets[[stage, anims.size()]] = pack.texture(prel)
 			anims.append(atex)
 			# v0.17 the drawn sheets' eyes are small: a 1 px halo, softer, so the face still reads.
 			anim_glows.append(_glow_texture(atex, colour, 1, 0.55) if _glow_strength > 0.0 and atex != null else null)
@@ -2407,7 +2419,7 @@ func _floor_events() -> void:
 			_hud.hr_card(tr("HRCARD_SETUP_%d" % k), tr("HRCARD_PUNCH_%d" % k))
 		elif r != null and r.kind == "canteen":
 			# v0.10: every visit the host tells a joke she has not told this run.
-			_hud.say(tr("NPC_KANTINE_NAME"), _kantine_line())
+			_hud.say(tr(_hk("NAME")), _kantine_line())
 	for ev in sim.ev_defeated:
 		var def: Dictionary = pack.enemy_defs()[ev[1]]
 		_free_anim(ev[0], int(ev[1]), int(ev[2]))
@@ -2493,18 +2505,18 @@ func _economy_events() -> void:
 	for ev in sim.ev_money:
 		_hud.money_pop(int(ev[0]), ev[1])
 	for ev in sim.ev_shop:
-		var host := tr("NPC_KANTINE_NAME")
+		var host := tr(_hk("NAME"))
 		if ev[0] == "full":
-			_hud.say(host, tr("NPC_KANTINE_FULL"))
+			_hud.say(host, tr(_hk("FULL")))
 			continue
 		if ev[0] == "bought":
 			if ev[1] != null:
 				_apply_look()
-				_hud.say(tr("UI_NEW_PASSIVE") % tr(ev[1].name), _line("NPC_KANTINE_BUY_"))
+				_hud.say(tr("UI_NEW_PASSIVE") % tr(ev[1].name), _line(_hk("BUY_")))
 			else:
-				_hud.say(host, _line("NPC_KANTINE_BUY_"))
+				_hud.say(host, _line(_hk("BUY_")))
 		else:
-			_hud.say(host, _line("NPC_KANTINE_BROKE_"))
+			_hud.say(host, _line(_hk("BROKE_")))
 	for ev in sim.ev_vending:
 		var line := ""
 		match ev[0]:
@@ -2564,7 +2576,7 @@ func _economy_events() -> void:
 			["host", _]:
 				line = _kantine_line()
 			_:
-				line = _line("NPC_KANTINE_HELLO_")
+				line = _line(_hk("HELLO_"))
 		_hud.say(title, line)
 
 
@@ -2617,9 +2629,12 @@ func _v010_events() -> void:
 ## deep shows through (her stage, ObjectLayer.kantine_stage): from floor 9 some of her words turn
 ## R'lyehian or a line comes from the deep, from floor 13 she chants.
 func _kantine_line() -> String:
+	# Lore phase 2: a band's own host (the Head of R&D) has its own jokes and no deep.
+	if _hk("") != "NPC_KANTINE_" and pack.count_keys(_hk("JOKE_")) > 0:
+		return _line(_hk("JOKE_"))
 	var n := pack.count_keys("NPC_KANTINE_JOKE_")
 	if n == 0:
-		return _line("NPC_KANTINE_HELLO_")
+		return _line(_hk("HELLO_"))
 	var rng := sim.rng.visual
 	if _kantine_bag.is_empty():
 		for k in n:
@@ -3555,6 +3570,10 @@ func _render(stepped := true) -> void:
 		# v0.17 a type with a drawn sheet: the row of its phase (game/enemy_anim.gd), no procedural
 		# pose but a small shake, the eye glow from the sheet's own frame.
 		var sheet: Texture2D = _anim_textures[t] if t < _anim_textures.size() else null
+		if sheet != null and _phase_sheets.has([_stage, t]):
+			var ph: Dictionary = pack.enemy_defs()[t]["anim"]["phase_sheet"]
+			if en.hp[k] <= en.max_hp[k] * float(ph.get("below", 0.5)):
+				sheet = _phase_sheets[[_stage, t]]
 		if sheet != null and phase.is_empty():
 			var moved_a := en.pos[k].distance_squared_to(_enemy_last[k]) > 0.04
 			_enemy_last[k] = en.pos[k]
@@ -4168,3 +4187,13 @@ static func _setup_input() -> void:
 			joy.axis = binds[action][1]
 			joy.axis_value = binds[action][2]
 			InputMap.action_add_event(action, joy)
+
+
+## Lore phase 2: the string key of the canteen host's line `k`: the band's own host
+## (floors.json `host`, keys NPC_<HOST>_...) when its name is in the table, else the canteen's.
+func _hk(k: String) -> String:
+	if sim != null and sim.floor_mode and sim.band.has("host"):
+		var pre := "NPC_%s_" % str(sim.band["host"]).to_upper()
+		if pack.string_keys.has(pre + "NAME"):
+			return pre + k
+	return "NPC_KANTINE_" + k

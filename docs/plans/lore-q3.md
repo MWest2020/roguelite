@@ -602,3 +602,70 @@ fixed two Dutch slips ("onbeperkte rekenkracht") and made the Thursday log say 1
   in the cut the violet spill falls on the wall and the carpet under the colleagues, not on their
   faces.
 - Test: `tests/unit/test_lore_q3.gd`.
+
+## 13. Phase 2 built (27 Dec 2026): the R&D floor and B.U.D.D.Y. 2.0
+
+The coordinator's go of 27 Dec 2026 (after Mark's "Klinkt goed!"): the R&D floor with its four
+colleagues, its two hazards, the lab journal, its canteen host and B.U.D.D.Y. 2.0 as the
+mid-boss. Nyarlathotep follows in phase 3, and until then the CTO (who asked for the plan) is the
+floor's boss. The mechanics are in `docs/reference/floors.md` ("Lore phase 2").
+
+- **The band** `rnd` (floor 15, quarter 3, look `lab`, music `alt_foundry`). Floors 1-14 are
+  proved unchanged: `tests/golden/floors_q12.json` was written from v017 before the band existed.
+- **Four colleagues**, drawn in the v0.17 rig (13 rows, stages 0 and 3; `art/v017/rnd*.py`):
+  - **De Onderzoeker**: keeps her distance; lobs a flask (a moment of Toxic), and fans pages of results.
+  - **Het Prototype**: a chair-base robot; dashes after its wheels spin, and hop-slams, leaving a
+    Monday Morning patch where the update installs.
+  - **De Synergie**: two of them tied by red tape that hurts to cross and tears when they are
+    pulled apart.
+  - **De Ethische Commissie**: stamps colleagues "approved" (Weekend), and fans envelopes.
+  - Each has 12 barks, two words and a bestiary entry in NL and EN (I wrote the NL, agy drafted
+    the EN, I proofread), its own sounds (`tools/sfx/render.py`), and one rival exchange (the
+    Commissie against the Onderzoeker).
+- **Hazards:**
+  - **The test rig** charges for 1 s and fires a ring every 4 s, then bursts and chains like any
+    computer.
+  - **Floor vents** rattle for 0.8 s and then gust for 2 s along their arrow.
+- **Rooms:**
+  - **The test lab**: B.U.D.D.Y. 2.0 in the normal room nearest the boss, every floor, with a
+    boss bar.
+  - **The lab journal**: a calm lore room with six pages.
+  - **Demo Day and Peer Review**: champion rooms.
+  - **The cold-brew corner**: the Head of R&D as host, with his own lines.
+- **B.U.D.D.Y. 2.0**: three phases. "Helpful Assistant" has the prompt fan and printing
+  prototypes. Below half it is "Confidence 99 %": the screen cracks (`anim.phase_sheet`) and it
+  adds the rush off three walls, the closing ring of spinners and the citations spiral. Below
+  22 % it adds a roar with a burst.
+- **Tests:** `tests/unit/test_rnd_floor.gd` covers the golden, the test lab, the mid-boss gates,
+  the rig's pulse, the vents and the tether. The band counts are updated in `test_levels` and
+  `test_music_floors`.
+
+Not in phase 2: the Prototype splitting into Hotfixes when freed (§4) is left out, because it
+needs a summon-on-freed in the Core. The rift frames stay cut (§9).
+
+**Review round (27 Dec 2026).** An independent Opus review (code 6, design 6.5, art 7.5, floor 7)
+and agy's (art 4.5-6.5, design 5.5, boss 6, floor 5) found:
+
+- **Fixed:**
+  - the rig's ring died on its own box (it now leaves from the box's edge, and a test checks that
+    the shots live);
+  - the first ring came with almost no tell;
+  - the tape could be drawn to the wrong colleague after a kill (it now keeps enemy ids);
+  - a gust could carry the player out of a cleared room;
+  - the test lab sat in the room farthest from the start (it is now the room nearest the boss,
+    with its computers taken out);
+  - a lone Synergy (they now come only as pairs);
+  - the tape was a 1 px line (it is now a ribbon as wide as it hurts, with a second's grace);
+  - vents could sit under furniture;
+  - the Ethics Board's buff covered the whole room (140 units, 3 s every 6.5 s);
+  - the Prototype's slam hit for a whole heart (it now does half);
+  - B.U.D.D.Y. had a thin phase 1 (citations added) and a phase 3 that came too late (now below
+    33 %, no feint), and is now 160 hit points at 1.4 in the lab (Opus round 2: at 0.9 it was worth about three colleagues);
+  - two text slips (the Dutch backronym, the doubled "Demo Day");
+  - the ∞ glyph (now 999+).
+- **Sent back to the art pass:** the stage-3 contrast on the violet floor, a cracked screen that
+  reads, more body in B.U.D.D.Y.'s poses, the Researcher's flask, and the Synergy's two tells.
+- **Open:**
+  - B.U.D.D.Y.'s three shot patterns still share row set A;
+  - the lab journal shows one page per visit;
+  - balance needs a bot measurement at floor 15.

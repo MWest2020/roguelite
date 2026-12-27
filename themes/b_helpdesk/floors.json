@@ -1810,6 +1810,142 @@
      "de_scrum_master"
     ]
    ]
+  },
+  {
+   "id": "rnd",
+   "name": "DEPT_RND",
+   "look": "lab",
+   "tint": "#C9B2FF",
+   "quarter": 3,
+   "corruption": 3,
+   "drift": 0.25,
+   "_doc": "Lore phase 2 (docs/plans/lore-q3.md §3-4; Mark, 26 Dec 2026: 'Een office wordt overgenomen omdat de R&D department een portal heeft opengezet. Die floor ook nog nodig.'): quarter 3, floor 15, R&D in basement -1 where Project Doorway stands open. Its own colleagues (De Onderzoeker, Het Prototype, De Synergie, De Ethische Commissie), the test lab with B.U.D.D.Y. 2.0 on the way to the boss (elite.fixed, group 0, never drawn by chance: fixed_only), the lab journal (a calm lore room), its own computer kinds with the test rig's pulse, floor vents, its own canteen host (`host`: NPC_HOOFD_RND_*, theme.json npcs.hoofd_rnd). The boss is the CTO, who asked for the plan, until Nyarlathotep arrives in phase 3. `speech` 0: down here they talk the way they always did (the jokes come through); the test lab's B.U.D.D.Y. 2.0 at 1.4 of its hit points (on the boss curve: about a room and a half of colleagues; estimated, a bot measurement is open), a mid-boss, not a second floor boss; the test lab holds no computers. De Synergie only in squads (always a pair).",
+   "hint": "BOSS_HINT_RND_",
+   "types": [
+    "de_onderzoeker",
+    "de_onderzoeker",
+    "de_onderzoeker",
+    "de_prototype",
+    "de_prototype",
+    "de_ethicus",
+    "de_developer",
+    "de_programmeur"
+   ],
+   "bosses": [
+    "boss_cto"
+   ],
+   "screens": [
+    1,
+    3
+   ],
+   "computers": [
+    {
+     "sprite": "screen",
+     "weight": 2,
+     "note": "monitor",
+     "prefix": "SCREEN_RND_",
+     "note_chance": 0.3
+    },
+    {
+     "sprite": "tower",
+     "weight": 1.5
+    },
+    {
+     "sprite": "testrig",
+     "weight": 2.5,
+     "pulse": {
+      "every": 4.0,
+      "charge": 1.0,
+      "count": 10,
+      "speed": 85,
+      "shape": "diamond"
+     }
+    }
+   ],
+   "vents": {
+    "chance": 0.5,
+    "count": [
+     1,
+     2
+    ],
+    "every": 5.0,
+    "rattle": 0.8,
+    "gust": 2.0,
+    "push": 150,
+    "reach": 210,
+    "width": 56
+   },
+   "elite": {
+    "chance": 0.3,
+    "fixed": {
+     "group": 0
+    },
+    "groups": [
+     {
+      "name": "ELITE_TESTLAB",
+      "types": [
+       "boss_buddy"
+      ],
+      "hp": 1.4,
+      "fixed_only": true
+     },
+     {
+      "name": "ELITE_LABJOURNAL",
+      "lore": "journal",
+      "types": []
+     },
+     {
+      "name": "ELITE_DEMODAY",
+      "types": [
+       "de_prototype",
+       "de_prototype",
+       "de_prototype",
+       "de_prototype"
+      ],
+      "hp": 1.3
+     },
+     {
+      "name": "ELITE_PEERREVIEW",
+      "types": [
+       "de_onderzoeker",
+       "de_onderzoeker",
+       "de_ethicus"
+      ],
+      "hp": 1.4
+     }
+    ]
+   },
+   "quirk": {
+    "screen_hp": 0.8
+   },
+   "speech": 0,
+   "events": {
+    "chance": 0.25,
+    "list": [
+     {
+      "id": "RND_DEMO",
+      "speed": 1.2,
+      "wave": 1.3
+     }
+    ]
+   },
+   "squads": [
+    [
+     "de_synergie",
+     "de_synergie"
+    ],
+    [
+     "de_ethicus",
+     "de_onderzoeker",
+     "de_onderzoeker"
+    ],
+    [
+     "de_prototype",
+     "de_prototype",
+     "de_onderzoeker"
+    ]
+   ],
+   "host": "hoofd_rnd"
   }
  ],
  "computers": [

@@ -723,3 +723,99 @@ contours; still no shear anywhere (no row or column is slid; cloth is added, not
 - **After the round-3 review** (Opus 8/8/6.5/8, overall 8): the licence page scrolls (up/down, Enter
   a screenful on, arrows mark more above or below), so the engine's third-party list is no longer
   cut off; the credits' keys line under the walkers. `--show-licences` for screenshots.
+
+## The R&D floor (floor 15, 27 Dec 2026): five new types, a room look, props, shots, an NPC
+
+- **Provenance.** Model: Claude (claude-opus-5-5, Claude Code session), 2026-12-27. No image model,
+  no prompt-to-image step, no reference images: everything is drawn by deterministic code (Pillow +
+  numpy; the only random draws use fixed seeds). The design is `docs/plans/lore-q3.md` sections 4
+  and 6.1. Repository art used as a base: the server look's room shell (`room/server/*.png`, as it
+  is after the style pass) for `room/lab/`, the hazard cart of `props/tower.png` (its rows 30-47)
+  under the test rig, and the drawing function of `art/projectiles-v13/build.py`.
+- **Run** (in this order; each from `/tmp`):
+  `uv run --quiet --with pillow --with numpy python <repo>/art/v017/build.py` (all sheets; or
+  `build.py --only de-onderzoeker,de-synergie,de-ethicus,de-prototype,boss-buddy,boss-buddy-cracked`),
+  then `uv run --quiet --with pillow --with numpy python <repo>/art/v017/rnd_extras.py [summary.json]`,
+  `uv run --quiet --with pillow --with numpy python <repo>/art/v017/rnd_check.py <out dir>` (check images),
+  `uv run --quiet --with pillow python <repo>/art/projectiles-rnd/build.py`,
+  `uv run --quiet --with pillow --with numpy python <repo>/art/rnd-room/build.py`,
+  `uv run --quiet --with pillow --with numpy python <repo>/art/rnd-props/build.py`.
+- **How it joins the rig.** `rnd.py` (the three humans, their held things and aimed objects) and
+  `rnd_machines.py` (the Prototype and B.U.D.D.Y.) import `build` and are imported at the end of
+  `build.py`, which adds their entries to `TYPES` after `CHECK_TYPES` (so `check.png` still shows
+  the first eight, byte for byte). `build.py` got four hooks that change nothing for the first
+  eight: `arm_hook` / `leg_hook` on a `Char` (the Synergy's two-coloured sleeves and legs, its two
+  shoes), a `frame` method on a machine type (drawn like the printer, with two `sag` poses for its
+  death), `AIM_EXTRA` for new aimed objects, and `--only`. A full run leaves every existing PNG
+  byte-identical (checked with `git status`).
+- **The types** (stages 0 and 3, like the bosses; every sheet 13 rows):
+  - `de-onderzoeker` (The Researcher, 44 x 64): slim, a knee-length lab coat over a violet shirt,
+    violet cuffs, safety goggles pushed up on the forehead, a violet lanyard and badge, a clipboard.
+    A = an underarm lob of a round-bottomed flask (aim cell `flask`), B = a fan of results pages
+    (`pages3`). Idle: pushes the goggles up, writes on the board.
+  - `de-synergie` (The Synergy, 44 x 64): one jacket of two departments, the near half sea-green,
+    the far half violet with a seam between; the hair dark behind and bleached in front; two
+    lanyards and badges; a green trouser leg with a white sneaker, a violet one with a loafer (the
+    soles one colour, so stride.py can measure); red tape trailing from the near wrist (snapped
+    short once freed). A = a fan of memos (`memos`), B = an aimed slide (`slide`). Idle: shakes
+    its own hand, points both ways at once.
+  - `de-ethicus` (The Ethics Board, 44 x 64): a bald older man with grey sides and round glasses,
+    a burgundy cardigan over a cream shirt and green tie, a rubber stamp the size of his head.
+    A = rally: breathes on the stamp, holds it high, stamps the air (a green tick, a pictogram);
+    B = a fan of envelopes (`envelopes3`).
+  - `de-prototype` (the Prototype, 44 x 64): an office-chair base on its casters, a gas-lift column
+    with duct tape, the seat as its body, a beige monitor head with a face of light, a yellow
+    sticker with a rocket pictogram, two clamp arms. A = dash (the wheels spin in place with dust
+    and squeal lines, it sits back, then leans hard forward), B = slam (it squats on its gas lift,
+    springs up with the casters dangling, lands with the monitor jolting down).
+  - `boss-buddy` (B.U.D.D.Y. 2.0, 56 x 80): a rolling kiosk with a blue header, a big screen with
+    a yellow clip-art smiley, a paper slot, a speaker grille, a blank yellow sticky note. A = the
+    prompt-card fan (the screen tips forward on its hinge; aim cell `prompts5` at the screen's front
+    edge), B = summon (the slot flashes, a receipt rolls out, two receipt bots hop off), C = the
+    rush (red lock tabs on the casters, it tips forward, then goes). On stage 3 the smiley stays
+    (the screen behind it a violet void, a third eye on its brow), so the boss reads as itself on
+    the floor that uses stage 3. `boss-buddy-cracked` (stages 0 and 3): the same animation with a
+    cracked screen, a lopsided smile, a loading ring for one eye and a thin smoke wisp.
+- **Extras** (`rnd_extras.py`): the 4-frame fallback walk strips `characters/<base>.png` and
+  `-c3.png` (walk frames 0, 2, 3, 5 of the sheet, the sheet's cell size), the NPC strip
+  `characters/npc-hoofd-rnd.png` (the Head of R&D: grey hair, a lab coat over a turtleneck, a
+  coffee mug, a guilty glance; 4 frames of 43 x 61 like `npc-kantine.png`, drawn by the same part
+  rig with a head a size up, never possessed), and the strides: Researcher [5, 14], Synergy
+  [5, 15], Ethics Board [4, 13], the two machines [3, 6] (they roll, as the printer).
+- **Other files**: `art/projectiles-rnd/build.py` (shots `e-flask` circle, `e-results`,
+  `e-envelope`, `e-prompt` card; the Synergy reuses `e-memo` and `e-results`), `art/rnd-room/build.py`
+  (`room/lab/`: the server shell in violet, cable trays, whiteboards of scribbles and a Gantt chart
+  bending into a circle, the containment stripe ring on base-2, violet glow under the doors),
+  `art/rnd-props/build.py` (`testrig*`, `vent*`, `journal*`). Each script's docstring repeats its
+  provenance.
+- **Known limits.** B.U.D.D.Y.'s phase-2 shots (`buddy_spinner`, `buddy_citations`) are tell kind
+  `shot` and play row set A; the lean of a rigid box is drawn as the printer's is (the floor line
+  climbs, casters lift), never by rotating it. The NPC is in the rig's style (the other canteen
+  hosts are older strips), a little shorter than `npc-kantine.png`'s figure.
+
+### R&D fix round (27 Dec 2026, after agy's review of the in-game screenshots)
+
+Same provenance (claude-opus-5-5, no image model, no reference images); same run commands.
+- **Stage 3 on the violet lab floor**: every new type's c3 sheet gets a finishing pass (`rnd.finish`,
+  called through a `post` hook in `build.main()` that no older type has): dark midtones lifted a step
+  and a 1 px light rim on the top-left edges, ink, tell contours and possessed teal left alone, no
+  pixel crossing the glow rule. The c3 heads of the three humans keep their identity: three short
+  tentacles instead of six long ones (`tent_n`, `tent_len` in heads.py), the Researcher's goggles
+  and the Ethics Board's glasses (now gold wire) kept out of the void (`face_letters`). The
+  Prototype keeps its own expressive screen face on c3 (a violet void behind it, a third eye).
+- **B.U.D.D.Y. phase 2** (`boss-buddy-cracked`): a red warning screen, a burst of double-line cracks
+  from an impact with a ring and a shard knocked darker, the clip-art face amber with a scowl, a
+  frown and a big loading ring for one eye, the side panel hanging open on coloured wires with
+  sparks, a thick smoke wisp, the sticky note half off.
+- **B.U.D.D.Y. poses**: the kiosk stays upright and level, as the printer does (Mark's round-8 call:
+  nothing leans or slants; a whole-box rotation was tried and taken out). The prompt fan squats it onto
+  its casters and pushes the screen forward out of its housing (the cards come out of the screen); the
+  print swells it a pixel or two and pours the receipt down the front and out along the floor; the
+  rush locks the wheels with sparks, drops the box two pixels into a squat, then shoves it forward
+  with speed lines and dust.
+- **Strips' rim rule** (tests/unit/test_v14_art.gd): no frame of a new characters/ strip touches its
+  side edges; the Synergy's tape is 7 px and never comes closer than 2 px to a cell side, and
+  `rnd_extras.py` refuses to write a strip that breaks the rule.
+- **Researcher**: a glowing flask (violet specks round it) in her near hand in idle, walk and run.
+- **Synergy**: A (`syn_memo`) spreads both arms wide with two memos in each hand (aim cell `memos4`,
+  four memos); B (`syn_aimed`) is a tight one-handed point and a flick off a straight arm.

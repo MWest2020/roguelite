@@ -1592,6 +1592,184 @@
    "max": 3,
    "pose": "beckon",
    "windup": 0.8
+  },
+  "rnd_flask": {
+   "_doc": "Lore phase 2, De Onderzoeker: a round-bottomed flask lobbed at you, slow and aimed; it leaves you in a Toxic Environment for a moment (docs/plans/lore-q3.md §4)",
+   "kind": "shot",
+   "windup": 0.6,
+   "shape": "circle",
+   "interval": 2.9,
+   "delay": 0.6,
+   "speed": 92,
+   "count": 1,
+   "status": "toxic",
+   "status_time": 1.5,
+   "pose": "draw"
+  },
+  "rnd_results": {
+   "_doc": "Lore phase 2, De Onderzoeker: three pages of results in a fan",
+   "kind": "shot",
+   "windup": 0.55,
+   "shape": "card",
+   "interval": 3.4,
+   "delay": 1.4,
+   "speed": 112,
+   "count": 3,
+   "spread": 32,
+   "pose": "wind"
+  },
+  "mvp_dash": {
+   "_doc": "Lore phase 2, Het Prototype: the wheels spin in place, then it rolls straight at you (a wall dazes it)",
+   "kind": "dash",
+   "windup": 0.7,
+   "interval": 3.2,
+   "delay": 0.8,
+   "speed": 380,
+   "time": 0.42,
+   "recover": 0.5,
+   "dazed": 1.0,
+   "min_reach": 80,
+   "reach": 320,
+   "damage": 2,
+   "pose": "crouch"
+  },
+  "mvp_patch": {
+   "_doc": "Lore phase 2, Het Prototype: hops and lands, a ring of shards; the update installs where it landed (Monday Morning, 3 s)",
+   "kind": "slam",
+   "windup": 0.8,
+   "interval": 5.5,
+   "delay": 2.5,
+   "radius": 56,
+   "reach": 140,
+   "shots": 6,
+   "shot_speed": 80,
+   "shape": "diamond",
+   "recover": 0.5,
+   "pose": "stomp",
+   "damage": 1,
+   "zone": {
+    "status": "monday",
+    "radius": 48,
+    "seconds": 3.0,
+    "every": 0.5
+   }
+  },
+  "syn_memo": {
+   "_doc": "Lore phase 2, De Synergie: a fan of memos from both departments",
+   "kind": "shot",
+   "windup": 0.55,
+   "shape": "diamond",
+   "interval": 3.0,
+   "delay": 1.0,
+   "speed": 108,
+   "count": 4,
+   "spread": 44,
+   "pose": "wind"
+  },
+  "syn_aimed": {
+   "_doc": "Lore phase 2, De Synergie: one aligned memo, aimed",
+   "kind": "shot",
+   "windup": 0.5,
+   "shape": "card",
+   "interval": 2.6,
+   "delay": 0.5,
+   "speed": 125,
+   "count": 1,
+   "pose": "draw"
+  },
+  "eth_approve": {
+   "_doc": "Lore phase 2, De Ethische Commissie: stamps the air: every colleague near him is approved (Weekend)",
+   "kind": "rally",
+   "windup": 0.85,
+   "interval": 6.5,
+   "delay": 1.2,
+   "radius": 140,
+   "time": 3.0,
+   "recover": 0.4,
+   "pose": "cheer",
+   "allyStatus": {
+    "status": "weekend",
+    "radius": 140,
+    "seconds": 3.0
+   }
+  },
+  "eth_envelopes": {
+   "_doc": "Lore phase 2, De Ethische Commissie: a spread of approval envelopes",
+   "kind": "shot",
+   "windup": 0.6,
+   "shape": "card",
+   "interval": 3.3,
+   "delay": 1.6,
+   "speed": 100,
+   "count": 5,
+   "spread": 70,
+   "pose": "wind"
+  },
+  "buddy_prompts": {
+   "_doc": "Lore phase 2, B.U.D.D.Y. 2.0: a tidy fan of five prompt cards; it tilts its screen forward",
+   "kind": "shot",
+   "windup": 0.6,
+   "shape": "card",
+   "interval": 2.6,
+   "delay": 0.8,
+   "speed": 118,
+   "count": 5,
+   "spread": 50,
+   "pose": "wind"
+  },
+  "buddy_print": {
+   "_doc": "Lore phase 2, B.U.D.D.Y. 2.0: prints a prototype from its paper slot",
+   "kind": "summon",
+   "enemy": "de_prototype",
+   "windup": 0.8,
+   "interval": 7.0,
+   "delay": 3.0,
+   "count": 1,
+   "max": 2,
+   "hp": 0.6,
+   "recover": 0.3,
+   "pose": "beckon"
+  },
+  "buddy_rush": {
+   "_doc": "Lore phase 2, B.U.D.D.Y. 2.0 (Confidence 99 %): the casters lock, it leans, then rushes round the lab off three walls",
+   "kind": "bounce",
+   "interval": 7.5,
+   "delay": 4.0,
+   "windup": 0.85,
+   "speed": 290,
+   "time": 2.2,
+   "recover": 0.5,
+   "pose": "coil",
+   "damage": 2
+  },
+  "buddy_spinner": {
+   "_doc": "Lore phase 2, B.U.D.D.Y. 2.0 (Confidence 99 %): a ring of loading spinners closes round you, one way out",
+   "kind": "shot",
+   "form": "close",
+   "windup": 0.8,
+   "shape": "circle",
+   "interval": 6.0,
+   "delay": 3.0,
+   "speed": 70,
+   "count": 12,
+   "ring": 170,
+   "gap": 3,
+   "pose": "spin"
+  },
+  "buddy_citations": {
+   "_doc": "Lore phase 2, B.U.D.D.Y. 2.0 (Confidence 99 %): its sources, in a slow spiral",
+   "kind": "shot",
+   "windup": 0.7,
+   "shape": "card",
+   "interval": 5.5,
+   "delay": 2.5,
+   "speed": 90,
+   "count": 3,
+   "spread": 240,
+   "volleys": 4,
+   "volley_gap": 0.3,
+   "turn": 25,
+   "pose": "spin"
   }
  },
  "enemies": [
@@ -3546,6 +3724,412 @@
        "picket_march": "picket_chant"
       },
       "feint": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "id": "de_onderzoeker",
+   "name": "ENEMY_DE_ONDERZOEKER",
+   "sprite": "characters/de-onderzoeker.png",
+   "anim": {
+    "sheet": "anim/de-onderzoeker.png",
+    "cell": [
+     44,
+     64
+    ],
+    "variants": {
+     "3": "anim/de-onderzoeker-c3.png"
+    },
+    "moves": {
+     "rnd_flask": "",
+     "rnd_results": "_b"
+    },
+    "aim_sheet": "anim/de-onderzoeker-aim.png",
+    "aim": {
+     "A": {
+      "strike": [
+       16,
+       -36
+      ],
+      "tell": [
+       -16,
+       -17
+      ]
+     },
+     "B": {
+      "strike": [
+       17,
+       -28
+      ],
+      "tell": [
+       -17,
+       -35
+      ]
+     }
+    },
+    "stride": [
+     5,
+     14
+    ]
+   },
+   "behaviour": "ranged",
+   "move": {
+    "pattern": "keep_distance",
+    "min": 160,
+    "max": 230,
+    "flip": 4.0
+   },
+   "ai": {
+    "lead": 0.7,
+    "cover": true,
+    "dodge": 0.25,
+    "weave": true
+   },
+   "hp": 24,
+   "speed": 54,
+   "radius": 14,
+   "contactDamage": 1,
+   "attacks": [
+    "rnd_flask",
+    "rnd_results"
+   ],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 21,
+    "up": 52,
+    "down": 16
+   },
+   "xp": 2,
+   "keepDistance": 150,
+   "rivals": [
+    "de_ethicus"
+   ],
+   "variants": {
+    "3": "characters/de-onderzoeker-c3.png"
+   }
+  },
+  {
+   "id": "de_prototype",
+   "name": "ENEMY_DE_PROTOTYPE",
+   "sprite": "characters/de-prototype.png",
+   "anim": {
+    "sheet": "anim/de-prototype.png",
+    "cell": [
+     44,
+     64
+    ],
+    "variants": {
+     "3": "anim/de-prototype-c3.png"
+    },
+    "moves": {
+     "dash": "",
+     "slam": "_b"
+    },
+    "stride": [
+     3,
+     6
+    ]
+   },
+   "behaviour": "chase",
+   "move": {
+    "pattern": "patrol_charge"
+   },
+   "ai": {
+    "surround": true
+   },
+   "hp": 30,
+   "speed": 62,
+   "radius": 15,
+   "contactDamage": 1,
+   "attacks": [
+    "mvp_dash",
+    "mvp_patch"
+   ],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 21,
+    "up": 44,
+    "down": 16
+   },
+   "xp": 2,
+   "variants": {
+    "3": "characters/de-prototype-c3.png"
+   }
+  },
+  {
+   "id": "de_synergie",
+   "name": "ENEMY_DE_SYNERGIE",
+   "sprite": "characters/de-synergie.png",
+   "anim": {
+    "sheet": "anim/de-synergie.png",
+    "cell": [
+     44,
+     64
+    ],
+    "variants": {
+     "3": "anim/de-synergie-c3.png"
+    },
+    "moves": {
+     "syn_memo": "",
+     "syn_aimed": "_b"
+    },
+    "aim_sheet": "anim/de-synergie-aim.png",
+    "aim": {
+     "A": {
+      "strike": [
+       14,
+       -24
+      ],
+      "tell": [
+       -15,
+       -35
+      ]
+     },
+     "B": {
+      "strike": [
+       17,
+       -28
+      ],
+      "tell": [
+       3,
+       -24
+      ]
+     }
+    },
+    "stride": [
+     5,
+     15
+    ]
+   },
+   "behaviour": "flank",
+   "move": {
+    "pattern": "flank"
+   },
+   "ai": {
+    "lead": 0.5,
+    "squad": true,
+    "surround": true
+   },
+   "hp": 28,
+   "speed": 56,
+   "radius": 14,
+   "contactDamage": 1,
+   "attacks": [
+    "syn_memo",
+    "syn_aimed"
+   ],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 21,
+    "up": 52,
+    "down": 16
+   },
+   "xp": 2,
+   "tether": {
+    "_doc": "Lore phase 2: two of them are tied together by red tape (CoreSim tethers): crossing the line between them hurts; pushed further apart than `snap` it tears for good",
+    "snap": 230,
+    "damage": 1,
+    "width": 7
+   },
+   "variants": {
+    "3": "characters/de-synergie-c3.png"
+   }
+  },
+  {
+   "id": "de_ethicus",
+   "name": "ENEMY_DE_ETHICUS",
+   "sprite": "characters/de-ethicus.png",
+   "anim": {
+    "sheet": "anim/de-ethicus.png",
+    "cell": [
+     44,
+     64
+    ],
+    "variants": {
+     "3": "anim/de-ethicus-c3.png"
+    },
+    "moves": {
+     "rally": "",
+     "shot": "_b"
+    },
+    "aim_sheet": "anim/de-ethicus-aim.png",
+    "aim": {
+     "B": {
+      "strike": [
+       17,
+       -25
+      ],
+      "tell": [
+       -17,
+       -32
+      ]
+     }
+    },
+    "stride": [
+     4,
+     13
+    ]
+   },
+   "behaviour": "ranged",
+   "move": {
+    "pattern": "anchor",
+    "every": 2.8,
+    "hop": 0.4,
+    "hop_mult": 1.6
+   },
+   "ai": {
+    "lead": 0.4
+   },
+   "hp": 30,
+   "speed": 46,
+   "radius": 14,
+   "contactDamage": 1,
+   "attacks": [
+    "eth_approve",
+    "eth_envelopes"
+   ],
+   "frames": 4,
+   "hurtbox": {
+    "radius": 21,
+    "up": 52,
+    "down": 16
+   },
+   "xp": 2,
+   "keepDistance": 170,
+   "tokens": 2,
+   "rivals": [
+    "de_onderzoeker"
+   ],
+   "variants": {
+    "3": "characters/de-ethicus-c3.png"
+   }
+  },
+  {
+   "id": "boss_buddy",
+   "name": "ENEMY_BOSS_BUDDY",
+   "sprite": "characters/boss-buddy.png",
+   "anim": {
+    "sheet": "anim/boss-buddy.png",
+    "cell": [
+     56,
+     80
+    ],
+    "variants": {
+     "3": "anim/boss-buddy-c3.png"
+    },
+    "moves": {
+     "shot": "",
+     "summon": "_b",
+     "bounce": "_c"
+    },
+    "aim_sheet": "anim/boss-buddy-aim.png",
+    "aim": {
+     "A": {
+      "strike": [
+       17,
+       -41
+      ],
+      "tell": [
+       17,
+       -35
+      ]
+     }
+    },
+    "stride": [
+     3,
+     6
+    ],
+    "phase_sheet": {
+     "below": 0.5,
+     "sheet": "anim/boss-buddy-cracked.png",
+     "variants": {
+      "3": "anim/boss-buddy-cracked-c3.png"
+     }
+    }
+   },
+   "boss": true,
+   "midboss": true,
+   "behaviour": "chase",
+   "move": {
+    "pattern": "keep_distance",
+    "min": 120,
+    "max": 190,
+    "flip": 4.5
+   },
+   "ai": {
+    "lead": 0.5
+   },
+   "hp": 160,
+   "speed": 40,
+   "radius": 18,
+   "hurtbox": {
+    "radius": 28,
+    "up": 70,
+    "down": 18
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "buddy_prompts",
+    "buddy_print",
+    "buddy_rush",
+    "buddy_spinner",
+    "buddy_citations"
+   ],
+   "frames": 4,
+   "xp": 12,
+   "tokens": 5,
+   "variants": {
+    "3": "characters/boss-buddy-c3.png"
+   },
+   "pattern": {
+    "_doc": "Lore phase 2 (docs/plans/lore-q3.md §6.1): Helpful Assistant above half (prompts, printing), Confidence 99 % below (the rush, the closing spinners, the citations spiral); three phases. `midboss`: a boss type that plays its pattern, moves and boss bar as a champion (rank 1)",
+    "delay": 1.0,
+    "windup": 0.55,
+    "phases": [
+     {
+      "moves": [
+       "buddy_prompts",
+       "buddy_print",
+       "buddy_citations"
+      ],
+      "gap": [
+       0.4,
+       0.9
+      ]
+     },
+     {
+      "below": 0.5,
+      "roar": 0.9,
+      "moves": [
+       "buddy_prompts",
+       "buddy_rush",
+       "buddy_spinner",
+       "buddy_citations"
+      ],
+      "gap": [
+       0.3,
+       0.7
+      ],
+      "combo": {
+       "buddy_rush": "buddy_prompts"
+      }
+     },
+     {
+      "below": 0.33,
+      "roar": 0.8,
+      "burst": 10,
+      "moves": [
+       "buddy_prompts",
+       "buddy_rush",
+       "buddy_spinner",
+       "buddy_citations",
+       "buddy_print"
+      ],
+      "gap": [
+       0.2,
+       0.5
+      ]
      }
     ]
    }
