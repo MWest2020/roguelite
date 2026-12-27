@@ -514,7 +514,7 @@ func _draw() -> void:
 			if is_instance_valid(sp) and sp.visible:
 				sp.set_meta("cin_vis", true)
 				sp.visible = false
-		if drain_t >= 0.0:
+		if drain_t >= 0.0 and not _god_sized():
 			_azathoth_mass()
 		_husk()
 		return
@@ -556,7 +556,7 @@ func _draw() -> void:
 		var scr := _t("projector")
 		if scr != null:
 			# On the back wall at the left (the boss bar covers the middle, the petty-cash slip the right).
-			var top := GameView.to_screen(Vector2(RoomLayout.SCREEN.size.x * 0.14, RoomLayout.INNER.position.y))
+			var top := GameView.to_screen(Vector2(sim.room.screen.size.x * 0.14, sim.room.inner.position.y))
 			# Hung on the back wall, under the HUD band (its foot a little onto the wall's foot).
 			var at := Vector2(top.x - scr.get_width() / 2.0, maxf(top.y - scr.get_height() + 14.0, 19.0)).floor()
 			draw_texture(scr, at)
@@ -568,13 +568,13 @@ func _draw() -> void:
 		var lip := _t("stage_lip")
 		var lh := int(arena_d.get("lip", 0))
 		if lip != null and lh > 0:
-			var y := GameView.to_screen(Vector2(0, RoomLayout.INNER.end.y - lh)).y - lip.get_height() / 2.0
-			var x := GameView.to_screen(Vector2(RoomLayout.INNER.position.x, 0)).x
-			var x_end := GameView.to_screen(Vector2(RoomLayout.INNER.end.x, 0)).x
+			var y := GameView.to_screen(Vector2(0, sim.room.inner.end.y - lh)).y - lip.get_height() / 2.0
+			var x := GameView.to_screen(Vector2(sim.room.inner.position.x, 0)).x
+			var x_end := GameView.to_screen(Vector2(sim.room.inner.end.x, 0)).x
 			var gap0 := -1.0
 			var gap1 := -1.0
 			if sim.room.door_mask & 4:
-				var cx := GameView.to_screen(Vector2(RoomLayout.SCREEN.size.x / 2.0, 0)).x
+				var cx := GameView.to_screen(Vector2(sim.room.screen.size.x / 2.0, 0)).x
 				gap0 = cx - (RoomLayout.DOOR_WIDTH / 2.0 + 40.0) * GameView.SCALE
 				gap1 = cx + (RoomLayout.DOOR_WIDTH / 2.0 + 40.0) * GameView.SCALE
 			# Exact tiles: clipped at the right wall and at the gap's edges.
@@ -609,12 +609,12 @@ func _draw() -> void:
 			var ch := aud.get_height() / 3
 			var seats := 13
 			var x0 := (GameView.SIZE.x - seats * cw) / 2.0
-			var foot := GameView.to_screen(Vector2(0, RoomLayout.INNER.end.y)).y + 16.0
+			var foot := GameView.to_screen(Vector2(0, sim.room.inner.end.y)).y + 16.0
 			for k in seats:
 				var cx := x0 + k * cw + cw / 2.0
 				# No seat inside the furniture along the bottom wall.
 				var blocked := false
-				var lip_y := RoomLayout.INNER.end.y - int(_arena().get("lip", -1000))
+				var lip_y := sim.room.inner.end.y - int(_arena().get("lip", -1000))
 				for o in sim.room.obstacles:
 					# (the stage lip itself is in front of the seats, not under them)
 					if o.position.y == lip_y:
@@ -774,7 +774,7 @@ func _hall_light() -> void:
 	if not _arena().get("stage", false):
 		return
 	var pool := _t("stage_light")
-	var inner := Rect2(RoomLayout.INNER)
+	var inner := Rect2(sim.room.inner)
 	var col := Color(PHASE_LIGHT[clampi(_slide, 0, PHASE_LIGHT.size() - 1)])
 	if _hall_boss < 0:
 		col = Color("#F4ECFF")
@@ -845,8 +845,10 @@ var _heard_flash := 0
 ## main.gd PLAYER_FEET: the player's feet, screen pixels below its position.
 const RETICLE_FEET := 21.0
 func _court() -> void:
-	# Lore redesign (§22): the god himself behind his burst vessel, under everything else.
-	_azathoth_mass()
+	# Lore redesign (§22): the god himself behind his burst vessel, under everything else (lore
+	# round 3: a boss with `god` data is drawn at his own size by game/god_view.gd).
+	if not _god_sized():
+		_azathoth_mass()
 	for o in sim.enemies.count:
 		if sim.enemies.alive[o] == 0:
 			continue
@@ -858,6 +860,9 @@ func _court() -> void:
 	# Lore redesign (§22): once the rack has burst the tiles are his mindless amorphous dancers.
 	var tiles := sim.tile_rects()
 	var tt := _t("azathoth_dancers") if _god_phase() >= 1 and _t("azathoth_dancers") != null else _t("kpi_tile")
+	# (lore round 3: his dancers are drawn with him by game/god_view.gd)
+	if _god_phase() >= 1 and _god_sized():
+		tiles = []
 	for r in tiles:
 		var sr := Rect2(GameView.to_screen(r.position), r.size * GameView.SCALE)
 		if tt != null:
@@ -965,6 +970,19 @@ func _husk() -> void:
 			_husk_t = sim.tick
 		if sim.tick - _husk_t < HUSK_WAIT:
 			return
+	# Lore round 3 (agy's review: "the shattered rack magically reassembles"): while a god-sized boss
+	# lingers, freed, only the rack's shards stand (its last phase sheet's first cell); it is whole
+	# again only once he has drained back into it at the power-off.
+	if _god_sized() and sim.finale_on and drain_t < 0.0 and not cinematic:
+		var ps: Array = def.get("anim", {}).get("phase_sheets", [])
+		var cell: Array = def.get("anim", {}).get("cell", [96, 112])
+		if not ps.is_empty() and ResourceLoader.exists(pack.dir + str(ps[ps.size() - 1].get("sheet", ""))):
+			var sh := pack.texture(str(ps[ps.size() - 1]["sheet"]))
+			var cw := float(cell[0])
+			var chh := float(cell[1])
+			var ft := GameView.to_screen(Vector2(def["spawn"][0], def["spawn"][1])) + Vector2(0, HUSK_FEET)
+			draw_texture_rect_region(sh, Rect2(Vector2(ft.x - cw / 2.0, ft.y - chh).floor(), Vector2(cw, chh)), Rect2(0, 0, cw, chh), Color(0.8, 0.78, 0.86, 1.0))
+			return
 	# (round 3: the scarred husk when the theme has it, else the walk strip's first frame)
 	var husk := _t("azathoth_husk")
 	var rel := str(def.get("sprite", ""))
@@ -1056,6 +1074,11 @@ func _azathoth_mass() -> void:
 ## Round 3: the drain's clock (-1: none), advanced by main.gd from the power-off.
 var drain_t := -1.0
 const DRAIN_TIME := 1.2
+
+
+## Lore round 3: the floor's boss is drawn at his own size by game/god_view.gd (data `god`).
+func _god_sized() -> bool:
+	return sim.floor != null and sim.floor_mode and sim.floor.boss_type >= 0 and pack.enemy_defs()[sim.floor.boss_type].get("god", null) is Dictionary
 
 
 func _blind_boss_def() -> Dictionary:

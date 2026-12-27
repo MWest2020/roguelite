@@ -4690,9 +4690,15 @@
    "untinted": true,
    "anchored": true,
    "spawn": [
-    480,
-    270
+    720,
+    450
    ],
+   "god": {
+    "_doc": "Lore round 3 (Mark, 27 Dec 2026: 'half scherm grootte'): drawn at his own size by game/god_view.gd: his centre dy world units above his feet (Rack 0's), rx, ry his half size in game pixels.",
+    "dy": -170,
+    "rx": 150,
+    "ry": 88
+   },
    "_doc": "Lore phase 4 (docs/plans/lore-q3.md §6.3, redesigned in §22 on Mark's word: Azathoth is the blind idiot god, not a machine): asleep, the god has seeped into Rack 0, which is only his vessel; at 70 % the rack bursts and the formless, bubbling mass shows behind it (the awake sheet, props azathoth_mass; the tiles become his amorphous dancers), at 40 % B.U.D.D.Y. 2.0 tries to migrate him (the clamped sheet). `blind`: it aims only at the last spot it heard the player fire (CoreSim.heard_pos; a shot inside a piper's pool is drowned; 6 s of quiet and it finds you). `pattern.guard_by` de_piper: half damage while any piper plays. arena: the pipers in the corners (`guards`), the dashboard tiles orbiting it (`tiles`, they stop shots both ways). `finale`: freed, it leaves the power switch (hold use 3 s; two drones push), then the off-and-on-again ending.",
    "behaviour": "ranged",
    "move": {
@@ -4701,7 +4707,7 @@
     "hop": 0.0,
     "hop_mult": 0.0
    },
-   "hp": 85,
+   "hp": 160,
    "speed": 0,
    "radius": 30,
    "hurtbox": {
@@ -4748,6 +4754,11 @@
      {
       "below": 0.7,
       "roar": 0.8,
+      "hurtbox": {
+       "radius": 60,
+       "wide": 240,
+       "up": 300
+      },
       "guard": 0.6,
       "guard_each": 0.1,
       "tiles_speed": 1.8,
@@ -4765,6 +4776,11 @@
      {
       "below": 0.4,
       "roar": 0.9,
+      "hurtbox": {
+       "radius": 60,
+       "wide": 240,
+       "up": 300
+      },
       "guard": 0.6,
       "guard_each": 0.1,
       "tiles_speed": 2.4,
@@ -4782,9 +4798,37 @@
     ]
    },
    "arena": {
-    "_doc": "Lore phase 4: the Centre: furniture out, the four pipers in the corners (guards), five dashboard tiles orbiting Rack 0 (tiles: world units; they stop shots both ways)",
+    "_doc": "Lore phase 4: the Centre: furniture out, the four pipers in the corners (guards), five dashboard tiles orbiting Rack 0 (tiles: world units; they stop shots both ways). Lore round 3 (Mark, 27 Dec 2026: 'half scherm grootte ... misschien de kamer groter'): the hall is 1440x668 (size; the game's camera follows the player), his bulk blocks walking but never shots (body), awake he can be hit all over (the phases' hurtbox), and his dancers circle his whole body (dancer_radius, dancer_squash, dancer_dy).",
     "clear": true,
-    "base": "room/queue/hall.png",
+    "size": [
+     1440,
+     668
+    ],
+    "body": [
+     [
+      440,
+      68,
+      560,
+      300
+     ],
+     [
+      500,
+      368,
+      440,
+      44
+     ]
+    ],
+    "base": "room/queue/hall-big.png",
+    "start": [
+     720,
+     560
+    ],
+    "drops_dy": 300,
+    "camera": {
+     "focus_dy": -150,
+     "pull": 0.5,
+     "pull_y": 0.75
+    },
     "still": true,
     "guards": {
      "type": "de_piper",
@@ -4794,16 +4838,16 @@
        150
       ],
       [
-       840,
+       1320,
        150
       ],
       [
        120,
-       440
+       568
       ],
       [
-       840,
-       440
+       1320,
+       568
       ]
      ]
     },
@@ -4812,8 +4856,11 @@
      "radius": 150,
      "speed": 0.35,
      "w": 24,
-     "dancer_w": 20,
-     "dancer_h": 18,
+     "dancer_w": 30,
+     "dancer_h": 26,
+     "dancer_radius": 390,
+     "dancer_squash": 0.56,
+     "dancer_dy": -170,
      "h": 18
     }
    },
@@ -4846,16 +4893,16 @@
     "phase_sheets": [
      {
       "below": 0.7,
-      "sheet": "anim/boss-azathoth-awake.png",
+      "sheet": "anim/boss-azathoth-shards.png",
       "variants": {
-       "3": "anim/boss-azathoth-awake-c3.png"
+       "3": "anim/boss-azathoth-shards-c3.png"
       }
      },
      {
       "below": 0.4,
-      "sheet": "anim/boss-azathoth-clamped.png",
+      "sheet": "anim/boss-azathoth-shards.png",
       "variants": {
-       "3": "anim/boss-azathoth-clamped-c3.png"
+       "3": "anim/boss-azathoth-shards-c3.png"
       }
      }
     ]

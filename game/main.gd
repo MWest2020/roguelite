@@ -231,6 +231,8 @@ var _eshot_look: Array[PackedInt32Array] = []
 var _player: Sprite2D
 ## v0.15i the worn tentacle that moves (game/tentacle_view.gd): rises at a colleague, whips out.
 var _tentacle: TentacleView = null
+## Lore round 3: Azathoth at his own size (game/god_view.gd).
+var _god: GodView
 ## Familiars (v0.3 start), drawn y-sorted with the characters; frames bob on the tick.
 var _familiar_sprites: Array[Sprite2D] = []
 ## v0.14 readable silhouettes: one rim-light material for every character sprite (game/silhouette.gdshader,
@@ -557,8 +559,9 @@ func _new_run(seed_code: String) -> void:
 			sim.player_iframes = 0.0
 	_loot_given = false
 	_dead_time = 0.0
-	for n in [_room_view, _room_front, _props, _fx, _hitbox, _hud, _objects, _drift]:
+	for n in [_room_view, _room_front, _props, _fx, _hitbox, _hud, _objects, _drift, _god]:
 		n.sim = sim
+	_god.reset()
 	_hitbox.show_enemies = pack.balance.debug("show_hitboxes")
 	_wear_key = ""
 	_objects.computer_sprites = sim.floor_cfg.get("computer_sprites", [])
@@ -1326,6 +1329,12 @@ func _build_nodes() -> void:
 	add_child(_objects)
 	# Floor-level objects (screen debris) draw over the room and under shots and characters.
 	move_child(_objects, _trails.get_index())
+	# Lore round 3: Azathoth himself (game/god_view.gd), over the floor, under the object layer.
+	_god = GodView.new()
+	_god.pack = pack
+	_god.floor_node = _room_view
+	add_child(_god)
+	move_child(_god, _objects.get_index())
 	# Anim pass round 5: the things freed colleagues dropped, on the floor over the debris.
 	_drops = Node2D.new()
 	add_child(_drops)
@@ -1642,6 +1651,7 @@ func _physics_process(_delta: float) -> void:
 	var cine := _q3_ending or _power_state == 1
 	_hud.cinematic = cine
 	_objects.set_cinematic(cine)
+	_god.cinematic = _q3_ending or (_power_state > 0 and _objects.drain_t < 0.0)
 	_drops.visible = not cine
 	# Round 3: in the dark and in the ending, nothing of the fight shows: no touch controls, no
 	# drifting junk, no familiars.
@@ -1696,7 +1706,7 @@ func _physics_process(_delta: float) -> void:
 			# A touch also arrives as an emulated left click: with the touch controls on, the
 			# mouse never aims (it would shoot at the thumb on the move stick).
 			Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not touch_on,
-			GameView.to_world(get_global_mouse_position()) - sim.player_pos)
+			GameView.to_world(get_local_mouse_position()) - sim.player_pos)
 		move = r[0]
 		aim = r[1]
 	var use := false
@@ -1797,6 +1807,42 @@ func _pose_texture(t: int, pose: String) -> Texture2D:
 	return _pose_textures[key]
 
 
+## Lore round 3 (Mark, 27 Dec 2026: "Misschien de kamer groter"): the camera of a room larger than
+## the screen. It follows the player, pulled a little towards the boss (arena `camera` {focus_dy:
+## world units above the boss's feet, pull: 0-1}) so the god stays in view, eased, on whole pixels,
+## and stops at the room's edges. An ordinary room: no camera (0, 0).
+var _cam_f := Vector2.ZERO
+var _cam_room: Object = null
+func _update_cam() -> void:
+	var room := sim.room
+	var span := GameView.room_px(room) - Vector2(GameView.SIZE)
+	if room == null or (span.x <= 0.0 and span.y <= 0.0) or _front_on:
+		_cam_f = Vector2.ZERO
+		GameView.cam = Vector2.ZERO
+		_cam_room = room
+		return
+	span = span.max(Vector2.ZERO)
+	var focus := GameView.to_screen_f(sim.player_pos)
+	if sim.floor_mode and sim.floor != null and sim.floor.boss_type >= 0 and sim.floor.room(sim.room_id).kind == "boss":
+		var cam_cfg = sim.enemy_defs[sim.floor.boss_type].get("arena", {}).get("camera", null)
+		if cam_cfg is Dictionary:
+			for e in sim.enemies.count:
+				if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
+					var god: Vector2 = GameView.to_screen_f(sim.enemies.pos[e] + Vector2(0.0, float(cam_cfg.get("focus_dy", 0.0))))
+					# (up and down it leans harder on him, `pull_y`, so his top stays clear of the HUD
+					# as long as the player is not at the very front)
+					var pull := float(cam_cfg.get("pull", 0.3))
+					focus = Vector2(lerpf(focus.x, god.x, pull), lerpf(focus.y, god.y, float(cam_cfg.get("pull_y", pull))))
+					break
+	var want := (focus - Vector2(GameView.SIZE) / 2.0).clamp(Vector2.ZERO, span)
+	if _cam_room != room:
+		_cam_f = want
+		_cam_room = room
+	else:
+		_cam_f = _cam_f.lerp(want, 0.12)
+	GameView.cam = _cam_f.round()
+
+
 ## One drawing layer of enemy shots (a sprite and how it turns: fixed, velocity, velocity4).
 func _add_eshot_layer(spec: Dictionary) -> void:
 	var layer := ProjectileLayer.new()
@@ -1835,7 +1881,7 @@ func _after_step() -> void:
 		if shout.is_empty():
 			shout = _line("SENIOR_SHOUT_")
 		if not shout.is_empty():
-			_hud.free_bubble(GameView.to_screen(sim.player_pos) + Vector2(0, -40), shout)
+			_hud.free_bubble(GameView.to_view(sim.player_pos) + Vector2(0, -40), shout)
 	_char_barks()
 	_intercom()
 	_check_challenge()
@@ -2145,6 +2191,15 @@ func _free_anim(at: Vector2, t: int, rank: int) -> void:
 	# v0.17 a type with a sheet plays its death row: the jolt, the AI glitching out, the plain
 	# colleague, who then walks off away from the player (EnemyAnim.death_frame).
 	var sheet: Texture2D = _anim_textures[t] if t < _anim_textures.size() else null
+	# Lore round 3 (agy's review: "the shattered rack reassembles"): a god-sized boss is freed in
+	# its last phase, so its death row comes from that phase's sheet (Rack 0's shards, not the
+	# whole rack); other bosses keep their first sheet's death row.
+	if sheet != null and rank >= 2 and _phase_sheets.has([_stage, t]) and pack.enemy_defs()[t].get("god", null) is Dictionary:
+		var lowest := 2.0
+		for ph in _phase_sheets[[_stage, t]]:
+			if float(ph[0]) < lowest and ph[1] != null:
+				lowest = float(ph[0])
+				sheet = ph[1]
 	if sheet != null:
 		var cell: Vector2i = _anim_cells[t]
 		fs.texture = sheet
@@ -2815,7 +2870,7 @@ func _char_barks() -> void:
 		_bark_boss = false
 	_bark_hp = sim.player_hp
 	if not line.is_empty():
-		_hud.free_bubble(GameView.to_screen(sim.player_pos) + Vector2(0, -40), line)
+		_hud.free_bubble(GameView.to_view(sim.player_pos) + Vector2(0, -40), line)
 
 
 ## v0.15c --audio with --bot, on a real display: a preview clip (tools/preview/capture.sh).
@@ -2927,7 +2982,7 @@ func _place_greats() -> void:
 		g.offset = Vector2(-g.texture.get_width() / g.hframes / 2.0, -g.texture.get_height()).floor()
 		# Left of the lectern, behind it and right of it.
 		var a: float = [PI, PI * 1.5, 0.0][k % 3]
-		var p := (at + Vector2(cos(a) * 120.0, sin(a) * 56.0 - 6.0)).clamp(Vector2(RoomLayout.INNER.position) + Vector2(40, 90), Vector2(RoomLayout.INNER.end) - Vector2(40, 10))
+		var p := (at + Vector2(cos(a) * 120.0, sin(a) * 56.0 - 6.0)).clamp(Vector2(sim.room.inner.position) + Vector2(40, 90), Vector2(sim.room.inner.end) - Vector2(40, 10))
 		g.position = GameView.to_screen(p)
 		g.flip_h = p.x > at.x
 		g.modulate = _enemy_tint
@@ -3637,6 +3692,9 @@ func _render(stepped := true) -> void:
 	_room_front.refresh_if_needed()
 	_props.refresh_if_needed()
 	_objects.refresh()
+	_god.drain = _objects.drain_t
+	_god.drain_time = ObjectLayer.DRAIN_TIME
+	_god.update_view()
 	var pm := sim.proj
 	_shots.begin()
 	_trails.begin()
@@ -3955,7 +4013,7 @@ func _render(stepped := true) -> void:
 		for c in _objects.sus_events:
 			var n := pack.count_keys("SUS_BUBBLE_")
 			if n > 0:
-				_hud.free_bubble(GameView.to_screen(c) + Vector2(0, -20), tr("SUS_BUBBLE_%d" % sim.rng.visual.randi_range(0, n - 1)))
+				_hud.free_bubble(GameView.to_view(c) + Vector2(0, -20), tr("SUS_BUBBLE_%d" % sim.rng.visual.randi_range(0, n - 1)))
 	# A computer burst shakes the room a little (never the HUD band, which stays put).
 	var sh := Vector2.ZERO
 	_shake_n += 1
@@ -3968,9 +4026,15 @@ func _render(stepped := true) -> void:
 		var q := minf(_fx.shake / 0.3, 1.0)
 		var amp := ceilf(q * q * 4.0)
 		sh = Vector2(float((_shake_n * 7) % 3 - 1), float((_shake_n * 5) % 3 - 1)) * amp
-	position = sh
-	_hud.position = -sh
-	_touch.position = -sh
+	# Lore round 3: in a hall larger than the screen the world moves under a fixed HUD.
+	_update_cam()
+	position = sh - GameView.cam
+	_hud.position = -position
+	_touch.position = -position
+	if _pause != null:
+		_pause.position = -position
+	if _light != null:
+		_light.position = GameView.cam
 	_hitbox.queue_redraw()
 	var names := PackedStringArray()
 	var counted := {}
@@ -4132,7 +4196,7 @@ func _stress(n: int) -> void:
 		var a := g.randf() * TAU
 		var r := g.randf_range(40.0, 420.0)
 		var p := sim.player_pos + Vector2(cos(a), sin(a) * 0.8) * r
-		p = p.clamp(Vector2(RoomLayout.INNER.position) + Vector2(8, 8), Vector2(RoomLayout.INNER.end) - Vector2(8, 8))
+		p = p.clamp(Vector2(sim.room.inner.position) + Vector2(8, 8), Vector2(sim.room.inner.end) - Vector2(8, 8))
 		sim.eshots.add(p, Vector2(cos(a), sin(a)) * g.randf_range(20.0, 60.0), shape)
 
 

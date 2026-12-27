@@ -12,6 +12,10 @@ const SCALE := 0.5
 ## The room sits 6 px lower than a plain half-scale copy: the HUD band gets 18 px, the front wall
 ## a 6 px strip at the bottom of the screen.
 const OFFSET := Vector2(0, 6)
+## Lore round 3 (Mark, 27 Dec 2026: "Misschien de kamer groter"): in a room larger than the screen
+## the world layers move by this much (game pixels, whole); main.gd sets it every frame. The HUD
+## stays put, so a world point drawn by the HUD goes through to_view().
+static var cam := Vector2.ZERO
 
 
 static func to_screen(world: Vector2) -> Vector2:
@@ -20,6 +24,16 @@ static func to_screen(world: Vector2) -> Vector2:
 
 static func to_screen_f(world: Vector2) -> Vector2:
 	return world * SCALE + OFFSET
+
+
+## Where a world point shows on the screen (for the HUD, which does not move with the camera).
+static func to_view(world: Vector2) -> Vector2:
+	return to_screen(world) - cam
+
+
+## The room's own size in game pixels (larger than SIZE in a big hall).
+static func room_px(room: RoomLayout) -> Vector2:
+	return Vector2(room.screen.size) * SCALE if room != null else Vector2(SIZE)
 
 
 static func to_world(screen: Vector2) -> Vector2:

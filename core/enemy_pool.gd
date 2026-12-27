@@ -25,6 +25,10 @@ const MAX_RADIUS := 18.0
 ## the live enemies (reach_x, reach_y), so big hurtboxes cost only when such an enemy is there.
 const MAX_HURT_RADIUS := 40.0
 const MAX_HURT_REACH := 96.0
+## Lore round 3 (Mark, 27 Dec 2026: Azathoth "half scherm grootte"): a `wide` hurtbox is a
+## rounded box, the rect from (-wide, -up) to (wide, 0) grown by its radius, for a body far
+## larger than a colleague; radius, half-width and height may go up to MAX_WIDE.
+const MAX_WIDE := 320.0
 
 ## Attacks per enemy type that run at once, each on its own cooldown (v0.2 bosses: a type may
 ## have several; M1 fired only the first). v0.10: 6 (the bosses' moves come on top of their shots).
@@ -77,6 +81,8 @@ var radius := PackedFloat32Array()
 var hurt_r := PackedFloat32Array()
 var hurt_up := PackedFloat32Array()
 var hurt_down := PackedFloat32Array()
+## Lore round 3: the half-width of a rounded-box hurtbox (0: the vertical capsule above).
+var hurt_w := PackedFloat32Array()
 var speed := PackedFloat32Array()
 var shot_cd := PackedFloat32Array()
 var stun := PackedFloat32Array()
@@ -185,6 +191,7 @@ func _init(statuses: int) -> void:
 	hurt_r.resize(MAX)
 	hurt_up.resize(MAX)
 	hurt_down.resize(MAX)
+	hurt_w.resize(MAX)
 	speed.resize(MAX)
 	shot_cd.resize(MAX * ATTACKS)
 	stun.resize(MAX)
@@ -262,10 +269,7 @@ func add(def: Dictionary, type_index: int, p: Vector2, shot_phase: float) -> int
 	radius[e] = minf(float(def.get("radius", 10.0)), MAX_RADIUS)
 	# No hurtbox in the data: the body circle is the hurtbox.
 	var raw_hb = def.get("hurtbox", null)
-	var hb: Dictionary = raw_hb if raw_hb is Dictionary else {}
-	hurt_r[e] = clampf(float(hb.get("radius", radius[e])), radius[e], MAX_HURT_RADIUS)
-	hurt_up[e] = clampf(float(hb.get("up", 0.0)), 0.0, MAX_HURT_REACH)
-	hurt_down[e] = clampf(float(hb.get("down", 0.0)), 0.0, MAX_HURT_REACH)
+	set_hurtbox(e, raw_hb if raw_hb is Dictionary else {})
 	speed[e] = float(def.get("speed", 40.0))
 	var attacks = def.get("attacks", [])
 	# v0.11: a colleague's told move (a `windup`) comes within one interval of `delay` (0-1 times
@@ -369,6 +373,7 @@ func compact() -> void:
 			hurt_r[w] = hurt_r[r]
 			hurt_up[w] = hurt_up[r]
 			hurt_down[w] = hurt_down[r]
+			hurt_w[w] = hurt_w[r]
 			speed[w] = speed[r]
 			for a in ATTACKS:
 				shot_cd[a * MAX + w] = shot_cd[a * MAX + r]
@@ -424,6 +429,20 @@ func compact() -> void:
 		slot_by_id[id[e]] = e
 
 
+## The hurtbox of slot e from data {radius, up, down} or, lore round 3, {radius, wide} (a boss
+## phase may bring its own: CoreSim._pattern_phase).
+func set_hurtbox(e: int, hb: Dictionary) -> void:
+	hurt_r[e] = clampf(float(hb.get("radius", radius[e])), radius[e], MAX_HURT_RADIUS)
+	hurt_up[e] = clampf(float(hb.get("up", 0.0)), 0.0, MAX_HURT_REACH)
+	hurt_down[e] = clampf(float(hb.get("down", 0.0)), 0.0, MAX_HURT_REACH)
+	hurt_w[e] = 0.0
+	if hb.has("wide"):
+		hurt_w[e] = clampf(float(hb["wide"]), 0.0, MAX_WIDE)
+		hurt_r[e] = clampf(float(hb.get("radius", radius[e])), radius[e], MAX_WIDE)
+		hurt_up[e] = clampf(float(hb.get("up", 0.0)), 0.0, MAX_WIDE)
+		hurt_down[e] = 0.0
+
+
 func build_grid() -> void:
 	grid_head.fill(-1)
 	reach_x = MAX_RADIUS
@@ -432,7 +451,7 @@ func build_grid() -> void:
 		if alive[e] == 0:
 			continue
 		var half := (hurt_up[e] + hurt_down[e]) * 0.5
-		reach_x = maxf(reach_x, hurt_r[e])
+		reach_x = maxf(reach_x, hurt_r[e] + hurt_w[e])
 		reach_y = maxf(reach_y, hurt_r[e] + half)
 		var c := _cell(pos[e] + Vector2(0, (hurt_down[e] - hurt_up[e]) * 0.5))
 		grid_next[e] = grid_head[c]

@@ -1097,3 +1097,71 @@ Fixed after the review of this round:
 - **Toasts:** only the certificates wait until a boss fight is over, in their own slot. Everything else (a death line, the boss-down hint, item feedback) shows as before.
 - **The intercom:** his lines never cover a panel that is already up.
 - **The drain:** it plays in the cinematic. The HUD, the rewards, the way up and the achievement plate stay hidden from the power-off frame until after the ending.
+
+## 24. Azathoth, round 3: bigger, more eldritch, a bigger hall (27 Dec 2026)
+
+Mark (mail, 27 Dec, 15:48): "Beter, maar mag groter en meer eldritch. Azathoth verwacht ik half
+scherm grootte. Misschien de kamer groter, en de grootte van 1 normale kamer."
+
+- **A bigger hall, 1440 x 668 world units** (1.5 times a normal room's width, 1.24 times its depth;
+  the boss's arena `size`), with a camera that follows the player.
+  - **Why this shape:** it fits the engine best. The room's measures became the room's own
+    (`RoomLayout.resize`: walls, doors, start, shot and nav grids), so every rule of the Core works
+    unchanged in a bigger room; ordinary rooms keep the constants, and floors 1-15 are unchanged.
+  - **Why wider than deep:** the god sits against the back wall. A hall twice as deep would leave
+    him off screen whenever the player is near the front. Here the camera moves at most 64 px up
+    and down, so most of him is always in view, and 240 px from side to side.
+  - **The camera** (`game/main.gd` `_update_cam`, arena `camera`): it follows the player, pulled
+    half way to his centre so he stays in view. It is eased, moves on whole pixels, stops at the
+    walls, and the HUD stays put. An ordinary room has no camera.
+  - **The floor:** `room/queue/hall-big.png`, the old hall widened by whole floor tiles
+    (`art/queue-room/hall_big.py`).
+- **Azathoth at his own size:** about half the screen (300 x 176 px of body), his pseudopods reaching
+  as far as a normal room. He is drawn per pixel by `game/god.gdshader` (`game/god_view.gd`, the
+  boss's `god` data), snapped to a small palette with a Bayer dither, so it stays pixel art:
+  - **writhing pseudopods:** eight tapering limbs from his flanks, each a travelling wave, reaching
+    out and back;
+  - **a bubbling surface:** bubbles swell and pop all over him, and lumps on his outline swell and
+    sink;
+  - **blind voids, not eyes:** seven black, starry hollows with no pupils and no whites. They open
+    when he wakes, close now and then, and their rims flare pale when he winds up a move;
+  - **a chromatic edge:** a flickering fringe, violet on his right and cyan on his left;
+  - **space bends near him** (`game/floor_warp.gdshader`, a material on the room view: no screen copy): the floor and his body shift by whole
+    pixels in a band round his edge. Shots and characters are drawn after it and never bend.
+- **The story in phases:**
+  - **Phase 1:** he sleeps round Rack 0, a dark breathing bulk with his voids shut.
+  - **Phase 2 (70 %):** the rack shatters, leaving only its shards (`anim/boss-azathoth-shards.png`,
+    the awake sheet with the old small mass taken out, `art/v017/azathoth_shards.py`). He wakes
+    over a second.
+  - **Phase 3 (40 %):** B.U.D.D.Y. 2.0's clamps. There are three, uneven (big, narrow, small), and
+    each is half swallowed: his mass laps over its inner jaw. Their cables run up to "the cloud".
+    They no longer draw a rack's outline.
+  - **Freed:** he lingers, limp, behind the switch, and drains back into the rack (shrinking down
+    into it) when the power is cut.
+- **His bulk is part of the hall:** it blocks walking (arena `body`) but never shots. Awake, he can
+  be hit all over: a phase's `hurtbox` gives him a new, rounded-box hurtbox (`wide`, a Core
+  feature: `EnemyPool.set_hurtbox`, `CoreSim._touches`). Asleep, only the rack can be hit.
+- **His dancers** circle his whole body (`dancer_radius`, `dancer_squash`, `dancer_dy`). They are
+  bigger (60 x 52 units) and clearer: filled bodies, lit from the upper left, with a pale rim on
+  the lit side, an ink edge and one small drifting void. They flop as their lobes swell and sink.
+  Behind him they pass dimmed.
+- **The pipers** stand in the hall's four corners, on the floor's lighter spots.
+- **No toasts in the dark:** none in the dark, the "On?" or the ending.
+- **Balance** (the bot, the same seeds):
+  - with his whole body hittable he fell in 63, 57 and 224 s;
+  - at 130 hit points: 78, 87 and 362 s;
+  - after every weapon hit his whole body (the fixes below), at 130: 122, 61 and 311 s;
+  - **at 160 hit points (85 before): 145, 74 and 366 s** against Nyarlathotep's 171, 93 and 306 s,
+    0.80 to 1.20 times his time on every seed.
+
+Fixed after the reviews of this round:
+- **Entering the hall:** a door behind his bulk no longer puts the player inside it. The player comes in at the hall's own start spot (arena `start`), in front of him.
+- **Once he is freed, his bulk is gone** (`body` blocks walking only while he lives). The pedestals and the way out keep to the hall's middle line, moved down below him (arena `drops_dy`; `CoreSim._drop_shift`). In overtime the weapons are reachable again.
+- **Every weapon now hits his whole body:** swings, the beam, blades and the lash (`_body_point`, `_body_reach`), not only shots and blasts. Other enemies are unchanged.
+- **Art:**
+  - The voids are ragged hollows with a dim rim (lilac when he winds up), with fewer stars: no white-rimmed "eyes".
+  - The bubbles come in two sizes, on only some cells, lit on their upper side: no polka dots.
+  - The dancers are more amorphous: four lobes and a ragged outline.
+- **The rack while he lingers:** only its shards stand, and the boss's death row plays from his last phase's sheet. It is whole again only after he has drained back into it.
+- **The camera** leans harder on him up and down (`pull_y`), so his top stays clear of the HUD unless the player is at the very front.
+- **Off-screen pipers:** a small lilac arrow at the screen's edge points at each piper the camera does not show.

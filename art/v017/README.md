@@ -1095,3 +1095,27 @@ run gives the same bytes. Cells and row layouts unchanged (96 x 112, 17 rows, 57
   glass, a sealed crack zig-zagging down the front where it split (a dark seam, a light filler ridge, three teal
   staples; the lamp left whole), soft dithered scorch marks (the window's corner, the side, the middle door, the cap),
   a dent in the lower door with its corner bent in, dark violet residue in the panel seams and down the side seam.
+
+## Azathoth, round 3: at his own size (27 Dec 2026)
+
+Mark (27 Dec): "Beter, maar mag groter en meer eldritch. Azathoth verwacht ik half scherm grootte."
+
+- **Provenance.** Made by Claude (claude-opus-5-5), 27 Dec 2026, as code from our own art. No image
+  model and no reference images.
+- **The god himself is not a sprite.** He is drawn per game pixel by `game/god.gdshader` (palette
+  snap, 4x4 Bayer dither; see `docs/plans/lore-q3.md` §24). The old mass, dancers and drain props
+  stay in the theme but are not drawn for a boss with `god` data.
+- **`anim/boss-azathoth-shards(-c3).png`** (`art/v017/azathoth_shards.py`): the phase 2 and 3
+  sheets.
+  - Made from `anim/boss-azathoth-awake(-c3).png` with the old, small mass taken out: dark violet
+    pixels, the mass's ink, and the yellow, white, red and pale lilac flash outlines some rows draw
+    round it.
+  - What stays are the cabinet's shards (the plinth with its broken teeth, the reel, the lamp, the
+    corner shards), floating in front of his body. Same cells and rows, so the moves' poses still
+    play.
+  - Run: `cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/v017/azathoth_shards.py`.
+- **`room/queue/hall-big.png`** (720 x 334, `art/queue-room/hall_big.py`): the big hall's floor.
+  - Made from `room/queue/hall.png` by inserting copies of floor bands, each a whole number of 16 px
+    tiles: 128 + 112 px of columns and 64 px of rows.
+  - The corners keep the HUD band, the back wall, the four piper spots and the front edge.
+  - Run: `cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/queue-room/hall_big.py`.
