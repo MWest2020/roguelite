@@ -778,3 +778,24 @@ The coordinator's list after the phase 3 preview, from the open points of §14:
   - the stick and mic stand are thicker;
   - there is no starfield before the unmasked phase;
   - the Team mask's second set is the rally.
+
+**Rescore (27 Dec 2026).**
+
+| Area | Opus | agy (was) |
+|---|---|---|
+| Code quality and safety | 7 | – |
+| Boss design | 7 | 6.5 (5.5) |
+| Art | 7.5 | 6.5 (5.5) |
+| Arena/audience | 6 | 4.5 (3.5) |
+| Floor identity and fun | 7 | 6.0 (5.5) |
+| R&D polish | 7 | 5.5 (5.0) |
+
+Fixed after the rescore:
+- the arena's fixtures (`RoomLayout.fixture_from`) are no longer drawn as wall desks: a stray desk had covered the middle audience seat, and copiers stood under the racks;
+- the lip is drawn in exact tiles, clipped at the wall and at a door's gap;
+- the pillars' collision matches the racks more closely;
+- the projector keeps its last slide and resets on a new run.
+
+Open:
+- agy wants stage lighting that changes per phase, an audience that reacts (rallying, panicking at the unmasking, cheering at the end) and an unmasked form that breaks the silhouette;
+- Opus wants pressure in Self-Managing Teams once the volunteers are down, and more or smaller pillars.

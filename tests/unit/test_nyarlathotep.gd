@@ -169,7 +169,7 @@ func test_the_town_hall_arena() -> void:
 			var o: Rect2i = l.obstacles[i]
 			if o == RoomLayout.GONE or i == l.terminal:
 				continue
-			if o.size == Vector2i(44, 28):
+			if o.size == Vector2i(44, 48):
 				pillars += 1
 				eq(l.blocks_shots[i], 1, "a pillar is cover")
 			elif o.position.y == RoomLayout.INNER.end.y - 44:

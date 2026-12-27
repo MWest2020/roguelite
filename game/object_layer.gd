@@ -139,6 +139,7 @@ func _put(tex: Texture2D, foot: Vector2, lift := 0.0, flat := false) -> Sprite2D
 func invalidate() -> void:
 	_version = -1
 	_room = null
+	_slide = 0
 	_hidden.clear()
 	_blink_wide.clear()
 	_hp_seen.clear()
@@ -566,9 +567,18 @@ func _draw() -> void:
 				var cx := GameView.to_screen(Vector2(RoomLayout.SCREEN.size.x / 2.0, 0)).x
 				gap0 = cx - (RoomLayout.DOOR_WIDTH / 2.0 + 40.0) * GameView.SCALE
 				gap1 = cx + (RoomLayout.DOOR_WIDTH / 2.0 + 40.0) * GameView.SCALE
+			# Exact tiles: clipped at the right wall and at the gap's edges.
 			while x < x_end:
-				if not (x + lip.get_width() > gap0 and x < gap1):
-					draw_texture(lip, Vector2(x, y).floor())
+				var w := minf(lip.get_width(), x_end - x)
+				var a0 := x
+				var a1 := x + w
+				if gap0 >= 0.0 and a1 > gap0 and a0 < gap1:
+					if a0 < gap0:
+						draw_texture_rect_region(lip, Rect2(Vector2(a0, y).floor(), Vector2(gap0 - a0, lip.get_height())), Rect2(0, 0, gap0 - a0, lip.get_height()))
+					if a1 > gap1:
+						draw_texture_rect_region(lip, Rect2(Vector2(gap1, y).floor(), Vector2(a1 - gap1, lip.get_height())), Rect2(gap1 - a0, 0, a1 - gap1, lip.get_height()))
+				else:
+					draw_texture_rect_region(lip, Rect2(Vector2(a0, y).floor(), Vector2(w, lip.get_height())), Rect2(0, 0, w, lip.get_height()))
 				x += lip.get_width()
 	# Lore phase 3: the boss's audience (an `audience` boss: Nyarlathotep's town hall): seated
 	# colleagues seen from behind along the bottom wall, every head turned after the boss, also

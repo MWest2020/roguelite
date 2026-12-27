@@ -6182,10 +6182,6 @@ func _apply_arena() -> void:
 		for pr in arena.get("pillars", []):
 			l.add_fixture(Rect2i(int(pr[0]), int(pr[1]), int(pr[2]), int(pr[3])), true)
 		var lip := int(arena.get("lip", 0))
-		if lip > 0 and l.terminal >= 0 and l.obstacles[l.terminal].end.y > RoomLayout.INNER.end.y - lip - 24:
-			# The audience's strip stays clear: a lore terminal by the bottom wall goes too.
-			l.remove_obstacle(l.terminal)
-			l.terminal = -1
 		if lip > 0:
 			var inner := RoomLayout.INNER
 			var y := inner.end.y - lip
