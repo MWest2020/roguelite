@@ -360,6 +360,8 @@ var pulse_charging: Dictionary = {}
 ## for the game to draw (enemy ids: resolve with enemies.slot_of, the pool compacts after kills).
 var _tether_of: Dictionary = {}
 var _tether_torn: Dictionary = {}
+## The tick each tie formed (a tie hurts only a second after it formed).
+var _tether_since: Dictionary = {}
 var tether_pairs: Array = []
 
 ## v0.4 infighting (Mark's playtest of 5 Dec 2026: "role types die elkaar niet mogen"): two
@@ -1132,6 +1134,7 @@ func enter_room(id: int, entry_door: int) -> void:
 	pulse_charging.clear()
 	_tether_of.clear()
 	_tether_torn.clear()
+	_tether_since.clear()
 	tether_pairs.clear()
 	room_usage = 0.0
 	room_tokens = 0.0
@@ -5989,6 +5992,8 @@ func _update_tethers() -> void:
 		if best >= 0:
 			_tether_of[id] = best
 			_tether_of[best] = id
+			_tether_since[id] = tick
+			_tether_since[best] = tick
 	var done := {}
 	for id in _tether_of.keys():
 		if not _tether_of.has(id):
@@ -6010,8 +6015,8 @@ func _update_tethers() -> void:
 			_tether_torn[id2] = true
 			continue
 		tether_pairs.append([id, id2])
-		# A second's grace after entering the room: the tie shows before it can hurt.
-		if tick - _room_tick0 < 60:
+		# A second's grace after the tie formed (also for a later wave): it shows before it hurts.
+		if tick - int(_tether_since.get(id, tick)) < 60:
 			continue
 		var near := Geometry2D.get_closest_point_to_segment(player_pos, pa, pb)
 		var w := float(tc.get("width", 7.0)) / 2.0 + PLAYER_RADIUS

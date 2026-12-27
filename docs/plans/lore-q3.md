@@ -660,7 +660,7 @@ and agy's (art 4.5-6.5, design 5.5, boss 6, floor 5) found:
   - the Ethics Board's buff covered the whole room (140 units, 3 s every 6.5 s);
   - the Prototype's slam hit for a whole heart (it now does half);
   - B.U.D.D.Y. had a thin phase 1 (citations added) and a phase 3 that came too late (now below
-    33 %, no feint), and is now 160 hit points at 0.9 in the lab;
+    33 %, no feint), and is now 160 hit points at 1.4 in the lab (Opus round 2: at 0.9 it was worth about three colleagues);
   - two text slips (the Dutch backronym, the doubled "Demo Day");
   - the ∞ glyph (now 999+).
 - **Sent back to the art pass:** the stage-3 contrast on the violet floor, a cracked screen that
