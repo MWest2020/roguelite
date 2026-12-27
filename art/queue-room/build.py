@@ -10,8 +10,8 @@ the door gaps and the back wall's foot (y 59) are exactly those of every other l
     small stars, a faint dotted grid and one flat "held line" with a small blip now and then;
   - the floor is institutional waiting-room vinyl, wall to wall over the whole walkable rectangle
     (no void and no gaps inside the walls: the void shows only in the back wall band and beyond the
-    walls): large 24 px tiles in a cool cream and grey-blue checker (field luma ~0.59, the carpet
-    was ~0.165) with fine chips, a one pixel seam and each tile a hair lighter or darker, a slate
+    walls): large 24 px tiles in a checker of two cool lilac greys (field luma ~0.59, the carpet
+    was ~0.165; until the art pass of 28 Dec 2026 a cream and a grey-blue, see VINYL_A) with fine chips, a one pixel seam and each tile a hair lighter or darker, a slate
     border band 8 px wide along every wall (a darker cove against the wall, a light inlay stripe),
     heel scuffs and worn paths between the doors where the wax is walked off (duller, lower
     contrast, solid inside and dithered at the edge). Pink 8 px enemy dots stay clear on it by
@@ -23,7 +23,7 @@ the door gaps and the back wall's foot (y 59) are exactly those of every other l
   - per base: other fragments in other places, and more wear (base: two faint paths and a few
     scuffs; base-1: two worn paths, more scuffs, two dried cup rings, one chipped tile corner;
     base-2: three paths (the third from the front door to the right side door), the most scuffs,
-    two rings, two chipped corners and one replaced tile in a newer, yellower cream).
+    two rings, two chipped corners and one replaced tile in a newer, greyer tone).
 The props and the host:
   - props/queue-sign.png (72 x 22): a hanging queue display, a dark LCD in a thin beige frame on
     two short chains. The LCD's clear area, one flat colour for the game's own pixel text, is
@@ -46,7 +46,10 @@ q16-check-host.png (the piper beside npc-hoofd-rnd.png, 4x).
 
 Drawn by Claude (claude-opus-5-5), 27 Dec 2026, as code; no image model, no reference images.
 The vinyl floor replaced the carpet the same day, after review ("reads like a cave rather than a
-waiting room"). Every random draw uses a fixed seed, so a second run gives the same bytes.
+waiting room"). The floor's colours were re-graded by Claude (claude-fable-5-2), 28 Dec 2026 (the
+art pass, docs/plans/lore-q3.md section 25): cool lilac greys instead of cream and grey-blue; the
+lane runners are art/queue-room/lanes.py. Every random draw uses a fixed seed, so a second run
+gives the same bytes.
 """
 import math
 import sys
@@ -455,14 +458,20 @@ TILE = 24                            # large square vinyl tiles
 BAND = 8                             # the darker border band along every wall (its seam is row 8)
 TILE_X0, TILE_Y0 = DOOR_X, WALL_BOTTOM + 1 + BAND     # a seam on the centre line; rows start at the band's seam
 
-VINYL_A = np.array([168, 166, 150], float)       # cool cream, luma ~0.65
-VINYL_B = np.array([132, 144, 156], float)       # grey-blue, luma ~0.56
-VINYL_SEAM = np.array([112, 116, 120], float)
-VINYL_BAND = np.array([78, 86, 104], float)      # the border band, a slate blue, luma ~0.33
-VINYL_COVE = np.array([60, 66, 82], float)       # the band's first two rows against the wall
-VINYL_PIN = np.array([186, 184, 166], float)     # a light inlay stripe inside the band
-GRIME = np.array([124, 122, 112], float)         # what a worn path turns the tiles towards
-PATCH = np.array([178, 170, 136], float)         # base-2's replaced tile: a newer, yellower cream
+# Art pass, 28 Dec 2026 (docs/plans/lore-q3.md section 25): the checker keeps its value (the floor
+# is the light ground the dark, ink-edged colleagues stand out against: mean luma ~0.60, as before)
+# but loses its cream: both tiles are cool lilac greys now and a little closer together, so nothing
+# on the floor is warm and the amber party is the only warm thing in the room (measured in section
+# 25: the amber colleagues' colour distance to the floor went up by about a third, their luminance
+# contrast stayed).
+VINYL_A = np.array([158, 162, 182], float)       # pale lilac grey, luma ~0.64
+VINYL_B = np.array([132, 142, 168], float)       # cool slate lilac, luma ~0.56
+VINYL_SEAM = np.array([108, 114, 134], float)
+VINYL_BAND = np.array([72, 78, 108], float)      # the border band, a slate blue, luma ~0.31
+VINYL_COVE = np.array([54, 58, 84], float)       # the band's first two rows against the wall
+VINYL_PIN = np.array([184, 188, 208], float)     # a light inlay stripe inside the band
+GRIME = np.array([118, 120, 134], float)         # what a worn path turns the tiles towards
+PATCH = np.array([174, 172, 174], float)         # base-2's replaced tile: a newer, greyer tile
 
 # per base: worn paths [(polyline, width)], how worn, scuff count, faint rings, the patch, chips
 _H_PATH = ([(14, SIDE_DOOR_Y), (W - 14, SIDE_DOOR_Y)], 10)            # between the side doors
@@ -555,14 +564,14 @@ def draw_vinyl(a, i, fm):
     for (rx, ry) in wear["rings"]:
         dr = np.sqrt((X - rx) ** 2 + ((Y - ry) / 0.8) ** 2)
         ring = (dr > 2.6) & (dr < 3.8) & ~((X - rx > 1) & (Y - ry < -1))
-        col[ring] = col[ring] * 0.6 + np.array([112, 88, 64]) * 0.4
+        col[ring] = col[ring] * 0.6 + np.array([78, 70, 76]) * 0.4
     # chipped tile corners: a small triangle of dark adhesive (the floor is still there)
     for (cx, cy) in wear["chips"]:
         gx = cx - (cx - TILE_X0) % TILE
         gy = cy - (cy - TILE_Y0) % TILE
         for yy in range(3):
             for xx in range(3 - yy):
-                col[gy + 1 + yy, gx + 1 + xx] = (70, 62, 56)
+                col[gy + 1 + yy, gx + 1 + xx] = (52, 48, 56)
         col[gy + 1, gx + 4] = col[gy + 1, gx + 4] * 0.8
         col[gy + 4, gx + 1] = col[gy + 4, gx + 1] * 0.8
     # the border band: a darker cove against the wall, the slate band with its own chips, a light

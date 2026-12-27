@@ -130,6 +130,8 @@ func _draw() -> void:
 		_draw_door(d)
 	# v0.13 the inner walls of a closet or a hallway, under everything that stands in the room.
 	_draw_inner_walls(room)
+	# Art pass (lore-q3 section 25): the template's flat floor decals (the Hold Queue's lane runner).
+	_draw_floor_decals(room)
 	# v0.12 (Mark, 15 Dec 2026: "fewer, more quality"): no loose papers or chairs on the floor.
 	# (lore phase 4: a band with `decor` false, the Hold Queue's void, has no office furniture)
 	if not hall and sim.band.get("decor", true):
@@ -137,6 +139,28 @@ func _draw() -> void:
 	for o in _wall_obstacles(room):
 		if o.get_center().y <= mid:
 			_draw_prop(o, true)
+
+
+## Art pass, 28 Dec 2026 (docs/plans/lore-q3.md section 25): a room template's `floor` entries
+## [{sprite: a key of theme.json "room", at: [x, y] the decal's top left in world units}] are flat
+## decals on the floor, under the doors' light, the furniture and everyone: the Hold Queue's carpet
+## runner, which makes its belt rows one lane up to the counter. Mirrored with the room. View only:
+## the Core never reads `floor`.
+func _draw_floor_decals(room: RoomLayout) -> void:
+	var tdef: Dictionary = room.template_def
+	if tdef.is_empty():
+		if room.template < 0 or room.template >= pack.room_templates.size():
+			return
+		tdef = pack.room_templates[room.template]
+	for d in tdef.get("floor", []):
+		var t := _tex(str(d.get("sprite", "")))
+		if t == null or not d.get("at", null) is Array:
+			continue
+		var at := GameView.to_screen(Vector2(float(d["at"][0]), float(d["at"][1]))).floor()
+		if room.mirrored:
+			_flipped(t, Vector2(GameView.room_px(room).x - at.x - t.get_width(), at.y))
+		else:
+			draw_texture(t, at)
 
 
 ## v0.13 (Mark, 16 Dec 2026: "Room sizing: sometimes a toilet, a hallway?"): the inner walls of a

@@ -138,3 +138,85 @@ func test_the_band_templates_resolve() -> void:
 	for b in pack.floor_config({})["floors"]:
 		for id in b.get("room_templates", []):
 			check(have.has(str(id)), "%s: template %s exists" % [b.get("id", "?"), id])
+
+
+
+## Art pass (docs/plans/lore-q3.md §25): the Hold Queue's lane. Each queue template has a floor
+## decal that exists and lies inside the room, and the runner winds between the belt rows: no belt
+## row's middle stands on it, while the floor between two neighbouring rows is carpet somewhere.
+func test_the_queue_lane_winds_between_the_belts() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	var kit: Dictionary = pack.meta.get("room", {})
+	var lanes := 0
+	for t in pack.band_templates:
+		if str(t.get("band", "")) != "queue":
+			continue
+		var decals: Array = t.get("floor", [])
+		check(decals.size() == 1, "%s has its lane" % t.get("id", "?"))
+		for d in decals:
+			var rel := str(kit.get(str(d.get("sprite", "")), ""))
+			check(not rel.is_empty() and ResourceLoader.exists(pack.dir + rel), "%s: the decal %s exists" % [t.get("id", "?"), d.get("sprite", "?")])
+			if rel.is_empty() or not ResourceLoader.exists(pack.dir + rel):
+				continue
+			var img: Image = (load(pack.dir + rel) as Texture2D).get_image()
+			img.decompress()
+			var at := Vector2(float(d["at"][0]), float(d["at"][1]))
+			var end := at + Vector2(img.get_size()) / GameView.SCALE
+			check(at.x >= 24.0 and at.y >= 68.0 and end.x <= 936.0 and end.y <= 516.0, "%s: the lane lies on the walkable floor" % t.get("id", "?"))
+			# (a world point's pixel in the decal, or clear outside it)
+			var solid := func(w: Vector2) -> bool:
+				var p := Vector2i(((w - at) * GameView.SCALE).floor())
+				return p.x >= 0 and p.y >= 0 and p.x < img.get_width() and p.y < img.get_height() and img.get_pixelv(p).a > 0.9
+			var belts: Array[Rect2] = []
+			for o in t.get("obstacles", []):
+				var r := Rect2(o["rect"][0], o["rect"][1], o["rect"][2], o["rect"][3])
+				if not o.get("blocksShots", true):
+					belts.append(r)
+					check(not solid.call(r.get_center()), "%s: no belt row stands on the runner" % t.get("id", "?"))
+				else:
+					check(not solid.call(r.get_center()), "%s: no cover stands on the runner" % t.get("id", "?"))
+			belts.sort_custom(func(a: Rect2, b: Rect2): return a.position.y < b.position.y)
+			for k in belts.size() - 1:
+				var ba: Rect2 = belts[k]
+				var bb: Rect2 = belts[k + 1]
+				var y := (ba.end.y + bb.position.y) / 2.0
+				var x0 := maxf(ba.position.x, bb.position.x)
+				var x1 := minf(ba.end.x, bb.end.x)
+				check(solid.call(Vector2((x0 + x1) / 2.0, y)), "%s: a run of carpet between belt rows %d and %d" % [t.get("id", "?"), k, k + 1])
+			lanes += 1
+	check(lanes >= 2, "both queue templates carry a lane (%d)" % lanes)
+
+
+## Art pass: the UI face sets no ligatures (VT323's "fl" is one narrow glyph that read as an n:
+## "floor by floor" as "noor by noor" in the ending).
+func test_the_ui_face_sets_no_ligatures() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	var hud: Control = preload("res://game/hud.gd").new()
+	hud.pack = pack
+	var f: FontFile = hud._pixel_font(str(pack.meta.get("ui", {}).get("font", "")))
+	check(f != null, "the theme has its UI face")
+	if f != null:
+		# (a monospaced face: a pair that could be one ligature is as wide as a pair that cannot)
+		var two := f.get_string_size("lx", HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+		for pair in ["fl", "fi", "ff"]:
+			eq(f.get_string_size(pair, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x, two, "'%s' is two glyphs wide" % pair)
+	hud.free()
+
+
+## Art pass: Azathoth's top stays under the boss bar. With the camera at the hall's front his
+## unflattened top would be above the screen; flattened, it is at HUD_CLEAR or as near as
+## SQUASH_MAX allows, and with the camera up he is not flattened at all.
+func test_the_god_stays_under_the_boss_bar() -> void:
+	eq(GodView.squash_for(60.0), 0.0, "in full view he keeps his size")
+	eq(GodView.squash_for(GodView.HUD_CLEAR - 10.0), 10.0, "flattened by what would run under the bar")
+	eq(GodView.squash_for(-200.0), GodView.SQUASH_MAX, "never by more than SQUASH_MAX")
+	# the real hall: his top with the camera as low as it goes
+	var pack := ThemePack.open("b_helpdesk")
+	for d in pack.enemy_defs():
+		if not d.get("god", null) is Dictionary:
+			continue
+		var g: Dictionary = d["god"]
+		var hall: Array = d["arena"]["size"]
+		var cam_max := float(hall[1]) * GameView.SCALE - float(GameView.SIZE.y)
+		var top := GameView.to_screen(Vector2(float(d["spawn"][0]), float(d["spawn"][1]) + float(g["dy"]))).y - cam_max - float(g["ry"]) - GodView.LUMP
+		check(top + GodView.squash_for(top) >= GodView.HUD_CLEAR - 1.0, "%s: his top clears the boss bar with the camera at the front (row %.0f)" % [d["id"], top + GodView.squash_for(top)])

@@ -973,7 +973,8 @@ func _husk() -> void:
 	# Lore round 3 (agy's review: "the shattered rack magically reassembles"): while a god-sized boss
 	# lingers, freed, only the rack's shards stand (its last phase sheet's first cell); it is whole
 	# again only once he has drained back into it at the power-off.
-	if _god_sized() and sim.finale_on and drain_t < 0.0 and not cinematic:
+	# (art pass: and through most of the pull-in; the rack closes as the last of him goes in)
+	if _god_sized() and ((sim.finale_on and drain_t < 0.0 and not cinematic) or (drain_t >= 0.0 and drain_t < DRAIN_TIME * HUSK_AT)):
 		var ps: Array = def.get("anim", {}).get("phase_sheets", [])
 		var cell: Array = def.get("anim", {}).get("cell", [96, 112])
 		if not ps.is_empty() and ResourceLoader.exists(pack.dir + str(ps[ps.size() - 1].get("sheet", ""))):
@@ -990,15 +991,19 @@ func _husk() -> void:
 		return
 	var tex: Texture2D = husk if husk != null else pack.texture(rel)
 	var fw := tex.get_width() if husk != null else tex.get_width() / maxi(int(def.get("frames", 4)), 1)
+	# (art pass: for a moment as it closes on him, the rack shows at full light: a snap)
+	var snap := _god_sized() and drain_t >= DRAIN_TIME * HUSK_AT and drain_t < DRAIN_TIME * HUSK_AT + 0.12
 	# (the feet where main.gd stands a colleague's sprite: its position plus FEET screen pixels)
 	var foot := GameView.to_screen(Vector2(def["spawn"][0], def["spawn"][1])) + Vector2(0, HUSK_FEET)
 	draw_texture_rect_region(tex, Rect2(Vector2(foot.x - fw / 2.0, foot.y - tex.get_height()).floor(), Vector2(fw, tex.get_height())),
-		Rect2(0, 0, fw, tex.get_height()), (Color(0.75, 0.72, 0.8, 1.0) if husk != null else Color(0.42, 0.40, 0.48, 1.0)) if not cinematic or drain_t >= 0.0 else Color(1, 1, 1, 1))
+		Rect2(0, 0, fw, tex.get_height()), (Color(0.75, 0.72, 0.8, 1.0) if husk != null else Color(0.42, 0.40, 0.48, 1.0)) if (not cinematic or drain_t >= 0.0) and not snap else Color(1, 1, 1, 1))
 	# (in the ending it is on again: lit, with one green status light)
 	if cinematic and drain_t < 0.0:
 		# (round 5: a 4 px lamp with a soft glow round it, blinking slowly)
 		var led := Vector2(foot.x - 2.0, foot.y - tex.get_height() * 0.55).floor()
-		var on := (sim.tick / 30) % 2 == 0
+		# (art pass: on the frame clock: the sim stands still in the ending, so on its tick the lamp
+		# never blinked, and was dark for the whole ending on an odd half second)
+		var on := (Engine.get_process_frames() / 30) % 2 == 0
 		if on:
 			draw_rect(Rect2(led - Vector2(3, 3), Vector2(10, 10)), Color("#6BFF8E", 0.18))
 			draw_rect(Rect2(led - Vector2(2, 2), Vector2(8, 8)), Color("#6BFF8E", 0.3))
@@ -1073,7 +1078,9 @@ func _azathoth_mass() -> void:
 
 ## Round 3: the drain's clock (-1: none), advanced by main.gd from the power-off.
 var drain_t := -1.0
-const DRAIN_TIME := 1.2
+const DRAIN_TIME := 2.0
+## Art pass: the share of the drain after which the shards have closed into the whole rack.
+const HUSK_AT := 0.8
 
 
 ## Lore round 3: the floor's boss is drawn at his own size by game/god_view.gd (data `god`).

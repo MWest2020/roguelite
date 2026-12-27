@@ -1165,3 +1165,116 @@ Fixed after the reviews of this round:
 - **The rack while he lingers:** only its shards stand, and the boss's death row plays from his last phase's sheet. It is whole again only after he has drained back into it.
 - **The camera** leans harder on him up and down (`pull_y`), so his top stays clear of the HUD unless the player is at the very front.
 - **Off-screen pipers:** a small lilac arrow at the screen's edge points at each piper the camera does not show.
+
+## 25. Art direction pass on quarter 3 (28 Dec 2026)
+
+Reviewer scores on preview-lore4 sat around 7; the weakest were floor 16's art and identity (agy 6),
+polish (agy 5-6) and phone readability (5-6). This round starts from an art spec and builds the
+fixes with the most effect. It is view-only: no obstacle, wave, attack or number of the Core changed,
+so floors 1-15, their seeds and the bot's balance are untouched.
+
+### Art spec for quarter 3
+
+**The screen is judged at 844 x 390.** A phone shows the 480 x 270 grid at about 1.44x (693 x 390
+letterboxed), not at a whole multiple. A 1 px line survives that as a grey smear; 2 px with a dark
+edge survives as a line.
+
+**Value structure: three tiers, and a rule per room type.**
+
+| Tier | What | Luma | Notes |
+|---|---|---|---|
+| Ground | floor, runner, wall | queue rooms 0.49-0.64; the hall 0.10-0.20 | low saturation (under 0.25), neighbouring tiles within 0.08 of each other |
+| Figures | the player, colleagues, the god, props that block | queue rooms: mean under 0.40, ink-edged; the hall: a pale rim on a dark mass | saturated accents only here |
+| Signals | enemy shots, tells, the heard reticle, HUD text | the brightest or the most saturated thing on screen | each on an ink edge or a plate |
+
+- **Queue rooms are dark figures on a light floor.** Measured on the corrupted sprites times their
+  party tint, a colleague's mean luma is about 0.3. So the floor stays light (mean 0.59) and may not
+  go dark: a first try this round with a floor at 0.46 cut every party's luminance contrast from
+  2.3-3.4 to 1.4-2.2, and was dropped.
+- **The hall is a pale-rimmed dark mass on a dark floor.** The god is carried by his rim and fringe,
+  never by his fill; anything laid on him (clamps, cables, shards) needs its own ink edge.
+- **Nothing in the ground tier is warm.** Warm is the amber party and the counter's lamp.
+
+**Palette: every hue has one job.**
+
+| Hue | Job | Not used for |
+|---|---|---|
+| Pink / magenta | enemy shots | decoration, floor, props |
+| White on ink | the heard reticle, the player's hitbox core | - |
+| Dotted lilac | the pipers' lullaby, off-screen piper arrows | attack lanes |
+| Cyan `#7FE3FF` | the Platform party | - |
+| Teal and mint | B.U.D.D.Y. 2.0's hardware on the god (clamps, cables, packets) | the party tint |
+| Amber `#FFB04A` | the Greats party; the counter's lamp and "wait here" line | floor tiles, walls |
+| Violet `#D9A2FF` | the Outer party; the void, the god's fringe (right) | - |
+| Navy / slate blue | queue furniture: belts, the runner's binding, the border band | figures |
+| Cool lilac greys | the queue floor | - |
+
+**Readability rules at 844 x 390.**
+
+1. A line that matters in play is at least 2 px with a 1 px ink edge, or 3 px.
+2. Nothing that matters in play runs under the HUD band (rows 0-17), the boss bar (rows 21-35) or
+   the petty-cash slip (x from 362, rows 0-30).
+3. Text over art stands on a plate; no text straight on the god.
+4. The UI face sets no ligatures.
+5. A room reads in one second: one focal object (the counter; the god), one path to it (the runner;
+   the hall's cables), everything else quieter than both.
+6. What does not step with the sim is not left on screen: an effect frozen by a cinematic is hidden.
+
+### Built from the spec
+
+**Floor 16: one lane to a counter**
+
+- **The runner** (`room/queue-lane-slinger.png`, `room/queue-lane-balie.png`;
+  `art/queue-room/lanes.py`): a 14 px grey-blue carpet runner with a navy binding that winds between
+  the belt rows from the lane's mouth to the counter, with chevrons pointing the way, a hatched
+  threshold at the mouth, and at the counter an amber "wait here" line in a pool of the lamp's light.
+  The belts were three separate rows; with the runner under them they are one switchback with a
+  destination.
+  - It is a flat decal: a template's `floor` entries (`rooms.json`; `room_view.gd`
+    `_draw_floor_decals`), mirrored with the room. The Core never reads `floor`, and no obstacle
+    moved.
+  - Its field is light (luma 0.49) so a colleague standing on it still reads; the binding and the
+    chevrons carry it.
+- **The floor loses its cream** (`art/queue-room/build.py`): both tiles are cool lilac greys
+  (`#9EA2B6`, `#848EA8`), the same mean value as before.
+  - Measured (each party's corrupted sprites times its tint, against the floor's mean): the amber
+    party's colour distance to the floor went from 0.30-0.35 to 0.39-0.44 (customer 0.30 to 0.39,
+    engagement farmer 0.34 to 0.43, ambassador 0.35 to 0.44); its luminance contrast stayed
+    (2.3-2.9).
+  - The price: the cyan and violet parties are a little nearer to the floor in hue (0.12 to 0.08,
+    0.20 to 0.14); their luminance contrast is unchanged (cyan 3.1-3.4, violet 2.2-2.8).
+
+**Azathoth on a phone**
+
+- **His top stays under the boss bar** (`god_view.gd` `squash_for`): when the camera is low (the
+  player at the hall's front) he is flattened from the top by what would run under the HUD, by at
+  most 58 px. His lower edge, where his bulk blocks walking and where shots meet him, stays where
+  it is; his voids follow. With the camera up he keeps his full 176 px.
+- **Phase 3's cables** (`god.gdshader`): four px (a two px teal core in an ink edge, was two px of
+  dark teal on a dark mass) with pale mint packets crawling up them: the migration to the cloud,
+  seen.
+- **"floor", not "noor"** (`hud.gd`, `pixel_ui.gd` `_pixel_font`): the UI face's ligatures are off.
+  VT323 sets "fl" and "fi" as one narrow glyph each, which read as an n. This holds for every text
+  in the game, on every floor.
+- **The stray ring in the ending** (`main.gd`): the fight's effects are hidden from the power-off
+  until the ending is over. The effects do not step while the room stands still, so a ring or a
+  swing caught mid-air stayed for the whole ending.
+- **The rack's green lamp blinks in the ending** (`object_layer.gd`): it ran on the sim's tick, which
+  stands still there, so it was lit or dark for the whole ending by chance.
+
+**The drain is a pull-in** (`god.gdshader` `pull`, `sink`; 2.0 s, was a 1.2 s shrink)
+
+- At the power-off his mass streams into the rack: every direction is drawn in along its own line
+  to the rack, some lagging as arms, the whole turning as it goes.
+- Thin pale dashes fly inwards along the same lines, a brighter head leading.
+- He stirs as he goes (his pseudopods reach out), and the floor's bend closes with him.
+- The rack's shards stand until four fifths of the way, then the whole rack shows at full light for
+  a moment (a snap) as a last ring closes on it; then the dark.
+
+**For filming:** `--boss-hp=F` starts the room's boss at that share of its hit points and
+`--boss-free=T` frees it after T ticks, so a late phase or the finale is one short capture.
+
+**Tests** (`tests/unit/test_phase4_view.gd`): each queue template has its lane, on the walkable
+floor, with no belt row or cover standing on it and a run of carpet between neighbouring rows; the
+UI face sets "fl", "fi" and "ff" as two glyphs; the god's top clears the boss bar with the camera at
+the hall's front.

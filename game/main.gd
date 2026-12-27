@@ -15,6 +15,8 @@ extends Node2D
 ## of every 18-32 s, so a short clip shows a few).
 ## --hints (v0.12: the drawn attack hints of the accessibility option, for this run).
 ## --senior=T (v0.14, screenshots: the Super Senior bar full, the next transformation tier T).
+## --boss-hp=F (art pass: the room's boss starts at that share of its hit points), --boss-free=T
+## (it is freed after T ticks): a late phase or the finale without the whole fight.
 ## --stand (v0.15f, with --bot: the player stands still at the start, for stills of the forms).
 ## --transform (v0.15b, with --senior=T: transformed at tier T from the first tick, for good; the
 ## bot stands still and holds fire, for a still of the character's form).
@@ -538,6 +540,13 @@ func _new_run(seed_code: String) -> void:
 					or (r.layout != null and r.layout.shape == config["room"]):
 				sim.enter_room(r.id, -1)
 				break
+	# Art pass --boss-hp=F (screenshots, clips): the boss of the room starts with that share of its
+	# hit points, so a late phase or the finale can be filmed without the whole fight;
+	# --boss-free=T frees it after T ticks (the bot's start weapon does not reach it from a corner).
+	if config.has("boss_hp"):
+		for e in sim.enemies.count:
+			if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
+				sim.enemies.hp[e] = maxf(sim.enemies.hp[e] * clampf(float(config["boss_hp"]), 0.0, 1.0), 0.5)
 	# v0.14 --senior=T (screenshots): the Super Senior bar full, the next transformation tier T
 	# (the bot presses the power button with two colleagues about).
 	# v0.15b: the bar needs the Twenty-Year Service Pin; a screenshot with --senior is given it.
@@ -1662,6 +1671,10 @@ func _physics_process(_delta: float) -> void:
 		var ar = pack.enemy_defs()[sim.floor.boss_type].get("arena", null)
 		still = ar is Dictionary and bool(ar.get("still", false))
 	_drift.visible = not cin and not still
+	# Art pass (lore-q3 section 25): nor the fight's effects. The room stands still from the
+	# power-off (the effects do not step), so a ring or a swing caught mid-air stayed on screen
+	# through the whole ending (the "stray aura ring" of the reviews).
+	_fx.visible = not cin
 	# (the touch buttons come back for "On?": a tap on USE turns it on)
 	if _q3_ending or _power_state == 1:
 		_touch.visible = false
@@ -1766,6 +1779,11 @@ func _physics_process(_delta: float) -> void:
 	sim.step(move, aim, use, card, power)
 	tick_ms = lerpf(tick_ms, (Time.get_ticks_usec() - t0) / 1000.0, 0.1)
 	ticks += 1
+	if config.has("boss_free") and ticks == int(config["boss_free"]):
+		for e in sim.enemies.count:
+			if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
+				sim.damage_enemy(e, sim.enemies.hp[e] * 100.0 + 1.0, 0)
+				break
 	if _sfx != null:
 		_sfx.follow(sim)
 	_after_step()
@@ -4316,6 +4334,10 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["floor"] = int(a.substr(8))
 		elif a.begins_with("--room="):
 			c["room"] = a.substr(7)
+		elif a.begins_with("--boss-hp="):
+			c["boss_hp"] = float(a.substr(10))
+		elif a.begins_with("--boss-free="):
+			c["boss_free"] = int(a.substr(12))
 		elif a.begins_with("--status="):
 			c["status"] = Array(a.substr(9).split(",", false))
 		elif a.begins_with("--types="):

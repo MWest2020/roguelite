@@ -7,7 +7,7 @@ extends Node2D
 ## on the room view: the floor; his own edge bends in god.gdshader).
 ## Asleep (phase 1) the dark bulk round Rack 0 breathes slowly, its voids shut; at the burst he
 ## wakes over a second (voids open, pseudopods reach out, the edge splits into colours, space
-## bends); freed he lingers, limp, until the power is cut, then drains back into the rack.
+## bends); freed he lingers, limp, until the power is cut, then is pulled back into the rack.
 ## The boss's data `god` {dy: world units from its feet to his centre, rx, ry: his half size in
 ## pixels}. View only: reads the sim, never changes it. Under the object layer (the heard
 ## reticle, the piper pools and the power switch stay on top) and every shot and character.
@@ -19,6 +19,13 @@ const WAKE_TIME := 1.0
 ## cadence of hand-drawn pixel animation) and shown from it in between: the shader is the most
 ## expensive thing on screen, and a phone should not pay for it twice as often as it shows.
 const UPDATE_EVERY := 2
+## Art pass (lore-q3 section 25): his top stays under the boss bar. When the camera is low (the
+## player at the hall's front) he is flattened from the top by up to SQUASH_MAX px, his lower edge
+## (where his bulk blocks walking) staying where it is, so no part of him runs under the HUD.
+const HUD_CLEAR := 36.0
+const SQUASH_MAX := 58.0
+## His outline's lumps and wobble reach this far past his radii.
+const LUMP := 16.0
 
 var sim: CoreSim
 var pack: ThemePack
@@ -40,6 +47,11 @@ var _woke_tick := -1
 var _last_hp := -1.0
 var _flash := 0
 var _seen_burst := false
+
+
+## How many pixels he is flattened by when his unflattened top would show at screen row `top_y`.
+static func squash_for(top_y: float) -> float:
+	return clampf(HUD_CLEAR - top_y, 0.0, SQUASH_MAX)
 
 
 func _ready() -> void:
@@ -115,6 +127,7 @@ func update_view() -> void:
 	var feet: Vector2
 	var awake := 0.0
 	var grow := 1.0
+	var pull := 0.0
 	var tell := 0.0
 	var phase := 0
 	if e >= 0:
@@ -139,18 +152,28 @@ func update_view() -> void:
 		awake = 0.45
 		phase = 2
 		if drain >= 0.0:
-			grow = clampf(1.0 - drain / drain_time, 0.0, 1.0)
-			awake *= grow
+			# (art pass: a pull-in, not a shrink: he stirs, and streams into the rack; god.gdshader)
+			pull = clampf(drain / drain_time, 0.0, 1.0)
+			awake = 0.45 + 0.45 * pull
 	visible = true
-	# (draining, he sinks back into the rack: his centre goes down to the cabinet's middle)
-	var centre_w := feet + Vector2(0.0, lerpf(-112.0, float(g.get("dy", -170.0)), grow))
-	position = GameView.to_screen(centre_w)
+	var dy := float(g.get("dy", -170.0))
+	position = GameView.to_screen(feet + Vector2(0.0, dy))
 	var radii := Vector2(float(g.get("rx", 150.0)), float(g.get("ry", 88.0)))
+	# his top under the boss bar: flattened from the top by what the camera hides of him
+	var ry0 := radii.y
+	var squash := squash_for(position.y - GameView.cam.y - radii.y - LUMP)
+	radii.y -= squash / 2.0
+	position.y += floorf(squash / 2.0)
+	# (the rack's middle, 112 world units over its feet, in pixels from his centre)
+	var sink := Vector2(0.0, (-112.0 - dy) * GameView.SCALE - floorf(squash / 2.0))
 	var tsec := float(sim.tick) * CoreSim.DT
 	_mat.set_shader_parameter("t", tsec)
 	_mat.set_shader_parameter("radii", radii)
 	_mat.set_shader_parameter("awake", awake)
 	_mat.set_shader_parameter("grow", grow)
+	_mat.set_shader_parameter("pull", pull)
+	_mat.set_shader_parameter("sink", sink)
+	_mat.set_shader_parameter("vsq", radii.y / maxf(ry0, 1.0))
 	_mat.set_shader_parameter("clamped", 1.0 if phase >= 2 and e >= 0 else 0.0)
 	_mat.set_shader_parameter("tell", tell)
 	_mat.set_shader_parameter("flash", 1.0 if _flash > 0 else 0.0)
@@ -172,7 +195,7 @@ func update_view() -> void:
 	_mat.set_shader_parameter("dancers", dn)
 	# (a new picture every UPDATE_EVERY frames; the warp and the position follow every frame)
 	_frame += 1
-	if _frame % UPDATE_EVERY == 0 or _flash > 0:
+	if _frame % UPDATE_EVERY == 0 or _flash > 0 or pull > 0.0:
 		_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_set_warp(awake > 0.05)
 	if _warp_on:
@@ -180,5 +203,5 @@ func update_view() -> void:
 		var host := get_parent() as Node2D
 		_warp_mat.set_shader_parameter("centre", position + (host.position if host != null else Vector2.ZERO))
 		_warp_mat.set_shader_parameter("t", tsec)
-		_warp_mat.set_shader_parameter("radii", radii * grow)
+		_warp_mat.set_shader_parameter("radii", radii * grow * (1.0 - pull))
 		_warp_mat.set_shader_parameter("amp", awake)
