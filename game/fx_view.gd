@@ -622,6 +622,16 @@ func _telegraphs() -> void:
 		if en.mv_state[e] == EnemyPool.MV_WINDUP:
 			var fill := clampf(1.0 - en.mv_t[e] / maxf(en.mv_len[e], 0.001), 0.0, 1.0)
 			match kind:
+				"shot" when str(at.get("form", "")) == "audience":
+					# Arena pass 2: the Q&A: a blinking pixel ring over every seat that will ask
+					# (CoreSim.audience_spots), not a lane from the boss.
+					var cq := red
+					cq.a = 0.55 + 0.4 * fill
+					for spot in sim.audience_spots(t, int(at.get("count", 1))):
+						if spot.distance_to(sim.player_pos) < CoreSim.AUDIENCE_CLEAR:
+							continue
+						var sc := GameView.to_screen(spot)
+						PixelDraw.ring(self, sc, 7.0 - 3.0 * fill, cq, 1 if blink else 2, 0, Color(pal["ink"], 0.6))
 				"shot":
 					# v0.11 an aimed shot: a dashed line per bullet (or short spokes all round for a
 					# ring), filling up as the windup runs out; fixed once the aim is locked.

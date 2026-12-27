@@ -247,3 +247,19 @@ func test_teams_without_volunteers_opens_the_floor() -> void:
 	for k in range(before, s.eshots.count):
 		check(s.eshots.pos[k].y > RoomLayout.INNER.end.y - 70, "from the bottom wall")
 		check(s.eshots.vel[k].y < 0.0, "towards the player")
+
+
+## Arena pass 2 (review): no question is born next to the player; the seats are fixed.
+func test_the_qa_spares_the_spot_by_the_player() -> void:
+	var r := boss_sim("NYARL009")
+	var s: CoreSim = r[0]
+	var e: int = r[1]
+	var t: int = s.enemies.type[e]
+	var qa: Dictionary = s.enemy_defs[t]["attacks"][attack_index(s, t, "nyarl_qa")]
+	var spots := s.audience_spots(t, int(qa["count"]))
+	s.player_pos = spots[2] + Vector2(0, -20)
+	var before: int = s.eshots.count
+	s._enemy_fire(e, qa, s.player_pos - s.enemies.pos[e])
+	eq(s.eshots.count - before, int(qa["count"]) - 1, "the seat by the player keeps quiet")
+	for k in range(before, s.eshots.count):
+		check(s.eshots.pos[k].distance_to(s.player_pos) >= CoreSim.AUDIENCE_CLEAR, "clear of the player")

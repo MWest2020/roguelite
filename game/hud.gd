@@ -1364,6 +1364,11 @@ func _boss_bar() -> void:
 				if ph is Dictionary and ph.has("below"):
 					var nx := floorf(r.position.x + r.size.x * float(ph["below"]))
 					draw_rect(Rect2(nx, r.position.y - 1.0, 1.0, r.size.y + 2.0), _c("ink"))
+		# Arena pass 2 (agy): a dark backing under the name, so busy walls (the hall's curtain
+		# studs) do not run into its letters.
+		if _small != null:
+			var nw := _small.get_string_size(tr(def["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x
+			draw_rect(Rect2(138, y - 9, nw + 4, 8), Color(_c("ink"), 0.7))
 		_say(_small, SMALL_SIZE, tr(def["name"]), Vector2(140, y - 2), _c("paper"))
 		row += 1
 
