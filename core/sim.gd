@@ -3815,7 +3815,8 @@ func _update_enemies() -> void:
 		if _pattern_on(e, def) and def["pattern"].has("guarded"):
 			_refresh_taken_mult(e)
 		if (charmed or afraid or quiet != 0 or enemies.stun[e] > 0.0) and enemies.mv_state[e] != EnemyPool.MV_NONE \
-				and enemies.mv_state[e] != EnemyPool.MV_PHASE and enemies.mv_state[e] != EnemyPool.MV_BURROW:
+				and enemies.mv_state[e] != EnemyPool.MV_PHASE and enemies.mv_state[e] != EnemyPool.MV_BURROW \
+				and not _is_phase_first(e, def):
 			# A status or a shove breaks a move off (its pose goes with it), and any combo it opened.
 			enemies.mv_state[e] = EnemyPool.MV_NONE
 			enemies.mv_feint[e] = 0
@@ -4149,11 +4150,34 @@ func _phase_start(e: int, ph: Dictionary, to_player: Vector2) -> void:
 		enemies.pat_cd[e] = 0.0
 
 
+## Arena pass 2: the move under way is its phase's set opening (`first`: the mask swap's crawl),
+## which a stun or a status does not break off.
+func _is_phase_first(e: int, def: Dictionary) -> bool:
+	if not def.get("pattern", null) is Dictionary:
+		return false
+	var phases: Array = def["pattern"].get("phases", [])
+	if phases.is_empty():
+		return false
+	var ph: Dictionary = phases[clampi(enemies.pat_phase[e], 0, phases.size() - 1)]
+	return ph.has("first") and int(ph["first"]) == int(enemies.mv_attack[e])
+
+
 func _pattern_fits(e: int, def: Dictionary, at: Dictionary, dist: float) -> bool:
 	if not _moves_on(e, def, at):
 		return false
 	if dist > float(at.get("reach", 1.0e9)) or dist < float(at.get("min_reach", 0.0)):
 		return false
+	# Arena pass 2: `needs` "allies" (someone it summoned stands: a rally) or "alone" (nobody does:
+	# Nyarlathotep's Q&A once his volunteers are down).
+	var needs := str(at.get("needs", ""))
+	if needs == "allies" or needs == "alone":
+		var any := false
+		for o in enemies.count:
+			if o != e and enemies.alive[o] != 0 and enemies.summoned[o] != 0:
+				any = true
+				break
+		if any != (needs == "allies"):
+			return false
 	return not (at.get("kind", "shot") == "summon" and _summon_full(at))
 
 
@@ -5412,6 +5436,10 @@ func _summon(e: int, at: Dictionary) -> void:
 ##     the same way; `gap` neighbours left out at a random place (the way through).
 ##   form "close": `count` shots on a circle of `ring` units round the PLAYER, flying inwards;
 ##     `gap` neighbours left out (the way out). Spots inside a wall or furniture are skipped.
+##   form "audience" (arena pass 2): `count` shots from the seats along the bottom wall (above
+##     the thrower's arena `lip`), spread over the room's width, each aimed at the player.
+##   `reverse`: a spiral turns back half way; `origin` [x, y]: where a fan leaves the body.
+##   An attack's `needs` "allies" / "alone": only while someone it summoned stands / nobody does.
 ##   volleys: the form fires that many times, `volley_gap` s apart, each turned `turn` degrees
 ##     further (a spiral); a wall or a closing ring is aimed anew each volley. A volley stops when
 ##     its thrower is freed, held by the tentacle or the room ends.
@@ -5452,6 +5480,23 @@ func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0, may_
 	var shape := EnemyShotPool.shape_index(shot.get("shape", "circle"))
 	var dmg := float(shot.get("damage", 1.0))
 	var form := str(shot.get("form", "fan"))
+	if form == "audience":
+		# Arena pass 2: the audience asks (Nyarlathotep's Q&A): the shots leave from the seats along
+		# the bottom wall, spread over the hall, each aimed at the player; he only points.
+		var lip := 44
+		var ar = enemy_defs[enemies.type[e]].get("arena", null)
+		if ar is Dictionary:
+			lip = int(ar.get("lip", lip))
+		var y := float(RoomLayout.INNER.end.y - lip - 10)
+		var w := float(RoomLayout.INNER.size.x - 80)
+		for k in n:
+			var x := RoomLayout.INNER.position.x + 40.0 + w * (k + 0.5) / float(n) + rng.combat.randf_range(-18.0, 18.0)
+			var at := Vector2(x, y)
+			if not room.is_open(at):
+				continue
+			var d := (player_pos - at).rotated(jitter * 2.0).normalized()
+			eshots.add(at, d * speed, shape, dmg, enemies.type[e], st_i, st_t)
+		return
 	if form == "wall" or form == "close":
 		var gap := clampi(int(shot.get("gap", 2)), 0, maxi(n - 1, 0))
 		var spots: Array[Vector2] = []
@@ -6179,6 +6224,8 @@ func _apply_arena() -> void:
 			for k in l.obstacles.size():
 				if k != l.terminal and l.obstacles[k] != RoomLayout.GONE and not l._is_wall(k):
 					l.remove_obstacle(k)
+			# Arena pass 2: the template's loose props (plants, paper) go with its furniture.
+			l.template = -1
 		for pr in arena.get("pillars", []):
 			l.add_fixture(Rect2i(int(pr[0]), int(pr[1]), int(pr[2]), int(pr[3])), true)
 		var lip := int(arena.get("lip", 0))

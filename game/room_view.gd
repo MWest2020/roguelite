@@ -112,12 +112,17 @@ func _draw() -> void:
 	var base := _tex("base" if variant == 0 else "base_%d" % variant)
 	if base != null:
 		draw_texture(base, Vector2.ZERO)
+	# Arena pass 2: the boss's hall has a stage curtain along the back wall instead of the office.
+	var hall := _is_hall()
+	if hall:
+		_draw_curtain()
 	for d in [0, 1, 3]:
 		_draw_door(d)
 	# v0.13 the inner walls of a closet or a hallway, under everything that stands in the room.
 	_draw_inner_walls(room)
 	# v0.12 (Mark, 15 Dec 2026: "fewer, more quality"): no loose papers or chairs on the floor.
-	_draw_decor(room)
+	if not hall:
+		_draw_decor(room)
 	for o in _wall_obstacles(room):
 		if o.get_center().y <= mid:
 			_draw_prop(o, true)
@@ -268,3 +273,27 @@ func _draw_decor(room: RoomLayout) -> void:
 				free = false
 		if free:
 			_put(s[0], foot, s[2])
+
+
+## Arena pass 2: this is the floor boss's room and the boss has an `arena` (the town hall).
+func _is_hall() -> bool:
+	if not sim.floor_mode or sim.floor == null or sim.floor.room(sim.room_id).kind != "boss":
+		return false
+	var bt: int = sim.floor.boss_type
+	return bt >= 0 and bt < pack.enemy_defs().size() and pack.enemy_defs()[bt].get("arena", null) is Dictionary
+
+
+## Arena pass 2: the hall's curtain (props.hall_curtain, tiled) over the back wall's face.
+func _draw_curtain() -> void:
+	var rel: String = pack.meta.get("props", {}).get("hall_curtain", "")
+	if rel.is_empty() or not ResourceLoader.exists(pack.dir + rel):
+		return
+	var t := pack.texture(rel)
+	var x0 := GameView.to_screen(Vector2(RoomLayout.INNER.position.x, 0)).x
+	var x1 := GameView.to_screen(Vector2(RoomLayout.INNER.end.x, 0)).x
+	var y := WALL_FOOT - 2.0 - t.get_height()
+	var x := x0
+	while x < x1:
+		var w := minf(t.get_width(), x1 - x)
+		draw_texture_rect_region(t, Rect2(Vector2(x, y).floor(), Vector2(w, t.get_height())), Rect2(0, 0, w, t.get_height()))
+		x += t.get_width()

@@ -3606,7 +3606,10 @@ func _render(stepped := true) -> void:
 			var frac: float = en.hp[k] / maxf(en.max_hp[k], 1.0)
 			var pat = pack.enemy_defs()[t].get("pattern", null)
 			if pat is Dictionary and pat.get("phases", []).size() > 1:
-				if en.mv_state[k] == EnemyPool.MV_BURROW or not _shown_phase.has(en.id[k]):
+				# Arena pass 2: a phase with `reveal` (the unmasking) shows at once, from the bow on:
+				# the mask comes off as he bows, not after the crawl.
+				var cur_ph: Dictionary = pat["phases"][clampi(int(en.pat_phase[k]), 0, pat["phases"].size() - 1)]
+				if en.mv_state[k] == EnemyPool.MV_BURROW or not _shown_phase.has(en.id[k]) or cur_ph.get("reveal", false):
 					_shown_phase[en.id[k]] = int(en.pat_phase[k])
 				var shown: int = _shown_phase[en.id[k]]
 				frac = 1.0 if shown <= 0 else float(pat["phases"][mini(shown, pat["phases"].size() - 1)].get("below", 1.0)) - 0.0001

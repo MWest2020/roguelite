@@ -1820,20 +1820,6 @@
    "recover": 0.3,
    "pose": "beckon"
   },
-  "nyarl_venn": {
-   "_doc": "Lore phase 3, Nyarlathotep (Self-Managing Teams): a closing ring of Venn circles round you, one way out",
-   "kind": "shot",
-   "form": "close",
-   "windup": 0.8,
-   "shape": "circle",
-   "interval": 6.0,
-   "delay": 2.0,
-   "speed": 70,
-   "count": 12,
-   "ring": 170,
-   "gap": 3,
-   "pose": "inflate"
-  },
   "nyarl_candour_slam": {
    "_doc": "Lore phase 3, Nyarlathotep (Radical Candour): a hop-slam with the mic stand; feedback culture stays behind (Toxic, 3 s)",
    "kind": "slam",
@@ -1952,11 +1938,26 @@
    "time": 3.5,
    "recover": 0.4,
    "pose": "cheer",
+   "needs": "allies",
    "allyStatus": {
     "status": "weekend",
     "radius": 420,
     "seconds": 4.0
    }
+  },
+  "nyarl_qa": {
+   "_doc": "Arena pass 2, Nyarlathotep (Self-Managing Teams, once his volunteers are down): he opens the floor for questions: he points the stick at the audience and the seats along the bottom wall each ask one (chat bubbles flying at you); he still only facilitates",
+   "kind": "shot",
+   "form": "audience",
+   "needs": "alone",
+   "windup": 0.9,
+   "shape": "circle",
+   "interval": 3.2,
+   "delay": 0.6,
+   "speed": 85,
+   "count": 5,
+   "recover": 0.4,
+   "pose": "cheer"
   }
  },
  "enemies": [
@@ -4347,7 +4348,8 @@
      "nyarl_bounce": "_b",
      "nyarl_erupt": "",
      "nyarl_crescents": "_b",
-     "nyarl_rally": "_b"
+     "nyarl_rally": "_b",
+     "nyarl_qa": "_b"
     },
     "aim_sheet": "anim/boss-nyarl-digital-aim.png",
     "aim": {
@@ -4422,6 +4424,7 @@
     "nyarl_pivot",
     "nyarl_volunteers",
     "nyarl_rally",
+    "nyarl_qa",
     "nyarl_candour_slam",
     "nyarl_spiral",
     "nyarl_burst",
@@ -4483,7 +4486,8 @@
       "guard": 0.5,
       "moves": [
        "nyarl_volunteers",
-       "nyarl_rally"
+       "nyarl_rally",
+       "nyarl_qa"
       ],
       "gap": [
        0.5,
@@ -4525,6 +4529,7 @@
      {
       "below": 0.1,
       "roar": 0.5,
+      "reveal": true,
       "first": "nyarl_crawl",
       "combo": {
        "nyarl_crawl": "nyarl_crescents"
