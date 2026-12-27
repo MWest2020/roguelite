@@ -752,3 +752,29 @@ floor 7. agy: Nyarlathotep art 5.5, boss design 5.5, audience/arena 3.5, polish 
   - a stage lip that keeps the audience strip clear of the arena;
   - the boss bar's mask icon;
   - B.U.D.D.Y.'s shots still come out over its screen.
+
+## 15. Improvement round on Nyarlathotep (27 Dec 2026)
+
+The coordinator's list after the phase 3 preview, from the open points of §14:
+
+- **The town hall** (an enemy's `arena`, `CoreSim._apply_arena`):
+  - the boss room's furniture is taken out (the lore terminal stays);
+  - two AV-rack pillars block shots, as cover between the stage and the floor;
+  - a stage lip along the bottom wall blocks walking but not shots, with a gap at a bottom door,
+    so the seated audience has its own strip;
+  - a projector screen on the back wall shows the current mask's emblem;
+  - floors 1-14 are untouched, because only a boss with `arena` changes its room.
+- **Self-Managing Teams as designed:**
+  - he calls the two volunteers, then only facilitates: he raises the talking stick and gives them
+    Weekend (`nyarl_rally`), and they do the attacking;
+  - he takes half damage while one stands (the guard);
+  - the Venn ring is gone from his own moves.
+- **The reversing spiral:** a shot's `reverse` turns the volleys back half way (Radical Candour,
+  six volleys).
+- **B.U.D.D.Y.'s shots** leave low on the kiosk (a shot's `origin`), not over its screen.
+- **Art:**
+  - the suit has a lilac rim light and is a value lighter against the violet floor;
+  - the masks are bigger and distinct at game scale;
+  - the stick and mic stand are thicker;
+  - there is no starfield before the unmasked phase;
+  - the Team mask's second set is the rally.

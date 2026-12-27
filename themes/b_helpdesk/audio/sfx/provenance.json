@@ -752,6 +752,15 @@
    "sample_rate": 22050,
    "sha256": "1d43e70aa718bd2fb102d75dfef113f8cac4f11f5733dc29d2853ae04c6c0188"
   },
+  "boss_nyarlathotep-tell-rally.ogg": {
+   "kind": "move",
+   "enemy": "boss_nyarlathotep",
+   "boss": true,
+   "style": "a slide clicker, muffled applause, a low hum; rally shape on top",
+   "seed": 910357332,
+   "sample_rate": 22050,
+   "sha256": "b58f540829ffbc544097e3aceec308f9c24a1b18c05b8eef361f367aa51681cc"
+  },
   "boss_nyarlathotep-tell-shot.ogg": {
    "kind": "move",
    "enemy": "boss_nyarlathotep",
