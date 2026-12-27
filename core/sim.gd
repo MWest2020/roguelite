@@ -357,7 +357,7 @@ var _room_tick0 := 0
 var pulse_charging: Dictionary = {}
 ## Lore phase 2 tethers (an enemy type's `tether` {snap, damage, width}): pairs of enemy ids
 ## tied together, the ids whose tie tore for good, and this tick's pairs as pool indices [a, b]
-## for the game to draw.
+## for the game to draw (enemy ids: resolve with enemies.slot_of, the pool compacts after kills).
 var _tether_of: Dictionary = {}
 var _tether_torn: Dictionary = {}
 var tether_pairs: Array = []
@@ -5880,19 +5880,25 @@ func _update_pulses() -> void:
 		var pulse: Dictionary = lab_kinds[kind][4]
 		var period := maxi(int(round(float(pulse.get("every", 4.0)) / DT)), 30)
 		var charge := mini(int(round(float(pulse.get("charge", 1.0)) / DT)), period - 1)
-		var t := (tick - _room_tick0 + k * 37) % period
-		if tick - _room_tick0 < period / 2:
-			continue
+		var elapsed := tick - _room_tick0
+		var t := (elapsed + k * 37) % period
+		# A grace after entering, and never a ring whose charge (the tell) began inside it.
+		var grace := period / 2
 		if t >= period - charge:
-			pulse_charging[k] = true
-		elif t == 0:
-			var c := Vector2(room.obstacles[k].get_center())
+			if elapsed - (t - (period - charge)) >= grace:
+				pulse_charging[k] = true
+		elif t == 0 and elapsed - charge >= grace:
+			var box := Rect2(room.obstacles[k])
+			var c := box.get_center()
 			var n := maxi(int(pulse.get("count", 10)), 1)
 			var speed := float(pulse.get("speed", 85.0)) * shot_speed_mult
 			var shape := maxi(EnemyShotPool.SHAPES.find(str(pulse.get("shape", "circle"))), 0)
+			var half := box.size / 2.0
 			for i in n:
 				var d := Vector2.RIGHT.rotated(TAU * i / n + float(k) * 0.3)
-				eshots.add(c + d * 18.0, d * speed, shape, 1.0, -1)
+				# From the box's edge along d (inside the rig a shot would die on its own obstacle).
+				var reach := minf(half.x / maxf(absf(d.x), 0.001), half.y / maxf(absf(d.y), 0.001))
+				eshots.add(c + d * (reach + EnemyShotPool.RADIUS[shape] + 2.0), d * speed, shape, 1.0, -1)
 
 
 ## Lore phase 2: a floor vent's state now: 0 quiet, 1 rattling (the tell), 2 gusting.
@@ -5929,7 +5935,8 @@ const VENT_DIRS: Array[Vector2] = [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vect
 ## Lore phase 2: the gust pushes the player and the colleagues in its strip along it (walls and
 ## furniture stop them), and slows nothing else.
 func _update_vents() -> void:
-	if room.vents.is_empty() or vents_cfg.is_empty():
+	# Not once the room is clear: a gust must never carry the player out through an open door.
+	if room.vents.is_empty() or vents_cfg.is_empty() or doors_open:
 		return
 	var push := float(vents_cfg.get("push", 150.0)) * DT
 	for v in room.vents:
@@ -6002,7 +6009,10 @@ func _update_tethers() -> void:
 			_tether_torn[id] = true
 			_tether_torn[id2] = true
 			continue
-		tether_pairs.append([a, b])
+		tether_pairs.append([id, id2])
+		# A second's grace after entering the room: the tie shows before it can hurt.
+		if tick - _room_tick0 < 60:
+			continue
 		var near := Geometry2D.get_closest_point_to_segment(player_pos, pa, pb)
 		var w := float(tc.get("width", 7.0)) / 2.0 + PLAYER_RADIUS
 		if near.distance_to(player_pos) <= w and near.distance_to(pa) > enemies.radius[a] and near.distance_to(pb) > enemies.radius[b]:

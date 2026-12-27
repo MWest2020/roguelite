@@ -31,13 +31,29 @@ def line(a, p0, p1, wd, col):
     thick(a, p0, p1, wd, col)
 
 
-def screen_eyes(a, x0, y0, sw, sh, eyes, stage, ew=3, gap=None, mouth_col=(214, 222, 236), crooked=0, ring=False):
+def screen_eyes(a, x0, y0, sw, sh, eyes, stage, ew=3, gap=None, mouth_col=(214, 222, 236), crooked=0, ring=False, keep=False):
     """A face of light on a dark screen whose top-left is (x0, y0): two eyes (or a void with many
     on stage 3) and a short mouth. Eyes: glow, angry, wide, shut, flare, dark (off: freed)."""
     teal, mint, off = TEAL, (226, 255, 250), (84, 92, 116)
     gap = gap if gap is not None else max(2, sw - 2 * ew - 4)
     ex = [x0 + (sw - (2 * ew + gap)) // 2, x0 + (sw - (2 * ew + gap)) // 2 + ew + gap]
     ey = y0 + max(1, sh // 3 - 1)
+    if stage == 3 and eyes != "dark" and keep:
+        # (R&D floor) the face kept on stage 3: its own expressive eyes and mouth on a violet void, a third eye
+        rect(a, x0, y0, x0 + sw - 1, y0 + sh - 1, (52, 36, 110))
+        for k in range(sw * sh // 9):
+            px(a, x0 + (k * 7 + 3) % sw, y0 + (k * 5 + 1) % sh, (34, 24, 72))
+        screen_eyes(a, x0, y0, sw, sh, eyes, 0, ew, gap, mouth_col, crooked, ring)
+        for q in range(sw):                                  # (the face's dark cut-outs take the void's colour)
+            for v in range(sh):
+                if tuple(a[y0 + v + Cell.M, x0 + q + Cell.M, :3]) == PR_SCREEN:
+                    a[y0 + v + Cell.M, x0 + q + Cell.M, :3] = (52, 36, 110)
+        u, v = x0 + sw // 2 - 1, y0
+        if eyes == "shut":
+            rect(a, u, v + 1, u + 1, v + 1, (90, 70, 140))
+        else:
+            rect(a, u, v, u + 1, v + 1, TEAL); px(a, u, v, (226, 255, 250))
+        return
     if stage == 3 and eyes != "dark":
         rect(a, x0, y0, x0 + sw - 1, y0 + sh - 1, (52, 36, 110))
         for k in range(sw * sh // 9):
@@ -188,7 +204,7 @@ def proto_frame(m, stage=0, **p):
     sw_, sh_ = mw - side - 4, mh - 5
     scx, scy = mx0 + 2, my0 + 2
     rect(mon, scx, scy, scx + sw_ - 1, scy + sh_ - 1, PR_SCREEN)
-    screen_eyes(mon, scx, scy, sw_, sh_, eyes, st, ew=3)
+    screen_eyes(mon, scx, scy, sw_, sh_, eyes, st, ew=3, keep=True)
     if eyes != "dark":
         px(mon, mx0 + mw - side - 3, my1 - 1, (120, 244, 110) if g("led", "on") == "on" else (255, 84, 84))
     # the sticker (a pictogram: a small rocket on a yellow square, no letters) and a strip of tape over a corner
@@ -324,6 +340,11 @@ K_FACE, K_FACE_SH = (255, 214, 80), (214, 160, 40)
 K_NOTE = (255, 230, 96)
 
 
+K_WARN, K_WARN_SH = (246, 132, 60), (190, 78, 46)          # the phase-2 face: amber going red
+K_WARN_BG, K_WARN_SCAN = (112, 30, 48), (134, 42, 60)
+SPARK = (255, 226, 110)
+
+
 def buddy_frame(m, stage=0, **p):
     g = p.get
     CW, G = Cell.W, Cell.GROUND
@@ -336,46 +357,53 @@ def buddy_frame(m, stage=0, **p):
     cx = CW // 2 - 2 + g("dx", 0)
     hop = g("hop", 0)
     tall = g("tall", 0) - g("drop", 0)                      # (make_sheet's in-breath: drop -1 = a row taller)
-    rear = g("rear", 0)                                      # leaning into a rush: the back lifted, the front low
+    squat = g("squat", 0)                                    # the box sunk onto its casters (the stems give), 0-2
+    push = g("push", 0)                                      # the screen pushed forward out of its housing, px
     tilt = g("tilt", 0)                                      # the screen tipped forward on its hinge, 0-4
-    BW = 38 if not front else 40
+    phase = (g("smoke", 0) + g("roll", 0) + tall + 3) % 3    # what flickers (sparks, smoke) from frame to frame
+    BW = (38 if not front else 40) + g("swell", 0)          # (swell: a pixel or two wider, the squash and stretch of a print)
     side = 0 if front else 5
     BH = 50 + tall
-    bot = G - 5 - hop
+    bot = G - 5 - hop + squat
     x0 = cx - (BW + side) // 2
     y0 = bot - BH
     layers = []
+    # The kiosk stays upright and level, as the printer does (Mark, round 8: nothing leans or slants):
+    # its poses come from a squat onto its casters, a swell, a hop and the screen pushed forward.
+    us = (3, BW - 4, BW + side - 3) if not front else (3, BW // 2, BW - 4)
+    turn = lambda x, y: (x, y)
+    yb = lambda u: bot
 
-    # casters: four, on stems; locked (`lock`): a red tab on each, the wheel still
     cast = part()
-    for i, u in enumerate((3, BW - 4, BW + side - 3) if not front else (3, BW // 2, BW - 4)):
-        X = x0 + u
-        up = hop + (rear if u < BW // 2 else 0)
-        stem_top = bot + 1 - (rear if u < BW // 2 else 0)
-        rect(cast, X, stem_top, X, G - 4 - up + 1, (120, 126, 150))
+    for i, u in enumerate(us):
+        X, Y = turn(x0 + u, bot)
+        X, Y = int(round(X)), int(round(Y))
+        up = hop + (bot - Y)
+        rect(cast, X, Y + 1, X, G - 4 - up + 1, (120, 126, 150))
         caster(cast, X + 1, G - up, g("roll", 0) + i, i == 2 and not front, g("spin", False))
         if g("lock", False):
             rect(cast, X + 2, G - 4 - up, X + 3, G - 3 - up, (226, 56, 66))
     layers.append((10, outline(cast)))
 
     body = part()
-    yb = lambda u: bot - (rear * (BW - u) // BW if rear else 0)       # the floor line climbs to the back when it leans
     for u in range(BW + side):
-        top_ = y0                                             # (the top stays level: only the floor line climbs, as the printer's)
-        b_ = yb(min(u, BW - 1))
         col = K_BODY if u < BW else (K_BODY_SH if u < BW + side - 1 else K_BODY_SH2)
-        rect(body, x0 + u, top_ + (2 if u >= BW else 0), x0 + u, b_, col)
-    rect(body, x0, y0, x0 + 1, bot, K_BODY_HI)
-    # the header: a rounded cap with an accent stripe and a status light
-    rect(body, x0 - 1, y0 - 4, x0 + BW, y0, K_ACCENT)
+        rect(body, x0 + u, y0 + (2 if u >= BW else 0), x0 + u, yb(u), col)
+        b_ = yb(u)                                            # the accent stripe along the foot, following the floor line
+        px(body, x0 + u, b_ - 4, K_ACCENT if u < BW else K_ACCENT_SH)
+        px(body, x0 + u, b_ - 3, K_ACCENT if u < BW else K_ACCENT_SH)
+        if u < BW:
+            px(body, x0 + u, b_ - 2, K_BODY_SH)
+    rect(body, x0, y0, x0 + 1, yb(0) - 5, K_BODY_HI)
+    rect(body, x0 - 1, y0 - 4, x0 + BW, y0, K_ACCENT)        # the header, its stripe and status light
     rect(body, x0, y0 - 5, x0 + BW - 1, y0 - 5, K_ACCENT)
     rect(body, x0 - 1, y0 - 4, x0 + BW - 6, y0 - 4, (140, 178, 250))
     if side:
         rect(body, x0 + BW + 1, y0 - 3, x0 + BW + side - 1, y0 + 1, K_ACCENT_SH)
-    led = g("led", "on")
+    led = g("led", "on" if not cracked else "red")
     if eyes != "dark":
         rect(body, x0 + BW - 5, y0 - 3, x0 + BW - 4, y0 - 2, {"on": (120, 244, 110), "red": (255, 84, 84), "off": (70, 78, 96)}[led])
-    # the paper slot and a strip of receipt peeking out; flashing when it prints
+    # the paper slot; printing, it flashes and the receipt rolls out, down the front and along the floor
     sy = y0 + 32
     flash = g("flash", 0)
     rect(body, x0 + 5, sy, x0 + BW - 6, sy + 2, K_BODY_SH2)
@@ -383,118 +411,155 @@ def buddy_frame(m, stage=0, **p):
     if flash:
         rect(body, x0 + 4, sy - 1, x0 + BW - 5, sy - 1, (255, 236, 130))
         rect(body, x0 + 4, sy + 3, x0 + BW - 5, sy + 3, (255, 236, 130))
-    paper = g("paper", 1)
-    for k in range(paper):                                    # the receipt it prints: a till roll curling down
-        yy = sy + 2 + k
-        xx = x0 + BW // 2 - 6 + (k // 4 if k > 6 else 0)
-        rect(body, xx, yy, xx + 9, yy, PAPER)
-        if k % 2 == 1:
-            rect(body, xx + 2, yy, xx + 6 - (k % 4 == 1), yy, (164, 170, 190))
-    # a speaker grille and the accent stripe low on the front
-    for gy in range(sy + 6, sy + 12, 2):
+    for gy in range(sy + 6, sy + 12, 2):                      # the speaker grille
         for gx in range(x0 + 5, x0 + 16, 2):
             px(body, gx, gy, K_BODY_SH)
-    rect(body, x0, bot - 4, x0 + BW - 1, bot - 3, K_ACCENT)
-    rect(body, x0, bot - 2, x0 + BW - 1, bot - 2, K_BODY_SH)
-    if side:
-        rect(body, x0 + BW, bot - 4, x0 + BW + side - 1, bot - 3, K_ACCENT_SH)
     layers.append((20, outline(body)))
+    paper = g("paper", 1)
+    if paper:
+        pl = part()
+        xx = x0 + BW // 2 - 6
+        floor_y = G - 2
+        for k in range(paper):
+            yy = sy + 2 + k
+            if yy < floor_y:
+                rect(pl, xx, yy, xx + 9, yy, PAPER)
+                if k % 2 == 1:
+                    rect(pl, xx + 2, yy, xx + 6 - (k % 4 == 1), yy, (164, 170, 190))
+            else:                                             # on the floor it runs out in front, curling at its end
+                j = yy - floor_y
+                rect(pl, xx + 10 + j * 2, floor_y - 1, xx + 11 + j * 2, floor_y, PAPER)
+                if j % 2:
+                    px(pl, xx + 10 + j * 2, floor_y, (164, 170, 190))
+        layers.append((25, outline(pl)))
 
     # the screen, hinged at its foot: tipped forward it grows shorter and its top edge shows
     scr = part()
     sw, sh0 = BW - 4, 27
     sh = sh0 - tilt * 2
-    sx0, sy1 = x0 + 2, y0 + 29
+    if push:                                                  # the empty housing behind a screen pushed forward
+        rect(scr, x0 + 1, y0 + 29 - sh0, x0 + 1 + push, y0 + 30, (36, 38, 58))
+    sx0, sy1 = x0 + 2 + push, y0 + 29
     sy0 = sy1 - sh + 1
     rect(scr, sx0 - 1, sy0 - 1, sx0 + sw, sy1 + 1, (58, 62, 88))
-    if tilt:                                                  # the panel's top surface toward us, the housing dark behind
+    if tilt:
         rect(scr, sx0 - 1, sy0 - 1 - tilt, sx0 + sw, sy0 - 2, (196, 202, 220))
         rect(scr, sx0 - 1, sy0 - 1 - tilt, sx0 + sw, sy0 - 1 - tilt, (236, 240, 250))
-    void = st == 3 and eyes != "dark"
-    rect(scr, sx0, sy0, sx0 + sw - 1, sy1, (52, 36, 110) if void else K_SCREEN_BG if eyes != "dark" else PR_SCREEN)
+    void = st == 3 and eyes != "dark" and not cracked
+    bg, scan = ((52, 36, 110), (40, 28, 88)) if void else (K_WARN_BG, K_WARN_SCAN) if cracked else (K_SCREEN_BG, (76, 122, 204))
+    rect(scr, sx0, sy0, sx0 + sw - 1, sy1, bg if eyes != "dark" else PR_SCREEN)
     if eyes != "dark":
-        for k in range(sh // 3):                              # a faint scan of rows
-            rect(scr, sx0, sy0 + k * 3 + 1, sx0 + sw - 1, sy0 + k * 3 + 1, (40, 28, 88) if void else (76, 122, 204))
-    # the clip-art face: a round yellow smiley filling the screen. Stage 3 (the R&D floor) keeps it, so the
-    # boss still reads as itself: the screen behind it a violet void, a third eye open on its brow.
+        for k in range(sh // 3):
+            rect(scr, sx0, sy0 + k * 3 + 1, sx0 + sw - 1, sy0 + k * 3 + 1, scan)
     fcx, fcy = sx0 + sw // 2, sy0 + sh // 2
     r = min(sw, sh) // 2 - 1
+    face, face_sh = (K_WARN, K_WARN_SH) if cracked else (K_FACE, K_FACE_SH)
     if eyes != "dark":
-        if True:
-            for yy in range(-r, r + 1):
-                hw = int(round(math.sqrt(max(0.0, r * r - yy * yy) * (1.0 if tilt == 0 else 1.0))))
-                rect(scr, fcx - hw, fcy + yy, fcx + hw, fcy + yy, K_FACE)
-                px(scr, fcx + hw, fcy + yy, K_FACE_SH)
-            px(scr, fcx - r + 2, fcy - r + 2, (255, 250, 210))
+        # the clip-art face (kept on stage 3 so the boss reads as itself: a void behind it, a third eye)
+        for yy in range(-r, r + 1):
+            hw = int(round(math.sqrt(max(0.0, r * r - yy * yy))))
+            rect(scr, fcx - hw, fcy + yy, fcx + hw, fcy + yy, face)
+            px(scr, fcx + hw, fcy + yy, face_sh)
+        px(scr, fcx - r + 2, fcy - r + 2, (255, 250, 210))
         ey = fcy - max(2, r // 3) - 1
         exs = (fcx - r // 2 - 1, fcx + r // 2 - 1)
-        if st == 3:                                           # the third eye on the brow and two in the void's corners
-            pts = [(fcx - 2, fcy - r + 2), (sx0 + 2, sy1 - 3), (sx0 + 2, sy0 + 2)]
-            for (u, v) in pts:
+        if st == 3:
+            for (u, v) in [(fcx - 2, fcy - r + 2), (sx0 + 2, sy1 - 3), (sx0 + 2, sy0 + 2)]:
                 if eyes == "shut":
                     rect(scr, u, v + 1, u + 2, v + 1, (52, 40, 86))
                 else:
                     big = eyes in ("wide", "flare")
                     rect(scr, u - big, v - big, u + 2 + big, v + 2 + big, TEAL)
                     px(scr, u + 1, v + 1, (255, 255, 255) if eyes == "flare" else (226, 255, 250))
-        if True:
-            for i, u in enumerate(exs):
-                v = ey + (1 if cracked and i == 1 else 0)
-                if eyes == "shut":
-                    rect(scr, u, v + 2, u + 2, v + 2, (110, 70, 40))
-                elif cracked and i == 1 and eyes not in ("flare",):     # the loading ring in place of the eye
-                    for k, (du, dv) in enumerate(((1, 0), (2, 0), (3, 1), (3, 2), (2, 3), (1, 3), (0, 2), (0, 1))):
-                        px(scr, u + du, v + dv, TEAL if (k + g("ring", 0)) % 8 < 5 else (64, 70, 110))
-                    px(scr, u + 1, v, (226, 255, 250))
-                elif eyes == "flare":
-                    rect(scr, u - 1, v - 1, u + 3, v + 4, TEAL); rect(scr, u, v, u + 2, v + 3, (255, 255, 255))
-                elif eyes == "wide":
-                    rect(scr, u, v - 1, u + 2, v + 3, TEAL); px(scr, u + 1, v, (226, 255, 250))
-                else:
-                    rect(scr, u, v, u + 2, v + 4, TEAL); px(scr, u + 1, v + 1, (226, 255, 250))
-                    if eyes == "angry":
-                        px(scr, u + (2 if i == 0 else 0), v, K_FACE); px(scr, u + 1 if i == 0 else u + 1, v, K_FACE)
-            my = fcy + max(2, r // 3)                         # the smile, a dark curve (lopsided once cracked)
-            mw = r + 2
-            for k in range(-mw // 2, mw // 2 + 1):
-                e_ = mw // 2 - abs(k)
-                dv = 0 if e_ > 2 else -1 if e_ > 0 else -2      # a clip-art smile: a U with its ends turned up
-                if cracked:
-                    dv += (1 if k > 1 else 0) + (1 if k > mw // 2 - 2 else 0)
-                if eyes in ("wide", "flare"):
-                    rect(scr, fcx + k - 1, my - 1, fcx + k - 1, my + 1, (110, 44, 44))
-                elif eyes == "shut" and not cracked:
-                    px(scr, fcx + k - 1, my + 1, (110, 70, 40))
-                else:
-                    rect(scr, fcx + k - 1, my + dv, fcx + k - 1, my + dv + (1 if e_ > 0 else 0), (110, 70, 40))
+        for i, u in enumerate(exs):
+            v = ey + (1 if cracked and i == 1 else 0)
+            if eyes == "shut":
+                rect(scr, u, v + 2, u + 2, v + 2, (110, 70, 40))
+            elif cracked and i == 1 and eyes != "flare":        # phase 2: a big loading ring for an eye
+                ring_ = ((1, -1), (2, -1), (3, 0), (4, 1), (4, 2), (3, 3), (2, 4), (1, 4), (0, 3), (-1, 2), (-1, 1), (0, 0))
+                for k, (du, dv) in enumerate(ring_):
+                    px(scr, u + du, v + dv, TEAL if (k + phase * 4) % 12 < 8 else (90, 40, 60))
+                px(scr, u + 2, v - 1, (226, 255, 250))
+            elif eyes == "flare":
+                rect(scr, u - 1, v - 1, u + 3, v + 4, TEAL); rect(scr, u, v, u + 2, v + 3, (255, 255, 255))
+            elif eyes == "wide":
+                rect(scr, u, v - 1, u + 2, v + 3, TEAL); px(scr, u + 1, v, (226, 255, 250))
+            else:
+                rect(scr, u, v, u + 2, v + 4, TEAL); px(scr, u + 1, v + 1, (226, 255, 250))
+                if eyes == "angry" or cracked:                 # a scowl (phase 2 always): the inner top corner cut
+                    px(scr, u + (2 if i == 0 else 0), v, face)
+        my = fcy + max(2, r // 3)
+        mw = r + 2
+        for k in range(-mw // 2, mw // 2 + 1):
+            e_ = mw // 2 - abs(k)
+            dv = 0 if e_ > 2 else -1 if e_ > 0 else -2        # a clip-art smile: a U with its ends turned up
+            if cracked:                                       # phase 2: a frown, lopsided
+                dv = -dv + (1 if k > 2 else 0)
+            mc = (110, 70, 40) if not cracked else (90, 20, 30)
+            if eyes in ("wide", "flare"):
+                rect(scr, fcx + k - 1, my - 1, fcx + k - 1, my + 1, (110, 44, 44))
+            elif eyes == "shut" and not cracked:
+                px(scr, fcx + k - 1, my + 1, mc)
+            else:
+                rect(scr, fcx + k - 1, my + dv, fcx + k - 1, my + dv + (1 if e_ > 0 else 0), mc)
     else:
-        px(scr, fcx, fcy, (84, 92, 116))                     # freed: the kiosk goes dark, one standby dot
-    if cracked:                                               # the crack: a jagged white line across the glass, a spider at its start
-        pts = [(sx0 + sw - 3, sy0 + 1), (sx0 + sw - 6, sy0 + 5), (sx0 + sw - 5, sy0 + 8), (sx0 + sw - 10, sy0 + 13),
-               (sx0 + sw - 12, sy0 + 12), (sx0 + 6, sy1 - 3), (sx0 + 3, sy1 - 1)]
-        prev = pts[0]
-        for q in pts[1:]:
-            n = max(abs(q[0] - prev[0]), abs(q[1] - prev[1]), 1)
+        px(scr, fcx, fcy, (84, 92, 116))
+    if cracked:
+        # the fracture: a burst from an impact near the top right corner, every crack a light line with
+        # a dark one beside it (so it reads at 1x), a ring round the impact, a shard knocked darker
+        ix, iy = sx0 + sw - 8, sy0 + 5
+        ends = [(sx0, sy0 + 2), (sx0, fcy + 2), (sx0 + 4, sy1), (fcx, sy1), (sx0 + sw - 1, sy1 - 3), (sx0 + sw - 1, sy0),
+                (sx0 + sw - 14, sy0)]
+        for (ex_, ey_) in ends:
+            n = max(abs(ex_ - ix), abs(ey_ - iy), 1)
             for k in range(n + 1):
-                X = prev[0] + (q[0] - prev[0]) * k // n
-                Y = min(max(prev[1] + (q[1] - prev[1]) * k // n, sy0), sy1)
-                px(scr, X, Y, (236, 244, 255))
-            prev = q
-        for (du, dv) in ((-2, -1), (-1, 1), (1, 2), (2, 0)):
-            px(scr, sx0 + sw - 6 + du, sy0 + 5 + dv, (200, 214, 240))
+                X = ix + (ex_ - ix) * k // n + (1 if (k // 4) % 2 and k > 3 else 0)
+                Y = min(max(iy + (ey_ - iy) * k // n, sy0), sy1)
+                px(scr, X, Y, (240, 246, 255))
+                px(scr, X + 1, min(Y + 1, sy1), (34, 30, 48))
+        for t in range(0, 360, 30):
+            px(scr, ix + int(round(3 * math.cos(math.radians(t)))), iy + int(round(3 * math.sin(math.radians(t)))), (220, 230, 250))
+        for yy in range(sy0, iy):                             # a shard knocked out of true: darker
+            for xx in range(ix + 1, min(ix + 1 + (iy - yy), sx0 + sw)):
+                q = scr[yy + Cell.M, xx + Cell.M]
+                if q[3] and tuple(q[:3]) not in ((240, 246, 255), (34, 30, 48)):
+                    scr[yy + Cell.M, xx + Cell.M, :3] = (q[:3] * 0.55).astype(np.uint8)
     layers.append((30, outline(scr)))
-    LAST["head_bottom"] = sy1
-    LAST["grip"] = (sx0 + sw, sy0 + sh // 2)
+    LAST["head_bottom"] = int(round(turn(sx0, sy1)[1]))
+    gxy = turn(sx0 + sw, sy0 + sh // 2)
+    LAST["grip"] = (int(round(gxy[0])), int(round(gxy[1])))
     LAST["hands"] = {"a": LAST["grip"], "b": LAST["grip"]}
 
-    # the sticky note: a blank yellow square on the screen's corner, a little askew in a jolt
-    note = part()
-    nx, ny = (x0 + BW - 6, y0 + 1 - g("note", 0)) if not front else (x0 + BW - 7, y0 + 1)
+    note = part()                                             # the sticky note: a blank yellow square (half off once cracked)
+    nx, ny = (x0 + BW - 6 + push, y0 + 1 - g("note", 0)) if not front else (x0 + BW - 7, y0 + 1)
+    if cracked:
+        nx, ny = nx + 2, ny + 4
     rect(note, nx, ny, nx + 5, ny + 5, K_NOTE)
     rect(note, nx, ny + 5, nx + 5, ny + 5, (214, 180, 60))
     px(note, nx + 5, ny, (255, 250, 210))
     layers.append((35, outline(note)))
 
+    fx = []
+    if cracked and side and eyes != "dark":
+        # the side panel hanging open: the guts inside (wires in three colours), the door swung out, sparks
+        guts = part()
+        gx0, gy0, gy1 = x0 + BW, y0 + 7, y0 + 30
+        rect(guts, gx0, gy0, gx0 + side - 1, gy1, (36, 32, 52))
+        for k, yy in enumerate(range(gy0 + 2, gy1 - 1, 3)):
+            col = ((226, 56, 66), (255, 214, 72), (90, 140, 240))[k % 3]
+            for xx in range(gx0, gx0 + side):
+                px(guts, xx, yy + ((xx + k) % 2), col)
+        rect(guts, gx0 + side + 1, gy0 + 2, gx0 + side + 2, gy1 + 2, (184, 190, 208))      # the door, swung out
+        rect(guts, gx0 + side + 1, gy0 + 2, gx0 + side + 1, gy1 + 2, (226, 230, 240))
+        layers.append((40, outline(guts)))
+        sp_ = (((0, 4), (2, 0), (-1, 10)), ((1, 6), (-2, 13), (3, 2)), ((2, 3), (0, 11), (-2, 16)))[phase]
+        fx.append(THINGS["stars"](gx0 + side + 1, gy0, pts=sp_, col=SPARK))
+        sm = part()                                           # the smoke: a thick wisp rising from the top
+        for i, (du, dv, s) in enumerate(((0, -2, 3), (1, -5, 3), (0, -8, 2), (2, -10, 3), (1, -13, 2), (3, -15, 2))):
+            du += (1 if (i + phase) % 2 else 0)
+            rect(sm, x0 + BW - 12 + du, y0 - 5 + dv, x0 + BW - 12 + du + s - 1, y0 - 5 + dv + s - 1,
+                 (200, 200, 214) if i < 3 else (160, 160, 178))
+        fx.append(sm)
     if st >= 2:                                               # cables hanging out of the paper slot
         cab = part()
         for k, u in enumerate((6, 10, 15, 19, 22)):
@@ -503,24 +568,22 @@ def buddy_frame(m, stage=0, **p):
             for i in range(ln):
                 uu = x0 + u + int(round(math.sin(i * 0.7 + k) * 1.3))
                 px(cab, uu, sy + 2 + i, cc[1] if i == ln - 1 else cc[0])
-        layers.append((32, cab))
-    if cracked and eyes != "dark":                            # a thin wisp of smoke from the top
-        smoke = part()
-        k0 = g("smoke", 0)
-        for i, (du, dv, s) in enumerate(((3, -2, 2), (4, -5, 2), (3, -8, 1), (5, -10, 2), (4, -13, 1))):
-            du += (1 if (i + k0) % 2 else 0)
-            rect(smoke, x0 + BW - 10 + du, y0 - 5 + dv, x0 + BW - 10 + du + s - 1, y0 - 5 + dv + s - 1,
-                 (176, 176, 196) if i < 3 else (140, 140, 160))
-        layers.append((50, smoke))
+        fx.append(cab)
 
-    out = blank()
-    core = np.zeros(out.shape[:2], bool)
+    box_ = blank()                                            # the box and all that is fixed to it, turned as one piece
     for z, lyr in sorted(layers, key=lambda q: q[0]):
-        over(out, lyr)
-        if z not in (10, 50, 32):
-            core |= lyr[..., 3] > 0
-    for th in g("things", []):
-        over(out, THINGS[th["kind"]](cx + th["x"], G + th["y"], **th["kw"]))
+        if z != 10:
+            over(box_, lyr)
+    fx_ = blank()
+    for lyr in fx:
+        over(fx_, lyr)
+    out = blank()
+    over(out, layers[0][1])                                   # the casters
+    over(out, box_)
+    over(out, fx_)
+    core = box_[..., 3] > 0
+    for th_ in g("things", []):
+        over(out, THINGS[th_["kind"]](cx + th_["x"], G + th_["y"], **th_["kw"]))
     contour(out, core, g("tell", None))
     return fit(out, f"buddy{'-cracked' if cracked else ''}-c{stage} {p.get('_tag', '?')}")
 
@@ -529,51 +592,50 @@ def buddy_rows():
     speed = lambda y=-40: LINESP(((-27, y, 4, False), (-25, y + 10, 5, False), (-27, y + 20, 4, False), (-25, y + 30, 3, False)))
     chime = lambda: LINESP(((18, -66, 2, True), (21, -62, 2, False), (17, -70, 2, False)), col=(255, 244, 170))
     cards = lambda pts: PT("prompts", 0, 0, pts=pts)
+    squeal = lambda: LINESP(((-20, -3, 2, False), (17, -3, 2, False), (-22, -7, 2, True), (19, -7, 2, True)), col=(255, 244, 170))
+    sparks = lambda x: PT("stars", x, -2, pts=((0, 0), (-3, -3)), col=SPARK)
+    burst = lambda: LINESP(((-24, -26, 4, False), (19, -26, 4, False), (-22, -32, 3, False), (18, -32, 3, False),
+                            (-22, -20, 3, False), (18, -20, 3, False)), col=(255, 244, 170))
     rows = dict(
-        # idle: it hums, the status light blinks, the face smiles a little wider, the note flutters
         idle=[w(), w(tall=1), w(led="off", note=1, smoke=1), w(eyes="shut", smoke=1)],
-        # it rolls: the casters turn, it bobs and the screen wobbles a beat behind (6 frames)
         walk=[w(roll=0, hop=1, smoke=0), w(roll=1, tall=-1, smoke=1), w(roll=2, smoke=0, note=1),
               w(roll=3, hop=1, smoke=1), w(roll=0, tall=-1, smoke=0), w(roll=1, smoke=1, note=1)],
-        # the prompt fan: a polite chime, then the screen tips forward toward you
-        windup=[w(tilt=1, things=[chime()]), w(tilt=2, dx=-1, tall=1, things=[chime()]),
-                w(tell="shot", tilt=4, dx=-2, eyes="wide", things=[chime()])],
-        attack=[w(tilt=4, dx=1, rear=2, eyes="angry",
-                  things=[cards(((19, -60), (21, -50))), LINESP(((17, -54, 2, False), (17, -44, 2, False)))]),
-                w(tilt=2, dx=0, tall=-2, eyes="glow", things=[cards(((21, -58),))]),
-                w(tilt=1, tall=-3, eyes="shut", led="red", things=[PT("puffs", 6, -76, pts=((0, 0, 2), (3, -2, 1)), col=(206, 226, 255))])],
-        # the print: the slot flashes and whirs, a receipt rolls out, a receipt bot hops off
-        windup_b=[w(flash=1, paper=3), w(flash=1, paper=6, tall=1, eyes="wide"),
-                  w(tell="soft", flash=1, paper=10, tall=2, eyes="wide", led="red",
-                    things=[LINESP(((-20, -48, 3, False), (17, -48, 3, False), (-19, -42, 2, False), (16, -42, 2, False)), col=(255, 244, 170))])],
-        attack_b=[w(flash=0, paper=2, tall=-2, things=[PT("receipt_bot", 20, -1), PT("receipt_bot", -21, -1, f=1),
-                                                       DUSTP((14, -2, 1), (-15, -2, 1))]),
-                  w(paper=1, tall=-1, things=[PT("receipt_bot", 23, -2, f=1), PT("receipt_bot", -21, -1)]),
-                  w(paper=1, eyes="shut", tall=-2, things=[PT("puffs", 6, -76, pts=((0, 0, 2), (3, -2, 1)), col=(206, 226, 255))])],
-        # the rush: the wheels lock with a squeak, it tips forward, then it goes
-        windup_c=[w(lock=True, tilt=1, eyes="angry", things=[LINESP(((-18, -3, 2, False), (16, -3, 2, False)), col=(255, 244, 170))]),
-                  w(lock=True, rear=3, tilt=2, dx=-1, eyes="angry",
-                    things=[LINESP(((-18, -3, 2, False), (16, -3, 2, False), (-20, -6, 2, True)), col=(255, 244, 170))]),
-                  w(tell="body", lock=True, rear=6, tilt=3, dx=-2, eyes="angry", led="red",
-                    things=[DUSTP((-20, -2, 2), (-23, -4, 2), (17, -2, 2)),
-                            LINESP(((-20, -3, 2, False), (18, -3, 2, False), (-22, -8, 2, True)), col=(255, 244, 170))])],
-        attack_c=[w(rear=6, tilt=3, dx=3, roll=2, eyes="angry", things=[speed(), DUSTP((-22, -1, 2), (-25, -3, 2), (-19, -4, 1))]),
-                  w(rear=3, tilt=2, dx=3, tall=-3, eyes="wide", things=[PT("stars", 20, -50, pts=((0, 0), (3, 10)), col=(255, 255, 255))]),
-                  w(tall=-4, dx=1, tilt=1, eyes="shut", led="red", things=[PT("swirl", 0, -64)])],
-        hit=[w(rear=0, dx=-4, tall=-3, tilt=2, eyes="shut", led="red", note=2,
+        # the prompt fan: a polite chime; it squats on its casters and pushes its screen out at you, the cards come out of it
+        windup=[w(tilt=1, push=1, squat=1, things=[chime()]), w(tilt=2, push=2, squat=2, smoke=1, things=[chime()]),
+                w(tell="shot", tilt=3, push=4, squat=2, tall=-1, eyes="wide", note=2, things=[chime()])],
+        attack=[w(tilt=2, push=4, tall=1, hop=1, eyes="angry",
+                  things=[cards(((21, -60), (23, -50))), LINESP(((19, -54, 2, False), (19, -44, 2, False)))]),
+                w(tilt=1, push=2, tall=-1, smoke=1, things=[cards(((22, -58),))]),
+                w(tall=-3, squat=1, eyes="shut", led="red", things=[PT("puffs", 6, -76, pts=((0, 0, 2), (3, -2, 1)), col=(206, 226, 255))])],
+        # the print: it swells, the slot flashes, the receipt pours out and runs along the floor; two bots hop off it
+        windup_b=[w(flash=1, paper=6, tall=1, swell=1), w(flash=1, paper=14, tall=2, swell=2, eyes="wide", smoke=1),
+                  w(tell="soft", flash=1, paper=22, tall=2, swell=2, hop=1, eyes="wide", led="red", things=[burst()])],
+        attack_b=[w(paper=26, tall=-3, swell=1, squat=1, things=[PT("receipt_bot", 22, -1), PT("receipt_bot", -21, -1, f=1), DUSTP((16, -2, 1), (-15, -2, 1))]),
+                  w(paper=10, tall=-1, smoke=1, things=[PT("receipt_bot", 24, -2, f=1), PT("receipt_bot", -21, -1)]),
+                  w(paper=2, eyes="shut", tall=-2, things=[PT("puffs", 6, -76, pts=((0, 0, 2), (3, -2, 1)), col=(206, 226, 255))])],
+        # the rush: the wheels lock with a squeak and sparks, the box drops and squats on them; then it shoves off forward
+        windup_c=[w(lock=True, squat=1, eyes="angry", things=[squeal(), sparks(-17)]),
+                  w(lock=True, squat=2, tall=-1, dx=-1, eyes="angry", smoke=1, things=[squeal(), sparks(-17), sparks(13)]),
+                  w(tell="body", lock=True, squat=2, tall=-2, dx=-2, eyes="angry", led="red",
+                    things=[squeal(), sparks(-18), sparks(14), DUSTP((-22, -2, 2), (-25, -4, 2), (18, -2, 2))])],
+        attack_c=[w(tall=1, tilt=2, push=2, dx=4, roll=2, eyes="angry",
+                    things=[speed(), sparks(-14), DUSTP((-22, -1, 2), (-25, -3, 2), (-19, -4, 1), (-28, -2, 1))]),
+                  w(tilt=1, dx=3, tall=-3, squat=1, eyes="wide", smoke=1, things=[PT("stars", 20, -50, pts=((0, 0), (3, 10)), col=(255, 255, 255))]),
+                  w(tall=-4, dx=1, eyes="shut", led="red", things=[PT("swirl", 0, -64)])],
+        hit=[w(dx=-3, tall=-3, tilt=2, eyes="shut", led="red", note=2,
                things=[LINESP(((22, -50, 4, False), (24, -42, 5, False), (22, -34, 3, False)))]),
-             w(dx=-2, tall=-1, tilt=1, eyes="shut")],
+             w(dx=-1, tall=-1, tilt=1, eyes="shut", smoke=1)],
         surprised=[w(hop=3, dx=-2, tall=2, eyes="wide", note=3,
                      things=[LINESP(((-22, -70, 2, True), (19, -72, 2, True)), col=(255, 244, 170))]),
-                   w(dx=-2, tall=-2, eyes="wide"),
+                   w(dx=-2, tall=-2, squat=1, eyes="wide", smoke=1),
                    w(tall=-3, tilt=2, eyes="shut", led="off", things=[PT("swirl", 0, -64)]),
-                   w(tall=3, eyes="wide", flash=1, paper=2),
-                   w(tall=1, hop=1, eyes="flare", led="red", flash=1, paper=6,
-                     things=[PT("zaps", 0, -40), LINESP(((-26, -60, 3, False), (22, -62, 3, False), (0, -82, 3, True)), col=(255, 255, 255))])],
-        run=[w(rear=3, tilt=2, dx=3, roll=0, things=[speed(-44), DUSTP((-22, -1, 2), (-25, -3, 1))]),
-             w(rear=3, tilt=2, dx=4, roll=2, hop=1, things=[speed(-42)]),
-             w(rear=3, tilt=2, dx=3, roll=0, things=[speed(-45), DUSTP((-22, -1, 2), (-25, -3, 1))]),
-             w(rear=3, tilt=2, dx=4, roll=2, hop=1, things=[speed(-43)])],
+                   w(tall=3, eyes="wide", flash=1, paper=4),
+                   w(tall=1, hop=1, eyes="flare", led="red", flash=1, paper=8, smoke=2,
+                     things=[PT("zaps", 0, -40), LINESP(((-26, -60, 3, False), (22, -62, 3, False), (0, -80, 3, True)), col=(255, 255, 255))])],
+        run=[w(push=2, squat=1, tilt=2, dx=3, roll=0, things=[speed(-44), DUSTP((-22, -1, 2), (-25, -3, 1))]),
+             w(push=2, squat=1, tilt=2, dx=4, roll=2, hop=1, smoke=1, things=[speed(-42)]),
+             w(push=2, squat=1, tilt=2, dx=3, roll=0, smoke=2, things=[speed(-45), DUSTP((-22, -1, 2), (-25, -3, 1))]),
+             w(push=2, squat=1, tilt=2, dx=4, roll=2, hop=1, things=[speed(-43)])],
         turn=[w(front=True, hop=1)],
     )
     rows["jolt"] = w(tall=2, hop=1, eyes="flare", led="red", flash=1)

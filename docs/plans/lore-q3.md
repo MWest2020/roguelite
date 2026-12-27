@@ -642,3 +642,30 @@ floor's boss. The mechanics are in `docs/reference/floors.md` ("Lore phase 2").
 
 Not in phase 2: the Prototype splitting into Hotfixes when freed (§4) is left out, because it
 needs a summon-on-freed in the Core. The rift frames stay cut (§9).
+
+**Review round (27 Dec 2026).** An independent Opus review (code 6, design 6.5, art 7.5, floor 7)
+and agy's (art 4.5-6.5, design 5.5, boss 6, floor 5) found:
+
+- **Fixed:**
+  - the rig's ring died on its own box (it now leaves from the box's edge, and a test checks that
+    the shots live);
+  - the first ring came with almost no tell;
+  - the tape could be drawn to the wrong colleague after a kill (it now keeps enemy ids);
+  - a gust could carry the player out of a cleared room;
+  - the test lab sat in the room farthest from the start (it is now the room nearest the boss,
+    with its computers taken out);
+  - a lone Synergy (they now come only as pairs);
+  - the tape was a 1 px line (it is now a ribbon as wide as it hurts, with a second's grace);
+  - vents could sit under furniture;
+  - the Ethics Board's buff covered the whole room (140 units, 3 s every 6.5 s);
+  - the Prototype's slam hit for a whole heart (it now does half);
+  - B.U.D.D.Y. had a thin phase 1 (citations added) and a phase 3 that came too late (now below
+    33 %, no feint), and is now 160 hit points at 0.9 in the lab;
+  - two text slips (the Dutch backronym, the doubled "Demo Day");
+  - the ∞ glyph (now 999+).
+- **Sent back to the art pass:** the stage-3 contrast on the violet floor, a cracked screen that
+  reads, more body in B.U.D.D.Y.'s poses, the Researcher's flask, and the Synergy's two tells.
+- **Open:**
+  - B.U.D.D.Y.'s three shot patterns still share row set A;
+  - the lab journal shows one page per visit;
+  - balance needs a bot measurement at floor 15.

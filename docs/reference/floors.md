@@ -308,13 +308,14 @@ New band keys (the Core stays theme-free; all of it is data):
 
 | Key | What |
 |---|---|
-| `computers` | the band's own computer kinds, packed like the global ones (`ThemePack`). A kind may carry `pulse` {every, charge, count, speed, shape}: it charges for `charge` s (`CoreSim.pulse_charging`; the game shows `<sprite>_charge`), then fires a ring of `count` shots every `every` s while the room has colleagues, each rig on its own beat (offset by its index; no RNG). It still bursts and chains like any computer. R&D: the test rig. |
-| `vents` | floor vents {chance, count [min, max], every, rattle, gust, push, reach, width}: placed on free floor of normal rooms (`FloorMap._draw_vents`, the layout stream, last), each with a direction and a phase. `CoreSim.vent_state` is quiet, then rattling (the tell) for `rattle` s, then gusting for `gust` s, when the player and colleagues in its strip are pushed along it. |
-| `elite.fixed` {group} and a group's `fixed_only` | the group is placed once per floor in the normal room nearest the boss (on the way), and is never drawn by chance. R&D: the test lab with B.U.D.D.Y. 2.0. |
+| `computers` | the band's own computer kinds, packed like the global ones (`ThemePack`). A kind may carry `pulse` {every, charge, count, speed, shape}: it charges for `charge` s (`CoreSim.pulse_charging`; the game shows `<sprite>_charge`), then fires a ring of `count` shots from the edge of its box every `every` s while the room has colleagues, each rig on its own beat (offset by its index; no RNG); never a ring whose charge began within the first half period after entering. It still bursts and chains like any computer. R&D: the test rig. |
+| `vents` | floor vents {chance, count [min, max], every, rattle, gust, push, reach, width}: placed on free floor of normal rooms (`FloorMap._draw_vents`, the layout stream, last), each with a direction and a phase. `CoreSim.vent_state` is quiet, then rattling (the tell) for `rattle` s, then gusting for `gust` s, when the player and colleagues in its strip are pushed along it; the game draws the strip faintly while it rattles and gusts. A cleared room's vents are still (no gust may carry the player out through an open door). Placed clear of the furniture. |
+| `elite.fixed` {group} and a group's `fixed_only` | the group is placed once per floor in the normal room nearest the boss room (fewest steps from it; a full room before a shaped one, one no chance champion took, then the lower id; no draw), and is never drawn by chance. The room's computers are taken out (a fair room for a mid-boss). R&D: the test lab with B.U.D.D.Y. 2.0. |
 | `host` | the canteen host of this band: `theme.json` `npcs.<host>` and the strings `NPC_<HOST>_NAME/HELLO/BUY/BROKE/FULL/JOKE` (R&D: the Head of R&D). |
 
 New enemy keys: `midboss` (a boss type that plays its `pattern`, its moves and its boss bar as a
 champion, rank 1: B.U.D.D.Y. 2.0); `tether` {snap, damage, width} (De Synergie: two of a type
-tie together in pool order; the line hurts like contact, and pulled past `snap` it tears for good;
-`CoreSim.tether_pairs` for the game's red tape); `anim.phase_sheet` {below, sheet, variants} (the
+tie together in pool order; the line hurts like contact (after a second's grace in a new room), and
+pulled past `snap` it tears for good; `CoreSim.tether_pairs` holds enemy ids for the game's red
+tape, drawn as wide as it hurts); `anim.phase_sheet` {below, sheet, variants} (the
 sheet a type swaps to under `below` of its hit points: B.U.D.D.Y. 2.0's cracked screen).

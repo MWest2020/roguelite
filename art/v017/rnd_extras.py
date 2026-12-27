@@ -42,12 +42,22 @@ IDS = {"de-onderzoeker": "de_onderzoeker", "de-synergie": "de_synergie", "de-eth
        "de-prototype": "de_prototype", "boss-buddy": "boss_buddy"}
 
 
-def walk_strip(sheet, cell):
+def walk_strip(sheet, cell, name=""):
     CW, CH = cell
     out = np.zeros((CH, CW * len(WALK_FRAMES), 4), np.uint8)
     for i, c in enumerate(WALK_FRAMES):
         out[:, i * CW:(i + 1) * CW] = sheet[CH:2 * CH, c * CW:(c + 1) * CW]
+    edges_clear(out, len(WALK_FRAMES), name)
     return out
+
+
+def edges_clear(strip, n, name):
+    """tests/unit/test_v14_art.gd: no frame of a characters/ strip may touch its left or right edge (the rim
+    shader would leak into the next frame). Refuse to write one that does."""
+    fw = strip.shape[1] // n
+    for k in range(n):
+        assert not strip[:, k * fw, 3].any() and not strip[:, k * fw + fw - 1, 3].any(), f"{name} frame {k} touches its side"
+
 
 
 def npc_strip():
@@ -67,7 +77,7 @@ def main():
             name = base + (f"-c{st}" if st else "")
             sh = np.asarray(Image.open(THEME / "anim" / f"{name}.png").convert("RGBA"))
             p = THEME / "characters" / f"{name}.png"
-            B.save(walk_strip(sh, cell), p)
+            B.save(walk_strip(sh, cell, name), p)
             written.append(p)
         if base in SOLES:
             steps, run = SD.measure(base, cell, SOLES[base])
@@ -91,7 +101,9 @@ def main():
         summary[IDS[base]] = dict(anim=e, sprite=f"characters/{base}.png", sprite_c3=f"characters/{base}-c3.png",
                                   walk_strip_frames=4, tells=rows["tells"])
     p = THEME / "characters" / "npc-hoofd-rnd.png"
-    B.save(npc_strip(), p)
+    npc = npc_strip()
+    edges_clear(npc, 4, "npc-hoofd-rnd")
+    B.save(npc, p)
     written.append(p)
     for wn in B.WARN:
         print("  !", wn)

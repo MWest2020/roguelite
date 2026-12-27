@@ -1236,7 +1236,7 @@
         {"nl": "Fijn!", "en": "Lovely!"},
         {"nl": "Bronnen?", "en": "Sources?"}
       ],
-      "BESTIARY_BOSS_BUDDY": {"nl": "Bureau-Ondersteunende Digitale Dienstverlenende Ypsilon, versie 2.0. Een kiosk op wieltjes met een clipart-glimlach. R&D bouwt hem stiekem als 'AI-wachtmuziek': hij moet iets heel ouds in slaap houden. Tegen een maandbedrag.", "en": "Business Utility Digital Desk Yes-man, version 2.0. A kiosk on wheels with a clip-art smile. R&D is secretly building him as 'AI hold music': he has to keep something very old asleep. For a monthly fee."},
+      "BESTIARY_BOSS_BUDDY": {"nl": "Bedrijfs-Ultieme Digitale Dienstverlenende Ypsilon, versie 2.0. Een kiosk op wieltjes met een clipart-glimlach. R&D bouwt hem stiekem als 'AI-wachtmuziek': hij moet iets heel ouds in slaap houden. Tegen een maandbedrag.", "en": "Business Utility Digital Desk Yes-man, version 2.0. A kiosk on wheels with a clip-art smile. R&D is secretly building him as 'AI hold music': he has to keep something very old asleep. For a monthly fee."},
       "BOSS_INTRO_BOSS_BUDDY": {"nl": "B.U.D.D.Y. 2.0 — 'Bijna Klaar Voor Productie'", "en": "B.U.D.D.Y. 2.0 — 'Almost Ready for Production'"},
       "BOSS_HINT_BOSS_BUDDY": [
         {"nl": "Achter een deur zoemt een kiosk. Op het scherm: 'Bijna klaar!'", "en": "Behind a door, a kiosk hums. On the screen: 'Almost ready!'"},
@@ -2283,7 +2283,7 @@
         {"nl": "Op een whiteboard: 'onbeperkte rekenkracht' met een hartje eromheen, in het handschrift van de CTO.", "en": "On a whiteboard: 'unlimited compute' with a little heart around it, in the CTO's handwriting."},
         {"nl": "Een keynote-klikker ligt naast het portaal. Iemand heeft vanochtend iets aangekondigd.", "en": "A keynote clicker lies next to the portal. Someone announced something this morning."}
       ],
-      "EVENT_RND_DEMO_NAME": {"nl": "Demodag", "en": "Demo Day"},
+      "EVENT_RND_DEMO_NAME": {"nl": "Livedemo", "en": "Live Demo"},
       "EVENT_RND_DEMO_SUB": {"nl": "Alles moet nu werken. Niets werkt nu.", "en": "Everything has to work now. Nothing works now."}
     }
   },
@@ -2424,7 +2424,7 @@
       {"nl": "LABJOURNAAL, DONDERDAG 16:58 — Het werkt. Er stapte iets uit in een goed pak en het vroeg naar HR.", "en": "LAB JOURNAL, THURSDAY 16:58 — It works. Something stepped out in a good suit and asked for HR."},
       {"nl": "LABJOURNAAL, 16:58 — Hij heeft een contract. HR noemt het een cultuurmatch. De klok noemt het 16:58.", "en": "LAB JOURNAL, 16:58 — He has a contract. HR calls it a culture fit. The clock calls it 16:58."},
       {"nl": "LABJOURNAAL, DAG 5 — De klokken staan stil. Het gebouw gaat omhoog. Rack 0 neuriet mee met de wachtmuziek.", "en": "LAB JOURNAL, DAY 5 — The clocks have stopped. The building is rising. Rack 0 is humming along to the hold music."},
-      {"nl": "LABJOURNAAL, DAG ∞ — We hebben de cloud boven de cloud gevonden. Hij staat in onze kelder. Het is gewoon de computer van iemand anders. Die iemand is heel oud.", "en": "LAB JOURNAL, DAY ∞ — We found the cloud above the cloud. It is in our basement. It is just someone else's computer. That someone is very old."}
+      {"nl": "LABJOURNAAL, DAG 999+ — We hebben de cloud boven de cloud gevonden. Hij staat in onze kelder. Het is gewoon de computer van iemand anders. Die iemand is heel oud.", "en": "LAB JOURNAL, DAY 999+ — We found the cloud above the cloud. It is in our basement. It is just someone else's computer. That someone is very old."}
     ]
   },
 

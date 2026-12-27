@@ -255,20 +255,28 @@ func _draw_elites(rng: RandomNumberGenerator, elite: Dictionary) -> void:
 		r.layout.waves = [wave]
 	var fixed: Dictionary = elite.get("fixed", {})
 	if fixed.has("group") and int(fixed["group"]) < groups.size():
-		var dist := distances()
 		var boss_id := -1
 		for r in rooms:
 			if r.kind == "boss":
 				boss_id = r.id
+		# The normal room nearest the boss room (steps from it), a full room rather than a closet,
+		# one no chance champion took, then the lower id. No draw.
+		var dist := distances_from(boss_id if boss_id >= 0 else 0)
 		var pick: Room = null
+		var best := []
 		for r in rooms:
 			if r.kind != "normal" or r.congregation:
 				continue
-			var d: int = dist[r.id] if r.id < dist.size() else 0
-			var pd: int = (dist[pick.id] if pick.id < dist.size() else 0) if pick != null else -1
-			if pick == null or d > pd or (d == pd and boss_id >= 0 and neighbours_of(r.id).has(boss_id)):
+			var key := [dist[r.id] if r.id < dist.size() and dist[r.id] >= 0 else 999,
+				0 if r.layout.shape.is_empty() else 1, 0 if r.elite < 0 else 1, r.id]
+			if pick == null or key < best:
 				pick = r
+				best = key
 		if pick != null:
+			# The lab is cleared of its computers: the mid-boss's rush and rings need a fair room.
+			for i in pick.layout.breakable.size():
+				if pick.layout.breakable[i] != 0:
+					pick.layout.remove_obstacle(i)
 			pick.elite = int(fixed["group"])
 			var g: Dictionary = groups[pick.elite]
 			pick.elite_hp = float(g.get("hp", 1.0))
@@ -399,11 +407,16 @@ func _dead_ends() -> Array[int]:
 
 ## Steps from the start room to every room (breadth first over the doors).
 func distances() -> PackedInt32Array:
+	return distances_from(0)
+
+
+## Steps from room `from` to every room (breadth first over the doors).
+func distances_from(from: int) -> PackedInt32Array:
 	var dist := PackedInt32Array()
 	dist.resize(rooms.size())
 	dist.fill(-1)
-	dist[0] = 0
-	var queue: Array[int] = [0]
+	dist[from] = 0
+	var queue: Array[int] = [from]
 	while not queue.is_empty():
 		var id: int = queue.pop_front()
 		for d in 4:
@@ -625,7 +638,20 @@ func _draw_vents(rng: RandomNumberGenerator, cfg: Dictionary) -> void:
 		for n in r.notes:
 			taken.append(n[1])
 		for k in rng.randi_range(int(count[0]), int(count[1])):
-			var at := r.layout.note_spot(rng, false, taken)
+			# Clear of the furniture, so the vent and its arrow are never hidden under a desk.
+			var at := Vector2.INF
+			for tries in 6:
+				var spot := r.layout.note_spot(rng, false, taken)
+				if spot == Vector2.INF:
+					break
+				var clear := true
+				for o in r.layout.obstacles:
+					if Rect2(o).grow(34.0).has_point(spot):
+						clear = false
+						break
+				if clear:
+					at = spot
+					break
 			if at == Vector2.INF:
 				break
 			taken.append(at)

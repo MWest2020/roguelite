@@ -551,10 +551,14 @@ HEADS.update(
                   eye="sly", pal=dict(H=(64, 50, 66), h=(42, 32, 46), L=(112, 94, 118), B=(240, 212, 128), b=(196, 160, 84),
                                       D=(60, 46, 62), m=(150, 60, 66))),
     ethicus=dict(map=ETHICUS, neck=(8, 14), near=(7, 7, 9, 8), far=(14, 7, 16, 8), mouth=(10, 11), ear_x=3,
-                 eye="specs", lens=True, pal=dict(D=(156, 152, 146), F=(92, 70, 60), m=(120, 52, 52), **GREY)),
+                 eye="specs", lens=True, pal=dict(D=(156, 152, 146), F=(204, 170, 96), m=(120, 52, 52), **GREY)),
     hoofd=dict(map=HOOFD_RND, neck=(8, 14), near=(8, 8, 10, 9), far=(15, 8, 16, 9), mouth=(12, 11), ear_x=3,
                eye="round", pal=dict(H=(176, 176, 182), h=(126, 126, 138), L=(222, 222, 228), D=(110, 110, 122), m=(140, 70, 74))),
 )
+# (stage 3 on the R&D floor: three short tentacles, and the goggles' glint and the Ethics Board's glasses stay out of the void)
+HEADS["onderzoeker"].update(face_letters="SsTncmauDEk", tent_n=3, tent_len=(3, 3))
+HEADS["synergie"].update(tent_n=3, tent_len=(3, 3))
+HEADS["ethicus"].update(face_letters="SsTncmauDEkw", tent_n=3, tent_len=(3, 3))
 for _k, _v in dict(
         onderzoeker=dict(map=ONDERZOEKER_T, neck=(9, 14), near=(4, 8, 7, 9), far=(12, 8, 15, 9), mouth=(9, 11), ear_x=2),
         synergie=dict(map=SYNERGIE_T, neck=(9, 14), near=(5, 7, 8, 8), far=(13, 7, 16, 8), mouth=(9, 11), ear_x=2),

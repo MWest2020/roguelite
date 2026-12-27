@@ -351,7 +351,7 @@ func _animate() -> void:
 		if _t(vkey) != null and vsp.texture != _t(vkey):
 			vsp.texture = _t(vkey)
 		vsp.position = vv[2] + (Vector2(1 if sim.tick % 4 < 2 else -1, 0) if st == 1 else Vector2.ZERO)
-	if not sim.tether_pairs.is_empty() or _tethers_drawn:
+	if not sim.tether_pairs.is_empty() or _tethers_drawn or not _vents.is_empty():
 		queue_redraw()
 	# v0.3: a suspicious monitor minimises the moment the player comes near ("nothing to see").
 	sus_events.clear()
@@ -488,15 +488,27 @@ func _draw() -> void:
 	_tethers_drawn = false
 	if sim == null:
 		return
+	# The vents' strips, faint, while they rattle and gust (where the push will go).
+	for vv in _vents:
+		var st := sim.vent_state(vv[1])
+		if st == 0:
+			continue
+		var z: Rect2 = sim.vent_zone(vv[1])
+		var r := Rect2(GameView.to_screen(z.position), z.size * GameView.SCALE)
+		draw_rect(r, Color("#C9B2FF", 0.05 if st == 1 else 0.1))
+		draw_rect(r, Color("#C9B2FF", 0.18 if st == 1 else 0.35), false, 1.0)
+		_tethers_drawn = true
 	for pr in sim.tether_pairs:
-		var a: int = pr[0]
-		var b: int = pr[1]
-		if a >= sim.enemies.count or b >= sim.enemies.count:
+		var a: int = sim.enemies.slot_of(int(pr[0]))
+		var b: int = sim.enemies.slot_of(int(pr[1]))
+		if a < 0 or b < 0:
 			continue
 		var pa := GameView.to_screen(sim.enemies.pos[a]) + Vector2(0, -16)
 		var pb := GameView.to_screen(sim.enemies.pos[b]) + Vector2(0, -16)
-		var sag := Vector2(0, 3)
+		var sag := Vector2(0, 2)
 		var mid := (pa + pb) / 2.0 + sag
-		draw_polyline(PackedVector2Array([pa, mid, pb]), Color("#14121C"), 3.0)
-		draw_polyline(PackedVector2Array([pa, mid, pb]), Color("#E5484D"), 1.0)
+		# A taut ribbon as wide as it hurts: an ink edge, the red tape, a light stripe.
+		draw_polyline(PackedVector2Array([pa, mid, pb]), Color("#14121C"), 5.0)
+		draw_polyline(PackedVector2Array([pa, mid, pb]), Color("#E5484D"), 3.0)
+		draw_polyline(PackedVector2Array([pa + Vector2(0, -1), mid + Vector2(0, -1), pb + Vector2(0, -1)]), Color("#FF9AA0"), 1.0)
 		_tethers_drawn = true

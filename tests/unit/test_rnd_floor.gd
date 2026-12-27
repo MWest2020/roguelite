@@ -75,6 +75,23 @@ func test_floor_15_is_rnd_with_the_test_lab() -> void:
 						labs += 1
 						eq(r.kind, "normal", "the test lab is a normal room")
 		eq(labs, 1, "seed %d: one test lab with B.U.D.D.Y. 2.0" % k)
+		# The lab is the normal room nearest the boss, and holds no computers.
+		var boss_id := -1
+		for r in s.floor.rooms:
+			if r.kind == "boss":
+				boss_id = r.id
+		var dist := s.floor.distances_from(boss_id)
+		var lab: FloorMap.Room = null
+		var nearest := 999
+		for r in s.floor.rooms:
+			if r.kind == "normal" and not r.congregation:
+				nearest = mini(nearest, dist[r.id])
+				for w in r.layout.waves:
+					for entry in w:
+						if int(entry[0]) == buddy:
+							lab = r
+		eq(dist[lab.id], nearest, "seed %d: the lab is the nearest normal room to the boss" % k)
+		eq(Array(lab.layout.breakable).count(1), 0, "seed %d: no computers in the lab" % k)
 
 
 ## B.U.D.D.Y. 2.0 is a champion (rank 1) that still plays its pattern and moves.
@@ -125,7 +142,13 @@ func test_test_rig_pulses() -> void:
 				s._update_pulses()
 				charged = charged or not s.pulse_charging.is_empty()
 				s.tick += 1
-				if s.eshots.count >= before + 8:
+				if s.eshots.count >= before + 8 and not fired:
+					# Review of #136: the ring must leave the rig, not die on its own obstacle.
+					s._update_enemy_shots()
+					var alive := 0
+					for i in s.eshots.count:
+						alive += 1 if s.eshots.dead[i] == 0 else 0
+					check(alive >= before + 8, "seed %d room %d: the ring leaves the rig (%d alive)" % [k, r.id, alive - before])
 					fired = true
 			check(charged and fired, "seed %d room %d: the rig charges and fires" % [k, r.id])
 			found = true
@@ -184,6 +207,7 @@ func test_synergy_tether() -> void:
 	s._update_tethers()
 	eq(s.tether_pairs.size(), 1, "the two tie together")
 	var hp: float = s.player_hp
+	s.tick += 61
 	s.player_iframes = 0.0
 	s.player_pos = Vector2(400, 300)
 	s._update_tethers()

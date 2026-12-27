@@ -792,3 +792,30 @@ contours; still no shear anywhere (no row or column is slid; cloth is added, not
   `shot` and play row set A; the lean of a rigid box is drawn as the printer's is (the floor line
   climbs, casters lift), never by rotating it. The NPC is in the rig's style (the other canteen
   hosts are older strips), a little shorter than `npc-kantine.png`'s figure.
+
+### R&D fix round (27 Dec 2026, after agy's review of the in-game screenshots)
+
+Same provenance (claude-opus-5-5, no image model, no reference images); same run commands.
+- **Stage 3 on the violet lab floor**: every new type's c3 sheet gets a finishing pass (`rnd.finish`,
+  called through a `post` hook in `build.main()` that no older type has): dark midtones lifted a step
+  and a 1 px light rim on the top-left edges, ink, tell contours and possessed teal left alone, no
+  pixel crossing the glow rule. The c3 heads of the three humans keep their identity: three short
+  tentacles instead of six long ones (`tent_n`, `tent_len` in heads.py), the Researcher's goggles
+  and the Ethics Board's glasses (now gold wire) kept out of the void (`face_letters`). The
+  Prototype keeps its own expressive screen face on c3 (a violet void behind it, a third eye).
+- **B.U.D.D.Y. phase 2** (`boss-buddy-cracked`): a red warning screen, a burst of double-line cracks
+  from an impact with a ring and a shard knocked darker, the clip-art face amber with a scowl, a
+  frown and a big loading ring for one eye, the side panel hanging open on coloured wires with
+  sparks, a thick smoke wisp, the sticky note half off.
+- **B.U.D.D.Y. poses**: the kiosk stays upright and level, as the printer does (Mark's round-8 call:
+  nothing leans or slants; a whole-box rotation was tried and taken out). The prompt fan squats it onto
+  its casters and pushes the screen forward out of its housing (the cards come out of the screen); the
+  print swells it a pixel or two and pours the receipt down the front and out along the floor; the
+  rush locks the wheels with sparks, drops the box two pixels into a squat, then shoves it forward
+  with speed lines and dust.
+- **Strips' rim rule** (tests/unit/test_v14_art.gd): no frame of a new characters/ strip touches its
+  side edges; the Synergy's tape is 7 px and never comes closer than 2 px to a cell side, and
+  `rnd_extras.py` refuses to write a strip that breaks the rule.
+- **Researcher**: a glowing flask (violet specks round it) in her near hand in idle, walk and run.
+- **Synergy**: A (`syn_memo`) spreads both arms wide with two memos in each hand (aim cell `memos4`,
+  four memos); B (`syn_aimed`) is a tight one-handed point and a flick off a straight arm.

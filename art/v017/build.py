@@ -387,7 +387,7 @@ class Head:
                 if ch_ != ".":
                     img[y + pt, x + pl] = (*pal[ch_], 255)
                     hm[y + pt, x + pl] = True
-                    facey[y + pt, x + pl] = ch_ in "SsTncmauDEkwF" and x > sp["ear_x"]
+                    facey[y + pt, x + pl] = ch_ in sp.get("face_letters", "SsTncmauDEkwF") and x > sp["ear_x"]      # (R&D: a head may keep its glasses or goggles out of the c3 void)
         sh = lambda b: [b[0] + pl, b[1] + pt, b[2] + pl, b[3] + pt]
         near, far = sh(sp["near"]), sh(sp["far"])
         mx, my = sp["mouth"][0] + pl, sp["mouth"][1] + pt
@@ -432,7 +432,7 @@ class Head:
                             img[y + dy_, x + dx_] = mint if (dx_, dy_) == (0, 0) else teal
         if stage >= 2:                                    # what hangs from the jaw
             cols = [((126, 164, 152), (79, 227, 208))] if stage == 2 else [((60, 160, 150), (79, 227, 208)), ((104, 72, 204), (154, 107, 255))]
-            n_ = 3 if stage == 2 else 6
+            n_ = 3 if stage == 2 else sp.get("tent_n", 6)        # (R&D: fewer, shorter tentacles keep a type readable)
             fx0, fx1 = pl + sp["ear_x"] + 2, near[0] + (far[2] - near[0])
             for k_ in range(n_):
                 x = fx0 + (fx1 - fx0) * k_ // max(n_ - 1, 1)
@@ -440,7 +440,7 @@ class Head:
                 if not len(col_):
                     continue
                 y_ = int(col_.max())
-                ln = (3 + (seed + k_ * 5) % 3) if stage == 2 else (6 + (seed + k_ * 7) % 9)
+                ln = (3 + (seed + k_ * 5) % 3) if stage == 2 else (sp["tent_len"][0] + (seed + k_ * 7) % sp["tent_len"][1]) if "tent_len" in sp else (6 + (seed + k_ * 7) % 9)
                 body_, tip_ = cols[k_ % len(cols)]
                 for i_ in range(ln):
                     xx = x + int(round(math.sin((i_ + k_ * 2 + seed) * 0.7) * (1.4 if stage == 3 else 0.6)))
@@ -3506,6 +3506,8 @@ def main():
         own = {}
         for st in stages:
             sh = make_sheet(base, cell, nrows, st, ch, rows, own if st == 0 else None)
+            if getattr(ch, "post", None):               # (R&D floor: a type's own finishing pass, art/v017/rnd.py)
+                sh = ch.post(sh, st, cell)
             sheets[(base, st)] = sh
             name = base + (f"-c{st}" if st else "")
             written.append(save(sh, THEME / "anim" / f"{name}.png"))
