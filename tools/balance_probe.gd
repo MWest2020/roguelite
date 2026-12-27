@@ -87,7 +87,7 @@ func _initialize() -> void:
 			if it != null:
 				start.append(it)
 		var s := CoreSim.new({"seed": code, "items": start, "enemy_defs": defs, "character_stats": char_stats,
-			"wave_sizes": pack.balance.waves(), "god_mode": god, "room_templates": pack.room_templates, "floor": true,
+			"wave_sizes": pack.balance.waves(), "god_mode": god, "room_templates": pack.room_templates, "band_templates": pack.band_templates, "floor": true,
 			"item_pool": pack.base_items(), "floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}),
 			"levels": pack.level_config()})
 		var rec := _run(s, defs, floors, build, human, melee_bot)

@@ -1964,7 +1964,10 @@
     "de_programmeur",
     "de_accountmanager",
     "de_klant",
+    "de_klant",
     "de_engagementboer",
+    "de_engagementboer",
+    "de_ambassadeur",
     "de_ambassadeur",
     "de_onderzoeker",
     "de_printer",
@@ -1974,9 +1977,9 @@
     "boss_azathoth"
    ],
    "screens": [
-   0,
-   0
-  ],
+    0,
+    0
+   ],
    "rivals": [
     [
      "de_developer",
@@ -2018,6 +2021,11 @@
      "de_programmeur",
      "de_ambassadeur",
      "de_influencer"
+    ],
+    [
+     "de_klant",
+     "de_engagementboer",
+     "de_ambassadeur"
     ]
    ],
    "elite": {
@@ -2044,20 +2052,27 @@
     "de_developer": "#7FE3FF",
     "de_programmeur": "#7FE3FF",
     "de_accountmanager": "#7FE3FF",
-    "de_klant": "#FFC36A",
-    "de_engagementboer": "#FFC36A",
-    "de_ambassadeur": "#FFC36A",
+    "de_klant": "#FFB04A",
+    "de_engagementboer": "#FFB04A",
+    "de_ambassadeur": "#FFB04A",
     "de_onderzoeker": "#D9A2FF",
     "de_printer": "#D9A2FF",
     "de_influencer": "#D9A2FF"
    },
-   "room_templates": ["wachtrij_lanes", "wachtkamer"],
-   "desks": [0, 0],
+   "room_templates": [
+    "wachtrij_slinger",
+    "wachtkamer_balie"
+   ],
+   "desks": [
+    0,
+    0
+   ],
    "space": 1.35,
    "queue_sign": true,
    "decor": false,
    "queue_music": true,
-   "host": "piper"
+   "host": "piper",
+   "wall_space": 40
   }
  ],
  "computers": [

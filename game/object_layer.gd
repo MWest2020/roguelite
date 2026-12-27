@@ -951,6 +951,11 @@ func _husk() -> void:
 		Rect2(0, 0, fw, tex.get_height()), Color(0.42, 0.40, 0.48, 1.0) if not cinematic else Color(0.85, 0.85, 0.9, 1.0))
 	# (in the ending it is on again: lit, with one green status light)
 	if cinematic:
+		# (round 5: a 4 px lamp with a soft glow round it, blinking slowly)
 		var led := Vector2(foot.x - 2.0, foot.y - tex.get_height() * 0.55).floor()
-		draw_rect(Rect2(led - Vector2.ONE, Vector2(4, 4)), Color("#14121C"))
-		draw_rect(Rect2(led, Vector2(2, 2)), Color("#6BFF8E") if (sim.tick / 20) % 2 == 0 else Color("#3FBF63"))
+		var on := (sim.tick / 30) % 2 == 0
+		if on:
+			draw_rect(Rect2(led - Vector2(3, 3), Vector2(10, 10)), Color("#6BFF8E", 0.18))
+			draw_rect(Rect2(led - Vector2(2, 2), Vector2(8, 8)), Color("#6BFF8E", 0.3))
+		draw_rect(Rect2(led - Vector2.ONE, Vector2(6, 6)), Color("#14121C"))
+		draw_rect(Rect2(led, Vector2(4, 4)), Color("#8DFFAA") if on else Color("#2F8F4A"))

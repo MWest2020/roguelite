@@ -101,7 +101,7 @@ func test_the_visible_party_colours() -> void:
 		if str(b.get("id", "")) == "queue":
 			band = b
 	var wash := Color(str(band.get("tint", "#FFFFFF"))).lerp(Color(0.42, 0.25, 0.85), 0.16)
-	var want := {"#7FE3FF": [0.48, 0.64, "cyan"], "#FFC36A": [0.02, 0.16, "amber"], "#D9A2FF": [0.66, 0.86, "violet"]}
+	var want := {"#7FE3FF": [0.48, 0.64, "cyan", 0.2], "#FFB04A": [0.02, 0.14, "amber", 0.45], "#D9A2FF": [0.66, 0.86, "violet", 0.2]}
 	var defs := {}
 	for d in pack.enemy_defs():
 		defs[str(d.get("id", ""))] = d
@@ -127,4 +127,14 @@ func test_the_visible_party_colours() -> void:
 		var seen := Color(m.x * t.r, m.y * t.g, m.z * t.b)
 		var w: Array = want[str(tints[id]).to_upper()]
 		check(seen.h >= float(w[0]) and seen.h <= float(w[1]), "%s reads %s (hue %.2f)" % [id, w[2], seen.h])
-		check(seen.s >= 0.2, "%s is coloured enough to read (saturation %.2f)" % [id, seen.s])
+		check(seen.s >= float(w[3]), "%s is coloured enough to read (saturation %.2f)" % [id, seen.s])
+
+
+
+## Round 5: a band's room templates all exist (an unknown id would quietly give bare rooms).
+func test_the_band_templates_resolve() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	var have := pack.band_templates.map(func(t): return str(t.get("id", "")))
+	for b in pack.floor_config({})["floors"]:
+		for id in b.get("room_templates", []):
+			check(have.has(str(id)), "%s: template %s exists" % [b.get("id", "?"), id])

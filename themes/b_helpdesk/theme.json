@@ -153,7 +153,8 @@
     "planter": "room/planter.png",
     "queue_belt": "room/queue-belt.png",
     "queue_chairs": "room/queue-chairs.png",
-    "queue_dispenser": "room/queue-dispenser.png"
+    "queue_dispenser": "room/queue-dispenser.png",
+    "queue_counter": "room/queue-counter.png"
   },
   "lighting": {
     "_doc": "game/light_view.gd, the only source of the floor light: cones and pools under the ceiling panels (game px), free floor pools [x, y, rx, ry, weight], hard bands with a dithered seam, a vignette; eyeGlow: the glow of the possessed teal eyes (main.gd).",
