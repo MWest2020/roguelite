@@ -78,6 +78,9 @@ func _wall_obstacles(room: RoomLayout) -> Array[Rect2i]:
 	var out: Array[Rect2i] = []
 	for k in range(room.template_obstacles, room.obstacles.size()):
 		var o := room.obstacles[k]
+		# Lore phase 3 review round: an arena's fixtures (pillars, stage lip) are not wall desks.
+		if room.fixture_from >= 0 and k >= room.fixture_from:
+			continue
 		if k == room.terminal or o == RoomLayout.GONE or (k < room.breakable.size() and room.breakable[k] != 0) or room.screen_hp.has(k):
 			continue
 		out.append(o)

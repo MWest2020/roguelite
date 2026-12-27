@@ -83,6 +83,9 @@ var screen_kind := {}
 ## Lore phase 2: floor vents, [position (Vector2), direction 0 up 1 right 2 down 3 left, phase 0..1]
 ## (FloorMap._draw_vents; CoreSim.vent_state).
 var vents: Array = []
+## Lore phase 3 review round: the first obstacle index added by add_fixture (-1: none); the game
+## draws those as the boss's own props, never as wall furniture.
+var fixture_from := -1
 var broken_kinds: Array[int] = []
 
 const GONE := Rect2i(-4000, -4000, 1, 1)
@@ -291,6 +294,8 @@ func _add_obstacle(box: Rect2i, shots: bool) -> void:
 ## Lore phase 3 (an enemy's `arena`, CoreSim._apply_arena): a solid piece added after the room was
 ## made (a pillar, the stage lip); the grids are rebuilt.
 func add_fixture(box: Rect2i, shots: bool) -> void:
+	if fixture_from < 0:
+		fixture_from = obstacles.size()
 	_add_obstacle(box, shots)
 	_build_grids()
 
