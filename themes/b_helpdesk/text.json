@@ -4282,10 +4282,7 @@
           "en": "Click. Click."
         }
       ],
-      "BESTIARY_BOSS_AZATHOTH": {
-        "nl": "Rack 0. Een beige kast uit 1978 in het midden van alles, achter de wachtrij. Blind, maar hij hoort elk schot. Sinds 1978 aan, geen documentatie. Vier panfluiters houden hem in slaap met wachtmuziek; wat er gebeurt als die stoppen, staat in geen enkel handboek. Onderaan zit een schakelaar waar met de hand 'NIET AANRAKEN' op staat.",
-        "en": "Rack 0. A beige 1978 cabinet at the centre of everything, behind the queue. Blind, but it hears every shot. On since 1978, no documentation. Four pipers keep it asleep with hold music; no manual says what happens when they stop. At the bottom is a switch with 'DO NOT TOUCH' written on it by hand."
-      },
+      "BESTIARY_BOSS_AZATHOTH": {"nl": "Azathoth, de blinde idiote god. Geen mens, geen machine: een vormeloze, borrelende chaos die in het midden van alles ligt te slapen, gesust door het dunne, eentonige gefluit van zijn pijpers. In zijn slaap is hij in Rack 0 gesijpeld, het oudste ding in het gebouw. Hij ziet niets. Hij hoort alles. Laat de muziek aan.", "en": "Azathoth, the blind idiot god. Not a man, not a machine: a formless, bubbling chaos asleep at the centre of everything, lulled by the thin, monotonous piping of his pipers. In his sleep he seeped into Rack 0, the oldest thing in the building. He sees nothing. He hears everything. Leave the music on."},
       "BOSS_INTRO_BOSS_AZATHOTH": {
         "nl": "AZATHOTH — 'Uw Gesprek Is Belangrijk Voor Ons'",
         "en": "AZATHOTH — 'Your Call Is Important To Us'"
@@ -4300,12 +4297,9 @@
           {"nl": "Uw wachttijd: vier minuten. Altijd.", "en": "Your wait: four minutes. Always."},
           {"nl": "U wordt zo spoedig mogelijk geholpen.", "en": "You will be helped as soon as possible."},
           {"nl": "Niet ophangen. Ik hoor u ademen.", "en": "Don't hang up. I can hear you breathing."},
-          {"nl": "Wij zijn er voor u. Altijd. Overal.", "en": "We are here for you. Always. Everywhere."}
+          {"nl": "De pijpers spelen. Hij slaapt. Hou het zo.", "en": "The pipers play. He sleeps. Keep it that way."}
         ],
-      "AZAT_PHASE_1": {
-        "nl": "Uw gesprek is belangrijk voor ons",
-        "en": "Your call is important to us"
-      },
+      "AZAT_PHASE_1": {"nl": "Er wordt opgenomen. Door iets heel groots.", "en": "Your call has been picked up. By something very big."},
       "AZAT_PHASE_2": {
         "nl": "Kern migreren naar de cloud: 2%",
         "en": "Migrating core to the cloud: 2%"
@@ -4402,7 +4396,7 @@
       ]
     },
     "Het einde van kwartaal 3": {
-      "FINALE_DOWN": {"nl": "Rack 0 ligt stil. Onderaan zit een schakelaar.", "en": "Rack 0 is down. There is a switch at the bottom."},
+      "FINALE_DOWN": {"nl": "Het ding uit het rack zakt terug. Onderaan zit een schakelaar.", "en": "The thing from the rack sinks back. There is a switch at the bottom."},
       "FINALE_HOLD": {"nl": "Ingedrukt houden: AAN/UIT", "en": "Hold: POWER"},
       "FINALE_TAP": {"nl": "Drie keer tikken: AAN/UIT", "en": "Tap three times: POWER"},
       "FINALE_ON": {
@@ -4413,22 +4407,10 @@
         "nl": "INTERCOM: Heeft u al geprobeerd hem uit en weer aan te zetten?",
         "en": "INTERCOM: Have you tried turning it on again?"
       },
-      "END_Q3_0": {
-        "nl": "Een geheugentest telt op. Het gebouw start op, verdieping voor verdieping. De oortjes blijven donker.",
-        "en": "A memory test counts up. The building boots, floor by floor. The earpieces stay dark."
-      },
-      "END_Q3_1": {
-        "nl": "Je bureau. Je bedrade headset. De klok staat op 16:59 en loopt, voor het eerst in vier kwartalen.",
-        "en": "Your desk. Your wired headset. The clock says 16:59 and, for the first time in four quarters, moves."
-      },
-      "END_Q3_2": {
-        "nl": "17:00. Je logt uit. Niemand vraagt of je even een minuutje hebt.",
-        "en": "17:00. You log off. Nobody asks if you have a minute."
-      },
-      "END_Q3_3": {
-        "nl": "Het is maar een rack. Het staat weer aan. Zoals elke maandag.",
-        "en": "It's only a rack. It's on again. Like every Monday."
-      },
+      "END_Q3_0": {"nl": "Een geheugentest telt op. Het gebouw start op, verdieping voor verdieping. De wachtmuziek begint weer te spelen.", "en": "A memory test counts up. The building boots, floor by floor. The hold music starts playing again."},
+      "END_Q3_1": {"nl": "Ver voorbij de wachtrij houdt iets enorms en blinds op met borrelen. Het slaapt weer.", "en": "Far beyond the queue, something vast and blind stops bubbling. It sleeps again."},
+      "END_Q3_2": {"nl": "Je bureau. Je bedrade headset. De klok staat op 16:59 en loopt, voor het eerst in vier kwartalen. Om 17:00 log je uit.", "en": "Your desk. Your wired headset. The clock says 16:59 and, for the first time in four quarters, moves. At 17:00 you log off."},
+      "END_Q3_3": {"nl": "Het is maar een rack. Het staat weer aan. De muziek ook. Laat die muziek aan.", "en": "It's only a rack. It's on again. So is the music. Leave the music on."},
       "END_Q3_AFTER": {
         "nl": "Maandag, 09:00. Ticket #1: 'Printer doet raar.'",
         "en": "Monday, 09:00. Ticket #1: 'Printer acting weird.'"

@@ -4692,7 +4692,7 @@
     480,
     270
    ],
-   "_doc": "Lore phase 4 (docs/plans/lore-q3.md §6.3): Rack 0, the final boss of quarter 3. `blind`: it aims only at the last spot it heard the player fire (CoreSim.heard_pos; a shot inside a piper's pool is drowned; 6 s of quiet and it finds you). `pattern.guard_by` de_piper: half damage while any piper plays. arena: the pipers in the corners (`guards`), the dashboard tiles orbiting it (`tiles`, they stop shots both ways). `finale`: freed, it leaves the power switch (hold use 3 s; two drones push), then the off-and-on-again ending.",
+   "_doc": "Lore phase 4 (docs/plans/lore-q3.md §6.3, redesigned in §22 on Mark's word: Azathoth is the blind idiot god, not a machine): asleep, the god has seeped into Rack 0, which is only his vessel; at 70 % the rack bursts and the formless, bubbling mass shows behind it (the awake sheet, props azathoth_mass; the tiles become his amorphous dancers), at 40 % B.U.D.D.Y. 2.0 tries to migrate him (the clamped sheet). `blind`: it aims only at the last spot it heard the player fire (CoreSim.heard_pos; a shot inside a piper's pool is drowned; 6 s of quiet and it finds you). `pattern.guard_by` de_piper: half damage while any piper plays. arena: the pipers in the corners (`guards`), the dashboard tiles orbiting it (`tiles`, they stop shots both ways). `finale`: freed, it leaves the power switch (hold use 3 s; two drones push), then the off-and-on-again ending.",
    "behaviour": "ranged",
    "move": {
     "pattern": "anchor",
