@@ -95,6 +95,69 @@
    "sample_rate": 22050,
    "sha256": "c6bdaeb7d94eed17a96ef5b55e69fe53fa460b6e6f8c62978804224d73caf52f"
   },
+  "boss_azathoth-death.ogg": {
+   "kind": "death",
+   "enemy": "boss_azathoth",
+   "boss": true,
+   "style": "tape reels whirl, a rumble, a cassette click",
+   "seed": 3902691840,
+   "sample_rate": 22050,
+   "sha256": "108a1c12e7dcb44386bee56da229a8b3d35bc92d14f120ae824eb6f3164a3cc1"
+  },
+  "boss_azathoth-hit.ogg": {
+   "kind": "hit",
+   "enemy": "boss_azathoth",
+   "boss": true,
+   "style": "tape reels whirl, a rumble, a cassette click",
+   "seed": 4203918248,
+   "sample_rate": 22050,
+   "sha256": "5faedd10a214bdba677d5d2ac49e02945453b5dbf52454e6c1d792ce1e844404"
+  },
+  "boss_azathoth-tell-phase.ogg": {
+   "kind": "move",
+   "enemy": "boss_azathoth",
+   "boss": true,
+   "style": "tape reels whirl, a rumble, a cassette click; phase shape on top",
+   "seed": 3274180700,
+   "sample_rate": 22050,
+   "sha256": "2b41577d91321034d8eff855b5688c4241ac48b69061fd9ecd79b00b1104e49a"
+  },
+  "boss_azathoth-tell-ring.ogg": {
+   "kind": "move",
+   "enemy": "boss_azathoth",
+   "boss": true,
+   "style": "tape reels whirl, a rumble, a cassette click; ring shape on top",
+   "seed": 493217712,
+   "sample_rate": 22050,
+   "sha256": "32fb54f44ff35153f78d9a725869eecfc1c8388e0f27d782461d33577064c690"
+  },
+  "boss_azathoth-tell-shot.ogg": {
+   "kind": "move",
+   "enemy": "boss_azathoth",
+   "boss": true,
+   "style": "tape reels whirl, a rumble, a cassette click; shot shape on top",
+   "seed": 968792701,
+   "sample_rate": 22050,
+   "sha256": "4ccead624bda255d9c2c1cab41d71796c86a31de4625ce9ebefc96f96cbf0c8c"
+  },
+  "boss_azathoth-tell-summon.ogg": {
+   "kind": "move",
+   "enemy": "boss_azathoth",
+   "boss": true,
+   "style": "tape reels whirl, a rumble, a cassette click; summon shape on top",
+   "seed": 2725474000,
+   "sample_rate": 22050,
+   "sha256": "2426e94d52b7bcd0a1316dc94527bbbf49aaf73a499a5d2ebf037bfeffc2d89e"
+  },
+  "boss_azathoth-tell.ogg": {
+   "kind": "tell",
+   "enemy": "boss_azathoth",
+   "boss": true,
+   "style": "tape reels whirl, a rumble, a cassette click",
+   "seed": 3745510029,
+   "sample_rate": 22050,
+   "sha256": "8eac49afa2ca5b28531833ad70cf564cdbd45af78f557121fc7d08d1976e2623"
+  },
   "boss_buddy-death.ogg": {
    "kind": "death",
    "enemy": "boss_buddy",
@@ -1148,6 +1211,78 @@
    "sample_rate": 22050,
    "sha256": "76f38063f040047c78fb89f7968daa84fed02c086d24d87bd9c90599a97f0857"
   },
+  "de_autopiper-death.ogg": {
+   "kind": "death",
+   "enemy": "de_autopiper",
+   "boss": false,
+   "style": "a little drone's whirr dips, a tick",
+   "seed": 2782562069,
+   "sample_rate": 22050,
+   "sha256": "d7ad8dc075d1d52fe8768a06fdf34570fa0e178b3063da4e31ac298a4fa97a71"
+  },
+  "de_autopiper-hit.ogg": {
+   "kind": "hit",
+   "enemy": "de_autopiper",
+   "boss": false,
+   "style": "a little drone's whirr dips, a tick",
+   "seed": 4294543485,
+   "sample_rate": 22050,
+   "sha256": "0218b34f5a9f2e97f83447825bf29527d7c9df38176014898ad541fca24199aa"
+  },
+  "de_autopiper-tell-rally.ogg": {
+   "kind": "move",
+   "enemy": "de_autopiper",
+   "boss": false,
+   "style": "a little drone's whirr dips, a tick; rally shape on top",
+   "seed": 1528412374,
+   "sample_rate": 22050,
+   "sha256": "a5cb1a336847acef5987beb1af0f947f9a6621f93908466f121f08b470207d6a"
+  },
+  "de_autopiper-tell.ogg": {
+   "kind": "tell",
+   "enemy": "de_autopiper",
+   "boss": false,
+   "style": "a little drone's whirr dips, a tick",
+   "seed": 696500205,
+   "sample_rate": 22050,
+   "sha256": "1cc15741ffbf82cc4602117b8ec59906c51b230ed5eb834db68f9df0a8a2bb04"
+  },
+  "de_caller-death.ogg": {
+   "kind": "death",
+   "enemy": "de_caller",
+   "boss": false,
+   "style": "a receiver off its cradle, the cord rattles",
+   "seed": 4288944687,
+   "sample_rate": 22050,
+   "sha256": "d6866e92f2b74b0ea68da7f77a34f1d9b7cec91c068ec0f16e14a124bef2eb97"
+  },
+  "de_caller-hit.ogg": {
+   "kind": "hit",
+   "enemy": "de_caller",
+   "boss": false,
+   "style": "a receiver off its cradle, the cord rattles",
+   "seed": 217307319,
+   "sample_rate": 22050,
+   "sha256": "29b4c1a282565c764136bc0dcedbc006ff8a774229b191d58777822489a4e7f0"
+  },
+  "de_caller-tell-dash.ogg": {
+   "kind": "move",
+   "enemy": "de_caller",
+   "boss": false,
+   "style": "a receiver off its cradle, the cord rattles; dash shape on top",
+   "seed": 661038800,
+   "sample_rate": 22050,
+   "sha256": "992e8fdd93b814fd9a302634ea2493732952a2d3211a5ceb7d2a43e3c89fed0f"
+  },
+  "de_caller-tell.ogg": {
+   "kind": "tell",
+   "enemy": "de_caller",
+   "boss": false,
+   "style": "a receiver off its cradle, the cord rattles",
+   "seed": 1388420627,
+   "sample_rate": 22050,
+   "sha256": "b7d06e76b44cda1af9f900472fd00ae6b623fc999448db252f602947be42faee"
+  },
   "de_consultant-death.ogg": {
    "kind": "death",
    "enemy": "de_consultant",
@@ -1714,6 +1849,42 @@
    "seed": 2808006412,
    "sample_rate": 22050,
    "sha256": "33fd7285c3ae2673b6137d9dfad1bb57cec185a3e83c78410dc3c14fe987604e"
+  },
+  "de_piper-death.ogg": {
+   "kind": "death",
+   "enemy": "de_piper",
+   "boss": false,
+   "style": "a breathy puff through a grille, a knock",
+   "seed": 1126248543,
+   "sample_rate": 22050,
+   "sha256": "ac634b43ceeaf8d52a07dace56db18de5790182f98f67ec5cd21f47ba46ece67"
+  },
+  "de_piper-hit.ogg": {
+   "kind": "hit",
+   "enemy": "de_piper",
+   "boss": false,
+   "style": "a breathy puff through a grille, a knock",
+   "seed": 3331488575,
+   "sample_rate": 22050,
+   "sha256": "78c2a0c7999d27f1e82f52c31ca0d50b1db72bb7c9ecd6e740637811e9406208"
+  },
+  "de_piper-tell-shot.ogg": {
+   "kind": "move",
+   "enemy": "de_piper",
+   "boss": false,
+   "style": "a breathy puff through a grille, a knock; shot shape on top",
+   "seed": 3452502888,
+   "sample_rate": 22050,
+   "sha256": "a68554a30c0235e10188d4a4ad8966e39da11e31591a31118a2df02d505d86d4"
+  },
+  "de_piper-tell.ogg": {
+   "kind": "tell",
+   "enemy": "de_piper",
+   "boss": false,
+   "style": "a breathy puff through a grille, a knock",
+   "seed": 2976445602,
+   "sample_rate": 22050,
+   "sha256": "a2dad0c8d566c3313667cfdad2bb31f89fa9bb22a6d88f44f1bf9ad582678b65"
   },
   "de_postbode-death.ogg": {
    "kind": "death",

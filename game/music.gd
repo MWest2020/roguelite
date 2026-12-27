@@ -112,11 +112,29 @@ static func ensure_bus() -> int:
 	return b
 
 
+## Lore phase 4: a gain on top of the player's volume (the Hold Queue: louder as the queue number
+## goes down), and the finale's silence (`silent`: the bus muted).
+var extra_db := 0.0
+var silent := false
+
+
+func set_extra(db: float) -> void:
+	if absf(db - extra_db) > 0.01:
+		extra_db = db
+		apply_volume()
+
+
+func set_silent(on: bool) -> void:
+	if on != silent:
+		silent = on
+		apply_volume()
+
+
 func apply_volume() -> void:
 	if _bus < 0:
 		return
-	AudioServer.set_bus_mute(_bus, muted or volume <= 0)
-	var lin := pow(clampf(volume / 10.0, 0.0, 1.0), 2.0)
+	AudioServer.set_bus_mute(_bus, muted or volume <= 0 or silent)
+	var lin := pow(clampf(volume / 10.0, 0.0, 1.0), 2.0) * db_to_linear(extra_db)
 	AudioServer.set_bus_volume_db(_bus, linear_to_db(maxf(lin, 0.0001)))
 
 
@@ -132,10 +150,57 @@ func start(sim: CoreSim) -> void:
 
 
 ## Called every frame by the game once the music started: switches loops (v0.15k: nothing else).
+## Lore phase 4: Azathoth's hold music as four stems in step (hold_stem1..4: lead, counter, bass,
+## drone), one per piper; stems_on(mask) plays them with the stems of `mask` (bit k: stem k+1)
+## audible, gliding; stems_off() goes back to the ordinary loop.
+var _stems: Array[AudioStreamPlayer] = []
+var _stem_gain: Array[float] = [0.0, 0.0, 0.0, 0.0]
+## Each stem file is mastered to the loops' loudness on its own; in the mix it plays this much
+## lower (audio/music/provenance.json mix_gain_db; the four at these gains sum to hold_queue).
+const STEM_DB: Array[float] = [-2.56, -7.08, -8.14, -10.47]
+var stems_live := false
+
+
+func stems_on(mask: int, dt: float) -> void:
+	if not tracks.has("hold_stem1"):
+		return
+	if _stems.is_empty():
+		for k in 4:
+			var pl := AudioStreamPlayer.new()
+			pl.bus = BUS
+			pl.stream = tracks.get("hold_stem%d" % (k + 1), null)
+			add_child(pl)
+			_stems.append(pl)
+	if not stems_live:
+		stems_live = true
+		_drop_fading()
+		if _a != null:
+			_a.stop()
+		current = ""
+		for k in 4:
+			_stem_gain[k] = 1.0 if mask & (1 << k) else 0.0
+			_stems[k].volume_db = STEM_DB[k] + linear_to_db(maxf(_stem_gain[k], 0.0001))
+			_stems[k].play()
+	for k in 4:
+		var want := 1.0 if mask & (1 << k) else 0.0
+		_stem_gain[k] = move_toward(_stem_gain[k], want, dt / 0.6)
+		_stems[k].volume_db = STEM_DB[k] + linear_to_db(maxf(_stem_gain[k], 0.0001))
+
+
+func stems_off() -> void:
+	if not stems_live:
+		return
+	stems_live = false
+	for pl in _stems:
+		pl.stop()
+
+
 func follow(sim: CoreSim, dt: float) -> void:
 	if _a == null:
 		return
 	live = true
+	if stems_live:
+		return
 	var want := track_for(sim)
 	if want != current and tracks.has(want):
 		_switch(want)
@@ -212,6 +277,7 @@ func _drop_fading() -> void:
 
 
 func stop() -> void:
+	stems_off()
 	_drop_fading()
 	_u = 1.0
 	if _a != null:

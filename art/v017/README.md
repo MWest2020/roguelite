@@ -904,3 +904,69 @@ Same provenance (claude-opus-5-5, no image model, no reference images); same run
 - **Unchanged**: anchors, strides ([8, 19] on every sheet), the aim strip, the bulge, the audience, the icon.
 - **Known limits.** Stage 0 and 3 still differ only by `rnd.finish`. The digital charge frames hold the visor 3 px
   back so it stays in the cell. The rack's lights are one still image (a blink would need frames or a shader).
+
+### The Hold Queue (floor 16, 27 Dec 2026): a room look, the queue sign, the waiting room, the host
+
+- **Hold Queue art** (`art/queue-room/build.py`; drawn by Claude claude-opus-5-5, 27 Dec 2026, as code: no image
+  model, no prompt-to-image step, no reference images, fixed seeds, a second run gives the same bytes; run
+  `cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/queue-room/build.py [check dir]`,
+  which also writes `q16-check-*.png`). Design: `docs/plans/lore-q3.md` sections 5 and 2.2-2.4. Repository art
+  used as a base: the per-pixel median of `room/lab/base*.png` for the shell (HUD band, side walls, the dark rows
+  under the floor; the median drops the floor cables that ran into the side walls) and the layout of
+  `room/lab/front-wall.png`. `room/queue/base.png`, `base-1.png`, `base-2.png` (480 x 270): the back wall band a
+  dark nebula wall (dithered violet, magenta and blue clouds, stars, a faint dotted grid, one flat "held line"
+  with a small blip every 64 px); the floor a rust office carpet (quarter-turned 16 px tiles, a dot and diamond
+  motif, a dark binding with a pinstripe, luma ~0.165) laid over the void, which shows along the sides and the
+  front (6-14 px, ragged) and through torn gaps with stars; tongues of carpet reach the four doors; fragments of
+  earlier floors float in front of the nebula wall, each on a broken slab of its own floor (the helpdesk desk and
+  monitor on grey-blue tile, HR's plant on wood, a boardroom chair on parquet, the roof's dish on gravel) with a
+  violet halo, never behind the back door. Per base other fragments and places and more wear: base a light path
+  and one gap; base-1 a worn path, two gaps, two coffee rings; base-2 a bald path down to the backing, three
+  gaps, three rings and one replaced carpet tile in the helpdesk's grey-blue. `room/queue/front-wall.png`
+  (480 x 6, the file name the game loads for a look). `props/queue-sign.png` (72 x 22: a dark LCD in a thin beige
+  frame on two short chains, a small power LED; the clear area for the game's text is x 4-67, y 7-18, 64 x 12, one
+  flat colour), `props/queue-magazines.png` (20 x 10, four faded magazines, no letters), `props/queue-plant.png`
+  (16 x 22, a dying plant in a beige pot, two fallen leaves), `characters/npc-piper.png` (172 x 61, 4 frames of
+  43 x 61 like `npc-hoofd-rnd.png`: a hold-music speaker on a tripod with a face on its grille, a paper cup on a
+  gooseneck arm, panpipes hung on the pole, his own plug pulled; idle, a sideways look, a sip, a hum with a small
+  note pictogram; no possessed-teal pixels).
+
+## Azathoth's room (lore phase, 27 Dec 2026)
+
+Drawn by Claude (claude-opus-5-5), 27 Dec 2026, as code: no image model, no reference images, no repository sprites
+used except the v0.17 rig (build.py: `make_sheet`, `render`, `glitch`, `contour`, `fit`), `rnd.finish` for stage 3,
+the v13 projectile palette and drawer (`art/projectiles-v13/build.py`) and, in the check mock only, the server-room
+floor (`room/server/base.png`, `front-wall.png`) and the player strip `characters/speler.png`. Deterministic (the
+only random draws are build.py's seeded death glitch and a fixed-seed starfield). No text, letter or digit in any
+image; nothing sheared, leaned, tilted or turned: every move is a frame swap or a small translation.
+
+    cd /tmp && uv run --quiet --with pillow --with numpy python <repo>/art/v017/azathoth.py [boss.json]
+    cd /tmp && uv run --quiet --with pillow --with numpy python <repo>/art/v017/azathoth_adds.py [adds.json]
+    cd /tmp && uv run --quiet --with pillow --with numpy python <repo>/art/v017/azathoth_check.py <out dir>
+      (the check wants boss.json and adds.json in <out dir> as azat-boss.json / azat-adds.json; writes
+       azat-check-*.png, a 480 x 270 room mock and azat-art.json with cells, anchors, sets and sizes)
+
+- **Azathoth, "Rack 0"** (`azathoth.py`), cell **96 x 112**, 17 rows (576 x 1904): a beige 1978 mainframe cabinet
+  seen three-quarter (its left side a darker strip with vent slits), a big round milky status lamp as its blind eye
+  between two banks of indicator lamps, a 70s orange stripe, two tape reels behind smoked glass, a middle door with
+  vents, a lower door, a kick plinth with a floor-socket hatch, cables from its foot to holes in the floor on the left
+  and a loose cable with a plug on the right. `boss-azathoth` dozing (lamp dim, reels slow), `-awake` (the middle
+  door swung open on a violet starfield, reels fast, lamp bright), `-clamped` (awake plus B.U.D.D.Y. 2.0's teal
+  brackets on the four corners and a small teal progress bar on top, no digits; the teal kept under the game's glow
+  rule). Sets: A "heard you" (a 2-3 px jerk sideways with streaks behind, the lamp's glow slides to the side, the
+  reels whirl, a cassette-click flash; attack: the lamp flares), B the snore (a 1-2 px rattle, the vents glow, packets
+  puff out), C callers (the hatch opens, a coiled phone cord comes up ringing), D the cable whip (the loose cable
+  rises from its foot, slams along the floor), E the closing ring (the lamp pulses in rings). Walk = idle with a hum;
+  no run. Death: all lamps flash, the lower door drops open on a beige rocker switch (a drawn power pictogram, no
+  letters, its pilot lit), the lamp goes out. Stage 3: a cooler grey-violet beige, a void behind the glass, violet in
+  the seams and cables, a possessed teal glow in the lamp. `characters/boss-azathoth(-c3).png`: the 4 idle frames.
+- **Adds** (`azathoth_adds.py`), 13 rows, each with -c3 and a 4-frame `characters/` strip: `de-piper` 32 x 56 (a beige
+  speaker on a chrome pole with a tripod, a faint face on the grille; the cone pulses, swells, puffs; death: it sags
+  2 px, the face goes dark, a spark), `de-autopiper` 32 x 32 (a teal drone with rotors, a screen face and a gold chime
+  bell; it bobs; the chime rings in pixel arcs inside the cell), `de-caller` 44 x 64 (a pale colleague on the rig, its
+  own head map, a violet phone receiver at its ear, a slow weary walk, A lunges the receiver; the sheet then made
+  translucent: body alpha 0.6, ink 0.9, eyes and receiver solid). Measured caller stride [3, 12].
+- **Props**: `props/kpi-tile.png` (4 x 24 x 18, the sparkline climbs), `props/power-switch.png` (2 x 32 x 28, ON lit
+  / OFF dark), `props/icon-power-button.png` (16 x 16). **Shots**: `projectiles/e-note` 9 x 9, `e-packet` 8 x 8,
+  `e-bigdiamond` 13 x 13 (a pink ring round a white core, unlike e-diamond and e-ldiamond), `e-eqbar` 6 x 14,
+  `e-static` 9 x 9.

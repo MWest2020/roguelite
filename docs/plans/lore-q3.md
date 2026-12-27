@@ -860,3 +860,39 @@ Open:
 - the AV racks hiding him when he stands behind one;
 - more of the audience row on screen (it is cut at the bottom wall);
 - the pillars' count and size.
+
+## 17. Phase 4 built (27 Dec 2026): the Hold Queue, Azathoth and the ending
+
+First, for every floor: speech bubbles step away from the player (else drop below their speaker, else are drawn see-through); the bottom-left plate moves off the player; every remaining full ring is drawn on whole pixels (PR #140).
+
+### Floor 16, the Hold Queue (`floors.json` band `queue`)
+
+- **Look:** the void past the portal (`room/queue/`): a nebula back wall with a held line, a worn carpet over the void, fragments of earlier floors floating beyond its edges. No office furniture (`decor` false).
+- **Sign:** "You are number N" on every room's sign: `FloorMap.rooms_to_boss`, a breadth-first count; "You are next" at 1; "Connecting you now" in the hall.
+- **Music:** our own hold-music loop (`hold_queue`) gets louder as N goes down: -12 dB far away, full at 1 (`game/music.gd` `set_extra`).
+- **Three parties:** the waves mix the Platform (developers, programmers, prototypes), the Greats (the deep ones, marketeers, influencers) and the Outer (researchers, the ethics board, consultants). The band's own `rivals` make them shove and fight each other; floors 1-15 keep their own rivals (`CoreSim._is_rival`).
+- **Canteen:** the host is a piper on his break (`host` piper).
+
+### Azathoth, Rack 0 (`boss_azathoth`)
+
+- **Blind** (`blind`): it aims only at `CoreSim.heard_pos`.
+  - That spot updates on every shot or swing (`_noise`), unless the player stands in a piper's pool (`pool`), where the hold music drowns it.
+  - After 6 s of quiet it finds you ("Are you still there?").
+  - Its closing rings close round the heard spot.
+  - The game marks the heard spot with a pixel ripple.
+- **The pipers** (`de_piper`, arena `guards`): four in the corners.
+  - Each has a pool of light and fires slow note puffs.
+  - While any plays, Azathoth takes half damage (`pattern.guard_by`).
+  - Its own blind shots hurt them (`hit_by_boss`), so it can be baited.
+  - Each silenced piper takes a stem out of the hold music (four stems in step, `music.gd` `stems_on`).
+- **The dashboard tiles** (arena `tiles`): five KPI tiles orbit it and stop shots both ways. They speed up per phase (`tiles_speed`).
+- **Phases:**
+  - *Estimated wait*: diamonds at the heard spot, the snore's packet ring.
+  - *Your call is important to us* (70 %): the callers on hold come first, then equaliser walls.
+  - *All our agents are busy* (40 %): B.U.D.D.Y. 2.0 clamps on (the clamped sheet, its auto-piper, whose chime gives your spot away), then the cable whip with a Toxic patch at the heard spot, and the closing ring.
+  - Each phase is named on the ticker (`phase_ticker`).
+- **The finale** (`finale`): freed, it leaves the power switch.
+  - Hold use for 3 s in reach; the progress stays if you are pushed off. Two auto-pipers push.
+  - Then black and silence for 3 s, "On?", and after 10 s the intercom asks the game's title.
+  - Use turns it on: END_Q3_0..3, the credits (the title screen's roles), then "Monday, 09:00. Ticket #1".
+- **The Power Button** (`b_power_button`): an active item that turns everything off and on again once per floor (a shockwave without damage that clears every shot). It is unlocked by the achievement *Off and On Again* (counter `q3_done`).
