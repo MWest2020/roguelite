@@ -228,7 +228,12 @@ func money_pop(amount: int, at: Vector2) -> void:
 	_pops.append([("+" if amount > 0 else "-") + tr("UI_BUDGET_AMOUNT") % str(absi(amount)), GameView.to_screen(at) + Vector2(0, -26), POP_TIME, amount > 0])
 
 
-func toast(text: String) -> void:
+func toast(text: String, force := false, after_fight := false) -> void:
+	# Azathoth round 3 (review): `after_fight` toasts (the certificates) wait until a boss fight is
+	# over, in their own slot, so nothing else (a death line, the boss-down hint) is held or lost.
+	if after_fight and _boss_up():
+		_toast_later = text
+		return
 	# v0.13 (Mark: "unreadable due to overlap"): never on top of the floor banner or a title card;
 	# it waits for them (the latest one waiting wins).
 	if _banner_time > 0.0 or _intro_time > 0.0:
@@ -247,6 +252,7 @@ func busy() -> bool:
 
 func reset_run() -> void:
 	_toast_pending = ""
+	_toast_later = ""
 	_taunts.clear()
 	_pops.clear()
 	_banner_time = 0.0
@@ -330,6 +336,8 @@ func level_up(title: String, line: String) -> void:
 ## Lore phase 4: the Hold Queue's sign ("You are number N", queue_n; -1: no sign) and the finale's
 ## power-off (power_state 1: black and silent; 2: the "On?" prompt, power_t s into it).
 var queue_n := -1
+## Azathoth round 3: a toast held until the boss fight is over (toast's `after_fight`).
+var _toast_later := ""
 ## Lore phase 4 improvement round: the ending's cinematic (no HUD, only the lines).
 var cinematic := false
 var power_state := 0
@@ -440,6 +448,29 @@ func boss_intro(boss_name: String, line: String) -> void:
 ## Enemy one-liners (v0.2: "Enemies mogen one liners dropper in text boxes"): now and then a
 ## random enemy says a line of its type (or a helpdesk classic), from the visual stream.
 func _update_barks(dt: float) -> void:
+	_barks_inner(dt)
+	_voiceless_to_intercom()
+
+
+## Azathoth round 3 (the blind idiot god is voiceless, "mindless"): a line picked for a type with
+## `voiceless` comes over the intercom (the corner plate) instead of a bubble on its body; its
+## short words are dropped.
+func _voiceless_to_intercom() -> void:
+	if pack == null or _barks.is_empty():
+		return
+	var keep := []
+	for b in _barks:
+		var e: int = sim.enemies.slot_of(int(b[0]))
+		if e >= 0 and pack.enemy_defs()[sim.enemies.type[e]].get("voiceless", false):
+			# (never over a panel already up: an item, a chest, the floor's own intercom)
+			if not str(b[1]).begins_with("WORD_") and _say_time <= 0.0 and _note_time <= 0.0 and _lore_time <= 0.0:
+				say(tr("UI_INTERCOM"), tr(str(b[1])))
+			continue
+		keep.append(b)
+	_barks = keep
+
+
+func _barks_inner(dt: float) -> void:
 	var keep := []
 	for b in _barks:
 		b[2] -= dt
@@ -648,6 +679,9 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		return
 	if not waiting and not options_open and menu_page < 0 and not paused:
 		_toast_time -= dt
+		if _toast_pending.is_empty() and not _toast_later.is_empty() and _toast_time <= 0.0 and not _boss_up():
+			_toast_pending = _toast_later
+			_toast_later = ""
 		if not _toast_pending.is_empty() and _banner_time <= 0.0 and _intro_time <= 0.0:
 			_toast_text = _toast_pending
 			_toast_time = TICKER_TOAST
@@ -962,6 +996,10 @@ func _draw() -> void:
 		return
 	# Lore phase 4 improvement round: while the quarter 3 ending rolls, only its lines (no HUD).
 	if cinematic:
+		# (the dark and "On?" belong to the cinematic too: the drain hands over to them)
+		if power_state > 0:
+			_power_overlay()
+			return
 		_ending_plates()
 		return
 	draw_rect(Rect2(0, 0, GameView.SIZE.x, BAND), _c("ink"))
@@ -1132,13 +1170,7 @@ func _floor_ui() -> void:
 		_plated(_font, FONT_SIZE, _level_title, 140.0)
 		_plated(_small, SMALL_SIZE, _level_line, 152.0)
 	if power_state > 0:
-		# Lore phase 4: off. Black, nothing, then the question.
-		draw_rect(Rect2(Vector2.ZERO, Vector2(GameView.SIZE)), Color(0, 0, 0, 1))
-		if power_state == 2:
-			var blink := int(power_t * 2.0) % 2 == 0
-			_centred_text(_font, FONT_SIZE, tr("FINALE_ON") + (" _" if blink else "  "), 136.0, _c("paper"))
-			if power_t >= 10.0:
-				_centred_text(_small, SMALL_SIZE, tr("FINALE_INTERCOM"), 160.0, _c("wall"))
+		_power_overlay()
 		return
 	_ending_plates()
 
@@ -1946,3 +1978,25 @@ func _now_serving() -> void:
 		var tw := _small.get_string_size(lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x
 		var col := Color("#FFC36A") if k == 0 else (Color("#E9FFE9") if blink else Color("#9DFFB2"))
 		_say(_small, SMALL_SIZE, lines[k], Vector2(floorf(at.x + r.position.x + (r.size.x - tw) / 2.0), at.y + r.position.y + 8.0), col)
+
+
+
+## Azathoth round 3: a boss (rank 2) is in the room.
+func _boss_up() -> bool:
+	if sim == null:
+		return false
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
+			return true
+	return false
+
+
+
+## Lore phase 4: off. Black, nothing, then the question.
+func _power_overlay() -> void:
+	draw_rect(Rect2(Vector2.ZERO, Vector2(GameView.SIZE)), Color(0, 0, 0, 1))
+	if power_state == 2:
+		var blink := int(power_t * 2.0) % 2 == 0
+		_centred_text(_font, FONT_SIZE, tr("FINALE_ON") + (" _" if blink else "  "), 136.0, _c("paper"))
+		if power_t >= 10.0:
+			_centred_text(_small, SMALL_SIZE, tr("FINALE_INTERCOM"), 160.0, _c("wall"))

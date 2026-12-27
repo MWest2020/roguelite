@@ -451,6 +451,8 @@ func _new_run(seed_code: String) -> void:
 	_power_state = 0
 	_power_t = 0.0
 	_q3_ending = false
+	if _objects != null:
+		_objects.drain_t = -1.0
 	AudioServer.set_bus_mute(0, false)
 	if _music != null:
 		_music.set_silent(false)
@@ -1635,9 +1637,12 @@ func _physics_process(_delta: float) -> void:
 	# still while the quarter's ending and the credits roll (the hall is cleared).
 	if _q3_ending and not _hud.ending_on():
 		_q3_ending = false
-	_hud.cinematic = _q3_ending
-	_objects.set_cinematic(_q3_ending)
-	_drops.visible = not _q3_ending
+	# (also during the drain at the power-off: the cleared room, its rewards and the achievement
+	# plate stay hidden until after the ending)
+	var cine := _q3_ending or _power_state == 1
+	_hud.cinematic = cine
+	_objects.set_cinematic(cine)
+	_drops.visible = not cine
 	# Round 3: in the dark and in the ending, nothing of the fight shows: no touch controls, no
 	# drifting junk, no familiars.
 	var cin := _q3_ending or _power_state > 0
@@ -2498,7 +2503,7 @@ func _floor_events() -> void:
 					if sim.enemies.alive[e] != 0 and sim.enemies.type[e] == int(tl[0]):
 						var tkey := str(tpat["phase_ticker"]) + str(int(sim.enemies.pat_phase[e]))
 						if pack.string_keys.has(tkey):
-							_hud.toast(tr(tkey))
+							_hud.toast(tr(tkey), true)
 						break
 	# Lore phase 3: Nyarlathotep rises with a new mask: its name on the ticker (NYARL_MASK_<phase>).
 	for m in sim.ev_moves:
@@ -2507,7 +2512,7 @@ func _floor_events() -> void:
 				if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2 and pack.enemy_defs()[sim.enemies.type[e]].get("audience", false):
 					var key := "NYARL_MASK_%d" % int(sim.enemies.pat_phase[e])
 					if m[0] == "rise" and pack.string_keys.has(key):
-						_hud.toast(tr(key))
+						_hud.toast(tr(key), true)
 					break
 	for ev in sim.ev_defeated:
 		var def: Dictionary = pack.enemy_defs()[ev[1]]
@@ -2532,6 +2537,12 @@ func _floor_events() -> void:
 		# Lore phase 4: Rack 0 is switched off: black and silence first; the ending waits for "On?".
 		_power_state = 1
 		_power_t = 0.0
+		# (the drain starts on this very frame: the god's mass is still known to the object layer,
+		# and the cleared room is hidden from this frame on)
+		_objects.drain_t = 0.0
+		_hud.cinematic = true
+		_objects.set_cinematic(true)
+		_drops.visible = false
 		# Round 4: the freed colleagues' animations step only with the sim, which now stands still:
 		# off with them, or their first frame stays in the dark and the ending.
 		for f in _freed:
@@ -2952,7 +2963,7 @@ func _count_progress() -> void:
 	_cert_wait -= CoreSim.DT
 	# A run that ends inside the window still shows what it earned (agy's review).
 	if cert_toast_due(sim.tick, _cert_wait, _certs.size(), sim.player_dead and _dead_time == 0.0):
-		_hud.toast(tr("UI_ACH_CERTIFICATE") % Progress.text(_certs[0], "name") if _certs.size() == 1 else tr("UI_ACH_CERTIFICATES") % _certs.size())
+		_hud.toast(tr("UI_ACH_CERTIFICATE") % Progress.text(_certs[0], "name") if _certs.size() == 1 else tr("UI_ACH_CERTIFICATES") % _certs.size(), false, true)
 		_certs.clear()
 	var dying := sim.player_dead and _dead_time == 0.0
 	if not got.is_empty() or sim.room_cleared_tick == sim.tick or sim.ev_floor or dying or sim.ev_read >= 0 \
@@ -4390,7 +4401,9 @@ func _phase4_frame(dt: float) -> void:
 		AudioServer.set_bus_mute(0, true)
 		if _power_state == 1:
 			_touch.take_action()       # (a tap in the dark does not skip "On?")
-			if _power_t >= 3.0:
+			# Azathoth round 3: first the god drains back into his vessel (DRAIN_TIME), then black.
+			_objects.drain_t = _power_t if _power_t < ObjectLayer.DRAIN_TIME else -1.0
+			if _power_t >= ObjectLayer.DRAIN_TIME + 3.0:
 				_power_state = 2
 				_power_t = 0.0
 		elif _power_state == 2 and (Input.is_action_just_pressed("use") or Input.is_action_just_pressed("ui_accept") or _touch.take_action() \
@@ -4401,7 +4414,8 @@ func _phase4_frame(dt: float) -> void:
 				_music.set_silent(false)
 			_hud.ending(_q3_ending_lines(), tr("UI_FINAL_BILL") % _hud.money(sim.invoice))
 			_q3_ending = true
-	_hud.power_state = _power_state
+	# (the drain shows before the dark: the overlay waits for it)
+	_hud.power_state = 0 if _power_state == 1 and _power_t < ObjectLayer.DRAIN_TIME else _power_state
 	_hud.power_t = _power_t
 
 
