@@ -65,7 +65,7 @@ func test_the_hall_has_four_pipers_and_tiles() -> void:
 	var s: CoreSim = r[0]
 	check(r[1] >= 0, "Azathoth stands in its hall")
 	eq(pipers(s).size(), 4, "a piper in every corner")
-	eq(s.tile_rects().size(), 5, "five dashboard tiles")
+	eq(s.tile_rects().size(), 4, "four dashboard tiles")
 
 
 ## Blind: it aims where it last heard a shot; a shot in a piper's pool is drowned.
@@ -203,3 +203,42 @@ func test_cross_party_rivals_only_in_the_queue() -> void:
 	var s2 := Util.sim("QUEUE004")
 	s2.start_floor(12)
 	check(not s2._is_rival(a, b), "not on the deep floor")
+
+
+## Review of #141: the hall stays shut until the switch is thrown (no way out past the ending),
+## and in overtime the hall comes back without its finale.
+func test_the_hall_stays_shut_until_the_switch() -> void:
+	var r := boss_sim("AZAT0010")
+	var s: CoreSim = r[0]
+	var e: int = r[1]
+	s.enemies.hp[e] = 0.0
+	s.damage_enemy(e, 0.001, 0)
+	for k in 30:
+		s.step(Vector2.ZERO, -1)
+	for o in s.enemies.count:
+		if s.enemies.alive[o] != 0:
+			s.enemies.hp[o] = 0.0
+			s.damage_enemy(o, 0.001, 0)
+	for k in 60:
+		s.step(Vector2.ZERO, -1)
+	check(s.finale_on, "the switch waits")
+	check(not s.doors_open, "the doors stay shut while it waits")
+
+
+func test_no_finale_in_overtime() -> void:
+	var s := Util.sim("AZAT0011")
+	var n: int = (s.floor_cfg.get("floors", []) as Array).size()
+	s.start_floor(n + 4)
+	eq(str(s.band.get("id", "")), "queue", "overtime comes back to the Hold Queue")
+	for rr in s.floor.rooms:
+		if rr.kind == "boss":
+			s.enter_room(rr.id, -1)
+	var e := -1
+	for k in s.enemies.count:
+		if s.enemies.alive[k] != 0 and s.enemies.rank[k] == 2:
+			e = k
+	s.enemies.hp[e] = 0.0
+	s.damage_enemy(e, 0.001, 0)
+	for k in 5:
+		s.step(Vector2.ZERO, -1)
+	check(not s.finale_on, "no switch in overtime")

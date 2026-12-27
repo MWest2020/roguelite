@@ -4731,6 +4731,7 @@
     "phases": [
      {
       "guard": 0.5,
+      "guard_each": 0.125,
       "moves": [
        "azat_diamonds",
        "azat_snore"
@@ -4744,6 +4745,7 @@
       "below": 0.7,
       "roar": 0.8,
       "guard": 0.5,
+      "guard_each": 0.125,
       "tiles_speed": 1.8,
       "first": "azat_callers",
       "moves": [
@@ -4760,6 +4762,7 @@
       "below": 0.4,
       "roar": 0.9,
       "guard": 0.5,
+      "guard_each": 0.125,
       "tiles_speed": 2.4,
       "first": "azat_clamp",
       "moves": [
@@ -4799,7 +4802,7 @@
      ]
     },
     "tiles": {
-     "count": 5,
+     "count": 4,
      "radius": 150,
      "speed": 0.35,
      "w": 24,

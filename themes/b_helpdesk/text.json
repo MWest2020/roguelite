@@ -4189,10 +4189,8 @@
           "en": "I'm not waiting. I'm waiting in a different queue."
         }
       ],
-      "ELITE_QUEUE_ESCALATION": {
-        "nl": "Escalatie naar de tweede lijn",
-        "en": "Escalated to Second Line"
-      },
+      "ELITE_QUEUE_ESCALATION_NAME": {"nl": "Escalatie naar de tweede lijn", "en": "Escalated to Second Line"},
+      "ELITE_QUEUE_ESCALATION_SUB": {"nl": "Vier partijen, één klacht. Ze zijn het nergens over eens.", "en": "Four parties, one complaint. They agree on nothing."},
       "QUEUE_NUMBER": {
         "nl": "U bent nummer %d",
         "en": "You are number %d"

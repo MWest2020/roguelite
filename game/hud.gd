@@ -337,6 +337,11 @@ var queue_sign_tex: Texture2D = null
 const QUEUE_SIGN_AT := Vector2(40, 21)
 
 
+## Lore phase 4: an ending is still rolling.
+func ending_on() -> bool:
+	return _ending_time > 0.0
+
+
 func ending(lines: Array, bill: String) -> void:
 	_ending = lines
 	_ending_bill = bill

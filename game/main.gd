@@ -437,6 +437,13 @@ func reload_tweaks() -> void:
 
 
 func _new_run(seed_code: String) -> void:
+	# Lore phase 4: a power-off or a quarter 3 ending never carries into the next run.
+	_power_state = 0
+	_power_t = 0.0
+	_q3_ending = false
+	AudioServer.set_bus_mute(0, false)
+	if _music != null:
+		_music.set_silent(false)
 	for f in _freed:
 		f[0].visible = false
 	_freed.clear()
@@ -1612,8 +1619,11 @@ func _physics_process(_delta: float) -> void:
 	if _music != null and _music.live:
 		_music.follow(sim, _delta)
 	_phase4_frame(_delta)
-	# Lore phase 4: while Rack 0 is off (black, then "On?") the office stands still.
-	if _power_state > 0:
+	# Lore phase 4: while Rack 0 is off (black, then "On?") the office stands still, and it stays
+	# still while the quarter's ending and the credits roll (the hall is cleared).
+	if _q3_ending and not _hud.ending_on():
+		_q3_ending = false
+	if _power_state > 0 or _q3_ending:
 		_render(false)
 		return
 	if not _started or _options_open or _menu_open or _pause_open or (_dev != null and _dev.visible) or (_front_up() and not config.has("screenshot")):
@@ -1674,7 +1684,7 @@ func _physics_process(_delta: float) -> void:
 		# Lore phase 4: a touch tap on USE holds the power switch for half a second (a tap is one
 		# press; the switch wants a hold).
 		if touch_use:
-			_touch_hold_t = 0.5
+			_touch_hold_t = 1.0
 		_touch_hold_t = maxf(_touch_hold_t - _delta, 0.0)
 		if sim.finale_on and _touch_hold_t > 0.0:
 			use = true
@@ -3162,6 +3172,9 @@ func _notification(what: int) -> void:
 
 ## v0.17 opens or closes the pause menu (game/pause_menu.gd); the room waits while it is open.
 func set_pause_open(open: bool) -> void:
+	# Lore phase 4: no pause in the dark (the power-off is a beat, not a menu).
+	if open and _power_state > 0:
+		return
 	_pause_open = open
 	_hud.paused = open
 	if open:
@@ -4281,6 +4294,7 @@ func _hk(k: String) -> String:
 var _power_state := 0
 var _power_t := 0.0
 var _touch_hold_t := 0.0
+var _q3_ending := false
 var _queue_room := -2
 
 
@@ -4324,11 +4338,13 @@ func _phase4_frame(dt: float) -> void:
 	if _power_state > 0:
 		_power_t += dt
 		if _music != null:
-			_music.set_silent(_power_state < 3)
-		AudioServer.set_bus_mute(0, _power_state < 3)
-		if _power_state == 1 and _power_t >= 3.0:
-			_power_state = 2
-			_power_t = 0.0
+			_music.set_silent(true)
+		AudioServer.set_bus_mute(0, true)
+		if _power_state == 1:
+			_touch.take_action()       # (a tap in the dark does not skip "On?")
+			if _power_t >= 3.0:
+				_power_state = 2
+				_power_t = 0.0
 		elif _power_state == 2 and (Input.is_action_just_pressed("use") or Input.is_action_just_pressed("ui_accept") or _touch.take_action() \
 				or (config.get("bot", false) and _power_t >= 11.5)):
 			_power_state = 0
@@ -4336,6 +4352,7 @@ func _phase4_frame(dt: float) -> void:
 			if _music != null:
 				_music.set_silent(false)
 			_hud.ending(_q3_ending_lines(), tr("UI_FINAL_BILL") % _hud.money(sim.invoice))
+			_q3_ending = true
 	_hud.power_state = _power_state
 	_hud.power_t = _power_t
 
