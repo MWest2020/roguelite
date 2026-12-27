@@ -351,7 +351,13 @@ func _animate() -> void:
 		if _t(vkey) != null and vsp.texture != _t(vkey):
 			vsp.texture = _t(vkey)
 		vsp.position = vv[2] + (Vector2(1 if sim.tick % 4 < 2 else -1, 0) if st == 1 else Vector2.ZERO)
-	if not sim.tether_pairs.is_empty() or _tethers_drawn or not _vents.is_empty():
+	_burrowing = false
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] != 0 and sim.enemies.mv_state[e] == EnemyPool.MV_BURROW:
+			_burrowing = true
+			break
+	if not sim.tether_pairs.is_empty() or _tethers_drawn or not _vents.is_empty() or _burrowing \
+			or (sim.floor_mode and sim.floor != null and sim.floor.room(sim.room_id).kind == "boss"):
 		queue_redraw()
 	# v0.3: a suspicious monitor minimises the moment the player comes near ("nothing to see").
 	sus_events.clear()
@@ -480,6 +486,8 @@ func pedestal_near():
 
 ## Lore phase 2: whether tethers were drawn last frame (one more redraw clears them).
 var _tethers_drawn := false
+## Lore phase 3: someone is under the carpet this frame (Nyarlathotep's crawl).
+var _burrowing := false
 
 
 ## Lore phase 2: the red tape between two tied colleagues (De Synergie), at waist height: a dark
@@ -495,8 +503,75 @@ func _draw() -> void:
 			continue
 		var z: Rect2 = sim.vent_zone(vv[1])
 		var r := Rect2(GameView.to_screen(z.position), z.size * GameView.SCALE)
-		draw_rect(r, Color("#C9B2FF", 0.05 if st == 1 else 0.1))
-		draw_rect(r, Color("#C9B2FF", 0.18 if st == 1 else 0.35), false, 1.0)
+		draw_rect(r, Color("#C9B2FF", 0.05 if st == 1 else 0.08))
+		draw_rect(r, Color("#C9B2FF", 0.18 if st == 1 else 0.3), false, 1.0)
+		# Review of #136 ("clearer vent wind"): while it rattles, chevrons pointing the way it will
+		# blow; while it gusts, bright wind streaks racing along the strip. Fixed lanes, no RNG.
+		var d: Vector2 = CoreSim.VENT_DIRS[int(vv[1][1]) % 4]
+		var across := Vector2(-d.y, d.x)
+		var length: float = maxf(r.size.x, r.size.y)
+		var width: float = minf(r.size.x, r.size.y)
+		var start := GameView.to_screen(vv[1][0])
+		if st == 1:
+			for k in 3:
+				var c := start + d * (14.0 + k * 22.0 + float(sim.tick % 20) * 0.4)
+				var tip := c + d * 4.0
+				draw_polyline(PackedVector2Array([tip - d * 5.0 + across * 5.0, tip, tip - d * 5.0 - across * 5.0]), Color("#E9DDFF", 0.7), 2.0)
+		else:
+			for lane in 4:
+				var off := (float(lane) - 1.5) / 1.5 * (width / 2.0 - 3.0)
+				var phase := fmod(float(sim.tick) * 3.0 + lane * 23.0, length)
+				var p0 := start + across * off + d * phase
+				draw_line(p0, p0 + d * 12.0, Color("#F4ECFF", 0.85), 1.0)
+				draw_line(p0 - d * 8.0, p0 - d * 2.0, Color("#C9B2FF", 0.5), 1.0)
+		_tethers_drawn = true
+	# Lore phase 3: the boss's audience (an `audience` boss: Nyarlathotep's town hall): seated
+	# colleagues seen from behind along the bottom wall, every head turned after the boss, also
+	# after its bulge under the carpet (props.audience: 3 colleagues x 3 heads, left/centre/right).
+	var aud := _t("audience")
+	if aud != null and sim.floor_mode and sim.floor != null and sim.floor.room(sim.room_id).kind == "boss":
+		# The floor's boss decides whether the hall has an audience; it stays after he is freed,
+		# heads to the middle.
+		var bt: int = sim.floor.boss_type
+		var has_aud := bt >= 0 and bt < pack.enemy_defs().size() and pack.enemy_defs()[bt].get("audience", false)
+		var boss_x := GameView.SIZE.x / 2.0
+		for e in sim.enemies.count:
+			if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2 and pack.enemy_defs()[sim.enemies.type[e]].get("audience", false):
+				boss_x = GameView.to_screen(sim.enemies.pos[e]).x
+				break
+		if has_aud:
+			var cw := aud.get_width() / 3
+			var ch := aud.get_height() / 3
+			var seats := 13
+			var x0 := (GameView.SIZE.x - seats * cw) / 2.0
+			var foot := GameView.to_screen(Vector2(0, RoomLayout.INNER.end.y)).y + 16.0
+			for k in seats:
+				var cx := x0 + k * cw + cw / 2.0
+				var col := 0 if boss_x < cx - 24.0 else (2 if boss_x > cx + 24.0 else 1)
+				var row := (k * 7 + 1) % 3
+				draw_texture_rect_region(aud, Rect2(Vector2(cx - cw / 2.0, foot - ch).floor(), Vector2(cw, ch)),
+					Rect2(col * cw, row * ch, cw, ch))
+			_tethers_drawn = true
+	# Lore phase 3: the crawl under the carpet: the bulge moving (frames 1-2), then swelling before
+	# it rises or erupts (frames 3-4): props/nyarl-bulge.png (or a plain shape without it).
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] == 0 or sim.enemies.mv_state[e] != EnemyPool.MV_BURROW:
+			continue
+		var def: Dictionary = pack.enemy_defs()[sim.enemies.type[e]]
+		var a_i := int(sim.enemies.mv_attack[e])
+		var at: Dictionary = def["attacks"][a_i] if a_i < def["attacks"].size() else {}
+		var swelling: bool = sim.enemies.mv_t[e] <= float(at.get("swell", 0.0))
+		var c := GameView.to_screen(sim.enemies.pos[e])
+		var tex := _t("bulge")
+		if tex != null:
+			var fw := tex.get_width() / 4
+			var f := (2 + (sim.tick / 6) % 2) if swelling else (sim.tick / 8) % 2
+			draw_texture_rect_region(tex, Rect2(c - Vector2(fw / 2.0, tex.get_height() / 2.0), Vector2(fw, tex.get_height())),
+				Rect2(f * fw, 0, fw, tex.get_height()))
+		else:
+			var r := 10.0 + (3.0 * sin(sim.tick * 0.5) if swelling else 0.0)
+			draw_circle(c, r + 2.0, Color("#14121C", 0.6))
+			draw_circle(c, r, Color("#6B3FD8", 0.7))
 		_tethers_drawn = true
 	for pr in sim.tether_pairs:
 		var a: int = sim.enemies.slot_of(int(pr[0]))

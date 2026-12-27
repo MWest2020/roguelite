@@ -50,6 +50,9 @@ const MV_BOUNCE := 3
 ## stands and shakes for the phase's `roar` seconds (its own pose and sound), then plays the new
 ## phase's moves.
 const MV_PHASE := 4
+## Lore phase 3: under the carpet (an attack of kind `burrow`: Nyarlathotep's crawl): untouchable,
+## it moves to its target, then rises (and may erupt).
+const MV_BURROW := 5
 ## v0.17 movement patterns (docs/plans/v0.17.md §3).
 const MP_NONE := 0
 const MP_CHASE := 1

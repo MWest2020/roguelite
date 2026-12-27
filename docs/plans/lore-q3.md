@@ -669,3 +669,59 @@ and agy's (art 4.5-6.5, design 5.5, boss 6, floor 5) found:
   - B.U.D.D.Y.'s three shot patterns still share row set A;
   - the lab journal shows one page per visit;
   - balance needs a bot measurement at floor 15.
+
+## 14. Phase 3 built (27 Dec 2026): polish, and Nyarlathotep
+
+**Polish of the R&D floor** (the coordinator's list after the phase 2 preview):
+
+- **B.U.D.D.Y. 2.0's hit points, measured.** The balance probe (`tools/balance_probe.gd`, which now
+  counts a band's fixed champion room as `lab`) played the bot with Mike's kit and every pedestal
+  taken, in god mode, through floors 1-15 on four seeds:
+
+  | Room on floor 15 | Time (bot) |
+  |---|---|
+  | The test lab at 1.4 | 32-86 s (median about 68 s) |
+  | Nyarlathotep | 43-143 s |
+  | Ordinary room | 10-46 s |
+  | Floor 14's boss, for comparison | 63-112 s |
+
+  The lab goes to 1.15, about half the boss. Bot times are long next to a human's: the
+  comparison counts, not the seconds.
+- **Every attack its own tell.** Two optional move sets were added (D, rows 13-14; E, rows 15-16:
+  `EnemyAnim`). B.U.D.D.Y. now has five drawn wind-ups:
+
+  | Attack | Set | Tell |
+  |---|---|---|
+  | prompts | A | the screen pushes out |
+  | print | B | swell, and the receipt pours out |
+  | rush | C | the casters lock |
+  | spinner | D | one big loading ring |
+  | citations | E | the sources scroll |
+- **De Synergie:** a red tape dispenser as its prop, and a light lavender half that stands out on
+  the violet floor.
+- **The Researcher:** her flask and its projectile are acid green.
+- **The vents:** while they rattle, chevrons point the way they will blow; while they gust, wind
+  streaks race along the strip.
+- **The ticker:** it goes under a mid-boss's bar too, so a certificate no longer covers
+  B.U.D.D.Y.'s name.
+
+**Nyarlathotep** (§6.2), the boss of floor 15 in place of the CTO:
+
+- **Five looks, one per phase** (`anim.phase_sheets`, a list now): Lean, Self-Managing Teams,
+  Radical Candour, Digital Transformation, and unmasked. Each mask has two attacks of its own.
+- **Every swap is told and untouchable.** He makes a keynote bow (the roar), sinks into his
+  shadow and crawls under the carpet (a new attack kind, `burrow`) to the stage spot farthest
+  from where he sank. Nothing reaches him under the carpet, and the bulge does not hurt. He rises
+  with the next mask's opening move (a phase's `first` plus its combo), and the ticker shows the
+  mask's name.
+- **Self-Managing Teams:** he calls two volunteers and takes half damage while one stands (a
+  phase's `guard`).
+- **Unmasked:** the bulge follows the player, stops and swells for 0.7 s, then erupts where it
+  stopped, as a slam and a ring of crescents. Stepping off the swelling bulge dodges it.
+- **The audience:** in his boss room the seated audience along the bottom wall turns its heads
+  after him, also while he is under the carpet.
+- **His drop: The Thousandth Mask.** It stands on its own pedestal (an enemy's `drop`), so it can
+  be taken together with a weapon. It has four faces as stat blocks (`rotate`); each floor counts
+  one, picked by the seed and the floor, with no RNG draw.
+- Text (NL and EN), sounds (a slide clicker and muffled applause; the crawl as a rug dragged),
+  and tests in `tests/unit/test_nyarlathotep.gd`.

@@ -253,6 +253,9 @@ func _run(s: CoreSim, defs: Array, floors: int, build: String, human: bool, mele
 			rooms_cleared += 1
 			var hits := s.hits_taken - room_hits0
 			var kind: String = "boss" if r.kind == "boss" else ("champ" if (r.kind == "normal" and r.elite >= 0) else ("normal" if r.kind == "normal" else ""))
+			# Lore phase 3: a band's fixed champion room (the test lab with B.U.D.D.Y. 2.0) on its own.
+			if kind == "champ" and r.elite == int(s.band.get("elite", {}).get("fixed", {}).get("group", -1)):
+				kind = "lab"
 			if not kind.is_empty():
 				var pf2: Dictionary = per[f]
 				pf2[kind + "_n"] += 1
@@ -294,7 +297,7 @@ func _floor_rec(n_st: int) -> Dictionary:
 	var p_ct_nc: Array = p_on.duplicate()
 	var d := {"died": 0, "cleared": 0, "max_hp": 0.0, "combat_ticks": 0, "p_on": p_on, "p_apply": p_apply,
 		"p_on_nc": p_on_nc, "p_ct_nc": p_ct_nc}
-	for kind in ["normal", "champ", "boss"]:
+	for kind in ["normal", "champ", "boss", "lab"]:
 		d[kind + "_n"] = 0
 		d[kind + "_hits"] = 0
 		d[kind + "_lost"] = 0.0

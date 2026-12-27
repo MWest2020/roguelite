@@ -76,13 +76,18 @@ def main():
     # The mask: pale, an ink outline on its dark side, hollow eyes, a thin fixed smile.
     for y in range(H):
         for x in range(W):
-            d = (((x - MASK_X) / MASK_RX) ** 2 + ((y - MASK_Y) / MASK_RY) ** 2) ** 0.5
+            # A jaw that tapers: narrower below the middle.
+            rx = MASK_RX * max(0.3, 1.0 - 0.35 * max(0.0, (y - MASK_Y) / MASK_RY))
+            d = (((x - MASK_X) / rx) ** 2 + ((y - MASK_Y) / MASK_RY) ** 2) ** 0.5
             if d <= 0.86:
                 px[x, y] = MASK if x >= MASK_X - 1 else MASK_SHADE
             elif d <= 1.12:
                 px[x, y] = RIM if x > MASK_X else INK
-    for x, y in ((26, 6), (26, 7), (26, 8), (26, 9), (30, 6), (30, 7), (30, 8), (30, 9)):
-        px[x, y] = INK                         # two long hollow slits; no mouth, no expression
+    for x, y in ((25, 7), (26, 7), (27, 7), (29, 7), (30, 7), (31, 7)):
+        px[x, y] = INK                         # two narrow horizontal slits; no mouth, no expression
+    for x, y in ((25, 6), (26, 6), (27, 6), (29, 6), (30, 6), (31, 6), (26, 8), (30, 8)):
+        if px[x, y] == MASK:
+            px[x, y] = MASK_SHADE              # shadowed sockets above and under the slits
     OUT.parent.mkdir(parents=True, exist_ok=True)
     img.save(OUT)
     print(OUT)

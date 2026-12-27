@@ -1011,6 +1011,7 @@ THINGS = dict(tray=t_tray, tray_side=t_tray_side, cup=t_cup, blob=t_blob, clipbo
               mug=t_mug, binder=t_binder, bell=t_bell, puffs=t_puffs, lines=t_lines, stars=t_stars, cap=t_cap,
               watch=t_watch, arc=t_arc, swirl=t_swirl, zaps=t_zaps, stack=t_stack)
 FX = {"puffs", "lines", "stars", "arc", "swirl", "zaps", "cloud", "blob"}    # never inside a tell contour
+GLOW_THINGS = set()             # (floor 15) things whose teal is a possessed eye: kept out of the stray-glow clamp
 
 
 def T(kind, at="s", x=0, y=0, z=75, **kw):
@@ -1287,7 +1288,7 @@ def render(ch, stage=0, **p):
     CW, G, M = Cell.W, Cell.GROUND, Cell.M
     plain = g("eyes", "glow") == "plain"
     st = 0 if plain else stage                          # the freed colleague is plain again
-    skin = SKINS[st]
+    skin = ch.hand_skin if getattr(ch, "hand_skin", None) else SKINS[st]      # (floor 15: Nyarlathotep's gloves)
     bad = {"lean", "tilt", "sway", "rock", "tip"} & set(p)
     assert not bad, f"{ch.name} {p.get('_tag', '?')}: {bad} is gone; pose the body (hipx, bob, drop, shift, hunch, head)"
     SHADES.clear()
@@ -1400,7 +1401,7 @@ def render(ch, stage=0, **p):
             layers.append((45, sm))                     # over the torso, behind the head: the face stays clear
             fx_ids.add(id(sm))
 
-    hd = head_of(ch.name + ("_turn" if turn else ""), st)
+    hd = head_of(g("head_name", None) or ch.name + ("_turn" if turn else ""), st)      # (head_name: floor 15's back view)
     hx_, hy_ = g("head", (0, 0))
     hx_, hy_ = sc(hx_), sc(hy_)
     img = hd.variant(g("eyes", "glow"), g("mouth", None))
@@ -1409,9 +1410,10 @@ def render(ch, stage=0, **p):
         img, ox, oy = with_cap(img, hd.off, g("cap_lift", 0))
     H_ = blank()                                        # the head: whole, its pixels intact, carried by the neck
     ax, ay = hd.anchor
-    over(H_, img, M + tx + hx_ - ax - ox, M + y0 + 1 + hy_ - ay - oy)
-    layers.append((60, H_))
-    LAST["head_bottom"] = int(np.nonzero(H_[..., 3].any(1))[0].max()) - M      # the death glitch leaves the head whole
+    if not g("nohead", False):                          # (floor 15: the empty suit of a freed Nyarlathotep has none)
+        over(H_, img, M + tx + hx_ - ax - ox, M + y0 + 1 + hy_ - ay - oy)
+        layers.append((60, H_))
+        LAST["head_bottom"] = int(np.nonzero(H_[..., 3].any(1))[0].max()) - M      # the death glitch leaves the head whole
     if hy_ < 0 or abs(hx_) >= 3:                        # the neck shows when the head lifts or reaches off the shoulders
         nk = blank()
         thick(nk, (tx + int(round(hx_ * 0.7)), y0 + hy_ - 1), (tx + int(round(hx_ * 0.3)), y0 + 2), max(3, ws // 2), skin[1])
@@ -1434,6 +1436,7 @@ def render(ch, stage=0, **p):
             rect(vol, xc - half, yy, xc - half + 2, yy, shade)
         layers.append((58, outline(vol)))
 
+    glow_ids = set()
     for th in g("things", []):
         at = th["at"]
         if at == "s":
@@ -1451,6 +1454,8 @@ def render(ch, stage=0, **p):
         layers.append((th["z"], lyr))
         if th["kind"] in FX:
             fx_ids.add(id(lyr))
+        if th["kind"] in GLOW_THINGS:                   # (floor 15: a mask's eyeholes may show the possessed teal)
+            glow_ids.add(id(lyr))
 
     out = blank()
     core = np.zeros(out.shape[:2], bool)
@@ -1458,7 +1463,7 @@ def render(ch, stage=0, **p):
     for z, lyr in sorted(layers, key=lambda q: q[0]):
         over(out, lyr)
         m = lyr[..., 3] > 0
-        from_head[m] = (lyr is H_)
+        from_head[m] = (lyr is H_) or id(lyr) in glow_ids
         if id(lyr) not in fx_ids:
             core |= m
     LAST["hands"] = {k: (int(round(v[0])), int(round(v[1]))) for k, v in hands.items()}
@@ -1479,7 +1484,9 @@ def render(ch, stage=0, **p):
     if stray.any():
         WARN.append(f"{ch.name} {p.get('_tag', '?')}: {int(stray.sum())} glow-rule px outside the head")
     contour(out, core, g("tell", None))
-    return fit(out, f"{ch.name}-c{stage} {p.get('_tag', '?')}")
+    cell = fit(out, f"{ch.name}-c{stage} {p.get('_tag', '?')}")
+    hook = getattr(ch, "frame_hook", None)              # (floor 15: Nyarlathotep sinks into the floor and rises out of it)
+    return hook(cell, p, stage) if hook else cell
 
 
 # ------------------------------------------------------------------ the seven human types
@@ -3016,8 +3023,10 @@ def printer_rows():
 
 # ------------------------------------------------------------------ sheets
 ROWS = ["idle", "walk", "windup", "attack", "hit", "death", "surprised", "windup_b", "attack_b", "windup_c", "attack_c",
-        "turn", "run"]
-SETS = dict(A=("windup", "attack"), B=("windup_b", "attack_b"), C=("windup_c", "attack_c"))
+        "turn", "run",
+        "windup_d", "attack_d", "windup_e", "attack_e"]     # (R&D: B.U.D.D.Y.'s move sets D and E, rows 13-16 of a 17-row sheet)
+SETS = dict(A=("windup", "attack"), B=("windup_b", "attack_b"), C=("windup_c", "attack_c"), D=("windup_d", "attack_d"),
+            E=("windup_e", "attack_e"))
 PROP_CELL = (11, 5)               # anim pass round 5: what the freed colleague dropped, where it lies in death frame 3
 TYPES = [                         # (sheet base, cell, rows in the sheet, stages, character, row function)
     ("de-klant", (44, 64), 13, (0, 1, 2, 3), K, klant_rows),
@@ -3051,7 +3060,19 @@ def make_sheet(base, cell, nrows, stage, ch, rows, anchors=None):
     sheet = np.zeros((nrows * CH, 6 * CW, 4), np.uint8)
     prop = None
     for r, name in enumerate(ROWS[:nrows]):
-        if name == "death":
+        if name == "death" and "death_poses" in rows:
+            # (floor 15: a death of its own, six poses: frames 2 and 3 glitched as every death is; a pose may be a
+            # function that draws its cell itself; the dropped prop in `prop_pose`)
+            frames = []
+            for i, f in enumerate(rows["death_poses"]):
+                LAST.pop("head_bottom", None)
+                im = f() if callable(f) else draw(f, f"death{i}")
+                if i in (1, 2):
+                    im = glitch(im, i, seed_of(base, stage, 2 * i - 1), LAST.get("head_bottom"))
+                frames.append(im)
+            if rows.get("prop_pose"):
+                prop = rows["prop_pose"]()
+        elif name == "death":
             jolt, freed = rows["jolt"], rows["freed"]
             stiff = {**jolt, "hop": 0}
             LAST.pop("head_bottom", None)

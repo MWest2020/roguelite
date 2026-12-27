@@ -13,6 +13,9 @@ extends Resource
 @export var pools: PackedStringArray
 @export var tags: PackedStringArray
 @export var stats: Dictionary
+## Lore phase 3 (The Thousandth Mask): stat blocks of which one counts per floor instead of
+## `stats`, picked from the run's seed and the floor (CoreSim.set_items; no RNG stream drawn).
+@export var rotate: Array
 @export var modules: Array[Dictionary]
 @export var visual: Dictionary
 ## Active items (type "active"): {effect, seconds, charges}; empty otherwise.
@@ -56,6 +59,8 @@ static func from_dict(d: Dictionary) -> ItemDef:
 	item.pools = PackedStringArray(d.get("pools", []))
 	item.tags = PackedStringArray(d.get("tags", []))
 	item.stats = d.get("stats", {})
+	var rot = d.get("rotate", [])
+	item.rotate = rot if rot is Array else []
 	for m in d.get("modules", []):
 		item.modules.append(m)
 	item.visual = d.get("visual", {})

@@ -819,3 +819,40 @@ Same provenance (claude-opus-5-5, no image model, no reference images); same run
 - **Researcher**: a glowing flask (violet specks round it) in her near hand in idle, walk and run.
 - **Synergy**: A (`syn_memo`) spreads both arms wide with two memos in each hand (aim cell `memos4`,
   four memos); B (`syn_aimed`) is a tight one-handed point and a flick off a straight arm.
+
+### Art fix round 2 and Nyarlathotep (27 Dec 2026)
+
+- **Provenance.** Model: Claude (claude-opus-5-5, Claude Code session), 2026-12-27. No image model, no
+  reference images: everything is drawn by deterministic code (Pillow + numpy; the only random draws are
+  the death glitch's fixed seeds). Design: `docs/plans/lore-q3.md` 6.1 and 6.2. Repository code reused:
+  the v0.17 rig (`build.py`), `rnd.finish` for stage 3, `art/items-v15n/build.py`'s icon render and check.
+- **Run** (each from `/tmp`, one at a time):
+  `uv run --quiet --with pillow --with numpy python <repo>/art/v017/build.py` (or `--only boss-buddy,boss-buddy-cracked,de-synergie,de-onderzoeker,boss-nyarl-lean,boss-nyarl-team,boss-nyarl-candour,boss-nyarl-digital,boss-nyarl-unmasked`),
+  then `uv run --quiet --with pillow --with numpy python <repo>/art/v017/rnd_extras.py`,
+  `uv run --quiet --with pillow --with numpy python <repo>/art/v017/nyarl_extras.py [summary.json]`,
+  `uv run --quiet --with pillow python <repo>/art/projectiles-rnd/build.py`,
+  `uv run --quiet --with pillow --with numpy python <repo>/art/v017/nyarl_check.py <out dir>` (check images).
+- **B.U.D.D.Y. 2.0**: both sheets have 17 rows (0-12 as before; 13-14 set D, 15-16 set E). D, the loading
+  spinner: the face gives way to one big ring of twelve dashes with a bright head running round it and the
+  teal eye in its hub (backed by a dark disc on the cracked glass), the kiosk gathers, stretches tall and
+  hums, upright; then hollow rings fly off the screen. E, the citations: the screen scrolls a column of
+  source documents past a scroll bar, a sidebar of reference cards slides out of its front edge, the kiosk
+  swells; then the references leave as crosses.
+- **De Synergie**: its violet half is a light lavender (each violet lifted 45 % to white; the sea-green
+  half maps back through the old violet, so the green is unchanged), and it holds a chunky red tape
+  dispenser in both hands (a weighted base, the roll proud on top, a chrome cutter), the red tape
+  trailing off the roll; in its two moves the far hand keeps it. The dropped prop is the dispenser.
+  (This also ends a leak: the old tape was appended to the shared `RECOVER` pose, so the Ethics Board's
+  two recovery frames showed 66 px of stray red tape; `de-ethicus*.png` changed by exactly that.)
+- **De Onderzoeker**: the held flask, its aim cell and `projectiles/e-flask.png` are acid green with a
+  light core (still the circle family, 11 x 11, ink outline, white core).
+- **Nyarlathotep** (`nyarl.py`, `nyarl_extras.py`): five 13-row sheets of 56 x 80, stages 0 and 3
+  (`boss-nyarl-lean|team|candour|digital|unmasked`), `boss-nyarl-digital-aim.png` (aim cell `ldiamond3`),
+  walk strips `characters/boss-nyarl*.png`, `props/nyarl-bulge.png` (4 x 40 x 24), `props/audience.png`
+  (3 x 3 cells of 32 x 36), `props/icon-duizendste-masker.png`, shots `e-gantt`, `e-venn`, `e-chevron`,
+  `e-ldiamond`, `e-crescent`. Stride [8, 19] on every sheet. Hooks added to `build.py`, inert for every
+  older type: `hand_skin`, `head_name`, `nohead`, `frame_hook` (his sinking and rising), `GLOW_THINGS`
+  (a mask's eyeholes keep the possessed teal), `death_poses` / `prop_pose`, rows 13-16 in `ROWS`/`SETS`.
+- **Known limits.** Stage 0 and stage 3 differ only by `rnd.finish` (he is the same thing on every floor).
+  The Lean A sweep has no aim cell (the Gantt wall is not thrown from the hand). Some tells take the mask
+  away from the face (the clap, the spread arms, the stand overhead) and show the starfield.

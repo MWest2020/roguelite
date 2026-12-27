@@ -19,6 +19,10 @@ const ROWS := {
 	# Round 10: a run (4 frames) for bursts, charges and anything much faster than its walk;
 	# optional like the turn.
 	"run": [12, 4],
+	# Lore phase 3 (review of #136: every boss move its own tell): two more optional move sets,
+	# D and E, for a type with more moves than three sets (B.U.D.D.Y. 2.0's spinner and citations).
+	"windup_d": [13, 3], "attack_d": [14, 3],
+	"windup_e": [15, 3], "attack_e": [16, 3],
 }
 ## The rows every sheet must have (the seven poses; move rows per `moves`).
 const POSES: Array[String] = ["idle", "walk", "windup", "attack", "hit", "death", "surprised"]
@@ -151,7 +155,7 @@ static func running(sim: CoreSim, e: int, speed: float) -> bool:
 const RUN_OVER := 1.45
 
 
-## The row set ("", "_b", "_c") of a move: by its attack id in `anim.moves`, else by its tell kind.
+## The row set ("", "_b", "_c", "_d", "_e") of a move: by its attack id in `anim.moves`, else by its tell kind.
 static func row_set(anim: Dictionary, kind: String, attack_id: String) -> String:
 	var moves: Dictionary = anim.get("moves", {})
 	var rs := str(moves.get(attack_id, moves.get(kind, ""))) if not attack_id.is_empty() else str(moves.get(kind, ""))
@@ -220,9 +224,39 @@ static func validate(def: Dictionary) -> Array[String]:
 			out.append("%s: attack %s (%s) has no windup row (anim.moves)" % [def.get("id", "?"), aid, kind])
 			continue
 		# Two kinds of move never share a drawing (a feint between them would show nothing).
+		# Lore phase 3: a type with a sheet per phase (anim.phase_sheets) is checked per phase of
+		# its pattern: only moves of the same phase meet.
 		var rs := row_set(anim, kind, aid)
+		var phase_of := _phases_of(def, i)
 		for other in by_kind:
-			if other != kind and by_kind[other] == rs:
+			if other != kind and by_kind[other][0] == rs and (phase_of.is_empty() or _meet(phase_of, by_kind[other][1])):
 				out.append("%s: %s and %s share the row set '%s'" % [def.get("id", "?"), other, kind, rs])
-		by_kind[kind] = rs
+		if not by_kind.has(kind):
+			by_kind[kind] = [rs, phase_of]
+		else:
+			by_kind[kind] = [rs, by_kind[kind][1] + phase_of]
 	return out
+
+
+## Lore phase 3: the pattern phases attack i plays in, for a type with anim.phase_sheets (empty:
+## every phase, the old one-sheet rule).
+static func _phases_of(def: Dictionary, i: int) -> Array:
+	var anim = def.get("anim", {})
+	if not anim is Dictionary or not anim.has("phase_sheets") or not def.get("pattern", null) is Dictionary:
+		return []
+	var out := []
+	var phases: Array = def["pattern"].get("phases", [])
+	for k in phases.size():
+		var ph: Dictionary = phases[k]
+		if i in ph.get("moves", []) or int(ph.get("first", -1)) == i:
+			out.append(k)
+	return out
+
+
+static func _meet(a: Array, b: Array) -> bool:
+	if a.is_empty() or b.is_empty():
+		return true
+	for x in a:
+		if x in b:
+			return true
+	return false

@@ -209,6 +209,9 @@
     "vent_on": "props/vent_on.png",
     "journal": "props/journal.png",
     "journal_lit": "props/journal_lit.png",
+    "_doc_nyarl": "Lore phase 3: the bulge of Nyarlathotep's crawl under the carpet (4 frames: moving 1-2, swelling 3-4) and the seated audience of his boss room",
+    "bulge": "props/nyarl-bulge.png",
+    "audience": "props/audience.png",
     "crt": "props/crt.png",
     "crt_broken": "props/crt-broken.png",
     "tower": "props/tower.png",
@@ -549,6 +552,30 @@
       "sprite": "projectiles/e-prompt.png",
       "orient": "velocity4"
     },
+    "star": {
+      "sprite": "projectiles/e-crescent.png",
+      "orient": "velocity"
+    },
+    "gantt": {
+      "sprite": "projectiles/e-gantt.png",
+      "orient": "velocity4"
+    },
+    "venn": {
+      "sprite": "projectiles/e-venn.png",
+      "orient": "fixed"
+    },
+    "chevron": {
+      "sprite": "projectiles/e-chevron.png",
+      "orient": "velocity"
+    },
+    "ldiamond": {
+      "sprite": "projectiles/e-ldiamond.png",
+      "orient": "velocity"
+    },
+    "crescent": {
+      "sprite": "projectiles/e-crescent.png",
+      "orient": "velocity"
+    },
     "paper": {
       "sprite": "projectiles/e-paper.png",
       "orient": "velocity4"
@@ -596,6 +623,13 @@
     },
     "boss_buddy": {
       "card": "prompt"
+    },
+    "boss_nyarlathotep": {
+      "card": "gantt",
+      "circle": "venn",
+      "arrow": "chevron",
+      "diamond": "ldiamond",
+      "star": "crescent"
     },
     "de_klant": {
       "card": "complaint"

@@ -1819,7 +1819,7 @@
    "quarter": 3,
    "corruption": 3,
    "drift": 0.25,
-   "_doc": "Lore phase 2 (docs/plans/lore-q3.md §3-4; Mark, 26 Dec 2026: 'Een office wordt overgenomen omdat de R&D department een portal heeft opengezet. Die floor ook nog nodig.'): quarter 3, floor 15, R&D in basement -1 where Project Doorway stands open. Its own colleagues (De Onderzoeker, Het Prototype, De Synergie, De Ethische Commissie), the test lab with B.U.D.D.Y. 2.0 on the way to the boss (elite.fixed, group 0, never drawn by chance: fixed_only), the lab journal (a calm lore room), its own computer kinds with the test rig's pulse, floor vents, its own canteen host (`host`: NPC_HOOFD_RND_*, theme.json npcs.hoofd_rnd). The boss is the CTO, who asked for the plan, until Nyarlathotep arrives in phase 3. `speech` 0: down here they talk the way they always did (the jokes come through); the test lab's B.U.D.D.Y. 2.0 at 1.4 of its hit points (on the boss curve: about a room and a half of colleagues; estimated, a bot measurement is open), a mid-boss, not a second floor boss; the test lab holds no computers. De Synergie only in squads (always a pair).",
+   "_doc": "Lore phase 2 (docs/plans/lore-q3.md §3-4; Mark, 26 Dec 2026: 'Een office wordt overgenomen omdat de R&D department een portal heeft opengezet. Die floor ook nog nodig.'): quarter 3, floor 15, R&D in basement -1 where Project Doorway stands open. Its own colleagues (De Onderzoeker, Het Prototype, De Synergie, De Ethische Commissie), the test lab with B.U.D.D.Y. 2.0 on the way to the boss (elite.fixed, group 0, never drawn by chance: fixed_only), the lab journal (a calm lore room), its own computer kinds with the test rig's pulse, floor vents, its own canteen host (`host`: NPC_HOOFD_RND_*, theme.json npcs.hoofd_rnd). The boss is Nyarlathotep (lore phase 3), the Interim Chief Transformation Officer who walked out of the portal. `speech` 0: down here they talk the way they always did (the jokes come through); the test lab's B.U.D.D.Y. 2.0 at 1.15 of its hit points (measured, lore phase 3: at 1.4 the bot's test lab took 32-86 s, median about 68 s, against Nyarlathotep's 43-143 s and 10-46 s for an ordinary room; 1.15 aims at about half the boss), a mid-boss, not a second floor boss; the test lab holds no computers. De Synergie only in squads (always a pair).",
    "hint": "BOSS_HINT_RND_",
    "types": [
     "de_onderzoeker",
@@ -1832,7 +1832,7 @@
     "de_programmeur"
    ],
    "bosses": [
-    "boss_cto"
+    "boss_nyarlathotep"
    ],
    "screens": [
     1,
@@ -1886,7 +1886,7 @@
       "types": [
        "boss_buddy"
       ],
-      "hp": 1.4,
+      "hp": 1.15,
       "fixed_only": true
      },
      {

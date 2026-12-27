@@ -698,6 +698,96 @@
    "sample_rate": 22050,
    "sha256": "a134f5de3019f8545ba6317e3c5b7550cd777bb07137e53b09e9fb420c8edd3b"
   },
+  "boss_nyarlathotep-death.ogg": {
+   "kind": "death",
+   "enemy": "boss_nyarlathotep",
+   "boss": true,
+   "style": "a slide clicker, muffled applause, a low hum",
+   "seed": 833180679,
+   "sample_rate": 22050,
+   "sha256": "bc9f8dcad1dfbba5eb4d77c46de7cd27aa555421b255c7fdcbd071045c4715da"
+  },
+  "boss_nyarlathotep-hit.ogg": {
+   "kind": "hit",
+   "enemy": "boss_nyarlathotep",
+   "boss": true,
+   "style": "a slide clicker, muffled applause, a low hum",
+   "seed": 2698068707,
+   "sample_rate": 22050,
+   "sha256": "159fae1e4519b6ce678460cecfbc4f47519811f8291c9f9330cfe33c6e0aaf61"
+  },
+  "boss_nyarlathotep-tell-bounce.ogg": {
+   "kind": "move",
+   "enemy": "boss_nyarlathotep",
+   "boss": true,
+   "style": "a slide clicker, muffled applause, a low hum; bounce shape on top",
+   "seed": 2712938270,
+   "sample_rate": 22050,
+   "sha256": "fcbc26a0d4a7d8d7d7145ba03e27bb19679c8adf53cfa3b821468a012012e046"
+  },
+  "boss_nyarlathotep-tell-burrow.ogg": {
+   "kind": "move",
+   "enemy": "boss_nyarlathotep",
+   "boss": true,
+   "style": "a slide clicker, muffled applause, a low hum; burrow shape on top",
+   "seed": 1543763156,
+   "sample_rate": 22050,
+   "sha256": "a87e32c7b23d4008f76dfe40d058186bc11c18d54ca1492830ac644b69da3352"
+  },
+  "boss_nyarlathotep-tell-dash.ogg": {
+   "kind": "move",
+   "enemy": "boss_nyarlathotep",
+   "boss": true,
+   "style": "a slide clicker, muffled applause, a low hum; dash shape on top",
+   "seed": 4053143601,
+   "sample_rate": 22050,
+   "sha256": "d0de609fe1ee0faec8c9bae2ed70e786016aeac0eb54406756a61c03521d75fa"
+  },
+  "boss_nyarlathotep-tell-phase.ogg": {
+   "kind": "move",
+   "enemy": "boss_nyarlathotep",
+   "boss": true,
+   "style": "a slide clicker, muffled applause, a low hum; phase shape on top",
+   "seed": 3758698044,
+   "sample_rate": 22050,
+   "sha256": "1d43e70aa718bd2fb102d75dfef113f8cac4f11f5733dc29d2853ae04c6c0188"
+  },
+  "boss_nyarlathotep-tell-shot.ogg": {
+   "kind": "move",
+   "enemy": "boss_nyarlathotep",
+   "boss": true,
+   "style": "a slide clicker, muffled applause, a low hum; shot shape on top",
+   "seed": 3254732170,
+   "sample_rate": 22050,
+   "sha256": "6255a56548dfc9e738f01f67616a27e97e3c56042732ad70e366195b7966f169"
+  },
+  "boss_nyarlathotep-tell-slam.ogg": {
+   "kind": "move",
+   "enemy": "boss_nyarlathotep",
+   "boss": true,
+   "style": "a slide clicker, muffled applause, a low hum; slam shape on top",
+   "seed": 1008625688,
+   "sample_rate": 22050,
+   "sha256": "240a104da648b261b233938aa237c1cda348b62943350ba8822daf81045277b0"
+  },
+  "boss_nyarlathotep-tell-summon.ogg": {
+   "kind": "move",
+   "enemy": "boss_nyarlathotep",
+   "boss": true,
+   "style": "a slide clicker, muffled applause, a low hum; summon shape on top",
+   "seed": 4024577710,
+   "sample_rate": 22050,
+   "sha256": "79d473998fc03cd98331a4b4e4fa4637a920ef33e17184a207a2e72083b8a1a2"
+  },
+  "boss_nyarlathotep-tell.ogg": {
+   "kind": "tell",
+   "enemy": "boss_nyarlathotep",
+   "boss": true,
+   "style": "a slide clicker, muffled applause, a low hum",
+   "seed": 1047210340,
+   "sample_rate": 22050,
+   "sha256": "310187d8673dff2ffce2cbfaf49608fe01ba72557f0b6540488ebb0081b310c8"
+  },
   "boss_picket-death.ogg": {
    "kind": "death",
    "enemy": "boss_picket",

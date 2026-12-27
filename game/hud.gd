@@ -1136,7 +1136,9 @@ func _ticker(title: String, lines: PackedStringArray, left: float, title_colour 
 	# Under the boss bars when a fight has them (one row of 14 px each).
 	var bars := 0
 	for e in sim.enemies.count:
-		if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
+		# Lore phase 3 (review of #136): a mid-boss's bar counts too (the toast covered its name).
+		if sim.enemies.alive[e] != 0 and (sim.enemies.rank[e] == 2 or (sim.enemies.rank[e] == 1 \
+				and pack != null and pack.enemy_defs()[sim.enemies.type[e]].get("midboss", false))):
 			bars += 1
 	var top := BAND + 2.0 + (mini(bars, 3) * 14.0 + 8.0 if bars > 0 else 0.0)
 	var box := ticker_box(w, top, h)

@@ -671,6 +671,7 @@ func _init(config: Dictionary) -> void:
 ## flight keep their counters; new ones get the new modules.
 func set_items(items: Array[ItemDef]) -> void:
 	var old_max := stats.get_stat("health") if stats != null else -1.0
+	items = _rotated(items)
 	build = Build.new(items)
 	stats = build.stats
 	# v0.4 diminishing returns on stacking weapon items: past the first STACK_FREE items with
@@ -1222,13 +1223,27 @@ func _put_offer(r: FloorMap.Room) -> void:
 		p.group = r.id
 		p.pos = Vector2(480 + (k - (n - 1) / 2.0) * 96.0, 196)
 		pickups.append(p)
+	# Lore phase 3: the floor boss's own drop (enemies.json `drop`: Nyarlathotep leaves The
+	# Thousandth Mask): its own pedestal under the row, its own group (take it and a weapon).
+	if r.kind == "boss" and floor != null and floor.boss_type >= 0 and floor.boss_type < enemy_defs.size():
+		var drop := str(enemy_defs[floor.boss_type].get("drop", ""))
+		if not drop.is_empty() and not holds(drop):
+			for it in item_pool:
+				if it.id == drop:
+					var dp := Pickup.new()
+					dp.kind = "pedestal"
+					dp.item = it
+					dp.group = LEGENDARY_GROUP + 512 + r.id
+					dp.pos = Vector2(400 if r.legendary != null else 480, 290)
+					pickups.append(dp)
+					break
 	# v0.15b a legendary item: its own pedestal below the row (its own group: take both).
 	if r.legendary != null and not holds(r.legendary.id):
 		var lp := Pickup.new()
 		lp.kind = "pedestal"
 		lp.item = r.legendary
 		lp.group = LEGENDARY_GROUP + r.id
-		lp.pos = Vector2(480, 290)
+		lp.pos = Vector2(560 if floor != null and floor.boss_type >= 0 and floor.boss_type < enemy_defs.size() and r.kind == "boss" and not str(enemy_defs[floor.boss_type].get("drop", "")).is_empty() else 480, 290)
 		pickups.append(lp)
 
 
@@ -3180,6 +3195,9 @@ func flat_damage(e: int, dmg: float) -> void:
 func damage_enemy(e: int, dmg: float, dep: int) -> bool:
 	if e < 0 or enemies.alive[e] == 0:
 		return false
+	# Lore phase 3: under the carpet nothing reaches it.
+	if enemies.mv_state[e] == EnemyPool.MV_BURROW:
+		return false
 	_count_event()
 	if not is_finite(dmg):
 		nonfinite_damage += 1
@@ -3316,6 +3334,15 @@ func _refresh_taken_mult(e: int) -> void:
 	for k in statuses.count():
 		if enemies.status[k * EnemyPool.MAX + e] > 0.0:
 			m *= statuses.damage_taken[k]
+	var def: Dictionary = enemy_defs[enemies.type[e]]
+	if def.get("pattern", null) is Dictionary and def["pattern"].has("guarded"):
+		var phases: Array = def["pattern"].get("phases", [])
+		var ph: Dictionary = phases[clampi(enemies.pat_phase[e], 0, phases.size() - 1)] if not phases.is_empty() else {}
+		if ph.has("guard"):
+			for o in enemies.count:
+				if o != e and enemies.alive[o] != 0 and enemies.summoned[o] != 0:
+					m *= float(ph["guard"])
+					break
 	enemies.taken_mult[e] = m
 
 
@@ -3782,8 +3809,12 @@ func _update_enemies() -> void:
 		# first; it cannot be broken off).
 		if _pattern_on(e, def):
 			_pattern_phase(e, def)
+		# Lore phase 3: guarded phases (a phase's `guard`: Nyarlathotep's Self-Managing Teams takes
+		# that share of the damage while anyone it summoned stands).
+		if _pattern_on(e, def) and def["pattern"].has("guarded"):
+			_refresh_taken_mult(e)
 		if (charmed or afraid or quiet != 0 or enemies.stun[e] > 0.0) and enemies.mv_state[e] != EnemyPool.MV_NONE \
-				and enemies.mv_state[e] != EnemyPool.MV_PHASE:
+				and enemies.mv_state[e] != EnemyPool.MV_PHASE and enemies.mv_state[e] != EnemyPool.MV_BURROW:
 			# A status or a shove breaks a move off (its pose goes with it), and any combo it opened.
 			enemies.mv_state[e] = EnemyPool.MV_NONE
 			enemies.mv_feint[e] = 0
@@ -3958,7 +3989,7 @@ func _update_enemies() -> void:
 						_summon(e, shot)
 					else:
 						_enemy_fire(e, _bracket(e, ai, shot), _lead_aim(e, ai, shot, 0.0))
-		if dist < enemies.radius[e] + PLAYER_CONTACT and charge_left <= 0.0 and not _just_rammed(e):
+		if dist < enemies.radius[e] + PLAYER_CONTACT and charge_left <= 0.0 and not _just_rammed(e) and enemies.mv_state[e] != EnemyPool.MV_BURROW:
 			# v0.12: a running dash or bounce hits with its own `damage` (a move you should have read).
 			var touch := float(def.get("contactDamage", 1.0))
 			if enemies.mv_state[e] == EnemyPool.MV_DASH or enemies.mv_state[e] == EnemyPool.MV_BOUNCE:
@@ -4003,7 +4034,7 @@ func _update_enemies() -> void:
 ##     for the first 40 % of the windup, then its line is fixed (step aside).
 ## An ordinary type (no `boss`) runs its moves at any rank (summoned too) from `from_floor`; a
 ## boss type only as the floor's own boss (rank 2), as in v0.10.
-const MOVE_KINDS: Array[String] = ["dash", "slam", "bounce", "rally"]
+const MOVE_KINDS: Array[String] = ["dash", "slam", "bounce", "rally", "burrow"]
 ## Kinds that become a move when they carry a `windup` (v0.11).
 const WINDUP_KINDS: Array[String] = ["shot", "summon"]
 ## A dash or bounce moving less than this share of its step ran into something.
@@ -4102,6 +4133,10 @@ func _phase_start(e: int, ph: Dictionary, to_player: Vector2) -> void:
 			"shape": ph.get("burst_shape", "circle")}, to_player)
 	enemies.haste[e] = maxf(enemies.haste[e], float(ph.get("haste", 0.0)))
 	enemies.pat_cd[e] = 0.3
+	# Lore phase 3: a phase may open with a set move (`first`), then its combo follow-up.
+	if ph.has("first"):
+		enemies.combo[e] = int(ph["first"]) + 1
+		enemies.pat_cd[e] = 0.0
 
 
 func _pattern_fits(e: int, def: Dictionary, at: Dictionary, dist: float) -> bool:
@@ -4127,9 +4162,15 @@ func _pattern_tick(e: int, def: Dictionary, attacks: Array, to_player: Vector2, 
 		a = enemies.combo[e] - 1
 		enemies.combo[e] = 0
 		from_combo = true
-		if a >= attacks.size() or not _pattern_fits(e, def, attacks[a], dist):
+		if a >= attacks.size() or (not ph.has("first") and not _pattern_fits(e, def, attacks[a], dist)):
 			a = -1
 			from_combo = false
+		# Lore phase 3: in a phase with a `first`, the first move's own follow-up chains on
+		# (crawl, then the new mask's opening move). Phases without `first` are as before.
+		elif ph.has("first") and int(ph["first"]) == a:
+			var chain: Dictionary = ph.get("combo", {})
+			if chain.has(a):
+				enemies.combo[e] = int(chain[a]) + 1
 	if a < 0:
 		var fits: Array[int] = []
 		for m in ph.get("moves", []):
@@ -4306,6 +4347,12 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 					enemies.mv_state[e] = EnemyPool.MV_BOUNCE
 					enemies.mv_t[e] = float(at.get("time", 2.5))
 					ev_moves.append(["start", p, 0.0])
+				"burrow":
+					enemies.mv_state[e] = EnemyPool.MV_BURROW
+					enemies.mv_t[e] = float(at.get("time", 2.0))
+					enemies.mv_len[e] = enemies.mv_t[e]
+					enemies.mv_dir[e] = _burrow_target(e, at)
+					ev_moves.append(["burrow", p, 0.0])
 				_:
 					enemies.mv_state[e] = EnemyPool.MV_DASH
 					enemies.mv_t[e] = float(at.get("time", 0.4))
@@ -4329,6 +4376,31 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 					enemies.mv_len[e] = w
 				else:
 					_end_move(e, at)
+		EnemyPool.MV_BURROW:
+			# Under the carpet: to its target (mv_dir holds the spot); `to: player` follows the player
+			# until the `swell` (the bulge stops and swells: the tell), then rises there.
+			var swell := float(at.get("swell", 0.0))
+			if str(at.get("to", "away")) == "player" and enemies.mv_t[e] > swell:
+				enemies.mv_dir[e] = _burrow_target(e, at)
+			var target: Vector2 = enemies.mv_dir[e]
+			if enemies.mv_t[e] > swell:
+				var step := float(at.get("speed", 240.0)) * speed_mult * DT
+				var to := target - p
+				enemies.pos[e] = p + (to if to.length() <= step else to.normalized() * step)
+			if enemies.mv_t[e] <= 0.0:
+				enemies.pos[e] = room.resolve_circle(enemies.pos[e], enemies.radius[e], false)
+				var radius := float(at.get("radius", 0.0))
+				if radius > 0.0:
+					var d := player_pos.distance_to(enemies.pos[e])
+					if d <= radius + PLAYER_CONTACT * 0.5 and charge_left <= 0.0:
+						_hurt_player(float(at.get("damage", 1.0)) * damage_mult, enemies.type[e])
+					var n := int(at.get("shots", 0))
+					if n > 0:
+						_enemy_fire(e, {"count": n, "spread": 360.0 - 360.0 / n, "speed": at.get("shot_speed", 90.0), "shape": at.get("shape", "circle"),
+							"damage": float(at.get("damage", 1.0))}, player_pos - enemies.pos[e], 0, false)
+				ev_moves.append(["erupt" if radius > 0.0 else "rise", enemies.pos[e], radius])
+				enemies.strike_tick[e] = tick
+				_end_move(e, at)
 		EnemyPool.MV_BOUNCE:
 			var v := enemies.mv_dir[e] * float(at.get("speed", 280.0)) * speed_mult * DT
 			var qx := room.resolve_circle(p + Vector2(v.x, 0.0), enemies.radius[e], false)
@@ -5686,6 +5758,8 @@ func _collide(i: int, p0: Vector2) -> void:
 ## True when the segment a-b grown by r touches enemy e's hurtbox (a vertical capsule, or the
 ## body circle when the type has no hurtbox).
 func _touches(e: int, a: Vector2, b: Vector2, r: float) -> bool:
+	if enemies.mv_state[e] == EnemyPool.MV_BURROW:
+		return false
 	var c: Vector2 = enemies.pos[e]
 	var rr: float = r + enemies.hurt_r[e]
 	var up: float = enemies.hurt_up[e]
@@ -6022,3 +6096,44 @@ func _update_tethers() -> void:
 		var w := float(tc.get("width", 7.0)) / 2.0 + PLAYER_RADIUS
 		if near.distance_to(player_pos) <= w and near.distance_to(pa) > enemies.radius[a] and near.distance_to(pb) > enemies.radius[b]:
 			_hurt_player(float(tc.get("damage", 1.0)) * damage_mult, enemies.type[a])
+
+
+## Lore phase 3: where a crawl (`burrow`) goes. `to: player`: under the player. Otherwise one of
+## three spots across the top third (the stage of the boss room), the farthest from where it sank
+## (then from the player); no RNG.
+func _burrow_target(e: int, at: Dictionary) -> Vector2:
+	var inner := Rect2(RoomLayout.INNER).grow(-enemies.radius[e] - 24.0)
+	if str(at.get("to", "away")) == "player":
+		return player_pos.clamp(inner.position, inner.end)
+	# Three spots across the stage; the one farthest from where it sank (then from the player).
+	var y := inner.position.y + inner.size.y * 0.28
+	var best := Vector2(inner.get_center().x, y)
+	var best_score := -1.0
+	for f in [0.18, 0.5, 0.82]:
+		var q := Vector2(inner.position.x + inner.size.x * f, y)
+		var score := q.distance_to(enemies.pos[e]) * 2.0 + q.distance_to(player_pos)
+		if score > best_score:
+			best_score = score
+			best = q
+	return best
+
+
+## Lore phase 3: the items with `rotate` (The Thousandth Mask) count with this floor's stat block:
+## one of them, picked from the run's seed and the floor index (a hash: no RNG stream is drawn,
+## so nothing else in the run moves).
+func rotate_pick(it: ItemDef) -> int:
+	if it.rotate.is_empty():
+		return -1
+	return absi(hash("%s:%s:%d" % [rng.code, it.id, floor_index])) % it.rotate.size()
+
+
+func _rotated(items: Array[ItemDef]) -> Array[ItemDef]:
+	var out: Array[ItemDef] = []
+	for it in items:
+		if it.rotate.is_empty():
+			out.append(it)
+			continue
+		var c: ItemDef = it.duplicate()
+		c.stats = it.rotate[rotate_pick(it)]
+		out.append(c)
+	return out

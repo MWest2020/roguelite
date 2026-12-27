@@ -319,3 +319,24 @@ tie together in pool order; the line hurts like contact (after a second's grace 
 pulled past `snap` it tears for good; `CoreSim.tether_pairs` holds enemy ids for the game's red
 tape, drawn as wide as it hurts); `anim.phase_sheet` {below, sheet, variants} (the
 sheet a type swaps to under `below` of its hit points: B.U.D.D.Y. 2.0's cracked screen).
+
+## Lore phase 3: Nyarlathotep's mechanics (all data)
+
+- **Attack kind `burrow`** {windup, time, to: `away`|`player`, speed, swell, radius, shots, shot_speed,
+  shape, damage} (`EnemyPool.MV_BURROW`): under the carpet, untouchable (`damage_enemy` and the shots'
+  hit test skip it), no contact damage. With `away`, it goes to the stage spot farthest from where it
+  sank. With `player`, it follows the player until `swell`, then stops. At the end it rises; with a
+  `radius`, it erupts (a hit in reach and a ring of `shots`). The game hides the sprite and draws the
+  bulge (`props.bulge`: frames 1-2 moving, 3-4 swelling).
+- **Pattern phase keys:** `first` (the move the phase opens with, resolved by id; its own `combo`
+  follow-up chains on from it); `guard` (the damage-taken factor while anyone it summoned stands;
+  the pattern needs `guarded: true`).
+- **Enemy keys:** `drop` (an item id on its own pedestal in the floor boss's room, outside the
+  one-item rule); `audience` (the game draws the seated audience along the bottom wall of the boss
+  room, heads turned after the boss or its bulge; NYARL_MASK_<phase> on the ticker when it rises);
+  `anim.phase_sheets` [{below, sheet, variants}] (the sheet of each phase).
+- **Item key `rotate`** (2-8 stat blocks): one counts per floor instead of `stats`, picked by a
+  hash of the seed, the item and the floor (`CoreSim.rotate_pick`), with no RNG stream drawn. Used
+  by The Thousandth Mask.
+- **`EnemyAnim`:** two optional move sets, D (rows 13-14) and E (rows 15-16), for types with more
+  moves than three sets.
