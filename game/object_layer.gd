@@ -494,6 +494,8 @@ func pedestal_near():
 var _tethers_drawn := false
 ## Lore phase 3: someone is under the carpet this frame (Nyarlathotep's crawl).
 var _burrowing := false
+## Lore phase 3 review round: the projector's slide shown last (it stays when the boss is freed).
+var _slide := 0
 
 
 ## Lore phase 2: the red tape between two tied colleagues (De Synergie), at waist height: a dark
@@ -542,11 +544,13 @@ func _draw() -> void:
 			# Hung on the back wall, under the HUD band (its foot a little onto the wall's foot).
 			var at := Vector2(top.x - scr.get_width() / 2.0, maxf(top.y - scr.get_height() + 14.0, 19.0)).floor()
 			draw_texture(scr, at)
-			var phase := 0
+			# The slide of the boss's phase; after he is freed, the last one stays up.
+			var phase := _slide
 			for e in sim.enemies.count:
 				if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
 					phase = int(sim.enemies.pat_phase[e])
 					break
+			_slide = phase
 			var slide := _t("projector_%d" % phase)
 			if slide != null:
 				draw_texture(slide, at)
