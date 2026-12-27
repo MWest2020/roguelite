@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Queue architecture for floor 16, the Hold Queue: the props that make the carpet room read as a
-call-centre waiting room past the portal, not a generic office. Drawn straight in the room kit's
+"""Queue architecture for floor 16, the Hold Queue: the props that make the vinyl-floored room read
+as a call-centre waiting room past the portal, not a generic office. Drawn straight in the room kit's
 style (dark ink outline, flat muted fills, one highlight and one shade per material), at screen
 scale like room/workstation.png: half of world units, bottom centre on the foot point.
 
@@ -17,14 +17,23 @@ scale like room/workstation.png: half of world units, bottom centre on the foot 
   - props/now-serving.png (104 x 31): a wall display in props/queue-sign.png's frame and chains,
     with two blank dark LCD panels stacked; the game writes their text. Panel clear areas (x, y,
     w, h): top (4, 6, 96, 10), bottom (4, 19, 96, 10), one flat colour each.
-No letters or digits anywhere; nothing rotated.
+  - room/queue-counter.png (72 x 34): the service window at the head of the queue, seen 3/4 from
+    the front: a beige desk front in three panels over a dark plinth, its top seen from above with a
+    stack of forms and a small brass bell, a two-pane glass window in an aluminium frame standing on
+    the top's back edge with a narrow dark slot at its foot, and an unlit round "next" lamp (a red
+    lens, no text) on the frame. Foot: bottom centre (36, 34), the bottom of the plinth.
+No letters or digits anywhere; nothing rotated. The belt was checked against the light vinyl floor
+and kept as it is: the dark blue belt reads more strongly on it than on the carpet.
 
   cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/queue-room/props.py [check dir]
 
 With a check dir it writes arch-check-belt.png, arch-check-chairs.png, arch-check-dispenser.png,
-arch-check-now-serving.png (each 4x, on the queue carpet and on grey; the now-serving copy marks the
-two panel rectangles) and arch-check-room.png (a queue room at 2x: two belt lanes, two chair rows,
-the dispenser, the board on the back wall, the doors, the front wall and a few characters).
+arch-check-now-serving.png, arch-check-counter.png (each 4x, on the queue floor and on grey; the
+now-serving copy marks the two panel rectangles, the belt and counter copies their foot point),
+arch-check-room.png (a queue room at 2x: two belt lanes, two chair rows, the dispenser, the board on
+the back wall, the doors, the front wall and a few characters) and floor-check-mock.png,
+floor-check-mock-base2.png (base and base-2 at 2x: a switchback of three belt rows on the left
+leading up to the counter, chairs on the right, enemies, pink 8 px dots and real enemy shots).
 
 Drawn by Claude (claude-opus-5-5), 27 Dec 2026, as code; no image model, no reference images.
 No random draws: a second run gives the same bytes.
@@ -190,6 +199,76 @@ def build_dispenser():
     return a
 
 
+# ---------------------------------------------------------------------------- the counter
+
+DESK, DESK_HI, DESK_SH, DESK_DK = (176, 160, 124), (200, 186, 148), (136, 122, 94), (104, 94, 74)
+ALU, ALU_HI, ALU_SH = (146, 150, 162), (182, 186, 196), (104, 108, 122)            # the window frame
+GLASS, GLASS_DK, GLARE = (78, 104, 126), (60, 82, 104), (148, 176, 194)
+BRASS, BRASS_HI, BRASS_SH = (196, 162, 84), (232, 208, 132), (142, 112, 58)
+LENS, LENS_SH, LENS_HI = (122, 58, 52), (88, 40, 42), (176, 116, 104)             # the lamp, unlit
+COUNTER_FOOT = (36, 34)
+
+
+def build_counter():
+    """A service window: a beige desk front, its top seen from above, a glass window standing on the
+    top's back edge with a narrow slot at its foot, a small brass bell on the top, and an unlit
+    round "next" lamp on the frame. 72 x 34, the foot bottom centre (36, 34)."""
+    w, h = 72, 34
+    a = canvas(w, h)
+    # the "next" lamp on a short stub on the frame's top, right of centre: a round housing, an unlit lens
+    vline(a, 56, 5, 6, ALU_SH)
+    ellipse(a, 56, 3, 2.6, 2.4, ALU_SH)
+    ellipse(a, 56, 3, 1.8, 1.6, LENS)
+    px(a, 57, 4, LENS_SH); px(a, 56, 4, LENS_SH)
+    px(a, 55, 2, LENS_HI)
+    # the window frame (aluminium) and the glass
+    rect(a, 6, 6, 65, 20, ALU)
+    hline(a, 6, 65, 6, ALU_HI)
+    vline(a, 6, 6, 20, ALU_HI)
+    vline(a, 65, 7, 20, ALU_SH)
+    rect(a, 8, 8, 63, 19, GLASS)
+    hline(a, 8, 63, 8, GLASS_DK)                                 # the frame's shadow on the glass
+    vline(a, 8, 8, 19, GLASS_DK)
+    vline(a, 35, 7, 19, ALU)                                     # a mullion: two panes
+    vline(a, 36, 7, 19, ALU_SH)
+    for x0, ln in ((14, 9), (17, 6), (44, 9), (47, 5)):          # glare: short diagonals, bottom left to top right
+        for k in range(ln):
+            px(a, x0 + k, 18 - k, GLARE)
+    # the slot: a narrow dark gap at the glass's foot under the mullion, the frame cut away there
+    rect(a, 30, 18, 41, 19, (30, 30, 40))
+    hline(a, 30, 41, 20, ALU_SH)
+    # the counter's top seen from above, a light front edge
+    rect(a, 1, 21, 70, 25, DESK_HI)
+    hline(a, 1, 70, 21, DESK_SH)                                 # where the window stands on it
+    hline(a, 2, 69, 22, DESK)
+    hline(a, 1, 70, 25, (214, 202, 166))
+    # the desk front: three panels, a shade on the right, a dark recessed plinth
+    rect(a, 2, 26, 69, 32, DESK)
+    vline(a, 2, 26, 30, DESK_HI)
+    vline(a, 69, 26, 32, DESK_SH)
+    hline(a, 2, 69, 26, DESK_SH)                                 # the top's shadow on the front
+    for sx in (24, 47):
+        vline(a, sx, 27, 30, DESK_SH)
+        vline(a, sx + 1, 27, 30, DESK_HI)
+    rect(a, 3, 31, 68, 32, DESK_DK)
+    # the bell on the top, in front of the right pane: a dark plate, a brass dome, the plunger
+    hline(a, 49, 57, 24, (64, 60, 66))
+    for y, x0, x1 in ((20, 52, 54), (21, 51, 55), (22, 50, 56), (23, 50, 56)):
+        hline(a, x0, x1, y, BRASS)
+    hline(a, 50, 56, 23, BRASS_SH)
+    vline(a, 56, 21, 23, BRASS_SH)
+    px(a, 52, 21, BRASS_HI); px(a, 51, 22, BRASS_HI); px(a, 52, 22, BRASS_HI); px(a, 53, 20, BRASS_HI)
+    px(a, 53, 19, (64, 60, 66))                                  # the plunger
+    # a short stack of forms on the left of the top
+    rect(a, 12, 22, 18, 24, PAPER)
+    hline(a, 12, 18, 24, PAPER_SH)
+    hline(a, 13, 17, 23, PAPER_SH)
+    a = outline(a)
+    assert a.shape[:2] == (h, w) and a[h - 1, w // 2 - 1:w // 2 + 1, 3].all()      # the foot is on the plinth
+    save(a, "room/queue-counter.png")
+    return a
+
+
 # ---------------------------------------------------------------------------- the now-serving
 
 def build_now_serving():
@@ -247,6 +326,7 @@ def check(outdir):
         "chairs": Image.open(room / "queue-chairs.png").convert("RGBA"),
         "dispenser": Image.open(room / "queue-dispenser.png").convert("RGBA"),
         "now-serving": Image.open(THEME / "props" / "now-serving.png").convert("RGBA"),
+        "counter": Image.open(room / "queue-counter.png").convert("RGBA"),
     }
     for name, s in sprites.items():
         pad = 6
@@ -266,7 +346,7 @@ def check(outdir):
                 reg = ga[pad + y:pad + y + ph, pad + x:pad + x + pw, :3]
                 ga[pad + y:pad + y + ph, pad + x:pad + x + pw, :3] = (reg * 0.5 + np.array([200, 60, 60]) * 0.5).astype(np.uint8)
             g = Image.fromarray(ga, "RGBA")
-        if name == "belt":                                        # the foot point, marked on the grey copy
+        if name in ("belt", "counter"):                           # the foot point, marked on the grey copy
             ga = np.asarray(g).copy()
             fx, fy = pad + s.width // 2, pad + s.height
             ga[fy, fx - 1:fx + 1, :3] = (240, 60, 60)
@@ -314,7 +394,71 @@ def check(outdir):
     im.alpha_composite(fw, (0, qb.H - fw.height))
     im.alpha_composite(fdoor, (240 - 17, qb.H - fdoor.height))
     im.resize((qb.W * 2, qb.H * 2), Image.NEAREST).save(outdir / "arch-check-room.png")
+    floor_mock(outdir)
+    floor_mock(outdir, "base-2.png", "-base2")
     print(outdir)
+
+
+def _frame0(path):
+    c = Image.open(path).convert("RGBA")
+    fwid = c.width // 4 if c.width >= c.height * 2 else c.width
+    return c.crop((0, 0, fwid, c.height))
+
+
+def floor_mock(outdir, base="base.png", tag=""):
+    """The vinyl floor in use: a switchback of three belt rows on the left leading up to the counter,
+    chairs on the right, the dispenser at the lane mouth, a few enemies, pink 8 px enemy dots (plain,
+    and with an ink ring and a light core) and some of the room's real shots; 2x."""
+    room = THEME / "room"
+    im = Image.open(room / "queue" / base).convert("RGBA")
+    door = Image.open(room / "door-locked.png").convert("RGBA")
+    sdoor = Image.open(room / "side-door-locked.png").convert("RGBA")
+    fdoor = Image.open(room / "front-door-locked.png").convert("RGBA")
+    fw = Image.open(room / "queue" / "front-wall.png").convert("RGBA")
+    im.alpha_composite(door, (240 - 17, qb.WALL_BOTTOM - door.height))
+    im.alpha_composite(sdoor, (0, qb.SIDE_DOOR_Y - sdoor.height // 2))
+    im.alpha_composite(sdoor.transpose(Image.FLIP_LEFT_RIGHT), (qb.W - sdoor.width, qb.SIDE_DOOR_Y - sdoor.height // 2))
+    ns = Image.open(THEME / "props" / "now-serving.png").convert("RGBA")
+    im.alpha_composite(ns, (110 - ns.width // 2, 20))
+    belt = Image.open(room / "queue-belt.png").convert("RGBA")
+    chairs = Image.open(room / "queue-chairs.png").convert("RGBA")
+    counter = Image.open(room / "queue-counter.png").convert("RGBA")
+    disp = Image.open(room / "queue-dispenser.png").convert("RGBA")
+    items = [(counter, 96, 92)]                                  # the window at the top of the lanes
+    items += [(belt, 110, 124), (belt, 130, 154), (belt, 110, 184)]   # the switchback: three rows
+    items += [(disp, 200, 214)]
+    items += [(chairs, 372, 110), (chairs, 372, 170), (chairs, 372, 230)]
+    chars = THEME / "characters"
+    who = [("speler.png", 250, 230), ("de-developer.png", 150, 140), ("de-klant.png", 60, 170),
+           ("de-influencer.png", 300, 130), ("de-accountmanager.png", 420, 200), ("de-onderzoeker.png", 280, 190)]
+    for nm, fx, fy in who:
+        if (chars / nm).exists():
+            items.append((_frame0(chars / nm), fx, fy))
+    for sp, fx, fy in sorted(items, key=lambda t: t[2]):
+        im.alpha_composite(sp, (fx - sp.width // 2, fy - sp.height))
+    a = np.asarray(im).copy()
+    Y, X = np.mgrid[0:qb.H, 0:qb.W]
+    dots = [(70, 116), (150, 108), (176, 166), (90, 200), (210, 150), (240, 110), (268, 246), (320, 210),
+            (330, 92), (350, 140), (420, 132), (440, 240), (40, 240), (200, 80), (140, 226), (300, 160)]
+    for k, (cx, cy) in enumerate(dots):
+        d = np.hypot(X - cx + 0.5, Y - cy + 0.5)
+        if k % 2:
+            a[d <= 4.2, :3] = INK
+            a[d <= 3.2, :3] = (240, 76, 160)
+            a[d <= 1.2, :3] = (255, 210, 236)
+        else:
+            a[d <= 4.0, :3] = (240, 76, 160)
+    im = Image.fromarray(a, "RGBA")
+    proj = THEME / "projectiles"
+    for name, xy in (("e-note", (250, 150)), ("e-packet", (180, 100)), ("e-bigdiamond", (400, 160)),
+                     ("e-ticket", (60, 136)), ("e-static", (330, 236)), ("e-like", (230, 196)),
+                     ("e-code", (130, 196)), ("e-envelope", (440, 90))):
+        pth = proj / f"{name}.png"
+        if pth.exists():
+            im.alpha_composite(Image.open(pth).convert("RGBA"), xy)
+    im.alpha_composite(fw, (0, qb.H - fw.height))
+    im.alpha_composite(fdoor, (240 - 17, qb.H - fdoor.height))
+    im.resize((qb.W * 2, qb.H * 2), Image.NEAREST).save(Path(outdir) / f"floor-check-mock{tag}.png")
 
 
 def main():
@@ -322,6 +466,7 @@ def main():
     build_chairs()
     build_dispenser()
     build_now_serving()
+    build_counter()
     if len(sys.argv) > 1:
         check(sys.argv[1])
 

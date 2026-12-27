@@ -1,27 +1,29 @@
 #!/usr/bin/env python3
 """Room look "queue" for floor 16, the Hold Queue (docs/plans/lore-q3.md section 5), and its props
-and canteen host, drawn straight in the finished v0.17 style A with the dark floor
-(art/v017/CONTRACT.md section 3).
+and canteen host, drawn straight in the finished v0.17 style A (art/v017/CONTRACT.md section 3),
+except that this floor is light: a waiting room, not a cave.
 
 Past the portal there is no building: a dark violet void. The shell (the HUD band at the top, the
 two side walls, the dark rows under the floor) is room/lab/base.png's, so the playable rectangle,
 the door gaps and the back wall's foot (y 59) are exactly those of every other look. On it:
   - the back wall band (rows 18-56) is a dark nebula wall: dithered violet and magenta clouds,
     small stars, a faint dotted grid and one flat "held line" with a small blip now and then;
-  - the floor is a worn office carpet laid over the void: carpet tiles in a warm brown with
-    alternating pile, a bound edge, a walked path between the four doors, coffee rings. Along the
-    back wall the carpet runs right up to the wall's foot (no void strip there, so nobody walking
-    along the wall stands in space); the void shows only along the side edges (ragged, 3-7 px,
-    opening 8 px below the wall's foot) and the front edge (2-6 px), and through a few torn gaps,
-    with stars; the carpet's cut edge shows its thickness where the void is below it, and the
-    void's violet light catches its rim;
+  - the floor is institutional waiting-room vinyl, wall to wall over the whole walkable rectangle
+    (no void and no gaps inside the walls: the void shows only in the back wall band and beyond the
+    walls): large 24 px tiles in a cool cream and grey-blue checker (field luma ~0.59, the carpet
+    was ~0.165) with fine chips, a one pixel seam and each tile a hair lighter or darker, a slate
+    border band 8 px wide along every wall (a darker cove against the wall, a light inlay stripe),
+    heel scuffs and worn paths between the doors where the wax is walked off (duller, lower
+    contrast, solid inside and dithered at the edge). Pink 8 px enemy dots stay clear on it by
+    hue and saturation (pink luma ~0.46);
   - fragments of earlier floors float in front of the nebula wall, out of reach, each on a broken
     slab of its own floor: the helpdesk desk with its monitor (grey-blue carpet tile), HR's potted
     plant (warm wood), a boardroom chair (dark parquet), the roof's satellite dish (gravel), and a
     little drifting paper and mugs;
-  - per base: other fragments in other places, and more wear (base: a fresh path; base-1: a worn
-    path, two gaps, two coffee rings; base-2: a bald path showing the backing, three gaps, a
-    taped patch, three rings).
+  - per base: other fragments in other places, and more wear (base: two faint paths and a few
+    scuffs; base-1: two worn paths, more scuffs, two dried cup rings, one chipped tile corner;
+    base-2: three paths (the third from the front door to the right side door), the most scuffs,
+    two rings, two chipped corners and one replaced tile in a newer, yellower cream).
 The props and the host:
   - props/queue-sign.png (72 x 22): a hanging queue display, a dark LCD in a thin beige frame on
     two short chains. The LCD's clear area, one flat colour for the game's own pixel text, is
@@ -37,12 +39,14 @@ No letters or digits in any of it; nothing rotated (the legs and the dish are dr
 
   cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/queue-room/build.py [check dir]
 
-With a check dir it also writes q16-check-base{0,1,2}.png (each base at 2x with doors, the front
-wall, two back-wall props and the R&D head standing on the carpet), q16-check-sign.png and
+With a check dir it also writes floor-check-base{0,1,2}.png (each bare base at 2x),
+q16-check-base{0,1,2}.png (each base at 2x with doors, the front wall, two back-wall props and the
+R&D head standing on the floor), q16-check-sign.png and
 q16-check-host.png (the piper beside npc-hoofd-rnd.png, 4x).
 
 Drawn by Claude (claude-opus-5-5), 27 Dec 2026, as code; no image model, no reference images.
-Every random draw uses a fixed seed, so a second run gives the same bytes.
+The vinyl floor replaced the carpet the same day, after review ("reads like a cave rather than a
+waiting room"). Every random draw uses a fixed seed, so a second run gives the same bytes.
 """
 import math
 import sys
@@ -67,13 +71,6 @@ NEB_V = np.array([38, 20, 64], float)
 NEB_M = np.array([58, 22, 70], float)
 NEB_B = np.array([20, 24, 62], float)
 
-CARPET = np.array([64, 38, 40], float)          # a rust office carpet, luma ~0.17 (lab tile ~0.15)
-CARPET_DK = np.array([50, 29, 33], float)
-CARPET_LT = np.array([80, 52, 50], float)
-BIND = np.array([34, 22, 27], float)
-PIN = np.array([88, 62, 48], float)
-BACKING = np.array([72, 54, 50], float)          # the woven backing where the pile is gone
-CARPET_SIDE = (36, 22, 27)
 
 
 # ---------------------------------------------------------------------------------------- helpers
@@ -439,62 +436,7 @@ def place_fragments(a, i):
         assert oy >= HUD + 1 and top + 8 <= WALL_BOTTOM - 3, (name, i, oy, top)
 
 
-# ----------------------------------------------------------------------------------- the carpet
-
-WEAR = [  # per base: path width, path wear, bald spots, holes [(cx, cy, rx, ry)], rings, patch
-    {"path": 9, "wear": 0.45, "bald": 0.0, "holes": [(360, 220, 6, 4)],
-     "rings": [(128, 110)], "patch": None},
-    {"path": 12, "wear": 0.75, "bald": 0.08, "holes": [(110, 214, 9, 5), (372, 92, 7, 4)],
-     "rings": [(300, 200), (168, 98)], "patch": None},
-    {"path": 15, "wear": 1.0, "bald": 0.3, "holes": [(150, 104, 10, 6), (338, 226, 8, 5), (420, 132, 6, 4)],
-     "rings": [(92, 190), (276, 116), (392, 186)], "patch": (196, 217)},
-]
-
-
-CARPET_TOP_CLEAR = 8                 # the side margins start this far below the wall's foot
-
-
-def carpet_shape(i, fm):
-    """The carpet's outline over the floor: ragged margins along the sides and the front, tongues
-    out to the four doors. Along the back wall it runs right up to the wall's foot (and under it):
-    no void between the wall and the carpet, and the side margins only open 8 px lower, tapering in
-    over 8 more rows, so the back corners are carpet too."""
-    m = np.zeros((H, W), bool)
-    left = 3 + np.round(4 * noise1(200 + i, H, 22)).astype(int)
-    right = 3 + np.round(4 * noise1(300 + i, H, 22)).astype(int)
-    bottom = 2 + np.round(4 * noise1(500 + i, W, 26)).astype(int)
-    y_open = WALL_BOTTOM + 1 + CARPET_TOP_CLEAR
-    for y in range(WALL_BOTTOM + 1, FLOOR_BOTTOM):
-        s = side_w(y)
-        k = min(max((y - y_open) / 8.0, 0.0), 1.0)
-        x0, x1 = s + int(round(left[y] * k)), W - s - int(round(right[y] * k))
-        m[y, x0:x1] = True
-    for x in range(W):
-        m[FLOOR_BOTTOM - bottom[x]:, x] = False
-    # tongues to the doors
-    for y in range(SIDE_DOOR_Y - 17, SIDE_DOOR_Y + 18):
-        s = side_w(y)
-        m[y, s:s + 20] = True
-        m[y, W - s - 20:W - s] = True
-    m[WALL_BOTTOM + 1:WALL_BOTTOM + 8, DOOR_X - 19:DOOR_X + 19] = True
-    m[FLOOR_BOTTOM - 12:FLOOR_BOTTOM, DOOR_X - 19:DOOR_X + 19] = True
-    # a few frayed bites along the edge
-    Y, X = np.mgrid[0:H, 0:W]
-    edge = m & ~erode(m, 1)
-    bite = edge & (hashf(X, Y, 600 + i) < 0.07) & (Y >= WALL_BOTTOM + 1 + CARPET_TOP_CLEAR)
-    m &= ~bite
-    return m & fm
-
-
-def hole_mask(i):
-    Y, X = np.mgrid[0:H, 0:W]
-    n = noise2(700 + i, 5)
-    m = np.zeros((H, W), bool)
-    for (cx, cy, rx, ry) in WEAR[i]["holes"]:
-        d = ((X - cx) / rx) ** 2 + ((Y - cy) / ry) ** 2
-        m |= d + (n - 0.5) * 0.9 < 1.0
-    return m
-
+# ------------------------------------------------------------------------------------- the void
 
 def draw_void(a, region, seed):
     Y, X = np.mgrid[0:H, 0:W]
@@ -507,107 +449,136 @@ def draw_void(a, region, seed):
     a[region, :3] = col[region].astype(np.uint8)
 
 
-def draw_carpet(a, i, fm):
+# ------------------------------------------------------------------------------- the vinyl floor
+
+TILE = 24                            # large square vinyl tiles
+BAND = 8                             # the darker border band along every wall (its seam is row 8)
+TILE_X0, TILE_Y0 = DOOR_X, WALL_BOTTOM + 1 + BAND     # a seam on the centre line; rows start at the band's seam
+
+VINYL_A = np.array([168, 166, 150], float)       # cool cream, luma ~0.65
+VINYL_B = np.array([132, 144, 156], float)       # grey-blue, luma ~0.56
+VINYL_SEAM = np.array([112, 116, 120], float)
+VINYL_BAND = np.array([78, 86, 104], float)      # the border band, a slate blue, luma ~0.33
+VINYL_COVE = np.array([60, 66, 82], float)       # the band's first two rows against the wall
+VINYL_PIN = np.array([186, 184, 166], float)     # a light inlay stripe inside the band
+GRIME = np.array([124, 122, 112], float)         # what a worn path turns the tiles towards
+PATCH = np.array([178, 170, 136], float)         # base-2's replaced tile: a newer, yellower cream
+
+# per base: worn paths [(polyline, width)], how worn, scuff count, faint rings, the patch, chips
+_H_PATH = ([(14, SIDE_DOOR_Y), (W - 14, SIDE_DOOR_Y)], 10)            # between the side doors
+_V_PATH = ([(DOOR_X, WALL_BOTTOM), (DOOR_X, FLOOR_BOTTOM)], 9)        # between the back and front doors
+_C_PATH = ([(DOOR_X + 6, FLOOR_BOTTOM), (300, 222), (372, 184), (430, 160), (W - 14, SIDE_DOOR_Y)], 8)
+WEAR = [
+    {"paths": [_H_PATH, _V_PATH], "wear": 0.22, "scuffs": 22, "rings": [], "patch": None, "chips": []},
+    {"paths": [_H_PATH, _V_PATH], "wear": 0.32, "scuffs": 34, "rings": [(150, 104), (318, 214)],
+     "patch": None, "chips": [(360, 113)]},
+    {"paths": [_H_PATH, _V_PATH, _C_PATH], "wear": 0.42, "scuffs": 46, "rings": [(98, 196), (282, 110)],
+     "patch": (168, 209), "chips": [(120, 89), (384, 233)]},
+]
+
+
+def edge_distance(fm):
+    """Per floor pixel: how far it is from the nearest wall (side walls measured along the row, the
+    back wall's foot and the front edge along the column)."""
+    Y, X = np.mgrid[0:H, 0:W]
+    sw = np.array([side_w(y) for y in range(H)])[:, None]
+    d = np.minimum.reduce([X - sw, W - sw - 1 - X, Y - (WALL_BOTTOM + 1), FLOOR_BOTTOM - 1 - Y])
+    return np.where(fm, d, -1)
+
+
+def polyline_distance(pts):
+    Y, X = np.mgrid[0:H, 0:W].astype(float)
+    d = np.full((H, W), 1e9)
+    for (x0, y0), (x1, y1) in zip(pts[:-1], pts[1:]):
+        vx, vy = x1 - x0, y1 - y0
+        t = np.clip(((X - x0) * vx + (Y - y0) * vy) / float(vx * vx + vy * vy), 0, 1)
+        d = np.minimum(d, np.hypot(X - x0 - t * vx, Y - y0 - t * vy))
+    return d
+
+
+def draw_vinyl(a, i, fm):
+    """Institutional waiting-room vinyl over the whole walkable rectangle, wall to wall: 24 px tiles
+    in a cream and grey-blue checker with fine chips, a thin seam, a slate border band with a light
+    inlay stripe along every wall, heel scuffs, worn (duller, lower-contrast) paths between the
+    doors; no void and no gaps inside the walls."""
     wear = WEAR[i]
     Y, X = np.mgrid[0:H, 0:W]
-    shape = carpet_shape(i, fm)
-    holes = hole_mask(i) & shape
-    carpet = shape & ~holes
-    # the pile: quarter-turned carpet tiles of 16 px (every other tile a shade darker, its grain
-    # the other way), a small regular motif (a dot pair per 8 px, a diamond per tile), few flecks
-    tile = ((X - 4) // 16 + (Y - 57) // 16) % 2
-    grain = np.where(tile == 0, (Y % 3) == 0, (X % 3) == 0)
-    col = np.broadcast_to(CARPET, (H, W, 3)).copy()
-    col[tile == 1] = CARPET * 0.93
-    col[grain] = col[grain] * 0.95
-    cx8, cy8 = (X - 4) % 8, (Y - 57) % 8
-    col[(cx8 == 2) & (cy8 == 2)] = CARPET_LT
-    col[(cx8 == 6) & (cy8 == 6)] = CARPET_DK
-    cxm, cym = (X - 4) % 16, (Y - 57) % 16
-    dia = (np.abs(cxm - 8) + np.abs(cym - 8)) == 3
-    col[dia] = CARPET_DK
+    d = edge_distance(fm)
+    tx, ty = (X - TILE_X0) // TILE, (Y - TILE_Y0) // TILE
+    checker = (tx + ty) % 2
+    col = np.where((checker == 0)[..., None], VINYL_A, VINYL_B)
+    # each tile a hair lighter or darker than its neighbours (laid from different boxes)
+    tone = 1.0 + (hashf(tx, ty, 50 + i) - 0.5) * 0.05
+    col = col * tone[..., None]
+    # base-2: one replaced tile in a newer, yellower cream
+    if wear["patch"]:
+        px0, py0 = wear["patch"]
+        ptx, pty = (px0 - TILE_X0) // TILE, (py0 - TILE_Y0) // TILE
+        col[(tx == ptx) & (ty == pty)] = PATCH
+    # the chips in the vinyl: a few darker and lighter flecks per tile
     h = hashf(X, Y, 1000 + i)
-    col[h < 0.03] = CARPET_DK
-    col[h > 0.98] = CARPET_LT
-    # the walked path between the four doors, dithered at its ragged edge
-    pw = wear["path"]
-    jitter = (noise2(1100 + i, 7) - 0.5) * 8
-    dpath = np.minimum(np.abs(Y - SIDE_DOOR_Y + jitter), np.abs(X - DOOR_X + jitter))
-    k = np.clip((pw - dpath) / 5.0, 0, 1) * wear["wear"]
-    walked = k > BAYER[Y % 4, X % 4] * 0.999
-    wcol = col * 0.5 + np.array([76, 58, 56]) * 0.5             # flattened, greyer pile
-    col[walked] = wcol[walked]
-    if wear["bald"] > 0:
-        nb = noise2(1200 + i, 6)
-        bald = walked & (nb < wear["bald"]) & (k > 0.6)
-        weave = ((X + Y) % 2 == 0)
-        col[bald] = np.where(weave[bald, None], BACKING, BACKING * 0.82)
-    # coffee rings
+    col = np.where((h < 0.035)[..., None], col * 0.9, col)
+    col = np.where((h > 0.982)[..., None], np.minimum(col * 1.07, 255), col)
+    # the seams: one pixel on each tile's top and left edge
+    seam = ((X - TILE_X0) % TILE == 0) | ((Y - TILE_Y0) % TILE == 0)
+    col[seam] = col[seam] * 0.55 + VINYL_SEAM * 0.45
+    # worn paths: the wax walked off, the checker duller and a step darker, dithered at the edge
+    k = np.zeros((H, W))
+    for n, (pts, pw) in enumerate(wear["paths"]):
+        jit = (noise2(1100 + 10 * i + n, 9) - 0.5) * 6
+        dp = polyline_distance(pts) + jit
+        k = np.maximum(k, np.clip((pw - dp) / 6.0, 0, 1))
+    lev = np.clip(np.floor(k * 2 + BAYER[Y % 4, X % 4]) / 2.0, 0, 1)     # solid inside, dithered edge
+    walked = lev > 0
+    f = (lev * wear["wear"])[..., None]
+    col = col * (1 - f) + GRIME * f
+    # heel scuffs: short dark strokes, more of them on the paths
+    rng = np.random.default_rng(1200 + i)
+    py, pxs = np.nonzero(walked & (d > BAND + 2))
+    placed = 0
+    while placed < wear["scuffs"]:
+        if placed % 2 == 0 and len(py):
+            j = int(rng.integers(len(py)))
+            sx, sy = int(pxs[j]), int(py[j])
+        else:
+            sx, sy = int(rng.integers(30, W - 30)), int(rng.integers(WALL_BOTTOM + 14, FLOOR_BOTTOM - 12))
+        if d[sy, sx] <= BAND + 2:
+            continue
+        ln = int(rng.integers(2, 6))
+        dy = int(rng.choice([0, 0, 1, -1]))
+        for s in range(ln):
+            xx, yy = sx + s, sy + (s * dy) // 3
+            if d[yy, xx] > BAND:
+                col[yy, xx] = col[yy, xx] * (0.72 if s not in (0, ln - 1) else 0.84)
+        placed += 1
+    # faint dried rings where a cup stood
     for (rx, ry) in wear["rings"]:
-        d = np.sqrt(((X - rx) / 1.0) ** 2 + ((Y - ry) / 0.8) ** 2)
-        ring = (d > 2.6) & (d < 3.8) & ~((X - rx > 1) & (Y - ry < -1))
-        col[ring] = np.array([42, 28, 26])
-    # the bound edge: a dark binding 2 px wide with a light pinstripe inside it
-    # (the carpet runs on under the back wall, so there is no binding along the wall's foot)
-    whole = shape | holes
-    whole[:WALL_BOTTOM + 1] = whole[WALL_BOTTOM + 1]
-    inner1 = erode(whole, 1)
-    inner2 = erode(inner1, 1)
-    inner3 = erode(inner2, 1)
-    bind = (shape | holes) & ~inner2
-    pin = inner2 & ~inner3
-    col[bind] = BIND
-    col[pin] = PIN
-    # violet void light catching the carpet near the void (a dithered 4 px rim)
-    void_near = np.zeros((H, W))
-    vm = ~carpet & fm
-    acc = vm.copy()
-    for r in range(1, 5):
-        acc = acc | shift(acc, 1, 0) | shift(acc, -1, 0) | shift(acc, 0, 1) | shift(acc, 0, -1)
-        void_near = np.where(acc & (void_near == 0), r, void_near)
-    kv = np.where(void_near > 0, (5 - void_near) / 5.0, 0) * 0.28
-    lit = kv > BAYER[Y % 4, X % 4] * 0.28
-    lit &= carpet & inner3                                      # the binding keeps its own colour
-    col[lit] = col[lit] * 0.82 + np.array([96, 70, 150]) * 0.18
+        dr = np.sqrt((X - rx) ** 2 + ((Y - ry) / 0.8) ** 2)
+        ring = (dr > 2.6) & (dr < 3.8) & ~((X - rx > 1) & (Y - ry < -1))
+        col[ring] = col[ring] * 0.6 + np.array([112, 88, 64]) * 0.4
+    # chipped tile corners: a small triangle of dark adhesive (the floor is still there)
+    for (cx, cy) in wear["chips"]:
+        gx = cx - (cx - TILE_X0) % TILE
+        gy = cy - (cy - TILE_Y0) % TILE
+        for yy in range(3):
+            for xx in range(3 - yy):
+                col[gy + 1 + yy, gx + 1 + xx] = (70, 62, 56)
+        col[gy + 1, gx + 4] = col[gy + 1, gx + 4] * 0.8
+        col[gy + 4, gx + 1] = col[gy + 4, gx + 1] * 0.8
+    # the border band: a darker cove against the wall, the slate band with its own chips, a light
+    # inlay stripe one pixel inside its seam, then the seam
+    band = (d >= 0) & (d < BAND)
+    bcol = np.where((h < 0.05)[..., None], VINYL_BAND * 0.9, VINYL_BAND)
+    col[band] = bcol[band]
+    col[(d >= 0) & (d < 2)] = VINYL_COVE
+    col[d == BAND - 2] = VINYL_PIN * 0.66 + VINYL_BAND * 0.34
+    col[d == BAND] = col[d == BAND] * 0.55 + VINYL_SEAM * 0.45
     # the shadow of the back wall on the first rows
     for dy, f in ((1, 0.62), (2, 0.74), (3, 0.86)):
         row = WALL_BOTTOM + dy
         col[row] = col[row] * f
-    a[carpet, :3] = np.clip(col[carpet], 0, 255).astype(np.uint8)
-    # the void around and in it
-    void = fm & ~carpet
-    draw_void(a, void, i)
-    # the carpet's cut edge: its side face where the void is right under it, ink round the rest
-    above1 = shift(carpet, 1, 0)
-    above2 = shift(carpet, 2, 0)
-    side_face = void & above1
-    a[side_face, :3] = CARPET_SIDE
-    ink = void & ~side_face & (above2 | shift(carpet, -1, 0) | shift(carpet, 0, 1) | shift(carpet, 0, -1))
-    a[ink, :3] = INK
-    # frayed threads into the gaps
-    rng = np.random.default_rng(1300 + i)
-    hy, hx = np.nonzero(holes & ~side_face & ~ink)
-    if len(hy):
-        for j in rng.choice(len(hy), size=min(len(hy), 4 * len(wear["holes"])), replace=False):
-            a[hy[j], hx[j], :3] = (96, 64, 58)
-    # a replaced carpet tile in the wrong colour, the helpdesk's grey-blue (base-2): it sits on
-    # the tile grid, its own grain and diamond, a dark seam round it
-    if wear["patch"]:
-        tx, ty = wear["patch"]
-        tx = tx - (tx - 4) % 16
-        ty = ty - (ty - 57) % 16
-        t0, t1 = np.array([60, 64, 80.0]), np.array([52, 56, 70.0])
-        for yy in range(ty, ty + 16):
-            for xx in range(tx, tx + 16):
-                if not carpet[yy, xx]:
-                    continue
-                c = t1 if (yy % 3 == 0) else t0
-                if abs(xx - tx - 8) + abs(yy - ty - 8) == 3:
-                    c = np.array([44, 48, 62.0])
-                if xx in (tx, tx + 15) or yy in (ty, ty + 15):
-                    c = np.array([30, 28, 40.0])
-                a[yy, xx, :3] = c.astype(np.uint8)
-    return carpet
+    a[fm, :3] = np.clip(col[fm], 0, 255).astype(np.uint8)
+    return fm
 
 
 def front_wall_strip():
@@ -642,7 +613,7 @@ def build_bases():
         a = shell.copy()
         nebula_wall(a, i)
         place_fragments(a, i)
-        draw_carpet(a, i, fm)
+        draw_vinyl(a, i, fm)
         Image.fromarray(a, "RGBA").save(OUT / name)
         print(OUT / name)
     Image.fromarray(front_wall_strip(), "RGBA").save(OUT / "front-wall.png")
@@ -892,6 +863,7 @@ def check(outdir):
     chars = sorted((THEME / "characters").glob("de-*.png"))
     for i, name in enumerate(("base.png", "base-1.png", "base-2.png")):
         im = Image.open(OUT / name).convert("RGBA")
+        im.resize((W * 2, H * 2), Image.NEAREST).save(outdir / f"floor-check-base{i}.png")   # the bare base
         im.alpha_composite(door, (240 - 17, WALL_BOTTOM - door.height))
         im.alpha_composite(sdoor, (0, SIDE_DOOR_Y - sdoor.height // 2))
         im.alpha_composite(sdoor.transpose(Image.FLIP_LEFT_RIGHT), (W - sdoor.width, SIDE_DOOR_Y - sdoor.height // 2))
@@ -922,7 +894,7 @@ def check(outdir):
     sheet.alpha_composite(bg.crop((0, 0, 84, 26)), (0, 30))
     sheet.alpha_composite(mags, (10, 40)); sheet.alpha_composite(plant, (40, 32))
     sheet.resize((sheet.width * 6, sheet.height * 6), Image.NEAREST).save(outdir / "q16-check-sign.png")
-    # the host beside the Head of R&D: all four frames each, on the queue carpet, 4x
+    # the host beside the Head of R&D: all four frames each, on the queue floor, 4x
     full_n = Image.open(THEME / "characters" / "npc-hoofd-rnd.png").convert("RGBA")
     full_p = Image.open(THEME / "characters" / "npc-piper.png").convert("RGBA")
     floor = Image.open(OUT / "base-1.png").convert("RGBA").crop((150, 90, 150 + 180, 90 + 130))

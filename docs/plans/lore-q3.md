@@ -992,3 +992,18 @@ The open points of §18's rescores:
 - The queue bases' carpet runs up to the back wall's foot (no starry strip where colleagues seemed to stand in space).
 - The band's `space` (1.35) widens the colleagues' personal space so the crowd keeps apart.
 - The board hangs in the cleared top-left corner.
+
+## 21. Round 5 on phase 4, the last before Mark's playtest (27 Dec 2026)
+
+- **The real floor 16 everywhere:** the band-only templates now reach every test, probe and fuzzer caller (`band_templates`). A test checks that each band template id exists.
+- **The queue as a lane:**
+  - `wachtrij_slinger`: three belt rows whose gaps alternate, so the lane winds up to a service counter by the back wall, with the dispenser beside it; chairs on the other side.
+  - `wachtkamer_balie`: a two-row switchback to the counter, and chairs.
+  - The belts' obstacle now covers their drawn depth, so colleagues stop at them instead of standing in them.
+  - A band `wall_space` (40) keeps walking colleagues off the walls, so the crowd no longer pins the player at the side they came in.
+- **A waiting room's floor:** light vinyl tiles in a checker with a border band, wall to wall, with no void inside the walls (shots end at the wall).
+- **Amber that reads:** the full party colour (`PartyTint` weight 1.0), a stronger amber, and the Greats twice as often in the mix. The measured saturation of the amber on their sprites is at least 0.45.
+- **Staging:**
+  - the board sits clear of the HUD's status icons;
+  - the ending's lines sit in the lower third, clear of the rack;
+  - the green status lamp is 4 px with a glow.
