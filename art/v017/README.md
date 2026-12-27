@@ -930,6 +930,20 @@ Same provenance (claude-opus-5-5, no image model, no reference images); same run
   43 x 61 like `npc-hoofd-rnd.png`: a hold-music speaker on a tripod with a face on its grille, a paper cup on a
   gooseneck arm, panpipes hung on the pole, his own plug pulled; idle, a sideways look, a sip, a hum with a small
   note pictogram; no possessed-teal pixels).
+- **The Centre's hall** (`art/queue-room/hall.py`; drawn by Claude claude-opus-5-5, 27 Dec 2026, as code: no image
+  model, no reference images, fixed seeds, a second run gives the same bytes; run
+  `cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/queue-room/hall.py [check dir]`, which
+  also writes `hall-check-*.png`). It imports `build.py` for the shell (the same lab-base median), the nebula wall
+  and the helpers, so the HUD band, side walls, back wall foot and playable rectangle are pixel-identical to
+  `room/queue/base.png` outside the floor and the wall band. `room/queue/hall.png` (480 x 270, the arena base for
+  Rack 0): the nebula wall (seed 3) dimmed to ~60 %, no fragments, a rail along its foot with a row of 2 x 2 dead
+  status LEDs (none behind the back door); the floor a dark raised computer-room floor (16 px grey-blue tiles on the
+  carpet grid with a bevel and dark seams, ~10 % perforated vent tiles, five lifted corners leaking violet, dithered
+  violet void light in the seams, luma ~0.14 against the carpet's ~0.165); six root-like cable trunks with branches
+  from under Rack 0 (screen ~240, 130) to the side walls, the back wall and the front, dark and low in contrast;
+  four soft lighter round spots at the pipers' places (screen 60/420 x 75/220); the void along the sides and the
+  front (ragged, now and then a whole edge tile gone), the tiles' 2 px cut edge and their pedestals going down into
+  it; tongues to the four doors.
 
 ## Azathoth's room (lore phase, 27 Dec 2026)
 

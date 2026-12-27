@@ -1600,7 +1600,7 @@ func _physics_process(_delta: float) -> void:
 	# The hitbox is drawn above the HUD (style guide §3 rule 1), but not above a menu or the
 	# first screen's explainer.
 	_hitbox.visible = not _hud.waiting and not _hud.options_open and _hud.menu_page < 0 and not _shift_choice and not _front_up() and not _pause_open \
-		and _power_state == 0
+		and _power_state == 0 and not _q3_ending
 	_pause.visible = _pause_open and not _options_open and not _menu_open
 	_pause.touch_on = _touch.active
 	if _front != null:
@@ -1624,6 +1624,9 @@ func _physics_process(_delta: float) -> void:
 	# still while the quarter's ending and the credits roll (the hall is cleared).
 	if _q3_ending and not _hud.ending_on():
 		_q3_ending = false
+	_hud.cinematic = _q3_ending
+	_objects.set_cinematic(_q3_ending)
+	_drops.visible = not _q3_ending
 	if _power_state > 0 or _q3_ending:
 		_render(false)
 		return
@@ -1685,7 +1688,8 @@ func _physics_process(_delta: float) -> void:
 		# Lore phase 4: a touch tap on USE holds the power switch for half a second (a tap is one
 		# press; the switch wants a hold).
 		if touch_use:
-			_touch_hold_t = 1.0
+			# Each tap adds a third of the hold (three taps switch it off, quick or slow).
+			_touch_hold_t = minf(_touch_hold_t + 1.0, 3.0)
 		_touch_hold_t = maxf(_touch_hold_t - _delta, 0.0)
 		if sim.finale_on and _touch_hold_t > 0.0:
 			use = true
@@ -1998,6 +2002,11 @@ func _draw_anim(k: int, t: int, sheet: Texture2D, moved: bool) -> void:
 			flash = true
 	# Lore phase 4: an `untinted` type keeps its own colours (Rack 0's beige, not the band's wash).
 	var tn: Color = Color.WHITE if pack.enemy_defs()[en.type[k]].get("untinted", false) else _enemy_tint
+	# Lore phase 4 improvement round: a band's `type_tints` colour its parties (the Hold Queue).
+	if sim.floor_mode and sim.band.get("type_tints", null) is Dictionary:
+		var tid := str(pack.enemy_defs()[en.type[k]].get("id", ""))
+		if sim.band["type_tints"].has(tid):
+			tn = Color(str(sim.band["type_tints"][tid]))
 	s.modulate = (SOFT_FLASH if big else HIT_FLASH) if flash else tn
 	# v0.17 round 4: every tell's contour pulses white at the lock and just before it goes (the
 	# shader reads a blue of 2 or more as the pulse; silhouette.gdshader).

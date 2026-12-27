@@ -330,6 +330,8 @@ func level_up(title: String, line: String) -> void:
 ## Lore phase 4: the Hold Queue's sign ("You are number N", queue_n; -1: no sign) and the finale's
 ## power-off (power_state 1: black and silent; 2: the "On?" prompt, power_t s into it).
 var queue_n := -1
+## Lore phase 4 improvement round: the ending's cinematic (no HUD, only the lines).
+var cinematic := false
 var power_state := 0
 var power_t := 0.0
 ## The sign's plate (props/queue-sign.png) and the rectangle of its blank panel.
@@ -946,6 +948,10 @@ func _slot(i: int, step: float, per_row: int) -> Vector2:
 func _draw() -> void:
 	if sim == null:
 		return
+	# Lore phase 4 improvement round: while the quarter 3 ending rolls, only its lines (no HUD).
+	if cinematic:
+		_ending_plates()
+		return
 	draw_rect(Rect2(0, 0, GameView.SIZE.x, BAND), _c("ink"))
 	draw_rect(Rect2(0, BAND - 1, GameView.SIZE.x, 1), _c("slate"))
 	# v0.3: the xp towards the next level as a teal line along the band's bottom edge.
@@ -1090,12 +1096,12 @@ func _floor_ui() -> void:
 		c.a = 1.0 if t < 0.7 else (1.0 - t) / 0.3
 		var tw := _small.get_string_size(pp[0], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x if _small != null else 0.0
 		_say(_small, SMALL_SIZE, pp[0], (pp[1] + Vector2(-tw / 2.0, -14.0 * t)).floor(), c)
-	_queue_sign()
 	# Lore phase 4: the power switch's prompt while the player stands in reach.
 	if sim != null and sim.finale_on and _small != null:
 		var fin: Dictionary = pack.enemy_defs()[sim.floor.boss_type].get("finale", {}) if sim.floor != null and sim.floor.boss_type >= 0 else {}
 		if sim.player_pos.distance_to(sim.finale_pos) <= float(fin.get("reach", 48.0)):
-			_queue_bubble(GameView.to_screen(sim.finale_pos) + Vector2(0, -32), tr("FINALE_HOLD"), true)
+			# Improvement round: on touch it is three taps (each tap holds a second).
+			_queue_bubble(GameView.to_screen(sim.finale_pos) + Vector2(0, -32), tr("FINALE_TAP" if touch_on else "FINALE_HOLD"), true)
 	_minimap()
 	_boss_bar()
 	if _lore_time > 0.0:
@@ -1106,6 +1112,8 @@ func _floor_ui() -> void:
 		_ticker(_intro_name, _wrap_words(_small, SMALL_SIZE, _intro_line, TICKER_WRAP).slice(0, TICKER_LINES), _intro_time)
 	elif _banner_time > 0.0:
 		_ticker(_banner_title, _banner_lines, _banner_time)
+	# (the queue sign over the ticker: it sits in the band's corner and must stay readable)
+	_queue_sign()
 	if _note_time > 0.0 and _lore_time <= 0.0:
 		_panel(_note_title, _note_text, 206.0)
 	if _level_time > 0.0:
@@ -1120,6 +1128,10 @@ func _floor_ui() -> void:
 			if power_t >= 10.0:
 				_centred_text(_small, SMALL_SIZE, tr("FINALE_INTERCOM"), 160.0, _c("wall"))
 		return
+	_ending_plates()
+
+
+func _ending_plates() -> void:
 	if _ending_time > 0.0 and not _ending.is_empty():
 		var k := clampi(int((ENDING_LINE * (_ending.size() + 1) - _ending_time) / ENDING_LINE), 0, _ending_lines.size() - 1)
 		var wrapped: PackedStringArray = _ending_lines[k]

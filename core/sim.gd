@@ -3324,6 +3324,9 @@ func _update_beam() -> void:
 		beam_dir = DIRS8[aim]
 	var a := player_pos
 	var b := beam_end()
+	# Lore phase 4 improvement round: a beam is loud too (a blind boss hears it, every 0.25 s).
+	if tick % 15 == 0:
+		_noise()
 	var half := float(beam_cfg.get("width", 24.0)) * 0.5
 	var dmg := hit_damage() * float(beam_cfg.get("damage", 8.0)) * DT
 	for e in enemies.count:

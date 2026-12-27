@@ -110,6 +110,11 @@ func _draw() -> void:
 	# Three room bases (wall decor and floor cables differ), one per room in turn.
 	var variant := posmod(sim.room_index, 3)
 	var base := _tex("base" if variant == 0 else "base_%d" % variant)
+	# Lore phase 4 improvement round: a boss's arena may bring its own room base (`base`: Rack 0's
+	# raised-floor hall instead of the floor's carpet).
+	var own := _arena_base()
+	if own != null:
+		base = own
 	if base != null:
 		draw_texture(base, Vector2.ZERO)
 	# Arena pass 2: the boss's hall has a stage curtain along the back wall instead of the office.
@@ -300,3 +305,17 @@ func _draw_curtain() -> void:
 		var w := minf(t.get_width(), x1 - x)
 		draw_texture_rect_region(t, Rect2(Vector2(x, y).floor(), Vector2(w, t.get_height())), Rect2(0, 0, w, t.get_height()))
 		x += t.get_width()
+
+
+## Lore phase 4 improvement round: the boss room's own base (its boss's `arena.base`), or null.
+func _arena_base() -> Texture2D:
+	if not sim.floor_mode or sim.floor == null or sim.floor.room(sim.room_id).kind != "boss":
+		return null
+	var bt: int = sim.floor.boss_type
+	if bt < 0 or bt >= pack.enemy_defs().size():
+		return null
+	var ar = pack.enemy_defs()[bt].get("arena", null)
+	if not ar is Dictionary or str(ar.get("base", "")).is_empty():
+		return null
+	var rel := str(ar["base"])
+	return pack.texture(rel) if ResourceLoader.exists(pack.dir + rel) else null
