@@ -4784,6 +4784,7 @@
     "_doc": "Lore phase 4: the Centre: furniture out, the four pipers in the corners (guards), five dashboard tiles orbiting Rack 0 (tiles: world units; they stop shots both ways)",
     "clear": true,
     "base": "room/queue/hall.png",
+    "still": true,
     "guards": {
      "type": "de_piper",
      "spots": [
