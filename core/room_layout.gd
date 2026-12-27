@@ -49,6 +49,9 @@ var obstacles: Array[Rect2i] = []
 var blocks_shots := PackedByteArray()
 ## The template this room uses (index into the theme's list, -1 for none) and whether it is mirrored.
 var template := -1
+## Lore phase 4, round 4: the template itself (its props for the game; `template` indexes the list
+## this room drew from, which on a band with its own templates is not the theme's whole list).
+var template_def: Dictionary = {}
 var mirrored := false
 ## The first `template_obstacles` obstacles are the template's; the rest are the desks along the walls.
 var template_obstacles := 0
@@ -136,6 +139,7 @@ static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: i
 	# so a theme without them keeps its old layouts).
 	if not templates.is_empty() and room.shape.is_empty():
 		room.template = rng.randi_range(0, templates.size() - 1)
+		room.template_def = templates[room.template]
 		room.mirrored = rng.randi_range(0, 1) == 1
 		for o in templates[room.template].get("obstacles", []):
 			room._add_obstacle(template_rect(o, room.mirrored), bool(o.get("blocksShots", true)))

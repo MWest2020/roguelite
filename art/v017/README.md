@@ -916,8 +916,10 @@ Same provenance (claude-opus-5-5, no image model, no reference images); same run
   `room/lab/front-wall.png`. `room/queue/base.png`, `base-1.png`, `base-2.png` (480 x 270): the back wall band a
   dark nebula wall (dithered violet, magenta and blue clouds, stars, a faint dotted grid, one flat "held line"
   with a small blip every 64 px); the floor a rust office carpet (quarter-turned 16 px tiles, a dot and diamond
-  motif, a dark binding with a pinstripe, luma ~0.165) laid over the void, which shows along the sides and the
-  front (6-14 px, ragged) and through torn gaps with stars; tongues of carpet reach the four doors; fragments of
+  motif, a dark binding with a pinstripe, luma ~0.165) laid over the void, which shows along the sides (3-7 px,
+  ragged, opening 8 px below the back wall's foot) and the front (2-6 px) and through torn gaps with stars; along
+  the back wall the carpet runs right up to the wall's foot, no void strip (fixed 27 Dec 2026 after review:
+  enemies walking along the wall looked as if they stood in space); tongues of carpet reach the four doors; fragments of
   earlier floors float in front of the nebula wall, each on a broken slab of its own floor (the helpdesk desk and
   monitor on grey-blue tile, HR's plant on wood, a boardroom chair on parquet, the roof's dish on gravel) with a
   violet halo, never behind the back door. Per base other fragments and places and more wear: base a light path
@@ -930,6 +932,21 @@ Same provenance (claude-opus-5-5, no image model, no reference images); same run
   43 x 61 like `npc-hoofd-rnd.png`: a hold-music speaker on a tripod with a face on its grille, a paper cup on a
   gooseneck arm, panpipes hung on the pole, his own plug pulled; idle, a sideways look, a sip, a hum with a small
   note pictogram; no possessed-teal pixels).
+- **Queue architecture** (`art/queue-room/props.py`; drawn by Claude claude-opus-5-5, 27 Dec 2026, as code: no
+  image model, no prompt-to-image step, no reference images, no random draws, a second run gives the same bytes; run
+  `cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/queue-room/props.py [check dir]`,
+  which also writes `arch-check-*.png`). It imports `build.py` for the helpers and the ink; the frame, chains and
+  LCD colours are `props/queue-sign.png`'s. Reviewers read the Hold Queue as a generic office; these give it queue
+  architecture. Template props at screen scale (half of world units, bottom centre on the foot point), like
+  `room/workstation.png`: `room/queue-belt.png` (124 x 22: three chrome stanchions on round bases at the two ends
+  and the centre, a retractable dark blue belt with a lighter top edge between their heads, sagging 1 px mid-span;
+  for a 248 world-unit wide obstacle; the foot, bottom centre (62, 22), is the bottom of the centre post's base,
+  16 px under the belt's lower edge, the belt rows y 3-6), `room/queue-chairs.png` (84 x 30: four joined plastic
+  chairs on one steel beam with T-legs, faded teal shells and one replaced in faded orange, armrests between them),
+  `room/queue-dispenser.png` (18 x 34: a take-a-number dispenser on a chrome pole, a red housing, a paper ticket
+  hanging from its slot, no digits). `props/now-serving.png` (104 x 31: queue-sign's beige frame and two chains,
+  two blank dark LCD panels stacked; their clear areas, one flat colour each for the game's text, are x 4-99,
+  y 6-15 and x 4-99, y 19-28, both 96 x 10).
 - **The Centre's hall** (`art/queue-room/hall.py`; drawn by Claude claude-opus-5-5, 27 Dec 2026, as code: no image
   model, no reference images, fixed seeds, a second run gives the same bytes; run
   `cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/queue-room/hall.py [check dir]`, which

@@ -2315,7 +2315,8 @@ func _drop_prop(fs: Sprite2D, t: int, feet: Vector2) -> void:
 	ds.offset = fs.offset
 	ds.flip_h = fs.flip_h
 	ds.position = feet.floor()
-	ds.modulate = Color(_enemy_tint.r * DROP_TINT.r, _enemy_tint.g * DROP_TINT.g, _enemy_tint.b * DROP_TINT.b, 1.0)
+	var dt_c := _tint_of(t)
+	ds.modulate = Color(dt_c.r * DROP_TINT.r, dt_c.g * DROP_TINT.g, dt_c.b * DROP_TINT.b, 1.0)
 	ds.visible = true
 	var dsh: Sprite2D = ds.get_node_or_null("shadow")
 	if dsh != null:
@@ -2531,6 +2532,11 @@ func _floor_events() -> void:
 		# Lore phase 4: Rack 0 is switched off: black and silence first; the ending waits for "On?".
 		_power_state = 1
 		_power_t = 0.0
+		# Round 4: the freed colleagues' animations step only with the sim, which now stands still:
+		# off with them, or their first frame stays in the dark and the ending.
+		for f in _freed:
+			f[0].visible = false
+		_freed.clear()
 	elif sim.ev_final and (sim.floor_index < sim.floor_cfg.get("floors", []).size() or not sim.band.has("quarter")):
 		# v0.4: each final band names its ending (floor 8 ends the first quarter, floor 14 the run);
 		# in overtime the hall of the Greats comes back, its ending does not.
@@ -4342,6 +4348,9 @@ func _phase4_frame(dt: float) -> void:
 	_hud.queue_n = n
 	if _hud.queue_sign_tex == null and pack.meta.get("props", {}).has("queue_sign"):
 		_hud.queue_sign_tex = pack.texture(str(pack.meta["props"]["queue_sign"]))
+	if _hud.now_serving_tex == null and pack.meta.get("props", {}).has("now_serving") \
+			and ResourceLoader.exists(pack.dir + str(pack.meta["props"]["now_serving"])):
+		_hud.now_serving_tex = pack.texture(str(pack.meta["props"]["now_serving"]))
 	if _music != null:
 		# Louder as the number goes down: -12 dB far away, full at "you are next" and in the hall.
 		var gain := 0.0
