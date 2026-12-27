@@ -46,9 +46,9 @@ OFFSET_Y = 6                           # the game draws the room 6 px lower (Gam
 # ~0.3); the lane is carried by its dark edge and binding and by the chevrons, not by a dark field.
 EDGE = (30, 32, 62)                    # the soft dark edge (no ink outline: it lies flat)
 BIND = (52, 62, 120)                   # the navy binding just inside the edge (the belts' blue)
-RUN_A = (116, 126, 176)                # the weave's two tones
-RUN_B = (108, 118, 168)
-WALKED = (134, 144, 188)               # the walked-pale middle
+RUN_A = (124, 130, 164)                # the weave's two tones
+RUN_B = (116, 122, 156)
+WALKED = (140, 146, 178)               # the walked-pale middle
 CHEV = (52, 62, 120)                   # the chevrons, the binding's navy
 AMBER = (240, 172, 70)                 # the "wait here" line: the counter lamp's colour
 AMBER_SH = (168, 106, 48)
@@ -68,7 +68,7 @@ def build(name):
     pts = PATHS[name]
     xs = [p[0] for p in pts]
     ys = [p[1] for p in pts]
-    pad = HALF + 12                    # room for the lamp's pool past the end
+    pad = HALF + 14                    # room for the lamp's pool past the end
     x0, y0 = min(xs) - pad, min(ys) - pad
     w, h = max(xs) - min(xs) + 2 * pad, max(ys) - min(ys) + 2 * pad
     Y, X = np.mgrid[0:h, 0:w]
@@ -127,13 +127,21 @@ def build(name):
     # counter lamp's pool on the last stretch and a little past it (dithered amber over what is there)
     (ex, ey), (px_, py_) = pts[-1], pts[-2]
     edx = (ex > px_) - (ex < px_)
+    # (review of #149: "the lane does not arrive": the last 20 px are a serving mat, the amber line
+    # two px wide at its near end and one along each side)
     for k in range(-HALF + 2, HALF - 2):
+        for t in range(1, 21):
+            qx, qy = ex - edx * t - x0 - (1 if edx > 0 else 0), ey + k - y0
+            edge_k = k in (-HALF + 2, HALF - 3)
+            if t >= 19 or edge_k:
+                a[qy, qx, :3] = AMBER if t != 19 or edge_k else AMBER_SH
+    for k in ():
         for t, c in ((6, AMBER), (5, AMBER_SH)):
             qx, qy = ex - edx * t - x0 - (1 if edx > 0 else 0), ey + k - y0
             a[qy, qx, :3] = c
-    pool_c = (ex - edx * 16, ey - 2)
-    d = np.sqrt(((gx - pool_c[0]) / 22.0) ** 2 + ((gy - pool_c[1]) / 11.0) ** 2)
-    glow = np.clip(1.0 - d, 0, 1) * 0.8
+    pool_c = (ex - edx * 10, ey - 3)
+    d = np.sqrt(((gx - pool_c[0]) / 26.0) ** 2 + ((gy - pool_c[1]) / 13.0) ** 2)
+    glow = np.clip(1.0 - d, 0, 1) * 1.1
     lit = glow > BAYER[gy % 4, gx % 4]
     on = lit & inside & ~edge
     a[on, :3] = (a[on, :3] * 0.45 + np.array(AMBER) * 0.55).astype(np.uint8)

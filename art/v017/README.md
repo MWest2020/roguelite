@@ -1130,10 +1130,10 @@ in `docs/plans/lore-q3.md` §25.
 - **`room/queue-lane-slinger.png`** (210 x 141) and **`room/queue-lane-balie.png`** (188 x 111),
   `art/queue-room/lanes.py`: the Hold Queue's lane runners, one flat floor decal per queue room
   template.
-  - A 14 px grey-blue carpet runner (a two-tone weave, luma about 0.49) with a soft dark edge and a
+  - A 14 px grey-blue carpet runner (a two-tone weave, luma about 0.50, saturation 0.24) with a soft dark edge and a
     navy binding, winding between the belt rows from the lane's mouth to the service counter.
   - Navy chevrons every 18 px point the way; a hatched threshold marks the mouth; at the counter an
-    amber "wait here" line stands in a dithered pool of the counter lamp's light.
+    amber-edged serving mat (the last 20 px) lies in a dithered pool of the counter lamp's light.
   - No letters or digits; nothing rotated; no random draws.
   - The game draws each at its template's `floor` entry (`rooms.json`: `at`, the top left in world
     units) and mirrors it with the room.
@@ -1143,5 +1143,7 @@ in `docs/plans/lore-q3.md` §25.
   `#848EA8`) at the same mean value; the border band, the inlay stripe, the worn paths' grime, the
   cup rings, the chipped corners and base-2's replaced tile follow. The back wall, the fragments,
   the layout and every seed are as they were.
+- **`room/queue-chairs.png`** (`art/queue-room/props.py`): the seats' colours only: slate, the
+  replaced seat a paler grey (were teal and orange, the cyan and amber parties' hues).
 - **The god's pull-in, cables and flattening** are code, not sprites: `game/god.gdshader` (`pull`,
   `sink`, `vsq`, the cables in `clamps`) and `game/god_view.gd` (`squash_for`).

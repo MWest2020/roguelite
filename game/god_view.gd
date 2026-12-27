@@ -19,19 +19,22 @@ const WAKE_TIME := 1.0
 ## cadence of hand-drawn pixel animation) and shown from it in between: the shader is the most
 ## expensive thing on screen, and a phone should not pay for it twice as often as it shows.
 const UPDATE_EVERY := 2
-## Art pass (lore-q3 section 25): his top stays under the boss bar. When the camera is low (the
-## player at the hall's front) he is flattened from the top by up to SQUASH_MAX px, his lower edge
-## (where his bulk blocks walking) staying where it is, so no part of him runs under the HUD.
-const HUD_CLEAR := 36.0
-const SQUASH_MAX := 58.0
+## Art pass (lore-q3 section 25): his outline stays on screen. When the camera is low (the player
+## in the hall's front half) he is flattened from the top by up to SQUASH_MAX px (an even number: a
+## seventh of his height at most), his lower edge (where his bulk blocks walking) staying where it
+## is, so the top of his body stays under the HUD band; only his lumps may run under it. The first
+## version cleared the whole boss bar and cost him a third of his height for most of the fight
+## (the review of #149); the boss bar stands on its own ink plate over him instead.
+const HUD_CLEAR := 19.0
+const SQUASH_MAX := 24.0
 ## His outline's lumps and wobble reach this far past his radii.
-const LUMP := 16.0
+const LUMP := 0.0
 
 var sim: CoreSim
 var pack: ThemePack
 ## Set by main.gd from the object layer's drain clock (-1: none) and the ending's cinematic.
 var drain := -1.0
-var drain_time := 1.2
+var drain_time := 2.0
 var cinematic := false
 
 var _quad: ColorRect
@@ -47,11 +50,18 @@ var _woke_tick := -1
 var _last_hp := -1.0
 var _flash := 0
 var _seen_burst := false
+var _squash := 0.0
+
+
+## The shader's clock in seconds: the sim's, plus the drain's own from the power-off, when the sim
+## stands still (on the sim's clock alone the pull-in's dashes and his writhing froze).
+static func clock(tick: int, drain_t: float) -> float:
+	return float(tick) * CoreSim.DT + maxf(drain_t, 0.0)
 
 
 ## How many pixels he is flattened by when his unflattened top would show at screen row `top_y`.
 static func squash_for(top_y: float) -> float:
-	return clampf(HUD_CLEAR - top_y, 0.0, SQUASH_MAX)
+	return floorf(clampf(HUD_CLEAR - top_y, 0.0, SQUASH_MAX) / 2.0) * 2.0
 
 
 func _ready() -> void:
@@ -163,10 +173,10 @@ func update_view() -> void:
 	var ry0 := radii.y
 	var squash := squash_for(position.y - GameView.cam.y - radii.y - LUMP)
 	radii.y -= squash / 2.0
-	position.y += floorf(squash / 2.0)
+	position.y += squash / 2.0
 	# (the rack's middle, 112 world units over its feet, in pixels from his centre)
-	var sink := Vector2(0.0, (-112.0 - dy) * GameView.SCALE - floorf(squash / 2.0))
-	var tsec := float(sim.tick) * CoreSim.DT
+	var sink := Vector2(0.0, (-112.0 - dy) * GameView.SCALE - squash / 2.0)
+	var tsec := clock(sim.tick, drain)
 	_mat.set_shader_parameter("t", tsec)
 	_mat.set_shader_parameter("radii", radii)
 	_mat.set_shader_parameter("awake", awake)
@@ -195,8 +205,10 @@ func update_view() -> void:
 	_mat.set_shader_parameter("dancers", dn)
 	# (a new picture every UPDATE_EVERY frames; the warp and the position follow every frame)
 	_frame += 1
-	if _frame % UPDATE_EVERY == 0 or _flash > 0 or pull > 0.0:
+	# (and at once when the flattening changes: the picture and its place must change together)
+	if _frame % UPDATE_EVERY == 0 or _flash > 0 or pull > 0.0 or squash != _squash:
 		_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_squash = squash
 	_set_warp(awake > 0.05)
 	if _warp_on:
 		# (his centre where the floor is drawn on the screen: the world moves by the camera and the shake)

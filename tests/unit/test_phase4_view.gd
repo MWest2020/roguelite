@@ -183,7 +183,13 @@ func test_the_queue_lane_winds_between_the_belts() -> void:
 				var x0 := maxf(ba.position.x, bb.position.x)
 				var x1 := minf(ba.end.x, bb.end.x)
 				check(solid.call(Vector2((x0 + x1) / 2.0, y)), "%s: a run of carpet between belt rows %d and %d" % [t.get("id", "?"), k, k + 1])
+			# the lane arrives: carpet right in front of the counter (the first cover of the template)
+			var counter := Rect2(t["obstacles"][0]["rect"][0], t["obstacles"][0]["rect"][1], t["obstacles"][0]["rect"][2], t["obstacles"][0]["rect"][3])
+			check(solid.call(Vector2(counter.get_center().x, counter.end.y + 18.0)), "%s: the lane ends in front of the counter" % t.get("id", "?"))
 			lanes += 1
+	# and the game draws them: the room view has the decal pass in its floor layer
+	var rv := FileAccess.get_file_as_string("res://game/room_view.gd")
+	check(rv.contains("\t_draw_floor_decals(room)"), "the room view draws a template's floor decals")
 	check(lanes >= 2, "both queue templates carry a lane (%d)" % lanes)
 
 
@@ -191,22 +197,34 @@ func test_the_queue_lane_winds_between_the_belts() -> void:
 ## "floor by floor" as "noor by noor" in the ending).
 func test_the_ui_face_sets_no_ligatures() -> void:
 	var pack := ThemePack.open("b_helpdesk")
-	var hud: Control = preload("res://game/hud.gd").new()
-	hud.pack = pack
-	var f: FontFile = hud._pixel_font(str(pack.meta.get("ui", {}).get("font", "")))
-	check(f != null, "the theme has its UI face")
-	if f != null:
-		# (a monospaced face: a pair that could be one ligature is as wide as a pair that cannot)
-		var two := f.get_string_size("lx", HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-		for pair in ["fl", "fi", "ff"]:
-			eq(f.get_string_size(pair, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x, two, "'%s' is two glyphs wide" % pair)
-	hud.free()
+	# (both places that set a theme font up: the room's HUD and the front menus' PixelUi)
+	for script in ["res://game/hud.gd", "res://game/pixel_ui.gd"]:
+		var ui: Object = load(script).new()
+		ui.set("pack", pack)
+		var f: FontFile = ui.call("_pixel_font", str(pack.meta.get("ui", {}).get("font", "")))
+		check(f != null, "%s: the theme has its UI face" % script)
+		if f != null:
+			var feats: Dictionary = f.opentype_feature_overrides
+			check(int(feats.get(TextServerManager.get_primary_interface().name_to_tag("liga"), 1)) == 0, "%s switches the ligatures off" % script)
+			# (a monospaced face: a pair that could be one ligature is as wide as a pair that cannot)
+			var two := f.get_string_size("lx", HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+			for pair in ["fl", "fi", "ff"]:
+				eq(f.get_string_size(pair, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x, two, "'%s' is two glyphs wide" % pair)
+		if ui is Node:
+			(ui as Node).free()
 
 
-## Art pass: Azathoth's top stays under the boss bar. With the camera at the hall's front his
-## unflattened top would be above the screen; flattened, it is at HUD_CLEAR or as near as
-## SQUASH_MAX allows, and with the camera up he is not flattened at all.
-func test_the_god_stays_under_the_boss_bar() -> void:
+## Art pass: Azathoth's body stays on screen. With the camera at the hall's front the top of his
+## body would be above the screen; flattened (by an even number of pixels, so his lower edge stays
+## on its row, and by a seventh of his height at most) it is under the HUD band; with the camera
+## up he is not flattened at all. And his clock runs on through the drain, when the sim stands still.
+func test_the_god_stays_on_screen_and_keeps_moving() -> void:
+	for top in [-40.0, -3.0, 0.5, 7.0, 13.3, 18.9]:
+		eq(fmod(GodView.squash_for(top), 2.0), 0.0, "an even flattening (top %.1f)" % top)
+	check(GodView.SQUASH_MAX <= 26.0, "he keeps at least six sevenths of his height")
+	check(GodView.clock(600, 1.0) > GodView.clock(600, 0.5) and GodView.clock(600, 0.5) > GodView.clock(600, -1.0), "the drain moves his clock while the sim's tick stands still")
+	eq(GodView.clock(600, -1.0), 600.0 * CoreSim.DT, "outside the drain it is the sim's clock")
+	var gods := 0
 	eq(GodView.squash_for(60.0), 0.0, "in full view he keeps his size")
 	eq(GodView.squash_for(GodView.HUD_CLEAR - 10.0), 10.0, "flattened by what would run under the bar")
 	eq(GodView.squash_for(-200.0), GodView.SQUASH_MAX, "never by more than SQUASH_MAX")
@@ -219,4 +237,23 @@ func test_the_god_stays_under_the_boss_bar() -> void:
 		var hall: Array = d["arena"]["size"]
 		var cam_max := float(hall[1]) * GameView.SCALE - float(GameView.SIZE.y)
 		var top := GameView.to_screen(Vector2(float(d["spawn"][0]), float(d["spawn"][1]) + float(g["dy"]))).y - cam_max - float(g["ry"]) - GodView.LUMP
-		check(top + GodView.squash_for(top) >= GodView.HUD_CLEAR - 1.0, "%s: his top clears the boss bar with the camera at the front (row %.0f)" % [d["id"], top + GodView.squash_for(top)])
+		check(top + GodView.squash_for(top) >= GodView.HUD_CLEAR - 1.0, "%s: his body's top is under the HUD band with the camera at the front (row %.0f)" % [d["id"], top + GodView.squash_for(top)])
+		gods += 1
+	check(gods >= 1, "the theme has its god-sized boss")
+
+
+
+## Art pass: the amber party's tint is lifted above 1 on the Hold Queue only, so its dark sprites
+## read amber (a tint alone can only darken); the other parties and other floors are as they were.
+func test_the_amber_party_is_lifted() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	var band: Dictionary = {}
+	for b in pack.floor_config({})["floors"]:
+		if str(b.get("id", "")) == "queue":
+			band = b
+	var wash := Color("#B9A4FF")
+	var amber := PartyTint.of({"id": "de_klant"}, band, wash)
+	check(amber.r > 1.2 and amber.r > amber.g and amber.g > amber.b, "the Greats' tint is a lifted amber (%s)" % amber)
+	var cyan := PartyTint.of({"id": "de_developer"}, band, wash)
+	check(cyan.r <= 1.0 and cyan.g <= 1.0 and cyan.b <= 1.0, "the Platform's tint is not lifted")
+	eq(PartyTint.of({"id": "de_klant"}, {}, wash), wash, "nothing is lifted on other floors")

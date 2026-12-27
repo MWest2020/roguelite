@@ -55,8 +55,11 @@ canvas, px, rect, hline, vline, ellipse, outline = qb.canvas, qb.px, qb.rect, qb
 # chrome (a touch cool, as the kit's metals), the belt, the seats
 CHR_HI, CHR, CHR_SH, CHR_DK = (214, 218, 228), (156, 160, 172), (104, 108, 122), (72, 74, 88)
 BELT, BELT_HI, BELT_SH = (40, 56, 112), (96, 120, 182), (28, 38, 80)
-TEAL, TEAL_HI, TEAL_SH = (78, 138, 136), (110, 168, 162), (54, 100, 102)
-ORNG, ORNG_HI, ORNG_SH = (184, 116, 70), (210, 146, 96), (138, 82, 52)
+# Art pass, 28 Dec 2026 (lore-q3 section 25; the review of #149: the teal seats sat next to the cyan
+# party and the orange one next to the amber party): the seats are slate now, the replaced one a
+# paler grey; queue furniture is navy and slate, and warm and cyan belong to the parties.
+TEAL, TEAL_HI, TEAL_SH = (98, 108, 142), (130, 140, 172), (68, 76, 108)
+ORNG, ORNG_HI, ORNG_SH = (150, 154, 170), (180, 184, 198), (110, 114, 134)
 STEEL, STEEL_HI, STEEL_SH = (92, 96, 108), (126, 130, 142), (60, 62, 74)
 RED, RED_HI, RED_SH = (176, 54, 54), (212, 92, 82), (122, 34, 42)
 PAPER, PAPER_SH = (232, 226, 208), (184, 178, 160)

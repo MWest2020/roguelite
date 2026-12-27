@@ -235,8 +235,9 @@ void fragment() {
 	if (pull > 0.0) {
 		vec2 q = p - sink;
 		float rad = length(q);
-		float ang = atan(q.y, q.x);
-		float e = 3.4 * pow(pull, 2.4);
+		float ang = atan(q.y, q.x + 0.0001);
+		// (the last arm is in by four fifths of the way, when the rack lights: object_layer HUSK_AT)
+		float e = 3.4 * pow(min(pull / 0.8, 1.0), 2.4);
 		sc = clamp(1.0 - e * (1.0 + 0.45 * sin(ang * 5.0 + 0.7) + 0.25 * sin(ang * 11.0 - 1.9)), 0.0, 1.0);
 		float sw = pull * 1.8 * exp(-rad / 110.0);
 		q = vec2(q.x * cos(sw) - q.y * sin(sw), q.x * sin(sw) + q.y * cos(sw));
@@ -347,16 +348,17 @@ void fragment() {
 	if (pull > 0.02 && pull < 1.0 && d >= 0.0) {
 		vec2 q0 = p0 - sink;
 		float rad0 = length(q0);
-		float a0 = (atan(q0.y, q0.x) + pull * 1.8 * exp(-rad0 / 110.0)) * 28.0 / 6.2832;
-		float lane = floor(a0);
+		float a0 = (atan(q0.y, q0.x + 0.0001) + pull * 1.8 * exp(-rad0 / 110.0)) * 28.0 / 6.2832;
+		float lane = mod(floor(a0), 28.0);
 		float h = hash(vec2(lane, 3.0));
 		float ph = fract(rad0 / 46.0 + t * 2.4 + h * 7.0);
 		float off = abs(fract(a0) - 0.5) * rad0 * 6.2832 / 28.0;
-		if (h > 0.4 + 0.6 * smoothstep(0.75, 1.0, pull) && ph < 0.24 && off < 0.9 && rad0 > 5.0 && rad0 < 175.0 * (1.0 - pull * 0.55)) {
+		if (h > 1.0 - 0.6 * smoothstep(0.0, 0.15, pull) + 0.6 * smoothstep(0.65, 0.85, pull) && ph < 0.24 && off < 0.9 && rad0 > 5.0 && rad0 < 175.0 * (1.0 - pull * 0.55)) {
 			col = vec4(ph < 0.07 ? RIM_HI : RIM, 1.0);
 		}
-		float rr = (1.0 - pull) / 0.22 * 16.0;
-		if (pull > 0.78 && abs(rad0 - rr) < 0.8) {
+		// (the ring closes from well outside the rack onto its edge as it lights)
+		float rr = mix(120.0, 50.0, clamp((pull - 0.4) / 0.4, 0.0, 1.0));
+		if (pull > 0.4 && pull < 0.8 && abs(rad0 - rr) < 0.8 && mod(a0, 2.0) < 1.4) {
 			col = vec4(RIM_HI, 1.0);
 		}
 	}
