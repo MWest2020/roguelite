@@ -4283,10 +4283,7 @@
         }
       ],
       "BESTIARY_BOSS_AZATHOTH": {"nl": "Azathoth, de blinde idiote god. Geen mens, geen machine: een vormeloze, borrelende chaos die in het midden van alles ligt te slapen, gesust door het dunne, eentonige gefluit van zijn pijpers. In zijn slaap is hij in Rack 0 gesijpeld, het oudste ding in het gebouw. Hij ziet niets. Hij hoort alles. Laat de muziek aan.", "en": "Azathoth, the blind idiot god. Not a man, not a machine: a formless, bubbling chaos asleep at the centre of everything, lulled by the thin, monotonous piping of his pipers. In his sleep he seeped into Rack 0, the oldest thing in the building. He sees nothing. He hears everything. Leave the music on."},
-      "BOSS_INTRO_BOSS_AZATHOTH": {
-        "nl": "AZATHOTH — 'Uw Gesprek Is Belangrijk Voor Ons'",
-        "en": "AZATHOTH — 'Your Call Is Important To Us'"
-      },
+      "BOSS_INTRO_BOSS_AZATHOTH": {"nl": "AZATHOTH — 'De Blinde Idiote God'", "en": "AZATHOTH — 'The Blind Idiot God'"},
       "BARK_BOSS_AZATHOTH": [
           {"nl": "Uptime sinds 1978. Geen documentatie.", "en": "Uptime since 1978. No documentation."},
           {"nl": "Uw gesprek is belangrijk voor ons.", "en": "Your call is important to us."},
@@ -4396,6 +4393,7 @@
       ]
     },
     "Het einde van kwartaal 3": {
+      "UI_INTERCOM": {"nl": "Intercom", "en": "Intercom"},
       "FINALE_DOWN": {"nl": "Het ding uit het rack zakt terug. Onderaan zit een schakelaar.", "en": "The thing from the rack sinks back. There is a switch at the bottom."},
       "FINALE_HOLD": {"nl": "Ingedrukt houden: AAN/UIT", "en": "Hold: POWER"},
       "FINALE_TAP": {"nl": "Drie keer tikken: AAN/UIT", "en": "Tap three times: POWER"},

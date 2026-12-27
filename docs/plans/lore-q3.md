@@ -1073,3 +1073,21 @@ These are Lovecraft's own texts, all public domain (he died in 1937), read at hp
   - the ending: the hold music starts again, and "far beyond the queue, something vast and blind stops bubbling. It sleeps again."; the last line is "Leave the music on.";
   - one intercom bark ("The pipers play. He sleeps. Keep it that way.").
 - **Balance** (the bot, the same seeds): Azathoth **112, 163, 600 s** against Nyarlathotep's 171, 93, 306 s. The slow seed went from 390 to 600 s (36,006 ticks: a real kill, not a cap). The boss's attacks are unchanged; the probe now builds floor 16's real rooms on the way.
+
+## 23. Azathoth, round 2: not a mainframe (27 Dec 2026)
+
+Mark's point was "not a mainframe", and the rack still dominated. This round:
+
+- **Phase 2 (70 %):** the rack shatters. Only a jagged lower shell and a few floating shards are left. The near-black, writhing mass is more than 70 % of the figure: no pale bulges, its blindness only dim sealed folds.
+- **Phase 3 (40 %):** the mass has swallowed the shards; only a corner of the plinth shows. Bold teal clamps (3 px, light-edged) and cables mark B.U.D.D.Y. 2.0's attempt.
+- **The mass behind him** is darker, with a writhing outline and fewer stars. While the switch waits he lingers behind his vessel. When the power is cut, he drains back into it (`props/azathoth-drain.png`, 1.2 s) before the dark.
+- **The ending:** the rack stands again, visibly scarred (`props/azathoth-husk.png`: a sealed crack with staples, scorch marks, residue in the seams), and lit.
+- **Dancers:** amorphous flopping void shapes with a dim violet rim, no outline or eyes. Their colliders (`arena.tiles.dancer_w/h`, 20x18) match the drawn bodies.
+- **Voiceless** (an enemy's `voiceless`): his intercom lines come over the intercom plate, not as bubbles on his body.
+- **Title:** "AZATHOTH, 'The Blind Idiot God'". "Your call is important to us" is the floor's own intercom line.
+- **Readability:**
+  - the pipers' lullaby to him is a dotted lilac line, the attack lanes keep the alert colour;
+  - the heard spot is a bigger white reticle on an ink edge;
+  - toasts wait until the boss fight is over, except the fight's own phase names.
+- **No shimmer:** the mass fades in at full size instead of scaling.
+- **Balance** (the bot, the same seeds), after the hit points went down to 85 and the pipers take a tenth each, down to 0.6: Azathoth **105, 89, 407 s** against Nyarlathotep's 171, 93, 306 s, at most 1.33 times.

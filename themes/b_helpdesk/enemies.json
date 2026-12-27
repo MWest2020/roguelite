@@ -4686,6 +4686,7 @@
    "sprite": "characters/boss-azathoth.png",
    "boss": true,
    "blind": true,
+   "voiceless": true,
    "untinted": true,
    "anchored": true,
    "spawn": [
@@ -4700,7 +4701,7 @@
     "hop": 0.0,
     "hop_mult": 0.0
    },
-   "hp": 120,
+   "hp": 85,
    "speed": 0,
    "radius": 30,
    "hurtbox": {
@@ -4733,8 +4734,8 @@
     "windup": 0.65,
     "phases": [
      {
-      "guard": 0.5,
-      "guard_each": 0.125,
+      "guard": 0.6,
+      "guard_each": 0.1,
       "moves": [
        "azat_diamonds",
        "azat_snore"
@@ -4747,8 +4748,8 @@
      {
       "below": 0.7,
       "roar": 0.8,
-      "guard": 0.5,
-      "guard_each": 0.125,
+      "guard": 0.6,
+      "guard_each": 0.1,
       "tiles_speed": 1.8,
       "first": "azat_callers",
       "moves": [
@@ -4764,8 +4765,8 @@
      {
       "below": 0.4,
       "roar": 0.9,
-      "guard": 0.5,
-      "guard_each": 0.125,
+      "guard": 0.6,
+      "guard_each": 0.1,
       "tiles_speed": 2.4,
       "first": "azat_clamp",
       "moves": [
@@ -4811,6 +4812,8 @@
      "radius": 150,
      "speed": 0.35,
      "w": 24,
+     "dancer_w": 20,
+     "dancer_h": 18,
      "h": 18
     }
    },

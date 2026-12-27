@@ -1344,6 +1344,12 @@ func tile_rects() -> Array[Rect2]:
 	var n := int(tc.get("count", 5))
 	var rr := float(tc.get("radius", 130.0))
 	var sz := Vector2(float(tc.get("w", 24.0)), float(tc.get("h", 18.0))) * 2.0
+	# Azathoth round 3: once the rack has burst they are his dancers, with their own size.
+	if tc.has("dancer_w"):
+		for e in enemies.count:
+			if enemies.alive[e] != 0 and enemies.rank[e] == 2 and enemies.pat_phase[e] >= 1:
+				sz = Vector2(float(tc["dancer_w"]), float(tc.get("dancer_h", tc["dancer_w"]))) * 2.0
+				break
 	for k in n:
 		var a := tile_angle + TAU * k / float(n)
 		var at := c + Vector2(cos(a), sin(a) * 0.62) * rr

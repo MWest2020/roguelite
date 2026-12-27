@@ -228,10 +228,12 @@ func money_pop(amount: int, at: Vector2) -> void:
 	_pops.append([("+" if amount > 0 else "-") + tr("UI_BUDGET_AMOUNT") % str(absi(amount)), GameView.to_screen(at) + Vector2(0, -26), POP_TIME, amount > 0])
 
 
-func toast(text: String) -> void:
+func toast(text: String, force := false) -> void:
 	# v0.13 (Mark: "unreadable due to overlap"): never on top of the floor banner or a title card;
 	# it waits for them (the latest one waiting wins).
-	if _banner_time > 0.0 or _intro_time > 0.0:
+	# Azathoth round 3: nor during a boss fight (certificates and the like wait until it is over);
+	# `force`: the fight's own news (a boss's new phase).
+	if _banner_time > 0.0 or _intro_time > 0.0 or (not force and _boss_up()):
 		_toast_pending = text
 		return
 	_toast_text = text
@@ -440,6 +442,28 @@ func boss_intro(boss_name: String, line: String) -> void:
 ## Enemy one-liners (v0.2: "Enemies mogen one liners dropper in text boxes"): now and then a
 ## random enemy says a line of its type (or a helpdesk classic), from the visual stream.
 func _update_barks(dt: float) -> void:
+	_barks_inner(dt)
+	_voiceless_to_intercom()
+
+
+## Azathoth round 3 (the blind idiot god is voiceless, "mindless"): a line picked for a type with
+## `voiceless` comes over the intercom (the corner plate) instead of a bubble on its body; its
+## short words are dropped.
+func _voiceless_to_intercom() -> void:
+	if pack == null or _barks.is_empty():
+		return
+	var keep := []
+	for b in _barks:
+		var e: int = sim.enemies.slot_of(int(b[0]))
+		if e >= 0 and pack.enemy_defs()[sim.enemies.type[e]].get("voiceless", false):
+			if not str(b[1]).begins_with("WORD_"):
+				say(tr("UI_INTERCOM"), tr(str(b[1])))
+			continue
+		keep.append(b)
+	_barks = keep
+
+
+func _barks_inner(dt: float) -> void:
 	var keep := []
 	for b in _barks:
 		b[2] -= dt
@@ -648,7 +672,7 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		return
 	if not waiting and not options_open and menu_page < 0 and not paused:
 		_toast_time -= dt
-		if not _toast_pending.is_empty() and _banner_time <= 0.0 and _intro_time <= 0.0:
+		if not _toast_pending.is_empty() and _banner_time <= 0.0 and _intro_time <= 0.0 and not _boss_up():
 			_toast_text = _toast_pending
 			_toast_time = TICKER_TOAST
 			_toast_pending = ""
@@ -1946,3 +1970,14 @@ func _now_serving() -> void:
 		var tw := _small.get_string_size(lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x
 		var col := Color("#FFC36A") if k == 0 else (Color("#E9FFE9") if blink else Color("#9DFFB2"))
 		_say(_small, SMALL_SIZE, lines[k], Vector2(floorf(at.x + r.position.x + (r.size.x - tw) / 2.0), at.y + r.position.y + 8.0), col)
+
+
+
+## Azathoth round 3: a boss (rank 2) is in the room.
+func _boss_up() -> bool:
+	if sim == null:
+		return false
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
+			return true
+	return false

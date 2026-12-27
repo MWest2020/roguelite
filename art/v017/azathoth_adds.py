@@ -15,11 +15,17 @@
   props/kpi-tile.png      4 frames of 24 x 18: a dark dashboard tile, a bright border, an up-trend sparkline that climbs.
   props/power-switch.png  2 frames of 32 x 28: a big beige rocker switch in a panel, ON (lit) and OFF (dark).
   props/icon-power-button.png  16 x 16, the item icon (the same rocker, a power pictogram, no letters).
-  props/azathoth-mass.png      (lore §22) 4 frames of 320 x 180: the god himself behind his burst vessel, a heaving heap
-                 of void lumps with stars, bubbles and pale blind bulges, short bulbous pseudopods; the edge falls off
-                 through a 4x4 ordered dither. Frame pixel (160, 150) sits on the rack's feet (MASS_FOOT).
-  props/azathoth-dancers.png   4 frames of 26 x 26: a mindless amorphous dancer, a blob of void with a pale rim (sit,
-                 stretch up, flop, splat). No face.
+  props/azathoth-mass.png      (lore §22) 4 frames of 320 x 180: the god himself behind his shattered vessel, a heap of
+                 near-black violet lumps far too big for the room; the outer lumps writhe and the pseudopods curl and
+                 reach frame to frame, a few dim stars, dim bubbles, no pale bulges; the edge falls off through a 4x4
+                 ordered dither. Frame pixel (160, 150) sits on the rack's feet (MASS_FOOT).
+  props/azathoth-dancers.png   4 frames of 26 x 26: a mindless amorphous dancer, a shape of void with a dim violet rim
+                 (slumped, stretched up, flopped over, splatted). No face, no eyes, no dots; the body stays inside x 3-22,
+                 y 4-21 (a 20 x 18 collider).
+  props/azathoth-drain.png     4 frames of 320 x 180, the mass's frame and anchor: the ending, the mass drawn in round the
+                 rack's feet on a spiral, smaller each frame, until only a small puddle is left.
+  props/azathoth-husk.png      96 x 112, the boss cell: Rack 0 standing again for the ending, scarred (a sealed crack with
+                 teal staples, scorch marks, a dented lower door, dark violet residue in the seams, the reels back).
   props/azathoth-burst.png     3 frames of 140 x 140, flashed at the phase change: the rack cracks; splits with a puff of
                  starry void and bits of panel; the puff thins over the burst rack. The rack's feet at (70, 119).
   projectiles/e-note, e-packet, e-bigdiamond, e-eqbar, e-static: enemy shots in the v13 palette (ink, signal pink,
@@ -602,10 +608,9 @@ def icon():
 MASS_W, MASS_H = 320, 180
 MASS_FOOT = (160, 150)             # the frame's pixel that sits on the rack's feet (game/object_layer.gd MASS_FOOT)
 BAYER4 = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + 0.5) / 16
-M_TONES = [(12, 8, 22), (20, 13, 34), (29, 20, 46), (40, 28, 62), (56, 40, 84)]
-M_STAR, M_STAR_HI = (140, 130, 182), (206, 200, 236)
-M_BUB, M_BUB_HI = (82, 62, 128), (146, 128, 194)
-M_BULGE, M_BULGE_SH, M_BULGE_HI = (146, 136, 172), (104, 94, 134), (186, 178, 210)
+M_TONES = [(7, 4, 13), (12, 8, 22), (19, 12, 33), (28, 19, 47), (40, 28, 66)]   # near-black violet (2nd pass, darker)
+M_STAR, M_STAR_HI = (76, 66, 116), (120, 110, 166)
+M_BUB, M_BUB_HI = (52, 38, 86), (92, 78, 138)
 
 
 def bayer(H, W):
@@ -629,21 +634,20 @@ def qbez(p0, p1, p2, n):
 
 
 # bubbles: (x, y, r); each frame they rise 3 px and the one marked pops in that frame
-M_BUBBLES = [(58, 112, 5), (96, 84, 7), (112, 124, 4), (204, 58, 6), (240, 92, 8), (266, 124, 5), (146, 30, 4),
-             (186, 34, 5), (86, 56, 3), (282, 70, 4), (40, 140, 3), (214, 112, 4)]
-M_BULGES = [(70, 106, 7, 5), (234, 66, 6, 4), (112, 50, 5, 3), (258, 106, 7, 5), (204, 132, 5, 3), (52, 84, 4, 3)]
+M_BUBBLES = [(58, 112, 5), (96, 84, 6), (204, 58, 5), (240, 92, 6), (146, 30, 4), (282, 70, 4), (40, 140, 3)]
 
 
-def mass_frame(f):
+def mass_frame(f, bulbs=None, centre=(156, 104), scale=1.0, bubbles=True):
     """One frame of props/azathoth-mass.png: the god behind his burst vessel, a heaving heap of lumps far too big for
-    the room. Each lump is lit a little on its upper left and creased where it meets the next, so the heap reads as
-    bubbling flesh of void; stars inside. The edges fall off in a 4x4 ordered dither. The body stays; the
-    pseudopods reach and draw back and the bubbles rise, swell and burst."""
+    the room. Near-black violet; each lump only faintly lit on its upper left and creased where it meets the next, a
+    few dim stars. The edges fall off in a 4x4 ordered dither. The outer lumps writhe (each shifts and swells on its
+    own beat), the pseudopods reach and draw back, the bubbles rise and burst. No pale bulges: blind is no eyes.
+    (`bulbs`, `centre`, `scale`: the drain prop's shrinking frames reuse it.)"""
     W, H = MASS_W, MASS_H
     yy, xx = np.mgrid[0:H, 0:W].astype(float)
     best = np.zeros((H, W)); second = np.zeros((H, W)); F = np.zeros((H, W))
     lx = np.zeros((H, W)); ly = np.zeros((H, W))
-    for (bx, by, rx, ry) in m_bulbs(f):
+    for (bx, by, rx, ry) in (m_bulbs(f) if bulbs is None else bulbs):
         R = 1.5
         d2 = ((xx - bx) / (rx * R)) ** 2 + ((yy - by) / (ry * R)) ** 2
         c = np.clip(1 - d2, 0, 1) ** 1.6
@@ -662,54 +666,41 @@ def mass_frame(f):
     # the falloff: a halo 9 px deep round the solid heap, thinning out through the ordered dither
     dist = np.full((H, W), 99)
     ring_ = core.copy()
-    for k in range(1, 10):
+    depth = max(3, int(round(9 * scale)))
+    for k in range(1, depth + 1):
         nxt = AZ.grow(ring_, k % 2 == 0)
         dist[nxt & ~ring_] = k
         ring_ = nxt
-    fade = np.clip(1 - dist / 9.5, 0, 1) * (0.85 + 0.3 * n2)
+    fade = np.clip(1 - dist / (depth + 0.5), 0, 1) * (0.85 + 0.3 * n2)
     solid = core | (th < fade * 0.8)
     a = np.zeros((H, W, 4), np.uint8)
-    d = np.sqrt(((xx - 156) / 62) ** 2 + ((yy - 104) / 52) ** 2)
+    d = np.sqrt(((xx - centre[0]) / (62 * scale)) ** 2 + ((yy - centre[1]) / (52 * scale)) ** 2)
     t = 2.7 - (1.2 - np.clip(d, 0, 1.2)) * 2.0                  # darker towards the rack, ~0.3 in the middle
     light = -(lx + ly) / 1.414                                  # each lump's dome: lighter up and left, near its rim
     rr = np.sqrt(lx ** 2 + ly ** 2)
-    t += np.clip(light * 2.0 - 0.1, 0, 1.4) * np.clip(rr * 1.8, 0, 1) * (d > 0.6)
+    t += np.clip(light * 1.5 - 0.2, 0, 1.1) * np.clip(rr * 1.8 - 0.3, 0, 1) * (d > 0.6)
     crease = (second > best * 0.8) & (best > 0.08) & (d > 0.8) & (d < 1.5)   # creases between the lumps of its rim
     t = np.where(crease, t - 1.3, t)
     wisp = np.clip((value_noise(W, H, 14, 13) - 0.6) * 5, 0, 1)
-    t += wisp * (d > 0.7) * 0.8
+    t += wisp * (d > 0.7) * 0.3
     t = np.where(~core, np.minimum(t, 2.0), t)                  # the dithered edge in a middle tone
     ti = np.clip(np.floor(t + th - 0.5), 0, len(M_TONES) - 1).astype(int)
     for k, c in enumerate(M_TONES):
         a[solid & (ti == k)] = (*c, 255)
     # stars, fixed (they do not twinkle: only the bubbling and the pseudopods move)
     h = AZ.hsh_np(xx.astype(int), yy.astype(int), 5)
-    a[core & (h % 173 == 0) & (d > 0.35)] = (*M_STAR, 255)
-    big = core & (h % 1901 == 7) & (d > 0.5)
+    a[core & (h % 557 == 0) & (d > 0.35)] = (*M_STAR, 255)
+    big = core & (h % 5003 == 7) & (d > 0.5)
     for y_, x_ in zip(*np.nonzero(big)):
         a[y_, x_] = (*M_STAR_HI, 255)
         for u, v in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             if 0 <= y_ + v < H and 0 <= x_ + u < W and core[y_ + v, x_ + u]:
                 a[y_ + v, x_ + u] = (*M_STAR, 255)
-    # pale blind bulges (they breathe a pixel)
-    for i, (bx, by, rx, ry) in enumerate(M_BULGES):
-        g = 1 if (f + i) % 2 else 0
-        rx_, ry_ = rx + g, ry + g
-        e = ((xx - bx) / (rx_ + 0.5)) ** 2 + ((yy - by) / (ry_ + 0.5)) ** 2 <= 1
-        e &= core
-        rim_ = AZ.grow(e, False) & ~e & core
-        a[rim_] = (*INK, 255)
-        a[e] = (*M_BULGE, 255)
-        a[e & (yy > by + ry_ * 0.35)] = (*M_BULGE_SH, 255)
-        a[int(by - ry_ + 1), int(bx - rx_ // 2)] = (*M_BULGE_HI, 255)
-        a[int(by - ry_ + 1), int(bx - rx_ // 2) + 1] = (*M_BULGE_HI, 255)
     # bubbles: rising 3 px a frame, one bursting each frame
-    for i, (bx, by, r) in enumerate(M_BUBBLES):
+    for i, (bx, by, r) in enumerate(M_BUBBLES if bubbles else []):
         by_ = by - 3 * f
         r_ = r + (1 if (f + i) % 3 == 2 else 0)
         if not (0 <= by_ < H and core[int(by_), int(bx)]):
-            continue
-        if any(abs(bx - qx) < qrx + r_ + 2 and abs(by_ - qy) < qry + r_ + 2 for qx, qy, qrx, qry in M_BULGES):
             continue
         dd = np.sqrt((xx - bx) ** 2 + (yy - by_) ** 2)
         if i % 4 == f:                                            # this one bursts: a broken ring and short rays
@@ -729,25 +720,32 @@ def mass_frame(f):
 
 
 def m_bulbs(f):
-    """The lumps of the mass for frame f: (x, y, rx, ry). The body and its rim of lumps stay; the pseudopods (chains
-    of ever smaller lumps) reach out and draw back a few px, each in its own time."""
+    """The lumps of the mass for frame f: (x, y, rx, ry). The core stays; the outer lumps writhe (each shifts a few px
+    and swells or shrinks on its own beat, 4 frames to a loop) and the pseudopods (chains of ever smaller lumps) reach,
+    draw back and curl one way then the other, each in its own time, so the outline changes every frame."""
+    t = f * math.pi / 2
+    wr = lambda i, ax=5.0, ay=4.0, ar=3.0: (ax * math.cos(t + i * 1.7), ay * math.sin(t * (1 + i % 2) + i * 2.3),
+                                           ar * math.sin(t + i * 0.9))
     B = [(160, 104, 52, 46), (110, 94, 38, 34), (212, 92, 40, 36), (150, 60, 34, 30), (196, 56, 30, 27),
-         (118, 58, 28, 25), (74, 112, 26, 24), (246, 114, 28, 25), (160, 152, 112, 17), (88, 150, 48, 13),
-         (234, 151, 50, 13), (64, 84, 18, 17), (258, 80, 20, 18)]
-    for i, t in enumerate(range(200, 350, 22)):                  # a rim of middling lumps over its top
+         (118, 58, 28, 25), (160, 152, 112, 17), (88, 150, 48, 13), (234, 151, 50, 13)]
+    for i, (x, y, rx, ry) in enumerate([(74, 112, 26, 24), (246, 114, 28, 25), (64, 84, 18, 17), (258, 80, 20, 18)]):
+        u, v, q = wr(i + 20)
+        B.append((x + u, y + v, rx + q, ry + q))
+    for i, tt in enumerate(range(200, 350, 22)):                 # a rim of middling lumps over its top, writhing
         r = 17 + (hsh_(i, 1) % 7)
-        B.append((160 + 112 * math.cos(math.radians(t)) + (hsh_(i, 2) % 9) - 4,
-                  96 + 66 * math.sin(math.radians(t)) + (hsh_(i, 3) % 7) - 3, r, r - 2))
+        u, v, q = wr(i, 6.0, 5.0, 3.5)
+        B.append((160 + 112 * math.cos(math.radians(tt)) + (hsh_(i, 2) % 9) - 4 + u,
+                  96 + 66 * math.sin(math.radians(tt)) + (hsh_(i, 3) % 7) - 3 + v, r + q, r - 2 + q))
     pods = [(180, 4, 0), (206, 4, 2), (238, 3, 1), (270, 3, 3), (302, 3, 0), (334, 4, 2), (0, 4, 1), (162, 3, 3), (18, 3, 2)]
     for i, (ang, n, ph) in enumerate(pods):
-        reach = (0, 2, 3, 1)[(f + ph) % 4]
+        reach = (0, 3, 5, 2)[(f + ph) % 4]
         a0 = math.radians(ang)
         x = 160 + 104 * math.cos(a0)
         y = 98 + 62 * math.sin(a0)
         if ang in (162, 18):                                      # the two low ones creep out along the floor
             y = 146
         r = 15.0
-        curl = 11 if i % 2 else -11
+        curl = (1 if i % 2 else -1) * (4 + 12 * math.sin(t + ph * 1.6))
         for j in range(n):
             step = r * 0.8 + reach * (0.6 + 0.4 * j)
             x += step * math.cos(a0)
@@ -779,19 +777,22 @@ def mass_stats(sheet):
 
 
 # ------------------------------------------------------------------ his mindless amorphous dancers
-DANCE = [  # per frame: the ellipses of the blob, the shadow (or None), the stars
-    dict(e=[(13, 18, 8, 5), (12, 14, 5, 4), (17, 15, 2, 2)], sh=None, st=[(10, 17), (15, 19)]),
-    dict(e=[(13, 12, 5, 8), (12, 6, 3, 2)], sh=(13, 23, 5, 1), st=[(12, 10), (14, 15)]),
-    dict(e=[(13, 8, 7, 5), (19, 11, 3, 3), (6, 6, 2, 2), (11, 12, 3, 2)], sh=(13, 23, 3, 1), st=[(11, 8), (16, 7)]),
-    dict(e=[(13, 21, 10, 3), (14, 17, 5, 3), (2, 22, 1, 1), (24, 21, 1, 1)], sh=None, st=[(9, 21), (16, 18)]),
+# per frame: the soft blobs of the shape (x, y, rx, ry: visual radii, on the 26 x 26 frame), and its floor shadow
+DANCE = [
+    dict(e=[(13, 16, 8, 5), (9, 12, 4, 4), (16, 11, 4, 3), (19, 15, 2.5, 3)], sh=None),                     # slumped
+    dict(e=[(13, 15, 4.5, 6), (12, 9, 3.5, 4), (15, 6, 2.5, 2.5), (13, 19, 6, 2), (9, 15, 2, 2)], sh=(13, 22, 5, 1)),  # stretched up
+    dict(e=[(11, 11, 6, 4), (17, 13, 3, 4), (19, 17, 2.5, 2.5), (7, 14, 3, 2), (12, 7, 2, 2)], sh=(13, 22, 4, 1)),  # flopped over
+    dict(e=[(13, 18, 8.5, 3), (9, 15, 3.5, 2.5), (17, 15, 4, 3), (5, 19, 2, 1.5), (20, 18, 1.8, 1.5)], sh=None),  # splat
 ]
-D_RIM, D_RIM_HI = (182, 166, 232), (232, 224, 255)
-D_BODY, D_BODY_D = (66, 44, 124), (46, 30, 94)     # a step lighter than the mass, so it reads in front of it
+D_BODY, D_BODY_D = (30, 20, 52), (20, 13, 36)       # void, a step lighter than the mass so it reads in front of it
+D_RIM, D_RIM_HI = (74, 54, 128), (118, 90, 190)      # a dim violet rim, lighter on the lit top-left (never white)
+DANCER_BOX = (3, 4, 22, 21)                         # the body stays inside these columns and rows: a 20 x 18 collider
 
 
 def dancer(f):
-    """One frame of props/azathoth-dancers.png (26 x 26): a small flopping blob of void with a pale rim, bouncing
-    (sit, stretch up, flop at the top, splat). No face."""
+    """One frame of props/azathoth-dancers.png (26 x 26): a mindless amorphous shape of void flopping about (slumped,
+    stretched up off the floor, flopped over to one side, splatted wide), its outline changing every frame. No face, no
+    eyes, no dots: dark violet with a dim violet rim and an ink edge."""
     W = H = 26
     a = np.zeros((H, W, 4), np.uint8)
     spec = DANCE[f]
@@ -800,18 +801,17 @@ def dancer(f):
         x, y, rx, ry = spec["sh"]
         e = ((xx - x) / (rx + 0.5)) ** 2 + ((yy - y) / (ry + 0.5)) ** 2 <= 1
         a[e & ((xx + yy) % 2 == 0)] = (12, 10, 20, 255)
-    m, _, _ = AZ.god_mask((H, W), spec["e"], M=0)
+    m, _ = AZ.metaball((H, W), spec["e"], M=0)
     body = np.zeros_like(a)
     body[m] = (*D_BODY, 255)
-    body[m & ((xx + yy) % 2 == 0) & ((xx * 3 + yy * 5) % 7 < 3)] = (*D_BODY_D, 255)
+    cy_ = (np.nonzero(m)[0].min() + np.nonzero(m)[0].max()) / 2
+    body[m & (yy > cy_) & ((xx + yy) % 2 == 0)] = (*D_BODY_D, 255)
+    body[m & (yy > cy_ + 2)] = (*D_BODY_D, 255)
     edge_in = m & AZ.grow(~m, False)
     body[edge_in] = (*D_RIM, 255)
     top = np.zeros_like(m); top[1:] = ~m[:-1]
     left = np.zeros_like(m); left[:, 1:] = ~m[:, :-1]
     body[edge_in & (top | left)] = (*D_RIM_HI, 255)
-    for (x, y) in spec["st"]:
-        if m[y, x] and not edge_in[y, x]:
-            body[y, x] = (*AZ.STAR, 255)
     body = outline(body)
     over(a, body, 0, 0)
     return a
@@ -821,6 +821,134 @@ def azathoth_dancers():
     return np.concatenate([dancer(f) for f in range(4)], axis=1)
 
 
+def dancer_bounds():
+    """Per frame, the body's columns and rows without the ink line (x0, y0, x1, y1), for the 20 x 18 collider check."""
+    out = []
+    for f in range(4):
+        m, _ = AZ.metaball((26, 26), DANCE[f]["e"], M=0)
+        ys, xs = np.nonzero(m)
+        out.append([int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())])
+    return out
+
+
+# ------------------------------------------------------------------ the drain: the ending, the god seeping back
+DRAIN_S = (0.70, 0.44, 0.22, 0.06)             # per frame: how much of him is left
+DRAIN_TURN = (30, 70, 120, 170)                # per frame: how far round his lumps have been drawn (degrees)
+DRAIN_TO = (160, 146)                          # where he drains to: the rack's feet (just above MASS_FOOT)
+
+
+def drain_frame(j):
+    """One frame of props/azathoth-drain.png (320 x 180, the mass's frame and anchor): the mass's lumps (frame j of its
+    writhe) drawn in towards the rack's feet and round them on a spiral, the outer ones further round than the inner,
+    plus two thin spiral arms trailing in; each frame is a new drawing (nothing is turned): a smaller, darker heap,
+    until in the last only a small puddle at the feet is left."""
+    s, turn = DRAIN_S[j], math.radians(DRAIN_TURN[j])
+    fx, fy = DRAIN_TO
+    asp = 1.6                                   # (the heap is wider than tall: the spiral runs on that ellipse)
+    out = []
+    for (bx, by, rx, ry) in m_bulbs(j):
+        u, v = bx - fx, (by - fy) * asp
+        r, ang = math.hypot(u, v), math.atan2(v, u)
+        ang += turn * (0.6 + 0.4 * min(1.0, r / 160))
+        r *= s
+        out.append((fx + r * math.cos(ang), fy + r * math.sin(ang) / asp, rx * s ** 0.85, ry * s ** 0.85))
+    R = 150 * s + 12
+    for arm in (0, math.pi):                    # two arms trailing in along the spiral
+        for i in range(26):
+            q = i / 25
+            ang = arm + turn + 4.4 * q - 1.0
+            r = R * (1.2 - q)
+            sz = max(2.0, (7 - 4 * q) * (0.6 + s))
+            out.append((fx + r * math.cos(ang), fy + r * math.sin(ang) / asp, sz + 1, sz))
+    if j == len(DRAIN_S) - 1:                   # the last: a puddle at the feet and a few last drops
+        out = [(fx, fy + 2, 12, 3), (fx - 10, fy + 3, 4, 2), (fx + 11, fy + 2, 3, 1.5), (fx - 22, fy - 1, 2, 1.5),
+               (fx + 19, fy - 4, 1.5, 1.5)]
+    return mass_frame(j, bulbs=out, centre=(fx, fy - 30 * s), scale=max(s, 0.12), bubbles=False)
+
+
+def azathoth_drain():
+    return np.concatenate([drain_frame(j) for j in range(4)], axis=1)
+
+
+# ------------------------------------------------------------------ the husk: the scarred rack, for the ending
+HUSK = (96, 112)                               # one frame, the boss sheet's cell: bottom centre on the same feet
+SCAR, SCAR_HI = (72, 58, 50), (250, 244, 224)
+SCORCH = (52, 42, 40)
+RESIDUE, RESIDUE_HI = (58, 34, 92), (86, 54, 132)
+
+
+def azathoth_husk():
+    """props/azathoth-husk.png: Rack 0 standing again for the ending, scarred. The dozing cabinet (the lamp dim, the
+    tape reels back behind the glass, the cables at its foot), with a sealed crack down the front where it split
+    (a dark seam with a light filler ridge, three teal staples), scorch marks, a dented middle door, and dark violet
+    residue left in the panel seams. Same cell and feet as boss-azathoth: the game draws it bottom-centred."""
+    set_cell(*HUSK)
+    P = AZ.pal(0)
+    a = AZ.cabinet_frame(AZ.Cab("doze"), 0, shell=True, lamp="dim", leds="doze", ledk=1, spin=10, streak=0, _tag="husk")
+    CW, G = Cell.W, Cell.GROUND
+    xl, SD, FW = 10, 8, 54
+    fx0, fx1 = xl + SD, xl + SD + FW - 1
+    fc = (fx0 + fx1) // 2
+    yb = G - 7
+    y0 = yb - 82
+    H, W = a.shape[:2]
+    yy, xx = np.mgrid[0:H, 0:W]
+    solid = a[..., 3] > 0
+    ink = solid & (a[..., :3] == np.array(INK)).all(-1)
+    th = bayer(H, W)
+
+    def paint(m, col):
+        m = m & solid & ~ink
+        a[m] = (*col, 255)
+    # scorch marks: dithered soot round the window's corner, on the side, by the middle door, on the cap
+    for (x, y, r) in ((fx1 - 6, y0 + 33, 11), (fx0 + 6, y0 + 58, 8), (xl + 4, y0 + 40, 8), (fc + 13, y0 + 4, 7)):
+        d = np.hypot(xx - x, (yy - y) * 1.3) / r
+        paint((d < 1) & (th < (1 - d) * 1.4), mix(P["body"], SCORCH, 0.3))
+        paint((d < 0.7) & (th < (0.7 - d) * 1.5), mix(P["body"], SCORCH, 0.6))
+    # a dent in the lower door: a dish, its upper-left wall in shadow, its lower-right wall catching the light,
+    # and the door's lower right corner bent in
+    dx_, dy_, rx, ry = fc + 11, y0 + 78, 8, 5
+    e = ((xx - dx_) / rx) ** 2 + ((yy - dy_) / ry) ** 2
+    inner = e <= 1
+    paint(inner, mix(P["body"], P["sh"], 0.45))
+    rimm = inner & (e > 0.35)
+    paint(rimm & ((xx - dx_) / rx + (yy - dy_) / ry < -0.1), P["sh2"])
+    paint(rimm & ((xx - dx_) / rx + (yy - dy_) / ry > 0.4), P["hi"])
+    for i in range(5):
+        paint((yy == yb - 2 - i) & (xx >= fx1 - 3 - (4 - i)) & (xx <= fx1 - 4), P["sh"])
+        paint((yy == yb - 2 - i) & (xx == fx1 - 4 - (4 - i)), P["sh2"])
+    # residue: dark violet in the panel seams, beading out below now and then
+    for ys in (y0 + 24, y0 + 50, y0 + 66):
+        for x in range(fx0 + 1, fx1):
+            if a[ys, x, 3] and not ink[ys, x] and (x * 7 + ys) % 5 != 0:
+                a[ys, x] = (*RESIDUE, 255)
+                if AZ.hsh(x, ys, 31) % 9 == 0 and a[ys + 1, x, 3]:
+                    a[ys + 1, x] = (*RESIDUE_HI, 255)
+    for y in range(y0 + 2, yb):                 # and down the seam between the side and the front
+        if a[y, fx0 - 1, 3] and not ink[y, fx0 - 1] and y % 3:
+            a[y, fx0 - 1] = (*RESIDUE, 255)
+    # the sealed crack: a zig-zag down the front from the cap to the lower door, the lamp left whole
+    zig = (0, 1, 2, 3, 2, 1, 0, -1, -2, -1)
+    lx, ly = fc, y0 + 12
+    stp = []
+    for y in range(y0 - 3, y0 + 68):
+        x = fc - 1 + zig[(y - y0 + 40) // 2 % 10]
+        if (x - lx) ** 2 + (y - ly) ** 2 <= 11 ** 2 or not a[y, x, 3] or ink[y, x]:
+            continue
+        glass = abs(int(a[y, x, 0]) - int(a[y, x, 2])) < 20 and a[y, x, 0] < 120
+        a[y, x] = (*((120, 112, 122) if glass else SCAR), 255)
+        if not glass and a[y, x + 1, 3] and not ink[y, x + 1]:
+            a[y, x + 1] = (*SCAR_HI, 255)
+        if not glass and a[y, x + 2, 3] and not ink[y, x + 2] and y % 4 == 0:
+            a[y, x - 1] = (*RESIDUE, 255)
+        if y in (y0 + 27, y0 + 52, y0 + 63):
+            stp.append((x, y))
+    for (x, y) in stp:                          # teal staples across it (B.U.D.D.Y.'s repair)
+        a[y, x - 2:x + 4] = (*AZ.BR, 255)
+        a[y - 1, x - 2:x + 4] = (*AZ.BR_HI, 255)
+        a[y - 1:y + 1, x - 3] = (*INK, 255)
+        a[y - 1:y + 1, x + 4] = (*INK, 255)
+    return a
 # ------------------------------------------------------------------ the burst: three stills for the phase change
 BURST = 140
 BURST_FOOT = (70, 119)             # the rack's feet in the frame (object_layer.gd draws it at 0.85 of its height)
@@ -829,9 +957,9 @@ BURST_FOOT = (70, 119)             # the rack's feet in the frame (object_layer.
 def puff(a, blobs, ox, oy, fade=0.0, seed=4):
     """A puff of starry void on a canvas (no margin): the ellipses filled like the mass, ink edged; `fade` > 0
     thins it with the ordered dither (it is clearing)."""
-    m, xx, yy = AZ.god_mask(a.shape, blobs, M=0)
+    m, fld = AZ.metaball(a.shape, blobs, M=0)            # (2nd pass: the mass's own near-black violet, not starry goo)
     lyr = np.zeros_like(a)
-    AZ.god_fill(lyr, m, xx, yy, ox, oy, seed=seed, rim=not fade)
+    AZ.god_paint(lyr, m, fld, a.shape[0] + 60, seed=seed, ox=ox, oy=oy, rim=not fade)
     if fade:                                                    # thinned after the fill, so it stays the void's colours
         lyr[bayer(*m.shape) < fade] = 0
     else:
@@ -913,8 +1041,7 @@ def azathoth_burst():
         lyr = np.zeros_like(a)
         for (bx, by, r) in ((cx - 12, cy - 6, 4), (cx + 14, cy + 6, 5), (cx + 2, cy - 26, 3), (cx - 26, cy + 18, 3),
                             (cx + 30, cy - 10, 3), (cx - 4, cy + 14, 2)):
-            AZ.bubble(lyr, bx, by, r)
-        AZ.bulge(lyr, cx + 6, cy - 12, 4, 2)
+            AZ.bubble(lyr, bx, by, r, col=AZ.G_BUB, hi=AZ.G_BUB_HI)
         over(a, lyr, 0, 0)
         debris(a, [(cx - 56, cy - 26, 7, 4), (cx + 50, cy - 30, 6, 5), (cx - 50, cy + 24, 5, 3), (cx + 48, cy + 20, 8, 4),
                    (cx - 8, cy - 62, 6, 3), (cx + 22, cy - 56, 4, 4)], P)
@@ -929,9 +1056,9 @@ def azathoth_burst():
         debris(a, [(cx - 62, cy - 4, 7, 4), (cx + 56, cy - 10, 6, 5), (cx - 56, cy + 42, 5, 3), (cx + 54, cy + 46, 8, 4),
                    (cx - 10, cy - 50, 6, 3), (cx + 26, cy - 40, 4, 4)], P)
         for (x, y) in ((cx - 44, cy - 34), (cx + 46, cy - 32), (cx - 2, cy - 60), (cx + 58, cy + 30), (cx - 60, cy + 22)):
-            a[y, x] = (*AZ.STAR, 255)
+            a[y, x] = (*M_STAR_HI, 255)
             for u, v in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                a[y + v, x + u] = (*AZ.STAR_D, 255)
+                a[y + v, x + u] = (*M_STAR, 255)
         frames.append(a)
     finally:
         Cell.M = M0
@@ -1065,9 +1192,17 @@ def main():
     B.save(ms, B.THEME / "props" / "azathoth-mass.png")
     B.save(azathoth_dancers(), B.THEME / "props" / "azathoth-dancers.png")
     B.save(azathoth_burst(), B.THEME / "props" / "azathoth-burst.png")
+    dr = azathoth_drain()
+    B.save(dr, B.THEME / "props" / "azathoth-drain.png")
+    hk = azathoth_husk()
+    B.save(hk, B.THEME / "props" / "azathoth-husk.png")
     meta["azathoth_mass"] = dict(size=[ms.shape[1], ms.shape[0]], frames=4, frame=[MASS_W, MASS_H], foot=list(MASS_FOOT),
                                  **mass_stats(ms))
-    meta["azathoth_dancers"] = dict(frames=4, frame=[26, 26])
+    meta["azathoth_dancers"] = dict(frames=4, frame=[26, 26], body_bounds=dancer_bounds(), box=list(DANCER_BOX))
+    meta["azathoth_drain"] = dict(size=[dr.shape[1], dr.shape[0]], frames=4, frame=[MASS_W, MASS_H], foot=list(MASS_FOOT),
+                                  opaque_px=[int((dr[:, f * MASS_W:(f + 1) * MASS_W, 3] > 0).sum()) for f in range(4)])
+    meta["azathoth_husk"] = dict(size=[hk.shape[1], hk.shape[0]], foot=[HUSK[0] // 2, HUSK[1] - 2],
+                                 note="bottom-centre anchored like boss-azathoth's cells (feet 2 px above the bottom)")
     meta["azathoth_burst"] = dict(frames=3, frame=[BURST, BURST], foot=list(BURST_FOOT))
     sh_ = shots()
     meta["projectiles"] = {f"e-{k}": list(v.size) for k, v in sh_.items()}

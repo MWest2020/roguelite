@@ -506,10 +506,12 @@ func _draw() -> void:
 	if sim == null:
 		return
 	# Round 3: Rack 0 stays in its hall, switched off; in the ending's cinematic it is all there is.
-	_husk()
+	# (drawn after the court, so the god's mass stays behind his vessel)
 	if cinematic:
+		_husk()
 		return
 	_hall_light()
+	_husk()
 	# The vents' strips, faint, while they rattle and gust (where the push will go).
 	for vv in _vents:
 		var st := sim.vent_state(vv[1])
@@ -674,13 +676,23 @@ func _draw() -> void:
 		if not gdef.get("pattern", null) is Dictionary or not gdef["pattern"].has("guarded"):
 			continue
 		var bp := GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -24)
+		# Azathoth round 3: the pipers' lullaby is a dotted lilac line (the attack lanes are the
+		# alert colour; the two never read alike); Nyarlathotep's volunteers keep the gold one.
+		var lull: bool = gdef.get("blind", false)
+		var gc := Color("#C9B2FF", 0.8) if lull else Color("#E9C46A", 0.85)
 		for o in sim.enemies.count:
 			if o != e and sim.enemies.alive[o] != 0 and sim.enemies.summoned[o] != 0:
 				var vp := GameView.to_screen(sim.enemies.pos[o]) + Vector2(0, -16)
-				draw_line(vp, bp, Color("#14121C", 0.6), 3.0)
-				draw_line(vp, bp, Color("#E9C46A", 0.85), 1.0)
-		# The guard: a dashed gold pixel ring with a dark edge (half damage while it shows).
-		PixelDraw.ring(self, bp + Vector2(0, 10), 26.0, Color("#E9C46A", 0.85), 2, 10, Color("#14121C", 0.6))
+				if lull:
+					var n := int(vp.distance_to(bp) / 6.0)
+					for k in n:
+						if (k + sim.tick / 6) % 2 == 0:
+							draw_rect(Rect2(vp.lerp(bp, float(k) / maxf(n, 1)).floor(), Vector2(2, 2)), gc)
+				else:
+					draw_line(vp, bp, Color("#14121C", 0.6), 3.0)
+					draw_line(vp, bp, gc, 1.0)
+		# The guard: a dashed pixel ring with a dark edge (less damage while it shows).
+		PixelDraw.ring(self, bp + Vector2(0, 10), 26.0, gc, 2, 10, Color("#14121C", 0.6))
 		_tethers_drawn = true
 	for pr in sim.tether_pairs:
 		var a: int = sim.enemies.slot_of(int(pr[0]))
@@ -866,10 +878,11 @@ func _court() -> void:
 			PixelDraw.ring(self, hc, 8.0 + f * 16.0, Color("#F4ECFF", 1.0 - f), 1)
 			PixelDraw.ring(self, hc, 4.0 + f * 12.0, Color("#C9B2FF", (1.0 - f) * 0.8), 1)
 		var pulse := 0.65 + 0.35 * sin(float(sim.tick) * 0.15)
-		var rc := Color("#F4ECFF", pulse)
-		var ink := Color("#14121C", 0.8)
-		PixelDraw.ring(self, hc, 7.0, rc, 2, 0, ink)
-		for tk in [Rect2(9, 0, 3, 1), Rect2(-11, 0, 3, 1), Rect2(0, 9, 1, 3), Rect2(0, -11, 1, 3)]:
+		# (round 3 of Azathoth: bigger and bolder, white on an ink edge)
+		var rc := Color("#FFFFFF", 0.75 + 0.25 * pulse)
+		var ink := Color("#14121C", 0.9)
+		PixelDraw.ring(self, hc, 10.0, rc, 2, 0, ink)
+		for tk in [Rect2(12, 0, 5, 1), Rect2(-16, 0, 5, 1), Rect2(0, 12, 1, 5), Rect2(0, -16, 1, 5)]:
 			var r: Rect2 = Rect2(hc + tk.position, tk.size)
 			draw_rect(r.grow(1.0), ink)
 			draw_rect(r, rc)
@@ -944,15 +957,17 @@ func _husk() -> void:
 			_husk_t = sim.tick
 		if sim.tick - _husk_t < HUSK_WAIT:
 			return
+	# (round 3: the scarred husk when the theme has it, else the walk strip's first frame)
+	var husk := _t("azathoth_husk")
 	var rel := str(def.get("sprite", ""))
-	if rel.is_empty() or not ResourceLoader.exists(pack.dir + rel):
+	if husk == null and (rel.is_empty() or not ResourceLoader.exists(pack.dir + rel)):
 		return
-	var tex := pack.texture(rel)
-	var fw := tex.get_width() / maxi(int(def.get("frames", 4)), 1)
+	var tex: Texture2D = husk if husk != null else pack.texture(rel)
+	var fw := tex.get_width() if husk != null else tex.get_width() / maxi(int(def.get("frames", 4)), 1)
 	# (the feet where main.gd stands a colleague's sprite: its position plus FEET screen pixels)
 	var foot := GameView.to_screen(Vector2(def["spawn"][0], def["spawn"][1])) + Vector2(0, HUSK_FEET)
 	draw_texture_rect_region(tex, Rect2(Vector2(foot.x - fw / 2.0, foot.y - tex.get_height()).floor(), Vector2(fw, tex.get_height())),
-		Rect2(0, 0, fw, tex.get_height()), Color(0.42, 0.40, 0.48, 1.0) if not cinematic else Color(0.85, 0.85, 0.9, 1.0))
+		Rect2(0, 0, fw, tex.get_height()), (Color(0.75, 0.72, 0.8, 1.0) if husk != null else Color(0.42, 0.40, 0.48, 1.0)) if not cinematic else Color(1, 1, 1, 1))
 	# (in the ending it is on again: lit, with one green status light)
 	if cinematic:
 		# (round 5: a 4 px lamp with a soft glow round it, blinking slowly)
@@ -987,26 +1002,52 @@ func _azathoth_mass() -> void:
 	for k in sim.enemies.count:
 		if sim.enemies.alive[k] != 0 and sim.enemies.rank[k] == 2 and pack.enemy_defs()[sim.enemies.type[k]].get("blind", false):
 			e = k
-	if e < 0:
-		_god_seen_phase = -1
+	var foot := Vector2.ZERO
+	if e >= 0:
+		if ph >= 1 and _god_seen_phase < 1:
+			_god_burst_t = sim.tick
+		_god_seen_phase = ph
+		if ph < 1:
+			return
+		foot = GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, HUSK_FEET)
+	else:
+		# Round 3: freed, the god lingers behind his vessel while the switch waits, and drains back
+		# into it when the power is cut (drain_t: set by main.gd at the power-off).
+		var def := _blind_boss_def()
+		if def.is_empty() or not (sim.finale_on or drain_t >= 0.0) or _god_seen_phase < 1:
+			if sim.floor == null or not sim.finale_on:
+				_god_seen_phase = -1 if not sim.finale_on and drain_t < 0.0 else _god_seen_phase
+			return
+		foot = GameView.to_screen(Vector2(def["spawn"][0], def["spawn"][1])) + Vector2(0, HUSK_FEET)
+	if drain_t >= 0.0:
+		var dr := _t("azathoth_drain")
+		if dr != null:
+			var dw := dr.get_width() / 4
+			var df := clampi(int(drain_t / DRAIN_TIME * 4.0), 0, 3)
+			draw_texture_rect_region(dr, Rect2((foot - MASS_FOOT).floor(), Vector2(dw, dr.get_height())), Rect2(df * dw, 0, dw, dr.get_height()))
 		return
-	if ph >= 1 and _god_seen_phase < 1:
-		_god_burst_t = sim.tick
-	_god_seen_phase = ph
-	if ph < 1:
-		return
-	var foot := GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, HUSK_FEET)
 	var mass := _t("azathoth_mass")
-	var grow := clampf(float(sim.tick - _god_burst_t) / 60.0, 0.15, 1.0) if _god_burst_t >= 0 else 1.0
+	# (it seeps out over the first second: fading in at full size, whole pixels, no shimmer)
+	var a := clampf(float(sim.tick - _god_burst_t) / 60.0, 0.0, 1.0) if _god_burst_t >= 0 and e >= 0 else 1.0
 	if mass != null:
 		var fw := mass.get_width() / 4
 		var f := (sim.tick / 9) % 4
-		var size := Vector2(fw, mass.get_height()) * grow
-		var at := (foot - MASS_FOOT * grow).floor()
-		draw_texture_rect_region(mass, Rect2(at, size.floor()), Rect2(f * fw, 0, fw, mass.get_height()))
+		draw_texture_rect_region(mass, Rect2((foot - MASS_FOOT).floor(), Vector2(fw, mass.get_height())), Rect2(f * fw, 0, fw, mass.get_height()), Color(1, 1, 1, a))
 	var burst := _t("azathoth_burst")
-	if burst != null and _god_burst_t >= 0 and sim.tick - _god_burst_t < 36:
+	if e >= 0 and burst != null and _god_burst_t >= 0 and sim.tick - _god_burst_t < 36:
 		var bw := burst.get_width() / 3
 		var bf := clampi((sim.tick - _god_burst_t) / 12, 0, 2)
 		draw_texture_rect_region(burst, Rect2((foot - Vector2(bw / 2.0, burst.get_height() * 0.85)).floor(), Vector2(bw, burst.get_height())),
 			Rect2(bf * bw, 0, bw, burst.get_height()))
+
+
+## Round 3: the drain's clock (-1: none), advanced by main.gd from the power-off.
+var drain_t := -1.0
+const DRAIN_TIME := 1.2
+
+
+func _blind_boss_def() -> Dictionary:
+	if sim.floor == null or not sim.floor_mode or sim.floor.boss_type < 0:
+		return {}
+	var d: Dictionary = pack.enemy_defs()[sim.floor.boss_type]
+	return d if d.get("blind", false) and d.get("spawn", null) is Array else {}
