@@ -451,6 +451,8 @@ func _new_run(seed_code: String) -> void:
 	_power_state = 0
 	_power_t = 0.0
 	_q3_ending = false
+	if _objects != null:
+		_objects.drain_t = -1.0
 	AudioServer.set_bus_mute(0, false)
 	if _music != null:
 		_music.set_silent(false)
@@ -2532,6 +2534,8 @@ func _floor_events() -> void:
 		# Lore phase 4: Rack 0 is switched off: black and silence first; the ending waits for "On?".
 		_power_state = 1
 		_power_t = 0.0
+		# (the drain starts on this very frame: the god's mass is still known to the object layer)
+		_objects.drain_t = 0.0
 		# Round 4: the freed colleagues' animations step only with the sim, which now stands still:
 		# off with them, or their first frame stays in the dark and the ending.
 		for f in _freed:
@@ -2952,7 +2956,7 @@ func _count_progress() -> void:
 	_cert_wait -= CoreSim.DT
 	# A run that ends inside the window still shows what it earned (agy's review).
 	if cert_toast_due(sim.tick, _cert_wait, _certs.size(), sim.player_dead and _dead_time == 0.0):
-		_hud.toast(tr("UI_ACH_CERTIFICATE") % Progress.text(_certs[0], "name") if _certs.size() == 1 else tr("UI_ACH_CERTIFICATES") % _certs.size())
+		_hud.toast(tr("UI_ACH_CERTIFICATE") % Progress.text(_certs[0], "name") if _certs.size() == 1 else tr("UI_ACH_CERTIFICATES") % _certs.size(), false, true)
 		_certs.clear()
 	var dying := sim.player_dead and _dead_time == 0.0
 	if not got.is_empty() or sim.room_cleared_tick == sim.tick or sim.ev_floor or dying or sim.ev_read >= 0 \

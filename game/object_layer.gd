@@ -1014,9 +1014,13 @@ func _azathoth_mass() -> void:
 		# Round 3: freed, the god lingers behind his vessel while the switch waits, and drains back
 		# into it when the power is cut (drain_t: set by main.gd at the power-off).
 		var def := _blind_boss_def()
-		if def.is_empty() or not (sim.finale_on or drain_t >= 0.0) or _god_seen_phase < 1:
-			if sim.floor == null or not sim.finale_on:
-				_god_seen_phase = -1 if not sim.finale_on and drain_t < 0.0 else _god_seen_phase
+		if def.is_empty():
+			return
+		if drain_t < 0.0 and not sim.finale_on:
+			_god_seen_phase = -1
+			return
+		# (the lingering god needs the burst to have happened; the drain always shows)
+		if drain_t < 0.0 and _god_seen_phase < 1:
 			return
 		foot = GameView.to_screen(Vector2(def["spawn"][0], def["spawn"][1])) + Vector2(0, HUSK_FEET)
 	if drain_t >= 0.0:
