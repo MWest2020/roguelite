@@ -83,10 +83,8 @@ def main():
                 px[x, y] = RIM if x > MASK_X else INK
     for x, y in ((25, 6), (25, 7), (25, 8), (31, 6), (31, 7), (31, 8)):  # hollow slit eyes
         px[x, y] = INK
-    for x in range(25, 32):                    # a wide fixed smile, corners up
+    for x in range(26, 31):                    # a thin straight mouth: no expression at all
         px[x, 12] = INK
-    px[24, 11] = INK
-    px[32, 11] = INK
     OUT.parent.mkdir(parents=True, exist_ok=True)
     img.save(OUT)
     print(OUT)

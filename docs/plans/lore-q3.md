@@ -579,7 +579,7 @@ fixed two Dutch slips ("onbeperkte rekenkracht") and made the Thursday log say 1
 - **13 floor notes** (`FLOORNOTE_<BAND>_n`) on twelve floors: the basement and R&D (§2.6) and the
   time and dimension hints (§2.7).
 - **4 lore-terminal lines** (`LORE_20..23`): Project Doorway's status report (step 9), the log of
-  Thursday 16:58, our own floor seen through the portal (better chairs), and Facilities on the
+  Thursday 16:58, our own floor seen through the portal (better chairs, someone waving with your mug), and Facilities on the
   clocks.
 - The floor goldens (`tests/golden/floors.json`) change only in which floor note a seed shows
   (more notes to draw from); layout, rooms, loot and offers are the same, checked seed by seed.
@@ -595,6 +595,6 @@ fixed two Dutch slips ("onbeperkte rekenkracht") and made the Thursday log say 1
 - After the review round: the rift is a lens that closes at both ends above the lower towers and
   is drawn over the tubes' light; its glow follows the opening (no box); in the cut the glow runs
   down to the sill, the light spills violet over the sill and the carpet, the mullions dim, the
-  eyes are near-white violet, and the figure has a pale mask with hollow eyes, clear of the
+  eyes are near-white violet, and the figure has a blank pale mask (hollow eyes, a straight mouth), clear of the
   window's middle bar, with its rim light on the rift's side.
 - Test: `tests/unit/test_lore_q3.gd`.

@@ -575,7 +575,8 @@ func _build_rift(strength: float, reach: float, full := false) -> ImageTexture:
 		var ends := 1.0 - clampf(maxf(RIFT_TOP - y, y - RIFT_BOTTOM) / 6.0, 0.0, 1.0)
 		var r := reach * maxf(0.3 + 0.7 * open, 0.3 * ends)
 		if full and y > RIFT_BOTTOM:
-			r = reach * 1.05
+			# Widening with depth: the light falls down behind the figure, no box.
+			r = reach * (0.6 + 0.45 * float(y - RIFT_BOTTOM) / float(maxi(h - RIFT_BOTTOM, 1)))
 		if r < 1.0:
 			continue
 		for x in range(maxi(cx - int(r) - hw - 1, 0), mini(cx + int(r) + hw + 2, w)):
