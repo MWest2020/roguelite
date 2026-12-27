@@ -597,4 +597,8 @@ fixed two Dutch slips ("onbeperkte rekenkracht") and made the Thursday log say 1
   down to the sill, the light spills violet over the sill and the carpet, the mullions dim, the
   eyes are near-white violet, and the figure has a blank pale mask (hollow eyes, a straight mouth), clear of the
   window's middle bar, with its rim light on the rift's side.
+- Phase 2's first step (the two open title points of the review): the right tube next to the rift
+  is nearly dead and only sputters on for a moment, so the rift no longer sits in its light cone;
+  in the cut the violet spill falls on the wall and the carpet under the colleagues, not on their
+  faces.
 - Test: `tests/unit/test_lore_q3.gd`.

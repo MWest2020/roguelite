@@ -665,7 +665,7 @@ func _title_scene() -> void:
 		for k in 2:
 			var cx := 112.0 + k * 256.0
 			# The right tube's flicker takes its light with it.
-			if k == 1 and not (fmod(_t, 7.0) < 6.6 or int(_t * 20.0) % 3 != 0):
+			if k == 1 and not _right_tube_on():
 				continue
 			for step in 3:
 				var bot := floor_y + 40.0
@@ -678,7 +678,11 @@ func _title_scene() -> void:
 		for side in 2:
 			var px := (float(xs[0]) + float(xs[1])) / 2.0 if side == 0 else (float(xs[2]) + float(xs[3])) / 2.0
 			_pool(Vector2(px, py), Vector2(66, 14), _c("weekend-warm"), 0.05)
+		if _rift_tex != null:
+			_rift_spill(0.3)
 		_rift_lit()
+	elif _rift_cut_tex != null:
+		_rift_spill()
 	for pr in _props:
 		var tex: Texture2D = pr[0]
 		var at: Vector2 = pr[1]
@@ -704,7 +708,7 @@ func _title_scene() -> void:
 	# The tubes themselves (the right one flickers now and then), drawn last over the wall.
 	for k in 2:
 		var x := 92.0 + k * 256.0
-		var on := not cut and (k == 0 or fmod(_t, 7.0) < 6.6 or int(_t * 20.0) % 3 != 0)
+		var on := not cut and (k == 0 or _right_tube_on())
 		draw_rect(Rect2(x, 4, 40, 4), _c("fluorescent") if on else _c("slate"))
 		if on:
 			draw_rect(Rect2(x - 6, 8, 52, 1), Color(_c("fluorescent"), 0.25))
@@ -718,6 +722,30 @@ func _title_scene() -> void:
 			_rift_in_cut()
 
 
+## The right tube: it flickers now and then; next to the rift (concept A) it is nearly dead and
+## only sputters on for a moment, so the rift never sits in its light cone (review of #134).
+func _right_tube_on() -> bool:
+	if _rift_x >= 0:
+		return fmod(_t, 4.3) < 0.3 and int(_t * 20.0) % 3 != 0
+	return fmod(_t, 7.0) < 6.6 or int(_t * 20.0) % 3 != 0
+
+
+## Concept A in the power cut: the rift's light spills over the sill and onto the carpet below
+## the window, in flat steps. Drawn under the colleagues (the light falls on the wall and the
+## floor, not on their faces) and before the cut's dark overlay, so it is drawn brighter; with
+## the lights on a faint `k` of it balances the dark right half.
+func _rift_spill(k := 1.0) -> void:
+	var spill_x := WINDOW.position.x + _rift_x
+	var floor_y := float(_title_cfg().get("floor_y", 132))
+	for step in 3:
+		var a := (0.13 + step * 0.08) * k
+		var tw := 26.0 - step * 7.0
+		var bw := 60.0 - step * 16.0
+		draw_colored_polygon(PackedVector2Array([Vector2(spill_x - tw, WINDOW.end.y + 3), Vector2(spill_x + tw, WINDOW.end.y + 3),
+			Vector2(spill_x + bw, floor_y + 30.0), Vector2(spill_x - bw, floor_y + 30.0)]), Color(_c("void"), a))
+	_pool(Vector2(spill_x, floor_y + 30.0), Vector2(62, 12), _c("void"), 0.18 * k)
+
+
 ## Concept A in the power cut: the rift the only light, wide; the figure against it, behind the
 ## glass (the mullions over it); the colleagues' eyes violet.
 func _rift_in_cut() -> void:
@@ -727,16 +755,6 @@ func _rift_in_cut() -> void:
 		var at := Vector2(WINDOW.position.x + _rift_x - 20.0, WINDOW.end.y - _rift_figure.get_height()).floor()
 		draw_texture(_rift_figure, at)
 	_mullions(WINDOW, 0.45)
-	# The rift's light spills over the sill and onto the carpet below the window, in flat steps.
-	var spill_x := WINDOW.position.x + _rift_x
-	var floor_y := float(_title_cfg().get("floor_y", 132))
-	for step in 3:
-		var a := 0.05 + step * 0.03
-		var tw := 26.0 - step * 7.0
-		var bw := 60.0 - step * 16.0
-		draw_colored_polygon(PackedVector2Array([Vector2(spill_x - tw, WINDOW.end.y + 3), Vector2(spill_x + tw, WINDOW.end.y + 3),
-			Vector2(spill_x + bw, floor_y + 30.0), Vector2(spill_x - bw, floor_y + 30.0)]), Color(_c("void"), a))
-	_pool(Vector2(spill_x, floor_y + 30.0), Vector2(62, 12), _c("void"), 0.07)
 	for k in _cast.size():
 		var c: Array = _cast[k]
 		var glow: Texture2D = _violet_glow[k] if k < _violet_glow.size() else null
