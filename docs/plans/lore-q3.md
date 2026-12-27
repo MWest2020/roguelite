@@ -1040,9 +1040,10 @@ These are Lovecraft's own texts, all public domain (he died in 1937), read at hp
 
 - **Kept, because it is canon:**
   - Azathoth is blind and mindless, so the hunt by sound stays: he cannot see you, he only hears.
-  - The thin, monotonous piping lulls him: the four pipers stay, as the hold music that keeps him asleep.
+  - The thin, monotonous piping lulls him ("lulled by the thin monotonous piping", The Haunter of the Dark): the four pipers stay, as the hold music that lulls him.
   - The mindless dancers circle him.
-  - Nyarlathotep, the boss of floor 15, is his messenger. That is in the Dream-Quest, so the order of the quarter is right.
+  - Nyarlathotep, the boss of floor 15, comes before him. In the Dream-Quest he is "soul and messenger" of the Other Gods; only the Fungi sonnet's daemon says "I am His Messenger", and that sonnet's body names neither god. So "Azathoth's messenger" is a fair reading, not a quote.
+- **Our own conceit, not canon:** no text calls Azathoth asleep or waking. He is "lulled", he "gnaws hungrily", "in darkness muttered". "Asleep in the rack" and "sleeps again" are the game's reading of "lulled", on Mark's word ("in zijn slaap").
 - **Changed:**
   - Azathoth is the god, not the machine. Asleep, he has seeped into Rack 0, the oldest thing in the building; the rack is only his vessel.
   - **Phase 1:** the possessed mainframe.
@@ -1065,10 +1066,10 @@ These are Lovecraft's own texts, all public domain (he died in 1937), read at hp
   - The orbiting tiles become his mindless amorphous dancers.
   - The ticker: "Your call has been picked up. By something very big."
 - **Phase 3 (40 %):** B.U.D.D.Y. 2.0's teal clamps and cables on the mass ("Migrating core to the cloud: 2 %").
-- **The sheets now change at the roar.** Only a boss whose phase opens with a crawl waits for it; until now Rack 0 kept its first sheet all fight.
+- **The sheets now change at the roar.** Only a boss whose phase opens with a crawl (Nyarlathotep) waits for it. Until now Rack 0 kept its first sheet all fight, and so did B.U.D.D.Y. 2.0, whose cracked screen now shows at 50 % as it was drawn to.
 - **Lines (NL and EN):**
   - the bestiary (the blind idiot god asleep in his vessel);
   - the switch's banner ("the thing from the rack sinks back");
   - the ending: the hold music starts again, and "far beyond the queue, something vast and blind stops bubbling. It sleeps again."; the last line is "Leave the music on.";
   - one intercom bark ("The pipers play. He sleeps. Keep it that way.").
-- **Balance** (the bot, the same seeds): Azathoth **112, 163, 600 s** against Nyarlathotep's 171, 93, 306 s. The slow seed went from 390 to 600 s; the boss itself is unchanged, and the probe now builds floor 16's real rooms on the way.
+- **Balance** (the bot, the same seeds): Azathoth **112, 163, 600 s** against Nyarlathotep's 171, 93, 306 s. The slow seed went from 390 to 600 s (36,006 ticks: a real kill, not a cap). The boss's attacks are unchanged; the probe now builds floor 16's real rooms on the way.
