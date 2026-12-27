@@ -547,6 +547,15 @@ func _draw() -> void:
 			var foot := GameView.to_screen(Vector2(0, RoomLayout.INNER.end.y)).y + 16.0
 			for k in seats:
 				var cx := x0 + k * cw + cw / 2.0
+				# No seat inside the furniture along the bottom wall.
+				var blocked := false
+				for o in sim.room.obstacles:
+					var orc := GameView.rect(Rect2(o))
+					if orc.end.y > foot - ch and orc.position.x < cx + cw / 2.0 and orc.end.x > cx - cw / 2.0:
+						blocked = true
+						break
+				if blocked:
+					continue
 				var col := 0 if boss_x < cx - 24.0 else (2 if boss_x > cx + 24.0 else 1)
 				var row := (k * 7 + 1) % 3
 				draw_texture_rect_region(aud, Rect2(Vector2(cx - cw / 2.0, foot - ch).floor(), Vector2(cw, ch)),
@@ -562,6 +571,21 @@ func _draw() -> void:
 		var at: Dictionary = def["attacks"][a_i] if a_i < def["attacks"].size() else {}
 		var swelling: bool = sim.enemies.mv_t[e] <= float(at.get("swell", 0.0))
 		var c := GameView.to_screen(sim.enemies.pos[e])
+		# Review of phase 3 ("the bulge disappears into the floor"): a light ring round it, and
+		# while it swells a pulsing wider one and specks of carpet: the tell reads on the dark floor.
+		var pulse := 0.5 + 0.5 * sin(float(sim.tick) * 0.6)
+		draw_arc(c + Vector2(0, 4), 14.0, 0.0, TAU, 20, Color("#E9DDFF", 0.55), 1.0)
+		if swelling:
+			draw_arc(c + Vector2(0, 4), 18.0 + 6.0 * pulse, 0.0, TAU, 24, Color("#F4ECFF", 0.5 + 0.4 * pulse), 2.0)
+			# Review of phase 3: the reach of the eruption, as a ripple in the carpet, so stepping
+			# off the bulge means stepping out of this ring.
+			var reach := float(at.get("radius", 0.0)) * GameView.SCALE
+			if reach > 0.0:
+				draw_arc(c + Vector2(0, 4), reach, 0.0, TAU, 40, Color("#14121C", 0.5), 3.0)
+				draw_arc(c + Vector2(0, 4), reach, 0.0, TAU, 40, Color("#E9DDFF", 0.35 + 0.35 * pulse), 1.0)
+			for k in 6:
+				var a := TAU * k / 6.0 + float(sim.tick) * 0.15
+				draw_rect(Rect2(c + Vector2(cos(a), sin(a) * 0.5) * (16.0 + 4.0 * pulse) - Vector2(1, 1), Vector2(2, 2)), Color("#C9B2FF", 0.8))
 		var tex := _t("bulge")
 		if tex != null:
 			var fw := tex.get_width() / 4
@@ -572,6 +596,22 @@ func _draw() -> void:
 			var r := 10.0 + (3.0 * sin(sim.tick * 0.5) if swelling else 0.0)
 			draw_circle(c, r + 2.0, Color("#14121C", 0.6))
 			draw_circle(c, r, Color("#6B3FD8", 0.7))
+		_tethers_drawn = true
+	# Lore phase 3: a guard (Self-Managing Teams) shows: a thin gold line from every volunteer to
+	# the boss, and a ring round the boss while it takes less.
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] == 0 or sim.enemies.rank[e] != 2 or sim.enemies.taken_mult[e] >= 0.99:
+			continue
+		var gdef: Dictionary = pack.enemy_defs()[sim.enemies.type[e]]
+		if not gdef.get("pattern", null) is Dictionary or not gdef["pattern"].has("guarded"):
+			continue
+		var bp := GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -24)
+		for o in sim.enemies.count:
+			if o != e and sim.enemies.alive[o] != 0 and sim.enemies.summoned[o] != 0:
+				var vp := GameView.to_screen(sim.enemies.pos[o]) + Vector2(0, -16)
+				draw_line(vp, bp, Color("#14121C", 0.6), 3.0)
+				draw_line(vp, bp, Color("#E9C46A", 0.85), 1.0)
+		draw_arc(bp + Vector2(0, 10), 26.0, 0.0, TAU, 28, Color("#E9C46A", 0.7), 1.0)
 		_tethers_drawn = true
 	for pr in sim.tether_pairs:
 		var a: int = sim.enemies.slot_of(int(pr[0]))

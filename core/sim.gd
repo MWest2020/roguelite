@@ -4133,6 +4133,15 @@ func _phase_start(e: int, ph: Dictionary, to_player: Vector2) -> void:
 			"shape": ph.get("burst_shape", "circle")}, to_player)
 	enemies.haste[e] = maxf(enemies.haste[e], float(ph.get("haste", 0.0)))
 	enemies.pat_cd[e] = 0.3
+	# Lore phase 3: a guarded pattern's phase without a guard sends the volunteers home (they are
+	# freed): the guard never carries into the next mask.
+	var def: Dictionary = enemy_defs[enemies.type[e]]
+	if def.get("pattern", null) is Dictionary and def["pattern"].has("guarded") and not ph.has("guard"):
+		for o in enemies.count:
+			if o != e and enemies.alive[o] != 0 and enemies.summoned[o] != 0:
+				enemies.hp[o] = 0.0
+				damage_enemy(o, 0.001, 0)
+		_refresh_taken_mult(e)
 	# Lore phase 3: a phase may open with a set move (`first`), then its combo follow-up.
 	if ph.has("first"):
 		enemies.combo[e] = int(ph["first"]) + 1
@@ -4162,7 +4171,7 @@ func _pattern_tick(e: int, def: Dictionary, attacks: Array, to_player: Vector2, 
 		a = enemies.combo[e] - 1
 		enemies.combo[e] = 0
 		from_combo = true
-		if a >= attacks.size() or (not ph.has("first") and not _pattern_fits(e, def, attacks[a], dist)):
+		if a >= attacks.size() or ((not ph.has("first") or int(ph["first"]) != a) and not _pattern_fits(e, def, attacks[a], dist)):
 			a = -1
 			from_combo = false
 		# Lore phase 3: in a phase with a `first`, the first move's own follow-up chains on
@@ -4399,7 +4408,9 @@ func _update_move(e: int, def: Dictionary, to_player: Vector2, dist: float, spee
 						_enemy_fire(e, {"count": n, "spread": 360.0 - 360.0 / n, "speed": at.get("shot_speed", 90.0), "shape": at.get("shape", "circle"),
 							"damage": float(at.get("damage", 1.0))}, player_pos - enemies.pos[e], 0, false)
 				ev_moves.append(["erupt" if radius > 0.0 else "rise", enemies.pos[e], radius])
-				enemies.strike_tick[e] = tick
+				# Only an eruption is a strike for the view (a plain rise must not replay the sink).
+				if radius > 0.0:
+					enemies.strike_tick[e] = tick
 				_end_move(e, at)
 		EnemyPool.MV_BOUNCE:
 			var v := enemies.mv_dir[e] * float(at.get("speed", 280.0)) * speed_mult * DT
@@ -6124,7 +6135,7 @@ func _burrow_target(e: int, at: Dictionary) -> Vector2:
 func rotate_pick(it: ItemDef) -> int:
 	if it.rotate.is_empty():
 		return -1
-	return absi(hash("%s:%s:%d" % [rng.code, it.id, floor_index])) % it.rotate.size()
+	return absi(RngStreams.stream_seed(rng.code, "rotate:%s:%d" % [it.id, floor_index]) % it.rotate.size())
 
 
 func _rotated(items: Array[ItemDef]) -> Array[ItemDef]:

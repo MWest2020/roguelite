@@ -190,6 +190,8 @@ var _glow_textures: Array = []
 var _anim_textures: Array = []
 var _anim_glows: Array = []
 ## Lore phase 2-3: [stage, type] -> [[below, sheet], ...] sorted by below (anim.phase_sheet, anim.phase_sheets).
+## Lore phase 3: per enemy id the pattern phase whose look it shows (it changes under the carpet).
+var _shown_phase: Dictionary = {}
 var _phase_sheets: Dictionary = {}
 var _anim_cells: Array[Vector2i] = []
 ## v0.17 per type the aim things (a SpriteAtlas per row set, or empty), per slot their sprite and
@@ -3578,7 +3580,8 @@ func _render(stepped := true) -> void:
 			_enemy_last_anim[k] = Vector2.ZERO
 			continue
 		# Lore phase 3: under the carpet only the bulge shows (game/object_layer.gd draws it).
-		if en.mv_state[k] == EnemyPool.MV_BURROW:
+		# (the first 0.3 s of the crawl the sink still shows: the strike of its attack_c row)
+		if en.mv_state[k] == EnemyPool.MV_BURROW and en.mv_len[k] - en.mv_t[k] > 0.3:
 			s.visible = false
 			if k < _glow_sprites.size():
 				_glow_sprites[k].visible = false
@@ -3597,8 +3600,16 @@ func _render(stepped := true) -> void:
 		# pose but a small shake, the eye glow from the sheet's own frame.
 		var sheet: Texture2D = _anim_textures[t] if t < _anim_textures.size() else null
 		if sheet != null and _phase_sheets.has([_stage, t]):
-			# The lowest `below` the hit points are under (the sheets sorted by `below`).
+			# The lowest `below` the hit points are under (the sheets sorted by `below`); a patterned
+			# boss shows the phase it last rose with (Nyarlathotep's new mask appears after the crawl,
+			# not during the bow): its phase's `below`, taken over while it is under the carpet.
 			var frac: float = en.hp[k] / maxf(en.max_hp[k], 1.0)
+			var pat = pack.enemy_defs()[t].get("pattern", null)
+			if pat is Dictionary and pat.get("phases", []).size() > 1:
+				if en.mv_state[k] == EnemyPool.MV_BURROW or not _shown_phase.has(en.id[k]):
+					_shown_phase[en.id[k]] = int(en.pat_phase[k])
+				var shown: int = _shown_phase[en.id[k]]
+				frac = 1.0 if shown <= 0 else float(pat["phases"][mini(shown, pat["phases"].size() - 1)].get("below", 1.0)) - 0.0001
 			for ph in _phase_sheets[[_stage, t]]:
 				if frac <= float(ph[0]):
 					sheet = ph[1]

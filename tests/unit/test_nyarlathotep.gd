@@ -120,7 +120,7 @@ func test_the_eruption_is_told_and_dodgeable() -> void:
 			if s.enemies.mv_state[e] != EnemyPool.MV_BURROW:
 				break
 		if dodge:
-			check(s.player_hp >= hp - 0.001 or s.eshots.count > 0, "stepping off the swelling bulge dodges the eruption itself")
+			check(s.player_hp >= hp - 0.001, "stepping out of the swelling ring dodges the eruption")
 		else:
 			check(s.player_hp < hp, "standing on the bulge when it erupts hurts")
 
