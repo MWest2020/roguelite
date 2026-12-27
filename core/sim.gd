@@ -943,6 +943,7 @@ func start_floor(index: int) -> void:
 	lab_kinds = cfg.get("computers", [])
 	vents_cfg = cfg.get("vents", {})
 	floor = FloorMap.generate(rng, index, cfg)
+	_apply_arena()
 	_place_legendaries(index)
 	bosses_seen.append_array(floor.bosses)
 	quest_left = -1
@@ -5439,7 +5440,14 @@ func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0, may_
 		jitter += deg_to_rad(rng.combat.randf_range(-enemies.aim_add[e], enemies.aim_add[e]))
 	var st_i := statuses.index_of(str(shot["status"])) if shot.has("status") else -1
 	var st_t := float(shot.get("status_time", 0.0))
-	var base := to_player.angle() + jitter + deg_to_rad(float(shot.get("turn", 0.0))) * volley
+	# Lore phase 3: `reverse` turns a spiral back half way (volley past half: the turn runs the
+	# other way from where it got to).
+	var turned := float(volley)
+	if shot.get("reverse", false):
+		var vmax := clampi(int(shot.get("volleys", 1)), 1, VOLLEY_MAX)
+		var half := vmax / 2
+		turned = float(volley) if volley <= half else float(2 * half - volley)
+	var base := to_player.angle() + jitter + deg_to_rad(float(shot.get("turn", 0.0))) * turned
 	var speed := float(shot.get("speed", 90.0)) * shot_speed_mult
 	var shape := EnemyShotPool.shape_index(shot.get("shape", "circle"))
 	var dmg := float(shot.get("damage", 1.0))
@@ -5494,7 +5502,10 @@ func _enemy_fire(e: int, shot: Dictionary, to_player: Vector2, volley := 0, may_
 		for k in n:
 			var a := base if n == 1 else base + (k / float(n - 1) - 0.5) * spread
 			var d := Vector2.RIGHT.rotated(a)
-			eshots.add(enemies.pos[e] + d * r0, d * speed, shape, dmg, enemies.type[e], st_i, st_t)
+			# Lore phase 3: `origin` [x, y] moves where the shots leave the body (B.U.D.D.Y.'s paper
+			# slot, low on the kiosk, not over its screen).
+			var o := Vector2(shot["origin"][0], shot["origin"][1]) if shot.get("origin", null) is Array else Vector2.ZERO
+			eshots.add(enemies.pos[e] + o + d * r0, d * speed, shape, dmg, enemies.type[e], st_i, st_t)
 	var more := clampi(int(shot.get("volleys", 1)), 1, VOLLEY_MAX)
 	if volley == 0 and more > 1:
 		_volleys.append([enemies.id[e], shot, float(shot.get("volley_gap", 0.3)), 1, more, to_player])
@@ -6148,3 +6159,36 @@ func _rotated(items: Array[ItemDef]) -> Array[ItemDef]:
 		c.stats = it.rotate[rotate_pick(it)]
 		out.append(c)
 	return out
+
+
+## Lore phase 3: the floor boss's own hall (an enemy's `arena` {clear, pillars: [[x, y, w, h]],
+## lip}): the boss room's furniture taken out (`clear`; the lore terminal stays), solid pillars that
+## block shots (cover), and a stage lip along the bottom wall that blocks walking, not shots (the
+## audience sits behind it), with a gap at a bottom door. Data only, no RNG.
+func _apply_arena() -> void:
+	if floor == null or floor.boss_type < 0 or floor.boss_type >= enemy_defs.size():
+		return
+	var arena = enemy_defs[floor.boss_type].get("arena", null)
+	if not arena is Dictionary:
+		return
+	for r in floor.rooms:
+		if r.kind != "boss" or r.layout == null:
+			continue
+		var l: RoomLayout = r.layout
+		if arena.get("clear", false):
+			for k in l.obstacles.size():
+				if k != l.terminal and l.obstacles[k] != RoomLayout.GONE and not l._is_wall(k):
+					l.remove_obstacle(k)
+		for pr in arena.get("pillars", []):
+			l.add_fixture(Rect2i(int(pr[0]), int(pr[1]), int(pr[2]), int(pr[3])), true)
+		var lip := int(arena.get("lip", 0))
+		if lip > 0:
+			var inner := RoomLayout.INNER
+			var y := inner.end.y - lip
+			if l.door_mask & 4:
+				var gap := RoomLayout.DOOR_WIDTH / 2 + 40
+				var cx := RoomLayout.SCREEN.size.x / 2
+				l.add_fixture(Rect2i(inner.position.x, y, cx - gap - inner.position.x, lip), false)
+				l.add_fixture(Rect2i(cx + gap, y, inner.end.x - cx - gap, lip), false)
+			else:
+				l.add_fixture(Rect2i(inner.position.x, y, inner.size.x, lip), false)

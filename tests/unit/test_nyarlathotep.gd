@@ -150,3 +150,51 @@ func test_the_thousandth_mask() -> void:
 			found = true
 			check(p.group >= CoreSim.LEGENDARY_GROUP, "its own group: take it and a weapon")
 	check(found, "The Thousandth Mask on a pedestal in Nyarlathotep's room")
+
+
+## Review round: the town hall: the furniture out, two pillars that block shots, a stage lip that
+## blocks walking (not shots) along the bottom wall, a gap at a bottom door; no other floor changes.
+func test_the_town_hall_arena() -> void:
+	for k in 6:
+		var s := Util.sim(RngStreams.code_from_entropy(1900 + k))
+		s.start_floor(14)
+		var boss: FloorMap.Room = null
+		for r in s.floor.rooms:
+			if r.kind == "boss":
+				boss = r
+		var l: RoomLayout = boss.layout
+		var pillars := 0
+		var lip := 0
+		for i in l.obstacles.size():
+			var o: Rect2i = l.obstacles[i]
+			if o == RoomLayout.GONE or i == l.terminal:
+				continue
+			if o.size == Vector2i(44, 48):
+				pillars += 1
+				eq(l.blocks_shots[i], 1, "a pillar is cover")
+			elif o.position.y == RoomLayout.INNER.end.y - 44:
+				lip += 1
+				eq(l.blocks_shots[i], 0, "the lip lets shots pass")
+			else:
+				check(false, "seed %d: only the pillars and the lip stand in the hall (%s)" % [k, str(o)])
+		eq(pillars, 2, "two pillars")
+		eq(lip, 2 if l.door_mask & 4 else 1, "the lip, with a gap at a bottom door")
+
+
+## Review round: the Radical Candour spiral turns back half way.
+func test_the_spiral_reverses() -> void:
+	var s := Util.sim("SPIRAL01")
+	s.start_floor(14)
+	var t := type_of(s, "boss_nyarlathotep")
+	var at: Dictionary = s.enemy_defs[t]["attacks"][attack_index(s, t, "nyarl_spiral")]
+	check(at.get("reverse", false), "the spiral has reverse")
+	var e := s._add_enemy(t, Vector2(480, 200), 1.0, true)
+	s.player_pos = Vector2(480, 400)
+	var first_dirs := []
+	for v in int(at["volleys"]):
+		var before: int = s.eshots.count
+		s._enemy_fire(e, at, s.player_pos - s.enemies.pos[e], v)
+		first_dirs.append(s.eshots.vel[before].angle())
+	# (each volley's aim wobbles up to 4 degrees: the combat stream's jitter)
+	check(absf(angle_difference(first_dirs[1], first_dirs[int(at["volleys"]) - 1])) < 0.16, "the last volley is back where volley 1 was")
+	check(absf(angle_difference(first_dirs[1], first_dirs[3])) > 0.7, "the middle volley turned away first")

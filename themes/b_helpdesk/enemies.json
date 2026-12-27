@@ -1715,7 +1715,11 @@
    "speed": 118,
    "count": 5,
    "spread": 50,
-   "pose": "wind"
+   "pose": "wind",
+   "origin": [
+    0,
+    16
+   ]
   },
   "buddy_print": {
    "_doc": "Lore phase 2, B.U.D.D.Y. 2.0: prints a prototype from its paper slot",
@@ -1769,7 +1773,11 @@
    "volleys": 4,
    "volley_gap": 0.3,
    "turn": 25,
-   "pose": "spin"
+   "pose": "spin",
+   "origin": [
+    0,
+    16
+   ]
   },
   "nyarl_gantt": {
    "_doc": "Lore phase 3, Nyarlathotep (Lean): a wall of Gantt bars with one gap, swept across the stage; the gap is where his pointer stops",
@@ -1848,7 +1856,7 @@
    }
   },
   "nyarl_spiral": {
-   "_doc": "Lore phase 3, Nyarlathotep (Radical Candour): plants the stick and spins: a spiral of chevrons",
+   "_doc": "Lore phase 3, Nyarlathotep (Radical Candour): plants the stick and spins: a spiral of chevrons; it turns back half way (reverse)",
    "kind": "shot",
    "windup": 0.75,
    "shape": "arrow",
@@ -1857,10 +1865,11 @@
    "speed": 95,
    "count": 4,
    "spread": 270,
-   "volleys": 5,
+   "volleys": 6,
    "volley_gap": 0.25,
    "turn": 30,
-   "pose": "spin"
+   "pose": "spin",
+   "reverse": true
   },
   "nyarl_burst": {
    "_doc": "Lore phase 3, Nyarlathotep (Digital Transformation): sights along the stick: three bursts of long diamonds, leading",
@@ -1932,6 +1941,22 @@
    "volley_gap": 0.3,
    "turn": 20,
    "pose": "spin"
+  },
+  "nyarl_rally": {
+   "_doc": "Lore phase 3 review round, Nyarlathotep (Self-Managing Teams, as designed): he only facilitates: raises the talking stick and the volunteers get Weekend; they do the attacking",
+   "kind": "rally",
+   "windup": 0.7,
+   "interval": 4.5,
+   "delay": 1.0,
+   "radius": 420,
+   "time": 3.5,
+   "recover": 0.4,
+   "pose": "cheer",
+   "allyStatus": {
+    "status": "weekend",
+    "radius": 420,
+    "seconds": 4.0
+   }
   }
  },
  "enemies": [
@@ -4316,13 +4341,13 @@
      "nyarl_pivot": "_b",
      "nyarl_crawl": "_c",
      "nyarl_volunteers": "",
-     "nyarl_venn": "_b",
      "nyarl_candour_slam": "",
      "nyarl_spiral": "_b",
      "nyarl_burst": "",
      "nyarl_bounce": "_b",
      "nyarl_erupt": "",
-     "nyarl_crescents": "_b"
+     "nyarl_crescents": "_b",
+     "nyarl_rally": "_b"
     },
     "aim_sheet": "anim/boss-nyarl-digital-aim.png",
     "aim": {
@@ -4396,7 +4421,7 @@
     "nyarl_gantt",
     "nyarl_pivot",
     "nyarl_volunteers",
-    "nyarl_venn",
+    "nyarl_rally",
     "nyarl_candour_slam",
     "nyarl_spiral",
     "nyarl_burst",
@@ -4410,6 +4435,25 @@
    "tokens": 6,
    "drop": "b_duizendste_masker",
    "audience": true,
+   "arena": {
+    "_doc": "Lore phase 3 review round: the town hall: the boss room's furniture out, two AV-rack pillars as cover between the stage and the floor, a stage lip along the bottom wall that keeps the audience strip clear (CoreSim._apply_arena); the game draws the racks, the lip and the projector screen with the current mask's slide",
+    "clear": true,
+    "pillars": [
+     [
+      268,
+      212,
+      44,
+      48
+     ],
+     [
+      648,
+      212,
+      44,
+      48
+     ]
+    ],
+    "lip": 44
+   },
    "variants": {
     "3": "characters/boss-nyarl-c3.png"
    },
@@ -4439,7 +4483,7 @@
       "guard": 0.5,
       "moves": [
        "nyarl_volunteers",
-       "nyarl_venn"
+       "nyarl_rally"
       ],
       "gap": [
        0.5,

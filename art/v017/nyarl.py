@@ -9,21 +9,22 @@ spin is drawn as facing frames (side, front, back), never as a rotation.
 Tall and slim (a small head, about three heads tall, taller than the Manager), an immaculate dark suit
 with a violet pocket square, a headset microphone, white presenter's gloves and a visitor badge on a
 lanyard (a pictogram, no text). Where a face should be: a starfield, with two teal points for eyes (the
-game's possessed glow). In front of it, a mask on a stick, one per phase; the stick runs from the mask to
-the far hand wherever that hand goes, and when the hand goes too far the mask goes with it and the
-starfield is glimpsed.
+game's possessed glow). In front of it, a mask on a stick, one per phase; the stick (2 px of brass) runs from the
+mask to the far hand wherever that hand goes. Art round 4: the mask never leaves the face before the unmasked phase
+(under a mask the head has no starfield at all, `nyarl_m`), the suit is a value step lighter with a cool lilac rim
+(`rim_pass`), and every mask is 15-21 px with a silhouette of its own.
 
-  boss-nyarl-lean       a white mask with a green up-arrow over one eye; a telescopic pointer.
+  boss-nyarl-lean       a white oval mask with a big green up-arrow; a telescopic pointer.
                         A = sweeps the pointer sideways (a gap wall of Gantt bars), B = a sprinter's crouch
                         and a briefcase snap (a dash).
-  boss-nyarl-team       a flat gold mask cut into pie wedges; a talking stick.
-                        A = claps twice overhead (calls two volunteers), B = spreads both arms wide (a
-                        closing ring of Venn circles).
-  boss-nyarl-candour    a cracked stoneware mask with a keyhole mouth; a microphone stand.
+  boss-nyarl-team       a round gold mask cut into six pie wedges; a talking stick.
+                        A = claps twice overhead (calls two volunteers), B = the rally: the talking stick raised high,
+                        the far hand out in front, palm forward, then the stick pumped with a burst of gold.
+  boss-nyarl-candour    an angular terracotta mask, cracked, with a keyhole mouth; a microphone stand (2 px chrome).
                         A = lifts the mic stand in both hands (a hop slam), B = plants it and spins on one
                         heel (a double spiral): side, front, back, side.
-  boss-nyarl-digital    a chrome visor flickering teal and violet, worn up on the brow; the pointer.
-                        A = lowers the visor and sights along the pointer (an aimed 3-burst; aim cell
+  boss-nyarl-digital    a wide chrome visor-mask with a teal and violet band (a scan runs along it); the pointer.
+                        A = sights along the pointer (an aimed 3-burst; aim cell
                         `ldiamond3`), B = the coat flares open on its violet lining (a 3-wall bounce charge).
   boss-nyarl-unmasked   no mask: the empty suit, a starfield face, violet static floating round him.
                         A = rises out of the floor (the eruption slam), B = a wide crescent spiral.
@@ -47,7 +48,9 @@ import heads as HD  # noqa: E402
 import rnd as R  # noqa: E402
 
 # ------------------------------------------------------------------ palette
-SUIT, SUIT_SH, SUIT_HI = (66, 66, 104), (42, 42, 70), (122, 124, 174)       # midnight blue-black, lit planes for the dark floor
+# (art round 4: the suit a value step up, so it parts from the lab's dark violet carpet at 1x; a cool lilac rim, `rim_pass`)
+SUIT, SUIT_SH, SUIT_HI = (84, 84, 130), (56, 56, 90), (142, 144, 198)       # midnight blue, lit planes for the dark floor
+RIM_HI, RIM_LO = (196, 184, 250), (134, 124, 196)                           # the lilac rim: top-left edges, the other outer edges
 SHIRT, SHIRT_SH = (242, 244, 250), (196, 202, 222)
 TIE, TIE_SH = (52, 36, 92), (34, 24, 64)                                    # a near-black violet silk tie
 POCKET, POCKET_SH = (176, 120, 255), (124, 76, 214)                         # the violet pocket square
@@ -135,6 +138,14 @@ HD.HEADS.update(
     nyarl_back=dict(map=NYARL_BACK, neck=(10, 16), near=(9, 10, 10, 11), far=(14, 10, 15, 11), mouth=(10, 14), ear_x=2,
                     eye="round", pal=HEAD_PAL, face_letters="", tent_n=0, big=True),
 )
+# Art round 4 (the in-game review: "premature starfield reveal"): while he wears a mask the head under it has no
+# starfield at all: the face is a shadow under the hair (Q, q), so nothing of the void shows round a mask's edge, in
+# a hit or in any tell. Only the unmasked phase (and the death's jolt, when the mask flies) shows the stars.
+_HIDE = str.maketrans({"V": "Q", "N": "Q", "*": "Q", "+": "Q", "E": "Q", "v": "q"})
+for _n in ("nyarl", "nyarl_turn"):
+    _sp = dict(HD.HEADS[_n])
+    _sp.update(map=_sp["map"].translate(_HIDE), pal=dict(_sp["pal"], Q=(48, 42, 74), q=(36, 31, 58)))
+    HD.HEADS[_n.replace("nyarl", "nyarl_m")] = _sp
 FACE = {"nyarl": (7, -7), "nyarl_turn": (1, -7)}        # the face's middle from the neck anchor (where the mask goes)
 
 
@@ -169,7 +180,7 @@ class NyHead(B.Head):
 
 
 def install_heads():
-    for name in ("nyarl", "nyarl_turn", "nyarl_back"):
+    for name in ("nyarl", "nyarl_turn", "nyarl_back", "nyarl_m", "nyarl_m_turn"):
         for st in (0, 1, 2, 3):
             B._HEADS[(name, st)] = NyHead(name, st)
 
@@ -249,193 +260,209 @@ NY = Char(name="nyarl", s=1.4, arm_w=4, neck=27, hip=50, skirt=6, ws=10, ww=7, w
           # (height 0-1, half-width at the back, at the front): padded square shoulders, a waist taken in, a slim hem
           profile=[(0, 5, 5), (0.06, 9, 9), (0.13, 11, 11), (0.3, 10, 10), (0.55, 8, 8), (0.72, 8, 8), (0.9, 9, 9), (1, 9, 9)],
           top=SUIT, top_sh=SUIT_SH, top_hi=SUIT_HI, sleeve=SUIT, cuff=SHIRT,
-          pants=(60, 60, 96), pants_sh=(40, 40, 66), shoe=SHOE, shoe_sh=SHOE_SH, shoe_hi=SHOE_HI, sole=SOLE,
+          pants=(78, 78, 120), pants_sh=(54, 54, 86), shoe=SHOE, shoe_sh=SHOE_SH, shoe_hi=SHOE_HI, sole=SOLE,
           shoe_h=3, shoe_len=8, detail=nyarl_detail, hand_skin=(GLOVE, GLOVE_SH),
           arms=w(a=w(h=(-6, 14), el="back"), b=w(h=(4, 5), el="fwd", z=72)))      # (the far hand: the mask stick at the chest)
 sc = lambda v: int(round(v * NY.s))
 
 
-# ------------------------------------------------------------------ the masks (13 x 15 maps, the face facing right)
-# letters: w the mask's face, s its shade, d a deep shade, G green, k an eyehole (the void behind), E a possessed eye
-# showing through it, g gold, c a crack, y a keyhole, m chrome, n chrome shade, t teal flicker, p violet flicker
-MASK_PAL = {"w": (244, 244, 238), "s": (198, 200, 214), "d": (150, 152, 172), "G": (70, 214, 96), "J": (30, 140, 60),
-            "k": VOID_D, "E": TEAL, "g": (246, 196, 64), "q": (255, 232, 140), "h": (188, 134, 34), "j": (132, 88, 26),
-            "W": (200, 186, 162), "S": (156, 142, 122), "D": (110, 98, 86), "c": (70, 58, 54), "y": (24, 20, 34),
-            "m": (236, 240, 250), "n": (170, 180, 204), "N": (110, 118, 146), "t": TEAL, "p": (172, 110, 255)}
+# ------------------------------------------------------------------ the masks (art round 4: 15-21 px, a silhouette and a colour block each)
+# The in-game review: "tiny masks that fail to differentiate phases". Each mask now covers the whole starfield face
+# and reads at 1x by its outline alone: Lean a white oval with a big green up-arrow, Team a round gold pie cut in
+# wedges, Candour an angular terracotta shield, cracked, with a keyhole mouth, Digital a wide chrome visor-mask with
+# a teal and violet band. Facing right; the eyeholes show the possessed teal (build.GLOW_THINGS).
+# letters: w face, s shade, G green, J green shade, k eyehole (the void behind), E a possessed eye; T terracotta,
+# L its light, S its shade, c a crack, y the keyhole; m chrome, l its sheen, n shade, N deep, t teal, p violet, g grille
+MASK_PAL = {"w": (246, 246, 240), "s": (188, 192, 210), "G": (64, 210, 92), "J": (28, 132, 58),
+            "k": (30, 22, 54), "E": TEAL,
+            "T": (208, 104, 66), "L": (240, 150, 104), "S": (150, 66, 46), "c": (66, 34, 30), "y": (22, 16, 26),
+            "m": (214, 220, 234), "l": (250, 252, 255), "n": (150, 158, 180), "N": (78, 82, 104), "t": TEAL,
+            "p": (176, 112, 255), "g": (44, 46, 62),
+            "q": (255, 226, 120), "o": (236, 178, 50), "h": (178, 122, 30), "j": (96, 60, 18)}
 MASKS = {
-    # Lean: a white mask, the near eye a bold green up-arrow (growth), the far eye a slit, a thin corporate smile
     "lean": """
-....wwwww....
-..wwwGwwwww..
-.wwwGGGwwwwws
-wwwGGGGGwwwss
-wwGGGGGGGwwss
-wwwwGGJwwkkss
-wwwwGGJwwkEss
-wwwwGGJwwwwss
-wwwwGGJwwwwss
-wwwwwwwwwwwss
-.wwwwwwwwwwss
-.wwwkkkkwwss.
-..wwwwwkwwss.
-...wwwwwwss..
-....wwwss....""",
-    # Self-Managing Teams: a flat gold disc cut into pie wedges, one wedge pulled out, two slit eyes
-    "team": """
-....hhhhh....
-..hqqqhgggh..
-.hqqqqhgggghh
-hqqqqqhgggghj
-hqqkkqhgkkghj
-hqqqEqhggEghj
-hhhhhhhhhhhhj
-hgggghgqqqqhj
-hgggghgqqqqhj
-.hggghgqqqqh.
-.hggghgqqqhj.
-..hgghgqqhj..
-...hhhhhhj...
-.............
-.............""",
-    # Radical Candour: cracked stoneware, a crack from brow to cheek, a keyhole for a mouth
+.....wwwww.....
+...wwwwwwwwws..
+..wwwwwGwwwwss.
+.wwwwwGGGwwwwss
+.wwwwGGGGGwwwss
+wwwwGGGGGGGwwss
+wwwGGGGGGGGGwss
+wwwwwwGGJwwwwss
+wwwwwwGGJwwwwss
+wkkkwwGGJwkkkss
+wwkEwwGGJwwEkss
+wwwwwwGGJwwwwss
+.wwwwwGGJwwwss.
+.wwkwwwwwwwkss.
+..wwkkkkkkkss..
+...wwwwwwwss...
+.....wwwss.....""",
     "candour": """
-....WWWWW....
-..WWWWcWWWW..
-.WWWWWcWWWWWS
-WWWWWcWWWWWSS
-WWWWWcWWWWWSS
-WWkkWWcWkkWSS
-WWkEWWWcWEkSS
-WWWWWWWcWWWSS
-WWWWWWcWWWWSS
-WWWWWWyyWWWSS
-.WWWWyyyyWWSS
-.WWWWWyyWWSS.
-..WWWWyyWWSS.
-...WWyyyySS..
-....WWWSS....""",
+..LLLLLLLLLLL..
+.LTTTTTcTTTTTS.
+LTTTTTTcTTTTTSS
+LTTTTTcTTTTTTSS
+LTTTTTcTTTTTTSS
+LkkkkTTcTkkkkSS
+LTkEkTTcTTkEkSS
+LTTTTTTTcTTTTSS
+LTTTTTTTcTTTTSS
+.LTTTTTyTTcTTS.
+.LTTTTyyyTTcTS.
+..TTTTyyyTTTS..
+..TTTTTyTTTTS..
+...TTTyyyTTS...
+....TTyyyTS....
+.....TTTTS.....
+......TTS......""",
+    "digital": """
+....lllllllllllll....
+..mmmmmmmmmmmmmmmmn..
+.mmmmmmmmmmmmmmmmmnn.
+mmmmmmmmmmmmmmmmmmmnn
+NNNNNNNNNNNNNNNNNNNNN
+NtttttttttpppppppppNN
+NtttttttttpppppppppNN
+NNNNNNNNNNNNNNNNNNNNN
+mmmmmmmmmmmmmmmmmmmnn
+.mmmmmmmmmmmmmmmmmnn.
+..mmmmmgngngngmmmmn..
+...mmmmgngngngmmnn...
+....mmmmmmmmmmmnn....
+......nnnnnnnnn......""",
 }
-DIGITAL = """
-....mmmmm....
-..mmmmmmmmm..
-.mmmmmmmmmmmn
-mmmmmmmmmmmnn
-mnnnnnnnnnnnN
-NtptptptptpNN
-NtptptptptpNN
-mNNNNNNNNNNNn
-mmmmmmmmmmmnn
-mmmmmmmmmmmnn
-.mmmmnnnnmmnn
-.mmmmmmmmmnn.
-..mmmmmmmmnn.
-...mmmmmmnn..
-....mmmnn....
-"""
-VISOR = """
-..mmmmmmmmmmmm.
-.mmmmmmmmmmmmnn
-mnnnnnnnnnnnnnN
-NtptptptptptpNN
-.NNNNNNNNNNNNN.
-"""
-MASK_EYES = {"lean": [(10, 6)], "team": [(4, 5), (9, 5)], "candour": [(3, 6), (9, 6)]}
+MASK_EYES = {"lean": [(3, 10), (11, 10)], "candour": [(3, 6), (11, 6)], "team": [(5, 5), (10, 5)]}
 
 
-def mask_art(kind, eyes="glow", flick=0):
-    rows = (VISOR if kind == "visor" else DIGITAL if kind == "digital" else MASKS[kind]).strip("\n").split("\n")
-    a = np.zeros((len(rows), max(len(r) for r in rows), 4), np.uint8)
-    for y, r in enumerate(rows):
-        for x, ch_ in enumerate(r):
-            if ch_ != ".":
-                col = MASK_PAL[ch_]
-                if kind in ("visor", "digital") and ch_ in "tp":      # the flicker: the teal and violet trade places frame by frame
-                    col = MASK_PAL["t" if ((x + flick) % 2 == (ch_ == "t")) else "p"]
-                a[y, x] = (*col, 255)
-    if kind in MASK_EYES:
-        for (x, y) in MASK_EYES[kind]:
-            if eyes == "shut":
-                a[y, x, :3] = VOID_D
-            elif eyes in ("wide", "flare"):
-                a[y, x, :3] = (255, 255, 255) if eyes == "flare" else (226, 255, 250)
+def team_map():
+    """Self-Managing Teams: a round gold disc of 16 px cut into six pie wedges (dark seams from a hub), the
+    wedges in two golds, a lit upper-left rim and a shaded lower-right one, two slit eyes."""
+    D, c = 16, 7.5
+    a = np.zeros((D, D, 4), np.uint8)
+    for y in range(D):
+        for x in range(D):
+            dx, dy = x - c, y - c
+            r = math.hypot(dx, dy)
+            if r > 7.9:
+                continue
+            ang = (math.degrees(math.atan2(-dy, dx)) + 360) % 360
+            wedge = int(((ang - 30) % 360) // 60)
+            col = MASK_PAL["q" if wedge % 2 else "o"]
+            off = min(abs(((ang - 30) % 60)), 60 - abs(((ang - 30) % 60)))
+            if r > 1.2 and r * math.sin(math.radians(off)) < 0.62:        # a seam: within half a pixel of a ray
+                col = MASK_PAL["j"]
+            elif r > 6.6:
+                col = MASK_PAL["q"] if dx + dy < -2 else MASK_PAL["h"] if dx + dy > 2 else col
+            a[y, x] = (*col, 255)
+    a[7:9, 7:9] = (*MASK_PAL["j"], 255)                                    # the hub
+    for (ex, ey) in MASK_EYES["team"]:                                     # the slits: a dark socket, a teal point
+        a[ey, ex - 1:ex + 2] = (*MASK_PAL["k"], 255)
+        a[ey, ex] = (*TEAL, 255)
     return a
 
 
-STICK, STICK_HI = (54, 40, 46), (120, 96, 96)
+def mask_art(kind, eyes="glow", flick=0):
+    if kind == "team":
+        a = team_map()
+    else:
+        rows = MASKS[kind].strip("\n").split("\n")
+        a = np.zeros((len(rows), max(len(r) for r in rows), 4), np.uint8)
+        for y, r in enumerate(rows):
+            for x, ch_ in enumerate(r):
+                if ch_ != ".":
+                    a[y, x] = (*MASK_PAL[ch_], 255)
+    if kind == "digital":                     # the band's scan: a bright column runs along it, frame by frame
+        bx = 1 + (flick * 3) % 18
+        for y in (5, 6):
+            a[y, bx, :3] = (186, 255, 238) if bx < 10 else (226, 200, 255)
+    for (x, y) in MASK_EYES.get(kind, []):
+        if eyes == "shut":
+            a[y, x, :3] = MASK_PAL["k"]
+        elif eyes in ("wide", "flare"):
+            a[y, x, :3] = (255, 255, 255) if eyes == "flare" else (226, 255, 250)
+    return a
+
+
+STICK, STICK_SH = (236, 200, 116), (160, 112, 52)          # a brass mask stick, 2 px: light on the dark suit and floor
+
+
+def rod(a, p0, p1, light, shade):
+    """A 2 px rod from p0 to p1: the lit pixel and, beside it (right of a steep rod, under a flat one), the shaded."""
+    (x0, y0), (x1, y1) = p0, p1
+    n = max(int(round(max(abs(x1 - x0), abs(y1 - y0)))), 1)
+    steep = abs(y1 - y0) >= abs(x1 - x0)
+    for k in range(n + 1):
+        X, Y = x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n
+        px(a, X, Y, light)
+        px(a, X + (1 if steep else 0), Y + (0 if steep else 1), shade)
 
 
 def t_nmask(x, y, mk="lean", to=(0, -14), eyes="glow", stick=True, flick=0):
-    """A mask on a stick: (x, y) the hand, `to` the middle of the mask from the hand. The stick (a thin
-    dark lacquered rod) runs from the hand to the mask's chin, or to its brow when the hand is above it;
-    `stick` False: worn or carried without one."""
+    """A mask on a stick: (x, y) the hand, `to` the middle of the mask from the hand. The stick (a 2 px brass
+    rod) runs from the hand to the mask's middle, under the mask; `stick` False: no stick."""
     art = mask_art(mk, eyes, flick)
     mh, mw = art.shape[:2]
     mx, my = x + to[0], y + to[1]
 
     def draw(a):
         if stick:
-            ex, ey = mx, (my + mh // 2 if y > my else my - mh // 2)
-            n = max(abs(ex - x), abs(ey - y), 1)
-            for k in range(n + 1):
-                X, Y = x + (ex - x) * k / n, y + (ey - y) * k / n
-                px(a, X, Y, STICK if k % 4 else STICK_HI)
+            rod(a, (x, y), (mx, my), STICK, STICK_SH)
         over(a, art, Cell.M + mx - mw // 2, Cell.M + my - mh // 2)
     return lay(draw)
 
 
 def t_visor(x, y, down=False, flick=0):
-    """The chrome visor of Digital Transformation, worn: pushed up on the brow, or lowered over the eyes
-    (anchored at the top of the head, "h")."""
-    art = mask_art("visor", flick=flick)
-
-    def draw(a):
-        over(a, art, Cell.M + x - 6, Cell.M + y + (8 if down else 1))
-    return lay(draw)
+    """(not used since art round 4: the Digital mask is the visor)"""
+    return bare(lambda a: None)
 
 
 def t_pointer(x, y, ln=14, ang=0, tip=True):
-    """A telescopic pointer: silver, thicker at the grip, a red tip; `ang` in degrees from pointing right
+    """A telescopic pointer: silver, 2 px, a dark grip and a red tip; `ang` in degrees from pointing right
     (a straight line: the pointer is a thing in the hand, drawn along its own line, nothing is rotated)."""
     def draw(a):
         dx, dy = math.cos(math.radians(ang)), math.sin(math.radians(ang))
-        for k in range(ln):
-            X, Y = x + dx * k, y + dy * k
-            px(a, X, Y, (212, 218, 232) if k % 5 else (150, 158, 182))
-            if k < 4:
-                px(a, X - dy, Y + dx, (150, 158, 182))
+        rod(a, (x, y), (x + dx * (ln - 1), y + dy * (ln - 1)), (226, 232, 246), (138, 146, 172))
+        rod(a, (x, y), (x + dx * 3, y + dy * 3), (70, 72, 92), (44, 46, 60))          # the grip
         if tip:
-            px(a, x + dx * ln, y + dy * ln, (240, 60, 70))
-            px(a, x + dx * (ln + 1), y + dy * (ln + 1), (240, 60, 70))
+            rod(a, (x + dx * ln, y + dy * ln), (x + dx * (ln + 1), y + dy * (ln + 1)), (255, 76, 80), (196, 40, 52))
     return lay(draw)
 
 
 def t_talkstick(x, y, up=10, down=8):
-    """The talking stick: a carved wooden staff held upright, bands of colour, a tuft of feathers on top."""
+    """The talking stick: a carved staff held upright, 2 px of light wood, bands of colour, a tuft of feathers."""
     def draw(a):
-        rect(a, x, y - up, x + 1, y + down, (160, 104, 58))
-        rect(a, x + 1, y - up, x + 1, y + down, (112, 70, 42))
-        for k, col in enumerate(((226, 56, 66), (255, 214, 72), (70, 160, 120))):
+        rect(a, x, y - up, x + 1, y + down, (222, 166, 98))
+        rect(a, x + 1, y - up, x + 1, y + down, (156, 104, 58))
+        for k, col in enumerate(((242, 66, 76), (255, 222, 80), (80, 200, 140))):
             rect(a, x, y - up + 2 + k * 3, x + 1, y - up + 2 + k * 3, col)
-        for (dx, dy, col) in ((-1, -up - 2, (246, 246, 240)), (0, -up - 3, (230, 120, 60)), (2, -up - 2, (246, 246, 240)),
-                              (-1, -up - 1, (230, 120, 60)), (2, -up - 1, (246, 246, 240))):
+        for (dx, dy, col) in ((-1, -up - 2, (250, 250, 244)), (0, -up - 3, (255, 140, 70)), (1, -up - 3, (250, 250, 244)),
+                              (2, -up - 2, (255, 140, 70)), (-1, -up - 1, (255, 140, 70)), (0, -up - 1, (250, 250, 244)),
+                              (1, -up - 1, (250, 250, 244)), (2, -up - 1, (250, 250, 244))):
             px(a, x + dx, y + dy, col)
     return lay(draw)
 
 
+MIC_POLE, MIC_POLE_SH = (226, 232, 246), (128, 136, 162)
+
+
 def t_micstand(x, y, up=16, down=12, level=True):
-    """A microphone stand: a chrome pole with a weighted round foot and a mic in its clip on top. Held
+    """A microphone stand: a 2 px chrome pole, a weighted round foot and a black mic in its clip on top. Held
     upright (by the hand at (x, y)), or `level` False: carried flat over the head in both hands."""
     def draw(a):
         if level:
-            rect(a, x, y - up, x, y + down, (196, 204, 222))
-            px(a, x + 1, y - up // 2, (120, 128, 150))
-            rect(a, x - 4, y + down, x + 4, y + down + 1, (70, 74, 96))       # the round foot
-            rect(a, x - 1, y - up - 4, x + 1, y - up - 1, (40, 40, 52))       # the mic
-            px(a, x, y - up - 4, (120, 124, 146))
+            rect(a, x, y - up, x + 1, y + down, MIC_POLE)
+            rect(a, x + 1, y - up, x + 1, y + down, MIC_POLE_SH)
+            rect(a, x - 4, y + down, x + 5, y + down + 1, (96, 100, 126))       # the round foot
+            rect(a, x - 4, y + down + 1, x + 5, y + down + 1, (60, 62, 82))
+            rect(a, x - 1, y - up - 5, x + 2, y - up - 1, (30, 30, 40))          # the mic
+            rect(a, x - 1, y - up - 5, x, y - up - 4, (130, 134, 160))
         else:
-            rect(a, x - up, y, x + down, y, (196, 204, 222))
-            rect(a, x + down, y - 4, x + down + 1, y + 4, (70, 74, 96))
-            rect(a, x - up - 4, y - 1, x - up - 1, y + 1, (40, 40, 52))
+            rect(a, x - up, y, x + down, y + 1, MIC_POLE)
+            rect(a, x - up, y + 1, x + down, y + 1, MIC_POLE_SH)
+            rect(a, x + down, y - 4, x + down + 1, y + 5, (96, 100, 126))
+            rect(a, x - up - 5, y - 1, x - up - 1, y + 2, (30, 30, 40))
+            rect(a, x - up - 5, y - 1, x - up - 4, y, (130, 134, 160))
     return lay(draw)
 
 
@@ -570,10 +597,12 @@ NY.frame_hook = frame_hook
 
 # ------------------------------------------------------------------ the mask pass
 def with_mask(f, kind):
-    """Put the phase's mask on the frame: at the face (the head's middle, worked out from the pose the
-    way render() places the head and the far hand), on a stick to the far hand; when the hand is out of
-    reach the mask goes with the hand (held up beside it) and the starfield shows. `mask`: "face"
-    (default), "hand", "fly" (knocked off, in the air), False (none: the back view, the sleeve)."""
+    """Put the phase's mask on the frame: at the face (the head's middle, worked out from the pose the way
+    render() places the head and the far hand), on a stick to the far hand wherever that hand goes: over the
+    head in a clap, out in front in a rally, down by the hip in the bow. Art round 4 (the in-game review:
+    "premature starfield reveal"): the mask never leaves the face before the unmasked phase, in every frame
+    and every tell. `mask`: "face" (default), "fly" (knocked off, in the air: the death's jolt), False (none:
+    the back view)."""
     mode = f.get("mask", "face")
     if mode is False or kind is None or f.get("back"):
         return f
@@ -585,14 +614,51 @@ def with_mask(f, kind):
     hx, hy = f.get("head", (0, 0))
     fx, fy = FACE["nyarl_turn" if f.get("turn") else "nyarl"]
     to = (sc(hx) + fx - sc(hb[0]) + f.get("mdx", 0), 1 + sc(hy) + fy - sc(hb[1]) - lag + f.get("mdy", 0))
-    if mode == "hand" or math.hypot(*to) > 22:
-        high = sc(hb[1]) < -6                                 # a hand over the head: the mask hangs from it, the brow covered, the stars below
-        to = (1 + f.get("mdx", 0), (10 if high else -11) + f.get("mdy", 0))
-        hx_abs = Cell.W // 2 + f.get("dx", 0) + sc(f.get("hipx", 0)) + f.get("shift", 0) + sc(hb[0])
-        to = (max(min(to[0], Cell.W - 8 - hx_abs), 7 - hx_abs), to[1])          # (held out at arm's length, kept in the cell)
     f["things"] = list(f.get("things", [])) + [T("nmask", "b", 0, 0, f.get("mz", 76), mk=kind, to=to,
                                                  eyes=f.get("eyes", "glow"), flick=f.get("flick", 0))]
     return f
+
+
+def rim_pass(sheet, st, cell):
+    """Art round 4 (the in-game review: "dark-indigo suit melting into dark-purple carpet"): a 1 px cool lilac
+    rim inside the outer ink line wherever it runs along the suit (jacket, sleeves, trousers, the hair and
+    headset): bright on the top and left edges, a dimmer lilac on the right edges, as the player has. Stage 3
+    gets rnd.finish first (its warm lift), then the same rim. Ink, tell contours, the possessed teal, the masks,
+    the shirt, the gloves and the soles are left alone; no pixel may cross the game's glow rule."""
+    if st == 3:
+        sheet = R.finish(sheet, st, cell)
+    CW, CH = cell
+    out = sheet.copy()
+    tells = [np.array(c) for c in TELLS.values()]
+    skip = {tuple(c) for c in MASK_PAL.values()} | {STICK, STICK_SH, SOLE, MIC_POLE, MIC_POLE_SH}
+    for r in range(sheet.shape[0] // CH):
+        for c in range(sheet.shape[1] // CW):
+            a = sheet[r * CH:(r + 1) * CH, c * CW:(c + 1) * CW]
+            if not a[..., 3].any():
+                continue
+            solid = a[..., 3] > 0
+            rgb = a[..., :3].astype(int)
+            ink = solid & (rgb == np.array(INK)).all(-1)
+            tell = np.zeros_like(ink)
+            for tc in tells:
+                tell |= solid & (rgb == tc).all(-1)
+            empty = ~solid | tell
+            nb = lambda m, dy, dx: np.roll(np.roll(m, dy, 0), dx, 1)
+            outer = ink & (nb(empty, 1, 0) | nb(empty, -1, 0) | nb(empty, 0, 1) | nb(empty, 0, -1))
+            lum_ = rgb @ np.array([0.299, 0.587, 0.114])
+            suit = solid & ~ink & ~tell & (np.abs(rgb[..., 0] - rgb[..., 1]) <= 14) & (rgb[..., 2] - rgb[..., 0] >= 12) \
+                & (lum_ < 150) & ~is_glow(a) & ~is_mint(a)
+            for col in skip:
+                suit &= ~(rgb == np.array(col)).all(-1)
+            hi = suit & (nb(outer, 1, 0) | nb(outer, 0, 1))            # an outer line above it or to its left
+            lo = suit & ~hi & nb(outer, 0, -1)                         # an outer line to its right
+            b = a.copy()
+            b[hi, :3] = RIM_HI
+            b[lo, :3] = RIM_LO
+            flip = is_glow(b) != is_glow(a)
+            b[flip] = a[flip]
+            out[r * CH:(r + 1) * CH, c * CW:(c + 1) * CW] = b
+    return out
 
 
 # ------------------------------------------------------------------ the poses
@@ -671,10 +737,9 @@ def base_rows(kind, near, near_up=None, visor=False, unmasked=False):
     run = sprint(reach=9, step=19, px=True, dx=-3, kick=6, knee=5, air=2, dip=2, hunch=4, shift=2, head=(2, 2), near=False, far=False,
                  things=lambda i: NEAR(tuck=True) + VIS(i) + ST(i) + ([DUST((-12, -1, 2), (-15, -3, 2))] if i % 2 == 0 else [SPEED(-16, 0)]),
                  extra=lambda i: w(arms=w(a=w(h=((-9, 9), (-10, 7), (-9, 9), (-10, 7))[i], el="back"), b=w(h=(5, 4), el="fwd", z=72))))
-    hit = build(HIT, w(add=NEAR() + VIS() + ST(), mdx=-3, mdy=3), w(add=NEAR() + VIS() + ST(), mdx=-1, mdy=1))
+    hit = build(HIT, w(add=NEAR() + VIS() + ST(), mdx=-1, mdy=1), w(add=NEAR() + VIS() + ST()))
     sur = build(SURPRISED, w(add=NEAR() + VIS() + ST()), w(add=NEAR() + VIS() + ST()), w(add=NEAR() + VIS() + ST()),
                 w(add=NEAR() + VIS() + ST()), w(add=NEAR() + VIS() + ST()))
-    sur[4]["mask"] = "hand"                                   # the roar: the mask thrown up and out, the starfield shown
     turn = turned(NY, arms=w(a=w(h=(-9, 13), el="back"), b=w(h=(3, 5), el="fwd", z=72)), things=NEAR() + VIS() + ST())
     # C: the keynote bow, the near sleeve drawn across the face; then down into his own shadow
     sleeve = lambda x, y: w(a=w(h=(x, y), el="fwd", z=82))
@@ -684,7 +749,7 @@ def base_rows(kind, near, near_up=None, visor=False, unmasked=False):
         w(bob=3, drop=1, hunch=5, head=(3, 4), legs=w(a=(-7, 0), b=(6, 0)), arms=mm(dict(arms=sleeve(8, 3)), dict(arms=w(b=w(h=(7, 9), el="fwd", z=72))))["arms"],
           things=NEAR(tuck=True) + VIS() + ST(), eyes="shut"),
         w(tell="body", bob=4, drop=2, hunch=8, head=(4, 7), legs=w(a=(-8, 0), b=(7, 0)),
-          arms=mm(dict(arms=sleeve(9, 5)), dict(arms=w(b=w(h=(12, 12), el="down", hand="open", z=72))))["arms"], mask="hand",
+          arms=mm(dict(arms=sleeve(9, 5)), dict(arms=w(b=w(h=(12, 12), el="down", hand="open", z=72))))["arms"],
           things=NEAR(tuck=True) + VIS() + ST(), eyes="shut"),
     ]
     ca = [
@@ -705,6 +770,8 @@ def finish_rows(rows, kind):
             continue
         for f in v:
             if isinstance(f, dict):
+                if kind is not None and not f.get("back") and not f.get("head_name"):
+                    f["head_name"] = "nyarl_m_turn" if f.get("turn") else "nyarl_m"
                 with_mask(f, kind)
     rows["death_poses"] = [with_mask(f, kind) if isinstance(f, dict) and i == 0 else f for i, f in enumerate(rows["death_poses"])]
     return rows
@@ -732,7 +799,7 @@ def micstand(up=False, tuck=False, fly=False, z=73):
         return T("micstand", "f", 18, -4, 84, up=14, down=6, level=False)
     if tuck:
         return T("micstand", "a", 0, 0, 66, up=12, down=10)
-    return T("micstand", "a", 0, 0, z, up=18 if up else 12, down=24 if up else 30)
+    return T("micstand", "a", 0, 0, z, up=16 if up else 10, down=24 if up else 30)
 
 
 # ------------------------------------------------------------------ the five phases
@@ -784,6 +851,10 @@ def lean_rows():
 def team_rows():
     rows = base_rows("team", talkstick)
     tuck = lambda: talkstick(tuck=True)
+    stick = lambda up, down: T("talkstick", "a", 0, 0, 75, up=up, down=down)
+    gleam = lambda i: T("stars", "a", 1, -10, 84, pts=((0, 0), (-4, 3), (4, 2))[:2 + i % 2], col=(255, 232, 110))
+    burst = lambda: T("lines", "a", 1, -10, 83, pts=((-8, -2, 3, False), (6, -2, 3, False), (-7, 3, 2, False), (6, 3, 2, False)),
+                      col=(255, 226, 96))
     clap = lambda: T("lines", "b", 0, 0, 83, pts=((-5, -6, 3, True), (3, -6, 3, True), (-8, -1, 3, False), (5, -1, 3, False)),
                      col=(255, 244, 170))
     rows.update(
@@ -795,7 +866,7 @@ def team_rows():
             w(toes=1, head=(0, -1), legs=w(a=(-5, 0), b=(5, 0)), arms=w(a=w(h=(-3, -9), el="up", hand="open_l", z=74), b=w(h=(7, -10), el="up", hand="open", z=74)),
               things=[tuck(), clap()]),
             w(tell="soft", toes=2, head=(0, -2), legs=w(a=(-5, 0), b=(5, 0)), arms=w(a=w(h=(1, -13), el="up", hand="open", z=74), b=w(h=(3, -13), el="up", hand="open", z=74)),
-              things=[tuck(), clap()], mask="hand"),
+              things=[tuck(), clap()]),
         ],
         attack=[
             w(hop=2, head=(0, -2), legs=w(a=(-5, 1), b=(5, 1)), arms=w(a=w(h=(1, -13), el="up", hand="open", z=74), b=w(h=(3, -13), el="up", hand="open", z=74)),
@@ -805,25 +876,29 @@ def team_rows():
             w(bob=1, head=(1, 1), legs=w(a=(-6, 0), b=(5, 0)), arms=w(a=w(h=(-7, 10), el="back"), b=w(h=(6, 5), el="fwd", z=72)),
               things=[tuck(), SWEAT(10, -8)]),
         ],
-        # B: the arms spread wide, the chest open, on the toes: the Venn circles close in on you; then the arms sweep in
+        # B: the rally (art round 4: while the volunteers stand he only facilitates and gives them Weekend): the
+        # talking stick raised high in the near hand, the far hand (the mask's) out in front, palm forward, the mask
+        # kept before the face on its stick; then the stick pumped twice with a burst of gold, and down
         windup_b=[
-            w(puff=1, legs=w(a=(-6, 0), b=(6, 0)), arms=w(a=w(h=(-9, 7), el="back", hand="open_l"), b=w(h=(9, 6), el="fwd", hand="open", z=72)),
-              things=[tuck()]),
-            w(puff=2, hunch=-1, head=(0, -1), legs=w(a=(-7, 0), b=(7, 0)), arms=w(a=w(h=(-13, 2), el="up", hand="open_l"), b=w(h=(13, 1), el="up", hand="open", z=72)),
-              things=[tuck()]),
-            w(tell="shot", puff=3, hunch=-2, toes=1, head=(0, -2), legs=w(a=(-8, 0), b=(8, 0)),
-              arms=w(a=w(h=(-15, -2), el="up", hand="open_l", z=72), b=w(h=(15, -3), el="up", hand="open", z=72)), things=[tuck()], mask="hand"),
+            w(bob=1, legs=w(a=(-5, 0), b=(5, 0)), arms=w(a=w(h=(-6, 3), el="back", z=74), b=w(h=(7, 4), el="fwd", hand="open", z=72)),
+              things=[stick(10, 8)]),
+            w(toes=1, head=(0, -1), legs=w(a=(-6, 0), b=(6, 0)), arms=w(a=w(h=(-9, -3), el="up", z=74), b=w(h=(10, 3), el="fwd", hand="open", z=72)),
+              things=[stick(11, 7)]),
+            w(tell="soft", toes=2, puff=1, head=(1, -2), legs=w(a=(-6, 0), b=(6, 0)),
+              arms=w(a=w(h=(-11, -8), el="up", z=74), b=w(h=(13, 1), el="fwd", hand="open", z=72)),
+              things=[stick(11, 6), gleam(0)]),
         ],
         attack_b=[
-            w(bob=2, hunch=1, head=(1, 1), legs=w(a=(-8, 0), b=(8, 0)), arms=w(a=w(h=(4, 3), el="down", hand="open", z=74, smear=(-14, -2)),
-                                                                           b=w(h=(7, 3), el="fwd", hand="open", z=72, smear=(15, -3))),
-              things=[tuck(), ARC(-4, 4, 16, 160, 260), ARC(4, 4, 16, -80, 20)]),
-            w(bob=3, drop=1, hunch=2, head=(1, 2), legs=w(a=(-7, 0), b=(7, 0)), arms=w(a=w(h=(2, 8), el="down", hand="open", z=74), b=w(h=(6, 7), el="fwd", z=72)),
-              things=[tuck()]),
+            w(hop=2, puff=1, head=(1, -2), legs=w(a=(-6, 1), b=(6, 1)),
+              arms=w(a=w(h=(-11, -9), el="up", z=74), b=w(h=(13, 0), el="fwd", hand="open", z=72)),
+              things=[stick(7, 9), burst(), gleam(1)]),
+            w(bob=1, head=(1, -1), legs=w(a=(-6, 0), b=(6, 0)),
+              arms=w(a=w(h=(-10, -6), el="up", z=74), b=w(h=(12, 2), el="fwd", hand="open", z=72)),
+              things=[stick(11, 7), gleam(2)]),
             mrg(RECOVER, things=[tuck(), SWEAT(10, -8)]),
         ],
     )
-    rows["tells"] = dict(windup="soft", windup_b="shot", windup_c="body")
+    rows["tells"] = dict(windup="soft", windup_b="soft", windup_c="body")
     rows["aim"] = {}
     return finish_rows(rows, "team")
 
@@ -837,7 +912,7 @@ def candour_rows():
             w(bob=2, legs=w(a=(-6, 0), b=(5, 0)), arms=w(a=w(h=(1, 8), el="down", z=74), b=w(h=(6, 8), el="fwd", z=72)), things=[flat()]),
             w(bob=-1, legs=w(a=(-5, 0), b=(4, 0)), arms=w(a=w(h=(0, -2), el="back", z=74), b=w(h=(6, -2), el="fwd", z=74)), things=[flat()]),
             w(tell="body", toes=3, head=(-1, -1), eyes="angry", legs=w(a=(-4, 0), b=(3, 0)),
-              arms=w(a=w(h=(0, -13), el="back", z=74), b=w(h=(6, -13), el="fwd", z=74)), things=[flat()], mask="hand"),
+              arms=w(a=w(h=(0, -13), el="back", z=74), b=w(h=(6, -13), el="fwd", z=74)), things=[flat()]),
         ],
         attack=[
             w(bob=3, hunch=2, head=(1, 2), eyes="angry", legs=w(a=(-8, 0), b=(8, 0)),
@@ -882,9 +957,9 @@ def digital_rows():
         # A: the visor pulled down over the eyes (a modem chirp), the pointer raised and sighted along, the far hand
         # (the mask's) under the near elbow
         windup=[
-            w(head=(0, -1), mdy=-7, flick=0, arms=w(a=w(h=(4, -3), el="fwd", z=80, hand="open"), b=w(h=(4, 3), el="fwd", z=72)),
+            w(head=(0, -1), flick=0, arms=w(a=w(h=(4, -3), el="fwd", z=80, hand="open"), b=w(h=(4, 3), el="fwd", z=72)),
               things=[P(75, 10, 73)]),
-            w(hipx=-1, bob=1, head=(1, 0), mdy=-2, flick=1, legs=w(a=(-6, 0), b=(6, 0)), arms=w(a=w(h=(6, 2), el="down", z=80), b=w(h=(5, 5), el="fwd", z=72)),
+            w(hipx=-1, bob=1, head=(1, 0), flick=1, legs=w(a=(-6, 0), b=(6, 0)), arms=w(a=w(h=(6, 2), el="down", z=80), b=w(h=(5, 5), el="fwd", z=72)),
               things=[P(-20, 10)]),
             w(tell="shot", hipx=-1, bob=2, head=(2, 1), eyes="angry", flick=2, legs=w(a=(-8, 0), b=(7, 0)),
               arms=w(a=w(h=(9, -1), el="down", z=80), b=w(h=(6, 3), el="fwd", z=72)), things=[P(0, 9)]),
@@ -907,10 +982,10 @@ def digital_rows():
               arms=w(a=w(h=(-11, 7), el="back", hand="open_l", z=10)), things=[flare(3), P(150, 7, 9), FEET()]),
         ],
         attack_b=[
-            w(hipx=4, bob=3, hunch=4, head=(4, 4), eyes="angry", flick=3, legs=w(a=(-13, 1, "down"), b=(10, 0)),
+            w(hipx=4, bob=3, hunch=4, head=(4, 4), eyes="angry", flick=3, mdx=-3, legs=w(a=(-13, 1, "down"), b=(10, 0)),
               arms=w(a=w(h=(-12, 4), el="up", z=10)),
               things=[flare(2), SPEED(-18, 0), SPEED(-16, 10), T("puffs", "s", -18, 14, 84, pts=((0, 0, 2), (-4, 3, 2), (-7, -2, 1)), col=(176, 120, 255))]),
-            w(hipx=4, bob=4, drop=2, hunch=5, head=(4, 6), flick=4, legs=w(a=(-11, 3, "down"), b=(9, 0)),
+            w(hipx=4, bob=4, drop=2, hunch=5, head=(4, 6), flick=4, mdx=-3, legs=w(a=(-11, 3, "down"), b=(9, 0)),
               arms=w(a=w(h=(-10, 8), el="back", z=10)), things=[flare(1)]),
             mrg(RECOVER, flick=5, things=[P(110, 10), SWEAT(10, -8)]),
         ],
@@ -1013,7 +1088,7 @@ NYARL_TYPES = [
     ("boss-nyarl-digital", (56, 80), 13, (0, 3), NY, digital_rows),
     ("boss-nyarl-unmasked", (56, 80), 13, (0, 3), NY, unmasked_rows),
 ]
-NY.post = R.finish
+NY.post = rim_pass
 
 
 def register(build):
