@@ -342,7 +342,7 @@ const QUEUE_TICKET := 99
 ## The board's two blank panels (props/now-serving.png).
 const SERVING_TOP := Rect2(4, 6, 96, 10)
 const SERVING_BOTTOM := Rect2(4, 19, 96, 10)
-const QUEUE_SIGN_AT := Vector2(8, 21)
+const QUEUE_SIGN_AT := Vector2(40, 22)
 
 
 ## Lore phase 4: an ending is still rolling.

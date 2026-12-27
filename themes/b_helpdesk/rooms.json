@@ -79,14 +79,14 @@
     {"rect": [642, 160, 168, 28], "blocksShots": true},
     {"rect": [120, 380, 248, 14], "blocksShots": false},
     {"rect": [592, 380, 248, 14], "blocksShots": false},
-    {"rect": [84, 446, 24, 20], "blocksShots": true}
+    {"rect": [84, 420, 24, 20], "blocksShots": true}
    ],
    "props": [
     {"sprite": "queue_chairs", "foot": [234, 188]},
     {"sprite": "queue_chairs", "foot": [726, 188]},
     {"sprite": "queue_belt", "foot": [244, 394]},
     {"sprite": "queue_belt", "foot": [716, 394]},
-    {"sprite": "queue_dispenser", "foot": [96, 466]}
+    {"sprite": "queue_dispenser", "foot": [96, 440]}
    ]
   }
  ]
