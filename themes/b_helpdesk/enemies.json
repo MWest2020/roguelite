@@ -4684,6 +4684,7 @@
    "sprite": "characters/boss-azathoth.png",
    "boss": true,
    "blind": true,
+   "untinted": true,
    "anchored": true,
    "spawn": [
     480,
@@ -4879,6 +4880,7 @@
    ],
    "frames": 4,
    "xp": 1,
+   "untinted": true,
    "anchored": true,
    "pool": 95,
    "hit_by_boss": 2.0,

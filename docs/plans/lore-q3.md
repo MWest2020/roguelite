@@ -903,4 +903,29 @@ First, for every floor: speech bubbles step away from the player (else drop belo
 |---|---|---|
 | Fight times | 171, 93, 306 s | 214, 149, 847 s at hp 120 (280, 210, 867 s at hp 170) |
 
-Lowering the hit points barely moved the slowest seed: the bot camps in a pool and the tiles eat its shots. The review fixes (the guard per piper, the tiles shove the player out, one tile fewer, the callers every 14 s) are not measured yet.
+Lowering the hit points barely moved the slowest seed: the bot camps in a pool and the tiles eat its shots. After the review fixes (the guard per piper, the tiles shove the player out, one tile fewer, the callers every 14 s), the same seeds took **193, 138 and 504 s**, about 1.1 to 1.7 times Nyarlathotep's.
+
+**Rescore at f2c83c1:**
+
+| Area | Opus | agy |
+|---|---|---|
+| Code | 7.5 | – |
+| Boss design | 6.5 | 5 |
+| Art | 7 | 4 |
+| Floor 16 | 6.5 | 4 |
+| Finale/ending | 7.5 | 4 |
+| Polish | 6 | 3 |
+
+Fixed after the rescore:
+- the boss-down banner says the switch is there, not "take the stairs";
+- the switch sits below the rack;
+- no options and no hitbox marker in the dark;
+- Rack 0 and the pipers keep their own colours (`untinted`; agy: the band's wash made the beige rack lavender);
+- the queue sign moved clear of the ticker.
+
+Open:
+- agy wants the mock's dark raised-floor server hall instead of the carpet;
+- the HUD, pedestals and stairs hidden during the ending;
+- directional volleys rather than rings, so baiting by sound matters more;
+- faction colours;
+- the beam's noise and the stems' crossfade.
