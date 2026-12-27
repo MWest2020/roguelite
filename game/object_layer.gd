@@ -864,3 +864,21 @@ func _court() -> void:
 		draw_rect(Rect2(fc + Vector2(-bw / 2.0 - 1, 4), Vector2(bw + 2, 5)), Color("#14121C"))
 		draw_rect(Rect2(fc + Vector2(-bw / 2.0, 5), Vector2(bw * done, 3)), Color("#F4ECFF"))
 		PixelDraw.ring(self, fc + Vector2(0, -8), float(fin.get("reach", 48.0)) * GameView.SCALE, Color("#F4ECFF", 0.4), 1, 10)
+
+
+## Lore phase 4 improvement round: the quarter 3 ending hides the room's objects (pedestals, the
+## way up, notes) and restores what was shown when it ends.
+var cinematic := false
+func set_cinematic(on: bool) -> void:
+	if on == cinematic:
+		return
+	cinematic = on
+	visible = not on
+	for sp in _sprites:
+		if not is_instance_valid(sp):
+			continue
+		if on:
+			sp.set_meta("cin_vis", sp.visible)
+			sp.visible = false
+		else:
+			sp.visible = bool(sp.get_meta("cin_vis", true))

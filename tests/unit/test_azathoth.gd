@@ -242,3 +242,15 @@ func test_no_finale_in_overtime() -> void:
 	for k in 5:
 		s.step(Vector2.ZERO, -1)
 	check(not s.finale_on, "no switch in overtime")
+
+
+## Improvement round: its packets are aimed volleys at the heard spot, not a ring; its hall has
+## its own floor.
+func test_aimed_volleys_and_its_own_hall() -> void:
+	var s := Util.sim("AZAT0012")
+	var t := type_of(s, "boss_azathoth")
+	var ids: Array = s.enemy_defs[t].get("attackIds", [])
+	var snore: Dictionary = s.enemy_defs[t]["attacks"][ids.find("azat_snore")]
+	check(float(snore.get("spread", 0.0)) < 90.0 and int(snore.get("volleys", 1)) >= 2, "aimed volleys")
+	var ar: Dictionary = s.enemy_defs[t]["arena"]
+	check(ResourceLoader.exists("res://themes/b_helpdesk/" + str(ar.get("base", ""))), "the hall's own base")
