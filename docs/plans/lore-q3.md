@@ -929,3 +929,23 @@ Open:
 - directional volleys rather than rings, so baiting by sound matters more;
 - faction colours;
 - the beam's noise and the stems' crossfade.
+
+## 18. Improvement round on phase 4 (27 Dec 2026)
+
+The coordinator's list after the phase 4 rescores:
+
+1. **The Centre's own floor:** an arena's `base` (a room base for the boss room, `room_view.gd` `_arena_base`). Rack 0's hall is a dark raised computer floor (`room/queue/hall.png`):
+   - perforated tiles, violet light through the seams;
+   - cables running to the walls;
+   - lighter spots for the pipers;
+   - a dimmed back wall with dead status lights.
+2. **The ending as a cinematic:** while the quarter 3 ending and the credits roll, the HUD, the pedestals, the way up and the drops are hidden (`hud.cinematic`, `object_layer.set_cinematic`); only the lines show.
+3. **Aimed volleys:** the snore is now three short volleys of packets at the heard spot instead of a ring round the rack, so moving after a shot matters.
+4. **Colours per party** (band `type_tints`): the Platform cold cyan, the Greats sea green, the Outer violet, on floor 16 only.
+5. **The beam is heard:** a beam makes noise every 0.25 s.
+6. **Crossfades:** the stems fade in while the room's loop fades out, and back, over 0.6 s.
+7. **Touch:** each tap on USE adds a third of the hold, so three taps switch it off, quick or slow. The prompt says so on touch.
+
+The queue sign now draws over the ticker (a champion banner had covered it).
+
+**Not judged by ear:** the hold music and its four stems have only been checked by numbers (loudness, sync, that the stems sum to the mix). A 55 s mp3 for listening (the queue loop rising, then the four stems dropping one by one) is in `~/.local/state/experiments/roguelite-lore4/roguelite-hold-music.mp3`.

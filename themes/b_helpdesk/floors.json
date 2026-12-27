@@ -2037,6 +2037,7 @@
    },
    "speech": 1,
    "quirk": {"elite": 1.3},
+   "type_tints": {"_doc": "Lore phase 4 improvement round: the three parties in their own colour (the Platform cold cyan, the Greats sea green, the Outer violet), on this band only", "de_developer": "#9FE6FF", "de_programmeur": "#9FE6FF", "de_prototype": "#9FE6FF", "de_dagon": "#A6F2C4", "de_marketeer": "#A6F2C4", "de_influencer": "#A6F2C4", "de_onderzoeker": "#F0B6FF", "de_ethicus": "#F0B6FF", "de_consultant": "#F0B6FF"},
    "queue_sign": true,
    "decor": false,
    "queue_music": true,

@@ -172,27 +172,55 @@ func stems_on(mask: int, dt: float) -> void:
 			add_child(pl)
 			_stems.append(pl)
 	if not stems_live:
+		# Improvement round: the stems fade in over STEM_FADE while the room's loop fades out.
 		stems_live = true
+		_stems_out = false
 		_drop_fading()
-		if _a != null:
-			_a.stop()
+		_loop_out = 1.0 if _a != null and _a.playing else 0.0
 		current = ""
-		for k in 4:
-			_stem_gain[k] = 1.0 if mask & (1 << k) else 0.0
-			_stems[k].volume_db = STEM_DB[k] + linear_to_db(maxf(_stem_gain[k], 0.0001))
-			_stems[k].play()
+		if not _stems[0].playing:
+			for k in 4:
+				_stem_gain[k] = 0.0
+				_stems[k].volume_db = linear_to_db(0.0001)
+				_stems[k].play()
+	if _loop_out > 0.0 and _a != null:
+		_loop_out = maxf(_loop_out - dt / STEM_FADE, 0.0)
+		_a.volume_db = linear_to_db(maxf(_loop_out, 0.0001))
+		if _loop_out <= 0.0:
+			_a.stop()
 	for k in 4:
 		var want := 1.0 if mask & (1 << k) else 0.0
-		_stem_gain[k] = move_toward(_stem_gain[k], want, dt / 0.6)
+		_stem_gain[k] = move_toward(_stem_gain[k], want, dt / STEM_FADE)
 		_stems[k].volume_db = STEM_DB[k] + linear_to_db(maxf(_stem_gain[k], 0.0001))
+
+
+const STEM_FADE := 0.6
+var _loop_out := 0.0
+var _stems_out := false
+var _loop_in := 1.0
 
 
 func stems_off() -> void:
 	if not stems_live:
 		return
+	# Improvement round: the stems fade out (in follow) and the room's loop fades back in.
 	stems_live = false
-	for pl in _stems:
-		pl.stop()
+	_stems_out = true
+	_loop_in = 0.0
+
+
+func _stems_fade_out(dt: float) -> void:
+	if not _stems_out:
+		return
+	var any := false
+	for k in 4:
+		_stem_gain[k] = move_toward(_stem_gain[k], 0.0, dt / STEM_FADE)
+		_stems[k].volume_db = STEM_DB[k] + linear_to_db(maxf(_stem_gain[k], 0.0001))
+		any = any or _stem_gain[k] > 0.0
+	if not any:
+		_stems_out = false
+		for pl in _stems:
+			pl.stop()
 
 
 func follow(sim: CoreSim, dt: float) -> void:
@@ -201,6 +229,7 @@ func follow(sim: CoreSim, dt: float) -> void:
 	live = true
 	if stems_live:
 		return
+	_stems_fade_out(dt)
 	var want := track_for(sim)
 	if want != current and tracks.has(want):
 		_switch(want)
@@ -208,6 +237,9 @@ func follow(sim: CoreSim, dt: float) -> void:
 		# The loop stopped on its own (a loop flag lost, the browser dropped the sample): back in.
 		current = ""
 		_switch(want)
+	if _loop_in < 1.0 and _a.playing and _fading == null:
+		_loop_in = minf(_loop_in + dt / STEM_FADE, 1.0)
+		_a.volume_db = linear_to_db(maxf(_loop_in, 0.0001))
 	if _fading != null:
 		_u = minf(_u + dt / CROSSFADE, 1.0)
 		_crossfade(_u)
@@ -278,6 +310,10 @@ func _drop_fading() -> void:
 
 func stop() -> void:
 	stems_off()
+	_stems_out = false
+	_loop_in = 1.0
+	for pl in _stems:
+		pl.stop()
 	_drop_fading()
 	_u = 1.0
 	if _a != null:

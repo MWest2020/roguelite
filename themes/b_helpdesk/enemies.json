@@ -1973,15 +1973,17 @@
    "recover": 0.3
   },
   "azat_snore": {
-   "_doc": "Lore phase 4, Azathoth (Estimated wait: 4 minutes): it snores: the cabinet rattles, a slow ring of square packets",
+   "_doc": "Lore phase 4, Azathoth (Estimated wait: 4 minutes): it snores: the cabinet rattles, then three short volleys of square packets aimed at the spot it heard (improvement round: aimed, not a ring, so moving after a shot matters)",
    "kind": "shot",
    "windup": 0.9,
    "shape": "card",
    "interval": 5.0,
    "delay": 2.0,
-   "speed": 70,
-   "count": 14,
-   "spread": 334,
+   "speed": 95,
+   "count": 5,
+   "spread": 36,
+   "volleys": 3,
+   "volley_gap": 0.35,
    "recover": 0.4
   },
   "azat_equaliser": {
@@ -4781,6 +4783,7 @@
    "arena": {
     "_doc": "Lore phase 4: the Centre: furniture out, the four pipers in the corners (guards), five dashboard tiles orbiting Rack 0 (tiles: world units; they stop shots both ways)",
     "clear": true,
+    "base": "room/queue/hall.png",
     "guards": {
      "type": "de_piper",
      "spots": [
