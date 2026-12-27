@@ -228,12 +228,15 @@ func money_pop(amount: int, at: Vector2) -> void:
 	_pops.append([("+" if amount > 0 else "-") + tr("UI_BUDGET_AMOUNT") % str(absi(amount)), GameView.to_screen(at) + Vector2(0, -26), POP_TIME, amount > 0])
 
 
-func toast(text: String, force := false) -> void:
+func toast(text: String, force := false, after_fight := false) -> void:
+	# Azathoth round 3 (review): `after_fight` toasts (the certificates) wait until a boss fight is
+	# over, in their own slot, so nothing else (a death line, the boss-down hint) is held or lost.
+	if after_fight and _boss_up():
+		_toast_later = text
+		return
 	# v0.13 (Mark: "unreadable due to overlap"): never on top of the floor banner or a title card;
 	# it waits for them (the latest one waiting wins).
-	# Azathoth round 3: nor during a boss fight (certificates and the like wait until it is over);
-	# `force`: the fight's own news (a boss's new phase).
-	if _banner_time > 0.0 or _intro_time > 0.0 or (not force and _boss_up()):
+	if _banner_time > 0.0 or _intro_time > 0.0:
 		_toast_pending = text
 		return
 	_toast_text = text
@@ -249,6 +252,7 @@ func busy() -> bool:
 
 func reset_run() -> void:
 	_toast_pending = ""
+	_toast_later = ""
 	_taunts.clear()
 	_pops.clear()
 	_banner_time = 0.0
@@ -332,6 +336,8 @@ func level_up(title: String, line: String) -> void:
 ## Lore phase 4: the Hold Queue's sign ("You are number N", queue_n; -1: no sign) and the finale's
 ## power-off (power_state 1: black and silent; 2: the "On?" prompt, power_t s into it).
 var queue_n := -1
+## Azathoth round 3: a toast held until the boss fight is over (toast's `after_fight`).
+var _toast_later := ""
 ## Lore phase 4 improvement round: the ending's cinematic (no HUD, only the lines).
 var cinematic := false
 var power_state := 0
@@ -456,7 +462,8 @@ func _voiceless_to_intercom() -> void:
 	for b in _barks:
 		var e: int = sim.enemies.slot_of(int(b[0]))
 		if e >= 0 and pack.enemy_defs()[sim.enemies.type[e]].get("voiceless", false):
-			if not str(b[1]).begins_with("WORD_"):
+			# (never over a panel already up: an item, a chest, the floor's own intercom)
+			if not str(b[1]).begins_with("WORD_") and _say_time <= 0.0 and _note_time <= 0.0 and _lore_time <= 0.0:
 				say(tr("UI_INTERCOM"), tr(str(b[1])))
 			continue
 		keep.append(b)
@@ -672,7 +679,10 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		return
 	if not waiting and not options_open and menu_page < 0 and not paused:
 		_toast_time -= dt
-		if not _toast_pending.is_empty() and _banner_time <= 0.0 and _intro_time <= 0.0 and not _boss_up():
+		if _toast_pending.is_empty() and not _toast_later.is_empty() and _toast_time <= 0.0 and not _boss_up():
+			_toast_pending = _toast_later
+			_toast_later = ""
+		if not _toast_pending.is_empty() and _banner_time <= 0.0 and _intro_time <= 0.0:
 			_toast_text = _toast_pending
 			_toast_time = TICKER_TOAST
 			_toast_pending = ""

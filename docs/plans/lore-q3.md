@@ -1091,3 +1091,8 @@ Mark's point was "not a mainframe", and the rack still dominated. This round:
   - toasts wait until the boss fight is over, except the fight's own phase names.
 - **No shimmer:** the mass fades in at full size instead of scaling.
 - **Balance** (the bot, the same seeds), after the hit points went down to 85 and the pipers take a tenth each, down to 0.6: Azathoth **105, 89, 407 s** against Nyarlathotep's 171, 93, 306 s, at most 1.33 times.
+
+Fixed after the review of this round:
+- **The drain:** it starts on the power-off frame itself; before, it never showed.
+- **Toasts:** only the certificates wait until a boss fight is over, in their own slot. Everything else (a death line, the boss-down hint, item feedback) shows as before.
+- **The intercom:** his lines never cover a panel that is already up.
