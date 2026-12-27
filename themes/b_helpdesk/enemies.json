@@ -4060,7 +4060,7 @@
    "ai": {
     "lead": 0.5
    },
-   "hp": 170,
+   "hp": 140,
    "speed": 40,
    "radius": 18,
    "hurtbox": {
