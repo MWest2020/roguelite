@@ -1096,3 +1096,4 @@ Fixed after the review of this round:
 - **The drain:** it starts on the power-off frame itself; before, it never showed.
 - **Toasts:** only the certificates wait until a boss fight is over, in their own slot. Everything else (a death line, the boss-down hint, item feedback) shows as before.
 - **The intercom:** his lines never cover a panel that is already up.
+- **The drain:** it plays in the cinematic. The HUD, the rewards, the way up and the achievement plate stay hidden from the power-off frame until after the ending.
