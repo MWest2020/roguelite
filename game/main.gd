@@ -1600,7 +1600,7 @@ func _physics_process(_delta: float) -> void:
 	# The hitbox is drawn above the HUD (style guide §3 rule 1), but not above a menu or the
 	# first screen's explainer.
 	_hitbox.visible = not _hud.waiting and not _hud.options_open and _hud.menu_page < 0 and not _shift_choice and not _front_up() and not _pause_open \
-		and _power_state == 0
+		and _power_state == 0 and not _q3_ending
 	_pause.visible = _pause_open and not _options_open and not _menu_open
 	_pause.touch_on = _touch.active
 	if _front != null:
