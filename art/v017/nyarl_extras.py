@@ -39,7 +39,7 @@ INK = B.INK
 SHEETS = ["boss-nyarl-lean", "boss-nyarl-team", "boss-nyarl-candour", "boss-nyarl-digital", "boss-nyarl-unmasked"]
 MOVES = {
     "boss-nyarl-lean": {"nyarl_gantt": "", "nyarl_pivot": "_b", "nyarl_crawl": "_c"},
-    "boss-nyarl-team": {"nyarl_volunteers": "", "nyarl_venn": "_b", "nyarl_crawl": "_c"},
+    "boss-nyarl-team": {"nyarl_volunteers": "", "nyarl_rally": "_b", "nyarl_crawl": "_c"},
     "boss-nyarl-candour": {"nyarl_candour_slam": "", "nyarl_spiral": "_b", "nyarl_crawl": "_c"},
     "boss-nyarl-digital": {"nyarl_burst": "", "nyarl_bounce": "_b", "nyarl_crawl": "_c"},
     "boss-nyarl-unmasked": {"nyarl_erupt": "", "nyarl_crescents": "_b", "nyarl_crawl": "_c"},
@@ -290,7 +290,14 @@ def main():
                   "order": "rows: colleague 0 (bun, blue cardigan), 1 (bald, green shirt), 2 (red curls, mustard); "
                            "columns: head looking left, centre, right",
                   "row_fit": "13 seats = 416 px along the bottom wall of a 480 x 270 room"},
-        icon="props/icon-duizendste-masker.png")
+        icon="props/icon-duizendste-masker.png",
+        # art round 4: the Town Hall's furniture (art/nyarl-props/build.py)
+        arena={"av_rack": {"path": "props/av-rack.png", "size": [22, 52], "note": "a cover pillar, drawn twice (mid-left, mid-right)"},
+               "projector": {"path": "props/projector.png", "size": [96, 40], "note": "on the back wall, lit and empty",
+                             "slides": [f"props/projector-{k}.png" for k in range(5)],
+                             "slide_order": ["lean", "team", "candour", "digital", "unmasked"]},
+               "stage_lip": {"path": "props/stage-lip.png", "size": [32, 12], "tile": "horizontal",
+                             "note": "the stage's front edge between the arena and the audience; row 11 is a half-transparent shadow"}})
     br = dict((t[0], t[5]) for t in B.TYPES)["boss-buddy"]()
     summary["boss_buddy"] = {"sheet": "anim/boss-buddy.png", "cracked_sheet": "anim/boss-buddy-cracked.png",
                              "variants": {"3": "anim/boss-buddy-c3.png"}, "cracked_variants": {"3": "anim/boss-buddy-cracked-c3.png"},

@@ -856,3 +856,42 @@ Same provenance (claude-opus-5-5, no image model, no reference images); same run
 - **Known limits.** Stage 0 and stage 3 differ only by `rnd.finish` (he is the same thing on every floor).
   The Lean A sweep has no aim cell (the Gantt wall is not thrown from the hand). Some tells take the mask
   away from the face (the clap, the spread arms, the stand overhead) and show the starfield.
+
+### Art round 4: Nyarlathotep readable, the Town Hall's furniture (27 Dec 2026)
+
+- **Provenance.** Model: Claude (claude-opus-5-5, Claude Code session), 2026-12-27. No image model, no
+  reference images: deterministic code (Pillow + numpy; the starfield slide's specks use a fixed seed). After the
+  in-game review ("dark-indigo suit melting into dark-purple carpet", "tiny masks that fail to differentiate
+  phases", "unreadable stick/mic-stand props", "premature starfield reveal during Phase 2 summon", arena 3.5/10).
+- **Run** (each from `/tmp`, one at a time):
+  `uv run --quiet --with pillow --with numpy python <repo>/art/v017/build.py --only boss-nyarl-lean,boss-nyarl-team,boss-nyarl-candour,boss-nyarl-digital,boss-nyarl-unmasked`,
+  `uv run --quiet --with pillow --with numpy python <repo>/art/nyarl-props/build.py`,
+  `uv run --quiet --with pillow --with numpy python <repo>/art/v017/nyarl_extras.py [summary.json]`,
+  `uv run --quiet --with pillow --with numpy python <repo>/art/v017/nyarl_check.py <out dir> [--all]` (writes
+  `art4-check-*.png` and counts any starfield pixel shown before the unmasked phase: none).
+- **Suit**: a value step lighter (jacket `#545482`, trousers `#4e4e78`) and a 1 px cool lilac rim inside the outer
+  ink (`#c4b8fa` on the top and left edges, `#867cc4` on the right ones) on jacket, sleeves, trousers, hair and
+  headset (`nyarl.rim_pass`, the sheets' `post`; stage 3 gets `rnd.finish` first). Ink line kept.
+- **Masks** (15-21 px, each its own silhouette and colour block, held before the face on a 2 px brass stick): Lean a
+  white oval with a big green up-arrow; Team a round gold disc in six wedges with dark seams; Candour an angular
+  terracotta shield, cracked, with a keyhole mouth; Digital a wide chrome visor-mask with a teal and violet band
+  (a scan runs along it). Unmasked: the starfield face.
+- **No early starfield**: before the unmasked phase the mask stays on the face in every frame (the clap, the mic
+  stand overhead, the roar, the bow, hits); under a mask the head has no starfield at all (`nyarl_m` heads: a
+  shadow under the hair). Only the death's jolt (the mask flies) and the unmasked sheet show the stars.
+- **Props in hand**: the mic stand's pole is 2 px chrome with a dark foot and mic; the pointer is 2 px with a dark
+  grip; the talking stick a lighter wood with brighter bands.
+- **Team B is the rally** (moves now `nyarl_volunteers` "", `nyarl_rally` "_b", `nyarl_crawl` "_c"; tell
+  `soft`): the talking stick raised high in the near hand, the far hand out in front, palm forward, the mask still
+  on its stick before the face; then the stick pumped with a burst of gold. A is the two-clap summon as before.
+- **Arena** (`art/nyarl-props/build.py`, drawn in plain colours and put through `style_pass.furniture` with the
+  slate line; only the small lights and the slides are added after it; no text anywhere): `props/av-rack.png`
+  (22 x 52: patch panel and leads, switch and server with status lights, an amplifier with knobs and a meter, a
+  vent grille, a cable loop, on a plinth), `props/projector.png` (96 x 40, a pull-down screen: housing, black
+  border, bottom bar and pull tab; lit, empty) and `props/projector-0.png` to `-4.png` (the same screen with a
+  slide: Lean's green arrow over rising bars, Team's gold pie, Candour's cracked keyhole shield, Digital's visor
+  band on scan lines, Unmasked's starfield), `props/stage-lip.png` (32 x 12, tileable: the stage's top edge with
+  a lilac nosing, the front face in panels with an amber step light every 32 px, a half-transparent shadow row).
+- **Unchanged**: anchors, strides ([8, 19] on every sheet), the aim strip, the bulge, the audience, the icon.
+- **Known limits.** Stage 0 and 3 still differ only by `rnd.finish`. The digital charge frames hold the visor 3 px
+  back so it stays in the cell. The rack's lights are one still image (a blink would need frames or a shader).

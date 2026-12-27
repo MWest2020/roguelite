@@ -288,6 +288,13 @@ func _add_obstacle(box: Rect2i, shots: bool) -> void:
 	breakable.append(0)
 
 
+## Lore phase 3 (an enemy's `arena`, CoreSim._apply_arena): a solid piece added after the room was
+## made (a pillar, the stage lip); the grids are rebuilt.
+func add_fixture(box: Rect2i, shots: bool) -> void:
+	_add_obstacle(box, shots)
+	_build_grids()
+
+
 ## A breakable screen on open floor, away from the doors, the player's start and the other
 ## furniture; kept only when every door can still be reached from the start (a few tries, then
 ## none).
