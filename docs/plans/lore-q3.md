@@ -1007,3 +1007,69 @@ The open points of §18's rescores:
   - the board sits clear of the HUD's status icons;
   - the ending's lines sit in the lower third, clear of the rack;
   - the green status lamp is 4 px with a glow.
+
+## 22. Azathoth, the idiot god: a lore check and the redesign (27 Dec 2026)
+
+Mark (mail, 27 Dec 2026, 10:46): "Azathoth moet een cosmic horror zijn, geen mainframe. Het kan het mainframe overgenomen hebben in zijn slaap, maar check lore accuracy. Azathoth is the idiot god."
+
+### What the canon says
+
+These are Lovecraft's own texts, all public domain (he died in 1937), read at hplovecraft.com. The quotes are verbatim.
+
+- **The Dream-Quest of Unknown Kadath** (the warning in the cavern of flame, early in the text):
+  - "that last amorphous blight of nethermost confusion which blasphemes and bubbles at the centre of all infinity";
+  - "the boundless daemon-sultan Azathoth, whose name no lips dare speak aloud";
+  - "amidst the muffled, maddening beating of vile drums and the thin, monotonous whine of accursed flutes";
+  - "to which detestable pounding and piping dance slowly, awkwardly, and absurdly the gigantic ultimate gods";
+  - "the blind, voiceless, tenebrous, mindless Other Gods whose soul and messenger is the crawling chaos Nyarlathotep".
+  - Later, the merchants' galley: "the ultimate nighted throne of the daemon Azathoth in the formless central void".
+- **The Haunter of the Dark** (Blake's delirium, the night of 30 July): "the blind idiot god Azathoth, Lord of All Things, encircled by his flopping horde of mindless and amorphous dancers, and lulled by the thin monotonous piping of a daemoniac flute held in nameless paws". Here Nyarlathotep is called an "avatar", not a messenger.
+- **The Dreams in the Witch House:**
+  - "the throne of Chaos where the thin flutes pipe mindlessly";
+  - "the mindless entity Azathoth, which rules all time and space from a curiously environed black throne at the centre of Chaos";
+  - "that ultimate void of Chaos wherein reigns the mindless daemon-sultan Azathoth".
+  - Nyarlathotep is "the deputy or messenger of hidden and terrible powers".
+- **Fungi from Yuggoth, XXII "Azathoth":**
+  - "Here the vast Lord of All in darkness muttered";
+  - "They danced insanely to the high, thin whining / Of a cracked flute clutched in a monstrous paw";
+  - the daemon: "I am His Messenger" (the body of the sonnet names neither god).
+- **"Azathoth" (the 1922 fragment)** uses the name only as its title. Its prose describes a dreamer, not the god.
+- **"Nuclear chaos"** is not in these five texts. As far as I know, the phrase is in The Whisperer in Darkness; I did not check that text this round.
+
+### What follows for the game
+
+- **Kept, because it is canon:**
+  - Azathoth is blind and mindless, so the hunt by sound stays: he cannot see you, he only hears.
+  - The thin, monotonous piping lulls him ("lulled by the thin monotonous piping", The Haunter of the Dark): the four pipers stay, as the hold music that lulls him.
+  - The mindless dancers circle him.
+  - Nyarlathotep, the boss of floor 15, comes before him. In the Dream-Quest he is "soul and messenger" of the Other Gods; only the Fungi sonnet's daemon says "I am His Messenger", and that sonnet's body names neither god. So "Azathoth's messenger" is a fair reading, not a quote.
+- **Our own conceit, not canon:** no text calls Azathoth asleep or waking. He is "lulled", he "gnaws hungrily", "in darkness muttered". "Asleep in the rack" and "sleeps again" are the game's reading of "lulled", on Mark's word ("in zijn slaap").
+- **Changed:**
+  - Azathoth is the god, not the machine. Asleep, he has seeped into Rack 0, the oldest thing in the building; the rack is only his vessel.
+  - **Phase 1:** the possessed mainframe.
+  - **Phase 2 (70 %):** the rack bursts, and the formless, bubbling, blind mass pours out behind it, far too big for the hall. The orbiting tiles turn into his amorphous dancers.
+  - **Phase 3 (40 %):** B.U.D.D.Y. 2.0 clamps onto the mass to "migrate" him, as before.
+- **The ending, in canon terms:**
+  - The power switch cuts the vessel. In the dark, he drains back out of the building, beyond the queue.
+  - When you turn it on again, the hold music starts again: the piping that lulls him. Far beyond the queue, the blind god stops bubbling and sleeps.
+  - The joke stays: the hold music is load-bearing.
+- **Not used:**
+  - any later or modern design of him;
+  - drums as a mechanic: they are only in the Dream-Quest's scene, and the hold music's beat stem already carries them.
+
+### Built
+
+- **Phase 1:** the possessed rack. A faint violet seep leaks at its seams, and a slow bubble rises behind the smoked glass.
+- **Phase 2 (70 %):** the rack bursts.
+  - A crack splits it, the front is torn open, the reels hang loose, and a blind, starry, bubbling mass spills out over the plinth. It does every move itself.
+  - Behind it, the god: a formless heap of void with stars, bubbles, short pseudopods and pale blind bulges, far too big for the hall (`props/azathoth-mass.png`). It grows out of the rack over a second, with a puff of starry void at the burst.
+  - The orbiting tiles become his mindless amorphous dancers.
+  - The ticker: "Your call has been picked up. By something very big."
+- **Phase 3 (40 %):** B.U.D.D.Y. 2.0's teal clamps and cables on the mass ("Migrating core to the cloud: 2 %").
+- **The sheets now change at the roar.** Only a boss whose phase opens with a crawl (Nyarlathotep) waits for it. Until now Rack 0 kept its first sheet all fight, and so did B.U.D.D.Y. 2.0, whose cracked screen now shows at 50 % as it was drawn to.
+- **Lines (NL and EN):**
+  - the bestiary (the blind idiot god asleep in his vessel);
+  - the switch's banner ("the thing from the rack sinks back");
+  - the ending: the hold music starts again, and "far beyond the queue, something vast and blind stops bubbling. It sleeps again."; the last line is "Leave the music on.";
+  - one intercom bark ("The pipers play. He sleeps. Keep it that way.").
+- **Balance** (the bot, the same seeds): Azathoth **112, 163, 600 s** against Nyarlathotep's 171, 93, 306 s. The slow seed went from 390 to 600 s (36,006 ticks: a real kill, not a cap). The boss's attacks are unchanged; the probe now builds floor 16's real rooms on the way.

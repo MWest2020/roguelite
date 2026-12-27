@@ -11,6 +11,15 @@ command line.
                           cell sizes, anchors, move sets, strides, prop and shot sizes (from the drawn files)
 
   cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/v017/azathoth_check.py <out dir>
+
+  --cosmic (lore §22, the rack bursts): only these, no json needed:
+  cosmic-check-<base>.png the three boss sheets (dozing, burst, migration), stage 0 beside -c3, as above
+  cosmic-check-props.png  props/azathoth-mass.png (4 frames on the hall floor, the rack's feet marked), the dancers at
+                          6x and 1x, the three burst stills at 2x and 1x
+  cosmic-check-hall.png   a 480 x 270 mock of the boss hall in phase 2 (room/queue/hall.png): the mass behind the
+                          burst rack, four dancers orbiting, four pipers in the corners with their pools, pink shots, a
+                          player; -2x the same at 2x
+  cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/v017/azathoth_check.py <out dir> --cosmic
 """
 import json
 import sys
@@ -63,7 +72,7 @@ def tell_strip(sheet, cell, rows):
     return out
 
 
-def sheet_check(base, cell, out_dir):
+def sheet_check(base, cell, out_dir, prefix="azat-check-"):
     a = Image.open(ANIM / f"{base}.png").convert("RGBA")
     b = Image.open(ANIM / f"{base}-c3.png").convert("RGBA")
     s = 2 if cell[0] >= 90 else 3
@@ -74,7 +83,7 @@ def sheet_check(base, cell, out_dir):
     W = pa.width + pb.width + 12
     im = Image.new("RGBA", (max(W, ts.width), pa.height + ts.height + 12), (12, 14, 20, 255))
     im.paste(pa, (0, 0)); im.paste(pb, (pa.width + 12, 0)); im.paste(ts, (0, pa.height + 12))
-    im.save(out_dir / f"azat-check-{base}.png")
+    im.save(out_dir / f"{prefix}{base}.png")
 
 
 def props_check(out_dir):
@@ -232,9 +241,100 @@ def metadata(out_dir, extra):
     (out_dir / "azat-art.json").write_text(json.dumps(meta, indent=1) + "\n")
 
 
+FOOT = (240, 159)                  # Rack 0's feet in the hall: spawn (480, 270) world -> (240, 141) + 18 (object_layer.gd)
+MASS_FOOT = (160, 150)
+BURST_FOOT = (70, 119)
+
+
+def cosmic_props(out_dir):
+    P = THEME / "props"
+    mass = Image.open(P / "azathoth-mass.png").convert("RGBA")
+    dan = Image.open(P / "azathoth-dancers.png").convert("RGBA")
+    bur = Image.open(P / "azathoth-burst.png").convert("RGBA")
+    hall = Image.open(THEME / "room" / "queue" / "hall.png").convert("RGBA")
+    fw = mass.width // 4
+    floor_ = hall.crop((80, 60, 80 + fw, 60 + mass.height))
+    row = Image.new("RGBA", (fw * 4 + 12, mass.height), (12, 14, 20, 255))
+    for f in range(4):
+        tile = floor_.copy()
+        tile.alpha_composite(mass.crop((f * fw, 0, (f + 1) * fw, mass.height)))
+        a = np.asarray(tile).copy()
+        x, y = MASS_FOOT
+        a[y, x - 4:x + 5] = (255, 240, 90, 255); a[y - 4:y + 5, x] = (255, 240, 90, 255)   # the rack's feet
+        row.paste(Image.fromarray(a), (f * (fw + 4), 0))
+    big_d = Image.new("RGBA", (dan.width + 8, dan.height + 8), (*FLOOR, 255))
+    big_d.alpha_composite(dan, (4, 4))
+    big_d = big_d.resize((big_d.width * 6, big_d.height * 6), Image.NEAREST)
+    bw = Image.new("RGBA", (bur.width + 8, bur.height + 8), (*FLOOR, 255))
+    bw.alpha_composite(bur, (4, 4))
+    a = np.asarray(bw).copy()
+    for f in range(3):
+        x, y = 4 + f * (bur.width // 3) + BURST_FOOT[0], 4 + BURST_FOOT[1]
+        a[y, x - 3:x + 4] = (255, 240, 90, 255)
+    bw = Image.fromarray(a)
+    bw2 = bw.resize((bw.width * 2, bw.height * 2), Image.NEAREST)
+    W = max(row.width, bw2.width, big_d.width + bw.width + 12)
+    H = row.height + 8 + bw2.height + 8 + max(big_d.height, bw.height)
+    out = Image.new("RGBA", (W, H), (12, 14, 20, 255))
+    out.paste(row, (0, 0))
+    out.paste(bw2, (0, row.height + 8))
+    y = row.height + 8 + bw2.height + 8
+    out.paste(big_d, (0, y)); out.paste(bw, (big_d.width + 12, y))
+    out.save(out_dir / "cosmic-check-props.png")
+
+
+def cosmic_hall(out_dir):
+    import math
+    room = Image.open(THEME / "room" / "queue" / "hall.png").convert("RGBA")
+    mass = Image.open(THEME / "props" / "azathoth-mass.png").convert("RGBA")
+    boss = Image.open(ANIM / "boss-azathoth-awake.png").convert("RGBA")
+    piper = Image.open(ANIM / "de-piper.png").convert("RGBA")
+    dan = Image.open(THEME / "props" / "azathoth-dancers.png").convert("RGBA")
+    J = THEME / "projectiles"
+    fw = mass.width // 4
+    room.alpha_composite(mass.crop((fw, 0, 2 * fw, mass.height)), (FOOT[0] - MASS_FOOT[0], FOOT[1] - MASS_FOOT[1]))
+    spots = [(60, 81), (420, 81), (60, 226), (420, 226)]
+    for (x, y) in spots:
+        room = pool(room, x, y + 4, 44, 26, 0.16, (255, 231, 168))
+    for i, (x, y) in enumerate(spots):
+        put(room, cellim(piper, (32, 56), 0, i % 4), x, y + 18)
+    put(room, cellim(boss, (96, 112), 0, 1), FOOT[0], FOOT[1])
+    cx, cy = FOOT[0], FOOT[1] - 18
+    for i, t in enumerate((25, 115, 205, 295)):                 # the tiles' orbit: radius 150 world units = 75 px
+        x, y = cx + 75 * math.cos(math.radians(t)), cy + 75 * math.sin(math.radians(t))
+        d = dan.crop((26 * i, 0, 26 * (i + 1), 26))
+        room.alpha_composite(d, (int(x - 13), int(y - 13)))
+    spk = THEME / "characters" / "speler.png"
+    if spk.exists():
+        pl = Image.open(spk).convert("RGBA")
+        put(room, pl.crop((0, 0, pl.width // 6, pl.height)), 330, 250)
+    shots = [("e-bigdiamond", 300, 205), ("e-bigdiamond", 286, 214), ("e-bigdiamond", 314, 196), ("e-packet", 150, 70),
+             ("e-packet", 170, 52), ("e-packet", 318, 58), ("e-packet", 336, 84), ("e-eqbar", 120, 120), ("e-eqbar", 360, 120),
+             ("e-static", 200, 40), ("e-note", 90, 96), ("e-note", 392, 214), ("e-bigdiamond", 236, 30), ("e-packet", 108, 150),
+             ("e-static", 372, 160)]
+    for n, x, y in shots:
+        im = Image.open(J / f"{n}.png").convert("RGBA")
+        room.alpha_composite(im, (x - im.width // 2, y - im.height // 2))
+    fw_ = THEME / "room" / "queue" / "front-wall.png"
+    if fw_.exists():
+        room.alpha_composite(Image.open(fw_).convert("RGBA"))
+    room.save(out_dir / "cosmic-check-hall.png")
+    room.resize((960, 540), Image.NEAREST).save(out_dir / "cosmic-check-hall-2x.png")
+
+
+def cosmic(out_dir):
+    for base, cell, _n in SHEETS[:3]:
+        sheet_check(base, cell, out_dir, prefix="cosmic-check-")
+    cosmic_props(out_dir)
+    cosmic_hall(out_dir)
+
+
 def main():
     out_dir = Path(sys.argv[1])
     out_dir.mkdir(parents=True, exist_ok=True)
+    if "--cosmic" in sys.argv:
+        cosmic(out_dir)
+        return
     for base, cell, _n in SHEETS:
         sheet_check(base, cell, out_dir)
     props_check(out_dir)
