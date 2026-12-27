@@ -996,6 +996,10 @@ func _draw() -> void:
 		return
 	# Lore phase 4 improvement round: while the quarter 3 ending rolls, only its lines (no HUD).
 	if cinematic:
+		# (the dark and "On?" belong to the cinematic too: the drain hands over to them)
+		if power_state > 0:
+			_power_overlay()
+			return
 		_ending_plates()
 		return
 	draw_rect(Rect2(0, 0, GameView.SIZE.x, BAND), _c("ink"))
@@ -1166,13 +1170,7 @@ func _floor_ui() -> void:
 		_plated(_font, FONT_SIZE, _level_title, 140.0)
 		_plated(_small, SMALL_SIZE, _level_line, 152.0)
 	if power_state > 0:
-		# Lore phase 4: off. Black, nothing, then the question.
-		draw_rect(Rect2(Vector2.ZERO, Vector2(GameView.SIZE)), Color(0, 0, 0, 1))
-		if power_state == 2:
-			var blink := int(power_t * 2.0) % 2 == 0
-			_centred_text(_font, FONT_SIZE, tr("FINALE_ON") + (" _" if blink else "  "), 136.0, _c("paper"))
-			if power_t >= 10.0:
-				_centred_text(_small, SMALL_SIZE, tr("FINALE_INTERCOM"), 160.0, _c("wall"))
+		_power_overlay()
 		return
 	_ending_plates()
 
@@ -1991,3 +1989,14 @@ func _boss_up() -> bool:
 		if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
 			return true
 	return false
+
+
+
+## Lore phase 4: off. Black, nothing, then the question.
+func _power_overlay() -> void:
+	draw_rect(Rect2(Vector2.ZERO, Vector2(GameView.SIZE)), Color(0, 0, 0, 1))
+	if power_state == 2:
+		var blink := int(power_t * 2.0) % 2 == 0
+		_centred_text(_font, FONT_SIZE, tr("FINALE_ON") + (" _" if blink else "  "), 136.0, _c("paper"))
+		if power_t >= 10.0:
+			_centred_text(_small, SMALL_SIZE, tr("FINALE_INTERCOM"), 160.0, _c("wall"))
