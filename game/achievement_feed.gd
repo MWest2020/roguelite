@@ -286,7 +286,13 @@ func tick(sim: CoreSim) -> Array:
 			got += progress.add("invoice_best", int(sim.invoice), true)
 		if sim.tick > 0 or sim.floor_index == 0:
 			got += progress.add("floor_best", sim.floor_index + 1, true)
-		if sim.quarter >= 2:
+		# Lore phase 2: overtime is the floors past the last band (quarter 3, the R&D floor, is no
+		# overtime); the count stays the overtime round as before.
+		var n_bands: int = (sim.floor_cfg.get("floors", []) as Array).size()
+		if n_bands > 0 and sim.floor_index >= n_bands:
+			var last_q := int((sim.floor_cfg["floors"] as Array)[n_bands - 1].get("quarter", 1)) - 1
+			got += progress.add("overtime_best", sim.quarter - last_q, true)
+		elif n_bands == 0 and sim.quarter >= 2:
 			got += progress.add("overtime_best", sim.quarter - 1, true)
 		_floor_tick = sim.tick
 		_floor_hits = sim.hits_taken

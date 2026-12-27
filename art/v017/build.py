@@ -1316,8 +1316,12 @@ def render(ch, stage=0, **p):
     fx_of = (lambda v: int(round(v))) if g("feet_px", False) else (lambda v: int(round(sc(v) * sk_)))
     LAST["feet"] = dict(a=fx_of(la[0]), b=fx_of(lb[0]))      # where each foot stands, from the cell's centre (art/v017/stride.py)
     stiff_ = g("stiff", False)
-    layers.append((20, draw_leg(ch, (cx + hw, hip_y + lt), fx_of(lb[0]), sc(lb[1]) + hop, lb[2], True, cx0, toes, stiff_)))
-    layers.append((30, draw_leg(ch, (cx - hw, hip_y + lt), fx_of(la[0]), sc(la[1]) + hop, la[2], False, cx0, toes, stiff_)))
+    leg_b = draw_leg(ch, (cx + hw, hip_y + lt), fx_of(lb[0]), sc(lb[1]) + hop, lb[2], True, cx0, toes, stiff_)
+    leg_a = draw_leg(ch, (cx - hw, hip_y + lt), fx_of(la[0]), sc(la[1]) + hop, la[2], False, cx0, toes, stiff_)
+    if getattr(ch, "leg_hook", None):                   # (R&D floor: a type whose two legs differ, the Synergy)
+        leg_a, leg_b = ch.leg_hook("a", leg_a), ch.leg_hook("b", leg_b)
+    layers.append((20, leg_b))
+    layers.append((30, leg_a))
     if not lt:                                          # the seat: one block from hip to hip, so no leg hangs loose
         seat = blank()
         lo_ = (ch.leg_w - 1) // 2
@@ -1381,6 +1385,8 @@ def render(ch, stage=0, **p):
         hands[key] = H
         z = spec.get("z", 70 if key == "a" else 69)
         arm_ = draw_arm(ch, S, H, BENDS[spec.get("el", "down")], z < 40, spec.get("hand", "fist"), skin)
+        if getattr(ch, "arm_hook", None):               # (R&D floor: a type whose two sleeves differ, the Synergy)
+            arm_ = ch.arm_hook(key, arm_)
         layers.append((z, arm_))
         if getattr(ch, "cut", None) and z >= 40 and H[1] - S[1] >= 5:      # a hanging arm stands off the body: its line stays ink
             am = (arm_[..., :3] == INK).all(-1) & (arm_[..., 3] > 0)
@@ -3023,6 +3029,7 @@ TYPES = [                         # (sheet base, cell, rows in the sheet, stages
     ("boss-manager", (56, 80), 13, (0, 3), MG, manager_rows),
     ("boss-hr", (56, 80), 13, (0, 3), HR, hr_rows),
 ]
+CHECK_TYPES = list(TYPES)         # check.png shows the first eight; the R&D floor's types have their own check (art/v017/rnd.py)
 
 
 def make_sheet(base, cell, nrows, stage, ch, rows, anchors=None):
@@ -3030,8 +3037,11 @@ def make_sheet(base, cell, nrows, stage, ch, rows, anchors=None):
     in the held tell frame and in the strike frame, from the cell's bottom-centre."""
     set_cell(*cell)
     CW, CH = cell
+    machine = ch is not None and hasattr(ch, "frame")   # (R&D floor: a drawn machine of its own, like the printer)
     if ch is None:
         draw = lambda pose, tag, st=stage: printer_frame(st, _tag=tag, **pose)
+    elif machine:
+        draw = lambda pose, tag, st=stage: ch.frame(st, _tag=tag, **pose)
     else:
         draw = lambda pose, tag, st=stage: render(ch, st, _tag=tag, **pose)
     where = {}                                    # (row name, frame) -> (set, "tell" | "strike", hand)
@@ -3048,7 +3058,7 @@ def make_sheet(base, cell, nrows, stage, ch, rows, anchors=None):
             body = draw(stiff, "death1")
             hb = LAST.get("head_bottom")                  # (the printer has none: its lid and screen are kept)
             same = draw({**stiff, "eyes": "dark" if ch is None else "plain", "things": []}, "death2b", 0)      # this colleague, its own eyes back
-            if ch is not None:
+            if ch is not None and not machine:
                 # The anim pass (25 Dec): the body gives as the AI is pushed out, so the death has
                 # weight: frame 2 the knees buckle and the arms drop, frame 3 it sags over bent
                 # knees, head hanging, arms limp; then frame 4 the plain colleague comes back up.
@@ -3099,6 +3109,14 @@ def make_sheet(base, cell, nrows, stage, ch, rows, anchors=None):
                     dd = (dusty != b3).any(-1) & (dusty[..., 3] > 0)
                     f3 = f3.copy()
                     f3[dd] = dusty[dd]
+            elif machine:
+                # (R&D floor) a machine gives in two poses of its own (`sag`), then its freed frames
+                s2, s3 = rows["sag"]
+                b2 = draw(s2, "death1")
+                b3 = draw(s3, "death2")
+                same3 = draw({**s3, "eyes": "dark", "things": []}, "death2b", 0)
+                f2 = glitch(b2, 1, seed_of(base, stage, 1), hb)
+                f3 = glitch(b3, 2, seed_of(base, stage, 3), hb, same3)
             else:
                 # round 2: the printer gives too: the box sinks on its casters and the lid drops open
                 b2 = draw({**stiff, "tall": 1, "swell": 0, "lid": 2, "droop": 1}, "death1")
@@ -3132,9 +3150,14 @@ def make_sheet(base, cell, nrows, stage, ch, rows, anchors=None):
 
 
 # ------------------------------------------------------------------ the aimed objects (drawn by the game at the hand)
+AIM_EXTRA = {}
+
+
 def aim_cell(kind):
     """One 16x16 cell: the thrown thing pointing right (a tapered nose, a coloured tip), its
     grip point at pixel (3, 8)."""
+    if kind in AIM_EXTRA:                    # (R&D floor: art/v017/rnd.py draws its own)
+        return AIM_EXTRA[kind]()
     a = np.zeros((16, 16, 4), np.uint8)
 
     def dart(x0, yc, ln, hh, col=PAPER, tip=MAGENTA, line=(164, 170, 190)):
@@ -3395,7 +3418,7 @@ def make_check(sheets, hearts, brk, pick_heart, pick_backup, anchors, aims):
     band.append(on_bg(pk, FLOOR, 1, 4, 4)); band.append(on_bg(pk, FLOOR, 4, 2, 2))
     # --- the held tells next to idle, the aimed object put in the hand as the game does (pointing right)
     tells = []
-    for (base, cell, nrows, stages, ch, fn) in TYPES:
+    for (base, cell, nrows, stages, ch, fn) in CHECK_TYPES:
         CW, CH = cell
         sh = sheets[(base, 0)]
         fr = lambda r, c: sh[r * CH:(r + 1) * CH, c * CW:(c + 1) * CW].copy()
@@ -3418,16 +3441,16 @@ def make_check(sheets, hearts, brk, pick_heart, pick_backup, anchors, aims):
     t1 = on_bg(strip, FLOOR, 1, 4, 4)
     t2 = on_bg(strip, FLOOR, 2, 4, 4)
     # --- every base sheet at 1x, side by side: what the player really sees
-    ov_h = max(sheets[(b, 0)].shape[0] for (b, *_r) in TYPES)
-    ov = np.zeros((ov_h, sum(sheets[(b, 0)].shape[1] + 8 for (b, *_r) in TYPES), 4), np.uint8)
+    ov_h = max(sheets[(b, 0)].shape[0] for (b, *_r) in CHECK_TYPES)
+    ov = np.zeros((ov_h, sum(sheets[(b, 0)].shape[1] + 8 for (b, *_r) in CHECK_TYPES), 4), np.uint8)
     x = 0
-    for (b, *_r) in TYPES:
+    for (b, *_r) in CHECK_TYPES:
         over(ov, sheets[(b, 0)], x, 0)
         x += sheets[(b, 0)].shape[1] + 8
     ov1 = on_bg(ov, FLOOR, 1, 4, 4)
     # --- the sheets at 2x: a column per type, a row per stage
     cols = []
-    for (base, cell, nrows, stages, ch, fn) in TYPES:
+    for (base, cell, nrows, stages, ch, fn) in CHECK_TYPES:
         cols.append([sheet_panel(sheets[(base, st)], cell) for st in stages])
     nrow = max(len(c) for c in cols)
     row_h = [max((c[i].height for c in cols if i < len(c)), default=0) for i in range(nrow)]
@@ -3467,9 +3490,17 @@ def save(arr, path):
 
 
 def main():
+    # `--only a,b`: render just these sheet bases (anchors.json is merged, hearts and check.png are left alone)
+    only = None
+    if "--only" in sys.argv:
+        only = set(sys.argv[sys.argv.index("--only") + 1].split(","))
     written = []
     sheets, anchors, aims = {}, {}, {}
+    if only:
+        anchors = json.loads((HERE / "anchors.json").read_text())
     for (base, cell, nrows, stages, ch, fn) in TYPES:
+        if only and base not in only:
+            continue
         set_cell(*cell)
         rows = fn()
         own = {}
@@ -3485,6 +3516,12 @@ def main():
                 written.append(save(strip, THEME / "anim" / f"{name}-aim.png"))
     (HERE / "anchors.json").write_text(json.dumps(anchors, indent=1, sort_keys=True) + "\n")
     written.append(HERE / "anchors.json")
+    if only:
+        for wn in WARN:
+            print("  !", wn)
+        for pth in written:
+            print(pth.relative_to(REPO))
+        return
     hearts = hearts_strip()
     written.append(save(hearts, THEME / "hud" / "hearts.png"))
     brk = backup_break()
@@ -3504,6 +3541,10 @@ def main():
         else:
             print(pth.relative_to(REPO))
 
+
+sys.modules.setdefault("build", sys.modules[__name__])      # (so rnd.py can import this module by name)
+import rnd as _rnd  # noqa: E402  (the R&D floor's five types: art/v017/rnd.py adds them to TYPES)
+_rnd.register(sys.modules[__name__])
 
 if __name__ == "__main__":
     main()

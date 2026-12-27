@@ -598,3 +598,43 @@ fixed two Dutch slips ("onbeperkte rekenkracht") and made the Thursday log say 1
   eyes are near-white violet, and the figure has a blank pale mask (hollow eyes, a straight mouth), clear of the
   window's middle bar, with its rim light on the rift's side.
 - Test: `tests/unit/test_lore_q3.gd`.
+
+## 13. Phase 2 built (27 Dec 2026): the R&D floor and B.U.D.D.Y. 2.0
+
+The coordinator's go of 27 Dec 2026 (after Mark's "Klinkt goed!"): the R&D floor with its four
+colleagues, its two hazards, the lab journal, its canteen host and B.U.D.D.Y. 2.0 as the
+mid-boss. Nyarlathotep follows in phase 3, and until then the CTO (who asked for the plan) is the
+floor's boss. The mechanics are in `docs/reference/floors.md` ("Lore phase 2").
+
+- **The band** `rnd` (floor 15, quarter 3, look `lab`, music `alt_foundry`). Floors 1-14 are
+  proved unchanged: `tests/golden/floors_q12.json` was written from v017 before the band existed.
+- **Four colleagues**, drawn in the v0.17 rig (13 rows, stages 0 and 3; `art/v017/rnd*.py`):
+  - **De Onderzoeker**: keeps her distance; lobs a flask (a moment of Toxic), and fans pages of results.
+  - **Het Prototype**: a chair-base robot; dashes after its wheels spin, and hop-slams, leaving a
+    Monday Morning patch where the update installs.
+  - **De Synergie**: two of them tied by red tape that hurts to cross and tears when they are
+    pulled apart.
+  - **De Ethische Commissie**: stamps colleagues "approved" (Weekend), and fans envelopes.
+  - Each has 12 barks, two words and a bestiary entry in NL and EN (I wrote the NL, agy drafted
+    the EN, I proofread), its own sounds (`tools/sfx/render.py`), and one rival exchange (the
+    Commissie against the Onderzoeker).
+- **Hazards:**
+  - **The test rig** charges for 1 s and fires a ring every 4 s, then bursts and chains like any
+    computer.
+  - **Floor vents** rattle for 0.8 s and then gust for 2 s along their arrow.
+- **Rooms:**
+  - **The test lab**: B.U.D.D.Y. 2.0 in the normal room nearest the boss, every floor, with a
+    boss bar.
+  - **The lab journal**: a calm lore room with six pages.
+  - **Demo Day and Peer Review**: champion rooms.
+  - **The cold-brew corner**: the Head of R&D as host, with his own lines.
+- **B.U.D.D.Y. 2.0**: three phases. "Helpful Assistant" has the prompt fan and printing
+  prototypes. Below half it is "Confidence 99 %": the screen cracks (`anim.phase_sheet`) and it
+  adds the rush off three walls, the closing ring of spinners and the citations spiral. Below
+  22 % it adds a roar with a burst.
+- **Tests:** `tests/unit/test_rnd_floor.gd` covers the golden, the test lab, the mid-boss gates,
+  the rig's pulse, the vents and the tether. The band counts are updated in `test_levels` and
+  `test_music_floors`.
+
+Not in phase 2: the Prototype splitting into Hotfixes when freed (§4) is left out, because it
+needs a summon-on-freed in the Core. The rift frames stay cut (§9).

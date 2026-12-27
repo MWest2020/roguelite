@@ -32,6 +32,8 @@ var _hidden := {}
 ## computer on screen, and per obstacle the hit points seen last frame and the tick of the last
 ## hit (a white flash and a one-pixel shake; the cracked look as the hit points drop).
 var _computers: Array = []
+## Lore phase 2: the room's floor vents as [sprite, vent] (CoreSim.vent_state).
+var _vents: Array = []
 var _hp_seen := {}
 var _hit_tick := {}
 const FLASH_TICKS := 4
@@ -156,6 +158,7 @@ func refresh() -> void:
 	_notes.clear()
 	_sus.clear()
 	_computers.clear()
+	_vents.clear()
 	_terminal = null
 	_blinkers.clear()
 	var room := sim.room
@@ -175,6 +178,16 @@ func refresh() -> void:
 			if key == "sus":
 				_sus.append([sp, k])
 			_computers.append([sp, k, key, sp.position])
+	# Lore phase 2: the floor vents, flat on the floor, turned the way they blow.
+	for v in room.vents:
+		if _t("vent") == null:
+			break
+		var sp := _put(_t("vent"), GameView.to_screen(v[0]), 0.0, true)
+		sp.centered = true
+		sp.offset = Vector2.ZERO
+		sp.position = GameView.to_screen(v[0])
+		sp.rotation = int(v[1]) * PI / 2.0
+		_vents.append([sp, v, sp.position])
 	for i in room.broken.size():
 		var c: Vector2 = room.broken[i]
 		# v0.3: a scorch mark under the wreck of the computer that burst there.
@@ -235,7 +248,10 @@ func refresh() -> void:
 			"npc":
 				var npc_id: String = p.note
 				# v0.10: later in the run the canteen host shows the deep (npcs host_e1..host_e3).
-				if npc_id == "host" and sim.floor_mode:
+				# Lore phase 2: a band's own host (the Head of R&D in the cold-brew corner).
+				if npc_id == "host" and sim.floor_mode and sim.band.has("host"):
+					npc_id = str(sim.band["host"])
+				elif npc_id == "host" and sim.floor_mode:
 					var st := kantine_stage(sim.floor_index)
 					if st > 0 and pack.meta.get("npcs", {}).has("host_e%d" % st):
 						npc_id = "host_e%d" % st
@@ -315,12 +331,28 @@ func _item_icon(it: ItemDef) -> Texture2D:
 
 
 func _computer_key(kind: int) -> String:
-	return str(computer_sprites[kind]) if kind >= 0 and kind < computer_sprites.size() else "screen"
+	# Lore phase 2: a band may bring its own computer kinds (the R&D floor's test rigs).
+	var list: Array = computer_sprites
+	if sim != null and sim.band.has("computer_sprites"):
+		list = sim.band["computer_sprites"]
+	return str(list[kind]) if kind >= 0 and kind < list.size() else "screen"
 
 
 func _animate() -> void:
 	if sim == null:
 		return
+	# Lore phase 2: the vents rattle (the tell) and open (the gust); the tethers redraw.
+	for vv in _vents:
+		var vsp: Sprite2D = vv[0]
+		if not is_instance_valid(vsp):
+			continue
+		var st := sim.vent_state(vv[1])
+		var vkey := "vent_on" if st == 2 else "vent"
+		if _t(vkey) != null and vsp.texture != _t(vkey):
+			vsp.texture = _t(vkey)
+		vsp.position = vv[2] + (Vector2(1 if sim.tick % 4 < 2 else -1, 0) if st == 1 else Vector2.ZERO)
+	if not sim.tether_pairs.is_empty() or _tethers_drawn:
+		queue_redraw()
 	# v0.3: a suspicious monitor minimises the moment the player comes near ("nothing to see").
 	sus_events.clear()
 	for s in _sus:
@@ -395,6 +427,9 @@ func _react_computers() -> void:
 		var frac := hp / maxf(full, 0.001)
 		var key: String = cp[2]
 		var want := key + ("_hit2" if frac <= 0.34 else "_hit1" if frac <= 0.67 else "")
+		# Lore phase 2: a test rig charging its pulse shows its bright coil (the tell).
+		if sim.pulse_charging.has(k) and _t(key + "_charge") != null:
+			want = key + "_charge"
 		if _t(want) != null and sp.texture != _t(want):
 			sp.texture = _t(want)
 		var since: int = sim.tick - int(_hit_tick.get(id, -1000))
@@ -441,3 +476,27 @@ func pedestal_near():
 				best_d = d
 				best = p
 	return best
+
+
+## Lore phase 2: whether tethers were drawn last frame (one more redraw clears them).
+var _tethers_drawn := false
+
+
+## Lore phase 2: the red tape between two tied colleagues (De Synergie), at waist height: a dark
+## edge and a bright core, so it reads on any floor.
+func _draw() -> void:
+	_tethers_drawn = false
+	if sim == null:
+		return
+	for pr in sim.tether_pairs:
+		var a: int = pr[0]
+		var b: int = pr[1]
+		if a >= sim.enemies.count or b >= sim.enemies.count:
+			continue
+		var pa := GameView.to_screen(sim.enemies.pos[a]) + Vector2(0, -16)
+		var pb := GameView.to_screen(sim.enemies.pos[b]) + Vector2(0, -16)
+		var sag := Vector2(0, 3)
+		var mid := (pa + pb) / 2.0 + sag
+		draw_polyline(PackedVector2Array([pa, mid, pb]), Color("#14121C"), 3.0)
+		draw_polyline(PackedVector2Array([pa, mid, pb]), Color("#E5484D"), 1.0)
+		_tethers_drawn = true

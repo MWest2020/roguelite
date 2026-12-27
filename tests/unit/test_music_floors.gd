@@ -11,7 +11,7 @@ extends TestCase
 
 const FLOOR := preload("res://tests/unit/test_floor.gd")
 const OFFICE_FLOORS := 8
-const BANDS := 14
+const BANDS := 15
 
 
 func _player(pack: ThemePack) -> MusicPlayer:
@@ -42,7 +42,7 @@ func test_every_floor_has_its_own_loop() -> void:
 	var styles := _styles(pack)
 	var s: CoreSim = FLOOR.floor_sim("MUSIC090")
 	var bands: Array = s.floor_cfg.get("floors", [])
-	eq(bands.size(), BANDS, "a run has 14 floor bands")
+	eq(bands.size(), BANDS, "a run has 15 floor bands (lore phase 2: R&D)")
 	var used := {}
 	var paths := {}
 	for i in bands.size():
@@ -59,10 +59,13 @@ func test_every_floor_has_its_own_loop() -> void:
 			paths[path] = true
 		if i < OFFICE_FLOORS:
 			eq(styles.get(want, ""), "classic", "floor %d (%s): a classic-floor loop, not the alien/sphere music" % [i + 1, want])
+		elif i >= 14:
+			# Lore phase 2: R&D plays the alt-level loop it was made for (industrial, distorted).
+			eq(styles.get(want, ""), "alt", "floor %d (%s): the alt-level loop" % [i + 1, want])
 		else:
 			# v0.15g: the beyond set (glitchy ambient horror) took floors 9-14 from the space loops.
 			eq(styles.get(want, ""), "beyond", "floor %d (%s): the beyond-floor-8 music" % [i + 1, want])
-	eq(used.size(), BANDS, "14 floors, 14 different loops")
+	eq(used.size(), BANDS, "15 floors, 15 different loops")
 	# Overtime: the bands from loop_from again, each with its band's loop.
 	var loop_from := int(s.floor_cfg.get("loop_from", 0))
 	var span := bands.size() - loop_from
@@ -160,8 +163,10 @@ func test_the_alt_track_is_ready_and_nothing_retired_is_left() -> void:
 	var styles := _styles(pack)
 	check(m.tracks.get("alt_foundry") is AudioStreamOggVorbis, "alt_foundry is loaded")
 	eq(styles.get("alt_foundry", ""), "alt", "alt_foundry has the style alt")
-	check(not m.floors.values().has("alt_foundry") and not m.rooms.values().has("alt_foundry") \
-		and m.boss_track != "alt_foundry" and m.final_track != "alt_foundry", "no band or room plays alt_foundry yet")
+	# Lore phase 2: R&D (floor 15) is the alt level it was made for; no other band, no room.
+	var alt_bands: Array = m.floors.keys().filter(func(k): return m.floors[k] == "alt_foundry")
+	eq(alt_bands, ["rnd"], "only R&D plays alt_foundry")
+	check(not m.rooms.values().has("alt_foundry") and m.boss_track != "alt_foundry" and m.final_track != "alt_foundry", "no room plays alt_foundry")
 	for name in m.tracks:
 		check(styles.get(name, "") in ["classic", "boss", "calm", "alt", "beyond"],
 			"%s has a current style (%s), no retired office or space loop" % [name, styles.get(name, "")])

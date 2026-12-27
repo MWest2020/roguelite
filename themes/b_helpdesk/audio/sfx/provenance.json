@@ -95,6 +95,69 @@
    "sample_rate": 22050,
    "sha256": "c6bdaeb7d94eed17a96ef5b55e69fe53fa460b6e6f8c62978804224d73caf52f"
   },
+  "boss_buddy-death.ogg": {
+   "kind": "death",
+   "enemy": "boss_buddy",
+   "boss": true,
+   "style": "a kiosk fan spins up, the paper slot feeds, a click",
+   "seed": 895654025,
+   "sample_rate": 22050,
+   "sha256": "f0a097c40baebba57bf80220ce6640efc6ecd4e1d207b60ea32a4125ffa262c3"
+  },
+  "boss_buddy-hit.ogg": {
+   "kind": "hit",
+   "enemy": "boss_buddy",
+   "boss": true,
+   "style": "a kiosk fan spins up, the paper slot feeds, a click",
+   "seed": 2419105401,
+   "sample_rate": 22050,
+   "sha256": "d76a621d3ce736b7e0c186b9ca62a087f9f9c140356c686ae0d4e110134f9232"
+  },
+  "boss_buddy-tell-bounce.ogg": {
+   "kind": "move",
+   "enemy": "boss_buddy",
+   "boss": true,
+   "style": "a kiosk fan spins up, the paper slot feeds, a click; bounce shape on top",
+   "seed": 263100087,
+   "sample_rate": 22050,
+   "sha256": "8d109d16faff0d9d13dd1d6a2c4e6fde66b74f8dd7db95f95dc3e1551bf16fe7"
+  },
+  "boss_buddy-tell-phase.ogg": {
+   "kind": "move",
+   "enemy": "boss_buddy",
+   "boss": true,
+   "style": "a kiosk fan spins up, the paper slot feeds, a click; phase shape on top",
+   "seed": 735235540,
+   "sample_rate": 22050,
+   "sha256": "ef6e8058afbec20bf963bc067f9fd8d9575e96a708f338a82059afc6114a8af9"
+  },
+  "boss_buddy-tell-shot.ogg": {
+   "kind": "move",
+   "enemy": "boss_buddy",
+   "boss": true,
+   "style": "a kiosk fan spins up, the paper slot feeds, a click; shot shape on top",
+   "seed": 2075074874,
+   "sample_rate": 22050,
+   "sha256": "132772d9dcd09d399449ea196e94faceee4f462d86eacd6776bdd25b6a39a3be"
+  },
+  "boss_buddy-tell-summon.ogg": {
+   "kind": "move",
+   "enemy": "boss_buddy",
+   "boss": true,
+   "style": "a kiosk fan spins up, the paper slot feeds, a click; summon shape on top",
+   "seed": 1106812679,
+   "sample_rate": 22050,
+   "sha256": "05ec695610bf79e5b19b9c2aa842fe1bc2a48ef178842dca243ff1a75956d9ca"
+  },
+  "boss_buddy-tell.ogg": {
+   "kind": "tell",
+   "enemy": "boss_buddy",
+   "boss": true,
+   "style": "a kiosk fan spins up, the paper slot feeds, a click",
+   "seed": 780251874,
+   "sample_rate": 22050,
+   "sha256": "4959bb4becf0625fa268d74a867ed4864c7746fdbb50551b77ace652032d4615"
+  },
   "boss_ceo-death.ogg": {
    "kind": "death",
    "enemy": "boss_ceo",
@@ -1166,6 +1229,51 @@
    "sample_rate": 22050,
    "sha256": "0a1b95c528666357bd62d825107580f9c9bfed24d67ef6687b9e3558608ddc62"
   },
+  "de_ethicus-death.ogg": {
+   "kind": "death",
+   "enemy": "de_ethicus",
+   "boss": false,
+   "style": "a breath on the stamp, then the stamp",
+   "seed": 873552303,
+   "sample_rate": 22050,
+   "sha256": "ef7a31e92f616c57974c2d1c441c13f2624ade8c4c8f9de0a23e8fa6d6242665"
+  },
+  "de_ethicus-hit.ogg": {
+   "kind": "hit",
+   "enemy": "de_ethicus",
+   "boss": false,
+   "style": "a breath on the stamp, then the stamp",
+   "seed": 1204783828,
+   "sample_rate": 22050,
+   "sha256": "5383390bb0993248a776181849449ae548c8034242cc4b33b2f4e426f7ca4dea"
+  },
+  "de_ethicus-tell-rally.ogg": {
+   "kind": "move",
+   "enemy": "de_ethicus",
+   "boss": false,
+   "style": "a breath on the stamp, then the stamp; rally shape on top",
+   "seed": 843424819,
+   "sample_rate": 22050,
+   "sha256": "e9b4186960fd9d0839fc53a28d557e2fcd208a25c8966f4144bca89500a199a7"
+  },
+  "de_ethicus-tell-shot.ogg": {
+   "kind": "move",
+   "enemy": "de_ethicus",
+   "boss": false,
+   "style": "a breath on the stamp, then the stamp; shot shape on top",
+   "seed": 495859468,
+   "sample_rate": 22050,
+   "sha256": "c977b80ac4617083be35233c77d324d44ac4baec06f74e454bd580d9e74cdbdf"
+  },
+  "de_ethicus-tell.ogg": {
+   "kind": "tell",
+   "enemy": "de_ethicus",
+   "boss": false,
+   "style": "a breath on the stamp, then the stamp",
+   "seed": 2251395747,
+   "sample_rate": 22050,
+   "sha256": "ca9d5d627741504299a63ce3273432682ec466ba2dce72ca3606dbdbc58184b7"
+  },
   "de_influencer-death.ogg": {
    "kind": "death",
    "enemy": "de_influencer",
@@ -1472,6 +1580,42 @@
    "sample_rate": 22050,
    "sha256": "d2b0221c73479d1cc05f55296e27f22f1d5f3c6f3d9cd2ce3d1ca232ab521766"
   },
+  "de_onderzoeker-death.ogg": {
+   "kind": "death",
+   "enemy": "de_onderzoeker",
+   "boss": false,
+   "style": "a glass stopper twisted out, a clipboard tapped twice",
+   "seed": 1918470275,
+   "sample_rate": 22050,
+   "sha256": "c295928efa68326b14f0c2a3bd42d9e7eea21d2ab0006fb309b3abb4ca54b9c4"
+  },
+  "de_onderzoeker-hit.ogg": {
+   "kind": "hit",
+   "enemy": "de_onderzoeker",
+   "boss": false,
+   "style": "a glass stopper twisted out, a clipboard tapped twice",
+   "seed": 2624491744,
+   "sample_rate": 22050,
+   "sha256": "37ff6e893492db909dbaf463567e60f0eed410e064e2e7752001a65c91e4cf9d"
+  },
+  "de_onderzoeker-tell-shot.ogg": {
+   "kind": "move",
+   "enemy": "de_onderzoeker",
+   "boss": false,
+   "style": "a glass stopper twisted out, a clipboard tapped twice; shot shape on top",
+   "seed": 3695073573,
+   "sample_rate": 22050,
+   "sha256": "250e03f6145016fb537776ce990aeaf478f2fbe6262c6c74d96f1735fa93de3b"
+  },
+  "de_onderzoeker-tell.ogg": {
+   "kind": "tell",
+   "enemy": "de_onderzoeker",
+   "boss": false,
+   "style": "a glass stopper twisted out, a clipboard tapped twice",
+   "seed": 2808006412,
+   "sample_rate": 22050,
+   "sha256": "33fd7285c3ae2673b6137d9dfad1bb57cec185a3e83c78410dc3c14fe987604e"
+  },
   "de_postbode-death.ogg": {
    "kind": "death",
    "enemy": "de_postbode",
@@ -1652,6 +1796,51 @@
    "sample_rate": 22050,
    "sha256": "af00501083bf45090d8def4072a8513f42f2db9455bddd11dd588db33b1a4b24"
   },
+  "de_prototype-death.ogg": {
+   "kind": "death",
+   "enemy": "de_prototype",
+   "boss": false,
+   "style": "castors spun in place, a gas lift hisses",
+   "seed": 3323275512,
+   "sample_rate": 22050,
+   "sha256": "ab5e5f10b67ed782026efbe04e4efa78f6f2c081386a9808e064be920a8d2c36"
+  },
+  "de_prototype-hit.ogg": {
+   "kind": "hit",
+   "enemy": "de_prototype",
+   "boss": false,
+   "style": "castors spun in place, a gas lift hisses",
+   "seed": 820843278,
+   "sample_rate": 22050,
+   "sha256": "e7dc9e4d7dbab630e2e06e8ffefcddee2da36480374fbc36a8470887e0ef4990"
+  },
+  "de_prototype-tell-dash.ogg": {
+   "kind": "move",
+   "enemy": "de_prototype",
+   "boss": false,
+   "style": "castors spun in place, a gas lift hisses; dash shape on top",
+   "seed": 433127935,
+   "sample_rate": 22050,
+   "sha256": "0d8038b099d1eda8b8c020ad45639d0409639e8ea86086c4cad9006c58be5543"
+  },
+  "de_prototype-tell-slam.ogg": {
+   "kind": "move",
+   "enemy": "de_prototype",
+   "boss": false,
+   "style": "castors spun in place, a gas lift hisses; slam shape on top",
+   "seed": 3562633686,
+   "sample_rate": 22050,
+   "sha256": "7f2be572500f6b0e8f1bb3ddf426e032aacd41a40cc481ebae12e4c9afe355c6"
+  },
+  "de_prototype-tell.ogg": {
+   "kind": "tell",
+   "enemy": "de_prototype",
+   "boss": false,
+   "style": "castors spun in place, a gas lift hisses",
+   "seed": 3762326512,
+   "sample_rate": 22050,
+   "sha256": "7d802a40b099ab67bae4c71dd33b29775a8e21a5adbecbba012fa7a774721b03"
+  },
   "de_recruiter-death.ogg": {
    "kind": "death",
    "enemy": "de_recruiter",
@@ -1822,6 +2011,42 @@
    "seed": 703011885,
    "sample_rate": 22050,
    "sha256": "e739830233faee551131c2c682f54be2ecfc1fb705701b354f9d04a04534b60f"
+  },
+  "de_synergie-death.ogg": {
+   "kind": "death",
+   "enemy": "de_synergie",
+   "boss": false,
+   "style": "two staplers a beat apart, never together",
+   "seed": 1564984861,
+   "sample_rate": 22050,
+   "sha256": "73ee167cf50e883e2297d6b5858ae8b4c8b60f89ef51471eeb1ae87b18fd7659"
+  },
+  "de_synergie-hit.ogg": {
+   "kind": "hit",
+   "enemy": "de_synergie",
+   "boss": false,
+   "style": "two staplers a beat apart, never together",
+   "seed": 535963044,
+   "sample_rate": 22050,
+   "sha256": "a57d19fd9ab9531cdcfad584723a455dd667546c237050ed92b3d055e4691aca"
+  },
+  "de_synergie-tell-shot.ogg": {
+   "kind": "move",
+   "enemy": "de_synergie",
+   "boss": false,
+   "style": "two staplers a beat apart, never together; shot shape on top",
+   "seed": 2218094078,
+   "sample_rate": 22050,
+   "sha256": "c4ebd56da47b4772e3d2b1a52f4b335f5d73bcbc1ff3840a6bb05f3b955e6c02"
+  },
+  "de_synergie-tell.ogg": {
+   "kind": "tell",
+   "enemy": "de_synergie",
+   "boss": false,
+   "style": "two staplers a beat apart, never together",
+   "seed": 3597458992,
+   "sample_rate": 22050,
+   "sha256": "1de67abd0a59e8639646a01788e88aae435d9e0661cfcfd428797721e7c66ceb"
   },
   "de_zwam-death.ogg": {
    "kind": "death",

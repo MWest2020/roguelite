@@ -45,7 +45,8 @@
       "helpdesk": "classic_helpdesk", "open": "classic_openplan", "hr": "classic_corporate", "marketing": "classic_marketing",
       "service": "classic_service", "server": "classic_server", "board": "classic_board", "cloud": "classic_cloud",
       "upper": "beyond_upper", "roof": "beyond_roof", "strato": "beyond_strato",
-      "orbit": "beyond_orbit", "deep": "beyond_deep", "conclave": "beyond_conclave"
+      "orbit": "beyond_orbit", "deep": "beyond_deep", "conclave": "beyond_conclave",
+      "rnd": "alt_foundry"
     },
     "boss": "boss",
     "final": "final",
@@ -198,6 +199,16 @@
     "postit_lit": "props/postit-lit.png",
     "congregation": "props/lectern.png",
     "congregation_lit": "props/lectern-lit.png",
+    "_doc_rnd": "Lore phase 2 (the R&D floor): the test rig (a computer kind of the band, with hit, broken and charge looks), the floor vent (vent_on: the gust) and the lab journal (the calm lore room's note)",
+    "testrig": "props/testrig.png",
+    "testrig_hit1": "props/testrig_hit1.png",
+    "testrig_hit2": "props/testrig_hit2.png",
+    "testrig_broken": "props/testrig_broken.png",
+    "testrig_charge": "props/testrig_charge.png",
+    "vent": "props/vent.png",
+    "vent_on": "props/vent_on.png",
+    "journal": "props/journal.png",
+    "journal_lit": "props/journal_lit.png",
     "crt": "props/crt.png",
     "crt_broken": "props/crt-broken.png",
     "tower": "props/tower.png",
@@ -240,6 +251,7 @@
   "npcs": {
     "_doc": "v0.5 NPCs (Mark: 'Her en der NPC's om mee te interacteren'): not possessed, talked to with the action button; strips of 4 frames from agy's model sheets (art/characters/build.py)",
     "host": "characters/npc-kantine.png",
+    "hoofd_rnd": "characters/npc-hoofd-rnd.png",
     "concierge": "characters/npc-concierge.png",
     "holdout": "characters/npc-collega.png",
     "_doc_v10": "v0.10 (Mark, 14 Dec 2026: 'Canteen lady ... may show Eldritch characteristics later ons'): the canteen host from floor 5 (e1: a tentacle under the apron), 9 (e2: extra eyes) and 13 (e3: more of the deep); drawn by code over npc-kantine.png (ObjectLayer.kantine_stage)",
@@ -521,6 +533,22 @@
       "sprite": "projectiles/e-memo.png",
       "orient": "fixed"
     },
+    "flask": {
+      "sprite": "projectiles/e-flask.png",
+      "orient": "fixed"
+    },
+    "results": {
+      "sprite": "projectiles/e-results.png",
+      "orient": "velocity4"
+    },
+    "envelope": {
+      "sprite": "projectiles/e-envelope.png",
+      "orient": "velocity4"
+    },
+    "prompt": {
+      "sprite": "projectiles/e-prompt.png",
+      "orient": "velocity4"
+    },
     "paper": {
       "sprite": "projectiles/e-paper.png",
       "orient": "velocity4"
@@ -556,6 +584,19 @@
   },
   "_doc_enemyShotLooks": "v0.13 (Mark, 16 Dec 2026: 'Enemy projectiles should match the character/personality of each enemy type'): what each colleague throws, per Core shape family: enemy id -> {shape: look}, a look being a key of enemyShots. The Core keeps the shape (size and hit); only the drawing changes, and every look keeps its family's silhouette (round, pointed, oblong, the fish for arrows), so the shapes still tell the families apart (AGENTS.md rule 8). Drawn by art/projectiles-v13/build.py.",
   "enemyShotLooks": {
+    "de_onderzoeker": {
+      "circle": "flask",
+      "card": "results"
+    },
+    "de_synergie": {
+      "diamond": "memo"
+    },
+    "de_ethicus": {
+      "card": "envelope"
+    },
+    "boss_buddy": {
+      "card": "prompt"
+    },
     "de_klant": {
       "card": "complaint"
     },

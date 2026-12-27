@@ -294,6 +294,21 @@ func floor_config(base: Dictionary = {}) -> Dictionary:
 	for b in data.get("floors", []):
 		var band: Dictionary = b.duplicate(true)
 		band["types"] = _indices(band.get("types", []), rel)
+		# Lore phase 2: a band's own computer kinds (the R&D floor's test rigs), packed like the
+		# global ones, plus a kind's `pulse` as the fifth field; the sprite keys for the game.
+		if band.has("computers"):
+			var kinds: Array = []
+			var keys: Array = []
+			for k in band["computers"]:
+				var note := str(k.get("note", ""))
+				var prefix := str(k.get("prefix", "NOTE_%s_" % note.to_upper()))
+				var entry := [float(k.get("weight", 1.0)), note, count_keys(prefix) if not note.is_empty() else 0, float(k.get("note_chance", 1.0))]
+				if k.has("pulse"):
+					entry.append(k["pulse"])
+				kinds.append(entry)
+				keys.append(str(k.get("sprite", "screen")))
+			band["computers"] = kinds
+			band["computer_sprites"] = keys
 		band["boss_types"] = _indices(band.get("bosses", []), rel)
 		# v0.11 squads: designed compositions, as type indices.
 		if band.has("squads"):

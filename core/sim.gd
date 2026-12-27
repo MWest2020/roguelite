@@ -344,6 +344,23 @@ var ev_note: Array = []
 var ev_final := false
 ## Computers set off by a burst: [tick, obstacle index], in the order they were set off.
 var _chain: Array = []
+## Lore phase 2 (docs/plans/lore-q3.md §4; data-driven, the Core names no theme): the floor's
+## computer kinds as the Core reads them ([weight, note, count, chance, pulse?]; a kind with a
+## `pulse` {every, charge, count, speed, shape} charges for `charge` s and lets off a ring of
+## shots every `every` s while it stands), the band's floor vents {every, rattle, gust, push,
+## reach, width}, and the tick the room was entered (the pulses and vents keep time from it).
+var lab_kinds: Array = []
+var vents_cfg: Dictionary = {}
+var _room_tick0 := 0
+## Per breakable obstacle index whose pulse is charging this tick (the game shows the bright
+## coil); the ring is let off when the charge ends.
+var pulse_charging: Dictionary = {}
+## Lore phase 2 tethers (an enemy type's `tether` {snap, damage, width}): pairs of enemy ids
+## tied together, the ids whose tie tore for good, and this tick's pairs as pool indices [a, b]
+## for the game to draw.
+var _tether_of: Dictionary = {}
+var _tether_torn: Dictionary = {}
+var tether_pairs: Array = []
 
 ## v0.4 infighting (Mark's playtest of 5 Dec 2026: "role types die elkaar niet mogen"): two
 ## enemies whose types are rivals shove each other when they bump into each other: pushed apart
@@ -920,6 +937,8 @@ func start_floor(index: int) -> void:
 		cfg["boss_types"] = bosses
 	set_items(_with_perks(held))
 	cfg["avoid_bosses"] = bosses_seen.duplicate()
+	lab_kinds = cfg.get("computers", [])
+	vents_cfg = cfg.get("vents", {})
 	floor = FloorMap.generate(rng, index, cfg)
 	_place_legendaries(index)
 	bosses_seen.append_array(floor.bosses)
@@ -1046,7 +1065,8 @@ func _apply_band(index: int, cfg: Dictionary) -> void:
 			# seconden klaar"), the growth per floor brings the waves back up.
 			grown.append(maxi(mini(mini(int(size) + int(sc.get("wave_base", 0)) + int(float(sc["wave"]) * index), int(sc.get("wave_cap", 40))) + int(sc.get("cycle_wave", 0)) * quarter, WAVE_MAX), 1))
 		cfg["wave_sizes"] = grown
-	for key in ["types", "boss_types", "boss_count", "screens", "notes", "quirk", "spawners", "squads"]:
+	# Lore phase 2: a band may bring its own computer kinds and floor vents.
+	for key in ["types", "boss_types", "boss_count", "screens", "notes", "quirk", "spawners", "squads", "computers", "vents"]:
 		if band.has(key):
 			cfg[key] = band[key]
 	# v0.5 band quirks (floors.json `quirk`): the enemies' speed, more or fewer computers.
@@ -1108,6 +1128,11 @@ func enter_room(id: int, entry_door: int) -> void:
 	room_event = {}
 	ev_room = true
 	_chain.clear()
+	_room_tick0 = tick
+	pulse_charging.clear()
+	_tether_of.clear()
+	_tether_torn.clear()
+	tether_pairs.clear()
 	room_usage = 0.0
 	room_tokens = 0.0
 	pickups = r.pickups
@@ -2256,9 +2281,12 @@ func step(move: Vector2, aim_dir: int, use: bool = false, card: bool = false, po
 	_update_beam()
 	_update_blades()
 	_update_chain()
+	_update_pulses()
+	_update_vents()
 	_update_familiars()
 	_update_turrets()
 	_update_enemies()
+	_update_tethers()
 	_update_zones()
 	_update_triggers()
 	enemies.build_grid()
@@ -4000,7 +4028,7 @@ static func is_move_attack(at: Dictionary) -> bool:
 func _moves_on(e: int, def: Dictionary, at: Dictionary) -> bool:
 	# v0.12: a boss type that is not the floor's boss (a champion, a summoned one) still plays its
 	# told shots and summons, never its dashes, slams and bounces.
-	if def.get("boss", false) and enemies.rank[e] != 2 and not str(at.get("kind", "shot")) in WINDUP_KINDS:
+	if def.get("boss", false) and enemies.rank[e] != 2 and not def.get("midboss", false) and not str(at.get("kind", "shot")) in WINDUP_KINDS:
 		return false
 	return floor_index + 1 >= int(at.get("from_floor", 1))
 
@@ -4032,7 +4060,8 @@ static func tell_kind(at: Dictionary) -> String:
 func _pattern_on(e: int, def: Dictionary) -> bool:
 	if not def.get("pattern", null) is Dictionary:
 		return false
-	return not def.get("boss", false) or enemies.rank[e] == 2
+	# Lore phase 2: a `midboss` (B.U.D.D.Y. 2.0 in the test lab) plays its pattern as a champion.
+	return not def.get("boss", false) or enemies.rank[e] == 2 or def.get("midboss", false)
 
 
 func _pattern_phase(e: int, def: Dictionary) -> void:
@@ -5832,3 +5861,149 @@ func digest() -> String:
 	buf.put_32(eshots.count)
 	ctx.update(buf.data_array)
 	return ctx.finish().hex_encode()
+
+
+## Lore phase 2: the computers with a `pulse` (the R&D floor's test rigs). Each keeps its own
+## beat from the moment the room was entered (offset by its index, so two rigs never fire
+## together); it charges for `charge` s (pulse_charging: the game shows it), then lets off a ring
+## of `count` shots. Only while the room still has colleagues to fight; no RNG.
+func _update_pulses() -> void:
+	pulse_charging.clear()
+	if lab_kinds.is_empty() or room.screen_kind.is_empty() or doors_open:
+		return
+	for k in room.breakable.size():
+		if room.breakable[k] == 0:
+			continue
+		var kind := int(room.screen_kind.get(k, -1))
+		if kind < 0 or kind >= lab_kinds.size() or (lab_kinds[kind] as Array).size() < 5 or not lab_kinds[kind][4] is Dictionary:
+			continue
+		var pulse: Dictionary = lab_kinds[kind][4]
+		var period := maxi(int(round(float(pulse.get("every", 4.0)) / DT)), 30)
+		var charge := mini(int(round(float(pulse.get("charge", 1.0)) / DT)), period - 1)
+		var t := (tick - _room_tick0 + k * 37) % period
+		if tick - _room_tick0 < period / 2:
+			continue
+		if t >= period - charge:
+			pulse_charging[k] = true
+		elif t == 0:
+			var c := Vector2(room.obstacles[k].get_center())
+			var n := maxi(int(pulse.get("count", 10)), 1)
+			var speed := float(pulse.get("speed", 85.0)) * shot_speed_mult
+			var shape := maxi(EnemyShotPool.SHAPES.find(str(pulse.get("shape", "circle"))), 0)
+			for i in n:
+				var d := Vector2.RIGHT.rotated(TAU * i / n + float(k) * 0.3)
+				eshots.add(c + d * 18.0, d * speed, shape, 1.0, -1)
+
+
+## Lore phase 2: a floor vent's state now: 0 quiet, 1 rattling (the tell), 2 gusting.
+func vent_state(v: Array) -> int:
+	var every := maxf(float(vents_cfg.get("every", 5.0)), 1.0)
+	var gust := float(vents_cfg.get("gust", 2.0))
+	var rattle := float(vents_cfg.get("rattle", 0.8))
+	var t := fmod(float(tick - _room_tick0) * DT + float(v[2]) * every, every)
+	if t >= every - gust:
+		return 2
+	if t >= every - gust - rattle:
+		return 1
+	return 0
+
+
+## The strip a vent blows along: from the vent `reach` units in its direction, `width` wide.
+func vent_zone(v: Array) -> Rect2:
+	var reach := float(vents_cfg.get("reach", 200.0))
+	var width := float(vents_cfg.get("width", 56.0))
+	var at: Vector2 = v[0]
+	match int(v[1]):
+		0:
+			return Rect2(at.x - width / 2.0, at.y - reach, width, reach)
+		1:
+			return Rect2(at.x, at.y - width / 2.0, reach, width)
+		2:
+			return Rect2(at.x - width / 2.0, at.y, width, reach)
+	return Rect2(at.x - reach, at.y - width / 2.0, reach, width)
+
+
+const VENT_DIRS: Array[Vector2] = [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT]
+
+
+## Lore phase 2: the gust pushes the player and the colleagues in its strip along it (walls and
+## furniture stop them), and slows nothing else.
+func _update_vents() -> void:
+	if room.vents.is_empty() or vents_cfg.is_empty():
+		return
+	var push := float(vents_cfg.get("push", 150.0)) * DT
+	for v in room.vents:
+		if vent_state(v) != 2:
+			continue
+		var z := vent_zone(v)
+		var d: Vector2 = VENT_DIRS[int(v[1]) % 4]
+		if z.has_point(player_pos):
+			player_pos = room.resolve_circle(player_pos + d * push, PLAYER_BODY, doors_open)
+		for e in enemies.count:
+			if enemies.alive[e] != 0 and z.has_point(enemies.pos[e]):
+				enemies.pos[e] = room.resolve_circle(enemies.pos[e] + d * push, enemies.radius[e], false)
+
+
+## Lore phase 2: tethered colleagues (a type's `tether`). Each untied one ties to the nearest
+## untied one of its own type within `snap`; a tie that is stretched past `snap` tears for good;
+## the line between two tied ones hurts the player who crosses it (as contact, with the usual
+## invulnerability after a hit). No RNG: pairs form in pool order.
+func _update_tethers() -> void:
+	tether_pairs.clear()
+	var by_id := {}
+	for e in enemies.count:
+		if enemies.alive[e] != 0 and enemy_defs[enemies.type[e]].has("tether"):
+			by_id[enemies.id[e]] = e
+	if by_id.is_empty():
+		return
+	for id in _tether_of.keys():
+		if not _tether_of.has(id):
+			continue
+		if not by_id.has(id) or not by_id.has(_tether_of[id]):
+			var other = _tether_of[id]
+			_tether_of.erase(id)
+			if _tether_of.get(other, -1) == id:
+				_tether_of.erase(other)
+	for id in by_id:
+		if _tether_of.has(id) or _tether_torn.has(id):
+			continue
+		var e: int = by_id[id]
+		var tc: Dictionary = enemy_defs[enemies.type[e]]["tether"]
+		var best := -1
+		var best_d := float(tc.get("snap", 300.0))
+		for id2 in by_id:
+			var e2: int = by_id[id2]
+			if id2 == id or _tether_of.has(id2) or _tether_torn.has(id2) or enemies.type[e2] != enemies.type[e]:
+				continue
+			var d: float = enemies.pos[e].distance_to(enemies.pos[e2])
+			if d < best_d:
+				best_d = d
+				best = id2
+		if best >= 0:
+			_tether_of[id] = best
+			_tether_of[best] = id
+	var done := {}
+	for id in _tether_of.keys():
+		if not _tether_of.has(id):
+			continue
+		var id2 = _tether_of[id]
+		if done.has(id) or done.has(id2):
+			continue
+		done[id] = true
+		done[id2] = true
+		var a: int = by_id[id]
+		var b: int = by_id[id2]
+		var tc: Dictionary = enemy_defs[enemies.type[a]]["tether"]
+		var pa: Vector2 = enemies.pos[a]
+		var pb: Vector2 = enemies.pos[b]
+		if pa.distance_to(pb) > float(tc.get("snap", 300.0)):
+			_tether_of.erase(id)
+			_tether_of.erase(id2)
+			_tether_torn[id] = true
+			_tether_torn[id2] = true
+			continue
+		tether_pairs.append([a, b])
+		var near := Geometry2D.get_closest_point_to_segment(player_pos, pa, pb)
+		var w := float(tc.get("width", 7.0)) / 2.0 + PLAYER_RADIUS
+		if near.distance_to(player_pos) <= w and near.distance_to(pa) > enemies.radius[a] and near.distance_to(pb) > enemies.radius[b]:
+			_hurt_player(float(tc.get("damage", 1.0)) * damage_mult, enemies.type[a])

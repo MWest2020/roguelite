@@ -41,10 +41,10 @@ func test_summons_give_no_xp() -> void:
 func test_bands_scale_and_loop() -> void:
 	var s: CoreSim = FLOOR.floor_sim("BANDS001")
 	var bands: Array = s.floor_cfg["floors"]
-	eq(bands.size(), 14, "v0.4: fourteen floors, eight offices and six towards space")
+	eq(bands.size(), 15, "fourteen floors (v0.4: eight offices and six towards space) and R&D (lore phase 2, quarter 3)")
 	var loop_from := int(s.floor_cfg.get("loop_from", 0))
 	var last_hp := 0.0
-	for i in [0, 2, 7, 8, 13, 14, 18]:
+	for i in [0, 2, 7, 8, 13, 14, 15, 18]:
 		s.start_floor(i)
 		var want: int = i if i < bands.size() else loop_from + (i - bands.size()) % (bands.size() - loop_from)
 		eq(s.band["id"], bands[want]["id"], "floor %d is band %s" % [i + 1, bands[want]["id"]])
@@ -73,8 +73,11 @@ func test_quarters_scale_up() -> void:
 	check(s.hp_mult > hp8 * 1.5, "the quarter step: x%.2f after x%.2f" % [s.hp_mult, hp8])
 	eq(str(s.band.get("look", "")), "upper", "floor 9 is the top of the tower")
 	s.start_floor(14)
-	eq(s.quarter, 2, "floor 15 is overtime")
-	eq(s.damage_mult, 3, "overtime hurts more")
+	eq(s.quarter, 2, "floor 15 is quarter 3 (lore phase 2: R&D), one step up as overtime was")
+	eq(s.damage_mult, 3, "quarter 3 hurts more")
+	eq(str(s.band.get("id", "")), "rnd", "floor 15 is R&D")
+	s.start_floor(15)
+	eq(s.quarter, 3, "floor 16 is overtime, one step up again")
 	var looks := []
 	for i in range(8, 14):
 		s.start_floor(i)
