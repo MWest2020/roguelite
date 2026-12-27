@@ -4707,7 +4707,7 @@
     "hop": 0.0,
     "hop_mult": 0.0
    },
-   "hp": 130,
+   "hp": 160,
    "speed": 0,
    "radius": 30,
    "hurtbox": {
@@ -4819,9 +4819,15 @@
      ]
     ],
     "base": "room/queue/hall-big.png",
+    "start": [
+     720,
+     560
+    ],
+    "drops_dy": 300,
     "camera": {
      "focus_dy": -150,
-     "pull": 0.5
+     "pull": 0.5,
+     "pull_y": 0.75
     },
     "still": true,
     "guards": {

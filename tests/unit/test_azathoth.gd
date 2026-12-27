@@ -331,3 +331,31 @@ func test_his_dancers_circle_his_whole_body() -> void:
 		far = maxf(far, absf(t.get_center().x - feet.x))
 	check(far > 250.0, "the ring reaches round his body (%.0f)" % far)
 	check(after[0].size.x > before[0].size.x, "the dancers are bigger than the tiles")
+
+
+## The review of round 3: a door behind his bulk never puts the player inside it; freed, his bulk
+## is gone (the pedestals and the way out stand clear of it, inside the hall).
+func test_a_door_behind_him_lets_you_in_in_front() -> void:
+	var s := Util.sim("AZAT0105")
+	s.start_floor(15)
+	var boss := -1
+	for r in s.floor.rooms:
+		if r.kind == "boss":
+			boss = r.id
+	s.enter_room(boss, 2)
+	check(s.room.is_open(s.player_pos), "the player stands on open floor (%s)" % s.player_pos)
+	check(s.player_pos.y > 450.0, "in front of him")
+
+
+func test_freed_his_bulk_is_gone() -> void:
+	var r := boss_sim("AZAT0106")
+	var s: CoreSim = r[0]
+	var e: int = r[1]
+	check(not s.room.body_obstacles.is_empty(), "his bulk stands")
+	check(not s.room.is_open(Vector2(720, 200)), "and blocks walking")
+	s.enemies.hp[e] = 0.0
+	s.flat_damage(e, 0.001)
+	for k in 5:
+		s.step(Vector2.ZERO, -1)
+	check(s.room.is_open(Vector2(720, 200)), "freed: open floor")
+	check(s._drop_shift().x == 240.0, "the drops keep to the hall's middle line")

@@ -68,6 +68,9 @@ var shot_w := SHOT_W
 var shot_h := SHOT_H
 var nav_w := NAV_W
 var nav_h := NAV_H
+## Lore round 3: the obstacle indices of a boss's bulk (arena `body`; CoreSim removes them when the
+## boss is freed).
+var body_obstacles: Array[int] = []
 ## Doors: 0 top, 1 right, 2 bottom, 3 left; each the gap in the wall.
 var doors: Array[Rect2i] = []
 ## waves[w] = Array of [enemy_type_index: int, position: Vector2i].
