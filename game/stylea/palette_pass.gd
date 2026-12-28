@@ -48,6 +48,8 @@ func _process(delta: float) -> void:
 	if _t >= 0.5:
 		_t = 0.0
 		_web.styleaFps = int(Engine.get_frames_per_second())
+		var ticks = get_parent().get("ticks") if get_parent() != null else null
+		_web.styleaTicks = int(ticks) if ticks != null else 0
 
 
 static func make(pack: ThemePack) -> PalettePass:
