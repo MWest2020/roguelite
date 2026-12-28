@@ -14,5 +14,9 @@
  "notes": [
   "frames/frame-a-pixel-office.jpg",
   "slices/src/room-a.jpg"
+ ],
+ "canteen": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/canteen-designs.jpg"
  ]
 }

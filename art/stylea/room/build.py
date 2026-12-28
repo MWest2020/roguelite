@@ -88,13 +88,13 @@ def matte(img: np.ndarray) -> np.ndarray:
     return 1.0 - key.astype(np.float32)
 
 
-def _period(e: np.ndarray) -> tuple[float, float]:
+def _period(e: np.ndarray, top: float = 4.5) -> tuple[float, float]:
     """The period (2 to 4.5) and phase of the lines an edge count falls on, from its spectrum."""
     e = e - e.mean()
     n = 1 << 15
     f = np.fft.rfft(e * np.hanning(len(e)), n)
     mag = np.abs(f)
-    lo, hi = int(n / 4.5), int(n / 2.0)
+    lo, hi = int(n / top), int(n / 2.0)
     k = lo + int(np.argmax(mag[lo:hi]))
     p = n / k
     # The phase by trying: the offset whose lines catch most edges.
@@ -103,26 +103,30 @@ def _period(e: np.ndarray) -> tuple[float, float]:
     return float(p), float(best)
 
 
-def grid(img: np.ndarray) -> tuple[float, float, float]:
+def grid(img: np.ndarray, top: float = 4.5) -> tuple[float, float, float]:
     """The sheet's own pixel grid (pitch, x phase, y phase): the model draws its pixels between
     two and four picture pixels wide; the colour steps of the picture fall on that grid's lines."""
     g = img.astype(np.int32)
     ex = (np.abs(np.diff(g, axis=1)).sum(2) > 80).sum(0).astype(float)
     ey = (np.abs(np.diff(g, axis=0)).sum(2) > 80).sum(1).astype(float)
-    px, ox = _period(ex)
-    py, oy = _period(ey)
+    px, ox = _period(ex, top)
+    py, oy = _period(ey, top)
     if abs(px - py) > 0.08:
         print(f"  grid: x pitch {px:.3f}, y pitch {py:.3f}")
     # (an edge between columns c and c+1 is counted at c: the line lies half a pixel further)
     return (px + py) / 2.0, ox + 1.0, oy + 1.0
 
 
-def pieces(name: str, want: int, join: float = 10.0, order: str = "rows") -> list[np.ndarray]:
+def pieces(name: str, want: int, join: float = 10.0, order: str = "rows", coarse: bool = False) -> list[np.ndarray]:
     """The objects of a sheet, in reading order, each read on the sheet's grid: RGBA, alpha 0 or
     255. Parts closer than `join` picture pixels are one object (a chair behind its table)."""
     img = load(name)
     alpha = matte(img)
     solid = alpha > 0.5
+    # A ground line the model drew under a row (a thin dark line most of the sheet wide) is no object.
+    # (`coarse`: a sheet the model drew with larger pixels, up to 6.5 picture pixels)
+    if coarse:
+        solid[solid.sum(1) > 0.6 * solid.shape[1]] = False
     lab, n = ndi.label(ndi.binary_dilation(solid, iterations=int(join)))
     boxes = ndi.find_objects(lab)
     area = ndi.sum(solid, lab, range(1, n + 1))
@@ -139,8 +143,7 @@ def pieces(name: str, want: int, join: float = 10.0, order: str = "rows") -> lis
         row = int(np.argmin([abs(boxes[i][0].stop - ln) if boxes[i][0].stop <= ln + 30 else 1e9 for ln in lines])) if order == "rows" else 0
         row = min(range(len(lines)), key=lambda k: abs(boxes[i][0].stop - lines[k]) if boxes[i][0].stop >= lines[k] - 1 else abs(boxes[i][0].stop - lines[k]) + 0.5)
         return (row, boxes[i][1].start)
-    pitch, ox, oy = grid(img)
-    px, py = pitch, pitch
+    pitch, ox, oy = grid(img, 6.5 if coarse else 4.5)
     out = []
     for i in sorted(keep, key=key):
         m = (lab == i + 1) & solid
@@ -488,6 +491,57 @@ def notes(wall: dict) -> dict:
     return out
 
 
+def npc_strip(fig: np.ndarray, height: int, cell: tuple) -> np.ndarray:
+    """An NPC's idle strip of four frames (the game's layout: game/object_layer.gd), from one
+    standing figure: rest, rest, breath, breath. The breath is drawn here, as style A's idle is
+    (docs/reference/style-a.md section 7): the head and chest one pixel lower."""
+    f = finish(fit(fig, max(1, round(fig.shape[1] * height / fig.shape[0])), height))
+    rest = canvas(f, cell[0], cell[1])
+    breath = rest.copy()
+    top = cell[1] - f.shape[0]
+    k = top + int(f.shape[0] * 0.45)
+    breath[top + 1:k + 1] = rest[top:k]
+    breath[top] = 0
+    return np.concatenate([rest, rest, breath, breath], axis=1)
+
+
+def canteen() -> dict:
+    """The canteen: its counter, its host, and the two colleagues one can talk to on floor 1."""
+    try:
+        host, holdout, concierge, counter = pieces("canteen", 4, 3, coarse=True)
+    except SystemExit as e:
+        print(f"  {e}")
+        return {}
+    return {
+        "props/counter.png": canvas(finish(fit(counter, 96)), 96, 40),
+        "characters/npc-kantine.png": npc_strip(host, 50, (56, 56)),
+        "characters/npc-collega.png": npc_strip(holdout, 54, (40, 56)),
+        "characters/npc-concierge.png": npc_strip(concierge, 50, (40, 56)),
+    }
+
+
+def inner_walls() -> dict:
+    """For the inner walls of a closet or a hallway (game/room_view.gd `_draw_inner_walls` draws
+    them as flat rectangles today): a tile for the wall's top (32 x 32, the border's slate with a
+    ceiling-tile joint) and a strip for the face that looks down on the floor (32 x 16: the back
+    wall's face, light line and skirting). Both tile sideways; the top tiles down too."""
+    top = np.zeros((32, 32, 4), np.uint8)
+    top[..., 3] = 255
+    top[..., :3] = C["trim"]
+    top[0, :, :3] = C["joint"]
+    top[:, 0, :3] = C["joint"]
+    top[1, 1:, :3] = C["trim_hi"]
+    face = np.zeros((16, 32, 4), np.uint8)
+    face[..., 3] = 255
+    face[..., :3] = C["wall"]
+    face[0, :, :3] = C["joint"]
+    face[7, :, :3] = C["wall_hi"]
+    face[8:10, :, :3] = C["wall_lo"]
+    face[10:15, :, :3] = C["skirt"]
+    face[15, :, :3] = C["skirt_lo"]
+    return {"room/inner-top.png": top, "room/inner-face.png": face}
+
+
 def sheet(pics: dict, path: pathlib.Path, scale: int = 3) -> None:
     w = sum(p.shape[1] + 6 for p in pics.values()) + 6
     h = max(p.shape[0] for p in pics.values()) + 8
@@ -524,6 +578,8 @@ def main() -> None:
     }
     pics.update(furniture())
     pics.update(notes(wall))
+    pics.update(canteen())
+    pics.update(inner_walls())
     for rel, p in pics.items():
         save(p, rel)
     if check:
