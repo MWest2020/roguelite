@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Builds style A's worn items: themes/b_helpdesk/stylea/wear/<key>.png and stylea/wear.json
+(game/stylea/wear.gd reads them; docs/reference/style-a.md §6).
+
+    cd /tmp && uv run --quiet --with pillow --with numpy --with scipy python <repo>/art/stylea/wear/build.py
+    ... build.py --check <folder> [--wear key,key] [--hero id]   also writes check sheets (not in git)
+
+A piece is one small picture per facing (cells s, d, u side by side; a second and third row of
+cells for the poses a piece has in the strike's columns), drawn by hand in pieces_*.py and laid
+on the figure's anchor by the game. What recolours the figure itself (shoes, a shirt) is a
+`sheet` piece: one picture per hero, made here from the hero's own sheet, so RUN THIS BUILD AGAIN
+WHEN A HERO'S SHEET CHANGES (check.py fails when a sheet piece no longer fits its figure).
+"""
+import argparse
+import importlib
+import json
+import sys
+
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+import lib  # noqa: E402
+
+OUT = lib.STYLE / "wear"
+FACINGS = ["s", "d", "u"]
+MODULES = ["pieces_start", "pieces_head", "pieces_body", "pieces_hands", "pieces_sheet", "pieces_mutations"]
+HEROES = ["eerstelijns", "hotdesker", "sysadmin", "vera"]
+
+
+def collect() -> dict:
+    out = {}
+    for name in MODULES:
+        try:
+            mod = importlib.import_module(name)
+        except ModuleNotFoundError:
+            continue
+        for p in mod.PIECES:
+            assert p["key"] not in out, p["key"]
+            out[p["key"]] = p
+    return out
+
+
+def _resolve(row: dict) -> dict:
+    cells = {}
+    for f in FACINGS:
+        c = row.get(f)
+        if isinstance(c, str):
+            src = row[c[1:]]
+            c = src.mirrored() if c[0] == "~" else src
+        cells[f] = c.finished() if c is not None else None
+    return cells
+
+
+def build_piece(p: dict) -> tuple:
+    """The picture and the piece's entry of wear.json."""
+    rows = [_resolve(r) for r in p["rows"]]
+    cells = [c for r in rows for c in r.values() if c is not None]
+    left = max(c.anchor[0] for c in cells)
+    up = max(c.anchor[1] for c in cells)
+    right = max(c.a.shape[1] - c.anchor[0] for c in cells)
+    down = max(c.a.shape[0] - c.anchor[1] for c in cells)
+    cw = -(-(left + right) // 4) * 4
+    ch = -(-(up + down) // 4) * 4
+    img = np.zeros((ch * len(rows), cw * 3, 4), np.uint8)
+    for ri, r in enumerate(rows):
+        for fi, f in enumerate(FACINGS):
+            c = r[f]
+            if c is None:
+                continue
+            x0 = fi * cw + left - c.anchor[0]
+            y0 = ri * ch + up - c.anchor[1]
+            img[y0:y0 + c.a.shape[0], x0:x0 + c.a.shape[1]] = c.a
+    hide = sorted(set(p.get("hide", [])) | {f for f in FACINGS if rows[0][f] is None}, key=FACINGS.index)
+    d = {"zone": p["zone"]}
+    if p.get("anchor") is not None:
+        d["anchor"] = p["anchor"]
+    d["cell"] = [int(cw), int(ch)]
+    d["origin"] = [int(left), int(up)]
+    d["behind"] = list(p.get("behind", []))
+    if hide:
+        d["hide"] = hide
+    if p.get("at"):
+        d["at"] = {str(k): v for k, v in p["at"].items()}
+    if p.get("nudge"):
+        d["nudge"] = p["nudge"]
+    if p.get("baked"):
+        d["baked"] = p["baked"]
+    return img, d
+
+
+def figures() -> dict:
+    return json.loads((lib.STYLE / "figures.json").read_text())["figures"]
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", default="")
+    ap.add_argument("--wear", default="")
+    ap.add_argument("--hero", default="")
+    ap.add_argument("--strip", default="", help="large frames instead of whole sheets: row+column pairs like s0,s2,d8,u8,S0 (S: mirrored)")
+    args = ap.parse_args()
+    theme = json.loads((lib.REPO / "themes" / "b_helpdesk" / "theme.json").read_text())
+    zones = theme["wear_zones"]
+    order = [k for k in theme["wear"] if not k.startswith("_")]
+    pieces = collect()
+    figs = figures()
+    OUT.mkdir(parents=True, exist_ok=True)
+    table = {}
+    for key in sorted(pieces, key=lambda k: order.index(k) if k in order else 999):
+        p = pieces[key]
+        assert key in order, f"{key}: not a wear key of theme.json"
+        p["zone"] = zones.get(key, "")
+        if p.get("sheet") is not None:
+            for hero in HEROES:
+                m = figs[hero]
+                src = np.asarray(Image.open(lib.STYLE / m["sheet"]).convert("RGBA")).copy()
+                over = p["sheet"](hero, m, src)
+                Image.fromarray(over, "RGBA").save(OUT / f"{key}-{hero}.png", optimize=True)
+            table[key] = {"zone": p["zone"], "sheet": True, "behind": [], **({"hide": p["hide"]} if p.get("hide") else {})}
+            continue
+        img, d = build_piece(p)
+        Image.fromarray(img, "RGBA").save(OUT / f"{key}.png", optimize=True)
+        table[key] = d
+    doc = ("Style A's worn items (art/stylea/wear/build.py writes this file; game/stylea/wear.gd reads it; "
+           "docs/reference/style-a.md §6). Per wear key of theme.json, in drawing order: zone (theme.json wear_zones), "
+           "anchor (the figure's anchor of figures.json it sits on when that is not the zone; two names: their middle), "
+           "cell [w, h] and origin [x, y] (the point of a cell on the anchor) of wear/<key>.png (cells s, d, u side by "
+           "side; more rows: other poses), behind (facings drawn behind the figure), hide (facings not drawn), "
+           "at (column of the figure's sheet -> what differs there: row, anchor, behind, hide), sheet (true: one picture "
+           "per hero, wear/<key>-<figure id>.png, laid out as the figure's sheet), nudge (figure id -> facing -> [dx, dy]), baked (figures whose own sheet draws this piece: not drawn again). "
+           "bare_columns: columns of a figure's sheet in which nothing is worn (the hero lies on the floor).")
+    (lib.STYLE / "wear.json").write_text(json.dumps({"_doc": doc, "bare_columns": [15], "pieces": table}, indent=1) + "\n")
+    print(f"{len(table)} pieces -> {OUT}")
+    if args.check:
+        import preview
+        heroes = [h for h in args.hero.split(",") if h] or HEROES
+        worn = [k for k in args.wear.split(",") if k]
+        if args.strip:
+            for h in heroes:
+                shots = [(h, t[0].lower(), int(t[1:]), t[0].isupper()) for t in args.strip.split(",")]
+                preview.strip(args.check, f"strip-{h}", worn or list(table), shots)
+            return
+        preview.sheets(args.check, [k for k in args.wear.split(",") if k], [h for h in args.hero.split(",") if h] or HEROES)
+
+
+if __name__ == "__main__":
+    main()
