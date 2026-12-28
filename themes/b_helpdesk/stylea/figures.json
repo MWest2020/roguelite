@@ -1,0 +1,55 @@
+{
+ "_doc": "Style A's figures (art/stylea/figures/build.py writes this file; docs/reference/style-a.md \u00a76). Per figure: the sheet (three rows: s side facing right, d to the viewer, u from behind; sixteen columns), the cell, the foot point in a cell (the soles' middle; the sprite's lowest row is the row above foot y), the standing height, the stride (pixels the body travels per walk frame), the clips (clip -> columns) and, for what is possessed, a second sheet with only what glows.",
+ "figures": {
+  "eerstelijns": {
+   "sheet": "figures/eerstelijns.png",
+   "class": "hero",
+   "cell": [
+    44,
+    56
+   ],
+   "foot": [
+    22,
+    55
+   ],
+   "cols": 16,
+   "height": 51,
+   "stride": 2.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     10
+    ],
+    "strike": [
+     11,
+     12
+    ],
+    "hit": [
+     13
+    ],
+    "down": [
+     14,
+     15
+    ]
+   }
+  }
+ }
+}
