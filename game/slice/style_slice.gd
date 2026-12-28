@@ -269,6 +269,9 @@ func _build() -> void:
 	add_child(layer)
 	_hud = SliceHud.new()
 	_hud.slice = self
+	# A preview build names its look and its commit in the corner (never read in a test).
+	if not config.get("no_settings", false):
+		_hud.badge = SliceHud.badge_text(style, FileAccess.file_exists(StartParams.PREVIEW_PATH), StartParams.preview_build(StartParams.preview_text()))
 	_hud.size = size
 	layer.add_child(_hud)
 	_touch = SliceTouch.new()
