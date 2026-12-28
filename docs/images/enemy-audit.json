@@ -1,0 +1,3085 @@
+{
+ "rows": [
+  {
+   "id": "de_klant",
+   "boss": false,
+   "radius": 16,
+   "appears": {
+    "types": [
+     1,
+     2,
+     5,
+     8,
+     10,
+     11,
+     12,
+     13,
+     14,
+     16
+    ],
+    "boss": [],
+    "elite": [
+     6,
+     8,
+     11,
+     12,
+     14,
+     16
+    ],
+    "squads": [
+     1,
+     2,
+     5,
+     8,
+     16
+    ]
+   },
+   "strip": "characters/de-klant.png",
+   "strip_cell": [
+    35,
+    60
+   ],
+   "strip_frames": 4,
+   "strip_commit": "ace3464 2026-12-03 Theme B: direction A decided, item-driven projectiles, model sheets (#4)",
+   "strip_drawn": "37d3137 2026-12-16 v0.13 art: rounded obstacles, detail pass, terminal and vending at scale, OS screens, blinking mutations (#80)",
+   "strip_m": {
+    "h": 57,
+    "w": 25,
+    "feet_gap": 0,
+    "edge_ink": 0.854,
+    "edge_dark": 1.0,
+    "ink_share": 0.194,
+    "colours": 20,
+    "soft_px": 0,
+    "lit": 0.224,
+    "mean_luma": 0.439,
+    "sat": 0.343
+   },
+   "variants": [
+    "1",
+    "2",
+    "3"
+   ],
+   "sheet": "anim/de-klant.png",
+   "sheet_cell": [
+    44,
+    64
+   ],
+   "sheet_rows": 13,
+   "sheet_walk": 6,
+   "sheet_commit": "89291a4 2026-12-24 v0.17 (wip): enemy sheets in style A on a dark floor, phases, movement patterns, readable tells, hearts",
+   "sheet_m": {
+    "h": 44,
+    "w": 34,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.155,
+    "colours": 45,
+    "soft_px": 0,
+    "lit": 0.126,
+    "mean_luma": 0.564,
+    "sat": 0.442
+   }
+  },
+  {
+   "id": "de_stagiair",
+   "boss": false,
+   "radius": 13,
+   "appears": {
+    "types": [
+     1,
+     2,
+     3,
+     8,
+     10,
+     12,
+     13,
+     14
+    ],
+    "boss": [],
+    "elite": [
+     6,
+     8,
+     11,
+     12,
+     14
+    ],
+    "squads": [
+     1,
+     2,
+     3,
+     10
+    ]
+   },
+   "strip": "characters/de-stagiair.png",
+   "strip_cell": [
+    40,
+    58
+   ],
+   "strip_frames": 4,
+   "strip_commit": "ace3464 2026-12-03 Theme B: direction A decided, item-driven projectiles, model sheets (#4)",
+   "strip_drawn": "37d3137 2026-12-16 v0.13 art: rounded obstacles, detail pass, terminal and vending at scale, OS screens, blinking mutations (#80)",
+   "strip_m": {
+    "h": 55,
+    "w": 30,
+    "feet_gap": 0,
+    "edge_ink": 0.843,
+    "edge_dark": 1.0,
+    "ink_share": 0.232,
+    "colours": 24,
+    "soft_px": 0,
+    "lit": 0.038,
+    "mean_luma": 0.372,
+    "sat": 0.331
+   },
+   "variants": [
+    "1",
+    "2",
+    "3"
+   ],
+   "sheet": "anim/de-stagiair.png",
+   "sheet_cell": [
+    44,
+    64
+   ],
+   "sheet_rows": 13,
+   "sheet_walk": 6,
+   "sheet_commit": "89291a4 2026-12-24 v0.17 (wip): enemy sheets in style A on a dark floor, phases, movement patterns, readable tells, hearts",
+   "sheet_m": {
+    "h": 40,
+    "w": 27,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.235,
+    "colours": 49,
+    "soft_px": 0,
+    "lit": -0.005,
+    "mean_luma": 0.567,
+    "sat": 0.431
+   }
+  },
+  {
+   "id": "de_projectmanager",
+   "boss": false,
+   "radius": 14,
+   "appears": {
+    "types": [
+     2,
+     3,
+     6,
+     7,
+     8,
+     9,
+     12,
+     13,
+     14
+    ],
+    "boss": [],
+    "elite": [
+     6,
+     8,
+     11,
+     12,
+     14
+    ],
+    "squads": [
+     2,
+     3,
+     6,
+     7,
+     8,
+     9,
+     12,
+     13
+    ]
+   },
+   "strip": "characters/de-projectmanager.png",
+   "strip_cell": [
+    40,
+    64
+   ],
+   "strip_frames": 4,
+   "strip_commit": "ace3464 2026-12-03 Theme B: direction A decided, item-driven projectiles, model sheets (#4)",
+   "strip_drawn": "37d3137 2026-12-16 v0.13 art: rounded obstacles, detail pass, terminal and vending at scale, OS screens, blinking mutations (#80)",
+   "strip_m": {
+    "h": 62,
+    "w": 30,
+    "feet_gap": 0,
+    "edge_ink": 0.868,
+    "edge_dark": 1.0,
+    "ink_share": 0.27,
+    "colours": 26,
+    "soft_px": 0,
+    "lit": 0.057,
+    "mean_luma": 0.303,
+    "sat": 0.363
+   },
+   "variants": [
+    "1",
+    "2",
+    "3"
+   ],
+   "sheet": "anim/de-projectmanager.png",
+   "sheet_cell": [
+    44,
+    64
+   ],
+   "sheet_rows": 13,
+   "sheet_walk": 6,
+   "sheet_commit": "89291a4 2026-12-24 v0.17 (wip): enemy sheets in style A on a dark floor, phases, movement patterns, readable tells, hearts",
+   "sheet_m": {
+    "h": 49,
+    "w": 23,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.181,
+    "colours": 43,
+    "soft_px": 0,
+    "lit": -0.021,
+    "mean_luma": 0.473,
+    "sat": 0.471
+   }
+  },
+  {
+   "id": "de_scrum_master",
+   "boss": false,
+   "radius": 16,
+   "appears": {
+    "types": [
+     2,
+     3,
+     7,
+     8,
+     9,
+     11,
+     12,
+     13,
+     14
+    ],
+    "boss": [],
+    "elite": [
+     6,
+     8,
+     11,
+     12,
+     14
+    ],
+    "squads": [
+     2,
+     3,
+     7,
+     11,
+     14
+    ]
+   },
+   "strip": "characters/de-scrum-master.png",
+   "strip_cell": [
+    50,
+    64
+   ],
+   "strip_frames": 4,
+   "strip_commit": "ace3464 2026-12-03 Theme B: direction A decided, item-driven projectiles, model sheets (#4)",
+   "strip_drawn": "37d3137 2026-12-16 v0.13 art: rounded obstacles, detail pass, terminal and vending at scale, OS screens, blinking mutations (#80)",
+   "strip_m": {
+    "h": 61,
+    "w": 37,
+    "feet_gap": 0,
+    "edge_ink": 0.874,
+    "edge_dark": 1.0,
+    "ink_share": 0.195,
+    "colours": 28,
+    "soft_px": 0,
+    "lit": 0.084,
+    "mean_luma": 0.346,
+    "sat": 0.396
+   },
+   "variants": [
+    "1",
+    "2",
+    "3"
+   ],
+   "sheet": "anim/de-scrum-master.png",
+   "sheet_cell": [
+    44,
+    64
+   ],
+   "sheet_rows": 13,
+   "sheet_walk": 6,
+   "sheet_commit": "89291a4 2026-12-24 v0.17 (wip): enemy sheets in style A on a dark floor, phases, movement patterns, readable tells, hearts",
+   "sheet_m": {
+    "h": 42,
+    "w": 31,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.155,
+    "colours": 47,
+    "soft_px": 0,
+    "lit": 0.018,
+    "mean_luma": 0.441,
+    "sat": 0.564
+   }
+  },
+  {
+   "id": "de_printer",
+   "boss": false,
+   "radius": 16,
+   "appears": {
+    "types": [
+     2,
+     6,
+     7,
+     8,
+     10,
+     12,
+     13,
+     14,
+     16
+    ],
+    "boss": [],
+    "elite": [
+     6,
+     8,
+     11,
+     12,
+     14
+    ],
+    "squads": [
+     2,
+     6,
+     7,
+     8,
+     10,
+     13,
+     16
+    ]
+   },
+   "strip": "characters/de-printer.png",
+   "strip_cell": [
+    46,
+    50
+   ],
+   "strip_frames": 4,
+   "strip_commit": "ec020fb 2026-12-05 v0.3 floors: 8 departments, new enemies and bosses, scaling, elite rooms, levels, Token Spend, notes (#42)",
+   "strip_drawn": "37d3137 2026-12-16 v0.13 art: rounded obstacles, detail pass, terminal and vending at scale, OS screens, blinking mutations (#80)",
+   "strip_m": {
+    "h": 47,
+    "w": 36,
+    "feet_gap": 0,
+    "edge_ink": 0.926,
+    "edge_dark": 1.0,
+    "ink_share": 0.173,
+    "colours": 29,
+    "soft_px": 0,
+    "lit": 0.099,
+    "mean_luma": 0.544,
+    "sat": 0.178
+   },
+   "variants": [
+    "1",
+    "2",
+    "3"
+   ],
+   "sheet": "anim/de-printer.png",
+   "sheet_cell": [
+    44,
+    64
+   ],
+   "sheet_rows": 13,
+   "sheet_walk": 6,
+   "sheet_commit": "89291a4 2026-12-24 v0.17 (wip): enemy sheets in style A on a dark floor, phases, movement patterns, readable tells, hearts",
+   "sheet_m": {
+    "h": 46,
+    "w": 32,
+    "feet_gap": 0,
+    "edge_ink": 0.947,
+    "edge_dark": 0.961,
+    "ink_share": 0.118,
+    "colours": 18,
+    "soft_px": 0,
+    "lit": -0.165,
+    "mean_luma": 0.546,
+    "sat": 0.232
+   }
+  },
+  {
+   "id": "de_recruiter",
+   "boss": false,
+   "radius": 14,
+   "appears": {
+    "types": [
+     3,
+     6,
+     7,
+     8,
+     10,
+     12,
+     13,
+     14
+    ],
+    "boss": [],
+    "elite": [
+     3,
+     6,
+     8,
+     11,
+     12,
+     14
+    ],
+    "squads": [
+     3,
+     6,
+     7,
+     8,
+     10,
+     12,
+     14
+    ]
+   },
+   "strip": "characters/de-recruiter.png",
+   "strip_cell": [
+    38,
+    61
+   ],
+   "strip_frames": 4,
+   "strip_commit": "ec020fb 2026-12-05 v0.3 floors: 8 departments, new enemies and bosses, scaling, elite rooms, levels, Token Spend, notes (#42)",
+   "strip_drawn": "37d3137 2026-12-16 v0.13 art: rounded obstacles, detail pass, terminal and vending at scale, OS screens, blinking mutations (#80)",
+   "strip_m": {
+    "h": 58,
+    "w": 29,
+    "feet_gap": 0,
+    "edge_ink": 0.863,
+    "edge_dark": 1.0,
+    "ink_share": 0.244,
+    "colours": 26,
+    "soft_px": 0,
+    "lit": -0.002,
+    "mean_luma": 0.371,
+    "sat": 0.331
+   },
+   "variants": [
+    "1",
+    "2",
+    "3"
+   ],
+   "sheet": "anim/de-recruiter.png",
+   "sheet_cell": [
+    44,
+    64
+   ],
+   "sheet_rows": 13,
+   "sheet_walk": 6,
+   "sheet_commit": "89291a4 2026-12-24 v0.17 (wip): enemy sheets in style A on a dark floor, phases, movement patterns, readable tells, hearts",
+   "sheet_m": {
+    "h": 48,
+    "w": 27,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.177,
+    "colours": 46,
+    "soft_px": 0,
+    "lit": 0.004,
+    "mean_luma": 0.535,
+    "sat": 0.418
+   }
+  },
+  {
+   "id": "de_influencer",
+   "boss": false,
+   "radius": 14,
+   "appears": {
+    "types": [
+     4,
+     5,
+     7,
+     8,
+     9,
+     11,
+     12,
+     13,
+     14,
+     16
+    ],
+    "boss": [],
+    "elite": [
+     4,
+     5,
+     7
+    ],
+    "squads": [
+     4,
+     5,
+     7,
+     8,
+     9,
+     11,
+     12,
+     14,
+     16
+    ]
+   },
+   "strip": "characters/de-influencer.png",
+   "strip_cell": [
+    41,
+    59
+   ],
+   "strip_frames": 4,
+   "strip_commit": "ec020fb 2026-12-05 v0.3 floors: 8 departments, new enemies and bosses, scaling, elite rooms, levels, Token Spend, notes (#42)",
+   "strip_drawn": "37d3137 2026-12-16 v0.13 art: rounded obstacles, detail pass, terminal and vending at scale, OS screens, blinking mutations (#80)",
+   "strip_m": {
+    "h": 57,
+    "w": 30,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.208,
+    "colours": 24,
+    "soft_px": 0,
+    "lit": 0.104,
+    "mean_luma": 0.481,
+    "sat": 0.335
+   },
+   "variants": [
+    "1",
+    "2",
+    "3"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 57,
+    "w": 30,
+    "feet_gap": 0,
+    "edge_ink": 0.855,
+    "edge_dark": 1.0,
+    "ink_share": 0.208,
+    "colours": 24,
+    "soft_px": 0,
+    "lit": 0.103,
+    "mean_luma": 0.457,
+    "sat": 0.334
+   }
+  },
+  {
+   "id": "de_consultant",
+   "boss": false,
+   "radius": 15,
+   "appears": {
+    "types": [
+     5,
+     6,
+     7,
+     8,
+     9,
+     11,
+     12,
+     13,
+     14
+    ],
+    "boss": [],
+    "elite": [
+     6,
+     7,
+     9
+    ],
+    "squads": [
+     5,
+     6,
+     7,
+     8,
+     9,
+     11,
+     12,
+     13,
+     14
+    ]
+   },
+   "strip": "characters/de-consultant.png",
+   "strip_cell": [
+    37,
+    62
+   ],
+   "strip_frames": 4,
+   "strip_commit": "ec020fb 2026-12-05 v0.3 floors: 8 departments, new enemies and bosses, scaling, elite rooms, levels, Token Spend, notes (#42)",
+   "strip_drawn": "37d3137 2026-12-16 v0.13 art: rounded obstacles, detail pass, terminal and vending at scale, OS screens, blinking mutations (#80)",
+   "strip_m": {
+    "h": 60,
+    "w": 28,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.285,
+    "colours": 24,
+    "soft_px": 0,
+    "lit": 0.149,
+    "mean_luma": 0.369,
+    "sat": 0.36
+   },
+   "variants": [
+    "1",
+    "2",
+    "3"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 60,
+    "w": 28,
+    "feet_gap": 0,
+    "edge_ink": 0.874,
+    "edge_dark": 1.0,
+    "ink_share": 0.285,
+    "colours": 24,
+    "soft_px": 0,
+    "lit": 0.15,
+    "mean_luma": 0.332,
+    "sat": 0.361
+   }
+  },
+  {
+   "id": "de_melding",
+   "boss": false,
+   "radius": 9,
+   "appears": {
+    "types": [
+     4,
+     5,
+     6,
+     8,
+     10,
+     11,
+     12,
+     13,
+     14
+    ],
+    "boss": [],
+    "elite": [
+     4,
+     5,
+     10
+    ],
+    "squads": [
+     4,
+     5,
+     8,
+     10,
+     11,
+     13
+    ]
+   },
+   "strip": "characters/de-melding.png",
+   "strip_cell": [
+    20,
+    25
+   ],
+   "strip_frames": 4,
+   "strip_commit": "ec020fb 2026-12-05 v0.3 floors: 8 departments, new enemies and bosses, scaling, elite rooms, levels, Token Spend, notes (#42)",
+   "strip_drawn": "ea0d319 2026-12-17 v0.14 art: detail pass for NPCs and bosses, readable silhouettes, wearables on the character, The Picket Line, the yell pose, Super Senior looks, new icons (#84)",
+   "strip_m": {
+    "h": 25,
+    "w": 16,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.434,
+    "colours": 18,
+    "soft_px": 0,
+    "lit": 0.139,
+    "mean_luma": 0.367,
+    "sat": 0.389
+   },
+   "variants": [
+    "1",
+    "2",
+    "3"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 25,
+    "w": 16,
+    "feet_gap": 0,
+    "edge_ink": 0.792,
+    "edge_dark": 1.0,
+    "ink_share": 0.434,
+    "colours": 18,
+    "soft_px": 0,
+    "lit": 0.137,
+    "mean_luma": 0.338,
+    "sat": 0.393
+   }
+  },
+  {
+   "id": "de_developer",
+   "boss": false,
+   "radius": 14,
+   "appears": {
+    "types": [
+     2,
+     6,
+     8,
+     9,
+     10,
+     12,
+     13,
+     14,
+     15,
+     16
+    ],
+    "boss": [],
+    "elite": [
+     16
+    ],
+    "squads": [
+     2,
+     6,
+     8,
+     9,
+     10,
+     12,
+     13,
+     14,
+     16
+    ]
+   },
+   "strip": "characters/de-developer.png",
+   "strip_cell": [
+    41,
+    62
+   ],
+   "strip_frames": 4,
+   "strip_commit": "033a187 2026-12-06 v0.4 gameplay: the climb towards space, eldritch enemies, the elder Greats, rivals, balance (#46)",
+   "strip_drawn": "37d3137 2026-12-16 v0.13 art: rounded obstacles, detail pass, terminal and vending at scale, OS screens, blinking mutations (#80)",
+   "strip_m": {
+    "h": 59,
+    "w": 30,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.201,
+    "colours": 25,
+    "soft_px": 0,
+    "lit": 0.033,
+    "mean_luma": 0.394,
+    "sat": 0.305
+   },
+   "variants": [
+    "1",
+    "2",
+    "3"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 59,
+    "w": 30,
+    "feet_gap": 0,
+    "edge_ink": 0.866,
+    "edge_dark": 1.0,
+    "ink_share": 0.201,
+    "colours": 25,
+    "soft_px": 0,
+    "lit": 0.026,
+    "mean_luma": 0.352,
+    "sat": 0.305
+   }
+  },
+  {
+   "id": "de_accountmanager",
+   "boss": false,
+   "radius": 14,
+   "appears": {
+    "types": [
+     5,
+     7,
+     8,
+     9,
+     11,
+     12,
+     13,
+     14,
+     16
+    ],
+    "boss": [],
+    "elite": [
+     16
+    ],
+    "squads": [
+     5,
+     7,
+     8,
+     9,
+     11,
+     13,
+     16
+    ]
+   },
+   "strip": "characters/de-accountmanager.png",
+   "strip_cell": [
+    38,
+    62
+   ],
+   "strip_frames": 4,
+   "strip_commit": "033a187 2026-12-06 v0.4 gameplay: the climb towards space, eldritch enemies, the elder Greats, rivals, balance (#46)",
+   "strip_drawn": "37d3137 2026-12-16 v0.13 art: rounded obstacles, detail pass, terminal and vending at scale, OS screens, blinking mutations (#80)",
+   "strip_m": {
+    "h": 59,
+    "w": 32,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.265,
+    "colours": 32,
+    "soft_px": 0,
+    "lit": 0.083,
+    "mean_luma": 0.408,
+    "sat": 0.405
+   },
+   "variants": [
+    "1",
+    "2",
+    "3"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 59,
+    "w": 32,
+    "feet_gap": 0,
+    "edge_ink": 0.862,
+    "edge_dark": 1.0,
+    "ink_share": 0.265,
+    "colours": 32,
+    "soft_px": 0,
+    "lit": 0.092,
+    "mean_luma": 0.378,
+    "sat": 0.405
+   }
+  },
+  {
+   "id": "de_jurist",
+   "boss": false,
+   "radius": 14,
+   "appears": {
+    "types": [
+     3,
+     5,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14
+    ],
+    "boss": [],
+    "elite": [],
+    "squads": [
+     3,
+     5,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14
+    ]
+   },
+   "strip": "characters/de-jurist.png",
+   "strip_cell": [
+    41,
+    60
+   ],
+   "strip_frames": 4,
+   "strip_commit": "033a187 2026-12-06 v0.4 gameplay: the climb towards space, eldritch enemies, the elder Greats, rivals, balance (#46)",
+   "strip_drawn": "37d3137 2026-12-16 v0.13 art: rounded obstacles, detail pass, terminal and vending at scale, OS screens, blinking mutations (#80)",
+   "strip_m": {
+    "h": 57,
+    "w": 30,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.276,
+    "colours": 29,
+    "soft_px": 0,
+    "lit": 0.185,
+    "mean_luma": 0.401,
+    "sat": 0.287
+   },
+   "variants": [
+    "1",
+    "2",
+    "3"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 57,
+    "w": 30,
+    "feet_gap": 0,
+    "edge_ink": 0.891,
+    "edge_dark": 1.0,
+    "ink_share": 0.276,
+    "colours": 29,
+    "soft_px": 0,
+    "lit": 0.204,
+    "mean_luma": 0.367,
+    "sat": 0.286
+   }
+  },
+  {
+   "id": "de_moderator",
+   "boss": false,
+   "radius": 14,
+   "appears": {
+    "types": [
+     3,
+     4,
+     5,
+     8,
+     11,
+     13,
+     14
+    ],
+    "boss": [],
+    "elite": [
+     4,
+     8,
+     11,
+     13
+    ],
+    "squads": [
+     3,
+     4,
+     5,
+     8,
+     11,
+     13,
+     14
+    ]
+   },
+   "strip": "characters/de-moderator.png",
+   "strip_cell": [
+    40,
+    61
+   ],
+   "strip_frames": 4,
+   "strip_commit": "3be4700 2026-12-07 v0.5 content: humour, notes, screens and quirks per floor, eldritch speech, new roles, the C-suite as bosses, champion groups (#56)",
+   "strip_drawn": "37d3137 2026-12-16 v0.13 art: rounded obstacles, detail pass, terminal and vending at scale, OS screens, blinking mutations (#80)",
+   "strip_m": {
+    "h": 59,
+    "w": 31,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.27,
+    "colours": 30,
+    "soft_px": 0,
+    "lit": 0.042,
+    "mean_luma": 0.345,
+    "sat": 0.378
+   },
+   "variants": [
+    "1",
+    "2",
+    "3"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 59,
+    "w": 31,
+    "feet_gap": 0,
+    "edge_ink": 0.892,
+    "edge_dark": 1.0,
+    "ink_share": 0.27,
+    "colours": 30,
+    "soft_px": 0,
+    "lit": 0.043,
+    "mean_luma": 0.302,
+    "sat": 0.376
+   }
+  },
+  {
+   "id": "de_marketeer",
+   "boss": false,
+   "radius": 14,
+   "appears": {
+    "types": [
+     4,
+     5,
+     7,
+     8,
+     9,
+     13,
+     14
+    ],
+    "boss": [],
+    "elite": [
+     4,
+     5,
+     7
+    ],
+    "squads": [
+     4,
+     5,
+     7,
+     9,
+     13,
+     14
+    ]
+   },
+   "strip": "characters/de-marketeer.png",
+   "strip_cell": [
+    39,
+    61
+   ],
+   "strip_frames": 4,
+   "strip_commit": "3be4700 2026-12-07 v0.5 content: humour, notes, screens and quirks per floor, eldritch speech, new roles, the C-suite as bosses, champion groups (#56)",
+   "strip_drawn": "37d3137 2026-12-16 v0.13 art: rounded obstacles, detail pass, terminal and vending at scale, OS screens, blinking mutations (#80)",
+   "strip_m": {
+    "h": 59,
+    "w": 30,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.203,
+    "colours": 23,
+    "soft_px": 0,
+    "lit": 0.022,
+    "mean_luma": 0.442,
+    "sat": 0.395
+   },
+   "variants": [
+    "1",
+    "2",
+    "3"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 59,
+    "w": 30,
+    "feet_gap": 0,
+    "edge_ink": 0.871,
+    "edge_dark": 1.0,
+    "ink_share": 0.203,
+    "colours": 23,
+    "soft_px": 0,
+    "lit": 0.01,
+    "mean_luma": 0.403,
+    "sat": 0.394
+   }
+  },
+  {
+   "id": "de_postbode",
+   "boss": false,
+   "radius": 13,
+   "appears": {
+    "types": [
+     1,
+     2,
+     3,
+     5,
+     10,
+     11
+    ],
+    "boss": [],
+    "elite": [
+     2,
+     3,
+     5,
+     9
+    ],
+    "squads": [
+     1,
+     2,
+     3,
+     10,
+     11
+    ]
+   },
+   "strip": "characters/de-postbode.png",
+   "strip_cell": [
+    38,
+    59
+   ],
+   "strip_frames": 4,
+   "strip_commit": "3be4700 2026-12-07 v0.5 content: humour, notes, screens and quirks per floor, eldritch speech, new roles, the C-suite as bosses, champion groups (#56)",
+   "strip_drawn": "37d3137 2026-12-16 v0.13 art: rounded obstacles, detail pass, terminal and vending at scale, OS screens, blinking mutations (#80)",
+   "strip_m": {
+    "h": 57,
+    "w": 30,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.262,
+    "colours": 23,
+    "soft_px": 0,
+    "lit": 0.006,
+    "mean_luma": 0.399,
+    "sat": 0.384
+   },
+   "variants": [
+    "1",
+    "2",
+    "3"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 57,
+    "w": 30,
+    "feet_gap": 0,
+    "edge_ink": 0.882,
+    "edge_dark": 1.0,
+    "ink_share": 0.262,
+    "colours": 23,
+    "soft_px": 0,
+    "lit": -0.002,
+    "mean_luma": 0.365,
+    "sat": 0.382
+   }
+  },
+  {
+   "id": "de_programmeur",
+   "boss": false,
+   "radius": 15,
+   "appears": {
+    "types": [
+     2,
+     6,
+     7,
+     9,
+     12,
+     14,
+     15,
+     16
+    ],
+    "boss": [],
+    "elite": [
+     2,
+     6,
+     12
+    ],
+    "squads": [
+     2,
+     6,
+     7,
+     9,
+     12,
+     14,
+     16
+    ]
+   },
+   "strip": "characters/de-programmeur.png",
+   "strip_cell": [
+    39,
+    61
+   ],
+   "strip_frames": 4,
+   "strip_commit": "3be4700 2026-12-07 v0.5 content: humour, notes, screens and quirks per floor, eldritch speech, new roles, the C-suite as bosses, champion groups (#56)",
+   "strip_drawn": "37d3137 2026-12-16 v0.13 art: rounded obstacles, detail pass, terminal and vending at scale, OS screens, blinking mutations (#80)",
+   "strip_m": {
+    "h": 58,
+    "w": 28,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.228,
+    "colours": 33,
+    "soft_px": 0,
+    "lit": 0.185,
+    "mean_luma": 0.414,
+    "sat": 0.267
+   },
+   "variants": [
+    "1",
+    "2",
+    "3"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 58,
+    "w": 28,
+    "feet_gap": 0,
+    "edge_ink": 0.872,
+    "edge_dark": 1.0,
+    "ink_share": 0.228,
+    "colours": 33,
+    "soft_px": 0,
+    "lit": 0.2,
+    "mean_luma": 0.385,
+    "sat": 0.266
+   }
+  },
+  {
+   "id": "de_loodgieter",
+   "boss": false,
+   "radius": 15,
+   "appears": {
+    "types": [
+     6,
+     10,
+     12
+    ],
+    "boss": [],
+    "elite": [
+     6,
+     10,
+     12
+    ],
+    "squads": [
+     6,
+     10,
+     12
+    ]
+   },
+   "strip": "characters/de-loodgieter.png",
+   "strip_cell": [
+    44,
+    64
+   ],
+   "strip_frames": 4,
+   "strip_commit": "3be4700 2026-12-07 v0.5 content: humour, notes, screens and quirks per floor, eldritch speech, new roles, the C-suite as bosses, champion groups (#56)",
+   "strip_drawn": "37d3137 2026-12-16 v0.13 art: rounded obstacles, detail pass, terminal and vending at scale, OS screens, blinking mutations (#80)",
+   "strip_m": {
+    "h": 61,
+    "w": 32,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.216,
+    "colours": 31,
+    "soft_px": 0,
+    "lit": 0.067,
+    "mean_luma": 0.4,
+    "sat": 0.303
+   },
+   "variants": [
+    "1",
+    "2",
+    "3"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 61,
+    "w": 32,
+    "feet_gap": 0,
+    "edge_ink": 0.861,
+    "edge_dark": 1.0,
+    "ink_share": 0.216,
+    "colours": 31,
+    "soft_px": 0,
+    "lit": 0.079,
+    "mean_luma": 0.364,
+    "sat": 0.303
+   }
+  },
+  {
+   "id": "boss_manager",
+   "boss": true,
+   "radius": 18,
+   "appears": {
+    "types": [],
+    "boss": [
+     1,
+     2,
+     3,
+     5,
+     6,
+     7,
+     9,
+     10,
+     11
+    ],
+    "elite": [
+     2,
+     3,
+     5,
+     7,
+     8,
+     9
+    ],
+    "squads": []
+   },
+   "strip": "characters/boss-manager.png",
+   "strip_cell": [
+    50,
+    76
+   ],
+   "strip_frames": 4,
+   "strip_commit": "0158368 2026-12-04 v0.2 plan and feel: bigger hitboxes, one wave, enemies in the player's style, version label (#31)",
+   "strip_drawn": "ea0d319 2026-12-17 v0.14 art: detail pass for NPCs and bosses, readable silhouettes, wearables on the character, The Picket Line, the yell pose, Super Senior looks, new icons (#84)",
+   "strip_m": {
+    "h": 73,
+    "w": 38,
+    "feet_gap": 0,
+    "edge_ink": 0.862,
+    "edge_dark": 1.0,
+    "ink_share": 0.256,
+    "colours": 31,
+    "soft_px": 0,
+    "lit": 0.134,
+    "mean_luma": 0.361,
+    "sat": 0.348
+   },
+   "variants": [
+    "3"
+   ],
+   "sheet": "anim/boss-manager.png",
+   "sheet_cell": [
+    56,
+    80
+   ],
+   "sheet_rows": 13,
+   "sheet_walk": 6,
+   "sheet_commit": "89291a4 2026-12-24 v0.17 (wip): enemy sheets in style A on a dark floor, phases, movement patterns, readable tells, hearts",
+   "sheet_m": {
+    "h": 68,
+    "w": 48,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.108,
+    "colours": 56,
+    "soft_px": 0,
+    "lit": 0.174,
+    "mean_luma": 0.448,
+    "sat": 0.314
+   }
+  },
+  {
+   "id": "boss_hr",
+   "boss": true,
+   "radius": 18,
+   "appears": {
+    "types": [],
+    "boss": [
+     1,
+     2,
+     3,
+     6,
+     7,
+     9,
+     11
+    ],
+    "elite": [],
+    "squads": []
+   },
+   "strip": "characters/boss-hr.png",
+   "strip_cell": [
+    50,
+    72
+   ],
+   "strip_frames": 4,
+   "strip_commit": "0158368 2026-12-04 v0.2 plan and feel: bigger hitboxes, one wave, enemies in the player's style, version label (#31)",
+   "strip_drawn": "ea0d319 2026-12-17 v0.14 art: detail pass for NPCs and bosses, readable silhouettes, wearables on the character, The Picket Line, the yell pose, Super Senior looks, new icons (#84)",
+   "strip_m": {
+    "h": 70,
+    "w": 38,
+    "feet_gap": 0,
+    "edge_ink": 0.858,
+    "edge_dark": 1.0,
+    "ink_share": 0.181,
+    "colours": 33,
+    "soft_px": 0,
+    "lit": 0.025,
+    "mean_luma": 0.359,
+    "sat": 0.462
+   },
+   "variants": [
+    "3"
+   ],
+   "sheet": "anim/boss-hr.png",
+   "sheet_cell": [
+    56,
+    80
+   ],
+   "sheet_rows": 13,
+   "sheet_walk": 6,
+   "sheet_commit": "89291a4 2026-12-24 v0.17 (wip): enemy sheets in style A on a dark floor, phases, movement patterns, readable tells, hearts",
+   "sheet_m": {
+    "h": 64,
+    "w": 38,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.117,
+    "colours": 48,
+    "soft_px": 0,
+    "lit": 0.036,
+    "mean_luma": 0.458,
+    "sat": 0.53
+   }
+  },
+  {
+   "id": "boss_kater",
+   "boss": true,
+   "radius": 18,
+   "appears": {
+    "types": [],
+    "boss": [
+     1,
+     2,
+     3,
+     5,
+     7,
+     9,
+     11
+    ],
+    "elite": [],
+    "squads": []
+   },
+   "strip": "characters/boss-kater.png",
+   "strip_cell": [
+    44,
+    76
+   ],
+   "strip_frames": 4,
+   "strip_commit": "ec020fb 2026-12-05 v0.3 floors: 8 departments, new enemies and bosses, scaling, elite rooms, levels, Token Spend, notes (#42)",
+   "strip_drawn": "ea0d319 2026-12-17 v0.14 art: detail pass for NPCs and bosses, readable silhouettes, wearables on the character, The Picket Line, the yell pose, Super Senior looks, new icons (#84)",
+   "strip_m": {
+    "h": 74,
+    "w": 36,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.177,
+    "colours": 35,
+    "soft_px": 0,
+    "lit": 0.07,
+    "mean_luma": 0.425,
+    "sat": 0.264
+   },
+   "variants": [
+    "3"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 74,
+    "w": 36,
+    "feet_gap": 0,
+    "edge_ink": 0.861,
+    "edge_dark": 1.0,
+    "ink_share": 0.177,
+    "colours": 35,
+    "soft_px": 0,
+    "lit": 0.075,
+    "mean_luma": 0.396,
+    "sat": 0.264
+   }
+  },
+  {
+   "id": "boss_ambitie",
+   "boss": true,
+   "radius": 18,
+   "appears": {
+    "types": [],
+    "boss": [
+     2,
+     3,
+     5,
+     6,
+     7,
+     9,
+     10,
+     11
+    ],
+    "elite": [],
+    "squads": []
+   },
+   "strip": "characters/boss-ambitie.png",
+   "strip_cell": [
+    47,
+    76
+   ],
+   "strip_frames": 4,
+   "strip_commit": "ec020fb 2026-12-05 v0.3 floors: 8 departments, new enemies and bosses, scaling, elite rooms, levels, Token Spend, notes (#42)",
+   "strip_drawn": "ea0d319 2026-12-17 v0.14 art: detail pass for NPCs and bosses, readable silhouettes, wearables on the character, The Picket Line, the yell pose, Super Senior looks, new icons (#84)",
+   "strip_m": {
+    "h": 73,
+    "w": 37,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.181,
+    "colours": 29,
+    "soft_px": 0,
+    "lit": 0.075,
+    "mean_luma": 0.39,
+    "sat": 0.433
+   },
+   "variants": [
+    "3"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 73,
+    "w": 37,
+    "feet_gap": 0,
+    "edge_ink": 0.86,
+    "edge_dark": 1.0,
+    "ink_share": 0.181,
+    "colours": 29,
+    "soft_px": 0,
+    "lit": 0.073,
+    "mean_luma": 0.347,
+    "sat": 0.432
+   }
+  },
+  {
+   "id": "boss_klant",
+   "boss": true,
+   "radius": 18,
+   "appears": {
+    "types": [],
+    "boss": [
+     3,
+     5,
+     6,
+     7,
+     9,
+     10,
+     11
+    ],
+    "elite": [],
+    "squads": []
+   },
+   "strip": "characters/boss-klant.png",
+   "strip_cell": [
+    48,
+    77
+   ],
+   "strip_frames": 4,
+   "strip_commit": "ec020fb 2026-12-05 v0.3 floors: 8 departments, new enemies and bosses, scaling, elite rooms, levels, Token Spend, notes (#42)",
+   "strip_drawn": "ea0d319 2026-12-17 v0.14 art: detail pass for NPCs and bosses, readable silhouettes, wearables on the character, The Picket Line, the yell pose, Super Senior looks, new icons (#84)",
+   "strip_m": {
+    "h": 74,
+    "w": 38,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.179,
+    "colours": 38,
+    "soft_px": 0,
+    "lit": 0.104,
+    "mean_luma": 0.442,
+    "sat": 0.451
+   },
+   "variants": [
+    "3"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 74,
+    "w": 38,
+    "feet_gap": 0,
+    "edge_ink": 0.884,
+    "edge_dark": 1.0,
+    "ink_share": 0.179,
+    "colours": 38,
+    "soft_px": 0,
+    "lit": 0.121,
+    "mean_luma": 0.408,
+    "sat": 0.451
+   }
+  },
+  {
+   "id": "boss_printer",
+   "boss": true,
+   "radius": 18,
+   "appears": {
+    "types": [],
+    "boss": [
+     5,
+     6,
+     9,
+     10
+    ],
+    "elite": [],
+    "squads": []
+   },
+   "strip": "characters/boss-printer.png",
+   "strip_cell": [
+    66,
+    90
+   ],
+   "strip_frames": 4,
+   "strip_commit": "ec020fb 2026-12-05 v0.3 floors: 8 departments, new enemies and bosses, scaling, elite rooms, levels, Token Spend, notes (#42)",
+   "strip_drawn": "ea0d319 2026-12-17 v0.14 art: detail pass for NPCs and bosses, readable silhouettes, wearables on the character, The Picket Line, the yell pose, Super Senior looks, new icons (#84)",
+   "strip_m": {
+    "h": 87,
+    "w": 55,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.162,
+    "colours": 30,
+    "soft_px": 0,
+    "lit": 0.074,
+    "mean_luma": 0.522,
+    "sat": 0.189
+   },
+   "variants": [
+    "3"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 87,
+    "w": 55,
+    "feet_gap": 0,
+    "edge_ink": 0.962,
+    "edge_dark": 1.0,
+    "ink_share": 0.162,
+    "colours": 30,
+    "soft_px": 0,
+    "lit": 0.083,
+    "mean_luma": 0.493,
+    "sat": 0.188
+   }
+  },
+  {
+   "id": "boss_ceo",
+   "boss": true,
+   "radius": 18,
+   "appears": {
+    "types": [],
+    "boss": [
+     7,
+     9,
+     11
+    ],
+    "elite": [],
+    "squads": []
+   },
+   "strip": "characters/boss-ceo.png",
+   "strip_cell": [
+    60,
+    80
+   ],
+   "strip_frames": 4,
+   "strip_commit": "3be4700 2026-12-07 v0.5 content: humour, notes, screens and quirks per floor, eldritch speech, new roles, the C-suite as bosses, champion groups (#56)",
+   "strip_drawn": "ea0d319 2026-12-17 v0.14 art: detail pass for NPCs and bosses, readable silhouettes, wearables on the character, The Picket Line, the yell pose, Super Senior looks, new icons (#84)",
+   "strip_m": {
+    "h": 75,
+    "w": 46,
+    "feet_gap": 0,
+    "edge_ink": 0.997,
+    "edge_dark": 0.997,
+    "ink_share": 0.296,
+    "colours": 33,
+    "soft_px": 0,
+    "lit": 0.27,
+    "mean_luma": 0.439,
+    "sat": 0.35
+   },
+   "variants": [
+    "3"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 75,
+    "w": 46,
+    "feet_gap": 0,
+    "edge_ink": 0.889,
+    "edge_dark": 1.0,
+    "ink_share": 0.296,
+    "colours": 33,
+    "soft_px": 0,
+    "lit": 0.291,
+    "mean_luma": 0.414,
+    "sat": 0.35
+   }
+  },
+  {
+   "id": "boss_cfo",
+   "boss": true,
+   "radius": 18,
+   "appears": {
+    "types": [],
+    "boss": [
+     5,
+     7,
+     9,
+     11
+    ],
+    "elite": [
+     7,
+     9,
+     11,
+     14
+    ],
+    "squads": []
+   },
+   "strip": "characters/boss-cfo.png",
+   "strip_cell": [
+    49,
+    76
+   ],
+   "strip_frames": 4,
+   "strip_commit": "3be4700 2026-12-07 v0.5 content: humour, notes, screens and quirks per floor, eldritch speech, new roles, the C-suite as bosses, champion groups (#56)",
+   "strip_drawn": "ea0d319 2026-12-17 v0.14 art: detail pass for NPCs and bosses, readable silhouettes, wearables on the character, The Picket Line, the yell pose, Super Senior looks, new icons (#84)",
+   "strip_m": {
+    "h": 73,
+    "w": 41,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.251,
+    "colours": 40,
+    "soft_px": 0,
+    "lit": 0.087,
+    "mean_luma": 0.421,
+    "sat": 0.321
+   },
+   "variants": [
+    "3"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 73,
+    "w": 41,
+    "feet_gap": 0,
+    "edge_ink": 0.838,
+    "edge_dark": 1.0,
+    "ink_share": 0.251,
+    "colours": 40,
+    "soft_px": 0,
+    "lit": 0.09,
+    "mean_luma": 0.392,
+    "sat": 0.321
+   }
+  },
+  {
+   "id": "boss_cto",
+   "boss": true,
+   "radius": 18,
+   "appears": {
+    "types": [],
+    "boss": [
+     6,
+     7,
+     9,
+     10
+    ],
+    "elite": [
+     7,
+     9,
+     11,
+     14
+    ],
+    "squads": []
+   },
+   "strip": "characters/boss-cto.png",
+   "strip_cell": [
+    43,
+    74
+   ],
+   "strip_frames": 4,
+   "strip_commit": "3be4700 2026-12-07 v0.5 content: humour, notes, screens and quirks per floor, eldritch speech, new roles, the C-suite as bosses, champion groups (#56)",
+   "strip_drawn": "ea0d319 2026-12-17 v0.14 art: detail pass for NPCs and bosses, readable silhouettes, wearables on the character, The Picket Line, the yell pose, Super Senior looks, new icons (#84)",
+   "strip_m": {
+    "h": 71,
+    "w": 37,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.319,
+    "colours": 37,
+    "soft_px": 0,
+    "lit": 0.119,
+    "mean_luma": 0.382,
+    "sat": 0.34
+   },
+   "variants": [
+    "3"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 71,
+    "w": 37,
+    "feet_gap": 0,
+    "edge_ink": 0.901,
+    "edge_dark": 1.0,
+    "ink_share": 0.319,
+    "colours": 37,
+    "soft_px": 0,
+    "lit": 0.12,
+    "mean_luma": 0.351,
+    "sat": 0.339
+   }
+  },
+  {
+   "id": "boss_cthulhu",
+   "boss": true,
+   "radius": 18,
+   "appears": {
+    "types": [],
+    "boss": [
+     8
+    ],
+    "elite": [],
+    "squads": []
+   },
+   "strip": "characters/boss-cthulhu.png",
+   "strip_cell": [
+    61,
+    108
+   ],
+   "strip_frames": 4,
+   "strip_commit": "ec020fb 2026-12-05 v0.3 floors: 8 departments, new enemies and bosses, scaling, elite rooms, levels, Token Spend, notes (#42)",
+   "strip_drawn": "ea0d319 2026-12-17 v0.14 art: detail pass for NPCs and bosses, readable silhouettes, wearables on the character, The Picket Line, the yell pose, Super Senior looks, new icons (#84)",
+   "strip_m": {
+    "h": 108,
+    "w": 57,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.143,
+    "colours": 30,
+    "soft_px": 0,
+    "lit": 0.142,
+    "mean_luma": 0.372,
+    "sat": 0.443
+   },
+   "variants": [],
+   "sheet": null,
+   "strip_before": {
+    "h": 108,
+    "w": 57,
+    "feet_gap": 0,
+    "edge_ink": 0.859,
+    "edge_dark": 1.0,
+    "ink_share": 0.143,
+    "colours": 30,
+    "soft_px": 0,
+    "lit": 0.156,
+    "mean_luma": 0.32,
+    "sat": 0.444
+   }
+  },
+  {
+   "id": "great_meeting",
+   "boss": true,
+   "radius": 22,
+   "appears": {
+    "types": [],
+    "boss": [
+     12,
+     13,
+     14
+    ],
+    "elite": [
+     9,
+     10,
+     11,
+     12,
+     13,
+     14
+    ],
+    "squads": []
+   },
+   "strip": "characters/great-meeting.png",
+   "strip_cell": [
+    49,
+    75
+   ],
+   "strip_frames": 4,
+   "strip_commit": "033a187 2026-12-06 v0.4 gameplay: the climb towards space, eldritch enemies, the elder Greats, rivals, balance (#46)",
+   "strip_drawn": "ea0d319 2026-12-17 v0.14 art: detail pass for NPCs and bosses, readable silhouettes, wearables on the character, The Picket Line, the yell pose, Super Senior looks, new icons (#84)",
+   "strip_m": {
+    "h": 74,
+    "w": 38,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.224,
+    "colours": 26,
+    "soft_px": 0,
+    "lit": 0.024,
+    "mean_luma": 0.323,
+    "sat": 0.399
+   },
+   "variants": [],
+   "sheet": null,
+   "strip_before": {
+    "h": 74,
+    "w": 38,
+    "feet_gap": 0,
+    "edge_ink": 0.927,
+    "edge_dark": 1.0,
+    "ink_share": 0.224,
+    "colours": 26,
+    "soft_px": 0,
+    "lit": 0.016,
+    "mean_luma": 0.271,
+    "sat": 0.4
+   }
+  },
+  {
+   "id": "great_deepsea",
+   "boss": true,
+   "radius": 20,
+   "appears": {
+    "types": [],
+    "boss": [
+     12,
+     13,
+     14
+    ],
+    "elite": [
+     9,
+     10,
+     11,
+     12,
+     13,
+     14
+    ],
+    "squads": []
+   },
+   "strip": "characters/great-deepsea.png",
+   "strip_cell": [
+    45,
+    76
+   ],
+   "strip_frames": 4,
+   "strip_commit": "033a187 2026-12-06 v0.4 gameplay: the climb towards space, eldritch enemies, the elder Greats, rivals, balance (#46)",
+   "strip_drawn": "ea0d319 2026-12-17 v0.14 art: detail pass for NPCs and bosses, readable silhouettes, wearables on the character, The Picket Line, the yell pose, Super Senior looks, new icons (#84)",
+   "strip_m": {
+    "h": 76,
+    "w": 41,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.333,
+    "colours": 34,
+    "soft_px": 0,
+    "lit": 0.205,
+    "mean_luma": 0.366,
+    "sat": 0.266
+   },
+   "variants": [],
+   "sheet": null,
+   "strip_before": {
+    "h": 76,
+    "w": 41,
+    "feet_gap": 0,
+    "edge_ink": 0.881,
+    "edge_dark": 1.0,
+    "ink_share": 0.333,
+    "colours": 34,
+    "soft_px": 0,
+    "lit": 0.225,
+    "mean_luma": 0.335,
+    "sat": 0.266
+   }
+  },
+  {
+   "id": "great_deadline",
+   "boss": true,
+   "radius": 20,
+   "appears": {
+    "types": [],
+    "boss": [
+     12,
+     13,
+     14
+    ],
+    "elite": [
+     9,
+     10,
+     11,
+     12,
+     13,
+     14
+    ],
+    "squads": []
+   },
+   "strip": "characters/great-deadline.png",
+   "strip_cell": [
+    42,
+    77
+   ],
+   "strip_frames": 4,
+   "strip_commit": "033a187 2026-12-06 v0.4 gameplay: the climb towards space, eldritch enemies, the elder Greats, rivals, balance (#46)",
+   "strip_drawn": "ea0d319 2026-12-17 v0.14 art: detail pass for NPCs and bosses, readable silhouettes, wearables on the character, The Picket Line, the yell pose, Super Senior looks, new icons (#84)",
+   "strip_m": {
+    "h": 76,
+    "w": 38,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.247,
+    "colours": 37,
+    "soft_px": 0,
+    "lit": 0.271,
+    "mean_luma": 0.489,
+    "sat": 0.289
+   },
+   "variants": [],
+   "sheet": null,
+   "strip_before": {
+    "h": 76,
+    "w": 38,
+    "feet_gap": 0,
+    "edge_ink": 0.946,
+    "edge_dark": 1.0,
+    "ink_share": 0.247,
+    "colours": 37,
+    "soft_px": 0,
+    "lit": 0.283,
+    "mean_luma": 0.461,
+    "sat": 0.29
+   }
+  },
+  {
+   "id": "de_zwam",
+   "boss": false,
+   "radius": 12,
+   "appears": {
+    "types": [],
+    "boss": [],
+    "elite": [],
+    "squads": [],
+    "other": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14
+    ]
+   },
+   "strip": "characters/de-zwam.png",
+   "strip_cell": [
+    26,
+    30
+   ],
+   "strip_frames": 4,
+   "strip_commit": "f3cea09 2026-12-14 v0.9: Mark's answers of 14 Dec (harder from floor 4, music per floor, three characters, Overwerk, texts) (#72)",
+   "strip_drawn": "ea0d319 2026-12-17 v0.14 art: detail pass for NPCs and bosses, readable silhouettes, wearables on the character, The Picket Line, the yell pose, Super Senior looks, new icons (#84)",
+   "strip_m": {
+    "h": 26,
+    "w": 22,
+    "feet_gap": 2,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.366,
+    "colours": 15,
+    "soft_px": 17,
+    "lit": 0.108,
+    "mean_luma": 0.589,
+    "sat": 0.748
+   },
+   "variants": [],
+   "sheet": null,
+   "strip_before": {
+    "h": 26,
+    "w": 22,
+    "feet_gap": 2,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.366,
+    "colours": 15,
+    "soft_px": 17,
+    "lit": 0.111,
+    "mean_luma": 0.583,
+    "sat": 0.75
+   }
+  },
+  {
+   "id": "de_engagementboer",
+   "boss": false,
+   "radius": 14,
+   "appears": {
+    "types": [
+     4,
+     16
+    ],
+    "boss": [],
+    "elite": [
+     4
+    ],
+    "squads": [
+     4,
+     16
+    ]
+   },
+   "strip": "characters/de-engagementboer.png",
+   "strip_cell": [
+    46,
+    59
+   ],
+   "strip_frames": 4,
+   "strip_commit": "85c771f 2026-12-14 v0.10: Mark's wishes of 14 Dec (boss moves with telegraphs, mutations, floor 4 as the social-media floor, darker music, the canteen host, MeinKraft) (#74)",
+   "strip_drawn": "37d3137 2026-12-16 v0.13 art: rounded obstacles, detail pass, terminal and vending at scale, OS screens, blinking mutations (#80)",
+   "strip_m": {
+    "h": 56,
+    "w": 36,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.258,
+    "colours": 42,
+    "soft_px": 0,
+    "lit": 0.151,
+    "mean_luma": 0.45,
+    "sat": 0.474
+   },
+   "variants": [
+    "1"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 56,
+    "w": 36,
+    "feet_gap": 0,
+    "edge_ink": 0.872,
+    "edge_dark": 1.0,
+    "ink_share": 0.258,
+    "colours": 42,
+    "soft_px": 0,
+    "lit": 0.158,
+    "mean_luma": 0.426,
+    "sat": 0.475
+   }
+  },
+  {
+   "id": "de_ambassadeur",
+   "boss": false,
+   "radius": 13,
+   "appears": {
+    "types": [
+     4,
+     16
+    ],
+    "boss": [],
+    "elite": [
+     4
+    ],
+    "squads": [
+     4,
+     16
+    ]
+   },
+   "strip": "characters/de-ambassadeur.png",
+   "strip_cell": [
+    49,
+    61
+   ],
+   "strip_frames": 4,
+   "strip_commit": "85c771f 2026-12-14 v0.10: Mark's wishes of 14 Dec (boss moves with telegraphs, mutations, floor 4 as the social-media floor, darker music, the canteen host, MeinKraft) (#74)",
+   "strip_drawn": "37d3137 2026-12-16 v0.13 art: rounded obstacles, detail pass, terminal and vending at scale, OS screens, blinking mutations (#80)",
+   "strip_m": {
+    "h": 58,
+    "w": 37,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.226,
+    "colours": 31,
+    "soft_px": 0,
+    "lit": 0.123,
+    "mean_luma": 0.538,
+    "sat": 0.358
+   },
+   "variants": [
+    "1"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 58,
+    "w": 37,
+    "feet_gap": 0,
+    "edge_ink": 0.883,
+    "edge_dark": 1.0,
+    "ink_share": 0.226,
+    "colours": 31,
+    "soft_px": 0,
+    "lit": 0.123,
+    "mean_luma": 0.516,
+    "sat": 0.359
+   }
+  },
+  {
+   "id": "de_ringlamp",
+   "boss": false,
+   "radius": 14,
+   "appears": {
+    "types": [
+     4
+    ],
+    "boss": [],
+    "elite": [
+     4
+    ],
+    "squads": [
+     4
+    ]
+   },
+   "strip": "characters/de-ringlamp.png",
+   "strip_cell": [
+    38,
+    63
+   ],
+   "strip_frames": 4,
+   "strip_commit": "85c771f 2026-12-14 v0.10: Mark's wishes of 14 Dec (boss moves with telegraphs, mutations, floor 4 as the social-media floor, darker music, the canteen host, MeinKraft) (#74)",
+   "strip_drawn": "37d3137 2026-12-16 v0.13 art: rounded obstacles, detail pass, terminal and vending at scale, OS screens, blinking mutations (#80)",
+   "strip_m": {
+    "h": 59,
+    "w": 28,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.481,
+    "colours": 38,
+    "soft_px": 0,
+    "lit": 0.2,
+    "mean_luma": 0.402,
+    "sat": 0.256
+   },
+   "variants": [
+    "1"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 59,
+    "w": 28,
+    "feet_gap": 0,
+    "edge_ink": 0.813,
+    "edge_dark": 1.0,
+    "ink_share": 0.481,
+    "colours": 38,
+    "soft_px": 0,
+    "lit": 0.215,
+    "mean_luma": 0.382,
+    "sat": 0.256
+   }
+  },
+  {
+   "id": "boss_purpose",
+   "boss": true,
+   "radius": 18,
+   "appears": {
+    "types": [],
+    "boss": [
+     4
+    ],
+    "elite": [],
+    "squads": []
+   },
+   "strip": "characters/boss-purpose.png",
+   "strip_cell": [
+    56,
+    80
+   ],
+   "strip_frames": 4,
+   "strip_commit": "85c771f 2026-12-14 v0.10: Mark's wishes of 14 Dec (boss moves with telegraphs, mutations, floor 4 as the social-media floor, darker music, the canteen host, MeinKraft) (#74)",
+   "strip_drawn": "ea0d319 2026-12-17 v0.14 art: detail pass for NPCs and bosses, readable silhouettes, wearables on the character, The Picket Line, the yell pose, Super Senior looks, new icons (#84)",
+   "strip_m": {
+    "h": 77,
+    "w": 46,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.291,
+    "colours": 48,
+    "soft_px": 0,
+    "lit": 0.19,
+    "mean_luma": 0.516,
+    "sat": 0.289
+   },
+   "variants": [],
+   "sheet": null,
+   "strip_before": {
+    "h": 77,
+    "w": 46,
+    "feet_gap": 0,
+    "edge_ink": 0.872,
+    "edge_dark": 1.0,
+    "ink_share": 0.291,
+    "colours": 48,
+    "soft_px": 0,
+    "lit": 0.198,
+    "mean_luma": 0.497,
+    "sat": 0.289
+   }
+  },
+  {
+   "id": "de_dagon",
+   "boss": false,
+   "radius": 16,
+   "appears": {
+    "types": [
+     10,
+     11,
+     12,
+     13,
+     14
+    ],
+    "boss": [],
+    "elite": [],
+    "squads": []
+   },
+   "strip": "characters/de-dagon.png",
+   "strip_cell": [
+    46,
+    64
+   ],
+   "strip_frames": 4,
+   "strip_commit": "37d3137 2026-12-16 v0.13 art: rounded obstacles, detail pass, terminal and vending at scale, OS screens, blinking mutations (#80)",
+   "strip_drawn": "37d3137 2026-12-16 v0.13 art: rounded obstacles, detail pass, terminal and vending at scale, OS screens, blinking mutations (#80)",
+   "strip_m": {
+    "h": 64,
+    "w": 34,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.216,
+    "colours": 36,
+    "soft_px": 0,
+    "lit": 0.053,
+    "mean_luma": 0.477,
+    "sat": 0.462
+   },
+   "variants": [],
+   "sheet": null,
+   "strip_before": {
+    "h": 64,
+    "w": 34,
+    "feet_gap": 0,
+    "edge_ink": 0.857,
+    "edge_dark": 1.0,
+    "ink_share": 0.216,
+    "colours": 36,
+    "soft_px": 0,
+    "lit": 0.057,
+    "mean_luma": 0.458,
+    "sat": 0.463
+   }
+  },
+  {
+   "id": "boss_picket",
+   "boss": true,
+   "radius": 18,
+   "appears": {
+    "types": [],
+    "boss": [
+     4
+    ],
+    "elite": [],
+    "squads": []
+   },
+   "strip": "characters/boss-picket.png",
+   "strip_cell": [
+    91,
+    78
+   ],
+   "strip_frames": 4,
+   "strip_commit": "ea0d319 2026-12-17 v0.14 art: detail pass for NPCs and bosses, readable silhouettes, wearables on the character, The Picket Line, the yell pose, Super Senior looks, new icons (#84)",
+   "strip_drawn": "ea0d319 2026-12-17 v0.14 art: detail pass for NPCs and bosses, readable silhouettes, wearables on the character, The Picket Line, the yell pose, Super Senior looks, new icons (#84)",
+   "strip_m": {
+    "h": 78,
+    "w": 87,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.203,
+    "colours": 40,
+    "soft_px": 0,
+    "lit": 0.148,
+    "mean_luma": 0.539,
+    "sat": 0.345
+   },
+   "variants": [
+    "3"
+   ],
+   "sheet": null,
+   "strip_before": {
+    "h": 78,
+    "w": 87,
+    "feet_gap": 0,
+    "edge_ink": 0.856,
+    "edge_dark": 1.0,
+    "ink_share": 0.203,
+    "colours": 40,
+    "soft_px": 0,
+    "lit": 0.156,
+    "mean_luma": 0.516,
+    "sat": 0.346
+   }
+  },
+  {
+   "id": "de_onderzoeker",
+   "boss": false,
+   "radius": 14,
+   "appears": {
+    "types": [
+     15,
+     16
+    ],
+    "boss": [],
+    "elite": [
+     15,
+     16
+    ],
+    "squads": [
+     15,
+     16
+    ]
+   },
+   "strip": "characters/de-onderzoeker.png",
+   "strip_cell": [
+    44,
+    64
+   ],
+   "strip_frames": 4,
+   "strip_commit": "fd43e10 2026-12-27 Lore phase 2: floor 15 is R&D (quarter 3), four new colleagues, the test rig and vents, B.U.D.D.Y. 2.0 as the mid-boss",
+   "strip_drawn": "fd43e10 2026-12-27 Lore phase 2: floor 15 is R&D (quarter 3), four new colleagues, the test rig and vents, B.U.D.D.Y. 2.0 as the mid-boss",
+   "strip_m": {
+    "h": 43,
+    "w": 23,
+    "feet_gap": 0,
+    "edge_ink": 0.984,
+    "edge_dark": 0.984,
+    "ink_share": 0.189,
+    "colours": 56,
+    "soft_px": 0,
+    "lit": -0.049,
+    "mean_luma": 0.597,
+    "sat": 0.304
+   },
+   "variants": [
+    "3"
+   ],
+   "sheet": "anim/de-onderzoeker.png",
+   "sheet_cell": [
+    44,
+    64
+   ],
+   "sheet_rows": 13,
+   "sheet_walk": 6,
+   "sheet_commit": "fd43e10 2026-12-27 Lore phase 2: floor 15 is R&D (quarter 3), four new colleagues, the test rig and vents, B.U.D.D.Y. 2.0 as the mid-boss",
+   "sheet_m": {
+    "h": 44,
+    "w": 24,
+    "feet_gap": 0,
+    "edge_ink": 0.966,
+    "edge_dark": 0.966,
+    "ink_share": 0.167,
+    "colours": 54,
+    "soft_px": 0,
+    "lit": -0.073,
+    "mean_luma": 0.591,
+    "sat": 0.313
+   }
+  },
+  {
+   "id": "de_prototype",
+   "boss": false,
+   "radius": 15,
+   "appears": {
+    "types": [
+     15
+    ],
+    "boss": [],
+    "elite": [
+     15
+    ],
+    "squads": [
+     15
+    ]
+   },
+   "strip": "characters/de-prototype.png",
+   "strip_cell": [
+    44,
+    64
+   ],
+   "strip_frames": 4,
+   "strip_commit": "fd43e10 2026-12-27 Lore phase 2: floor 15 is R&D (quarter 3), four new colleagues, the test rig and vents, B.U.D.D.Y. 2.0 as the mid-boss",
+   "strip_drawn": "fd43e10 2026-12-27 Lore phase 2: floor 15 is R&D (quarter 3), four new colleagues, the test rig and vents, B.U.D.D.Y. 2.0 as the mid-boss",
+   "strip_m": {
+    "h": 41,
+    "w": 28,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.31,
+    "colours": 27,
+    "soft_px": 0,
+    "lit": 0.179,
+    "mean_luma": 0.424,
+    "sat": 0.309
+   },
+   "variants": [
+    "3"
+   ],
+   "sheet": "anim/de-prototype.png",
+   "sheet_cell": [
+    44,
+    64
+   ],
+   "sheet_rows": 13,
+   "sheet_walk": 6,
+   "sheet_commit": "fd43e10 2026-12-27 Lore phase 2: floor 15 is R&D (quarter 3), four new colleagues, the test rig and vents, B.U.D.D.Y. 2.0 as the mid-boss",
+   "sheet_m": {
+    "h": 42,
+    "w": 28,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.303,
+    "colours": 27,
+    "soft_px": 0,
+    "lit": 0.186,
+    "mean_luma": 0.419,
+    "sat": 0.318
+   }
+  },
+  {
+   "id": "de_synergie",
+   "boss": false,
+   "radius": 14,
+   "appears": {
+    "types": [],
+    "boss": [],
+    "elite": [],
+    "squads": [
+     15
+    ]
+   },
+   "strip": "characters/de-synergie.png",
+   "strip_cell": [
+    44,
+    64
+   ],
+   "strip_frames": 4,
+   "strip_commit": "fd43e10 2026-12-27 Lore phase 2: floor 15 is R&D (quarter 3), four new colleagues, the test rig and vents, B.U.D.D.Y. 2.0 as the mid-boss",
+   "strip_drawn": "fd43e10 2026-12-27 Lore phase 2: floor 15 is R&D (quarter 3), four new colleagues, the test rig and vents, B.U.D.D.Y. 2.0 as the mid-boss",
+   "strip_m": {
+    "h": 41,
+    "w": 27,
+    "feet_gap": 0,
+    "edge_ink": 0.784,
+    "edge_dark": 1.0,
+    "ink_share": 0.243,
+    "colours": 67,
+    "soft_px": 0,
+    "lit": 0.116,
+    "mean_luma": 0.498,
+    "sat": 0.35
+   },
+   "variants": [
+    "3"
+   ],
+   "sheet": "anim/de-synergie.png",
+   "sheet_cell": [
+    44,
+    64
+   ],
+   "sheet_rows": 13,
+   "sheet_walk": 6,
+   "sheet_commit": "fd43e10 2026-12-27 Lore phase 2: floor 15 is R&D (quarter 3), four new colleagues, the test rig and vents, B.U.D.D.Y. 2.0 as the mid-boss",
+   "sheet_m": {
+    "h": 42,
+    "w": 26,
+    "feet_gap": 0,
+    "edge_ink": 0.814,
+    "edge_dark": 1.0,
+    "ink_share": 0.229,
+    "colours": 69,
+    "soft_px": 0,
+    "lit": 0.118,
+    "mean_luma": 0.51,
+    "sat": 0.347
+   }
+  },
+  {
+   "id": "de_ethicus",
+   "boss": false,
+   "radius": 14,
+   "appears": {
+    "types": [
+     15
+    ],
+    "boss": [],
+    "elite": [
+     15
+    ],
+    "squads": [
+     15
+    ]
+   },
+   "strip": "characters/de-ethicus.png",
+   "strip_cell": [
+    44,
+    64
+   ],
+   "strip_frames": 4,
+   "strip_commit": "fd43e10 2026-12-27 Lore phase 2: floor 15 is R&D (quarter 3), four new colleagues, the test rig and vents, B.U.D.D.Y. 2.0 as the mid-boss",
+   "strip_drawn": "fd43e10 2026-12-27 Lore phase 2: floor 15 is R&D (quarter 3), four new colleagues, the test rig and vents, B.U.D.D.Y. 2.0 as the mid-boss",
+   "strip_m": {
+    "h": 41,
+    "w": 30,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.189,
+    "colours": 53,
+    "soft_px": 0,
+    "lit": 0.188,
+    "mean_luma": 0.471,
+    "sat": 0.484
+   },
+   "variants": [
+    "3"
+   ],
+   "sheet": "anim/de-ethicus.png",
+   "sheet_cell": [
+    44,
+    64
+   ],
+   "sheet_rows": 13,
+   "sheet_walk": 6,
+   "sheet_commit": "fd43e10 2026-12-27 Lore phase 2: floor 15 is R&D (quarter 3), four new colleagues, the test rig and vents, B.U.D.D.Y. 2.0 as the mid-boss",
+   "sheet_m": {
+    "h": 41,
+    "w": 33,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.176,
+    "colours": 50,
+    "soft_px": 0,
+    "lit": 0.196,
+    "mean_luma": 0.46,
+    "sat": 0.491
+   }
+  },
+  {
+   "id": "boss_buddy",
+   "boss": true,
+   "radius": 18,
+   "appears": {
+    "types": [],
+    "boss": [],
+    "elite": [
+     15
+    ],
+    "squads": []
+   },
+   "strip": "characters/boss-buddy.png",
+   "strip_cell": [
+    56,
+    80
+   ],
+   "strip_frames": 4,
+   "strip_commit": "fd43e10 2026-12-27 Lore phase 2: floor 15 is R&D (quarter 3), four new colleagues, the test rig and vents, B.U.D.D.Y. 2.0 as the mid-boss",
+   "strip_drawn": "fd43e10 2026-12-27 Lore phase 2: floor 15 is R&D (quarter 3), four new colleagues, the test rig and vents, B.U.D.D.Y. 2.0 as the mid-boss",
+   "strip_m": {
+    "h": 63,
+    "w": 46,
+    "feet_gap": 1,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.148,
+    "colours": 25,
+    "soft_px": 0,
+    "lit": -0.067,
+    "mean_luma": 0.614,
+    "sat": 0.413
+   },
+   "variants": [
+    "3"
+   ],
+   "sheet": "anim/boss-buddy.png",
+   "sheet_cell": [
+    56,
+    80
+   ],
+   "sheet_rows": 17,
+   "sheet_walk": 6,
+   "sheet_commit": "fd43e10 2026-12-27 Lore phase 2: floor 15 is R&D (quarter 3), four new colleagues, the test rig and vents, B.U.D.D.Y. 2.0 as the mid-boss",
+   "sheet_m": {
+    "h": 63,
+    "w": 46,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.148,
+    "colours": 25,
+    "soft_px": 0,
+    "lit": -0.067,
+    "mean_luma": 0.614,
+    "sat": 0.413
+   }
+  },
+  {
+   "id": "boss_nyarlathotep",
+   "boss": true,
+   "radius": 18,
+   "appears": {
+    "types": [],
+    "boss": [
+     15
+    ],
+    "elite": [],
+    "squads": []
+   },
+   "strip": "characters/boss-nyarl.png",
+   "strip_cell": [
+    56,
+    80
+   ],
+   "strip_frames": 4,
+   "strip_commit": "fc0ae72 2026-12-27 Lore phase 3: Nyarlathotep, the R&D floor's boss (four masks, the crawl under the carpet, the audience, The Thousandth Mask); R&D polish",
+   "strip_drawn": "fc0ae72 2026-12-27 Lore phase 3: Nyarlathotep, the R&D floor's boss (four masks, the crawl under the carpet, the audience, The Thousandth Mask); R&D polish",
+   "strip_m": {
+    "h": 73,
+    "w": 35,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.223,
+    "colours": 58,
+    "soft_px": 0,
+    "lit": 0.129,
+    "mean_luma": 0.444,
+    "sat": 0.308
+   },
+   "variants": [
+    "3"
+   ],
+   "sheet": "anim/boss-nyarl-lean.png",
+   "sheet_cell": [
+    56,
+    80
+   ],
+   "sheet_rows": 13,
+   "sheet_walk": 6,
+   "sheet_commit": "fc0ae72 2026-12-27 Lore phase 3: Nyarlathotep, the R&D floor's boss (four masks, the crawl under the carpet, the audience, The Thousandth Mask); R&D polish",
+   "sheet_m": {
+    "h": 73,
+    "w": 36,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.202,
+    "colours": 60,
+    "soft_px": 0,
+    "lit": 0.142,
+    "mean_luma": 0.432,
+    "sat": 0.311
+   }
+  },
+  {
+   "id": "boss_azathoth",
+   "boss": true,
+   "radius": 30,
+   "appears": {
+    "types": [],
+    "boss": [
+     16
+    ],
+    "elite": [],
+    "squads": []
+   },
+   "strip": "characters/boss-azathoth.png",
+   "strip_cell": [
+    96,
+    112
+   ],
+   "strip_frames": 4,
+   "strip_commit": "bc97612 2026-12-27 Lore phase 4: floor 16 the Hold Queue, Azathoth (Rack 0), the off-and-on-again ending with the credits, the Power Button",
+   "strip_drawn": "bc97612 2026-12-27 Lore phase 4: floor 16 the Hold Queue, Azathoth (Rack 0), the off-and-on-again ending with the credits, the Power Button",
+   "strip_m": {
+    "h": 96,
+    "w": 92,
+    "feet_gap": 0,
+    "edge_ink": 0.97,
+    "edge_dark": 0.97,
+    "ink_share": 0.072,
+    "colours": 42,
+    "soft_px": 0,
+    "lit": -0.008,
+    "mean_luma": 0.571,
+    "sat": 0.243
+   },
+   "variants": [
+    "3"
+   ],
+   "sheet": "anim/boss-azathoth.png",
+   "sheet_cell": [
+    96,
+    112
+   ],
+   "sheet_rows": 17,
+   "sheet_walk": 6,
+   "sheet_commit": "bc97612 2026-12-27 Lore phase 4: floor 16 the Hold Queue, Azathoth (Rack 0), the off-and-on-again ending with the credits, the Power Button",
+   "sheet_m": {
+    "h": 96,
+    "w": 92,
+    "feet_gap": 0,
+    "edge_ink": 0.97,
+    "edge_dark": 0.97,
+    "ink_share": 0.072,
+    "colours": 42,
+    "soft_px": 0,
+    "lit": -0.008,
+    "mean_luma": 0.571,
+    "sat": 0.243
+   }
+  },
+  {
+   "id": "de_piper",
+   "boss": false,
+   "radius": 9,
+   "appears": {
+    "types": [],
+    "boss": [],
+    "elite": [],
+    "squads": []
+   },
+   "strip": "characters/de-piper.png",
+   "strip_cell": [
+    32,
+    56
+   ],
+   "strip_frames": 4,
+   "strip_commit": "bc97612 2026-12-27 Lore phase 4: floor 16 the Hold Queue, Azathoth (Rack 0), the off-and-on-again ending with the credits, the Power Button",
+   "strip_drawn": "bc97612 2026-12-27 Lore phase 4: floor 16 the Hold Queue, Azathoth (Rack 0), the off-and-on-again ending with the credits, the Power Button",
+   "strip_m": {
+    "h": 50,
+    "w": 22,
+    "feet_gap": 0,
+    "edge_ink": 0.974,
+    "edge_dark": 0.974,
+    "ink_share": 0.26,
+    "colours": 17,
+    "soft_px": 0,
+    "lit": 0.106,
+    "mean_luma": 0.528,
+    "sat": 0.197
+   },
+   "variants": [
+    "3"
+   ],
+   "sheet": "anim/de-piper.png",
+   "sheet_cell": [
+    32,
+    56
+   ],
+   "sheet_rows": 13,
+   "sheet_walk": 6,
+   "sheet_commit": "bc97612 2026-12-27 Lore phase 4: floor 16 the Hold Queue, Azathoth (Rack 0), the off-and-on-again ending with the credits, the Power Button",
+   "sheet_m": {
+    "h": 50,
+    "w": 22,
+    "feet_gap": 0,
+    "edge_ink": 0.974,
+    "edge_dark": 0.974,
+    "ink_share": 0.26,
+    "colours": 17,
+    "soft_px": 0,
+    "lit": 0.106,
+    "mean_luma": 0.528,
+    "sat": 0.197
+   }
+  },
+  {
+   "id": "de_autopiper",
+   "boss": false,
+   "radius": 8,
+   "appears": {
+    "types": [],
+    "boss": [],
+    "elite": [],
+    "squads": []
+   },
+   "strip": "characters/de-autopiper.png",
+   "strip_cell": [
+    32,
+    32
+   ],
+   "strip_frames": 4,
+   "strip_commit": "bc97612 2026-12-27 Lore phase 4: floor 16 the Hold Queue, Azathoth (Rack 0), the off-and-on-again ending with the credits, the Power Button",
+   "strip_drawn": "bc97612 2026-12-27 Lore phase 4: floor 16 the Hold Queue, Azathoth (Rack 0), the off-and-on-again ending with the credits, the Power Button",
+   "strip_m": {
+    "h": 23,
+    "w": 21,
+    "feet_gap": 4,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.366,
+    "colours": 12,
+    "soft_px": 0,
+    "lit": 0.069,
+    "mean_luma": 0.516,
+    "sat": 0.546
+   },
+   "variants": [
+    "3"
+   ],
+   "sheet": "anim/de-autopiper.png",
+   "sheet_cell": [
+    32,
+    32
+   ],
+   "sheet_rows": 13,
+   "sheet_walk": 6,
+   "sheet_commit": "bc97612 2026-12-27 Lore phase 4: floor 16 the Hold Queue, Azathoth (Rack 0), the off-and-on-again ending with the credits, the Power Button",
+   "sheet_m": {
+    "h": 23,
+    "w": 21,
+    "feet_gap": 4,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.366,
+    "colours": 12,
+    "soft_px": 0,
+    "lit": 0.069,
+    "mean_luma": 0.516,
+    "sat": 0.546
+   }
+  },
+  {
+   "id": "de_caller",
+   "boss": false,
+   "radius": 13,
+   "appears": {
+    "types": [],
+    "boss": [],
+    "elite": [],
+    "squads": []
+   },
+   "strip": "characters/de-caller.png",
+   "strip_cell": [
+    44,
+    64
+   ],
+   "strip_frames": 4,
+   "strip_commit": "bc97612 2026-12-27 Lore phase 4: floor 16 the Hold Queue, Azathoth (Rack 0), the off-and-on-again ending with the credits, the Power Button",
+   "strip_drawn": "bc97612 2026-12-27 Lore phase 4: floor 16 the Hold Queue, Azathoth (Rack 0), the off-and-on-again ending with the credits, the Power Button",
+   "strip_m": {
+    "h": 42,
+    "w": 21,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.201,
+    "colours": 36,
+    "soft_px": 0,
+    "lit": -0.067,
+    "mean_luma": 0.74,
+    "sat": 0.133
+   },
+   "variants": [
+    "3"
+   ],
+   "sheet": "anim/de-caller.png",
+   "sheet_cell": [
+    44,
+    64
+   ],
+   "sheet_rows": 13,
+   "sheet_walk": 6,
+   "sheet_commit": "bc97612 2026-12-27 Lore phase 4: floor 16 the Hold Queue, Azathoth (Rack 0), the off-and-on-again ending with the credits, the Power Button",
+   "sheet_m": {
+    "h": 43,
+    "w": 22,
+    "feet_gap": 0,
+    "edge_ink": 1.0,
+    "edge_dark": 1.0,
+    "ink_share": 0.182,
+    "colours": 37,
+    "soft_px": 0,
+    "lit": -0.068,
+    "mean_luma": 0.743,
+    "sat": 0.13
+   }
+  }
+ ],
+ "contact_rows": [
+  [
+   "A-rig",
+   [
+    "de_klant",
+    "de_stagiair",
+    "de_projectmanager",
+    "de_scrum_master",
+    "de_printer",
+    "de_recruiter",
+    "boss_manager",
+    "boss_hr"
+   ]
+  ],
+  [
+   "B-lore",
+   [
+    "de_onderzoeker",
+    "de_prototype",
+    "de_synergie",
+    "de_ethicus",
+    "boss_buddy",
+    "boss_nyarlathotep",
+    "boss_azathoth",
+    "de_piper",
+    "de_autopiper",
+    "de_caller"
+   ]
+  ],
+  [
+   "C-v13",
+   [
+    "de_influencer",
+    "de_consultant",
+    "de_developer",
+    "de_accountmanager",
+    "de_jurist",
+    "de_moderator",
+    "de_marketeer",
+    "de_postbode",
+    "de_programmeur",
+    "de_loodgieter"
+   ]
+  ],
+  [
+   "C-v13",
+   [
+    "de_engagementboer",
+    "de_ambassadeur",
+    "de_ringlamp",
+    "de_dagon"
+   ]
+  ],
+  [
+   "D-v14",
+   [
+    "de_melding",
+    "boss_kater",
+    "boss_ambitie",
+    "boss_klant",
+    "boss_printer",
+    "boss_ceo",
+    "boss_cfo",
+    "boss_cto",
+    "boss_cthulhu",
+    "great_meeting"
+   ]
+  ],
+  [
+   "D-v14",
+   [
+    "great_deepsea",
+    "great_deadline",
+    "de_zwam",
+    "boss_purpose",
+    "boss_picket"
+   ]
+  ]
+ ]
+}

@@ -1525,7 +1525,9 @@ func _set_stage(stage: int) -> void:
 					break
 			var tex := pack.texture(rel)
 			textures.append(tex)
-			glows.append(_glow_texture(tex, colour) if _glow_strength > 0.0 and tex != null else null)
+			# Enemy unify pass (28 Dec 2026): a strip's eyes glow as a sheet's do (a 1 px halo, the
+			# same peak and ANIM_GLOW below); the 2 px halo at 0.9 out-shone the redrawn colleagues.
+			glows.append(_glow_texture(tex, colour, 1, 0.55) if _glow_strength > 0.0 and tex != null else null)
 		_stage_cache[stage] = [textures, glows, anims, anim_glows]
 	_enemy_textures = _stage_cache[stage][0]
 	_glow_textures = _stage_cache[stage][1]
@@ -2151,8 +2153,38 @@ func _shadow(k: int, cell: Vector2i, off: Vector2, only_w := 0) -> void:
 	sh.visible = true
 	# The shadow stays on the floor: undo the lift, keep the sideways shift.
 	sh.position = Vector2(0, -2 - minf(off.y, 0.0))
+	sh.rotation = 0.0                  # (a strip type's pose may have turned it: `_strip_shadow`)
 	var lift := clampf(-off.y / 6.0, 0.0, 0.5)
 	sh.scale = Vector2(1.0 - lift, 1.0 - lift)
+
+
+## Enemy unify pass (28 Dec 2026): the same contact shadow under a type that still walks on an old
+## strip (no shadow is baked into those either), so a room of old and new colleagues stands on one
+## floor. `feet`: where its feet are when it stands. The strip's pose (game/enemy_pose.gd) scales,
+## turns and lifts the sprite; the shadow is its child, so that is undone here: it stays flat on the
+## floor under the feet and only shrinks while the figure is off the ground.
+func _strip_shadow(k: int, feet: Vector2) -> void:
+	var s := _enemy_sprites[k]
+	var sh: Sprite2D = s.get_node_or_null("shadow")
+	if sh == null:
+		sh = Sprite2D.new()
+		sh.name = "shadow"
+		sh.show_behind_parent = true
+		sh.centered = true
+		s.add_child(sh)
+	var cw := s.texture.get_width() / maxi(s.hframes, 1)
+	var w := 40 if cw >= 80 else (26 if cw >= 56 else (20 if cw >= 30 else 12))
+	if not _shadow_tex.has(w):
+		_shadow_tex[w] = _shadow_texture(w)
+	sh.texture = _shadow_tex[w]
+	sh.visible = true
+	var sc := Vector2(maxf(absf(s.scale.x), 0.01), maxf(absf(s.scale.y), 0.01))
+	var lift := clampf((feet.y - s.position.y) / 6.0, 0.0, 0.5)
+	# On the floor at the standing feet's height, under the sprite's own x (as `_shadow` does).
+	var at := Vector2(0.0, feet.y - s.position.y - 2.0)
+	sh.position = at.rotated(-s.rotation) / sc
+	sh.rotation = -s.rotation
+	sh.scale = Vector2(1.0 - lift, 1.0 - lift) / sc
 
 
 func _shadow_texture(w: int) -> ImageTexture:
@@ -3800,9 +3832,6 @@ func _render(stepped := true) -> void:
 			continue
 		_enemy_last_anim[k] = Vector2.ZERO
 		s.z_index = 0
-		var old_sh: Node = s.get_node_or_null("shadow")
-		if old_sh != null:
-			old_sh.visible = false
 		if _face.size() > 512:
 			_face.clear()
 			_flash_tick.clear()
@@ -3857,6 +3886,7 @@ func _render(stepped := true) -> void:
 			s.position.x += signf(en.pos[k].x - sim.player_pos.x) * roundf(2.0 * u * amp)
 		if int(pose["flip"]) >= 0:
 			s.flip_h = int(pose["flip"]) == 1
+		_strip_shadow(k, GameView.to_screen(en.pos[k]) + Vector2(0, FEET))
 		var g := _glow_sprites[k]
 		var gt: Texture2D = _glow_textures[t]
 		# v0.14 the walk strip's eye glow does not fit a pose's own frame: off while it shows.
@@ -3870,7 +3900,7 @@ func _render(stepped := true) -> void:
 			g.frame = s.frame
 			g.flip_h = s.flip_h
 			# A slow pulse, phased per enemy (visual only, no RNG).
-			g.self_modulate.a = _glow_strength * STAGE_GLOW[clampi(_stage, 0, 3)] * (0.75 + 0.25 * sin(sim.tick * 0.08 + en.id[k]))
+			g.self_modulate.a = _glow_strength * ANIM_GLOW * STAGE_GLOW[clampi(_stage, 0, 3)] * (0.75 + 0.25 * sin(sim.tick * 0.08 + en.id[k]))
 	for layer in _eshot_layers:
 		layer.begin()
 	var es := sim.eshots

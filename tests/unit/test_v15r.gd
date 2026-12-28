@@ -95,3 +95,25 @@ func test_a_hit_squashes_and_a_freed_colleague_switches_off() -> void:
 	check(heights[20] < 0.5, "it collapses to a line (%.2f)" % heights[20])
 	check(not fs.visible and main._freed.is_empty(), "then it is gone")
 	main.queue_free()
+
+
+## Enemy unify pass (28 Dec 2026): a strip type stands on the same contact shadow as a sheet type,
+## flat on the floor whatever its pose does to the sprite.
+func test_a_strip_type_has_a_contact_shadow() -> void:
+	var main = _main("SHADOW15")
+	var tree := Engine.get_main_loop() as SceneTree
+	await tree.physics_frame
+	var sim: CoreSim = main.sim
+	var e: int = sim._add_enemy(_plain_type(), Vector2(400, 300), 1.0, false)
+	sim.enemies.born_tick[e] = -1000
+	main._render(false)
+	var s: Sprite2D = main._enemy_sprites[e]
+	var sh: Sprite2D = s.get_node_or_null("shadow")
+	check(sh != null and sh.visible and sh.texture != null, "a shadow under the strip")
+	if sh != null:
+		check(sh.show_behind_parent, "behind the figure")
+		sim.enemies.hurt_tick[e] = sim.tick          # the flinch squashes the sprite, not the shadow
+		main._render(false)
+		check((s.scale * sh.scale).is_equal_approx(Vector2.ONE), "the squash is undone (%s)" % str(s.scale * sh.scale))
+		check(is_zero_approx(s.rotation + sh.rotation), "and so is the turn")
+	main.queue_free()

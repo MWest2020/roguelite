@@ -1147,3 +1147,31 @@ in `docs/plans/lore-q3.md` §25.
   replaced seat a paler grey (were teal and orange, the cyan and amber parties' hues).
 - **The god's pull-in, cables and flattening** are code, not sprites: `game/god.gdshader` (`pull`,
   `sink`, `vsq`, the cables in `clamps`) and `game/god_view.gd` (`squash_for`).
+
+## Enemy unify pass (28 Dec 2026)
+
+The audit behind it, with the table of all 47 types, is `docs/plans/enemy-art-audit.md`.
+
+- **Provenance.** Made by Claude (claude-fable-5-2), 28 Dec 2026, as code from our own art. No image
+  model, no prompt-to-image step, no reference images from outside this repository. Two
+  deterministic scripts (Pillow + numpy, no random draws).
+- **`unify.py`**: the 75 walk strips of the 29 types without an animated sheet (their `sprite`,
+  corruption `variants`, `boss-klant-yell.png`, `boss-purpose-grijs.png`), read from git commit
+  `89291a4` (the strips as `style_pass.py` left them) and written in place, so a second run gives
+  the same bytes. Run it after `style_pass.py` if that one is ever run again.
+  - The outer silhouette's line becomes exact ink `#14121c` (79-100 % of it was; the rest was a
+    near-black navy).
+  - The dark slate ramp (luma 0.11-0.50: suits, hair, trousers) rises by a tent that peaks at
+    +0.085 at luma 0.19, hue kept, so dark clothes stand off the floor. Lines inside the figure
+    stay.
+  - No alpha changes; cells, frame counts and feet rows are as they were. A pixel is possessed
+    teal after the pass exactly when it was before.
+  - Run: `cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/v017/unify.py [check dir]`
+    (with a check dir: before / after sheets at 4x and 1x).
+- **`enemy_audit.py`**: measures every type (cell, figure height, share of the silhouette edge
+  that is ink, colours, luma, walk frames, where it appears) into `docs/images/enemy-audit.json`
+  and draws `docs/images/enemy-generations.png` (frame 0 of every type at 4x on four of the
+  game's floors, grouped by generation under coloured bars; no text).
+- **In the game, not in the sprites** (`game/main.gd`): the contact shadow under a strip type
+  (`_strip_shadow`, the same ellipse as under a sheet; nothing is baked in) and the strips' eye
+  glow at the sheets' strength.
