@@ -9,6 +9,11 @@
   "ref/slice-hero.png",
   "src/eerstelijns-walk.jpg"
  ],
+ "eerstelijns-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/eerstelijns-walk.jpg",
+  "ref/pose-strike.png"
+ ],
  "hotdesker-walk": [
   "frames/frame-a-pixel-office.jpg",
   "ref/slice-hero.png",
@@ -19,6 +24,11 @@
   "ref/slice-hero.png",
   "ref/hotdesker-design.png",
   "src/hotdesker-walk.jpg"
+ ],
+ "hotdesker-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/hotdesker-walk.jpg",
+  "ref/pose-strike.png"
  ],
  "sysadmin-walk": [
   "frames/frame-a-pixel-office.jpg",
@@ -31,6 +41,11 @@
   "ref/sysadmin-design.png",
   "src/sysadmin-walk.jpg"
  ],
+ "sysadmin-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/sysadmin-walk.jpg",
+  "ref/pose-strike.png"
+ ],
  "vera-walk": [
   "frames/frame-a-pixel-office.jpg",
   "ref/slice-hero.png",
@@ -42,6 +57,11 @@
   "ref/vera-design.png",
   "src/vera-walk.jpg"
  ],
+ "vera-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/vera-walk.jpg",
+  "ref/pose-strike.png"
+ ],
  "de-klant-walk": [
   "frames/frame-a-pixel-office.jpg",
   "ref/slice-klant.png"
@@ -51,6 +71,11 @@
   "ref/slice-klant.png",
   "src/de-klant-walk.jpg"
  ],
+ "de-klant-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-klant-walk.jpg",
+  "ref/pose-strike.png"
+ ],
  "de-stagiair-walk": [
   "frames/frame-a-pixel-office.jpg",
   "ref/slice-stagiair.png"
@@ -59,6 +84,11 @@
   "frames/frame-a-pixel-office.jpg",
   "ref/slice-stagiair.png",
   "src/de-stagiair-walk.jpg"
+ ],
+ "de-stagiair-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-stagiair-walk.jpg",
+  "ref/pose-strike.png"
  ],
  "de-postbode-walk": [
   "frames/frame-a-pixel-office.jpg",
@@ -71,6 +101,11 @@
   "ref/de-postbode-design.png",
   "src/de-postbode-walk.jpg"
  ],
+ "de-postbode-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-postbode-walk.jpg",
+  "ref/pose-strike.png"
+ ],
  "boss-manager-walk": [
   "frames/frame-a-pixel-office.jpg",
   "ref/slice-pm.png",
@@ -81,6 +116,11 @@
   "ref/slice-pm.png",
   "ref/boss-manager-design.png",
   "src/boss-manager-walk.jpg"
+ ],
+ "boss-manager-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-manager-walk.jpg",
+  "ref/pose-strike.png"
  ],
  "boss-hr-walk": [
   "frames/frame-a-pixel-office.jpg",
@@ -93,6 +133,11 @@
   "ref/boss-hr-design.png",
   "src/boss-hr-walk.jpg"
  ],
+ "boss-hr-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-hr-walk.jpg",
+  "ref/pose-strike.png"
+ ],
  "boss-kater-walk": [
   "frames/frame-a-pixel-office.jpg",
   "ref/slice-pm.png",
@@ -103,5 +148,10 @@
   "ref/slice-pm.png",
   "ref/boss-kater-design.png",
   "src/boss-kater-walk.jpg"
+ ],
+ "boss-kater-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-kater-walk.jpg",
+  "ref/pose-strike.png"
  ]
 }

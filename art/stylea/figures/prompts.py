@@ -60,6 +60,68 @@ FIGS = {
 }
 SLICE_REF = {}
 
+# The strike seen from the front and from behind (phase 1b): its own picture, `<id>-strike`, two
+# rows of four (front, back): standing, windup, strike, follow-through. The first sheets drew the
+# side pose in all three rows; here the blow goes to the viewer (front) and away (back).
+STRIKE_STYLE = ("A pixel art sprite sheet for a 2D game, drawn in exactly the same pixel style and with the same coarse pixel size as the "
+                "characters inside the first reference image (a game screenshot) and as the sprites in the second reference image (this "
+                "character's own approved walk sheet: copy its design, proportions, head, colours and pixel size EXACTLY; these are new "
+                "poses of that same sprite): crisp square pixels, no anti-aliasing, no blur, a one-pixel dark outline, three-step shading "
+                "lit from the top left. A lean adult figure about four heads tall, NOT chibi. ")
+STRIKE_LAYOUT = ("Lay out exactly EIGHT sprites of this one character in a grid of TWO rows and FOUR columns (four sprites in every row), "
+                 "widely and evenly spaced, never touching, all at exactly the same scale (each sprite about one third of the image "
+                 "height), each row standing on its own ground line. The LAST reference image is a POSE GUIDE of grey mannequins in the "
+                 "same grid: copy ONLY the poses and the layout from it, never its look. ")
+STRIKE_ROWS = ("TOP row: FRONT VIEW in all four sprites: the character faces the viewer squarely, shoulders square, the face fully visible, "
+               "NEVER turned sideways, never in profile. The attack goes straight TOWARD THE VIEWER (down the screen). The poses, in order: "
+               "1 standing still, upright, both feet flat, arms down; 2 {fw}; 3 {fs}; 4 {ff}. "
+               "BOTTOM row: BACK VIEW in all four sprites: the character seen from behind, we see the back of the head and the back, NO face, "
+               "never in profile. The attack goes straight AWAY from the viewer (up the screen). The poses, in order: 1 standing still seen "
+               "from behind, arms down; 2 {bw}; 3 {bs}; 4 {bf}. "
+               "It is the same arm that winds up and strikes: the character's own RIGHT arm (on the picture's left in the front view, on the "
+               "picture's right in the back view). All as seen from the game's high three-quarter top-down camera. The design, colours, "
+               "head and size are identical in all eight sprites and identical to the character's walk sheet. Background: one perfectly "
+               "flat solid pure green colour (#00FF00) everywhere, no shadows, no floor, no grid lines, no frames. No text, no numbers, no labels.")
+
+
+def throw(thing=""):
+    t = f" holding {thing}" if thing else ""
+    return dict(
+        fw=f"the windup: the right arm raised high and bent back above the right shoulder, the hand beside the head{t}, about to throw, the body still facing the viewer",
+        fs=f"the throw straight at the viewer: the same right arm thrust at the camera, strongly foreshortened, the hand{t} drawn LARGE in front of the chest, the body leaning toward the viewer",
+        ff="the follow-through: the right arm swung down and across in front of the belly, shoulders dipped, still facing the viewer",
+        bw=f"the windup seen from behind: the right arm raised high and bent, the hand beside the head{t}",
+        bs=f"the throw away from the viewer: the same right arm stretched up and forward past the right side of the head, the hand{t} small and far, clearly visible above the shoulder",
+        bf="the follow-through seen from behind: the right arm down in front of the body, only the elbow showing at the side, shoulders dipped forward")
+
+
+SLAM = lambda what, both: dict(
+    fw=f"the windup: {what} raised high over the head{' with both hands' if both else ''}, elbows out, the body facing the viewer",
+    fs=f"the slam straight toward the viewer: {what} brought down in front at the camera, foreshortened and drawn LARGE in front of the belly, the body bent toward the viewer, the face still visible",
+    ff=f"the follow-through: {what} low in front of the knees, knees bent, shoulders dipped, still facing the viewer",
+    bw=f"the windup seen from behind: {what} raised high over the head{' with both hands' if both else ''}, elbows out",
+    bs=f"the slam away from the viewer: the back bent forward (away from us), the arms reaching forward past the head so that the elbows show at both sides of the body and {what} is just visible beyond the head",
+    bf="the follow-through seen from behind: bent forward, the back rounded, the head low, the arms hidden in front of the body, knees bent")
+STRIKES = {
+    "eerstelijns": throw(), "hotdesker": throw(), "de-postbode": throw("a small brown parcel"),
+    "boss-manager": throw("a fan of white paper memos"), "vera": throw("a coiled grey cable"),
+    "sysadmin": SLAM("both fists", True), "boss-hr": SLAM("the thick cream binder", True), "de-klant": SLAM("the right fist", False),
+    "de-stagiair": dict(
+        fw="the windup: crouched low facing the viewer like a sprinter, knees bent, grinning, the coffee cup held close",
+        fs="the lunge straight at the viewer: the body thrown forward at the camera, the right hand with claws thrust at the viewer, foreshortened and drawn LARGE in front of the chest",
+        ff="the follow-through: skidding to a stop facing the viewer, knees bent, arms out to both sides for balance",
+        bw="the windup seen from behind: crouched low like a sprinter, knees bent, the back rounded",
+        bs="the lunge away from the viewer: the body stretched forward up the screen, the right arm reaching up past the head, the hand visible above the shoulder",
+        bf="the follow-through seen from behind: skidding to a stop, knees bent, arms out to both sides for balance"),
+    "boss-kater": dict(
+        fw="the windup: crouched low on bent legs facing the viewer, both arms pulled back at the sides, about to pounce",
+        fs="the pounce straight at the viewer: leaping at the camera, both clawed hands thrust forward, foreshortened and drawn LARGE in front of the chest, mouth open",
+        ff="the landing: crouched on all fours facing the viewer, hands on the floor in front, tail up behind",
+        bw="the windup seen from behind: crouched low on bent legs, both arms pulled back at the sides, the tail curled",
+        bs="the pounce away from the viewer: leaping up the screen, both arms reaching up past the head at both sides, the tail streaming down behind",
+        bf="the landing seen from behind: crouched on all fours, the back rounded, the tail up"),
+}
+
 
 def main():
     refs = {"_doc": "The reference pictures each sheet was generated with (gen.sh passes them to the image model, in this order). `frames/` is docs/images/art-overhaul/ (style frame A); `ref/slice-*.png` is a crop of the slice's approved sheet of that kind (art/slices/src/a-*.jpg, its first two columns: the proportions and the hand); `ref/<id>-design.png` is the game's own older sprite (mkrefs.py), for the costume only; `src/` is an earlier picture here."}
@@ -73,6 +135,10 @@ def main():
         base = ["frames/frame-a-pixel-office.jpg", f"ref/{f['ref']}.png"] + ([f"ref/{fid}-design.png"] if f["costume"] else [])
         refs[f"{fid}-walk"] = base
         refs[f"{fid}-act"] = base + [f"src/{fid}-walk.jpg"]
+        # (the image tool takes three references at most: the frame, the figure's own walk sheet, the pose guide)
+        shead = STRIKE_STYLE + "The character is " + f["who"] + " " + STRIKE_LAYOUT
+        (HERE / "prompts" / f"{fid}-strike.txt").write_text(shead + STRIKE_ROWS.format(**STRIKES[fid]) + "\n")
+        refs[f"{fid}-strike"] = ["frames/frame-a-pixel-office.jpg", f"src/{fid}-walk.jpg", "ref/pose-strike.png"]
     (HERE / "refs.json").write_text(json.dumps(refs, indent=1) + "\n")
 
 
