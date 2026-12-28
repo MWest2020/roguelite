@@ -1,10 +1,10 @@
 """What is held: one picture per piece, its grip on the hand's anchor (the hand's middle). From
-behind a held thing is drawn behind the figure; what the left hand holds is behind it from the
-side too (facing right, the left arm is the far one: the piece shows when that arm swings
-forward)."""
+behind a held thing is drawn behind the figure. From the side both hands' pieces are in front:
+facing right the left arm is the far one and often behind the body, and a piece drawn behind
+there would not show at all while the hero stands ("a wearable should show")."""
 from lib import G, moved
 
-LEFT = ["s", "u"]
+LEFT = ["u"]
 RIGHT = ["u"]
 
 

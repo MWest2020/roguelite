@@ -139,7 +139,7 @@ lmmMM
 .MMM.
   ^
 """)
-STRESSBALL = {"key": "stressball", "behind": ["s", "u"], "rows": [{"s": BALL, "d": BALL, "u": BALL}]}
+STRESSBALL = {"key": "stressball", "behind": ["u"], "rows": [{"s": BALL, "d": BALL, "u": BALL}]}
 
 # ---------------------------------------------------------------- Vera's patch cable
 # A coil at the hip while she walks; her sheet's own strike frames draw the cable thrown

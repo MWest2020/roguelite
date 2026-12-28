@@ -89,6 +89,15 @@ def build_piece(p: dict) -> tuple:
     return img, d
 
 
+def save(img: np.ndarray, path) -> None:
+    """Writes a picture only when it changed (an untouched file needs no new import)."""
+    import io
+    buf = io.BytesIO()
+    Image.fromarray(img, "RGBA").save(buf, "PNG", optimize=True)
+    if not path.exists() or path.read_bytes() != buf.getvalue():
+        path.write_bytes(buf.getvalue())
+
+
 def figures() -> dict:
     return json.loads((lib.STYLE / "figures.json").read_text())["figures"]
 
@@ -116,11 +125,11 @@ def main() -> None:
                 m = figs[hero]
                 src = np.asarray(Image.open(lib.STYLE / m["sheet"]).convert("RGBA")).copy()
                 over = p["sheet"](hero, m, src)
-                Image.fromarray(over, "RGBA").save(OUT / f"{key}-{hero}.png", optimize=True)
+                save(over, OUT / f"{key}-{hero}.png")
             table[key] = {"zone": p["zone"], "sheet": True, "behind": [], **({"hide": p["hide"]} if p.get("hide") else {})}
             continue
         img, d = build_piece(p)
-        Image.fromarray(img, "RGBA").save(OUT / f"{key}.png", optimize=True)
+        save(img, OUT / f"{key}.png")
         table[key] = d
     doc = ("Style A's worn items (art/stylea/wear/build.py writes this file; game/stylea/wear.gd reads it; "
            "docs/reference/style-a.md §6). Per wear key of theme.json, in drawing order: zone (theme.json wear_zones), "
