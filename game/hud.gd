@@ -748,7 +748,7 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		# v0.14: narrower while the Super Senior prompt stands at the end of the line; v0.15n: and
 		# clear of the active item's charge bar (x 340) when one is carried (agy's review of #106).
 		var cap := 100 if sim.senior_ready() else (214 if sim.active_item != null else 228)
-		if _small != null and _small.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x > cap:
+		if _small != null and GameView.text_size(_small, t, SMALL_SIZE).x > cap:
 			break
 		_items_text = t
 	if sim.floor_mode:
@@ -1125,7 +1125,7 @@ func _draw() -> void:
 		var at := Vector2(GameView.SIZE.x - 3, GameView.SIZE.y - 2 - k * 10.0)
 		if _small != null:
 			# On an ink plate, so the lines read on any wall and (the preview line) a light floor.
-			var cw := ceilf(_small.get_string_size(corner[k], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x)
+			var cw := ceilf(GameView.text_size(_small, corner[k], SMALL_SIZE).x)
 			draw_rect(Rect2(at.x - cw - 3, at.y - 7, cw + 6, 9), Color(_c("ink"), 0.7 if k == 0 else 0.85))
 		_say(_small, SMALL_SIZE, corner[k], at, Color(_c("paper"), 0.75) if k == 0 else _c("fluorescent"), true)
 	if options_open:
@@ -1237,14 +1237,14 @@ func _floor_ui() -> void:
 			if p.kind == "shop":
 				var tag := tr("UI_BUDGET_AMOUNT") % str(p.text)
 				var at := GameView.to_view(p.pos) + Vector2(0, 16)
-				var tw := _small.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x if _small != null else 0.0
+				var tw := GameView.text_size(_small, tag, SMALL_SIZE).x if _small != null else 0.0
 				draw_rect(Rect2(floorf(at.x - tw / 2.0 - 2), at.y - 7, ceilf(tw) + 4, 9), _c("ink"))
 				_say(_small, SMALL_SIZE, tag, Vector2(floorf(at.x - tw / 2.0), at.y), _c("uptime-on") if sim.budget >= p.text else _c("wall"))
 	for pp in _pops:
 		var t: float = 1.0 - pp[2] / POP_TIME
 		var c := _c("uptime-on") if pp[3] else _c("alert")
 		c.a = 1.0 if t < 0.7 else (1.0 - t) / 0.3
-		var tw := _small.get_string_size(pp[0], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x if _small != null else 0.0
+		var tw := GameView.text_size(_small, pp[0], SMALL_SIZE).x if _small != null else 0.0
 		_say(_small, SMALL_SIZE, pp[0], (pp[1] + Vector2(-tw / 2.0, -14.0 * t)).floor(), c)
 	# Lore phase 4: the power switch's prompt while the player stands in reach.
 	if sim != null and sim.finale_on and _small != null:
@@ -1319,7 +1319,7 @@ func _ticker(title: String, lines: PackedStringArray, left: float, title_colour 
 	rows.append_array(lines)
 	var w := 0.0
 	for r in rows:
-		w = maxf(w, _small.get_string_size(r, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x)
+		w = maxf(w, GameView.text_size(_small, r, SMALL_SIZE).x)
 	var h := rows.size() * BANNER_LINE + 3.0
 	# Under the boss bars when a fight has them (one row of 14 px each).
 	var bars := 0
@@ -1333,7 +1333,7 @@ func _ticker(title: String, lines: PackedStringArray, left: float, title_colour 
 	draw_rect(box, Color(_c("ink"), 0.72 * a))
 	var mid := box.position.x + box.size.x / 2.0
 	for k in rows.size():
-		var tw := _small.get_string_size(rows[k], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x
+		var tw := GameView.text_size(_small, rows[k], SMALL_SIZE).x
 		var col := Color(_c(title_colour) if k < title_rows else _c("paper"), a)
 		_say(_small, SMALL_SIZE, rows[k], Vector2(floorf(mid - tw / 2.0), top + 8.0 + k * BANNER_LINE), col)
 
@@ -1433,7 +1433,7 @@ func _bubble(tip: Vector2, text: String, prompt := false) -> void:
 	var lines := _wrap_words(_small, SMALL_SIZE, text, 150.0)
 	var w := 0.0
 	for l in lines:
-		w = maxf(w, _small.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x)
+		w = maxf(w, GameView.text_size(_small, l, SMALL_SIZE).x)
 	var h := lines.size() * 8.0 + 4.0
 	var box := Rect2(floorf(tip.x - w / 2.0 - 3.0), floorf(tip.y - h - 3.0), ceilf(w) + 6.0, h)
 	box.position.x = clampf(box.position.x, 2.0, GameView.SIZE.x - box.size.x - 2.0)
@@ -1477,7 +1477,7 @@ func _bubble(tip: Vector2, text: String, prompt := false) -> void:
 		draw_rect(Rect2(tx - 1.0, box.end.y, 3.0, 1.0), bg)
 		draw_rect(Rect2(tx, box.end.y + 1.0, 1.0, 1.0), bg)
 	for k in lines.size():
-		draw_string(_small, Vector2(box.position.x + 3.0, box.position.y + 8.0 + k * 8.0), lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE, fg)
+		GameView.text(self, _small, Vector2(box.position.x + 3.0, box.position.y + 8.0 + k * 8.0), lines[k], SMALL_SIZE, fg)
 
 
 ## Splits text into lines of at most `width` pixels at spaces.
@@ -1488,7 +1488,7 @@ func _wrap_words(font: Font, font_size: int, text: String, width: float) -> Pack
 	var line := ""
 	for word in text.split(" ", false):
 		var t := word if line.is_empty() else line + " " + word
-		if not line.is_empty() and font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+		if not line.is_empty() and GameView.text_size(font, t, font_size).x > width:
 			out.append(line)
 			line = word
 		else:
@@ -1509,9 +1509,9 @@ func _corner_panel(title: String, body: String) -> void:
 	if _small == null:
 		return
 	var lines := _wrap_words(_small, SMALL_SIZE, body, CORNER_W - 12.0)
-	var w := _small.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x
+	var w := GameView.text_size(_small, title, SMALL_SIZE).x
 	for l in lines:
-		w = maxf(w, _small.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x)
+		w = maxf(w, GameView.text_size(_small, l, SMALL_SIZE).x)
 	var h := 14.0 + lines.size() * 9.0
 	var box := Rect2(6, GameView.SIZE.y - h - 6.0, ceilf(minf(w, CORNER_W - 12.0)) + 12.0, h)
 	# Phase 4 prep: the plate moves to the other bottom corner while the player stands under it.
@@ -1523,9 +1523,9 @@ func _corner_panel(title: String, body: String) -> void:
 	draw_rect(box, Color(_c("night"), 0.92))
 	draw_rect(box, _c("slate"), false, 1.0)
 	if not title.is_empty():
-		draw_string(_small, Vector2(box.position.x + 6, box.position.y + 10), title, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE, _c("player"))
+		GameView.text(self, _small, Vector2(box.position.x + 6, box.position.y + 10), title, SMALL_SIZE, _c("player"))
 	for k in lines.size():
-		draw_string(_small, Vector2(box.position.x + 6, box.position.y + 20 + k * 9.0), lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE, _c("paper"))
+		GameView.text(self, _small, Vector2(box.position.x + 6, box.position.y + 20 + k * 9.0), lines[k], SMALL_SIZE, _c("paper"))
 
 
 func _panel(title: String, body: String, y: float, terminal := false) -> void:
@@ -1539,9 +1539,9 @@ func _panel(title: String, body: String, y: float, terminal := false) -> void:
 	draw_rect(box, _c("uptime-on") if terminal else _c("slate"), false, 1.0)
 	var fg := _c("uptime-on") if terminal else _c("paper")
 	if not title.is_empty():
-		draw_string(_small, Vector2(box.position.x + 6, box.position.y + 10), title, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE, _c("player") if not terminal else fg)
+		GameView.text(self, _small, Vector2(box.position.x + 6, box.position.y + 10), title, SMALL_SIZE, _c("player") if not terminal else fg)
 	for k in lines.size():
-		draw_string(_small, Vector2(box.position.x + 6, box.position.y + 20 + k * 9.0), lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE, fg)
+		GameView.text(self, _small, Vector2(box.position.x + 6, box.position.y + 20 + k * 9.0), lines[k], SMALL_SIZE, fg)
 
 
 ## The floor's rooms in the top right corner of the room: visited rooms and their neighbours,
@@ -1612,7 +1612,7 @@ func _boss_bar() -> void:
 		# Arena pass 2 (agy): a dark backing under the name, so busy walls (the hall's curtain
 		# studs) do not run into its letters.
 		if _small != null:
-			var nw := _small.get_string_size(tr(def["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x
+			var nw := GameView.text_size(_small, tr(def["name"]), SMALL_SIZE).x
 			draw_rect(Rect2(138, y - 9, nw + 4, 8), Color(_c("ink"), 0.7))
 		_say(_small, SMALL_SIZE, tr(def["name"]), Vector2(140, y - 2), _c("paper"))
 		row += 1
@@ -1635,7 +1635,7 @@ func _menu() -> void:
 			continue
 		var t := tr(titles[k])
 		_say(_small, SMALL_SIZE, t, Vector2(x, box.position.y + 12), _c("player") if k == menu_page else _c("wall"))
-		x += _small.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x + 16 if _small != null else 80
+		x += GameView.text_size(_small, t, SMALL_SIZE).x + 16 if _small != null else 80
 	var keys := tr("UI_ACH_KEYS") + "   " + tr("UI_MENU_KEYS") if menu_page == 2 else tr("UI_MENU_KEYS")
 	if ach_only:
 		keys = tr("UI_FRONT_ACH_KEYS_TOUCH" if touch_on else "UI_FRONT_ACH_KEYS")
@@ -1671,7 +1671,7 @@ func _menu() -> void:
 				var count := "  " + tr("UI_BESTIARY_FREED") % n
 				var name_ := tr(defs[k]["name"]) if n > 0 else "???"
 				var line := ("> " if k == menu_pick else "  ") + name_ + count
-				while line.length() > 6 and _small.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x > col_w - 6.0:
+				while line.length() > 6 and GameView.text_size(_small, line, SMALL_SIZE).x > col_w - 6.0:
 					name_ = name_.substr(0, name_.length() - 2) + "."
 					line = ("> " if k == menu_pick else "  ") + name_ + count
 				_say(_small, SMALL_SIZE, line, Vector2(box.position.x + 8 + (k / rows) * col_w, top + (k % rows) * 11),
@@ -1739,8 +1739,8 @@ func _achievements_page(box: Rect2, top: float) -> void:
 		var line := ("> " if k == ach_pick else "  ") + name_
 		var cnt := mini(progress.get_count(a["counter"]), int(a["goal"]))
 		var right := tr("UI_ACH_PROGRESS") % [cnt, int(a["goal"])]
-		var room := box.size.x - 24.0 - _small.get_string_size(right, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x
-		while line.length() > 6 and _small.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x > room:
+		var room := box.size.x - 24.0 - GameView.text_size(_small, right, SMALL_SIZE).x
+		while line.length() > 6 and GameView.text_size(_small, line, SMALL_SIZE).x > room:
 			line = line.substr(0, line.length() - 2) + "."
 		_say(_small, SMALL_SIZE, line, Vector2(x, y), _c("player") if done else (_c("paper") if k == ach_pick else _c("wall")))
 		_say(_small, SMALL_SIZE, right, Vector2(box.end.x - 8, y), _c("uptime-on") if done else _c("wall"), true)
@@ -1780,7 +1780,7 @@ func _intro() -> void:
 	var rows := intro_rows("touch" if touch_on else scheme)
 	var key_w := 0.0
 	for r in rows:
-		key_w = maxf(key_w, _small.get_string_size(r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x)
+		key_w = maxf(key_w, GameView.text_size(_small, r[0], SMALL_SIZE).x)
 	# v0.5: one line on the budget under the controls (what the slip top right means).
 	var money: PackedStringArray = _wrap_words(_small, SMALL_SIZE, tr("UI_BUDGET_EXPLAIN"), w) if pack != null and pack.string_keys.has("UI_BUDGET_EXPLAIN") else PackedStringArray()
 	# v0.9 (#60): the game's name on top; (#51) the characters to choose from, under the lore.
@@ -1914,8 +1914,8 @@ func _options() -> void:
 func _say_centred(font: Font, font_size: int, text: String, y: float, colour: Color) -> void:
 	if font == null:
 		return
-	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	draw_string(font, Vector2(floorf((GameView.SIZE.x - w) / 2.0), y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
+	var w := GameView.text_size(font, text, font_size).x
+	GameView.text(self, font, Vector2(floorf((GameView.SIZE.x - w) / 2.0), y), text, font_size, colour)
 
 
 ## Text with its baseline at `at` (right-aligned to `at` when `right`).
@@ -1924,8 +1924,8 @@ func _say(font: Font, font_size: int, text: String, at: Vector2, colour: Color, 
 		return
 	var x := at.x
 	if right:
-		x -= font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	draw_string(font, Vector2(floorf(x), at.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
+		x -= GameView.text_size(font, text, font_size).x
+	GameView.text(self, font, Vector2(floorf(x), at.y), text, font_size, colour)
 
 
 ## Splits a hint ("a   b   c", groups separated by three spaces) into lines that fit `width`.
@@ -1936,7 +1936,7 @@ func _wrap(font: Font, font_size: int, text: String, width: float) -> PackedStri
 	var line := ""
 	for part in text.split("   ", false):
 		var t := part if line.is_empty() else line + "   " + part
-		if not line.is_empty() and font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+		if not line.is_empty() and GameView.text_size(font, t, font_size).x > width:
 			out.append(line)
 			line = part
 		else:
@@ -1950,18 +1950,18 @@ func _wrap(font: Font, font_size: int, text: String, width: float) -> PackedStri
 func _plated(font: Font, font_size: int, text: String, y: float, plate := true, words := true) -> void:
 	if font == null:
 		return
-	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var w := GameView.text_size(font, text, font_size).x
 	var x := floorf((GameView.SIZE.x - w) / 2.0)
-	var asc := ceilf(font.get_ascent(font_size))
+	var asc := ceilf(font.get_ascent(font_size) * GameView.tk())
 	if plate:
 		draw_rect(Rect2(x - 3, y - asc - 1, ceilf(w) + 6, asc + 4), Color(_c("ink"), 0.85))
 	if words:
-		draw_string(font, Vector2(x, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, _c("paper"))
+		GameView.text(self, font, Vector2(x, y), text, font_size, _c("paper"))
 
 
 func _text(font: Font, key: String, at: Vector2, colour: Color) -> void:
 	if font != null:
-		draw_string(font, at, tr(key), HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE, colour)
+		GameView.text(self, font, at, tr(key), SMALL_SIZE, colour)
 
 
 ## A firewall shield, 7x8 pixels: filled when up, hollow when there is none.
@@ -2011,11 +2011,11 @@ func _invoice() -> void:
 	if bonus >= 0 and not sim.economy().is_empty():
 		_say(_small, SMALL_SIZE, tr("UI_ROOM_BONUS") % str(bonus), Vector2(x + 4, 17), _c("alert") if bonus == 0 else _c("slate"))
 	var amount := tr("UI_BUDGET_AMOUNT") % str(sim.budget)
-	var cell := ceilf(_font.get_string_size("0", HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_FONT_UI).x)
+	var cell := ceilf(GameView.text_size(_font, "0", SMALL_FONT_UI).x)
 	var cx := x + w - 3 - amount.length() * cell
 	for ch in amount:
-		var cw := _font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_FONT_UI).x
-		draw_string(_font, Vector2(cx + floorf((cell - cw) / 2.0), 18), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_FONT_UI, _c("ink"))
+		var cw := GameView.text_size(_font, ch, SMALL_FONT_UI).x
+		GameView.text(self, _font, Vector2(cx + floorf((cell - cw) / 2.0), 18), ch, SMALL_FONT_UI, _c("ink"))
 		cx += cell
 	if _bill_line():
 		var ticking := not sim.doors_open and not sim.player_dead and sim.enemies.alive_count() > 0
@@ -2057,7 +2057,7 @@ func _money(v: float) -> String:
 func _centred_text(font: Font, size: int, text: String, y: float, col: Color) -> void:
 	if font == null:
 		return
-	var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var tw := GameView.text_size(font, text, size).x
 	_say(font, size, text, Vector2(floorf((GameView.SIZE.x - tw) / 2.0), y), col)
 
 
@@ -2076,7 +2076,7 @@ func _queue_sign() -> void:
 		return
 	var key := "QUEUE_NOW" if queue_n == 0 else ("QUEUE_NEXT" if queue_n == 1 else "QUEUE_NUMBER")
 	var text := tr(key) % queue_n if key == "QUEUE_NUMBER" else tr(key)
-	var tw := _small.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x
+	var tw := GameView.text_size(_small, text, SMALL_SIZE).x
 	var w := maxf(72.0, ceilf(tw) + 12.0)
 	var at := QUEUE_SIGN_AT
 	if queue_sign_tex != null and tw + 12.0 <= queue_sign_tex.get_width():
@@ -2099,7 +2099,7 @@ func _now_serving() -> void:
 	var blink := queue_n == 1 and (Time.get_ticks_msec() / 500) % 2 == 0
 	for k in 2:
 		var r: Rect2 = rects[k]
-		var tw := _small.get_string_size(lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x
+		var tw := GameView.text_size(_small, lines[k], SMALL_SIZE).x
 		var col := Color("#FFC36A") if k == 0 else (Color("#E9FFE9") if blink else Color("#9DFFB2"))
 		_say(_small, SMALL_SIZE, lines[k], Vector2(floorf(at.x + r.position.x + (r.size.x - tw) / 2.0), at.y + r.position.y + 8.0), col)
 

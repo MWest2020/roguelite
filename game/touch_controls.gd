@@ -272,9 +272,9 @@ func _draw() -> void:
 	var win := DisplayServer.window_get_size()
 	if win.y > win.x and font != null:
 		var t := tr("UI_TOUCH_ROTATE")
-		var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+		var w := GameView.text_size(font, t, 8).x
 		draw_rect(Rect2(floorf((GameView.SIZE.x - w) / 2.0) - 4, 120, w + 8, 14), _c("ink", 0.9))
-		draw_string(font, Vector2(floorf((GameView.SIZE.x - w) / 2.0), 130), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, _c("paper"))
+		GameView.text(self, font, Vector2(floorf((GameView.SIZE.x - w) / 2.0), 130), t, 8, _c("paper"))
 
 
 ## An idle stick shows where to put the thumb; a held one is drawn around where it landed.
@@ -304,5 +304,5 @@ func _button(p: Vector2, down: bool, label: String, card: bool) -> void:
 func _label(p: Vector2, text: String) -> void:
 	if font == null:
 		return
-	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-	draw_string(font, Vector2(floorf(p.x - w / 2.0), p.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, _c("paper", 0.7))
+	var w := GameView.text_size(font, text, 8).x
+	GameView.text(self, font, Vector2(floorf(p.x - w / 2.0), p.y), text, 8, _c("paper", 0.7))
