@@ -7,14 +7,11 @@ extends Node2D
 ## The room, the three colleagues, the weapon and the seed are the same in both: the Core runs the
 ## fight (CoreSim in endless mode with the slice's one template) and this scene only draws it. The
 ## game itself is untouched: the slice opens only on `--style=a|b` (after `--`), on the Web with
-## `?style=a|b`, or in a preview build whose DEFAULT names a style.
+## `?style=a|b`, or in a preview build whose preview.cfg names a style (game/start_params.gd).
 ##
 ## Data: themes/b_helpdesk/slice/ (slice.json: the room and the two looks; anims.json: the clips;
 ## a/, b/: the art, built by art/slices/build.py from generated sheets, art/slices/PROVENANCE.md).
 
-## A preview build (docs/how-to/polish-previews.md, a PREVIEW ONLY commit) sets this to "a" or "b"
-## so its address opens the slice at once. Empty in the game.
-const DEFAULT := ""
 const DIR := "slice/"
 const DIRS8: Array[Vector2] = [Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), Vector2(-1, 1), Vector2(-1, 0), Vector2(-1, -1), Vector2(0, -1), Vector2(1, -1)]
 ## Screen pixels a second (at 960x540) a walk clip covers at rate 1: the stride the clip draws.
@@ -67,14 +64,16 @@ var _hero_face := 1
 var _window_was: Array = []
 
 
-## The style asked for ("a", "b" or "" for the game): the command line, the Web address, DEFAULT.
-static func wanted(conf: Dictionary) -> String:
-	var s := str(conf.get("style", ""))
-	if s.is_empty() and OS.has_feature("web"):
-		s = str(JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('style') || ''", true)).to_lower()
-	if s.is_empty():
-		s = DEFAULT
-	return s if s in ["a", "b"] else ""
+## The style asked for ("a", "b" or "" for the game): the command line (`--style=`), then the
+## address (`?style=`), then a preview build's preview.cfg (`style=`); `game` names one of them the
+## game itself (`?style=game` in a preview build opens the game). Pure, so the tests run it.
+static func wanted(conf: Dictionary, address := "", preview := "") -> String:
+	for s in [str(conf.get("style", "")), address, preview]:
+		if s.strip_edges().to_lower() == "game":
+			return ""
+		if not StartParams.slice_style(s).is_empty():
+			return StartParams.slice_style(s)
+	return ""
 
 
 ## Replaces the game scene `host` (which has not built anything yet) by the slice.
@@ -114,7 +113,7 @@ func _ready() -> void:
 		win.content_scale_size = Vector2i(int(look["size"][0]), int(look["size"][1]))
 		get_viewport().snap_2d_transforms_to_pixel = false
 		get_viewport().canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	fps_shown = bool(config.get("fps", false)) or (OS.has_feature("web") and str(JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('fps') || ''", true)) == "1")
+	fps_shown = bool(config.get("fps", false))
 	_light_tex = _radial(int(look.get("bands", 0)))
 	_glow_tex = _radial(0)
 	_build()

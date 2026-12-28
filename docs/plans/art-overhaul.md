@@ -128,7 +128,9 @@ De Stagiair and De Projectmanager with their own moves, the windups, the hearts,
 open when the room is clear and lead to the room again. The Core runs the fight; the slice only
 draws it (`game/slice/`), and a test holds both looks to the same simulation state. The game
 itself does not change: without `--style` or `?style` nothing of the slice runs, floors and seeds
-are untouched.
+are untouched. A preview branch opens its look by itself with one line `style=a` (or `b`) in
+`preview.cfg` (`docs/how-to/polish-previews.md`); `?style=game` there opens the game, `?fps=1`
+shows the frame rate.
 
 **How the art was made** (`art/slices/README.md`, `art/slices/PROVENANCE.md`): nine generated
 sheets. A figure is generated once as a sheet of loose parts, cut by script, rigged by a table of

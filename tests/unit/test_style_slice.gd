@@ -15,10 +15,18 @@ static func _json(path: String) -> Dictionary:
 
 
 func test_the_game_does_not_open_a_slice_by_itself() -> void:
-	eq(StyleSlice.DEFAULT, "", "only a preview build names a default style")
 	eq(StyleSlice.wanted({}), "", "no style asked: the game")
 	eq(StyleSlice.wanted({"style": "b"}), "b", "--style=b")
 	eq(StyleSlice.wanted({"style": "c"}), "", "an unknown style is the game")
+	eq(StyleSlice.wanted({}, "A"), "a", "?style=A on the address")
+	eq(StyleSlice.wanted({}, "", "b"), "b", "a preview build's preview.cfg")
+	eq(StyleSlice.wanted({}, "a", "b"), "a", "the address goes before the preview file")
+	eq(StyleSlice.wanted({}, "game", "b"), "", "?style=game opens the game in a preview build")
+	eq(StartParams.preview_style_in("; a slice preview\nstart_floor=1\nstyle = \"b\"\n"), "b", "preview.cfg names a style")
+	eq(StartParams.preview_style_in("start_floor=16\n"), "", "a floor preview names none")
+	eq(StartParams.preview_style_in("style=c\n"), "", "only a or b")
+	# v017 itself carries no preview.cfg (tests/unit/test_seeds.gd), so the game opens as the game.
+	check(FileAccess.file_exists(StartParams.PREVIEW_PATH) or StartParams.preview_style() == "", "no preview file: no style")
 
 
 func test_both_styles_play_the_same_room() -> void:
