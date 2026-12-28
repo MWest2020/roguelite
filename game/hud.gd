@@ -138,6 +138,8 @@ var not_saved := false
 var kit_name := ""
 var kit_god := false
 var preview_build := ""
+## The look the game is drawn in ("" its own, "a" style A; main.gd look_id).
+var look := ""
 var seed_ignored := false
 var seed_kept := false
 ## Set by the game: this run is a seeded run (it draws from every item). Only then is "Replay
@@ -443,7 +445,10 @@ func corner_lines() -> Array:
 		out.append(tr("UI_PREVIEW_NOT_SAVED"))
 	if not kit_name.is_empty():
 		out.append(tr("UI_KIT_LINE") % [kit_name.to_upper(), tr("UI_KIT_GOD_STATE_ON" if kit_god else "UI_KIT_GOD_STATE_OFF")])
-	if not preview_build.is_empty() and (preview_floor > 1 or not_saved):
+	if look == "a" and not preview_build.is_empty():
+		# A style A preview names its look and its build in the corner, on every floor.
+		out.append(tr("UI_LOOK_A_BUILD") % preview_build)
+	elif not preview_build.is_empty() and (preview_floor > 1 or not_saved):
 		out.append(tr("UI_PREVIEW_BUILD") % preview_build)
 	if seed_ignored:
 		out.append(tr("UI_SEED_IGNORED"))

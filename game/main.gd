@@ -611,6 +611,7 @@ func _new_run(seed_code: String) -> void:
 	_hud.kit_name = _kit if kit_on else ""
 	_hud.kit_god = sim.god_mode
 	_hud.preview_build = _preview_build
+	_hud.look = look_id
 	if _touch != null:
 		_touch.god_button = kit_on
 		_touch.god_on = sim.god_mode
