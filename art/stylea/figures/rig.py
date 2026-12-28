@@ -255,6 +255,7 @@ BACK_SHADE = [1, 0, 0, 0, 0, 0, 0, 1]
 FRONT_KNEE = [0, 0, 0, 0, 0, 0, 1, 1]           # the knee comes to the viewer: the thigh catches the light
 BACK_SOLE = [0, 0, 0, 0, 1, 1, 1, 0]            # from behind the lifted foot shows its sole
 ARM = [2, 1, 0, -1, -2, -1, 0, 1]
+SWAY = [0, 1, 1, 0, 0, -1, -1, 0]
 
 
 def front_walk(base, cfg, snap, back=False):
@@ -348,7 +349,8 @@ def front_walk(base, cfg, snap, back=False):
         # (the higher foot is the one further away: drawn first)
         for r, side, piece in sorted(order, key=lambda t: -t[0] if not back else t[0]):
             y = cut + bob
-            x = offs[side]
+            # (the hips sway: over the leg that carries, so the legs stand a pixel to the other side)
+            x = offs[side] + 2 + (SWAY[k] * cfg.get("sway", 1) if k is not None else 0)
             reg = canvas[y:y + piece.shape[0], x:x + piece.shape[1]]
             pm = piece[..., 3] > 0
             reg[pm] = piece[pm]
@@ -374,7 +376,7 @@ def front_walk(base, cfg, snap, back=False):
         bm = body[..., 3] > 0
         full = np.concatenate([np.zeros_like(canvas[:2]), canvas[:h]], 0)       # two spare rows on top
         reg = full[2 + bob:2 + bob + h]
-        reg = reg[:, :wd]
+        reg = reg[:, 2:2 + wd]
         reg[bm[:reg.shape[0]]] = body[:reg.shape[0]][bm[:reg.shape[0]]]
         out.append(trim(full))
     return out[:8], out[8]

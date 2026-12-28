@@ -1,5 +1,5 @@
 {
- "_doc": "Style A's figures (art/stylea/figures/build.py writes this file; docs/reference/style-a.md \u00a76). Per figure: the sheet (three rows: s side facing right, d to the viewer, u from behind; sixteen columns), the cell, the foot point in a cell (the soles' middle; the sprite's lowest row is the row above foot y), the standing height, the stride (pixels the body travels per walk frame), the clips (clip -> columns) and, for what is possessed, a second sheet with only what glows. Heroes have anchors (art/stylea/figures/anchors.py): per zone and row the point in the cell, per column, where a worn item attaches (buffer pixels, cell coordinates).",
+ "_doc": "Style A's figures (art/stylea/figures/build.py writes this file; docs/reference/style-a.md \u00a76). Per figure: the sheet (three rows: s side facing right, d to the viewer, u from behind; sixteen columns), the cell, the foot point in a cell (the soles' middle; the sprite's lowest row is the row above foot y), the standing height, the stride (pixels the body travels per walk frame), the clips (clip -> columns) and, for what is possessed, a second sheet with only what glows. A boss's other attacks are in \"moves\": per attack id its own sheet (and glow sheet), that sheet's cell and foot point, and the columns of its windup (\"wind\") and strike (\"strike\": the blow, the follow-through); an attack not listed plays the clips' windup and strike. Heroes have anchors (art/stylea/figures/anchors.py): per zone and row the point in the cell, per column, where a worn item attaches (buffer pixels, cell coordinates).",
  "figures": {
   "eerstelijns": {
    "sheet": "figures/eerstelijns.png",
@@ -1329,7 +1329,7 @@
       ],
       [
        16,
-       39
+       38
       ],
       [
        16,
@@ -1345,7 +1345,7 @@
       ],
       [
        16,
-       39
+       38
       ],
       [
        16,
@@ -1724,11 +1724,11 @@
        54
       ],
       [
-       20,
+       21,
        54
       ],
       [
-       20,
+       21,
        54
       ],
       [
@@ -1790,11 +1790,11 @@
        54
       ],
       [
-       20,
+       22,
        54
       ],
       [
-       20,
+       22,
        54
       ],
       [
@@ -1806,11 +1806,11 @@
        54
       ],
       [
-       31,
+       30,
        54
       ],
       [
-       31,
+       30,
        54
       ],
       [
@@ -3642,11 +3642,11 @@
        54
       ],
       [
-       20,
+       21,
        54
       ],
       [
-       20,
+       21,
        54
       ],
       [
@@ -3658,11 +3658,11 @@
        54
       ],
       [
-       26,
+       25,
        54
       ],
       [
-       26,
+       25,
        54
       ],
       [
@@ -5378,7 +5378,7 @@
        54
       ],
       [
-       30,
+       29,
        54
       ],
       [
@@ -5428,11 +5428,11 @@
        54
       ],
       [
-       20,
+       21,
        54
       ],
       [
-       20,
+       21,
        54
       ],
       [
@@ -5444,11 +5444,11 @@
        54
       ],
       [
-       30,
+       29,
        54
       ],
       [
-       30,
+       29,
        54
       ],
       [
@@ -5510,11 +5510,11 @@
        54
       ],
       [
-       24,
+       23,
        52
       ],
       [
-       29,
+       28,
        52
       ],
       [
@@ -7296,11 +7296,11 @@
        54
       ],
       [
-       31,
+       30,
        54
       ],
       [
-       31,
+       30,
        54
       ],
       [

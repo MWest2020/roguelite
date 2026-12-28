@@ -81,6 +81,8 @@ CYAN = [(0x2D, 0xE2, 0xC4), (0xA8, 0xF0, 0xFF), (0x00, 0xE5, 0xFF), (0x12, 0xA5,
 #   "strike_own_head": {"d": [11]}   strike-sheet columns that keep their own head (the walk's head does not fit the pose)
 #   "keep_act": {"d": [12]}          action columns that stay the first action sheet's though a strike sheet exists
 #   "strike_pitch": 4.2              the strike sheet's pixel size, when the build reads it wrong
+#   "move_own_head": ["kater_nap", "mgr_dash:s1"]   a boss's extra attacks (or single poses: attack:row+column) that keep their own head
+#   "move_scale": {"kater_nap": 0.8}, "move_pitch": {...}   an attack picture's size / pixel size, when the build reads it wrong
 #   "note": what was done by hand, for the provenance
 
 
@@ -517,6 +519,77 @@ def stand_height(row):
     return int(np.median([s.shape[0] for s in row]))
 
 
+def build_moves(fid, palette, cols, fx, target, check):
+    """A boss's other attacks: `src/<id>-move-<attack>.*` (three rows of three: side, front, back;
+    windup, strike, follow-through) -> `<id>-moves.png` (three rows, three columns per attack, in
+    the attacks' alphabetical order) and its glow sheet. Returns the "moves" table of figures.json:
+    per attack the sheet, its cell and foot point, and the columns of "wind" and "strike".
+    The pictures have no standing pose to measure: the size is the one at which the figure's own
+    head (the walk's) fits the front row's windup best; every pose then takes that head, unless
+    fixes name it in "move_own_head" (asleep on the floor, the head is another drawing)."""
+    names = sorted(p.stem for p in SRC.glob(f"{fid}-move-*.*"))
+    if not names:
+        return None
+    sprites = {}
+    for name in names:
+        mid = name.split("-move-")[1]
+        st, sp, _ = read_sprites(name, 3, 3, fx.get("cuts", {}).get(mid), fx.get("move_pitch", {}).get(mid), 6.5)
+        ref = cols[1][0]
+        nr = neck_row(ref)
+        head = ref[:nr]
+        hc = np.where((head[..., 3] > 0).any(0))[0]
+        head = head[:, hc.min():hc.max() + 1]
+        hm = head[..., 3] > 0
+        f0 = target / max(st[1][0].shape[0], 1)
+        best = (-1.0, f0)
+        for f in ([fx["move_scale"][mid]] if mid in fx.get("move_scale", {}) else np.linspace(0.62, 1.3, 18) * f0):
+            probe = ink(crop(resize_axis(resize_axis(st[1][0], f, 0), f, 1)), palette)
+            _, _, score = anchors_mod._find_head(probe, head, hm, 12)
+            if score > best[0]:
+                best = (score, float(f))
+        f = best[1]
+        own = fx.get("move_own_head", [])
+        out = []
+        for r in range(3):
+            row = []
+            for k in range(3):
+                spr = ink(crop(resize_axis(resize_axis(st[r][k], f, 0), f, 1)), palette)
+                if mid not in own and f"{mid}:{FACINGS[r]}{k}" not in own:
+                    spr = ink(head_swap(cols[r][0], spr), palette)
+                row.append(spr)
+            out.append(row)
+        sprites[mid] = out
+        print(f"  {name}: read at pitch {sp:.2f}, x{f:.2f} (head fit {best[0]:.2f})")
+    half = max(int(np.ceil(s.shape[1] / 2.0)) for m in sprites.values() for row in m for s in row) + 1
+    top = max(s.shape[0] for m in sprites.values() for row in m for s in row) + 1
+    cw, ch = (half * 2 + 3) // 4 * 4, (top + 1 + 3) // 4 * 4
+    foot = (cw // 2, ch - 1)
+    sheet = Image.new("RGBA", (cw * 3 * len(sprites), ch * 3), (0, 0, 0, 0))
+    table = {}
+    for n, (mid, m) in enumerate(sprites.items()):
+        for r in range(3):
+            for k in range(3):
+                spr = m[r][k]
+                x = (n * 3 + k) * cw + foot[0] - spr.shape[1] // 2
+                sheet.alpha_composite(Image.fromarray(spr, "RGBA"), (x, r * ch + foot[1] - spr.shape[0]))
+        table[mid] = {"sheet": f"figures/{fid}-moves.png", "glow": f"figures/{fid}-moves-glow.png", "cell": [cw, ch], "foot": list(foot),
+                      "wind": [n * 3], "strike": [n * 3 + 1, n * 3 + 2]}
+    px = np.asarray(sheet).copy()
+    sheet.save(OUT / "figures" / f"{fid}-moves.png", optimize=True)
+    g = np.zeros_like(px)
+    gm = np.zeros(px.shape[:2], bool)
+    for c in CYAN:
+        gm |= (px[..., 0] == c[0]) & (px[..., 1] == c[1]) & (px[..., 2] == c[2]) & (px[..., 3] > 0)
+    g[gm] = px[gm]
+    Image.fromarray(g, "RGBA").save(OUT / "figures" / f"{fid}-moves-glow.png", optimize=True)
+    if check:
+        check.mkdir(parents=True, exist_ok=True)
+        bg = Image.new("RGBA", sheet.size, (40, 58, 72, 255))
+        bg.alpha_composite(sheet)
+        bg.resize((sheet.width * 4, sheet.height * 4), Image.NEAREST).save(check / f"{fid}-moves.png")
+    return table
+
+
 def rig_cfg(rg, facing, frames, palette):
     """A row's settings for rig.py: the fixes' own, and what is read from the frames."""
     cfg = dict(rg)
@@ -764,6 +837,10 @@ def build_figure(fid, palette, check):
     if cls == "hero":
         # Where worn items attach, per row and column (anchors.py), from the sheet as it is written.
         meta["anchors"] = anchors_mod.anchors(px, cw, ch, foot, FACINGS)
+    if cls == "boss":
+        moves = build_moves(fid, palette, cols, fx, target, check)
+        if moves:
+            meta["moves"] = moves
     lo, hi = CLASS_RANGE[cls]
     flag = "" if lo <= stand <= hi else "  OUT OF RANGE"
     print(f"{fid}: {cls}, standing {stand} px (s/d/u {heights}){flag}, cell {cw}x{ch}, stride {stride}, read at pitch {wp:.2f}/{ap:.2f} "
@@ -821,7 +898,9 @@ def main():
                     "sheet (three rows: s side facing right, d to the viewer, u from behind; sixteen columns), the cell, the foot "
                     "point in a cell (the soles' middle; the sprite's lowest row is the row above foot y), the standing height, the "
                     "stride (pixels the body travels per walk frame), the clips (clip -> columns) and, for what is possessed, a "
-                    "second sheet with only what glows. Heroes have anchors (art/stylea/figures/anchors.py): per zone and row "
+                    "second sheet with only what glows. A boss's other attacks are in \"moves\": per attack id its own sheet (and glow "
+                    "sheet), that sheet's cell and foot point, and the columns of its windup (\"wind\") and strike (\"strike\": the "
+                    "blow, the follow-through); an attack not listed plays the clips' windup and strike. Heroes have anchors (art/stylea/figures/anchors.py): per zone and row "
                     "the point in the cell, per column, where a worn item attaches (buffer pixels, cell coordinates).")
     data.setdefault("figures", {})
     for fid in (args or FIGURES):
