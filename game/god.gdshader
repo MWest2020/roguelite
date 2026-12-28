@@ -18,6 +18,12 @@ uniform float clamped = 0.0;
 uniform float flash = 0.0;
 uniform float tell = 0.0;
 uniform float alpha = 1.0;
+// Art pass (lore-q3 section 25): `pull` 0-1, the drain as a pull-in: at the power-off his mass is
+// drawn into `sink` (the rack, in pixels from his centre) along swirling arms, not shrunk; `vsq`:
+// how far he is flattened so his body stays under the HUD band (his voids follow).
+uniform float pull = 0.0;
+uniform vec2 sink = vec2(0.0, 29.0);
+uniform float vsq = 1.0;
 uniform int dancer_n = 0;
 uniform vec4 dancers[6];
 
@@ -36,6 +42,7 @@ const vec3 FRINGE_B = vec3(64.0, 196.0, 236.0) / 255.0;
 const vec3 TEAL = vec3(78.0, 138.0, 136.0) / 255.0;
 const vec3 TEAL_HI = vec3(122.0, 184.0, 176.0) / 255.0;
 const vec3 TEAL_SH = vec3(42.0, 84.0, 88.0) / 255.0;
+const vec3 CABLE_HI = vec3(190.0, 244.0, 232.0) / 255.0;
 const vec3 DANCER = vec3(22.0, 14.0, 38.0) / 255.0;
 const vec3 DANCER_RIM = vec3(201.0, 178.0, 255.0) / 255.0;
 
@@ -196,10 +203,18 @@ vec4 clamps(vec2 p, vec2 r, float dbody) {
 			// where his mass laps over it: a px of his rim
 			out_c = vec4(RIM, 1.0);
 		}
-		// the cable up to the corporate cloud, two px, sagging a little
-		float cx = c.x + sin((p.y - c.y) * 0.05 + float(i)) * 3.0;
-		if (abs(p.x - cx) < 1.0 && p.y < c.y - hs.y && p.y > -centre.y) {
-			out_c = vec4(mod(p.y, 6.0) < 1.0 ? INK : TEAL_SH, 1.0);
+		// the cable up to the corporate cloud, sagging a little: a two px teal core in an ink edge
+		// (four px in all, so it holds at a phone's 1.4x), with pale packets crawling up it: the
+		// migration, seen
+		float cx = floor(c.x + sin((p.y - c.y) * 0.05 + float(i)) * 3.0);
+		float dxc = p.x - cx;
+		if (dxc > -2.5 && dxc < 1.5 && p.y < c.y - hs.y + 1.0 && p.y > -centre.y) {
+			if (dxc < -1.5 || dxc > 0.5) {
+				out_c = vec4(INK, 1.0);
+			} else {
+				float run = mod(p.y + t * 26.0 + float(i) * 5.0, 14.0);
+				out_c = vec4(run < 4.0 ? CABLE_HI : (dxc < -0.5 ? TEAL_HI : TEAL), 1.0);
+			}
 		}
 	}
 	return out_c;
@@ -213,6 +228,21 @@ void fragment() {
 	float eb = length(p / r);
 	float kb = awake * clamp(1.0 - abs(eb - 1.0) * 2.5, 0.0, 1.0);
 	p += vec2(round(sin(px.y * 0.33 + t * 2.6) * kb * 1.6), round(sin(px.x * 0.21 - t * 1.9) * kb * 0.9));
+	// the pull-in: every pixel shows the mass from further out along its own line to the sink,
+	// turned a little (the swirl), so he streams into the rack; some directions lag (the arms)
+	vec2 p0 = p;
+	float sc = 1.0;
+	if (pull > 0.0) {
+		vec2 q = p - sink;
+		float rad = length(q);
+		float ang = atan(q.y, q.x + 0.0001);
+		// (the last arm is in by four fifths of the way, when the rack lights: object_layer HUSK_AT)
+		float e = 3.4 * pow(min(pull / 0.8, 1.0), 2.4);
+		sc = clamp(1.0 - e * (1.0 + 0.45 * sin(ang * 5.0 + 0.7) + 0.25 * sin(ang * 11.0 - 1.9)), 0.0, 1.0);
+		float sw = pull * 1.8 * exp(-rad / 110.0);
+		q = vec2(q.x * cos(sw) - q.y * sin(sw), q.x * sin(sw) + q.y * cos(sw));
+		p = sc > 0.02 ? sink + q / sc : vec2(1e4);
+	}
 	// (cheap: far outside his reach only the dancers can be there)
 	float d = 1e5;
 	float db = 1e5;
@@ -220,7 +250,7 @@ void fragment() {
 	if (grow > 0.0 && length(p / (r + vec2(104.0) * grow)) < 1.0) {
 		db = body(p, r);
 		dl = limbs(p, r, awake * grow);
-		d = smin(db, dl, 6.0);
+		d = smin(db, dl, 6.0) * sc;
 	}
 	vec4 col = vec4(0.0);
 	float bx = bayer(px);
@@ -285,14 +315,14 @@ void fragment() {
 			vec4(82.0, -8.0, 11.0, 7.0), vec4(-44.0, 18.0, 9.0, 6.0), vec4(52.0, 26.0, 13.0, 7.0), vec4(-2.0, -8.0, 7.0, 5.0));
 		for (int k = 0; k < 7; k++) {
 			vec4 v = voids[k];
-			vec2 vc = v.xy * grow;
+			vec2 vc = v.xy * grow * vec2(1.0, vsq);
 			if (abs(p.x - vc.x) > v.z + 6.0 || abs(p.y - vc.y) > v.w + 8.0) {
 				continue;
 			}
 			float fk = float(k);
 			float blink = smoothstep(0.0, 0.08, abs(fract(t * (0.09 + 0.017 * fk) + fk * 0.37) - 0.5) - 0.42);
 			float open_k = mix(0.12, 1.0, awake * (1.0 - blink * 0.85));
-			vec2 vr = vec2(v.z, max(v.w * open_k, 0.6)) * grow;
+			vec2 vr = vec2(v.z, max(v.w * open_k * vsq, 0.6)) * grow;
 			vec2 dv = p - vc;
 			// a ragged hollow, not an eye: its edge wavers
 			float e = length(dv / vr) * (1.0 + 0.16 * sin(atan(dv.y, dv.x) * 5.0 + fk * 1.7 + t * 0.8));
@@ -312,6 +342,25 @@ void fragment() {
 			c = flash > 0.0 ? vec3(1.0) : mix(D4, RIM, 0.35 + 0.65 * awake);
 		}
 		col = vec4(c, 1.0);
+	}
+	// the pull-in's streaks: outside what is left of him, thin pale dashes fly inwards along the
+	// swirl's lines (a brighter head leading), and a last ring closes on the rack
+	if (pull > 0.02 && pull < 1.0 && d >= 0.0) {
+		vec2 q0 = p0 - sink;
+		float rad0 = length(q0);
+		float a0 = (atan(q0.y, q0.x + 0.0001) + pull * 1.8 * exp(-rad0 / 110.0)) * 28.0 / 6.2832;
+		float lane = mod(floor(a0), 28.0);
+		float h = hash(vec2(lane, 3.0));
+		float ph = fract(rad0 / 46.0 + t * 2.4 + h * 7.0);
+		float off = abs(fract(a0) - 0.5) * rad0 * 6.2832 / 28.0;
+		if (h > 1.0 - 0.6 * smoothstep(0.0, 0.15, pull) + 0.6 * smoothstep(0.65, 0.85, pull) && ph < 0.24 && off < 0.9 && rad0 > 5.0 && rad0 < 175.0 * (1.0 - pull * 0.55)) {
+			col = vec4(ph < 0.07 ? RIM_HI : RIM, 1.0);
+		}
+		// (the ring closes from well outside the rack onto its edge as it lights)
+		float rr = mix(120.0, 50.0, clamp((pull - 0.4) / 0.4, 0.0, 1.0));
+		if (pull > 0.4 && pull < 0.8 && abs(rad0 - rr) < 0.8 && mod(a0, 2.0) < 1.4) {
+			col = vec4(RIM_HI, 1.0);
+		}
 	}
 	// phase 3: the clamps, over his mass but under the mass that swallows them
 	if (clamped > 0.0 && d < 30.0) {

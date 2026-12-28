@@ -1119,3 +1119,31 @@ Mark (27 Dec): "Beter, maar mag groter en meer eldritch. Azathoth verwacht ik ha
     tiles: 128 + 112 px of columns and 64 px of rows.
   - The corners keep the HUD band, the back wall, the four piper spots and the front edge.
   - Run: `cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/queue-room/hall_big.py`.
+
+## Art direction pass on quarter 3 (28 Dec 2026)
+
+The spec (value structure, palette, readability rules at 844 x 390) and what was built from it are
+in `docs/plans/lore-q3.md` §25.
+
+- **Provenance.** Made by Claude (claude-fable-5-2), 28 Dec 2026, as code from our own art. No image
+  model and no reference images.
+- **`room/queue-lane-slinger.png`** (210 x 141) and **`room/queue-lane-balie.png`** (188 x 111),
+  `art/queue-room/lanes.py`: the Hold Queue's lane runners, one flat floor decal per queue room
+  template.
+  - A 14 px grey-blue carpet runner (a two-tone weave, luma about 0.50, saturation 0.24) with a soft dark edge and a
+    navy binding, winding between the belt rows from the lane's mouth to the service counter.
+  - Navy chevrons every 18 px point the way; a hatched threshold marks the mouth; at the counter an
+    amber-edged serving mat (the last 20 px) lies in a dithered pool of the counter lamp's light.
+  - No letters or digits; nothing rotated; no random draws.
+  - The game draws each at its template's `floor` entry (`rooms.json`: `at`, the top left in world
+    units) and mirrors it with the room.
+  - Run: `cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/queue-room/lanes.py [check dir]`.
+- **`room/queue/base.png`, `base-1.png`, `base-2.png`** (`art/queue-room/build.py`): the vinyl
+  floor's colours only. The cream and grey-blue checker became two cool lilac greys (`#9EA2B6`,
+  `#848EA8`) at the same mean value; the border band, the inlay stripe, the worn paths' grime, the
+  cup rings, the chipped corners and base-2's replaced tile follow. The back wall, the fragments,
+  the layout and every seed are as they were.
+- **`room/queue-chairs.png`** (`art/queue-room/props.py`): the seats' colours only: slate, the
+  replaced seat a paler grey (were teal and orange, the cyan and amber parties' hues).
+- **The god's pull-in, cables and flattening** are code, not sprites: `game/god.gdshader` (`pull`,
+  `sink`, `vsq`, the cables in `clamps`) and `game/god_view.gd` (`squash_for`).
