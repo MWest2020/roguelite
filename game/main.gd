@@ -2011,6 +2011,11 @@ func _physics_process(_delta: float) -> void:
 	_render()
 	if config.has("stress") and config.has("screenshot") and ticks == int(config.get("frames", 300)) - 24:
 		_stress(int(config["stress"]))
+	# `--record=<folder>` (with `--fixed-fps 60` and `--bot`): every third tick as a picture at the
+	# buffer's own size, until `--frames` (the movie writer only knows the game's 480x270, which
+	# is no use for style A's 640x360).
+	if config.has("record") and ticks % 3 == 0:
+		_record.call_deferred("%s/f%05d.png" % [str(config["record"]), ticks / 3], ticks >= int(config.get("frames", 300)))
 	if config.has("screenshot") and ticks == int(config.get("frames", 300)):
 		_capture.call_deferred(config["screenshot"])
 
@@ -4557,6 +4562,15 @@ func _stress(n: int) -> void:
 		var p := sim.player_pos + Vector2(cos(a), sin(a) * 0.8) * r
 		p = p.clamp(Vector2(sim.room.inner.position) + Vector2(8, 8), Vector2(sim.room.inner.end) - Vector2(8, 8))
 		sim.eshots.add(p, Vector2(cos(a), sin(a)) * g.randf_range(20.0, 60.0), shape)
+
+
+func _record(path: String, last: bool) -> void:
+	await RenderingServer.frame_post_draw
+	if not is_inside_tree():
+		return
+	get_viewport().get_texture().get_image().save_png(path)
+	if last:
+		get_tree().quit()
 
 
 func _capture(path: String) -> void:
