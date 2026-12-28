@@ -1,0 +1,93 @@
+{
+ "_doc": "The reference pictures each sheet was generated with (gen.sh passes them to the image model, in this order). `frames/` is docs/images/art-overhaul/, `ref/` this folder's design crops (mkrefs.py: the game's own sprite, six times enlarged), `src/` an earlier sheet here, `slices/` art/slices/.",
+ "eerstelijns-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/eerstelijns-design.png"
+ ],
+ "eerstelijns-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/eerstelijns-walk.jpg",
+  "ref/eerstelijns-design.png"
+ ],
+ "hotdesker-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/hotdesker-design.png"
+ ],
+ "hotdesker-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/hotdesker-walk.jpg",
+  "ref/hotdesker-design.png"
+ ],
+ "sysadmin-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/sysadmin-design.png"
+ ],
+ "sysadmin-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/sysadmin-walk.jpg",
+  "ref/sysadmin-design.png"
+ ],
+ "vera-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/vera-design.png"
+ ],
+ "vera-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/vera-walk.jpg",
+  "ref/vera-design.png"
+ ],
+ "de-klant-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/de-klant-design.png"
+ ],
+ "de-klant-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-klant-walk.jpg",
+  "ref/de-klant-design.png"
+ ],
+ "de-stagiair-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/de-stagiair-design.png"
+ ],
+ "de-stagiair-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-stagiair-walk.jpg",
+  "ref/de-stagiair-design.png"
+ ],
+ "de-postbode-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/de-postbode-design.png"
+ ],
+ "de-postbode-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-postbode-walk.jpg",
+  "ref/de-postbode-design.png"
+ ],
+ "boss-manager-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/boss-manager-design.png"
+ ],
+ "boss-manager-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-manager-walk.jpg",
+  "ref/boss-manager-design.png"
+ ],
+ "boss-hr-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/boss-hr-design.png"
+ ],
+ "boss-hr-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-hr-walk.jpg",
+  "ref/boss-hr-design.png"
+ ],
+ "boss-kater-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/boss-kater-design.png"
+ ],
+ "boss-kater-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-kater-walk.jpg",
+  "ref/boss-kater-design.png"
+ ]
+}
