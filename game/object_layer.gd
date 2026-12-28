@@ -166,7 +166,14 @@ func refresh() -> void:
 	_terminal_key = terminal_skin()
 	if room.terminal >= 0 and _t(_terminal_key) != null:
 		var r := GameView.rect(Rect2(room.obstacles[room.terminal]))
-		_terminal = _put(_t(_terminal_key), Vector2(r.get_center().x, r.end.y + 2))
+		var tfoot := Vector2(r.get_center().x, r.end.y + 2)
+		if GameView.style_a:
+			# (the quality gate of 29 Dec: the terminal in a corner stood over the side wall and
+			# on the skirting: four pixels inside the wall, its foot on the floor)
+			var half := _t(_terminal_key).get_width() / 2.0
+			tfoot.x = clampf(tfoot.x, 15.0 + half, GameView.room_px(room).x - 15.0 - half)
+			tfoot.y = maxf(tfoot.y, 59.0)
+		_terminal = _put(_t(_terminal_key), tfoot)
 	for k in room.breakable.size():
 		if room.breakable[k] == 0:
 			continue
@@ -282,6 +289,35 @@ func refresh() -> void:
 					_floating.append([s, at.y + 9])
 					_add_blinker(s, p)
 	_animate()
+
+
+## Style A: what of the room's objects stands and glows, [[picture, top left in layout units,
+## strength]], for the light pass (game/stylea/glow_view.gd): the computers that still stand (as
+## the picture each shows, so a pane glows as a pane), the lore terminal (stronger while it is
+## lit) and the canteen's counter.
+func a_pieces() -> Array:
+	var out: Array = []
+	if not GameView.style_a or sim == null:
+		return out
+	for c in _computers:
+		var sp: Sprite2D = c[0]
+		if is_instance_valid(sp) and sp.visible:
+			out.append([_a_rel(str(c[2])), Vector2(c[3]) + sp.offset, 1.0])
+	if _terminal != null and is_instance_valid(_terminal) and _terminal.visible:
+		out.append([_a_rel(_terminal_key), _terminal.position + _terminal.offset, 1.4 if terminal_near() else 1.0])
+	return out
+
+
+## The picture path of sprite key `key` (theme.json props, or a computer's other face beside it).
+func _a_rel(key: String) -> String:
+	var props: Dictionary = pack.meta.get("props", {})
+	if props.has(key):
+		return str(props[key])
+	if "@" in key:
+		var base := str(props.get(key.get_slice("@", 0), ""))
+		if not base.is_empty():
+			return base.get_basename() + "-" + key.get_slice("@", 1).replace("_", "-") + "." + base.get_extension()
+	return ""
 
 
 ## v0.13 an item icon with eyes (theme.json `blink`) joins the blinkers.
