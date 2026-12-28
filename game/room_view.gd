@@ -183,7 +183,10 @@ func _draw_inner_walls(room: RoomLayout) -> void:
 	for b in room.wall_blocks:
 		var r := GameView.rect(Rect2(b))
 		if a_top != null:
-			draw_texture_rect(a_top, r, true)
+			# (the quality gate: a block with the floor's own tile grid read as floor; the frame's
+			# solid parts are near-black navy with a lighter teal edge)
+			draw_rect(r, Color("#0E1B23"))
+			draw_rect(r.grow(-1), Color("#213845"), false, 1.0)
 			draw_rect(r, ink, false, 1.0)
 			continue
 		draw_rect(r, top_c)
