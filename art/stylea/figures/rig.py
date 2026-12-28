@@ -252,6 +252,8 @@ FRONT_RAISE = [0, 0, 0, 0, 1, 3, 4, 2]
 BACK_RAISE = [1, 0, 0, 0, 0, 2, 4, 3]
 FRONT_SHADE = [0, 0, 0, 0, 1, 1, 0, 0]          # the leg behind is a step darker
 BACK_SHADE = [1, 0, 0, 0, 0, 0, 0, 1]
+FRONT_KNEE = [0, 0, 0, 0, 0, 0, 1, 1]           # the knee comes to the viewer: the thigh catches the light
+BACK_SOLE = [0, 0, 0, 0, 1, 1, 1, 0]            # from behind the lifted foot shows its sole
 ARM = [2, 1, 0, -1, -2, -1, 0, 1]
 
 
@@ -263,6 +265,18 @@ def front_walk(base, cfg, snap, back=False):
     a = base[..., 3] > 0
     legm = a & ~upm
     legm[:cut] = False
+    # (a pixel-thin bit that sticks out of the legs is a hand's outline: it goes with the body)
+    thick = ndi.binary_opening(legm, np.ones((2, 2)))
+    upm = upm | (legm & ~thick)
+    legm = thick
+    # (and so does what lies beside the legs at hip height: wider than the thighs under it)
+    lowc = np.where(legm[cut + 4:cut + 9].any(0))[0]
+    if len(lowc):
+        beside = legm.copy()
+        beside[:, lowc.min() - 1:lowc.max() + 2] = False
+        beside[cut + 5:] = False
+        upm = upm | beside
+        legm = legm & ~beside
     h, wd = a.shape
     # the middle between the legs: the column, near the body's middle, with least leg colour low down
     cols = np.where(legm.any(0))[0]
@@ -316,6 +330,20 @@ def front_walk(base, cfg, snap, back=False):
                 m[:2] = False
                 piece = piece.copy()
                 piece[..., :3][m] = [snap(_dark(tuple(int(v) for v in c), 0.78)) for c in piece[..., :3][m]]
+            if k is not None and not back and FRONT_KNEE[p] and cfg.get("knee", True):
+                piece = piece.copy()
+                m = (piece[..., 3] > 0) & ~_is(piece, [INK])
+                m[:2] = False
+                m[int(piece.shape[0] * 0.5):] = False
+                # (a step up the leg's own ramp: never a colour the figure does not have)
+                rmp = ramp_of(piece, slice(2, max(int(piece.shape[0] * 0.5), 3)), (), 0.15, 3)
+                up1 = {c: rmp[min(i + 1, len(rmp) - 1)] for i, c in enumerate(rmp)}
+                piece[..., :3][m] = [up1.get(tuple(int(v) for v in c), tuple(int(v) for v in c)) for c in piece[..., :3][m]]
+            if k is not None and back and BACK_SOLE[p] and cfg.get("sole", True):
+                piece = piece.copy()
+                m = (piece[..., 3] > 0) & ~_is(piece, [INK])
+                m[:max(piece.shape[0] - 4, 0)] = False
+                piece[..., :3][m] = [snap(_dark(tuple(int(v) for v in c), 0.6)) for c in piece[..., :3][m]]
             order.append((r, side, piece))
         # (the higher foot is the one further away: drawn first)
         for r, side, piece in sorted(order, key=lambda t: -t[0] if not back else t[0]):
@@ -331,7 +359,7 @@ def front_walk(base, cfg, snap, back=False):
                 continue
             # (the arm on the side of the leg that is forward swings back)
             n = ARM[k] if side == 1 else -ARM[k]
-            n = int(round(n * cfg.get("arm", 1.0))) * (-1 if back else 1)
+            n = int(round(n * cfg.get("arm", 1.5))) * (-1 if back else 1)
             if n == 0:
                 continue
             col = body[sh:, cols_]

@@ -26,6 +26,18 @@
   ],
   "joint": -3,
   "raise": 1.2,
-  "mirror_leg_d": true
+  "mirror_leg_d": true,
+  "upper": {
+   "s": [
+    0,
+    1,
+    2,
+    5,
+    4,
+    4,
+    6,
+    7
+   ]
+  }
  }
 }

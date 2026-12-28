@@ -78,6 +78,7 @@ CYAN = [(0x2D, 0xE2, 0xC4), (0xA8, 0xF0, 0xFF), (0x00, 0xE5, 0xFF), (0x12, 0xA5,
 #                                    "upper": {"s": [frame per phase]} the generated frame each phase takes its body from;
 #                                    "still": "L"/"R"/"LR" arms (the viewer's side) that do not swing in the front and back rows;
 #                                    "arm_w", "arm", "raise", "w", "joint", "hip_dx", "mid": see rig.py
+#   "strike_own_head": {"d": [11]}   strike-sheet columns that keep their own head (the walk's head does not fit the pose)
 #   "keep_act": {"d": [12]}          action columns that stay the first action sheet's though a strike sheet exists
 #   "strike_pitch": 4.2              the strike sheet's pixel size, when the build reads it wrong
 #   "note": what was done by hand, for the provenance
@@ -469,7 +470,7 @@ def head_lock(frames, min_match=0.72):
 def head_swap(ref, f):
     """The head of `ref` laid over `f` where its colours fit best (anchors.py finds it): for a pose
     whose arms are up beside the head, where head_lock's own reading of 'the head' fails. Only
-    what lies under the new head (and a pixel round it, above the neck) goes."""
+    what lies under the new head goes."""
     nr = neck_row(ref)
     head = ref[:nr]
     cols_ = np.where((head[..., 3] > 0).any(0))[0]
@@ -481,9 +482,7 @@ def head_swap(ref, f):
     hx, hy = hx, max(hy, 1)
     hh, hw = hm.shape
     reg = g[hy:hy + hh, hx:hx + hw]
-    grow = ndi.binary_dilation(np.pad(hm, 1), iterations=1)
-    big = g[hy - 1:hy + hh, hx - 1:hx + hw + 1]
-    big[grow[:-1]] = 0
+    # (the pose's own head is drawn smaller: the walk's head covers it; an arm beside it stays)
     reg[hm] = head[hm]
     return crop(g)
 
@@ -636,11 +635,20 @@ def build_figure(fid, palette, check):
         for col, k in src_of.items():
             cols[r][col] = ink(scale(act[r][k], fa), palette)
         if strike and facing in strike:
+            # The strike sheet's figure is drawn slimmer than the walk sheet's: its poses are widened
+            # to the standing frame's trunk (whole columns doubled), and take the walk's head.
+            def trunk(sp):
+                a = sp[..., 3] > 0
+                return float(np.median(a[int(a.shape[0] * 0.42):int(a.shape[0] * 0.6)].sum(1)))
+            own = ink(scale(act[r][0], fa), palette)
+            wide = min(max(trunk(own) / max(trunk(strike[facing][0]), 1.0), 1.0), fx.get("strike_wide_max", 1.25))
+            notes.append(f"strike poses x{wide:.2f} wide")
             for col, k in ((10, 1), (11, 2), (12, 3)):
                 if col not in fx.get("keep_act", {}).get(facing, []):
-                    cols[r][col] = ink(strike[facing][k], palette)
-                    if col in fx.get("strike_headlock", {}).get(facing, []):
-                        cols[r][col] = ink(head_swap(cols[r][0], cols[r][col]), palette)
+                    sp = ink(crop(resize_axis(strike[facing][k], wide, 1)), palette)
+                    if col not in fx.get("strike_own_head", {}).get(facing, []):
+                        sp = ink(head_swap(cols[r][0], sp), palette)
+                    cols[r][col] = sp
         for col in fx.get("act_headlock", {}).get(facing, []):
             pair, ok = head_lock([cols[r][0], cols[r][int(col)]], 0.4)
             notes.append(f"column {col} head {'locked' if ok else 'NOT locked'}")

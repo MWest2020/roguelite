@@ -4,6 +4,7 @@ Every sheet under `themes/b_helpdesk/stylea/figures/` is built by `build.py` fro
 
 - **Model:** agy `generate_image` (Google's image model through the Antigravity CLI, Mark's Ultra login), called by `gen.sh`.
 - **Date:** 28-29 Dec 2026.
+- **Phase 1b (29 Dec 2026):** the walks are built from parts by `rig.py` (side row: the generated bodies on legs drawn by rule, eight phases, a constant stride; front and back rows: the standing frame's own legs and arms redrawn per phase); the front and back rows' windup and strike come from a `<id>-strike` picture made with a drawn pose guide (`poseguide.py` -> `ref/pose-strike.png`, grey mannequins, ours) as a reference; a boss's other attacks from `<id>-move-<attack>` pictures. The image tool takes three reference images at most.
 - **Reference images:** per picture below (`refs.json`). `frames/` is `docs/images/art-overhaul/` (style frame A, our own); `ref/<id>-design.png` is the game's own sprite of that character (`themes/b_helpdesk/characters/`, ours), six times enlarged by `mkrefs.py`; `src/` is an earlier picture here (the action sheet is made after the walk sheet).
 - **Edits:** none on the pictures in `src/` (saved as delivered, JPEG, 1344 x 756). Everything after that is `build.py` (read on the picture's pixel grid, class height by dropping rows and columns, palette, ink outline, head lock, bob, breath) and the hand fixes in `fixes/<id>.json`, listed per figure.
 - **Tries:** one per picture unless listed. Calls that failed on the service's capacity were sent again unchanged (`genr.sh`).
@@ -23,11 +24,15 @@ Prompt (`prompts/boss-hr-act.txt`):
 
 ## src/boss-hr-walk.jpg
 
-Used for: `stylea/figures/boss-hr.png` (columns 0-7, the walk).
+Used for: `stylea/figures/boss-hr.png` (columns 0-7, the walk: in the rows the walk is built from parts, `rig.py`, only the bodies above the hips of the side row, and the head).
 
 References: `frames/frame-a-pixel-office.jpg`, `ref/slice-pm.png`, `ref/boss-hr-design.png`.
 
 Tries: two. The first sheet (28 Dec) followed the game's older sprite: a head a third of the body, a stubby body, a neutral stance; both reviewers of the quality gate named it first. Made again in style frame A's proportions (the slice's approved sheet as the proportion reference, the older sprite for the costume only).
+
+Hand fixes (`fixes/boss-hr.json`): see the file
+
+Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [0, 1, 2, 3, 4, 5, 5, 7].
 
 Prompt (`prompts/boss-hr-walk.txt`):
 
@@ -47,11 +52,15 @@ Prompt (`prompts/boss-kater-act.txt`):
 
 ## src/boss-kater-walk.jpg
 
-Used for: `stylea/figures/boss-kater.png` (columns 0-7, the walk).
+Used for: `stylea/figures/boss-kater.png` (columns 0-7, the walk: in the rows the walk is built from parts, `rig.py`, only the bodies above the hips of the side row, and the head).
 
 References: `frames/frame-a-pixel-office.jpg`, `ref/slice-pm.png`, `ref/boss-kater-design.png`.
 
 Tries: two. The first sheet (28 Dec) followed the game's older sprite: a head a third of the body, a stubby body, a neutral stance; both reviewers of the quality gate named it first. Made again in style frame A's proportions (the slice's approved sheet as the proportion reference, the older sprite for the costume only).
+
+Hand fixes (`fixes/boss-kater.json`): see the file
+
+Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames 0-7 in order.
 
 Prompt (`prompts/boss-kater-walk.txt`):
 
@@ -71,13 +80,15 @@ Prompt (`prompts/boss-manager-act.txt`):
 
 ## src/boss-manager-walk.jpg
 
-Used for: `stylea/figures/boss-manager.png` (columns 0-7, the walk).
+Used for: `stylea/figures/boss-manager.png` (columns 0-7, the walk: in the rows the walk is built from parts, `rig.py`, only the bodies above the hips of the side row, and the head).
 
 References: `frames/frame-a-pixel-office.jpg`, `ref/slice-pm.png`, `ref/boss-manager-design.png`.
 
 Tries: two. The first sheet (28 Dec) followed the game's older sprite: a head a third of the body, a stubby body, a neutral stance; both reviewers of the quality gate named it first. Made again in style frame A's proportions (the slice's approved sheet as the proportion reference, the older sprite for the costume only).
 
 Hand fixes (`fixes/boss-manager.json`): the folder: the model drew it in the left hand, the right hand or not at all from frame to frame, in every row. It is taken out everywhere: below the head its browns take the suit's colours (the Manager carries nothing; the fan of memos in the windup and strike stays). Back view: the build alternates the arms.
+
+Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [0, 0, 1, 1, 7, 7, 5, 5].
 
 Prompt (`prompts/boss-manager-walk.txt`):
 
@@ -97,13 +108,15 @@ Prompt (`prompts/de-klant-act.txt`):
 
 ## src/de-klant-walk.jpg
 
-Used for: `stylea/figures/de-klant.png` (columns 0-7, the walk).
+Used for: `stylea/figures/de-klant.png` (columns 0-7, the walk: in the rows the walk is built from parts, `rig.py`, only the bodies above the hips of the side row, and the head).
 
 References: `frames/frame-a-pixel-office.jpg`, `ref/slice-klant.png`.
 
 Tries: two. The first sheet (28 Dec) followed the game's older sprite: a head a third of the body, a stubby body, a neutral stance; both reviewers of the quality gate named it first. Made again in style frame A's proportions (the slice's approved sheet as the proportion reference, the older sprite for the costume only).
 
 Hand fixes (`fixes/de-klant.json`): side view: the model drew one wide step a cycle (a limp); the eight frames are put in the order wide, closing, passing, opening, wide, closing, passing, opening, and the build darkens the far leg on the two wide frames (behind on the first, in front on the second). Back view: the build alternates the arms (the coat hides the legs).
+
+Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [0, 1, 2, 5, 4, 4, 6, 7].
 
 Prompt (`prompts/de-klant-walk.txt`):
 
@@ -123,13 +136,15 @@ Prompt (`prompts/de-postbode-act.txt`):
 
 ## src/de-postbode-walk.jpg
 
-Used for: `stylea/figures/de-postbode.png` (columns 0-7, the walk).
+Used for: `stylea/figures/de-postbode.png` (columns 0-7, the walk: in the rows the walk is built from parts, `rig.py`, only the bodies above the hips of the side row, and the head).
 
 References: `frames/frame-a-pixel-office.jpg`, `ref/slice-klant.png`, `ref/de-postbode-design.png`.
 
 Tries: three. Two in the older sprite's proportions (the first with two parcels and a bag came out cluttered), then this one in frame A's proportions.
 
 Hand fixes (`fixes/de-postbode.json`): front view: the windup and strike frames came with a dark band over the eyes; they take the walk's head.
+
+Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [3, 3, 1, 1, 7, 7, 5, 5].
 
 Prompt (`prompts/de-postbode-walk.txt`):
 
@@ -149,11 +164,15 @@ Prompt (`prompts/de-stagiair-act.txt`):
 
 ## src/de-stagiair-walk.jpg
 
-Used for: `stylea/figures/de-stagiair.png` (columns 0-7, the walk).
+Used for: `stylea/figures/de-stagiair.png` (columns 0-7, the walk: in the rows the walk is built from parts, `rig.py`, only the bodies above the hips of the side row, and the head).
 
 References: `frames/frame-a-pixel-office.jpg`, `ref/slice-stagiair.png`.
 
 Tries: two. The first sheet (28 Dec) followed the game's older sprite: a head a third of the body, a stubby body, a neutral stance; both reviewers of the quality gate named it first. Made again in style frame A's proportions (the slice's approved sheet as the proportion reference, the older sprite for the costume only).
+
+Hand fixes (`fixes/de-stagiair.json`): see the file
+
+Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames 0-7 in order.
 
 Prompt (`prompts/de-stagiair-walk.txt`):
 
@@ -171,13 +190,27 @@ Prompt (`prompts/eerstelijns-act.txt`):
 
 > A pixel art sprite sheet for a 2D game, drawn in exactly the same pixel style and with the same coarse pixel size as the characters inside the first reference image (a game screenshot) and as the sprites in the second reference image (an approved sprite sheet of this game): crisp square pixels, no anti-aliasing, no blur, a one-pixel dark outline, three-step shading lit from the top left, a limited palette of slate, teal, violet, warm amber and hot pink plus the character's own colours. PROPORTIONS AND DRAWING STYLE FROM THE FIRST TWO IMAGES, exactly: a lean adult figure about four to four and a half heads tall, the head about one quarter of the body height, long legs, a body with attitude. NOT chibi: no oversized head, no stubby body. The THIRD image is this character's own walk sheet: the same design, proportions, size and pixel size exactly. The character is the helpdesk hero of the first two images (copy that design exactly): a young man with spiky orange hair, a dark headset with a microphone, an orange shirt with grey sleeves and a lanyard, dark blue trousers, white-brown shoes. He carries NOTHING in his hands (no keyboard). Lay out exactly TWENTY-FOUR sprites of this one character in a grid of THREE rows and EIGHT columns (eight sprites in every row, count them), widely and evenly spaced, never touching, all at exactly the same small scale (each sprite about one fifth of the image height, so the sheet is mostly empty background), each row standing on its own ground line. In every row the eight poses are, in order: 1 standing still, upright, weight on both feet, both feet flat on the ground side by side, arms down; 2 the right arm drawn far back behind the shoulder, about to throw, body turned; 3 the same right arm whipped forward at full stretch, throwing, body leaning in; 4 the follow-through: the right arm down across the body, weight on the front foot; 5 flinching from a hit: knocked back, head turned away, eyes shut, arms up; 6 falling: knees buckling, dropping backwards, arms loose; 7 down: sitting slumped on the floor, head hanging, legs out; 8 standing still again exactly as in pose 1, both feet flat on the ground. TOP row: the character facing RIGHT (side view). MIDDLE row: the character facing the viewer (front view, walking down the screen). BOTTOM row: the character seen from BEHIND (back view, walking up the screen, we see the back of the head and the back, no face). All as seen from the game's high three-quarter top-down camera. The design, colours, head and size are identical in all sprites. Background: one perfectly flat solid pure green colour (#00FF00) everywhere, no shadows, no floor, no grid lines, no frames. No text, no numbers, no labels.
 
+## src/eerstelijns-strike.jpg
+
+Used for: `stylea/figures/eerstelijns.png` (columns 10-12 of the front and back rows: windup, strike, follow-through).
+
+References: `frames/frame-a-pixel-office.jpg`, `src/eerstelijns-walk.jpg`, `ref/pose-strike.png`.
+
+Prompt (`prompts/eerstelijns-strike.txt`):
+
+> A pixel art sprite sheet for a 2D game, drawn in exactly the same pixel style and with the same coarse pixel size as the characters inside the first reference image (a game screenshot) and as the sprites in the second reference image (this character's own approved walk sheet: copy its design, proportions, head, colours and pixel size EXACTLY; these are new poses of that same sprite): crisp square pixels, no anti-aliasing, no blur, a one-pixel dark outline, three-step shading lit from the top left. A lean adult figure about four heads tall, NOT chibi. The character is the helpdesk hero of the first two images (copy that design exactly): a young man with spiky orange hair, a dark headset with a microphone, an orange shirt with grey sleeves and a lanyard, dark blue trousers, white-brown shoes. He carries NOTHING in his hands (no keyboard). Lay out exactly EIGHT sprites of this one character in a grid of TWO rows and FOUR columns (four sprites in every row), widely and evenly spaced, never touching, all at exactly the same scale (each sprite about one third of the image height), each row standing on its own ground line. The LAST reference image is a POSE GUIDE of grey mannequins in the same grid: copy ONLY the poses and the layout from it, never its look. TOP row: FRONT VIEW in all four sprites: the character faces the viewer squarely, shoulders square, the face fully visible, NEVER turned sideways, never in profile. The attack goes straight TOWARD THE VIEWER (down the screen). The poses, in order: 1 standing still, upright, both feet flat, arms down; 2 the windup: the right arm raised high and bent back above the right shoulder, the hand beside the head, about to throw, the body still facing the viewer; 3 the throw straight at the viewer: the same right arm thrust at the camera, strongly foreshortened, the hand drawn LARGE in front of the chest, the body leaning toward the viewer; 4 the follow-through: the right arm swung down and across in front of the belly, shoulders dipped, still facing the viewer. BOTTOM row: BACK VIEW in all four sprites: the character seen from behind, we see the back of the head and the back, NO face, never in profile. The attack goes straight AWAY from the viewer (up the screen). The poses, in order: 1 standing still seen from behind, arms down; 2 the windup seen from behind: the right arm raised high and bent, the hand beside the head; 3 the throw away from the viewer: the same right arm stretched up and forward past the right side of the head, the hand small and far, clearly visible above the shoulder; 4 the follow-through seen from behind: the right arm down in front of the body, only the elbow showing at the side, shoulders dipped forward. It is the same arm that winds up and strikes: the character's own RIGHT arm (on the picture's left in the front view, on the picture's right in the back view). All as seen from the game's high three-quarter top-down camera. The design, colours, head and size are identical in all eight sprites and identical to the character's walk sheet. Background: one perfectly flat solid pure green colour (#00FF00) everywhere, no shadows, no floor, no grid lines, no frames. No text, no numbers, no labels.
+
 ## src/eerstelijns-walk.jpg
 
-Used for: `stylea/figures/eerstelijns.png` (columns 0-7, the walk).
+Used for: `stylea/figures/eerstelijns.png` (columns 0-7, the walk: in the rows the walk is built from parts, `rig.py`, only the bodies above the hips of the side row, and the head).
 
 References: `frames/frame-a-pixel-office.jpg`, `ref/slice-hero.png`.
 
 Tries: three. The first was made with the slice's whole hero sheet as a reference and came back in that sheet's layout (three rows of seven); the second followed the game's older big-headed sprite (teal shirt); the third is the frame's hero in the frame's proportions.
+
+Hand fixes (`fixes/eerstelijns.json`): see the file
+
+Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [4, 4, 3, 0, 7, 7, 0, 3].
 
 Prompt (`prompts/eerstelijns-walk.txt`):
 
@@ -195,13 +228,27 @@ Prompt (`prompts/hotdesker-act.txt`):
 
 > A pixel art sprite sheet for a 2D game, drawn in exactly the same pixel style and with the same coarse pixel size as the characters inside the first reference image (a game screenshot) and as the sprites in the second reference image (an approved sprite sheet of this game): crisp square pixels, no anti-aliasing, no blur, a one-pixel dark outline, three-step shading lit from the top left, a limited palette of slate, teal, violet, warm amber and hot pink plus the character's own colours. PROPORTIONS AND DRAWING STYLE FROM THE FIRST TWO IMAGES, exactly: a lean adult figure about four to four and a half heads tall, the head about one quarter of the body height, long legs, a body with attitude. NOT chibi: no oversized head, no stubby body. The character is the hot-desker hero: a slim young man with neat dark blue hair, a white shirt with rolled sleeves and a lanyard, navy trousers, brown shoes, holding a paper coffee cup in his LEFT hand in every sprite. The FOURTH image is this character's own walk sheet: the same design, proportions, size and pixel size exactly. Costume and colours from the third image (an older, big-headed sprite of this character: take ONLY the clothes, hair and colours from it, never its proportions). Lay out exactly TWENTY-FOUR sprites of this one character in a grid of THREE rows and EIGHT columns (eight sprites in every row, count them), widely and evenly spaced, never touching, all at exactly the same small scale (each sprite about one fifth of the image height, so the sheet is mostly empty background), each row standing on its own ground line. In every row the eight poses are, in order: 1 standing still, upright, weight on both feet, both feet flat on the ground side by side, arms down; 2 the free right arm drawn far back behind the shoulder, about to throw, the cup held close in the left hand; 3 the same right arm whipped forward at full stretch, throwing, body leaning in; 4 the follow-through: the right arm down across the body, weight on the front foot; 5 flinching from a hit: knocked back, head turned away, eyes shut, arms up; 6 falling: knees buckling, dropping backwards, arms loose; 7 down: sitting slumped on the floor, head hanging, legs out; 8 standing still again exactly as in pose 1, both feet flat on the ground. TOP row: the character facing RIGHT (side view). MIDDLE row: the character facing the viewer (front view, walking down the screen). BOTTOM row: the character seen from BEHIND (back view, walking up the screen, we see the back of the head and the back, no face). All as seen from the game's high three-quarter top-down camera. The design, colours, head and size are identical in all sprites. Background: one perfectly flat solid pure green colour (#00FF00) everywhere, no shadows, no floor, no grid lines, no frames. No text, no numbers, no labels.
 
+## src/hotdesker-strike.jpg
+
+Used for: `stylea/figures/hotdesker.png` (columns 10-12 of the front and back rows: windup, strike, follow-through).
+
+References: `frames/frame-a-pixel-office.jpg`, `src/hotdesker-walk.jpg`, `ref/pose-strike.png`.
+
+Prompt (`prompts/hotdesker-strike.txt`):
+
+> A pixel art sprite sheet for a 2D game, drawn in exactly the same pixel style and with the same coarse pixel size as the characters inside the first reference image (a game screenshot) and as the sprites in the second reference image (this character's own approved walk sheet: copy its design, proportions, head, colours and pixel size EXACTLY; these are new poses of that same sprite): crisp square pixels, no anti-aliasing, no blur, a one-pixel dark outline, three-step shading lit from the top left. A lean adult figure about four heads tall, NOT chibi. The character is the hot-desker hero: a slim young man with neat dark blue hair, a white shirt with rolled sleeves and a lanyard, navy trousers, brown shoes, holding a paper coffee cup in his LEFT hand in every sprite. Lay out exactly EIGHT sprites of this one character in a grid of TWO rows and FOUR columns (four sprites in every row), widely and evenly spaced, never touching, all at exactly the same scale (each sprite about one third of the image height), each row standing on its own ground line. The LAST reference image is a POSE GUIDE of grey mannequins in the same grid: copy ONLY the poses and the layout from it, never its look. TOP row: FRONT VIEW in all four sprites: the character faces the viewer squarely, shoulders square, the face fully visible, NEVER turned sideways, never in profile. The attack goes straight TOWARD THE VIEWER (down the screen). The poses, in order: 1 standing still, upright, both feet flat, arms down; 2 the windup: the right arm raised high and bent back above the right shoulder, the hand beside the head, about to throw, the body still facing the viewer; 3 the throw straight at the viewer: the same right arm thrust at the camera, strongly foreshortened, the hand drawn LARGE in front of the chest, the body leaning toward the viewer; 4 the follow-through: the right arm swung down and across in front of the belly, shoulders dipped, still facing the viewer. BOTTOM row: BACK VIEW in all four sprites: the character seen from behind, we see the back of the head and the back, NO face, never in profile. The attack goes straight AWAY from the viewer (up the screen). The poses, in order: 1 standing still seen from behind, arms down; 2 the windup seen from behind: the right arm raised high and bent, the hand beside the head; 3 the throw away from the viewer: the same right arm stretched up and forward past the right side of the head, the hand small and far, clearly visible above the shoulder; 4 the follow-through seen from behind: the right arm down in front of the body, only the elbow showing at the side, shoulders dipped forward. It is the same arm that winds up and strikes: the character's own RIGHT arm (on the picture's left in the front view, on the picture's right in the back view). All as seen from the game's high three-quarter top-down camera. The design, colours, head and size are identical in all eight sprites and identical to the character's walk sheet. Background: one perfectly flat solid pure green colour (#00FF00) everywhere, no shadows, no floor, no grid lines, no frames. No text, no numbers, no labels.
+
 ## src/hotdesker-walk.jpg
 
-Used for: `stylea/figures/hotdesker.png` (columns 0-7, the walk).
+Used for: `stylea/figures/hotdesker.png` (columns 0-7, the walk: in the rows the walk is built from parts, `rig.py`, only the bodies above the hips of the side row, and the head).
 
 References: `frames/frame-a-pixel-office.jpg`, `ref/slice-hero.png`, `ref/hotdesker-design.png`.
 
 Tries: two. The first sheet (28 Dec) followed the game's older sprite: a head a third of the body, a stubby body, a neutral stance; both reviewers of the quality gate named it first. Made again in style frame A's proportions (the slice's approved sheet as the proportion reference, the older sprite for the costume only).
+
+Hand fixes (`fixes/hotdesker.json`): see the file
+
+Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [4, 0, 1, 3, 7, 3, 5, 2].
 
 Prompt (`prompts/hotdesker-walk.txt`):
 
@@ -219,13 +266,27 @@ Prompt (`prompts/sysadmin-act.txt`):
 
 > A pixel art sprite sheet for a 2D game, drawn in exactly the same pixel style and with the same coarse pixel size as the characters inside the first reference image (a game screenshot) and as the sprites in the second reference image (an approved sprite sheet of this game): crisp square pixels, no anti-aliasing, no blur, a one-pixel dark outline, three-step shading lit from the top left, a limited palette of slate, teal, violet, warm amber and hot pink plus the character's own colours. PROPORTIONS AND DRAWING STYLE FROM THE FIRST TWO IMAGES, exactly: a lean adult figure about four to four and a half heads tall, the head about one quarter of the body height, long legs, a body with attitude. NOT chibi: no oversized head, no stubby body. The character is the sysadmin hero: a big, broad, heavy man with a full brown beard, short brown hair and square glasses, a green hoodie with a lanyard, khaki trousers, dark green shoes. He carries nothing in his hands. The FOURTH image is this character's own walk sheet: the same design, proportions, size and pixel size exactly. Costume and colours from the third image (an older, big-headed sprite of this character: take ONLY the clothes, hair and colours from it, never its proportions). Lay out exactly TWENTY-FOUR sprites of this one character in a grid of THREE rows and EIGHT columns (eight sprites in every row, count them), widely and evenly spaced, never touching, all at exactly the same small scale (each sprite about one fifth of the image height, so the sheet is mostly empty background), each row standing on its own ground line. In every row the eight poses are, in order: 1 standing still, upright, weight on both feet, both feet flat on the ground side by side, arms down; 2 both fists raised high over the right shoulder, winding up a heavy overhead swing; 3 both fists swung down in front at full stretch, body bent forward; 4 the follow-through: fists low near the knees, knees bent; 5 flinching from a hit: knocked back, head turned away, eyes shut, arms up; 6 falling: knees buckling, dropping backwards, arms loose; 7 down: sitting slumped on the floor, head hanging, legs out; 8 standing still again exactly as in pose 1, both feet flat on the ground. TOP row: the character facing RIGHT (side view). MIDDLE row: the character facing the viewer (front view, walking down the screen). BOTTOM row: the character seen from BEHIND (back view, walking up the screen, we see the back of the head and the back, no face). All as seen from the game's high three-quarter top-down camera. The design, colours, head and size are identical in all sprites. Background: one perfectly flat solid pure green colour (#00FF00) everywhere, no shadows, no floor, no grid lines, no frames. No text, no numbers, no labels.
 
+## src/sysadmin-strike.jpg
+
+Used for: `stylea/figures/sysadmin.png` (columns 10-12 of the front and back rows: windup, strike, follow-through).
+
+References: `frames/frame-a-pixel-office.jpg`, `src/sysadmin-walk.jpg`, `ref/pose-strike.png`.
+
+Prompt (`prompts/sysadmin-strike.txt`):
+
+> A pixel art sprite sheet for a 2D game, drawn in exactly the same pixel style and with the same coarse pixel size as the characters inside the first reference image (a game screenshot) and as the sprites in the second reference image (this character's own approved walk sheet: copy its design, proportions, head, colours and pixel size EXACTLY; these are new poses of that same sprite): crisp square pixels, no anti-aliasing, no blur, a one-pixel dark outline, three-step shading lit from the top left. A lean adult figure about four heads tall, NOT chibi. The character is the sysadmin hero: a big, broad, heavy man with a full brown beard, short brown hair and square glasses, a green hoodie with a lanyard, khaki trousers, dark green shoes. He carries nothing in his hands. Lay out exactly EIGHT sprites of this one character in a grid of TWO rows and FOUR columns (four sprites in every row), widely and evenly spaced, never touching, all at exactly the same scale (each sprite about one third of the image height), each row standing on its own ground line. The LAST reference image is a POSE GUIDE of grey mannequins in the same grid: copy ONLY the poses and the layout from it, never its look. TOP row: FRONT VIEW in all four sprites: the character faces the viewer squarely, shoulders square, the face fully visible, NEVER turned sideways, never in profile. The attack goes straight TOWARD THE VIEWER (down the screen). The poses, in order: 1 standing still, upright, both feet flat, arms down; 2 the windup: both fists raised high over the head with both hands, elbows out, the body facing the viewer; 3 the slam straight toward the viewer: both fists brought down in front at the camera, foreshortened and drawn LARGE in front of the belly, the body bent toward the viewer, the face still visible; 4 the follow-through: both fists low in front of the knees, knees bent, shoulders dipped, still facing the viewer. BOTTOM row: BACK VIEW in all four sprites: the character seen from behind, we see the back of the head and the back, NO face, never in profile. The attack goes straight AWAY from the viewer (up the screen). The poses, in order: 1 standing still seen from behind, arms down; 2 the windup seen from behind: both fists raised high over the head with both hands, elbows out; 3 the slam away from the viewer: the back bent forward (away from us), the arms reaching forward past the head so that the elbows show at both sides of the body and both fists is just visible beyond the head; 4 the follow-through seen from behind: bent forward, the back rounded, the head low, the arms hidden in front of the body, knees bent. It is the same arm that winds up and strikes: the character's own RIGHT arm (on the picture's left in the front view, on the picture's right in the back view). All as seen from the game's high three-quarter top-down camera. The design, colours, head and size are identical in all eight sprites and identical to the character's walk sheet. Background: one perfectly flat solid pure green colour (#00FF00) everywhere, no shadows, no floor, no grid lines, no frames. No text, no numbers, no labels.
+
 ## src/sysadmin-walk.jpg
 
-Used for: `stylea/figures/sysadmin.png` (columns 0-7, the walk).
+Used for: `stylea/figures/sysadmin.png` (columns 0-7, the walk: in the rows the walk is built from parts, `rig.py`, only the bodies above the hips of the side row, and the head).
 
 References: `frames/frame-a-pixel-office.jpg`, `ref/slice-hero.png`, `ref/sysadmin-design.png`.
 
 Tries: two. The first sheet (28 Dec) followed the game's older sprite: a head a third of the body, a stubby body, a neutral stance; both reviewers of the quality gate named it first. Made again in style frame A's proportions (the slice's approved sheet as the proportion reference, the older sprite for the costume only).
+
+Hand fixes (`fixes/sysadmin.json`): see the file
+
+Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames 0-7 in order.
 
 Prompt (`prompts/sysadmin-walk.txt`):
 
@@ -243,13 +304,27 @@ Prompt (`prompts/vera-act.txt`):
 
 > A pixel art sprite sheet for a 2D game, drawn in exactly the same pixel style and with the same coarse pixel size as the characters inside the first reference image (a game screenshot) and as the sprites in the second reference image (an approved sprite sheet of this game): crisp square pixels, no anti-aliasing, no blur, a one-pixel dark outline, three-step shading lit from the top left, a limited palette of slate, teal, violet, warm amber and hot pink plus the character's own colours. PROPORTIONS AND DRAWING STYLE FROM THE FIRST TWO IMAGES, exactly: a lean adult figure about four to four and a half heads tall, the head about one quarter of the body height, long legs, a body with attitude. NOT chibi: no oversized head, no stubby body. The character is Vera, the field engineer hero: a young woman with a purple bob haircut and pale goggles pushed up on her head, a mustard-yellow jacket over a white shirt, blue jeans, dark red boots. She carries nothing in her hands. The FOURTH image is this character's own walk sheet: the same design, proportions, size and pixel size exactly. Costume and colours from the third image (an older, big-headed sprite of this character: take ONLY the clothes, hair and colours from it, never its proportions). Lay out exactly TWENTY-FOUR sprites of this one character in a grid of THREE rows and EIGHT columns (eight sprites in every row, count them), widely and evenly spaced, never touching, all at exactly the same small scale (each sprite about one fifth of the image height, so the sheet is mostly empty background), each row standing on its own ground line. In every row the eight poses are, in order: 1 standing still, upright, weight on both feet, both feet flat on the ground side by side, arms down; 2 the right arm drawn far back behind the shoulder holding a coiled grey cable, about to whip it; 3 the same right arm whipped forward at full stretch, the cable lashing out straight in front; 4 the follow-through: the right arm down across the body, the cable trailing; 5 flinching from a hit: knocked back, head turned away, eyes shut, arms up; 6 falling: knees buckling, dropping backwards, arms loose; 7 down: sitting slumped on the floor, head hanging, legs out; 8 standing still again exactly as in pose 1, both feet flat on the ground. TOP row: the character facing RIGHT (side view). MIDDLE row: the character facing the viewer (front view, walking down the screen). BOTTOM row: the character seen from BEHIND (back view, walking up the screen, we see the back of the head and the back, no face). All as seen from the game's high three-quarter top-down camera. The design, colours, head and size are identical in all sprites. Background: one perfectly flat solid pure green colour (#00FF00) everywhere, no shadows, no floor, no grid lines, no frames. No text, no numbers, no labels.
 
+## src/vera-strike.jpg
+
+Used for: `stylea/figures/vera.png` (columns 10-12 of the front and back rows: windup, strike, follow-through).
+
+References: `frames/frame-a-pixel-office.jpg`, `src/vera-walk.jpg`, `ref/pose-strike.png`.
+
+Prompt (`prompts/vera-strike.txt`):
+
+> A pixel art sprite sheet for a 2D game, drawn in exactly the same pixel style and with the same coarse pixel size as the characters inside the first reference image (a game screenshot) and as the sprites in the second reference image (this character's own approved walk sheet: copy its design, proportions, head, colours and pixel size EXACTLY; these are new poses of that same sprite): crisp square pixels, no anti-aliasing, no blur, a one-pixel dark outline, three-step shading lit from the top left. A lean adult figure about four heads tall, NOT chibi. The character is Vera, the field engineer hero: a young woman with a purple bob haircut and pale goggles pushed up on her head, a mustard-yellow jacket over a white shirt, blue jeans, dark red boots. She carries nothing in her hands. Lay out exactly EIGHT sprites of this one character in a grid of TWO rows and FOUR columns (four sprites in every row), widely and evenly spaced, never touching, all at exactly the same scale (each sprite about one third of the image height), each row standing on its own ground line. The LAST reference image is a POSE GUIDE of grey mannequins in the same grid: copy ONLY the poses and the layout from it, never its look. TOP row: FRONT VIEW in all four sprites: the character faces the viewer squarely, shoulders square, the face fully visible, NEVER turned sideways, never in profile. The attack goes straight TOWARD THE VIEWER (down the screen). The poses, in order: 1 standing still, upright, both feet flat, arms down; 2 the windup: the right arm raised high and bent back above the right shoulder, the hand beside the head holding a coiled grey cable, about to throw, the body still facing the viewer; 3 the throw straight at the viewer: the same right arm thrust at the camera, strongly foreshortened, the hand holding a coiled grey cable drawn LARGE in front of the chest, the body leaning toward the viewer; 4 the follow-through: the right arm swung down and across in front of the belly, shoulders dipped, still facing the viewer. BOTTOM row: BACK VIEW in all four sprites: the character seen from behind, we see the back of the head and the back, NO face, never in profile. The attack goes straight AWAY from the viewer (up the screen). The poses, in order: 1 standing still seen from behind, arms down; 2 the windup seen from behind: the right arm raised high and bent, the hand beside the head holding a coiled grey cable; 3 the throw away from the viewer: the same right arm stretched up and forward past the right side of the head, the hand holding a coiled grey cable small and far, clearly visible above the shoulder; 4 the follow-through seen from behind: the right arm down in front of the body, only the elbow showing at the side, shoulders dipped forward. It is the same arm that winds up and strikes: the character's own RIGHT arm (on the picture's left in the front view, on the picture's right in the back view). All as seen from the game's high three-quarter top-down camera. The design, colours, head and size are identical in all eight sprites and identical to the character's walk sheet. Background: one perfectly flat solid pure green colour (#00FF00) everywhere, no shadows, no floor, no grid lines, no frames. No text, no numbers, no labels.
+
 ## src/vera-walk.jpg
 
-Used for: `stylea/figures/vera.png` (columns 0-7, the walk).
+Used for: `stylea/figures/vera.png` (columns 0-7, the walk: in the rows the walk is built from parts, `rig.py`, only the bodies above the hips of the side row, and the head).
 
 References: `frames/frame-a-pixel-office.jpg`, `ref/slice-hero.png`, `ref/vera-design.png`.
 
 Tries: two. The first sheet (28 Dec) followed the game's older sprite: a head a third of the body, a stubby body, a neutral stance; both reviewers of the quality gate named it first. Made again in style frame A's proportions (the slice's approved sheet as the proportion reference, the older sprite for the costume only).
+
+Hand fixes (`fixes/vera.json`): see the file
+
+Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [0, 1, 2, 4, 3, 3, 6, 5].
 
 Prompt (`prompts/vera-walk.txt`):
 
