@@ -43,6 +43,28 @@ static func snap(p: Vector2) -> Vector2:
 	return (p * A_K).round() / A_K if style_a else p.round()
 
 
+## Text in style A: the pixel faces are drawn at the size the layout names, in buffer pixels (a
+## text is three quarters of its layout size, so the letters are the same whole pixels on the
+## 640x360 buffer as on the game's own grid). tk() is that factor for a measure of a font.
+static func tk() -> float:
+	return 1.0 / A_K if style_a else 1.0
+
+
+static func text(ci: CanvasItem, font: Font, at: Vector2, s: String, font_size: int, colour: Color) -> void:
+	if font == null:
+		return
+	if not style_a:
+		ci.draw_string(font, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
+		return
+	ci.draw_set_transform(snap(at), 0.0, Vector2(1.0 / A_K, 1.0 / A_K))
+	ci.draw_string(font, Vector2.ZERO, s, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
+	ci.draw_set_transform(Vector2.ZERO)
+
+
+static func text_size(font: Font, s: String, font_size: int) -> Vector2:
+	return font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size) * tk()
+
+
 static func to_screen(world: Vector2) -> Vector2:
 	return snap(world * SCALE + OFFSET)
 

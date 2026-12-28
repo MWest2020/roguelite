@@ -10,6 +10,9 @@ const SUPER := 3
 var texture: ImageTexture
 ## Size of one frame (square, even).
 var frame_size := 0
+## Layout units per pixel of the atlas: 1, or 3/4 for a style A picture (GameView.A_K), whose
+## pixels are the 640x360 buffer's.
+var unit := 1.0
 
 
 ## `src`: the sprite pointing right. `rotate`: false gives one frame copied 16 times.

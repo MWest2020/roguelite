@@ -251,13 +251,20 @@ func texture(rel: String) -> Texture2D:
 ## every place that draws it keeps its numbers and the picture lands pixel for pixel on the
 ## 640x360 buffer. A path the look does not have falls back to the game's own art.
 var style := ""
+## What was asked for while a look was on: the pictures it had and the ones it fell back for
+## (`--look-report` prints them: what is left to convert of what a run showed).
+var style_found := {}
+var style_missing := {}
 const STYLE_DIR := "style%s/"
 
 
 func _style_texture(rel: String) -> Texture2D:
 	var path := dir + (STYLE_DIR % style) + rel
 	if not ResourceLoader.exists(path):
+		if rel.get_extension() == "png":
+			style_missing[rel] = true
 		return null
+	style_found[rel] = true
 	var src: Texture2D = load(path)
 	if src == null:
 		return null

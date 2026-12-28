@@ -18,7 +18,7 @@ func setup(a: SpriteAtlas, max_instances: int, alpha: float = 1.0) -> void:
 	atlas = a
 	capacity = max_instances
 	_counts.resize(SpriteAtlas.FRAMES)
-	var s := float(a.frame_size)
+	var s := float(a.frame_size) * a.unit
 	var verts := PackedVector2Array([Vector2(-s / 2, -s / 2), Vector2(s / 2, -s / 2), Vector2(s / 2, s / 2), Vector2(-s / 2, s / 2)])
 	for k in SpriteAtlas.FRAMES:
 		var u0 := float(k) / SpriteAtlas.FRAMES
@@ -54,7 +54,7 @@ func put(pos: Vector2, frame: int, scale_: int = 1) -> void:
 	var n := _counts[frame]
 	if n >= capacity:
 		return
-	_layers[frame].multimesh.set_instance_transform_2d(n, Transform2D(0.0, Vector2(scale_, scale_), 0.0, pos.round()))
+	_layers[frame].multimesh.set_instance_transform_2d(n, Transform2D(0.0, Vector2(scale_, scale_), 0.0, GameView.snap(pos)))
 	_counts[frame] = n + 1
 
 
