@@ -457,6 +457,8 @@ func _ready() -> void:
 	_build_nodes()
 	if look_id == "a":
 		_a_setup()
+	if not _preview_build.is_empty():
+		WebProbe.attach(self)
 	_hud.character = character
 	if front:
 		_build_front()
