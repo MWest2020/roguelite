@@ -111,6 +111,11 @@ GARMENT = {
 }
 
 
+# How far above the collar's anchor a top reaches (Hank's hood lies behind his head; Mike's
+# hair has his waistcoat's colours and starts right above the collar).
+RISE = {"sysadmin": 8, "eerstelijns": 1}
+
+
 def _shirt(ramp: str, pattern):
     """The hero's own top in another cloth: its pixels keep their step (light, base, shade) and
     take the new ramp; `pattern(dx, dy)` (from the chest's anchor, so the print moves with the
@@ -131,7 +136,8 @@ def _shirt(ramp: str, pattern):
                 ny = fig["anchors"]["neck"][row][c][1]
                 ys, xs = np.mgrid[0:ch, 0:cw]
                 # the chest and the sleeves: from the collar to the hips
-                m &= (ys >= ny - 8) & (ys <= ty + 13)
+                whole = m.copy()
+                m &= (ys >= ny - RISE.get(hero, 2)) & (ys <= ty + 13)
                 lab, n = ndi.label(m)
                 keep = np.zeros_like(m)
                 for i in range(1, n + 1):
@@ -140,6 +146,13 @@ def _shirt(ramp: str, pattern):
                     near = (np.hypot(px - tx, py - ty)).min()
                     if near <= 12 and not (hero == "hotdesker" and part.sum() < 30 and (np.abs(px - tx) > 5).all()):
                         keep |= part
+                # A sleeve that is raised over the collar belongs to the top it is joined to (not for
+                # Mike: his hair would join in).
+                if hero != "eerstelijns":
+                    wl, wn = ndi.label(whole)
+                    for i in range(1, wn + 1):
+                        if (keep & (wl == i)).any():
+                            keep |= wl == i
                 o = out[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw]
                 cl = lum[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw]
                 for y, x in zip(*np.where(keep)):
