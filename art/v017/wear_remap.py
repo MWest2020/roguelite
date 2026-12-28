@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """v0.17 the worn pieces re-seated on the style-A players (art/v017/players.py).
 
-Anim pass round 5: the player walks in six frames; every strip is now eight frames, the six walk
-frames and the idle's two breath poses (6-7), each re-seated from the old frame of the same moment
-(OLD_OF) onto the new frame's anchors; a hand keeps its piece through the swing (by identity, not
+28 Dec 2026: the player walks in eight frames (six since anim pass round 5); every strip is now
+ten frames, the eight walk frames and the idle's two breath poses (8-9), each re-seated from the
+old frame of the same moment (OLD_OF) onto the new frame's anchors; a hand keeps its piece through the swing (by identity, not
 by which side it is on), and a piece in the far hand is cut behind the body while that arm is back.
 
 The 105 wear strips (themes/b_helpdesk/wear/) were drawn on the v0.15q chibi figures (one frame
@@ -89,11 +89,13 @@ def old_anchors():
     return out
 
 
-# Anim pass round 5: the player's walk is six frames; a worn piece has those six and the idle's two
-# breath poses (frames 6-7; game/main.gd IDLE_WEAR). Each new frame takes its pixels from the old
-# chibi frame of the same moment (OLD_OF) and its place from the new figure's own anchors.
-WALK_N = 6
-OLD_OF = [0, 0, 1, 2, 2, 3, 0, 1]
+# 28 Dec 2026: the player's walk is eight frames (contact, down, passing, up, twice; six since anim
+# pass round 5); a worn piece has those eight and the idle's two breath poses (frames 8-9;
+# game/main.gd IDLE_WEAR). Each new frame takes its pixels from the old chibi frame of the same
+# moment (OLD_OF: the chibi's four were a contact and a raised step per leg) and its place from the
+# new figure's own anchors.
+WALK_N = 8
+OLD_OF = [0, 0, 1, 1, 2, 2, 3, 3, 0, 1]
 FRAMES = len(OLD_OF)
 
 
@@ -238,7 +240,7 @@ def main():
         strip = {"eerstelijns": "speler", "hotdesker": "speler-snel", "sysadmin": "speler-zwaar", "vera": "speler-vera"}[cid]
         walk_ = np.asarray(Image.open(THEME / "characters" / f"{strip}.png").convert("RGBA"))
         idle_ = np.asarray(Image.open(THEME / "characters" / f"{strip}-idle.png").convert("RGBA"))
-        figs[cid] = np.concatenate([walk_[:, :WALK_N * FW], idle_[:, :2 * FW]], 1)      # the figure under frames 0-7
+        figs[cid] = np.concatenate([walk_[:, :WALK_N * FW], idle_[:, :2 * FW]], 1)      # the figure under frames 0-9
     new_variants = {}
     written = 0
     for key, rel in wear.items():
@@ -264,9 +266,10 @@ def main():
                     else:
                         fr_ = remap_frame(s, mapper(zone, key, o, n), o, n, pad, top)
                         # (round 5: while the far arm swings back behind the body, what its hand
-                        # holds is behind the body too: cut where the figure is)
-                        tc = (n["torso"][0] + n["torso"][2]) / 2
-                        if zone == "right_hand" and n["hand_r"][0] < tc:
+                        # holds is behind the body too: cut where the figure is. In the eight-frame
+                        # walk that arm hangs from behind the chest, so "back" is: the hand no
+                        # further forward than the shirt's front edge)
+                        if zone == "right_hand" and j < WALK_N and n["hand_r"][0] <= n["torso"][2]:
                             fig = figs[cid][:, j * FW:(j + 1) * FW]
                             body = np.zeros(fr_.shape[:2], bool)
                             body[top:top + FH, pad:pad + FW] = fig[..., 3] > 0

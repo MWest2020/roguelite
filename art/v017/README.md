@@ -258,6 +258,8 @@ new frame at 3x, walk then idle). The script asserts the rule the worn items nee
 hands of idle frames 0 and 3 are those of walk frame 0, of idle frames 1 and 2 those of walk
 frame 1.
 
+(Since 28 Dec 2026 the walk is eight frames: see "The players' eight-frame walk" at the end.)
+
 Known limits: the worn-item strips in `themes/b_helpdesk/wear/` are still drawn for the old
 figures and must be re-aligned with the
 anchors; the head does not turn or tilt during the walk; the blink is one frame shape.
@@ -1147,3 +1149,70 @@ in `docs/plans/lore-q3.md` §25.
   replaced seat a paler grey (were teal and orange, the cyan and amber parties' hues).
 - **The god's pull-in, cables and flattening** are code, not sprites: `game/god.gdshader` (`pull`,
   `sink`, `vsq`, the cables in `clamps`) and `game/god_view.gd` (`squash_for`).
+
+## The players' eight-frame walk (`players.py`, `wear_remap.py`, `players_senior.py`, 28 Dec 2026)
+
+Mark, 27 Dec 2026: "Main characters still walk awkward."
+
+Provenance: drawn by Claude (Anthropic, model claude-fable-5-2) on 2026-12-28, as code. No image
+model, no prompt, nothing from outside the repository: the same part rig and colour-map heads as
+the six-frame walk, posed again. Deterministic. Run, in this order (each from `/tmp` with
+`uv run --quiet --with pillow --with numpy python <abs path>`): `players.py`, `players_senior.py`,
+`wear_remap.py`, then `walk_check.py <out dir>` for the check sheets.
+
+What was awkward in the six frames, and what replaced it:
+
+- **Four key poses a step instead of three**: contact (the front heel strikes with the toe turned
+  up, the back foot on its toe), down (the weight lands: the body a row low, the front knee gives,
+  the back foot has left the floor with its heel high), passing (the free foot tucked behind the
+  standing leg, knee ahead), up (the high point: the body a row up, the standing heel coming off
+  the floor, the free leg reaching with the toe up). The six-frame walk had no high point and its
+  free foot went straight from the toe-off to the passing.
+- **A foot that rolls** (`walk_leg`, `foot_rows`): the shoe is drawn column by column, so it turns
+  over the heel at the strike and pivots on the ball at the toe-off; the old toe-off was a
+  three-pixel stub. The hips stand closer while walking (`hips=1`), so the legs no longer cross to
+  an X on one contact and open to an A on the other.
+- **The arms keep to their own side.** Before, the near hand swung across the belly and the far
+  hand went all the way behind the back, so the two crossed over the shirt and the torso seemed to
+  turn. Now the near arm swings from behind the back to just onto the hip, in front of the shirt;
+  the far arm hangs from behind the chest and swings from its front edge forward (at the back of
+  its swing only the hand shows). The elbow always points back (`ELBOW`), a little more bent on
+  the forward swing; before, the far elbow bulged forward. Jonathan's cup hand stays level on the
+  screen while the body bobs.
+- **Nothing on the body changes with the pose**: no squash on the landing (the old `puff` widened
+  the shirt for one frame), the head and the torso are moved whole by the bob (contact 0, down
+  -1, passing 0, up +1: two rows in all). `build_char()` asserts the head's box and the test
+  compares its pixels frame by frame.
+- **The stride is measured, not assumed**: `build_char()` reads the planted foot's toe in the
+  drawn shoe for the five frames it is on the floor and refuses a walk in which it does not go
+  back by `STEP[name]` every frame. Mike 3, Jonathan 4, Hank 3, Vera 3 px a frame (`theme.json`
+  characters `stride`; it was 4, 5, 3, 3 with six frames), so a step is 12, 16, 12, 12 px
+  (was 12, 15, 9, 9): Hank and Vera take longer steps at a slower beat, which carries their
+  weight better than the old scurry; no stride is under 3 px, so a walk frame always lasts longer
+  than a screen frame.
+- Each keeps a gait of its own: Mike a springy step with the widest arm swing and the fists
+  coming up; Jonathan the longest stride and the highest foot, one arm swinging, the coffee
+  level; Hank short arms held out from the body that hardly swing, a heavy flat boot; Vera
+  upright with a measured swing.
+
+What followed:
+
+- `wear_remap.py`: a worn strip is ten frames (the walk's eight, then the idle's two breath
+  poses); each takes its pixels from the old chibi frame of the same moment (`OLD_OF`) and its
+  place from the new frame's anchors. A piece in the far hand is cut behind the body while that
+  hand is no further forward than the shirt's front edge. All 397 strips regenerated.
+- `players_senior.py`: the 20 Super Senior strips share the walk's code path and have eight
+  frames too.
+- `game/main.gd`: `WEAR_FRAMES` 10, `IDLE_WEAR` 8, 9, 9, 8; the idle is recognised by the strip
+  that is shown (`_player_idle_strip`), no longer by "a strip of eight frames", which the walk now
+  is as well. `theme.json`: `player.frames` 8 and the strides.
+- `tests/unit/test_v17_walk8.gd`: the frame counts of the walk, the worn pieces and the forms; the
+  planted foot's travel against `stride`; the bob; the head's pixels; the counter-swing.
+- `walk_check.py`: per character the six old frames (from git a9a1f43) above the eight new ones
+  at 4x on the dark floor with a mark under the planted toe, and a GIF of old beside new at the
+  game's own rate over a floor that scrolls at the character's speed.
+
+Known limits: the head does not turn or tilt; the far arm disappears behind the chest for three
+frames of the eight (by design, but a piece held in that hand goes with it); the worn pieces are
+still the chibi-era drawings moved by anchor, so a shoe piece on a rolling foot is moved, not
+rolled; nobody has a run cycle (the game has one walking speed per character).
