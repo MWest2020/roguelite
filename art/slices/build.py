@@ -63,7 +63,7 @@ FIGURES = {
     "klant": {
         "group": "enemy", "parts": PART_NAMES, "far": [0.7, 0.68, 0.8],
         "torso": {"h": 46, "pivot": [0.48, 0.8], "neck": [0.5, 0.1], "shoulder_f": [0.12, 0.25], "shoulder_b": [0.86, 0.25], "hip_f": -6, "hip_b": 6},
-        "head": {"h": 31, "pivot": [0.52, 0.82]},
+        "head": {"h": 31, "pivot": [0.52, 0.82], "eyes": [0.64, 0.42]},
         "arm": {"h": 21},
         "forearm": {"h": 25, "pivot": [0.3, 0.06]},
         "thigh": {"h": 22},
@@ -72,7 +72,7 @@ FIGURES = {
     "stagiair": {
         "group": "enemy", "parts": PART_NAMES, "far": [0.72, 0.7, 0.82],
         "torso": {"h": 38, "pivot": [0.5, 0.92], "neck": [0.52, 0.08], "shoulder_f": [0.1, 0.24], "shoulder_b": [0.9, 0.24], "hip_f": -4, "hip_b": 4},
-        "head": {"h": 38, "pivot": [0.52, 0.8]},
+        "head": {"h": 38, "pivot": [0.52, 0.8], "eyes": [0.6, 0.38]},
         "arm": {"h": 20, "pivot": [0.5, 0.1]},
         "forearm": {"h": 34, "pivot": [0.3, 0.05]},
         "thigh": {"h": 27},
@@ -81,7 +81,7 @@ FIGURES = {
     "pm": {
         "group": "enemy", "parts": PART_NAMES, "far": [0.72, 0.7, 0.82],
         "torso": {"h": 44, "pivot": [0.5, 0.86], "neck": [0.5, 0.09], "shoulder_f": [0.1, 0.24], "shoulder_b": [0.9, 0.24], "hip_f": -4.5, "hip_b": 4.5},
-        "head": {"h": 33, "pivot": [0.56, 0.84]},
+        "head": {"h": 33, "pivot": [0.56, 0.84], "eyes": [0.6, 0.4]},
         "arm": {"h": 22, "pivot": [0.5, 0.1]},
         "forearm": {"h": 32, "pivot": [0.3, 0.05]},
         "thigh": {"h": 28},
@@ -90,8 +90,9 @@ FIGURES = {
 }
 # Style A: a figure is drawn at half of style B's size (the 480x270 grid), in cells of this size
 # with the feet at FOOT.
-CELL = (64, 64)
-FOOT = (32, 58)
+# (wide enough for a freed colleague lying on its back)
+CELL = (112, 64)
+FOOT = (64, 58)
 SUPER = 4
 
 
@@ -161,6 +162,10 @@ def make_rig(fig: str, parts: dict) -> tuple[dict, dict]:
             b["size"] = [round(size[kind][0], 2), round(size[kind][1], 2)]
             p = px(kind, "pivot")
             b["pivot"] = [round(p[0], 2), round(p[1], 2)]
+    eyes = spec(fig, "head").get("eyes")
+    if eyes:
+        # Where a possessed colleague's eyes glow, from the head's joint.
+        bones["head"]["eyes"] = [round(eyes[0] * size["head"][0] - px("head", "pivot")[0], 2), round(eyes[1] * size["head"][1] - px("head", "pivot")[1], 2)]
     rig = {"group": f["group"], "far": f["far"], "tex": TEX, "height": round(-hip_y + rel("torso", "neck")[1] * -1 + px("head", "pivot")[1], 1), "bones": bones}
     return rig, tex
 

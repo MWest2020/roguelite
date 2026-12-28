@@ -44,7 +44,7 @@ func _draw() -> void:
 	var hearts := int(ceil(max_hp / 2.0))
 	var right := "%s   %s" % [tr("UI_ROOM") % slice.room_no, tr("UI_FREED") % slice.freed]
 	if slice.fps_shown:
-		right += "   %d fps" % int(Engine.get_frames_per_second())
+		right += "   " + tr("SLICE_FPS") % int(Engine.get_frames_per_second())
 	var title := tr("SLICE_STYLE_" + slice.style.to_upper())
 	var help := ""
 	if sim.player_dead:

@@ -31,6 +31,7 @@ func _ready() -> void:
 	_glow.show_behind_parent = true
 	add_child(_glow)
 	_glow.draw.connect(_draw_glow)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if slice.pixel else CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var pack := slice.pack
 	if slice.pixel:
 		var shots: Dictionary = pack.meta.get("enemyShots", {})
@@ -67,7 +68,7 @@ func follow(sim: CoreSim) -> void:
 	var dt := CoreSim.DT
 	_spin += dt
 	for ev in sim.ev_hits:
-		var at := slice.px(ev[1]) + Vector2(0, -44.0 * slice.unit)
+		var at := slice.px(ev[1]) + Vector2(0, -StyleSlice.SHOT_LIFT * slice.unit)
 		for k in 4:
 			var v := (Vector2(ev[2]).rotated((k - 1.5) * 0.7) * -70.0 + Vector2(0, -20)) * slice.unit
 			_bits.append([at, v, Color("#A8F0FF"), 0.0, 0.22, 2.5 * slice.unit])
@@ -91,7 +92,8 @@ func follow(sim: CoreSim) -> void:
 		_tells[id][0] -= dt
 		if _tells[id][0] <= -0.1 or not slice._actors.has(id):
 			_tells.erase(id)
-	_glow.queue_redraw()
+	if not slice.pixel:
+		_glow.queue_redraw()
 
 
 func _draw_glow() -> void:
@@ -100,8 +102,9 @@ func _draw_glow() -> void:
 	var sim := slice.sim
 	var glow := slice._glow_tex
 	var r := 26.0
+	# (the player's own shots glow little: they must not hide a face or pass for a ticket)
 	for i in sim.proj.count:
-		_glow.draw_texture_rect(glow, Rect2(_shot_px(sim.proj.pos[i]) - Vector2(r, r) * 0.8, Vector2(r, r) * 1.6), false, Color(0.45, 0.9, 1.0, 0.5))
+		_glow.draw_texture_rect(glow, Rect2(_shot_px(sim.proj.pos[i]) - Vector2(r, r) * 0.45, Vector2(r, r) * 0.9), false, Color(0.45, 0.9, 1.0, 0.3))
 	for i in sim.eshots.count:
 		if sim.eshots.dead[i] == 0:
 			_glow.draw_texture_rect(glow, Rect2(_shot_px(sim.eshots.pos[i]) - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(1.0, 0.2, 0.55, 0.6))
@@ -111,9 +114,9 @@ func _draw_glow() -> void:
 		_glow.draw_texture_rect(glow, Rect2(Vector2(b[0]) - Vector2(s, s), Vector2(s, s) * 2.0), false, Color(b[2], k * 0.8))
 
 
-## A shot flies at chest height: its place on the floor, lifted.
+## A shot flies at chest height: its place on the floor, lifted (StyleSlice.SHOT_LIFT).
 func _shot_px(world: Vector2) -> Vector2:
-	return slice.px(world) + Vector2(0, -44.0 * slice.unit)
+	return slice.px(world) + Vector2(0, -StyleSlice.SHOT_LIFT * slice.unit)
 
 
 func _draw() -> void:
@@ -122,7 +125,6 @@ func _draw() -> void:
 	var sim := slice.sim
 	var u := slice.unit
 	var pixel := slice.pixel
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if pixel else CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	# The windups: a thin line to where the colleague aims, a mark over its head.
 	for id in _tells:
 		var a: Node2D = slice._actors.get(id)
@@ -132,7 +134,7 @@ func _draw() -> void:
 		var k := clampf(1.0 - float(t[0]) / maxf(float(t[1]), 0.01), 0.0, 1.0)
 		var h: float = a.height * (1.0 if pixel else a.scale.y)
 		var from := a.position + Vector2(0, -h * 0.55)
-		var to := slice.px(t[3]) + Vector2(0, -44.0 * u)
+		var to := slice.px(t[3]) + Vector2(0, -StyleSlice.SHOT_LIFT * u)
 		var c := Color("#FF2E88")
 		if str(t[2]) in ["shot", "ring", "dash"]:
 			var reach := from + (to - from) * k
@@ -156,7 +158,7 @@ func _draw() -> void:
 			draw_arc(Vector2.ZERO, reach, float(arc[1]) - half, float(arc[1]) + half, 28, col, 5.0 * (1.0 - k) + 1.0, true)
 		draw_set_transform(Vector2.ZERO)
 	# The player's shots.
-	var ps := _player_tex.get_size() if pixel else Vector2(16, 16) * (_player_tex.get_size() / _player_tex.get_width())
+	var ps := _player_tex.get_size() if pixel else Vector2(11, 11) * (_player_tex.get_size() / _player_tex.get_width())
 	for i in sim.proj.count:
 		var at := _shot_px(sim.proj.pos[i])
 		# A keycap tumbles in the painted look; on the grid it stays square to the pixels.
