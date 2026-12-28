@@ -133,6 +133,11 @@ var preview_floor := 0
 ## a challenge in it); the address's ?seed= was no seed and is ignored; a new run plays this seed
 ## again (a chosen seed, the address's, a challenge's own), so "go home" says so.
 var not_saved := false
+## v0.17 set by the game: the preview playtest kit this run plays with ("" for none), whether its
+## god mode is on, and a preview build's id (StartParams.preview_build); the corner says so.
+var kit_name := ""
+var kit_god := false
+var preview_build := ""
 var seed_ignored := false
 var seed_kept := false
 ## Set by the game: this run is a seeded run (it draws from every item). Only then is "Replay
@@ -436,6 +441,10 @@ func corner_lines() -> Array:
 		out.append(tr("UI_PREVIEW_START") % preview_floor)
 	elif not_saved:
 		out.append(tr("UI_PREVIEW_NOT_SAVED"))
+	if not kit_name.is_empty():
+		out.append(tr("UI_KIT_LINE") % [kit_name.to_upper(), tr("UI_KIT_GOD_STATE_ON" if kit_god else "UI_KIT_GOD_STATE_OFF")])
+	if not preview_build.is_empty() and (preview_floor > 1 or not_saved):
+		out.append(tr("UI_PREVIEW_BUILD") % preview_build)
 	if seed_ignored:
 		out.append(tr("UI_SEED_IGNORED"))
 	return out

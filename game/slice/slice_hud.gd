@@ -13,6 +13,11 @@ var _full: Texture2D
 var _empty: Texture2D
 var _font: Font
 var _plate: StyleBoxFlat
+## v0.17 (Mark, 28 Dec 2026: "Stijl A en B in preview zijn hetzelfde. Zo kan ik niet
+## vergelijken."): in a preview build (one that carries preview.cfg) a badge in the bottom left
+## corner names the look and the build, so two phones or two tabs can be told apart at a glance
+## and an old build left in a browser shows its old id. Never in a release (no preview.cfg).
+var badge := ""
 
 
 func _ready() -> void:
@@ -35,10 +40,19 @@ func _ready() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
+## The badge's text for a preview build: "STIJL A · build 1a2b3c4" ("" outside a preview build).
+static func badge_text(style: String, preview_present: bool, build: String) -> String:
+	if not preview_present or StartParams.slice_style(style).is_empty():
+		return ""
+	var out := "STIJL " + style.to_upper()
+	return out if build.is_empty() else out + " · build " + build
+
+
 func _draw() -> void:
 	var sim := slice.sim
 	if sim == null:
 		return
+	_draw_badge()
 	var max_hp := int(sim.stats.get_stat("health"))
 	var hp := int(ceil(sim.player_hp))
 	var hearts := int(ceil(max_hp / 2.0))
@@ -86,3 +100,20 @@ func _draw() -> void:
 		var w := _font.get_string_size(help, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 		draw_style_box(_plate, Rect2((size.x - w) * 0.5 - 14, size.y - 40, w + 28, 30))
 		draw_string(_font, Vector2((size.x - w) * 0.5, size.y - 19), help, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#F4F1E8"))
+
+
+func _draw_badge() -> void:
+	if badge.is_empty():
+		return
+	if slice.pixel:
+		var w := _font.get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+		draw_rect(Rect2(4, size.y - 31, w + 8, 12), Color("#FFD27A"))
+		draw_string(_font, Vector2(8, size.y - 22), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#14121C"))
+		return
+	var bw := _font.get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color("#FFD9A0")
+	box.set_corner_radius_all(8)
+	box.anti_aliasing = true
+	draw_style_box(box, Rect2(12, size.y - 84, bw + 24, 30))
+	draw_string(_font, Vector2(24, size.y - 63), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#14121C"))
