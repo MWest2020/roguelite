@@ -92,16 +92,16 @@ pipeline, §9: the sheet is asked smaller and the build brings a figure to its c
 
 | Class | Height | Cell (w x h) | Who |
 |---|---|---|---|
-| Hero | 50 (48-52) | 64 x 64, 96 x 72 when the weapon swings wide | the four characters |
-| Colleague | 50 (46-54); a build's own range is fine (the Intern 48, the Project Manager 54) | 64 x 64 | every possessed colleague |
+| Hero | 50 (48-52) | 44 to 64 wide, 56 high | the four characters |
+| Colleague | 50 (46-54); a build's own range is fine (the Intern 48) | 36 to 48 wide, 52 or 56 high | every possessed colleague |
 | Small | 36-44 | 48 x 48 | things that are no person: a printer, a familiar, a turret |
-| Boss | 64 (60-68) | 96 x 80 | a floor's boss |
+| Boss | 64 (60-68) | 48 to 68 wide, 68 or 72 high | a floor's boss |
 | Great | 88-104 | 128 x 112 | the elder ones of quarter 2 |
 | Pickup, small prop | 12-20 | its own, multiple of 4 | hearts, coins, keys, chests |
 | Shot | 8-16 | 16 x 16 or 24 x 24 | everything that flies |
 
-A cell is as large as its figure's widest pose needs, in multiples of 4; the table gives the
-usual. The Core's body (a circle at the feet) and hurtbox (`enemies.json` `hurtbox`) do not
+A cell is as large as its figure's widest pose needs, in multiples of 4 (`figures.json` `cell`);
+the table gives what floor 1's ten figures came to. The Core's body (a circle at the feet) and hurtbox (`enemies.json` `hurtbox`) do not
 change: a 50-pixel colleague is 75 units tall, its hurtbox 68.
 
 ## 6. Sheets and names
@@ -161,8 +161,10 @@ build does three things a generated sheet cannot:
    where that frame's head is. A face does not change between frames.
 2. **The bob is drawn by the build**, not by the model: contact frames sit one pixel lower, up
    frames one pixel higher than passing frames, the same for every figure.
-3. **Feet on the ground line.** Every frame stands on its cell's foot line; the foot that carries
-   the weight is found per frame and put on the foot point, so the body travels over the foot.
+3. **Feet on the ground line, the body on the foot point.** Every frame stands on its cell's
+   foot line, and the middle of the head and chest is on the foot point's x in every frame: the
+   torso stays still and the legs move under it (the game moves the figure). Walk frames are
+   brought to one height in the legs, so a "sinking" frame the model drew shorter does not pump.
 
 A frame the model drew wrong (an arm missing, a foot turned) is fixed by hand in the cut sheet
 and listed in the provenance; a sheet that needs more than six hand-fixed frames is made again.
@@ -188,9 +190,13 @@ slice's lower one: the Core's bodies are circles, its rooms rectangles, and a ha
 than the screen. What the frame has that the game's room base lacked is kept: desks with glowing
 screens along the walls, the amber and teal pools on the floor, the violet door.
 
-A room base is generated with the frame as reference, without figures and without furniture in
-the middle, then cleaned: brought to the grid by the picture's own pixel pitch, to the palette
-with the ordered dither of §4, lone pixels folded away. The walkable inside must be the Core's:
+A room base is drawn by the build on the game's geometry from what was measured on frame A
+(its 32 x 28 tile with a dark joint and a light bevel, its wall, skirting and border), on the
+palette; the furniture, the back doors and what hangs on the wall are cut from generated sheets
+(`art/stylea/room/`). Small things (hearts, pickups, shots, bursts) are drawn new in code at
+their style A size by the rules of §3 and §4; medium props (computers, terminals, vending
+machines) are generated (`art/stylea/things/`). A picture made by enlarging one of the game's
+is not a conversion and does not go under `stylea/`. The walkable inside must be the Core's:
 x 16 to 624, y 53 to 352 on the 640 x 360 grid (`RoomLayout.INNER` at 1.5 units a pixel plus the
 8-pixel offset of the HUD band); the build checks it and writes a check picture.
 
@@ -203,7 +209,11 @@ prompt + reference frames  ->  agy generate_image  ->  src/<name>.jpg (as delive
    ->  hand-fix pass (listed)  ->  quality gate (agy and Opus, next to frame A)  ->  PR
 ```
 
-1. **Generate.** `art/stylea/gen.sh <name>` asks agy's `generate_image` (Mark's Ultra login) for
+Three pipelines, one per kind, each a folder with its own `gen.sh`, `prompts/`, `refs.json`,
+`src/`, `build.py` and `PROVENANCE.md`: `art/stylea/figures/`, `art/stylea/room/`,
+`art/stylea/things/`. The palette is shared (`art/stylea/palette.json`).
+
+1. **Generate.** `gen.sh <name>` asks agy's `generate_image` (Mark's Ultra login) for
    `prompts/<name>.txt` with the references `refs.json` names: always style frame A first, then
    an approved sheet of the same class (the slice's hero for heroes, the slice's Customer for
    colleagues), so the hand stays one hand. The picture is saved as delivered in `src/`. No
@@ -218,11 +228,11 @@ prompt + reference frames  ->  agy generate_image  ->  src/<name>.jpg (as delive
 4. **Palette and outline.** Every pixel to its nearest palette colour in Lab; alpha to 0 or 255;
    the ink outline of §3.
 5. **Motion.** Head lock, bob and foot line of §7.
-6. **Check.** `build.py --check` writes contact sheets (4x) and a GIF per clip and facing to
-   `art/stylea/check/` (not in git).
+6. **Check.** `build.py --check` writes contact sheets (4x) and a GIF per clip and facing (not
+   in git).
 7. **Hand fixes** are made on the cut sheet with `fixes/<id>.json` (pixel edits, frame swaps,
    a frame taken from another): data, so a build can be run again.
-8. **Provenance.** `art/stylea/PROVENANCE.md` lists per picture: model, date, prompt, references,
+8. **Provenance.** Each pipeline's `PROVENANCE.md` lists per picture: model, date, prompt, references,
    tries, hand fixes.
 
 ## 10. Quality gate
