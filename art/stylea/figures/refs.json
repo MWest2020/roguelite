@@ -1,0 +1,107 @@
+{
+ "_doc": "The reference pictures each sheet was generated with (gen.sh passes them to the image model, in this order). `frames/` is docs/images/art-overhaul/ (style frame A); `ref/slice-*.png` is a crop of the slice's approved sheet of that kind (art/slices/src/a-*.jpg, its first two columns: the proportions and the hand); `ref/<id>-design.png` is the game's own older sprite (mkrefs.py), for the costume only; `src/` is an earlier picture here.",
+ "eerstelijns-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-hero.png"
+ ],
+ "eerstelijns-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-hero.png",
+  "src/eerstelijns-walk.jpg"
+ ],
+ "hotdesker-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-hero.png",
+  "ref/hotdesker-design.png"
+ ],
+ "hotdesker-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-hero.png",
+  "ref/hotdesker-design.png",
+  "src/hotdesker-walk.jpg"
+ ],
+ "sysadmin-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-hero.png",
+  "ref/sysadmin-design.png"
+ ],
+ "sysadmin-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-hero.png",
+  "ref/sysadmin-design.png",
+  "src/sysadmin-walk.jpg"
+ ],
+ "vera-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-hero.png",
+  "ref/vera-design.png"
+ ],
+ "vera-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-hero.png",
+  "ref/vera-design.png",
+  "src/vera-walk.jpg"
+ ],
+ "de-klant-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png"
+ ],
+ "de-klant-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "src/de-klant-walk.jpg"
+ ],
+ "de-stagiair-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-stagiair.png"
+ ],
+ "de-stagiair-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-stagiair.png",
+  "src/de-stagiair-walk.jpg"
+ ],
+ "de-postbode-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-postbode-design.png"
+ ],
+ "de-postbode-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-postbode-design.png",
+  "src/de-postbode-walk.jpg"
+ ],
+ "boss-manager-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-manager-design.png"
+ ],
+ "boss-manager-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-manager-design.png",
+  "src/boss-manager-walk.jpg"
+ ],
+ "boss-hr-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-hr-design.png"
+ ],
+ "boss-hr-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-hr-design.png",
+  "src/boss-hr-walk.jpg"
+ ],
+ "boss-kater-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-kater-design.png"
+ ],
+ "boss-kater-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-kater-design.png",
+  "src/boss-kater-walk.jpg"
+ ]
+}

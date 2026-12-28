@@ -1,0 +1,511 @@
+{
+ "_doc": "Style A's figures (art/stylea/figures/build.py writes this file; docs/reference/style-a.md \u00a76). Per figure: the sheet (three rows: s side facing right, d to the viewer, u from behind; sixteen columns), the cell, the foot point in a cell (the soles' middle; the sprite's lowest row is the row above foot y), the standing height, the stride (pixels the body travels per walk frame), the clips (clip -> columns) and, for what is possessed, a second sheet with only what glows.",
+ "figures": {
+  "eerstelijns": {
+   "sheet": "figures/eerstelijns.png",
+   "class": "hero",
+   "cell": [
+    52,
+    56
+   ],
+   "foot": [
+    26,
+    55
+   ],
+   "cols": 16,
+   "height": 49,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     10
+    ],
+    "strike": [
+     11,
+     12
+    ],
+    "hit": [
+     13
+    ],
+    "down": [
+     14,
+     15
+    ]
+   }
+  },
+  "hotdesker": {
+   "sheet": "figures/hotdesker.png",
+   "class": "hero",
+   "cell": [
+    48,
+    56
+   ],
+   "foot": [
+    24,
+    55
+   ],
+   "cols": 16,
+   "height": 49,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     10
+    ],
+    "strike": [
+     11,
+     12
+    ],
+    "hit": [
+     13
+    ],
+    "down": [
+     14,
+     15
+    ]
+   }
+  },
+  "sysadmin": {
+   "sheet": "figures/sysadmin.png",
+   "class": "hero",
+   "cell": [
+    52,
+    56
+   ],
+   "foot": [
+    26,
+    55
+   ],
+   "cols": 16,
+   "height": 51,
+   "stride": 4.5,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     10
+    ],
+    "strike": [
+     11,
+     12
+    ],
+    "hit": [
+     13
+    ],
+    "down": [
+     14,
+     15
+    ]
+   }
+  },
+  "vera": {
+   "sheet": "figures/vera.png",
+   "class": "hero",
+   "cell": [
+    56,
+    56
+   ],
+   "foot": [
+    28,
+    55
+   ],
+   "cols": 16,
+   "height": 49,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     10
+    ],
+    "strike": [
+     11,
+     12
+    ],
+    "hit": [
+     13
+    ],
+    "down": [
+     14,
+     15
+    ]
+   }
+  },
+  "de-klant": {
+   "sheet": "figures/de-klant.png",
+   "class": "colleague",
+   "cell": [
+    52,
+    56
+   ],
+   "foot": [
+    26,
+    55
+   ],
+   "cols": 16,
+   "height": 51,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     10
+    ],
+    "strike": [
+     11,
+     12
+    ],
+    "hit": [
+     13
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-klant-glow.png"
+  },
+  "de-stagiair": {
+   "sheet": "figures/de-stagiair.png",
+   "class": "colleague",
+   "cell": [
+    44,
+    52
+   ],
+   "foot": [
+    22,
+    51
+   ],
+   "cols": 16,
+   "height": 49,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     10
+    ],
+    "strike": [
+     11,
+     12
+    ],
+    "hit": [
+     13
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-stagiair-glow.png"
+  },
+  "de-postbode": {
+   "sheet": "figures/de-postbode.png",
+   "class": "colleague",
+   "cell": [
+    56,
+    56
+   ],
+   "foot": [
+    28,
+    55
+   ],
+   "cols": 16,
+   "height": 50,
+   "stride": 4.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     10
+    ],
+    "strike": [
+     11,
+     12
+    ],
+    "hit": [
+     13
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-postbode-glow.png"
+  },
+  "boss-manager": {
+   "sheet": "figures/boss-manager.png",
+   "class": "boss",
+   "cell": [
+    64,
+    72
+   ],
+   "foot": [
+    32,
+    71
+   ],
+   "cols": 16,
+   "height": 66,
+   "stride": 5.5,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     10
+    ],
+    "strike": [
+     11,
+     12
+    ],
+    "hit": [
+     13
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/boss-manager-glow.png"
+  },
+  "boss-hr": {
+   "sheet": "figures/boss-hr.png",
+   "class": "boss",
+   "cell": [
+    52,
+    72
+   ],
+   "foot": [
+    26,
+    71
+   ],
+   "cols": 16,
+   "height": 65,
+   "stride": 4.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     10
+    ],
+    "strike": [
+     11,
+     12
+    ],
+    "hit": [
+     13
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/boss-hr-glow.png"
+  },
+  "boss-kater": {
+   "sheet": "figures/boss-kater.png",
+   "class": "boss",
+   "cell": [
+    76,
+    72
+   ],
+   "foot": [
+    38,
+    71
+   ],
+   "cols": 16,
+   "height": 65,
+   "stride": 4.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     10
+    ],
+    "strike": [
+     11,
+     12
+    ],
+    "hit": [
+     13
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/boss-kater-glow.png"
+  }
+ }
+}

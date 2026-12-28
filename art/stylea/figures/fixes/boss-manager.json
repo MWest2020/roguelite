@@ -1,0 +1,36 @@
+{
+ "recolour": {
+  "s": {
+   "#AE7450": "#415161",
+   "#937A5D": "#415161",
+   "#B88466": "#415161",
+   "#8D6036": "#3A3F4E",
+   "#86523A": "#3A3F4E",
+   "#6F4B32": "#2B3140",
+   "#6C5949": "#2B3140"
+  },
+  "d": {
+   "#AE7450": "#415161",
+   "#937A5D": "#415161",
+   "#B88466": "#415161",
+   "#8D6036": "#3A3F4E",
+   "#86523A": "#3A3F4E",
+   "#6F4B32": "#2B3140",
+   "#6C5949": "#2B3140"
+  },
+  "u": {
+   "#AE7450": "#415161",
+   "#937A5D": "#415161",
+   "#B88466": "#415161",
+   "#8D6036": "#3A3F4E",
+   "#86523A": "#3A3F4E",
+   "#6F4B32": "#2B3140",
+   "#6C5949": "#2B3140"
+  }
+ },
+ "recolour_below": 0.45,
+ "note": "the folder: the model drew it in the left hand, the right hand or not at all from frame to frame, in every row. It is taken out everywhere: below the head its browns take the suit's colours (the Manager carries nothing; the fan of memos in the windup and strike stays). Back view: the build alternates the arms.",
+ "arm_swing": [
+  "u"
+ ]
+}
