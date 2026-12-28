@@ -27,8 +27,8 @@ func _radius() -> float:
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		active = true
-		# A touch arrives in window pixels; the sticks are drawn on the look's own screen.
-		var p: Vector2 = get_viewport().get_screen_transform().affine_inverse() * event.position if not slice.pixel else event.position
+		# (the viewport has already brought the touch to the look's own screen, stretch and all)
+		var p: Vector2 = event.position
 		var side := "move" if p.x < size.x * 0.5 else "aim"
 		if event.pressed and _finger[side] < 0:
 			_finger[side] = event.index
@@ -40,7 +40,7 @@ func _input(event: InputEvent) -> void:
 					_finger[s] = -1
 		_update()
 	elif event is InputEventScreenDrag:
-		var p: Vector2 = get_viewport().get_screen_transform().affine_inverse() * event.position if not slice.pixel else event.position
+		var p: Vector2 = event.position
 		for s in _finger:
 			if _finger[s] == event.index:
 				_at[s] = p

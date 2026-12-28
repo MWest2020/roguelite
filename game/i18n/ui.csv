@@ -263,3 +263,4 @@ SLICE_HELP_KEYS,WASD walks. Arrow keys or the mouse strike.,WASD loopt. Pijltjes
 SLICE_HELP_TOUCH,Left thumb walks. Right thumb strikes.,Linkerduim loopt. Rechterduim slaat.
 SLICE_CLEAR,Room clear. Walk through a door.,Kamer vrij. Loop door een deur.
 SLICE_DOWN,Down. Once more.,Neer. Nog een keer.
+SLICE_FPS,%d fps,%d fps
