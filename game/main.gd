@@ -4953,6 +4953,12 @@ func _a_setup() -> void:
 		for def in pack.enemy_defs():
 			var fid := StyleFigures.id_of(str(def.get("id", "")))
 			_afig_ids.append(fid if _afig.has(fid) else "")
+	# The room's light in style A: what glows gives light (over the room, under the figures).
+	var glow := StyleGlow.new()
+	glow.name = "StyleGlow"
+	glow.host = self
+	add_child(glow)
+	move_child(glow, _room_view.get_index() + 1)
 	var pp := PalettePass.make(pack)
 	if pp != null:
 		add_child(pp)
