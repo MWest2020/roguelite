@@ -32,7 +32,7 @@ const FLASH_SHADER := "shader_type canvas_item;
 uniform float flash = 0.0;
 void fragment() {
 	vec4 c = texture(TEXTURE, UV) * COLOR;
-	c.rgb = mix(c.rgb, vec3(1.0), step(0.5, flash));
+	c.rgb = mix(c.rgb, vec3(1.0), step(0.5, flash) * 0.6);
 	COLOR = c;
 }"
 static var _shader: Shader = null

@@ -90,8 +90,9 @@ FIGURES = {
 }
 # Style A: a figure is drawn at half of style B's size (the 480x270 grid), in cells of this size
 # with the feet at FOOT.
-CELL = (64, 64)
-FOOT = (32, 58)
+# (wide enough for a freed colleague lying on its back)
+CELL = (112, 64)
+FOOT = (64, 58)
 SUPER = 4
 
 

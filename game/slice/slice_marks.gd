@@ -15,7 +15,7 @@ func _ready() -> void:
 			var d := Vector2(x + 0.5 - n * 0.5, y + 0.5 - n * 0.5).length() / (n * 0.5)
 			var v := clampf(1.0 - d, 0.0, 1.0)
 			# A hard-edged shadow on the pixel grid, a soft one on the painted floor.
-			img.set_pixel(x, y, Color(0.03, 0.03, 0.08, (0.5 if d < 1.0 else 0.0) if slice.pixel else smoothstep(0.0, 0.7, v) * 0.6))
+			img.set_pixel(x, y, Color(0.03, 0.03, 0.08, (0.6 if d < 1.0 else 0.0) if slice.pixel else smoothstep(0.0, 0.6, v) * 0.8))
 	_shadow = ImageTexture.create_from_image(img)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if slice.pixel else CanvasItem.TEXTURE_FILTER_LINEAR
 

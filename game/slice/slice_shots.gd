@@ -102,8 +102,9 @@ func _draw_glow() -> void:
 	var sim := slice.sim
 	var glow := slice._glow_tex
 	var r := 26.0
+	# (the player's own shots glow little: they must not hide a face or pass for a ticket)
 	for i in sim.proj.count:
-		_glow.draw_texture_rect(glow, Rect2(_shot_px(sim.proj.pos[i]) - Vector2(r, r) * 0.8, Vector2(r, r) * 1.6), false, Color(0.45, 0.9, 1.0, 0.5))
+		_glow.draw_texture_rect(glow, Rect2(_shot_px(sim.proj.pos[i]) - Vector2(r, r) * 0.45, Vector2(r, r) * 0.9), false, Color(0.45, 0.9, 1.0, 0.3))
 	for i in sim.eshots.count:
 		if sim.eshots.dead[i] == 0:
 			_glow.draw_texture_rect(glow, Rect2(_shot_px(sim.eshots.pos[i]) - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(1.0, 0.2, 0.55, 0.6))
@@ -157,7 +158,7 @@ func _draw() -> void:
 			draw_arc(Vector2.ZERO, reach, float(arc[1]) - half, float(arc[1]) + half, 28, col, 5.0 * (1.0 - k) + 1.0, true)
 		draw_set_transform(Vector2.ZERO)
 	# The player's shots.
-	var ps := _player_tex.get_size() if pixel else Vector2(16, 16) * (_player_tex.get_size() / _player_tex.get_width())
+	var ps := _player_tex.get_size() if pixel else Vector2(11, 11) * (_player_tex.get_size() / _player_tex.get_width())
 	for i in sim.proj.count:
 		var at := _shot_px(sim.proj.pos[i])
 		# A keycap tumbles in the painted look; on the grid it stays square to the pixels.

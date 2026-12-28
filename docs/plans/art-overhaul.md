@@ -119,7 +119,7 @@ previewen?" Both are built: one office room of the Core, playable, once in each 
 | Screen | the game's 480 x 270 grid, whole-number scaling | 960 x 540 and up: the canvas scales to the window, textures at twice that size |
 | Figures | pixel sheets, 32 colours, a one-pixel outline, an eight-frame walk, idle, attack, hit, freed | painted parts on a `Skeleton2D` of `Bone2D`s, the same clips on an `AnimationPlayer`, blended |
 | Room | one generated room brought to the grid and the palette; props the same way | one painted room; painted props |
-| Light | a dim room, lamp pools, the violet door, screens and the hero lit; falls off in hard bands | the same lights, smooth |
+| Light | one light picture multiplied over the room (`game/slice/slice_light.gd`): lamps, the violet door, screens, the hero, every shot; falls off in hard bands | the same, smooth |
 | Shots and HUD | a hand-drawn keycap, the theme's own pixel tickets and hearts, the pixel font | painted keycaps, tickets and hearts, a glow under every shot, a soft plate and a smooth font |
 
 **The same in both:** the room (the slice's own template in `themes/b_helpdesk/slice/slice.json`),
@@ -145,3 +145,95 @@ foreshortened (0.71 of its depth), which the game's rooms are not.
 
 **What it would cost to finish** is in the table under "Three directions", revised in
 "After the slices" below once both were reviewed.
+
+## After the slices: scores, frame rate, cost (28 Dec 2026)
+
+Previews: `https://preview-slice-a.roguelite-playtest.pages.dev/` and
+`https://preview-slice-b.roguelite-playtest.pages.dev/` (noindex; each also takes `?style=a|b|game`).
+
+### Scores
+
+Stills, frame strips, the sheets and the clip were given to four reviewers; none played it.
+
+| Reviewer | Style A | Style B | Says |
+|---|---|---|---|
+| Opus (one independent review per slice) | 6.1 | 6.1 | room 7-7.5, light 6.5-7, figures 5.5-6.5, animation 4.5; better than the current game by 1-1.5 |
+| agy (Gemini) | 3.9 | 3.3 | room 5-6, everything else 2-4; "only the room's mood beats the current game" |
+
+Neither look reaches Mark's 8. Where the reviewers agree:
+
+1. **The motion is a puppet's.** Rigid torsos, scissoring legs, round caps at knees and elbows, a
+   fall like a plank, one body language for all three colleagues. This is the rig and the clips,
+   so it holds for both looks; in A the baked frames inherit it.
+2. **Style A's figures are shrunken paintings.** Speckled shading and mushy faces: clusters nobody
+   placed. The script shows.
+3. **The hero is weakly staged**: thin, the keyboard reads as a vest, the swing has no arc or smear.
+4. **The HUD is a placeholder** in both, and has less character than the game's receipt HUD.
+5. **The room and the light are the gain.** Mood, depth and unity are clearly ahead of the game.
+6. **The current game's big heads and chunky silhouettes read better** than either slice's figures.
+
+Fixed after the reviews: style A's freed frames were cut off by their cell; the keycaps were as big
+as heads and glowed over faces; the hit flash erased the pose; shadows were faint.
+
+### Frame rate
+
+The agent host has no GPU: the numbers are headless Chromium with software rendering, memory-capped
+at 1.5 GB, on a host at load 7-15. They compare the three builds; they do not say what a phone does.
+
+| Build | 1280 x 720 | 844 x 390 (touch) |
+|---|---|---|
+| The game (v017) | 5-6 fps | 13 fps |
+| Style A | 5-11 fps | 10-16 fps |
+| Style B | 6 fps | 11 fps |
+| Style B with a `PointLight2D` per lamp (first version) | 1-2 fps | 5 fps |
+
+So style B costs about what the game costs once the light is one multiplied picture; four engine
+lights cost a factor of three to five. Touch works in both (two fingers, walk and strike). The Web
+build grew by 2.8 MB for four figures, one room and eight props per look.
+
+### What each look would cost to finish
+
+What the slices taught:
+
+- **The art is faster than estimated, the engine work slower.** A figure is one generated sheet,
+  cut by script, and about twenty lines of joints tuned by eye. Nine sheets made everything here.
+- **One pipeline serves both looks.** Style A's sheets are style B's rig drawn small. Choosing A
+  does not avoid the rig; choosing B does not avoid the question whether the rig moves well.
+- **Style A keeps the game's view; style B replaces it.** The game draws on 480 x 270 in some
+  9 000 lines (`main.gd`, `object_layer`, `fx_view`, `hud`, the menus). A changes sprites under
+  that code. B needs all of it again at another size, with new fonts, icons and item art, or the
+  game is "old and new mixed" once more.
+- **The Web build has a ceiling.** Cloudflare Pages takes files up to 25 MiB; the pack is 18 MB
+  now. Style B for 50 figures and 30 rooms adds an estimated 25-35 MB: the pack must be split or
+  the textures made smaller.
+- **Neither look is at 8 by pipeline alone.** The reviewers ask for hand work the pipeline does not
+  have: for A, hand-pixelled faces, hands and attack frames that a rebuild does not overwrite; for
+  B, body-type rigs, signature moves, deforming joints.
+
+| | Style A, the whole game | Style B, the whole game |
+|---|---|---|
+| Motion to the bar first (one hero, one colleague at 8: torso and head that move, an arc on the swing, a fall that is not a plank, a second facing) | 1 week, shared | 1 week, shared |
+| Figures: 47 types, 4 heroes, bosses; corruption stages; non-human types on their own rigs | 2 weeks | 2 weeks |
+| Per-type moves (the game has 7 poses and aimed sheets per type; the slice has one attack) | 1 week | 1 week |
+| Worn items (397 strips today) as rig parts | 1 week, plus clean-up at this size | 1.5 weeks |
+| Clean-up by hand of faces, hands, key frames | 1-2 weeks (the reviewers' largest cost) | 0.5 week |
+| Rooms: a kit per look instead of one picture (30 looks, room shapes, big halls), light | 1 week | 1.5-2 weeks |
+| View layer, HUD, menus, title, fonts, item icons and shot skins at the new size | 0.5 week (sheet layout only) | 3-4 weeks |
+| Web size, phone performance, readability check again | 0.5 week | 1 week |
+| **Total (agent weeks, with reviews)** | **8-9** (was 5-7) | **11-13** (was 4-6) |
+
+Both went up. The first table counted the drawing; the slices showed the motion work both need and
+the view work only B needs. B is no longer the cheaper one.
+
+**Advice.** Do not start a conversion in either look yet. Spend the shared first week: one hero
+and De Klant taken to 8 in motion, with one worn item and one corruption stage, shown in both
+looks from the same rig. If the rig cannot reach 8, more content will not, and the fallback is the
+current sprites in the new room and light, which every reviewer called the clear gain and which
+costs about 2 weeks on its own.
+
+### Mark decides
+
+2. **After the slices:** `MOTION` (the shared week above, then choose A or B on the result),
+   `ROOM` (keep the current figures; bring only the new room and light into the game), `A` or `B`
+   (start that conversion now), or `STOP`.
+   Default without an answer: nothing in the game's art changes; the slices stay behind `?style=`.
