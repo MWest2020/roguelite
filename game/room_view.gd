@@ -176,8 +176,16 @@ func _draw_inner_walls(room: RoomLayout) -> void:
 	var ink: Color = pal.get("ink", Color(0.08, 0.07, 0.11))
 	var rim := top_c.lightened(0.25)
 	var shade := face.darkened(0.3)
+	# Style A: the look's own wall tiles (stylea/room/inner-top.png over a block, inner-face.png
+	# along a face that looks down on floor), tiled; the game's own drawn rectangles otherwise.
+	var a_top: Texture2D = pack.texture("room/inner-top.png") if pack.has_style("room/inner-top.png") else null
+	var a_face: Texture2D = pack.texture("room/inner-face.png") if pack.has_style("room/inner-face.png") else null
 	for b in room.wall_blocks:
 		var r := GameView.rect(Rect2(b))
+		if a_top != null:
+			draw_texture_rect(a_top, r, true)
+			draw_rect(r, ink, false, 1.0)
+			continue
 		draw_rect(r, top_c)
 		# A ceiling-tile grid on the top, so it reads as built wall, not as dark floor.
 		var gx := floorf(r.position.x / 8.0) * 8.0 + 8.0
@@ -203,6 +211,10 @@ func _draw_inner_walls(room: RoomLayout) -> void:
 					x += RoomLayout.SHAPE_CELL
 				var seg := GameView.rect(Rect2(x0, b.end.y, x - x0, 0))
 				var f := Rect2(seg.position.x, seg.position.y - INNER_FACE, seg.size.x, INNER_FACE)
+				if a_face != null:
+					draw_texture_rect(a_face, f, true)
+					draw_rect(Rect2(f.position.x, f.end.y, f.size.x, 3), Color(ink, 0.35))
+					continue
 				draw_rect(f, face)
 				draw_rect(Rect2(f.position.x, f.position.y, f.size.x, 1), rim)
 				draw_rect(Rect2(f.position.x, f.end.y - 3, f.size.x, 3), shade)
