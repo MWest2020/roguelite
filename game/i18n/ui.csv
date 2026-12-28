@@ -255,5 +255,19 @@ UI_FRONT_SEED_FULL,The seed is full. Backspace erases.,De seed is vol. Backspace
 UI_SHIFT_HOME_SEED,Q / R: go home (same seed again),Q / R: naar huis (zelfde seed opnieuw)
 UI_SHIFT_HOME_SEED_TOUCH,CARD: go home (same seed again),KAART: naar huis (zelfde seed opnieuw)
 UI_PREVIEW_NOT_SAVED,"Preview session: not saved","Previewsessie: niet opgeslagen"
+UI_KIT_LINE,"Playtest kit %s, G: god mode %s","Playtest-kit %s, G: god mode %s"
+UI_KIT_GOD_STATE_ON,on,aan
+UI_KIT_GOD_STATE_OFF,off,uit
+UI_KIT_GOD_ON,God mode on (preview),God mode aan (preview)
+UI_KIT_GOD_OFF,God mode off,God mode uit
+UI_PREVIEW_BUILD,Preview build %s,Previewbuild %s
+UI_TOUCH_GOD,GOD,GOD
 UI_SEED_IGNORED,"Address: seed ignored (8 characters, A-Z and 2-9)","Adres: seed genegeerd (8 tekens, A-Z en 2-9)"
 UI_SEED_REPLAY_ALL,"Play this seed with every item: main menu, Seeded run","Deze seed met elk item spelen: hoofdmenu, Run met seed"
+SLICE_STYLE_A,Style A: pixel art,Stijl A: pixelart
+SLICE_STYLE_B,Style B: illustrated,Stijl B: geïllustreerd
+SLICE_HELP_KEYS,WASD walks. Arrow keys or the mouse strike.,WASD loopt. Pijltjes of de muis slaan.
+SLICE_HELP_TOUCH,Left thumb walks. Right thumb strikes.,Linkerduim loopt. Rechterduim slaat.
+SLICE_CLEAR,Room clear. Walk through a door.,Kamer vrij. Loop door een deur.
+SLICE_DOWN,Down. Once more.,Neer. Nog een keer.
+SLICE_FPS,%d fps,%d fps

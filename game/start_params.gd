@@ -1,7 +1,8 @@
 class_name StartParams
 extends RefCounted
 ## v0.17 where a new run starts, chosen from outside the game: the Web address (`?floor=N`,
-## `?seed=CODE`) and a preview branch's `res://preview.cfg` (`start_floor=N`). Pure functions, so
+## `?seed=CODE`, `?style=a|b` for a style slice) and a preview branch's `res://preview.cfg`
+## (`start_floor=N`, `style=a|b`). Pure functions, so
 ## the tests run them headless; main.gd reads the address and the file and asks here.
 ##
 ## Why not the balance file's [debug] start_floor: Balance.debug() ignores every debug knob in an
@@ -64,6 +65,73 @@ static func clean_seed(text: String) -> String:
 static func address_seed(text: String) -> String:
 	var code := clean_seed(text)
 	return code if RngStreams.is_valid(code) else ""
+
+
+## The style slice in preview.cfg's text ("a" or "b"; docs/plans/art-overhaul.md), or "" when it
+## names none: one line `style=a`. A preview of a look opens in that look without a parameter.
+static func preview_style_in(text: String) -> String:
+	for raw in text.split("\n"):
+		var line := raw.strip_edges()
+		if line.is_empty() or line.begins_with(";") or line.begins_with("#") or line.begins_with("["):
+			continue
+		var eq_at := line.find("=")
+		if eq_at > 0 and line.substr(0, eq_at).strip_edges() == "style":
+			return slice_style(line.substr(eq_at + 1).strip_edges().trim_prefix("\"").trim_suffix("\""))
+	return ""
+
+
+## The style of the build's preview.cfg, "" when the file is absent or names none.
+static func preview_style(path := PREVIEW_PATH) -> String:
+	if not FileAccess.file_exists(path):
+		return ""
+	return preview_style_in(FileAccess.get_file_as_string(path))
+
+
+## The value of `key` in preview.cfg's text ("" when it names none): one line `key=value`; blank
+## lines, `;` or `#` comments and a [section] line are skipped; quotes around the value dropped.
+static func preview_value_in(text: String, key: String) -> String:
+	for raw in text.split("\n"):
+		var line := raw.strip_edges()
+		if line.is_empty() or line.begins_with(";") or line.begins_with("#") or line.begins_with("["):
+			continue
+		var eq_at := line.find("=")
+		if eq_at > 0 and line.substr(0, eq_at).strip_edges() == key:
+			return line.substr(eq_at + 1).strip_edges().trim_prefix("\"").trim_suffix("\"")
+	return ""
+
+
+## The text of the build's preview.cfg, "" when the build carries none (every release).
+static func preview_text(path := PREVIEW_PATH) -> String:
+	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+
+
+## v0.17 the preview playtest kit (game/playtest_kit.gd) this session plays with, "" for none.
+## The address's `?kit=` wins over preview.cfg's `kit=` ("off", "0" or "none" switch a
+## preview.cfg kit off), but both count ONLY in a build that carries preview.cfg
+## (`preview_present`): a release has no such file, so neither `?kit=op` nor anything else opens
+## the kit there. A kit name the game does not know is no kit.
+static func kit(address_kit: String, preview_cfg_text: String, preview_present: bool) -> String:
+	if not preview_present:
+		return ""
+	var a := address_kit.strip_edges().to_lower()
+	if a in ["off", "0", "none", "no"]:
+		return ""
+	if a in PlaytestKit.KITS:
+		return a
+	var c := preview_value_in(preview_cfg_text, "kit").to_lower()
+	return c if c in PlaytestKit.KITS else ""
+
+
+## The build id the export wrote into a preview build's preview.cfg (`build=<commit>`), "" when
+## absent; the preview's corner shows it, so a phone that still runs an older build shows that.
+static func preview_build(preview_cfg_text: String) -> String:
+	return preview_value_in(preview_cfg_text, "build").substr(0, 12)
+
+
+## "a" or "b" from text (any case), "" for anything else.
+static func slice_style(text: String) -> String:
+	var s := text.strip_edges().to_lower()
+	return s if s in ["a", "b"] else ""
 
 
 ## The start floor in preview.cfg's text, or 0 when it names none. One line `start_floor=N`;

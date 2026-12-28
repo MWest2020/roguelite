@@ -72,6 +72,9 @@ through the usual PR, review and green CI.
    them are never made. It is the same floor 16 for everyone who opens that link, which is what a
    preview needs. A `?seed=` that is not 8 seed characters is ignored and the HUD says so.
 
+   A style slice (`docs/plans/art-overhaul.md`, one room in art style A or B) opens the same two
+   ways: `?style=a` on the address, or a line `style=a` in `preview.cfg` next to `start_floor=1`.
+
    `preview.cfg` cannot reach a release: the tests fail when the file is committed on a branch
    that is not `preview/<topic>` (set `ROGUELITE_PREVIEW=1` to run them by hand on such a branch's
    worktree), the export refuses it on a tag or on `main`, and it marks a preview build with
@@ -82,6 +85,33 @@ through the usual PR, review and green CI.
    achievements) and the HUD says so in the bottom right corner ("Preview: started on floor 16,
    not saved"). A challenge keeps its own start floor (and is not saved either). Put the full link, parameters and all, in
    the mail.
+
+   **Playtest kit** (Mark, 28 Dec 2026, on preview-lore4: "we zijn zo zwak dat we geen enkele
+   enemy aankunnen. Kun je floor 16 seeden met overpowered stats en items?"). A later start skips
+   the items and levels of the floors before it, so the hero arrives with a floor-1 build and
+   dies in the first room. A line `kit=op` in `preview.cfg` (or `?kit=op` on the address; `?kit=off`
+   switches the file's kit off) gives a run that starts on a later floor the kit of
+   `game/playtest_kit.gd`: sixteen good items of floors 1-15 (more shots, homing, pierce, a
+   blast, two helpers, the Onboarding transformation, stat items) and a boost as a perk, about a
+   strong late run plus a margin. God mode is off; **G** or the touch button **GOD** switches it
+   on and off. The HUD's corner names the kit and the god mode. Both the line and the address
+   count **only in a build that carries `preview.cfg`** (`StartParams.kit`), so the guard above
+   is the kit's guard too: a release has no such file and never opens the kit
+   (`tests/unit/test_playtest_kit.gd`). A kit session writes no progress.
+
+   Measure it with the bot: `godot --headless --path . --script res://tools/kit_probe.gd --
+   --measure --seeds=6` (a full run in god mode: stats and items at floor 16) and `-- --seeds=8
+   --human` (floor 16 from the kit, no god mode: cleared or died, health lost, the boss's
+   seconds). 28 Dec 2026, 6 seeds: a full run reaches floor 16 at level 28 with ~30 items, max
+   uptime ~16 (8 hearts), damage ~8, fire rate ~5, range ~440. The kit: uptime 24 (12 hearts),
+   damage 8.1, fire rate 6.0, range 567, speed at its cap. The bot (`--human`) clears floor 16 and
+   Azathoth on 8 of 8 seeds and loses about a sixth of its uptime per floor (boss ~60 s); without
+   the kit it dies in the first room on 4 of 4.
+
+   A preview build also carries its commit: the export adds `build=<sha>` to the workspace's
+   `preview.cfg` on a `preview/<topic>` branch only, and the corner shows "Preview build <sha>"
+   (the style slices: a badge "STIJL A · build <sha>" bottom left). An old build still open in a
+   browser shows its old id.
 6. **Build and deploy** the playable preview:
 
    ```sh

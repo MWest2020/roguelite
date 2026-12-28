@@ -374,6 +374,11 @@ var _run_seed := ""
 var _addr_seed := ""
 var _addr_seed_bad := false
 var _preview_floor := 1
+## v0.17 the preview playtest kit (game/playtest_kit.gd, StartParams.kit): "" or a kit name, only
+## ever set in a build that carries preview.cfg. A run that starts on a later floor gets it.
+var _kit := ""
+## The build id of a preview build (StartParams.preview_build), shown in its corner.
+var _preview_build := ""
 ## True in a preview session (its runs start on a later floor): nothing is saved, also not for a
 ## challenge started in it.
 var _preview_session := false
@@ -389,6 +394,19 @@ func _ready() -> void:
 	_setup_input()
 	_load_scheme()
 	pack = ThemePack.open(THEME_ID)
+	# The style slices (docs/plans/art-overhaul.md): `--style=a|b`, on the Web `?style=a|b`,
+	# open one room in that look instead of the game (`?fps=1` shows the frame rate there,
+	# `?light=0` plays it without the lights).
+	# Without it nothing here changes.
+	# A preview build names its look in preview.cfg (a test, no_settings, never reads that file).
+	var slice_style := StyleSlice.wanted(config, _web_param("style"), "" if config.get("no_settings", false) else StartParams.preview_style())
+	if not slice_style.is_empty():
+		if _web_param("fps") == "1":
+			config["fps"] = true
+		if _web_param("light") == "0":
+			config["no_light"] = true
+		StyleSlice.open(self, slice_style, config, pack)
+		return
 	_load_character()
 	for e in pack.errors:
 		push_warning("theme data: " + e)
@@ -400,10 +418,20 @@ func _ready() -> void:
 	var preview_cfg: int = int(config.get("preview_floor", 0 if config.get("no_settings", false) else StartParams.preview_floor()))
 	_preview_floor = StartParams.start_floor(_web_param("floor"), preview_cfg, 1)
 	_preview_session = StartParams.is_preview_start(_web_param("floor"), preview_cfg)
+	# A test (no_settings) never reads the build's preview file, so it never opens the kit either;
+	# it passes "preview_text" (the file's text, as if the build carried it) itself. No command-line
+	# flag or address sets that key.
+	if config.has("preview_text") or not config.get("no_settings", false):
+		var present: bool = config.has("preview_text") or FileAccess.file_exists(StartParams.PREVIEW_PATH)
+		var preview_text: String = str(config.get("preview_text", StartParams.preview_text()))
+		_kit = StartParams.kit(_web_param("kit"), preview_text, present)
+		_preview_build = StartParams.preview_build(preview_text)
 	# The bot, tests and screenshots never touch the player's progress files (v0.12: the save
 	# slots; a test run, no_settings, neither). v0.17: nor does a session that starts on a later
 	# floor through the address or preview.cfg (a preview is no career).
-	_keep_progress = StartParams.keeps_progress(config, _web_param("floor"), preview_cfg)
+	_keep_progress = StartParams.keeps_progress(config, _web_param("floor"), preview_cfg) and _kit.is_empty()
+	if not _kit.is_empty():
+		_preview_session = true
 	if _keep_progress:
 		SaveSlots.migrate(slot_root, SETTINGS_PATH)
 	var front: bool = config.has("show_front") or not (config.get("bot", false) or config.has("screenshot") \
@@ -559,6 +587,17 @@ func _new_run(seed_code: String) -> void:
 	_hud.seeded = is_seeded_run(seed_code)
 	if sim.floor_mode and first > 1:
 		sim.start_floor(first - 1)
+	# v0.17 the preview playtest kit: only a preview start (a later floor through the address or
+	# preview.cfg) gets it, never a challenge or a --floor= screenshot. God mode starts off.
+	var kit_on := preview_start and not _kit.is_empty()
+	if kit_on:
+		PlaytestKit.apply(sim, pack, _kit)
+	_hud.kit_name = _kit if kit_on else ""
+	_hud.kit_god = sim.god_mode
+	_hud.preview_build = _preview_build
+	if _touch != null:
+		_touch.god_button = kit_on
+		_touch.god_on = sim.god_mode
 	# v0.17 --status=monday,toxic (screenshots of the heart row): these statuses on the player.
 	for id in config.get("status", []):
 		sim.apply_player_status(sim.statuses.index_of(str(id)), 9999.0)
@@ -1894,6 +1933,8 @@ func _physics_process(_delta: float) -> void:
 			use = true
 		card = Input.is_action_pressed("card") or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or touch_card
 		power = Input.is_action_pressed("power") or _touch.take_power()
+		if _touch.take_god():
+			toggle_kit_god()
 		# v0.17 after a menu closes, a button still held from it (A or Space on "Resume", the click
 		# on a line) is not a fresh press in the room: nothing is used, shot or played until all of
 		# them are let go.
@@ -2697,6 +2738,18 @@ func _update_tell_ghosts() -> void:
 		_tell_ghosts[i].visible = false
 
 
+## v0.17 the playtest kit's god mode (G, or the touch GOD button): on and off, only while the run
+## plays with the kit (a preview build); off at the start of every run. Hits still show.
+func toggle_kit_god() -> void:
+	if sim == null or _hud.kit_name.is_empty():
+		return
+	sim.god_mode = not sim.god_mode
+	_hud.kit_god = sim.god_mode
+	_hud.toast(tr("UI_KIT_GOD_ON" if sim.god_mode else "UI_KIT_GOD_OFF"))
+	if _touch != null:
+		_touch.god_on = sim.god_mode
+
+
 ## The M1 item after every room (endless mode), and the I/Y debug key.
 func _grant_item() -> void:
 	var held_ids := []
@@ -3361,6 +3414,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_I:
 				_grant_item()
+			KEY_G:
+				toggle_kit_god()
 			KEY_R:
 				_seed = _fresh_seed()
 				_new_run(_seed)
@@ -4539,6 +4594,12 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["barks_often"] = true
 		elif a == "--god":
 			c["god_mode"] = true
+		elif a.begins_with("--style="):
+			c["style"] = a.substr(8).to_lower()
+		elif a == "--fps":
+			c["fps"] = true
+		elif a == "--no-light":
+			c["no_light"] = true
 		elif a.begins_with("--seed="):
 			c["seed"] = RngStreams.normalize(a.substr(7))
 		elif a.begins_with("--address="):
