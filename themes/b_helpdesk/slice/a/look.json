@@ -1,0 +1,277 @@
+{
+ "_doc": "Style A (art/slices/build.py writes this file). `origin`, `u`, `v`: a world point (x, y) lies at origin + (x - 24) * u + (y - 68) * v on the 640 x 360 grid. `figures`: per figure the sheet's cell, the foot point in it, the frames per row, the facings (one row each) and the frames of every clip.",
+ "size": [
+  640,
+  360
+ ],
+ "room": "room.png",
+ "origin": [
+  32.381,
+  105.714
+ ],
+ "u": [
+  0.63179,
+  0.0
+ ],
+ "v": [
+  0.0,
+  0.48257
+ ],
+ "template": {
+  "id": "slice_office_a",
+  "fixed": true,
+  "obstacles": [
+   {
+    "rect": [
+     24,
+     68,
+     368,
+     32
+    ],
+    "blocksShots": true
+   },
+   {
+    "rect": [
+     552,
+     68,
+     384,
+     32
+    ],
+    "blocksShots": true
+   },
+   {
+    "rect": [
+     24,
+     100,
+     336,
+     48
+    ],
+    "blocksShots": true
+   },
+   {
+    "rect": [
+     584,
+     100,
+     352,
+     48
+    ],
+    "blocksShots": true
+   },
+   {
+    "rect": [
+     24,
+     148,
+     96,
+     368
+    ],
+    "blocksShots": true
+   },
+   {
+    "rect": [
+     840,
+     148,
+     96,
+     368
+    ],
+    "blocksShots": true
+   },
+   {
+    "rect": [
+     616,
+     420,
+     224,
+     96
+    ],
+    "blocksShots": true
+   },
+   {
+    "rect": [
+     120,
+     436,
+     240,
+     80
+    ],
+    "blocksShots": true
+   },
+   {
+    "rect": [
+     568,
+     484,
+     48,
+     32
+    ],
+    "blocksShots": true
+   }
+  ]
+ },
+ "figures": {
+  "hero": {
+   "cell": [
+    86,
+    76
+   ],
+   "foot": [
+    43,
+    75
+   ],
+   "cols": 7,
+   "scale": 1.0,
+   "height": 62,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "glow": false,
+   "clips": {
+    "idle": [
+     0
+    ],
+    "walk": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "wind": [
+     5
+    ],
+    "strike": [
+     6
+    ],
+    "hit": [
+     0
+    ],
+    "freed": [
+     0
+    ]
+   }
+  },
+  "klant": {
+   "cell": [
+    62,
+    60
+   ],
+   "foot": [
+    31,
+    59
+   ],
+   "cols": 7,
+   "scale": 1.0,
+   "height": 58,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "glow": false,
+   "clips": {
+    "idle": [
+     0
+    ],
+    "walk": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "wind": [
+     5
+    ],
+    "strike": [
+     6
+    ],
+    "hit": [
+     0
+    ],
+    "freed": [
+     0
+    ]
+   }
+  },
+  "stagiair": {
+   "cell": [
+    82,
+    63
+   ],
+   "foot": [
+    41,
+    62
+   ],
+   "cols": 7,
+   "scale": 1.0,
+   "height": 60,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "glow": false,
+   "clips": {
+    "idle": [
+     0
+    ],
+    "walk": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "wind": [
+     5
+    ],
+    "strike": [
+     6
+    ],
+    "hit": [
+     0
+    ],
+    "freed": [
+     0
+    ]
+   }
+  },
+  "pm": {
+   "cell": [
+    96,
+    59
+   ],
+   "foot": [
+    48,
+    58
+   ],
+   "cols": 7,
+   "scale": 1.0,
+   "height": 56,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "glow": false,
+   "clips": {
+    "idle": [
+     0
+    ],
+    "walk": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "wind": [
+     5
+    ],
+    "strike": [
+     6
+    ],
+    "hit": [
+     0
+    ],
+    "freed": [
+     0
+    ]
+   }
+  }
+ }
+}

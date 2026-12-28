@@ -1,27 +1,37 @@
 class_name StyleSlice
 extends Node2D
 ## The style slices (docs/plans/art-overhaul.md; Mark, 28 Dec 2026: "Kun je van beide 1 level maken
-## en previewen?"): one office room of the Core, playable, drawn in one of two looks.
-##   a  unified pixel art on the 480x270 grid (sheets, 32 colours, eight-frame walks)
-##   b  illustrated 2D at 960x540 and up (painted parts on a bone rig, smooth at any size)
-## The room, the three colleagues, the weapon and the seed are the same in both: the Core runs the
-## fight (CoreSim in endless mode with the slice's one template) and this scene only draws it. The
-## game itself is untouched: the slice opens only on `--style=a|b` (after `--`), on the Web with
-## `?style=a|b`, or in a preview build whose preview.cfg names a style (game/start_params.gd).
+## en previewen?"): one office room of the Core, playable, drawn in one of two looks, each made
+## after its own style frame (docs/images/art-overhaul/).
+##   a  pixel art on a 640x360 grid: the frame's room seen from the front, pixel sheets with a
+##      side, a front and a back view, a fixed palette
+##   b  illustrated 2D at 960x540 and up: the frame's room at its isometric angle, painted figures
+##      drawn frame by frame from the front and from the back, the cubicles in front over them
+## The three colleagues, the weapon and the seed are the same in both; each look has its own room
+## (the Core's obstacles follow the picture). The Core runs the fight (CoreSim in endless mode with
+## the look's one template) and this scene only draws it. The game itself is untouched: the slice
+## opens only on `--style=a|b` (after `--`), on the Web with `?style=a|b`, or in a preview build
+## whose preview.cfg names a style (game/start_params.gd).
 ##
-## Data: themes/b_helpdesk/slice/ (slice.json: the room and the two looks; anims.json: the clips;
-## a/, b/: the art, built by art/slices/build.py from generated sheets, art/slices/PROVENANCE.md).
+## Data: themes/b_helpdesk/slice/ (slice.json: what both share; a/look.json, b/look.json and the
+## art beside them: built by art/slices/build.py from generated pictures, art/slices/PROVENANCE.md).
 
 const DIR := "slice/"
 const DIRS8: Array[Vector2] = [Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), Vector2(-1, 1), Vector2(-1, 0), Vector2(-1, -1), Vector2(0, -1), Vector2(1, -1)]
-## Screen pixels a second (at 960x540) a walk clip covers at rate 1: the stride the clip draws.
-const STRIDE_SPEED := 128.0
-## The Core's positions are body centres: the soles are FEET world units below (the hurtboxes'
-## `down`), and a body is hit from there up to about 68 units. A slice's figure is taller on
-## screen than that band, so the shots are drawn SHOT_LIFT pixels (at 960x540) above their floor
-## point: what hits, hits between the thighs and the neck.
-const FEET := 16.0
+## World units a second a walk clip covers at rate 1: the stride the clip draws.
+const STRIDE_SPEED := 96.0
+## The Core's positions are body centres. Seen from the front (style A) the soles are `feet` world
+## units below them (the hurtboxes' `down`); at style B's angle a body stands on its point. A
+## slice's figure is taller on screen than the Core's body, so the shots are drawn SHOT_LIFT
+## pixels (at 960x540) above their floor point: what hits, hits between the thighs and the neck.
 const SHOT_LIFT := 30.0
+## The room's picture where `mask` is white: what stands in front of the floor.
+const FRONT_SHADER := "shader_type canvas_item;
+uniform sampler2D mask : filter_linear;
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	COLOR = vec4(c.rgb, texture(mask, UV).r);
+}"
 const SHOT_NAMES := {"circle": "orb", "diamond": "diamond", "arrow": "plane", "star": "star", "card": "ticket"}
 
 var style := "b"
@@ -31,13 +41,14 @@ var sim: CoreSim
 var bot := SimBot.new()
 var cfg := {}
 var look := {}
-var anims := {}
-var sheets := {}
-var props := {}
-## This look's pixels per pixel at 960x540 (a: 0.5, b: 1).
+## This look's pixels per pixel at 960x540 (a: 2/3, b: 1).
 var unit := 1.0
-## Where RoomLayout.INNER lies on this look's screen.
-var floor_rect := Rect2()
+## Where the room lies on this look's screen: a world point (x, y) is drawn at
+## origin + (x - INNER.x) * axis_u + (y - INNER.y) * axis_v.
+var origin := Vector2.ZERO
+var axis_u := Vector2.RIGHT
+var axis_v := Vector2.DOWN
+var feet := 0.0
 var pixel := false
 var ticks := 0
 var room_no := 1
@@ -51,12 +62,13 @@ var _shots: SliceShots
 var _hud: SliceHud
 var _touch: SliceTouch
 var _hero: Node2D
-var _hero_light: Sprite2D
-var _lights: SliceLight
+var _front: Sprite2D
+var _light_img: Image
+var _veil: ColorRect
+var _veil_t := 0.0
 var _actors := {}
 var _figure_of := {}
 var _types: Array[int] = []
-var _prop_nodes: Array = []
 var _room_seen := -1
 var _hits := 0
 var _dead_t := 0.0
@@ -66,14 +78,14 @@ var _sfx: SfxPlayer
 var _music: MusicPlayer
 var _glow_tex: Texture2D
 var _fps_t := 0.0
-var _hero_face := 1
 var _window_was: Array = []
 var _input_seen := false
 var _glows: Node2D
+var _door_glow: Sprite2D
 var _web: JavaScriptObject
-var _rigs := {}
 var _fading: Array = []
 var _glow_mat: CanvasItemMaterial
+var _aim_screen := Vector2.RIGHT
 
 
 ## The style asked for ("a", "b" or "" for the game): the command line (`--style=`), then the
@@ -106,25 +118,25 @@ static func open(host: Node, which: String, conf: Dictionary, theme: ThemePack) 
 
 func _ready() -> void:
 	cfg = _json("slice.json")
-	anims = _json("anims.json")
-	props = _json("props.json").get(style, {})
-	look = cfg["styles"][style]
+	look = _json(style + "/look.json")
 	pixel = style == "a"
-	unit = float(look["unit"])
-	var f: Array = look["floor"]
-	floor_rect = Rect2(f[0], f[1], f[2], f[3])
-	if pixel:
-		sheets = _json("a/sheets.json")
-	else:
-		# Style B is drawn for any window: the canvas itself scales (the game's own 480x270
-		# viewport stays as it is for style A and for the game; _exit_tree puts it back).
-		var win := get_window()
-		_window_was = [win.content_scale_mode, win.content_scale_aspect, win.content_scale_stretch, win.content_scale_size,
-			get_viewport().snap_2d_transforms_to_pixel, get_viewport().canvas_item_default_texture_filter]
+	var size := Vector2i(int(look["size"][0]), int(look["size"][1]))
+	unit = size.x / 960.0
+	origin = Vector2(look["origin"][0], look["origin"][1])
+	axis_u = Vector2(look["u"][0], look["u"][1])
+	axis_v = Vector2(look["v"][0], look["v"][1])
+	feet = float(cfg["styles"][style].get("feet", 0.0))
+	# Each look has its own screen: style A a 640x360 pixel grid (whole-number scaling, as the
+	# game's own 480x270), style B a canvas that scales smoothly to any window. _exit_tree puts
+	# the game's own back.
+	var win := get_window()
+	_window_was = [win.content_scale_mode, win.content_scale_aspect, win.content_scale_stretch, win.content_scale_size,
+		get_viewport().snap_2d_transforms_to_pixel, get_viewport().canvas_item_default_texture_filter]
+	win.content_scale_size = size
+	if not pixel:
 		win.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 		win.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
 		win.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
-		win.content_scale_size = Vector2i(int(look["size"][0]), int(look["size"][1]))
 		get_viewport().snap_2d_transforms_to_pixel = false
 		get_viewport().canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	fps_shown = bool(config.get("fps", false))
@@ -150,6 +162,8 @@ func _exit_tree() -> void:
 	if _window_was.is_empty():
 		return
 	var win := get_window()
+	if win == null:
+		return
 	win.content_scale_mode = _window_was[0]
 	win.content_scale_aspect = _window_was[1]
 	win.content_scale_stretch = _window_was[2]
@@ -169,59 +183,85 @@ func _tex(rel: String) -> Texture2D:
 
 ## A world point (the Core's 960x540 units) on this look's screen.
 func px(world: Vector2) -> Vector2:
-	var inner := Rect2(RoomLayout.INNER)
-	var p := floor_rect.position + (world - inner.position) / inner.size * floor_rect.size
+	var w := world - Vector2(RoomLayout.INNER.position)
+	var p := origin + axis_u * w.x + axis_v * w.y
 	return p.round() if pixel else p
 
 
+## A direction on the screen as a direction in the room (not normalised).
+func to_world(screen_dir: Vector2) -> Vector2:
+	var det := axis_u.x * axis_v.y - axis_u.y * axis_v.x
+	return Vector2(screen_dir.x * axis_v.y - screen_dir.y * axis_v.x, axis_u.x * screen_dir.y - axis_u.y * screen_dir.x) / det
+
+
+## A direction in the room as a direction on the screen (not normalised).
+func to_screen(world_dir: Vector2) -> Vector2:
+	return axis_u * world_dir.x + axis_v * world_dir.y
+
+
+## Screen pixels per world unit, across the room.
 func scale_x() -> float:
-	return floor_rect.size.x / float(RoomLayout.INNER.size.x)
+	return (axis_u.length() + axis_v.length()) * 0.5
+
+
+## Where a body's soles are on the screen.
+func feet_px(world: Vector2) -> Vector2:
+	return px(world + Vector2(0, feet))
 
 
 func _build() -> void:
-	_room = Sprite2D.new()
-	_room.texture = _tex(str(look["room"]).get_file())
-	_room.centered = false
 	var size := Vector2(look["size"][0], look["size"][1])
+	# Black outside the room's picture (a window wider than 16:9).
+	var back := ColorRect.new()
+	back.color = Color("#0B0E14")
+	back.position = -size
+	back.size = size * 3.0
+	add_child(back)
+	_room = Sprite2D.new()
+	_room.texture = _tex(str(look["room"]))
+	_room.centered = false
 	_room.scale = size / _room.texture.get_size()
 	_room.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if pixel else CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(_room)
+	_glow_mat = CanvasItemMaterial.new()
+	_glow_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_glow_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	# The room breathes a little: the violet at the door swells and sinks (style B; on the pixel
+	# grid the picture stays as it is).
+	_glows = Node2D.new()
+	add_child(_glows)
+	if not pixel and look.has("exit"):
+		_door_glow = Sprite2D.new()
+		_door_glow.texture = _glow_tex
+		_door_glow.material = _glow_mat
+		_door_glow.modulate = Color(Color("#B14DFF"), 0.3)
+		_door_glow.position = px(Vector2(look["exit"][0], look["exit"][1])) + Vector2(0, -10)
+		_door_glow.scale = Vector2(150, 110) / (_glow_tex.get_width() * 0.5)
+		_glows.add_child(_door_glow)
 	_marks = SliceMarks.new()
 	_marks.slice = self
 	add_child(_marks)
 	_world = Node2D.new()
 	_world.y_sort_enabled = true
 	add_child(_world)
-	# The light (game/slice/slice_light.gd): a dim room, warm pools under the lamps, the violet
-	# door, a soft light on the hero, the screens and every shot; multiplied over the room and the
-	# figures. In style A it falls off in hard bands, as the pixels do. Above it, unlit: the
-	# screens' glow, the shots, the HUD.
-	# (`?light=0`, `--no-light`: without it, the painted room as it is)
-	if not config.get("no_light", false):
-		_lights = SliceLight.new()
-		_lights.slice = self
-		add_child(_lights)
-		_lights.setup(size, Color(str(look["ambient"])), int(look.get("bands", 0)), _glow_tex)
-		for l in look["lights"]:
-			_lights.add(Vector2(l[0], l[1]) * unit, float(l[2]) * unit, Color(str(l[3])), float(l[4]))
-		_hero_light = _lights.add(Vector2.ZERO, 130.0 * unit, Color("#FFF1DC"), 0.5)
-	_glows = Node2D.new()
-	add_child(_glows)
-	_glow_mat = CanvasItemMaterial.new()
-	_glow_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	_glow_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-	# A lamp's pool also glows a little (the light itself can only bring the painting back to
-	# what was painted, never past it).
-	var bloom := float(look.get("bloom", 0.0))
-	if bloom > 0.0 and _lights != null:
-		for l in look["lights"]:
-			var g := Sprite2D.new()
-			g.texture = _glow_tex
-			g.material = _glow_mat
-			g.modulate = Color(Color(str(l[3])), bloom * float(l[4]))
-			g.position = Vector2(l[0], l[1]) * unit
-			g.scale = Vector2(float(l[2]), float(l[2]) * 0.7) * unit / (_glow_tex.get_width() * 0.5)
-			_glows.add_child(g)
+	# What stands between the floor and the camera (style B's cubicles in front): the room's own
+	# picture again, over the figures.
+	if look.has("front"):
+		_front = Sprite2D.new()
+		_front.texture = _room.texture
+		_front.centered = false
+		_front.scale = _room.scale
+		_front.texture_filter = _room.texture_filter
+		var sh := Shader.new()
+		sh.code = FRONT_SHADER
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		m.set_shader_parameter("mask", _tex(str(look["front"])))
+		_front.material = m
+		add_child(_front)
+	# The painted light on whoever stands in it (a small picture, read per figure).
+	if look.has("light") and not config.get("no_light", false):
+		_light_img = _tex(str(look["light"])).get_image()
 	_shots = SliceShots.new()
 	_shots.slice = self
 	add_child(_shots)
@@ -229,14 +269,31 @@ func _build() -> void:
 	add_child(layer)
 	_hud = SliceHud.new()
 	_hud.slice = self
-	if not config.get("no_settings", false):
-		_hud.badge = SliceHud.badge_text(style, FileAccess.file_exists(StartParams.PREVIEW_PATH), StartParams.preview_build(StartParams.preview_text()))
 	_hud.size = size
 	layer.add_child(_hud)
 	_touch = SliceTouch.new()
 	_touch.slice = self
 	_touch.size = size
 	layer.add_child(_touch)
+	_veil = ColorRect.new()
+	_veil.color = Color(0.03, 0.04, 0.07, 0.0)
+	_veil.size = size
+	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_veil)
+
+
+## The colour the room's painted light gives a figure whose soles are at `at` (screen pixels):
+## warm under a lamp, violet at the door, dim between. White when the look has no light picture.
+func light_at(at: Vector2) -> Color:
+	if _light_img == null:
+		return Color.WHITE
+	var size := Vector2(look["size"][0], look["size"][1])
+	var x := clampi(int(at.x / size.x * _light_img.get_width()), 0, _light_img.get_width() - 1)
+	var y := clampi(int(at.y / size.y * _light_img.get_height()), 0, _light_img.get_height() - 1)
+	var c := _light_img.get_pixel(x, y)
+	# 128 in the picture is "as painted"; a figure follows the light for 60 % (it must stay readable).
+	var l := Color(c.r * 2.0, c.g * 2.0, c.b * 2.0)
+	return Color(lerpf(1.0, clampf(l.r * 1.25, 0.55, 1.5), 0.6), lerpf(1.0, clampf(l.g * 1.25, 0.55, 1.5), 0.6), lerpf(1.0, clampf(l.b * 1.25, 0.55, 1.5), 0.6))
 
 
 ## A round light, smooth (style A's hard steps are made where the light is laid over the room).
@@ -260,7 +317,7 @@ func _new_run() -> void:
 			items.append(it)
 	var defs := pack.enemy_defs()
 	sim = CoreSim.new({"seed": RngStreams.normalize(str(config.get("seed", cfg["seed"]))), "items": items, "enemy_defs": defs,
-		"wave_sizes": cfg["waves"], "room_templates": [cfg["template"]], "god_mode": config.get("god_mode", false), "floor": false})
+		"wave_sizes": cfg["waves"], "room_templates": [look["template"]], "god_mode": config.get("god_mode", false), "floor": false})
 	_types.clear()
 	_figure_of.clear()
 	for t in defs.size():
@@ -271,11 +328,12 @@ func _new_run() -> void:
 	# Only the slice's three colleagues, in turn; the first room is drawn again with them.
 	sim.force_types = _types.duplicate()
 	sim.start_room(0)
+	sim.room.door_mask = int(cfg["styles"][style].get("doors", 15))
 	_clear_actors()
 	if _hero != null:
 		_hero.queue_free()
 	_hero = _figure("hero")
-	_hero.position = px(sim.player_pos + Vector2(0, FEET))
+	_hero.position = feet_px(sim.player_pos)
 	_world.add_child(_hero)
 	_hits = sim.hits_taken
 	_dead_t = 0.0
@@ -296,69 +354,27 @@ func _clear_actors() -> void:
 	_fading.clear()
 
 
-func _figure(fig: String) -> Node2D:
-	if pixel:
-		var a := SheetActor.new()
-		a.setup(_tex(fig + ".png"), sheets["figures"][fig], Vector2i(sheets["cell"][0], sheets["cell"][1]), Vector2i(sheets["foot"][0], sheets["foot"][1]))
-		return a
-	var r := RigActor.new()
-	r.glow_tex = _glow_tex
-	r.glow_mat = _glow_mat
-	if not _rigs.has(fig):
-		_rigs[fig] = _json("b/%s.json" % fig)
-	r.setup(_rigs[fig], anims, fig, func(part: String) -> Texture2D: return _tex("%s/%s.png" % [fig, part]))
-	var s := float(look.get("figure_scale", 1.0))
-	r.scale = Vector2(s, s)
-	return r
-
-
-## The room's furniture as props, when the Core has made a new room.
-func _build_props() -> void:
-	for n in _prop_nodes:
-		n.queue_free()
-	_prop_nodes.clear()
-	var room := sim.room
-	var tpl: Array = cfg["template"]["obstacles"]
-	for k in room.obstacles.size():
-		var box := room.obstacles[k]
-		var kind := ""
-		if k < room.template_obstacles and k < tpl.size():
-			kind = str(tpl[k].get("prop", ""))
+func _figure(fig: String) -> SheetActor:
+	var meta: Dictionary = look["figures"][fig]
+	var tex := {}
+	var rows := {}
+	var glows := {}
+	var facings: Array = meta["facings"]
+	for k in facings.size():
+		var f := str(facings[k])
+		if pixel:
+			# One sheet, a band of rows per facing.
+			tex[f] = _tex(fig + ".png")
+			rows[f] = k
 		else:
-			kind = str(cfg["wall_desks"].get(str(box.size.x), "desk"))
-		if not props.has(kind):
-			continue
-		var s := Sprite2D.new()
-		s.texture = _tex("props/%s.png" % kind)
-		s.centered = false
-		var w := float(props[kind][0]) * unit
-		var k_scale := w / s.texture.get_width()
-		if not pixel:
-			k_scale *= scale_x()
-		s.scale = Vector2(k_scale, k_scale)
-		s.offset = Vector2(-s.texture.get_width() * 0.5, -s.texture.get_height())
-		s.flip_h = room.mirrored and k < room.template_obstacles
-		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if pixel else CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		s.position = px(Vector2(box.get_center().x, box.end.y))
-		_world.add_child(s)
-		_prop_nodes.append(s)
-		# A screen glows and lights its desk.
-		# (On the pixel grid only the banded light: a smooth glow over it would not be pixel art.)
-		if kind in ["desk", "desk_long", "trolley"] and _lights != null and pixel:
-			_prop_nodes.append(_lights.add(s.position + Vector2(0, -s.texture.get_height() * k_scale * 0.62), 80.0 * unit, Color("#7FF3F0"), 0.45))
-		elif kind in ["desk", "desk_long", "trolley"]:
-			var g := Sprite2D.new()
-			g.texture = _glow_tex
-			g.material = _glow_mat
-			g.modulate = Color(Color("#7FF3F0"), 0.3)
-			var r := 62.0 * unit
-			g.scale = Vector2(r, r * 0.8) / (_glow_tex.get_width() * 0.5)
-			g.position = s.position + Vector2(0, -s.texture.get_height() * k_scale * 0.62)
-			g.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if pixel else CanvasItem.TEXTURE_FILTER_LINEAR
-			_glows.add_child(g)
-			_prop_nodes.append(g)
-			if _lights != null:
-				_prop_nodes.append(_lights.add(g.position, 80.0 * unit, Color("#7FF3F0"), 0.32))
+			tex[f] = _tex("%s_%s.png" % [fig, f])
+			rows[f] = 0
+			if bool(meta.get("glow", false)):
+				glows[f] = _tex("%s_%s_glow.png" % [fig, f])
+	var a := SheetActor.new()
+	a.setup(tex, rows, glows, meta, pixel, _glow_mat)
+	a._phase = float(_world.get_child_count()) * 1.7
+	return a
 
 
 func _physics_process(delta: float) -> void:
@@ -369,7 +385,8 @@ func _physics_process(delta: float) -> void:
 		move = bot.move
 		aim = bot.aim
 	else:
-		move = Input.get_vector("move_left", "move_right", "move_up", "move_down") + _touch.move
+		# The keys and the sticks say where on the screen; the room may lie at an angle to it.
+		move = _screen_move(Input.get_vector("move_left", "move_right", "move_up", "move_down") + _touch.move)
 		var shoot := Input.get_vector("arrow_left", "arrow_right", "arrow_up", "arrow_down")
 		if shoot.length() < 0.5:
 			shoot = Input.get_vector("shoot_left", "shoot_right", "shoot_up", "shoot_down")
@@ -378,8 +395,7 @@ func _physics_process(delta: float) -> void:
 			shoot = _touch.aim.normalized()
 		if shoot.length() < 0.5 and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not _touch.active:
 			shoot = get_local_mouse_position() - (px(sim.player_pos) + Vector2(0, -SHOT_LIFT * unit))
-		aim = -1 if shoot.length() < 0.5 else posmod(roundi(shoot.angle() / (PI / 4.0)), 8)
-		move = move.limit_length(1.0)
+		aim = -1 if shoot.length() < 0.5 else posmod(roundi(to_world(shoot).angle() / (PI / 4.0)), 8)
 		# Sound starts on the first input of any kind, as in the game: nothing plays before it
 		# (a browser would not let it; the export's audio probe clicks once and listens).
 		if _music != null and not _music.live and (_input_seen or move != Vector2.ZERO or aim >= 0):
@@ -396,19 +412,29 @@ func _physics_process(delta: float) -> void:
 	ticks += 1
 	if _sfx != null:
 		_sfx.follow(sim)
+	# The way on: one of the Core's own doors (style A: the corridor below, the server room above),
+	# or the look's own door (style B: the violet one, which is not in the middle of a wall).
 	if sim.exit_door >= 0:
 		sim.next_room()
+		sim.room.door_mask = int(cfg["styles"][style].get("doors", 15))
+		room_no += 1
+	elif sim.doors_open and look.has("exit") and sim.player_pos.distance_to(Vector2(look["exit"][0], look["exit"][1])) < float(look["exit"][2]):
+		sim.start_room(sim.room_index + 1)
+		sim.room.door_mask = int(cfg["styles"][style].get("doors", 15))
 		room_no += 1
 	if sim.room_index != _room_seen:
+		if _room_seen >= 0:
+			_veil_t = 1.0
 		_room_seen = sim.room_index
-		_build_props()
 		_shots.clear()
 		_clear_actors()
+	_veil_t = maxf(_veil_t - delta * 2.2, 0.0)
+	_veil.color.a = _veil_t
+	if _door_glow != null:
+		_door_glow.modulate.a = (0.42 if sim.doors_open else 0.24) + 0.1 * sin(ticks * 0.05)
 	_sync_hero(move, aim)
 	_sync_enemies()
 	_shots.follow(sim)
-	if _lights != null:
-		_lights.follow()
 	_shake = maxf(_shake - delta * 5.0, 0.0)
 	var amp := _shake * 5.0 * unit
 	position = Vector2(sin(ticks * 1.9), cos(ticks * 2.3)) * amp
@@ -436,23 +462,33 @@ func _process(delta: float) -> void:
 			_web.sliceTicks = ticks
 
 
+## What the player pushes on the screen as a direction in the room, as hard as pushed.
+func _screen_move(v: Vector2) -> Vector2:
+	if v.length() < 0.01:
+		return Vector2.ZERO
+	return to_world(v).normalized() * minf(v.length(), 1.0)
+
+
 func _sync_hero(move: Vector2, aim: int) -> void:
-	var at := px(sim.player_pos + Vector2(0, FEET))
+	var at := feet_px(sim.player_pos)
 	_hero.position = at
-	if _hero_light != null:
-		_hero_light.position = at + Vector2(0, -40.0 * unit)
-	if aim >= 0 and absf(DIRS8[aim].x) > 0.1:
-		_hero_face = 1 if DIRS8[aim].x > 0.0 else -1
-	elif aim < 0 and absf(move.x) > 0.2:
-		_hero_face = 1 if move.x > 0.0 else -1
-	_hero.facing = _hero_face
+	_hero.self_modulate = Color.WHITE
+	var a := _hero.modulate.a
+	_hero.modulate = light_at(at)
+	_hero.modulate.a = a
+	# He looks where he strikes, else where he walks.
+	if aim >= 0:
+		_aim_screen = to_screen(DIRS8[aim])
+		_hero.look(_aim_screen)
+	elif move.length() > 0.2:
+		_hero.look(to_screen(move))
 	if sim.player_dead:
 		if _dead_t == 0.0:
-			_hero.once("freed", 1.0, true)
+			_hero.once("hit", 0.5, true)
 		return
 	var speed := sim.player_vel.length() if sim.player_vel.length() > 1.0 else move.length() * sim.stats.get_stat("moveSpeed")
 	if move.length() > 0.15:
-		_hero.base("walk", clampf(speed * scale_x() / (STRIDE_SPEED * unit), 0.7, 1.9))
+		_hero.base("walk", clampf(speed / STRIDE_SPEED, 0.7, 1.9))
 	else:
 		_hero.base("idle")
 	if sim.hits_taken > _hits:
@@ -460,7 +496,7 @@ func _sync_hero(move: Vector2, aim: int) -> void:
 		_hero.flash()
 		_shake = 1.0
 	elif (sim.ev_fired > 0 or not sim.ev_swings.is_empty()) and not _hero.busy():
-		_hero.once("attack", 1.5)
+		_hero.once("attack", 1.2)
 	_hits = sim.hits_taken
 	# Untouchable for a moment after a hit: the figure blinks.
 	_hero.modulate.a = 0.55 if sim.player_iframes > 0.0 and (ticks / 4) % 2 == 0 else 1.0
@@ -475,28 +511,30 @@ func _sync_enemies() -> void:
 		var id := en.id[e]
 		var t := en.type[e]
 		seen[id] = true
-		var at := px(en.pos[e] + Vector2(0, FEET))
-		var a: Node2D = _actors.get(id)
+		var at := feet_px(en.pos[e])
+		var a: SheetActor = _actors.get(id)
 		if a == null:
 			a = _figure(str(_figure_of.get(t, "klant")))
 			a.position = at
 			a.set_meta("at", en.pos[e])
 			a.set_meta("type", t)
+			a.look(to_screen(sim.player_pos - en.pos[e]))
 			_world.add_child(a)
 			_actors[id] = a
-			_shots.puff(at + Vector2(0, -a.height * 0.5 * (1.0 if pixel else a.scale.y)), Color("#6B3FD8"), 10)
+			_shots.puff(at + Vector2(0, -a.height * 0.5), Color("#6B3FD8"), 10)
 		var was: Vector2 = a.get_meta("at")
 		var step := en.pos[e] - was
 		a.set_meta("at", en.pos[e])
 		a.position = at
-		var to_hero := sim.player_pos.x - en.pos[e].x
-		if absf(step.x) > 0.25:
-			a.facing = 1 if step.x > 0.0 else -1
-		elif step.length() < 0.1 and absf(to_hero) > 6.0:
-			a.facing = 1 if to_hero > 0.0 else -1
+		a.modulate = light_at(at)
 		var speed := step.length() * CoreSim.TICKS_PER_SECOND
+		# A colleague looks where it walks; standing or striking, at the hero.
+		if speed > 20.0 and not a.busy():
+			a.look(to_screen(step))
+		elif speed < 6.0 or a.busy():
+			a.look(to_screen(sim.player_pos - en.pos[e]))
 		if speed > 12.0:
-			a.base("walk", clampf(speed * scale_x() / (STRIDE_SPEED * unit), 0.6, 2.4))
+			a.base("walk", clampf(speed / STRIDE_SPEED, 0.6, 2.4))
 		else:
 			a.base("idle")
 		if en.hurt_tick[e] == sim.tick:
@@ -504,7 +542,7 @@ func _sync_enemies() -> void:
 			if not a.busy():
 				a.once("hit")
 	for ev in sim.ev_tells:
-		var a: Node2D = _actors.get(int(ev[3]))
+		var a: SheetActor = _actors.get(int(ev[3]))
 		if a != null:
 			var secs := 0.5
 			var atks: Array = sim.enemy_defs[int(ev[0])].get("attacks", [])
@@ -515,10 +553,10 @@ func _sync_enemies() -> void:
 			_shots.tell(int(ev[3]), secs, str(ev[2]))
 	for ev in sim.ev_strikes:
 		# A strike names the type and the place: the colleague of that type nearest to it.
-		var best: Node2D = null
+		var best: SheetActor = null
 		var best_d := 60.0
 		for id in _actors:
-			var a: Node2D = _actors[id]
+			var a: SheetActor = _actors[id]
 			if int(a.get_meta("type")) != int(ev[0]):
 				continue
 			var d := (a.get_meta("at") as Vector2).distance_to(ev[1])
@@ -527,27 +565,27 @@ func _sync_enemies() -> void:
 				best = a
 		if best != null:
 			best.strike()
-	# A colleague that is gone was freed: it falls back, the thing that held it leaves as sparks.
+	# A colleague that is gone was freed: what held it leaves as sparks, the colleague stands
+	# dazed for a moment and is gone.
 	for id in _actors.keys():
 		if seen.has(id):
 			continue
-		var a: Node2D = _actors[id]
+		var a: SheetActor = _actors[id]
 		_actors.erase(id)
 		a.once("freed", 1.0, true)
-		a.fade(0.75)
+		a.fade(0.9)
 		_fading = _fading.filter(func(x): return is_instance_valid(x))
 		_fading.append(a)
 		freed += 1
-		var h: float = a.height * (1.0 if pixel else a.scale.y)
-		_shots.puff(a.position + Vector2(0, -h * 0.6), Color("#2DE2C4"), 14)
-		_shots.puff(a.position + Vector2(0, -h * 0.4), Color("#B58CFF"), 10)
+		_shots.puff(a.position + Vector2(0, -a.height * 0.6), Color("#2DE2C4"), 14)
+		_shots.puff(a.position + Vector2(0, -a.height * 0.4), Color("#B58CFF"), 10)
 
 
 func _capture(path: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	if pixel:
-		img.resize(img.get_width() * 4, img.get_height() * 4, Image.INTERPOLATE_NEAREST)
+		img.resize(img.get_width() * 3, img.get_height() * 3, Image.INTERPOLATE_NEAREST)
 	img.save_png(path)
 	print("slice screenshot saved: %s (style %s, tick %d, %d enemies, %d fps)" % [path, style, sim.tick, sim.enemies.alive_count(), int(Engine.get_frames_per_second())])
 	get_tree().quit()
