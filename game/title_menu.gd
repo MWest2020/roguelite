@@ -988,6 +988,11 @@ func _mullions(r: Rect2, a := 1.0) -> void:
 	draw_rect(Rect2(r.position.x - 6, r.end.y + 6, r.size.x + 12, 1), Color(_c("ink"), a))
 
 
+## The on-the-spot step of a character in the menus: one whole walk cycle in this many seconds
+## (the pace of the six-frame walk at 4 frames a second).
+const STEP_CYCLE := 1.5
+
+
 ## A player character standing: its `-idle` strip (0-3 the breath, 4-7 the same with the eyes
 ## shut), each on its own beat; the walk strip's first frame when it has none.
 func _idle_player(ch: Dictionary, feet: Vector2, flip: bool, k: int) -> void:
@@ -996,8 +1001,10 @@ func _idle_player(ch: Dictionary, feet: Vector2, flip: bool, k: int) -> void:
 	var rel := str(ch.get("sprite", pack.meta.get("player", {}).get("sprite", "")))
 	var irel := rel.get_basename() + "-idle.png"
 	var frames := 8
+	var idle := true      # (the walk strip has eight frames too since 28 Dec 2026: say which this is)
 	if not ResourceLoader.exists(pack.dir + irel):
 		irel = rel
+		idle = false
 		frames = int(pack.meta.get("player", {}).get("frames", 1))
 	if not ResourceLoader.exists(pack.dir + irel):
 		return
@@ -1005,7 +1012,7 @@ func _idle_player(ch: Dictionary, feet: Vector2, flip: bool, k: int) -> void:
 	var fw := tex.get_width() / frames
 	var fh := tex.get_height()
 	var frame := 0
-	if frames == 8:
+	if idle:
 		var t := _t + k * 0.83
 		frame = int(t * 4.3) % 4 + (4 if fmod(t + k * 1.7, 3.3) < 0.12 else 0)
 	var at := Vector2(feet.x - fw / 2.0, feet.y - fh).floor()
@@ -1191,8 +1198,8 @@ func _sprite(ch: Dictionary, feet: Vector2, scale_: int) -> void:
 	var frames := int(pack.meta.get("player", {}).get("frames", 1))
 	var fw := tex.get_width() / frames
 	var fh := tex.get_height()
-	# A slow step on the spot.
-	var frame := int(_t * 4.0) % frames if scale_ > 1 else 0
+	# A slow step on the spot: STEP_CYCLE seconds for the whole walk, however many frames it has.
+	var frame := int(_t * frames / STEP_CYCLE) % frames if scale_ > 1 else 0
 	var size_ := Vector2(fw, fh) * scale_
 	var at := (feet - Vector2(size_.x / 2.0, size_.y)).floor()
 	draw_rect(Rect2(feet.x - size_.x * 0.3, feet.y - 2, size_.x * 0.6, 3), Color(_c("ink"), 0.55))
