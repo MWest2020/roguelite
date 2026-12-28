@@ -146,6 +146,8 @@ const TOUCH := preload("res://game/touch_controls.gd")
 
 var config := {}
 var pack: ThemePack
+## The look the game is drawn in: "" its own, "a" style A (StartParams.look).
+var look_id := ""
 var sim: CoreSim
 var bot := SimBot.new()
 var held: Array[ItemDef] = []
@@ -407,6 +409,13 @@ func _ready() -> void:
 			config["no_light"] = true
 		StyleSlice.open(self, slice_style, config, pack)
 		return
+	# Style A (docs/reference/style-a.md): the game itself on the 640x360 pixel grid, with the art
+	# the look has so far (themes/<theme>/stylea/) and the game's own for the rest. Behind
+	# `--look=a` / `?look=a` / preview.cfg `look=a` until Mark's go.
+	look_id = StartParams.look(str(config.get("look", "")), _web_param("look"), "" if config.get("no_settings", false) else StartParams.preview_text())
+	if look_id == "a":
+		pack.style = "a"
+		GameView.set_style_a(get_window(), true)
 	_load_character()
 	for e in pack.errors:
 		push_warning("theme data: " + e)
@@ -468,6 +477,11 @@ func _ready() -> void:
 		_hud.toast(tr("UI_THEME_ERRORS") % pack.errors.size())
 	_report_balance()
 	_set_title()
+
+
+func _exit_tree() -> void:
+	if look_id == "a":
+		GameView.set_style_a(get_window(), false)
 
 
 ## v0.9 (#60, Mark: "Have You Tried Turning It On and Off Again?"): the game's name in the window
@@ -4551,7 +4565,9 @@ func _capture(path: String) -> void:
 		_hitbox.visible = false
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
-	img.resize(img.get_width() * 4, img.get_height() * 4, Image.INTERPOLATE_NEAREST)
+	# (4x the game's 480x270, 3x style A's 640x360: both 1920x1080)
+	var up := 3 if GameView.style_a else 4
+	img.resize(img.get_width() * up, img.get_height() * up, Image.INTERPOLATE_NEAREST)
 	img.save_png(path)
 	print("screenshot saved: %s (tick %d, %d projectiles, %d enemies, modules: %s, player at %s)" % [
 		path, sim.tick, sim.proj.count, sim.enemies.alive_count(), ", ".join(sim.build.module_ids()), GameView.to_screen(sim.player_pos)])
@@ -4596,6 +4612,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["god_mode"] = true
 		elif a.begins_with("--style="):
 			c["style"] = a.substr(8).to_lower()
+		elif a.begins_with("--look="):
+			c["look"] = a.substr(7).to_lower()
 		elif a.begins_with("--record="):
 			# (a style slice only: every third frame as a PNG in this folder, until --frames)
 			c["record"] = a.substr(9)

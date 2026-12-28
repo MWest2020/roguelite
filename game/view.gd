@@ -18,8 +18,33 @@ const OFFSET := Vector2(0, 6)
 static var cam := Vector2.ZERO
 
 
+## Style A (docs/reference/style-a.md): the game drawn on a 640x360 pixel grid. The layout stays
+## the game's own 480x270 (every position, size and font in the view code is in those units); the
+## window's canvas is laid 4/3 larger over a 640x360 buffer. Art made for style A has 4/3 as many
+## pixels as the layout says (ThemePack.texture gives it its layout size), so it lands on the
+## buffer pixel for pixel; art not yet converted is drawn 4/3 larger and stays playable.
+const A_SIZE := Vector2i(640, 360)
+const A_K := 4.0 / 3.0
+static var style_a := false
+
+
+## Turns style A's screen on or off for `win` (the game's window). Off puts the 480x270 grid back.
+static func set_style_a(win: Window, on: bool) -> void:
+	style_a = on
+	if win == null:
+		return
+	win.content_scale_size = A_SIZE if on else SIZE
+	win.global_canvas_transform = Transform2D(0.0, Vector2(A_K, A_K), 0.0, Vector2.ZERO) if on else Transform2D.IDENTITY
+
+
+## A layout position on the pixel grid in use: whole game pixels, or in style A whole buffer
+## pixels (thirds and two-thirds of a layout pixel).
+static func snap(p: Vector2) -> Vector2:
+	return (p * A_K).round() / A_K if style_a else p.round()
+
+
 static func to_screen(world: Vector2) -> Vector2:
-	return (world * SCALE + OFFSET).round()
+	return snap(world * SCALE + OFFSET)
 
 
 static func to_screen_f(world: Vector2) -> Vector2:

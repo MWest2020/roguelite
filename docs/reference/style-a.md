@@ -1,0 +1,237 @@
+# Style A: the style lock
+
+28 Dec 2026. Mark chose style A for the whole game (mail, 28 Dec 2026, 19:28, issue #158):
+"Stijl A. 100% it's fucking awesome. If we can do the full game like that I will be happy. [...]
+I don't care how long it takes. Quality over quantity. Always."
+
+This page is the lock: what every style A picture has in common, how big things are, how a sheet
+is laid out, and how a picture gets from the image model into the game. The reference is style
+frame A (`docs/images/art-overhaul/frame-a-pixel-office.jpg`) and the slice that was made after it
+(`art/slices/`, PRs #157 and #159). A new asset that follows this page does not need a new
+decision; a change to this page does.
+
+The conversion runs in phases (`docs/plans/art-overhaul.md`, "The conversion"). Until Mark's go
+style A is behind a flag: `--look=a` on the command line, `?look=a` on the Web, `look=a` in a
+preview build's `preview.cfg`. Without the flag nothing changes.
+
+## 1. The grid
+
+| | |
+|---|---|
+| Screen | **640 x 360 pixels**, scaled to the window by whole numbers only (1x at 844 x 390, 2x at 1280 x 720, 3x at 1920 x 1080); black bars for the rest |
+| World | the Core's room is 960 x 540 units: **1.5 units a pixel**, the same in x and y (the room is seen from the front, as the game's rooms are; the slice's lower camera is gone, see §8) |
+| Layout | the view code keeps its 480 x 270 layout units; one layout unit is 4/3 pixel (`GameView.A_K`). Style A art has 4/3 as many pixels as the layout size of what it replaces |
+| Pixels | every sprite pixel is one screen pixel. Nothing is scaled, turned or drawn between pixels; a sprite moves in whole pixels |
+| Sizes | a picture's width and height are multiples of 4 (so its layout size is whole) |
+
+Motion on top of the frames is allowed only in whole pixels: a one-pixel drop, a two-pixel
+knock-back, a white frame for a hit, flicker for leaving. No squash, no lean, no rotation, no
+fade through half-transparent pixels (alpha is 0 or 255 in every sprite).
+
+## 2. The palette
+
+**96 colours, one palette for the whole game**: `art/stylea/palette.json`, written by
+`art/stylea/palette.py` (run it again and nothing changes). Three parts:
+
+1. the theme's 22 colour tokens (`theme.json` `palette`: the HUD, the statuses and the effects
+   are written in them);
+2. hand-picked ramps for what the frame does not show but the game needs: green (plants,
+   uptime), red (hearts, alerts), blue (screens, firewall), yellow, cyan (what possesses), pink
+   (tickets), violet (the void, the door), orange (the hero), two skin ramps, olive, white, ink,
+   and the frame's own slate-to-teal floor ramp;
+3. the rest from style frame A and the slice's figures (k-means in Lab, no RNG), at least 5.5
+   Delta-E away from every colour already in.
+
+The slice's own palette (`art/slices/palette-a.json`) had 49 of its 96 colours in one dark teal
+corner and no green, red, cyan or white; it stays with the slice and is not used by the game.
+
+**Enforced twice.**
+
+- **In the files:** every picture under `themes/b_helpdesk/stylea/` holds only palette colours
+  and alpha 0 or 255 (`tests/unit/test_style_a.gd`, in CI).
+- **On the screen:** the game's last pass (`game/stylea/palette_pass.gd`) sends every screen
+  pixel to its nearest palette colour through a look-up picture
+  (`stylea/palette-lut.png`, 64 x 64 x 64 cells). A pixel that is on the palette passes
+  unchanged. A pixel that is not (a light, a tint, a flash, art not yet converted) gets an
+  ordered 4 x 4 dither of one cell before the look-up, so a soft glow becomes a pattern of two
+  palette colours and not a band. So the screen never shows a 97th colour, converted or not.
+
+## 3. Outline
+
+- Every figure, prop and pickup has a **one-pixel outline** in the ink colour (`#14121C`), closed,
+  also along the bottom. The build adds it where a sheet has a light edge.
+- The room (walls, floor, what hangs on a wall) has **no ink outline**: it is separated by
+  value. That is what keeps figures in front of the room (review of the slice: "the figures'
+  outlines are heavier than the room's" is the wanted direction, kept on purpose).
+- Inner lines are one pixel, a darker step of the colour they part, never ink (ink inside reads
+  as a hole), except eyes and mouths.
+- Shots and effects have no ink outline but a one-pixel dark rim of their own hue, so a pink
+  ticket over a pink glow still has an edge (AGENTS.md rule 8: enemy shots differ by shape).
+
+## 4. Light and dither
+
+- **Light comes from the top left**, three steps per material: light, base, shade. A fourth,
+  darker step only where one thing stands in front of another.
+- **Rooms are dark and cool, things that matter glow.** The floor and walls stay in the slate
+  and teal ramp; screens glow blue or teal, lamps amber, the way on violet, what is possessed
+  cyan, enemy shots pink. A glow is never the same hue as the floor under it.
+- **Dither only in the room's light** (a glow's falloff, the beam of the door): an ordered 4 x 4
+  pattern of two neighbouring ramp colours. **Never on a figure, a prop, a shot or the HUD**:
+  those are flat steps.
+- A figure does not take the room's light. It reads by its outline. (The slice's style B did; A
+  never.)
+- Shadows: a flat ellipse of the darkest floor colour under a figure, two pixels high for a
+  colleague, three for a boss. No soft shadows.
+
+## 5. Sprite sizes
+
+Heights are the standing figure, soles to the top of the head or hair, in screen pixels. The
+frame's figures are 14 % of the screen: 50 pixels. (The slice's were 60, 17 %: the image model
+draws its pixels three picture pixels wide and was asked for a fifth of the picture. Fixed in the
+pipeline, §9: the sheet is asked smaller and the build brings a figure to its class height.)
+
+| Class | Height | Cell (w x h) | Who |
+|---|---|---|---|
+| Hero | 50 (48-52) | 64 x 64, 96 x 72 when the weapon swings wide | the four characters |
+| Colleague | 50 (46-54); a build's own range is fine (the Intern 48, the Project Manager 54) | 64 x 64 | every possessed colleague |
+| Small | 36-44 | 48 x 48 | things that are no person: a printer, a familiar, a turret |
+| Boss | 64 (60-68) | 96 x 80 | a floor's boss |
+| Great | 88-104 | 128 x 112 | the elder ones of quarter 2 |
+| Pickup, small prop | 12-20 | its own, multiple of 4 | hearts, coins, keys, chests |
+| Shot | 8-16 | 16 x 16 or 24 x 24 | everything that flies |
+
+A cell is as large as its figure's widest pose needs, in multiples of 4; the table gives the
+usual. The Core's body (a circle at the feet) and hurtbox (`enemies.json` `hurtbox`) do not
+change: a 50-pixel colleague is 75 units tall, its hurtbox 68.
+
+## 6. Sheets and names
+
+Everything of style A lives under `themes/b_helpdesk/stylea/`.
+
+**A picture that replaces one of the game's** has the same path under `stylea/`
+(`room/cabinet.png` -> `stylea/room/cabinet.png`), the same layout (the same number of frames in
+a strip, the same anchor) and 4/3 as many pixels. `ThemePack.texture()` then gives the style A
+picture; nothing else needs to know. A picture the look does not have yet falls back to the
+game's own.
+
+**A figure** has its own sheet, because the game's strips have no back view:
+
+- `stylea/figures/<id>.png`, `<id>` the enemy id or character id with dashes
+  (`de-klant`, `boss-manager`, `eerstelijns`).
+- **Three rows, one per facing:** `s` side (facing right; left is mirrored), `d` down (to the
+  viewer), `u` up (from behind).
+- **Sixteen columns:**
+
+| Columns | Clip | Frames |
+|---|---|---|
+| 0-7 | `walk` | contact, down, passing, up, contact (other foot), down, passing, up |
+| 8-9 | `idle` | rest, breath (the build draws the breath from the rest frame: the chest and head one pixel lower) |
+| 10 | `wind` | the windup, held for as long as the tell lasts |
+| 11-12 | `strike` | the blow, the follow-through |
+| 13 | `hit` | flinch |
+| 14-15 | `freed` (colleague, boss): dazed with nothing possessing it, then relieved. `down` (hero): falling, on the floor |
+
+- `stylea/figures.json` says per figure: `sheet`, `cell`, `foot` (where the soles' middle is in
+  a cell), `height`, `facings`, `clips` (clip -> the columns it plays, so a figure may repeat or
+  skip a frame), and optionally `clips_s|d|u` when one facing differs, `glow` (a second sheet
+  with only what glows, drawn additively), `class`.
+- A boss's extra moves go on a second sheet `stylea/figures/<id>-moves.png` with the same rows
+  and its own clips.
+
+**Clip timing** (seconds for the whole clip at rate 1; `game/stylea/figure.gd`): walk 0.64 (its
+rate follows the ground covered: one cycle is two steps of the figure's `stride`), idle 1.2, wind
+held, strike 0.24, hit 0.2, freed 0.9, down 0.7.
+
+## 7. Animation set
+
+| Who | Clips | Frames drawn |
+|---|---|---|
+| Hero | walk 8 x 3 facings, idle 2 x 3, attack (wind 1 + strike 2) x 3, hit 1 x 3, down 2 x 3 | 48 |
+| Colleague | walk 8 x 3, idle 2 x 3, wind 1 x 3, strike 2 x 3, hit 1 x 3, freed 2 x 3 | 48 |
+| Boss | the colleague's set, plus one windup and two strike frames per extra move on the moves sheet | 48 + 9 per move |
+
+Motion is the weak spot of generated frames (the slice's reviews: 5 and 3 out of 10), so the
+build does three things a generated sheet cannot:
+
+1. **Head lock.** In a walk the head of every frame is the head of the first frame, moved to
+   where that frame's head is. A face does not change between frames.
+2. **The bob is drawn by the build**, not by the model: contact frames sit one pixel lower, up
+   frames one pixel higher than passing frames, the same for every figure.
+3. **Feet on the ground line.** Every frame stands on its cell's foot line; the foot that carries
+   the weight is found per frame and put on the foot point, so the body travels over the foot.
+
+A frame the model drew wrong (an arm missing, a foot turned) is fixed by hand in the cut sheet
+and listed in the provenance; a sheet that needs more than six hand-fixed frames is made again.
+
+## 8. Rooms
+
+The slice's room was one picture: the frame itself with its figures taken out. The game cannot
+do that: the Core lays every room out from the seed (which doors, which template, mirrored or
+not, where the screens and the terminal stand, a closet or a hall), and the seeds do not change.
+So a style A room is **built from a kit, by the same code and the same data as today**
+(`game/room_view.gd`, `game/prop_layer.gd`, `game/object_layer.gd`, `rooms.json`):
+
+| Layer | Picture | Size |
+|---|---|---|
+| Base: floor, walls, what hangs on the back wall, the floor's cables | `stylea/room/base.png`, `base-1.png`, `base-2.png` (three per department: `stylea/room/<look>/base.png`) | 640 x 360 |
+| Front wall strip | `stylea/room/front-wall.png` | 640 x 8 |
+| Doors, per side, locked and open | `stylea/room/door-*.png`, `side-door-*.png`, `front-door-*.png` | 4/3 of the game's |
+| Wall furniture and template furniture | `stylea/room/<piece>.png` | 4/3 of the game's: a piece covers the same obstacle |
+| Room objects (terminal, computers and their hit stages, pedestals, chests, pickups, the way up) | `stylea/props/<piece>.png` | 4/3 of the game's |
+
+The camera is the game's (from the front, a unit is as long down the screen as across), not the
+slice's lower one: the Core's bodies are circles, its rooms rectangles, and a hall is larger
+than the screen. What the frame has that the game's room base lacked is kept: desks with glowing
+screens along the walls, the amber and teal pools on the floor, the violet door.
+
+A room base is generated with the frame as reference, without figures and without furniture in
+the middle, then cleaned: brought to the grid by the picture's own pixel pitch, to the palette
+with the ordered dither of §4, lone pixels folded away. The walkable inside must be the Core's:
+x 16 to 624, y 53 to 352 on the 640 x 360 grid (`RoomLayout.INNER` at 1.5 units a pixel plus the
+8-pixel offset of the HUD band); the build checks it and writes a check picture.
+
+## 9. The asset pipeline
+
+```text
+prompt + reference frames  ->  agy generate_image  ->  src/<name>.jpg (as delivered)
+   ->  build.py: key, cut, read on the sheet's own pixel grid, class height, palette, outline,
+       head lock, bob, foot line  ->  stylea/...png + figures.json  ->  check sheets and GIFs
+   ->  hand-fix pass (listed)  ->  quality gate (agy and Opus, next to frame A)  ->  PR
+```
+
+1. **Generate.** `art/stylea/gen.sh <name>` asks agy's `generate_image` (Mark's Ultra login) for
+   `prompts/<name>.txt` with the references `refs.json` names: always style frame A first, then
+   an approved sheet of the same class (the slice's hero for heroes, the slice's Customer for
+   colleagues), so the hand stays one hand. The picture is saved as delivered in `src/`. No
+   prompt names a game, a studio or an artist (AGENTS.md rule 2).
+2. **Read on the sheet's own grid.** The model draws pixel art about three picture pixels a
+   pixel. The build finds that pitch and phase and reads one colour per cell (the median of its
+   middle): the sprite is the model's own pixel art, never a reduced painting.
+3. **Class height.** A figure that is not within its class's range is brought to it by dropping
+   or doubling whole rows and columns where the sprite changes least (never by resampling), and
+   then outlined again; a sheet more than a fifth off is made again with a smaller or larger
+   figure in the prompt.
+4. **Palette and outline.** Every pixel to its nearest palette colour in Lab; alpha to 0 or 255;
+   the ink outline of §3.
+5. **Motion.** Head lock, bob and foot line of §7.
+6. **Check.** `build.py --check` writes contact sheets (4x) and a GIF per clip and facing to
+   `art/stylea/check/` (not in git).
+7. **Hand fixes** are made on the cut sheet with `fixes/<id>.json` (pixel edits, frame swaps,
+   a frame taken from another): data, so a build can be run again.
+8. **Provenance.** `art/stylea/PROVENANCE.md` lists per picture: model, date, prompt, references,
+   tries, hand fixes.
+
+## 10. Quality gate
+
+Per batch of assets, before its PR: the sheets and an in-engine still next to frame A go to agy
+and to an independent Opus reviewer who did not make them. Two questions, each out of 10: does it
+match the style, and (for anything that moves) the motion. The target is 8 on both. It is a goal,
+not a blocker (Mark, 24 and 25 Dec 2026): a batch under 8 ships behind the flag with its scores
+and what the reviewers named, and the next batch starts with those points.
+
+## 11. The HUD and menus
+
+- The pixel faces at their own sizes on the 640 x 360 grid (VT323 at 16 and 32, Silkscreen at 8
+  and 16): a text is drawn 3/4 of its layout size, so the letters are whole pixels.
+- HUD colours are palette tokens; panels are flat with a one-pixel border, no gradients.
+- Icons (hearts, coins, statuses, item icons) follow §3 and §5 and replace the game's by path.
