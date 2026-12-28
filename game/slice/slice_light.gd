@@ -14,14 +14,16 @@ extends Node2D
 
 const SHADER := "shader_type canvas_item;
 render_mode blend_mul, unshaded;
-uniform float bands = 0.0;
+uniform float bands = 4.0;
+uniform float ambient = 0.0;
 void fragment() {
 	vec3 l = texture(TEXTURE, UV).rgb;
-	if (bands > 0.0) {
-		float m = max(max(l.r, l.g), max(l.b, 0.001));
-		l *= (ceil(m * bands) / bands) / m;
-	}
-	COLOR = vec4(l, 1.0);
+	// The steps divide what a light adds above the ambient (the room itself stays as dim as set).
+	float m = max(max(l.r, l.g), max(l.b, 0.001));
+	float span = max(1.0 - ambient, 0.001);
+	float t = clamp((m - ambient) / span, 0.0, 1.0);
+	float q = ambient + (t > 0.004 ? ceil(t * bands) / bands : 0.0) * span;
+	COLOR = vec4(l * (q / m), 1.0);
 }"
 
 var slice: StyleSlice
@@ -32,11 +34,12 @@ var _tex: Texture2D
 var _add: CanvasItemMaterial
 
 
+## (The light picture is drawn again every frame: a few sprites on a small target.)
 func setup(size: Vector2, ambient: Color, bands: int, tex: Texture2D) -> void:
 	_tex = tex
 	var k := 1.0 if slice.pixel else 0.25
 	_view = SubViewport.new()
-	_view.size = Vector2i(size * k)
+	_view.size = Vector2i(maxi(1, roundi(size.x * k)), maxi(1, roundi(size.y * k)))
 	_view.disable_3d = true
 	_view.transparent_bg = false
 	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -47,7 +50,7 @@ func setup(size: Vector2, ambient: Color, bands: int, tex: Texture2D) -> void:
 	back.size = Vector2(_view.size)
 	_view.add_child(back)
 	_root = Node2D.new()
-	_root.scale = Vector2(k, k)
+	_root.scale = Vector2(_view.size) / size
 	_view.add_child(_root)
 	_add = CanvasItemMaterial.new()
 	_add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -60,12 +63,20 @@ func setup(size: Vector2, ambient: Color, bands: int, tex: Texture2D) -> void:
 	over.centered = false
 	over.scale = size / Vector2(_view.size)
 	over.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if slice.pixel else CanvasItem.TEXTURE_FILTER_LINEAR
-	var sh := Shader.new()
-	sh.code = SHADER
-	var m := ShaderMaterial.new()
-	m.shader = sh
-	m.set_shader_parameter("bands", float(bands))
-	over.material = m
+	if bands > 0:
+		var sh := Shader.new()
+		sh.code = SHADER
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		m.set_shader_parameter("bands", float(bands))
+		m.set_shader_parameter("ambient", maxf(ambient.r, maxf(ambient.g, ambient.b)))
+		over.material = m
+	else:
+		# Smooth light needs no shader of its own: a plain multiply.
+		var m := CanvasItemMaterial.new()
+		m.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+		m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		over.material = m
 	add_child(over)
 
 

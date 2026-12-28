@@ -300,6 +300,8 @@ func _figure(fig: String) -> Node2D:
 		a.setup(_tex(fig + ".png"), sheets["figures"][fig], Vector2i(sheets["cell"][0], sheets["cell"][1]), Vector2i(sheets["foot"][0], sheets["foot"][1]))
 		return a
 	var r := RigActor.new()
+	r.glow_tex = _glow_tex
+	r.glow_mat = _glow_mat
 	if not _rigs.has(fig):
 		_rigs[fig] = _json("b/%s.json" % fig)
 	r.setup(_rigs[fig], anims, fig, func(part: String) -> Texture2D: return _tex("%s/%s.png" % [fig, part]))
@@ -339,7 +341,10 @@ func _build_props() -> void:
 		_world.add_child(s)
 		_prop_nodes.append(s)
 		# A screen glows and lights its desk.
-		if kind in ["desk", "desk_long", "trolley"]:
+		# (On the pixel grid only the banded light: a smooth glow over it would not be pixel art.)
+		if kind in ["desk", "desk_long", "trolley"] and _lights != null and pixel:
+			_prop_nodes.append(_lights.add(s.position + Vector2(0, -s.texture.get_height() * k_scale * 0.62), 80.0 * unit, Color("#7FF3F0"), 0.45))
+		elif kind in ["desk", "desk_long", "trolley"]:
 			var g := Sprite2D.new()
 			g.texture = _glow_tex
 			g.material = _glow_mat
