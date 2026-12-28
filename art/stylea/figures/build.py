@@ -38,7 +38,7 @@ HEIGHT = {"de-stagiair": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49}
 ORANGE = ["#FF9F1C", "#FFC56B", "#D9621A", "#ED812D", "#C45623"]
 # Palette colours a figure does not use (it has nothing orange; its skin is the skin ramp's).
 AMBER = ["#C89440", "#D9A51E"]
-SKIP = {"de-klant": ORANGE + AMBER, "de-stagiair": ORANGE + AMBER, "de-postbode": ORANGE, "boss-manager": ORANGE + AMBER,
+SKIP = {"de-klant": ORANGE, "de-stagiair": ORANGE + AMBER, "de-postbode": ORANGE, "boss-manager": ORANGE + AMBER,
         "boss-kater": ORANGE + AMBER, "boss-hr": AMBER + ORANGE[:2], "hotdesker": ORANGE + AMBER, "sysadmin": ORANGE + AMBER,
         "vera": ORANGE[:2] + ORANGE[3:4] + ["#7A1848", "#C22670", "#5A1A26", "#9E2A36"]}
 FACINGS = ["s", "d", "u"]
@@ -57,6 +57,14 @@ CYAN = [(0x2D, 0xE2, 0xC4), (0xA8, 0xF0, 0xFF), (0x00, 0xE5, 0xFF), (0x12, 0xA5,
 #   "px": [[row, column, x, y, "#RRGGBB" or null], ...]   pixel edits on the finished sheet
 #   "pitch": 3.5                     the pictures' pixel size, when the build reads it wrong
 #   "skip": ["#RRGGBB", ...]         palette colours this figure does not use
+#   "bob": {"s": [1, 0, -1, 0, 1, 0, -1, 0]}   the bob per walk frame, when the build's own reading is wrong
+#   "no_far_leg": true               the side walk keeps its legs as drawn
+#   "arm_swing": ["u"]               facings whose walk gets alternating arms from the build
+#   "mirror_act": {"d": [10]}        action columns to flip left-right
+#   "idle": {"s": 2}                 the walk column (or "act7") the idle is made from
+#   "recolour": {"u": {"#RRGGBB": "#RRGGBB"}}   colours replaced in one row of the finished sheet
+#   "recolour_below": 0.45           ... only below this part of a cell's height (the head keeps its colours)
+#   "act_headlock": {"d": [10, 11]}  action columns that get the walk's head (a face that came out wrong)
 #   "clips": {...}                   replaces clips in figures.json (a figure may repeat or skip a frame)
 #   "cuts": {"walk": [[x0, y0, x1, y1], ...]}   lines that part two sprites that touch in a picture
 #   "note": what was done by hand, for the provenance
@@ -78,7 +86,12 @@ def matte(rgb):
     spill = g - np.maximum(r, b)
     ground = (g > 200) & (r < 100) & (b < 100)
     fringe = ndi.binary_dilation(ground, iterations=2) & (g > 150) & (spill > 60)
-    alpha = 1.0 - (ground | fringe).astype(np.float32)
+    solid = ~(ground | fringe)
+    # A ground line the model drew under a row (a darker green stroke across the picture): rows
+    # that are solid for more than two fifths of the width lose what is green there.
+    for y in np.where(solid.mean(1) > 0.4)[0]:
+        solid[max(y - 1, 0):y + 2] &= ~((spill[max(y - 1, 0):y + 2] > 30))
+    alpha = solid.astype(np.float32)
     return np.dstack([r, g, b, alpha * 255.0]) / 255.0
 
 
@@ -142,9 +155,25 @@ def grid(rgb, force=None):
 
 
 def read_sprites(name, rows, per_row, cuts=None, force=None):
+    """(kept between runs in the temp folder: finding a picture's grid is the slow part)"""
+    import hashlib, pickle, tempfile
+    src = next(p for p in sorted(SRC.glob(name + ".*")))
+    key = hashlib.sha1(src.read_bytes() + repr((rows, per_row, cuts, force, 3)).encode()).hexdigest()[:16]
+    cache = pathlib.Path(tempfile.gettempdir()) / f"stylea-fig-{key}.pkl"
+    if cache.exists():
+        return pickle.loads(cache.read_bytes())
+    out = _read_sprites(name, rows, per_row, cuts, force)
+    cache.write_bytes(pickle.dumps(out))
+    return out
+
+
+def _read_sprites(name, rows, per_row, cuts=None, force=None):
     rgb = load(name)
     rgba = matte(rgb)
-    masks = pieces(rgba[..., 3], rows * per_row, rows, cuts)
+    try:
+        masks = pieces(rgba[..., 3], rows * per_row, rows, cuts)
+    except SystemExit as e:
+        raise SystemExit(f"{name}: {e}")
     pitch, ox, oy, score = grid(rgb, force)
     out = [[] for _ in range(rows)]
     for n, m in enumerate(masks):
@@ -255,6 +284,117 @@ def legs_to(s, height):
     legs = s[hip:]
     want = max(legs.shape[0] + height - h, 4)
     return crop(np.concatenate([s[:hip], resize_axis(legs, want / legs.shape[0], 0)], 0))
+
+
+def ground(s):
+    """How much of a frame stands on the floor: solid columns in its lowest three rows. Wide on a
+    contact (both feet down, apart), narrow when the legs pass (one foot, or two together)."""
+    a = s[..., 3] > 0
+    return int(a[-3:].any(0).sum())
+
+
+def feet_spread(s):
+    """How far apart the feet are: the width of the lowest eighth."""
+    a = s[..., 3] > 0
+    xs = np.where(a[int(a.shape[0] * 0.88):].any(0))[0]
+    return int(xs.max() - xs.min() + 1)
+
+
+def bob_table(frames):
+    """The bob per walk frame from the legs the frame really has: lowest (+1) where the feet are
+    widest apart (a contact), highest (-1) where they pass, nothing between; never more than one
+    pixel from one frame to the next, round the cycle."""
+    g = np.array([feet_spread(f) + ground(f) for f in frames], float)
+    t = (g - g.min()) / max(g.max() - g.min(), 1.0)
+    b = [1 if v > 0.62 else (-1 if v < 0.3 else 0) for v in t]
+    for _ in range(4):
+        for k in range(len(b)):
+            if abs(b[k] - b[k - 1]) > 1:
+                # (the frame nearer the middle of the range gives way)
+                j = k if abs(t[k] - 0.46) < abs(t[k - 1] - 0.46) else k - 1
+                b[j] = 0
+    return b
+
+
+def far_leg(s, forward, cs):
+    """Seen from the side on a wide step: the leg away from the viewer a step darker (`forward`:
+    it is the one in front). The model draws both halves of a walk with the same leg leading;
+    this is what tells the two halves apart."""
+    a = s[..., 3] > 0
+    h = a.shape[0]
+    low = a[int(h * 0.9):].any(0)
+    xs = np.where(low)[0]
+    if len(xs) < 4:
+        return s
+    # The gap between the two feet (the widest run of empty columns between them).
+    gaps, start = [], None
+    for x in range(xs.min(), xs.max() + 1):
+        if not low[x] and start is None:
+            start = x
+        if low[x] and start is not None:
+            gaps.append((x - start, start, x))
+            start = None
+    if not gaps:
+        return s
+    _, g0, g1 = max(gaps)
+    split = (g0 + g1) // 2
+    out = s.copy()
+    top = int(h * 0.74)
+    sel = np.zeros_like(a)
+    if forward:
+        sel[top:, split:] = True      # (facing right: in front is to the right)
+    else:
+        sel[top:, :split] = True
+    sel &= a & ~((s[..., 0] == INK[0]) & (s[..., 1] == INK[1]) & (s[..., 2] == INK[2]))
+    if sel.any():
+        dark = (s[..., :3][sel].astype(float) * 0.68).astype(np.uint8)
+        out[..., :3][sel] = snap(dark.reshape(-1, 1, 3), cs).reshape(-1, 3)
+    return out
+
+
+def arm_swing(s, k):
+    """Seen from the front or the back, where the legs show little: the arms take turns, the one
+    on the left a pixel lower in the first half of the cycle, the one on the right in the second
+    (what is outside the trunk between the shoulders and the hips)."""
+    a = s[..., 3] > 0
+    h, w = a.shape
+    y0, y1 = int(h * 0.5), int(h * 0.8)
+    band = a[y0:y1]
+    if not band.any():
+        return s
+    # The trunk: the columns solid in nearly every row of the band; the arms are outside it.
+    full = band.mean(0) > 0.85
+    xs = np.where(full)[0]
+    if len(xs) < 4:
+        return s
+    lo, hi = xs.min() + 2, xs.max() - 1
+    out = s.copy()
+    phase = k % 8
+    if phase in (0, 1, 7):
+        cols = slice(0, lo)
+    elif phase in (3, 4, 5):
+        cols = slice(hi, w)
+    else:
+        return s
+    part = out[y0 - 2:y1 + 3, cols].copy()
+    out[y0 - 1:y1 + 4, cols][part[..., 3] > 0] = part[part[..., 3] > 0]
+    return out
+
+
+def planted(s):
+    """Whether a frame stands: both feet reach the floor (the legs' left and right half each have
+    something in the lowest two rows) and they are not a stride apart."""
+    a = s[..., 3] > 0
+    h = a.shape[0]
+    legs = a[int(h * 0.8):]
+    xs = np.where(legs.any(0))[0]
+    mid = (xs.min() + xs.max() + 1) // 2
+    return bool(a[-2:, :mid].any() and a[-2:, mid:].any() and feet_spread(s) <= h * 0.42)
+
+
+def standing(cands):
+    """Of these frames, the one that stands best: feet close and both on the floor."""
+    return min(cands, key=lambda f: feet_spread(f) * 2 - ground(f))
 
 
 def neck_row(s):
@@ -389,7 +529,18 @@ def build_figure(fid, palette, check):
         if facing not in fx.get("no_headlock", []):
             frames, locked = head_lock(frames)
             notes.append(f"{facing}: head lock on {locked} of 7")
-        frames = [ink(bob(f, BOB[k]), palette) for k, f in enumerate(frames)]
+        table = fx.get("bob", {}).get(facing) or bob_table(frames)
+        if facing == "s" and not fx.get("no_far_leg", False):
+            # (the far leg: behind on the first half's wide steps, in front on the second half's)
+            wide = [feet_spread(f) for f in frames]
+            mid = (max(wide) + min(wide)) / 2.0
+            fig_cols = np.unique(np.concatenate([f[..., :3][f[..., 3] > 0] for f in frames]), axis=0)
+            frames = [far_leg(f, k in (3, 4, 5, 6), fig_cols) if wide[k] > mid else f for k, f in enumerate(frames)]
+        if facing in fx.get("arm_swing", []):
+            frames = [arm_swing(f, k) for k, f in enumerate(frames)]
+        # (and every frame exactly as tall as its bob says: the head moves a pixel at most)
+        frames = [ink(legs_to(bob(f, table[k]), h0 - table[k]), palette) for k, f in enumerate(frames)]
+        notes.append(f"bob {table}" + (f" feet apart {[feet_spread(f) for f in frames]}" if facing == "s" else ""))
         for k, f in enumerate(frames):
             cols[r][k] = f
         amap = dict(ACT_COLS)
@@ -398,6 +549,25 @@ def build_figure(fid, palette, check):
             src_of[int(col)] = int(k)
         for col, k in src_of.items():
             cols[r][col] = ink(scale(act[r][k], fa), palette)
+        for col in fx.get("act_headlock", {}).get(facing, []):
+            pair, ok = head_lock([cols[r][0], cols[r][int(col)]], 0.4)
+            notes.append(f"column {col} head {'locked' if ok else 'NOT locked'}")
+            cols[r][int(col)] = ink(pair[1], palette)
+        for col in fx.get("mirror_act", {}).get(facing, []):
+            cols[r][int(col)] = cols[r][int(col)][:, ::-1]
+        # The idle stands: of the action sheet's two rest poses the one with its feet together and
+        # on the floor; when both are mid-step, the walk's own frame with the legs closest together.
+        rest = [ink(scale(act[r][0], fa), palette), ink(scale(act[r][7], fa), palette)]
+        # (what is possessed stands as the sheet's first pose: its last one comes after the freed
+        # frames and the model draws it freed)
+        best = standing(rest) if cls == "hero" else rest[0]
+        calm = standing(list(cols[r][:8]))
+        if "idle" in fx and facing in fx["idle"]:
+            best = cols[r][int(fx["idle"][facing])] if fx["idle"][facing] != "act7" else rest[1]
+        elif not planted(best):
+            best = legs_to(calm, h0)
+            notes.append("idle from the walk")
+        cols[r][8] = best
         # The idle stands with the walk's head, so nothing changes when a figure stops.
         if facing not in fx.get("no_headlock", []):
             pair, ok = head_lock([cols[r][0], cols[r][8]])
@@ -427,6 +597,27 @@ def build_figure(fid, palette, check):
     keep = (counts >= max(solid.sum() / 300.0, 8)) | np.array([tuple(c) in CYAN or tuple(c) == INK for c in cs])
     if keep.sum() >= 8 and not keep.all():
         px[..., :3][solid] = snap(px[solid][:, :3].reshape(-1, 1, 3), cs[keep]).reshape(-1, 3)
+    if cls != "hero":
+        # What possesses glows at the head and collar; a cyan speck lower down (a hand, a hem) is
+        # noise of the sheet and takes its left neighbour's colour.
+        for r in range(3):
+            for c in range(16):
+                cell = px[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw]
+                rows = np.where((cell[..., 3] > 0).any(1))[0]
+                if not len(rows):
+                    continue
+                cut = rows.min() + int((rows.max() - rows.min()) * 0.5)
+                for y in range(cut, ch):
+                    for x in range(1, cw):
+                        if cell[y, x, 3] and tuple(cell[y, x, :3]) in CYAN and cell[y, x - 1, 3]:
+                            cell[y, x, :3] = cell[y, x - 1, :3]
+    for facing, table in fx.get("recolour", {}).items():
+        r = FACINGS.index(facing)
+        band = px[r * ch + int(ch * float(fx.get("recolour_below", 0.0))):(r + 1) * ch]
+        for a, b in table.items():
+            ca, cb = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in (a, b)]
+            m = (band[..., 0] == ca[0]) & (band[..., 1] == ca[1]) & (band[..., 2] == ca[2]) & (band[..., 3] > 0)
+            band[..., :3][m] = cb
     for row, col, x, y, colour in fx.get("px", []):
         px[row * ch + y, col * cw + x] = (0, 0, 0, 0) if colour is None else tuple(int(colour[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
     sheet = Image.fromarray(px, "RGBA")
@@ -516,7 +707,7 @@ def main():
                     "second sheet with only what glows.")
     data.setdefault("figures", {})
     for fid in (args or FIGURES):
-        if not (SRC / f"{fid}-walk.jpg").exists() or not (SRC / f"{fid}-act.jpg").exists():
+        if not list(SRC.glob(f"{fid}-walk.*")) or not list(SRC.glob(f"{fid}-act.*")):
             print(f"{fid}: no pictures yet")
             continue
         data["figures"][fid] = build_figure(fid, palette, check)
