@@ -55,16 +55,16 @@
    "sheet": "figures/hotdesker.png",
    "class": "hero",
    "cell": [
-    56,
+    48,
     56
    ],
    "foot": [
-    28,
+    24,
     55
    ],
    "cols": 16,
    "height": 49,
-   "stride": 4.5,
+   "stride": 3.0,
    "facings": [
     "s",
     "d",
@@ -105,16 +105,16 @@
    "sheet": "figures/sysadmin.png",
    "class": "hero",
    "cell": [
-    60,
+    52,
     56
    ],
    "foot": [
-    30,
+    26,
     55
    ],
    "cols": 16,
    "height": 51,
-   "stride": 4.0,
+   "stride": 4.5,
    "facings": [
     "s",
     "d",
@@ -155,11 +155,11 @@
    "sheet": "figures/vera.png",
    "class": "hero",
    "cell": [
-    64,
+    56,
     56
    ],
    "foot": [
-    32,
+    28,
     55
    ],
    "cols": 16,
@@ -358,11 +358,11 @@
    "sheet": "figures/boss-manager.png",
    "class": "boss",
    "cell": [
-    60,
+    64,
     72
    ],
    "foot": [
-    30,
+    32,
     71
    ],
    "cols": 16,
@@ -409,15 +409,15 @@
    "sheet": "figures/boss-hr.png",
    "class": "boss",
    "cell": [
-    48,
-    68
+    52,
+    72
    ],
    "foot": [
-    24,
-    67
+    26,
+    71
    ],
    "cols": 16,
-   "height": 64,
+   "height": 65,
    "stride": 4.0,
    "facings": [
     "s",
@@ -460,16 +460,16 @@
    "sheet": "figures/boss-kater.png",
    "class": "boss",
    "cell": [
-    56,
-    68
+    76,
+    72
    ],
    "foot": [
-    28,
-    67
+    38,
+    71
    ],
    "cols": 16,
-   "height": 64,
-   "stride": 4.5,
+   "height": 65,
+   "stride": 4.0,
    "facings": [
     "s",
     "d",

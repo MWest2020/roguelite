@@ -87,10 +87,6 @@ def matte(rgb):
     ground = (g > 200) & (r < 100) & (b < 100)
     fringe = ndi.binary_dilation(ground, iterations=2) & (g > 150) & (spill > 60)
     solid = ~(ground | fringe)
-    # A ground line the model drew under a row (a darker green stroke across the picture): rows
-    # that are solid for more than two fifths of the width lose what is green there.
-    for y in np.where(solid.mean(1) > 0.4)[0]:
-        solid[max(y - 1, 0):y + 2] &= ~((spill[max(y - 1, 0):y + 2] > 30))
     alpha = solid.astype(np.float32)
     return np.dstack([r, g, b, alpha * 255.0]) / 255.0
 
@@ -158,7 +154,7 @@ def read_sprites(name, rows, per_row, cuts=None, force=None):
     """(kept between runs in the temp folder: finding a picture's grid is the slow part)"""
     import hashlib, pickle, tempfile
     src = next(p for p in sorted(SRC.glob(name + ".*")))
-    key = hashlib.sha1(src.read_bytes() + repr((rows, per_row, cuts, force, 3)).encode()).hexdigest()[:16]
+    key = hashlib.sha1(src.read_bytes() + repr((rows, per_row, cuts, force, 4)).encode()).hexdigest()[:16]
     cache = pathlib.Path(tempfile.gettempdir()) / f"stylea-fig-{key}.pkl"
     if cache.exists():
         return pickle.loads(cache.read_bytes())
