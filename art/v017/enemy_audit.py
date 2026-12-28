@@ -53,10 +53,12 @@ def frame0(im: Image.Image, cw: int, ch: int, fx: int = 0, fy: int = 0) -> np.nd
     return np.asarray(im.convert("RGBA").crop((fx * cw, fy * ch, fx * cw + cw, fy * ch + ch))).copy()
 
 
-def measure(a: np.ndarray) -> dict:
-    """a: one RGBA frame. Solid = alpha >= 128 (soft shadows and auras are not the figure)."""
+def measure(a: np.ndarray, strip: bool = False) -> dict:
+    """a: one RGBA frame. In a strip the figure is the fully opaque pixels: the old strips' baked
+    contact shadow (alpha 175 or 110 in the bottom rows) is not the figure. A sheet may be drawn
+    partly see-through (De Caller): alpha 128 and up."""
     al = a[..., 3]
-    solid = al >= 128
+    solid = (al == 255) if strip else (al >= 128)
     soft = (al > 0) & ~solid
     if not solid.any():
         return {}
@@ -128,7 +130,7 @@ def audit() -> list:
         row = {"id": e["id"], "boss": bool(e.get("boss")), "radius": e.get("radius"), "appears": appears(e["id"], floors),
                "strip": e["sprite"], "strip_cell": [cw, ch], "strip_frames": n, "strip_commit": first_commit(rel),
                "strip_drawn": drawn_commit(rel),
-               "strip_m": measure(frame0(im, cw, ch)), "variants": sorted((e.get("variants") or {}).keys()),
+               "strip_m": measure(frame0(im, cw, ch), True), "variants": sorted((e.get("variants") or {}).keys()),
                "sheet": None}
         if anim and (TH / anim["sheet"]).exists():
             sim = Image.open(TH / anim["sheet"])
@@ -140,7 +142,7 @@ def audit() -> list:
         else:
             old = git_png(rel)
             if old is not None:
-                row["strip_before"] = measure(frame0(old, cw, ch))
+                row["strip_before"] = measure(frame0(old, cw, ch), True)
         rows.append(row)
     return rows
 

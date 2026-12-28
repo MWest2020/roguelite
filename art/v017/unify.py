@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""v0.17 enemy unify pass (docs/plans/enemy-art-audit.md): the older walk strips brought as close
-to the v0.17 sheets as a mechanical pass can bring them.
+"""v0.17 enemy unify pass (docs/plans/enemy-art-audit.md): what a mechanical pass can do for the
+older walk strips: one shadow convention and dark clothes that stand off the floor. It does not
+make them match the v0.17 sheets; that takes a redraw.
 
 Reads every strip from git commit REV (`git show REV:<path>`: the strips as art/v017/style_pass.py
 left them) and writes the processed file in place, so a second run gives the same bytes. No random
@@ -10,17 +11,26 @@ draws. Run it after style_pass.py if that one is ever run again.
 
 Which strips: every type of enemies.json WITHOUT an animated v0.17 sheet (`anim.sheet`): its
 `sprite`, its corruption `variants`, its pose frames (<base>-<pose>.png) and its `phase_sprite`.
-Cell sizes, frame counts and the feet row stay; no pixel changes its alpha, so the silhouette, the
-anchors and everything laid over a strip line up as before.
+Cell sizes and frame counts stay and no opaque pixel moves, so the figure, the anchors and
+everything laid over a strip line up as before. The only alpha that changes is the baked shadow's.
 
 Per frame:
-  1. the outer silhouette's line becomes exact ink #14121c (it was ink or a near-black navy);
-  2. the dark slate ramp (hair, suits, trousers: luma 0.09-0.45) is lifted off the floor's tone, so
-     a dark suit is a suit and not a hole in the room; hue kept;
-  3. the possessed teal (the glow rule of game/main.gd `_glow_texture`) is never touched: a pixel
+  1. the baked contact shadow goes. The strips carry one (art/chibi-v12 and art/detail-v14
+     `shadow_pad`): the pixels that are neither clear nor opaque, navy (21, 24, 34) at alpha 175
+     in the bottom rows (ink at alpha 110 under De Zwam). The script refuses a strip with any
+     other partly transparent pixel. They become fully transparent, because the game now draws
+     the contact shadow itself, the same ellipse as under a sheet (game/main.gd `_strip_shadow`),
+     and two shadows would lie on top of each other;
+  2. where a cleared shadow pixel touches the figure (under a shoe, where the shadow stood in for
+     the line) it becomes opaque ink #14121c, so the outline stays closed. These two are the only
+     alpha changes: shadow pixels go to 0 or to 255, nothing else moves;
+  3. the dark NEUTRAL ramp (slate hair, suits, trousers: luma 0.11-0.50 and saturation under 0.30,
+     fading out to nothing at 0.45) is lifted off the floor's tone, so a dark suit is a suit and
+     not a hole in the room; hue kept. Saturated darks (navy, brown, red, purple) stay: their hue
+     already parts them from the floor;
+  4. the possessed teal (the glow rule of game/main.gd `_glow_texture`) is never touched: a pixel
      is teal after the pass exactly when it was before.
-The contact shadow is not baked in: the game draws the same ellipse under a strip as under a sheet
-(game/main.gd `_shadow`).
+The outer line itself needed nothing: on the opaque pixels it was ink already.
 
 Provenance: art/v017/README.md, section "Enemy unify pass".
 """
@@ -71,30 +81,45 @@ def lift(l: np.ndarray) -> np.ndarray:
     return l + LIFT * np.minimum(up, down)
 
 
+SHADOWS = {((21, 24, 34), 175), ((0x14, 0x12, 0x1C), 110)}       # the baked contact shadows (colour, alpha)
+SAT_FULL = 0.30                  # the lift is whole under this saturation ((max - min) / max) ...
+SAT_NONE = 0.45                  # ... and nothing above this one
+
+
 def frame(a: np.ndarray) -> np.ndarray:
     out = a.copy()
-    solid = a[..., 3] >= 128
+    al = a[..., 3]
+    solid = al == 255
+    shadow = (al > 0) & ~solid
     if not solid.any():
         return out
-    glow = is_glow(a)
+    # 1. the baked shadow, and only that
+    kinds = {(tuple(int(v) for v in px[:3]), int(px[3])) for px in a[shadow]}
+    assert kinds <= SHADOWS, f"a partly transparent pixel that is not the baked shadow: {kinds - SHADOWS}"
+    out[shadow] = 0
+    glow = is_glow(a) & solid
     rgb = a[..., :3].astype(float)
     l = luma(rgb)
     line = solid & (l <= INK_L) & ~glow
-    n4 = nb4(solid)
-    ring = solid & ~(n4[0] & n4[1] & n4[2] & n4[3])             # the outer silhouette's pixels
-    # 1. the outer line: exact ink
-    out[ring & line, :3] = INK
-    # 2. the dark ramp, lifted (material only; lines inside the figure stay as they are)
     mat = solid & ~line & ~glow
-    nl = lift(l)
+    # 2. the line under the feet, where the shadow stood in for it
+    n4 = nb4(mat)
+    close = shadow & (n4[0] | n4[1] | n4[2] | n4[3])
+    out[close, :3] = INK
+    out[close, 3] = 255
+    # 3. the dark neutral ramp, lifted (material only; lines inside the figure stay as they are)
+    mx = rgb.max(-1)
+    sat = (mx - rgb.min(-1)) / np.maximum(mx, 1.0)
+    wgt = np.clip((SAT_NONE - sat) / (SAT_NONE - SAT_FULL), 0, 1)
+    nl = l + (lift(l) - l) * wgt
     k = np.where(l > 0, nl / np.maximum(l, 1e-6), 1.0)
     lifted = np.clip(np.rint(rgb * k[..., None]), 0, 255).astype(np.uint8)
     out[mat, :3] = lifted[mat]
-    # 3. the glow rule holds: a pixel the lift would carry into the rule keeps its old colour
-    stray = is_glow(out) & ~glow
+    # 4. the glow rule holds: a pixel the lift would carry into the rule keeps its old colour
+    stray = is_glow(out) & ~glow & solid
     out[stray] = a[stray]
     assert (is_glow(out) == glow).all()
-    assert (out[..., 3] == a[..., 3]).all()
+    assert (out[..., 3][solid] == 255).all() and set(np.unique(out[..., 3])) <= {0, 255}
     return out
 
 

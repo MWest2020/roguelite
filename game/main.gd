@@ -2159,12 +2159,27 @@ func _shadow(k: int, cell: Vector2i, off: Vector2, only_w := 0) -> void:
 
 
 ## Enemy unify pass (28 Dec 2026): the same contact shadow under a type that still walks on an old
-## strip (no shadow is baked into those either), so a room of old and new colleagues stands on one
-## floor. `feet`: where its feet are when it stands. The strip's pose (game/enemy_pose.gd) scales,
-## turns and lifts the sprite; the shadow is its child, so that is undone here: it stays flat on the
-## floor under the feet and only shrinks while the figure is off the ground.
+## strip, so a room of old and new colleagues stands on one floor. The strips had a dithered shadow
+## baked into their bottom rows; art/v017/unify.py took it out, so this is the only one (it would
+## have lifted, turned and flashed with the sprite). `feet`: where its feet are when it stands. The
+## strip's pose (game/enemy_pose.gd) scales, turns and lifts the sprite; the shadow is its child, so
+## that is undone here: it stays flat on the floor under the feet and only shrinks while the figure
+## is off the ground.
 func _strip_shadow(k: int, feet: Vector2) -> void:
 	var s := _enemy_sprites[k]
+	var sh := _shadow_child(s)
+	var sc := Vector2(maxf(absf(s.scale.x), 0.01), maxf(absf(s.scale.y), 0.01))
+	var lift := clampf((feet.y - s.position.y) / 6.0, 0.0, 0.5)
+	# On the floor under the soles (which stand `_strip_gap` rows above the cell's bottom, where
+	# the baked shadow was), under the sprite's own x (as `_shadow` does).
+	var at := Vector2(0.0, feet.y - s.position.y - 2.0 - _strip_gap(s.texture, s.hframes))
+	sh.position = at.rotated(-s.rotation) / sc
+	sh.rotation = -s.rotation
+	sh.scale = Vector2(1.0 - lift, 1.0 - lift) / sc
+
+
+## The contact shadow node of a strip's sprite (made on first use), at the width for its cell.
+func _shadow_child(s: Sprite2D) -> Sprite2D:
 	var sh: Sprite2D = s.get_node_or_null("shadow")
 	if sh == null:
 		sh = Sprite2D.new()
@@ -2178,13 +2193,30 @@ func _strip_shadow(k: int, feet: Vector2) -> void:
 		_shadow_tex[w] = _shadow_texture(w)
 	sh.texture = _shadow_tex[w]
 	sh.visible = true
-	var sc := Vector2(maxf(absf(s.scale.x), 0.01), maxf(absf(s.scale.y), 0.01))
-	var lift := clampf((feet.y - s.position.y) / 6.0, 0.0, 0.5)
-	# On the floor at the standing feet's height, under the sprite's own x (as `_shadow` does).
-	var at := Vector2(0.0, feet.y - s.position.y - 2.0)
-	sh.position = at.rotated(-s.rotation) / sc
-	sh.rotation = -s.rotation
-	sh.scale = Vector2(1.0 - lift, 1.0 - lift) / sc
+	return sh
+
+
+## Empty rows under the lowest opaque pixel of a strip's first frame, the standing one (the old
+## strips stand 2 px above their cell's bottom, where their baked shadow used to be; the walk's
+## dip frame sinks into those rows). Read once per texture.
+var _strip_gaps := {}
+func _strip_gap(tex: Texture2D, frames := 1) -> float:
+	if not _strip_gaps.has(tex):
+		var img := tex.get_image()
+		if img.is_compressed():
+			img.decompress()
+		var gap := 0
+		var found := false
+		for y in range(img.get_height() - 1, maxi(img.get_height() - 9, -1), -1):
+			for x in img.get_width() / maxi(frames, 1):
+				if img.get_pixel(x, y).a > 0.99:
+					found = true
+					break
+			if found:
+				break
+			gap += 1
+		_strip_gaps[tex] = float(gap) if found else 0.0
+	return _strip_gaps[tex]
 
 
 func _shadow_texture(w: int) -> ImageTexture:
@@ -2250,6 +2282,9 @@ func _free_anim(at: Vector2, t: int, rank: int) -> void:
 			if float(ph[0]) < lowest and ph[1] != null:
 				lowest = float(ph[0])
 				sheet = ph[1]
+	var old_fsh: Node = fs.get_node_or_null("shadow")
+	if old_fsh != null:
+		old_fsh.visible = false
 	if sheet != null:
 		var cell: Vector2i = _anim_cells[t]
 		fs.texture = sheet
@@ -2277,6 +2312,11 @@ func _free_anim(at: Vector2, t: int, rank: int) -> void:
 	fs.z_index = 0
 	fs.visible = true
 	_own_rim(fs)
+	# Enemy unify pass: the strip's shadow goes on under the freed figure (`_freed_step` shrinks it
+	# away as the figure collapses), so it neither pops nor vanishes at the moment it is freed.
+	fs.scale = Vector2.ONE
+	fs.rotation = 0.0
+	_shadow_child(fs).position = Vector2(0.0, -2.0 - _strip_gap(fs.texture, fs.hframes))
 	var life := FREED_BOSS if rank >= 2 else FREED_SECONDS
 	_freed.append([fs, life, life, GameView.to_screen(at) + Vector2(0, FEET), rank, false])
 
@@ -2368,6 +2408,13 @@ func _freed_step(dt: float) -> void:
 		fs.scale = Vector2(sx, sy)
 		var jitter: float = float((int(float(f[1]) * 60.0) % 3) - 1) if p > 0.2 else 0.0
 		fs.position = (f[3] as Vector2) - Vector2(-jitter, h * 0.5 * (1.0 - sy))
+		# Its contact shadow stays flat on the floor and shrinks away with the collapse.
+		var fsh: Sprite2D = fs.get_node_or_null("shadow")
+		if fsh != null:
+			var left := 1.0 if p < 0.2 else clampf(1.0 - (p - 0.2) / 0.55, 0.0, 1.0)
+			fsh.visible = left > 0.05
+			fsh.scale = Vector2(left / sx, left / sy)
+			fsh.position = Vector2(0.0, ((f[3] as Vector2).y - fs.position.y - 2.0 - _strip_gap(fs.texture, fs.hframes)) / sy)
 		keep.append(f)
 	_freed = keep
 
