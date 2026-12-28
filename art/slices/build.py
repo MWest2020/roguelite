@@ -200,7 +200,7 @@ B_FRONT = [
 B_EXIT = (852, 318)
 B_ENTRY = (640, 430)
 # A figure's standing height on the 960 x 540 screen, and how much finer its texture is.
-B_HEIGHT = {"hero": 122, "klant": 114, "stagiair": 124, "pm": 130}
+B_HEIGHT = {"hero": 142, "klant": 132, "stagiair": 144, "pm": 150}
 B_TEX = 1.5
 # Sheets: six walk frames and six action frames per facing (f: seen from the front, walking to the
 # lower right; b: seen from the back, walking to the upper right). CUTS part figures that touch.
@@ -357,7 +357,7 @@ A_V = (0.0, 454.0 / 448.0)
 A_WALK = [(205, 300), (505, 300), (505, 258), (562, 258), (562, 222), (765, 222), (765, 250), (805, 250), (805, 305),
           (1140, 305), (1140, 585), (850, 585), (850, 640), (795, 640), (795, 676), (740, 676), (740, 700), (606, 700),
           (606, 676), (505, 676), (505, 592), (205, 592)]
-A_ROOM = 40
+A_ROOM = 56
 A_FIGS = 40
 A_DITHER = 5.0
 # The sheets' own pixel is this many picture pixels (measured: the model draws one pitch).

@@ -84,7 +84,7 @@ func test_style_a_keeps_its_palette() -> void:
 	var palette := {}
 	for h in _json("res://art/slices/palette-a.json").get("colors", []):
 		palette[Color(str(h)).to_rgba32()] = true
-	check(palette.size() >= 16 and palette.size() <= 80, "a fixed palette of at most 80 colours (%d)" % palette.size())
+	check(palette.size() >= 16 and palette.size() <= 96, "a fixed palette of at most 96 colours (%d)" % palette.size())
 	var files := ["room.png", "fx/key.png"]
 	for f in FIGURES:
 		files.append(f + ".png")

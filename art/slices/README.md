@@ -59,7 +59,7 @@ frame's.
   and stands every frame on one foot point. What glows cyan (the eyes) is written as a second
   sheet and drawn over the room's dark. Left is right mirrored.
 
-The palette is 40 colours found on the room and 40 on the figures.
+The palette is 56 colours found on the room and 40 on the figures.
 
 ## What is done by hand
 
