@@ -21,7 +21,7 @@ checks it (sizes multiples of 4, alpha 0 or 255, palette colours only).
 | `src/computers.jpg` | `props/screen*.png`, `props/crt*.png`, `props/tower*.png` (45: three computers on their carts, each with four screen faces and three hit stages, the suspicious monitor's two faces, the broken heap) | 2: the first sheet's computers stood turned at an angle and half again too large; made again asking for a flat front view and a small figure |
 | `src/terminals.jpg` | `props/terminal.png`, `terminal-b.png`, `terminal-c.png` and their `-lit` looks | 3: turned at an angle; then front view; then asked smaller (the model drew the same number of pixels larger; the third is kept) |
 | `src/vending.jpg` | `props/vending-snack.png`, `vending-coffee.png` (and `-lit`), `vending-empty.png` | 4: one call failed on the service's capacity; then two sizes, the last kept |
-| `src/title.jpg` | `title/title.png` (640 x 360 by the picture's own pixels, a fifth darker, the palette with an ordered 4 x 4 dither) | 1 (an earlier call had a wrong reference path and made nothing) |
+| `src/title.jpg` | `title/title.png`: only the furniture along the wall is the generated picture (640 x 360 by its own pixels, the palette, no dither); the wall, the floor's tiles, the doorway, its beam and the screens' light are painted in code in flat steps (`build.py` `title`) | 1 (an earlier call had a wrong reference path and made nothing) |
 
 **Painted on the cut sprites by code** (so a variant differs from its base only where it should):
 what a screen shows (the model leaves every screen flat magenta: the AI's teal face, the
@@ -31,7 +31,7 @@ machines (everything inside the outline a step dimmer).
 
 ## Drawn in code (`draw.py`, 35 pictures)
 
-No model and no pixel of the game's sprites: each is drawn at its style A size from shapes and
+No model and no pixel of the game's sprites (shots and bursts drawn a second time after the first review: a bright core and a baked streak on the shots that turn with their flight, hard-cornered shards and chips for the bursts and the dust): each is drawn at its style A size from shapes and
 small pixel maps in `draw.py`, with the game's sprite of the same path as the design to follow
 (what the thing is, its shape family, its colour role).
 
