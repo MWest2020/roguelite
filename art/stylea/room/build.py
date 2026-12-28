@@ -262,9 +262,9 @@ C = {k: rgb(v) for k, v in {
 # furniture the game stands there (game/room_view.gd BACK_WALL_DECOR) and beside the door.
 PANELS = [160, 480]          # (theme.json lighting.panels, 4/3)
 DECOR = [
-    [["whiteboard", 262, 29], ["clock", 366, 31], ["corkboard", 600, 30]],
-    [["poster", 262, 27], ["vent", 372, 32], ["window", 598, 27]],
-    [["window", 262, 27], ["corkboard", 372, 31], ["poster", 602, 27]],
+    [["whiteboard", 262, 29], ["clock", 358, 31], ["corkboard", 480, 38]],
+    [["poster", 262, 27], ["clock", 358, 31], ["vent", 480, 40]],
+    [["window", 262, 27], ["vent", 480, 40]],
 ]
 # Floor cables per base: polylines on the grid (the frame has none; the game's bases do).
 CABLES = [
@@ -459,6 +459,35 @@ def furniture() -> dict:
     return out
 
 
+def lit(s: np.ndarray) -> np.ndarray:
+    """A note's look while the player stands at it: its ink outline turned light."""
+    out = s.copy()
+    m = (s[..., 3] > 0) & (s[..., :3] == INK).all(-1)
+    a = s[..., 3] > 0
+    pad = np.pad(a, 1)
+    inner = pad[1:-1, :-2] & pad[1:-1, 2:] & pad[:-2, 1:-1] & pad[2:, 1:-1]
+    out[m & ~inner, :3] = rgb("#C4C8CC")
+    return out
+
+
+def notes(wall: dict) -> dict:
+    """The readable notes of a room (game/object_layer.gd): the whiteboard and the poster on the
+    wall, the fridge, the sticky note; each with its lit look."""
+    _, _, white, _, _, _, poster, _, _ = pieces("doors-decor", 9, 3)
+    out = {}
+    out["props/whiteboard.png"] = canvas(finish(fit(white, 44, 28)), 44, 28)
+    out["props/poster.png"] = canvas(finish(fit(poster, 24, 28)), 24, 28)
+    try:
+        fridge, postit = pieces("notes", 2, 3)
+        out["props/fridge.png"] = canvas(finish(fit(fridge, 28, 48)), 28, 48)
+        out["props/postit.png"] = canvas(finish(fit(postit, 12, 12)), 12, 12)
+    except SystemExit as e:
+        print(f"  {e}")
+    for k in list(out):
+        out[k.replace(".png", "-lit.png")] = lit(out[k])
+    return out
+
+
 def sheet(pics: dict, path: pathlib.Path, scale: int = 3) -> None:
     w = sum(p.shape[1] + 6 for p in pics.values()) + 6
     h = max(p.shape[0] for p in pics.values()) + 8
@@ -494,6 +523,7 @@ def main() -> None:
         "room/front-wall.png": front_wall(),
     }
     pics.update(furniture())
+    pics.update(notes(wall))
     for rel, p in pics.items():
         save(p, rel)
     if check:
@@ -501,7 +531,7 @@ def main() -> None:
         sheet({k: v for k, v in wall.items()}, CHECK / "wall.png", 4)
     # Every picture on the palette, alpha 0 or 255.
     pal = {tuple(c) for c in PAL}
-    for p in sorted((OUT / "room").glob("*.png")):
+    for p in [OUT / rel for rel in pics] + sorted((OUT / "room").glob("base*.png")):
         a = np.asarray(Image.open(p).convert("RGBA")).reshape(-1, 4)
         assert set(np.unique(a[:, 3])) <= {0, 255}, p
         assert {tuple(c) for c in np.unique(a[a[:, 3] > 0][:, :3], axis=0)} <= pal, p
