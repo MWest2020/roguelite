@@ -1226,3 +1226,34 @@ Known limits: the head does not turn or tilt; the far arm disappears behind the 
 frames of the eight (by design, but a piece held in that hand goes with it); the worn pieces are
 still the chibi-era drawings moved by anchor, so a shoe piece on a rolling foot is moved, not
 rolled; nobody has a run cycle (the game has one walking speed per character).
+
+## Enemy unify pass (28 Dec 2026)
+
+The audit behind it, with the table of all 47 types, is `docs/plans/enemy-art-audit.md`.
+
+- **Provenance.** Made by Claude (claude-fable-5-2), 28 Dec 2026, as code from our own art. No image
+  model, no prompt-to-image step, no reference images from outside this repository. Two
+  deterministic scripts (Pillow + numpy, no random draws).
+- **`unify.py`**: the 75 walk strips of the 29 types without an animated sheet (their `sprite`,
+  corruption `variants`, `boss-klant-yell.png`, `boss-purpose-grijs.png`), read from git commit
+  `89291a4` (the strips as `style_pass.py` left them) and written in place, so a second run gives
+  the same bytes. Run it after `style_pass.py` if that one is ever run again.
+  - The baked contact shadow goes (`shadow_pad` of `art/chibi-v12` and `art/detail-v14`: navy
+    (21, 24, 34) at alpha 175 in the bottom rows, ink at alpha 110 under De Zwam): 15 318 pixels,
+    of which 10 (where the shadow stood in for the line under a shoe) become opaque ink and the
+    rest clear. These are the only alpha changes; the script refuses a strip with any other
+    partly transparent pixel. The game draws the shadow instead (below).
+  - The dark neutral ramp (luma 0.11-0.50, saturation under 0.30, fading to nothing at 0.45:
+    slate suits, hair, trousers) rises by a tent that peaks at +0.085 at luma 0.19, hue kept, so
+    dark clothes stand off the floor. Saturated darks and the lines inside the figure stay.
+  - The outline is not changed: on the opaque pixels it was ink already. Cells and frame counts
+    are as they were. A pixel is possessed teal after the pass exactly when it was before.
+  - Run: `cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/v017/unify.py [check dir]`
+    (with a check dir: before / after sheets at 4x and 1x).
+- **`enemy_audit.py`**: measures every type (cell, figure height, share of the silhouette edge
+  that is ink, colours, luma, walk frames, where it appears) into `docs/images/enemy-audit.json`
+  and draws `docs/images/enemy-generations.png` (frame 0 of every type at 4x on four of the
+  game's floors, grouped by generation under coloured bars; no text).
+- **In the game, not in the sprites** (`game/main.gd`): the one contact shadow under a strip type
+  (`_strip_shadow`, the same ellipse as under a sheet, in place of the baked one) and the strips'
+  eye glow at the sheets' strength.
