@@ -3,25 +3,20 @@ extends Node2D
 ## Style A's room light (docs/reference/style-a.md §4: "rooms are dark and cool, things that
 ## matter glow"): what gives light in the frame gives light here. An open door throws its violet
 ## beam across the floor, a live computer and the lore terminal a cool pool in front of them.
-## Laid over the room and under the figures (a figure does not take the room's light), added in
-## flat steps; the palette pass turns each step's edge into the ordered dither of §4.
+## Laid over the room and under the figures (a figure does not take the room's light), in
+## flat steps (mixed towards the light's colour, not added: violet added to a teal floor is blue);
+## the palette pass turns each step's edge into the ordered dither of §4.
 ## View only: it reads the room, draws no random thing and changes nothing.
 
 const BEAM := Color("#6B3FD8")
 const SCREEN := Color("#2DE2C4")
 const TERMINAL := Color("#4DA3FF")
 ## Alpha of one step; a glow is STEPS steps laid over each other, each smaller.
-const STEP := 0.1
+const STEP := 0.16
 const STEPS := 3
 
 ## The game scene (main.gd): its `sim` is read every frame.
 var host: Node
-
-
-func _ready() -> void:
-	var add := CanvasItemMaterial.new()
-	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	material = add
 
 
 func _process(_delta: float) -> void:
