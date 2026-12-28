@@ -4566,10 +4566,30 @@ func _stress(n: int) -> void:
 
 func _record(path: String, last: bool) -> void:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	# `--reel-of=player|<enemy id>` (with --record): only a 128 x 128 crop of the buffer round that
+	# figure (the first one of that type alive), for a clip of one figure's motion in the game.
+	var who := str(config.get("reel_of", ""))
+	var at := Vector2(-1, -1)
+	if who == "player":
+		at = _player.position + position
+	elif not who.is_empty():
+		for k in sim.enemies.count:
+			if sim.enemies.alive[k] != 0 and str(pack.enemy_defs()[sim.enemies.type[k]].get("id", "")) == who:
+				at = _enemy_sprites[k].position + position
+				break
 	await RenderingServer.frame_post_draw
 	if not is_inside_tree():
 		return
-	get_viewport().get_texture().get_image().save_png(path)
+	var img := get_viewport().get_texture().get_image()
+	if not who.is_empty():
+		if at.x >= 0.0:
+			var k := float(img.get_width()) / GameView.SIZE.x
+			var c := Vector2i((at * k).round()) - Vector2i(64, 96)
+			var crop := Image.create_empty(128, 128, false, img.get_format())
+			crop.blit_rect(img, Rect2i(c, Vector2i(128, 128)), Vector2i.ZERO)
+			crop.save_png(path)
+	else:
+		img.save_png(path)
 	if last:
 		get_tree().quit()
 
@@ -4681,6 +4701,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["look"] = a.substr(7).to_lower()
 		elif a == "--look-report":
 			c["look_report"] = true
+		elif a.begins_with("--reel-of="):
+			c["reel_of"] = a.substr(10)
 		elif a.begins_with("--record="):
 			# (a style slice only: every third frame as a PNG in this folder, until --frames)
 			c["record"] = a.substr(9)
