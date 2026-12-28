@@ -31,6 +31,23 @@ void fragment() {
 }"
 
 var _rect: ColorRect
+var _web: JavaScriptObject
+var _t := 0.0
+
+
+func _ready() -> void:
+	if OS.has_feature("web"):
+		_web = JavaScriptBridge.get_interface("window")
+
+
+## For a measurement from outside (a browser probe of a preview): the frame rate, twice a second.
+func _process(delta: float) -> void:
+	if _web == null:
+		return
+	_t += delta
+	if _t >= 0.5:
+		_t = 0.0
+		_web.styleaFps = int(Engine.get_frames_per_second())
 
 
 static func make(pack: ThemePack) -> PalettePass:
