@@ -429,9 +429,9 @@ def title() -> None:
     k = 640 / rgb.shape[1]
     xs = np.clip(((np.arange(640) + 0.5) / k).astype(int), 0, rgb.shape[1] - 1)
     ys = np.clip(((np.arange(360) + 0.5) / k).astype(int), 0, rgb.shape[0] - 1)
-    # A night scene behind a logo and a menu: a fifth darker than delivered, then the palette with
-    # the room light's ordered dither.
-    small = snap(np.clip(rgb[ys][:, xs].astype(np.float64) * 0.8, 0, 255).astype(np.uint8), 4.0)
+    # A night scene behind a logo and a menu: a quarter darker than delivered, then the palette.
+    # Only a light ordered dither (1.5 steps): at 4 the flat wall and every tile came out speckled.
+    small = snap(np.clip(rgb[ys][:, xs].astype(np.float64) * 0.75, 0, 255).astype(np.uint8), 1.5)
     (OUT / "title").mkdir(parents=True, exist_ok=True)
     Image.fromarray(small).save(OUT / "title" / "title.png", optimize=True)
 
