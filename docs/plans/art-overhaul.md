@@ -431,6 +431,26 @@ idle is a standing pose, the folder is gone); shots as flat stickers and round s
 (redrawn with a core, a rim and a short streak; bursts as shards); a title with a blotched door
 and speckled tiles (repainted in clean steps).
 
+### The preview and its frame rate
+
+https://preview-stylea.roguelite-playtest.pages.dev/ (branch `preview/stylea`, `preview.cfg`:
+`start_floor=1`, `look=a`): the game itself from the title, a normal floor-1 run in style A, the
+seed and "Style A · build <commit>" in the corner. `?look=off` plays the same build in the game's
+own look, `?seed=CODE` a chosen seed.
+
+Checked in a fresh headless Chromium, memory-capped at 1.5 GB, at 844 x 390 (touch, the buffer at
+1x) and 1280 x 720 (2x): the title, through the menus with the keyboard into a run, walking and
+shooting for 25 seconds, no page errors. The host has no GPU (software rendering, load about 6),
+so the numbers compare builds and say nothing about a phone:
+
+| Build | 844 x 390 | 1280 x 720 |
+|---|---|---|
+| Style A (this preview) | 9-20 fps (mostly 13-20) | 7-12 fps |
+| The same build with `?look=off` | 12-20 fps | not measured in a run (28 Dec, v017: 5-6 fps) |
+
+The 640 x 360 buffer and the palette pass cost nothing that shows against the game's own look
+here; the pass is one look-up per pixel.
+
 ### What is left, per floor
 
 Counted from `floors.json` and `stylea/figures.json` (colleagues include a floor's elite groups).
@@ -481,6 +501,6 @@ for the view layer, HUD, menus, fonts"), is done except the HUD panels. That mov
 
 | Phase | What | Where it stands |
 |---|---|---|
-| 1 | The style lock; the engine path behind the flag; floor 1 (room kit, four characters, three colleagues, three bosses, objects, pickups, shots, effects, title); a preview | done 29 Dec 2026 (PRs #160 and the floor-1 PR); the preview: https://preview-stylea.roguelite-playtest.pages.dev/ |
+| 1 | The style lock; the engine path behind the flag; floor 1 (room kit, four characters, three colleagues, three bosses, objects, pickups, shots, effects, title); a preview | done 29 Dec 2026 (PRs #160 and #161); the preview: https://preview-stylea.roguelite-playtest.pages.dev/ |
 | 2 | Floors 2-8: seven departments' room kits, 26 colleagues, quarter 1's bosses and C.T.H.U.L.H.U., corruption stages, worn items, item and status icons | open |
 | 3 | Floors 9-14 and quarter 3: the space floors, the Greats, the arenas; Senior forms, NPCs, familiars, menu pictures; Mark's go and the flag goes | open |
