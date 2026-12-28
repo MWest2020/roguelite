@@ -43,15 +43,27 @@ static func parse_floor(text: String) -> int:
 	return n if n >= 1 and n <= MAX_FLOOR else 0
 
 
-## The seed code an address or a typed text asks for: normalised (RngStreams.normalize: upper
-## case, characters outside the seed alphabet dropped, padded or cut to 8), or "" when the text
-## holds no seed character at all.
-static func parse_seed(text: String) -> String:
-	var kept := 0
-	for c in text.to_upper():
+## The seed characters in a pasted or addressed text, upper-cased, in order, never padded:
+## "Seed KANTRFGH", "seed: kant-rfgh" and " KANTRFGH\n" all give KANTRFGH (a leading word "seed"
+## before a separator is a label, not part of the code; spaces, dashes and other characters
+## outside the seed alphabet are dropped).
+static func clean_seed(text: String) -> String:
+	var t := text.strip_edges().to_upper()
+	if t.begins_with("SEED") and t.length() > 4 and not RngStreams.ALPHABET.contains(t[4]):
+		t = t.substr(4)
+	var out := ""
+	for c in t:
 		if RngStreams.ALPHABET.contains(c):
-			kept += 1
-	return RngStreams.normalize(text) if kept > 0 else ""
+			out += c
+	return out
+
+
+## The seed the address's `?seed=` asks for: exactly 8 seed characters once cleaned
+## (clean_seed), else "" (the game then ignores it and says so; it is never padded or cut into
+## some other seed behind the player's back).
+static func address_seed(text: String) -> String:
+	var code := clean_seed(text)
+	return code if RngStreams.is_valid(code) else ""
 
 
 ## The start floor in preview.cfg's text, or 0 when it names none. One line `start_floor=N`;
@@ -86,7 +98,29 @@ static func start_floor(address_floor: String, preview: int, fallback := 1) -> i
 	return maxi(fallback, 1)
 
 
-## True when the address or the preview file (not the fallback) starts runs on a later floor: such
-## a session keeps no progress.
+## True when the address or the preview file (not the fallback) starts runs on a later floor.
 static func is_preview_start(address_floor: String, preview: int) -> bool:
 	return start_floor(address_floor, preview, 1) > 1
+
+
+## Does this session read and write the player's progress files? Never for the bot, a
+## screenshot, a test (no_settings, no_progress) or a menu screenshot (show_front), as before;
+## and (v0.17) never in a preview session, one whose runs start on a later floor through the
+## address or preview.cfg: a preview is no career. main.gd sets `_keep_progress` from this.
+static func keeps_progress(config: Dictionary, address_floor: String, preview: int) -> bool:
+	if config.get("bot", false) or config.has("screenshot") or config.get("no_progress", false) \
+			or config.get("no_settings", false) or config.has("show_front"):
+		return false
+	return not is_preview_start(address_floor, preview)
+
+
+## May this build carry a preview.cfg? Only a preview build: the environment says so
+## (ROGUELITE_PREVIEW=1) or the branch is `preview/<topic>`. tests/unit/test_seeds.gd fails the
+## build when the file is committed anywhere else, so it never reaches a release.
+static func preview_file_allowed(env_flag: String, branches: Array) -> bool:
+	if env_flag.strip_edges() in ["1", "true", "yes"]:
+		return true
+	for b in branches:
+		if str(b).begins_with("preview/"):
+			return true
+	return false

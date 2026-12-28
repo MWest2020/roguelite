@@ -4,8 +4,8 @@ UI_ROOM,Room %d,Kamer %d
 UI_FREED,Freed %d,Bevrijd %d
 UI_NEW_ITEM,New item: %s,Nieuw item: %s
 UI_DOWN,System down. Rebooting...,Systeem plat. Opnieuw opstarten...
-UI_HINT_MOUSE,WASD/arrows/left stick: move   hold the left mouse button: shoot at the pointer   right stick: shoot   O/Esc: options and language   R/Start: new seed   F11: full screen,WASD/pijltjes/linkerstick: lopen   linkermuisknop vasthouden: schieten naar de muis   rechterstick: schieten   O/Esc: opties en taal   R/Start: nieuwe seed   F11: volledig scherm
-UI_HINT_CLASSIC,WASD/left stick: move   arrows/right stick/left mouse button: shoot   O/Esc: options and language   R/Start: new seed   F11: full screen,WASD/linkerstick: lopen   pijltjes/rechterstick/linkermuisknop: schieten   O/Esc: opties en taal   R/Start: nieuwe seed   F11: volledig scherm
+UI_HINT_MOUSE,WASD/arrows/left stick: move   hold the left mouse button: shoot at the pointer   right stick: shoot   O/Esc: options and language   R/Start: new run   F11: full screen,WASD/pijltjes/linkerstick: lopen   linkermuisknop vasthouden: schieten naar de muis   rechterstick: schieten   O/Esc: opties en taal   R/Start: nieuwe run   F11: volledig scherm
+UI_HINT_CLASSIC,WASD/left stick: move   arrows/right stick/left mouse button: shoot   O/Esc: options and language   R/Start: new run   F11: full screen,WASD/linkerstick: lopen   pijltjes/rechterstick/linkermuisknop: schieten   O/Esc: opties en taal   R/Start: nieuwe run   F11: volledig scherm
 UI_DEBUG,projectiles %d  merged %d  flat %d  tick %.2f ms  fps %d,projectielen %d  samengevoegd %d  vlak %d  tick %.2f ms  fps %d
 UI_THEME_ERRORS,Theme data errors: %d (see log),Fouten in themadata: %d (zie log)
 UI_ITEM_COPIES,%s x%d,%s x%d
@@ -242,12 +242,17 @@ UI_SEED_REPLAY,"Replay it: main menu, Seeded run","Opnieuw spelen: hoofdmenu, Ru
 UI_PREVIEW_START,"Preview: started on floor %d, not saved","Preview: gestart op verdieping %d, niet opgeslagen"
 UI_FRONT_SEED,Seeded run,Run met seed
 UI_FRONT_SEED_TITLE,Seeded run,Run met seed
-UI_FRONT_SEED_SUB,"Same seed, same floors and loot","Zelfde seed, zelfde verdiepingen en buit"
+UI_FRONT_SEED_SUB,"Same seed and character: same floors and loot","Zelfde seed en personage: zelfde verdiepingen en buit"
 UI_FRONT_SEED_DAILY,Daily seed,Dagseed
 UI_FRONT_SEED_GO,Start,Start
-UI_FRONT_SEED_HELP,"A seed is 8 characters; it is in the corner of every run. The daily seed is the same for everyone today (UTC). Seeded runs count like any other run.","Een seed is 8 tekens; hij staat in de hoek van elke run. De dagseed is voor iedereen vandaag dezelfde (UTC). Een run met seed telt gewoon mee."
-UI_FRONT_SEED_KEYS,TYPE OR PICK A KEY   ENTER: START   BACKSPACE: ERASE   ESC: BACK,TYP OF KIES EEN TOETS   ENTER: BEGINNEN   BACKSPACE: WISSEN   ESC: TERUG
+UI_FRONT_SEED_HELP,"A seed is 8 characters; it is in the corner of every run. A seeded run offers every item, also the ones you have not unlocked, so it is the same run for everyone. The daily seed changes at 00:00 UTC. Seeded runs count like any other run.","Een seed is 8 tekens; hij staat in de hoek van elke run. Een run met seed biedt elk item aan, ook wat je nog niet hebt vrijgespeeld: zo is het voor iedereen dezelfde run. De dagseed wisselt om 00:00 UTC. Een run met seed telt gewoon mee."
+UI_FRONT_SEED_KEYS,"TYPE, OR ARROWS + SPACE   ENTER: START   BACKSPACE: ERASE   ESC: BACK","TYP, OF PIJLTJES + SPATIE   ENTER: BEGINNEN   BACKSPACE: WISSEN   ESC: TERUG"
 UI_FRONT_SEED_KEYS_TOUCH,"TAP THE KEYS OR THE DAILY SEED, THEN START","TIK DE TOETSEN OF DE DAGSEED, DAN START"
 UI_FRONT_SEED_SHORT,A seed has %d characters.,Een seed heeft %d tekens.
 UI_FRONT_SEED_BAD,"Seeds use A-Z and 2-9, without I, L and O.","Een seed gebruikt A-Z en 2-9, zonder I, L en O."
 UI_FRONT_SEED_ON,Seeded run: %s,Run met seed: %s
+UI_FRONT_SEED_FULL,The seed is full. Backspace erases.,De seed is vol. Backspace wist.
+UI_SHIFT_HOME_SEED,Q / R: go home (same seed again),Q / R: naar huis (zelfde seed opnieuw)
+UI_SHIFT_HOME_SEED_TOUCH,CARD: go home (same seed again),KAART: naar huis (zelfde seed opnieuw)
+UI_PREVIEW_NOT_SAVED,"Preview session: not saved","Previewsessie: niet opgeslagen"
+UI_SEED_IGNORED,"Address: seed ignored (8 characters, A-Z and 2-9)","Adres: seed genegeerd (8 tekens, A-Z en 2-9)"

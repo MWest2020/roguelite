@@ -91,6 +91,9 @@ var daily_code := ""
 ## The picked key: x 0..7, y 0..3 on the keyboard (the last cell erases); y 4 the buttons' row
 ## (x 0..3 the daily seed, 4..7 Start).
 var seed_cur := Vector2i.ZERO
+## True once the arrows (or the stick) moved the pick: Enter then presses the picked key, as it
+## does on every other menu. While the player only types, Enter starts.
+var seed_nav := false
 const SEED_COLS := 8
 const SEED_ROWS := 4
 var _t := 0.0
@@ -277,14 +280,25 @@ func press(action: String) -> Dictionary:
 			match action:
 				"left":
 					seed_cur.x = posmod(seed_cur.x - (4 if seed_cur.y == SEED_ROWS else 1), SEED_COLS)
+					seed_nav = true
 				"right":
 					seed_cur.x = posmod(seed_cur.x + (4 if seed_cur.y == SEED_ROWS else 1), SEED_COLS)
+					seed_nav = true
 				"up":
 					seed_cur.y = posmod(seed_cur.y - 1, SEED_ROWS + 1)
+					seed_nav = true
 				"down":
 					seed_cur.y = posmod(seed_cur.y + 1, SEED_ROWS + 1)
+					seed_nav = true
 				"ok":
 					_seed_key()
+				"enter":
+					# The keyboard's Enter: the picked key or button once the arrows moved the
+					# pick; straight to Start while the player only typed.
+					if seed_nav or seed_cur.y >= SEED_ROWS:
+						_seed_key()
+					else:
+						_seed_submit()
 				"submit":
 					_seed_submit()
 				"delete", "backspace":
@@ -320,7 +334,9 @@ func _menu_ok() -> Dictionary:
 		"seed":
 			challenge = ""
 			seed_code = ""
+			seed_entry = ""
 			seed_cur = Vector2i.ZERO
+			seed_nav = false
 			state = S.SEED
 		"challenges":
 			state = S.CHALLENGES
@@ -344,7 +360,10 @@ func _seed_key() -> void:
 		return
 	var k := seed_cur.y * SEED_COLS + seed_cur.x
 	if k < RngStreams.ALPHABET.length():
-		seed_type(RngStreams.ALPHABET[k])
+		_seed_add(RngStreams.ALPHABET[k])
+		# The eighth character picked: the pick goes to Start.
+		if seed_entry.length() == RngStreams.CODE_LENGTH:
+			seed_cur = Vector2i(SEED_COLS / 2, SEED_ROWS)
 	else:
 		press("backspace")
 
@@ -366,9 +385,18 @@ func _seed_submit() -> void:
 	state = S.CHARS
 
 
-## Typed (or pasted) text on the seed screen: the seed alphabet's characters go into the boxes
-## (lower case too) until they are full; anything else is refused with a line that says why (the
-## alphabet has no 0/O or 1/I/L, so a seed read aloud is unambiguous).
+## One seed character into the next box; with the boxes full a line says so (nothing is dropped
+## silently).
+func _seed_add(c: String) -> void:
+	if seed_entry.length() >= RngStreams.CODE_LENGTH:
+		notice(tr("UI_FRONT_SEED_FULL"))
+	else:
+		seed_entry += c
+
+
+## Typed text on the seed screen: the seed alphabet's characters go into the boxes (lower case
+## too); anything else is refused with a line that says why (the alphabet has no 0/O or 1/I/L, so
+## a seed read aloud is unambiguous). Typing takes Enter back to "start" (seed_nav).
 func seed_type(text: String) -> void:
 	if state != S.SEED:
 		return
@@ -378,10 +406,26 @@ func seed_type(text: String) -> void:
 			continue
 		if not RngStreams.ALPHABET.contains(c):
 			refused = true
-		elif seed_entry.length() < RngStreams.CODE_LENGTH:
-			seed_entry += c
+		else:
+			_seed_add(c)
+			seed_nav = false
 	if refused:
 		notice(tr("UI_FRONT_SEED_BAD"))
+
+
+## Pasted text replaces what is in the boxes: its seed characters, a leading "seed" label and
+## separators dropped (StartParams.clean_seed), cut to eight. Text without any is refused.
+func seed_paste(text: String) -> void:
+	if state != S.SEED:
+		return
+	var code := StartParams.clean_seed(text)
+	if code.is_empty():
+		notice(tr("UI_FRONT_SEED_BAD"))
+		return
+	seed_entry = code.substr(0, RngStreams.CODE_LENGTH)
+	seed_nav = false
+	if seed_entry.length() == RngStreams.CODE_LENGTH:
+		seed_cur = Vector2i(SEED_COLS / 2, SEED_ROWS)
 
 
 ## The game opened file k: on to the main menu, the file's own character picked.
@@ -1394,7 +1438,8 @@ func _seed_screen() -> void:
 		var ready := k == 0 or RngStreams.is_valid(seed_entry)
 		draw_rect(r, Color(_c("player"), 0.25) if on else Color(_c("night"), 0.9))
 		draw_rect(r, _c("player") if on else _c("slate"), false, 2.0 if on else 1.0)
-		var col: Color = _c("player") if on else (_c("paper") if ready else _c("wall"))
+		# (Start before the boxes are full: dimmer than ready, still plainly a button.)
+		var col: Color = _c("player") if on else (_c("paper") if ready else _c("desk"))
 		if k == 1:
 			_centred(_font, 16, tr("UI_FRONT_SEED_GO"), r.end.y - 6.0, col, mid_x(r))
 		else:
@@ -1405,10 +1450,12 @@ func _seed_screen() -> void:
 			_say(_small, 8, label, Vector2(x, r.end.y - 8.0), col)
 			_say(_font, 20, daily_code, Vector2(x + lw + 6.0, r.end.y - 5.0), col)
 		_hits.append([r.grow_individual(2, 2, 2, 2), "seeddaily" if k == 0 else "seedgo", 0])
-	var y := by + 36.0
-	for line in _wrap_words(_small, 8, tr("UI_FRONT_SEED_HELP"), 400.0):
-		_centred(_small, 8, line, y, _c("desk"))
-		y += 10
+	# The help lines; a notice ("A seed has 8 characters.") takes their place while it shows.
+	var y := by + 34.0
+	if _notice_t <= 0.0 or _notice.is_empty():
+		for line in _wrap_words(_small, 8, tr("UI_FRONT_SEED_HELP"), 440.0):
+			_centred(_small, 8, line, y, _c("desk"))
+			y += 10
 	_hint("UI_FRONT_SEED_KEYS")
 
 

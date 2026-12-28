@@ -55,18 +55,24 @@ func test_daily_seed() -> void:
 	check(Challenges.daily_seed(noon) != Challenges.weekly_seed(noon), "not the week's challenge seed")
 
 
-func test_normalising() -> void:
-	eq(StartParams.parse_seed("kantrfgh"), "KANTRFGH", "lower case is upper-cased")
-	eq(StartParams.parse_seed("  KANT-RFGH \n"), "KANTRFGH", "spaces and dashes are dropped")
-	eq(StartParams.parse_seed("KANTRFGHXYZ"), "KANTRFGH", "too long is cut to 8")
-	var short := StartParams.parse_seed("AB")
-	check(RngStreams.is_valid(short) and short.begins_with("AB"), "too short is padded to a valid code: %s" % short)
-	eq(StartParams.parse_seed("AB"), RngStreams.normalize("AB"), "the same way RngStreams does")
-	eq(StartParams.parse_seed("O0I1L"), "", "only characters a seed never has: no seed")
-	eq(StartParams.parse_seed(""), "", "nothing: no seed")
-	eq(StartParams.parse_seed("!!?"), "", "punctuation: no seed")
-	eq(StartParams.parse_seed("K0ANT1RFGH"), "KANTRFGH", "0 and 1 are dropped, the rest kept")
-	eq(RngStreams.new(StartParams.parse_seed("kantrfgh")).code, "KANTRFGH", "and the run's streams carry it")
+func test_cleaning_and_address_seed() -> void:
+	eq(StartParams.clean_seed("kantrfgh"), "KANTRFGH", "lower case is upper-cased")
+	eq(StartParams.clean_seed("  KANT-RFGH \n"), "KANTRFGH", "spaces and dashes are dropped")
+	eq(StartParams.clean_seed("Seed KANTRFGH"), "KANTRFGH", "a leading 'Seed' label is no part of the code")
+	eq(StartParams.clean_seed("seed: kant rfgh"), "KANTRFGH", "with a colon too")
+	eq(StartParams.clean_seed("SEEDKANT"), "SEEDKANT", "but a code that starts with SEED stays whole")
+	eq(StartParams.clean_seed("SEED"), "SEED", "and the bare word is four seed characters")
+	eq(StartParams.clean_seed("K0ANT1RFGH"), "KANTRFGH", "0 and 1 are dropped, the rest kept")
+	eq(StartParams.clean_seed("AB"), "AB", "never padded")
+	eq(StartParams.clean_seed("O0I1L!?"), "", "nothing a seed has: empty")
+	# The address: exactly a seed, or ignored.
+	eq(StartParams.address_seed("kant-rfgh"), "KANTRFGH", "a seed with a dash and in lower case")
+	eq(StartParams.address_seed("Seed KANTRFGH"), "KANTRFGH", "with its label")
+	eq(StartParams.address_seed("AB"), "", "too short: ignored, not padded")
+	eq(StartParams.address_seed("KANTRFGHXYZ"), "", "too long: ignored, not cut")
+	eq(StartParams.address_seed(""), "", "nothing")
+	eq(StartParams.address_seed("O0I1L"), "", "no seed characters")
+	eq(RngStreams.new(StartParams.address_seed("kantrfgh")).code, "KANTRFGH", "and the run's streams carry it")
 
 
 func test_seed_screen_machine() -> void:
@@ -92,8 +98,22 @@ func test_seed_screen_machine() -> void:
 	m.press("submit")
 	eq(m.state, TitleMenu.S.SEED, "a short seed does not start")
 	eq(m._notice, tr("UI_FRONT_SEED_SHORT") % 8, "the line says a seed has 8 characters")
-	m.seed_type("TRFGHXYZ")
-	eq(m.seed_entry, "KANTRFGH", "the boxes fill to eight and no further")
+	m.seed_type("TRFGH")
+	eq(m.seed_entry, "KANTRFGH", "the boxes fill to eight")
+	m._notice_t = 0.0
+	m.seed_type("X")
+	eq(m.seed_entry, "KANTRFGH", "a ninth character does not go in")
+	check(m._notice_t > 0.0 and m._notice == tr("UI_FRONT_SEED_FULL"), "and a line says the seed is full")
+	# Pasting replaces what is there: the label and separators dropped.
+	m.seed_paste("Seed wasd-ex7k")
+	eq(m.seed_entry, "WASDEX7K", "a pasted 'Seed wasd-ex7k'")
+	eq(m.seed_cur, Vector2i(TitleMenu.SEED_COLS / 2, TitleMenu.SEED_ROWS), "a whole seed pasted: the pick is on Start")
+	m.seed_paste("abc")
+	eq(m.seed_entry, "ABC", "a shorter paste replaces too")
+	m.seed_paste("!!")
+	eq(m.seed_entry, "ABC", "a paste without seed characters changes nothing")
+	eq(m._notice, tr("UI_FRONT_SEED_BAD"), "and says why")
+	m.seed_paste("KANTRFGH")
 	# The picker (pad, touch): the cursor walks the keyboard, ok presses the key.
 	for i in 8:
 		m.press("backspace")
@@ -121,6 +141,7 @@ func test_seed_screen_machine() -> void:
 	m.press("back")
 	eq(m.state, TitleMenu.S.SEED, "back from the characters: the seed screen")
 	eq(m.seed_code, "", "and no seed is carried on")
+	eq(m.seed_entry, "DAYSEED2", "the boxes still hold it")
 	m.press("back")
 	eq(m.state, TitleMenu.S.MENU, "back: the main menu")
 	m.menu_pick = TitleMenu.MENU_ITEMS.find("play")
@@ -130,7 +151,7 @@ func test_seed_screen_machine() -> void:
 	m.press("back")
 	m.menu_pick = TitleMenu.MENU_ITEMS.find("seed")
 	m.press("ok")
-	m.seed_entry = ""
+	eq(m.seed_entry, "", "opened from the menu, the boxes are empty")
 	m._hits = [[Rect2(0, 0, 10, 10), "seedkey", 2], [Rect2(20, 0, 10, 10), "seeddaily", 0], [Rect2(40, 0, 10, 10), "seedgo", 0]]
 	m.click(Vector2(5, 5))
 	eq(m.seed_entry, "C", "a tap on the third key types C")
@@ -143,7 +164,8 @@ func test_seed_screen_machine() -> void:
 
 func test_seed_strings() -> void:
 	StringTables.install("res://game/i18n/ui.csv")
-	for key in ["UI_SEED", "UI_SEED_VERSION", "UI_SEED_REPLAY", "UI_PREVIEW_START", "UI_FRONT_SEED", "UI_FRONT_SEED_TITLE",
+	for key in ["UI_FRONT_SEED_FULL", "UI_SHIFT_HOME_SEED", "UI_SHIFT_HOME_SEED_TOUCH", "UI_PREVIEW_NOT_SAVED", "UI_SEED_IGNORED",
+			"UI_SEED", "UI_SEED_VERSION", "UI_SEED_REPLAY", "UI_PREVIEW_START", "UI_FRONT_SEED", "UI_FRONT_SEED_TITLE",
 			"UI_FRONT_SEED_SUB", "UI_FRONT_SEED_DAILY", "UI_FRONT_SEED_GO", "UI_FRONT_SEED_HELP", "UI_FRONT_SEED_KEYS",
 			"UI_FRONT_SEED_KEYS_TOUCH", "UI_FRONT_SEED_SHORT", "UI_FRONT_SEED_BAD", "UI_FRONT_SEED_ON"]:
 		for lang in ["en", "nl"]:
@@ -158,18 +180,25 @@ func test_entered_seed_starts_that_run() -> void:
 	var main = _game({"show_front": "menu"})
 	await tree.physics_frame
 	eq(main._front.state, TitleMenu.S.MENU, "the main menu")
-	main._front.seed_entry = ""
+	main._front.seed_entry = "STALE222"
 	main._front.menu_pick = TitleMenu.MENU_ITEMS.find("seed")
 	main._unhandled_input(_key(KEY_ENTER))
 	eq(main._front.state, TitleMenu.S.SEED, "the seed screen")
+	eq(main._front.seed_entry, "", "with empty boxes")
 	# W, A, S, D, E and X are menu keys elsewhere; here they type (those in the alphabet).
 	for c in "wasdex22":
 		main._unhandled_input(_key(OS.find_keycode_from_string(c.to_upper()), c.unicode_at(0)))
 	eq(main._front.seed_entry, "WASDEX22", "the keyboard types into the boxes")
 	eq(main._front.state, TitleMenu.S.SEED, "and W, A, S, D, E, X did not move the menu")
 	main._unhandled_input(_key(KEY_BACKSPACE))
-	main._unhandled_input(_key(KEY_BACKSPACE))
-	eq(main._front.seed_entry, "WASDEX", "backspace erases (and does not leave the screen)")
+	var held := _key(KEY_BACKSPACE)
+	held.echo = true
+	main._unhandled_input(held)
+	eq(main._front.seed_entry, "WASDEX", "backspace erases (and does not leave the screen), also held down")
+	var held_k := _key(KEY_K, "k".unicode_at(0))
+	held_k.echo = true
+	main._unhandled_input(held_k)
+	eq(main._front.seed_entry, "WASDEX", "a held letter does not repeat")
 	# Without a unicode (a bare key event) the key's own name types.
 	main._unhandled_input(_key(KEY_7))
 	main._unhandled_input(_key(KEY_K))
@@ -183,10 +212,7 @@ func test_entered_seed_starts_that_run() -> void:
 	eq(main._hud.seed_line(), "Seed WASDEX7K", "the HUD shows it")
 	var first: String = RND.floor_text(main.sim)
 	# The same seed in a second game: the same floor and loot.
-	var again = _game({"seed": "WASDEX7K", "character": main.character + 1})
-	await tree.physics_frame
-	eq(RND.floor_text(again.sim), first, "the same seed gives the same floor, chests and offers")
-	again.queue_free()
+	check(main.is_seeded_run(main._seed), "it is a seeded run")
 	# R (a new run) keeps the chosen seed, as a challenge keeps its own.
 	main._started = true
 	main._unhandled_input(_key(KEY_R))
@@ -205,16 +231,128 @@ func test_entered_seed_starts_that_run() -> void:
 	await tree.process_frame
 
 
+## The drawn keys and buttons from the keyboard (the real key path): the arrows pick, Space
+## presses the picked key, Enter presses it too once the arrows moved the pick, Enter on the
+## daily seed fills it in, Enter on Start starts.
+func test_seed_screen_keys_and_buttons_from_the_keyboard() -> void:
+	var main = _game({"show_front": "menu"})
+	await tree.physics_frame
+	main._front.menu_pick = TitleMenu.MENU_ITEMS.find("seed")
+	main._unhandled_input(_key(KEY_ENTER))
+	var f = main._front
+	eq(f.state, TitleMenu.S.SEED, "the seed screen")
+	eq(f.seed_cur, Vector2i.ZERO, "the pick starts on A")
+	main._unhandled_input(_key(KEY_SPACE))
+	eq(f.seed_entry, "A", "Space presses the picked key")
+	main._unhandled_input(_key(KEY_RIGHT))
+	main._unhandled_input(_key(KEY_ENTER))
+	eq(f.seed_entry, "AB", "Enter presses the key the arrows went to")
+	eq(f.state, TitleMenu.S.SEED, "and does not try to start")
+	check(f._notice_t <= 0.0, "no 'a seed has 8 characters' line")
+	main._unhandled_input(_key(KEY_DOWN))
+	main._unhandled_input(_key(KEY_SPACE))
+	eq(f.seed_entry, "AB" + RngStreams.ALPHABET[9], "down and Space: the key under B")
+	# The erase key by the arrows.
+	f.seed_cur = Vector2i(TitleMenu.SEED_COLS - 2, TitleMenu.SEED_ROWS - 1)
+	main._unhandled_input(_key(KEY_RIGHT))
+	main._unhandled_input(_key(KEY_ENTER))
+	eq(f.seed_entry, "AB", "Enter on the erase key erases")
+	# Typing gives Enter back to Start: too short, so the line.
+	main._unhandled_input(_key(KEY_C, "c".unicode_at(0)))
+	eq(f.seed_entry, "ABC", "typed")
+	main._unhandled_input(_key(KEY_ENTER))
+	eq(f.state, TitleMenu.S.SEED, "Enter after typing asks to start: too short")
+	eq(f._notice, tr("UI_FRONT_SEED_SHORT") % 8, "the line says so")
+	# The daily seed: down to the buttons' row, Enter fills it in (it does not start ABC).
+	f.seed_cur = Vector2i(1, TitleMenu.SEED_ROWS - 1)
+	main._unhandled_input(_key(KEY_DOWN))
+	eq(f.seed_cur.y, TitleMenu.SEED_ROWS, "on the buttons' row, on the daily seed")
+	main._unhandled_input(_key(KEY_ENTER))
+	eq(f.seed_entry, f.daily_code, "Enter on the daily seed fills it in")
+	eq(f.state, TitleMenu.S.SEED, "and stays on the screen")
+	check(f.seed_cur.x >= TitleMenu.SEED_COLS / 2, "the pick is on Start")
+	# Left again and Space: the daily seed again, over what is there.
+	f.seed_entry = "ABCDEFGH"
+	main._unhandled_input(_key(KEY_LEFT))
+	main._unhandled_input(_key(KEY_SPACE))
+	eq(f.seed_entry, f.daily_code, "Space on the daily seed replaces the boxes")
+	main._unhandled_input(_key(KEY_ENTER))
+	eq(f.state, TitleMenu.S.CHARS, "Enter on Start with 8 characters: the characters")
+	eq(f.seed_code, f.daily_code, "with the daily seed")
+	# Eight keys picked one by one: the pick jumps to Start, Enter starts.
+	main._unhandled_input(_key(KEY_ESCAPE))
+	eq(f.state, TitleMenu.S.SEED, "Esc: back on the seed screen")
+	for i in 8:
+		main._unhandled_input(_key(KEY_BACKSPACE))
+	f.seed_cur = Vector2i(2, 0)
+	main._unhandled_input(_key(KEY_LEFT))
+	for i in 8:
+		main._unhandled_input(_key(KEY_SPACE if i < 7 else KEY_ENTER))
+		if i < 7:
+			eq(f.seed_cur, Vector2i(1, 0), "the pick stays on B")
+	eq(f.seed_entry, "BBBBBBBB", "eight picked")
+	eq(f.seed_cur, Vector2i(TitleMenu.SEED_COLS / 2, TitleMenu.SEED_ROWS), "the pick went to Start")
+	main._unhandled_input(_key(KEY_ENTER))
+	eq(f.state, TitleMenu.S.CHARS, "Enter starts")
+	main.queue_free()
+	await tree.process_frame
+
+
+## The same seed with the same character is the same run for everybody: a seeded run draws from
+## every item, whatever the file unlocked; a normal run still offers only what the file unlocked.
+func test_seeded_run_is_the_same_for_every_file() -> void:
+	var fresh = _game({"character": 2})
+	var veteran = _game({"character": 2})
+	await tree.physics_frame
+	# The veteran's file: every achievement earned (in memory; a test writes no file).
+	for it in veteran.pack.items:
+		if str(it.unlock).begins_with("achievement:"):
+			veteran.progress.earned[str(it.unlock).substr(12)] = true
+	var all: int = fresh.pack.items.size()
+	check(fresh.unlocked_items().size() < all, "a new file has locked items (%d of %d)" % [fresh.unlocked_items().size(), all])
+	eq(veteran.unlocked_items().size(), all, "the veteran has them all")
+	# A normal run: the file's own pool, as before.
+	check(not fresh.is_seeded_run(fresh._seed), "a run on a fresh (or command-line) seed is no seeded run")
+	eq(fresh.run_items(fresh._seed).size(), fresh.unlocked_items().size(), "a normal run offers only what the file unlocked")
+	eq(fresh.sim.item_pool.size(), fresh.unlocked_items().size(), "and that is what the Core got")
+	eq(fresh.start_actives(fresh._seed).size(), fresh.start_actives().size(), "its start items too")
+	# A seeded run in both: the full pool, the same floors 1-3 and offers.
+	var texts := []
+	for g in [fresh, veteran]:
+		g._run_seed = "SAMERVN2"
+		g._seed = "SAMERVN2"
+		g._new_run("SAMERVN2")
+		check(g.is_seeded_run("SAMERVN2"), "a seeded run")
+		eq(g.sim.item_pool.size(), all, "the Core got every item")
+		var t := [RND.floor_text(g.sim)]
+		for i in [1, 2]:
+			g.sim.start_floor(i)
+			t.append(RND.floor_text(g.sim))
+		texts.append(t)
+	eq(texts[0], texts[1], "a new file and a veteran: the same floors 1-3, chests and offers")
+	check(str(texts[0]).contains("{"), "(the floors do carry offers)")
+	eq(fresh.start_actives("SAMERVN2").size(), veteran.start_actives("SAMERVN2").size(), "and the same start items to draw from")
+	# A challenge keeps its own rules: no seeded run, the file's pool.
+	fresh._challenge = {"id": "x", "seed": "SAMERVN2"}
+	check(not fresh.is_seeded_run("SAMERVN2"), "a challenge is no seeded run")
+	fresh._challenge = {}
+	# Another character on the same seed may differ (the kits differ): the texts say "and character".
+	fresh.queue_free()
+	veteran.queue_free()
+	await tree.process_frame
+
+
 ## The daily seed through the game scene, with the pad: the game sets the day's code, the button
 ## fills it, Start and a character start that run.
 func test_daily_seed_in_game() -> void:
 	var main = _game({"show_front": "menu"})
 	await tree.physics_frame
 	var today := Challenges.daily_seed(int(Time.get_unix_time_from_system()))
-	main._front.seed_entry = ""
+	main._front.daily_code = "YESTERD2"
 	main._front.menu_pick = TitleMenu.MENU_ITEMS.find("seed")
 	main._unhandled_input(_pad(JOY_BUTTON_A))
 	eq(main._front.state, TitleMenu.S.SEED, "the seed screen")
+	check(main._front.daily_code != "YESTERD2", "opening the screen reads today's seed again (a game left open past midnight)")
 	check(RngStreams.is_valid(main._front.daily_code), "the game set the day's seed")
 	# (A day may turn between the two readings; then the code is yesterday's.)
 	check(main._front.daily_code == today or main._front.daily_code == Challenges.daily_seed(int(Time.get_unix_time_from_system()) - DAY), "it is today's")
@@ -245,6 +383,10 @@ func test_hud_shows_the_seed() -> void:
 	eq(hud.down_seed_lines(), ["Seed HUDSEED2", tr("UI_SEED_REPLAY")], "down: the seed and how to replay it")
 	hud.update_hud(hud.DOWN_SEED_TIME + 0.5, PackedStringArray())
 	eq(hud.down_seed_lines(), [], "gone after a few seconds")
+	hud.down_seed("HUDSEED2")
+	hud.reset_run()
+	eq(hud.down_seed_lines(), [], "and gone when the next run starts")
+	check(not hud.seed_kept, "a normal run: going home is a new seed")
 	# The draw code: the corner is drawn after the cinematic's early return (hidden in the quarter
 	# 3 ending), the end-of-shift card and the down plate carry the seed and the hint.
 	var src := FileAccess.get_file_as_string(HUD_SRC)
@@ -257,6 +399,17 @@ func test_hud_shows_the_seed() -> void:
 	var card := src.substr(src.find("func _shift_card() -> void:"))
 	card = card.substr(0, card.find("\nfunc ", 10))
 	check(card.contains("seed_line()") and card.contains("UI_SEED_REPLAY"), "the end-of-shift card carries the seed and the hint")
+	check(card.contains("UI_SHIFT_HOME_SEED") and card.contains("seed_kept"), "and says 'same seed again' on a chosen seed")
+	for lang in ["en", "nl"]:
+		TranslationServer.set_locale(lang)
+		for key in ["UI_HINT_MOUSE", "UI_HINT_CLASSIC"]:
+			check(not tr(key).to_lower().contains("new seed") and not tr(key).to_lower().contains("nieuwe seed"), "%s (%s) does not promise a new seed on R" % [key, lang])
+	TranslationServer.set_locale("en")
+	# A chosen seed: R within the plate's time starts the run again without the old plate.
+	main._run_seed = "HUDSEED2"
+	main._new_run("HUDSEED2")
+	check(hud.seed_kept, "on a chosen seed the card says the same seed comes again")
+	main._run_seed = ""
 	# In the game: going down sets the lines.
 	main._started = true
 	main.sim.player_dead = true
@@ -330,14 +483,54 @@ func test_start_floor_precedence() -> void:
 	check(not StartParams.is_preview_start("", 0) and not StartParams.is_preview_start("1", 16), "floor 1 is not")
 
 
+## The decision main.gd takes its `_keep_progress` from: a normal session keeps progress, a
+## preview session never does, and the old exclusions stand.
+func test_keeps_progress() -> void:
+	check(StartParams.keeps_progress({}, "", 0), "a normal session keeps progress")
+	check(StartParams.keeps_progress({"seed": "KANTRFGH", "locale": "en"}, "", 0), "also with other settings")
+	check(not StartParams.keeps_progress({}, "16", 0), "?floor=16: no progress")
+	check(not StartParams.keeps_progress({}, "", 16), "preview.cfg on 16: no progress")
+	check(not StartParams.keeps_progress({}, "2", 16), "both: no progress")
+	check(StartParams.keeps_progress({}, "1", 16), "?floor=1 on a preview build: an ordinary session")
+	check(StartParams.keeps_progress({}, "abc", 0), "a bad ?floor= is no preview")
+	for key in ["bot", "no_progress", "no_settings"]:
+		check(not StartParams.keeps_progress({key: true}, "", 0), "%s: no progress, as before" % key)
+	check(not StartParams.keeps_progress({"screenshot": "x.png"}, "", 0), "a screenshot: none")
+	check(not StartParams.keeps_progress({"show_front": "menu"}, "", 0), "a menu screenshot: none")
+	# main.gd uses exactly this function (no second rule beside it).
+	var src := FileAccess.get_file_as_string("res://game/main.gd")
+	check(src.contains("_keep_progress = StartParams.keeps_progress(config, _web_param(\"floor\"), preview_cfg)"), "main.gd sets _keep_progress from it")
+	eq(src.count("\t_keep_progress = "), 1, "and nowhere else")
+
+
+## preview.cfg never reaches a release: the file may exist only in a preview build (the branch
+## preview/<topic>, or ROGUELITE_PREVIEW=1 for a run by hand); the export marks such a build and
+## the deploy script refuses it for the main site.
+func test_preview_file_only_in_a_preview_build() -> void:
+	check(StartParams.preview_file_allowed("1", []), "ROGUELITE_PREVIEW=1 allows it")
+	check(StartParams.preview_file_allowed("", ["preview/lore4"]), "the branch preview/<topic> allows it")
+	check(not StartParams.preview_file_allowed("", []), "nothing said: not allowed")
+	check(not StartParams.preview_file_allowed("0", ["v017", "main", "154/merge", "playtest-v0.17", ""]), "v017, main, a pull request, a tag: not allowed")
+	check(not StartParams.preview_file_allowed("", ["my-preview/x"]), "only a branch that starts with preview/")
+	if FileAccess.file_exists(StartParams.PREVIEW_PATH):
+		check(StartParams.preview_file_allowed(OS.get_environment("ROGUELITE_PREVIEW"), [OS.get_environment("GITHUB_REF_NAME")]),
+			"res://preview.cfg is committed, and this is no preview build (branch '%s'): drop the PREVIEW ONLY commit, or set ROGUELITE_PREVIEW=1 on a preview branch's own worktree" % OS.get_environment("GITHUB_REF_NAME"))
+	var wf := FileAccess.get_file_as_string("res://.github/workflows/export.yml")
+	check(wf.contains("branch:preview/*) cp preview.cfg build/web/preview.txt"), "the export marks a preview build with preview.txt")
+	check(wf.contains("only a preview/<topic> branch may carry it"), "and refuses preview.cfg on any other ref")
+	var sh := FileAccess.get_file_as_string("res://tools/export/deploy-web.sh")
+	var at := sh.find("[ -z \"$topic\" ] && [ -e \"$tmp/web/preview.txt\" ]")
+	check(at > 0 and at < sh.find("wrangler"), "deploy-web.sh refuses a preview build for the main site, before it deploys")
+
+
 ## In the game scene: the address starts new runs on its floor and seed, the session keeps no
 ## progress, the HUD says so; a challenge keeps its own start floor; --floor= still wins.
 func test_preview_start_in_game() -> void:
-	var main = _game({"address": "?floor=16&seed=prev-iew2", "no_seed": true})
+	var main = _game({"address": "?floor=16&seed=prev-jew2", "no_seed": true})
 	await tree.physics_frame
 	eq(main._preview_floor, 16, "the address's floor")
 	eq(main.sim.floor_index + 1, 16, "the run starts on floor 16")
-	eq(main.sim.rng.code, StartParams.parse_seed("prev-iew2"), "on the address's seed")
+	eq(main.sim.rng.code, "PREVJEW2", "on the address's seed")
 	check(not main._keep_progress, "no progress is kept")
 	eq(main._hud.preview_floor, 16, "the HUD knows it is a preview start")
 	eq(main._hud.corner_lines().size(), 1, "not on the first screen (its card covers the corner)")
@@ -345,10 +538,28 @@ func test_preview_start_in_game() -> void:
 	check(main._started and not main._hud.waiting, "a key starts the run")
 	eq(main._hud.corner_lines().size(), 2, "in play the corner says so")
 	eq(main._hud.corner_lines()[1], tr("UI_PREVIEW_START") % 16, "with the line from the string table")
+	check(main._preview_session and main._hud.not_saved, "a preview session")
+	# A challenge in a preview session keeps its own start floor, and is not saved either.
+	var list: Array = Challenges.list(main.pack.meta)
+	main._challenge = list[0]
+	main._new_run(main._fresh_seed())
+	eq(main.sim.floor_index + 1, int(list[0].get("start_floor", 1)), "a challenge starts on its own floor")
+	eq(main._hud.preview_floor, 0, "no 'started on floor' line")
+	main._hud.waiting = false
+	eq(main._hud.corner_lines()[1], tr("UI_PREVIEW_NOT_SAVED"), "but the corner still says it is not saved")
+	main._challenge = {}
 	main._unhandled_input(_key(KEY_R))
 	eq(main.sim.floor_index + 1, 16, "a new run starts there again")
-	eq(main.sim.rng.code, StartParams.parse_seed("prev-iew2"), "on the same seed")
+	eq(main.sim.rng.code, "PREVJEW2", "on the same seed")
 	main.queue_free()
+	# A ?seed= that is no seed is ignored (a fresh seed), and the corner says so.
+	var bad = _game({"address": "?seed=AB", "no_seed": true})
+	await tree.physics_frame
+	eq(bad._addr_seed, "", "?seed=AB is no seed")
+	check(RngStreams.is_valid(bad.sim.rng.code) and bad.sim.rng.code != RngStreams.normalize("AB"), "the run is not on a padded AB")
+	bad._hud.waiting = false
+	eq(bad._hud.corner_lines(), [bad._hud.corner_lines()[0], tr("UI_SEED_IGNORED")], "the corner says the seed was ignored")
+	bad.queue_free()
 	# preview.cfg's floor (passed in; a test never reads the build's file), under the address.
 	var cfg = _game({"preview_floor": 15})
 	await tree.physics_frame

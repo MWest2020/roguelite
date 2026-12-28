@@ -67,10 +67,20 @@ through the usual PR, review and green CI.
      branch's `PREVIEW ONLY` commit and dropped with it before the merge. The file is absent on
      the release branches; the export presets take it along when it is there.
 
+   `?floor=16&seed=X` is **not** floor 16 of a full run on seed X: floors 2-15 are skipped, so the
+   player arrives without the items, levels and money of those floors, and the seed's draws for
+   them are never made. It is the same floor 16 for everyone who opens that link, which is what a
+   preview needs. A `?seed=` that is not 8 seed characters is ignored and the HUD says so.
+
+   `preview.cfg` cannot reach a release: the tests fail when the file is committed on a branch
+   that is not `preview/<topic>` (set `ROGUELITE_PREVIEW=1` to run them by hand on such a branch's
+   worktree), the export refuses it on a tag or on `main`, and it marks a preview build with
+   `preview.txt`, which `deploy-web.sh` refuses for the main site.
+
    The order is address, then `preview.cfg`, then floor 1 (`?floor=1` plays a preview build from
    the start). A session that starts on a later floor this way **writes no progress** (no file, no
    achievements) and the HUD says so in the bottom right corner ("Preview: started on floor 16,
-   not saved"). A challenge keeps its own start floor. Put the full link, parameters and all, in
+   not saved"). A challenge keeps its own start floor (and is not saved either). Put the full link, parameters and all, in
    the mail.
 6. **Build and deploy** the playable preview:
 

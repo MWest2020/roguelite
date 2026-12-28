@@ -63,13 +63,18 @@ save games. Choose a character or view achievements. Maybe have some challenges.
    always on screen, small, bottom right before the version; it is also on the end-of-shift card,
    on the pause menu and on the plate that shows when you go down. On the seed screen: type the 8
    characters (lower case is fine; a seed uses A-Z and 2-9 without I, L and O, so a seed read
-   aloud is unambiguous), or pick them on the drawn keyboard with the arrows, the pad or a tap;
-   Backspace (pad: X) erases; **Daily seed** fills in the seed everybody gets that day (it changes
-   at midnight UTC); Enter (pad: Start) or the Start button goes on to the character pick. The
-   run then plays exactly that seed: the same floors, chests and offers. R and the restart keep
-   the chosen seed until you are back at the main menu. A seeded run counts like any other run
-   (achievements, the file's totals): a seed changes what comes, not how hard it is. Fewer than 8
-   characters or a character no seed has is refused with a line that says why.
+   aloud is unambiguous; Ctrl+V pastes one on a desktop, "Seed KANTRFGH" works too), or pick them
+   on the drawn keyboard: the arrows and Space (or Enter once the arrows moved), the pad's A, or a
+   tap. Backspace (pad: X) erases; **Daily seed** fills in the seed everybody gets that day (it
+   changes at midnight UTC); Enter (pad: Start) or the Start button goes on to the character
+   pick. **The same seed with the same character is the same run for everybody**: the same
+   floors, chests and offers. For that a seeded run draws from every item, also the ones the file
+   has not unlocked yet (a normal run offers only what the file unlocked, so there one seed could
+   give two files different offers); the character matters because the kits differ and the
+   Hotdesker's random active item is one more draw. R and the restart keep the chosen seed until
+   you are back at the main menu. A seeded run counts like any other run (achievements, the
+   file's totals). Fewer than 8 characters, a character no seed has, or a ninth character is
+   refused with a line that says why.
 5. **Challenges:** a run with a fixed seed or a changed rule, then the character pick. Done ones
    get a tick in this file's list.
 
@@ -350,7 +355,7 @@ browser. The gamepad is the same in both.
 | Options (control preset and language) | O or Esc; in the menu: up/down or 1/2 for the preset, left/right or 3/4 for the language, or a click on a line; Enter/Esc/O to go back | |
 | Use (chests, notes, shops, people); v0.12 with the Tentacle Arm and nothing to use in reach: **lash** (grab a colleague out of its wind-up, yank a shield bearer, reel in a heart, swat shots) | E or space | A |
 | Attack hints (v0.12, accessibility, off by default: draws the old aim lines, lanes and rings) | 7 in the options menu, or a click on its line | |
-| New run, new seed | R | Start |
+| New run (a new seed; on a chosen seed, see Seeded run, the same seed again) | R | Start |
 | Grant a random item (playtest cheat) | I | Y (Xbox) / triangle |
 | Debug line (projectiles, tick time, fps) | F3 | |
 | Full screen on/off | F11 | |

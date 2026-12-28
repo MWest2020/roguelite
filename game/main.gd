@@ -369,7 +369,11 @@ var _run_seed := ""
 ## give `_preview_floor` (game/start_params.gd; 1: no preview start): new runs start on that
 ## floor, the session writes no progress (`_keep_progress`) and the HUD says so.
 var _addr_seed := ""
+var _addr_seed_bad := false
 var _preview_floor := 1
+## True in a preview session (its runs start on a later floor): nothing is saved, also not for a
+## challenge started in it.
+var _preview_session := false
 ## The pad's left stick as menu steps: one step per push past half way.
 var _front_axis := Vector2.ZERO
 
@@ -387,14 +391,16 @@ func _ready() -> void:
 		push_warning("theme data: " + e)
 	# v0.17 the address (?floor=N, ?seed=CODE) and a preview branch's preview.cfg. A test
 	# (no_settings) never reads the build's preview file; it passes "preview_floor" itself.
-	_addr_seed = StartParams.parse_seed(_web_param("seed"))
+	# A ?seed= that is no seed (not 8 seed characters) is ignored, and the HUD says so.
+	_addr_seed = StartParams.address_seed(_web_param("seed"))
+	_addr_seed_bad = _addr_seed.is_empty() and not _web_param("seed").is_empty()
 	var preview_cfg: int = int(config.get("preview_floor", 0 if config.get("no_settings", false) else StartParams.preview_floor()))
 	_preview_floor = StartParams.start_floor(_web_param("floor"), preview_cfg, 1)
+	_preview_session = StartParams.is_preview_start(_web_param("floor"), preview_cfg)
 	# The bot, tests and screenshots never touch the player's progress files (v0.12: the save
 	# slots; a test run, no_settings, neither). v0.17: nor does a session that starts on a later
 	# floor through the address or preview.cfg (a preview is no career).
-	_keep_progress = not config.get("bot", false) and not config.has("screenshot") and not config.get("no_progress", false) \
-		and not config.get("no_settings", false) and not config.has("show_front") and _preview_floor <= 1
+	_keep_progress = StartParams.keeps_progress(config, _web_param("floor"), preview_cfg)
 	if _keep_progress:
 		SaveSlots.migrate(slot_root, SETTINGS_PATH)
 	var front: bool = config.has("show_front") or not (config.get("bot", false) or config.has("screenshot") \
@@ -510,10 +516,10 @@ func _new_run(seed_code: String) -> void:
 	# v0.12 a challenge: its stats on top of the character's, its enemy speed and attack rate.
 	sim = CoreSim.new({"seed": seed_code, "items": start, "enemy_defs": Challenges.enemy_defs(pack.enemy_defs(), _challenge), "wave_sizes": config.get("waves", pack.balance.waves()),
 		"room_templates": pack.room_templates, "band_templates": pack.band_templates, "god_mode": config.get("god_mode", false) or pack.balance.debug("god_mode"),
-		"floor": not config.get("endless", false), "item_pool": unlocked_items(),
+		"floor": not config.get("endless", false), "item_pool": run_items(seed_code),
 		"floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}),
 		"levels": pack.level_config(), "character_stats": Challenges.merge_stats(ch.get("stats", {}), _challenge),
-		"start_actives": [] if config.get("bot", false) or config.has("items") or not random_active else start_actives()})
+		"start_actives": [] if config.get("bot", false) or config.has("items") or not random_active else start_actives(seed_code)})
 	_apply_character_look()
 	_hr_card_wait = 0.0
 	_challenge_done = false
@@ -544,6 +550,9 @@ func _new_run(seed_code: String) -> void:
 		first = _preview_floor
 		preview_start = sim.floor_mode
 	_hud.preview_floor = first if preview_start else 0
+	_hud.not_saved = _preview_session
+	_hud.seed_ignored = _addr_seed_bad
+	_hud.seed_kept = _seed_is_kept()
 	if sim.floor_mode and first > 1:
 		sim.start_floor(first - 1)
 	# v0.17 --status=monday,toxic (screenshots of the heart row): these statuses on the player.
@@ -623,10 +632,38 @@ func unlocked_items() -> Array[ItemDef]:
 	return out
 
 
-## v0.5: the active items a run may start with (unlocked, the card button's pool).
-func start_actives() -> Array:
+## v0.17 is a run on `seed_code` a seeded run: the seed the player chose on the seed screen
+## (typed or the day's) or the address's ?seed=. Never a challenge (its own rules) and never a
+## run on a fresh or a command-line seed.
+func is_seeded_run(seed_code: String) -> bool:
+	if not _challenge.is_empty() or not RngStreams.is_valid(seed_code):
+		return false
+	return seed_code == _run_seed or seed_code == _addr_seed
+
+
+## The items a run on `seed_code` draws from. A normal run: what the file has unlocked. A seeded
+## run (v0.17, decision in PR #154): every item, whatever the file has unlocked, so the same seed
+## with the same character is the same run for everybody (34 items sit behind achievements; with
+## the file's own pool a new file and an old one would get different offers on one seed).
+func run_items(seed_code: String) -> Array[ItemDef]:
+	if is_seeded_run(seed_code):
+		var all: Array[ItemDef] = []
+		all.append_array(pack.items)
+		return all
+	return unlocked_items()
+
+
+## v0.5: the active items a run may start with (the card button's pool): from the run's items.
+func start_actives(seed_code := "") -> Array:
 	# v0.15b: never a legendary item (they come only from their own draw, CoreSim._plan_legendaries).
-	return unlocked_items().filter(func(it): return not it.active.is_empty() and it.legendary.is_empty())
+	return run_items(seed_code).filter(func(it): return not it.active.is_empty() and it.legendary.is_empty())
+
+
+## Does a new run (R, the restart, going home) play the same seed again: a challenge with a seed
+## of its own, a chosen seed or the address's. The end-of-shift card says so.
+func _seed_is_kept() -> bool:
+	return not Challenges.seed_for(_challenge, int(Time.get_unix_time_from_system())).is_empty() \
+		or RngStreams.is_valid(_run_seed) or RngStreams.is_valid(_addr_seed)
 
 
 ## v0.9 (#69): an HR card for this room? On the HR band, when the balance file allows it, at most
@@ -778,19 +815,23 @@ func _example_files() -> Array:
 ## Keys, pad, mouse and touch on the menus, as TitleMenu actions.
 func _front_input(event: InputEvent) -> void:
 	var action := ""
-	if event is InputEventKey and event.pressed and not event.echo:
+	# (v0.17: a held Backspace on the seed screen repeats; every other key acts once.)
+	var repeat: bool = event is InputEventKey and event.echo and _front.state == TitleMenu.S.SEED \
+		and event.keycode in [KEY_BACKSPACE, KEY_DELETE]
+	if event is InputEventKey and event.pressed and (not event.echo or repeat):
 		if event.keycode in [KEY_F11, KEY_F3]:
 			if event.keycode == KEY_F11:
 				var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 			return
 		if _front.state == TitleMenu.S.SEED:
-			# v0.17 the seed screen: letters and digits type (W, A, S, D, E, X and the space bar
-			# are no menu keys here), the arrows pick a key, Enter starts, Backspace erases.
+			# v0.17 the seed screen: letters and digits type (W, A, S, D, E and X are no menu keys
+			# here), the arrows pick a key, Space presses it, Enter presses it too once the arrows
+			# moved the pick and starts otherwise, Backspace erases.
 			action = seed_action_for_key(event.keycode)
 			if action.is_empty():
 				if event.keycode == KEY_V and (event.ctrl_pressed or event.meta_pressed):
-					_front.seed_type(DisplayServer.clipboard_get().strip_edges().substr(0, 32))
+					_front.seed_paste(DisplayServer.clipboard_get().substr(0, 64))
 				elif not (event.ctrl_pressed or event.meta_pressed or event.alt_pressed):
 					_front.seed_type(seed_char_for_key(event))
 				return
@@ -847,6 +888,9 @@ func _front_do(cmd: Dictionary) -> void:
 	_front_command(cmd)
 	if _front.state == TitleMenu.S.SLOTS and was != TitleMenu.S.SLOTS and was != TitleMenu.S.CONFIRM and _keep_progress:
 		_refresh_files()
+	# v0.17 the seed screen opens: today's seed, also in a game left open past midnight (UTC).
+	if _front.state == TitleMenu.S.SEED and was != TitleMenu.S.SEED:
+		_front.daily_code = Challenges.daily_seed(int(Time.get_unix_time_from_system()))
 	_front_last = _front.state
 
 
@@ -885,7 +929,9 @@ static func seed_action_for_key(code: int) -> String:
 		KEY_RIGHT:
 			return "right"
 		KEY_ENTER, KEY_KP_ENTER:
-			return "submit"
+			return "enter"
+		KEY_SPACE:
+			return "ok"
 		KEY_ESCAPE:
 			return "back"
 		KEY_BACKSPACE, KEY_DELETE:

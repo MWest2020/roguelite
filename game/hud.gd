@@ -125,10 +125,16 @@ var _seed_text := ""
 ## v0.17 replayable seeds (Mark, 28 Dec 2026: "Also need replayable seeds"): the run's seed is
 ## always on screen, small, bottom right before the version (seed_line()); the end-of-shift card
 ## carries it with how to replay it, and so does the moment the player goes down (down_seed(),
-## DOWN_SEED_TIME s: it stays into the restarted run, as the bill does, since the restart is quick).
+## at most DOWN_SEED_TIME s; it goes when the next run starts: reset_run()).
 ## `preview_floor` (set by the game; 0 for none): this run started on that floor through the Web
 ## address or a preview branch's preview.cfg and keeps no progress; a line over the seed says so.
 var preview_floor := 0
+## Set by the game: a preview session (nothing is saved, whatever floor this run started on, e.g.
+## a challenge in it); the address's ?seed= was no seed and is ignored; a new run plays this seed
+## again (a chosen seed, the address's, a challenge's own), so "go home" says so.
+var not_saved := false
+var seed_ignored := false
+var seed_kept := false
 var _down_seed := ""
 var _down_seed_time := 0.0
 const DOWN_SEED_TIME := 5.0
@@ -265,6 +271,8 @@ func busy() -> bool:
 
 
 func reset_run() -> void:
+	# (v0.17: the down plate belongs to the run that ended; it never sits over the next one.)
+	_down_seed_time = 0.0
 	_toast_pending = ""
 	_toast_later = ""
 	_taunts.clear()
@@ -418,8 +426,14 @@ func corner_lines() -> Array:
 	var version := tr("UI_VERSION") % str(ProjectSettings.get_setting("application/config/version", "?"))
 	var out := [tr("UI_SEED_VERSION") % [seed_line(), version] if not seed_line().is_empty() else version]
 	# (Not on the run's first screen: its card covers all but the line's last letters.)
-	if preview_floor > 1 and not waiting:
+	if waiting:
+		return out
+	if preview_floor > 1:
 		out.append(tr("UI_PREVIEW_START") % preview_floor)
+	elif not_saved:
+		out.append(tr("UI_PREVIEW_NOT_SAVED"))
+	if seed_ignored:
+		out.append(tr("UI_SEED_IGNORED"))
 	return out
 
 
@@ -477,7 +491,9 @@ func _shift_card() -> void:
 	_say_centred(_font, FONT_SIZE, tr("UI_SHIFT_OVER"), box.position.y + 20.0, _c("player"))
 	_say_centred(_small, SMALL_SIZE, tr("UI_OVERTIME_UNLOCKED"), box.position.y + 34.0, _c("uptime-on"))
 	_say_centred(_small, SMALL_SIZE, tr("UI_SHIFT_OVERTIME_TOUCH" if touch_on else "UI_SHIFT_OVERTIME"), box.position.y + 50.0, _c("paper"))
-	_say_centred(_small, SMALL_SIZE, tr("UI_SHIFT_HOME_TOUCH" if touch_on else "UI_SHIFT_HOME"), box.position.y + 62.0, _c("desk"))
+	# (On a chosen seed going home plays the same seed again: the line says so.)
+	var home := "UI_SHIFT_HOME_SEED" if seed_kept else "UI_SHIFT_HOME"
+	_say_centred(_small, SMALL_SIZE, tr(home + "_TOUCH" if touch_on else home), box.position.y + 62.0, _c("desk"))
 	draw_rect(Rect2(box.position.x + 12.0, box.position.y + 69.0, w - 24.0, 1.0), _c("slate"))
 	# The seed in the big face: there M and N, Z and 2 do not look alike (to copy it down).
 	_say_centred(_font, FONT_SIZE, seed_line(), box.position.y + 84.0, _c("fluorescent"))
