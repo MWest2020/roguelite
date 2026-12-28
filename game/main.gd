@@ -4565,6 +4565,7 @@ func _stress(n: int) -> void:
 
 
 func _record(path: String, last: bool) -> void:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	await RenderingServer.frame_post_draw
 	if not is_inside_tree():
 		return

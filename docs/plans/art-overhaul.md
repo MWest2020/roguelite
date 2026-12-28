@@ -398,9 +398,33 @@ did not make them. Target 8; a goal, not a blocker.
 |---|---|---|---|---|---|---|
 | 1 (first figures, the old light) | Opus | 6.5 | 7.5 | 6.0 | 6.0 | 6.6 |
 | 1 | agy | 5 | 4 | 4 | 4 | 4 |
-ROUND2
+| 2 (figures made again, the first glow light, shots and title redone) | Opus | 5.5 | 7.5 | 6.0 | 5.5 (from the sheets only) | 6.2 |
+| 2 | agy | 5 | 7 | 5 | 4 | 5 |
 
-What round 1 named and what was done: no light from what glows (the glow view); chibi figures
+The slices scored 8 and 5 on "matches the frame" with one room and four figures; a whole floor
+with its HUD, its generated layouts and thirty moving parts is a harder exam, and it does not
+pass yet. **Under the goal of 8 on every line**; by Mark's rule it ships behind the flag with its
+scores. Both reviewers put it about 2 to 2.5 points above the game before the conversion.
+
+What round 2 named, and its state:
+
+- **Light** (both reviewers' first point: hard discs under the computers, a door beam in
+  rectangles, a flat floor). Redone after the round: a light is now one palette colour thinned
+  out by the ordered pattern, so the tiles show through (the beam, the pools); not reviewed
+  again. Still missing: the frame's amber and cyan halos on the wall behind a screen, darker
+  corners.
+- **A closet's walls read as floor** (the same tile grid). Now near-black navy with a teal edge.
+- **Motion** (5.5 and 4): the side walks have too few passing poses (the hero's columns 0-2 and
+  5-7 are all wide strides), front and back walks move the feet only, the front strike is the
+  side pose, the Manager's folder still comes and goes in the back row. This is the generated
+  sheets' limit; it needs drawn in-betweens and hand-fixed frames, the 1.5 weeks of "motion to
+  the bar" below. Open.
+- **Shots and bursts** are cleaner but not the frame's: its tickets have long broken trails
+  (an effects-layer trail, not a sprite), its bursts are pixel puffs. Open.
+- The orange hitbox square over a boss, the boss bar over the wall furniture: the game's own
+  HUD, not converted yet.
+
+What round 1 named and what was done: no light from what glows (the glow view, and after round 2 again); chibi figures
 (all ten made again in the frame's proportions, the hero in the frame's orange); walks highest
 on the wide stride, idles caught mid-step, a folder changing hands (the bob follows the legs, the
 idle is a standing pose, the folder is gone); shots as flat stickers and round soft bursts
