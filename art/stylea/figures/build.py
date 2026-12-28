@@ -20,6 +20,9 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import anchors as anchors_mod  # noqa: E402
+
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent.parent
 SRC = HERE / "src"
@@ -645,6 +648,9 @@ def build_figure(fid, palette, check):
         g[m] = px[m]
         Image.fromarray(g, "RGBA").save(OUT / "figures" / f"{fid}-glow.png", optimize=True)
         meta["glow"] = f"figures/{fid}-glow.png"
+    if cls == "hero":
+        # Where worn items attach, per row and column (anchors.py), from the sheet as it is written.
+        meta["anchors"] = anchors_mod.anchors(px, cw, ch, foot, FACINGS)
     lo, hi = CLASS_RANGE[cls]
     flag = "" if lo <= stand <= hi else "  OUT OF RANGE"
     print(f"{fid}: {cls}, standing {stand} px (s/d/u {heights}){flag}, cell {cw}x{ch}, stride {stride}, read at pitch {wp:.2f}/{ap:.2f} "
@@ -683,6 +689,8 @@ def write_check(fid, sheet, meta, out):
     strip = Image.new("RGBA", (cw * 8, ch * 3), (40, 58, 72, 255))
     strip.alpha_composite(sheet.crop((0, 0, cw * 8, ch * 3)))
     strip.resize((strip.width * 4, strip.height * 4), Image.NEAREST).save(out / f"{fid}-walk.png")
+    if "anchors" in meta:
+        anchors_mod.check(sheet, meta, out / f"{fid}-anchors.png")
 
 
 def main():
@@ -700,7 +708,8 @@ def main():
                     "sheet (three rows: s side facing right, d to the viewer, u from behind; sixteen columns), the cell, the foot "
                     "point in a cell (the soles' middle; the sprite's lowest row is the row above foot y), the standing height, the "
                     "stride (pixels the body travels per walk frame), the clips (clip -> columns) and, for what is possessed, a "
-                    "second sheet with only what glows.")
+                    "second sheet with only what glows. Heroes have anchors (art/stylea/figures/anchors.py): per zone and row "
+                    "the point in the cell, per column, where a worn item attaches (buffer pixels, cell coordinates).")
     data.setdefault("figures", {})
     for fid in (args or FIGURES):
         if not list(SRC.glob(f"{fid}-walk.*")) or not list(SRC.glob(f"{fid}-act.*")):
