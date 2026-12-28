@@ -110,6 +110,7 @@ def new_anchors():
             # whichever side of the body it swings to; sorting by x swapped them mid-stride)
             feet = sorted([f["feet"]["near"]["box"], f["feet"]["far"]["box"]], key=lambda b: b[0])
             fr.append(dict(head=f["head"], eyes=sorted(f["eyes"], key=lambda p: p[0]), hand_l=f["hand_r"], hand_r=f["hand_l"],
+                           hand_r_behind=bool(f.get("hand_l_behind", False)),
                            torso=f["torso"], feet=[[(b[0] + b[2]) / 2, (b[1] + b[3]) / 2 + 0.5] for b in feet]))
         out[cid] = dict(frames=fr, shirt=[tuple(int(c["shirt"][k][i:i + 2], 16) for i in (1, 3, 5)) for k in ("dark", "base", "light")])
     return out
@@ -267,9 +268,10 @@ def main():
                         fr_ = remap_frame(s, mapper(zone, key, o, n), o, n, pad, top)
                         # (round 5: while the far arm swings back behind the body, what its hand
                         # holds is behind the body too: cut where the figure is. In the eight-frame
-                        # walk that arm hangs from behind the chest, so "back" is: the hand no
-                        # further forward than the shirt's front edge)
-                        if zone == "right_hand" and j < WALK_N and n["hand_r"][0] <= n["torso"][2]:
+                        # walk that arm hangs from behind the chest; players.py says for which
+                        # frames it is on the back half of its swing (three in a row for Mike, Hank
+                        # and Vera, none for Jonathan's cup arm), so no piece blinks for one frame)
+                        if zone == "right_hand" and n["hand_r_behind"]:
                             fig = figs[cid][:, j * FW:(j + 1) * FW]
                             body = np.zeros(fr_.shape[:2], bool)
                             body[top:top + FH, pad:pad + FW] = fig[..., 3] > 0

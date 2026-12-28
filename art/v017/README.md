@@ -1164,8 +1164,8 @@ What was awkward in the six frames, and what replaced it:
 
 - **Four key poses a step instead of three**: contact (the front heel strikes with the toe turned
   up, the back foot on its toe), down (the weight lands: the body a row low, the front knee gives,
-  the back foot has left the floor with its heel high), passing (the free foot tucked behind the
-  standing leg, knee ahead), up (the high point: the body a row up, the standing heel coming off
+  the back foot has left the floor with its heel high), passing (the free foot under the hips,
+  lifted by a shoe's height so it clears the planted shoe, knee ahead), up (the high point: the body a row up, the standing heel coming off
   the floor, the free leg reaching with the toe up). The six-frame walk had no high point and its
   free foot went straight from the toe-off to the passing.
 - **A foot that rolls** (`walk_leg`, `foot_rows`): the shoe is drawn column by column, so it turns
@@ -1185,11 +1185,14 @@ What was awkward in the six frames, and what replaced it:
   compares its pixels frame by frame.
 - **The stride is measured, not assumed**: `build_char()` reads the planted foot's toe in the
   drawn shoe for the five frames it is on the floor and refuses a walk in which it does not go
-  back by `STEP[name]` every frame. Mike 3, Jonathan 4, Hank 3, Vera 3 px a frame (`theme.json`
-  characters `stride`; it was 4, 5, 3, 3 with six frames), so a step is 12, 16, 12, 12 px
-  (was 12, 15, 9, 9): Hank and Vera take longer steps at a slower beat, which carries their
-  weight better than the old scurry; no stride is under 3 px, so a walk frame always lasts longer
-  than a screen frame.
+  back by `STEP[name]` every frame, or in which the free foot flicks (travels more than twice
+  as far in one frame as in the frame before or after). Mike 4, Jonathan 5, Hank 4, Vera 4 px a
+  frame (`theme.json` characters `stride`; it was 4, 5, 3, 3 with six frames), so a step is 16,
+  20, 16, 16 px (was 12, 15, 9, 9). At the walking speeds (about 81, 98, 71 and 81 px a second on
+  screen) that is a beat of about 5.0, 4.9, 4.4 and 5.0 steps a second, where the six-frame walk
+  ran at 6.7, 6.6, 7.9 and 9.0: the legs no longer scurry under a body that crosses the room at
+  the same speed. (The first draft of this pass had 3, 4, 3, 3: Mike's beat unchanged at 6.7; the
+  review asked for the longer strides.)
 - Each keeps a gait of its own: Mike a springy step with the widest arm swing and the fists
   coming up; Jonathan the longest stride and the highest foot, one arm swinging, the coffee
   level; Hank short arms held out from the body that hardly swing, a heavy flat boot; Vera
@@ -1200,14 +1203,21 @@ What followed:
 - `wear_remap.py`: a worn strip is ten frames (the walk's eight, then the idle's two breath
   poses); each takes its pixels from the old chibi frame of the same moment (`OLD_OF`) and its
   place from the new frame's anchors. A piece in the far hand is cut behind the body while that
-  hand is no further forward than the shirt's front edge. All 397 strips regenerated.
+  arm is on the back half of its swing (`hand_l_behind` in the anchors: frames 3 to 5 for Mike,
+  Hank and Vera, never for Jonathan's cup arm), so no piece blinks for a single frame. All 397
+  strips regenerated.
 - `players_senior.py`: the 20 Super Senior strips share the walk's code path and have eight
   frames too.
 - `game/main.gd`: `WEAR_FRAMES` 10, `IDLE_WEAR` 8, 9, 9, 8; the idle is recognised by the strip
   that is shown (`_player_idle_strip`), no longer by "a strip of eight frames", which the walk now
-  is as well. `theme.json`: `player.frames` 8 and the strides.
+  is as well. `game/title_menu.gd`: the same for its standing characters, and the on-the-spot
+  step in the menus keeps its pace (`STEP_CYCLE`, 1.5 s a cycle). `theme.json`: `player.frames` 8
+  and the strides.
 - `tests/unit/test_v17_walk8.gd`: the frame counts of the walk, the worn pieces and the forms; the
-  planted foot's travel against `stride`; the bob; the head's pixels; the counter-swing.
+  planted foot's travel against `stride`; the free foot's even swing and the lifted shoe clear of
+  the planted one; the bob; the head's pixels; the counter-swing; the game scene standing (idle
+  strip, idle wear frames) and walking (all eight frames, wear on the same frame); no held piece
+  losing more than half its pixels for one frame.
 - `walk_check.py`: per character the six old frames (from git a9a1f43) above the eight new ones
   at 4x on the dark floor with a mark under the planted toe, and a GIF of old beside new at the
   game's own rate over a floor that scrolls at the character's speed.

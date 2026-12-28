@@ -518,6 +518,7 @@ def render(c, shut=False, **p):
         mouth=[marks["mouth"][0] + ox, marks["mouth"][1] + oy],
         hand_r=list(hands["a"]),         # the character's right hand: the near one, on the image's left
         hand_l=list(hands["b"]),         # the character's left hand: the far one, forward (image right)
+        hand_l_behind=bool(dict(c.arms["b"], **arms.get("b", {})).get("behind", False)),
     )
     fill = (torso[..., 3] > 0) & ~(torso[..., :3] == INK).all(-1)
     tm = crop((top_of == 1) & fill)
@@ -605,7 +606,7 @@ ALL = [MIKE_C, JON_C, HANK_C, VERA_C]
 # chest's front edge forward; the elbow always points back, bent a little more on the forward
 # swing. A worn piece has these eight frames and two idle frames of its own (8-9; wear_remap.py).
 WALK_N = 8
-STEP = dict(mike=3, jonathan=4, hank=3, vera=3)
+STEP = dict(mike=4, jonathan=5, hank=4, vera=4)
 BOB = [0, -1, 0, 1]                              # contact, down, passing, up: rows the body is raised
 ELBOW = (-1, 0.25)                               # the side the elbow bulges to: back
 
@@ -624,7 +625,9 @@ def swing_arms(k, near, far, y_mid, rise_b=1, rise_f=2, far_fixed=None, up=0):
     if far_fixed is not None:                    # Jonathan's cup: level, whatever the body does
         b = dict(far_fixed); b["h"] = (b["h"][0], b["h"][1] + up)
         return w(a=a, b=b)
-    return w(a=a, b=w(h=hand(*far, p), el=ELBOW, z=35))      # behind the chest, in front of the legs
+    # (behind: the back half of the far arm's swing, where the chest hides it; a piece in that
+    # hand is cut behind the body for those frames, wear_remap.py)
+    return w(a=a, b=w(h=hand(*far, p), el=ELBOW, z=35, behind=p < -0.5))      # behind the chest, in front of the legs
 
 
 def frames_of(c):
@@ -632,19 +635,20 @@ def frames_of(c):
     character, as pose dicts."""
     n = c.name
 
-    def gait(lift, arms, bob=BOB, hips=1, reach=None, swing=None, tuck=None):
-        """lift: the free foot's height at the passing. bob: the body's row per step frame. hips:
-        half the distance between the hip joints while walking. reach: how far ahead of the hips
-        the free foot is on the `up` frame; swing: how far it has come on the `down` frame; tuck:
-        how far behind the hips it hangs at the passing (the knee is ahead of it)."""
+    def gait(arms, lift=None, bob=BOB, hips=1):
+        """arms: frame, bob -> the arms' pose. lift: the free foot's height at the passing (the
+        shoe's own height unless given, so the lifted shoe clears the planted one and both read).
+        bob: the body's row per step frame. hips: half the distance between the hip joints while
+        walking. The free foot eases out of the toe-off and into the heel strike: in the cell it
+        travels about 3/4 of a stride on the first and the last frame of its swing and the rest,
+        evenly, on the two between (build_char() checks that no frame flicks)."""
         d = STEP[n]
         s = 2 * d
-        reach = s - max(1, d // 2) if reach is None else reach
-        swing = max(1, d // 2) if swing is None else swing
-        tuck = d // 2 + 1 if tuck is None else tuck      # the free foot behind the standing one at the passing
+        e = int(d * 0.75 + 0.5)
+        lift = c.shoe_h if lift is None else lift
         ft = lambda x, heel, toe: w(x=x, heel=heel, toe=toe)
         stand = [ft(s, 0, 1), ft(s - d, 0, 0), ft(s - 2 * d, 0, 0), ft(s - 3 * d, 1, 0)]
-        free = [ft(-s, 2, 0), ft(-s + swing, lift + 1, lift - 1), ft(-tuck, lift + 1, lift), ft(reach, 1, 2)]
+        free = [ft(-s, 2, 0), ft(-s + e, lift, max(lift - 2, 1)), ft(0, lift + 1, lift), ft(s - e, 1, 2)]
         out = []
         for i in range(WALK_N):
             k = i % 4
@@ -655,27 +659,27 @@ def frames_of(c):
     if n == "mike":          # eager: a springy step leaning in, fists up a little; idle bouncing
         A0 = w(a=w(h=(-9, 9), el="back"), b=w(h=(9, 8), el="fwd"))
         A1 = w(a=w(h=(-7, 10), el="back"), b=w(h=(8, 10), el="fwd"))
-        walk = gait(3, lambda i, up: swing_arms(i, (-10, -5), (5, 10), 11, 1, 2))
+        walk = gait(lambda i, up: swing_arms(i, (-10, -5), (5, 10), 11, 1, 2))
         idle = [w(legs=w(a=(-3, 0), b=(3, 0)), arms=A0),
                 w(up=1, legs=w(a=(-3, 0), b=(3, 0)), arms=A1)]
     elif n == "jonathan":    # quick and light: a long stride, the coffee held level
         cup = w(h=(9, 7), el="down", z=71)
         A0 = w(a=w(h=(-8, 9), el="back"), b=cup)
         A1 = w(a=w(h=(-6, 10), el="back"), b=cup)
-        walk = gait(4, lambda i, up: swing_arms(i, (-9, -3), None, 11, 1, 2, far_fixed=cup, up=up))
+        walk = gait(lambda i, up: swing_arms(i, (-9, -3), None, 11, 1, 2, far_fixed=cup, up=up), lift=4)
         idle = [w(hipx=-1, legs=w(a=(-3, 0), b=(4, 0, "down")), arms=A0, leg_order="ba"),
                 w(hipx=-1, breath=1, legs=w(a=(-3, 0), b=(4, 0, "down")), arms=A1, leg_order="ba")]
     elif n == "hank":        # heavy and planted: a short wide step, the arms hanging out
         A0 = w(a=w(h=(-11, 11), el="back"), b=w(h=(11, 11), el="fwd"))
         A1 = w(a=w(h=(-10, 12), el="back"), b=w(h=(10, 12), el="fwd"))
         # (round 5, agy: his near fist across the belly read as a green bar: it stops short, lower)
-        walk = gait(3, lambda i, up: swing_arms(i, (-12, -8), (8, 12), 13, 1, 1), tuck=3)
+        walk = gait(lambda i, up: swing_arms(i, (-12, -8), (8, 12), 13, 1, 1))
         idle = [w(legs=w(a=(-5, 0), b=(4, 0)), arms=A0),
                 w(breath=1, puff=2, legs=w(a=(-5, 0), b=(4, 0)), arms=A1)]
     else:                    # Vera, confident: upright, a measured stride, weight on one hip in idle
         A0 = w(a=w(h=(-8, 10), el="back"), b=w(h=(8, 9), el="fwd"))
         A1 = w(a=w(h=(-7, 10), el="back"), b=w(h=(7, 10), el="fwd"))
-        walk = gait(3, lambda i, up: swing_arms(i, (-10, -5), (5, 9), 11, 1, 2))
+        walk = gait(lambda i, up: swing_arms(i, (-10, -5), (5, 9), 11, 1, 2))
         idle = [w(hipx=-1, legs=w(a=(-2, 0), b=(4, 0)), arms=A0),
                 w(hipx=-1, breath=1, legs=w(a=(-2, 0), b=(4, 0)), arms=A1)]
     return walk, [idle[0], idle[1], idle[1], idle[0]]
@@ -698,6 +702,13 @@ def build_char(c):
         steps = [on[j][2] - on[j + 1][2] for j in range(4)]
         assert steps == [STEP[c.name]] * 4, (c.name, key, "the planted foot slides", steps)
         assert all(b[3] == FEET - 1 for b in on), (c.name, key, "the planted foot leaves the floor")
+    # The free foot swings without a flick: what it travels in the cell in one frame is never more
+    # than twice what it travels in the frame before or after.
+    for key, first in (("far", 0), ("near", 4)):
+        xs = [wa[(first + j) % WALK_N]["feet"][key]["box"][2] for j in range(5)]
+        sw = [xs[j + 1] - xs[j] for j in range(4)]
+        assert all(v > 0 for v in sw) and all(max(sw[j], sw[j + 1]) <= 2 * min(sw[j], sw[j + 1]) for j in range(3)), \
+            (c.name, key, "the free foot flicks", sw)
     # The head is moved whole: the same pixels in every walk frame, only the bob's row differs.
     tops = [a["head"][1] for a in wa]
     assert max(tops) - min(tops) <= 2 and len({a["head"][0] for a in wa}) == 1, (c.name, "head", tops)
@@ -769,7 +780,7 @@ def main():
                "outline and everything on it; torso: the shirt's fill without ink, before arms cover it; torso_visible: "
                "what the arms leave uncovered). eyes: [near, far] centres (the near eye is on the image's left). "
                "hand_r: the character's right hand (the near arm, image left); hand_l: the left hand (forward, image "
-               "right; Jonathan's holds the cup). feet: near/far leg; heel = the shoe's rearmost column on its lowest row, toe = its front column (a row higher on a heel strike), box = the shoe without ink. "
+               "right; Jonathan's holds the cup); hand_l_behind: that arm is on the back half of its swing, hidden by the chest. feet: near/far leg; heel = the shoe's rearmost column on its lowest row, toe = its front column (a row higher on a heel strike), box = the shoe without ink. "
                "idle 0-3 = the breath, 4-7 = the same with the eyes shut.",
         cell=[FW, FH], feet_row=FEET, characters=anchors)
     ANCHORS.write_text(json.dumps(doc, indent=1) + "\n")
