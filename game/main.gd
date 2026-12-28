@@ -2738,7 +2738,6 @@ func _update_tell_ghosts() -> void:
 		_tell_ghosts[i].visible = false
 
 
-## The M1 item after every room (endless mode), and the I/Y debug key.
 ## v0.17 the playtest kit's god mode (G, or the touch GOD button): on and off, only while the run
 ## plays with the kit (a preview build); off at the start of every run. Hits still show.
 func toggle_kit_god() -> void:
@@ -2751,6 +2750,7 @@ func toggle_kit_god() -> void:
 		_touch.god_on = sim.god_mode
 
 
+## The M1 item after every room (endless mode), and the I/Y debug key.
 func _grant_item() -> void:
 	var held_ids := []
 	for it in held:
