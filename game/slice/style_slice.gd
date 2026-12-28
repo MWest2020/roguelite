@@ -16,6 +16,12 @@ const DIR := "slice/"
 const DIRS8: Array[Vector2] = [Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), Vector2(-1, 1), Vector2(-1, 0), Vector2(-1, -1), Vector2(0, -1), Vector2(1, -1)]
 ## Screen pixels a second (at 960x540) a walk clip covers at rate 1: the stride the clip draws.
 const STRIDE_SPEED := 128.0
+## The Core's positions are body centres: the soles are FEET world units below (the hurtboxes'
+## `down`), and a body is hit from there up to about 68 units. A slice's figure is taller on
+## screen than that band, so the shots are drawn SHOT_LIFT pixels (at 960x540) above their floor
+## point: what hits, hits between the thighs and the neck.
+const FEET := 16.0
+const SHOT_LIFT := 30.0
 const SHOT_NAMES := {"circle": "orb", "diamond": "diamond", "arrow": "plane", "star": "star", "card": "ticket"}
 
 var style := "b"
@@ -62,6 +68,7 @@ var _glow_tex: Texture2D
 var _fps_t := 0.0
 var _hero_face := 1
 var _window_was: Array = []
+var _input_seen := false
 
 
 ## The style asked for ("a", "b" or "" for the game): the command line (`--style=`), then the
@@ -325,10 +332,12 @@ func _physics_process(delta: float) -> void:
 		if shoot.length() < 0.5:
 			shoot = _touch.aim
 		if shoot.length() < 0.5 and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not _touch.active:
-			shoot = get_local_mouse_position() - (px(sim.player_pos) + Vector2(0, -44.0 * unit))
+			shoot = get_local_mouse_position() - (px(sim.player_pos) + Vector2(0, -SHOT_LIFT * unit))
 		aim = -1 if shoot.length() < 0.5 else posmod(roundi(shoot.angle() / (PI / 4.0)), 8)
 		move = move.limit_length(1.0)
-		if _music != null and not _music.live and (move != Vector2.ZERO or aim >= 0):
+		# The music starts on the first input of any kind, as in the game (a browser plays no
+		# sound before it; the export's audio probe clicks once and listens).
+		if _music != null and not _music.live and (_input_seen or move != Vector2.ZERO or aim >= 0):
 			_music.start(sim)
 	if _music != null and _music.live:
 		_music.follow(sim, delta)
@@ -366,6 +375,11 @@ func _physics_process(delta: float) -> void:
 		_capture.call_deferred(str(config["screenshot"]))
 
 
+func _input(event: InputEvent) -> void:
+	if (event is InputEventKey or event is InputEventMouseButton or event is InputEventScreenTouch or event is InputEventJoypadButton) and event.is_pressed():
+		_input_seen = true
+
+
 func _process(delta: float) -> void:
 	_fps_t += delta
 	if _fps_t >= 0.5:
@@ -375,7 +389,7 @@ func _process(delta: float) -> void:
 
 
 func _sync_hero(move: Vector2, aim: int) -> void:
-	var at := px(sim.player_pos)
+	var at := px(sim.player_pos + Vector2(0, FEET))
 	_hero.position = at
 	_hero_light.position = at + Vector2(0, -40.0 * unit)
 	if aim >= 0 and absf(DIRS8[aim].x) > 0.1:
@@ -412,7 +426,7 @@ func _sync_enemies() -> void:
 		var id := en.id[e]
 		var t := en.type[e]
 		seen[id] = true
-		var at := px(en.pos[e])
+		var at := px(en.pos[e] + Vector2(0, FEET))
 		var a: Node2D = _actors.get(id)
 		if a == null:
 			a = _figure(str(_figure_of.get(t, "klant")))

@@ -67,7 +67,7 @@ func follow(sim: CoreSim) -> void:
 	var dt := CoreSim.DT
 	_spin += dt
 	for ev in sim.ev_hits:
-		var at := slice.px(ev[1]) + Vector2(0, -44.0 * slice.unit)
+		var at := slice.px(ev[1]) + Vector2(0, -StyleSlice.SHOT_LIFT * slice.unit)
 		for k in 4:
 			var v := (Vector2(ev[2]).rotated((k - 1.5) * 0.7) * -70.0 + Vector2(0, -20)) * slice.unit
 			_bits.append([at, v, Color("#A8F0FF"), 0.0, 0.22, 2.5 * slice.unit])
@@ -111,9 +111,9 @@ func _draw_glow() -> void:
 		_glow.draw_texture_rect(glow, Rect2(Vector2(b[0]) - Vector2(s, s), Vector2(s, s) * 2.0), false, Color(b[2], k * 0.8))
 
 
-## A shot flies at chest height: its place on the floor, lifted.
+## A shot flies at chest height: its place on the floor, lifted (StyleSlice.SHOT_LIFT).
 func _shot_px(world: Vector2) -> Vector2:
-	return slice.px(world) + Vector2(0, -44.0 * slice.unit)
+	return slice.px(world) + Vector2(0, -StyleSlice.SHOT_LIFT * slice.unit)
 
 
 func _draw() -> void:
@@ -132,7 +132,7 @@ func _draw() -> void:
 		var k := clampf(1.0 - float(t[0]) / maxf(float(t[1]), 0.01), 0.0, 1.0)
 		var h: float = a.height * (1.0 if pixel else a.scale.y)
 		var from := a.position + Vector2(0, -h * 0.55)
-		var to := slice.px(t[3]) + Vector2(0, -44.0 * u)
+		var to := slice.px(t[3]) + Vector2(0, -StyleSlice.SHOT_LIFT * u)
 		var c := Color("#FF2E88")
 		if str(t[2]) in ["shot", "ring", "dash"]:
 			var reach := from + (to - from) * k
