@@ -5,8 +5,8 @@ extends RefCounted
 ## furniture of a room template from the theme, plus a few desks along the walls), and the enemy
 ## waves.
 ## Room templates are data from the Theme Pack (an Array of {"obstacles": [{"rect": [x, y, w, h],
-## "blocksShots": bool}]}, world units); the Core reads only those two fields and never knows what
-## the furniture is. A template may be mirrored left-right. Obstacles always block movement;
+## "blocksShots": bool}]}, world units); the Core reads only those two fields (and `fixed`) and never
+## knows what the furniture is. A template may be mirrored left-right, unless it is `fixed`. Obstacles always block movement;
 ## `blocksShots` false (a plant, say) lets every projectile pass.
 ## Everything random here comes from the layout stream, so a seed gives the same room whatever
 ## happens in combat. Coordinates are world units; layout values are whole units on purpose
@@ -148,12 +148,18 @@ static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: i
 		room.shape = ""
 	if not room.shape.is_empty():
 		room._build_shape(cx, cy)
+	var fixed := false
 	# The furniture of a template, drawn from the layout stream (only when the theme has templates,
 	# so a theme without them keeps its old layouts).
 	if not templates.is_empty() and room.shape.is_empty():
 		room.template = rng.randi_range(0, templates.size() - 1)
 		room.template_def = templates[room.template]
 		room.mirrored = rng.randi_range(0, 1) == 1
+		# A template that goes with one painted room (`fixed`: the style slices) is never mirrored
+		# and gets no desks along the walls: the picture is the room.
+		fixed = bool(templates[room.template].get("fixed", false))
+		if fixed:
+			room.mirrored = false
 		for o in templates[room.template].get("obstacles", []):
 			room._add_obstacle(template_rect(o, room.mirrored), bool(o.get("blocksShots", true)))
 	var template_count := room.obstacles.size()
@@ -178,7 +184,7 @@ static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: i
 		template_count += 1
 	# Desks against the top or bottom wall, clear of the doors and of each other.
 	# v0.15p (Mark: "iets minder obstakels"): opts `desks` [min, max] (2-4 before).
-	var desks: Array = opts.get("desks", [2, 4])
+	var desks: Array = [] if fixed else opts.get("desks", [2, 4])
 	var obstacle_count := template_count + (0 if desks.is_empty() else rng.randi_range(int(desks[0]), int(desks[desks.size() - 1])))
 	var tries := 0 if room.shape.is_empty() else 40
 	while room.obstacles.size() < obstacle_count and tries < 40:
