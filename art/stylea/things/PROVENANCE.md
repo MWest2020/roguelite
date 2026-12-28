@@ -1,33 +1,44 @@
 # Provenance of style A's things
 
-Everything under `themes/b_helpdesk/stylea/` in `props/`, `projectiles/`, `fx/`, `hud/`,
-`status/` and `title/` (not the furniture: that is the room's). 28 Dec 2026.
+Everything under `themes/b_helpdesk/stylea/` in `props/`, `projectiles/`, `fx/`, `hud/` and
+`title/` that is no furniture (the room's). 28 Dec 2026. `build.py` builds all of it again and
+checks it (sizes multiples of 4, alpha 0 or 255, palette colours only).
 
-## Redrawn by code from the game's own sprite (303 pictures)
+## Generated (4 pictures in `src/`, 61 in the game)
 
-- **Source:** the picture of the same path under `themes/b_helpdesk/` (the game's own art, each
-  with its own provenance in the folder under `art/` that drew it).
-- **How:** `art/stylea/things/build.py` `redraw`: no model. A sprite is brought to 4/3 of its size
-  (up to the next multiple of 4) by doubling whole rows and columns, one in every stretch of about
-  three, each time the one where the sprite changes least, the same for every frame of a strip;
-  then every pixel to the master palette (nearest in Lab), alpha to 0 or 255.
-- **Edits on top:** the dithered smoke and dust (`fx/boom-4`, `fx/boom-5`, `props/dust-*`) and
-  the burn mark (`fx/scorch`) are flat shapes (no dither on an effect; the burn in the floor
-  ramp's darkest); an enemy shot's (`projectiles/e-*`) ink outline is the pink ramp's darkest.
-- **Which:** every picture listed in `sizes.json` (written by the build, with the game's and
-  style A's frame size): all of `projectiles/`, `fx/`, `hud/`, `status/`, and `props/` without
-  the later floors' arenas (`SKIP_PROPS` in `build.py`).
-- **Tries:** one. The smoke's flattening was added after the first check sheet.
+- **Model:** agy `generate_image` (Google's image model through the Antigravity CLI, Mark's Ultra
+  login), called by `gen.sh`. **Date:** 28 Dec 2026.
+- **Reference:** `docs/images/art-overhaul/frame-a-pixel-office.jpg` (our own style frame A),
+  for every picture (`refs.json`).
+- **Prompts:** `prompts/<name>.txt`, the wording behind the kept picture. None names a game, a
+  studio or an artist; none asks for text.
+- **Edits:** none on `src/` (as delivered). Everything after is `build.py`: read on the sheet's
+  own pixel grid, brought to the footprint by dropping whole rows and columns (`sizes.json` has
+  the size read and the size kept per piece), master palette, ink outline.
 
-## Generated
+| Source | Used for | Tries |
+|---|---|---|
+| `src/computers.jpg` | `props/screen*.png`, `props/crt*.png`, `props/tower*.png` (54: three computers on their carts, each with four screen faces and three hit stages, the suspicious monitor's two faces, the broken heap) | 2: the first sheet's computers stood turned at an angle and half again too large; made again asking for a flat front view and a small figure |
+| `src/terminals.jpg` | `props/terminal.png`, `terminal-b.png`, `terminal-c.png` and their `-lit` looks | 3: turned at an angle; then front view; then asked smaller (the model drew the same number of pixels larger; the third is kept) |
+| `src/vending.jpg` | `props/vending-snack.png`, `vending-coffee.png` (and `-lit`), `vending-empty.png` | 4: one call failed on the service's capacity; then two sizes, the last kept |
+| `src/title.jpg` | `title/title.png` (640 x 360 by the picture's own pixels, a fifth darker, the palette with an ordered 4 x 4 dither) | 1 (an earlier call had a wrong reference path and made nothing) |
 
-### src/title.jpg
+**Painted on the cut sprites by code** (so a variant differs from its base only where it should):
+what a screen shows (the model leaves every screen flat magenta: the AI's teal face, the
+four-paned window, the pear, the console with the bird, the browser, the spreadsheet, a
+terminal's dim or lit text), the cracks and dead band of the hit stages, the unlit vending
+machines (everything inside the outline a step dimmer).
 
-Used for: `title/title.png` (brought to 640 x 360 by the picture's own pixels, a fifth darker,
-the master palette with an ordered 4 x 4 dither).
+## Drawn in code (`draw.py`, 35 pictures)
 
-- Model: agy `generate_image` (Google's image model through the Antigravity CLI, Mark's Ultra
-  login), called by `gen.sh`. Date: 28 Dec 2026. Tries: one (an earlier call failed on a wrong
-  reference path and made no picture).
-- Reference: `docs/images/art-overhaul/frame-a-pixel-office.jpg` (our own style frame A).
-- Prompt: `prompts/title.txt`. It names no game, studio or artist. No text in the picture.
+No model and no pixel of the game's sprites: each is drawn at its style A size from shapes and
+small pixel maps in `draw.py`, with the game's sprite of the same path as the design to follow
+(what the thing is, its shape family, its colour role).
+
+- `hud/hearts.png` (12 frames), `hud/backup-break.png` (3)
+- `props/uptime.png`, `firewall.png`, `coin.png`, `parcel.png`, `parcel-open.png`,
+  `lunchbox.png`, `lunchbox-open.png`, `pedestal.png`, `lift.png`, `dust-0..2.png`
+- `projectiles/default.png`, `trail-cable.png`, `e-circle.png`, `e-diamond.png`, `e-ticket.png`,
+  `e-fish.png`, `e-crescent.png`, `e-complaint.png`, `e-parcel.png`, `e-memo.png`, `e-chat.png`,
+  `e-form.png`, `e-keycap.png`, `e-coffee.png`
+- `fx/boom-0..5.png`, `fx/spark.png`

@@ -1,0 +1,105 @@
+{
+ "_doc": "Written by build.py: per generated prop the piece as read on the sheet's grid (w, h) and the footprint it was brought to by dropping or doubling whole rows and columns.",
+ "fitted": {
+  "props/screen.png": [
+   [
+    56,
+    73
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/crt.png": [
+   [
+    57,
+    70
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/tower.png": [
+   [
+    57,
+    68
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/screen-broken.png": [
+   [
+    56,
+    56
+   ],
+   [
+    56,
+    32
+   ]
+  ],
+  "props/terminal.png": [
+   [
+    40,
+    86
+   ],
+   [
+    36,
+    72
+   ]
+  ],
+  "props/terminal-b.png": [
+   [
+    44,
+    94
+   ],
+   [
+    32,
+    72
+   ]
+  ],
+  "props/terminal-c.png": [
+   [
+    56,
+    74
+   ],
+   [
+    40,
+    56
+   ]
+  ],
+  "props/vending-snack.png": [
+   [
+    55,
+    102
+   ],
+   [
+    48,
+    84
+   ]
+  ],
+  "props/vending-coffee.png": [
+   [
+    48,
+    102
+   ],
+   [
+    44,
+    84
+   ]
+  ],
+  "props/vending-empty.png": [
+   [
+    55,
+    102
+   ],
+   [
+    48,
+    84
+   ]
+  ]
+ }
+}
