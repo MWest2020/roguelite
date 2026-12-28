@@ -57,6 +57,11 @@ fi
 test -s "$tmp/web/index.html"
 test -s "$tmp/web/index.wasm.gz"
 test -s "$tmp/web/404.html"
+# A preview build (the export writes preview.txt when the branch carries res://preview.cfg: it
+# starts on a later floor and saves nothing) never goes to the main site.
+if [ -z "$topic" ] && [ -e "$tmp/web/preview.txt" ]; then
+  echo "run $run is a preview build (preview.txt): it does not go to the main site" >&2; exit 1
+fi
 # Pages refuses files above 25 MiB.
 if find "$tmp/web" -type f -size +25M | grep -q .; then echo "a file is above 25 MiB" >&2; exit 1; fi
 set -a; . ~/.config/cloudflare/worldofnines.env; set +a

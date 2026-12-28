@@ -155,7 +155,8 @@ func test_menu_navigation() -> void:
 	m.press("ok")
 	m.press("back")
 	eq(m.state, TitleMenu.S.MENU, "back from the characters: the menu")
-	m.press("down")
+	# (v0.17: the seeded run stands between Start shift and Challenges; tests/unit/test_seeds.gd.)
+	m.menu_pick = TitleMenu.MENU_ITEMS.find("challenges")
 	m.press("ok")
 	eq(m.state, TitleMenu.S.CHALLENGES, "challenges")
 	m.press("down")
@@ -165,12 +166,12 @@ func test_menu_navigation() -> void:
 	m.press("back")
 	eq(m.state, TitleMenu.S.CHALLENGES, "back: the challenges")
 	m.press("back")
-	m.menu_pick = 2
+	m.menu_pick = TitleMenu.MENU_ITEMS.find("achievements")
 	eq(m.press("ok"), {"do": "achievements"}, "achievements")
 	m.press("back")
-	m.menu_pick = 3
+	m.menu_pick = TitleMenu.MENU_ITEMS.find("options")
 	eq(m.press("ok"), {"do": "options"}, "options")
-	m.menu_pick = 4
+	m.menu_pick = TitleMenu.MENU_ITEMS.find("files")
 	m.press("ok")
 	eq(m.state, TitleMenu.S.SLOTS, "other file")
 	m.press("back")
@@ -250,7 +251,7 @@ func test_front_in_game() -> void:
 	await tree.process_frame
 	await tree.process_frame
 	# A challenge: Reassigned starts on floor 4.
-	main._front.menu_pick = 1
+	main._front.menu_pick = TitleMenu.MENU_ITEMS.find("challenges")
 	main._unhandled_input(_key(KEY_ENTER))
 	var list: Array = Challenges.list(main.pack.meta)
 	var k := -1

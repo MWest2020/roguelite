@@ -13,7 +13,8 @@ extends PixelUi
 ##   {"do": "slot", "slot": k}            open personnel file k (the game loads its progress)
 ##   {"do": "delete", "slot": k}          shred file k (after the confirmation here)
 ##   {"do": "achievements"} / {"do": "options"}
-##   {"do": "start", "character": c, "challenge": id}   start the run ("" for no challenge)
+##   {"do": "start", "character": c, "challenge": id}   start the run ("" for no challenge);
+##                                        v0.17 with "seed": code when the player chose a seed
 ##   {"do": "continue", "slot": k}        v0.17 the title's Continue: open the file used last
 ##   {"do": "quit"}                       v0.17 the title's Quit (desktop builds only)
 ##
@@ -31,7 +32,7 @@ extends PixelUi
 ## mask on a stick (`rift.figure`) stands against it, and the colleagues' eyes glow violet instead
 ## of going out. No RNG: the rift's shape and the dither are fixed.
 
-enum S { TITLE, SLOTS, CONFIRM, MENU, CHARS, CHALLENGES, ACHIEVEMENTS, CREDITS }
+enum S { TITLE, SLOTS, CONFIRM, MENU, CHARS, CHALLENGES, ACHIEVEMENTS, CREDITS, SEED }
 
 const TITLE_KEYS := {"continue": "UI_TITLE_CONTINUE", "start": "UI_TITLE_START", "options": "UI_TITLE_OPTIONS",
 	"credits": "UI_TITLE_CREDITS", "quit": "UI_TITLE_QUIT"}
@@ -49,8 +50,8 @@ const LOGO_FIRST := 3.6
 ## The window onto the city (the logo stands in front of it).
 const WINDOW := Rect2(64, 18, 352, 74)
 
-const MENU_ITEMS: Array[String] = ["play", "challenges", "achievements", "options", "files"]
-const MENU_KEYS := {"play": "UI_FRONT_PLAY", "challenges": "UI_FRONT_CHALLENGES", "achievements": "UI_FRONT_ACHIEVEMENTS",
+const MENU_ITEMS: Array[String] = ["play", "seed", "challenges", "achievements", "options", "files"]
+const MENU_KEYS := {"play": "UI_FRONT_PLAY", "seed": "UI_FRONT_SEED", "challenges": "UI_FRONT_CHALLENGES", "achievements": "UI_FRONT_ACHIEVEMENTS",
 	"options": "UI_FRONT_OPTIONS", "files": "UI_FRONT_FILES"}
 const STAT_ORDER: Array[String] = ["moveSpeed", "damage", "fireRate", "range", "health"]
 
@@ -78,6 +79,23 @@ var characters: Array = []
 var challenges: Array = []
 ## Set by the game: the seed of this week's challenge (shown with it).
 var weekly_code := ""
+## v0.17 replayable seeds (Mark, 28 Dec 2026: "Also need replayable seeds"): the main menu's
+## "Seeded run" opens the seed screen (S.SEED): eight boxes and a small keyboard of the seed
+## alphabet (RngStreams.ALPHABET, 31 characters, and an erase key), a "daily seed" button (the
+## game sets `daily_code`: the same seed for everybody that day) and Start. A keyboard types
+## straight into the boxes (seed_type); the pad and touch pick the keys. `seed_code` is the seed
+## the character pick then starts with ("" for a fresh one).
+var seed_entry := ""
+var seed_code := ""
+var daily_code := ""
+## The picked key: x 0..7, y 0..3 on the keyboard (the last cell erases); y 4 the buttons' row
+## (x 0..3 the daily seed, 4..7 Start).
+var seed_cur := Vector2i.ZERO
+## True once the arrows (or the stick) moved the pick: Enter then presses the picked key, as it
+## does on every other menu. While the player only types, Enter starts.
+var seed_nav := false
+const SEED_COLS := 8
+const SEED_ROWS := 4
 var _t := 0.0
 ## The title scene, built on first draw from theme.json `title`: [texture, glow or null, cell
 ## size, position of the feet, flipped, phase] per colleague; [texture, position] per prop.
@@ -250,10 +268,45 @@ func press(action: String) -> Dictionary:
 				"right", "down":
 					char_pick = posmod(char_pick + 1, maxi(characters.size(), 1))
 				"ok":
-					return {"do": "start", "character": char_pick, "challenge": challenge}
+					var cmd := {"do": "start", "character": char_pick, "challenge": challenge}
+					if not seed_code.is_empty():
+						cmd["seed"] = seed_code
+					return cmd
 				"back":
-					state = S.CHALLENGES if not challenge.is_empty() else S.MENU
+					state = S.CHALLENGES if not challenge.is_empty() else (S.SEED if not seed_code.is_empty() else S.MENU)
 					challenge = ""
+					seed_code = ""
+		S.SEED:
+			match action:
+				"left":
+					seed_cur.x = posmod(seed_cur.x - (4 if seed_cur.y == SEED_ROWS else 1), SEED_COLS)
+					seed_nav = true
+				"right":
+					seed_cur.x = posmod(seed_cur.x + (4 if seed_cur.y == SEED_ROWS else 1), SEED_COLS)
+					seed_nav = true
+				"up":
+					seed_cur.y = posmod(seed_cur.y - 1, SEED_ROWS + 1)
+					seed_nav = true
+				"down":
+					seed_cur.y = posmod(seed_cur.y + 1, SEED_ROWS + 1)
+					seed_nav = true
+				"ok":
+					_seed_key()
+				"enter":
+					# The keyboard's Enter: the picked key or button once the arrows moved the
+					# pick; straight to Start while the player only typed.
+					if seed_nav or seed_cur.y >= SEED_ROWS:
+						_seed_key()
+					else:
+						_seed_submit()
+				"submit":
+					_seed_submit()
+				"delete", "backspace":
+					seed_entry = seed_entry.substr(0, maxi(seed_entry.length() - 1, 0))
+				"daily":
+					_seed_daily()
+				"back":
+					state = S.MENU
 		S.CHALLENGES:
 			match action:
 				"up", "left":
@@ -276,7 +329,15 @@ func _menu_ok() -> Dictionary:
 	match MENU_ITEMS[menu_pick]:
 		"play":
 			challenge = ""
+			seed_code = ""
 			state = S.CHARS
+		"seed":
+			challenge = ""
+			seed_code = ""
+			seed_entry = ""
+			seed_cur = Vector2i.ZERO
+			seed_nav = false
+			state = S.SEED
 		"challenges":
 			state = S.CHALLENGES
 		"achievements":
@@ -287,6 +348,88 @@ func _menu_ok() -> Dictionary:
 		"files":
 			state = S.SLOTS
 	return {}
+
+
+## The seed screen's picked key or button, pressed.
+func _seed_key() -> void:
+	if seed_cur.y >= SEED_ROWS:
+		if seed_cur.x < SEED_COLS / 2:
+			_seed_daily()
+		else:
+			_seed_submit()
+		return
+	var k := seed_cur.y * SEED_COLS + seed_cur.x
+	if k < RngStreams.ALPHABET.length():
+		_seed_add(RngStreams.ALPHABET[k])
+		# The eighth character picked: the pick goes to Start.
+		if seed_entry.length() == RngStreams.CODE_LENGTH:
+			seed_cur = Vector2i(SEED_COLS / 2, SEED_ROWS)
+	else:
+		press("backspace")
+
+
+## The day's seed in the boxes, the pick on Start.
+func _seed_daily() -> void:
+	seed_entry = daily_code if RngStreams.is_valid(daily_code) else seed_entry
+	seed_cur = Vector2i(SEED_COLS / 2, SEED_ROWS)
+
+
+## Start: on to the character pick with the seed in the boxes; a seed is 8 characters, a shorter
+## one is refused with a line (never padded behind the player's back).
+func _seed_submit() -> void:
+	if not RngStreams.is_valid(seed_entry):
+		notice(tr("UI_FRONT_SEED_SHORT") % RngStreams.CODE_LENGTH)
+		return
+	seed_code = seed_entry
+	challenge = ""
+	state = S.CHARS
+
+
+## One seed character into the next box; with the boxes full a line says so (nothing is dropped
+## silently).
+func _seed_add(c: String) -> void:
+	if seed_entry.length() >= RngStreams.CODE_LENGTH:
+		notice(tr("UI_FRONT_SEED_FULL"))
+	else:
+		seed_entry += c
+
+
+## Typed text on the seed screen: the seed alphabet's characters go into the boxes (lower case
+## too); anything else is refused with a line that says why (the alphabet has no 0/O or 1/I/L, so
+## a seed read aloud is unambiguous). Typing takes Enter back to "start" (seed_nav).
+func seed_type(text: String) -> void:
+	if state != S.SEED:
+		return
+	var refused := false
+	for c in text.to_upper():
+		if c == " " or c == "-":
+			continue
+		if not RngStreams.ALPHABET.contains(c):
+			refused = true
+		else:
+			_seed_add(c)
+			seed_nav = false
+	# The boxes typed full: the pick goes to Start (as after a paste), so Enter starts this seed
+	# wherever the arrows left the pick (on the daily seed, say).
+	if seed_entry.length() == RngStreams.CODE_LENGTH:
+		seed_cur = Vector2i(SEED_COLS / 2, SEED_ROWS)
+	if refused:
+		notice(tr("UI_FRONT_SEED_BAD"))
+
+
+## Pasted text replaces what is in the boxes: its seed characters, a leading "seed" label and
+## separators dropped (StartParams.clean_seed), cut to eight. Text without any is refused.
+func seed_paste(text: String) -> void:
+	if state != S.SEED:
+		return
+	var code := StartParams.clean_seed(text)
+	if code.is_empty():
+		notice(tr("UI_FRONT_SEED_BAD"))
+		return
+	seed_entry = code.substr(0, RngStreams.CODE_LENGTH)
+	seed_nav = false
+	if seed_entry.length() == RngStreams.CODE_LENGTH:
+		seed_cur = Vector2i(SEED_COLS / 2, SEED_ROWS)
 
 
 ## The game opened file k: on to the main menu, the file's own character picked.
@@ -342,6 +485,13 @@ func click(p: Vector2) -> Dictionary:
 					return press("ok")
 				char_pick = k
 				return {}
+			"seedkey":
+				seed_cur = Vector2i(k % SEED_COLS, k / SEED_COLS)
+				return press("ok")
+			"seeddaily":
+				return press("daily")
+			"seedgo":
+				return press("submit")
 			"chal":
 				if chal_pick == k:
 					return press("ok")
@@ -377,6 +527,8 @@ func _draw() -> void:
 			_chars()
 		S.CHALLENGES:
 			_challenges()
+		S.SEED:
+			_seed_screen()
 		S.CREDITS:
 			_credits()
 	if has_back():
@@ -391,7 +543,7 @@ func _draw() -> void:
 
 ## The screens with a drawn back button.
 func has_back() -> bool:
-	return state in [S.SLOTS, S.CHARS, S.CHALLENGES, S.CREDITS]
+	return state in [S.SLOTS, S.CHARS, S.CHALLENGES, S.CREDITS, S.SEED]
 
 
 ## A button with a left arrow (drawn, no text): back one screen, for touch and the mouse.
@@ -1176,6 +1328,8 @@ func _chars() -> void:
 	if not challenge.is_empty():
 		var c := _challenge(challenge)
 		sub = tr("UI_FRONT_CHALLENGE_ON") % tr(str(c.get("name", "")))
+	elif not seed_code.is_empty():
+		sub = tr("UI_SEED") % seed_code
 	_header("UI_FRONT_CHARS_TITLE", sub)
 	var n := maxi(characters.size(), 1)
 	var col := 440.0 / n
@@ -1248,6 +1402,76 @@ func _start_text(ch: Dictionary) -> String:
 	if ch.get("random_active", false):
 		names.append(tr("UI_FRONT_RANDOM_ITEM"))
 	return tr("UI_FRONT_START_WITH") % ", ".join(names) if not names.is_empty() else ""
+
+
+## v0.17 the seed screen: the eight boxes, the keyboard of the seed alphabet, the day's seed and
+## Start. Hit kinds: "seedkey" (0..31, the last erases), "seeddaily", "seedgo".
+func _seed_screen() -> void:
+	_header("UI_FRONT_SEED_TITLE", tr("UI_FRONT_SEED_SUB"))
+	var n := RngStreams.CODE_LENGTH
+	var bx := floorf((GameView.SIZE.x - (n * 24.0 - 4.0)) / 2.0)
+	for k in n:
+		var r := Rect2(bx + k * 24.0, 46, 20, 24)
+		var here := k == seed_entry.length()
+		draw_rect(r, _c("night"))
+		draw_rect(r, _c("player") if here else _c("slate"), false, 1.0)
+		if k < seed_entry.length():
+			_centred(_font, 20, seed_entry[k], r.end.y - 6.0, _c("paper"), r.get_center().x)
+		elif here and fmod(_t, 1.0) < 0.5:
+			draw_rect(Rect2(r.position.x + 5, r.end.y - 5, 10, 2), _c("player"))
+	# The keyboard: 8 by 4, the last cell erases.
+	var kx := floorf((GameView.SIZE.x - (SEED_COLS * 28.0 - 4.0)) / 2.0)
+	var ky := 82.0
+	for k in SEED_COLS * SEED_ROWS:
+		var cell := Vector2i(k % SEED_COLS, k / SEED_COLS)
+		var r := Rect2(kx + cell.x * 28.0, ky + cell.y * 26.0, 24, 22)
+		var on := cell == seed_cur
+		var erase := k >= RngStreams.ALPHABET.length()
+		draw_rect(r, Color(_c("player"), 0.25) if on else Color(_c("night"), 0.9))
+		draw_rect(r, _c("player") if on else _c("slate"), false, 2.0 if on else 1.0)
+		if erase:
+			# An erase sign (drawn, no text): an arrow to the left.
+			var mid := r.get_center()
+			for i in 5:
+				draw_rect(Rect2(mid.x - 7 + i, mid.y - i, 1, 2 * i + 1), _c("alert"))
+			draw_rect(Rect2(mid.x - 3, mid.y - 1, 10, 3), _c("alert"))
+		else:
+			# The big face at 20: there M and N, Z and 2, S and 5 stay apart (at 16 its M reads as
+			# an N; in the small face Z and 2 are near twins).
+			_centred(_font, 20, RngStreams.ALPHABET[k], r.end.y - 5.0, _c("player") if on else _c("paper"), mid_x(r))
+		# The hit rect closes the gaps, so a tap between two keys is never lost.
+		_hits.append([r.grow_individual(2, 2, 2, 2), "seedkey", k])
+	var by := ky + SEED_ROWS * 26.0 + 4.0
+	var widths := [150.0, SEED_COLS * 28.0 - 4.0 - 8.0 - 150.0]
+	for k in 2:
+		var r := Rect2(kx + k * (widths[0] + 8.0), by, widths[k], 22)
+		var on := seed_cur.y == SEED_ROWS and (seed_cur.x >= SEED_COLS / 2) == (k == 1)
+		var ready := k == 0 or RngStreams.is_valid(seed_entry)
+		draw_rect(r, Color(_c("player"), 0.25) if on else Color(_c("night"), 0.9))
+		draw_rect(r, _c("player") if on else _c("slate"), false, 2.0 if on else 1.0)
+		# (Start before the boxes are full: dimmer than ready, still plainly a button.)
+		var col: Color = _c("player") if on else (_c("paper") if ready else _c("desk"))
+		if k == 1:
+			_centred(_font, 16, tr("UI_FRONT_SEED_GO"), r.end.y - 6.0, col, mid_x(r))
+		else:
+			# The label small, the day's code in the big face (as the boxes: no look-alikes).
+			var label := tr("UI_FRONT_SEED_DAILY")
+			var lw := _w(_small, 8, label)
+			var x := r.position.x + floorf((r.size.x - lw - 6.0 - _w(_font, 20, daily_code)) / 2.0)
+			_say(_small, 8, label, Vector2(x, r.end.y - 8.0), col)
+			_say(_font, 20, daily_code, Vector2(x + lw + 6.0, r.end.y - 5.0), col)
+		_hits.append([r.grow_individual(2, 2, 2, 2), "seeddaily" if k == 0 else "seedgo", 0])
+	# The help lines; a notice ("A seed has 8 characters.") takes their place while it shows.
+	var y := by + 34.0
+	if _notice_t <= 0.0 or _notice.is_empty():
+		for line in _wrap_words(_small, 8, tr("UI_FRONT_SEED_HELP"), 440.0):
+			_centred(_small, 8, line, y, _c("desk"))
+			y += 10
+	_hint("UI_FRONT_SEED_KEYS")
+
+
+static func mid_x(r: Rect2) -> float:
+	return r.position.x + r.size.x / 2.0
 
 
 func _challenge(id: String) -> Dictionary:

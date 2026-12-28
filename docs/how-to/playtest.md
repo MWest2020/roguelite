@@ -53,12 +53,32 @@ save games. Choose a character or view achievements. Maybe have some challenges.
    opens it: an empty file starts a new one. **Delete** or **X** (pad: Y, touch: the SHRED button
    under a file) shreds a file, after a question whose answer starts on "No, keep it": you have to
    move to "Yes, shred" and confirm. Progress from before v0.12 is in file 1.
-3. **Main menu:** Start shift, Challenges, Achievements (the achievements page of the pause menu,
+3. **Main menu:** Start shift, Seeded run, Challenges, Achievements (the achievements page of the pause menu,
    for this file), Options (the usual options panel), Other file.
 4. **Start shift** shows the three characters with their stats (pips against the base: speed,
    damage, fire rate, range, uptime) and start item. Left/right picks, Enter starts. The file
    remembers the character. Then the run's first screen (the story and the controls) waits for a
    key as before.
+   **Seeded run** (v0.17, Mark: "Also need replayable seeds") plays a seed again. A run's seed is
+   always on screen, small, bottom right before the version; it is also on the end-of-shift card,
+   on the pause menu and on the plate that shows when you go down. After a seeded run those say
+   "Replay it"; after a normal run they say "Play this seed with every item", because a normal run
+   drew from what the file has unlocked and the same code as a seeded run offers every item, so
+   the floors' layout comes back but weapons, chests and offers can differ. On the seed screen: type the 8
+   characters (lower case is fine; a seed uses A-Z and 2-9 without I, L and O, so a seed read
+   aloud is unambiguous; Ctrl+V pastes one on a desktop, "Seed KANTRFGH" works too), or pick them
+   on the drawn keyboard: the arrows and Space (or Enter once the arrows moved), the pad's A, or a
+   tap. Backspace (pad: X) erases; **Daily seed** fills in the seed everybody gets that day (it
+   changes at midnight UTC); Enter (pad: Start) or the Start button goes on to the character
+   pick. **The same seed with the same character is the same run for everybody**: the same
+   floors, chests and offers. For that a seeded run draws from every item, also the ones the file
+   has not unlocked yet (a normal run offers only what the file unlocked, so there one seed could
+   give two files different offers); the character matters because the kits differ and the
+   Hotdesker's random active item is one more draw; and from floor 2 on an offer leaves out
+   items the player already holds, so "the same run" holds for the same picks. R and the restart keep the chosen seed until
+   you are back at the main menu. A seeded run counts like any other run (achievements, the
+   file's totals). Fewer than 8 characters, a character no seed has, or a ninth character is
+   refused with a line that says why.
 5. **Challenges:** a run with a fixed seed or a changed rule, then the character pick. Done ones
    get a tick in this file's list.
 
@@ -339,9 +359,9 @@ browser. The gamepad is the same in both.
 | Options (control preset and language) | O or Esc; in the menu: up/down or 1/2 for the preset, left/right or 3/4 for the language, or a click on a line; Enter/Esc/O to go back | |
 | Use (chests, notes, shops, people); v0.12 with the Tentacle Arm and nothing to use in reach: **lash** (grab a colleague out of its wind-up, yank a shield bearer, reel in a heart, swat shots) | E or space | A |
 | Attack hints (v0.12, accessibility, off by default: draws the old aim lines, lanes and rings) | 7 in the options menu, or a click on its line | |
-| New run, new seed | R | Start |
+| New run (a new seed; on a chosen seed, see Seeded run, the same seed again) | R | Start |
 | Grant a random item (playtest cheat) | I | Y (Xbox) / triangle |
-| Debug line (projectiles, tick time, fps, seed) | F3 | |
+| Debug line (projectiles, tick time, fps) | F3 | |
 | Full screen on/off | F11 | |
 
 The mouse aims in the same 8 directions as the keys and the stick (spec §2: "schieten in 4 of 8
