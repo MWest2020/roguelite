@@ -36,6 +36,16 @@ static func weekly_seed(unix: int) -> String:
 	return RngStreams.code_from_entropy(20261214 + week_index(unix) * 7919)
 
 
+## v0.17 the daily seed: one code for everybody on one calendar day (UTC, as the week above), a
+## new one at midnight. Drawn the same way as the week's, from the day number since 1970.
+static func day_index(unix: int) -> int:
+	return floori(unix / 86400.0)
+
+
+static func daily_seed(unix: int) -> String:
+	return RngStreams.code_from_entropy(977000000 + day_index(unix) * 104729)
+
+
 ## The challenge's seed code, or "" to draw a fresh one.
 static func seed_for(c: Dictionary, unix: int) -> String:
 	var s := str(c.get("seed", "")).strip_edges()

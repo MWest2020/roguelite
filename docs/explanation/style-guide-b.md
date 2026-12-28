@@ -291,7 +291,7 @@ a teal work shirt, the `player` orange lanyard and a screwdriver on the belt, an
 The HUD lives in a top band (18 px at 480x270, the invoice slip hangs 5 px lower, as in frame A)
 and is drawn by Godot from the translation CSVs, never baked into images (spec §11). Mock values
 in the style frames are placeholders. In M1 the band shows uptime, firewall, room and freed
-colleagues, the carried items and the invoice (the seed shows with F3); the active item and the
+colleagues, the carried items and the invoice (the seed always shows, small, bottom right before the version); the active item and the
 pickups come with their mechanics in M2. The invoice shows `€ 0,00` until the cloud-cost
 mechanic exists (M2).
 

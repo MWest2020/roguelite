@@ -1,6 +1,6 @@
 extends Control
 ## The HUD band in the look of the approved style frame A (style guide §6): uptime segments,
-## firewall shields, room and freed colleagues, the carried items (the seed with F3), and the
+## firewall shields, room and freed colleagues, the carried items (v0.17 the seed always, bottom right), and the
 ## cloud invoice as a paper slip with a torn edge, top right. Every string comes from the string
 ## tables through tr(); the pixel fonts (VT323 and Silkscreen, both OFL, theme.json "ui") are
 ## drawn without anti-aliasing on the game grid.
@@ -122,6 +122,26 @@ const REPLY_DELAY := 1.6
 var _reply: Array = []
 var _items_text := ""
 var _seed_text := ""
+## v0.17 replayable seeds (Mark, 28 Dec 2026: "Also need replayable seeds"): the run's seed is
+## always on screen, small, bottom right before the version (seed_line()); the end-of-shift card
+## carries it with how to replay it, and so does the moment the player goes down (down_seed(),
+## at most DOWN_SEED_TIME s; it goes when the next run starts: reset_run()).
+## `preview_floor` (set by the game; 0 for none): this run started on that floor through the Web
+## address or a preview branch's preview.cfg and keeps no progress; a line over the seed says so.
+var preview_floor := 0
+## Set by the game: a preview session (nothing is saved, whatever floor this run started on, e.g.
+## a challenge in it); the address's ?seed= was no seed and is ignored; a new run plays this seed
+## again (a chosen seed, the address's, a challenge's own), so "go home" says so.
+var not_saved := false
+var seed_ignored := false
+var seed_kept := false
+## Set by the game: this run is a seeded run (it draws from every item). Only then is "Replay
+## it" true: a normal run drew from what the file unlocked, and the same code as a seeded run
+## offers every item, so after a normal run the line says that instead (replay_line()).
+var seeded := false
+var _down_seed := ""
+var _down_seed_time := 0.0
+const DOWN_SEED_TIME := 5.0
 ## v0.5: money in and out, floating up from where it happened ([text, screen pos, seconds left]).
 var _pops: Array = []
 const POP_TIME := 1.1
@@ -255,6 +275,8 @@ func busy() -> bool:
 
 
 func reset_run() -> void:
+	# (v0.17: the down plate belongs to the run that ended; it never sits over the next one.)
+	_down_seed_time = 0.0
 	_toast_pending = ""
 	_toast_later = ""
 	_taunts.clear()
@@ -397,6 +419,47 @@ func hr_card(setup: String, punch: String) -> void:
 	queue_redraw()
 
 
+## The seed as the HUD shows it ("SEED ABCD2345"), "" without a run.
+func seed_line() -> String:
+	return tr("UI_SEED") % sim.rng.code if sim != null and sim.rng != null else ""
+
+
+## The bottom right corner's lines, bottom line first: the seed and the version; over them, on a
+## preview start, that this run began on a later floor and is not saved.
+func corner_lines() -> Array:
+	var version := tr("UI_VERSION") % str(ProjectSettings.get_setting("application/config/version", "?"))
+	var out := [tr("UI_SEED_VERSION") % [seed_line(), version] if not seed_line().is_empty() else version]
+	# (Not on the run's first screen: its card covers all but the line's last letters.)
+	if waiting:
+		return out
+	if preview_floor > 1:
+		out.append(tr("UI_PREVIEW_START") % preview_floor)
+	elif not_saved:
+		out.append(tr("UI_PREVIEW_NOT_SAVED"))
+	if seed_ignored:
+		out.append(tr("UI_SEED_IGNORED"))
+	return out
+
+
+## How to play this run's seed again, as the end-of-shift card and the down plate say it.
+func replay_line() -> String:
+	return tr("UI_SEED_REPLAY" if seeded else "UI_SEED_REPLAY_ALL")
+
+
+## The player went down on seed `code`: the seed and how to replay it, for DOWN_SEED_TIME s.
+func down_seed(code: String) -> void:
+	_down_seed = code
+	_down_seed_time = DOWN_SEED_TIME
+	queue_redraw()
+
+
+## The lines of down_seed() while they show ([] when not).
+func down_seed_lines() -> Array:
+	if _down_seed_time <= 0.0 or _down_seed.is_empty():
+		return []
+	return [tr("UI_SEED") % _down_seed, replay_line()]
+
+
 ## v0.9 (#40): the end-of-run card (Overwerk or home) on or off.
 func shift_over(on: bool) -> void:
 	_shift_over = on
@@ -428,7 +491,8 @@ func _hr_card() -> void:
 
 func _shift_card() -> void:
 	var w := 300.0
-	var box := Rect2(floorf((GameView.SIZE.x - w) / 2.0), floorf(GameView.SIZE.y / 2.0 - 36.0), w, 72.0)
+	# v0.17: two more lines, the run's seed and how to replay it.
+	var box := Rect2(floorf((GameView.SIZE.x - w) / 2.0), floorf(GameView.SIZE.y / 2.0 - 50.0), w, 102.0)
 	draw_rect(Rect2(0, BAND, GameView.SIZE.x, GameView.SIZE.y - BAND), Color(_c("ink"), 0.55))
 	draw_rect(box.grow(1.0), _c("ink"))
 	draw_rect(box, _c("night"))
@@ -436,7 +500,13 @@ func _shift_card() -> void:
 	_say_centred(_font, FONT_SIZE, tr("UI_SHIFT_OVER"), box.position.y + 20.0, _c("player"))
 	_say_centred(_small, SMALL_SIZE, tr("UI_OVERTIME_UNLOCKED"), box.position.y + 34.0, _c("uptime-on"))
 	_say_centred(_small, SMALL_SIZE, tr("UI_SHIFT_OVERTIME_TOUCH" if touch_on else "UI_SHIFT_OVERTIME"), box.position.y + 50.0, _c("paper"))
-	_say_centred(_small, SMALL_SIZE, tr("UI_SHIFT_HOME_TOUCH" if touch_on else "UI_SHIFT_HOME"), box.position.y + 62.0, _c("desk"))
+	# (On a chosen seed going home plays the same seed again: the line says so.)
+	var home := "UI_SHIFT_HOME_SEED" if seed_kept else "UI_SHIFT_HOME"
+	_say_centred(_small, SMALL_SIZE, tr(home + "_TOUCH" if touch_on else home), box.position.y + 62.0, _c("desk"))
+	draw_rect(Rect2(box.position.x + 12.0, box.position.y + 69.0, w - 24.0, 1.0), _c("slate"))
+	# The seed in the big face: there M and N, Z and 2 do not look alike (to copy it down).
+	_say_centred(_font, FONT_SIZE, seed_line(), box.position.y + 84.0, _c("fluorescent"))
+	_say_centred(_small, SMALL_SIZE, replay_line(), box.position.y + 95.0, _c("wall"))
 
 
 func boss_intro(boss_name: String, line: String) -> void:
@@ -659,7 +729,8 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		if pp[2] > 0.0:
 			keep_pops.append(pp)
 	_pops = keep_pops
-	_seed_text = tr("UI_SEED") % sim.rng.code
+	_seed_text = seed_line()
+	_down_seed_time = maxf(_down_seed_time - dt, 0.0)
 	_room_text = "%s   %s" % [tr("UI_ROOM") % (sim.room_index + 1), tr("UI_FREED") % sim.defeated_total]
 	# As many item names as fit on the line.
 	_items_text = ""
@@ -1037,9 +1108,17 @@ func _draw() -> void:
 	_player_statuses()
 	_say(_small, SMALL_SIZE, _room_text, Vector2(122, 7), _c("paper"))
 	_say(_small, SMALL_SIZE, _items_text, Vector2(122, 16), _c("wall"))
-	# The build version, always visible (bottom right), so a screenshot says which build it is.
-	_say(_small, SMALL_SIZE, tr("UI_VERSION") % str(ProjectSettings.get_setting("application/config/version", "?")),
-		Vector2(GameView.SIZE.x - 3, GameView.SIZE.y - 2), Color(_c("wall"), 0.8), true)
+	# The build version, always visible (bottom right), so a screenshot says which build it is;
+	# v0.17 the run's seed before it (never in the quarter 3 cinematic: that returned above), and
+	# on a preview start a line over them.
+	var corner := corner_lines()
+	for k in corner.size():
+		var at := Vector2(GameView.SIZE.x - 3, GameView.SIZE.y - 2 - k * 10.0)
+		if _small != null:
+			# On an ink plate, so the lines read on any wall and (the preview line) a light floor.
+			var cw := ceilf(_small.get_string_size(corner[k], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x)
+			draw_rect(Rect2(at.x - cw - 3, at.y - 7, cw + 6, 9), Color(_c("ink"), 0.7 if k == 0 else 0.85))
+		_say(_small, SMALL_SIZE, corner[k], at, Color(_c("paper"), 0.75) if k == 0 else _c("fluorescent"), true)
 	if options_open:
 		_options()
 		return
@@ -1077,8 +1156,14 @@ func _draw() -> void:
 	_flush_bubbles()
 	if _hr_time > 0.0 and not _hr_setup.is_empty():
 		_hr_card()
+	# v0.17 down: the seed of the run that ended and how to replay it, on the top wall under the
+	# ticker (the player's hitbox is drawn over the HUD, and the player stands in the room).
+	var down := down_seed_lines()
+	for pass_ in 2:
+		for k in down.size():
+			# (The seed in the big face, as on the end-of-shift card.)
+			_plated(_font if k == 0 else _small, FONT_SIZE if k == 0 else SMALL_SIZE, down[k], 62.0 + k * 10.0, pass_ == 0, pass_ == 1)
 	if show_debug:
-		_say(_small, SMALL_SIZE, _seed_text, Vector2(16, 40), _c("fluorescent"))
 		_say(_small, SMALL_SIZE, tr("UI_DEBUG") % [sim.proj.count, sim.proj.merges, sim.proj.flat_conversions, tick_ms, Engine.get_frames_per_second()],
 			Vector2(16, 30), _c("fluorescent"))
 
