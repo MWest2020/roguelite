@@ -117,10 +117,11 @@ const IDLE_TICKS := 14
 const BLINK_EVERY := 197
 const BLINK_TICKS := 7
 ## The worn pieces' frame for the idle breath (the walk strip's frame 1 is the body a row up).
-## Anim pass round 5: a worn piece's strip is the player's six walk frames and the idle's two breath
-## poses (6, 7; art/v017/wear_remap.py): the breath frames 0-3 show wear frames 6, 7, 7, 6.
-const IDLE_WEAR := [6, 7, 7, 6]
-const WEAR_FRAMES := 8
+## Anim pass round 5: a worn piece's strip is the player's walk frames and the idle's two breath
+## poses (art/v017/wear_remap.py). Since the eight-frame walk (28 Dec 2026) that is ten frames: the
+## walk's 0-7, the breath's two poses 8 and 9; the breath frames 0-3 show wear frames 8, 9, 9, 8.
+const IDLE_WEAR := [8, 9, 9, 8]
+const WEAR_FRAMES := 10
 ## Control presets (docs/how-to/playtest.md, Mark's mail of 4 Dec 2026):
 ## "mouse" (default): WASD or the arrow keys move, the held left mouse button shoots towards the
 ##   pointer;
@@ -247,6 +248,8 @@ var _player_back := false
 const PLAYER_STRIDE := 5.5
 ## v0.15q: the player stands still (the idle strip shows) and the wearables' frame to match.
 var _player_idle := false
+## The player's sprite shows the idle strip right now (_apply_character_look), not a walk strip.
+var _player_idle_strip := false
 var _wear_frame := 0
 var _hitbox: Node2D
 var _hud: Control
@@ -1084,6 +1087,7 @@ func _apply_character_look() -> void:
 		return
 	_player.frame = 0
 	_player.texture = tex
+	_player_idle_strip = idle
 	_player.hframes = IDLE_FRAMES if idle else int(pack.meta["player"].get("frames", 1))
 	_player.offset = Vector2(-_player.texture.get_width() / _player.hframes / 2.0, -_player.texture.get_height()).floor()
 	_align_wear()
@@ -1272,6 +1276,7 @@ func _build_nodes() -> void:
 	_player = Sprite2D.new()
 	_player.material = _rim_mat
 	_player.texture = pack.texture(pack.meta["player"]["sprite"])
+	_player_idle_strip = false
 	_player.hframes = int(pack.meta["player"].get("frames", 1))
 	_player.centered = false
 	_player.offset = Vector2(-_player.texture.get_width() / _player.hframes / 2.0, -_player.texture.get_height()).floor()
@@ -4024,7 +4029,7 @@ func _render(stepped := true) -> void:
 			# Anim pass (25 Dec, agy round 10): the walk frame follows the ground covered
 			# (PLAYER_STRIDE pixels a frame), not the ticks, so the feet keep to the floor at any speed.
 			# Anim pass round 5: per character (theme.json characters `stride`: the drawn foot's
-			# travel per frame of the six-frame walk).
+			# travel per frame of the walk: eight frames since 28 Dec 2026).
 			var stride := float(current_character().get("stride", PLAYER_STRIDE))
 			_player_walk += maxf(GameView.to_screen(sim.player_pos).distance_to(GameView.to_screen(sim.player_pos - moved)), 0.0) / maxf(stride, 1.0)
 			_player_walk = maxf(_player_walk, 0.001)
@@ -4041,7 +4046,8 @@ func _render(stepped := true) -> void:
 			_player_back = _player_walk > 0.0 and moved.x * ax < -0.05
 	_player_idle = _player_walk == 0.0
 	_apply_character_look()
-	if _player.hframes == IDLE_FRAMES:
+	# (the walk has eight frames too since 28 Dec 2026: the strip shown says which it is, not its frame count)
+	if _player_idle_strip:
 		var breath := (sim.tick / IDLE_TICKS) % 4
 		_player.frame = breath + (4 if sim.tick % BLINK_EVERY < BLINK_TICKS else 0)
 		_wear_frame = IDLE_WEAR[breath]
