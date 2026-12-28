@@ -130,7 +130,7 @@ draws it (`game/slice/`), and a test holds both looks to the same simulation sta
 itself does not change: without `--style` or `?style` nothing of the slice runs, floors and seeds
 are untouched. A preview branch opens its look by itself with one line `style=a` (or `b`) in
 `preview.cfg` (`docs/how-to/polish-previews.md`); `?style=game` there opens the game, `?fps=1`
-shows the frame rate.
+shows the frame rate, `?light=0` plays without the lights (for a device that cannot afford them).
 
 **How the art was made** (`art/slices/README.md`, `art/slices/PROVENANCE.md`): nine generated
 sheets. A figure is generated once as a sheet of loose parts, cut by script, rigged by a table of

@@ -31,6 +31,7 @@ func _ready() -> void:
 	_glow.show_behind_parent = true
 	add_child(_glow)
 	_glow.draw.connect(_draw_glow)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if slice.pixel else CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var pack := slice.pack
 	if slice.pixel:
 		var shots: Dictionary = pack.meta.get("enemyShots", {})
@@ -91,7 +92,8 @@ func follow(sim: CoreSim) -> void:
 		_tells[id][0] -= dt
 		if _tells[id][0] <= -0.1 or not slice._actors.has(id):
 			_tells.erase(id)
-	_glow.queue_redraw()
+	if not slice.pixel:
+		_glow.queue_redraw()
 
 
 func _draw_glow() -> void:
@@ -122,7 +124,6 @@ func _draw() -> void:
 	var sim := slice.sim
 	var u := slice.unit
 	var pixel := slice.pixel
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if pixel else CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	# The windups: a thin line to where the colleague aims, a mark over its head.
 	for id in _tells:
 		var a: Node2D = slice._actors.get(id)

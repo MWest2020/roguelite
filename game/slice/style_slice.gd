@@ -69,6 +69,11 @@ var _fps_t := 0.0
 var _hero_face := 1
 var _window_was: Array = []
 var _input_seen := false
+var _glows: Node2D
+var _web: JavaScriptObject
+var _rigs := {}
+var _fading: Array = []
+var _glow_mat: CanvasItemMaterial
 
 
 ## The style asked for ("a", "b" or "" for the game): the command line (`--style=`), then the
@@ -90,7 +95,9 @@ static func open(host: Node, which: String, conf: Dictionary, theme: ThemePack) 
 	s.style = which
 	s.config = conf
 	s.pack = theme
+	host.set_process(false)
 	host.set_physics_process(false)
+	host.set_process_unhandled_key_input(false)
 	host.set_process_input(false)
 	host.set_process_unhandled_input(false)
 	host.get_tree().root.add_child.call_deferred(s)
@@ -121,8 +128,8 @@ func _ready() -> void:
 		get_viewport().snap_2d_transforms_to_pixel = false
 		get_viewport().canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	fps_shown = bool(config.get("fps", false))
-	_light_tex = _radial(int(look.get("bands", 0)))
 	_glow_tex = _radial(0)
+	_light_tex = _radial(int(look["bands"])) if int(look.get("bands", 0)) > 0 else _glow_tex
 	_build()
 	_new_run()
 	_started_at = Time.get_ticks_msec()
@@ -131,12 +138,13 @@ func _ready() -> void:
 		add_child(_sfx)
 		_sfx.setup(pack)
 		_sfx.apply_volume()
-		_sfx.live = true
 		_music = MusicPlayer.new()
 		add_child(_music)
 		_music.setup(pack)
 		_music.apply_volume()
-	DisplayServer.window_set_title("%s: %s" % [tr("THEME_NAME"), tr("SLICE_STYLE_" + style.to_upper())])
+		DisplayServer.window_set_title("%s: %s" % [tr("THEME_NAME"), tr("SLICE_STYLE_" + style.to_upper())])
+	if OS.has_feature("web"):
+		_web = JavaScriptBridge.get_interface("window")
 
 
 func _exit_tree() -> void:
@@ -185,17 +193,25 @@ func _build() -> void:
 	_world = Node2D.new()
 	_world.y_sort_enabled = true
 	add_child(_world)
+	_glows = Node2D.new()
+	add_child(_glows)
+	_glow_mat = CanvasItemMaterial.new()
+	_glow_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_glow_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	_shots = SliceShots.new()
 	_shots.slice = self
 	add_child(_shots)
 	# The light: a dim room, warm pools under the lamps, the violet door, a soft light on the
 	# hero. In style A the light falls off in hard bands, as the pixels do.
-	var dark := CanvasModulate.new()
-	dark.color = Color(str(look["ambient"]))
-	add_child(dark)
-	for l in look["lights"]:
-		_light(Vector2(l[0], l[1]) * unit, float(l[2]) * unit, Color(str(l[3])), float(l[4]))
-	_hero_light = _light(Vector2.ZERO, 120.0 * unit, Color("#FFF1DC"), 0.55)
+	# (`?light=0`, `--no-light`: without the lights, for a device that cannot afford them; the
+	# painted room carries its own light then)
+	if not config.get("no_light", false):
+		var dark := CanvasModulate.new()
+		dark.color = Color(str(look["ambient"]))
+		add_child(dark)
+		for l in look["lights"]:
+			_light(Vector2(l[0], l[1]) * unit, float(l[2]) * unit, Color(str(l[3])), float(l[4]))
+		_hero_light = _light(Vector2.ZERO, 120.0 * unit, Color("#FFF1DC"), 0.55)
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	_hud = SliceHud.new()
@@ -254,12 +270,11 @@ func _new_run() -> void:
 	# Only the slice's three colleagues, in turn; the first room is drawn again with them.
 	sim.force_types = _types.duplicate()
 	sim.start_room(0)
-	for id in _actors:
-		_actors[id].queue_free()
-	_actors.clear()
+	_clear_actors()
 	if _hero != null:
 		_hero.queue_free()
 	_hero = _figure("hero")
+	_hero.position = px(sim.player_pos + Vector2(0, FEET))
 	_world.add_child(_hero)
 	_hits = sim.hits_taken
 	_dead_t = 0.0
@@ -269,13 +284,26 @@ func _new_run() -> void:
 	_shots.clear()
 
 
+## Every colleague of the room goes, also the ones still fading out.
+func _clear_actors() -> void:
+	for id in _actors:
+		_actors[id].queue_free()
+	_actors.clear()
+	for a in _fading:
+		if is_instance_valid(a):
+			a.queue_free()
+	_fading.clear()
+
+
 func _figure(fig: String) -> Node2D:
 	if pixel:
 		var a := SheetActor.new()
 		a.setup(_tex(fig + ".png"), sheets["figures"][fig], Vector2i(sheets["cell"][0], sheets["cell"][1]), Vector2i(sheets["foot"][0], sheets["foot"][1]))
 		return a
 	var r := RigActor.new()
-	r.setup(_json("b/%s.json" % fig), anims, fig, func(part: String) -> Texture2D: return _tex("%s/%s.png" % [fig, part]))
+	if not _rigs.has(fig):
+		_rigs[fig] = _json("b/%s.json" % fig)
+	r.setup(_rigs[fig], anims, fig, func(part: String) -> Texture2D: return _tex("%s/%s.png" % [fig, part]))
 	var s := float(look.get("figure_scale", 1.0))
 	r.scale = Vector2(s, s)
 	return r
@@ -311,10 +339,19 @@ func _build_props() -> void:
 		s.position = px(Vector2(box.get_center().x, box.end.y))
 		_world.add_child(s)
 		_prop_nodes.append(s)
-		# A screen lights its desk.
+		# A screen glows on its desk: an added glow, not a light (every light is paid for on every
+		# lit pixel; the room keeps to four: two lamps, the door, the hero).
 		if kind in ["desk", "desk_long", "trolley"]:
-			var l := _light(s.position + Vector2(0, -s.texture.get_height() * k_scale * 0.6), 70.0 * unit, Color("#7FF3F0"), 0.5)
-			_prop_nodes.append(l)
+			var g := Sprite2D.new()
+			g.texture = _light_tex
+			g.material = _glow_mat
+			g.modulate = Color(Color("#7FF3F0"), 0.3)
+			var r := 62.0 * unit
+			g.scale = Vector2(r, r * 0.8) / (_light_tex.get_width() * 0.5)
+			g.position = s.position + Vector2(0, -s.texture.get_height() * k_scale * 0.62)
+			g.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if pixel else CanvasItem.TEXTURE_FILTER_LINEAR
+			_glows.add_child(g)
+			_prop_nodes.append(g)
 
 
 func _physics_process(delta: float) -> void:
@@ -329,16 +366,18 @@ func _physics_process(delta: float) -> void:
 		var shoot := Input.get_vector("arrow_left", "arrow_right", "arrow_up", "arrow_down")
 		if shoot.length() < 0.5:
 			shoot = Input.get_vector("shoot_left", "shoot_right", "shoot_up", "shoot_down")
-		if shoot.length() < 0.5:
-			shoot = _touch.aim
+		# (the touch stick has its own dead zone: any push it reports strikes)
+		if shoot.length() < 0.5 and _touch.aim != Vector2.ZERO:
+			shoot = _touch.aim.normalized()
 		if shoot.length() < 0.5 and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not _touch.active:
 			shoot = get_local_mouse_position() - (px(sim.player_pos) + Vector2(0, -SHOT_LIFT * unit))
 		aim = -1 if shoot.length() < 0.5 else posmod(roundi(shoot.angle() / (PI / 4.0)), 8)
 		move = move.limit_length(1.0)
-		# The music starts on the first input of any kind, as in the game (a browser plays no
-		# sound before it; the export's audio probe clicks once and listens).
+		# Sound starts on the first input of any kind, as in the game: nothing plays before it
+		# (a browser would not let it; the export's audio probe clicks once and listens).
 		if _music != null and not _music.live and (_input_seen or move != Vector2.ZERO or aim >= 0):
 			_music.start(sim)
+			_sfx.live = true
 	if _music != null and _music.live:
 		_music.follow(sim, delta)
 	if sim.player_dead:
@@ -357,9 +396,7 @@ func _physics_process(delta: float) -> void:
 		_room_seen = sim.room_index
 		_build_props()
 		_shots.clear()
-		for id in _actors:
-			_actors[id].queue_free()
-		_actors.clear()
+		_clear_actors()
 	_sync_hero(move, aim)
 	_sync_enemies()
 	_shots.follow(sim)
@@ -384,14 +421,17 @@ func _process(delta: float) -> void:
 	_fps_t += delta
 	if _fps_t >= 0.5:
 		_fps_t = 0.0
-		if OS.has_feature("web"):
-			JavaScriptBridge.eval("window.sliceFps=%d;window.sliceTicks=%d;" % [int(Engine.get_frames_per_second()), ticks], true)
+		# For a measurement from outside (a browser probe): the frame rate and how far the fight is.
+		if _web != null:
+			_web.sliceFps = int(Engine.get_frames_per_second())
+			_web.sliceTicks = ticks
 
 
 func _sync_hero(move: Vector2, aim: int) -> void:
 	var at := px(sim.player_pos + Vector2(0, FEET))
 	_hero.position = at
-	_hero_light.position = at + Vector2(0, -40.0 * unit)
+	if _hero_light != null:
+		_hero_light.position = at + Vector2(0, -40.0 * unit)
 	if aim >= 0 and absf(DIRS8[aim].x) > 0.1:
 		_hero_face = 1 if DIRS8[aim].x > 0.0 else -1
 	elif aim < 0 and absf(move.x) > 0.2:
@@ -403,7 +443,7 @@ func _sync_hero(move: Vector2, aim: int) -> void:
 		return
 	var speed := sim.player_vel.length() if sim.player_vel.length() > 1.0 else move.length() * sim.stats.get_stat("moveSpeed")
 	if move.length() > 0.15:
-		_hero.base("walk", clampf(speed * scale_x() / STRIDE_SPEED, 0.7, 1.9))
+		_hero.base("walk", clampf(speed * scale_x() / (STRIDE_SPEED * unit), 0.7, 1.9))
 	else:
 		_hero.base("idle")
 	if sim.hits_taken > _hits:
@@ -447,7 +487,7 @@ func _sync_enemies() -> void:
 			a.facing = 1 if to_hero > 0.0 else -1
 		var speed := step.length() * CoreSim.TICKS_PER_SECOND
 		if speed > 12.0:
-			a.base("walk", clampf(speed * scale_x() / STRIDE_SPEED, 0.6, 2.4))
+			a.base("walk", clampf(speed * scale_x() / (STRIDE_SPEED * unit), 0.6, 2.4))
 		else:
 			a.base("idle")
 		if en.hurt_tick[e] == sim.tick:
@@ -486,6 +526,8 @@ func _sync_enemies() -> void:
 		_actors.erase(id)
 		a.once("freed", 1.0, true)
 		a.fade(0.75)
+		_fading = _fading.filter(func(x): return is_instance_valid(x))
+		_fading.append(a)
 		freed += 1
 		var h: float = a.height * (1.0 if pixel else a.scale.y)
 		_shots.puff(a.position + Vector2(0, -h * 0.6), Color("#2DE2C4"), 14)

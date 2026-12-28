@@ -161,46 +161,46 @@ static func _clip(anims: Dictionary, clip: String, who: Array, bones: Dictionary
 
 
 ## The clip the figure is in when nothing else plays (idle, walk), at `rate` times its speed.
+## The rate is always the player's speed_scale (play() gets 1): the two multiply.
 func base(clip: String, rate := 1.0) -> void:
 	_base = clip
 	_base_rate = rate
 	if _one.is_empty():
 		if _player.current_animation != clip:
-			_player.play(clip, BLEND, rate)
-		else:
-			_player.speed_scale = rate
+			_player.play(clip, BLEND, 1.0)
+		_player.speed_scale = rate
 
 
 ## Plays `clip` once, then goes back to the base clip. `hold`: stop on the last pose.
 func once(clip: String, rate := 1.0, hold := false) -> void:
 	_one = clip
 	_hold = hold
-	_player.stop()
-	_player.play(clip, BLEND * 0.5, rate)
+	_wind = false
+	_player.speed_scale = rate
+	if _player.current_animation == clip:
+		_player.seek(0.0, true)
+	_player.play(clip, BLEND * 0.5, 1.0)
 var _hold := false
 
 
 ## The first part of the attack held over `seconds` (a windup the player reads), until strike().
 func windup(seconds: float) -> void:
-	var a := _player.get_animation("attack")
-	_one = "attack"
-	_hold = false
-	_player.stop()
-	_player.play("attack", BLEND, 0.3 * a.length / maxf(seconds, 0.05))
+	once("attack", WIND_PART * _player.get_animation("attack").length / maxf(seconds, 0.05))
 	_wind = true
 	_wind_left = seconds + 0.5
 var _wind := false
 var _wind_left := 0.0
+## The share of the attack clip that is its windup.
+const WIND_PART := 0.3
 
 
 func strike() -> void:
-	if _one == "attack" and _wind:
-		_wind = false
-		_player.seek(0.3 * _player.get_animation("attack").length, true)
-		_player.speed_scale = 1.0
-	else:
+	var from := WIND_PART if _one == "attack" and _wind else 0.25
+	if not (_one == "attack" and _wind):
 		once("attack")
-		_player.seek(0.25 * _player.get_animation("attack").length, true)
+	_wind = false
+	_player.speed_scale = 1.0
+	_player.seek(from * _player.get_animation("attack").length, true)
 
 
 func busy() -> bool:
@@ -209,6 +209,7 @@ func busy() -> bool:
 
 func flash(amount := 1.0) -> void:
 	_flash = amount
+	_mat.set_shader_parameter("flash", _flash)
 
 
 ## Fades the figure out over `seconds` (a freed colleague), then frees the node.
@@ -227,21 +228,22 @@ func _done(_name: StringName) -> void:
 		return
 	_one = ""
 	_wind = false
-	_player.play(_base, BLEND, _base_rate)
+	_player.speed_scale = _base_rate
+	_player.play(_base, BLEND, 1.0)
 
 
 func _process(delta: float) -> void:
-	# A windup that reached its held pose waits there for the strike.
-	if _wind and _player.current_animation == "attack" and _player.current_animation_position >= 0.3 * _player.current_animation_length:
-		_player.speed_scale = 0.0
-	# A strike that never came (the colleague was stunned or freed in the windup): let go.
 	if _wind:
+		# A windup that reached its held pose waits there for the strike.
+		if _player.current_animation == "attack" and _player.current_animation_position >= WIND_PART * _player.current_animation_length:
+			_player.speed_scale = 0.0
+		# A strike that never came (the colleague was stunned or freed in the windup): let go.
 		_wind_left -= delta
 		if _wind_left <= 0.0:
 			_done(&"attack")
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta * 6.0, 0.0)
-	_mat.set_shader_parameter("flash", _flash)
+		_mat.set_shader_parameter("flash", _flash)
 	if _fade >= 0.0:
 		_fade -= delta
 		modulate.a = clampf(_fade / _fade_len, 0.0, 1.0)

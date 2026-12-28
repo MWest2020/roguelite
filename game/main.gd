@@ -390,13 +390,16 @@ func _ready() -> void:
 	_load_scheme()
 	pack = ThemePack.open(THEME_ID)
 	# The style slices (docs/plans/art-overhaul.md): `--style=a|b`, on the Web `?style=a|b`,
-	# open one room in that look instead of the game (`?fps=1` shows the frame rate there).
+	# open one room in that look instead of the game (`?fps=1` shows the frame rate there,
+	# `?light=0` plays it without the lights).
 	# Without it nothing here changes.
 	# A preview build names its look in preview.cfg (a test, no_settings, never reads that file).
 	var slice_style := StyleSlice.wanted(config, _web_param("style"), "" if config.get("no_settings", false) else StartParams.preview_style())
 	if not slice_style.is_empty():
 		if _web_param("fps") == "1":
 			config["fps"] = true
+		if _web_param("light") == "0":
+			config["no_light"] = true
 		StyleSlice.open(self, slice_style, config, pack)
 		return
 	_load_character()
@@ -4553,6 +4556,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["style"] = a.substr(8).to_lower()
 		elif a == "--fps":
 			c["fps"] = true
+		elif a == "--no-light":
+			c["no_light"] = true
 		elif a.begins_with("--seed="):
 			c["seed"] = RngStreams.normalize(a.substr(7))
 		elif a.begins_with("--address="):

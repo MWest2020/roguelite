@@ -99,6 +99,7 @@ func busy() -> bool:
 
 func flash(amount := 1.0) -> void:
 	_flash = amount
+	_mat.set_shader_parameter("flash", _flash)
 
 
 func fade(seconds: float) -> void:
@@ -111,14 +112,15 @@ func tint(_c: Color) -> void:
 
 
 func _process(delta: float) -> void:
-	var m: Dictionary = _meta[_clip]
-	var length := float(m["len"])
 	if _wind:
 		_wind_left -= delta
-		if _t >= 0.3 * length:
+		if _t >= 0.3 * float(_meta[_clip]["len"]):
 			_rate = 0.0
 		if _wind_left <= 0.0:
 			_end()
+	# (read after a windup may have ended: the clip can have changed)
+	var m: Dictionary = _meta[_clip]
+	var length := float(m["len"])
 	_t += delta * _rate
 	if bool(m["loop"]):
 		_t = fposmod(_t, length)
@@ -129,7 +131,7 @@ func _process(delta: float) -> void:
 			_end()
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta * 6.0, 0.0)
-	_mat.set_shader_parameter("flash", _flash)
+		_mat.set_shader_parameter("flash", _flash)
 	if _fade >= 0.0:
 		_fade -= delta
 		# On the pixel grid a figure does not fade: it flickers out.

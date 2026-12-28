@@ -25,7 +25,7 @@ func _draw() -> void:
 		return
 	var u := slice.unit
 	for n in slice._prop_nodes:
-		if n is Sprite2D:
+		if n is Sprite2D and n.get_parent() == slice._world:
 			var w: float = n.texture.get_width() * n.scale.x
 			_blob(n.position + Vector2(0, -2.0 * u), Vector2(w * 0.62, 9.0 * u))
 	if slice._hero != null:
