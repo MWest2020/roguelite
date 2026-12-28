@@ -18,7 +18,7 @@ for name in sorted(k for k in refs if not k.startswith("_")):
     if not list((HERE / "src").glob(name + ".*")):
         continue
     fid = name.rsplit("-", 1)[0]
-    out += [f"## src/{name}.jpg", "", f"Used for: `stylea/figures/{fid}.png`" + (" (columns 0-7, the walk)." if name.endswith("walk") else " (columns 8-15: idle, windup, strike, hit, freed or down)."), "",
+    out += [f"## src/{sorted((HERE / 'src').glob(name + '.*'))[0].name}", "", f"Used for: `stylea/figures/{fid}.png`" + (" (columns 0-7, the walk)." if name.endswith("walk") else " (columns 8-15: idle, windup, strike, hit, freed or down)."), "",
             "References: " + ", ".join(f"`{r}`" for r in refs[name]) + ".", ""]
     if name in tries:
         out += ["Tries: " + tries[name], ""]

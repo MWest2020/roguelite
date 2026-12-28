@@ -34,6 +34,9 @@ if [ -z "$src" ] || [ ! -f "$src" ]; then
   src=$(printf '%s' "$out" | grep -oE '/[^[:space:])]+\.(png|jpg|jpeg|webp)' | head -n1 || true)
 fi
 [ -n "$src" ] && [ -f "$src" ] || { echo "no image for $name: $out" >&2; exit 1; }
+# (never one of the references: a call that made nothing may name one of them)
+for r in $refs; do [ "$(realpath "$src")" = "$r" ] && { echo "no image for $name: the reply named a reference" >&2; exit 1; }; done
+case "$src" in "$here"/*|*/docs/images/*|*/art/slices/*) echo "no image for $name: the reply named a file of the repository" >&2; exit 1;; esac
 ext=${src##*.}
 rm -f "$here/src/$name".*
 cp "$src" "$here/src/$name.$ext"
