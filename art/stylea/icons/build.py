@@ -17,6 +17,10 @@ uppercase letter the ramp's shade, `k` ink (eyes, a gap between two parts), `w` 
   4. checks: the size, only palette colours, alpha 0 or 255, the outline closed, one accent ramp
      and it is the category's (or the object's own, OWN_COLOUR), the drawing's size.
 
+A status icon (maps_status.py, `STATUS`) is drawn the same way at 12x12 (the drawing at most
+10x10) in its status's colour (theme.json `statusColors`): a shape of its own first, a colour
+second (AGENTS.md rule 8), no letters, no digits.
+
 Ramps (all from art/stylea/palette.json): d charcoal, g metal, p paper, e office beige, b wood and
 cardboard, f coffee, h skin, t the teal of a lit screen (free, a small part); accents o shots,
 r melee, a actives, v mutations, y familiars, n passives.
@@ -67,6 +71,18 @@ RAMPS = {
     "y": (C("#FFF2A8"), C("#FFD84A"), C("#D9A51E")),   # accent: familiars
     "n": (C("#9BE564"), C("#3C9A48"), C("#22603A")),   # accent: passives
 }
+# The statuses' own colours (theme.json `statusColors`), for the status maps only.
+STATUS_RAMPS = dict(RAMPS, **{
+    "i": (C("#FFFFFF"), C("#A8F0FF"), C("#5F828D")),   # ice (freeze)
+    "l": (C("#FFFFFF"), C("#E8F5C8"), C("#A8B34A")),   # fluorescent (shock, out of office)
+    "x": (C("#D6F5A0"), C("#A8B34A"), C("#4A5220")),   # toxic olive
+    "c": (C("#A8F0FF"), C("#00E5FF"), C("#12A5B0")),   # glitch cyan (cc)
+    "s": (C("#FFF2A8"), C("#E9C46A"), C("#C89440")),   # weekend warm
+    "m": (C("#AE7450"), C("#7A4E2D"), C("#5C3626")),   # coffee (wet)
+    "u": (C("#B14DFF"), C("#6B3FD8"), C("#3F2578")),   # the void (corrupt)
+    "j": (C("#A8F0FF"), C("#A8F0FF"), C("#A8F0FF")),   # ice, one flat step (thin lines)
+    "q": (C("#2DE2C4"), C("#2DE2C4"), C("#12A5B0")),   # possessed teal, lit flat (charm)
+})
 ACCENTS = "oravyn"
 MIN_ACCENT = 0.15
 CATEGORY_ACCENT = {"shot": "o", "melee": "r", "active": "a", "mutation": "v", "familiar": "y", "passive": "n"}
@@ -109,11 +125,10 @@ def parse(art: str) -> list:
     return [r.ljust(w, ".") for r in rows]
 
 
-def ramp_of(ch: str):
-    return ch.lower() if ch.lower() in RAMPS else None
+def render(art: str, grid: int, inside: int, ramps: dict = RAMPS) -> Image.Image:
+    def ramp_of(ch: str):
+        return ch.lower() if ch.lower() in ramps else None
 
-
-def render(art: str, grid: int, inside: int) -> Image.Image:
     rows = parse(art)
     h, w = len(rows), len(rows[0])
     assert h <= inside and w <= inside, f"map {w}x{h} is over {inside}x{inside}"
@@ -135,7 +150,7 @@ def render(art: str, grid: int, inside: int) -> Image.Image:
                 continue
             r = ramp_of(ch)
             assert r, f"unknown colour {ch!r}"
-            light, base, shade = RAMPS[r]
+            light, base, shade = ramps[r]
             if ch.isupper():
                 inner.putpixel((x, y), shade)
                 continue
@@ -269,7 +284,7 @@ def main() -> int:
             errs.append(f"status {name}: no such status")
             continue
         try:
-            im = render(status[name], STATUS, STATUS_MAX)
+            im = render(status[name], STATUS, STATUS_MAX, STATUS_RAMPS)
         except AssertionError as e:
             errs.append(f"status {name}: {e}")
             continue
@@ -280,12 +295,11 @@ def main() -> int:
             im.save(OUT / "status" / f"{name}.png")
     if not only:
         errs += [f"status {k}: no icon drawn" for k in stat_ids if k not in status]
-    where = check_dir if check_dir is not None else HERE / "check"
     tag = f"-{only}" if only else ""
-    if entries:
-        sheet(entries, where / f"item-icons{tag}.png", ITEM)
-    if stat_entries:
-        sheet(stat_entries, where / f"status-icons{tag}.png", STATUS, scale=12, cols=9)
+    if entries and check_dir is not None:
+        sheet(entries, check_dir / f"item-icons{tag}.png", ITEM)
+    if stat_entries and check_dir is not None:
+        sheet(stat_entries, check_dir / f"status-icons{tag}.png", STATUS, scale=12, cols=9)
     for e in errs:
         print(e)
     print(f"{len(entries)} item icons, {len(stat_entries)} status icons, {len(errs)} problems")

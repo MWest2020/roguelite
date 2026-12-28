@@ -25,6 +25,19 @@ func _draw() -> void:
 	# player-orange ring and the white core; the full 12 px target comes back while an enemy shot
 	# is within NEAR units, when it matters.
 	var alert := _shot_near() or sim.player_iframes > 0.0
+	if GameView.style_a:
+		# Style A (both reviewers of phase 1: the orange square covered a figure's lower body):
+		# on the buffer's pixels and small. At rest the hitbox itself, a white 3 x 3 core in a
+		# one-pixel ink line; while a shot is near or the player blinks after a hit, a one-pixel
+		# ring in the player's orange round it and ink round that (9 x 9 in all). Opaque, so it
+		# reads on any floor (AGENTS.md rule 8).
+		var o := AUi.to_px(p)
+		if alert:
+			draw_rect(AUi.px_rect(o.x - 4, o.y - 4, 9, 9), pal["ink"])
+			draw_rect(AUi.px_rect(o.x - 3, o.y - 3, 7, 7), pal["player"])
+		draw_rect(AUi.px_rect(o.x - 2, o.y - 2, 5, 5), pal["ink"])
+		draw_rect(AUi.px_rect(o.x - 1, o.y - 1, 3, 3), Color.WHITE)
+		return
 	if alert:
 		draw_rect(Rect2(p - Vector2(6, 6), Vector2(12, 12)), pal["ink"])
 		draw_rect(Rect2(p - Vector2(5, 5), Vector2(10, 10)), pal["player"])
