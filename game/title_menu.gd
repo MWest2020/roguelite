@@ -585,6 +585,13 @@ func _backdrop() -> void:
 ## theme.json `title`), the light of its two tubes, the logo, the menu plate and a line about the
 ## picked line.
 func _title() -> void:
+	# Style A has its own title picture (docs/reference/style-a.md): the frame's office at night;
+	# the name and the menu are drawn over it as always.
+	if pack != null and pack.has_style("title/title.png"):
+		draw_texture(pack.texture("title/title.png"), Vector2.ZERO)
+		_logo()
+		_title_menu()
+		return
 	_build_scene()
 	_title_scene()
 	_logo()
