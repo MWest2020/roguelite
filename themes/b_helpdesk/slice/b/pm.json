@@ -1,0 +1,187 @@
+{
+ "group": "enemy",
+ "far": [
+  0.72,
+  0.7,
+  0.82
+ ],
+ "tex": 2.0,
+ "height": 114.0,
+ "bones": {
+  "hip": {
+   "parent": "",
+   "at": [
+    0,
+    -52.42
+   ]
+  },
+  "torso": {
+   "parent": "hip",
+   "at": [
+    0,
+    0
+   ],
+   "img": "torso",
+   "size": [
+    25.31,
+    44.0
+   ],
+   "pivot": [
+    12.66,
+    37.84
+   ]
+  },
+  "head": {
+   "parent": "torso",
+   "at": [
+    0.0,
+    -33.88
+   ],
+   "img": "head",
+   "size": [
+    22.04,
+    33.0
+   ],
+   "pivot": [
+    12.34,
+    27.72
+   ],
+   "eyes": [
+    0.88,
+    -14.52
+   ]
+  },
+  "arm_f": {
+   "parent": "torso",
+   "at": [
+    -10.13,
+    -27.28
+   ],
+   "img": "arm",
+   "size": [
+    7.96,
+    22.0
+   ],
+   "pivot": [
+    3.98,
+    2.2
+   ]
+  },
+  "forearm_f": {
+   "parent": "arm_f",
+   "at": [
+    0.0,
+    16.72
+   ],
+   "img": "forearm",
+   "size": [
+    10.27,
+    32.0
+   ],
+   "pivot": [
+    3.08,
+    1.6
+   ]
+  },
+  "arm_b": {
+   "parent": "torso",
+   "at": [
+    10.13,
+    -27.28
+   ],
+   "img": "arm",
+   "far": true,
+   "size": [
+    7.96,
+    22.0
+   ],
+   "pivot": [
+    3.98,
+    2.2
+   ]
+  },
+  "forearm_b": {
+   "parent": "arm_b",
+   "at": [
+    0.0,
+    16.72
+   ],
+   "img": "forearm",
+   "far": true,
+   "size": [
+    10.27,
+    32.0
+   ],
+   "pivot": [
+    3.08,
+    1.6
+   ]
+  },
+  "thigh_f": {
+   "parent": "hip",
+   "at": [
+    -4.5,
+    0
+   ],
+   "img": "thigh",
+   "size": [
+    10.72,
+    28.0
+   ],
+   "pivot": [
+    5.36,
+    2.8
+   ]
+  },
+  "shin_f": {
+   "parent": "thigh_f",
+   "at": [
+    0.0,
+    22.4
+   ],
+   "img": "shin",
+   "size": [
+    15.3,
+    33.0
+   ],
+   "pivot": [
+    3.06,
+    1.98
+   ]
+  },
+  "thigh_b": {
+   "parent": "hip",
+   "at": [
+    4.5,
+    0
+   ],
+   "img": "thigh",
+   "far": true,
+   "size": [
+    10.72,
+    28.0
+   ],
+   "pivot": [
+    5.36,
+    2.8
+   ]
+  },
+  "shin_b": {
+   "parent": "thigh_b",
+   "at": [
+    0.0,
+    22.4
+   ],
+   "img": "shin",
+   "far": true,
+   "size": [
+    15.3,
+    33.0
+   ],
+   "pivot": [
+    3.06,
+    1.98
+   ]
+  }
+ }
+}

@@ -72,6 +72,9 @@ through the usual PR, review and green CI.
    them are never made. It is the same floor 16 for everyone who opens that link, which is what a
    preview needs. A `?seed=` that is not 8 seed characters is ignored and the HUD says so.
 
+   A style slice (`docs/plans/art-overhaul.md`, one room in art style A or B) opens the same two
+   ways: `?style=a` on the address, or a line `style=a` in `preview.cfg` next to `start_floor=1`.
+
    `preview.cfg` cannot reach a release: the tests fail when the file is committed on a branch
    that is not `preview/<topic>` (set `ROGUELITE_PREVIEW=1` to run them by hand on such a branch's
    worktree), the export refuses it on a tag or on `main`, and it marks a preview build with

@@ -1,7 +1,8 @@
 class_name StartParams
 extends RefCounted
 ## v0.17 where a new run starts, chosen from outside the game: the Web address (`?floor=N`,
-## `?seed=CODE`) and a preview branch's `res://preview.cfg` (`start_floor=N`). Pure functions, so
+## `?seed=CODE`, `?style=a|b` for a style slice) and a preview branch's `res://preview.cfg`
+## (`start_floor=N`, `style=a|b`). Pure functions, so
 ## the tests run them headless; main.gd reads the address and the file and asks here.
 ##
 ## Why not the balance file's [debug] start_floor: Balance.debug() ignores every debug knob in an
@@ -64,6 +65,32 @@ static func clean_seed(text: String) -> String:
 static func address_seed(text: String) -> String:
 	var code := clean_seed(text)
 	return code if RngStreams.is_valid(code) else ""
+
+
+## The style slice in preview.cfg's text ("a" or "b"; docs/plans/art-overhaul.md), or "" when it
+## names none: one line `style=a`. A preview of a look opens in that look without a parameter.
+static func preview_style_in(text: String) -> String:
+	for raw in text.split("\n"):
+		var line := raw.strip_edges()
+		if line.is_empty() or line.begins_with(";") or line.begins_with("#") or line.begins_with("["):
+			continue
+		var eq_at := line.find("=")
+		if eq_at > 0 and line.substr(0, eq_at).strip_edges() == "style":
+			return slice_style(line.substr(eq_at + 1).strip_edges().trim_prefix("\"").trim_suffix("\""))
+	return ""
+
+
+## The style of the build's preview.cfg, "" when the file is absent or names none.
+static func preview_style(path := PREVIEW_PATH) -> String:
+	if not FileAccess.file_exists(path):
+		return ""
+	return preview_style_in(FileAccess.get_file_as_string(path))
+
+
+## "a" or "b" from text (any case), "" for anything else.
+static func slice_style(text: String) -> String:
+	var s := text.strip_edges().to_lower()
+	return s if s in ["a", "b"] else ""
 
 
 ## The start floor in preview.cfg's text, or 0 when it names none. One line `start_floor=N`;
