@@ -237,3 +237,9 @@ UI_CREDITS_LICENCES,Licences,Licenties
 UI_CREDITS_LICENCE_KEYS,UP/DOWN: SCROLL   ENTER: ON   ESC: BACK,OMHOOG/OMLAAG: SCROLLEN   ENTER: VERDER   ESC: TERUG
 UI_CREDITS_LICENCE_KEYS_TOUCH,TAP: ON   ARROW: BACK,TIK: VERDER   PIJL: TERUG
 UI_CREDITS_THIRD_PARTY,"The engine also contains, each under its own licence: %s.","De engine bevat ook, elk onder een eigen licentie: %s."
+SLICE_STYLE_A,Style A: pixel art,Stijl A: pixelart
+SLICE_STYLE_B,Style B: illustrated,Stijl B: geïllustreerd
+SLICE_HELP_KEYS,WASD walks. Arrow keys or the mouse strike.,WASD loopt. Pijltjes of de muis slaan.
+SLICE_HELP_TOUCH,Left thumb walks. Right thumb strikes.,Linkerduim loopt. Rechterduim slaat.
+SLICE_CLEAR,Room clear. Walk through a door.,Kamer vrij. Loop door een deur.
+SLICE_DOWN,Down. Once more.,Neer. Nog een keer.

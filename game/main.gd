@@ -374,6 +374,12 @@ func _ready() -> void:
 	_setup_input()
 	_load_scheme()
 	pack = ThemePack.open(THEME_ID)
+	# The style slices (docs/plans/art-overhaul.md): `--style=a|b`, on the Web `?style=a|b`,
+	# open one room in that look instead of the game. Without it nothing here changes.
+	var slice_style := StyleSlice.wanted(config)
+	if not slice_style.is_empty():
+		StyleSlice.open(self, slice_style, config, pack)
+		return
 	_load_character()
 	for e in pack.errors:
 		push_warning("theme data: " + e)
@@ -4377,6 +4383,10 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["barks_often"] = true
 		elif a == "--god":
 			c["god_mode"] = true
+		elif a.begins_with("--style="):
+			c["style"] = a.substr(8).to_lower()
+		elif a == "--fps":
+			c["fps"] = true
 		elif a.begins_with("--seed="):
 			c["seed"] = RngStreams.normalize(a.substr(7))
 		elif a.begins_with("--items="):

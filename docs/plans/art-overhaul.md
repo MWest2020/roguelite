@@ -107,3 +107,39 @@ is used in the build. The prompts are in `docs/images/art-overhaul/PROVENANCE.md
 1. **Direction:** `B` (illustrated, recommended), `A` (stay pixel, unify) or `C` (3D).
    Default without an answer: the quick wins ship, step 1 of (b) is prepared (the style lock and
    three final frames), and nothing in the game's art method changes until his word.
+
+## The two slices (28 Dec 2026)
+
+Mark on the frames (mail, 28 Dec, 01:59): "A en B zijn geweldig. Kun je van beide 1 level maken en
+previewen?" Both are built: one office room of the Core, playable, once in each look.
+
+| | Style A | Style B |
+|---|---|---|
+| Open it | `godot --path . -- --style=a`; on the Web `?style=a` | `--style=b`; `?style=b` |
+| Screen | the game's 480 x 270 grid, whole-number scaling | 960 x 540 and up: the canvas scales to the window, textures at twice that size |
+| Figures | pixel sheets, 32 colours, a one-pixel outline, an eight-frame walk, idle, attack, hit, freed | painted parts on a `Skeleton2D` of `Bone2D`s, the same clips on an `AnimationPlayer`, blended |
+| Room | one generated room brought to the grid and the palette; props the same way | one painted room; painted props |
+| Light | a dim room, lamp pools, the violet door, screens and the hero lit; falls off in hard bands | the same lights, smooth |
+| Shots and HUD | a hand-drawn keycap, the theme's own pixel tickets and hearts, the pixel font | painted keycaps, tickets and hearts, a glow under every shot, a soft plate and a smooth font |
+
+**The same in both:** the room (the slice's own template in `themes/b_helpdesk/slice/slice.json`),
+the seed, the hero with the five-kilo keyboard (it swings in reach and throws keycaps), De Klant,
+De Stagiair and De Projectmanager with their own moves, the windups, the hearts, the doors that
+open when the room is clear and lead to the room again. The Core runs the fight; the slice only
+draws it (`game/slice/`), and a test holds both looks to the same simulation state. The game
+itself does not change: without `--style` or `?style` nothing of the slice runs, floors and seeds
+are untouched.
+
+**How the art was made** (`art/slices/README.md`, `art/slices/PROVENANCE.md`): nine generated
+sheets. A figure is generated once as a sheet of loose parts, cut by script, rigged by a table of
+joints, and animated by one shared set of clips. Style A's sheets are those same poses drawn small
+and snapped to the palette. So one design gives both looks, and a walk is written once.
+
+**What a slice does not have:** one facing only (mirrored for left; no walking up or down the
+screen as its own drawing), no worn items, no corruption stages, no boss, no title, menus, text
+bubbles or pickups, three colleagues of 47, one room of some 30 looks. The painted room's side
+doors are not where the Core's doors are (a chevron marks the way). In style B the floor is drawn
+foreshortened (0.71 of its depth), which the game's rooms are not.
+
+**What it would cost to finish** is in the table under "Three directions", revised in
+"After the slices" below once both were reviewed.

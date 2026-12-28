@@ -1,0 +1,183 @@
+{
+ "group": "enemy",
+ "far": [
+  0.7,
+  0.68,
+  0.8
+ ],
+ "tex": 2.0,
+ "height": 98.4,
+ "bones": {
+  "hip": {
+   "parent": "",
+   "at": [
+    0,
+    -40.78
+   ]
+  },
+  "torso": {
+   "parent": "hip",
+   "at": [
+    0,
+    0
+   ],
+   "img": "torso",
+   "size": [
+    29.83,
+    46.0
+   ],
+   "pivot": [
+    14.32,
+    36.8
+   ]
+  },
+  "head": {
+   "parent": "torso",
+   "at": [
+    0.6,
+    -32.2
+   ],
+   "img": "head",
+   "size": [
+    23.76,
+    31.0
+   ],
+   "pivot": [
+    12.35,
+    25.42
+   ]
+  },
+  "arm_f": {
+   "parent": "torso",
+   "at": [
+    -10.74,
+    -25.3
+   ],
+   "img": "arm",
+   "size": [
+    9.67,
+    21.0
+   ],
+   "pivot": [
+    4.83,
+    2.94
+   ]
+  },
+  "forearm_f": {
+   "parent": "arm_f",
+   "at": [
+    0.0,
+    15.12
+   ],
+   "img": "forearm",
+   "size": [
+    14.91,
+    25.0
+   ],
+   "pivot": [
+    4.47,
+    1.5
+   ]
+  },
+  "arm_b": {
+   "parent": "torso",
+   "at": [
+    11.34,
+    -25.3
+   ],
+   "img": "arm",
+   "far": true,
+   "size": [
+    9.67,
+    21.0
+   ],
+   "pivot": [
+    4.83,
+    2.94
+   ]
+  },
+  "forearm_b": {
+   "parent": "arm_b",
+   "at": [
+    0.0,
+    15.12
+   ],
+   "img": "forearm",
+   "far": true,
+   "size": [
+    14.91,
+    25.0
+   ],
+   "pivot": [
+    4.47,
+    1.5
+   ]
+  },
+  "thigh_f": {
+   "parent": "hip",
+   "at": [
+    -6,
+    0
+   ],
+   "img": "thigh",
+   "size": [
+    11.3,
+    22.0
+   ],
+   "pivot": [
+    5.65,
+    2.2
+   ]
+  },
+  "shin_f": {
+   "parent": "thigh_f",
+   "at": [
+    0.0,
+    17.6
+   ],
+   "img": "shin",
+   "size": [
+    14.89,
+    26.0
+   ],
+   "pivot": [
+    4.02,
+    1.82
+   ]
+  },
+  "thigh_b": {
+   "parent": "hip",
+   "at": [
+    6,
+    0
+   ],
+   "img": "thigh",
+   "far": true,
+   "size": [
+    11.3,
+    22.0
+   ],
+   "pivot": [
+    5.65,
+    2.2
+   ]
+  },
+  "shin_b": {
+   "parent": "thigh_b",
+   "at": [
+    0.0,
+    17.6
+   ],
+   "img": "shin",
+   "far": true,
+   "size": [
+    14.89,
+    26.0
+   ],
+   "pivot": [
+    4.02,
+    1.82
+   ]
+  }
+ }
+}

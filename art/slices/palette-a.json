@@ -1,0 +1,10 @@
+{
+  "_doc": "Style A's palette: 32 colours, the theme's own (themes/b_helpdesk/theme.json `palette`) plus the ramps a figure needs (skin, cream, mustard, navy). Every pixel of a style A sprite or room is one of these; colors[0] is the outline ink.",
+  "colors": [
+    "#14121C", "#1E2230", "#2B3140", "#3A4356", "#56607A", "#6A7182", "#9AA3B5", "#F4F1E8",
+    "#173B40", "#1F5257", "#2C6E6E", "#49A69A", "#2DE2C4", "#A8F0FF",
+    "#2E1F5C", "#6B3FD8", "#B58CFF", "#FF2E88", "#FF9AC4",
+    "#7A4E2D", "#A8672F", "#FF9F1C", "#FFD27A", "#C9952B", "#C8B48E", "#EBDDBC",
+    "#C98A6B", "#F0B998", "#E5484D", "#9BE564", "#4DA3FF", "#36507A"
+  ]
+}
