@@ -367,10 +367,96 @@ asset follows is `docs/reference/style-a.md`.
 - `--look-report` (with `--screenshot`) lists what a run showed that the look did not have: the
   list of what is left, per floor.
 
+### Phase 1: what floor 1 has now (28-29 Dec 2026)
+
+| | In style A | How |
+|---|---|---|
+| Room | three office bases, the six doors and the front strip, nine pieces of wall furniture, five template pieces, the inner walls of closets and halls, the canteen's counter, eight notes | bases drawn by the build from frame A's tile, wall and skirting on the game's geometry; furniture cut from four generated sheets (`art/stylea/room/`) |
+| Light | an open door's violet beam, a cool pool at every live computer and the terminal | `game/stylea/glow_view.gd`; the game's own fluorescent pools and vignette are off in the look |
+| Figures | the four characters, De Klant, De Stagiair, De Postbode, De Manager, De Dame van HR, De Kater: side, front and back, an eight-frame walk, idle, windup, strike, hit, freed or down; the canteen host and two more NPCs | two generated sheets per figure in frame A's proportions (`art/stylea/figures/`); the build locks the head, draws the bob and the breath |
+| Things | the three computers with their faces and hit stages, three terminals, vending machines (generated); hearts, pickups, chests, pedestal, the way up, the player's shot, floor 1's enemy shots, bursts and dust (drawn new in code) | `art/stylea/things/` |
+| Title | the frame's office at night behind the name and the menu | generated furniture, the rest painted in code |
+| Screen | 640 x 360, the palette pass, text at its own pixel size, the look and the build in a preview's corner | `game/view.gd`, `game/stylea/` |
+
+**Made twice.** The first figures followed the game's old chibi sprites and the first "things" were
+the game's sprites enlarged; both were thrown out after the first look (the second on the quality
+gate's word) and made again after frame A.
+
+**Not in style A yet on floor 1** (the game's own art, drawn 4/3 larger): worn items on the
+character (397 strips) and the Senior forms; the 112 item icons and 17 status icons; the HUD's
+panels (the old ones, on the new grid: a one-unit line is one or two pixels); the player's
+weapon-specific shots and the familiars; wall cables and cracks of the old room base are gone but
+chairs and partitions of the frame are not in the kit; a boss's extra moves share one windup and
+strike; no corruption stages (floor 1 has none).
+
+### The quality gate on phase 1
+
+Stills, eight consecutive frames, the sheets and the title next to frame A, to two reviewers who
+did not make them. Target 8; a goal, not a blocker.
+
+| Round | Reviewer | Rooms | Figures | Props, shots, effects | Motion | Overall |
+|---|---|---|---|---|---|---|
+| 1 (first figures, the old light) | Opus | 6.5 | 7.5 | 6.0 | 6.0 | 6.6 |
+| 1 | agy | 5 | 4 | 4 | 4 | 4 |
+ROUND2
+
+What round 1 named and what was done: no light from what glows (the glow view); chibi figures
+(all ten made again in the frame's proportions, the hero in the frame's orange); walks highest
+on the wide stride, idles caught mid-step, a folder changing hands (the bob follows the legs, the
+idle is a standing pose, the folder is gone); shots as flat stickers and round soft bursts
+(redrawn with a core, a rim and a short streak; bursts as shards); a title with a blotched door
+and speckled tiles (repainted in clean steps).
+
+### What is left, per floor
+
+Counted from `floors.json` and `stylea/figures.json` (colleagues include a floor's elite groups).
+
+| Floor | Department | Room kit | Colleagues without a sheet | Bosses without a sheet |
+|---|---|---|---|---|
+| 1 | Helpdesk | done | 0 of 3 | 0 of 3 |
+| 2 | Open plan | open | 5 of 8 | 1 of 4 |
+| 3 | HR | open | 5 of 7 | 2 of 5 |
+| 4 | Marketing | open | 7 of 7 | 2 of 2 |
+| 5 | Service | open | 7 of 9 | 4 of 6 |
+| 6 | Server room | open | 8 of 8 | 4 of 6 |
+| 7 | Board | open | 10 of 10 | 5 of 8 |
+| 8 | The Cloud | open | 12 of 14 | 1 of 1 |
+| 9 | Upper floor | open | 9 of 9 | 6 of 9 |
+| 10 | Roof | open | 7 of 10 | 4 of 5 |
+| 11 | Stratosphere | open | 8 of 10 | 4 of 7 |
+| 12 | Orbit | open | 13 of 15 | 3 of 3 |
+| 13 | Deep space | open | 13 of 15 | 3 of 3 |
+| 14 | Conclave | open | 14 of 16 | 3 of 3 |
+| 15 | R&D | open | 5 of 5 | 1 of 1 |
+| 16 | Hold queue | open | 8 of 9 | 1 of 1 |
+
+In all: 41 of the 47 enemy types, 15 room kits, the arenas' own bases and props, the corruption
+stages (three per type from floor 4), the Greats, and across every floor the worn items, the
+icons and the HUD panels.
+
+### The estimate, refreshed
+
+Phase 1 took one working evening with three art pipelines running side by side and one engine
+thread: about 1.5 agent hours for ten figures (made twice), about 1.5 for a department's room kit
+and about 1.5 for its things. The engine path, the largest unknown of the first estimate ("1 week
+for the view layer, HUD, menus, fonts"), is done except the HUD panels. That moves the total:
+
+| What | First estimate | Now |
+|---|---|---|
+| View layer, HUD, menus, fonts | 1 week | done, but the HUD panels and icons: 2-3 days |
+| Figures: 41 types more, the Greats, NPCs | 1 week | 3-4 days |
+| Per-type moves and corruption stages | 1 week | 1 week (three stages a type is the volume) |
+| Motion to the bar | 1.5 weeks | 1.5 weeks: the generated front and back walks are subtle, and this is where the reviewers stay under 8 |
+| Worn items (397 strips) | 1.5 weeks | 1.5 weeks, unchanged and the largest single risk: three facings and a walk of eight frames per piece |
+| Rooms: 15 departments, arenas, halls | 1.5 weeks | 4-5 days |
+| Effects, shots, pickups, icons | 0.5 week | 3-4 days |
+| Web size, phone performance, readability | 0.5 week | 0.5 week |
+| **Total** | **8-9 agent weeks** | **about 6 agent weeks more**, two to three calendar weeks with three pipelines side by side |
+
 ### The phases
 
 | Phase | What | Where it stands |
 |---|---|---|
-| 1 | The style lock; the engine path behind the flag; floor 1 complete (room kit, four characters, three colleagues, three bosses, objects, pickups, shots, effects, title); a preview | in progress (28-29 Dec 2026) |
+| 1 | The style lock; the engine path behind the flag; floor 1 (room kit, four characters, three colleagues, three bosses, objects, pickups, shots, effects, title); a preview | done 29 Dec 2026 (PRs #160 and the floor-1 PR); the preview: https://preview-stylea.roguelite-playtest.pages.dev/ |
 | 2 | Floors 2-8: seven departments' room kits, 26 colleagues, quarter 1's bosses and C.T.H.U.L.H.U., corruption stages, worn items, item and status icons | open |
 | 3 | Floors 9-14 and quarter 3: the space floors, the Greats, the arenas; Senior forms, NPCs, familiars, menu pictures; Mark's go and the flag goes | open |
