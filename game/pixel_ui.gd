@@ -55,8 +55,8 @@ func hit_at(p: Vector2) -> Array:
 ## and descent. Each line is a hit rect of `kind`, its index counted from `first`; `pick` is
 ## compared to that index. `subs` (optional, per line) is a small grey line at the right.
 func _menu_list(labels: Array, pick: int, x: float, y0: float, step: float, width: float, kind: String, subs: Array = [], font_size := 20, first := 0) -> void:
-	var asc := roundf(_font.get_ascent(font_size)) if _font != null else font_size * 0.8
-	var desc := roundf(_font.get_descent(font_size)) if _font != null else font_size * 0.2
+	var asc := roundf(_font.get_ascent(font_size) * GameView.tk()) if _font != null else font_size * 0.8
+	var desc := roundf(_font.get_descent(font_size) * GameView.tk()) if _font != null else font_size * 0.2
 	for k in labels.size():
 		var idx := first + k
 		var on := idx == pick
@@ -115,21 +115,21 @@ func _answer_buttons(box: Rect2, labels: Array, yes_on: bool, danger: Color) -> 
 # --- text helpers (the HUD's, on this canvas) ---------------------------------------------------
 
 func _w(font: Font, font_size: int, text: String) -> float:
-	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x if font != null else 0.0
+	return GameView.text_size(font, text, font_size).x if font != null else 0.0
 
 
 func _centred(font: Font, font_size: int, text: String, y: float, colour: Color, cx := -1.0) -> void:
 	if font == null or text.is_empty():
 		return
 	var mid := GameView.SIZE.x / 2.0 if cx < 0.0 else cx
-	draw_string(font, Vector2(floorf(mid - _w(font, font_size, text) / 2.0), y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
+	GameView.text(self, font, Vector2(floorf(mid - _w(font, font_size, text) / 2.0), y), text, font_size, colour)
 
 
 func _say(font: Font, font_size: int, text: String, at: Vector2, colour: Color, right := false) -> void:
 	if font == null or text.is_empty():
 		return
 	var x := at.x - (_w(font, font_size, text) if right else 0.0)
-	draw_string(font, Vector2(floorf(x), floorf(at.y)), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
+	GameView.text(self, font, Vector2(floorf(x), floorf(at.y)), text, font_size, colour)
 
 
 func _wrap_words(font: Font, font_size: int, text: String, width: float) -> PackedStringArray:

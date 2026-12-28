@@ -261,6 +261,7 @@ UI_KIT_GOD_STATE_OFF,off,uit
 UI_KIT_GOD_ON,God mode on (preview),God mode aan (preview)
 UI_KIT_GOD_OFF,God mode off,God mode uit
 UI_PREVIEW_BUILD,Preview build %s,Previewbuild %s
+UI_LOOK_A_BUILD,Style A · build %s,Stijl A · build %s
 UI_TOUCH_GOD,GOD,GOD
 UI_SEED_IGNORED,"Address: seed ignored (8 characters, A-Z and 2-9)","Adres: seed genegeerd (8 tekens, A-Z en 2-9)"
 UI_SEED_REPLAY_ALL,"Play this seed with every item: main menu, Seeded run","Deze seed met elk item spelen: hoofdmenu, Run met seed"

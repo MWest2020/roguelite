@@ -87,7 +87,12 @@ func _texture(rel: String, flip: bool) -> Texture2D:
 	if not _flipped.has(rel):
 		var img := tex.get_image()
 		img.flip_x()
-		_flipped[rel] = ImageTexture.create_from_image(img)
+		var ft := ImageTexture.create_from_image(img)
+		# (a style A picture keeps its layout size: 3/4 of its pixels)
+		if tex.has_meta("native"):
+			ft.set_size_override(Vector2i(tex.get_size()))
+			ft.set_meta("native", true)
+		_flipped[rel] = ft
 	return _flipped[rel]
 
 
@@ -96,6 +101,9 @@ func _draw() -> void:
 		return
 	var fw := player.texture.get_width() / player.hframes
 	var pr := Rect2(player.position + player.offset, Vector2(fw, player.texture.get_height()))
+	# (a style A figure shows one cell of its sheet)
+	if player.region_enabled:
+		pr.size = player.region_rect.size
 	var pp := sim.player_pos
 	for s in _sprites:
 		var o: Rect2 = s.get_meta("obstacle", Rect2())

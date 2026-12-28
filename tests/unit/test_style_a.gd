@@ -1,0 +1,215 @@
+extends TestCase
+## Style A as the game's own look (docs/reference/style-a.md): behind a flag, on a 640x360 buffer
+## with the game's own layout, with one 96-colour palette that every style A picture keeps and
+## the screen pass enforces, figure sheets that fit their table, and a run that plays the same
+## with the look on or off (the look is the view only: the seeds and goldens do not change).
+
+const MAIN := preload("res://game/main.tscn")
+const DIR := "res://themes/b_helpdesk/stylea/"
+const HERO_CLIPS := ["walk", "idle", "strike", "hit", "down"]
+const FOE_CLIPS := ["walk", "idle", "wind", "strike", "hit", "freed"]
+
+
+func test_the_look_is_behind_a_flag() -> void:
+	eq(StartParams.look(""), "", "nothing asked: the game's own look")
+	eq(StartParams.look("a"), "a", "--look=a")
+	eq(StartParams.look("", "A"), "a", "?look=A on the address")
+	eq(StartParams.look("", "", "; a preview\nstart_floor=1\nlook = a\n"), "a", "a preview build's preview.cfg")
+	eq(StartParams.look("", "off", "look=a\n"), "", "?look=off plays a style A preview in the game's own look")
+	eq(StartParams.look("", "b", ""), "", "only a")
+	eq(StartParams.look("", "", "style=a\n"), "", "a slice's style line is not the game's look")
+	check(not GameView.style_a, "the game starts in its own look")
+
+
+static func _image(path: String) -> Image:
+	var tex: Texture2D = load(path)
+	if tex == null:
+		return null
+	var img := tex.get_image()
+	if img != null and img.is_compressed():
+		img.decompress()
+	if img != null:
+		img.convert(Image.FORMAT_RGBA8)
+	return img
+
+
+static func _pngs(dir: String, out: Array) -> void:
+	var d := DirAccess.open(dir)
+	if d == null:
+		return
+	for sub in d.get_directories():
+		_pngs(dir.path_join(sub), out)
+	for f in d.get_files():
+		if f.get_extension() == "png":
+			out.append(dir.path_join(f))
+
+
+func _palette() -> Dictionary:
+	var set_ := {}
+	var img := _image(DIR + "palette.png")
+	if img == null:
+		return set_
+	for x in img.get_width():
+		set_[img.get_pixel(x, 0).to_rgba32()] = true
+	return set_
+
+
+func test_the_palette_has_96_colours_and_the_look_up_keeps_them() -> void:
+	var pal := _palette()
+	eq(pal.size(), 96, "96 colours")
+	var doc = JSON.parse_string(FileAccess.get_file_as_string("res://art/stylea/palette.json"))
+	check(doc is Dictionary and (doc as Dictionary).get("colors", []).size() == 96, "art/stylea/palette.json lists them")
+	if doc is Dictionary:
+		for c in doc["colors"]:
+			check(pal.has(Color(str(c)).to_rgba32()), "%s of palette.json is in palette.png" % c)
+	var lut := _image(DIR + "palette-lut.png")
+	if not check(lut != null and lut.get_size() == Vector2i(4096, 64), "the look-up is 4096 x 64"):
+		return
+	# A colour on the palette comes out of the look-up as itself; any colour comes out on the palette.
+	for key in pal:
+		var c := Color.hex(key)
+		var got := lut.get_pixel(c.r8 / 4 + 64 * (c.b8 / 4), c.g8 / 4)
+		eq(got.to_rgba32(), c.to_rgba32(), "#%s passes unchanged" % c.to_html(false))
+	var off := 0
+	for i in 4096:
+		var got := lut.get_pixel((i * 37) % 4096, (i * 11) % 64)
+		if not pal.has(got.to_rgba32()):
+			off += 1
+	eq(off, 0, "every cell of the look-up holds a palette colour")
+
+
+func test_every_picture_of_the_look_is_on_the_grid_and_the_palette() -> void:
+	var pal := _palette()
+	var files: Array = []
+	_pngs(DIR.trim_suffix("/"), files)
+	check(files.size() >= 2, "the look has pictures")
+	for path in files:
+		if path.get_file() in ["palette-lut.png", "palette.png"]:
+			continue
+		var img := _image(path)
+		if not check(img != null, "%s loads" % path):
+			continue
+		var rel: String = path.trim_prefix(DIR)
+		check(img.get_width() % 4 == 0 and img.get_height() % 4 == 0, "%s: %d x %d is a multiple of 4 each way" % [rel, img.get_width(), img.get_height()])
+		var bad_alpha := 0
+		var bad_colour := 0
+		var data := img.get_data()
+		for i in range(0, data.size(), 4):
+			var a := data[i + 3]
+			if a == 0:
+				continue
+			if a != 255:
+				bad_alpha += 1
+			elif not pal.has((data[i] << 24) | (data[i + 1] << 16) | (data[i + 2] << 8) | 255):
+				bad_colour += 1
+		eq(bad_alpha, 0, "%s: alpha is 0 or 255" % rel)
+		eq(bad_colour, 0, "%s: every pixel is a palette colour" % rel)
+
+
+func test_the_figure_sheets_fit_their_table() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	pack.style = "a"
+	var figs: Dictionary = pack.style_json("figures.json").get("figures", {})
+	for id in figs:
+		var m: Dictionary = figs[id]
+		var rel := str(m.get("sheet", ""))
+		if not check(ResourceLoader.exists(DIR + rel), "%s: its sheet %s is there" % [id, rel]):
+			continue
+		var img := _image(DIR + rel)
+		var cell := Vector2i(int(m["cell"][0]), int(m["cell"][1]))
+		var cols := int(m.get("cols", 16))
+		var rows: int = (m.get("facings", []) as Array).size()
+		eq(rows, 3, "%s: side, front and back" % id)
+		check(cell.x % 4 == 0 and cell.y % 4 == 0, "%s: the cell is a multiple of 4 each way" % id)
+		eq(img.get_size(), Vector2i(cell.x * cols, cell.y * rows), "%s: the sheet is its cells" % id)
+		var foot: Array = m["foot"]
+		check(int(foot[0]) > 0 and int(foot[0]) < cell.x and int(foot[1]) > cell.y / 2 and int(foot[1]) <= cell.y, "%s: the foot point is in the cell's lower half" % id)
+		var hero := str(m.get("class", "")) == "hero"
+		var h := int(m.get("height", 0))
+		match str(m.get("class", "")):
+			"hero":
+				check(h >= 48 and h <= 52, "%s: a hero stands 48-52 pixels (%d)" % [id, h])
+			"colleague":
+				check(h >= 46 and h <= 54, "%s: a colleague stands 46-54 pixels (%d)" % [id, h])
+			"boss":
+				check(h >= 60 and h <= 68, "%s: a boss stands 60-68 pixels (%d)" % [id, h])
+			_:
+				fail("%s: class is hero, colleague or boss" % id)
+		for clip in (HERO_CLIPS if hero else FOE_CLIPS):
+			var fr: Array = m["clips"].get(clip, [])
+			check(not fr.is_empty(), "%s: clip %s" % [id, clip])
+			for c in fr:
+				check(int(c) >= 0 and int(c) < cols, "%s: clip %s stays on the sheet" % [id, clip])
+		eq((m["clips"].get("walk", []) as Array).size(), 8, "%s: an eight-frame walk" % id)
+		# Every frame of every clip and row has something in it.
+		for r in rows:
+			for clip in m["clips"]:
+				for c in m["clips"][clip]:
+					var cellimg := img.get_region(Rect2i(int(c) * cell.x, r * cell.y, cell.x, cell.y))
+					check(not cellimg.is_invisible(), "%s: row %d, clip %s, column %d is drawn" % [id, r, clip, int(c)])
+	# What the game reads from it.
+	var f := StyleFigures.open(pack)
+	if figs.is_empty():
+		check(f == null, "no figures: the game draws its own")
+		return
+	if not check(f != null, "the figures open"):
+		return
+	eq(StyleFigures.id_of("de_klant"), "de-klant", "an enemy id as a figure id")
+	eq(StyleFigures.view(Vector2(1, 0.2)), "s", "to the right: the side row")
+	eq(StyleFigures.view(Vector2(0.1, 1)), "d", "down the screen: the front row")
+	eq(StyleFigures.view(Vector2(-0.1, -1)), "u", "up the screen: the back row")
+	eq(StyleFigures.view(Vector2(1, 1.1), "s"), "s", "nearly between two rows: it keeps its row")
+	for id in f.ids():
+		var cell := Vector2(float(f.meta(id)["cell"][0]), float(f.meta(id)["cell"][1])) / GameView.A_K
+		eq(f.region(id, "d", "walk", 9).size, cell, "%s: a region is one cell in layout units" % id)
+		eq(f.texture(id).get_size(), Vector2(cell.x * 16, cell.y * 3), "%s: the sheet's layout size is 3/4 of its pixels" % id)
+
+
+func _play(look: String) -> Array:
+	var main = MAIN.instantiate()
+	main.config = {"seed": "STYLEAAA", "bot": true, "god_mode": true, "no_settings": true, "locale": "en", "controls": "mouse"}
+	if not look.is_empty():
+		main.config["look"] = look
+	tree.root.add_child(main)
+	await tree.process_frame
+	var digest := ""
+	var on: bool = GameView.style_a
+	var size: Vector2i = tree.root.content_scale_size
+	var pass_there: bool = main.get_node_or_null("PalettePass") != null
+	var native := 0
+	for f in 3000:
+		await tree.physics_frame
+		if main.sim.tick >= 600 and digest.is_empty():
+			digest = "%s %s room %d" % [main.sim.digest(), str(main.sim.player_pos), main.sim.room_index]
+			break
+	native = main.pack.style_found.size()
+	main.queue_free()
+	await tree.process_frame
+	await tree.process_frame
+	return [digest, on, size, pass_there, native]
+
+
+func test_the_look_changes_the_view_and_nothing_else() -> void:
+	var own: Array = await _play("")
+	var a: Array = await _play("a")
+	check(not str(own[0]).is_empty(), "tick 600 was played")
+	eq(a[0], own[0], "the same seed plays the same run in style A")
+	check(not own[1] and own[2] == GameView.SIZE and not own[3], "the game's own look: 480 x 270, no palette pass")
+	check(a[1] and a[2] == GameView.A_SIZE and a[3], "style A: a 640 x 360 buffer and the palette pass")
+	check(not GameView.style_a and tree.root.content_scale_size == GameView.SIZE, "leaving puts the game's own screen back")
+	check(tree.root.global_canvas_transform == Transform2D.IDENTITY, "and its own canvas")
+	check(tree.root.snap_2d_transforms_to_pixel, "and the engine's own snap")
+	eq(own[4], 0, "the game's own look reads no style A picture")
+
+
+func test_text_keeps_its_pixels() -> void:
+	var font := ThemePack.open("b_helpdesk").dir_resource("fonts/Silkscreen-Regular.ttf") as Font
+	if not check(font != null, "the small face loads"):
+		return
+	var w := GameView.text_size(font, "FLOOR 1", 8).x
+	GameView.style_a = true
+	var wa := GameView.text_size(font, "FLOOR 1", 8).x
+	var snapped := GameView.snap(Vector2(10.4, 3.2))
+	GameView.style_a = false
+	check(is_equal_approx(wa, w * 0.75), "a text is three quarters of its layout size in style A (%s of %s)" % [wa, w])
+	check(is_equal_approx(snapped.x * GameView.A_K, roundf(snapped.x * GameView.A_K)), "a snapped position is a whole buffer pixel")

@@ -128,6 +128,21 @@ static func preview_build(preview_cfg_text: String) -> String:
 	return preview_value_in(preview_cfg_text, "build").substr(0, 12)
 
 
+## The look the game itself is drawn in (docs/reference/style-a.md): "a" (style A, the pixel look
+## on a 640x360 grid) or "" (the game's own). The first that says something wins: the command line
+## (`--look=a`), the address (`?look=a`), a preview build's preview.cfg (`look=a`); `off` or `game`
+## names the game's own look (so `?look=off` plays a style A preview in the old look). Behind this
+## flag until Mark says style A is the game's look. Pure, so the tests run it.
+static func look(conf: String, address := "", preview_cfg_text := "") -> String:
+	for s in [conf, address, preview_value_in(preview_cfg_text, "look")]:
+		var v: String = s.strip_edges().to_lower()
+		if v in ["off", "game", "0"]:
+			return ""
+		if v == "a":
+			return "a"
+	return ""
+
+
 ## "a" or "b" from text (any case), "" for anything else.
 static func slice_style(text: String) -> String:
 	var s := text.strip_edges().to_lower()

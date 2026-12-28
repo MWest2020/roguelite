@@ -240,8 +240,55 @@ func item(item_id: String) -> ItemDef:
 
 func texture(rel: String) -> Texture2D:
 	if not _textures.has(rel):
-		_textures[rel] = load(dir + rel)
+		var t: Texture2D = _style_texture(rel) if not style.is_empty() else null
+		_textures[rel] = t if t != null else load(dir + rel)
 	return _textures[rel]
+
+
+## Style A (docs/reference/style-a.md): the look the game is drawn in ("" the game's own, "a").
+## A texture asked for by its path comes from `style<look>/<path>` when the theme has it there:
+## the same picture with 4/3 as many pixels, given the size the layout knows (3/4 of its own), so
+## every place that draws it keeps its numbers and the picture lands pixel for pixel on the
+## 640x360 buffer. A path the look does not have falls back to the game's own art.
+var style := ""
+## What was asked for while a look was on: the pictures it had and the ones it fell back for
+## (`--look-report` prints them: what is left to convert of what a run showed).
+var style_found := {}
+var style_missing := {}
+const STYLE_DIR := "style%s/"
+
+
+func _style_texture(rel: String) -> Texture2D:
+	var path := dir + (STYLE_DIR % style) + rel
+	if not ResourceLoader.exists(path):
+		if rel.get_extension() == "png":
+			style_missing[rel] = true
+		return null
+	style_found[rel] = true
+	var src: Texture2D = load(path)
+	if src == null:
+		return null
+	var img := src.get_image()
+	if img == null:
+		return null
+	if img.is_compressed():
+		img.decompress()
+	var t := ImageTexture.create_from_image(img)
+	t.set_size_override(Vector2i((Vector2(img.get_size()) / GameView.A_K).round()))
+	t.set_meta("native", true)
+	return t
+
+
+## Whether the look in use has its own picture for `rel`.
+func has_style(rel: String) -> bool:
+	return not style.is_empty() and ResourceLoader.exists(dir + (STYLE_DIR % style) + rel)
+
+
+## A data file of the look in use (stylea/figures.json), {} when there is none.
+func style_json(rel: String) -> Dictionary:
+	if style.is_empty() or not FileAccess.file_exists(dir + (STYLE_DIR % style) + rel):
+		return {}
+	return _read_json(dir + (STYLE_DIR % style) + rel)
 
 
 ## Any other resource of the theme (a font, say), loaded once.

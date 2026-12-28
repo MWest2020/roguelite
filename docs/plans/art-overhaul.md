@@ -336,3 +336,41 @@ rooms, which the first estimate did not count.
    the game), or `STOP`.
    Default without an answer: nothing in the game's art changes; the slices stay behind `?style=`.
 
+## The conversion to style A
+
+Mark's answer (mail, 28 Dec 2026, 19:28; issue #158): "Stijl A. 100% it's fucking awesome. If we
+can do the full game like that I will be happy. Beyond that, it will be mostly tweaking difficulty
+etc. but with seeded games I can tell which runs were awesome. Good job on the art renewal. I
+don't care how long it takes. Quality over quantity. Always."
+
+So the whole game goes to style A, in phases, each ending with a preview. The lock that every
+asset follows is `docs/reference/style-a.md`.
+
+### How the game gets there without stopping
+
+- **The look is a view of the same game.** `--look=a` (the Web: `?look=a`; a preview build:
+  `look=a` in `preview.cfg`) draws the game on a 640 x 360 buffer. The Core, the seeds and the
+  goldens are untouched: the same seed plays the same run with the look on or off
+  (`tests/unit/test_style_a.gd`).
+- **The layout stays.** The view code keeps its 480 x 270 layout units; in style A the canvas is
+  laid 4/3 larger over the buffer (`GameView.set_style_a`). So the HUD, the menus, the camera of
+  a big hall, the touch controls and every hard-won position keep working.
+- **Art is converted by path.** A picture at `themes/b_helpdesk/stylea/<path>` replaces the
+  game's `<path>`: the same layout with 4/3 as many pixels, drawn pixel for pixel on the buffer
+  (`ThemePack.texture`). What the look does not have yet is drawn from the game's own art, 4/3
+  larger: rougher, but the game stays playable on every floor all the way through.
+- **Figures have their own sheets** (`stylea/figures.json`): three facings and sixteen frames,
+  drawn by the phase the Core is in (`game/stylea/figures.gd`). A type without a sheet keeps the
+  game's own drawing.
+- **One palette, enforced on the screen.** The last pass sends every pixel to the 96-colour
+  palette, so converted and unconverted art share one set of colours from the first day.
+- `--look-report` (with `--screenshot`) lists what a run showed that the look did not have: the
+  list of what is left, per floor.
+
+### The phases
+
+| Phase | What | Where it stands |
+|---|---|---|
+| 1 | The style lock; the engine path behind the flag; floor 1 complete (room kit, four characters, three colleagues, three bosses, objects, pickups, shots, effects, title); a preview | in progress (28-29 Dec 2026) |
+| 2 | Floors 2-8: seven departments' room kits, 26 colleagues, quarter 1's bosses and C.T.H.U.L.H.U., corruption stages, worn items, item and status icons | open |
+| 3 | Floors 9-14 and quarter 3: the space floors, the Greats, the arenas; Senior forms, NPCs, familiars, menu pictures; Mark's go and the flag goes | open |
