@@ -38,6 +38,32 @@ void fragment() {
 	COLOR = c;
 }"
 static var _shader: Shader = null
+static var _glow_tex: Texture2D = null
+static var _glow_mat: CanvasItemMaterial = null
+var _eyes: Sprite2D
+var _eyes_t := 0.0
+
+
+## A soft round glow, 48 pixels, made once.
+static func _glow_texture() -> Texture2D:
+	if _glow_tex == null:
+		var n := 48
+		var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+		for y in n:
+			for x in n:
+				var d := Vector2(x + 0.5 - n * 0.5, y + 0.5 - n * 0.5).length() / (n * 0.5)
+				var v := clampf(1.0 - d, 0.0, 1.0)
+				img.set_pixel(x, y, Color(1, 1, 1, v * v))
+		_glow_tex = ImageTexture.create_from_image(img)
+	return _glow_tex
+
+
+static func _glow_material() -> CanvasItemMaterial:
+	if _glow_mat == null:
+		_glow_mat = CanvasItemMaterial.new()
+		_glow_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		_glow_mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	return _glow_mat
 
 
 ## `rig`: the figure's JSON; `anims`: slice/anims.json; `figure`: its name (for the clip
@@ -102,6 +128,14 @@ func setup(rig: Dictionary, anims: Dictionary, figure: String, tex: Callable) ->
 		var rt := RemoteTransform2D.new()
 		nodes[name].add_child(rt)
 		rt.remote_path = rt.get_path_to(slot)
+		# A possessed colleague's eyes glow: an added light on the head, breathing (_process).
+		if b.has("eyes"):
+			_eyes = Sprite2D.new()
+			_eyes.texture = _glow_texture()
+			_eyes.material = _glow_material()
+			_eyes.position = Vector2(b["eyes"][0], b["eyes"][1])
+			_eyes.modulate = Color(0.35, 1.0, 0.95, 0.7)
+			slot.add_child(_eyes)
 	_player = AnimationPlayer.new()
 	_flip.add_child(_player)
 	_player.root_node = _player.get_path_to(skeleton)
@@ -212,10 +246,13 @@ func flash(amount := 1.0) -> void:
 	_mat.set_shader_parameter("flash", _flash)
 
 
-## Fades the figure out over `seconds` (a freed colleague), then frees the node.
+## Fades the figure out over `seconds` (a freed colleague: the glow leaves its eyes at once),
+## then frees the node.
 func fade(seconds: float) -> void:
 	_fade = seconds
 	_fade_len = seconds
+	if _eyes != null:
+		_eyes.visible = false
 var _fade_len := 1.0
 
 
@@ -244,6 +281,10 @@ func _process(delta: float) -> void:
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta * 6.0, 0.0)
 		_mat.set_shader_parameter("flash", _flash)
+	if _eyes != null:
+		_eyes_t += delta
+		var s := 0.42 + 0.07 * sin(_eyes_t * 5.0) + (0.3 if _wind else 0.0)
+		_eyes.scale = Vector2(s, s * 0.7)
 	if _fade >= 0.0:
 		_fade -= delta
 		modulate.a = clampf(_fade / _fade_len, 0.0, 1.0)
