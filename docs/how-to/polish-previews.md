@@ -52,7 +52,27 @@ through the usual PR, review and green CI.
 4. **Outside eye** (cheap, before Mark sees it): `agy -p` from `/tmp` on the sheet and the lines
    (jokes: which fall flat, which explain themselves; visuals: what clashes). Fix what is clearly
    right, list the rest as "agy says" in the judge list.
-5. **Build and deploy** the playable preview:
+5. **Start where the topic is.** A preview of floor 16 must not make Mark play fifteen floors
+   first (his note on the lore preview, 28 Dec 2026: it "begint bij floor 1"). Do **not** use the
+   balance file's `[debug] start_floor` for this: `Balance.debug()` ignores every debug knob in an
+   exported build on purpose (god mode and one-hit kills must never ship), so the web build would
+   still start on floor 1. Two ways that work in any build (`game/start_params.gd`):
+
+   - **The address** (the Web build): `?floor=N` (1-99) starts every new run on floor N,
+     `?seed=CODE` starts it on that seed, e.g.
+     `https://preview-<topic>.roguelite-playtest.pages.dev/?floor=16&seed=KANTRFGH`. On a desktop
+     the same goes as `--address=?floor=16`.
+   - **`res://preview.cfg`** (the build's default, when the link must work without a parameter):
+     one line `start_floor=16` in a file `preview.cfg` in the repository root, added in the
+     branch's `PREVIEW ONLY` commit and dropped with it before the merge. The file is absent on
+     the release branches; the export presets take it along when it is there.
+
+   The order is address, then `preview.cfg`, then floor 1 (`?floor=1` plays a preview build from
+   the start). A session that starts on a later floor this way **writes no progress** (no file, no
+   achievements) and the HUD says so in the bottom right corner ("Preview: started on floor 16,
+   not saved"). A challenge keeps its own start floor. Put the full link, parameters and all, in
+   the mail.
+6. **Build and deploy** the playable preview:
 
    ```sh
    gh workflow run export.yml --ref preview/<topic>
@@ -61,7 +81,7 @@ through the usual PR, review and green CI.
 
    The script takes only a manual export run of the branch `preview/<topic>` and deploys it to
    the Pages branch `preview-<topic>`, never to `main`; the same noindex header as the main site.
-6. **Mail** (the daily digest, or at once when it blocks a release): per preview the link, the
+7. **Mail** (the daily digest, or at once when it blocks a release): per preview the link, the
    clip, the sheet, the judge list and the default. Numbered, with the literal answer words.
 
 ## The judge list

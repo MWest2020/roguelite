@@ -237,3 +237,17 @@ UI_CREDITS_LICENCES,Licences,Licenties
 UI_CREDITS_LICENCE_KEYS,UP/DOWN: SCROLL   ENTER: ON   ESC: BACK,OMHOOG/OMLAAG: SCROLLEN   ENTER: VERDER   ESC: TERUG
 UI_CREDITS_LICENCE_KEYS_TOUCH,TAP: ON   ARROW: BACK,TIK: VERDER   PIJL: TERUG
 UI_CREDITS_THIRD_PARTY,"The engine also contains, each under its own licence: %s.","De engine bevat ook, elk onder een eigen licentie: %s."
+UI_SEED_VERSION,%s  ·  %s,%s  ·  %s
+UI_SEED_REPLAY,"Replay it: main menu, Seeded run","Opnieuw spelen: hoofdmenu, Run met seed"
+UI_PREVIEW_START,"Preview: started on floor %d, not saved","Preview: gestart op verdieping %d, niet opgeslagen"
+UI_FRONT_SEED,Seeded run,Run met seed
+UI_FRONT_SEED_TITLE,Seeded run,Run met seed
+UI_FRONT_SEED_SUB,"Same seed, same floors and loot","Zelfde seed, zelfde verdiepingen en buit"
+UI_FRONT_SEED_DAILY,Daily seed,Dagseed
+UI_FRONT_SEED_GO,Start,Start
+UI_FRONT_SEED_HELP,"A seed is 8 characters; it is in the corner of every run. The daily seed is the same for everyone today (UTC). Seeded runs count like any other run.","Een seed is 8 tekens; hij staat in de hoek van elke run. De dagseed is voor iedereen vandaag dezelfde (UTC). Een run met seed telt gewoon mee."
+UI_FRONT_SEED_KEYS,TYPE OR PICK A KEY   ENTER: START   BACKSPACE: ERASE   ESC: BACK,TYP OF KIES EEN TOETS   ENTER: BEGINNEN   BACKSPACE: WISSEN   ESC: TERUG
+UI_FRONT_SEED_KEYS_TOUCH,"TAP THE KEYS OR THE DAILY SEED, THEN START","TIK DE TOETSEN OF DE DAGSEED, DAN START"
+UI_FRONT_SEED_SHORT,A seed has %d characters.,Een seed heeft %d tekens.
+UI_FRONT_SEED_BAD,"Seeds use A-Z and 2-9, without I, L and O.","Een seed gebruikt A-Z en 2-9, zonder I, L en O."
+UI_FRONT_SEED_ON,Seeded run: %s,Run met seed: %s

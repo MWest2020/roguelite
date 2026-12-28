@@ -194,6 +194,9 @@ show_hitboxes=true
 Geel is waar jouw schoten een vijand raken, rood is het lijf dat jou raakt bij aanraking
 ([zo ziet dat eruit](../images/tweak/show-hitboxes.png): verdieping 3, `start_floor=3`).
 `one_hit_kills=true` laat elke vijand bij de eerste treffer vallen.
+Deze `[debug]`-knoppen werken alleen in een debug-build (de editor, `godot --path .`), nooit in
+een geëxporteerde build. Voor een preview in de browser die hoger moet beginnen: `?floor=16` achter
+het adres, of `preview.cfg` (zie [polish-previews](polish-previews.md), stap 5).
 
 **Een oneliner veranderen of toevoegen.** Open `themes/b_helpdesk/text.json` en zoek de vijand
 (Ctrl+F op de naam, bijvoorbeeld `De Klant`). De oneliners staan in de lijst `BARK_DE_KLANT`, elke

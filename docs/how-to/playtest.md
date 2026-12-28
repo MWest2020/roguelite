@@ -53,12 +53,23 @@ save games. Choose a character or view achievements. Maybe have some challenges.
    opens it: an empty file starts a new one. **Delete** or **X** (pad: Y, touch: the SHRED button
    under a file) shreds a file, after a question whose answer starts on "No, keep it": you have to
    move to "Yes, shred" and confirm. Progress from before v0.12 is in file 1.
-3. **Main menu:** Start shift, Challenges, Achievements (the achievements page of the pause menu,
+3. **Main menu:** Start shift, Seeded run, Challenges, Achievements (the achievements page of the pause menu,
    for this file), Options (the usual options panel), Other file.
 4. **Start shift** shows the three characters with their stats (pips against the base: speed,
    damage, fire rate, range, uptime) and start item. Left/right picks, Enter starts. The file
    remembers the character. Then the run's first screen (the story and the controls) waits for a
    key as before.
+   **Seeded run** (v0.17, Mark: "Also need replayable seeds") plays a seed again. A run's seed is
+   always on screen, small, bottom right before the version; it is also on the end-of-shift card,
+   on the pause menu and on the plate that shows when you go down. On the seed screen: type the 8
+   characters (lower case is fine; a seed uses A-Z and 2-9 without I, L and O, so a seed read
+   aloud is unambiguous), or pick them on the drawn keyboard with the arrows, the pad or a tap;
+   Backspace (pad: X) erases; **Daily seed** fills in the seed everybody gets that day (it changes
+   at midnight UTC); Enter (pad: Start) or the Start button goes on to the character pick. The
+   run then plays exactly that seed: the same floors, chests and offers. R and the restart keep
+   the chosen seed until you are back at the main menu. A seeded run counts like any other run
+   (achievements, the file's totals): a seed changes what comes, not how hard it is. Fewer than 8
+   characters or a character no seed has is refused with a line that says why.
 5. **Challenges:** a run with a fixed seed or a changed rule, then the character pick. Done ones
    get a tick in this file's list.
 
@@ -341,7 +352,7 @@ browser. The gamepad is the same in both.
 | Attack hints (v0.12, accessibility, off by default: draws the old aim lines, lanes and rings) | 7 in the options menu, or a click on its line | |
 | New run, new seed | R | Start |
 | Grant a random item (playtest cheat) | I | Y (Xbox) / triangle |
-| Debug line (projectiles, tick time, fps, seed) | F3 | |
+| Debug line (projectiles, tick time, fps) | F3 | |
 | Full screen on/off | F11 | |
 
 The mouse aims in the same 8 directions as the keys and the stick (spec §2: "schieten in 4 of 8

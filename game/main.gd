@@ -9,6 +9,7 @@ extends Node2D
 ## --stress=N (with --screenshot: N enemy shots around the player shortly before the capture, for the
 ## readability check of style guide §3). --show-options (with --screenshot: the options menu over the frame).
 ## --show-intro[=touch] (with --screenshot: the first screen, the explainer the game waits on).
+## --address=?floor=N&seed=CODE (v0.17: the Web address's query on a desktop, to try a preview start).
 ## --floor=N (start on floor N), --boom (with --screenshot: a computer bursts just before the capture).
 ## --hold-fire (v0.11, with --screenshot: the bot never shoots, so the colleagues' tells show).
 ## --barks-often (v0.15j, preview clips: the colleagues' one- or two-word lines every 4-6 s instead
@@ -25,7 +26,7 @@ extends Node2D
 ## v0.12 the start flow (title, personnel files, main menu; game/title_menu.gd) shows on a normal
 ## start only: never for --bot, --screenshot, a test (no_settings) or --no-title. With
 ## --screenshot, --show-title, --show-slots, --show-confirm, --show-menu (bare: the main menu),
-## --show-chars and --show-challenges draw that screen (with example files) over the frame; v0.17
+## --show-chars, --show-seed (v0.17 the seed screen) and --show-challenges draw that screen (with example files) over the frame; v0.17
 ## --show-credits the credits, --show-pause[=title|restart|touch|touch-button] the pause menu.
 ## The Core works in world units; everything here is drawn on the 480x270 game grid (GameView).
 ## `config` can be set by a test before the node enters the tree instead.
@@ -359,6 +360,16 @@ var slot_root := SaveSlots.ROOT
 var _keep_progress := false
 var _challenge := {}
 var _challenge_done := false
+## v0.17 replayable seeds: the seed the player chose for this run on the menu's seed screen
+## (typed or the day's; "" for none). While it stands, every new run (R, the restart, going home)
+## plays it again, as a challenge keeps its seed; back at the main menu it is dropped.
+var _run_seed := ""
+## v0.17 the Web address's `?seed=CODE` (normalised; "" for none): every new run that has no
+## challenge's or chosen seed starts with it. `?floor=N` or a preview branch's res://preview.cfg
+## give `_preview_floor` (game/start_params.gd; 1: no preview start): new runs start on that
+## floor, the session writes no progress (`_keep_progress`) and the HUD says so.
+var _addr_seed := ""
+var _preview_floor := 1
 ## The pad's left stick as menu steps: one step per push past half way.
 var _front_axis := Vector2.ZERO
 
@@ -374,10 +385,16 @@ func _ready() -> void:
 	_load_character()
 	for e in pack.errors:
 		push_warning("theme data: " + e)
+	# v0.17 the address (?floor=N, ?seed=CODE) and a preview branch's preview.cfg. A test
+	# (no_settings) never reads the build's preview file; it passes "preview_floor" itself.
+	_addr_seed = StartParams.parse_seed(_web_param("seed"))
+	var preview_cfg: int = int(config.get("preview_floor", 0 if config.get("no_settings", false) else StartParams.preview_floor()))
+	_preview_floor = StartParams.start_floor(_web_param("floor"), preview_cfg, 1)
 	# The bot, tests and screenshots never touch the player's progress files (v0.12: the save
-	# slots; a test run, no_settings, neither).
+	# slots; a test run, no_settings, neither). v0.17: nor does a session that starts on a later
+	# floor through the address or preview.cfg (a preview is no career).
 	_keep_progress = not config.get("bot", false) and not config.has("screenshot") and not config.get("no_progress", false) \
-		and not config.get("no_settings", false) and not config.has("show_front")
+		and not config.get("no_settings", false) and not config.has("show_front") and _preview_floor <= 1
 	if _keep_progress:
 		SaveSlots.migrate(slot_root, SETTINGS_PATH)
 	var front: bool = config.has("show_front") or not (config.get("bot", false) or config.has("screenshot") \
@@ -402,7 +419,7 @@ func _ready() -> void:
 		_dev.said.connect(func(t): _hud.toast(t))
 	_prebuild_atlases()
 	_started = config.get("bot", false)
-	_seed = config.get("seed", RngStreams.code_from_entropy(Time.get_ticks_usec()))
+	_seed = config.get("seed", _fresh_seed())
 	_new_run(_seed)
 	if config.has("screenshot") or _preview_audio() or config.get("bot", false):
 		_hud.hide_hint()
@@ -514,8 +531,19 @@ func _new_run(seed_code: String) -> void:
 	_feed.reset(sim)
 	_certs.clear()
 	_cert_wait = 0.0
-	# --floor=N (screenshots, tests) or the balance file's start_floor: start on floor N (1-based).
-	var first := int(config.get("floor", _challenge.get("start_floor", pack.balance.debug("start_floor"))))
+	# --floor=N (screenshots, tests), a challenge's own start floor, the address's ?floor=N or the
+	# build's preview.cfg (v0.17, StartParams), or the balance file's start_floor (a debug build
+	# only): start on floor N (1-based). A challenge keeps its own rule: no preview start.
+	var first := int(pack.balance.debug("start_floor"))
+	var preview_start := false
+	if config.has("floor"):
+		first = int(config["floor"])
+	elif not _challenge.is_empty():
+		first = int(_challenge.get("start_floor", first))
+	elif _preview_floor > 1:
+		first = _preview_floor
+		preview_start = sim.floor_mode
+	_hud.preview_floor = first if preview_start else 0
 	if sim.floor_mode and first > 1:
 		sim.start_floor(first - 1)
 	# v0.17 --status=monday,toxic (screenshots of the heart row): these statuses on the player.
@@ -682,6 +710,7 @@ func _build_front() -> void:
 	_front.characters = characters()
 	_front.challenges = Challenges.list(pack.meta)
 	_front.weekly_code = Challenges.weekly_seed(int(Time.get_unix_time_from_system()))
+	_front.daily_code = Challenges.daily_seed(int(Time.get_unix_time_from_system()))
 	# v0.17 the title: Continue opens the file used last; a desktop build can clock out (quit).
 	_front.last_slot = _last_slot() if _keep_progress else (0 if config.has("show_front") else -1)
 	_front.can_quit = OS.has_feature("pc") and not OS.has_feature("web") and not config.get("no_settings", false)
@@ -719,6 +748,11 @@ func _show_front(which: String) -> void:
 		"chars":
 			_front.opened(0, _front.summaries[0])
 			_front.state = TitleMenu.S.CHARS
+		"seed":
+			_front.opened(0, _front.summaries[0])
+			_front.state = TitleMenu.S.SEED
+			_front.seed_type(str(config.get("seed", "KANTRF")).substr(0, 6))
+			_front.seed_cur = Vector2i(2, 1)
 		"challenges":
 			_front.opened(0, _front.summaries[0])
 			_front.chal_pick = 1
@@ -750,7 +784,18 @@ func _front_input(event: InputEvent) -> void:
 				var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 			return
-		action = front_action_for_key(event.keycode)
+		if _front.state == TitleMenu.S.SEED:
+			# v0.17 the seed screen: letters and digits type (W, A, S, D, E, X and the space bar
+			# are no menu keys here), the arrows pick a key, Enter starts, Backspace erases.
+			action = seed_action_for_key(event.keycode)
+			if action.is_empty():
+				if event.keycode == KEY_V and (event.ctrl_pressed or event.meta_pressed):
+					_front.seed_type(DisplayServer.clipboard_get().strip_edges().substr(0, 32))
+				elif not (event.ctrl_pressed or event.meta_pressed or event.alt_pressed):
+					_front.seed_type(seed_char_for_key(event))
+				return
+		else:
+			action = front_action_for_key(event.keycode)
 		if action.is_empty() and _front.state == TitleMenu.S.CREDITS:
 			action = "back"
 	elif event is InputEventJoypadButton and event.pressed:
@@ -769,6 +814,12 @@ func _front_input(event: InputEvent) -> void:
 				action = "back"
 			JOY_BUTTON_Y:
 				action = "delete"
+		# v0.17 the seed screen: A presses the picked key, Start starts, X (or Y) erases.
+		if _front.state == TitleMenu.S.SEED:
+			if event.button_index == JOY_BUTTON_START:
+				action = "submit"
+			elif event.button_index == JOY_BUTTON_X:
+				action = "backspace"
 		if action.is_empty() and _front.state == TitleMenu.S.CREDITS:
 			action = "back"
 	elif event is InputEventScreenTouch and event.pressed:
@@ -820,6 +871,35 @@ static func front_action_for_key(code: int) -> String:
 		KEY_DELETE, KEY_X:
 			return "delete"
 	return ""
+
+
+## v0.17 the seed screen's keys that are no characters ("" for a key that may type one).
+static func seed_action_for_key(code: int) -> String:
+	match code:
+		KEY_UP:
+			return "up"
+		KEY_DOWN:
+			return "down"
+		KEY_LEFT:
+			return "left"
+		KEY_RIGHT:
+			return "right"
+		KEY_ENTER, KEY_KP_ENTER:
+			return "submit"
+		KEY_ESCAPE:
+			return "back"
+		KEY_BACKSPACE, KEY_DELETE:
+			return "backspace"
+	return ""
+
+
+## The character a key press types on the seed screen: its unicode, else (an event without one,
+## as a test's) the key's own name when that is one character; "" for anything else.
+static func seed_char_for_key(event: InputEventKey) -> String:
+	if event.unicode > 32:
+		return char(event.unicode)
+	var name_ := OS.get_keycode_string(event.keycode)
+	return name_ if name_.length() == 1 else ""
 
 
 ## The pad's left stick steps through the menus (one step per push).
@@ -967,7 +1047,7 @@ func _front_command(cmd: Dictionary) -> void:
 		"options":
 			_set_options_open(true)
 		"start":
-			_front_start(int(cmd["character"]), str(cmd.get("challenge", "")))
+			_front_start(int(cmd["character"]), str(cmd.get("challenge", "")), str(cmd.get("seed", "")))
 		"continue":
 			_open_slot(int(cmd["slot"]))
 		"quit":
@@ -988,10 +1068,14 @@ func _open_slot(k: int) -> void:
 
 
 ## Starts a run from the character pick: the file remembers the character and the day.
-func _front_start(c: int, challenge_id: String) -> void:
+## v0.17 `seed_code`: the seed chosen on the seed screen (typed or the day's); the run plays
+## exactly that seed. Such a run counts like any other (achievements, the file's runs): the seed
+## changes which floors and offers come, not how hard they are. A challenge keeps its own seed.
+func _front_start(c: int, challenge_id: String, seed_code := "") -> void:
 	character = clampi(c, 0, maxi(characters().size() - 1, 0))
 	_hud.character = character
 	_challenge = Challenges.find(pack.meta, challenge_id)
+	_run_seed = seed_code if RngStreams.is_valid(seed_code) and _challenge.is_empty() else ""
 	progress.meta["character"] = str(character)
 	progress.meta["last_played"] = SaveSlots.today()
 	progress.save()
@@ -1008,12 +1092,21 @@ func _front_start(c: int, challenge_id: String) -> void:
 	_hud.waiting = true
 	if not _challenge.is_empty():
 		_hud.toast(tr("UI_FRONT_CHALLENGE_ON") % tr(str(_challenge.get("name", ""))))
+	elif not _run_seed.is_empty():
+		_hud.toast(tr("UI_FRONT_SEED_ON") % _run_seed)
 
 
-## A new run's seed: a challenge's own (the week's), else a fresh one.
+## A new run's seed: a challenge's own (the week's), else the one the player chose on the seed
+## screen, else the address's (?seed=), else a fresh one.
 func _fresh_seed() -> String:
 	var code := Challenges.seed_for(_challenge, int(Time.get_unix_time_from_system()))
-	return code if not code.is_empty() else RngStreams.code_from_entropy(Time.get_ticks_usec())
+	if not code.is_empty():
+		return code
+	if RngStreams.is_valid(_run_seed):
+		return _run_seed
+	if RngStreams.is_valid(_addr_seed):
+		return _addr_seed
+	return RngStreams.code_from_entropy(Time.get_ticks_usec())
 
 
 ## Back to the main menu from a run (the options' last line): the run is left as it is.
@@ -1027,6 +1120,7 @@ func to_title() -> void:
 	set_pause_open(false)
 	_started = false
 	_challenge = {}
+	_run_seed = ""
 	_shift_choice = false
 	_hud.shift_over(false)
 	_hud.waiting = false
@@ -1924,6 +2018,8 @@ func _after_step() -> void:
 				_hud.say(bill[0], bill[1])
 		elif _dead_time <= CoreSim.DT:
 			_hud.toast(_down_line())
+			# v0.17 the seed of the run that just ended, and that it can be played again.
+			_hud.down_seed(_seed)
 			if sim.token_rate > 0.0:
 				_hud.say(tr("UI_FINAL_BILL") % _hud.money(sim.invoice), tr("UI_BILL_REACHED") % [sim.floor_index + 1, sim.level])
 
@@ -4257,6 +4353,10 @@ func _capture(path: String) -> void:
 	# _new_run's caller below so its punch has come).
 	if config.get("show_card", "") == "shift":
 		_hud.shift_over(true)
+	# v0.17 --show-card=down: the moment the player goes down (the seed and how to replay it).
+	if config.get("show_card", "") == "down":
+		_hud.toast(tr("UI_DOWN"), true)
+		_hud.down_seed(sim.rng.code)
 	if config.has("show_intro"):
 		_hud.waiting = true
 		_hud.touch_on = config["show_intro"] == "touch"
@@ -4271,6 +4371,21 @@ func _capture(path: String) -> void:
 	print("screenshot saved: %s (tick %d, %d projectiles, %d enemies, modules: %s, player at %s)" % [
 		path, sim.tick, sim.proj.count, sim.enemies.alive_count(), ", ".join(sim.build.module_ids()), GameView.to_screen(sim.player_pos)])
 	get_tree().quit()
+
+
+## v0.17 the Web address's query string ("?floor=16&seed=ABCD2345"; "" off the Web). A test or a
+## desktop trial passes one as config "address" (--address=?floor=16).
+func _web_query() -> String:
+	if config.has("address"):
+		return str(config["address"])
+	if not OS.has_feature("web"):
+		return ""
+	return str(JavaScriptBridge.eval("window.location.search || ''", true))
+
+
+## One value from the Web address (?name=value), "" when it is not there (StartParams.query_param).
+func _web_param(name_: String) -> String:
+	return StartParams.query_param(_web_query(), name_)
 
 
 ## Anim pass round 2: a trial switch from the Web address (?name=1); false off the Web.
@@ -4296,6 +4411,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["god_mode"] = true
 		elif a.begins_with("--seed="):
 			c["seed"] = RngStreams.normalize(a.substr(7))
+		elif a.begins_with("--address="):
+			c["address"] = a.substr(10)
 		elif a.begins_with("--items="):
 			c["items"] = a.substr(8).split(",", false)
 		elif a.begins_with("--locale="):
@@ -4316,7 +4433,7 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["show_menu"] = int(a.substr(12))
 		elif a == "--show-pause" or a.begins_with("--show-pause="):
 			c["show_pause"] = a.substr(13) if a.length() > 13 else "list"
-		elif a in ["--show-title", "--show-slots", "--show-confirm", "--show-menu", "--show-chars", "--show-challenges", "--show-credits", "--show-licences"]:
+		elif a in ["--show-title", "--show-slots", "--show-confirm", "--show-menu", "--show-chars", "--show-challenges", "--show-seed", "--show-credits", "--show-licences"]:
 			c["show_front"] = a.substr(7)
 		elif a == "--no-title":
 			c["no_title"] = true
