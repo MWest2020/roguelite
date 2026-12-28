@@ -50,6 +50,260 @@
      15
     ]
    }
+  },
+  "hotdesker": {
+   "sheet": "figures/hotdesker.png",
+   "class": "hero",
+   "cell": [
+    52,
+    56
+   ],
+   "foot": [
+    26,
+    55
+   ],
+   "cols": 16,
+   "height": 50,
+   "stride": 5.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     10
+    ],
+    "strike": [
+     11,
+     12
+    ],
+    "hit": [
+     13
+    ],
+    "down": [
+     14,
+     15
+    ]
+   }
+  },
+  "de-klant": {
+   "sheet": "figures/de-klant.png",
+   "class": "colleague",
+   "cell": [
+    36,
+    56
+   ],
+   "foot": [
+    18,
+    55
+   ],
+   "cols": 16,
+   "height": 50,
+   "stride": 3.5,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     10
+    ],
+    "strike": [
+     11,
+     12
+    ],
+    "hit": [
+     13
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-klant-glow.png"
+  },
+  "de-stagiair": {
+   "sheet": "figures/de-stagiair.png",
+   "class": "colleague",
+   "cell": [
+    44,
+    56
+   ],
+   "foot": [
+    22,
+    55
+   ],
+   "cols": 16,
+   "height": 49,
+   "stride": 3.5,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     10
+    ],
+    "strike": [
+     11,
+     12
+    ],
+    "hit": [
+     13
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-stagiair-glow.png"
+  },
+  "de-postbode": {
+   "sheet": "figures/de-postbode.png",
+   "class": "colleague",
+   "cell": [
+    56,
+    56
+   ],
+   "foot": [
+    28,
+    55
+   ],
+   "cols": 16,
+   "height": 50,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     10
+    ],
+    "strike": [
+     11,
+     12
+    ],
+    "hit": [
+     13
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-postbode-glow.png"
+  },
+  "boss-manager": {
+   "sheet": "figures/boss-manager.png",
+   "class": "boss",
+   "cell": [
+    68,
+    72
+   ],
+   "foot": [
+    34,
+    71
+   ],
+   "cols": 16,
+   "height": 66,
+   "stride": 5.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     10
+    ],
+    "strike": [
+     11,
+     12
+    ],
+    "hit": [
+     13
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/boss-manager-glow.png"
   }
  }
 }

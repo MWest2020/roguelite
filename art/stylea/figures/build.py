@@ -35,6 +35,12 @@ FIGURES = {
 }
 # A figure's own height inside its class's range (the Intern is slight, the Manager tall).
 HEIGHT = {"de-stagiair": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49}
+ORANGE = ["#FF9F1C", "#FFC56B", "#D9621A", "#ED812D", "#C45623"]
+# Palette colours a figure does not use (it has nothing orange; its skin is the skin ramp's).
+AMBER = ["#C89440", "#D9A51E"]
+SKIP = {"de-klant": ORANGE + AMBER, "de-stagiair": ORANGE + AMBER, "de-postbode": ORANGE, "boss-manager": ORANGE + AMBER,
+        "boss-kater": ORANGE + AMBER, "boss-hr": AMBER + ORANGE[:2], "hotdesker": ORANGE + AMBER, "sysadmin": ORANGE + AMBER,
+        "vera": ORANGE[:2] + ORANGE[3:4]}
 FACINGS = ["s", "d", "u"]
 # Columns of the sheet: 0-7 walk, 8 idle, 9 breath (drawn here), 10 wind, 11-12 strike, 13 hit, 14-15 freed/down.
 ACT_COLS = {0: 8, 1: 10, 2: 11, 3: 12, 4: 13, 5: 14, 6: 15}
@@ -49,6 +55,8 @@ CYAN = [(0x2D, 0xE2, 0xC4), (0xA8, 0xF0, 0xFF), (0x00, 0xE5, 0xFF), (0x12, 0xA5,
 #   "walk_from": {"u": "d"} is not supported: a back view is never a front view
 #   "no_headlock": ["u"]             facings whose walk keeps its own heads
 #   "px": [[row, column, x, y, "#RRGGBB" or null], ...]   pixel edits on the finished sheet
+#   "pitch": 3.5                     the pictures' pixel size, when the build reads it wrong
+#   "skip": ["#RRGGBB", ...]         palette colours this figure does not use
 #   "clips": {...}                   replaces clips in figures.json (a figure may repeat or skip a frame)
 #   "cuts": {"walk": [[x0, y0, x1, y1], ...]}   lines that part two sprites that touch in a picture
 #   "note": what was done by hand, for the provenance
@@ -109,13 +117,14 @@ def pieces(alpha, want, rows, cuts=None):
     return [masks[i] for i in sorted(mains, key=lambda i: (int(cy[i] * rows / h), cx[i]))]
 
 
-def grid(rgb):
-    """The picture's own pixel grid: pitch and phase, as the grid on whose lines most colour steps fall."""
+def grid(rgb, force=None):
+    """The picture's own pixel grid: pitch and phase, as the grid on whose lines most colour steps
+    fall. `force`: the pitch is known (the figure's other picture), only the phase is looked for."""
     g = rgb.astype(np.int32)
     ex = (np.abs(np.diff(g, axis=1)).sum(2) > 80).sum(0).astype(float)
     ey = (np.abs(np.diff(g, axis=0)).sum(2) > 80).sum(1).astype(float)
     best = (0.0, 3.0, 0.0, 0.0)
-    for p in np.arange(2.4, 5.2001, 0.005):
+    for p in (np.arange(force - 0.03, force + 0.0301, 0.005) if force else np.arange(2.8, 4.3001, 0.005)):
         sc = []
         for e in (ex, ey):
             idx = np.arange(len(e)) + 1.0
@@ -130,11 +139,11 @@ def grid(rgb):
     return best[1], best[2], best[3], best[0]
 
 
-def read_sprites(name, rows, per_row, cuts=None):
+def read_sprites(name, rows, per_row, cuts=None, force=None):
     rgb = load(name)
     rgba = matte(rgb)
     masks = pieces(rgba[..., 3], rows * per_row, rows, cuts)
-    pitch, ox, oy, score = grid(rgb)
+    pitch, ox, oy, score = grid(rgb, force)
     out = [[] for _ in range(rows)]
     for n, m in enumerate(masks):
         ys, xs = np.where(m)
@@ -330,6 +339,16 @@ def build_figure(fid, palette, check):
     cuts = fx.get("cuts", {})
     walk, wp, ws = read_sprites(f"{fid}-walk", 3, 8, cuts.get("walk"))
     act, ap, as_ = read_sprites(f"{fid}-act", 3, 8, cuts.get("act"))
+    # Both pictures of a figure are drawn at one pixel size. Where the two readings differ, the
+    # surer one counts for both (fixes may name it: "pitch").
+    want_p = fx.get("pitch", wp if ws >= as_ else ap)
+    if abs(wp - want_p) > 0.06:
+        walk, wp, ws = read_sprites(f"{fid}-walk", 3, 8, cuts.get("walk"), want_p)
+    if abs(ap - want_p) > 0.06:
+        act, ap, as_ = read_sprites(f"{fid}-act", 3, 8, cuts.get("act"), want_p)
+    # A figure's own part of the palette: without the colours it has nothing of (skin that came
+    # back warm would land on the hero's orange).
+    palette = np.array([c for c in palette if "#%02X%02X%02X" % tuple(c) not in set(SKIP.get(fid, []) + fx.get("skip", []))], np.uint8)
     target = HEIGHT.get(fid, CLASS_HEIGHT[cls])
     # One factor per picture, from the side row's standing height (the model keeps one scale a picture).
     h_walk = stand_height(walk[0] + walk[1] + walk[2])
