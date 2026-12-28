@@ -82,6 +82,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/windows build/linux build/web
+          # v0.17 a preview build names its commit in the corner (StartParams.preview_build), so a
+          # phone that still shows an older build can be told: the line goes into the workspace's
+          # preview.cfg only (never committed), and only on a preview/<topic> branch.
+          if [ -e preview.cfg ] && [ "${GITHUB_REF_TYPE}" = branch ] && [[ "${GITHUB_REF_NAME}" == preview/* ]]; then
+            printf '\nbuild=%s\n' "$(git rev-parse --short HEAD)" >> preview.cfg
+          fi
           timeout 300 godot --headless --path . --export-release Windows build/windows/roguelite.exe
           timeout 300 godot --headless --path . --export-release Linux build/linux/roguelite.x86_64
           timeout 300 godot --headless --path . --export-release Web build/web/index.html
