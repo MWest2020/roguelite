@@ -13,6 +13,7 @@ render_mode unshaded;
 uniform sampler2D screen : hint_screen_texture, filter_nearest, repeat_disable;
 uniform sampler2D lut : filter_nearest, repeat_disable;
 uniform float dither = 0.028;
+uniform bool plain = false;
 const float BAYER[16] = float[](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
 vec3 look(vec3 c) {
 	vec3 q = floor(clamp(c, 0.0, 1.0) * 63.999);
@@ -20,6 +21,9 @@ vec3 look(vec3 c) {
 }
 void fragment() {
 	vec3 c = texture(screen, SCREEN_UV).rgb;
+	if (plain) {
+		COLOR = vec4(c, 1.0);
+	} else {
 	vec3 p = look(c);
 	vec3 d = abs(p - c);
 	if (max(d.r, max(d.g, d.b)) > 0.006) {
@@ -28,6 +32,7 @@ void fragment() {
 		p = look(c + vec3(b * dither));
 	}
 	COLOR = vec4(p, 1.0);
+	}
 }"
 
 var _rect: ColorRect
@@ -64,6 +69,9 @@ static func make(pack: ThemePack) -> PalettePass:
 	var m := ShaderMaterial.new()
 	m.shader = sh
 	m.set_shader_parameter("lut", load(path))
+	# (a measurement only: `?pass=copy` in a Web preview reads the screen and writes it back as it is)
+	if OS.has_feature("web") and str(JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('pass') || ''", true)) == "copy":
+		m.set_shader_parameter("plain", true)
 	p._rect = ColorRect.new()
 	p._rect.material = m
 	p._rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
