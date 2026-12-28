@@ -35,6 +35,10 @@ static func set_style_a(win: Window, on: bool) -> void:
 		return
 	win.content_scale_size = A_SIZE if on else SIZE
 	win.global_canvas_transform = Transform2D(0.0, Vector2(A_K, A_K), 0.0, Vector2.ZERO) if on else Transform2D.IDENTITY
+	# The engine's own snap rounds every node to whole layout units before the canvas is laid 4/3
+	# larger, which would put style A sprites back on the 480x270 grid: the view code snaps itself
+	# (snap(), to_screen()), on the buffer's pixels.
+	win.snap_2d_transforms_to_pixel = not on if on else bool(ProjectSettings.get_setting("rendering/2d/snap/snap_2d_transforms_to_pixel", true))
 
 
 ## A layout position on the pixel grid in use: whole game pixels, or in style A whole buffer

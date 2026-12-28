@@ -533,6 +533,7 @@ func _new_run(seed_code: String) -> void:
 	for f in _freed:
 		f[0].visible = false
 	_freed.clear()
+	_a_clear_freed()
 	_clear_drops()
 	_player_hits = -1
 	_player_hurt = 0
@@ -2399,6 +2400,9 @@ func _shadow_child(s: Sprite2D) -> Sprite2D:
 		sh.centered = true
 		s.add_child(sh)
 	var cw := s.texture.get_width() / maxi(s.hframes, 1)
+	# (a style A figure shows one cell of its sheet; its shadow is as wide as its class)
+	if s.region_enabled:
+		cw = 60 if s.region_rect.size.y >= 57.0 else 44
 	var w := 40 if cw >= 80 else (26 if cw >= 56 else (20 if cw >= 30 else 12))
 	if not _shadow_tex.has(w):
 		_shadow_tex[w] = _shadow_texture(w)
@@ -2926,6 +2930,7 @@ func _floor_events() -> void:
 		for f in _freed:
 			f[0].visible = false
 		_freed.clear()
+		_a_clear_freed()
 	elif sim.ev_final and (sim.floor_index < sim.floor_cfg.get("floors", []).size() or not sim.band.has("quarter")):
 		# v0.4: each final band names its ending (floor 8 ends the first quarter, floor 14 the run);
 		# in overtime the hall of the Greats comes back, its ending does not.
@@ -4069,11 +4074,14 @@ func _render(stepped := true) -> void:
 		# phase); every other type keeps the game's own drawing below.
 		if _afig != null:
 			if t < _afig_ids.size() and not _afig_ids[t].is_empty():
-				_a_enemy(k, t, _afig_ids[t])
+				_a_enemy(k, t, _afig_ids[t], stepped)
 				continue
 			if s.region_enabled:
 				StyleFigures.release(s)
 				s.material = _rim_mat
+				if k < _glow_sprites.size():
+					_glow_sprites[k].region_enabled = false
+					_glow_sprites[k].texture = null
 		var want: Texture2D = _enemy_textures[t]
 		# v0.10: a boss with a `phase_sprite` changes its look under that share of its hit points
 		# (De Chief Purpose Officer's rainbow goes grey on 1 July).
@@ -4287,6 +4295,11 @@ func _render(stepped := true) -> void:
 		if _player.region_enabled:
 			StyleFigures.release(_player)
 			_player.material = _rim_mat
+			var psh: Node = _player.get_node_or_null("shadow")
+			if psh != null:
+				psh.visible = false
+			if _tentacle != null:
+				_tentacle.visible = true
 		_apply_character_look()
 		# (the walk has eight frames too since 28 Dec 2026: the strip shown says which it is, not its frame count)
 		if _player_idle_strip:
@@ -4904,6 +4917,13 @@ var _a_pleft := false
 var _a_pwalk := 0.0
 var _a_swing := 0
 ## [sprite, seconds left, seconds in all, figure id, row] of the colleagues just freed.
+var _a_pclip := "idle"
+var _a_pfk := 0
+var _a_white: ShaderMaterial = null
+const A_WHITE := "shader_type canvas_item;
+void fragment() {
+	COLOR = vec4(1.0, 1.0, 1.0, texture(TEXTURE, UV).a);
+}"
 var _a_freed: Array = []
 var _a_freed_room: Object = null
 const A_SWING_TICKS := 14
@@ -4911,6 +4931,9 @@ const A_SWING_TICKS := 14
 
 func _a_setup() -> void:
 	_afig = StyleFigures.open(pack)
+	_a_white = ShaderMaterial.new()
+	_a_white.shader = Shader.new()
+	_a_white.shader.code = A_WHITE
 	_afig_ids.clear()
 	if _afig != null:
 		for def in pack.enemy_defs():
@@ -4932,15 +4955,19 @@ func _a_hero_id() -> String:
 
 ## One possessed colleague from its figure sheet: it looks where it walks, or at the player when
 ## it stands, winds up or strikes; the clip follows the Core's phase (EnemyPhase).
-func _a_enemy(k: int, _t: int, fid: String) -> void:
+func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	var en := sim.enemies
 	var s := _enemy_sprites[k]
 	var id: int = en.id[k]
 	if _a_state.size() > 512:
 		_a_state.clear()
 	if not _a_state.has(id):
-		_a_state[id] = ["d", 0.0, false]
+		_a_state[id] = ["d", 0.0, false, "idle", 0]
 	var st: Array = _a_state[id]
+	# The world holds (a hit-stop, a pause): the figure holds its frame, it does not fall to idle.
+	if not stepped and s.region_enabled and s.texture == _afig.texture(fid):
+		_afig.show(s, fid, st[0], st[3], st[4], st[2])
+		return
 	var step: Vector2 = en.pos[k] - _enemy_last[k]
 	var moved := step.length_squared() > 0.04 and step.length_squared() < 10000.0
 	_enemy_last[k] = en.pos[k]
@@ -4948,7 +4975,9 @@ func _a_enemy(k: int, _t: int, fid: String) -> void:
 	var look_dir: Vector2 = sim.player_pos - en.pos[k]
 	var clip := "idle"
 	var fk := ((sim.tick + id * 7) / 36) % 2
-	match EnemyPhase.of(sim, k, moved):
+	# The plant before a dart is a tell too (EnemyAnim.pick): the windup, facing where it will go.
+	var plants: bool = en.mp_s[k] == 2 and en.move_pat[k] == EnemyPool.MP_DART
+	match EnemyPhase.WINDUP if plants else EnemyPhase.of(sim, k, moved):
 		EnemyPhase.WINDUP, EnemyPhase.ROAR:
 			clip = "wind"
 			fk = 0
@@ -4969,17 +4998,22 @@ func _a_enemy(k: int, _t: int, fid: String) -> void:
 	if hurt and (clip == "idle" or clip == "walk"):
 		clip = "hit"
 		fk = 0
+	if plants and en.mp_v[k].length_squared() > 0.01:
+		look_dir = en.mp_v[k]
 	st[0] = StyleFigures.view(look_dir, st[0])
 	if absf(look_dir.x) > absf(look_dir.y) * 0.3:
 		st[2] = look_dir.x < 0.0
+	st[3] = clip
+	st[4] = fk
 	_afig.show(s, fid, st[0], clip, fk, st[2])
-	s.material = null
+	# A hit is one white frame (the figure's shape in white), not a tint.
+	s.material = _a_white if hurt and since < StyleFigures.FLASH_TICKS else null
 	s.z_index = 0
 	s.position = GameView.to_screen(en.pos[k]) + Vector2(0, FEET)
 	# A hit: a white frame, and a step back from the player in whole pixels (less for a boss).
 	if hurt and since < 4 and en.rank[k] < 1:
 		s.position.x += signf(en.pos[k].x - sim.player_pos.x) * (2.0 if since < 2 else 1.0) / GameView.A_K
-	s.modulate = HIT_FLASH if hurt and since < StyleFigures.FLASH_TICKS else Color.WHITE
+	s.modulate = Color.WHITE
 	var sh := _shadow_child(s)
 	sh.position = Vector2(0, -1)
 	sh.rotation = 0.0
@@ -5035,8 +5069,14 @@ func _a_player(fid: String, moved: Vector2, stepped: bool) -> void:
 		clip = "walk"
 		# (walking away from where it shoots: the steps run backwards)
 		fk = int(_a_pwalk) if sim.aim < 0 or moved.dot(CoreSim.DIRS8[sim.aim]) >= -0.05 else 8000 - int(_a_pwalk)
-	_afig.show(_player, fid, _a_prow, clip, fk, _a_pleft)
-	_player.material = null
+	if stepped:
+		_a_pclip = clip
+		_a_pfk = fk
+	# (the world holds: the figure holds its frame)
+	_afig.show(_player, fid, _a_prow, _a_pclip, _a_pfk, _a_pleft)
+	_player.material = _a_white if _player_hurt > HIT_TICKS - StyleFigures.FLASH_TICKS else null
+	_player.self_modulate = Color.WHITE
+	_fx.tentacle_worn = false
 	_player_idle = not walking
 	var sh := _shadow_child(_player)
 	sh.position = Vector2(0, -1)
@@ -5067,6 +5107,18 @@ func _a_free(at: Vector2, fid: String, rank: int) -> void:
 	var span := float(StyleFigures.LEN["freed"]) * (1.6 if rank >= 2 else 1.0)
 	_a_freed.append([fs, span, span, fid, row])
 	_a_freed_room = sim.room
+
+
+## Every freed figure goes at once (a new run, the power cut).
+func _a_clear_freed() -> void:
+	for f in _a_freed:
+		var fs: Sprite2D = f[0]
+		fs.visible = false
+		fs.self_modulate.a = 1.0
+		StyleFigures.release(fs)
+		if fs.has_meta("rim"):
+			fs.material = fs.get_meta("rim")
+	_a_freed.clear()
 
 
 func _a_freed_step(dt: float) -> void:

@@ -114,6 +114,10 @@ a strip, the same anchor) and 4/3 as many pixels. `ThemePack.texture()` then giv
 picture; nothing else needs to know. A picture the look does not have yet falls back to the
 game's own.
 
+Not by path: the game's character strips and sheets (`characters/`, `anim/`, `wear/`). Code
+reads their pixels by cell (eye glows, aim sets, the title's cast), so a figure is converted
+with a sheet of its own, below, and worn items wait for their own style A strips.
+
 **A figure** has its own sheet, because the game's strips have no back view:
 
 - `stylea/figures/<id>.png`, `<id>` the enemy id or character id with dashes

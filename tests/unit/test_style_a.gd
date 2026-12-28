@@ -177,7 +177,7 @@ func _play(look: String) -> Array:
 	var size: Vector2i = tree.root.content_scale_size
 	var pass_there: bool = main.get_node_or_null("PalettePass") != null
 	var native := 0
-	for f in 700:
+	for f in 3000:
 		await tree.physics_frame
 		if main.sim.tick >= 600 and digest.is_empty():
 			digest = "%s %s room %d" % [main.sim.digest(), str(main.sim.player_pos), main.sim.room_index]
@@ -198,6 +198,7 @@ func test_the_look_changes_the_view_and_nothing_else() -> void:
 	check(a[1] and a[2] == GameView.A_SIZE and a[3], "style A: a 640 x 360 buffer and the palette pass")
 	check(not GameView.style_a and tree.root.content_scale_size == GameView.SIZE, "leaving puts the game's own screen back")
 	check(tree.root.global_canvas_transform == Transform2D.IDENTITY, "and its own canvas")
+	check(tree.root.snap_2d_transforms_to_pixel, "and the engine's own snap")
 	eq(own[4], 0, "the game's own look reads no style A picture")
 
 
