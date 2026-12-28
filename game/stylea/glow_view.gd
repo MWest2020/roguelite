@@ -79,7 +79,7 @@ float glow(vec4 a, vec4 b, vec4 c) {
 		}
 		float wide = a.z + u * c.z;
 		float off = clamp(abs(v) / max(wide, 1.0), 0.0, 1.0);
-		float t = u / a.w * (1.0 + 0.55 * off * off);
+		float t = u / a.w * (1.0 + 0.28 * off * off);
 		if (t > 1.0) {
 			return 0.0;
 		}
@@ -301,14 +301,14 @@ func _collect(sim: CoreSim, objects, lights: Array, shades: Array) -> void:
 				0:
 					if _solid_under(room, room.doors[d]):
 						continue
-					lights.append([Vector4(c.x, FLOOR_Y, 18.5, 140.0), Vector4(BEAM, violet, 0.92, 0.0), Vector4(FLOOR_Y, floor_end, 0.733, 0.0)])
-					lights.append([Vector4(c.x, FLOOR_Y - 22.0, 14.0, 16.0), Vector4(BOX, violet, 0.34, 0.0), Vector4(0.0, FLOOR_Y, 30.0, 0.0)])
+					lights.append([Vector4(c.x, FLOOR_Y, 18.5, 128.0), Vector4(BEAM, violet, 0.92, 0.0), Vector4(FLOOR_Y, floor_end, 0.733, 0.0)])
+					lights.append([Vector4(c.x, FLOOR_Y - 22.0, 14.0, 16.0), Vector4(BOX, violet, 0.42, 0.0), Vector4(0.0, FLOOR_Y, 30.0, 0.0)])
 				1:
-					lights.append([Vector4(size.x - 16.0, c.y, 20.0, 46.0), Vector4(BEAM, violet, 0.5, 1.0), Vector4(FLOOR_Y, floor_end, 0.7, 0.0)])
+					lights.append([Vector4(size.x - 14.0, c.y, 40.0, 34.0), Vector4(ELLIPSE, violet, 0.5, 0.0), Vector4(FLOOR_Y, floor_end, 0.0, 0.0)])
 				2:
-					lights.append([Vector4(c.x, floor_end, 20.0, 46.0), Vector4(BEAM, violet, 0.5, 2.0), Vector4(FLOOR_Y, floor_end, 0.7, 0.0)])
+					lights.append([Vector4(c.x, floor_end + 2.0, 38.0, 36.0), Vector4(ELLIPSE, violet, 0.5, 0.0), Vector4(FLOOR_Y, floor_end, 0.0, 0.0)])
 				3:
-					lights.append([Vector4(16.0, c.y, 20.0, 46.0), Vector4(BEAM, violet, 0.5, 3.0), Vector4(FLOOR_Y, floor_end, 0.7, 0.0)])
+					lights.append([Vector4(14.0, c.y, 40.0, 34.0), Vector4(ELLIPSE, violet, 0.5, 0.0), Vector4(FLOOR_Y, floor_end, 0.0, 0.0)])
 	# The room kit's furniture along the walls and the template's furniture in the room.
 	for p in _kit_pieces(sim):
 		_piece(str(p[0]), p[1], bool(p[2]), 1.0, lights, shades, floor_end)
