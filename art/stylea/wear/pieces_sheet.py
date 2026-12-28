@@ -8,18 +8,21 @@ from lib import INK, RGB
 
 
 def _shoe_mask(fig: dict, src: np.ndarray) -> np.ndarray:
-    """The shoes in every frame of a sheet: the hero's shoe colours (read from what stands on the
-    floor in the front rest frame) wherever they are part of something that reaches the frame's
-    lowest rows."""
+    """The shoes in every frame of a sheet: the hero's shoe colours wherever they are part of
+    something in the lowest third of the frame's figure."""
     cw, ch = fig["cell"]
-    ri, col = fig["facings"].index("d"), fig["clips"]["idle"][0]
-    rest = src[ri * ch:(ri + 1) * ch, col * cw:(col + 1) * cw]
     foot = fig["foot"][1]
-    low = rest[foot - 3:foot]
-    cols = {tuple(p[:3]) for p in low.reshape(-1, 4) if p[3] > 0 and tuple(p[:3]) != INK}
-    # (a trouser leg's colour is not a shoe colour: what the knee rows show is taken out)
-    knee = rest[foot - 16:foot - 9]
-    cols -= {tuple(p[:3]) for p in knee.reshape(-1, 4) if p[3] > 0}
+    # The shoe colours: what the lowest rows of the standing and walking frames show more of
+    # than the knees do (a trouser leg's colour is no shoe colour), over all three facings.
+    low, knee = {}, {}
+    for r in range(3):
+        for c in range(14):
+            cell = src[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw]
+            for rows, count in ((cell[foot - 3:foot], low), (cell[foot - 18:foot - 8], knee)):
+                for p in rows.reshape(-1, 4):
+                    if p[3] > 0 and tuple(p[:3]) != INK:
+                        count[tuple(p[:3])] = count.get(tuple(p[:3]), 0) + 1
+    cols = {k for k, n in low.items() if n >= 6 and n > 1.5 * knee.get(k, 0)}
     mask = np.zeros(src.shape[:2], bool)
     for r in range(3):
         for c in range(fig["cols"]):
@@ -37,8 +40,18 @@ def _shoe_mask(fig: dict, src: np.ndarray) -> np.ndarray:
                 part = lab == i
                 ys = np.where(part.any(1))[0]
                 # a shoe: small, and in the lower third of the figure
-                if part.sum() >= 4 and ys.min() >= rows.max() - 18:
+                if part.sum() >= 3 and ys.min() >= rows.max() - 9:
                     keep |= part
+            if c < 14:
+                # And by shape (a walk built from parts draws a shoe in the leg's colours): the
+                # lowest three rows of whatever ends within eight rows of the figure's soles.
+                bottom = rows.max()
+                for x in np.where(solid.any(0))[0]:
+                    yb = np.where(solid[:, x])[0].max()
+                    if yb >= bottom - 8:
+                        for y in range(yb - 3, yb + 1):
+                            if solid[y, x] and tuple(cell[y, x, :3]) != INK:
+                                keep[y, x] = True
             mask[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw] = keep
     return mask
 
