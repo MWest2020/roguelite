@@ -1775,12 +1775,17 @@ static func _glow_texture(tex: Texture2D, colour: Color, radius := 2, peak := 0.
 func _atlas(rel: String, rotate: bool, beam_length: int = 0, tint: Color = Color.WHITE) -> SpriteAtlas:
 	var key := "%s|%s|%d|%s" % [rel, rotate, beam_length, tint.to_html()]
 	if not _atlas_cache.has(key):
-		var img := pack.texture(rel).get_image()
+		var tex := pack.texture(rel)
+		# (a style A picture's pixels are the buffer's: 4/3 to a layout unit)
+		var native: bool = tex.has_meta("native")
+		var img := tex.get_image()
 		if beam_length > 0:
-			img = SpriteAtlas.stretch_beam(img, maxi(1, roundi(beam_length * GameView.SCALE)))
+			img = SpriteAtlas.stretch_beam(img, maxi(1, roundi(beam_length * GameView.SCALE * (GameView.A_K if native else 1.0))))
 		if tint != Color.WHITE:
 			img = SpriteAtlas.tinted(img, tint, pal.get("player-shot", Color(0.66, 0.94, 1.0)))
 		_atlas_cache[key] = SpriteAtlas.build(img, rotate)
+		if native:
+			_atlas_cache[key].unit = 1.0 / GameView.A_K
 	return _atlas_cache[key]
 
 
