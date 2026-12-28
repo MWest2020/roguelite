@@ -424,16 +424,147 @@ def vending(sizes: dict) -> None:
         save(dim, f"props/{name}.png")
 
 
+# The title picture's layout on the 640 x 360 grid, measured on src/title.jpg.
+T_FOOT = 100                       # where the wall meets the floor
+T_DOOR = (293, 38, 347, 100)       # the doorway: left, top, right, bottom (inside the frame)
+T_TILE = (32, 28)
+T_SMOOTH = 34                      # colour step (summed over r, g, b) under which two pixels are one surface
+T_BEAM = 212                       # how far down the floor the door's light reaches
+T_SCREENS = [(113, 80, "cyan"), (190, 80, "amber"), (405, 80, "cyan"), (510, 80, "amber")]
+BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float64) / 16.0
+
+
 def title() -> None:
+    """The title scene: the furniture as generated (src/title.jpg on the 640 x 360 grid and the
+    palette); the wall, the floor, the doorway, its beam and the screens' light painted in code
+    in flat steps, so nothing is speckled, banded or stained."""
     rgb = np.asarray(Image.fromarray(source("title")).filter(ImageFilter.MedianFilter(3)))
     k = 640 / rgb.shape[1]
     xs = np.clip(((np.arange(640) + 0.5) / k).astype(int), 0, rgb.shape[1] - 1)
     ys = np.clip(((np.arange(360) + 0.5) / k).astype(int), 0, rgb.shape[0] - 1)
-    # A night scene behind a logo and a menu: a quarter darker than delivered, then the palette.
-    # Only a light ordered dither (1.5 steps): at 4 the flat wall and every tile came out speckled.
-    small = snap(np.clip(rgb[ys][:, xs].astype(np.float64) * 0.75, 0, 255).astype(np.uint8), 1.5)
+    src = rgb[ys][:, xs].astype(np.int32)
+    # What is furniture: what the room's air cannot reach. On the picture as delivered, the air
+    # is everything smooth (wall, glow, floor tile, the stain under a lamp) and the tiles' teal
+    # joints; it is flooded in from the picture's edge. What stays dry is a thing: its edges stop
+    # the air, and its own flat faces lie inside them.
+    full = rgb.astype(np.int32)
+    r, g, b = full[..., 0], full[..., 1], full[..., 2]
+    lum = (r * 3 + g * 6 + b) // 10
+    step = np.zeros(lum.shape, np.int32)
+    for ax in (0, 1):
+        d = np.abs(np.diff(full, axis=ax)).sum(-1)
+        pad = [(0, 0), (0, 0)]
+        pad[ax] = (0, 1)
+        step = np.maximum(step, np.pad(d, pad))
+        pad[ax] = (1, 0)
+        step = np.maximum(step, np.pad(d, pad))
+    joint = (b - r > 12) & (lum < 62)
+    barrier = ~((step < T_SMOOTH) | joint)
+    barrier = ndi.binary_dilation(barrier, iterations=1) & ~joint
+    lab, _ = ndi.label(~barrier)
+    wet = np.zeros(lab.max() + 1, bool)
+    for edge in (lab[0], lab[-1], lab[:, 0], lab[:, -1]):
+        wet[np.unique(edge)] = True
+    wet[0] = False
+    dry = ~wet[lab]
+    dry = ndi.binary_closing(dry, iterations=3)
+    fy = int(T_FOOT / k)
+    # Only in the band where the furniture stands; a tile closed in by chair legs is no thing.
+    dry[: int(40 / k)] = False
+    dry[int(150 / k):] = False
+    pieces, n = ndi.label(dry)
+    area = ndi.sum(dry, pieces, range(1, n + 1))
+    for i, sl in enumerate(ndi.find_objects(pieces)):
+        if area[i] < 500 or sl[0].start > fy + int(34 / k):
+            dry[pieces == i + 1] = False
+    fur = ndi.binary_fill_holes(dry)[ys][:, xs]
+    # (the doorway is painted: nothing of it is furniture)
+    fur[T_DOOR[1] - 8:T_DOOR[3] + 3, T_DOOR[0] - 8:T_DOOR[2] + 8] = False
+    yy, xx = np.mgrid[0:360, 0:640]
+    # (nor is the beam, and nor the warm stain a lamp left on the floor under a chair)
+    mid = (T_DOOR[0] + T_DOOR[2]) / 2
+    fur &= ~((yy >= T_FOOT - 2) & (np.abs(xx + 0.5 - mid) < (T_DOOR[2] - T_DOOR[0]) / 2 + 8 + (yy - T_FOOT) * 78.0 / (T_BEAM - T_FOOT)))
+    sr, sg, sb = src[..., 0], src[..., 1], src[..., 2]
+    slum = (sr * 3 + sg * 6 + sb) // 10
+    fur &= ~((yy >= T_FOOT + 22) & (sr - sb > 1) & (slum > 28) & (slum < 116))
+    fur = ndi.binary_opening(fur, structure=np.ones((2, 2), bool))
+
+    out = np.zeros((360, 640, 3), np.uint8)
+    # The wall: three flat bands and a skirting.
+    for y0, y1, col in ((0, 26, "#1E2230"), (26, 90, "#3A3F4E"), (90, T_FOOT - 3, "#2B3140"), (T_FOOT - 3, T_FOOT, "#14121C")):
+        out[y0:y1] = C(col)
+    # The floor: the room kit's tile (a flat tile, a light top-left edge, a dark joint), every other one a step darker.
+    for y in range(T_FOOT, 360):
+        for x in range(640):
+            tx, ty = x // T_TILE[0], (y - T_FOOT) // T_TILE[1]
+            ix, iy = x % T_TILE[0], (y - T_FOOT) % T_TILE[1]
+            dark = (tx + ty) % 2 == 1
+            if ix == T_TILE[0] - 1 or iy == T_TILE[1] - 1:
+                c = "#15242D"
+            elif (ix == 0 or iy == 0) and not dark:
+                c = "#2D4A54"
+            else:
+                c = "#213845" if dark else "#284350"
+            out[y, x] = C(c)
+    # The screens' light: on the wall behind a lit monitor and on the floor under its desk, two steps.
+    glow = {"cyan": ("#2D4A54", "#315E70"), "amber": ("#5F564C", "#6C5949")}
+    for cx, cy, hue in T_SCREENS:
+        for rx, ry, col in ((26, 20, glow[hue][0]), (16, 12, glow[hue][1])):
+            m = (((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 <= 1.0) & (yy < T_FOOT - 4)
+            out[m] = C(col)
+        if hue == "cyan":
+            m = (((xx - cx) / 24.0) ** 2 + ((yy - 118) / 7.0) ** 2 <= 1.0) & (out == np.array(C("#284350"))).all(-1)
+            out[m] = C("#2D4A54")
+    # The doorway: a slate frame, the server room behind it in four violet steps, a few lights.
+    x0, y0, x1, y1 = T_DOOR
+    out[y0 - 4:y1, x0 - 4:x1 + 4] = C("#14121C")
+    out[y0 - 3:y1, x0 - 3:x1 + 3] = C("#56607A")
+    out[y0 - 3:y0 - 2, x0 - 3:x1 + 3] = C("#6A7182")
+    out[y0 - 1:y1, x0 - 1:x1 + 1] = C("#14121C")
+    h = y1 - y0
+    for f0, f1, col in ((0.0, 0.42, "#24163F"), (0.42, 0.66, "#3F2578"), (0.66, 0.86, "#6B3FD8"), (0.86, 1.0, "#B14DFF")):
+        out[y0 + int(h * f0):y0 + int(h * f1), x0:x1] = C(col)
+    for rx in (x0 + 4, x0 + 30):
+        for ry in range(y0 + 4, y0 + 24, 7):
+            out[ry:ry + 5, rx:rx + 20] = C("#3F2578")
+            out[ry + 1, rx + 2] = C("#2DE2C4")
+            out[ry + 3, rx + 5] = C("#B14DFF")
+    out[y0:y0 + int(h * 0.66), (x0 + x1) // 2] = C("#14121C")
+    # Its beam on the floor: a trapezoid in three violet steps; the tiles' joints show through
+    # darker; an ordered dither only along its edges and where it ends.
+    steps = ("#6B3FD8", "#3F2578", "#24163F")
+    for y in range(T_FOOT, T_BEAM):
+        t = (y - T_FOOT) / (T_BEAM - T_FOOT)
+        half = (x1 - x0) / 2 + 2 + t * 78
+        mid = (x0 + x1) / 2
+        for x in range(int(mid - half) - 1, int(mid + half) + 2):
+            edge = half - abs(x + 0.5 - mid)
+            if edge < 0:
+                continue
+            thr = BAYER[y % 4, x % 4]
+            if edge < 4 and thr > edge / 4.0:
+                continue
+            if t > 0.86 and thr < (t - 0.86) / 0.14:
+                continue
+            level = 0 if t < 0.3 else (1 if t < 0.64 else 2)
+            # (between two steps: four rows of the ordered pattern)
+            for cut, lv in ((0.3, 0), (0.64, 1)):
+                if cut - 0.035 < t < cut + 0.035:
+                    level = lv if thr > (t - cut + 0.035) / 0.07 else lv + 1
+            joint = (x % T_TILE[0] == T_TILE[0] - 1) or ((y - T_FOOT) % T_TILE[1] == T_TILE[1] - 1)
+            out[y, x] = C(steps[min(level + (1 if joint else 0), 2)])
+    # The furniture, as generated.
+    gen = snap(np.clip(src * 0.82, 0, 255).astype(np.uint8))
+    # (what the palette turned warm and dull under a chair is the lamp's stain, not the chair)
+    gi = gen.astype(np.int32)
+    fur &= ~((yy >= T_FOOT + 22) & (gi[..., 0] - gi[..., 2] > 10) & (gi.sum(-1) < 330))
+    fur = ndi.binary_opening(fur, structure=np.ones((2, 2), bool))
+    out[fur] = gen[fur]
     (OUT / "title").mkdir(parents=True, exist_ok=True)
-    Image.fromarray(small).save(OUT / "title" / "title.png", optimize=True)
+    Image.fromarray(out).save(OUT / "title" / "title.png", optimize=True)
+    if "--check" in sys.argv:
+        CHECK.mkdir(exist_ok=True)
+        Image.fromarray(np.where(fur[..., None], gen, 0).astype(np.uint8)).save(CHECK / "title-furniture.png")
 
 
 def verify() -> int:
