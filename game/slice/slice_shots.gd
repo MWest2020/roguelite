@@ -175,6 +175,15 @@ func _draw() -> void:
 			continue
 		var at := _shot_px(sim.eshots.pos[i])
 		var size := tex.get_size() if pixel else Vector2(26, 26) * (tex.get_size() / tex.get_width())
+		# A ticket in flight leaves a short pink streak (as in both style frames).
+		var back := -slice.to_screen(sim.eshots.vel[i]).normalized()
+		if pixel:
+			for n in 3:
+				draw_rect(Rect2((at + back * (7.0 + n * 3.0) + Vector2(0, n - 1)).round(), Vector2(2, 1)), Color(Color("#FF2E88"), 0.8 - n * 0.22))
+		else:
+			for n in 3:
+				var off := Vector2(-back.y, back.x) * ((n - 1) * 5.0)
+				draw_line(at + back * 12.0 + off, at + back * (30.0 - absf(n - 1.0) * 8.0) + off, Color(Color("#FF5AA8"), 0.55), 2.0, true)
 		var ang := 0.0
 		if shape in ["card", "arrow"]:
 			ang = slice.to_screen(sim.eshots.vel[i]).angle()

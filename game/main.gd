@@ -4596,6 +4596,9 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["god_mode"] = true
 		elif a.begins_with("--style="):
 			c["style"] = a.substr(8).to_lower()
+		elif a.begins_with("--record="):
+			# (a style slice only: every third frame as a PNG in this folder, until --frames)
+			c["record"] = a.substr(9)
 		elif a == "--fps":
 			c["fps"] = true
 		elif a == "--no-light":

@@ -362,7 +362,7 @@ A_FIGS = 40
 A_DITHER = 5.0
 # The sheets' own pixel is this many picture pixels (measured: the model draws one pitch).
 A_PITCH = 3.0
-A_CLIPS = {"idle": [0], "walk": [1, 2, 3, 4], "wind": [5], "strike": [6], "hit": [0], "freed": [0]}
+A_CLIPS = {"idle": [0], "walk": [1, 2, 3, 4], "wind": [5], "strike": [5, 6, 6, 6], "hit": [0], "freed": [0]}
 A_CUTS: dict[str, list] = {}
 
 

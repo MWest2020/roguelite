@@ -443,6 +443,13 @@ func _physics_process(delta: float) -> void:
 	_marks.queue_redraw()
 	_shots.queue_redraw()
 	_hud.queue_redraw()
+	# `--record=<folder>` (with `--fixed-fps 60`): every third tick as a picture, for a clip of the
+	# look at its own size (the movie writer only knows the game's 480x270).
+	if config.has("record"):
+		if ticks % 3 == 0:
+			_record.call_deferred("%s/f%05d.png" % [str(config["record"]), ticks / 3])
+		if ticks >= int(config.get("frames", 300)):
+			get_tree().quit.call_deferred()
 	if config.has("screenshot") and ticks == int(config.get("frames", 300)):
 		_capture.call_deferred(str(config["screenshot"]))
 
@@ -579,6 +586,11 @@ func _sync_enemies() -> void:
 		freed += 1
 		_shots.puff(a.position + Vector2(0, -a.height * 0.6), Color("#2DE2C4"), 14)
 		_shots.puff(a.position + Vector2(0, -a.height * 0.4), Color("#B58CFF"), 10)
+
+
+func _record(path: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(path)
 
 
 func _capture(path: String) -> void:
