@@ -4,7 +4,7 @@ Everything under `themes/b_helpdesk/stylea/` in `props/`, `projectiles/`, `fx/`,
 `title/` that is no furniture (the room's). 28 Dec 2026. `build.py` builds all of it again and
 checks it (sizes multiples of 4, alpha 0 or 255, palette colours only).
 
-## Generated (4 pictures in `src/`, 61 in the game)
+## Generated (4 pictures in `src/`, 57 in the game)
 
 - **Model:** agy `generate_image` (Google's image model through the Antigravity CLI, Mark's Ultra
   login), called by `gen.sh`. **Date:** 28 Dec 2026.
@@ -18,7 +18,7 @@ checks it (sizes multiples of 4, alpha 0 or 255, palette colours only).
 
 | Source | Used for | Tries |
 |---|---|---|
-| `src/computers.jpg` | `props/screen*.png`, `props/crt*.png`, `props/tower*.png` (54: three computers on their carts, each with four screen faces and three hit stages, the suspicious monitor's two faces, the broken heap) | 2: the first sheet's computers stood turned at an angle and half again too large; made again asking for a flat front view and a small figure |
+| `src/computers.jpg` | `props/screen*.png`, `props/crt*.png`, `props/tower*.png` (45: three computers on their carts, each with four screen faces and three hit stages, the suspicious monitor's two faces, the broken heap) | 2: the first sheet's computers stood turned at an angle and half again too large; made again asking for a flat front view and a small figure |
 | `src/terminals.jpg` | `props/terminal.png`, `terminal-b.png`, `terminal-c.png` and their `-lit` looks | 3: turned at an angle; then front view; then asked smaller (the model drew the same number of pixels larger; the third is kept) |
 | `src/vending.jpg` | `props/vending-snack.png`, `vending-coffee.png` (and `-lit`), `vending-empty.png` | 4: one call failed on the service's capacity; then two sizes, the last kept |
 | `src/title.jpg` | `title/title.png` (640 x 360 by the picture's own pixels, a fifth darker, the palette with an ordered 4 x 4 dither) | 1 (an earlier call had a wrong reference path and made nothing) |
