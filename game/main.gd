@@ -4703,6 +4703,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["look"] = a.substr(7).to_lower()
 		elif a == "--look-report":
 			c["look_report"] = true
+		elif a == "--no-pass":
+			c["no_pass"] = true
 		elif a.begins_with("--reel-of="):
 			c["reel_of"] = a.substr(10)
 		elif a.begins_with("--record="):
@@ -4984,7 +4986,8 @@ func _a_setup() -> void:
 	glow.host = self
 	add_child(glow)
 	move_child(glow, _room_view.get_index() + 1)
-	var pp := PalettePass.make(pack)
+	# (`--no-pass`, or `?pass=0` in a preview build: without the palette pass, to measure its cost)
+	var pp := PalettePass.make(pack) if not config.get("no_pass", false) and _web_param("pass") != "0" else null
 	if pp != null:
 		add_child(pp)
 
