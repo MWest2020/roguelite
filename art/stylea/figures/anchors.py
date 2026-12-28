@@ -33,7 +33,7 @@ def _neck_row(a):
     return lo + int(np.where(w <= w.min() + 0.5)[0].max())
 
 
-def _find_head(cell, head, hm):
+def _find_head(cell, head, hm, ymax=None):
     """Where the template head lies in a cell: the offset with most pixels of the same colour
     (a solid pixel of another colour counts a little: the shape)."""
     hh, hw = hm.shape
@@ -41,7 +41,7 @@ def _find_head(cell, head, hm):
     pad = 6
     c = np.pad(cell, ((pad, pad), (pad, pad), (0, 0)))
     best = (-1.0, 0, 0)
-    for y in range(0, ch + 2 * pad - hh + 1):
+    for y in range(0, (ch + 2 * pad - hh + 1) if ymax is None else min(ymax + pad + 1, ch + 2 * pad - hh + 1)):
         for x in range(0, cw + 2 * pad - hw + 1):
             win = c[y:y + hh, x:x + hw]
             solid = win[..., 3] > 0
