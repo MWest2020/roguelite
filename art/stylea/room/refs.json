@@ -1,0 +1,18 @@
+{
+ "furniture-wall": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "furniture-room": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "doors-decor": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "notes": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ]
+}

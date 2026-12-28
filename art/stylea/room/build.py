@@ -1,0 +1,542 @@
+#!/usr/bin/env python3
+"""Builds style A's room kit of the Helpdesk (floor 1) under themes/b_helpdesk/stylea/room/.
+
+    cd /tmp && uv run --quiet --with pillow --with numpy --with scipy python <repo>/art/stylea/room/build.py [--check]
+
+- The room bases (base.png, base-1.png, base-2.png, 640 x 360): drawn here on the game's own
+  geometry in the measures and colours of style frame A (its floor tile is 32 x 28 pixels on the
+  640 grid with a dark joint and a light bevel; its wall, skirting and border, each brought to the
+  nearest colour of the master palette). What hangs on the wall comes from a generated sheet.
+- Furniture, doors and wall pieces: cut from generated sheets (src/, PROVENANCE.md), read on the
+  sheet's own pixel grid, brought to their footprint by dropping or doubling whole rows and
+  columns where the piece changes least, to the palette, with the ink outline.
+`--check` writes contact sheets and the bases with the Core's room drawn over them to
+art/stylea/room/check/ (not in git).
+docs/reference/style-a.md has the rules (grid, palette, outline, light, the override by path).
+"""
+import json
+import pathlib
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage as ndi
+
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parent.parent.parent
+SRC = HERE / "src"
+THEME = ROOT / "themes" / "b_helpdesk"
+OUT = THEME / "stylea"
+CHECK = HERE / "check"
+PAL = np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in json.loads((HERE.parent / "palette.json").read_text())["colors"]], np.uint8)
+INK = np.array([0x14, 0x12, 0x1C], np.uint8)
+W, H = 640, 360
+
+
+def rgb(h: str) -> tuple:
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def _lab(c: np.ndarray) -> np.ndarray:
+    c = c.astype(np.float64) / 255.0
+    c = np.where(c > 0.04045, ((c + 0.055) / 1.055) ** 2.4, c / 12.92)
+    m = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]])
+    xyz = c @ m.T / np.array([0.9505, 1.0, 1.089])
+    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
+    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
+
+
+PAL_LAB = _lab(PAL)
+BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float64) / 16.0 - 0.47
+
+
+def snap(img: np.ndarray, dither: float = 0.0, allow: np.ndarray | None = None) -> np.ndarray:
+    """Every pixel to its nearest palette colour (Lab). `dither`: an ordered 4 x 4 pattern of this
+    many lightness steps first (rooms' light only). `allow`: only these palette colours."""
+    pal = PAL if allow is None else allow
+    pl = _lab(pal)
+    lab = _lab(img[..., :3])
+    if dither > 0.0:
+        h, w = img.shape[:2]
+        lab[..., 0] += np.tile(BAYER, (h // 4 + 1, w // 4 + 1))[:h, :w] * dither
+    flat = lab.reshape(-1, 3)
+    out = np.empty(len(flat), np.int32)
+    for s in range(0, len(flat), 32768):
+        out[s:s + 32768] = ((flat[s:s + 32768, None, :] - pl[None]) ** 2).sum(-1).argmin(1)
+    return pal[out].reshape(img.shape[:2] + (3,))
+
+
+# ---------------------------------------------------------------- generated sheets
+
+def load(name: str) -> np.ndarray:
+    for ext in ("jpg", "png", "jpeg", "webp"):
+        p = SRC / f"{name}.{ext}"
+        if p.exists():
+            return np.asarray(Image.open(p).convert("RGB"))
+    raise SystemExit(f"missing art/stylea/room/src/{name}.*")
+
+
+def matte(img: np.ndarray) -> np.ndarray:
+    """Alpha (0 or 1) of a sheet on flat green: the key is bright and pure (a plant's leaf is a
+    darker green and stays)."""
+    a = img.astype(np.float32)
+    key = (a[..., 1] > 170) & (a[..., 0] < 120) & (a[..., 2] < 120) & (a[..., 1] - np.maximum(a[..., 0], a[..., 2]) > 90)
+    # The key's soft edge: greenish pixels within two of the key go too.
+    spill = a[..., 1] - np.maximum(a[..., 0], a[..., 2])
+    for _ in range(2):
+        key |= ndi.binary_dilation(key) & (spill > 45) & (a[..., 1] > 140)
+    return 1.0 - key.astype(np.float32)
+
+
+def _period(e: np.ndarray) -> tuple[float, float]:
+    """The period (2 to 4.5) and phase of the lines an edge count falls on, from its spectrum."""
+    e = e - e.mean()
+    n = 1 << 15
+    f = np.fft.rfft(e * np.hanning(len(e)), n)
+    mag = np.abs(f)
+    lo, hi = int(n / 4.5), int(n / 2.0)
+    k = lo + int(np.argmax(mag[lo:hi]))
+    p = n / k
+    # The phase by trying: the offset whose lines catch most edges.
+    idx = np.arange(len(e))
+    best = max(np.arange(0.0, p, 0.05), key=lambda o: e[np.clip(np.round(o + np.arange(0, len(e) / p - 1) * p).astype(int), 0, len(e) - 1)].sum())
+    return float(p), float(best)
+
+
+def grid(img: np.ndarray) -> tuple[float, float, float]:
+    """The sheet's own pixel grid (pitch, x phase, y phase): the model draws its pixels between
+    two and four picture pixels wide; the colour steps of the picture fall on that grid's lines."""
+    g = img.astype(np.int32)
+    ex = (np.abs(np.diff(g, axis=1)).sum(2) > 80).sum(0).astype(float)
+    ey = (np.abs(np.diff(g, axis=0)).sum(2) > 80).sum(1).astype(float)
+    px, ox = _period(ex)
+    py, oy = _period(ey)
+    if abs(px - py) > 0.08:
+        print(f"  grid: x pitch {px:.3f}, y pitch {py:.3f}")
+    # (an edge between columns c and c+1 is counted at c: the line lies half a pixel further)
+    return (px + py) / 2.0, ox + 1.0, oy + 1.0
+
+
+def pieces(name: str, want: int, join: float = 10.0, order: str = "rows") -> list[np.ndarray]:
+    """The objects of a sheet, in reading order, each read on the sheet's grid: RGBA, alpha 0 or
+    255. Parts closer than `join` picture pixels are one object (a chair behind its table)."""
+    img = load(name)
+    alpha = matte(img)
+    solid = alpha > 0.5
+    lab, n = ndi.label(ndi.binary_dilation(solid, iterations=int(join)))
+    boxes = ndi.find_objects(lab)
+    area = ndi.sum(solid, lab, range(1, n + 1))
+    keep = [i for i in np.argsort(-area)[:want] if area[i] > 150]
+    if len(keep) != want:
+        raise SystemExit(f"{name}: {len(keep)} objects found, {want} wanted")
+    # Reading order: rows by the objects' bottoms (they stand on ground lines), then left to right.
+    bottoms = sorted(boxes[i][0].stop for i in keep)
+    lines = [bottoms[0]]
+    for b in bottoms[1:]:
+        if b - lines[-1] > 60:
+            lines.append(b)
+    def key(i: int) -> tuple:
+        row = int(np.argmin([abs(boxes[i][0].stop - ln) if boxes[i][0].stop <= ln + 30 else 1e9 for ln in lines])) if order == "rows" else 0
+        row = min(range(len(lines)), key=lambda k: abs(boxes[i][0].stop - lines[k]) if boxes[i][0].stop >= lines[k] - 1 else abs(boxes[i][0].stop - lines[k]) + 0.5)
+        return (row, boxes[i][1].start)
+    pitch, ox, oy = grid(img)
+    px, py = pitch, pitch
+    out = []
+    for i in sorted(keep, key=key):
+        m = (lab == i + 1) & solid
+        ys, xs = np.where(m)
+        c0, c1 = int(np.floor((xs.min() - ox) / pitch)), int(np.ceil((xs.max() + 1 - ox) / pitch))
+        r0, r1 = int(np.floor((ys.min() - oy) / pitch)), int(np.ceil((ys.max() + 1 - oy) / pitch))
+        cell = np.zeros((r1 - r0, c1 - c0, 4), np.uint8)
+        for j in range(r0, r1):
+            for k in range(c0, c1):
+                cx, cy = int(ox + (k + 0.5) * pitch), int(oy + (j + 0.5) * pitch)
+                if not (1 <= cx < img.shape[1] - 1 and 1 <= cy < img.shape[0] - 1):
+                    continue
+                wm = m[cy - 1:cy + 2, cx - 1:cx + 2]
+                if wm.sum() < 5:
+                    continue
+                cell[j - r0, k - c0, :3] = np.median(img[cy - 1:cy + 2, cx - 1:cx + 2][wm], axis=0)
+                cell[j - r0, k - c0, 3] = 255
+        out.append(crop(cell))
+    return out
+
+
+def crop(s: np.ndarray) -> np.ndarray:
+    ys = np.where(s[..., 3].any(1))[0]
+    xs = np.where(s[..., 3].any(0))[0]
+    return s[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+
+
+def _resize_axis(s: np.ndarray, n: int, axis: int) -> np.ndarray:
+    """`s` with `n` lines along `axis`: whole lines dropped or doubled, spread over the piece, each
+    time the line that differs least from its neighbour."""
+    s = np.moveaxis(s, axis, 0)
+    have = s.shape[0]
+    if n == have:
+        return np.moveaxis(s, 0, axis)
+    k = abs(n - have)
+    d = np.abs(np.diff(s.astype(np.int32), axis=0)).sum((1, 2)).astype(float)
+    d = np.concatenate([d, [1e12]])       # (the last line has no next one)
+    d[0] = 1e12                             # (and the outline's own lines stay)
+    d[-2] = 1e12
+    picks = []
+    edges = np.linspace(0, have, k + 1).astype(int)
+    for a, b in zip(edges[:-1], edges[1:]):
+        if b > a:
+            picks.append(a + int(np.argmin(d[a:b])))
+    rows = []
+    for i in range(have):
+        if i in picks:
+            if n > have:
+                rows += [s[i], s[i]]
+        else:
+            rows.append(s[i])
+    return np.moveaxis(np.array(rows), 0, axis)
+
+
+def fit(s: np.ndarray, width: int, height: int = 0) -> np.ndarray:
+    """A piece at `width` pixels (its height by the same factor, or `height`)."""
+    f = width / s.shape[1]
+    h = height if height > 0 else max(1, round(s.shape[0] * f))
+    return _resize_axis(_resize_axis(s, width, 1), h, 0)
+
+
+def finish(s: np.ndarray, outline: bool = True) -> np.ndarray:
+    """Palette, hard alpha, the one-pixel ink outline (every solid pixel that touches the outside)."""
+    a = s[..., 3] > 127
+    out = snap(s)
+    if outline:
+        pad = np.pad(a, 1)
+        inner = pad[1:-1, :-2] & pad[1:-1, 2:] & pad[:-2, 1:-1] & pad[2:, 1:-1]
+        out[a & ~inner] = INK
+    return np.dstack([out, a.astype(np.uint8) * 255])
+
+
+def canvas(s: np.ndarray, w: int = 0, h: int = 0) -> np.ndarray:
+    """On a canvas of multiples of four (or w x h), bottom centre on bottom centre."""
+    w = w or -(-s.shape[1] // 4) * 4
+    h = h or -(-s.shape[0] // 4) * 4
+    out = np.zeros((h, w, 4), np.uint8)
+    x = (w - s.shape[1]) // 2
+    out[h - s.shape[0]:, x:x + s.shape[1]] = s
+    return out
+
+
+def save(s: np.ndarray, rel: str) -> None:
+    p = OUT / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    assert s.shape[0] % 4 == 0 and s.shape[1] % 4 == 0, rel
+    Image.fromarray(s, "RGBA" if s.shape[2] == 4 else "RGB").save(p, optimize=True)
+
+
+def beside(parts: list[np.ndarray], gap: int = 0) -> np.ndarray:
+    """Pieces shoulder to shoulder on one ground line."""
+    h = max(p.shape[0] for p in parts)
+    w = sum(p.shape[1] for p in parts) + gap * (len(parts) - 1)
+    out = np.zeros((h, w, 4), np.uint8)
+    x = 0
+    for p in parts:
+        out[h - p.shape[0]:, x:x + p.shape[1]] = p
+        x += p.shape[1] + gap
+    return out
+
+
+# ---------------------------------------------------------------- the room base
+
+# The game's geometry on the 640 x 360 grid (4/3 of themes/b_helpdesk/room/base.png): the HUD band
+# covers the top 24 rows; the back wall's face ends at row 75 (theme.json room.wallBottom 56 layout
+# units), the floor starts there; side walls 16 wide; the front strip the last 8 rows.
+WALL_TOP, WALL_FOOT, SIDE, FRONT = 4, 75, 16, 352
+# The Core's walkable inside (RoomLayout.INNER at 1.5 units a pixel, 8 rows lower).
+INNER = (16, 53, 624, 352)
+# Style frame A, measured on art/slices/src/room-a.jpg and brought to the palette: the floor tile
+# is 67 x 59 picture pixels (32 x 28 here), its joint dark, a lighter bevel inside the top and left.
+TILE = (32, 28)
+C = {k: rgb(v) for k, v in {
+    "void": "#0E1B23", "trim": "#213845", "trim_hi": "#3A3F4E", "wall": "#677072", "wall_lo": "#6A7182", "wall_hi": "#828C91",
+    "wall_shade": "#53595E", "skirt": "#3A3F4E", "skirt_lo": "#2B3140", "joint": "#15242D", "tile": "#284350",
+    "tile_dark": "#213845", "tile_hi": "#2D4A54", "cable": "#14121C", "cable_hi": "#2B3140",
+}.items()}
+# What hangs on the back wall per base: [piece, x of its middle, y of its top]. Between the wall
+# furniture the game stands there (game/room_view.gd BACK_WALL_DECOR) and beside the door.
+PANELS = [160, 480]          # (theme.json lighting.panels, 4/3)
+DECOR = [
+    [["whiteboard", 262, 29], ["clock", 358, 31], ["corkboard", 480, 38]],
+    [["poster", 262, 27], ["clock", 358, 31], ["vent", 480, 40]],
+    [["window", 262, 27], ["vent", 480, 40]],
+]
+# Floor cables per base: polylines on the grid (the frame has none; the game's bases do).
+CABLES = [
+    [[(16, 110), (40, 118), (52, 132), (50, 150)], [(16, 300), (44, 306), (60, 296), (84, 300)], [(624, 168), (600, 176)]],
+    [[(624, 120), (596, 126), (588, 142)], [(16, 250), (38, 244), (50, 252)], [(540, 352), (548, 330), (570, 322), (624, 318)]],
+    [[(16, 190), (36, 196)], [(624, 280), (604, 288), (596, 304), (624, 312)], [(100, 352), (104, 336), (130, 330)]],
+]
+
+
+def _hash(x: int, y: int, k: int = 0) -> int:
+    v = (x * 73856093) ^ (y * 19349663) ^ (k * 83492791)
+    v = (v ^ (v >> 13)) * 1274126177
+    return (v ^ (v >> 16)) & 0xFFFF
+
+
+def wall_pieces() -> dict:
+    """What hangs on the wall, from the doors-and-decor sheet, at its size here."""
+    door_c, door_o, white, cork, clock, panel, poster, vent, window = pieces("doors-decor", 9, 3)
+    out = {
+        "door_locked": finish(fit(door_c, 48, 48)), "door_open": finish(fit(door_o, 48, 48)),
+        "whiteboard": finish(fit(white, 40), False), "corkboard": finish(fit(cork, 36), False), "clock": finish(fit(clock, 16), False),
+        "panel": finish(fit(panel, 56, 8), False), "poster": finish(fit(poster, 24), False), "vent": finish(fit(vent, 32), False),
+        "window": finish(fit(window, 40, 36), False),
+    }
+    return out
+
+
+def base(variant: int, wall: dict) -> np.ndarray:
+    img = np.zeros((H, W, 3), np.uint8)
+    img[...] = C["void"]
+    # The back wall: its face, a shade under the ceiling (ordered dither, the room's light only),
+    # a light line on the skirting's top, the skirting, its shadow line on the floor's edge.
+    img[WALL_TOP:WALL_FOOT - 8, SIDE:W - SIDE] = C["wall"]
+    for y in range(WALL_TOP, 40):
+        for x in range(SIDE, W - SIDE):
+            if y < 26 or (BAYER[y % 4, x % 4] + 0.47) < (40 - y) / 14.0:
+                img[y, x] = C["wall_shade"]
+    img[WALL_FOOT - 9, SIDE:W - SIDE] = C["wall_hi"]
+    img[WALL_FOOT - 8:WALL_FOOT - 6, SIDE:W - SIDE] = C["wall_lo"]
+    img[WALL_FOOT - 6:WALL_FOOT - 1, SIDE:W - SIDE] = C["skirt"]
+    img[WALL_FOOT - 1:WALL_FOOT + 1, SIDE:W - SIDE] = C["skirt_lo"]
+    # The floor: the frame's tiles, every other one a step darker, a few specks per tile.
+    for y in range(WALL_FOOT + 1, FRONT):
+        for x in range(SIDE, W - SIDE):
+            tx, ty = (x - SIDE) // TILE[0], (y - WALL_FOOT - 1) // TILE[1]
+            ix, iy = (x - SIDE) % TILE[0], (y - WALL_FOOT - 1) % TILE[1]
+            dark = (_hash(tx, ty, variant) % 5) < 2
+            c = C["tile_dark"] if dark else C["tile"]
+            if ix == 0 or iy == 0:
+                c = C["joint"]
+            elif (ix == 1 or iy == 1) and not dark:
+                c = C["tile_hi"]
+            elif _hash(x, y, 7 + variant) % 61 == 0:
+                c = C["tile"] if dark else C["tile_dark"]
+            img[y, x] = c
+    # A soft shadow under the wall: the first floor rows a step darker, dithered.
+    for y in range(WALL_FOOT + 1, WALL_FOOT + 9):
+        for x in range(SIDE, W - SIDE):
+            if (BAYER[y % 4, x % 4] + 0.47) < (WALL_FOOT + 9 - y) / 9.0 and tuple(img[y, x]) in (C["tile"], C["tile_hi"]):
+                img[y, x] = C["tile_dark"]
+    # The side walls and the front edge: the frame's border (dark, a slate trim, a light line).
+    for x0, flip in ((0, False), (W - SIDE, True)):
+        col = np.zeros((H, SIDE, 3), np.uint8)
+        col[...] = C["void"]
+        col[WALL_TOP:FRONT, 4:13] = C["trim"]
+        col[WALL_TOP:FRONT, 13] = C["trim_hi"]
+        col[WALL_TOP:FRONT, 14:16] = C["joint"]
+        img[:, x0:x0 + SIDE] = col[:, ::-1] if flip else col
+    img[WALL_TOP - 2:WALL_TOP, 4:W - 4] = C["trim"]
+    img[FRONT:, :] = C["void"]
+    # Floor cables.
+    cv = Image.fromarray(img)
+    d = ImageDraw.Draw(cv)
+    for line in CABLES[variant]:
+        d.line(line, fill=C["cable"], width=2)
+        d.line([(x, y - 1) for x, y in line], fill=C["cable_hi"], width=1)
+    img = np.asarray(cv).copy()
+    img[:, :SIDE - 2][img[:, :SIDE - 2].sum(2) == sum(C["cable"])] = C["void"]
+    # What hangs on the wall, and the two ceiling panels with their glow on the wall under them.
+    for name, cx, top in DECOR[variant]:
+        put(img, wall[name], cx - wall[name].shape[1] // 2, top)
+    for cx in PANELS:
+        p = wall["panel"]
+        for y in range(34, 52):
+            for x in range(cx - 30, cx + 30):
+                edge = abs(x - cx) / 30.0 + (y - 34) / 18.0
+                if (BAYER[y % 4, x % 4] + 0.47) > edge and tuple(img[y, x]) in (C["wall"], C["wall_shade"]):
+                    img[y, x] = C["wall_hi"]
+        put(img, p, cx - p.shape[1] // 2, 26)
+    return img
+
+
+def put(img: np.ndarray, s: np.ndarray, x: int, y: int) -> None:
+    h, w = s.shape[:2]
+    m = s[..., 3] > 0
+    img[y:y + h, x:x + w][m] = s[..., :3][m]
+
+
+# ---------------------------------------------------------------- doors and the front strip
+
+V = [rgb(c) for c in ("#0B0E14", "#24163F", "#3F2578", "#6B3FD8", "#B14DFF")]
+DOOR = {k: rgb(v) for k, v in {"frame": "#53595E", "leaf": "#3A3F4E", "leaf_hi": "#415161", "leaf_lo": "#2B3140", "lock": "#E5484D", "lock_lo": "#9E2A36"}.items()}
+
+
+def side_door(open_: bool) -> np.ndarray:
+    """The door in the left wall (16 x 44; the right one is this mirrored): seen from above, a
+    slab in the wall's thickness; open, the way on glows violet, as the frame's door does."""
+    s = np.zeros((44, 16, 4), np.uint8)
+    s[..., 3] = 255
+    s[..., :3] = INK
+    s[1:-1, 1:15, :3] = DOOR["frame"]
+    if open_:
+        for y in range(3, 41):
+            for x in range(1, 15):
+                t = x / 14.0 * 3.2 + (BAYER[y % 4, x % 4] + 0.47) * 0.9
+                s[y, x, :3] = V[min(int(t), 4)]
+        s[2, 1:15, :3] = INK
+        s[41, 1:15, :3] = INK
+    else:
+        s[3:41, 4:13, :3] = DOOR["leaf"]
+        s[3:41, 4, :3] = DOOR["leaf_hi"]
+        s[3:41, 12, :3] = DOOR["leaf_lo"]
+        s[21:23, 4:13, :3] = INK
+        s[19:25, 7:10, :3] = DOOR["lock_lo"]
+        s[20:24, 8, :3] = DOOR["lock"]
+    return s
+
+
+def front_door(open_: bool) -> np.ndarray:
+    """The door in the front strip (48 x 8): we look down on its top edge."""
+    s = np.zeros((8, 48, 4), np.uint8)
+    s[..., 3] = 255
+    s[..., :3] = INK
+    s[1:, 1:47, :3] = DOOR["frame"]
+    if open_:
+        for y in range(1, 8):
+            for x in range(4, 44):
+                t = (7 - y) / 7.0 * 3.2 + (BAYER[y % 4, x % 4] + 0.47) * 0.9
+                s[y, x, :3] = V[min(int(t), 4)]
+    else:
+        s[2:, 4:44, :3] = DOOR["leaf"]
+        s[2, 4:44, :3] = DOOR["leaf_hi"]
+        s[2:, 23:25, :3] = INK
+        s[4:7, 21:27, :3] = DOOR["lock_lo"]
+        s[5, 22:26, :3] = DOOR["lock"]
+    return s
+
+
+def front_wall() -> np.ndarray:
+    """The front wall's top edge along the bottom of the screen (640 x 8)."""
+    s = np.zeros((8, W, 4), np.uint8)
+    s[..., 3] = 255
+    s[..., :3] = C["void"]
+    s[0, :, :3] = C["joint"]
+    s[1, :, :3] = C["trim_hi"]
+    s[2:6, :, :3] = C["trim"]
+    return s
+
+
+# ---------------------------------------------------------------- furniture
+
+def furniture() -> dict:
+    """Every piece at 4/3 of the game's sprite (so it covers the same obstacle), bottom centre on
+    bottom centre. {path under stylea/: picture}."""
+    out = {}
+    ws, ws_back, cab_copier, printer, planter, table = pieces("furniture-room", 6, 3)
+    out["room/workstation.png"] = canvas(finish(fit(ws, 116)), 116, 56)
+    out["room/workstation-back.png"] = canvas(finish(fit(ws_back, 116)), 116, 56)
+    # The copy corner: the cabinet and copier with the printer's cupboard against them.
+    corner = beside([cab_copier, printer])
+    out["room/copier-station.png"] = canvas(finish(fit(corner, 108)), 108, 60)
+    # The planter: the game's is a short box; the sheet's long one with its middle taken out.
+    half = 29
+    short = np.concatenate([planter[:, :half], planter[:, -half:]], axis=1)
+    out["room/planter.png"] = canvas(finish(fit(short, 52)), 52, 56)
+    out["room/meeting-table.png"] = canvas(finish(fit(table, 124)), 124, 52)
+    try:
+        desk, desk_b, desk_back, cabinet, cooler, copier, printer_s, plant, plant_small = pieces("furniture-wall", 9, 3)
+    except SystemExit as e:
+        print(f"  {e}")
+        return out
+    out["room/desk.png"] = canvas(finish(fit(desk, 56)), 56, 52)
+    out["room/desk-b.png"] = canvas(finish(fit(desk_b, 56)), 56, 52)
+    out["room/desk-back.png"] = canvas(finish(fit(desk_back, 56)), 56, 52)
+    # (the sheet's tall pieces lose rows only: the wall they stand against is 75 rows high)
+    out["room/cabinet.png"] = canvas(finish(fit(cabinet, 24, 42)), 28, 44)
+    out["room/cooler.png"] = canvas(finish(fit(cooler, 22, 48)), 24, 48)
+    out["room/copier.png"] = canvas(finish(fit(copier, 44, 46)), 44, 48)
+    out["room/printer.png"] = canvas(finish(fit(printer_s, 34, 44)), 36, 44)
+    out["room/plant.png"] = canvas(finish(fit(plant, 28, 48)), 28, 48)
+    out["room/plant-small.png"] = canvas(finish(fit(plant_small, 20, 28)), 20, 28)
+    return out
+
+
+def lit(s: np.ndarray) -> np.ndarray:
+    """A note's look while the player stands at it: its ink outline turned light."""
+    out = s.copy()
+    m = (s[..., 3] > 0) & (s[..., :3] == INK).all(-1)
+    a = s[..., 3] > 0
+    pad = np.pad(a, 1)
+    inner = pad[1:-1, :-2] & pad[1:-1, 2:] & pad[:-2, 1:-1] & pad[2:, 1:-1]
+    out[m & ~inner, :3] = rgb("#C4C8CC")
+    return out
+
+
+def notes(wall: dict) -> dict:
+    """The readable notes of a room (game/object_layer.gd): the whiteboard and the poster on the
+    wall, the fridge, the sticky note; each with its lit look."""
+    _, _, white, _, _, _, poster, _, _ = pieces("doors-decor", 9, 3)
+    out = {}
+    out["props/whiteboard.png"] = canvas(finish(fit(white, 44, 28)), 44, 28)
+    out["props/poster.png"] = canvas(finish(fit(poster, 24, 28)), 24, 28)
+    try:
+        fridge, postit = pieces("notes", 2, 3)
+        out["props/fridge.png"] = canvas(finish(fit(fridge, 28, 48)), 28, 48)
+        out["props/postit.png"] = canvas(finish(fit(postit, 12, 12)), 12, 12)
+    except SystemExit as e:
+        print(f"  {e}")
+    for k in list(out):
+        out[k.replace(".png", "-lit.png")] = lit(out[k])
+    return out
+
+
+def sheet(pics: dict, path: pathlib.Path, scale: int = 3) -> None:
+    w = sum(p.shape[1] + 6 for p in pics.values()) + 6
+    h = max(p.shape[0] for p in pics.values()) + 8
+    bg = Image.new("RGBA", (w, h), C["tile"] + (255,))
+    x = 6
+    for p in pics.values():
+        bg.alpha_composite(Image.fromarray(p if p.shape[2] == 4 else np.dstack([p, np.full(p.shape[:2], 255, np.uint8)]), "RGBA"), (x, h - 4 - p.shape[0]))
+        x += p.shape[1] + 6
+    bg.resize((w * scale, h * scale), Image.NEAREST).save(path)
+
+
+def main() -> None:
+    check = "--check" in sys.argv
+    if check:
+        CHECK.mkdir(exist_ok=True)
+        (CHECK / ".gdignore").touch()
+    wall = wall_pieces()
+    for v, name in enumerate(("base", "base-1", "base-2")):
+        img = base(v, wall)
+        save(img, f"room/{name}.png")
+        if check:
+            cv = Image.fromarray(img).convert("RGB")
+            d = ImageDraw.Draw(cv)
+            d.rectangle([INNER[0], INNER[1], INNER[2] - 1, INNER[3] - 1], outline=(255, 255, 0))
+            # The Core's doors: 68 layout units wide in the middle of each side (RoomLayout).
+            d.rectangle([320 - 24, WALL_FOOT - 48, 320 + 23, WALL_FOOT], outline=(255, 0, 255))
+            d.rectangle([0, 53 + 150 - 22, 15, 53 + 150 + 21], outline=(255, 0, 255))
+            cv.resize((W * 2, H * 2), Image.NEAREST).save(CHECK / f"{name}.png")
+    pics = {
+        "room/door-locked.png": wall["door_locked"], "room/door-open.png": wall["door_open"],
+        "room/side-door-locked.png": side_door(False), "room/side-door-open.png": side_door(True),
+        "room/front-door-locked.png": front_door(False), "room/front-door-open.png": front_door(True),
+        "room/front-wall.png": front_wall(),
+    }
+    pics.update(furniture())
+    pics.update(notes(wall))
+    for rel, p in pics.items():
+        save(p, rel)
+    if check:
+        sheet({k: v for k, v in pics.items() if "front-wall" not in k}, CHECK / "kit.png")
+        sheet({k: v for k, v in wall.items()}, CHECK / "wall.png", 4)
+    # Every picture on the palette, alpha 0 or 255.
+    pal = {tuple(c) for c in PAL}
+    for p in [OUT / rel for rel in pics] + sorted((OUT / "room").glob("base*.png")):
+        a = np.asarray(Image.open(p).convert("RGBA")).reshape(-1, 4)
+        assert set(np.unique(a[:, 3])) <= {0, 255}, p
+        assert {tuple(c) for c in np.unique(a[a[:, 3] > 0][:, :3], axis=0)} <= pal, p
+    print(f"{len(pics) + 3} pictures")
+
+
+if __name__ == "__main__":
+    main()
