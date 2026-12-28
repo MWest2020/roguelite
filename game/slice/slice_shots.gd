@@ -68,12 +68,16 @@ func follow(sim: CoreSim) -> void:
 	var dt := CoreSim.DT
 	_spin += dt
 	for ev in sim.ev_hits:
+		# (on the pixel grid a spark is a whole pixel block: one hit in four shows, or a stream of
+		# hits paints a patch over a face)
+		if slice.pixel and (slice.ticks + _bits.size()) % 4 != 0:
+			continue
 		var at := slice.px(ev[1]) + Vector2(0, -StyleSlice.SHOT_LIFT * slice.unit)
 		for k in 4:
-			var v := (Vector2(ev[2]).rotated((k - 1.5) * 0.7) * -70.0 + Vector2(0, -20)) * slice.unit
+			var v := (slice.to_screen(Vector2(ev[2])).normalized().rotated((k - 1.5) * 0.7) * -70.0 + Vector2(0, -20)) * slice.unit
 			_bits.append([at, v, Color("#A8F0FF"), 0.0, 0.22, 2.5 * slice.unit])
 	for ev in sim.ev_swings:
-		_arcs.append([slice.px(ev[0]) + Vector2(0, -30.0 * slice.unit), float(ev[1]), float(ev[2]) * slice.scale_x(), float(ev[3]), 0.0])
+		_arcs.append([slice.px(ev[0]) + Vector2(0, -30.0 * slice.unit), float(ev[1]), float(ev[2]), float(ev[3]), 0.0])
 	var keep: Array = []
 	for b in _bits:
 		b[3] += dt
@@ -132,7 +136,7 @@ func _draw() -> void:
 			continue
 		var t: Array = _tells[id]
 		var k := clampf(1.0 - float(t[0]) / maxf(float(t[1]), 0.01), 0.0, 1.0)
-		var h: float = a.height * (1.0 if pixel else a.scale.y)
+		var h: float = a.height
 		var from := a.position + Vector2(0, -h * 0.55)
 		var to := slice.px(t[3]) + Vector2(0, -StyleSlice.SHOT_LIFT * u)
 		var c := Color("#FF2E88")
@@ -151,12 +155,13 @@ func _draw() -> void:
 		var half := minf(float(arc[3]) * 0.5, PI) * (0.4 + 0.6 * k)
 		var reach := float(arc[2]) * (0.7 + 0.3 * k)
 		var col := Color(1, 1, 1, 0.8 * (1.0 - k))
-		draw_set_transform(arc[0], 0.0, Vector2(1.0, 0.72))
-		if pixel:
-			draw_arc(Vector2.ZERO, reach, float(arc[1]) - half, float(arc[1]) + half, 18, col, 1.0, false)
-		else:
-			draw_arc(Vector2.ZERO, reach, float(arc[1]) - half, float(arc[1]) + half, 28, col, 5.0 * (1.0 - k) + 1.0, true)
-		draw_set_transform(Vector2.ZERO)
+		# (the arc lies on the floor: a circle in the room, drawn at the room's own angle)
+		var pts := PackedVector2Array()
+		var steps := 14 if pixel else 24
+		for n in steps + 1:
+			var ang := float(arc[1]) - half + 2.0 * half * n / steps
+			pts.append(Vector2(arc[0]) + slice.to_screen(Vector2(cos(ang), sin(ang)) * reach))
+		draw_polyline(pts, col, 1.0 if pixel else 5.0 * (1.0 - k) + 1.0, not pixel)
 	# The player's shots.
 	var ps := _player_tex.get_size() if pixel else Vector2(11, 11) * (_player_tex.get_size() / _player_tex.get_width())
 	for i in sim.proj.count:
@@ -174,9 +179,18 @@ func _draw() -> void:
 			continue
 		var at := _shot_px(sim.eshots.pos[i])
 		var size := tex.get_size() if pixel else Vector2(26, 26) * (tex.get_size() / tex.get_width())
+		# A ticket in flight leaves a short pink streak (as in both style frames).
+		var back := -slice.to_screen(sim.eshots.vel[i]).normalized()
+		if pixel:
+			for n in 3:
+				draw_rect(Rect2((at + back * (7.0 + n * 3.0) + Vector2(0, n - 1)).round(), Vector2(2, 1)), Color(Color("#FF2E88"), 0.8 - n * 0.22))
+		else:
+			for n in 3:
+				var off := Vector2(-back.y, back.x) * ((n - 1) * 5.0)
+				draw_line(at + back * 12.0 + off, at + back * (30.0 - absf(n - 1.0) * 8.0) + off, Color(Color("#FF5AA8"), 0.55), 2.0, true)
 		var ang := 0.0
 		if shape in ["card", "arrow"]:
-			ang = sim.eshots.vel[i].angle()
+			ang = slice.to_screen(sim.eshots.vel[i]).angle()
 			if pixel:
 				ang = roundf(ang / (PI / 2.0)) * (PI / 2.0)
 		elif not pixel:

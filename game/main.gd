@@ -396,7 +396,7 @@ func _ready() -> void:
 	pack = ThemePack.open(THEME_ID)
 	# The style slices (docs/plans/art-overhaul.md): `--style=a|b`, on the Web `?style=a|b`,
 	# open one room in that look instead of the game (`?fps=1` shows the frame rate there,
-	# `?light=0` plays it without the lights).
+	# `?light=0` draws the figures without the room's painted light on them).
 	# Without it nothing here changes.
 	# A preview build names its look in preview.cfg (a test, no_settings, never reads that file).
 	var slice_style := StyleSlice.wanted(config, _web_param("style"), "" if config.get("no_settings", false) else StartParams.preview_style())
@@ -4596,6 +4596,9 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["god_mode"] = true
 		elif a.begins_with("--style="):
 			c["style"] = a.substr(8).to_lower()
+		elif a.begins_with("--record="):
+			# (a style slice only: every third frame as a PNG in this folder, until --frames)
+			c["record"] = a.substr(9)
 		elif a == "--fps":
 			c["fps"] = true
 		elif a == "--no-light":
