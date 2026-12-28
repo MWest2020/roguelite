@@ -1,3 +1,5 @@
 {
- "eerstelijns-walk": "two. The first was made with the slice's hero sheet as a third reference and came back in that sheet's layout (three rows of seven: idle, a four-frame walk, windup, strike); made again without it, with the grid spelled out."
+ "eerstelijns-walk": "two. The first was made with the slice's hero sheet as a third reference and came back in that sheet's layout (three rows of seven: idle, a four-frame walk, windup, strike); made again without it, with the grid spelled out.",
+ "de-postbode-walk": "two. The first (two parcels and a mail bag, as the game's sprite has) came out cluttered at 50 pixels: the face dark under the cap, the cap's peak changing from frame to frame. Made again with one parcel, no bag and the face asked for; the action sheet was made again after it.",
+ "de-postbode-act": "two (made again after the second walk sheet)."
 }
