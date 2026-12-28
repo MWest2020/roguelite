@@ -208,7 +208,7 @@ func _process(delta: float) -> void:
 		_fade -= delta
 		if smooth:
 			# (solid while it stands dazed, gone in the last third: no ghost in the fight)
-			modulate.a = clampf(_fade / (_fade_len * 0.33), 0.0, 1.0)
+			modulate.a = clampf(_fade / maxf(_fade_len * 0.33, 0.001), 0.0, 1.0)
 		else:
 			# On the pixel grid a figure does not fade: it flickers out.
 			visible = _fade > 0.0 and (int(_fade * 30.0) % 2 == 0 or _fade > _fade_len * 0.5)
@@ -223,8 +223,13 @@ func _process(delta: float) -> void:
 func _move(delta: float) -> void:
 	if not smooth:
 		return
-	_squash_v += (-_squash * 190.0 - _squash_v * 13.0) * delta
-	_squash += _squash_v * delta
+	# (in steps of at most 1/60 s: on a slow frame the spring would overshoot and never come back)
+	var left := minf(delta, 0.25)
+	while left > 0.0:
+		var h := minf(left, 1.0 / 60.0)
+		_squash_v += (-_squash * 190.0 - _squash_v * 13.0) * h
+		_squash += _squash_v * h
+		left -= h
 	_push = move_toward(_push, 0.0, delta * (3.4 if _push > 0.0 else 4.5))
 	var breath := sin(_age * 2.6 + _phase) * 0.012 if _clip == "idle" else 0.0
 	var s := clampf(_squash, -0.22, 0.22) + breath

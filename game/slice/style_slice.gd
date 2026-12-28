@@ -448,9 +448,7 @@ func _physics_process(delta: float) -> void:
 	# look at its own size (the movie writer only knows the game's 480x270).
 	if config.has("record"):
 		if ticks % 3 == 0:
-			_record.call_deferred("%s/f%05d.png" % [str(config["record"]), ticks / 3])
-		if ticks >= int(config.get("frames", 300)):
-			get_tree().quit.call_deferred()
+			_record.call_deferred("%s/f%05d.png" % [str(config["record"]), ticks / 3], ticks >= int(config.get("frames", 300)))
 	if config.has("screenshot") and ticks == int(config.get("frames", 300)):
 		_capture.call_deferred(str(config["screenshot"]))
 
@@ -589,9 +587,13 @@ func _sync_enemies() -> void:
 		_shots.puff(a.position + Vector2(0, -a.height * 0.4), Color("#B58CFF"), 10)
 
 
-func _record(path: String) -> void:
+func _record(path: String, last: bool) -> void:
 	await RenderingServer.frame_post_draw
+	if not is_inside_tree():
+		return
 	get_viewport().get_texture().get_image().save_png(path)
+	if last:
+		get_tree().quit()
 
 
 func _capture(path: String) -> void:
