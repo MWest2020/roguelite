@@ -9,12 +9,15 @@ extends Node2D
 ## --stress=N (with --screenshot: N enemy shots around the player shortly before the capture, for the
 ## readability check of style guide §3). --show-options (with --screenshot: the options menu over the frame).
 ## --show-intro[=touch] (with --screenshot: the first screen, the explainer the game waits on).
+## --address=?floor=N&seed=CODE (v0.17: the Web address's query on a desktop, to try a preview start).
 ## --floor=N (start on floor N), --boom (with --screenshot: a computer bursts just before the capture).
 ## --hold-fire (v0.11, with --screenshot: the bot never shoots, so the colleagues' tells show).
 ## --barks-often (v0.15j, preview clips: the colleagues' one- or two-word lines every 4-6 s instead
 ## of every 18-32 s, so a short clip shows a few).
 ## --hints (v0.12: the drawn attack hints of the accessibility option, for this run).
 ## --senior=T (v0.14, screenshots: the Super Senior bar full, the next transformation tier T).
+## --boss-hp=F (art pass: the room's boss starts at that share of its hit points), --boss-free=T
+## (it is freed after T ticks): a late phase or the finale without the whole fight.
 ## --stand (v0.15f, with --bot: the player stands still at the start, for stills of the forms).
 ## --transform (v0.15b, with --senior=T: transformed at tier T from the first tick, for good; the
 ## bot stands still and holds fire, for a still of the character's form).
@@ -23,7 +26,7 @@ extends Node2D
 ## v0.12 the start flow (title, personnel files, main menu; game/title_menu.gd) shows on a normal
 ## start only: never for --bot, --screenshot, a test (no_settings) or --no-title. With
 ## --screenshot, --show-title, --show-slots, --show-confirm, --show-menu (bare: the main menu),
-## --show-chars and --show-challenges draw that screen (with example files) over the frame; v0.17
+## --show-chars, --show-seed (v0.17 the seed screen) and --show-challenges draw that screen (with example files) over the frame; v0.17
 ## --show-credits the credits, --show-pause[=title|restart|touch|touch-button] the pause menu.
 ## The Core works in world units; everything here is drawn on the 480x270 game grid (GameView).
 ## `config` can be set by a test before the node enters the tree instead.
@@ -115,10 +118,11 @@ const IDLE_TICKS := 14
 const BLINK_EVERY := 197
 const BLINK_TICKS := 7
 ## The worn pieces' frame for the idle breath (the walk strip's frame 1 is the body a row up).
-## Anim pass round 5: a worn piece's strip is the player's six walk frames and the idle's two breath
-## poses (6, 7; art/v017/wear_remap.py): the breath frames 0-3 show wear frames 6, 7, 7, 6.
-const IDLE_WEAR := [6, 7, 7, 6]
-const WEAR_FRAMES := 8
+## Anim pass round 5: a worn piece's strip is the player's walk frames and the idle's two breath
+## poses (art/v017/wear_remap.py). Since the eight-frame walk (28 Dec 2026) that is ten frames: the
+## walk's 0-7, the breath's two poses 8 and 9; the breath frames 0-3 show wear frames 8, 9, 9, 8.
+const IDLE_WEAR := [8, 9, 9, 8]
+const WEAR_FRAMES := 10
 ## Control presets (docs/how-to/playtest.md, Mark's mail of 4 Dec 2026):
 ## "mouse" (default): WASD or the arrow keys move, the held left mouse button shoots towards the
 ##   pointer;
@@ -245,6 +249,8 @@ var _player_back := false
 const PLAYER_STRIDE := 5.5
 ## v0.15q: the player stands still (the idle strip shows) and the wearables' frame to match.
 var _player_idle := false
+## The player's sprite shows the idle strip right now (_apply_character_look), not a walk strip.
+var _player_idle_strip := false
 var _wear_frame := 0
 var _hitbox: Node2D
 var _hud: Control
@@ -357,6 +363,20 @@ var slot_root := SaveSlots.ROOT
 var _keep_progress := false
 var _challenge := {}
 var _challenge_done := false
+## v0.17 replayable seeds: the seed the player chose for this run on the menu's seed screen
+## (typed or the day's; "" for none). While it stands, every new run (R, the restart, going home)
+## plays it again, as a challenge keeps its seed; back at the main menu it is dropped.
+var _run_seed := ""
+## v0.17 the Web address's `?seed=CODE` (normalised; "" for none): every new run that has no
+## challenge's or chosen seed starts with it. `?floor=N` or a preview branch's res://preview.cfg
+## give `_preview_floor` (game/start_params.gd; 1: no preview start): new runs start on that
+## floor, the session writes no progress (`_keep_progress`) and the HUD says so.
+var _addr_seed := ""
+var _addr_seed_bad := false
+var _preview_floor := 1
+## True in a preview session (its runs start on a later floor): nothing is saved, also not for a
+## challenge started in it.
+var _preview_session := false
 ## The pad's left stick as menu steps: one step per push past half way.
 var _front_axis := Vector2.ZERO
 
@@ -372,10 +392,18 @@ func _ready() -> void:
 	_load_character()
 	for e in pack.errors:
 		push_warning("theme data: " + e)
+	# v0.17 the address (?floor=N, ?seed=CODE) and a preview branch's preview.cfg. A test
+	# (no_settings) never reads the build's preview file; it passes "preview_floor" itself.
+	# A ?seed= that is no seed (not 8 seed characters) is ignored, and the HUD says so.
+	_addr_seed = StartParams.address_seed(_web_param("seed"))
+	_addr_seed_bad = _addr_seed.is_empty() and not _web_param("seed").is_empty()
+	var preview_cfg: int = int(config.get("preview_floor", 0 if config.get("no_settings", false) else StartParams.preview_floor()))
+	_preview_floor = StartParams.start_floor(_web_param("floor"), preview_cfg, 1)
+	_preview_session = StartParams.is_preview_start(_web_param("floor"), preview_cfg)
 	# The bot, tests and screenshots never touch the player's progress files (v0.12: the save
-	# slots; a test run, no_settings, neither).
-	_keep_progress = not config.get("bot", false) and not config.has("screenshot") and not config.get("no_progress", false) \
-		and not config.get("no_settings", false) and not config.has("show_front")
+	# slots; a test run, no_settings, neither). v0.17: nor does a session that starts on a later
+	# floor through the address or preview.cfg (a preview is no career).
+	_keep_progress = StartParams.keeps_progress(config, _web_param("floor"), preview_cfg)
 	if _keep_progress:
 		SaveSlots.migrate(slot_root, SETTINGS_PATH)
 	var front: bool = config.has("show_front") or not (config.get("bot", false) or config.has("screenshot") \
@@ -400,7 +428,7 @@ func _ready() -> void:
 		_dev.said.connect(func(t): _hud.toast(t))
 	_prebuild_atlases()
 	_started = config.get("bot", false)
-	_seed = config.get("seed", RngStreams.code_from_entropy(Time.get_ticks_usec()))
+	_seed = config.get("seed", _fresh_seed())
 	_new_run(_seed)
 	if config.has("screenshot") or _preview_audio() or config.get("bot", false):
 		_hud.hide_hint()
@@ -491,10 +519,10 @@ func _new_run(seed_code: String) -> void:
 	# v0.12 a challenge: its stats on top of the character's, its enemy speed and attack rate.
 	sim = CoreSim.new({"seed": seed_code, "items": start, "enemy_defs": Challenges.enemy_defs(pack.enemy_defs(), _challenge), "wave_sizes": config.get("waves", pack.balance.waves()),
 		"room_templates": pack.room_templates, "band_templates": pack.band_templates, "god_mode": config.get("god_mode", false) or pack.balance.debug("god_mode"),
-		"floor": not config.get("endless", false), "item_pool": unlocked_items(),
+		"floor": not config.get("endless", false), "item_pool": run_items(seed_code),
 		"floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}),
 		"levels": pack.level_config(), "character_stats": Challenges.merge_stats(ch.get("stats", {}), _challenge),
-		"start_actives": [] if config.get("bot", false) or config.has("items") or not random_active else start_actives()})
+		"start_actives": [] if config.get("bot", false) or config.has("items") or not random_active else start_actives(seed_code)})
 	_apply_character_look()
 	_hr_card_wait = 0.0
 	_challenge_done = false
@@ -512,8 +540,23 @@ func _new_run(seed_code: String) -> void:
 	_feed.reset(sim)
 	_certs.clear()
 	_cert_wait = 0.0
-	# --floor=N (screenshots, tests) or the balance file's start_floor: start on floor N (1-based).
-	var first := int(config.get("floor", _challenge.get("start_floor", pack.balance.debug("start_floor"))))
+	# --floor=N (screenshots, tests), a challenge's own start floor, the address's ?floor=N or the
+	# build's preview.cfg (v0.17, StartParams), or the balance file's start_floor (a debug build
+	# only): start on floor N (1-based). A challenge keeps its own rule: no preview start.
+	var first := int(pack.balance.debug("start_floor"))
+	var preview_start := false
+	if config.has("floor"):
+		first = int(config["floor"])
+	elif not _challenge.is_empty():
+		first = int(_challenge.get("start_floor", first))
+	elif _preview_floor > 1:
+		first = _preview_floor
+		preview_start = sim.floor_mode
+	_hud.preview_floor = first if preview_start else 0
+	_hud.not_saved = _preview_session
+	_hud.seed_ignored = _addr_seed_bad
+	_hud.seed_kept = _seed_is_kept()
+	_hud.seeded = is_seeded_run(seed_code)
 	if sim.floor_mode and first > 1:
 		sim.start_floor(first - 1)
 	# v0.17 --status=monday,toxic (screenshots of the heart row): these statuses on the player.
@@ -538,6 +581,13 @@ func _new_run(seed_code: String) -> void:
 					or (r.layout != null and r.layout.shape == config["room"]):
 				sim.enter_room(r.id, -1)
 				break
+	# Art pass --boss-hp=F (screenshots, clips): the boss of the room starts with that share of its
+	# hit points, so a late phase or the finale can be filmed without the whole fight;
+	# --boss-free=T frees it after T ticks (the bot's start weapon does not reach it from a corner).
+	if config.has("boss_hp"):
+		for e in sim.enemies.count:
+			if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
+				sim.enemies.hp[e] = maxf(sim.enemies.hp[e] * clampf(float(config["boss_hp"]), 0.0, 1.0), 0.5)
 	# v0.14 --senior=T (screenshots): the Super Senior bar full, the next transformation tier T
 	# (the bot presses the power button with two colleagues about).
 	# v0.15b: the bar needs the Twenty-Year Service Pin; a screenshot with --senior is given it.
@@ -586,10 +636,38 @@ func unlocked_items() -> Array[ItemDef]:
 	return out
 
 
-## v0.5: the active items a run may start with (unlocked, the card button's pool).
-func start_actives() -> Array:
+## v0.17 is a run on `seed_code` a seeded run: the seed the player chose on the seed screen
+## (typed or the day's) or the address's ?seed=. Never a challenge (its own rules) and never a
+## run on a fresh or a command-line seed.
+func is_seeded_run(seed_code: String) -> bool:
+	if not _challenge.is_empty() or not RngStreams.is_valid(seed_code):
+		return false
+	return seed_code == _run_seed or seed_code == _addr_seed
+
+
+## The items a run on `seed_code` draws from. A normal run: what the file has unlocked. A seeded
+## run (v0.17, decision in PR #154): every item, whatever the file has unlocked, so the same seed
+## with the same character is the same run for everybody (34 items sit behind achievements; with
+## the file's own pool a new file and an old one would get different offers on one seed).
+func run_items(seed_code: String) -> Array[ItemDef]:
+	if is_seeded_run(seed_code):
+		var all: Array[ItemDef] = []
+		all.append_array(pack.items)
+		return all
+	return unlocked_items()
+
+
+## v0.5: the active items a run may start with (the card button's pool): from the run's items.
+func start_actives(seed_code := "") -> Array:
 	# v0.15b: never a legendary item (they come only from their own draw, CoreSim._plan_legendaries).
-	return unlocked_items().filter(func(it): return not it.active.is_empty() and it.legendary.is_empty())
+	return run_items(seed_code).filter(func(it): return not it.active.is_empty() and it.legendary.is_empty())
+
+
+## Does a new run (R, the restart, going home) play the same seed again: a challenge with a seed
+## of its own, a chosen seed or the address's. The end-of-shift card says so.
+func _seed_is_kept() -> bool:
+	return not Challenges.seed_for(_challenge, int(Time.get_unix_time_from_system())).is_empty() \
+		or RngStreams.is_valid(_run_seed) or RngStreams.is_valid(_addr_seed)
 
 
 ## v0.9 (#69): an HR card for this room? On the HR band, when the balance file allows it, at most
@@ -673,6 +751,7 @@ func _build_front() -> void:
 	_front.characters = characters()
 	_front.challenges = Challenges.list(pack.meta)
 	_front.weekly_code = Challenges.weekly_seed(int(Time.get_unix_time_from_system()))
+	_front.daily_code = Challenges.daily_seed(int(Time.get_unix_time_from_system()))
 	# v0.17 the title: Continue opens the file used last; a desktop build can clock out (quit).
 	_front.last_slot = _last_slot() if _keep_progress else (0 if config.has("show_front") else -1)
 	_front.can_quit = OS.has_feature("pc") and not OS.has_feature("web") and not config.get("no_settings", false)
@@ -710,6 +789,11 @@ func _show_front(which: String) -> void:
 		"chars":
 			_front.opened(0, _front.summaries[0])
 			_front.state = TitleMenu.S.CHARS
+		"seed":
+			_front.opened(0, _front.summaries[0])
+			_front.state = TitleMenu.S.SEED
+			_front.seed_type(str(config.get("seed", "KANTRF")).substr(0, 6))
+			_front.seed_cur = Vector2i(2, 1)
 		"challenges":
 			_front.opened(0, _front.summaries[0])
 			_front.chal_pick = 1
@@ -735,13 +819,28 @@ func _example_files() -> Array:
 ## Keys, pad, mouse and touch on the menus, as TitleMenu actions.
 func _front_input(event: InputEvent) -> void:
 	var action := ""
-	if event is InputEventKey and event.pressed and not event.echo:
+	# (v0.17: a held Backspace on the seed screen repeats; every other key acts once.)
+	var repeat: bool = event is InputEventKey and event.echo and _front.state == TitleMenu.S.SEED \
+		and event.keycode in [KEY_BACKSPACE, KEY_DELETE]
+	if event is InputEventKey and event.pressed and (not event.echo or repeat):
 		if event.keycode in [KEY_F11, KEY_F3]:
 			if event.keycode == KEY_F11:
 				var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 			return
-		action = front_action_for_key(event.keycode)
+		if _front.state == TitleMenu.S.SEED:
+			# v0.17 the seed screen: letters and digits type (W, A, S, D, E and X are no menu keys
+			# here), the arrows pick a key, Space presses it, Enter presses it too once the arrows
+			# moved the pick and starts otherwise, Backspace erases.
+			action = seed_action_for_key(event.keycode)
+			if action.is_empty():
+				if event.keycode == KEY_V and (event.ctrl_pressed or event.meta_pressed):
+					_front.seed_paste(DisplayServer.clipboard_get().substr(0, 64))
+				elif not (event.ctrl_pressed or event.meta_pressed or event.alt_pressed):
+					_front.seed_type(seed_char_for_key(event))
+				return
+		else:
+			action = front_action_for_key(event.keycode)
 		if action.is_empty() and _front.state == TitleMenu.S.CREDITS:
 			action = "back"
 	elif event is InputEventJoypadButton and event.pressed:
@@ -760,6 +859,12 @@ func _front_input(event: InputEvent) -> void:
 				action = "back"
 			JOY_BUTTON_Y:
 				action = "delete"
+		# v0.17 the seed screen: A presses the picked key, Start starts, X (or Y) erases.
+		if _front.state == TitleMenu.S.SEED:
+			if event.button_index == JOY_BUTTON_START:
+				action = "submit"
+			elif event.button_index == JOY_BUTTON_X:
+				action = "backspace"
 		if action.is_empty() and _front.state == TitleMenu.S.CREDITS:
 			action = "back"
 	elif event is InputEventScreenTouch and event.pressed:
@@ -787,6 +892,9 @@ func _front_do(cmd: Dictionary) -> void:
 	_front_command(cmd)
 	if _front.state == TitleMenu.S.SLOTS and was != TitleMenu.S.SLOTS and was != TitleMenu.S.CONFIRM and _keep_progress:
 		_refresh_files()
+	# v0.17 the seed screen opens: today's seed, also in a game left open past midnight (UTC).
+	if _front.state == TitleMenu.S.SEED and was != TitleMenu.S.SEED:
+		_front.daily_code = Challenges.daily_seed(int(Time.get_unix_time_from_system()))
 	_front_last = _front.state
 
 
@@ -811,6 +919,37 @@ static func front_action_for_key(code: int) -> String:
 		KEY_DELETE, KEY_X:
 			return "delete"
 	return ""
+
+
+## v0.17 the seed screen's keys that are no characters ("" for a key that may type one).
+static func seed_action_for_key(code: int) -> String:
+	match code:
+		KEY_UP:
+			return "up"
+		KEY_DOWN:
+			return "down"
+		KEY_LEFT:
+			return "left"
+		KEY_RIGHT:
+			return "right"
+		KEY_ENTER, KEY_KP_ENTER:
+			return "enter"
+		KEY_SPACE:
+			return "ok"
+		KEY_ESCAPE:
+			return "back"
+		KEY_BACKSPACE, KEY_DELETE:
+			return "backspace"
+	return ""
+
+
+## The character a key press types on the seed screen: its unicode, else (an event without one,
+## as a test's) the key's own name when that is one character; "" for anything else.
+static func seed_char_for_key(event: InputEventKey) -> String:
+	if event.unicode > 32:
+		return char(event.unicode)
+	var name_ := OS.get_keycode_string(event.keycode)
+	return name_ if name_.length() == 1 else ""
 
 
 ## The pad's left stick steps through the menus (one step per push).
@@ -958,7 +1097,7 @@ func _front_command(cmd: Dictionary) -> void:
 		"options":
 			_set_options_open(true)
 		"start":
-			_front_start(int(cmd["character"]), str(cmd.get("challenge", "")))
+			_front_start(int(cmd["character"]), str(cmd.get("challenge", "")), str(cmd.get("seed", "")))
 		"continue":
 			_open_slot(int(cmd["slot"]))
 		"quit":
@@ -979,10 +1118,14 @@ func _open_slot(k: int) -> void:
 
 
 ## Starts a run from the character pick: the file remembers the character and the day.
-func _front_start(c: int, challenge_id: String) -> void:
+## v0.17 `seed_code`: the seed chosen on the seed screen (typed or the day's); the run plays
+## exactly that seed. Such a run counts like any other (achievements, the file's runs): the seed
+## changes which floors and offers come, not how hard they are. A challenge keeps its own seed.
+func _front_start(c: int, challenge_id: String, seed_code := "") -> void:
 	character = clampi(c, 0, maxi(characters().size() - 1, 0))
 	_hud.character = character
 	_challenge = Challenges.find(pack.meta, challenge_id)
+	_run_seed = seed_code if RngStreams.is_valid(seed_code) and _challenge.is_empty() else ""
 	progress.meta["character"] = str(character)
 	progress.meta["last_played"] = SaveSlots.today()
 	progress.save()
@@ -999,12 +1142,21 @@ func _front_start(c: int, challenge_id: String) -> void:
 	_hud.waiting = true
 	if not _challenge.is_empty():
 		_hud.toast(tr("UI_FRONT_CHALLENGE_ON") % tr(str(_challenge.get("name", ""))))
+	elif not _run_seed.is_empty():
+		_hud.toast(tr("UI_FRONT_SEED_ON") % _run_seed)
 
 
-## A new run's seed: a challenge's own (the week's), else a fresh one.
+## A new run's seed: a challenge's own (the week's), else the one the player chose on the seed
+## screen, else the address's (?seed=), else a fresh one.
 func _fresh_seed() -> String:
 	var code := Challenges.seed_for(_challenge, int(Time.get_unix_time_from_system()))
-	return code if not code.is_empty() else RngStreams.code_from_entropy(Time.get_ticks_usec())
+	if not code.is_empty():
+		return code
+	if RngStreams.is_valid(_run_seed):
+		return _run_seed
+	if RngStreams.is_valid(_addr_seed):
+		return _addr_seed
+	return RngStreams.code_from_entropy(Time.get_ticks_usec())
 
 
 ## Back to the main menu from a run (the options' last line): the run is left as it is.
@@ -1018,6 +1170,7 @@ func to_title() -> void:
 	set_pause_open(false)
 	_started = false
 	_challenge = {}
+	_run_seed = ""
 	_shift_choice = false
 	_hud.shift_over(false)
 	_hud.waiting = false
@@ -1075,6 +1228,7 @@ func _apply_character_look() -> void:
 		return
 	_player.frame = 0
 	_player.texture = tex
+	_player_idle_strip = idle
 	_player.hframes = IDLE_FRAMES if idle else int(pack.meta["player"].get("frames", 1))
 	_player.offset = Vector2(-_player.texture.get_width() / _player.hframes / 2.0, -_player.texture.get_height()).floor()
 	_align_wear()
@@ -1263,6 +1417,7 @@ func _build_nodes() -> void:
 	_player = Sprite2D.new()
 	_player.material = _rim_mat
 	_player.texture = pack.texture(pack.meta["player"]["sprite"])
+	_player_idle_strip = false
 	_player.hframes = int(pack.meta["player"].get("frames", 1))
 	_player.centered = false
 	_player.offset = Vector2(-_player.texture.get_width() / _player.hframes / 2.0, -_player.texture.get_height()).floor()
@@ -1516,7 +1671,9 @@ func _set_stage(stage: int) -> void:
 					break
 			var tex := pack.texture(rel)
 			textures.append(tex)
-			glows.append(_glow_texture(tex, colour) if _glow_strength > 0.0 and tex != null else null)
+			# Enemy unify pass (28 Dec 2026): a strip's eyes glow as a sheet's do (a 1 px halo, the
+			# same peak and ANIM_GLOW below); the 2 px halo at 0.9 out-shone the redrawn colleagues.
+			glows.append(_glow_texture(tex, colour, 1, 0.55) if _glow_strength > 0.0 and tex != null else null)
 		_stage_cache[stage] = [textures, glows, anims, anim_glows]
 	_enemy_textures = _stage_cache[stage][0]
 	_glow_textures = _stage_cache[stage][1]
@@ -1662,6 +1819,10 @@ func _physics_process(_delta: float) -> void:
 		var ar = pack.enemy_defs()[sim.floor.boss_type].get("arena", null)
 		still = ar is Dictionary and bool(ar.get("still", false))
 	_drift.visible = not cin and not still
+	# Art pass (lore-q3 section 25): nor the fight's effects. The room stands still from the
+	# power-off (the effects do not step), so a ring or a swing caught mid-air stayed on screen
+	# through the whole ending (the "stray aura ring" of the reviews).
+	_fx.visible = not cin
 	# (the touch buttons come back for "On?": a tap on USE turns it on)
 	if _q3_ending or _power_state == 1:
 		_touch.visible = false
@@ -1766,6 +1927,11 @@ func _physics_process(_delta: float) -> void:
 	sim.step(move, aim, use, card, power)
 	tick_ms = lerpf(tick_ms, (Time.get_ticks_usec() - t0) / 1000.0, 0.1)
 	ticks += 1
+	if config.has("boss_free") and ticks == int(config["boss_free"]):
+		for e in sim.enemies.count:
+			if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
+				sim.damage_enemy(e, sim.enemies.hp[e] * 100.0 + 1.0, 0)
+				break
 	if _sfx != null:
 		_sfx.follow(sim)
 	_after_step()
@@ -1906,6 +2072,8 @@ func _after_step() -> void:
 				_hud.say(bill[0], bill[1])
 		elif _dead_time <= CoreSim.DT:
 			_hud.toast(_down_line())
+			# v0.17 the seed of the run that just ended, and that it can be played again.
+			_hud.down_seed(_seed)
 			if sim.token_rate > 0.0:
 				_hud.say(tr("UI_FINAL_BILL") % _hud.money(sim.invoice), tr("UI_BILL_REACHED") % [sim.floor_index + 1, sim.level])
 
@@ -2133,8 +2301,70 @@ func _shadow(k: int, cell: Vector2i, off: Vector2, only_w := 0) -> void:
 	sh.visible = true
 	# The shadow stays on the floor: undo the lift, keep the sideways shift.
 	sh.position = Vector2(0, -2 - minf(off.y, 0.0))
+	sh.rotation = 0.0                  # (a strip type's pose may have turned it: `_strip_shadow`)
 	var lift := clampf(-off.y / 6.0, 0.0, 0.5)
 	sh.scale = Vector2(1.0 - lift, 1.0 - lift)
+
+
+## Enemy unify pass (28 Dec 2026): the same contact shadow under a type that still walks on an old
+## strip, so a room of old and new colleagues stands on one floor. The strips had a dithered shadow
+## baked into their bottom rows; art/v017/unify.py took it out, so this is the only one (it would
+## have lifted, turned and flashed with the sprite). `feet`: where its feet are when it stands. The
+## strip's pose (game/enemy_pose.gd) scales, turns and lifts the sprite; the shadow is its child, so
+## that is undone here: it stays flat on the floor under the feet and only shrinks while the figure
+## is off the ground.
+func _strip_shadow(k: int, feet: Vector2) -> void:
+	var s := _enemy_sprites[k]
+	var sh := _shadow_child(s)
+	var sc := Vector2(maxf(absf(s.scale.x), 0.01), maxf(absf(s.scale.y), 0.01))
+	var lift := clampf((feet.y - s.position.y) / 6.0, 0.0, 0.5)
+	# On the floor under the soles (which stand `_strip_gap` rows above the cell's bottom, where
+	# the baked shadow was), under the sprite's own x (as `_shadow` does).
+	var at := Vector2(0.0, feet.y - s.position.y - 2.0 - _strip_gap(s.texture, s.hframes))
+	sh.position = at.rotated(-s.rotation) / sc
+	sh.rotation = -s.rotation
+	sh.scale = Vector2(1.0 - lift, 1.0 - lift) / sc
+
+
+## The contact shadow node of a strip's sprite (made on first use), at the width for its cell.
+func _shadow_child(s: Sprite2D) -> Sprite2D:
+	var sh: Sprite2D = s.get_node_or_null("shadow")
+	if sh == null:
+		sh = Sprite2D.new()
+		sh.name = "shadow"
+		sh.show_behind_parent = true
+		sh.centered = true
+		s.add_child(sh)
+	var cw := s.texture.get_width() / maxi(s.hframes, 1)
+	var w := 40 if cw >= 80 else (26 if cw >= 56 else (20 if cw >= 30 else 12))
+	if not _shadow_tex.has(w):
+		_shadow_tex[w] = _shadow_texture(w)
+	sh.texture = _shadow_tex[w]
+	sh.visible = true
+	return sh
+
+
+## Empty rows under the lowest opaque pixel of a strip's first frame, the standing one (the old
+## strips stand 2 px above their cell's bottom, where their baked shadow used to be; the walk's
+## dip frame sinks into those rows). Read once per texture.
+var _strip_gaps := {}
+func _strip_gap(tex: Texture2D, frames := 1) -> float:
+	if not _strip_gaps.has(tex):
+		var img := tex.get_image()
+		if img.is_compressed():
+			img.decompress()
+		var gap := 0
+		var found := false
+		for y in range(img.get_height() - 1, maxi(img.get_height() - 9, -1), -1):
+			for x in img.get_width() / maxi(frames, 1):
+				if img.get_pixel(x, y).a > 0.99:
+					found = true
+					break
+			if found:
+				break
+			gap += 1
+		_strip_gaps[tex] = float(gap) if found else 0.0
+	return _strip_gaps[tex]
 
 
 func _shadow_texture(w: int) -> ImageTexture:
@@ -2200,6 +2430,9 @@ func _free_anim(at: Vector2, t: int, rank: int) -> void:
 			if float(ph[0]) < lowest and ph[1] != null:
 				lowest = float(ph[0])
 				sheet = ph[1]
+	var old_fsh: Node = fs.get_node_or_null("shadow")
+	if old_fsh != null:
+		old_fsh.visible = false
 	if sheet != null:
 		var cell: Vector2i = _anim_cells[t]
 		fs.texture = sheet
@@ -2227,6 +2460,11 @@ func _free_anim(at: Vector2, t: int, rank: int) -> void:
 	fs.z_index = 0
 	fs.visible = true
 	_own_rim(fs)
+	# Enemy unify pass: the strip's shadow goes on under the freed figure (`_freed_step` shrinks it
+	# away as the figure collapses), so it neither pops nor vanishes at the moment it is freed.
+	fs.scale = Vector2.ONE
+	fs.rotation = 0.0
+	_shadow_child(fs).position = Vector2(0.0, -2.0 - _strip_gap(fs.texture, fs.hframes))
 	var life := FREED_BOSS if rank >= 2 else FREED_SECONDS
 	_freed.append([fs, life, life, GameView.to_screen(at) + Vector2(0, FEET), rank, false])
 
@@ -2318,6 +2556,13 @@ func _freed_step(dt: float) -> void:
 		fs.scale = Vector2(sx, sy)
 		var jitter: float = float((int(float(f[1]) * 60.0) % 3) - 1) if p > 0.2 else 0.0
 		fs.position = (f[3] as Vector2) - Vector2(-jitter, h * 0.5 * (1.0 - sy))
+		# Its contact shadow stays flat on the floor and shrinks away with the collapse.
+		var fsh: Sprite2D = fs.get_node_or_null("shadow")
+		if fsh != null:
+			var left := 1.0 if p < 0.2 else clampf(1.0 - (p - 0.2) / 0.55, 0.0, 1.0)
+			fsh.visible = left > 0.05
+			fsh.scale = Vector2(left / sx, left / sy)
+			fsh.position = Vector2(0.0, ((f[3] as Vector2).y - fs.position.y - 2.0 - _strip_gap(fs.texture, fs.hframes)) / sy)
 		keep.append(f)
 	_freed = keep
 
@@ -3782,9 +4027,6 @@ func _render(stepped := true) -> void:
 			continue
 		_enemy_last_anim[k] = Vector2.ZERO
 		s.z_index = 0
-		var old_sh: Node = s.get_node_or_null("shadow")
-		if old_sh != null:
-			old_sh.visible = false
 		if _face.size() > 512:
 			_face.clear()
 			_flash_tick.clear()
@@ -3839,6 +4081,7 @@ func _render(stepped := true) -> void:
 			s.position.x += signf(en.pos[k].x - sim.player_pos.x) * roundf(2.0 * u * amp)
 		if int(pose["flip"]) >= 0:
 			s.flip_h = int(pose["flip"]) == 1
+		_strip_shadow(k, GameView.to_screen(en.pos[k]) + Vector2(0, FEET))
 		var g := _glow_sprites[k]
 		var gt: Texture2D = _glow_textures[t]
 		# v0.14 the walk strip's eye glow does not fit a pose's own frame: off while it shows.
@@ -3852,7 +4095,7 @@ func _render(stepped := true) -> void:
 			g.frame = s.frame
 			g.flip_h = s.flip_h
 			# A slow pulse, phased per enemy (visual only, no RNG).
-			g.self_modulate.a = _glow_strength * STAGE_GLOW[clampi(_stage, 0, 3)] * (0.75 + 0.25 * sin(sim.tick * 0.08 + en.id[k]))
+			g.self_modulate.a = _glow_strength * ANIM_GLOW * STAGE_GLOW[clampi(_stage, 0, 3)] * (0.75 + 0.25 * sin(sim.tick * 0.08 + en.id[k]))
 	for layer in _eshot_layers:
 		layer.begin()
 	var es := sim.eshots
@@ -3929,7 +4172,7 @@ func _render(stepped := true) -> void:
 			# Anim pass (25 Dec, agy round 10): the walk frame follows the ground covered
 			# (PLAYER_STRIDE pixels a frame), not the ticks, so the feet keep to the floor at any speed.
 			# Anim pass round 5: per character (theme.json characters `stride`: the drawn foot's
-			# travel per frame of the six-frame walk).
+			# travel per frame of the walk: eight frames since 28 Dec 2026).
 			var stride := float(current_character().get("stride", PLAYER_STRIDE))
 			_player_walk += maxf(GameView.to_screen(sim.player_pos).distance_to(GameView.to_screen(sim.player_pos - moved)), 0.0) / maxf(stride, 1.0)
 			_player_walk = maxf(_player_walk, 0.001)
@@ -3946,7 +4189,8 @@ func _render(stepped := true) -> void:
 			_player_back = _player_walk > 0.0 and moved.x * ax < -0.05
 	_player_idle = _player_walk == 0.0
 	_apply_character_look()
-	if _player.hframes == IDLE_FRAMES:
+	# (the walk has eight frames too since 28 Dec 2026: the strip shown says which it is, not its frame count)
+	if _player_idle_strip:
 		var breath := (sim.tick / IDLE_TICKS) % 4
 		_player.frame = breath + (4 if sim.tick % BLINK_EVERY < BLINK_TICKS else 0)
 		_wear_frame = IDLE_WEAR[breath]
@@ -4239,6 +4483,10 @@ func _capture(path: String) -> void:
 	# _new_run's caller below so its punch has come).
 	if config.get("show_card", "") == "shift":
 		_hud.shift_over(true)
+	# v0.17 --show-card=down: the moment the player goes down (the seed and how to replay it).
+	if config.get("show_card", "") == "down":
+		_hud.toast(tr("UI_DOWN"), true)
+		_hud.down_seed(sim.rng.code)
 	if config.has("show_intro"):
 		_hud.waiting = true
 		_hud.touch_on = config["show_intro"] == "touch"
@@ -4253,6 +4501,21 @@ func _capture(path: String) -> void:
 	print("screenshot saved: %s (tick %d, %d projectiles, %d enemies, modules: %s, player at %s)" % [
 		path, sim.tick, sim.proj.count, sim.enemies.alive_count(), ", ".join(sim.build.module_ids()), GameView.to_screen(sim.player_pos)])
 	get_tree().quit()
+
+
+## v0.17 the Web address's query string ("?floor=16&seed=ABCD2345"; "" off the Web). A test or a
+## desktop trial passes one as config "address" (--address=?floor=16).
+func _web_query() -> String:
+	if config.has("address"):
+		return str(config["address"])
+	if not OS.has_feature("web"):
+		return ""
+	return str(JavaScriptBridge.eval("window.location.search || ''", true))
+
+
+## One value from the Web address (?name=value), "" when it is not there (StartParams.query_param).
+func _web_param(name_: String) -> String:
+	return StartParams.query_param(_web_query(), name_)
 
 
 ## Anim pass round 2: a trial switch from the Web address (?name=1); false off the Web.
@@ -4278,6 +4541,8 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["god_mode"] = true
 		elif a.begins_with("--seed="):
 			c["seed"] = RngStreams.normalize(a.substr(7))
+		elif a.begins_with("--address="):
+			c["address"] = a.substr(10)
 		elif a.begins_with("--items="):
 			c["items"] = a.substr(8).split(",", false)
 		elif a.begins_with("--locale="):
@@ -4298,7 +4563,7 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["show_menu"] = int(a.substr(12))
 		elif a == "--show-pause" or a.begins_with("--show-pause="):
 			c["show_pause"] = a.substr(13) if a.length() > 13 else "list"
-		elif a in ["--show-title", "--show-slots", "--show-confirm", "--show-menu", "--show-chars", "--show-challenges", "--show-credits", "--show-licences"]:
+		elif a in ["--show-title", "--show-slots", "--show-confirm", "--show-menu", "--show-chars", "--show-challenges", "--show-seed", "--show-credits", "--show-licences"]:
 			c["show_front"] = a.substr(7)
 		elif a == "--no-title":
 			c["no_title"] = true
@@ -4316,6 +4581,10 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 			c["floor"] = int(a.substr(8))
 		elif a.begins_with("--room="):
 			c["room"] = a.substr(7)
+		elif a.begins_with("--boss-hp="):
+			c["boss_hp"] = float(a.substr(10))
+		elif a.begins_with("--boss-free="):
+			c["boss_free"] = int(a.substr(12))
 		elif a.begins_with("--status="):
 			c["status"] = Array(a.substr(9).split(",", false))
 		elif a.begins_with("--types="):

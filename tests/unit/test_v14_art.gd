@@ -147,7 +147,7 @@ func test_frames_have_empty_edges_for_the_rim() -> void:
 		if t == null:
 			continue
 		var img := t.get_image()
-		# (anim pass round 5: the players' walk strips are six frames)
+		# (the players' walk strips have player.frames frames: eight since 28 Dec 2026)
 		var nf := int(pack.meta["player"].get("frames", 4)) if f.begins_with("speler") and not f.contains("-idle") else 4
 		var fw := img.get_width() / nf
 		var touching := 0
