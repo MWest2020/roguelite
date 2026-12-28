@@ -149,6 +149,9 @@ func ingest() -> void:
 		shake = maxf(shake, 0.05)
 	for ev in sim.ev_defeated:
 		var p: Vector2 = ev[0]
+		if GameView.style_a and StyleFx.puffs.size() < 24:
+			# Style A: what possessed it leaves in a puff (game/stylea/fx.gd).
+			StyleFx.puffs.append([p + Vector2(0, -44), 0.0])
 		# Round 6: every free throws a ring of paper chips in the glitch colours.
 		for k in 10:
 			var a := TAU * float(k) / 10.0 + rng.randf_range(-0.15, 0.15)
@@ -304,6 +307,8 @@ func ingest() -> void:
 
 func advance(dt: float) -> void:
 	hurt_flash = maxf(hurt_flash - dt, 0.0)
+	if GameView.style_a:
+		StyleFx.step(dt)
 	var keep_sw := []
 	for w in _swings:
 		w[4] -= dt
@@ -409,6 +414,10 @@ func advance(dt: float) -> void:
 ## four rays, frame 1 the rays longer and thinner with a hot core, frame 2 four loose chips. The
 ## rays lean along the shot (variant 1 turns them 45 degrees), so it reads as struck from there.
 func _impacts_draw() -> void:
+	if GameView.style_a:
+		# Style A: small strips of pixel puffs and sparks, on the buffer's pixels.
+		StyleFx.impacts(self, _impacts, IMPACT_LIFE, _muzzles, MUZZLE_LIFE)
+		return
 	var white := Color.WHITE
 	var cream: Color = pal["paper"]
 	var cyan: Color = pal["player-shot"]
@@ -461,11 +470,18 @@ func _draw() -> void:
 			draw_rect(Rect2(GameView.cam + Vector2(i, 18 + i), sz - Vector2(2 * i, 18 + 2 * i)), cc, false, 1.0)
 	var ring_c: Color = pal["player-shot"]
 	for r in _rings:
+		if GameView.style_a:
+			# (style A: rings are plotted pixels that thin out by pattern, never a soft stroke)
+			StyleFx.ring(self, GameView.to_screen(r[0]), r[1] * GameView.SCALE, ring_c, 0.75 * r[2] / 0.18, 2, 4, 3)
+			continue
 		var c := ring_c
 		c.a = 0.35 * r[2] / 0.18
 		PixelDraw.ring(self, GameView.to_screen(r[0]), r[1] * GameView.SCALE, c)
 	for l in _levels:
 		var t: float = 1.0 - l[1] / LEVEL_LIFE
+		if GameView.style_a:
+			StyleFx.ring(self, GameView.to_screen(l[0]) + Vector2(0, -10 - 16 * t), 6.0 + 26.0 * t, pal["possessed"], 1.0 - t, 2, 3, 3, 0.5)
+			continue
 		var c: Color = pal["possessed"]
 		c.a = 0.9 * (1.0 - t)
 		PixelDraw.ring(self, GameView.to_screen(l[0]) + Vector2(0, -10 - 16 * t), 6.0 + 26.0 * t, c, 2)
@@ -474,27 +490,48 @@ func _draw() -> void:
 		var c: Color = pal["fluorescent"]
 		c.a = 0.9 * (1.0 - t)
 		var rad: float = w[1] * GameView.SCALE * (0.25 + 0.75 * t)
+		if GameView.style_a:
+			StyleFx.ring(self, GameView.to_screen(w[0]), rad, pal["fluorescent"], 1.0 - t, 2, 6, 2)
+			StyleFx.ring(self, GameView.to_screen(w[0]), rad * 0.8, pal["player-shot"], 0.6 * (1.0 - t), 1, 3, 3)
+			continue
 		PixelDraw.ring(self, GameView.to_screen(w[0]), rad, c, 2)
 		c = pal["player-shot"]
 		c.a = 0.5 * (1.0 - t)
 		PixelDraw.ring(self, GameView.to_screen(w[0]), rad * 0.8, c)
 	for z in _zaps:
+		if GameView.style_a:
+			StyleFx.zap(self, GameView.to_screen(z[0]), GameView.to_screen(z[1]) + Vector2(0, -12), pal["firewall"])
+			continue
 		draw_line(GameView.to_screen(z[0]), GameView.to_screen(z[1]) + Vector2(0, -12), pal["firewall"], 1.0)
 	for d in (_dust if not dust_frames.is_empty() else []):
 		var f: int = clampi(int((1.0 - d[1] / d[2]) * dust_frames.size()), 0, dust_frames.size() - 1)
 		var t := dust_frames[f]
+		if GameView.style_a:
+			draw_texture(t, GameView.snap(GameView.to_screen(d[0]) - t.get_size() / 2.0))
+			continue
 		draw_texture(t, (GameView.to_screen(d[0]) - t.get_size() / 2.0).floor(), Color(1, 1, 1, 0.85))
 	for b in _booms:
 		if b[1] > 0.0:
 			continue
 		var f := clampi(int(b[2] / BOOM_LIFE * boom_frames.size()), 0, boom_frames.size() - 1)
 		var t := boom_frames[f]
+		if GameView.style_a:
+			draw_texture(t, GameView.snap(GameView.to_screen(b[0]) - t.get_size() / 2.0 + Vector2(0, -8)))
+			continue
 		draw_texture(t, (GameView.to_screen(b[0]) - t.get_size() / 2.0 + Vector2(0, -8)).floor())
 	for a in _auras:
+		if GameView.style_a:
+			StyleFx.ring(self, GameView.to_screen(a[0]), a[1] * GameView.SCALE * (1.0 - a[2] / AURA_LIFE), pal["possessed"], 0.7 * a[2] / AURA_LIFE, 1, 4, 3)
+			continue
 		var c: Color = pal["possessed"]
 		c.a = 0.6 * a[2] / AURA_LIFE
 		PixelDraw.ring(self, GameView.to_screen(a[0]), a[1] * GameView.SCALE * (1.0 - a[2] / AURA_LIFE), c)
+	if GameView.style_a:
+		StyleFx.parts(self, _parts, spark_tex)
+		StyleFx.draw_puffs(self)
 	for p in _parts:
+		if GameView.style_a:
+			break
 		if p[4] < 0 and p[4] != -2:
 			# A spark (v0.3): the theme's spark sprite, or a 2-pixel square.
 			if spark_tex != null:
@@ -514,12 +551,18 @@ func _draw() -> void:
 		draw_rect(Rect2(GameView.cam, Vector2(GameView.SIZE)), Color(1, 1, 1, 0.22 * _flash / 0.08))
 	for sl in _slams:
 		var t: float = 1.0 - sl[2] / sl[3]
+		if GameView.style_a:
+			StyleFx.ring(self, GameView.to_screen(sl[0]), sl[1] * GameView.SCALE * (0.6 + 0.4 * t), pal["paper"], 1.0 - t, 3, 7, 2)
+			continue
 		# v0.12: the blow itself, in paper white (red is no hint colour any more).
 		var c: Color = pal["paper"]
 		c.a = 0.9 * (1.0 - t)
 		PixelDraw.ring(self, GameView.to_screen(sl[0]), sl[1] * GameView.SCALE * (0.6 + 0.4 * t), c, 3)
 	for rl in _rallies:
 		var t: float = 1.0 - rl[2] / RALLY_LIFE
+		if GameView.style_a:
+			StyleFx.ring(self, GameView.to_screen(rl[0]), rl[1] * GameView.SCALE * (0.3 + 0.7 * t), pal["fluorescent"], 0.9 * (1.0 - t), 2, 5, 3)
+			continue
 		var c: Color = pal["fluorescent"]
 		c.a = 0.8 * (1.0 - t)
 		PixelDraw.ring(self, GameView.to_screen(rl[0]), rl[1] * GameView.SCALE * (0.3 + 0.7 * t), c, 2)
@@ -826,6 +869,13 @@ func _lash_draw() -> void:
 		for k in segs + 1:
 			var t := float(k) / segs
 			pts.append(from + dv * t + n * sin(t * TAU * 1.5 + l[2] * 40.0) * 3.0 * (1.0 - t * 0.5))
+		if GameView.style_a:
+			# Style A: the arm as stepped pixels, three wide with its core, no smooth stroke.
+			for k in pts.size() - 1:
+				StyleFx.line(self, pts[k], pts[k + 1], ink, 1.0, 3, 0, 0, core if not whip else CABLE)
+			if whip:
+				StyleFx.line(self, tip - Vector2(1, 0), tip + Vector2(1, 0), pal["player"], 1.0, 3)
+			continue
 		draw_polyline(pts, ink, 4.0 if not whip else 3.0)
 		draw_polyline(pts, core if not whip else CABLE, 2.0 if not whip else 1.0)
 		if whip:
@@ -849,6 +899,9 @@ func _powers_draw() -> void:
 		var half: float = w[3] * 0.5
 		var a0: float = w[1] - half
 		var sweep: float = w[3] * minf(t * 1.6, 1.0)
+		if GameView.style_a:
+			StyleFx.swoosh(self, c, r, a0, sweep, 1.0 - t * 0.8)
+			continue
 		var col := cyan
 		col.a = 1.0 - t * 0.7
 		draw_arc(c, r, a0, a0 + sweep, 18, col, 4.0)
@@ -859,6 +912,10 @@ func _powers_draw() -> void:
 		var f: float = hp[2] / HOP_LIFE
 		var a := GameView.to_screen(hp[0]) + Vector2(0, -10)
 		var b := GameView.to_screen(hp[1]) + Vector2(0, -10)
+		if GameView.style_a:
+			StyleFx.line(self, a, b, pal["player-shot"], 0.7 * f, 5, 6, 3)
+			StyleFx.line(self, a.lerp(b, 0.3), b, white, f, 1, 4, 2)
+			continue
 		var hc := cyan
 		hc.a = 0.6 * f
 		draw_line(a, b, hc, 8.0 * f + 1.0)
@@ -897,6 +954,10 @@ func _powers_draw() -> void:
 		var r := (float(bl[5]) if bl.size() > 6 else float(sim.release_cfg.get("radius", 30.0))) * GameView.SCALE
 		var ang: float = (bl[1] as Vector2).angle()
 		var fade := clampf(float(bl[2]) / 0.3, 0.0, 1.0)
+		if GameView.style_a:
+			StyleFx.swoosh(self, c, r, ang - 1.2, 1.2, fade)
+			StyleFx.swoosh(self, c, r, ang + 1.2, -1.2, fade)
+			continue
 		var col := cyan
 		col.a = fade
 		draw_arc(c, r, ang - 1.2, ang + 1.2, 14, col, 4.0)

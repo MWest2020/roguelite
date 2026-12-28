@@ -4033,6 +4033,15 @@ func _render(stepped := true) -> void:
 	var pm := sim.proj
 	_shots.begin()
 	_trails.begin()
+	# Style A (game/stylea/shots.gd): a skin the look has is drawn from its own sixteen directions,
+	# and every shot leaves its trail; the game's own layer draws only a skin not yet converted.
+	var a_skin := false
+	if _ashots != null:
+		_ashots.begin()
+		var sk := _skin_key.split("|")
+		a_skin = sk.size() >= 5 and int(sk[1]) == 0 and _ashots.player_skin(_skin_key, sk[0], Color(sk[4]))
+		# (nothing half-transparent in style A: the screen pass would dither it)
+		_shots.modulate.a = 1.0
 	for i in pm.count:
 		var v: Vector2 = pm.vel[i]
 		var dir := v.normalized() if v.length_squared() > 0.0001 else pm.dir0[i]
@@ -4052,6 +4061,10 @@ func _render(stepped := true) -> void:
 		if pm.arc0[i] > 0.0 and pm.flags[i] & ProjectileManager.F_AIRBORNE:
 			var t := clampf(1.0 - pm.travel[i] / pm.arc0[i], 0.0, 1.0)
 			at.y -= 4.0 * clampf(pm.arc0[i] * 0.3, 12.0, 48.0) * t * (1.0 - t)
+		if _ashots != null:
+			_ashots.player(GameView.to_screen(at), dir, frame, scale_, pm.age[i], v.length(), i, sim.tick, pm.length[i] <= 0.0)
+			if a_skin:
+				continue
 		_shots.put(GameView.to_screen(at), frame, scale_)
 		if _trail_on:
 			_trails.put(GameView.to_screen(at - dir * 14.0 * scale_), SpriteAtlas.frame_for(dir), scale_)
@@ -4206,6 +4219,8 @@ func _render(stepped := true) -> void:
 		var src: int = es.src[i]
 		if src >= 0 and src < _eshot_look.size():
 			sh = _eshot_look[src][sh]
+		if _ashots != null and _ashots.enemy(sh, GameView.to_screen(es.pos[i]), es.vel[i], es.age[i], i, sim.tick):
+			continue
 		var frame := 0
 		match _eshot_orient[sh]:
 			"velocity":
@@ -4217,6 +4232,8 @@ func _render(stepped := true) -> void:
 		_eshot_layers[sh].put(GameView.to_screen(es.pos[i]), frame)
 	for layer in _eshot_layers:
 		layer.finish()
+	if _ashots != null:
+		_ashots.finish()
 	for k in _familiar_sprites.size():
 		var fs := _familiar_sprites[k]
 		if k >= sim.familiars.size() or _q3_ending or _power_state > 0:
@@ -4232,6 +4249,8 @@ func _render(stepped := true) -> void:
 			fs.texture = tex
 			fs.hframes = 4
 			fs.offset = Vector2(-tex.get_width() / 8.0, -tex.get_height()).floor()
+			if GameView.style_a:
+				fs.offset = GameView.snap(Vector2(-tex.get_width() / 8.0, -tex.get_height()))
 		fs.visible = true
 		fs.position = GameView.to_screen(sim.familiars[k][1]) + Vector2(0, 8)
 		fs.frame = (sim.tick / WALK_TICKS + k) % 4
@@ -4947,6 +4966,7 @@ func _q3_ending_lines() -> Array:
 ## and which character has one, and the last pass that keeps the screen on the palette.
 var _afig: StyleFigures = null
 var _afig_ids: Array[String] = []
+var _ashots: StyleShots = null
 ## Per enemy id: the row it shows, how far through its walk it is, whether it is mirrored.
 var _a_state := {}
 var _a_prow := "d"
@@ -4982,6 +5002,26 @@ func _a_setup() -> void:
 	glow.host = self
 	add_child(glow)
 	move_child(glow, _room_view.get_index() + 1)
+	# The shots' own directions and their trails: the player's where the game's are (under the
+	# figures), the enemy's over the game's enemy shots.
+	_ashots = StyleShots.open(pack)
+	if _ashots != null:
+		add_child(_ashots.player_root)
+		move_child(_ashots.player_root, _shots.get_index() + 1)
+		add_child(_ashots.enemy_root)
+		if not _eshot_layers.is_empty():
+			move_child(_ashots.enemy_root, _eshot_layers[-1].get_index() + 1)
+		var rels := []
+		for layer in _eshot_layers:
+			var rel := ""
+			for spec in pack.meta.get("enemyShots", {}).values():
+				var key := "%s|%s|%d|%s" % [spec["sprite"], str(spec.get("orient", "fixed")) != "fixed", 0, Color.WHITE.to_html()]
+				if _atlas_cache.get(key) == layer.atlas:
+					rel = spec["sprite"]
+					break
+			rels.append(rel)
+		_ashots.set_enemy_looks(rels)
+	StyleFx.open(pack)
 	var pp := PalettePass.make(pack)
 	if pp != null:
 		add_child(pp)
