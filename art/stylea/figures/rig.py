@@ -193,13 +193,15 @@ def side_walk(uppers, cfg, snap):
     far_shoe = (snap(_dark(shoe[0])), snap(_dark(shoe[1])), shoe[2])
     w = cfg.get("w", (5.0, 3.4))
     gap = cfg.get("depth", 1.0)                    # the far leg stands a little higher and further
-    out = []
+    out, anchor = [], []
     joint = cfg.get("joint", 1.0)
+    # (one height for all eight: the head is the top of every body, so it only moves by the bob)
+    h_ref = int(np.median([u[0].shape[0] for u in uppers]))
     for k in range(8):
         s, m, hipx = uppers[k]
         bob = BOB[k]
         pad, top = 24, 2
-        ground = s.shape[0] + top                   # the row under the soles
+        ground = h_ref + top                        # the row under the soles
         canvas = np.zeros((ground, s.shape[1] + 2 * pad, 4), np.uint8)
         hy = ground - H + bob + joint
         hx = pad + hipx
@@ -213,16 +215,34 @@ def side_walk(uppers, cfg, snap):
         reg = canvas[top + bob:top + bob + s.shape[0], pad:pad + s.shape[1]]
         mm = m[:reg.shape[0]]
         reg[mm] = s[:reg.shape[0]][mm]
-        out.append(trim(canvas))
-    return out, A / 2.0
+        f, ax = trim(dewhisker(canvas), pad + hipx)
+        out.append(f)
+        anchor.append(ax)
+    return out, anchor, A / 2.0
 
 
-def trim(s):
-    """Empty rows off the top and empty columns off the sides; the bottom row stays the floor."""
+def dewhisker(s):
+    """Takes off outline that outlines nothing: ink pixels with no coloured pixel beside them
+    (also diagonally), left where a hand's or a leg's outline was cut loose from its fill."""
+    out = s.copy()
+    for _ in range(3):
+        a = out[..., 3] > 0
+        ink = _is(out, [INK])
+        colour = a & ~ink
+        loose = ink & ~ndi.binary_dilation(colour, np.ones((3, 3)))
+        if not loose.any():
+            break
+        out[loose] = 0
+    return out
+
+
+def trim(s, x=0.0):
+    """Empty rows off the top and empty columns off the sides; the bottom row stays the floor.
+    Returns the frame and where column x of the untrimmed frame is in it."""
     a = s[..., 3] > 0
     r = np.where(a.any(1))[0]
     c = np.where(a.any(0))[0]
-    return s[r.min():, c.min():c.max() + 1]
+    return s[r.min():, c.min():c.max() + 1], x - c.min()
 
 
 # ---------------------------------------------------------------- front and back view
@@ -316,7 +336,9 @@ def front_walk(base, cfg, snap, back=False):
     bc = np.where(band.any(0))[0]
     bx0, bx1 = bc.min(), bc.max()
     still = cfg.get("still", "")
-    out = []
+    out, anchor = [], []
+    a45 = a[: max(int(h * 0.45), 1)].sum(0).astype(float)
+    mid_x = float((a45 * (np.arange(wd) + 0.5)).sum() / max(a45.sum(), 1.0))      # the body's middle (head and chest)
     for k in list(range(8)) + [None]:
         # (k None: standing, both feet down, arms as drawn)
         bob = BOB[k] if k is not None else 0
@@ -378,5 +400,7 @@ def front_walk(base, cfg, snap, back=False):
         reg = full[2 + bob:2 + bob + h]
         reg = reg[:, 2:2 + wd]
         reg[bm[:reg.shape[0]]] = body[:reg.shape[0]][bm[:reg.shape[0]]]
-        out.append(trim(full))
-    return out[:8], out[8]
+        f, ax = trim(dewhisker(full), 2 + mid_x)
+        out.append(f)
+        anchor.append(ax)
+    return out[:8], out[8], anchor

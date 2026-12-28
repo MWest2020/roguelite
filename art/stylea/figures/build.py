@@ -77,7 +77,9 @@ CYAN = [(0x2D, 0xE2, 0xC4), (0xA8, 0xF0, 0xFF), (0x00, 0xE5, 0xFF), (0x12, 0xA5,
 #                                    colours along a leg (shorts, skin, sock); "shoe": [upper, sole, length]; "A": half a step;
 #                                    "upper": {"s": [frame per phase]} the generated frame each phase takes its body from;
 #                                    "still": "L"/"R"/"LR" arms (the viewer's side) that do not swing in the front and back rows;
-#                                    "arm_w", "arm", "raise", "w", "joint", "hip_dx", "mid": see rig.py
+#                                    "keep_behind": columns behind the body's middle from where what is solid is a tail, not a leg (side row);
+#                                    "mirror_leg": the front/back base was caught mid-step: the standing leg, mirrored, is both;
+#                                    "arm_w", "arm", "raise", "w", "joint", "hip_dx", "mid", "sway", "knee", "sole": see rig.py
 #   "strike_own_head": {"d": [11]}   strike-sheet columns that keep their own head (the walk's head does not fit the pose)
 #   "keep_act": {"d": [12]}          action columns that stay the first action sheet's though a strike sheet exists
 #   "strike_pitch": 4.2              the strike sheet's pixel size, when the build reads it wrong
@@ -593,7 +595,7 @@ def build_moves(fid, palette, cols, fx, target, check):
 def rig_cfg(rg, facing, frames, palette):
     """A row's settings for rig.py: the fixes' own, and what is read from the frames."""
     cfg = dict(rg)
-    for k in ("hip", "A", "arm_w", "w", "joint", "hip_dx", "mid", "raise", "arm", "still", "shoulder", "lift", "mirror_leg", "skin_reach"):
+    for k in ("hip", "A", "arm_w", "w", "joint", "hip_dx", "mid", "raise", "arm", "still", "shoulder", "lift", "mirror_leg", "skin_reach", "keep_behind"):
         if f"{k}_{facing}" in rg:
             cfg[k] = rg[f"{k}_{facing}"]
     H = cfg["hip"]
@@ -643,6 +645,7 @@ def build_figure(fid, palette, check):
     def scale(s, f):
         return crop(resize_axis(resize_axis(s, f, 0), f, 1))
     cols = [[None] * 16 for _ in range(3)]
+    at_x = {}        # (row, column) -> the body's middle in a frame built from parts (else body_x reads it)
     notes = []
     # The strike seen from the front and from behind has its own picture (two rows of four:
     # standing, windup, strike, follow-through), drawn larger: its own scale, from its standing pose.
@@ -679,9 +682,17 @@ def build_figure(fid, palette, check):
             ups = []
             for j in src:
                 m, _ = rig.split(frames[j], rcfg["hip"], rcfg["legcols"], rcfg.get("skin_reach", 0))
+                if "keep_behind" in rcfg:
+                    # (a tail: what is solid this far behind the body under the hips is no leg)
+                    tail = frames[j][..., 3] > 0
+                    tail[:, max(int(body_x(frames[j])) - int(rcfg["keep_behind"]), 0):] = False
+                    tail[frames[j].shape[0] - 3:] = False
+                    m = m | tail
                 ups.append((frames[j], m, body_x(frames[j]) + rcfg.get("hip_dx", 0.0)))
-            frames, rig_stride = rig.side_walk(ups, rcfg, rcfg["snap"])
+            frames, side_x, rig_stride = rig.side_walk(ups, rcfg, rcfg["snap"])
             frames = [ink(f, palette) for f in frames]
+            for k in range(8):
+                at_x[(r, k)] = side_x[k] - rcfg.get("hip_dx", 0.0)
             hexs = lambda cs: [("#%02X%02X%02X" % tuple(c[:3])) for c in cs]
             notes.append(f"side walk from parts: bodies of frames {src}, legs drawn, half step {rcfg['A']}, leg {[hexs(r) for _, r in rcfg['bands']]}, shoe {hexs(rcfg['shoe'][:2])}")
         table = fx.get("bob", {}).get(facing) or bob_table(frames)
@@ -749,17 +760,35 @@ def build_figure(fid, palette, check):
         if rigged and facing != "s":
             base = cols[r][8]
             rcfg = rig_cfg(rg, facing, [base], palette)
-            made, stand = rig.front_walk(base, rcfg, rcfg["snap"], back=facing == "u")
+            made, stand, front_x = rig.front_walk(base, rcfg, rcfg["snap"], back=facing == "u")
             made = [ink(f, palette) for f in made]
+            for k in range(8):
+                at_x[(r, k)] = front_x[k]
+            at_x[(r, 8)] = at_x[(r, 9)] = body_x(base)
             if rcfg.get("mirror_leg"):
                 cols[r][8] = ink(stand, palette)
+                at_x[(r, 8)] = at_x[(r, 9)] = front_x[8]
             for k, f in enumerate(made):
                 cols[r][k] = f
             notes.append("walk from parts: the standing frame's own legs and arms, per phase")
         cols[r][9] = ink(breath(cols[r][8]), palette)
     # One cell for all: the body's middle on the foot point's x, the soles on its y.
-    left = max(body_x(s) for row in cols for s in row)
-    right = max(s.shape[1] - body_x(s) for row in cols for s in row)
+    def mid(r, c):
+        return at_x.get((r, c), body_x(cols[r][c]))
+    # The idle's head stands where the walk's head is (no step sideways when a figure stops).
+    for r in range(3):
+        ref = cols[r][0]
+        nr = neck_row(ref)
+        head = ref[:nr]
+        hc = np.where((head[..., 3] > 0).any(0))[0]
+        head = head[:, hc.min():hc.max() + 1]
+        hm = head[..., 3] > 0
+        h0x = anchors_mod._find_head(ref, head, hm, 9)[0] - mid(r, 0)
+        hix, _, fit = anchors_mod._find_head(cols[r][8], head, hm, 9)
+        if fit > 0.6 and abs((hix - mid(r, 8)) - h0x) <= 4:
+            at_x[(r, 8)] = at_x[(r, 9)] = hix - h0x
+    left = max(mid(r, c) for r in range(3) for c in range(16))
+    right = max(cols[r][c].shape[1] - mid(r, c) for r in range(3) for c in range(16))
     half = int(np.ceil(max(left, right))) + 1
     top = max(s.shape[0] for row in cols for s in row) + 1
     cw = (half * 2 + 3) // 4 * 4
@@ -769,7 +798,7 @@ def build_figure(fid, palette, check):
     for r in range(3):
         for c in range(16):
             s = cols[r][c]
-            x = c * cw + foot[0] - int(round(body_x(s)))
+            x = c * cw + foot[0] - int(round(mid(r, c)))
             x = min(max(x, c * cw), (c + 1) * cw - s.shape[1])
             sheet.alpha_composite(Image.fromarray(s, "RGBA"), (x, r * ch + foot[1] - s.shape[0]))
     px = np.asarray(sheet).copy()
