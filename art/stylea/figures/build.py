@@ -40,7 +40,7 @@ ORANGE = ["#FF9F1C", "#FFC56B", "#D9621A", "#ED812D", "#C45623"]
 AMBER = ["#C89440", "#D9A51E"]
 SKIP = {"de-klant": ORANGE + AMBER, "de-stagiair": ORANGE + AMBER, "de-postbode": ORANGE, "boss-manager": ORANGE + AMBER,
         "boss-kater": ORANGE + AMBER, "boss-hr": AMBER + ORANGE[:2], "hotdesker": ORANGE + AMBER, "sysadmin": ORANGE + AMBER,
-        "vera": ORANGE[:2] + ORANGE[3:4]}
+        "vera": ORANGE[:2] + ORANGE[3:4] + ["#7A1848", "#C22670", "#5A1A26", "#9E2A36"]}
 FACINGS = ["s", "d", "u"]
 # Columns of the sheet: 0-7 walk, 8 idle, 9 breath (drawn here), 10 wind, 11-12 strike, 13 hit, 14-15 freed/down.
 ACT_COLS = {0: 8, 1: 10, 2: 11, 3: 12, 4: 13, 5: 14, 6: 15}
@@ -71,13 +71,15 @@ def load(name):
 
 
 def matte(rgb):
+    """The flat green ground keyed out: RGBA float (0-1). Only the ground's own bright green goes
+    (and its soft fringe next to it), so a green hoodie stays a green hoodie; colours are not changed."""
     a = rgb.astype(np.float32)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     spill = g - np.maximum(r, b)
-    alpha = 1.0 - np.clip((spill - 30.0) / 60.0, 0.0, 1.0)
-    near = ndi.binary_dilation(alpha < 0.5, iterations=3)
-    g2 = np.where(near & (spill > 0), np.maximum(r, b), g)
-    return np.dstack([r, g2, b, alpha * 255.0]) / 255.0
+    ground = (g > 200) & (r < 100) & (b < 100)
+    fringe = ndi.binary_dilation(ground, iterations=2) & (g > 150) & (spill > 60)
+    alpha = 1.0 - (ground | fringe).astype(np.float32)
+    return np.dstack([r, g, b, alpha * 255.0]) / 255.0
 
 
 def _gap(a, b):
@@ -242,6 +244,19 @@ def ink(s, palette):
     return np.dstack([rgb, a.astype(np.uint8) * 255])
 
 
+def legs_to(s, height):
+    """A walk frame brought to the walk's common height in its legs only (rows dropped or doubled
+    below the hips): the model draws a sinking step up to six pixels shorter, which pumps; the
+    head and chest stay as drawn and the build's own bob does the rest."""
+    h = s.shape[0]
+    if h == height:
+        return s
+    hip = int(h * 0.62)
+    legs = s[hip:]
+    want = max(legs.shape[0] + height - h, 4)
+    return crop(np.concatenate([s[:hip], resize_axis(legs, want / legs.shape[0], 0)], 0))
+
+
 def neck_row(s):
     """The row where the head ends: the narrowest row between 28 % and 58 % of the height."""
     a = s[..., 3] > 0
@@ -370,7 +385,7 @@ def build_figure(fid, palette, check):
             frames.append(ink(scale(s, fw), palette))
         # (every frame as tall as the first before the bob: the model's own bob goes, the build's comes)
         h0 = int(np.median([f.shape[0] for f in frames]))
-        frames = [crop(resize_axis(f, h0 / f.shape[0], 0)) if abs(f.shape[0] - h0) <= 3 else f for f in frames]
+        frames = [legs_to(f, h0) for f in frames]
         if facing not in fx.get("no_headlock", []):
             frames, locked = head_lock(frames)
             notes.append(f"{facing}: head lock on {locked} of 7")
@@ -405,6 +420,13 @@ def build_figure(fid, palette, check):
             x = min(max(x, c * cw), (c + 1) * cw - s.shape[1])
             sheet.alpha_composite(Image.fromarray(s, "RGBA"), (x, r * ch + foot[1] - s.shape[0]))
     px = np.asarray(sheet).copy()
+    # A figure's colours: what fewer than one pixel in 300 has goes to the nearest colour it keeps
+    # (a generated sheet scatters near-colours; a drawn one has a few ramps).
+    solid = px[..., 3] > 0
+    cs, counts = np.unique(px[solid][:, :3], axis=0, return_counts=True)
+    keep = (counts >= max(solid.sum() / 300.0, 8)) | np.array([tuple(c) in CYAN or tuple(c) == INK for c in cs])
+    if keep.sum() >= 8 and not keep.all():
+        px[..., :3][solid] = snap(px[solid][:, :3].reshape(-1, 1, 3), cs[keep]).reshape(-1, 3)
     for row, col, x, y, colour in fx.get("px", []):
         px[row * ch + y, col * cw + x] = (0, 0, 0, 0) if colour is None else tuple(int(colour[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
     sheet = Image.fromarray(px, "RGBA")
@@ -418,7 +440,9 @@ def build_figure(fid, palette, check):
         xs = np.where(a[int(a.shape[0] * 0.9):].any(0))[0]
         return xs.max() - xs.min() + 1
     spread = max(feet_w(cols[0][0]), feet_w(cols[0][4])) - min(feet_w(cols[0][2]), feet_w(cols[0][6]))
-    stride = max(2.0, min(5.0, round(spread / 4.0 * 2) / 2))
+    # (kept within what a figure of its class can step: a coat or a parcel hides the feet's spread)
+    lo_s, hi_s = (4.0, 5.5) if cls == "boss" else (3.0, 4.5)
+    stride = max(lo_s, min(hi_s, round(spread / 4.0 * 2) / 2))
     end = "down" if cls == "hero" else "freed"
     meta = {"sheet": f"figures/{fid}.png", "class": cls, "cell": [cw, ch], "foot": list(foot), "cols": 16, "height": stand,
             "stride": stride, "facings": FACINGS,
