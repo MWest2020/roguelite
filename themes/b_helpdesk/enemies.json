@@ -1958,6 +1958,138 @@
    "count": 5,
    "recover": 0.4,
    "pose": "cheer"
+  },
+  "azat_diamonds": {
+   "_doc": "Lore phase 4, Azathoth (docs/plans/lore-q3.md §6.3): it heard you: the cabinet jerks towards the spot, the eye lamp slides, the reels whirl, then a fan of large diamonds at the last spot it heard (the boss is `blind`)",
+   "kind": "shot",
+   "windup": 0.65,
+   "shape": "diamond",
+   "interval": 2.2,
+   "delay": 0.8,
+   "speed": 115,
+   "count": 5,
+   "spread": 48,
+   "track": 0.5,
+   "recover": 0.3
+  },
+  "azat_snore": {
+   "_doc": "Lore phase 4, Azathoth (Estimated wait: 4 minutes): it snores: the cabinet rattles, then three short volleys of square packets aimed at the spot it heard (improvement round: aimed, not a ring, so moving after a shot matters)",
+   "kind": "shot",
+   "windup": 0.9,
+   "shape": "card",
+   "interval": 5.0,
+   "delay": 2.0,
+   "speed": 95,
+   "count": 5,
+   "spread": 36,
+   "volleys": 3,
+   "volley_gap": 0.35,
+   "recover": 0.4
+  },
+  "azat_equaliser": {
+   "_doc": "Lore phase 4, Azathoth (Your call is important to us): the vents open: equaliser bars sweep the hall as gap-walls, aimed at the spot it heard",
+   "kind": "shot",
+   "form": "wall",
+   "windup": 0.9,
+   "shape": "arrow",
+   "interval": 6.0,
+   "delay": 1.5,
+   "speed": 90,
+   "count": 9,
+   "spacing": 30,
+   "gap": 2,
+   "volleys": 3,
+   "volley_gap": 0.9,
+   "recover": 0.4
+  },
+  "azat_callers": {
+   "_doc": "Lore phase 4, Azathoth (Your call is important to us): two callers on hold come out of the floor sockets",
+   "kind": "summon",
+   "enemy": "de_caller",
+   "windup": 0.9,
+   "interval": 14.0,
+   "delay": 0.5,
+   "count": 2,
+   "max": 2,
+   "hp": 1.0,
+   "recover": 0.3
+  },
+  "azat_whip": {
+   "_doc": "Lore phase 4, Azathoth (All our agents are busy): off its mounts, a cable whips along a line to the spot it heard and leaves a patch of Toxic static there",
+   "kind": "shot",
+   "windup": 0.8,
+   "shape": "star",
+   "interval": 4.0,
+   "delay": 1.0,
+   "speed": 220,
+   "count": 1,
+   "volleys": 7,
+   "volley_gap": 0.05,
+   "zone": {
+    "radius": 46,
+    "seconds": 3.5,
+    "every": 1.0,
+    "status": "toxic"
+   },
+   "recover": 0.4
+  },
+  "azat_close": {
+   "_doc": "Lore phase 4, Azathoth (All our agents are busy): a closing ring of packets round the spot it heard, one way out",
+   "kind": "shot",
+   "form": "close",
+   "windup": 0.9,
+   "shape": "card",
+   "interval": 6.5,
+   "delay": 2.0,
+   "speed": 80,
+   "count": 14,
+   "ring": 170,
+   "gap": 3,
+   "recover": 0.4
+  },
+  "azat_clamp": {
+   "_doc": "Lore phase 4, Azathoth at 40 %: B.U.D.D.Y. 2.0 clamps on ('Migrating core to the cloud: 2 %') and sends its auto-piper",
+   "kind": "summon",
+   "enemy": "de_autopiper",
+   "windup": 1.0,
+   "interval": 30.0,
+   "delay": 0.0,
+   "count": 1,
+   "max": 1,
+   "hp": 1.0,
+   "recover": 0.3
+  },
+  "piper_note": {
+   "_doc": "Lore phase 4, a piper: a slow single music-note puff at you",
+   "kind": "shot",
+   "windup": 0.8,
+   "shape": "circle",
+   "interval": 3.5,
+   "delay": 1.5,
+   "speed": 70,
+   "count": 1,
+   "recover": 0.3
+  },
+  "autopiper_chime": {
+   "_doc": "Lore phase 4, the auto-piper: it chimes every 5 s and tells Azathoth where you really are (`chime`)",
+   "kind": "rally",
+   "windup": 0.7,
+   "interval": 5.0,
+   "delay": 2.0,
+   "radius": 60,
+   "time": 0.1,
+   "chime": true,
+   "recover": 0.3
+  },
+  "caller_lunge": {
+   "_doc": "Lore phase 4, a caller on hold: a weary lunge with the receiver",
+   "kind": "dash",
+   "windup": 0.8,
+   "interval": 4.0,
+   "delay": 1.5,
+   "speed": 260,
+   "time": 0.35,
+   "recover": 0.5
   }
  },
  "enemies": [
@@ -4441,6 +4573,8 @@
    "arena": {
     "_doc": "Lore phase 3 review round: the town hall: the boss room's furniture out, two AV-rack pillars as cover between the stage and the floor, a stage lip along the bottom wall that keeps the audience strip clear (CoreSim._apply_arena); the game draws the racks, the lip and the projector screen with the current mask's slide",
     "clear": true,
+    "stage": true,
+    "curtain": true,
     "pillars": [
      [
       268,
@@ -4543,6 +4677,367 @@
        0.6
       ]
      }
+    ]
+   }
+  },
+  {
+   "id": "boss_azathoth",
+   "name": "ENEMY_BOSS_AZATHOTH",
+   "sprite": "characters/boss-azathoth.png",
+   "boss": true,
+   "blind": true,
+   "voiceless": true,
+   "untinted": true,
+   "anchored": true,
+   "spawn": [
+    720,
+    450
+   ],
+   "god": {
+    "_doc": "Lore round 3 (Mark, 27 Dec 2026: 'half scherm grootte'): drawn at his own size by game/god_view.gd: his centre dy world units above his feet (Rack 0's), rx, ry his half size in game pixels.",
+    "dy": -170,
+    "rx": 150,
+    "ry": 88
+   },
+   "_doc": "Lore phase 4 (docs/plans/lore-q3.md §6.3, redesigned in §22 on Mark's word: Azathoth is the blind idiot god, not a machine): asleep, the god has seeped into Rack 0, which is only his vessel; at 70 % the rack bursts and the formless, bubbling mass shows behind it (the awake sheet, props azathoth_mass; the tiles become his amorphous dancers), at 40 % B.U.D.D.Y. 2.0 tries to migrate him (the clamped sheet). `blind`: it aims only at the last spot it heard the player fire (CoreSim.heard_pos; a shot inside a piper's pool is drowned; 6 s of quiet and it finds you). `pattern.guard_by` de_piper: half damage while any piper plays. arena: the pipers in the corners (`guards`), the dashboard tiles orbiting it (`tiles`, they stop shots both ways). `finale`: freed, it leaves the power switch (hold use 3 s; two drones push), then the off-and-on-again ending.",
+   "behaviour": "ranged",
+   "move": {
+    "pattern": "anchor",
+    "every": 999.0,
+    "hop": 0.0,
+    "hop_mult": 0.0
+   },
+   "hp": 160,
+   "speed": 0,
+   "radius": 30,
+   "hurtbox": {
+    "radius": 34,
+    "up": 96,
+    "down": 8
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "azat_diamonds",
+    "azat_snore",
+    "azat_equaliser",
+    "azat_callers",
+    "azat_whip",
+    "azat_close",
+    "azat_clamp"
+   ],
+   "frames": 4,
+   "xp": 20,
+   "tokens": 8,
+   "variants": {
+    "3": "characters/boss-azathoth-c3.png"
+   },
+   "pattern": {
+    "_doc": "Three phases (Estimated wait: 4 minutes; Your call is important to us; All our agents are busy), each guarded by the pipers (guard_by), the tiles faster per phase (tiles_speed); at 40 % B.U.D.D.Y. 2.0 clamps on first (azat_clamp). phase_ticker: the phase's name on the ticker.",
+    "guarded": true,
+    "guard_by": "de_piper",
+    "phase_ticker": "AZAT_PHASE_",
+    "delay": 1.5,
+    "windup": 0.65,
+    "phases": [
+     {
+      "guard": 0.6,
+      "guard_each": 0.1,
+      "moves": [
+       "azat_diamonds",
+       "azat_snore"
+      ],
+      "gap": [
+       0.6,
+       1.2
+      ]
+     },
+     {
+      "below": 0.7,
+      "roar": 0.8,
+      "hurtbox": {
+       "radius": 60,
+       "wide": 240,
+       "up": 300
+      },
+      "guard": 0.6,
+      "guard_each": 0.1,
+      "tiles_speed": 1.8,
+      "first": "azat_callers",
+      "moves": [
+       "azat_diamonds",
+       "azat_equaliser",
+       "azat_callers"
+      ],
+      "gap": [
+       0.5,
+       1.0
+      ]
+     },
+     {
+      "below": 0.4,
+      "roar": 0.9,
+      "hurtbox": {
+       "radius": 60,
+       "wide": 240,
+       "up": 300
+      },
+      "guard": 0.6,
+      "guard_each": 0.1,
+      "tiles_speed": 2.4,
+      "first": "azat_clamp",
+      "moves": [
+       "azat_diamonds",
+       "azat_whip",
+       "azat_close"
+      ],
+      "gap": [
+       0.4,
+       0.9
+      ]
+     }
+    ]
+   },
+   "arena": {
+    "_doc": "Lore phase 4: the Centre: furniture out, the four pipers in the corners (guards), five dashboard tiles orbiting Rack 0 (tiles: world units; they stop shots both ways). Lore round 3 (Mark, 27 Dec 2026: 'half scherm grootte ... misschien de kamer groter'): the hall is 1440x668 (size; the game's camera follows the player), his bulk blocks walking but never shots (body), awake he can be hit all over (the phases' hurtbox), and his dancers circle his whole body (dancer_radius, dancer_squash, dancer_dy).",
+    "clear": true,
+    "size": [
+     1440,
+     668
+    ],
+    "body": [
+     [
+      440,
+      68,
+      560,
+      300
+     ],
+     [
+      500,
+      368,
+      440,
+      44
+     ]
+    ],
+    "base": "room/queue/hall-big.png",
+    "start": [
+     720,
+     560
+    ],
+    "drops_dy": 300,
+    "camera": {
+     "focus_dy": -150,
+     "pull": 0.5,
+     "pull_y": 0.75
+    },
+    "still": true,
+    "guards": {
+     "type": "de_piper",
+     "spots": [
+      [
+       120,
+       150
+      ],
+      [
+       1320,
+       150
+      ],
+      [
+       120,
+       568
+      ],
+      [
+       1320,
+       568
+      ]
+     ]
+    },
+    "tiles": {
+     "count": 4,
+     "radius": 150,
+     "speed": 0.35,
+     "w": 24,
+     "dancer_w": 30,
+     "dancer_h": 26,
+     "dancer_radius": 390,
+     "dancer_squash": 0.56,
+     "dancer_dy": -170,
+     "h": 18
+    }
+   },
+   "finale": {
+    "hold": 3.0,
+    "reach": 56,
+    "pushers": {
+     "type": "de_autopiper",
+     "count": 2
+    }
+   },
+   "anim": {
+    "sheet": "anim/boss-azathoth.png",
+    "cell": [
+     96,
+     112
+    ],
+    "variants": {
+     "3": "anim/boss-azathoth-c3.png"
+    },
+    "moves": {
+     "azat_diamonds": "",
+     "azat_snore": "_b",
+     "azat_equaliser": "_b",
+     "azat_callers": "_c",
+     "azat_clamp": "_c",
+     "azat_whip": "_d",
+     "azat_close": "_e"
+    },
+    "phase_sheets": [
+     {
+      "below": 0.7,
+      "sheet": "anim/boss-azathoth-shards.png",
+      "variants": {
+       "3": "anim/boss-azathoth-shards-c3.png"
+      }
+     },
+     {
+      "below": 0.4,
+      "sheet": "anim/boss-azathoth-shards.png",
+      "variants": {
+       "3": "anim/boss-azathoth-shards-c3.png"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "de_piper",
+   "name": "ENEMY_DE_PIPER",
+   "sprite": "characters/de-piper.png",
+   "behaviour": "ranged",
+   "_doc": "Lore phase 4: a hold-music piper, a speaker on a pole in a corner of Azathoth's hall. `pool`: shots the player fires within this many units are drowned (Azathoth does not hear them); `hit_by_boss`: Azathoth's blind shots hurt it (that times their damage).",
+   "move": {
+    "pattern": "anchor",
+    "every": 999.0,
+    "hop": 0.0,
+    "hop_mult": 0.0
+   },
+   "hp": 16,
+   "speed": 0,
+   "radius": 9,
+   "hurtbox": {
+    "radius": 10,
+    "up": 50,
+    "down": 4
+   },
+   "contactDamage": 0,
+   "attacks": [
+    "piper_note"
+   ],
+   "frames": 4,
+   "xp": 1,
+   "untinted": true,
+   "anchored": true,
+   "pool": 95,
+   "hit_by_boss": 2.0,
+   "variants": {
+    "3": "characters/de-piper-c3.png"
+   },
+   "anim": {
+    "sheet": "anim/de-piper.png",
+    "cell": [
+     32,
+     56
+    ],
+    "variants": {
+     "3": "anim/de-piper-c3.png"
+    },
+    "moves": {
+     "piper_note": ""
+    }
+   }
+  },
+  {
+   "id": "de_autopiper",
+   "name": "ENEMY_DE_AUTOPIPER",
+   "sprite": "characters/de-autopiper.png",
+   "behaviour": "flank",
+   "_doc": "Lore phase 4: B.U.D.D.Y. 2.0's auto-piper, a teal drone that follows you and chimes every 5 s (`chime`): Azathoth hears where you really are, pools or not. Also the finale's two pushers.",
+   "move": {
+    "pattern": "flank"
+   },
+   "hp": 12,
+   "speed": 72,
+   "radius": 8,
+   "hurtbox": {
+    "radius": 9,
+    "up": 26,
+    "down": 2
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "autopiper_chime"
+   ],
+   "frames": 4,
+   "xp": 1,
+   "variants": {
+    "3": "characters/de-autopiper-c3.png"
+   },
+   "anim": {
+    "sheet": "anim/de-autopiper.png",
+    "cell": [
+     32,
+     32
+    ],
+    "variants": {
+     "3": "anim/de-autopiper-c3.png"
+    },
+    "moves": {
+     "autopiper_chime": ""
+    }
+   }
+  },
+  {
+   "id": "de_caller",
+   "name": "ENEMY_DE_CALLER",
+   "sprite": "characters/de-caller.png",
+   "behaviour": "flank",
+   "_doc": "Lore phase 4: a caller on hold, translucent, a phone receiver at its ear; slow, weary, lunges.",
+   "move": {
+    "pattern": "chase",
+    "surge": 1.1,
+    "ramp": 3.0
+   },
+   "hp": 20,
+   "speed": 34,
+   "radius": 13,
+   "hurtbox": {
+    "radius": 19,
+    "up": 50,
+    "down": 14
+   },
+   "contactDamage": 1,
+   "attacks": [
+    "caller_lunge"
+   ],
+   "frames": 4,
+   "xp": 2,
+   "variants": {
+    "3": "characters/de-caller-c3.png"
+   },
+   "anim": {
+    "sheet": "anim/de-caller.png",
+    "cell": [
+     44,
+     64
+    ],
+    "variants": {
+     "3": "anim/de-caller-c3.png"
+    },
+    "moves": {
+     "caller_lunge": ""
+    },
+    "stride": [
+     3,
+     12
     ]
    }
   }

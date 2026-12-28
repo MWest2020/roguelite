@@ -357,7 +357,7 @@ func test_floors_have_some_shaped_rooms_seeded() -> void:
 	var digests := []
 	for k in 2:
 		var s := CoreSim.new({"seed": "ROOMSHAP", "items": [] as Array[ItemDef], "enemy_defs": pack.enemy_defs(), "wave_sizes": [12],
-			"room_templates": pack.room_templates, "god_mode": true, "floor": true, "item_pool": pack.base_items(),
+			"room_templates": pack.room_templates, "band_templates": pack.band_templates, "god_mode": true, "floor": true, "item_pool": pack.base_items(),
 			"floor_cfg": pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7}), "levels": pack.level_config()})
 		var shapes := []
 		for f in 4:

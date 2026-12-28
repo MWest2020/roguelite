@@ -13,7 +13,7 @@ extends RefCounted
 const COUNTERS := ["freed_total", "freed_pencil", "freed_eraser", "bosses_freed", "elites_freed", "rooms_clean",
 	"rooms_cleared", "weapons_one_run", "items_one_run", "items_picked", "chests_opened", "terminals_read",
 	"screens_broken", "card_on_boss", "fast_floors", "down_in_room_1", "deaths", "boss_slow", "boss_streak",
-	"floor_best", "floors_clean", "quarters_done", "runs_won", "overtime_best", "events_seen", "alarms", "rams",
+	"floor_best", "floors_clean", "quarters_done", "q3_done", "runs_won", "overtime_best", "events_seen", "alarms", "rams",
 	"wall_crashes", "talk_concierge", "talk_holdout", "quests_done", "trades_done", "canteen_bought",
 	"canteen_broke", "vending_used", "vending_empty", "review_good", "review_bad", "multikill", "infights_room",
 	"infights_total", "reactions_total", "computer_chain", "actives_used", "coins", "invoice_best", "level_best",
@@ -167,6 +167,9 @@ func tick(sim: CoreSim) -> Array:
 		got += progress.add("multikill", _kill_ticks.size(), true)
 	if sim.ev_final and sim.floor_index == 13:
 		got += progress.add("runs_won")
+	# Lore phase 4: Rack 0 switched off (the quarter 3 ending; the Power Button's unlock).
+	if sim.ev_power_off:
+		got += progress.add("q3_done")
 	# Rooms.
 	if sim.ev_room:
 		_room_tick = sim.tick

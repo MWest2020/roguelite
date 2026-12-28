@@ -20,6 +20,7 @@
    "unlocks": "b_opgevoerde_nietmachine",
    "category": "boss"
   },
+  {"id": "power_cycle", "name": "ACH_POWER_CYCLE_NAME", "desc": "ACH_POWER_CYCLE_DESC", "counter": "q3_done", "goal": 1, "unlocks": "b_power_button", "category": "floor"},
   {
    "id": "mass_reboot",
    "name": "ACH_MASS_REBOOT_NAME",

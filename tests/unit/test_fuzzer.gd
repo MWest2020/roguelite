@@ -14,7 +14,7 @@ const DEEP_CI_RUNS := 24
 
 func test_synergy_fuzzer() -> void:
 	var pack := ThemePack.open("b_helpdesk")
-	var fz := SynergyFuzzer.new(pack.items, pack.enemy_defs(), pack.room_templates)
+	var fz := SynergyFuzzer.new(pack.items, pack.enemy_defs(), pack.room_templates, pack.band_templates)
 	fz.frame_budget_ms = float(arg_value("frame-budget-ms", "33"))
 	if not check(fz.frame_budget_ms > 0.0, "--frame-budget-ms must be a positive number of ms"):
 		return
@@ -100,7 +100,7 @@ func test_synergy_fuzzer() -> void:
 ## budget, softlocks, enemies in walls, the tick budget). `--deep-runs=N` sets the count.
 func test_deep_floor_fuzzer() -> void:
 	var pack := ThemePack.open("b_helpdesk")
-	var fz := SynergyFuzzer.new(pack.items, pack.enemy_defs(), pack.room_templates)
+	var fz := SynergyFuzzer.new(pack.items, pack.enemy_defs(), pack.room_templates, pack.band_templates)
 	fz.frame_budget_ms = float(arg_value("frame-budget-ms", "33"))
 	fz.floor_cfg = pack.floor_config({"lore_count": pack.count_keys("LORE_"), "rooms": 7})
 	fz.levels = pack.level_config()

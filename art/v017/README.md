@@ -258,6 +258,8 @@ new frame at 3x, walk then idle). The script asserts the rule the worn items nee
 hands of idle frames 0 and 3 are those of walk frame 0, of idle frames 1 and 2 those of walk
 frame 1.
 
+(Since 28 Dec 2026 the walk is eight frames: see "The players' eight-frame walk" at the end.)
+
 Known limits: the worn-item strips in `themes/b_helpdesk/wear/` are still drawn for the old
 figures and must be re-aligned with the
 anchors; the head does not turn or tilt during the walk; the blink is one frame shape.
@@ -904,3 +906,354 @@ Same provenance (claude-opus-5-5, no image model, no reference images); same run
 - **Unchanged**: anchors, strides ([8, 19] on every sheet), the aim strip, the bulge, the audience, the icon.
 - **Known limits.** Stage 0 and 3 still differ only by `rnd.finish`. The digital charge frames hold the visor 3 px
   back so it stays in the cell. The rack's lights are one still image (a blink would need frames or a shader).
+
+### The Hold Queue (floor 16, 27 Dec 2026): a room look, the queue sign, the waiting room, the host
+
+- **Hold Queue art** (`art/queue-room/build.py`; drawn by Claude claude-opus-5-5, 27 Dec 2026, as code: no image
+  model, no prompt-to-image step, no reference images, fixed seeds, a second run gives the same bytes; run
+  `cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/queue-room/build.py [check dir]`,
+  which also writes `floor-check-base*.png` and `q16-check-*.png`). Design: `docs/plans/lore-q3.md` sections 5 and 2.2-2.4. Repository art
+  used as a base: the per-pixel median of `room/lab/base*.png` for the shell (HUD band, side walls, the dark rows
+  under the floor; the median drops the floor cables that ran into the side walls) and the layout of
+  `room/lab/front-wall.png`. `room/queue/base.png`, `base-1.png`, `base-2.png` (480 x 270): the back wall band a
+  dark nebula wall (dithered violet, magenta and blue clouds, stars, a faint dotted grid, one flat "held line"
+  with a small blip every 64 px); the floor institutional waiting-room vinyl (re-floored 27 Dec 2026 after review:
+  the first version, a dark rust carpet over the void with torn gaps, "reads like a cave rather than a waiting
+  room"): wall to wall over the whole walkable rectangle, no void and no gaps inside the walls (the void shows only
+  in the back wall band and beyond the walls), large 24 px tiles in a cool cream and grey-blue checker (field luma
+  ~0.59 against the carpet's ~0.165) with fine chips, a one pixel seam and a slight per-tile tone, a slate border
+  band 8 px wide along every wall with a darker cove and a light inlay stripe, heel scuffs, and worn paths between
+  the doors where the wax is walked off (duller, lower contrast); pink 8 px enemy dots stay clear on it by hue
+  and saturation (pink luma ~0.46), checked in `floor-check-mock*.png`; fragments of
+  earlier floors float in front of the nebula wall, each on a broken slab of its own floor (the helpdesk desk and
+  monitor on grey-blue tile, HR's plant on wood, a boardroom chair on parquet, the roof's dish on gravel) with a
+  violet halo, never behind the back door. Per base other fragments and places and more wear: base two faint
+  paths and a few scuffs; base-1 two worn paths, more scuffs, two dried cup rings, one chipped tile corner; base-2
+  three paths, the most scuffs, two rings, two chipped corners and one replaced tile in a newer, yellower cream. `room/queue/front-wall.png`
+  (480 x 6, the file name the game loads for a look). `props/queue-sign.png` (72 x 22: a dark LCD in a thin beige
+  frame on two short chains, a small power LED; the clear area for the game's text is x 4-67, y 7-18, 64 x 12, one
+  flat colour), `props/queue-magazines.png` (20 x 10, four faded magazines, no letters), `props/queue-plant.png`
+  (16 x 22, a dying plant in a beige pot, two fallen leaves), `characters/npc-piper.png` (172 x 61, 4 frames of
+  43 x 61 like `npc-hoofd-rnd.png`: a hold-music speaker on a tripod with a face on its grille, a paper cup on a
+  gooseneck arm, panpipes hung on the pole, his own plug pulled; idle, a sideways look, a sip, a hum with a small
+  note pictogram; no possessed-teal pixels).
+- **Queue architecture** (`art/queue-room/props.py`; drawn by Claude claude-opus-5-5, 27 Dec 2026, as code: no
+  image model, no prompt-to-image step, no reference images, no random draws, a second run gives the same bytes; run
+  `cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/queue-room/props.py [check dir]`,
+  which also writes `arch-check-*.png`). It imports `build.py` for the helpers and the ink; the frame, chains and
+  LCD colours are `props/queue-sign.png`'s. Reviewers read the Hold Queue as a generic office; these give it queue
+  architecture. Template props at screen scale (half of world units, bottom centre on the foot point), like
+  `room/workstation.png`: `room/queue-belt.png` (124 x 22: three chrome stanchions on round bases at the two ends
+  and the centre, a retractable dark blue belt with a lighter top edge between their heads, sagging 1 px mid-span;
+  for a 248 world-unit wide obstacle; the foot, bottom centre (62, 22), is the bottom of the centre post's base,
+  16 px under the belt's lower edge, the belt rows y 3-6), `room/queue-chairs.png` (84 x 30: four joined plastic
+  chairs on one steel beam with T-legs, faded teal shells and one replaced in faded orange, armrests between them),
+  `room/queue-dispenser.png` (18 x 34: a take-a-number dispenser on a chrome pole, a red housing, a paper ticket
+  hanging from its slot, no digits). `props/now-serving.png` (104 x 31: queue-sign's beige frame and two chains,
+  two blank dark LCD panels stacked; their clear areas, one flat colour each for the game's text, are x 4-99,
+  y 6-15 and x 4-99, y 19-28, both 96 x 10). `room/queue-counter.png` (72 x 34, added 27 Dec 2026 with the vinyl
+  floor: the service window at the head of the queue, 3/4 from the front: a beige desk front in three panels over
+  a dark plinth, its top with a stack of forms and a small brass bell, a two-pane glass window in an aluminium
+  frame on the top's back edge with a narrow dark slot at its foot, an unlit round "next" lamp on the frame, no
+  text; foot bottom centre (36, 34)). The belt was checked on the light floor and kept unchanged (the dark blue
+  belt reads more strongly on it). `floor-check-mock*.png`: a switchback of three belt rows leading up to the
+  counter, chairs, enemies, pink dots and real enemy shots on base and base-2.
+- **The Centre's hall** (`art/queue-room/hall.py`; drawn by Claude claude-opus-5-5, 27 Dec 2026, as code: no image
+  model, no reference images, fixed seeds, a second run gives the same bytes; run
+  `cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/queue-room/hall.py [check dir]`, which
+  also writes `hall-check-*.png`). It imports `build.py` for the shell (the same lab-base median), the nebula wall
+  and the helpers, so the HUD band, side walls, back wall foot and playable rectangle are pixel-identical to
+  `room/queue/base.png` outside the floor and the wall band. `room/queue/hall.png` (480 x 270, the arena base for
+  Rack 0): the nebula wall (seed 3) dimmed to ~60 %, no fragments, a rail along its foot with a row of 2 x 2 dead
+  status LEDs (none behind the back door); the floor a dark raised computer-room floor (16 px grey-blue tiles on the
+  carpet grid with a bevel and dark seams, ~10 % perforated vent tiles, five lifted corners leaking violet, dithered
+  violet void light in the seams, luma ~0.14 against the carpet's ~0.165); six root-like cable trunks with branches
+  from under Rack 0 (screen ~240, 130) to the side walls, the back wall and the front, dark and low in contrast;
+  four soft lighter round spots at the pipers' places (screen 60/420 x 75/220); the void along the sides and the
+  front (ragged, now and then a whole edge tile gone), the tiles' 2 px cut edge and their pedestals going down into
+  it; tongues to the four doors.
+
+## Azathoth's room (lore phase, 27 Dec 2026)
+
+Drawn by Claude (claude-opus-5-5), 27 Dec 2026, as code: no image model, no reference images, no repository sprites
+used except the v0.17 rig (build.py: `make_sheet`, `render`, `glitch`, `contour`, `fit`), `rnd.finish` for stage 3,
+the v13 projectile palette and drawer (`art/projectiles-v13/build.py`) and, in the check mock only, the server-room
+floor (`room/server/base.png`, `front-wall.png`) and the player strip `characters/speler.png`. Deterministic (the
+only random draws are build.py's seeded death glitch and a fixed-seed starfield). No text, letter or digit in any
+image; nothing sheared, leaned, tilted or turned: every move is a frame swap or a small translation.
+
+    cd /tmp && uv run --quiet --with pillow --with numpy python <repo>/art/v017/azathoth.py [boss.json]
+    cd /tmp && uv run --quiet --with pillow --with numpy python <repo>/art/v017/azathoth_adds.py [adds.json]
+    cd /tmp && uv run --quiet --with pillow --with numpy python <repo>/art/v017/azathoth_check.py <out dir>
+      (the check wants boss.json and adds.json in <out dir> as azat-boss.json / azat-adds.json; writes
+       azat-check-*.png, a 480 x 270 room mock and azat-art.json with cells, anchors, sets and sizes)
+
+- **Azathoth, "Rack 0"** (`azathoth.py`), cell **96 x 112**, 17 rows (576 x 1904): a beige 1978 mainframe cabinet
+  seen three-quarter (its left side a darker strip with vent slits), a big round milky status lamp as its blind eye
+  between two banks of indicator lamps, a 70s orange stripe, two tape reels behind smoked glass, a middle door with
+  vents, a lower door, a kick plinth with a floor-socket hatch, cables from its foot to holes in the floor on the left
+  and a loose cable with a plug on the right. `boss-azathoth` dozing (lamp dim, reels slow), `-awake` (the middle
+  door swung open on a violet starfield, reels fast, lamp bright), `-clamped` (awake plus B.U.D.D.Y. 2.0's teal
+  brackets on the four corners and a small teal progress bar on top, no digits; the teal kept under the game's glow
+  rule). Sets: A "heard you" (a 2-3 px jerk sideways with streaks behind, the lamp's glow slides to the side, the
+  reels whirl, a cassette-click flash; attack: the lamp flares), B the snore (a 1-2 px rattle, the vents glow, packets
+  puff out), C callers (the hatch opens, a coiled phone cord comes up ringing), D the cable whip (the loose cable
+  rises from its foot, slams along the floor), E the closing ring (the lamp pulses in rings). Walk = idle with a hum;
+  no run. Death: all lamps flash, the lower door drops open on a beige rocker switch (a drawn power pictogram, no
+  letters, its pilot lit), the lamp goes out. Stage 3: a cooler grey-violet beige, a void behind the glass, violet in
+  the seams and cables, a possessed teal glow in the lamp. `characters/boss-azathoth(-c3).png`: the 4 idle frames.
+- **Adds** (`azathoth_adds.py`), 13 rows, each with -c3 and a 4-frame `characters/` strip: `de-piper` 32 x 56 (a beige
+  speaker on a chrome pole with a tripod, a faint face on the grille; the cone pulses, swells, puffs; death: it sags
+  2 px, the face goes dark, a spark), `de-autopiper` 32 x 32 (a teal drone with rotors, a screen face and a gold chime
+  bell; it bobs; the chime rings in pixel arcs inside the cell), `de-caller` 44 x 64 (a pale colleague on the rig, its
+  own head map, a violet phone receiver at its ear, a slow weary walk, A lunges the receiver; the sheet then made
+  translucent: body alpha 0.6, ink 0.9, eyes and receiver solid). Measured caller stride [3, 12].
+- **Props**: `props/kpi-tile.png` (4 x 24 x 18, the sparkline climbs), `props/power-switch.png` (2 x 32 x 28, ON lit
+  / OFF dark), `props/icon-power-button.png` (16 x 16). **Shots**: `projectiles/e-note` 9 x 9, `e-packet` 8 x 8,
+  `e-bigdiamond` 13 x 13 (a pink ring round a white core, unlike e-diamond and e-ldiamond), `e-eqbar` 6 x 14,
+  `e-static` 9 x 9.
+
+### Azathoth as the blind idiot god (lore §22, 27 Dec 2026)
+
+Mark's call: "Azathoth must be a cosmic horror, not a mainframe. It may have taken over the mainframe in its sleep.
+Azathoth is the idiot god." Drawn by Claude (claude-opus-5-5), 27 Dec 2026, as code in the same scripts
+(`azathoth.py`: the phase sheets; `azathoth_adds.py`: the props); no image model, no reference images, no later or
+modern design of the god used or imitated. The concept comes from H. P. Lovecraft's public-domain texts only: "the
+blind idiot god Azathoth, Lord of All Things, encircled by his flopping horde of mindless and amorphous dancers, and
+lulled by the thin monotonous piping of a daemoniac flute held in nameless paws" (*The Haunter of the Dark*) and "that
+last amorphous blight of nethermost confusion which blasphemes and bubbles at the centre of all infinity" (*The
+Dream-Quest of Unknown Kadath*). So the god is a formless, bubbling, blind mass of void and stars; Rack 0 is only the
+vessel he seeped into in his sleep. All-ages: no gore, no teeth, no eyes
+(blind: since the second pass nothing pale, only dim sealed folds). No text or
+digits; nothing tilted or turned. Deterministic: the textures are integer hashes and fixed-seed value noise, a second
+run gives the same bytes. Cells and row layouts unchanged (96 x 112, 17 rows, 576 x 1904), so the game data holds.
+
+    cd /tmp && uv run --quiet --with pillow --with numpy python <repo>/art/v017/azathoth_check.py <out dir> --cosmic
+      (cosmic-check-<sheet>.png, cosmic-check-props.png, cosmic-check-hall.png and -2x: the phase-2 hall mock)
+
+- **Phase 1** `boss-azathoth(-c3)` (and the `characters/` idle strips): the dozing rack as before, plus short runs of
+  faint violet seeping out of the panel seams (a bead creeping out now and then, a dot down the lower door's edge) and
+  a slow violet bubble rising behind the smoked glass between the reels, a step a frame.
+- **Second pass, 27 Dec 2026 ("not a mainframe").** The reviews: the beige rack still dominated every phase, the mass
+  read as pretty starry goo, the pale bulges as pebbles, the dancers as jellybeans with white outlines and eye dots. So
+  the rack now shatters, the mass is near-black violet and writhes, nothing on the god is pale, and the dancers lost
+  their faces. Same concept sources, same rules (no gore, no text or digits, nothing tilted or turned: every change
+  between frames is a new drawing or a small translation). Check images:
+
+      cd /tmp && uv run --quiet --with pillow --with numpy python <repo>/art/v017/azathoth_check.py <out dir> --cosmic2
+        (cosmic2-check-<sheet>.png, cosmic2-check-props.png, cosmic2-check-hall-p2.png / -p3.png and -2x: the hall in
+         phase 2 and 3; cosmic2-check-ending.png: the drain's frames round the husk)
+
+- **Phase 2, "the rack shatters"** `boss-azathoth-awake(-c3)` (`burst_frame`, `burst_rows`): of the cabinet only a
+  jagged lower shell is left (the lower door with the power switch, the plinth with its hatch, a stub of the side; its
+  top edge a few long torn breaks with a light lip) and four shards cut out of the cabinet floating apart, each bobbing
+  a pixel on its own beat (the header's two halves with their indicator lamps, a stripe piece with a tape reel hanging
+  off it on its tape, a piece of the vented door). The god's mass stands in the shell and is the body: in every live
+  frame 71-73 % of the figure's pixels (the shell, shards, reel and floor cables the rest). Metaball lobes in four
+  dithered near-black violet tones (`G_T`, darkest (8, 5, 15)), lit only along their upper-left outline with a 1 px dim
+  violet rim, deep creases where lobes meet, heaving surface lobes (a dark dome, a dim lit arc, a crease under it), two
+  bulbous pseudopods, a ring of outer lobes that each shift, swell and shrink on their own beat (4 frames to a loop), so
+  the outline changes every frame; drips over the shell's torn lip; a few dim stars and dim bubbles. Blind: no eyes and
+  nothing pale on it, only three dim sealed folds (never a pair). The tells are the mass's: A it jerks and its crown lobe
+  rears up 3-8 px, the shards jolt, dim bubbles burst; B it swells and rattles, throws packets; C the hatch in the
+  shell's plinth opens and a coiled cord rises; D a pseudopod lifts up the right side and slams along the floor (at
+  rest a lobe on the floor); E it swells and rings go out of its upper half. Death: it flares, then sinks into the
+  shell; the shards drop to the floor beside it; the lower door drops open on the whole rocker switch.
+- **Phase 3, "migration"** `boss-azathoth-clamped(-c3)`: the mass has swallowed the shards (only a corner of the plinth
+  pokes out at its foot; 77-78 % of the figure is mass), a little narrower so the clamps fit. B.U.D.D.Y. 2.0's bold teal
+  C-clamps bite its left and right sides and its crown: 3 px spines and jaws with a light top-left edge (`BR_HI`) and a
+  dark lower-right one, bolts, screw handles; the mass bulges out between the jaws. 3 px teal cables with a light ridge
+  run from the side clamps down into floor plugs, a third from the crown clamp to a small teal progress bar (no
+  digits) in the cell's top left, filling frame by frame. The body teal is (50, 150, 146), under the game's glow rule.
+  Death as phase 2 (it lets the shards go, the clamps fall away).
+- **Anchors** (anchors.json style, from the cell's bottom-centre): every set's aim is the crown of the mass,
+  A tell (2, -96) / strike (2, -86), B (-3, -88) / (0, -88), C (-1, -88), D (-2, -88) / (0, -88), E (-1, -90), the same
+  in both sheets. The cells, row layout (17 rows, 576 x 1904) and feet (row 110) are unchanged.
+- **`props/azathoth-mass.png`** 1280 x 180 (4 frames of 320 x 180): the god himself under the rack, now near-black
+  violet (`M_TONES`, five tones from (7, 4, 13)): the lumps only faintly lit, creased where they meet; the rim of
+  outer lumps writhes (each shifts 4-6 px and swells or shrinks on its own beat) and the pseudopods reach, draw back
+  and curl one way then the other, so the outer silhouette changes every frame; about a third of the old stars,
+  dimmer; dim bubbles; no pale bulges. The dithered falloff stays (a 9 px halo, alpha only 0 or 255).
+  **Anchor: frame pixel (160, 150) sits on the rack's feet** (object_layer.gd `MASS_FOOT`). Mean luma of its opaque
+  pixels 16.2 (was 28.7), max 119 (a rare star), opaque share 0.72: the pink shots are by far the brightest thing on it.
+- **`props/azathoth-dancers.png`** 104 x 26 (4 frames of 26 x 26): a mindless amorphous dancer, a shape of void (body
+  (30, 20, 52), a step lighter than the mass so it reads in front of it) with a dim violet rim (lighter, (118, 90, 190),
+  on its top-left edge; never white) and an ink edge; no face, no eyes, no dots, no stars. It flops: slumped, stretched
+  up off the floor (a dithered shadow), flopped over to one side, splatted wide. The body (without the ink) stays inside
+  columns 3-22 and rows 4-21 in every frame, the central 20 x 18 (its collider).
+- **`props/azathoth-burst.png`** 420 x 140 (3 frames of 140 x 140), the rack's feet at (70, 119) (object_layer.gd draws
+  it at 0.85 of its height): 1 the dozing rack shaken, its lamp flaring, violet cracks with white cores across the
+  front, light leaking from the seams, a wisp of void over the cap; 2 the rack shattered, a puff of the mass's own
+  near-black void bursting out with rays, dim bubbles and square bits of the beige panel; 3 the puff thinned
+  (dithered) and spread round the shattered rack, the bits further out and falling. (Redrawn with the second pass:
+  frames 2 and 3 use the new phase-2 look and the dark puff.)
+- **`props/azathoth-drain.png`** 1280 x 180 (4 frames of 320 x 180), **the mass's frame and anchor (160, 150)**: the
+  ending, the god draining back into the rack's feet. Each frame is the mass's lumps drawn in towards the feet and
+  round them on a spiral (the outer ones further round), with two thin spiral arms trailing in: 70 %, 44 %, 22 % of
+  his size, then only a small puddle at the feet and a few last drops (opaque pixels 24960, 11199, 4281, 238).
+- **`props/azathoth-husk.png`** 96 x 112, one frame, the boss sheet's cell: **bottom-centre anchored, the feet on row
+  110** like every boss-azathoth cell (the cabinet seen three-quarter, standing left of centre as in the sheets). Rack 0
+  standing again for the ending, scarred: the dozing cabinet with its lamp dim and the tape reels back behind the
+  glass, a sealed crack zig-zagging down the front where it split (a dark seam, a light filler ridge, three teal
+  staples; the lamp left whole), soft dithered scorch marks (the window's corner, the side, the middle door, the cap),
+  a dent in the lower door with its corner bent in, dark violet residue in the panel seams and down the side seam.
+
+## Azathoth, round 3: at his own size (27 Dec 2026)
+
+Mark (27 Dec): "Beter, maar mag groter en meer eldritch. Azathoth verwacht ik half scherm grootte."
+
+- **Provenance.** Made by Claude (claude-opus-5-5), 27 Dec 2026, as code from our own art. No image
+  model and no reference images.
+- **The god himself is not a sprite.** He is drawn per game pixel by `game/god.gdshader` (palette
+  snap, 4x4 Bayer dither; see `docs/plans/lore-q3.md` §24). The old mass, dancers and drain props
+  stay in the theme but are not drawn for a boss with `god` data.
+- **`anim/boss-azathoth-shards(-c3).png`** (`art/v017/azathoth_shards.py`): the phase 2 and 3
+  sheets.
+  - Made from `anim/boss-azathoth-awake(-c3).png` with the old, small mass taken out: dark violet
+    pixels, the mass's ink, and the yellow, white, red and pale lilac flash outlines some rows draw
+    round it.
+  - What stays are the cabinet's shards (the plinth with its broken teeth, the reel, the lamp, the
+    corner shards), floating in front of his body. Same cells and rows, so the moves' poses still
+    play.
+  - Run: `cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/v017/azathoth_shards.py`.
+- **`room/queue/hall-big.png`** (720 x 334, `art/queue-room/hall_big.py`): the big hall's floor.
+  - Made from `room/queue/hall.png` by inserting copies of floor bands, each a whole number of 16 px
+    tiles: 128 + 112 px of columns and 64 px of rows.
+  - The corners keep the HUD band, the back wall, the four piper spots and the front edge.
+  - Run: `cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/queue-room/hall_big.py`.
+
+## Art direction pass on quarter 3 (28 Dec 2026)
+
+The spec (value structure, palette, readability rules at 844 x 390) and what was built from it are
+in `docs/plans/lore-q3.md` §25.
+
+- **Provenance.** Made by Claude (claude-fable-5-2), 28 Dec 2026, as code from our own art. No image
+  model and no reference images.
+- **`room/queue-lane-slinger.png`** (210 x 141) and **`room/queue-lane-balie.png`** (188 x 111),
+  `art/queue-room/lanes.py`: the Hold Queue's lane runners, one flat floor decal per queue room
+  template.
+  - A 14 px grey-blue carpet runner (a two-tone weave, luma about 0.50, saturation 0.24) with a soft dark edge and a
+    navy binding, winding between the belt rows from the lane's mouth to the service counter.
+  - Navy chevrons every 18 px point the way; a hatched threshold marks the mouth; at the counter an
+    amber-edged serving mat (the last 20 px) lies in a dithered pool of the counter lamp's light.
+  - No letters or digits; nothing rotated; no random draws.
+  - The game draws each at its template's `floor` entry (`rooms.json`: `at`, the top left in world
+    units) and mirrors it with the room.
+  - Run: `cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/queue-room/lanes.py [check dir]`.
+- **`room/queue/base.png`, `base-1.png`, `base-2.png`** (`art/queue-room/build.py`): the vinyl
+  floor's colours only. The cream and grey-blue checker became two cool lilac greys (`#9EA2B6`,
+  `#848EA8`) at the same mean value; the border band, the inlay stripe, the worn paths' grime, the
+  cup rings, the chipped corners and base-2's replaced tile follow. The back wall, the fragments,
+  the layout and every seed are as they were.
+- **`room/queue-chairs.png`** (`art/queue-room/props.py`): the seats' colours only: slate, the
+  replaced seat a paler grey (were teal and orange, the cyan and amber parties' hues).
+- **The god's pull-in, cables and flattening** are code, not sprites: `game/god.gdshader` (`pull`,
+  `sink`, `vsq`, the cables in `clamps`) and `game/god_view.gd` (`squash_for`).
+
+## The players' eight-frame walk (`players.py`, `wear_remap.py`, `players_senior.py`, 28 Dec 2026)
+
+Mark, 27 Dec 2026: "Main characters still walk awkward."
+
+Provenance: drawn by Claude (Anthropic, model claude-fable-5-2) on 2026-12-28, as code. No image
+model, no prompt, nothing from outside the repository: the same part rig and colour-map heads as
+the six-frame walk, posed again. Deterministic. Run, in this order (each from `/tmp` with
+`uv run --quiet --with pillow --with numpy python <abs path>`): `players.py`, `players_senior.py`,
+`wear_remap.py`, then `walk_check.py <out dir>` for the check sheets.
+
+What was awkward in the six frames, and what replaced it:
+
+- **Four key poses a step instead of three**: contact (the front heel strikes with the toe turned
+  up, the back foot on its toe), down (the weight lands: the body a row low, the front knee gives,
+  the back foot has left the floor with its heel high), passing (the free foot under the hips,
+  lifted by a shoe's height so it clears the planted shoe, knee ahead), up (the high point: the body a row up, the standing heel coming off
+  the floor, the free leg reaching with the toe up). The six-frame walk had no high point and its
+  free foot went straight from the toe-off to the passing.
+- **A foot that rolls** (`walk_leg`, `foot_rows`): the shoe is drawn column by column, so it turns
+  over the heel at the strike and pivots on the ball at the toe-off; the old toe-off was a
+  three-pixel stub. The hips stand closer while walking (`hips=1`), so the legs no longer cross to
+  an X on one contact and open to an A on the other.
+- **The arms keep to their own side.** Before, the near hand swung across the belly and the far
+  hand went all the way behind the back, so the two crossed over the shirt and the torso seemed to
+  turn. Now the near arm swings from behind the back to just onto the hip, in front of the shirt;
+  the far arm hangs from behind the chest and swings from its front edge forward (at the back of
+  its swing only the hand shows). The elbow always points back (`ELBOW`), a little more bent on
+  the forward swing; before, the far elbow bulged forward. Jonathan's cup hand stays level on the
+  screen while the body bobs.
+- **Nothing on the body changes with the pose**: no squash on the landing (the old `puff` widened
+  the shirt for one frame), the head and the torso are moved whole by the bob (contact 0, down
+  -1, passing 0, up +1: two rows in all). `build_char()` asserts the head's box and the test
+  compares its pixels frame by frame.
+- **The stride is measured, not assumed**: `build_char()` reads the planted foot's toe in the
+  drawn shoe for the five frames it is on the floor and refuses a walk in which it does not go
+  back by `STEP[name]` every frame, or in which the free foot flicks (travels more than twice
+  as far in one frame as in the frame before or after). Mike 4, Jonathan 5, Hank 4, Vera 4 px a
+  frame (`theme.json` characters `stride`; it was 4, 5, 3, 3 with six frames), so a step is 16,
+  20, 16, 16 px (was 12, 15, 9, 9). At the walking speeds (about 81, 98, 71 and 81 px a second on
+  screen) that is a beat of about 5.0, 4.9, 4.4 and 5.0 steps a second, where the six-frame walk
+  ran at 6.7, 6.6, 7.9 and 9.0: the legs no longer scurry under a body that crosses the room at
+  the same speed. (The first draft of this pass had 3, 4, 3, 3: Mike's beat unchanged at 6.7; the
+  review asked for the longer strides.)
+- Each keeps a gait of its own: Mike a springy step with the widest arm swing and the fists
+  coming up; Jonathan the longest stride and the highest foot, one arm swinging, the coffee
+  level; Hank short arms held out from the body that hardly swing, a heavy flat boot; Vera
+  upright with a measured swing.
+
+What followed:
+
+- `wear_remap.py`: a worn strip is ten frames (the walk's eight, then the idle's two breath
+  poses); each takes its pixels from the old chibi frame of the same moment (`OLD_OF`) and its
+  place from the new frame's anchors. A piece in the far hand is cut behind the body while that
+  arm is on the back half of its swing (`hand_l_behind` in the anchors: frames 3 to 5 for Mike,
+  Hank and Vera, never for Jonathan's cup arm), so no piece blinks for a single frame. All 397
+  strips regenerated.
+- `players_senior.py`: the 20 Super Senior strips share the walk's code path and have eight
+  frames too.
+- `game/main.gd`: `WEAR_FRAMES` 10, `IDLE_WEAR` 8, 9, 9, 8; the idle is recognised by the strip
+  that is shown (`_player_idle_strip`), no longer by "a strip of eight frames", which the walk now
+  is as well. `game/title_menu.gd`: the same for its standing characters, and the on-the-spot
+  step in the menus keeps its pace (`STEP_CYCLE`, 1.5 s a cycle). `theme.json`: `player.frames` 8
+  and the strides.
+- `tests/unit/test_v17_walk8.gd`: the frame counts of the walk, the worn pieces and the forms; the
+  planted foot's travel against `stride`; the free foot's even swing and the lifted shoe clear of
+  the planted one; the bob; the head's pixels; the counter-swing; the game scene standing (idle
+  strip, idle wear frames) and walking (all eight frames, wear on the same frame); no held piece
+  losing more than half its pixels for one frame.
+- `walk_check.py`: per character the six old frames (from git a9a1f43) above the eight new ones
+  at 4x on the dark floor with a mark under the planted toe, and a GIF of old beside new at the
+  game's own rate over a floor that scrolls at the character's speed.
+
+Known limits: the head does not turn or tilt; the far arm disappears behind the chest for three
+frames of the eight (by design, but a piece held in that hand goes with it); the worn pieces are
+still the chibi-era drawings moved by anchor, so a shoe piece on a rolling foot is moved, not
+rolled; nobody has a run cycle (the game has one walking speed per character).
+
+## Enemy unify pass (28 Dec 2026)
+
+The audit behind it, with the table of all 47 types, is `docs/plans/enemy-art-audit.md`.
+
+- **Provenance.** Made by Claude (claude-fable-5-2), 28 Dec 2026, as code from our own art. No image
+  model, no prompt-to-image step, no reference images from outside this repository. Two
+  deterministic scripts (Pillow + numpy, no random draws).
+- **`unify.py`**: the 75 walk strips of the 29 types without an animated sheet (their `sprite`,
+  corruption `variants`, `boss-klant-yell.png`, `boss-purpose-grijs.png`), read from git commit
+  `89291a4` (the strips as `style_pass.py` left them) and written in place, so a second run gives
+  the same bytes. Run it after `style_pass.py` if that one is ever run again.
+  - The baked contact shadow goes (`shadow_pad` of `art/chibi-v12` and `art/detail-v14`: navy
+    (21, 24, 34) at alpha 175 in the bottom rows, ink at alpha 110 under De Zwam): 15 318 pixels,
+    of which 10 (where the shadow stood in for the line under a shoe) become opaque ink and the
+    rest clear. These are the only alpha changes; the script refuses a strip with any other
+    partly transparent pixel. The game draws the shadow instead (below).
+  - The dark neutral ramp (luma 0.11-0.50, saturation under 0.30, fading to nothing at 0.45:
+    slate suits, hair, trousers) rises by a tent that peaks at +0.085 at luma 0.19, hue kept, so
+    dark clothes stand off the floor. Saturated darks and the lines inside the figure stay.
+  - The outline is not changed: on the opaque pixels it was ink already. Cells and frame counts
+    are as they were. A pixel is possessed teal after the pass exactly when it was before.
+  - Run: `cd /tmp && uv run --quiet --with pillow --with numpy python <abs path>/art/v017/unify.py [check dir]`
+    (with a check dir: before / after sheets at 4x and 1x).
+- **`enemy_audit.py`**: measures every type (cell, figure height, share of the silhouette edge
+  that is ink, colours, luma, walk frames, where it appears) into `docs/images/enemy-audit.json`
+  and draws `docs/images/enemy-generations.png` (frame 0 of every type at 4x on four of the
+  game's floors, grouped by generation under coloured bars; no text).
+- **In the game, not in the sprites** (`game/main.gd`): the one contact shadow under a strip type
+  (`_strip_shadow`, the same ellipse as under a sheet, in place of the baked one) and the strips'
+  eye glow at the sheets' strength.

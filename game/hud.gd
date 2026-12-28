@@ -1,6 +1,6 @@
 extends Control
 ## The HUD band in the look of the approved style frame A (style guide §6): uptime segments,
-## firewall shields, room and freed colleagues, the carried items (the seed with F3), and the
+## firewall shields, room and freed colleagues, the carried items (v0.17 the seed always, bottom right), and the
 ## cloud invoice as a paper slip with a torn edge, top right. Every string comes from the string
 ## tables through tr(); the pixel fonts (VT323 and Silkscreen, both OFL, theme.json "ui") are
 ## drawn without anti-aliasing on the game grid.
@@ -122,6 +122,31 @@ const REPLY_DELAY := 1.6
 var _reply: Array = []
 var _items_text := ""
 var _seed_text := ""
+## v0.17 replayable seeds (Mark, 28 Dec 2026: "Also need replayable seeds"): the run's seed is
+## always on screen, small, bottom right before the version (seed_line()); the end-of-shift card
+## carries it with how to replay it, and so does the moment the player goes down (down_seed(),
+## at most DOWN_SEED_TIME s; it goes when the next run starts: reset_run()).
+## `preview_floor` (set by the game; 0 for none): this run started on that floor through the Web
+## address or a preview branch's preview.cfg and keeps no progress; a line over the seed says so.
+var preview_floor := 0
+## Set by the game: a preview session (nothing is saved, whatever floor this run started on, e.g.
+## a challenge in it); the address's ?seed= was no seed and is ignored; a new run plays this seed
+## again (a chosen seed, the address's, a challenge's own), so "go home" says so.
+var not_saved := false
+## v0.17 set by the game: the preview playtest kit this run plays with ("" for none), whether its
+## god mode is on, and a preview build's id (StartParams.preview_build); the corner says so.
+var kit_name := ""
+var kit_god := false
+var preview_build := ""
+var seed_ignored := false
+var seed_kept := false
+## Set by the game: this run is a seeded run (it draws from every item). Only then is "Replay
+## it" true: a normal run drew from what the file unlocked, and the same code as a seeded run
+## offers every item, so after a normal run the line says that instead (replay_line()).
+var seeded := false
+var _down_seed := ""
+var _down_seed_time := 0.0
+const DOWN_SEED_TIME := 5.0
 ## v0.5: money in and out, floating up from where it happened ([text, screen pos, seconds left]).
 var _pops: Array = []
 const POP_TIME := 1.1
@@ -188,6 +213,10 @@ func _pixel_font(rel: String) -> FontFile:
 	f.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 	f.hinting = TextServer.HINTING_NONE
 	f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+	# Art pass (lore-q3 section 25): no ligatures. VT323 sets "fl" and "fi" as one narrow glyph
+	# each, which read as an n at this size ("floor by floor" as "noor by noor").
+	var ts := TextServerManager.get_primary_interface()
+	f.opentype_feature_overrides = {ts.name_to_tag("liga"): 0, ts.name_to_tag("dlig"): 0, ts.name_to_tag("clig"): 0}
 	f.generate_mipmaps = false
 	return f
 
@@ -225,10 +254,15 @@ func _drop_words() -> void:
 
 
 func money_pop(amount: int, at: Vector2) -> void:
-	_pops.append([("+" if amount > 0 else "-") + tr("UI_BUDGET_AMOUNT") % str(absi(amount)), GameView.to_screen(at) + Vector2(0, -26), POP_TIME, amount > 0])
+	_pops.append([("+" if amount > 0 else "-") + tr("UI_BUDGET_AMOUNT") % str(absi(amount)), GameView.to_view(at) + Vector2(0, -26), POP_TIME, amount > 0])
 
 
-func toast(text: String) -> void:
+func toast(text: String, force := false, after_fight := false) -> void:
+	# Azathoth round 3 (review): `after_fight` toasts (the certificates) wait until a boss fight is
+	# over, in their own slot, so nothing else (a death line, the boss-down hint) is held or lost.
+	if after_fight and _boss_up():
+		_toast_later = text
+		return
 	# v0.13 (Mark: "unreadable due to overlap"): never on top of the floor banner or a title card;
 	# it waits for them (the latest one waiting wins).
 	if _banner_time > 0.0 or _intro_time > 0.0:
@@ -246,7 +280,10 @@ func busy() -> bool:
 
 
 func reset_run() -> void:
+	# (v0.17: the down plate belongs to the run that ended; it never sits over the next one.)
+	_down_seed_time = 0.0
 	_toast_pending = ""
+	_toast_later = ""
 	_taunts.clear()
 	_pops.clear()
 	_banner_time = 0.0
@@ -327,6 +364,31 @@ func level_up(title: String, line: String) -> void:
 
 
 ## v0.3: the ending after the final boss, one line after another, then the bill.
+## Lore phase 4: the Hold Queue's sign ("You are number N", queue_n; -1: no sign) and the finale's
+## power-off (power_state 1: black and silent; 2: the "On?" prompt, power_t s into it).
+var queue_n := -1
+## Azathoth round 3: a toast held until the boss fight is over (toast's `after_fight`).
+var _toast_later := ""
+## Lore phase 4 improvement round: the ending's cinematic (no HUD, only the lines).
+var cinematic := false
+var power_state := 0
+var power_t := 0.0
+## The sign's plate (props/queue-sign.png) and the rectangle of its blank panel.
+var queue_sign_tex: Texture2D = null
+var now_serving_tex: Texture2D = null
+## Your ticket on the now-serving board (the number served is this less the queue number).
+const QUEUE_TICKET := 99
+## The board's two blank panels (props/now-serving.png).
+const SERVING_TOP := Rect2(4, 6, 96, 10)
+const SERVING_BOTTOM := Rect2(4, 19, 96, 10)
+const QUEUE_SIGN_AT := Vector2(52, 24)
+
+
+## Lore phase 4: an ending is still rolling.
+func ending_on() -> bool:
+	return _ending_time > 0.0
+
+
 func ending(lines: Array, bill: String) -> void:
 	_ending = lines
 	_ending_bill = bill
@@ -362,6 +424,51 @@ func hr_card(setup: String, punch: String) -> void:
 	queue_redraw()
 
 
+## The seed as the HUD shows it ("SEED ABCD2345"), "" without a run.
+func seed_line() -> String:
+	return tr("UI_SEED") % sim.rng.code if sim != null and sim.rng != null else ""
+
+
+## The bottom right corner's lines, bottom line first: the seed and the version; over them, on a
+## preview start, that this run began on a later floor and is not saved.
+func corner_lines() -> Array:
+	var version := tr("UI_VERSION") % str(ProjectSettings.get_setting("application/config/version", "?"))
+	var out := [tr("UI_SEED_VERSION") % [seed_line(), version] if not seed_line().is_empty() else version]
+	# (Not on the run's first screen: its card covers all but the line's last letters.)
+	if waiting:
+		return out
+	if preview_floor > 1:
+		out.append(tr("UI_PREVIEW_START") % preview_floor)
+	elif not_saved:
+		out.append(tr("UI_PREVIEW_NOT_SAVED"))
+	if not kit_name.is_empty():
+		out.append(tr("UI_KIT_LINE") % [kit_name.to_upper(), tr("UI_KIT_GOD_STATE_ON" if kit_god else "UI_KIT_GOD_STATE_OFF")])
+	if not preview_build.is_empty() and (preview_floor > 1 or not_saved):
+		out.append(tr("UI_PREVIEW_BUILD") % preview_build)
+	if seed_ignored:
+		out.append(tr("UI_SEED_IGNORED"))
+	return out
+
+
+## How to play this run's seed again, as the end-of-shift card and the down plate say it.
+func replay_line() -> String:
+	return tr("UI_SEED_REPLAY" if seeded else "UI_SEED_REPLAY_ALL")
+
+
+## The player went down on seed `code`: the seed and how to replay it, for DOWN_SEED_TIME s.
+func down_seed(code: String) -> void:
+	_down_seed = code
+	_down_seed_time = DOWN_SEED_TIME
+	queue_redraw()
+
+
+## The lines of down_seed() while they show ([] when not).
+func down_seed_lines() -> Array:
+	if _down_seed_time <= 0.0 or _down_seed.is_empty():
+		return []
+	return [tr("UI_SEED") % _down_seed, replay_line()]
+
+
 ## v0.9 (#40): the end-of-run card (Overwerk or home) on or off.
 func shift_over(on: bool) -> void:
 	_shift_over = on
@@ -393,7 +500,8 @@ func _hr_card() -> void:
 
 func _shift_card() -> void:
 	var w := 300.0
-	var box := Rect2(floorf((GameView.SIZE.x - w) / 2.0), floorf(GameView.SIZE.y / 2.0 - 36.0), w, 72.0)
+	# v0.17: two more lines, the run's seed and how to replay it.
+	var box := Rect2(floorf((GameView.SIZE.x - w) / 2.0), floorf(GameView.SIZE.y / 2.0 - 50.0), w, 102.0)
 	draw_rect(Rect2(0, BAND, GameView.SIZE.x, GameView.SIZE.y - BAND), Color(_c("ink"), 0.55))
 	draw_rect(box.grow(1.0), _c("ink"))
 	draw_rect(box, _c("night"))
@@ -401,7 +509,13 @@ func _shift_card() -> void:
 	_say_centred(_font, FONT_SIZE, tr("UI_SHIFT_OVER"), box.position.y + 20.0, _c("player"))
 	_say_centred(_small, SMALL_SIZE, tr("UI_OVERTIME_UNLOCKED"), box.position.y + 34.0, _c("uptime-on"))
 	_say_centred(_small, SMALL_SIZE, tr("UI_SHIFT_OVERTIME_TOUCH" if touch_on else "UI_SHIFT_OVERTIME"), box.position.y + 50.0, _c("paper"))
-	_say_centred(_small, SMALL_SIZE, tr("UI_SHIFT_HOME_TOUCH" if touch_on else "UI_SHIFT_HOME"), box.position.y + 62.0, _c("desk"))
+	# (On a chosen seed going home plays the same seed again: the line says so.)
+	var home := "UI_SHIFT_HOME_SEED" if seed_kept else "UI_SHIFT_HOME"
+	_say_centred(_small, SMALL_SIZE, tr(home + "_TOUCH" if touch_on else home), box.position.y + 62.0, _c("desk"))
+	draw_rect(Rect2(box.position.x + 12.0, box.position.y + 69.0, w - 24.0, 1.0), _c("slate"))
+	# The seed in the big face: there M and N, Z and 2 do not look alike (to copy it down).
+	_say_centred(_font, FONT_SIZE, seed_line(), box.position.y + 84.0, _c("fluorescent"))
+	_say_centred(_small, SMALL_SIZE, replay_line(), box.position.y + 95.0, _c("wall"))
 
 
 func boss_intro(boss_name: String, line: String) -> void:
@@ -417,6 +531,29 @@ func boss_intro(boss_name: String, line: String) -> void:
 ## Enemy one-liners (v0.2: "Enemies mogen one liners dropper in text boxes"): now and then a
 ## random enemy says a line of its type (or a helpdesk classic), from the visual stream.
 func _update_barks(dt: float) -> void:
+	_barks_inner(dt)
+	_voiceless_to_intercom()
+
+
+## Azathoth round 3 (the blind idiot god is voiceless, "mindless"): a line picked for a type with
+## `voiceless` comes over the intercom (the corner plate) instead of a bubble on its body; its
+## short words are dropped.
+func _voiceless_to_intercom() -> void:
+	if pack == null or _barks.is_empty():
+		return
+	var keep := []
+	for b in _barks:
+		var e: int = sim.enemies.slot_of(int(b[0]))
+		if e >= 0 and pack.enemy_defs()[sim.enemies.type[e]].get("voiceless", false):
+			# (never over a panel already up: an item, a chest, the floor's own intercom)
+			if not str(b[1]).begins_with("WORD_") and _say_time <= 0.0 and _note_time <= 0.0 and _lore_time <= 0.0:
+				say(tr("UI_INTERCOM"), tr(str(b[1])))
+			continue
+		keep.append(b)
+	_barks = keep
+
+
+func _barks_inner(dt: float) -> void:
 	var keep := []
 	for b in _barks:
 		b[2] -= dt
@@ -601,7 +738,8 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		if pp[2] > 0.0:
 			keep_pops.append(pp)
 	_pops = keep_pops
-	_seed_text = tr("UI_SEED") % sim.rng.code
+	_seed_text = seed_line()
+	_down_seed_time = maxf(_down_seed_time - dt, 0.0)
 	_room_text = "%s   %s" % [tr("UI_ROOM") % (sim.room_index + 1), tr("UI_FREED") % sim.defeated_total]
 	# As many item names as fit on the line.
 	_items_text = ""
@@ -617,8 +755,18 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		_room_text = "%s   %s" % [tr("UI_FLOOR") % (sim.floor_index + 1), tr("UI_FREED") % sim.defeated_total]
 		if not sim.level_cfg.is_empty():
 			_room_text = "%s   %s   %s" % [tr("UI_FLOOR") % (sim.floor_index + 1), tr("UI_LEVEL") % sim.level, tr("UI_FREED") % sim.defeated_total]
+	# Round 3: in the ending's cinematic only the ending runs; toasts, the achievement plate and
+	# everything else wait (they show after the credits).
+	if cinematic and not paused:
+		_ending_time -= dt
+		queue_redraw()
+		return
 	if not waiting and not options_open and menu_page < 0 and not paused:
 		_toast_time -= dt
+		# (lore round 3: and never in the dark, the "On?" or the ending: they wait for the light)
+		if _toast_pending.is_empty() and not _toast_later.is_empty() and _toast_time <= 0.0 and not _boss_up() and power_state == 0 and not cinematic:
+			_toast_pending = _toast_later
+			_toast_later = ""
 		if not _toast_pending.is_empty() and _banner_time <= 0.0 and _intro_time <= 0.0:
 			_toast_text = _toast_pending
 			_toast_time = TICKER_TOAST
@@ -931,6 +1079,14 @@ func _slot(i: int, step: float, per_row: int) -> Vector2:
 func _draw() -> void:
 	if sim == null:
 		return
+	# Lore phase 4 improvement round: while the quarter 3 ending rolls, only its lines (no HUD).
+	if cinematic:
+		# (the dark and "On?" belong to the cinematic too: the drain hands over to them)
+		if power_state > 0:
+			_power_overlay()
+			return
+		_ending_plates()
+		return
 	draw_rect(Rect2(0, 0, GameView.SIZE.x, BAND), _c("ink"))
 	draw_rect(Rect2(0, BAND - 1, GameView.SIZE.x, 1), _c("slate"))
 	# v0.3: the xp towards the next level as a teal line along the band's bottom edge.
@@ -961,9 +1117,17 @@ func _draw() -> void:
 	_player_statuses()
 	_say(_small, SMALL_SIZE, _room_text, Vector2(122, 7), _c("paper"))
 	_say(_small, SMALL_SIZE, _items_text, Vector2(122, 16), _c("wall"))
-	# The build version, always visible (bottom right), so a screenshot says which build it is.
-	_say(_small, SMALL_SIZE, tr("UI_VERSION") % str(ProjectSettings.get_setting("application/config/version", "?")),
-		Vector2(GameView.SIZE.x - 3, GameView.SIZE.y - 2), Color(_c("wall"), 0.8), true)
+	# The build version, always visible (bottom right), so a screenshot says which build it is;
+	# v0.17 the run's seed before it (never in the quarter 3 cinematic: that returned above), and
+	# on a preview start a line over them.
+	var corner := corner_lines()
+	for k in corner.size():
+		var at := Vector2(GameView.SIZE.x - 3, GameView.SIZE.y - 2 - k * 10.0)
+		if _small != null:
+			# On an ink plate, so the lines read on any wall and (the preview line) a light floor.
+			var cw := ceilf(_small.get_string_size(corner[k], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x)
+			draw_rect(Rect2(at.x - cw - 3, at.y - 7, cw + 6, 9), Color(_c("ink"), 0.7 if k == 0 else 0.85))
+		_say(_small, SMALL_SIZE, corner[k], at, Color(_c("paper"), 0.75) if k == 0 else _c("fluorescent"), true)
 	if options_open:
 		_options()
 		return
@@ -982,7 +1146,7 @@ func _draw() -> void:
 		_flush_bubbles()
 		_shift_card()
 		return
-	if _toast_time > 0.0 and not _toast_text.is_empty():
+	if _toast_time > 0.0 and not _toast_text.is_empty() and power_state == 0:
 		# v0.14 (Mark: "blocks view, sticks too long"): a toast (an item, the intercom, a
 		# certificate) is the same small ticker under the HUD band, never in the middle of the room.
 		var tl := _wrap_words(_small, SMALL_SIZE, _toast_text, TICKER_WRAP)
@@ -997,11 +1161,18 @@ func _draw() -> void:
 	# v0.15d (Mark, 18 Dec 2026: "the top banner blocks talk balloons. I think it should be the
 	# reverse"): the speech bubbles are the top layer of the room, over the floor banner, the
 	# ticker and the panels; only a card (the HR card, the intro, the shift's end) covers them.
+	_offscreen_marks()
 	_flush_bubbles()
 	if _hr_time > 0.0 and not _hr_setup.is_empty():
 		_hr_card()
+	# v0.17 down: the seed of the run that ended and how to replay it, on the top wall under the
+	# ticker (the player's hitbox is drawn over the HUD, and the player stands in the room).
+	var down := down_seed_lines()
+	for pass_ in 2:
+		for k in down.size():
+			# (The seed in the big face, as on the end-of-shift card.)
+			_plated(_font if k == 0 else _small, FONT_SIZE if k == 0 else SMALL_SIZE, down[k], 62.0 + k * 10.0, pass_ == 0, pass_ == 1)
 	if show_debug:
-		_say(_small, SMALL_SIZE, _seed_text, Vector2(16, 40), _c("fluorescent"))
 		_say(_small, SMALL_SIZE, tr("UI_DEBUG") % [sim.proj.count, sim.proj.merges, sim.proj.flat_conversions, tick_ms, Engine.get_frames_per_second()],
 			Vector2(16, 30), _c("fluorescent"))
 
@@ -1015,13 +1186,13 @@ func _floor_ui() -> void:
 			var key := "STATUS_ONBOARDING" if sim.active_item == null or "card" in sim.active_item.tags else "STATUS_STRIKE"
 			if sim.active_item != null and sim.active_item.active.has("bubble"):
 				key = str(sim.active_item.active["bubble"])
-			_queue_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -44), tr(key), true)
+			_queue_bubble(GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -44), tr(key), true)
 	for t in _taunts:
 		for e in sim.enemies.count:
 			if sim.enemies.alive[e] != 0 and sim.enemies.type[e] == t[0]:
 				# Round 4: a boss's taunt waits while it acts out a move, like the barks.
 				if not _acting(e):
-					_queue_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -62), t[1])
+					_queue_bubble(GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -62), t[1])
 				break
 	for b in _barks:
 		var e := sim.enemies.slot_of(b[0])
@@ -1032,7 +1203,7 @@ func _floor_ui() -> void:
 		if e >= 0:
 			# v0.10: a chant is already the deep's own words: never drifted or swapped for a cry.
 			var said := tr(b[1]) if str(b[1]).begins_with("ELDRITCH_CHANT_") else speak(tr(b[1]), int(b[0]))
-			_queue_bubble(GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -50), said)
+			_queue_bubble(GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -50), said)
 	for b in _free_bubbles:
 		_queue_bubble(b[0], b[1])
 	if objects != null:
@@ -1055,7 +1226,7 @@ func _floor_ui() -> void:
 		elif cooler_near and _say_time <= 0.0:
 			prompt = tr("UI_USE_COOLER")
 		if not prompt.is_empty():
-			_queue_bubble(GameView.to_screen(sim.player_pos) + Vector2(0, -34), prompt, true)
+			_queue_bubble(GameView.to_view(sim.player_pos) + Vector2(0, -34), prompt, true)
 		var ped = objects.pedestal_near()
 		if ped != null and ped.item != null:
 			_panel(tr(ped.item.name), tr(ped.item.flavor), 214.0)
@@ -1065,7 +1236,7 @@ func _floor_ui() -> void:
 		for p in sim.pickups:
 			if p.kind == "shop":
 				var tag := tr("UI_BUDGET_AMOUNT") % str(p.text)
-				var at := GameView.to_screen(p.pos) + Vector2(0, 16)
+				var at := GameView.to_view(p.pos) + Vector2(0, 16)
 				var tw := _small.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x if _small != null else 0.0
 				draw_rect(Rect2(floorf(at.x - tw / 2.0 - 2), at.y - 7, ceilf(tw) + 4, 9), _c("ink"))
 				_say(_small, SMALL_SIZE, tag, Vector2(floorf(at.x - tw / 2.0), at.y), _c("uptime-on") if sim.budget >= p.text else _c("wall"))
@@ -1075,6 +1246,12 @@ func _floor_ui() -> void:
 		c.a = 1.0 if t < 0.7 else (1.0 - t) / 0.3
 		var tw := _small.get_string_size(pp[0], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x if _small != null else 0.0
 		_say(_small, SMALL_SIZE, pp[0], (pp[1] + Vector2(-tw / 2.0, -14.0 * t)).floor(), c)
+	# Lore phase 4: the power switch's prompt while the player stands in reach.
+	if sim != null and sim.finale_on and _small != null:
+		var fin: Dictionary = pack.enemy_defs()[sim.floor.boss_type].get("finale", {}) if sim.floor != null and sim.floor.boss_type >= 0 else {}
+		if sim.player_pos.distance_to(sim.finale_pos) <= float(fin.get("reach", 48.0)):
+			# Improvement round: on touch it is three taps (each tap holds a second).
+			_queue_bubble(GameView.to_view(sim.finale_pos) + Vector2(0, -32), tr("FINALE_TAP" if touch_on else "FINALE_HOLD"), true)
 	_minimap()
 	_boss_bar()
 	if _lore_time > 0.0:
@@ -1085,16 +1262,27 @@ func _floor_ui() -> void:
 		_ticker(_intro_name, _wrap_words(_small, SMALL_SIZE, _intro_line, TICKER_WRAP).slice(0, TICKER_LINES), _intro_time)
 	elif _banner_time > 0.0:
 		_ticker(_banner_title, _banner_lines, _banner_time)
+	# (the queue sign over the ticker: it sits in the band's corner and must stay readable)
+	_queue_sign()
 	if _note_time > 0.0 and _lore_time <= 0.0:
 		_panel(_note_title, _note_text, 206.0)
 	if _level_time > 0.0:
 		_plated(_font, FONT_SIZE, _level_title, 140.0)
 		_plated(_small, SMALL_SIZE, _level_line, 152.0)
+	if power_state > 0:
+		_power_overlay()
+		return
+	_ending_plates()
+
+
+func _ending_plates() -> void:
 	if _ending_time > 0.0 and not _ending.is_empty():
 		var k := clampi(int((ENDING_LINE * (_ending.size() + 1) - _ending_time) / ENDING_LINE), 0, _ending_lines.size() - 1)
 		var wrapped: PackedStringArray = _ending_lines[k]
+		# Round 5: in the quarter 3 cinematic the lines sit in the lower third, clear of Rack 0.
+		var top := 228.0 if cinematic else 80.0
 		for j in wrapped.size():
-			_plated(_font, FONT_SIZE, wrapped[j], 80.0 + j * 18.0)
+			_plated(_font, FONT_SIZE, wrapped[j], top + j * 18.0)
 
 
 ## v0.14 the Super Senior meter: a thin bar in the band's top right corner (left of the card),
@@ -1204,7 +1392,35 @@ func _queue_bubble(tip: Vector2, text: String, prompt := false) -> void:
 	_bubble_queue.append([tip, text, prompt])
 
 
+## Lore round 3 (the review: "the pipers in the corners go off screen with no indicator, though they
+## halve the damage he takes"): in a hall larger than the screen, a small lilac arrow at the
+## screen's edge points at each piper (an enemy with a `pool`) the camera does not show.
+func _offscreen_marks() -> void:
+	if pack == null or sim.room == null or sim.room.screen.size == RoomLayout.SCREEN.size:
+		return
+	# (inset, and below the invoice slip in the top right corner, so it never covers the HUD)
+	var lo := Vector2(9, 44)
+	var hi := Vector2(GameView.SIZE) - Vector2(9, 9)
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] == 0 or float(pack.enemy_defs()[sim.enemies.type[e]].get("pool", 0.0)) <= 0.0:
+			continue
+		var v := GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -16)
+		if v.x >= 0.0 and v.y >= BAND and v.x < GameView.SIZE.x and v.y < GameView.SIZE.y:
+			continue
+		var at := v.clamp(lo, hi).round()
+		var dir := (v - at).normalized()
+		var side := dir.orthogonal()
+		var pts := PackedVector2Array([at + dir * 8.0, at - dir * 3.0 + side * 6.0, at - dir * 3.0 - side * 6.0])
+		draw_colored_polygon(pts, Color("#14121C"))
+		var inner := PackedVector2Array([at + dir * 6.0, at - dir * 1.5 + side * 4.0, at - dir * 1.5 - side * 4.0])
+		draw_colored_polygon(inner, Color("#C9B2FF"))
+
+
 func _flush_bubbles() -> void:
+	# Lore phase 4: nothing talks while the power is off.
+	if power_state > 0:
+		_bubble_queue.clear()
+		return
 	for b in _bubble_queue:
 		_bubble(b[0], b[1], b[2])
 	_bubble_queue.clear()
@@ -1229,13 +1445,37 @@ func _bubble(tip: Vector2, text: String, prompt := false) -> void:
 				top = BAND + 22.0
 				break
 	box.position.y = clampf(box.position.y, top, GameView.SIZE.y - box.size.y - 2.0)
+	# Phase 4 prep (agy: "white boxes cover the player and the shots"): a bubble never sits on
+	# the player: it steps aside, away from the player, or else below its speaker; if it still
+	# touches the player it is drawn see-through. Prompts (the player's own) stay put.
+	var see_through := false
+	if not prompt and sim != null:
+		var feet := GameView.to_view(sim.player_pos)
+		var pr := Rect2(feet.x - 9.0, feet.y - 32.0, 18.0, 36.0)
+		if box.intersects(pr):
+			var side := box
+			side.position.x = pr.end.x + 4.0 if tip.x >= feet.x else pr.position.x - box.size.x - 4.0
+			side.position.x = clampf(side.position.x, 2.0, GameView.SIZE.x - box.size.x - 2.0)
+			var below := box
+			below.position.y = clampf(tip.y + 30.0, top, GameView.SIZE.y - box.size.y - 2.0)
+			if not side.intersects(pr):
+				box = side
+			elif not below.intersects(pr):
+				box = below
+			else:
+				see_through = true
 	var bg := _c("ink") if prompt else _c("paper")
 	var fg := _c("paper") if prompt else _c("ink")
-	draw_rect(box.grow(1.0), _c("ink"))
+	if see_through:
+		bg.a = 0.45
+		fg.a = 0.7
+	draw_rect(box.grow(1.0), Color(_c("ink"), 0.5) if see_through else _c("ink"))
 	draw_rect(box, bg)
-	var tx := clampf(tip.x, box.position.x + 3.0, box.end.x - 4.0)
-	draw_rect(Rect2(tx - 1.0, box.end.y, 3.0, 1.0), bg)
-	draw_rect(Rect2(tx, box.end.y + 1.0, 1.0, 1.0), bg)
+	# The tail only when the bubble still sits over its speaker (a moved bubble has none).
+	if tip.y >= box.end.y and tip.x >= box.position.x and tip.x <= box.end.x:
+		var tx := clampf(tip.x, box.position.x + 3.0, box.end.x - 4.0)
+		draw_rect(Rect2(tx - 1.0, box.end.y, 3.0, 1.0), bg)
+		draw_rect(Rect2(tx, box.end.y + 1.0, 1.0, 1.0), bg)
 	for k in lines.size():
 		draw_string(_small, Vector2(box.position.x + 3.0, box.position.y + 8.0 + k * 8.0), lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE, fg)
 
@@ -1274,6 +1514,11 @@ func _corner_panel(title: String, body: String) -> void:
 		w = maxf(w, _small.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x)
 	var h := 14.0 + lines.size() * 9.0
 	var box := Rect2(6, GameView.SIZE.y - h - 6.0, ceilf(minf(w, CORNER_W - 12.0)) + 12.0, h)
+	# Phase 4 prep: the plate moves to the other bottom corner while the player stands under it.
+	if sim != null:
+		var feet := GameView.to_view(sim.player_pos)
+		if box.grow(10.0).has_point(feet) or box.grow(10.0).has_point(feet + Vector2(0, -24)):
+			box.position.x = GameView.SIZE.x - box.size.x - 6.0
 	draw_rect(box.grow(1.0), _c("ink"))
 	draw_rect(box, Color(_c("night"), 0.92))
 	draw_rect(box, _c("slate"), false, 1.0)
@@ -1806,3 +2051,76 @@ func money(v: float) -> String:
 func _money(v: float) -> String:
 	var s := "%.2f" % v
 	return s.replace(".", tr("UI_DECIMAL_MARK"))
+
+
+## Lore phase 4: centred text at height `y` (game pixels).
+func _centred_text(font: Font, size: int, text: String, y: float, col: Color) -> void:
+	if font == null:
+		return
+	var tw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	_say(font, size, text, Vector2(floorf((GameView.SIZE.x - tw) / 2.0), y), col)
+
+
+## Lore phase 4: the Hold Queue's sign on the back wall: "You are number N in the queue" (N rooms
+## between you and the boss), "You are next" at 1, and in the boss room "Connecting you now".
+func _queue_sign() -> void:
+	if queue_n < 0 or _small == null:
+		return
+	# (round 3: never together with a ticker plate: the sign waits until the banner has gone)
+	if _intro_time > 0.0 or _banner_time > 0.0 or _toast_time > 0.0:
+		return
+	# Round 4: the "now serving" board when the theme has it: the number being served (your ticket
+	# less the rooms still between you and the boss) over your place in the queue.
+	if now_serving_tex != null:
+		_now_serving()
+		return
+	var key := "QUEUE_NOW" if queue_n == 0 else ("QUEUE_NEXT" if queue_n == 1 else "QUEUE_NUMBER")
+	var text := tr(key) % queue_n if key == "QUEUE_NUMBER" else tr(key)
+	var tw := _small.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x
+	var w := maxf(72.0, ceilf(tw) + 12.0)
+	var at := QUEUE_SIGN_AT
+	if queue_sign_tex != null and tw + 12.0 <= queue_sign_tex.get_width():
+		draw_texture(queue_sign_tex, at)
+		w = queue_sign_tex.get_width()
+	else:
+		draw_rect(Rect2(at, Vector2(w, 14)).grow(1.0), _c("desk"))
+		draw_rect(Rect2(at, Vector2(w, 14)), Color("#0E1A12"))
+	var blink := queue_n == 1 and (Time.get_ticks_msec() / 500) % 2 == 0
+	# (the sign's blank panel: x 4-67, y 7-18 of props/queue-sign.png)
+	_say(_small, SMALL_SIZE, text, Vector2(floorf(at.x + (w - tw) / 2.0), at.y + (14.0 if queue_sign_tex != null else 10.0)), Color("#9DFFB2") if not blink else Color("#E9FFE9"))
+
+
+
+func _now_serving() -> void:
+	var at := QUEUE_SIGN_AT
+	draw_texture(now_serving_tex, at)
+	var lines := [tr("QUEUE_SERVING") % (QUEUE_TICKET - queue_n), tr("QUEUE_NEXT") if queue_n == 1 else tr("QUEUE_NUMBER") % queue_n]
+	var rects := [SERVING_TOP, SERVING_BOTTOM]
+	var blink := queue_n == 1 and (Time.get_ticks_msec() / 500) % 2 == 0
+	for k in 2:
+		var r: Rect2 = rects[k]
+		var tw := _small.get_string_size(lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, SMALL_SIZE).x
+		var col := Color("#FFC36A") if k == 0 else (Color("#E9FFE9") if blink else Color("#9DFFB2"))
+		_say(_small, SMALL_SIZE, lines[k], Vector2(floorf(at.x + r.position.x + (r.size.x - tw) / 2.0), at.y + r.position.y + 8.0), col)
+
+
+
+## Azathoth round 3: a boss (rank 2) is in the room.
+func _boss_up() -> bool:
+	if sim == null:
+		return false
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
+			return true
+	return false
+
+
+
+## Lore phase 4: off. Black, nothing, then the question.
+func _power_overlay() -> void:
+	draw_rect(Rect2(Vector2.ZERO, Vector2(GameView.SIZE)), Color(0, 0, 0, 1))
+	if power_state == 2:
+		var blink := int(power_t * 2.0) % 2 == 0
+		_centred_text(_font, FONT_SIZE, tr("FINALE_ON") + (" _" if blink else "  "), 136.0, _c("paper"))
+		if power_t >= 10.0:
+			_centred_text(_small, SMALL_SIZE, tr("FINALE_INTERCOM"), 160.0, _c("wall"))

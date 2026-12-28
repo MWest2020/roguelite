@@ -860,3 +860,476 @@ Open:
 - the AV racks hiding him when he stands behind one;
 - more of the audience row on screen (it is cut at the bottom wall);
 - the pillars' count and size.
+
+## 17. Phase 4 built (27 Dec 2026): the Hold Queue, Azathoth and the ending
+
+First, for every floor: speech bubbles step away from the player (else drop below their speaker, else are drawn see-through); the bottom-left plate moves off the player; every remaining full ring is drawn on whole pixels (PR #140).
+
+### Floor 16, the Hold Queue (`floors.json` band `queue`)
+
+- **Look:** the void past the portal (`room/queue/`): a nebula back wall with a held line, a worn carpet over the void, fragments of earlier floors floating beyond its edges. No office furniture (`decor` false).
+- **Sign:** "You are number N" on every room's sign: `FloorMap.rooms_to_boss`, a breadth-first count; "You are next" at 1. The hall itself has no sign (the boss bar is there).
+- **Music:** our own hold-music loop (`hold_queue`) gets louder as N goes down: -12 dB far away, full at 1 (`game/music.gd` `set_extra`).
+- **Three parties:** the waves mix the Platform (developers, programmers, prototypes), the Greats (the deep ones, marketeers, influencers) and the Outer (researchers, the ethics board, consultants). The band's own `rivals` make them shove and fight each other; floors 1-15 keep their own rivals (`CoreSim._is_rival`).
+- **Canteen:** the host is a piper on his break (`host` piper).
+
+### Azathoth, Rack 0 (`boss_azathoth`)
+
+- **Blind** (`blind`): it aims only at `CoreSim.heard_pos`.
+  - That spot updates on every shot or swing (`_noise`), unless the player stands in a piper's pool (`pool`), where the hold music drowns it.
+  - After 6 s of quiet it finds you ("Are you still there?").
+  - Its closing rings close round the heard spot.
+  - The game marks the heard spot with a pixel ripple.
+- **The pipers** (`de_piper`, arena `guards`): four in the corners.
+  - Each has a pool of light and fires slow note puffs.
+  - Each piper still playing takes an eighth off Azathoth's damage, half with all four (`pattern.guard_by`, `guard_each`).
+  - Its own blind shots hurt them (`hit_by_boss`), so it can be baited.
+  - Each silenced piper takes a stem out of the hold music (four stems in step, `music.gd` `stems_on`).
+- **The dashboard tiles** (arena `tiles`): four KPI tiles orbit it and stop shots both ways, and shove the player out (no shelter). They speed up per phase (`tiles_speed`).
+- **Phases:**
+  - *Estimated wait*: diamonds at the heard spot, the snore's packet ring.
+  - *Your call is important to us* (70 %): the callers on hold come first, then equaliser walls.
+  - *All our agents are busy* (40 %): B.U.D.D.Y. 2.0 clamps on (the clamped sheet, its auto-piper, whose chime gives your spot away), then the cable whip with a Toxic patch at the heard spot, and the closing ring.
+  - Each phase is named on the ticker (`phase_ticker`).
+- **The finale** (`finale`): freed, it leaves the power switch.
+  - Hold use for 3 s in reach; the progress stays if you step off. Two auto-pipers harass you meanwhile. The hall's doors stay shut until it is off; in overtime the hall comes back without the finale.
+  - Then black and silence for 3 s, "On?", and after 10 s the intercom asks the game's title.
+  - Use turns it on: END_Q3_0..3, the credits (the title screen's roles), then "Monday, 09:00. Ticket #1".
+- **The Power Button** (`b_power_button`): an active item that turns everything off and on again once per floor (a shockwave without damage that clears every shot). It is unlocked by the achievement *Off and On Again* (counter `q3_done`).
+
+**Balance** (the bot, god mode, kit build, the same three seeds):
+
+| | Nyarlathotep (floor 15) | Azathoth (floor 16) |
+|---|---|---|
+| Fight times | 171, 93, 306 s | 214, 149, 847 s at hp 120 (280, 210, 867 s at hp 170) |
+
+Lowering the hit points barely moved the slowest seed: the bot camps in a pool and the tiles eat its shots. After the review fixes (the guard per piper, the tiles shove the player out, one tile fewer, the callers every 14 s), the same seeds took **193, 138 and 504 s**, about 1.1 to 1.7 times Nyarlathotep's.
+
+**Rescore at f2c83c1:**
+
+| Area | Opus | agy |
+|---|---|---|
+| Code | 7.5 | – |
+| Boss design | 6.5 | 5 |
+| Art | 7 | 4 |
+| Floor 16 | 6.5 | 4 |
+| Finale/ending | 7.5 | 4 |
+| Polish | 6 | 3 |
+
+Fixed after the rescore:
+- the boss-down banner says the switch is there, not "take the stairs";
+- the switch sits below the rack;
+- no options and no hitbox marker in the dark;
+- Rack 0 and the pipers keep their own colours (`untinted`; agy: the band's wash made the beige rack lavender);
+- the queue sign moved clear of the ticker.
+
+Open:
+- agy wants the mock's dark raised-floor server hall instead of the carpet;
+- the HUD, pedestals and stairs hidden during the ending;
+- directional volleys rather than rings, so baiting by sound matters more;
+- faction colours;
+- the beam's noise and the stems' crossfade.
+
+## 18. Improvement round on phase 4 (27 Dec 2026)
+
+The coordinator's list after the phase 4 rescores:
+
+1. **The Centre's own floor:** an arena's `base` (a room base for the boss room, `room_view.gd` `_arena_base`). Rack 0's hall is a dark raised computer floor (`room/queue/hall.png`):
+   - perforated tiles, violet light through the seams;
+   - cables running to the walls;
+   - lighter spots for the pipers;
+   - a dimmed back wall with dead status lights.
+2. **The ending as a cinematic:** while the quarter 3 ending and the credits roll, the HUD, the pedestals, the way up and the drops are hidden (`hud.cinematic`, `object_layer.set_cinematic`); only the lines show.
+3. **Aimed volleys:** the snore is now three short volleys of packets at the heard spot instead of a ring round the rack, so moving after a shot matters.
+4. **Colours per party** (band `type_tints`): the Platform cold cyan, the Greats sea green, the Outer violet, on floor 16 only.
+5. **The beam is heard:** a beam makes noise every 0.25 s.
+6. **Crossfades:** the stems fade in while the room's loop fades out, and back, over 0.6 s.
+7. **Touch:** each tap on USE adds a third of the hold, so three taps switch it off, quick or slow. The prompt says so on touch.
+
+The queue sign now draws over the ticker (a champion banner had covered it).
+
+**Not judged by ear:** the hold music and its four stems have only been checked by numbers (loudness, sync, that the stems sum to the mix). A 55 s mp3 for listening (the queue loop rising, then the four stems dropping one by one) is in `~/.local/state/experiments/roguelite-lore4/roguelite-hold-music.mp3`.
+
+## 19. Round 3 on phase 4 (27 Dec 2026)
+
+The open points of §18's rescores:
+
+- **Sign and banner:** the queue sign waits while a ticker plate (a banner, a title card, a toast) is on screen; they never overlap.
+- **The cinematic:**
+  - in the dark and in the ending, the touch buttons, the drifting junk and the familiars are hidden (the touch buttons come back for "On?");
+  - toasts and the achievement plate wait until after the credits;
+  - Rack 0 stays in its hall, switched off and dark (`object_layer._husk`), also during the ending.
+- **The hall:** no drifting office junk (`arena.still`).
+- **Party colours that read apart:** cyan, amber and violet, through `PartyTint` on every path: the walk, the anim sheets, the held props and the freed colleague's frames.
+- **The heard spot:** a pixel reticle on the floor (an ink-edged ring with four ticks and a dot, breathing), with a double ripple each time it hears you.
+- **The crossfade bump:** a quick way back into the hall fades the loop out from where it was; the first loop after the stems fades in from silence.
+- **Behaviour tests** (`tests/unit/test_phase4_view.gd`): the party colours differ in hue; the stems and the loop fade (no hard cut); the snore's packets fly at the heard spot; the beam gives the player away.
+- **Balance re-measured** (the bot, the same seeds, after the aimed volleys, the beam's noise and the guard per piper): Azathoth **115, 138, 390 s** against Nyarlathotep's 171, 93, 306 s, about 0.7 to 1.5 times.
+
+## 20. Round 4 on phase 4 (27 Dec 2026)
+
+**Bugs from §19's rescore**
+- The freed colleagues' animations are cleared at the power-off (they stepped only with the sim, so one stood frozen in the dark and the ending).
+- The husk waits until Rack 0's own freed animation is over (no two Racks), and stands on main.gd's FEET line (it sat 14 px high).
+- A dropped prop takes the party colour.
+- The reticle sits at the player's feet with even ticks.
+- The colour test measures the colour you see: each party's corrupted sprites times their tint under the band's real wash.
+
+**Queue architecture** (rooms.json templates with `band` queue, named by the band's `room_templates`; every other band draws from the templates without a `band`, the same list as before)
+- `wachtrij_lanes` and `wachtkamer`:
+  - belt barriers on chrome stanchions as lanes: they block walking, not shots;
+  - rows of waiting chairs as cover;
+  - a take-a-number dispenser.
+- No desks along the walls (`desks` [0, 0]) and no computers (`screens` [0, 0]) on floor 16.
+- A "now serving" board on the back wall ties the queue to the number: "Now serving: 99 - N" over "You are number N".
+
+**Parties that read** (measured on the corrupted sprites):
+- the Platform: developers, programmers, account managers, in cyan;
+- the Greats: customers, engagement farmers, ambassadors, in amber (no green Dagon);
+- the Outer: researchers, printers, influencers, in violet.
+
+**Bounds**
+- The queue bases' carpet runs up to the back wall's foot (no starry strip where colleagues seemed to stand in space).
+- The band's `space` (1.35) widens the colleagues' personal space so the crowd keeps apart.
+- The board hangs in the cleared top-left corner.
+
+## 21. Round 5 on phase 4, the last before Mark's playtest (27 Dec 2026)
+
+- **The real floor 16 everywhere:** the band-only templates now reach every test, probe and fuzzer caller (`band_templates`). A test checks that each band template id exists.
+- **The queue as a lane:**
+  - `wachtrij_slinger`: three belt rows whose gaps alternate, so the lane winds up to a service counter by the back wall, with the dispenser beside it; chairs on the other side.
+  - `wachtkamer_balie`: a two-row switchback to the counter, and chairs.
+  - The belts' obstacle now covers their drawn depth, so colleagues stop at them instead of standing in them.
+  - A band `wall_space` (40) keeps walking colleagues off the walls, so the crowd no longer pins the player at the side they came in.
+- **A waiting room's floor:** light vinyl tiles in a checker with a border band, wall to wall, with no void inside the walls (shots end at the wall).
+- **Amber that reads:** the full party colour (`PartyTint` weight 1.0), a stronger amber, and the Greats twice as often in the mix. The measured saturation of the amber on their sprites is at least 0.45.
+- **Staging:**
+  - the board sits clear of the HUD's status icons;
+  - the ending's lines sit in the lower third, clear of the rack;
+  - the green status lamp is 4 px with a glow.
+
+## 22. Azathoth, the idiot god: a lore check and the redesign (27 Dec 2026)
+
+Mark (mail, 27 Dec 2026, 10:46): "Azathoth moet een cosmic horror zijn, geen mainframe. Het kan het mainframe overgenomen hebben in zijn slaap, maar check lore accuracy. Azathoth is the idiot god."
+
+### What the canon says
+
+These are Lovecraft's own texts, all public domain (he died in 1937), read at hplovecraft.com. The quotes are verbatim.
+
+- **The Dream-Quest of Unknown Kadath** (the warning in the cavern of flame, early in the text):
+  - "that last amorphous blight of nethermost confusion which blasphemes and bubbles at the centre of all infinity";
+  - "the boundless daemon-sultan Azathoth, whose name no lips dare speak aloud";
+  - "amidst the muffled, maddening beating of vile drums and the thin, monotonous whine of accursed flutes";
+  - "to which detestable pounding and piping dance slowly, awkwardly, and absurdly the gigantic ultimate gods";
+  - "the blind, voiceless, tenebrous, mindless Other Gods whose soul and messenger is the crawling chaos Nyarlathotep".
+  - Later, the merchants' galley: "the ultimate nighted throne of the daemon Azathoth in the formless central void".
+- **The Haunter of the Dark** (Blake's delirium, the night of 30 July): "the blind idiot god Azathoth, Lord of All Things, encircled by his flopping horde of mindless and amorphous dancers, and lulled by the thin monotonous piping of a daemoniac flute held in nameless paws". Here Nyarlathotep is called an "avatar", not a messenger.
+- **The Dreams in the Witch House:**
+  - "the throne of Chaos where the thin flutes pipe mindlessly";
+  - "the mindless entity Azathoth, which rules all time and space from a curiously environed black throne at the centre of Chaos";
+  - "that ultimate void of Chaos wherein reigns the mindless daemon-sultan Azathoth".
+  - Nyarlathotep is "the deputy or messenger of hidden and terrible powers".
+- **Fungi from Yuggoth, XXII "Azathoth":**
+  - "Here the vast Lord of All in darkness muttered";
+  - "They danced insanely to the high, thin whining / Of a cracked flute clutched in a monstrous paw";
+  - the daemon: "I am His Messenger" (the body of the sonnet names neither god).
+- **"Azathoth" (the 1922 fragment)** uses the name only as its title. Its prose describes a dreamer, not the god.
+- **"Nuclear chaos"** is not in these five texts. As far as I know, the phrase is in The Whisperer in Darkness; I did not check that text this round.
+
+### What follows for the game
+
+- **Kept, because it is canon:**
+  - Azathoth is blind and mindless, so the hunt by sound stays: he cannot see you, he only hears.
+  - The thin, monotonous piping lulls him ("lulled by the thin monotonous piping", The Haunter of the Dark): the four pipers stay, as the hold music that lulls him.
+  - The mindless dancers circle him.
+  - Nyarlathotep, the boss of floor 15, comes before him. In the Dream-Quest he is "soul and messenger" of the Other Gods; only the Fungi sonnet's daemon says "I am His Messenger", and that sonnet's body names neither god. So "Azathoth's messenger" is a fair reading, not a quote.
+- **Our own conceit, not canon:** no text calls Azathoth asleep or waking. He is "lulled", he "gnaws hungrily", "in darkness muttered". "Asleep in the rack" and "sleeps again" are the game's reading of "lulled", on Mark's word ("in zijn slaap").
+- **Changed:**
+  - Azathoth is the god, not the machine. Asleep, he has seeped into Rack 0, the oldest thing in the building; the rack is only his vessel.
+  - **Phase 1:** the possessed mainframe.
+  - **Phase 2 (70 %):** the rack bursts, and the formless, bubbling, blind mass pours out behind it, far too big for the hall. The orbiting tiles turn into his amorphous dancers.
+  - **Phase 3 (40 %):** B.U.D.D.Y. 2.0 clamps onto the mass to "migrate" him, as before.
+- **The ending, in canon terms:**
+  - The power switch cuts the vessel. In the dark, he drains back out of the building, beyond the queue.
+  - When you turn it on again, the hold music starts again: the piping that lulls him. Far beyond the queue, the blind god stops bubbling and sleeps.
+  - The joke stays: the hold music is load-bearing.
+- **Not used:**
+  - any later or modern design of him;
+  - drums as a mechanic: they are only in the Dream-Quest's scene, and the hold music's beat stem already carries them.
+
+### Built
+
+- **Phase 1:** the possessed rack. A faint violet seep leaks at its seams, and a slow bubble rises behind the smoked glass.
+- **Phase 2 (70 %):** the rack bursts.
+  - A crack splits it, the front is torn open, the reels hang loose, and a blind, starry, bubbling mass spills out over the plinth. It does every move itself.
+  - Behind it, the god: a formless heap of void with stars, bubbles, short pseudopods and pale blind bulges, far too big for the hall (`props/azathoth-mass.png`). It grows out of the rack over a second, with a puff of starry void at the burst.
+  - The orbiting tiles become his mindless amorphous dancers.
+  - The ticker: "Your call has been picked up. By something very big."
+- **Phase 3 (40 %):** B.U.D.D.Y. 2.0's teal clamps and cables on the mass ("Migrating core to the cloud: 2 %").
+- **The sheets now change at the roar.** Only a boss whose phase opens with a crawl (Nyarlathotep) waits for it. Until now Rack 0 kept its first sheet all fight, and so did B.U.D.D.Y. 2.0, whose cracked screen now shows at 50 % as it was drawn to.
+- **Lines (NL and EN):**
+  - the bestiary (the blind idiot god asleep in his vessel);
+  - the switch's banner ("the thing from the rack sinks back");
+  - the ending: the hold music starts again, and "far beyond the queue, something vast and blind stops bubbling. It sleeps again."; the last line is "Leave the music on.";
+  - one intercom bark ("The pipers play. He sleeps. Keep it that way.").
+- **Balance** (the bot, the same seeds): Azathoth **112, 163, 600 s** against Nyarlathotep's 171, 93, 306 s. The slow seed went from 390 to 600 s (36,006 ticks: a real kill, not a cap). The boss's attacks are unchanged; the probe now builds floor 16's real rooms on the way.
+
+## 23. Azathoth, round 2: not a mainframe (27 Dec 2026)
+
+Mark's point was "not a mainframe", and the rack still dominated. This round:
+
+- **Phase 2 (70 %):** the rack shatters. Only a jagged lower shell and a few floating shards are left. The near-black, writhing mass is more than 70 % of the figure: no pale bulges, its blindness only dim sealed folds.
+- **Phase 3 (40 %):** the mass has swallowed the shards; only a corner of the plinth shows. Bold teal clamps (3 px, light-edged) and cables mark B.U.D.D.Y. 2.0's attempt.
+- **The mass behind him** is darker, with a writhing outline and fewer stars. While the switch waits he lingers behind his vessel. When the power is cut, he drains back into it (`props/azathoth-drain.png`, 1.2 s) before the dark.
+- **The ending:** the rack stands again, visibly scarred (`props/azathoth-husk.png`: a sealed crack with staples, scorch marks, residue in the seams), and lit.
+- **Dancers:** amorphous flopping void shapes with a dim violet rim, no outline or eyes. Their colliders (`arena.tiles.dancer_w/h`, 20x18) match the drawn bodies.
+- **Voiceless** (an enemy's `voiceless`): his intercom lines come over the intercom plate, not as bubbles on his body.
+- **Title:** "AZATHOTH, 'The Blind Idiot God'". "Your call is important to us" is the floor's own intercom line.
+- **Readability:**
+  - the pipers' lullaby to him is a dotted lilac line, the attack lanes keep the alert colour;
+  - the heard spot is a bigger white reticle on an ink edge;
+  - toasts wait until the boss fight is over, except the fight's own phase names.
+- **No shimmer:** the mass fades in at full size instead of scaling.
+- **Balance** (the bot, the same seeds), after the hit points went down to 85 and the pipers take a tenth each, down to 0.6: Azathoth **105, 89, 407 s** against Nyarlathotep's 171, 93, 306 s, at most 1.33 times.
+
+Fixed after the review of this round:
+- **The drain:** it starts on the power-off frame itself; before, it never showed.
+- **Toasts:** only the certificates wait until a boss fight is over, in their own slot. Everything else (a death line, the boss-down hint, item feedback) shows as before.
+- **The intercom:** his lines never cover a panel that is already up.
+- **The drain:** it plays in the cinematic. The HUD, the rewards, the way up and the achievement plate stay hidden from the power-off frame until after the ending.
+
+## 24. Azathoth, round 3: bigger, more eldritch, a bigger hall (27 Dec 2026)
+
+Mark (mail, 27 Dec, 15:48): "Beter, maar mag groter en meer eldritch. Azathoth verwacht ik half
+scherm grootte. Misschien de kamer groter, en de grootte van 1 normale kamer."
+
+- **A bigger hall, 1440 x 668 world units** (1.5 times a normal room's width, 1.24 times its depth;
+  the boss's arena `size`), with a camera that follows the player.
+  - **Why this shape:** it fits the engine best. The room's measures became the room's own
+    (`RoomLayout.resize`: walls, doors, start, shot and nav grids), so every rule of the Core works
+    unchanged in a bigger room; ordinary rooms keep the constants, and floors 1-15 are unchanged.
+  - **Why wider than deep:** the god sits against the back wall. A hall twice as deep would leave
+    him off screen whenever the player is near the front. Here the camera moves at most 64 px up
+    and down, so most of him is always in view, and 240 px from side to side.
+  - **The camera** (`game/main.gd` `_update_cam`, arena `camera`): it follows the player, pulled
+    half way to his centre so he stays in view. It is eased, moves on whole pixels, stops at the
+    walls, and the HUD stays put. An ordinary room has no camera.
+  - **The floor:** `room/queue/hall-big.png`, the old hall widened by whole floor tiles
+    (`art/queue-room/hall_big.py`).
+- **Azathoth at his own size:** about half the screen (300 x 176 px of body), his pseudopods reaching
+  as far as a normal room. He is drawn per pixel by `game/god.gdshader` (`game/god_view.gd`, the
+  boss's `god` data), snapped to a small palette with a Bayer dither, so it stays pixel art:
+  - **writhing pseudopods:** eight tapering limbs from his flanks, each a travelling wave, reaching
+    out and back;
+  - **a bubbling surface:** bubbles swell and pop all over him, and lumps on his outline swell and
+    sink;
+  - **blind voids, not eyes:** seven black, starry hollows with no pupils and no whites. They open
+    when he wakes, close now and then, and their rims flare pale when he winds up a move;
+  - **a chromatic edge:** a flickering fringe, violet on his right and cyan on his left;
+  - **space bends near him** (`game/floor_warp.gdshader`, a material on the room view: no screen copy): the floor and his body shift by whole
+    pixels in a band round his edge. Shots and characters are drawn after it and never bend.
+- **The story in phases:**
+  - **Phase 1:** he sleeps round Rack 0, a dark breathing bulk with his voids shut.
+  - **Phase 2 (70 %):** the rack shatters, leaving only its shards (`anim/boss-azathoth-shards.png`,
+    the awake sheet with the old small mass taken out, `art/v017/azathoth_shards.py`). He wakes
+    over a second.
+  - **Phase 3 (40 %):** B.U.D.D.Y. 2.0's clamps. There are three, uneven (big, narrow, small), and
+    each is half swallowed: his mass laps over its inner jaw. Their cables run up to "the cloud".
+    They no longer draw a rack's outline.
+  - **Freed:** he lingers, limp, behind the switch, and drains back into the rack (shrinking down
+    into it) when the power is cut.
+- **His bulk is part of the hall:** it blocks walking (arena `body`) but never shots. Awake, he can
+  be hit all over: a phase's `hurtbox` gives him a new, rounded-box hurtbox (`wide`, a Core
+  feature: `EnemyPool.set_hurtbox`, `CoreSim._touches`). Asleep, only the rack can be hit.
+- **His dancers** circle his whole body (`dancer_radius`, `dancer_squash`, `dancer_dy`). They are
+  bigger (60 x 52 units) and clearer: filled bodies, lit from the upper left, with a pale rim on
+  the lit side, an ink edge and one small drifting void. They flop as their lobes swell and sink.
+  Behind him they pass dimmed.
+- **The pipers** stand in the hall's four corners, on the floor's lighter spots.
+- **No toasts in the dark:** none in the dark, the "On?" or the ending.
+- **Balance** (the bot, the same seeds):
+  - with his whole body hittable he fell in 63, 57 and 224 s;
+  - at 130 hit points: 78, 87 and 362 s;
+  - after every weapon hit his whole body (the fixes below), at 130: 122, 61 and 311 s;
+  - **at 160 hit points (85 before): 145, 74 and 366 s** against Nyarlathotep's 171, 93 and 306 s,
+    0.80 to 1.20 times his time on every seed.
+
+Fixed after the reviews of this round:
+- **Entering the hall:** a door behind his bulk no longer puts the player inside it. The player comes in at the hall's own start spot (arena `start`), in front of him.
+- **Once he is freed, his bulk is gone** (`body` blocks walking only while he lives). The pedestals and the way out keep to the hall's middle line, moved down below him (arena `drops_dy`; `CoreSim._drop_shift`). In overtime the weapons are reachable again.
+- **Every weapon now hits his whole body:** swings, the beam, blades and the lash (`_body_point`, `_body_reach`), not only shots and blasts. Other enemies are unchanged.
+- **Art:**
+  - The voids are ragged hollows with a dim rim (lilac when he winds up), with fewer stars: no white-rimmed "eyes".
+  - The bubbles come in two sizes, on only some cells, lit on their upper side: no polka dots.
+  - The dancers are more amorphous: four lobes and a ragged outline.
+- **The rack while he lingers:** only its shards stand, and the boss's death row plays from his last phase's sheet. It is whole again only after he has drained back into it.
+- **The camera** leans harder on him up and down (`pull_y`), so his top stays clear of the HUD unless the player is at the very front.
+- **Off-screen pipers:** a small lilac arrow at the screen's edge points at each piper the camera does not show.
+
+## 25. Art direction pass on quarter 3 (28 Dec 2026)
+
+Reviewer scores on preview-lore4 sat around 7; the weakest were floor 16's art and identity (agy 6),
+polish (agy 5-6) and phone readability (5-6). This round starts from an art spec and builds the
+fixes with the most effect. It is view-only: no obstacle, wave, attack or number of the Core changed,
+so floors 1-15, their seeds and the bot's balance are untouched.
+
+### Art spec for quarter 3
+
+**The screen is judged at 844 x 390.** A phone shows the 480 x 270 grid at about 1.44x (693 x 390
+letterboxed), not at a whole multiple. A 1 px line survives that as a grey smear; 2 px with a dark
+edge survives as a line.
+
+**Value structure: three tiers, and a rule per room type.**
+
+| Tier | What | Luma | Notes |
+|---|---|---|---|
+| Ground | floor, runner, wall | queue rooms 0.49-0.64; the hall 0.10-0.20 | low saturation (under 0.25), neighbouring tiles within 0.08 of each other |
+| Figures | the player, colleagues, the god, props that block | queue rooms: mean under 0.40, ink-edged; the hall: a pale rim on a dark mass | saturated accents only here |
+| Signals | enemy shots, tells, the heard reticle, HUD text | the brightest or the most saturated thing on screen | each on an ink edge or a plate |
+
+- **Queue rooms are dark figures on a light floor.** Measured on the corrupted sprites times their
+  party tint, a colleague's mean luma is about 0.3. So the floor stays light (mean 0.59) and may not
+  go dark: a first try this round with a floor at 0.46 cut every party's luminance contrast from
+  2.3-3.4 to 1.4-2.2, and was dropped.
+- **The hall is a pale-rimmed dark mass on a dark floor.** The god is carried by his rim and fringe,
+  never by his fill; anything laid on him (clamps, cables, shards) needs its own ink edge.
+- **Nothing in the ground tier is warm.** Warm is the amber party and the counter's lamp.
+
+**Palette: every hue has one job.**
+
+| Hue | Job | Not used for |
+|---|---|---|
+| Pink / magenta | enemy shots | decoration, floor, props |
+| White on ink | the heard reticle, the player's hitbox core | - |
+| Dotted lilac | the pipers' lullaby, off-screen piper arrows | attack lanes |
+| Cyan `#7FE3FF` | the Platform party | - |
+| Teal and mint | B.U.D.D.Y. 2.0's hardware on the god (clamps, cables, packets) | the party tint |
+| Amber `#FFB04A` | the Greats party; the counter's lamp and "wait here" line | floor tiles, walls |
+| Violet `#D9A2FF` | the Outer party; the void, the god's fringe (right) | - |
+| Navy / slate blue | queue furniture: belts, chairs, the runner's binding, the border band | figures |
+| Cool lilac greys | the queue floor | - |
+
+**Readability rules at 844 x 390.**
+
+1. A line that matters in play is at least 2 px with a 1 px ink edge, or 3 px.
+2. No figure's body runs under the HUD band (rows 0-17). What stands over a figure lower down (the
+   boss bar, a ticker line) stands on its own ink plate.
+3. Text over art stands on a plate; no text straight on the god.
+4. The UI face sets no ligatures.
+5. A room reads in one second: one focal object (the counter; the god), one path to it (the runner;
+   the hall's cables), everything else quieter than both.
+6. What does not step with the sim is not left on screen: an effect frozen by a cinematic is hidden.
+
+### Built from the spec
+
+**Floor 16: one lane to a counter**
+
+- **The runner** (`room/queue-lane-slinger.png`, `room/queue-lane-balie.png`;
+  `art/queue-room/lanes.py`): a 14 px grey-blue carpet runner with a navy binding that winds between
+  the belt rows from the lane's mouth to the counter, with chevrons pointing the way, a hatched
+  threshold at the mouth, and at the counter an amber "wait here" line in a pool of the lamp's light.
+  The belts were three separate rows; with the runner under them they are one switchback with a
+  destination.
+  - It is a flat decal: a template's `floor` entries (`rooms.json`; `room_view.gd`
+    `_draw_floor_decals`), mirrored with the room. The Core never reads `floor`, and no obstacle
+    moved.
+  - Its field is light (luma 0.50) and quiet (saturation 0.24, inside the ground tier) so a
+    colleague standing on it still reads; the binding and the chevrons carry it.
+  - It arrives: the last 20 px in front of the counter are a serving mat, edged in amber, in the
+    pool of the lamp's light.
+- **The floor loses its cream** (`art/queue-room/build.py`): both tiles are cool lilac greys
+  (`#9EA2B6`, `#848EA8`), the same mean value as before.
+  - Measured before the lift below (each party's corrupted sprites times its tint, against the floor's mean): the amber
+    party's colour distance to the floor went from 0.30-0.35 to 0.39-0.44 (customer 0.30 to 0.39,
+    engagement farmer 0.34 to 0.43, ambassador 0.35 to 0.44); its luminance contrast stayed
+    (2.3-2.9).
+  - The price: the cyan and violet parties are a little nearer to the floor in hue (0.12 to 0.08,
+    0.20 to 0.14); their luminance contrast is unchanged (cyan 3.1-3.4, violet 2.2-2.8).
+
+- **The amber party is lifted** (band `type_gain`, `PartyTint`): a tint only darkens, so the Greats'
+  dark sprites came out olive brown. Their tint is now 1.15 times amber, on this floor only. It is
+  kept small: at 1.3 a third of their pixels clipped and their luminance contrast with the floor
+  fell by about a third (the final review of #149), against the spec's own rule. The silhouette
+  shader reads a tint's size as a signal (a hit flash, a tell), so a gain must stay well under 2.
+- **The chairs are slate** (`art/queue-room/props.py`): the teal seats sat next to the cyan party and
+  the orange one next to the amber party.
+
+**Azathoth on a phone**
+
+- **His body stays on screen** (`god_view.gd` `squash_for`): when the camera is low (the player in
+  the hall's front half) he is flattened from the top by what would run under the HUD band, by at
+  most 24 px (a seventh of his 176 px), in even steps. His lower edge, where his bulk blocks
+  walking, stays where it is; his voids follow. The Core's hurtbox does not follow: with the camera
+  at the front, up to 24 px above his drawn top can still be hit.
+- **Phase 3's cables** (`god.gdshader`): four px (a two px teal core in an ink edge, was two px of
+  dark teal on a dark mass) with pale mint packets crawling up them: the migration to the cloud,
+  seen.
+- **"floor", not "noor"** (`hud.gd`, `pixel_ui.gd` `_pixel_font`): the UI face's ligatures are off.
+  VT323 sets "fl" and "fi" as one narrow glyph each, which read as an n. This holds for every text
+  in the game, on every floor.
+- **The stray ring in the ending** (`main.gd`): the fight's effects are hidden from the power-off
+  until the ending is over. The effects do not step while the room stands still, so a ring or a
+  swing caught mid-air stayed for the whole ending.
+- **The rack's green lamp blinks in the ending** (`object_layer.gd`): it ran on the sim's tick, which
+  stands still there, so it was lit or dark for the whole ending by chance.
+
+**The drain is a pull-in** (`god.gdshader` `pull`, `sink`; 2.0 s, was a 1.2 s shrink)
+
+- At the power-off his mass streams into the rack: every direction is drawn in along its own line
+  to the rack, some lagging as arms, the whole turning as it goes.
+- Thin pale dashes fly inwards along the same lines, a brighter head leading.
+- He stirs as he goes (his pseudopods reach out), and the floor's bend closes with him. His clock
+  runs on the drain's own time: the sim stands still from the power-off.
+- The whole rack stands from the power-off, dim, as the thing he is pulled into. A dashed ring
+  closes from outside onto its edge; at four fifths of the way the last arm is in and the rack shows
+  at full light for a moment (a snap); then the dark.
+
+**For filming:** `--boss-hp=F` starts the room's boss at that share of its hit points and
+`--boss-free=T` frees it after T ticks, so a late phase or the finale is one short capture.
+
+**Tests** (`tests/unit/test_phase4_view.gd`): each queue template has its lane, on the walkable
+floor, with no belt row or cover standing on it, a run of carpet between neighbouring rows and
+carpet in front of the counter, and the room view draws it; both places that set a font up switch
+the ligatures off and set "fl", "fi" and "ff" as two glyphs; the god's body is under the HUD band
+with the camera at the hall's front, flattened by an even number of pixels and a seventh at most,
+and his clock moves during the drain; the amber party's tint is lifted on this floor only.
+
+### After the first review (PR #149)
+
+An independent Opus review and agy scored the first version (Opus: code 7, boss 7.5, art 7.5,
+floor 16 7, finale 7, polish 6.5, phone 7; agy: art 7, floor 16 7, finale 7, polish 6.5, phone 6).
+Fixed from their findings:
+
+- **The drain ran on a stopped clock** (Opus): the dashes did not fly and he did not writhe, because
+  the shader's time was the sim's tick. It now adds the drain's own time.
+- **The closing ring was hidden behind the rack** (Opus): it now starts 120 px out and lands on the
+  rack's edge at the snap.
+- **A stub of the last arm stuck out at the snap** (Opus): every arm is in by four fifths.
+- **The rack popped in late** (agy): it stands from the power-off.
+- **He was flattened for most of the fight** (Opus): the first version cleared the whole boss bar
+  (up to 58 px, a third of him). Now at most 24 px, and only to keep his body under the HUD band.
+- **A shiver while the camera moved** (Opus): his picture is redrawn at once when the flattening
+  changes, and the flattening is even, so his lower edge stays on its row.
+- **The amber party still read olive** (agy): the lift above.
+- **The runner was the loudest shape in the room, the chairs were off-palette, the lane did not
+  arrive** (Opus): the three changes above.
+- **The lamp's blink followed the display's rate** (Opus): it is on the wall clock.
+
+The final review (Opus on ed9f08d: no block; code 8, boss 8, art 7.5, floor 16 7.5, finale 8,
+polish 7.5, phone 7; agy: art 7.5, floor 16 7.5, finale 7.5, polish 7, phone 6.5) brought the amber
+gain down from 1.3 to 1.15, kept the lamp's pool on the runner (its dither past the edge read as
+noise) and found the runner drawn 2 px off its template in that commit (a padding change in
+`lanes.py` without the template's `at`); it is back in place, and a test now checks that each run
+lies in the middle of its gap.
+
+Open after this pass, for Mark:
+- **Azathoth and the HUD at the hall's front.** The two reviewers disagree. agy wants his whole top
+  clear of the boss bar, the slip and the speech plate; Opus wants his full size and found the
+  first version (clear of the bar) cost him a third of his height. Built: the middle (24 px at most,
+  his top edge behind the boss bar). A real fix is on the HUD's side: the boss bar at the bottom in
+  this hall, or the intercom plate elsewhere.
+- **The slinger's serving mat** is half under the top belt's rope.
+
+Not done: the letter f of VT323 has a foot that some read as a pound sign (the face's own glyph);
+the belts' rope still lies over the runner's edge; the player can be buried in a crowd of colleagues
+at phone size (a draw-order question for every floor, not this pass).

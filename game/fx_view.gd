@@ -458,26 +458,26 @@ func _draw() -> void:
 		for i in 4:
 			var cc := c
 			cc.a *= 1.0 - i * 0.22
-			draw_rect(Rect2(Vector2(i, 18 + i), sz - Vector2(2 * i, 18 + 2 * i)), cc, false, 1.0)
+			draw_rect(Rect2(GameView.cam + Vector2(i, 18 + i), sz - Vector2(2 * i, 18 + 2 * i)), cc, false, 1.0)
 	var ring_c: Color = pal["player-shot"]
 	for r in _rings:
 		var c := ring_c
 		c.a = 0.35 * r[2] / 0.18
-		draw_arc(GameView.to_screen(r[0]), r[1] * GameView.SCALE, 0.0, TAU, 24, c, 1.0)
+		PixelDraw.ring(self, GameView.to_screen(r[0]), r[1] * GameView.SCALE, c)
 	for l in _levels:
 		var t: float = 1.0 - l[1] / LEVEL_LIFE
 		var c: Color = pal["possessed"]
 		c.a = 0.9 * (1.0 - t)
-		draw_arc(GameView.to_screen(l[0]) + Vector2(0, -10 - 16 * t), 6.0 + 26.0 * t, 0.0, TAU, 28, c, 2.0)
+		PixelDraw.ring(self, GameView.to_screen(l[0]) + Vector2(0, -10 - 16 * t), 6.0 + 26.0 * t, c, 2)
 	for w in _waves:
 		var t: float = 1.0 - w[2] / WAVE_LIFE
 		var c: Color = pal["fluorescent"]
 		c.a = 0.9 * (1.0 - t)
 		var rad: float = w[1] * GameView.SCALE * (0.25 + 0.75 * t)
-		draw_arc(GameView.to_screen(w[0]), rad, 0.0, TAU, 40, c, 2.0)
+		PixelDraw.ring(self, GameView.to_screen(w[0]), rad, c, 2)
 		c = pal["player-shot"]
 		c.a = 0.5 * (1.0 - t)
-		draw_arc(GameView.to_screen(w[0]), rad * 0.8, 0.0, TAU, 36, c, 1.0)
+		PixelDraw.ring(self, GameView.to_screen(w[0]), rad * 0.8, c)
 	for z in _zaps:
 		draw_line(GameView.to_screen(z[0]), GameView.to_screen(z[1]) + Vector2(0, -12), pal["firewall"], 1.0)
 	for d in (_dust if not dust_frames.is_empty() else []):
@@ -493,7 +493,7 @@ func _draw() -> void:
 	for a in _auras:
 		var c: Color = pal["possessed"]
 		c.a = 0.6 * a[2] / AURA_LIFE
-		draw_arc(GameView.to_screen(a[0]), a[1] * GameView.SCALE * (1.0 - a[2] / AURA_LIFE), 0.0, TAU, 32, c, 1.0)
+		PixelDraw.ring(self, GameView.to_screen(a[0]), a[1] * GameView.SCALE * (1.0 - a[2] / AURA_LIFE), c)
 	for p in _parts:
 		if p[4] < 0 and p[4] != -2:
 			# A spark (v0.3): the theme's spark sprite, or a 2-pixel square.
@@ -511,18 +511,18 @@ func _draw() -> void:
 		draw_rect(Rect2(GameView.to_screen(p[0]), Vector2(p[4], p[4])), p[3])
 	_impacts_draw()
 	if _flash > 0.0:
-		draw_rect(Rect2(Vector2.ZERO, Vector2(GameView.SIZE)), Color(1, 1, 1, 0.22 * _flash / 0.08))
+		draw_rect(Rect2(GameView.cam, Vector2(GameView.SIZE)), Color(1, 1, 1, 0.22 * _flash / 0.08))
 	for sl in _slams:
 		var t: float = 1.0 - sl[2] / sl[3]
 		# v0.12: the blow itself, in paper white (red is no hint colour any more).
 		var c: Color = pal["paper"]
 		c.a = 0.9 * (1.0 - t)
-		draw_arc(GameView.to_screen(sl[0]), sl[1] * GameView.SCALE * (0.6 + 0.4 * t), 0.0, TAU, 40, c, 3.0)
+		PixelDraw.ring(self, GameView.to_screen(sl[0]), sl[1] * GameView.SCALE * (0.6 + 0.4 * t), c, 3)
 	for rl in _rallies:
 		var t: float = 1.0 - rl[2] / RALLY_LIFE
 		var c: Color = pal["fluorescent"]
 		c.a = 0.8 * (1.0 - t)
-		draw_arc(GameView.to_screen(rl[0]), rl[1] * GameView.SCALE * (0.3 + 0.7 * t), 0.0, TAU, 40, c, 2.0)
+		PixelDraw.ring(self, GameView.to_screen(rl[0]), rl[1] * GameView.SCALE * (0.3 + 0.7 * t), c, 2)
 	if sim == null:
 		return
 	_zones_draw()
@@ -576,14 +576,10 @@ func _zones_draw() -> void:
 		var c: Vector2 = GameView.to_screen(z[0])
 		var r := float(z[1]) * GameView.SCALE
 		var fade := clampf(float(z[2]) / 0.6, 0.0, 1.0)
-		draw_circle(c, r, Color(col, 0.16 * fade))
+		# Phase 4 prep: on whole pixels (PixelDraw), the area a dither.
+		PixelDraw.dither_disc(self, c, r, Color(col, 0.3 * fade))
 		var edge := Color(col, 0.55 * fade)
-		if int(z[8]) == 1:
-			for j in 16:
-				var a0 := TAU * j / 16.0
-				draw_arc(c, r, a0, a0 + TAU / 32.0, 3, edge, 1.0)
-		else:
-			draw_arc(c, r, 0.0, TAU, 32, edge, 1.0)
+		PixelDraw.ring(self, c, r, edge, 1, 16 if int(z[8]) == 1 else 0)
 		# Fumes: small puffs rising from fixed spots (the tick and the spot, no random draw).
 		for j in 6:
 			var a := TAU * j / 6.0 + float(j) * 0.7
@@ -877,7 +873,7 @@ func _powers_draw() -> void:
 			var ar := float(tier.get("aura_reach", 90.0)) * GameView.SCALE
 			var ac: Color = pal["fluorescent"]
 			ac.a = 0.35 + 0.2 * sin(sim.tick * 0.5)
-			draw_arc(p, ar, 0.0, TAU, 40, ac, 1.0)
+			PixelDraw.ring(self, p, ar, ac)
 			draw_arc(p, ar - 2.0, sim.tick * 0.08, sim.tick * 0.08 + PI, 20, Color(pal["player"], 0.5), 1.0)
 	if not sim.beam_cfg.is_empty() and sim.beam_left <= 0.0 and sim.beam_charge > 0.0:
 		var f := clampf(sim.beam_charge / float(sim.beam_cfg.get("charge", 3.0)), 0.0, 1.0)
@@ -923,7 +919,7 @@ func _shields_and_haste() -> void:
 		if en.haste[e] > 0.0:
 			var hc := hurry
 			hc.a = 0.45 + 0.35 * sin(sim.tick * 0.5)
-			draw_arc(GameView.to_screen(en.pos[e]) + Vector2(0, 8), 7.0, 0.0, TAU, 14, hc, 1.0)
+			PixelDraw.ring(self, GameView.to_screen(en.pos[e]) + Vector2(0, 8), 7.0, hc)
 		if not en.has_shield(e) or not sim.shield_up(e):
 			continue
 		var f: Vector2 = en.face[e]

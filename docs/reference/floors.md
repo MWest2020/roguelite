@@ -340,3 +340,38 @@ sheet a type swaps to under `below` of its hit points: B.U.D.D.Y. 2.0's cracked 
   by The Thousandth Mask.
 - **`EnemyAnim`:** two optional move sets, D (rows 13-14) and E (rows 15-16), for types with more
   moves than three sets.
+
+## Lore phase 4: floor 16 is the Hold Queue (Azathoth)
+
+Floor 16 (`floors.json` band `queue`, quarter 3, `final`, ending `END_Q3_`) is the void past the portal. Overtime now starts at floor 17 (`loop_from` 11, as before). Floors 1-15 and their seeds are unchanged.
+
+**New band keys**
+
+| Key | Effect |
+|---|---|
+| `queue_sign` | every room's sign shows "You are number N", where N comes from `FloorMap.rooms_to_boss` |
+| `queue_music` | the band's loop gets louder as N goes down (`music.gd` `set_extra`); in the boss room the four stems follow the pipers |
+| `decor` false | no office furniture against the back wall |
+| `rivals` [[id, id], ...] | cross-party rivals that apply on this band only (`CoreSim._is_rival`) |
+
+**New enemy keys**
+
+| Key | Effect |
+|---|---|
+| `blind` | aims only at `CoreSim.heard_pos`: the last shot or swing outside a pool, a chime, or after 6 s of quiet the player's spot; a `close` ring closes round that spot |
+| `pool` | shots the player fires within this many units of it are drowned (not heard) |
+| `hit_by_boss` | a blind boss's shots hurt it, multiplied by this value |
+| `anchored` | it stays where it stood (its spot is put back every tick) |
+| `spawn` [x, y] | a boss's own spawn point |
+| `arena.guards` {type, spots} | stand at their spots from the start; summoned, and freed with the boss |
+| `arena.tiles` {count, radius, speed, w, h} | tiles orbiting the boss that stop shots both ways; each phase's `tiles_speed` multiplies the speed |
+| `pattern.guard_by` | only that type guards (half damage while one stands) |
+| `pattern.phase_ticker` | the phase's name on the ticker at its roar |
+| `finale` {hold, reach, pushers} | when freed, the boss leaves a power switch: hold use for `hold` seconds in reach, then `ev_power_off` and `ev_final` |
+
+**New attack keys**
+
+| Key | Effect |
+|---|---|
+| `chime` | sets the heard spot to the player |
+| `zone` (on a shot) | leaves a zone where it was aimed |

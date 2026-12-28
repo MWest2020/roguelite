@@ -137,7 +137,7 @@ func test_wearables_exist() -> void:
 		if tex != null:
 			# v0.14: same frame width as the player; a strip may have rows on top (a hat, rising
 			# hair): game/main.gd _align_wear draws it bottom-centred on the feet.
-			# Anim pass round 5: the player walks in six frames and a worn piece has eight (the six
+			# 28 Dec 2026: the player walks in eight frames and a worn piece has ten (the eight
 			# and the idle's two breath poses, main.gd WEAR_FRAMES).
 			var sp_size := Vector2i(pack.texture(pack.meta["player"]["sprite"]).get_size())
 			var nf := int(pack.meta["player"].get("frames", 1))

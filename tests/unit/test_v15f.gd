@@ -6,7 +6,7 @@ extends TestCase
 ## shares Vera's cable silhouette (F4) and the tier-1 forms differ from the base (F5).
 
 const PACK := "res://themes/b_helpdesk/"
-const P_FRAMES := 6      # the player's walk frames (theme.json player.frames; anim pass round 5)
+const P_FRAMES := 8      # the player's walk frames (theme.json player.frames; eight since 28 Dec 2026)
 const MUTATIONS := ["m_shadow", "m_wings", "m_crystals", "m_tentacle", "m_gills", "m_eyes", "m_eye3", "m_halo", "m_full"]
 
 
@@ -108,7 +108,7 @@ func _effects(form_rel: String, base_rel: String) -> Array:
 	var out := []
 	if form == null or base == null:
 		return out
-	var fw := form.get_width() / P_FRAMES      # (anim pass round 5: six walk frames)
+	var fw := form.get_width() / P_FRAMES      # (the walk's frames)
 	var bw := base.get_width() / P_FRAMES
 	for y in 80:
 		for x in 80:

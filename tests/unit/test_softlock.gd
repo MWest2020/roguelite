@@ -163,7 +163,7 @@ func test_invariant_catches_an_enemy_inside_a_wall() -> void:
 func test_fuzz_10k_softlock_cases_are_clear() -> void:
 	var pack := ThemePack.open("b_helpdesk")
 	for with_templates in [true, false]:
-		var fz := SynergyFuzzer.new(pack.items, pack.enemy_defs(), pack.room_templates if with_templates else [])
+		var fz := SynergyFuzzer.new(pack.items, pack.enemy_defs(), pack.room_templates if with_templates else [], pack.band_templates if with_templates else [])
 		# These cases are about softlocks, not frame time (CI's fuzz slice checks the budget).
 		fz.frame_budget_ms = 1000.0
 		for k in FUZZ_CASES.size():

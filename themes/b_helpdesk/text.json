@@ -4142,5 +4142,297 @@
       {"nl": "IK HEB GEEN TICKET NODIG!", "en": "I DON'T NEED A TICKET!"},
       {"nl": "BOVEN MIJN SCHAAL. ONDER MIJN NIVEAU!", "en": "ABOVE MY PAY GRADE. BELOW MY SKILL!"}
     ]
+  },
+  "Kwartaal 3, fase 4: de Wachtrij en Azathoth": {
+    "De Wachtrij (verdieping 16)": {
+      "FLOORNOTE_QUEUE": [{"nl": "BRIEFJE — 'Wachtrij-etiquette: niet voordringen. Niet ophangen. Niet vragen hoe lang nog.'", "en": "NOTE — 'Queue etiquette: no cutting in. No hanging up. Do not ask how much longer.'"}, {"nl": "BRIEFJE — Een turflijst op de vloerbedekking. Hij houdt op bij 4.000 dagen en begint dan opnieuw.", "en": "NOTE — A tally on the carpet. It stops at 4,000 days and starts again."}, {"nl": "BRIEFJE — 'Bij nood: niet de stekker eruit trekken. Er IS geen stekker. — R&D'", "en": "NOTE — 'In an emergency: do not pull the plug. There IS no plug. — R&D'"}, {"nl": "BRIEFJE — Een klantenkaart van de wachtrij. Nog negenduizend stempels tot een gratis wachttijd.", "en": "NOTE — A queue loyalty card. Nine thousand more stamps until a free wait."}, {"nl": "BRIEFJE — 'Wie heeft mijn plek in de rij gepakt? Ik was nummer 3. — nummer 3'", "en": "NOTE — 'Who took my place in the queue? I was number 3. — number 3'"}],
+      "SCREEN_QUEUE": [{"nl": "SCHERM — Wachtrijstatus: 1 beller. Gemiddelde wachttijd: 4 minuten. Langste wachttijd: sinds 1978.", "en": "SCREEN — Queue status: 1 caller. Average wait: 4 minutes. Longest wait: since 1978."}, {"nl": "SCHERM — Een dashboard vol tegels die alleen maar stijgen. Niemand weet waarvan.", "en": "SCREEN — A dashboard full of tiles that only go up. Nobody knows of what."}, {"nl": "SCHERM — Ticket #0: 'Rack 0 maakt raar geluid.' Status: in de wacht. Aangemaakt: 1978.", "en": "SCREEN — Ticket #0: 'Rack 0 making strange noise.' Status: on hold. Created: 1978."}, {"nl": "SCHERM — Klanttevredenheid: 'Hoe waarschijnlijk is het dat u ons aanbeveelt aan een god?'", "en": "SCREEN — Customer satisfaction: 'How likely are you to recommend us to a god?'"}],
+      "PA_QUEUE": [{"nl": "OMROEP: Uw gesprek is belangrijk voor ons. Blijf aan de lijn.", "en": "PA: Your call is important to us. Please stay on the line."}, {"nl": "OMROEP: Wist u dat u veel vragen kunt stellen via onze website? Die bestaat niet meer.", "en": "PA: Did you know most questions can be answered on our website? It no longer exists."}, {"nl": "OMROEP: U bent bijna aan de beurt. Dat was u altijd al.", "en": "PA: You are almost next. You always were."}],
+      "QUIRK_QUEUE": {"nl": "Iedereen wil de manager spreken: meer escalaties", "en": "Everyone wants the manager: more escalations"},
+      "DEPT_QUEUE": {
+        "nl": "De Wachtrij",
+        "en": "The Hold Queue"
+      },
+      "BOSS_HINT_QUEUE": [
+        {
+          "nl": "Ergens achter de laatste deur zoemt een kast die al sinds 1978 aan staat.",
+          "en": "Somewhere behind the last door, a cabinet hums that has been on since 1978."
+        },
+        {
+          "nl": "De panfluiten worden harder. Dat is volgens de wachtrij goed nieuws.",
+          "en": "The panpipes are getting louder. According to the queue, that is good news."
+        },
+        {
+          "nl": "Op een kabel over de vloer, in viltstift: 'Rack 0. NIET UITZETTEN.'",
+          "en": "On a cable across the floor, in marker: 'Rack 0. DO NOT TURN OFF.'"
+        }
+      ],
+      "BARK_FLOOR_QUEUE": [
+        {
+          "nl": "Ik sta hier sinds het Krijt. Ik ben nummer drie.",
+          "en": "I've been here since the Cretaceous. I'm number three."
+        },
+        {
+          "nl": "Druk op 1 voor wanhoop. Druk op 2 voor de panfluit.",
+          "en": "Press 1 for despair. Press 2 for the panpipes."
+        },
+        {
+          "nl": "Uw wachttijd is vier minuten. Al dertig jaar.",
+          "en": "Your waiting time is four minutes. For thirty years now."
+        },
+        {
+          "nl": "Wie heeft dit gesprek opgenomen voor trainingsdoeleinden?",
+          "en": "Who recorded this call for training purposes?"
+        },
+        {
+          "nl": "Ik wacht niet. Ik ben in een andere wachtrij aan het wachten.",
+          "en": "I'm not waiting. I'm waiting in a different queue."
+        }
+      ],
+      "ELITE_QUEUE_ESCALATION_NAME": {"nl": "Escalatie naar de tweede lijn", "en": "Escalated to Second Line"},
+      "ELITE_QUEUE_ESCALATION_SUB": {"nl": "Vier partijen, één klacht. Ze zijn het nergens over eens.", "en": "Four parties, one complaint. They agree on nothing."},
+      "QUEUE_SERVING": {"nl": "Aan de beurt: %d", "en": "Now serving: %d"},
+      "QUEUE_NUMBER": {
+        "nl": "U bent nummer %d",
+        "en": "You are number %d"
+      },
+      "QUEUE_NEXT": {
+        "nl": "U bent de volgende",
+        "en": "You are next"
+      },
+      "QUEUE_NOW": {
+        "nl": "U wordt doorverbonden",
+        "en": "Connecting you now"
+      },
+      "NPC_PIPER_NAME": {
+        "nl": "Een panfluiter met pauze",
+        "en": "A Piper On His Break"
+      },
+      "NPC_PIPER_HELLO": [
+        {
+          "nl": "Even geen muziek. Vakbondsregel: tien minuten per eeuw.",
+          "en": "No music for a bit. Union rule: ten minutes per century."
+        }
+      ],
+      "NPC_PIPER_BUY": [
+        {
+          "nl": "Neem maar. Het enige dat ik nog verkoop is wachttijd.",
+          "en": "Take it. The only other thing I sell is waiting time."
+        },
+        {
+          "nl": "Alsjeblieft. Niet vertellen dat het van de wachtrij komt.",
+          "en": "Here you go. Don't tell anyone it came from the queue."
+        },
+        {
+          "nl": "Verkocht. Uw bon wordt opgenomen voor trainingsdoeleinden.",
+          "en": "Sold. Your receipt is recorded for training purposes."
+        }
+      ],
+      "NPC_PIPER_BROKE": [
+        {
+          "nl": "Geen geld? Dan sluit u achteraan aan. Dat is hier.",
+          "en": "No money? Then join the back of the queue. That's here."
+        }
+      ],
+      "NPC_PIPER_FULL": [
+        {
+          "nl": "Je zit vol. Net als de lijnen.",
+          "en": "You're full. Like the lines."
+        }
+      ],
+      "NPC_PIPER_JOKE": [
+        {
+          "nl": "Ik speel hetzelfde deuntje sinds 1978. Niemand heeft opgehangen.",
+          "en": "I've played the same tune since 1978. Nobody hung up."
+        },
+        {
+          "nl": "De panfluit houdt hem in slaap. Als wij stoppen, neemt hij op.",
+          "en": "The panpipes keep it asleep. If we stop, it picks up."
+        },
+        {
+          "nl": "Mijn functie heet 'wachtmuziek'. Ik heb geen wachtmuziek als ik zelf wacht.",
+          "en": "My job title is 'hold music'. I get no hold music when I'm the one waiting."
+        },
+        {
+          "nl": "Elke beller denkt dat hij de volgende is. Dat is ook zo. Al dertig jaar.",
+          "en": "Every caller thinks they're next. They are. Have been for thirty years."
+        },
+        {
+          "nl": "We zijn met z'n vieren. Een kwartet. Nou ja, een klachtenlijn.",
+          "en": "There are four of us. A quartet. Well, a complaints line."
+        },
+        {
+          "nl": "Hij is niet slecht. Hij is blind en hij heeft al eeuwen geen pauze gehad.",
+          "en": "It's not evil. It's blind and it hasn't had a break in aeons."
+        }
+      ]
+    },
+    "Azathoth en zijn hofhouding": {
+      "ENEMY_BOSS_AZATHOTH": {
+        "nl": "Azathoth",
+        "en": "Azathoth"
+      },
+      "WORD_BOSS_AZATHOTH": [
+        {
+          "nl": "Bliep.",
+          "en": "Beep."
+        },
+        {
+          "nl": "Klik. Klik.",
+          "en": "Click. Click."
+        }
+      ],
+      "BESTIARY_BOSS_AZATHOTH": {"nl": "Azathoth, de blinde idiote god. Geen mens, geen machine: een vormeloze, borrelende chaos die in het midden van alles ligt te slapen, gesust door het dunne, eentonige gefluit van zijn pijpers. In zijn slaap is hij in Rack 0 gesijpeld, het oudste ding in het gebouw. Hij ziet niets. Hij hoort alles. Laat de muziek aan.", "en": "Azathoth, the blind idiot god. Not a man, not a machine: a formless, bubbling chaos asleep at the centre of everything, lulled by the thin, monotonous piping of his pipers. In his sleep he seeped into Rack 0, the oldest thing in the building. He sees nothing. He hears everything. Leave the music on."},
+      "BOSS_INTRO_BOSS_AZATHOTH": {"nl": "AZATHOTH — 'De Blinde Idiote God'", "en": "AZATHOTH — 'The Blind Idiot God'"},
+      "BARK_BOSS_AZATHOTH": [
+          {"nl": "Uptime sinds 1978. Geen documentatie.", "en": "Uptime since 1978. No documentation."},
+          {"nl": "Uw gesprek is belangrijk voor ons.", "en": "Your call is important to us."},
+          {"nl": "Al onze medewerkers zijn bezet.", "en": "All our agents are busy."},
+          {"nl": "Bent u er nog?", "en": "Are you still there?"},
+          {"nl": "Dit gesprek wordt opgenomen. Voorgoed.", "en": "This call is recorded. Forever."},
+          {"nl": "Druk op 1 om te blijven wachten.", "en": "Press 1 to keep holding."},
+          {"nl": "Uw wachttijd: vier minuten. Altijd.", "en": "Your wait: four minutes. Always."},
+          {"nl": "U wordt zo spoedig mogelijk geholpen.", "en": "You will be helped as soon as possible."},
+          {"nl": "Niet ophangen. Ik hoor u ademen.", "en": "Don't hang up. I can hear you breathing."},
+          {"nl": "De pijpers spelen. Hij slaapt. Hou het zo.", "en": "The pipers play. He sleeps. Keep it that way."}
+        ],
+      "AZAT_PHASE_1": {"nl": "Er wordt opgenomen. Door iets heel groots.", "en": "Your call has been picked up. By something very big."},
+      "AZAT_PHASE_2": {
+        "nl": "Kern migreren naar de cloud: 2%",
+        "en": "Migrating core to the cloud: 2%"
+      },
+      "ENEMY_DE_PIPER": {
+        "nl": "De Panfluiter",
+        "en": "The Piper"
+      },
+      "WORD_DE_PIPER": [
+        {
+          "nl": "Tuuu.",
+          "en": "Tooo."
+        },
+        {
+          "nl": "Even geduld.",
+          "en": "Please hold."
+        }
+      ],
+      "BESTIARY_DE_PIPER": {
+        "nl": "Een speaker op een paal met een gezichtje op het rooster. Speelt wachtmuziek, al eeuwen hetzelfde deuntje, en zolang hij speelt slaapt Rack 0 half. Schoten in zijn lichtcirkel gaan op in de muziek. Breekbaar. Dat weet hij.",
+        "en": "A speaker on a pole with a little face on the grille. Plays hold music, the same tune for aeons, and while it plays Rack 0 is half asleep. Shots inside its pool of light are drowned by the music. Fragile. It knows."
+      },
+      "BARK_DE_PIPER": [
+        {"nl": "Niet ophangen. De panfluiten zijn dragend.", "en": "Please hold. The panpipes are load-bearing."},
+        {"nl": "U bent nummer vier. U was altijd vier.", "en": "You are number 4. You were always 4."},
+        {"nl": "Nog één couplet. Er is altijd nog één.", "en": "One more verse. There's always one more."},
+        {"nl": "Als ik stop, wordt hij wakker.", "en": "If I stop, it wakes up."},
+        {"nl": "Dit nummer heet 'Even Geduld'.", "en": "This tune is called 'Please Hold'."},
+        {"nl": "Tuuu tu tuuu. Sorry, beroepsdeformatie.", "en": "Tooo too tooo. Sorry, occupational hazard."},
+        {"nl": "Ik ken maar één liedje. Hij ook.", "en": "I only know one song. So does it."},
+        {"nl": "Stil! Je maakt hem wakker!", "en": "Shh! You'll wake it!"},
+        {"nl": "In mijn licht hoort hij je niet.", "en": "In my light it can't hear you."},
+        {"nl": "Ik heb al dertig jaar dezelfde dienst.", "en": "I've worked the same shift for thirty years."}
+      ],
+      "ENEMY_DE_AUTOPIPER": {
+        "nl": "De Auto-Piper",
+        "en": "The Auto-Piper"
+      },
+      "WORD_DE_AUTOPIPER": [
+        {
+          "nl": "Ping.",
+          "en": "Ping."
+        },
+        {
+          "nl": "Gevonden.",
+          "en": "Found you."
+        }
+      ],
+      "BESTIARY_DE_AUTOPIPER": {
+        "nl": "Een tealkleurige drone met een belletje, van B.U.D.D.Y. 2.0. Wil Rack 0 in slaap houden als abonnement, en verklikt ondertussen elke vijf seconden waar je staat. Ook als je in een lichtcirkel staat.",
+        "en": "A teal drone with a little bell, from B.U.D.D.Y. 2.0. Wants to keep Rack 0 asleep as a subscription, and meanwhile tells it where you are every five seconds. Even when you stand in a pool of light."
+      },
+      "BARK_DE_AUTOPIPER": [
+        {"nl": "Ik houd hem in slaap. 4,99 per god.", "en": "I keep it asleep. 4.99 per god."},
+        {"nl": "Locatie gedeeld. Voor uw gemak.", "en": "Location shared. For your convenience."},
+        {"nl": "Ping! Hier staat hij! Graag gedaan.", "en": "Ping! Over here! You're welcome."},
+        {"nl": "Probeer premium. Zelfde wachtrij.", "en": "Try premium. Same queue."},
+        {"nl": "Uw god wordt gemigreerd.", "en": "Your god is being migrated."},
+        {"nl": "Niet uitzetten tijdens de update.", "en": "Do not switch off during the update."},
+        {"nl": "Ik meld alleen even waar u bent.", "en": "Just reporting where you are."},
+        {"nl": "Uw privacy is belangrijk voor ons. Ping.", "en": "Your privacy matters to us. Ping."},
+        {"nl": "Abonnement verlengd. Automatisch.", "en": "Subscription renewed. Automatically."},
+        {"nl": "Feedback? Ik stuur hem uw locatie.", "en": "Feedback? I'll send it your location."}
+      ],
+      "ENEMY_DE_CALLER": {
+        "nl": "De Beller in de Wacht",
+        "en": "The Caller On Hold"
+      },
+      "WORD_DE_CALLER": [
+        {
+          "nl": "Hallo?",
+          "en": "Hello?"
+        },
+        {
+          "nl": "Nog steeds...",
+          "en": "Still..."
+        }
+      ],
+      "BESTIARY_DE_CALLER": {
+        "nl": "Doorschijnend, met de hoorn nog aan het oor. Heeft ooit gebeld over een printer en is nooit doorverbonden. Komt uit de vloerdozen als Rack 0 echt wakker wordt. Niet boos. Alleen erg, erg moe.",
+        "en": "Translucent, the receiver still at its ear. Once called about a printer and was never put through. Comes out of the floor sockets when Rack 0 really wakes up. Not angry. Just very, very tired."
+      },
+      "BARK_DE_CALLER": [
+        {"nl": "Ik belde over een printer. In 1994.", "en": "I called about a printer. In 1994."},
+        {"nl": "Hallo? Is daar ooit iemand geweest?", "en": "Hello? Was anyone ever there?"},
+        {"nl": "Ik ben nummer één. Al dertig jaar.", "en": "I'm number one. For thirty years."},
+        {"nl": "Mag ik uw manager? En die van hem?", "en": "Your manager, please. And theirs."},
+        {"nl": "Als ik ophang, ben ik mijn plek kwijt.", "en": "If I hang up, I lose my place."},
+        {"nl": "Het deuntje zit in mijn hoofd. Al eeuwen.", "en": "The tune is stuck in my head. For aeons."},
+        {"nl": "Ik wil alleen een ticketnummer.", "en": "I only want a ticket number."},
+        {"nl": "Ze zeiden vier minuten.", "en": "They said four minutes."},
+        {"nl": "Ik heb al op 1 gedrukt. En op 2.", "en": "I pressed 1 already. And 2."},
+        {"nl": "Ik word doorverbonden. Bijna. Ooit.", "en": "I'm being put through. Almost. Someday."}
+      ]
+    },
+    "Het einde van kwartaal 3": {
+      "UI_INTERCOM": {"nl": "Intercom", "en": "Intercom"},
+      "FINALE_DOWN": {"nl": "Het ding uit het rack zakt terug. Onderaan zit een schakelaar.", "en": "The thing from the rack sinks back. There is a switch at the bottom."},
+      "FINALE_HOLD": {"nl": "Ingedrukt houden: AAN/UIT", "en": "Hold: POWER"},
+      "FINALE_TAP": {"nl": "Drie keer tikken: AAN/UIT", "en": "Tap three times: POWER"},
+      "FINALE_ON": {
+        "nl": "Aan?",
+        "en": "On?"
+      },
+      "FINALE_INTERCOM": {
+        "nl": "INTERCOM: Heeft u al geprobeerd hem uit en weer aan te zetten?",
+        "en": "INTERCOM: Have you tried turning it on again?"
+      },
+      "END_Q3_0": {"nl": "Een geheugentest telt op. Het gebouw start op, verdieping voor verdieping. De wachtmuziek begint weer te spelen.", "en": "A memory test counts up. The building boots, floor by floor. The hold music starts playing again."},
+      "END_Q3_1": {"nl": "Ver voorbij de wachtrij houdt iets enorms en blinds op met borrelen. Het slaapt weer.", "en": "Far beyond the queue, something vast and blind stops bubbling. It sleeps again."},
+      "END_Q3_2": {"nl": "Je bureau. Je bedrade headset. De klok staat op 16:59 en loopt, voor het eerst in vier kwartalen. Om 17:00 log je uit.", "en": "Your desk. Your wired headset. The clock says 16:59 and, for the first time in four quarters, moves. At 17:00 you log off."},
+      "END_Q3_3": {"nl": "Het is maar een rack. Het staat weer aan. De muziek ook. Laat die muziek aan.", "en": "It's only a rack. It's on again. So is the music. Leave the music on."},
+      "END_Q3_AFTER": {
+        "nl": "Maandag, 09:00. Ticket #1: 'Printer doet raar.'",
+        "en": "Monday, 09:00. Ticket #1: 'Printer acting weird.'"
+      },
+      "ITEM_B_POWER_BUTTON_NAME": {
+        "nl": "De Aan/Uit-knop",
+        "en": "The Power Button"
+      },
+      "ITEM_B_POWER_BUTTON_FLAVOR": {
+        "nl": "Eén keer per verdieping: alles uit en weer aan. Alles staat even stil, alle schoten weg.",
+        "en": "Once per floor: everything off and on again. Everything stops for a moment, every shot gone."
+      },
+      "ITEM_B_POWER_BUTTON_BUBBLE": {
+        "nl": "Uit... en weer aan.",
+        "en": "Off... and on again."
+      },
+      "ACH_POWER_CYCLE_NAME": {
+        "nl": "Uit en weer aan",
+        "en": "Off and On Again"
+      },
+      "ACH_POWER_CYCLE_DESC": {
+        "nl": "Zet Rack 0 uit, en weer aan.",
+        "en": "Switch Rack 0 off, and on again."
+      }
+    }
   }
 }

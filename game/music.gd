@@ -112,11 +112,29 @@ static func ensure_bus() -> int:
 	return b
 
 
+## Lore phase 4: a gain on top of the player's volume (the Hold Queue: louder as the queue number
+## goes down), and the finale's silence (`silent`: the bus muted).
+var extra_db := 0.0
+var silent := false
+
+
+func set_extra(db: float) -> void:
+	if absf(db - extra_db) > 0.01:
+		extra_db = db
+		apply_volume()
+
+
+func set_silent(on: bool) -> void:
+	if on != silent:
+		silent = on
+		apply_volume()
+
+
 func apply_volume() -> void:
 	if _bus < 0:
 		return
-	AudioServer.set_bus_mute(_bus, muted or volume <= 0)
-	var lin := pow(clampf(volume / 10.0, 0.0, 1.0), 2.0)
+	AudioServer.set_bus_mute(_bus, muted or volume <= 0 or silent)
+	var lin := pow(clampf(volume / 10.0, 0.0, 1.0), 2.0) * db_to_linear(extra_db)
 	AudioServer.set_bus_volume_db(_bus, linear_to_db(maxf(lin, 0.0001)))
 
 
@@ -132,17 +150,104 @@ func start(sim: CoreSim) -> void:
 
 
 ## Called every frame by the game once the music started: switches loops (v0.15k: nothing else).
+## Lore phase 4: Azathoth's hold music as four stems in step (hold_stem1..4: lead, counter, bass,
+## drone), one per piper; stems_on(mask) plays them with the stems of `mask` (bit k: stem k+1)
+## audible, gliding; stems_off() goes back to the ordinary loop.
+var _stems: Array[AudioStreamPlayer] = []
+var _stem_gain: Array[float] = [0.0, 0.0, 0.0, 0.0]
+## Each stem file is mastered to the loops' loudness on its own; in the mix it plays this much
+## lower (audio/music/provenance.json mix_gain_db; the four at these gains sum to hold_queue).
+const STEM_DB: Array[float] = [-2.56, -7.08, -8.14, -10.47]
+var stems_live := false
+
+
+func stems_on(mask: int, dt: float) -> void:
+	if not tracks.has("hold_stem1"):
+		return
+	if _stems.is_empty():
+		for k in 4:
+			var pl := AudioStreamPlayer.new()
+			pl.bus = BUS
+			pl.stream = tracks.get("hold_stem%d" % (k + 1), null)
+			add_child(pl)
+			_stems.append(pl)
+	if not stems_live:
+		# Improvement round: the stems fade in over STEM_FADE while the room's loop fades out.
+		stems_live = true
+		_stems_out = false
+		_drop_fading()
+		# (from wherever the loop's own fade-in had got to: no bump on a quick way back in)
+		_loop_out = _loop_in if _a != null and _a.playing else 0.0
+		current = ""
+		if not _stems[0].playing:
+			for k in 4:
+				_stem_gain[k] = 0.0
+				_stems[k].volume_db = linear_to_db(0.0001)
+				_stems[k].play()
+	if _loop_out > 0.0 and _a != null:
+		_loop_out = maxf(_loop_out - dt / STEM_FADE, 0.0)
+		_a.volume_db = linear_to_db(maxf(_loop_out, 0.0001))
+		if _loop_out <= 0.0:
+			_a.stop()
+	for k in 4:
+		var want := 1.0 if mask & (1 << k) else 0.0
+		_stem_gain[k] = move_toward(_stem_gain[k], want, dt / STEM_FADE)
+		_stems[k].volume_db = STEM_DB[k] + linear_to_db(maxf(_stem_gain[k], 0.0001))
+
+
+const STEM_FADE := 0.6
+var _loop_out := 0.0
+var _stems_out := false
+var _loop_in := 1.0
+var _after_stems := false
+
+
+func stems_off() -> void:
+	if not stems_live:
+		return
+	# Improvement round: the stems fade out (in follow) and the room's loop fades back in.
+	stems_live = false
+	_stems_out = true
+	_loop_in = 0.0
+	_after_stems = true
+
+
+func _stems_fade_out(dt: float) -> void:
+	if not _stems_out:
+		return
+	var any := false
+	for k in 4:
+		_stem_gain[k] = move_toward(_stem_gain[k], 0.0, dt / STEM_FADE)
+		_stems[k].volume_db = STEM_DB[k] + linear_to_db(maxf(_stem_gain[k], 0.0001))
+		any = any or _stem_gain[k] > 0.0
+	if not any:
+		_stems_out = false
+		for pl in _stems:
+			pl.stop()
+
+
 func follow(sim: CoreSim, dt: float) -> void:
 	if _a == null:
 		return
 	live = true
+	if stems_live:
+		return
+	_stems_fade_out(dt)
 	var want := track_for(sim)
 	if want != current and tracks.has(want):
+		# (a crossfade takes over the level, except the first loop after the stems: that one fades
+		# in from silence while they fade out)
+		if not _after_stems:
+			_loop_in = 1.0
+		_after_stems = false
 		_switch(want)
 	elif not _a.playing and tracks.has(want):
 		# The loop stopped on its own (a loop flag lost, the browser dropped the sample): back in.
 		current = ""
 		_switch(want)
+	if _loop_in < 1.0 and _a.playing and _fading == null:
+		_loop_in = minf(_loop_in + dt / STEM_FADE, 1.0)
+		_a.volume_db = linear_to_db(maxf(_loop_in, 0.0001))
 	if _fading != null:
 		_u = minf(_u + dt / CROSSFADE, 1.0)
 		_crossfade(_u)
@@ -212,6 +317,12 @@ func _drop_fading() -> void:
 
 
 func stop() -> void:
+	stems_off()
+	_stems_out = false
+	_loop_in = 1.0
+	_after_stems = false
+	for pl in _stems:
+		pl.stop()
 	_drop_fading()
 	_u = 1.0
 	if _a != null:

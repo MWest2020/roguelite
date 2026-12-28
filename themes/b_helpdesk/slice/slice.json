@@ -1,0 +1,30 @@
+{
+  "_doc": "The two style slices (docs/plans/art-overhaul.md; game/slice/style_slice.gd): one office room of the Core, drawn once as unified pixel art (a) and once as illustrated cut-out art (b). The room, the colleagues and the weapon are the same in both; only `styles` differs. `template` is an ordinary room template (rooms.json) with a `prop` per obstacle; `floor` is where the room's walkable rectangle (RoomLayout.INNER) lies on that style's screen, in its own pixels [x, y, w, h]; `wall_desks` are the props for the Core's desks along the walls by width. `lights`: [x, y, radius, colour, energy] in 960x540 pixels; `ambient`: the room's colour where no light falls; `bands`: the hard steps the light falls off in (0: smooth); `bloom`: how much of a lamp's light is also added as a glow.",
+  "seed": "KEYBRD77",
+  "items": ["b_vijfkilotoetsenbord"],
+  "enemies": {"de_klant": "klant", "de_stagiair": "stagiair", "de_projectmanager": "pm"},
+  "waves": [3, 4],
+  "template": {
+    "id": "slice_office",
+    "obstacles": [
+      {"rect": [150, 178, 124, 26], "blocksShots": true, "prop": "desk_long"},
+      {"rect": [676, 398, 124, 26], "blocksShots": true, "prop": "desk_long"},
+      {"rect": [712, 190, 36, 18], "blocksShots": false, "prop": "plant"},
+      {"rect": [200, 404, 36, 22], "blocksShots": true, "prop": "cabinet"},
+      {"rect": [862, 100, 30, 18], "blocksShots": true, "prop": "cooler"}
+    ]
+  },
+  "wall_desks": {"48": "trolley", "72": "desk"},
+  "styles": {
+    "a": {
+      "size": [480, 270], "unit": 0.5, "room": "a/room.png", "floor": [23, 88, 433, 156],
+      "ambient": "#8891B6", "bands": 5, "bloom": 0.0,
+      "lights": [[236, 268, 150, "#FFD27A", 0.5], [724, 268, 150, "#FFD27A", 0.5], [480, 214, 170, "#B58CFF", 0.7]]
+    },
+    "b": {
+      "size": [960, 540], "unit": 1.0, "room": "b/room.jpg", "floor": [71, 179, 818, 317],
+      "ambient": "#6A76A6", "bands": 0, "bloom": 0.16,
+      "lights": [[236, 268, 190, "#FFD9A0", 0.75], [724, 268, 190, "#FFD9A0", 0.75], [480, 214, 200, "#B58CFF", 0.9]]
+    }
+  }
+}

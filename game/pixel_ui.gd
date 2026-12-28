@@ -31,6 +31,10 @@ func _pixel_font(rel: String) -> FontFile:
 	f.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 	f.hinting = TextServer.HINTING_NONE
 	f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+	# Art pass (lore-q3 section 25): no ligatures. VT323 sets "fl" and "fi" as one narrow glyph
+	# each, which read as an n at this size ("floor by floor" as "noor by noor").
+	var ts := TextServerManager.get_primary_interface()
+	f.opentype_feature_overrides = {ts.name_to_tag("liga"): 0, ts.name_to_tag("dlig"): 0, ts.name_to_tag("clig"): 0}
 	return f
 
 

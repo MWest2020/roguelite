@@ -95,7 +95,7 @@ func _draw() -> void:
 	if sim == null or pack == null:
 		return
 	var room := sim.room
-	var mid := RoomLayout.INNER.get_center().y
+	var mid := sim.room.inner.get_center().y
 	if not front:
 		coolers.clear()
 	if front:
@@ -104,12 +104,22 @@ func _draw() -> void:
 				_draw_prop(o, false)
 		var strip := _tex("front_wall")
 		if strip != null:
-			draw_texture(strip, Vector2(0, GameView.SIZE.y - strip.get_height()))
+			# (lore round 3: along the whole front of a big hall)
+			var rp := GameView.room_px(room)
+			var x := 0.0
+			while x < rp.x:
+				draw_texture(strip, Vector2(x, rp.y - strip.get_height()))
+				x += strip.get_width()
 		_draw_door(2)
 		return
 	# Three room bases (wall decor and floor cables differ), one per room in turn.
 	var variant := posmod(sim.room_index, 3)
 	var base := _tex("base" if variant == 0 else "base_%d" % variant)
+	# Lore phase 4 improvement round: a boss's arena may bring its own room base (`base`: Rack 0's
+	# raised-floor hall instead of the floor's carpet).
+	var own := _arena_base()
+	if own != null:
+		base = own
 	if base != null:
 		draw_texture(base, Vector2.ZERO)
 	# Arena pass 2: the boss's hall has a stage curtain along the back wall instead of the office.
@@ -120,12 +130,37 @@ func _draw() -> void:
 		_draw_door(d)
 	# v0.13 the inner walls of a closet or a hallway, under everything that stands in the room.
 	_draw_inner_walls(room)
+	# Art pass (lore-q3 section 25): the template's flat floor decals (the Hold Queue's lane runner).
+	_draw_floor_decals(room)
 	# v0.12 (Mark, 15 Dec 2026: "fewer, more quality"): no loose papers or chairs on the floor.
-	if not hall:
+	# (lore phase 4: a band with `decor` false, the Hold Queue's void, has no office furniture)
+	if not hall and sim.band.get("decor", true):
 		_draw_decor(room)
 	for o in _wall_obstacles(room):
 		if o.get_center().y <= mid:
 			_draw_prop(o, true)
+
+
+## Art pass, 28 Dec 2026 (docs/plans/lore-q3.md section 25): a room template's `floor` entries
+## [{sprite: a key of theme.json "room", at: [x, y] the decal's top left in world units}] are flat
+## decals on the floor, under the doors' light, the furniture and everyone: the Hold Queue's carpet
+## runner, which makes its belt rows one lane up to the counter. Mirrored with the room. View only:
+## the Core never reads `floor`.
+func _draw_floor_decals(room: RoomLayout) -> void:
+	var tdef: Dictionary = room.template_def
+	if tdef.is_empty():
+		if room.template < 0 or room.template >= pack.room_templates.size():
+			return
+		tdef = pack.room_templates[room.template]
+	for d in tdef.get("floor", []):
+		var t := _tex(str(d.get("sprite", "")))
+		if t == null or not d.get("at", null) is Array:
+			continue
+		var at := GameView.to_screen(Vector2(float(d["at"][0]), float(d["at"][1]))).floor()
+		if room.mirrored:
+			_flipped(t, Vector2(GameView.room_px(room).x - at.x - t.get_width(), at.y))
+		else:
+			draw_texture(t, at)
 
 
 ## v0.13 (Mark, 16 Dec 2026: "Room sizing: sometimes a toilet, a hallway?"): the inner walls of a
@@ -158,7 +193,7 @@ func _draw_inner_walls(room: RoomLayout) -> void:
 	# The front faces: along every stretch of a block's bottom edge where floor lies below, a wall
 	# face with a skirting board and a soft shadow on the floor.
 	for b in room.wall_blocks:
-		if b.end.y >= RoomLayout.INNER.end.y:
+		if b.end.y >= sim.room.inner.end.y:
 			continue
 		var x := b.position.x
 		while x < b.end.x:
@@ -193,7 +228,7 @@ func _draw_door(d: int) -> void:
 		1, 3:
 			var t := _tex("side_door_" + state)
 			if t != null:
-				var x: float = 0.0 if d == 3 else float(GameView.SIZE.x - t.get_width())
+				var x: float = 0.0 if d == 3 else GameView.room_px(sim.room).x - t.get_width()
 				var at := Vector2(x, r.get_center().y - t.get_height() / 2.0).floor()
 				if d == 1:
 					_flipped(t, at)
@@ -202,7 +237,7 @@ func _draw_door(d: int) -> void:
 		2:
 			var t := _tex("front_door_" + state)
 			if t != null:
-				draw_texture(t, Vector2(r.get_center().x - t.get_width() / 2.0, GameView.SIZE.y - t.get_height()).floor())
+				draw_texture(t, Vector2(r.get_center().x - t.get_width() / 2.0, GameView.room_px(sim.room).y - t.get_height()).floor())
 
 
 ## A prop on a desk-sized obstacle: the sprite's bottom centre on the bottom centre of the
@@ -240,7 +275,7 @@ func _draw_decor(room: RoomLayout) -> void:
 	# v0.13: a closet or hallway has its inner walls where the back-wall furniture would stand.
 	if not room.wall_blocks.is_empty():
 		return
-	var mid := RoomLayout.INNER.get_center().y
+	var mid := sim.room.inner.get_center().y
 	# The lore terminal (object_layer.gd) takes its corner too.
 	var taken := _wall_obstacles(room)
 	if room.terminal >= 0:
@@ -280,7 +315,9 @@ func _is_hall() -> bool:
 	if not sim.floor_mode or sim.floor == null or sim.floor.room(sim.room_id).kind != "boss":
 		return false
 	var bt: int = sim.floor.boss_type
-	return bt >= 0 and bt < pack.enemy_defs().size() and pack.enemy_defs()[bt].get("arena", null) is Dictionary
+	# (lore phase 4: only a hall with a `curtain`: Nyarlathotep's town hall, not Azathoth's Centre)
+	return bt >= 0 and bt < pack.enemy_defs().size() and pack.enemy_defs()[bt].get("arena", null) is Dictionary \
+		and bool(pack.enemy_defs()[bt]["arena"].get("curtain", false))
 
 
 ## Arena pass 2: the hall's curtain (props.hall_curtain, tiled) over the back wall's face.
@@ -289,11 +326,25 @@ func _draw_curtain() -> void:
 	if rel.is_empty() or not ResourceLoader.exists(pack.dir + rel):
 		return
 	var t := pack.texture(rel)
-	var x0 := GameView.to_screen(Vector2(RoomLayout.INNER.position.x, 0)).x
-	var x1 := GameView.to_screen(Vector2(RoomLayout.INNER.end.x, 0)).x
+	var x0 := GameView.to_screen(Vector2(sim.room.inner.position.x, 0)).x
+	var x1 := GameView.to_screen(Vector2(sim.room.inner.end.x, 0)).x
 	var y := WALL_FOOT - 2.0 - t.get_height()
 	var x := x0
 	while x < x1:
 		var w := minf(t.get_width(), x1 - x)
 		draw_texture_rect_region(t, Rect2(Vector2(x, y).floor(), Vector2(w, t.get_height())), Rect2(0, 0, w, t.get_height()))
 		x += t.get_width()
+
+
+## Lore phase 4 improvement round: the boss room's own base (its boss's `arena.base`), or null.
+func _arena_base() -> Texture2D:
+	if not sim.floor_mode or sim.floor == null or sim.floor.room(sim.room_id).kind != "boss":
+		return null
+	var bt: int = sim.floor.boss_type
+	if bt < 0 or bt >= pack.enemy_defs().size():
+		return null
+	var ar = pack.enemy_defs()[bt].get("arena", null)
+	if not ar is Dictionary or str(ar.get("base", "")).is_empty():
+		return null
+	var rel := str(ar["base"])
+	return pack.texture(rel) if ResourceLoader.exists(pack.dir + rel) else null

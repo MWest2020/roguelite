@@ -1,5 +1,5 @@
 {
- "_doc": "Room templates of Theme B (the Helpdesk): the furniture in the middle of a room. World units (the room is 960x540, drawn at 2 units per game pixel; the walkable inside is x 24-936, y 68-516). The Core reads only obstacles[].rect [x, y, w, h] and obstacles[].blocksShots (true: stops player and enemy shots, cover; false: blocks walking only, shots pass, e.g. a plant); it picks a template per room from the layout stream and may mirror it left-right. props[] are for the game's view only: a room-kit sprite (theme.json room) with its bottom centre at foot [x, y], y-sorted with the characters; solid: false props (chairs) are decoration. Rules (tests/unit/test_room_templates.gd): the player start (480, 292) and the four door approaches stay clear, every free spot is reachable, obstacles stay between y 120 and 460 so they never meet the desks along the walls. v0.12 (Mark, 15 Dec 2026: 'larger obstacles, fewer, more quality'): each template holds two or three large pieces (art/props-v12/build.py), one sprite per obstacle with its foot on the obstacle's bottom edge; no loose chairs or boxes.",
+ "_doc": "Room templates of Theme B (the Helpdesk): the furniture in the middle of a room. World units (the room is 960x540, drawn at 2 units per game pixel; the walkable inside is x 24-936, y 68-516). The Core reads only obstacles[].rect [x, y, w, h] and obstacles[].blocksShots (true: stops player and enemy shots, cover; false: blocks walking only, shots pass, e.g. a plant); it picks a template per room from the layout stream and may mirror it left-right. floor[] (art pass, 28 Dec 2026) are flat floor decals for the game's view only: a room-kit sprite with its top left at `at` [x, y], drawn on the floor under everything and mirrored with the room (the Hold Queue's lane runner). props[] are for the game's view only: a room-kit sprite (theme.json room) with its bottom centre at foot [x, y], y-sorted with the characters; solid: false props (chairs) are decoration. Rules (tests/unit/test_room_templates.gd): the player start (480, 292) and the four door approaches stay clear, every free spot is reachable, obstacles stay between y 120 and 460 so they never meet the desks along the walls. v0.12 (Mark, 15 Dec 2026: 'larger obstacles, fewer, more quality'): each template holds two or three large pieces (art/props-v12/build.py), one sprite per obstacle with its foot on the obstacle's bottom edge; no loose chairs or boxes.",
  "templates": [
   {
    "id": "werkplekken",
@@ -45,6 +45,54 @@
    "props": [
     {"sprite": "workstation", "foot": [274, 208]},
     {"sprite": "planter", "foot": [732, 424]}
+   ]
+  },
+  {
+   "id": "wachtrij_slinger",
+   "band": "queue",
+   "_doc": "Lore phase 4, round 5: the Hold Queue's switchback: three belt rows on stanchions (they block walking, not shots), their gaps alternating so the lane winds up to the service counter by the back wall, the take-a-number dispenser beside it; rows of waiting chairs on the other side (cover). Mirrored at random like every template.",
+   "obstacles": [
+    {"rect": [104, 122, 144, 34], "blocksShots": true},
+    {"rect": [262, 128, 24, 24], "blocksShots": true},
+    {"rect": [96, 190, 248, 30], "blocksShots": false},
+    {"rect": [136, 260, 248, 30], "blocksShots": false},
+    {"rect": [96, 330, 248, 30], "blocksShots": false},
+    {"rect": [620, 180, 168, 28], "blocksShots": true},
+    {"rect": [620, 320, 168, 28], "blocksShots": true},
+    {"rect": [620, 420, 168, 28], "blocksShots": true}
+   ],
+   "floor": [{"sprite": "queue_lane_slinger", "at": [30, 136]}],
+   "props": [
+    {"sprite": "queue_counter", "foot": [176, 156]},
+    {"sprite": "queue_dispenser", "foot": [274, 152]},
+    {"sprite": "queue_belt", "foot": [220, 220]},
+    {"sprite": "queue_belt", "foot": [260, 290]},
+    {"sprite": "queue_belt", "foot": [220, 360]},
+    {"sprite": "queue_chairs", "foot": [704, 208]},
+    {"sprite": "queue_chairs", "foot": [704, 348]},
+    {"sprite": "queue_chairs", "foot": [704, 448]}
+   ]
+  },
+  {
+   "id": "wachtkamer_balie",
+   "band": "queue",
+   "_doc": "Lore phase 4, round 5: the Hold Queue's counter room: the service counter and dispenser on one side behind a two-row switchback, two rows of waiting chairs on the other (cover)",
+   "obstacles": [
+    {"rect": [700, 122, 144, 34], "blocksShots": true},
+    {"rect": [672, 128, 24, 24], "blocksShots": true},
+    {"rect": [600, 200, 248, 30], "blocksShots": false},
+    {"rect": [560, 270, 248, 30], "blocksShots": false},
+    {"rect": [140, 190, 168, 28], "blocksShots": true},
+    {"rect": [140, 330, 168, 28], "blocksShots": true}
+   ],
+   "floor": [{"sprite": "queue_lane_balie", "at": [498, 136]}],
+   "props": [
+    {"sprite": "queue_counter", "foot": [772, 156]},
+    {"sprite": "queue_dispenser", "foot": [684, 152]},
+    {"sprite": "queue_belt", "foot": [724, 230]},
+    {"sprite": "queue_belt", "foot": [684, 300]},
+    {"sprite": "queue_chairs", "foot": [224, 218]},
+    {"sprite": "queue_chairs", "foot": [224, 358]}
    ]
   }
  ]

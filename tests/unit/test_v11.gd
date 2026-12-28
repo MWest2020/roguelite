@@ -264,7 +264,7 @@ func test_bot_gets_past_a_shield() -> void:
 			defs.append(d)
 	eq(defs.size(), 2, "the theme's shield bearers")
 	var s := CoreSim.new({"seed": "SHIELDBT", "items": [] as Array[ItemDef], "enemy_defs": defs, "wave_sizes": [3], "god_mode": true,
-		"room_templates": pack.room_templates})
+		"room_templates": pack.room_templates, "band_templates": pack.band_templates})
 	var bot := SimBot.new()
 	var cleared := 0
 	for t in 60 * 90:

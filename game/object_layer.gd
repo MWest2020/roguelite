@@ -505,7 +505,21 @@ func _draw() -> void:
 	_tethers_drawn = false
 	if sim == null:
 		return
+	# Round 3: Rack 0 stays in its hall, switched off; in the ending's cinematic it is all there is.
+	# (drawn after the court, so the god's mass stays behind his vessel)
+	if cinematic:
+		# (sprites made after the cinematic began, the pedestals and the way up the room-clear
+		# brings, are hidden as well, and come back with the rest)
+		for sp in _sprites:
+			if is_instance_valid(sp) and sp.visible:
+				sp.set_meta("cin_vis", true)
+				sp.visible = false
+		if drain_t >= 0.0 and not _god_sized():
+			_azathoth_mass()
+		_husk()
+		return
 	_hall_light()
+	_husk()
 	# The vents' strips, faint, while they rattle and gust (where the push will go).
 	for vv in _vents:
 		var st := sim.vent_state(vv[1])
@@ -538,11 +552,11 @@ func _draw() -> void:
 	# Lore phase 3 review round: the hall's projector screen on the back wall with the current
 	# mask's slide (props projector, projector_<phase>), and the stage lip along the bottom wall.
 	var arena_d := _arena()
-	if not arena_d.is_empty():
+	if arena_d.get("stage", false):
 		var scr := _t("projector")
 		if scr != null:
 			# On the back wall at the left (the boss bar covers the middle, the petty-cash slip the right).
-			var top := GameView.to_screen(Vector2(RoomLayout.SCREEN.size.x * 0.14, RoomLayout.INNER.position.y))
+			var top := GameView.to_screen(Vector2(sim.room.screen.size.x * 0.14, sim.room.inner.position.y))
 			# Hung on the back wall, under the HUD band (its foot a little onto the wall's foot).
 			var at := Vector2(top.x - scr.get_width() / 2.0, maxf(top.y - scr.get_height() + 14.0, 19.0)).floor()
 			draw_texture(scr, at)
@@ -554,13 +568,13 @@ func _draw() -> void:
 		var lip := _t("stage_lip")
 		var lh := int(arena_d.get("lip", 0))
 		if lip != null and lh > 0:
-			var y := GameView.to_screen(Vector2(0, RoomLayout.INNER.end.y - lh)).y - lip.get_height() / 2.0
-			var x := GameView.to_screen(Vector2(RoomLayout.INNER.position.x, 0)).x
-			var x_end := GameView.to_screen(Vector2(RoomLayout.INNER.end.x, 0)).x
+			var y := GameView.to_screen(Vector2(0, sim.room.inner.end.y - lh)).y - lip.get_height() / 2.0
+			var x := GameView.to_screen(Vector2(sim.room.inner.position.x, 0)).x
+			var x_end := GameView.to_screen(Vector2(sim.room.inner.end.x, 0)).x
 			var gap0 := -1.0
 			var gap1 := -1.0
 			if sim.room.door_mask & 4:
-				var cx := GameView.to_screen(Vector2(RoomLayout.SCREEN.size.x / 2.0, 0)).x
+				var cx := GameView.to_screen(Vector2(sim.room.screen.size.x / 2.0, 0)).x
 				gap0 = cx - (RoomLayout.DOOR_WIDTH / 2.0 + 40.0) * GameView.SCALE
 				gap1 = cx + (RoomLayout.DOOR_WIDTH / 2.0 + 40.0) * GameView.SCALE
 			# Exact tiles: clipped at the right wall and at the gap's edges.
@@ -595,12 +609,12 @@ func _draw() -> void:
 			var ch := aud.get_height() / 3
 			var seats := 13
 			var x0 := (GameView.SIZE.x - seats * cw) / 2.0
-			var foot := GameView.to_screen(Vector2(0, RoomLayout.INNER.end.y)).y + 16.0
+			var foot := GameView.to_screen(Vector2(0, sim.room.inner.end.y)).y + 16.0
 			for k in seats:
 				var cx := x0 + k * cw + cw / 2.0
 				# No seat inside the furniture along the bottom wall.
 				var blocked := false
-				var lip_y := RoomLayout.INNER.end.y - int(_arena().get("lip", -1000))
+				var lip_y := sim.room.inner.end.y - int(_arena().get("lip", -1000))
 				for o in sim.room.obstacles:
 					# (the stage lip itself is in front of the seats, not under them)
 					if o.position.y == lip_y:
@@ -670,13 +684,23 @@ func _draw() -> void:
 		if not gdef.get("pattern", null) is Dictionary or not gdef["pattern"].has("guarded"):
 			continue
 		var bp := GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, -24)
+		# Azathoth round 3: the pipers' lullaby is a dotted lilac line (the attack lanes are the
+		# alert colour; the two never read alike); Nyarlathotep's volunteers keep the gold one.
+		var lull: bool = gdef.get("blind", false)
+		var gc := Color("#C9B2FF", 0.8) if lull else Color("#E9C46A", 0.85)
 		for o in sim.enemies.count:
 			if o != e and sim.enemies.alive[o] != 0 and sim.enemies.summoned[o] != 0:
 				var vp := GameView.to_screen(sim.enemies.pos[o]) + Vector2(0, -16)
-				draw_line(vp, bp, Color("#14121C", 0.6), 3.0)
-				draw_line(vp, bp, Color("#E9C46A", 0.85), 1.0)
-		# The guard: a dashed gold pixel ring with a dark edge (half damage while it shows).
-		PixelDraw.ring(self, bp + Vector2(0, 10), 26.0, Color("#E9C46A", 0.85), 2, 10, Color("#14121C", 0.6))
+				if lull:
+					var n := int(vp.distance_to(bp) / 6.0)
+					for k in n:
+						if (k + sim.tick / 6) % 2 == 0:
+							draw_rect(Rect2(vp.lerp(bp, float(k) / maxf(n, 1)).floor(), Vector2(2, 2)), gc)
+				else:
+					draw_line(vp, bp, Color("#14121C", 0.6), 3.0)
+					draw_line(vp, bp, gc, 1.0)
+		# The guard: a dashed pixel ring with a dark edge (less damage while it shows).
+		PixelDraw.ring(self, bp + Vector2(0, 10), 26.0, gc, 2, 10, Color("#14121C", 0.6))
 		_tethers_drawn = true
 	for pr in sim.tether_pairs:
 		var a: int = sim.enemies.slot_of(int(pr[0]))
@@ -746,10 +770,11 @@ func _hall_track() -> void:
 ## phase; unmasked, the hall goes dark round them; once he is freed, plain white work light.
 func _hall_light() -> void:
 	_hall_track()
-	if _arena().is_empty():
+	_court()
+	if not _arena().get("stage", false):
 		return
 	var pool := _t("stage_light")
-	var inner := Rect2(RoomLayout.INNER)
+	var inner := Rect2(sim.room.inner)
 	var col := Color(PHASE_LIGHT[clampi(_slide, 0, PHASE_LIGHT.size() - 1)])
 	if _hall_boss < 0:
 		col = Color("#F4ECFF")
@@ -809,3 +834,263 @@ func _seat_reaction(k: int) -> int:
 		# Every other seat raises a hand (the Q&A's askers, the rally's cheerleaders).
 		return beat if k % 2 == 0 else -1
 	return -1
+
+
+
+## Lore phase 4 (docs/plans/lore-q3.md §6.3): Azathoth's court on the floor: each piper's pool of
+## light (a dither where shots are drowned), the dashboard tiles orbiting it, the spot it last
+## heard (a pixel ripple, bigger when it just heard you), and after it falls the power switch
+## with the hold's progress.
+var _heard_flash := 0
+## main.gd PLAYER_FEET: the player's feet, screen pixels below its position.
+const RETICLE_FEET := 21.0
+func _court() -> void:
+	# Lore redesign (§22): the god himself behind his burst vessel, under everything else (lore
+	# round 3: a boss with `god` data is drawn at his own size by game/god_view.gd).
+	if not _god_sized():
+		_azathoth_mass()
+	for o in sim.enemies.count:
+		if sim.enemies.alive[o] == 0:
+			continue
+		var pr := float(pack.enemy_defs()[sim.enemies.type[o]].get("pool", 0.0))
+		if pr > 0.0:
+			var c := GameView.to_screen(sim.enemies.pos[o]) + Vector2(0, 4)
+			PixelDraw.dither_disc(self, c, pr * GameView.SCALE, Color("#FFE7A8", 0.16))
+			PixelDraw.ring(self, c, pr * GameView.SCALE, Color("#FFE7A8", 0.45), 1, 12)
+	# Lore redesign (§22): once the rack has burst the tiles are his mindless amorphous dancers.
+	var tiles := sim.tile_rects()
+	var tt := _t("azathoth_dancers") if _god_phase() >= 1 and _t("azathoth_dancers") != null else _t("kpi_tile")
+	# (lore round 3: his dancers are drawn with him by game/god_view.gd)
+	if _god_phase() >= 1 and _god_sized():
+		tiles = []
+	for r in tiles:
+		var sr := Rect2(GameView.to_screen(r.position), r.size * GameView.SCALE)
+		if tt != null:
+			var fw := tt.get_width() / 4
+			var f := (sim.tick / (8 if _god_phase() >= 1 else 20) + int(sr.position.x) / 7) % 4
+			var at := (sr.get_center() - Vector2(fw, tt.get_height()) / 2.0).floor()
+			draw_texture_rect_region(tt, Rect2(at, Vector2(fw, tt.get_height())), Rect2(f * fw, 0, fw, tt.get_height()))
+		else:
+			draw_rect(sr, Color("#1B1630"))
+			draw_rect(sr, Color("#6AE8FF"), false, 1.0)
+	var blind_up := false
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] != 0 and pack.enemy_defs()[sim.enemies.type[e]].get("blind", false):
+			blind_up = true
+			break
+	if not sim.ev_heard.is_empty():
+		_heard_flash = 24
+	if blind_up:
+		# Round 3: the heard spot as a clear pixel reticle on the floor (an ink-edged ring, four
+		# ticks and a dot, breathing), and a double ripple each time it hears you.
+		# (at the feet where the shot was fired: the player's position plus its feet offset)
+		var hc := (GameView.to_screen(sim.heard_pos) + Vector2(0, RETICLE_FEET)).round()
+		if _heard_flash > 0:
+			_heard_flash -= 1
+			var f := (24 - _heard_flash) / 24.0
+			PixelDraw.ring(self, hc, 8.0 + f * 16.0, Color("#F4ECFF", 1.0 - f), 1)
+			PixelDraw.ring(self, hc, 4.0 + f * 12.0, Color("#C9B2FF", (1.0 - f) * 0.8), 1)
+		var pulse := 0.65 + 0.35 * sin(float(sim.tick) * 0.15)
+		# (round 3 of Azathoth: bigger and bolder, white on an ink edge)
+		var rc := Color("#FFFFFF", 0.75 + 0.25 * pulse)
+		var ink := Color("#14121C", 0.9)
+		PixelDraw.ring(self, hc, 10.0, rc, 2, 0, ink)
+		for tk in [Rect2(12, 0, 5, 1), Rect2(-16, 0, 5, 1), Rect2(0, 12, 1, 5), Rect2(0, -16, 1, 5)]:
+			var r: Rect2 = Rect2(hc + tk.position, tk.size)
+			draw_rect(r.grow(1.0), ink)
+			draw_rect(r, rc)
+		draw_rect(Rect2(hc - Vector2(1, 1), Vector2(3, 3)), ink)
+		draw_rect(Rect2(hc, Vector2.ONE), rc)
+	if sim.finale_on:
+		var sw := _t("power_switch")
+		var fc := GameView.to_screen(sim.finale_pos)
+		if sw != null:
+			var fw2 := sw.get_width() / 2
+			draw_texture_rect_region(sw, Rect2((fc - Vector2(fw2 / 2.0, sw.get_height())).floor(), Vector2(fw2, sw.get_height())), Rect2(0, 0, fw2, sw.get_height()))
+		var fin: Dictionary = pack.enemy_defs()[sim.floor.boss_type].get("finale", {}) if sim.floor != null and sim.floor.boss_type >= 0 else {}
+		var hold := float(fin.get("hold", 3.0))
+		var done := clampf(1.0 - sim.finale_left / maxf(hold, 0.01), 0.0, 1.0)
+		var bw := 30.0
+		draw_rect(Rect2(fc + Vector2(-bw / 2.0 - 1, 4), Vector2(bw + 2, 5)), Color("#14121C"))
+		draw_rect(Rect2(fc + Vector2(-bw / 2.0, 5), Vector2(bw * done, 3)), Color("#F4ECFF"))
+		PixelDraw.ring(self, fc + Vector2(0, -8), float(fin.get("reach", 48.0)) * GameView.SCALE, Color("#F4ECFF", 0.4), 1, 10)
+
+
+## Lore phase 4 improvement round: the quarter 3 ending hides the room's objects (pedestals, the
+## way up, notes) and restores what was shown when it ends.
+var cinematic := false
+func set_cinematic(on: bool) -> void:
+	if on == cinematic:
+		return
+	cinematic = on
+	queue_redraw()
+	for sp in _sprites:
+		if not is_instance_valid(sp):
+			continue
+		if on:
+			sp.set_meta("cin_vis", sp.visible)
+			sp.visible = false
+		else:
+			sp.visible = bool(sp.get_meta("cin_vis", true))
+
+
+
+var _husk_room := -1
+var _husk_alive := false
+var _husk_t := -1
+## Ticks the freed animation of a boss lasts (EnemyAnim's glitch, daze and walk-off, about 1.8 s).
+const HUSK_WAIT := 110
+## main.gd FEET: a colleague's sprite stands that many screen pixels below its position.
+const HUSK_FEET := 18.0
+
+
+## Round 3: a boss with a `finale` stays where it stood once freed (Rack 0, switched off): its walk
+## strip's first frame, dark, on its spawn spot, in its own hall.
+func _husk() -> void:
+	if sim.floor == null or not sim.floor_mode or sim.floor.room(sim.room_id).kind != "boss" or sim.floor.boss_type < 0:
+		return
+	var def: Dictionary = pack.enemy_defs()[sim.floor.boss_type]
+	if not def.get("finale", null) is Dictionary or not def.get("spawn", null) is Array:
+		return
+	if _husk_room != sim.room_id:
+		_husk_room = sim.room_id
+		_husk_alive = false
+		_husk_t = -1
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
+			_husk_alive = true
+			_husk_t = -1
+			return
+	if not (sim.finale_on or sim.floor.room(sim.room_id).cleared or cinematic):
+		return
+	# Round 4: freed here and now, the husk waits until the boss's own freed animation is over
+	# (no two Racks at once); on a later visit it is simply there.
+	if _husk_alive and not cinematic:
+		if _husk_t < 0:
+			_husk_t = sim.tick
+		if sim.tick - _husk_t < HUSK_WAIT:
+			return
+	# Lore round 3 (agy's review: "the shattered rack magically reassembles"): while a god-sized boss
+	# lingers, freed, only the rack's shards stand (its last phase sheet's first cell); it is whole
+	# again only once he has drained back into it at the power-off.
+	# (art pass: from the power-off the whole rack stands, dim, as the thing he is pulled into;
+	# it lights for a moment as the last of him goes in)
+	if _god_sized() and sim.finale_on and drain_t < 0.0 and not cinematic:
+		var ps: Array = def.get("anim", {}).get("phase_sheets", [])
+		var cell: Array = def.get("anim", {}).get("cell", [96, 112])
+		if not ps.is_empty() and ResourceLoader.exists(pack.dir + str(ps[ps.size() - 1].get("sheet", ""))):
+			var sh := pack.texture(str(ps[ps.size() - 1]["sheet"]))
+			var cw := float(cell[0])
+			var chh := float(cell[1])
+			var ft := GameView.to_screen(Vector2(def["spawn"][0], def["spawn"][1])) + Vector2(0, HUSK_FEET)
+			draw_texture_rect_region(sh, Rect2(Vector2(ft.x - cw / 2.0, ft.y - chh).floor(), Vector2(cw, chh)), Rect2(0, 0, cw, chh), Color(0.8, 0.78, 0.86, 1.0))
+			return
+	# (round 3: the scarred husk when the theme has it, else the walk strip's first frame)
+	var husk := _t("azathoth_husk")
+	var rel := str(def.get("sprite", ""))
+	if husk == null and (rel.is_empty() or not ResourceLoader.exists(pack.dir + rel)):
+		return
+	var tex: Texture2D = husk if husk != null else pack.texture(rel)
+	var fw := tex.get_width() if husk != null else tex.get_width() / maxi(int(def.get("frames", 4)), 1)
+	# (art pass: for a moment as it closes on him, the rack shows at full light: a snap)
+	var snap := _god_sized() and drain_t >= DRAIN_TIME * HUSK_AT and drain_t < DRAIN_TIME * HUSK_AT + 0.16
+	# (the feet where main.gd stands a colleague's sprite: its position plus FEET screen pixels)
+	var foot := GameView.to_screen(Vector2(def["spawn"][0], def["spawn"][1])) + Vector2(0, HUSK_FEET)
+	draw_texture_rect_region(tex, Rect2(Vector2(foot.x - fw / 2.0, foot.y - tex.get_height()).floor(), Vector2(fw, tex.get_height())),
+		Rect2(0, 0, fw, tex.get_height()), (Color(0.75, 0.72, 0.8, 1.0) if husk != null else Color(0.42, 0.40, 0.48, 1.0)) if (not cinematic or drain_t >= 0.0) and not snap else Color(1, 1, 1, 1))
+	# (in the ending it is on again: lit, with one green status light)
+	if cinematic and drain_t < 0.0:
+		# (round 5: a 4 px lamp with a soft glow round it, blinking slowly)
+		var led := Vector2(foot.x - 2.0, foot.y - tex.get_height() * 0.55).floor()
+		# (art pass: on the wall clock: the sim stands still in the ending, so on its tick the lamp
+		# never blinked, and was dark for the whole ending on an odd half second)
+		var on := (Time.get_ticks_msec() / 500) % 2 == 0
+		if on:
+			draw_rect(Rect2(led - Vector2(3, 3), Vector2(10, 10)), Color("#6BFF8E", 0.18))
+			draw_rect(Rect2(led - Vector2(2, 2), Vector2(8, 8)), Color("#6BFF8E", 0.3))
+		draw_rect(Rect2(led - Vector2.ONE, Vector2(6, 6)), Color("#14121C"))
+		draw_rect(Rect2(led, Vector2(4, 4)), Color("#8DFFAA") if on else Color("#2F8F4A"))
+
+
+
+## Lore redesign (§22): the phase the blind god's boss shows (0 the possessed rack, 1 burst, 2 the
+## migration), -1 when none stands; it changes at the phase's roar, with the rack bursting.
+var _god_seen_phase := -1
+var _god_burst_t := -1
+func _god_phase() -> int:
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2 and pack.enemy_defs()[sim.enemies.type[e]].get("blind", false):
+			return int(sim.enemies.pat_phase[e])
+	return -1
+
+
+## The god behind his burst vessel: props.azathoth_mass (4 frames, bubbling) round the rack's feet,
+## growing out of it over the first second after the burst; the burst's puff (props.azathoth_burst,
+## 3 frames) over the rack at that moment.
+const MASS_FOOT := Vector2(160, 150)
+func _azathoth_mass() -> void:
+	var ph := _god_phase()
+	var e := -1
+	for k in sim.enemies.count:
+		if sim.enemies.alive[k] != 0 and sim.enemies.rank[k] == 2 and pack.enemy_defs()[sim.enemies.type[k]].get("blind", false):
+			e = k
+	var foot := Vector2.ZERO
+	if e >= 0:
+		if ph >= 1 and _god_seen_phase < 1:
+			_god_burst_t = sim.tick
+		_god_seen_phase = ph
+		if ph < 1:
+			return
+		foot = GameView.to_screen(sim.enemies.pos[e]) + Vector2(0, HUSK_FEET)
+	else:
+		# Round 3: freed, the god lingers behind his vessel while the switch waits, and drains back
+		# into it when the power is cut (drain_t: set by main.gd at the power-off).
+		var def := _blind_boss_def()
+		if def.is_empty():
+			return
+		if drain_t < 0.0 and not sim.finale_on:
+			_god_seen_phase = -1
+			return
+		# (the lingering god needs the burst to have happened; the drain always shows)
+		if drain_t < 0.0 and _god_seen_phase < 1:
+			return
+		foot = GameView.to_screen(Vector2(def["spawn"][0], def["spawn"][1])) + Vector2(0, HUSK_FEET)
+	if drain_t >= 0.0:
+		var dr := _t("azathoth_drain")
+		if dr != null:
+			var dw := dr.get_width() / 4
+			var df := clampi(int(drain_t / DRAIN_TIME * 4.0), 0, 3)
+			draw_texture_rect_region(dr, Rect2((foot - MASS_FOOT).floor(), Vector2(dw, dr.get_height())), Rect2(df * dw, 0, dw, dr.get_height()))
+		return
+	var mass := _t("azathoth_mass")
+	# (it seeps out over the first second: fading in at full size, whole pixels, no shimmer)
+	var a := clampf(float(sim.tick - _god_burst_t) / 60.0, 0.0, 1.0) if _god_burst_t >= 0 and e >= 0 else 1.0
+	if mass != null:
+		var fw := mass.get_width() / 4
+		var f := (sim.tick / 9) % 4
+		draw_texture_rect_region(mass, Rect2((foot - MASS_FOOT).floor(), Vector2(fw, mass.get_height())), Rect2(f * fw, 0, fw, mass.get_height()), Color(1, 1, 1, a))
+	var burst := _t("azathoth_burst")
+	if e >= 0 and burst != null and _god_burst_t >= 0 and sim.tick - _god_burst_t < 36:
+		var bw := burst.get_width() / 3
+		var bf := clampi((sim.tick - _god_burst_t) / 12, 0, 2)
+		draw_texture_rect_region(burst, Rect2((foot - Vector2(bw / 2.0, burst.get_height() * 0.85)).floor(), Vector2(bw, burst.get_height())),
+			Rect2(bf * bw, 0, bw, burst.get_height()))
+
+
+## Round 3: the drain's clock (-1: none), advanced by main.gd from the power-off.
+var drain_t := -1.0
+const DRAIN_TIME := 2.0
+## Art pass: the share of the drain at which the last of him is in and the rack lights.
+const HUSK_AT := 0.8
+
+
+## Lore round 3: the floor's boss is drawn at his own size by game/god_view.gd (data `god`).
+func _god_sized() -> bool:
+	return sim.floor != null and sim.floor_mode and sim.floor.boss_type >= 0 and pack.enemy_defs()[sim.floor.boss_type].get("god", null) is Dictionary
+
+
+func _blind_boss_def() -> Dictionary:
+	if sim.floor == null or not sim.floor_mode or sim.floor.boss_type < 0:
+		return {}
+	var d: Dictionary = pack.enemy_defs()[sim.floor.boss_type]
+	return d if d.get("blind", false) and d.get("spawn", null) is Array else {}

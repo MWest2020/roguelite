@@ -49,12 +49,28 @@ var obstacles: Array[Rect2i] = []
 var blocks_shots := PackedByteArray()
 ## The template this room uses (index into the theme's list, -1 for none) and whether it is mirrored.
 var template := -1
+## Lore phase 4, round 4: the template itself (its props for the game; `template` indexes the list
+## this room drew from, which on a band with its own templates is not the theme's whole list).
+var template_def: Dictionary = {}
 var mirrored := false
 ## The first `template_obstacles` obstacles are the template's; the rest are the desks along the walls.
 var template_obstacles := 0
 var _shot_grid := PackedByteArray()
 var _nav_block := PackedByteArray()
 var _flow_cache := {}
+## Lore round 3 (Mark, 27 Dec 2026: "Misschien de kamer groter"): a room may be larger than the
+## screen (a boss's arena `size`, set by resize()). These are the room's own measures; the
+## constants above are an ordinary room's, which every room starts with.
+var screen := SCREEN
+var inner := INNER
+var player_start := PLAYER_START
+var shot_w := SHOT_W
+var shot_h := SHOT_H
+var nav_w := NAV_W
+var nav_h := NAV_H
+## Lore round 3: the obstacle indices of a boss's bulk (arena `body`; CoreSim removes them when the
+## boss is freed).
+var body_obstacles: Array[int] = []
 ## Doors: 0 top, 1 right, 2 bottom, 3 left; each the gap in the wall.
 var doors: Array[Rect2i] = []
 ## waves[w] = Array of [enemy_type_index: int, position: Vector2i].
@@ -136,6 +152,7 @@ static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: i
 	# so a theme without them keeps its old layouts).
 	if not templates.is_empty() and room.shape.is_empty():
 		room.template = rng.randi_range(0, templates.size() - 1)
+		room.template_def = templates[room.template]
 		room.mirrored = rng.randi_range(0, 1) == 1
 		for o in templates[room.template].get("obstacles", []):
 			room._add_obstacle(template_rect(o, room.mirrored), bool(o.get("blocksShots", true)))
@@ -204,6 +221,42 @@ static func generate(rng: RandomNumberGenerator, room_index: int, enemy_types: i
 	return room
 
 
+## Lore round 3: makes the room `sz` world units (the walls, the doors in the middle of each wall,
+## the start spot and both grids follow). Only before anything stands in it: an arena does this
+## when the floor is made, before it adds its own fixtures. The obstacles kept are the ones inside
+## the new walls (the lore terminal moves along with its corner).
+func resize(sz: Vector2i) -> void:
+	screen = Rect2i(Vector2i.ZERO, sz)
+	inner = Rect2i(WALL, HUD_BAND + WALL, sz.x - 2 * WALL, sz.y - HUD_BAND - 2 * WALL)
+	player_start = Vector2i(sz.x / 2, PLAYER_START.y + (sz.y - SCREEN.size.y) / 2)
+	shot_w = (sz.x + SHOT_CELL - 1) / SHOT_CELL
+	shot_h = (sz.y + SHOT_CELL - 1) / SHOT_CELL
+	nav_w = (sz.x + NAV_CELL - 1) / NAV_CELL
+	nav_h = (sz.y + NAV_CELL - 1) / NAV_CELL
+	var cx := sz.x / 2
+	var cy := HUD_BAND + (sz.y - HUD_BAND) / 2
+	doors = [
+		Rect2i(cx - DOOR_WIDTH / 2, HUD_BAND, DOOR_WIDTH, WALL),
+		Rect2i(sz.x - WALL, cy - DOOR_WIDTH / 2, WALL, DOOR_WIDTH),
+		Rect2i(cx - DOOR_WIDTH / 2, sz.y - WALL, DOOR_WIDTH, WALL),
+		Rect2i(0, cy - DOOR_WIDTH / 2, WALL, DOOR_WIDTH),
+	]
+	open_rect = inner
+	var d := sz - SCREEN.size
+	for k in obstacles.size():
+		var o := obstacles[k]
+		if o == GONE:
+			continue
+		# (right-hand things keep their distance to the right wall, lower ones to the bottom wall)
+		if o.get_center().x > SCREEN.size.x / 2:
+			o.position.x += d.x
+		if o.get_center().y > SCREEN.size.y / 2:
+			o.position.y += d.y
+		obstacles[k] = o
+	_flow_cache.clear()
+	_build_grids()
+
+
 ## A template obstacle's rect, mirrored left-right around the room's centre line when asked.
 static func template_rect(o: Dictionary, mirror: bool) -> Rect2i:
 	var a: Array = o.get("rect", [0, 0, 0, 0])
@@ -222,30 +275,30 @@ func _build_shape(cx: int, cy: int) -> void:
 	if shape == "closet":
 		open_rect = Rect2i(cx - CLOSET_SIZE.x / 2, cy - CLOSET_SIZE.y / 2, CLOSET_SIZE.x, CLOSET_SIZE.y)
 	elif horizontal:
-		open_rect = Rect2i(INNER.position.x, cy - HALL_DEPTH / 2, INNER.size.x, HALL_DEPTH)
+		open_rect = Rect2i(inner.position.x, cy - HALL_DEPTH / 2, inner.size.x, HALL_DEPTH)
 	else:
-		open_rect = Rect2i(cx - HALL_DEPTH / 2, INNER.position.y, HALL_DEPTH, INNER.size.y)
+		open_rect = Rect2i(cx - HALL_DEPTH / 2, inner.position.y, HALL_DEPTH, inner.size.y)
 	open.append(open_rect)
 	if has_door(0):
-		open.append(Rect2i(cx - CORRIDOR / 2, INNER.position.y, CORRIDOR, cy - INNER.position.y))
+		open.append(Rect2i(cx - CORRIDOR / 2, inner.position.y, CORRIDOR, cy - inner.position.y))
 	if has_door(2):
-		open.append(Rect2i(cx - CORRIDOR / 2, cy, CORRIDOR, INNER.end.y - cy))
+		open.append(Rect2i(cx - CORRIDOR / 2, cy, CORRIDOR, inner.end.y - cy))
 	if has_door(3):
-		open.append(Rect2i(INNER.position.x, cy - CORRIDOR / 2, cx - INNER.position.x, CORRIDOR))
+		open.append(Rect2i(inner.position.x, cy - CORRIDOR / 2, cx - inner.position.x, CORRIDOR))
 	if has_door(1):
-		open.append(Rect2i(cx, cy - CORRIDOR / 2, INNER.end.x - cx, CORRIDOR))
-	var cols := INNER.size.x / SHAPE_CELL
-	var rows := INNER.size.y / SHAPE_CELL
+		open.append(Rect2i(cx, cy - CORRIDOR / 2, inner.end.x - cx, CORRIDOR))
+	var cols := inner.size.x / SHAPE_CELL
+	var rows := inner.size.y / SHAPE_CELL
 	var runs := {}
 	var rects: Array[Rect2i] = []
 	for row in rows:
-		var y := INNER.position.y + row * SHAPE_CELL
+		var y := inner.position.y + row * SHAPE_CELL
 		var row_runs := []
 		var start := -1
 		for col in cols + 1:
 			var wall := false
 			if col < cols:
-				var c := Vector2i(INNER.position.x + col * SHAPE_CELL + SHAPE_CELL / 2, y + SHAPE_CELL / 2)
+				var c := Vector2i(inner.position.x + col * SHAPE_CELL + SHAPE_CELL / 2, y + SHAPE_CELL / 2)
 				wall = true
 				for o in open:
 					if o.has_point(c):
@@ -264,7 +317,7 @@ func _build_shape(cx: int, cy: int) -> void:
 				next[r] = k
 			else:
 				next[r] = rects.size()
-				rects.append(Rect2i(INNER.position.x + r.x * SHAPE_CELL, y, (r.y - r.x) * SHAPE_CELL, SHAPE_CELL))
+				rects.append(Rect2i(inner.position.x + r.x * SHAPE_CELL, y, (r.y - r.x) * SHAPE_CELL, SHAPE_CELL))
 		runs = next
 	wall_from = obstacles.size()
 	for r in rects:
@@ -314,7 +367,7 @@ func _place_screen(rng: RandomNumberGenerator) -> void:
 		var x := rng.randi_range(orc.position.x + mx, orc.end.x - mx - SCREEN_SIZE.x)
 		var y := rng.randi_range(orc.position.y + my_top, orc.end.y - my_bot - SCREEN_SIZE.y)
 		var box := Rect2i(x - x % SPAWN_GRID, y - y % SPAWN_GRID, SCREEN_SIZE.x, SCREEN_SIZE.y)
-		if Vector2(box.get_center()).distance_to(Vector2(PLAYER_START)) < 90.0:
+		if Vector2(box.get_center()).distance_to(Vector2(player_start)) < 90.0:
 			continue
 		var clash := false
 		for k in obstacles.size():
@@ -336,7 +389,7 @@ func _place_screen(rng: RandomNumberGenerator) -> void:
 
 ## True when every door's approach can be walked to from the player's start.
 func _doors_reachable() -> bool:
-	var field := flow_field(Vector2(PLAYER_START))
+	var field := flow_field(Vector2(player_start))
 	for d in 4:
 		if door_mask & (1 << d) == 0:
 			continue
@@ -373,7 +426,7 @@ func _spawn_point(rng: RandomNumberGenerator) -> Vector2i:
 		var x := rng.randi_range(orc.position.x + 36, orc.end.x - 36)
 		var y := rng.randi_range(orc.position.y + 36, orc.end.y - 36)
 		var p := Vector2i(x - x % SPAWN_GRID, y - y % SPAWN_GRID)
-		if Vector2(p).distance_to(Vector2(PLAYER_START)) < min_d:
+		if Vector2(p).distance_to(Vector2(player_start)) < min_d:
 			continue
 		var blocked := false
 		for o in obstacles:
@@ -394,13 +447,13 @@ func note_spot(rng: RandomNumberGenerator, back_wall: bool, taken: Array = []) -
 			# v0.13: a shaped room has no back wall to hang a note on.
 			if not shape.is_empty():
 				return Vector2.INF
-			var x := rng.randi_range(INNER.position.x + 40, INNER.end.x - 40)
+			var x := rng.randi_range(inner.position.x + 40, inner.end.x - 40)
 			x -= x % SPAWN_GRID
-			if absi(x - SCREEN.size.x / 2) < DOOR_WIDTH + 30:
+			if absi(x - screen.size.x / 2) < DOOR_WIDTH + 30:
 				continue
 			var clear := true
 			for o in obstacles:
-				if o.position.y < INNER.position.y + 60 and x > o.position.x - 44 and x < o.end.x + 44:
+				if o.position.y < inner.position.y + 60 and x > o.position.x - 44 and x < o.end.x + 44:
 					clear = false
 			for t in taken:
 				if absf((t as Vector2).x - x) < 60.0:
@@ -409,7 +462,7 @@ func note_spot(rng: RandomNumberGenerator, back_wall: bool, taken: Array = []) -
 				if absf((t as Vector2).x - x) < 60.0:
 					clear = false
 			if clear:
-				return Vector2(x, INNER.position.y + 2)
+				return Vector2(x, inner.position.y + 2)
 		else:
 			var p := Vector2(_spawn_point(rng))
 			var clear := true
@@ -435,19 +488,19 @@ func note_spot(rng: RandomNumberGenerator, back_wall: bool, taken: Array = []) -
 ## a wall or another obstacle, so it repeats until nothing moves; a body that still does not fit
 ## (a gap narrower than it) moves to the nearest open navigation cell where it fits.
 func resolve_circle(c: Vector2, r: float, open_doors: bool) -> Vector2:
-	var lo := Vector2(INNER.position.x + r, INNER.position.y + r)
-	var hi := Vector2(INNER.end.x - r, INNER.end.y - r)
+	var lo := Vector2(inner.position.x + r, inner.position.y + r)
+	var hi := Vector2(inner.end.x - r, inner.end.y - r)
 	if open_doors:
 		if absf(c.x - doors[0].get_center().x) < DOOR_WIDTH / 2.0 - r:
 			if door_mask & 1:
-				lo.y = SCREEN.position.y + HUD_BAND - r * 4
+				lo.y = screen.position.y + HUD_BAND - r * 4
 			if door_mask & 4:
-				hi.y = SCREEN.end.y + r * 4
+				hi.y = screen.end.y + r * 4
 		if absf(c.y - doors[1].get_center().y) < DOOR_WIDTH / 2.0 - r:
 			if door_mask & 8:
 				lo.x = -r * 4
 			if door_mask & 2:
-				hi.x = SCREEN.end.x + r * 4
+				hi.x = screen.end.x + r * 4
 	c = c.clamp(lo, hi)
 	var origin := c
 	var r2 := r * r
@@ -535,18 +588,18 @@ static func _push_out(c: Vector2, r: float, box: Rect2, lo: Vector2, hi: Vector2
 ## (deterministic). Each candidate is pushed clear once more and kept only when the body fits
 ## there (it matters for a body larger than NAV_CLEAR). `c` when no cell fits.
 func _nearest_open(c: Vector2, r: float, lo: Vector2, hi: Vector2) -> Vector2:
-	if _nav_block.size() != NAV_W * NAV_H:
+	if _nav_block.size() != nav_w * nav_h:
 		return c
 	var start := _nav_cell(c)
-	var sx := start % NAV_W
-	var sy := start / NAV_W
-	for ring in maxi(NAV_W, NAV_H):
+	var sx := start % nav_w
+	var sy := start / nav_w
+	for ring in maxi(nav_w, nav_h):
 		var cells: Array = []
 		for y in range(sy - ring, sy + ring + 1):
 			for x in range(sx - ring, sx + ring + 1):
-				if maxi(absi(x - sx), absi(y - sy)) != ring or x < 0 or y < 0 or x >= NAV_W or y >= NAV_H:
+				if maxi(absi(x - sx), absi(y - sy)) != ring or x < 0 or y < 0 or x >= nav_w or y >= nav_h:
 					continue
-				var cell := y * NAV_W + x
+				var cell := y * nav_w + x
 				if _nav_block[cell] == 0:
 					cells.append([_nav_centre(cell).distance_squared_to(c), cell])
 		cells.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
@@ -563,7 +616,7 @@ func _nearest_open(c: Vector2, r: float, lo: Vector2, hi: Vector2) -> Vector2:
 ## True when the point is inside the walls and not inside any obstacle (one that blocks shots or
 ## not): where a body's centre may be. A centre outside this cannot be reached by projectiles.
 func is_open(c: Vector2) -> bool:
-	if not Rect2(INNER).has_point(c):
+	if not Rect2(inner).has_point(c):
 		return false
 	for o in obstacles:
 		var box := Rect2(o)
@@ -574,13 +627,13 @@ func is_open(c: Vector2) -> bool:
 
 ## For projectiles: the wall normal when the point is inside a wall or obstacle, else Vector2.ZERO.
 func wall_normal(c: Vector2) -> Vector2:
-	if c.x < INNER.position.x:
+	if c.x < inner.position.x:
 		return Vector2.RIGHT
-	if c.x > INNER.end.x:
+	if c.x > inner.end.x:
 		return Vector2.LEFT
-	if c.y < INNER.position.y:
+	if c.y < inner.position.y:
 		return Vector2.DOWN
-	if c.y > INNER.end.y:
+	if c.y > inner.end.y:
 		return Vector2.UP
 	for k in obstacles.size():
 		var o := obstacles[k]
@@ -606,39 +659,39 @@ func wall_normal(c: Vector2) -> Vector2:
 func near_solid(c: Vector2) -> bool:
 	var x := int(floor(c.x / SHOT_CELL))
 	var y := int(floor(c.y / SHOT_CELL))
-	if x < 0 or y < 0 or x >= SHOT_W or y >= SHOT_H:
+	if x < 0 or y < 0 or x >= shot_w or y >= shot_h:
 		return true
-	return _shot_grid[y * SHOT_W + x] != 0
+	return _shot_grid[y * shot_w + x] != 0
 
 
 func _build_grids() -> void:
-	_shot_grid.resize(SHOT_W * SHOT_H)
-	var inner := Rect2(INNER)
-	for y in SHOT_H:
-		for x in SHOT_W:
+	_shot_grid.resize(shot_w * shot_h)
+	var inner := Rect2(inner)
+	for y in shot_h:
+		for x in shot_w:
 			var cell := Rect2(x * SHOT_CELL, y * SHOT_CELL, SHOT_CELL, SHOT_CELL).grow(1.0)
 			var mark := not inner.encloses(cell)
 			for k in obstacles.size():
 				if blocks_shots[k] != 0 and Rect2(obstacles[k]).intersects(cell):
 					mark = true
-			_shot_grid[y * SHOT_W + x] = 1 if mark else 0
-	_nav_block.resize(NAV_W * NAV_H)
+			_shot_grid[y * shot_w + x] = 1 if mark else 0
+	_nav_block.resize(nav_w * nav_h)
 	var walk := inner.grow(-NAV_CLEAR)
-	for y in NAV_H:
-		for x in NAV_W:
+	for y in nav_h:
+		for x in nav_w:
 			var c := Vector2((x + 0.5) * NAV_CELL, (y + 0.5) * NAV_CELL)
 			var b := not walk.has_point(c)
 			for o in obstacles:
 				if Rect2(o).grow(NAV_CLEAR).has_point(c):
 					b = true
-			_nav_block[y * NAV_W + x] = 1 if b else 0
+			_nav_block[y * nav_w + x] = 1 if b else 0
 	_flow_cache.clear()
 
 
 func _nav_cell(c: Vector2) -> int:
-	var x := clampi(int(floor(c.x / NAV_CELL)), 0, NAV_W - 1)
-	var y := clampi(int(floor(c.y / NAV_CELL)), 0, NAV_H - 1)
-	return y * NAV_W + x
+	var x := clampi(int(floor(c.x / NAV_CELL)), 0, nav_w - 1)
+	var y := clampi(int(floor(c.y / NAV_CELL)), 0, nav_h - 1)
+	return y * nav_w + x
 
 
 func _nav_blocked(cell: int) -> bool:
@@ -646,7 +699,7 @@ func _nav_blocked(cell: int) -> bool:
 
 
 func _nav_centre(cell: int) -> Vector2:
-	return Vector2((cell % NAV_W + 0.5) * NAV_CELL, (cell / NAV_W + 0.5) * NAV_CELL)
+	return Vector2((cell % nav_w + 0.5) * NAV_CELL, (cell / nav_w + 0.5) * NAV_CELL)
 
 
 ## Steps on the navigation grid from every free cell to `target`'s cell (breadth first, 8 ways,
@@ -656,7 +709,7 @@ func flow_field(target: Vector2) -> PackedInt32Array:
 	if _flow_cache.has(t):
 		return _flow_cache[t]
 	var dist := PackedInt32Array()
-	dist.resize(NAV_W * NAV_H)
+	dist.resize(nav_w * nav_h)
 	dist.fill(-1)
 	var queue := PackedInt32Array([t])
 	dist[t] = 0
@@ -664,20 +717,20 @@ func flow_field(target: Vector2) -> PackedInt32Array:
 	while head < queue.size():
 		var c := queue[head]
 		head += 1
-		var cx := c % NAV_W
-		var cy := c / NAV_W
+		var cx := c % nav_w
+		var cy := c / nav_w
 		for dy in [-1, 0, 1]:
 			for dx in [-1, 0, 1]:
 				if dx == 0 and dy == 0:
 					continue
 				var nx: int = cx + dx
 				var ny: int = cy + dy
-				if nx < 0 or ny < 0 or nx >= NAV_W or ny >= NAV_H:
+				if nx < 0 or ny < 0 or nx >= nav_w or ny >= nav_h:
 					continue
-				var n := ny * NAV_W + nx
+				var n := ny * nav_w + nx
 				if dist[n] >= 0 or _nav_block[n] != 0:
 					continue
-				if dx != 0 and dy != 0 and (_nav_block[cy * NAV_W + nx] != 0 or _nav_block[ny * NAV_W + cx] != 0):
+				if dx != 0 and dy != 0 and (_nav_block[cy * nav_w + nx] != 0 or _nav_block[ny * nav_w + cx] != 0):
 					continue
 				dist[n] = dist[c] + 1
 				queue.append(n)
@@ -698,19 +751,19 @@ func steer(from: Vector2, target: Vector2, r: float) -> Vector2:
 		return d.normalized()
 	var field := flow_field(target)
 	var c := _nav_cell(from)
-	var cx := c % NAV_W
-	var cy := c / NAV_W
+	var cx := c % nav_w
+	var cy := c / nav_w
 	var best := -1
 	var best_d := 1 << 30
 	for dy in [-1, 0, 1]:
 		for dx in [-1, 0, 1]:
 			var nx: int = cx + dx
 			var ny: int = cy + dy
-			if nx < 0 or ny < 0 or nx >= NAV_W or ny >= NAV_H:
+			if nx < 0 or ny < 0 or nx >= nav_w or ny >= nav_h:
 				continue
-			var n := ny * NAV_W + nx
+			var n := ny * nav_w + nx
 			# No corner cutting, as in the flow field itself.
-			if dx != 0 and dy != 0 and (_nav_block[cy * NAV_W + nx] != 0 or _nav_block[ny * NAV_W + cx] != 0):
+			if dx != 0 and dy != 0 and (_nav_block[cy * nav_w + nx] != 0 or _nav_block[ny * nav_w + cx] != 0):
 				continue
 			var v := field[n]
 			if v >= 0 and v < best_d:
@@ -763,8 +816,8 @@ static func _segment_hits_rect(a: Vector2, b: Vector2, box: Rect2) -> bool:
 
 ## Moves a point that sits in a wall or obstacle back to the nearest free spot (bouncing shots).
 func push_point_out(c: Vector2) -> Vector2:
-	c.x = clampf(c.x, INNER.position.x + 1.0, INNER.end.x - 1.0)
-	c.y = clampf(c.y, INNER.position.y + 1.0, INNER.end.y - 1.0)
+	c.x = clampf(c.x, inner.position.x + 1.0, inner.end.x - 1.0)
+	c.y = clampf(c.y, inner.position.y + 1.0, inner.end.y - 1.0)
 	for k in obstacles.size():
 		var o := obstacles[k]
 		if blocks_shots[k] != 0 and o.has_point(Vector2i(c)):
@@ -791,13 +844,13 @@ func door_approach(d: int) -> Vector2:
 
 ## Which open door a centre has walked through (0-3), or -1.
 func exited_door(c: Vector2) -> int:
-	if c.y < INNER.position.y - 9 and has_door(0):
+	if c.y < inner.position.y - 9 and has_door(0):
 		return 0
-	if c.x > INNER.end.x + 9 and has_door(1):
+	if c.x > inner.end.x + 9 and has_door(1):
 		return 1
-	if c.y > INNER.end.y + 9 and has_door(2):
+	if c.y > inner.end.y + 9 and has_door(2):
 		return 2
-	if c.x < INNER.position.x - 9 and has_door(3):
+	if c.x < inner.position.x - 9 and has_door(3):
 		return 3
 	return -1
 

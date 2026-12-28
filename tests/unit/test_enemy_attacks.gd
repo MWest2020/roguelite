@@ -30,7 +30,7 @@ func test_theme_enemies_attack_only_with_a_tell() -> void:
 	check(not defs.is_empty(), "the first floor has enemy types")
 	for code in ["ATTACK01", "ATTACK02"]:
 		var s := CoreSim.new({"seed": code, "items": [] as Array[ItemDef], "enemy_defs": defs,
-			"wave_sizes": GAME.WAVES, "god_mode": true, "room_templates": pack.room_templates})
+			"wave_sizes": GAME.WAVES, "god_mode": true, "room_templates": pack.room_templates, "band_templates": pack.band_templates})
 		var bot := SimBot.new()
 		var tells := 0
 		var shots_untold := 0

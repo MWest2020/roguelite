@@ -1,0 +1,239 @@
+# Art overhaul: why it looks rough, and three ways out
+
+28 Dec 2026. Mark (mail, 27 Dec, 22:45): "It shows potential, but art is still very, very rough.
+Nowadays people pull insane great art games with three.js alone. Main characters still walk awkward,
+enemy art is scattered between old and new."
+
+This page is an assessment and a proposal. Nothing here is built except the three quick wins named
+at the end. Mark picks the direction from the style frames.
+
+## Why it looks rough
+
+1. **Every sprite is drawn by code.** Since v0.12 the characters come out of Python scripts
+   (`art/v017/build.py`, `players.py`: a part rig with two-bone limbs and colour-map heads). No
+   image model and no hand drew them; `AGENTS.md` asked for that until style frames were approved.
+   A rig of capsules gives correct, readable, stiff figures. It cannot give a drawn silhouette, a
+   weight shift or a face that acts. That is the ceiling Mark is looking at.
+2. **Five sprite generations are on screen together.** Of the 47 enemy types, 18 have a v0.17
+   sheet (3/4 view, 46-48 px, seven poses). The other 29 are four-frame strips from v0.12-v0.15:
+   other proportions, some in front view, flat fills. A style pass (saturation, a closed outline)
+   was run over them; it does not change a proportion or a view. `art/` holds 50 folders of
+   generations. `docs/plans/enemy-art-audit.md` (PR in flight) lists every type.
+3. **The walks are procedural.** The heroes had four frames until 26 Dec and have six now
+   (contact, down, passing). There is no up pose, the arms swing on a formula, and the worn items
+   (397 strips) had to be remapped onto every frame, which is why the frame count stayed low.
+4. **The grid is small and the phone makes it smaller.** 480 x 270 shows at 1.44x on a phone, not
+   at a whole multiple. A 46 px figure has about 20 px of face. Detail does not survive, so the
+   art leans on outlines and tints, and every room needs its own readability rescue (§25 of
+   `lore-q3.md` is one).
+5. **Rooms are baked pictures plus props from four kits.** Light is painted in. Nothing casts a
+   shadow or reacts to a shot, except in the two boss halls where a shader does it.
+6. **Polish went to rounds, not to a look.** Ten review rounds on v0.17 and five on quarter 3 each
+   raised a score by fixing the reviewers' points. None of them could change the method.
+
+What is good and should survive any direction: the readability rules (enemy shots by shape, one job
+per hue), the dark floor, the humour in the props, the god drawn by a shader, the seeded Core,
+which does not know how anything is drawn.
+
+## Three directions
+
+| | (a) Unified hi-fi pixel art | (b) Illustrated 2D, cut-out animation | (c) 2.5D / 3D |
+|---|---|---|---|
+| What it is | The same 480 x 270 grid; every character redrawn to one sheet standard (a strict 32-colour palette, one outline rule, 8-frame walks, 7 poses), rooms rebuilt from one tile kit with real light | Painted characters and rooms at 960 x 540 or higher; each character painted once as parts (head, torso, limbs) and animated with bones in Godot, so motion is smooth at any frame rate | 3D rooms and characters with a toon shader under a fixed camera; the Core stays 2D |
+| Style frame | `docs/images/art-overhaul/frame-a-pixel-office.jpg` | `frame-b-office.jpg`, `frame-b-hero.jpg`, `frame-b-enemy.jpg` | none made |
+| Fixes "walks awkward" | Partly: 8 drawn frames per walk, per character, per worn item | Yes, by construction: a walk is a bone animation shared by every character, worn items are attached parts | Yes: skeletal animation |
+| Fixes "old and new mixed" | Yes, after all 47 types and 4 heroes are redrawn | Yes, after all are repainted; one method from then on | Yes, after all are modelled |
+| Where image generation helps | Little. Models do not hold a pixel grid, a palette or a character across frames; every frame needs cleaning by code or hand | A lot. One painted figure per character is what the models are good at; the frames above came out in one try each | Little today: generated meshes need retopology, rigging and skinning we cannot review well |
+| What is thrown away | Old strips; the rig stays as a fallback | Every sprite, room base and wear strip; the pixel fonts and HUD are redrawn larger | All of the 2D art and the view layer |
+| What stays | Core, HUD, rooms' layout, shaders | Core, room layouts, text, audio, the god shader's idea | Core, text, audio |
+| Readability on a phone | As now: tight | Better: four times the pixels, text at a real size | Good, if the camera and outlines are kept disciplined |
+| Risk | Months of frame-by-frame work for a look that is still "small pixel game"; the wear system multiplies every frame | A cut-out puppet can look like paper if the rig is lazy; needs a part-cutting pipeline and one good rig; web build size goes up | No modeller or animator in the pipeline; web performance; a second engine layer to keep readable |
+| Effort (agent weeks, with reviews) | 5-7 | 4-6 | 10-14, with a real chance of stopping half way |
+
+## Recommendation: (b), illustrated 2D with cut-out animation
+
+- **It attacks the cause.** The roughness comes from the method (figures assembled from capsules,
+  frame by frame). A painted figure on a bone rig replaces the method, not one generation with a
+  sixth.
+- **It uses what we now have.** The image model paints a whole character in the look in one pass
+  (the hero and the Customer frames). Cutting it into parts, rigging it once and reusing the walk,
+  the hit and the wind-up across 47 types is engineering, which this pipeline is good at.
+- **Walks and worn items stop being a per-frame cost.** One walk animation, attached parts.
+- **It is the biggest visible step per week.** A player sees it in the first second.
+- **(a) is the fallback** if Mark wants to stay in pixel art: the pixel frame shows what "unified"
+  would look like. It costs about the same and ends at a lower ceiling.
+- **(c) is not advised now.** The games Mark has in mind were made by people who model and animate.
+  We would spend the first month learning to and the second finding out what we cannot review.
+
+**How (b) would run, with stop points:**
+
+| Step | What | Result Mark judges | Weeks |
+|---|---|---|---|
+| 1 | Style lock: palette, line weight, light rule, scale (a figure 96-110 px at 960 x 540), three final frames | SHIP / AGAIN on the frames | 0.5 |
+| 2 | One vertical slice on floor 1: the hero rigged (idle, walk, strike, hit), De Klant and De Stagiair with their stages, one room kit with light, the HUD at the new size | A playable preview of one room next to the current one | 1.5 |
+| 3 | The other three heroes and the 16 types of floors 1-4; worn items as attached parts | Floors 1-4 in one look | 1.5 |
+| 4 | The remaining 29 types, the bosses, the room looks of floors 5-16 | The whole run | 1.5-2.5 |
+
+The Core, the seeds and the balance do not change in any step: the view reads the same sim.
+
+**Rules for generated art** (as `AGENTS.md` asks): our own designs, concepts only; no game, studio
+or artist named in any prompt; every kept image with its model, prompt and date next to it; Mark's
+word on the frames before production.
+
+## Quick wins now, in the current look
+
+These do not wait for the choice. Each is its own PR.
+
+1. **An eight-frame hero walk** with contact, down, passing and up poses, on the existing rig.
+2. **The old enemy strips brought to the current rules** where that can be done mechanically, and an
+   ordered list of the types that need a redraw (`docs/plans/enemy-art-audit.md`).
+3. **Quarter 3's art pass** (`lore-q3.md` §25, PR #149).
+
+## The style frames
+
+Made with agy's `generate_image` (Google's image model through the Antigravity CLI) on 28 Dec 2026,
+one try each, not edited. They are concept frames for choosing a direction, not game assets; none
+is used in the build. The prompts are in `docs/images/art-overhaul/PROVENANCE.md`.
+
+| File | Shows |
+|---|---|
+| `frame-b-office.jpg` | (b): the helpdesk floor at night, the hero and three possessed colleagues. Drawn at an isometric angle; the game's rooms stay one rectangle seen from the front, as in the pixel frame |
+| `frame-b-hero.jpg` | (b): the hero in five poses (idle, two walk keys, a strike, a flinch) |
+| `frame-b-enemy.jpg` | (b): De Klant in four stages of corruption |
+| `frame-a-pixel-office.jpg` | (a): the same room as unified hi-fi pixel art, for comparison |
+
+## Mark decides
+
+1. **Direction:** `B` (illustrated, recommended), `A` (stay pixel, unify) or `C` (3D).
+   Default without an answer: the quick wins ship, step 1 of (b) is prepared (the style lock and
+   three final frames), and nothing in the game's art method changes until his word.
+
+## The two slices (28 Dec 2026)
+
+Mark on the frames (mail, 28 Dec, 01:59): "A en B zijn geweldig. Kun je van beide 1 level maken en
+previewen?" Both are built: one office room of the Core, playable, once in each look.
+
+| | Style A | Style B |
+|---|---|---|
+| Open it | `godot --path . -- --style=a`; on the Web `?style=a` | `--style=b`; `?style=b` |
+| Screen | the game's 480 x 270 grid, whole-number scaling | 960 x 540 and up: the canvas scales to the window, textures at twice that size |
+| Figures | pixel sheets, 32 colours, a one-pixel outline, an eight-frame walk, idle, attack, hit, freed | painted parts on a `Skeleton2D` of `Bone2D`s, the same clips on an `AnimationPlayer`, blended |
+| Room | one generated room brought to the grid and the palette; props the same way | one painted room; painted props |
+| Light | one light picture multiplied over the room (`game/slice/slice_light.gd`): lamps, the violet door, screens, the hero, every shot; falls off in hard bands | the same, smooth |
+| Shots and HUD | a hand-drawn keycap, the theme's own pixel tickets and hearts, the pixel font | painted keycaps, tickets and hearts, a glow under every shot, a soft plate and a smooth font |
+
+**The same in both:** the room (the slice's own template in `themes/b_helpdesk/slice/slice.json`),
+the seed, the hero with the five-kilo keyboard (it swings in reach and throws keycaps), De Klant,
+De Stagiair and De Projectmanager with their own moves, the windups, the hearts, the doors that
+open when the room is clear and lead to the room again. The Core runs the fight; the slice only
+draws it (`game/slice/`), and a test holds both looks to the same simulation state. The game
+itself does not change: without `--style` or `?style` nothing of the slice runs, floors and seeds
+are untouched. A preview branch opens its look by itself with one line `style=a` (or `b`) in
+`preview.cfg` (`docs/how-to/polish-previews.md`); `?style=game` there opens the game, `?fps=1`
+shows the frame rate, `?light=0` plays without the lights (for a device that cannot afford them).
+
+**How the art was made** (`art/slices/README.md`, `art/slices/PROVENANCE.md`): nine generated
+sheets. A figure is generated once as a sheet of loose parts, cut by script, rigged by a table of
+joints, and animated by one shared set of clips. Style A's sheets are those same poses drawn small
+and snapped to the palette. So one design gives both looks, and a walk is written once.
+
+**What a slice does not have:** one facing only (mirrored for left; no walking up or down the
+screen as its own drawing), no worn items, no corruption stages, no boss, no title, menus, text
+bubbles or pickups, three colleagues of 47, one room of some 30 looks. The painted room's side
+doors are not where the Core's doors are (a chevron marks the way). In style B the floor is drawn
+foreshortened (0.71 of its depth), which the game's rooms are not.
+
+**What it would cost to finish** is in the table under "Three directions", revised in
+"After the slices" below once both were reviewed.
+
+## After the slices: scores, frame rate, cost (28 Dec 2026)
+
+Previews: `https://preview-slice-a.roguelite-playtest.pages.dev/` and
+`https://preview-slice-b.roguelite-playtest.pages.dev/` (noindex; each also takes `?style=a|b|game`).
+
+### Scores
+
+Stills, frame strips, the sheets and the clip were given to four reviewers; none played it.
+
+| Reviewer | Style A | Style B | Says |
+|---|---|---|---|
+| Opus (one independent review per slice) | 6.1 | 6.1 | room 7-7.5, light 6.5-7, figures 5.5-6.5, animation 4.5; better than the current game by 1-1.5 |
+| agy (Gemini) | 3.9 | 3.3 | room 5-6, everything else 2-4; "only the room's mood beats the current game" |
+
+Neither look reaches Mark's 8. Where the reviewers agree:
+
+1. **The motion is a puppet's.** Rigid torsos, scissoring legs, round caps at knees and elbows, a
+   fall like a plank, one body language for all three colleagues. This is the rig and the clips,
+   so it holds for both looks; in A the baked frames inherit it.
+2. **Style A's figures are shrunken paintings.** Speckled shading and mushy faces: clusters nobody
+   placed. The script shows.
+3. **The hero is weakly staged**: thin, the keyboard reads as a vest, the swing has no arc or smear.
+4. **The HUD is a placeholder** in both, and has less character than the game's receipt HUD.
+5. **The room and the light are the gain.** Mood, depth and unity are clearly ahead of the game.
+6. **The current game's big heads and chunky silhouettes read better** than either slice's figures.
+
+Fixed after the reviews: style A's freed frames were cut off by their cell; the keycaps were as big
+as heads and glowed over faces; the hit flash erased the pose; shadows were faint.
+
+### Frame rate
+
+The agent host has no GPU: the numbers are headless Chromium with software rendering, memory-capped
+at 1.5 GB, on a host at load 7-15. They compare the three builds; they do not say what a phone does.
+
+| Build | 1280 x 720 | 844 x 390 (touch) |
+|---|---|---|
+| The game (v017) | 5-6 fps | 13 fps |
+| Style A | 5-11 fps | 10-16 fps |
+| Style B | 6 fps | 11 fps |
+| Style B with a `PointLight2D` per lamp (first version) | 1-2 fps | 5 fps |
+
+So style B costs about what the game costs once the light is one multiplied picture; four engine
+lights cost a factor of three to five. Touch works in both (two fingers, walk and strike). The Web
+build grew by 2.8 MB for four figures, one room and eight props per look.
+
+### What each look would cost to finish
+
+What the slices taught:
+
+- **The art is faster than estimated, the engine work slower.** A figure is one generated sheet,
+  cut by script, and about twenty lines of joints tuned by eye. Nine sheets made everything here.
+- **One pipeline serves both looks.** Style A's sheets are style B's rig drawn small. Choosing A
+  does not avoid the rig; choosing B does not avoid the question whether the rig moves well.
+- **Style A keeps the game's view; style B replaces it.** The game draws on 480 x 270 in some
+  9 000 lines (`main.gd`, `object_layer`, `fx_view`, `hud`, the menus). A changes sprites under
+  that code. B needs all of it again at another size, with new fonts, icons and item art, or the
+  game is "old and new mixed" once more.
+- **The Web build has a ceiling.** Cloudflare Pages takes files up to 25 MiB; the pack is 18 MB
+  now. Style B for 50 figures and 30 rooms adds an estimated 25-35 MB: the pack must be split or
+  the textures made smaller.
+- **Neither look is at 8 by pipeline alone.** The reviewers ask for hand work the pipeline does not
+  have: for A, hand-pixelled faces, hands and attack frames that a rebuild does not overwrite; for
+  B, body-type rigs, signature moves, deforming joints.
+
+| | Style A, the whole game | Style B, the whole game |
+|---|---|---|
+| Motion to the bar first (one hero, one colleague at 8: torso and head that move, an arc on the swing, a fall that is not a plank, a second facing) | 1 week, shared | 1 week, shared |
+| Figures: 47 types, 4 heroes, bosses; corruption stages; non-human types on their own rigs | 2 weeks | 2 weeks |
+| Per-type moves (the game has 7 poses and aimed sheets per type; the slice has one attack) | 1 week | 1 week |
+| Worn items (397 strips today) as rig parts | 1 week, plus clean-up at this size | 1.5 weeks |
+| Clean-up by hand of faces, hands, key frames | 1-2 weeks (the reviewers' largest cost) | 0.5 week |
+| Rooms: a kit per look instead of one picture (30 looks, room shapes, big halls), light | 1 week | 1.5-2 weeks |
+| View layer, HUD, menus, title, fonts, item icons and shot skins at the new size | 0.5 week (sheet layout only) | 3-4 weeks |
+| Web size, phone performance, readability check again | 0.5 week | 1 week |
+| **Total (agent weeks, with reviews)** | **8-9** (was 5-7) | **11-13** (was 4-6) |
+
+Both went up. The first table counted the drawing; the slices showed the motion work both need and
+the view work only B needs. B is no longer the cheaper one.
+
+**Advice.** Do not start a conversion in either look yet. Spend the shared first week: one hero
+and De Klant taken to 8 in motion, with one worn item and one corruption stage, shown in both
+looks from the same rig. If the rig cannot reach 8, more content will not, and the fallback is the
+current sprites in the new room and light, which every reviewer called the clear gain and which
+costs about 2 weeks on its own.
+
+### Mark decides
+
+2. **After the slices:** `MOTION` (the shared week above, then choose A or B on the result),
+   `ROOM` (keep the current figures; bring only the new room and light into the game), `A` or `B`
+   (start that conversion now), or `STOP`.
+   Default without an answer: nothing in the game's art changes; the slices stay behind `?style=`.
