@@ -135,6 +135,10 @@ var preview_floor := 0
 var not_saved := false
 var seed_ignored := false
 var seed_kept := false
+## Set by the game: this run is a seeded run (it draws from every item). Only then is "Replay
+## it" true: a normal run drew from what the file unlocked, and the same code as a seeded run
+## offers every item, so after a normal run the line says that instead (replay_line()).
+var seeded := false
 var _down_seed := ""
 var _down_seed_time := 0.0
 const DOWN_SEED_TIME := 5.0
@@ -437,6 +441,11 @@ func corner_lines() -> Array:
 	return out
 
 
+## How to play this run's seed again, as the end-of-shift card and the down plate say it.
+func replay_line() -> String:
+	return tr("UI_SEED_REPLAY" if seeded else "UI_SEED_REPLAY_ALL")
+
+
 ## The player went down on seed `code`: the seed and how to replay it, for DOWN_SEED_TIME s.
 func down_seed(code: String) -> void:
 	_down_seed = code
@@ -448,7 +457,7 @@ func down_seed(code: String) -> void:
 func down_seed_lines() -> Array:
 	if _down_seed_time <= 0.0 or _down_seed.is_empty():
 		return []
-	return [tr("UI_SEED") % _down_seed, tr("UI_SEED_REPLAY")]
+	return [tr("UI_SEED") % _down_seed, replay_line()]
 
 
 ## v0.9 (#40): the end-of-run card (Overwerk or home) on or off.
@@ -497,7 +506,7 @@ func _shift_card() -> void:
 	draw_rect(Rect2(box.position.x + 12.0, box.position.y + 69.0, w - 24.0, 1.0), _c("slate"))
 	# The seed in the big face: there M and N, Z and 2 do not look alike (to copy it down).
 	_say_centred(_font, FONT_SIZE, seed_line(), box.position.y + 84.0, _c("fluorescent"))
-	_say_centred(_small, SMALL_SIZE, tr("UI_SEED_REPLAY"), box.position.y + 95.0, _c("wall"))
+	_say_centred(_small, SMALL_SIZE, replay_line(), box.position.y + 95.0, _c("wall"))
 
 
 func boss_intro(boss_name: String, line: String) -> void:

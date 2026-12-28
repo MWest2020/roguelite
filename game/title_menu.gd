@@ -409,6 +409,10 @@ func seed_type(text: String) -> void:
 		else:
 			_seed_add(c)
 			seed_nav = false
+	# The boxes typed full: the pick goes to Start (as after a paste), so Enter starts this seed
+	# wherever the arrows left the pick (on the daily seed, say).
+	if seed_entry.length() == RngStreams.CODE_LENGTH:
+		seed_cur = Vector2i(SEED_COLS / 2, SEED_ROWS)
 	if refused:
 		notice(tr("UI_FRONT_SEED_BAD"))
 

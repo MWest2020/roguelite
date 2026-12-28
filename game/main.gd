@@ -556,6 +556,7 @@ func _new_run(seed_code: String) -> void:
 	_hud.not_saved = _preview_session
 	_hud.seed_ignored = _addr_seed_bad
 	_hud.seed_kept = _seed_is_kept()
+	_hud.seeded = is_seeded_run(seed_code)
 	if sim.floor_mode and first > 1:
 		sim.start_floor(first - 1)
 	# v0.17 --status=monday,toxic (screenshots of the heart row): these statuses on the player.

@@ -164,7 +164,7 @@ func test_seed_screen_machine() -> void:
 
 func test_seed_strings() -> void:
 	StringTables.install("res://game/i18n/ui.csv")
-	for key in ["UI_FRONT_SEED_FULL", "UI_SHIFT_HOME_SEED", "UI_SHIFT_HOME_SEED_TOUCH", "UI_PREVIEW_NOT_SAVED", "UI_SEED_IGNORED",
+	for key in ["UI_SEED_REPLAY_ALL", "UI_FRONT_SEED_FULL", "UI_SHIFT_HOME_SEED", "UI_SHIFT_HOME_SEED_TOUCH", "UI_PREVIEW_NOT_SAVED", "UI_SEED_IGNORED",
 			"UI_SEED", "UI_SEED_VERSION", "UI_SEED_REPLAY", "UI_PREVIEW_START", "UI_FRONT_SEED", "UI_FRONT_SEED_TITLE",
 			"UI_FRONT_SEED_SUB", "UI_FRONT_SEED_DAILY", "UI_FRONT_SEED_GO", "UI_FRONT_SEED_HELP", "UI_FRONT_SEED_KEYS",
 			"UI_FRONT_SEED_KEYS_TOUCH", "UI_FRONT_SEED_SHORT", "UI_FRONT_SEED_BAD", "UI_FRONT_SEED_ON"]:
@@ -279,6 +279,21 @@ func test_seed_screen_keys_and_buttons_from_the_keyboard() -> void:
 	main._unhandled_input(_key(KEY_ENTER))
 	eq(f.state, TitleMenu.S.CHARS, "Enter on Start with 8 characters: the characters")
 	eq(f.seed_code, f.daily_code, "with the daily seed")
+	# The pick left on the daily seed by the arrows, then eight characters typed: Enter starts
+	# the typed seed, it does not swap in the daily one.
+	main._unhandled_input(_key(KEY_ESCAPE))
+	for i in 8:
+		main._unhandled_input(_key(KEY_BACKSPACE))
+	f.seed_cur = Vector2i(4, TitleMenu.SEED_ROWS)
+	main._unhandled_input(_key(KEY_LEFT))
+	eq(f.seed_cur, Vector2i(0, TitleMenu.SEED_ROWS), "the arrows put the pick on the daily seed")
+	for c in "typedab2":
+		main._unhandled_input(_key(OS.find_keycode_from_string(c.to_upper()), c.unicode_at(0)))
+	eq(f.seed_entry, "TYPEDAB2", "eight typed")
+	eq(f.seed_cur, Vector2i(TitleMenu.SEED_COLS / 2, TitleMenu.SEED_ROWS), "the pick went to Start")
+	main._unhandled_input(_key(KEY_ENTER))
+	eq(f.state, TitleMenu.S.CHARS, "Enter starts")
+	eq(f.seed_code, "TYPEDAB2", "the typed seed, not the daily one")
 	# Eight keys picked one by one: the pick jumps to Start, Enter starts.
 	main._unhandled_input(_key(KEY_ESCAPE))
 	eq(f.state, TitleMenu.S.SEED, "Esc: back on the seed screen")
@@ -380,7 +395,9 @@ func test_hud_shows_the_seed() -> void:
 	check(not hud.show_debug, "without F3")
 	eq(hud.down_seed_lines(), [], "no down lines in play")
 	hud.down_seed("HUDSEED2")
-	eq(hud.down_seed_lines(), ["Seed HUDSEED2", tr("UI_SEED_REPLAY")], "down: the seed and how to replay it")
+	check(not hud.seeded, "a run on a command-line seed is a normal run")
+	eq(hud.replay_line(), tr("UI_SEED_REPLAY_ALL"), "after a normal run: 'play this seed with every item', not 'replay it'")
+	eq(hud.down_seed_lines(), ["Seed HUDSEED2", tr("UI_SEED_REPLAY_ALL")], "down after a normal run: the seed and that line")
 	hud.update_hud(hud.DOWN_SEED_TIME + 0.5, PackedStringArray())
 	eq(hud.down_seed_lines(), [], "gone after a few seconds")
 	hud.down_seed("HUDSEED2")
@@ -398,7 +415,7 @@ func test_hud_shows_the_seed() -> void:
 	check(draw.find("down_seed_lines()") > corner, "and the down lines")
 	var card := src.substr(src.find("func _shift_card() -> void:"))
 	card = card.substr(0, card.find("\nfunc ", 10))
-	check(card.contains("seed_line()") and card.contains("UI_SEED_REPLAY"), "the end-of-shift card carries the seed and the hint")
+	check(card.contains("seed_line()") and card.contains("replay_line()"), "the end-of-shift card carries the seed and the replay line")
 	check(card.contains("UI_SHIFT_HOME_SEED") and card.contains("seed_kept"), "and says 'same seed again' on a chosen seed")
 	for lang in ["en", "nl"]:
 		TranslationServer.set_locale(lang)
@@ -409,6 +426,16 @@ func test_hud_shows_the_seed() -> void:
 	main._run_seed = "HUDSEED2"
 	main._new_run("HUDSEED2")
 	check(hud.seed_kept, "on a chosen seed the card says the same seed comes again")
+	check(hud.seeded, "and it is a seeded run")
+	eq(hud.replay_line(), tr("UI_SEED_REPLAY"), "after a seeded run: 'replay it'")
+	hud.down_seed("HUDSEED2")
+	eq(hud.down_seed_lines(), ["Seed HUDSEED2", tr("UI_SEED_REPLAY")], "down after a seeded run: the seed and 'replay it'")
+	check(tr("UI_SEED_REPLAY") != tr("UI_SEED_REPLAY_ALL"), "two different lines")
+	main._challenge = {"id": "x", "seed": "HUDSEED2"}
+	main._new_run("HUDSEED2")
+	check(not hud.seeded and hud.replay_line() == tr("UI_SEED_REPLAY_ALL"), "a challenge is no seeded run: the other line")
+	main._challenge = {}
+	main._new_run("HUDSEED2")
 	main._run_seed = ""
 	# In the game: going down sets the lines.
 	main._started = true

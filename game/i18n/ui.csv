@@ -256,3 +256,4 @@ UI_SHIFT_HOME_SEED,Q / R: go home (same seed again),Q / R: naar huis (zelfde see
 UI_SHIFT_HOME_SEED_TOUCH,CARD: go home (same seed again),KAART: naar huis (zelfde seed opnieuw)
 UI_PREVIEW_NOT_SAVED,"Preview session: not saved","Previewsessie: niet opgeslagen"
 UI_SEED_IGNORED,"Address: seed ignored (8 characters, A-Z and 2-9)","Adres: seed genegeerd (8 tekens, A-Z en 2-9)"
+UI_SEED_REPLAY_ALL,"Play this seed with every item: main menu, Seeded run","Deze seed met elk item spelen: hoofdmenu, Run met seed"

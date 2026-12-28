@@ -61,7 +61,10 @@ save games. Choose a character or view achievements. Maybe have some challenges.
    key as before.
    **Seeded run** (v0.17, Mark: "Also need replayable seeds") plays a seed again. A run's seed is
    always on screen, small, bottom right before the version; it is also on the end-of-shift card,
-   on the pause menu and on the plate that shows when you go down. On the seed screen: type the 8
+   on the pause menu and on the plate that shows when you go down. After a seeded run those say
+   "Replay it"; after a normal run they say "Play this seed with every item", because a normal run
+   drew from what the file has unlocked and the same code as a seeded run offers every item, so
+   the floors' layout comes back but weapons, chests and offers can differ. On the seed screen: type the 8
    characters (lower case is fine; a seed uses A-Z and 2-9 without I, L and O, so a seed read
    aloud is unambiguous; Ctrl+V pastes one on a desktop, "Seed KANTRFGH" works too), or pick them
    on the drawn keyboard: the arrows and Space (or Enter once the arrows moved), the pad's A, or a
@@ -71,7 +74,8 @@ save games. Choose a character or view achievements. Maybe have some challenges.
    floors, chests and offers. For that a seeded run draws from every item, also the ones the file
    has not unlocked yet (a normal run offers only what the file unlocked, so there one seed could
    give two files different offers); the character matters because the kits differ and the
-   Hotdesker's random active item is one more draw. R and the restart keep the chosen seed until
+   Hotdesker's random active item is one more draw; and from floor 2 on an offer leaves out
+   items the player already holds, so "the same run" holds for the same picks. R and the restart keep the chosen seed until
    you are back at the main menu. A seeded run counts like any other run (achievements, the
    file's totals). Fewer than 8 characters, a character no seed has, or a ninth character is
    refused with a line that says why.
