@@ -203,11 +203,12 @@ func _process(delta: float) -> void:
 			_end()
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta * 9.0, 0.0)
-	_mat.set_shader_parameter("flash", (0.75 if _flash > 0.35 else 0.0) if not smooth else _flash * 0.5)
+	_mat.set_shader_parameter("flash", (0.75 if _flash > 0.35 else 0.0) if not smooth else _flash * 0.38)
 	if _fade >= 0.0:
 		_fade -= delta
 		if smooth:
-			modulate.a = clampf(_fade / (_fade_len * 0.5), 0.0, 1.0)
+			# (solid while it stands dazed, gone in the last third: no ghost in the fight)
+			modulate.a = clampf(_fade / (_fade_len * 0.33), 0.0, 1.0)
 		else:
 			# On the pixel grid a figure does not fade: it flickers out.
 			visible = _fade > 0.0 and (int(_fade * 30.0) % 2 == 0 or _fade > _fade_len * 0.5)

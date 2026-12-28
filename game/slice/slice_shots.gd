@@ -68,6 +68,10 @@ func follow(sim: CoreSim) -> void:
 	var dt := CoreSim.DT
 	_spin += dt
 	for ev in sim.ev_hits:
+		# (on the pixel grid a spark is a whole pixel block: one hit in four shows, or a stream of
+		# hits paints a patch over a face)
+		if slice.pixel and (slice.ticks + _bits.size()) % 4 != 0:
+			continue
 		var at := slice.px(ev[1]) + Vector2(0, -StyleSlice.SHOT_LIFT * slice.unit)
 		for k in 4:
 			var v := (slice.to_screen(Vector2(ev[2])).normalized().rotated((k - 1.5) * 0.7) * -70.0 + Vector2(0, -20)) * slice.unit

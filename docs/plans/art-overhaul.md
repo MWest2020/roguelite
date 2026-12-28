@@ -110,6 +110,9 @@ is used in the build. The prompts are in `docs/images/art-overhaul/PROVENANCE.md
 
 ## The two slices (28 Dec 2026)
 
+> Superseded the same day by "The slices again" at the end of this page: Mark saw one look twice.
+> This section and "After the slices" describe the first attempt (PR #155) and its costs.
+
 Mark on the frames (mail, 28 Dec, 01:59): "A en B zijn geweldig. Kun je van beide 1 level maken en
 previewen?" Both are built: one office room of the Core, playable, once in each look.
 
@@ -237,3 +240,99 @@ costs about 2 weeks on its own.
    `ROOM` (keep the current figures; bring only the new room and light into the game), `A` or `B`
    (start that conversion now), or `STOP`.
    Default without an answer: nothing in the game's art changes; the slices stay behind `?style=`.
+
+## The slices again: each look after its own frame (28 Dec 2026, PR #157)
+
+Mark on the first slices (mail, 28 Dec, 13:17): "Eerder gaf je twee stijlen. Nu zie ik er 1. En was
+nog een cartooneske stijl." He was right, and the cause was the method:
+
+- style A's sprites were style B's painted parts drawn small, so A was no pixel art;
+- both looks moved on one puppet rig, so both read as the same cartoon;
+- neither room was the frame's room: both were a new, plainer picture seen from the front.
+
+The second attempt shares nothing between the looks but the Core's fight.
+
+| | Style A | Style B |
+|---|---|---|
+| Open it | `--style=a`; on the Web `?style=a` | `--style=b`; `?style=b` |
+| Screen | a 640 x 360 pixel grid, whole-number scaling (2x at 1280 x 720, 1x at 844 x 390) | 960 x 540 and up, the canvas scales to the window |
+| Room | frame A's own room (the figures taken out by the image model, the frame as reference), on the grid, 56 colours, ordered dither on the glows | frame B's own room as painted, at its isometric angle |
+| The Core's room | laid over the picture from the front; the desks along the walls are its obstacles; the way on is the violet door or the corridor below | laid over the picture at the angle of the floor tiles (a unit right goes down-right on the screen); the cubicles are its obstacles; the way on is the violet door |
+| Depth | figures stand in front of the furniture behind them | the cubicles between the floor and the camera are drawn over the figures; feet can go a little behind them |
+| Figures | one generated pixel sheet each, read on the sheet's own pixel grid (60 px tall, 40 colours): side, front and back; idle, four walk frames, windup, strike | four generated sheets each, frame by frame: a six-frame walk and six action frames, from the front and from the back; the freed colleague is its own drawing |
+| Motion on top | none: frames step, a hit is a white frame | the body breathes, leans into the walk, sinks before a strike and stretches in it, is knocked back by a hit; possessed eyes glow |
+| Light | as painted | as painted; a figure takes the colour of the light it stands in (warm under a lamp, violet at the door) |
+
+**The same in both:** the seed, the hero with the five-kilo keyboard, De Klant, De Stagiair and De
+Projectmanager with their own moves and windups, the hearts, the badge with the build in a
+preview. The game itself does not change. The pipeline and the provenance: `art/slices/README.md`,
+`art/slices/PROVENANCE.md` (24 generated pictures, 23 in the build).
+
+### Does each slice match its frame?
+
+A still of each slice next to its frame, plus eight consecutive frames, went to two reviewers who
+did not play it. Asked: does it match the frame (target 8), the art's quality, the motion.
+
+| Reviewer | A matches frame A | A quality | A motion | B matches frame B | B quality | B motion | Two styles? |
+|---|---|---|---|---|---|---|---|
+| Opus (independent) | 8 | 7 | 5 | 8 | 7 | 6 | yes |
+| agy (Gemini) | 5 | 5 | 3 | 6 | 5 | 4 | yes |
+
+(The first slices: Opus 6.1 and 6.1 overall, agy 3.9 and 3.3.) Both say the rooms carry the match
+and the looks are two styles now. Where they agree it falls short:
+
+1. **Effects are not in the frames' hand.** The hero's keycaps are pale dots or squares; the
+   frames show pink tickets with trails everywhere. Windup lines are one pixel wide. (After the
+   review: tickets leave a pink streak, fewer sparks on the pixel grid.)
+2. **Style A: the door and the glows.** On the palette the server racks in the door became one
+   violet, and the beam falls in bands. The figures' outlines are heavier than the room's.
+3. **Style A: little motion.** A colleague that stands is one frame; a walk is four.
+4. **Style B: figures sit on the room, not in it.** Brighter and more saturated than the floor;
+   the hero's keyboard is dark where the frame's is beige. (After the review: figures follow the
+   painted light for 80 %, a freed colleague stays solid until it goes.)
+5. **Style B: a fight in a small clearing piles up**, and a figure half behind a cubicle can look
+   as if it stands on the wall.
+
+### What a slice does not have
+
+- Style A's figures are 60 px tall on a 360 grid (17 % of the height; the frame's are 14 %): the
+  image model draws its pixels one size, and a smaller sprite would have to be redrawn.
+- Style B's floor is the frame's clearing: about a third of the Core's room is walkable, so the
+  fight is tighter than in the game.
+- No worn items, corruption stages, bosses, pickups, menus; three colleagues of 47; one room each.
+- Hits are judged on the Core's body (a circle at the feet); style B's figures are about twice as
+  tall as that body on screen.
+- Frame-by-frame figures flicker slightly between frames (a face, a hand), as generated frames do.
+
+### What each look would cost to finish, now
+
+What this attempt taught: **a room is one edited picture and an hour of measuring; a figure is one
+(A) or four (B) generated sheets and no rig.** The image model holds a character across a sheet
+and across sheets when it gets the first sheet as reference. That removes the rig work both
+earlier estimates were built on; what remains is volume, hand checks and the game's own layers.
+
+| | Style A, the whole game | Style B, the whole game |
+|---|---|---|
+| Figures: 47 types, 4 heroes, bosses (A: 1 sheet each; B: 4), checked and cut | 1 week | 2 weeks |
+| Per-type moves and corruption stages (extra sheets per type) | 1 week | 1.5 weeks |
+| Motion to the bar (A: idle frames, 6-8 frame walks, hand-fixed frames; B: even out faces and hands between frames, in-betweens for strikes) | 1.5 weeks | 1.5 weeks |
+| Worn items (397 strips today): redrawn per facing | 1.5 weeks | 2 weeks (or dropped for a few visible items) |
+| Rooms: 30 looks as pictures with walk polygons, big halls, doors on all sides | 1.5 weeks | 2.5 weeks (the angle makes every room shape its own picture) |
+| Effects, shots, pickups in the look's own hand | 0.5 week | 1 week |
+| View layer, HUD, menus, fonts, icons at the new size | 1 week (a 640 x 360 grid, not the game's 480 x 270) | 3-4 weeks (and controls and aiming at an angle) |
+| Web size, phone performance, readability again | 0.5 week | 1 week |
+| **Total (agent weeks, with reviews)** | **8-9** | **14-16** |
+
+Style A stays at its earlier total, with the risk moved from "can a script draw pixel art" (no)
+to "can 50 sheets be kept in one hand" (this slice says yes). Style B went up: the isometric
+angle is the frame's charm and it touches every room, the controls and the Core's rectangular
+rooms, which the first estimate did not count.
+
+### Mark decides
+
+3. **After the second slices:** `A` (start the pixel conversion), `B` (start the illustrated,
+   isometric one), `B-FRONT` (B's painted figures in rooms seen from the front, as the game's are:
+   about 10-11 weeks), `ROOM` (keep the current figures, bring only painted rooms and light into
+   the game), or `STOP`.
+   Default without an answer: nothing in the game's art changes; the slices stay behind `?style=`.
+

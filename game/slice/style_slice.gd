@@ -291,9 +291,10 @@ func light_at(at: Vector2) -> Color:
 	var x := clampi(int(at.x / size.x * _light_img.get_width()), 0, _light_img.get_width() - 1)
 	var y := clampi(int(at.y / size.y * _light_img.get_height()), 0, _light_img.get_height() - 1)
 	var c := _light_img.get_pixel(x, y)
-	# 128 in the picture is "as painted"; a figure follows the light for 60 % (it must stay readable).
+	# 128 in the picture is "as painted"; a figure follows the light for 80 % (it must stay readable).
 	var l := Color(c.r * 2.0, c.g * 2.0, c.b * 2.0)
-	return Color(lerpf(1.0, clampf(l.r * 1.25, 0.55, 1.5), 0.6), lerpf(1.0, clampf(l.g * 1.25, 0.55, 1.5), 0.6), lerpf(1.0, clampf(l.b * 1.25, 0.55, 1.5), 0.6))
+	# (and sits a little under the room's own brightest: a figure is in the room, not on it)
+	return Color(lerpf(0.94, clampf(l.r * 1.2, 0.5, 1.45), 0.8), lerpf(0.94, clampf(l.g * 1.2, 0.5, 1.45), 0.8), lerpf(0.96, clampf(l.b * 1.2, 0.5, 1.45), 0.8))
 
 
 ## A round light, smooth (style A's hard steps are made where the light is laid over the room).
