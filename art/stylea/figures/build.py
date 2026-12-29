@@ -30,6 +30,9 @@ SRC = HERE / "src"
 OUT = ROOT / "themes" / "b_helpdesk" / "stylea"
 PALETTE = HERE.parent / "palette.json"
 INK = (0x14, 0x12, 0x1C)
+# The figures are drawn in the first 96 colours of the palette (the ones that never change). What was added after them
+# (phase 1c: the in-between tones of the room's light) is the light's alone: a figure snapped to those came out greyer.
+FIGURE_COLOURS = 96
 CLASS_HEIGHT = {"hero": 50, "colleague": 50, "boss": 64}
 CLASS_RANGE = {"hero": (48, 52), "colleague": (46, 54), "boss": (60, 68)}
 FIGURES = {
@@ -1619,7 +1622,7 @@ def main():
             check = HERE / "check"
         elif a.startswith("--check="):
             check = pathlib.Path(a[8:])
-    palette = np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in json.loads(PALETTE.read_text())["colors"]], np.uint8)
+    palette = np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in json.loads(PALETTE.read_text())["colors"][:FIGURE_COLOURS]], np.uint8)
     path = OUT / "figures.json"
     data = json.loads(path.read_text()) if path.exists() else {}
     data["_doc"] = ("Style A's figures (art/stylea/figures/build.py writes this file; docs/reference/style-a.md §6). Per figure: the "
