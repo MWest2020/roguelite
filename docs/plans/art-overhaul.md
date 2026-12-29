@@ -524,6 +524,15 @@ per round has come down to a few tenths. The reviews are kept in full
   strikes without a way down, the Kater's nap without an in-between. This is hand work per
   frame now, not another generation.
 
+**From the code review of phase 1b** (independent, Opus; fixed before the merge: a new run
+cleared no figure state, so colleagues of a second run stood in their recover drawing; a boss's
+phase roar showed the windup of its last attack; the hero's hit showed one drawing of three).
+Known and open: Azathoth's floor warp does not show in style A (the lit room covers the node it
+bends; quarter 3, not floor 1); the style A rings and sweeps are plotted pixel by pixel every
+frame (`game/stylea/fx.gd`: to be cached as runs and measured on the Web); a boss's move does not
+use its own recover drawing yet; trails may use more MultiMeshes than the game's shots; the test
+covers one run to tick 600, not a second run, the moves, the worn pieces or the light table.
+
 **One decision for Mark: the palette.** The lock says 96 colours. Seven more (the in-between
 tones above) would let light tint the floor softly instead of by pattern, which is what both
 reviewers keep asking for in different words. Default without an answer: the palette stays at

@@ -536,6 +536,13 @@ func _new_run(seed_code: String) -> void:
 		f[0].visible = false
 	_freed.clear()
 	_a_clear_freed()
+	# (a new run numbers its colleagues and its ticks from the start again: what a figure was
+	# doing in the last run says nothing here)
+	_a_state.clear()
+	_a_swing = 0
+	_a_recover = 0
+	_a_pwalk = 0.0
+	_hitstop = 0
 	_clear_drops()
 	_player_hits = -1
 	_player_hurt = 0
@@ -5096,7 +5103,8 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	var fk := ((sim.tick + id * 7) / 36) % 2
 	# The plant before a dart is a tell too (EnemyAnim.pick): the windup, facing where it will go.
 	var plants: bool = en.mp_s[k] == 2 and en.move_pat[k] == EnemyPool.MP_DART
-	match EnemyPhase.WINDUP if plants else EnemyPhase.of(sim, k, moved):
+	var ph: int = EnemyPhase.WINDUP if plants else EnemyPhase.of(sim, k, moved)
+	match ph:
 		EnemyPhase.WINDUP, EnemyPhase.ROAR:
 			clip = "wind"
 			fk = 0
@@ -5157,7 +5165,8 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	st[4] = fk
 	# A boss's extra move has its own windup and blow (figures.json `moves`, by the attack's id).
 	var mv := ""
-	if (clip == "wind" or clip == "strike") and _t < _a_attacks.size() and int(en.mv_attack[k]) < (_a_attacks[_t] as Array).size():
+	# (not in a phase roar or a dart's plant: the Core's last attack says nothing about those)
+	if ph != EnemyPhase.ROAR and not plants and (clip == "wind" or clip == "strike") and _t < _a_attacks.size() and int(en.mv_attack[k]) < (_a_attacks[_t] as Array).size():
 		mv = str(_a_attacks[_t][int(en.mv_attack[k])])
 		if not _afig.has_move(fid, mv):
 			mv = ""
@@ -5226,7 +5235,7 @@ func _a_player(fid: String, moved: Vector2, stepped: bool) -> void:
 		fk = _afig.frame_at(fid, _a_prow, clip, _dead_time)
 	elif _player_hurt > HIT_TICKS - 6:
 		clip = "hit"
-		fk = 0
+		fk = StyleFigures.hit_frame(_afig.frames(fid, _a_prow, "hit").size(), HIT_TICKS - _player_hurt, 6)
 	elif _a_swing > 0:
 		# The blow has its windup too: three ticks of it, then the strike and the follow-through.
 		if _a_swing > A_SWING_TICKS - 3 and _afig.meta(fid)["clips"].has("wind"):
