@@ -30,5 +30,10 @@
  "vera-blow2": "the second try of vera-blow, with the cable named for poses 2-6; only its front recovery is used (the first try's contact reads better).",
  "boss-kater-mv-kater_nap": "one; it came with eight poses a row (yawn twice, asleep, waking, sitting, rubbing an eye, walking, standing); five are used (`mv_grid`).",
  "boss-hr-mv-mandatory_training": "one; it came with eight poses a row; five are used per row (`mv_grid`).",
- "de-klant-blow2": "a second try of de-klant-blow with the back view's pull-back asked low at the hip; it came with eight poses a row; only the back row's third pose is used (the pull-back, column 10)."
+ "de-klant-blow2": "a second try of de-klant-blow with the back view's pull-back asked low at the hip; it came with eight poses a row; only the back row's third pose is used (the pull-back, column 10).",
+ "de-moderator-side": "five calls; the first four returned no picture (the service at capacity, genr.sh's four tries), sent again unchanged (phase 2, 29 Dec 2026).",
+ "boss-klant-side": "two. The first (with the handbag text of the first prompts) hung the bag from the near, throwing side in the ready stance and in front of her in the pull-back; the prompt now says where the left forearm's bag shows in each view, and this second picture keeps it behind her hip in six of eight poses.",
+ "boss-klant-hurt": "two (the first dropped the bag in the side recoil and the back stagger; made again with the per-view bag text).",
+ "boss-klant-mv-ask_manager": "two. The first came with eight poses a row and the pointing hand on the wrong side; the second has five a row.",
+ "de-moderator-fix": "one (phase 2): the back row's ready stance, just after the blow, recovery and way back up, and the front row's stagger and two ways back up, each with the ban hammer in his right hand (the blow and hurt pictures had dropped it there)."
 }
