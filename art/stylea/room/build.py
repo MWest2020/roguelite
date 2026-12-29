@@ -306,7 +306,9 @@ LOOKS = {
                        [["hanging-plant", 262, 25], ["sconce", 358, 36], ["tv", 480, 30]],
                        []]},
     "hr": {"C": _look_c(grain=0, wall="#6C5949", wall_mid="#4B3F3A", wall_worn="#4B3F3A", wall_shade="#3A2218", wall_hi="#937A5D",
-                        tile="#4B3F3A", tile_hi="#483B58", rub="#4B3F3A", tile_dark="#302A2F", joint="#302A2F"),
+                        tile="#4B3F3A", tile_hi="#6C5949", rub="#4B3F3A", tile_dark="#302A2F", joint="#302A2F",
+                        # (floor 3's gate, round 3: the frame's border in HR's dark warm, not the Helpdesk's teal)
+                        trim="#302A2F", trim_hi="#4B3F3A", joint_dark="#14121C"),
            "halo": {"amber": rgb("#937A5D")},
            "decor": [[["sunset", 262, 31], ["sconce", 358, 36], ["notices", 480, 30]],
                      [["lockers", 262, 0], ["sconce", 358, 36], ["alarm", 480, 32]],

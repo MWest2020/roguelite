@@ -238,7 +238,8 @@ LOOK_RAMPS = {
     },
     # HR: a dark warm-grey carpet tile #4B3F3A (floor 1's value range; the gate of floor 3, round 1:
     # the burgundy #5A1A26 turned every light muddy, amber orange-brown, cyan grey, violet dull),
-    # its bevel the plum #483B58 of the same value on every tile (low contrast), its joint #302A2F; the plaster a warm grey-brown #6C5949,
+    # its bevel the warm #6C5949 on every tile (round 3: the plum #483B58 read as a lavender grid
+    # with no violet source), its joint #302A2F; the plaster a warm grey-brown #6C5949,
     # mid and worn #4B3F3A, shade #3A2218, light line #937A5D. Amber a step above the carpet, cyan teal,
     # violet violet; the dark goes down in the carpet's own steps.
     "hr": {
@@ -260,11 +261,11 @@ LOOK_RAMPS = {
             "#937A5D": ["#937A5D", "#937A5D", "#937A5D", "#937A5D", "#D9B0FF", "#D9B0FF"],
         },
         "amber": {
-            # (floor 3's gate, round 2: a pool keeps the carpet's warm hue and lifts its value, a
-            # warm grey-brown step, then one at the source; no ochre, no olive on the floor)
-            "#4B3F3A": ["#4B3F3A", "#6C5949", "#6C5949", "#6C5949", "#937A5D", "#937A5D"],
-            "#483B58": ["#4B3F3A", "#6C5949", "#6C5949", "#6C5949", "#937A5D", "#937A5D"],
-            "#302A2F": ["#302A2F", "#302A2F", "#4B3F3A", "#4B3F3A", "#4B3F3A", "#6C5949"],
+            # (floor 3's gate, round 3: the warm grey-brown steps read as tan stains; one flat
+            # step of warm ochre, smaller, from the third step on, its seam two or three pixels)
+            "#4B3F3A": ["#4B3F3A", "#4B3F3A", "#8A6A10", "#8A6A10", "#8A6A10", "#8A6A10"],
+            "#483B58": ["#4B3F3A", "#4B3F3A", "#8A6A10", "#8A6A10", "#8A6A10", "#8A6A10"],
+            "#302A2F": ["#302A2F", "#302A2F", "#4B3F3A", "#4B3F3A", "#4B3F3A", "#4B3F3A"],
             "#6C5949": ["#6C5949", "#6C5949", "#937A5D", "#937A5D", "#937A5D", "#C8B48E"],
             "#3A2218": ["#3A2218", "#4B3F3A", "#4B3F3A", "#6C5949", "#6C5949", "#937A5D"],
             "#937A5D": ["#937A5D", "#C8B48E", "#C8B48E", "#C8B48E", "#E0CBA3", "#E0CBA3"],
@@ -343,8 +344,15 @@ LOOK_GEO = {look: {"dark_seam": 0.02, "seams": {h: THIN for h in HUES}, "wall_se
                    "shade_hard": 1.0,
                    # (round 3: no lifted oval in the middle, its rim cut through tiles like a spot
                    # light; the middle's whole tiles are lighter in the base, build.py)
-                   "lift": [14.0, 0.0, 0.34]}
+                   "lift": [14.0, 0.0, 0.34],
+                   # (floor 3's gate, round 3: the band round the walls is whole tiles, about one
+                   # deep, its edge along the joints and shifted per tile; no arc, no dither)
+                   "dark_tile": 1.0, "dark": [36.0, 30.0, 1.1, 0.06]}
             for look in ("open", "hr", "marketing")}
+for _look in LOOK_GEO:
+    LOOK_GEO[_look]["dark_seam"] = 0.001
+# (HR: the white and red screen gives no pool on the carpet: a tan one read as dirt)
+LOOK_GEO["hr"]["no_pool"] = ["props/screen-sus.png", "props/screen-sus-hit1.png", "props/screen-sus-hit2.png"]
 
 # What glows in the kit: picture -> its screens [x, y, hue, strength], pixels from the top left
 # of the picture as it is drawn unmirrored. Found by eye on the kit's contact sheet. A piece

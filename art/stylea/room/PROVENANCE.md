@@ -129,3 +129,9 @@ The light: `light.py` `LOOK_RAMPS` gives each department its own table (`light.j
 - HR's pools keep the carpet's warm hue and lift its value: `#6C5949`, at the source `#937A5D` (no `#8A6A10` ochre, no `#5A5C50` olive on the floor); its dark band is the carpet's own darker steps, `#302A2F` then `#14121C` (a cool slate band read as a blue border).
 - In a department the dark under furniture wins over a screen's pool, and a prop's floor halo starts at its foot (no light under a cart's bottom shelf); a lamp's or wall screen's pool has its middle a third of its depth out from the wall's foot, so the skirting meets its dimmer outer steps (it still begins at the wall, never loose on the floor); every seam of a department's light is two or three pixels.
 - Not done: HR's carpet a hue cooler (mauve-grey, brown-slate). The palette has no tone between the warm `#4B3F3A`, the plum `#483B58` (the violet beam's own far tone) and the open plan's slate `#3A3F4E`, and colours are not added.
+
+### After the gate of floor 3, round 3 (29 Dec 2026)
+
+- HR's bevel is the warm `#6C5949` (the plum `#483B58` read as a lavender grid with no violet source); its frame border, front strip and inner walls' band are dark warm (`#302A2F`, `#4B3F3A`, `#14121C`), not the Helpdesk's teal.
+- HR's amber pool is one smaller flat step of warm ochre `#8A6A10` from the light's third step on (the warm grey-brown steps read as tan stains); the white and red screen gives no pool on the carpet (`look_geo` `no_pool`).
+- In every department the dark band along the walls is whole tiles, about one deep, its level taken at each tile's middle (`look_geo` `dark_tile`, `dark`): its edge runs along the joints, no arc through tiles, no dither.

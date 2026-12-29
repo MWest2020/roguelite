@@ -67,6 +67,7 @@ uniform vec2 seams[18];
 uniform vec2 wall_seams[18];
 uniform float dark_seam = 0.3;
 uniform float shade_hard = 0.0;
+uniform float dark_tile = 0.0;
 uniform float fall_t[14];
 uniform float fall_v[14];
 uniform float edge_x[7];
@@ -183,9 +184,18 @@ void fragment() {
 	if (under >= 0.0) {
 		tile = tile_of();
 		th = tile_hash(tile);
-		float da = clamp(1.0 - min(px.x - room.x, room.z - px.x) / dark_geo.x, 0.0, 1.0);
-		float db = clamp(1.0 - min(under, room.w - px.y) / dark_geo.y, 0.0, 1.0);
-		float dark = min(sqrt(da * da + db * db), 1.0) * dark_geo.z;
+		// (phase 2, floor 3's gate: in a department the band's level is its tile's, taken at the
+		// tile's middle, so its edge runs along the joints, never an arc through tiles)
+		vec2 q = px;
+		float uq = under;
+		if (dark_tile > 0.0) {
+			q = vec2(room.x, wall_foot) + (vec2(tile) + 0.5) * vec2(32.0, 28.0);
+			q = clamp(q, room.xy, room.zw);
+			uq = max(q.y - wall_foot, 0.0);
+		}
+		float da = clamp(1.0 - min(q.x - room.x, room.z - q.x) / dark_geo.x, 0.0, 1.0);
+		float db = clamp(1.0 - min(uq, room.w - q.y) / dark_geo.y, 0.0, 1.0);
+		float dark = (dark_tile > 0.0 ? max(da, db) : min(sqrt(da * da + db * db), 1.0)) * dark_geo.z;
 		if (dark > 0.02) {
 			dark += (th - 0.5) * dark_geo.w;
 		}
@@ -420,6 +430,7 @@ func _apply_geo(hues: Array) -> void:
 		_mat.set_shader_parameter(name, sm)
 	_mat.set_shader_parameter("dark_seam", float(_geo.get("dark_seam", 0.3)))
 	_mat.set_shader_parameter("shade_hard", float(_geo.get("shade_hard", 0.0)))
+	_mat.set_shader_parameter("dark_tile", float(_geo.get("dark_tile", 0.0)))
 	var dg: Array = _geo.get("dark", [44.0, 40.0, 0.8, 0.14])
 	_mat.set_shader_parameter("dark_geo", Vector4(dg[0], dg[1], dg[2], dg[3]))
 	var lg: Array = _geo.get("lift", [14.0, 0.085, 0.34])
@@ -617,6 +628,10 @@ func _piece(rel: String, at: Vector2, flip: bool, strength: float, lights: Array
 	var on_floor := Vector4(FLOOR_Y, floor_end, 0.0, 0.0)
 	var wh: Array = _geo.get("wall_halo", [44.0, 24.0, 0.62, 1.0])
 	for s in e.get("screens", []):
+		# (phase 2: a department may give a screen no pool, light.json look_geo `no_pool`: a white
+		# and red screen threw a tan pool on HR's carpet)
+		if rel in _geo.get("no_pool", []):
+			break
 		var sx: float = p.x + (w - float(s[0]) if flip else float(s[0]))
 		var sy: float = p.y + float(s[1])
 		if sx < 16.0 or sx >= size.x - 16.0 or sy < 4.0 or sy >= floor_end:
