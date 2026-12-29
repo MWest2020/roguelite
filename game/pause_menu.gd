@@ -126,6 +126,11 @@ func _panel_rect() -> Rect2:
 
 func _draw() -> void:
 	_hits.clear()
+	if GameView.style_a:
+		# Phase 1c: the band's map, active item and slip are left out under this menu (a
+		# dimmed sheet of paper comes out as a pattern). The HUD leaves them out itself from its
+		# next drawing (game/hud.gd `covered`); this covers the one frame before that.
+		draw_rect(AUi.px_rect(396, 0, 244, 23), _c("ink"))
 	AUi.veil(self, Rect2(Vector2.ZERO, GameView.SIZE), Color(_c("ink"), 0.72))
 	var box := _panel_rect()
 	_panel(box, _c("slate"))

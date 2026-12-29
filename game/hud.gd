@@ -2045,7 +2045,8 @@ func _menu() -> void:
 	AUi.veil(self, Rect2(0, 0 if GameView.style_a else BAND, GameView.SIZE.x, GameView.SIZE.y - (0 if GameView.style_a else BAND)), Color(_c("ink"), 0.8))
 	var box := Rect2(24, BAND + 6, GameView.SIZE.x - 48, GameView.SIZE.y - BAND - 12)
 	if GameView.style_a:
-		AUi.bezel(self, box.grow(4.0), _c("night"), _c("slate"), true)
+		# (phase 1c: the page names stand in a title bar, as every screen's title)
+		AUi.title_bar(self, AUi.bezel(self, box.grow(4.0), _c("night"), _c("slate"), true), 15.75)
 	else:
 		draw_rect(box, _c("night"))
 		draw_rect(box, _c("slate"), false, 1.0)
@@ -2279,7 +2280,9 @@ func _intro() -> void:
 	if a:
 		box.position.y = floorf((GameView.SIZE.y - h) / 2.0)
 		draw_rect(Rect2(Vector2.ZERO, Vector2(GameView.SIZE)), AUi.DEEP)
-		AUi.bezel(self, box, _c("night"), _c("slate"))
+		var iscr := AUi.bezel(self, box, _c("night"), _c("slate"))
+		if not title.is_empty():
+			AUi.title_bar(self, iscr, 20.25)
 	else:
 		_plate(box, Color(_c("night"), 0.94), _c("slate"))
 	var x := box.position.x + 10.0
@@ -2371,7 +2374,7 @@ const BOX_ON: Array[String] = ["ooooooooo", "o.......o", "o.xxxxx.o", "o.xxxxx.o
 ## Phase 1c (the gate's fifth round: "right half unused"): two columns in a lower panel. Left
 ## the two control presets and the two languages, right the two volumes, the attack hints and
 ## the way back to the main menu; a label that is wider than its column wraps.
-const OPTIONS_PANEL_A := Rect2(40, 28, 400, 216)
+const OPTIONS_PANEL_A := Rect2(40, 26, 400, 221)
 const OPTION_LINE_A := 13.0
 
 
@@ -2394,11 +2397,11 @@ func _options_rows_a() -> Array:
 	labels.append(tr("UI_OPTIONS_TO_TITLE_TOUCH" if touch_on else "UI_OPTIONS_TO_TITLE"))
 	var heads := {0: "UI_CONTROLS", 2: "UI_LANGUAGE", 4: "UI_MUSIC", 5: "UI_SFX"}
 	var out: Array = []
-	var y := box.position.y + 36.0
+	var y := box.position.y + 41.0
 	for k in labels.size():
 		var left := k < 4
 		if k == 4:
-			y = box.position.y + 36.0
+			y = box.position.y + 41.0
 		var x := xl if left else xr
 		var w := wl if left else wr
 		var head_y := -1.0
@@ -2411,6 +2414,10 @@ func _options_rows_a() -> Array:
 		elif k >= 6:
 			y += 5.0
 		var lines := _wrap_words(_font, SMALL_FONT_UI, str(labels[k]), w) if not str(labels[k]).is_empty() else PackedStringArray([""])
+		if lines.size() > 1 and str(labels[k]).count(": ") == 1:
+			# (a "name: state" label that does not fit breaks after its colon, never mid-state)
+			var cut := str(labels[k]).find(": ")
+			lines = PackedStringArray([str(labels[k]).substr(0, cut + 1), str(labels[k]).substr(cut + 2)])
 		var h := lines.size() * OPTION_LINE_A
 		out.append({"x": x, "y": y, "lines": lines, "head": heads.get(k, ""), "head_y": head_y,
 			"rect": Rect2(x - 8.0, y - 13.5, w + 14.0 + 12.0, h + 5.0)})
@@ -2420,7 +2427,7 @@ func _options_rows_a() -> Array:
 
 func _options_a(_box: Rect2) -> void:
 	var box := OPTIONS_PANEL_A
-	AUi.bezel(self, box.grow(2.0), _c("night"), _c("slate"), true)
+	AUi.title_bar(self, AUi.bezel(self, box.grow(2.0), _c("night"), _c("slate"), true), 22.0)
 	var rows := _options_rows_a()
 	if option_focus >= 0 and option_focus < rows.size():
 		var bar := AUi.snap(rows[option_focus]["rect"])
@@ -2428,7 +2435,7 @@ func _options_a(_box: Rect2) -> void:
 		draw_rect(Rect2(bar.position, Vector2(3.0 * AUi.PX, bar.size.y)), _c("player"))
 	_say(_font, FONT_SIZE, tr("UI_OPTIONS"), Vector2(box.position.x + 22.0, box.position.y + 19.0), _c("player"))
 	# (a rule between the two columns)
-	AUi.fill(self, Rect2(box.position.x + 226.0, box.position.y + 30.0, 1, 136), _c("slate"))
+	AUi.fill(self, Rect2(box.position.x + 226.0, box.position.y + 35.0, 1, 136), _c("slate"))
 	var on_of := [scheme == OPTION_KEYS.keys()[0], scheme == OPTION_KEYS.keys()[1],
 		TranslationServer.get_locale().begins_with(LOCALE_KEYS.keys()[0]), TranslationServer.get_locale().begins_with(LOCALE_KEYS.keys()[1]),
 		false, false, hints, false]

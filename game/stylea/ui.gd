@@ -182,10 +182,16 @@ static func sheet(ci: CanvasItem, box: Rect2, head := 0.0) -> Rect2:
 static func screen(ci: CanvasItem, box: Rect2, bg: Color, edge: Color, bar := 22.0) -> Rect2:
 	var s := bezel(ci, box, bg, edge)
 	if bar > 0.0:
-		var b := snap(Rect2(s.position.x, s.position.y, s.size.x, bar))
-		ci.draw_rect(Rect2(b.position + Vector2(PX, PX), b.size - Vector2(2.0 * PX, PX)), Color("#2B3140"))
-		ci.draw_rect(Rect2(b.position.x + PX, b.end.y, b.size.x - 2.0 * PX, PX), Color("#14121C"))
+		title_bar(ci, s, bar)
 	return s
+
+
+## The title bar of a screen `scr` (what bezel() returned): `h` layout units of the slate
+## inside the screen's border, an ink line under it. Every screen that has a title has one.
+static func title_bar(ci: CanvasItem, scr: Rect2, h: float) -> void:
+	var b := snap(Rect2(scr.position.x, scr.position.y, scr.size.x, h))
+	ci.draw_rect(Rect2(b.position + Vector2(PX, PX), b.size - Vector2(2.0 * PX, PX)), Color("#2B3140"))
+	ci.draw_rect(Rect2(b.position.x + PX, b.end.y, b.size.x - 2.0 * PX, PX), Color("#14121C"))
 
 
 ## The look's figures (stylea/figures.json), opened once per theme pack, null when it has none.
