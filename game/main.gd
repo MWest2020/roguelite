@@ -5291,6 +5291,9 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	var hit_ticks := StyleFigures.HIT_TICKS + (6 if en.rank[k] >= 1 else 0)
 	var since: int = sim.tick - en.hurt_tick[k]
 	var hurt: bool = en.hurt_tick[k] >= 0 and since >= 0 and since < hit_ticks
+	# (a summoned colleague is not hurt in its arrival: it came in on its recoil drawing, f3 gate 3)
+	if hurt and en.summoned[k] != 0 and sim.tick - en.born_tick[k] < A_ARRIVE:
+		hurt = false
 	# (phase 2, the gate: under steady fire every hit swapped in the recoil and a figure twitched at
 	# 4 Hz and never finished a step; the recoil plays for a hit at least A_RECOIL_GAP ticks after the
 	# last recoil began (st[20]), decided once per hit (st[21], st[22]); the white frame stays)
