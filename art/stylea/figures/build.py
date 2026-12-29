@@ -39,6 +39,8 @@ FIGURES = {
     "eerstelijns": "hero", "hotdesker": "hero", "sysadmin": "hero", "vera": "hero",
     "de-klant": "colleague", "de-stagiair": "colleague", "de-postbode": "colleague",
     "boss-manager": "boss", "boss-hr": "boss", "boss-kater": "boss",
+    # floor 2 (phase 2)
+    "de-developer": "colleague", "de-programmeur": "colleague",
 }
 # A figure's own height inside its class's range (the Intern is slight, the Manager tall).
 HEIGHT = {"de-stagiair": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49}
@@ -47,6 +49,7 @@ ORANGE = ["#FF9F1C", "#FFC56B", "#D9621A", "#ED812D", "#C45623"]
 AMBER = ["#C89440", "#D9A51E"]
 SKIP = {"de-klant": ORANGE, "de-stagiair": ORANGE + AMBER, "de-postbode": ORANGE, "boss-manager": ORANGE + AMBER,
         "boss-kater": ORANGE + AMBER, "boss-hr": AMBER + ORANGE[:2], "hotdesker": ORANGE + AMBER, "sysadmin": ORANGE + AMBER,
+        "de-developer": ORANGE + AMBER, "de-programmeur": ORANGE + AMBER,
         "vera": ORANGE[:2] + ORANGE[3:4] + ["#7A1848", "#C22670", "#5A1A26", "#9E2A36"]}
 FACINGS = ["s", "d", "u"]
 # Columns past the sixteen of the first sheets (phase 1b, made by rule from the frames beside them):
@@ -120,6 +123,8 @@ CYAN = [(0x2D, 0xE2, 0xC4), (0xA8, 0xF0, 0xFF), (0x00, 0xE5, 0xFF), (0x12, 0xA5,
 #   "nudge": {"s": {"11": 2}}        second pass: a pose moved this many pixels forward (to the right in the side row)
 #   "stance": [0.8, -0.6], "crouch": 1   (in "rig") the side idle's feet (far, near, in half steps) and how far its hips are lowered
 #   "blow_pitch", "hurt_pitch", "blow_scale", "hurt_scale"   a picture's pixel size / size, when the build reads it wrong
+#   "blow_grid": [8, {"s": [...], "d": [...], "u": [...]}], "hurt_grid": [8, [...]]   phase 2: a blow or hurt picture with more poses a
+#                                    row than asked for: how many, and the six (blow) or four (hurt) used, per row or for all
 #   "mv_grid": {"kater_nap": [8, [0, 2, 4, 5, 3]]}   a move picture that came with more poses a row: how many, and the five used
 #   "move_still": ["kater_nap"], "move_foot": {"mgr_dash": "rear"}, "no_mv": [...]   see build_moves
 #   "head_from_idle": ["s"]          1c: rows whose walk (and a boss's moves) take the ready stance's head, not the walk's own
@@ -1310,6 +1315,20 @@ def rig_cfg(rg, facing, frames, palette):
     return cfg
 
 
+def pick_grid(rows, lifts, grid):
+    """Phase 2: a blow or hurt picture that came back with more poses a row than asked for (the walk sheet's eight):
+    fixes "blow_grid" / "hurt_grid" = [poses a row, the ones used in order] or [poses a row, {"s": [...], "d": [...], "u": [...]}]."""
+    if not grid or len(grid) < 2:
+        return rows, lifts
+    pick = grid[1]
+    out, out_l = [], []
+    for r, key in enumerate(FACINGS):
+        ix = pick[key] if isinstance(pick, dict) else pick
+        out.append([rows[r][i] for i in ix])
+        out_l.append([lifts[r][i] for i in ix])
+    return out, out_l
+
+
 def build_figure(fid, palette, check):
     cls = FIGURES[fid]
     fx_path = HERE / "fixes" / f"{fid}.json"
@@ -1355,7 +1374,8 @@ def build_figure(fid, palette, check):
     extra = {}
     if list(SRC.glob(f"{fid}-blow.*")) and not fx.get("no_blow_sheet"):
         head_ref = ink(scale(walk[1][fx.get("walk", {}).get("d", [0])[0]], fw), palette)
-        blow, blow_lift = read_fit(f"{fid}-blow", 3, 6, cuts.get("blow"), head_ref, target, fw, palette, fx.get("blow_pitch"), fx.get("blow_scale"))
+        blow, blow_lift = read_fit(f"{fid}-blow", 3, int(fx.get("blow_grid", [6])[0]), cuts.get("blow"), head_ref, target, fw, palette, fx.get("blow_pitch"), fx.get("blow_scale"))
+        blow, blow_lift = pick_grid(blow, blow_lift, fx.get("blow_grid"))
         if list(SRC.glob(f"{fid}-blow2.*")):
             # (a second try of the blow picture, for the single poses fixes "src" names as "blow2:k")
             blow2, blow2_lift = read_fit(f"{fid}-blow2", 3, int(fx.get("blow2_per", 6)), cuts.get("blow2"), head_ref, target, fw, palette, fx.get("blow2_pitch"), fx.get("blow2_scale"))
@@ -1369,7 +1389,8 @@ def build_figure(fid, palette, check):
                 got, got_lift = read_fit(f"{fid}-{kind}", nrows, 4, cuts.get(kind), head_ref, target, fw, palette, fx.get(kind + "_pitch"), fx.get(kind + "_scale"))
                 extra[kind] = ([x for row in got for x in row], [x for row in got_lift for x in row])
         if list(SRC.glob(f"{fid}-hurt.*")) and not fx.get("no_hurt_sheet"):
-            hurt, hurt_lift = read_fit(f"{fid}-hurt", 3, 4, cuts.get("hurt"), head_ref, target, fw, palette, fx.get("hurt_pitch"), fx.get("hurt_scale"))
+            hurt, hurt_lift = read_fit(f"{fid}-hurt", 3, int(fx.get("hurt_grid", [4])[0]), cuts.get("hurt"), head_ref, target, fw, palette, fx.get("hurt_pitch"), fx.get("hurt_scale"))
+            hurt, hurt_lift = pick_grid(hurt, hurt_lift, fx.get("hurt_grid"))
         # These pictures may use the walk and action sheets' colours and no others (a hoodie that came back darker
         # lands on the walk's greens).
         pix = np.concatenate([x[x[..., 3] > 0][:, :3] for row in walk + act for x in row])

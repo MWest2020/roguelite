@@ -30,5 +30,12 @@
  "vera-blow2": "the second try of vera-blow, with the cable named for poses 2-6; only its front recovery is used (the first try's contact reads better).",
  "boss-kater-mv-kater_nap": "one; it came with eight poses a row (yawn twice, asleep, waking, sitting, rubbing an eye, walking, standing); five are used (`mv_grid`).",
  "boss-hr-mv-mandatory_training": "one; it came with eight poses a row; five are used per row (`mv_grid`).",
- "de-klant-blow2": "a second try of de-klant-blow with the back view's pull-back asked low at the hip; it came with eight poses a row; only the back row's third pose is used (the pull-back, column 10)."
+ "de-klant-blow2": "a second try of de-klant-blow with the back view's pull-back asked low at the hip; it came with eight poses a row; only the back row's third pose is used (the pull-back, column 10).",
+ "de-developer-act": "two. The first call made no picture (the service at capacity and a reply naming a reference, four tries of genr.sh); sent again unchanged (29 Dec 2026, phase 2).",
+ "de-programmeur-act": "two. The first call made no picture (the reply named a reference picture, which gen.sh refuses); sent again unchanged.",
+ "de-developer-blow": "two. The first came with eight poses a row (the walk sheet's grid); asked again unchanged, the second has six a row.",
+ "de-developer-hurt": "two. The first came with eight poses a row; asked again unchanged, the second has four a row.",
+ "de-programmeur-blow": "one; its front and back throws came out as side throws, so the throw toward and away from the viewer comes from de-programmeur-fix.",
+ "de-programmeur-hurt": "one; it came with eight poses a row; four are used per row (`hurt_grid`).",
+ "de-programmeur-fix": "one (phase 2): the front and back pull-back, contact and the drawing after it, the back ready stance."
 }

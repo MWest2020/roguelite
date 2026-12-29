@@ -1,0 +1,262 @@
+{
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 15,
+  "A": 6,
+  "w": [
+   5.6,
+   4.4
+  ],
+  "raise": 1.5,
+  "still_d": "R",
+  "still_u": "L",
+  "upper": {
+   "s": [
+    0,
+    0,
+    3,
+    3,
+    4,
+    4,
+    7,
+    7
+   ]
+  },
+  "ready_own_legs": true
+ },
+ "drift": {
+  "props": []
+ },
+ "hurt_grid": [
+  4,
+  [
+   0,
+   1,
+   2,
+   3
+  ]
+ ],
+ "ops": [
+  {
+   "tag": "laptop-u-hit",
+   "op": "flip",
+   "at": [
+    2,
+    13
+   ]
+  },
+  {
+   "tag": "laptop-s",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    9,
+    -28,
+    18,
+    -18
+   ],
+   "to": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ]
+   ],
+   "at": [
+    14,
+    -27
+   ],
+   "under": true
+  },
+  {
+   "tag": "laptop-s",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    9,
+    -28,
+    18,
+    -18
+   ],
+   "to": [
+    [
+     0,
+     20
+    ]
+   ],
+   "at": [
+    12,
+    -25
+   ],
+   "under": true
+  },
+  {
+   "tag": "laptop-s",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    9,
+    -28,
+    18,
+    -18
+   ],
+   "to": [
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ]
+   ],
+   "under": true
+  },
+  {
+   "tag": "laptop-d",
+   "op": "paste",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    6,
+    -27,
+    16,
+    -17
+   ],
+   "to": [
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     14
+    ]
+   ]
+  },
+  {
+   "tag": "laptop-u",
+   "op": "paste",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -17,
+    -29,
+    -9,
+    -17
+   ],
+   "to": [
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ]
+   ]
+  },
+  {
+   "tag": "tone",
+   "op": "shade",
+   "at": [
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     22
+    ]
+   ],
+   "box": [
+    -60,
+    -90,
+    60,
+    -22
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": 1
+  },
+  {
+   "tag": "tone",
+   "op": "shade",
+   "at": [
+    [
+     0,
+     16
+    ]
+   ],
+   "box": [
+    -60,
+    -90,
+    60,
+    -22
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": 2
+  }
+ ],
+ "hand": {
+  "s": [
+   30,
+   -29
+  ],
+  "d": [
+   -17,
+   -16
+  ],
+  "u": [
+   16,
+   -49
+  ],
+  "_doc": "phase 1d: where a shot leaves the figure in its strike (the throwing hand or what it throws), per row s (facing right), d, u, in buffer pixels from the foot point of the finished (grown) sheet; per attack under moves. game/stylea/shots.gd starts an enemy's shot there."
+ },
+ "note": "phase 2: the laptop stays in his left hand: pasted from the ready stance where a pose dropped it (side contact and the drawings after it, front recovery, every back pose of the blow, the freed drawings); the back hit drawn with the laptop in the right hand is mirrored. The blow picture was asked twice (the first came with eight poses a row)."
+}

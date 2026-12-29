@@ -154,6 +154,38 @@
   "src/boss-kater-walk.jpg",
   "ref/pose-strike.png"
  ],
+ "de-developer-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-developer-design.png"
+ ],
+ "de-developer-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-developer-design.png",
+  "src/de-developer-walk.jpg"
+ ],
+ "de-developer-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-developer-walk.jpg",
+  "ref/pose-strike.png"
+ ],
+ "de-programmeur-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-programmeur-design.png"
+ ],
+ "de-programmeur-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-programmeur-design.png",
+  "src/de-programmeur-walk.jpg"
+ ],
+ "de-programmeur-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-programmeur-walk.jpg",
+  "ref/pose-strike.png"
+ ],
  "eerstelijns-blow": [
   "src/eerstelijns-walk.jpg",
   "src/eerstelijns-act.jpg",
@@ -314,6 +346,36 @@
   "src/boss-kater-act.jpg",
   "ref/pose-hurt.png"
  ],
+ "de-developer-blow": [
+  "src/de-developer-walk.jpg",
+  "src/de-developer-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "de-developer-side": [
+  "src/de-developer-walk.jpg",
+  "src/de-developer-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "de-developer-hurt": [
+  "src/de-developer-walk.jpg",
+  "src/de-developer-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-programmeur-blow": [
+  "src/de-programmeur-walk.jpg",
+  "src/de-programmeur-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "de-programmeur-side": [
+  "src/de-programmeur-walk.jpg",
+  "src/de-programmeur-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "de-programmeur-hurt": [
+  "src/de-programmeur-walk.jpg",
+  "src/de-programmeur-act.jpg",
+  "ref/pose-hurt.png"
+ ],
  "boss-manager-move-memo_ring": [
   "frames/frame-a-pixel-office.jpg",
   "src/boss-manager-walk.jpg"
@@ -416,5 +478,10 @@
   "src/boss-kater-walk.jpg",
   "src/boss-kater-act.jpg",
   "src/boss-kater-mv-kater_nap.jpg"
+ ],
+ "de-programmeur-fix": [
+  "src/de-programmeur-walk.jpg",
+  "src/de-programmeur-act.jpg",
+  "src/de-programmeur-blow.png"
  ]
 }

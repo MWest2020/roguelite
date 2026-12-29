@@ -57,6 +57,11 @@ FIGS = {
                     wind="the binder raised high over her head with both hands, winding up", strike1="the binder slammed down in front at full stretch, body bent forward", strike2="the follow-through: the binder low, hair bouncing, knees bent"),
     "boss-kater": dict(cls="boss", size="one quarter", ref="slice-pm", costume=True, who="'the Hangover', a boss, taller and broader than an ordinary colleague: a tired man in a baggy grey cat onesie with a hood with two cat ears and a tail, a beige belly patch, a pale unshaven face." + POSSESSED,
                        wind="crouched low on bent legs, arms back, about to pounce", strike1="pouncing forward at full stretch, both arms out, tail up", strike2="the landing: on all fours, tail up"),
+    # Floor 2 (phase 2, 29 Dec 2026).
+    "de-developer": dict(cls="colleague", size="one fifth", ref="slice-klant", costume=True, who="'the Developer': a young man with messy dark brown hair falling over his forehead, a charcoal grey hoodie, loose beige trousers and grey sneakers, holding ONE small open laptop (silver lid, its screen glowing pale cyan) in his LEFT hand in every sprite, at his left side, like a shield." + POSSESSED,
+                         wind="the open laptop held in the left hand at his left side, the free right arm drawn far back behind the shoulder holding a small pale glowing card of code, about to throw it", strike1="the same right arm whipped forward at full stretch, the card just leaving the hand, the laptop still in the left hand", strike2="the follow-through: the right arm down across the body, leaning forward, the laptop still in the left hand"),
+    "de-programmeur": dict(cls="colleague", size="one fifth", ref="slice-klant", costume=True, who="'the Programmer': a stocky older man with untidy grey hair, a full grey beard and round glasses, a dark charcoal knitted sweater, dark grey trousers and black shoes, carrying ONE black computer keyboard clamped under his LEFT arm in every sprite (nothing else)." + POSSESSED,
+                           wind="the keyboard clamped under the left arm, the free right arm drawn far back behind the shoulder, a handful of small grey key caps in the right hand, about to throw them", strike1="the same right arm whipped forward at full stretch, small grey key caps flying out of the hand, the keyboard still under the left arm", strike2="the follow-through: the right arm down across the body, leaning forward, the keyboard still under the left arm"),
 }
 SLICE_REF = {}
 
@@ -107,6 +112,8 @@ STRIKES = {
     "hotdesker": {k: v + " (the paper coffee cup stays in his LEFT hand, clearly visible, in this sprite too)" for k, v in throw().items()}, "de-postbode": throw("a small brown parcel"),
     "boss-manager": throw("a fan of white paper memos"), "vera": throw("a coiled grey cable"),
     "sysadmin": SLAM("both fists", True), "boss-hr": SLAM("the thick cream binder", True), "de-klant": SLAM("the right fist", False),
+    "de-developer": {k: v + " (the open laptop stays in his LEFT hand at his left side, clearly visible, in this sprite too)" for k, v in throw("a small pale glowing card of code").items()},
+    "de-programmeur": {k: v + " (the black keyboard stays clamped under his LEFT arm, clearly visible, in this sprite too)" for k, v in throw("a handful of small grey key caps").items()},
     "de-stagiair": dict(
         fw="the windup: crouched low facing the viewer like a sprinter, knees bent, grinning, the coffee cup held close",
         fs="the lunge straight at the viewer: the body thrown forward at the camera, the right hand with claws thrust at the viewer, foreshortened and drawn LARGE in front of the chest",
@@ -238,6 +245,8 @@ BLOWS = {
     "vera": ("throw", blow_throw(hand="the right hand", held=" holding a coiled grey cable", out="the grey cable lashing out straight from the hand like a whip", after=", the grey cable trailing from the hand", rise=", the grey cable coiled up small in the right hand")),
     "de-postbode": ("throw", blow_throw(hand="the right hand", held=" holding a second small brown parcel", out="the small brown parcel just leaving the fingertips (still touching the hand)", after=", the right hand empty")),
     "boss-manager": ("throw", blow_throw(hand="the right hand", held=" holding a fan of white paper memos", out="the white memos fanning out of the hand (still touching the fingers)", after=", the last white memos leaving the open hand")),
+    "de-developer": ("throw", blow_throw(hand="the right hand", held=" holding a small pale glowing card of code", out="the small pale card just leaving the fingertips (still touching the hand)", after=", the right hand empty", ready=", the open laptop in his left hand at his left side", rise=", the open laptop still in his left hand")),
+    "de-programmeur": ("throw", blow_throw(hand="the right hand", held=" holding a handful of small grey key caps", out="small grey key caps flying out of the open hand (still close to the fingers)", after=", the right hand empty", ready=", the black keyboard clamped under his left arm", rise=", the keyboard still under his left arm")),
     "sysadmin": ("slam", blow_slam("both fists clasped together")),
     "boss-hr": ("slam", blow_slam("the thick cream binder", ready=", the binder under her left arm", rise=", the binder going back under the left arm")),
     "de-klant": ("slam", blow_slam("the big right fist", both=False)),
@@ -280,6 +289,8 @@ KEEP = {
     "boss-manager": "The brown leather folder stays in his LEFT hand in every sprite; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite; his hair is slicked back with no loose curl. ",
     "boss-hr": "Her glasses stay on; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite; her big curly red hair keeps its shape. ",
     "boss-kater": "The hood with its two cat ears keeps its round shape in every sprite, also from behind; the tail is there in every sprite; the cyan eyes glow and the violet tentacles curl from behind the collar. ",
+    "de-developer": "The open laptop stays in his LEFT hand, clearly visible, in EVERY sprite (also from behind, where it shows at his left side, the picture's left); his messy brown hair keeps its shape; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ",
+    "de-programmeur": "The black keyboard stays clamped under his LEFT arm, clearly visible, in EVERY sprite (also from behind, at the picture's left side); his round glasses and grey beard stay; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ",
 }
 # A second try of a blow picture, `<id>-blow2`, kept beside the first for single poses (fixes "src": "blow2:k"): what was added to the text.
 # ... and poses asked for differently in the second try: (row, pose of the four between ready stance and way back up) -> text.
@@ -394,6 +405,8 @@ HURT_NOTE = {
     "boss-manager": " (the brown leather folder still in his left hand; the violet tentacles still at the collar)",
     "boss-hr": " (the glasses still on; the cream binder still under her left arm)",
     "boss-kater": " (the hood with its two cat ears still round; the tail showing)",
+    "de-developer": " (ONLY the free right arm moves: the left hand keeps hold of the open laptop at his left side, the laptop clearly visible in this sprite)",
+    "de-programmeur": " (ONLY the free right arm moves: the left arm stays clamped on the black keyboard at his left side, the keyboard clearly visible in this sprite; the glasses still on)",
 }
 
 
@@ -481,6 +494,13 @@ FIX = {
         ("u", ["{ready} (seen from behind)", "falling asleep on his feet, seen from behind: the head with its two cat ears nodding forward, the arms dropping, the knees buckling, the body sinking to half its height",
                "going down for a nap, seen from behind: on his knees, bent over forward, curling down onto the floor, the back round, the two cat ears low, the tail curling round",
                "curled up asleep on the floor like a cat, seen from behind, as in the third reference image"])]),
+    "de-programmeur-fix": dict(fid="de-programmeur", ref="blow", keep="There is only ONE black keyboard, always clamped under his LEFT arm (on the picture's RIGHT in the front view, on the picture's LEFT in the back view); his round glasses and grey beard stay; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ", rows=[
+        ("d", ["{ready}", "the pull-back: the right arm drawn back LOW beside the right hip (on the picture's LEFT), a handful of small grey key caps in that hand, the elbow out behind, the left shoulder forward with the keyboard clamped under the left arm",
+               "the CONTACT, the throw straight at the viewer: the right shoulder thrust forward, the right arm coming at the camera strongly foreshortened, the open right hand drawn VERY LARGE (as large as the head), LOW at belly height on the picture's LEFT, clear of the torso, small grey key caps flying out of it toward the viewer; the body leaning toward the viewer, the face visible; the keyboard still under the left arm on the picture's right",
+               "just after the throw: the large open right hand lower, in front of the right thigh on the picture's left, empty, the shoulders dipped, the keyboard still under the left arm"]),
+        ("u", ["{ready} (seen from behind), the black keyboard under his left arm on the picture's LEFT", "the pull-back seen from behind: the right hand with the key caps pulled back LOW beside the right hip on the picture's RIGHT, toward us, the elbow sticking out to the right, the keyboard under the left arm on the picture's LEFT",
+               "the CONTACT, the throw away from the viewer: the torso turned three-quarter to the right (the back and a little of the right flank, never the face), the right arm fully extended diagonally UP and OUTWARD to the right, reaching clearly PAST the outline of the head, the hand open, small grey key caps flying away up the screen; the keyboard still under the left arm on the picture's LEFT",
+               "just after the throw, seen from behind: the right arm coming down, pointing out to the right side at shoulder height, the hand empty, the keyboard still under the left arm on the picture's LEFT"])]),
 }
 
 

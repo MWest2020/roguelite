@@ -22449,6 +22449,158 @@
      }
     }
    }
+  },
+  "de-developer": {
+   "sheet": "figures/de-developer.png",
+   "class": "colleague",
+   "cell": [
+    76,
+    56
+   ],
+   "foot": [
+    38,
+    55
+   ],
+   "cols": 25,
+   "height": 49,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-developer-glow.png",
+   "hand": {
+    "s": [
+     30,
+     -29
+    ],
+    "d": [
+     -17,
+     -16
+    ],
+    "u": [
+     16,
+     -49
+    ]
+   }
+  },
+  "de-programmeur": {
+   "sheet": "figures/de-programmeur.png",
+   "class": "colleague",
+   "cell": [
+    84,
+    56
+   ],
+   "foot": [
+    42,
+    55
+   ],
+   "cols": 25,
+   "height": 50,
+   "stride": 2.5,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-programmeur-glow.png",
+   "hand": {
+    "s": [
+     27,
+     -27
+    ],
+    "d": [
+     -21,
+     -18
+    ],
+    "u": [
+     19,
+     -41
+    ]
+   }
   }
  }
 }
