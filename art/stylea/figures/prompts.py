@@ -689,6 +689,63 @@ OWN = {
 }
 
 
+# ---- Phase 2, floor 3 (HR): the Moderator and the Customer as a boss.
+FIGS["de-moderator"] = dict(cls="colleague", size="one fifth", ref="slice-klant", costume=True,
+    who="'the Moderator': a lean young man with spiky dark navy-black hair with a few violet streaks, a dark headset over the hair with a small cyan light on the earpiece, a purple hoodie with the hood down, dark grey trousers and dark sneakers with pale soles, holding a small ban hammer (a short brown wooden handle with a dark red mallet head) in his RIGHT hand in every sprite, always the right." + POSSESSED,
+    wind="the ban hammer in the right hand raised high over the head, about to bring it down, leaning back",
+    strike1="the ban hammer in the right hand slammed down in front at full stretch, the body bent forward",
+    strike2="the follow-through: the ban hammer low near the knees in the right hand, the knees bent")
+FIGS["boss-klant"] = dict(cls="boss", size="one quarter", ref="slice-pm", costume=True,
+    who="'the Customer who wants the manager', a boss, taller and broader than an ordinary colleague: a tall, imposing middle-aged woman with big voluminous wavy amber-blonde hair with a short swept fringe, a cream fur collar on a long dark red tartan coat (a check of dark red and deep burgundy) that reaches the knees, dark tights, brown ankle boots, a mustard-yellow leather handbag hanging from her LEFT forearm in every sprite, always the left; her right hand is free." + POSSESSED_F,
+    wind="the right arm drawn far back holding a fan of white paper complaint cards, about to throw them, the handbag on the left forearm",
+    strike1="the same right arm swept forward at full stretch, the white complaint cards fanning out of the hand, leaning in",
+    strike2="the follow-through: the right arm across the body, leaning in, the hair swinging, the handbag on the left forearm")
+STRIKES["de-moderator"] = SLAM("the small ban hammer in the right hand", False)
+STRIKES["boss-klant"] = {k: v + " (the mustard handbag stays hanging from her LEFT forearm in this sprite too)" for k, v in throw("a fan of white paper complaint cards").items()}
+BLOWS["de-moderator"] = ("slam", blow_slam("the small ban hammer (brown handle, dark red head) in the right hand", both=False))
+BLOWS["boss-klant"] = ("throw", blow_throw(hand="the right hand", held=" holding a fan of white paper complaint cards", out="the white complaint cards fanning out of the hand (still touching the fingers)", after=", the last white cards leaving the open hand", ready=", the mustard handbag on her left forearm", rise=", the handbag on her left forearm"))
+KEEP["de-moderator"] = "The ban hammer (brown handle, dark red head) stays in his RIGHT hand, clearly visible, in EVERY sprite (also from behind, where it shows at his right side); the headset stays on; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. "
+KEEP["boss-klant"] = "The mustard-yellow handbag hangs from her LEFT forearm in EVERY sprite, never in the right hand: in the SIDE view (facing right) her left arm is the far arm and the bag shows BEHIND her hip, at the back of the coat on the picture's left, never in front of her; in the FRONT view it is on the picture's right; in the BACK view on the picture's left; her big wavy amber-blonde hair keeps its shape; the cream fur collar stays; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. "
+HURT_NOTE["de-moderator"] = " (the ban hammer still held in his right hand, clearly visible; the headset still on)"
+HURT_NOTE["boss-klant"] = " (the mustard handbag still hanging from her LEFT forearm, clearly visible: in the side view behind her hip on the picture's left, in the front view on the picture's right, in the back view on the picture's left; the fur collar on)"
+MOVES["boss-klant"] = {
+    "klant_slam": dict(wind="stamping: the right knee pulled up high, the right boot lifted, both fists clenched at the sides, the face furious, the handbag on the left forearm",
+                       strike="the right boot STAMPED down flat on the floor with all her weight, the knees bent, both fists pushed down at the sides, the hair bouncing up",
+                       follow="standing with the feet apart, the fists on her hips, chin up, glaring"),
+    "klant_yell": dict(wind="the right arm thrust straight up high above the head, the index finger pointing at the ceiling, the mouth wide open, yelling, the handbag on the left forearm",
+                       strike="leaning forward, yelling with the mouth wide open, the right arm swept forward pointing straight ahead with the index finger, the hair flying back",
+                       follow="still leaning forward, the right fist shaking in the air at shoulder height, the mouth open"),
+    "ask_manager": dict(wind="holding a small black phone to her right ear with the right hand, the mouth open, demanding, the handbag on the left forearm",
+                        strike="the right arm flung out to the side, the index finger pointing down at the floor beside her, commanding, the chin up",
+                        follow="the right hand on her right hip, the chin up, tapping one boot, waiting"),
+}
+MV["boss-klant"] = {
+    "klant_slam": dict(wind="stamping: the right knee pulled up HIGH, the right boot lifted off the floor, both fists clenched at the sides, the face furious",
+                       strike="the right boot STAMPED down flat on the floor with all her weight, the knees bent, both fists pushed down at the sides, the hair bouncing up (front view: the stamping boot in front, large; back view: the sole of the left boot showing behind)",
+                       after="still crouched on bent knees over the stamped boot, the fists coming up, the hair settling",
+                       follow="standing with the feet apart, the right fist on her right hip, chin up, glaring", rise=UP),
+    "klant_yell": dict(wind="the right arm thrust straight up HIGH above the head, the index finger pointing at the ceiling, the mouth wide open, yelling",
+                       strike="leaning far forward, yelling with the mouth wide open, the right arm swept forward pointing straight ahead with the index finger (front view: pointing straight at the viewer, the hand drawn VERY LARGE low at belly height, clear of the torso, with a thick dark outline; back view: the arm stretched up the screen past the head)",
+                       after="still leaning forward yelling, the right arm still pointing ahead but a little lower",
+                       follow="the right fist shaking in the air at shoulder height, the mouth open", rise=UP),
+    "ask_manager": dict(wind="holding a small black phone to her right ear with the right hand, the mouth open, demanding",
+                        strike="the right arm flung out to her right side, the index finger pointing down at the floor beside her, commanding, the chin up",
+                        after="the right arm still out, the finger still pointing down, the head turned to look at the spot",
+                        follow="the right hand on her right hip, the chin up, tapping one boot, waiting",
+                        rise="straightening, the right hand coming off the hip back to the side"),
+}
+
+
+FIX["de-moderator-fix"] = dict(fid="de-moderator", ref="blow", rows=[
+    ("u", ["{ready} (seen from behind; the ban hammer in his RIGHT hand, on the picture's RIGHT side, its dark red head clearly visible beside the right hip)",
+           "just after the blow, seen from behind: the right arm coming down out to the right side at shoulder height, the ban hammer in the right hand, its dark red head clearly visible at the picture's right",
+           "the recovery seen from behind: bent forward away from us, the back rounded, the right arm down at the right side holding the ban hammer, its dark red head beside the right knee on the picture's right",
+           "the way back up seen from behind: half upright, the knees still bent, the arms coming back to the sides, the ban hammer in the right hand on the picture's right side"]),
+    ("d", ["{ready} (the ban hammer in his RIGHT hand, on the picture's LEFT side)",
+           "the stagger after a hit: the knees bent, the feet wide, the body hunched forward, both arms pulled up in front of the chest as a guard, the ban hammer still in his right hand (the picture's left), its dark red head beside his chin, the eyes shut",
+           "the way back up after a hit: half upright, the knees still bent, the shoulders low, the arms coming down, the ban hammer in the right hand on the picture's left",
+           "the way back up after the blow: straightening, half upright, the knees still bent, the feet wide, the ban hammer in the right hand low on the picture's left"])])
+
 def main():
     refs = {"_doc": "The reference pictures each sheet was generated with (gen.sh passes them to the image model, in this order). `frames/` is docs/images/art-overhaul/ (style frame A); `ref/slice-*.png` is a crop of the slice's approved sheet of that kind (art/slices/src/a-*.jpg, its first two columns: the proportions and the hand); `ref/<id>-design.png` is the game's own older sprite (mkrefs.py), for the costume only; `src/` is an earlier picture here."}
     for fid, f in FIGS.items():
