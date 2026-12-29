@@ -23860,15 +23860,15 @@
    "sheet": "figures/de-ambassadeur.png",
    "class": "colleague",
    "cell": [
-    84,
-    56
+    88,
+    64
    ],
    "foot": [
-    42,
-    55
+    44,
+    63
    ],
    "cols": 25,
-   "height": 50,
+   "height": 54,
    "stride": 3.0,
    "facings": [
     "s",
