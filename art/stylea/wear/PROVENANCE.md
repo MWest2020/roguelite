@@ -1,6 +1,6 @@
 # Provenance: style A's worn items
 
-All pictures under `themes/b_helpdesk/stylea/wear/` are **drawn by hand in code** (letter grids
+All pictures under `themes/b_helpdesk/stylea/wear/pieces/` are **drawn by hand in code** (letter grids
 in `pieces_*.py`, 29 Dec 2026, Claude) and built by `build.py`. No image model was used, no
 reference picture other than the game's own art:
 

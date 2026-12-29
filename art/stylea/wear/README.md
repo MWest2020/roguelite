@@ -14,7 +14,7 @@ picture per facing** that the game lays on an anchor of the figure, frame by fra
 | `pieces_hands.py` | what is held |
 | `pieces_mutations.py` | the nine mutations |
 | `pieces_sheet.py` | what recolours the figure itself (shoes, shirts): one picture per hero, made from the hero's sheet |
-| `build.py` | writes `themes/b_helpdesk/stylea/wear/*.png` and `stylea/wear.json`; `--check <folder>` writes check sheets |
+| `build.py` | writes `themes/b_helpdesk/stylea/wear/pieces/*.png` and `stylea/wear.json`; `--check <folder>` writes check sheets |
 | `preview.py` | the check sheets: a hero's frames with pieces on, composed as the game does |
 | `check.py` | palette, sizes, alpha, every key its picture, every anchor known, sheet pieces still fit |
 
@@ -64,3 +64,11 @@ Palette colours only (`lib.LEGEND` refuses others), alpha 0 or 255, cells in mul
 ink outline (not on what is in the cloth or on the floor: a stain, the second shadow, sparks),
 three flat steps lit from the top left. Drawn new: no pixel of the game's old strips is used;
 they are the design that is followed (what the piece is, its colour).
+
+## Why `wear/pieces/` and not `wear/`
+
+A picture at `stylea/<path>` replaces the game's own picture of that path when the look is on.
+The game's worn strips are `wear/<key>.png` (ten frames, one facing), and a Senior form still
+wears them in the look. A style A piece at `stylea/wear/<key>.png` would be handed to that
+strip's sprite (seen on 29 Dec: the old hat sprite showed a cell of the new picture at the
+Senior's feet). So the pieces live one folder down, where no path of the game points.

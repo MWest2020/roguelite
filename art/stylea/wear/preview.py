@@ -79,7 +79,7 @@ def sheets(folder: str, worn: list, heroes: list, scale: int = 3) -> None:
     wear = json.loads((lib.STYLE / "wear.json").read_text())
     figs = json.loads((lib.STYLE / "figures.json").read_text())["figures"]
     worn = worn or list(wear["pieces"])
-    textures = {p.stem: Image.open(p).convert("RGBA") for p in (lib.STYLE / "wear").glob("*.png")}
+    textures = {p.stem: Image.open(p).convert("RGBA") for p in (lib.STYLE / "wear" / "pieces").glob("*.png")}
     for hero in heroes:
         fig = figs[hero]
         sheet = Image.open(lib.STYLE / fig["sheet"]).convert("RGBA")
@@ -101,7 +101,7 @@ def strip(folder: str, name: str, worn: list, shots: list, scale: int = 5, pad: 
     out.mkdir(parents=True, exist_ok=True)
     wear = json.loads((lib.STYLE / "wear.json").read_text())
     figs = json.loads((lib.STYLE / "figures.json").read_text())["figures"]
-    textures = {p.stem: Image.open(p).convert("RGBA") for p in (lib.STYLE / "wear").glob("*.png")}
+    textures = {p.stem: Image.open(p).convert("RGBA") for p in (lib.STYLE / "wear" / "pieces").glob("*.png")}
     cells = []
     for hero, row, col, left in shots:
         fig = figs[hero]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks style A's worn items (themes/b_helpdesk/stylea/wear/, stylea/wear.json) against the
+"""Checks style A's worn items (themes/b_helpdesk/stylea/wear/pieces/, stylea/wear.json) against the
 style lock (docs/reference/style-a.md) and against the figures they are worn on.
 
     cd /tmp && uv run --quiet --with pillow --with numpy python <repo>/art/stylea/wear/check.py
@@ -37,7 +37,7 @@ def main() -> int:
     used = set()
 
     def picture(name: str):
-        p = STYLE / "wear" / name
+        p = STYLE / "wear" / "pieces" / name
         if not p.exists():
             errors.append(f"{name}: missing")
             return None
@@ -105,7 +105,7 @@ def main() -> int:
         for hero in d.get("baked", []) + list(d.get("nudge", {})):
             if hero not in figs:
                 errors.append(f"{key}: unknown figure {hero!r}")
-    for p in sorted((STYLE / "wear").glob("*.png")):
+    for p in sorted((STYLE / "wear" / "pieces").glob("*.png")):
         if p.name not in used:
             errors.append(f"{p.name}: no piece of wear.json uses it")
     for hero in HEROES:

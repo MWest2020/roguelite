@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds style A's worn items: themes/b_helpdesk/stylea/wear/<key>.png and stylea/wear.json
+"""Builds style A's worn items: themes/b_helpdesk/stylea/wear/pieces/<key>.png and stylea/wear.json
 (game/stylea/wear.gd reads them; docs/reference/style-a.md §6).
 
     cd /tmp && uv run --quiet --with pillow --with numpy --with scipy python <repo>/art/stylea/wear/build.py
@@ -22,7 +22,7 @@ from PIL import Image
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 import lib  # noqa: E402
 
-OUT = lib.STYLE / "wear"
+OUT = lib.STYLE / "wear" / "pieces"
 FACINGS = ["s", "d", "u"]
 MODULES = ["pieces_start", "pieces_head", "pieces_body", "pieces_hands", "pieces_sheet", "pieces_mutations"]
 HEROES = ["eerstelijns", "hotdesker", "sysadmin", "vera"]
@@ -134,10 +134,10 @@ def main() -> None:
     doc = ("Style A's worn items (art/stylea/wear/build.py writes this file; game/stylea/wear.gd reads it; "
            "docs/reference/style-a.md §6). Per wear key of theme.json, in drawing order: zone (theme.json wear_zones), "
            "anchor (the figure's anchor of figures.json it sits on when that is not the zone; two names: their middle), "
-           "cell [w, h] and origin [x, y] (the point of a cell on the anchor) of wear/<key>.png (cells s, d, u side by "
+           "cell [w, h] and origin [x, y] (the point of a cell on the anchor) of wear/pieces/<key>.png (cells s, d, u side by "
            "side; more rows: other poses), behind (facings drawn behind the figure), hide (facings not drawn), "
            "at (column of the figure's sheet -> what differs there: row, anchor, behind, hide), sheet (true: one picture "
-           "per hero, wear/<key>-<figure id>.png, laid out as the figure's sheet), nudge (figure id -> facing -> [dx, dy]), baked (figures whose own sheet draws this piece: not drawn again). "
+           "per hero, wear/pieces/<key>-<figure id>.png, laid out as the figure's sheet), nudge (figure id -> facing -> [dx, dy]), baked (figures whose own sheet draws this piece: not drawn again). "
            "bare_columns: columns of a figure's sheet in which nothing is worn (the hero lies on the floor).")
     (lib.STYLE / "wear.json").write_text(json.dumps({"_doc": doc, "bare_columns": [15], "pieces": table}, indent=1) + "\n")
     print(f"{len(table)} pieces -> {OUT}")

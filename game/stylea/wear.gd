@@ -3,7 +3,7 @@ extends RefCounted
 ## Style A's worn items (docs/reference/style-a.md §6; Mark, 17 Dec 2026: "Items that are
 ## wearables should show on the character"). The game's own look has a strip per piece drawn on
 ## one facing; a style A hero has three facings and sixteen frames, so a piece here is ONE small
-## picture per facing (themes/<theme>/stylea/wear/<key>.png: cells s, d, u side by side) that is
+## picture per facing (themes/<theme>/stylea/wear/pieces/<key>.png: cells s, d, u side by side) that is
 ## laid on an anchor of the figure (stylea/figures.json `anchors`: zone -> facing -> a point per
 ## column), so a hat follows the head's bob and a held thing the hand, frame by frame.
 ##
@@ -21,12 +21,16 @@ extends RefCounted
 ##            `row` is a second or third row of cells in the picture)
 ##   baked    figures whose own sheet draws the piece (Mike's headset): not drawn again
 ##   nudge    figure id -> facing -> [dx, dy]: where one hero's head or hand asks for it
-##   sheet    true: no cells but one picture per hero (wear/<key>-<figure id>.png) laid out as
+##   sheet    true: no cells but one picture per hero (<key>-<figure id>.png) laid out as
 ##            the figure's own sheet and drawn over the same frame (what recolours the figure
 ##            itself: shoes, a shirt; the build makes it from the figure's sheet)
 ## The order of the keys is the order they are drawn in. Everything is in buffer pixels and is
 ## divided by GameView.A_K here: the positions land on whole buffer pixels.
 
+## Where the pictures are, under the look's folder. Not `wear/` itself: a picture at
+## stylea/wear/<key>.png would replace the game's own strip of that path (ThemePack.texture),
+## which a Senior form still wears, and a strip has ten frames of one facing.
+const DIR := "wear/pieces/"
 const ROWS := ["s", "d", "u"]
 ## A hand's anchor lies at most HAND_LOW pixels under the chest's; one that lies lower is taken
 ## to hang at HAND_REST.
@@ -55,7 +59,7 @@ static func open(theme: ThemePack) -> StyleWear:
 	w._bare = d.get("bare_columns", [])
 	for key in pieces:
 		var def: Dictionary = pieces[key]
-		if bool(def.get("sheet", false)) or theme.has_style("wear/%s.png" % key):
+		if bool(def.get("sheet", false)) or theme.has_style(DIR + "%s.png" % key):
 			w._defs[key] = def
 			w._order.append(key)
 	return w if not w._defs.is_empty() else null
@@ -126,7 +130,7 @@ func pieces(fig: Dictionary, fid: String, row: String, col: int, left: bool, wor
 		var behind: bool = (over.get("behind", def.get("behind", [])) as Array).has(row)
 		if bool(def.get("sheet", false)):
 			# The figure's own frame in other colours: the same cell, the same place.
-			var st := _texture("wear/%s-%s.png" % [key, fid])
+			var st := _texture(DIR + "%s-%s.png" % [key, fid])
 			if st == null:
 				continue
 			var x0 := -(fcell.x - foot.x) if left else -foot.x
@@ -137,10 +141,10 @@ func pieces(fig: Dictionary, fid: String, row: String, col: int, left: bool, wor
 		var p = _point(anchors, over.get("anchor", def.get("anchor", def.get("zone", ""))), row, col, foot)
 		if p == null:
 			continue
-		# A picture drawn for this figure alone (wear/<key>-<figure id>.png) goes first.
-		var t := _texture("wear/%s-%s.png" % [key, fid])
+		# A picture drawn for this figure alone (<key>-<figure id>.png) goes first.
+		var t := _texture(DIR + "%s-%s.png" % [key, fid])
 		if t == null:
-			t = _texture("wear/%s.png" % key)
+			t = _texture(DIR + "%s.png" % key)
 		if t == null:
 			continue
 		var cell := Vector2(float(def["cell"][0]), float(def["cell"][1]))
