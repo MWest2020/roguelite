@@ -387,6 +387,26 @@ func move_has(id: String, attack: String, clip: String) -> bool:
 	return (_moves.get("%s|%s" % [id, attack], {}) as Dictionary).has(clip)
 
 
+## Phase 3: a move's entry in figures.json (`moves.<attack>`), {} when it has none.
+func move_meta(id: String, attack: String) -> Dictionary:
+	return _moves.get("%s|%s" % [id, attack], {})
+
+
+## Phase 3: how many drawings a move's clip has (its columns in figures.json).
+func move_count(id: String, attack: String, clip: String) -> int:
+	var d: Dictionary = _moves.get("%s|%s" % [id, attack], {})
+	return maxi((d.get(clip, d.get("wind", [0])) as Array).size(), 1)
+
+
+## Phase 3: `strike_cycle` in figures.json as ticks a drawing (true: 4, a number: that, else 0: off).
+static func cycle_ticks(v) -> int:
+	if v is bool:
+		return 4 if v else 0
+	if v is float or v is int:
+		return maxi(int(v), 0)
+	return 0
+
+
 ## The glow sheet of a move (may be null).
 func move_glow(id: String, attack: String, skin := "") -> Texture2D:
 	return _move(id, attack, skin)["glow_tex"]

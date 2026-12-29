@@ -5277,6 +5277,9 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	# A strike may be two to four drawings (figures.json `strike`): the contact, a second contact
 	# that alternates with it while the blow lasts, the way out of it, the recovery. After the
 	# recovery a `recover` drawing, when the sheet has one, shows for three ticks before the idle.
+	# (phase 3: kept for a move's own strike cycle below)
+	var since_strike := 0
+	var strike_back := false
 	if clip == "strike":
 		if st[3] != "strike" or int(st[6]) < 0:
 			st[6] = sim.tick
@@ -5289,6 +5292,13 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		var fmeta := _afig.meta(fid)
 		var since_s: int = sim.tick - int(st[8] if recovering else st[6])
 		fk = StyleFigures.strike_frame(sn, recovering, since_s, bool(fmeta.get("strike_loop", true)))
+		since_strike = since_s
+		strike_back = recovering
+		# (phase 3: figures.json `strike_cycle`, ticks a drawing: every strike drawing in turn while
+		# the blow lasts, a walk of a kind, the Picket Line's march; the last one in the recovery)
+		var cyc := StyleFigures.cycle_ticks(fmeta.get("strike_cycle", 0))
+		if cyc > 0:
+			fk = sn - 1 if recovering else (since_s / cyc) % maxi(sn, 1)
 		st[7] = sim.tick
 		# (a long leap, figures.json `launch`: push-off, stretch, then the two reach drawings, four
 		# ticks each, over and over while the leap lasts: a pounce that carries the figure across
@@ -5393,6 +5403,14 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		st[11] = mv
 	elif clip == "recover":
 		mv = str(st[11])
+	# (phase 3: a move's own `strike_cycle`, figures.json moves.<attack>: all of its strike drawings
+	# in turn while the blow lasts, not the main sheet's two-drawing alternation)
+	if not mv.is_empty() and clip == "strike":
+		var mcyc := StyleFigures.cycle_ticks(_afig.move_meta(fid, mv).get("strike_cycle", 0))
+		if mcyc > 0:
+			var mn := _afig.move_count(fid, mv, "strike")
+			fk = mn - 1 if strike_back else (since_strike / mcyc) % maxi(mn, 1)
+			st[4] = fk
 	st[14] = launch_k if mv.is_empty() else -1
 	st[15] = skin
 	if mv.is_empty() and launch_k >= 0:

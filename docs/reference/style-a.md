@@ -258,6 +258,9 @@ with a sheet of its own, below, and worn items wait for their own style A strips
   (`{below, skin}`: a boss's look under that share of its hit points, as the game's
   `phase_sprite`, at or under its `below`). `StyleFigures.skin_for` picks one per enemy; the Core
   does not know. A freed colleague is a person again and leaves in its own colours.
+- **`strike_cycle`** (phase 3; on a figure, or on one of its `moves`): ticks a drawing (true: 4).
+  While the blow lasts every strike drawing plays in turn, the last one in the recovery, in place
+  of the two contact drawings alternating: a blow that is a walk of a kind (the Picket Line's march).
 - **`mirror_du`** (phase 2, fixes `meta`): false for a figure that carries something in one hand.
   Its front and back drawings are then never mirrored (a mirrored front drawing put the prop in the
   other hand whenever the hero crossed its middle); the side row still faces the way it goes, and a

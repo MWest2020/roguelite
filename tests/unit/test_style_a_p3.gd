@@ -141,3 +141,13 @@ func test_bubbles_never_cover_each_other() -> void:
 				check(not (boxes[j] as Rect2).intersects(hud._a_ticker_box), "frame %d: bubble %d clear of the ticker" % [i, j])
 	check(seen >= 1, "the bubbles were drawn (%d at most)" % seen)
 	await _stop(main)
+
+
+## Phase 3: figures.json `strike_cycle` (the Picket Line's march: four drawings in turn while the
+## blow lasts): true is four ticks a drawing, a number that many, anything else off.
+func test_strike_cycle_ticks() -> void:
+	eq(StyleFigures.cycle_ticks(true), 4, "true: four ticks a drawing")
+	eq(StyleFigures.cycle_ticks(false), 0, "false: off")
+	eq(StyleFigures.cycle_ticks(6), 6, "a number: that many")
+	eq(StyleFigures.cycle_ticks(5.0), 5, "a JSON number: that many")
+	eq(StyleFigures.cycle_ticks(null), 0, "none: off")
