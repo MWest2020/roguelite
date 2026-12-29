@@ -15,3 +15,11 @@ reference picture other than the game's own art:
 
 Hand fixes: none outside the grids (the grids are the hand work). To change a piece, edit its
 grid and run `build.py`.
+
+Phase 1c (30 Dec 2026): no picture was generated. Redrawn by hand as grids: the wings, gills,
+crystals and eye-stalks (`pieces_mutations.py`), the dark glasses (`pieces_head.py`), the
+keyboards seen from the side (`pieces_start.side_board`). Made from the heroes' own sheets by
+the build: `shades-sysadmin.png` (Hank's lens pixels recoloured) and
+`hotdesker-without-left_hand.png` (Jonathan's sheet, the cup cleared or recoloured to his shirt
+and a 3 x 3 fist drawn on the hand's point: `without.py`). The hand points of `hands.py` were
+read off the sheets by eye on a 5 px grid.
