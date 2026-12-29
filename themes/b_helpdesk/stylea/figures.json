@@ -22551,6 +22551,15 @@
      8,
      -49
     ]
+   },
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-projectmanager-c1.png",
+     "glow": "figures/de-projectmanager-glow.png"
+    }
    }
   },
   "de-scrum-master": {
@@ -22627,6 +22636,15 @@
      15,
      -50
     ]
+   },
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-scrum-master-c1.png",
+     "glow": "figures/de-scrum-master-glow.png"
+    }
    }
   }
  }
