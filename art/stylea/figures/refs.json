@@ -666,6 +666,11 @@
   "src/de-programmeur-act.jpg",
   "src/de-programmeur-blow.png"
  ],
+ "de-recruiter-fix": [
+  "src/de-recruiter-walk.jpg",
+  "src/de-recruiter-act.jpg",
+  "src/de-recruiter-blow.jpg"
+ ],
  "de-printer-walk": [
   "frames/frame-a-pixel-office.jpg",
   "ref/slice-klant.png",

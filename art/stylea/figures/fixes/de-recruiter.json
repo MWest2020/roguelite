@@ -96,6 +96,14 @@
     [
      1,
      22
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     20
     ]
    ],
    "box": [
@@ -134,10 +142,6 @@
    "at": [
     [
      2,
-     12
-    ],
-    [
-     2,
      13
     ],
     [
@@ -153,11 +157,103 @@
      21
     ]
    ]
+  },
+  {
+   "tag": "card-stumble",
+   "op": "art",
+   "at": [
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     20
+    ]
+   ],
+   "pt": [
+    5,
+    -21
+   ],
+   "rows": [
+    ".###.",
+    "#abb#",
+    "#abb#",
+    ".###."
+   ],
+   "key": {
+    "a": "#F4F1E8",
+    "b": "#DCE6EC"
+   }
+  },
+  {
+   "tag": "card-stumble",
+   "op": "art",
+   "at": [
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     20
+    ]
+   ],
+   "pt": [
+    11,
+    -21
+   ],
+   "rows": [
+    ".###.",
+    "#abb#",
+    "#abb#",
+    ".###."
+   ],
+   "key": {
+    "a": "#F4F1E8",
+    "b": "#DCE6EC"
+   }
+  },
+  {
+   "tag": "card-stumble",
+   "op": "art",
+   "at": [
+    2,
+    12
+   ],
+   "pt": [
+    -16,
+    -21
+   ],
+   "rows": [
+    ".###.",
+    "#abb#",
+    "#abb#",
+    ".###."
+   ],
+   "key": {
+    "a": "#F4F1E8",
+    "b": "#DCE6EC"
+   }
   }
  ],
  "note": "Phase 2 (floor 3, 29 Dec 2026). Palette: the walk sheet's face came back in the yellow tones the khaki trousers do not use (skip: the amber and #E9C46A, #C8B48E, a stray dark green #16382B at the jacket's edge). Ops: the side walk's and idle's lit face patch one ring larger (tag tone, so the walk's face matches the blow's: drift.py), the front stagger and way back up a ring smaller; the back row's recovery, way back up and the hit (columns 12, 21, 13, 22, 18) mirrored so the business card stays in his LEFT hand from behind (tag card-hand: the hurt and blow pictures drew it in the right). No hand point: he throws nothing (the pitch is a dash, the call a summon).",
  "meta": {
   "mirror_du": false
  },
- "note_r1": "Gate f2-r1 (3g, 4.3: the front walk barely moved): the front and back walks' lift 2.2 (the lifted foot up to 8 rows), the hips' sway 2 px, the arm swing 3; from behind the arm that holds the prop is the viewer's left (still_u)."
+ "note_r1": "Gate f2-r1 (3g, 4.3: the front walk barely moved): the front and back walks' lift 2.2 (the lifted foot up to 8 rows), the hips' sway 2 px, the arm swing 3; from behind the arm that holds the prop is the viewer's left (still_u).",
+ "src": {
+  "s": {
+   "12": "act:3",
+   "20": "keep"
+  },
+  "d": {
+   "12": "act:3",
+   "20": "keep"
+  },
+  "u": {
+   "12": "act:3"
+  }
+ },
+ "note_r1b": "Gate f2-r1 (agy 3g): the recovery after the dash (column 12) was the side and blow pictures' crouch on hands and knees (35-41 px), held for half a second, then a pop to 50. It is now the action sheet's follow-through in all three rows (src act:3; column 20, the drawing between the contact and the recovery, is made from it by rule, src keep, so the dash ends standing), an upright stumble on bent knees (44-47 px) with the arms out; the card is drawn back into his left hand (tag card-stumble). A fix picture asking for this pose could not be made: the image model's quota was used up (29 Dec)."
 }
