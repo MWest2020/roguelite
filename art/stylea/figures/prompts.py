@@ -746,6 +746,26 @@ FIX["de-moderator-fix"] = dict(fid="de-moderator", ref="blow", rows=[
            "the way back up after a hit: half upright, the knees still bent, the shoulders low, the arms coming down, the ban hammer in the right hand on the picture's left",
            "the way back up after the blow: straightening, half upright, the knees still bent, the feet wide, the ban hammer in the right hand low on the picture's left"])])
 
+# ---- Phase 2, floor 4 (Marketing): the Influencer and the Marketeer. One prop each, in the hand that strikes with it.
+FIGS["de-influencer"] = dict(cls="colleague", size="one fifth", ref="slice-stagiair", costume=True,
+    who="'the Influencer': a slim young woman with a short fluffy pastel-pink bob, round dark-rimmed glasses, a lilac hoodie, light blue jeans and white sneakers, holding ONE small black smartphone in her RIGHT hand in every sprite, always the right; her left hand is free." + POSSESSED_F,
+    wind="the right arm drawn far back behind the shoulder, the black smartphone in the right hand, about to thrust it forward",
+    strike1="the same right arm thrust forward at full stretch, the smartphone held out at the end of it, its screen facing forward",
+    strike2="the follow-through: the right arm swung down across the body, the phone still in the right hand, leaning forward")
+FIGS["de-marketeer"] = dict(cls="colleague", size="one fifth", ref="slice-klant", costume=True,
+    who="'the Marketeer': a young man with a big mop of curly dark brown hair, big round glasses, a lime-green long-sleeved top with one orange stripe across the chest, dark grey trousers and white sneakers, holding ONE orange megaphone in his RIGHT hand in every sprite, always the right (nothing else, no tablet, no sign); his left hand is free." + POSSESSED,
+    wind="the right arm drawn far back beside the shoulder, the orange megaphone in the right hand, its wide end pointing up, about to swing it forward",
+    strike1="the same right arm thrust forward at full stretch, the orange megaphone held out level, its wide end pointing forward, the mouth wide open, shouting",
+    strike2="the follow-through: the megaphone lowered in the right hand, the arm down across the body, leaning forward")
+STRIKES["de-influencer"] = {k: v + " (the black smartphone stays in her RIGHT hand, clearly visible)" for k, v in throw("the black smartphone").items()}
+STRIKES["de-marketeer"] = {k: v + " (the orange megaphone stays in his RIGHT hand, clearly visible)" for k, v in throw("the orange megaphone").items()}
+BLOWS["de-influencer"] = ("throw", blow_throw(hand="the right hand", held=" holding the black smartphone", out="the black smartphone held out at the end of the arm, its screen facing forward, still in the hand", after=", the phone still in the right hand", ready=", the smartphone in the right hand", rise=", the smartphone in the right hand"))
+BLOWS["de-marketeer"] = ("throw", blow_throw(hand="the right hand", held=" holding the orange megaphone", out="the orange megaphone held out level at the end of the arm, its wide end pointing forward, still in the hand, the mouth wide open shouting", after=", the megaphone still in the right hand", ready=", the orange megaphone in the right hand", rise=", the orange megaphone in the right hand"))
+KEEP["de-influencer"] = "The black smartphone stays in her RIGHT hand, clearly visible, in EVERY sprite (from the front on the picture's left, from behind on the picture's right), never in the left hand; her pink bob and round glasses keep their shape; the cyan eyes glow behind the glasses and the violet tentacles curl from behind the collar in every sprite. There are no hearts, sparks or symbols in the air. "
+KEEP["de-marketeer"] = "The orange megaphone stays in his RIGHT hand, clearly visible, in EVERY sprite (from the front on the picture's left, from behind on the picture's right), never in the left hand; there is no tablet and no sign; his curly hair and big glasses keep their shape; the cyan eyes glow behind the glasses and the violet tentacles curl from behind the collar in every sprite. There are no sound waves, speech bubbles or symbols in the air. "
+HURT_NOTE["de-influencer"] = " (the black smartphone still held in her right hand, clearly visible; the glasses still on)"
+HURT_NOTE["de-marketeer"] = " (the orange megaphone still held in his right hand, clearly visible; the glasses still on)"
+
 def main():
     refs = {"_doc": "The reference pictures each sheet was generated with (gen.sh passes them to the image model, in this order). `frames/` is docs/images/art-overhaul/ (style frame A); `ref/slice-*.png` is a crop of the slice's approved sheet of that kind (art/slices/src/a-*.jpg, its first two columns: the proportions and the hand); `ref/<id>-design.png` is the game's own older sprite (mkrefs.py), for the costume only; `src/` is an earlier picture here."}
     for fid, f in FIGS.items():

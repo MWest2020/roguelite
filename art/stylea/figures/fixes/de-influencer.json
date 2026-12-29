@@ -1,0 +1,4 @@
+{
+ "meta": {"mirror_du": false},
+ "rig": {"rows": ["s", "d", "u"], "hip": 15, "A": 6, "w": [5.6, 4.4], "raise": 2.4, "still_d": "L", "still_u": "R", "arm": 1.5, "ready_own_legs": true}
+}
