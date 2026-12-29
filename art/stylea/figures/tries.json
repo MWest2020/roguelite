@@ -42,5 +42,7 @@
  "de-developer-hurt": "two. The first came with eight poses a row; asked again unchanged, the second has four a row.",
  "de-programmeur-blow": "one; its front and back throws came out as side throws, so the throw toward and away from the viewer comes from de-programmeur-fix.",
  "de-programmeur-hurt": "one; it came with eight poses a row; four are used per row (`hurt_grid`).",
- "de-programmeur-fix": "one (phase 2): the front and back pull-back, contact and the drawing after it, the back ready stance."
+ "de-programmeur-fix": "one (phase 2): the front and back pull-back, contact and the drawing after it, the back ready stance.",
+ "boss-ambitie-mv-networking": "one; it came with eight poses a row; five are used per row (`mv_grid`).",
+ "boss-ambitie-mv-ambitie_dash": "two calls; the first was cut off when its shell ended, sent again unchanged."
 }

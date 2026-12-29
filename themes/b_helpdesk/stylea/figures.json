@@ -1,5 +1,5 @@
 {
- "_doc": "Style A's figures (art/stylea/figures/build.py writes this file; docs/reference/style-a.md §6). Per figure: the sheet (three rows: s side facing right, d to the viewer, u from behind; `cols` columns), the cell, the foot point in a cell (the soles' middle; the sprite's lowest row is the row above foot y), the standing height, the stride (pixels the body travels per walk frame), the clips (clip -> columns) and, for what is possessed, a second sheet with only what glows. Clips: walk (eight), idle [ready stance, its breath], wind (a hero: [pull-back]; others: [way in, hold, hold'], the way in three ticks, then the holds alternate), strike [contact, the held contact's second drawing, the drawing between contact and recovery, recovery] (contact 4 ticks, then the two contact drawings alternate every 4 ticks while the strike lasts, the in-between 3 ticks, the recovery the rest), recover [the drawing between recovery and idle] (3 ticks before idle), hit [recoil, stagger, way back up], freed or down. A boss's other attacks are in \"moves\": per attack id its own sheet (and glow sheet), that sheet's cell and foot point, and its clips wind [way in, hold, hold'], strike (four drawings, as the clip strike) and recover (one); an attack not listed plays the figure's own clips. Heroes have anchors (art/stylea/figures/anchors.py): per zone and row the point in the cell, per column, where a worn item attaches (buffer pixels, cell coordinates).",
+ "_doc": "Style A's figures (art/stylea/figures/build.py writes this file; docs/reference/style-a.md \u00a76). Per figure: the sheet (three rows: s side facing right, d to the viewer, u from behind; `cols` columns), the cell, the foot point in a cell (the soles' middle; the sprite's lowest row is the row above foot y), the standing height, the stride (pixels the body travels per walk frame), the clips (clip -> columns) and, for what is possessed, a second sheet with only what glows. Clips: walk (eight), idle [ready stance, its breath], wind (a hero: [pull-back]; others: [way in, hold, hold'], the way in three ticks, then the holds alternate), strike [contact, the held contact's second drawing, the drawing between contact and recovery, recovery] (contact 4 ticks, then the two contact drawings alternate every 4 ticks while the strike lasts, the in-between 3 ticks, the recovery the rest), recover [the drawing between recovery and idle] (3 ticks before idle), hit [recoil, stagger, way back up], freed or down. A boss's other attacks are in \"moves\": per attack id its own sheet (and glow sheet), that sheet's cell and foot point, and its clips wind [way in, hold, hold'], strike (four drawings, as the clip strike) and recover (one); an attack not listed plays the figure's own clips. Heroes have anchors (art/stylea/figures/anchors.py): per zone and row the point in the cell, per column, where a worn item attaches (buffer pixels, cell coordinates).",
  "figures": {
   "eerstelijns": {
    "sheet": "figures/eerstelijns.png",
@@ -22721,6 +22721,15 @@
      16,
      -49
     ]
+   },
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-developer-c1.png",
+     "glow": "figures/de-developer-glow.png"
+    }
    }
   },
   "de-programmeur": {
@@ -22797,6 +22806,298 @@
      19,
      -41
     ]
+   },
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-programmeur-c1.png",
+     "glow": "figures/de-programmeur-glow.png"
+    }
+   }
+  },
+  "boss-ambitie": {
+   "sheet": "figures/boss-ambitie.png",
+   "class": "boss",
+   "cell": [
+    88,
+    80
+   ],
+   "foot": [
+    44,
+    79
+   ],
+   "cols": 25,
+   "height": 68,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/boss-ambitie-glow.png",
+   "moves": {
+    "ambitie_dash": {
+     "sheet": "figures/boss-ambitie-moves.png",
+     "glow": "figures/boss-ambitie-moves-glow.png",
+     "cell": [
+      72,
+      76
+     ],
+     "foot": [
+      36,
+      75
+     ],
+     "wind": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "strike": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "recover": [
+      9
+     ]
+    },
+    "networking": {
+     "sheet": "figures/boss-ambitie-moves.png",
+     "glow": "figures/boss-ambitie-moves-glow.png",
+     "cell": [
+      72,
+      76
+     ],
+     "foot": [
+      36,
+      75
+     ],
+     "wind": [
+      10,
+      11,
+      12,
+      13,
+      14
+     ],
+     "strike": [
+      15,
+      16,
+      17,
+      18
+     ],
+     "recover": [
+      19
+     ]
+    },
+    "overtime_ring": {
+     "sheet": "figures/boss-ambitie-moves.png",
+     "glow": "figures/boss-ambitie-moves-glow.png",
+     "cell": [
+      72,
+      76
+     ],
+     "foot": [
+      36,
+      75
+     ],
+     "wind": [
+      20,
+      21,
+      22,
+      23,
+      24
+     ],
+     "strike": [
+      25,
+      26,
+      27,
+      28
+     ],
+     "recover": [
+      29
+     ]
+    }
+   },
+   "hand": {
+    "s": [
+     25,
+     -40
+    ],
+    "d": [
+     -12,
+     -20
+    ],
+    "u": [
+     12,
+     -65
+    ]
+   }
+  },
+  "de-printer": {
+   "sheet": "figures/de-printer.png",
+   "class": "small",
+   "cell": [
+    40,
+    44
+   ],
+   "foot": [
+    20,
+    43
+   ],
+   "cols": 25,
+   "height": 40,
+   "stride": 2.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-printer-glow.png",
+   "moves": {
+    "printer_toner": {
+     "sheet": "figures/de-printer-moves.png",
+     "glow": "figures/de-printer-moves-glow.png",
+     "cell": [
+      52,
+      48
+     ],
+     "foot": [
+      26,
+      47
+     ],
+     "wind": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "strike": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "recover": [
+      9
+     ]
+    }
+   },
+   "hand": {
+    "s": [
+     15,
+     -20
+    ],
+    "d": [
+     0,
+     -17
+    ],
+    "u": [
+     0,
+     -30
+    ]
+   },
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-printer-c1.png",
+     "glow": "figures/de-printer-glow.png",
+     "moves": {
+      "printer_toner": {
+       "sheet": "figures/de-printer-moves-c1.png",
+       "glow": "figures/de-printer-moves-glow.png"
+      }
+     }
+    }
    }
   }
  }

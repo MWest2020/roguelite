@@ -1,0 +1,44 @@
+{
+ "waddle": {
+  "feet": 5,
+  "lift": 3,
+  "sink": 1
+ },
+ "no_headlock": [
+  "s",
+  "d",
+  "u"
+ ],
+ "meta": {
+  "stride": 2.0
+ },
+ "idle": {
+  "s": "act7",
+  "d": "act7",
+  "u": "act7"
+ },
+ "act": {
+  "s": {
+   "12": 0
+  }
+ },
+ "move_own_head": [
+  "printer_toner"
+ ],
+ "hand": {
+  "s": [
+   15,
+   -20
+  ],
+  "d": [
+   0,
+   -17
+  ],
+  "u": [
+   0,
+   -30
+  ],
+  "_doc": "printer_feed: the paper slot (its mouth; from behind the top of the box); where a shot leaves the figure in its strike, per row s (facing right), d, u, in buffer pixels from the foot point of the finished (grown) sheet; game/stylea/shots.gd starts an enemy's shot there."
+ },
+ "note": "phase 2 (29 Dec 2026), a thing on two stubby feet (class small, 40 px): its walk is made by rule from its standing pose (waddle in build.py: one foot lifts, then the other, the box a pixel lower when both are down), so the box, its face and its paper never change; the generated walk sheet gives the scale and the three views only. The idle is the action sheet's last standing pose (act7) in all three rows; the side row's recovery is its first pose (the model drew that pose from the front). printer_toner is a move of its own (move_own_head: a box has no head to lay)."
+}

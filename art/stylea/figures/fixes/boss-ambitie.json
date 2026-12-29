@@ -1,0 +1,573 @@
+{
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 18,
+  "A": 6,
+  "w": [
+   6.0,
+   4.6
+  ],
+  "joint": -2,
+  "raise": 1.6,
+  "arm_w": 5,
+  "upper": {
+   "s": [
+    0,
+    0,
+    2,
+    2,
+    4,
+    4,
+    2,
+    2
+   ]
+  },
+  "ready_own_legs": true,
+  "edge": "#56607A",
+  "toe": "#6A7182",
+  "still_u": "L",
+  "still_d": "R"
+ },
+ "idle_own_head": [
+  "s"
+ ],
+ "head_from_idle": [
+  "s"
+ ],
+ "drift": {
+  "low": [
+   [
+    1,
+    11
+   ],
+   [
+    1,
+    19
+   ],
+   [
+    1,
+    20
+   ]
+  ]
+ },
+ "mv_grid": {
+  "networking": [
+   8,
+   {
+    "s": [
+     0,
+     1,
+     4,
+     6,
+     7
+    ],
+    "d": [
+     0,
+     1,
+     2,
+     4,
+     7
+    ],
+    "u": [
+     0,
+     1,
+     2,
+     3,
+     7
+    ]
+   }
+  ]
+ },
+ "ops": [
+  {
+   "tag": "cb-flip",
+   "op": "flip",
+   "at": [
+    [
+     1,
+     15
+    ],
+    [
+     1,
+     14
+    ]
+   ]
+  },
+  {
+   "tag": "cb-front",
+   "op": "paste",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -1,
+    -35,
+    13,
+    -19
+   ],
+   "to": [
+    1,
+    20
+   ],
+   "at": [
+    4,
+    -33
+   ]
+  },
+  {
+   "tag": "cb-front",
+   "op": "paste",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -1,
+    -35,
+    13,
+    -19
+   ],
+   "to": [
+    1,
+    12
+   ],
+   "at": [
+    4,
+    -34
+   ]
+  },
+  {
+   "tag": "cb-front",
+   "op": "paste",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -1,
+    -35,
+    13,
+    -19
+   ],
+   "to": [
+    1,
+    14
+   ],
+   "at": [
+    4,
+    -32
+   ]
+  },
+  {
+   "tag": "cb-front",
+   "op": "paste",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -1,
+    -35,
+    13,
+    -19
+   ],
+   "to": [
+    1,
+    22
+   ],
+   "at": [
+    1,
+    -35
+   ]
+  },
+  {
+   "tag": "cb-back",
+   "op": "paste",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -17,
+    -26,
+    -8,
+    -16
+   ],
+   "to": [
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ]
+   ],
+   "at": [
+    -16,
+    -28
+   ]
+  },
+  {
+   "tag": "cb-back",
+   "op": "paste",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -17,
+    -26,
+    -8,
+    -16
+   ],
+   "to": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ]
+   ],
+   "at": [
+    -17,
+    -27
+   ]
+  },
+  {
+   "tag": "cb-back",
+   "op": "paste",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -17,
+    -26,
+    -8,
+    -16
+   ],
+   "to": [
+    2,
+    13
+   ],
+   "at": [
+    -22,
+    -52
+   ]
+  },
+  {
+   "tag": "cb-back",
+   "op": "paste",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -17,
+    -26,
+    -8,
+    -16
+   ],
+   "to": [
+    2,
+    22
+   ],
+   "at": [
+    -20,
+    -27
+   ]
+  },
+  {
+   "tag": "cb-back",
+   "op": "paste",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -17,
+    -26,
+    -8,
+    -16
+   ],
+   "to": [
+    2,
+    18
+   ],
+   "at": [
+    -18,
+    -25
+   ]
+  },
+  {
+   "tag": "cb-mv-flip",
+   "sheet": "moves",
+   "op": "flip",
+   "at": [
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     29
+    ]
+   ]
+  },
+  {
+   "tag": "cb-back",
+   "op": "paste",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -17,
+    -26,
+    -8,
+    -16
+   ],
+   "to": [
+    [
+     2,
+     15
+    ],
+    [
+     2,
+     14
+    ]
+   ],
+   "at": [
+    -17,
+    -27
+   ]
+  },
+  {
+   "tag": "cb-mv-dash",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    0,
+    1
+   ],
+   "box": [
+    9,
+    -28,
+    19,
+    -16
+   ],
+   "to": [
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ]
+   ],
+   "at": [
+    5,
+    -31
+   ]
+  },
+  {
+   "tag": "cb-mv-dash",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    2,
+    7
+   ],
+   "box": [
+    -21,
+    -30,
+    -10,
+    -19
+   ],
+   "to": [
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ]
+   ],
+   "at": [
+    -25,
+    -37
+   ]
+  },
+  {
+   "tag": "cb-mv-dash",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    2,
+    7
+   ],
+   "box": [
+    -21,
+    -30,
+    -10,
+    -19
+   ],
+   "to": [
+    2,
+    8
+   ],
+   "at": [
+    -25,
+    -32
+   ]
+  },
+  {
+   "tag": "cb-mv-dash",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    2,
+    7
+   ],
+   "box": [
+    -21,
+    -30,
+    -10,
+    -19
+   ],
+   "to": [
+    2,
+    9
+   ],
+   "at": [
+    -17,
+    -26
+   ]
+  },
+  {
+   "tag": "cb-mv-ring",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    2,
+    7
+   ],
+   "box": [
+    -21,
+    -30,
+    -10,
+    -19
+   ],
+   "to": [
+    2,
+    27
+   ],
+   "at": [
+    -28,
+    -26
+   ]
+  },
+  {
+   "tag": "cb-mv-ring",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    2,
+    7
+   ],
+   "box": [
+    -21,
+    -30,
+    -10,
+    -19
+   ],
+   "to": [
+    2,
+    29
+   ],
+   "at": [
+    -17,
+    -26
+   ]
+  }
+ ],
+ "grow": {
+  "rows": [
+   8,
+   16,
+   26,
+   34
+  ],
+  "_doc": "a boss a third taller than a colleague (68 px against 49-50), rows doubled in the legs and the body, never the head (build.py grow_figure)"
+ },
+ "hand": {
+  "s": [
+   25,
+   -40
+  ],
+  "d": [
+   -12,
+   -20
+  ],
+  "u": [
+   12,
+   -65
+  ],
+  "_doc": "kpi_fan, the main blow: the hand with the cards; where a shot leaves the figure in its strike, per row s (facing right), d, u, in buffer pixels from the foot point of the finished (grown) sheet; game/stylea/shots.gd starts an enemy's shot there."
+ },
+ "note": "phase 2 (29 Dec 2026), the clipboard in her LEFT hand in every drawing (the right hand throws, calls, beckons): pasted from the ready stance into the front row's in-between, recovery, stagger and dazed drawings and into every back-row drawing that lacked it (the back walk, the windup's hold drawings, the hit), into the dash's blow (side and back) and the ring's after and rise from behind; the front row's relieved drawing and dazed drawing mirrored (it was in the right hand there), likewise the dash's after, follow-through and rise and the ring's rise in the moves sheet; the side row and its moves take the ready stance's head (one face); networking came with eight poses a row (mv_grid)."
+}
