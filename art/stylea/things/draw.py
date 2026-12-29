@@ -406,10 +406,8 @@ def main() -> None:
     pickups()
     objects()
     import importlib.util
-    import sys
     spec = importlib.util.spec_from_file_location("things_fx", HERE / "fx.py")
     fx = importlib.util.module_from_spec(spec)
-    sys.modules.setdefault("things_draw", sys.modules[__name__])
     spec.loader.exec_module(fx)
     fx.main()
 

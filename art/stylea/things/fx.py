@@ -298,7 +298,8 @@ def enemy_shots() -> None:
     shot("e-complaint", sc, "pink")
     # The Postman's parcel: tape across both ways, a knot.
     sc = _card()
-    sc.rect(-1, -4, 1, 4, PINK[1]).rect(-7, -1, 7, 1, PINK[1]).rect(-1, -1, 1, 1, hot)
+    sc.rect(-4, -4, -2, 4, PINK[1]).line(-6.5, 0.5, 6.5, 0.5, PINK[1]).rect(-4, 0, -2, 1, hot)
+    sc.rect(1, -2, 5, -1, hot).line(1.5, 2.5, 3.5, 2.5, deep)
     shot("e-parcel", sc, "pink")
     # A keycap: a raised top, a legend.
     sc = _card()
@@ -683,9 +684,9 @@ def _hit(seed: int, ramp: list) -> list:
     sp = _spots(seed, 5)
     out = []
     p = Puffs(24, 24)
-    for a, d, z in sp[:3]:
-        p.puff(c + math.cos(a) * 3.2, c + math.sin(a) * 3.2, 2.0 * z, ramp)
-    p.puff(c, c, 3.3, [WHITE, WHITE, ramp[1], ramp[2]])
+    for a, d, z in sp[:4]:
+        p.puff(c + math.cos(a) * 3.6, c + math.sin(a) * 3.6, 2.2 * z, ramp)
+    p.puff(c, c, 3.0, [WHITE, WHITE, ramp[1], ramp[2]])
     for a, d, z in sp:
         p.spark(c, c, a + 0.6, 6 + 2 * d, 2, ramp)
     out.append(p.done())

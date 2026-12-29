@@ -151,7 +151,7 @@ func ingest() -> void:
 		var p: Vector2 = ev[0]
 		if GameView.style_a and StyleFx.puffs.size() < 24:
 			# Style A: what possessed it leaves in a puff (game/stylea/fx.gd).
-			StyleFx.puffs.append([p + Vector2(0, -44), 0.0])
+			StyleFx.puffs.append([p + Vector2(0, -30), 0.0])
 		# Round 6: every free throws a ring of paper chips in the glitch colours.
 		for k in 10:
 			var a := TAU * float(k) / 10.0 + rng.randf_range(-0.15, 0.15)
@@ -804,6 +804,10 @@ func _body_tells() -> void:
 						var at := feet + (back * (5.0 + (8.0 + 8.0 * grow) * ph) + back.orthogonal() * float(k % 3 - 1) * 3.0).round()
 						dust.a = 0.85 * (1.0 - ph)
 						shade.a = dust.a
+						if GameView.style_a:
+							# (style A: a chip that shrinks, never a fading square)
+							StyleFx.chip(self, at, pal["paper"], 1.0 - ph)
+							continue
 						draw_rect(Rect2(at + Vector2(0, 1), Vector2(3, 2)), shade)
 						draw_rect(Rect2(at, Vector2(3, 2)), dust)
 				else:
@@ -813,6 +817,9 @@ func _body_tells() -> void:
 						var at := feet + Vector2(cos(a) * r, sin(a) * r * 0.45).round()
 						dust.a = 0.45 + 0.4 * grow
 						shade.a = dust.a
+						if GameView.style_a:
+							StyleFx.chip(self, at, pal["paper"], 0.45 + 0.4 * grow)
+							continue
 						draw_rect(Rect2(at + Vector2(0, 1), Vector2(2, 2)), shade)
 						draw_rect(Rect2(at, Vector2(2, 2)), dust)
 		# Round 8: a running dash, a dart's burst or a charge leaves short speed lines behind it
@@ -831,6 +838,9 @@ func _body_tells() -> void:
 			for j in 3:
 				var o := run_dir.orthogonal() * float(j - 1) * 5.0
 				var a0 := mid - run_dir * (8.0 + float((sim.tick + j * 2) % 4)) + o
+				if GameView.style_a:
+					StyleFx.line(self, a0, a0 - run_dir * (5.0 + float(j % 2) * 3.0), pal["paper"], 1.0, 1, 3, 2)
+					continue
 				draw_line(a0.round(), (a0 - run_dir * (5.0 + float(j % 2) * 3.0)).round(), lc, 1.0)
 		if en.held[e] > 0.0:
 			var tc: Color = pal.get("glitch-cyan", Color(0.3, 0.9, 0.9))
@@ -842,6 +852,9 @@ func _body_tells() -> void:
 		elif en.stun[e] > 0.2 and en.mv_state[e] == EnemyPool.MV_NONE:
 			for k in 2:
 				var a := sim.tick * 0.25 + PI * k
+				if GameView.style_a:
+					StyleFx.chip(self, head + Vector2(cos(a) * 6.0, sin(a) * 2.0), glint, 0.7)
+					continue
 				draw_rect(Rect2(head + Vector2(cos(a) * 6.0, sin(a) * 2.0).round(), Vector2(2, 2)), glint)
 
 

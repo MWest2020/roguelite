@@ -133,6 +133,27 @@ static func parts(ci: CanvasItem, list: Array, spark_tex: Texture2D) -> void:
 	end(ci)
 
 
+## One chip at layout point `at`: 3 x 3 while `life` (0-1) is high, 2 x 2 under 0.6, a pixel
+## under 0.3 (what the game fades, shrinks here).
+static func chip(ci: CanvasItem, at: Vector2, colour: Color, life: float) -> void:
+	var q := bp(at)
+	var r: Array = ramp(colour)
+	begin(ci)
+	if life >= 0.6:
+		ci.draw_rect(Rect2(q.x - 1, q.y - 1, 3, 3), r[1])
+		ci.draw_rect(Rect2(q.x - 1, q.y - 1, 2, 1), r[0])
+		_px(ci, q.x - 1, q.y, r[0])
+		ci.draw_rect(Rect2(q.x, q.y + 1, 2, 1), r[2])
+		_px(ci, q.x + 1, q.y, r[2])
+	elif life >= 0.3:
+		ci.draw_rect(Rect2(q.x, q.y, 2, 2), r[1])
+		_px(ci, q.x, q.y, r[0])
+		_px(ci, q.x + 1, q.y + 1, r[2])
+	else:
+		_px(ci, q.x, q.y, r[1])
+	end(ci)
+
+
 ## Frame `f` of a strip of `n` equal frames, its middle at layout position `at`.
 static func frame(ci: CanvasItem, tex: Texture2D, n: int, f: int, at: Vector2) -> void:
 	if tex == null:
