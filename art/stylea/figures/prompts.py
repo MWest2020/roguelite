@@ -828,6 +828,33 @@ KEEP["de-engagementboer"] = "The black smartphone with its pale cyan screen stay
 KEEP["de-ambassadeur"] = "The ONE blank white sign on its brown stick is held with BOTH hands on the stick in EVERY sprite (also from behind, where the white sign shows above his head); there is never a second sign or a flag; the white lanyard badge stays on the blue polo; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. "
 HURT_NOTE["de-engagementboer"] = " (the phone still held in his left hand in front of the chest, clearly visible; the straw hat still on)"
 HURT_NOTE["de-ambassadeur"] = " (both hands still on the stick of the blank white sign, the sign clearly visible; the violet tentacles still at the collar)"
+# Phase 2: the Picket Line (boss-picket, floor 4) is three protesters under one banner. Each marcher is made as a figure of
+# its own (a "part": walk and action sheets, the build's rig), and art/stylea/figures/group.py lays the three side by side
+# under the banner, which is drawn in code. The arm that holds a banner pole is raised in a fist in every sprite (the pole
+# itself is drawn by the build, through the fist): the drummer's RIGHT, the marcher in green's LEFT; the back rows are
+# mirrored by the build, so the pole stays on the group's outside.
+PICKET_CLEAN = " The cyan eyes glow in EVERY sprite, also in the front view. No motion lines, no sound waves, no sparks, nothing flying off: only the figure."
+PICKET_POLE = " {his} {side} arm is raised in EVERY sprite: bent at the elbow, the fist clenched beside the head at the height of the ear (a protest fist held up high and steady); that arm NEVER swings and never drops, only the other arm moves."
+FIGS.update({
+    "picket-drum": dict(cls="colleague", size="one quarter", ref="slice-pm", costume=True,
+                        who="'the Drummer' of a picket line: a stocky young man with short curly ginger-brown hair and freckles, a tan-orange work jacket over a white shirt, dark navy trousers and brown boots; a small round red snare drum with a white top hangs at his belly on a strap in every sprite; one wooden drumstick in his LEFT hand." + PICKET_POLE.format(his="His", side="RIGHT") + POSSESSED + PICKET_CLEAN,
+                        wind="the drumstick in the left hand raised high over the left shoulder, about to beat the drum, the right fist still raised", strike1="the drumstick brought down hard onto the drum's white top, the body leaning in, the mouth wide open shouting, the right fist still raised", strike2="the drumstick bouncing back up off the drum, the right fist still raised"),
+    "picket-mega": dict(cls="colleague", size="one quarter", ref="slice-pm", costume=True,
+                        who="'the Speaker' of a picket line: a slim man with dark brown skin and short black hair, a white shirt with rolled-up sleeves and a red tie, dark navy trousers and dark shoes, ONE white cone-shaped megaphone held in his LEFT hand in every sprite, through the windup, the shout and the recovery (nothing else, never in the other hand); when he walks the free right arm swings from the shoulder." + POSSESSED + PICKET_CLEAN,
+                        wind="the megaphone lifted to the mouth with the left hand, the right hand raised beside it, leaning back, taking a deep breath", strike1="shouting into the megaphone pointed straight ahead at full stretch, leaning forward, the mouth wide open", strike2="the megaphone coming down from the mouth, still leaning forward"),
+    "picket-green": dict(cls="colleague", size="one quarter", ref="slice-pm", costume=True,
+                         who="'the Marcher' of a picket line: a young man with short bright red hair, a green sweater, dark navy trousers and brown boots, nothing in his hands." + PICKET_POLE.format(his="His", side="LEFT") + POSSESSED + PICKET_CLEAN,
+                         wind="crouching low, the raised left fist pulled down to the shoulder, about to thrust it up", strike1="thrusting the left fist straight up high above the head at full stretch, the right fist up too, cheering, the mouth wide open, up on the toes", strike2="coming back down, the left fist back beside the head, the right arm dropping"),
+})
+STRIKES.update({"picket-drum": SLAM("the drumstick in the left hand", False), "picket-mega": throw("the white megaphone"), "picket-green": SLAM("the left fist", False)})
+BLOWS.update({"picket-drum": ("slam", blow_slam("the drumstick in the left hand", both=False)),
+              "picket-mega": ("throw", blow_throw(hand="the left hand", held=" holding the white megaphone", out="the white megaphone held at the mouth, pointed straight ahead, shouting")),
+              "picket-green": ("slam", blow_slam("the left fist", both=False))})
+KEEP.update({
+    "picket-drum": "The red snare drum hangs at his belly in every sprite; the right fist stays raised beside the head in every sprite; the cyan eyes glow and the violet tentacles curl from behind the collar. ",
+    "picket-mega": "The white megaphone stays in his left hand in every sprite; the cyan eyes glow and the violet tentacles curl from behind the collar. ",
+    "picket-green": "The left fist stays raised beside the head in every sprite; the cyan eyes glow and the violet tentacles curl from behind the collar. ",
+})
 
 
 def main():

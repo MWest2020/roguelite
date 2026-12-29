@@ -330,6 +330,54 @@
   "src/de-ambassadeur-walk.jpg",
   "ref/pose-strike.png"
  ],
+ "picket-drum-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/picket-drum-design.png"
+ ],
+ "picket-drum-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/picket-drum-design.png",
+  "src/picket-drum-walk.jpg"
+ ],
+ "picket-drum-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/picket-drum-walk.jpg",
+  "ref/pose-strike.png"
+ ],
+ "picket-mega-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/picket-mega-design.png"
+ ],
+ "picket-mega-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/picket-mega-design.png",
+  "src/picket-mega-walk.jpg"
+ ],
+ "picket-mega-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/picket-mega-walk.jpg",
+  "ref/pose-strike.png"
+ ],
+ "picket-green-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/picket-green-design.png"
+ ],
+ "picket-green-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/picket-green-design.png",
+  "src/picket-green-walk.jpg"
+ ],
+ "picket-green-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/picket-green-walk.jpg",
+  "ref/pose-strike.png"
+ ],
  "eerstelijns-blow": [
   "src/eerstelijns-walk.jpg",
   "src/eerstelijns-act.jpg",
@@ -653,6 +701,51 @@
  "de-ambassadeur-hurt": [
   "src/de-ambassadeur-walk.jpg",
   "src/de-ambassadeur-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "picket-drum-blow": [
+  "src/picket-drum-walk.jpg",
+  "src/picket-drum-act.jpg",
+  "ref/pose-blow-slam.png"
+ ],
+ "picket-drum-side": [
+  "src/picket-drum-walk.jpg",
+  "src/picket-drum-act.jpg",
+  "ref/pose-side-slam.png"
+ ],
+ "picket-drum-hurt": [
+  "src/picket-drum-walk.jpg",
+  "src/picket-drum-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "picket-mega-blow": [
+  "src/picket-mega-walk.jpg",
+  "src/picket-mega-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "picket-mega-side": [
+  "src/picket-mega-walk.jpg",
+  "src/picket-mega-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "picket-mega-hurt": [
+  "src/picket-mega-walk.jpg",
+  "src/picket-mega-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "picket-green-blow": [
+  "src/picket-green-walk.jpg",
+  "src/picket-green-act.jpg",
+  "ref/pose-blow-slam.png"
+ ],
+ "picket-green-side": [
+  "src/picket-green-walk.jpg",
+  "src/picket-green-act.jpg",
+  "ref/pose-side-slam.png"
+ ],
+ "picket-green-hurt": [
+  "src/picket-green-walk.jpg",
+  "src/picket-green-act.jpg",
   "ref/pose-hurt.png"
  ],
  "boss-manager-move-memo_ring": [

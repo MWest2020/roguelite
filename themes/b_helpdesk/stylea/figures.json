@@ -23922,6 +23922,203 @@
      "glow": "figures/de-ambassadeur-glow.png"
     }
    }
+  },
+  "boss-picket": {
+   "sheet": "figures/boss-picket.png",
+   "class": "boss",
+   "cell": [
+    128,
+    112
+   ],
+   "foot": [
+    64,
+    111
+   ],
+   "cols": 25,
+   "height": 68,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/boss-picket-glow.png",
+   "group": [
+    "picket-drum",
+    "picket-mega",
+    "picket-green"
+   ],
+   "mirror_du": false,
+   "moves": {
+    "picket_march": {
+     "sheet": "figures/boss-picket-moves.png",
+     "glow": "figures/boss-picket-moves-glow.png",
+     "cell": [
+      128,
+      112
+     ],
+     "foot": [
+      64,
+      111
+     ],
+     "wind": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "strike": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "recover": [
+      9
+     ]
+    },
+    "picket_banner": {
+     "sheet": "figures/boss-picket-moves.png",
+     "glow": "figures/boss-picket-moves-glow.png",
+     "cell": [
+      128,
+      112
+     ],
+     "foot": [
+      64,
+      111
+     ],
+     "wind": [
+      10,
+      11,
+      12,
+      13,
+      14
+     ],
+     "strike": [
+      15,
+      16,
+      17,
+      18
+     ],
+     "recover": [
+      19
+     ]
+    },
+    "picket_chant": {
+     "sheet": "figures/boss-picket-moves.png",
+     "glow": "figures/boss-picket-moves-glow.png",
+     "cell": [
+      128,
+      112
+     ],
+     "foot": [
+      64,
+      111
+     ],
+     "wind": [
+      20,
+      21,
+      22,
+      23,
+      24
+     ],
+     "strike": [
+      25,
+      26,
+      27,
+      28
+     ],
+     "recover": [
+      29
+     ]
+    },
+    "picket_call": {
+     "sheet": "figures/boss-picket-moves.png",
+     "glow": "figures/boss-picket-moves-glow.png",
+     "cell": [
+      128,
+      112
+     ],
+     "foot": [
+      64,
+      111
+     ],
+     "wind": [
+      30,
+      31,
+      32,
+      33,
+      34
+     ],
+     "strike": [
+      35,
+      36,
+      37,
+      38
+     ],
+     "recover": [
+      39
+     ]
+    }
+   },
+   "shadow": 1.81,
+   "hand": {
+    "s": [
+     23,
+     -46
+    ],
+    "d": [
+     2,
+     -39
+    ],
+    "u": [
+     -20,
+     -52
+    ]
+   }
   }
  }
 }

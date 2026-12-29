@@ -11,6 +11,8 @@ The spec is `docs/reference/style-a.md` (§5 sizes, §6 sheets, §7 animation, �
 | `rig.py` | the walks built from parts: side legs drawn by rule on the generated bodies, front and back legs and arms redrawn per phase from the standing frame (`"rig"` in `fixes/<id>.json`) |
 | `anchors.py` | the heroes' anchors (where a worn item attaches, per zone, row and column), written to `figures.json` with every build; `--check` draws them (`<id>-anchors.png`) |
 | `poseguide.py` | the pose guides (grey mannequins, reference images): `ref/pose-strike.png` for a `<id>-strike` picture, `ref/pose-blow-<kind>.png`, `ref/pose-side-<kind>.png` and `ref/pose-hurt.png` for the second pass's pictures |
+| `group.py` | phase 2: a boss that is several people (the Picket Line): its parts are built as figures of their own, then laid out under a banner drawn in code; `GROUPS`, `MOVES` say who does what in each column |
+| `skins.py` | phase 2: other drawings of a figure by rule (corruption stage 1, a boss's late phase), run at the end of every build |
 | `fixes/<id>.json` | hand fixes as data (frame order, mirrored frames, pixel edits, clips, cuts, where a pose comes from, `ops` on the finished sheet); `build.py` lists the keys |
 | `drift.py [id ...] [-v]` | the check on one palette and one skin ramp per figure, across all its sheets; `build.py --check` runs it and fails on drift (see "Phase 1c") |
 | `provenance.py`, `tries.json` | write `PROVENANCE.md` |
