@@ -5194,10 +5194,16 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		var since_s: int = sim.tick - int(st[8] if recovering else st[6])
 		fk = StyleFigures.strike_frame(sn, recovering, since_s, bool(fmeta.get("strike_loop", true)))
 		st[7] = sim.tick
-		# (a long leap, figures.json `launch`: its push-off and stretch, three ticks each, before
-		# the contact drawings; shown in place of the strike, the facing logic still sees "strike")
-		if not recovering and since_s < 6 and (fmeta["clips"] as Dictionary).has("launch"):
-			launch_k = since_s / 3
+		# (a long leap, figures.json `launch`: push-off, stretch, then the two reach drawings, four
+		# ticks each, over and over while the leap lasts: a pounce that carries the figure across
+		# the room for seconds is a run of leaps, not one held pose; shown in place of the strike,
+		# the facing logic still sees "strike")
+		if not recovering and (fmeta["clips"] as Dictionary).has("launch"):
+			var leap := (since_s / 4) % 4
+			if leap < 2:
+				launch_k = leap
+			else:
+				fk = leap - 2
 	else:
 		st[6] = -1
 		st[8] = -1

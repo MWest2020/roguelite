@@ -1723,7 +1723,8 @@ var _a_text_open := false
 ## Style A, phase 1c (the gate's fifth round: "queue the banner after dialogue"): true while
 ## the floor's banner, an introduction and a toast have to wait for a dialogue or a text panel.
 func _a_held() -> bool:
-	return GameView.style_a and (_a_text_open or _say_time > 0.0 or _lore_time > 0.0 or _note_time > 0.0)
+	# (round 3: and while the game is paused: the floor's banner stood out above the pause menu)
+	return GameView.style_a and (_a_text_open or _say_time > 0.0 or _lore_time > 0.0 or _note_time > 0.0 or paused)
 
 
 ## Style A: the buffer pixel where the band's middle part (the room line, a boss's bar and

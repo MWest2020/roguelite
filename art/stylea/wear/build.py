@@ -88,7 +88,13 @@ def build_piece(p: dict) -> tuple:
     if hide:
         d["hide"] = hide
     if p.get("at"):
-        d["at"] = {str(k): v for k, v in p["at"].items()}
+        at = {int(k): v for k, v in p["at"].items()}
+        # (1c round 3: a throw column has the upper body of column 10, 11 or 20, art/stylea/figures/throw.py: what
+        # differs in that column, a keyboard in both hands, a cable the sheet draws, differs in the throw too)
+        for c, u in THROW.items():
+            if u in at and c not in at:
+                at[c] = at[u]
+        d["at"] = {str(k): v for k, v in sorted(at.items())}
     if p.get("also"):
         # (a facing an `also` row has no cell for is not drawn)
         d["also"] = [{**e, "hide": e.get("hide", [f for f in FACINGS if rows[e["row"]][f] is None])} for e in p["also"]]
@@ -113,6 +119,10 @@ def save(img: np.ndarray, path) -> None:
 
 def figures() -> dict:
     return json.loads((lib.STYLE / "figures.json").read_text())["figures"]
+
+
+# The heroes' throw columns and the column whose upper body each has (art/stylea/figures/throw.py).
+THROW = {25 + 3 * w + j: u for w in range(8) for j, u in enumerate((10, 11, 20))}
 
 
 def main() -> None:
