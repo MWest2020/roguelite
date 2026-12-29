@@ -7,6 +7,10 @@ the body, and a piece drawn behind there would not show at all while the hero st
 from lib import G, moved
 
 BEHIND = ["u"]
+# Jonathan's sheet draws a coffee cup in his left hand (not from behind). What his left hand
+# carries is laid over that cup, so the two do not show side by side: the cup lies 5 pixels
+# before the hand's anchor from the side and 3 pixels inside it from the front.
+CUP = {"hotdesker": {"s": [5, 0], "d": [-3, 0]}}
 
 
 def held(key, cell, side=None, hand="right", **more):
@@ -16,6 +20,8 @@ def held(key, cell, side=None, hand="right", **more):
     s = cell if side is None else side
     out = cell.mirrored()
     d, u = (out, cell) if hand == "right" else (cell, out)
+    if hand == "left":
+        more = {"nudge": CUP, **more}
     return {"key": key, "behind": BEHIND, "rows": [{"s": s, "d": d, "u": u}], **more}
 
 
@@ -150,15 +156,15 @@ BADGEREEL = G("""
 UMBRELLA = G("""
 ..S..
 ..S..
-.AaU.
-.AaU.
-AaauU
-AaauU
-AaauU
-AaauU
-AaauU
-.AaU.
-.AaU.
+.LmM.
+.LmM.
+LmmMj
+LmmMj
+LmmMj
+LmmMj
+LmmMj
+.LmM.
+.LmM.
 ..d..
 .33..<
 .34..
