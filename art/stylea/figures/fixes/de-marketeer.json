@@ -40,440 +40,18 @@
   ],
   "upper": {
    "s": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
    ]
   }
  },
  "ops": [
-  {
-   "tag": "megaphone-s",
-   "op": "erase",
-   "at": [
-    0,
-    0
-   ],
-   "box": [
-    -13,
-    -17,
-    -2,
-    -5
-   ],
-   "colours": [
-    "#C45623",
-    "#D9621A",
-    "#A64C27",
-    "#ED812D",
-    "#72301A",
-    "#FFFFFF",
-    "#F4F1E8",
-    "#C4C8CC",
-    "#DCE6EC",
-    "#5C3626"
-   ]
-  },
-  {
-   "tag": "megaphone-s",
-   "op": "paste",
-   "from": [
-    0,
-    8
-   ],
-   "box": [
-    -7,
-    -17,
-    3,
-    -7
-   ],
-   "to": [
-    0,
-    0
-   ],
-   "at": [
-    -10,
-    -17
-   ]
-  },
-  {
-   "tag": "megaphone-s",
-   "op": "erase",
-   "at": [
-    0,
-    1
-   ],
-   "box": [
-    -13,
-    -16,
-    -2,
-    -4
-   ],
-   "colours": [
-    "#C45623",
-    "#D9621A",
-    "#A64C27",
-    "#ED812D",
-    "#72301A",
-    "#FFFFFF",
-    "#F4F1E8",
-    "#C4C8CC",
-    "#DCE6EC",
-    "#5C3626"
-   ]
-  },
-  {
-   "tag": "megaphone-s",
-   "op": "paste",
-   "from": [
-    0,
-    8
-   ],
-   "box": [
-    -7,
-    -17,
-    3,
-    -7
-   ],
-   "to": [
-    0,
-    1
-   ],
-   "at": [
-    -10,
-    -16
-   ]
-  },
-  {
-   "tag": "megaphone-s",
-   "op": "erase",
-   "at": [
-    0,
-    2
-   ],
-   "box": [
-    -13,
-    -17,
-    -2,
-    -5
-   ],
-   "colours": [
-    "#C45623",
-    "#D9621A",
-    "#A64C27",
-    "#ED812D",
-    "#72301A",
-    "#FFFFFF",
-    "#F4F1E8",
-    "#C4C8CC",
-    "#DCE6EC",
-    "#5C3626"
-   ]
-  },
-  {
-   "tag": "megaphone-s",
-   "op": "paste",
-   "from": [
-    0,
-    8
-   ],
-   "box": [
-    -7,
-    -17,
-    3,
-    -7
-   ],
-   "to": [
-    0,
-    2
-   ],
-   "at": [
-    -10,
-    -17
-   ]
-  },
-  {
-   "tag": "megaphone-s",
-   "op": "erase",
-   "at": [
-    0,
-    3
-   ],
-   "box": [
-    -13,
-    -17,
-    -2,
-    -5
-   ],
-   "colours": [
-    "#C45623",
-    "#D9621A",
-    "#A64C27",
-    "#ED812D",
-    "#72301A",
-    "#FFFFFF",
-    "#F4F1E8",
-    "#C4C8CC",
-    "#DCE6EC",
-    "#5C3626"
-   ]
-  },
-  {
-   "tag": "megaphone-s",
-   "op": "paste",
-   "from": [
-    0,
-    8
-   ],
-   "box": [
-    -7,
-    -17,
-    3,
-    -7
-   ],
-   "to": [
-    0,
-    3
-   ],
-   "at": [
-    -10,
-    -17
-   ]
-  },
-  {
-   "tag": "megaphone-s",
-   "op": "erase",
-   "at": [
-    0,
-    4
-   ],
-   "box": [
-    -13,
-    -17,
-    -2,
-    -5
-   ],
-   "colours": [
-    "#C45623",
-    "#D9621A",
-    "#A64C27",
-    "#ED812D",
-    "#72301A",
-    "#FFFFFF",
-    "#F4F1E8",
-    "#C4C8CC",
-    "#DCE6EC",
-    "#5C3626"
-   ]
-  },
-  {
-   "tag": "megaphone-s",
-   "op": "paste",
-   "from": [
-    0,
-    8
-   ],
-   "box": [
-    -7,
-    -17,
-    3,
-    -7
-   ],
-   "to": [
-    0,
-    4
-   ],
-   "at": [
-    -10,
-    -17
-   ]
-  },
-  {
-   "tag": "megaphone-s",
-   "op": "erase",
-   "at": [
-    0,
-    5
-   ],
-   "box": [
-    -13,
-    -16,
-    -2,
-    -4
-   ],
-   "colours": [
-    "#C45623",
-    "#D9621A",
-    "#A64C27",
-    "#ED812D",
-    "#72301A",
-    "#FFFFFF",
-    "#F4F1E8",
-    "#C4C8CC",
-    "#DCE6EC",
-    "#5C3626"
-   ]
-  },
-  {
-   "tag": "megaphone-s",
-   "op": "paste",
-   "from": [
-    0,
-    8
-   ],
-   "box": [
-    -7,
-    -17,
-    3,
-    -7
-   ],
-   "to": [
-    0,
-    5
-   ],
-   "at": [
-    -10,
-    -16
-   ]
-  },
-  {
-   "tag": "megaphone-s",
-   "op": "erase",
-   "at": [
-    0,
-    6
-   ],
-   "box": [
-    -13,
-    -17,
-    -2,
-    -5
-   ],
-   "colours": [
-    "#C45623",
-    "#D9621A",
-    "#A64C27",
-    "#ED812D",
-    "#72301A",
-    "#FFFFFF",
-    "#F4F1E8",
-    "#C4C8CC",
-    "#DCE6EC",
-    "#5C3626"
-   ]
-  },
-  {
-   "tag": "megaphone-s",
-   "op": "paste",
-   "from": [
-    0,
-    8
-   ],
-   "box": [
-    -7,
-    -17,
-    3,
-    -7
-   ],
-   "to": [
-    0,
-    6
-   ],
-   "at": [
-    -10,
-    -17
-   ]
-  },
-  {
-   "tag": "megaphone-s",
-   "op": "erase",
-   "at": [
-    0,
-    7
-   ],
-   "box": [
-    -13,
-    -17,
-    -2,
-    -5
-   ],
-   "colours": [
-    "#C45623",
-    "#D9621A",
-    "#A64C27",
-    "#ED812D",
-    "#72301A",
-    "#FFFFFF",
-    "#F4F1E8",
-    "#C4C8CC",
-    "#DCE6EC",
-    "#5C3626"
-   ]
-  },
-  {
-   "tag": "megaphone-s",
-   "op": "paste",
-   "from": [
-    0,
-    8
-   ],
-   "box": [
-    -7,
-    -17,
-    3,
-    -7
-   ],
-   "to": [
-    0,
-    7
-   ],
-   "at": [
-    -10,
-    -17
-   ]
-  },
-  {
-   "tag": "megaphone-s",
-   "op": "ink",
-   "at": [
-    [
-     0,
-     0
-    ],
-    [
-     0,
-     1
-    ],
-    [
-     0,
-     2
-    ],
-    [
-     0,
-     3
-    ],
-    [
-     0,
-     4
-    ],
-    [
-     0,
-     5
-    ],
-    [
-     0,
-     6
-    ],
-    [
-     0,
-     7
-    ]
-   ]
-  },
   {
    "tag": "megaphone-d",
    "op": "paste",
@@ -635,6 +213,45 @@
    "mid": "#E0A07A",
    "grow": -1,
    "half": true
+  },
+  {
+   "tag": "shout",
+   "op": "art",
+   "at": [
+    0,
+    11
+   ],
+   "pt": [
+    14,
+    -30
+   ],
+   "rows": [
+    "q##",
+    "q##"
+   ],
+   "key": {
+    "q": "#B8765A"
+   },
+   "note": "r2: the walk's head with only the mouth open (the shout)"
+  },
+  {
+   "tag": "shout",
+   "op": "art",
+   "at": [
+    0,
+    19
+   ],
+   "pt": [
+    15,
+    -30
+   ],
+   "rows": [
+    "q##",
+    "q##"
+   ],
+   "key": {
+    "q": "#B8765A"
+   }
   }
  ],
  "hand": {
@@ -653,5 +270,22 @@
   "_doc": "phase 1d: where a shot leaves the figure in its strike (the throwing hand or what it throws), per row s (facing right), d, u, in buffer pixels from the foot point of the finished (grown) sheet; per attack under moves. game/stylea/shots.gd starts an enemy's shot there."
  },
  "note": "phase 2 (floor 4): one prop, the orange megaphone in his RIGHT hand, thrust forward at the contact (the shouts leave its mouth). The design's tablet is dropped (one prop). Pasted where a picture left the hand empty: the front recovery and stagger, the back in-between (hanging from the raised hand) and recovery. mirror_du false. The legs' colours are named (the megaphone's orange was read as trousers).",
- "note_r1": "floor 4 gate round 1: the side walk is one body (upper s all frame 0: the arm that carries the megaphone does not swing, so it never changes hands) and the megaphone in it is the idle's cone, laid at the hand of every walk frame."
+ "note_r1": "floor 4 gate round 1: the side walk is one body (upper s all frame 0: the arm that carries the megaphone does not swing, so it never changes hands) and the megaphone in it is the idle's cone, laid at the hand of every walk frame.",
+ "src": {
+  "s": {
+   "10": "side:1",
+   "12": "side:6"
+  }
+ },
+ "swap_head": {
+  "s": [
+   16,
+   10,
+   11,
+   20,
+   12,
+   21
+  ]
+ },
+ "note_r2": "floor 4 gate round 2: the megaphone in the FRONT hand in the side walk (one body, walk frame 6) and idle; the windup holds it there (side 10 = the way-in drawing, side:1) so the strike only raises it to the mouth; the recovery keeps it in that hand (side 12 = side:6); the side windup, strike and recovery take the walk's head (swap_head), the strike with only the mouth opened by hand."
 }
