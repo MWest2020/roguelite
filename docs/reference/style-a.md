@@ -165,7 +165,7 @@ pipeline, §9: the sheet is asked smaller and the build brings a figure to its c
 |---|---|---|---|
 | Hero | 50 (48-52) | 44 to 64 wide, 56 high | the four characters |
 | Colleague | 50 (46-54); a build's own range is fine (the Intern 48) | 36 to 48 wide, 52 or 56 high | every possessed colleague |
-| Small | 36-44 | 48 x 48 | things that are no person: a printer, a familiar, a turret |
+| Small | 20-44 (a printer 40) | its own, multiple of 4 | things that are no person: a printer, a familiar, a turret, a notification. Phase 2: the build's class "small"; one that walks on stubby feet walks by rule from its standing pose (`waddle()`: one foot, the other, the body a pixel lower when both are down), so a box's face and details never flicker |
 | Boss | 68 (60-68), a third taller than a colleague (1.3-1.4) | 48 to 68 wide, 76 to 88 high | a floor's boss |
 | Great | 88-104 | 128 x 112 | the elder ones of quarter 2 |
 | Pickup, small prop | 12-20 | its own, multiple of 4 | hearts, coins, keys, chests |
@@ -225,6 +225,17 @@ with a sheet of its own, below, and worn items wait for their own style A strips
   with only what glows, drawn additively), `class`.
 - A boss's extra moves go on a second sheet `stylea/figures/<id>-moves.png` with the same rows
   and its own clips.
+- **Skins** (phase 2): other drawings of a figure in its own layout, made by rule from its
+  finished sheets (`art/stylea/figures/skins.py`, run at the end of every build): `skins` (name ->
+  sheet, glow and moves), `variants` (corruption stage -> skin: stage 1, "subtle", floor 4, turns
+  the skin ramps a sickly grey-beige, one palette colour for one palette colour) and `phase`
+  (`{below, skin}`: a boss's look under that share of its hit points, as the game's
+  `phase_sprite`, at or under its `below`). `StyleFigures.skin_for` picks one per enemy; the Core
+  does not know. A freed colleague is a person again and leaves in its own colours.
+- **`mirror_du`** (phase 2, fixes `meta`): false for a figure that carries something in one hand.
+  Its front and back drawings are then never mirrored (a mirrored front drawing put the prop in the
+  other hand whenever the hero crossed its middle); the side row still faces the way it goes, and a
+  shot's hand follows the drawing shown.
 
 **Clip timing** (seconds for the whole clip at rate 1; `game/stylea/figure.gd`): walk 0.64 (its
 rate follows the ground covered: one cycle is two steps of the figure's `stride`), idle 1.2, wind
@@ -274,6 +285,13 @@ So a style A room is **built from a kit, by the same code and the same data as t
 | Doors, per side, locked and open | `stylea/room/door-*.png`, `side-door-*.png`, `front-door-*.png` | 4/3 of the game's |
 | Wall furniture and template furniture | `stylea/room/<piece>.png` | 4/3 of the game's: a piece covers the same obstacle |
 | Room objects (terminal, computers and their hit stages, pedestals, chests, pickups, the way up) | `stylea/props/<piece>.png` | 4/3 of the game's |
+
+**Departments** (phase 2): every floor look (`floors.json` `look`: open, hr, marketing, ...) has
+its own kit under `stylea/room/<look>/`: three bases, `base-bare.png` and `inner-face.png` for closets
+and halls (`room_view.gd` `_a_look_rel`), the front wall, and its own light table (`light.json`
+`looks.<look>`: the dark and the violet, amber and cyan rows for that floor's materials), which
+`glow_view.gd` swaps in when the floor's look changes. A department's floor tones are never the
+tones another light tints a floor to (a floor in the amber pool's own colours loses its pools).
 
 The camera is the game's (from the front, a unit is as long down the screen as across), not the
 slice's lower one: the Core's bodies are circles, its rooms rectangles, and a hall is larger

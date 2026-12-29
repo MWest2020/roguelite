@@ -180,6 +180,172 @@ RAMPS = {
     },
 }
 
+# Phase 2: the departments of floors 2-4 have their own floor and wall (build.py LOOKS), so each
+# has its own table: RAMPS with these ramps over it (a colour may play another part there: the
+# Helpdesk's joint #213845 is Marketing's tile). The same rules: a light tints a tile close to
+# its value and keeps the joints a step darker; a wall halo is a step LIGHTER in the plaster's
+# own family; the dark goes down in close steps of the material's own hue. A tile's first cyan
+# step is also the open floor's lifted middle (glow_view.gd): the tile itself or its own lighter
+# tone, never another hue.
+LOOK_RAMPS = {
+    # Open plan: a slate carpet tile #3A3F4E with a #415161 bevel on every tile and #2B3140
+    # joints; one tile in eight (one in three in the middle) a touch lighter (#3D4768, its bevel
+    # #415161). The plaster light
+    # #828C91, its mid tone #677072, worn #5B6D74, shade #53595E, light line #99AFBA.
+    # Gate round 1: its first tile #3F4D4A was the amber pool's own tone; the beam's far stretch
+    # #3D4768 read as an indigo tongue (now the violet-grey #483B58). Round 2: the amber pool
+    # #3F4D4A/#5A5C50 (measured over the Helpdesk's teal) read olive on the slate. Round 3: lighter
+    # warm steps (#6C5949, #937A5D) read as a beige rug; the pool is #4B3F3A, at the screen #5A5C50.
+    "open": {
+        "dark": {
+            "#3D4768": ["#3A3F4E", "#2B3140", "#1E2230", "#14121C"],
+            "#3A3F4E": ["#3A3F4E", "#2B3140", "#1E2230", "#14121C"],
+            "#415161": ["#3A3F4E", "#2B3140", "#1E2230", "#14121C"],
+            "#56607A": ["#415161", "#3A3F4E", "#2B3140", "#1E2230"],
+            "#2B3140": ["#2B3140", "#1E2230", "#14121C", "#14121C"],
+            "#828C91": ["#677072", "#5B6D74", "#53595E", "#415161"],
+            "#99AFBA": ["#828C91", "#677072", "#53595E", "#415161"],
+        },
+        "violet": {
+            "#3D4768": ["#483B58", "#483B58", "#483B58", M, M, S],
+            "#3A3F4E": ["#483B58", "#483B58", "#483B58", M, M, S],
+            "#415161": ["#483B58", "#483B58", "#483B58", M, M, S],
+            "#56607A": ["#75617F", "#75617F", "#75617F", S, S, "#D9B0FF"],
+            "#2B3140": ["#2B3140", "#2B3140", "#2B3140", "#483B58", "#483B58", M],
+            "#828C91": ["#828C91", "#828C91", "#828C91", "#828C91", "#D9B0FF", "#D9B0FF"],
+            "#99AFBA": ["#99AFBA", "#99AFBA", "#99AFBA", "#99AFBA", "#D9B0FF", "#D9B0FF"],
+        },
+        "amber": {
+            "#3D4768": ["#4B3F3A", "#4B3F3A", "#4B3F3A", "#5A5C50", "#5A5C50", "#5A5C50"],
+            # (round 3: only dark steps, never lighter than the floor's light tile: #6C5949 and
+            # #937A5D read as a beige rug)
+            "#3A3F4E": ["#4B3F3A", "#4B3F3A", "#4B3F3A", "#4B3F3A", "#5A5C50", "#5A5C50"],
+            "#415161": ["#4B3F3A", "#4B3F3A", "#5A5C50", "#5A5C50", "#5A5C50", "#5A5C50"],
+            "#56607A": ["#5A5C50", "#5A5C50", "#5A5C50", "#5A5C50", "#5A5C50", "#5A5C50"],
+            "#2B3140": ["#2B3140", "#302A2F", "#302A2F", "#302A2F", "#4B3F3A", "#4B3F3A"],
+            "#828C91": ["#828C91", "#828C91", "#C8B48E", "#C8B48E", "#C8B48E", "#E0CBA3"],
+            "#99AFBA": ["#99AFBA", "#99AFBA", "#C8B48E", "#C8B48E", "#C8B48E", "#E0CBA3"],
+        },
+        "cyan": {
+            "#3D4768": ["#415161", "#415161", "#3B6379", "#3B6379", "#5F828D", "#85A2AB"],
+            "#3A3F4E": ["#415161", "#415161", "#3B6379", "#3B6379", "#5F828D", "#85A2AB"],
+            "#415161": ["#56607A", "#56607A", "#5F828D", "#5F828D", "#85A2AB", "#99AFBA"],
+            "#56607A": ["#6A7182", "#6A7182", "#85A2AB", "#85A2AB", "#99AFBA", "#A8F0FF"],
+            "#2B3140": ["#2B3140", "#2B3140", "#315E70", "#315E70", "#3B6379", "#5F828D"],
+            "#828C91": ["#828C91", "#828C91", "#85A2AB", "#85A2AB", "#A8F0FF", "#A8F0FF"],
+            "#99AFBA": ["#99AFBA", "#99AFBA", "#A8F0FF", "#A8F0FF", "#A8F0FF", "#A8F0FF"],
+        },
+    },
+    # HR: a dark warm-grey carpet tile #4B3F3A (floor 1's value range; the gate of floor 3, round 1:
+    # the burgundy #5A1A26 turned every light muddy, amber orange-brown, cyan grey, violet dull),
+    # its bevel the plum #483B58 of the same value on every tile (low contrast), its joint #302A2F; the plaster a warm grey-brown #6C5949,
+    # mid and worn #4B3F3A, shade #3A2218, light line #937A5D. Amber a step above the carpet, cyan teal,
+    # violet violet; the dark goes down in the carpet's own steps.
+    "hr": {
+        "dark": {
+            # (the carpet's own darker steps: a cool slate band read as a blue border, round 2)
+            "#4B3F3A": ["#4B3F3A", "#302A2F", "#302A2F", "#14121C"],
+            "#483B58": ["#4B3F3A", "#302A2F", "#302A2F", "#14121C"],
+            "#302A2F": ["#302A2F", "#14121C", "#14121C", "#0B0E14"],
+            "#6C5949": ["#4B3F3A", "#4B3F3A", "#3A2218", "#302A2F"],
+            "#3A2218": ["#3A2218", "#302A2F", "#282419", "#151F20"],
+            "#937A5D": ["#6C5949", "#6C5949", "#4B3F3A", "#3A2218"],
+        },
+        "violet": {
+            "#4B3F3A": ["#483B58", "#483B58", "#483B58", M, M, S],
+            "#483B58": ["#483B58", "#483B58", "#483B58", M, M, S],
+            "#302A2F": ["#302A2F", "#302A2F", "#302A2F", "#483B58", "#483B58", M],
+            "#6C5949": ["#6C5949", "#75617F", "#75617F", "#75617F", S, S],
+            "#3A2218": ["#3A2218", "#24163F", "#24163F", "#3F2578", "#3F2578", M],
+            "#937A5D": ["#937A5D", "#937A5D", "#937A5D", "#937A5D", "#D9B0FF", "#D9B0FF"],
+        },
+        "amber": {
+            # (floor 3's gate, round 2: a pool keeps the carpet's warm hue and lifts its value, a
+            # warm grey-brown step, then one at the source; no ochre, no olive on the floor)
+            "#4B3F3A": ["#4B3F3A", "#6C5949", "#6C5949", "#6C5949", "#937A5D", "#937A5D"],
+            "#483B58": ["#4B3F3A", "#6C5949", "#6C5949", "#6C5949", "#937A5D", "#937A5D"],
+            "#302A2F": ["#302A2F", "#302A2F", "#4B3F3A", "#4B3F3A", "#4B3F3A", "#6C5949"],
+            "#6C5949": ["#6C5949", "#6C5949", "#937A5D", "#937A5D", "#937A5D", "#C8B48E"],
+            "#3A2218": ["#3A2218", "#4B3F3A", "#4B3F3A", "#6C5949", "#6C5949", "#937A5D"],
+            "#937A5D": ["#937A5D", "#C8B48E", "#C8B48E", "#C8B48E", "#E0CBA3", "#E0CBA3"],
+        },
+        "cyan": {
+            "#4B3F3A": ["#4B3F3A", "#2D4A54", "#2D4A54", "#315E70", "#3B6379", "#5F828D"],
+            "#483B58": ["#483B58", "#315E70", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
+            "#302A2F": ["#302A2F", "#213845", "#213845", "#284350", "#2D4A54", "#315E70"],
+            "#6C5949": ["#6C5949", "#6C5949", "#5F828D", "#5F828D", "#85A2AB", "#85A2AB"],
+            "#3A2218": ["#3A2218", "#3A3F4E", "#3A3F4E", "#415161", "#56607A", "#5F828D"],
+            "#937A5D": ["#937A5D", "#85A2AB", "#99AFBA", "#99AFBA", "#A8F0FF", "#A8F0FF"],
+        },
+    },
+    # Marketing: a deep teal tile #213845 (the Helpdesk's joint), its bevel and the faint stripes
+    # #284350, its grain #1B2E38, its joint #15242D, the accent stripes #0C5F6B; the plaster a
+    # blue-grey #6A7182, mid and worn #56607A, shade #3A3F4E, light line #99AFBA.
+    "marketing": {
+        "dark": {
+            "#213845": ["#213845", "#1B2E38", "#15242D", "#0E1B23"],
+            "#284350": ["#213845", "#1B2E38", "#15242D", "#0E1B23"],
+            "#2D4A54": ["#284350", "#213845", "#1B2E38", "#15242D"],
+            "#1B2E38": ["#1B2E38", "#15242D", "#0E1B23", "#0E1B23"],
+            "#15242D": ["#15242D", "#0E1B23", "#0E1B23", "#0B0E14"],
+            "#0C5F6B": ["#0C5F6B", "#2D4A54", "#284350", "#1B2E38"],
+            "#6A7182": ["#56607A", "#56607A", "#3A3F4E", "#2B3140"],
+            "#56607A": ["#56607A", "#3A3F4E", "#3A3F4E", "#2B3140"],
+            "#3A3F4E": ["#3A3F4E", "#2B3140", "#2B3140", "#1E2230"],
+            "#99AFBA": ["#6A7182", "#56607A", "#3A3F4E", "#2B3140"],
+        },
+        "violet": {
+            "#213845": ["#3A3F4E", F, F, M, M, S],
+            "#284350": [F, F, F, M, M, S],
+            "#1B2E38": ["#2B3140", "#2B3140", "#2B3140", "#483B58", "#483B58", M],
+            "#2D4A54": [F, F, F, M, M, S],
+            "#0C5F6B": [F, F, M, M, S, S],
+            "#6A7182": ["#6A7182", "#75617F", "#75617F", "#75617F", S, S],
+            "#56607A": ["#56607A", "#75617F", "#75617F", "#75617F", S, S],
+            "#3A3F4E": ["#3A3F4E", "#483B58", "#483B58", M, M, S],
+            "#99AFBA": ["#99AFBA", "#99AFBA", "#99AFBA", "#99AFBA", "#D9B0FF", "#D9B0FF"],
+        },
+        "amber": {
+            "#213845": ["#213845", A1, A1, A1, A2, A2],
+            "#284350": ["#284350", A1, A1, A2, A2, A2],
+            "#2D4A54": ["#2D4A54", A1, A1, A2, A2, A2],
+            "#0C5F6B": ["#0C5F6B", "#0C5F6B", A2, A2, A2, A2],
+            "#6A7182": ["#6A7182", "#6A7182", "#828C91", "#828C91", "#828C91", "#C8B48E"],
+            "#56607A": ["#56607A", "#6A7182", "#6A7182", "#828C91", "#828C91", "#C8B48E"],
+            "#3A3F4E": ["#3A3F4E", "#56607A", "#56607A", "#6A7182", "#6A7182", "#828C91"],
+            "#99AFBA": ["#99AFBA", "#C4C8CC", "#C4C8CC", "#C4C8CC", "#E0CBA3", "#E0CBA3"],
+        },
+        "cyan": {
+            "#213845": ["#284350", "#2D4A54", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
+            "#284350": ["#2D4A54", "#2D4A54", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
+            "#2D4A54": ["#315E70", "#315E70", "#3B6379", "#5F828D", "#85A2AB", "#A8F0FF"],
+            "#0C5F6B": ["#0C5F6B", "#0C5F6B", "#3B6379", "#5F828D", "#85A2AB", "#A8F0FF"],
+            "#6A7182": ["#6A7182", "#6A7182", "#5F828D", "#5F828D", "#85A2AB", "#85A2AB"],
+            "#56607A": ["#56607A", "#5F828D", "#5F828D", "#5F828D", "#85A2AB", "#99AFBA"],
+            "#3A3F4E": ["#3A3F4E", "#415161", "#415161", "#5F828D", "#5F828D", "#85A2AB"],
+            "#99AFBA": ["#99AFBA", "#99AFBA", "#A8F0FF", "#A8F0FF", "#A8F0FF", "#A8F0FF"],
+        },
+    },
+}
+
+# Phase 2 (the gate of floor 2: "the dark band is a field of dither"): in a department the dark
+# band's steps are flat with a seam of a pixel or two (dark_seam, the share of a step's span the
+# ordered pattern takes; the Helpdesk's 0.3 is a band of 6-8 pixels, teal on teal). The band's
+# edge still shifts per tile (geo dark[3]).
+# Round 2 ("dither shows as a wide band at the side doors' glow and as a stepped line round the
+# room"; "screen pools too faint at 1x"): every seam of a department's light two or three pixels
+# wide (a level band of +-0.012 at each step), the dark band's nearly none, and the screens' pools
+# stronger, so a pool is two or three flat bands that read at 1x.
+THIN = [[round(t - 0.012, 3), round(t + 0.012, 3)] for t in LIGHT_STEPS]
+LOOK_GEO = {look: {"dark_seam": 0.02, "seams": {h: THIN for h in HUES}, "wall_seams": {h: THIN for h in HUES},
+                   "pool": {"cyan": [40.0, 18.0, 0.45, 1.0], "amber": [44.0, 20.0, 0.5, 1.0], "violet": [40.0, 18.0, 0.3, 1.0]},
+                   "prop_halo": {"cyan": [36.0, 26.0, 0.48, 1.0], "amber": [36.0, 24.0, 0.42, 1.0], "violet": [36.0, 26.0, 0.42, 1.0]},
+                   "shade_hard": 1.0,
+                   # (round 3: no lifted oval in the middle, its rim cut through tiles like a spot
+                   # light; the middle's whole tiles are lighter in the base, build.py)
+                   "lift": [14.0, 0.0, 0.34]}
+            for look in ("open", "hr", "marketing")}
+
 # What glows in the kit: picture -> its screens [x, y, hue, strength], pixels from the top left
 # of the picture as it is drawn unmirrored. Found by eye on the kit's contact sheet. A piece
 # whose monitor we see from behind (desk-back, workstation-back: they stand against the front
@@ -227,10 +393,13 @@ def nearest(c, keep):
     return int(d.argmin())
 
 
-def table() -> dict:
-    """{row name: [[palette index per palette colour] per step]}."""
+def table(look: str = "") -> dict:
+    """{row name: [[palette index per palette colour] per step]}; `look`: a department's (LOOK_RAMPS over RAMPS)."""
     out = {}
-    for name, ramps in RAMPS.items():
+    for name, base_ramps in RAMPS.items():
+        ramps = dict(base_ramps)
+        if look:
+            ramps.update(LOOK_RAMPS[look].get(name, {}))
         n = len(DARK_STEPS) if name == "dark" else len(LIGHT_STEPS)
         rows = []
         for k in range(n):
@@ -278,6 +447,14 @@ def main() -> None:
         "_doc": "Style A's room light (art/stylea/room/light.py writes this file; game/stylea/glow_view.gd reads it). rows: per kind of light and per step, the palette index every palette colour becomes. pieces: per kit picture its size, the span of its feet [x0, x1, empty rows under them] and its screens [x, y, hue, strength]. geo: the light's own numbers (light.py GEO).",
         "light_steps": LIGHT_STEPS, "dark_steps": DARK_STEPS, "geo": GEO, "hues": list(HUES), "rows": t, "pieces": pieces(),
     }
+    # (phase 2: a department's own table; game/stylea/glow_view.gd swaps it in on that department's floors)
+    data["looks"] = {look: table(look) for look in LOOK_RAMPS}
+    # (the dark band's seam per department: a pixel or two between flat steps, LOOK_GEO)
+    data["look_geo"] = LOOK_GEO
+    for look in LOOK_GEO:
+        f = HERE / f"lights-{look}.json"
+        if f.exists():
+            LOOK_GEO[look]["base_lights"] = json.loads(f.read_text())
     (OUT / "room" / "light.json").write_text(json.dumps(data, separators=(",", ":")).replace('},"', '},\n"').replace(']],"', ']],\n"') + "\n")
     print(f"light.json: {sum(len(v) for v in t.values())} rows, {len(data['pieces'])} pieces")
     if "--check" in sys.argv:

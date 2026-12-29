@@ -257,6 +257,9 @@ static func ahead_fit(d: float, speed: float, ahead: float) -> float:
 ## Seconds an enemy's shot is drawn under the figures after it is fired.
 const E_UNDER_TIME := 0.15
 const E_UNDER_UP := 0.24
+## Phase 2: buffer pixels a shot that leaves the body flies under the figures (at most E_UNDER_MAX s).
+const E_UNDER_PX := 34.0
+const E_UNDER_MAX := 0.6
 ## Ticks a trail's phase is held.
 const PHASE_TICKS := 4
 
@@ -520,11 +523,22 @@ func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, 
 	# (never under the hero: a shot fired at him from close by is over everything at once, rule 8)
 	# (phase 1d: a shot that leaves the hand is over the figures from the start: the hand is the
 	# front of the drawing, and under it the body hid half a fan)
-	var face: Layer = e[3] if shift == null and age < (E_UNDER_UP if up else E_UNDER_TIME) and not near_hero else e[0]
+	# (phase 2: a ring leaves the body, so it stays under the figures until it has flown clear of a
+	# boss, E_UNDER_PX, not only E_UNDER_TIME: a ring of a slow boss lay over her for a moment)
+	var under_t := E_UNDER_UP if up else E_UNDER_TIME
+	var px_speed := vel.length() * GameView.SCALE * GameView.A_K
+	if px_speed > 1.0:
+		under_t = clampf(E_UNDER_PX / px_speed, under_t, E_UNDER_MAX)
+	# (a slam's ring, drawn where it is (a shift of zero), leaves the body too: under the figures as well)
+	var from_body: bool = shift == null or (shift is Vector2 and (shift as Vector2).is_zero_approx() and age < E_UNDER_TIME)
+	var young: bool = from_body and age < under_t and not near_hero
+	var face: Layer = e[3] if young else e[0]
 	var crowd := _crowded(at)
 	face.put(p, col % face.cols)
 	_note(face, col % face.cols, 0)
-	if e[1] != null:
+	# (its streak is over the figures: while the shot itself is under them it has none, or the
+	# sparks lay over the one who threw it)
+	if e[1] != null and not young:
 		var row := _row(age, vel.length(), e[2], i, tick)
 		if row >= 0:
 			# (enemy shots side by side: the short streaks)
