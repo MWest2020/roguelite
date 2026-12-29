@@ -151,6 +151,32 @@
     -24
    ],
    "flip": true
+  },
+  {
+   "tag": "hd-cup",
+   "op": "paste",
+   "from": [
+    1,
+    13
+   ],
+   "box": [
+    12,
+    -43,
+    20,
+    -33
+   ],
+   "to": [
+    [
+     2,
+     13
+    ]
+   ],
+   "at": [
+    -22,
+    -43
+   ],
+   "flip": true
   }
- ]
+ ],
+ "note_1c": "1c hand work on the finished sheets (ops by tag): hd-cup"
 }
