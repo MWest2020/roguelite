@@ -1344,10 +1344,11 @@ def build_figure(fid, palette, check):
             if mp.get(10, "keep") != "keep":
                 if mp.get(16, "keep") == "keep":
                     cols[r][16] = ink(sink(cols[r][10], 2), palette)
-            for col, of in ((20, 12), (21, 8), (22, 13)):
+            for col, of in ((20, 12), (21, 8), (22, 13), (18, 8)):
                 if mp.get(col, "keep") == "keep":
                     # (no drawing for it: by rule)
-                    cols[r][col] = cols[r][of] if col != 21 else ink(sink(cols[r][8], 2), palette)
+                    cols[r][col] = cols[r][of] if col not in (21, 18) else ink(sink(cols[r][8], 2 if col == 21 else 3), palette)
+                    lifts[(r, col)] = 0
                     if (r, of) in at_x:
                         at_x[(r, col)] = at_x[(r, of)]
             if mp.get(19, "keep") == "keep":
