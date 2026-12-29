@@ -1,0 +1,259 @@
+{
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 15,
+  "A": 6,
+  "w": [
+   5.6,
+   4.6
+  ],
+  "raise": 1.5,
+  "still_d": "R",
+  "still_u": "L",
+  "arm_w": 6,
+  "arm": 1.5,
+  "ready_own_legs": true
+ },
+ "drift": {
+  "props": [
+   "#FF8CC0"
+  ],
+  "tone_ok": [
+   [
+    0,
+    11
+   ],
+   [
+    0,
+    19
+   ]
+  ]
+ },
+ "meta": {
+  "strike_loop": false,
+  "mirror_du": false
+ },
+ "src": {
+  "d": {
+   "18": "keep"
+  },
+  "u": {
+   "18": "keep",
+   "13": "act:4",
+   "22": "keep"
+  }
+ },
+ "ops": [
+  {
+   "tag": "no-baked-shots",
+   "op": "loose",
+   "at": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ]
+   ]
+  },
+  {
+   "tag": "no-baked-shots",
+   "op": "erase",
+   "at": [
+    1,
+    20
+   ],
+   "box": [
+    -30,
+    -30,
+    0,
+    0
+   ],
+   "colours": [
+    "#FF8CC0"
+   ]
+  },
+  {
+   "tag": "no-baked-shots",
+   "op": "ink",
+   "at": [
+    1,
+    20
+   ]
+  },
+  {
+   "tag": "phone-kept",
+   "op": "paste",
+   "from": [
+    0,
+    10
+   ],
+   "box": [
+    7,
+    -35,
+    15,
+    -25
+   ],
+   "to": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ]
+   ],
+   "at": [
+    5,
+    -23
+   ]
+  },
+  {
+   "tag": "crisp-card",
+   "op": "erase",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "box": [
+    -30,
+    -28,
+    -10,
+    -8
+   ],
+   "colours": [
+    "#FF8CC0",
+    "#FFC8E0",
+    "#C22670",
+    "#FF2E88"
+   ]
+  },
+  {
+   "tag": "crisp-card",
+   "op": "erase",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "box": [
+    -30,
+    -28,
+    -18,
+    -8
+   ],
+   "colours": [
+    "#14121C"
+   ]
+  },
+  {
+   "tag": "crisp-card",
+   "op": "erase",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "box": [
+    -18,
+    -19,
+    -13,
+    -8
+   ],
+   "colours": [
+    "#14121C"
+   ]
+  },
+  {
+   "tag": "crisp-card",
+   "op": "ink",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ]
+  },
+  {
+   "tag": "crisp-card",
+   "op": "art",
+   "at": [
+    [
+     1,
+     11
+    ]
+   ],
+   "pt": [
+    -24,
+    -25
+   ],
+   "rows": [
+    "#######",
+    "#aaaaa#",
+    "#abbba#",
+    "#aaaaa#",
+    "#######"
+   ],
+   "key": {
+    "a": "#FF8CC0",
+    "b": "#C22670"
+   }
+  },
+  {
+   "tag": "crisp-card",
+   "op": "loose",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ]
+  }
+ ],
+ "hand": {
+  "s": [
+   26,
+   -28
+  ],
+  "d": [
+   -21,
+   -23
+  ],
+  "u": [
+   9,
+   -44
+  ]
+ },
+ "note": "The Engagement Farmer holds ONE phone in his LEFT hand in front of his chest in every drawing (from behind it shows raised at his left side, as the walk sheet drew it); his right hand takes three pink cards from the seed bag in the windup and sows them: nothing baked in front of the hand at the side contact (the engine draws the shots), one crisp card drawn at the front contact's hand in place of a pink blob; the phone laid back into the side contact (its far hand was hidden); the back hit is the action sheet's flinch (phone kept), the ways back up by rule. mirror_du false."
+}

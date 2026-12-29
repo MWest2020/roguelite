@@ -45,6 +45,7 @@ FIGURES = {
     "de-ringlamp": "colleague", "de-melding": "small", "de-zwam": "small",
     # Phase 2, floor 3.
     "de-recruiter": "colleague", "de-jurist": "colleague", "de-moderator": "colleague", "boss-klant": "boss",
+    "de-engagementboer": "colleague", "de-ambassadeur": "colleague",
 }
 # A figure's own height inside its class's range (the Intern is slight, the Manager tall).
 HEIGHT = {"de-melding": 23, "de-zwam": 27, "de-ringlamp": 54, "de-stagiair": 48, "de-jurist": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49, "boss-klant": 65}
@@ -59,7 +60,8 @@ SKIP = {"de-klant": ORANGE, "de-stagiair": ORANGE + AMBER, "de-postbode": ORANGE
         "boss-ambitie": ORANGE + AMBER, "de-printer": ORANGE + AMBER,
         "de-ringlamp": ORANGE, "de-melding": ORANGE, "de-zwam": ORANGE + AMBER,
         "de-recruiter": ORANGE + AMBER + ["#E9C46A", "#C8B48E"], "de-jurist": ORANGE + AMBER,
-        "de-moderator": ORANGE + AMBER, "boss-klant": ORANGE[:2]}
+        "de-moderator": ORANGE + AMBER, "boss-klant": ORANGE[:2],
+        "de-engagementboer": ORANGE[:2], "de-ambassadeur": ORANGE + AMBER}
 FACINGS = ["s", "d", "u"]
 # Columns past the sixteen of the first sheets (phase 1b, made by rule from the frames beside them):
 # 16 the way into the windup, 17 the windup's second hold drawing (it alternates with column 10

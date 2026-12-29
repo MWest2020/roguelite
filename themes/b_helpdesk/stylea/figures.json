@@ -23762,6 +23762,166 @@
      -59
     ]
    }
+  },
+  "de-engagementboer": {
+   "sheet": "figures/de-engagementboer.png",
+   "class": "colleague",
+   "cell": [
+    80,
+    56
+   ],
+   "foot": [
+    40,
+    55
+   ],
+   "cols": 25,
+   "height": 48,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "strike_loop": false,
+   "mirror_du": false,
+   "glow": "figures/de-engagementboer-glow.png",
+   "hand": {
+    "s": [
+     26,
+     -28
+    ],
+    "d": [
+     -21,
+     -23
+    ],
+    "u": [
+     9,
+     -44
+    ]
+   },
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-engagementboer-c1.png",
+     "glow": "figures/de-engagementboer-glow.png"
+    }
+   }
+  },
+  "de-ambassadeur": {
+   "sheet": "figures/de-ambassadeur.png",
+   "class": "colleague",
+   "cell": [
+    84,
+    56
+   ],
+   "foot": [
+    42,
+    55
+   ],
+   "cols": 25,
+   "height": 50,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "strike_loop": false,
+   "mirror_du": false,
+   "glow": "figures/de-ambassadeur-glow.png",
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-ambassadeur-c1.png",
+     "glow": "figures/de-ambassadeur-glow.png"
+    }
+   }
   }
  }
 }
