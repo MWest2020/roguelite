@@ -16,6 +16,9 @@ var status_icons: Array = []
 var _parts: Array = []
 ## v0.17 the hit sprite: [where (world), the shot's direction, age s, variant]; IMPACT_LIFE long.
 var _impacts: Array = []
+## Phase 3: world units of hurtbox height under which a target counts as a small thing (its hit's
+## knot lands on its edge). A colleague's is 47 and more.
+const A_SMALL_UP := 46.0
 ## v0.17 round 4: each colleague's movement sub-state last tick (by id), for launch and landing puffs.
 var _mp_prev := {}
 const IMPACT_LIFE := 0.14
@@ -121,8 +124,15 @@ func ingest() -> void:
 		var e_hit := sim.enemies.slot_of(int(ev[3])) if ev.size() > 3 else -1
 		var up := float(sim.enemies.hurt_up[e_hit]) * 0.55 if e_hit >= 0 else 18.0
 		var at := hp + Vector2(0, -maxf(up, 10.0)) - dir * 9.0
+		# Phase 3 (style A, f4 gate: "a white impact puff covers most of a small figure"): on a
+		# small thing (the Notification, the Fungus, the Printer: a hurtbox under a colleague's
+		# height) the knot lands on its edge towards the shot, not on its face, and is a size
+		# smaller (im[4], StyleFx.impacts).
+		var small := GameView.style_a and e_hit >= 0 and float(sim.enemies.hurt_up[e_hit]) < A_SMALL_UP
+		if small:
+			at = hp + Vector2(0, -maxf(up, 6.0)) - dir * (float(sim.enemies.radius[e_hit]) + 6.0)
 		if _impacts.size() < 24:
-			_impacts.append([at, dir, 0.0, rng.randi_range(0, 1)])
+			_impacts.append([at, dir, 0.0, rng.randi_range(0, 1), small])
 		for k in 6:
 			if GameView.style_a:
 				# Style A: three chips of 2 x 2 only, from the chest (where the hit is drawn), thrown
@@ -308,6 +318,19 @@ func ingest() -> void:
 					_parts.append([m[1] + Vector2(0, 6), Vector2(cos(a) * 90.0, sin(a) * 40.0 - 30.0), 0.35, [pal["paper"], pal["wall"]][k % 2], 2])
 	# v0.11 a shot stopped by a raised shield: a small spray of paper-white sparks off its face.
 	for b in sim.ev_shield_blocks:
+		# (phase 3, style A: the bearer that stopped it, the nearest of its type with a shield up,
+		# shows its arc for A_SHIELD_SHOW ticks, _a_shields)
+		if GameView.style_a:
+			var best := -1
+			var bd := INF
+			for e in sim.enemies.count:
+				if sim.enemies.alive[e] != 0 and sim.enemies.type[e] == int(b[1]) and sim.enemies.has_shield(e):
+					var d: float = (sim.enemies.pos[e] as Vector2).distance_squared_to(b[0])
+					if d < bd:
+						bd = d
+						best = e
+			if best >= 0:
+				_a_shield_lit[sim.enemies.id[best]] = sim.tick
 		for k in 5:
 			var a := rng.randf() * TAU
 			_parts.append([b[0], Vector2(cos(a) * 70.0, sin(a) * 50.0 - 40.0), 0.2, [pal["paper"], pal["fluorescent"]][k % 2], 1])
@@ -621,16 +644,31 @@ const A_FOE_H := 50.0
 ## layer, under the figures, in the enemy's dark pink with a darker rim, two pixels: phase 2's gates
 ## read a white arc as the player's, a bright pink one as an attack that never came, a violet one as
 ## the door's and, drawn over the figures, as crossing their faces. It stops shots, it does not hurt.
+## Phase 3 (f4 gate 3: "the Ambassador's arc is always on; a telegraph that never goes off teaches
+## the player to ignore it"): at rest the shield is a quiet arc, one pixel of the dark pink and no
+## rim (where it is stays readable, rule 8); for A_SHIELD_SHOW ticks after it stopped a shot
+## (sim.ev_shield_blocks) it is the bold two-pixel arc.
+const A_SHIELD_SHOW := 18
+var _a_shield_lit := {}
+
+
 func _a_shields(ci: CanvasItem) -> void:
 	var en := sim.enemies
+	if _a_shield_lit.size() > 256:
+		_a_shield_lit.clear()
 	for e in en.count:
 		if en.alive[e] == 0 or not en.has_shield(e) or not sim.shield_up(e):
 			continue
+		var lit: int = sim.tick - int(_a_shield_lit.get(en.id[e], -1000))
+		var bold := lit >= 0 and lit < A_SHIELD_SHOW
 		var f: Vector2 = en.face[e]
 		var mid: Vector2 = en.pos[e] + Vector2(0.0, (en.hurt_down[e] - en.hurt_up[e]) * 0.5)
 		var reach: float = en.hurt_r[e] + absf(f.y) * (en.hurt_up[e] + en.hurt_down[e]) * 0.5 + CoreSim.SHIELD_PAD
 		var half := acos(clampf(en.shield_cos[e], -1.0, 1.0))
-		StyleFx.arc(ci, GameView.to_screen(mid), reach * GameView.SCALE, f.angle() - half, f.angle() + half, StyleFx.DANGER_DARK, 2, A_SHIELD_RIM)
+		if bold:
+			StyleFx.arc(ci, GameView.to_screen(mid), reach * GameView.SCALE, f.angle() - half, f.angle() + half, StyleFx.DANGER_DARK, 2, A_SHIELD_RIM)
+		else:
+			StyleFx.arc(ci, GameView.to_screen(mid), reach * GameView.SCALE, f.angle() - half, f.angle() + half, A_SHIELD_RIM, 1, A_SHIELD_RIM, true)
 
 
 ## Style A: what a boss is about to do (`_telegraphs`), drawn on the floor under the figures in

@@ -4256,7 +4256,7 @@ func _render(stepped := true) -> void:
 		var src: int = es.src[i]
 		if src >= 0 and src < _eshot_look.size():
 			sh = _eshot_look[src][sh]
-		if _ashots != null and _ashots.enemy(sh, GameView.to_screen(es.pos[i]), es.vel[i], es.age[i], i, sim.tick, es.pos[i].distance_squared_to(sim.player_pos) < A_SHOT_NEAR * A_SHOT_NEAR, rel.get(i, null)):
+		if _ashots != null and _ashots.enemy(sh, GameView.to_screen(es.pos[i]) + (_a_wall_pull.get(i, Vector2.ZERO) as Vector2), es.vel[i], es.age[i], i, sim.tick, es.pos[i].distance_squared_to(sim.player_pos) < A_SHOT_NEAR * A_SHOT_NEAR, rel.get(i, null)):
 			continue
 		var frame := 0
 		match _eshot_orient[sh]:
@@ -5045,9 +5045,33 @@ const A_WHITE := "shader_type canvas_item;
 void fragment() {
 	COLOR = vec4(1.0, 1.0, 1.0, texture(TEXTURE, UV).a);
 }"
+## Phase 3: a big figure's hit (a boss, a group, StyleFigures.big): only its outline turns white
+## (every drawn pixel with an empty pixel beside it), the drawing stays as it is: a whole white boss
+## or a white banner of three people strobed as a block (f4 gate 3, "the whole picket group strobes
+## white"). The outline alone reads as a hit on a figure that size.
+var _a_rim: ShaderMaterial = null
+const A_RIM := "shader_type canvas_item;
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	vec2 px = 1.0 / vec2(textureSize(TEXTURE, 0));
+	float open = min(min(texture(TEXTURE, UV + vec2(px.x, 0.0)).a, texture(TEXTURE, UV - vec2(px.x, 0.0)).a),
+		min(texture(TEXTURE, UV + vec2(0.0, px.y)).a, texture(TEXTURE, UV - vec2(0.0, px.y)).a));
+	if (c.a > 0.5 && open < 0.5) {
+		c.rgb = vec3(1.0);
+	}
+	COLOR = c;
+}"
 var _a_freed: Array = []
 var _a_freed_room: Object = null
 const A_SWING_TICKS := 14
+## Phase 3: a wall of enemy shots (side by side, one flight) starts drawn within this share of its
+## thrower's hurtbox radius each side of it and spreads to its true places in A_WALL_GROW seconds
+## (_a_release, _a_wall_pull: by pool index, layout units).
+const A_WALL_FROM := 1.2
+const A_WALL_GROW := 0.15
+## World units from its thrower within which a wall's outer shot is still known as its own.
+const A_WALL_REACH := 420.0
+var _a_wall_pull := {}
 ## Ticks a boss's extra move shows its `recover` drawing after the blow.
 const A_MOVE_BACK := 6
 ## World units a tick from which a blow carries its figure (a pounce, a dash): it faces that way.
@@ -5084,6 +5108,9 @@ func _a_setup() -> void:
 	_a_white = ShaderMaterial.new()
 	_a_white.shader = Shader.new()
 	_a_white.shader.code = A_WHITE
+	_a_rim = ShaderMaterial.new()
+	_a_rim.shader = Shader.new()
+	_a_rim.shader.code = A_RIM
 	_a_lit = ShaderMaterial.new()
 	_a_lit.shader = Shader.new()
 	_a_lit.shader.code = StyleFigures.LIT
@@ -5171,6 +5198,8 @@ func _a_hero_id() -> String:
 const A_ARRIVE := 15
 ## Phase 2: the least ticks between two white hit frames of one figure.
 const A_FLASH_GAP := 15
+## Phase 3: the same for a big figure (a boss, a group): its outline flash, at most twice a second.
+const A_FLASH_GAP_BIG := 30
 ## Phase 2: the least ticks between two hit recoils of one figure (the white frame comes with every hit).
 const A_RECOIL_GAP := 30
 ## Phase 2: world units a frame a figure's smoothed way must cover for it to walk (not run on the spot).
@@ -5248,6 +5277,9 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	# A strike may be two to four drawings (figures.json `strike`): the contact, a second contact
 	# that alternates with it while the blow lasts, the way out of it, the recovery. After the
 	# recovery a `recover` drawing, when the sheet has one, shows for three ticks before the idle.
+	# (phase 3: kept for a move's own strike cycle below)
+	var since_strike := 0
+	var strike_back := false
 	if clip == "strike":
 		if st[3] != "strike" or int(st[6]) < 0:
 			st[6] = sim.tick
@@ -5260,6 +5292,13 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		var fmeta := _afig.meta(fid)
 		var since_s: int = sim.tick - int(st[8] if recovering else st[6])
 		fk = StyleFigures.strike_frame(sn, recovering, since_s, bool(fmeta.get("strike_loop", true)))
+		since_strike = since_s
+		strike_back = recovering
+		# (phase 3: figures.json `strike_cycle`, ticks a drawing: every strike drawing in turn while
+		# the blow lasts, a walk of a kind, the Picket Line's march; the last one in the recovery)
+		var cyc := StyleFigures.cycle_ticks(fmeta.get("strike_cycle", 0))
+		if cyc > 0:
+			fk = sn - 1 if recovering else (since_s / cyc) % maxi(sn, 1)
 		st[7] = sim.tick
 		# (a long leap, figures.json `launch`: push-off, stretch, then the two reach drawings, four
 		# ticks each, over and over while the leap lasts: a pounce that carries the figure across
@@ -5364,6 +5403,14 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		st[11] = mv
 	elif clip == "recover":
 		mv = str(st[11])
+	# (phase 3: a move's own `strike_cycle`, figures.json moves.<attack>: all of its strike drawings
+	# in turn while the blow lasts, not the main sheet's two-drawing alternation)
+	if not mv.is_empty() and clip == "strike":
+		var mcyc := StyleFigures.cycle_ticks(_afig.move_meta(fid, mv).get("strike_cycle", 0))
+		if mcyc > 0:
+			var mn := _afig.move_count(fid, mv, "strike")
+			fk = mn - 1 if strike_back else (since_strike / mcyc) % maxi(mn, 1)
+			st[4] = fk
 	st[14] = launch_k if mv.is_empty() else -1
 	st[15] = skin
 	if mv.is_empty() and launch_k >= 0:
@@ -5378,12 +5425,15 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	# step back of a hit stays)
 	var flash: bool = hurt and since < StyleFigures.FLASH_TICKS
 	# (decided once per hit, st[17] the hit's tick it was decided for, st[18] the answer)
+	# (phase 3, f4 gate 3: a boss or a group flashes its outline only, and at most twice a second:
+	# a whole white boss, or a banner of three people, strobed as a block under steady fire)
+	var big := en.rank[k] >= 2 or _afig.big(fid)
 	if flash and int(st[17]) != int(en.hurt_tick[k]):
 		st[17] = int(en.hurt_tick[k])
-		st[18] = int(en.hurt_tick[k]) - int(st[16]) >= A_FLASH_GAP
+		st[18] = int(en.hurt_tick[k]) - int(st[16]) >= (A_FLASH_GAP_BIG if big else A_FLASH_GAP)
 		if st[18]:
 			st[16] = int(en.hurt_tick[k])
-	s.material = _a_white if flash and bool(st[18]) else null
+	s.material = (_a_rim if big else _a_white) if flash and bool(st[18]) else null
 	s.z_index = 0
 	s.position = GameView.to_screen(en.pos[k]) + Vector2(0, FEET)
 	# A hit: a white frame, and a step back from the player in whole pixels (less for a boss).
@@ -5452,7 +5502,10 @@ func _a_release() -> Dictionary:
 			if src < 0 or en.alive[e] == 0 or en.type[e] != src:
 				continue
 			var d: float = at.distance_to(en.pos[e])
-			if d < best and d <= en.radius[e] + 40.0:
+			# (phase 3: a wall's shots start side by side across their flight, one body radius out in
+			# front of the thrower, CoreSim form "wall": the outer ones are far from its middle)
+			var walled := d <= A_WALL_REACH and absf((at - en.pos[e]).dot((es.vel[i] as Vector2).normalized()) - en.radius[e]) <= 2.0
+			if d < best and (d <= en.radius[e] + 40.0 or walled):
 				best = d
 				k = e
 		var t: int = en.type[k] if k >= 0 else -1
@@ -5488,6 +5541,23 @@ func _a_release() -> Dictionary:
 		# (a ring, eight shots and more round the body, and shots side by side, a wall, keep the
 		# rule they had: they leave the body, under the figures for their first moments, so a ring
 		# round a boss does not lie over her)
+		# (phase 3, f4 gate 3: "the Picket's rows appear at full width in one frame, nothing leaves a
+		# hand or the banner": a wall's shots start drawn across the thrower's own width, A_WALL_FROM
+		# of its hurtbox each side, and spread out to their true places within A_WALL_GROW. Across
+		# their flight only, never back along it: no shot is shown later than it is)
+		if gap < 1.0 and order.size() >= 2:
+			var d0 := mean.normalized() if mean.length_squared() > 0.0001 else Vector2.DOWN
+			var across := Vector2(-d0.y, d0.x)
+			var at0 := {}
+			var widest := 0.0
+			for i in order:
+				var lat: float = ((es.pos[i] - es.vel[i] * es.age[i]) - en.pos[k]).dot(across)
+				at0[i] = lat
+				widest = maxf(widest, absf(lat))
+			var s0 := clampf(en.hurt_r[k] * A_WALL_FROM / maxf(widest, 0.001), 0.0, 1.0)
+			for i in order:
+				_a_rel_cache[keys[i]] = [across * float(at0[i]), s0, true]
+			continue
 		if order.size() >= 8 or gap < 1.0:
 			for j in order.size():
 				_a_rel_cache[keys[order[j]]] = []
@@ -5504,9 +5574,16 @@ func _a_release() -> Dictionary:
 			var along := maxf(hand.dot(dir), 0.0)
 			var f := StyleShots.ahead_fit(hero_d, es.vel[i].length() * GameView.SCALE, lead / GameView.A_K + along)
 			_a_rel_cache[keys[i]] = [hand - dir * along * (1.0 - f), lead * f]
+	_a_wall_pull.clear()
 	for i in keys:
 		var c: Array = _a_rel_cache.get(keys[i], [Vector2.ZERO, 0.0])
 		if c.is_empty():
+			continue
+		if c.size() == 3:
+			# (a wall: drawn pulled in across its flight, less and less, _a_wall_pull)
+			var grow := float(c[1]) + (1.0 - float(c[1])) * clampf(es.age[i] / A_WALL_GROW, 0.0, 1.0)
+			if grow < 1.0:
+				_a_wall_pull[i] = -(c[0] as Vector2) * (1.0 - grow) * GameView.SCALE
 			continue
 		out[i] = StyleShots.release_shift(c[0], (es.vel[i] as Vector2).normalized(), c[1], es.age[i], es.vel[i].length() * GameView.SCALE)
 	# (what was fired more than YOUNG ago is forgotten)
@@ -5517,7 +5594,9 @@ func _a_release() -> Dictionary:
 			var at := int(str(key).get_slice("|", 2))
 			if at < old or at > sim.tick:
 				_a_rel_cache.erase(key)
-	_a_rel_last = out
+	_a_rel_last = out.duplicate()
+	# (the HUD keeps clear of a wall's shots where they are drawn too)
+	_a_rel_last.merge(_a_wall_pull)
 	return out
 
 
