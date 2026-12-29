@@ -633,6 +633,24 @@ and shooting, frames counted per second (requestAnimationFrame), memory-capped a
 Style A runs at about 76 % (844 x 390) and 80 % (1280 x 720) of the game's own look on this host, where
 phase 1b measured about 60 %: the palette pass as one draw took out most of its cost. No page errors.
 
+### Phase 1d: floor 1, concrete fixes (29 Dec 2026)
+
+Not another art round: the points of the gate-3 reviews (`1c-gate3-opus.md`, `1c-gate3-agy.txt`)
+that can be checked, each with a before and after still (`1d-*` in the experiment folder), no
+scoring round.
+
+| Point | What was wrong | What changed |
+|---|---|---|
+| Enemy shots | they appeared at the feet or the chest, a fan stacked into one chevron for 2-3 frames | a shot starts at the hand of the strike (figures.json `hand`, per row and per boss move; a ring and a wall keep the old rule, so a ring never lies over the boss) and joins its line within 0.2 s; a fan leaves the hand dealt, each shot a step out along its own line, never behind the true shot (`StyleShots.fan_levels`, `release_shift`); a test holds every floor-1 fan apart on its first three frames |
+| Player shots | Mike's stress ball yellow, Hank's keyboard beige, a cyan rim only | every item shot in the cyan-white ramp, shape and details kept (`fx.py cyan_white`) |
+| HR's disc | the slam's pink fill lay round her | a fill leaves every colleague standing on it bare (`StyleFx.disc` holes) |
+| Familiar | the Second Shadow had the drop shadow's value | a bright violet rim |
+| HUD | bubbles and the dialogue plate over the fight; the down card over a colleague; the floor banner above the pause menu; a tall panel over the hero | bubbles and the plate keep clear of every colleague, enemy shot and zone in a fight (not drawn, the plate's clock held, while nothing is clear); the down card takes a height clear of the hero and every colleague, freed ones too; the pause draws the HUD again at once (the banner was the HUD's last frame before the pause, seen in a screenshot; a test opens the pause with the HUD's clock still); a panel too tall for its places stands in a column beside the hero |
+| Hitbox mark | said to be under enemy shots | it was over them already; the order is now set and held by a test |
+| Bosses | a colleague's size (64-65 against 49) | 68 px, rows of legs and body doubled as the build's last step (`grow_figure`); the Core's bodies and hurtboxes unchanged; y-sorted with everyone as before |
+| The Intern | ran facing the viewer while he went sideways: the image model drew his side walk front-on (and did again in a new try) | his side walk is the hunched profile of his held windup over the rig's legs (fixes `i-profile`) |
+| Held stick | drawn as hundreds of one-pixel rectangles a frame | one picture, baked once, the same pixels (a test compares them) |
+
 ### What is left, per floor
 
 Counted from `floors.json` and `stylea/figures.json` (colleagues include a floor's elite groups).
