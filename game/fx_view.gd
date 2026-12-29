@@ -303,9 +303,12 @@ func ingest() -> void:
 			_parts.append([b[0], Vector2(cos(a) * 70.0, sin(a) * 50.0 - 40.0), 0.2, [pal["paper"], pal["fluorescent"]][k % 2], 1])
 	for c in sim.ev_broken:
 		if not boom_frames.is_empty():
-			_booms.append([c, 0.0, 0.0])
+			_booms.append([c, 0.0, 0.0, true])
 			for k in 2:
-				_booms.append([c + Vector2(rng.randf_range(-40, 40), rng.randf_range(-30, 20)), rng.randf_range(0.06, 0.16), 0.0])
+				# (style A: ONE mass that grows out of the wreck; the same draws from the stream)
+				var side := [c + Vector2(rng.randf_range(-40, 40), rng.randf_range(-30, 20)), rng.randf_range(0.06, 0.16), 0.0, false]
+				if not GameView.style_a:
+					_booms.append(side)
 			_flash = 0.08
 			shake = maxf(shake, 0.25)
 			for k in 26:
@@ -423,6 +426,8 @@ func advance(dt: float) -> void:
 			keep_l.append(l)
 	_levels = keep_l
 	queue_redraw()
+	if StyleFx.floor != null:
+		StyleFx.floor.queue_redraw()
 
 
 ## v0.17 the hit sprite, drawn in whole game pixels: frame 0 a white burst with a cream ring of
@@ -473,6 +478,37 @@ func _impacts_draw() -> void:
 			draw_rect(Rect2(c + (a * 2.0).round() + Vector2(1, 1), Vector2(1, 1)), cream)
 
 
+## Style A: what lies on the floor, drawn by StyleFx.FloorLayer under the figures (so a ring
+## never crosses a face): every ring, and the light a bursting computer throws on the floor.
+## Each ring is one baked quad (game/stylea/fx.gd).
+func a_floor_draw(ci: CanvasItem) -> void:
+	if not visible:
+		return
+	for b in _booms:
+		if b[1] <= 0.0 and b[3]:
+			StyleFx.floor_light(ci, GameView.to_screen_f(b[0]) + Vector2(0, 8), b[2] / BOOM_LIFE)
+	for a in _auras:
+		StyleFx.ring(ci, GameView.to_screen(a[0]), a[1] * GameView.SCALE * (1.0 - a[2] / AURA_LIFE), pal["possessed"], 0.25 + 0.75 * a[2] / AURA_LIFE, 2)
+	for r in _rings:
+		StyleFx.ring(ci, GameView.to_screen(r[0]), r[1] * GameView.SCALE, pal["player-shot"], r[2] / 0.18, 2)
+	for l in _levels:
+		var t: float = 1.0 - l[1] / LEVEL_LIFE
+		# (round the hero's feet where he is now, not where he levelled)
+		StyleFx.ring(ci, GameView.to_screen(sim.player_pos if sim != null else l[0]) + Vector2(0, 20), 8.0 + 22.0 * t, pal["possessed"], 1.0 - t * t, 3, 0.45)
+	for w in _waves:
+		var t: float = 1.0 - w[2] / WAVE_LIFE
+		var rad: float = w[1] * GameView.SCALE * (0.25 + 0.75 * t)
+		StyleFx.ring(ci, GameView.to_screen(w[0]), rad, pal["player-shot"], 1.0 - t * t, 3)
+		# (the ring behind it: two stages further gone)
+		StyleFx.ring(ci, GameView.to_screen(w[0]), rad * 0.72, pal["player-shot"], 0.62 * (1.0 - t), 2)
+	for sl in _slams:
+		var t: float = 1.0 - sl[2] / sl[3]
+		StyleFx.ring(ci, GameView.to_screen(sl[0]), sl[1] * GameView.SCALE * (0.6 + 0.4 * t), pal["paper"], 1.0 - t * t, 3)
+	for rl in _rallies:
+		var t: float = 1.0 - rl[2] / RALLY_LIFE
+		StyleFx.ring(ci, GameView.to_screen(rl[0]), rl[1] * GameView.SCALE * (0.3 + 0.7 * t), pal["fluorescent"], 1.0 - t * t, 2)
+
+
 func _draw() -> void:
 	# v0.17 the player is hit: a red edge round the room for a moment.
 	if hurt_flash > 0.0:
@@ -486,8 +522,7 @@ func _draw() -> void:
 	var ring_c: Color = pal["player-shot"]
 	for r in _rings:
 		if GameView.style_a:
-			# (style A: rings are plotted pixels that thin out by pattern, never a soft stroke)
-			StyleFx.ring(self, GameView.to_screen(r[0]), r[1] * GameView.SCALE, ring_c, 0.75 * r[2] / 0.18, 2, 4, 3)
+			# (style A: every ring lies on the floor, under the figures: `a_floor_draw`)
 			continue
 		var c := ring_c
 		c.a = 0.35 * r[2] / 0.18
@@ -495,9 +530,6 @@ func _draw() -> void:
 	for l in _levels:
 		var t: float = 1.0 - l[1] / LEVEL_LIFE
 		if GameView.style_a:
-			# (on the floor round the feet, never across the face)
-			# (and round the hero where he is now, not where he levelled)
-			StyleFx.ring(self, GameView.to_screen(sim.player_pos if sim != null else l[0]) + Vector2(0, 20), 8.0 + 22.0 * t, pal["possessed"], 1.0 - t, 2, 5, 2, 0.4)
 			continue
 		var c: Color = pal["possessed"]
 		c.a = 0.9 * (1.0 - t)
@@ -508,8 +540,6 @@ func _draw() -> void:
 		c.a = 0.9 * (1.0 - t)
 		var rad: float = w[1] * GameView.SCALE * (0.25 + 0.75 * t)
 		if GameView.style_a:
-			StyleFx.ring(self, GameView.to_screen(w[0]), rad, pal["fluorescent"], 1.0 - t, 2, 6, 2)
-			StyleFx.ring(self, GameView.to_screen(w[0]), rad * 0.8, pal["player-shot"], 0.6 * (1.0 - t), 1, 3, 3)
 			continue
 		PixelDraw.ring(self, GameView.to_screen(w[0]), rad, c, 2)
 		c = pal["player-shot"]
@@ -538,7 +568,6 @@ func _draw() -> void:
 		draw_texture(t, (GameView.to_screen(b[0]) - t.get_size() / 2.0 + Vector2(0, -8)).floor())
 	for a in _auras:
 		if GameView.style_a:
-			StyleFx.ring(self, GameView.to_screen(a[0]), a[1] * GameView.SCALE * (1.0 - a[2] / AURA_LIFE), pal["possessed"], 0.7 * a[2] / AURA_LIFE, 1, 4, 3)
 			continue
 		var c: Color = pal["possessed"]
 		c.a = 0.6 * a[2] / AURA_LIFE
@@ -564,12 +593,13 @@ func _draw() -> void:
 			continue
 		draw_rect(Rect2(GameView.to_screen(p[0]), Vector2(p[4], p[4])), p[3])
 	_impacts_draw()
-	if _flash > 0.0:
+	# (style A: no white sheet over the room, which the screen pass would turn into a pattern;
+	# a burst lights the floor under it instead: `a_floor_draw`)
+	if _flash > 0.0 and not GameView.style_a:
 		draw_rect(Rect2(GameView.cam, Vector2(GameView.SIZE)), Color(1, 1, 1, 0.22 * _flash / 0.08))
 	for sl in _slams:
 		var t: float = 1.0 - sl[2] / sl[3]
 		if GameView.style_a:
-			StyleFx.ring(self, GameView.to_screen(sl[0]), sl[1] * GameView.SCALE * (0.6 + 0.4 * t), pal["paper"], 1.0 - t, 3, 7, 2)
 			continue
 		# v0.12: the blow itself, in paper white (red is no hint colour any more).
 		var c: Color = pal["paper"]
@@ -578,7 +608,6 @@ func _draw() -> void:
 	for rl in _rallies:
 		var t: float = 1.0 - rl[2] / RALLY_LIFE
 		if GameView.style_a:
-			StyleFx.ring(self, GameView.to_screen(rl[0]), rl[1] * GameView.SCALE * (0.3 + 0.7 * t), pal["fluorescent"], 0.9 * (1.0 - t), 2, 5, 3)
 			continue
 		var c: Color = pal["fluorescent"]
 		c.a = 0.8 * (1.0 - t)
