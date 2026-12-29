@@ -5169,6 +5169,12 @@ func _a_hero_id() -> String:
 
 ## Phase 2: ticks a summoned colleague takes to flicker in.
 const A_ARRIVE := 15
+## Phase 2: the least ticks between two white hit frames of one figure.
+const A_FLASH_GAP := 15
+## Phase 2: the least ticks between two hit recoils of one figure (the white frame comes with every hit).
+const A_RECOIL_GAP := 30
+## Phase 2: world units a frame a figure's smoothed way must cover for it to walk (not run on the spot).
+const A_WALK_MIN := 0.3
 
 
 ## One possessed colleague from its figure sheet: it looks where it walks, or at the player when
@@ -5180,7 +5186,7 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	if _a_state.size() > 512:
 		_a_state.clear()
 	if not _a_state.has(id):
-		_a_state[id] = ["d", 0.0, false, "idle", 0, -1, -1, -1000, -1, StyleFigures.facing(), false, "", Vector2.ZERO, false, -1, ""]
+		_a_state[id] = ["d", 0.0, false, "idle", 0, -1, -1, -1000, -1, StyleFigures.facing(), false, "", Vector2.ZERO, false, -1, "", -1000, -1, true, Vector2.ZERO, -1000, -1, true]
 	var st: Array = _a_state[id]
 	# The world holds (a hit-stop, a pause): the figure holds its frame, it does not fall to idle.
 	# (phase 2: the floor's corruption stage and a boss's late phase may give it another skin)
@@ -5196,7 +5202,12 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 			_afig.show(s, fid, st[0], st[3], st[4], st[2], skin)
 		return
 	var step: Vector2 = en.pos[k] - _enemy_last[k]
-	var moved := step.length_squared() > 0.04 and step.length_squared() < 10000.0
+	# (phase 2, the gate: a colleague pinned against a cart or a wall jitters a pixel to and fro and
+	# ran its walk on the spot; it walks only while its way over the last frames, st[19], goes
+	# somewhere)
+	var sane := step.length_squared() < 10000.0
+	st[19] = (st[19] as Vector2).lerp(step if sane else Vector2.ZERO, 0.25)
+	var moved := step.length_squared() > 0.04 and sane and (st[19] as Vector2).length_squared() > A_WALK_MIN * A_WALK_MIN
 	_enemy_last[k] = en.pos[k]
 	_enemy_last_anim[k] = Vector2.ZERO
 	# (the way to the hero in buffer pixels: the dead zone of a turn is in those)
@@ -5280,7 +5291,15 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	var hit_ticks := StyleFigures.HIT_TICKS + (6 if en.rank[k] >= 1 else 0)
 	var since: int = sim.tick - en.hurt_tick[k]
 	var hurt: bool = en.hurt_tick[k] >= 0 and since >= 0 and since < hit_ticks
-	if hurt and (clip == "idle" or clip == "walk"):
+	# (phase 2, the gate: under steady fire every hit swapped in the recoil and a figure twitched at
+	# 4 Hz and never finished a step; the recoil plays for a hit at least A_RECOIL_GAP ticks after the
+	# last recoil began (st[20]), decided once per hit (st[21], st[22]); the white frame stays)
+	if hurt and int(st[21]) != int(en.hurt_tick[k]):
+		st[21] = int(en.hurt_tick[k])
+		st[22] = int(en.hurt_tick[k]) - int(st[20]) >= A_RECOIL_GAP
+		if st[22]:
+			st[20] = int(en.hurt_tick[k])
+	if hurt and bool(st[22]) and (clip == "idle" or clip == "walk"):
 		clip = "hit"
 		fk = StyleFigures.hit_frame(_afig.frames(fid, st[0], "hit").size(), since, hit_ticks)
 	if plants and en.mp_v[k].length_squared() > 0.01:
@@ -5344,7 +5363,17 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	else:
 		_afig.show_move(s, fid, mv, st[0], clip, fk, st[2], skin)
 	# A hit is one white frame (the figure's shape in white), not a tint.
-	s.material = _a_white if hurt and since < StyleFigures.FLASH_TICKS else null
+	# (phase 2, the gate: under sustained fire the white frame strobed 3-4 times a second over a
+	# boss; a new white frame waits A_FLASH_GAP ticks after the last one began, st[16]; the
+	# step back of a hit stays)
+	var flash: bool = hurt and since < StyleFigures.FLASH_TICKS
+	# (decided once per hit, st[17] the hit's tick it was decided for, st[18] the answer)
+	if flash and int(st[17]) != int(en.hurt_tick[k]):
+		st[17] = int(en.hurt_tick[k])
+		st[18] = int(en.hurt_tick[k]) - int(st[16]) >= A_FLASH_GAP
+		if st[18]:
+			st[16] = int(en.hurt_tick[k])
+	s.material = _a_white if flash and bool(st[18]) else null
 	s.z_index = 0
 	s.position = GameView.to_screen(en.pos[k]) + Vector2(0, FEET)
 	# A hit: a white frame, and a step back from the player in whole pixels (less for a boss).

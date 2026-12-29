@@ -6,7 +6,8 @@
   "lift_d": 2,
   "sink_d": 1,
   "lift_u": 2,
-  "sink_u": 1
+  "sink_u": 1,
+  "step": 2
  },
  "no_headlock": [
   "s",
@@ -1491,8 +1492,63 @@
     -1,
     0
    ]
+  },
+  {
+   "tag": "breath2",
+   "op": "move",
+   "at": [
+    0,
+    9
+   ],
+   "box": [
+    -19,
+    -43,
+    19,
+    -6
+   ],
+   "by": [
+    0,
+    1
+   ]
+  },
+  {
+   "tag": "breath2",
+   "op": "move",
+   "at": [
+    1,
+    9
+   ],
+   "box": [
+    -19,
+    -43,
+    19,
+    -6
+   ],
+   "by": [
+    0,
+    1
+   ]
+  },
+  {
+   "tag": "breath2",
+   "op": "move",
+   "at": [
+    2,
+    9
+   ],
+   "box": [
+    -19,
+    -43,
+    19,
+    -6
+   ],
+   "by": [
+    0,
+    1
+   ]
   }
  ],
  "note_r1": "gate f2-r1 (29 Dec): the side windup is drawn on the side body (the idle drawing with the lid a crack open and the paper tongue half out, within a pixel of the idle's height; the action sheet's pose had turned the box to three-quarter and stood 4 px taller); the idle's breath is a one-pixel lid bounce in all three rows. The front and back windups are the idle drawing with the lid a crack open too (the same box all through). The possessed eyes are the cyan of what possesses (#00E5FF, in the glow sheet), the freed ones keep their own. The front and back waddle keep the box still (no sink) and lift each foot 2 px, so the face never moves while the feet alternate.",
- "note_r2": "gate f2-r2 (29 Dec): the freed drawings are the standing box itself (no tentacles, the eyes gone dark, dazed: the box a pixel aside), so nothing pops in height or turns when it is freed; the front and back waddle bob a pixel again with the 2 px lift."
+ "note_r2": "gate f2-r2 (29 Dec): the freed drawings are the standing box itself (no tentacles, the eyes gone dark, dazed: the box a pixel aside), so nothing pops in height or turns when it is freed; the front and back waddle bob a pixel again with the 2 px lift.",
+ "note_r3": "gate f2-r3: the idle's second drawing is the box a pixel lower with the lid a crack open (a bob and a twitch); the side waddle steps its lifted foot 2 px forward (a clearer shuffle), the box a pixel lower when both feet are down."
 }

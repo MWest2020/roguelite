@@ -529,7 +529,9 @@ func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, 
 	var px_speed := vel.length() * GameView.SCALE * GameView.A_K
 	if px_speed > 1.0:
 		under_t = clampf(E_UNDER_PX / px_speed, under_t, E_UNDER_MAX)
-	var young: bool = shift == null and age < under_t and not near_hero
+	# (a slam's ring, drawn where it is (a shift of zero), leaves the body too: under the figures as well)
+	var from_body: bool = shift == null or (shift is Vector2 and (shift as Vector2).is_zero_approx() and age < E_UNDER_TIME)
+	var young: bool = from_body and age < under_t and not near_hero
 	var face: Layer = e[3] if young else e[0]
 	var crowd := _crowded(at)
 	face.put(p, col % face.cols)

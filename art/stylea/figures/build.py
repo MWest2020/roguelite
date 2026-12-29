@@ -1338,7 +1338,7 @@ def waddle(stand, cfg, facing):
     """Phase 2: the walk of a thing on two stubby feet (class "small": the Printer), made by rule from its standing pose
     so the box, its face and its paper never change from frame to frame (a generated walk sheet of a box flickers in
     every detail). fixes "waddle": {"feet": rows of feet under the body, "lift": pixels a foot lifts, "sink": pixels the
-    body drops when both feet are down}, and per row "lift_d", "sink_u" and so on. The feet are the solid runs in the lowest `feet` rows, split at the gap between
+    body drops when both feet are down}, and per row "lift_d", "sink_u" and so on; "step": pixels the lifted foot goes forward in the side row. The feet are the solid runs in the lowest `feet` rows, split at the gap between
     them; one foot lifts (in the side row also a pixel forward) while the other stands, then the other: eight frames,
     stand, lift A, A down ahead, both down (the body a pixel lower), lift B, B down, both down, stand."""
     h, w = stand.shape[:2]
@@ -1359,7 +1359,7 @@ def waddle(stand, cfg, facing):
     body[feet] = 0
     seq = [(0, 0, 0, 0), (lift, 0, 0, 0), (1, 0, 0, 1), (0, 0, sink_, 1), (0, lift, 0, 1), (0, 1, 0, 2), (0, 0, sink_, 2), (0, 0, 0, 0)]
     out = []
-    fwd = 1 if facing == "s" else 0
+    fwd = int(cfg.get("step", 1)) if facing == "s" else 0
     for la, lb, sk, step in seq:
         f = np.zeros((h, w + 2, 4), np.uint8)
         def lay(part_mask, src, dy, dx):
