@@ -1018,6 +1018,7 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
       {"op": "loose", "at": cell or [cells], "keep": n}          drops every piece not joined to the largest `n` (default 1)
       {"op": "recolour", "at": cell or [cells], "box": box, "map": {"#from": "#to"}}
       {"op": "fill", "at": cell or [cells], "box": box, "colour": "#RRGGBB"}
+      {"op": "cyan_eyes", "at": cell or [cells], "box": box}   phase 2: white eyes of a possessed drawing to the possessed cyan
       {"op": "screen", "at": cell or [cells], "colours": [...], "low": "#RRGGBB", "band": 0.35, "heart": "#RRGGBB", "gap": bool}
           phase 2: a held screen's flat white as a slide (a lower band, a heart); "gap" parts it from the head under it
       {"op": "stripes", "at": cell or [cells], "box": box, "colours": [...], "ramp": [...], "shade": "#RRGGBB", "dark": [...], "every": n}
@@ -1171,6 +1172,44 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                 part = view(cell)[y0:y1, x0:x1]
                 for a_, b_ in o["map"].items():
                     part[..., :3][(part[..., :3] == hx(a_)).all(-1) & (part[..., 3] > 0)] = hx(b_)
+        elif kind == "cyan_eyes":
+            # (phase 2: a possessed drawing whose eyes came white: the two highest small pieces of "colours" (eye whites and
+            # greys, a glint of cyan) set in skin get the possessed cyan, their top row "light", the rest "glow"; teeth lie
+            # lower and are left)
+            skin = [hx(c) for c in o.get("skin", ["#E0A07A", "#F6C8A0", "#B88466", "#B8765A", "#AE7450", "#86523A", "#7A4A3A", "#C8B48E", "#FFE4C8"])]
+            eye_c = [hx(c) for c in o.get("colours", ["#F4F1E8", "#DCE6EC", "#FFFFFF", "#99AFBA", "#C4C8CC", "#A8F0FF", "#2DE2C4"])]
+            for cell in cells(o["at"]):
+                v = view(cell)
+                y0, y1, x0, x1 = box_of(o.get("box", [-cw, -ch, cw, ch]))
+                part = v[y0:y1, x0:x1]
+                sk = np.zeros(part.shape[:2], bool)
+                for c in skin:
+                    sk |= (part[..., :3] == c).all(-1) & (part[..., 3] > 0)
+                em = np.zeros(part.shape[:2], bool)
+                for c in eye_c:
+                    em |= (part[..., :3] == c).all(-1) & (part[..., 3] > 0)
+                lab, n = ndi.label(em)
+                found = []
+                for i in range(1, n + 1):
+                    pc = lab == i
+                    ys, xs = np.where(pc)
+                    if not (2 <= pc.sum() <= 32) or ys.max() - ys.min() > 5 or xs.max() - xs.min() > 7:
+                        continue
+                    ring = ndi.binary_dilation(pc) & ~pc
+                    if sk[ring].mean() < 0.4:
+                        continue
+                    found.append((ys.min(), xs.min(), xs.max(), pc))
+                # (eyes come as a pair side by side; a mouth comes alone, lower)
+                pairs = [(a_, b_) for i_, a_ in enumerate(found) for b_ in found[i_ + 1:]
+                         if abs(a_[0] - b_[0]) <= 2 and (b_[1] > a_[2] + 1 or a_[1] > b_[2] + 1) and abs(a_[1] - b_[1]) <= 14]
+                if not pairs:
+                    continue
+                pairs.sort(key=lambda t: min(t[0][0], t[1][0]))
+                for yy, _, _, pc in pairs[0]:
+                    ys, xs = np.where(pc)
+                    part[pc, :3] = hx(o.get("glow", "#2DE2C4"))
+                    first = ys == ys.min()
+                    part[ys[first], xs[first], :3] = hx(o.get("light", "#A8F0FF"))
         elif kind == "stripes":
             # (phase 2: what the build's reading flattened into one colour, a striped scarf, striped again by rows: from the
             # topmost pixel of "colours" in the box down, every "every" rows the next colour of "ramp"; "shade" maps a
@@ -1196,6 +1235,10 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                     for y in ys:
                         k = min((y - ys.min()) // every, len(o["ramp"]) - 1)
                         row = piece[y]
+                        if o.get("cap") and (y - ys.min()) // every >= len(o["ramp"]):
+                            # (a scarf drawn longer than the walk's ends where the walk's does: the rest is the jacket)
+                            part[y, row, :3] = hx(o["cap"])
+                            continue
                         part[y, row & ~dark[y], :3] = hx(o["ramp"][k])
                         if o.get("dark"):
                             part[y, row & dark[y], :3] = hx(o["dark"][min(k, len(o["dark"]) - 1)])
