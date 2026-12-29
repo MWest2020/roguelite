@@ -51,6 +51,10 @@
    [
     1,
     20
+   ],
+   [
+    1,
+    12
    ]
   ]
  },
@@ -433,35 +437,6 @@
    "sheet": "moves",
    "op": "paste",
    "from": [
-    0,
-    1
-   ],
-   "box": [
-    9,
-    -28,
-    19,
-    -16
-   ],
-   "to": [
-    [
-     0,
-     5
-    ],
-    [
-     0,
-     6
-    ]
-   ],
-   "at": [
-    5,
-    -31
-   ]
-  },
-  {
-   "tag": "cb-mv-dash",
-   "sheet": "moves",
-   "op": "paste",
-   "from": [
     2,
     7
    ],
@@ -580,60 +555,6 @@
   },
   {
    "tag": "r2-hit",
-   "op": "recolour",
-   "at": [
-    [
-     1,
-     13
-    ],
-    [
-     1,
-     22
-    ]
-   ],
-   "box": [
-    -1,
-    -44,
-    7,
-    -36
-   ],
-   "map": {
-    "#E0A07A": "#E5484D",
-    "#F6C8A0": "#E5484D",
-    "#B88466": "#9E2A36",
-    "#AE7450": "#9E2A36",
-    "#7A4A3A": "#5A1A26"
-   }
-  },
-  {
-   "tag": "r2-hit",
-   "op": "recolour",
-   "at": [
-    [
-     0,
-     13
-    ],
-    [
-     0,
-     22
-    ]
-   ],
-   "box": [
-    -12,
-    -37,
-    -3,
-    -27
-   ],
-   "map": {
-    "#E0A07A": "#E5484D",
-    "#F6C8A0": "#E5484D",
-    "#B88466": "#9E2A36",
-    "#AE7450": "#9E2A36",
-    "#7A4A3A": "#5A1A26"
-   }
-  },
-  {
-   "tag": "r2-hit",
    "op": "paste",
    "from": [
     1,
@@ -744,34 +665,6 @@
    "tag": "cb-hit",
    "op": "paste",
    "from": [
-    1,
-    8
-   ],
-   "box": [
-    -1,
-    -35,
-    13,
-    -19
-   ],
-   "to": [
-    [
-     1,
-     13
-    ],
-    [
-     1,
-     22
-    ]
-   ],
-   "at": [
-    1,
-    -35
-   ]
-  },
-  {
-   "tag": "cb-hit",
-   "op": "paste",
-   "from": [
     2,
     8
    ],
@@ -822,34 +715,6 @@
    "at": [
     1,
     -31
-   ]
-  },
-  {
-   "tag": "cb-hit",
-   "op": "paste",
-   "from": [
-    0,
-    8
-   ],
-   "box": [
-    0,
-    -33,
-    16,
-    -19
-   ],
-   "to": [
-    [
-     0,
-     13
-    ],
-    [
-     0,
-     22
-    ]
-   ],
-   "at": [
-    0,
-    -30
    ]
   },
   {
@@ -3235,28 +3100,6 @@
    "tag": "r2-kpi",
    "op": "paste",
    "from": [
-    1,
-    11
-   ],
-   "box": [
-    -15,
-    -24,
-    -4,
-    -14
-   ],
-   "to": [
-    1,
-    20
-   ],
-   "at": [
-    -13,
-    -17
-   ]
-  },
-  {
-   "tag": "r2-kpi",
-   "op": "paste",
-   "from": [
     0,
     8
    ],
@@ -3274,6 +3117,764 @@
     2,
     -30
    ]
+  },
+  {
+   "tag": "r3-hit",
+   "op": "art",
+   "at": [
+    1,
+    13
+   ],
+   "pt": [
+    1,
+    -39
+   ],
+   "rows": [
+    "...ccc###",
+    "#b..ccbs#",
+    "#bbbbbbs#",
+    "#bcccccs#",
+    "#bbbbbbs#",
+    "#bccccbs#",
+    "#bbbbbbs#",
+    "#bcccccs#",
+    "#bbbbbbs#",
+    "#bbbbbbs#",
+    "#sssssss#",
+    "#########"
+   ],
+   "key": {
+    "b": "#E0CBA3",
+    "s": "#C8B48E",
+    "c": "#937A5D"
+   }
+  },
+  {
+   "tag": "r3-hit",
+   "op": "art",
+   "at": [
+    1,
+    22
+   ],
+   "pt": [
+    1,
+    -39
+   ],
+   "rows": [
+    "...ccc###",
+    "#b..ccbs#",
+    "#bbbbbbs#",
+    "#bcccccs#",
+    "#bbbbbbs#",
+    "#bccccbs#",
+    "#bbbbbbs#",
+    "#bcccccs#",
+    "#bbbbbbs#",
+    "#bbbbbbs#",
+    "#sssssss#",
+    "#########"
+   ],
+   "key": {
+    "b": "#E0CBA3",
+    "s": "#C8B48E",
+    "c": "#937A5D"
+   }
+  },
+  {
+   "tag": "r3-hit",
+   "op": "art",
+   "at": [
+    0,
+    13
+   ],
+   "pt": [
+    1,
+    -39
+   ],
+   "rows": [
+    "##....###",
+    "#bbcc..s#",
+    "#bbb..bs#",
+    "#bcccccs#",
+    "#bbbbbbs#",
+    "#bccccbs#",
+    "#bbbbbbs#",
+    "#bcccccs#",
+    "#bbbbbbs#",
+    "#bbbbbbs#",
+    "#sssssss#",
+    "#########"
+   ],
+   "key": {
+    "b": "#E0CBA3",
+    "s": "#C8B48E",
+    "c": "#937A5D"
+   }
+  },
+  {
+   "tag": "r3-hit",
+   "op": "art",
+   "at": [
+    0,
+    22
+   ],
+   "pt": [
+    1,
+    -39
+   ],
+   "rows": [
+    "##....###",
+    "#bbcc..s#",
+    "#bbb..bs#",
+    "#bcccccs#",
+    "#bbbbbbs#",
+    "#bccccbs#",
+    "#bbbbbbs#",
+    "#bcccccs#",
+    "#bbbbbbs#",
+    "#bbbbbbs#",
+    "#sssssss#",
+    "#########"
+   ],
+   "key": {
+    "b": "#E0CBA3",
+    "s": "#C8B48E",
+    "c": "#937A5D"
+   }
+  },
+  {
+   "tag": "r3-dash",
+   "op": "art",
+   "at": [
+    0,
+    5
+   ],
+   "pt": [
+    2,
+    -34
+   ],
+   "rows": [
+    "......###",
+    "......bs#",
+    "#bb...bs#",
+    "#bcccccs#",
+    "#bbbbbbs#",
+    "#bccccbs#",
+    "#bbbbbbs#",
+    "#bcccccs#",
+    "#bbbbbbs.",
+    "#bbbbbbs.",
+    "#ssssss..",
+    "#######.."
+   ],
+   "key": {
+    "b": "#E0CBA3",
+    "s": "#C8B48E",
+    "c": "#937A5D"
+   },
+   "sheet": "moves"
+  },
+  {
+   "tag": "r3-dash",
+   "op": "art",
+   "at": [
+    0,
+    6
+   ],
+   "pt": [
+    2,
+    -33
+   ],
+   "rows": [
+    "..#..c###",
+    "......bs#",
+    "...bbbbs#",
+    "#bcccccs#",
+    "#bbbbbbs#",
+    "#bccccbs#",
+    "#bbbbbbs#",
+    "#bcccccs.",
+    "#bbbbbbs.",
+    "#bbbbbb..",
+    "#ssssss..",
+    "#######.#"
+   ],
+   "key": {
+    "b": "#E0CBA3",
+    "s": "#C8B48E",
+    "c": "#937A5D"
+   },
+   "sheet": "moves"
+  },
+  {
+   "tag": "r3-idle",
+   "op": "cell",
+   "from": [
+    0,
+    9
+   ],
+   "to": [
+    0,
+    18
+   ]
+  },
+  {
+   "tag": "r3-idle",
+   "op": "cell",
+   "from": [
+    1,
+    9
+   ],
+   "to": [
+    1,
+    18
+   ]
+  },
+  {
+   "tag": "r3-idle",
+   "op": "cell",
+   "from": [
+    2,
+    9
+   ],
+   "to": [
+    2,
+    18
+   ]
+  },
+  {
+   "tag": "r3-kpi",
+   "op": "paste",
+   "from": [
+    1,
+    11
+   ],
+   "box": [
+    -21,
+    -27,
+    -2,
+    -11
+   ],
+   "to": [
+    1,
+    20
+   ],
+   "at": [
+    -21,
+    -25
+   ]
+  },
+  {
+   "tag": "r3-kpi",
+   "op": "paste",
+   "from": [
+    1,
+    11
+   ],
+   "box": [
+    -15,
+    -24,
+    -4,
+    -14
+   ],
+   "to": [
+    1,
+    12
+   ],
+   "at": [
+    -8,
+    -19
+   ]
+  },
+  {
+   "tag": "r3-skin",
+   "op": "shade",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ],
+   "box": [
+    -2,
+    -58,
+    14,
+    -40
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": 2
+  },
+  {
+   "tag": "r3-skin",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ],
+   "box": [
+    -11,
+    -47,
+    -3,
+    -36
+   ],
+   "map": {
+    "#A8F0FF": "#86523A",
+    "#DCE6EC": "#86523A",
+    "#12A5B0": "#5C3626"
+   }
+  },
+  {
+   "tag": "r3-skin",
+   "sheet": "moves",
+   "op": "shade",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     0,
+     25
+    ],
+    [
+     0,
+     26
+    ],
+    [
+     0,
+     27
+    ],
+    [
+     0,
+     28
+    ],
+    [
+     0,
+     29
+    ]
+   ],
+   "box": [
+    -2,
+    -58,
+    14,
+    -40
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": 2
+  },
+  {
+   "tag": "r3-skin",
+   "sheet": "moves",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     0,
+     25
+    ],
+    [
+     0,
+     26
+    ],
+    [
+     0,
+     27
+    ],
+    [
+     0,
+     28
+    ],
+    [
+     0,
+     29
+    ]
+   ],
+   "box": [
+    -11,
+    -47,
+    -3,
+    -36
+   ],
+   "map": {
+    "#A8F0FF": "#86523A",
+    "#DCE6EC": "#86523A",
+    "#12A5B0": "#5C3626"
+   }
   }
  ],
  "note": "phase 2 (29 Dec 2026), the clipboard in her LEFT hand in every drawing (the right hand throws, calls, beckons): pasted from the ready stance into the front row's in-between, recovery, stagger and dazed drawings and into every back-row drawing that lacked it (the back walk, the windup's hold drawings, the hit), into the dash's blow (side and back) and the ring's after and rise from behind; the front row's relieved drawing and dazed drawing mirrored (it was in the right hand there), likewise the dash's after, follow-through and rise and the ring's rise in the moves sheet; the side row and its moves take the ready stance's head (one face); networking came with eight poses a row (mv_grid).",
@@ -3317,6 +3918,7 @@
   "mirror_du": false
  },
  "note_r2": "gate f2-r2 (29 Dec): one hand per arm in the hit (the fist at her chin, front, and at her chest, side, go: her left hand holds the clipboard there), the tentacles behind the collar in the hit; the clipboard in her left hand through the whole front throw (contact, its held drawing, the in-between and the recovery) and the side recovery; the paper fan folds away into a small stack in the in-between drawing.",
+ "note_r3": "gate f2-r3 (29 Dec): the hit and the dash's run hold a clipboard drawn by hand (art ops, r3-*) in the hand that is already there, so there is no third hand; the hit's way back up is the breath drawing (no 3 px pop into the idle); the spread fan is held one drawing more, lowered intact, then folded into a stack; the side face has the front's lit patch, the side's stray cyan earring goes.",
  "grow": {
   "rows": [
    8,
