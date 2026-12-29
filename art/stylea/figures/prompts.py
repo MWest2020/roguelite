@@ -962,6 +962,16 @@ KEEP["de-marketeer"] = "The orange megaphone stays in his RIGHT hand, clearly vi
 HURT_NOTE["de-influencer"] = " (the black smartphone still held in her right hand, clearly visible; the glasses still on)"
 HURT_NOTE["de-marketeer"] = " (the orange megaphone still held in his right hand, clearly visible; the glasses still on)"
 
+FIX["de-moderator-fix2"] = dict(fid="de-moderator", ref="side", rows=[
+    ("s", ["{ready} (the ban hammer hanging from his RIGHT hand at his side, the brown handle clearly visible above the dark red head)",
+           "the PULL-BACK of an overhead swing: the RIGHT arm, the one nearest the viewer and drawn IN FRONT of the body, raised high with the elbow up, the ban hammer held high above and a little behind the head in that same right hand, the other arm forward for balance",
+           "the CONTACT: the SAME right arm (nearest the viewer, in front of the body) brought down and forward at full stretch, the ban hammer at chest height in front of him, its head toward the right; the body leaning forward over the front foot",
+           "just after the contact: the same right arm lower, the ban hammer at hip height in front of him, still in the right hand"]),
+    ("s", ["{ready} (the ban hammer hanging from his RIGHT hand at his side)",
+           "the IMPACT of a hit that came from the right: the upper body and the head thrown backwards, the eyes shut, the ban hammer still gripped in the right hand, swung out behind him",
+           "the stagger: one foot stepped back, the knees bent, hunched forward, the ban hammer still in the right hand held low in front of the knees",
+           "the way back up: half upright, the knees still bent, the ban hammer hanging from the right hand at his side"])])
+
 def main():
     refs = {"_doc": "The reference pictures each sheet was generated with (gen.sh passes them to the image model, in this order). `frames/` is docs/images/art-overhaul/ (style frame A); `ref/slice-*.png` is a crop of the slice's approved sheet of that kind (art/slices/src/a-*.jpg, its first two columns: the proportions and the hand); `ref/<id>-design.png` is the game's own older sprite (mkrefs.py), for the costume only; `src/` is an earlier picture here."}
     for fid, f in FIGS.items():
