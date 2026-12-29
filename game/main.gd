@@ -4618,7 +4618,8 @@ func _record(path: String, last: bool) -> void:
 	await RenderingServer.frame_post_draw
 	if not is_inside_tree():
 		return
-	var img := get_viewport().get_texture().get_image()
+	# (in style A the picture after the palette pass, which the window's own is not)
+	var img := PalettePass.shot(self)
 	if not who.is_empty():
 		if at.x >= 0.0:
 			var k := float(img.get_width()) / GameView.SIZE.x
@@ -4683,7 +4684,8 @@ func _capture(path: String) -> void:
 		_hud.queue_redraw()
 		_hitbox.visible = false
 	await RenderingServer.frame_post_draw
-	var img := get_viewport().get_texture().get_image()
+	# (in style A the picture after the palette pass, which the window's own is not)
+	var img := PalettePass.shot(self)
 	# (4x the game's 480x270, 3x style A's 640x360: both 1920x1080)
 	var up := 3 if GameView.style_a else 4
 	img.resize(img.get_width() * up, img.get_height() * up, Image.INTERPOLATE_NEAREST)
@@ -5064,8 +5066,9 @@ func _a_setup() -> void:
 			rels.append(rel)
 		_ashots.set_enemy_looks(rels)
 	StyleFx.open(pack)
-	# (`--no-pass`, or `?pass=0` in a preview build: without the palette pass, to measure its cost)
-	var pp := PalettePass.make(pack) if not config.get("no_pass", false) and _web_param("pass") != "0" else null
+	# (`--no-pass`, or `?pass=0` in a preview build: without the palette pass, to measure its cost;
+	# `?pass=copy` without its look-up, `?pass=screen` the way it was before phase 1c)
+	var pp := PalettePass.make(pack, _web_param("pass")) if not config.get("no_pass", false) and _web_param("pass") != "0" else null
 	if pp != null:
 		add_child(pp)
 
