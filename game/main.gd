@@ -2461,14 +2461,19 @@ func _strip_gap(tex: Texture2D, frames := 1) -> float:
 	return _strip_gaps[tex]
 
 
+## Style A, phase 2 (the gate of floor 2: "the shadows show as a dot mesh on the carpet"): on a
+## department's floor a shadow is that floor's darkest tone, flat; the Helpdesk's translucent
+## black lands on its teal's own dark, a department's floor it does not.
+const A_SHADOW := {"open": "#1E2230", "hr": "#302A2F", "marketing": "#0E1B23"}
 func _shadow_texture(w: int) -> ImageTexture:
 	var img := Image.create(w, 6, false, Image.FORMAT_RGBA8)
+	var flat := str(A_SHADOW.get(_room_view.look, "")) if GameView.style_a and _room_view != null else ""
 	for y in 6:
 		for x in w:
 			var dx := (x + 0.5 - w / 2.0) / (w / 2.0)
 			var dy := (y + 0.5 - 3.0) / 3.0
 			if dx * dx + dy * dy <= 1.0:
-				img.set_pixel(x, y, Color(0.043, 0.039, 0.07, 0.62))      # (round 4: 0.45 hardly showed; the feet plant)
+				img.set_pixel(x, y, Color(flat) if not flat.is_empty() else Color(0.043, 0.039, 0.07, 0.62))      # (round 4: 0.45 hardly showed; the feet plant)
 	return ImageTexture.create_from_image(img)
 
 
@@ -3277,6 +3282,9 @@ func _floor_banner() -> void:
 ## The department's room bases and the band's enemy tint (deeper floors look more taken over).
 func _apply_band_look() -> void:
 	var look := str(sim.band.get("look", "")) if sim.floor_mode else ""
+	if look != _room_view.look:
+		# (style A, phase 2: the shadows are the department's own flat tone, _shadow_texture)
+		_shadow_tex.clear()
 	_room_view.look = look
 	_room_front.look = look
 	var tint := Color(str(sim.band.get("tint", "#FFFFFF"))) if sim.floor_mode else Color.WHITE
