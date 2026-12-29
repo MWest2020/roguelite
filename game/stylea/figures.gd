@@ -170,7 +170,7 @@ const DISSOLVE := "shader_type canvas_item;
 uniform int level = 0;
 const int BAYER[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
 void fragment() {
-	ivec2 p = ivec2(floor(UV / TEXTURE_PIXEL_SIZE));
+	ivec2 p = ivec2(floor(UV * vec2(textureSize(TEXTURE, 0))));
 	if (BAYER[(p.y % 4) * 4 + (p.x % 4)] < level) {
 		COLOR.a = 0.0;
 	}

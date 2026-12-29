@@ -1080,6 +1080,11 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
             out = np.zeros_like(legs)
             out[yl:] = legs[yl:]
             dy = yl - yu
+            # (what of the upper body would land above the cell, a fist raised high, stays: the upper body
+            # sits that much lower and loses as many rows at the waist instead)
+            top = np.where(upper[:yu, :, 3].any(1))[0]
+            if len(top) and top[0] + dy < 0:
+                dy = -int(top[0])
             for y in range(0, yu):
                 ty = y + dy
                 if 0 <= ty < yl:
