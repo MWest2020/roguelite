@@ -5171,6 +5171,8 @@ func _a_hero_id() -> String:
 const A_ARRIVE := 15
 ## Phase 2: the least ticks between two white hit frames of one figure.
 const A_FLASH_GAP := 15
+## Phase 2: the least ticks between two hit recoils of one figure (the white frame comes with every hit).
+const A_RECOIL_GAP := 30
 ## Phase 2: world units a frame a figure's smoothed way must cover for it to walk (not run on the spot).
 const A_WALK_MIN := 0.3
 
@@ -5184,7 +5186,7 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	if _a_state.size() > 512:
 		_a_state.clear()
 	if not _a_state.has(id):
-		_a_state[id] = ["d", 0.0, false, "idle", 0, -1, -1, -1000, -1, StyleFigures.facing(), false, "", Vector2.ZERO, false, -1, "", -1000, -1, true, Vector2.ZERO]
+		_a_state[id] = ["d", 0.0, false, "idle", 0, -1, -1, -1000, -1, StyleFigures.facing(), false, "", Vector2.ZERO, false, -1, "", -1000, -1, true, Vector2.ZERO, -1000, -1, true]
 	var st: Array = _a_state[id]
 	# The world holds (a hit-stop, a pause): the figure holds its frame, it does not fall to idle.
 	# (phase 2: the floor's corruption stage and a boss's late phase may give it another skin)
@@ -5289,7 +5291,15 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	var hit_ticks := StyleFigures.HIT_TICKS + (6 if en.rank[k] >= 1 else 0)
 	var since: int = sim.tick - en.hurt_tick[k]
 	var hurt: bool = en.hurt_tick[k] >= 0 and since >= 0 and since < hit_ticks
-	if hurt and (clip == "idle" or clip == "walk"):
+	# (phase 2, the gate: under steady fire every hit swapped in the recoil and a figure twitched at
+	# 4 Hz and never finished a step; the recoil plays for a hit at least A_RECOIL_GAP ticks after the
+	# last recoil began (st[20]), decided once per hit (st[21], st[22]); the white frame stays)
+	if hurt and int(st[21]) != int(en.hurt_tick[k]):
+		st[21] = int(en.hurt_tick[k])
+		st[22] = int(en.hurt_tick[k]) - int(st[20]) >= A_RECOIL_GAP
+		if st[22]:
+			st[20] = int(en.hurt_tick[k])
+	if hurt and bool(st[22]) and (clip == "idle" or clip == "walk"):
 		clip = "hit"
 		fk = StyleFigures.hit_frame(_afig.frames(fid, st[0], "hit").size(), since, hit_ticks)
 	if plants and en.mp_v[k].length_squared() > 0.01:
