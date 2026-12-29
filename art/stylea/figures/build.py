@@ -49,7 +49,11 @@ FACINGS = ["s", "d", "u"]
 # Columns past the sixteen of the first sheets (phase 1b, made by rule from the frames beside them):
 # 16 the way into the windup, 17 the windup's second hold drawing (it alternates with column 10
 # while the pose is held), 18 the hit's second drawing (the way back up).
-NC = 23
+NC = 25
+# Third pass (motion gate 3): columns 23 and 24 are the held pull-back's third and fourth drawings (by rule, live()): the
+# hold loops over 10, 17, 23, 24. A figure's `<id>-fix` and `<id>-fix2` pictures (rows of four, each row starting with a
+# ready stance) hold single poses drawn again; fixes "src" names them as "fix:n" (n counts through the picture in reading
+# order), a boss's "mv_src" does the same for a move's poses.
 # Phase 1b, second pass: a figure's `<id>-blow` picture (three rows of six: the ready stance, the pull-back, the contact,
 # just after it, the recovery, the way back up) and `<id>-hurt` picture (three rows of four: the ready stance, the
 # recoil, the stagger, the way back up) fill these columns (fixes "src" names another source per row and column:
@@ -377,6 +381,105 @@ def push(s, facing):
     return out
 
 
+def _violet(s):
+    r, g, b = [s[..., i].astype(int) for i in range(3)]
+    return (s[..., 3] > 0) & (r > g + 8) & (b > g + 12) & (b >= r - 4) & (b < 170)
+
+
+def _shift(m, dy, dx):
+    out = np.zeros_like(m)
+    h, w = m.shape[:2]
+    ys, xs = slice(max(dy, 0), h + min(dy, 0)), slice(max(dx, 0), w + min(dx, 0))
+    yd, xd = slice(max(-dy, 0), h + min(-dy, 0)), slice(max(-dx, 0), w + min(-dx, 0))
+    out[ys, xs] = m[yd, xd]
+    return out
+
+
+def live(s, level, opts=None):
+    """A held pose's other drawings, by rule (the hold loops over levels 0-3): a pixel of breath on the odd levels
+    (sink), what possesses moving at the collar (the violet tentacles a pixel up, sideways, up), and the raised limb
+    with what it holds a pixel (level 1, 2) or two (level 3) further into the pull-back: away from the body's middle.
+    Returns the sprite and how many columns it grew on the left. `opts` (fixes "live", per row): "limb": false keeps
+    the limbs still, "dir": [dy, dx] names the limb's direction, "r": the opening's radius (what is thinner is a limb),
+    "tent": false keeps the tentacles still."""
+    opts = opts or {}
+    if level == 0:
+        return s, 0
+    P = 3
+    big = np.zeros((s.shape[0] + P, s.shape[1] + 2 * P, 4), np.uint8)
+    big[P:, P:-P] = s
+    a = big[..., 3] > 0
+    h = s.shape[0]
+    out = big.copy()
+
+    def move(part, dy, dx):
+        """`part` (a mask) moved; what it leaves stays where it touches the rest of the figure (no hole at the joint)."""
+        if not part.any() or (dy == 0 and dx == 0):
+            return
+        src = out.copy()
+        rest = (out[..., 3] > 0) & ~part
+        new = _shift(part, dy, dx)
+        left = part & ~new
+        joint = left & ndi.binary_dilation(rest, np.ones((3, 3)))
+        out[left & ~joint] = 0
+        moved = np.zeros_like(out)
+        ys, xs = np.where(part)
+        moved[ys + dy, xs + dx] = src[ys, xs]
+        out[new] = moved[new]
+    # (the body: the largest piece of what is thick; limbs and what they hold: the rest above the hips)
+    r = int(opts.get("r", 4))
+    yy, xx = np.ogrid[-r:r + 1, -r:r + 1]
+    disk = yy * yy + xx * xx <= r * r + 1
+    core = ndi.binary_opening(a, disk)
+    labc, n = ndi.label(core)
+    if n > 1:
+        area = ndi.sum(core, labc, range(1, n + 1))
+        core = labc == int(np.argmax(area)) + 1
+    core = ndi.binary_dilation(core, np.ones((3, 3))) & a
+    vio = _violet(big)
+    tent = ndi.binary_dilation(vio, np.ones((3, 3))) & a & (vio | (big[..., :3] == INK).all(-1)) & ~core
+    limb = a & ~core & ~tent
+    limb[P + int(h * float(opts.get("below", 0.6))):] = False
+    labl, n = ndi.label(limb, structure=np.ones((3, 3)))
+    cy, cx = [float(v.mean()) for v in np.where(core)] if core.any() else (h / 2, big.shape[1] / 2)
+    step = {1: 1, 2: 1, 3: 2}[level]
+    if opts.get("limb", True):
+        for i in range(1, n + 1):
+            part = labl == i
+            if part.sum() < int(opts.get("min", 10)):
+                continue
+            ys, xs = np.where(part)
+            if "dir" in opts:
+                dy, dx = opts["dir"]
+            else:
+                vy, vx = ys.mean() - cy, xs.mean() - cx
+                d = max(float(np.hypot(vx, vy)), 1.0)
+                dy, dx = int(round(vy / d)), int(round(vx / d))
+            for _ in range(step):
+                # (a pixel at a time: the joint closes behind every step)
+                move(part, dy, dx)
+                part = _shift(part, dy, dx)
+    if opts.get("tent", True) and tent.any():
+        labt, n = ndi.label(tent, structure=np.ones((3, 3)))
+        for i in range(1, n + 1):
+            part = labt == i
+            # (each tentacle its own way: up on the odd levels, outward on level 2)
+            xs = np.where(part)[1]
+            side = 1 if xs.mean() > cx else -1
+            dy, dx = [(0, 0), (-1, 0), (0, side), (-1, side)][level] if i % 2 else [(0, 0), (0, side), (-1, 0), (0, 0)][level]
+            move(part & (out[..., 3] > 0), dy, dx)
+    cols_ = np.where((out[..., 3] > 0).any(0))[0]
+    rows_ = np.where((out[..., 3] > 0).any(1))[0]
+    grew = P - int(cols_.min())
+    res = out[rows_.min():, cols_.min():cols_.max() + 1]
+    if level % 2 and opts.get("breath", True):
+        w0 = res.shape[1]
+        res = sink(res, 1)
+        if res.shape[1] != w0:
+            grew = 0
+    return res, grew
+
+
 def crop(s):
     a = s[..., 3] > 0
     if not a.any():
@@ -698,7 +801,7 @@ def stand_height(row):
     return int(np.median([s.shape[0] for s in row]))
 
 
-def build_moves(fid, palette, cols, fx, target, check, fw=1.0):
+def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None):
     """A boss's other attacks: `src/<id>-move-<attack>.*` (three rows of three: side, front, back;
     windup, strike, follow-through) -> `<id>-moves.png` (three rows, three columns per attack, in
     the attacks' alphabetical order) and its glow sheet. Returns the "moves" table of figures.json:
@@ -761,6 +864,22 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0):
                         mm = (band[..., 0] == ca[0]) & (band[..., 1] == ca[1]) & (band[..., 2] == ca[2]) & (band[..., 3] > 0)
                         band[..., :3][mm] = cb
                 row.append(spr)
+            # (third pass: single poses drawn again, fixes "mv_src": {attack: {row: {pose: "fix:n"}}}; pose 5 is the drawing
+            # between the windup and the blow ("into"), which no first picture has)
+            into = None
+            for k_, ref_ in fx.get("mv_src", {}).get(mid, {}).get(FACINGS[r], {}).items():
+                kind_, n_ = ref_.split(":")
+                spr = ink(extra[kind_][int(n_)], palette) if kind_ != "main" else cols[r][int(n_)]
+                if kind_ != "main" and mid not in own and f"{mid}:{FACINGS[r]}{k_}" not in own:
+                    spr = ink(head_swap(cols[r][0], spr), palette)
+                if int(k_) == 5:
+                    into = spr
+                else:
+                    row[int(k_)] = spr
+                    lf[r][int(k_)] = 0
+            for k_ in fx.get("mv_mirror", {}).get(mid, {}).get(FACINGS[r], []):
+                row[int(k_)] = row[int(k_)][:, ::-1]
+            row.append(into)
             out.append(row)
         # Eight drawings a row: the way into the windup, its two hold drawings, the blow, the held blow's second drawing
         # (by rule), the drawing between blow and follow-through, the follow-through, the way back up.
@@ -769,12 +888,20 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0):
         for r, row in enumerate(out):
             fac = FACINGS[r]
             hold2 = ink(sink(row[1], 1) if still else push(row[1], fac), palette)
+            into = row[-1]
+            lv = [live(row[0], lvl, fx.get("mv_live", {}).get(mid, {}).get(fac, fx.get("mv_live", {}).get(mid, {}).get("all"))) for lvl in (1, 2, 3)]
+            holds = [ink(x[0], palette) for x in lv]
             if per == 5:
-                r8 = [ink(sink(row[0], 2), palette), row[0], ink(sink(row[0], 1), palette), row[1], hold2, row[2], row[3], row[4]]
-                l8 = [lf[r][i] for i in (0, 0, 0, 1, 1, 2, 3, 4)]
+                r8 = [ink(sink(row[0], 2), palette), row[0]] + holds + [row[1], hold2, row[2], row[3], row[4]]
+                l8 = [lf[r][i] for i in (0, 0, 0, 0, 0, 1, 1, 2, 3, 4)]
             else:
-                r8 = [ink(sink(row[0], 2), palette), row[0], ink(sink(row[0], 1), palette), row[1], hold2, row[2], row[2], ink(sink(row[2], 1), palette)]
-                l8 = [lf[r][i] for i in (0, 0, 0, 1, 1, 2, 2, 2)]
+                r8 = [ink(sink(row[0], 2), palette), row[0]] + holds + [row[1], hold2, row[2], row[2], ink(sink(row[2], 1), palette)]
+                l8 = [lf[r][i] for i in (0, 0, 0, 0, 0, 1, 1, 2, 2, 2)]
+            if into is not None:
+                # (the blow's first drawing is the way into it; its second the blow itself: they alternate every four
+                # ticks, the blow lasts nine: way in, blow, a tick of the way in again on the way out)
+                r8[5], r8[6] = into, row[1]
+                l8[5] = 0
             l8 = [int(round(v / sp * f)) for v in l8]
             l8 = [v if v >= 2 else 0 for v in l8]
             # Where a pose stands: its body's middle over the foot point; fixes "move_foot" names a foot instead
@@ -785,14 +912,17 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0):
                 m8 = [feet_at(x, which if fac == "s" else "mid") - base if l8[i] == 0 else body_x(x) for i, x in enumerate(r8)]
             else:
                 m8 = [body_x(x) for x in r8]
-            m8[0] = m8[2] = m8[1]
-            m8[4] = m8[3] + push_dx(r8[3])
+            m8[0] = m8[1]
+            for i_ in (2, 3, 4):
+                m8[i_] = m8[1] + lv[i_ - 2][1]
+            if into is None:
+                m8[6] = m8[5] + push_dx(r8[5])
             rows8.append(r8)
             lift8.append(l8)
             mid8.append(m8)
         sprites[mid], lifts[mid], mids[mid] = rows8, lift8, mid8
         print(f"  {name}: read at pitch {sp:.2f}, x{f:.2f} (head fit {best[0]:.2f})")
-    NM = 8
+    NM = 10
     half = max(int(np.ceil(max(mids[k][r][i], s.shape[1] - mids[k][r][i]))) for k, m in sprites.items() for r, row in enumerate(m) for i, s in enumerate(row)) + 1
     top = max(s.shape[0] + lifts[k][r][i] for k, m in sprites.items() for r, row in enumerate(m) for i, s in enumerate(row)) + 1
     cw, ch = (half * 2 + 3) // 4 * 4, (top + 1 + 3) // 4 * 4
@@ -808,8 +938,10 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0):
                 sheet.alpha_composite(Image.fromarray(spr, "RGBA"), (x, r * ch + foot[1] - spr.shape[0] - lifts[mid][r][k]))
         b = n * NM
         table[mid] = {"sheet": f"figures/{fid}-moves.png", "glow": f"figures/{fid}-moves-glow.png", "cell": [cw, ch], "foot": list(foot),
-                      "wind": [b, b + 1, b + 2], "strike": [b + 3, b + 4, b + 5, b + 6], "recover": [b + 7]}
+                      "wind": [b, b + 1, b + 2, b + 3, b + 4], "strike": [b + 5, b + 6, b + 7, b + 8], "recover": [b + 9]}
     px = np.asarray(sheet).copy()
+    sheet_ops(px, [o for o in fx.get("ops", []) if o.get("sheet") == "moves"], cw, ch, foot)
+    sheet = Image.fromarray(px, "RGBA")
     sheet.save(OUT / "figures" / f"{fid}-moves.png", optimize=True)
     g = np.zeros_like(px)
     gm = np.zeros(px.shape[:2], bool)
@@ -823,6 +955,100 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0):
         bg.alpha_composite(sheet)
         bg.resize((sheet.width * 4, sheet.height * 4), Image.NEAREST).save(check / f"{fid}-moves.png")
     return table
+
+
+def sheet_ops(px, ops, cw, ch, foot):
+    """Hand fixes on a finished sheet, as data (fixes "ops", in order). A cell is [row, column]; a box is [x0, y0, x1, y1]
+    and a point [x, y], both counted from the cell's foot point (x to the right, y down: above the floor is negative),
+    x1 and y1 not included.
+      {"op": "paste", "from": cell, "box": box, "to": cell or [cells], "at": point, "flip": bool, "under": bool, "only": bool}
+          a piece of one cell laid in another with its top left at "at" ("under": only where nothing is drawn yet;
+          "only": only where something is drawn already); "at" may be left out (the same place)
+      {"op": "erase", "at": cell or [cells], "box": box, "colours": ["#RRGGBB", ...]}   (only those colours, when named)
+      {"op": "move", "at": cell, "box": box, "by": [dx, dy]}     a piece moved inside its cell
+      {"op": "cell", "to": cell or [cells], "from": cell, "by": [dx, dy]}   a whole drawing copied over another
+      {"op": "loose", "at": cell or [cells], "keep": n}          drops every piece not joined to the largest `n` (default 1)
+      {"op": "recolour", "at": cell or [cells], "box": box, "map": {"#from": "#to"}}
+      {"op": "ink", "at": cell or [cells]}                       the outline drawn again after an edit
+    "sheet": "moves" names a boss's moves sheet (the columns count through all its attacks)."""
+    hx = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+
+    def cells(v):
+        return [v] if isinstance(v[0], int) else v
+
+    def view(cell):
+        r, c = cell
+        return px[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw]
+
+    def box_of(b):
+        x0, y0, x1, y1 = b
+        return max(foot[1] + y0, 0), min(foot[1] + y1, ch), max(foot[0] + x0, 0), min(foot[0] + x1, cw)
+    for o in ops:
+        kind = o["op"]
+        if kind == "paste":
+            y0, y1, x0, x1 = box_of(o["box"])
+            piece = view(o["from"])[y0:y1, x0:x1].copy()
+            if o.get("flip"):
+                piece = piece[:, ::-1]
+            for cell in cells(o["to"]):
+                ax, ay = o.get("at", [o["box"][0], o["box"][1]])
+                dst = view(cell)[foot[1] + ay:foot[1] + ay + piece.shape[0], foot[0] + ax:foot[0] + ax + piece.shape[1]]
+                m = piece[..., 3] > 0
+                if o.get("under"):
+                    m &= dst[..., 3] == 0
+                if o.get("only"):
+                    m &= dst[..., 3] > 0
+                dst[m] = piece[m]
+        elif kind == "erase":
+            for cell in cells(o["at"]):
+                y0, y1, x0, x1 = box_of(o.get("box", [-cw, -ch, cw, ch]))
+                part = view(cell)[y0:y1, x0:x1]
+                m = part[..., 3] > 0
+                if "colours" in o:
+                    mm = np.zeros_like(m)
+                    for c in o["colours"]:
+                        mm |= (part[..., :3] == hx(c)).all(-1)
+                    m &= mm
+                part[m] = 0
+        elif kind == "move":
+            y0, y1, x0, x1 = box_of(o["box"])
+            v = view(o["at"])
+            piece = v[y0:y1, x0:x1].copy()
+            v[y0:y1, x0:x1] = 0
+            dx, dy = o["by"]
+            dst = v[y0 + dy:y1 + dy, x0 + dx:x1 + dx]
+            m = piece[..., 3] > 0
+            dst[m] = piece[m]
+        elif kind == "cell":
+            src = view(o["from"]).copy()
+            dx, dy = o.get("by", [0, 0])
+            for cell in cells(o["to"]):
+                v = view(cell)
+                v[:] = 0
+                v[max(dy, 0):ch + min(dy, 0), max(dx, 0):cw + min(dx, 0)] = src[max(-dy, 0):ch + min(-dy, 0), max(-dx, 0):cw + min(-dx, 0)]
+        elif kind == "loose":
+            for cell in cells(o["at"]):
+                v = view(cell)
+                labm, n = ndi.label(v[..., 3] > 0, structure=np.ones((3, 3)))
+                if n > 1:
+                    area = ndi.sum(v[..., 3] > 0, labm, range(1, n + 1))
+                    for i in np.argsort(-area)[int(o.get("keep", 1)):]:
+                        v[labm == i + 1] = 0
+        elif kind == "recolour":
+            for cell in cells(o["at"]):
+                y0, y1, x0, x1 = box_of(o.get("box", [-cw, -ch, cw, ch]))
+                part = view(cell)[y0:y1, x0:x1]
+                for a_, b_ in o["map"].items():
+                    part[..., :3][(part[..., :3] == hx(a_)).all(-1) & (part[..., 3] > 0)] = hx(b_)
+        elif kind == "ink":
+            for cell in cells(o["at"]):
+                v = view(cell)
+                a = v[..., 3] > 0
+                pad = np.pad(a, 1)
+                inner = pad[1:-1, :-2] & pad[1:-1, 2:] & pad[:-2, 1:-1] & pad[2:, 1:-1]
+                v[..., :3][a & ~inner] = INK
+        else:
+            raise SystemExit(f"unknown op {kind}")
 
 
 def rig_cfg(rg, facing, frames, palette):
@@ -894,6 +1120,7 @@ def build_figure(fid, palette, check):
     # The second pass's pictures: the blow with its in-betweens and the ready stance, and the hit.
     blow = hurt = side = blow2 = None
     lifts = {}
+    extra = {}
     if list(SRC.glob(f"{fid}-blow.*")) and not fx.get("no_blow_sheet"):
         head_ref = ink(scale(walk[1][fx.get("walk", {}).get("d", [0])[0]], fw), palette)
         blow, blow_lift = read_fit(f"{fid}-blow", 3, 6, cuts.get("blow"), head_ref, target, fw, palette, fx.get("blow_pitch"), fx.get("blow_scale"))
@@ -904,6 +1131,11 @@ def build_figure(fid, palette, check):
             # (the side row's own picture: two rows of four, one after the other)
             sd, sd_lift = read_fit(f"{fid}-side", 2, 4, cuts.get("side"), head_ref, target, fw, palette, fx.get("side_pitch"), fx.get("side_scale"), [(0, 0), (1, 3)])
             side, side_lift = sd[0] + sd[1], sd_lift[0] + sd_lift[1]
+        for kind in ("fix", "fix2"):
+            if list(SRC.glob(f"{fid}-{kind}.*")):
+                nrows = int(fx.get(kind + "_rows", 2))
+                got, got_lift = read_fit(f"{fid}-{kind}", nrows, 4, cuts.get(kind), head_ref, target, fw, palette, fx.get(kind + "_pitch"), fx.get(kind + "_scale"))
+                extra[kind] = ([x for row in got for x in row], [x for row in got_lift for x in row])
         if list(SRC.glob(f"{fid}-hurt.*")) and not fx.get("no_hurt_sheet"):
             hurt, hurt_lift = read_fit(f"{fid}-hurt", 3, 4, cuts.get("hurt"), head_ref, target, fw, palette, fx.get("hurt_pitch"), fx.get("hurt_scale"))
         # These pictures may use the walk and action sheets' colours and no others (a hoodie that came back darker
@@ -1058,8 +1290,9 @@ def build_figure(fid, palette, check):
             at_x[(r, 18)] = at_x[(r, 8)]
         if blow:
             srcs = {"blow": blow[r], "hurt": hurt[r] if hurt else None, "act": [scale(x, fa) for x in act[r]],
-                    "strike": strike[facing] if strike and facing in strike else None, "side": side, "blow2": blow2[r] if blow2 else None}
-            lf = {"blow": blow_lift[r], "hurt": hurt_lift[r] if hurt else None, "side": side_lift if side else None, "blow2": blow2_lift[r] if blow2 else None}
+                    "strike": strike[facing] if strike and facing in strike else None, "side": side, "blow2": blow2[r] if blow2 else None,
+                    **{k: v[0] for k, v in extra.items()}}
+            lf = {**{k: v[1] for k, v in extra.items()}, "blow": blow_lift[r], "hurt": hurt_lift[r] if hurt else None, "side": side_lift if side else None, "blow2": blow2_lift[r] if blow2 else None}
             mp = {c: v for c, v in SRC2.items() if hurt or not v.startswith("hurt")}
             if facing == "s":
                 # (the three-row picture draws the side row as a flat profile: the side row has its own picture)
@@ -1071,6 +1304,10 @@ def build_figure(fid, palette, check):
             hx3t = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
             fixmap = {hx3t(a_): hx3t(b_) for a_, b_ in fx.get("head_recolour", {}).items()}
             hmaps = {kind: head_map(ink(v[0], refpal), cols[r][0]) for kind, v in srcs.items() if v is not None and kind in ("blow", "blow2", "hurt", "side")}
+            for kind in extra:
+                # (a fix picture: the head colours of the row's own ready stance there, when "fix_ready" names it)
+                k0 = fx.get(kind + "_ready", {}).get(facing)
+                hmaps[kind] = head_map(ink(extra[kind][0][int(k0)], refpal), cols[r][0]) if k0 is not None else {}
             if any(hmaps.values()):
                 notes.append(f"{facing}: head colours " + str({k: len(v) for k, v in hmaps.items() if v}))
             for col, ref in mp.items():
@@ -1080,13 +1317,13 @@ def build_figure(fid, palette, check):
                 sp = head_recolour(ink(srcs[kind][int(k)], refpal), {**(hmaps.get(kind) or {}), **fixmap})
                 # (the three-row pictures draw the head a little smaller than the walk sheet: their front and back poses
                 # take the walk's head; a hit seen from the front keeps its own face)
-                swap = (kind in ("blow", "blow2") or (kind == "hurt" and facing == "u")) and col not in fx.get("own_head", {}).get(facing, [])
+                swap = (kind in ("blow", "blow2") or (kind in ("hurt", "fix", "fix2") and facing == "u") or (kind in ("fix", "fix2") and facing == "d")) and col not in fx.get("own_head", {}).get(facing, [])
                 if swap or col in fx.get("swap_head", {}).get(facing, []):
                     sp = ink(head_swap(cols[r][0], sp), palette)
                 cols[r][col] = sp
                 at_x.pop((r, col), None)
                 # (only a contact, the drawing after it and a recoil leave the floor by themselves)
-                lv = fx.get("lift", {}).get(facing, {}).get(str(col), lf[kind][int(k)] if lf.get(kind) and col in (11, 20, 13) else 0)
+                lv = fx.get("lift", {}).get(facing, {}).get(str(col), lf[kind][int(k)] if lf.get(kind) and col in (11, 19, 20, 13) else 0)
                 lifts[(r, col)] = int(lv) if lv >= 2 else 0
             if mp.get(8, "keep") != "keep":
                 # The ready stance takes the walk's head too, and in the side row the walk's drawn legs, set apart.
@@ -1102,14 +1339,14 @@ def build_figure(fid, palette, check):
             if mp.get(10, "keep") != "keep":
                 if mp.get(16, "keep") == "keep":
                     cols[r][16] = ink(sink(cols[r][10], 2), palette)
-                cols[r][17] = ink(sink(cols[r][10], 1), palette)
             for col, of in ((20, 12), (21, 8), (22, 13)):
                 if col not in mp:
                     # (no drawing for it: by rule)
                     cols[r][col] = cols[r][of] if col != 21 else ink(sink(cols[r][8], 2), palette)
                     if (r, of) in at_x:
                         at_x[(r, col)] = at_x[(r, of)]
-            cols[r][19] = ink(push(cols[r][11], facing), palette)
+            if mp.get(19, "keep") == "keep":
+                cols[r][19] = ink(push(cols[r][11], facing), palette)
             # Where a pose stands: a foot (side row: the rear one, planted through the whole blow) where the idle's is.
             idle, idle_at = cols[r][8], at_x.get((r, 8), body_x(cols[r][8]))
             for col, ref in mp.items():
@@ -1119,11 +1356,18 @@ def build_figure(fid, palette, check):
                 if which == "body":
                     continue
                 at_x[(r, col)] = feet_at(cols[r][col], which) + idle_at - feet_at(idle, which) - float(fx.get("nudge", {}).get(facing, {}).get(str(col), 0))
-            for col, of in ((16, 10), (17, 10), (19, 11)):
+            # The held pull-back's other drawings (the hold loops over 10, 17, 23, 24).
+            grew = {}
+            for lvl, col in ((1, 17), (2, 23), (3, 24)):
+                got, grew[col] = live(cols[r][10], lvl, fx.get("live", {}).get(facing))
+                cols[r][col] = ink(got, palette)
+            for col, of in ((16, 10), (17, 10), (23, 10), (24, 10), (19, 11)):
                 if col in mp and mp[col] != "keep":
                     continue
                 if (r, of) in at_x:
-                    at_x[(r, col)] = at_x[(r, of)] + (push_dx(cols[r][11]) if col == 19 else 0)
+                    at_x[(r, col)] = at_x[(r, of)] + (push_dx(cols[r][11]) if col == 19 else 0) + grew.get(col, 0)
+                elif col in grew:
+                    at_x[(r, col)] = body_x(cols[r][of]) + grew[col]
                 else:
                     at_x.pop((r, col), None)
                 lifts[(r, col)] = lifts.get((r, of), 0)
@@ -1133,6 +1377,7 @@ def build_figure(fid, palette, check):
             cols[r][20] = cols[r][12]
             cols[r][21] = ink(sink(cols[r][8], 2), palette)
             cols[r][22] = cols[r][13]
+            cols[r][23] = cols[r][24] = cols[r][17]
             if (r, 8) in at_x:
                 at_x[(r, 21)] = at_x[(r, 8)]
     # One cell for all: the body's middle on the foot point's x, the soles on its y.
@@ -1193,6 +1438,7 @@ def build_figure(fid, palette, check):
             ca, cb = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in (a, b)]
             m = (band[..., 0] == ca[0]) & (band[..., 1] == ca[1]) & (band[..., 2] == ca[2]) & (band[..., 3] > 0)
             band[..., :3][m] = cb
+    sheet_ops(px, [o for o in fx.get("ops", []) if o.get("sheet", "main") == "main"], cw, ch, foot)
     for row, col, x, y, colour in fx.get("px", []):
         px[row * ch + y, col * cw + x] = (0, 0, 0, 0) if colour is None else tuple(int(colour[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
     sheet = Image.fromarray(px, "RGBA")
@@ -1214,7 +1460,7 @@ def build_figure(fid, palette, check):
     end = "down" if cls == "hero" else "freed"
     meta = {"sheet": f"figures/{fid}.png", "class": cls, "cell": [cw, ch], "foot": list(foot), "cols": NC, "height": stand,
             "stride": stride, "facings": FACINGS,
-            "clips": {"walk": list(range(8)), "idle": [8, 9], "wind": [10] if cls == "hero" else [16, 10, 17], "strike": [11, 19, 20, 12], "recover": [21], "hit": [13, 22, 18], end: [14, 15]}}
+            "clips": {"walk": list(range(8)), "idle": [8, 9], "wind": [16, 10] if cls == "hero" else [16, 10, 17, 23, 24], "strike": [11, 19, 20, 12], "recover": [21], "hit": [13, 22, 18], end: [14, 15]}}
     meta["clips"].update(fx.get("clips", {}))
     if cls != "hero":
         # What glows: the cyan of what possesses, never in the freed frames.
@@ -1230,7 +1476,7 @@ def build_figure(fid, palette, check):
         # Where worn items attach, per row and column (anchors.py), from the sheet as it is written.
         meta["anchors"] = anchors_mod.anchors(px, cw, ch, foot, FACINGS)
     if cls == "boss":
-        moves = build_moves(fid, palette, cols, fx, target, check, fw)
+        moves = build_moves(fid, palette, cols, fx, target, check, fw, {k: [ink(x, refpal) for x in v[0]] for k, v in extra.items()})
         if moves:
             meta["moves"] = moves
     lo, hi = CLASS_RANGE[cls]
