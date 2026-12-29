@@ -1368,6 +1368,12 @@ func _floor_ui() -> void:
 				# (style A: on the plinth's front, not under it where the player stands)
 				var at := GameView.to_view(p.pos) + Vector2(0, 9.75 if GameView.style_a else 16.0)
 				var tw := GameView.text_size(_small, tag, SMALL_SIZE).x if _small != null else 0.0
+				if GameView.style_a:
+					# (the HUD is drawn over the figures: a tag the player stands in front of is
+					# left out, the prompt names the price)
+					var feet := GameView.to_view(sim.player_pos)
+					if Rect2(feet.x - 11.0, feet.y - 42.0, 22.0, 46.0).intersects(Rect2(at.x - tw / 2.0 - 3.0, at.y - 8.0, tw + 6.0, 11.0)):
+						continue
 				_text_plate(Rect2(floorf(at.x - tw / 2.0 - 2), at.y - 7, ceilf(tw) + 4, 9), Vector2(floorf(at.x - tw / 2.0), at.y), tw, 3, 8, 3, _c("ink"))
 				_say(_small, SMALL_SIZE, tag, Vector2(floorf(at.x - tw / 2.0), at.y), _c("uptime-on") if sim.budget >= p.text else _c("wall"))
 	for pp in _pops:
@@ -1479,6 +1485,9 @@ func _ticker(title: String, lines: PackedStringArray, left: float, title_colour 
 		# (third gate round: under the band it covered the back wall and the door: it sits at
 		# the bottom of the room, over the front wall)
 		top = GameView.SIZE.y - h - 13.0
+		if _say_time > 0.0 or _lore_time > 0.0 or _note_time > 0.0:
+			# (a dialogue plate or a text panel is open down there: the ticker hangs under the band)
+			top = BAND + 3.0
 		a = 1.0
 	var box := ticker_box(w, top, h)
 	if GameView.style_a:
@@ -1923,7 +1932,9 @@ func _sheet_extras(box: Rect2, top: float) -> void:
 	if not chars.is_empty():
 		var ch: Dictionary = chars[clampi(character, 0, chars.size() - 1)]
 		var rel := str(ch.get("portrait", ""))
-		if not rel.is_empty() and ResourceLoader.exists(pack.dir + rel):
+		if AUi.figures(pack) != null and AUi.bust(self, pack, ch, Vector2(box.end.x - 78.0, top + 10.0), 3, _c("slate"), _c("desk")) != Vector2.ZERO:
+			pass
+		elif not rel.is_empty() and ResourceLoader.exists(pack.dir + rel):
 			var por := pack.texture(rel)
 			var at := GameView.snap(Vector2(box.end.x - 12.0 - por.get_width(), top + 12.0))
 			AUi.panel(self, Rect2(at, por.get_size()).grow(2.0 * AUi.PX), _c("ink"), _c("desk"), _c("ink"))
@@ -2046,12 +2057,24 @@ func _intro() -> void:
 	if not chars.is_empty():
 		desc = _wrap_words(_small, SMALL_SIZE, tr(str(chars[clampi(character, 0, chars.size() - 1)].get("desc", ""))), w)
 	var char_h := 10.0 + 12.0 + 12.0 + desc.size() * 9.0 + 12.0 if not chars.is_empty() else 0.0
+	# Style A (the gate's fourth round): the four heroes stand in the row as busts, the panel
+	# is a screen in the menus' bezel with the HUD hidden behind it, and the gaps are tighter
+	# so it all fits with a margin.
+	var a := GameView.style_a
+	var busts := a and not chars.is_empty() and AUi.figures(pack) != null
+	if a and not chars.is_empty():
+		char_h += (14.0 if busts else 0.0) - 2.0
 	# The panel grows with its text and sits in the middle of the room.
 	# (style A: the big face is a quarter taller; the panel is as tall as the screen allows, so the lines keep their 16 pixels)
 	var lore_step := 9.75 if GameView.style_a else 12.0
-	var h := (16.0 if not title.is_empty() else 0.0) + 15.0 + lore.size() * lore_step + char_h + 22.0 + rows.size() * (9.0 if GameView.style_a else 10.0) + (19.0 if GameView.style_a else 24.0) + (money.size() * 9.0 + 4.0 if not money.is_empty() else 0.0)
+	var h := (16.0 if not title.is_empty() else 0.0) + 15.0 + lore.size() * lore_step + char_h + (17.0 if a else 22.0) + rows.size() * (9.0 if a else 10.0) + (16.0 if a else 24.0) + (money.size() * 9.0 + 4.0 if not money.is_empty() else 0.0)
 	var box := Rect2(floorf((GameView.SIZE.x - INTRO_WIDTH) / 2.0), floorf(BAND + (GameView.SIZE.y - BAND - h) / 2.0), INTRO_WIDTH, h)
-	_plate(box, Color(_c("night"), 0.94), _c("slate"))
+	if a:
+		box.position.y = floorf((GameView.SIZE.y - h) / 2.0)
+		draw_rect(Rect2(Vector2.ZERO, Vector2(GameView.SIZE)), AUi.DEEP)
+		AUi.bezel(self, box, _c("night"), _c("slate"))
+	else:
+		_plate(box, Color(_c("night"), 0.94), _c("slate"))
 	var x := box.position.x + 10.0
 	var y := box.position.y + 15.0
 	if not title.is_empty():
@@ -2066,27 +2089,33 @@ func _intro() -> void:
 	_char_rects.clear()
 	if not chars.is_empty():
 		AUi.fill(self, Rect2(x, y - 3.0, w, 1), _c("slate"))
-		y += 10.0
-		_say(_small, SMALL_SIZE, tr("UI_CHARACTER"), Vector2(x, y), _c("wall"))
+		y += 8.0 if a else 10.0
+		_say(_small, SMALL_SIZE, tr("UI_CHARACTER"), Vector2(x, y), AUi.LABEL if a else _c("wall"))
 		y += 12.0
 		var cell := w / chars.size()
 		for k in chars.size():
 			var on := k == character
 			var label := "%s %d %s" % [">" if on else " ", k + 1, tr(str(chars[k].get("name", "")))]
 			var at := Vector2(x + k * cell, y)
+			if busts:
+				# (the bust in an orange frame when it is the chosen one, the name beside it)
+				AUi.bust(self, pack, chars[k], at + Vector2(0, -8.0), 1, _c("slate") if on else _c("ink"), _c("player") if on else _c("slate"))
+				_say(_small, SMALL_SIZE, "%d %s" % [k + 1, tr(str(chars[k].get("name", "")))], at + Vector2(28.0, 6.0), _c("player") if on else _c("desk"))
+				_char_rects.append(Rect2(at.x, at.y - 10.0, cell, 26.0))
+				continue
 			_say(_small, SMALL_SIZE, label, at, _c("player") if on else _c("desk"))
 			# Generous tap targets: the whole cell, a line above and below the name.
 			_char_rects.append(Rect2(at.x, at.y - 12.0, cell, 18.0))
-		y += 12.0
+		y += 26.0 if busts else 12.0
 		for line in desc:
 			_say(_small, SMALL_SIZE, line, Vector2(x, y), _c("paper"))
 			y += 9.0
 		_say(_small, SMALL_SIZE, tr("UI_CHARACTER_TOUCH" if touch_on else "UI_CHARACTER_KEYS"), Vector2(x, y + 1.0), _c("wall"))
 		y += 12.0
 	AUi.fill(self, Rect2(x, y - 3.0, w, 1), _c("slate"))
-	y += 10.0
-	_say(_small, SMALL_SIZE, tr("UI_CONTROLS"), Vector2(x, y), _c("wall"))
-	y += 12.0
+	y += 8.0 if a else 10.0
+	_say(_small, SMALL_SIZE, tr("UI_CONTROLS"), Vector2(x, y), AUi.LABEL if a else _c("wall"))
+	y += 9.0 if a else 12.0
 	for r in rows:
 		_say(_small, SMALL_SIZE, r[0], Vector2(x, y), _c("desk"))
 		_say(_small, SMALL_SIZE, r[1], Vector2(x + key_w + 10.0, y), _c("paper"))
@@ -2127,9 +2156,60 @@ static func intro_rows(device: String) -> Array:
 ## The options menu: a dark panel with the title, the two control presets and the two languages
 ## (the chosen ones marked and in the player's orange) and the keys. The language heading is in
 ## both languages, so it can be found in either.
+## Style A's settings (the gate's fourth round: "a plain text list"): rows from the left as in
+## the pause menu, the row in focus on the amber bar, a box per choice (filled when it is the
+## one in use), the two volumes as ten blocks, the headings small over their rows.
+const BOX_OFF: Array[String] = ["ooooooooo", "o.......o", "o.......o", "o.......o", "o.......o", "o.......o", "o.......o", "o.......o", "ooooooooo"]
+const BOX_ON: Array[String] = ["ooooooooo", "o.......o", "o.xxxxx.o", "o.xxxxx.o", "o.xxxxx.o", "o.xxxxx.o", "o.xxxxx.o", "o.......o", "ooooooooo"]
+func _options_a(box: Rect2) -> void:
+	AUi.bezel(self, box.grow(2.0), _c("night"), _c("slate"), true)
+	var x := box.position.x + 22.0
+	if option_focus >= 0 and option_focus < OPTION_Y.size():
+		var bar := AUi.snap(Rect2(box.position.x + 14, OPTION_Y[option_focus] - 13.5, box.size.x - 28, 18))
+		draw_rect(bar, AUi.PICK)
+		draw_rect(Rect2(bar.position, Vector2(3.0 * AUi.PX, bar.size.y)), _c("player"))
+	_say(_font, FONT_SIZE, tr("UI_OPTIONS"), Vector2(x, box.position.y + 19.0), _c("player"))
+	var heads := {0: "UI_CONTROLS", 2: "UI_LANGUAGE", 4: "UI_MUSIC", 5: "UI_SFX"}
+	for k in heads:
+		_say(_small, SMALL_SIZE, tr(heads[k]), Vector2(x, OPTION_Y[k] - 17.0), AUi.LABEL)
+	var k := 0
+	var choices := []
+	for id in OPTION_KEYS:
+		choices.append([tr(OPTION_KEYS[id]), id == scheme])
+	for id in LOCALE_KEYS:
+		choices.append([tr(LOCALE_KEYS[id]), TranslationServer.get_locale().begins_with(id)])
+	for c in choices:
+		var on: bool = c[1]
+		var col := _c("player") if on else _c("paper")
+		AUi.stamp(self, Vector2(x, OPTION_Y[k] - 9.0), PackedStringArray(BOX_ON if on else BOX_OFF), {"o": col, "x": col})
+		_say(_font, FONT_SIZE, str(c[0]), Vector2(x + 14.0, OPTION_Y[k]), col)
+		k += 1
+	var vols := [[music_volume, music_muted or music_volume <= 0, "UI_MUSIC_OFF"], [sfx_volume, sfx_muted or sfx_volume <= 0, "UI_SFX_OFF"]]
+	for j in 2:
+		var y: float = OPTION_Y[4 + j]
+		var off: bool = vols[j][1]
+		var o := AUi.to_px(Vector2(x, y)) - Vector2(0, 11)
+		for b in 10:
+			draw_rect(AUi.px_rect(o.x + b * 13, o.y, 10, 10), _c("ink"))
+			draw_rect(AUi.px_rect(o.x + b * 13 + 1, o.y + 1, 8, 8), _c("player") if not off and b < int(vols[j][0]) else _c("uptime-off"))
+		_say(_font, FONT_SIZE, tr(vols[j][2]) if off else tr("UI_MUSIC_VOLUME") % (int(vols[j][0]) * 10), Vector2(x + 106.0, y), _c("wall") if off else _c("player"))
+	var hc := _c("player") if hints else _c("paper")
+	AUi.stamp(self, Vector2(x, OPTION_Y[6] - 9.0), PackedStringArray(BOX_ON if hints else BOX_OFF), {"o": hc, "x": hc})
+	_say(_font, SMALL_FONT_UI, tr("UI_HINTS_ON" if hints else "UI_HINTS_OFF"), Vector2(x + 14.0, OPTION_Y[6]), hc)
+	if title_line:
+		AUi.stamp(self, Vector2(x + 1.0, OPTION_Y[7] - 8.0), PackedStringArray(PixelUi.LINE_ICONS["title"]), {"o": _c("desk")})
+		_say(_font, SMALL_FONT_UI, tr("UI_OPTIONS_TO_TITLE_TOUCH" if touch_on else "UI_OPTIONS_TO_TITLE"), Vector2(x + 14.0, OPTION_Y[7]), _c("desk"))
+	var keys := _wrap(_small, SMALL_SIZE, tr("UI_OPTIONS_KEYS_TOUCH" if touch_on else "UI_OPTIONS_KEYS") + ("" if touch_on else "   " + tr("UI_OPTIONS_KEYS_MUSIC") + "   " + tr("UI_OPTIONS_KEYS_SFX") + "   " + tr("UI_OPTIONS_KEYS_HINTS")), box.size.x - 24.0)
+	for j in keys.size():
+		_say_centred(_small, SMALL_SIZE, keys[j], box.end.y - 9.0 - (keys.size() - 1 - j) * 10.0, AUi.LABEL)
+
+
 func _options() -> void:
 	var box := OPTIONS_PANEL
 	AUi.veil(self, Rect2(0, BAND, GameView.SIZE.x, GameView.SIZE.y - BAND), Color(_c("ink"), 0.7))
+	if GameView.style_a:
+		_options_a(box)
+		return
 	if GameView.style_a:
 		AUi.bezel(self, box.grow(2.0), _c("night"), _c("slate"), true)
 	else:

@@ -1088,6 +1088,13 @@ func _logo() -> void:
 	var lines := raw.split("\n", false) if raw.contains("\n") else _wrap_words(_font, 32, raw, 300.0)
 	var off := power_cut()
 	var flash := _power_flash()
+	if GameView.style_a and not lines.is_empty():
+		# Style A (the gate's fourth round: the letters crossed the furniture): the name on a
+		# dark plate, as wide as its longest line.
+		var widest := 0.0
+		for k in lines.size():
+			widest = maxf(widest, _w(_font, 32 if (k > 0 or lines.size() == 1) else 20, lines[k]) + (16.0 if k == 0 and lines.size() > 1 else 0.0))
+		AUi.panel(self, Rect2(floorf((GameView.SIZE.x - widest) / 2.0) - 12.0, 15.0, widest + 24.0, 24.0 + (lines.size() - 1) * 27.0 + 8.0), _c("ink"), _c("slate"), _c("ink"))
 	var y := 34.0
 	# (style A: the outline and the depth step by buffer pixels)
 	var u := AUi.PX if GameView.style_a else 1.0
@@ -1248,6 +1255,11 @@ func _licences() -> void:
 func _walker(ch: Dictionary, feet: Vector2, dist: float) -> void:
 	if pack == null:
 		return
+	if GameView.style_a and AUi.figures(pack) != null:
+		# Style A: the hero's own side walk, a frame every six pixels of the way.
+		_shadow(feet, 22.0)
+		if AUi.hero(self, pack, ch, feet, "s", "walk", int(dist / 4.5)):
+			return
 	var rel := str(ch.get("sprite", pack.meta.get("player", {}).get("sprite", "")))
 	if not ResourceLoader.exists(pack.dir + rel):
 		return
@@ -1274,6 +1286,11 @@ func _portrait(ch: Dictionary) -> Texture2D:
 func _sprite(ch: Dictionary, feet: Vector2, scale_: int) -> void:
 	if pack == null:
 		return
+	if GameView.style_a and AUi.figures(pack) != null:
+		# Style A: the hero as the room draws it, front idle (breathing when drawn large).
+		_shadow(feet, 22.0 * scale_)
+		if AUi.hero(self, pack, ch, feet, "d", "idle", int(_t / 0.6) if scale_ > 1 else 0, scale_):
+			return
 	var rel := str(ch.get("sprite", pack.meta.get("player", {}).get("sprite", "")))
 	if rel.is_empty() or not ResourceLoader.exists(pack.dir + rel):
 		rel = str(pack.meta.get("player", {}).get("sprite", ""))
@@ -1452,7 +1469,12 @@ func _chars() -> void:
 		AUi.frame(self, r, _c("player") if on else _c("slate"), 2.0 if on else 1.0)
 		# v0.15 the portrait (the design sheet's bust) with the walking sprite beside it.
 		var por := _portrait(ch)
-		if por != null:
+		if GameView.style_a and AUi.figures(pack) != null:
+			# Style A: a bust cut from the hero's own figure, at twice its pixels, and the
+			# figure beside it.
+			var bs := AUi.bust(self, pack, ch, Vector2(r.position.x + 6.0, r.position.y + 8.0), 2, _c("slate") if on else _c("ink"), _c("player") if on else _c("slate"))
+			_sprite(ch, Vector2(r.position.x + 6.0 + bs.x + (r.size.x - bs.x - 12.0) / 2.0 + 2.0, r.position.y + 62.0), 1)
+		elif por != null:
 			var pw := por.get_width()
 			var px := r.position.x + 6.0
 			AUi.tex(self, por, Vector2(px, r.position.y + 6.0), Color.WHITE if on else Color(0.72, 0.72, 0.78))
