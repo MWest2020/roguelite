@@ -27,6 +27,7 @@ for name in sorted(k for k in refs if not k.startswith("_")):
             "move": f"`stylea/figures/{fid}-moves.png` (this attack's columns, unless a `-mv-` picture of the attack exists; then only a reference for that picture).",
             "mv": f"`stylea/figures/{fid}-moves.png` (this attack's eight columns: the windup and two rule-made drawings of it, the blow and its rule-made second drawing, the in-between, the follow-through, the way back up).",
             "blow": f"`stylea/figures/{fid}.png` (front and back rows: columns 8-9 the ready stance, 10 pull-back, 11 contact, 20 in-between, 12 recovery, 21 the way back up; the side row of this picture is not used).",
+            "blow2": f"`stylea/figures/{fid}.png` (single poses named in `fixes/{fid}.json` under `src`; a second try of the blow picture).",
             "side": f"`stylea/figures/{fid}.png` (side row: columns 8-9 the ready stance, 16 the way into the pull-back, 10 pull-back, 11 contact, 20 in-between, 12 recovery, 21 the way back up).",
             "hurt": f"`stylea/figures/{fid}.png` (columns 13 the recoil, 22 the stagger, 18 the way back up)."}[kind]
     out += [f"## src/{sorted((HERE / 'src').glob(name + '.*'))[0].name}", "", "Used for: " + used, "",

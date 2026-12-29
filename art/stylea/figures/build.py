@@ -740,8 +740,9 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0):
             st, sp, _ = read_sprites(name, 3, per, fx.get("cuts", {}).get(mid), round(sp * fw / f, 3), 6.5)
             f = fw
         lf = sprite_lifts(name, 3, per, fx.get("cuts", {}).get(mid))
-        st = [[row[i] for i in picks] for row in st]
-        lf = [[row[i] for i in picks] for row in lf]
+        pk = [picks[f_] if isinstance(picks, dict) else picks for f_ in FACINGS]
+        st = [[row[i] for i in pk[r_]] for r_, row in enumerate(st)]
+        lf = [[row[i] for i in pk[r_]] for r_, row in enumerate(lf)]
         per = per_out
         own = fx.get("move_own_head", [])
         out = []
@@ -891,11 +892,14 @@ def build_figure(fid, palette, check):
                   "u": [crop(resize_axis(resize_axis(x, target / st[1][0].shape[0], 0), target / st[1][0].shape[0], 1)) for x in st[1]]}
         notes.append(f"strike sheet read at pitch {sp:.2f}, standing {st[0][0].shape[0]}/{st[1][0].shape[0]}")
     # The second pass's pictures: the blow with its in-betweens and the ready stance, and the hit.
-    blow = hurt = side = None
+    blow = hurt = side = blow2 = None
     lifts = {}
     if list(SRC.glob(f"{fid}-blow.*")) and not fx.get("no_blow_sheet"):
         head_ref = ink(scale(walk[1][fx.get("walk", {}).get("d", [0])[0]], fw), palette)
         blow, blow_lift = read_fit(f"{fid}-blow", 3, 6, cuts.get("blow"), head_ref, target, fw, palette, fx.get("blow_pitch"), fx.get("blow_scale"))
+        if list(SRC.glob(f"{fid}-blow2.*")):
+            # (a second try of the blow picture, for the single poses fixes "src" names as "blow2:k")
+            blow2, blow2_lift = read_fit(f"{fid}-blow2", 3, 6, cuts.get("blow2"), head_ref, target, fw, palette, fx.get("blow2_pitch"), fx.get("blow2_scale"))
         if list(SRC.glob(f"{fid}-side.*")) and not fx.get("no_side_sheet"):
             # (the side row's own picture: two rows of four, one after the other)
             sd, sd_lift = read_fit(f"{fid}-side", 2, 4, cuts.get("side"), head_ref, target, fw, palette, fx.get("side_pitch"), fx.get("side_scale"), [(0, 0), (1, 3)])
@@ -1054,8 +1058,8 @@ def build_figure(fid, palette, check):
             at_x[(r, 18)] = at_x[(r, 8)]
         if blow:
             srcs = {"blow": blow[r], "hurt": hurt[r] if hurt else None, "act": [scale(x, fa) for x in act[r]],
-                    "strike": strike[facing] if strike and facing in strike else None, "side": side}
-            lf = {"blow": blow_lift[r], "hurt": hurt_lift[r] if hurt else None, "side": side_lift if side else None}
+                    "strike": strike[facing] if strike and facing in strike else None, "side": side, "blow2": blow2[r] if blow2 else None}
+            lf = {"blow": blow_lift[r], "hurt": hurt_lift[r] if hurt else None, "side": side_lift if side else None, "blow2": blow2_lift[r] if blow2 else None}
             mp = {c: v for c, v in SRC2.items() if hurt or not v.startswith("hurt")}
             if facing == "s":
                 # (the three-row picture draws the side row as a flat profile: the side row has its own picture)
@@ -1066,7 +1070,7 @@ def build_figure(fid, palette, check):
             base, base_at = cols[r][8], at_x.get((r, 8), body_x(cols[r][8]))
             hx3t = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
             fixmap = {hx3t(a_): hx3t(b_) for a_, b_ in fx.get("head_recolour", {}).items()}
-            hmaps = {kind: head_map(ink(v[0], refpal), cols[r][0]) for kind, v in srcs.items() if v is not None and kind in ("blow", "hurt", "side")}
+            hmaps = {kind: head_map(ink(v[0], refpal), cols[r][0]) for kind, v in srcs.items() if v is not None and kind in ("blow", "blow2", "hurt", "side")}
             if any(hmaps.values()):
                 notes.append(f"{facing}: head colours " + str({k: len(v) for k, v in hmaps.items() if v}))
             for col, ref in mp.items():
@@ -1076,12 +1080,13 @@ def build_figure(fid, palette, check):
                 sp = head_recolour(ink(srcs[kind][int(k)], refpal), {**(hmaps.get(kind) or {}), **fixmap})
                 # (the three-row pictures draw the head a little smaller than the walk sheet: their front and back poses
                 # take the walk's head; a hit seen from the front keeps its own face)
-                swap = (kind == "blow" or (kind == "hurt" and facing == "u")) and col not in fx.get("own_head", {}).get(facing, [])
+                swap = (kind in ("blow", "blow2") or (kind == "hurt" and facing == "u")) and col not in fx.get("own_head", {}).get(facing, [])
                 if swap or col in fx.get("swap_head", {}).get(facing, []):
                     sp = ink(head_swap(cols[r][0], sp), palette)
                 cols[r][col] = sp
                 at_x.pop((r, col), None)
-                lv = fx.get("lift", {}).get(facing, {}).get(str(col), lf[kind][int(k)] if lf.get(kind) else 0)
+                # (only a contact, the drawing after it and a recoil leave the floor by themselves)
+                lv = fx.get("lift", {}).get(facing, {}).get(str(col), lf[kind][int(k)] if lf.get(kind) and col in (11, 20, 13) else 0)
                 lifts[(r, col)] = int(lv) if lv >= 2 else 0
             if mp.get(8, "keep") != "keep":
                 # The ready stance takes the walk's head too, and in the side row the walk's drawn legs, set apart.

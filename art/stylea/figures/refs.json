@@ -204,6 +204,11 @@
   "src/vera-act.jpg",
   "ref/pose-blow-throw.png"
  ],
+ "vera-blow2": [
+  "src/vera-walk.jpg",
+  "src/vera-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
  "vera-side": [
   "src/vera-walk.jpg",
   "src/vera-act.jpg",

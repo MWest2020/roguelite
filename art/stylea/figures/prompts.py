@@ -281,6 +281,8 @@ KEEP = {
     "boss-hr": "Her glasses stay on; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite; her big curly red hair keeps its shape. ",
     "boss-kater": "The hood with its two cat ears keeps its round shape in every sprite, also from behind; the tail is there in every sprite; the cyan eyes glow and the violet tentacles curl from behind the collar. ",
 }
+# A second try of a blow picture, `<id>-blow2`, kept beside the first for single poses (fixes "src": "blow2:k"): what was added to the text.
+KEEP2 = {"vera": "In poses 2, 3, 4, 5 and 6 of EVERY row the grey cable is in her right hand, clearly visible (in the recovery it hangs from the hand to the floor). "}
 HURT_POSES = dict(
     s=["the IMPACT of a hit that came from the right: the upper body and the head thrown backwards (to the left), the chin up, the eyes shut, the mouth open, both arms flung forward, the front foot leaving the floor",
        "the stagger: one foot stepped far back, the knees bent, the body hunched and curled forward, the arms pulled in front of the chest, the head down, the eyes still shut; still facing right",
@@ -384,8 +386,8 @@ def blow_text(fid):
 HURT_NOTE = {
     "hotdesker": " (the paper coffee cup still held in his left hand, clearly visible)",
     "de-stagiair": " (the paper coffee cup still held in his left hand, clearly visible; the violet tentacles still at the collar)",
-    "de-postbode": " (the small brown parcel still clamped under his left arm; the cap still on)",
-    "sysadmin": " (the square glasses still on his nose)",
+    "de-postbode": " (ONLY the free right arm moves: the left arm stays clamped on the small brown parcel at his left side, the parcel clearly visible in this sprite; the cap still on)",
+    "sysadmin": " (he still wears his big square black-rimmed glasses: draw them clearly on the face, the shut eyes behind them)",
     "boss-manager": " (the brown leather folder still in his left hand; the violet tentacles still at the collar)",
     "boss-hr": " (the glasses still on; the cream binder still under her left arm)",
     "boss-kater": " (the hood with its two cat ears still round; the tail showing)",
@@ -421,6 +423,9 @@ def main():
         who = "The character is " + f["who"] + " "
         (HERE / "prompts" / f"{fid}-blow.txt").write_text(BLOW_STYLE + who + BLOW_LAYOUT.format(n="EIGHTEEN", per="SIX") + blow_text(fid) + BLOW_END.format(keep=KEEP[fid]) + "\n")
         refs[f"{fid}-blow"] = [f"src/{fid}-walk.jpg", f"src/{fid}-act.jpg", f"ref/pose-blow-{BLOWS[fid][0]}.png"]
+        if fid in KEEP2:
+            (HERE / "prompts" / f"{fid}-blow2.txt").write_text(BLOW_STYLE + who + BLOW_LAYOUT.format(n="EIGHTEEN", per="SIX") + blow_text(fid) + BLOW_END.format(keep=KEEP[fid] + KEEP2[fid]) + "\n")
+            refs[f"{fid}-blow2"] = refs[f"{fid}-blow"]
         (HERE / "prompts" / f"{fid}-side.txt").write_text(BLOW_STYLE + who + SIDE_LAYOUT + side_text(fid) + BLOW_END.format(keep=KEEP[fid]) + "\n")
         refs[f"{fid}-side"] = [f"src/{fid}-walk.jpg", f"src/{fid}-act.jpg", f"ref/pose-side-{BLOWS[fid][0]}.png"]
         (HERE / "prompts" / f"{fid}-hurt.txt").write_text(BLOW_STYLE + who + BLOW_LAYOUT.format(n="TWELVE", per="FOUR") + hurt_text(fid) + BLOW_END.format(keep=KEEP[fid]) + "\n")
