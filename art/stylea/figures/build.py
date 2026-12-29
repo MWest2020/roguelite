@@ -982,6 +982,8 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
       {"op": "erase", "at": cell or [cells], "box": box, "colours": ["#RRGGBB", ...]}   (only those colours, when named)
       {"op": "move", "at": cell, "box": box, "by": [dx, dy]}     a piece moved inside its cell
       {"op": "cell", "to": cell or [cells], "from": cell, "by": [dx, dy]}   a whole drawing copied over another
+      {"op": "graft", "to": cell, "legs": cell, "upper": cell, "cut": [yl, yu], "dx": n}   the legs of one drawing (rows
+          from yl down) under the upper body of another (its rows above yu, laid so that yu falls on yl), moved dx
       {"op": "loose", "at": cell or [cells], "keep": n}          drops every piece not joined to the largest `n` (default 1)
       {"op": "recolour", "at": cell or [cells], "box": box, "map": {"#from": "#to"}}
       {"op": "fill", "at": cell or [cells], "box": box, "colour": "#RRGGBB"}
@@ -1067,6 +1069,25 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                 v = view(cell)
                 v[:] = 0
                 v[max(dy, 0):ch + min(dy, 0), max(dx, 0):cw + min(dx, 0)] = src[max(-dy, 0):ch + min(-dy, 0), max(-dx, 0):cw + min(-dx, 0)]
+        elif kind == "graft":
+            # (the throw while walking: the legs of one drawing under the upper body of another, joined at a row;
+            # "cut": [legs row, upper row] in cell pixels, the upper body's row "upper row" lands on "legs row";
+            # "dx": the upper body moved sideways so its chest stands over the legs' hips)
+            legs = view(o["legs"]).copy()
+            upper = view(o["upper"]).copy()
+            yl, yu = o["cut"]
+            dx = int(o.get("dx", 0))
+            out = np.zeros_like(legs)
+            out[yl:] = legs[yl:]
+            dy = yl - yu
+            for y in range(0, yu):
+                ty = y + dy
+                if 0 <= ty < yl:
+                    row = upper[y]
+                    tx0, tx1 = max(dx, 0), cw + min(dx, 0)
+                    out[ty, tx0:tx1] = row[tx0 - dx:tx1 - dx]
+            for cell in cells(o["to"]):
+                view(cell)[:] = out
         elif kind == "loose":
             for cell in cells(o["at"]):
                 v = view(cell)
