@@ -56,7 +56,8 @@
     5,
     5
    ]
-  }
+  },
+  "ready_own_legs": true
  },
  "walk_headswap": [
   "s"

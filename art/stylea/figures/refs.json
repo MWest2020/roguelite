@@ -154,6 +154,166 @@
   "src/boss-kater-walk.jpg",
   "ref/pose-strike.png"
  ],
+ "eerstelijns-blow": [
+  "src/eerstelijns-walk.jpg",
+  "src/eerstelijns-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "eerstelijns-side": [
+  "src/eerstelijns-walk.jpg",
+  "src/eerstelijns-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "eerstelijns-hurt": [
+  "src/eerstelijns-walk.jpg",
+  "src/eerstelijns-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "hotdesker-blow": [
+  "src/hotdesker-walk.jpg",
+  "src/hotdesker-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "hotdesker-side": [
+  "src/hotdesker-walk.jpg",
+  "src/hotdesker-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "hotdesker-hurt": [
+  "src/hotdesker-walk.jpg",
+  "src/hotdesker-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "sysadmin-blow": [
+  "src/sysadmin-walk.jpg",
+  "src/sysadmin-act.jpg",
+  "ref/pose-blow-slam.png"
+ ],
+ "sysadmin-side": [
+  "src/sysadmin-walk.jpg",
+  "src/sysadmin-act.jpg",
+  "ref/pose-side-slam.png"
+ ],
+ "sysadmin-hurt": [
+  "src/sysadmin-walk.jpg",
+  "src/sysadmin-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "vera-blow": [
+  "src/vera-walk.jpg",
+  "src/vera-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "vera-blow2": [
+  "src/vera-walk.jpg",
+  "src/vera-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "vera-side": [
+  "src/vera-walk.jpg",
+  "src/vera-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "vera-hurt": [
+  "src/vera-walk.jpg",
+  "src/vera-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-klant-blow": [
+  "src/de-klant-walk.jpg",
+  "src/de-klant-act.jpg",
+  "ref/pose-blow-slam.png"
+ ],
+ "de-klant-blow2": [
+  "src/de-klant-walk.jpg",
+  "src/de-klant-act.jpg",
+  "ref/pose-blow-slam.png"
+ ],
+ "de-klant-side": [
+  "src/de-klant-walk.jpg",
+  "src/de-klant-act.jpg",
+  "ref/pose-side-slam.png"
+ ],
+ "de-klant-hurt": [
+  "src/de-klant-walk.jpg",
+  "src/de-klant-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-stagiair-blow": [
+  "src/de-stagiair-walk.jpg",
+  "src/de-stagiair-act.jpg",
+  "ref/pose-blow-lunge.png"
+ ],
+ "de-stagiair-side": [
+  "src/de-stagiair-walk.jpg",
+  "src/de-stagiair-act.jpg",
+  "ref/pose-side-lunge.png"
+ ],
+ "de-stagiair-hurt": [
+  "src/de-stagiair-walk.jpg",
+  "src/de-stagiair-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-postbode-blow": [
+  "src/de-postbode-walk.jpg",
+  "src/de-postbode-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "de-postbode-side": [
+  "src/de-postbode-walk.jpg",
+  "src/de-postbode-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "de-postbode-hurt": [
+  "src/de-postbode-walk.jpg",
+  "src/de-postbode-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "boss-manager-blow": [
+  "src/boss-manager-walk.jpg",
+  "src/boss-manager-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "boss-manager-side": [
+  "src/boss-manager-walk.jpg",
+  "src/boss-manager-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "boss-manager-hurt": [
+  "src/boss-manager-walk.jpg",
+  "src/boss-manager-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "boss-hr-blow": [
+  "src/boss-hr-walk.jpg",
+  "src/boss-hr-act.jpg",
+  "ref/pose-blow-slam.png"
+ ],
+ "boss-hr-side": [
+  "src/boss-hr-walk.jpg",
+  "src/boss-hr-act.jpg",
+  "ref/pose-side-slam.png"
+ ],
+ "boss-hr-hurt": [
+  "src/boss-hr-walk.jpg",
+  "src/boss-hr-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "boss-kater-blow": [
+  "src/boss-kater-walk.jpg",
+  "src/boss-kater-act.jpg",
+  "ref/pose-blow-lunge.png"
+ ],
+ "boss-kater-side": [
+  "src/boss-kater-walk.jpg",
+  "src/boss-kater-act.jpg",
+  "ref/pose-side-lunge.png"
+ ],
+ "boss-kater-hurt": [
+  "src/boss-kater-walk.jpg",
+  "src/boss-kater-act.jpg",
+  "ref/pose-hurt.png"
+ ],
  "boss-manager-move-memo_ring": [
   "frames/frame-a-pixel-office.jpg",
   "src/boss-manager-walk.jpg"
@@ -181,5 +341,40 @@
  "boss-kater-move-kater_nap": [
   "frames/frame-a-pixel-office.jpg",
   "src/boss-kater-walk.jpg"
+ ],
+ "boss-manager-mv-memo_ring": [
+  "src/boss-manager-walk.jpg",
+  "src/boss-manager-act.jpg",
+  "src/boss-manager-move-memo_ring.jpg"
+ ],
+ "boss-manager-mv-mgr_dash": [
+  "src/boss-manager-walk.jpg",
+  "src/boss-manager-act.jpg",
+  "src/boss-manager-move-mgr_dash.jpg"
+ ],
+ "boss-hr-mv-form_burst": [
+  "src/boss-hr-walk.jpg",
+  "src/boss-hr-act.jpg",
+  "src/boss-hr-move-form_burst.jpg"
+ ],
+ "boss-hr-mv-mandatory_training": [
+  "src/boss-hr-walk.jpg",
+  "src/boss-hr-act.jpg",
+  "src/boss-hr-move-mandatory_training.jpg"
+ ],
+ "boss-kater-mv-keyboard_spam": [
+  "src/boss-kater-walk.jpg",
+  "src/boss-kater-act.jpg",
+  "src/boss-kater-move-keyboard_spam.jpg"
+ ],
+ "boss-kater-mv-coffee_ring": [
+  "src/boss-kater-walk.jpg",
+  "src/boss-kater-act.jpg",
+  "src/boss-kater-move-coffee_ring.jpg"
+ ],
+ "boss-kater-mv-kater_nap": [
+  "src/boss-kater-walk.jpg",
+  "src/boss-kater-act.jpg",
+  "src/boss-kater-move-kater_nap.jpg"
  ]
 }
