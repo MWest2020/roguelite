@@ -1,7 +1,9 @@
 """The check pictures of light.py, and the game's light pass in numpy: game/stylea/glow_view.gd
 works a room's light out per pixel in a shader; this file does the same sums (levels per hue,
-steps with a wide dithered seam, the dark first and the light over it), so the remap table can be
-looked at without the game, and so a still picture (the title: title.py) is lit as the game is."""
+steps with a narrow dithered seam, the dark first and the light over it), so the remap table can
+be looked at without the game, and so a still picture (the title: title.py) is lit as the game is.
+The numbers both use (how wide a seam is, a beam's falloff, the size and strength of every kind
+of light, the dark along the walls) are light.json's `geo`, written by light.py GEO."""
 import json
 import pathlib
 
@@ -13,9 +15,7 @@ OUT = HERE.parent.parent.parent / "themes" / "b_helpdesk" / "stylea"
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float64)
 W, H = 640, 360
 FLOOR_Y = 76
-# The beam's strength along its length (share of the length, share of the peak): the brightest
-# only on the threshold, then a long slow stretch (where the violet thins out over the tiles).
-FALLOFF = [(0.0, 1.0), (0.07, 0.92), (0.11, 0.47), (0.85, 0.33), (1.0, 0.0)]
+TILE = (32, 28)
 
 
 def bayer(shape):
@@ -23,18 +23,26 @@ def bayer(shape):
     return (BAYER[yy % 4, xx % 4] + 0.5) / 16.0
 
 
-def steps(level, thresholds):
-    """The step (0..n) of a level per pixel. Below and above every threshold, over 0.45 of the
-    way down to the threshold before, the ordered pattern picks between the two steps: a step
-    goes over into the next through a dithered seam as wide as the light is slow there."""
+def steps(level, thresholds, seam):
+    """The step (0..n) of a level per pixel. Round every threshold, over `seam` of the way down
+    to the threshold before on both sides, the ordered pattern picks between the two steps: a
+    step goes over into the next through a narrow dithered seam."""
     b = bayer(level.shape)
     k = np.zeros(level.shape, np.int32)
     prev = 0.0
     for t in thresholds:
-        w = (t - prev) * 0.45
+        w = (t - prev) * seam
         k += ((level - (t - w)) / (2 * w) > b).astype(np.int32)
         prev = t
     return k
+
+
+def tile_hash(xx, yy, x0):
+    """A number 0-1 per floor tile (the base's tiles: 32 x 28 from the room's left wall and the
+    back wall's foot), the same in the shader: whole numbers only."""
+    tx = np.floor((xx - x0) / TILE[0]).astype(np.int64)
+    ty = np.floor((yy - FLOOR_Y) / TILE[1]).astype(np.int64)
+    return (((tx * tx * 31 + ty * ty * 17 + tx * ty * 7 + tx * 5 + ty * 3) % 16) + 0.5) / 16.0, tx, ty
 
 
 def ellipse(xx, yy, cx, cy, rx, ry, peak, power=1.5):
@@ -42,15 +50,15 @@ def ellipse(xx, yy, cx, cy, rx, ry, peak, power=1.5):
     return peak * np.clip(1 - d, 0, 1) ** power
 
 
-def falloff(t):
+def falloff(t, points):
     out = np.zeros_like(t)
-    for (t0, v0), (t1, v1) in zip(FALLOFF[:-1], FALLOFF[1:]):
+    for (t0, v0), (t1, v1) in zip(points[:-1], points[1:]):
         m = (t >= t0) & (t <= t1)
         out = np.where(m, v0 + (v1 - v0) * (t - t0) / (t1 - t0), out)
     return out
 
 
-def beam(xx, yy, cx, cy, half, length, peak, direction=0, slope=0.733):
+def beam(xx, yy, cx, cy, half, length, peak, points, direction=0, slope=0.5):
     """direction 0 down (from the back wall), 1 left (from the right wall), 2 up, 3 right."""
     u, v = [(yy - cy, xx - cx), (cx - xx, yy - cy), (cy - yy, xx - cx), (xx - cx, yy - cy)][direction]
     wide = half + u * slope
@@ -59,7 +67,7 @@ def beam(xx, yy, cx, cy, half, length, peak, direction=0, slope=0.733):
     s = np.clip((u / length - 0.33) / 0.67, 0, 1)
     soft = 2.5 + 3.5 * s * s * (3 - 2 * s)
     e = np.clip((wide - np.abs(v)) / soft, 0, 1)
-    return np.where((u >= 0) & (t <= 1), peak * falloff(np.clip(t, 0, 1)) * e, 0.0)
+    return np.where((u >= 0) & (t <= 1), peak * falloff(np.clip(t, 0, 1), points) * e, 0.0)
 
 
 def box(xx, yy, cx, cy, hx, hy, reach, peak):
@@ -67,26 +75,44 @@ def box(xx, yy, cx, cy, hx, hy, reach, peak):
     return peak * np.clip(1 - np.sqrt(dx * dx + dy * dy) / reach, 0, 1) ** 1.5
 
 
-def floor_dark(xx, yy, rect):
-    """The floor's dark: the outer two rows of tiles, darker towards the wall and more so in a
-    corner. The wall takes none (its worn corners are in its picture)."""
+def floor_dark(xx, yy, rect, geo):
+    """The floor's dark: a band along the walls, darker towards the wall and more so in a
+    corner, its edge a little further in or out per tile (no straight rectangle). The wall takes
+    none (its shading is in its picture)."""
     x0, _, x1, y1 = rect
-    a = np.clip(1 - np.minimum(xx - x0, x1 - xx) / 60.0, 0, 1)
-    b = np.clip(1 - np.minimum(yy - FLOOR_Y, y1 - yy) / 56.0, 0, 1)
-    return np.where(yy < FLOOR_Y, 0.0, np.minimum(np.sqrt(a * a + b * b), 1.0) * 0.8)
+    rx, ry, peak, jitter = geo["dark"]
+    a = np.clip(1 - np.minimum(xx - x0, x1 - xx) / rx, 0, 1)
+    b = np.clip(1 - np.minimum(yy - FLOOR_Y, y1 - yy) / ry, 0, 1)
+    d = np.minimum(np.sqrt(a * a + b * b), 1.0) * peak
+    h, _, _ = tile_hash(xx, yy, x0)
+    d = np.where(d > 0.02, d + (h - 0.5) * jitter, d)
+    return np.where(yy < FLOOR_Y, 0.0, d)
+
+
+def lift_level(xx, yy, rect, geo):
+    """The middle of an open floor: whole tiles a touch lighter, more of them towards the middle
+    (a flat step per tile, never a dithered one)."""
+    peak, jitter, share = geo["lift"]
+    x0, _, x1, y1 = rect
+    h, tx, ty = tile_hash(xx, yy, x0)
+    cx, cy = x0 + (tx + 0.5) * TILE[0], FLOOR_Y + (ty + 0.5) * TILE[1]
+    d = np.sqrt(((cx - (x0 + x1) / 2) / ((x1 - x0) * share)) ** 2 + ((cy - (FLOOR_Y + y1) / 2) / ((y1 - FLOOR_Y) * share)) ** 2)
+    v = peak * np.clip(1 - d, 0, 1) ** 1.5 + (h - 0.5) * jitter
+    return np.where((yy >= FLOOR_Y) & (d < 1.0) & (v > 0.05), peak, 0.0)
 
 
 def light(img_idx, table, data, lights, shades, rect=(16, 4, 624, 352), lift=True):
     """`img_idx`: palette index per pixel. lights: (hue, level array). shades: (x0, y0, x1, y1)
     a box under furniture, or with x0 > x1 an oval (under a chair). `lift`: the middle of the
     floor a touch lighter (a room without inner walls)."""
+    geo = data["geo"]
     h, w = img_idx.shape
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float64)
     xx += 0.5
     yy += 0.5
     b = bayer(img_idx.shape)
     floor = yy >= FLOOR_Y
-    kd = steps(floor_dark(xx, yy, rect), data["dark_steps"])
+    kd = steps(floor_dark(xx, yy, rect, geo), data["dark_steps"], geo["dark_seam"])
     flat = np.where(floor & (yy < FLOOR_Y + 3), 3, np.where(floor & (yy < FLOOR_Y + 6), 2, 0))
     side = np.minimum(np.minimum(xx - rect[0], rect[2] - xx), rect[3] - yy)
     flat = np.where(floor & (side < 3.0), np.maximum(flat, 2), flat)
@@ -107,10 +133,11 @@ def light(img_idx, table, data, lights, shades, rect=(16, 4, 624, 352), lift=Tru
     for hue, level in lights:
         lv[hues.index(hue)] += level
     if lift:
-        lv[hues.index("cyan")] += np.where(floor, ellipse(xx, yy, (rect[0] + rect[2]) / 2, (FLOOR_Y + rect[3]) / 2, (rect[2] - rect[0]) * 0.42, (rect[3] - FLOOR_Y) * 0.42, 0.085), 0)
+        lv[hues.index("cyan")] += lift_level(xx, yy, rect, geo)
     lv = np.clip(lv, 0, 1)
+    # (one light wins per pixel: the strongest hue; lights of one hue add up)
     top = lv.argmax(0)
-    kl = steps(lv.max(0), data["light_steps"])
+    kl = np.where(floor, steps(lv.max(0), data["light_steps"], geo["seam"]), steps(lv.max(0), data["light_steps"], geo["wall_seam"]))
     # (light takes the dark away step for step: a beam is not dimmed by the wall's shadow)
     kd = np.maximum(kd - kl, 0)
     rows = np.array(table["dark"])
@@ -128,25 +155,29 @@ class Scene:
 
     def __init__(self, data, w=W, h=H):
         self.data = data
+        self.geo = data["geo"]
+        self.w, self.h = w, h
         yy, xx = np.mgrid[0:h, 0:w].astype(np.float64)
         self.xx, self.yy = xx + 0.5, yy + 0.5
         self.wall, self.floor = self.yy < FLOOR_Y, self.yy >= FLOOR_Y
-        self.lights, self.shades, self.sprites = [], [], []
+        self.lights, self.shades, self.sprites, self.doors = [], [], [], []
 
     def add(self, hue, level, where):
         self.lights.append((hue, np.where(where, level, 0)))
 
     def door(self, d, at):
         xx, yy = self.xx, self.yy
+        pts = self.geo["falloff"]
+        self.doors.append((d, at))
         if d == 0:
-            self.add("violet", beam(xx, yy, at, FLOOR_Y, 18.5, 150, 0.9), self.floor)
-            self.add("violet", box(xx, yy, at, FLOOR_Y - 20, 9, 10, 36, 0.46), self.wall)
-        elif d == 1:
-            self.add("violet", beam(xx, yy, W - 16, at, 20, 52, 0.9, 1, 0.6), self.floor)
-        elif d == 2:
-            self.add("violet", beam(xx, yy, at, 352, 20, 52, 0.9, 2, 0.6), self.floor)
-        else:
-            self.add("violet", beam(xx, yy, 16, at, 20, 52, 0.9, 3, 0.6), self.floor)
+            half, length, peak, slope = self.geo["beam_back"]
+            self.add("violet", beam(xx, yy, at, FLOOR_Y, half, length, peak, pts, 0, slope), self.floor)
+            hx, hy, reach, peak = self.geo["door_halo"]
+            self.add("violet", box(xx, yy, at, FLOOR_Y - 24, hx, hy, reach, peak), self.wall)
+            return
+        half, length, peak, slope = self.geo["beam_side"]
+        cx, cy = [(self.w - 16, at), (at, self.h - 8), (16, at)][d - 1]
+        self.add("violet", beam(xx, yy, cx, cy, half, length, peak, pts, d, slope), self.floor)
 
     def piece(self, rel, fx, fy, flip=False):
         e = self.data["pieces"][rel]
@@ -163,26 +194,34 @@ class Scene:
         xx, yy = self.xx, self.yy
         for sx, sy, hue, s in e.get("screens", []):
             cx, cy = x + (w - sx if flip else sx), y + sy
-            # (an amber light on the floor is kept weak and wide: it stays a dithered pool)
-            amber = hue == "amber"
+            # (a light whose screen is off the picture gives none)
+            if not (16 <= cx < self.w - 16 and 4 <= cy < self.h - 8):
+                continue
+            rx, ry, peak, power = self.geo["pool"][hue]
             if cy < FLOOR_Y:
-                self.add(hue, ellipse(xx, yy, cx, cy, 36, 32, 0.6 * s), self.wall)
-                if amber:
-                    self.add(hue, ellipse(xx, yy, cx, foot + 4, 46, 20, 0.17 * s, 0.8), self.floor)
-                else:
-                    self.add(hue, ellipse(xx, yy, cx, foot + 4, 34, 15, 0.26 * s), self.floor)
-            elif amber:
-                self.add(hue, ellipse(xx, yy, cx, cy + 4, 50, 40, 0.17 * s, 0.8), self.floor)
-                self.add(hue, ellipse(xx, yy, (x0 + x1) / 2, foot + 4, 46, 20, 0.17 * s, 0.8), self.floor)
-            else:
-                self.add(hue, ellipse(xx, yy, cx, cy + 4, 46, 36, 0.62 * s), self.floor)
-                self.add(hue, ellipse(xx, yy, (x0 + x1) / 2, foot + 4, 36, 15, 0.3 * s), self.floor)
+                # Against the back wall: a wide flat halo on the wall, a pool at the desk's foot.
+                hrx, hry, hpeak, hpower = self.geo["wall_halo"]
+                self.add(hue, ellipse(xx, yy, cx, cy + 2, hrx, hry, hpeak * s, hpower), self.wall)
+                self.add(hue, ellipse(xx, yy, cx, foot + 5, rx, ry, peak * s, power), self.floor)
+                continue
+            # In the room: the pool in front of the screen's own foot; round a prop on its own
+            # (a computer, the terminal, the counter) a halo on the floor too.
+            self.add(hue, ellipse(xx, yy, cx, foot + 4, rx, ry, peak * s, power), self.floor)
+            if rel.startswith("props/"):
+                hrx, hry, hpeak, hpower = self.geo["prop_halo"][hue]
+                self.add(hue, ellipse(xx, yy, cx, cy + 4, hrx, hry, hpeak * s, hpower), self.floor)
 
     def render(self, idx, table, pal, door_at=None, lift=True):
-        out = pal[light(idx, table, self.data, self.lights, self.shades, lift=lift)]
+        out = pal[light(idx, table, self.data, self.lights, self.shades, rect=(16, 4, self.w - 16, self.h - 8), lift=lift)]
         img = Image.fromarray(out).convert("RGBA")
-        if door_at is not None:
-            img.alpha_composite(Image.open(OUT / "room" / "door-open.png").convert("RGBA"), (door_at - 24, FLOOR_Y - 49))
+        for d, at in self.doors:
+            if d == 0:
+                img.alpha_composite(Image.open(OUT / "room" / "door-open.png").convert("RGBA"), (at - 24, FLOOR_Y - 49))
+            elif d == 2:
+                img.alpha_composite(Image.open(OUT / "room" / "front-door-open.png").convert("RGBA"), (at - 24, self.h - 8))
+            else:
+                s = Image.open(OUT / "room" / "side-door-open.png").convert("RGBA")
+                img.alpha_composite(s.transpose(Image.FLIP_LEFT_RIGHT) if d == 1 else s, (self.w - 16 if d == 1 else 0, at - 22))
         for rel, x, y, flip in self.sprites:
             s = Image.open(OUT / rel).convert("RGBA")
             img.alpha_composite(s.transpose(Image.FLIP_LEFT_RIGHT) if flip else s, (x, y))
@@ -202,7 +241,7 @@ def indexed(path, pal):
 def run(table, data, check):
     pal = palette()
     # Swatches: per row kind, the room's materials down the side, the steps across.
-    mats = ["#284350", "#2D4A54", "#213845", "#15242D", "#677072", "#53595E", "#415161", "#828C91", "#2B3140"]
+    mats = ["#284350", "#2D4A54", "#213845", "#1B2E38", "#15242D", "#677072", "#5B6D74", "#53595E", "#415161", "#828C91", "#2B3140"]
     hexes = ["#%02X%02X%02X" % tuple(c) for c in pal]
     cell = 18
     sw = Image.new("RGB", (cell * 8 * len(table) + 8 * len(table), cell * len(mats)))
@@ -222,7 +261,7 @@ def run(table, data, check):
                         ("room/workstation.png", 156, 140), ("props/screen-pane.png", 180, 187), ("props/screen-sus.png", 211, 272), ("props/crt.png", 420, 230),
                         ("room/desk-back.png", 500, 350), ("props/terminal-c.png", 40, 78)):
         sc.piece(rel, fx, fy)
-    img = sc.render(indexed(OUT / "room" / "base.png", pal), table, pal, 320)
+    img = sc.render(indexed(OUT / "room" / "base.png", pal), table, pal)
     img.resize((W * 3, H * 3), Image.NEAREST).save(check / "light-room.png")
     img.crop((200, 20, 440, 200)).resize((240 * 6, 180 * 6), Image.NEAREST).save(check / "light-beam.png")
     img.crop((20, 20, 300, 180)).resize((280 * 5, 160 * 5), Image.NEAREST).save(check / "light-screens.png")

@@ -16,9 +16,15 @@ under furniture) and rows per hue (violet: the way on; amber and cyan: screens).
 materials (floor tile, bevel, grain, joint, wall, its shade, worn plaster, skirting) have ramps
 picked by hand below, looked at next to style frame A; every other palette colour gets the
 nearest palette colour of a plain blend, never darker under a light, never lighter in the dark.
-All 96 colours are in use by style A pictures (counted 28 Dec 2026), so no colour was replaced:
-the ramps use what the palette has (the slate #3A3F4E as the first hint of violet or amber on
-teal, the frame's own muted purples #483B58 and #75617F for the beam's far end).
+Since phase 1c the palette has seven in-between tones for this (art/stylea/palette.py LIGHT,
+measured on style frame A), so a light TINTS the floor instead of covering it or dotting it:
+- violet (the way on): the floor's teal goes to #3D4768 (the beam's far end, close to the teal
+  in value), to #624C8C (its middle) and to #9558C0 only in the first half tile at the sill;
+  the joints go to a darker step with it, so the tiles show under the beam to the threshold;
+- amber (a screen): the teal goes to #3F4D4A and, right in front of the screen, to #5A5C50;
+  never to an orange, a brown or a grey;
+- the dark along the walls has #1B2E38 between the two darkest teals (a softer edge), the back
+  wall #5B6D74 between its plaster and its worn tone.
 
 `pieces` says, per kit picture that glows, where its screen is (pixels from the picture's top
 left), its hue and its strength, and per picture the span of its feet (for the contact shadow).
@@ -41,85 +47,119 @@ PAL = np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in HEX], np.float
 
 # The steps of a light and of the dark: a level (0-1) reaches step k at STEPS[k - 1].
 LIGHT_STEPS = [0.05, 0.12, 0.22, 0.36, 0.55, 0.78]
-DARK_STEPS = [0.2, 0.45, 0.7, 0.9]
+DARK_STEPS = [0.25, 0.55, 0.78, 0.92]
+# The numbers of the light itself, for the game's pass and for light_check.py alike (buffer
+# pixels; a strength is a level 0-1 that LIGHT_STEPS turns into a step).
+GEO = {
+    # How much of the way to the threshold before a step's dithered seam takes, on both sides
+    # (on the floor, in the floor's dark, on the back wall: a halo there has a soft fringe).
+    "seam": 0.25, "dark_seam": 0.3, "wall_seam": 0.6,
+    # A beam's strength along its length [share of the length, share of the peak]: flat on the
+    # sill (the first half tile), flat over its middle, flat and dark to its end; three short
+    # ramps between them, so the dither is three narrow seams and not a field.
+    "falloff": [[0.0, 1.0], [0.08, 1.0], [0.115, 0.5], [0.38, 0.46], [0.45, 0.19], [0.92, 0.15], [1.0, 0.0]],
+    # The way on's beam and a side or front door's short spill: half its width at the sill, its
+    # length, its peak, how much wider it gets per pixel.
+    "beam_back": [20.0, 132.0, 0.9, 0.5], "beam_side": [18.0, 40.0, 0.5, 0.45],
+    # The halo on the wall round the way on's frame: a box (half width, half height) and its reach, its peak.
+    "door_halo": [22.0, 24.0, 22.0, 0.3],
+    # A screen against the back wall: the halo on the wall behind it [radii, peak, power].
+    "wall_halo": [50.0, 26.0, 0.5, 1.2],
+    # A screen's pool on the floor in front of its desk's foot, per hue [radii, peak, power].
+    "pool": {"cyan": [40.0, 16.0, 0.3, 1.5], "amber": [44.0, 18.0, 0.42, 1.2], "violet": [40.0, 16.0, 0.3, 1.5]},
+    # A prop that stands on its own in the room: the halo on the floor round its screen.
+    "prop_halo": {"cyan": [44.0, 32.0, 0.5, 1.5], "amber": [44.0, 30.0, 0.3, 1.2], "violet": [44.0, 32.0, 0.5, 1.5]},
+    # The dark along the walls [reach from a side wall, from the back or front wall, peak, how
+    # much a tile shifts it] and the lighter tiles in the middle [level, shift per tile, share of
+    # the room the middle takes].
+    "dark": [44.0, 40.0, 0.8, 0.14], "lift": [0.085, 0.08, 0.42],
+}
 HUES = {"violet": "#C860E8", "amber": "#E0A050", "cyan": "#4FC3D9"}
 # The blend a colour without a ramp of its own gets, per step.
 LIGHT_MIX = [0.05, 0.11, 0.19, 0.3, 0.45, 0.62]
 DARK_MUL = [0.93, 0.8, 0.68, 0.5]
 
 # The room's materials: colour -> what it becomes at steps 1..n.
+F, M, S = "#3D4768", "#624C8C", "#9558C0"      # violet on the floor: far, middle, sill
+A1, A2 = "#3F4D4A", "#5A5C50"                  # amber on the floor: the pool, its inside
 RAMPS = {
     # The floor's parts: tile #284350, its bevel #2D4A54, its joint and grain #213845 (a joint in
-    # the dark is #15242D). The wall: #677072, worn #53595E and #415161, its light line #828C91,
-    # its skirting #2B3140.
+    # the dark is #1B2E38 or #15242D). The wall: #677072, its mid tone #5B6D74, worn #53595E and
+    # #415161, its light line #828C91, its skirting #2B3140.
     "dark": {
-        "#284350": ["#284350", "#213845", "#213845", "#15242D"],
-        "#2D4A54": ["#284350", "#213845", "#213845", "#15242D"],
-        "#213845": ["#213845", "#15242D", "#0E1B23", "#0E1B23"],
+        "#284350": ["#284350", "#213845", "#1B2E38", "#15242D"],
+        "#2D4A54": ["#284350", "#213845", "#1B2E38", "#15242D"],
+        "#213845": ["#213845", "#1B2E38", "#15242D", "#0E1B23"],
+        "#1B2E38": ["#1B2E38", "#15242D", "#15242D", "#0E1B23"],
         "#15242D": ["#15242D", "#15242D", "#0E1B23", "#0E1B23"],
-        "#677072": ["#53595E", "#53595E", "#415161", "#2B3140"],
+        "#677072": ["#5B6D74", "#53595E", "#415161", "#2B3140"],
+        "#5B6D74": ["#53595E", "#53595E", "#415161", "#2B3140"],
         "#53595E": ["#53595E", "#415161", "#415161", "#2B3140"],
         "#415161": ["#415161", "#2B3140", "#2B3140", "#1E2230"],
         "#828C91": ["#677072", "#53595E", "#415161", "#2B3140"],
         "#2B3140": ["#2B3140", "#1E2230", "#1E2230", "#14121C"],
         "#0E1B23": ["#0E1B23"] * 4,
     },
-    # Violet: the palette's own violets only. The palette has no colour between the tile's teal
-    # and a violet, so the beam is see-through by dither: the floor stays as it is up to step 3,
-    # and the wide dithered seam into step 4 is where the violet thins out over the tiles; from
-    # there the joints are a darker violet, so the tiles show to the threshold. The lightest violet is the last step.
+    # Violet: steps 1-3 are the beam's far end, 4-5 its middle, 6 the sill. The joints and the
+    # grain go to a slate, then to the dark violets: the tiles stay apart in every step. On the
+    # wall round the door's frame one muted purple, no bright violet.
     "violet": {
-        "#284350": ["#284350", "#284350", "#284350", "#6B3FD8", "#6B3FD8", "#B14DFF"],
-        "#2D4A54": ["#2D4A54", "#2D4A54", "#2D4A54", "#6B3FD8", "#B14DFF", "#B14DFF"],
-        "#213845": ["#213845", "#213845", "#213845", "#3F2578", "#3F2578", "#6B3FD8"],
-        "#15242D": ["#15242D", "#15242D", "#15242D", "#24163F", "#3F2578", "#3F2578"],
+        "#284350": [F, F, F, M, M, S],
+        "#2D4A54": [F, F, F, M, M, S],
+        "#213845": ["#2B3140", "#2B3140", "#2B3140", "#483B58", "#483B58", M],
+        "#1B2E38": ["#2B3140", "#2B3140", "#2B3140", "#483B58", "#483B58", M],
+        "#15242D": ["#1E2230", "#1E2230", "#24163F", "#24163F", "#3F2578", "#3F2578"],
         "#0E1B23": ["#0E1B23", "#14121C", "#24163F", "#24163F", "#3F2578", "#3F2578"],
-        "#677072": ["#677072", "#75617F", "#75617F", "#B14DFF", "#B14DFF", "#D9B0FF"],
-        "#53595E": ["#53595E", "#483B58", "#75617F", "#75617F", "#B14DFF", "#B14DFF"],
-        "#415161": ["#415161", "#483B58", "#483B58", "#75617F", "#6B3FD8", "#B14DFF"],
-        "#828C91": ["#828C91", "#75617F", "#75617F", "#B14DFF", "#D9B0FF", "#D9B0FF"],
-        "#2B3140": ["#2B3140", "#24163F", "#3F2578", "#3F2578", "#6B3FD8", "#B14DFF"],
+        "#677072": ["#677072", "#75617F", "#75617F", "#75617F", S, S],
+        "#5B6D74": ["#5B6D74", "#75617F", "#75617F", "#75617F", S, S],
+        "#53595E": ["#53595E", "#75617F", "#75617F", "#75617F", S, S],
+        "#415161": ["#415161", "#483B58", "#483B58", M, M, S],
+        "#828C91": ["#828C91", "#828C91", "#828C91", "#828C91", "#D9B0FF", "#D9B0FF"],
+        "#2B3140": ["#2B3140", "#2B3140", "#483B58", "#483B58", "#3F2578", "#6B3FD8"],
+        "#1E2230": ["#1E2230", "#1E2230", "#24163F", "#24163F", "#3F2578", "#3F2578"],
     },
-    # Amber: nothing between the tile's teal and an amber either (only greys, olives and browns,
-    # which read as dirt). A pool on the floor is therefore the dithered seam between the teal
-    # and one amber (the game keeps an amber floor light weak, so it never fills in); the joints
-    # go to a dark amber with it. On the wall the
-    # grey-green goes to tan, to a warm tan, to amber: three steps with dithered seams.
+    # Amber: the pool on the floor is the tile's warm tint and one step more right at the
+    # screen; its joints keep the teal's dark until the inside, where they take the tint. On the
+    # wall the grey-green goes to tan: one wide flat step, a warmer one only round the monitor.
     "amber": {
-        "#284350": ["#284350", "#A57438", "#A57438", "#A57438", "#C89440", "#E9C46A"],
-        "#2D4A54": ["#2D4A54", "#A57438", "#A57438", "#C89440", "#C89440", "#E9C46A"],
-        "#213845": ["#213845", "#7A4E2D", "#7A4E2D", "#7A4E2D", "#8D6036", "#8D6036"],
-        "#15242D": ["#15242D", "#15242D", "#3A2218", "#5C3626", "#5C3626", "#7A4E2D"],
-        "#0E1B23": ["#0E1B23", "#0E1B23", "#3A2218", "#3A2218", "#5C3626", "#7A4E2D"],
-        "#677072": ["#677072", "#937A5D", "#B88466", "#C89440", "#E9C46A", "#E9C46A"],
-        "#53595E": ["#53595E", "#6C5949", "#937A5D", "#B88466", "#C89440", "#E9C46A"],
-        "#415161": ["#415161", "#6C5949", "#6C5949", "#937A5D", "#C89440", "#C89440"],
-        "#828C91": ["#828C91", "#C89440", "#C89440", "#E9C46A", "#E9C46A", "#FFF2A8"],
-        "#2B3140": ["#2B3140", "#5C3626", "#7A4E2D", "#8D6036", "#A57438", "#C89440"],
+        "#284350": ["#284350", A1, A1, A2, A2, A2],
+        "#2D4A54": ["#2D4A54", A1, A1, A2, A2, A2],
+        "#213845": ["#213845", "#213845", "#213845", A1, A1, A1],
+        "#1B2E38": ["#1B2E38", "#213845", "#213845", A1, A1, A1],
+        "#15242D": ["#15242D", "#15242D", "#1B2E38", "#213845", "#213845", A1],
+        "#0E1B23": ["#0E1B23", "#0E1B23", "#15242D", "#15242D", "#1B2E38", "#213845"],
+        "#677072": ["#677072", "#937A5D", "#937A5D", "#937A5D", "#B88466", "#C89440"],
+        "#5B6D74": ["#5B6D74", "#937A5D", "#937A5D", "#937A5D", "#B88466", "#C89440"],
+        "#53595E": ["#53595E", "#6C5949", "#937A5D", "#937A5D", "#B88466", "#C89440"],
+        "#415161": ["#415161", A2, "#6C5949", "#937A5D", "#937A5D", "#B88466"],
+        "#828C91": ["#828C91", "#828C91", "#C8B48E", "#C8B48E", "#E0CBA3", "#E0CBA3"],
+        "#2B3140": ["#2B3140", "#2B3140", "#4B3F3A", "#4B3F3A", "#6C5949", "#6C5949"],
     },
     "cyan": {
         "#284350": ["#2D4A54", "#315E70", "#3B6379", "#5F828D", "#85A2AB", "#A8F0FF"],
         "#2D4A54": ["#2D4A54", "#315E70", "#3B6379", "#5F828D", "#85A2AB", "#A8F0FF"],
         "#213845": ["#213845", "#284350", "#284350", "#315E70", "#3B6379", "#5F828D"],
+        "#1B2E38": ["#1B2E38", "#213845", "#284350", "#315E70", "#3B6379", "#5F828D"],
         "#15242D": ["#15242D", "#213845", "#284350", "#315E70", "#3B6379", "#5F828D"],
         "#0E1B23": ["#0E1B23", "#15242D", "#213845", "#284350", "#315E70", "#3B6379"],
-        "#677072": ["#677072", "#5F828D", "#85A2AB", "#99AFBA", "#A8F0FF", "#A8F0FF"],
-        "#53595E": ["#53595E", "#5F828D", "#5F828D", "#85A2AB", "#99AFBA", "#A8F0FF"],
-        "#415161": ["#415161", "#3B6379", "#3B6379", "#5F828D", "#85A2AB", "#99AFBA"],
+        "#677072": ["#677072", "#5F828D", "#5F828D", "#85A2AB", "#85A2AB", "#99AFBA"],
+        "#5B6D74": ["#5B6D74", "#5F828D", "#5F828D", "#85A2AB", "#85A2AB", "#99AFBA"],
+        "#53595E": ["#53595E", "#5F828D", "#5F828D", "#5F828D", "#85A2AB", "#99AFBA"],
+        "#415161": ["#415161", "#3B6379", "#3B6379", "#5F828D", "#5F828D", "#85A2AB"],
         "#828C91": ["#828C91", "#85A2AB", "#99AFBA", "#99AFBA", "#A8F0FF", "#A8F0FF"],
         "#2B3140": ["#2B3140", "#213845", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
     },
 }
 
 # What glows in the kit: picture -> its screens [x, y, hue, strength], pixels from the top left
-# of the picture as it is drawn unmirrored. `back`: we see the monitor's back (it faces the wall
-# behind us): only a small glow round it. Found by eye on the kit's contact sheet.
+# of the picture as it is drawn unmirrored. Found by eye on the kit's contact sheet. A piece
+# whose monitor we see from behind (desk-back, workstation-back: they stand against the front
+# wall and face it) has no screen here: its light falls where we do not look, and a glow without
+# a source read as an error (the gate's round 5).
 SCREENS = {
     "room/desk.png": [[18, 14, "cyan", 1.0]],
     "room/desk-b.png": [[18, 15, "amber", 1.0]],
-    "room/desk-back.png": [[29, 9, "amber", 0.7]],
     "room/workstation.png": [[21, 14, "cyan", 1.0], [84, 14, "amber", 1.0]],
-    "room/workstation-back.png": [[33, 10, "cyan", 0.7], [91, 10, "amber", 0.7]],
     "props/crt.png": [[28, 17, "cyan", 1.0]], "props/crt-fruit.png": [[28, 17, "cyan", 0.8]],
     "props/crt-pane.png": [[28, 17, "cyan", 1.0]], "props/crt-penguin.png": [[28, 17, "cyan", 0.7]],
     "props/screen.png": [[28, 12, "cyan", 1.0]], "props/screen-fruit.png": [[28, 12, "cyan", 0.8]],
@@ -206,8 +246,8 @@ def pieces() -> dict:
 def main() -> None:
     t = table()
     data = {
-        "_doc": "Style A's room light (art/stylea/room/light.py writes this file; game/stylea/glow_view.gd reads it). rows: per kind of light and per step, the palette index every palette colour becomes. pieces: per kit picture its size, the span of its feet [x0, x1, empty rows under them] and its screens [x, y, hue, strength].",
-        "light_steps": LIGHT_STEPS, "dark_steps": DARK_STEPS, "hues": list(HUES), "rows": t, "pieces": pieces(),
+        "_doc": "Style A's room light (art/stylea/room/light.py writes this file; game/stylea/glow_view.gd reads it). rows: per kind of light and per step, the palette index every palette colour becomes. pieces: per kit picture its size, the span of its feet [x0, x1, empty rows under them] and its screens [x, y, hue, strength]. geo: the light's own numbers (light.py GEO).",
+        "light_steps": LIGHT_STEPS, "dark_steps": DARK_STEPS, "geo": GEO, "hues": list(HUES), "rows": t, "pieces": pieces(),
     }
     (OUT / "room" / "light.json").write_text(json.dumps(data, separators=(",", ":")).replace('},"', '},\n"').replace(']],"', ']],\n"') + "\n")
     print(f"light.json: {sum(len(v) for v in t.values())} rows, {len(data['pieces'])} pieces")
