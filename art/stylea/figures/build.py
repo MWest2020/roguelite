@@ -51,7 +51,7 @@ FIGURES = {
     "de-influencer": "colleague", "de-marketeer": "colleague",
 }
 # A figure's own height inside its class's range (the Intern is slight, the Manager tall).
-HEIGHT = {"de-melding": 23, "de-zwam": 27, "de-ringlamp": 54, "de-stagiair": 48, "de-jurist": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49, "boss-klant": 65, "de-influencer": 48}
+HEIGHT = {"de-ambassadeur": 54, "de-melding": 23, "de-zwam": 27, "de-ringlamp": 54, "de-stagiair": 48, "de-jurist": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49, "boss-klant": 65, "de-influencer": 48}
 ORANGE = ["#FF9F1C", "#FFC56B", "#D9621A", "#ED812D", "#C45623"]
 # Palette colours a figure does not use (it has nothing orange; its skin is the skin ramp's).
 AMBER = ["#C89440", "#D9A51E"]
@@ -1033,6 +1033,9 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
       {"op": "rot", "at": cell or [cells], "box": box, "pivot": point, "deg": a, "by": [dx, dy]}   a piece turned about a point
       {"op": "outline", "at": cell or [cells], "box": box}       ink laid round what an edit left bare
       {"op": "eyes", "at": "all"}                                a white core in every flat glowing eye ("all": every cell)
+      {"op": "plaque", "at": cell(s) or "all", "colours": [...], "shade": "#RRGGBB", "min": n, "rows": [...], "key": {...}, "above": y}
+          phase 2: every flat light patch (its middle above row y of the foot point, when given) of those colours (a placard) of at least `min` pixels gets a shade step on its
+          lower and right edge and the small mark `rows` (as "art") laid on its middle, only on the patch's own pixels
     fixes "more": [column, ...] appends columns after the build's own, each a copy of the column named, for ops to
     work into a drawing of its own (a throw, a push-off); fixes "clips" names them, fixes "meta" adds keys to the
     figure's entry in figures.json.
@@ -1285,6 +1288,33 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                             lr = a_[y, max(x - 2, 0):x].any() and a_[y, x + 1:x + 3].any()
                             if ud or lr:
                                 v[y, x] = piece[j, i]
+        elif kind == "plaque":
+            pc = np.array([hx(c) for c in o["colours"]])
+            shade = np.array(hx(o["shade"]), np.uint8)
+            for cell in cells(o["at"]):
+                v = view(cell)
+                m = (v[..., 3] > 0) & (v[..., :3][..., None, :] == pc[None, None]).all(-1).any(-1)
+                lab, n = ndi.label(m)
+                for i in range(1, n + 1):
+                    comp = lab == i
+                    if comp.sum() < int(o.get("min", 12)):
+                        continue
+                    if "above" in o and np.nonzero(comp)[0].mean() - foot[1] > float(o["above"]):
+                        continue
+                    right = np.zeros_like(comp)
+                    right[:, :-1] = comp[:, 1:]
+                    below = np.zeros_like(comp)
+                    below[:-1] = comp[1:]
+                    v[..., :3][comp & (~right | ~below)] = shade
+                    ys, xs = np.nonzero(comp)
+                    rows = o.get("rows", [])
+                    if rows:
+                        cy, cx = int(round(ys.mean())) - len(rows) // 2, int(round(xs.mean())) - len(rows[0]) // 2
+                        for dy, line in enumerate(rows):
+                            for dx, ch_ in enumerate(line):
+                                yy, xx = cy + dy, cx + dx
+                                if ch_ != "." and 0 <= yy < ch and 0 <= xx < cw and comp[yy, xx]:
+                                    v[yy, xx, :3] = hx(o["key"][ch_]) if ch_ != "#" else INK
         elif kind == "rot":
             # (a piece turned about a point, "deg" clockwise on the screen; nearest pixel, so keep it to limbs)
             import math
