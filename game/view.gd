@@ -69,7 +69,7 @@ static func text(ci: CanvasItem, font: Font, at: Vector2, s: String, font_size: 
 static func text_size(font: Font, s: String, font_size: int) -> Vector2:
 	var f := face(font, font_size)
 	var size: Vector2 = f[0].get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, f[1])
-	if f[0] != font and not s.is_empty():
+	if f[0] is FontVariation and not s.is_empty():
 		# (the cell face's letter spacing is not counted after the last letter: its 8 pixels are)
 		size.x += CELL_SPACING * f[1] / CELL_SIZE
 	return size * tk()
@@ -83,6 +83,11 @@ static func text_size(font: Font, s: String, font_size: int) -> Vector2:
 ## quarter taller; at 50, two pixels a dot. face() gives the font and size to draw with for what
 ## the layout asks: [font, size]. Only this face changes, and only in style A: asked at 16 or 20
 ## it is the 8 x 25 cell, at 32 the 16 x 50 one.
+## The small caps face (Silkscreen), set by the HUD and the menu screens when they load it.
+static var caps_face: Font = null
+## While true the big face stays the terminal face on its own cell: for a seed's code, where the
+## caps face's Z and 2 (and S and 5) are near twins and a code must be copied without doubt.
+static var code_face := false
 const CELL_SIZE := 25
 const CELL_SPACING := -2
 static var _cell_faces := {}
@@ -91,6 +96,11 @@ static var _cell_faces := {}
 static func face(font: Font, font_size: int) -> Array:
 	if not style_a or font == null or font_size < 16 or font.get_font_name() != "VT323":
 		return [font, font_size]
+	# One type family (the gate's third round: the tall terminal face beside the wide caps face
+	# read as two unrelated fonts): once the HUD or a menu has named the caps face, the big face
+	# is the caps face at twice its size (16 for what is asked at 16 or 20, 32 at 32).
+	if caps_face != null and not code_face:
+		return [caps_face, 32 if font_size >= 30 else 16]
 	var k := 2 if font_size >= 30 else 1
 	var key := [font.get_instance_id(), k]
 	if not _cell_faces.has(key):

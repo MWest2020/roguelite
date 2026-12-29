@@ -147,26 +147,26 @@ bbbbbbbbbb
 ..peeeep..
 .peeeeeep.
 bbbbbbbbbb""",
-    # Stuck in a Meeting: two heads at a table.
+    # Stuck in a Meeting: two people face to face over a table, a speech mark between them.
     "meeting": """
-.pp....pp.
+.pp.aa.pp.
 pppp..pppp
 pppp..pppp
 .pp....pp.
 dddd..dddd
-dddd..dddd
+ddddbbdddd
 bbbbbbbbbb
 bbbbbbbbbb
 .bb....bb.
 .bb....bb.""",
-    # CC'd: one envelope and its copy behind it.
+    # CC'd: one envelope and its copy behind it, each with its flap.
     "cc": """
-..CCCCCCCC
-..CCCCCCCC
-..CCCCCCCC
-cccccccCCC
-cCccccCcCC
-ccCccCccCC
+..cccccccc
+..cCccccCc
+..ccCCCCcc
+ccccccccCc
+cCccccCccc
+ccCccCcccc
 cccCCccc..
 cccccccc..
 cccccccc..""",

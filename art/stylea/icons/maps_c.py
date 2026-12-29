@@ -309,30 +309,30 @@ bbbbNNNNNNNNNNbbbbbbb
 ddgdd...ddgdd...ddgdd
 ddddd...ddddd...ddddd
 .DDD.....DDD.....DDD""",
-    # Second Shadow (mutation): a person's long shadow lying slanted on the floor, flat violet. It has eyes.
+    # Second Shadow (mutation): a person's long shadow lying slanted on the floor, violet, lit like the rest. It has eyes.
     "schaduw": """
-.............VVVVV..
-............VVVVVVV.
-...........VVVVVVVVV
-...........VVppVVppV
-...........VVpkVVpkV
-...........VVVVVVVVV
-............VVVVVVV.
-...........VVVVVV...
-........VVVVVVVVVVV.
-.......VVVVVVVVVVVVV
-......VVVVVVVVVVV.VV
-....VVVVVVVVVVVV..VV
-...VVV.VVVVVVVV...VV
-..VVV..VVVVVVV......
-..VV..VVVVVVVV......
-.....VVVVVVVV.......
-....VVVV.VVVV.......
-...VVVV.VVVV........
-..VVVV..VVVV........
-.VVVV..VVVV.........
-VVVV..VVVV..........
-VVV...VVV...........""",
+.............vvvvv..
+............vvvvvvv.
+...........vvvvvvvvv
+...........vvppvvppv
+...........vvpkvvpkv
+...........vvvvvvvvv
+............vvvvvvv.
+...........vvvvvv...
+........vvvvvvvvvvv.
+.......vvvvvvvvvvvvv
+......vvvvvvvvvvv.vv
+....vvvvvvvvvvvv..vv
+...vvv.vvvvvvvv...vv
+..vvv..vvvvvvv......
+..vv..vvvvvvvv......
+.....vvvvvvvv.......
+....vvvv.vvvv.......
+...vvvv.vvvv........
+..vvvv..vvvv........
+.vvvv..vvvv.........
+vvvv..vvvv..........
+vvv...vvv...........""",
     # MeinKraft (familiar): a nineties beige tower with a magnificent yellow moustache, wider than its case.
     "snorkast": """
 ....eeeeeeeeeeeeee
@@ -817,9 +817,9 @@ gggg
 # Other looks of an icon with eyes (theme.json `blink`): written as icon-<name>-<look>.png.
 LOOKS = {
     "schaduw": {
-        "blink": ICONS["schaduw"].replace("VVppVVppV\n...........VVpkVVpkV", "VVVVVVVVV\n...........VVkkVVkkV"),
-        "wide": ICONS["schaduw"].replace("VVVVVVVVV\n...........VVppVVppV\n...........VVpkVVpkV",
-                                         "VpppVpppV\n...........VpkpVpkpV\n...........VpppVpppV"),
+        "blink": ICONS["schaduw"].replace("vvppvvppv\n...........vvpkvvpkv", "vvvvvvvvv\n...........vvkkvvkkv"),
+        "wide": ICONS["schaduw"].replace("vvvvvvvvv\n...........vvppvvppv\n...........vvpkvvpkv",
+                                         "vpppvpppv\n...........vpkpvpkpv\n...........vpppvpppv"),
     },
     "tentakel": {
         "blink": ICONS["tentakel"].replace("..pppp....vvvvvvv\n.ppkkpp..pvvvvvv\n.ppkkpp.vvvvvvv\n.vppppvvvvvvvp",

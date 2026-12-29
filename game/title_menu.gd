@@ -1144,7 +1144,7 @@ func _title_menu() -> void:
 	title_pick = clampi(title_pick, 0, items.size() - 1)
 	var plate := Rect2(TITLE_MENU_X, TITLE_MENU_Y, TITLE_MENU_W, items.size() * TITLE_STEP + 8)
 	if GameView.style_a:
-		AUi.panel(self, plate, _c("night"), _c("slate"), _c("ink"))
+		AUi.bezel(self, plate, _c("night"), _c("slate"))
 	else:
 		draw_rect(plate.grow(1), Color(_c("ink"), 0.92))
 		draw_rect(plate, Color(_c("night"), 0.94))
@@ -1152,7 +1152,7 @@ func _title_menu() -> void:
 	var labels := []
 	for id in items:
 		labels.append(tr(TITLE_KEYS[id]))
-	_menu_list(labels, title_pick, plate.position.x + 4, plate.position.y + 17, TITLE_STEP, plate.size.x - 8, "title", [], 16)
+	_menu_list(labels, title_pick, plate.position.x + 4, plate.position.y + 17, TITLE_STEP, plate.size.x - 8, "title", [], 16, 0, items)
 	# One line under the plate about the picked line (Continue: which file).
 	var id: String = items[title_pick]
 	var line := tr(TITLE_KEYS[id] + "_SUB")
@@ -1534,7 +1534,9 @@ func _seed_screen() -> void:
 		AUi.fill(self, r, _c("night"))
 		AUi.frame(self, r, _c("player") if here else _c("slate"))
 		if k < seed_entry.length():
+			GameView.code_face = true
 			_centred(_font, 20, seed_entry[k], r.end.y - 6.0, _c("paper"), r.get_center().x)
+			GameView.code_face = false
 		elif here and fmod(_t, 1.0) < 0.5:
 			AUi.fill(self, Rect2(r.position.x + 5, r.end.y - 5, 10, 2), _c("player"))
 	# The keyboard: 8 by 4, the last cell erases.
@@ -1577,7 +1579,9 @@ func _seed_screen() -> void:
 		else:
 			# The big face at 20: there M and N, Z and 2, S and 5 stay apart (at 16 its M reads as
 			# an N; in the small face Z and 2 are near twins).
+			GameView.code_face = true
 			_centred(_font, 20, RngStreams.ALPHABET[k], r.end.y - 5.0, _c("player") if on else _c("paper"), mid_x(r))
+			GameView.code_face = false
 		# The hit rect closes the gaps, so a tap between two keys is never lost.
 		_hits.append([r.grow_individual(2, 2, 2, 2), "seedkey", k])
 	var by := ky + SEED_ROWS * pitch.y + (3.0 if a else 4.0)
@@ -1597,9 +1601,11 @@ func _seed_screen() -> void:
 			# The label small, the day's code in the big face (as the boxes: no look-alikes).
 			var label := tr("UI_FRONT_SEED_DAILY")
 			var lw := _w(_small, 8, label)
+			GameView.code_face = true
 			var x := r.position.x + floorf((r.size.x - lw - 6.0 - _w(_font, 20, daily_code)) / 2.0)
-			_say(_small, 8, label, Vector2(x, r.end.y - 8.0), col)
 			_say(_font, 20, daily_code, Vector2(x + lw + 6.0, r.end.y - 5.0), col)
+			GameView.code_face = false
+			_say(_small, 8, label, Vector2(x, r.end.y - 8.0), col)
 		_hits.append([r.grow_individual(2, 2, 2, 2), "seeddaily" if k == 0 else "seedgo", 0])
 	# The help lines; a notice ("A seed has 8 characters.") takes their place while it shows.
 	var y := by + 34.0
@@ -1628,7 +1634,8 @@ func _challenges() -> void:
 		var c: Dictionary = challenges[k]
 		var on := k == chal_pick
 		var y := 62.0 + k * 24.0
-		var r := Rect2(20, y - 16, 200, 22)
+		# (style A: the caps face is wider, so the list takes more of the width and the briefing less)
+		var r := Rect2(20, y - 16, 238 if GameView.style_a else 200, 22)
 		if on and GameView.style_a:
 			var bar := AUi.snap(r)
 			draw_rect(bar, AUi.PICK)
@@ -1670,7 +1677,7 @@ func _challenges() -> void:
 	if challenges.is_empty():
 		return
 	var c: Dictionary = challenges[clampi(chal_pick, 0, challenges.size() - 1)]
-	var panel := Rect2(232, 46, 228, 196)
+	var panel := Rect2(264, 46, 196, 196) if GameView.style_a else Rect2(232, 46, 228, 196)
 	if GameView.style_a:
 		panel = AUi.snap(panel)
 		draw_rect(panel.grow(AUi.PX), _c("ink"))
