@@ -577,10 +577,33 @@ func _a_zones(ci: CanvasItem) -> void:
 			# shows in the fumes that rise from it, `_zones_draw`, in the status colour)
 			col = StyleFx.DANGER
 		if fade > 0.5:
-			StyleFx.disc(ci, c, r - 1.0, col, 1)
+			StyleFx.disc(ci, c, r - 1.0, col, 1, _a_bodies(c, r))
 		StyleFx.ring(ci, c, r, col, fade, 3 if int(z[8]) == 1 else 2)
 		if int(z[8]) == 1:
 			StyleFx.ring(ci, c, r - 4.0, col, fade, 2)
+
+
+## Phase 1d (the gate: "HR's filled pink disc lies over her"): the bodies, in layout units, of the
+## colleagues that stand on a disc of radius `r` round `c`: a fill leaves them bare (StyleFx.disc),
+## with a pixel of air round each, so a zone's dots never touch a figure. The hero is not one of
+## them: a zone the hero stands in stays filled under him.
+func _a_bodies(c: Vector2, r: float) -> Array:
+	var out := []
+	var en := sim.enemies
+	for e in en.count:
+		if en.alive[e] == 0:
+			continue
+		var feet := GameView.to_screen(en.pos[e]) + Vector2(0, 18.0)
+		var h := (A_BOSS_H if en.rank[e] >= 2 else A_FOE_H) / GameView.A_K
+		var box := Rect2(feet.x - h * 0.3, feet.y - h, h * 0.6, h + 2.0 / GameView.A_K).grow(1.0 / GameView.A_K)
+		if box.intersects(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0)):
+			out.append(box)
+	return out
+
+
+## Buffer pixels a boss and a colleague stand (docs/reference/style-a.md §5).
+const A_BOSS_H := 68.0
+const A_FOE_H := 50.0
 
 
 ## Style A: what a boss is about to do (`_telegraphs`), drawn on the floor under the figures in
@@ -635,7 +658,7 @@ func _a_telegraphs(ci: CanvasItem) -> void:
 			"slam":
 				var r := float(at.get("radius", 80.0)) * GameView.SCALE
 				# (the fill: sparse dark pink while it grows, the alert red only when the slam is about to land)
-				StyleFx.disc(ci, c0, r * fill, alert if fill > 0.66 else red, 2 if fill > 0.66 else 1)
+				StyleFx.disc(ci, c0, r * fill, alert if fill > 0.66 else red, 2 if fill > 0.66 else 1, _a_bodies(c0, r * fill))
 				StyleFx.ring(ci, c0, r, red, 1.0, 4)
 				if blink:
 					StyleFx.ring(ci, c0, r - 4.5, red, 1.0, 2)

@@ -1746,6 +1746,60 @@ def build_figure(fid, palette, check):
     return meta
 
 
+def grow_figure(fid, meta):
+    """Phase 1d (the gate: "the bosses are the size of a colleague"): fixes "grow": {"rows": [h, ...]} doubles the rows
+    that lie h pixels above the foot line (legs and body, never the head) in every cell of the figure's sheets (main, glow,
+    moves, moves glow), the last step of the build, after every hand fix, so the ops keep their coordinates. A cell grows
+    by four rows (the ones not doubled are empty rows on top), the foot point moves down with it; nothing is resampled.
+    The standing height grows by the rows doubled. fixes "hand" (per row s/d/u, and per attack under "moves") is in the
+    grown sheet's pixels."""
+    fx_path = HERE / "fixes" / f"{fid}.json"
+    fx = json.loads(fx_path.read_text()) if fx_path.exists() else {}
+    rows = sorted(int(h) for h in fx.get("grow", {}).get("rows", []))
+    if rows:
+        assert len(rows) <= 4, f"{fid}: at most four rows grow"
+
+        def grown(path, cw, ch, foot):
+            px = np.asarray(Image.open(path).convert("RGBA"))
+            nrows = px.shape[0] // ch
+            out = np.zeros((nrows * (ch + 4), px.shape[1], 4), np.uint8)
+            dup = {foot[1] - h for h in rows}
+            for r in range(nrows):
+                cell = px[r * ch:(r + 1) * ch]
+                lines = []
+                for y in range(ch):
+                    lines.append(cell[y])
+                    if y in dup:
+                        lines.append(cell[y])
+                block = np.stack(lines)
+                pad = ch + 4 - block.shape[0]
+                out[r * (ch + 4) + pad:(r + 1) * (ch + 4)] = block
+            Image.fromarray(out, "RGBA").save(path, optimize=True)
+        cw, ch = meta["cell"]
+        for rel in (meta["sheet"], meta.get("glow")):
+            if rel:
+                grown(OUT / rel, cw, ch, meta["foot"])
+        done = set()
+        for mv in (meta.get("moves") or {}).values():
+            mcw, mch = mv["cell"]
+            for rel in (mv["sheet"], mv.get("glow")):
+                if rel and rel not in done:
+                    done.add(rel)
+                    grown(OUT / rel, mcw, mch, mv["foot"])
+        for m in [meta] + list((meta.get("moves") or {}).values()):
+            m["cell"] = [m["cell"][0], m["cell"][1] + 4]
+            m["foot"] = [m["foot"][0], m["foot"][1] + 4]
+        meta["height"] = meta["height"] + len(rows)
+        print(f"{fid}: grown by {len(rows)} rows (at {rows} above the foot line) to {meta['height']} px")
+    hand = fx.get("hand", {})
+    if hand:
+        if any(k in FACINGS for k in hand):
+            meta["hand"] = {k: v for k, v in hand.items() if k in FACINGS}
+        for attack, h in hand.get("moves", {}).items():
+            if attack in (meta.get("moves") or {}):
+                meta["moves"][attack]["hand"] = h
+
+
 def write_check(fid, sheet, meta, out):
     out.mkdir(parents=True, exist_ok=True)
     cw, ch = meta["cell"]
@@ -1810,6 +1864,7 @@ def main():
             print(f"{fid}: no pictures yet")
             continue
         data["figures"][fid] = build_figure(fid, palette, check)
+        grow_figure(fid, data["figures"][fid])
     data["figures"] = {k: data["figures"][k] for k in FIGURES if k in data["figures"]}
     path.write_text(json.dumps(data, indent=1) + "\n")
     if check:

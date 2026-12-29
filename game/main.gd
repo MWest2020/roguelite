@@ -27,7 +27,7 @@ extends Node2D
 ## start only: never for --bot, --screenshot, a test (no_settings) or --no-title. With
 ## --screenshot, --show-title, --show-slots, --show-confirm, --show-menu (bare: the main menu),
 ## --show-chars, --show-seed (v0.17 the seed screen) and --show-challenges draw that screen (with example files) over the frame; v0.17
-## --show-credits the credits, --show-pause[=title|restart|touch|touch-button] the pause menu.
+## --show-credits the credits, --show-pause[=title|restart|touch|touch-button|touch-held] the pause menu.
 ## The Core works in world units; everything here is drawn on the 480x270 game grid (GameView).
 ## `config` can be set by a test before the node enters the tree instead.
 
@@ -3637,6 +3637,11 @@ func set_pause_open(open: bool) -> void:
 		return
 	_pause_open = open
 	_hud.paused = open
+	# Style A, phase 1d (the gate: "the floor banner peeks out above the pause menu"): the HUD
+	# keeps what it drew last until it draws again, and a pause opened after its draw of this
+	# frame (a deferred call, the window losing focus, a screenshot) showed the banner it had
+	# drawn before. It draws again with the pause in this same frame.
+	_hud.queue_redraw()
 	if open:
 		# Nothing to lose once the player is down or on the end-of-run card.
 		_pause.open(_front != null, _started and sim != null and not sim.player_dead and not _shift_choice)
@@ -4237,12 +4242,13 @@ func _render(stepped := true) -> void:
 	for layer in _eshot_layers:
 		layer.begin()
 	var es := sim.eshots
+	var rel := _a_release() if _ashots != null and _afig != null else {}
 	for i in es.count:
 		var sh: int = es.shape[i]
 		var src: int = es.src[i]
 		if src >= 0 and src < _eshot_look.size():
 			sh = _eshot_look[src][sh]
-		if _ashots != null and _ashots.enemy(sh, GameView.to_screen(es.pos[i]), es.vel[i], es.age[i], i, sim.tick, es.pos[i].distance_squared_to(sim.player_pos) < A_SHOT_NEAR * A_SHOT_NEAR):
+		if _ashots != null and _ashots.enemy(sh, GameView.to_screen(es.pos[i]), es.vel[i], es.age[i], i, sim.tick, es.pos[i].distance_squared_to(sim.player_pos) < A_SHOT_NEAR * A_SHOT_NEAR, rel.get(i, null)):
 			continue
 		var frame := 0
 		match _eshot_orient[sh]:
@@ -4658,16 +4664,22 @@ func _capture(path: String) -> void:
 		_hud.options_open = true
 		_hud.queue_redraw()
 		_hitbox.visible = false
-	# v0.17 --show-pause[=title|restart|touch|touch-button]: the pause menu over the frame (its
+	# v0.17 --show-pause[=title|restart|touch|touch-button|touch-held]: the pause menu over the frame (its
 	# question, or with the touch controls behind it; touch-button: only the slip's pause sign).
 	if config.has("show_pause"):
 		_started = true
 		var how := str(config["show_pause"])
-		if how == "touch-button":
+		if how == "touch-button" or how == "touch-held":
 			_touch.set_active(true)
 			_touch.visible = true
 			_hud.touch_on = true
 			_hitbox.visible = false
+			# (phase 1d, touch-held: and a thumb on the aim stick, the stick drawn as it is held)
+			if how == "touch-held":
+				_touch._owner["aim"] = 7
+				_touch._aim_origin = Vector2(400, 200)
+				_touch._aim_at = Vector2(414, 192)
+				_touch.queue_redraw()
 		else:
 			if how == "touch":
 				_touch.set_active(true)
@@ -5036,6 +5048,11 @@ const A_FLY_STEP := 1.0
 const A_SHOT_NEAR := 60.0
 ## Ticks of a throw made while walking (`clips.throw`): the arm back, out, and its return.
 const A_THROW_TICKS := 9
+## Phase 1d: per enemy shot (its fire point and tick) the hand offset and the lead decided when it
+## was fired (_a_release), and the shifts of the last frame (the HUD keeps clear of the drawn shot).
+var _a_rel_cache := {}
+var _a_rel_last := {}
+var _a_rel_tick := 0
 ## Ticks between two turns of a hero that looks where it walks (where it aims, it turns at once).
 const A_WALK_TURN := 6
 
@@ -5046,6 +5063,16 @@ func _a_setup() -> void:
 	_awear = StyleWear.open(pack)
 	# The hitbox's mark: under the HUD, only while an enemy shot is a threat (hitbox_view.gd ARing).
 	_hitbox.a_under(_hud, _awear)
+	_hud.shot_shift = func() -> Dictionary: return _a_rel_last
+	# (fan levels of every attack this theme has, worked out now and not in the frame of a throw)
+	StyleShots.warm(pack)
+	# (phase 1d: the down card keeps clear of the colleagues just freed too: their feet, screen)
+	_hud.freed_feet = func() -> Array:
+		var out := []
+		for f in _a_freed:
+			if is_instance_valid(f[0]) and (f[0] as Sprite2D).visible:
+				out.append((f[0] as Sprite2D).position)
+		return out
 	_a_white = ShaderMaterial.new()
 	_a_white.shader = Shader.new()
 	_a_white.shader.code = A_WHITE
@@ -5098,6 +5125,15 @@ func _a_setup() -> void:
 					break
 			rels.append(rel)
 		_ashots.set_enemy_looks(rels)
+		# Phase 1d (the gate: "the hitbox mark is drawn under enemy shots"): the mark is over every
+		# enemy shot, the game's layers and style A's own, whatever was added after it.
+		var ring := get_node_or_null("HitboxRing")
+		if ring != null:
+			var top := _ashots.enemy_root.get_index()
+			for layer in _eshot_layers:
+				top = maxi(top, layer.get_index())
+			if ring.get_index() < top:
+				move_child(ring, top)
 	StyleFx.open(pack)
 	# What lies on the floor (rings, a burst's light): over the room, under shots and figures.
 	var fl := StyleFx.FloorLayer.new()
@@ -5310,6 +5346,105 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		g.offset = s.offset
 		g.flip_h = s.flip_h
 		g.self_modulate.a = 0.75 + 0.25 * sin(sim.tick * 0.08 + id)
+
+
+## Phase 1d: where each young enemy shot is drawn while it leaves the hand (StyleShots.release_shift),
+## by its index in the pool: the colleague that threw it is the nearest of its type to where it was
+## fired, its hand is that of the drawing it shows (its row, its mirror, the boss's move), the
+## volley is moved from the body's middle to that hand (a ring and a wall keep the old rule), and the
+## shots fired with it in the same tick are its fan, dealt by StyleShots.fan_levels. A shot that no
+## colleague threw (a slam's ring, the audience) or that flies at the hero from close by is drawn
+## where it is (Vector2.ZERO); a figure without a sheet keeps the old rule (no entry). Recomputed
+## from the pools every frame (the pool is compacted), view only.
+func _a_release() -> Dictionary:
+	var out := {}
+	# (a clock that went back is a new run: what was decided for the last one goes)
+	if sim.tick < _a_rel_tick:
+		_a_rel_cache.clear()
+	_a_rel_tick = sim.tick
+	var es := sim.eshots
+	var en := sim.enemies
+	var groups := {}
+	var keys := {}
+	for i in es.count:
+		if es.age[i] >= StyleShots.YOUNG or es.dead[i] != 0:
+			continue
+		var at: Vector2 = es.pos[i] - es.vel[i] * es.age[i]
+		var key := "%d|%d|%d" % [roundi(at.x), roundi(at.y), sim.tick - roundi(es.age[i] * CoreSim.TICKS_PER_SECOND)]
+		keys[i] = key
+		if _a_rel_cache.has(key):
+			continue
+		# (first seen: who threw it, decided once; a shot that no colleague threw, or a figure
+		# without a sheet, is drawn where it is)
+		var src: int = es.src[i]
+		var k := -1
+		var best := INF
+		for e in en.count:
+			if src < 0 or en.alive[e] == 0 or en.type[e] != src:
+				continue
+			var d: float = at.distance_to(en.pos[e])
+			if d < best and d <= en.radius[e] + 40.0:
+				best = d
+				k = e
+		var t: int = en.type[k] if k >= 0 else -1
+		var fid: String = _afig_ids[t] if t >= 0 and t < _afig_ids.size() else ""
+		if k < 0 or fid.is_empty() or not _a_state.has(en.id[k]):
+			_a_rel_cache[key] = [Vector2.ZERO, 0.0]
+			continue
+		var gk := k * 100000 + roundi(es.age[i] * CoreSim.TICKS_PER_SECOND)
+		if not groups.has(gk):
+			groups[gk] = []
+		(groups[gk] as Array).append(i)
+	for gk in groups:
+		var k: int = int(gk) / 100000
+		var list: Array = groups[gk]
+		var st: Array = _a_state[en.id[k]]
+		var fid: String = _afig_ids[en.type[k]]
+		# (the whole volley moves from the body's middle, where the Core fires it, to the hand of
+		# the drawing that throws it: a fan keeps the few pixels it starts out from the middle, a
+		# ring its circle; decided when it is fired, so the thrower walking on moves nothing)
+		var hand: Vector2 = _afig.hand(fid, str(st[11]), str(st[0]), bool(st[2])) / GameView.A_K + Vector2(0, FEET)
+		# The fan across its own middle line, in order.
+		var mean := Vector2.ZERO
+		for i in list:
+			mean += (es.vel[i] as Vector2).normalized()
+		var order := list.duplicate()
+		var ang := {}
+		for i in list:
+			ang[i] = mean.angle_to(es.vel[i]) if mean.length_squared() > 0.0001 else (es.vel[i] as Vector2).angle()
+		order.sort_custom(func(a, b): return ang[a] < ang[b])
+		var gap := 360.0
+		for j in range(1, order.size()):
+			gap = minf(gap, rad_to_deg(absf(float(ang[order[j]]) - float(ang[order[j - 1]]))))
+		# (a ring, eight shots and more round the body, and shots side by side, a wall, keep the
+		# rule they had: they leave the body, under the figures for their first moments, so a ring
+		# round a boss does not lie over her)
+		if order.size() >= 8 or gap < 1.0:
+			for j in order.size():
+				_a_rel_cache[keys[order[j]]] = []
+			continue
+		var levels := StyleShots.fan_levels(order.size(), gap)
+		for j in order.size():
+			_a_rel_cache[keys[order[j]]] = [hand, StyleShots.FAN_R0 + levels[j] * StyleShots.FAN_STEP]
+	for i in keys:
+		var c: Array = _a_rel_cache.get(keys[i], [Vector2.ZERO, 0.0])
+		if c.is_empty():
+			continue
+		var shift := StyleShots.release_shift(c[0], (es.vel[i] as Vector2).normalized(), c[1], es.age[i], es.vel[i].length() * GameView.SCALE)
+		# Near the hero the picture comes onto the true shot gradually (it never jumps): all of it
+		# from A_SHOT_NEAR in, none of it from four times that out.
+		var d: float = es.pos[i].distance_to(sim.player_pos)
+		out[i] = shift * StyleShots.near_fade(d, A_SHOT_NEAR)
+	# (what was fired more than YOUNG ago is forgotten)
+	# (and a tick ahead of the clock is a run before this one)
+	if _a_rel_cache.size() > 128:
+		var old := sim.tick - int(StyleShots.YOUNG * CoreSim.TICKS_PER_SECOND) - 2
+		for key in _a_rel_cache.keys():
+			var at := int(str(key).get_slice("|", 2))
+			if at < old or at > sim.tick:
+				_a_rel_cache.erase(key)
+	_a_rel_last = out
+	return out
 
 
 ## The played character from its figure sheet. It looks where it strikes, else where it walks.

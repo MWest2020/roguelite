@@ -449,5 +449,20 @@
    ]
   ]
  },
- "note_1c": "1c hand work on the finished sheets (ops by tag): kl-back"
+ "note_1c": "1c hand work on the finished sheets (ops by tag): kl-back",
+ "hand": {
+  "s": [
+   28,
+   -24
+  ],
+  "d": [
+   -8,
+   -14
+  ],
+  "u": [
+   17,
+   -44
+  ],
+  "_doc": "phase 1d: where a shot leaves the figure in its strike (the throwing hand or what it throws), per row s (facing right), d, u, in buffer pixels from the foot point of the finished (grown) sheet; per attack under moves. game/stylea/shots.gd starts an enemy's shot there."
+ }
 }

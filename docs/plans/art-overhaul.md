@@ -550,6 +550,107 @@ the palette as that target is put on the window (one draw instead of a copy and 
 touches the window's scaling and input and is not done yet. `?pass=0` and `?pass=copy` exist in
 a Web preview only, to measure this.
 
+### Phase 1c: floor 1, the next rounds (29 Dec 2026)
+
+Still floor 1 alone. The palette went from 96 to 103 colours (issue #163, default yes): seven
+in-between tones for the room's light, appended after the first 96, so light tints the floor
+instead of a dot pattern. PR #164 holds the whole phase.
+
+**What was built**
+
+- **Light:** glows tint the floor in the new tones; a step's dithered seam is data per hue, a
+  beam fades out and dissolves, pools begin at the furniture's foot, the amber wall halo is the
+  plaster's own lighter grey, an open floor has one soft pool in its middle.
+- **Effects:** danger zones, telegraphs, shields, the beam power and the floor bulge as drawn
+  forms; every enemy ring and zone in the enemy pink ramp, the player's in cyan; a new enemy
+  shot starts under the figures (a fan no longer covers the windup), but never under the hero.
+- **HUD:** every menu screen a monitor in the title's office; no box over the hero (banners,
+  prompts, panels, the level-up and the hint step under the band while he stands where they
+  would be); speech bubbles at most 110 pixels, never over the hero or a colleague that acts;
+  the seed off the play field in play; one face for codes; the down card as a card; statuses in
+  the band; the aim stick in the corner, dithered while held.
+- **Worn items and the hitbox:** the mark is the hitbox itself, only while a shot threatens,
+  with an ink line, nothing drawn over it.
+- **Motion:** a facing that holds (a windup locks it; a 12-pixel dead zone and at most one turn
+  in 0.3 s otherwise: the Manager and the Hangover mirrored on every frame with the hero on
+  them); the blink after a hit opaque (the outline turns pale, nothing is see-through); a freed
+  colleague keeps its shadow and leaves through an ordered dither; the heroes throw while they
+  walk (24 columns each, the arm of the windup, contact and way out on each walk frame's legs,
+  `art/stylea/figures/throw.py`, op `graft`), with what the slam holds (Hank's keyboard, Vera's
+  cable) in the throw too; Hank's blow a two-handed overhead slam; the Hangover's pounce a run
+  of leaps (push-off, stretch, two reach drawings); the Customer's windup shakes; the Intern's
+  dive has a stretch; the Mail Carrier's throw has a way out that holds.
+- **Performance:** the palette pass is one draw of the window's finished picture (a second
+  target on the rendering server), not a rectangle that reads the screen back.
+
+**The gate** (target 8, a goal and not a blocker; O = Opus, a = agy; P = at play speed, F = frame by
+frame; each round two fresh reviewers on in-game stills, clips and reels of one build)
+
+| Round (build) | Rooms, light | Shots, effects | HUD, menus | Worn items, mark | Motion (cast) | Overall |
+|---|---|---|---|---|---|---|
+| 1 (f6df4072, the first 1c merge) | O 7.5/7, a 6.5/5.5 | O 7.5/6.5, a 6.5/6 | O 7/6.5, a 6/5.5 | O 7.5/6.5, a 4.5/3.5 | O 7/6, a 6/5 | O 7.5/6.5, a 6/5 |
+| 2 (0b75e102, round 2 merged) | O 8/7, a 7/6.5 | O 8/7, a 6.5/6 | O 7.5/6.5, a 7/6.5 | O 8/7, a 5.5/4.5 | O 7/6, a 5.5/4.5 | O 7.5/6.5, a 6.5/5.5 |
+| 3 (ac15c10d, the review fixes and round 3) | O 7.5/6.5, a 6.5/5.5 | O 7/6, a 6.5/5.5 | O 7.5/7, a 6.5/5.5 | O 7/6, a 5/4 | O 7/6.5, a 5.5/4.5 | O 7/6.5, a 6/5 |
+
+Per figure (Opus P): Hank 6.5, 6.5, 7.5; the Hangover 7, 6, 7; Mike 7, 7, 7.5; the Manager 6,
+6.5, 6.5; HR 8, 7.5, 6.5. The gains of round 3 on the figures it worked on (Hank, the Hangover,
+Mike) are real; the lines it did not touch moved by a reviewer's own spread, both ways. **The gain
+per round has flattened**: round 3 scored round 2's build no better overall, so phase 1c stops
+here. Under 8 on every line except rooms and effects at play speed in round 2 (Opus).
+
+**What keeps each line under 8 now** (round 3, both reviewers)
+
+- **Shots:** an enemy's shot is born at its feet or chest and a fan's shots overlap for two or
+  three frames; Mike's and Hank's shots have a yellow and a beige body with a cyan rim; HR's
+  filled disc lies over her in the enemy pink; the familiar is dark on the dark floor.
+- **Rooms:** the floor is flatter and darker than frame A's (no tile bevel); wall halos read as
+  round smudges; the boss room has almost no light; a terminal desk stands over the wall top in
+  halls.
+- **HUD:** bubbles and the corner's dialogue plate still lie over a fight; the down card over a
+  colleague; a floor banner still shows above the pause menu when it opens in the first seconds of a floor (not traced yet).
+- **Worn items:** the ruler and the back keyboard by facing; the duck on yellow; the mark is drawn
+  under enemy shots.
+- **Motion:** bosses are a colleague's size and figures overlap each other; Vera's cable from
+  the side is a rod; the Intern runs facing front while he goes sideways; the Kater's pounce has
+  no crouch or landing; front walks are rare in the reels.
+
+**Code review** (independent Opus, before the merge; `1c-code-review-2-opus.md` and `-3-`): no
+HIGH. Fixed before the merge: a just-fired enemy shot drawn under the hero (rule 8), the hero
+made to say a monitor's line, held pieces on Hank's face during a throw, the pounce in a
+hit-stop, the dissolve's pixels, a fist cut off in a graft, boxes under the band on top of
+each other, the blink paling inner pixels. Known and open: a tall text panel can still cover the
+hero; the held aim stick draws its checker pixel by pixel; Azathoth's warp (quarter 3).
+
+**Frame rate** (headless Chromium, software rendering, the same build and route; see below):
+the preview at build 10ba7a9, `?seed=KANTRFGH`, through the menus into a run, then 25 s of walking
+and shooting, frames counted per second (requestAnimationFrame), memory-capped at 1.5 GB, two runs each:
+
+| Build | 844 x 390 | 1280 x 720 |
+|---|---|---|
+| Style A | median 42 (37-44) | median 27 (22-29) |
+| The same build with `?look=off` | median 55 (49-57) | median 33-34 (30-36) |
+
+Style A runs at about 76 % (844 x 390) and 80 % (1280 x 720) of the game's own look on this host, where
+phase 1b measured about 60 %: the palette pass as one draw took out most of its cost. No page errors.
+
+### Phase 1d: floor 1, concrete fixes (29 Dec 2026)
+
+Not another art round: the points of the gate-3 reviews (`1c-gate3-opus.md`, `1c-gate3-agy.txt`)
+that can be checked, each with a before and after still (`1d-*` in the experiment folder), no
+scoring round.
+
+| Point | What was wrong | What changed |
+|---|---|---|
+| Enemy shots | they appeared at the feet or the chest, a fan stacked into one chevron for 2-3 frames | a shot starts at the hand of the strike (figures.json `hand`, per row and per boss move; a ring and a wall keep the old rule, so a ring never lies over the boss) and joins its line within 0.2 s; a fan leaves the hand dealt, each shot a step out along its own line, never behind the true shot (`StyleShots.fan_levels`, `release_shift`); a test holds every floor-1 fan apart on its first three frames |
+| Player shots | Mike's stress ball yellow, Hank's keyboard beige, a cyan rim only | every item shot in the cyan-white ramp, shape and details kept (`fx.py cyan_white`) |
+| HR's disc | the slam's pink fill lay round her | a fill leaves every colleague standing on it bare (`StyleFx.disc` holes) |
+| Familiar | the Second Shadow had the drop shadow's value | a bright violet rim |
+| HUD | bubbles and the dialogue plate over the fight; the down card over a colleague; the floor banner above the pause menu; a tall panel over the hero | bubbles and the plate keep clear of every colleague, enemy shot and zone in a fight (not drawn, the plate's clock held, while nothing is clear); the down card takes a height clear of the hero and every colleague, freed ones too; the pause draws the HUD again at once (the banner was the HUD's last frame before the pause, seen in a screenshot; a test opens the pause with the HUD's clock still); a panel too tall for its places stands in a column beside the hero |
+| Hitbox mark | said to be under enemy shots | it was over them already; the order is now set and held by a test |
+| Bosses | a colleague's size (64-65 against 49) | 68 px, rows of legs and body doubled as the build's last step (`grow_figure`); the Core's bodies and hurtboxes unchanged; y-sorted with everyone as before |
+| The Intern | ran facing the viewer while he went sideways: the image model drew his side walk front-on (and did again in a new try) | his side walk is the hunched profile of his held windup over the rig's legs (fixes `i-profile`) |
+| Held stick | drawn as hundreds of one-pixel rectangles a frame | one picture, baked once, the same pixels (a test compares them) |
+
 ### What is left, per floor
 
 Counted from `floors.json` and `stylea/figures.json` (colleagues include a floor's elite groups).

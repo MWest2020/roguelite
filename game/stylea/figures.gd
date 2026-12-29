@@ -84,6 +84,25 @@ func height(id: String) -> float:
 	return float(_meta[id].get("height", 50)) / GameView.A_K
 
 
+## Phase 1d: where a shot leaves the figure in its strike (figures.json `hand`, per row, and a
+## boss's move's own under `moves`), in buffer pixels from the foot point, the side row facing
+## right; mirrored (`left`) it is turned about the foot point. Without one: the middle of the
+## chest.
+func hand(id: String, attack: String, row: String, left: bool) -> Vector2:
+	var m: Dictionary = _meta[id]
+	var h: Dictionary = {}
+	if not attack.is_empty() and m.get("moves", {}).has(attack):
+		h = m["moves"][attack].get("hand", {})
+	if h.is_empty() and (attack.is_empty() or not m.get("moves", {}).has(attack)):
+		h = m.get("hand", {})
+	var p := Vector2(0, -0.55 * float(m.get("height", 50)))
+	if h.has(row):
+		p = Vector2(float(h[row][0]), float(h[row][1]))
+	if left:
+		p.x = -p.x
+	return p
+
+
 ## The sprite offset that puts the figure's foot point on the sprite's position.
 func offset(id: String) -> Vector2:
 	var foot: Array = _meta[id]["foot"]

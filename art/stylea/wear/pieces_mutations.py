@@ -195,14 +195,16 @@ TENTACLE = {"key": "m_tentacle", "slot": "back", "rank": 4, "nudge": {"sysadmin"
 
 # The second shadow: a dark shape on the floor beside the hero's own, a violet rim round it and
 # two pale eyes in it (it lies on the floor: no ink outline).
+# (phase 1d, the gate: "the familiar is almost invisible, the value of the drop shadow": its rim
+# is the bright violet, lit along the top, so it reads on the dark floor)
 SHADOW = G("""
-....XXXXXXXXXXXXXXX.....
-..XXzzzzzzzzzzzzzzzXXX..
-.XzzzPPzPPzzzzzzzzzzzzX.<
-XzzzzPdzPdzzzzzzzzzzzzzX
-.XzzzzzzzzzzzzzzzzzzzzX.
-..XXXzzzzzzzzzzzzzzXXX..
-.....XXXXXXXXXXXXXX.....
+....VVVVVVVVVVVVVVV.....
+..VVzzzzzzzzzzzzzzzvvv..
+.vzzzPPzPPzzzzzzzzzzzzv.<
+vzzzzPdzPdzzzzzzzzzzzzzv
+.vzzzzzzzzzzzzzzzzzzzzv.
+..vvvzzzzzzzzzzzzzzvvv..
+.....vvvvvvvvvvvvvv.....
            ^
 """, outline=False)
 SHADOW_P = {"key": "m_shadow", "anchor": "foot", "behind": ["s", "d", "u"], "rows": [{

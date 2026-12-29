@@ -120,6 +120,20 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
 - **Who shoots what:** the player's shots are cyan-white, an enemy's pink, always (face, rim,
   glow, trail, hit). The frame shows its hero throwing pink tickets; the game's rule is older
   and readability goes first (AGENTS.md rule 8), so here the frame is not followed.
+- **A shot leaves the hand** (phase 1d). The Core fires from the body's middle; style A draws an
+  enemy's shot starting at the hand of the drawing that throws it (figures.json `hand`, per row,
+  a boss's move its own; without one the middle of the chest) and
+  joining its true line within 0.2 s. A fan leaves the hand dealt: each shot a step out along its
+  own line (4 + 13 x level pixels, levels 0-2 picked so no two shots of the fan touch), held three
+  frames, then let go no faster than half its speed: the picture is ahead of the true shot, never
+  behind it, so a shot is never shown later than it is (`StyleShots.fan_levels`, `release_shift`).
+  A ring (eight shots and more) and a wall keep the older rule: they leave the body, under the
+  figures for their first moments, so a ring round a boss never lies over her.
+  Who threw it, the hand and the step are decided once, when it is fired. Near the hero the
+  picture comes onto the true shot smoothly (all of it within 60 world units, `near_fade`).
+- **A player's item shot** is the thing itself in its shape and details, drawn in the cyan-white
+  ramp (a light thing white, a dark one pale cyan, small dark parts deep cyan) with the cyan rim
+  and glow (phase 1d: the stress ball was yellow, the keyboard beige).
 - **A shot's trail** is drawn by the engine, not baked: three thin streaks with dashes and
   sparks behind the shot, never longer than the shot has flown, shorter when shots fly side by
   side (`game/stylea/shots.gd`; one MultiMesh per sheet, the frame picked in its shader). A
@@ -130,7 +144,9 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   texture and drawn as one quad (`game/stylea/fx.gd`: `ring`, `arc`, `disc`). What lies on the
   floor (shockwaves, slam and danger zones with their fill, lanes, auras) is drawn on the floor
   layer under shots and figures and cut at the floor's edge. A danger zone stays loud (rule 8):
-  a fill that grows with the fuse inside a bold ring.
+  a fill that grows with the fuse inside a bold ring. A fill leaves the colleagues that stand on
+  it bare, with a pixel of air (phase 1d: HR's slam fill lay round her like a pink disc); the
+  ring stays whole, and the hero is not cut out.
 - **A burst is one mass** that grows from the wreck: a white knot, cyan, then grey smoke, with
   shards in the prop's own colours; a brief light on the floor. No full-screen flash.
 - Shadows: a flat ellipse of the darkest floor colour under a figure, two pixels high for a
@@ -148,10 +164,15 @@ pipeline, §9: the sheet is asked smaller and the build brings a figure to its c
 | Hero | 50 (48-52) | 44 to 64 wide, 56 high | the four characters |
 | Colleague | 50 (46-54); a build's own range is fine (the Intern 48) | 36 to 48 wide, 52 or 56 high | every possessed colleague |
 | Small | 36-44 | 48 x 48 | things that are no person: a printer, a familiar, a turret |
-| Boss | 64 (60-68) | 48 to 68 wide, 68 or 72 high | a floor's boss |
+| Boss | 68 (60-68), a third taller than a colleague (1.3-1.4) | 48 to 68 wide, 76 to 88 high | a floor's boss |
 | Great | 88-104 | 128 x 112 | the elder ones of quarter 2 |
 | Pickup, small prop | 12-20 | its own, multiple of 4 | hearts, coins, keys, chests |
 | Shot | 8-16 | 16 x 16 or 24 x 24 | everything that flies |
+
+Phase 1d: floor 1's bosses came out of the build at 64-65 and read as a colleague's size; the
+build's last step (`grow_figure`, fixes `grow`) doubles three or four rows of their legs and body,
+never the head, in every sheet, after the hand fixes, so they stand 68. Nothing is resampled and
+the Core's bodies and hurtboxes do not change.
 
 A cell is as large as its figure's widest pose needs, in multiples of 4 (`figures.json` `cell`);
 the table gives what floor 1's ten figures came to. The Core's body (a circle at the feet) and hurtbox (`enemies.json` `hurtbox`) do not
@@ -345,10 +366,18 @@ Phase 1c rules:
   (`game/stylea/ui.gd`). Menus are screens in a monitor bezel; in-run panels are flat slate.
 - Banners, toasts, prompts and the boss card sit in the lower third, the boss bar in the HUD
   band: nothing covers the back wall or the door.
+- **Nothing of the HUD lies over the fight** (phase 1d). While a colleague is possessed, a speech
+  bubble and the corner dialogue plate take a place clear of the hero, every colleague, every
+  enemy shot (where it is and where it is drawn) and every enemy zone or slam area, with three
+  layout units of air; with none clear they are not drawn (the plate's clock stands still, three
+  seconds at most), and they come back once a place has been clear for six ticks. The down card takes the
+  first of five heights clear of the hero and the colleagues. A text panel too tall to clear the
+  hero in its two places stands in a column beside him. Opening the pause draws the HUD again at
+  once (the floor's banner stood out above the pause menu in a screenshot).
 - The hitbox marker is not drawn at rest. While an enemy's shot is a threat (near, coming
   closer and on a path past the hitbox) it is the hitbox itself: a white 3 x 3 core in an ink
-  line with a one-pixel line in the player's cyan, 7 pixels across, under what the hero holds
-  and under the HUD. An enemy's body or the hero's own flashing does not show it.
+  line with a one-pixel line in the player's cyan, 7 pixels across, over every enemy shot (phase
+  1d, a test holds the order) and under the HUD. An enemy's body or the hero's own flashing does not show it.
 - Every menu screen is a monitor in the beige bezel with a slate title bar (`AUi.screen`,
   `title_bar`, `card`, `sheet`), on the dimmed title picture or the room. No text without a
   backing.
