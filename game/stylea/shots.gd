@@ -212,31 +212,46 @@ static func warm(p: ThemePack) -> void:
 ## over E_HAND_TIME), `dir` its flight, `lead` the buffer pixels it is dealt ahead (fan_levels),
 ## `speed` its speed in layout units a second (the lead is let go no faster than half of it).
 static func release_shift(hand: Vector2, dir: Vector2, lead: float, age: float, speed: float) -> Vector2:
-	# (the hand's part across the flight fades over E_HAND_TIME; its part along the flight, when the
-	# hand is ahead of the body, is let go no faster than half the shot's speed, like the lead, so
-	# the picture never slides back towards the body; a hand behind the body goes at once)
+	# (the hand's part across the flight fades over E_HAND_TIME, a hand behind the body along it
+	# too; what is ahead of the true shot, the lead and the hand's part along the flight when the
+	# hand is ahead of the body, is one amount: held FAN_HOLD, then let go no faster than half the
+	# shot's speed, so the picture never stops and never slides back towards the body)
 	var along := hand.dot(dir) if dir.length_squared() > 0.0001 else 0.0
 	var across := hand - dir * along
 	var out := across * maxf(0.0, 1.0 - age / E_HAND_TIME)
+	var ahead := lead / GameView.A_K
 	if along > 0.0:
-		var af := clampf(2.0 * along / maxf(speed, 1.0), E_HAND_TIME, YOUNG)
-		out += dir * along * maxf(0.0, 1.0 - age / af)
+		ahead += along
 	else:
 		out += dir * along * maxf(0.0, 1.0 - age / E_HAND_TIME)
-	if lead > 0.0:
-		var ll := lead / GameView.A_K
-		var fade := clampf(2.0 * ll / maxf(speed, 1.0), FAN_FADE, YOUNG - FAN_HOLD)
+	if ahead > 0.0:
+		var fade := clampf(2.0 * ahead / maxf(speed, 1.0), FAN_FADE, YOUNG - FAN_HOLD)
 		var g := 1.0 if age <= FAN_HOLD else maxf(0.0, 1.0 - (age - FAN_HOLD) / fade)
-		out += dir * ll * g
+		out += dir * ahead * g
 	return out
 
 
-## How much of its shift a young shot keeps `d` world units from the hero: none within `near`,
-## all from four times that out, smoothly between (a shot never jumps onto its true place, and
-## its picture never moves back along its line: release_shift lets go at half its speed at most,
-## this at under a third more).
-static func near_fade(d: float, near: float) -> float:
-	return smoothstep(near, near * 4.0, d)
+## Phase 1d, round 2 (the stills check: "a fan thrown at a hero close by is still one stack"; before
+## it the whole shift faded as the shot neared the hero): how much of what a shot is drawn ahead of
+## itself (`ahead`, layout units: its lead and the part of the hand along its flight) it may keep,
+## the hero `d` layout units from the thrower when it throws, the shot flying `speed` layout units a
+## second. Drawn ahead, let go at half its speed after FAN_HOLD, the picture is furthest out
+## FIRE_R + speed x (FAN_HOLD + its fade, 2 x ahead / speed and FAN_FADE at least) from the
+## thrower when it lands on the true shot; that must
+## stay HERO_CLEAR short of the hero, so its picture never reaches him before the shot does.
+## Decided at the throw (main.gd caches it): nothing jumps or goes back later.
+const FIRE_R := 9.0
+const HERO_CLEAR := 12.0
+
+
+static func ahead_fit(d: float, speed: float, ahead: float) -> float:
+	if ahead <= 0.0:
+		return 1.0
+	var room := d - HERO_CLEAR - FIRE_R - speed * FAN_HOLD
+	# (it is let go over FAN_FADE at least: in less room than that flight it keeps none)
+	if room < speed * FAN_FADE:
+		return 0.0
+	return clampf(room / 2.0 / ahead, 0.0, 1.0)
 
 
 ## Seconds an enemy's shot is drawn under the figures after it is fired.
