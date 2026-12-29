@@ -61,9 +61,11 @@ void vertex() {
 		_mm.transform_format = MultiMesh.TRANSFORM_2D
 		_mm.use_custom_data = true
 		_mm.mesh = quad
-		_mm.instance_count = mini(START, capacity)
+		# (never smaller than what this frame has already put in the buffer)
+		_mm.instance_count = maxi(mini(START, capacity), _buf.size() / FLOATS)
 		_mm.visible_instance_count = 0
-		_buf.resize(_mm.instance_count * FLOATS)
+		if _buf.size() < _mm.instance_count * FLOATS:
+			_buf.resize(_mm.instance_count * FLOATS)
 		if _shader == null:
 			_shader = Shader.new()
 			_shader.code = FRAME_SHADER
