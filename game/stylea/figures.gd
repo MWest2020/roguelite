@@ -101,6 +101,92 @@ static func view(dir: Vector2, was := "") -> String:
 	return "d" if dir.y > 0.0 else "u"
 
 
+## Turning (phase 1c round 2: the Manager mirrored on every frame with the hero on top of him).
+## A figure's facing is a small state of its own, `[row, mirrored, tick of its last turn, row it
+## is turning to ("" when none), tick that turn began]`, moved only by `face`.
+## TURN_DEAD: buffer pixels round the figure's axis in which the hero does not turn it.
+## TURN_TICKS: the least ticks between two turns (0.3 s). TURN_VIA: ticks a figure shows its
+## side on the way from its back to its front (a half turn is never one frame).
+const TURN_DEAD := 12.0
+const TURN_TICKS := 18
+const TURN_VIA := 4
+
+
+static func facing(row := "d", left := false) -> Array:
+	return [row, left, -100000, "", 0]
+
+
+## Turns the facing `f` towards `dir`. `dead`: how far `dir` must reach along an axis before
+## that axis counts (buffer pixels when `dir` is the way to the hero; 0 for a direction of
+## travel, which only has its angle). `gap`: the least ticks since the last turn. Between the
+## side and the front/back rows the angle has its hysteresis (`view`); a turn from the back to
+## the front goes through the side row for TURN_VIA ticks. True when the facing changed.
+static func face(f: Array, dir: Vector2, tick: int, dead := 0.0, gap := 0) -> bool:
+	if not str(f[3]).is_empty():
+		if tick - int(f[4]) < TURN_VIA and tick >= int(f[4]):
+			return false
+		f[0] = f[3]
+		f[3] = ""
+		f[2] = tick
+		return true
+	if tick < int(f[2]):
+		f[2] = -100000
+	if tick - int(f[2]) < gap:
+		return false
+	var ax := absf(dir.x)
+	var ay := absf(dir.y)
+	if maxf(ax, ay) < maxf(dead, 0.01):
+		return false
+	var row := str(f[0])
+	var left := bool(f[1])
+	var want := view(dir, row)
+	if want != row and (ax if want == "s" else ay) < dead:
+		want = row
+	if ax >= maxf(dead, 0.01) and ax > ay * 0.3:
+		left = dir.x < 0.0
+	if want == row and left == bool(f[1]):
+		return false
+	f[1] = left
+	f[2] = tick
+	if want != "s" and row != "s" and want != row:
+		f[0] = "s"
+		f[3] = want
+		f[4] = tick
+	else:
+		f[0] = want
+	return true
+
+
+## Ends a turn that is under way at once (a windup begins: the figure faces where it was going).
+static func settle(f: Array) -> void:
+	if not str(f[3]).is_empty():
+		f[0] = f[3]
+		f[3] = ""
+
+
+## The 4 x 4 ordered dither a freed colleague leaves through (`level` 0: whole, 16: gone), in
+## the sheet's own pixels: a pixel is there or it is not, nothing is see-through.
+const DISSOLVE := "shader_type canvas_item;
+uniform int level = 0;
+const int BAYER[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+void fragment() {
+	ivec2 p = ivec2(floor(UV / TEXTURE_PIXEL_SIZE));
+	vec4 c = texture(TEXTURE, UV);
+	if (BAYER[(p.y % 4) * 4 + (p.x % 4)] < level) {
+		c.a = 0.0;
+	}
+	COLOR = c * COLOR;
+}"
+## The hero's blink while nothing can hit it: the same drawing a step lighter, never see-through.
+const LIT := "shader_type canvas_item;
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	COLOR = vec4(mix(c.rgb, vec3(1.0, 0.97, 0.9), 0.42), c.a) * COLOR;
+}"
+## Seconds a freed colleague takes to dissolve after its `freed` clip.
+const DISSOLVE_SECS := 0.4
+
+
 ## The columns a clip plays in a row.
 func frames(id: String, row: String, clip: String) -> Array:
 	var m: Dictionary = _meta[id]
@@ -198,6 +284,11 @@ func show(s: Sprite2D, id: String, row: String, clip: String, k: int, left: bool
 
 func has_move(id: String, attack: String) -> bool:
 	return _moves.has("%s|%s" % [id, attack])
+
+
+## Whether a move has drawings for `clip` ("wind", "strike", "recover").
+func move_has(id: String, attack: String, clip: String) -> bool:
+	return (_moves.get("%s|%s" % [id, attack], {}) as Dictionary).has(clip)
 
 
 ## The glow sheet of a move (may be null).
