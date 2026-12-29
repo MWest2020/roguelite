@@ -46,6 +46,8 @@ FIGURES = {
     # Phase 2, floor 3.
     "de-recruiter": "colleague", "de-jurist": "colleague", "de-moderator": "colleague", "boss-klant": "boss",
     "de-engagementboer": "colleague", "de-ambassadeur": "colleague",
+    # Phase 2, floor 4.
+    "boss-purpose": "boss",
 }
 # A figure's own height inside its class's range (the Intern is slight, the Manager tall).
 HEIGHT = {"de-melding": 23, "de-zwam": 27, "de-ringlamp": 54, "de-stagiair": 48, "de-jurist": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49, "boss-klant": 65}
@@ -148,6 +150,8 @@ CYAN = [(0x2D, 0xE2, 0xC4), (0xA8, 0xF0, 0xFF), (0x00, 0xE5, 0xFF), (0x12, 0xA5,
 #   "head_from_idle": ["s"]          1c: rows whose walk (and a boss's moves) take the ready stance's head, not the walk's own
 #   "move_colours": ["#RRGGBB"]      1c: colours a boss's moves sheet may use beyond the main sheet's own (see build_moves)
 #   "drift": {"props": [...], "also": {...}}   1c: what drift.py is told (colours of what is carried; a shade more in a class)
+#   "above": 14                      phase 2: pixels of what is held up above the head (a tablet): the picture is brought to the
+#                                    class height plus this, and `height` is the body's (soles to the top of the head)
 #   "note": what was done by hand, for the provenance
 
 
@@ -838,7 +842,8 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None, main=
     The pictures have no standing pose to measure: the size is the one at which the figure's own
     head (the walk's) fits the front row's windup best; every pose then takes that head, unless
     fixes name it in "move_own_head" (asleep on the floor, the head is another drawing)."""
-    names = sorted(p.stem for p in SRC.glob(f"{fid}-move-*.*"))
+    # (phase 2: an attack may have only its picture with the in-betweens, `<id>-mv-<attack>`, made without a first one)
+    names = sorted({p.stem for p in SRC.glob(f"{fid}-move-*.*")} | {p.stem.replace("-mv-", "-move-", 1) for p in SRC.glob(f"{fid}-mv-*.*")})
     if not names:
         return None
     sprites = {}
@@ -1011,6 +1016,8 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
       {"op": "loose", "at": cell or [cells], "keep": n}          drops every piece not joined to the largest `n` (default 1)
       {"op": "recolour", "at": cell or [cells], "box": box, "map": {"#from": "#to"}}
       {"op": "fill", "at": cell or [cells], "box": box, "colour": "#RRGGBB"}
+      {"op": "stripes", "at": cell or [cells], "box": box, "colours": [...], "ramp": [...], "shade": "#RRGGBB", "dark": [...], "every": n}
+          phase 2: the pixels of "colours" in the box striped by rows from their top (a rainbow scarf the reading flattened)
       {"op": "ink", "at": cell or [cells]}                       the outline drawn again after an edit
       {"op": "flip", "at": cell or [cells], "box": box}          a drawing mirrored left to right about the foot point (what
           is carried changes hands); with a box (it must lie evenly about the foot point) only that part
@@ -1157,6 +1164,34 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                 part = view(cell)[y0:y1, x0:x1]
                 for a_, b_ in o["map"].items():
                     part[..., :3][(part[..., :3] == hx(a_)).all(-1) & (part[..., 3] > 0)] = hx(b_)
+        elif kind == "stripes":
+            # (phase 2: what the build's reading flattened into one colour, a striped scarf, striped again by rows: from the
+            # topmost pixel of "colours" in the box down, every "every" rows the next colour of "ramp"; "shade" maps a
+            # darker source colour to the darker ramp "dark")
+            for cell in cells(o["at"]):
+                y0, y1, x0, x1 = box_of(o["box"])
+                part = view(cell)[y0:y1, x0:x1]
+                src = [hx(c) for c in o["colours"]]
+                m = np.zeros(part.shape[:2], bool)
+                for c in src:
+                    m |= (part[..., :3] == c).all(-1) & (part[..., 3] > 0)
+                if not m.any():
+                    continue
+                dark = (part[..., :3] == hx(o["shade"])).all(-1) if o.get("shade") else np.zeros_like(m)
+                every = int(o.get("every", 1))
+                # (each piece of it on its own, from its own top; a stray pixel or two stays as it is)
+                lab, n = ndi.label(m, structure=np.ones((3, 3)))
+                for i in range(1, n + 1):
+                    piece = lab == i
+                    if piece.sum() < int(o.get("min", 6)):
+                        continue
+                    ys = np.where(piece.any(1))[0]
+                    for y in ys:
+                        k = min((y - ys.min()) // every, len(o["ramp"]) - 1)
+                        row = piece[y]
+                        part[y, row & ~dark[y], :3] = hx(o["ramp"][k])
+                        if o.get("dark"):
+                            part[y, row & dark[y], :3] = hx(o["dark"][min(k, len(o["dark"]) - 1)])
         elif kind == "fill":
             for cell in cells(o["at"]):
                 y0, y1, x0, x1 = box_of(o["box"])
@@ -1423,10 +1458,17 @@ def build_figure(fid, palette, check):
     # back warm would land on the hero's orange).
     palette = np.array([c for c in palette if "#%02X%02X%02X" % tuple(c) not in set(SKIP.get(fid, []) + fx.get("skip", []))], np.uint8)
     target = HEIGHT.get(fid, CLASS_HEIGHT[cls])
+    # Phase 2: what is held up above the head (fixes "above": pixels, the Chief Purpose Officer's tablet) is not part of
+    # the standing height: the picture is brought to the height of the body plus it, and `height` is the body's.
+    above = int(fx.get("above", 0))
+    target += above
     # One factor per picture, from the side row's standing height (the model keeps one scale a picture).
     h_walk = stand_height(walk[0] + walk[1] + walk[2])
     h_act = int(np.median([act[r][0].shape[0] for r in range(3)] + [act[r][7].shape[0] for r in range(3)]))
     fw, fa = target / h_walk, target / h_act
+    if above and fx.get("act_body"):
+        # (the action sheet's standing poses came without what is held above the head: they are the body alone)
+        fa = (target - above) / h_act
 
     def scale(s, f):
         return crop(resize_axis(resize_axis(s, f, 0), f, 1))
@@ -1813,7 +1855,7 @@ def build_figure(fid, palette, check):
     (OUT / "figures").mkdir(parents=True, exist_ok=True)
     sheet.save(OUT / "figures" / f"{fid}.png", optimize=True)
     heights = [int(np.median([cols[r][c].shape[0] for c in (2, 6, 8)])) for r in range(3)]
-    stand = int(np.median(heights))
+    stand = int(np.median(heights)) - above
     # The stride: how far the feet are apart at a contact against a passing frame, over four frames.
     def feet_w(s):
         a = s[..., 3] > 0
@@ -1830,6 +1872,8 @@ def build_figure(fid, palette, check):
             "stride": stride, "facings": FACINGS,
             "clips": {"walk": list(range(8)), "idle": [8, 9], "wind": [16, 10] if cls == "hero" else [16, 10, 17, 23, 24], "strike": [11, 19, 20, 12], "recover": [21], "hit": [13, 22, 18], end: [14, 15]}}
     meta["clips"].update(fx.get("clips", {}))
+    if above:
+        meta["above"] = above
     # (what else the engine is told about this figure: a clip of one row, "clips_u", the throw's split line)
     meta.update(fx.get("meta", {}))
     if cls != "hero":

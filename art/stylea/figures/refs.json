@@ -250,6 +250,17 @@
   "src/de-jurist-walk.jpg",
   "ref/pose-strike.png"
  ],
+ "boss-purpose-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-purpose-design.png"
+ ],
+ "boss-purpose-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-purpose-design.png",
+  "src/boss-purpose-walk.jpg"
+ ],
  "boss-ambitie-walk": [
   "frames/frame-a-pixel-office.jpg",
   "ref/slice-pm.png",
@@ -628,6 +639,21 @@
   "src/de-jurist-act.jpg",
   "ref/pose-hurt.png"
  ],
+ "boss-purpose-blow": [
+  "src/boss-purpose-walk.jpg",
+  "src/boss-purpose-act.jpg",
+  "ref/pose-blow-slam.png"
+ ],
+ "boss-purpose-side": [
+  "src/boss-purpose-walk.jpg",
+  "src/boss-purpose-act.jpg",
+  "ref/pose-side-slam.png"
+ ],
+ "boss-purpose-hurt": [
+  "src/boss-purpose-walk.jpg",
+  "src/boss-purpose-act.jpg",
+  "ref/pose-hurt.png"
+ ],
  "boss-ambitie-blow": [
   "src/boss-ambitie-walk.jpg",
   "src/boss-ambitie-act.jpg",
@@ -834,6 +860,26 @@
   "src/boss-kater-walk.jpg",
   "src/boss-kater-act.jpg",
   "src/boss-kater-move-kater_nap.jpg"
+ ],
+ "boss-purpose-mv-cause_call": [
+  "src/boss-purpose-walk.jpg",
+  "src/boss-purpose-act.jpg"
+ ],
+ "boss-purpose-mv-pivot_dash": [
+  "src/boss-purpose-walk.jpg",
+  "src/boss-purpose-act.jpg"
+ ],
+ "boss-purpose-mv-repost_ring": [
+  "src/boss-purpose-walk.jpg",
+  "src/boss-purpose-act.jpg"
+ ],
+ "boss-purpose-mv-allhands_slam": [
+  "src/boss-purpose-walk.jpg",
+  "src/boss-purpose-act.jpg"
+ ],
+ "boss-purpose-mv-viral_bounce": [
+  "src/boss-purpose-walk.jpg",
+  "src/boss-purpose-act.jpg"
  ],
  "boss-ambitie-mv-networking": [
   "src/boss-ambitie-walk.jpg",

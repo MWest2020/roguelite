@@ -183,6 +183,9 @@ build lays the parts side by side in the front and back rows and in single file 
 under a banner on two poles drawn in code through the bearers' raised fists. Its cell is as wide as
 the file needs (wider than a boss's: three people stand in it), and `shadow` in `figures.json` widens
 its one shadow to the file.
+Phase 2: what a figure holds up above its head (the Chief Purpose Officer's tablet) is not part of
+its height: fixes `above` (pixels) brings the picture to the class height plus that, `height` stays
+the body's (soles to the top of the head) and figures.json says `above`; the cell holds both.
 
 A cell is as large as its figure's widest pose needs, in multiples of 4 (`figures.json` `cell`);
 the table gives what floor 1's ten figures came to. The Core's body (a circle at the feet) and hurtbox (`enemies.json` `hurtbox`) do not
