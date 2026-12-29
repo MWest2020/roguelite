@@ -645,6 +645,832 @@
    ]
   },
   {
+   "op": "cell",
+   "to": [
+    0,
+    25
+   ],
+   "from": [
+    0,
+    11
+   ],
+   "by": [
+    -13,
+    -1
+   ],
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    0,
+    25
+   ],
+   "box": [
+    -31,
+    -31,
+    -14,
+    -22
+   ],
+   "stays": "right",
+   "by": 3,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "rot",
+   "at": [
+    0,
+    25
+   ],
+   "box": [
+    -24,
+    -16,
+    -8,
+    0
+   ],
+   "pivot": [
+    -12,
+    -16
+   ],
+   "deg": -18,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "rot",
+   "at": [
+    0,
+    25
+   ],
+   "box": [
+    -53,
+    -37,
+    9,
+    7
+   ],
+   "pivot": [
+    9,
+    -28
+   ],
+   "deg": -9,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    0,
+    25
+   ],
+   "box": [
+    24,
+    -38,
+    47,
+    -20
+   ],
+   "stays": "left",
+   "by": 6,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "loose",
+   "at": [
+    0,
+    25
+   ],
+   "tag": "k-pounce"
+  },
+  {
+   "op": "cell",
+   "to": [
+    0,
+    26
+   ],
+   "from": [
+    0,
+    11
+   ],
+   "by": [
+    -6,
+    0
+   ],
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    0,
+    26
+   ],
+   "box": [
+    -24,
+    -30,
+    -7,
+    -21
+   ],
+   "stays": "right",
+   "by": 1,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "rot",
+   "at": [
+    0,
+    26
+   ],
+   "box": [
+    -17,
+    -15,
+    -1,
+    1
+   ],
+   "pivot": [
+    -5,
+    -15
+   ],
+   "deg": -6,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "rot",
+   "at": [
+    0,
+    26
+   ],
+   "box": [
+    -46,
+    -36,
+    16,
+    8
+   ],
+   "pivot": [
+    16,
+    -27
+   ],
+   "deg": -4,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    0,
+    26
+   ],
+   "box": [
+    31,
+    -37,
+    54,
+    -19
+   ],
+   "stays": "left",
+   "by": 2,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "loose",
+   "at": [
+    0,
+    26
+   ],
+   "tag": "k-pounce"
+  },
+  {
+   "op": "cell",
+   "to": [
+    0,
+    19
+   ],
+   "from": [
+    0,
+    11
+   ],
+   "by": [
+    1,
+    0
+   ],
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    0,
+    19
+   ],
+   "box": [
+    -17,
+    -30,
+    0,
+    -21
+   ],
+   "stays": "right",
+   "by": -3,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "rot",
+   "at": [
+    0,
+    19
+   ],
+   "box": [
+    -10,
+    -15,
+    6,
+    1
+   ],
+   "pivot": [
+    2,
+    -15
+   ],
+   "deg": 26,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "rot",
+   "at": [
+    0,
+    19
+   ],
+   "box": [
+    -39,
+    -36,
+    23,
+    8
+   ],
+   "pivot": [
+    23,
+    -27
+   ],
+   "deg": 7,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    0,
+    19
+   ],
+   "box": [
+    38,
+    -37,
+    61,
+    -19
+   ],
+   "stays": "left",
+   "by": -3,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "loose",
+   "at": [
+    0,
+    19
+   ],
+   "tag": "k-pounce"
+  },
+  {
+   "op": "cell",
+   "to": [
+    1,
+    25
+   ],
+   "from": [
+    1,
+    11
+   ],
+   "by": [
+    0,
+    5
+   ],
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    1,
+    25
+   ],
+   "box": [
+    -28,
+    -33,
+    -9,
+    -16
+   ],
+   "stays": "right",
+   "by": 7,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    1,
+    25
+   ],
+   "box": [
+    9,
+    -33,
+    28,
+    -16
+   ],
+   "stays": "left",
+   "by": 7,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    1,
+    25
+   ],
+   "box": [
+    -23,
+    -18,
+    -11,
+    -8
+   ],
+   "stays": "right",
+   "by": 2,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "loose",
+   "at": [
+    1,
+    25
+   ],
+   "tag": "k-pounce"
+  },
+  {
+   "op": "cell",
+   "to": [
+    1,
+    26
+   ],
+   "from": [
+    1,
+    11
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    1,
+    26
+   ],
+   "box": [
+    -28,
+    -36,
+    -9,
+    -19
+   ],
+   "stays": "right",
+   "by": 3,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    1,
+    26
+   ],
+   "box": [
+    9,
+    -36,
+    28,
+    -19
+   ],
+   "stays": "left",
+   "by": 3,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "loose",
+   "at": [
+    1,
+    26
+   ],
+   "tag": "k-pounce"
+  },
+  {
+   "op": "cell",
+   "to": [
+    1,
+    19
+   ],
+   "from": [
+    1,
+    11
+   ],
+   "by": [
+    0,
+    -1
+   ],
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    1,
+    19
+   ],
+   "box": [
+    -28,
+    -39,
+    -9,
+    -22
+   ],
+   "stays": "right",
+   "by": -3,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    1,
+    19
+   ],
+   "box": [
+    9,
+    -39,
+    28,
+    -22
+   ],
+   "stays": "left",
+   "by": -3,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    1,
+    19
+   ],
+   "box": [
+    -23,
+    -24,
+    -11,
+    -14
+   ],
+   "stays": "right",
+   "by": -3,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "loose",
+   "at": [
+    1,
+    19
+   ],
+   "tag": "k-pounce"
+  },
+  {
+   "op": "cell",
+   "to": [
+    2,
+    25
+   ],
+   "from": [
+    2,
+    11
+   ],
+   "by": [
+    0,
+    5
+   ],
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    2,
+    25
+   ],
+   "box": [
+    -30,
+    -55,
+    -18,
+    -31
+   ],
+   "stays": "right",
+   "by": 7,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    2,
+    25
+   ],
+   "box": [
+    21,
+    -55,
+    32,
+    -31
+   ],
+   "stays": "left",
+   "by": 7,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    2,
+    25
+   ],
+   "box": [
+    2,
+    -23,
+    17,
+    -10
+   ],
+   "stays": "left",
+   "by": 2,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "loose",
+   "at": [
+    2,
+    25
+   ],
+   "tag": "k-pounce"
+  },
+  {
+   "op": "cell",
+   "to": [
+    2,
+    26
+   ],
+   "from": [
+    2,
+    11
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    2,
+    26
+   ],
+   "box": [
+    -30,
+    -58,
+    -18,
+    -34
+   ],
+   "stays": "right",
+   "by": 3,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    2,
+    26
+   ],
+   "box": [
+    21,
+    -58,
+    32,
+    -34
+   ],
+   "stays": "left",
+   "by": 3,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "loose",
+   "at": [
+    2,
+    26
+   ],
+   "tag": "k-pounce"
+  },
+  {
+   "op": "cell",
+   "to": [
+    2,
+    19
+   ],
+   "from": [
+    2,
+    11
+   ],
+   "by": [
+    0,
+    -1
+   ],
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    2,
+    19
+   ],
+   "box": [
+    -30,
+    -61,
+    -18,
+    -37
+   ],
+   "stays": "right",
+   "by": -3,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    2,
+    19
+   ],
+   "box": [
+    21,
+    -61,
+    32,
+    -37
+   ],
+   "stays": "left",
+   "by": -3,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    2,
+    19
+   ],
+   "box": [
+    2,
+    -29,
+    17,
+    -16
+   ],
+   "stays": "left",
+   "by": -3,
+   "tag": "k-pounce"
+  },
+  {
+   "op": "loose",
+   "at": [
+    2,
+    19
+   ],
+   "tag": "k-pounce"
+  },
+  {
+   "op": "shear",
+   "at": [
+    0,
+    17
+   ],
+   "box": [
+    -27,
+    -19,
+    -12,
+    -7
+   ],
+   "stays": "right",
+   "by": -2,
+   "tag": "k-tail"
+  },
+  {
+   "op": "shear",
+   "at": [
+    1,
+    17
+   ],
+   "box": [
+    12,
+    -12,
+    23,
+    -3
+   ],
+   "stays": "left",
+   "by": -1,
+   "tag": "k-tail"
+  },
+  {
+   "op": "shear",
+   "at": [
+    2,
+    17
+   ],
+   "box": [
+    -13,
+    -13,
+    2,
+    -3
+   ],
+   "stays": "right",
+   "by": -2,
+   "tag": "k-tail"
+  },
+  {
+   "op": "shear",
+   "at": [
+    0,
+    23
+   ],
+   "box": [
+    -27,
+    -19,
+    -12,
+    -7
+   ],
+   "stays": "right",
+   "by": -4,
+   "tag": "k-tail"
+  },
+  {
+   "op": "shear",
+   "at": [
+    1,
+    23
+   ],
+   "box": [
+    12,
+    -12,
+    23,
+    -3
+   ],
+   "stays": "left",
+   "by": -2,
+   "tag": "k-tail"
+  },
+  {
+   "op": "shear",
+   "at": [
+    2,
+    23
+   ],
+   "box": [
+    -13,
+    -13,
+    2,
+    -3
+   ],
+   "stays": "right",
+   "by": -4,
+   "tag": "k-tail"
+  },
+  {
+   "op": "shear",
+   "at": [
+    0,
+    24
+   ],
+   "box": [
+    -27,
+    -19,
+    -12,
+    -7
+   ],
+   "stays": "right",
+   "by": -2,
+   "tag": "k-tail"
+  },
+  {
+   "op": "shear",
+   "at": [
+    1,
+    24
+   ],
+   "box": [
+    12,
+    -12,
+    23,
+    -3
+   ],
+   "stays": "left",
+   "by": -1,
+   "tag": "k-tail"
+  },
+  {
+   "op": "shear",
+   "at": [
+    2,
+    24
+   ],
+   "box": [
+    -13,
+    -13,
+    2,
+    -3
+   ],
+   "stays": "right",
+   "by": -2,
+   "tag": "k-tail"
+  },
+  {
    "tag": "eyes",
    "op": "eyes",
    "at": "all"
@@ -692,5 +1518,15 @@
    "#8D6036"
   ]
  },
- "note_1c": "1c hand work on the finished sheets (ops by tag): k-kb, k-mug0, k-mug8, k-mug9, tone"
+ "note_1c": "1c hand work on the finished sheets (ops by tag): k-kb, k-mug0, k-mug8, k-mug9, tone",
+ "more": [
+  11,
+  11
+ ],
+ "clips": {
+  "launch": [
+   25,
+   26
+  ]
+ }
 }

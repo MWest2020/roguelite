@@ -11766,7 +11766,7 @@
     64,
     75
    ],
-   "cols": 25,
+   "cols": 27,
    "height": 64,
    "stride": 3.0,
    "facings": [
@@ -11813,6 +11813,10 @@
     "freed": [
      14,
      15
+    ],
+    "launch": [
+     25,
+     26
     ]
    },
    "glow": "figures/boss-kater-glow.png",
