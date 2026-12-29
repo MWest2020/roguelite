@@ -1032,5 +1032,33 @@
    "#FFE4C8"
   ]
  },
- "note_1c": "1c hand work on the finished sheets (ops by tag): h-12, h-flip, h-flip-mv, h-legs, h-mv-back, h-mv-folder, h-point, h-side22, h-sleeve, tone"
+ "note_1c": "1c hand work on the finished sheets (ops by tag): h-12, h-flip, h-flip-mv, h-legs, h-mv-back, h-mv-folder, h-point, h-side22, h-sleeve, tone",
+ "grow": {
+  "rows": [
+   8,
+   16,
+   26,
+   34
+  ],
+  "_doc": "phase 1d: a boss a third taller than a colleague (68 px against 49-50), rows doubled in the legs and the body, never the head (build.py grow_figure)"
+ },
+ "hand": {
+  "moves": {
+   "form_burst": {
+    "s": [
+     24,
+     -37
+    ],
+    "d": [
+     0,
+     -33
+    ],
+    "u": [
+     18,
+     -40
+    ]
+   }
+  },
+  "_doc": "phase 1d: where a shot leaves the figure in its strike (the throwing hand or what it throws), per row s (facing right), d, u, in buffer pixels from the foot point of the finished (grown) sheet; per attack under moves. game/stylea/shots.gd starts an enemy's shot there."
+ }
 }

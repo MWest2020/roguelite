@@ -472,12 +472,44 @@ LINE = C("#6A7182")
 DEEP = C("#2B3140")
 
 
+# Phase 1d (the gate: "Mike throws yellow smileys, Hank beige keyboards, each with only a cyan
+# rim"): the style lock says the player's shots are cyan-white, face too. An item's shot keeps its
+# shape and its details but is drawn in the cyan-white ramp: a light thing white, a dark thing
+# the pale cyan, small dark parts (keys, eyes, lines) in the deep cyan, so it reads by its shape.
+CW_LIGHT = (WHITE, C("#DCE6EC"), C("#A8F0FF"))
+CW_DARK = (C("#DCE6EC"), C("#A8F0FF"), C("#12A5B0"))
+
+
+def _lum(c) -> float:
+    return 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+
+
+def _cw_one(c):
+    """A flat colour of a player's item shot in the cyan-white family, by its value."""
+    v = _lum(c)
+    return C("#0C5F6B") if v < 110 else C("#12A5B0") if v < 175 else C("#A8F0FF") if v < 232 else C("#DCE6EC")
+
+
+def cyan_white(sc: "Scene") -> "Scene":
+    """The same scene in the player's cyan-white (see CW_LIGHT): ramps by their base's value,
+    flat colours by their own."""
+    out = Scene(upright=sc.upright)
+    for kind, pts, colour, ramp, thr, cut in sc.items:
+        if ramp is not None:
+            ramp = CW_LIGHT if _lum(ramp[1]) >= 150 else CW_DARK
+        if colour is not None:
+            colour = _cw_one(colour)
+        out.items.append((kind, pts, colour, ramp, thr, cut))
+    return out
+
+
 def item_shots(hue: str = "cyan", swap: bool = False) -> None:
     """The skins of the items a run can pick up or start with (themes/b_helpdesk/items/*.json
-    `visual.projectileSprite`): each the thing itself in its own colours and three steps, with
-    the player's cyan rim and glow, so whatever flies, cyan round it is the player's."""
+    `visual.projectileSprite`): each the thing itself, its shape and details, with the player's
+    cyan rim and glow. In the game's set (not `swap`) the thing is drawn in cyan-white too
+    (cyan_white): whatever flies cyan-white is the player's."""
     def shot(name, sc, _hue, **kw):
-        globals()["shot"](name, sc, hue, swap=swap, **kw)
+        globals()["shot"](name, sc if swap else cyan_white(sc), hue, swap=swap, **kw)
 
 
     # The stress ball (the helpdesk tech starts with it): a yellow ball with a flat face; it spins.

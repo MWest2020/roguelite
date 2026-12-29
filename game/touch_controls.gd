@@ -80,6 +80,7 @@ var _last_win := Vector2i.ZERO
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	size = Vector2(GameView.SIZE)
 	set_active(DisplayServer.is_touchscreen_available())
 
@@ -302,8 +303,10 @@ func _stick(held: bool, origin: Vector2, at: Vector2, idle: Vector2, label: Stri
 			# Round 2 (the gate: "the aim stick covers enemies"): while a thumb holds it, the big
 			# ring is every other pixel of itself (a checker of ink and colour), so what stands
 			# under it shows through; the knob stays whole.
-			_a_dither_ring(o, int(rp) + 1, 4, _c("ink"))
-			_a_dither_ring(o, int(rp), 2, col)
+			# (phase 1d: one picture, baked once, not hundreds of one-pixel rectangles a frame)
+			var tex := held_ring(int(rp), _c("ink"), col)
+			var half := float(tex.get_width() / 2)
+			draw_texture_rect(tex, AUi.px_rect(o.x - half, o.y - half, tex.get_width(), tex.get_height()), false)
 		else:
 			_a_ring(base, STICK_RADIUS, col, false, 2)
 		for d in ([] if held else [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]):
@@ -324,16 +327,30 @@ func _stick(held: bool, origin: Vector2, at: Vector2, idle: Vector2, label: Stri
 		_label(base + Vector2(0, STICK_RADIUS + 8), tr(label))
 
 
-## Style A: every other pixel (a checker) of the ring of radius `r` pixels, `thick` inwards,
-## round buffer pixel `o`.
-func _a_dither_ring(o: Vector2, r: int, thick: int, col: Color) -> void:
-	var runs := PixelDraw.ring_runs(r, thick, 0)
-	for k in range(0, runs.size(), 3):
-		var y := runs[k]
-		var x := runs[k + 1] + posmod(runs[k + 1] + y, 2)
-		while x <= runs[k + 2]:
-			draw_rect(AUi.px_rect(o.x + x, o.y + y, 1, 1), col)
-			x += 2
+## Style A, phase 1d (the gate: "the held aim stick is drawn pixel by pixel"): the held stick's
+## big ring as one picture: every other pixel (a checker) of a ring of radius `r` + 1 buffer
+## pixels, four thick, in `ink`, and over it the same checker of the ring of radius `r`, two
+## thick, in `col`; its middle pixel is the stick's. Baked once per radius and colours.
+static var _held_rings := {}
+
+
+static func held_ring(r: int, ink: Color, col: Color) -> ImageTexture:
+	var key := "%d|%s|%s" % [r, ink.to_html(), col.to_html()]
+	if _held_rings.has(key):
+		return _held_rings[key]
+	var size := 2 * (r + 1) + 1
+	var img := Image.create_empty(size, size, false, Image.FORMAT_RGBA8)
+	for layer in [[r + 1, 4, ink], [r, 2, col]]:
+		var runs := PixelDraw.ring_runs(int(layer[0]), int(layer[1]), 0)
+		for k in range(0, runs.size(), 3):
+			var y := runs[k]
+			var x := runs[k + 1] + posmod(runs[k + 1] + y, 2)
+			while x <= runs[k + 2]:
+				img.set_pixel(x + r + 1, y + r + 1, layer[2])
+				x += 2
+	var tex := ImageTexture.create_from_image(img)
+	_held_rings[key] = tex
+	return tex
 
 
 ## Style A: a ring of whole pixels round `p` in `col`, an ink line outside and inside it;

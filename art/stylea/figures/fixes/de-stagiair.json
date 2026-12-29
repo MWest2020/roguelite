@@ -358,7 +358,176 @@
    "by": 2,
    "op": "shear",
    "tag": "i-stretch"
+  },
+  {
+   "tag": "i-profile",
+   "op": "graft",
+   "to": [
+    0,
+    0
+   ],
+   "legs": [
+    0,
+    0
+   ],
+   "upper": [
+    0,
+    17
+   ],
+   "cut": [
+    34,
+    33
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "i-profile",
+   "op": "graft",
+   "to": [
+    0,
+    1
+   ],
+   "legs": [
+    0,
+    1
+   ],
+   "upper": [
+    0,
+    17
+   ],
+   "cut": [
+    34,
+    33
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "i-profile",
+   "op": "graft",
+   "to": [
+    0,
+    2
+   ],
+   "legs": [
+    0,
+    2
+   ],
+   "upper": [
+    0,
+    17
+   ],
+   "cut": [
+    34,
+    34
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "i-profile",
+   "op": "graft",
+   "to": [
+    0,
+    3
+   ],
+   "legs": [
+    0,
+    3
+   ],
+   "upper": [
+    0,
+    17
+   ],
+   "cut": [
+    34,
+    35
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "i-profile",
+   "op": "graft",
+   "to": [
+    0,
+    4
+   ],
+   "legs": [
+    0,
+    4
+   ],
+   "upper": [
+    0,
+    17
+   ],
+   "cut": [
+    34,
+    33
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "i-profile",
+   "op": "graft",
+   "to": [
+    0,
+    5
+   ],
+   "legs": [
+    0,
+    5
+   ],
+   "upper": [
+    0,
+    17
+   ],
+   "cut": [
+    34,
+    33
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "i-profile",
+   "op": "graft",
+   "to": [
+    0,
+    6
+   ],
+   "legs": [
+    0,
+    6
+   ],
+   "upper": [
+    0,
+    17
+   ],
+   "cut": [
+    34,
+    34
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "i-profile",
+   "op": "graft",
+   "to": [
+    0,
+    7
+   ],
+   "legs": [
+    0,
+    7
+   ],
+   "upper": [
+    0,
+    17
+   ],
+   "cut": [
+    34,
+    35
+   ],
+   "dx": 0
   }
  ],
- "note_1c": "1c hand work on the finished sheets (ops by tag): s-cup"
+ "note_1c": "1c hand work on the finished sheets (ops by tag): s-cup",
+ "note_1d": "1d (the gate: 'he runs front-facing while travelling sideways'): the side walk's generated bodies looked at the viewer, and two new tries of the image model did too; ops by tag i-profile lay the hunched profile of the held windup (column 17) over the rig's legs in the eight side walk columns, bobbed as the walk is."
 }

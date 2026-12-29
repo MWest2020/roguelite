@@ -134,6 +134,78 @@ const E_HAND := 10.0
 const E_HAND_TIME := 0.2
 ## Layout units a new enemy shot is drawn further out along its flight (gone within E_HAND_TIME).
 const E_OUT := 8.0
+## Phase 1d (the gate: "enemy shots appear at the feet, a fan stacked into one chevron for 2-3
+## frames"): an enemy's shot is drawn leaving the hand of the strike that threw it (figures.json
+## `hand`, StyleFigures.hand) and joins its true line within E_HAND_TIME. A fan leaves the hand
+## dealt: each shot a step further out along its own line (FAN_R0 + level x FAN_STEP buffer pixels,
+## the levels fan_levels picks so no two shots of the fan touch), held for FAN_HOLD and then let go
+## over at least FAN_FADE so its picture never moves back: always ahead of the true shot, never
+## behind it, so a shot is never shown later than it is. View only.
+const FAN_R0 := 4.0
+const FAN_STEP := 13.0
+const FAN_HOLD := 0.15
+const FAN_FADE := 0.2
+## Seconds after its throw until a shot is drawn on its own line in every case (see release_shift).
+const YOUNG := 1.4
+## A fan's shots, centre to centre, at least this far apart (buffer pixels) while dealt.
+const FAN_CLEAR := 13.0
+static var _levels := {}
+
+
+## The levels (0, 1, 2) of the `n` shots of a fan `gap` degrees apart, in their order across the
+## fan: the pattern whose closest two shots are furthest apart at the hand (up to FAN_CLEAR), a
+## symmetric one on a tie, then the fewest steps out. One shot or a wide fan: all 0. Cached.
+static func fan_levels(n: int, gap: float) -> PackedInt32Array:
+	var key := "%d|%d" % [n, int(round(gap))]
+	if _levels.has(key):
+		return _levels[key]
+	var best := PackedInt32Array()
+	best.resize(maxi(n, 0))
+	best.fill(0)
+	if n >= 2 and n <= 7 and FAN_R0 * deg_to_rad(gap) < FAN_CLEAR:
+		var best_score := [-1.0, 0, 1 << 30]
+		for code in int(pow(3, n)):
+			var lv := PackedInt32Array()
+			lv.resize(n)
+			var c := code
+			var sum := 0
+			for j in n:
+				lv[j] = c % 3
+				sum += lv[j]
+				c /= 3
+			var sym := 1
+			for j in n:
+				if lv[j] != lv[n - 1 - j]:
+					sym = 0
+			var d := 1e9
+			for a in n:
+				for b in range(a + 1, n):
+					var ra := FAN_R0 + lv[a] * FAN_STEP
+					var rb := FAN_R0 + lv[b] * FAN_STEP
+					var ang := deg_to_rad(gap * (b - a))
+					d = minf(d, sqrt(ra * ra + rb * rb - 2.0 * ra * rb * cos(ang)))
+			d = snappedf(minf(d, FAN_CLEAR), 0.1)
+			if d > best_score[0] or (d == best_score[0] and (sym > best_score[1] or (sym == best_score[1] and sum < best_score[2]))):
+				best_score = [d, sym, sum]
+				best = lv
+	_levels[key] = best
+	return best
+
+
+## Where an enemy's shot `age` seconds old is drawn, relative to its true place (layout units):
+## `hand` is the way from its true place at the throw to the hand that threw it (it fades out
+## over E_HAND_TIME), `dir` its flight, `lead` the buffer pixels it is dealt ahead (fan_levels),
+## `speed` its speed in layout units a second (the lead is let go no faster than half of it).
+static func release_shift(hand: Vector2, dir: Vector2, lead: float, age: float, speed: float) -> Vector2:
+	var out := hand * maxf(0.0, 1.0 - age / E_HAND_TIME)
+	if lead > 0.0:
+		var ll := lead / GameView.A_K
+		var fade := clampf(2.0 * ll / maxf(speed, 1.0), FAN_FADE, YOUNG - FAN_HOLD)
+		var g := 1.0 if age <= FAN_HOLD else maxf(0.0, 1.0 - (age - FAN_HOLD) / fade)
+		out += dir * ll * g
+	return out
+
+
 ## Seconds an enemy's shot is drawn under the figures after it is fired.
 const E_UNDER_TIME := 0.15
 const E_UNDER_UP := 0.24
@@ -373,14 +445,18 @@ func player(at: Vector2, dir: Vector2, frame: int, scale_: int, age: float, spee
 
 ## One enemy shot of the game's drawing layer `look`. False when style A has no picture for it
 ## (the game draws it).
-func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, near_hero := false) -> bool:
+## `shift` (phase 1d, release_shift): where it is drawn relative to its true place while it
+## leaves the hand; null: the old rule (a figure the look has no hand for).
+func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, near_hero := false, shift = null) -> bool:
 	if look < 0 or look >= _e_looks.size() or _e_looks[look] == null:
 		return false
 	var e: Array = _e_looks[look]
+	if shift is Vector2:
+		at += shift
 	# (an enemy's shot leaves its hands too, not its face: the Core fires from the body's middle,
 	# which on a style A figure is the face; the picture starts E_HAND layout units lower and is
 	# on its true line within E_HAND_TIME, long before it can reach anyone. View only.)
-	if age < E_HAND_TIME:
+	elif age < E_HAND_TIME:
 		at.y += E_HAND * (1.0 - age / E_HAND_TIME)
 		# (and a little way out along its own flight, at the hand that threw it: the shots of a
 		# fan start apart on a small circle, not as one slab on the thrower's chest)

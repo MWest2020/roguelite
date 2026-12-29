@@ -21861,7 +21861,21 @@
      15
     ]
    },
-   "glow": "figures/de-klant-glow.png"
+   "glow": "figures/de-klant-glow.png",
+   "hand": {
+    "s": [
+     28,
+     -24
+    ],
+    "d": [
+     -8,
+     -14
+    ],
+    "u": [
+     17,
+     -44
+    ]
+   }
   },
   "de-stagiair": {
    "sheet": "figures/de-stagiair.png",
@@ -21986,21 +22000,35 @@
     ]
    },
    "strike_loop": false,
-   "glow": "figures/de-postbode-glow.png"
+   "glow": "figures/de-postbode-glow.png",
+   "hand": {
+    "s": [
+     26,
+     -26
+    ],
+    "d": [
+     -10,
+     -14
+    ],
+    "u": [
+     12,
+     -46
+    ]
+   }
   },
   "boss-manager": {
    "sheet": "figures/boss-manager.png",
    "class": "boss",
    "cell": [
     96,
-    80
+    84
    ],
    "foot": [
     48,
-    79
+    83
    ],
    "cols": 25,
-   "height": 65,
+   "height": 68,
    "stride": 3.5,
    "facings": [
     "s",
@@ -22055,11 +22083,11 @@
      "glow": "figures/boss-manager-moves-glow.png",
      "cell": [
       100,
-      72
+      76
      ],
      "foot": [
       50,
-      71
+      75
      ],
      "wind": [
       0,
@@ -22083,11 +22111,11 @@
      "glow": "figures/boss-manager-moves-glow.png",
      "cell": [
       100,
-      72
+      76
      ],
      "foot": [
       50,
-      71
+      75
      ],
      "wind": [
       10,
@@ -22106,6 +22134,20 @@
       19
      ]
     }
+   },
+   "hand": {
+    "s": [
+     29,
+     -42
+    ],
+    "d": [
+     -18,
+     -28
+    ],
+    "u": [
+     16,
+     -68
+    ]
    }
   },
   "boss-hr": {
@@ -22113,14 +22155,14 @@
    "class": "boss",
    "cell": [
     96,
-    72
+    76
    ],
    "foot": [
     48,
-    71
+    75
    ],
    "cols": 25,
-   "height": 64,
+   "height": 68,
    "stride": 3.5,
    "facings": [
     "s",
@@ -22175,11 +22217,11 @@
      "glow": "figures/boss-hr-moves-glow.png",
      "cell": [
       92,
-      72
+      76
      ],
      "foot": [
       46,
-      71
+      75
      ],
      "wind": [
       0,
@@ -22196,18 +22238,32 @@
      ],
      "recover": [
       9
-     ]
+     ],
+     "hand": {
+      "s": [
+       24,
+       -37
+      ],
+      "d": [
+       0,
+       -33
+      ],
+      "u": [
+       18,
+       -40
+      ]
+     }
     },
     "mandatory_training": {
      "sheet": "figures/boss-hr-moves.png",
      "glow": "figures/boss-hr-moves-glow.png",
      "cell": [
       92,
-      72
+      76
      ],
      "foot": [
       46,
-      71
+      75
      ],
      "wind": [
       10,
@@ -22226,21 +22282,22 @@
       19
      ]
     }
-   }
+   },
+   "hand": {}
   },
   "boss-kater": {
    "sheet": "figures/boss-kater.png",
    "class": "boss",
    "cell": [
     128,
-    76
+    80
    ],
    "foot": [
     64,
-    75
+    79
    ],
    "cols": 27,
-   "height": 64,
+   "height": 68,
    "stride": 3.0,
    "facings": [
     "s",
@@ -22299,11 +22356,11 @@
      "glow": "figures/boss-kater-moves-glow.png",
      "cell": [
       96,
-      84
+      88
      ],
      "foot": [
       48,
-      83
+      87
      ],
      "wind": [
       0,
@@ -22327,11 +22384,11 @@
      "glow": "figures/boss-kater-moves-glow.png",
      "cell": [
       96,
-      84
+      88
      ],
      "foot": [
       48,
-      83
+      87
      ],
      "wind": [
       10,
@@ -22355,11 +22412,11 @@
      "glow": "figures/boss-kater-moves-glow.png",
      "cell": [
       96,
-      84
+      88
      ],
      "foot": [
       48,
-      83
+      87
      ],
      "wind": [
       20,
@@ -22376,9 +22433,24 @@
      ],
      "recover": [
       29
-     ]
+     ],
+     "hand": {
+      "s": [
+       23,
+       -28
+      ],
+      "d": [
+       0,
+       -18
+      ],
+      "u": [
+       12,
+       -20
+      ]
+     }
     }
-   }
+   },
+   "hand": {}
   }
  }
 }

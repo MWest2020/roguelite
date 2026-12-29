@@ -181,6 +181,9 @@ var scheme := "mouse"
 var options_open := false
 ## v0.17 the pause menu is open: the banners, notes, tickers and barks wait with the room.
 var paused := false
+## Phase 1d: the title of the ticker (a floor banner, an introduction, a toast) the last draw put
+## on screen, "" none (the tests read it).
+var ticker_drawn := ""
 ## The touch controls are on (main.gd): the first screen and the options menu show touch help.
 var touch_on := false
 ## Baselines of the menu's lines: the presets in SCHEMES order, then the languages in main.gd's
@@ -848,7 +851,8 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 			_toast_pending = ""
 		_hint_time -= dt
 		_lore_time -= dt
-		_say_time -= dt
+		if not (_say_held and _say_time > 0.0):
+			_say_time -= dt
 		_intro_time -= dt
 		_hr_time -= dt
 		for t in _taunts:
@@ -1259,6 +1263,7 @@ func _slot(i: int, step: float, per_row: int) -> Vector2:
 
 
 func _draw() -> void:
+	ticker_drawn = ""
 	if sim == null:
 		return
 	# Lore phase 4 improvement round: while the quarter 3 ending rolls, only its lines (no HUD).
@@ -1421,7 +1426,21 @@ func _draw() -> void:
 		# while the hero lies where it would be.
 		var dw := maxf(GameView.text_size(_small, down[1], SMALL_SIZE).x + 24.0, 180.0)
 		var dx := floorf((GameView.SIZE.x - dw) / 2.0)
-		var db := _a_clear("down", [Rect2(dx, 66.0, dw, 36.0), Rect2(dx, 176.0, dw, 36.0)])
+		# (phase 1d, the gate: "the down card hides a colleague"): the first of five heights clear
+		# of the hero and of every colleague, else the one over the fewest of them
+		var downs := [Rect2(dx, 66.0, dw, 36.0), Rect2(dx, 176.0, dw, 36.0), Rect2(dx, 121.0, dw, 36.0), Rect2(dx, 226.0, dw, 36.0), Rect2(dx, BAND + 4.0, dw, 36.0)]
+		var db: Rect2 = downs[0]
+		var fewest := 1 << 30
+		for cand in downs:
+			var hits := 0
+			for r in _a_bodies():
+				if (cand as Rect2).grow(AUi.PX).intersects(r):
+					hits += 1
+			if hits < fewest:
+				fewest = hits
+				db = cand
+			if hits == 0:
+				break
 		AUi.card(self, db, _c("night"), _c("slate"))
 		_seed_plated(_down_seed, db.position.y + 18.0, false)
 		_say_centred(_small, SMALL_SIZE, down[1], db.position.y + 30.0, AUi.HINT)
@@ -1627,6 +1646,7 @@ func _senior_meter() -> void:
 ## v0.14 the ticker: the title (player orange) and its lines in the small font on one thin plate
 ## under the HUD band, fading out over the last TICKER_FADE s. Never over the middle of the room.
 func _ticker(title: String, lines: PackedStringArray, left: float, title_colour := "player") -> void:
+	ticker_drawn = title
 	if _small == null:
 		return
 	var a := clampf(left / TICKER_FADE, 0.0, 1.0)
@@ -1774,6 +1794,90 @@ func _a_enemy_box(e: int) -> Rect2:
 	return Rect2(feet.x - 16.0 * AUi.PX, feet.y - 52.0 * AUi.PX, 32.0 * AUi.PX, 54.0 * AUi.PX)
 
 
+## Phase 1d (the gate: "speech bubbles and the dialogue plate cover the fight"): what of the
+## fight a box of the HUD must never lie over, in layout units: the hero, every colleague that is
+## still possessed, every enemy shot (a shot's picture with a pixel of air) and every enemy zone on
+## the floor. Worked out once a frame.
+var _a_fight_cache: Array[Rect2] = []
+var _a_fight_frame := -1
+
+
+func _a_fight() -> Array[Rect2]:
+	var f := Engine.get_process_frames()
+	if f == _a_fight_frame:
+		return _a_fight_cache
+	_a_fight_frame = f
+	_a_fight_cache = [_a_hero_box()]
+	if sim == null:
+		return _a_fight_cache
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] != 0:
+			_a_fight_cache.append(_a_enemy_box(e))
+	var es := sim.eshots
+	var shot := 14.0 * AUi.PX
+	for i in es.count:
+		if es.dead[i] == 0:
+			var v := GameView.to_view(es.pos[i])
+			_a_fight_cache.append(Rect2(v.x - shot / 2.0, v.y - shot / 2.0, shot, shot))
+	for z in sim.zones:
+		if int(z[8]) == 1:
+			var r := float(z[1]) * GameView.SCALE
+			var c := GameView.to_view(z[0])
+			_a_fight_cache.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
+	return _a_fight_cache
+
+
+## Phase 1d: the hero's body and every possessed colleague's (layout units).
+func _a_bodies() -> Array[Rect2]:
+	var out: Array[Rect2] = [_a_hero_box()]
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] != 0:
+			out.append(_a_enemy_box(e))
+	return out
+
+
+## Phase 1d: true while a colleague is still possessed (the room's fight is on).
+func _a_fight_on() -> bool:
+	return sim != null and sim.enemies.alive_count() > 0
+
+
+## Phase 1d: whether `box` lies clear of the fight (_a_fight), `air` layout units round it.
+func _a_fight_clear(box: Rect2, air := 0.0) -> bool:
+	var b := box.grow(air)
+	for r in _a_fight():
+		if b.intersects(r):
+			return false
+	return true
+
+
+## Phase 1d: the first of `spots` that is clear of the fight and has been so for A_CLEAR_TICKS
+## ticks of the game (so a box does not blink while shots fly past it), else -1: the box is not
+## drawn. A box not looked at for A_CLEAR_GAP ticks starts its count again.
+## `key` names the box from frame to frame. The place it has is kept while it stays clear.
+const A_CLEAR_TICKS := 6
+const A_CLEAR_GAP := 10
+var _a_clear_since := {}
+
+
+func _a_fight_spot(key: String, spots: Array, air := 0.0) -> int:
+	var f: int = sim.tick
+	var k := int(_a_spot.get(key + "#f", -1))
+	if k < 0 or k >= spots.size() or not _a_fight_clear(spots[k], air):
+		k = -1
+		for j in spots.size():
+			if _a_fight_clear(spots[j], air):
+				k = j
+				break
+	_a_spot[key + "#f"] = k
+	if k < 0:
+		_a_clear_since.erase(key)
+		return -1
+	if not _a_clear_since.has(key) or f - int(_a_clear_since[key][1]) > A_CLEAR_GAP or f < int(_a_clear_since[key][1]):
+		_a_clear_since[key] = [f, f]
+	_a_clear_since[key][1] = f
+	return k if f - int(_a_clear_since[key][0]) >= A_CLEAR_TICKS else -1
+
+
 ## Style A: no box of the HUD covers the hero. `spots` are the places a box can have, its own
 ## first. It keeps the place it has while the hero is clear of it; when he walks into it, it
 ## takes the first place he is clear of; it comes back to its own place only once he is A_BACK
@@ -1862,10 +1966,9 @@ func _bubble_a(tip: Vector2, text: String, prompt: bool, key: String) -> void:
 	var lo := Vector2(2.0, BAND + 2.0)
 	var hi := Vector2(GameView.SIZE.x - size.x - 2.0, GameView.SIZE.y - size.y - 2.0)
 	var hero := _a_hero_box()
-	var avoid: Array[Rect2] = [hero]
-	for e in sim.enemies.count:
-		if sim.enemies.alive[e] != 0 and _acting(e):
-			avoid.append(_a_enemy_box(e))
+	# (phase 1d: clear of the whole fight, every colleague, every enemy shot and zone, not only
+	# of the hero and a colleague that acts)
+	var avoid: Array[Rect2] = _a_fight()
 	var home := Vector2(floorf(tip.x - w / 2.0 - 3.0), floorf(tip.y - size.y - 3.0))
 	# (the side away from the hero: +1 right of the speaker, -1 left of it)
 	var far := 1.0 if tip.x >= hero.get_center().x else -1.0
@@ -1894,8 +1997,17 @@ func _bubble_a(tip: Vector2, text: String, prompt: bool, key: String) -> void:
 				k = j
 				break
 	if k < 0:
+		_a_clear_since.erase(key)
 		return
 	_a_spot[key] = k
+	# (phase 1d: and only once its place has been clear for a few frames, so it does not blink
+	# while shots fly past)
+	var f: int = sim.tick
+	if not _a_clear_since.has(key) or f - int(_a_clear_since[key][1]) > A_CLEAR_GAP or f < int(_a_clear_since[key][1]):
+		_a_clear_since[key] = [f, f]
+	_a_clear_since[key][1] = f
+	if f - int(_a_clear_since[key][0]) < A_CLEAR_TICKS:
+		return
 	var box := AUi.snap(Rect2(spots[k].clamp(lo, hi), size))
 	var bg := _c("ink") if prompt else AUi.FILE_SHEET
 	draw_rect(box.grow(AUi.PX), _c("ink"))
@@ -2003,7 +2115,15 @@ func _wrap_words(font: Font, font_size: int, text: String, width: float) -> Pack
 const CORNER_W := 200.0
 
 
+## Phase 1d: the corner plate waits, unseen, for a corner clear of the fight (its clock stands still).
+var _say_held := false
+## Phase 1d: where the corner plate was drawn last (an empty Rect2: not drawn; the tests read it).
+var corner_drawn := Rect2()
+
+
 func _corner_panel(title: String, body: String) -> void:
+	_say_held = false
+	corner_drawn = Rect2()
 	if _small == null:
 		return
 	var lines := _wrap_words(_small, SMALL_SIZE, body, CORNER_W - 12.0)
@@ -2014,13 +2134,24 @@ func _corner_panel(title: String, body: String) -> void:
 	_a_text_open = true
 	var box := Rect2(6, GameView.SIZE.y - h - 6.0, ceilf(minf(w, CORNER_W - 12.0)) + 12.0, h)
 	# Phase 4 prep: the plate moves to the other bottom corner while the player stands under it.
-	if GameView.style_a and sim != null:
+	if GameView.style_a and sim != null and _a_fight_on():
+		# (phase 1d, the gate: "the dialogue plate covers 1/6 of the floor while enemies are
+		# active"): in a fight it takes the bottom corner that is clear of the whole fight; with
+		# neither clear it is not drawn and its clock stands still (_say_held) until one is.
+		var spots := [box, Rect2(GameView.SIZE.x - box.size.x - 6.0, box.position.y, box.size.x, h)]
+		var k := _a_fight_spot("corner", spots, AUi.PX)
+		_say_held = k < 0
+		if k < 0:
+			return
+		box = spots[k]
+	elif GameView.style_a and sim != null:
 		# (round 2: by the hero's body as it is drawn, and it stays there until he is well clear)
 		box = _a_clear("corner", [box, Rect2(GameView.SIZE.x - box.size.x - 6.0, box.position.y, box.size.x, h)])
 	elif sim != null:
 		var feet := GameView.to_view(sim.player_pos)
 		if box.grow(10.0).has_point(feet) or box.grow(10.0).has_point(feet + Vector2(0, -24)):
 			box.position.x = GameView.SIZE.x - box.size.x - 6.0
+	corner_drawn = box
 	_plate(box, Color(_c("night"), 0.92), _c("slate"))
 	if not title.is_empty():
 		GameView.text(self, _small, Vector2(box.position.x + 6, box.position.y + 10), title, SMALL_SIZE, _c("player"))
@@ -2043,6 +2174,17 @@ func _panel(title: String, body: String, y: float, terminal := false) -> void:
 			box = Rect2(40, box.end.y - h, box.size.x, h)
 		else:
 			_a_panel_end = box.end.y
+		# Phase 1d (the gate: "a tall text panel covers the hero"): a panel so tall that it lies
+		# over the hero in both its places stands in a column beside him, on the side with more
+		# room, its lines wrapped to that column (and cut where the screen ends).
+		var hero := _a_hero_box()
+		if box.grow(AUi.PX).intersects(hero):
+			var col := panel_column(hero, BAND)
+			lines = _wrap_words(_small, SMALL_SIZE, body, col.size.x - 12.0)
+			var rows := mini(lines.size(), int((col.size.y - 14.0) / 9.0))
+			lines = lines.slice(0, rows)
+			box = Rect2(col.position.x, col.position.y, col.size.x, 14.0 + rows * 9.0)
+			_a_panel_end = 0.0
 	var panel_bg := (AUi.TERMINAL_BG if GameView.style_a else Color(0.06, 0.16, 0.1, 0.95)) if terminal else Color(_c("night"), 0.95)
 	_plate(box, panel_bg, _c("uptime-on") if terminal else _c("slate"))
 	var fg := _c("uptime-on") if terminal else _c("paper")
@@ -2050,6 +2192,18 @@ func _panel(title: String, body: String, y: float, terminal := false) -> void:
 		GameView.text(self, _small, Vector2(box.position.x + 6, box.position.y + 10), title, SMALL_SIZE, _c("player") if not terminal else fg)
 	for k in lines.size():
 		GameView.text(self, _small, Vector2(box.position.x + 6, box.position.y + 20 + k * 9.0), lines[k], SMALL_SIZE, fg)
+
+
+## Phase 1d: the column a text panel takes beside the hero's body `hero` (layout units): the
+## side of the screen with more room, from under the band (`band`) to the bottom.
+static func panel_column(hero: Rect2, band: float) -> Rect2:
+	var left := hero.position.x - 6.0 - 6.0
+	var right := GameView.SIZE.x - 6.0 - (hero.end.x + 6.0)
+	var top := band + 4.0
+	var h := GameView.SIZE.y - 6.0 - top
+	if left >= right:
+		return Rect2(6.0, top, maxf(left, 60.0), h)
+	return Rect2(hero.end.x + 6.0, top, maxf(right, 60.0), h)
 
 
 ## The floor's rooms in the top right corner of the room: visited rooms and their neighbours,

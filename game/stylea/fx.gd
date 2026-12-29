@@ -498,8 +498,10 @@ static func arc(ci: CanvasItem, c: Vector2, r: float, a0: float, a1: float, col:
 ## The soft fill of a marked area on the floor (a danger zone filling up as its fuse runs down, a
 ## patch of spilt something): every other pixel of every other row (`level` 1) or every other
 ## pixel (`level` 2) of the disc of radius `r` layout units round `c`, in `col`'s dark tone.
-## Baked per radius step; one quad.
-static func disc(ci: CanvasItem, c: Vector2, r: float, col: Color, level: int = 1) -> void:
+## Baked per radius step; one quad. `holes` (phase 1d, the gate: "HR's filled pink disc lies over
+## her"): rectangles in layout units (the bodies of the figures that stand on it) whose inscribed
+## ellipse the fill leaves bare, so the fill never touches a figure; the ring stays whole.
+static func disc(ci: CanvasItem, c: Vector2, r: float, col: Color, level: int = 1, holes: Array = []) -> void:
 	var rp := ring_step(r * GameView.A_K)
 	if rp < 3:
 		return
@@ -524,10 +526,54 @@ static func disc(ci: CanvasItem, c: Vector2, r: float, col: Color, level: int = 
 					img.set_pixel(x + rp, y + rp, tone)
 		tex = _store(key, img)
 	var q := bp(c)
+	var o := Vector2i(q.x - tex.get_width() / 2, q.y - tex.get_height() / 2)
 	begin(ci)
-	ci.draw_texture(tex, Vector2(q.x - tex.get_width() / 2, q.y - tex.get_height() / 2))
+	var cut := disc_holes(o, tex.get_width(), holes)
+	if cut.is_empty():
+		ci.draw_texture(tex, Vector2(o))
+		quads += 1
+	else:
+		for seg in disc_segments(tex.get_width(), cut):
+			ci.draw_texture_rect_region(tex, Rect2(o.x + seg.position.x, o.y + seg.position.y, seg.size.x, seg.size.y), seg)
+			quads += 1
 	end(ci)
-	quads += 1
+
+
+## The holes of a disc whose texture (`w` pixels square) has its top left at buffer pixel `o`:
+## per hole that reaches it [centre x, centre y, half width, half height] in the texture's pixels.
+static func disc_holes(o: Vector2i, w: int, holes: Array) -> Array:
+	var out := []
+	for h in holes:
+		var a := bp((h as Rect2).position) - o
+		var b := bp((h as Rect2).end) - o
+		if b.x <= 0 or b.y <= 0 or a.x >= w or a.y >= w:
+			continue
+		out.append([(a.x + b.x) / 2.0, (a.y + b.y) / 2.0, (b.x - a.x) / 2.0, (b.y - a.y) / 2.0])
+	return out
+
+
+## The pieces of a `w`-pixel square that lie outside the ellipses `cut` (disc_holes), as source
+## rectangles: two-pixel bands, each split where it crosses a hole.
+static func disc_segments(w: int, cut: Array) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for y0 in range(0, w, 2):
+		var yc := y0 + 1.0
+		var gaps := []
+		for h in cut:
+			var dy := (yc - float(h[1])) / maxf(float(h[3]), 0.5)
+			if absf(dy) >= 1.0:
+				continue
+			var hw := float(h[2]) * sqrt(1.0 - dy * dy)
+			gaps.append([floorf(float(h[0]) - hw), ceilf(float(h[0]) + hw)])
+		gaps.sort_custom(func(a, b): return a[0] < b[0])
+		var x := 0.0
+		for g in gaps:
+			if g[0] > x:
+				out.append(Rect2(x, y0, minf(g[0], w) - x, mini(2, w - y0)))
+			x = maxf(x, g[1])
+		if x < w:
+			out.append(Rect2(x, y0, w - x, mini(2, w - y0)))
+	return out
 
 
 ## A filled dot of whole pixels (a charge gathering, the wake of a dash): radius `r` layout units,
