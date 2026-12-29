@@ -146,11 +146,16 @@ def tentacle(p, x, y, side, up=6, ramp=TENT):
 # ------------------------------------------------------------------ the Ring Light (about 50 high)
 
 def ringlamp(view, pose):
-    """view: s, d, u. pose: stand, wind, flash, follow, hit, dazed, calm."""
+    """view: s, d, u. pose: stand, wind, flash, follow, hit, dazed, calm. Gate f4-r1: the ring is lit in the possessed
+    white-to-cyan ramp (build.py puts the cyan in the glow sheet, so it lights), white-hot in the windup and the flash,
+    the dark ring when it is spent (the follow-through) or hit; the head dips in the windup, rises in the flash and
+    recoils a pixel after it."""
     p = Pic(30, 52)
     cx = 15
-    tilt = {"wind": -1, "flash": 1, "hit": -2, "dazed": -1}.get(pose, 0)
-    ring_col = {"wind": DIM, "flash": [WHITE, WHITE, CREAM[0]], "dazed": DIM, "calm": WARM, "hit": CREAM}.get(pose, CREAM)
+    tilt = {"wind": -2, "flash": 1, "follow": -1, "hit": -2, "dazed": -1}.get(pose, 0) if view == "s" else {"hit": -1}.get(pose, 0)
+    dy = {"wind": 1, "flash": -1, "hit": 1}.get(pose, 0)
+    hot = [WHITE, WHITE, c("#A8F0FF")]
+    ring_col = {"wind": hot, "flash": hot, "follow": DIM, "dazed": DIM, "calm": WARM, "hit": DIM}.get(pose, [c("#A8F0FF"), CY, CY_D])
     # the tripod: three thin legs from the pole's foot (y 40) to the floor (y 51)
     foot_y = 51
     p.line(cx, 38, cx - 7, foot_y, DARK[1])
@@ -160,9 +165,9 @@ def ringlamp(view, pose):
         p.put(fx_, foot_y, DARK[2])
         p.put(fx_ + 1, foot_y, DARK[2])
     # the pole (bent back a pixel at the top in a hit)
-    p.rect(cx - 1, 22, cx + 1, 40, ramp=DARK)
+    p.rect(cx - 1, 22 + dy, cx + 1, 40, ramp=DARK)
     p.rect(cx - 2, 37, cx + 2, 40, ramp=DARK)          # (the clamp where the legs meet)
-    rcx, rcy = cx + tilt, 12
+    rcx, rcy = cx + tilt, 12 + dy
     if view == "s":
         # edge on: a narrow upright ring, the phone a sliver on its front (the right)
         p.ellipse(rcx, rcy, 4.5, 11, ramp=DARK)
@@ -220,59 +225,81 @@ def ringlamp(view, pose):
 # ------------------------------------------------------------------ the Notification (about 22 high, floats)
 
 def melding(view, pose):
-    p = Pic(28, 22)
-    cx, cy = 13, 11
-    rx, ry = {"wind": (9, 6), "flash": (11, 6), "follow": (8.5, 7.5)}.get(pose, (8, 8))
-    if view == "s":
-        rx = rx * 0.8
-    ramp = RED if pose not in ("dazed", "calm") else [c("#FF8A7A"), c("#E5484D"), c("#9E2A36")]
-    cy = 21 - ry - 3
+    """Gate f4-r1: no squash as motion. The windup leans back (the top behind the bottom, the horns laid down), the dash
+    leans hard forward with the tail streaming out behind and the horns swept back; from the front and from behind it
+    keeps its round shape and the tail streams up (it comes at the viewer or goes away). Freed it is no enemy any more:
+    a plain grey badge without horns, face or tentacle (the engine lets it leave by flicker)."""
+    p = Pic(30, 24)
+    cx, rx, ry = 14, 8, 8
+    side = view == "s"
+    if side:
+        rx = 6.5
+    freed = pose in ("dazed", "calm")
+    ramp = RED if not freed else GREY
+    shear = {"wind": -0.35, "flash": 0.55, "follow": 0.15}.get(pose, 0.0) if side else 0.0
+    drop = {"wind": 1}.get(pose, 0)
+    cy = 23 - ry - 3 + drop
     tilt = 1 if pose == "hit" else 0
-    # the tail: a point down and to the left, under the badge
-    tx = cx - 3 if view != "u" else cx + 3
-    for k in range(4):
-        for i in range(4 - k):
-            p.put(tx + i + (k if view == "u" else 0) - (0 if view == "u" else k), cy + ry - 1 + k, ramp[1] if i else ramp[2])
-    p.ellipse(cx + tilt, cy, rx, ry, ramp=ramp)
-    if pose == "flash":
-        # the dart: two white streaks behind it (to the left in every view: it flies where it looks)
-        for y_ in (cy - 2, cy + 2):
-            p.line(cx - rx - 4, y_, cx - rx + 1, y_, c("#F4F1E8"))
-    # the horns (gone when freed)
-    if pose not in ("dazed", "calm"):
-        hy = cy - ry
-        for hx, s_ in ((cx - 4 + tilt, -1), (cx + 3 + tilt, 1)):
-            if view == "s" and s_ < 0:
-                continue
-            p.put(hx, hy, c("#C4C8CC"))
-            p.put(hx + s_, hy - 1, c("#F4F1E8"))
-            p.put(hx + s_, hy - 2, c("#F4F1E8"))
-            p.put(hx, hy - 1 if pose != "wind" else hy, c("#C4C8CC"))
-        if view != "s":
-            tentacle(p, cx - int(rx) + 1, cy + 2, -1, up=4)
-        else:
-            tentacle(p, cx - int(rx) + 1, cy + 1, -1, up=4)
-    # the face
-    if view != "u":
-        ex = cx - 4 + tilt if view == "d" else cx + 1
-        if pose in ("dazed", "calm"):
-            if pose == "calm":
-                # a small white tick (a shape, no letter)
-                for (x, y) in ((cx - 2, cy), (cx - 1, cy + 1), (cx, cy), (cx + 1, cy - 1), (cx + 2, cy - 2)):
-                    p.put(x, y, WHITE)
+    yy, xx = np.mgrid[0:p.h, 0:p.w]
+    body = ((xx + 0.5 - cx - tilt - shear * (cy - (yy + 0.5))) / rx) ** 2 + ((yy + 0.5 - cy) / ry) ** 2 <= 1.0
+    # the tail: a point down and back; in the dash it streams out behind (left in the side view, up from the front and
+    # from behind)
+    if pose == "flash" and side:
+        for k in range(6):
+            for i in range(max(3 - k // 2, 1)):
+                p.put(cx - rx - k + 1, cy + 3 + i - k // 3, ramp[1] if i else ramp[2])
+    elif pose == "flash":
+        tx = cx - 4 if view == "d" else cx + 3
+        for k in range(5):
+            for i in range(max(3 - k // 2, 1)):
+                p.put(tx + i, cy - ry - k, ramp[1] if i else ramp[2])
+    else:
+        tx = cx - 3 if view != "u" else cx + 3
+        for k in range(4):
+            for i in range(4 - k):
+                p.put(tx + i + (k if view == "u" else 0) - (0 if view == "u" else k), cy + ry - 1 + k, ramp[1] if i else ramp[2])
+    p.mask_fill(body, ramp)
+    if pose == "flash" and side:
+        # speed lines behind it, joined to the tail (one sprite)
+        for y_ in (cy - 3, cy):
+            p.line(cx - rx - 6, y_, cx - rx - 1, y_, c("#F4F1E8"))
+    if not freed:
+        # the horns: up, laid back in the windup, swept back in the dash
+        top = int(np.where(body.any(1))[0].min())
+        xs_top = np.where(body[top])[0]
+        mid = (xs_top.min() + xs_top.max()) / 2.0
+        horns = [(mid - 3, -1), (mid + 3, 1)] if not side else [(mid + 1, 1)]
+        for hx, s_ in horns:
+            hx = int(round(hx))
+            if pose == "flash":
+                p.put(hx, top, c("#C4C8CC"))
+                p.put(hx - 1, top - 1, c("#F4F1E8"))
+                p.put(hx - 2, top - 1, c("#F4F1E8"))
+            elif pose == "wind":
+                p.put(hx, top, c("#C4C8CC"))
+                p.put(hx + s_, top, c("#F4F1E8"))
             else:
-                p.rect(cx - 1, cy - 1, cx + 1, cy + 1, col=WHITE)
+                p.put(hx, top, c("#C4C8CC"))
+                p.put(hx + s_, top - 1, c("#F4F1E8"))
+                p.put(hx + s_, top - 2, c("#F4F1E8"))
+                p.put(hx, top - 1, c("#C4C8CC"))
+        tentacle(p, cx - int(rx) + 1 + (int(shear * 3) if side else 0), cy + 2, -1, up=4)
+    # the face (none from behind; none when freed)
+    if view != "u" and not freed:
+        fx_ = int(round(cx + tilt + shear * 3))
+        ex = fx_ - 4 if view == "d" else fx_ + 1
+        shut = pose == "hit"
+        narrow = pose == "wind"
+        eye(p, ex, cy - 3, 2, shut=shut, narrow=narrow)
+        if view == "d":
+            eye(p, ex + 6, cy - 3, 2, shut=shut, narrow=narrow)
+            p.line(fx_ - 2, cy + 2, fx_ + 2, cy + 2, RED_D)
+            p.put(fx_ - 3, cy + 1, RED_D)
+            p.put(fx_ + 3, cy + 1, RED_D)
         else:
-            shut = pose == "hit"
-            narrow = pose == "wind"
-            eye(p, ex, cy - 3, 2, shut=shut, narrow=narrow)
-            if view == "d":
-                eye(p, ex + 6, cy - 3, 2, shut=shut, narrow=narrow)
-                p.line(cx - 2 + tilt, cy + 2, cx + 2 + tilt, cy + 2, RED_D)
-                p.put(cx - 3 + tilt, cy + 1, RED_D)
-                p.put(cx + 3 + tilt, cy + 1, RED_D)
-            else:
-                p.line(ex + 1, cy + 2, ex + 4, cy + 2, RED_D)
+            p.line(ex + 1, cy + 2, ex + 4, cy + 2, RED_D)
+    elif freed and view != "u" and pose == "calm":
+        p.put(cx, cy, GREY[2])
     return p.outline().a
 
 
@@ -281,8 +308,10 @@ def melding(view, pose):
 def zwam(view, pose, breath=0):
     p = Pic(34, 28)
     cx = 16
-    swell = {"wind": 1, "flash": 2, "follow": -1, "hit": 0, "dazed": -1, "calm": -1}.get(pose, 0) + breath
-    squash = pose == "hit"
+    swell = {"wind": 1, "flash": 1, "follow": -1, "hit": 0, "dazed": -1, "calm": -1}.get(pose, 0) + breath
+    # (gate f4-r1: the hit keeps the idle's outline, the caps a pixel lower on their stems: a recoil, not a squash)
+    squash = False
+    recoil = 1 if pose == "hit" else 0
     caps = MINT if pose not in ("dazed", "calm") else BEIGE
     # the plug it grows from: a grey brick on the floor, a short cable
     p.rect(cx - 7, 22, cx + 7, 27, ramp=GREY)
@@ -295,11 +324,10 @@ def zwam(view, pose, breath=0):
     # the side caps, then the big one over them
     ry_s = 3 if squash else 4
     for sx, sy, rx in ((cx - 7, 15, 5), (cx + 7, 16, 4.5)):
-        if pose == "hit":
-            sy += 1
+        sy += recoil
         p.ellipse(sx, sy, rx + swell * 0.5, ry_s + swell * 0.5, ramp=caps, cut=lambda xx, yy, sy=sy: yy + 0.5 <= sy + 1)
         p.line(sx - rx + 1, sy + 1, sx + rx - 1, sy + 1, GILL[1] if caps is MINT else BEIGE[2])
-    by = 10 + (1 if squash else 0) - max(swell, 0)
+    by = 10 + recoil - max(swell, 0)
     p.ellipse(cx + (1 if squash else 0), by, 9 + swell, (5 if squash else 7) + swell * 0.5, ramp=caps, cut=lambda xx, yy: yy + 0.5 <= by + 2)
     p.line(cx - 7 - swell, by + 2, cx + 8 + swell, by + 2, GILL[1] if caps is MINT else BEIGE[2])
     p.line(cx - 5, by + 3, cx + 6, by + 3, GILL[2] if caps is MINT else BEIGE[2])
@@ -315,7 +343,7 @@ def zwam(view, pose, breath=0):
         if view == "d":
             eye(p, ex + 6, by - 2, 2, shut=(pose == "hit"), narrow=(pose == "wind"))
     # spores: pale specks over the caps, touching them (one sprite), more in the burst
-    n = {"flash": 7, "wind": 2, "follow": 3}.get(pose, 2) if pose not in ("dazed", "calm") else 0
+    n = {"flash": 4, "wind": 2, "follow": 3}.get(pose, 2) if pose not in ("dazed", "calm") else 0
     for k in range(n):
         x = cx - 8 + (k * 5) % 18
         y = by - 7 - swell - (k % 3)
@@ -354,7 +382,7 @@ def picture(sprites, name):
 def main():
     for fid, fn in (("de-ringlamp", ringlamp), ("de-melding", melding), ("de-zwam", zwam)):
         if fid == "de-zwam":
-            breath = [0, 0, 1, 1, 1, 0, 0, 0]
+            breath = [0, 0, 0, 1, 2, 1, 0, 0]
             walk = [[fn(v, "stand", b) for b in breath] for v in "sdu"]
         else:
             walk = [[fn(v, "stand") for _ in range(8)] for v in "sdu"]

@@ -45,7 +45,71 @@
    "#FFF2A8",
    "#FFE4C8",
    "#F4F1E8",
-   "#C8B48E"
+   "#C8B48E",
+   "#2DE2C4",
+   "#12A5B0"
   ]
- }
+ },
+ "note_r1": "Gate f4-r1: the ring in the possessed white-to-cyan ramp (it lights: the glow sheet), white-hot through the windup (two drawings: the way in is the standing pose brightened, tag ring-in) and the flash, the dark ring when spent and when hit; the head dips in the windup, rises in the flash and recoils a pixel after it.",
+ "ops": [
+  {
+   "tag": "ring-in",
+   "op": "cell",
+   "from": [
+    0,
+    8
+   ],
+   "to": [
+    0,
+    16
+   ]
+  },
+  {
+   "tag": "ring-in",
+   "op": "cell",
+   "from": [
+    1,
+    8
+   ],
+   "to": [
+    1,
+    16
+   ]
+  },
+  {
+   "tag": "ring-in",
+   "op": "cell",
+   "from": [
+    2,
+    8
+   ],
+   "to": [
+    2,
+    16
+   ]
+  },
+  {
+   "tag": "ring-in",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     16
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     2,
+     16
+    ]
+   ],
+   "map": {
+    "#A8F0FF": "#FFFFFF",
+    "#2DE2C4": "#A8F0FF",
+    "#12A5B0": "#2DE2C4"
+   }
+  }
+ ]
 }

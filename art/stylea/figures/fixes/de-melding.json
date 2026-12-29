@@ -25,5 +25,6 @@
  "meta": {
   "stride": 3.0
  },
- "note": "Phase 2 (floor 4, 29 Dec 2026): no image model picture (its quota was used up for the day); the walk and action pictures are drawn in code by things.py in an agy sheet's layout and read by this build like any other. It floats: its walk is its standing drawing bobbing by whole pixels (float)."
+ "note": "Phase 2 (floor 4, 29 Dec 2026): no image model picture (its quota was used up for the day); the walk and action pictures are drawn in code by things.py in an agy sheet's layout and read by this build like any other. It floats: its walk is its standing drawing bobbing by whole pixels (float).",
+ "note_r1": "Gate f4-r1: no squash as motion: the windup leans back, the dash leans hard forward with the tail streaming and the horns swept back; freed a plain grey badge, no horns, no face, no tentacle."
 }

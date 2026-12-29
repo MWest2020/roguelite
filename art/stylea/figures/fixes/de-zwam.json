@@ -60,5 +60,18 @@
   ],
   "_doc": "the caps: where the spores leave it"
  },
- "note": "Phase 2 (floor 4, 29 Dec 2026): no image model picture (its quota was used up for the day); the walk and action pictures are drawn in code by things.py in an agy sheet's layout and read by this build like any other. It never walks (speed 0): its walk columns are an idle of the caps breathing."
+ "note": "Phase 2 (floor 4, 29 Dec 2026): no image model picture (its quota was used up for the day); the walk and action pictures are drawn in code by things.py in an agy sheet's layout and read by this build like any other. It never walks (speed 0): its walk columns are an idle of the caps breathing.",
+ "clips": {
+  "idle": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ]
+ },
+ "note_r1": "Gate f4-r1: the idle is the walk columns' breathing (the caps swell by up to two pixels and back, eight drawings); the hit keeps the idle's outline (the caps a pixel lower, the eyes shut) so the white hit frame is its own shape."
 }
