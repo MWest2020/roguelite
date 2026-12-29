@@ -35,5 +35,12 @@
  "de-projectmanager-act": "two. The first pair of walk and action sheets (29 Dec, phase 2) put the tablet in her RIGHT hand at the hip in the stance and the walk and in the left in the throw: a prop that changes hands. Asked again with the tablet clutched to her chest by the left arm in every sprite; the second action sheet is used (its blow, side and hurt pictures were made again after it). The action sheet's first call of each round failed on the service (the reply named a reference picture) and was sent again unchanged.",
  "de-projectmanager-blow": "two (the first was made on the first walk and action sheets).",
  "de-projectmanager-side": "two (the first was made on the first walk and action sheets).",
- "de-projectmanager-hurt": "two (the first was made on the first walk and action sheets; it came in rows of six, the tablet dropped in the recoil)."
+ "de-projectmanager-hurt": "two (the first was made on the first walk and action sheets; it came in rows of six, the tablet dropped in the recoil).",
+ "de-developer-act": "two. The first call made no picture (the service at capacity and a reply naming a reference, four tries of genr.sh); sent again unchanged (29 Dec 2026, phase 2).",
+ "de-programmeur-act": "two. The first call made no picture (the reply named a reference picture, which gen.sh refuses); sent again unchanged.",
+ "de-developer-blow": "two. The first came with eight poses a row (the walk sheet's grid); asked again unchanged, the second has six a row.",
+ "de-developer-hurt": "two. The first came with eight poses a row; asked again unchanged, the second has four a row.",
+ "de-programmeur-blow": "one; its front and back throws came out as side throws, so the throw toward and away from the viewer comes from de-programmeur-fix.",
+ "de-programmeur-hurt": "one; it came with eight poses a row; four are used per row (`hurt_grid`).",
+ "de-programmeur-fix": "one (phase 2): the front and back pull-back, contact and the drawing after it, the back ready stance."
 }

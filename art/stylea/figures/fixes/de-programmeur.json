@@ -1,0 +1,411 @@
+{
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 13,
+  "A": 5,
+  "w": [
+   5.6,
+   4.4
+  ],
+  "raise": 1.5,
+  "still_d": "R",
+  "still_u": "L",
+  "upper": {
+   "s": [
+    0,
+    0,
+    1,
+    1,
+    3,
+    3,
+    5,
+    5
+   ]
+  },
+  "ready_own_legs": true,
+  "edge": "#53595E",
+  "toe": "#3A3F4E"
+ },
+ "drift": {
+  "props": []
+ },
+ "idle": {
+  "u": 7
+ },
+ "hurt_grid": [
+  8,
+  {
+   "s": [
+    0,
+    4,
+    5,
+    1
+   ],
+   "d": [
+    0,
+    3,
+    4,
+    1
+   ],
+   "u": [
+    0,
+    3,
+    5,
+    1
+   ]
+  }
+ ],
+ "src": {
+  "d": {
+   "10": "fix:1",
+   "11": "fix:2",
+   "20": "fix:3"
+  },
+  "u": {
+   "10": "fix:5",
+   "11": "fix:6",
+   "20": "fix:7",
+   "8": "fix:4"
+  }
+ },
+ "ops": [
+  {
+   "op": "art",
+   "at": [
+    1,
+    11
+   ],
+   "pt": [
+    -14,
+    -51
+   ],
+   "rows": [
+    "..............",
+    "..............",
+    "..............",
+    ".......__.....",
+    "......__......",
+    ".....__.......",
+    "....__........",
+    "...___........",
+    "...__.........",
+    "...__.........",
+    "...__.........",
+    "...__.........",
+    "...__.........",
+    "..__.........."
+   ],
+   "key": {},
+   "tag": "head-leftover"
+  },
+  {
+   "op": "art",
+   "at": [
+    1,
+    19
+   ],
+   "pt": [
+    -18,
+    -52
+   ],
+   "rows": [
+    "..............",
+    "..............",
+    "..............",
+    "..............",
+    "..............",
+    ".......__.....",
+    "......__......",
+    ".....__.......",
+    "....__........",
+    "...___........",
+    "...__.........",
+    "...__.........",
+    "...__.........",
+    "...__.........",
+    "...__........."
+   ],
+   "key": {},
+   "tag": "head-leftover"
+  },
+  {
+   "tag": "head-leftover",
+   "op": "erase",
+   "at": [
+    1,
+    11
+   ],
+   "box": [
+    -14,
+    -51,
+    8,
+    -48
+   ]
+  },
+  {
+   "tag": "head-leftover",
+   "op": "erase",
+   "at": [
+    1,
+    19
+   ],
+   "box": [
+    -18,
+    -52,
+    4,
+    -49
+   ]
+  },
+  {
+   "tag": "head-leftover",
+   "op": "ink",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ]
+  },
+  {
+   "tag": "head-leftover-u",
+   "op": "art",
+   "at": [
+    2,
+    11
+   ],
+   "pt": [
+    -18,
+    -49
+   ],
+   "rows": [
+    "......__....",
+    "............",
+    "............",
+    "............",
+    "....__......",
+    "....__......",
+    "....__......",
+    "....__......",
+    "...__.......",
+    "...__......."
+   ],
+   "key": {}
+  },
+  {
+   "tag": "head-leftover-u",
+   "op": "art",
+   "at": [
+    2,
+    19
+   ],
+   "pt": [
+    -18,
+    -49
+   ],
+   "rows": [
+    "............",
+    "............",
+    "............",
+    "....__......",
+    "....__......",
+    "....__......",
+    "....__......",
+    "...__.......",
+    "...__......."
+   ],
+   "key": {}
+  },
+  {
+   "tag": "keyboard-s",
+   "op": "paste",
+   "from": [
+    0,
+    22
+   ],
+   "box": [
+    8,
+    -22,
+    18,
+    -14
+   ],
+   "to": [
+    0,
+    13
+   ],
+   "at": [
+    7,
+    -21
+   ],
+   "under": true
+  },
+  {
+   "tag": "keyboard-s",
+   "op": "paste",
+   "from": [
+    0,
+    22
+   ],
+   "box": [
+    8,
+    -22,
+    18,
+    -14
+   ],
+   "to": [
+    0,
+    14
+   ],
+   "at": [
+    4,
+    -21
+   ],
+   "under": true
+  },
+  {
+   "tag": "keyboard-d",
+   "op": "paste",
+   "from": [
+    1,
+    13
+   ],
+   "box": [
+    12,
+    -28,
+    21,
+    -15
+   ],
+   "to": [
+    1,
+    22
+   ],
+   "at": [
+    8,
+    -25
+   ]
+  },
+  {
+   "tag": "keyboard-d",
+   "op": "paste",
+   "from": [
+    1,
+    13
+   ],
+   "box": [
+    12,
+    -28,
+    21,
+    -15
+   ],
+   "to": [
+    1,
+    14
+   ],
+   "at": [
+    10,
+    -25
+   ]
+  },
+  {
+   "tag": "keyboard-u",
+   "op": "paste",
+   "from": [
+    2,
+    14
+   ],
+   "box": [
+    -19,
+    -23,
+    -9,
+    -13
+   ],
+   "to": [
+    2,
+    15
+   ],
+   "at": [
+    -20,
+    -22
+   ],
+   "under": true
+  },
+  {
+   "tag": "tone",
+   "op": "shade",
+   "at": [
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     22
+    ]
+   ],
+   "box": [
+    -60,
+    -90,
+    60,
+    -22
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": -1
+  },
+  {
+   "tag": "tone",
+   "op": "shade",
+   "at": [
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ],
+   "box": [
+    -60,
+    -90,
+    60,
+    -22
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": -1,
+   "half": true
+  }
+ ],
+ "hand": {
+  "s": [
+   27,
+   -27
+  ],
+  "d": [
+   -21,
+   -18
+  ],
+  "u": [
+   19,
+   -41
+  ],
+  "_doc": "phase 1d: where a shot leaves the figure in its strike (the throwing hand or what it throws), per row s (facing right), d, u, in buffer pixels from the foot point of the finished (grown) sheet; per attack under moves. game/stylea/shots.gd starts an enemy's shot there."
+ },
+ "note": "phase 2: the keyboard stays under his left arm: pasted where a hit or freed drawing dropped it; the front and back throw (contact, the drawing after it, the pull-back) from de-programmeur-fix; the front and back contact keep the walk's head, the old head's hair edge taken out; the hurt picture came with eight poses a row (hurt_grid picks four); the back walk is made from the walk's frame 7 (keyboard and tentacles)."
+}
