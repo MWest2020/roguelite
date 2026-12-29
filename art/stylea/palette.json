@@ -1,5 +1,5 @@
 {
- "_doc": "Style A's master palette (art/stylea/palette.py writes this file; docs/reference/style-a.md). 96 colours: the theme's tokens, the hand ramps, then the colours of style frame A.",
+ "_doc": "Style A's master palette (art/stylea/palette.py writes this file; docs/reference/style-a.md). 103 colours: the theme's tokens, the hand ramps, the colours of style frame A (the first 96, which never change), then the in-between tones of the room's light.",
  "colors": [
   "#14121C",
   "#1E2230",
@@ -96,7 +96,14 @@
   "#75617F",
   "#8D6036",
   "#72301A",
-  "#A64C27"
+  "#A64C27",
+  "#3D4768",
+  "#624C8C",
+  "#9558C0",
+  "#3F4D4A",
+  "#5A5C50",
+  "#5B6D74",
+  "#1B2E38"
  ],
  "names": [
   "token:ink",
@@ -194,6 +201,13 @@
   "frame",
   "frame",
   "frame",
-  "frame"
+  "frame",
+  "light_violet:0",
+  "light_violet:1",
+  "light_violet:2",
+  "light_amber:0",
+  "light_amber:1",
+  "light_wall:0",
+  "light_floor:0"
  ]
 }

@@ -1,27 +1,29 @@
-"""What is held: 9 to 12 pixels large, its grip on the hand's anchor (the hand's middle), two
-pixels of fingers drawn over it there (`3`, `4`: the skin steps all four heroes share), so it
-reads as held and not as floating by the hip. Flat things (a binder, a clipboard, a laptop) have
-their own cell seen from the side. From behind a held thing is drawn behind the figure. From the
-side both hands' pieces are in front: facing right the left arm is the far one and often behind
-the body, and a piece drawn behind there would not show at all while the hero stands."""
-from lib import G, moved
+"""What is held: 9 to 12 pixels large, its grip on the hand's point (wear.json `hands`: the
+hand's middle, frame by frame), two pixels of fingers drawn over it there (`3`, `4`: the skin
+steps all four heroes share), so it reads as held and not as floating by the hip.
+
+From the side the drawing reaches forward from the grip. From the front and from behind the
+fist is seen from before and the thing lies ON the fist, its middle on the hand's point, the
+fingers over its middle (`front`: phase 1c, both reviewers: "mug, cup and cake hang beside the
+fist"; on Hank's wide body the old drawing hung past the silhouette). Flat things (a binder, a
+clipboard, a laptop) have their own cell seen from the side. From behind a held thing is drawn
+behind the figure. From the side both hands' pieces are in front: facing right the left arm is
+the far one and often behind the body, and a piece drawn behind there would not show at all
+while the hero stands."""
+from lib import G, moved, regrip
 
 BEHIND = ["u"]
-# Jonathan's sheet draws a coffee cup in his left hand (not from behind). What his left hand
-# carries is laid over that cup, so the two do not show side by side: the cup lies 2 pixels
-# before the hand's anchor from the side and 3 pixels inside it from the front.
-CUP = {"hotdesker": {"s": [2, 0], "d": [-3, 0]}}
 
 
-def held(key, cell, side=None, hand="right", **more):
-    """A piece's three cells. Its drawing has the grip at its left and reaches right: forward
-    from the side; from the front the right hand is on the left of the screen and the piece
-    must reach outward, so the drawing is mirrored there (and for the left hand from behind)."""
+def held(key, cell, side=None, hand="right", front=None, **more):
+    """A piece's three cells. `cell` has the grip at its left and reaches right: forward from
+    the side. `front` (fill, x, y): where the fingers lie on it seen from the front and from
+    behind (lib.regrip); the right hand is on the left of the screen from the front, so the
+    drawing is mirrored there (and for the left hand from behind)."""
     s = cell if side is None else side
-    out = cell.mirrored()
-    d, u = (out, cell) if hand == "right" else (cell, out)
-    if hand == "left":
-        more = {"nudge": CUP, **more}
+    f = cell if front is None else regrip(cell, *front)
+    out = f.mirrored()
+    d, u = (out, f) if hand == "right" else (f, out)
     return {"key": key, "behind": BEHIND, "rows": [{"s": s, "d": d, "u": u}], **more}
 
 
@@ -525,15 +527,17 @@ tSSSSSTT.
 
 PIECES = [
     held("stapler", STAPLER), held("ruler", RULER), held("pointer", POINTER),
-    held("binder", BINDER, BINDER_S), held("cutter", CUTTER), held("handset", HANDSET),
+    held("binder", BINDER, BINDER_S, front=("a", 4, 5)), held("cutter", CUTTER), held("handset", HANDSET),
     held("lasso", LASSO), held("badgereel", BADGEREEL), held("umbrella", UMBRELLA),
-    held("golfbrolly", GOLFBROLLY), held("swivelchair", SWIVEL), held("charger", CHARGER),
-    held("travelmug", TRAVELMUG), held("plant", PLANT), held("clipboard", CLIPBOARD, CLIPBOARD_S),
-    held("tapedispenser", TAPEDISP), held("holepunch", HOLEPUNCH), held("numpad", NUMPAD, NUMPAD_S),
-    held("splitkeys", SPLITKEYS), held("tray", TRAY), held("monitorarm", MONITORARM),
-    held("flipchart", FLIPCHART), held("laptop", LAPTOP, LAPTOP_S),
-    held("teacup", TEACUP, hand="left"), held("mug", MUG, hand="left"), held("paperplane", PAPERPLANE, hand="left"), held("duck", DUCK, hand="left"),
-    held("rubberbands", RUBBERBANDS, hand="left"), held("taperoll", TAPEROLL, hand="left"), held("staplegun", STAPLEGUN, hand="left"),
-    held("cakeplate", CAKEPLATE, hand="left"), held("calendar", CALENDAR, CALENDAR_S, hand="left"), held("lunchbox", LUNCHBOX, hand="left"),
-    held("foamfinger", FOAMFINGER, hand="left"), held("labelprinter", LABELPRINTER, hand="left"),
+    held("golfbrolly", GOLFBROLLY), held("swivelchair", SWIVEL, front=("SsSs", 4, 3)), held("charger", CHARGER, front=("SPSw", 3, 3)),
+    held("travelmug", TRAVELMUG, front=("S", 2, 4)), held("plant", PLANT, front=("n", 3, 6)), held("clipboard", CLIPBOARD, CLIPBOARD_S, front=("6P6P", 4, 5)),
+    held("tapedispenser", TAPEDISP, front=("tY.t", 4, 3)), held("holepunch", HOLEPUNCH, front=("tstS", 4, 3)), held("numpad", NUMPAD, NUMPAD_S, front=("dPdP", 3, 4)),
+    held("splitkeys", SPLITKEYS), held("tray", TRAY, front=("Ss.T", 6, 1)), held("monitorarm", MONITORARM),
+    held("flipchart", FLIPCHART), held("laptop", LAPTOP, LAPTOP_S, front=("Ss.T", 5, 6)),
+    held("teacup", TEACUP, hand="left", front=("PPww", 3, 3)), held("mug", MUG, hand="left", front=("aAaA", 2, 3)), held("paperplane", PAPERPLANE, hand="left"),
+    held("duck", DUCK, hand="left", front=("y", 3, 5)),
+    held("rubberbands", RUBBERBANDS, hand="left"), held("taperoll", TAPEROLL, hand="left", front=("YyYy", 3, 4)), held("staplegun", STAPLEGUN, hand="left"),
+    held("cakeplate", CAKEPLATE, hand="left", front=("PPww", 4, 6)), held("calendar", CALENDAR, CALENDAR_S, hand="left", front=("P", 3, 5)),
+    held("lunchbox", LUNCHBOX, hand="left", front=("aaau", 4, 4)),
+    held("foamfinger", FOAMFINGER, hand="left", front=("rrrq", 2, 10)), held("labelprinter", LABELPRINTER, hand="left", front=("tStS", 3, 4)),
 ]

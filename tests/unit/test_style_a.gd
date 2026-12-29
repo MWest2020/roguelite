@@ -1,6 +1,6 @@
 extends TestCase
 ## Style A as the game's own look (docs/reference/style-a.md): behind a flag, on a 640x360 buffer
-## with the game's own layout, with one 96-colour palette that every style A picture keeps and
+## with the game's own layout, with one 103-colour palette that every style A picture keeps and
 ## the screen pass enforces, figure sheets that fit their table, and a run that plays the same
 ## with the look on or off (the look is the view only: the seeds and goldens do not change).
 
@@ -54,11 +54,11 @@ func _palette() -> Dictionary:
 	return set_
 
 
-func test_the_palette_has_96_colours_and_the_look_up_keeps_them() -> void:
+func test_the_palette_has_103_colours_and_the_look_up_keeps_them() -> void:
 	var pal := _palette()
-	eq(pal.size(), 96, "96 colours")
+	eq(pal.size(), 103, "103 colours")
 	var doc = JSON.parse_string(FileAccess.get_file_as_string("res://art/stylea/palette.json"))
-	check(doc is Dictionary and (doc as Dictionary).get("colors", []).size() == 96, "art/stylea/palette.json lists them")
+	check(doc is Dictionary and (doc as Dictionary).get("colors", []).size() == 103, "art/stylea/palette.json lists them")
 	if doc is Dictionary:
 		for c in doc["colors"]:
 			check(pal.has(Color(str(c)).to_rgba32()), "%s of palette.json is in palette.png" % c)
@@ -187,6 +187,42 @@ func _play(look: String) -> Array:
 	await tree.process_frame
 	await tree.process_frame
 	return [digest, on, size, pass_there, native]
+
+
+## Phase 1c: the palette pass is no node over the game any more (it is one draw of the window's
+## finished picture, set up with the rendering server), so nothing of it can take a click, and
+## the window's own stretch and canvas still bring a pointer from the window's pixels to the
+## layout's 480 x 270 units: the mouse over a line of the main menu picks that line.
+func test_the_pointer_reaches_the_menu_in_layout_units() -> void:
+	var main = MAIN.instantiate()
+	main.config = {"seed": "STYLEAAA", "no_settings": true, "locale": "en", "controls": "mouse", "look": "a", "show_front": "menu"}
+	tree.root.add_child(main)
+	await tree.process_frame
+	await tree.process_frame
+	var pp := main.get_node_or_null("PalettePass") as PalettePass
+	check(pp != null and pp.get_child_count() == 0, "the pass has nothing in the scene")
+	check(pp != null and not pp.on_target(), "and without a screen (a test) it sets nothing up")
+	eq(tree.root.content_scale_mode, Window.CONTENT_SCALE_MODE_VIEWPORT, "the window stretches as it did")
+	var front = main._front
+	var hit = null
+	for h in front._hits:
+		if h[1] == "menu" and h[2] != front.menu_pick:
+			hit = h
+	check(hit != null, "the main menu drew its lines")
+	if hit != null:
+		var at: Vector2 = (hit[0] as Rect2).get_center()
+		check(Rect2(Vector2.ZERO, Vector2(GameView.SIZE)).has_point(at), "a line's place is in layout units")
+		var ev := InputEventMouseMotion.new()
+		# (where that point is in the window's own pixels, and a movement large enough to count)
+		ev.position = tree.root.get_final_transform() * at
+		ev.global_position = ev.position
+		ev.relative = Vector2(40, 0)
+		tree.root.push_input(ev)
+		eq(front.menu_pick, hit[2], "the mouse over a line picks it")
+	main.queue_free()
+	await tree.process_frame
+	await tree.process_frame
+	check(not GameView.style_a, "leaving puts the game's own look back")
 
 
 func test_the_look_changes_the_view_and_nothing_else() -> void:

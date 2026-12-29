@@ -25,5 +25,18 @@
    ]
   },
   "ready_own_legs": true
+ },
+ "ops": [],
+ "drift": {
+  "props": [
+   "#C4C8CC",
+   "#99AFBA"
+  ],
+  "low": [
+   [
+    1,
+    20
+   ]
+  ]
  }
 }

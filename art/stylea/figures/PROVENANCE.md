@@ -248,7 +248,7 @@ Tries: two. The first sheet (28 Dec) followed the game's older sprite: a head a 
 
 Hand fixes (`fixes/boss-kater.json`): see the file
 
-Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [3, 3, 2, 6, 7, 7, 6, 2].
+Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [3, 3, 2, 6, 4, 4, 6, 2].
 
 Prompt (`prompts/boss-kater-walk.txt`):
 
@@ -354,9 +354,9 @@ References: `frames/frame-a-pixel-office.jpg`, `ref/slice-pm.png`, `ref/boss-man
 
 Tries: two. The first sheet (28 Dec) followed the game's older sprite: a head a third of the body, a stubby body, a neutral stance; both reviewers of the quality gate named it first. Made again in style frame A's proportions (the slice's approved sheet as the proportion reference, the older sprite for the costume only).
 
-Hand fixes (`fixes/boss-manager.json`): the folder: the model drew it in the left hand, the right hand or not at all from frame to frame, in every row. It is taken out everywhere: below the head its browns take the suit's colours (the Manager carries nothing; the fan of memos in the windup and strike stays). Back view: the build alternates the arms.
+Hand fixes (`fixes/boss-manager.json`): 1c: the book is kept (slate, as the stance shows it) and is in his left hand in every drawing: the back row flipped where it was on the right, pasted in where a drawing lacked it; the side walk and moves take the stance's head.
 
-Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [7, 7, 1, 1, 7, 7, 5, 5].
+Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [7, 7, 1, 1, 4, 4, 5, 5].
 
 Prompt (`prompts/boss-manager-walk.txt`):
 

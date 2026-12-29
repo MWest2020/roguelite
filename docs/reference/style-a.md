@@ -30,8 +30,8 @@ fade through half-transparent pixels (alpha is 0 or 255 in every sprite).
 
 ## 2. The palette
 
-**96 colours, one palette for the whole game**: `art/stylea/palette.json`, written by
-`art/stylea/palette.py` (run it again and nothing changes). Three parts:
+**103 colours, one palette for the whole game**: `art/stylea/palette.json`, written by
+`art/stylea/palette.py` (run it again and nothing changes). Four parts:
 
 1. the theme's 22 colour tokens (`theme.json` `palette`: the HUD, the statuses and the effects
    are written in them);
@@ -40,7 +40,14 @@ fade through half-transparent pixels (alpha is 0 or 255 in every sprite).
    (tickets), violet (the void, the door), orange (the hero), two skin ramps, olive, white, ink,
    and the frame's own slate-to-teal floor ramp;
 3. the rest from style frame A and the slice's figures (k-means in Lab, no RNG), at least 5.5
-   Delta-E away from every colour already in.
+   Delta-E away from every colour already in;
+4. seven in-between tones for the room's light, appended in phase 1c (issue #163) and measured
+   on the frame: the floor under the violet of the way on (`#3D4768`, `#624C8C`, `#9558C0`),
+   the floor under an amber screen (`#3F4D4A`, `#5A5C50`), the back wall's mid tone (`#5B6D74`)
+   and a floor dark between the two darkest teals (`#1B2E38`).
+
+The first 96 (parts 1 to 3) and their order never change, and a new colour is only ever
+appended: a picture made on the palette stays on it.
 
 The slice's own palette (`art/slices/palette-a.json`) had 49 of its 96 colours in one dark teal
 corner and no green, red, cyan or white; it stays with the slice and is not used by the game.
@@ -54,7 +61,7 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   (`stylea/palette-lut.png`, 64 x 64 x 64 cells). A pixel that is on the palette passes
   unchanged. A pixel that is not (a light, a tint, a flash, art not yet converted) gets an
   ordered 4 x 4 dither of one cell before the look-up, so a soft glow becomes a pattern of two
-  palette colours and not a band. So the screen never shows a 97th colour, converted or not.
+  palette colours and not a band. So the screen never shows a colour off the palette, converted or not.
 
 ## 3. Outline
 
@@ -75,9 +82,10 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
 - **Rooms are dark and cool, things that matter glow.** The floor and walls stay in the slate
   and teal ramp; screens glow blue or teal, lamps amber, the way on violet, what is possessed
   cyan, enemy shots pink. A glow is never the same hue as the floor under it.
-- **Dither only in the room's light** (a glow's falloff, the beam of the door): an ordered 4 x 4
-  pattern of two neighbouring ramp colours. **Never on a figure, a prop, a shot or the HUD**:
-  those are flat steps.
+- **Dither only in the room's light, and only in a seam**: the two or three pixels between two
+  flat steps of a glow or of the door's beam, and the soft fringe of a halo on the back wall;
+  an ordered 4 x 4 pattern of two neighbouring ramp colours. Never a field of it over the floor.
+  **Never on a figure, a prop, a shot or the HUD**: those are flat steps.
 - A figure does not take the room's light. It reads by its outline. (The slice's style B did; A
   never.)
 - **Light is a remap inside the palette, never a blend** (`game/stylea/glow_view.gd`, one pass
@@ -85,10 +93,23 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   (towards walls and corners, per tile; under furniture) and the strongest hue of light (violet
   from an open door, amber or cyan from a lit screen), brings each to a flat step and looks up
   what that palette colour becomes at that step (`stylea/room/light.json`, picked by hand in
-  `art/stylea/room/light.py`). The ordered pattern only in a seam of three or four pixels
-  between two steps. So tiles and joints stay apart at every strength and no 97th colour is
-  asked for. A blended tint came out of the palette pass as a mesh or as a wrong hue (violet
-  added to teal is blue), twice; this is why.
+  `art/stylea/room/light.py`). So tiles and joints stay apart at every strength and no colour
+  off the palette is asked for. A blended tint came out of the palette pass as a mesh or as a
+  wrong hue (violet added to teal is blue), twice; this is why.
+- **A light tints the floor** (phase 1c, the palette's seven light tones). The way on's beam is
+  three flat stretches: `#9558C0` in the first half tile at the sill, `#624C8C` over its middle,
+  `#3D4768` (close to the teal in value) to its end; joints a darker step, so the tiles show.
+  An amber screen's pool is `#3F4D4A` and, right at the screen, `#5A5C50`: no orange, brown or
+  grey on the floor. A halo on the back wall is one wide flat step with a dithered fringe.
+- **One light wins per pixel** (the strongest hue; lights of one hue add up); a desk with two
+  screens has two pools side by side. **No glow without a source in sight**: a monitor seen
+  from behind gives none, nor a screen outside the picture.
+- **The dark** is a narrow band along the walls in close steps (`#213845`, `#1B2E38`,
+  `#15242D`), its edge shifted per tile; in the middle of an open floor whole tiles are a touch
+  lighter. The back wall is shaded in flat steps towards its corners with a regular two-pixel
+  seam (`#5B6D74` is its mid tone).
+- The light's numbers (sizes, strengths, the beam's falloff, the seams) are `light.json` `geo`,
+  written by `light.py` `GEO` and read by the game's pass and by `light_check.py` alike.
 - **Who shoots what:** the player's shots are cyan-white, an enemy's pink, always (face, rim,
   glow, trail, hit). The frame shows its hero throwing pink tickets; the game's rule is older
   and readability goes first (AGENTS.md rule 8), so here the frame is not followed.

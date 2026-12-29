@@ -8,9 +8,9 @@ Fails (exit 1) when: a picture has a colour that is not on the palette, an alpha
 or 255, or a size that is no multiple of 4; a key of wear.json has no picture (or a picture no
 key); a picture's size does not fit its cell and rows; a key is no wear key of theme.json or its
 zone differs from theme.json's; a piece's anchor (in any column) is one the heroes have no
-anchors for; a sheet piece does not fit its hero's sheet (the sheet changed: run build.py
-again); a facing that is shown has an empty cell. Lists as warnings: hand anchors that lie on a
-foot (figures.json; the game holds such a piece at the hip), and the wear keys of theme.json
+anchors for; a hand's point (wear.json `hands`) does not lie on its frame; a sheet piece does not fit its hero's sheet (the sheet changed: run build.py
+again); a facing that is shown has an empty cell. Lists as warnings: hand points that lie very low
+(on a foot?), and the wear keys of theme.json
 that have no style A piece yet.
 """
 import json
@@ -62,8 +62,8 @@ def main() -> int:
         for f in d.get("behind", []) + d.get("hide", []):
             if f not in FACINGS:
                 errors.append(f"{key}: unknown facing {f!r}")
-        if d.get("sheet"):
-            for hero in HEROES:
+        if d.get("sheet") or d.get("sheet_for"):
+            for hero in (HEROES if d.get("sheet") else d["sheet_for"]):
                 a = picture(f"{key}-{hero}.png")
                 if a is None:
                     continue
@@ -79,9 +79,16 @@ def main() -> int:
                 beside = (a[..., 3] > 0) & (src[..., 3] == 0) & (ys != foot)[:, None]
                 if beside.any():
                     errors.append(f"{key}-{hero}.png: {int(beside.sum())} pixels beside the figure: the sheet changed, run build.py again")
-            continue
+            if d.get("sheet"):
+                continue
         a = picture(f"{key}.png")
         cw, ch = d["cell"]
+        # (a hero's own drawing of the piece: the same cells)
+        for hero in HEROES:
+            if hero not in d.get("sheet_for", []) and (STYLE / "wear" / "pieces" / f"{key}-{hero}.png").exists():
+                own = picture(f"{key}-{hero}.png")
+                if a is not None and own.shape != a.shape:
+                    errors.append(f"{key}-{hero}.png: {own.shape[1]}x{own.shape[0]}, {key}.png is {a.shape[1]}x{a.shape[0]}")
         rows = 1 + max([int(o.get("row", 0)) for o in list(d.get("at", {}).values()) + d.get("also", [])] + [0])
         if a is not None:
             if a.shape[1] != cw * 3 or a.shape[0] != ch * rows:
@@ -105,16 +112,41 @@ def main() -> int:
         for hero in d.get("baked", []) + list(d.get("nudge", {})):
             if hero not in figs:
                 errors.append(f"{key}: unknown figure {hero!r}")
+    # The sheets without what a hand has drawn in: as large as the figure's sheet.
+    for hero, zones in wear.get("without", {}).items():
+        for zone, rel in zones.items():
+            a = picture(pathlib.Path(rel).name)
+            src = np.asarray(Image.open(STYLE / figs[hero]["sheet"]).convert("RGBA"))
+            if a is not None and a.shape != src.shape:
+                errors.append(f"{rel}: {a.shape[1]}x{a.shape[0]}, the figure's sheet is {src.shape[1]}x{src.shape[0]}: run build.py again")
+    # The hands (art/stylea/wear/hands.py): a point per column, each on or right beside the
+    # figure (a point far from every pixel of its frame: the sheet changed, look at hands.py).
+    for hero in HEROES:
+        fig = figs[hero]
+        hands = wear.get("hands", {}).get(hero)
+        if hands is None:
+            errors.append(f"hands: none for {hero}")
+            continue
+        cw, ch = fig["cell"]
+        src = np.asarray(Image.open(STYLE / fig["sheet"]).convert("RGBA"))[..., 3] > 0
+        for hand in ("left_hand", "right_hand"):
+            for ri, f in enumerate(FACINGS):
+                pts = hands.get(hand, {}).get(f, [])
+                if len(pts) != fig["cols"]:
+                    errors.append(f"hands: {hero} {hand} {f}: {len(pts)} points, the sheet has {fig['cols']} columns")
+                    continue
+                for c, (x, y) in enumerate(pts):
+                    if c in wear.get("bare_columns", []):
+                        continue
+                    cell = src[ri * ch:(ri + 1) * ch, c * cw:(c + 1) * cw]
+                    if not cell[max(y - 4, 0):y + 5, max(x - 4, 0):x + 5].any():
+                        errors.append(f"hands: {hero} {hand} {f}{c}: [{x}, {y}] is not on the figure (the sheet changed? art/stylea/wear/hands.py)")
+                low = [c for c, (p, t) in enumerate(zip(pts, fig["anchors"]["torso"][f])) if p[1] - t[1] > 20 and c < 14]
+                if low:
+                    warnings.append(f"hands: {hero} {hand} {f}: the point lies low (on a foot?) in columns {low}")
     for p in sorted((STYLE / "wear" / "pieces").glob("*.png")):
         if p.name not in used:
             errors.append(f"{p.name}: no piece of wear.json uses it")
-    for hero in HEROES:
-        an = figs[hero].get("anchors", {})
-        for hand in ("left_hand", "right_hand"):
-            for f in FACINGS:
-                low = [c for c, (p, t) in enumerate(zip(an[hand][f], an["torso"][f])) if p[1] - t[1] > 14 and c < 14]
-                if low:
-                    warnings.append(f"figures.json: {hero} {hand} {f}: the anchor lies on a foot in columns {low}")
     left = [k for k in keys if k not in wear["pieces"]]
     for w in warnings:
         print("warning:", w)

@@ -10,7 +10,7 @@ extends Node2D
 ## readability check of style guide §3). --show-options (with --screenshot: the options menu over the frame).
 ## --show-intro[=touch] (with --screenshot: the first screen, the explainer the game waits on).
 ## --address=?floor=N&seed=CODE (v0.17: the Web address's query on a desktop, to try a preview start).
-## --floor=N (start on floor N), --boom (with --screenshot: a computer bursts just before the capture).
+## --floor=N (start on floor N), --boom (with --screenshot or --record: a computer bursts just before the end).
 ## --hold-fire (v0.11, with --screenshot: the bot never shoots, so the colleagues' tells show).
 ## --barks-often (v0.15j, preview clips: the colleagues' one- or two-word lines every 4-6 s instead
 ## of every 18-32 s, so a short clip shows a few).
@@ -1789,6 +1789,15 @@ func _atlas(rel: String, rotate: bool, beam_length: int = 0, tint: Color = Color
 		var tex := pack.texture(rel)
 		# (a style A picture's pixels are the buffer's: 4/3 to a layout unit)
 		var native: bool = tex.has_meta("native")
+		# (not by `native`: the beam's picture is asked for before the look is set, so the pack
+		# hands back the game's own; that is why a style A beam was the game's white bar)
+		if beam_length > 0 and pack.has_style(rel):
+			# Style A draws a beam's sixteen directions itself (rim, pale core, a tail that
+			# tapers and breaks; the tint on the core only): game/stylea/shots.gd.
+			var ba := StyleShots.beam_atlas(pack, rel, maxi(1, roundi(beam_length * GameView.SCALE * GameView.A_K)), tint)
+			if ba != null:
+				_atlas_cache[key] = ba
+				return ba
 		var img := tex.get_image()
 		if beam_length > 0:
 			img = SpriteAtlas.stretch_beam(img, maxi(1, roundi(beam_length * GameView.SCALE * (GameView.A_K if native else 1.0))))
@@ -2010,7 +2019,8 @@ func _physics_process(_delta: float) -> void:
 	_after_step()
 	# --boom (screenshots): sets off the computer nearest the room's centre a few ticks before the
 	# capture, so the picture shows a chain reaction.
-	if config.get("boom", false) and config.has("screenshot") and ticks == int(config.get("frames", 300)) - 14:
+	# (with --record: 60 ticks before the end, so the recording holds the whole burst)
+	if config.get("boom", false) and (config.has("screenshot") or config.has("record")) and ticks == int(config.get("frames", 300)) - (60 if config.has("record") else 14):
 		var best := -1
 		for k in sim.room.breakable.size():
 			if sim.room.breakable[k] != 0 and (best < 0 or Vector2(sim.room.obstacles[k].get_center()).distance_to(Vector2(480, 300)) < Vector2(sim.room.obstacles[best].get_center()).distance_to(Vector2(480, 300))):
@@ -4618,7 +4628,8 @@ func _record(path: String, last: bool) -> void:
 	await RenderingServer.frame_post_draw
 	if not is_inside_tree():
 		return
-	var img := get_viewport().get_texture().get_image()
+	# (in style A the picture after the palette pass, which the window's own is not)
+	var img := PalettePass.shot(self)
 	if not who.is_empty():
 		if at.x >= 0.0:
 			var k := float(img.get_width()) / GameView.SIZE.x
@@ -4683,7 +4694,8 @@ func _capture(path: String) -> void:
 		_hud.queue_redraw()
 		_hitbox.visible = false
 	await RenderingServer.frame_post_draw
-	var img := get_viewport().get_texture().get_image()
+	# (in style A the picture after the palette pass, which the window's own is not)
+	var img := PalettePass.shot(self)
 	# (4x the game's 480x270, 3x style A's 640x360: both 1920x1080)
 	var up := 3 if GameView.style_a else 4
 	img.resize(img.get_width() * up, img.get_height() * up, Image.INTERPOLATE_NEAREST)
@@ -5014,6 +5026,8 @@ func _a_setup() -> void:
 	_afig = StyleFigures.open(pack)
 	# What the hero wears, on the figure's anchors (stylea/wear.json).
 	_awear = StyleWear.open(pack)
+	# The hitbox's ring: under the HUD, only while a shot is near (hitbox_view.gd ARing).
+	_hitbox.a_under(_hud)
 	_a_white = ShaderMaterial.new()
 	_a_white.shader = Shader.new()
 	_a_white.shader.code = A_WHITE
@@ -5064,8 +5078,17 @@ func _a_setup() -> void:
 			rels.append(rel)
 		_ashots.set_enemy_looks(rels)
 	StyleFx.open(pack)
-	# (`--no-pass`, or `?pass=0` in a preview build: without the palette pass, to measure its cost)
-	var pp := PalettePass.make(pack) if not config.get("no_pass", false) and _web_param("pass") != "0" else null
+	# What lies on the floor (rings, a burst's light): over the room, under shots and figures.
+	var fl := StyleFx.FloorLayer.new()
+	fl.name = "StyleFloorFx"
+	fl.view = _fx
+	fl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	StyleFx.floor = fl
+	add_child(fl)
+	move_child(fl, _shots.get_index())
+	# (`--no-pass`, or `?pass=0` in a preview build: without the palette pass, to measure its cost;
+	# `?pass=copy` without its look-up, `?pass=screen` the way it was before phase 1c)
+	var pp := PalettePass.make(pack, _web_param("pass")) if not config.get("no_pass", false) and _web_param("pass") != "0" else null
 	if pp != null:
 		add_child(pp)
 
