@@ -36,19 +36,16 @@
    "8": "blow:5",
    "13": "act:4",
    "22": "keep",
-   "18": "keep",
    "20": "strike:3",
    "11": "strike:2"
   },
   "s": {
    "13": "act:4",
-   "22": "keep",
-   "18": "keep"
+   "22": "keep"
   },
   "u": {
    "13": "act:4",
-   "22": "keep",
-   "18": "keep"
+   "22": "keep"
   }
  },
  "idle": {
@@ -1467,7 +1464,11 @@
     "#7A1848": "#937A5D",
     "#5A1A26": "#6C5949",
     "#483B58": "#4B3F3A",
-    "#9E2A36": "#315E70"
+    "#9E2A36": "#8D6036",
+    "#2DE2C4": "#937A5D",
+    "#00E5FF": "#937A5D",
+    "#A8F0FF": "#E0CBA3",
+    "#12A5B0": "#6C5949"
    }
   },
   {
@@ -1784,7 +1785,7 @@
    "map": {
     "#7A1848": "#937A5D",
     "#5A1A26": "#6C5949",
-    "#9E2A36": "#315E70"
+    "#9E2A36": "#8D6036"
    }
   },
   {
@@ -2163,7 +2164,11 @@
     "#7A1848": "#937A5D",
     "#5A1A26": "#6C5949",
     "#483B58": "#4B3F3A",
-    "#9E2A36": "#315E70"
+    "#9E2A36": "#8D6036",
+    "#2DE2C4": "#937A5D",
+    "#00E5FF": "#937A5D",
+    "#A8F0FF": "#E0CBA3",
+    "#12A5B0": "#6C5949"
    }
   },
   {
@@ -2541,7 +2546,7 @@
    "map": {
     "#7A1848": "#937A5D",
     "#5A1A26": "#6C5949",
-    "#9E2A36": "#315E70"
+    "#9E2A36": "#8D6036"
    }
   },
   {
@@ -2668,6 +2673,42 @@
    "from": [
     2,
     15
+   ]
+  },
+  {
+   "tag": "hit-back",
+   "op": "cell",
+   "to": [
+    0,
+    18
+   ],
+   "from": [
+    0,
+    8
+   ]
+  },
+  {
+   "tag": "hit-back",
+   "op": "cell",
+   "to": [
+    1,
+    18
+   ],
+   "from": [
+    1,
+    8
+   ]
+  },
+  {
+   "tag": "hit-back",
+   "op": "cell",
+   "to": [
+    2,
+    18
+   ],
+   "from": [
+    2,
+    8
    ]
   },
   {
@@ -3040,6 +3081,24 @@
    "op": "art",
    "at": [
     1,
+    14
+   ],
+   "pt": [
+    0,
+    -41
+   ],
+   "rows": [
+    "a"
+   ],
+   "key": {
+    "a": "#E0A07A"
+   }
+  },
+  {
+   "tag": "klant-gen",
+   "op": "art",
+   "at": [
+    1,
     15
    ],
    "pt": [
@@ -3100,7 +3159,7 @@
    ],
    "pt": [
     9,
-    -43
+    -46
    ],
    "rows": [
     "aaa",
@@ -3224,6 +3283,366 @@
    "key": {
     "a": "#E0A07A"
    }
+  },
+  {
+   "tag": "move-head",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -10,
+    -64,
+    19,
+    -41
+   ],
+   "to": [
+    1,
+    5
+   ],
+   "at": [
+    -14,
+    -63
+   ]
+  },
+  {
+   "tag": "move-head",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -10,
+    -64,
+    19,
+    -41
+   ],
+   "to": [
+    1,
+    6
+   ],
+   "at": [
+    -14,
+    -62
+   ]
+  },
+  {
+   "tag": "move-head",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -10,
+    -64,
+    19,
+    -41
+   ],
+   "to": [
+    1,
+    7
+   ],
+   "at": [
+    -14,
+    -62
+   ]
+  },
+  {
+   "tag": "move-head",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -10,
+    -64,
+    19,
+    -41
+   ],
+   "to": [
+    1,
+    10
+   ],
+   "at": [
+    -14,
+    -62
+   ]
+  },
+  {
+   "tag": "move-head",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -10,
+    -64,
+    19,
+    -41
+   ],
+   "to": [
+    1,
+    11
+   ],
+   "at": [
+    -14,
+    -64
+   ]
+  },
+  {
+   "tag": "move-head",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -10,
+    -64,
+    19,
+    -41
+   ],
+   "to": [
+    1,
+    12
+   ],
+   "at": [
+    -14,
+    -63
+   ]
+  },
+  {
+   "tag": "move-head",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -10,
+    -64,
+    19,
+    -41
+   ],
+   "to": [
+    1,
+    13
+   ],
+   "at": [
+    -14,
+    -64
+   ]
+  },
+  {
+   "tag": "move-head",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -10,
+    -64,
+    19,
+    -41
+   ],
+   "to": [
+    1,
+    14
+   ],
+   "at": [
+    -14,
+    -63
+   ]
+  },
+  {
+   "tag": "move-head",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -10,
+    -64,
+    19,
+    -41
+   ],
+   "to": [
+    1,
+    20
+   ],
+   "at": [
+    -16,
+    -64
+   ]
+  },
+  {
+   "tag": "move-head",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -10,
+    -64,
+    19,
+    -41
+   ],
+   "to": [
+    1,
+    21
+   ],
+   "at": [
+    -16,
+    -66
+   ]
+  },
+  {
+   "tag": "move-head",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -10,
+    -64,
+    19,
+    -41
+   ],
+   "to": [
+    1,
+    22
+   ],
+   "at": [
+    -16,
+    -65
+   ]
+  },
+  {
+   "tag": "move-head",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -10,
+    -64,
+    19,
+    -41
+   ],
+   "to": [
+    1,
+    23
+   ],
+   "at": [
+    -16,
+    -66
+   ]
+  },
+  {
+   "tag": "move-head",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -10,
+    -64,
+    19,
+    -41
+   ],
+   "to": [
+    1,
+    24
+   ],
+   "at": [
+    -16,
+    -65
+   ]
+  },
+  {
+   "tag": "move-head",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -10,
+    -64,
+    19,
+    -41
+   ],
+   "to": [
+    1,
+    25
+   ],
+   "at": [
+    -14,
+    -67
+   ]
+  },
+  {
+   "tag": "move-head",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -10,
+    -64,
+    19,
+    -41
+   ],
+   "to": [
+    1,
+    26
+   ],
+   "at": [
+    -14,
+    -66
+   ]
   }
  ],
  "note_hair": "the back row's hair came back saturated orange (#ED812D) where the front's is amber (#C89440 light, #A57438 mid): above the shoulders the orange becomes the front's mid tone, in the side row too.",
@@ -3284,6 +3703,7 @@
    22
   ]
  },
+ "note_r3": "gate f3-r2: the hit drawings (13, 22) take the walk's head in every row (the flinch's own had shut eyes and rust hair); the front blow is the strike picture's release (column 11, a medium fan leaving the hand; 19 by rule; 20 the empty hand of its follow-through), after the pull-back's small sheet (10): no 3x fan, no fan that vanishes; the coat's check is dark teal, not red; klant_slam: the recover phase shows the strike's third drawing first, so it is the impact (a copy of the blow) and the fourth the crouch after it (ops 'slam-impact').",
  "grow": {
   "rows": [
    5,
@@ -3292,5 +3712,5 @@
   ],
   "_doc": "phase 1d rule: a boss a third taller than a colleague (68 px against 49-50), rows doubled in the legs and the coat, never the head (build.py grow_figure)"
  },
- "note_r3": "gate f3-r2: the hit drawings (13, 22) take the walk's head in every row (the flinch's own had shut eyes and rust hair); the front blow is the strike picture's release (column 11, a medium fan leaving the hand; 19 by rule; 20 the empty hand of its follow-through), after the pull-back's small sheet (10): no 3x fan, no fan that vanishes; the coat's check is dark teal, not red; klant_slam: the recover phase shows the strike's third drawing first, so it is the impact (a copy of the blow) and the fourth the crouch after it (ops 'slam-impact')."
+ "note_r4": "gate f3-r3: the hit's way back (18) is the ready stance itself (op 'hit-back'; the rule's ducked drawing was 3 px lower and wider); the coat's check is a darker brown (#8D6036; the teal read as splotches to agy, the red as blotches to Opus), stray cyan on the coat goes to the coat; the front moves that were mirrored for the bag's side take the ready stance's head back (ops 'move-head', computed from a build without grow): no head flipping between windup and blow."
 }
