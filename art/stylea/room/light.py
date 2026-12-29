@@ -184,7 +184,9 @@ RAMPS = {
 # has its own table: RAMPS with these ramps over it (a colour may play another part there: the
 # Helpdesk's joint #213845 is Marketing's tile). The same rules: a light tints a tile close to
 # its value and keeps the joints a step darker; a wall halo is a step LIGHTER in the plaster's
-# own family; the dark goes down in close steps of the material's own hue.
+# own family; the dark goes down in close steps of the material's own hue. A tile's first cyan
+# step is also the open floor's lifted middle (glow_view.gd): the tile itself or its own lighter
+# tone, never another hue.
 LOOK_RAMPS = {
     # Open plan: a grey-green tile #3F4D4A, its bevel #5A5C50, its joint and grain #3A3F4E; the
     # plaster light #828C91, its mid tone #677072, worn #5B6D74, shade #53595E, light line #99AFBA.
@@ -211,7 +213,7 @@ LOOK_RAMPS = {
             "#99AFBA": ["#99AFBA", "#99AFBA", "#C4C8CC", "#C4C8CC", "#E0CBA3", "#E0CBA3"],
         },
         "cyan": {
-            "#3F4D4A": ["#415161", "#415161", "#3B6379", "#5F828D", "#85A2AB", "#A8F0FF"],
+            "#3F4D4A": ["#3F4D4A", "#415161", "#3B6379", "#5F828D", "#85A2AB", "#A8F0FF"],
             "#5A5C50": ["#5A5C50", "#5A5C50", "#5F828D", "#5F828D", "#85A2AB", "#A8F0FF"],
             "#3A3F4E": ["#3A3F4E", "#3A3F4E", "#315E70", "#315E70", "#3B6379", "#5F828D"],
             "#828C91": ["#828C91", "#85A2AB", "#99AFBA", "#99AFBA", "#A8F0FF", "#A8F0FF"],
@@ -231,9 +233,11 @@ LOOK_RAMPS = {
             "#937A5D": ["#6C5949", "#6C5949", "#4B3F3A", "#3A2218"],
         },
         "violet": {
-            "#5A1A26": ["#3F2578", "#3F2578", "#3F2578", M, M, S],
-            "#72301A": ["#3F2578", "#3F2578", "#3F2578", M, M, S],
-            "#302A2F": ["#302A2F", "#302A2F", "#24163F", "#24163F", "#3F2578", "#3F2578"],
+            # (the beam's far end on the red carpet is its wine #7A1848, red and violet together:
+            # a deep violet there read as a purple rug)
+            "#5A1A26": ["#7A1848", "#7A1848", "#7A1848", M, M, S],
+            "#72301A": ["#7A1848", "#7A1848", "#7A1848", M, M, S],
+            "#302A2F": ["#302A2F", "#302A2F", "#5A1A26", "#483B58", "#483B58", "#483B58"],
             "#6C5949": ["#6C5949", "#75617F", "#75617F", "#75617F", S, S],
             "#4B3F3A": ["#4B3F3A", "#483B58", "#483B58", M, M, S],
             "#3A2218": ["#3A2218", "#24163F", "#24163F", "#3F2578", "#3F2578", M],
@@ -249,8 +253,8 @@ LOOK_RAMPS = {
             "#937A5D": ["#937A5D", "#C8B48E", "#C8B48E", "#C8B48E", "#E0CBA3", "#E0CBA3"],
         },
         "cyan": {
-            "#5A1A26": ["#3A3F4E", "#3A3F4E", "#415161", "#56607A", "#5F828D", "#85A2AB"],
-            "#72301A": ["#3A3F4E", "#3A3F4E", "#415161", "#56607A", "#5F828D", "#85A2AB"],
+            "#5A1A26": ["#5A1A26", "#3A3F4E", "#415161", "#56607A", "#5F828D", "#85A2AB"],
+            "#72301A": ["#72301A", "#3A3F4E", "#415161", "#56607A", "#5F828D", "#85A2AB"],
             "#302A2F": ["#302A2F", "#302A2F", "#3A3F4E", "#3A3F4E", "#415161", "#56607A"],
             "#6C5949": ["#6C5949", "#5F828D", "#5F828D", "#85A2AB", "#85A2AB", "#99AFBA"],
             "#4B3F3A": ["#4B3F3A", "#56607A", "#56607A", "#5F828D", "#5F828D", "#85A2AB"],
