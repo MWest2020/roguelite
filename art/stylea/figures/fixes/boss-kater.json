@@ -598,6 +598,51 @@
    "map": {
     "#B8765A": "#E0A07A"
    }
+  },
+  {
+   "tag": "k-nap-asleep",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    [
+     0,
+     17
+    ]
+   ],
+   "from": [
+    0,
+    16
+   ]
+  },
+  {
+   "tag": "k-nap-asleep",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    [
+     1,
+     17
+    ]
+   ],
+   "from": [
+    1,
+    16
+   ]
+  },
+  {
+   "tag": "k-nap-asleep",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    [
+     2,
+     17
+    ]
+   ],
+   "from": [
+    2,
+    16
+   ]
   }
  ],
  "mv_src": {
