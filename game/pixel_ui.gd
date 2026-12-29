@@ -44,6 +44,12 @@ func _c(token: String) -> Color:
 	return pal.get(token, Color.MAGENTA)
 
 
+## The colour of a keys hint or another quiet line: the wall grey, in style A two palette steps
+## lighter (phase 1c: the grey was too weak at 1x on a phone).
+func _dim() -> Color:
+	return AUi.HINT if GameView.style_a else _c("wall")
+
+
 ## The kind and index of the first hit rect under `p`, or ["", -1].
 func hit_at(p: Vector2) -> Array:
 	for h in _hits:
@@ -95,7 +101,7 @@ func _menu_list(labels: Array, pick: int, x: float, y0: float, step: float, widt
 			tx = x + 22
 		_say(_font, font_size, str(labels[k]), Vector2(tx, y), _c("player") if on else _c("paper"))
 		if k < subs.size() and not str(subs[k]).is_empty():
-			_say(_small, 8, str(subs[k]), Vector2(r.end.x - 6, y - 4), _c("wall") if not on else _c("desk"), true)
+			_say(_small, 8, str(subs[k]), Vector2(r.end.x - 6, y - 4), _dim() if not on else _c("desk"), true)
 		# The hit rect reaches half way to the next line, so a tap between two lines is never lost.
 		_hits.append([Rect2(x, y - asc - (step - asc - desc) / 2.0, width, step), kind, idx])
 
