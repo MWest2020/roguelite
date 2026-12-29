@@ -757,6 +757,20 @@ def build_figure(fid, palette, check):
             pair, ok = head_lock([cols[r][0], cols[r][8]])
             cols[r][8] = ink(pair[1], palette)
             notes[-1] += ", idle" if ok else ", idle keeps its own head"
+        if rigged and facing == "s" and rg.get("side_idle", True):
+            # (the side idle stands on the same drawn legs as the walk: nothing changes style when a figure stops)
+            idle = cols[r][8]
+            rcfg = rig_cfg(rg, facing, [idle], palette)
+            m, _ = rig.split(idle, rcfg["hip"], rcfg["legcols"], rcfg.get("skin_reach", 0))
+            if "keep_behind" in rcfg:
+                tail = idle[..., 3] > 0
+                tail[:, max(int(body_x(idle)) - int(rcfg["keep_behind"]), 0):] = False
+                tail[idle.shape[0] - 3:] = False
+                m = m | tail
+            ups9 = [(idle, m, body_x(idle) + rcfg.get("hip_dx", 0.0))] * 9
+            got, got_x, _ = rig.side_walk(ups9, rcfg, rcfg["snap"])
+            cols[r][8] = ink(got[8], palette)
+            at_x[(r, 8)] = at_x[(r, 9)] = got_x[8] - rcfg.get("hip_dx", 0.0)
         if rigged and facing != "s":
             base = cols[r][8]
             rcfg = rig_cfg(rg, facing, [base], palette)

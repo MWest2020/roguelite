@@ -196,10 +196,13 @@ def side_walk(uppers, cfg, snap):
     out, anchor = [], []
     joint = cfg.get("joint", 1.0)
     # (one height for all eight: the head is the top of every body, so it only moves by the bob)
-    h_ref = int(np.median([u[0].shape[0] for u in uppers]))
-    for k in range(8):
+    h_ref = int(np.median([u[0].shape[0] for u in uppers[:8]]))
+    for k in range(len(uppers)):
         s, m, hipx = uppers[k]
-        bob = BOB[k]
+        stand = k >= 8                              # (a ninth body: the idle's, on standing legs)
+        bob = BOB[k] if not stand else 0
+        if stand:
+            h_ref = s.shape[0]
         pad, top = 24, 2
         ground = h_ref + top                        # the row under the soles
         canvas = np.zeros((ground, s.shape[1] + 2 * pad, 4), np.uint8)
@@ -207,9 +210,10 @@ def side_walk(uppers, cfg, snap):
         hx = pad + hipx
         for far in (True, False):
             p = (k + 4) % 8 if far else k
-            ax = hx + SIDE_X[p] * A + (0.6 if far else -0.4)
-            ay = ground - shoe_drop(SIDE_PITCH[p], shoe[2]) - SIDE_LIFT[p] * cfg.get("lift", 1.0) - (gap if far else 0.0)
-            draw_leg(canvas, (hx + (0.8 if far else -0.4), hy), (ax, ay), SIDE_PITCH[p], far_bands if far else bands,
+            sx, sl, sp = (SIDE_X[p], SIDE_LIFT[p], SIDE_PITCH[p]) if not stand else ((0.45 if far else -0.1), 0.0, 0.0)
+            ax = hx + sx * A + (0.6 if far else -0.4)
+            ay = ground - shoe_drop(sp, shoe[2]) - sl * cfg.get("lift", 1.0) - (gap if far else 0.0)
+            draw_leg(canvas, (hx + (0.8 if far else -0.4), hy), (ax, ay), sp, far_bands if far else bands,
                      far_shoe if far else shoe, w, (H - 3.1 - joint) / 2.0)
         # the body on top, moved by the bob
         reg = canvas[top + bob:top + bob + s.shape[0], pad:pad + s.shape[1]]
