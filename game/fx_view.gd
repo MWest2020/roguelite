@@ -606,6 +606,11 @@ func _draw() -> void:
 		for j in shown:
 			var tex: Texture2D = status_icons[best[j]]
 			var top: Vector2 = GameView.to_screen(en.pos[e]) + Vector2(-4.0 * shown + j * 9, -52)
+			# (a style A status icon is 12 pixels, 9 layout units: 13 pixels apart, on whole pixels)
+			if GameView.style_a:
+				top = GameView.snap(GameView.to_screen(en.pos[e]) + Vector2(-4.5 * shown + j * 9.75, -52))
+				draw_texture(tex, top)
+				continue
 			draw_texture(tex, top.floor())
 
 
@@ -630,7 +635,7 @@ func _zones_draw() -> void:
 			var at := c + Vector2(cos(a), sin(a) * 0.6) * r * 0.6 + Vector2(0, -rise)
 			draw_rect(Rect2(at.floor(), Vector2(2, 2)), Color(col.lightened(0.2), 0.6 * fade * (1.0 - rise / 12.0)))
 		if int(z[7]) != 0 and k < status_icons.size() and status_icons[k] != null:
-			draw_texture(status_icons[k], (c - Vector2(4, 4)).floor())
+			draw_texture(status_icons[k], GameView.snap(c - Vector2(4.5, 4.5)) if GameView.style_a else (c - Vector2(4, 4)).floor())
 
 
 ## v0.10 (Mark, 14 Dec 2026: "visueal ques to avoid"): what a boss is about to do, drawn while it
