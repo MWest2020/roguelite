@@ -5052,6 +5052,7 @@ const A_THROW_TICKS := 9
 ## was fired (_a_release), and the shifts of the last frame (the HUD keeps clear of the drawn shot).
 var _a_rel_cache := {}
 var _a_rel_last := {}
+var _a_rel_tick := 0
 ## Ticks between two turns of a hero that looks where it walks (where it aims, it turns at once).
 const A_WALK_TURN := 6
 
@@ -5357,6 +5358,10 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 ## from the pools every frame (the pool is compacted), view only.
 func _a_release() -> Dictionary:
 	var out := {}
+	# (a clock that went back is a new run: what was decided for the last one goes)
+	if sim.tick < _a_rel_tick:
+		_a_rel_cache.clear()
+	_a_rel_tick = sim.tick
 	var es := sim.eshots
 	var en := sim.enemies
 	var groups := {}

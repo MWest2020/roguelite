@@ -146,6 +146,25 @@ func test_a_fan_leaves_the_hand_apart() -> void:
 		check(drawn >= last - 0.0001, "never back along its line (%.2f s)" % age)
 		last = drawn
 	eq(StyleShots.release_shift(Vector2(3, 4), dir, 30.0, StyleShots.YOUNG, 40.0), Vector2.ZERO, "after YOUNG the true place")
+	# With the real hands of floor 1's throws (the review: a hand ahead of the body along the throw
+	# faded faster than the shot flies, and the picture slid back towards the body). The offset is
+	# the hand from the body's middle (FEET under it: the feet), layout units.
+	var pack := ThemePack.open("b_helpdesk")
+	pack.style = "a"
+	var figs := StyleFigures.open(pack)
+	var throws := {"boss-manager": ["", 120.0], "de-klant": ["", 150.0], "de-postbode": ["", 127.0], "boss-hr": ["form_burst", 125.0], "boss-kater": ["keyboard_spam", 135.0]}
+	for t in throws:
+		var hv: Vector2 = figs.hand(t, throws[t][0], "s", false) / GameView.A_K + Vector2(0, 18.0)
+		var sp: float = throws[t][1] * GameView.SCALE
+		for deg in [-30.0, 0.0, 30.0]:
+			var d := Vector2.RIGHT.rotated(deg_to_rad(deg))
+			var back := -INF
+			for f in 90:
+				var age := f / 60.0
+				var at := d * (9.0 + sp * age) + StyleShots.release_shift(hv, d, StyleShots.FAN_R0 + 2.0 * StyleShots.FAN_STEP, age, sp)
+				var along := at.dot(d)
+				check(along >= back - 0.05, "%s at %d degrees, %.2f s: never back towards the body (%.2f after %.2f)" % [t, int(deg), age, along, back])
+				back = along
 	# Flying at the hero, a dealt shot comes onto its true place without a jump and without going
 	# back (the review: it snapped back by up to 16 pixels at A_SHOT_NEAR). Hero 100 to 400 world
 	# units down the line of the furthest-dealt shot of the slowest fan.

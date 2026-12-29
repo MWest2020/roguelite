@@ -1846,7 +1846,7 @@ func _a_fight() -> Array[Rect2]:
 			_a_fight_cache.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
 	# (and the area of a slam that is winding up: where not to stand)
 	for e in sim.enemies.count:
-		if sim.enemies.alive[e] == 0 or sim.enemies.mv_state[e] != EnemyPool.MV_WINDUP:
+		if sim.enemies.alive[e] == 0 or sim.enemies.mv_state[e] != EnemyPool.MV_WINDUP or sim.enemies.type[e] >= sim.enemy_defs.size():
 			continue
 		var attacks: Array = sim.enemy_defs[sim.enemies.type[e]].get("attacks", [])
 		var a := int(sim.enemies.mv_attack[e])
