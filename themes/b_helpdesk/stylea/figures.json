@@ -11513,6 +11513,7 @@
      15
     ]
    },
+   "strike_loop": false,
    "glow": "figures/de-postbode-glow.png"
   },
   "boss-manager": {
