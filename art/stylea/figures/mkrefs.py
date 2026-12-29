@@ -9,6 +9,11 @@ CH = HERE.parent.parent.parent / "themes" / "b_helpdesk" / "characters"
 SRC = {"eerstelijns": ("speler.png", 8), "hotdesker": ("speler-snel.png", 8), "sysadmin": ("speler-zwaar.png", 8), "vera": ("speler-vera.png", 8),
        "de-klant": ("de-klant.png", 4), "de-stagiair": ("de-stagiair.png", 4), "de-postbode": ("de-postbode.png", 4),
        "boss-manager": ("boss-manager.png", 4), "boss-hr": ("boss-hr.png", 4), "boss-kater": ("boss-kater.png", 4)}
+# Floors 2-4 (phase 2, 29 Dec 2026): the game's own strips of the colleagues and bosses of the open plan, HR and Marketing.
+for _fid in ("de-projectmanager", "de-scrum-master", "de-developer", "de-printer", "de-programmeur", "boss-ambitie",
+             "de-recruiter", "de-jurist", "de-moderator", "boss-klant", "de-influencer", "de-engagementboer", "de-ambassadeur",
+             "de-ringlamp", "de-marketeer", "de-melding", "boss-purpose", "boss-picket"):
+    SRC[_fid] = (_fid + ".png", 4)
 for fid, (name, n) in SRC.items():
     im = Image.open(CH / name).convert("RGBA")
     w = im.width // n
