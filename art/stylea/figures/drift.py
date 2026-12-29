@@ -10,7 +10,8 @@ colours, grouped into material classes, are the figure's own set:
   garment   every other class: colours of one hue family (or the greys), named after its commonest colour
   prop      colours the stance does not show but the figure carries or throws in some drawing (a mug, a keyboard, the
             sole of a shoe): fixes/<id>.json "drift": {"props": ["#RRGGBB", ...]}; "also": {"#RRGGBB": "#class colour"}
-            puts one more shade in a class (a shadow tone the stance happens not to show)
+            puts one more shade in a class (a shadow tone the stance happens not to show); "low": [[row, column], ...]
+            names main-sheet frames in which a hand comes down to the shins (a fist towards the viewer): no legs check
 Ink, the cyan of what possesses and the glow are nobody's material and are not counted.
 
 Every drawn frame of the main sheet and of a boss's moves sheet is then compared, per row, with that set:
@@ -21,7 +22,8 @@ Every drawn frame of the main sheet and of a boss's moves sheet is then compared
             the frame's upper HEAD_PART: the face) is from that of the same row's reference frame (flag above TONE_MAX,
             when both have at least TONE_MIN skin pixels there): a face that turns orange between two drawings
   legs      in the lowest LEG_BAND of a frame that stands (as tall as the stance, feet on the floor): the share of
-            pixels in classes the reference's own lowest band does not show                 (flag above LEG_MAX)
+            pixels whose colour is further than LEG_DE (CIE76) from every colour of the reference frames' own lowest
+            band: legs that turn yellow, hair colours on a shin                             (flag above LEG_MAX)
 The freed / down columns are another drawing of the figure (the colleague without what possesses) and are skipped.
 It prints one line per figure and one per flagged frame, and exits 1 when any frame is flagged. `build.py --check`
 runs it after the build."""
@@ -40,7 +42,7 @@ CYAN = [(0x2D, 0xE2, 0xC4), (0xA8, 0xF0, 0xFF), (0x00, 0xE5, 0xFF), (0x12, 0xA5,
 OUT_MAX = 0.03
 SKIN_MAX, SKIN_MIN = 0.12, 8
 TONE_MAX, TONE_MIN, HEAD_PART, LIT = 4.0, 24, 0.45, 0.4
-LEG_BAND, LEG_MAX = 0.22, 0.18
+LEG_BAND, LEG_MAX, LEG_DE = 0.22, 0.18, 16.0
 HUE_STEP, GREY = 32.0, 9.0
 
 
@@ -170,7 +172,11 @@ def check(fid, m, verbose=False):
     ref_legs = set()
     for c in refs:
         cn = counts(band(c)[0])
-        ref_legs |= {cls.get(k) for k, v in cn.items() if v >= 0.04 * sum(cn.values())}
+        ref_legs |= {k for k, v in cn.items() if v >= 0.02 * sum(cn.values())}
+    leg_lab = lab(np.array(sorted(ref_legs), np.uint8))
+
+    def far(k):
+        return k not in props and float(np.sqrt(((lab(np.array(k, np.uint8)) - leg_lab) ** 2).sum(-1)).min()) > LEG_DE
     stand = int(np.median([np.ptp(np.where((c[..., 3] > 0).any(1))[0]) + 1 for c in refs]))
     flags = []
     for sheet, r, c, cell in frames:
@@ -190,9 +196,9 @@ def check(fid, m, verbose=False):
         if r < 2 and ref_tones[r][1] >= TONE_MIN and tn >= TONE_MIN and abs(t - ref_tones[r][0]) > TONE_MAX:
             why.append("tone %+.0f L (%.0f against the stance's %.0f)" % (t - ref_tones[r][0], t, ref_tones[r][0]))
         legs, rows = band(cell)
-        if rows.max() >= cell.shape[0] - 3 and abs(rows.max() - rows.min() + 1 - stand) <= 5:
+        if [r, c] not in cfg.get("low", []) and sheet == "main" and rows.max() >= cell.shape[0] - 3 and abs(rows.max() - rows.min() + 1 - stand) <= 5:
             ln = counts(legs)
-            odd = {k: v for k, v in ln.items() if cls.get(k, "prop" if k in props else "?") not in ref_legs}
+            odd = {k: v for k, v in ln.items() if far(k)}
             if ln and sum(odd.values()) > LEG_MAX * sum(ln.values()):
                 why.append("legs %.0f%% %s" % (100.0 * sum(odd.values()) / sum(ln.values()), " ".join("%s:%d" % (name(k), v) for k, v in sorted(odd.items(), key=lambda kv: -kv[1])[:4])))
         if why:

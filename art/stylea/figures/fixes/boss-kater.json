@@ -580,6 +580,24 @@
     -34
    ],
    "under": true
+  },
+  {
+   "tag": "tone",
+   "sheet": "moves",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     15
+    ],
+    [
+     1,
+     16
+    ]
+   ],
+   "map": {
+    "#B8765A": "#E0A07A"
+   }
   }
  ],
  "mv_src": {

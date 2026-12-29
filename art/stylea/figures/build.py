@@ -987,6 +987,9 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
           is carried changes hands); with a box (it must lie evenly about the foot point) only that part
       {"op": "art", "at": cell or [cells], "pt": point, "rows": ["..ab", ...], "key": {"a": "#RRGGBB"}}   pixels drawn by
           hand, the first row's first letter at "pt": "." leaves a pixel as it is, "_" takes it out, "#" is ink
+      {"op": "shade", "at": cell or [cells], "box": box, "light": "#RRGGBB", "mid": "#RRGGBB", "grow": n}   the lit patch of
+          a face (colour "light" on "mid") n rings larger (n > 0) or smaller (n < 0; "half": true takes only its lower and right edge): one skin ramp, lit as
+          the stance is
     "sheet": "moves" names a boss's moves sheet (the columns count through all its attacks); a paste there may say
     "from_sheet": "main" (the piece comes from the figure's main sheet, its box counted from that sheet's foot point).
     Third-phase hand work (1c): every transplant and pixel edit is one of these, so a rebuild draws it again."""
@@ -1101,6 +1104,24 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                         if chr_ == "." or not (0 <= y < ch and 0 <= x < cw):
                             continue
                         v[y, x] = (0, 0, 0, 0) if chr_ == "_" else key[chr_]
+        elif kind == "shade":
+            # (a face drawn with more or less light than the stance's: the lit patch a ring smaller or larger)
+            lt, md = hx(o["light"]), hx(o["mid"])
+            for cell in cells(o["at"]):
+                y0, y1, x0, x1 = box_of(o.get("box", [-cw, -ch, cw, ch]))
+                part = view(cell)[y0:y1, x0:x1]
+                for _ in range(abs(int(o["grow"]))):
+                    a_, b_ = (lt, md) if o["grow"] < 0 else (md, lt)
+                    ma = (part[..., :3] == a_).all(-1) & (part[..., 3] > 0)
+                    mb = (part[..., :3] == b_).all(-1) & (part[..., 3] > 0)
+                    if o["grow"] < 0:
+                        edge = ma & ~ndi.binary_erosion(ma, border_value=1)
+                        if o.get("half"):
+                            # (half a ring: only the patch's lower and right edge)
+                            edge = ma & ~(np.roll(ma, -1, 0) & np.roll(ma, -1, 1))
+                    else:
+                        edge = ma & ndi.binary_dilation(mb)
+                    part[..., :3][edge] = b_
         else:
             raise SystemExit(f"unknown op {kind}")
 
@@ -1623,6 +1644,13 @@ def main():
         data["figures"][fid] = build_figure(fid, palette, check)
     data["figures"] = {k: data["figures"][k] for k in FIGURES if k in data["figures"]}
     path.write_text(json.dumps(data, indent=1) + "\n")
+    if check:
+        # One palette and one skin ramp per figure, across its sheets (drift.py): the build fails on drift.
+        import drift
+        bad = sum(drift.check(fid, data["figures"][fid]) for fid in (args or FIGURES) if fid in data["figures"])
+        print("drift: %d frame(s) flagged" % bad if bad else "drift: clean")
+        if bad:
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":
