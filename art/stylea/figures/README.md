@@ -4,11 +4,14 @@ The spec is `docs/reference/style-a.md` (§5 sizes, §6 sheets, §7 animation, �
 
 | File | What |
 |---|---|
-| `prompts.py` | the table of figures; writes `prompts/<id>-walk.txt`, `prompts/<id>-act.txt` and `refs.json` |
+| `prompts.py` | the table of figures; writes `prompts/<id>-walk.txt`, `-act.txt`, `-strike.txt` (the strike seen from the front and from behind), a boss's `-move-<attack>.txt`, and `refs.json` |
 | `mkrefs.py` | `ref/<id>-design.png`: the game's own sprite, enlarged, as the design reference |
 | `gen.sh <name>`, `genr.sh` (retries), `genall.sh <id> ...` | ask agy's `generate_image`; the picture goes to `src/` as delivered |
 | `build.py [id ...] [--check[=dir]]` | reads the pictures, writes `themes/b_helpdesk/stylea/figures/<id>.png`, `<id>-glow.png`, `stylea/figures.json` |
-| `fixes/<id>.json` | hand fixes as data (frame order, mirrored frames, pixel edits, clips, cuts); `build.py` lists the keys |
+| `rig.py` | the walks built from parts: side legs drawn by rule on the generated bodies, front and back legs and arms redrawn per phase from the standing frame (`"rig"` in `fixes/<id>.json`) |
+| `anchors.py` | the heroes' anchors (where a worn item attaches, per zone, row and column), written to `figures.json` with every build; `--check` draws them (`<id>-anchors.png`) |
+| `poseguide.py` | the pose guides (grey mannequins, reference images): `ref/pose-strike.png` for a `<id>-strike` picture, `ref/pose-blow-<kind>.png`, `ref/pose-side-<kind>.png` and `ref/pose-hurt.png` for the second pass's pictures |
+| `fixes/<id>.json` | hand fixes as data (frame order, mirrored frames, pixel edits, clips, cuts, where a pose comes from, `ops` on the finished sheet); `build.py` lists the keys |
 | `provenance.py`, `tries.json` | write `PROVENANCE.md` |
 
 ```sh
@@ -22,3 +25,74 @@ What the build does that a generated sheet cannot: one head for the whole walk a
 first walk frame's, laid where each frame's own head is), the bob (the body above the hips a
 pixel lower on contact and down frames, a pixel higher on up frames, feet where they are), the
 body's middle on one point of the cell in every frame, and the idle's breath frame.
+
+Phase 1b: a generated sheet does not hold a walk cycle (a few wide strides, a few small steps), so
+the walk is made by rule from its parts (`rig.py`): contact, down, passing, up, twice, the stance
+foot moving back one stride a frame (`stride` in `figures.json` is exactly that distance), the far
+leg a step darker, a one-pixel bob. Motion is judged in the game (`--record` with `--reel-of`), not
+on a sheet.
+
+Phase 1b, second pass (the blow with its in-betweens, the hit, the ready stance): three more
+pictures per figure, all asked for by `prompts.py` with the figure's own walk and action sheets
+and a pose guide as the three references:
+
+| Picture | Layout | Fills |
+|---|---|---|
+| `<id>-blow` | 3 rows (side, front, back) x 6: ready stance, pull-back, contact, just after, recovery, way back up | front and back rows: columns 8 (and 9, its breath), 10, 11, 20, 12, 21. Its side row comes out as a flat profile and is not used |
+| `<id>-side` | 2 rows x 4, all side view: ready stance, way into the pull-back, pull-back, contact; just after, recovery, way back up, ready stance | side row: columns 8, 16, 10, 11, 20, 12, 21 |
+| `<id>-hurt` | 3 rows x 4: ready stance, recoil, stagger, way back up | columns 13, 22, 18 |
+| `<id>-mv-<attack>` (bosses) | 3 rows x 5: windup, blow, just after, follow-through, way back up | `<id>-moves.png`, eight columns per attack |
+
+The sheet has 23 columns: 0-7 walk, 8-9 idle (the ready stance and its breath), 10 pull-back,
+11 contact, 12 recovery, 13 recoil, 14-15 freed/down, 16 the way into the pull-back, 17 the
+pull-back's second hold drawing, 18 the hit's way back up, 19 the held contact's second drawing
+(by rule: the body a pixel further into the blow, what has left the hand two pixels further out),
+20 the drawing between contact and recovery, 21 the drawing between recovery and idle, 22 the
+stagger. Clips: `strike` [11, 19, 20, 12], `recover` [21], `hit` [13, 22, 18], `wind` [10] for a
+hero and [16, 10, 17] for the others. `figures.json`'s `_doc` gives the timings they are drawn for.
+
+What the build does with these pictures: one scale per picture from its ready stances (a pixel
+under the standing height); only the walk and action sheets' colours; the walk's head on the
+front and back rows' blow poses and the back row's hit (the three-row pictures draw the head a
+little small); hair colours above the neck brought to the walk head's (`head_recolour` in fixes
+for what the rule misses); in the side row a pose stands with its rear foot where the idle's is,
+so a lunge goes forward, in the other rows with the middle of its feet; a leap is lifted off the
+floor as far as its picture shows. The front and back walks are still made from the first action
+sheet's standing frame; only the idle is the new ready stance. Lessons: say the walk sheet's
+real proportions in the prompt (the head is two fifths of the height; "lean, four heads" got a
+small head); a pose guide fixes the layout and the scale; a figure whose walk sheet has eight a
+row may come back with eight a row (`mv_grid` in fixes picks the poses, or ask again); what is
+carried must be named in every pose's own text or it drops out when the arms fly.
+
+Phase 1b, third pass (motion gate 3: props, strikes from the front and from behind, held windups):
+
+- **Sheets of 25 columns.** 23 and 24 are the held pull-back's third and fourth drawings. Clips: `wind` is
+  [16, 10, 17, 23, 24] for what is possessed (the way in, then the four hold drawings, six ticks each, in a
+  loop) and [16, 10] for a hero (the way in, the pull-back). A boss's move has ten columns: `wind` five,
+  `strike` four, `recover` one.
+- **The hold drawings are made by rule** (`live()` in `build.py`), from the pull-back: a pixel of breath on
+  every other drawing, the violet tentacles a pixel up or out, and the raised limb with what it holds a
+  pixel, then two, further into the pull-back. What is thinner than a disc of radius four and not joined
+  to the body's bulk counts as a limb. fixes `"live": {"s": {"limb": false}}` (or `"dir"`, `"r"`, `"tent"`)
+  sets it per row, `"mv_live"` per move.
+- **Single poses drawn again**: `<id>-fix` (and `<id>-fix2`), rows of four, each row with its own view and
+  starting with the ready stance (the picture's scale is read from those). `FIX` in `prompts.py` holds the
+  texts. fixes `"src": {"u": {"10": "fix:2"}}` puts pose 2 (counted through the picture in reading order,
+  from 0) in column 10 of the back row; `"fix_rows": 3` for a picture of three rows; a boss's
+  `"mv_src": {attack: {row: {pose: "fix:n"}}}` does the same for a move's five poses (windup, blow, just
+  after, follow-through, way back up), and pose 5 there is the drawing between windup and blow: it becomes
+  the move's first strike drawing, the blow its second.
+- **Props are put right on the finished sheet** with fixes `"ops"` (`sheet_ops()` in `build.py` lists
+  them): a piece of one drawing laid in another (`paste`), a piece taken out (`erase`, `loose` for what
+  has left the hand), colours replaced in a box, a drawing mirrored in a move (`"mv_mirror"`). Boxes and
+  points count from the cell's foot point, so they hold when a cell grows. Only the figure's own pixels
+  are used. Scratch tools for writing them (zoom with coordinates, a box as letters) are not in the
+  repository; any image viewer that shows pixel coordinates does.
+- **One parcel.** The Mail Carrier holds one parcel: under the arm, in the throwing hand through the
+  windup, leaving the hand in the first contact drawing (column 11) and gone from the second (19): the
+  game's projectile is the parcel from there.
+- `"src"` may say `"keep"` for columns 18, 20, 21 and 22: the column is then made by rule from the ready
+  stance or the drawing beside it (a way back up that came out wrong).
+- The front and back walks: a little more arm swing (`"arm"`, 2.5), the lifted foot's sole through the
+  whole lift from behind, and for dark legs on the dark floor a lighter edge on each leg's lit side and a
+  lighter shoe top (`"edge"`, `"toe"` in `"rig"`).

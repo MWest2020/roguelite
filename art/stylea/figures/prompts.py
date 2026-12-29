@@ -60,6 +60,442 @@ FIGS = {
 }
 SLICE_REF = {}
 
+# The strike seen from the front and from behind (phase 1b): its own picture, `<id>-strike`, two
+# rows of four (front, back): standing, windup, strike, follow-through. The first sheets drew the
+# side pose in all three rows; here the blow goes to the viewer (front) and away (back).
+STRIKE_STYLE = ("A pixel art sprite sheet for a 2D game, drawn in exactly the same pixel style and with the same coarse pixel size as the "
+                "characters inside the first reference image (a game screenshot) and as the sprites in the second reference image (this "
+                "character's own approved walk sheet: copy its design, proportions, head, colours and pixel size EXACTLY; these are new "
+                "poses of that same sprite): crisp square pixels, no anti-aliasing, no blur, a one-pixel dark outline, three-step shading "
+                "lit from the top left. A lean adult figure about four heads tall, NOT chibi. ")
+STRIKE_LAYOUT = ("Lay out exactly EIGHT sprites of this one character in a grid of TWO rows and FOUR columns (four sprites in every row), "
+                 "widely and evenly spaced, never touching, all at exactly the same scale (each sprite about one third of the image "
+                 "height), each row standing on its own ground line. The LAST reference image is a POSE GUIDE of grey mannequins in the "
+                 "same grid: copy ONLY the poses and the layout from it, never its look. ")
+STRIKE_ROWS = ("TOP row: FRONT VIEW in all four sprites: the character faces the viewer squarely, shoulders square, the face fully visible, "
+               "NEVER turned sideways, never in profile. The attack goes straight TOWARD THE VIEWER (down the screen). The poses, in order: "
+               "1 standing still, upright, both feet flat, arms down; 2 {fw}; 3 {fs}; 4 {ff}. "
+               "BOTTOM row: BACK VIEW in all four sprites: the character seen from behind, we see the back of the head and the back, NO face, "
+               "never in profile. The attack goes straight AWAY from the viewer (up the screen). The poses, in order: 1 standing still seen "
+               "from behind, arms down; 2 {bw}; 3 {bs}; 4 {bf}. "
+               "It is the same arm that winds up and strikes: the character's own RIGHT arm (on the picture's left in the front view, on the "
+               "picture's right in the back view). All as seen from the game's high three-quarter top-down camera. The design, colours, "
+               "head and size are identical in all eight sprites and identical to the character's walk sheet. Background: one perfectly "
+               "flat solid pure green colour (#00FF00) everywhere, no shadows, no floor, no grid lines, no frames. No text, no numbers, no labels.")
+
+
+def throw(thing=""):
+    t = f" holding {thing}" if thing else ""
+    return dict(
+        fw=f"the windup: the right arm raised high and bent back above the right shoulder, the hand beside the head{t}, about to throw, the body still facing the viewer",
+        fs=f"the throw straight at the viewer: the same right arm thrust at the camera, strongly foreshortened, the hand{t} drawn LARGE in front of the chest, the body leaning toward the viewer",
+        ff="the follow-through: the right arm swung down and across in front of the belly, shoulders dipped, still facing the viewer",
+        bw=f"the windup seen from behind: the right arm raised high and bent, the hand beside the head{t}",
+        bs=f"the throw away from the viewer: the same right arm stretched up and forward past the right side of the head, the hand{t} small and far, clearly visible above the shoulder",
+        bf="the follow-through seen from behind: the right arm down in front of the body, only the elbow showing at the side, shoulders dipped forward")
+
+
+SLAM = lambda what, both: dict(
+    fw=f"the windup: {what} raised high over the head{' with both hands' if both else ''}, elbows out, the body facing the viewer",
+    fs=f"the slam straight toward the viewer: {what} brought down in front at the camera, foreshortened and drawn LARGE in front of the belly, the body bent toward the viewer, the face still visible",
+    ff=f"the follow-through: {what} low in front of the knees, knees bent, shoulders dipped, still facing the viewer",
+    bw=f"the windup seen from behind: {what} raised high over the head{' with both hands' if both else ''}, elbows out",
+    bs=f"the slam away from the viewer: the back bent forward (away from us), the arms reaching forward past the head so that the elbows show at both sides of the body and {what} is just visible beyond the head",
+    bf="the follow-through seen from behind: bent forward, the back rounded, the head low, the arms hidden in front of the body, knees bent")
+STRIKES = {
+    "eerstelijns": throw(),
+    "hotdesker": {k: v + " (the paper coffee cup stays in his LEFT hand, clearly visible, in this sprite too)" for k, v in throw().items()}, "de-postbode": throw("a small brown parcel"),
+    "boss-manager": throw("a fan of white paper memos"), "vera": throw("a coiled grey cable"),
+    "sysadmin": SLAM("both fists", True), "boss-hr": SLAM("the thick cream binder", True), "de-klant": SLAM("the right fist", False),
+    "de-stagiair": dict(
+        fw="the windup: crouched low facing the viewer like a sprinter, knees bent, grinning, the coffee cup held close",
+        fs="the lunge straight at the viewer: the body thrown forward at the camera, the right hand with claws thrust at the viewer, foreshortened and drawn LARGE in front of the chest",
+        ff="the follow-through: skidding to a stop facing the viewer, knees bent, arms out to both sides for balance",
+        bw="the windup seen from behind: crouched low like a sprinter, knees bent, the back rounded",
+        bs="the lunge away from the viewer: the body stretched forward up the screen, the right arm reaching up past the head, the hand visible above the shoulder",
+        bf="the follow-through seen from behind: skidding to a stop, knees bent, arms out to both sides for balance"),
+    "boss-kater": dict(
+        fw="the windup: crouched low on bent legs facing the viewer, both arms pulled back at the sides, about to pounce",
+        fs="the pounce straight at the viewer: leaping at the camera, both clawed hands thrust forward, foreshortened and drawn LARGE in front of the chest, mouth open",
+        ff="the landing: crouched on all fours facing the viewer, hands on the floor in front, tail up behind",
+        bw="the windup seen from behind: crouched low on bent legs, both arms pulled back at the sides, the tail curled",
+        bs="the pounce away from the viewer: leaping up the screen, both arms reaching up past the head at both sides, the tail streaming down behind",
+        bf="the landing seen from behind: crouched on all fours, the back rounded, the tail up"),
+}
+
+# A boss's other attacks (phase 1b): one picture per attack, `<id>-move-<attack>`, three rows of
+# three (side, front, back): windup, strike, follow-through. The attack the first action sheet
+# shows (the Manager's memo fan, HR's binder slam, the Hangover's pounce) is not here.
+MOVE_LAYOUT = ("Lay out exactly NINE sprites of this one character in a grid of THREE rows and THREE columns, widely and evenly spaced, "
+               "never touching, all at exactly the same scale (each sprite about one quarter of the image height), each row standing on "
+               "its own ground line. In every row the three poses are, in order: 1 the windup: {wind}; 2 the strike: {strike}; 3 the "
+               "follow-through: {follow}. TOP row: SIDE VIEW, the character facing RIGHT, the attack goes to the right. MIDDLE row: FRONT "
+               "VIEW, the character faces the viewer squarely, the face visible, never in profile, the attack goes TOWARD the viewer. "
+               "BOTTOM row: BACK VIEW, the character seen from behind, no face, never in profile, the attack goes AWAY from the viewer. "
+               "All as seen from the game's high three-quarter top-down camera. The design, colours, head and size are identical in all "
+               "nine sprites and identical to the character's walk sheet. Background: one perfectly flat solid pure green colour "
+               "(#00FF00) everywhere, no shadows, no floor, no grid lines, no frames. No text, no numbers, no labels, no letters on any paper.")
+MOVES = {
+    "boss-manager": {
+        "memo_ring": dict(wind="crouching a little, both arms crossed over the chest clutching two stacks of white paper memos",
+                          strike="both arms flung wide open to both sides, white memos flying out of both hands in all directions",
+                          follow="arms still spread but low, empty hands, the jacket swinging, catching his breath"),
+        "mgr_dash": dict(wind="the right shoulder lowered, leaning far forward, one foot planted back, like a bull about to charge",
+                         strike="charging at full speed, the body leaning steeply forward, shoulder first, the red tie streaming behind",
+                         follow="skidding to a stop, leaning back, heels dug in, arms out for balance"),
+    },
+    "boss-hr": {
+        "form_burst": dict(wind="holding the thick cream binder closed in front of her chest with both hands, glaring",
+                           strike="the binder thrust forward wide open with both hands, white paper forms bursting out of it",
+                           follow="snapping the binder shut in front of her with both hands, chin up"),
+        "mandatory_training": dict(wind="the right arm raised straight up, the index finger pointing at the ceiling, mouth open, calling, the binder under the left arm",
+                                   strike="the right arm swung down, pointing straight ahead with the index finger, commanding, the binder under the left arm",
+                                   follow="the right hand on her hip, chin up, waiting, the binder under the left arm"),
+    },
+    "boss-kater": {
+        "keyboard_spam": dict(wind="holding a grey computer keyboard up at chest height in both hands",
+                              strike="hammering the keyboard furiously with the right hand held high, small grey key caps flying off it",
+                              follow="the keyboard hanging low in the left hand, shoulders slumped, panting"),
+        "coffee_ring": dict(wind="holding a big white coffee mug high over the head with both hands",
+                            strike="spinning on one foot, the mug swung out at arm's length, brown coffee drops flying off it in an arc, the tail flying",
+                            follow="dizzy and wobbling, knees bent, the mug hanging from one hand"),
+        "kater_nap": dict(wind="a huge yawn: both arms stretched up, the eyes shut, the mouth wide open",
+                          strike="curled up asleep on the floor like a cat, the tail wrapped round, the eyes shut",
+                          follow="sitting up drowsy on the floor, rubbing one eye with a fist"),
+    },
+}
+
+# The blow with its in-betweens and the ready stance (phase 1b, second pass): `<id>-blow`, three
+# rows of six (side, front, back): the ready stance (the new idle: wide, a little crouched), the
+# pull-back, the contact, just after it, the recovery, the way back up. And `<id>-hurt`, three rows
+# of four: the ready stance, the recoil, the stagger, the way back up. References: the figure's own
+# walk sheet and action sheet (its colours and props) and a pose guide (poseguide.py).
+BLOW_STYLE = ("A pixel art sprite sheet for a 2D game. The FIRST reference image is this character's own approved walk sheet and the SECOND "
+              "is its approved action sheet: copy their design, proportions, head, hair, clothes, colours, shading and pixel size EXACTLY; "
+              "the new sheet shows new poses of that very same sprite, in exactly those colours (not darker, not lighter, not more "
+              "saturated, no new colours, no speckles). Crisp square pixels, no anti-aliasing, no blur, a one-pixel dark outline, three-step "
+              "shading lit from the top left. The proportions are the walk sheet's own, measured exactly: the same LARGE head (the head "
+              "with its hair is about two fifths of the standing height and nearly half as wide as the figure is tall), the same broad "
+              "body, the same short legs. Never a smaller head, never a slimmer body. ")
+BLOW_LAYOUT = ("Lay out exactly {n} sprites of this one character in a grid of THREE rows and {per} columns ({per} sprites in every row, "
+               "count them), widely and evenly spaced, never touching, all at exactly the same scale (a standing sprite about one fifth "
+               "of the image height), each row standing on its own ground line. The THIRD reference image is a POSE GUIDE of grey "
+               "mannequins in the same grid: copy ONLY the poses and the layout from it, never its look. TOP row: SIDE VIEW, the character "
+               "facing RIGHT in all sprites, the action goes to the right. MIDDLE row: FRONT VIEW in all sprites: the character faces the "
+               "viewer squarely, the face fully visible, NEVER turned sideways, never in profile; the action goes straight TOWARD THE VIEWER "
+               "(down the screen). BOTTOM row: BACK VIEW in all sprites: seen from behind, the back of the head and the back, NO face, never "
+               "in profile; the action goes straight AWAY from the viewer (up the screen). All as seen from the game's high three-quarter "
+               "top-down camera. ")
+BLOW_END = (" {keep}The design, colours, head and size are identical in all sprites and identical to the walk sheet. Every sprite is whole: "
+            "nothing is cut off. Background: one perfectly flat solid pure green colour (#00FF00) everywhere, no shadows, no floor, no "
+            "ground lines, no grid lines, no frames, no motion lines, no impact stars. No text, no numbers, no labels, no letters on any paper.")
+READY = ("the READY STANCE: standing still but tense, like a fighter between two blows: the feet planted wide apart (clearly wider than the "
+         "shoulders), both feet flat on the ground, the knees a little bent, the body a little crouched and leaning slightly forward, the arms "
+         "loose and held a little away from the body{ready}")
+RISE = "the way back up: straightening, half upright, the knees still bent, the feet wide, the shoulders still low, the arms coming back to the sides{rise}"
+
+
+def blow_throw(hand="the bare right fist", held="", after="", ready="", rise="", out="the fist"):
+    """The blow of the right arm (a punch, a throw, a lash). hand: what the right hand is; held: what it holds in the pull-back;
+    out: what is at the end of the arm at the contact; after: what is seen just after."""
+    return dict(
+        ready=ready, rise=rise,
+        s=[f"the pull-back: the body leaning back, weight on the back foot, the right arm drawn far back behind the shoulder, {hand}{held} behind the body, the left arm forward for balance",
+           f"the CONTACT: a long lunge onto the front foot, the body leaning far forward, the same right arm at full stretch straight ahead at shoulder height, {out} at the end of it",
+           f"just after the contact: the same lunge, the right arm already swinging down, the hand at hip height in front of the body{after}",
+           "the recovery: still bent forward over the front foot, the right arm swung down across the body, the hand near the left knee"],
+        d=[f"the pull-back: the body twisted, the right shoulder drawn back, {hand}{held} pulled back LOW beside the right hip, the elbow pointing out behind, the left shoulder and the left arm forward toward the viewer",
+           f"the CONTACT, the blow straight at the viewer: the right shoulder dropped and thrust forward, the right arm coming at the camera strongly foreshortened, {out} drawn VERY LARGE (as large as the head), LOW at belly height and out to the side of the body, mostly CLEAR of the torso, with a thick dark outline all round it; the body leaning toward the viewer, the head lower, the face visible",
+           f"just after the contact: {out} lower still, in front of the right thigh, a little smaller, the arm pointing down and forward, the shoulders dipped{after}",
+           "the recovery: the right arm swung across in front of the belly to the other side, the shoulders dipped, the knees bent, still facing the viewer"],
+        u=[f"the pull-back seen from behind: {hand}{held} pulled back LOW beside the right hip, toward us, the elbow sticking out to the right, the shoulders twisted",
+           f"the CONTACT, the blow away from the viewer: the torso turned three-quarter to the right (we see the back and a little of the right flank, never the face), the right arm fully extended diagonally UP and OUTWARD to the right, reaching clearly PAST the outline of the head, {out} clearly visible at the end of it against the background; the body stretched forward up the screen, the right heel lifted",
+           f"just after the contact: the right arm coming down, pointing out to the right side at shoulder height, the torso turning back{after}",
+           "the recovery seen from behind: bent forward away from us, the back rounded, the head low, the right arm down in front of the body and hidden, only the elbow showing at the side, the knees bent"])
+
+
+def blow_slam(what, both=True, ready="", rise=""):
+    h = " with both hands" if both else ""
+    return dict(
+        ready=ready, rise=rise,
+        s=[f"the pull-back: leaning back, {what} raised high over and behind the head{h}",
+           f"the CONTACT: {what} slammed down in front at full stretch{h}, at chest height, the body bent far forward over the front foot",
+           f"just after the contact: {what} lower, at knee height, still going down, the body bent further",
+           f"the recovery: {what} low near the shins, the knees bent deep, the back rounded"],
+        d=[f"the pull-back: {what} raised high above and behind the head{h}, the elbows out wide, the chest open, leaning back a little",
+           f"the CONTACT, the slam straight at the viewer: {what} brought down at the camera, drawn VERY LARGE, LOW in front of the belly and hips, CLEAR of the chest, with a thick dark outline all round it; the shoulders dropped and hunched forward, the head lower, the face visible above it",
+           f"just after the contact: {what} lower, in front of the knees, a little smaller, the body bent further toward the viewer",
+           f"the recovery: {what} low in front of the shins, a deep knee bend, the shoulders dipped, still facing the viewer"],
+        u=[f"the pull-back seen from behind: {what} drawn back down BEHIND the right shoulder: the elbows pointing up beside the head, the hands and {what} hanging low behind the neck and the upper back, toward us, drawn large and clearly visible in front of the back",
+           f"the CONTACT, the slam away from the viewer: the torso turned three-quarter to the right (the back and a little of the right flank, never the face), the arms fully extended diagonally UP and OUTWARD to the right, reaching clearly PAST the outline of the head, {what} clearly visible at the end of the arms against the background; the body stretched forward up the screen",
+           f"just after the contact: the arms coming down, out to the right side at shoulder height, {what} still visible at the right, the torso turning back",
+           "the recovery seen from behind: bent forward away from us, the back rounded, the head low, the arms hidden in front of the body, the elbows showing at both sides, the knees bent"])
+
+
+BLOWS = {
+    "eerstelijns": ("throw", blow_throw()),
+    "hotdesker": ("throw", blow_throw()),
+    "vera": ("throw", blow_throw(hand="the right hand", held=" holding a coiled grey cable", out="the grey cable lashing out straight from the hand like a whip", after=", the grey cable trailing from the hand", rise=", the grey cable coiled up small in the right hand")),
+    "de-postbode": ("throw", blow_throw(hand="the right hand", held=" holding a second small brown parcel", out="the small brown parcel just leaving the fingertips (still touching the hand)", after=", the right hand empty")),
+    "boss-manager": ("throw", blow_throw(hand="the right hand", held=" holding a fan of white paper memos", out="the white memos fanning out of the hand (still touching the fingers)", after=", the last white memos leaving the open hand")),
+    "sysadmin": ("slam", blow_slam("both fists clasped together")),
+    "boss-hr": ("slam", blow_slam("the thick cream binder", ready=", the binder under her left arm", rise=", the binder going back under the left arm")),
+    "de-klant": ("slam", blow_slam("the big right fist", both=False)),
+    "de-stagiair": ("lunge", dict(ready="", rise="",
+        s=["the pull-back: crouched low like a sprinter, grinning, the cup held close",
+           "the CONTACT: lunging forward at full stretch, the right clawed hand thrust out straight ahead, the back leg stretched out behind",
+           "just after: touching down on the front foot, the body still stretched forward and low, the right arm dropping",
+           "the recovery: skidding to a stop crouched low and leaning FORWARD (never leaning back), the knees bent deep, the right hand near the floor, the left arm out for balance"],
+        d=["the pull-back: crouched low facing the viewer like a sprinter, the knees bent deep, grinning, the cup held close",
+           "the CONTACT, the lunge straight at the viewer: the body thrown forward and DOWN toward the camera (not jumping up), the head low, the right clawed hand thrust at the viewer, drawn VERY LARGE, LOW at belly height and out to the side of the body, clear of the torso, with a thick dark outline all round it",
+           "just after: the big clawed hand lower, in front of the right knee, a little smaller, the knees bending",
+           "the recovery: crouched low facing the viewer, the knees bent deep, the arms out to both sides for balance"],
+        u=["the pull-back seen from behind: crouched low like a sprinter, the knees bent deep, the back rounded",
+           "the CONTACT, the lunge away from the viewer: the body stretched forward up the screen, the right arm reaching up past the head, the hand visible above the shoulder against the background",
+           "just after: landing, the right arm coming down out to the right side, the knees bending",
+           "the recovery seen from behind: skidding to a stop, crouched low, the knees bent deep, the arms out to both sides for balance"])),
+    "boss-kater": ("lunge", dict(ready="", rise="",
+        s=["the pull-back: crouched low on bent legs, the arms back, about to pounce, the tail curled",
+           "the CONTACT: pouncing forward at full stretch, both arms out ahead, the tail up",
+           "just after: the hands touching the floor, the body still stretched and low, the feet landing",
+           "the recovery: landed on all fours, the tail up"],
+        d=["the pull-back: crouched low on bent legs facing the viewer, both arms pulled back at the sides, about to pounce",
+           "the CONTACT, the pounce straight at the viewer: leaping at the camera, both clawed hands thrust forward, drawn VERY LARGE and LOW at belly height, out at both sides of the body, clear of the chest, with a thick dark outline round each; the mouth open",
+           "just after: landing, both hands lower, in front of the knees, a little smaller, the knees bending",
+           "the recovery: crouched on all fours facing the viewer, the hands on the floor in front, the tail up behind"],
+        u=["the pull-back seen from behind: crouched low on bent legs, both arms pulled back at the sides, the tail curled",
+           "the CONTACT, the pounce away from the viewer: leaping up the screen, both arms reaching up past the head at both sides, the tail streaming down behind",
+           "just after: landing, both arms coming down out to the sides, the knees bending",
+           "the recovery seen from behind: crouched on all fours, the back rounded, the tail up"])),
+}
+# What a figure carries or wears that must not change from sprite to sprite.
+KEEP = {
+    "eerstelijns": "He carries nothing; the dark headset with its microphone is on his head in every sprite. ",
+    "hotdesker": "The paper coffee cup stays in his LEFT hand, clearly visible, in EVERY sprite (also from behind, where it shows at his left side); his hair is the same dark blue in every sprite. ",
+    "sysadmin": "His square glasses stay on in every front and side sprite; the hoodie is the same bright green and the shoes the same dark green in every sprite. ",
+    "vera": "Her hair is the same purple bob in every sprite, the pale goggles stay pushed up on her head. ",
+    "de-klant": "The cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ",
+    "de-stagiair": "The paper coffee cup stays in his LEFT hand, clearly visible, in EVERY sprite; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ",
+    "de-postbode": "The small brown parcel stays under his LEFT arm, clearly visible, in EVERY sprite; the cap stays on; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ",
+    "boss-manager": "The brown leather folder stays in his LEFT hand in every sprite; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite; his hair is slicked back with no loose curl. ",
+    "boss-hr": "Her glasses stay on; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite; her big curly red hair keeps its shape. ",
+    "boss-kater": "The hood with its two cat ears keeps its round shape in every sprite, also from behind; the tail is there in every sprite; the cyan eyes glow and the violet tentacles curl from behind the collar. ",
+}
+# A second try of a blow picture, `<id>-blow2`, kept beside the first for single poses (fixes "src": "blow2:k"): what was added to the text.
+# ... and poses asked for differently in the second try: (row, pose of the four between ready stance and way back up) -> text.
+POSE2 = {"de-klant": {("u", 0): "the pull-back seen from behind: the body coiled, the big right fist pulled back LOW beside the right hip, toward us, drawn large, the elbow sticking far out to the right, the shoulders twisted (the fist is NOT raised)"}}
+KEEP2 = {"de-klant": "", "vera": "In poses 2, 3, 4, 5 and 6 of EVERY row the grey cable is in her right hand, clearly visible (in the recovery it hangs from the hand to the floor). "}
+HURT_POSES = dict(
+    s=["the IMPACT of a hit that came from the right: the upper body and the head thrown backwards (to the left), the chin up, the eyes shut, the mouth open, both arms flung forward, the front foot leaving the floor",
+       "the stagger: one foot stepped far back, the knees bent, the body hunched and curled forward, the arms pulled in front of the chest, the head down, the eyes still shut; still facing right",
+       "the way back up: half upright, the knees still bent, the shoulders low, the arms coming down to the sides, the eyes open again, still facing right"],
+    d=["the IMPACT of a hit that came from the viewer's side: knocked back AWAY from the viewer: the chest pushed back, the head tilted back with the chin up, the eyes shut, the mouth open, both arms flung up and out to both sides; still facing the viewer squarely",
+       "the stagger: the knees bent, the feet wide, the body hunched and curled forward, both arms pulled up in front of the chest as a guard, the head down, the eyes still shut; still facing the viewer squarely",
+       "the way back up: half upright, the knees still bent, the shoulders low, the arms coming down to the sides, the eyes open again; facing the viewer"],
+    u=["the IMPACT seen from behind: knocked back TOWARD the viewer: the back arching toward us, the head tipped back, both arms flung up and out to both sides; still seen squarely from behind",
+       "the stagger seen from behind: the knees bent, the feet wide, the back hunched and rounded, the elbows out at both sides, the head sunk between the shoulders",
+       "the way back up seen from behind: half upright, the knees still bent, the shoulders low, the arms coming down to the sides"])
+
+
+# The side row of the blow has its own picture, `<id>-side` (two rows of three, in reading order: the same six poses):
+# in the three-row picture the model draws the side row as a flat, slim profile with a small head, which is not the
+# walk sheet's three-quarter side view.
+SIDE_LAYOUT = ("Lay out exactly EIGHT sprites of this one character in a grid of TWO rows and FOUR columns (four sprites in every row), in "
+               "reading order (top row: poses 1, 2, 3, 4; bottom row: poses 5, 6, 7, 8), widely and evenly spaced, never touching, all at "
+               "exactly the same small scale (a standing sprite about one fifth of the image height, so most of the sheet is empty "
+               "background), each row standing on its own ground line. The THIRD reference image is a POSE GUIDE of grey mannequins in the "
+               "same grid: copy ONLY the poses, the sizes and the layout from it, never its look. ALL eight sprites are in the SIDE VIEW of "
+               "the TOP ROWS of the walk sheet and of the action sheet, exactly as there: the character faces RIGHT, the head exactly as "
+               "LARGE as there (about two fifths of the standing height) and turned a little toward the viewer as it is there, the body as "
+               "broad as there. Never a flat thin profile, never a front view, never a smaller head. The action goes to the right. The pull-back, the contact and the recovery are the action sheet's top-row windup, "
+               "strike and follow-through: draw them as they are there; the other poses are the drawings between them. All as seen from "
+               "the game's high three-quarter top-down camera. ")
+
+
+def side_text(fid):
+    b = BLOWS[fid][1]
+    r = READY.format(ready=b["ready"])
+    p = [r, "the way into the pull-back: halfway between pose 1 and pose 3: the weight shifting back, the arm (or the body) only half way into the pull-back",
+         b["s"][0], b["s"][1], b["s"][2], b["s"][3], RISE.format(rise=b["rise"]), "the READY STANCE again, exactly as pose 1"]
+    return "The eight poses in order: " + "; ".join(f"{i + 1} {t}" for i, t in enumerate(p)) + "."
+
+
+# A boss's other attacks with their in-betweens (second pass): `<id>-mv-<attack>`, three rows of five (side, front,
+# back): the windup, the blow, just after it, the follow-through, the way back up. The first picture of the attack
+# (`<id>-move-<attack>`) is a reference: what was good there is drawn again.
+MV_LAYOUT = ("Lay out exactly FIFTEEN sprites of this one character in a grid of THREE rows and FIVE columns (five sprites in every row, "
+             "count them), widely and evenly spaced, never touching, all at exactly the same scale (a standing sprite about one fifth of "
+             "the image height), each row standing on its own ground line. The THIRD reference image is an earlier sheet of this same "
+             "attack (three rows of three: windup, blow, follow-through): keep its design and what reads well in it, and draw the attack "
+             "again as described here, with the two drawings in between. In every row the five poses are, in order: 1 the WINDUP: {wind}; "
+             "2 the BLOW: {strike}; 3 just after the blow: {after}; 4 the follow-through: {follow}; 5 the way back up: {rise}. TOP row: "
+             "SIDE VIEW as in the walk sheet's top row, the character facing RIGHT, the attack goes to the right. MIDDLE row: FRONT VIEW, "
+             "the character faces the viewer squarely, the face visible, never in profile, the attack goes TOWARD the viewer. BOTTOM row: "
+             "BACK VIEW, seen from behind, no face, never in profile, the attack goes AWAY from the viewer. All as seen from the game's "
+             "high three-quarter top-down camera. ")
+UP = "straightening up, half upright, the knees still bent, the arms coming back to the sides"
+MV = {
+    "boss-manager": {
+        "memo_ring": dict(wind="crouching a little, both arms crossed over the chest clutching two stacks of white paper memos",
+                          strike="both arms flung wide open to both sides, white memos flying out of both hands in all directions (every memo whole, well inside the picture)",
+                          after="the arms still wide but dropping, the last white memos leaving the open hands, the body starting to sag",
+                          follow="arms spread low, empty hands, the jacket swinging, catching his breath", rise=UP),
+        "mgr_dash": dict(wind="crouched LOW like a bull about to charge: the knees bent deep, the right shoulder dropped far forward, the head down, one foot scraping back",
+                         strike="charging at full speed in a long stride, both feet off the ground, the body leaning steeply forward, shoulder first, the red tie streaming behind (front view: the lowered shoulder and the head come at the viewer, large and low; back view: the body leans away up the screen, the sole of the back foot showing)",
+                         after="still running but braking: the front foot planted hard, the body rearing up, the arms starting to spread",
+                         follow="skidding to a stop, leaning back, heels dug in, arms out for balance", rise=UP),
+    },
+    "boss-hr": {
+        "form_burst": dict(wind="holding the thick cream binder closed in front of her chest with both hands, glaring",
+                           strike="the binder thrust forward wide open with both hands, white paper forms bursting out of it (in the back view: the body turned three-quarter, the open binder and the forms visible beyond her shoulder)",
+                           after="the binder still open in both hands but lower, the last white forms flying off",
+                           follow="snapping the binder shut in front of her with both hands, chin up",
+                           rise="the binder going back under her left arm, straightening up, the knees still a little bent"),
+        "mandatory_training": dict(wind="the right arm raised straight up, the index finger pointing at the ceiling, mouth open, calling, the binder under the left arm",
+                                   strike="the right arm swung down, pointing straight ahead with the index finger, commanding, leaning in, the binder under the left arm (front view: pointing straight at the viewer, the arm foreshortened, the hand with its pointing finger drawn VERY LARGE, low at belly height and clear of the torso, with a thick dark outline; back view: the arm stretched up the screen past the head, the hand visible beyond the shoulder)",
+                                   after="the arm still stretched out but lower, the finger pointing down at the floor ahead",
+                                   follow="the right hand on her hip, chin up, waiting, the binder under the left arm", rise=UP),
+    },
+    "boss-kater": {
+        "keyboard_spam": dict(wind="a grey computer keyboard raised high over the head in both hands, the body stretched up",
+                              strike="the keyboard smashed DOWN, LOW in front of the knees, with both hands, breaking in two right there, small grey key caps flying up from it, the body bent far forward",
+                              after="the two halves of the keyboard low near the floor in both hands, the key caps falling",
+                              follow="the broken keyboard hanging low in the left hand, the shoulders slumped, panting", rise=UP),
+        "coffee_ring": dict(wind="a big white coffee mug in the RIGHT hand, drawn back low behind the right hip, the body twisted, about to swing it (the mug is never on or over the head)",
+                            strike="spinning on one foot, the mug in the same RIGHT hand swung out at arm's length at shoulder height, brown coffee drops flying off it in an arc, the tail flying",
+                            after="the spin slowing, the arm with the mug swinging lower, the last drops flying",
+                            follow="dizzy and wobbling, the knees bent, the mug hanging from the same right hand", rise=UP),
+        "kater_nap": dict(wind="a huge yawn: both arms stretched up, the eyes shut, the mouth wide open",
+                          strike="curled up asleep on the floor like a cat, the tail wrapped round, the eyes shut",
+                          after="waking: propped up on one arm on the floor, the head lifting, the eyes half open",
+                          follow="sitting up drowsy on the floor, rubbing one eye with a fist",
+                          rise="getting up: on one knee, one hand on the floor, pushing up"),
+    },
+}
+# One more drawing for the nap: the way down (the engine may play it at the start of the blow: figures.json "drop").
+
+
+def blow_text(fid, second=False):
+    kind, b = BLOWS[fid]
+    rows = []
+    for key, name in (("s", "TOP row (side view)"), ("d", "MIDDLE row (front view)"), ("u", "BOTTOM row (back view)")):
+        mid = [POSE2.get(fid, {}).get((key, i), t) if second else t for i, t in enumerate(b[key])]
+        p = [READY.format(ready=b["ready"])] + mid + [RISE.format(rise=b["rise"])]
+        rows.append(f"{name}, the six poses in order: " + "; ".join(f"{i + 1} {t}" for i, t in enumerate(p)) + ".")
+    return " ".join(rows)
+
+
+# Said again in every pose of the hit: what the model else leaves out when the arms fly.
+HURT_NOTE = {
+    "hotdesker": " (the paper coffee cup still held in his left hand, clearly visible)",
+    "de-stagiair": " (the paper coffee cup still held in his left hand, clearly visible; the violet tentacles still at the collar)",
+    "de-postbode": " (ONLY the free right arm moves: the left arm stays clamped on the small brown parcel at his left side, the parcel clearly visible in this sprite; the cap still on)",
+    "sysadmin": " (he still wears his big square black-rimmed glasses: draw them clearly on the face, the shut eyes behind them)",
+    "boss-manager": " (the brown leather folder still in his left hand; the violet tentacles still at the collar)",
+    "boss-hr": " (the glasses still on; the cream binder still under her left arm)",
+    "boss-kater": " (the hood with its two cat ears still round; the tail showing)",
+}
+
+
+def hurt_text(fid):
+    rows = []
+    for key, name in (("s", "TOP row (side view)"), ("d", "MIDDLE row (front view)"), ("u", "BOTTOM row (back view)")):
+        p = [READY.format(ready=BLOWS[fid][1]["ready"])] + [t + HURT_NOTE.get(fid, "") for t in HURT_POSES[key]]
+        rows.append(f"{name}, the four poses in order: " + "; ".join(f"{i + 1} {t}" for i, t in enumerate(p)) + ".")
+    return " ".join(rows)
+
+
+
+# Third pass (motion gate 3): `<id>-fix` (and a boss's `<id>-fix2`): the single poses the review asked for again. Rows of
+# four; every row names its own view and starts with the ready stance (the build takes the picture's scale from it).
+# References: the walk sheet, the action sheet and the picture whose poses these replace.
+VIEW = {"s": "SIDE VIEW as in the walk sheet's top row: the character faces RIGHT in all four sprites, the head as large as there and turned a little toward the viewer, the action goes to the right",
+        "d": "FRONT VIEW in all four sprites: the character faces the viewer squarely, the face fully visible, never in profile; the action goes straight TOWARD THE VIEWER (down the screen)",
+        "u": "BACK VIEW in all four sprites: seen from behind, the back of the head and the back, NO face, never in profile; the action goes straight AWAY from the viewer (up the screen)"}
+FIX_LAYOUT = ("Lay out exactly {n} sprites of this one character in a grid of {rows} rows and FOUR columns (four sprites in every row, count "
+              "them), widely and evenly spaced, never touching, all at exactly the same small scale (a standing sprite about one fifth of "
+              "the image height, so most of the sheet is empty background), each row standing on its own ground line. The THIRD reference "
+              "image is an earlier sheet of this same action: keep its design and scale; the poses asked for here are drawn anew, as "
+              "described. All as seen from the game's high three-quarter top-down camera. ")
+R1 = lambda fid, extra="": READY.format(ready=BLOWS[fid][1]["ready"]) + extra
+FIX = {
+    "de-klant-fix": dict(fid="de-klant", ref="blow", rows=[
+        ("u", ["{ready}", "the way into the pull-back seen from behind: the right fist rising to shoulder height on the right, the elbow out to the right, the weight shifting back toward us",
+               "the PULL-BACK seen from behind: the big right fist raised HIGH beside the head, on the right of the head and level with its top, clearly visible above the right shoulder, the elbow sticking out to the right, the body leaning back toward us, the left arm low",
+               "just after the blow, seen from behind: the body bent forward away from us, the right arm swung down in front of the body so only its elbow shows at the right side, the right shoulder dropped, the left arm hanging at the left side (the hands are NOT at the shoulders)"]),
+        ("u", ["{ready}", "the same way into the pull-back, drawn again: the right fist at shoulder height on the right, the elbow out",
+               "the same PULL-BACK, drawn again: the right fist raised high beside the right of the head, the elbow out to the right, leaning back",
+               "the same pose just after the blow, drawn again: bent away from us, the right arm down in front, only the elbow showing"])]),
+    "sysadmin-fix": dict(fid="sysadmin", ref="blow", rows=[
+        ("d", ["{ready}", "the CONTACT of a two-handed overhead slam straight at the viewer: both fists joined into one big double fist, slammed down and thrust toward the camera, strongly foreshortened: the joined fists drawn VERY LARGE (as large as his whole face), low and forward, in front of his belly and thighs, the arms short behind them, the body bent toward the viewer, the head lowered, the knees bent",
+               "just after the contact: the same joined double fist, still VERY LARGE, lower still: in front of the knees, almost on the floor, the body bent deep toward the viewer",
+               "the recovery: still bent forward, the two large fists coming apart at knee height, the knees bent, the head coming up"]),
+        ("u", ["{ready} (seen from behind)", "the windup seen from behind: both fists joined and raised high over the head, the elbows out, the back arched",
+               "the CONTACT seen from behind: the joined fists slammed down in front of him, away from us: the body bent far forward away from the viewer, so the round back fills the sprite and the head sits low between the shoulders, BOTH elbows sticking out to the left and to the right, both hands hidden in front of the body (no arm stretched to one side)",
+               "the recovery seen from behind: still bent forward, both arms hanging in front, both elbows showing at the sides, the knees bent"])]),
+    "vera-fix": dict(fid="vera", ref="blow", rows=[
+        ("d", ["{ready}", "the pull-back: the right arm raised and bent, the hand beside the head holding a coiled grey cable, the body facing the viewer",
+               "the CONTACT of a cable whip straight at the viewer: the right arm thrust at the camera, foreshortened, the fist drawn large in front of the chest, and the grey cable lashing from that fist STRAIGHT DOWN the picture toward the viewer: one clear thick grey line from the fist down past her feet to well below them, its tip the thickest part. The cable does NOT go sideways",
+               "just after: the right arm low in front of her, the grey cable from the right hand lying straight down the picture on the floor in front of her feet, toward the viewer"]),
+        ("u", ["{ready} (seen from behind)", "just after the blow, seen from behind: the right arm still out to the upper right, lowered to shoulder height, the grey cable hanging from the RIGHT hand (the picture's right side), falling",
+               "the recovery seen from behind: bent a little forward, the right arm down at her right side, the grey cable hanging from the RIGHT hand down to the floor on the picture's right side",
+               "the way back up seen from behind: straightening, the grey cable coiled in the RIGHT hand at the right hip (the picture's right side)"])]),
+    "de-stagiair-fix": dict(fid="de-stagiair", ref="blow", rows=[
+        ("d", ["{ready}", "the LEAP straight at the viewer: diving headfirst toward the camera, off the ground, strongly foreshortened: the head and shoulders large and low, BOTH arms stretched out toward the viewer to the lower left and lower right, both hands drawn LARGE (the paper cup in his left hand, on the picture's right), the body and the legs small behind and above the head, the feet up in the air",
+               "the same leap a moment later, drawn again: still in the air, lower, both large hands reaching at the viewer, the cup in the left hand",
+               "the landing: on hands and feet facing the viewer, crouched very low, the head up, the cup still in the left hand"]),
+        ("u", ["{ready} (seen from behind)", "the LEAP away from the viewer, seen from behind: diving up the screen, off the ground, the body stretched out and foreshortened, the soles of both white sneakers toward us and large, both arms stretched forward past the head, the paper cup in his LEFT hand (the picture's left side)",
+               "the same leap a moment later, drawn again, seen from behind, the cup in the LEFT hand (the picture's left side)",
+               "the landing seen from behind: crouched low on hands and feet, the cup in the LEFT hand (the picture's left side)"])]),
+    "de-postbode-fix": dict(fid="de-postbode", ref="blow", keep="There is only ONE parcel in every sprite, never two; the cap stays on; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ", rows=[
+        ("d", ["{ready}, the one small brown parcel under his left arm", "the pull-back: he has taken that ONE parcel in his right hand: the right arm raised and bent, the parcel in the hand beside the head; the left arm is EMPTY, held out a little for balance (no parcel under the left arm, no second parcel)",
+               "the throw straight at the viewer: the right arm thrust at the camera, foreshortened, the ONE parcel just leaving the hand, drawn large in front of the chest; the left arm empty (no second parcel)",
+               "just after the throw: the right arm swung down across the belly, BOTH hands empty, no parcel anywhere"]),
+        ("u", ["{ready} (seen from behind), the one small brown parcel under his left arm (the picture's left side)", "the pull-back seen from behind: that ONE parcel now in the right hand, raised beside the head on the picture's right; the left arm EMPTY, held out a little (no parcel at the left side)",
+               "the throw away from the viewer: the right arm stretched up and forward past the right side of the head, the ONE parcel just above the hand; the left arm empty",
+               "just after the throw, seen from behind: the right arm down in front, BOTH hands empty, no parcel anywhere"])]),
+    "boss-hr-fix": dict(fid="boss-hr", ref="blow", keep="There is only ONE cream binder; her glasses stay on; the cyan eyes glow and the violet tentacles curl from behind the collar; her big curly red hair keeps its shape. ", rows=[
+        ("u", ["{ready} (seen from behind)", "the PULL-BACK seen from behind: the thick cream binder gripped in both hands and pulled back LOW beside her right hip (the picture's lower right), toward us, clearly visible, the body coiled and twisted, the knees bent",
+               "the CONTACT seen from behind: both arms thrust up and forward at full stretch, the cream binder held HIGH ABOVE her head, far above the hair, clearly visible, the body stretched up and away from us",
+               "just after the blow, seen from behind: bent forward away from us, both arms down in front, the cream binder low in front of her, one end of it still clearly visible beside her right hip"]),
+        ("s", ["{ready}", "the way into the windup: the cream binder gripped in both hands and lifted to CHEST height in front of her, on its way up, the elbows bent",
+               "a moment later: the binder lifted to FOREHEAD height, just in front of and above the face, still rising, the body starting to lean back",
+               "the windup: the binder raised high over her head with both hands, leaning back"])]),
+    "boss-hr-fix2": dict(fid="boss-hr", ref="mv-mandatory_training", keep="The cream binder stays under her LEFT arm in every sprite (in the side view at her far side as in the walk sheet, in the front view on the picture's right, in the back view on the picture's left); her glasses stay on; the cyan eyes glow and the violet tentacles curl from behind the collar. ", rows=[
+        ("s", ["{ready}", "the POINT: the right arm thrust straight out to the right at shoulder height, the index finger pointing, the body leaning in, the mouth open, commanding",
+               "the follow-through: STILL facing right exactly as before (not turned to the viewer), the pointing arm lowering to hip height",
+               "the way back up: STILL facing right, straightening, the right arm coming back to her side"]),
+        ("d", ["{ready}", "the POINT straight at the viewer: the right arm thrust at the camera, strongly foreshortened, the pointing hand with its index finger drawn VERY LARGE, low and to the side: in front of her right shoulder and chest on the picture's LEFT, well clear of the face (the face is fully visible, nothing in front of it), the mouth open, commanding",
+               "the follow-through: the pointing hand still large, lowering beside her right hip on the picture's left",
+               "the way back up: straightening, the right arm coming back to her side"]),
+        ("u", ["{ready} (seen from behind)", "the POINT away from the viewer: the right arm stretched up and forward to the upper right, at full stretch, the pointing hand and index finger clearly visible well above the right shoulder, beside the hair",
+               "the follow-through seen from behind: the arm lowering on the right side, still stretched",
+               "the way back up seen from behind: straightening, the right arm coming back to her side"])]),
+    "boss-kater-fix": dict(fid="boss-kater", ref="mv-kater_nap", rows=[
+        ("s", ["{ready}", "falling asleep on his feet: the end of a big yawn, the eyes closing, the head nodding forward, the arms dropping, the knees buckling, the body sinking to half its height",
+               "going down for a nap: on his knees and elbows, curling down onto the floor, the back round, the head almost on the floor, the eyes shut, the tail curling round",
+               "curled up asleep on the floor like a cat, exactly as in the third reference image"]),
+        ("d", ["{ready}", "falling asleep on his feet, facing the viewer: the eyes closing, the head nodding, the arms dropping, the knees buckling, the body sinking to half its height",
+               "going down for a nap, facing the viewer: on his knees, bent over forward, curling down onto the floor, the back round, the head low, the eyes shut",
+               "curled up asleep on the floor like a cat, the face toward the viewer, as in the third reference image"]),
+        ("u", ["{ready} (seen from behind)", "falling asleep on his feet, seen from behind: the head with its two cat ears nodding forward, the arms dropping, the knees buckling, the body sinking to half its height",
+               "going down for a nap, seen from behind: on his knees, bent over forward, curling down onto the floor, the back round, the two cat ears low, the tail curling round",
+               "curled up asleep on the floor like a cat, seen from behind, as in the third reference image"])]),
+}
+
+
+def fix_text(name):
+    f = FIX[name]
+    fid = f["fid"]
+    rows = []
+    for i, (view, poses) in enumerate(f["rows"]):
+        p = [t.replace("{ready}", READY.format(ready=BLOWS[fid][1]["ready"])) for t in poses]
+        rows.append(f"Row {i + 1} of the grid: {VIEW[view]}. Its four poses in order: " + "; ".join(f"{k + 1} {t}" for k, t in enumerate(p)) + ".")
+    n = {2: ("EIGHT", "TWO"), 3: ("TWELVE", "THREE")}[len(f["rows"])]
+    who = FIGS[fid]["who"].replace("carrying ONE small brown cardboard parcel under his LEFT arm in every sprite (nothing else, no bag)", "who carries ONE small brown cardboard parcel (under his left arm when he stands; nothing else, no bag)")
+    return (BLOW_STYLE + "The character is " + who + " " + FIX_LAYOUT.format(n=n[0], rows=n[1]) + " ".join(rows)
+            + BLOW_END.format(keep=f.get("keep", KEEP[fid])))
+
 
 def main():
     refs = {"_doc": "The reference pictures each sheet was generated with (gen.sh passes them to the image model, in this order). `frames/` is docs/images/art-overhaul/ (style frame A); `ref/slice-*.png` is a crop of the slice's approved sheet of that kind (art/slices/src/a-*.jpg, its first two columns: the proportions and the hand); `ref/<id>-design.png` is the game's own older sprite (mkrefs.py), for the costume only; `src/` is an earlier picture here."}
@@ -73,6 +509,34 @@ def main():
         base = ["frames/frame-a-pixel-office.jpg", f"ref/{f['ref']}.png"] + ([f"ref/{fid}-design.png"] if f["costume"] else [])
         refs[f"{fid}-walk"] = base
         refs[f"{fid}-act"] = base + [f"src/{fid}-walk.jpg"]
+        # (the image tool takes three references at most: the frame, the figure's own walk sheet, the pose guide)
+        shead = STRIKE_STYLE + "The character is " + f["who"] + " " + STRIKE_LAYOUT
+        (HERE / "prompts" / f"{fid}-strike.txt").write_text(shead + STRIKE_ROWS.format(**STRIKES[fid]) + "\n")
+        refs[f"{fid}-strike"] = ["frames/frame-a-pixel-office.jpg", f"src/{fid}-walk.jpg", "ref/pose-strike.png"]
+    for fid, f in FIGS.items():
+        who = "The character is " + f["who"] + " "
+        (HERE / "prompts" / f"{fid}-blow.txt").write_text(BLOW_STYLE + who + BLOW_LAYOUT.format(n="EIGHTEEN", per="SIX") + blow_text(fid) + BLOW_END.format(keep=KEEP[fid]) + "\n")
+        refs[f"{fid}-blow"] = [f"src/{fid}-walk.jpg", f"src/{fid}-act.jpg", f"ref/pose-blow-{BLOWS[fid][0]}.png"]
+        if fid in KEEP2:
+            (HERE / "prompts" / f"{fid}-blow2.txt").write_text(BLOW_STYLE + who + BLOW_LAYOUT.format(n="EIGHTEEN", per="SIX") + blow_text(fid, True) + BLOW_END.format(keep=KEEP[fid] + KEEP2[fid]) + "\n")
+            refs[f"{fid}-blow2"] = refs[f"{fid}-blow"]
+        (HERE / "prompts" / f"{fid}-side.txt").write_text(BLOW_STYLE + who + SIDE_LAYOUT + side_text(fid) + BLOW_END.format(keep=KEEP[fid]) + "\n")
+        refs[f"{fid}-side"] = [f"src/{fid}-walk.jpg", f"src/{fid}-act.jpg", f"ref/pose-side-{BLOWS[fid][0]}.png"]
+        (HERE / "prompts" / f"{fid}-hurt.txt").write_text(BLOW_STYLE + who + BLOW_LAYOUT.format(n="TWELVE", per="FOUR") + hurt_text(fid) + BLOW_END.format(keep=KEEP[fid]) + "\n")
+        refs[f"{fid}-hurt"] = [f"src/{fid}-walk.jpg", f"src/{fid}-act.jpg", "ref/pose-hurt.png"]
+    for fid, moves in MOVES.items():
+        f = FIGS[fid]
+        for mid, m in moves.items():
+            (HERE / "prompts" / f"{fid}-move-{mid}.txt").write_text(STRIKE_STYLE + "The character is " + f["who"] + " " + MOVE_LAYOUT.format(**m) + "\n")
+            refs[f"{fid}-move-{mid}"] = ["frames/frame-a-pixel-office.jpg", f"src/{fid}-walk.jpg"]
+    for fid, moves in MV.items():
+        f = FIGS[fid]
+        for mid, m in moves.items():
+            (HERE / "prompts" / f"{fid}-mv-{mid}.txt").write_text(BLOW_STYLE + "The character is " + f["who"] + " " + MV_LAYOUT.format(**m) + BLOW_END.format(keep=KEEP[fid]) + "\n")
+            refs[f"{fid}-mv-{mid}"] = [f"src/{fid}-walk.jpg", f"src/{fid}-act.jpg", f"src/{fid}-move-{mid}.jpg"]
+    for name, f in FIX.items():
+        (HERE / "prompts" / f"{name}.txt").write_text(fix_text(name) + "\n")
+        refs[name] = [f"src/{f['fid']}-walk.jpg", f"src/{f['fid']}-act.jpg", "src/" + next(HERE.glob(f"src/{f['fid']}-{f['ref']}.*")).name]
     (HERE / "refs.json").write_text(json.dumps(refs, indent=1) + "\n")
 
 

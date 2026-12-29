@@ -80,6 +80,21 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   those are flat steps.
 - A figure does not take the room's light. It reads by its outline. (The slice's style B did; A
   never.)
+- **Light is a remap inside the palette, never a blend** (`game/stylea/glow_view.gd`, one pass
+  over the room's base, under the furniture and the figures). Per pixel it finds the dark
+  (towards walls and corners, per tile; under furniture) and the strongest hue of light (violet
+  from an open door, amber or cyan from a lit screen), brings each to a flat step and looks up
+  what that palette colour becomes at that step (`stylea/room/light.json`, picked by hand in
+  `art/stylea/room/light.py`). The ordered pattern only in a seam of three or four pixels
+  between two steps. So tiles and joints stay apart at every strength and no 97th colour is
+  asked for. A blended tint came out of the palette pass as a mesh or as a wrong hue (violet
+  added to teal is blue), twice; this is why.
+- **Who shoots what:** the player's shots are cyan-white, an enemy's pink, always (face, rim,
+  glow, trail, hit). The frame shows its hero throwing pink tickets; the game's rule is older
+  and readability goes first (AGENTS.md rule 8), so here the frame is not followed.
+- **A shot's trail** is drawn by the engine, not baked: a wedge from two thirds of the shot's
+  height tapering over about 1.35 body lengths in three tones of its hue, then loose streak
+  pixels; never longer than the shot has flown (`game/stylea/shots.gd`).
 - Shadows: a flat ellipse of the darkest floor colour under a figure, two pixels high for a
   colleague, three for a boss. No soft shadows.
 
@@ -135,6 +150,14 @@ with a sheet of its own, below, and worn items wait for their own style A strips
 | 13 | `hit` | flinch |
 | 14-15 | `freed` (colleague, boss): dazed with nothing possessing it, then relieved. `down` (hero): falling, on the floor |
 
+- A sheet may carry more columns (`cols`): floor 1's have nineteen: 16 the way into the windup,
+  17 a second drawing of the held windup, 18 the hit's way back up. `clips.wind` lists the way
+  in and then the drawings that alternate while the windup is held; `clips.hit` the recoil and
+  the way back.
+- A hero's entry has `anchors`: per zone (head_top, eyes, mouth, neck, torso, left_hand,
+  right_hand, back, feet), facing and column the point where a worn piece attaches.
+- A boss's extra moves: `moves` per attack id, with their own sheet
+  (`stylea/figures/<id>-moves.png`), cell and foot, three windup columns and two strike columns.
 - `stylea/figures.json` says per figure: `sheet`, `cell`, `foot` (where the soles' middle is in
   a cell), `height`, `facings`, `clips` (clip -> the columns it plays, so a figure may repeat or
   skip a frame), and optionally `clips_s|d|u` when one facing differs, `glow` (a second sheet
@@ -165,6 +188,12 @@ build does three things a generated sheet cannot:
    foot line, and the middle of the head and chest is on the foot point's x in every frame: the
    torso stays still and the legs move under it (the game moves the figure). Walk frames are
    brought to one height in the legs, so a "sinking" frame the model drew shorter does not pump.
+
+4. **Walks are built on drawn legs** (`art/stylea/figures/rig.py`): the side walk's body comes
+   from the generated frames, its legs are drawn by rule in eight phases with the stance foot
+   travelling exactly one stride a frame and the far leg a step darker; front and back walks are
+   composed from the standing frame's own legs and arms. Strikes towards and away from the
+   viewer are generated with a pose guide drawn in code as a reference.
 
 A frame the model drew wrong (an arm missing, a foot turned) is fixed by hand in the cut sheet
 and listed in the provenance; a sheet that needs more than six hand-fixed frames is made again.
@@ -243,9 +272,27 @@ match the style, and (for anything that moves) the motion. The target is 8 on bo
 not a blocker (Mark, 24 and 25 Dec 2026): a batch under 8 ships behind the flag with its scores
 and what the reviewers named, and the next batch starts with those points.
 
+## 10a. Worn items
+
+A worn piece is one small picture per facing (side, front, back), not a strip per frame:
+`stylea/wear/pieces/<key>.png` and `stylea/wear.json` (zone, cell, the point that sits on the
+hero's anchor, in which facings it goes behind the figure, an `also` row for what shows of a
+back piece from the front). `game/stylea/wear.gd` places it on the anchor of the hero's frame.
+Shoes and shirts are the hero's own pixels recoloured, one picture per hero (`sheet` pieces):
+after a hero's sheet changes, run `art/stylea/wear/build.py` and `check.py`. The Senior forms
+still wear the game's own strips.
+
 ## 11. The HUD and menus
 
-- The pixel faces at their own sizes on the 640 x 360 grid (VT323 at 16 and 32, Silkscreen at 8
-  and 16): a text is drawn 3/4 of its layout size, so the letters are whole pixels.
+- One face: Silkscreen at 8, 16 and 32 pixels on the 640 x 360 grid (`GameView.face()`), so
+  every letter is whole pixels and no two faces meet in a panel. The one exception is a seed's
+  code, which stays in the terminal face (VT323): in Silkscreen Z and 2 are near twins and a
+  code is copied by hand.
+- Every rectangle, border and bar lands on whole buffer pixels with one-pixel borders
+  (`game/stylea/ui.gd`). Menus are screens in a monitor bezel; in-run panels are flat slate.
+- Banners, toasts, prompts and the boss card sit in the lower third, the boss bar in the HUD
+  band: nothing covers the back wall or the door.
+- The hitbox marker is a 3 x 3 dot in the player's orange at rest; the ring shows only while a
+  shot is near.
 - HUD colours are palette tokens; panels are flat with a one-pixel border, no gradients.
 - Icons (hearts, coins, statuses, item icons) follow §3 and §5 and replace the game's by path.

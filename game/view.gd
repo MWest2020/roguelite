@@ -60,13 +60,67 @@ static func text(ci: CanvasItem, font: Font, at: Vector2, s: String, font_size: 
 	if not style_a:
 		ci.draw_string(font, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
 		return
+	var f := face(font, font_size)
 	ci.draw_set_transform(snap(at), 0.0, Vector2(1.0 / A_K, 1.0 / A_K))
-	ci.draw_string(font, Vector2.ZERO, s, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
+	ci.draw_string(f[0], Vector2.ZERO, s, HORIZONTAL_ALIGNMENT_LEFT, -1, f[1], colour)
 	ci.draw_set_transform(Vector2.ZERO)
 
 
 static func text_size(font: Font, s: String, font_size: int) -> Vector2:
-	return font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size) * tk()
+	var f := face(font, font_size)
+	var size: Vector2 = f[0].get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, f[1])
+	if f[0] is FontVariation and not s.is_empty():
+		# (the cell face's letter spacing is not counted after the last letter: its 8 pixels are)
+		size.x += CELL_SPACING * f[1] / CELL_SIZE
+	return size * tk()
+
+
+## Style A (phase 1b): the big pixel face on its own grid. VT323 copies a terminal whose pixels
+## were not square: its dots are a twentieth of the em wide and a twenty-fifth high, so at no size
+## do both land on whole pixels, and at 20 (the menus' size) a row of dots is 0.8 pixel: letters
+## come out with rows of uneven weight (at 16 and 32 no better). Drawn at 25 with its outlines
+## 0.8 as wide, a dot is one pixel each way: the face's own 8 x 25 cell, as wide as at 20 and a
+## quarter taller; at 50, two pixels a dot. face() gives the font and size to draw with for what
+## the layout asks: [font, size]. Only this face changes, and only in style A: asked at 16 or 20
+## it is the 8 x 25 cell, at 32 the 16 x 50 one.
+## The small caps face (Silkscreen), set by the HUD and the menu screens when they load it.
+static var caps_face: Font = null
+## While true the big face stays the terminal face on its own cell: for a seed's code, where the
+## caps face's Z and 2 (and S and 5) are near twins and a code must be copied without doubt.
+static var code_face := false
+const CELL_SIZE := 25
+const CELL_SPACING := -2
+static var _cell_faces := {}
+
+
+static func face(font: Font, font_size: int) -> Array:
+	if not style_a or font == null or font_size < 16 or font.get_font_name() != "VT323":
+		return [font, font_size]
+	# One type family (the gate's third round: the tall terminal face beside the wide caps face
+	# read as two unrelated fonts): once the HUD or a menu has named the caps face, the big face
+	# is the caps face at twice its size (16 for what is asked at 16 or 20, 32 at 32).
+	if caps_face != null and not code_face:
+		return [caps_face, 32 if font_size >= 30 else 16]
+	var k := 2 if font_size >= 30 else 1
+	var key := [font.get_instance_id(), k]
+	if not _cell_faces.has(key):
+		var v := FontVariation.new()
+		v.base_font = font
+		v.variation_transform = Transform2D(Vector2(0.8, 0.0), Vector2(0.0, 1.0), Vector2.ZERO)
+		v.set_spacing(TextServer.SPACING_GLYPH, CELL_SPACING * k)
+		_cell_faces[key] = v
+	return [_cell_faces[key], CELL_SIZE * k]
+
+
+## A font's ascent and descent as text() draws it, in layout units.
+static func ascent(font: Font, font_size: int) -> float:
+	var f := face(font, font_size)
+	return f[0].get_ascent(f[1]) * tk()
+
+
+static func descent(font: Font, font_size: int) -> float:
+	var f := face(font, font_size)
+	return f[0].get_descent(f[1]) * tk()
 
 
 static func to_screen(world: Vector2) -> Vector2:

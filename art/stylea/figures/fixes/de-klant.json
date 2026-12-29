@@ -1,1 +1,51 @@
-{"walk": {"s": [4, 5, 0, 2, 3, 6, 7, 1]}, "arm_swing": ["u"], "note": "side view: the model drew one wide step a cycle (a limp); the eight frames are put in the order wide, closing, passing, opening, wide, closing, passing, opening, and the build darkens the far leg on the two wide frames (behind on the first, in front on the second). Back view: the build alternates the arms (the coat hides the legs)."}
+{
+ "walk": {
+  "s": [
+   4,
+   5,
+   0,
+   2,
+   3,
+   6,
+   7,
+   1
+  ]
+ },
+ "note": "side view: the model drew one wide step a cycle (a limp); the eight frames are put in the order wide, closing, passing, opening, wide, closing, passing, opening, and the build darkens the far leg on the two wide frames (behind on the first, in front on the second). Back view: the build alternates the arms (the coat hides the legs).",
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 11,
+  "A": 5,
+  "w": [
+   5.6,
+   4.4
+  ],
+  "joint": -3,
+  "raise": 1.2,
+  "mirror_leg_d": true,
+  "upper": {
+   "s": [
+    5,
+    5,
+    1,
+    4,
+    0,
+    0,
+    4,
+    1
+   ]
+  },
+  "ready_own_legs": true
+ },
+ "blow2_per": 8,
+ "src": {
+  "u": {
+   "10": "blow:1",
+   "20": "keep"
+  }
+ }
+}

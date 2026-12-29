@@ -109,6 +109,11 @@ func terminal_skin() -> String:
 	if skins.is_empty():
 		return "terminal"
 	var key := str(skins[Blink.salt(sim.floor_index + 7, sim.room_index + 3) % skins.size()])
+	# Style A (view only): the tall skins do not fit under the top bar or in front of a closet's
+	# low wall; where the terminal stands against a wall the low one (the laptop on its table)
+	# is taken when the theme has it.
+	if GameView.style_a and "terminal_c" in skins and _t("terminal_c") != null:
+		key = "terminal_c"
 	return key if _t(key) != null else "terminal"
 
 
@@ -166,7 +171,33 @@ func refresh() -> void:
 	_terminal_key = terminal_skin()
 	if room.terminal >= 0 and _t(_terminal_key) != null:
 		var r := GameView.rect(Rect2(room.obstacles[room.terminal]))
-		_terminal = _put(_t(_terminal_key), Vector2(r.get_center().x, r.end.y + 2))
+		var tfoot := Vector2(r.get_center().x, r.end.y + 2)
+		if GameView.style_a:
+			# (the quality gate of 29 Dec: the terminal in a corner stood over the side wall and
+			# on the skirting: four pixels inside the wall, its foot on the floor)
+			var half := _t(_terminal_key).get_width() / 2.0
+			tfoot.x = clampf(tfoot.x, 15.0 + half, GameView.room_px(room).x - 15.0 - half)
+			tfoot.y = maxf(tfoot.y, 59.0)
+			# (round 3: in a closet it stood over the end of an inner wall: four pixels inside
+			# the floor on both sides, moved sideways as little as that takes)
+			if not room.wall_blocks.is_empty():
+				var best := 0.0
+				for step in 25:
+					var found := false
+					for dir in [1.0, -1.0]:
+						var x: float = tfoot.x + dir * step
+						var ok := true
+						for edge in [-(half + 3.0), half + 3.0]:
+							if room.in_wall_block(GameView.to_world(Vector2(x + edge, tfoot.y - 2.0))):
+								ok = false
+						if ok:
+							best = dir * step
+							found = true
+							break
+					if found:
+						break
+				tfoot.x += best
+		_terminal = _put(_t(_terminal_key), tfoot)
 	for k in room.breakable.size():
 		if room.breakable[k] == 0:
 			continue
@@ -282,6 +313,49 @@ func refresh() -> void:
 					_floating.append([s, at.y + 9])
 					_add_blinker(s, p)
 	_animate()
+
+
+## Style A: what of the room's objects stands in the room, [[picture, top left in layout units,
+## strength]], for the light pass (game/stylea/glow_view.gd): every standing sprite throws a
+## contact shadow, and one whose picture has a screen (stylea/room/light.json: the computers as
+## the face each shows, the lore terminal, stronger while it is lit, the canteen's counter) glows.
+## Not what floats (a pickup, a weapon above its pedestal) and not what lies flat on the floor.
+var _a_keys := {}
+func a_pieces() -> Array:
+	var out: Array = []
+	if not GameView.style_a or sim == null:
+		return out
+	if _a_keys.size() != _tex.size():
+		_a_keys.clear()
+		for key in _tex:
+			if _tex[key] != null and not str(key).begins_with("look:"):
+				_a_keys[_tex[key]] = str(key)
+	var floating := {}
+	for f in _floating:
+		floating[f[0]] = true
+	# (a computer that is hit shakes by a pixel: its light stays where it stands)
+	var rest := {}
+	for c in _computers:
+		rest[c[0]] = c[3]
+	for sp in _sprites:
+		if not is_instance_valid(sp) or not sp.visible or sp.get_parent() != sort_root or floating.has(sp) or not _a_keys.has(sp.texture):
+			continue
+		var rel := _a_rel(_a_keys[sp.texture]).replace("-hit1", "").replace("-hit2", "")
+		if not rel.is_empty():
+			out.append([rel, Vector2(rest.get(sp, sp.position)) + sp.offset, 1.4 if sp == _terminal and terminal_near() else 1.0])
+	return out
+
+
+## The picture path of sprite key `key` (theme.json props, or a computer's other face beside it).
+func _a_rel(key: String) -> String:
+	var props: Dictionary = pack.meta.get("props", {})
+	if props.has(key):
+		return str(props[key])
+	if "@" in key:
+		var base := str(props.get(key.get_slice("@", 0), ""))
+		if not base.is_empty():
+			return base.get_basename() + "-" + key.get_slice("@", 1).replace("_", "-") + "." + base.get_extension()
+	return ""
 
 
 ## v0.13 an item icon with eyes (theme.json `blink`) joins the blinkers.

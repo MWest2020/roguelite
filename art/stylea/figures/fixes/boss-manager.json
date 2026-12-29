@@ -30,7 +30,43 @@
  },
  "recolour_below": 0.45,
  "note": "the folder: the model drew it in the left hand, the right hand or not at all from frame to frame, in every row. It is taken out everywhere: below the head its browns take the suit's colours (the Manager carries nothing; the fan of memos in the windup and strike stays). Back view: the build alternates the arms.",
- "arm_swing": [
-  "u"
- ]
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 19,
+  "A": 7,
+  "w": [
+   6.6,
+   5.0
+  ],
+  "joint": -2,
+  "raise": 1.8,
+  "arm_w": 5,
+  "upper": {
+   "s": [
+    7,
+    7,
+    1,
+    1,
+    7,
+    7,
+    5,
+    5
+   ]
+  },
+  "ready_own_legs": true,
+  "edge": "#56607A",
+  "toe": "#6A7182"
+ },
+ "walk_headswap": [
+  "s"
+ ],
+ "foot": {
+  "s": {
+   "22": "body"
+  }
+ }
 }

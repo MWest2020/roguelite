@@ -1,0 +1,86 @@
+{
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 13,
+  "A": 6,
+  "w": [
+   7.0,
+   5.6
+  ],
+  "joint": -2,
+  "raise": 1.5,
+  "arm_w": 5,
+  "keep_behind": 9,
+  "upper": {
+   "s": [
+    3,
+    3,
+    2,
+    6,
+    7,
+    7,
+    6,
+    2
+   ]
+  },
+  "ready_own_legs": true,
+  "edge": "#99AFBA"
+ },
+ "move_own_head": [
+  "kater_nap"
+ ],
+ "mv_grid": {
+  "kater_nap": [
+   8,
+   [
+    0,
+    2,
+    3,
+    5,
+    7
+   ]
+  ]
+ },
+ "move_still": [
+  "kater_nap"
+ ],
+ "mv_mirror": {
+  "coffee_ring": {
+   "u": [
+    1
+   ],
+   "d": [
+    1,
+    2
+   ]
+  }
+ },
+ "ops": [
+  {
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    2,
+    6
+   ],
+   "box": [
+    18,
+    -52,
+    38,
+    -36
+   ],
+   "to": [
+    2,
+    7
+   ],
+   "at": [
+    12,
+    -40
+   ]
+  }
+ ]
+}

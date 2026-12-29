@@ -29,16 +29,53 @@ four-paned window, the pear, the console with the bird, the browser, the spreads
 terminal's dim or lit text), the cracks and dead band of the hit stages, the unlit vending
 machines (everything inside the outline a step dimmer).
 
-## Drawn in code (`draw.py`, 35 pictures)
+## Drawn in code (`draw.py`: 12 pictures; `fx.py`: shots, trails, bursts, dust)
 
-No model and no pixel of the game's sprites (shots and bursts drawn a second time after the first review: a bright core and a baked streak on the shots that turn with their flight, hard-cornered shards and chips for the bursts and the dust): each is drawn at its style A size from shapes and
-small pixel maps in `draw.py`, with the game's sprite of the same path as the design to follow
-(what the thing is, its shape family, its colour role).
+No model and no pixel of the game's sprites: each is drawn at its style A size from shapes and
+small pixel maps, with the game's sprite of the same path as the design to follow (what the
+thing is, its shape family, its colour role).
+
+`draw.py`:
 
 - `hud/hearts.png` (12 frames), `hud/backup-break.png` (3)
 - `props/uptime.png`, `firewall.png`, `coin.png`, `parcel.png`, `parcel-open.png`,
-  `lunchbox.png`, `lunchbox-open.png`, `pedestal.png`, `lift.png`, `dust-0..2.png`
-- `projectiles/default.png`, `trail-cable.png`, `e-circle.png`, `e-diamond.png`, `e-ticket.png`,
-  `e-fish.png`, `e-crescent.png`, `e-complaint.png`, `e-parcel.png`, `e-memo.png`, `e-chat.png`,
-  `e-form.png`, `e-keycap.png`, `e-coffee.png`
-- `fx/boom-0..5.png`, `fx/spark.png`
+  `lunchbox.png`, `lunchbox-open.png`, `pedestal.png`, `lift.png`
+
+`fx.py` (phase 1b, 28 Dec 2026, drawn a third time after the second gate: "shots are small
+saturated icons with a stub tail", "bursts are flat vector-like stars, smoke is grey triangles"):
+
+- **Shots**, each a small scene of shapes drawn once per direction (16, or 1 for a shot the game
+  never turns), so every direction has its own closed rim and its light from the top left, and
+  a face or a keyboard is never upside down: a pale face, a rim of the hue, one pixel of glow.
+  `projectiles/<name>.png` is the shot pointing right, `projectiles/a16/<name>.png` its
+  directions. The enemy's (pink, after frame A's ticket): `e-ticket`, `e-complaint`, `e-parcel`,
+  `e-keycap`, `e-circle`, `e-chat`, `e-coffee`, `e-diamond`, `e-memo`, `e-form`, `e-fish`,
+  `e-crescent`. The player's (cyan rim and glow): `default` and the item skins `stressball`,
+  `keyboard`, `phone`, `mug`, `receipt`, `rubberband`, `invite`, `coffee-pod`, `lunchbox`,
+  `monday-mail`, `pencil`, `staple`, `paper-plane`, `tape-roll`, `sticky-note`, `page`,
+  `gossip`, `mouse`, `eraser`, `cake`, `confetti`; the two beams the game stretches (`beam`,
+  `label-strip`) and `trail-cable` are single pictures.
+- **Trails** `projectiles/a16/trail-<hue>-<back>.png`: frame A's streak (a wedge that thins in
+  steps, single pixels with gaps, loose dashes beside it, the hue going darker), 16 directions
+  x 4 rows (short and long, two phases each). The baked stub tails of the first two rounds are
+  gone. `stylea/shots.json` is the table the game reads (`game/stylea/shots.gd`).
+- **Bursts** `fx/boom-0..5.png`, **dust** `props/dust-0..2.png`, `fx/spark.png`, and new
+  `fx/hit.png` (a shot landing, 2 x 3 frames), `fx/muzzle.png` (2), `fx/puff.png` (a freed
+  colleague's puff, 5), `fx/scorch.png`: clusters of round pixel puffs in three flat steps lit
+  from the top left with a rim of their own dark hue, sparks as stepped dashes with a white
+  head; the spots come from fixed seeds (numpy's generator), so a build gives the same pixels.
+
+**After the third gate (29 Dec 2026)**, all in `fx.py`: a direction between the eight main ones
+is drawn on the slope of one in two, so edges are regular stairs; the card family has one bold
+mark each and its own outline (the ticket's notches two pixels deep); a trail leaves its shot at
+two thirds of the shot's height and tapers over 1.35 of its length in three tones, then loose
+pixels (`trail-<hue>-<back>-<height>-<length>.png`); bursts, smoke and dust are single irregular
+masses in three flat tones with one light for the whole mass, no rim on smoke and dust, late
+frames ragged pieces and square sparks; a hit is a knot for its first frame and a few pixels
+after it.
+
+**The familiars** (`characters/duck.png`, `fan.png`, `snort.png`, `snorkast.png`, 4 x 16 x 16
+each) are drawn in code in `fx.py` since that gate: 13-14 pixels high (two thirds of a hero's
+head), one ink outline, a flat shadow, no model. The larger strips of the round before (three
+of them generated) are no longer in the game; how they were made stays in
+`PROVENANCE-familiars.md`, with `familiars.py`, its prompts and its sources, as a record.
