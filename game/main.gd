@@ -4039,7 +4039,8 @@ func _render(stepped := true) -> void:
 	if _ashots != null:
 		_ashots.begin()
 		var sk := _skin_key.split("|")
-		a_skin = sk.size() >= 5 and int(sk[1]) == 0 and _ashots.player_skin(_skin_key, sk[0], Color(sk[4]))
+		# (a beam is the game's own stretched picture: no sheet of directions, no trail)
+		a_skin = sk.size() >= 5 and _ashots.player_skin(_skin_key, sk[0] if int(sk[1]) == 0 else "", Color(sk[4]))
 		# (nothing half-transparent in style A: the screen pass would dither it)
 		_shots.modulate.a = 1.0
 	for i in pm.count:
