@@ -545,7 +545,7 @@ func _draw() -> void:
 		# (phase 1c: no text without a backing: the version on an ink plate, as in the HUD)
 		var vp := AUi.to_px(Vector2(GameView.SIZE.x - 3 - _w(_small, 8, version), GameView.SIZE.y - 2))
 		draw_rect(AUi.px_rect(vp.x - 4, vp.y - 8, 640 - vp.x + 4, 11), _c("ink"))
-	_say(_small, 8, version, Vector2(GameView.SIZE.x - 3, GameView.SIZE.y - 2), _dim(), true)
+	_say(_small, 8, version, Vector2(GameView.SIZE.x - 3, GameView.SIZE.y - 2), AUi.HINT if GameView.style_a else Color(_c("wall"), 0.8), true)
 
 
 ## The screens with a drawn back button.
@@ -1787,11 +1787,11 @@ func _challenges() -> void:
 	for k in challenges.size():
 		var c: Dictionary = challenges[k]
 		var on := k == chal_pick
-		var y := 62.0 + k * (30.0 if GameView.style_a else 24.0)
+		var y := 63.0 + k * (36.0 if GameView.style_a else 24.0)
 		# (style A: the caps face is wider, so the list takes more of the width and the briefing less)
 		var r := Rect2(20, y - 16, 238 if GameView.style_a else 200, 22)
 		if GameView.style_a:
-			r = Rect2(26, y - 16.5, 250, 22.5)
+			r = Rect2(26, y - 18.0, 250, 25.5)
 		if on and GameView.style_a:
 			var bar := AUi.snap(r)
 			draw_rect(bar, AUi.PICK)
@@ -1848,7 +1848,7 @@ func _challenges() -> void:
 		var ph := 30.0 + _wrap_words(_font, 16, tr(str(c.get("name", ""))), 156.0).size() * 13.0 + 3.0 + _wrap_words(_small, 8, tr(str(c.get("desc", ""))), 156.0).size() * 10.0 + 6.0
 		for line in rule_lines(c):
 			ph += _wrap_words(_small, 8, "- " + line, 156.0).size() * 10.0
-		panel = AUi.sheet(self, Rect2(283.5, 42, 171, clampf(ph + 22.0, 120.0, 192.0)), 14.0)
+		panel = AUi.sheet(self, Rect2(283.5, 42, 171, clampf(ph + 22.0, 150.0, 192.0)), 14.0)
 	else:
 		AUi.fill(self, panel, _c("paper"))
 		AUi.fill(self, Rect2(panel.position, Vector2(panel.size.x, 14)), _c("desk"))

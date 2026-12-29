@@ -555,7 +555,7 @@ func _seed_plated(code: String, y: float, plate: bool) -> void:
 	var x := floorf((GameView.SIZE.x - ww - gap - cw) / 2.0)
 	if plate:
 		var p := AUi.to_px(Vector2(x, y))
-		draw_rect(AUi.px_rect(p.x - 5, p.y - 15, ceilf((ww + gap + cw) * GameView.A_K) + 10, 20), _c("ink"))
+		draw_rect(AUi.px_rect(p.x - 5, p.y - 19, ceilf((ww + gap + cw) * GameView.A_K) + 10, 24), _c("ink"))
 	GameView.text(self, _small, Vector2(x, y - 1.5), word, SMALL_SIZE, AUi.HINT)
 	GameView.code_face = true
 	GameView.text(self, _font, Vector2(x + ww + gap, y), code, FONT_SIZE, _c("fluorescent"))
@@ -1353,8 +1353,9 @@ func _draw() -> void:
 	if GameView.style_a and not down.is_empty():
 		# Phase 1c (one face everywhere but a seed's code): the word in the caps face, the code
 		# alone in the terminal face, on one plate; the replay line under it.
-		_seed_plated(_down_seed, 64.0, true)
-		_plated(_small, SMALL_SIZE, down[1], 76.0)
+		# (on the floor just under the back wall: clear of the door and the wall's furniture)
+		_seed_plated(_down_seed, 78.0, true)
+		_plated(_small, SMALL_SIZE, down[1], 90.0)
 		down = []
 	for pass_ in 2:
 		for k in down.size():
@@ -2088,6 +2089,10 @@ func _menu() -> void:
 			# v0.4: 22 entries, so two columns (one column ran off the screen), each line cut to fit.
 			var rows := ceili(defs.size() / 2.0)
 			var col_w := (box.size.x - 16.0) / 2.0
+			if GameView.style_a:
+				# (phase 1c: 42 entries in two columns ran out of the screen's bottom: three)
+				rows = ceili(defs.size() / 3.0)
+				col_w = (box.size.x - 16.0) / 3.0
 			for k in defs.size():
 				var id := str(defs[k].get("id", ""))
 				var n := progress.get_count("freed_" + id) if progress != null else 0
@@ -2104,7 +2109,7 @@ func _menu() -> void:
 			var text := tr("BESTIARY_" + str(sel.get("id", "")).to_upper()) if met else tr("UI_BESTIARY_UNKNOWN")
 			var lines := _wrap_words(_small, SMALL_SIZE, text, box.size.x - 16)
 			for k in lines.size():
-				_say(_small, SMALL_SIZE, lines[k], Vector2(box.position.x + 8, top + ceili(defs.size() / 2.0) * 11 + 10 + k * 9), _c("desk"))
+				_say(_small, SMALL_SIZE, lines[k], Vector2(box.position.x + 8, top + rows * 11 + 10 + k * 9), _c("desk"))
 		2:
 			_achievements_page(box, top)
 
