@@ -28,7 +28,9 @@
   },
   "ready_own_legs": true,
   "arm_d": 1.5,
-  "arm_u": 1.5
+  "arm_u": 1.5,
+  "raise_d": 2.6,
+  "raise_u": 2.2
  },
  "drift": {
   "props": [
