@@ -180,6 +180,133 @@ RAMPS = {
     },
 }
 
+# Phase 2: the departments of floors 2-4 have their own floor and wall (build.py LOOKS), so each
+# has its own table: RAMPS with these ramps over it (a colour may play another part there: the
+# Helpdesk's joint #213845 is Marketing's tile). The same rules: a light tints a tile close to
+# its value and keeps the joints a step darker; a wall halo is a step LIGHTER in the plaster's
+# own family; the dark goes down in close steps of the material's own hue. A tile's first cyan
+# step is also the open floor's lifted middle (glow_view.gd): the tile itself or its own lighter
+# tone, never another hue.
+LOOK_RAMPS = {
+    # Open plan: a grey-green tile #3F4D4A, its bevel #5A5C50, its joint and grain #3A3F4E; the
+    # plaster light #828C91, its mid tone #677072, worn #5B6D74, shade #53595E, light line #99AFBA.
+    "open": {
+        "dark": {
+            "#3F4D4A": ["#3F4D4A", "#3A3F4E", "#2B3140", "#1E2230"],
+            "#5A5C50": ["#3F4D4A", "#3A3F4E", "#2B3140", "#1E2230"],
+            "#3A3F4E": ["#3A3F4E", "#2B3140", "#1E2230", "#151F20"],
+            "#828C91": ["#677072", "#5B6D74", "#53595E", "#415161"],
+            "#99AFBA": ["#828C91", "#677072", "#53595E", "#415161"],
+        },
+        "violet": {
+            "#3F4D4A": [F, F, F, M, M, S],
+            "#5A5C50": [F, F, F, M, M, S],
+            "#3A3F4E": ["#3A3F4E", "#3A3F4E", "#3A3F4E", "#483B58", "#483B58", M],
+            "#828C91": ["#828C91", "#828C91", "#828C91", "#828C91", "#D9B0FF", "#D9B0FF"],
+            "#99AFBA": ["#99AFBA", "#99AFBA", "#99AFBA", "#99AFBA", "#D9B0FF", "#D9B0FF"],
+        },
+        "amber": {
+            "#3F4D4A": ["#3F4D4A", A2, A2, A2, A2, "#6C5949"],
+            "#5A5C50": ["#5A5C50", "#5A5C50", A2, A2, "#6C5949", "#6C5949"],
+            "#3A3F4E": ["#3A3F4E", "#3A3F4E", "#3A3F4E", "#4B3F3A", "#4B3F3A", "#4B3F3A"],
+            "#828C91": ["#828C91", "#828C91", "#C4C8CC", "#C4C8CC", "#E0CBA3", "#E0CBA3"],
+            "#99AFBA": ["#99AFBA", "#99AFBA", "#C4C8CC", "#C4C8CC", "#E0CBA3", "#E0CBA3"],
+        },
+        "cyan": {
+            "#3F4D4A": ["#3F4D4A", "#415161", "#3B6379", "#5F828D", "#85A2AB", "#A8F0FF"],
+            "#5A5C50": ["#5A5C50", "#5A5C50", "#5F828D", "#5F828D", "#85A2AB", "#A8F0FF"],
+            "#3A3F4E": ["#3A3F4E", "#3A3F4E", "#315E70", "#315E70", "#3B6379", "#5F828D"],
+            "#828C91": ["#828C91", "#85A2AB", "#99AFBA", "#99AFBA", "#A8F0FF", "#A8F0FF"],
+            "#99AFBA": ["#99AFBA", "#99AFBA", "#A8F0FF", "#A8F0FF", "#A8F0FF", "#A8F0FF"],
+        },
+    },
+    # HR: a burgundy carpet tile #5A1A26, its bevel #72301A, its joint and grain #302A2F; the
+    # plaster a warm grey-brown #6C5949, mid and worn #4B3F3A, shade #3A2218, light line #937A5D.
+    "hr": {
+        "dark": {
+            "#5A1A26": ["#5A1A26", "#3A2218", "#282419", "#151F20"],
+            "#72301A": ["#5A1A26", "#3A2218", "#282419", "#151F20"],
+            "#302A2F": ["#302A2F", "#282419", "#151F20", "#0E1B23"],
+            "#6C5949": ["#4B3F3A", "#4B3F3A", "#3A2218", "#302A2F"],
+            "#4B3F3A": ["#4B3F3A", "#3A2218", "#302A2F", "#282419"],
+            "#3A2218": ["#3A2218", "#302A2F", "#282419", "#151F20"],
+            "#937A5D": ["#6C5949", "#6C5949", "#4B3F3A", "#3A2218"],
+        },
+        "violet": {
+            # (the beam's far end on the red carpet is its wine #7A1848, red and violet together:
+            # a deep violet there read as a purple rug)
+            "#5A1A26": ["#7A1848", "#7A1848", "#7A1848", M, M, S],
+            "#72301A": ["#7A1848", "#7A1848", "#7A1848", M, M, S],
+            "#302A2F": ["#302A2F", "#302A2F", "#5A1A26", "#483B58", "#483B58", "#483B58"],
+            "#6C5949": ["#6C5949", "#75617F", "#75617F", "#75617F", S, S],
+            "#4B3F3A": ["#4B3F3A", "#483B58", "#483B58", M, M, S],
+            "#3A2218": ["#3A2218", "#24163F", "#24163F", "#3F2578", "#3F2578", M],
+            "#937A5D": ["#937A5D", "#937A5D", "#937A5D", "#937A5D", "#D9B0FF", "#D9B0FF"],
+        },
+        "amber": {
+            "#5A1A26": ["#5A1A26", "#72301A", "#72301A", "#7A4A3A", "#7A4A3A", "#86523A"],
+            "#72301A": ["#72301A", "#7A4A3A", "#7A4A3A", "#86523A", "#86523A", "#AE7450"],
+            "#302A2F": ["#302A2F", "#302A2F", "#3A2218", "#4B3F3A", "#4B3F3A", "#5C3626"],
+            "#6C5949": ["#6C5949", "#937A5D", "#937A5D", "#937A5D", "#C8B48E", "#C8B48E"],
+            "#4B3F3A": ["#4B3F3A", "#6C5949", "#6C5949", "#6C5949", "#937A5D", "#C8B48E"],
+            "#3A2218": ["#3A2218", "#4B3F3A", "#4B3F3A", "#6C5949", "#6C5949", "#937A5D"],
+            "#937A5D": ["#937A5D", "#C8B48E", "#C8B48E", "#C8B48E", "#E0CBA3", "#E0CBA3"],
+        },
+        "cyan": {
+            "#5A1A26": ["#5A1A26", "#3A3F4E", "#415161", "#56607A", "#5F828D", "#85A2AB"],
+            "#72301A": ["#72301A", "#3A3F4E", "#415161", "#56607A", "#5F828D", "#85A2AB"],
+            "#302A2F": ["#302A2F", "#302A2F", "#3A3F4E", "#3A3F4E", "#415161", "#56607A"],
+            "#6C5949": ["#6C5949", "#5F828D", "#5F828D", "#85A2AB", "#85A2AB", "#99AFBA"],
+            "#4B3F3A": ["#4B3F3A", "#56607A", "#56607A", "#5F828D", "#5F828D", "#85A2AB"],
+            "#3A2218": ["#3A2218", "#3A3F4E", "#3A3F4E", "#415161", "#56607A", "#5F828D"],
+            "#937A5D": ["#937A5D", "#85A2AB", "#99AFBA", "#99AFBA", "#A8F0FF", "#A8F0FF"],
+        },
+    },
+    # Marketing: a deep teal tile #213845 (the Helpdesk's joint), its bevel and the faint stripes
+    # #284350, its grain #1B2E38, its joint #15242D, the accent stripes #0C5F6B; the plaster a
+    # blue-grey #6A7182, mid and worn #56607A, shade #3A3F4E, light line #99AFBA.
+    "marketing": {
+        "dark": {
+            "#213845": ["#213845", "#1B2E38", "#15242D", "#0E1B23"],
+            "#284350": ["#213845", "#1B2E38", "#15242D", "#0E1B23"],
+            "#1B2E38": ["#1B2E38", "#15242D", "#0E1B23", "#0E1B23"],
+            "#15242D": ["#15242D", "#0E1B23", "#0E1B23", "#0B0E14"],
+            "#0C5F6B": ["#0C5F6B", "#2D4A54", "#284350", "#1B2E38"],
+            "#6A7182": ["#56607A", "#56607A", "#3A3F4E", "#2B3140"],
+            "#56607A": ["#56607A", "#3A3F4E", "#3A3F4E", "#2B3140"],
+            "#3A3F4E": ["#3A3F4E", "#2B3140", "#2B3140", "#1E2230"],
+            "#99AFBA": ["#6A7182", "#56607A", "#3A3F4E", "#2B3140"],
+        },
+        "violet": {
+            "#213845": ["#3A3F4E", F, F, M, M, S],
+            "#284350": [F, F, F, M, M, S],
+            "#1B2E38": ["#2B3140", "#2B3140", "#2B3140", "#483B58", "#483B58", M],
+            "#0C5F6B": [F, F, M, M, S, S],
+            "#6A7182": ["#6A7182", "#75617F", "#75617F", "#75617F", S, S],
+            "#56607A": ["#56607A", "#75617F", "#75617F", "#75617F", S, S],
+            "#3A3F4E": ["#3A3F4E", "#483B58", "#483B58", M, M, S],
+            "#99AFBA": ["#99AFBA", "#99AFBA", "#99AFBA", "#99AFBA", "#D9B0FF", "#D9B0FF"],
+        },
+        "amber": {
+            "#213845": ["#213845", A1, A1, A1, A2, A2],
+            "#284350": ["#284350", A1, A1, A2, A2, A2],
+            "#0C5F6B": ["#0C5F6B", "#0C5F6B", A2, A2, A2, A2],
+            "#6A7182": ["#6A7182", "#828C91", "#828C91", "#828C91", "#C8B48E", "#C8B48E"],
+            "#56607A": ["#56607A", "#6A7182", "#6A7182", "#828C91", "#828C91", "#C8B48E"],
+            "#3A3F4E": ["#3A3F4E", "#56607A", "#56607A", "#6A7182", "#6A7182", "#828C91"],
+            "#99AFBA": ["#99AFBA", "#C4C8CC", "#C4C8CC", "#C4C8CC", "#E0CBA3", "#E0CBA3"],
+        },
+        "cyan": {
+            "#213845": ["#284350", "#2D4A54", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
+            "#0C5F6B": ["#0C5F6B", "#0C5F6B", "#3B6379", "#5F828D", "#85A2AB", "#A8F0FF"],
+            "#6A7182": ["#6A7182", "#5F828D", "#5F828D", "#85A2AB", "#85A2AB", "#99AFBA"],
+            "#56607A": ["#56607A", "#5F828D", "#5F828D", "#5F828D", "#85A2AB", "#99AFBA"],
+            "#3A3F4E": ["#3A3F4E", "#415161", "#415161", "#5F828D", "#5F828D", "#85A2AB"],
+            "#99AFBA": ["#99AFBA", "#99AFBA", "#A8F0FF", "#A8F0FF", "#A8F0FF", "#A8F0FF"],
+        },
+    },
+}
+
 # What glows in the kit: picture -> its screens [x, y, hue, strength], pixels from the top left
 # of the picture as it is drawn unmirrored. Found by eye on the kit's contact sheet. A piece
 # whose monitor we see from behind (desk-back, workstation-back: they stand against the front
@@ -227,10 +354,13 @@ def nearest(c, keep):
     return int(d.argmin())
 
 
-def table() -> dict:
-    """{row name: [[palette index per palette colour] per step]}."""
+def table(look: str = "") -> dict:
+    """{row name: [[palette index per palette colour] per step]}; `look`: a department's (LOOK_RAMPS over RAMPS)."""
     out = {}
-    for name, ramps in RAMPS.items():
+    for name, base_ramps in RAMPS.items():
+        ramps = dict(base_ramps)
+        if look:
+            ramps.update(LOOK_RAMPS[look].get(name, {}))
         n = len(DARK_STEPS) if name == "dark" else len(LIGHT_STEPS)
         rows = []
         for k in range(n):
@@ -278,6 +408,8 @@ def main() -> None:
         "_doc": "Style A's room light (art/stylea/room/light.py writes this file; game/stylea/glow_view.gd reads it). rows: per kind of light and per step, the palette index every palette colour becomes. pieces: per kit picture its size, the span of its feet [x0, x1, empty rows under them] and its screens [x, y, hue, strength]. geo: the light's own numbers (light.py GEO).",
         "light_steps": LIGHT_STEPS, "dark_steps": DARK_STEPS, "geo": GEO, "hues": list(HUES), "rows": t, "pieces": pieces(),
     }
+    # (phase 2: a department's own table; game/stylea/glow_view.gd swaps it in on that department's floors)
+    data["looks"] = {look: table(look) for look in LOOK_RAMPS}
     (OUT / "room" / "light.json").write_text(json.dumps(data, separators=(",", ":")).replace('},"', '},\n"').replace(']],"', ']],\n"') + "\n")
     print(f"light.json: {sum(len(v) for v in t.values())} rows, {len(data['pieces'])} pieces")
     if "--check" in sys.argv:

@@ -165,7 +165,7 @@ func _a_draw_base(room: RoomLayout) -> bool:
 		base = own
 	elif GameView.style_a and not room.wall_blocks.is_empty() and pack.has_style("room/base-bare.png"):
 		# Style A: a closet's or a hall's own walls stand where the base's wall pieces would hang.
-		base = pack.texture("room/base-bare.png")
+		base = pack.texture(_a_look_rel("room/base-bare.png"))
 	if base != null:
 		_ci.draw_texture(base, Vector2.ZERO)
 	# Arena pass 2: the boss's hall has a stage curtain along the back wall instead of the office.
@@ -273,7 +273,7 @@ func _draw_inner_walls(room: RoomLayout) -> void:
 	# Style A: the look's own inner walls (the dark mass with the frame's band round it, and the
 	# back wall's own face along every edge that looks down on floor).
 	if pack.has_style("room/inner-top.png") and pack.has_style("room/inner-face.png"):
-		_a_inner_walls(room, pack.texture("room/inner-face.png"))
+		_a_inner_walls(room, pack.texture(_a_look_rel("room/inner-face.png")))
 		return
 	for b in room.wall_blocks:
 		var r := GameView.rect(Rect2(b))
@@ -598,6 +598,15 @@ func _draw_decor(room: RoomLayout) -> void:
 				free = false
 		if free:
 			_put(s[0], foot, s[2])
+
+
+## Style A, phase 2: a department's own picture of a style A room piece (stylea/room/<look>/), else
+## the Helpdesk's (a closet's bare base and the inner walls' face carry the department's floor and wall).
+func _a_look_rel(rel: String) -> String:
+	if look.is_empty():
+		return rel
+	var alt := rel.get_base_dir().path_join(look).path_join(rel.get_file())
+	return alt if pack.has_style(alt) else rel
 
 
 ## Arena pass 2: this is the floor boss's room and the boss has an `arena` (the town hall).

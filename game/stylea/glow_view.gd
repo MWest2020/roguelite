@@ -294,6 +294,9 @@ var pack: ThemePack
 var _data := {}
 var _mat: ShaderMaterial
 var _hues := {}
+## The table as a picture per department ("" the Helpdesk's), and the one in use.
+var _remaps := {}
+var _remap_look := ""
 ## The light's own numbers (light.json `geo`, art/stylea/room/light.py GEO).
 var _geo := {}
 ## The pass's rectangle in buffer pixels (the room between its side walls).
@@ -337,23 +340,23 @@ func _build(colours: PackedColorArray, lut: Texture2D) -> void:
 		var c := colours[i]
 		idx.set_pixel(c.r8 / 4 + 64 * (c.b8 / 4), c.g8 / 4, Color8(i, 0, 0))
 		pal.set_pixel(i, 0, c)
-	var rows: Array = []
-	rows.append_array(_data["rows"]["dark"])
 	var hues: Array = _data.get("hues", [])
 	for h in hues.size():
 		_hues[str(hues[h])] = float(h)
-		rows.append_array(_data["rows"][hues[h]])
-	var remap := Image.create_empty(n, rows.size(), false, Image.FORMAT_R8)
-	for y in rows.size():
-		for x in n:
-			remap.set_pixel(x, y, Color8(int(rows[y][x]), 0, 0))
+	var remap := _remap_of(_data["rows"], hues, n)
+	# Phase 2: a department (floors.json `look`) may have its own table (light.json `looks`): its
+	# floor and wall are other palette colours, and a colour can have another part to play there
+	# (the Helpdesk's joint is Marketing's tile).
+	for lk in _data.get("looks", {}):
+		_remaps[str(lk)] = ImageTexture.create_from_image(_remap_of(_data["looks"][lk], hues, n))
+	_remaps[""] = ImageTexture.create_from_image(remap)
 	var sh := Shader.new()
 	sh.code = SHADER
 	_mat = ShaderMaterial.new()
 	_mat.shader = sh
 	_mat.set_shader_parameter("lut", lut)
 	_mat.set_shader_parameter("idx", ImageTexture.create_from_image(idx))
-	_mat.set_shader_parameter("remap", ImageTexture.create_from_image(remap))
+	_mat.set_shader_parameter("remap", _remaps[""])
 	_mat.set_shader_parameter("pal", ImageTexture.create_from_image(pal))
 	_mat.set_shader_parameter("lsteps", PackedFloat32Array(_data["light_steps"]))
 	_mat.set_shader_parameter("dsteps", PackedFloat32Array(_data["dark_steps"]))
@@ -406,6 +409,19 @@ func _build(colours: PackedColorArray, lut: Texture2D) -> void:
 	_vp.add_child(_pass)
 
 
+## The table's rows (dark, then each hue) as one picture: (palette index, row) -> palette index.
+static func _remap_of(rows_by: Dictionary, hues: Array, n: int) -> Image:
+	var rows: Array = []
+	rows.append_array(rows_by["dark"])
+	for h in hues:
+		rows.append_array(rows_by[h])
+	var remap := Image.create_empty(n, rows.size(), false, Image.FORMAT_R8)
+	for y in rows.size():
+		for x in n:
+			remap.set_pixel(x, y, Color8(int(rows[y][x]), 0, 0))
+	return remap
+
+
 ## The lit room's picture is laid out as the window is: layout units, 4/3 buffer pixels each
 ## (a viewport takes its canvas transform only once it is in the tree).
 func _ready() -> void:
@@ -447,6 +463,10 @@ func _process(_delta: float) -> void:
 	if state == _state:
 		return
 	_state = state
+	var lk := str(state[-1]) if _remaps.has(str(state[-1])) else ""
+	if lk != _remap_look:
+		_remap_look = lk
+		_mat.set_shader_parameter("remap", _remaps[lk])
 	_rect = r
 	_mat.set_shader_parameter("room", Vector4(r.position.x, r.position.y, r.end.x, r.end.y))
 	_mat.set_shader_parameter("lift", lift)
