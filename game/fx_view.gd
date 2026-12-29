@@ -606,6 +606,7 @@ func _a_bodies(c: Vector2, r: float) -> Array:
 ## Buffer pixels a boss and a colleague stand (docs/reference/style-a.md §5).
 ## Phase 2: the ring of a hurried colleague (a rally's haste), the palette's violet.
 const A_HASTE := Color("#B14DFF")
+const A_SHIELD_EDGE := Color("#3F2578")
 const A_BOSS_H := 68.0
 const A_FOE_H := 50.0
 
@@ -1270,10 +1271,11 @@ func _shields_and_haste() -> void:
 		var c := GameView.to_screen(mid)
 		var rad := reach * GameView.SCALE
 		if GameView.style_a:
-			# (a raised shield: a drawn arc with closed ends, in the enemy's pink with a rim of its
-			# own dark pink: phase 2's gate read the paper-white arc with an ink edge as the
-			# player's, white and cyan are the player's side, §4)
-			StyleFx.arc(self, c, rad, f.angle() - half, f.angle() + half, StyleFx.DANGER, 2, StyleFx.DANGER_DARK)
+			# (a raised shield: a thin drawn arc with closed ends in the possession's violet with a
+			# dark violet rim: phase 2's gate read the paper-white arc with an ink edge as the
+			# player's (white and cyan are his side, §4), then a pink one as an attack that never
+			# came; it stops shots, it does not hurt)
+			StyleFx.arc(self, c, rad, f.angle() - half, f.angle() + half, A_HASTE, 1, A_SHIELD_EDGE)
 			continue
 		draw_arc(c, rad, f.angle() - half, f.angle() + half, 16, ink, 4.0)
 		draw_arc(c, rad, f.angle() - half, f.angle() + half, 16, face_c, 2.0)

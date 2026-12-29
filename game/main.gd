@@ -5169,6 +5169,8 @@ func _a_hero_id() -> String:
 
 ## Phase 2: ticks a summoned colleague takes to flicker in.
 const A_ARRIVE := 15
+## Phase 2: the least ticks between two white hit frames of one figure.
+const A_FLASH_GAP := 15
 
 
 ## One possessed colleague from its figure sheet: it looks where it walks, or at the player when
@@ -5180,7 +5182,7 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	if _a_state.size() > 512:
 		_a_state.clear()
 	if not _a_state.has(id):
-		_a_state[id] = ["d", 0.0, false, "idle", 0, -1, -1, -1000, -1, StyleFigures.facing(), false, "", Vector2.ZERO, false, -1, ""]
+		_a_state[id] = ["d", 0.0, false, "idle", 0, -1, -1, -1000, -1, StyleFigures.facing(), false, "", Vector2.ZERO, false, -1, "", -1000, -1, true]
 	var st: Array = _a_state[id]
 	# The world holds (a hit-stop, a pause): the figure holds its frame, it does not fall to idle.
 	# (phase 2: the floor's corruption stage and a boss's late phase may give it another skin)
@@ -5344,7 +5346,17 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	else:
 		_afig.show_move(s, fid, mv, st[0], clip, fk, st[2], skin)
 	# A hit is one white frame (the figure's shape in white), not a tint.
-	s.material = _a_white if hurt and since < StyleFigures.FLASH_TICKS else null
+	# (phase 2, the gate: under sustained fire the white frame strobed 3-4 times a second over a
+	# boss; a new white frame waits A_FLASH_GAP ticks after the last one began, st[16]; the
+	# step back of a hit stays)
+	var flash: bool = hurt and since < StyleFigures.FLASH_TICKS
+	# (decided once per hit, st[17] the hit's tick it was decided for, st[18] the answer)
+	if flash and int(st[17]) != int(en.hurt_tick[k]):
+		st[17] = int(en.hurt_tick[k])
+		st[18] = int(en.hurt_tick[k]) - int(st[16]) >= A_FLASH_GAP
+		if st[18]:
+			st[16] = int(en.hurt_tick[k])
+	s.material = _a_white if flash and bool(st[18]) else null
 	s.z_index = 0
 	s.position = GameView.to_screen(en.pos[k]) + Vector2(0, FEET)
 	# A hit: a white frame, and a step back from the player in whole pixels (less for a boss).
