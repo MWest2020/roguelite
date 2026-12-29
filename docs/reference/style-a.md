@@ -158,9 +158,9 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   ring stays whole, and the hero is not cut out.
 - **A raised shield** (phase 2) is a two-pixel arc in the enemy's dark pink with a darker rim, on
   the floor layer under the figures; a slam ring's first flash is the pink's light step, not white.
-  Phase 3: the arc shows where the shield stops a shot, for 18 ticks after it stopped one, not all
-  the time (an arc that was always up read as a swing that never came); what the bearer holds up is
-  in its drawing.
+  Phase 3: at rest the arc is quiet, one pixel of `#7A1848` with no rim (where the shield is stays
+  readable, rule 8); for 18 ticks after it stops a shot it is the bold two-pixel arc (a bold arc
+  that was always up read as a swing that never came).
 - **A wall of shots** (phase 3; side by side, one flight, CoreSim form "wall") starts drawn across
   its thrower's own width and spreads to its true places within 0.15 s, across its flight only, so
   no shot is shown later than it is (a row of thirteen appeared at full width in one frame).

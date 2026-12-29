@@ -645,9 +645,9 @@ const A_FOE_H := 50.0
 ## read a white arc as the player's, a bright pink one as an attack that never came, a violet one as
 ## the door's and, drawn over the figures, as crossing their faces. It stops shots, it does not hurt.
 ## Phase 3 (f4 gate 3: "the Ambassador's arc is always on; a telegraph that never goes off teaches
-## the player to ignore it"): the arc shows where the shield stops a shot, for A_SHIELD_SHOW ticks
-## after it stopped one (sim.ev_shield_blocks), not all the time; what the bearer holds up is in
-## its drawing.
+## the player to ignore it"): at rest the shield is a quiet arc, one pixel of the dark pink and no
+## rim (where it is stays readable, rule 8); for A_SHIELD_SHOW ticks after it stopped a shot
+## (sim.ev_shield_blocks) it is the bold two-pixel arc.
 const A_SHIELD_SHOW := 18
 var _a_shield_lit := {}
 
@@ -660,13 +660,15 @@ func _a_shields(ci: CanvasItem) -> void:
 		if en.alive[e] == 0 or not en.has_shield(e) or not sim.shield_up(e):
 			continue
 		var lit: int = sim.tick - int(_a_shield_lit.get(en.id[e], -1000))
-		if lit < 0 or lit >= A_SHIELD_SHOW:
-			continue
+		var bold := lit >= 0 and lit < A_SHIELD_SHOW
 		var f: Vector2 = en.face[e]
 		var mid: Vector2 = en.pos[e] + Vector2(0.0, (en.hurt_down[e] - en.hurt_up[e]) * 0.5)
 		var reach: float = en.hurt_r[e] + absf(f.y) * (en.hurt_up[e] + en.hurt_down[e]) * 0.5 + CoreSim.SHIELD_PAD
 		var half := acos(clampf(en.shield_cos[e], -1.0, 1.0))
-		StyleFx.arc(ci, GameView.to_screen(mid), reach * GameView.SCALE, f.angle() - half, f.angle() + half, StyleFx.DANGER_DARK, 2, A_SHIELD_RIM)
+		if bold:
+			StyleFx.arc(ci, GameView.to_screen(mid), reach * GameView.SCALE, f.angle() - half, f.angle() + half, StyleFx.DANGER_DARK, 2, A_SHIELD_RIM)
+		else:
+			StyleFx.arc(ci, GameView.to_screen(mid), reach * GameView.SCALE, f.angle() - half, f.angle() + half, A_SHIELD_RIM, 1, A_SHIELD_RIM, true)
 
 
 ## Style A: what a boss is about to do (`_telegraphs`), drawn on the floor under the figures in

@@ -469,13 +469,14 @@ static func _bake_ring(rp: int, thick: int, stage: int, squash: float, col: Colo
 ## A drawn arc round layout point `c` (a raised shield, the hold on a caught colleague): `thick`
 ## pixels in `col`'s light and base tones, with a dark row outside and inside and closed ends,
 ## from angle `a0` to `a1`. Its middle is baked on 32 directions, its span in sixteenths; one quad.
-static func arc(ci: CanvasItem, c: Vector2, r: float, a0: float, a1: float, col: Color, thick: int = 2, edge := Color("#14121C")) -> void:
+## `flat` (phase 3, a shield at rest): every row in `col` itself, no light tone and no dark rows.
+static func arc(ci: CanvasItem, c: Vector2, r: float, a0: float, a1: float, col: Color, thick: int = 2, edge := Color("#14121C"), flat := false) -> void:
 	var rp := roundi(r * GameView.A_K)
 	if rp < 3 or a1 <= a0:
 		return
 	var mk := posmod(roundi((a0 + a1) * 0.5 / (TAU / 32.0)), 32)
 	var hk := maxi(roundi((a1 - a0) * 0.5 * 16.0), 1)
-	var key := "a|%d|%d|%d|%d|%s" % [rp, mk, hk, thick, col.to_html(false)]
+	var key := "a|%d|%d|%d|%d|%s|%s|%d" % [rp, mk, hk, thick, col.to_html(false), edge.to_html(false), int(flat)]
 	var tex := _cached(key)
 	if tex == null:
 		var w := 2 * (rp + 3) + 1
@@ -491,6 +492,10 @@ static func arc(ci: CanvasItem, c: Vector2, r: float, a0: float, a1: float, col:
 			for j in range(-1, thick + 1):
 				var px := o + roundi(cos(a) * (rp - j))
 				var py := o + roundi(sin(a) * (rp - j))
+				if flat:
+					if j >= 0 and j < thick:
+						img.set_pixel(px, py, col)
+					continue
 				img.set_pixel(px, py, edge if cap or j < 0 or j == thick else (t[0] if j == 0 else t[1]))
 		tex = _store(key, img)
 	var q := bp(c)
