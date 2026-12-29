@@ -5165,8 +5165,13 @@ func _a_player(fid: String, moved: Vector2, stepped: bool) -> void:
 		clip = "hit"
 		fk = 0
 	elif _a_swing > 0:
-		clip = "strike"
-		fk = 0 if _a_swing > A_SWING_TICKS / 2 else 1
+		# The blow has its windup too: three ticks of it, then the strike and the follow-through.
+		if _a_swing > A_SWING_TICKS - 3 and _afig.meta(fid)["clips"].has("wind"):
+			clip = "wind"
+			fk = 0
+		else:
+			clip = "strike"
+			fk = 0 if _a_swing > (A_SWING_TICKS - 3) / 2 else 1
 	elif walking:
 		clip = "walk"
 		# (walking away from where it shoots: the steps run backwards)
