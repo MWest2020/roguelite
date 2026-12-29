@@ -314,7 +314,11 @@ func ingest() -> void:
 			for k in 26:
 				var a := rng.randf() * TAU
 				var sp := rng.randf_range(120.0, 320.0)
-				_parts.append([c, Vector2(cos(a) * sp, sin(a) * sp - 60.0), rng.randf_range(0.35, 0.7), [pal["paper"], pal["glitch-cyan"], pal["fluorescent"]][rng.randi_range(0, 2)], -1])
+				var spark := [c, Vector2(cos(a) * sp, sin(a) * sp - 60.0), rng.randf_range(0.35, 0.7), [pal["paper"], pal["glitch-cyan"], pal["fluorescent"]][rng.randi_range(0, 2)], -1]
+				# (style A: ten sparks, not twenty-six: the mass and the pieces of the case carry
+				# the burst; the same draws from the stream)
+				if not GameView.style_a or k % 5 < 2:
+					_parts.append(spark)
 			continue
 		_dust.append([c, DUST_LIFE * 1.6, DUST_LIFE * 1.6])
 		for k in PUFF * 3:
@@ -481,12 +485,22 @@ func _impacts_draw() -> void:
 ## Style A: what lies on the floor, drawn by StyleFx.FloorLayer under the figures (so a ring
 ## never crosses a face): every ring, and the light a bursting computer throws on the floor.
 ## Each ring is one baked quad (game/stylea/fx.gd).
+## (the floor a ring may lie on: the room's inside, less the strip at its top that the north
+## wall's face covers in style A's rooms)
+const A_WALL_FACE := 18.0
+func a_floor_rect() -> Rect2:
+	if sim == null or sim.room == null:
+		return Rect2(-4096, -4096, 8192, 8192)
+	var r := GameView.rect(Rect2(sim.room.inner))
+	return Rect2(r.position + Vector2(0, A_WALL_FACE), r.size - Vector2(0, A_WALL_FACE))
+
+
 func a_floor_draw(ci: CanvasItem) -> void:
 	if not visible:
 		return
 	for b in _booms:
 		if b[1] <= 0.0 and b[3]:
-			StyleFx.floor_light(ci, GameView.to_screen_f(b[0]) + Vector2(0, 8), b[2] / BOOM_LIFE)
+			StyleFx.floor_light(ci, GameView.to_screen_f(b[0]) + Vector2(0, 5), b[2] / BOOM_LIFE)
 	for a in _auras:
 		StyleFx.ring(ci, GameView.to_screen(a[0]), a[1] * GameView.SCALE * (1.0 - a[2] / AURA_LIFE), pal["possessed"], 0.25 + 0.75 * a[2] / AURA_LIFE, 2)
 	for r in _rings:

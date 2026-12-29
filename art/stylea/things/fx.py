@@ -806,48 +806,48 @@ def booms() -> None:
     def throw(p, t, far):
         # (pieces fly out and fall: out along their angle, down by t squared)
         for a, d, i in debris[:far]:
-            r = (9 + 17 * d) * t
+            r = (11 + 19 * d) * t
             x = fx_ + math.cos(a) * r
             y = fy - 4 + math.sin(a) * r * 0.75 - 10 * t + 9 * t * t
             _shard(p, min(max(x, 1), n - 4), min(max(y, 1), n - 4), i, BOXR3 if i % 3 else SMOKE)
 
     # 0: a white knot on the screen, three crackles out of it.
     p = Cloud(n, n)
-    for k, (ang, ln) in enumerate(((-2.2, 11), (-0.7, 9), (0.5, 7))):
+    for k, (ang, ln) in enumerate(((-2.2, 15), (-0.7, 13), (0.5, 10), (2.9, 9))):
         _arc(p, fx_, fy - 2, ang, ln, 40 + k, (WHITE, GLITCH[0]))
-    p.mass(lobes(3.4, 2.6, 2, inner, core=4.6), FLASH)
+    p.mass(lobes(4.4, 3.2, 3, inner, core=6.0), FLASH)
     save(p.done(), "fx/boom-0.png")
     # 1: it swells in the screen's cyan, a pale heart low in it; the first pieces leave.
     p = Cloud(n, n)
-    for k, (ang, ln) in enumerate(((-2.5, 17), (-1.2, 15), (-0.3, 13), (0.8, 10))):
+    for k, (ang, ln) in enumerate(((-2.5, 22), (-1.2, 20), (-0.3, 18), (0.8, 14))):
         _arc(p, fx_, fy - 4, ang, ln, 44 + k, (GLITCH[0], GLITCH[1]))
-    p.mass(lobes(7.0, 4.6, 5, core=8.0), GLITCH)
-    p.mass(lobes(3.2, 3.0, 3, inner, core=5.0), FLASH[:3] + [None])
+    p.mass(lobes(9.5, 5.6, 7, core=10.5), GLITCH)
+    p.mass(lobes(4.2, 3.4, 5, inner, core=6.2), FLASH[:3] + [None])
     throw(p, 0.35, 5)
     save(p.done(), "fx/boom-1.png")
     # 2: at its largest: smoke has closed round the light, which shows low and to the left;
     # the pieces of the case at their furthest.
     p = Cloud(n, n)
-    p.mass(lobes(13.0, 6.4, 10, core=12.0, wide=1.15), SMOKE, bites=[(fx_ + 15, fy + 4, 5.0)])
-    p.mass(lobes(6.6, 4.2, 6, _spots(14, 6), core=7.5), GLITCH[:3] + [None], bites=[(fx_ + 8, fy - 14, 4.5)])
-    p.mass(lobes(2.6, 2.6, 4, inner, core=3.8), FLASH[:3] + [None])
+    p.mass(lobes(16.5, 7.6, 13, core=15.0, wide=1.12), SMOKE, bites=[(fx_ + 19, fy + 5, 6.0)])
+    p.mass(lobes(8.6, 5.0, 8, _spots(14, 6), core=9.5), GLITCH[:3] + [None], bites=[(fx_ + 10, fy - 18, 5.5)])
+    p.mass(lobes(3.4, 3.0, 6, inner, core=4.8), FLASH[:3] + [None])
     # (smoke already rolling over the light's upper right)
-    _chunk(p, fx_ + 7, fy - 15, 4.6, SMOKE, 71)
-    _chunk(p, fx_ - 9, fy - 19, 3.4, SOOT, 72)
+    _chunk(p, fx_ + 9, fy - 19, 5.4, SMOKE, 71)
+    _chunk(p, fx_ - 11, fy - 24, 4.2, SOOT, 72)
     throw(p, 0.7, 9)
     for k, (ang, ln) in enumerate(((-2.8, 6), (-0.2, 5))):
-        _arc(p, fx_ + math.cos(ang) * 17, fy - 8 + math.sin(ang) * 12, ang, ln, 48 + k, (GLITCH[0], GLITCH[1]))
+        _arc(p, fx_ + math.cos(ang) * 22, fy - 10 + math.sin(ang) * 14, ang, ln, 48 + k, (GLITCH[0], GLITCH[1]))
     save(p.done(), "fx/boom-2.png")
     # 3: the light dies in it: the smoke taller and torn, darker underneath, three embers.
     p = Cloud(n, n)
-    p.mass(lobes(14.5, 6.6, 14, core=11.5, wide=1.1), SMOKE, bites=[(fx_ + 9, fy + 3, 5.5), (fx_ - 17, fy - 7, 4.0), (fx_ + 13, fy - 25, 3.6)])
-    p.mass(lobes(6.0, 3.6, 8, _spots(14, 6), core=5.0), SOOT, bites=[(fx_ + 7, fy - 1, 3.5)])
-    for k, (dx, dy, r) in enumerate(((-4, -9, 2.4), (4, -13, 1.9), (-1, -17, 1.5))):
+    p.mass(lobes(17.5, 7.6, 17, core=14.0, wide=1.08), SMOKE, bites=[(fx_ + 12, fy + 3, 6.5), (fx_ - 21, fy - 8, 4.6), (fx_ + 15, fy - 31, 4.2)])
+    p.mass(lobes(8.0, 4.5, 11, _spots(14, 6), core=6.5), SOOT, bites=[(fx_ + 9, fy - 3, 4.5)])
+    for k, (dx, dy, r) in enumerate(((-5, -11, 2.8), (5, -16, 2.2), (-1, -22, 1.7))):
         _chunk(p, fx_ + dx, fy + dy, r, GLITCH[:3] + [None], 50 + k)
     throw(p, 1.0, 9)
     save(p.done(), "fx/boom-3.png")
     # 4, 5: the smoke lifts off in ragged pieces and thins to crumbs; the pieces lie where they fell.
-    for k, (dist, size, keep, lift) in enumerate(((15.5, 4.6, 6, 19), (17.5, 2.8, 4, 25))):
+    for k, (dist, size, keep, lift) in enumerate(((19.0, 5.4, 6, 22), (21.0, 3.4, 4, 28))):
         p = Cloud(n, n)
         for i, (a, d, z) in enumerate(up[:keep]):
             y = fy - lift + math.sin(a) * dist * d * 0.7
@@ -863,17 +863,17 @@ def booms() -> None:
     a[0:2, 0:2] = (*WHITE, 255)
     save(a, "fx/spark.png")
     # The light the burst throws on the floor round the wreck (game/stylea/fx.gd floor_light,
-    # under the figures): three pictures of 96 x 48, a flat step of cyan with a stepped edge
+    # under the figures): three pictures of 96 x 48, a flat step of the floor's own teal towards the screen's cyan, with a stepped edge,
     # that shrinks and is gone within the burst's first third. No pattern, no alpha.
     frames = []
     yy, xx = np.mgrid[0:48, 0:96]
-    for rx, ry, tones in ((38.0, 16.0, (C("#0C5F6B"), C("#12A5B0"))), (30.0, 12.0, (C("#0C5F6B"), None)), (22.0, 8.0, (C("#315E70"), None))):
+    for rx, ry, tones in ((40.0, 16.0, (C("#315E70"), C("#3B6379"))), (32.0, 12.0, (C("#315E70"), None)), (20.0, 7.0, (C("#315E70"), None))):
         a = np.zeros((48, 96, 4), np.uint8)
         # (a stepped edge: the ellipse on a grid of 2 x 2)
         ex = ((np.floor(xx / 2) * 2 + 1 - 48) / rx) ** 2 + ((np.floor(yy / 2) * 2 + 1 - 24) / ry) ** 2
         a[ex <= 1.0] = (*tones[0], 255)
         if tones[1] is not None:
-            a[ex <= 0.22] = (*tones[1], 255)
+            a[ex <= 0.3] = (*tones[1], 255)
         frames.append(a)
     save(strip(frames), "fx/boom-floor.png")
 

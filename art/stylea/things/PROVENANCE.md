@@ -79,3 +79,33 @@ each) are drawn in code in `fx.py` since that gate: 13-14 pixels high (two third
 head), one ink outline, a flat shadow, no model. The larger strips of the round before (three
 of them generated) are no longer in the game; how they were made stays in
 `PROVENANCE-familiars.md`, with `familiars.py`, its prompts and its sources, as a record.
+
+**Phase 1c (after the fifth gate, 7.8 and 6 against a goal of 8)**, all drawn in code in `fx.py`
+(no model, nothing generated):
+
+- **Trails**: no longer one solid wedge ("an icicle") but frame A's streaks: three thin lines of
+  light that leave the shot at different heights and lengths, the middle one two pixels high by
+  the shot, each breaking into dashes, and two loose sparks. Same sheets (16 directions x 4 rows).
+- **Shots**: the four-pane parcel is 10 x 8 (was 12 x 10) with the short streaks; the keycap's
+  top is a solid block (its thin frame broke on the slanted directions); the keyboard has two
+  rows of keys in three long blocks; the stress ball is never turned: its face stays upright and
+  it looks where it flies (two pictures, `"face": "mirror"` in the table).
+- **Beams** (`beam`, `label-strip`): the picture is the beam pointing right; the game draws its
+  sixteen directions itself from the bands in `shots.json` `beams` (`game/stylea/shots.gd`
+  `beam_atlas`, the same rule as `beam_colour` here): a pale core, the light cyan, the cyan rim,
+  a row of glow, a rounded head, a tail that narrows, darkens and breaks into dashes.
+- **The computer's burst** (`fx/boom-0..5.png`): ONE mass that grows out of the wreck (its foot
+  stays on the screen): a white knot with crackles, the screen's cyan, smoke in the wreck's grey
+  closing round the light, pieces of the beige case and the grey frame thrown out and falling,
+  the smoke lifting off in ragged pieces. No violet. `fx/boom-floor.png` (3 x 96 x 48) is the
+  step of light it throws on the floor for its first third.
+- **The freed pop** (`fx/puff.png`): a knot that tears open upwards into a leaning wisp and
+  three uneven pieces (it was a round pop opening into eight even beads).
+- **Familiars**: the figures' solid oval shadow (three whole rows; it was a comb of every other
+  pixel).
+- **Who throws what** (`SWAP`, `SIDES`): every shot is built a second time with the sides
+  swapped to match frame A (the player pink with a pale core, the enemy amber with a white
+  core) under `projectiles/a16/swap/`, with `fx/hit-swap.png` and `fx/muzzle-swap.png`;
+  `"sides"` in `shots.json` picks the set (`"game"`: as it is, the default; `"frame-a"`).
+  Change `SIDES` here and rebuild, or edit the one word in `shots.json`.
+- A trail sheet no shot asks for any more is removed by the build (with its `.import`).

@@ -23,7 +23,6 @@ const HIT_DROP := 14.0
 const MUZZLE_DROP := 9.0
 const MUZZLE_OUT := 5.0
 ## Familiars keep this far from the hero's middle and from each other (layout units).
-const FAMILIAR_CLEAR := 21.0
 const FAMILIAR_APART := 13.0
 const PUFF_LIFE := 0.4
 const PUFF_FRAMES := 5
@@ -44,6 +43,9 @@ class FloorLayer extends Node2D:
 
 	func _draw() -> void:
 		if view != null and is_instance_valid(view):
+			# (cut at the floor's edge: a ring does not climb the wall or the furniture on it)
+			RenderingServer.canvas_item_set_custom_rect(get_canvas_item(), true, view.a_floor_rect())
+			RenderingServer.canvas_item_set_clip(get_canvas_item(), true)
 			view.a_floor_draw(self)
 
 	func _exit_tree() -> void:
@@ -521,20 +523,25 @@ static func zap(ci: CanvasItem, a: Vector2, b: Vector2, col: Color) -> void:
 static var _spots: Array[Vector2] = []
 
 
-## Where familiar `k` is drawn (view only; the Core's place does not change): pushed clear of
-## the hero and of the familiars before it, so they stand round him and not in a heap on him.
+## Where familiar `k` is drawn (view only; the Core's place does not change): beside the hero,
+## never in front of or behind his figure (a small thing there is lost against him: it is moved
+## sideways out of the column he stands in), and clear of the familiars before it.
+const FAMILIAR_SIDE := 16.0
 static func familiar_spot(k: int, at: Vector2, hero: Vector2) -> Vector2:
 	if k == 0:
 		_spots.clear()
 	var d := at - hero
-	d.y *= 2.0
-	if d.length() < FAMILIAR_CLEAR:
-		var dir := d.normalized() if d.length() > 0.5 else Vector2.from_angle(2.4 + 1.3 * k)
-		at = hero + Vector2(dir.x, dir.y / 2.0) * FAMILIAR_CLEAR
+	if absf(d.x) < FAMILIAR_SIDE and d.y > -36.0 and d.y < 16.0:
+		var side := signf(d.x) if absf(d.x) > 1.0 else (1.0 if k % 2 == 0 else -1.0)
+		at.x = hero.x + side * FAMILIAR_SIDE
 	for pass_ in 2:
 		for q in _spots:
 			var e := at - q
 			if e.length() < FAMILIAR_APART:
-				at = q + (e.normalized() if e.length() > 0.5 else Vector2.from_angle(1.0 + 2.1 * k)) * FAMILIAR_APART
+				# (apart, and still out of the hero's column)
+				var dir := e.normalized() if e.length() > 0.5 else Vector2.from_angle(1.0 + 2.1 * k)
+				if absf(at.x - hero.x) <= FAMILIAR_SIDE + 0.5:
+					dir = Vector2(0.0, 1.0 if dir.y >= 0.0 else -1.0) if absf(dir.y) > 0.3 else Vector2(signf(at.x - hero.x), 0.0)
+				at = q + dir * FAMILIAR_APART
 	_spots.append(at)
 	return at
