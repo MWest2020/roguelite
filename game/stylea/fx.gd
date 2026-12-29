@@ -17,9 +17,9 @@ const K := 1.0 / GameView.A_K
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const WHITE := Color("#FFFFFF")
 const CYAN := [Color("#A8F0FF"), Color("#2DE2C4"), Color("#12A5B0")]
-## Layout units: a hit drawn this much lower than the game's spot, the flash at the hand this
+## Layout units: a hit drawn this much lower than the game's spot (which is the face of a style A figure: its chest), the flash at the hand this
 ## much lower and further out than the game's muzzle point (7 units from the body's middle).
-const HIT_DROP := 8.0
+const HIT_DROP := 14.0
 const MUZZLE_DROP := 9.0
 const MUZZLE_OUT := 5.0
 ## Familiars keep this far from the hero's middle and from each other (layout units).
