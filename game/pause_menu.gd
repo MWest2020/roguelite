@@ -218,9 +218,9 @@ func _confirm() -> void:
 	var y := box.position.y + 40
 	for line in _wrap_words(_small, 8, tr(q + "_BODY"), box.size.x - 24):
 		_centred(_small, 8, line, y, _c("desk"))
-		y += 10
+		y += AUi.row(10)
 	_answer_buttons(box, [tr("UI_PAUSE_NO"), tr("UI_PAUSE_YES_TITLE" if confirm == "title" else "UI_PAUSE_YES_RESTART")], confirm_yes, _c("alert"))
 	var keys := _wrap_hint(tr("UI_PAUSE_Q_KEYS_TOUCH" if touch_on else "UI_PAUSE_Q_KEYS"), GameView.SIZE.x - 40)
 	AUi.fill(self, Rect2(box.position.x - 1, box.end.y + 1, box.size.x + 2, 5 + keys.size() * 10), _c("ink"))
 	for j in keys.size():
-		_centred(_small, 8, keys[j], box.end.y + 10 + j * 10, _dim())
+		_centred(_small, 8, keys[j], box.end.y + 10 + j * AUi.row(10), _dim())

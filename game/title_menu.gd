@@ -1249,11 +1249,11 @@ func _credits() -> void:
 		var text := tr("UI_CREDITS_TEXT_%d" % k)
 		# A long line (the licences) in the small face, so the page stays one screen.
 		var long := text.length() > 40
-		y += 13 if not long else 11
+		y += AUi.row(13 if not long else 11)
 		for line in _wrap_words(_small if long else _font, 8 if long else 16, text, 390.0):
 			_centred(_small if long else _font, 8 if long else 16, line, y, _c("paper"))
-			y += 12 if not long else 10
-		y += 7
+			y += AUi.row(12 if not long else 10)
+		y += AUi.row(7)
 		k += 1
 	_centred(_font, 16, tr("UI_CREDITS_THANKS"), 184 if GameView.style_a else 198, _c("player"))
 	# The four walking left to right, one after another, their feet on the carpet.
@@ -1446,7 +1446,7 @@ func _slots() -> void:
 		if empty:
 			_say(_font, 20, tr("UI_FRONT_EMPTY"), Vector2(x, y + 4), _c("paper") if on else _dim())
 			for line in _wrap_words(_small, 8, tr("UI_FRONT_EMPTY_LINE"), card.size.x - 20):
-				y += 10
+				y += AUi.row(10)
 				_say(_small, 8, line, Vector2(x, y + 14), _dim())
 		else:
 			var ch: Dictionary = characters[clampi(int(s.get("character", 0)), 0, characters.size() - 1)] if not characters.is_empty() else {}
@@ -1455,10 +1455,10 @@ func _slots() -> void:
 			var rows := [tr("UI_FRONT_RUNS") % int(s.get("runs", 0)), tr("UI_FRONT_BEST") % int(s.get("best_floor", 0)),
 				tr("UI_FRONT_ACH") % [int(s.get("earned", 0)), int(s.get("total", 0))],
 				tr("UI_FRONT_CHALLENGES_DONE") % [s.get("challenges", []).size(), challenges.size()]]
-			y += 48 if GameView.style_a else 52
+			y += AUi.row(48 if GameView.style_a else 52)
 			for r in rows:
 				_say(_small, 8, r, Vector2(x, y), _c("ink"))
-				y += 11
+				y += AUi.row(11)
 			var last := str(s.get("last_played", ""))
 			if not last.is_empty():
 				_say(_small, 8, tr("UI_FRONT_LAST") % last, Vector2(x, card.end.y - 8), _c("coffee") if GameView.style_a else Color(_c("ink"), 0.7))
@@ -1466,7 +1466,7 @@ func _slots() -> void:
 			var b := Rect2(card.position.x, card.end.y + 6, card.size.x, 13)
 			AUi.fill(self, b, _c("ink") if GameView.style_a else _c("night"))
 			AUi.frame(self, b, _c("alert") if on else _c("slate"))
-			_say(_small, 8, tr("UI_FRONT_SHRED"), Vector2(b.position.x + b.size.x / 2.0 - _w(_small, 8, tr("UI_FRONT_SHRED")) / 2.0, b.end.y - 3), _c("alert") if on else _dim())
+			_say(_small, 8, tr("UI_FRONT_SHRED"), Vector2(b.position.x + b.size.x / 2.0 - _w(_small, 8, tr("UI_FRONT_SHRED")) / 2.0, b.end.y - (4.5 if GameView.style_a else 3.0)), _c("alert") if on else _dim())
 			_hits.append([b, "shred", k])
 		_hits.append([card, "slot", k])
 	if state != S.CONFIRM:
@@ -1483,7 +1483,7 @@ func _confirm() -> void:
 	var y := box.position.y + 38
 	for line in _wrap_words(_small, 8, tr("UI_FRONT_SHRED_BODY") % [int(s.get("runs", 0)), int(s.get("earned", 0))], box.size.x - 24):
 		_centred(_small, 8, line, y, _c("desk") if GameView.style_a else _c("wall"))
-		y += 10
+		y += AUi.row(10)
 	var labels := [tr("UI_FRONT_SHRED_NO"), tr("UI_FRONT_SHRED_YES")]
 	for k in 2:
 		var on := (k == 1) == confirm_yes
@@ -1498,9 +1498,9 @@ func _confirm() -> void:
 		var keys := _wrap_hint(tr("UI_FRONT_CONFIRM_KEYS_TOUCH" if touch_on else "UI_FRONT_CONFIRM_KEYS"), GameView.SIZE.x - 40)
 		for j in keys.size():
 			var kw := _w(_small, 8, keys[j])
-			var kp := AUi.to_px(Vector2(floorf((GameView.SIZE.x - kw) / 2.0), box.end.y + 20.0 + j * 10.0))
+			var kp := AUi.to_px(Vector2(floorf((GameView.SIZE.x - kw) / 2.0), box.end.y + 20.0 + j * AUi.row(10.0)))
 			draw_rect(AUi.px_rect(kp.x - 5, kp.y - 9, ceilf(kw * GameView.A_K) + 10, 13), _c("ink"))
-			_centred(_small, 8, keys[j], box.end.y + 20.0 + j * 10.0, AUi.HINT)
+			_centred(_small, 8, keys[j], box.end.y + 20.0 + j * AUi.row(10.0), AUi.HINT)
 		return
 	_hint("UI_FRONT_CONFIRM_KEYS")
 
@@ -1539,7 +1539,7 @@ func _main_menu() -> void:
 	var y := memo.position.y + 24
 	for r in rows:
 		_say(_small, 8, r, Vector2(memo.position.x + 6, y), _c("ink"))
-		y += 11
+		y += AUi.row(11)
 	if GameView.style_a:
 		# (the hero stands on a strip of the office's floor inside the screen)
 		var fl := AUi.snap(Rect2(290, 122, 160, 110))
@@ -1616,14 +1616,15 @@ func _chars() -> void:
 			var pips := stat_pips(ch.get("stats", {}), id)
 			if GameView.style_a:
 				# (pips of 6 x 6 pixels, 9 from one to the next)
-				var o := AUi.to_px(Vector2(r.position.x + 40, y)) - Vector2(0, 7)
+				# (round 2: the squares' middle on the label's: they stood a pixel above it)
+				var o := AUi.to_px(Vector2(r.position.x + 40, y)) - Vector2(0, 6)
 				for p in 6:
 					draw_rect(AUi.px_rect(o.x + p * 9, o.y, 6, 6), _c("uptime-on") if p < pips else _c("uptime-off"))
 				y += 8.25
 				continue
 			for p in 6:
 				draw_rect(Rect2(r.position.x + 40 + p * 7, y - 6, 5, 5), _c("uptime-on") if p < pips else _c("uptime-off"))
-			y += 8
+			y += AUi.row(8)
 		_hits.append([r, "char", k])
 	if not characters.is_empty():
 		var ch: Dictionary = characters[clampi(char_pick, 0, characters.size() - 1)]
@@ -1642,7 +1643,7 @@ func _chars() -> void:
 			return
 		for line in _wrap_words(_small, 8, tr(str(ch.get("desc", ""))) + "  " + start, 440.0):
 			_say(_small, 8, line, Vector2(20, y), _c("desk"))
-			y += 10
+			y += AUi.row(10)
 	_hint("UI_FRONT_CHARS_KEYS")
 
 
@@ -1686,6 +1687,10 @@ func _seed_screen() -> void:
 		AUi.fill(self, r, _c("ink") if GameView.style_a else _c("night"))
 		AUi.frame(self, r, _c("player") if here else _c("slate"))
 		if k < seed_entry.length():
+			if GameView.style_a:
+				# (round 2: one face; a digit has its own colour, AUi.code)
+				AUi.code(self, _font, Vector2(floorf(r.get_center().x - AUi.code_w(_font, seed_entry[k], 20) / 2.0), r.end.y - 8.25), seed_entry[k], 20, _c("paper"))
+				continue
 			GameView.code_face = true
 			_centred(_font, 20, seed_entry[k], r.end.y - 6.0, _c("paper"), r.get_center().x)
 			GameView.code_face = false
@@ -1733,9 +1738,13 @@ func _seed_screen() -> void:
 		else:
 			# The big face at 20: there M and N, Z and 2, S and 5 stay apart (at 16 its M reads as
 			# an N; in the small face Z and 2 are near twins).
-			GameView.code_face = true
-			_centred(_font, 20, RngStreams.ALPHABET[k], r.end.y - 5.0, _c("player") if on else _c("paper"), mid_x(r))
-			GameView.code_face = false
+			if a:
+				var ch: String = RngStreams.ALPHABET[k]
+				AUi.code(self, _font, Vector2(floorf(mid_x(r) - AUi.code_w(_font, ch, 20) / 2.0), r.end.y - 6.75), ch, 20, _c("player") if on else _c("paper"), _c("player") if on else AUi.DIGIT)
+			else:
+				GameView.code_face = true
+				_centred(_font, 20, RngStreams.ALPHABET[k], r.end.y - 5.0, _c("player") if on else _c("paper"), mid_x(r))
+				GameView.code_face = false
 		# The hit rect closes the gaps, so a tap between two keys is never lost.
 		_hits.append([r.grow_individual(2, 2, 2, 2), "seedkey", k])
 	var by := ky + SEED_ROWS * pitch.y + (3.0 if a else 4.0)
@@ -1755,18 +1764,23 @@ func _seed_screen() -> void:
 			# The label small, the day's code in the big face (as the boxes: no look-alikes).
 			var label := tr("UI_FRONT_SEED_DAILY")
 			var lw := _w(_small, 8, label)
-			GameView.code_face = true
-			var x := r.position.x + floorf((r.size.x - lw - 6.0 - _w(_font, 20, daily_code)) / 2.0)
-			_say(_font, 20, daily_code, Vector2(x + lw + 6.0, r.end.y - 5.0), col)
-			GameView.code_face = false
-			_say(_small, 8, label, Vector2(x, r.end.y - 8.0), col)
+			if a:
+				var dx := r.position.x + floorf((r.size.x - lw - 6.0 - AUi.code_w(_font, daily_code, 20)) / 2.0)
+				AUi.code(self, _font, Vector2(dx + lw + 6.0, r.end.y - 6.75), daily_code, 20, col, col if on else AUi.DIGIT)
+				_say(_small, 8, label, Vector2(dx, r.end.y - 6.75), col)
+			else:
+				GameView.code_face = true
+				var x := r.position.x + floorf((r.size.x - lw - 6.0 - _w(_font, 20, daily_code)) / 2.0)
+				_say(_font, 20, daily_code, Vector2(x + lw + 6.0, r.end.y - 5.0), col)
+				GameView.code_face = false
+				_say(_small, 8, label, Vector2(x, r.end.y - 8.0), col)
 		_hits.append([r.grow_individual(2, 2, 2, 2), "seeddaily" if k == 0 else "seedgo", 0])
 	# The help lines; a notice ("A seed has 8 characters.") takes their place while it shows.
 	var y := by + (31.5 if a else 34.0)
 	if _notice_t <= 0.0 or _notice.is_empty():
 		for line in _wrap_words(_small, 8, tr("UI_FRONT_SEED_HELP"), 440.0):
 			_centred(_small, 8, line, y, _c("desk"))
-			y += 10
+			y += AUi.row(10)
 	_hint("UI_FRONT_SEED_KEYS")
 
 
@@ -1857,16 +1871,16 @@ func _challenges() -> void:
 	var y := panel.position.y + 30
 	for line in _wrap_words(_font, 16, tr(str(c.get("name", ""))), panel.size.x - 16):
 		_say(_font, 16, line, Vector2(x, y), _c("ink"))
-		y += 13
+		y += AUi.row(13)
 	y += 3
 	for line in _wrap_words(_small, 8, tr(str(c.get("desc", ""))), panel.size.x - 16):
 		_say(_small, 8, line, Vector2(x, y), _c("ink"))
-		y += 10
+		y += AUi.row(10)
 	y += 6
 	for line in rule_lines(c):
 		for part in _wrap_words(_small, 8, "- " + line, panel.size.x - 16):
 			_say(_small, 8, part, Vector2(x, y), _c("slate"))
-			y += 10
+			y += AUi.row(10)
 	var goal := tr("UI_FRONT_GOAL") % int(c.get("goal_floor", 1))
 	if done.has(str(c.get("id", ""))):
 		goal += "  " + tr("UI_FRONT_DONE")

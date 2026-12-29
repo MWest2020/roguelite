@@ -57,6 +57,13 @@ static func snap(r: Rect2) -> Rect2:
 	return Rect2(a / GameView.A_K, (b - a) / GameView.A_K)
 
 
+## Phase 1c, round 2 (the gate: "text on uneven lines"): a row height or a gap of `h` layout
+## units as whole buffer pixels (10 units are 13 1/3 pixels: every row 13 apart, never 13 then
+## 14). With the look off: `h`.
+static func row(h: float) -> float:
+	return roundf(h * GameView.A_K) * PX if GameView.style_a else h
+
+
 ## A rectangle given in buffer pixels, as layout units.
 static func px_rect(x: float, y: float, w: float, h: float) -> Rect2:
 	return Rect2(x * PX, y * PX, w * PX, h * PX)
@@ -241,6 +248,32 @@ static func bust(ci: CanvasItem, pack: ThemePack, ch: Dictionary, at: Vector2, s
 	ci.draw_rect(Rect2(o + Vector2(2, 2) * PX, size), bg)
 	ci.draw_texture_rect_region(f.texture(id), Rect2(o + Vector2(2, 2) * PX, size), src)
 	return size + Vector2(4, 4) * PX
+
+
+## Phase 1c, round 2 (the gate: "a second, narrow typeface appears for seeds"): a seed's code in
+## the one caps face at twice its size, baseline starting at `at`. The seed alphabet has no 0,
+## 1, I, L or O; what is left alike in this face (Z and 2, S and 5, B and 8) is kept apart by
+## colour as well as shape: letters in `letters`, digits in DIGIT (or `digits`).
+const DIGIT := Color("#A8F0FF")
+static func code(ci: CanvasItem, font: Font, at: Vector2, code_text: String, font_size: int, letters: Color, digits := DIGIT) -> void:
+	var was := GameView.code_face
+	GameView.code_face = false
+	var x := at.x
+	for ch in code_text:
+		GameView.text(ci, font, Vector2(x, at.y), ch, font_size, digits if ch.is_valid_int() else letters)
+		x += GameView.text_size(font, ch, font_size).x
+	GameView.code_face = was
+
+
+## The width of code() in layout units.
+static func code_w(font: Font, code_text: String, font_size: int) -> float:
+	var was := GameView.code_face
+	GameView.code_face = false
+	var w := 0.0
+	for ch in code_text:
+		w += GameView.text_size(font, ch, font_size).x
+	GameView.code_face = was
+	return w
 
 
 ## A texture with its top left corner on a buffer pixel.
