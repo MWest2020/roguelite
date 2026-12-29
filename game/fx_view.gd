@@ -552,9 +552,11 @@ func a_floor_draw(ci: CanvasItem) -> void:
 		_a_telegraphs(ci)
 	var en := sim.enemies
 	for e in en.count:
-		# A hurried colleague (a rally's haste): a ring at its feet that steps wider and back.
+		# A hurried colleague (a rally's haste): a ring at its feet that steps wider and back. (Phase 2:
+		# in the possession's violet, not the enemy shots' pink: both gate reviewers read pink loops
+		# round a colleague's legs as stray shots; it marks a state, it does not hurt.)
 		if en.alive[e] != 0 and en.haste[e] > 0.0:
-			StyleFx.ring(ci, GameView.to_screen(en.pos[e]) + Vector2(0, 8), 7.0 + (1.5 if int(sim.tick / 8) % 2 == 0 else 0.0), StyleFx.DANGER, 1.0, 2, 0.6)
+			StyleFx.ring(ci, GameView.to_screen(en.pos[e]) + Vector2(0, 8), 7.0 + (1.5 if int(sim.tick / 8) % 2 == 0 else 0.0), A_HASTE, 1.0, 2, 0.6)
 	# The Super Senior's aura: a ring on the floor at its reach, torn and whole by turns.
 	if sim.senior_tier > 0 and sim.senior_tier <= (sim.senior_cfg.get("tiers", []) as Array).size():
 		var tier: Dictionary = sim.senior_cfg.get("tiers", [])[sim.senior_tier - 1]
@@ -602,6 +604,8 @@ func _a_bodies(c: Vector2, r: float) -> Array:
 
 
 ## Buffer pixels a boss and a colleague stand (docs/reference/style-a.md §5).
+## Phase 2: the ring of a hurried colleague (a rally's haste), the palette's violet.
+const A_HASTE := Color("#B14DFF")
 const A_BOSS_H := 68.0
 const A_FOE_H := 50.0
 
@@ -1266,8 +1270,10 @@ func _shields_and_haste() -> void:
 		var c := GameView.to_screen(mid)
 		var rad := reach * GameView.SCALE
 		if GameView.style_a:
-			# (a raised shield: a drawn arc with a dark edge and closed ends)
-			StyleFx.arc(self, c, rad, f.angle() - half, f.angle() + half, face_c, 2)
+			# (a raised shield: a drawn arc with closed ends, in the enemy's pink with a rim of its
+			# own dark pink: phase 2's gate read the paper-white arc with an ink edge as the
+			# player's, white and cyan are the player's side, §4)
+			StyleFx.arc(self, c, rad, f.angle() - half, f.angle() + half, StyleFx.DANGER, 2, StyleFx.DANGER_DARK)
 			continue
 		draw_arc(c, rad, f.angle() - half, f.angle() + half, 16, ink, 4.0)
 		draw_arc(c, rad, f.angle() - half, f.angle() + half, 16, face_c, 2.0)

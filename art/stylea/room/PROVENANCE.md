@@ -80,3 +80,31 @@ Prompt (`prompts/chairs.txt`):
 Phase 1b, second pass (round 3 of the gate, 29 Dec 2026), drawn by `build.py`, no model: the wall in grey-green with ragged worn corners (no straight tone break, no patch); one tile in four without its bevel's light; the desk top under a lit screen takes the screen's hue (`spill`); `wall-clock.png` and `wall-vent.png` (the base's wall pieces on their own, for a closet's inner wall faces).
 
 Phase 1b, third pass (round 4 of the gate, 29 Dec 2026), no model: `title.py` builds `stylea/title/title.png` from the room kit and lights it by the game's rules (`light_check.py`); it replaces the generated title scene of `art/stylea/things/` (that pipeline's `title()` still writes the same path when it is run: run `title.py` after it, or drop its call). The floor's joints are one step lighter (`#213845`).
+
+## Phase 2 (29 Dec 2026): the departments of floors 2-4
+
+`build.py` `LOOKS` draws three more sets of bases on the Helpdesk's geometry and measures (the tile, the wall, the skirting, the border, the void): `room/open/`, `room/hr/`, `room/marketing/`, each `base.png`, `base-1.png`, `base-2.png`, `base-bare.png` (a closet or a hall), `front-wall.png` (the Helpdesk's border; without it the game would draw its own department strip) and `inner-face.png` (the department's plaster on a closet's or hall's inner walls). Only the materials differ, all of them palette colours (no colour added):
+
+- **Open plan** (floor 2): a slate carpet tile `#3A3F4E` with a `#415161` bevel on every tile and `#2B3140` joints; light grey plaster `#828C91`. On the wall: night-city windows (wide and narrow), a hanging plant, a wall screen with a chart (its halo on the plaster), a planning board, the Helpdesk's clock.
+- **HR** (floor 3): a burgundy carpet tile `#5A1A26` with a `#72301A` bevel and `#302A2F` joints; warm grey-brown plaster `#6C5949`. On the wall: staff lockers and a glass-door cabinet (standing on the floor line), a sunset and a hills picture, a fire alarm, a framed portrait, a notice board, a first-aid box, the clock.
+- **Marketing** (floor 4): a deep teal tile `#213845` (the Helpdesk's joint colour; the light table per look gives it a tile's ramps) with `#284350` bevel, `#15242D` joints and a diagonal accent: faint stripes of `#284350` every 40 pixels and a pair of brand-teal `#0C5F6B` stripes every 224, never on a joint; blue-grey plaster `#6A7182`. On the wall: a pink neon heart and a violet video screen (each with a flat muted-purple halo on the plaster, `#75617F`, a two-pixel checker edge), a ring light on its tripod (standing), a sticky-note wall, a star award, colour swatches, a rising chart. `props/rainbow.png` and `-lit` (the floor's rainbow note, 28 x 28) come from the same sheet.
+
+The light: `light.py` `LOOK_RAMPS` gives each department its own table (`light.json` `looks`; `game/stylea/glow_view.gd` swaps it in by the floor's look): the floor tints close to the tile's value, joints a step darker, the plaster lighter in its own family under a screen, the dark in close steps of the material's own hue. The Helpdesk's rows and every floor-1 picture are unchanged (compared byte for byte).
+
+### src/decor-open.jpg, src/decor-hr.jpg, src/decor-marketing.jpg
+
+- **Model:** agy `generate_image`, called by `gen.sh`. **Date:** 29 Dec 2026. **References:** `frames/frame-a-pixel-office.jpg`, `slices/src/room-a.jpg`.
+- **Tries:** `decor-open` one; `decor-hr` and `decor-marketing` two each (the first calls of each failed at the service with "no capacity", no picture).
+- **Edits:** none on the pictures (saved as delivered, JPEG 1344 x 756). Cut by `build.py` `look_pieces` (reading order by the sheet's halves: its pieces hang at different heights), each to its width by dropping whole rows and columns, to the palette, the wall pieces' edge in the joint colour (no ink, as the Helpdesk's wall pieces).
+- **Prompts:** `prompts/decor-open.txt`, `prompts/decor-hr.txt`, `prompts/decor-marketing.txt` (eight wall pieces each, in two rows, on flat green; no text, letters or logos; no game, studio or artist named).
+
+### After the gate of floor 2, round 1 (29 Dec 2026)
+
+- The open floor's first tile `#3F4D4A` and bevel `#5A5C50` were the amber pool's own tones (the pools vanished); it is a slate carpet now, `#3A3F4E` / `#415161` / `#2B3140`, the pool `#3F4D4A` then `#5A5C50` on it.
+- A department's tiles are all alike: every tile has its bevel, no whole lighter tile, no grain (random bevels and dots read as scratches). The Helpdesk keeps its own.
+- The dark band along a department's walls is flat steps of the floor's own hue with a seam of a pixel or two (`light.json` `look_geo` `dark_seam` 0.05; the Helpdesk's 0.3).
+- The beam's far stretch on the open floor is the violet-grey `#483B58` (the Helpdesk's `#3D4768` read as an indigo tongue); on HR's carpet `#483B58` too (a deep violet read as a purple rug, the wine `#7A1848` as a pink one).
+- HR's amber pool is `#7A4A3A`, `#86523A`, `#AE7450`: not the carpet's own bevel.
+- The wall halos on a department's plaster have one colour on both sides of every wide seam (no grain), and amber is warm on the light plaster (`#C8B48E`, `#E0CBA3`).
+- What hangs on a department's wall stands in the Helpdesk's three slots only (x 262, 358, 480): the game's wall furniture, the corner plants and the lore terminal take the rest. The felt panel and the shelf are no longer hung (the felt read as an empty frame).
+- Marketing's frame border is slate (`#2B3140`, `#3A3F4E`): the Helpdesk's teal trim is its floor tile. The band round inner walls follows (`game/room_view.gd` `A_BAND`), and a department's closet hangs one clock.

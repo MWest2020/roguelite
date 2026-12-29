@@ -755,6 +755,11 @@
   "src/de-programmeur-act.jpg",
   "src/de-programmeur-blow.png"
  ],
+ "de-recruiter-fix": [
+  "src/de-recruiter-walk.jpg",
+  "src/de-recruiter-act.jpg",
+  "src/de-recruiter-blow.jpg"
+ ],
  "de-moderator-fix": [
   "src/de-moderator-walk.jpg",
   "src/de-moderator-act.jpg",

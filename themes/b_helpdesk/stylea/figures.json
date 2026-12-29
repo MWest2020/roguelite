@@ -1,5 +1,5 @@
 {
- "_doc": "Style A's figures (art/stylea/figures/build.py writes this file; docs/reference/style-a.md \u00a76). Per figure: the sheet (three rows: s side facing right, d to the viewer, u from behind; `cols` columns), the cell, the foot point in a cell (the soles' middle; the sprite's lowest row is the row above foot y), the standing height, the stride (pixels the body travels per walk frame), the clips (clip -> columns) and, for what is possessed, a second sheet with only what glows. Clips: walk (eight), idle [ready stance, its breath], wind (a hero: [pull-back]; others: [way in, hold, hold'], the way in three ticks, then the holds alternate), strike [contact, the held contact's second drawing, the drawing between contact and recovery, recovery] (contact 4 ticks, then the two contact drawings alternate every 4 ticks while the strike lasts, the in-between 3 ticks, the recovery the rest), recover [the drawing between recovery and idle] (3 ticks before idle), hit [recoil, stagger, way back up], freed or down. A boss's other attacks are in \"moves\": per attack id its own sheet (and glow sheet), that sheet's cell and foot point, and its clips wind [way in, hold, hold'], strike (four drawings, as the clip strike) and recover (one); an attack not listed plays the figure's own clips. Heroes have anchors (art/stylea/figures/anchors.py): per zone and row the point in the cell, per column, where a worn item attaches (buffer pixels, cell coordinates).",
+ "_doc": "Style A's figures (art/stylea/figures/build.py writes this file; docs/reference/style-a.md \u00a76). Per figure: the sheet (three rows: s side facing right, d to the viewer, u from behind; `cols` columns), the cell, the foot point in a cell (the soles' middle; the sprite's lowest row is the row above foot y), the standing height, the stride (pixels the body travels per walk frame), the clips (clip -> columns) and, for what is possessed, a second sheet with only what glows. Clips: walk (eight), idle [ready stance, its breath], wind (a hero: [pull-back]; others: [way in, hold, hold'], the way in three ticks, then the holds alternate), strike [contact, the held contact's second drawing, the drawing between contact and recovery, recovery] (contact 4 ticks, then the two contact drawings alternate every 4 ticks while the strike lasts, the in-between 3 ticks, the recovery the rest), recover [the drawing between recovery and idle] (3 ticks before idle), hit [recoil, stagger, way back up], freed or down. A boss's other attacks are in \"moves\": per attack id its own sheet (and glow sheet), that sheet's cell and foot point, and its clips wind [way in, hold, hold'], strike (four drawings, as the clip strike) and recover (one); an attack not listed plays the figure's own clips. Heroes have anchors (art/stylea/figures/anchors.py): per zone and row the point in the cell, per column, where a worn item attaches (buffer pixels, cell coordinates). Phase 2 (art/stylea/figures/skins.py): `skins` (name -> sheet, glow and moves in the figure's own layout), `variants` (corruption stage -> skin) and `phase` ({below, skin}: a boss's look under that share of its hit points).",
  "figures": {
   "eerstelijns": {
    "sheet": "figures/eerstelijns.png",
@@ -21946,8 +21946,8 @@
      15
     ]
    },
-   "glow": "figures/de-stagiair-glow.png",
    "mirror_du": false,
+   "glow": "figures/de-stagiair-glow.png",
    "variants": {
     "1": "c1"
    },
@@ -22019,6 +22019,7 @@
     ]
    },
    "strike_loop": false,
+   "mirror_du": false,
    "glow": "figures/de-postbode-glow.png",
    "hand": {
     "s": [
@@ -22034,7 +22035,6 @@
      -46
     ]
    },
-   "mirror_du": false,
    "variants": {
     "1": "c1"
    },
@@ -22105,6 +22105,7 @@
      15
     ]
    },
+   "mirror_du": false,
    "glow": "figures/boss-manager-glow.png",
    "moves": {
     "memo_ring": {
@@ -22177,8 +22178,7 @@
      16,
      -68
     ]
-   },
-   "mirror_du": false
+   }
   },
   "boss-hr": {
    "sheet": "figures/boss-hr.png",
@@ -22240,6 +22240,7 @@
      15
     ]
    },
+   "mirror_du": false,
    "glow": "figures/boss-hr-glow.png",
    "moves": {
     "form_burst": {
@@ -22312,8 +22313,7 @@
       19
      ]
     }
-   },
-   "mirror_du": false
+   }
   },
   "boss-kater": {
    "sheet": "figures/boss-kater.png",
@@ -22541,6 +22541,8 @@
      15
     ]
    },
+   "mirror_du": false,
+   "strike_loop": false,
    "glow": "figures/de-projectmanager-glow.png",
    "hand": {
     "s": [
@@ -22556,7 +22558,6 @@
      -49
     ]
    },
-   "mirror_du": false,
    "variants": {
     "1": "c1"
    },
@@ -22627,6 +22628,7 @@
      15
     ]
    },
+   "strike_loop": false,
    "glow": "figures/de-scrum-master-glow.png",
    "hand": {
     "s": [
@@ -22712,6 +22714,7 @@
      15
     ]
    },
+   "mirror_du": false,
    "glow": "figures/de-developer-glow.png",
    "hand": {
     "s": [
@@ -22727,7 +22730,6 @@
      -49
     ]
    },
-   "mirror_du": false,
    "variants": {
     "1": "c1"
    },
@@ -22798,6 +22800,7 @@
      15
     ]
    },
+   "mirror_du": false,
    "glow": "figures/de-programmeur-glow.png",
    "hand": {
     "s": [
@@ -22813,7 +22816,6 @@
      -41
     ]
    },
-   "mirror_du": false,
    "variants": {
     "1": "c1"
    },
@@ -22884,6 +22886,7 @@
      15
     ]
    },
+   "mirror_du": false,
    "glow": "figures/boss-ambitie-glow.png",
    "moves": {
     "ambitie_dash": {
@@ -22984,8 +22987,7 @@
      12,
      -65
     ]
-   },
-   "mirror_du": false
+   }
   },
   "de-printer": {
    "sheet": "figures/de-printer.png",
@@ -23168,6 +23170,7 @@
      15
     ]
    },
+   "mirror_du": false,
    "glow": "figures/de-recruiter-glow.png",
    "variants": {
     "1": "c1"
@@ -23177,8 +23180,7 @@
      "sheet": "figures/de-recruiter-c1.png",
      "glow": "figures/de-recruiter-glow.png"
     }
-   },
-   "mirror_du": false
+   }
   },
   "de-jurist": {
    "sheet": "figures/de-jurist.png",
@@ -23240,6 +23242,7 @@
      15
     ]
    },
+   "mirror_du": false,
    "glow": "figures/de-jurist-glow.png",
    "hand": {
     "s": [
@@ -23263,8 +23266,7 @@
      "sheet": "figures/de-jurist-c1.png",
      "glow": "figures/de-jurist-glow.png"
     }
-   },
-   "mirror_du": false
+   }
   },
   "de-moderator": {
    "sheet": "figures/de-moderator.png",
@@ -23326,6 +23328,7 @@
      15
     ]
    },
+   "mirror_du": false,
    "glow": "figures/de-moderator-glow.png",
    "hand": {
     "s": [
@@ -23349,8 +23352,7 @@
      "sheet": "figures/de-moderator-c1.png",
      "glow": "figures/de-moderator-glow.png"
     }
-   },
-   "mirror_du": false
+   }
   },
   "boss-klant": {
    "sheet": "figures/boss-klant.png",
@@ -23412,6 +23414,7 @@
      15
     ]
    },
+   "mirror_du": false,
    "glow": "figures/boss-klant-glow.png",
    "moves": {
     "ask_manager": {
@@ -23526,8 +23529,7 @@
      20,
      -60
     ]
-   },
-   "mirror_du": false
+   }
   }
  }
 }

@@ -5168,12 +5168,15 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	if _a_state.size() > 512:
 		_a_state.clear()
 	if not _a_state.has(id):
-		_a_state[id] = ["d", 0.0, false, "idle", 0, -1, -1, -1000, -1, StyleFigures.facing(), false, "", Vector2.ZERO, false, -1]
+		_a_state[id] = ["d", 0.0, false, "idle", 0, -1, -1, -1000, -1, StyleFigures.facing(), false, "", Vector2.ZERO, false, -1, ""]
 	var st: Array = _a_state[id]
 	# The world holds (a hit-stop, a pause): the figure holds its frame, it does not fall to idle.
 	# (phase 2: the floor's corruption stage and a boss's late phase may give it another skin)
 	var skin := _afig.skin_for(fid, maxi(_stage, 0), en.hp[k] / maxf(en.max_hp[k], 0.001))
-	if not stepped and s.region_enabled and s.texture == _afig.texture(fid, skin):
+	# (a hold keeps the skin it showed: a hit that starts a hit-stop may take a boss under its
+	# phase's share, and the hold must not redraw it; st[15], the last skin shown)
+	if not stepped and s.region_enabled and s.texture == _afig.texture(fid, str(st[15])):
+		skin = str(st[15])
 		# (a pounce's push-off or stretch holds as it was drawn, st[14])
 		if int(st[14]) >= 0:
 			_afig.show(s, fid, st[0], "launch", int(st[14]), st[2], skin)
@@ -5321,6 +5324,7 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	elif clip == "recover":
 		mv = str(st[11])
 	st[14] = launch_k if mv.is_empty() else -1
+	st[15] = skin
 	if mv.is_empty() and launch_k >= 0:
 		_afig.show(s, fid, st[0], "launch", launch_k, st[2], skin)
 	elif mv.is_empty():
@@ -5638,4 +5642,9 @@ func _a_freed_step(dt: float) -> void:
 			_a_freed.remove_at(i)
 			continue
 		_afig.show(fs, str(f[3]), str(f[4]), "freed", 0 if float(f[1]) < span * 0.45 else 1, fs.flip_h)
-		(fs.material as ShaderMaterial).set_shader_parameter("level", clampi(int(out * 16.0) + 1, 0, 16) if out >= 0.0 else 0)
+		# (phase 2, both gate reviewers: the ordered dither read as a dot-mesh ghost; it leaves by
+		# flicker now, style-a.md §1: the whole drawing on or off, more often off as it goes,
+		# never a pattern in its pixels)
+		var k := int(float(f[1]) * 20.0)
+		fs.visible = out < 0.0 or (k % 3 != 0 if out < 0.5 else k % 3 == 0)
+		(fs.material as ShaderMaterial).set_shader_parameter("level", 0)

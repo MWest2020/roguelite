@@ -481,6 +481,10 @@ def enemy_shots(hue: str = "pink", swap: bool = False) -> None:
     sc = Scene().poly(dia(7.5), ramp=_face(H))
     sc.rect(-1, -4.5, 1, 1, hot).rect(-1, 2.2, 1, 4, hot)
     shot("e-objection", sc, "pink", turn=False)
+    # The Fungus's spore (floor 4's spawner): a pale pod with three dark seeds in it.
+    sc = Scene().disc(0, 0, 5.4, ramp=_face(H))
+    sc.rect(-3, -2, -1, 0, dark).rect(1, -3, 3, -1, dark).rect(-1, 1, 1, 3, dark)
+    shot("e-spore", sc, "pink", turn=False)
 
 
 # ------------------------------------------------------------------ the player's shots (cyan-white)
