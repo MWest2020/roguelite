@@ -5424,17 +5424,22 @@ func _a_release() -> Dictionary:
 				_a_rel_cache[keys[order[j]]] = []
 			continue
 		var levels := StyleShots.fan_levels(order.size(), gap)
+		# (how far the hero is from the thrower when it throws: a shot is never drawn so far ahead
+		# that its picture reaches the hero before it does, StyleShots.ahead_fit; decided now, so
+		# nothing jumps later)
+		var hero_d: float = en.pos[k].distance_to(sim.player_pos) * GameView.SCALE
 		for j in order.size():
-			_a_rel_cache[keys[order[j]]] = [hand, StyleShots.FAN_R0 + levels[j] * StyleShots.FAN_STEP]
+			var i: int = order[j]
+			var dir := (es.vel[i] as Vector2).normalized()
+			var lead := StyleShots.FAN_R0 + levels[j] * StyleShots.FAN_STEP
+			var along := maxf(hand.dot(dir), 0.0)
+			var f := StyleShots.ahead_fit(hero_d, es.vel[i].length() * GameView.SCALE, lead / GameView.A_K + along)
+			_a_rel_cache[keys[i]] = [hand - dir * along * (1.0 - f), lead * f]
 	for i in keys:
 		var c: Array = _a_rel_cache.get(keys[i], [Vector2.ZERO, 0.0])
 		if c.is_empty():
 			continue
-		var shift := StyleShots.release_shift(c[0], (es.vel[i] as Vector2).normalized(), c[1], es.age[i], es.vel[i].length() * GameView.SCALE)
-		# Near the hero the picture comes onto the true shot gradually (it never jumps): all of it
-		# from A_SHOT_NEAR in, none of it from four times that out.
-		var d: float = es.pos[i].distance_to(sim.player_pos)
-		out[i] = shift * StyleShots.near_fade(d, A_SHOT_NEAR)
+		out[i] = StyleShots.release_shift(c[0], (es.vel[i] as Vector2).normalized(), c[1], es.age[i], es.vel[i].length() * GameView.SCALE)
 	# (what was fired more than YOUNG ago is forgotten)
 	# (and a tick ahead of the clock is a run before this one)
 	if _a_rel_cache.size() > 128:

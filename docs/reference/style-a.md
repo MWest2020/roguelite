@@ -129,8 +129,10 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   behind it, so a shot is never shown later than it is (`StyleShots.fan_levels`, `release_shift`).
   A ring (eight shots and more) and a wall keep the older rule: they leave the body, under the
   figures for their first moments, so a ring round a boss never lies over her.
-  Who threw it, the hand and the step are decided once, when it is fired. Near the hero the
-  picture comes onto the true shot smoothly (all of it within 60 world units, `near_fade`).
+  Who threw it, the hand and the step are decided once, when it is fired. A shot thrown at a
+  hero close by keeps only as much of its step and of its hand's lead as lets its picture land on
+  the true shot short of where he stood (`ahead_fit`, decided at the throw, so nothing jumps or
+  goes back; a hero who runs at the shot may see it reach him a moment early, never late).
 - **A player's item shot** is the thing itself in its shape and details, drawn in the cyan-white
   ramp (a light thing white, a dark one pale cyan, small dark parts deep cyan) with the cyan rim
   and glow (phase 1d: the stress ball was yellow, the keyboard beige).
