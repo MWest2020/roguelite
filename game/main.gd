@@ -5048,6 +5048,10 @@ const A_FLY_STEP := 1.0
 const A_SHOT_NEAR := 60.0
 ## Ticks of a throw made while walking (`clips.throw`): the arm back, out, and its return.
 const A_THROW_TICKS := 9
+## Phase 1d: per enemy shot (its fire point and tick) the hand offset and the lead decided when it
+## was fired (_a_release), and the shifts of the last frame (the HUD keeps clear of the drawn shot).
+var _a_rel_cache := {}
+var _a_rel_last := {}
 ## Ticks between two turns of a hero that looks where it walks (where it aims, it turns at once).
 const A_WALK_TURN := 6
 
@@ -5058,6 +5062,9 @@ func _a_setup() -> void:
 	_awear = StyleWear.open(pack)
 	# The hitbox's mark: under the HUD, only while an enemy shot is a threat (hitbox_view.gd ARing).
 	_hitbox.a_under(_hud, _awear)
+	_hud.shot_shift = func() -> Dictionary: return _a_rel_last
+	# (fan levels of every attack this theme has, worked out now and not in the frame of a throw)
+	StyleShots.warm(pack)
 	# (phase 1d: the down card keeps clear of the colleagues just freed too: their feet, screen)
 	_hud.freed_feet = func() -> Array:
 		var out := []
@@ -5353,40 +5360,45 @@ func _a_release() -> Dictionary:
 	var es := sim.eshots
 	var en := sim.enemies
 	var groups := {}
+	var keys := {}
 	for i in es.count:
 		if es.age[i] >= StyleShots.YOUNG or es.dead[i] != 0:
 			continue
-		var src: int = es.src[i]
-		if src < 0:
-			out[i] = Vector2.ZERO
-			continue
 		var at: Vector2 = es.pos[i] - es.vel[i] * es.age[i]
+		var key := "%d|%d|%d" % [roundi(at.x), roundi(at.y), sim.tick - roundi(es.age[i] * CoreSim.TICKS_PER_SECOND)]
+		keys[i] = key
+		if _a_rel_cache.has(key):
+			continue
+		# (first seen: who threw it, decided once; a shot that no colleague threw, or a figure
+		# without a sheet, is drawn where it is)
+		var src: int = es.src[i]
 		var k := -1
 		var best := INF
 		for e in en.count:
-			if en.alive[e] == 0 or en.type[e] != src:
+			if src < 0 or en.alive[e] == 0 or en.type[e] != src:
 				continue
 			var d: float = at.distance_to(en.pos[e])
 			if d < best and d <= en.radius[e] + 40.0:
 				best = d
 				k = e
-		if k < 0:
-			out[i] = Vector2.ZERO
+		var t: int = en.type[k] if k >= 0 else -1
+		var fid: String = _afig_ids[t] if t >= 0 and t < _afig_ids.size() else ""
+		if k < 0 or fid.is_empty() or not _a_state.has(en.id[k]):
+			_a_rel_cache[key] = [Vector2.ZERO, 0.0]
 			continue
-		var key := k * 100000 + int(round(es.age[i] * CoreSim.TICKS_PER_SECOND))
-		if not groups.has(key):
-			groups[key] = []
-		(groups[key] as Array).append(i)
-	for key in groups:
-		var k: int = int(key) / 100000
-		var list: Array = groups[key]
-		var t: int = en.type[k]
-		var fid: String = _afig_ids[t] if t < _afig_ids.size() else ""
-		if fid.is_empty() or not _a_state.has(en.id[k]):
-			continue
+		var gk := k * 100000 + roundi(es.age[i] * CoreSim.TICKS_PER_SECOND)
+		if not groups.has(gk):
+			groups[gk] = []
+		(groups[gk] as Array).append(i)
+	for gk in groups:
+		var k: int = int(gk) / 100000
+		var list: Array = groups[gk]
 		var st: Array = _a_state[en.id[k]]
-		var hand := _afig.hand(fid, str(st[11]), str(st[0]), bool(st[2])) / GameView.A_K
-		var palm := GameView.to_screen(en.pos[k]) + Vector2(0, FEET) + hand
+		var fid: String = _afig_ids[en.type[k]]
+		# (the whole volley moves from the body's middle, where the Core fires it, to the hand of
+		# the drawing that throws it: a fan keeps the few pixels it starts out from the middle, a
+		# ring its circle; decided when it is fired, so the thrower walking on moves nothing)
+		var hand: Vector2 = _afig.hand(fid, str(st[11]), str(st[0]), bool(st[2])) / GameView.A_K + Vector2(0, FEET)
 		# The fan across its own middle line, in order.
 		var mean := Vector2.ZERO
 		for i in list:
@@ -5399,16 +5411,28 @@ func _a_release() -> Dictionary:
 		var gap := 360.0
 		for j in range(1, order.size()):
 			gap = minf(gap, rad_to_deg(absf(float(ang[order[j]]) - float(ang[order[j - 1]]))))
-		var levels := StyleShots.fan_levels(order.size(), gap)
+		# (a ring keeps its circle; shots side by side, a wall, are not dealt along their way)
+		var dealt := order.size() < 8 and gap >= 1.0
+		var levels := StyleShots.fan_levels(order.size(), gap) if dealt else PackedInt32Array()
 		for j in order.size():
-			var i: int = order[j]
-			if es.pos[i].distance_squared_to(sim.player_pos) < A_SHOT_NEAR * A_SHOT_NEAR:
-				out[i] = Vector2.ZERO
-				continue
-			# (the whole volley moves from the body's middle, where the Core fires it, to the hand: a
-			# fan keeps the few pixels it starts out from the middle, a ring its circle)
-			var lead := StyleShots.FAN_R0 + levels[j] * StyleShots.FAN_STEP if order.size() < 8 else 0.0
-			out[i] = StyleShots.release_shift(palm - GameView.to_screen(en.pos[k]), (es.vel[i] as Vector2).normalized(), lead, es.age[i], es.vel[i].length() * GameView.SCALE)
+			var lead := StyleShots.FAN_R0 + levels[j] * StyleShots.FAN_STEP if dealt else 0.0
+			_a_rel_cache[keys[order[j]]] = [hand, lead]
+	for i in keys:
+		var c: Array = _a_rel_cache.get(keys[i], [Vector2.ZERO, 0.0])
+		var shift := StyleShots.release_shift(c[0], (es.vel[i] as Vector2).normalized(), c[1], es.age[i], es.vel[i].length() * GameView.SCALE)
+		# Near the hero the picture comes onto the true shot gradually (it never jumps): all of it
+		# from A_SHOT_NEAR in, none of it from four times that out.
+		var d: float = es.pos[i].distance_to(sim.player_pos)
+		out[i] = shift * StyleShots.near_fade(d, A_SHOT_NEAR)
+	# (what was fired more than YOUNG ago is forgotten)
+	# (and a tick ahead of the clock is a run before this one)
+	if _a_rel_cache.size() > 128:
+		var old := sim.tick - int(StyleShots.YOUNG * CoreSim.TICKS_PER_SECOND) - 2
+		for key in _a_rel_cache.keys():
+			var at := int(str(key).get_slice("|", 2))
+			if at < old or at > sim.tick:
+				_a_rel_cache.erase(key)
+	_a_rel_last = out
 	return out
 
 

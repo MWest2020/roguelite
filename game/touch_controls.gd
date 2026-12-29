@@ -80,7 +80,6 @@ var _last_win := Vector2i.ZERO
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	size = Vector2(GameView.SIZE)
 	set_active(DisplayServer.is_touchscreen_available())
 

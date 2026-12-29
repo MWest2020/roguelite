@@ -22282,8 +22282,7 @@
       19
      ]
     }
-   },
-   "hand": {}
+   }
   },
   "boss-kater": {
    "sheet": "figures/boss-kater.png",
@@ -22449,8 +22448,7 @@
       ]
      }
     }
-   },
-   "hand": {}
+   }
   }
  }
 }

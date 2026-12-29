@@ -192,6 +192,21 @@ static func fan_levels(n: int, gap: float) -> PackedInt32Array:
 	return best
 
 
+## The levels of every fan the theme's attacks throw (enemies.json `attacks`: a shot of 2 to 7),
+## worked out once at the start: the search is not done in the frame of a throw.
+static func warm(p: ThemePack) -> void:
+	var raw = JSON.parse_string(FileAccess.get_file_as_string(p.dir + str(p.meta.get("enemies", "enemies.json"))))
+	if not raw is Dictionary:
+		return
+	for a in (raw.get("attacks", {}) as Dictionary).values():
+		if not a is Dictionary:
+			continue
+		var n := int(a.get("count", 1))
+		var spread := float(a.get("spread", 0.0))
+		if n >= 2 and n <= 7 and spread > 0.0:
+			fan_levels(n, spread / (n - 1))
+
+
 ## Where an enemy's shot `age` seconds old is drawn, relative to its true place (layout units):
 ## `hand` is the way from its true place at the throw to the hand that threw it (it fades out
 ## over E_HAND_TIME), `dir` its flight, `lead` the buffer pixels it is dealt ahead (fan_levels),
@@ -204,6 +219,14 @@ static func release_shift(hand: Vector2, dir: Vector2, lead: float, age: float, 
 		var g := 1.0 if age <= FAN_HOLD else maxf(0.0, 1.0 - (age - FAN_HOLD) / fade)
 		out += dir * ll * g
 	return out
+
+
+## How much of its shift a young shot keeps `d` world units from the hero: none within `near`,
+## all from four times that out, smoothly between (a shot never jumps onto its true place, and
+## its picture never moves back along its line: release_shift lets go at half its speed at most,
+## this at under a third more).
+static func near_fade(d: float, near: float) -> float:
+	return smoothstep(near, near * 4.0, d)
 
 
 ## Seconds an enemy's shot is drawn under the figures after it is fired.

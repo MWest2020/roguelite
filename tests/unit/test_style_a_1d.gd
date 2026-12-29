@@ -146,6 +146,21 @@ func test_a_fan_leaves_the_hand_apart() -> void:
 		check(drawn >= last - 0.0001, "never back along its line (%.2f s)" % age)
 		last = drawn
 	eq(StyleShots.release_shift(Vector2(3, 4), dir, 30.0, StyleShots.YOUNG, 40.0), Vector2.ZERO, "after YOUNG the true place")
+	# Flying at the hero, a dealt shot comes onto its true place without a jump and without going
+	# back (the review: it snapped back by up to 16 pixels at A_SHOT_NEAR). Hero 100 to 400 world
+	# units down the line of the furthest-dealt shot of the slowest fan.
+	var near := 60.0
+	for hero_at in [100.0, 120.0, 160.0, 240.0, 400.0]:
+		var v := 120.0
+		var prev := -INF
+		var lead := StyleShots.FAN_R0 + 2.0 * StyleShots.FAN_STEP
+		for f in 90:
+			var age := f / 60.0
+			var x := 9.0 / GameView.SCALE + v * age
+			var s := StyleShots.release_shift(Vector2.ZERO, dir, lead, age, v * GameView.SCALE).x * StyleShots.near_fade(absf(hero_at - x), near)
+			var drawn := x * GameView.SCALE + s
+			check(drawn >= prev - 0.05, "hero %d away, %.2f s: the picture never goes back (%.2f after %.2f)" % [int(hero_at), age, drawn, prev])
+			prev = drawn
 
 
 ## The gate: "the bosses have no presence: the size of a colleague". A boss stands a third and more
@@ -168,7 +183,10 @@ func test_a_boss_stands_a_third_taller() -> void:
 		check(k >= 1.3 and k <= 1.45, "%s: %d pixels, %.2f times a colleague" % [id, int(h), k])
 		# the hand of its strike is on the sheet
 		var f := StyleFigures.open(pack)
-		var p: Vector2 = f.hand(id, "", "s", false)
+		var attack: String = {"boss-manager": "", "boss-hr": "form_burst", "boss-kater": "keyboard_spam"}[id]
+		var p: Vector2 = f.hand(id, attack, "s", false)
+		var chest := Vector2(0, -0.55 * h)
+		check(p.distance_to(chest) > 4.0, "%s: its throw has a hand of its own, not the chest (%s)" % [id, str(p)])
 		check(p.y < -20.0 and p.y > -h, "%s: its hand is in the body's height (%s)" % [id, str(p)])
 
 

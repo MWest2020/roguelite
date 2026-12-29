@@ -343,6 +343,7 @@ func clear_texts() -> void:
 
 ## A two-line box (a chest's content and its joke).
 func say(title: String, line: String) -> void:
+	_say_hold = 0.0
 	_say_title = title
 	_say_line = line
 	# v0.17 round 4: shorter while colleagues are in the room (it sits in the field).
@@ -851,7 +852,11 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 			_toast_pending = ""
 		_hint_time -= dt
 		_lore_time -= dt
-		if not (_say_held and _say_time > 0.0):
+		# (phase 1d: a plate that waits for a clear corner holds its clock, A_SAY_HOLD at most, so
+		# it never holds up the intercom, the banners and the prompts for a whole fight)
+		if _say_held and _say_time > 0.0 and _say_hold < A_SAY_HOLD:
+			_say_hold += dt
+		else:
 			_say_time -= dt
 		_intro_time -= dt
 		_hr_time -= dt
@@ -1429,18 +1434,27 @@ func _draw() -> void:
 		# (phase 1d, the gate: "the down card hides a colleague"): the first of five heights clear
 		# of the hero and of every colleague, else the one over the fewest of them
 		var downs := [Rect2(dx, 66.0, dw, 36.0), Rect2(dx, 176.0, dw, 36.0), Rect2(dx, 121.0, dw, 36.0), Rect2(dx, 226.0, dw, 36.0), Rect2(dx, BAND + 4.0, dw, 36.0)]
-		var db: Rect2 = downs[0]
-		var fewest := 1 << 30
-		for cand in downs:
-			var hits := 0
-			for r in _a_bodies(true):
-				if (cand as Rect2).grow(A_FIGHT_AIR).intersects(r):
-					hits += 1
-			if hits < fewest:
-				fewest = hits
-				db = cand
-			if hits == 0:
-				break
+		var bodies := _a_bodies(true)
+		var hits_of := func(cand: Rect2) -> int:
+			var n := 0
+			for r in bodies:
+				if cand.grow(A_FIGHT_AIR).intersects(r):
+					n += 1
+			return n
+		# (it keeps the height it has while that stays clear)
+		var at := clampi(int(_a_spot.get("down#f", 0)), 0, downs.size() - 1)
+		var db: Rect2 = downs[at]
+		if hits_of.call(db) > 0:
+			var fewest := 1 << 30
+			for j in downs.size():
+				var hits: int = hits_of.call(downs[j])
+				if hits < fewest:
+					fewest = hits
+					db = downs[j]
+					at = j
+				if hits == 0:
+					break
+		_a_spot["down#f"] = at
 		AUi.card(self, db, _c("night"), _c("slate"))
 		_seed_plated(_down_seed, db.position.y + 18.0, false)
 		_say_centred(_small, SMALL_SIZE, down[1], db.position.y + 30.0, AUi.HINT)
@@ -1790,7 +1804,8 @@ func _a_hero_box() -> Rect2:
 func _a_enemy_box(e: int) -> Rect2:
 	var feet := GameView.to_view(sim.enemies.pos[e]) + Vector2(0, A_FEET)
 	if sim.enemies.rank[e] == 2:
-		return Rect2(feet.x - 30.0 * AUi.PX, feet.y - 76.0 * AUi.PX, 60.0 * AUi.PX, 78.0 * AUi.PX)
+		# (phase 1d: a boss stands 68, its tallest drawing 79, a pixel of air)
+		return Rect2(feet.x - 30.0 * AUi.PX, feet.y - 81.0 * AUi.PX, 60.0 * AUi.PX, 83.0 * AUi.PX)
 	return Rect2(feet.x - 16.0 * AUi.PX, feet.y - 52.0 * AUi.PX, 32.0 * AUi.PX, 54.0 * AUi.PX)
 
 
@@ -1815,16 +1830,35 @@ func _a_fight() -> Array[Rect2]:
 			_a_fight_cache.append(_a_enemy_box(e))
 	var es := sim.eshots
 	var shot := 14.0 * AUi.PX
+	# (a young shot is drawn on its way out of the hand, not where it is: both places count)
+	var shifts: Dictionary = shot_shift.call() if shot_shift.is_valid() else {}
 	for i in es.count:
 		if es.dead[i] == 0:
 			var v := GameView.to_view(es.pos[i])
 			_a_fight_cache.append(Rect2(v.x - shot / 2.0, v.y - shot / 2.0, shot, shot))
+			var sh: Vector2 = shifts.get(i, Vector2.ZERO)
+			if sh.length_squared() > 1.0:
+				_a_fight_cache.append(Rect2(v.x + sh.x - shot / 2.0, v.y + sh.y - shot / 2.0, shot, shot))
 	for z in sim.zones:
 		if int(z[8]) == 1:
 			var r := float(z[1]) * GameView.SCALE
 			var c := GameView.to_view(z[0])
 			_a_fight_cache.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
+	# (and the area of a slam that is winding up: where not to stand)
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] == 0 or sim.enemies.mv_state[e] != EnemyPool.MV_WINDUP:
+			continue
+		var attacks: Array = sim.enemy_defs[sim.enemies.type[e]].get("attacks", [])
+		var a := int(sim.enemies.mv_attack[e])
+		if a < attacks.size() and str((attacks[a] as Dictionary).get("kind", "")) == "slam":
+			var r := float(attacks[a].get("radius", 80.0)) * GameView.SCALE
+			var c := GameView.to_view(sim.enemies.pos[e])
+			_a_fight_cache.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
 	return _a_fight_cache
+
+
+## Phase 1d: the shifts main.gd drew the young enemy shots with (by pool index), {} none.
+var shot_shift: Callable = Callable()
 
 
 ## Phase 1d: the hero's body and every possessed colleague's (layout units); `freed`: and the
@@ -1864,7 +1898,7 @@ func _a_fight_clear(box: Rect2, air := 0.0) -> bool:
 ## `key` names the box from frame to frame. The place it has is kept while it stays clear.
 const A_CLEAR_TICKS := 6
 ## Layout units of air between a bubble and the fight.
-const A_FIGHT_AIR := 4.5
+const A_FIGHT_AIR := 3.0
 const A_CLEAR_GAP := 10
 var _a_clear_since := {}
 
@@ -2129,6 +2163,8 @@ const CORNER_W := 200.0
 
 ## Phase 1d: the corner plate waits, unseen, for a corner clear of the fight (its clock stands still).
 var _say_held := false
+var _say_hold := 0.0
+const A_SAY_HOLD := 3.0
 ## Phase 1d: where the corner plate was drawn last (an empty Rect2: not drawn; the tests read it).
 var corner_drawn := Rect2()
 

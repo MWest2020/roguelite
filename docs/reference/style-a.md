@@ -127,6 +127,8 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   own line (4 + 13 x level pixels, levels 0-2 picked so no two shots of the fan touch), held three
   frames, then let go no faster than half its speed: the picture is ahead of the true shot, never
   behind it, so a shot is never shown later than it is (`StyleShots.fan_levels`, `release_shift`).
+  Who threw it, the hand and the step are decided once, when it is fired. Near the hero the
+  picture comes onto the true shot smoothly (all of it within 60 world units, `near_fade`).
 - **A player's item shot** is the thing itself in its shape and details, drawn in the cyan-white
   ramp (a light thing white, a dark one pale cyan, small dark parts deep cyan) with the cyan rim
   and glow (phase 1d: the stress ball was yellow, the keyboard beige).
@@ -364,8 +366,9 @@ Phase 1c rules:
   band: nothing covers the back wall or the door.
 - **Nothing of the HUD lies over the fight** (phase 1d). While a colleague is possessed, a speech
   bubble and the corner dialogue plate take a place clear of the hero, every colleague, every
-  enemy shot and every enemy zone; with none clear they are not drawn (the plate's clock stands
-  still), and they come back once a place has been clear for six ticks. The down card takes the
+  enemy shot (where it is and where it is drawn) and every enemy zone or slam area, with three
+  layout units of air; with none clear they are not drawn (the plate's clock stands still, three
+  seconds at most), and they come back once a place has been clear for six ticks. The down card takes the
   first of five heights clear of the hero and the colleagues. A text panel too tall to clear the
   hero in its two places stands in a column beside him. Opening the pause draws the HUD again at
   once (the floor's banner stood out above the pause menu in a screenshot).
