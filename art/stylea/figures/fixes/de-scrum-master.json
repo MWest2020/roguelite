@@ -1,0 +1,98 @@
+{
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 15,
+  "A": 6,
+  "w": [
+   5.6,
+   4.4
+  ],
+  "raise": 1.5,
+  "ready_own_legs": true
+ },
+ "drift": {
+  "props": [
+   "#FF8CC0"
+  ]
+ },
+ "swap_head": {
+  "s": [
+   11,
+   12,
+   18,
+   20
+  ]
+ },
+ "ops": [
+  {
+   "tag": "tone",
+   "op": "shade",
+   "at": [
+    0,
+    13
+   ],
+   "box": [
+    -24,
+    -58,
+    4,
+    -28
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": -1
+  },
+  {
+   "tag": "tickets-out",
+   "op": "loose",
+   "at": [
+    [
+     0,
+     19
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     2,
+     19
+    ]
+   ]
+  },
+  {
+   "tag": "tickets-out",
+   "op": "cell",
+   "from": [
+    1,
+    20
+   ],
+   "to": [
+    1,
+    19
+   ],
+   "by": [
+    0,
+    -1
+   ]
+  }
+ ],
+ "hand": {
+  "s": [
+   29,
+   -26
+  ],
+  "d": [
+   -10,
+   -15
+  ],
+  "u": [
+   15,
+   -50
+  ]
+ },
+ "note": "The Scrum Master carries nothing; the pink tickets appear in his right hand in the windup and leave it in the first contact drawing (column 11), gone from the second (19): the game's shots are the tickets from there. Side blow and hurt: the walk's head on 11, 12, 18, 20 (the side sheet's face came out lighter); the recoil's lit cheek a ring smaller."
+}

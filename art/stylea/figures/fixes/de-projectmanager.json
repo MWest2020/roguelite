@@ -1,0 +1,458 @@
+{
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 16,
+  "A": 6,
+  "w": [
+   5.0,
+   4.0
+  ],
+  "raise": 1.5,
+  "still_d": "R",
+  "still_u": "L",
+  "ready_own_legs": true,
+  "upper": {
+   "s": [
+    1,
+    1,
+    3,
+    3,
+    5,
+    5,
+    7,
+    7
+   ]
+  },
+  "arm": 1.5
+ },
+ "drift": {
+  "props": [
+   "#FF8CC0"
+  ]
+ },
+ "idle": {
+  "d": "act7"
+ },
+ "ops": [
+  {
+   "tag": "pm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    0
+   ],
+   "legs": [
+    0,
+    0
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    42,
+    41
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "pm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    1
+   ],
+   "legs": [
+    0,
+    1
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    42,
+    41
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "pm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    2
+   ],
+   "legs": [
+    0,
+    2
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    42,
+    42
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "pm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    3
+   ],
+   "legs": [
+    0,
+    3
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    42,
+    43
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "pm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    4
+   ],
+   "legs": [
+    0,
+    4
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    42,
+    41
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "pm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    5
+   ],
+   "legs": [
+    0,
+    5
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    42,
+    41
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "pm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    6
+   ],
+   "legs": [
+    0,
+    6
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    42,
+    42
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "pm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    7
+   ],
+   "legs": [
+    0,
+    7
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    42,
+    43
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "pm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    0
+   ],
+   "box": [
+    -15,
+    -27,
+    -5,
+    -12
+   ],
+   "stays": "top",
+   "by": 2
+  },
+  {
+   "tag": "pm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    1
+   ],
+   "box": [
+    -15,
+    -27,
+    -5,
+    -12
+   ],
+   "stays": "top",
+   "by": 1
+  },
+  {
+   "tag": "pm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    3
+   ],
+   "box": [
+    -15,
+    -27,
+    -5,
+    -12
+   ],
+   "stays": "top",
+   "by": -1
+  },
+  {
+   "tag": "pm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    4
+   ],
+   "box": [
+    -15,
+    -27,
+    -5,
+    -12
+   ],
+   "stays": "top",
+   "by": -2
+  },
+  {
+   "tag": "pm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    5
+   ],
+   "box": [
+    -15,
+    -27,
+    -5,
+    -12
+   ],
+   "stays": "top",
+   "by": -1
+  },
+  {
+   "tag": "pm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    7
+   ],
+   "box": [
+    -15,
+    -27,
+    -5,
+    -12
+   ],
+   "stays": "top",
+   "by": 1
+  },
+  {
+   "tag": "pm-tablet",
+   "op": "paste",
+   "from": [
+    0,
+    10
+   ],
+   "box": [
+    4,
+    -27,
+    15,
+    -13
+   ],
+   "to": [
+    0,
+    16
+   ],
+   "at": [
+    2,
+    -27
+   ]
+  },
+  {
+   "tag": "pm-tablet",
+   "op": "paste",
+   "from": [
+    0,
+    10
+   ],
+   "box": [
+    4,
+    -27,
+    15,
+    -13
+   ],
+   "to": [
+    0,
+    12
+   ],
+   "at": [
+    4,
+    -26
+   ]
+  },
+  {
+   "tag": "pm-tablet",
+   "op": "paste",
+   "from": [
+    0,
+    10
+   ],
+   "box": [
+    4,
+    -27,
+    15,
+    -13
+   ],
+   "to": [
+    0,
+    20
+   ],
+   "at": [
+    6,
+    -27
+   ]
+  },
+  {
+   "tag": "pm-tablet",
+   "op": "flip",
+   "at": [
+    1,
+    14
+   ]
+  },
+  {
+   "tag": "ticket-out",
+   "op": "loose",
+   "at": [
+    [
+     0,
+     19
+    ],
+    [
+     2,
+     19
+    ]
+   ]
+  },
+  {
+   "tag": "ticket-out",
+   "op": "cell",
+   "from": [
+    1,
+    20
+   ],
+   "to": [
+    1,
+    19
+   ],
+   "by": [
+    0,
+    -1
+   ]
+  },
+  {
+   "tag": "ticket-out",
+   "op": "erase",
+   "at": [
+    2,
+    19
+   ],
+   "box": [
+    5,
+    -54,
+    13,
+    -48
+   ]
+  },
+  {
+   "tag": "ticket-out",
+   "op": "ink",
+   "at": [
+    2,
+    19
+   ]
+  }
+ ],
+ "swap_head": {
+  "s": [
+   12,
+   20
+  ]
+ },
+ "src": {
+  "s": {
+   "18": "keep"
+  }
+ },
+ "hand": {
+  "s": [
+   24,
+   -29
+  ],
+  "d": [
+   -9,
+   -12
+  ],
+  "u": [
+   8,
+   -49
+  ]
+ },
+ "note": "The Project Manager's tablet is clutched to her chest by her left arm (walk and action sheets asked again for that, after the first pair put it in her right hand at the hip). Side walk: the ready stance's upper body on the rig's legs (graft, with the bob), the free arm swung by shear; the tablet laid back into the side drawings that lost it (16, 20, 12); the hit's way back up by rule (it held the tablet at the hip); the freed front drawing mirrored (it held it in the right hand). The ticket leaves the hand in column 11 and is gone from 19."
+}
