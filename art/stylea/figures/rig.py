@@ -193,36 +193,60 @@ def side_walk(uppers, cfg, snap):
     far_shoe = (snap(_dark(shoe[0])), snap(_dark(shoe[1])), shoe[2])
     w = cfg.get("w", (5.0, 3.4))
     gap = cfg.get("depth", 1.0)                    # the far leg stands a little higher and further
-    out = []
+    out, anchor = [], []
     joint = cfg.get("joint", 1.0)
-    for k in range(8):
+    # (one height for all eight: the head is the top of every body, so it only moves by the bob)
+    h_ref = int(np.median([u[0].shape[0] for u in uppers[:8]]))
+    for k in range(len(uppers)):
         s, m, hipx = uppers[k]
-        bob = BOB[k]
+        stand = k >= 8                              # (a ninth body: the idle's, on standing legs)
+        bob = BOB[k] if not stand else 0
+        if stand:
+            h_ref = s.shape[0]
         pad, top = 24, 2
-        ground = s.shape[0] + top                   # the row under the soles
+        ground = h_ref + top                        # the row under the soles
         canvas = np.zeros((ground, s.shape[1] + 2 * pad, 4), np.uint8)
         hy = ground - H + bob + joint
         hx = pad + hipx
         for far in (True, False):
             p = (k + 4) % 8 if far else k
-            ax = hx + SIDE_X[p] * A + (0.6 if far else -0.4)
-            ay = ground - shoe_drop(SIDE_PITCH[p], shoe[2]) - SIDE_LIFT[p] * cfg.get("lift", 1.0) - (gap if far else 0.0)
-            draw_leg(canvas, (hx + (0.8 if far else -0.4), hy), (ax, ay), SIDE_PITCH[p], far_bands if far else bands,
+            sx, sl, sp = (SIDE_X[p], SIDE_LIFT[p], SIDE_PITCH[p]) if not stand else ((0.45 if far else -0.1), 0.0, 0.0)
+            ax = hx + sx * A + (0.6 if far else -0.4)
+            ay = ground - shoe_drop(sp, shoe[2]) - sl * cfg.get("lift", 1.0) - (gap if far else 0.0)
+            draw_leg(canvas, (hx + (0.8 if far else -0.4), hy), (ax, ay), sp, far_bands if far else bands,
                      far_shoe if far else shoe, w, (H - 3.1 - joint) / 2.0)
         # the body on top, moved by the bob
         reg = canvas[top + bob:top + bob + s.shape[0], pad:pad + s.shape[1]]
         mm = m[:reg.shape[0]]
         reg[mm] = s[:reg.shape[0]][mm]
-        out.append(trim(canvas))
-    return out, A / 2.0
+        f, ax = trim(dewhisker(canvas), pad + hipx)
+        out.append(f)
+        anchor.append(ax)
+    return out, anchor, A / 2.0
 
 
-def trim(s):
-    """Empty rows off the top and empty columns off the sides; the bottom row stays the floor."""
+def dewhisker(s):
+    """Takes off outline that outlines nothing: ink pixels with no coloured pixel beside them
+    (also diagonally), left where a hand's or a leg's outline was cut loose from its fill."""
+    out = s.copy()
+    for _ in range(3):
+        a = out[..., 3] > 0
+        ink = _is(out, [INK])
+        colour = a & ~ink
+        loose = ink & ~ndi.binary_dilation(colour, np.ones((3, 3)))
+        if not loose.any():
+            break
+        out[loose] = 0
+    return out
+
+
+def trim(s, x=0.0):
+    """Empty rows off the top and empty columns off the sides; the bottom row stays the floor.
+    Returns the frame and where column x of the untrimmed frame is in it."""
     a = s[..., 3] > 0
     r = np.where(a.any(1))[0]
     c = np.where(a.any(0))[0]
-    return s[r.min():, c.min():c.max() + 1]
+    return s[r.min():, c.min():c.max() + 1], x - c.min()
 
 
 # ---------------------------------------------------------------- front and back view
@@ -252,7 +276,10 @@ FRONT_RAISE = [0, 0, 0, 0, 1, 3, 4, 2]
 BACK_RAISE = [1, 0, 0, 0, 0, 2, 4, 3]
 FRONT_SHADE = [0, 0, 0, 0, 1, 1, 0, 0]          # the leg behind is a step darker
 BACK_SHADE = [1, 0, 0, 0, 0, 0, 0, 1]
+FRONT_KNEE = [0, 0, 0, 0, 0, 0, 1, 1]           # the knee comes to the viewer: the thigh catches the light
+BACK_SOLE = [0, 0, 0, 0, 1, 1, 1, 0]            # from behind the lifted foot shows its sole
 ARM = [2, 1, 0, -1, -2, -1, 0, 1]
+SWAY = [0, 1, 1, 0, 0, -1, -1, 0]
 
 
 def front_walk(base, cfg, snap, back=False):
@@ -263,6 +290,18 @@ def front_walk(base, cfg, snap, back=False):
     a = base[..., 3] > 0
     legm = a & ~upm
     legm[:cut] = False
+    # (a pixel-thin bit that sticks out of the legs is a hand's outline: it goes with the body)
+    thick = ndi.binary_opening(legm, np.ones((2, 2)))
+    upm = upm | (legm & ~thick)
+    legm = thick
+    # (and so does what lies beside the legs at hip height: wider than the thighs under it)
+    lowc = np.where(legm[cut + 4:cut + 9].any(0))[0]
+    if len(lowc):
+        beside = legm.copy()
+        beside[:, lowc.min() - 1:lowc.max() + 2] = False
+        beside[cut + 5:] = False
+        upm = upm | beside
+        legm = legm & ~beside
     h, wd = a.shape
     # the middle between the legs: the column, near the body's middle, with least leg colour low down
     cols = np.where(legm.any(0))[0]
@@ -301,7 +340,9 @@ def front_walk(base, cfg, snap, back=False):
     bc = np.where(band.any(0))[0]
     bx0, bx1 = bc.min(), bc.max()
     still = cfg.get("still", "")
-    out = []
+    out, anchor = [], []
+    a45 = a[: max(int(h * 0.45), 1)].sum(0).astype(float)
+    mid_x = float((a45 * (np.arange(wd) + 0.5)).sum() / max(a45.sum(), 1.0))      # the body's middle (head and chest)
     for k in list(range(8)) + [None]:
         # (k None: standing, both feet down, arms as drawn)
         bob = BOB[k] if k is not None else 0
@@ -316,11 +357,26 @@ def front_walk(base, cfg, snap, back=False):
                 m[:2] = False
                 piece = piece.copy()
                 piece[..., :3][m] = [snap(_dark(tuple(int(v) for v in c), 0.78)) for c in piece[..., :3][m]]
+            if k is not None and not back and FRONT_KNEE[p] and cfg.get("knee", True):
+                piece = piece.copy()
+                m = (piece[..., 3] > 0) & ~_is(piece, [INK])
+                m[:2] = False
+                m[int(piece.shape[0] * 0.5):] = False
+                # (a step up the leg's own ramp: never a colour the figure does not have)
+                rmp = ramp_of(piece, slice(2, max(int(piece.shape[0] * 0.5), 3)), (), 0.15, 3)
+                up1 = {c: rmp[min(i + 1, len(rmp) - 1)] for i, c in enumerate(rmp)}
+                piece[..., :3][m] = [up1.get(tuple(int(v) for v in c), tuple(int(v) for v in c)) for c in piece[..., :3][m]]
+            if k is not None and back and BACK_SOLE[p] and cfg.get("sole", True):
+                piece = piece.copy()
+                m = (piece[..., 3] > 0) & ~_is(piece, [INK])
+                m[:max(piece.shape[0] - 4, 0)] = False
+                piece[..., :3][m] = [snap(_dark(tuple(int(v) for v in c), 0.6)) for c in piece[..., :3][m]]
             order.append((r, side, piece))
         # (the higher foot is the one further away: drawn first)
         for r, side, piece in sorted(order, key=lambda t: -t[0] if not back else t[0]):
             y = cut + bob
-            x = offs[side]
+            # (the hips sway: over the leg that carries, so the legs stand a pixel to the other side)
+            x = offs[side] + 2 + (SWAY[k] * cfg.get("sway", 1) if k is not None else 0)
             reg = canvas[y:y + piece.shape[0], x:x + piece.shape[1]]
             pm = piece[..., 3] > 0
             reg[pm] = piece[pm]
@@ -331,7 +387,7 @@ def front_walk(base, cfg, snap, back=False):
                 continue
             # (the arm on the side of the leg that is forward swings back)
             n = ARM[k] if side == 1 else -ARM[k]
-            n = int(round(n * cfg.get("arm", 1.0))) * (-1 if back else 1)
+            n = int(round(n * cfg.get("arm", 1.5))) * (-1 if back else 1)
             if n == 0:
                 continue
             col = body[sh:, cols_]
@@ -346,7 +402,9 @@ def front_walk(base, cfg, snap, back=False):
         bm = body[..., 3] > 0
         full = np.concatenate([np.zeros_like(canvas[:2]), canvas[:h]], 0)       # two spare rows on top
         reg = full[2 + bob:2 + bob + h]
-        reg = reg[:, :wd]
+        reg = reg[:, 2:2 + wd]
         reg[bm[:reg.shape[0]]] = body[:reg.shape[0]][bm[:reg.shape[0]]]
-        out.append(trim(full))
-    return out[:8], out[8]
+        f, ax = trim(dewhisker(full), 2 + mid_x)
+        out.append(f)
+        anchor.append(ax)
+    return out[:8], out[8], anchor

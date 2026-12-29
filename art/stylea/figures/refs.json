@@ -153,5 +153,33 @@
   "frames/frame-a-pixel-office.jpg",
   "src/boss-kater-walk.jpg",
   "ref/pose-strike.png"
+ ],
+ "boss-manager-move-memo_ring": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-manager-walk.jpg"
+ ],
+ "boss-manager-move-mgr_dash": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-manager-walk.jpg"
+ ],
+ "boss-hr-move-form_burst": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-hr-walk.jpg"
+ ],
+ "boss-hr-move-mandatory_training": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-hr-walk.jpg"
+ ],
+ "boss-kater-move-keyboard_spam": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-kater-walk.jpg"
+ ],
+ "boss-kater-move-coffee_ring": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-kater-walk.jpg"
+ ],
+ "boss-kater-move-kater_nap": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-kater-walk.jpg"
  ]
 }
