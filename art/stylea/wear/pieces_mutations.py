@@ -17,26 +17,27 @@ def pair(c: Cell, gap: int) -> Cell:
     return Cell(a, (w + gap // 2, c.anchor[1]), None, c.outline)
 
 
-# Membrane wings.
+# Membrane wings: mauve skin with a pale violet rim along the top edge and pink finger bones,
+# so they show on a dark room.
 WING = G("""
-.........$$$..
-......$$$%%$$.<
-...$$$%%%$%%$$
-.$$%%%%$%%%$%$
-$%%%%%$%%%%$%$
-.$.%%$.$%%$.$.
-....$...$$....
+.........VVV..
+......VVV$$iV.<
+...VVV$$$i$$iV
+.VV$$$$i$$$i$$
+V$$$$$i$$$$i$%
+.%.$$i.%$$i.%.
+....%...%%....
 ^
 """)
 WINGS = {"key": "m_wings", "anchor": "back", "behind": BEHIND, "rows": [{
     "s": moved(G("""
-$$$...........
-$%%$$$........
-$%$%%%$$$.....<
-$%$%%$%%%%$$..
-$%$%%%$%%%%%$.
-.$.$%%$.$%%.$.
-....$$...$....
+VVV...........
+V$$VVV........
+Vi$$$$VVV.....<
+V$i$$i$$$$VV..
+V$i$$$i$$$$$V.
+.%.i$$i.%$$.%.
+....%%...%....
              ^
 """), -4, -2), "d": moved(pair(WING, 12), 0, -4), "u": moved(pair(WING, 6), 0, -1)}]}
 
@@ -112,38 +113,43 @@ PdP$.PdP$
 EYES = {"key": "m_eyes", "anchor": "torso", "behind": ["s", "d", "u"], "rows": [{
     "s": moved(STALKS, 3, 5), "d": moved(STALKS, 8, 5), "u": moved(STALKS.mirrored(), -8, 5)}]}
 
-# The tentacle arm: it rises from the back and curls.
+# The tentacle arm: it rises from the back and curls; a pale violet rim on its lit side, pink
+# suckers on the other.
 TENT = G("""
-....$$$.
-...$%.$$
-...$...$
-...$$...
-....$$..
-.....$$.
-.....$%$
-....$$%.
-...$$%..
-..$$%...
-..$%%...
-..$$%...
-...$$%..
-....$$%.<
+....VVV..
+...V$$$V.
+...V$.i$%
+...V$..%.
+...V$$...
+....V$i..
+.....V$%.
+.....V$i%
+....V$$%.
+...V$$i..
+..V$$%...
+..V$i%...
+..V$$%...
+...V$i%..
+....V$$%.<
      ^
 """)
 TENTACLE = {"key": "m_tentacle", "anchor": "back", "behind": BEHIND, "rows": [{
     "s": moved(TENT.mirrored(), -7, -2), "d": moved(TENT, 10, -8), "u": moved(TENT.mirrored(), -12, 2)}]}
 
-# The second shadow: a dark shape on the floor beside the hero's own, two pale eyes in it
-# (it lies on the floor: no outline).
+# The second shadow: a dark shape on the floor beside the hero's own, a violet rim round it and
+# two pale eyes in it (it lies on the floor: no ink outline).
 SHADOW = G("""
-....zzzzzzzzzzzzz.....
-.zzzPzPzzzzzzzzzzzzz..<
-zzzzzzzzzzzzzzzzzzzzzz
-.zzzzzzzzzzzzzzzzzzz..
+....XXXXXXXXXXXXXXX.....
+..XXzzzzzzzzzzzzzzzXXX..
+.XzzzPPzPPzzzzzzzzzzzzX.<
+XzzzzPdzPdzzzzzzzzzzzzzX
+.XzzzzzzzzzzzzzzzzzzzzX.
+..XXXzzzzzzzzzzzzzzXXX..
+.....XXXXXXXXXXXXXX.....
            ^
 """, outline=False)
 SHADOW_P = {"key": "m_shadow", "anchor": "foot", "behind": ["s", "d", "u"], "rows": [{
-    "s": moved(SHADOW, -14, 2), "d": moved(SHADOW, -14, 2), "u": moved(SHADOW, -14, 2)}]}
+    "s": moved(SHADOW, -15, 1), "d": moved(SHADOW, -15, 1), "u": moved(SHADOW, -15, 1)}]}
 
 # Onboarding completed (the mutations together): motes of the void round the body.
 MOTES = G("""

@@ -15,7 +15,8 @@ extends Node2D
 ## step, and looks up what the pixel's palette colour becomes at that step in a table
 ## (stylea/room/light.json, written by art/stylea/room/light.py: ramps picked by hand for the
 ## floor's and the wall's colours). A step is flat; the tiles and their joints stay apart in
-## every step; only a seam of about three pixels between two steps is dithered (ordered 4 x 4).
+## every step; only a seam of about four pixels between two steps is dithered (ordered 4 x 4).
+## The floor's dark is worked out per tile, so its edge follows the joints.
 ##
 ## Cost: one rectangle the size of the room with a shader that reads the screen once and four
 ## small look-up pictures, and loops over at most 24 lights and 32 shadow rectangles given as
@@ -48,7 +49,7 @@ uniform vec4 room = vec4(16.0, 4.0, 624.0, 352.0);
 uniform float wall_foot = 76.0;
 uniform float lsteps[6];
 uniform float dsteps[4];
-uniform float seam = 1.5;
+uniform float seam = 2.0;
 uniform float dim = 1.0;
 varying vec2 px;
 const float BAYER[16] = float[](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
@@ -83,7 +84,7 @@ float glow(vec4 a, vec4 b, vec4 c) {
 		if (t > 1.0) {
 			return 0.0;
 		}
-		float soft = 0.5 + 5.5 * smoothstep(0.33, 1.0, u / a.w);
+		float soft = 2.5 + 3.5 * smoothstep(0.33, 1.0, u / a.w);
 		return b.z * falloff(t) * clamp((wide - abs(v)) / soft, 0.0, 1.0);
 	}
 	vec2 q = max(abs(px - a.xy) - a.zw, vec2(0.0));
@@ -107,36 +108,37 @@ void fragment() {
 	vec3 src = texture(screen, SCREEN_UV).rgb;
 	ivec2 at = ivec2(FRAGCOORD.xy);
 	float bayer = (BAYER[(at.y % 4) * 4 + (at.x % 4)] + 0.5) / 16.0;
-	// The dark: towards the walls and the corners, along the back wall's foot, under furniture.
-	vec2 e = (px - (room.xy + room.zw) * 0.5) / ((room.zw - room.xy) * 0.5);
-	if (e.y < 0.0) {
-		e.y *= 0.7;
-	}
-	float dark = clamp((length(e) - 0.62) / 0.8, 0.0, 0.85);
+	// The dark of the floor: one value per tile (32 x 28 from the floor's corner), so no edge of
+	// it crosses a tile: a rounded rectangle that hugs the walls, a little uneven from tile to
+	// tile. The back wall takes none (its worn corners are in its picture). Over it, flat: the
+	// shadow along the back wall's foot and the side and front walls, and under furniture.
 	float under = px.y - wall_foot;
-	// (the back wall is a low strip: it darkens from its middle to its corners, in upright steps)
-	if (under < 0.0) {
-		dark = clamp((abs(e.x) - 0.45) / 0.6, 0.0, 0.85);
-	}
-	float flat_dark = (under >= 0.0 && under < 3.0) ? 0.75 : ((under >= 3.0 && under < 6.0) ? 0.5 : 0.0);
-	// (and a thin one along the side walls and the front wall)
-	if (under >= 0.0 && min(min(px.x - room.x, room.z - px.x), room.w - px.y) < 3.0) {
-		flat_dark = max(flat_dark, 0.5);
-	}
-	for (int k = 0; k < n_shades; k++) {
-		vec4 s = shades[k];
-		if (px.x >= s.x && px.x < s.z && px.y >= s.y && px.y < s.w) {
-			flat_dark = 0.95;
+	float dark = 0.0;
+	if (under >= 0.0) {
+		vec2 tile = floor(vec2(px.x - room.x, under) / vec2(32.0, 28.0));
+		vec2 tc = vec2(room.x, wall_foot) + (tile + 0.5) * vec2(32.0, 28.0);
+		vec2 e = abs(tc - vec2((room.x + room.z) * 0.5, (wall_foot + room.w) * 0.5)) / vec2((room.z - room.x) * 0.5, (room.w - wall_foot) * 0.5);
+		float jit = fract(abs(sin(tile.x * 12.9898 + tile.y * 78.233) * 43758.5453)) - 0.5;
+		e *= e;
+		dark = clamp((sqrt(sqrt(e.x * e.x + e.y * e.y)) - 0.62) / 0.65 + jit * 0.12, 0.0, 0.85);
+		if (under < 3.0) {
+			dark = max(dark, 0.75);
+		} else if (under < 6.0) {
+			dark = max(dark, 0.5);
+		}
+		if (min(min(px.x - room.x, room.z - px.x), room.w - px.y) < 3.0) {
+			dark = max(dark, 0.5);
+		}
+		for (int k = 0; k < n_shades; k++) {
+			vec4 s = shades[k];
+			if (px.x >= s.x && px.x < s.z && px.y >= s.y && px.y < s.w) {
+				dark = 0.95;
+			}
 		}
 	}
-	// (the seam's width comes from the smooth part only: a flat shadow has a crisp edge)
-	float dw = fwidth(dark) * seam;
-	dark = max(dark, flat_dark);
 	int kd = 0;
 	for (int k = 0; k < 4; k++) {
-		float t = dsteps[k];
-		float w = max(min(dw, t * 0.5), 0.00001);
-		if ((dark - (t - w)) / (2.0 * w) > bayer) {
+		if (dark >= dsteps[k]) {
 			kd++;
 		}
 	}
@@ -309,7 +311,7 @@ func _collect(sim: CoreSim, objects, lights: Array, shades: Array) -> void:
 				0:
 					if _solid_under(room, room.doors[d]):
 						continue
-					lights.append([Vector4(c.x, FLOOR_Y, 18.5, 128.0), Vector4(BEAM, violet, 0.92, 0.0), Vector4(FLOOR_Y, floor_end, 0.733, 0.0)])
+					lights.append([Vector4(c.x, FLOOR_Y, 18.5, 128.0), Vector4(BEAM, violet, 0.85, 0.0), Vector4(FLOOR_Y, floor_end, 0.733, 0.0)])
 					lights.append([Vector4(c.x, FLOOR_Y - 20.0, 9.0, 10.0), Vector4(BOX, violet, 0.46, 0.0), Vector4(0.0, FLOOR_Y, 36.0, 0.0)])
 				1:
 					lights.append([Vector4(size.x - 14.0, c.y, 40.0, 34.0), Vector4(ELLIPSE, violet, 0.5, 0.0), Vector4(FLOOR_Y, floor_end, 0.0, 0.0)])

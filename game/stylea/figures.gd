@@ -40,11 +40,11 @@ static func open(theme: ThemePack) -> StyleFigures:
 		# A boss's extra moves: per attack id its own sheet, cell and foot (figures.json `moves`).
 		var mv: Dictionary = m.get("moves", {})
 		for attack in mv:
-			var d: Dictionary = mv[attack]
-			if theme.has_style(str(d.get("sheet", ""))):
-				var e := d.duplicate()
-				e["tex"] = theme.texture(str(d["sheet"]))
-				e["glow_tex"] = theme.texture(str(d["glow"])) if theme.has_style(str(d.get("glow", ""))) else null
+			var md: Dictionary = mv[attack]
+			if theme.has_style(str(md.get("sheet", ""))):
+				var e := md.duplicate()
+				e["tex"] = theme.texture(str(md["sheet"]))
+				e["glow_tex"] = theme.texture(str(md["glow"])) if theme.has_style(str(md.get("glow", ""))) else null
 				f._moves["%s|%s" % [id, attack]] = e
 	return f if not f._meta.is_empty() else null
 

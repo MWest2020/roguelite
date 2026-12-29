@@ -150,8 +150,8 @@ func ingest() -> void:
 	for ev in sim.ev_defeated:
 		var p: Vector2 = ev[0]
 		if GameView.style_a and StyleFx.puffs.size() < 24:
-			# Style A: what possessed it leaves in a puff (game/stylea/fx.gd).
-			StyleFx.puffs.append([p + Vector2(0, -30), 0.0])
+			# Style A: what possessed it leaves in a small puff over the head (not across the face).
+			StyleFx.puffs.append([p + Vector2(0, -56), 0.0])
 		# Round 6: every free throws a ring of paper chips in the glitch colours.
 		for k in 10:
 			var a := TAU * float(k) / 10.0 + rng.randf_range(-0.15, 0.15)
@@ -480,7 +480,8 @@ func _draw() -> void:
 	for l in _levels:
 		var t: float = 1.0 - l[1] / LEVEL_LIFE
 		if GameView.style_a:
-			StyleFx.ring(self, GameView.to_screen(l[0]) + Vector2(0, -10 - 16 * t), 6.0 + 26.0 * t, pal["possessed"], 1.0 - t, 2, 3, 3, 0.5)
+			# (on the floor round the feet, never across the face)
+			StyleFx.ring(self, GameView.to_screen(l[0]) + Vector2(0, 20), 8.0 + 22.0 * t, pal["possessed"], 1.0 - t, 2, 3, 3, 0.4)
 			continue
 		var c: Color = pal["possessed"]
 		c.a = 0.9 * (1.0 - t)

@@ -1,5 +1,5 @@
 {
- "_doc": "Style A's worn items (art/stylea/wear/build.py writes this file; game/stylea/wear.gd reads it; docs/reference/style-a.md \u00a76). Per wear key of theme.json, in drawing order: zone (theme.json wear_zones), anchor (the figure's anchor of figures.json it sits on when that is not the zone; two names: their middle), cell [w, h] and origin [x, y] (the point of a cell on the anchor) of wear/pieces/<key>.png (cells s, d, u side by side; more rows: other poses), behind (facings drawn behind the figure), hide (facings not drawn), at (column of the figure's sheet -> what differs there: row, anchor, behind, hide), sheet (true: one picture per hero, wear/pieces/<key>-<figure id>.png, laid out as the figure's sheet), nudge (figure id -> facing -> [dx, dy]), baked (figures whose own sheet draws this piece: not drawn again). bare_columns: columns of a figure's sheet in which nothing is worn (the hero lies on the floor).",
+ "_doc": "Style A's worn items (art/stylea/wear/build.py writes this file; game/stylea/wear.gd reads it; docs/reference/style-a.md \u00a76). Per wear key of theme.json, in drawing order: zone (theme.json wear_zones), anchor (the figure's anchor of figures.json it sits on when that is not the zone; two names: their middle), cell [w, h] and origin [x, y] (the point of a cell on the anchor) of wear/pieces/<key>.png (cells s, d, u side by side; more rows: other poses), behind (facings drawn behind the figure), hide (facings not drawn), at (column of the figure's sheet -> what differs there: row, anchor, behind, hide), also (more rows of cells drawn with the piece: row, anchor, behind, hide), sheet (true: one picture per hero, wear/pieces/<key>-<figure id>.png, laid out as the figure's sheet), nudge (figure id -> facing -> [dx, dy]), baked (figures whose own sheet draws this piece: not drawn again). bare_columns: columns of a figure's sheet in which nothing is worn (the hero lies on the floor).",
  "bare_columns": [
   15
  ],
@@ -8,16 +8,26 @@
    "zone": "back",
    "anchor": "back",
    "cell": [
-    20,
-    28
+    28,
+    12
    ],
    "origin": [
-    10,
-    18
+    12,
+    4
    ],
    "behind": [
     "s",
     "d"
+   ],
+   "also": [
+    {
+     "row": 1,
+     "anchor": "torso",
+     "behind": [],
+     "hide": [
+      "u"
+     ]
+    }
    ]
   },
   "podbandolier": {
@@ -50,51 +60,78 @@
    "zone": "back",
    "anchor": "back",
    "cell": [
-    20,
-    24
+    28,
+    12
    ],
    "origin": [
-    10,
-    16
+    12,
+    4
    ],
    "behind": [
     "s",
     "d"
+   ],
+   "also": [
+    {
+     "row": 1,
+     "anchor": "torso",
+     "behind": [],
+     "hide": [
+      "u"
+     ]
+    }
    ]
   },
   "beigekeys": {
    "zone": "back",
    "anchor": "back",
    "cell": [
-    24,
-    12
+    28,
+    16
    ],
    "origin": [
-    10,
-    -1
+    13,
+    4
    ],
    "behind": [
     "s",
     "d"
    ],
-   "hide": [
-    "d"
+   "also": [
+    {
+     "row": 1,
+     "anchor": "torso",
+     "behind": [],
+     "hide": [
+      "u"
+     ]
+    }
    ]
   },
   "mechkeys": {
    "zone": "back",
    "anchor": "back",
    "cell": [
-    28,
+    36,
     36
    ],
    "origin": [
     16,
-    23
+    21
    ],
    "behind": [
     "s",
     "d"
+   ],
+   "also": [
+    {
+     "row": 1,
+     "anchor": "torso",
+     "behind": [],
+     "hide": [
+      "u"
+     ]
+    }
    ]
   },
   "blunderbuss": {
@@ -111,6 +148,16 @@
    "behind": [
     "s",
     "d"
+   ],
+   "also": [
+    {
+     "row": 1,
+     "anchor": "torso",
+     "behind": [],
+     "hide": [
+      "u"
+     ]
+    }
    ]
   },
   "board": {
@@ -159,16 +206,26 @@
    "zone": "back",
    "anchor": "neck",
    "cell": [
-    20,
-    24
+    24,
+    28
    ],
    "origin": [
     10,
-    0
+    2
    ],
    "behind": [
     "s",
     "d"
+   ],
+   "also": [
+    {
+     "row": 1,
+     "anchor": "neck",
+     "behind": [],
+     "hide": [
+      "u"
+     ]
+    }
    ]
   },
   "loudshirt": {
@@ -510,12 +567,12 @@
   "dustmask": {
    "zone": "mouth",
    "cell": [
-    16,
-    8
+    20,
+    12
    ],
    "origin": [
-    6,
-    3
+    9,
+    5
    ],
    "behind": [],
    "hide": [
@@ -525,12 +582,12 @@
   "shades": {
    "zone": "eyes",
    "cell": [
-    16,
+    20,
     8
    ],
    "origin": [
-    7,
-    2
+    8,
+    3
    ],
    "behind": [],
    "hide": [
@@ -540,12 +597,12 @@
   "tiredeyes": {
    "zone": "eyes",
    "cell": [
-    12,
-    4
+    16,
+    8
    ],
    "origin": [
-    5,
-    -1
+    6,
+    1
    ],
    "behind": [],
    "hide": [
@@ -560,7 +617,7 @@
    ],
    "origin": [
     6,
-    9
+    6
    ],
    "behind": []
   },
@@ -568,10 +625,10 @@
    "zone": "head_top",
    "cell": [
     12,
-    8
+    12
    ],
    "origin": [
-    4,
+    5,
     4
    ],
    "behind": []
@@ -584,7 +641,7 @@
    ],
    "origin": [
     6,
-    -1
+    -2
    ],
    "behind": []
   },
@@ -603,24 +660,24 @@
   "crown": {
    "zone": "head_top",
    "cell": [
-    16,
-    8
+    20,
+    12
    ],
    "origin": [
-    7,
-    4
+    9,
+    2
    ],
    "behind": []
   },
   "ticket": {
    "zone": "head_top",
    "cell": [
-    12,
+    16,
     8
    ],
    "origin": [
-    5,
-    5
+    7,
+    2
    ],
    "behind": []
   },
@@ -653,12 +710,12 @@
    "zone": "",
    "anchor": "foot",
    "cell": [
-    24,
-    8
+    28,
+    12
    ],
    "origin": [
-    26,
-    0
+    27,
+    2
    ],
    "behind": [
     "s",
@@ -674,8 +731,8 @@
     28
    ],
    "origin": [
-    15,
-    22
+    16,
+    23
    ],
    "behind": [
     "s",
@@ -798,18 +855,18 @@
    ],
    "origin": [
     11,
-    3
+    2
    ],
    "behind": []
   },
   "paperplane": {
    "zone": "left_hand",
    "cell": [
-    12,
-    8
+    16,
+    12
    ],
    "origin": [
-    4,
+    7,
     4
    ],
    "behind": [
@@ -819,12 +876,12 @@
   "labelprinter": {
    "zone": "left_hand",
    "cell": [
-    12,
-    8
+    20,
+    12
    ],
    "origin": [
-    3,
-    4
+    9,
+    5
    ],
    "behind": [
     "u"
@@ -833,12 +890,12 @@
   "teacup": {
    "zone": "left_hand",
    "cell": [
-    12,
-    8
+    20,
+    12
    ],
    "origin": [
-    4,
-    3
+    8,
+    4
    ],
    "behind": [
     "u"
@@ -847,12 +904,12 @@
   "calendar": {
    "zone": "left_hand",
    "cell": [
-    12,
-    8
+    20,
+    12
    ],
    "origin": [
-    4,
-    4
+    9,
+    6
    ],
    "behind": [
     "u"
@@ -861,12 +918,12 @@
   "stressball": {
    "zone": "left_hand",
    "cell": [
-    8,
-    8
+    16,
+    12
    ],
    "origin": [
-    3,
-    3
+    7,
+    4
    ],
    "behind": [
     "u"
@@ -875,12 +932,12 @@
   "lunchbox": {
    "zone": "left_hand",
    "cell": [
-    12,
-    8
+    24,
+    12
    ],
    "origin": [
-    4,
-    2
+    11,
+    5
    ],
    "behind": [
     "u"
@@ -889,12 +946,12 @@
   "cakeplate": {
    "zone": "left_hand",
    "cell": [
-    12,
+    20,
     12
    ],
    "origin": [
-    5,
-    5
+    8,
+    6
    ],
    "behind": [
     "u"
@@ -903,12 +960,12 @@
   "taperoll": {
    "zone": "left_hand",
    "cell": [
-    8,
-    8
+    20,
+    12
    ],
    "origin": [
-    3,
-    3
+    9,
+    5
    ],
    "behind": [
     "u"
@@ -917,12 +974,12 @@
   "duck": {
    "zone": "left_hand",
    "cell": [
-    12,
-    8
+    16,
+    12
    ],
    "origin": [
-    4,
-    4
+    7,
+    6
    ],
    "behind": [
     "u"
@@ -931,12 +988,12 @@
   "mug": {
    "zone": "left_hand",
    "cell": [
-    12,
-    8
+    20,
+    12
    ],
    "origin": [
-    3,
-    3
+    9,
+    4
    ],
    "behind": [
     "u"
@@ -945,12 +1002,12 @@
   "rubberbands": {
    "zone": "left_hand",
    "cell": [
-    12,
-    8
+    16,
+    12
    ],
    "origin": [
-    4,
-    3
+    6,
+    4
    ],
    "behind": [
     "u"
@@ -959,12 +1016,12 @@
   "staplegun": {
    "zone": "left_hand",
    "cell": [
-    12,
-    8
+    16,
+    12
    ],
    "origin": [
-    0,
-    3
+    7,
+    4
    ],
    "behind": [
     "u"
@@ -973,12 +1030,12 @@
   "foamfinger": {
    "zone": "left_hand",
    "cell": [
-    8,
-    12
+    16,
+    16
    ],
    "origin": [
-    3,
-    7
+    6,
+    11
    ],
    "behind": [
     "u"
@@ -989,11 +1046,11 @@
    "anchor": "back",
    "cell": [
     44,
-    44
+    40
    ],
    "origin": [
-    15,
-    27
+    16,
+    25
    ],
    "behind": [
     "s",
@@ -1028,17 +1085,27 @@
       "u"
      ]
     }
-   }
+   },
+   "also": [
+    {
+     "row": 3,
+     "anchor": "torso",
+     "behind": [],
+     "hide": [
+      "u"
+     ]
+    }
+   ]
   },
   "pointer": {
    "zone": "right_hand",
    "cell": [
     8,
-    16
+    20
    ],
    "origin": [
     2,
-    12
+    13
    ],
    "behind": [
     "u"
@@ -1047,11 +1114,11 @@
   "stapler": {
    "zone": "right_hand",
    "cell": [
-    12,
+    16,
     8
    ],
    "origin": [
-    2,
+    6,
     3
    ],
    "behind": [
@@ -1061,12 +1128,12 @@
   "holepunch": {
    "zone": "right_hand",
    "cell": [
-    12,
+    24,
     8
    ],
    "origin": [
-    4,
-    3
+    10,
+    4
    ],
    "behind": [
     "u"
@@ -1079,8 +1146,8 @@
     16
    ],
    "origin": [
-    2,
-    11
+    3,
+    12
    ],
    "behind": [
     "u"
@@ -1089,12 +1156,12 @@
   "monitorarm": {
    "zone": "right_hand",
    "cell": [
-    12,
-    12
+    16,
+    16
    ],
    "origin": [
-    4,
-    6
+    7,
+    9
    ],
    "behind": [
     "u"
@@ -1103,12 +1170,12 @@
   "splitkeys": {
    "zone": "right_hand",
    "cell": [
-    16,
+    24,
     8
    ],
    "origin": [
-    6,
-    3
+    10,
+    4
    ],
    "behind": [
     "u"
@@ -1117,12 +1184,12 @@
   "numpad": {
    "zone": "right_hand",
    "cell": [
-    8,
+    20,
     12
    ],
    "origin": [
-    3,
-    2
+    8,
+    5
    ],
    "behind": [
     "u"
@@ -1132,11 +1199,11 @@
    "zone": "right_hand",
    "cell": [
     8,
-    16
+    20
    ],
    "origin": [
-    2,
-    12
+    3,
+    14
    ],
    "behind": [
     "u"
@@ -1145,11 +1212,11 @@
   "tray": {
    "zone": "right_hand",
    "cell": [
-    16,
+    32,
     8
    ],
    "origin": [
-    6,
+    14,
     2
    ],
    "behind": [
@@ -1160,11 +1227,11 @@
    "zone": "right_hand",
    "cell": [
     12,
-    12
+    16
    ],
    "origin": [
-    3,
-    4
+    5,
+    5
    ],
    "behind": [
     "u"
@@ -1173,12 +1240,12 @@
   "badgereel": {
    "zone": "right_hand",
    "cell": [
-    8,
-    12
+    12,
+    16
    ],
    "origin": [
-    3,
-    0
+    4,
+    4
    ],
    "behind": [
     "u"
@@ -1187,12 +1254,12 @@
   "charger": {
    "zone": "right_hand",
    "cell": [
-    8,
+    20,
     12
    ],
    "origin": [
-    3,
-    1
+    8,
+    4
    ],
    "behind": [
     "u"
@@ -1201,12 +1268,12 @@
   "travelmug": {
    "zone": "right_hand",
    "cell": [
-    8,
-    8
+    16,
+    12
    ],
    "origin": [
-    3,
-    3
+    6,
+    5
    ],
    "behind": [
     "u"
@@ -1215,12 +1282,12 @@
   "plant": {
    "zone": "right_hand",
    "cell": [
-    12,
-    8
+    16,
+    12
    ],
    "origin": [
-    4,
-    4
+    7,
+    7
    ],
    "behind": [
     "u"
@@ -1229,12 +1296,12 @@
   "binder": {
    "zone": "right_hand",
    "cell": [
-    12,
+    24,
     12
    ],
    "origin": [
-    4,
-    2
+    10,
+    6
    ],
    "behind": [
     "u"
@@ -1243,12 +1310,12 @@
   "clipboard": {
    "zone": "right_hand",
    "cell": [
-    12,
+    20,
     12
    ],
    "origin": [
-    4,
-    3
+    9,
+    6
    ],
    "behind": [
     "u"
@@ -1257,12 +1324,12 @@
   "tapedispenser": {
    "zone": "right_hand",
    "cell": [
-    12,
+    24,
     8
    ],
    "origin": [
-    4,
-    3
+    10,
+    4
    ],
    "behind": [
     "u"
@@ -1271,12 +1338,12 @@
   "swivelchair": {
    "zone": "right_hand",
    "cell": [
-    12,
-    12
+    24,
+    16
    ],
    "origin": [
-    4,
-    6
+    10,
+    4
    ],
    "behind": [
     "u"
@@ -1285,12 +1352,12 @@
   "flipchart": {
    "zone": "right_hand",
    "cell": [
-    12,
-    12
+    16,
+    16
    ],
    "origin": [
-    4,
-    6
+    7,
+    10
    ],
    "behind": [
     "u"
@@ -1299,12 +1366,12 @@
   "lasso": {
    "zone": "right_hand",
    "cell": [
-    12,
-    12
+    16,
+    16
    ],
    "origin": [
-    5,
-    8
+    7,
+    10
    ],
    "behind": [
     "u"
@@ -1313,12 +1380,12 @@
   "laptop": {
    "zone": "right_hand",
    "cell": [
-    16,
+    28,
     12
    ],
    "origin": [
-    5,
-    4
+    13,
+    7
    ],
    "behind": [
     "u"
@@ -1327,11 +1394,11 @@
   "cutter": {
    "zone": "right_hand",
    "cell": [
-    12,
-    12
+    20,
+    16
    ],
    "origin": [
-    2,
+    9,
     8
    ],
    "behind": [
@@ -1342,11 +1409,11 @@
    "zone": "right_hand",
    "cell": [
     8,
-    16
+    20
    ],
    "origin": [
-    2,
-    11
+    3,
+    13
    ],
    "behind": [
     "u"

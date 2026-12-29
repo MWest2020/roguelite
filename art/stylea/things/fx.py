@@ -94,9 +94,19 @@ class Scene:
         """How far behind its middle the shot reaches (whole pixels), pointing right."""
         return int(math.ceil(-min(x for it in self.items if not it[5] and it[0] == "poly" for x, _ in it[1])))
 
+    def size(self) -> tuple:
+        """(length, height) of the lit body pointing right, without rim and glow."""
+        xs = [x for it in self.items if it[0] == "poly" and not it[5] and it[3] is not None for x, _ in it[1]]
+        ys = [y for it in self.items if it[0] == "poly" and not it[5] and it[3] is not None for _, y in it[1]]
+        if not xs:
+            xs = [x for it in self.items for x, _ in it[1]]
+            ys = [y for it in self.items for _, y in it[1]]
+        return max(xs) - min(xs), max(ys) - min(ys)
+
     def render(self, s: int, angle: float) -> tuple:
         """The scene turned by `angle` in an s x s frame whose middle is a pixel corner:
         (RGBA array, the mask of everything solid)."""
+        angle = clean(angle)
         ca, sa = math.cos(angle), math.sin(angle)
         flip = self.upright and ca < -1e-6
         out = np.zeros((s, s, 4), np.uint8)
@@ -149,6 +159,17 @@ class Scene:
                 out[m] = (*colour, 255)
             solid |= m
         return out, solid
+
+
+def clean(angle: float) -> float:
+    """A direction between the eight main ones is drawn on the pixel-art slope of one in two
+    (26.6 degrees, not 22.5), so a straight edge is a regular stair of two-pixel steps and not
+    a ragged one. Four degrees off, which the eye does not see on a shot of 16 pixels."""
+    k = int(round(angle / (math.tau / FRAMES))) % FRAMES
+    if k % 2 == 0:
+        return k * math.tau / FRAMES
+    quarter, odd = divmod(k, 4)
+    return quarter * math.pi / 2 + (math.atan(0.5) if odd == 1 else math.atan(2.0))
 
 
 def ring(a: np.ndarray, solid: np.ndarray, colour: tuple, round_: bool = False) -> np.ndarray:
@@ -212,56 +233,78 @@ def shot(name: str, scene: Scene, hue: str, turn: bool = True, trail: bool = Tru
     back += back % 2
     entry = {"atlas": f"projectiles/a16/{name}.png", "frame": s, "cols": len(fr)}
     if trail:
-        entry["trail"] = _trail(hue, back)
-        entry["long"] = long_
+        # Frame A's proportions: the streak leaves the shot at two thirds of its height (with
+        # its rim) and runs 1.35 of its length; a shot that spins or tumbles has a shorter one.
+        length, height = scene.size()
+        h = max(3, int(round((height + 2) * 0.66)))
+        n = int(round((length + 2) * (1.35 if long_ else 0.9)))
+        entry["trail"] = _trail(hue, back, h, min(n, 30))
+        # (how far the long trail reaches behind the shot's middle: the game shows it only
+        # once the shot has flown that far, so a trail never runs back through who threw it)
+        entry["reach"] = back + min(n, 30)
     TABLE["shots"][f"projectiles/{name}.png"] = entry
     CHECK[name] = fr
 
 
 # ------------------------------------------------------------------ trails
 
-TRAIL_LEN = 22
 _TRAILS = {}
 
 
-def _trail_scene(ramp: list, back: int, long_: bool, phase: int) -> Scene:
-    """Frame A's streak: a wedge that thins in steps and breaks up, loose dashes beside it.
-    The second phase has its gaps and dashes two pixels further back: alternated, the streak
-    seems to stream."""
+def _trail_scene(ramp: list, back: int, h: int, n: int, phase: int) -> Scene:
+    """Frame A's streak behind a ticket: a wedge that leaves the shot `h` pixels high and
+    tapers to a point over `n` pixels in three tones (a light core by the shot, the hot hue,
+    the deep hue in its last third), then loose streak pixels beside it and beyond its point.
+    The second phase has the core a little shorter and the loose pixels two further back:
+    alternated, the streak seems to stream."""
     sc = Scene(upright=False)
-    x = -float(back)
+    x = -float(back) + 1.0
     p = phase * 2
-    if long_:
-        # the wedge: as high as the shot's heart where it leaves it, thinning in steps, with a
-        # lighter core; then single pixels with gaps, darker as it goes
-        sc.poly([(x + 1, -2.5), (x - 3 - p, -1.5), (x - 9 - p, -1.0), (x - 9 - p, 1.0), (x - 3 - p, 1.5), (x + 1, 2.5)], ramp[2])
-        sc.poly([(x + 1, -1.5), (x - 4 - p, -0.5), (x - 4 - p, 0.5), (x + 1, 1.5)], ramp[1])
-        sc.line(x - 14.5 - p, -0.5, x - 10.5 - p, -0.5, ramp[3])
-        sc.line(x - 19.5, 0.5, x - 16.5 - p, 0.5, ramp[4])
-        # loose dashes above and below
-        sc.line(x - 7.5 - p, -3.5, x - 3.5 - p, -3.5, ramp[2])
-        sc.line(x - 13.5 - p, 2.5, x - 8.5 - p, 2.5, ramp[3])
-        sc.line(x - 13.5 - p, -2.5, x - 11.5 - p, -2.5, ramp[4])
-        sc.dot(x - 17.5 + p, 2.5, ramp[4])
-    else:
-        sc.poly([(x + 1, -2.5), (x - 2 - p, -1.5), (x - 5 - p, -1.0), (x - 5 - p, 1.0), (x - 2 - p, 1.5), (x + 1, 2.5)], ramp[2])
-        sc.poly([(x + 1, -1.5), (x - 2 - p, -0.5), (x - 2 - p, 0.5), (x + 1, 1.5)], ramp[1])
-        sc.line(x - 9.5 - p, -0.5, x - 6.5 - p, -0.5, ramp[3])
-        sc.line(x - 5.5 - p, -3.5, x - 2.5 - p, -3.5, ramp[3])
-        sc.dot(x - 7.5 - p, 2.5, ramp[4])
+    half = h / 2.0
+    sc.poly([(x, -half), (x - n * 0.45, -half * 0.55), (x - n, -0.5), (x - n, 0.5), (x - n * 0.45, half * 0.55), (x, half)], ramp[2])
+    # the last third in the deep hue (stepped: a slanted cut)
+    sc.poly([(x - n * 0.62 - p, -half), (x - n - 1, -half), (x - n - 1, half), (x - n * 0.74 - p, half)], ramp[3], thr=0.5)
+    # the light core
+    sc.poly([(x, -half * 0.5), (x - n * 0.42 + p, -0.5), (x - n * 0.42 + p, 0.5), (x, half * 0.5)], ramp[1])
+    # loose streaks: one above, one below, two pixels beyond the point
+    up = half + 1.5
+    sc.line(x - n * 0.30 - p, -up, x - n * 0.30 - 3 - p, -up, ramp[2])
+    sc.line(x - n * 0.62 - p, up - 1, x - n * 0.62 - 3 - p, up - 1, ramp[3])
+    sc.line(x - n - 2.5 - p, 0.5, x - n - 3.5 - p, 0.5, ramp[4])
+    sc.dot(x - n * 0.85 - p, -up + 1, ramp[4])
     return sc
 
 
-def _trail(hue: str, back: int) -> str:
-    rel = f"projectiles/a16/trail-{hue}-{back}.png"
+def _wedge_only(sc: Scene, s: int, k: int) -> np.ndarray:
+    """The trail scene in direction k: the deep tone only where the wedge is."""
+    items = sc.items
+    wedge = Scene(upright=False)
+    wedge.items = items[:1]
+    base, _ = wedge.render(s, k * math.tau / FRAMES)
+    full, _ = sc.render(s, k * math.tau / FRAMES)
+    deep = Scene(upright=False)
+    deep.items = items[1:2]
+    dm, _ = deep.render(s, k * math.tau / FRAMES)
+    # (what the deep polygon paints outside the wedge is taken away again)
+    out = full.copy()
+    stray = (dm[..., 3] > 0) & (base[..., 3] == 0)
+    rest = Scene(upright=False)
+    rest.items = items[2:]
+    rm, _ = rest.render(s, k * math.tau / FRAMES)
+    out[stray & (rm[..., 3] == 0)] = 0
+    return out
+
+
+def _trail(hue: str, back: int, h: int, n: int) -> str:
+    rel = f"projectiles/a16/trail-{hue}-{back}-{h}-{n}.png"
     if rel in _TRAILS:
         return rel
-    s = (back + TRAIL_LEN + 2) * 2
+    s = (back + n + 6) * 2
     s += -s % 4
     rows = []
-    for long_, phase in ((False, 0), (False, 1), (True, 0), (True, 1)):
-        sc = _trail_scene(HUES[hue], back, long_, phase)
-        rows.append(strip([sc.render(s, k * math.tau / FRAMES)[0] for k in range(FRAMES)]))
+    for short, phase in ((True, 0), (True, 1), (False, 0), (False, 1)):
+        sc = _trail_scene(HUES[hue], back, h if not short else max(3, h - 1), n if not short else int(round(n * 0.55)), phase)
+        rows.append(strip([_wedge_only(sc, s, k) for k in range(FRAMES)]))
     a = np.concatenate(rows, axis=0)
     save(a, rel)
     _TRAILS[rel] = a
@@ -275,35 +318,32 @@ def _face(hue: list) -> tuple:
     return (WHITE, hue[0], hue[1])
 
 
-def _card(notch: bool = False, w: float = 7.0, h: float = 4.0) -> Scene:
-    """Frame A's ticket: an oblong of 14 x 8, pale, lit from the top left."""
-    sc = Scene().rect(-w, -h, w, h, ramp=_face(PINK))
-    if notch:
-        sc.disc(-w, 0, 1.6, cut=True).disc(w, 0, 1.6, cut=True)
-    return sc
+def _card(w: float = 8.0, h: float = 4.0) -> Scene:
+    """Frame A's ticket: an oblong of 16 x 8, pale, lit from the top left."""
+    return Scene().rect(-w, -h, w, h, ramp=_face(PINK))
 
 
 def enemy_shots() -> None:
     hot, deep, dark = PINK[2], PINK[3], PINK[4]
-    # The card family: the ticket of the frame. A stub line and the frame's box with its bar.
-    sc = _card(True)
-    sc.line(-3.5, -2.5, -3.5, 2.5, hot)
-    sc.rect(-1, -2, 5, 2, hot).rect(0, -1, 4, 1, PINK[0]).rect(1.5, -2, 2.5, 2, hot)
+    # The card family. Each has its own outline and ONE bold mark, so they stay apart when
+    # turned and at the size of the game.
+    # The ticket of the frame: a notch two pixels deep in both ends, one bold bar.
+    sc = _card()
+    sc.rect(-8.5, -2, -6, 2, cut=True).rect(6, -2, 8.5, 2, cut=True)
+    sc.rect(-2, -2, 2, 2, hot)
     shot("e-ticket", sc, "pink")
-    # The Customer's complaint: a scowl.
+    # The Customer's complaint: a card with a torn corner and two angry eyes.
     sc = _card()
-    sc.rect(-4, -1, -2, 1, dark).rect(2, -1, 4, 1, dark)
-    sc.line(-4.5, -2.5, -2.5, -1.5, hot).line(4.5, -2.5, 2.5, -1.5, hot)
-    sc.line(-2.5, 2.5, 2.5, 2.5, deep)
+    sc.poly([(8.5, -4.5), (4, -4.5), (8.5, 0)], cut=True)
+    sc.rect(-5, -2, -2, 1, dark).rect(1, -2, 4, 1, dark)
     shot("e-complaint", sc, "pink")
-    # The Postman's parcel: tape across both ways, a knot.
-    sc = _card()
-    sc.rect(-4, -4, -2, 4, PINK[1]).line(-6.5, 0.5, 6.5, 0.5, PINK[1]).rect(-4, 0, -2, 1, hot)
-    sc.rect(1, -2, 5, -1, hot).line(1.5, 2.5, 3.5, 2.5, deep)
+    # The Postman's parcel: a boxier card, tape across both ways.
+    sc = _card(6.0, 5.0)
+    sc.rect(-1, -5, 1, 5, hot).rect(-6, -1, 6, 1, hot)
     shot("e-parcel", sc, "pink")
-    # A keycap: a raised top, a legend.
-    sc = _card()
-    sc.rect(-5, -3, 5, 1, WHITE).rect(-5, 1, 5, 2, PINK[1]).rect(-2, -2, 2, 0, hot)
+    # A keycap: cut corners, a raised top.
+    sc = Scene().poly([(-7, -2), (-5, -4), (5, -4), (7, -2), (7, 2), (5, 4), (-5, 4), (-7, 2)], ramp=_face(PINK))
+    sc.rect(-3, -2, 3, 2, hot).rect(-2, -1, 2, 1, PINK[0])
     shot("e-keycap", sc, "pink")
     # The circle family (never turned): a white heart in a pale disc.
     sc = Scene().disc(0, 0, 5.6, ramp=_face(PINK)).disc(-0.5, -0.5, 2.6, colour=WHITE)
@@ -496,23 +536,24 @@ def item_shots() -> None:
     save(a, "fx/scorch.png")
 
 
-# ------------------------------------------------------------------ puffs and sparks
+# ------------------------------------------------------------------ bursts, smoke, dust
 
-# Ramps for what bursts: [light, base, shade, rim]. The rim is a dark step of the same hue,
-# never ink (style-a.md §3).
+# Ramps for what bursts: [light, base, shade, rim]. Smoke and dust have no rim at all; what
+# glows has a rim of its own dark hue, never ink (style-a.md §3).
 FLASH = [WHITE, C("#E8F5C8"), C("#A8F0FF"), C("#2DE2C4")]
 GLITCH = [C("#A8F0FF"), C("#2DE2C4"), C("#12A5B0"), C("#0C5F6B")]
 VOID = [C("#D9B0FF"), C("#B14DFF"), C("#6B3FD8"), C("#3F2578")]
-SMOKE = [C("#99AFBA"), C("#6A7182"), C("#56607A"), C("#2B3140")]
-SOOT = [C("#6A7182"), C("#56607A"), C("#3A3F4E"), C("#1E2230")]
-PLASTER = [WHITE, C("#DCE6EC"), C("#99AFBA"), C("#56607A")]
+SMOKE = [C("#99AFBA"), C("#6A7182"), C("#56607A"), None]
+SOOT = [C("#6A7182"), C("#56607A"), C("#3A3F4E"), None]
+PLASTER = [WHITE, C("#DCE6EC"), C("#99AFBA"), None]
 SHOTHIT = [WHITE, C("#A8F0FF"), C("#2DE2C4"), C("#12A5B0")]
 
 
-class Puffs:
-    """A picture of clustered puffs: each a small round mass in three flat steps lit from the
-    top left, the cluster closed by a one-pixel rim of its own dark hue; sparks are stepped
-    dashes with a white head. Nothing is blended, nothing is a polygon star."""
+class Cloud:
+    """A picture of puffs as frame A's hand would draw them: a mass is ONE irregular outline
+    (round lobes run together, bites taken out of it) in three flat tones with one light for
+    the whole mass: a band of light along its upper left, a band of shade along its lower
+    right. No ball has a highlight of its own. Sparks are square pixels."""
 
     def __init__(self, w: int, h: int):
         self.w, self.h = w, h
@@ -524,43 +565,37 @@ class Puffs:
     def _disc(self, cx, cy, r):
         return (self.x - cx) ** 2 + (self.y - cy) ** 2 <= r * r
 
-    def puff(self, cx: float, cy: float, r: float, ramp: list) -> None:
-        if r < 0.9:
-            self.px(cx, cy, ramp[1])
+    @staticmethod
+    def _shift(m: np.ndarray, d: int) -> np.ndarray:
+        """m moved d pixels down and right (d < 0: up and left)."""
+        out = np.zeros_like(m)
+        if d > 0:
+            out[d:, d:] = m[:-d, :-d]
+        else:
+            out[:d, :d] = m[-d:, -d:]
+        return out
+
+    def mass(self, lobes: list, ramp: list, bites: list = (), band: int = 2) -> None:
+        m = np.zeros((self.h, self.w), bool)
+        for cx, cy, r in lobes:
+            m |= self._disc(cx, cy, r)
+        for cx, cy, r in bites:
+            m &= ~self._disc(cx, cy, r)
+        # (no loose pixel hangs off the outline)
+        m = ndi.binary_opening(m, structure=np.ones((2, 2), bool))
+        if not m.any():
             return
-        m = self._disc(cx, cy, r)
-        if r < 1.7:
-            # (a 2 x 2 crumb: light, base, base, shade)
-            x0, y0 = int(math.floor(cx - 0.5)), int(math.floor(cy - 0.5))
-            for dx, dy, c in ((0, 0, ramp[0]), (1, 0, ramp[1]), (0, 1, ramp[1]), (1, 1, ramp[2])):
-                self.px(x0 + dx + 0.5, y0 + dy + 0.5, c, rim=ramp[3])
-            return
-        self.rims.append((m, ramp[3]))
+        light = m & ~self._shift(m, band)
+        shade = m & ~self._shift(m, -band)
         self.a[m] = (*ramp[1], 255)
-        self.a[m & ~self._disc(cx - r * 0.22, cy - r * 0.22, r * 0.98)] = (*ramp[2], 255)
-        self.a[m & self._disc(cx - r * 0.34, cy - r * 0.34, r * 0.52)] = (*ramp[0], 255)
+        self.a[shade & ~light] = (*ramp[2], 255)
+        self.a[light & ~shade] = (*ramp[0], 255)
+        if ramp[3] is not None:
+            self.rims.append((m, ramp[3]))
 
-    def px(self, x: float, y: float, colour: tuple, rim: tuple = None) -> None:
+    def sq(self, x: float, y: float, size: int, colour: tuple) -> None:
         xi, yi = int(math.floor(x)), int(math.floor(y))
-        if 0 <= xi < self.w and 0 <= yi < self.h:
-            self.a[yi, xi] = (*colour, 255)
-            if rim is not None:
-                m = np.zeros((self.h, self.w), bool)
-                m[yi, xi] = True
-                self.rims.append((m, rim))
-
-    def spark(self, cx: float, cy: float, ang: float, dist: float, length: int, ramp: list) -> None:
-        """A dash flying out from (cx, cy): a white head, then the ramp, stepped on the grid."""
-        for k in range(length):
-            d = dist - k
-            col = WHITE if k == 0 else ramp[min(k, 2)]
-            self.px(cx + math.cos(ang) * d, cy + math.sin(ang) * d, col)
-
-    def chip(self, x: float, y: float, ramp: list) -> None:
-        """A 2 x 2 chip of something solid: lit corner, shaded corner."""
-        xi, yi = int(math.floor(x)), int(math.floor(y))
-        for dx, dy, c in ((0, 0, ramp[0]), (1, 0, ramp[1]), (0, 1, ramp[1]), (1, 1, ramp[2])):
-            self.px(xi + dx + 0.5, yi + dy + 0.5, c)
+        self.a[max(yi, 0):max(yi + size, 0), max(xi, 0):max(xi + size, 0)] = (*colour, 255)
 
     def done(self) -> np.ndarray:
         solid = self.a[..., 3] > 0
@@ -578,168 +613,293 @@ def _spots(seed: int, n: int) -> list:
     rng = np.random.default_rng(seed)
     out = []
     for i in range(n):
-        out.append((i * math.tau / n + rng.uniform(-0.35, 0.35), rng.uniform(0.55, 1.0), rng.uniform(0.6, 1.0)))
+        out.append((i * math.tau / n + rng.uniform(-0.35, 0.35), rng.uniform(0.6, 1.0), rng.uniform(0.65, 1.0)))
     return out
 
 
+def _lobes(c: float, spots: list, dist: float, r: float, dy: float = 0.0, core: float = 0.0) -> list:
+    out = [(c + math.cos(a) * dist * d, c + math.sin(a) * dist * d + dy, r * z) for a, d, z in spots]
+    if core > 0.0:
+        out.append((c, c + dy, core))
+    return out
+
+
+def _chunk(cl: Cloud, x: float, y: float, r: float, ramp: list, seed: int) -> None:
+    """A ragged piece: two or three lobes run together, a bite out of its lower right."""
+    rng = np.random.default_rng(seed)
+    lobes = [(x, y, r)]
+    for _ in range(2):
+        a = rng.uniform(0, math.tau)
+        lobes.append((x + math.cos(a) * r * 0.8, y + math.sin(a) * r * 0.6, r * rng.uniform(0.55, 0.8)))
+    a = rng.uniform(0.2, 1.2)
+    cl.mass(lobes, ramp, bites=[(x + math.cos(a) * r * 1.3, y + math.sin(a) * r * 1.3, r * 0.7)], band=1 if r < 4 else 2)
+
+
 def booms() -> None:
-    """A computer bursts, six pictures of 64 x 64: a white flash of puffs, it swells in the
-    screen's cyan with violet in it, breaks open into smoke, and the smoke drifts up and thins."""
+    """A computer bursts, six pictures of 64 x 64: a white flash, it swells in the screen's
+    cyan with violet at its edge, breaks open into smoke, and the smoke lifts in ragged pieces."""
     n, c = 64, 32.0
     outer = _spots(11, 9)
-    inner = _spots(12, 6)
+    inner = _spots(12, 5)
     sparks = _spots(13, 10)
-    box = [C("#E0CBA3"), C("#C8B48E"), C("#937A5D")]
-    steel = [C("#99AFBA"), C("#6A7182"), C("#56607A")]
+    box = C("#C8B48E")
     # 0: the flash.
-    p = Puffs(n, n)
-    for a, d, z in inner[:5]:
-        p.puff(c + math.cos(a) * 6 * d, c + math.sin(a) * 6 * d, 3.2 * z, GLITCH)
-    p.puff(c, c, 6.2, FLASH)
-    p.puff(c - 1.5, c - 1.5, 3.0, [WHITE, WHITE, FLASH[1], FLASH[2]])
+    p = Cloud(n, n)
+    p.mass(_lobes(c, inner, 5, 3.6, core=6.0), FLASH)
     for a, d, z in sparks[:6]:
-        p.spark(c, c, a, 9 + 4 * d, 3, GLITCH)
+        p.sq(c + math.cos(a) * (11 + 3 * d), c + math.sin(a) * (11 + 3 * d), 2, WHITE)
     save(p.done(), "fx/boom-0.png")
-    # 1: it swells: hot in the middle, the screen's cyan round it.
-    p = Puffs(n, n)
-    for a, d, z in outer:
-        p.puff(c + math.cos(a) * 11 * d, c + math.sin(a) * 11 * d, 5.2 * z, GLITCH)
-    for a, d, z in inner:
-        p.puff(c + math.cos(a) * 5 * d, c + math.sin(a) * 5 * d, 5.4 * z, FLASH)
-    p.puff(c - 1, c - 1, 4.2, [WHITE, WHITE, FLASH[1], FLASH[2]])
-    for a, d, z in sparks:
-        p.spark(c, c, a, 16 + 5 * d, 4, GLITCH)
+    # 1: it swells: the screen's cyan, hot in the middle.
+    p = Cloud(n, n)
+    p.mass(_lobes(c, outer, 10.5, 5.4, core=9.5), GLITCH)
+    p.mass(_lobes(c - 1, inner, 4.5, 3.8, core=5.5), FLASH[:3] + [None])
+    for i, (a, d, z) in enumerate(sparks):
+        r = 18 + 4 * d
+        p.sq(c + math.cos(a) * r, c + math.sin(a) * r, 2, WHITE)
+        p.sq(c + math.cos(a) * (r - 3), c + math.sin(a) * (r - 3), 1, GLITCH[1])
     save(p.done(), "fx/boom-1.png")
     # 2: at its largest: violet at the edge, cyan, a pale heart; chips of the case thrown out.
-    p = Puffs(n, n)
-    for i, (a, d, z) in enumerate(outer):
-        p.puff(c + math.cos(a) * 17 * d, c + math.sin(a) * 17 * d, 6.4 * z, VOID if i % 3 == 0 else GLITCH)
-    for a, d, z in _spots(14, 7):
-        p.puff(c + math.cos(a) * 9 * d, c + math.sin(a) * 9 * d, 5.6 * z, GLITCH)
-    for a, d, z in inner[:4]:
-        p.puff(c + math.cos(a) * 4 * d - 1, c + math.sin(a) * 4 * d - 1, 4.4 * z, FLASH)
+    p = Cloud(n, n)
+    p.mass(_lobes(c, outer, 16.5, 6.2, core=13.5), VOID)
+    p.mass(_lobes(c - 1, _spots(14, 7), 9.5, 5.2, core=9.0), GLITCH[:3] + [None])
+    p.mass(_lobes(c - 2, inner, 3.5, 3.2, core=4.6), FLASH[:3] + [None])
     for i, (a, d, z) in enumerate(sparks):
-        p.spark(c, c, a + 0.2, 24 + 5 * d, 3, VOID if i % 2 else GLITCH)
+        r = 26 + 4 * d
+        p.sq(c + math.cos(a + 0.2) * r, c + math.sin(a + 0.2) * r, 2, WHITE if i % 2 else VOID[0])
     for i, (a, d, z) in enumerate(_spots(15, 6)):
-        p.chip(c + math.cos(a) * 26 * d, c + math.sin(a) * 26 * d, box if i % 2 else steel)
+        p.sq(c + math.cos(a) * 27 * d, c + math.sin(a) * 27 * d, 2, box if i % 2 else SMOKE[0])
     save(p.done(), "fx/boom-2.png")
-    # 3: it breaks open: the middle is gone, smoke with the last light in it.
-    p = Puffs(n, n)
-    for i, (a, d, z) in enumerate(outer):
-        x, y = c + math.cos(a) * 20 * d, c + math.sin(a) * 20 * d - 1
-        p.puff(x, y, 6.0 * z, SMOKE)
-        if i % 2 == 0:
-            p.puff(x - 1.5, y - 1.5, 2.6 * z, GLITCH)
-    for a, d, z in _spots(16, 5):
-        p.puff(c + math.cos(a) * 9 * d, c + math.sin(a) * 9 * d - 1, 3.4 * z, SOOT)
+    # 3: it breaks open: a torn ring of smoke, the last light in it.
+    p = Cloud(n, n)
+    gaps = [(c + math.cos(a) * 19, c + math.sin(a) * 19, 4.2) for a in (0.9, 3.0, 5.1)]
+    p.mass(_lobes(c, outer, 19.5, 6.4, dy=-1), SMOKE, bites=[(c + 1, c + 1, 10.5)] + gaps)
+    for i, (a, d, z) in enumerate(_spots(16, 4)):
+        _chunk(p, c + math.cos(a) * 9 * d, c + math.sin(a) * 9 * d - 1, 2.6, GLITCH[:3] + [None], 50 + i)
     for i, (a, d, z) in enumerate(sparks[::2]):
-        p.spark(c, c, a + 0.4, 28 + 3 * d, 2, GLITCH)
+        p.sq(c + math.cos(a + 0.4) * (29 + d), c + math.sin(a + 0.4) * (29 + d), 1, GLITCH[0])
     for i, (a, d, z) in enumerate(_spots(15, 6)):
-        p.chip(c + math.cos(a) * 30 * d, c + math.sin(a) * 30 * d + 1, box if i % 2 else steel)
+        p.sq(c + math.cos(a) * 30 * d, c + math.sin(a) * 30 * d + 1, 2, box if i % 2 else SMOKE[0])
     save(p.done(), "fx/boom-3.png")
-    # 4, 5: the smoke drifts up and apart, and thins to crumbs.
-    for k, (dist, size, keep, lift) in enumerate(((23, 4.2, 7, 3), (25, 2.4, 5, 6))):
-        p = Puffs(n, n)
-        for i, (a, d, z) in enumerate(outer[:keep]):
-            x, y = c + math.cos(a) * dist * d, c + math.sin(a) * dist * d - lift
-            p.puff(x, min(y, n - 6), size * z, SMOKE if (i + k) % 3 else SOOT)
+    # 4, 5: ragged pieces of smoke lift and thin to crumbs.
+    for k, (dist, size, keep, lift) in enumerate(((22, 5.0, 5, 3), (25, 3.0, 3, 6))):
+        p = Cloud(n, n)
+        for i, (a, d, z) in enumerate(outer[::2][:keep]):
+            _chunk(p, c + math.cos(a) * dist * d, min(c + math.sin(a) * dist * d - lift, n - 8), size * z, SMOKE if (i + k) % 3 else SOOT, 60 + 10 * k + i)
         for i, (a, d, z) in enumerate(_spots(17 + k, 6)):
-            p.puff(c + math.cos(a) * (12 + 4 * k) * d, c + math.sin(a) * (12 + 4 * k) * d - lift, 1.3 - 0.5 * k, SOOT if i % 2 else SMOKE)
+            p.sq(c + math.cos(a) * (13 + 5 * k) * d, c + math.sin(a) * (13 + 5 * k) * d - lift, 2 - k, SMOKE[0] if i % 2 else SOOT[0])
         save(p.done(), f"fx/boom-{4 + k}.png")
-    # A spark that flies off: a plus of light.
+    # A spark that flies off: a square of light with a cyan corner.
     a = np.zeros((4, 4, 4), np.uint8)
-    for x, y, col in ((1, 0, GLITCH[0]), (0, 1, GLITCH[0]), (1, 1, WHITE), (2, 1, GLITCH[1]), (1, 2, GLITCH[1])):
-        a[y, x] = (*col, 255)
+    a[0:3, 0:3] = (*GLITCH[1], 255)
+    a[0:2, 0:2] = (*WHITE, 255)
     save(a, "fx/spark.png")
 
 
 def dust() -> None:
-    """Plaster dust, three pictures of 32 x 32: a tight clod of puffs, it swells and opens,
-    crumbs."""
+    """Plaster dust, three pictures of 32 x 32: a clod, it swells and tears open, crumbs."""
     c = 16.0
-    p = Puffs(32, 32)
-    for a, d, z in _spots(21, 5):
-        p.puff(c + math.cos(a) * 3.5 * d, c + math.sin(a) * 3.5 * d, 3.6 * z, PLASTER)
-    p.puff(c - 1, c - 1, 3.4, PLASTER)
+    p = Cloud(32, 32)
+    p.mass(_lobes(c, _spots(21, 5), 3.6, 3.4, core=4.6), PLASTER)
     save(p.done(), "props/dust-0.png")
-    p = Puffs(32, 32)
-    for a, d, z in _spots(22, 8):
-        p.puff(c + math.cos(a) * 8.5 * d, c + math.sin(a) * 8.5 * d, 4.0 * z, PLASTER)
-    for a, d, z in _spots(23, 3):
-        p.puff(c + math.cos(a) * 3 * d, c + math.sin(a) * 3 * d, 2.6 * z, [PLASTER[1], PLASTER[2], SMOKE[1], SMOKE[2]])
+    p = Cloud(32, 32)
+    p.mass(_lobes(c, _spots(22, 7), 8.0, 4.4, core=6.0), PLASTER, bites=[(c + 1.5, c + 1.5, 3.6), (c + 9, c - 6, 2.6)])
     save(p.done(), "props/dust-1.png")
-    p = Puffs(32, 32)
-    for i, (a, d, z) in enumerate(_spots(22, 8)):
-        if i % 4 != 3:
-            p.puff(c + math.cos(a) * 12 * d, c + math.sin(a) * 12 * d - 1, 2.2 * z, PLASTER if i % 2 else [PLASTER[1], PLASTER[2], SMOKE[1], SMOKE[2]])
-    for a, d, z in _spots(24, 6):
-        p.puff(c + math.cos(a) * 7 * d, c + math.sin(a) * 7 * d - 1, 0.8, PLASTER)
+    p = Cloud(32, 32)
+    for i, (a, d, z) in enumerate(_spots(22, 5)):
+        _chunk(p, c + math.cos(a) * 11.5 * d, c + math.sin(a) * 11.5 * d - 1, 2.6 * z, PLASTER, 80 + i)
+    for i, (a, d, z) in enumerate(_spots(24, 6)):
+        p.sq(c + math.cos(a) * 7 * d, c + math.sin(a) * 7 * d - 1, 1 + i % 2, PLASTER[1])
     save(p.done(), "props/dust-2.png")
 
 
 def _hit(seed: int, ramp: list) -> list:
-    """A shot lands: three pictures of 24 x 24: a bright knot with sparks, a broken ring of
-    small puffs with the sparks further out, crumbs."""
+    """A shot lands, three pictures of 24 x 24: one bright knot with square sparks, then only
+    the sparks further out, then four pixels: after the first picture almost nothing is
+    covered (a hit must not hide the face it lands by)."""
     c = 12.0
-    sp = _spots(seed, 5)
+    sp = _spots(seed, 4)
     out = []
-    p = Puffs(24, 24)
-    for a, d, z in sp[:4]:
-        p.puff(c + math.cos(a) * 3.6, c + math.sin(a) * 3.6, 2.2 * z, ramp)
-    p.puff(c, c, 3.0, [WHITE, WHITE, ramp[1], ramp[2]])
+    p = Cloud(24, 24)
+    p.mass(_lobes(c, sp, 2.2, 1.7, core=2.5), ramp, band=1)
     for a, d, z in sp:
-        p.spark(c, c, a + 0.6, 6 + 2 * d, 2, ramp)
+        p.sq(c + math.cos(a + 0.7) * 7.5, c + math.sin(a + 0.7) * 7.5, 1, WHITE)
     out.append(p.done())
-    p = Puffs(24, 24)
+    p = Cloud(24, 24)
     for a, d, z in sp:
-        p.puff(c + math.cos(a) * 5.2 * d, c + math.sin(a) * 5.2 * d, 2.1 * z, ramp)
-    for a, d, z in sp:
-        p.spark(c, c, a + 0.6, 9 + 2 * d, 3, ramp)
+        p.sq(c + math.cos(a + 0.7) * 8.5 - 1, c + math.sin(a + 0.7) * 8.5 - 1, 2, ramp[1])
+        p.sq(c + math.cos(a) * 5.5, c + math.sin(a) * 5.5, 1, WHITE)
     out.append(p.done())
-    p = Puffs(24, 24)
-    for i, (a, d, z) in enumerate(sp):
-        if i % 2 == 0:
-            p.puff(c + math.cos(a) * 7.5 * d, c + math.sin(a) * 7.5 * d, 1.2, ramp)
-        p.px(c + math.cos(a + 0.6) * (10 + d), c + math.sin(a + 0.6) * (10 + d), ramp[2])
+    p = Cloud(24, 24)
+    for a, d, z in sp:
+        p.sq(c + math.cos(a + 0.7) * 10.5, c + math.sin(a + 0.7) * 10.5, 1, ramp[2])
     out.append(p.done())
     return out
 
 
 def small_fx() -> None:
-    """New pictures style A's effects use (game/stylea/fx.gd): a shot landing (two variants of
-    three frames), the puff at the hand when the player throws (two frames), a freed colleague's
-    puff of what possessed it (five frames)."""
+    """Pictures style A's effects use (game/stylea/fx.gd): a shot landing (two variants of
+    three frames), the flash at the hand when the player throws (two frames), what leaves a
+    freed colleague (five frames)."""
     save(strip(_hit(31, SHOTHIT) + _hit(32, SHOTHIT)), "fx/hit.png")
-    # The throw: a knot of light, then crumbs.
-    p = Puffs(16, 16)
-    p.puff(8, 8, 2.6, [WHITE, WHITE, SHOTHIT[1], SHOTHIT[2]])
-    p.puff(10.5, 6, 1.2, SHOTHIT)
-    p.spark(8, 8, -0.9, 6, 2, SHOTHIT)
-    p.spark(8, 8, 1.1, 6, 2, SHOTHIT)
-    q = Puffs(16, 16)
-    q.puff(6, 6, 1.2, SHOTHIT)
-    q.puff(10.5, 9.5, 1.2, SHOTHIT)
-    q.px(11, 4, SHOTHIT[2])
-    q.px(4, 11, SHOTHIT[2])
-    save(strip([p.done(), q.done()]), "fx/muzzle.png")
-    # What possessed a colleague leaves it: cyan with violet in it, rising as it thins.
+    # The throw: a four-pointed flash for one frame, then three pixels.
+    a = np.zeros((16, 16, 4), np.uint8)
+    for x0, y0, x1, y1, col in ((6, 3, 10, 13, SHOTHIT[2]), (3, 6, 13, 10, SHOTHIT[2]), (5, 5, 11, 11, SHOTHIT[1]), (7, 4, 9, 12, SHOTHIT[1]), (4, 7, 12, 9, SHOTHIT[1]), (6, 6, 10, 10, WHITE), (7, 5, 9, 11, WHITE), (5, 7, 11, 9, WHITE)):
+        a[y0:y1, x0:x1] = (*col, 255)
+    b = np.zeros((16, 16, 4), np.uint8)
+    for x, y, col in ((5, 5, SHOTHIT[1]), (10, 9, SHOTHIT[1]), (9, 4, SHOTHIT[2])):
+        b[y, x] = (*col, 255)
+    save(strip([a, b]), "fx/muzzle.png")
+    # What possessed a colleague leaves it: one small mass of cyan with violet under it, tearing
+    # into pieces as it rises, then square pixels.
     c = 20.0
-    sp = _spots(41, 8)
+    sp = _spots(41, 5)
     frames = []
-    for k, (dist, size, lift) in enumerate(((3.5, 4.2, 0), (7.5, 4.6, 1), (11, 3.8, 3), (13.5, 2.4, 5), (15, 1.3, 8))):
-        p = Puffs(40, 40)
-        for i, (a, d, z) in enumerate(sp):
-            if k >= 3 and i % 3 == 0:
-                continue
-            x, y = c + math.cos(a) * dist * d, c + math.sin(a) * dist * d * 0.8 - lift
-            p.puff(x, y, size * z, VOID if i % 3 == 1 else GLITCH)
-        if k < 2:
-            p.puff(c - 1, c - 1 - lift, 4.4 - k, [WHITE, FLASH[2], GLITCH[1], GLITCH[2]])
-        if k >= 1:
-            for i, (a, d, z) in enumerate(_spots(42, 6)):
-                p.px(c + math.cos(a) * (dist + 3) * d, c + math.sin(a) * (dist + 3) * d - lift - 2, GLITCH[0] if i % 2 else VOID[0])
-        frames.append(p.done())
+    p = Cloud(40, 40)
+    p.mass(_lobes(c + 1, sp, 4.0, 3.2, dy=1, core=4.4), VOID)
+    p.mass(_lobes(c - 1, sp[:3], 2.5, 2.6, dy=-1, core=3.4), GLITCH[:3] + [None])
+    frames.append(p.done())
+    p = Cloud(40, 40)
+    p.mass(_lobes(c + 1, sp, 6.0, 3.6, dy=-1, core=5.0), VOID)
+    p.mass(_lobes(c - 1, sp[:3], 3.5, 3.0, dy=-3, core=3.8), GLITCH[:3] + [None])
+    frames.append(p.done())
+    p = Cloud(40, 40)
+    for i, (a_, d, z) in enumerate(sp):
+        _chunk(p, c + math.cos(a_) * 8 * d, c + math.sin(a_) * 6 * d - 4, 3.0 * z, VOID if i % 2 else GLITCH, 90 + i)
+    frames.append(p.done())
+    p = Cloud(40, 40)
+    for i, (a_, d, z) in enumerate(sp[:4]):
+        _chunk(p, c + math.cos(a_) * 10 * d, c + math.sin(a_) * 7 * d - 7, 1.9, VOID[:3] + [None] if i % 2 else GLITCH[:3] + [None], 95 + i)
+        p.sq(c + math.cos(a_ + 0.6) * 12, c + math.sin(a_ + 0.6) * 9 - 7, 1, GLITCH[0])
+    frames.append(p.done())
+    p = Cloud(40, 40)
+    for i, (a_, d, z) in enumerate(sp):
+        p.sq(c + math.cos(a_) * 11 * d, c + math.sin(a_) * 8 * d - 10, 2 if i % 2 else 1, GLITCH[1] if i % 2 else VOID[1])
+    frames.append(p.done())
     save(strip(frames), "fx/puff.png")
+
+
+# ------------------------------------------------------------------ familiars
+
+# After the third gate ("as large as his head or larger, no ground shadow, the fan has an extra
+# pale ring"): a familiar is a small thing at the hero's side, at most two thirds of a head
+# (13-14 pixels), drawn here as pixel maps in the figures' hand: one closed ink outline, three
+# flat steps from the top left, a flat shadow under it. Four frames each in a 16 x 16 cell;
+# the body is the same pixels in every frame and only the moving part differs.
+# (familiars.py and its generated sources were the larger strips of the round before.)
+
+DUCK = """
+.......KKKK.....
+......KlyyyK....
+.....KlyKyyKoo..
+.....KyyyyyoooK.
+.K...KyyyyyKKK..
+KlK.KKyyyyK.....
+KlyKlyyyyyyK....
+KyyyyyyyddyK....
+KyyyyyydyydK....
+.KyyyyyyyydK....
+..KddddddddK....
+...KKKKKKKK.....
+"""
+FAN = """
+....KKKKKK......
+..KKssssssKK....
+.KssDDDDDDsdK...
+.KsDDDDDDDDdK...
+KsDDDDDDDDDDdK..
+KsDDDDhhDDDDdK..
+KsDDDDhhDDDDdK..
+KsDDDDDDDDDDdK..
+.KsDDDDDDDDdK...
+.KsdDDDDDDddK...
+..KKddddddKK....
+....KKsdKK......
+...KKKsdKKK.....
+..KssssssddK....
+..KKKKKKKKKK....
+"""
+FAN_BLADES = (((3, 3), (4, 3), (3, 4), (8, 3), (9, 3), (9, 4), (3, 8), (3, 9), (4, 9), (9, 8), (8, 9), (9, 9)),
+              ((6, 2), (7, 2), (6, 3), (7, 3), (2, 6), (3, 6), (2, 7), (3, 7), (10, 6), (11, 6), (10, 7), (11, 7), (6, 9), (7, 9), (6, 10), (7, 10)))
+SNORT = """
+.K..........K...
+.K..........K...
+..K........K....
+..KKKKKKKKKK....
+.KllllllllllK...
+.KlggggggggdK...
+.KlKKggggKKdK...
+.KlgKKggKKgdK...
+.KlggggggggdK...
+.KlgrgKKgbgdK...
+.KddddddddddK...
+..KKKKKKKKKK....
+.....KssK.......
+...KKssssKK.....
+...KKKKKKKK.....
+"""
+SNORKAST = """
+.KKKKKKKKKKKK...
+KllllllllllldK..
+KlbbbbbbbbbbdK..
+KlKKKKKKKKbbdK..
+KlKsssssgKbbdK..
+KlKKKKKKKKbbdK..
+KlbbbbbbbbbbdK..
+KlmmmmbbmmmmdK..
+KmmmmmmmmmmmmK..
+KmMbbbbbbbbMmK..
+KddddddddddddK..
+.KKKKKKKKKKKK...
+..KbK....KbK....
+..KKK....KKK....
+"""
+SHADOW = C("#0E1B23")
+
+
+def _fam(text: str, legend: dict, w: int = 16, h: int = 16, up: int = 0, short_foot: str = "") -> np.ndarray:
+    """One frame: the map standing on the cell's last row but one, `up` pixels higher, on its
+    flat shadow."""
+    rws = draw.rows(text)
+    a = np.zeros((h, w, 4), np.uint8)
+    width = max(len(r.rstrip(".")) for r in rws)
+    x0 = (w - width) // 2
+    a[h - 2:h, x0 + 1:x0 + width - 1] = (*SHADOW, 255)
+    a[h - 1, x0 + 1] = 0
+    a[h - 1, x0 + width - 2] = 0
+    y0 = h - 1 - len(rws) - up
+    for y, row in enumerate(rws):
+        for x, ch in enumerate(row):
+            if ch in legend and 0 <= y0 + y < h and x0 + x < w:
+                a[y0 + y, x0 + x] = (*legend[ch], 255)
+    return a
+
+
+def familiars() -> None:
+    K = INK
+    # The debug duck: bobs a pixel.
+    leg = {"K": K, "y": C("#FFD84A"), "l": C("#FFF2A8"), "d": C("#D9A51E"), "o": C("#FF9F1C")}
+    save(strip([_fam(DUCK, leg, up=u) for u in (0, 1, 0, 1)]), "characters/duck.png")
+    # The desk fan: a dark steel cage (no pale ring), blue blades in two places by turns.
+    leg = {"K": K, "s": C("#6A7182"), "d": C("#56607A"), "D": C("#1E2230"), "h": C("#99AFBA")}
+    frames = []
+    for k in range(4):
+        text = [list(r) for r in draw.rows(FAN)]
+        f = _fam(FAN, leg)
+        y0 = 16 - 1 - len(text)
+        for i, (x, y) in enumerate(FAN_BLADES[k % 2]):
+            f[y0 + y, x + 1] = (*(C("#A8D8FF") if (i + k // 2) % 3 == 0 else C("#4DA3FF")), 255)
+        frames.append(f)
+    save(strip(frames), "characters/fan.png")
+    # Snort, the grumpy router: bobs, its lights by turns.
+    frames = []
+    for k in range(4):
+        leg = {"K": K, "l": C("#DCE6EC"), "g": C("#99AFBA"), "d": C("#6A7182"), "s": C("#56607A"),
+               "r": C("#E5484D") if k < 2 else C("#9E2A36"), "b": C("#2458A6") if k < 2 else C("#4DA3FF")}
+        frames.append(_fam(SNORT, leg, up=1 if k in (1, 2) else 0))
+    save(strip(frames), "characters/snort.png")
+    # The moustached cabinet: waddles a pixel.
+    leg = {"K": K, "l": C("#E0CBA3"), "b": C("#C8B48E"), "d": C("#937A5D"), "m": C("#7A4E2D"), "M": C("#5A3A22"), "s": C("#2B3140"), "g": C("#9BE564")}
+    save(strip([_fam(SNORKAST, leg, up=u) for u in (0, 1, 0, 1)]), "characters/snorkast.png")
 
 
 # ------------------------------------------------------------------ the check sheet
@@ -808,6 +968,7 @@ def main(check_folder: pathlib.Path = None) -> None:
     booms()
     dust()
     small_fx()
+    familiars()
     (OUT / "shots.json").write_text(json.dumps({"_doc": "Style A's shots (art/stylea/things/fx.py writes this file; game/stylea/shots.gd reads it): per shot picture its 16 directions and its trail.", **TABLE}, indent=1) + "\n")
     if check_folder is not None:
         check(check_folder)

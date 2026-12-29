@@ -14,7 +14,7 @@ W, H = 640, 360
 FLOOR_Y = 76
 
 
-def steps(level, thresholds, seam=1.5):
+def steps(level, thresholds, seam=2.0):
     """The step (0..n) of a level per pixel; within `seam` pixels of a threshold the ordered
     pattern picks one of the two steps."""
     gy, gx = np.gradient(level)
@@ -43,7 +43,7 @@ def beam(xx, yy, cx, cy, half, length, peak, direction=0, slope=0.733):
     t = u / length * (1.0 + 0.28 * off * off)
     rel = np.where(t < 0.25, 1 - 1.6 * t, np.where(t < 0.5, 0.6 - (t - 0.25) * 1.332, 0.267 * (1 - (t - 0.5) / 0.5)))
     s = np.clip((u / length - 0.33) / 0.67, 0, 1)
-    soft = 0.5 + 5.5 * s * s * (3 - 2 * s)
+    soft = 2.5 + 3.5 * s * s * (3 - 2 * s)
     e = np.clip((wide - np.abs(v)) / soft, 0, 1)
     return np.where((u >= 0) & (t <= 1), peak * rel * e, 0.0)
 
@@ -54,12 +54,18 @@ def box(xx, yy, cx, cy, hx, hy, reach, peak):
 
 
 def vignette(xx, yy, rect):
+    """The floor's dark, one value per tile (32 x 28 from the floor's corner), so no edge of it
+    crosses a tile: a rounded rectangle that hugs the walls, a little uneven from tile to tile.
+    The wall takes none (its worn corners are in the picture)."""
     x0, y0, x1, y1 = rect
-    ex = (xx - (x0 + x1) / 2) / ((x1 - x0) / 2)
-    ey = (yy - (y0 + y1) / 2) / ((y1 - y0) / 2)
-    ey = np.where(ey < 0, ey * 0.7, ey)
-    floor = np.clip((np.sqrt(ex * ex + ey * ey) - 0.62) / 0.8, 0, 0.85)
-    return np.where(yy < FLOOR_Y, np.clip((np.abs(ex) - 0.45) / 0.6, 0, 0.85), floor)
+    tx = np.floor((xx - x0) / 32.0)
+    ty = np.floor((yy - FLOOR_Y) / 28.0)
+    cx, cy = x0 + (tx + 0.5) * 32.0, FLOOR_Y + (ty + 0.5) * 28.0
+    ex = np.abs(cx - (x0 + x1) / 2) / ((x1 - x0) / 2)
+    ey = np.abs(cy - (FLOOR_Y + y1) / 2) / ((y1 - FLOOR_Y) / 2)
+    jit = np.modf(np.abs(np.sin(tx * 12.9898 + ty * 78.233) * 43758.5453))[0] - 0.5
+    lvl = ((ex ** 4 + ey ** 4) ** 0.25 - 0.62) / 0.65 + jit * 0.12
+    return np.where(yy < FLOOR_Y, 0.0, np.clip(lvl, 0, 0.85))
 
 
 def light(img_idx, table, data, lights, shades, rect=(16, 4, 624, 352)):
@@ -76,7 +82,7 @@ def light(img_idx, table, data, lights, shades, rect=(16, 4, 624, 352)):
         dark = np.where((xx >= x0) & (xx < x1) & (yy >= y0) & (yy < y1), 0.95, dark)
     inside = (xx >= rect[0]) & (xx < rect[2]) & (yy >= rect[1]) & (yy < rect[3])
     out = img_idx.copy()
-    kd = steps(dark, data["dark_steps"])
+    kd = sum((dark >= t).astype(np.int32) for t in data["dark_steps"])
     rows = np.array(table["dark"])
     m = inside & (kd > 0)
     out[m] = rows[kd[m] - 1, out[m]]
@@ -136,7 +142,7 @@ def run(table, data, check):
                 lights.append((hue, np.where(floor, ellipse(xx, yy, cx, cy + 4, 46, 36, 0.62 * s), 0)))
                 lights.append((hue, np.where(floor, ellipse(xx, yy, x + w / 2, fy + 4, 36, 15, 0.3 * s), 0)))
 
-    lights.append(("violet", np.where(floor, beam(xx, yy, 320, FLOOR_Y, 18.5, 128, 0.92), 0)))
+    lights.append(("violet", np.where(floor, beam(xx, yy, 320, FLOOR_Y, 18.5, 128, 0.85), 0)))
     lights.append(("violet", np.where(wall, box(xx, yy, 320, 56, 9, 10, 36, 0.46), 0)))
     lights.append(("violet", np.where(floor, ellipse(xx, yy, 626, 203, 40, 34, 0.5), 0)))
     lights.append(("violet", np.where(floor, ellipse(xx, yy, 320, 354, 38, 36, 0.5), 0)))

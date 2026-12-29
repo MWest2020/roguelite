@@ -1,4 +1,8 @@
-# Provenance of style A's familiars
+# Provenance of style A's familiars (the strips of 28 Dec 2026, replaced)
+
+**Not in the game any more.** The third gate asked for familiars of at most two thirds of a head
+with a shadow; they are drawn small in code since (`fx.py` `familiars`, `PROVENANCE.md`).
+Running `familiars.py` would write these larger strips over them: do not. Kept as a record.
 
 The four strips under `themes/b_helpdesk/stylea/characters/` that replace the game's familiar
 strips by path: `fan.png`, `duck.png`, `snorkast.png`, `snort.png`. 28 Dec 2026.

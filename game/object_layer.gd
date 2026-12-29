@@ -173,6 +173,25 @@ func refresh() -> void:
 			var half := _t(_terminal_key).get_width() / 2.0
 			tfoot.x = clampf(tfoot.x, 15.0 + half, GameView.room_px(room).x - 15.0 - half)
 			tfoot.y = maxf(tfoot.y, 59.0)
+			# (round 3: in a closet it stood over the end of an inner wall: four pixels inside
+			# the floor on both sides, moved sideways as little as that takes)
+			if not room.wall_blocks.is_empty():
+				var best := 0.0
+				for step in 25:
+					var found := false
+					for dir in [1.0, -1.0]:
+						var x: float = tfoot.x + dir * step
+						var ok := true
+						for edge in [-(half + 3.0), half + 3.0]:
+							if room.in_wall_block(GameView.to_world(Vector2(x + edge, tfoot.y - 2.0))):
+								ok = false
+						if ok:
+							best = dir * step
+							found = true
+							break
+					if found:
+						break
+				tfoot.x += best
 		_terminal = _put(_t(_terminal_key), tfoot)
 	for k in room.breakable.size():
 		if room.breakable[k] == 0:
