@@ -5171,6 +5171,8 @@ func _a_hero_id() -> String:
 const A_ARRIVE := 15
 ## Phase 2: the least ticks between two white hit frames of one figure.
 const A_FLASH_GAP := 15
+## Phase 2: world units a frame a figure's smoothed way must cover for it to walk (not run on the spot).
+const A_WALK_MIN := 0.3
 
 
 ## One possessed colleague from its figure sheet: it looks where it walks, or at the player when
@@ -5182,7 +5184,7 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	if _a_state.size() > 512:
 		_a_state.clear()
 	if not _a_state.has(id):
-		_a_state[id] = ["d", 0.0, false, "idle", 0, -1, -1, -1000, -1, StyleFigures.facing(), false, "", Vector2.ZERO, false, -1, "", -1000, -1, true]
+		_a_state[id] = ["d", 0.0, false, "idle", 0, -1, -1, -1000, -1, StyleFigures.facing(), false, "", Vector2.ZERO, false, -1, "", -1000, -1, true, Vector2.ZERO]
 	var st: Array = _a_state[id]
 	# The world holds (a hit-stop, a pause): the figure holds its frame, it does not fall to idle.
 	# (phase 2: the floor's corruption stage and a boss's late phase may give it another skin)
@@ -5198,7 +5200,12 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 			_afig.show(s, fid, st[0], st[3], st[4], st[2], skin)
 		return
 	var step: Vector2 = en.pos[k] - _enemy_last[k]
-	var moved := step.length_squared() > 0.04 and step.length_squared() < 10000.0
+	# (phase 2, the gate: a colleague pinned against a cart or a wall jitters a pixel to and fro and
+	# ran its walk on the spot; it walks only while its way over the last frames, st[19], goes
+	# somewhere)
+	var sane := step.length_squared() < 10000.0
+	st[19] = (st[19] as Vector2).lerp(step if sane else Vector2.ZERO, 0.25)
+	var moved := step.length_squared() > 0.04 and sane and (st[19] as Vector2).length_squared() > A_WALK_MIN * A_WALK_MIN
 	_enemy_last[k] = en.pos[k]
 	_enemy_last_anim[k] = Vector2.ZERO
 	# (the way to the hero in buffer pixels: the dead zone of a turn is in those)
