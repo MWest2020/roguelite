@@ -2,8 +2,8 @@ extends Node2D
 ## The player's hitbox, drawn on top of everything (style guide §3 rule 1): a 4x4 white core
 ## (the Core's hitbox: radius CoreSim.PLAYER_RADIUS = 4 world units = 2 game pixels, since v0.2)
 ## in a player-orange ring and an ink ring, so it reads on any floor (v0.17: the outer rings only
-## while an enemy shot is near). Style A: nothing at rest, a ring under the HUD when it matters
-## (ARing).
+## while an enemy shot is near). Style A: nothing at rest, the hitbox itself (7 pixels) under the
+## HUD while an enemy shot is a threat (ARing).
 ## Debug (balance file [debug] show_hitboxes, debug builds only): every live enemy's hurtbox
 ## (yellow capsule: where the player's shots hit) and its body reach (red circle: touching the
 ## player there hurts, the body radius + CoreSim.PLAYER_CONTACT).
@@ -47,8 +47,13 @@ func _draw() -> void:
 
 
 const NEAR := 56.0
-## Style A: the ring comes a little earlier (it is all there is: at rest nothing is drawn).
-const A_NEAR := 72.0
+## Style A (ARing): a shot counts as a threat within A_RANGE units while it comes closer and its
+## path passes within A_PASS units of the hitbox, or anywhere within A_TOUCH units.
+const A_RANGE := 72.0
+const A_PASS := 24.0
+const A_TOUCH := 12.0
+## Ticks the mark stays after the last threat, so it does not flicker between two shots.
+const A_HOLD := 6
 const REST_ALPHA := 0.6
 
 
@@ -60,51 +65,107 @@ func _shot_near(near := NEAR) -> bool:
 	return false
 
 
-## Style A: puts the hitbox's ring in the tree right under `hud` (main.gd `_a_setup`), so it
+## Style A: an enemy SHOT (never an enemy's body) that is about to matter: close and coming
+## closer on a path that passes the hitbox, or all but touching it.
+func a_threat() -> bool:
+	var es := sim.eshots
+	var at := sim.player_pos
+	for i in es.count:
+		if es.dead[i] != 0:
+			continue
+		var rel := at - es.pos[i]
+		var d2 := rel.length_squared()
+		if d2 < A_TOUCH * A_TOUCH:
+			return true
+		if d2 > A_RANGE * A_RANGE:
+			continue
+		var v := es.vel[i]
+		var speed := v.length()
+		if speed < 0.01 or rel.dot(v) <= 0.0:
+			continue
+		if absf(rel.cross(v)) / speed < A_PASS:
+			return true
+	return false
+
+
+## Style A: puts the hitbox's mark in the tree right under `hud` (main.gd `_a_setup`), so it
 ## lies over the room, every figure and every shot, and under the HUD's text and banners.
-func a_under(hud: Node) -> void:
+## `wear`: the hero's worn items (StyleWear), whose hand pieces are drawn over the mark.
+func a_under(hud: Node, wear = null) -> void:
 	var ring := ARing.new()
 	ring.name = "HitboxRing"
 	ring.view = self
+	ring.wear = wear
 	hud.get_parent().add_child(ring)
 	hud.get_parent().move_child(ring, hud.get_index())
 
 
-## Style A's hitbox (phase 1c). At rest NOTHING is drawn: the hero's own figure shows where it
-## is, and the mark on its chest was what both reviewers took for a debug square. While an
-## enemy shot is within A_NEAR units, or the hero blinks after a hit (AGENTS.md rule 8: the
-## hitbox is readable when it matters), the hitbox itself shows: a white 3 x 3 core in an ink
-## line (the Core's hitbox, radius 4 world units), and round it an open ring in the player's
-## orange between two ink lines, 13 pixels across, through which the hero stays visible. Whole
-## buffer pixels, opaque, under the HUD.
+## Style A's hitbox (phase 1c, second pass). At rest NOTHING is drawn: the hero's own figure
+## shows where it is, and any mark on its chest was what the reviewers took for a debug square
+## (the first pass's ring, 13 pixels across and on through whole fights, read as a target).
+## The mark is the hitbox itself and nothing more: the Core's hitbox as a white 3 x 3 core in a
+## one-pixel ink line, and round that a one-pixel line in the palette's player-shot cyan, 7
+## pixels across (cyan, not the player's orange: orange vanishes on Mike's vest and on Vera's
+## jacket; cyan reads on all four and on Hank's green). It shows only while an enemy SHOT is a
+## threat (a_threat: not an enemy's body, not the blink after a hit, when the hero flashes
+## already): AGENTS.md rule 8, readable when it matters. It comes in two ticks (the core, then
+## the line) and goes the same way A_HOLD ticks after the last threat, so it does not flicker.
+## Whole buffer pixels, opaque, under the HUD; what the hero holds in a hand is drawn over it.
 class ARing:
 	extends Node2D
 
 	var view: Node2D
-	## The ring's pixels: a circle of radius 6 about the middle, one pixel wide.
-	const RING := [
-		[-2, -6], [-1, -6], [0, -6], [1, -6], [2, -6], [-4, -5], [-3, -5], [3, -5], [4, -5], [-5, -4], [5, -4],
-		[-5, -3], [5, -3], [-6, -2], [6, -2], [-6, -1], [6, -1], [-6, 0], [6, 0], [-6, 1], [6, 1], [-6, 2], [6, 2],
-		[-5, 3], [5, 3], [-5, 4], [5, 4], [-4, 5], [-3, 5], [3, 5], [4, 5], [-2, 6], [-1, 6], [0, 6], [1, 6], [2, 6]]
+	var wear = null
+	var _level := 0
+	var _hold := 0
+	var _tick := -1
 
 	func _process(_dt: float) -> void:
+		if view == null or not is_instance_valid(view) or view.sim == null:
+			return
+		var sim: CoreSim = view.sim
+		if sim.tick != _tick:
+			# (a new run starts its ticks again)
+			if sim.tick < _tick:
+				_level = 0
+				_hold = 0
+			_tick = sim.tick
+			if not sim.player_dead and view.a_threat():
+				_hold = A_HOLD
+				_level = mini(_level + 1, 2)
+			else:
+				_hold = maxi(_hold - 1, 0)
+				if _hold == 0:
+					_level = maxi(_level - 1, 0)
 		queue_redraw()
 
 	func _draw() -> void:
-		if view == null or not is_instance_valid(view) or not view.visible or view.sim == null or not GameView.style_a:
+		if _level <= 0 or view == null or not is_instance_valid(view) or not view.visible or view.sim == null or not GameView.style_a:
 			return
-		var sim: CoreSim = view.sim
-		if sim.player_dead or not (view._shot_near(A_NEAR) or sim.player_iframes > 0.0):
-			return
-		var o := AUi.to_px(GameView.to_screen(sim.player_pos))
+		var o := AUi.to_px(GameView.to_screen(view.sim.player_pos))
 		var ink: Color = view.pal["ink"]
-		# (the ink first, one pixel round every ring pixel, then the orange on it)
-		for q in RING:
-			draw_rect(AUi.px_rect(o.x + q[0] - 1, o.y + q[1] - 1, 3, 3), ink)
-		for q in RING:
-			draw_rect(AUi.px_rect(o.x + q[0], o.y + q[1], 1, 1), view.pal["player"])
+		if _level >= 2:
+			# (a 7 x 7 line without its corners)
+			var line: Color = view.pal.get("player-shot", Color("#A8F0FF"))
+			draw_rect(AUi.px_rect(o.x - 2, o.y - 3, 5, 7), line)
+			draw_rect(AUi.px_rect(o.x - 3, o.y - 2, 7, 5), line)
 		draw_rect(AUi.px_rect(o.x - 2, o.y - 2, 5, 5), ink)
 		draw_rect(AUi.px_rect(o.x - 1, o.y - 1, 3, 3), Color.WHITE)
+		# What a hand holds lies over the hitbox's mark: those pieces are drawn again here,
+		# pixel for pixel where the hero's sprite has them (only the ones the mark touches).
+		if wear == null:
+			return
+		var mark := AUi.px_rect(o.x - 3, o.y - 3, 7, 7)
+		for h in wear.held_now():
+			var host: Sprite2D = h["host"]
+			if not is_instance_valid(host) or not host.is_visible_in_tree():
+				continue
+			var r := Rect2(to_local(host.global_position) + h["offset"], (h["region"] as Rect2).size)
+			if not r.intersects(mark):
+				continue
+			if h["flip"]:
+				r = Rect2(r.position.x + r.size.x, r.position.y, -r.size.x, r.size.y)
+			draw_texture_rect_region(h["texture"], r, h["region"])
 
 
 func _draw_enemies() -> void:
