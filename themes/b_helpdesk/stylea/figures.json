@@ -21947,6 +21947,7 @@
     ]
    },
    "glow": "figures/de-stagiair-glow.png",
+   "mirror_du": false,
    "variants": {
     "1": "c1"
    },
@@ -21955,8 +21956,7 @@
      "sheet": "figures/de-stagiair-c1.png",
      "glow": "figures/de-stagiair-glow.png"
     }
-   },
-   "mirror_du": false
+   }
   },
   "de-postbode": {
    "sheet": "figures/de-postbode.png",
@@ -22034,6 +22034,7 @@
      -46
     ]
    },
+   "mirror_du": false,
    "variants": {
     "1": "c1"
    },
@@ -22042,8 +22043,7 @@
      "sheet": "figures/de-postbode-c1.png",
      "glow": "figures/de-postbode-glow.png"
     }
-   },
-   "mirror_du": false
+   }
   },
   "boss-manager": {
    "sheet": "figures/boss-manager.png",
@@ -22556,6 +22556,7 @@
      -49
     ]
    },
+   "mirror_du": false,
    "variants": {
     "1": "c1"
    },
@@ -22564,8 +22565,7 @@
      "sheet": "figures/de-projectmanager-c1.png",
      "glow": "figures/de-projectmanager-glow.png"
     }
-   },
-   "mirror_du": false
+   }
   },
   "de-scrum-master": {
    "sheet": "figures/de-scrum-master.png",
@@ -22727,6 +22727,7 @@
      -49
     ]
    },
+   "mirror_du": false,
    "variants": {
     "1": "c1"
    },
@@ -22735,8 +22736,7 @@
      "sheet": "figures/de-developer-c1.png",
      "glow": "figures/de-developer-glow.png"
     }
-   },
-   "mirror_du": false
+   }
   },
   "de-programmeur": {
    "sheet": "figures/de-programmeur.png",
@@ -22813,6 +22813,7 @@
      -41
     ]
    },
+   "mirror_du": false,
    "variants": {
     "1": "c1"
    },
@@ -22821,8 +22822,7 @@
      "sheet": "figures/de-programmeur-c1.png",
      "glow": "figures/de-programmeur-glow.png"
     }
-   },
-   "mirror_du": false
+   }
   },
   "boss-ambitie": {
    "sheet": "figures/boss-ambitie.png",
@@ -23105,6 +23105,164 @@
        "glow": "figures/de-printer-moves-glow.png"
       }
      }
+    }
+   }
+  },
+  "de-recruiter": {
+   "sheet": "figures/de-recruiter.png",
+   "class": "colleague",
+   "cell": [
+    80,
+    56
+   ],
+   "foot": [
+    40,
+    55
+   ],
+   "cols": 25,
+   "height": 50,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-recruiter-glow.png",
+   "mirror_du": false,
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-recruiter-c1.png",
+     "glow": "figures/de-recruiter-glow.png"
+    }
+   }
+  },
+  "de-jurist": {
+   "sheet": "figures/de-jurist.png",
+   "class": "colleague",
+   "cell": [
+    80,
+    52
+   ],
+   "foot": [
+    40,
+    51
+   ],
+   "cols": 25,
+   "height": 48,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-jurist-glow.png",
+   "hand": {
+    "s": [
+     30,
+     -26
+    ],
+    "d": [
+     -9,
+     -21
+    ],
+    "u": [
+     14,
+     -46
+    ]
+   },
+   "mirror_du": false,
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-jurist-c1.png",
+     "glow": "figures/de-jurist-glow.png"
     }
    }
   }

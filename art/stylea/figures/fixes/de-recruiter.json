@@ -1,0 +1,159 @@
+{
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 17,
+  "A": 6,
+  "w": [
+   5.0,
+   3.8
+  ],
+  "raise": 1.5,
+  "still": "R",
+  "ready_own_legs": true,
+  "upper": {
+   "s": [
+    0,
+    1,
+    3,
+    3,
+    4,
+    5,
+    7,
+    7
+   ]
+  }
+ },
+ "skip": [
+  "#16382B"
+ ],
+ "ops": [
+  {
+   "tag": "tone",
+   "op": "shade",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ]
+   ],
+   "box": [
+    -14,
+    -54,
+    18,
+    -32
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": 1
+  },
+  {
+   "tag": "tone",
+   "op": "shade",
+   "at": [
+    [
+     1,
+     22
+    ]
+   ],
+   "box": [
+    -14,
+    -54,
+    18,
+    -30
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": -1
+  },
+  {
+   "tag": "tone",
+   "op": "shade",
+   "at": [
+    [
+     1,
+     18
+    ]
+   ],
+   "box": [
+    -14,
+    -54,
+    18,
+    -30
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": -1,
+   "half": true
+  },
+  {
+   "tag": "card-hand",
+   "op": "flip",
+   "at": [
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     21
+    ]
+   ]
+  }
+ ],
+ "note": "Phase 2 (floor 3, 29 Dec 2026). Palette: the walk sheet's face came back in the yellow tones the khaki trousers do not use (skip: the amber and #E9C46A, #C8B48E, a stray dark green #16382B at the jacket's edge). Ops: the side walk's and idle's lit face patch one ring larger (tag tone, so the walk's face matches the blow's: drift.py), the front stagger and way back up a ring smaller; the back row's recovery, way back up and the hit (columns 12, 21, 13, 22, 18) mirrored so the business card stays in his LEFT hand from behind (tag card-hand: the hurt and blow pictures drew it in the right). No hand point: he throws nothing (the pitch is a dash, the call a summon).",
+ "meta": {
+  "mirror_du": false
+ }
+}
