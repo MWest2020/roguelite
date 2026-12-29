@@ -165,7 +165,7 @@ func _a_draw_base(room: RoomLayout) -> bool:
 		base = own
 	elif GameView.style_a and not room.wall_blocks.is_empty() and pack.has_style("room/base-bare.png"):
 		# Style A: a closet's or a hall's own walls stand where the base's wall pieces would hang.
-		base = pack.texture("room/base-bare.png")
+		base = pack.texture(_a_look_rel("room/base-bare.png"))
 	if base != null:
 		_ci.draw_texture(base, Vector2.ZERO)
 	# Arena pass 2: the boss's hall has a stage curtain along the back wall instead of the office.
@@ -273,7 +273,7 @@ func _draw_inner_walls(room: RoomLayout) -> void:
 	# Style A: the look's own inner walls (the dark mass with the frame's band round it, and the
 	# back wall's own face along every edge that looks down on floor).
 	if pack.has_style("room/inner-top.png") and pack.has_style("room/inner-face.png"):
-		_a_inner_walls(room, pack.texture("room/inner-face.png"))
+		_a_inner_walls(room, pack.texture(_a_look_rel("room/inner-face.png")))
 		return
 	for b in room.wall_blocks:
 		var r := GameView.rect(Rect2(b))
@@ -320,11 +320,16 @@ func _draw_inner_walls(room: RoomLayout) -> void:
 ## - Along every edge that looks down on floor a wall face 32 pixels high (lower only where the
 ##   block itself is lower): the back wall's plaster, shade and skirting, and its shadow's line.
 const A_FACE := 24.0
+## Phase 2: the band's colours per department [band, its light line, its dark edge] (the
+## Helpdesk's teal band is Marketing's floor tile and joint: there it melted into the floor).
+const A_BAND := {"": ["#213845", "#2D4A54", "#15242D"], "marketing": ["#2B3140", "#3A3F4E", "#1E2230"]}
 func _a_inner_walls(room: RoomLayout, face: Texture2D) -> void:
 	var mass := Color("#0E1B23")
-	var band := Color("#213845")
-	var line := Color("#2D4A54")
-	var edge := Color("#15242D")
+	var clocked := false
+	var bc: Array = A_BAND.get(look, A_BAND[""])
+	var band := Color(bc[0])
+	var line := Color(bc[1])
+	var edge := Color(bc[2])
 	var px := 1.0 / GameView.A_K
 	var cell := float(RoomLayout.SHAPE_CELL)
 	var inner := Rect2(room.inner)
@@ -411,7 +416,10 @@ func _a_inner_walls(room: RoomLayout, face: Texture2D) -> void:
 				# is not raised a block behind it)
 				# A long face carries what a wall carries: a clock, and a vent when there is room.
 				if high >= A_FACE - 0.5 and seg.size.x >= 60.0:
-					var hang := [["room/wall-clock.png", 0.3]]
+					# (phase 2, the gate of floor 2: three clocks side by side in a closet; in a
+					# department a room has one clock, on its first long face)
+					var hang := [] if not look.is_empty() and clocked else [["room/wall-clock.png", 0.3]]
+					clocked = true
 					if seg.size.x >= 130.0:
 						hang.append(["room/wall-vent.png", 0.7])
 					for h in hang:
@@ -598,6 +606,15 @@ func _draw_decor(room: RoomLayout) -> void:
 				free = false
 		if free:
 			_put(s[0], foot, s[2])
+
+
+## Style A, phase 2: a department's own picture of a style A room piece (stylea/room/<look>/), else
+## the Helpdesk's (a closet's bare base and the inner walls' face carry the department's floor and wall).
+func _a_look_rel(rel: String) -> String:
+	if look.is_empty():
+		return rel
+	var alt := rel.get_base_dir().path_join(look).path_join(rel.get_file())
+	return alt if pack.has_style(alt) else rel
 
 
 ## Arena pass 2: this is the floor boss's room and the boss has an `arena` (the town hall).

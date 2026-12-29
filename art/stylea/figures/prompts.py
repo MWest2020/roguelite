@@ -57,6 +57,20 @@ FIGS = {
                     wind="the binder raised high over her head with both hands, winding up", strike1="the binder slammed down in front at full stretch, body bent forward", strike2="the follow-through: the binder low, hair bouncing, knees bent"),
     "boss-kater": dict(cls="boss", size="one quarter", ref="slice-pm", costume=True, who="'the Hangover', a boss, taller and broader than an ordinary colleague: a tired man in a baggy grey cat onesie with a hood with two cat ears and a tail, a beige belly patch, a pale unshaven face." + POSSESSED,
                        wind="crouched low on bent legs, arms back, about to pounce", strike1="pouncing forward at full stretch, both arms out, tail up", strike2="the landing: on all fours, tail up"),
+    "de-projectmanager": dict(cls="colleague", size="one fifth", ref="slice-klant", costume=True, who="'the Project Manager': a slim, brisk woman with dark brown hair tied up in a round bun on top of the head, a black blazer and black trousers over a white blouse, black shoes, holding ONE pale beige tablet computer clutched flat against the LEFT side of her chest with her LEFT arm (the left forearm across the body, the left hand gripping the tablet's edge) in every sprite, also while walking (only her right arm swings); nothing else in her hands. Her face is clearly visible." + POSSESSED_F,
+                              wind="the right arm drawn far back behind the shoulder holding a small pink paper ticket, about to throw it, the tablet still clutched against her chest by the left arm", strike1="the same right arm whipped forward at full stretch, the pink ticket just leaving the hand, the tablet still clutched against her chest by the left arm", strike2="the follow-through: the right arm down across the body, leaning forward, the tablet still clutched against her chest by the left arm"),
+    "de-scrum-master": dict(cls="colleague", size="one fifth", ref="slice-klant", costume=True, who="'the Scrum Master': a sturdy man with short brown hair and a full brown beard, a dark headset with a microphone on his head, a dark green hoodie with a pale lanyard badge on the chest, blue jeans, brown boots. He carries NOTHING in his hands." + POSSESSED,
+                            wind="the right arm drawn far back behind the shoulder, the hand holding a small fan of three pink paper tickets, about to throw it", strike1="the same right arm whipped forward at full stretch, the pink tickets just fanning out of the hand", strike2="the follow-through: the right arm down across the body, weight on the front foot"),
+    # Floor 2 (phase 2, 29 Dec 2026).
+    "de-developer": dict(cls="colleague", size="one fifth", ref="slice-klant", costume=True, who="'the Developer': a young man with messy dark brown hair falling over his forehead, a charcoal grey hoodie, loose beige trousers and grey sneakers, holding ONE small open laptop (silver lid, its screen glowing pale cyan) in his LEFT hand in every sprite, at his left side, like a shield." + POSSESSED,
+                         wind="the open laptop held in the left hand at his left side, the free right arm drawn far back behind the shoulder holding a small pale glowing card of code, about to throw it", strike1="the same right arm whipped forward at full stretch, the card just leaving the hand, the laptop still in the left hand", strike2="the follow-through: the right arm down across the body, leaning forward, the laptop still in the left hand"),
+    "de-programmeur": dict(cls="colleague", size="one fifth", ref="slice-klant", costume=True, who="'the Programmer': a stocky older man with untidy grey hair, a full grey beard and round glasses, a dark charcoal knitted sweater, dark grey trousers and black shoes, carrying ONE black computer keyboard clamped under his LEFT arm in every sprite (nothing else)." + POSSESSED,
+                           wind="the keyboard clamped under the left arm, the free right arm drawn far back behind the shoulder, a handful of small grey key caps in the right hand, about to throw them", strike1="the same right arm whipped forward at full stretch, small grey key caps flying out of the hand, the keyboard still under the left arm", strike2="the follow-through: the right arm down across the body, leaning forward, the keyboard still under the left arm"),
+    # Phase 2 (floor 3, HR).
+    "de-recruiter": dict(cls="colleague", size="one fifth", ref="slice-stagiair", costume=True, who="'the Recruiter': a lean, energetic young man with swept-up brown hair in a quiff, a black jacket worn open over a plain white T-shirt, khaki trousers and white sneakers, holding ONE small white business card in his LEFT hand in every sprite (nothing else), a salesman's grin." + POSSESSED,
+                         wind="crouched low and leaning forward like a sprinter, the right arm drawn back, the business card held close in the left hand, grinning", strike1="dashing forward at full stretch, the right hand thrust far out ahead, open, as if to grab a handshake", strike2="the follow-through: skidding to a stop, leaning forward, the right hand still out low"),
+    "de-jurist": dict(cls="colleague", size="one fifth", ref="slice-klant", costume=True, who="'the Lawyer': a stern older woman with grey hair pinned up in a bun, small rectangular glasses, a black trouser suit over a white blouse with a high collar, black shoes, holding ONE thick dark red law book against her chest with her LEFT hand in every sprite (nothing else)." + POSSESSED_F,
+                      wind="the right arm drawn far back behind the shoulder holding a white paper form, about to throw it, the red law book held up in front of her with the left hand", strike1="the same right arm whipped forward at full stretch, the white form just leaving the fingers, the law book still in the left hand", strike2="the follow-through: the right arm down across the body, leaning forward, the law book still in the left hand"),
 }
 SLICE_REF = {}
 
@@ -106,7 +120,11 @@ STRIKES = {
     "eerstelijns": throw(),
     "hotdesker": {k: v + " (the paper coffee cup stays in his LEFT hand, clearly visible, in this sprite too)" for k, v in throw().items()}, "de-postbode": throw("a small brown parcel"),
     "boss-manager": throw("a fan of white paper memos"), "vera": throw("a coiled grey cable"),
+    "de-projectmanager": {k: v + " (the pale beige tablet stays clutched against her chest by her LEFT arm, clearly visible, in this sprite too)" for k, v in throw("a small pink paper ticket").items()},
+    "de-scrum-master": throw("a small fan of three pink paper tickets"),
     "sysadmin": SLAM("both fists", True), "boss-hr": SLAM("the thick cream binder", True), "de-klant": SLAM("the right fist", False),
+    "de-developer": {k: v + " (the open laptop stays in his LEFT hand at his left side, clearly visible, in this sprite too)" for k, v in throw("a small pale glowing card of code").items()},
+    "de-programmeur": {k: v + " (the black keyboard stays clamped under his LEFT arm, clearly visible, in this sprite too)" for k, v in throw("a handful of small grey key caps").items()},
     "de-stagiair": dict(
         fw="the windup: crouched low facing the viewer like a sprinter, knees bent, grinning, the coffee cup held close",
         fs="the lunge straight at the viewer: the body thrown forward at the camera, the right hand with claws thrust at the viewer, foreshortened and drawn LARGE in front of the chest",
@@ -121,6 +139,14 @@ STRIKES = {
         bw="the windup seen from behind: crouched low on bent legs, both arms pulled back at the sides, the tail curled",
         bs="the pounce away from the viewer: leaping up the screen, both arms reaching up past the head at both sides, the tail streaming down behind",
         bf="the landing seen from behind: crouched on all fours, the back rounded, the tail up"),
+    "de-recruiter": dict(
+        fw="the windup: crouched low facing the viewer like a sprinter, knees bent, grinning, the right hand drawn back at the hip, the business card in the left hand",
+        fs="the dash straight at the viewer: the body thrown forward and down at the camera, the open right hand thrust at the viewer for a handshake, foreshortened and drawn LARGE in front of the chest, the business card still in the left hand",
+        ff="the follow-through: skidding to a stop facing the viewer, knees bent, the right hand still out low, the card in the left hand",
+        bw="the windup seen from behind: crouched low like a sprinter, knees bent, the back rounded, the right hand drawn back",
+        bs="the dash away from the viewer: the body stretched forward up the screen, the right arm reaching up past the head, the open hand visible above the shoulder",
+        bf="the follow-through seen from behind: skidding to a stop, knees bent, the right arm out low at the right side"),
+    "de-jurist": {k: v + " (the thick dark red law book stays in her LEFT hand, clearly visible, in this sprite too)" for k, v in throw("a white paper form").items()},
 }
 
 # A boss's other attacks (phase 1b): one picture per attack, `<id>-move-<attack>`, three rows of
@@ -238,6 +264,10 @@ BLOWS = {
     "vera": ("throw", blow_throw(hand="the right hand", held=" holding a coiled grey cable", out="the grey cable lashing out straight from the hand like a whip", after=", the grey cable trailing from the hand", rise=", the grey cable coiled up small in the right hand")),
     "de-postbode": ("throw", blow_throw(hand="the right hand", held=" holding a second small brown parcel", out="the small brown parcel just leaving the fingertips (still touching the hand)", after=", the right hand empty")),
     "boss-manager": ("throw", blow_throw(hand="the right hand", held=" holding a fan of white paper memos", out="the white memos fanning out of the hand (still touching the fingers)", after=", the last white memos leaving the open hand")),
+    "de-projectmanager": ("throw", blow_throw(hand="the right hand", held=" holding a small pink paper ticket", out="the small pink ticket just leaving the fingertips (still touching the hand)", after=", the right hand empty", ready=", the tablet clutched against her chest by the left arm", rise=", the tablet clutched against her chest by the left arm")),
+    "de-scrum-master": ("throw", blow_throw(hand="the right hand", held=" holding a small fan of three pink paper tickets", out="the three pink tickets just fanning out of the fingertips (still touching the hand)", after=", the right hand empty")),
+    "de-developer": ("throw", blow_throw(hand="the right hand", held=" holding a small pale glowing card of code", out="the small pale card just leaving the fingertips (still touching the hand)", after=", the right hand empty", ready=", the open laptop in his left hand at his left side", rise=", the open laptop still in his left hand")),
+    "de-programmeur": ("throw", blow_throw(hand="the right hand", held=" holding a handful of small grey key caps", out="small grey key caps flying out of the open hand (still close to the fingers)", after=", the right hand empty", ready=", the black keyboard clamped under his left arm", rise=", the keyboard still under his left arm")),
     "sysadmin": ("slam", blow_slam("both fists clasped together")),
     "boss-hr": ("slam", blow_slam("the thick cream binder", ready=", the binder under her left arm", rise=", the binder going back under the left arm")),
     "de-klant": ("slam", blow_slam("the big right fist", both=False)),
@@ -267,6 +297,20 @@ BLOWS = {
            "the CONTACT, the pounce away from the viewer: leaping up the screen, both arms reaching up past the head at both sides, the tail streaming down behind",
            "just after: landing, both arms coming down out to the sides, the knees bending",
            "the recovery seen from behind: crouched on all fours, the back rounded, the tail up"])),
+    "de-recruiter": ("lunge", dict(ready=", the business card in the left hand", rise=", the business card in the left hand",
+        s=["the pull-back: crouched low like a sprinter, leaning forward, grinning, the right arm drawn back behind the hip, the business card held close in the left hand",
+           "the CONTACT: dashing forward at full stretch, the open right hand thrust out straight ahead at chest height as if to grab a handshake, the back leg stretched out behind",
+           "just after: touching down on the front foot, the body still stretched forward and low, the right arm dropping",
+           "the recovery: skidding to a stop crouched low and leaning FORWARD (never leaning back), the knees bent deep, the right hand low, the left arm with the card out for balance"],
+        d=["the pull-back: crouched low facing the viewer like a sprinter, the knees bent deep, grinning, the right hand drawn back at the right hip, the card in the left hand",
+           "the CONTACT, the dash straight at the viewer: the body thrown forward and DOWN toward the camera (not jumping up), the head low, the open right hand thrust at the viewer, drawn VERY LARGE, LOW at belly height and out to the side of the body, clear of the torso, with a thick dark outline all round it",
+           "just after: the big open hand lower, in front of the right knee, a little smaller, the knees bending",
+           "the recovery: crouched low facing the viewer, the knees bent deep, the arms out to both sides for balance, the card still in the left hand"],
+        u=["the pull-back seen from behind: crouched low like a sprinter, the knees bent deep, the back rounded, the right elbow drawn back",
+           "the CONTACT, the dash away from the viewer: the body stretched forward up the screen, the right arm reaching up past the head, the open hand visible above the shoulder against the background",
+           "just after: landing, the right arm coming down out to the right side, the knees bending",
+           "the recovery seen from behind: skidding to a stop, crouched low, the knees bent deep, the arms out to both sides for balance"])),
+    "de-jurist": ("throw", blow_throw(hand="the right hand", held=" holding a white paper form", out="the white paper form just leaving the fingertips (still touching the hand)", after=", the right hand empty", ready=", the red law book held against her chest with the left hand", rise=", the red law book against her chest in the left hand")),
 }
 # What a figure carries or wears that must not change from sprite to sprite.
 KEEP = {
@@ -277,9 +321,15 @@ KEEP = {
     "de-klant": "The cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ",
     "de-stagiair": "The paper coffee cup stays in his LEFT hand, clearly visible, in EVERY sprite; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ",
     "de-postbode": "The small brown parcel stays under his LEFT arm, clearly visible, in EVERY sprite; the cap stays on; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ",
+    "de-projectmanager": "The pale beige tablet stays clutched against the left side of her chest by her LEFT arm, clearly visible, in EVERY sprite (also from behind, where only its edge and her left elbow show at her left side; it never hangs at her hip, it never moves to the right hand); the round hair bun stays on top of her head; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ",
+    "de-scrum-master": "The dark headset with its microphone stays on his head and the full beard on his face in every sprite; the hoodie is the same dark green in every sprite; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ",
     "boss-manager": "The brown leather folder stays in his LEFT hand in every sprite; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite; his hair is slicked back with no loose curl. ",
     "boss-hr": "Her glasses stay on; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite; her big curly red hair keeps its shape. ",
     "boss-kater": "The hood with its two cat ears keeps its round shape in every sprite, also from behind; the tail is there in every sprite; the cyan eyes glow and the violet tentacles curl from behind the collar. ",
+    "de-developer": "The open laptop stays in his LEFT hand, clearly visible, in EVERY sprite (also from behind, where it shows at his left side, the picture's left); his messy brown hair keeps its shape; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ",
+    "de-programmeur": "The black keyboard stays clamped under his LEFT arm, clearly visible, in EVERY sprite (also from behind, at the picture's left side); his round glasses and grey beard stay; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ",
+    "de-recruiter": "The small white business card stays in his LEFT hand, clearly visible, in EVERY sprite (also from behind, where it shows at his left side); his brown quiff keeps its shape; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ",
+    "de-jurist": "The thick dark red law book stays in her LEFT hand, clearly visible, in EVERY sprite (also from behind, where it shows at her left side); her glasses stay on and her grey bun keeps its shape; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ",
 }
 # A second try of a blow picture, `<id>-blow2`, kept beside the first for single poses (fixes "src": "blow2:k"): what was added to the text.
 # ... and poses asked for differently in the second try: (row, pose of the four between ready stance and way back up) -> text.
@@ -390,10 +440,16 @@ HURT_NOTE = {
     "hotdesker": " (the paper coffee cup still held in his left hand, clearly visible)",
     "de-stagiair": " (the paper coffee cup still held in his left hand, clearly visible; the violet tentacles still at the collar)",
     "de-postbode": " (ONLY the free right arm moves: the left arm stays clamped on the small brown parcel at his left side, the parcel clearly visible in this sprite; the cap still on)",
+    "de-projectmanager": " (the pale beige tablet still clutched against her chest by her left arm, clearly visible, NEVER dropped; the hair bun still on top)",
+    "de-scrum-master": " (the headset still on his head; the violet tentacles still at the collar)",
     "sysadmin": " (he still wears his big square black-rimmed glasses: draw them clearly on the face, the shut eyes behind them)",
     "boss-manager": " (the brown leather folder still in his left hand; the violet tentacles still at the collar)",
     "boss-hr": " (the glasses still on; the cream binder still under her left arm)",
     "boss-kater": " (the hood with its two cat ears still round; the tail showing)",
+    "de-developer": " (ONLY the free right arm moves: the left hand keeps hold of the open laptop at his left side, the laptop clearly visible in this sprite)",
+    "de-programmeur": " (ONLY the free right arm moves: the left arm stays clamped on the black keyboard at his left side, the keyboard clearly visible in this sprite; the glasses still on)",
+    "de-recruiter": " (the small white business card still in his left hand; the violet tentacles still at the collar)",
+    "de-jurist": " (ONLY the free right arm moves: the left hand keeps the thick dark red law book against her chest, clearly visible in this sprite; the glasses still on)",
 }
 
 
@@ -481,6 +537,30 @@ FIX = {
         ("u", ["{ready} (seen from behind)", "falling asleep on his feet, seen from behind: the head with its two cat ears nodding forward, the arms dropping, the knees buckling, the body sinking to half its height",
                "going down for a nap, seen from behind: on his knees, bent over forward, curling down onto the floor, the back round, the two cat ears low, the tail curling round",
                "curled up asleep on the floor like a cat, seen from behind, as in the third reference image"])]),
+    "de-programmeur-fix": dict(fid="de-programmeur", ref="blow", keep="There is only ONE black keyboard, always clamped under his LEFT arm (on the picture's RIGHT in the front view, on the picture's LEFT in the back view); his round glasses and grey beard stay; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ", rows=[
+        ("d", ["{ready}", "the pull-back: the right arm drawn back LOW beside the right hip (on the picture's LEFT), a handful of small grey key caps in that hand, the elbow out behind, the left shoulder forward with the keyboard clamped under the left arm",
+               "the CONTACT, the throw straight at the viewer: the right shoulder thrust forward, the right arm coming at the camera strongly foreshortened, the open right hand drawn VERY LARGE (as large as the head), LOW at belly height on the picture's LEFT, clear of the torso, small grey key caps flying out of it toward the viewer; the body leaning toward the viewer, the face visible; the keyboard still under the left arm on the picture's right",
+               "just after the throw: the large open right hand lower, in front of the right thigh on the picture's left, empty, the shoulders dipped, the keyboard still under the left arm"]),
+        ("u", ["{ready} (seen from behind), the black keyboard under his left arm on the picture's LEFT", "the pull-back seen from behind: the right hand with the key caps pulled back LOW beside the right hip on the picture's RIGHT, toward us, the elbow sticking out to the right, the keyboard under the left arm on the picture's LEFT",
+               "the CONTACT, the throw away from the viewer: the torso turned three-quarter to the right (the back and a little of the right flank, never the face), the right arm fully extended diagonally UP and OUTWARD to the right, reaching clearly PAST the outline of the head, the hand open, small grey key caps flying away up the screen; the keyboard still under the left arm on the picture's LEFT",
+               "just after the throw, seen from behind: the right arm coming down, pointing out to the right side at shoulder height, the hand empty, the keyboard still under the left arm on the picture's LEFT"])]),
+    "de-recruiter-fix": dict(fid="de-recruiter", ref="blow", keep="The small white business card stays in his LEFT hand in every sprite (from the front on the picture's right, from behind on the picture's left); the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. Every pose stands UPRIGHT on its feet: never kneeling, never on hands and knees, never crouched low. ", rows=[
+        ("s", ["{ready}", "just after the dash, seen from the side: still UPRIGHT, carried forward by the run, one foot planted ahead, the knees a little bent, the body leaning forward, the right arm swinging down, the card in the left hand",
+               "the recovery: an off-balance stumble on his feet, UPRIGHT (the head as high as in the walk, only the knees bent), one foot stepped forward to catch himself, the body tipping forward, both arms out for balance, the card in the left hand",
+               "the way back up: straightening, the feet apart, the shoulders coming up, the arms coming back to the sides"]),
+        ("d", ["{ready}", "just after the dash, facing the viewer: still UPRIGHT, one foot planted toward the viewer, the knees a little bent, the right hand swinging down at the right hip, the card in the left hand",
+               "the recovery facing the viewer: an off-balance stumble on his feet, UPRIGHT (the head nearly as high as standing, only the knees bent), the feet apart, both arms out to the sides for balance, the card in the left hand",
+               "the way back up facing the viewer: straightening, the arms coming back to the sides"]),
+        ("u", ["{ready} (seen from behind)", "just after the dash, seen from behind: still UPRIGHT, one foot planted ahead away from us, the right arm coming down on the picture's right, the card in the left hand on the picture's left",
+               "the recovery seen from behind: an off-balance stumble on his feet, UPRIGHT, only the knees bent, both arms out to the sides for balance, the card in the left hand on the picture's left",
+               "the way back up seen from behind: straightening, the arms coming back to the sides"])]),
+    "de-recruiter-fix2": dict(fid="de-recruiter", ref="side", keep="The small white business card is in his hand in every sprite; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ", rows=[
+        ("s", ["{ready}", "the DASH seen fully from the side: a long lunge to the right at full stretch, the body almost horizontal, the head in PROFILE facing right (we see one eye, the nose and the chin in profile, the back of the head on the left), the right arm stretched straight ahead at shoulder height holding the small white business card out between two fingers, clearly visible at the end of the arm, the back leg stretched out behind",
+               "the same dash a moment later, drawn again: the head in PROFILE facing right, the business card held out at the end of the straight right arm",
+               "landing from the dash, seen from the side: upright again, the head in PROFILE facing right, one foot planted ahead, the right arm coming down with the card still in the hand"]),
+        ("s", ["{ready}", "the same DASH drawn once more: a long lunge to the right, the body almost horizontal, the head in PROFILE facing right, the white business card held out at the end of the straight right arm",
+               "the same dash a moment later, the head in PROFILE facing right, the card at the end of the straight right arm",
+               "landing from the dash, upright, the head in PROFILE facing right, the card still in the right hand"])]),
 }
 
 
@@ -549,6 +629,175 @@ MV["boss-purpose"] = {mid: dict(m, after={
     rise="straightening up, the knees still bent, the tablet going back up over his head in both hands") for mid, m in MOVES["boss-purpose"].items()}
 
 
+# ------------------------------------------------------------------ phase 2: floor 2 (29 Dec 2026)
+# The Ambitious Trainee (boss_ambitie): her main blow is kpi_fan (a fan of five KPI diamonds, thrown); networking (a call
+# to her network: two recruiters come), overtime_ring (a ring of sixteen shots all round her) and ambitie_dash (three
+# dashes in a row) are her extra moves. The clipboard is in her LEFT hand in every sprite; the right hand throws.
+FIGS["boss-ambitie"] = dict(cls="boss", size="one quarter", ref="slice-pm", costume=True,
+    who="'the Ambitious Trainee', a boss, taller and broader than an ordinary colleague: a young, driven woman with a HIGH red-brown ponytail, a bright red blazer over a cream top, dark charcoal trousers and dark shoes, a beige clipboard held against her chest in her LEFT hand in every sprite (always the left)." + POSSESSED_F,
+    wind="the right arm drawn far back behind the shoulder holding a fan of small white cards, about to throw them, the clipboard in the left hand",
+    strike1="the same right arm swept forward at full stretch, the small white cards fanning out of the hand",
+    strike2="the follow-through: the right arm across the body, leaning in, the ponytail swinging")
+STRIKES["boss-ambitie"] = throw("a fan of small white cards")
+BLOWS["boss-ambitie"] = ("throw", blow_throw(hand="the right hand", held=" holding a fan of small white cards", out="the small white cards fanning out of the hand (still touching the fingers)",
+                                             after=", the last white cards leaving the open hand", ready=", the clipboard held against her chest in her left hand",
+                                             rise=", the clipboard against her chest in the left hand"))
+KEEP["boss-ambitie"] = ("The beige clipboard stays in her LEFT hand, held against her chest, clearly visible, in EVERY sprite (from behind it shows at her left side); "
+                        "the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite; her high red-brown ponytail keeps its shape and colour. ")
+HURT_NOTE["boss-ambitie"] = " (the beige clipboard still in her left hand; the ponytail swinging)"
+MOVES["boss-ambitie"] = {
+    "networking": dict(wind="a black smartphone held to her ear with the RIGHT hand, calling, the mouth open, the clipboard against her chest in the left hand",
+                       strike="the right arm flung up high, the smartphone held up in it, waving people over, calling out loud, leaning forward",
+                       follow="the right hand with the phone lowered in front of her, a smug smile, the clipboard against her chest"),
+    "overtime_ring": dict(wind="hunched and coiled, both arms crossed tight over the chest, the clipboard pressed to her chest, the eyes wide, trembling with pressure",
+                          strike="bursting open: both arms flung wide open to both sides, the body stretched upright, the head thrown back, the clipboard in the left hand held out wide",
+                          follow="the arms still wide but dropping, panting, the shoulders sagging"),
+    "ambitie_dash": dict(wind="crouched LOW like a sprinter at the start, the knees bent deep, leaning far forward, the clipboard tucked under the left arm",
+                         strike="sprinting at full speed in a long stride, both feet off the ground, the body leaning steeply forward, the ponytail streaming behind, the clipboard under the left arm",
+                         follow="skidding to a stop, leaning back, heels dug in, the right arm out for balance, the clipboard under the left arm"),
+}
+MV["boss-ambitie"] = {
+    "networking": dict(wind="a black smartphone held to her ear with the RIGHT hand, calling, the mouth open, the clipboard against her chest in the left hand",
+                       strike="the right arm flung up high, the smartphone held up in it, waving people over, calling out loud, leaning forward (front view: the raised arm beside the head, the phone above it; back view: the arm up beside the head, the phone above it)",
+                       after="the right arm with the phone coming down to shoulder height, still calling",
+                       follow="the right hand with the phone lowered in front of her, a smug smile, the clipboard against her chest",
+                       rise="the phone going into the blazer pocket, straightening up, the clipboard against her chest"),
+    "overtime_ring": dict(wind="hunched and coiled, both arms crossed tight over the chest, the clipboard pressed to her chest, the eyes wide, trembling with pressure",
+                          strike="bursting open: both arms flung wide open to both sides, the body stretched upright, the head thrown back, the clipboard in the left hand held out wide",
+                          after="the arms still wide but dropping, the body starting to sag",
+                          follow="the arms low at the sides, panting, the shoulders sagging, the clipboard in the left hand",
+                          rise="straightening up, the clipboard coming back against her chest in the left hand"),
+    "ambitie_dash": dict(wind="crouched LOW like a sprinter at the start: the knees bent deep, leaning far forward, one foot scraping back, the clipboard tucked under the left arm",
+                         strike="sprinting at full speed in a long stride, both feet off the ground, the body leaning steeply forward, the ponytail streaming behind, the clipboard under the left arm (front view: the head and shoulders come at the viewer, large and low; back view: the body leans away up the screen, the sole of the back foot showing)",
+                         after="still running but braking: the front foot planted hard, the body rearing up, the right arm starting to spread",
+                         follow="skidding to a stop, leaning back, heels dug in, the right arm out for balance, the clipboard under the left arm",
+                         rise=UP + ", the clipboard against her chest"),
+}
+
+# The Printer (de_printer): a possessed office printer, no person. Its own words (the colleagues' text speaks of heads and
+# legs); class "small". Its walk is made by the build from its standing pose (a waddle on its two stubby feet, see
+# build.py "waddle"); the walk sheet is drawn anyway (the scale and the three views come from it). printer_feed (one paper
+# sheet, aimed) is its blow; printer_toner (ten toner puffs all round) a move of its own.
+PRINTER_WHO = ("The character is 'the Printer': a possessed office laser printer, a chunky light grey box with rounded edges, NOT a person, "
+               "no arms. Its front is a face: two glowing cyan eyes without pupils on a small dark display panel near the top, and below "
+               "them the paper output slot is its mouth, with a white sheet of paper sticking out of it like a tongue or teeth. A grey "
+               "paper tray at the bottom, two short stubby dark legs with round feet under the box, and two or three small dark violet "
+               "tentacles curling up from behind the lid. Costume and colours from the third image (the game's older sprite of this "
+               "printer: take ONLY its look and colours). ")
+PRINTER_STYLE = ("A pixel art sprite sheet for a 2D game, drawn in exactly the same pixel style and with the same coarse pixel size as the "
+                 "things inside the first reference image (a game screenshot: look at the office printers and computers there) and as the "
+                 "sprites in the second reference image (an approved sprite sheet of this game): crisp square pixels, no anti-aliasing, no "
+                 "blur, a one-pixel dark outline, three-step shading lit from the top left, a limited palette of slate, teal, violet, warm "
+                 "amber and hot pink plus the thing's own greys. ")
+PRINTER_ROWS = ("TOP row: SIDE VIEW, the printer facing RIGHT: we see its left side panel and, at the right edge, a little of the face turned a "
+                "bit toward the viewer. MIDDLE row: FRONT VIEW, the face toward the viewer. BOTTOM row: BACK VIEW, seen from behind: the back "
+                "panel with a power socket and a vent, NO face, the tentacles from behind the lid. All as seen from the game's high "
+                "three-quarter top-down camera. The design, colours and size are identical in all sprites. Background: one perfectly flat "
+                "solid pure green colour (#00FF00) everywhere, no shadows, no floor, no grid lines, no frames. No text, no numbers, no "
+                "labels, no letters on any paper.")
+PRINTER_LAYOUT = ("Lay out exactly TWENTY-FOUR sprites of this one printer in a grid of THREE rows and EIGHT columns (eight sprites in every "
+                  "row, count them), widely and evenly spaced, never touching, all at exactly the same small scale (each sprite about one "
+                  "seventh of the image height, so the sheet is mostly empty background), each row standing on its own ground line. ")
+# Gate round 2 (29 Dec): single poses drawn again with one anchor per prop: the clipboard in her LEFT hand against her
+# chest (from the side: the NEAR hand), the right hand (from the side: the FAR hand) holds the phone or the cards.
+FIX["boss-ambitie-fix"] = dict(fid="boss-ambitie", ref="blow", rows=[
+    ("s", ["{ready}",
+           "calling her network: the FAR right arm (behind her body) flung up high, a black smartphone held up in that far hand above and behind her head, her mouth open calling; the NEAR left hand keeps the beige clipboard pressed flat against her chest",
+           "just after: the far right hand with the black phone coming down beside her head at shoulder height, still calling; the near left hand keeps the beige clipboard against her chest",
+           "flinching from a hit: the shoulders pulled up, the head turned away and down, the eyes shut, the far right fist pulled up in front of her chin; the near left hand clutches the beige clipboard tight against her chest; only TWO hands"]),
+    ("d", ["{ready}",
+           "flinching from a hit, facing the viewer: the shoulders pulled up, the head turned to one side and down, the eyes shut, the right fist (on the picture's left) pulled up in front of her chin; the left hand (on the picture's right) clutches the beige clipboard tight against her chest; only TWO hands, the violet tentacles still behind the collar",
+           "folding the cards away after a throw: the right hand (on the picture's left) low at her right hip holding a small closed stack of white cards; the left hand (on the picture's right) holds the beige clipboard against her chest",
+           "the throw straight at the viewer: the right hand (on the picture's left) thrust low at belly height holding a wide fan of white cards, drawn large; the left hand (on the picture's right) holds the beige clipboard against her chest"]),
+    ("u", ["{ready} (seen from behind)",
+           "flinching from a hit seen from behind: the shoulders pulled up, the head sunk between them, the elbows in; the beige clipboard in her LEFT hand (the picture's left side) clutched to her side",
+           "the way back up seen from behind: half upright, the knees still bent, the beige clipboard in her LEFT hand (the picture's left side)",
+           "standing seen from behind, the beige clipboard in her LEFT hand (the picture's left side), the right arm loose"]),
+])
+
+OWN = {
+    "de-printer-walk": PRINTER_STYLE + PRINTER_WHO + PRINTER_LAYOUT +
+        ("Every row is one eight-frame WADDLE cycle, in order: 1 standing on both feet; 2 the right foot lifted a little, the box tilted a "
+         "hair to the left; 3 the right foot set down a little ahead; 4 both feet down, the box a pixel lower; 5 the left foot lifted a "
+         "little, the box tilted a hair to the right; 6 the left foot set down ahead; 7 both feet down, the box a pixel lower; 8 standing "
+         "again. The box itself, its face and its paper stay EXACTLY the same in all eight; only the feet and a one-pixel tilt change. ")
+        + PRINTER_ROWS,
+    "de-printer-act": PRINTER_STYLE + PRINTER_WHO + "The FOURTH image is this printer's own walk sheet: the same design, size and pixel size exactly. " + PRINTER_LAYOUT +
+        ("In every row the eight poses are, in order: 1 standing still on both feet; 2 the windup: the box leaning BACK on its heels, the "
+         "lid lifted a crack, the paper slot mouth opened wide and a white sheet of paper half fed out, the eyes narrowed; 3 the shot: the "
+         "box lurching FORWARD, a white sheet of paper shooting straight out of the mouth slot (still touching the slot), the eyes wide; 4 "
+         "the follow-through: the box rocking back level, the slot empty and closing, a tiny curl of paper; 5 flinching from a hit: the "
+         "box jolted backward and tipped, the eyes shut tight, the feet off balance; 6 freed and dazed: NOT possessed any more: no "
+         "tentacles, the display shows two plain dark dot eyes, the box tilted, a little wobbly; 7 freed and calm: not possessed, no "
+         "tentacles, standing level, a small green ready light on the display, the paper neatly in the tray; 8 standing still again "
+         "exactly as in pose 1. ") + PRINTER_ROWS,
+    "de-printer-move-printer_toner": PRINTER_STYLE + PRINTER_WHO + "The FOURTH image is this printer's own walk sheet: the same design, size and pixel size exactly. " +
+        ("Lay out exactly NINE sprites of this one printer in a grid of THREE rows and THREE columns, widely and evenly spaced, never "
+         "touching, all at exactly the same scale (each sprite about one seventh of the image height), each row standing on its own ground "
+         "line. In every row the three poses are, in order: 1 the windup: the box swelling and straining, crouched low on bent feet, the "
+         "lid bulging up, the eyes squeezed, shaking; 2 the burst: the lid flung wide open, the box stretched up on its toes, small dark "
+         "grey toner puffs bursting out of the open lid in all directions (every puff small and whole); 3 the follow-through: the lid "
+         "dropping shut, the box sagging low, a last small grey puff from the lid. ") + PRINTER_ROWS,
+}
+
+
+# ---- Phase 2, floor 3 (HR): the Moderator and the Customer as a boss.
+FIGS["de-moderator"] = dict(cls="colleague", size="one fifth", ref="slice-klant", costume=True,
+    who="'the Moderator': a lean young man with spiky dark navy-black hair with a few violet streaks, a dark headset over the hair with a small cyan light on the earpiece, a purple hoodie with the hood down, dark grey trousers and dark sneakers with pale soles, holding a small ban hammer (a short brown wooden handle with a dark red mallet head) in his RIGHT hand in every sprite, always the right." + POSSESSED,
+    wind="the ban hammer in the right hand raised high over the head, about to bring it down, leaning back",
+    strike1="the ban hammer in the right hand slammed down in front at full stretch, the body bent forward",
+    strike2="the follow-through: the ban hammer low near the knees in the right hand, the knees bent")
+FIGS["boss-klant"] = dict(cls="boss", size="one quarter", ref="slice-pm", costume=True,
+    who="'the Customer who wants the manager', a boss, taller and broader than an ordinary colleague: a tall, imposing middle-aged woman with big voluminous wavy amber-blonde hair with a short swept fringe, a cream fur collar on a long dark red tartan coat (a check of dark red and deep burgundy) that reaches the knees, dark tights, brown ankle boots, a mustard-yellow leather handbag hanging from her LEFT forearm in every sprite, always the left; her right hand is free." + POSSESSED_F,
+    wind="the right arm drawn far back holding a fan of white paper complaint cards, about to throw them, the handbag on the left forearm",
+    strike1="the same right arm swept forward at full stretch, the white complaint cards fanning out of the hand, leaning in",
+    strike2="the follow-through: the right arm across the body, leaning in, the hair swinging, the handbag on the left forearm")
+STRIKES["de-moderator"] = SLAM("the small ban hammer in the right hand", False)
+STRIKES["boss-klant"] = {k: v + " (the mustard handbag stays hanging from her LEFT forearm in this sprite too)" for k, v in throw("a fan of white paper complaint cards").items()}
+BLOWS["de-moderator"] = ("slam", blow_slam("the small ban hammer (brown handle, dark red head) in the right hand", both=False))
+BLOWS["boss-klant"] = ("throw", blow_throw(hand="the right hand", held=" holding a fan of white paper complaint cards", out="the white complaint cards fanning out of the hand (still touching the fingers)", after=", the last white cards leaving the open hand", ready=", the mustard handbag on her left forearm", rise=", the handbag on her left forearm"))
+KEEP["de-moderator"] = "The ban hammer (brown handle, dark red head) stays in his RIGHT hand, clearly visible, in EVERY sprite (also from behind, where it shows at his right side); the headset stays on; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. "
+KEEP["boss-klant"] = "The mustard-yellow handbag hangs from her LEFT forearm in EVERY sprite, never in the right hand: in the SIDE view (facing right) her left arm is the far arm and the bag shows BEHIND her hip, at the back of the coat on the picture's left, never in front of her; in the FRONT view it is on the picture's right; in the BACK view on the picture's left; her big wavy amber-blonde hair keeps its shape; the cream fur collar stays; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. "
+HURT_NOTE["de-moderator"] = " (the ban hammer still held in his right hand, clearly visible; the headset still on)"
+HURT_NOTE["boss-klant"] = " (the mustard handbag still hanging from her LEFT forearm, clearly visible: in the side view behind her hip on the picture's left, in the front view on the picture's right, in the back view on the picture's left; the fur collar on)"
+MOVES["boss-klant"] = {
+    "klant_slam": dict(wind="stamping: the right knee pulled up high, the right boot lifted, both fists clenched at the sides, the face furious, the handbag on the left forearm",
+                       strike="the right boot STAMPED down flat on the floor with all her weight, the knees bent, both fists pushed down at the sides, the hair bouncing up",
+                       follow="standing with the feet apart, the fists on her hips, chin up, glaring"),
+    "klant_yell": dict(wind="the right arm thrust straight up high above the head, the index finger pointing at the ceiling, the mouth wide open, yelling, the handbag on the left forearm",
+                       strike="leaning forward, yelling with the mouth wide open, the right arm swept forward pointing straight ahead with the index finger, the hair flying back",
+                       follow="still leaning forward, the right fist shaking in the air at shoulder height, the mouth open"),
+    "ask_manager": dict(wind="holding a small black phone to her right ear with the right hand, the mouth open, demanding, the handbag on the left forearm",
+                        strike="the right arm flung out to the side, the index finger pointing down at the floor beside her, commanding, the chin up",
+                        follow="the right hand on her right hip, the chin up, tapping one boot, waiting"),
+}
+MV["boss-klant"] = {
+    "klant_slam": dict(wind="stamping: the right knee pulled up HIGH, the right boot lifted off the floor, both fists clenched at the sides, the face furious",
+                       strike="the right boot STAMPED down flat on the floor with all her weight, the knees bent, both fists pushed down at the sides, the hair bouncing up (front view: the stamping boot in front, large; back view: the sole of the left boot showing behind)",
+                       after="still crouched on bent knees over the stamped boot, the fists coming up, the hair settling",
+                       follow="standing with the feet apart, the right fist on her right hip, chin up, glaring", rise=UP),
+    "klant_yell": dict(wind="the right arm thrust straight up HIGH above the head, the index finger pointing at the ceiling, the mouth wide open, yelling",
+                       strike="leaning far forward, yelling with the mouth wide open, the right arm swept forward pointing straight ahead with the index finger (front view: pointing straight at the viewer, the hand drawn VERY LARGE low at belly height, clear of the torso, with a thick dark outline; back view: the arm stretched up the screen past the head)",
+                       after="still leaning forward yelling, the right arm still pointing ahead but a little lower",
+                       follow="the right fist shaking in the air at shoulder height, the mouth open", rise=UP),
+    "ask_manager": dict(wind="holding a small black phone to her right ear with the right hand, the mouth open, demanding",
+                        strike="the right arm flung out to her right side, the index finger pointing down at the floor beside her, commanding, the chin up",
+                        after="the right arm still out, the finger still pointing down, the head turned to look at the spot",
+                        follow="the right hand on her right hip, the chin up, tapping one boot, waiting",
+                        rise="straightening, the right hand coming off the hip back to the side"),
+}
+
+
+FIX["de-moderator-fix"] = dict(fid="de-moderator", ref="blow", rows=[
+    ("u", ["{ready} (seen from behind; the ban hammer in his RIGHT hand, on the picture's RIGHT side, its dark red head clearly visible beside the right hip)",
+           "just after the blow, seen from behind: the right arm coming down out to the right side at shoulder height, the ban hammer in the right hand, its dark red head clearly visible at the picture's right",
+           "the recovery seen from behind: bent forward away from us, the back rounded, the right arm down at the right side holding the ban hammer, its dark red head beside the right knee on the picture's right",
+           "the way back up seen from behind: half upright, the knees still bent, the arms coming back to the sides, the ban hammer in the right hand on the picture's right side"]),
+    ("d", ["{ready} (the ban hammer in his RIGHT hand, on the picture's LEFT side)",
+           "the stagger after a hit: the knees bent, the feet wide, the body hunched forward, both arms pulled up in front of the chest as a guard, the ban hammer still in his right hand (the picture's left), its dark red head beside his chin, the eyes shut",
+           "the way back up after a hit: half upright, the knees still bent, the shoulders low, the arms coming down, the ban hammer in the right hand on the picture's left",
+           "the way back up after the blow: straightening, half upright, the knees still bent, the feet wide, the ban hammer in the right hand low on the picture's left"])])
+
 def main():
     refs = {"_doc": "The reference pictures each sheet was generated with (gen.sh passes them to the image model, in this order). `frames/` is docs/images/art-overhaul/ (style frame A); `ref/slice-*.png` is a crop of the slice's approved sheet of that kind (art/slices/src/a-*.jpg, its first two columns: the proportions and the hand); `ref/<id>-design.png` is the game's own older sprite (mkrefs.py), for the costume only; `src/` is an earlier picture here."}
     for fid, f in FIGS.items():
@@ -589,6 +838,11 @@ def main():
     for name, f in FIX.items():
         (HERE / "prompts" / f"{name}.txt").write_text(fix_text(name) + "\n")
         refs[name] = [f"src/{f['fid']}-walk.jpg", f"src/{f['fid']}-act.jpg", "src/" + next(HERE.glob(f"src/{f['fid']}-{f['ref']}.*")).name]
+    for name, text in OWN.items():
+        (HERE / "prompts" / f"{name}.txt").write_text(text + "\n")
+    refs["de-printer-walk"] = ["frames/frame-a-pixel-office.jpg", "ref/slice-klant.png", "ref/de-printer-design.png"]
+    refs["de-printer-act"] = refs["de-printer-walk"] + ["src/de-printer-walk.jpg"]
+    refs["de-printer-move-printer_toner"] = refs["de-printer-act"]
     (HERE / "refs.json").write_text(json.dumps(refs, indent=1) + "\n")
 
 

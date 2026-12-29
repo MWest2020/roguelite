@@ -33,21 +33,31 @@ INK = (0x14, 0x12, 0x1C)
 # The figures are drawn in the first 96 colours of the palette (the ones that never change). What was added after them
 # (phase 1c: the in-between tones of the room's light) is the light's alone: a figure snapped to those came out greyer.
 FIGURE_COLOURS = 96
-CLASS_HEIGHT = {"hero": 50, "colleague": 50, "boss": 64}
-CLASS_RANGE = {"hero": (48, 52), "colleague": (46, 54), "boss": (60, 68)}
+CLASS_HEIGHT = {"hero": 50, "colleague": 50, "boss": 64, "small": 40}
+CLASS_RANGE = {"hero": (48, 52), "colleague": (46, 54), "boss": (60, 68), "small": (20, 44)}
 FIGURES = {
     "eerstelijns": "hero", "hotdesker": "hero", "sysadmin": "hero", "vera": "hero",
     "de-klant": "colleague", "de-stagiair": "colleague", "de-postbode": "colleague",
     "boss-manager": "boss", "boss-hr": "boss", "boss-kater": "boss",
+    # Phase 2, floor 2.
+    "de-projectmanager": "colleague", "de-scrum-master": "colleague", "de-developer": "colleague", "de-programmeur": "colleague",
+    "boss-ambitie": "boss", "de-printer": "small",
+    # Phase 2, floor 3.
+    "de-recruiter": "colleague", "de-jurist": "colleague", "de-moderator": "colleague", "boss-klant": "boss",
 }
 # A figure's own height inside its class's range (the Intern is slight, the Manager tall).
-HEIGHT = {"de-stagiair": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49}
+HEIGHT = {"de-stagiair": 48, "de-jurist": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49, "boss-klant": 65}
 ORANGE = ["#FF9F1C", "#FFC56B", "#D9621A", "#ED812D", "#C45623"]
 # Palette colours a figure does not use (it has nothing orange; its skin is the skin ramp's).
 AMBER = ["#C89440", "#D9A51E"]
 SKIP = {"de-klant": ORANGE, "de-stagiair": ORANGE + AMBER, "de-postbode": ORANGE, "boss-manager": ORANGE + AMBER,
         "boss-kater": ORANGE + AMBER, "boss-hr": AMBER + ORANGE[:2], "hotdesker": ORANGE + AMBER, "sysadmin": ORANGE + AMBER,
-        "vera": ORANGE[:2] + ORANGE[3:4] + ["#7A1848", "#C22670", "#5A1A26", "#9E2A36"]}
+        "de-projectmanager": ORANGE + AMBER, "de-scrum-master": ORANGE + AMBER,
+        "de-developer": ORANGE + AMBER, "de-programmeur": ORANGE + AMBER,
+        "vera": ORANGE[:2] + ORANGE[3:4] + ["#7A1848", "#C22670", "#5A1A26", "#9E2A36"],
+        "boss-ambitie": ORANGE + AMBER, "de-printer": ORANGE + AMBER,
+        "de-recruiter": ORANGE + AMBER + ["#E9C46A", "#C8B48E"], "de-jurist": ORANGE + AMBER,
+        "de-moderator": ORANGE + AMBER, "boss-klant": ORANGE[:2]}
 FACINGS = ["s", "d", "u"]
 # Columns past the sixteen of the first sheets (phase 1b, made by rule from the frames beside them):
 # 16 the way into the windup, 17 the windup's second hold drawing (it alternates with column 10
@@ -120,6 +130,8 @@ CYAN = [(0x2D, 0xE2, 0xC4), (0xA8, 0xF0, 0xFF), (0x00, 0xE5, 0xFF), (0x12, 0xA5,
 #   "nudge": {"s": {"11": 2}}        second pass: a pose moved this many pixels forward (to the right in the side row)
 #   "stance": [0.8, -0.6], "crouch": 1   (in "rig") the side idle's feet (far, near, in half steps) and how far its hips are lowered
 #   "blow_pitch", "hurt_pitch", "blow_scale", "hurt_scale"   a picture's pixel size / size, when the build reads it wrong
+#   "blow_grid": [8, {"s": [...], "d": [...], "u": [...]}], "hurt_grid": [8, [...]]   phase 2: a blow or hurt picture with more poses a
+#                                    row than asked for: how many, and the six (blow) or four (hurt) used, per row or for all
 #   "mv_grid": {"kater_nap": [8, [0, 2, 4, 5, 3]]}   a move picture that came with more poses a row: how many, and the five used
 #   "move_still": ["kater_nap"], "move_foot": {"mgr_dash": "rear"}, "no_mv": [...]   see build_moves
 #   "head_from_idle": ["s"]          1c: rows whose walk (and a boss's moves) take the ready stance's head, not the walk's own
@@ -1310,6 +1322,62 @@ def rig_cfg(rg, facing, frames, palette):
     return cfg
 
 
+def pick_grid(rows, lifts, grid):
+    """Phase 2: a blow or hurt picture that came back with more poses a row than asked for (the walk sheet's eight):
+    fixes "blow_grid" / "hurt_grid" = [poses a row, the ones used in order] or [poses a row, {"s": [...], "d": [...], "u": [...]}]."""
+    if not grid or len(grid) < 2:
+        return rows, lifts
+    pick = grid[1]
+    out, out_l = [], []
+    for r, key in enumerate(FACINGS):
+        ix = pick[key] if isinstance(pick, dict) else pick
+        out.append([rows[r][i] for i in ix])
+        out_l.append([lifts[r][i] for i in ix])
+    return out, out_l
+def waddle(stand, cfg, facing):
+    """Phase 2: the walk of a thing on two stubby feet (class "small": the Printer), made by rule from its standing pose
+    so the box, its face and its paper never change from frame to frame (a generated walk sheet of a box flickers in
+    every detail). fixes "waddle": {"feet": rows of feet under the body, "lift": pixels a foot lifts, "sink": pixels the
+    body drops when both feet are down}, and per row "lift_d", "sink_u" and so on; "step": pixels the lifted foot goes forward in the side row. The feet are the solid runs in the lowest `feet` rows, split at the gap between
+    them; one foot lifts (in the side row also a pixel forward) while the other stands, then the other: eight frames,
+    stand, lift A, A down ahead, both down (the body a pixel lower), lift B, B down, both down, stand."""
+    h, w = stand.shape[:2]
+    nf = int(cfg.get("feet", 5))
+    lift = int(cfg.get(f"lift_{facing}", cfg.get("lift", 2)))
+    sink_ = int(cfg.get(f"sink_{facing}", cfg.get("sink", 1)))
+    a = stand[..., 3] > 0
+    feet = np.zeros_like(a)
+    feet[h - nf:] = a[h - nf:]
+    xs = np.where(feet[h - nf:].any(0))[0]
+    # (two feet: split the columns at the widest gap, or in the middle of the run when they touch)
+    gaps = np.where(np.diff(xs) > 1)[0]
+    cut = (xs[gaps[np.argmax(np.diff(xs)[gaps])]] + 1) if len(gaps) else (xs.min() + xs.max() + 1) // 2
+    footA = feet.copy()
+    footA[:, cut:] = False           # the viewer's left foot (the far one in the side row)
+    footB = feet & ~footA
+    body = stand.copy()
+    body[feet] = 0
+    seq = [(0, 0, 0, 0), (lift, 0, 0, 0), (1, 0, 0, 1), (0, 0, sink_, 1), (0, lift, 0, 1), (0, 1, 0, 2), (0, 0, sink_, 2), (0, 0, 0, 0)]
+    out = []
+    fwd = int(cfg.get("step", 1)) if facing == "s" else 0
+    for la, lb, sk, step in seq:
+        f = np.zeros((h, w + 2, 4), np.uint8)
+        def lay(part_mask, src, dy, dx):
+            ys, xs_ = np.where(part_mask)
+            ty, tx = ys - dy, xs_ + 1 + dx
+            ok = (ty >= 0) & (tx >= 0) & (tx < w + 2)
+            f[ty[ok], tx[ok]] = src[ys[ok], xs_[ok]]
+        # (in the side row the foot that lifts goes a pixel forward and stays there until the other one has come by)
+        dxa = fwd if step == 1 and la == 0 else (fwd if la else 0)
+        dxb = fwd if step == 2 and lb == 0 else (fwd if lb else 0)
+        lay(footA, stand, la, dxa if facing == "s" else 0)
+        lay(footB, stand, lb, dxb if facing == "s" else 0)
+        lay(body[..., 3] > 0, body, -sk, 0)
+        # (not cropped: every frame as tall as the stance, its lowest row the ground line, one column of air each side)
+        out.append(f)
+    return out
+
+
 def build_figure(fid, palette, check):
     cls = FIGURES[fid]
     fx_path = HERE / "fixes" / f"{fid}.json"
@@ -1355,7 +1423,8 @@ def build_figure(fid, palette, check):
     extra = {}
     if list(SRC.glob(f"{fid}-blow.*")) and not fx.get("no_blow_sheet"):
         head_ref = ink(scale(walk[1][fx.get("walk", {}).get("d", [0])[0]], fw), palette)
-        blow, blow_lift = read_fit(f"{fid}-blow", 3, 6, cuts.get("blow"), head_ref, target, fw, palette, fx.get("blow_pitch"), fx.get("blow_scale"))
+        blow, blow_lift = read_fit(f"{fid}-blow", 3, int(fx.get("blow_grid", [6])[0]), cuts.get("blow"), head_ref, target, fw, palette, fx.get("blow_pitch"), fx.get("blow_scale"))
+        blow, blow_lift = pick_grid(blow, blow_lift, fx.get("blow_grid"))
         if list(SRC.glob(f"{fid}-blow2.*")):
             # (a second try of the blow picture, for the single poses fixes "src" names as "blow2:k")
             blow2, blow2_lift = read_fit(f"{fid}-blow2", 3, int(fx.get("blow2_per", 6)), cuts.get("blow2"), head_ref, target, fw, palette, fx.get("blow2_pitch"), fx.get("blow2_scale"))
@@ -1369,7 +1438,8 @@ def build_figure(fid, palette, check):
                 got, got_lift = read_fit(f"{fid}-{kind}", nrows, 4, cuts.get(kind), head_ref, target, fw, palette, fx.get(kind + "_pitch"), fx.get(kind + "_scale"))
                 extra[kind] = ([x for row in got for x in row], [x for row in got_lift for x in row])
         if list(SRC.glob(f"{fid}-hurt.*")) and not fx.get("no_hurt_sheet"):
-            hurt, hurt_lift = read_fit(f"{fid}-hurt", 3, 4, cuts.get("hurt"), head_ref, target, fw, palette, fx.get("hurt_pitch"), fx.get("hurt_scale"))
+            hurt, hurt_lift = read_fit(f"{fid}-hurt", 3, int(fx.get("hurt_grid", [4])[0]), cuts.get("hurt"), head_ref, target, fw, palette, fx.get("hurt_pitch"), fx.get("hurt_scale"))
+            hurt, hurt_lift = pick_grid(hurt, hurt_lift, fx.get("hurt_grid"))
         # These pictures may use the walk and action sheets' colours and no others (a hoodie that came back darker
         # lands on the walk's greens).
         pix = np.concatenate([x[x[..., 3] > 0][:, :3] for row in walk + act for x in row])
@@ -1617,6 +1687,14 @@ def build_figure(fid, palette, check):
             cols[r][23] = cols[r][24] = cols[r][17]
             if (r, 8) in at_x:
                 at_x[(r, 21)] = at_x[(r, 8)]
+    # Phase 2: a thing on two stubby feet walks by rule from its standing pose (waddle()).
+    if "waddle" in fx:
+        for r, facing in enumerate(FACINGS):
+            made = waddle(cols[r][8], fx["waddle"], facing)
+            for k in range(8):
+                cols[r][k] = ink(made[k], palette)
+                at_x[(r, k)] = at_x.get((r, 8), body_x(cols[r][8])) + 1
+        notes.append("walk by rule (waddle) from the standing pose")
     # One face for a row (1c): where the walk's head is another drawing than the ready stance's (a lighter face, other
     # shading), the walk takes the stance's head; a boss's moves take it too (build_moves). fixes "head_from_idle": ["s"].
     for facing in fx.get("head_from_idle", []):
@@ -1733,7 +1811,7 @@ def build_figure(fid, palette, check):
     if cls == "hero":
         # Where worn items attach, per row and column (anchors.py), from the sheet as it is written.
         meta["anchors"] = anchors_mod.anchors(px, cw, ch, foot, FACINGS)
-    if cls == "boss":
+    if cls == "boss" or list(SRC.glob(f"{fid}-move-*.*")):
         moves = build_moves(fid, palette, cols, fx, target, check, fw, {k: [ink(x, refpal) for x in v[0]] for k, v in extra.items()}, (px, cw, ch, foot))
         if moves:
             meta["moves"] = moves
