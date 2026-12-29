@@ -67,11 +67,19 @@
    1,
    2,
    3,
+   2,
+   1
+  ],
+  "wind": [
+   10,
    4,
    5,
    6,
-   7
+   7,
+   6,
+   5
   ]
  },
- "note_r1": "Gate f4-r1: the idle is the walk columns' breathing (the caps swell by up to two pixels and back, eight drawings); the hit keeps the idle's outline (the caps a pixel lower, the eyes shut) so the white hit frame is its own shape."
+ "note_r1": "Gate f4-r1: the idle is the walk columns' breathing (the caps swell by up to two pixels and back, eight drawings); the hit keeps the idle's outline (the caps a pixel lower, the eyes shut) so the white hit frame is its own shape.",
+ "note_r2": "Gate f4-r2: it is nearly always in its spawn windup, so the windup lives: its held drawings are walk columns 4-7 (the caps pulsing wider by one to three pixels with spores puffing out beside them, eyes narrowed), its idle columns 0-3 (a pulse of up to two pixels). The walk columns are free: it never walks."
 }
