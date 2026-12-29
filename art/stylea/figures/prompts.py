@@ -928,6 +928,20 @@ KEEP.update({
     "picket-green": "The left fist stays raised beside the head in every sprite; the cyan eyes glow and the violet tentacles curl from behind the collar. ",
 })
 
+# Floor 4 gate: the Ambassador's slam seen from behind, the sign over the same (his LEFT) shoulder as in his back walk.
+FIX["de-ambassadeur-fix"] = dict(fid="de-ambassadeur", ref="blow",
+    keep="The ONE blank white sign on its brown stick is held with BOTH hands in EVERY sprite and stays on his LEFT side, which is the picture's LEFT side in this back view: it never crosses to the picture's right; there is never a second sign; the violet tentacles curl from behind the collar in every sprite. ",
+    rows=[
+    ("u", ["{ready} (seen from behind; the sign held upright with both hands, the white sign above his head on the picture's LEFT)",
+           "the way into the windup seen from behind: both hands on the stick lifting it, the white sign tipping back over his LEFT shoulder (the picture's left)",
+           "the windup seen from behind: the sign drawn far back over his LEFT shoulder with both hands, the white sign low behind the left shoulder on the picture's left, the elbows up, leaning back",
+           "the SLAM away from the viewer: the body bent forward up the screen, both arms swung up and forward past the LEFT side of the head, the white sign at the end of them beyond the head on the picture's left, clearly visible"]),
+    ("u", ["{ready} (seen from behind; the white sign above his head on the picture's LEFT)",
+           "just after the slam seen from behind: the arms coming down in front of him on the left, the white sign lower, still on the picture's left beside the head",
+           "the recovery seen from behind: bent forward, the knees bent, the sign low in front of him on the picture's left, both hands on the stick",
+           "the way back up seen from behind: straightening, half upright, the sign coming back upright in both hands, the white sign rising on the picture's left"]),
+])
+
 
 def main():
     refs = {"_doc": "The reference pictures each sheet was generated with (gen.sh passes them to the image model, in this order). `frames/` is docs/images/art-overhaul/ (style frame A); `ref/slice-*.png` is a crop of the slice's approved sheet of that kind (art/slices/src/a-*.jpg, its first two columns: the proportions and the hand); `ref/<id>-design.png` is the game's own older sprite (mkrefs.py), for the costume only; `src/` is an earlier picture here."}
