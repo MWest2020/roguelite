@@ -3821,7 +3821,7 @@ func _options_input(event: InputEvent) -> void:
 			_set_options_open(false)
 	if pick == SCHEMES.size() + LOCALES.size():
 		# The music line: the left third quieter, the right third louder, the middle on/off.
-		var dx: float = event.position.x - GameView.SIZE.x / 2.0 if event is InputEventMouseButton else 0.0
+		var dx: float = event.position.x - _hud.option_mid_x(pick) if event is InputEventMouseButton else 0.0
 		if dx < -22.0:
 			set_music(_hud.music_volume - 1, false)
 		elif dx > 22.0:
@@ -3831,7 +3831,7 @@ func _options_input(event: InputEvent) -> void:
 		return
 	if pick == SCHEMES.size() + LOCALES.size() + 1:
 		# v0.11 the sound-effects line, the same way.
-		var dx: float = event.position.x - GameView.SIZE.x / 2.0 if event is InputEventMouseButton else 0.0
+		var dx: float = event.position.x - _hud.option_mid_x(pick) if event is InputEventMouseButton else 0.0
 		if dx < -22.0:
 			set_sfx(_hud.sfx_volume - 1, false)
 		elif dx > 22.0:

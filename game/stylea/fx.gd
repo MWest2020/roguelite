@@ -73,7 +73,8 @@ static func open(pack: ThemePack) -> void:
 	puff_tex = pack.texture("fx/puff.png") if pack.has_style("fx/puff.png") else null
 	floor_tex = pack.texture("fx/boom-floor.png") if pack.has_style("fx/boom-floor.png") else null
 	_baked.clear()
-	_baked_order.clear()
+	_baked_used.clear()
+	_baked_bytes = 0
 	if pack.has_style("palette.png"):
 		var img: Image = pack.texture("palette.png").get_image()
 		for x in img.get_width():
@@ -245,7 +246,13 @@ static func draw_puffs(ci: CanvasItem) -> void:
 ## The baked textures sit in a small cache, oldest out first.
 const BAKE_MAX := 320
 static var _baked := {}
-static var _baked_order: Array = []
+static var _baked_used := {}
+static var _baked_bytes := 0
+## The cache's size in texture bytes (a ring of radius 120 is about 0.25 MB).
+const BAKE_BYTES := 16 * 1024 * 1024
+## A ring wider than this (buffer pixels) is not baked: it is larger than the screen, lives a
+## few frames and would cost megabytes a step. It is drawn as a plain arc.
+const RING_BAKE_MAX := 200
 ## Counters for the measurement (STYLEA_STATS=1 prints them, game/stylea/shots.gd).
 static var bakes := 0
 static var quads := 0
@@ -258,16 +265,34 @@ static func _hash(a: int, b: int) -> int:
 
 
 static func _cached(key: String) -> ImageTexture:
-	return _baked.get(key)
+	var tex: ImageTexture = _baked.get(key)
+	if tex != null:
+		_baked_used[key] = Engine.get_process_frames()
+	return tex
 
 
+## Keeps what was baked: the least recently used goes first, by count and by size, and never one
+## that this frame has drawn (its texture is still in the frame's draw list).
 static func _store(key: String, img: Image) -> ImageTexture:
 	var tex := ImageTexture.create_from_image(img)
+	var now := Engine.get_process_frames()
 	_baked[key] = tex
-	_baked_order.append(key)
+	_baked_used[key] = now
+	_baked_bytes += img.get_width() * img.get_height() * 4
 	bakes += 1
-	if _baked_order.size() > BAKE_MAX:
-		_baked.erase(_baked_order.pop_front())
+	while _baked.size() > BAKE_MAX or _baked_bytes > BAKE_BYTES:
+		var oldest := ""
+		var at := now
+		for k in _baked_used:
+			if _baked_used[k] < at:
+				at = _baked_used[k]
+				oldest = k
+		if oldest == "":
+			break
+		var gone: ImageTexture = _baked[oldest]
+		_baked_bytes -= gone.get_width() * gone.get_height() * 4
+		_baked.erase(oldest)
+		_baked_used.erase(oldest)
 	return tex
 
 
@@ -308,6 +333,14 @@ static func ring(ci: CanvasItem, c: Vector2, r: float, col: Color, alpha: float 
 	if stage < 0 or rp < 3:
 		return
 	thick = clampi(thick, 2, 4)
+	if rp > RING_BAKE_MAX:
+		var t3: Array = tones_of(col)
+		var o2 := bp(c)
+		ci.draw_set_transform(Vector2(o2) * K, 0.0, Vector2(K, K * squash))
+		ci.draw_arc(Vector2.ZERO, float(rp), 0.0, TAU, 96, t3[1] if stage < 2 else t3[2], float(thick), false)
+		end(ci)
+		quads += 1
+		return
 	if rp < 8:
 		thick = 2
 	elif rp < 24:

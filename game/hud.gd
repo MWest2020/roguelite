@@ -253,6 +253,16 @@ func option_at(p: Vector2) -> int:
 	return -1
 
 
+## The x a volume line is split round (left of it quieter, right of it louder): the screen's
+## middle in the game's own look, the middle of the line's own rect in style A (two columns).
+func option_mid_x(k: int) -> float:
+	if GameView.style_a:
+		var rows := _options_rows_a()
+		if k >= 0 and k < rows.size():
+			return (rows[k]["rect"] as Rect2).get_center().x
+	return GameView.SIZE.x / 2.0
+
+
 func free_bubble(tip: Vector2, text: String) -> void:
 	_drop_words()
 	_free_bubbles.append([tip, text, BARK_TIME])

@@ -151,21 +151,7 @@ class ARing:
 			draw_rect(AUi.px_rect(o.x - 3, o.y - 2, 7, 5), line)
 		draw_rect(AUi.px_rect(o.x - 2, o.y - 2, 5, 5), ink)
 		draw_rect(AUi.px_rect(o.x - 1, o.y - 1, 3, 3), Color.WHITE)
-		# What a hand holds lies over the hitbox's mark: those pieces are drawn again here,
-		# pixel for pixel where the hero's sprite has them (only the ones the mark touches).
-		if wear == null:
-			return
-		var mark := AUi.px_rect(o.x - 3, o.y - 3, 7, 7)
-		for h in wear.held_now():
-			var host: Sprite2D = h["host"]
-			if not is_instance_valid(host) or not host.is_visible_in_tree():
-				continue
-			var r := Rect2(to_local(host.global_position) + h["offset"], (h["region"] as Rect2).size)
-			if not r.intersects(mark):
-				continue
-			if h["flip"]:
-				r = Rect2(r.position.x + r.size.x, r.position.y, -r.size.x, r.size.y)
-			draw_texture_rect_region(h["texture"], r, h["region"])
+		# (Nothing is drawn over the mark, not even what a hand holds: rule 8, the hitbox reads.)
 
 
 func _draw_enemies() -> void:
