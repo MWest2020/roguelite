@@ -260,11 +260,17 @@ func _draw() -> void:
 	_stick(_owner["aim"] >= 0, _aim_origin, _aim_at, Vector2(352, 206), "UI_TOUCH_AIM")
 	_button(ACTION_POS, _owner["action"] >= 0, "UI_TOUCH_ACTION", false)
 	_button(CARD_POS, _owner["card"] >= 0, "UI_TOUCH_CARD", true)
-	if power_ready:
+	if power_ready and GameView.style_a:
+		_a_ring(POWER_POS, BUTTON_RADIUS, _c("player"), _owner["power"] >= 0, 2)
+		_label(POWER_POS + Vector2(0, 3), tr("UI_TOUCH_POWER"))
+	elif power_ready:
 		draw_circle(POWER_POS, BUTTON_RADIUS, _c("player", 0.7 if _owner["power"] >= 0 else 0.45))
 		draw_arc(POWER_POS, BUTTON_RADIUS, 0.0, TAU, 28, _c("fluorescent", 0.9), 1.5)
 		_label(POWER_POS + Vector2(0, 3), tr("UI_TOUCH_POWER"))
-	if god_button:
+	if god_button and GameView.style_a:
+		_a_ring(GOD_POS, BUTTON_RADIUS, _c("fluorescent" if god_on else "wall"), god_on, 1)
+		_label(GOD_POS + Vector2(0, 3), tr("UI_TOUCH_GOD"))
+	elif god_button:
 		draw_circle(GOD_POS, BUTTON_RADIUS, _c("fluorescent" if god_on else "ink", 0.6 if god_on else 0.35))
 		draw_arc(GOD_POS, BUTTON_RADIUS, 0.0, TAU, 28, _c("paper", 0.6), 1.0)
 		_label(GOD_POS + Vector2(0, 3), tr("UI_TOUCH_GOD"))
@@ -273,13 +279,24 @@ func _draw() -> void:
 	if win.y > win.x and font != null:
 		var t := tr("UI_TOUCH_ROTATE")
 		var w := GameView.text_size(font, t, 8).x
-		draw_rect(Rect2(floorf((GameView.SIZE.x - w) / 2.0) - 4, 120, w + 8, 14), _c("ink", 0.9))
+		AUi.fill(self, Rect2(floorf((GameView.SIZE.x - w) / 2.0) - 4, 120, w + 8, 14), _c("ink", 0.9))
+		if GameView.style_a:
+			AUi.frame(self, Rect2(floorf((GameView.SIZE.x - w) / 2.0) - 4, 120, w + 8, 14), _c("slate"))
 		GameView.text(self, font, Vector2(floorf((GameView.SIZE.x - w) / 2.0), 130), t, 8, _c("paper"))
 
 
 ## An idle stick shows where to put the thumb; a held one is drawn around where it landed.
 func _stick(held: bool, origin: Vector2, at: Vector2, idle: Vector2, label: String) -> void:
 	var base := _clamp_base(origin) if held else idle
+	if GameView.style_a:
+		# Style A: no see-through discs (the HUD is flat and has no blends): the stick is a
+		# one-pixel ring in an ink line, its knob a small ring, so the room stays in sight.
+		_a_ring(base, STICK_RADIUS, _c("paper" if held else "wall"), false, 1)
+		var k := base + (at - origin).limit_length(STICK_RADIUS) if held else base
+		_a_ring(k, KNOB_RADIUS, _c("paper" if held else "wall"), held, 1)
+		if not held:
+			_label(base + Vector2(0, STICK_RADIUS + 8), tr(label))
+		return
 	draw_circle(base, STICK_RADIUS, _c("ink", 0.35 if held else 0.22))
 	draw_arc(base, STICK_RADIUS, 0.0, TAU, 32, _c("paper", 0.55 if held else 0.3), 1.0)
 	var knob := base + (at - origin).limit_length(STICK_RADIUS) if held else base
@@ -288,13 +305,35 @@ func _stick(held: bool, origin: Vector2, at: Vector2, idle: Vector2, label: Stri
 		_label(base + Vector2(0, STICK_RADIUS + 8), tr(label))
 
 
+## Style A: a ring of whole pixels round `p` in `col`, an ink line outside and inside it;
+## `full` fills it with the colour (a button held down).
+func _a_ring(p: Vector2, r: float, col: Color, full: bool, thick: int) -> void:
+	AUi.ring(self, p, r + AUi.PX, _c("ink"), thick + 2)
+	AUi.ring(self, p, r, col, thick)
+	if full:
+		AUi.disc(self, p, r - (thick + 1) * AUi.PX, col)
+
+
 func _button(p: Vector2, down: bool, label: String, card: bool) -> void:
+	if GameView.style_a:
+		_a_ring(p, BUTTON_RADIUS, _c("player" if down else "paper"), false, 1)
+		if card:
+			# A small card: the active item (12 x 15 pixels in an ink line, a teal head).
+			var o := AUi.to_px(p)
+			draw_rect(AUi.px_rect(o.x - 6, o.y - 8, 12, 15), _c("ink"))
+			draw_rect(AUi.px_rect(o.x - 5, o.y - 7, 10, 13), _c("paper"))
+			draw_rect(AUi.px_rect(o.x - 5, o.y - 7, 10, 4), _c("possessed"))
+		else:
+			AUi.disc(self, p, 4.0 + AUi.PX, _c("ink"))
+			AUi.disc(self, p, 4.0, _c("player" if down else "paper"))
+		_label(p + Vector2(0, BUTTON_RADIUS + 8), tr(label))
+		return
 	draw_circle(p, BUTTON_RADIUS, _c("player" if down else "ink", 0.55 if down else 0.35))
 	draw_arc(p, BUTTON_RADIUS, 0.0, TAU, 28, _c("paper", 0.6), 1.0)
 	if card:
 		# A small card: the active item.
-		draw_rect(Rect2(p - Vector2(4, 6), Vector2(8, 11)), _c("paper", 0.6))
-		draw_rect(Rect2(p - Vector2(4, 6), Vector2(8, 3)), _c("possessed", 0.6))
+		AUi.fill(self, Rect2(p - Vector2(4, 6), Vector2(8, 11)), _c("paper", 0.6))
+		AUi.fill(self, Rect2(p - Vector2(4, 6), Vector2(8, 3)), _c("possessed", 0.6))
 	else:
 		# A dot in a ring: "use".
 		draw_circle(p, 4.0, _c("paper", 0.6))
@@ -305,4 +344,4 @@ func _label(p: Vector2, text: String) -> void:
 	if font == null:
 		return
 	var w := GameView.text_size(font, text, 8).x
-	GameView.text(self, font, Vector2(floorf(p.x - w / 2.0), p.y), text, 8, _c("paper", 0.7))
+	GameView.text(self, font, Vector2(floorf(p.x - w / 2.0), p.y), text, 8, _c("desk") if GameView.style_a else _c("paper", 0.7))
