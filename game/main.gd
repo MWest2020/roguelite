@@ -5335,7 +5335,8 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	var sh := _shadow_child(s)
 	sh.position = Vector2(0, -1)
 	sh.rotation = 0.0
-	sh.scale = Vector2.ONE
+	# (phase 2: a group, figures.json `shadow`, stands on one shadow as wide as its file)
+	sh.scale = Vector2(float(_afig.meta(fid).get("shadow", 1.0)), 1.0)
 	var g := _glow_sprites[k]
 	var gt := _afig.glow(fid, skin) if mv.is_empty() else _afig.move_glow(fid, mv, skin)
 	g.visible = gt != null and clip != "freed"

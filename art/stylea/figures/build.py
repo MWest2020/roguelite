@@ -48,6 +48,13 @@ AMBER = ["#C89440", "#D9A51E"]
 SKIP = {"de-klant": ORANGE, "de-stagiair": ORANGE + AMBER, "de-postbode": ORANGE, "boss-manager": ORANGE + AMBER,
         "boss-kater": ORANGE + AMBER, "boss-hr": AMBER + ORANGE[:2], "hotdesker": ORANGE + AMBER, "sysadmin": ORANGE + AMBER,
         "vera": ORANGE[:2] + ORANGE[3:4] + ["#7A1848", "#C22670", "#5A1A26", "#9E2A36"]}
+# Phase 2: the Picket Line (boss-picket) is a group (group.py): three "parts", each built as a figure of its own (64 px,
+# a boss's people before the group grows to 68), laid side by side under the banner. A part is no figure of the game:
+# its sheets are read by group.py and removed, it has no entry in figures.json.
+CLASS_HEIGHT["part"] = 64
+CLASS_RANGE["part"] = (60, 68)
+FIGURES.update({"picket-drum": "part", "picket-mega": "part", "picket-green": "part", "boss-picket": "boss"})
+SKIP.update({"picket-mega": ORANGE + AMBER, "picket-green": ORANGE + AMBER})
 FACINGS = ["s", "d", "u"]
 # Columns past the sixteen of the first sheets (phase 1b, made by rule from the frames beside them):
 # 16 the way into the windup, 17 the windup's second hold drawing (it alternates with column 10
@@ -1861,13 +1868,37 @@ def main():
                     "and moves in the figure's own layout), `variants` (corruption stage -> skin) and `phase` ({below, skin}: a "
                     "boss's look under that share of its hit points).")
     data.setdefault("figures", {})
+    # (phase 2: a group is built after its parts, group.py; asking for a group builds its parts first)
+    import group as group_mod
+    order = []
     for fid in (args or FIGURES):
+        for p in group_mod.GROUPS.get(fid, {}).get("parts", []):
+            if p not in order:
+                order.append(p)
+        if fid not in order:
+            order.append(fid)
+    parts_meta = {}
+    for fid in order:
+        if fid in group_mod.GROUPS:
+            if not all(p in parts_meta for p in group_mod.GROUPS[fid]["parts"]):
+                print(f"{fid}: its parts are not all there")
+                continue
+            gfx = HERE / "fixes" / f"{fid}.json"
+            data["figures"][fid] = group_mod.compose(fid, parts_meta, json.loads(gfx.read_text()) if gfx.exists() else {})
+            grow_figure(fid, data["figures"][fid])
+            if check:
+                write_check(fid, Image.open(OUT / data["figures"][fid]["sheet"]).convert("RGBA"), data["figures"][fid], check)
+            continue
         if not list(SRC.glob(f"{fid}-walk.*")) or not list(SRC.glob(f"{fid}-act.*")):
             print(f"{fid}: no pictures yet")
             continue
-        data["figures"][fid] = build_figure(fid, palette, check)
+        meta = build_figure(fid, palette, check)
+        if FIGURES[fid] == "part":
+            parts_meta[fid] = meta
+            continue
+        data["figures"][fid] = meta
         grow_figure(fid, data["figures"][fid])
-    data["figures"] = {k: data["figures"][k] for k in FIGURES if k in data["figures"]}
+    data["figures"] = {k: data["figures"][k] for k in FIGURES if k in data["figures"] and FIGURES[k] != "part"}
     path.write_text(json.dumps(data, indent=1) + "\n")
     # Phase 2: the skins made by rule from the finished sheets (corruption stage 1, a boss's late phase).
     import skins
@@ -1875,10 +1906,15 @@ def main():
     if check:
         # One palette and one skin ramp per figure, across its sheets (drift.py): the build fails on drift.
         import drift
-        bad = sum(drift.check(fid, data["figures"][fid]) for fid in (args or FIGURES) if fid in data["figures"])
+        # (a group is checked through its parts, one person each: the group's own frames hold three skins and a banner)
+        bad = sum(drift.check(fid, data["figures"][fid]) for fid in order if fid in data["figures"] and "group" not in data["figures"][fid])
+        bad += sum(drift.check(fid, m) for fid, m in parts_meta.items())
         print("drift: %d frame(s) flagged" % bad if bad else "drift: clean")
-        if bad:
-            raise SystemExit(1)
+    for gid in group_mod.GROUPS:
+        if gid in order:
+            group_mod.remove_parts(data, gid)
+    if check and bad:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
