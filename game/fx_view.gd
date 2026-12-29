@@ -114,6 +114,13 @@ func ingest() -> void:
 		if _impacts.size() < 24:
 			_impacts.append([at, dir, 0.0, rng.randi_range(0, 1)])
 		for k in 6:
+			if GameView.style_a:
+				# Style A: three chips of 2 x 2 only, from the chest (where the hit is drawn), thrown
+				# back the way the shot came: nothing stays on a face.
+				if k < 3:
+					var sa := (-dir).angle() + float(k - 1) * 0.75
+					_parts.append([at + Vector2(0, 2.0 * StyleFx.HIT_DROP), Vector2(cos(sa), sin(sa)) * 190.0, 0.16, pal["player-shot"], 2])
+				continue
 			var a := (-dir).angle() + rng.randf_range(-0.9, 0.9)
 			_parts.append([at, Vector2(cos(a), sin(a)) * rng.randf_range(90.0, 170.0), rng.randf_range(0.12, 0.2),
 				[Color.WHITE, pal["paper"], pal["player-shot"]][k % 3], 2 if k < 2 else -2])
@@ -150,14 +157,22 @@ func ingest() -> void:
 	for ev in sim.ev_defeated:
 		var p: Vector2 = ev[0]
 		if GameView.style_a and StyleFx.puffs.size() < 24:
-			# Style A: what possessed it leaves in a small puff over the head (not across the face).
-			StyleFx.puffs.append([p + Vector2(0, -56), 0.0])
+			# Style A: what possessed it leaves in a small pop that starts on the top of the head.
+			StyleFx.puffs.append([p + Vector2(0, -46), 0.0])
 		# Round 6: every free throws a ring of paper chips in the glitch colours.
 		for k in 10:
+			if GameView.style_a:
+				# Style A: six chips thrown out of the pop over the head; nothing across the face.
+				if k < 6:
+					var sa := TAU * float(k) / 6.0 + 0.5
+					_parts.append([p + Vector2(0, -46), Vector2(cos(sa) * 120.0, sin(sa) * 90.0 - 30.0), 0.2, [pal["glitch-cyan"], pal["possessed"]][k % 2], 2])
+				continue
 			var a := TAU * float(k) / 10.0 + rng.randf_range(-0.15, 0.15)
 			_parts.append([p + Vector2(0, -16), Vector2(cos(a) * 110.0, sin(a) * 75.0), 0.22,
 				[pal["paper"], pal["glitch-cyan"], pal["possessed"]][k % 3], 2])
 		for k in PUFF:
+			if GameView.style_a:
+				break
 			var colour: Color = [pal["possessed"], pal["void"], pal["glitch-cyan"], pal["paper"]][rng.randi_range(0, 3)]
 			_parts.append([p + Vector2(rng.randf_range(-6, 6), rng.randf_range(-14, 4)),
 				Vector2(rng.randf_range(-40, 40), rng.randf_range(-60, 10)), PUFF_LIFE * rng.randf_range(0.6, 1.0), colour,
@@ -481,7 +496,8 @@ func _draw() -> void:
 		var t: float = 1.0 - l[1] / LEVEL_LIFE
 		if GameView.style_a:
 			# (on the floor round the feet, never across the face)
-			StyleFx.ring(self, GameView.to_screen(l[0]) + Vector2(0, 20), 8.0 + 22.0 * t, pal["possessed"], 1.0 - t, 2, 3, 3, 0.4)
+			# (and round the hero where he is now, not where he levelled)
+			StyleFx.ring(self, GameView.to_screen(sim.player_pos if sim != null else l[0]) + Vector2(0, 20), 8.0 + 22.0 * t, pal["possessed"], 1.0 - t, 2, 5, 2, 0.4)
 			continue
 		var c: Color = pal["possessed"]
 		c.a = 0.9 * (1.0 - t)

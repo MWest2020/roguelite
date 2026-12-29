@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dx26mqn6a86g4"
-path="res://.godot/imported/trail-cyan-10-11-14.png-7be4363633386ae9808dfc60fd89eeb2.ctex"
+uid="uid://bu47irqrtltjd"
+path="res://.godot/imported/trail-pink-6-11-23.png-bb4995bf3728242bc60c49a4ca2b95ba.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://themes/b_helpdesk/stylea/projectiles/a16/trail-cyan-10-11-14.png"
-dest_files=["res://.godot/imported/trail-cyan-10-11-14.png-7be4363633386ae9808dfc60fd89eeb2.ctex"]
+source_file="res://themes/b_helpdesk/stylea/projectiles/a16/trail-pink-6-11-23.png"
+dest_files=["res://.godot/imported/trail-pink-6-11-23.png-bb4995bf3728242bc60c49a4ca2b95ba.ctex"]
 
 [params]
 
