@@ -986,6 +986,43 @@
     "#FFE4C8": "#E0A07A",
     "#F6C8A0": "#E0A07A"
    }
+  },
+  {
+   "tag": "h-point",
+   "op": "art",
+   "at": [
+    [
+     1,
+     15
+    ],
+    [
+     1,
+     16
+    ]
+   ],
+   "pt": [
+    5,
+    -36
+   ],
+   "rows": [
+    "....###....",
+    "..##bbb##..",
+    ".#babbbab#.",
+    ".#abbbbba#.",
+    "#bbbbbbbbb#",
+    "#bbbccbbbb#",
+    "#bbbccbbab#",
+    ".#abccbbb#.",
+    ".#bbbbbbb#.",
+    "..##bbb##..",
+    "....###...."
+   ],
+   "key": {
+    "a": "#B8765A",
+    "b": "#E0A07A",
+    "c": "#F6C8A0"
+   },
+   "sheet": "moves"
   }
  ],
  "drift": {
