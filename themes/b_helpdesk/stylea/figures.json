@@ -22449,6 +22449,158 @@
      }
     }
    }
+  },
+  "de-projectmanager": {
+   "sheet": "figures/de-projectmanager.png",
+   "class": "colleague",
+   "cell": [
+    72,
+    56
+   ],
+   "foot": [
+    36,
+    55
+   ],
+   "cols": 25,
+   "height": 50,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-projectmanager-glow.png",
+   "hand": {
+    "s": [
+     24,
+     -29
+    ],
+    "d": [
+     -9,
+     -12
+    ],
+    "u": [
+     8,
+     -49
+    ]
+   }
+  },
+  "de-scrum-master": {
+   "sheet": "figures/de-scrum-master.png",
+   "class": "colleague",
+   "cell": [
+    88,
+    60
+   ],
+   "foot": [
+    44,
+    59
+   ],
+   "cols": 25,
+   "height": 50,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-scrum-master-glow.png",
+   "hand": {
+    "s": [
+     29,
+     -26
+    ],
+    "d": [
+     -10,
+     -15
+    ],
+    "u": [
+     15,
+     -50
+    ]
+   }
   }
  }
 }

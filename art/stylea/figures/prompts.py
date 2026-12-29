@@ -57,6 +57,10 @@ FIGS = {
                     wind="the binder raised high over her head with both hands, winding up", strike1="the binder slammed down in front at full stretch, body bent forward", strike2="the follow-through: the binder low, hair bouncing, knees bent"),
     "boss-kater": dict(cls="boss", size="one quarter", ref="slice-pm", costume=True, who="'the Hangover', a boss, taller and broader than an ordinary colleague: a tired man in a baggy grey cat onesie with a hood with two cat ears and a tail, a beige belly patch, a pale unshaven face." + POSSESSED,
                        wind="crouched low on bent legs, arms back, about to pounce", strike1="pouncing forward at full stretch, both arms out, tail up", strike2="the landing: on all fours, tail up"),
+    "de-projectmanager": dict(cls="colleague", size="one fifth", ref="slice-klant", costume=True, who="'the Project Manager': a slim, brisk woman with dark brown hair tied up in a round bun on top of the head, a black blazer and black trousers over a white blouse, black shoes, holding ONE pale beige tablet computer clutched flat against the LEFT side of her chest with her LEFT arm (the left forearm across the body, the left hand gripping the tablet's edge) in every sprite, also while walking (only her right arm swings); nothing else in her hands. Her face is clearly visible." + POSSESSED_F,
+                              wind="the right arm drawn far back behind the shoulder holding a small pink paper ticket, about to throw it, the tablet still clutched against her chest by the left arm", strike1="the same right arm whipped forward at full stretch, the pink ticket just leaving the hand, the tablet still clutched against her chest by the left arm", strike2="the follow-through: the right arm down across the body, leaning forward, the tablet still clutched against her chest by the left arm"),
+    "de-scrum-master": dict(cls="colleague", size="one fifth", ref="slice-klant", costume=True, who="'the Scrum Master': a sturdy man with short brown hair and a full brown beard, a dark headset with a microphone on his head, a dark green hoodie with a pale lanyard badge on the chest, blue jeans, brown boots. He carries NOTHING in his hands." + POSSESSED,
+                            wind="the right arm drawn far back behind the shoulder, the hand holding a small fan of three pink paper tickets, about to throw it", strike1="the same right arm whipped forward at full stretch, the pink tickets just fanning out of the hand", strike2="the follow-through: the right arm down across the body, weight on the front foot"),
 }
 SLICE_REF = {}
 
@@ -106,6 +110,8 @@ STRIKES = {
     "eerstelijns": throw(),
     "hotdesker": {k: v + " (the paper coffee cup stays in his LEFT hand, clearly visible, in this sprite too)" for k, v in throw().items()}, "de-postbode": throw("a small brown parcel"),
     "boss-manager": throw("a fan of white paper memos"), "vera": throw("a coiled grey cable"),
+    "de-projectmanager": {k: v + " (the pale beige tablet stays clutched against her chest by her LEFT arm, clearly visible, in this sprite too)" for k, v in throw("a small pink paper ticket").items()},
+    "de-scrum-master": throw("a small fan of three pink paper tickets"),
     "sysadmin": SLAM("both fists", True), "boss-hr": SLAM("the thick cream binder", True), "de-klant": SLAM("the right fist", False),
     "de-stagiair": dict(
         fw="the windup: crouched low facing the viewer like a sprinter, knees bent, grinning, the coffee cup held close",
@@ -238,6 +244,8 @@ BLOWS = {
     "vera": ("throw", blow_throw(hand="the right hand", held=" holding a coiled grey cable", out="the grey cable lashing out straight from the hand like a whip", after=", the grey cable trailing from the hand", rise=", the grey cable coiled up small in the right hand")),
     "de-postbode": ("throw", blow_throw(hand="the right hand", held=" holding a second small brown parcel", out="the small brown parcel just leaving the fingertips (still touching the hand)", after=", the right hand empty")),
     "boss-manager": ("throw", blow_throw(hand="the right hand", held=" holding a fan of white paper memos", out="the white memos fanning out of the hand (still touching the fingers)", after=", the last white memos leaving the open hand")),
+    "de-projectmanager": ("throw", blow_throw(hand="the right hand", held=" holding a small pink paper ticket", out="the small pink ticket just leaving the fingertips (still touching the hand)", after=", the right hand empty", ready=", the tablet clutched against her chest by the left arm", rise=", the tablet clutched against her chest by the left arm")),
+    "de-scrum-master": ("throw", blow_throw(hand="the right hand", held=" holding a small fan of three pink paper tickets", out="the three pink tickets just fanning out of the fingertips (still touching the hand)", after=", the right hand empty")),
     "sysadmin": ("slam", blow_slam("both fists clasped together")),
     "boss-hr": ("slam", blow_slam("the thick cream binder", ready=", the binder under her left arm", rise=", the binder going back under the left arm")),
     "de-klant": ("slam", blow_slam("the big right fist", both=False)),
@@ -277,6 +285,8 @@ KEEP = {
     "de-klant": "The cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ",
     "de-stagiair": "The paper coffee cup stays in his LEFT hand, clearly visible, in EVERY sprite; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ",
     "de-postbode": "The small brown parcel stays under his LEFT arm, clearly visible, in EVERY sprite; the cap stays on; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ",
+    "de-projectmanager": "The pale beige tablet stays clutched against the left side of her chest by her LEFT arm, clearly visible, in EVERY sprite (also from behind, where only its edge and her left elbow show at her left side; it never hangs at her hip, it never moves to the right hand); the round hair bun stays on top of her head; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ",
+    "de-scrum-master": "The dark headset with its microphone stays on his head and the full beard on his face in every sprite; the hoodie is the same dark green in every sprite; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ",
     "boss-manager": "The brown leather folder stays in his LEFT hand in every sprite; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite; his hair is slicked back with no loose curl. ",
     "boss-hr": "Her glasses stay on; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite; her big curly red hair keeps its shape. ",
     "boss-kater": "The hood with its two cat ears keeps its round shape in every sprite, also from behind; the tail is there in every sprite; the cyan eyes glow and the violet tentacles curl from behind the collar. ",
@@ -390,6 +400,8 @@ HURT_NOTE = {
     "hotdesker": " (the paper coffee cup still held in his left hand, clearly visible)",
     "de-stagiair": " (the paper coffee cup still held in his left hand, clearly visible; the violet tentacles still at the collar)",
     "de-postbode": " (ONLY the free right arm moves: the left arm stays clamped on the small brown parcel at his left side, the parcel clearly visible in this sprite; the cap still on)",
+    "de-projectmanager": " (the pale beige tablet still clutched against her chest by her left arm, clearly visible, NEVER dropped; the hair bun still on top)",
+    "de-scrum-master": " (the headset still on his head; the violet tentacles still at the collar)",
     "sysadmin": " (he still wears his big square black-rimmed glasses: draw them clearly on the face, the shut eyes behind them)",
     "boss-manager": " (the brown leather folder still in his left hand; the violet tentacles still at the collar)",
     "boss-hr": " (the glasses still on; the cream binder still under her left arm)",

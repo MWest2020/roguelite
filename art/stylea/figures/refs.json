@@ -154,6 +154,38 @@
   "src/boss-kater-walk.jpg",
   "ref/pose-strike.png"
  ],
+ "de-projectmanager-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-projectmanager-design.png"
+ ],
+ "de-projectmanager-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-projectmanager-design.png",
+  "src/de-projectmanager-walk.jpg"
+ ],
+ "de-projectmanager-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-projectmanager-walk.jpg",
+  "ref/pose-strike.png"
+ ],
+ "de-scrum-master-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-scrum-master-design.png"
+ ],
+ "de-scrum-master-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-scrum-master-design.png",
+  "src/de-scrum-master-walk.jpg"
+ ],
+ "de-scrum-master-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-scrum-master-walk.jpg",
+  "ref/pose-strike.png"
+ ],
  "eerstelijns-blow": [
   "src/eerstelijns-walk.jpg",
   "src/eerstelijns-act.jpg",
@@ -312,6 +344,36 @@
  "boss-kater-hurt": [
   "src/boss-kater-walk.jpg",
   "src/boss-kater-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-projectmanager-blow": [
+  "src/de-projectmanager-walk.jpg",
+  "src/de-projectmanager-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "de-projectmanager-side": [
+  "src/de-projectmanager-walk.jpg",
+  "src/de-projectmanager-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "de-projectmanager-hurt": [
+  "src/de-projectmanager-walk.jpg",
+  "src/de-projectmanager-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-scrum-master-blow": [
+  "src/de-scrum-master-walk.jpg",
+  "src/de-scrum-master-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "de-scrum-master-side": [
+  "src/de-scrum-master-walk.jpg",
+  "src/de-scrum-master-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "de-scrum-master-hurt": [
+  "src/de-scrum-master-walk.jpg",
+  "src/de-scrum-master-act.jpg",
   "ref/pose-hurt.png"
  ],
  "boss-manager-move-memo_ring": [
