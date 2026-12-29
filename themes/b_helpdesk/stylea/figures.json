@@ -1,5 +1,5 @@
 {
- "_doc": "Style A's figures (art/stylea/figures/build.py writes this file; docs/reference/style-a.md §6). Per figure: the sheet (three rows: s side facing right, d to the viewer, u from behind; `cols` columns), the cell, the foot point in a cell (the soles' middle; the sprite's lowest row is the row above foot y), the standing height, the stride (pixels the body travels per walk frame), the clips (clip -> columns) and, for what is possessed, a second sheet with only what glows. Clips: walk (eight), idle [ready stance, its breath], wind (a hero: [pull-back]; others: [way in, hold, hold'], the way in three ticks, then the holds alternate), strike [contact, the held contact's second drawing, the drawing between contact and recovery, recovery] (contact 4 ticks, then the two contact drawings alternate every 4 ticks while the strike lasts, the in-between 3 ticks, the recovery the rest), recover [the drawing between recovery and idle] (3 ticks before idle), hit [recoil, stagger, way back up], freed or down. A boss's other attacks are in \"moves\": per attack id its own sheet (and glow sheet), that sheet's cell and foot point, and its clips wind [way in, hold, hold'], strike (four drawings, as the clip strike) and recover (one); an attack not listed plays the figure's own clips. Heroes have anchors (art/stylea/figures/anchors.py): per zone and row the point in the cell, per column, where a worn item attaches (buffer pixels, cell coordinates). Phase 2 (art/stylea/figures/skins.py): `skins` (name -> sheet, glow and moves in the figure's own layout), `variants` (corruption stage -> skin) and `phase` ({below, skin}: a boss's look under that share of its hit points).",
+ "_doc": "Style A's figures (art/stylea/figures/build.py writes this file; docs/reference/style-a.md \u00a76). Per figure: the sheet (three rows: s side facing right, d to the viewer, u from behind; `cols` columns), the cell, the foot point in a cell (the soles' middle; the sprite's lowest row is the row above foot y), the standing height, the stride (pixels the body travels per walk frame), the clips (clip -> columns) and, for what is possessed, a second sheet with only what glows. Clips: walk (eight), idle [ready stance, its breath], wind (a hero: [pull-back]; others: [way in, hold, hold'], the way in three ticks, then the holds alternate), strike [contact, the held contact's second drawing, the drawing between contact and recovery, recovery] (contact 4 ticks, then the two contact drawings alternate every 4 ticks while the strike lasts, the in-between 3 ticks, the recovery the rest), recover [the drawing between recovery and idle] (3 ticks before idle), hit [recoil, stagger, way back up], freed or down. A boss's other attacks are in \"moves\": per attack id its own sheet (and glow sheet), that sheet's cell and foot point, and its clips wind [way in, hold, hold'], strike (four drawings, as the clip strike) and recover (one); an attack not listed plays the figure's own clips. Heroes have anchors (art/stylea/figures/anchors.py): per zone and row the point in the cell, per column, where a worn item attaches (buffer pixels, cell coordinates). Phase 2 (art/stylea/figures/skins.py): `skins` (name -> sheet, glow and moves in the figure's own layout), `variants` (corruption stage -> skin) and `phase` ({below, skin}: a boss's look under that share of its hit points).",
  "figures": {
   "eerstelijns": {
    "sheet": "figures/eerstelijns.png",
@@ -24174,6 +24174,178 @@
     }
    }
   },
+  "de-influencer": {
+   "sheet": "figures/de-influencer.png",
+   "class": "colleague",
+   "cell": [
+    64,
+    52
+   ],
+   "foot": [
+    32,
+    51
+   ],
+   "cols": 25,
+   "height": 48,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/de-influencer-glow.png",
+   "hand": {
+    "s": [
+     26,
+     -27
+    ],
+    "d": [
+     -12,
+     -18
+    ],
+    "u": [
+     15,
+     -43
+    ]
+   },
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-influencer-c1.png",
+     "glow": "figures/de-influencer-glow.png"
+    }
+   }
+  },
+  "de-marketeer": {
+   "sheet": "figures/de-marketeer.png",
+   "class": "colleague",
+   "cell": [
+    76,
+    56
+   ],
+   "foot": [
+    38,
+    55
+   ],
+   "cols": 25,
+   "height": 49,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/de-marketeer-glow.png",
+   "hand": {
+    "s": [
+     33,
+     -30
+    ],
+    "d": [
+     -10,
+     -12
+    ],
+    "u": [
+     12,
+     -50
+    ]
+   },
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-marketeer-c1.png",
+     "glow": "figures/de-marketeer-glow.png"
+    }
+   }
+  },
   "boss-picket": {
    "sheet": "figures/boss-picket.png",
    "class": "boss",
@@ -24369,178 +24541,6 @@
      -20,
      -52
     ]
-   }
-  },
-  "de-influencer": {
-   "sheet": "figures/de-influencer.png",
-   "class": "colleague",
-   "cell": [
-    64,
-    52
-   ],
-   "foot": [
-    32,
-    51
-   ],
-   "cols": 25,
-   "height": 48,
-   "stride": 3.0,
-   "facings": [
-    "s",
-    "d",
-    "u"
-   ],
-   "clips": {
-    "walk": [
-     0,
-     1,
-     2,
-     3,
-     4,
-     5,
-     6,
-     7
-    ],
-    "idle": [
-     8,
-     9
-    ],
-    "wind": [
-     16,
-     10,
-     17,
-     23,
-     24
-    ],
-    "strike": [
-     11,
-     19,
-     20,
-     12
-    ],
-    "recover": [
-     21
-    ],
-    "hit": [
-     13,
-     22,
-     18
-    ],
-    "freed": [
-     14,
-     15
-    ]
-   },
-   "mirror_du": false,
-   "glow": "figures/de-influencer-glow.png",
-   "hand": {
-    "s": [
-     26,
-     -27
-    ],
-    "d": [
-     -12,
-     -18
-    ],
-    "u": [
-     15,
-     -43
-    ]
-   },
-   "variants": {
-    "1": "c1"
-   },
-   "skins": {
-    "c1": {
-     "sheet": "figures/de-influencer-c1.png",
-     "glow": "figures/de-influencer-glow.png"
-    }
-   }
-  },
-  "de-marketeer": {
-   "sheet": "figures/de-marketeer.png",
-   "class": "colleague",
-   "cell": [
-    76,
-    56
-   ],
-   "foot": [
-    38,
-    55
-   ],
-   "cols": 25,
-   "height": 49,
-   "stride": 3.0,
-   "facings": [
-    "s",
-    "d",
-    "u"
-   ],
-   "clips": {
-    "walk": [
-     0,
-     1,
-     2,
-     3,
-     4,
-     5,
-     6,
-     7
-    ],
-    "idle": [
-     8,
-     9
-    ],
-    "wind": [
-     16,
-     10,
-     17,
-     23,
-     24
-    ],
-    "strike": [
-     11,
-     19,
-     20,
-     12
-    ],
-    "recover": [
-     21
-    ],
-    "hit": [
-     13,
-     22,
-     18
-    ],
-    "freed": [
-     14,
-     15
-    ]
-   },
-   "mirror_du": false,
-   "glow": "figures/de-marketeer-glow.png",
-   "hand": {
-    "s": [
-     33,
-     -30
-    ],
-    "d": [
-     -10,
-     -12
-    ],
-    "u": [
-     12,
-     -50
-    ]
-   },
-   "variants": {
-    "1": "c1"
-   },
-   "skins": {
-    "c1": {
-     "sheet": "figures/de-marketeer-c1.png",
-     "glow": "figures/de-marketeer-glow.png"
-    }
    }
   }
  }
