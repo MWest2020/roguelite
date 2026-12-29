@@ -91,7 +91,7 @@ func _menu_list(labels: Array, pick: int, x: float, y0: float, step: float, widt
 			draw_rect(Rect2(r.position, Vector2(3, r.size.y)), _c("player"))
 		var tx := x + 10
 		if GameView.style_a and k < icons.size() and LINE_ICONS.has(icons[k]):
-			AUi.stamp(self, Vector2(x + 10, y - asc * 0.5 - 2.0), PackedStringArray(LINE_ICONS[icons[k]]), {"o": _c("player") if on else _c("desk")})
+			AUi.stamp(self, Vector2(x + 10, y - asc * 0.5 + 0.25), PackedStringArray(LINE_ICONS[icons[k]]), {"o": _c("player") if on else _c("desk")})
 			tx = x + 22
 		_say(_font, font_size, str(labels[k]), Vector2(tx, y), _c("player") if on else _c("paper"))
 		if k < subs.size() and not str(subs[k]).is_empty():
