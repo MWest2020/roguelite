@@ -1,0 +1,29 @@
+{
+ "pitch": 3,
+ "float": {
+  "bob": [
+   0,
+   1,
+   1,
+   2,
+   2,
+   1,
+   1,
+   0
+  ]
+ },
+ "no_headlock": [
+  "s",
+  "d",
+  "u"
+ ],
+ "idle": {
+  "s": "act7",
+  "d": "act7",
+  "u": "act7"
+ },
+ "meta": {
+  "stride": 3.0
+ },
+ "note": "Phase 2 (floor 4, 29 Dec 2026): no image model picture (its quota was used up for the day); the walk and action pictures are drawn in code by things.py in an agy sheet's layout and read by this build like any other. It floats: its walk is its standing drawing bobbing by whole pixels (float)."
+}

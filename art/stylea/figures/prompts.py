@@ -746,6 +746,71 @@ FIX["de-moderator-fix"] = dict(fid="de-moderator", ref="blow", rows=[
            "the way back up after a hit: half upright, the knees still bent, the shoulders low, the arms coming down, the ban hammer in the right hand on the picture's left",
            "the way back up after the blow: straightening, half upright, the knees still bent, the feet wide, the ban hammer in the right hand low on the picture's left"])])
 
+
+# ---- Phase 2, floor 4 (Marketing): three things that are no person (class small or a thing of a colleague's height).
+THING_STYLE = ("A pixel art sprite sheet for a 2D game, drawn in exactly the same pixel style and with the same coarse pixel size as the "
+               "things inside the first reference image (a game screenshot: look at the office lamps, screens and computers there) and as the "
+               "sprites in the second reference image (an approved sprite sheet of this game): crisp square pixels, no anti-aliasing, no "
+               "blur, a one-pixel dark outline, three-step shading lit from the top left, a limited palette of slate, teal, violet, warm "
+               "amber and hot pink plus the thing's own colours. ")
+THING_ROWS = ("TOP row: SIDE VIEW, facing RIGHT. MIDDLE row: FRONT VIEW, toward the viewer. BOTTOM row: BACK VIEW, seen from behind (NO face, "
+              "no glowing eyes from behind). All as seen from the game's high three-quarter top-down camera. The design, colours and size are "
+              "identical in all sprites. Background: one perfectly flat solid pure green colour (#00FF00) everywhere, no shadows, no floor, no "
+              "grid lines, no frames. No text, no numbers, no labels, no letters, no symbols written anywhere.")
+THING_LAYOUT = ("Lay out exactly TWENTY-FOUR sprites of this one thing in a grid of THREE rows and EIGHT columns (eight sprites in every "
+                "row, count them), widely and evenly spaced, never touching, all at exactly the same small scale (each sprite about {size} "
+                "of the image height, so the sheet is mostly empty background), each row standing on its own ground line. ")
+RINGLAMP_WHO = ("The character is 'the Ring Light': a possessed ring light on a tripod, NOT a person, no arms: a big round ring lamp (a thick "
+                "pale cream glowing ring with a dark rim) on top of a thin black telescopic pole that stands on three thin black tripod legs. "
+                "In the middle of the ring sits a phone holder with a small black phone whose screen is its face: ONE big glowing cyan eye "
+                "without a pupil. Two or three small dark violet tentacles curl out from behind the ring. Costume and colours from the third "
+                "image (the game's older sprite of this ring light: take ONLY its look and colours). ")
+MELDING_WHO = ("The character is 'the Notification': a possessed notification bubble, NOT a person: a small round hot-red badge bubble "
+               "with a short pointed tail at the bottom like a speech bubble, two small white devil horns on top, and on its front a face: "
+               "two glowing cyan eyes without pupils and a small grin. It floats in the air (no legs, no feet). A small dark violet "
+               "tentacle curls from behind it. Costume and colours from the third image (the game's older sprite: take ONLY its look and "
+               "colours). ")
+ZWAM_WHO = ("The character is 'the Fungus': a possessed clump of office mould, NOT a person, it never walks: three glowing mint-cyan "
+            "mushroom caps of different sizes (the biggest in the middle) with darker violet gills under the caps and pale cream stems, "
+            "growing out of a small grey plastic power adapter brick lying on the floor with a short black cable. Tiny pale spore specks "
+            "float above the caps. The caps are its face: two small glowing cyan eyes without pupils under the rim of the biggest cap. "
+            "Costume and colours from the third image (the game's older sprite: take ONLY its look and colours). ")
+OWN["de-ringlamp-walk"] = (THING_STYLE + RINGLAMP_WHO + THING_LAYOUT.format(size="one fifth") +
+    "Every row is one eight-frame WALK cycle on its tripod: 1 all three legs on the ground; 2 the front leg lifted a little, the pole "
+    "tilted a hair forward; 3 the front leg set down ahead; 4 all legs down, the ring a pixel lower; 5 the back leg lifted a little; 6 the "
+    "back leg set down; 7 all legs down, the ring a pixel lower; 8 standing again. The ring, the phone face and the pole stay EXACTLY the "
+    "same in all eight; only the legs and a one-pixel tilt change. " + THING_ROWS)
+OWN["de-ringlamp-act"] = (THING_STYLE + RINGLAMP_WHO + "The FOURTH image is this ring light's own walk sheet: the same design, size and pixel size exactly. " +
+    THING_LAYOUT.format(size="one fifth") +
+    "In every row the eight poses are, in order: 1 standing still on its tripod; 2 the windup: the ring tilted BACK, the lamp dimmed to a "
+    "dull grey ring, the phone's cyan eye narrowed, charging; 3 the flash: the ring tilted FORWARD and blazing bright white all round, a "
+    "short white glare around the ring, the eye wide; 4 the follow-through: the ring rocking back level, its light fading to cream; 5 "
+    "flinching from a hit: the pole bent back, the ring tipped, the eye shut; 6 freed and dazed: NOT possessed any more: no tentacles, the "
+    "phone screen dark with no eye, the ring tilted and dim; 7 freed and calm: not possessed, no tentacles, standing straight, the ring a "
+    "soft warm light, the phone screen plain; 8 standing still again exactly as in pose 1. " + THING_ROWS)
+OWN["de-melding-walk"] = (THING_STYLE + MELDING_WHO + THING_LAYOUT.format(size="one tenth") +
+    "Every row is one eight-frame HOVER cycle: the bubble floats, bobbing up and down by a pixel or two, the tail swinging a little; "
+    "the bubble, its horns and its face stay EXACTLY the same in all eight. " + THING_ROWS)
+OWN["de-melding-act"] = (THING_STYLE + MELDING_WHO + "The FOURTH image is this bubble's own walk sheet: the same design, size and pixel size exactly. " +
+    THING_LAYOUT.format(size="one tenth") +
+    "In every row the eight poses are, in order: 1 floating still; 2 the windup: squashed low and wide, the horns down, the eyes narrowed, "
+    "about to dart; 3 the dart: stretched long in the direction of travel, the horns back, the eyes wide, a small white motion streak "
+    "behind it; 4 the follow-through: back to round, wobbling; 5 flinching from a hit: knocked back, the eyes shut, tilted; 6 freed and "
+    "dazed: NOT possessed any more: no horns, no tentacle, a plain red badge with a small white dot, sinking a little; 7 freed and calm: "
+    "not possessed, a plain round red badge with a small white tick mark (a check mark shape, no letters), floating; 8 floating still "
+    "again exactly as in pose 1. " + THING_ROWS)
+OWN["de-zwam-walk"] = (THING_STYLE + ZWAM_WHO + THING_LAYOUT.format(size="one seventh") +
+    "Every row is one eight-frame IDLE cycle (it never moves from its place): the caps slowly swell and shrink by a pixel, as if breathing, "
+    "the spore specks drift up a little; the power adapter, the stems and the face stay EXACTLY the same in all eight. " + THING_ROWS)
+OWN["de-zwam-act"] = (THING_STYLE + ZWAM_WHO + "The FOURTH image is this fungus's own walk sheet: the same design, size and pixel size exactly. " +
+    THING_LAYOUT.format(size="one seventh") +
+    "In every row the eight poses are, in order: 1 resting; 2 the windup: the caps swollen big and round, straining, the gills glowing, "
+    "the eyes squeezed; 3 the burst: the caps puffing open wide, a ring of small pale mint spore puffs bursting out of them (every puff "
+    "small and whole), the eyes wide; 4 the follow-through: the caps deflated and drooping a little, a last few spore specks; 5 flinching "
+    "from a hit: the caps squashed flat and tilted, the eyes shut; 6 freed and dazed: NOT possessed any more: no eyes, the caps a plain "
+    "pale beige, drooping; 7 freed and calm: not possessed, plain small beige mushrooms, still; 8 resting again exactly as in pose 1. " + THING_ROWS)
+
+
 def main():
     refs = {"_doc": "The reference pictures each sheet was generated with (gen.sh passes them to the image model, in this order). `frames/` is docs/images/art-overhaul/ (style frame A); `ref/slice-*.png` is a crop of the slice's approved sheet of that kind (art/slices/src/a-*.jpg, its first two columns: the proportions and the hand); `ref/<id>-design.png` is the game's own older sprite (mkrefs.py), for the costume only; `src/` is an earlier picture here."}
     for fid, f in FIGS.items():
@@ -791,6 +856,9 @@ def main():
     refs["de-printer-walk"] = ["frames/frame-a-pixel-office.jpg", "ref/slice-klant.png", "ref/de-printer-design.png"]
     refs["de-printer-act"] = refs["de-printer-walk"] + ["src/de-printer-walk.jpg"]
     refs["de-printer-move-printer_toner"] = refs["de-printer-act"]
+    for fid in ("de-ringlamp", "de-melding", "de-zwam"):
+        refs[f"{fid}-walk"] = ["frames/frame-a-pixel-office.jpg", "ref/slice-klant.png", f"ref/{fid}-design.png"]
+        refs[f"{fid}-act"] = refs[f"{fid}-walk"] + [f"src/{fid}-walk.jpg"]
     (HERE / "refs.json").write_text(json.dumps(refs, indent=1) + "\n")
 
 

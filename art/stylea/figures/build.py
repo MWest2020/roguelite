@@ -42,11 +42,12 @@ FIGURES = {
     # Phase 2, floor 2.
     "de-projectmanager": "colleague", "de-scrum-master": "colleague", "de-developer": "colleague", "de-programmeur": "colleague",
     "boss-ambitie": "boss", "de-printer": "small",
+    "de-ringlamp": "colleague", "de-melding": "small", "de-zwam": "small",
     # Phase 2, floor 3.
     "de-recruiter": "colleague", "de-jurist": "colleague", "de-moderator": "colleague", "boss-klant": "boss",
 }
 # A figure's own height inside its class's range (the Intern is slight, the Manager tall).
-HEIGHT = {"de-stagiair": 48, "de-jurist": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49, "boss-klant": 65}
+HEIGHT = {"de-melding": 23, "de-zwam": 27, "de-ringlamp": 54, "de-stagiair": 48, "de-jurist": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49, "boss-klant": 65}
 ORANGE = ["#FF9F1C", "#FFC56B", "#D9621A", "#ED812D", "#C45623"]
 # Palette colours a figure does not use (it has nothing orange; its skin is the skin ramp's).
 AMBER = ["#C89440", "#D9A51E"]
@@ -56,6 +57,7 @@ SKIP = {"de-klant": ORANGE, "de-stagiair": ORANGE + AMBER, "de-postbode": ORANGE
         "de-developer": ORANGE + AMBER, "de-programmeur": ORANGE + AMBER,
         "vera": ORANGE[:2] + ORANGE[3:4] + ["#7A1848", "#C22670", "#5A1A26", "#9E2A36"],
         "boss-ambitie": ORANGE + AMBER, "de-printer": ORANGE + AMBER,
+        "de-ringlamp": ORANGE, "de-melding": ORANGE, "de-zwam": ORANGE + AMBER,
         "de-recruiter": ORANGE + AMBER + ["#E9C46A", "#C8B48E"], "de-jurist": ORANGE + AMBER,
         "de-moderator": ORANGE + AMBER, "boss-klant": ORANGE[:2]}
 FACINGS = ["s", "d", "u"]
@@ -1378,6 +1380,22 @@ def waddle(stand, cfg, facing):
     return out
 
 
+def hover(stand, cfg):
+    """Phase 2: the walk of a thing that floats (class "small": the Notification), made by rule from its standing pose:
+    the whole drawing bobs up and down by whole pixels (fixes "float": {"bob": [rows up per frame, eight of them]}), so
+    nothing of it changes from frame to frame. The frames are as tall as the stance plus the highest bob; the lowest row
+    stays the ground line (the shadow's), the thing above it."""
+    bob = [int(v) for v in cfg.get("bob", [0, 1, 1, 2, 2, 1, 1, 0])]
+    h, w = stand.shape[:2]
+    top = max(bob)
+    out = []
+    for b in bob:
+        f = np.zeros((h + top, w + 2, 4), np.uint8)
+        f[top - b:top - b + h, 1:w + 1] = stand
+        out.append(f)
+    return out
+
+
 def build_figure(fid, palette, check):
     cls = FIGURES[fid]
     fx_path = HERE / "fixes" / f"{fid}.json"
@@ -1695,6 +1713,13 @@ def build_figure(fid, palette, check):
                 cols[r][k] = ink(made[k], palette)
                 at_x[(r, k)] = at_x.get((r, 8), body_x(cols[r][8])) + 1
         notes.append("walk by rule (waddle) from the standing pose")
+    if "float" in fx:
+        for r, facing in enumerate(FACINGS):
+            made = hover(cols[r][8], fx["float"])
+            for k in range(8):
+                cols[r][k] = ink(made[k], palette)
+                at_x[(r, k)] = at_x.get((r, 8), body_x(cols[r][8])) + 1
+        notes.append("walk by rule (float) from the standing pose")
     # One face for a row (1c): where the walk's head is another drawing than the ready stance's (a lighter face, other
     # shading), the walk takes the stance's head; a boss's moves take it too (build_moves). fixes "head_from_idle": ["s"].
     for facing in fx.get("head_from_idle", []):
