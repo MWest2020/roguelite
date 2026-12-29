@@ -406,6 +406,97 @@ def hurt_text(fid):
 
 
 
+# Third pass (motion gate 3): `<id>-fix` (and a boss's `<id>-fix2`): the single poses the review asked for again. Rows of
+# four; every row names its own view and starts with the ready stance (the build takes the picture's scale from it).
+# References: the walk sheet, the action sheet and the picture whose poses these replace.
+VIEW = {"s": "SIDE VIEW as in the walk sheet's top row: the character faces RIGHT in all four sprites, the head as large as there and turned a little toward the viewer, the action goes to the right",
+        "d": "FRONT VIEW in all four sprites: the character faces the viewer squarely, the face fully visible, never in profile; the action goes straight TOWARD THE VIEWER (down the screen)",
+        "u": "BACK VIEW in all four sprites: seen from behind, the back of the head and the back, NO face, never in profile; the action goes straight AWAY from the viewer (up the screen)"}
+FIX_LAYOUT = ("Lay out exactly {n} sprites of this one character in a grid of {rows} rows and FOUR columns (four sprites in every row, count "
+              "them), widely and evenly spaced, never touching, all at exactly the same small scale (a standing sprite about one fifth of "
+              "the image height, so most of the sheet is empty background), each row standing on its own ground line. The THIRD reference "
+              "image is an earlier sheet of this same action: keep its design and scale; the poses asked for here are drawn anew, as "
+              "described. All as seen from the game's high three-quarter top-down camera. ")
+R1 = lambda fid, extra="": READY.format(ready=BLOWS[fid][1]["ready"]) + extra
+FIX = {
+    "de-klant-fix": dict(fid="de-klant", ref="blow", rows=[
+        ("u", ["{ready}", "the way into the pull-back seen from behind: the right fist rising to shoulder height on the right, the elbow out to the right, the weight shifting back toward us",
+               "the PULL-BACK seen from behind: the big right fist raised HIGH beside the head, on the right of the head and level with its top, clearly visible above the right shoulder, the elbow sticking out to the right, the body leaning back toward us, the left arm low",
+               "just after the blow, seen from behind: the body bent forward away from us, the right arm swung down in front of the body so only its elbow shows at the right side, the right shoulder dropped, the left arm hanging at the left side (the hands are NOT at the shoulders)"]),
+        ("u", ["{ready}", "the same way into the pull-back, drawn again: the right fist at shoulder height on the right, the elbow out",
+               "the same PULL-BACK, drawn again: the right fist raised high beside the right of the head, the elbow out to the right, leaning back",
+               "the same pose just after the blow, drawn again: bent away from us, the right arm down in front, only the elbow showing"])]),
+    "sysadmin-fix": dict(fid="sysadmin", ref="blow", rows=[
+        ("d", ["{ready}", "the CONTACT of a two-handed overhead slam straight at the viewer: both fists joined into one big double fist, slammed down and thrust toward the camera, strongly foreshortened: the joined fists drawn VERY LARGE (as large as his whole face), low and forward, in front of his belly and thighs, the arms short behind them, the body bent toward the viewer, the head lowered, the knees bent",
+               "just after the contact: the same joined double fist, still VERY LARGE, lower still: in front of the knees, almost on the floor, the body bent deep toward the viewer",
+               "the recovery: still bent forward, the two large fists coming apart at knee height, the knees bent, the head coming up"]),
+        ("u", ["{ready} (seen from behind)", "the windup seen from behind: both fists joined and raised high over the head, the elbows out, the back arched",
+               "the CONTACT seen from behind: the joined fists slammed down in front of him, away from us: the body bent far forward away from the viewer, so the round back fills the sprite and the head sits low between the shoulders, BOTH elbows sticking out to the left and to the right, both hands hidden in front of the body (no arm stretched to one side)",
+               "the recovery seen from behind: still bent forward, both arms hanging in front, both elbows showing at the sides, the knees bent"])]),
+    "vera-fix": dict(fid="vera", ref="blow", rows=[
+        ("d", ["{ready}", "the pull-back: the right arm raised and bent, the hand beside the head holding a coiled grey cable, the body facing the viewer",
+               "the CONTACT of a cable whip straight at the viewer: the right arm thrust at the camera, foreshortened, the fist drawn large in front of the chest, and the grey cable lashing from that fist STRAIGHT DOWN the picture toward the viewer: one clear thick grey line from the fist down past her feet to well below them, its tip the thickest part. The cable does NOT go sideways",
+               "just after: the right arm low in front of her, the grey cable from the right hand lying straight down the picture on the floor in front of her feet, toward the viewer"]),
+        ("u", ["{ready} (seen from behind)", "just after the blow, seen from behind: the right arm still out to the upper right, lowered to shoulder height, the grey cable hanging from the RIGHT hand (the picture's right side), falling",
+               "the recovery seen from behind: bent a little forward, the right arm down at her right side, the grey cable hanging from the RIGHT hand down to the floor on the picture's right side",
+               "the way back up seen from behind: straightening, the grey cable coiled in the RIGHT hand at the right hip (the picture's right side)"])]),
+    "de-stagiair-fix": dict(fid="de-stagiair", ref="blow", rows=[
+        ("d", ["{ready}", "the LEAP straight at the viewer: diving headfirst toward the camera, off the ground, strongly foreshortened: the head and shoulders large and low, BOTH arms stretched out toward the viewer to the lower left and lower right, both hands drawn LARGE (the paper cup in his left hand, on the picture's right), the body and the legs small behind and above the head, the feet up in the air",
+               "the same leap a moment later, drawn again: still in the air, lower, both large hands reaching at the viewer, the cup in the left hand",
+               "the landing: on hands and feet facing the viewer, crouched very low, the head up, the cup still in the left hand"]),
+        ("u", ["{ready} (seen from behind)", "the LEAP away from the viewer, seen from behind: diving up the screen, off the ground, the body stretched out and foreshortened, the soles of both white sneakers toward us and large, both arms stretched forward past the head, the paper cup in his LEFT hand (the picture's left side)",
+               "the same leap a moment later, drawn again, seen from behind, the cup in the LEFT hand (the picture's left side)",
+               "the landing seen from behind: crouched low on hands and feet, the cup in the LEFT hand (the picture's left side)"])]),
+    "de-postbode-fix": dict(fid="de-postbode", ref="blow", keep="There is only ONE parcel in every sprite, never two; the cap stays on; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ", rows=[
+        ("d", ["{ready}, the one small brown parcel under his left arm", "the pull-back: he has taken that ONE parcel in his right hand: the right arm raised and bent, the parcel in the hand beside the head; the left arm is EMPTY, held out a little for balance (no parcel under the left arm, no second parcel)",
+               "the throw straight at the viewer: the right arm thrust at the camera, foreshortened, the ONE parcel just leaving the hand, drawn large in front of the chest; the left arm empty (no second parcel)",
+               "just after the throw: the right arm swung down across the belly, BOTH hands empty, no parcel anywhere"]),
+        ("u", ["{ready} (seen from behind), the one small brown parcel under his left arm (the picture's left side)", "the pull-back seen from behind: that ONE parcel now in the right hand, raised beside the head on the picture's right; the left arm EMPTY, held out a little (no parcel at the left side)",
+               "the throw away from the viewer: the right arm stretched up and forward past the right side of the head, the ONE parcel just above the hand; the left arm empty",
+               "just after the throw, seen from behind: the right arm down in front, BOTH hands empty, no parcel anywhere"])]),
+    "boss-hr-fix": dict(fid="boss-hr", ref="blow", keep="There is only ONE cream binder; her glasses stay on; the cyan eyes glow and the violet tentacles curl from behind the collar; her big curly red hair keeps its shape. ", rows=[
+        ("u", ["{ready} (seen from behind)", "the PULL-BACK seen from behind: the thick cream binder gripped in both hands and pulled back LOW beside her right hip (the picture's lower right), toward us, clearly visible, the body coiled and twisted, the knees bent",
+               "the CONTACT seen from behind: both arms thrust up and forward at full stretch, the cream binder held HIGH ABOVE her head, far above the hair, clearly visible, the body stretched up and away from us",
+               "just after the blow, seen from behind: bent forward away from us, both arms down in front, the cream binder low in front of her, one end of it still clearly visible beside her right hip"]),
+        ("s", ["{ready}", "the way into the windup: the cream binder gripped in both hands and lifted to CHEST height in front of her, on its way up, the elbows bent",
+               "a moment later: the binder lifted to FOREHEAD height, just in front of and above the face, still rising, the body starting to lean back",
+               "the windup: the binder raised high over her head with both hands, leaning back"])]),
+    "boss-hr-fix2": dict(fid="boss-hr", ref="mv-mandatory_training", keep="The cream binder stays under her LEFT arm in every sprite (in the side view at her far side as in the walk sheet, in the front view on the picture's right, in the back view on the picture's left); her glasses stay on; the cyan eyes glow and the violet tentacles curl from behind the collar. ", rows=[
+        ("s", ["{ready}", "the POINT: the right arm thrust straight out to the right at shoulder height, the index finger pointing, the body leaning in, the mouth open, commanding",
+               "the follow-through: STILL facing right exactly as before (not turned to the viewer), the pointing arm lowering to hip height",
+               "the way back up: STILL facing right, straightening, the right arm coming back to her side"]),
+        ("d", ["{ready}", "the POINT straight at the viewer: the right arm thrust at the camera, strongly foreshortened, the pointing hand with its index finger drawn VERY LARGE, low and to the side: in front of her right shoulder and chest on the picture's LEFT, well clear of the face (the face is fully visible, nothing in front of it), the mouth open, commanding",
+               "the follow-through: the pointing hand still large, lowering beside her right hip on the picture's left",
+               "the way back up: straightening, the right arm coming back to her side"]),
+        ("u", ["{ready} (seen from behind)", "the POINT away from the viewer: the right arm stretched up and forward to the upper right, at full stretch, the pointing hand and index finger clearly visible well above the right shoulder, beside the hair",
+               "the follow-through seen from behind: the arm lowering on the right side, still stretched",
+               "the way back up seen from behind: straightening, the right arm coming back to her side"])]),
+    "boss-kater-fix": dict(fid="boss-kater", ref="mv-kater_nap", rows=[
+        ("s", ["{ready}", "falling asleep on his feet: the end of a big yawn, the eyes closing, the head nodding forward, the arms dropping, the knees buckling, the body sinking to half its height",
+               "going down for a nap: on his knees and elbows, curling down onto the floor, the back round, the head almost on the floor, the eyes shut, the tail curling round",
+               "curled up asleep on the floor like a cat, exactly as in the third reference image"]),
+        ("d", ["{ready}", "falling asleep on his feet, facing the viewer: the eyes closing, the head nodding, the arms dropping, the knees buckling, the body sinking to half its height",
+               "going down for a nap, facing the viewer: on his knees, bent over forward, curling down onto the floor, the back round, the head low, the eyes shut",
+               "curled up asleep on the floor like a cat, the face toward the viewer, as in the third reference image"]),
+        ("u", ["{ready} (seen from behind)", "falling asleep on his feet, seen from behind: the head with its two cat ears nodding forward, the arms dropping, the knees buckling, the body sinking to half its height",
+               "going down for a nap, seen from behind: on his knees, bent over forward, curling down onto the floor, the back round, the two cat ears low, the tail curling round",
+               "curled up asleep on the floor like a cat, seen from behind, as in the third reference image"])]),
+}
+
+
+def fix_text(name):
+    f = FIX[name]
+    fid = f["fid"]
+    rows = []
+    for i, (view, poses) in enumerate(f["rows"]):
+        p = [t.replace("{ready}", READY.format(ready=BLOWS[fid][1]["ready"])) for t in poses]
+        rows.append(f"Row {i + 1} of the grid: {VIEW[view]}. Its four poses in order: " + "; ".join(f"{k + 1} {t}" for k, t in enumerate(p)) + ".")
+    n = {2: ("EIGHT", "TWO"), 3: ("TWELVE", "THREE")}[len(f["rows"])]
+    who = FIGS[fid]["who"].replace("carrying ONE small brown cardboard parcel under his LEFT arm in every sprite (nothing else, no bag)", "who carries ONE small brown cardboard parcel (under his left arm when he stands; nothing else, no bag)")
+    return (BLOW_STYLE + "The character is " + who + " " + FIX_LAYOUT.format(n=n[0], rows=n[1]) + " ".join(rows)
+            + BLOW_END.format(keep=f.get("keep", KEEP[fid])))
+
+
 def main():
     refs = {"_doc": "The reference pictures each sheet was generated with (gen.sh passes them to the image model, in this order). `frames/` is docs/images/art-overhaul/ (style frame A); `ref/slice-*.png` is a crop of the slice's approved sheet of that kind (art/slices/src/a-*.jpg, its first two columns: the proportions and the hand); `ref/<id>-design.png` is the game's own older sprite (mkrefs.py), for the costume only; `src/` is an earlier picture here."}
     for fid, f in FIGS.items():
@@ -443,6 +534,9 @@ def main():
         for mid, m in moves.items():
             (HERE / "prompts" / f"{fid}-mv-{mid}.txt").write_text(BLOW_STYLE + "The character is " + f["who"] + " " + MV_LAYOUT.format(**m) + BLOW_END.format(keep=KEEP[fid]) + "\n")
             refs[f"{fid}-mv-{mid}"] = [f"src/{fid}-walk.jpg", f"src/{fid}-act.jpg", f"src/{fid}-move-{mid}.jpg"]
+    for name, f in FIX.items():
+        (HERE / "prompts" / f"{name}.txt").write_text(fix_text(name) + "\n")
+        refs[name] = [f"src/{f['fid']}-walk.jpg", f"src/{f['fid']}-act.jpg", "src/" + next(HERE.glob(f"src/{f['fid']}-{f['ref']}.*")).name]
     (HERE / "refs.json").write_text(json.dumps(refs, indent=1) + "\n")
 
 

@@ -451,6 +451,96 @@ so the numbers compare builds and say nothing about a phone:
 The 640 x 360 buffer and the palette pass cost nothing that shows against the game's own look
 here; the pass is one look-up per pixel.
 
+### Phase 1b: floor 1 towards 8 before any other floor (29-30 Dec 2026)
+
+After phase 1 the two reviewers gave 6.2 and 5. Mark's rule is quality first, so no other floor
+was started: five pipelines worked on floor 1 alone (motion, light and rooms, effects, HUD and
+icons, worn items), each answering a fresh independent review, round after round.
+
+**What was built**
+
+- **Motion.** Side walks on drawn legs with a constant stride, front and back walks composed
+  from the standing frame, a wider ready stance as the idle, strikes towards and away from the
+  viewer, in-betweens (the way out of a blow, a recover drawing, a stagger and a way back up in
+  the hit), windups of three drawings, eight columns per boss move (`art/stylea/figures/`,
+  sheets of 23 columns; 39 new generated drawings in the last pass alone). The engine plays
+  them by the Core's phase (`game/stylea/figures.gd`, the `_a_*` functions in `game/main.gd`).
+- **Light and rooms.** Light as a remap inside the palette, cached per room state; halos and
+  pools at every lit screen, the door's beam, darker room edges, contact shadows; the wall in
+  the frame's grey-green; chairs and partitions with the desks; closets and halls with real
+  inner walls; the title built from the room kit (`game/stylea/glow_view.gd`,
+  `art/stylea/room/`).
+- **Effects.** Every shot drawn per direction with a core, a rim and a glow, trails by the
+  engine, bursts and puffs as pixel masses, the game's vector effects on the pixel grid,
+  21 weapon skins and four familiars (`game/stylea/shots.gd`, `game/stylea/fx.gd`,
+  `art/stylea/things/fx.py`).
+- **HUD and icons.** Every panel on whole pixels, one face, menus in a monitor bezel, banners
+  in the lower third, heroes in the menus from their own sheets; 122 item icons and 17 status
+  icons drawn new (`game/stylea/ui.gd`, `art/stylea/icons/`).
+- **Worn items.** All 85 wear keys as one small picture per facing on the hero's anchors
+  (`game/stylea/wear.gd`, `art/stylea/wear/`).
+
+**The gate, round by round** (target 8; O = Opus, a = agy; agy scores about two points under
+Opus on every line, every round)
+
+| Round | Rooms, light | Shots, effects | HUD, menus | Icons | Worn items | Overall | Motion |
+|---|---|---|---|---|---|---|---|
+| 2 (end of phase 1) | O 5.5, a 5 | O 6.0, a 5 | not converted | not converted | none | O 6.2, a 5 | O 5.5, a 4 (sheets) |
+| light only | O 5, a 4.5 | | | | | | |
+| 3 | O 6.8, a 5 | O 6.7, a 5 | O 7.3, a 5 | O 8.0, a 7 | O 6.2, a 4 | O 6.9, a 5 | O 6, a 3 (in game) |
+| 4 | O 7.4, a 6 | O 7.6, a 5 | O 7.4, a 5 | O 8.2, a 7 | O 7.1, a 4 | O 7.5, a 5 | O 6.5, a 3.5 |
+| 5 | O 7.4, a 6 | O 7.8, a 6 | O 7.6, a 5 | O 8.1, a 7 | O 7.2, a 5 | O 7.6, a 6 | O 7.2, a 4 |
+| motion again (a third pass of drawings) | | | | | | | O 7.0, a 4 |
+
+Motion went 5.5, 6, 6.5, 7.2, 7.0 with Opus (the last two within a reviewer's own spread: the
+fourth round saw the bosses at full size for the first time) and 4, 3, 3.5, 4, 4 with agy. The
+drawing and stance of the figures against frame A: 8 with Opus in the last round.
+
+**At 8:** the icons. **Under 8:** everything else, by 0.2 to 0.8 with Opus and by two to three
+points with agy. Every round each reviewer is new and finds what the last one did not; the gain
+per round has come down to a few tenths. The reviews are kept in full
+(`~/.local/state/experiments/roguelite-stylea-phase1/1b-gate-*.md|txt`).
+
+**What keeps each line under 8 now** (round 5)
+
+- **Light:** the door's cone and the amber pools. Round 4 asked for a see-through, dithered
+  beam; round 5 reads that dither as a mesh and asks for darker violet floor steps close to the
+  teal. The palette has no colour between teal and violet or teal and amber (the light agent
+  named them: about `#3B4664`, `#644E8E`, `#9659C0`, `#3D4A48`, `#5A5F52`, the wall's `#5B6B72`,
+  a floor dark `#1B2E38`), so a soft tint is either a dot pattern or a wrong hue. **This needs a
+  decision on the palette, not another round** (see below). Also: two glows that overlap leave
+  a dotted ring, side doors are flat bars, the wall steps up behind the terminal.
+- **Shots and effects:** the game's dashed rings read as debug circles; one beam skin is a flat
+  white bar; a computer's burst reads as two stickers.
+- **HUD:** the character, credits and challenges screens are not in the bezel yet; the receipt
+  and minimap cover wall props; price tags and hints are faint.
+- **Worn items:** the hitbox marker (a 3 x 3 orange dot drawn by the HUD over everything) reads
+  as a pasted square on the hero; Hank's mask from the front; glasses in profile; mutations in
+  profile; held items beside Hank's fist; too many pieces at once on one torso.
+- **Motion:** the body mechanics are mostly at the bar (walks, hits, side strikes). What is
+  not is continuity between drawings that were generated as separate pictures: a prop that
+  vanishes or changes hands (the Manager's book, HR's folder, the Intern's cup), skin that
+  changes colour between poses (HR's legs, the Manager's face, the Kater in his nap), back
+  strikes without a way down, the Kater's nap without an in-between. This is hand work per
+  frame now, not another generation.
+
+**One decision for Mark: the palette.** The lock says 96 colours. Seven more (the in-between
+tones above) would let light tint the floor softly instead of by pattern, which is what both
+reviewers keep asking for in different words. Default without an answer: the palette stays at
+96 and the light stays as it is.
+
+**Frame rate** (headless Chromium, software rendering, 1280 x 720, a quiet host, the same
+build): the game's own look 18-30 fps; style A 11-19; style A without the palette pass 20-27.
+The first light pass cost a factor four (4-6 fps); it is cached per room state now and costs
+nothing that shows. What remains is the palette pass: about a quarter of the frame rate where
+there is no GPU.
+The pass with its look-up switched off (`?pass=copy`: it only reads the screen and writes it
+back) costs the same as the whole pass (13-22 fps), so the cost is reading the screen back, not
+the look-up. The way to take it out is to draw the game into its own 640 x 360 target and apply
+the palette as that target is put on the window (one draw instead of a copy and a draw); that
+touches the window's scaling and input and is not done yet. `?pass=0` and `?pass=copy` exist in
+a Web preview only, to measure this.
+
 ### What is left, per floor
 
 Counted from `floors.json` and `stylea/figures.json` (colleagues include a floor's elite groups).

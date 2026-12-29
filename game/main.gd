@@ -5231,7 +5231,8 @@ func _a_player(fid: String, moved: Vector2, stepped: bool) -> void:
 		# The blow has its windup too: three ticks of it, then the strike and the follow-through.
 		if _a_swing > A_SWING_TICKS - 3 and _afig.meta(fid)["clips"].has("wind"):
 			clip = "wind"
-			fk = 0
+			# (two drawings: the way in for a tick, then the pull-back)
+			fk = mini(A_SWING_TICKS - _a_swing, _afig.frames(fid, _a_prow, "wind").size() - 1)
 		else:
 			clip = "strike"
 			fk = StyleFigures.swing_frame(_afig.frames(fid, _a_prow, "strike").size(), A_SWING_TICKS - 3 - _a_swing, A_SWING_TICKS - 3)

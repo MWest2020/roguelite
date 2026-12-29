@@ -376,5 +376,45 @@
   "src/boss-kater-walk.jpg",
   "src/boss-kater-act.jpg",
   "src/boss-kater-move-kater_nap.jpg"
+ ],
+ "de-klant-fix": [
+  "src/de-klant-walk.jpg",
+  "src/de-klant-act.jpg",
+  "src/de-klant-blow.jpg"
+ ],
+ "sysadmin-fix": [
+  "src/sysadmin-walk.jpg",
+  "src/sysadmin-act.jpg",
+  "src/sysadmin-blow.png"
+ ],
+ "vera-fix": [
+  "src/vera-walk.jpg",
+  "src/vera-act.jpg",
+  "src/vera-blow.jpg"
+ ],
+ "de-stagiair-fix": [
+  "src/de-stagiair-walk.jpg",
+  "src/de-stagiair-act.jpg",
+  "src/de-stagiair-blow.jpg"
+ ],
+ "de-postbode-fix": [
+  "src/de-postbode-walk.jpg",
+  "src/de-postbode-act.jpg",
+  "src/de-postbode-blow.jpg"
+ ],
+ "boss-hr-fix": [
+  "src/boss-hr-walk.jpg",
+  "src/boss-hr-act.jpg",
+  "src/boss-hr-blow.jpg"
+ ],
+ "boss-hr-fix2": [
+  "src/boss-hr-walk.jpg",
+  "src/boss-hr-act.jpg",
+  "src/boss-hr-mv-mandatory_training.jpg"
+ ],
+ "boss-kater-fix": [
+  "src/boss-kater-walk.jpg",
+  "src/boss-kater-act.jpg",
+  "src/boss-kater-mv-kater_nap.jpg"
  ]
 }
