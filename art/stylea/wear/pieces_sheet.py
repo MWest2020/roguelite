@@ -81,14 +81,22 @@ SNEAKERS = {"key": "sneakers", "sheet": _shoes("WCk", "w")}
 
 
 
-def _wheels(letters: str, every: int = 2, recolour=None):
-    """Wheels under the soles (the one free row under a figure's feet), and the shoes in other
-    colours when `recolour` (a ramp and a sole) is given."""
+def _wheels(letters: str, every: int = 2, recolour=None, bracket: str = ""):
+    """Wheels under the soles (the one free row under a figure's feet), the shoes in other
+    colours when `recolour` (a ramp and a sole) is given, and with `bracket` (two letters) the
+    shoe's two lowest rows as the wheels' fork, so the piece shows on any shoe."""
     def make(hero: str, fig: dict, src: np.ndarray) -> np.ndarray:
         mask = _shoe_mask(fig, src)
         out = _shoes(*recolour)(hero, fig, src) if recolour else np.zeros_like(src)
         ch = fig["cell"][1]
         h, w = mask.shape
+        if bracket:
+            below1 = np.zeros_like(mask)
+            below1[:-1] = mask[1:]
+            below2 = np.zeros_like(mask)
+            below2[:-2] = mask[2:]
+            out[mask & ~below1] = (*RGB[bracket[1]], 255)
+            out[mask & below1 & ~below2] = (*RGB[bracket[0]], 255)
         for y in range(h - 1):
             if (y + 1) % ch != fig["foot"][1]:
                 continue                     # only on the floor line: a lifted foot shows no wheel
@@ -98,6 +106,8 @@ def _wheels(letters: str, every: int = 2, recolour=None):
                     k = (x // every) % len(letters)
                     if letters[k] != ".":
                         out[y + 1, x] = (*RGB[letters[k]], 255)
+                        # (the wheel is two rows high: it takes the sole's ink row too)
+                        out[y, x] = (*RGB[letters[k]], 255)
         return out
     return make
 
@@ -186,9 +196,9 @@ PYJAMA = {"key": "pyjama", "sheet": _shirt("AAa", _stripes)}
 # Rollerblades: red boots on a row of wheels.
 SKATES = {"key": "skates", "sheet": _wheels("d5", 2, ("Rrq", "S"))}
 # The office chair's castors under the shoes.
-CASTORS = {"key": "castors", "sheet": _wheels("d.", 2)}
+CASTORS = {"key": "castors", "sheet": _wheels("S5.", 2, None, "St")}
 # The wobbly wheel: a trolley wheel under each shoe, amber.
-WOBBLE = {"key": "wobblewheel", "sheet": _wheels("o..", 2)}
+WOBBLE = {"key": "wobblewheel", "sheet": _wheels("on", 3, None, "Oo")}
 # Slippers: soft and pink.
 SLIPPERS = {"key": "slippers", "sheet": _shoes("Iih", "i")}
 

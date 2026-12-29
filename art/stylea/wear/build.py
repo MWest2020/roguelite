@@ -82,6 +82,9 @@ def build_piece(p: dict) -> tuple:
         d["hide"] = hide
     if p.get("at"):
         d["at"] = {str(k): v for k, v in p["at"].items()}
+    if p.get("also"):
+        # (a facing an `also` row has no cell for is not drawn)
+        d["also"] = [{**e, "hide": e.get("hide", [f for f in FACINGS if rows[e["row"]][f] is None])} for e in p["also"]]
     if p.get("nudge"):
         d["nudge"] = p["nudge"]
     if p.get("baked"):
@@ -136,7 +139,7 @@ def main() -> None:
            "anchor (the figure's anchor of figures.json it sits on when that is not the zone; two names: their middle), "
            "cell [w, h] and origin [x, y] (the point of a cell on the anchor) of wear/pieces/<key>.png (cells s, d, u side by "
            "side; more rows: other poses), behind (facings drawn behind the figure), hide (facings not drawn), "
-           "at (column of the figure's sheet -> what differs there: row, anchor, behind, hide), sheet (true: one picture "
+           "at (column of the figure's sheet -> what differs there: row, anchor, behind, hide), also (more rows of cells drawn with the piece: row, anchor, behind, hide), sheet (true: one picture "
            "per hero, wear/pieces/<key>-<figure id>.png, laid out as the figure's sheet), nudge (figure id -> facing -> [dx, dy]), baked (figures whose own sheet draws this piece: not drawn again). "
            "bare_columns: columns of a figure's sheet in which nothing is worn (the hero lies on the floor).")
     (lib.STYLE / "wear.json").write_text(json.dumps({"_doc": doc, "bare_columns": [15], "pieces": table}, indent=1) + "\n")
