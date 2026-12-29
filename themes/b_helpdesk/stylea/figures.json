@@ -23927,12 +23927,12 @@
    "sheet": "figures/boss-purpose.png",
    "class": "boss",
    "cell": [
-    96,
-    88
+    120,
+    96
    ],
    "foot": [
-    48,
-    87
+    60,
+    95
    ],
    "cols": 25,
    "height": 68,
@@ -23983,19 +23983,19 @@
      15
     ]
    },
-   "above": 14,
+   "above": 20,
    "glow": "figures/boss-purpose-glow.png",
    "moves": {
     "allhands_slam": {
      "sheet": "figures/boss-purpose-moves.png",
      "glow": "figures/boss-purpose-moves-glow.png",
      "cell": [
-      84,
-      92
+      92,
+      96
      ],
      "foot": [
-      42,
-      91
+      46,
+      95
      ],
      "wind": [
       0,
@@ -24018,12 +24018,12 @@
      "sheet": "figures/boss-purpose-moves.png",
      "glow": "figures/boss-purpose-moves-glow.png",
      "cell": [
-      84,
-      92
+      92,
+      96
      ],
      "foot": [
-      42,
-      91
+      46,
+      95
      ],
      "wind": [
       10,
@@ -24046,12 +24046,12 @@
      "sheet": "figures/boss-purpose-moves.png",
      "glow": "figures/boss-purpose-moves-glow.png",
      "cell": [
-      84,
-      92
+      92,
+      96
      ],
      "foot": [
-      42,
-      91
+      46,
+      95
      ],
      "wind": [
       20,
@@ -24074,12 +24074,12 @@
      "sheet": "figures/boss-purpose-moves.png",
      "glow": "figures/boss-purpose-moves-glow.png",
      "cell": [
-      84,
-      92
+      92,
+      96
      ],
      "foot": [
-      42,
-      91
+      46,
+      95
      ],
      "wind": [
       30,
@@ -24102,12 +24102,12 @@
      "sheet": "figures/boss-purpose-moves.png",
      "glow": "figures/boss-purpose-moves-glow.png",
      "cell": [
-      84,
-      92
+      92,
+      96
      ],
      "foot": [
-      42,
-      91
+      46,
+      95
      ],
      "wind": [
       40,
@@ -24129,16 +24129,16 @@
    },
    "hand": {
     "s": [
-     35,
-     -30
+     46,
+     -32
     ],
     "d": [
-     -9,
-     -19
+     -11,
+     -21
     ],
     "u": [
      3,
-     -72
+     -77
     ]
    },
    "phase": {

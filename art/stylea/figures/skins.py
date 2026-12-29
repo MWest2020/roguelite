@@ -36,7 +36,9 @@ SICK = {
 # A boss's late phase: skin name and a colour map (None: its saturated colours to greys); the share
 # of hit points at or under which it shows is the game's own (enemies.json `phase_sprite.below`).
 PHASE = {
-    "boss-purpose": ("grey", None),
+    # (floor 4 gate round 1: only the lanyard and the heart went grey; the suit goes a silver grey too, as the
+    # game's own grey sprite has it, so the late phase shows at a glance)
+    "boss-purpose": ("grey", None, {"#415161": "#6A7182", "#3A3F4E": "#56607A", "#2B3140": "#3A3F4E", "#1E2230": "#2B3140"}),
 }
 
 
@@ -119,9 +121,11 @@ def apply(ids=None) -> None:
             skins["c1"] = sk
             m["variants"] = {"1": "c1"}
         if fid in PHASE:
-            name, cmap = PHASE[fid]
+            name, cmap = PHASE[fid][:2]
             below = phase_below(fid)
-            cmap = cmap or _grey_map([OUT / rel for _, rel, _ in sheets])
+            cmap = dict(cmap or _grey_map([OUT / rel for _, rel, _ in sheets]))
+            # (a third entry: colours mapped on top of that, what else changes in the phase)
+            cmap.update(PHASE[fid][2] if len(PHASE[fid]) > 2 else {})
             sk = {}
             for key, rel, glow in sheets:
                 new = rel.replace(".png", f"-{name}.png")

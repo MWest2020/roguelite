@@ -1,6 +1,6 @@
 {
  "note": "phase 2: the Chief Purpose Officer holds his tablet over his head in both hands: the arms do not swing in any walk (rig \"still\": \"LR\"); the tablet is not part of his height (\"above\"); the action sheet's standing poses came without it (\"act_body\").",
- "above": 14,
+ "above": 20,
  "act_body": true,
  "rig": {
   "rows": [
@@ -68,12 +68,12 @@
   "viral_bounce"
  ],
  "move_scale": {
-  "cause_call": 1.28,
-  "pivot_dash": 1.12,
-  "repost_ring": 1.32,
+  "cause_call": 1.38,
+  "pivot_dash": 1.21,
+  "repost_ring": 1.42,
   "_doc": "the moves keep their own heads (the tablet moves with the arms), so the head fit cannot size them: each is sized so its way back up (the tablet over his head again) stands as tall as the walk",
-  "allhands_slam": 1.1,
-  "viral_bounce": 1.3
+  "allhands_slam": 1.18,
+  "viral_bounce": 1.4
  },
  "mv_grid": {
   "repost_ring": [
@@ -553,30 +553,6 @@
     ],
     [
      0,
-     10
-    ],
-    [
-     0,
-     11
-    ],
-    [
-     0,
-     12
-    ],
-    [
-     0,
-     13
-    ],
-    [
-     0,
-     14
-    ],
-    [
-     0,
-     17
-    ],
-    [
-     0,
      18
     ],
     [
@@ -682,14 +658,6 @@
     [
      0,
      45
-    ],
-    [
-     0,
-     46
-    ],
-    [
-     0,
-     47
     ]
    ],
    "box": [
@@ -736,17 +704,17 @@
    ],
    "pt": [
     -7,
-    -57
+    -54
    ],
    "rows": [
-    "aaaa",
-    "bbbb"
+    "aaaaa",
+    "bbbbb"
    ],
    "key": {
     "a": "#A8F0FF",
     "b": "#2DE2C4"
    },
-   "_doc": "cause_call's follow-through came with his own eyes, not possessed: cyan as in every possessed drawing"
+   "_doc": "cause_call's follow-through came with his own eyes, not possessed: cyan as in every possessed drawing (ops count from the foot point before the boss grows four rows: 4 lower than on the finished sheet)"
   },
   {
    "tag": "eyes",
@@ -757,11 +725,33 @@
     18
    ],
    "pt": [
-    2,
-    -57
+    3,
+    -54
+   ],
+   "rows": [
+    "aaaaa",
+    "bbbbb"
+   ],
+   "key": {
+    "a": "#A8F0FF",
+    "b": "#2DE2C4"
+   }
+  },
+  {
+   "tag": "eyes",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    18
+   ],
+   "pt": [
+    1,
+    -55
    ],
    "rows": [
     "aaaa",
+    "bbbb",
     "bbbb"
    ],
    "key": {
@@ -778,33 +768,12 @@
     18
    ],
    "pt": [
-    -5,
-    -57
+    8,
+    -54
    ],
    "rows": [
-    "aaa",
-    "bbb"
-   ],
-   "key": {
-    "a": "#A8F0FF",
-    "b": "#2DE2C4"
-   }
-  },
-  {
-   "tag": "eyes",
-   "sheet": "moves",
-   "op": "art",
-   "at": [
-    0,
-    18
-   ],
-   "pt": [
-    4,
-    -57
-   ],
-   "rows": [
-    "aaa",
-    "bbb"
+    "bb",
+    "bb"
    ],
    "key": {
     "a": "#A8F0FF",
@@ -820,12 +789,13 @@
     48
    ],
    "pt": [
-    -5,
-    -57
+    -6,
+    -55
    ],
    "rows": [
-    "aaa",
-    "bbb"
+    "aaaa",
+    "bbbb",
+    "bbbb"
    ],
    "key": {
     "a": "#A8F0FF",
@@ -842,12 +812,13 @@
     48
    ],
    "pt": [
-    4,
-    -57
+    3,
+    -55
    ],
    "rows": [
-    "aaa",
-    "bbb"
+    "aaaa",
+    "bbbb",
+    "bbbb"
    ],
    "key": {
     "a": "#A8F0FF",
@@ -863,11 +834,12 @@
     48
    ],
    "pt": [
-    -2,
-    -56
+    0,
+    -55
    ],
    "rows": [
     "aaa",
+    "bbb",
     "bbb"
    ],
    "key": {
@@ -885,10 +857,11 @@
    ],
    "pt": [
     5,
-    -56
+    -55
    ],
    "rows": [
     "aaa",
+    "bbb",
     "bbb"
    ],
    "key": {
@@ -1024,10 +997,10 @@
     ]
    ],
    "box": [
-    -20,
-    -48,
-    -7,
-    -22
+    -21,
+    -53,
+    -6,
+    -23
    ],
    "_doc": "the reading on the sheet's grid flattened his rainbow scarf into red and a dark green: striped again by rows (red, orange, yellow, green, blue, violet), front and back rows (the side shows little of it); the heart on his shirt lies between the two boxes; the violet stripe is the pale lilac, not the possession's violet, so the grey phase greys it too"
   },
@@ -1159,10 +1132,10 @@
     ]
    ],
    "box": [
-    7,
-    -48,
-    20,
-    -22
+    6,
+    -53,
+    21,
+    -23
    ]
   },
   {
@@ -1293,10 +1266,10 @@
     ]
    ],
    "box": [
-    -24,
-    -52,
-    24,
-    -18
+    -25,
+    -57,
+    25,
+    -19
    ]
   },
   {
@@ -1527,10 +1500,10 @@
     ]
    ],
    "box": [
-    -20,
-    -48,
-    -7,
-    -22
+    -21,
+    -53,
+    -6,
+    -23
    ],
    "sheet": "moves"
   },
@@ -1762,10 +1735,10 @@
     ]
    ],
    "box": [
-    7,
-    -48,
-    20,
-    -22
+    6,
+    -53,
+    21,
+    -23
    ],
    "sheet": "moves"
   },
@@ -1997,10 +1970,10 @@
     ]
    ],
    "box": [
-    -24,
-    -52,
-    24,
-    -18
+    -25,
+    -57,
+    25,
+    -19
    ],
    "sheet": "moves"
   },
@@ -2043,6 +2016,1242 @@
     2,
     47
    ]
+  },
+  {
+   "op": "screen",
+   "colours": [
+    "#FFFFFF",
+    "#F4F1E8"
+   ],
+   "low": "#FFD0E4",
+   "band": 0.35,
+   "heart": "#E5484D",
+   "min": 30,
+   "tag": "slide",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     15
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     18
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ]
+   ],
+   "_doc": "gate f4-r1 5: the tablet's flat white read as paper: a slide, white with a red heart over a pale pink band (the grey phase greys both)"
+  },
+  {
+   "op": "screen",
+   "colours": [
+    "#FFFFFF",
+    "#F4F1E8"
+   ],
+   "low": "#FFD0E4",
+   "band": 0.35,
+   "heart": "#E5484D",
+   "min": 30,
+   "tag": "slide",
+   "sheet": "moves",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     0,
+     25
+    ],
+    [
+     0,
+     26
+    ],
+    [
+     0,
+     27
+    ],
+    [
+     0,
+     28
+    ],
+    [
+     0,
+     29
+    ],
+    [
+     0,
+     30
+    ],
+    [
+     0,
+     31
+    ],
+    [
+     0,
+     32
+    ],
+    [
+     0,
+     33
+    ],
+    [
+     0,
+     34
+    ],
+    [
+     0,
+     35
+    ],
+    [
+     0,
+     36
+    ],
+    [
+     0,
+     37
+    ],
+    [
+     0,
+     38
+    ],
+    [
+     0,
+     39
+    ],
+    [
+     0,
+     40
+    ],
+    [
+     0,
+     41
+    ],
+    [
+     0,
+     42
+    ],
+    [
+     0,
+     43
+    ],
+    [
+     0,
+     44
+    ],
+    [
+     0,
+     45
+    ],
+    [
+     0,
+     46
+    ],
+    [
+     0,
+     47
+    ],
+    [
+     0,
+     48
+    ],
+    [
+     0,
+     49
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     15
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     18
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ],
+    [
+     1,
+     25
+    ],
+    [
+     1,
+     26
+    ],
+    [
+     1,
+     27
+    ],
+    [
+     1,
+     28
+    ],
+    [
+     1,
+     29
+    ],
+    [
+     1,
+     30
+    ],
+    [
+     1,
+     31
+    ],
+    [
+     1,
+     32
+    ],
+    [
+     1,
+     33
+    ],
+    [
+     1,
+     34
+    ],
+    [
+     1,
+     35
+    ],
+    [
+     1,
+     36
+    ],
+    [
+     1,
+     37
+    ],
+    [
+     1,
+     38
+    ],
+    [
+     1,
+     39
+    ],
+    [
+     1,
+     40
+    ],
+    [
+     1,
+     41
+    ],
+    [
+     1,
+     42
+    ],
+    [
+     1,
+     43
+    ],
+    [
+     1,
+     44
+    ],
+    [
+     1,
+     45
+    ],
+    [
+     1,
+     46
+    ],
+    [
+     1,
+     47
+    ],
+    [
+     1,
+     48
+    ],
+    [
+     1,
+     49
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     2,
+     25
+    ],
+    [
+     2,
+     26
+    ],
+    [
+     2,
+     27
+    ],
+    [
+     2,
+     28
+    ],
+    [
+     2,
+     29
+    ],
+    [
+     2,
+     30
+    ],
+    [
+     2,
+     31
+    ],
+    [
+     2,
+     32
+    ],
+    [
+     2,
+     33
+    ],
+    [
+     2,
+     34
+    ],
+    [
+     2,
+     35
+    ],
+    [
+     2,
+     36
+    ],
+    [
+     2,
+     37
+    ],
+    [
+     2,
+     38
+    ],
+    [
+     2,
+     39
+    ],
+    [
+     2,
+     40
+    ],
+    [
+     2,
+     41
+    ],
+    [
+     2,
+     42
+    ],
+    [
+     2,
+     43
+    ],
+    [
+     2,
+     44
+    ],
+    [
+     2,
+     45
+    ],
+    [
+     2,
+     46
+    ],
+    [
+     2,
+     47
+    ],
+    [
+     2,
+     48
+    ],
+    [
+     2,
+     49
+    ]
+   ]
+  },
+  {
+   "tag": "hit-gap",
+   "op": "screen",
+   "at": [
+    [
+     1,
+     13
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     2,
+     22
+    ]
+   ],
+   "colours": [
+    "#FFFFFF",
+    "#F4F1E8",
+    "#FFD0E4",
+    "#E5484D"
+   ],
+   "gap": true,
+   "min": 30,
+   "_doc": "gate f4-r1 2: in the white hit frame the tablet merged with the head into one round blob: a row of air under its frame"
+  },
+  {
+   "tag": "eyes-front",
+   "op": "art",
+   "at": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ]
+   ],
+   "pt": [
+    -7,
+    -54
+   ],
+   "rows": [
+    "aaaa",
+    "aaaa",
+    "bbbb",
+    "bbbb"
+   ],
+   "key": {
+    "a": "#A8F0FF",
+    "b": "#2DE2C4"
+   },
+   "_doc": "gate f4-r1 3: the front walk and idle with cyan eyes, as every possessed drawing (the walk sheet drew them white with a cyan stripe)"
+  },
+  {
+   "tag": "eyes-front",
+   "op": "art",
+   "at": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ]
+   ],
+   "pt": [
+    4,
+    -54
+   ],
+   "rows": [
+    "aaaa",
+    "aaaa",
+    "bbbb",
+    "bbbb"
+   ],
+   "key": {
+    "a": "#A8F0FF",
+    "b": "#2DE2C4"
+   }
+  },
+  {
+   "tag": "eyes-front",
+   "op": "art",
+   "at": [
+    1,
+    9
+   ],
+   "pt": [
+    -7,
+    -53
+   ],
+   "rows": [
+    "aaaa",
+    "aaaa",
+    "bbbb",
+    "bbbb"
+   ],
+   "key": {
+    "a": "#A8F0FF",
+    "b": "#2DE2C4"
+   }
+  },
+  {
+   "tag": "eyes-front",
+   "op": "art",
+   "at": [
+    1,
+    9
+   ],
+   "pt": [
+    4,
+    -53
+   ],
+   "rows": [
+    "aaaa",
+    "aaaa",
+    "bbbb",
+    "bbbb"
+   ],
+   "key": {
+    "a": "#A8F0FF",
+    "b": "#2DE2C4"
+   }
+  },
+  {
+   "tag": "spin-turn",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    0,
+    40
+   ],
+   "from": [
+    1,
+    41
+   ],
+   "_doc": "gate f4-r1 4: viral_bounce turns into its spin: the way into its windup from the side is his front windup (half turned, the tablet out to one side), the hold drawings in every row are the side row's (the flight shows him from the side); front and back keep their own way in"
+  },
+  {
+   "tag": "spin-turn",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    1,
+    41
+   ],
+   "from": [
+    0,
+    41
+   ]
+  },
+  {
+   "tag": "spin-turn",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    1,
+    42
+   ],
+   "from": [
+    0,
+    42
+   ]
+  },
+  {
+   "tag": "spin-turn",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    1,
+    43
+   ],
+   "from": [
+    0,
+    43
+   ]
+  },
+  {
+   "tag": "spin-turn",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    1,
+    44
+   ],
+   "from": [
+    0,
+    44
+   ]
+  },
+  {
+   "tag": "spin-turn",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    2,
+    41
+   ],
+   "from": [
+    0,
+    41
+   ]
+  },
+  {
+   "tag": "spin-turn",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    2,
+    42
+   ],
+   "from": [
+    0,
+    42
+   ]
+  },
+  {
+   "tag": "spin-turn",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    2,
+    43
+   ],
+   "from": [
+    0,
+    43
+   ]
+  },
+  {
+   "tag": "spin-turn",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    2,
+    44
+   ],
+   "from": [
+    0,
+    44
+   ]
   }
  ],
  "drift": {
@@ -2058,23 +3267,36 @@
    "#22603A",
    "#18305C",
    "#D9B0FF",
-   "#75617F"
+   "#75617F",
+   "#FFD0E4"
   ],
   "_doc": "the rainbow scarf (stripes ops): its colours are one prop"
  },
  "hand": {
   "s": [
-   35,
-   -30
+   46,
+   -32
   ],
   "d": [
-   -9,
-   -19
+   -11,
+   -21
   ],
   "u": [
    3,
-   -72
+   -77
   ],
   "_doc": "values_fan, the main blow: the middle of the tablet's screen in the contact drawing (column 11), from where the seven values leave; buffer pixels from the foot point of the grown sheet. repost_ring and allhands_slam throw rings (they leave the body by the ring rule); cause_call, pivot_dash and viral_bounce throw nothing"
+ },
+ "note_r1": "floor 4 gate round 1: the body stood 60-62 (the tablet is 20 above the head, not 14): above 20, the moves' sizes with it; the idle in every row is the walk's own drawing (src keep: the blow's ready stance had another face and tablet); the screen a slide (op screen) and parted from the head in the hit; viral_bounce winds up turned to the side in every row (its flight shows the side); the grey phase greys the suit too (skins.py)",
+ "src": {
+  "s": {
+   "8": "keep"
+  },
+  "d": {
+   "8": "keep"
+  },
+  "u": {
+   "8": "keep"
+  }
  }
 }
