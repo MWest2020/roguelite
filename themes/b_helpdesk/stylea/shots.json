@@ -708,7 +708,9 @@
    ],
    "edge": "#DCE6EC",
    "tail": 30,
-   "head": 5
+   "head": 5,
+   "mark": "#0C5F6B",
+   "every": 0
   },
   "projectiles/label-strip.png": {
    "bands": [

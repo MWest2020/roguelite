@@ -579,12 +579,14 @@ def item_shots(hue: str = "cyan", swap: bool = False) -> None:
     # (`beams`): a pale core, the light cyan, the cyan rim and one row of glow, a rounded head
     # and a tail that tapers and breaks into dashes like the other shots' streaks. The picture
     # here is the same beam pointing right (the path the game knows, and what a menu shows).
-    for name, core, mark in (("beam", WHITE, None), ("label-strip", PAPERR[1], DEEP)):
+    # (the plain beam has a mark too since gate 1 of phase 1c: a short bolt of it shows the mark
+    # as a line down its core, shots.gd BOLT; a long beam of it stays unmarked: `every` 0)
+    for name, core, mark, every in (("beam", WHITE, C("#0C5F6B"), 0), ("label-strip", PAPERR[1], DEEP, 7)):
         bands = [core, CYAN[1], CYAN[2], CYAN[3]]
         TABLE["beams"][f"projectiles/{name}.png"] = {
             "bands": ["#%02X%02X%02X" % b for b in bands], "edge": "#%02X%02X%02X" % CYAN[0],
-            "tail": 30, "head": 5, **({"mark": "#%02X%02X%02X" % mark, "every": 7} if mark else {})}
-        save(_beam_picture(64, bands, CYAN[0], 30, 5, mark, 7), f"projectiles/{name}.png")
+            "tail": 30, "head": 5, **({"mark": "#%02X%02X%02X" % mark, "every": every} if mark else {})}
+        save(_beam_picture(64, bands, CYAN[0], 30, 5, mark, every), f"projectiles/{name}.png")
     # The cable trail of the game's own table (no item asks for it now): a curl of cable.
     art = draw.Art(24, 12)
     for x in range(2, 22):
@@ -620,7 +622,10 @@ def _beam_picture(length: int, bands: list, edge: tuple, tail: int, head: int, m
     return a
 
 
-def beam_colour(t: float, d: float, length: float, bands: list, edge: tuple, tail: int, head: int, mark, every: int):
+BOLT = 48.0
+
+
+def beam_colour(t: float, d: float, length: float, bands: list, edge: tuple, tail: int, head: int, mark, every: int, low: bool = False):
     """The colour of a beam at `t` pixels behind its head and `d` pixels off its middle line
     (None: nothing). Half width 4: core 1, light 2, rim 3, glow 4; the head is rounded; over
     the last `tail` pixels it narrows to its core and breaks into dashes."""
@@ -642,12 +647,18 @@ def beam_colour(t: float, d: float, length: float, bands: list, edge: tuple, tai
             return None
         if d >= half:
             return None
+        if length < BOLT and low and d < 1.0 and f >= 0.3 and mark is not None:
+            return mark
         band = min(3, int(d / half * 4.0) + (2 if f < 0.3 else 1 if f < 0.65 else 0))
         return bands[band]
     if d >= half:
         return None
     band = min(3, int(d))
-    if band == 0 and mark is not None and t >= head + 4 and back >= tail + 3 and int(t) % every == 0:
+    if length < BOLT:
+        # (a short bolt: the mark as a one-pixel line down one side of its core)
+        if band == 0 and low and mark is not None and t >= head + 1:
+            return mark
+    elif band == 0 and mark is not None and every > 0 and t >= head + 4 and back >= tail + 3 and int(t) % every == 0:
         return mark
     if band == 0 and t < head + 3:
         return (255, 255, 255)

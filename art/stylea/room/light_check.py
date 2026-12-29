@@ -24,9 +24,9 @@ def bayer(shape):
 
 
 def steps(level, thresholds, seam):
-    """The step (0..n) of a level per pixel. Round every threshold, over `seam` of the way down
-    to the threshold before on both sides, the ordered pattern picks between the two steps: a
-    step goes over into the next through a narrow dithered seam."""
+    """The step (0..n) of a level per pixel, for the dark: round every threshold, over `seam` of
+    the way down to the threshold before on both sides, the ordered pattern picks between the
+    two steps."""
     b = bayer(level.shape)
     k = np.zeros(level.shape, np.int32)
     prev = 0.0
@@ -34,6 +34,16 @@ def steps(level, thresholds, seam):
         w = (t - prev) * seam
         k += ((level - (t - w)) / (2 * w) > b).astype(np.int32)
         prev = t
+    return k
+
+
+def light_steps(level, seams):
+    """The step (0..n) of a light's level per pixel: step k shows from seams[k][0] and is whole
+    from seams[k][1]; between the two the ordered pattern picks (light.py SEAMS)."""
+    b = bayer(level.shape)
+    k = np.zeros(level.shape, np.int32)
+    for lo, hi in seams:
+        k += ((level - lo) / (hi - lo) > b).astype(np.int32)
     return k
 
 
@@ -50,24 +60,37 @@ def ellipse(xx, yy, cx, cy, rx, ry, peak, power=1.5):
     return peak * np.clip(1 - d, 0, 1) ** power
 
 
-def falloff(t, points):
-    out = np.zeros_like(t)
+def falloff(u, points):
+    """A level along `points` [[where, level]]: straight between them, the first level before
+    the first point, nothing after the last."""
+    out = np.where(u < points[0][0], points[0][1], 0.0)
     for (t0, v0), (t1, v1) in zip(points[:-1], points[1:]):
-        m = (t >= t0) & (t <= t1)
-        out = np.where(m, v0 + (v1 - v0) * (t - t0) / (t1 - t0), out)
+        m = (u >= t0) & (u <= t1)
+        out = np.where(m, v0 + (v1 - v0) * (u - t0) / max(t1 - t0, 0.0001), out)
     return out
 
 
-def beam(xx, yy, cx, cy, half, length, peak, points, direction=0, slope=0.5):
-    """direction 0 down (from the back wall), 1 left (from the right wall), 2 up, 3 right."""
+def beam(xx, yy, cx, cy, half, length, peak, points, geo, direction=0, slope=0.5):
+    """direction 0 down (from the back wall), 1 left (from the right wall), 2 up, 3 right.
+    The level is the lesser of the beam's falloff along its length and of its edge's across."""
     u, v = [(yy - cy, xx - cx), (cx - xx, yy - cy), (cy - yy, xx - cx), (xx - cx, yy - cy)][direction]
     wide = half + u * slope
     off = np.clip(np.abs(v) / np.maximum(wide, 1.0), 0, 1)
     t = u / length * (1.0 + 0.28 * off * off)
-    s = np.clip((u / length - 0.33) / 0.67, 0, 1)
-    soft = 2.5 + 3.5 * s * s * (3 - 2 * s)
-    e = np.clip((wide - np.abs(v)) / soft, 0, 1)
-    return np.where((u >= 0) & (t <= 1), peak * falloff(np.clip(t, 0, 1), points) * e, 0.0)
+    s = np.clip(u / length, 0, 1)
+    near = geo["edge_near"]
+    scale = near + (1.0 - near) * s * s * (3 - 2 * s)
+    e = np.where(wide - np.abs(v) > 0, falloff_edge((wide - np.abs(v)) / scale, geo["edge"]), 0.0)
+    return np.where((u >= 0) & (t <= 1), peak * np.minimum(falloff(t * length, points), e), 0.0)
+
+
+def falloff_edge(x, points):
+    """The edge's level `x` pixels inside the outline: as falloff, but whole after the last point."""
+    out = np.where(x >= points[-1][0], points[-1][1], points[0][1])
+    for (t0, v0), (t1, v1) in zip(points[:-1], points[1:]):
+        m = (x >= t0) & (x < t1)
+        out = np.where(m, v0 + (v1 - v0) * (x - t0) / max(t1 - t0, 0.0001), out)
+    return out
 
 
 def box(xx, yy, cx, cy, hx, hy, reach, peak):
@@ -90,15 +113,14 @@ def floor_dark(xx, yy, rect, geo):
 
 
 def lift_level(xx, yy, rect, geo):
-    """The middle of an open floor: whole tiles a touch lighter, more of them towards the middle
-    (a flat step per tile, never a dithered one)."""
-    peak, jitter, share = geo["lift"]
+    """The middle of an open floor: a very soft pool of the tile's own lighter tone, one flat
+    step whose rim is the first cyan seam spread over `band` pixels (two tones a hair apart)."""
+    band, top, share = geo["lift"]
     x0, _, x1, y1 = rect
-    h, tx, ty = tile_hash(xx, yy, x0)
-    cx, cy = x0 + (tx + 0.5) * TILE[0], FLOOR_Y + (ty + 0.5) * TILE[1]
-    d = np.sqrt(((cx - (x0 + x1) / 2) / ((x1 - x0) * share)) ** 2 + ((cy - (FLOOR_Y + y1) / 2) / ((y1 - FLOOR_Y) * share)) ** 2)
-    v = peak * np.clip(1 - d, 0, 1) ** 1.5 + (h - 0.5) * jitter
-    return np.where((yy >= FLOOR_Y) & (d < 1.0) & (v > 0.05), peak, 0.0)
+    rx, ry = (x1 - x0) * share, (y1 - FLOOR_Y) * share
+    d = np.sqrt(((xx - (x0 + x1) / 2) / rx) ** 2 + ((yy - (FLOOR_Y + y1) / 2) / ry) ** 2)
+    v = np.minimum((1 - d) * min(rx, ry) / band * top, top)
+    return np.where((yy >= FLOOR_Y) & (d < 1.0), v, 0.0)
 
 
 def light(img_idx, table, data, lights, shades, rect=(16, 4, 624, 352), lift=True):
@@ -132,12 +154,20 @@ def light(img_idx, table, data, lights, shades, rect=(16, 4, 624, 352), lift=Tru
     lv = np.zeros((len(hues), h, w))
     for hue, level in lights:
         lv[hues.index(hue)] += level
-    if lift:
-        lv[hues.index("cyan")] += lift_level(xx, yy, rect, geo)
     lv = np.clip(lv, 0, 1)
     # (one light wins per pixel: the strongest hue; lights of one hue add up)
     top = lv.argmax(0)
-    kl = np.where(floor, steps(lv.max(0), data["light_steps"], geo["seam"]), steps(lv.max(0), data["light_steps"], geo["wall_seam"]))
+    best = lv.max(0)
+    kl = np.zeros(best.shape, np.int32)
+    for hi, name in enumerate(hues):
+        k = np.where(floor, light_steps(best, geo["seams"][name]), light_steps(best, geo["wall_seams"][name]))
+        kl = np.where(top == hi, k, kl)
+    if lift:
+        # (the middle's soft pool only where no light falls: it never eats a beam's far end)
+        ci = hues.index("cyan")
+        k = light_steps(lift_level(xx, yy, rect, geo), geo["seams"]["cyan"])
+        top = np.where(kl == 0, ci, top)
+        kl = np.where(kl == 0, k, kl)
     # (light takes the dark away step for step: a beam is not dimmed by the wall's shadow)
     kd = np.maximum(kd - kl, 0)
     rows = np.array(table["dark"])
@@ -167,17 +197,16 @@ class Scene:
 
     def door(self, d, at):
         xx, yy = self.xx, self.yy
-        pts = self.geo["falloff"]
         self.doors.append((d, at))
         if d == 0:
             half, length, peak, slope = self.geo["beam_back"]
-            self.add("violet", beam(xx, yy, at, FLOOR_Y, half, length, peak, pts, 0, slope), self.floor)
+            self.add("violet", beam(xx, yy, at, FLOOR_Y, half, length, peak, self.geo["falloff"], self.geo, 0, slope), self.floor)
             hx, hy, reach, peak = self.geo["door_halo"]
             self.add("violet", box(xx, yy, at, FLOOR_Y - 24, hx, hy, reach, peak), self.wall)
             return
         half, length, peak, slope = self.geo["beam_side"]
         cx, cy = [(self.w - 16, at), (at, self.h - 8), (16, at)][d - 1]
-        self.add("violet", beam(xx, yy, cx, cy, half, length, peak, pts, d, slope), self.floor)
+        self.add("violet", beam(xx, yy, cx, cy, half, length, peak, self.geo["falloff_side"], self.geo, d, slope), self.floor)
 
     def piece(self, rel, fx, fy, flip=False):
         e = self.data["pieces"][rel]
@@ -198,16 +227,19 @@ class Scene:
             if not (16 <= cx < self.w - 16 and 4 <= cy < self.h - 8):
                 continue
             rx, ry, peak, power = self.geo["pool"][hue]
+            # The pool begins at the foot of the furniture: half an ellipse from the foot's line
+            # down, its middle under the screen but inside the foot, no wider than the foot.
+            past = self.geo["pool_past"]
+            rx = min(rx, (x1 - x0) / 2 + past)
+            px = min(max(cx, x0 + rx - past), x1 - rx + past)
+            below = self.floor & (yy >= foot)
+            self.add(hue, ellipse(xx, yy, px, foot, rx, ry, peak * s, power), below)
             if cy < FLOOR_Y:
-                # Against the back wall: a wide flat halo on the wall, a pool at the desk's foot.
+                # Against the back wall: a wide flat halo on the wall behind the monitor too.
                 hrx, hry, hpeak, hpower = self.geo["wall_halo"]
                 self.add(hue, ellipse(xx, yy, cx, cy + 2, hrx, hry, hpeak * s, hpower), self.wall)
-                self.add(hue, ellipse(xx, yy, cx, foot + 5, rx, ry, peak * s, power), self.floor)
-                continue
-            # In the room: the pool in front of the screen's own foot; round a prop on its own
-            # (a computer, the terminal, the counter) a halo on the floor too.
-            self.add(hue, ellipse(xx, yy, cx, foot + 4, rx, ry, peak * s, power), self.floor)
-            if rel.startswith("props/"):
+            elif rel.startswith("props/"):
+                # A prop on its own (a computer, the terminal, the counter): a halo on the floor too.
                 hrx, hry, hpeak, hpower = self.geo["prop_halo"][hue]
                 self.add(hue, ellipse(xx, yy, cx, cy + 4, hrx, hry, hpeak * s, hpower), self.floor)
 
