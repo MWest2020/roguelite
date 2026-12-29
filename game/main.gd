@@ -5350,8 +5350,8 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 
 ## Phase 1d: where each young enemy shot is drawn while it leaves the hand (StyleShots.release_shift),
 ## by its index in the pool: the colleague that threw it is the nearest of its type to where it was
-## fired, its hand is that of the drawing it shows (its row, its mirror, the boss's move; a ring
-## the middle of the chest), the volley is moved from the body's middle to that hand, and the
+## fired, its hand is that of the drawing it shows (its row, its mirror, the boss's move), the
+## volley is moved from the body's middle to that hand (a ring and a wall keep the old rule), and the
 ## shots fired with it in the same tick are its fan, dealt by StyleShots.fan_levels. A shot that no
 ## colleague threw (a slam's ring, the audience) or that flies at the hero from close by is drawn
 ## where it is (Vector2.ZERO); a figure without a sheet keeps the old rule (no entry). Recomputed
@@ -5416,14 +5416,20 @@ func _a_release() -> Dictionary:
 		var gap := 360.0
 		for j in range(1, order.size()):
 			gap = minf(gap, rad_to_deg(absf(float(ang[order[j]]) - float(ang[order[j - 1]]))))
-		# (a ring keeps its circle; shots side by side, a wall, are not dealt along their way)
-		var dealt := order.size() < 8 and gap >= 1.0
-		var levels := StyleShots.fan_levels(order.size(), gap) if dealt else PackedInt32Array()
+		# (a ring, eight shots and more round the body, and shots side by side, a wall, keep the
+		# rule they had: they leave the body, under the figures for their first moments, so a ring
+		# round a boss does not lie over her)
+		if order.size() >= 8 or gap < 1.0:
+			for j in order.size():
+				_a_rel_cache[keys[order[j]]] = []
+			continue
+		var levels := StyleShots.fan_levels(order.size(), gap)
 		for j in order.size():
-			var lead := StyleShots.FAN_R0 + levels[j] * StyleShots.FAN_STEP if dealt else 0.0
-			_a_rel_cache[keys[order[j]]] = [hand, lead]
+			_a_rel_cache[keys[order[j]]] = [hand, StyleShots.FAN_R0 + levels[j] * StyleShots.FAN_STEP]
 	for i in keys:
 		var c: Array = _a_rel_cache.get(keys[i], [Vector2.ZERO, 0.0])
+		if c.is_empty():
+			continue
 		var shift := StyleShots.release_shift(c[0], (es.vel[i] as Vector2).normalized(), c[1], es.age[i], es.vel[i].length() * GameView.SCALE)
 		# Near the hero the picture comes onto the true shot gradually (it never jumps): all of it
 		# from A_SHOT_NEAR in, none of it from four times that out.

@@ -87,7 +87,7 @@ func height(id: String) -> float:
 ## Phase 1d: where a shot leaves the figure in its strike (figures.json `hand`, per row, and a
 ## boss's move's own under `moves`), in buffer pixels from the foot point, the side row facing
 ## right; mirrored (`left`) it is turned about the foot point. Without one: the middle of the
-## chest (a ring leaves the body, not a hand).
+## chest.
 func hand(id: String, attack: String, row: String, left: bool) -> Vector2:
 	var m: Dictionary = _meta[id]
 	var h: Dictionary = {}

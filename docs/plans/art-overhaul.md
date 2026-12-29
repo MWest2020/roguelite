@@ -641,7 +641,7 @@ scoring round.
 
 | Point | What was wrong | What changed |
 |---|---|---|
-| Enemy shots | they appeared at the feet or the chest, a fan stacked into one chevron for 2-3 frames | a shot starts at the hand of the strike (figures.json `hand`, per row and per boss move; a ring at the chest) and joins its line within 0.2 s; a fan leaves the hand dealt, each shot a step out along its own line, never behind the true shot (`StyleShots.fan_levels`, `release_shift`); a test holds every floor-1 fan apart on its first three frames |
+| Enemy shots | they appeared at the feet or the chest, a fan stacked into one chevron for 2-3 frames | a shot starts at the hand of the strike (figures.json `hand`, per row and per boss move; a ring and a wall keep the old rule, so a ring never lies over the boss) and joins its line within 0.2 s; a fan leaves the hand dealt, each shot a step out along its own line, never behind the true shot (`StyleShots.fan_levels`, `release_shift`); a test holds every floor-1 fan apart on its first three frames |
 | Player shots | Mike's stress ball yellow, Hank's keyboard beige, a cyan rim only | every item shot in the cyan-white ramp, shape and details kept (`fx.py cyan_white`) |
 | HR's disc | the slam's pink fill lay round her | a fill leaves every colleague standing on it bare (`StyleFx.disc` holes) |
 | Familiar | the Second Shadow had the drop shadow's value | a bright violet rim |

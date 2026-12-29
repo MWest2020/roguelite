@@ -122,11 +122,13 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   and readability goes first (AGENTS.md rule 8), so here the frame is not followed.
 - **A shot leaves the hand** (phase 1d). The Core fires from the body's middle; style A draws an
   enemy's shot starting at the hand of the drawing that throws it (figures.json `hand`, per row,
-  a boss's move its own; without one the middle of the chest, where a ring leaves the body) and
+  a boss's move its own; without one the middle of the chest) and
   joining its true line within 0.2 s. A fan leaves the hand dealt: each shot a step out along its
   own line (4 + 13 x level pixels, levels 0-2 picked so no two shots of the fan touch), held three
   frames, then let go no faster than half its speed: the picture is ahead of the true shot, never
   behind it, so a shot is never shown later than it is (`StyleShots.fan_levels`, `release_shift`).
+  A ring (eight shots and more) and a wall keep the older rule: they leave the body, under the
+  figures for their first moments, so a ring round a boss never lies over her.
   Who threw it, the hand and the step are decided once, when it is fired. Near the hero the
   picture comes onto the true shot smoothly (all of it within 60 world units, `near_fade`).
 - **A player's item shot** is the thing itself in its shape and details, drawn in the cyan-white
