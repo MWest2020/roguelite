@@ -347,7 +347,12 @@ LOOK_GEO = {look: {"dark_seam": 0.02, "seams": {h: THIN for h in HUES}, "wall_se
                    "lift": [14.0, 0.0, 0.34],
                    # (floor 3's gate, round 3: the band round the walls is whole tiles, about one
                    # deep, its edge along the joints and shifted per tile; no arc, no dither)
-                   "dark_tile": 1.0, "dark": [36.0, 30.0, 1.1, 0.06]}
+                   "dark_tile": 1.0, "dark": [36.0, 30.0, 1.1, 0.06],
+                   # (floor 4's gate: a beam's end and its edge in a seam of two or three pixels,
+                   # not a fringe of dither: the falloffs end steeply)
+                   "falloff": [[0, 0.9], [9, 0.84], [15, 0.72], [48, 0.43], [60, 0.29], [100, 0.08], [103, 0.0]],
+                   "falloff_side": [[0, 0.6], [7, 0.43], [15, 0.29], [22, 0.08], [24, 0.0], [25, 0.0], [26, 0.0]],
+                   "edge": [[0, 0.0], [2, 0.08], [9, 0.29], [15, 0.43], [18, 0.72], [21, 0.84], [22, 1.0]]}
             for look in ("open", "hr", "marketing")}
 for _look in LOOK_GEO:
     LOOK_GEO[_look]["dark_seam"] = 0.001

@@ -332,11 +332,11 @@ LOOKS = {
                                tile="#213845", tile_hi="#284350", tile_dark="#1B2E38", joint="#15242D", accent="#0C5F6B", tile_lift="#284350", bevel_lift="#2D4A54", lift_every=8,
                                # (the frame's border off the floor's own teal: the Helpdesk's trim is this floor's tile)
                                trim="#2B3140", trim_hi="#3A3F4E", joint_dark="#1E2230"),
-                  "halo": {"pink": rgb("#75617F"), "violet": rgb("#75617F"), "white": rgb("#828C91"), "amber": rgb("#828C91")},
+                  "halo": {"pink": rgb("#75617F"), "violet": rgb("#9558C0"), "white": rgb("#828C91"), "amber": rgb("#828C91")},
                   "decor": [[["stickies", 262, 28], ["ring-light", 358, 0], ["screen-play", 480, 30]],
                             [["neon-heart", 262, 30], ["ring-light", 358, 0], ["swatches", 480, 32]],
                             [["screen-play", 262, 30], ["ring-light", 358, 0], ["star", 480, 30]],
-                            []], "accent": True},
+                            []], "accent": False},
 }
 
 def _hash(x: int, y: int, k: int = 0) -> int:
@@ -614,12 +614,14 @@ def base(variant: int, wall: dict, look: str = "") -> np.ndarray:
     return img
 
 
+# Phase 2 (floor 4's gate): what hangs on a department's closet or hall wall besides the clock.
+WALL_A = {"open": "window", "hr": "sunset", "marketing": "stickies"}
 # Phase 2: the wall pieces that glow, and the hue of their light (LOOKS[look]["halo"]: the plaster's lit step per hue).
 HALO = {"tv": "cyan", "neon-heart": "pink", "screen-play": "violet", "ring-light": "white", "sconce": "amber"}
 # Phase 2, round 2: what on a department's wall throws light on the floor too ([hue, strength] of
 # the game's light, light.json look_geo base_lights; game/stylea/glow_view.gd): its pool at the
 # wall's foot under it. A window gives a faint cool light (the night city), a lamp a warm one.
-BASE_LIGHT = {"tv": ["cyan", 0.9], "screen-play": ["violet", 0.8], "neon-heart": ["violet", 0.6], "ring-light": ["amber", 0.9],
+BASE_LIGHT = {"tv": ["cyan", 0.9], "screen-play": ["violet", 0.8], "neon-heart": ["violet", 0.6], "ring-light": ["cyan", 0.5],
               "sconce": ["amber", 1.0], "window": ["cyan", 0.35], "window-wide": ["cyan", 0.4]}
 
 
@@ -988,6 +990,8 @@ def main() -> None:
                 Image.fromarray(img).resize((W * 2, H * 2), Image.NEAREST).save(CHECK / f"{look}-{name}.png")
         pics[f"room/{look}/front-wall.png"] = front_wall(look)
         pics.update(look_furniture(look))
+        # (a piece of the department's wall for a closet's or a hall's inner walls, game/room_view.gd)
+        pics[f"room/{look}/wall-a.png"] = canvas(lw[WALL_A[look]])
         # (what glows on the wall, per base: read by light.py into light.json look_geo base_lights)
         lights = {}
         for v in range(3):
