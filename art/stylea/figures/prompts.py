@@ -57,6 +57,11 @@ FIGS = {
                     wind="the binder raised high over her head with both hands, winding up", strike1="the binder slammed down in front at full stretch, body bent forward", strike2="the follow-through: the binder low, hair bouncing, knees bent"),
     "boss-kater": dict(cls="boss", size="one quarter", ref="slice-pm", costume=True, who="'the Hangover', a boss, taller and broader than an ordinary colleague: a tired man in a baggy grey cat onesie with a hood with two cat ears and a tail, a beige belly patch, a pale unshaven face." + POSSESSED,
                        wind="crouched low on bent legs, arms back, about to pounce", strike1="pouncing forward at full stretch, both arms out, tail up", strike2="the landing: on all fours, tail up"),
+    # Phase 2 (floor 3, HR).
+    "de-recruiter": dict(cls="colleague", size="one fifth", ref="slice-stagiair", costume=True, who="'the Recruiter': a lean, energetic young man with swept-up brown hair in a quiff, a black jacket worn open over a plain white T-shirt, khaki trousers and white sneakers, holding ONE small white business card in his LEFT hand in every sprite (nothing else), a salesman's grin." + POSSESSED,
+                         wind="crouched low and leaning forward like a sprinter, the right arm drawn back, the business card held close in the left hand, grinning", strike1="dashing forward at full stretch, the right hand thrust far out ahead, open, as if to grab a handshake", strike2="the follow-through: skidding to a stop, leaning forward, the right hand still out low"),
+    "de-jurist": dict(cls="colleague", size="one fifth", ref="slice-klant", costume=True, who="'the Lawyer': a stern older woman with grey hair pinned up in a bun, small rectangular glasses, a black trouser suit over a white blouse with a high collar, black shoes, holding ONE thick dark red law book against her chest with her LEFT hand in every sprite (nothing else)." + POSSESSED_F,
+                      wind="the right arm drawn far back behind the shoulder holding a white paper form, about to throw it, the red law book held up in front of her with the left hand", strike1="the same right arm whipped forward at full stretch, the white form just leaving the fingers, the law book still in the left hand", strike2="the follow-through: the right arm down across the body, leaning forward, the law book still in the left hand"),
 }
 SLICE_REF = {}
 
@@ -121,6 +126,14 @@ STRIKES = {
         bw="the windup seen from behind: crouched low on bent legs, both arms pulled back at the sides, the tail curled",
         bs="the pounce away from the viewer: leaping up the screen, both arms reaching up past the head at both sides, the tail streaming down behind",
         bf="the landing seen from behind: crouched on all fours, the back rounded, the tail up"),
+    "de-recruiter": dict(
+        fw="the windup: crouched low facing the viewer like a sprinter, knees bent, grinning, the right hand drawn back at the hip, the business card in the left hand",
+        fs="the dash straight at the viewer: the body thrown forward and down at the camera, the open right hand thrust at the viewer for a handshake, foreshortened and drawn LARGE in front of the chest, the business card still in the left hand",
+        ff="the follow-through: skidding to a stop facing the viewer, knees bent, the right hand still out low, the card in the left hand",
+        bw="the windup seen from behind: crouched low like a sprinter, knees bent, the back rounded, the right hand drawn back",
+        bs="the dash away from the viewer: the body stretched forward up the screen, the right arm reaching up past the head, the open hand visible above the shoulder",
+        bf="the follow-through seen from behind: skidding to a stop, knees bent, the right arm out low at the right side"),
+    "de-jurist": {k: v + " (the thick dark red law book stays in her LEFT hand, clearly visible, in this sprite too)" for k, v in throw("a white paper form").items()},
 }
 
 # A boss's other attacks (phase 1b): one picture per attack, `<id>-move-<attack>`, three rows of
@@ -267,6 +280,20 @@ BLOWS = {
            "the CONTACT, the pounce away from the viewer: leaping up the screen, both arms reaching up past the head at both sides, the tail streaming down behind",
            "just after: landing, both arms coming down out to the sides, the knees bending",
            "the recovery seen from behind: crouched on all fours, the back rounded, the tail up"])),
+    "de-recruiter": ("lunge", dict(ready=", the business card in the left hand", rise=", the business card in the left hand",
+        s=["the pull-back: crouched low like a sprinter, leaning forward, grinning, the right arm drawn back behind the hip, the business card held close in the left hand",
+           "the CONTACT: dashing forward at full stretch, the open right hand thrust out straight ahead at chest height as if to grab a handshake, the back leg stretched out behind",
+           "just after: touching down on the front foot, the body still stretched forward and low, the right arm dropping",
+           "the recovery: skidding to a stop crouched low and leaning FORWARD (never leaning back), the knees bent deep, the right hand low, the left arm with the card out for balance"],
+        d=["the pull-back: crouched low facing the viewer like a sprinter, the knees bent deep, grinning, the right hand drawn back at the right hip, the card in the left hand",
+           "the CONTACT, the dash straight at the viewer: the body thrown forward and DOWN toward the camera (not jumping up), the head low, the open right hand thrust at the viewer, drawn VERY LARGE, LOW at belly height and out to the side of the body, clear of the torso, with a thick dark outline all round it",
+           "just after: the big open hand lower, in front of the right knee, a little smaller, the knees bending",
+           "the recovery: crouched low facing the viewer, the knees bent deep, the arms out to both sides for balance, the card still in the left hand"],
+        u=["the pull-back seen from behind: crouched low like a sprinter, the knees bent deep, the back rounded, the right elbow drawn back",
+           "the CONTACT, the dash away from the viewer: the body stretched forward up the screen, the right arm reaching up past the head, the open hand visible above the shoulder against the background",
+           "just after: landing, the right arm coming down out to the right side, the knees bending",
+           "the recovery seen from behind: skidding to a stop, crouched low, the knees bent deep, the arms out to both sides for balance"])),
+    "de-jurist": ("throw", blow_throw(hand="the right hand", held=" holding a white paper form", out="the white paper form just leaving the fingertips (still touching the hand)", after=", the right hand empty", ready=", the red law book held against her chest with the left hand", rise=", the red law book against her chest in the left hand")),
 }
 # What a figure carries or wears that must not change from sprite to sprite.
 KEEP = {
@@ -280,6 +307,8 @@ KEEP = {
     "boss-manager": "The brown leather folder stays in his LEFT hand in every sprite; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite; his hair is slicked back with no loose curl. ",
     "boss-hr": "Her glasses stay on; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite; her big curly red hair keeps its shape. ",
     "boss-kater": "The hood with its two cat ears keeps its round shape in every sprite, also from behind; the tail is there in every sprite; the cyan eyes glow and the violet tentacles curl from behind the collar. ",
+    "de-recruiter": "The small white business card stays in his LEFT hand, clearly visible, in EVERY sprite (also from behind, where it shows at his left side); his brown quiff keeps its shape; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ",
+    "de-jurist": "The thick dark red law book stays in her LEFT hand, clearly visible, in EVERY sprite (also from behind, where it shows at her left side); her glasses stay on and her grey bun keeps its shape; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ",
 }
 # A second try of a blow picture, `<id>-blow2`, kept beside the first for single poses (fixes "src": "blow2:k"): what was added to the text.
 # ... and poses asked for differently in the second try: (row, pose of the four between ready stance and way back up) -> text.
@@ -394,6 +423,8 @@ HURT_NOTE = {
     "boss-manager": " (the brown leather folder still in his left hand; the violet tentacles still at the collar)",
     "boss-hr": " (the glasses still on; the cream binder still under her left arm)",
     "boss-kater": " (the hood with its two cat ears still round; the tail showing)",
+    "de-recruiter": " (the small white business card still in his left hand; the violet tentacles still at the collar)",
+    "de-jurist": " (ONLY the free right arm moves: the left hand keeps the thick dark red law book against her chest, clearly visible in this sprite; the glasses still on)",
 }
 
 

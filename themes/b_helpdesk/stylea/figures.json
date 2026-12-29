@@ -22449,6 +22449,144 @@
      }
     }
    }
+  },
+  "de-recruiter": {
+   "sheet": "figures/de-recruiter.png",
+   "class": "colleague",
+   "cell": [
+    80,
+    56
+   ],
+   "foot": [
+    40,
+    55
+   ],
+   "cols": 25,
+   "height": 50,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-recruiter-glow.png"
+  },
+  "de-jurist": {
+   "sheet": "figures/de-jurist.png",
+   "class": "colleague",
+   "cell": [
+    80,
+    52
+   ],
+   "foot": [
+    40,
+    51
+   ],
+   "cols": 25,
+   "height": 48,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-jurist-glow.png",
+   "hand": {
+    "s": [
+     30,
+     -26
+    ],
+    "d": [
+     -9,
+     -21
+    ],
+    "u": [
+     14,
+     -46
+    ]
+   }
   }
  }
 }

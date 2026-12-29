@@ -154,6 +154,38 @@
   "src/boss-kater-walk.jpg",
   "ref/pose-strike.png"
  ],
+ "de-recruiter-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-stagiair.png",
+  "ref/de-recruiter-design.png"
+ ],
+ "de-recruiter-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-stagiair.png",
+  "ref/de-recruiter-design.png",
+  "src/de-recruiter-walk.jpg"
+ ],
+ "de-recruiter-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-recruiter-walk.jpg",
+  "ref/pose-strike.png"
+ ],
+ "de-jurist-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-jurist-design.png"
+ ],
+ "de-jurist-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-jurist-design.png",
+  "src/de-jurist-walk.jpg"
+ ],
+ "de-jurist-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-jurist-walk.jpg",
+  "ref/pose-strike.png"
+ ],
  "eerstelijns-blow": [
   "src/eerstelijns-walk.jpg",
   "src/eerstelijns-act.jpg",
@@ -312,6 +344,36 @@
  "boss-kater-hurt": [
   "src/boss-kater-walk.jpg",
   "src/boss-kater-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-recruiter-blow": [
+  "src/de-recruiter-walk.jpg",
+  "src/de-recruiter-act.jpg",
+  "ref/pose-blow-lunge.png"
+ ],
+ "de-recruiter-side": [
+  "src/de-recruiter-walk.jpg",
+  "src/de-recruiter-act.jpg",
+  "ref/pose-side-lunge.png"
+ ],
+ "de-recruiter-hurt": [
+  "src/de-recruiter-walk.jpg",
+  "src/de-recruiter-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-jurist-blow": [
+  "src/de-jurist-walk.jpg",
+  "src/de-jurist-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "de-jurist-side": [
+  "src/de-jurist-walk.jpg",
+  "src/de-jurist-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "de-jurist-hurt": [
+  "src/de-jurist-walk.jpg",
+  "src/de-jurist-act.jpg",
   "ref/pose-hurt.png"
  ],
  "boss-manager-move-memo_ring": [
