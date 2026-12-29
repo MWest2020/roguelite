@@ -166,6 +166,11 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   no shot is shown later than it is (a row of thirteen appeared at full width in one frame).
 - **A burst is one mass** that grows from the wreck: a white knot, cyan, then grey smoke, with
   shards in the prop's own colours; a brief light on the floor. No full-screen flash.
+- **A figure hidden behind furniture** (phase 3): a colleague that stands behind a solid piece of the
+  room's furniture with at least half of its body behind it shows its outline over the piece, a pixel
+  of `#C22670` on its edge and a pixel of ink outside it, only on the piece's own pixels (a
+  Notification behind the mood board was gone entirely; rule 8). `prop_layer.gd` `a_cover`, main.gd
+  `_a_ghost`.
 - Shadows: a flat ellipse of the darkest floor colour under a figure, two pixels high for a
   colleague, three for a boss. No soft shadows.
 

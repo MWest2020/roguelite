@@ -151,3 +151,75 @@ func test_strike_cycle_ticks() -> void:
 	eq(StyleFigures.cycle_ticks(6), 6, "a number: that many")
 	eq(StyleFigures.cycle_ticks(5.0), 5, "a JSON number: that many")
 	eq(StyleFigures.cycle_ticks(null), 0, "none: off")
+
+
+## Phase 3 (an enemy hidden behind furniture is a readability bug, rule 8): the furniture layer
+## names the solid piece in front of a figure that hides at least half its body; a piece behind the
+## figure, a piece that is not solid, or one that hides only its legs names none (main.gd then
+## draws the figure's outline over the piece, `_a_ghost`).
+func test_furniture_in_front_of_a_hidden_figure() -> void:
+	var layer = load("res://game/prop_layer.gd").new()
+	var img := Image.create_empty(40, 42, false, Image.FORMAT_RGBA8)
+	img.fill(Color.WHITE)
+	var piece := Sprite2D.new()
+	piece.texture = ImageTexture.create_from_image(img)
+	piece.centered = false
+	piece.offset = Vector2(-20, -42)
+	piece.position = Vector2(200, 150)
+	piece.set_meta("solid", true)
+	piece.set_meta("obstacle", Rect2(180, 140, 40, 10))
+	layer._sprites.append(piece)
+	# a figure 20 units tall, feet 6 units behind the piece's foot line, right behind it
+	var body := Rect2(195, 124, 12, 20)
+	check(layer.a_cover(body, 144.0, 0.5) == piece, "a small figure right behind the piece: hidden, the piece is named")
+	check(layer.a_cover(body, 151.0, 0.5) == null, "feet in front of the foot line: none")
+	check(layer.a_cover(Rect2(230, 124, 12, 20), 144.0, 0.5) == null, "beside the piece: none")
+	check(layer.a_cover(Rect2(195, 34, 12, 110), 144.0, 0.5) == null, "a tall figure with only its legs behind it: none")
+	piece.set_meta("solid", false)
+	check(layer.a_cover(body, 144.0, 0.5) == null, "a piece that is not solid: none")
+	piece.free()
+	layer.free()
+
+
+## In the game: a Notification (25 pixels) put right behind a solid piece of furniture shows its
+## outline over the piece; moved in front of it, the outline goes.
+func test_a_hidden_colleague_shows_its_outline_in_the_game() -> void:
+	var main = await _start({"god_mode": true, "floor": 4})
+	var sim: CoreSim = main.sim
+	main._started = true
+	main._hud.waiting = false
+	var piece: Sprite2D = null
+	for r in sim.floor.rooms:
+		sim.enter_room(r.id, -1)
+		await tree.process_frame
+		await tree.process_frame
+		for s in main._props._sprites:
+			if s.get_meta("solid", true) and (s.get_meta("obstacle", Rect2()) as Rect2).has_area():
+				piece = s
+				break
+		if piece != null:
+			break
+	if not check(piece != null, "a room of the floor has a solid piece"):
+		await _stop(main)
+		return
+	var t := _def(main, "de_melding")
+	var o: Rect2 = piece.get_meta("obstacle")
+	for e in sim.enemies.count:
+		sim.enemies.alive[e] = 0
+	var k := F.add_enemy(sim, Vector2(o.get_center().x, o.position.y - 16.0), t)
+	sim.enemies.speed[k] = 0.0
+	var seen := false
+	for i in 6:
+		sim.enemies.pos[k] = Vector2(o.get_center().x, o.position.y - 16.0)
+		await tree.process_frame
+		if k < main._a_ghosts.size() and main._a_ghosts[k] != null and main._a_ghosts[k].visible:
+			seen = true
+	check(seen, "behind the piece: its outline shows over it")
+	var gone := true
+	for i in 6:
+		sim.enemies.pos[k] = Vector2(o.get_center().x, o.end.y + 30.0)
+		await tree.process_frame
+		if i > 1 and k < main._a_ghosts.size() and main._a_ghosts[k] != null and main._a_ghosts[k].visible:
+			gone = false
+	check(gone, "in front of it: no outline")
+	await _stop(main)
