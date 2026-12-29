@@ -5646,11 +5646,11 @@ func _a_free(at: Vector2, fid: String, rank: int) -> void:
 	fs.self_modulate.a = 1.0
 	fs.z_index = 0
 	fs.visible = true
-	# (its shadow stays under it, as when it was possessed, and leaves with it)
+	# (its shadow stays under it, as when it was possessed, and leaves with it; a group's as wide)
 	var sh := _shadow_child(fs)
 	sh.position = Vector2(0, -1)
 	sh.rotation = 0.0
-	sh.scale = Vector2.ONE
+	sh.scale = Vector2(float(_afig.meta(fid).get("shadow", 1.0)), 1.0)
 	sh.material = mat
 	var span := float(StyleFigures.LEN["freed"]) * (1.6 if rank >= 2 else 1.0)
 	_a_freed.append([fs, 0.0, span, fid, row])

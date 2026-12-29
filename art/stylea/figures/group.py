@@ -495,8 +495,9 @@ def compose(gid, parts_meta, fx=None):
     if hp:
         i = g["parts"].index(g["hand"])
         meta["hand"] = {f: [int(hp[f][0]) * (-1 if i in g["flip"].get(f, []) else 1) + g["dx"][f][i], int(hp[f][1]) + g["dy"][f][i]] for f in FACINGS if f in hp}
-    # (the shadow under the whole file: as wide as the group, against a boss's own; game/main.gd reads it)
-    meta["shadow"] = round(min(max((max(g["dx"]["d"]) - min(g["dx"]["d"]) + 30) / 53.0, 1.0), 3.0), 2)
+    # (the shadow under the whole file: as wide as the group, against the boss shadow style A draws
+    # (26 units, 26 x 4/3 buffer pixels: game/main.gd _shadow_child); game/main.gd reads it)
+    meta["shadow"] = round(min(max((max(g["dx"]["d"]) - min(g["dx"]["d"]) + 30) / (26.0 * 4.0 / 3.0), 1.0), 3.0), 2)
     return meta
 
 

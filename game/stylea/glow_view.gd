@@ -316,6 +316,8 @@ var _remaps := {}
 var _remap_look := ""
 ## The light's numbers of the Helpdesk (light.json `geo`); `_geo` is the department's in use.
 var _geo0 := {}
+## Phase 2: the look's `no_pool` pieces (light.json look_geo), as a set.
+var _no_pool := {}
 ## The light's own numbers (light.json `geo`, art/stylea/room/light.py GEO).
 var _geo := {}
 ## The pass's rectangle in buffer pixels (the room between its side walls).
@@ -409,6 +411,10 @@ func _build(colours: PackedColorArray, lut: Texture2D) -> void:
 ## The light's own numbers as the shader's uniforms (geo: light.json `geo`, a department's
 ## `look_geo` over it).
 func _apply_geo(hues: Array) -> void:
+	# (the pieces whose screens throw no pool on this look's floor, as a set: looked up per piece)
+	_no_pool.clear()
+	for r in _geo.get("no_pool", []):
+		_no_pool[str(r)] = true
 	# (the shader's falloffs and its edge have seven points each: a shorter list ends at nothing)
 	var ft := PackedFloat32Array()
 	var fv := PackedFloat32Array()
@@ -627,11 +633,10 @@ func _piece(rel: String, at: Vector2, flip: bool, strength: float, lights: Array
 			shades.append(Vector4(x0 - 1.0, maxf(foot_y - 1.0, FLOOR_Y), x1 + 1.0, minf(foot_y + 3.0, floor_end)))
 	var on_floor := Vector4(FLOOR_Y, floor_end, 0.0, 0.0)
 	var wh: Array = _geo.get("wall_halo", [44.0, 24.0, 0.62, 1.0])
+	# (phase 2: a department may give a screen no pool on its floor, light.json look_geo `no_pool`:
+	# a white and red screen threw a tan pool on HR's carpet; its wall and prop halos stay)
+	var pool_ok: bool = not _no_pool.has(rel)
 	for s in e.get("screens", []):
-		# (phase 2: a department may give a screen no pool, light.json look_geo `no_pool`: a white
-		# and red screen threw a tan pool on HR's carpet)
-		if rel in _geo.get("no_pool", []):
-			break
 		var sx: float = p.x + (w - float(s[0]) if flip else float(s[0]))
 		var sy: float = p.y + float(s[1])
 		if sx < 16.0 or sx >= size.x - 16.0 or sy < 4.0 or sy >= floor_end:
@@ -644,7 +649,8 @@ func _piece(rel: String, at: Vector2, flip: bool, strength: float, lights: Array
 		var past := float(_geo.get("pool_past", 6.0))
 		var rx := minf(float(pool[0]), (x1 - x0) / 2.0 + past)
 		var px := minf(maxf(sx, x0 + rx - past), x1 - rx + past)
-		lights.append([Vector4(px, foot_y, rx, pool[1]), Vector4(ELLIPSE, hue, float(pool[2]) * k, pool[3]), Vector4(maxf(foot_y, FLOOR_Y), floor_end, 0.0, 0.0)])
+		if pool_ok:
+			lights.append([Vector4(px, foot_y, rx, pool[1]), Vector4(ELLIPSE, hue, float(pool[2]) * k, pool[3]), Vector4(maxf(foot_y, FLOOR_Y), floor_end, 0.0, 0.0)])
 		if sy < FLOOR_Y:
 			lights.append([Vector4(sx, sy + 2.0, wh[0], wh[1]), Vector4(ELLIPSE, hue, float(wh[2]) * k, wh[3]), Vector4(0.0, FLOOR_Y, 0.0, 0.0)])
 		elif rel.begins_with("props/"):
