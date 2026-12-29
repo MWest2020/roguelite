@@ -145,3 +145,10 @@ The light: `light.py` `LOOK_RAMPS` gives each department its own table (`light.j
 - **Marketing** (`src/furniture-marketing.jpg`): a violet lounge sofa with a coffee table (`meeting-table.png`), a product display with a roll-up banner (`copier-station.png`), a mood board on an easel (`planter.png`).
 - **Model:** agy `generate_image`, `gen.sh`; 29 Dec 2026; references `frames/frame-a-pixel-office.jpg`, `slices/src/room-a.jpg`. **Tries:** open one; HR and Marketing two each (the first of each failed at the service, no capacity). **Prompts:** `prompts/furniture-<look>.txt` (no text, letters or logos; no game, studio or artist named).
 - **Edits:** none on the pictures. The build reads them with a median of five picture pixels away from the key (JPEG noise in the flat desk tops came out as blotches of two beiges), without the peach beiges (and on Marketing's, the desk beiges: its white plinth came speckled), the ink outline as for all furniture.
+
+### After the gate of floor 4, round 1 (29 Dec 2026)
+
+- Marketing's floor has no diagonal stripes any more (one-pixel cyan lines read as the hero's shot trails); its identity is the whole-tile variation, the walls and its own furniture.
+- The ring light throws a faint cool pool, not an amber one (it read olive on the teal); the violet screen's halo is the violet `#9558C0`, not the pink-grey `#75617F`.
+- A beam's end and edge in a department fall off steeply (`look_geo` `falloff`, `falloff_side`, `edge`), so they end in a seam of two or three pixels, not a fringe of dither.
+- HR and Marketing put one of their own pieces (the interview table; the mood board) in the back-wall row in two rooms of three and always in the boss room, at the first free place (`game/room_view.gd` `A_SET`); a closet's or a hall's inner walls carry a piece of the department's wall besides the clock (`room/<look>/wall-a.png`: a night-city window, the sunset, the sticky notes).
