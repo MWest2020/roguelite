@@ -490,7 +490,11 @@ Opus on every line, every round)
 | 3 | O 6.8, a 5 | O 6.7, a 5 | O 7.3, a 5 | O 8.0, a 7 | O 6.2, a 4 | O 6.9, a 5 | O 6, a 3 (in game) |
 | 4 | O 7.4, a 6 | O 7.6, a 5 | O 7.4, a 5 | O 8.2, a 7 | O 7.1, a 4 | O 7.5, a 5 | O 6.5, a 3.5 |
 | 5 | O 7.4, a 6 | O 7.8, a 6 | O 7.6, a 5 | O 8.1, a 7 | O 7.2, a 5 | O 7.6, a 6 | O 7.2, a 4 |
-MOTION4
+| motion again (a third pass of drawings) | | | | | | | O 7.0, a 4 |
+
+Motion went 5.5, 6, 6.5, 7.2, 7.0 with Opus (the last two within a reviewer's own spread: the
+fourth round saw the bosses at full size for the first time) and 4, 3, 3.5, 4, 4 with agy. The
+drawing and stance of the figures against frame A: 8 with Opus in the last round.
 
 **At 8:** the icons. **Under 8:** everything else, by 0.2 to 0.8 with Opus and by two to three
 points with agy. Every round each reviewer is new and finds what the last one did not; the gain
@@ -513,9 +517,12 @@ per round has come down to a few tenths. The reviews are kept in full
 - **Worn items:** the hitbox marker (a 3 x 3 orange dot drawn by the HUD over everything) reads
   as a pasted square on the hero; Hank's mask from the front; glasses in profile; mutations in
   profile; held items beside Hank's fist; too many pieces at once on one torso.
-- **Motion:** props that appear, vanish or change hands between frames; strikes that lose
-  force from the front and behind; held windups that barely move; the Kater's nap without an
-  in-between.
+- **Motion:** the body mechanics are mostly at the bar (walks, hits, side strikes). What is
+  not is continuity between drawings that were generated as separate pictures: a prop that
+  vanishes or changes hands (the Manager's book, HR's folder, the Intern's cup), skin that
+  changes colour between poses (HR's legs, the Manager's face, the Kater in his nap), back
+  strikes without a way down, the Kater's nap without an in-between. This is hand work per
+  frame now, not another generation.
 
 **One decision for Mark: the palette.** The lock says 96 colours. Seven more (the in-between
 tones above) would let light tint the floor softly instead of by pattern, which is what both
