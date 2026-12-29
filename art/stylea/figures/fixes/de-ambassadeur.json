@@ -39,8 +39,12 @@
    "13": "hurt:4",
    "22": "hurt:4",
    "18": "hurt:6",
-   "21": "keep",
-   "12": "blow:3"
+   "21": "fix:7",
+   "12": "fix:7",
+   "16": "fix:1",
+   "10": "fix:2",
+   "11": "fix:3",
+   "20": "fix:5"
   }
  },
  "own_head": {
@@ -61,6 +65,7 @@
    11,
    12,
    13,
+   16,
    18,
    20,
    21,
@@ -94,5 +99,5 @@
    ]
   ]
  },
- "note": "The Brand Ambassador holds ONE blank sign on a stick in BOTH hands in every drawing (no flag), so it cannot change hands; his blow is a two-handed slam with the sign (amb_chant; the march dash plays it too). The action drawings keep their own heads (the walk's head region holds the sign: a swapped head brought a second sign). Hits: the side recoil, the front and back stagger; the recovery is the way back up (no long crouch); the back row's way back up by rule (the drawing had the sign on the wrong side). The sign's whites are props for drift.py; the side contact's and the front in-between's faces were checked by eye (tone_ok: the brown hair sits in the skin ramps). mirror_du false."
+ "note": "The Brand Ambassador holds ONE blank sign on a stick in BOTH hands in every drawing (no flag), so it cannot change hands; his blow is a two-handed slam with the sign (amb_chant; the march dash plays it too). The action drawings keep their own heads (the walk's head region holds the sign: a swapped head brought a second sign). Hits: the side recoil, the front and back stagger; the recovery is the way back up (no long crouch); the back row's way back up by rule (the drawing had the sign on the wrong side). The sign's whites are props for drift.py; the side contact's and the front in-between's faces were checked by eye (tone_ok: the brown hair sits in the skin ramps). mirror_du false. From behind his slam is the <id>-fix picture (gate of floor 4: the blow picture's back row swung the sign over the other shoulder from the walk): the way in, the windup, the slam, just after, the recovery and the way back up, all on his left side as in the back walk."
 }

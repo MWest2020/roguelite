@@ -837,6 +837,11 @@
   "src/de-moderator-act.jpg",
   "src/de-moderator-blow.jpg"
  ],
+ "de-ambassadeur-fix": [
+  "src/de-ambassadeur-walk.jpg",
+  "src/de-ambassadeur-act.jpg",
+  "src/de-ambassadeur-blow.jpg"
+ ],
  "de-printer-walk": [
   "frames/frame-a-pixel-office.jpg",
   "ref/slice-klant.png",
