@@ -422,8 +422,12 @@ def pieces() -> dict:
     """Per kit picture: its screens and the span of its feet (first and last solid column of its
     lowest four rows, and how many rows of the picture are empty under them)."""
     out = {}
-    for folder in ("room", "props"):
+    # (phase 2: a department's own furniture, room/<look>/<piece>.png; not its bases)
+    looks = [f"room/{d.name}" for d in sorted((OUT / "room").iterdir()) if d.is_dir()]
+    for folder in ["room", "props"] + looks:
         for p in sorted((OUT / folder).glob("*.png")):
+            if p.name.startswith(("base", "front-wall", "inner-")):
+                continue
             rel = f"{folder}/{p.name}"
             a = np.asarray(Image.open(p).convert("RGBA"))
             if a.shape[1] >= 640 or not (a[..., 3] > 0).any() or (a[..., 3] > 0).all():

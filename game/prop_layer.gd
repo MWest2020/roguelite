@@ -47,10 +47,19 @@ func _rebuild() -> void:
 			return
 		tdef = pack.room_templates[_room.template]
 	var kit: Dictionary = pack.meta.get("room", {})
+	# Style A, phase 2: a department's own piece of furniture by path (stylea/room/<look>/<piece>.png,
+	# the same size and footprint as the Helpdesk's: the Core's obstacles do not change).
+	var look := str(sim.band.get("look", "")) if GameView.style_a and sim.floor_mode else ""
 	for p in tdef.get("props", []):
 		var rel: String = kit.get(p.get("sprite", ""), "")
 		if rel.is_empty():
 			continue
+		var own := false
+		if not look.is_empty():
+			var alt := rel.get_base_dir().path_join(look).path_join(rel.get_file())
+			if pack.has_style(alt):
+				rel = alt
+				own = true
 		var flip: bool = bool(p.get("flip", false)) != _room.mirrored
 		var tex := _texture(rel, flip)
 		if tex == null:
@@ -68,7 +77,9 @@ func _rebuild() -> void:
 		s.set_meta("obstacle", _obstacle_under(foot_w))
 		if GameView.style_a:
 			s.set_meta("a_piece", [rel, flip])
-			_a_companions(str(p.get("sprite", "")), s, flip)
+			# (a department's own piece brings its own chairs and dividers)
+			if not own:
+				_a_companions(str(p.get("sprite", "")), s, flip)
 		sort_root.add_child(s)
 		_sprites.append(s)
 

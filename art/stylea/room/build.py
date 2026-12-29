@@ -144,6 +144,9 @@ def pieces(name: str, want: int, join: float = 10.0, order: str = "rows", coarse
     def key(i: int) -> tuple:
         row = int(np.argmin([abs(boxes[i][0].stop - ln) if boxes[i][0].stop <= ln + 30 else 1e9 for ln in lines])) if order == "rows" else 0
         row = min(range(len(lines)), key=lambda k: abs(boxes[i][0].stop - lines[k]) if boxes[i][0].stop >= lines[k] - 1 else abs(boxes[i][0].stop - lines[k]) + 0.5)
+        if order == "halves3":
+            # (a sheet of three rows of one: the third the piece's middle is in)
+            row = int(3 * (boxes[i][0].start + boxes[i][0].stop) / 2 / img.shape[0])
         if order == "halves":
             # (phase 2: a sheet of two rows whose pieces hang at different heights: the row is the half the piece's middle is in)
             row = int((boxes[i][0].start + boxes[i][0].stop) / 2 > img.shape[0] / 2)
@@ -770,6 +773,34 @@ def spill(s: np.ndarray, sx: int, sy: int, hue: str) -> np.ndarray:
     return out
 
 
+# Phase 2: a department's own furniture, by path (stylea/room/<look>/<piece>.png): the same size
+# as the Helpdesk's piece it replaces, so it covers the same obstacle (game/prop_layer.gd and
+# game/room_view.gd look there first). Per look: [the piece's file, its width, height] in the
+# order of its generated sheet (src/furniture-<look>.jpg, three rows of one).
+LOOK_FURNITURE = {
+    "open": [("workstation", 116, 56), ("workstation-back", 116, 56), ("meeting-table", 124, 52)],
+    "hr": [("meeting-table", 124, 52), ("planter", 52, 56), ("copier-station", 108, 60)],
+    "marketing": [("meeting-table", 124, 52), ("copier-station", 108, 60), ("planter", 52, 56)],
+}
+
+
+def look_furniture(look: str) -> dict:
+    """A department's furniture from its sheet, each at the size of the piece it replaces (its
+    width; its height by the same factor, no taller than the piece, on a canvas of the piece's size)."""
+    try:
+        got = pieces(f"furniture-{look}", len(LOOK_FURNITURE[look]), 3, order="halves3")
+    except SystemExit as e:
+        print(f"  {e}")
+        return {}
+    out = {}
+    for (name, w, h), p in zip(LOOK_FURNITURE[look], got):
+        f = fit(p, w)
+        if f.shape[0] > h:
+            f = fit(p, round(p.shape[1] * h / p.shape[0]), h)
+        out[f"room/{look}/{name}.png"] = canvas(finish(f), w, h)
+    return out
+
+
 def companions() -> dict:
     """What stands with the kit's desks in style A (view only, no obstacle: game/room_view.gd
     and game/prop_layer.gd place them): an office chair from behind, from the front and from
@@ -926,6 +957,7 @@ def main() -> None:
             if check:
                 Image.fromarray(img).resize((W * 2, H * 2), Image.NEAREST).save(CHECK / f"{look}-{name}.png")
         pics[f"room/{look}/front-wall.png"] = front_wall(look)
+        pics.update(look_furniture(look))
         # (what glows on the wall, per base: read by light.py into light.json look_geo base_lights)
         lights = {}
         for v in range(3):
