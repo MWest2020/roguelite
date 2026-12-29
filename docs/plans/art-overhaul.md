@@ -651,6 +651,41 @@ scoring round.
 | The Intern | ran facing the viewer while he went sideways: the image model drew his side walk front-on (and did again in a new try) | his side walk is the hunched profile of his held windup over the rig's legs (fixes `i-profile`) |
 | Held stick | drawn as hundreds of one-pixel rectangles a frame | one picture, baked once, the same pixels (a test compares them) |
 
+### Phase 2, floor 2: the open-plan office (29 Dec 2026)
+
+Mark played floor 1 in style A (mail, 29 Dec 2026, 13:10): "Awesome. Mutaties en alles blijft? Werk
+maar uit." Yes: style A stays a view; seeds, goldens and every mechanic are the game's. Floor 2 is
+the first floor converted after floor 1, with every lesson of 1b-1d applied from the start, by six
+pipelines side by side (figures in pairs, the room kits, the integrator's engine work).
+
+**What was built** (PR #167)
+
+| | In style A | How |
+|---|---|---|
+| Figures | the Project Manager, the Scrum Master, the Developer, the Programmer, the Printer (class "small", 40 px), the Ambitious Trainee (boss, 67-68 px; dash, networking and overtime ring as moves), the Recruiter (her summon) and the Lawyer (floor 3's, built in the same pass) | agy generate_image (walk, act, side, blow, hurt, fix pictures), the build, hand fixes as data; the Printer walks by rule (`waddle()`) so its face never flickers |
+| Rooms | the kits of three departments (open plan, HR, Marketing): bases, bare bases and inner walls for closets and halls, front walls, wall decor from generated sheets, a sconce or ring light in every base, a light table per department | `art/stylea/room/`; `light.json` `looks` and `look_geo`, swapped by `glow_view.gd` with the floor's look |
+| Shots | code, page, doom, toner, like, flash, KPI, objection, spore | `art/stylea/things/fx.py` |
+| Engine (view only) | skins (corruption stage 1, a boss's phase) by rule; `mirror_du` (a one-hand prop is never mirrored from the front or behind); freed leave and summons arrive by flicker; a ring and a slam's ring under the figures until clear; shields thin and violet; a hurried colleague's ring violet; the white hit frame and the recoil rate-limited; a blocked figure stands instead of walking on the spot; a say box from another room ends in a fight; figure shadows on a department floor in its own flat dark | `game/stylea/figures.gd`, `game/main.gd`, `game/stylea/shots.gd`, `game/fx_view.gd`, `game/hud.gd` |
+
+**The gate** (target: floor 1's level or better; O = Opus, a = agy, P/F as before; fresh reviewers each round)
+
+| Round | Rooms, light | Shots, effects | Motion (cast) | Overall |
+|---|---|---|---|---|
+| 1 | O 6.5/6, a 6/5.5 | O 7/6, a 7/6 | O 6.5/6, a 7/6 | O 6.5/6, a 6.5/5.5 |
+| 2 | O 6.5/6, a 6.5/6 | O 8/7.5, a 7.5/7.5 | O 7/7, a 6.5/5.5 | O 7/6.5, a 6.5/6 |
+| 3 | O 7/6.5, a 6/5.5 | O 7/6.5, a 7.5/7 | O 7.5/7, a 7/6.5 | O 7/7, a 6.5/6 |
+| 4 | O 7/6.5, a 6.5/6 | O 7.5/7, a 8/7.5 | O 7/7, a 7.5/7 | O 7/6.5, a 7.5/7 |
+
+Floor 1 ended at Opus 7/6.5 overall (gate 3 of 1c); floor 2 is at that level, agy higher than it has
+been on any floor. The gain flattened in round 4 (a fresh reviewer each round moves a line by half a
+point either way), so floor 2 ships here. Reviews: `~/.local/state/experiments/roguelite-stylea-phase2/f2-r*/`.
+
+**Left on floor 2** (round 4): the department's own floor furniture (desk islands; waits on images);
+the Ambitious Trainee's flinch drawing turns her for a frame and her front head is a little wider
+than her 3/4 one; long idle holds read as stopped frames (the breath is one pixel); a dealt KPI fan
+thrown downwards from a low hand starts below her feet (the 1d rule keeps a shot never behind its
+true place); the Programmers' narrow burst overlaps in flight (the game's own spread).
+
 ### What is left, per floor
 
 Counted from `floors.json` and `stylea/figures.json` (colleagues include a floor's elite groups).
