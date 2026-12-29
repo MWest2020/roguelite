@@ -544,6 +544,16 @@ FIX = {
         ("u", ["{ready} (seen from behind), the black keyboard under his left arm on the picture's LEFT", "the pull-back seen from behind: the right hand with the key caps pulled back LOW beside the right hip on the picture's RIGHT, toward us, the elbow sticking out to the right, the keyboard under the left arm on the picture's LEFT",
                "the CONTACT, the throw away from the viewer: the torso turned three-quarter to the right (the back and a little of the right flank, never the face), the right arm fully extended diagonally UP and OUTWARD to the right, reaching clearly PAST the outline of the head, the hand open, small grey key caps flying away up the screen; the keyboard still under the left arm on the picture's LEFT",
                "just after the throw, seen from behind: the right arm coming down, pointing out to the right side at shoulder height, the hand empty, the keyboard still under the left arm on the picture's LEFT"])]),
+    "de-recruiter-fix": dict(fid="de-recruiter", ref="blow", keep="The small white business card stays in his LEFT hand in every sprite (from the front on the picture's right, from behind on the picture's left); the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. Every pose stands UPRIGHT on its feet: never kneeling, never on hands and knees, never crouched low. ", rows=[
+        ("s", ["{ready}", "just after the dash, seen from the side: still UPRIGHT, carried forward by the run, one foot planted ahead, the knees a little bent, the body leaning forward, the right arm swinging down, the card in the left hand",
+               "the recovery: an off-balance stumble on his feet, UPRIGHT (the head as high as in the walk, only the knees bent), one foot stepped forward to catch himself, the body tipping forward, both arms out for balance, the card in the left hand",
+               "the way back up: straightening, the feet apart, the shoulders coming up, the arms coming back to the sides"]),
+        ("d", ["{ready}", "just after the dash, facing the viewer: still UPRIGHT, one foot planted toward the viewer, the knees a little bent, the right hand swinging down at the right hip, the card in the left hand",
+               "the recovery facing the viewer: an off-balance stumble on his feet, UPRIGHT (the head nearly as high as standing, only the knees bent), the feet apart, both arms out to the sides for balance, the card in the left hand",
+               "the way back up facing the viewer: straightening, the arms coming back to the sides"]),
+        ("u", ["{ready} (seen from behind)", "just after the dash, seen from behind: still UPRIGHT, one foot planted ahead away from us, the right arm coming down on the picture's right, the card in the left hand on the picture's left",
+               "the recovery seen from behind: an off-balance stumble on his feet, UPRIGHT, only the knees bent, both arms out to the sides for balance, the card in the left hand on the picture's left",
+               "the way back up seen from behind: straightening, the arms coming back to the sides"])]),
 }
 
 
