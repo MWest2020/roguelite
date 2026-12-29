@@ -43,7 +43,7 @@
    5.0
   ],
   "joint": -2,
-  "raise": 1.5,
+  "raise": 1.8,
   "arm_w": 5,
   "upper": {
    "s": [
@@ -57,9 +57,16 @@
     5
    ]
   },
-  "ready_own_legs": true
+  "ready_own_legs": true,
+  "edge": "#56607A",
+  "toe": "#6A7182"
  },
  "walk_headswap": [
   "s"
- ]
+ ],
+ "foot": {
+  "s": {
+   "22": "body"
+  }
+ }
 }
