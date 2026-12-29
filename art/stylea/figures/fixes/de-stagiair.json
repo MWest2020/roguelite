@@ -12,6 +12,13 @@
    3.8
   ],
   "raise": 1.5,
-  "still": "R"
+  "still": "R",
+  "ready_own_legs": true
+ },
+ "lift": {
+  "d": {
+   "11": 0,
+   "20": 0
+  }
  }
 }

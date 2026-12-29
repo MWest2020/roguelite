@@ -29,15 +29,22 @@
   "mirror_leg_d": true,
   "upper": {
    "s": [
-    0,
-    1,
-    2,
     5,
+    5,
+    1,
     4,
+    0,
+    0,
     4,
-    6,
-    7
+    1
    ]
+  },
+  "ready_own_legs": true
+ },
+ "blow2_per": 8,
+ "src": {
+  "u": {
+   "10": "blow2:2"
   }
  }
 }

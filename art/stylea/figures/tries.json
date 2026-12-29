@@ -18,5 +18,17 @@
  "boss-hr-walk": "two. The first sheet (28 Dec) followed the game's older sprite: a head a third of the body, a stubby body, a neutral stance; both reviewers of the quality gate named it first. Made again in style frame A's proportions (the slice's approved sheet as the proportion reference, the older sprite for the costume only).",
  "boss-hr-act": "two (made again after the second walk sheet).",
  "boss-kater-walk": "two. The first sheet (28 Dec) followed the game's older sprite: a head a third of the body, a stubby body, a neutral stance; both reviewers of the quality gate named it first. Made again in style frame A's proportions (the slice's approved sheet as the proportion reference, the older sprite for the costume only).",
- "boss-kater-act": "two (made again after the second walk sheet)."
+ "boss-kater-act": "two (made again after the second walk sheet).",
+ "eerstelijns-side": "four. A layout of two rows of three with no pose guide came back near the front view with a head a third of the body, twice; with a pose guide but the words 'lean, four heads tall, the head a quarter' the head came back too small; the fourth names the walk sheet's real proportions.",
+ "hotdesker-side": "two (the first with the 'head a quarter' wording: too small a head).",
+ "sysadmin-side": "two (the first with the 'head a quarter' wording: too small a head).",
+ "hotdesker-hurt": "two. The first dropped the coffee cup in the recoil; the second says the cup in every pose's own text.",
+ "sysadmin-hurt": "three. The glasses went in the recoil and the stagger; the text says them in every pose.",
+ "de-stagiair-hurt": "two. The first dropped the coffee cup in the recoil and the stagger.",
+ "de-postbode-hurt": "three. The parcel under the arm went when both arms flew; the third has only the free arm move.",
+ "boss-kater-blow": "two. The first came with eight poses in the front and back rows (the walk sheet's grid).",
+ "vera-blow2": "the second try of vera-blow, with the cable named for poses 2-6; only its front recovery is used (the first try's contact reads better).",
+ "boss-kater-mv-kater_nap": "one; it came with eight poses a row (yawn twice, asleep, waking, sitting, rubbing an eye, walking, standing); five are used (`mv_grid`).",
+ "boss-hr-mv-mandatory_training": "one; it came with eight poses a row; five are used per row (`mv_grid`).",
+ "de-klant-blow2": "a second try of de-klant-blow with the back view's pull-back asked low at the hip; it came with eight poses a row; only the back row's third pose is used (the pull-back, column 10)."
 }

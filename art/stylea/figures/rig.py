@@ -19,7 +19,7 @@ from scipy import ndimage as ndi
 INK = (0x14, 0x12, 0x1C)
 SKIN = [(0x7A, 0x4A, 0x3A), (0xB8, 0x76, 0x5A), (0xE0, 0xA0, 0x7A), (0xF6, 0xC8, 0xA0), (0xFF, 0xE4, 0xC8)]
 # The bob per phase (rows the body is lower): contact, down, passing, up, twice.
-BOB = [0, 1, 0, -1, 0, 1, 0, -1]
+BOB = [0, 1, 0, 0, 0, 1, 0, 0]        # (one pixel in all: lowest as the weight comes down)
 
 
 def _hex(c):
@@ -206,17 +206,19 @@ def side_walk(uppers, cfg, snap):
         pad, top = 24, 2
         ground = h_ref + top                        # the row under the soles
         canvas = np.zeros((ground, s.shape[1] + 2 * pad, 4), np.uint8)
-        hy = ground - H + bob + joint
+        crouch = int(cfg.get("crouch_now", 0)) if stand else 0      # (the ready stance: the hips lower, the knees bent)
+        hy = ground - H + bob + joint + crouch
         hx = pad + hipx
         for far in (True, False):
             p = (k + 4) % 8 if far else k
-            sx, sl, sp = (SIDE_X[p], SIDE_LIFT[p], SIDE_PITCH[p]) if not stand else ((0.45 if far else -0.1), 0.0, 0.0)
+            stance = cfg.get("stance_now", (0.45, -0.1))
+            sx, sl, sp = (SIDE_X[p], SIDE_LIFT[p], SIDE_PITCH[p]) if not stand else ((stance[0] if far else stance[1]), 0.0, 0.0)
             ax = hx + sx * A + (0.6 if far else -0.4)
             ay = ground - shoe_drop(sp, shoe[2]) - sl * cfg.get("lift", 1.0) - (gap if far else 0.0)
             draw_leg(canvas, (hx + (0.8 if far else -0.4), hy), (ax, ay), sp, far_bands if far else bands,
                      far_shoe if far else shoe, w, (H - 3.1 - joint) / 2.0)
         # the body on top, moved by the bob
-        reg = canvas[top + bob:top + bob + s.shape[0], pad:pad + s.shape[1]]
+        reg = canvas[top + bob + crouch:top + bob + crouch + s.shape[0], pad:pad + s.shape[1]]
         mm = m[:reg.shape[0]]
         reg[mm] = s[:reg.shape[0]][mm]
         f, ax = trim(dewhisker(canvas), pad + hipx)
@@ -401,7 +403,22 @@ def front_walk(base, cfg, snap, back=False):
             arm = col[:rws.max() + 1]
             new = _squash(arm, -n, 0.2, 0.8)
             col[:] = 0
-            col[:new.shape[0]] = new[:col.shape[0]]
+            # (the shoulder goes with the arm: a pixel lower on the arm that swings to the camera, a pixel higher on the other)
+            dy = (1 if n > 0 else -1) if cfg.get("shoulder_shift", True) and abs(n) >= 2 else 0
+            if dy >= 0:
+                mrows = min(new.shape[0], col.shape[0] - dy)
+                col[dy:dy + mrows] = new[:mrows]
+                if dy:
+                    # (the row the shoulder left: the body's own colour of the row under it, so no notch shows)
+                    top = col[1].copy()
+                    inner = slice(1, None) if side == 0 else slice(None, -1)
+                    col[0][inner] = top[inner]
+            else:
+                mrows = min(new.shape[0] - 1, col.shape[0])
+                col[:mrows] = new[1:1 + mrows]
+                up_row = body[sh - 1, cols_]
+                free = up_row[..., 3] == 0
+                up_row[free] = new[0][free]
         bm = body[..., 3] > 0
         full = np.concatenate([np.zeros_like(canvas[:2]), canvas[:h]], 0)       # two spare rows on top
         reg = full[2 + bob:2 + bob + h]
