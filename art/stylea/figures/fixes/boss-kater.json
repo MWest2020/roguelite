@@ -21,14 +21,15 @@
     3,
     2,
     6,
-    7,
-    7,
+    4,
+    4,
     6,
     2
    ]
   },
   "ready_own_legs": true,
-  "edge": "#99AFBA"
+  "edge": "#99AFBA",
+  "mirror_leg_d": true
  },
  "move_own_head": [
   "kater_nap"
@@ -81,6 +82,604 @@
     12,
     -40
    ]
+  },
+  {
+   "tag": "k-mug8",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     8
+    ]
+   ],
+   "box": [
+    -5,
+    -12,
+    9,
+    1
+   ],
+   "colours": [
+    "#FFFFFF",
+    "#F4F1E8",
+    "#DCE6EC",
+    "#C4C8CC",
+    "#6F4B32",
+    "#413917",
+    "#8D6036"
+   ]
+  },
+  {
+   "tag": "k-mug8",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    0,
+    7
+   ],
+   "box": [
+    13,
+    -30,
+    31,
+    -11
+   ],
+   "to": [
+    [
+     0,
+     8
+    ]
+   ],
+   "at": [
+    -10,
+    -18
+   ]
+  },
+  {
+   "tag": "k-mug8",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    [
+     1,
+     8
+    ]
+   ],
+   "box": [
+    -28,
+    -17,
+    -14,
+    -3
+   ]
+  },
+  {
+   "tag": "k-mug8",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    1,
+    0
+   ],
+   "box": [
+    -39,
+    -29,
+    -22,
+    -9
+   ],
+   "to": [
+    [
+     1,
+     8
+    ]
+   ],
+   "at": [
+    -36,
+    -22
+   ]
+  },
+  {
+   "tag": "k-mug8",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    [
+     2,
+     8
+    ]
+   ],
+   "box": [
+    6,
+    -16,
+    22,
+    -2
+   ]
+  },
+  {
+   "tag": "k-mug8",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    2,
+    0
+   ],
+   "box": [
+    16,
+    -30,
+    39,
+    -8
+   ],
+   "to": [
+    [
+     2,
+     8
+    ]
+   ],
+   "at": [
+    6,
+    -24
+   ]
+  },
+  {
+   "tag": "k-mug9",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    0,
+    7
+   ],
+   "box": [
+    13,
+    -30,
+    31,
+    -11
+   ],
+   "to": [
+    [
+     0,
+     9
+    ]
+   ],
+   "at": [
+    -24,
+    -34
+   ],
+   "under": true
+  },
+  {
+   "tag": "k-mug9",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    1,
+    0
+   ],
+   "box": [
+    -39,
+    -29,
+    -22,
+    -9
+   ],
+   "to": [
+    [
+     1,
+     9
+    ]
+   ],
+   "at": [
+    -27,
+    -32
+   ],
+   "under": true
+  },
+  {
+   "tag": "k-mug9",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    2,
+    0
+   ],
+   "box": [
+    16,
+    -30,
+    39,
+    -8
+   ],
+   "to": [
+    [
+     2,
+     9
+    ]
+   ],
+   "at": [
+    0,
+    -32
+   ],
+   "under": true
+  },
+  {
+   "tag": "k-mug0",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     0
+    ]
+   ],
+   "box": [
+    -40,
+    -29,
+    -23,
+    -8
+   ]
+  },
+  {
+   "tag": "k-mug0",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    0,
+    1
+   ],
+   "box": [
+    -40,
+    -29,
+    -23,
+    -8
+   ],
+   "to": [
+    [
+     0,
+     0
+    ]
+   ],
+   "at": [
+    -30,
+    -34
+   ],
+   "under": true
+  },
+  {
+   "tag": "k-mug0",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    [
+     1,
+     0
+    ]
+   ],
+   "box": [
+    -39,
+    -29,
+    -22,
+    -9
+   ]
+  },
+  {
+   "tag": "k-mug0",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    1,
+    1
+   ],
+   "box": [
+    -39,
+    -29,
+    -22,
+    -9
+   ],
+   "to": [
+    [
+     1,
+     0
+    ]
+   ],
+   "at": [
+    -29,
+    -33
+   ],
+   "under": true
+  },
+  {
+   "tag": "k-mug0",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    [
+     2,
+     0
+    ]
+   ],
+   "box": [
+    16,
+    -30,
+    39,
+    -8
+   ]
+  },
+  {
+   "tag": "k-mug0",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    2,
+    1
+   ],
+   "box": [
+    16,
+    -30,
+    39,
+    -8
+   ],
+   "to": [
+    [
+     2,
+     0
+    ]
+   ],
+   "at": [
+    3,
+    -34
+   ],
+   "under": true
+  },
+  {
+   "tag": "k-kb",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    0,
+    27
+   ],
+   "box": [
+    6,
+    -22,
+    26,
+    -8
+   ],
+   "to": [
+    [
+     0,
+     28
+    ]
+   ],
+   "at": [
+    -22,
+    -13
+   ],
+   "under": true
+  },
+  {
+   "tag": "k-kb",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    1,
+    27
+   ],
+   "box": [
+    -17,
+    -24,
+    -3,
+    -10
+   ],
+   "to": [
+    [
+     1,
+     28
+    ]
+   ],
+   "at": [
+    -24,
+    -13
+   ],
+   "under": true
+  },
+  {
+   "tag": "k-kb",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    2,
+    27
+   ],
+   "box": [
+    -17,
+    -24,
+    -3,
+    -10
+   ],
+   "to": [
+    [
+     2,
+     28
+    ]
+   ],
+   "at": [
+    -24,
+    -13
+   ],
+   "under": true
+  },
+  {
+   "tag": "k-kb",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    0,
+    28
+   ],
+   "box": [
+    2,
+    -16,
+    22,
+    1
+   ],
+   "to": [
+    [
+     0,
+     29
+    ]
+   ],
+   "at": [
+    -22,
+    -34
+   ],
+   "under": true
+  },
+  {
+   "tag": "k-kb",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    1,
+    28
+   ],
+   "box": [
+    4,
+    -18,
+    22,
+    1
+   ],
+   "to": [
+    [
+     1,
+     29
+    ]
+   ],
+   "at": [
+    4,
+    -34
+   ],
+   "under": true
+  },
+  {
+   "tag": "k-kb",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    2,
+    28
+   ],
+   "box": [
+    4,
+    -18,
+    22,
+    1
+   ],
+   "to": [
+    [
+     2,
+     29
+    ]
+   ],
+   "at": [
+    4,
+    -34
+   ],
+   "under": true
+  },
+  {
+   "tag": "tone",
+   "sheet": "moves",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     15
+    ],
+    [
+     1,
+     16
+    ]
+   ],
+   "map": {
+    "#B8765A": "#E0A07A"
+   }
+  },
+  {
+   "tag": "k-nap-asleep",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    [
+     0,
+     17
+    ]
+   ],
+   "from": [
+    0,
+    16
+   ]
+  },
+  {
+   "tag": "k-nap-asleep",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    [
+     1,
+     17
+    ]
+   ],
+   "from": [
+    1,
+    16
+   ]
+  },
+  {
+   "tag": "k-nap-asleep",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    [
+     2,
+     17
+    ]
+   ],
+   "from": [
+    2,
+    16
+   ]
   }
- ]
+ ],
+ "mv_src": {
+  "kater_nap": {
+   "s": {
+    "4": "main:21",
+    "5": "main:12"
+   },
+   "d": {
+    "4": "main:21",
+    "5": "main:12"
+   },
+   "u": {
+    "4": "main:21",
+    "5": "main:12"
+   }
+  }
+ },
+ "move_colours": [
+  "#FFFFFF",
+  "#F4F1E8",
+  "#DCE6EC",
+  "#C4C8CC",
+  "#6F4B32",
+  "#413917",
+  "#8D6036"
+ ],
+ "drift": {
+  "props": [
+   "#FFFFFF",
+   "#F4F1E8",
+   "#DCE6EC",
+   "#C4C8CC",
+   "#6F4B32",
+   "#413917",
+   "#8D6036"
+  ]
+ },
+ "note_1c": "1c hand work on the finished sheets (ops by tag): k-kb, k-mug0, k-mug8, k-mug9, tone"
 }

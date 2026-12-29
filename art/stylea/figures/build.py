@@ -119,6 +119,9 @@ CYAN = [(0x2D, 0xE2, 0xC4), (0xA8, 0xF0, 0xFF), (0x00, 0xE5, 0xFF), (0x12, 0xA5,
 #   "blow_pitch", "hurt_pitch", "blow_scale", "hurt_scale"   a picture's pixel size / size, when the build reads it wrong
 #   "mv_grid": {"kater_nap": [8, [0, 2, 4, 5, 3]]}   a move picture that came with more poses a row: how many, and the five used
 #   "move_still": ["kater_nap"], "move_foot": {"mgr_dash": "rear"}, "no_mv": [...]   see build_moves
+#   "head_from_idle": ["s"]          1c: rows whose walk (and a boss's moves) take the ready stance's head, not the walk's own
+#   "move_colours": ["#RRGGBB"]      1c: colours a boss's moves sheet may use beyond the main sheet's own (see build_moves)
+#   "drift": {"props": [...], "also": {...}}   1c: what drift.py is told (colours of what is carried; a shade more in a class)
 #   "note": what was done by hand, for the provenance
 
 
@@ -801,7 +804,7 @@ def stand_height(row):
     return int(np.median([s.shape[0] for s in row]))
 
 
-def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None):
+def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None, main=None):
     """A boss's other attacks: `src/<id>-move-<attack>.*` (three rows of three: side, front, back;
     windup, strike, follow-through) -> `<id>-moves.png` (three rows, three columns per attack, in
     the attacks' alphabetical order) and its glow sheet. Returns the "moves" table of figures.json:
@@ -854,7 +857,7 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None):
             for k in range(per):
                 spr = ink(crop(resize_axis(resize_axis(st[r][k], f, 0), f, 1)), palette)
                 if mid not in own and f"{mid}:{FACINGS[r]}{k}" not in own:
-                    spr = ink(head_swap(cols[r][0], spr), palette)
+                    spr = ink(head_swap(cols[r][8 if FACINGS[r] in fx.get("head_from_idle", []) else 0], spr), palette)
                 # (the main sheet's recolours hold here too: what the figure does not carry stays out)
                 table = fx.get("recolour", {}).get(FACINGS[r], {})
                 if table:
@@ -871,7 +874,7 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None):
                 kind_, n_ = ref_.split(":")
                 spr = ink(extra[kind_][int(n_)], palette) if kind_ != "main" else cols[r][int(n_)]
                 if kind_ != "main" and mid not in own and f"{mid}:{FACINGS[r]}{k_}" not in own:
-                    spr = ink(head_swap(cols[r][0], spr), palette)
+                    spr = ink(head_swap(cols[r][8 if FACINGS[r] in fx.get("head_from_idle", []) else 0], spr), palette)
                 if int(k_) == 5:
                     into = spr
                 else:
@@ -940,7 +943,16 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None):
         table[mid] = {"sheet": f"figures/{fid}-moves.png", "glow": f"figures/{fid}-moves-glow.png", "cell": [cw, ch], "foot": list(foot),
                       "wind": [b, b + 1, b + 2, b + 3, b + 4], "strike": [b + 5, b + 6, b + 7, b + 8], "recover": [b + 9]}
     px = np.asarray(sheet).copy()
-    sheet_ops(px, [o for o in fx.get("ops", []) if o.get("sheet") == "moves"], cw, ch, foot)
+    if main is not None:
+        # One palette per figure (1c): a moves sheet uses the main sheet's colours and no others (fixes "move_colours"
+        # names what a move alone shows: a mug, a keyboard); anything else goes to the nearest of them.
+        mpx = main[0]
+        own_c = np.unique(mpx[mpx[..., 3] > 0][:, :3], axis=0)
+        hx3 = lambda c: [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+        own_c = np.array(own_c.tolist() + [hx3(c) for c in fx.get("move_colours", [])], np.uint8)
+        solid = px[..., 3] > 0
+        px[..., :3][solid] = snap(px[solid][:, :3].reshape(-1, 1, 3), own_c).reshape(-1, 3)
+    sheet_ops(px, [o for o in fx.get("ops", []) if o.get("sheet") == "moves"], cw, ch, foot, main)
     sheet = Image.fromarray(px, "RGBA")
     sheet.save(OUT / "figures" / f"{fid}-moves.png", optimize=True)
     g = np.zeros_like(px)
@@ -957,7 +969,7 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None):
     return table
 
 
-def sheet_ops(px, ops, cw, ch, foot):
+def sheet_ops(px, ops, cw, ch, foot, other=None):
     """Hand fixes on a finished sheet, as data (fixes "ops", in order). A cell is [row, column]; a box is [x0, y0, x1, y1]
     and a point [x, y], both counted from the cell's foot point (x to the right, y down: above the floor is negative),
     x1 and y1 not included.
@@ -971,7 +983,16 @@ def sheet_ops(px, ops, cw, ch, foot):
       {"op": "recolour", "at": cell or [cells], "box": box, "map": {"#from": "#to"}}
       {"op": "fill", "at": cell or [cells], "box": box, "colour": "#RRGGBB"}
       {"op": "ink", "at": cell or [cells]}                       the outline drawn again after an edit
-    "sheet": "moves" names a boss's moves sheet (the columns count through all its attacks)."""
+      {"op": "flip", "at": cell or [cells], "box": box}          a drawing mirrored left to right about the foot point (what
+          is carried changes hands); with a box (it must lie evenly about the foot point) only that part
+      {"op": "art", "at": cell or [cells], "pt": point, "rows": ["..ab", ...], "key": {"a": "#RRGGBB"}}   pixels drawn by
+          hand, the first row's first letter at "pt": "." leaves a pixel as it is, "_" takes it out, "#" is ink
+      {"op": "shade", "at": cell or [cells], "box": box, "light": "#RRGGBB", "mid": "#RRGGBB", "grow": n}   the lit patch of
+          a face (colour "light" on "mid") n rings larger (n > 0) or smaller (n < 0; "half": true takes only its lower and right edge): one skin ramp, lit as
+          the stance is
+    "sheet": "moves" names a boss's moves sheet (the columns count through all its attacks); a paste there may say
+    "from_sheet": "main" (the piece comes from the figure's main sheet, its box counted from that sheet's foot point).
+    Third-phase hand work (1c): every transplant and pixel edit is one of these, so a rebuild draws it again."""
     hx = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
 
     def cells(v):
@@ -988,7 +1009,13 @@ def sheet_ops(px, ops, cw, ch, foot):
         kind = o["op"]
         if kind == "paste":
             y0, y1, x0, x1 = box_of(o["box"])
-            piece = view(o["from"])[y0:y1, x0:x1].copy()
+            if o.get("from_sheet") and other is not None:
+                opx, ocw, och, ofoot = other
+                fr, fc = o["from"]
+                bx0, by0, bx1, by1 = o["box"]
+                piece = opx[fr * och:(fr + 1) * och, fc * ocw:(fc + 1) * ocw][max(ofoot[1] + by0, 0):min(ofoot[1] + by1, och), max(ofoot[0] + bx0, 0):min(ofoot[0] + bx1, ocw)].copy()
+            else:
+                piece = view(o["from"])[y0:y1, x0:x1].copy()
             if o.get("flip"):
                 piece = piece[:, ::-1]
             for cell in cells(o["to"]):
@@ -1052,6 +1079,49 @@ def sheet_ops(px, ops, cw, ch, foot):
                 pad = np.pad(a, 1)
                 inner = pad[1:-1, :-2] & pad[1:-1, 2:] & pad[:-2, 1:-1] & pad[2:, 1:-1]
                 v[..., :3][a & ~inner] = INK
+        elif kind == "flip":
+            for cell in cells(o["at"]):
+                v = view(cell)
+                if "box" in o:
+                    y0, y1, x0, x1 = box_of(o["box"])
+                    v[y0:y1, x0:x1] = v[y0:y1, x0:x1][:, ::-1].copy()
+                else:
+                    # (about the foot point: column foot + d <-> foot - 1 - d)
+                    out = np.zeros_like(v)
+                    for x in range(cw):
+                        x2 = 2 * foot[0] - 1 - x
+                        if 0 <= x2 < cw:
+                            out[:, x2] = v[:, x]
+                    v[:] = out
+        elif kind == "art":
+            key = {k: hx(c) + (255,) for k, c in o.get("key", {}).items()}
+            key["#"] = INK + (255,)
+            for cell in cells(o["at"]):
+                v = view(cell)
+                for j, line in enumerate(o["rows"]):
+                    for i, chr_ in enumerate(line):
+                        y, x = foot[1] + o["pt"][1] + j, foot[0] + o["pt"][0] + i
+                        if chr_ == "." or not (0 <= y < ch and 0 <= x < cw):
+                            continue
+                        v[y, x] = (0, 0, 0, 0) if chr_ == "_" else key[chr_]
+        elif kind == "shade":
+            # (a face drawn with more or less light than the stance's: the lit patch a ring smaller or larger)
+            lt, md = hx(o["light"]), hx(o["mid"])
+            for cell in cells(o["at"]):
+                y0, y1, x0, x1 = box_of(o.get("box", [-cw, -ch, cw, ch]))
+                part = view(cell)[y0:y1, x0:x1]
+                for _ in range(abs(int(o["grow"]))):
+                    a_, b_ = (lt, md) if o["grow"] < 0 else (md, lt)
+                    ma = (part[..., :3] == a_).all(-1) & (part[..., 3] > 0)
+                    mb = (part[..., :3] == b_).all(-1) & (part[..., 3] > 0)
+                    if o["grow"] < 0:
+                        edge = ma & ~ndi.binary_erosion(ma, border_value=1)
+                        if o.get("half"):
+                            # (half a ring: only the patch's lower and right edge)
+                            edge = ma & ~(np.roll(ma, -1, 0) & np.roll(ma, -1, 1))
+                    else:
+                        edge = ma & ndi.binary_dilation(mb)
+                    part[..., :3][edge] = b_
         else:
             raise SystemExit(f"unknown op {kind}")
 
@@ -1390,6 +1460,16 @@ def build_figure(fid, palette, check):
             cols[r][23] = cols[r][24] = cols[r][17]
             if (r, 8) in at_x:
                 at_x[(r, 21)] = at_x[(r, 8)]
+    # One face for a row (1c): where the walk's head is another drawing than the ready stance's (a lighter face, other
+    # shading), the walk takes the stance's head; a boss's moves take it too (build_moves). fixes "head_from_idle": ["s"].
+    for facing in fx.get("head_from_idle", []):
+        r = FACINGS.index(facing)
+        for k in fx.get("head_from_idle_cols", {}).get(facing, list(range(8))):
+            x0 = body_x(cols[r][k])
+            new = ink(head_swap(cols[r][8], cols[r][k]), palette)
+            if (r, k) in at_x:
+                at_x[(r, k)] += body_x(new) - x0 if new.shape[1] != cols[r][k].shape[1] else 0
+            cols[r][k] = new
     # One cell for all: the body's middle on the foot point's x, the soles on its y.
     def mid(r, c):
         return at_x.get((r, c), body_x(cols[r][c]))
@@ -1486,7 +1566,7 @@ def build_figure(fid, palette, check):
         # Where worn items attach, per row and column (anchors.py), from the sheet as it is written.
         meta["anchors"] = anchors_mod.anchors(px, cw, ch, foot, FACINGS)
     if cls == "boss":
-        moves = build_moves(fid, palette, cols, fx, target, check, fw, {k: [ink(x, refpal) for x in v[0]] for k, v in extra.items()})
+        moves = build_moves(fid, palette, cols, fx, target, check, fw, {k: [ink(x, refpal) for x in v[0]] for k, v in extra.items()}, (px, cw, ch, foot))
         if moves:
             meta["moves"] = moves
     lo, hi = CLASS_RANGE[cls]
@@ -1564,6 +1644,13 @@ def main():
         data["figures"][fid] = build_figure(fid, palette, check)
     data["figures"] = {k: data["figures"][k] for k in FIGURES if k in data["figures"]}
     path.write_text(json.dumps(data, indent=1) + "\n")
+    if check:
+        # One palette and one skin ramp per figure, across its sheets (drift.py): the build fails on drift.
+        import drift
+        bad = sum(drift.check(fid, data["figures"][fid]) for fid in (args or FIGURES) if fid in data["figures"])
+        print("drift: %d frame(s) flagged" % bad if bad else "drift: clean")
+        if bad:
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":
