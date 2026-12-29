@@ -20,6 +20,8 @@ func _ready() -> void:
 	var ui: Dictionary = pack.meta.get("ui", {}) if pack != null else {}
 	_font = _pixel_font(ui.get("font", ""))
 	_small = _pixel_font(ui.get("smallFont", ""))
+	if _small != null:
+		GameView.caps_face = _small
 
 
 func _pixel_font(rel: String) -> FontFile:
@@ -54,7 +56,21 @@ func hit_at(p: Vector2) -> Array:
 ## with a bar at its left edge, in the player's orange; the bar is centred on the text's ascent
 ## and descent. Each line is a hit rect of `kind`, its index counted from `first`; `pick` is
 ## compared to that index. `subs` (optional, per line) is a small grey line at the right.
-func _menu_list(labels: Array, pick: int, x: float, y0: float, step: float, width: float, kind: String, subs: Array = [], font_size := 20, first := 0) -> void:
+## Style A: a small sign per menu line (7 x 7 pixels, drawn in the line's colour), by the line's id.
+const LINE_ICONS := {
+	"resume": ["o......", "ooo....", "ooooo..", "ooooooo", "ooooo..", "ooo....", "o......"],
+	"continue": ["o......", "ooo....", "ooooo..", "ooooooo", "ooooo..", "ooo....", "o......"],
+	"start": ["...o...", "...oo..", "oooooo.", "ooooooo", "oooooo.", "...oo..", "...o..."],
+	"sheet": ["ooooooo", "o.....o", "o.ooo.o", "o.....o", "o.ooo.o", "o.....o", "ooooooo"],
+	"options": ["..o....", "ooooooo", "..o....", ".......", "....o..", "ooooooo", "....o.."],
+	"restart": [".ooooo.", "o.....o", "o...ooo", "o....o.", "o......", "o.....o", ".ooooo."],
+	"title": ["oooo...", "o..o.o.", "o..o.oo", "o.ooooo", "o..o.oo", "o..o.o.", "oooo..."],
+	"credits": ["...o...", "...o...", "ooooooo", ".ooooo.", "..ooo..", ".oo.oo.", "o.....o"],
+	"quit": ["...o...", ".o.o.o.", "o..o..o", "o.....o", "o.....o", ".o...o.", "..ooo.."],
+}
+
+
+func _menu_list(labels: Array, pick: int, x: float, y0: float, step: float, width: float, kind: String, subs: Array = [], font_size := 20, first := 0, icons: Array = []) -> void:
 	var asc := roundf(GameView.ascent(_font, font_size)) if _font != null else font_size * 0.8
 	var desc := roundf(GameView.descent(_font, font_size)) if _font != null else font_size * 0.2
 	if GameView.style_a:
@@ -73,7 +89,11 @@ func _menu_list(labels: Array, pick: int, x: float, y0: float, step: float, widt
 		elif on:
 			draw_rect(r, Color(_c("player"), 0.18))
 			draw_rect(Rect2(r.position, Vector2(3, r.size.y)), _c("player"))
-		_say(_font, font_size, str(labels[k]), Vector2(x + 10, y), _c("player") if on else _c("paper"))
+		var tx := x + 10
+		if GameView.style_a and k < icons.size() and LINE_ICONS.has(icons[k]):
+			AUi.stamp(self, Vector2(x + 10, y - asc * 0.5 - 2.0), PackedStringArray(LINE_ICONS[icons[k]]), {"o": _c("player") if on else _c("desk")})
+			tx = x + 22
+		_say(_font, font_size, str(labels[k]), Vector2(tx, y), _c("player") if on else _c("paper"))
 		if k < subs.size() and not str(subs[k]).is_empty():
 			_say(_small, 8, str(subs[k]), Vector2(r.end.x - 6, y - 4), _c("wall") if not on else _c("desk"), true)
 		# The hit rect reaches half way to the next line, so a tap between two lines is never lost.
@@ -100,7 +120,7 @@ func _wrap_hint(text: String, width: float) -> PackedStringArray:
 ## A dark panel with a 1 px frame (the confirmations and the pause menu).
 func _panel(box: Rect2, frame: Color) -> void:
 	if GameView.style_a:
-		AUi.panel(self, box, _c("night"), frame, _c("ink"))
+		AUi.bezel(self, box, _c("night"), frame)
 		return
 	draw_rect(box.grow(1), _c("ink"))
 	draw_rect(box, _c("night"))
@@ -119,6 +139,11 @@ func _answer_buttons(box: Rect2, labels: Array, yes_on: bool, danger: Color) -> 
 		AUi.fill(self, r, own if on else _c("ink"))
 		AUi.frame(self, r, _c("paper") if on else (own if GameView.style_a else own.lightened(0.15)))
 		var t: String = labels[k]
+		if GameView.style_a and _w(_font, 16, t) > r.size.x - 8.0:
+			# (a long answer in the caps face at its own size, so it stays inside its button)
+			_say(_small, 8, t, Vector2(r.position.x + (r.size.x - _w(_small, 8, t)) / 2.0, r.end.y - 8), _c("paper") if on else _c("desk"))
+			_hits.append([r, "confirm", k])
+			continue
 		_say(_font, 16, t, Vector2(r.position.x + (r.size.x - _w(_font, 16, t)) / 2.0, r.end.y - 6), _c("paper") if on else (_c("desk") if GameView.style_a else Color(_c("paper"), 0.8)))
 		_hits.append([r, "confirm", k])
 

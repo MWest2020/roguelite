@@ -99,7 +99,7 @@ func click(p: Vector2) -> Dictionary:
 		"confirm":
 			confirm_yes = h[1] == 1
 			return press("ok")
-	var box := CONFIRM_BOX if not confirm.is_empty() else PANEL
+	var box := CONFIRM_BOX if not confirm.is_empty() else _panel_rect()
 	if not box.has_point(p):
 		return press("back")
 	return {}
@@ -115,10 +115,18 @@ func hover(p: Vector2) -> void:
 		queue_redraw()
 
 
+## The menu's panel: in style A as tall as its lines need (the gate's third round: a dead gap
+## under the last line).
+func _panel_rect() -> Rect2:
+	if not GameView.style_a:
+		return PANEL
+	return Rect2(PANEL.position.x, PANEL.position.y + 10.0, PANEL.size.x, 62.0 + items.size() * STEP + DIVIDER)
+
+
 func _draw() -> void:
 	_hits.clear()
 	AUi.veil(self, Rect2(Vector2.ZERO, GameView.SIZE), Color(_c("ink"), 0.72))
-	var box := PANEL
+	var box := _panel_rect()
 	_panel(box, _c("slate"))
 	# The title on a plate (lighter than the ink outlines, so the cups read), then the run's line.
 	var plate := _c("slate").darkened(0.3)
@@ -136,17 +144,20 @@ func _draw() -> void:
 		_centred(_small, 8, tr("UI_PAUSE_SUB") % [floor_no, seed_code], box.position.y + 38, _c("wall"))
 	var safe := []
 	var ends := []
+	var safe_ids := []
+	var end_ids := []
 	for id in items:
 		(ends if id in ENDS_RUN else safe).append(tr(ITEM_KEYS[id]))
+		(end_ids if id in ENDS_RUN else safe_ids).append(id)
 	var x := box.position.x + 14
 	var w := box.size.x - 28
 	var y := box.position.y + 64
 	var shown := pick if confirm.is_empty() else -1
-	_menu_list(safe, shown, x, y, STEP, w, "item")
+	_menu_list(safe, shown, x, y, STEP, w, "item", [], 20, 0, safe_ids)
 	if not ends.is_empty():
 		var dy := y + safe.size() * STEP - 16 + DIVIDER / 2.0
 		AUi.fill(self, Rect2(x + 8, dy, w - 16, 1), _c("slate") if GameView.style_a else Color(_c("slate"), 0.9))
-		_menu_list(ends, shown, x, y + safe.size() * STEP + DIVIDER, STEP, w, "item", [], 20, safe.size())
+		_menu_list(ends, shown, x, y + safe.size() * STEP + DIVIDER, STEP, w, "item", [], 20, safe.size(), end_ids)
 	if not confirm.is_empty():
 		_confirm()
 		return

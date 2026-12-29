@@ -30,6 +30,8 @@ const FILE_SHEET := Color("#E0CBA3")
 const WALL_DARK := Color("#15242D")
 const FLOOR_TILE := Color("#213845")
 const FLOOR_JOINT := Color("#15242D")
+## A label on a dark panel (7:1 on the night blue).
+const LABEL := Color("#99AFBA")
 ## The bar under a menu's picked line (the player's orange, a fifth of it over the panel).
 const PICK := Color("#4B3F3A")
 
@@ -105,6 +107,33 @@ static func panel(ci: CanvasItem, box: Rect2, bg: Color, edge: Color, ink := Col
 	ci.draw_rect(s, edge)
 	ci.draw_rect(s.grow(-PX), Color(bg, 1.0))
 	return s
+
+
+## Style A's menu frame (the gate's third round: "menus lack material"): the screen of one of
+## the office's beige monitors. Round `box` a bezel of six pixels in the furniture's beige, two
+## pixels of it lit along the top and left and two in shade along the bottom and right, an ink
+## line outside and inside, a green power light at the bottom right; within, `bg` in a
+## one-pixel line of `edge`. With `inside` the bezel is drawn within `box` (for a panel that
+## already fills the screen). Returns the screen's rectangle.
+const BEZEL := Color("#C8B48E")
+const BEZEL_LIGHT := Color("#E0CBA3")
+const BEZEL_SHADE := Color("#937A5D")
+static func bezel(ci: CanvasItem, box: Rect2, bg: Color, edge: Color, inside := false) -> Rect2:
+	var s := snap(box)
+	var out := s if inside else s.grow(7.0 * PX)
+	var scr := s.grow(-7.0 * PX) if inside else s
+	ci.draw_rect(out.grow(PX), Color("#14121C"))
+	ci.draw_rect(out, BEZEL)
+	ci.draw_rect(Rect2(out.position, Vector2(out.size.x, 2.0 * PX)), BEZEL_LIGHT)
+	ci.draw_rect(Rect2(out.position, Vector2(2.0 * PX, out.size.y)), BEZEL_LIGHT)
+	ci.draw_rect(Rect2(out.position.x, out.end.y - 2.0 * PX, out.size.x, 2.0 * PX), BEZEL_SHADE)
+	ci.draw_rect(Rect2(out.end.x - 2.0 * PX, out.position.y, 2.0 * PX, out.size.y), BEZEL_SHADE)
+	ci.draw_rect(Rect2(out.position, Vector2(2.0 * PX, PX)), BEZEL_LIGHT)
+	ci.draw_rect(Rect2(out.end.x - 7.0 * PX, out.end.y - 5.0 * PX, 3.0 * PX, 2.0 * PX), Color("#9BE564"))
+	ci.draw_rect(scr.grow(PX), Color("#14121C"))
+	ci.draw_rect(scr, edge)
+	ci.draw_rect(scr.grow(-PX), Color(bg, 1.0))
+	return scr
 
 
 ## A texture with its top left corner on a buffer pixel.

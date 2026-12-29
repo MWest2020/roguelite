@@ -203,6 +203,8 @@ func _ready() -> void:
 	var ui: Dictionary = pack.meta.get("ui", {}) if pack != null else {}
 	_font = _pixel_font(ui.get("font", ""))
 	_small = _pixel_font(ui.get("smallFont", ""))
+	if _small != null:
+		GameView.caps_face = _small
 
 
 ## A theme font set up for the pixel grid: no anti-aliasing, no hinting, whole-pixel positions.
@@ -511,7 +513,11 @@ func _shift_card() -> void:
 	# v0.17: two more lines, the run's seed and how to replay it.
 	var box := Rect2(floorf((GameView.SIZE.x - w) / 2.0), floorf(GameView.SIZE.y / 2.0 - 50.0), w, 102.0)
 	AUi.veil(self, Rect2(0, BAND, GameView.SIZE.x, GameView.SIZE.y - BAND), Color(_c("ink"), 0.55))
-	_plate(box, _c("night"), _c("slate"))
+	if GameView.style_a:
+		AUi.bezel(self, box, _c("night"), _c("slate"))
+		_invoice()
+	else:
+		_plate(box, _c("night"), _c("slate"))
 	_say_centred(_font, FONT_SIZE, tr("UI_SHIFT_OVER"), box.position.y + 20.0, _c("player"))
 	_say_centred(_small, SMALL_SIZE, tr("UI_OVERTIME_UNLOCKED"), box.position.y + 34.0, _c("uptime-on"))
 	_say_centred(_small, SMALL_SIZE, tr("UI_SHIFT_OVERTIME_TOUCH" if touch_on else "UI_SHIFT_OVERTIME"), box.position.y + 50.0, _c("paper"))
@@ -520,7 +526,9 @@ func _shift_card() -> void:
 	_say_centred(_small, SMALL_SIZE, tr(home + "_TOUCH" if touch_on else home), box.position.y + 62.0, _c("desk"))
 	AUi.fill(self, Rect2(box.position.x + 12.0, box.position.y + 69.0, w - 24.0, 1.0), _c("slate"))
 	# The seed in the big face: there M and N, Z and 2 do not look alike (to copy it down).
+	GameView.code_face = true
 	_say_centred(_font, FONT_SIZE, seed_line(), box.position.y + 84.0, _c("fluorescent"))
+	GameView.code_face = false
 	_say_centred(_small, SMALL_SIZE, replay_line(), box.position.y + 95.0, _c("wall"))
 
 
@@ -1087,6 +1095,10 @@ func _hearts() -> void:
 			frame = H_RED if fill >= 2 else (H_RED_HALF if fill == 1 else H_RED_EMPTY)
 		if held:
 			_held_x.push_front(at.x)
+		if cap == 1 and GameView.style_a:
+			# Style A: an odd maximum ends on half a container; the half that is not there is
+			# drawn as a dark shell, so the row does not end on a cut heart.
+			_heart(H_RED_EMPTY, at, Color(0.8, 0.75, 0.95))
 		var tint := Color.WHITE
 		var f: int = _flash.get(i, 0)
 		# Round 4: the heart that lost fill shakes on its own (the row stays put).
@@ -1236,9 +1248,14 @@ func _draw() -> void:
 		_say(_small, SMALL_SIZE, corner[k], at, (_c("wall") if GameView.style_a else Color(_c("paper"), 0.75)) if k == 0 else _c("fluorescent"), true)
 	if options_open:
 		_options()
+		if GameView.style_a:
+			# (the slip whole, over the dimmer and the panel's corner: never cut by them)
+			_invoice()
 		return
 	if menu_page >= 0:
 		_menu()
+		if GameView.style_a:
+			_invoice()
 		return
 	_bubble_queue.clear()
 	if sim.floor_mode:
@@ -1277,7 +1294,9 @@ func _draw() -> void:
 	for pass_ in 2:
 		for k in down.size():
 			# (The seed in the big face, as on the end-of-shift card.)
+			GameView.code_face = k == 0
 			_plated(_font if k == 0 else _small, FONT_SIZE if k == 0 else SMALL_SIZE, down[k], 62.0 + k * 10.0, pass_ == 0, pass_ == 1)
+			GameView.code_face = false
 	if show_debug:
 		_say(_small, SMALL_SIZE, tr("UI_DEBUG") % [sim.proj.count, sim.proj.merges, sim.proj.flat_conversions, tick_ms, Engine.get_frames_per_second()],
 			Vector2(16, 30), _c("fluorescent"))
@@ -1331,7 +1350,11 @@ func _floor_ui() -> void:
 			prompt = tr("UI_USE_READ")
 		elif cooler_near and _say_time <= 0.0:
 			prompt = tr("UI_USE_COOLER")
-		if not prompt.is_empty():
+		if not prompt.is_empty() and GameView.style_a:
+			# Style A: the prompt is a plate in the lower third, clear of what it is about
+			# (over the player it hid the item for sale).
+			_a_prompt = prompt
+		elif not prompt.is_empty():
 			_queue_bubble(GameView.to_view(sim.player_pos) + Vector2(0, -34), prompt, true)
 		var ped = objects.pedestal_near()
 		if ped != null and ped.item != null:
@@ -1342,7 +1365,8 @@ func _floor_ui() -> void:
 		for p in sim.pickups:
 			if p.kind == "shop":
 				var tag := tr("UI_BUDGET_AMOUNT") % str(p.text)
-				var at := GameView.to_view(p.pos) + Vector2(0, 16)
+				# (style A: on the plinth's front, not under it where the player stands)
+				var at := GameView.to_view(p.pos) + Vector2(0, 9.75 if GameView.style_a else 16.0)
 				var tw := GameView.text_size(_small, tag, SMALL_SIZE).x if _small != null else 0.0
 				_text_plate(Rect2(floorf(at.x - tw / 2.0 - 2), at.y - 7, ceilf(tw) + 4, 9), Vector2(floorf(at.x - tw / 2.0), at.y), tw, 3, 8, 3, _c("ink"))
 				_say(_small, SMALL_SIZE, tag, Vector2(floorf(at.x - tw / 2.0), at.y), _c("uptime-on") if sim.budget >= p.text else _c("wall"))
@@ -1361,6 +1385,12 @@ func _floor_ui() -> void:
 		if sim.player_pos.distance_to(sim.finale_pos) <= float(fin.get("reach", 48.0)):
 			# Improvement round: on touch it is three taps (each tap holds a second).
 			_queue_bubble(GameView.to_view(sim.finale_pos) + Vector2(0, -32), tr("FINALE_TAP" if touch_on else "FINALE_HOLD"), true)
+	if not _a_prompt.is_empty():
+		var pw := GameView.text_size(_small, _a_prompt, SMALL_SIZE).x
+		var px := floorf((GameView.SIZE.x - pw) / 2.0)
+		AUi.panel(self, Rect2(px - 6, 196, ceilf(pw) + 12, 13), _c("ink"), _c("player"), _c("ink"))
+		_say(_small, SMALL_SIZE, _a_prompt, Vector2(px, 205.5), _c("paper"))
+		_a_prompt = ""
 	_minimap()
 	_boss_bar()
 	if _lore_time > 0.0:
@@ -1446,7 +1476,9 @@ func _ticker(title: String, lines: PackedStringArray, left: float, title_colour 
 	if GameView.style_a:
 		# Style A: a flat ink plate in a slate border, right under the band (the boss's bar is
 		# in the band); it does not fade, it goes.
-		top = BAND + 3.0
+		# (third gate round: under the band it covered the back wall and the door: it sits at
+		# the bottom of the room, over the front wall)
+		top = GameView.SIZE.y - h - 13.0
 		a = 1.0
 	var box := ticker_box(w, top, h)
 	if GameView.style_a:
@@ -1508,6 +1540,8 @@ func drift(line: String, share: int, salt: int) -> String:
 ## v0.15d: the bubbles of this frame, drawn last (_flush_bubbles) so nothing in the room's HUD
 ## covers them: [tip, text, prompt].
 var _bubble_queue: Array = []
+## Style A: the player's prompt of this frame ("E: buy"), drawn as a plate in the lower third.
+var _a_prompt := ""
 
 
 func _queue_bubble(tip: Vector2, text: String, prompt := false) -> void:
@@ -1817,7 +1851,7 @@ func _menu() -> void:
 	AUi.veil(self, Rect2(0, BAND, GameView.SIZE.x, GameView.SIZE.y - BAND), Color(_c("ink"), 0.8))
 	var box := Rect2(24, BAND + 6, GameView.SIZE.x - 48, GameView.SIZE.y - BAND - 12)
 	if GameView.style_a:
-		box = AUi.panel(self, box, _c("night"), _c("slate"), _c("ink"))
+		AUi.bezel(self, box.grow(4.0), _c("night"), _c("slate"), true)
 	else:
 		draw_rect(box, _c("night"))
 		draw_rect(box, _c("slate"), false, 1.0)
@@ -1846,10 +1880,13 @@ func _menu() -> void:
 				var score := roundi(10.0 * sim.stats.get_stat(id) / maxf(base, 0.001))
 				var mod := floori((score - 10) / 2.0)
 				var y := top + 18 + k * 16
-				_say(_small, SMALL_SIZE, tr("SHEET_STAT_" + id.to_upper()), Vector2(box.position.x + 8, y), _c("wall"))
+				# (style A: the labels in a lighter grey, 7:1 on the panel; both numbers on one baseline)
+				_say(_small, SMALL_SIZE, tr("SHEET_STAT_" + id.to_upper()), Vector2(box.position.x + 8, y), AUi.LABEL if GameView.style_a else _c("wall"))
 				_say(_font, FONT_SIZE, "%2d" % score, Vector2(box.position.x + 250, y + 3), _c("paper"))
-				_say(_font, SMALL_FONT_UI, ("+%d" % mod) if mod >= 0 else str(mod), Vector2(box.position.x + 285, y + 2),
+				_say(_font, SMALL_FONT_UI, ("+%d" % mod) if mod >= 0 else str(mod), Vector2(box.position.x + 285, y + (3 if GameView.style_a else 2)),
 					_c("uptime-on") if mod > 0 else (_c("alert") if mod < 0 else _c("wall")))
+			if GameView.style_a:
+				_sheet_extras(box, top)
 			var q := _wrap_words(_small, SMALL_SIZE, tr("SHEET_QUIP_%d" % menu_quip), box.size.x - 16)
 			for k in q.size():
 				_say(_small, SMALL_SIZE, q[k], Vector2(box.position.x + 8, box.end.y - 22 - (q.size() - 1 - k) * 9), _c("desk"))
@@ -1877,6 +1914,32 @@ func _menu() -> void:
 				_say(_small, SMALL_SIZE, lines[k], Vector2(box.position.x + 8, top + ceili(defs.size() / 2.0) * 11 + 10 + k * 9), _c("desk"))
 		2:
 			_achievements_page(box, top)
+
+
+## Style A: what fills the character sheet under and beside the scores: the hero's portrait in
+## a frame at the right, and a tray with the icons of every item the run holds (three rows).
+func _sheet_extras(box: Rect2, top: float) -> void:
+	var chars: Array = pack.meta.get("characters", {}).get("list", []) if pack != null else []
+	if not chars.is_empty():
+		var ch: Dictionary = chars[clampi(character, 0, chars.size() - 1)]
+		var rel := str(ch.get("portrait", ""))
+		if not rel.is_empty() and ResourceLoader.exists(pack.dir + rel):
+			var por := pack.texture(rel)
+			var at := GameView.snap(Vector2(box.end.x - 12.0 - por.get_width(), top + 12.0))
+			AUi.panel(self, Rect2(at, por.get_size()).grow(2.0 * AUi.PX), _c("ink"), _c("desk"), _c("ink"))
+			draw_texture(por, at)
+	var tray := AUi.panel(self, Rect2(box.position.x + 8, top + 112, box.size.x - 16, 61.5), _c("ink"), _c("slate"), _c("ink"))
+	var o := AUi.to_px(tray.position) + Vector2(3, 3)
+	var per_row := int((tray.size.x * GameView.A_K - 6.0) / 26.0)
+	var k := 0
+	for it in sim.build.items:
+		var rel: String = it.visual.get("sprite", "")
+		if rel.is_empty() or k >= per_row * 3:
+			continue
+		var icon := pack.texture(rel)
+		if icon != null:
+			draw_texture(icon, Vector2(o.x + (k % per_row) * 26, o.y + (k / per_row) * 26) * AUi.PX)
+			k += 1
 
 
 ## v0.8 achievements page (Mark's sheet D, about 1000): the job title and the total, one
@@ -1968,7 +2031,7 @@ func _intro() -> void:
 	var lore: Array = []
 	var n := pack.count_keys("INTRO_LORE_") if pack != null else 0
 	for k in n:
-		for line in _wrap_words(_font, SMALL_FONT_UI, tr("INTRO_LORE_%d" % k), w):
+		for line in _wrap_words(_small if GameView.style_a else _font, SMALL_SIZE if GameView.style_a else SMALL_FONT_UI, tr("INTRO_LORE_%d" % k), w):
 			lore.append([line, k == n - 1])
 	var rows := intro_rows("touch" if touch_on else scheme)
 	var key_w := 0.0
@@ -1985,8 +2048,8 @@ func _intro() -> void:
 	var char_h := 10.0 + 12.0 + 12.0 + desc.size() * 9.0 + 12.0 if not chars.is_empty() else 0.0
 	# The panel grows with its text and sits in the middle of the room.
 	# (style A: the big face is a quarter taller; the panel is as tall as the screen allows, so the lines keep their 16 pixels)
-	var lore_step := 12.0
-	var h := (16.0 if not title.is_empty() else 0.0) + 15.0 + lore.size() * lore_step + char_h + 22.0 + rows.size() * 10.0 + 24.0 + (money.size() * 9.0 + 4.0 if not money.is_empty() else 0.0)
+	var lore_step := 9.75 if GameView.style_a else 12.0
+	var h := (16.0 if not title.is_empty() else 0.0) + 15.0 + lore.size() * lore_step + char_h + 22.0 + rows.size() * (9.0 if GameView.style_a else 10.0) + (19.0 if GameView.style_a else 24.0) + (money.size() * 9.0 + 4.0 if not money.is_empty() else 0.0)
 	var box := Rect2(floorf((GameView.SIZE.x - INTRO_WIDTH) / 2.0), floorf(BAND + (GameView.SIZE.y - BAND - h) / 2.0), INTRO_WIDTH, h)
 	_plate(box, Color(_c("night"), 0.94), _c("slate"))
 	var x := box.position.x + 10.0
@@ -1995,7 +2058,10 @@ func _intro() -> void:
 		_say_centred(_font, SMALL_FONT_UI, title, y, _c("player"))
 		y += 16.0
 	for l in lore:
-		_say(_font, SMALL_FONT_UI, l[0], Vector2(x, y), _c("player") if l[1] else _c("paper"))
+		if GameView.style_a:
+			_say(_small, SMALL_SIZE, l[0], Vector2(x, y - 2.0), _c("player") if l[1] else _c("paper"))
+		else:
+			_say(_font, SMALL_FONT_UI, l[0], Vector2(x, y), _c("player") if l[1] else _c("paper"))
 		y += lore_step
 	_char_rects.clear()
 	if not chars.is_empty():
@@ -2024,13 +2090,13 @@ func _intro() -> void:
 	for r in rows:
 		_say(_small, SMALL_SIZE, r[0], Vector2(x, y), _c("desk"))
 		_say(_small, SMALL_SIZE, r[1], Vector2(x + key_w + 10.0, y), _c("paper"))
-		y += 10.0
+		y += 9.0 if GameView.style_a else 10.0
 	if not money.is_empty():
 		y += 4.0
 		for line in money:
 			_say(_small, SMALL_SIZE, line, Vector2(x, y), _c("uptime-on"))
 			y += 9.0
-	_say_centred(_font, FONT_SIZE, tr("UI_START_TOUCH" if touch_on else "UI_START"), box.end.y - (9.0 if GameView.style_a else 6.0), _c("player"))
+	_say_centred(_font, FONT_SIZE, tr("UI_START_TOUCH" if touch_on else "UI_START"), box.end.y - 6.0, _c("player"))
 
 
 ## v0.9 (#51): the character whose name is at `p` on the first screen, or -1.
@@ -2065,7 +2131,7 @@ func _options() -> void:
 	var box := OPTIONS_PANEL
 	AUi.veil(self, Rect2(0, BAND, GameView.SIZE.x, GameView.SIZE.y - BAND), Color(_c("ink"), 0.7))
 	if GameView.style_a:
-		AUi.panel(self, box, _c("night"), _c("slate"), _c("ink"))
+		AUi.bezel(self, box.grow(2.0), _c("night"), _c("slate"), true)
 	else:
 		draw_rect(box, _c("night"))
 		draw_rect(box, _c("slate"), false, 1.0)
