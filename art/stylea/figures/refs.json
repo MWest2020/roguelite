@@ -261,11 +261,6 @@
   "ref/boss-purpose-design.png",
   "src/boss-purpose-walk.jpg"
  ],
- "boss-purpose-strike": [
-  "frames/frame-a-pixel-office.jpg",
-  "src/boss-purpose-walk.jpg",
-  "ref/pose-strike.png"
- ],
  "boss-ambitie-walk": [
   "frames/frame-a-pixel-office.jpg",
   "ref/slice-pm.png",
@@ -652,26 +647,6 @@
   "frames/frame-a-pixel-office.jpg",
   "src/boss-kater-walk.jpg"
  ],
- "boss-purpose-move-cause_call": [
-  "frames/frame-a-pixel-office.jpg",
-  "src/boss-purpose-walk.jpg"
- ],
- "boss-purpose-move-pivot_dash": [
-  "frames/frame-a-pixel-office.jpg",
-  "src/boss-purpose-walk.jpg"
- ],
- "boss-purpose-move-repost_ring": [
-  "frames/frame-a-pixel-office.jpg",
-  "src/boss-purpose-walk.jpg"
- ],
- "boss-purpose-move-allhands_slam": [
-  "frames/frame-a-pixel-office.jpg",
-  "src/boss-purpose-walk.jpg"
- ],
- "boss-purpose-move-viral_bounce": [
-  "frames/frame-a-pixel-office.jpg",
-  "src/boss-purpose-walk.jpg"
- ],
  "boss-ambitie-move-networking": [
   "frames/frame-a-pixel-office.jpg",
   "src/boss-ambitie-walk.jpg"
@@ -733,28 +708,23 @@
  ],
  "boss-purpose-mv-cause_call": [
   "src/boss-purpose-walk.jpg",
-  "src/boss-purpose-act.jpg",
-  "src/boss-purpose-move-cause_call.jpg"
+  "src/boss-purpose-act.jpg"
  ],
  "boss-purpose-mv-pivot_dash": [
   "src/boss-purpose-walk.jpg",
-  "src/boss-purpose-act.jpg",
-  "src/boss-purpose-move-pivot_dash.jpg"
+  "src/boss-purpose-act.jpg"
  ],
  "boss-purpose-mv-repost_ring": [
   "src/boss-purpose-walk.jpg",
-  "src/boss-purpose-act.jpg",
-  "src/boss-purpose-move-repost_ring.jpg"
+  "src/boss-purpose-act.jpg"
  ],
  "boss-purpose-mv-allhands_slam": [
   "src/boss-purpose-walk.jpg",
-  "src/boss-purpose-act.jpg",
-  "src/boss-purpose-move-allhands_slam.jpg"
+  "src/boss-purpose-act.jpg"
  ],
  "boss-purpose-mv-viral_bounce": [
   "src/boss-purpose-walk.jpg",
-  "src/boss-purpose-act.jpg",
-  "src/boss-purpose-move-viral_bounce.jpg"
+  "src/boss-purpose-act.jpg"
  ],
  "boss-ambitie-mv-networking": [
   "src/boss-ambitie-walk.jpg",

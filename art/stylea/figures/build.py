@@ -44,6 +44,8 @@ FIGURES = {
     "boss-ambitie": "boss", "de-printer": "small",
     # Phase 2, floor 3.
     "de-recruiter": "colleague", "de-jurist": "colleague", "de-moderator": "colleague", "boss-klant": "boss",
+    # Phase 2, floor 4.
+    "boss-purpose": "boss",
 }
 # A figure's own height inside its class's range (the Intern is slight, the Manager tall).
 HEIGHT = {"de-stagiair": 48, "de-jurist": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49, "boss-klant": 65}
@@ -137,6 +139,8 @@ CYAN = [(0x2D, 0xE2, 0xC4), (0xA8, 0xF0, 0xFF), (0x00, 0xE5, 0xFF), (0x12, 0xA5,
 #   "head_from_idle": ["s"]          1c: rows whose walk (and a boss's moves) take the ready stance's head, not the walk's own
 #   "move_colours": ["#RRGGBB"]      1c: colours a boss's moves sheet may use beyond the main sheet's own (see build_moves)
 #   "drift": {"props": [...], "also": {...}}   1c: what drift.py is told (colours of what is carried; a shade more in a class)
+#   "above": 14                      phase 2: pixels of what is held up above the head (a tablet): the picture is brought to the
+#                                    class height plus this, and `height` is the body's (soles to the top of the head)
 #   "note": what was done by hand, for the provenance
 
 
@@ -827,7 +831,8 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None, main=
     The pictures have no standing pose to measure: the size is the one at which the figure's own
     head (the walk's) fits the front row's windup best; every pose then takes that head, unless
     fixes name it in "move_own_head" (asleep on the floor, the head is another drawing)."""
-    names = sorted(p.stem for p in SRC.glob(f"{fid}-move-*.*"))
+    # (phase 2: an attack may have only its picture with the in-betweens, `<id>-mv-<attack>`, made without a first one)
+    names = sorted({p.stem for p in SRC.glob(f"{fid}-move-*.*")} | {p.stem.replace("-mv-", "-move-", 1) for p in SRC.glob(f"{fid}-mv-*.*")})
     if not names:
         return None
     sprites = {}
@@ -1396,6 +1401,10 @@ def build_figure(fid, palette, check):
     # back warm would land on the hero's orange).
     palette = np.array([c for c in palette if "#%02X%02X%02X" % tuple(c) not in set(SKIP.get(fid, []) + fx.get("skip", []))], np.uint8)
     target = HEIGHT.get(fid, CLASS_HEIGHT[cls])
+    # Phase 2: what is held up above the head (fixes "above": pixels, the Chief Purpose Officer's tablet) is not part of
+    # the standing height: the picture is brought to the height of the body plus it, and `height` is the body's.
+    above = int(fx.get("above", 0))
+    target += above
     # One factor per picture, from the side row's standing height (the model keeps one scale a picture).
     h_walk = stand_height(walk[0] + walk[1] + walk[2])
     h_act = int(np.median([act[r][0].shape[0] for r in range(3)] + [act[r][7].shape[0] for r in range(3)]))
@@ -1779,7 +1788,7 @@ def build_figure(fid, palette, check):
     (OUT / "figures").mkdir(parents=True, exist_ok=True)
     sheet.save(OUT / "figures" / f"{fid}.png", optimize=True)
     heights = [int(np.median([cols[r][c].shape[0] for c in (2, 6, 8)])) for r in range(3)]
-    stand = int(np.median(heights))
+    stand = int(np.median(heights)) - above
     # The stride: how far the feet are apart at a contact against a passing frame, over four frames.
     def feet_w(s):
         a = s[..., 3] > 0
@@ -1796,6 +1805,8 @@ def build_figure(fid, palette, check):
             "stride": stride, "facings": FACINGS,
             "clips": {"walk": list(range(8)), "idle": [8, 9], "wind": [16, 10] if cls == "hero" else [16, 10, 17, 23, 24], "strike": [11, 19, 20, 12], "recover": [21], "hit": [13, 22, 18], end: [14, 15]}}
     meta["clips"].update(fx.get("clips", {}))
+    if above:
+        meta["above"] = above
     # (what else the engine is told about this figure: a clip of one row, "clips_u", the throw's split line)
     meta.update(fx.get("meta", {}))
     if cls != "hero":

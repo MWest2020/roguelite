@@ -453,10 +453,14 @@ HURT_NOTE = {
 }
 
 
+# A figure whose hands are never free (phase 2) flinches with what it holds: its own hit poses.
+HURT_OWN = {}
+
+
 def hurt_text(fid):
     rows = []
     for key, name in (("s", "TOP row (side view)"), ("d", "MIDDLE row (front view)"), ("u", "BOTTOM row (back view)")):
-        p = [READY.format(ready=BLOWS[fid][1]["ready"])] + [t + HURT_NOTE.get(fid, "") for t in HURT_POSES[key]]
+        p = [READY.format(ready=BLOWS[fid][1]["ready"])] + [t + HURT_NOTE.get(fid, "") for t in HURT_OWN.get(fid, HURT_POSES)[key]]
         rows.append(f"{name}, the four poses in order: " + "; ".join(f"{i + 1} {t}" for i, t in enumerate(p)) + ".")
     return " ".join(rows)
 
@@ -584,7 +588,7 @@ FIGS["boss-purpose"] = dict(
          "swept hair, a fitted charcoal-grey suit jacket and trousers over a white T-shirt with a small red heart on the chest, a long "
          "rainbow-striped scarf (red, orange, yellow, green, blue, violet stripes) hanging round his neck down to his waist on both sides, "
          "white sneakers. He holds " + TABLET + " HIGH OVER HIS HEAD with BOTH hands in every sprite, like a placard, the glowing screen "
-         "facing where he faces, his face fully visible under it." + POSSESSED),
+         "facing where he faces, his face fully visible under it; when he walks his arms stay up holding it (they do not swing), only the legs and the scarf move." + POSSESSED),
     wind="the tablet swung back behind the head with both hands, the elbows high, leaning back, about to thrust it",
     strike1="the tablet thrust forward at full stretch with both hands at head height, its glowing screen facing forward, leaning in, grinning",
     strike2="the follow-through: the tablet lowered in front of the chest with both hands, leaning forward",
@@ -602,7 +606,7 @@ BLOWS["boss-purpose"] = ("slam", blow_slam("the large glowing tablet", ready=", 
 KEEP["boss-purpose"] = ("The large black tablet with the glowing white screen is held in BOTH hands in EVERY sprite (over his head when he stands, "
                         "walks or is hit; never in one hand, never dropped, never a second tablet); the rainbow scarf hangs from his neck in every "
                         "sprite; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ")
-HURT_NOTE["boss-purpose"] = " (the tablet still gripped in BOTH hands, clearly visible; the rainbow scarf flying)"
+HURT_NOTE["boss-purpose"] = " (the tablet still gripped in BOTH hands, clearly visible; the rainbow scarf hanging from his neck)"
 MOVES["boss-purpose"] = {
     "cause_call": dict(wind="the tablet raised high overhead with both hands, the body stretched up on tiptoe, the mouth wide open, calling out",
                        strike="the tablet swept down toward himself in a big beckoning arc with both hands, held at chest level with the glowing screen out, leaning back, grinning",
@@ -620,6 +624,22 @@ MOVES["boss-purpose"] = {
                          strike="spinning like a top on one foot, the tablet held out flat at arm's length in both hands, the scarf flying out round him",
                          follow="dizzy and wobbling, the knees bent, the tablet held loosely in front of him in both hands"),
 }
+# Phase 2 lessons (floor 2's gate): a hit is a flinch within a few pixels of the stance, never arms thrown up (with the tablet
+# over his head that read as cheering); the tablet stays over his head in both hands, the head ducks under it.
+HURT_OWN["boss-purpose"] = dict(
+    s=["the FLINCH of a hit that came from the right: the head ducked down between the shoulders and turned away to the left, the eyes squeezed shut, the mouth grimacing, the tablet jerked back a little but still held over his head in both hands, the knees giving a little, the body only a few pixels lower than standing",
+       "the stagger: one small step back, the knees bent, the head still ducked, the eyes shut, the tablet tilted but held over his head in both hands; still facing right",
+       "the way back up: nearly upright, the eyes open again, the tablet back over his head in both hands, still facing right"],
+    d=["the FLINCH of a hit that came from the viewer's side: the head ducked down between the shoulders, the eyes squeezed shut (the cyan glow showing through the lids), the mouth grimacing, the elbows pulled in, the tablet still held over his head in both hands, the knees giving a little, the body only a few pixels lower than standing; facing the viewer squarely",
+       "the stagger: the knees bent, the feet a little wider, the head still ducked, the tablet tilted but held over his head in both hands; facing the viewer",
+       "the way back up: nearly upright, the eyes open and glowing cyan, the tablet back over his head in both hands; facing the viewer"],
+    u=["the FLINCH seen from behind: the head ducked down between the shoulders, the elbows pulled in, the tablet still held over his head in both hands (its black back toward us), the knees giving a little; seen squarely from behind",
+       "the stagger seen from behind: the knees bent, the feet a little wider, the head ducked, the tablet tilted but held over his head in both hands",
+       "the way back up seen from behind: nearly upright, the tablet back over his head in both hands"])
+# Frugal (the image quota): no first `move-` pictures and no separate strike picture; each attack is drawn once with its
+# in-betweens (`mv-`), from the walk and action sheets.
+LEAN = {"boss-purpose"}
+
 MV["boss-purpose"] = {mid: dict(m, after={
     "cause_call": "still leaning back, the tablet at chest level in both hands, the screen out, the arms drawing in",
     "pivot_dash": "still running but braking: the front foot planted hard, the body rearing up, the tablet coming up in both hands",
@@ -811,6 +831,8 @@ def main():
         refs[f"{fid}-walk"] = base
         refs[f"{fid}-act"] = base + [f"src/{fid}-walk.jpg"]
         # (the image tool takes three references at most: the frame, the figure's own walk sheet, the pose guide)
+        if fid in LEAN:
+            continue
         shead = STRIKE_STYLE + "The character is " + f["who"] + " " + STRIKE_LAYOUT
         (HERE / "prompts" / f"{fid}-strike.txt").write_text(shead + STRIKE_ROWS.format(**STRIKES[fid]) + "\n")
         refs[f"{fid}-strike"] = ["frames/frame-a-pixel-office.jpg", f"src/{fid}-walk.jpg", "ref/pose-strike.png"]
@@ -827,14 +849,19 @@ def main():
         refs[f"{fid}-hurt"] = [f"src/{fid}-walk.jpg", f"src/{fid}-act.jpg", "ref/pose-hurt.png"]
     for fid, moves in MOVES.items():
         f = FIGS[fid]
+        if fid in LEAN:
+            continue
         for mid, m in moves.items():
             (HERE / "prompts" / f"{fid}-move-{mid}.txt").write_text(STRIKE_STYLE + "The character is " + f["who"] + " " + MOVE_LAYOUT.format(**m) + "\n")
             refs[f"{fid}-move-{mid}"] = ["frames/frame-a-pixel-office.jpg", f"src/{fid}-walk.jpg"]
     for fid, moves in MV.items():
         f = FIGS[fid]
         for mid, m in moves.items():
-            (HERE / "prompts" / f"{fid}-mv-{mid}.txt").write_text(BLOW_STYLE + "The character is " + f["who"] + " " + MV_LAYOUT.format(**m) + BLOW_END.format(keep=KEEP[fid]) + "\n")
-            refs[f"{fid}-mv-{mid}"] = [f"src/{fid}-walk.jpg", f"src/{fid}-act.jpg", f"src/{fid}-move-{mid}.jpg"]
+            lay = MV_LAYOUT
+            if fid in LEAN:
+                lay = lay.replace("The THIRD reference image is an earlier sheet of this same attack (three rows of three: windup, blow, follow-through): keep its design and what reads well in it, and draw the attack again as described here, with the two drawings in between. ", "")
+            (HERE / "prompts" / f"{fid}-mv-{mid}.txt").write_text(BLOW_STYLE + "The character is " + f["who"] + " " + lay.format(**m) + BLOW_END.format(keep=KEEP[fid]) + "\n")
+            refs[f"{fid}-mv-{mid}"] = [f"src/{fid}-walk.jpg", f"src/{fid}-act.jpg"] + ([] if fid in LEAN else [f"src/{fid}-move-{mid}.jpg"])
     for name, f in FIX.items():
         (HERE / "prompts" / f"{name}.txt").write_text(fix_text(name) + "\n")
         refs[name] = [f"src/{f['fid']}-walk.jpg", f"src/{f['fid']}-act.jpg", "src/" + next(HERE.glob(f"src/{f['fid']}-{f['ref']}.*")).name]
