@@ -200,34 +200,41 @@ static func draw_puffs(ci: CanvasItem) -> void:
 		frame(ci, puff_tex, PUFF_FRAMES, clampi(int(p[1] / PUFF_LIFE * PUFF_FRAMES), 0, PUFF_FRAMES - 1), GameView.to_screen_f(p[0]))
 
 
-## A ring of whole pixels round layout point `c`, radius `r` layout units, `thick` pixels
-## inwards: dashes of `dash` pixels with gaps of `gap`, thinned to coverage `alpha`. `squash`
+## A ring of whole pixels round layout point `c`, radius `r` layout units, at least two pixels
+## wide: dashes of `dash` pixels with gaps that widen as `alpha` (the game's fade, 0-1) falls,
+## and gone under RING_END: a ring ends as a ring of dashes, never as loose dots. `squash`
 ## flattens it (a ring lying on the floor).
-static func ring(ci: CanvasItem, c: Vector2, r: float, col: Color, alpha: float = 1.0, thick: int = 1, dash: int = 5, gap: int = 2, squash: float = 1.0) -> void:
+const RING_END := 0.3
+static func ring(ci: CanvasItem, c: Vector2, r: float, col: Color, alpha: float = 1.0, thick: int = 2, dash: int = 5, gap: int = 2, squash: float = 1.0) -> void:
+	if alpha < RING_END:
+		return
 	var o := bp(c)
 	var rp := r * GameView.A_K
-	if rp < 1.0:
+	if rp < 2.0:
 		return
+	thick = maxi(thick, 2)
+	dash = maxi(dash, 4)
+	gap += int((1.0 - clampf(alpha, 0.0, 1.0)) * 4.0)
 	col = _solid(col)
 	var shade: Color = ramp(col)[2]
 	begin(ci)
 	var n := int(ceil(TAU * rp * 1.2))
-	var last := Vector2i(1 << 20, 0)
 	for j in thick:
 		var rr := rp - j
 		if rr < 1.0:
 			break
+		var last := Vector2i(1 << 20, 0)
 		for k in n:
-			if dash > 0 and k % (dash + gap) >= dash:
+			# (dashes by angle, so the rows of a thick ring break at the same places)
+			if int(float(k) / n * TAU * rp) % (dash + gap) >= dash:
 				continue
 			var a := TAU * k / n
 			var q := Vector2i(o.x + roundi(cos(a) * rr), o.y + roundi(sin(a) * rr * squash))
 			if q == last:
 				continue
 			last = q
-			if keep(q.x, q.y, alpha):
-				# (lit from the top left: the lower right of a thick ring is a step darker)
-				_px(ci, q.x, q.y, shade if thick > 1 and j == 0 and cos(a) + sin(a) > 0.5 else col)
+			# (lit from the top left: the lower right of the ring's outer row is a step darker)
+			_px(ci, q.x, q.y, shade if j == 0 and cos(a) + sin(a) > 0.5 else col)
 	end(ci)
 
 

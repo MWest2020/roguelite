@@ -54,6 +54,10 @@ CROSS = ndi.generate_binary_structure(2, 1)
 PINK = [C("#FFD0E4"), C("#FF8CC0"), C("#FF2E88"), C("#C22670"), C("#7A1848")]
 CYAN = [C("#DCE6EC"), C("#A8F0FF"), C("#2DE2C4"), C("#12A5B0"), C("#0C5F6B")]
 HUES = {"pink": PINK, "cyan": CYAN}
+# The enemy's pink after the fourth gate ("flat and hot"): a thinning ring of the dark pink
+# round the glow, and a trail whose body is frame A's rose with the hot pink only at its tail.
+HALO = {"pink": PINK[4]}
+TRAIL_HUES = {"pink": [PINK[0], PINK[0], PINK[1], PINK[2], PINK[3]], "cyan": CYAN}
 
 
 # ------------------------------------------------------------------ a scene of shapes, per direction
@@ -180,10 +184,12 @@ def ring(a: np.ndarray, solid: np.ndarray, colour: tuple, round_: bool = False) 
     return grown
 
 
-def frames_of(scene: Scene, rim: tuple, glow: tuple, turn: bool = True, s: int = 0) -> list:
-    """The scene in every direction, each with its rim and its glow."""
+def frames_of(scene: Scene, rim: tuple, glow: tuple, turn: bool = True, s: int = 0, halo: tuple = None) -> list:
+    """The scene in every direction, each with its rim and its glow; `halo`: one more pixel
+    round the glow in that colour, every other pixel (the glow thinning out, frame A's soft
+    edge; the pattern is the picture's own, a shot moves in whole pixels)."""
     if s == 0:
-        s = int(math.ceil((scene.radius() + 2.5) * 2))
+        s = int(math.ceil((scene.radius() + 3.5) * 2))
         s += -s % 4
     out = []
     for k in range(FRAMES if turn else 1):
@@ -191,7 +197,11 @@ def frames_of(scene: Scene, rim: tuple, glow: tuple, turn: bool = True, s: int =
         if rim is not None:
             solid = ring(a, solid, rim)
         if glow is not None:
-            ring(a, solid, glow)
+            solid2 = ring(a, solid, glow)
+            if halo is not None:
+                edge = ndi.binary_dilation(solid2, structure=CROSS) & ~solid2
+                yy, xx = np.mgrid[0:s, 0:s]
+                a[edge & ((xx + yy) % 2 == 0)] = (*halo, 255)
         out.append(a)
     return out
 
@@ -223,13 +233,14 @@ CHECK = {}
 def shot(name: str, scene: Scene, hue: str, turn: bool = True, trail: bool = True, rim=None, glow=None, long_: bool = True) -> None:
     """Writes a shot's pictures and its line in the table."""
     ramp = HUES[hue]
-    fr = frames_of(scene, rim or ramp[2], glow or ramp[3], turn)
+    fr = frames_of(scene, rim or ramp[2], glow or ramp[3], turn, halo=HALO.get(hue))
     s = fr[0].shape[0]
     save(strip(fr), f"projectiles/a16/{name}.png")
     save(cropped(fr[0]), f"projectiles/{name}.png")
     # (where the trail starts)
     # (it lies under the shot, so it may begin under the rim: no gap at any angle)
-    back = scene.back() if turn else int(math.ceil(scene.radius())) - 1
+    # (a shot that never turns: inside its narrowest half, so no side shows a gap)
+    back = scene.back() if turn else max(2, int(min(scene.size()) / 2) - 2)
     back += back % 2
     entry = {"atlas": f"projectiles/a16/{name}.png", "frame": s, "cols": len(fr)}
     if trail:
@@ -303,7 +314,7 @@ def _trail(hue: str, back: int, h: int, n: int) -> str:
     s += -s % 4
     rows = []
     for short, phase in ((True, 0), (True, 1), (False, 0), (False, 1)):
-        sc = _trail_scene(HUES[hue], back, h if not short else max(3, h - 1), n if not short else int(round(n * 0.55)), phase)
+        sc = _trail_scene(TRAIL_HUES[hue], back, h if not short else max(3, h - 1), n if not short else int(round(n * 0.55)), phase)
         rows.append(strip([_wedge_only(sc, s, k) for k in range(FRAMES)]))
     a = np.concatenate(rows, axis=0)
     save(a, rel)
@@ -717,22 +728,18 @@ def _hit(seed: int, ramp: list) -> list:
     the sparks further out, then four pixels: after the first picture almost nothing is
     covered (a hit must not hide the face it lands by)."""
     c = 12.0
-    sp = _spots(seed, 4)
+    sp = [(seed * 0.9 + i * math.tau / 3, 1.0, 1.0) for i in range(3)]
     out = []
     p = Cloud(24, 24)
-    p.mass(_lobes(c, sp, 2.2, 1.7, core=2.5), ramp, band=1)
-    for a, d, z in sp:
-        p.sq(c + math.cos(a + 0.7) * 7.5, c + math.sin(a + 0.7) * 7.5, 1, WHITE)
+    p.mass(_lobes(c, _spots(seed, 4), 2.0, 1.6, core=2.4), ramp, band=1)
     out.append(p.done())
-    p = Cloud(24, 24)
-    for a, d, z in sp:
-        p.sq(c + math.cos(a + 0.7) * 8.5 - 1, c + math.sin(a + 0.7) * 8.5 - 1, 2, ramp[1])
-        p.sq(c + math.cos(a) * 5.5, c + math.sin(a) * 5.5, 1, WHITE)
-    out.append(p.done())
-    p = Cloud(24, 24)
-    for a, d, z in sp:
-        p.sq(c + math.cos(a + 0.7) * 10.5, c + math.sin(a + 0.7) * 10.5, 1, ramp[2])
-    out.append(p.done())
+    # (after the knot three sparks of 2 x 2, each frame further out: by the third they are
+    # 11 pixels from the hit, off any face)
+    for dist, col in ((7.0, WHITE), (10.5, ramp[1])):
+        p = Cloud(24, 24)
+        for a, d, z in sp:
+            p.sq(c + math.cos(a) * dist - 1, c + math.sin(a) * dist - 1, 2, col)
+        out.append(p.done())
     return out
 
 
@@ -749,31 +756,29 @@ def small_fx() -> None:
     for x, y, col in ((5, 5, SHOTHIT[1]), (10, 9, SHOTHIT[1]), (9, 4, SHOTHIT[2])):
         b[y, x] = (*col, 255)
     save(strip([a, b]), "fx/muzzle.png")
-    # What possessed a colleague leaves it: one small mass of cyan with violet under it, tearing
-    # into pieces as it rises, then square pixels.
+    # What possessed a colleague leaves it: a round pop, the same from every side: a white
+    # heart, the screen's cyan, an even rim of violet; it opens into a ring of even pieces and
+    # goes out as square pixels.
     c = 20.0
-    sp = _spots(41, 5)
+    even = [(i * math.tau / 8, 1.0, 1.0) for i in range(8)]
     frames = []
+    for r in (5.0, 7.5):
+        p = Cloud(40, 40)
+        p.mass(_lobes(c, even, r * 0.75, r * 0.5, core=r), VOID)
+        p.mass(_lobes(c, even, r * 0.4, r * 0.4, core=r * 0.68), GLITCH[:3] + [None], band=1)
+        p.mass([(c - 0.5, c - 0.5, r * 0.36)], [WHITE, WHITE, FLASH[2], None], band=1)
+        frames.append(p.done())
     p = Cloud(40, 40)
-    p.mass(_lobes(c + 1, sp, 4.0, 3.2, dy=1, core=4.4), VOID)
-    p.mass(_lobes(c - 1, sp[:3], 2.5, 2.6, dy=-1, core=3.4), GLITCH[:3] + [None])
+    for i, (a_, d, z) in enumerate(even):
+        p.mass([(c + math.cos(a_) * 10.5, c + math.sin(a_) * 10.5, 2.4)], VOID if i % 2 else GLITCH, band=1)
     frames.append(p.done())
     p = Cloud(40, 40)
-    p.mass(_lobes(c + 1, sp, 6.0, 3.6, dy=-1, core=5.0), VOID)
-    p.mass(_lobes(c - 1, sp[:3], 3.5, 3.0, dy=-3, core=3.8), GLITCH[:3] + [None])
+    for i, (a_, d, z) in enumerate(even):
+        p.sq(c + math.cos(a_) * 13.5 - 1, c + math.sin(a_) * 13.5 - 1, 2, VOID[1] if i % 2 else GLITCH[1])
     frames.append(p.done())
     p = Cloud(40, 40)
-    for i, (a_, d, z) in enumerate(sp):
-        _chunk(p, c + math.cos(a_) * 8 * d, c + math.sin(a_) * 6 * d - 4, 3.0 * z, VOID if i % 2 else GLITCH, 90 + i)
-    frames.append(p.done())
-    p = Cloud(40, 40)
-    for i, (a_, d, z) in enumerate(sp[:4]):
-        _chunk(p, c + math.cos(a_) * 10 * d, c + math.sin(a_) * 7 * d - 7, 1.9, VOID[:3] + [None] if i % 2 else GLITCH[:3] + [None], 95 + i)
-        p.sq(c + math.cos(a_ + 0.6) * 12, c + math.sin(a_ + 0.6) * 9 - 7, 1, GLITCH[0])
-    frames.append(p.done())
-    p = Cloud(40, 40)
-    for i, (a_, d, z) in enumerate(sp):
-        p.sq(c + math.cos(a_) * 11 * d, c + math.sin(a_) * 8 * d - 10, 2 if i % 2 else 1, GLITCH[1] if i % 2 else VOID[1])
+    for i, (a_, d, z) in enumerate(even[::2]):
+        p.sq(c + math.cos(a_) * 16, c + math.sin(a_) * 16, 1, GLITCH[0])
     frames.append(p.done())
     save(strip(frames), "fx/puff.png")
 
@@ -783,7 +788,7 @@ def small_fx() -> None:
 # After the third gate ("as large as his head or larger, no ground shadow, the fan has an extra
 # pale ring"): a familiar is a small thing at the hero's side, at most two thirds of a head
 # (13-14 pixels), drawn here as pixel maps in the figures' hand: one closed ink outline, three
-# flat steps from the top left, a flat shadow under it. Four frames each in a 16 x 16 cell;
+# flat steps from the top left, a small oval shadow under it. Four frames each in a 16 x 20 cell;
 # the body is the same pixels in every frame and only the moving part differs.
 # (familiars.py and its generated sources were the larger strips of the round before.)
 
@@ -856,17 +861,22 @@ KddddddddddddK..
 SHADOW = C("#0E1B23")
 
 
-def _fam(text: str, legend: dict, w: int = 16, h: int = 16, up: int = 0, short_foot: str = "") -> np.ndarray:
+def _fam(text: str, legend: dict, w: int = 16, h: int = 20, up: int = 0, short_foot: str = "") -> np.ndarray:
     """One frame: the map standing on the cell's last row but one, `up` pixels higher, on its
     flat shadow."""
     rws = draw.rows(text)
     a = np.zeros((h, w, 4), np.uint8)
     width = max(len(r.rstrip(".")) for r in rws)
     x0 = (w - width) // 2
-    a[h - 2:h, x0 + 1:x0 + width - 1] = (*SHADOW, 255)
-    a[h - 1, x0 + 1] = 0
-    a[h - 1, x0 + width - 2] = 0
-    y0 = h - 1 - len(rws) - up
+    # A small oval on the floor: a solid middle row, the rows above and below it every other
+    # pixel and shorter (the room's ordered pattern; it never moves with the bob).
+    a[h - 2, x0 + 1:x0 + width - 1] = (*SHADOW, 255)
+    for x in range(x0 + 2, x0 + width - 2):
+        if x % 2 == 0:
+            a[h - 1, x] = (*SHADOW, 255)
+        else:
+            a[h - 3, x] = (*SHADOW, 255)
+    y0 = h - 2 - len(rws) - up
     for y, row in enumerate(rws):
         for x, ch in enumerate(row):
             if ch in legend and 0 <= y0 + y < h and x0 + x < w:
@@ -879,13 +889,13 @@ def familiars() -> None:
     # The debug duck: bobs a pixel.
     leg = {"K": K, "y": C("#FFD84A"), "l": C("#FFF2A8"), "d": C("#D9A51E"), "o": C("#FF9F1C")}
     save(strip([_fam(DUCK, leg, up=u) for u in (0, 1, 0, 1)]), "characters/duck.png")
-    # The desk fan: a dark steel cage (no pale ring), blue blades in two places by turns.
-    leg = {"K": K, "s": C("#6A7182"), "d": C("#56607A"), "D": C("#1E2230"), "h": C("#99AFBA")}
+    # The desk fan: a light steel cage that reads on the dark floor, blue blades in two places by turns.
+    leg = {"K": K, "s": C("#99AFBA"), "d": C("#6A7182"), "D": C("#2B3140"), "h": C("#DCE6EC")}
     frames = []
     for k in range(4):
         text = [list(r) for r in draw.rows(FAN)]
         f = _fam(FAN, leg)
-        y0 = 16 - 1 - len(text)
+        y0 = 20 - 2 - len(text)
         for i, (x, y) in enumerate(FAN_BLADES[k % 2]):
             f[y0 + y, x + 1] = (*(C("#A8D8FF") if (i + k // 2) % 3 == 0 else C("#4DA3FF")), 255)
         frames.append(f)
@@ -936,6 +946,13 @@ def check(folder: pathlib.Path) -> None:
     # (in parts of at most 8 shots, so a part can be looked at)
     for part in range(0, len(names), 6):
         img.crop((0, part * cell * k, img.width, min(part + 6, len(names)) * cell * k)).save(folder / f"shots-{part // 6}.png")
+    # The player's own: the page and three item skins in all sixteen directions.
+    mine = [n for n in ("default", "stressball", "keyboard", "paper-plane", "pencil", "mug") if n in names]
+    rows_ = [img.crop((0, names.index(n) * cell * k, img.width, (names.index(n) + 1) * cell * k)) for n in mine]
+    out = Image.new("RGBA", (img.width, len(rows_) * cell * k))
+    for i, r_ in enumerate(rows_):
+        out.paste(r_, (0, i * cell * k))
+    out.save(folder / "cyan-directions.png")
     # The bursts, the dust and the small effects, 6x on the floor.
     rels = [f"fx/boom-{i}.png" for i in range(6)] + [f"props/dust-{i}.png" for i in range(3)] + ["fx/hit.png", "fx/muzzle.png", "fx/puff.png", "fx/spark.png"]
     pics = [Image.open(OUT / r).convert("RGBA") for r in rels]

@@ -1378,6 +1378,15 @@ func _floor_ui() -> void:
 			# (no fade through half-transparent pixels: it flickers out)
 			c.a = 1.0 if t < 0.7 or int(t * 40.0) % 2 == 0 else 0.0
 		var tw := GameView.text_size(_small, pp[0], SMALL_SIZE).x if _small != null else 0.0
+		if GameView.style_a:
+			# Style A (gate round 4: "green on a light shirt is unreadable"): it starts above the
+			# head and has a one-pixel ink outline.
+			var pat: Vector2 = pp[1] + Vector2(-tw / 2.0, -16.0 - 14.0 * t)
+			if c.a > 0.0 and _small != null:
+				for o in [Vector2(-0.75, 0), Vector2(0.75, 0), Vector2(0, -0.75), Vector2(0, 0.75)]:
+					GameView.text(self, _small, pat + o, pp[0], SMALL_SIZE, _c("ink"))
+				GameView.text(self, _small, pat, pp[0], SMALL_SIZE, c)
+			continue
 		_say(_small, SMALL_SIZE, pp[0], (pp[1] + Vector2(-tw / 2.0, -14.0 * t)).floor(), c)
 	# Lore phase 4: the power switch's prompt while the player stands in reach.
 	if sim != null and sim.finale_on and _small != null:

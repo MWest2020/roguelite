@@ -4257,6 +4257,8 @@ func _render(stepped := true) -> void:
 		fs.visible = true
 		fs.position = GameView.to_screen(sim.familiars[k][1]) + Vector2(0, 8)
 		if GameView.style_a:
+			# (no rim light round a familiar: its ink outline is enough)
+			fs.material = null
 			# (view only: clear of the hero and of each other, game/stylea/fx.gd)
 			# and on the floor beside him (his feet are PLAYER_FEET under his middle), not at his chest
 			fs.position = GameView.snap(StyleFx.familiar_spot(k, fs.position, GameView.to_screen(sim.player_pos) + Vector2(0, 8)) + Vector2(0, 10))
