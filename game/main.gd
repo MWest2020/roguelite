@@ -2138,7 +2138,7 @@ func _after_step() -> void:
 		if shout.is_empty():
 			shout = _line("SENIOR_SHOUT_")
 		if not shout.is_empty():
-			_hud.free_bubble(GameView.to_view(sim.player_pos) + Vector2(0, -40), shout)
+			_hud.free_bubble(GameView.to_view(sim.player_pos) + Vector2(0, -40), shout, true)
 	_char_barks()
 	_intercom()
 	_check_challenge()
@@ -3225,7 +3225,7 @@ func _char_barks() -> void:
 		_bark_boss = false
 	_bark_hp = sim.player_hp
 	if not line.is_empty():
-		_hud.free_bubble(GameView.to_view(sim.player_pos) + Vector2(0, -40), line)
+		_hud.free_bubble(GameView.to_view(sim.player_pos) + Vector2(0, -40), line, true)
 
 
 ## v0.15c --audio with --bot, on a real display: a preview clip (tools/preview/capture.sh).
@@ -4242,7 +4242,7 @@ func _render(stepped := true) -> void:
 		var src: int = es.src[i]
 		if src >= 0 and src < _eshot_look.size():
 			sh = _eshot_look[src][sh]
-		if _ashots != null and _ashots.enemy(sh, GameView.to_screen(es.pos[i]), es.vel[i], es.age[i], i, sim.tick):
+		if _ashots != null and _ashots.enemy(sh, GameView.to_screen(es.pos[i]), es.vel[i], es.age[i], i, sim.tick, es.pos[i].distance_squared_to(sim.player_pos) < A_SHOT_NEAR * A_SHOT_NEAR):
 			continue
 		var frame := 0
 		match _eshot_orient[sh]:
@@ -5032,6 +5032,8 @@ const A_SWING_TICKS := 14
 const A_MOVE_BACK := 6
 ## World units a tick from which a blow carries its figure (a pounce, a dash): it faces that way.
 const A_FLY_STEP := 1.0
+## World units round the hero inside which a just-fired enemy shot is never drawn under the figures.
+const A_SHOT_NEAR := 60.0
 ## Ticks of a throw made while walking (`clips.throw`): the arm back, out, and its return.
 const A_THROW_TICKS := 9
 ## Ticks between two turns of a hero that looks where it walks (where it aims, it turns at once).
@@ -5130,11 +5132,15 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	if _a_state.size() > 512:
 		_a_state.clear()
 	if not _a_state.has(id):
-		_a_state[id] = ["d", 0.0, false, "idle", 0, -1, -1, -1000, -1, StyleFigures.facing(), false, "", Vector2.ZERO, false]
+		_a_state[id] = ["d", 0.0, false, "idle", 0, -1, -1, -1000, -1, StyleFigures.facing(), false, "", Vector2.ZERO, false, -1]
 	var st: Array = _a_state[id]
 	# The world holds (a hit-stop, a pause): the figure holds its frame, it does not fall to idle.
 	if not stepped and s.region_enabled and s.texture == _afig.texture(fid):
-		_afig.show(s, fid, st[0], st[3], st[4], st[2])
+		# (a pounce's push-off or stretch holds as it was drawn, st[14])
+		if int(st[14]) >= 0:
+			_afig.show(s, fid, st[0], "launch", int(st[14]), st[2])
+		else:
+			_afig.show(s, fid, st[0], st[3], st[4], st[2])
 		return
 	var step: Vector2 = en.pos[k] - _enemy_last[k]
 	var moved := step.length_squared() > 0.04 and step.length_squared() < 10000.0
@@ -5168,6 +5174,10 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 				look_dead = 0.0
 				st[1] += step.length() * GameView.SCALE / _afig.stride(fid)
 				fk = int(st[1])
+	# (a figure that stops forgets the way it walked: setting off at a right angle it does not
+	# turn the old way first)
+	if clip != "walk":
+		st[12] = Vector2.ZERO
 	# A strike may be two to four drawings (figures.json `strike`): the contact, a second contact
 	# that alternates with it while the blow lasts, the way out of it, the recovery. After the
 	# recovery a `recover` drawing, when the sheet has one, shows for three ticks before the idle.
@@ -5184,10 +5194,16 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		var since_s: int = sim.tick - int(st[8] if recovering else st[6])
 		fk = StyleFigures.strike_frame(sn, recovering, since_s, bool(fmeta.get("strike_loop", true)))
 		st[7] = sim.tick
-		# (a long leap, figures.json `launch`: its push-off and stretch, three ticks each, before
-		# the contact drawings; shown in place of the strike, the facing logic still sees "strike")
-		if not recovering and since_s < 6 and (fmeta["clips"] as Dictionary).has("launch"):
-			launch_k = since_s / 3
+		# (a long leap, figures.json `launch`: push-off, stretch, then the two reach drawings, four
+		# ticks each, over and over while the leap lasts: a pounce that carries the figure across
+		# the room for seconds is a run of leaps, not one held pose; shown in place of the strike,
+		# the facing logic still sees "strike")
+		if not recovering and (fmeta["clips"] as Dictionary).has("launch"):
+			var leap := (since_s / 4) % 4
+			if leap < 2:
+				launch_k = leap
+			else:
+				fk = leap - 2
 	else:
 		st[6] = -1
 		st[8] = -1
@@ -5263,6 +5279,7 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		st[11] = mv
 	elif clip == "recover":
 		mv = str(st[11])
+	st[14] = launch_k if mv.is_empty() else -1
 	if mv.is_empty() and launch_k >= 0:
 		_afig.show(s, fid, st[0], "launch", launch_k, st[2])
 	elif mv.is_empty():

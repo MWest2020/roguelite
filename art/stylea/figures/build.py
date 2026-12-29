@@ -983,7 +983,8 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
       {"op": "move", "at": cell, "box": box, "by": [dx, dy]}     a piece moved inside its cell
       {"op": "cell", "to": cell or [cells], "from": cell, "by": [dx, dy]}   a whole drawing copied over another
       {"op": "graft", "to": cell, "legs": cell, "upper": cell, "cut": [yl, yu], "dx": n}   the legs of one drawing (rows
-          from yl down) under the upper body of another (its rows above yu, laid so that yu falls on yl), moved dx
+          from yl down) under the upper body of another (its rows above yu, laid so that yu falls on yl), moved dx;
+          "band": true takes the whole other drawing down to row "hips" and from there only the walk's legs, as wide as its feet
       {"op": "loose", "at": cell or [cells], "keep": n}          drops every piece not joined to the largest `n` (default 1)
       {"op": "recolour", "at": cell or [cells], "box": box, "map": {"#from": "#to"}}
       {"op": "fill", "at": cell or [cells], "box": box, "colour": "#RRGGBB"}
@@ -1080,12 +1081,43 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
             out = np.zeros_like(legs)
             out[yl:] = legs[yl:]
             dy = yl - yu
-            for y in range(0, yu):
-                ty = y + dy
-                if 0 <= ty < yl:
-                    row = upper[y]
-                    tx0, tx1 = max(dx, 0), cw + min(dx, 0)
-                    out[ty, tx0:tx1] = row[tx0 - dx:tx1 - dx]
+            # (what of the upper body would land above the cell, a fist raised high, stays: the upper body
+            # sits that much lower and loses as many rows at the waist instead)
+            top = np.where(upper[:yu, :, 3].any(1))[0]
+            if len(top) and top[0] + dy < 0:
+                dy = -int(top[0])
+            tx0, tx1 = max(dx, 0), cw + min(dx, 0)
+            if o.get("band"):
+                # (front and back: the whole upper drawing, its hands too, down to the hips ("hips", a row); from there
+                # only the band of the legs, as wide as the walk's feet, and that from the walk: neither the walk's
+                # swinging hands nor the other drawing's wider stance show beside it)
+                out[:] = 0
+                for y in range(ch):
+                    ty = y + dy
+                    if 0 <= ty < ch:
+                        out[ty, tx0:tx1] = upper[y, tx0 - dx:tx1 - dx]
+                rows = np.where(legs[..., 3].any(1))[0]
+                feet = legs[rows.max() - 2:rows.max() + 1, :, 3].any(0)
+                xs = np.where(feet)[0]
+                b = int(max(abs(xs.min() - foot[0]), abs(xs.max() - foot[0])))
+                x0, x1 = max(foot[0] - b, 0), min(foot[0] + b + 1, cw)
+                yh = max(int(o.get("hips", yl)), yl)
+                # (below the hips the other drawing's legs and stance go: every piece there that reaches its own bottom
+                # rows; a fist, a cable or a hand that hangs low stays)
+                low = out[yh:].copy()
+                lab, n = ndi.label(low[..., 3] > 0, structure=np.ones((3, 3)))
+                orows = np.where(out[..., 3].any(1))[0]
+                bottom = (orows.max() - 2 - yh) if len(orows) else low.shape[0]
+                for i in range(1, n + 1):
+                    if (np.where(lab == i)[0] >= bottom).any():
+                        low[lab == i] = 0
+                out[yh:] = low
+                out[yh:, x0:x1] = np.where(legs[yh:, x0:x1, 3:4] > 0, legs[yh:, x0:x1], out[yh:, x0:x1])
+            else:
+                for y in range(0, yu):
+                    ty = y + dy
+                    if 0 <= ty < yl:
+                        out[ty, tx0:tx1] = upper[y, tx0 - dx:tx1 - dx]
             for cell in cells(o["to"]):
                 view(cell)[:] = out
         elif kind == "loose":

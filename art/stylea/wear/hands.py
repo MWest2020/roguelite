@@ -64,7 +64,29 @@ def table(figs: dict) -> dict:
             out[hero][hand] = {}
             for row in fig["facings"]:
                 pts = [list(p) for p in fig["anchors"][hand][row]]
-                for c, p in fix.get(hand, {}).get(row, {}).items():
+                own = fix.get(hand, {}).get(row, {})
+                for c, p in own.items():
                     pts[c] = list(p)
+                # (1c round 2: a throw column is grafted from a walk frame's legs and an action
+                # drawing's upper body, art/stylea/figures/throw.py; a hand put right in that
+                # drawing is put right there too, moved as the head moved)
+                head = fig["anchors"]["head_top"][row]
+                for g in _grafts(hero):
+                    r, col = g["to"]
+                    if fig["facings"][r] != row or col >= len(pts):
+                        continue
+                    u = g["upper"][1]
+                    if u in own:
+                        pts[col] = [own[u][0] + int(g.get("dx", 0)), own[u][1] + head[col][1] - head[u][1]]
                 out[hero][hand][row] = pts
     return out
+
+
+def _grafts(hero: str) -> list:
+    """The graft ops of a hero's sheet (art/stylea/figures/fixes/<hero>.json)."""
+    import json
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[1] / "figures" / "fixes" / f"{hero}.json"
+    if not path.exists():
+        return []
+    return [o for o in json.loads(path.read_text()).get("ops", []) if o.get("op") == "graft"]

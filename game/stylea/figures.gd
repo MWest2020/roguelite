@@ -170,18 +170,24 @@ const DISSOLVE := "shader_type canvas_item;
 uniform int level = 0;
 const int BAYER[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
 void fragment() {
-	ivec2 p = ivec2(floor(UV / TEXTURE_PIXEL_SIZE));
+	ivec2 p = ivec2(floor(UV * vec2(textureSize(TEXTURE, 0))));
 	if (BAYER[(p.y % 4) * 4 + (p.x % 4)] < level) {
 		COLOR.a = 0.0;
 	}
 }"
-## The hero's blink while nothing can hit it: the same drawing with its colours lit and its
-## outline kept, never see-through (the palette pass puts the lit colours on the palette).
+## The hero's blink while nothing can hit it: the same drawing with a pale outline in place of
+## its ink, never see-through.
 const LIT := "shader_type canvas_item;
 void fragment() {
-	// (the dark outline stays: the figure keeps its shape, its colours go pale)
+	// (round 3: every colour stays as it is, only the dark outline turns pale: a lit colour went to
+	// the palette's skin tones and the hero read as a bare figure; the outline alone is a clear blink)
 	float lum = dot(COLOR.rgb, vec3(0.3, 0.59, 0.11));
-	COLOR.rgb = mix(COLOR.rgb, vec3(1.0, 0.97, 0.9), 0.45 * smoothstep(0.1, 0.3, lum));
+	vec2 px = 1.0 / vec2(textureSize(TEXTURE, 0));
+	float open = min(min(texture(TEXTURE, UV + vec2(px.x, 0.0)).a, texture(TEXTURE, UV - vec2(px.x, 0.0)).a),
+		min(texture(TEXTURE, UV + vec2(0.0, px.y)).a, texture(TEXTURE, UV - vec2(0.0, px.y)).a));
+	if (lum < 0.16 && open < 0.5) {
+		COLOR.rgb = vec3(1.0, 0.97, 0.9);
+	}
 }"
 ## Seconds a freed colleague takes to dissolve after its `freed` clip.
 const DISSOLVE_SECS := 0.4
