@@ -84,7 +84,7 @@ iiIii.
 ^
 """)
 GILLS = {"key": "m_gills", "nudge": {"sysadmin": {"s": [-3, 0]}, "eerstelijns": {"s": [-1, 0]}}, "anchor": "eyes", "behind": ["s", "d", "u"], "rows": [{
-    "s": moved(FRILL.mirrored(), -9, 1), "d": moved(pair(FRILL, 14), 0, 1), "u": moved(pair(FRILL, 14), 0, 1)}]}
+    "s": moved(FRILL.mirrored(), -11, 1), "d": moved(pair(FRILL, 14), 0, 1), "u": moved(pair(FRILL, 14), 0, 1)}]}
 
 # Crystal skin: a cluster of crystals low on the back.
 CRYSTAL = G("""

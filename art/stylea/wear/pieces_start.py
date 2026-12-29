@@ -152,7 +152,7 @@ Lllllmm
 ..MMM..
 ^
 """)
-STRESSBALL = {"key": "stressball", "nudge": {"hotdesker": {"s": [5, 0], "d": [-3, 0]}}, "behind": ["u"], "rows": [{"s": BALL, "d": BALL, "u": BALL.mirrored()}]}
+STRESSBALL = {"key": "stressball", "nudge": {"hotdesker": {"s": [2, 0], "d": [-3, 0]}}, "behind": ["u"], "rows": [{"s": BALL, "d": BALL, "u": BALL.mirrored()}]}
 
 # ---------------------------------------------------------------- Vera's patch cable
 # A coil at the hip while she walks; her sheet's own strike frames draw the cable thrown
