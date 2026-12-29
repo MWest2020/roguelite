@@ -62,7 +62,11 @@ var coolers: Array[Vector2] = []
 
 
 func _put(key: String, foot: Vector2, flip := false) -> void:
-	var t := _tex(key)
+	_put_tex(_tex(key), str(pack.meta.get("room", {}).get(key, "")), foot, flip, key == "cooler")
+
+
+## Draws picture `t` (its path `rel`) with its bottom centre at `foot`.
+func _put_tex(t: Texture2D, rel: String, foot: Vector2, flip := false, cooler := false) -> void:
 	if t == null:
 		return
 	var s := t.get_size()
@@ -75,9 +79,9 @@ func _put(key: String, foot: Vector2, flip := false) -> void:
 			at.x = clampf(at.x, 15.0, room_w - 15.0 - s.x)
 		at = GameView.snap(at)
 	if _dry:
-		_dry_out.append([str(pack.meta.get("room", {}).get(key, "")), at, flip])
+		_dry_out.append([rel, at, flip])
 		return
-	if key == "cooler" and not front:
+	if cooler and not front:
 		coolers.append(foot)
 	if flip:
 		_flipped(t, at)
@@ -131,6 +135,13 @@ func _draw() -> void:
 			while x < rp.x:
 				draw_texture(strip, Vector2(x, rp.y - strip.get_height()))
 				x += strip.get_width()
+		# Style A: where a closet's or a hall's wall reaches the front of the room, its dark mass
+		# takes the front strip too.
+		if GameView.style_a and pack.has_style("room/inner-top.png"):
+			for b in room.wall_blocks:
+				if b.end.y >= room.inner.end.y:
+					var mr := _a_mass_rect(room, b, GameView.room_px(room))
+					draw_rect(Rect2(mr.position.x, mr.end.y - 8.0, mr.size.x, 8.0), Color("#0E1B23"))
 		_draw_door(2)
 		return
 	# Three room bases (wall decor and floor cables differ), one per room in turn.
@@ -300,11 +311,11 @@ func _a_inner_walls(room: RoomLayout, face: Texture2D) -> void:
 	var cell := float(RoomLayout.SHAPE_CELL)
 	var inner := Rect2(room.inner)
 	var wall_top := 3.0
+	# (a block against a side of the room takes the room's own wall there too: in a small room
+	# the outer frame would stand apart in the dark)
+	var size := GameView.room_px(room)
 	for b in room.wall_blocks:
-		var r := GameView.rect(Rect2(b))
-		if b.position.y <= room.inner.position.y:
-			r = Rect2(r.position.x, wall_top, r.size.x, r.end.y - wall_top)
-		_ci.draw_rect(r, mass)
+		_ci.draw_rect(_a_mass_rect(room, b, size), mass)
 	for b in room.wall_blocks:
 		var r := GameView.rect(Rect2(b))
 		var tops := b.position.y <= room.inner.position.y
@@ -367,8 +378,46 @@ func _a_inner_walls(room: RoomLayout, face: Texture2D) -> void:
 					fx += fw
 				_ci.draw_rect(Rect2(seg.position.x, seg.position.y - high, seg.size.x, px), edge)
 				_ci.draw_rect(Rect2(seg.position.x, seg.position.y, seg.size.x, 3.0 * px), edge)
+				# The face's two ends: a cap in the band's colours where the wall's mass goes on
+				# beside it (a face that ends on floor has its block's own band there).
+				for side in 2:
+					var beside := Vector2(x0 - cell / 2.0 if side == 0 else x + cell / 2.0, b.end.y - cell / 2.0)
+					if not room.in_wall_block(beside) and inner.has_point(beside):
+						continue
+					var cx: float = seg.position.x if side == 0 else seg.end.x - 3.0 * px
+					_ci.draw_rect(Rect2(cx, seg.position.y - high, 3.0 * px, high), band)
+					_ci.draw_rect(Rect2(seg.position.x if side == 0 else seg.end.x - px, seg.position.y - high, px, high), edge)
+					_ci.draw_rect(Rect2(seg.position.x + 2.0 * px if side == 0 else seg.end.x - 3.0 * px, seg.position.y - high, px, high), line)
+				# A long face carries what a wall carries: a clock, and a vent when there is room.
+				if high >= A_FACE - 0.5 and seg.size.x >= 60.0:
+					var hang := [["room/wall-clock.png", 0.3]]
+					if seg.size.x >= 130.0:
+						hang.append(["room/wall-vent.png", 0.7])
+					for h in hang:
+						if pack.has_style(h[0]):
+							var wt := pack.texture(h[0])
+							_ci.draw_texture(wt, GameView.snap(Vector2(seg.position.x + seg.size.x * float(h[1]) - wt.get_width() / 2.0, seg.position.y - high + 4.0)))
 			else:
 				x += cell
+
+
+## The layout rectangle of block `b`'s dark mass: the block, and the room's own wall beyond it on
+## every side of the room it touches (the back wall up to its top).
+func _a_mass_rect(room: RoomLayout, b: Rect2i, size: Vector2) -> Rect2:
+	var r := GameView.rect(Rect2(b))
+	var x0 := r.position.x
+	var y0 := r.position.y
+	var x1 := r.end.x
+	var y1 := r.end.y
+	if b.position.y <= room.inner.position.y:
+		y0 = 0.0
+	if b.position.x <= room.inner.position.x:
+		x0 = 0.0
+	if b.end.x >= room.inner.end.x:
+		x1 = size.x
+	if b.end.y >= room.inner.end.y:
+		y1 = size.y
+	return Rect2(x0, y0, x1 - x0, y1 - y0)
 
 
 ## Whether world point `p` is floor of this room (inside, and in no inner wall).
@@ -430,6 +479,53 @@ func _draw_prop(o: Rect2i, back_wall: bool) -> void:
 	# foot; the sprite stands on the floor line so it does not float on the wall.
 	var foot_y := maxf(r.end.y + 1, WALL_FOOT) if back_wall else r.end.y + 1
 	_put(key, Vector2(r.get_center().x, foot_y))
+	if GameView.style_a and back_wall and key in ["desk", "desk_b"]:
+		_a_companions(Vector2(r.get_center().x, foot_y))
+
+
+## Style A: what stands with a desk against the back wall, as in the frame: an office chair
+## pushed in under the monitor (we see its back) and a partition post at the desk's end. View
+## only, no obstacle: the Core's room does not know them. A chair is left out where it would
+## stand in the way to a door or over another piece of furniture; a post where there is no room.
+func _a_companions(foot: Vector2) -> void:
+	var room := sim.room
+	var chair := "room/chair-back.png"
+	if pack.has_style(chair):
+		var t := pack.texture(chair)
+		var cf := foot + Vector2(-8.0, 13.0)
+		var cr := Rect2(cf - Vector2(t.get_width() / 2.0, t.get_height() * 0.4), Vector2(t.get_width(), t.get_height() * 0.4))
+		if _a_free(room, cr, foot):
+			_put_tex(t, chair, cf)
+	var post := "room/post.png"
+	if pack.has_style(post):
+		var t := pack.texture(post)
+		for side in [1.0, -1.0]:
+			var pf: Vector2 = foot + Vector2(side * 25.0, 0.0)
+			var pr := Rect2(pf - Vector2(t.get_width() / 2.0 + 1.0, 30.0), Vector2(t.get_width() + 2.0, 30.0))
+			if _a_free(room, pr, foot):
+				_put_tex(t, post, pf)
+				break
+
+
+## Whether layout rectangle `r` is free for a companion of the piece at `own` (its foot): inside
+## the room, on floor, clear of every door's approach and of every other obstacle.
+func _a_free(room: RoomLayout, r: Rect2, own: Vector2) -> bool:
+	var size := GameView.room_px(room)
+	if r.position.x < 14.0 or r.end.x > size.x - 14.0 or r.end.y > size.y - 8.0:
+		return false
+	for d in 4:
+		if room.has_door(d) and GameView.rect(Rect2(room.doors[d])).grow(22.0).intersects(r):
+			return false
+	for o in room.obstacles:
+		if o == RoomLayout.GONE:
+			continue
+		var orr := GameView.rect(Rect2(o))
+		if orr.grow(1.0).intersects(r) and not orr.grow_individual(2, 12, 2, 12).has_point(own):
+			return false
+	for b in room.wall_blocks:
+		if GameView.rect(Rect2(b)).intersects(r):
+			return false
+	return true
 
 
 ## Decoration (not solid): furniture standing against the back wall and plants in the corners,

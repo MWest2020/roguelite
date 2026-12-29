@@ -68,8 +68,67 @@ func _rebuild() -> void:
 		s.set_meta("obstacle", _obstacle_under(foot_w))
 		if GameView.style_a:
 			s.set_meta("a_piece", [rel, flip])
+			_a_companions(str(p.get("sprite", "")), s, flip)
 		sort_root.add_child(s)
 		_sprites.append(s)
+
+
+## Style A: what stands with a piece of the template's furniture, as in the frame: office chairs
+## at a double desk (in front of it where its screens face us, behind it where we see their
+## backs) and partition panels behind the desk whose screens face us. [picture, x from the foot,
+## "front" (y from the foot) or "back" (y from the obstacle's far edge), mirrored]; layout units.
+## View only: no obstacle, the Core's room does not know them. One is left out where it would
+## stand in the way to a door, over other furniture or outside the floor.
+const A_COMPANIONS := {
+	"workstation": [["room/panel.png", -20.0, "back", 0.0], ["room/panel.png", 20.0, "back", 0.0],
+		["room/chair-back.png", -27.0, "front", 12.0], ["room/chair-back.png", 21.0, "front", 12.0]],
+	"workstation_back": [["room/chair-front.png", -19.0, "back", -1.0], ["room/chair-front.png", 25.0, "back", -1.0]],
+}
+func _a_companions(key: String, of: Sprite2D, flip: bool) -> void:
+	var o: Rect2 = of.get_meta("obstacle", Rect2())
+	if not A_COMPANIONS.has(key) or not o.has_area():
+		return
+	for c in A_COMPANIONS[key]:
+		var rel := str(c[0])
+		if not pack.has_style(rel):
+			continue
+		var tex := pack.texture(rel)
+		var foot := of.position + Vector2(-float(c[1]) if flip else float(c[1]), float(c[3]))
+		if str(c[2]) == "back":
+			foot.y = GameView.to_screen(o.position).y + float(c[3])
+		var r := Rect2(foot - Vector2(tex.get_width() / 2.0, tex.get_height() * 0.4), Vector2(tex.get_width(), tex.get_height() * 0.4))
+		if not _a_free(r, o):
+			continue
+		var s := Sprite2D.new()
+		s.texture = tex
+		s.centered = false
+		s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height()).floor()
+		s.set_meta("offset0", s.offset)
+		s.position = GameView.snap(foot)
+		s.set_meta("solid", false)
+		s.set_meta("obstacle", Rect2())
+		s.set_meta("a_piece", [rel, false])
+		sort_root.add_child(s)
+		_sprites.append(s)
+
+
+## Whether layout rectangle `r` is free for a companion of the piece on obstacle `own`.
+func _a_free(r: Rect2, own: Rect2) -> bool:
+	var size := GameView.room_px(_room)
+	if r.position.x < 14.0 or r.end.x > size.x - 14.0 or r.end.y > size.y - 8.0 or r.position.y < 44.0:
+		return false
+	for d in 4:
+		if _room.has_door(d) and GameView.rect(Rect2(_room.doors[d])).grow(22.0).intersects(r):
+			return false
+	for o in _room.obstacles:
+		if o == RoomLayout.GONE or Rect2(o) == own:
+			continue
+		if GameView.rect(Rect2(o)).grow(1.0).intersects(r):
+			return false
+	for b in _room.wall_blocks:
+		if GameView.rect(Rect2(b)).intersects(r):
+			return false
+	return true
 
 
 ## Style A: the template's furniture in the room, [[picture, top left in layout units, mirrored]],
