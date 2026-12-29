@@ -152,5 +152,8 @@
    ]
   }
  ],
- "note": "Phase 2 (floor 3, 29 Dec 2026). Palette: the walk sheet's face came back in the yellow tones the khaki trousers do not use (skip: the amber and #E9C46A, #C8B48E, a stray dark green #16382B at the jacket's edge). Ops: the side walk's and idle's lit face patch one ring larger (tag tone, so the walk's face matches the blow's: drift.py), the front stagger and way back up a ring smaller; the back row's recovery, way back up and the hit (columns 12, 21, 13, 22, 18) mirrored so the business card stays in his LEFT hand from behind (tag card-hand: the hurt and blow pictures drew it in the right). No hand point: he throws nothing (the pitch is a dash, the call a summon)."
+ "note": "Phase 2 (floor 3, 29 Dec 2026). Palette: the walk sheet's face came back in the yellow tones the khaki trousers do not use (skip: the amber and #E9C46A, #C8B48E, a stray dark green #16382B at the jacket's edge). Ops: the side walk's and idle's lit face patch one ring larger (tag tone, so the walk's face matches the blow's: drift.py), the front stagger and way back up a ring smaller; the back row's recovery, way back up and the hit (columns 12, 21, 13, 22, 18) mirrored so the business card stays in his LEFT hand from behind (tag card-hand: the hurt and blow pictures drew it in the right). No hand point: he throws nothing (the pitch is a dash, the call a summon).",
+ "meta": {
+  "mirror_du": false
+ }
 }

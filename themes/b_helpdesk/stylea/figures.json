@@ -23177,7 +23177,8 @@
      "sheet": "figures/de-recruiter-c1.png",
      "glow": "figures/de-recruiter-glow.png"
     }
-   }
+   },
+   "mirror_du": false
   },
   "de-jurist": {
    "sheet": "figures/de-jurist.png",
@@ -23262,7 +23263,8 @@
      "sheet": "figures/de-jurist-c1.png",
      "glow": "figures/de-jurist-glow.png"
     }
-   }
+   },
+   "mirror_du": false
   },
   "de-moderator": {
    "sheet": "figures/de-moderator.png",
@@ -23523,7 +23525,8 @@
      20,
      -60
     ]
-   }
+   },
+   "mirror_du": false
   }
  }
 }
