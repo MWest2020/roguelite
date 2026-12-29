@@ -1,0 +1,48 @@
+{
+ "note": "phase 2 (floor 3): the ban hammer is in his RIGHT hand in every drawing.",
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 14,
+  "A": 5,
+  "w": [
+   5.0,
+   4.0
+  ],
+  "joint": -3,
+  "raise": 1.2,
+  "still_d": "L",
+  "still_u": "R",
+  "ready_own_legs": true,
+  "shoe": [
+   "#2B3140",
+   "#85A2AB",
+   4
+  ]
+ },
+ "recolour": {
+  "s": {
+   "#3F2578": "#6B3FD8",
+   "#24163F": "#3F2578",
+   "#483B58": "#3F2578",
+   "#75617F": "#B14DFF"
+  },
+  "d": {
+   "#3F2578": "#6B3FD8",
+   "#24163F": "#3F2578",
+   "#483B58": "#3F2578",
+   "#75617F": "#B14DFF"
+  },
+  "u": {
+   "#3F2578": "#6B3FD8",
+   "#24163F": "#3F2578",
+   "#483B58": "#3F2578",
+   "#75617F": "#B14DFF"
+  }
+ },
+ "recolour_below": 0.45,
+ "note_hoodie": "the hoodie: the image model's purple (about #8848A8) snaps to the dark #3F2578 and reads as navy on the floor; below the head it is lifted one step (#6B3FD8 mid, #3F2578 shade, #B14DFF light)."
+}

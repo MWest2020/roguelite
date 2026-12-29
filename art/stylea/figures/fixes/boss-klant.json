@@ -1,0 +1,42 @@
+{
+ "note": "phase 2 (floor 3): the handbag hangs from her LEFT forearm in every drawing; the front walk is made from the action sheet's second standing pose (its first has the bag on the right), the front ready stance is the blow's way back up (its ready stance has it on the right).",
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 13,
+  "A": 5,
+  "w": [
+   5.0,
+   3.6
+  ],
+  "joint": -4,
+  "raise": 1.0,
+  "arm_w": 5,
+  "still_d": "R",
+  "still_u": "L",
+  "upper": {
+   "s": [
+    0,
+    1,
+    1,
+    0,
+    4,
+    5,
+    5,
+    4
+   ]
+  },
+  "ready_own_legs": true
+ },
+ "src": {
+  "d": {
+   "8": "blow:5"
+  }
+ },
+ "idle": {
+  "d": 7
+ }
+}
