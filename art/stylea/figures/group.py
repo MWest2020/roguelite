@@ -451,7 +451,9 @@ def compose(gid, parts_meta, fx=None):
             "height": int(np.median([parts_meta[p]["height"] for p in g["parts"]])),
             "stride": float(np.median([parts_meta[p]["stride"] for p in g["parts"]])), "facings": FACINGS,
             "clips": {"walk": list(range(8)), "idle": [8, 9], "wind": WIND, "strike": STRIKE, "recover": RECOVER, "hit": [13, 22, 18], "freed": [14, 15]},
-            "glow": f"figures/{gid}-glow.png", "group": g["parts"]}
+            "glow": f"figures/{gid}-glow.png", "group": g["parts"],
+            # (the group's front and back drawings are never mirrored: the marchers keep their places and the banner its paint)
+            "mirror_du": False}
     meta["moves"] = {name: {"sheet": f"figures/{gid}-moves.png", "glow": f"figures/{gid}-moves-glow.png", "cell": [cw, ch], "foot": list(foot),
                             "wind": [i * 10 + k for k in range(5)], "strike": [i * 10 + k for k in range(5, 9)], "recover": [i * 10 + 9]}
                      for i, name in enumerate(names)}
