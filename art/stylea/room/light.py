@@ -372,6 +372,10 @@ SCREENS = {
     "props/tower-pane.png": [[38, 21, "cyan", 1.0]], "props/tower-penguin.png": [[38, 21, "cyan", 0.7]],
     "props/terminal.png": [[18, 13, "cyan", 0.7]], "props/terminal-b.png": [[12, 22, "cyan", 0.8]],
     "props/terminal-c.png": [[17, 7, "cyan", 0.7]],
+    # (phase 2: a department's own furniture; the open plan's bench island, three monitors, and
+    # its row of hot desks, four laptops, a little dimmer)
+    "room/open/workstation.png": [[19, 18, "cyan", 0.9], [56, 18, "cyan", 0.9], [94, 18, "cyan", 0.9]],
+    "room/open/meeting-table.png": [[15, 28, "cyan", 0.6], [45, 28, "cyan", 0.6], [76, 28, "cyan", 0.6], [107, 28, "cyan", 0.6]],
     # (the canteen's counter: its warm lamp over the trays)
     "props/counter.png": [[48, 16, "amber", 0.8]],
 }
