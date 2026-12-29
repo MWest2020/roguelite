@@ -25,7 +25,8 @@
     2
    ]
   },
-  "ready_own_legs": true
+  "ready_own_legs": true,
+  "edge": "#56607A"
  },
  "head_recolour": {
   "#56607A": "#483B58"

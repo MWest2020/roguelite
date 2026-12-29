@@ -354,6 +354,25 @@ def front_walk(base, cfg, snap, back=False):
             p = (k if side == 0 else (k + 4) % 8) if k is not None else 0
             r = int(round(raise_t[p] * amp)) if k is not None else 0
             piece = _squash(pieces[side], r + bob)
+            if cfg.get("edge") or cfg.get("toe"):
+                # (dark legs on a dark floor: a lighter edge on each leg's lit side and a lighter shoe top, so the step reads)
+                piece = piece.copy()
+                solid = (piece[..., 3] > 0) & ~_is(piece, [INK])
+                shoe_from = max(piece.shape[0] - int(cfg.get("shoe_rows", 4)), 0)
+                if cfg.get("edge"):
+                    left = np.zeros_like(solid)
+                    left[:, 1:] = solid[:, :-1]
+                    m = solid & ~left
+                    m[:2] = False
+                    m[shoe_from:] = False
+                    piece[..., :3][m] = _hex(cfg["edge"])
+                if cfg.get("toe"):
+                    m = solid.copy()
+                    m[:shoe_from] = False
+                    above = np.zeros_like(solid)
+                    above[1:] = solid[:-1]
+                    above[:shoe_from + 1] = False
+                    piece[..., :3][m & ~above] = _hex(cfg["toe"])
             if shade_t[p] and k is not None:
                 m = (piece[..., 3] > 0) & ~_is(piece, [INK])
                 m[:2] = False
@@ -392,7 +411,7 @@ def front_walk(base, cfg, snap, back=False):
                 continue
             # (the arm on the side of the leg that is forward swings back)
             n = ARM[k] if side == 1 else -ARM[k]
-            n = int(round(n * cfg.get("arm", 2.0))) * (-1 if back else 1)
+            n = int(round(n * cfg.get("arm", 2.5))) * (-1 if back else 1)
             if n == 0:
                 continue
             col = body[sh:, cols_]
