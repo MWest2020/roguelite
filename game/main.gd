@@ -5159,6 +5159,10 @@ func _a_hero_id() -> String:
 	return fid if _afig.has(fid) else ""
 
 
+## Phase 2: ticks a summoned colleague takes to flicker in.
+const A_ARRIVE := 15
+
+
 ## One possessed colleague from its figure sheet: it looks where it walks, or at the player when
 ## it stands, winds up or strikes; the clip follows the Core's phase (EnemyPhase).
 func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
@@ -5339,13 +5343,21 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	if hurt and since < 4 and en.rank[k] < 1:
 		s.position.x += signf(en.pos[k].x - sim.player_pos.x) * (2.0 if since < 2 else 1.0) / GameView.A_K
 	s.modulate = Color.WHITE
+	# (phase 2, the gate: a summoned colleague popped in whole; it arrives by flicker, as a freed one
+	# leaves: the whole drawing on or off, more often on as it comes, A_ARRIVE ticks)
+	var arriving := false
+	if en.summoned[k] != 0:
+		var age: int = sim.tick - en.born_tick[k]
+		if age >= 0 and age < A_ARRIVE and ((age / 2) % 2 == 0 if age < A_ARRIVE * 2 / 3 else (age / 2) % 3 == 0):
+			s.modulate.a = 0.0
+			arriving = true
 	var sh := _shadow_child(s)
 	sh.position = Vector2(0, -1)
 	sh.rotation = 0.0
 	sh.scale = Vector2.ONE
 	var g := _glow_sprites[k]
 	var gt := _afig.glow(fid, skin) if mv.is_empty() else _afig.move_glow(fid, mv, skin)
-	g.visible = gt != null and clip != "freed"
+	g.visible = gt != null and clip != "freed" and not arriving
 	if gt != null:
 		g.texture = gt
 		g.hframes = 1
