@@ -303,14 +303,14 @@ bEEEEEEEEEEEEEEEEEEEEEEEEE
             ^
 """)
 BEIGE_EDGE = G("""
-PBbe
-eBbe
-PBbe<
-PBbe
-eBbe
-PBbe
-PBbe
-ebbE
+PBbbbe
+eBbbbe
+PBbbbe<
+PBbbbe
+eBbbbe
+PBbbbe
+PBbbbe
+ebbbbE
   ^
 """)
 BEIGEKEYS = {"key": "beigekeys", "anchor": "back", "behind": BACK, "also": STRAP, "rows": [{
@@ -446,13 +446,13 @@ SsssssslssTT
      ^
 """)
 PRINTER_S = G("""
-.PP.
-.Pd.
-SSSS
-SssT<
-SstT
-SssT
-.TT.
+.PP...
+.Pd...
+SSSSSS
+SssssT<
+SsttsT
+SssssT
+.TTTT.
   ^
 """)
 # (from the front the pack is wider than the body: its sides show past the arms, the sheet over
@@ -482,14 +482,15 @@ aAuAuAuAuAuU
 uuuuuuuuuuUU
      ^
 """)
+# (from the side a pack reaches in under the figure, so no gap shows behind a slim back)
 BOX_S = G("""
-aaaa
-aAuu
-aAuu<
-aAuu
-aAuu
-aAuU
-uuUU
+aaaaaa
+aAuAuu
+aAuAuu<
+aAuAuu
+aAuAuu
+aAuAuU
+uuuuUU
   ^
 """)
 BOX_D = G("""
