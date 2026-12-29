@@ -147,8 +147,8 @@ BALL_F = regrip(BALL, "Lllm", 2, 3)
 STRESSBALL = {"key": "stressball", "behind": ["u"], "rows": [{"s": BALL, "d": BALL_F, "u": BALL_F.mirrored()}]}
 
 # ---------------------------------------------------------------- Vera's patch cable
-# A coil at the hip while she walks; her sheet's own strike frames draw the cable thrown
-# (columns 10-12), so the coil is not shown there.
+# A coil at the hip while she walks; her sheet's own strike frames draw the cable thrown, so
+# the coil is not shown there.
 COIL = G("""
 ..ttttt..
 .tT...tT.
@@ -161,9 +161,12 @@ tT.....tT
 ......a..
     ^
 """)
+# (her sheet draws the cable itself wherever she takes it in hand: the windup, the blow, the way
+# back; twenty-five columns since phase 1b)
+CABLE_DRAWN = (10, 11, 12, 16, 17, 19, 20, 21, 23, 24)
 PATCHCABLE = {
     "key": "patchcable", "behind": ["u"], "rows": [{"s": moved(COIL, 0, 3), "d": moved(COIL, 0, 3), "u": moved(COIL, 0, 3)}],
-    "at": {10: {"hide": ["s", "d", "u"]}, 11: {"hide": ["s", "d", "u"]}, 12: {"hide": ["s", "d", "u"]}},
+    "at": {c: {"hide": ["s", "d", "u"]} for c in CABLE_DRAWN},
 }
 
 PIECES = [KEYBOARD, HEADSET, STRESSBALL, PATCHCABLE]
