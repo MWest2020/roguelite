@@ -128,6 +128,8 @@ const TRAIL_LONG_SPEED := 64.0
 ## The hand below the body's middle (layout units) and how long a shot takes to rise from it.
 const HAND := 6.0
 const HAND_TIME := 0.16
+const E_HAND := 10.0
+const E_HAND_TIME := 0.2
 ## Ticks a trail's phase is held.
 const PHASE_TICKS := 4
 
@@ -363,6 +365,11 @@ func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int) 
 	if look < 0 or look >= _e_looks.size() or _e_looks[look] == null:
 		return false
 	var e: Array = _e_looks[look]
+	# (an enemy's shot leaves its hands too, not its face: the Core fires from the body's middle,
+	# which on a style A figure is the face; the picture starts E_HAND layout units lower and is
+	# on its true line within E_HAND_TIME, long before it can reach anyone. View only.)
+	if age < E_HAND_TIME:
+		at.y += E_HAND * (1.0 - age / E_HAND_TIME)
 	var p := GameView.snap(at)
 	var col := SpriteAtlas.frame_for(vel)
 	var face: Layer = e[0]

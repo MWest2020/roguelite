@@ -243,7 +243,7 @@ static func draw_puffs(ci: CanvasItem) -> void:
 ## texture (per radius step, colour, width and stage of its fade) and after that it is ONE
 ## textured quad a frame; a line is a few rectangles (one per run of pixels on a row or column).
 ## The baked textures sit in a small cache, oldest out first.
-const BAKE_MAX := 160
+const BAKE_MAX := 320
 static var _baked := {}
 static var _baked_order: Array = []
 ## Counters for the measurement (STYLEA_STATS=1 prints them, game/stylea/shots.gd).
@@ -298,7 +298,7 @@ static func ring_stage(alpha: float) -> int:
 	return -1
 
 
-## A ring round layout point `c`, radius `r` layout units: an arc of `thick` (2 or 3) pixels with
+## A ring round layout point `c`, radius `r` layout units: an arc of `thick` (2 to 4) pixels with
 ## a light leading edge (its outside: a ring grows) and a dark trailing edge, its ends tapered;
 ## as `alpha` (the game's fade, 0-1) falls it tears into arcs and ends as sparks flung ahead.
 ## `squash` flattens it (a ring lying on the floor). One quad; baked on first use.
@@ -307,9 +307,11 @@ static func ring(ci: CanvasItem, c: Vector2, r: float, col: Color, alpha: float 
 	var rp := ring_step(r * GameView.A_K)
 	if stage < 0 or rp < 3:
 		return
-	thick = clampi(thick, 2, 3)
+	thick = clampi(thick, 2, 4)
 	if rp < 8:
 		thick = 2
+	elif rp < 24:
+		thick = mini(thick, 3)
 	var key := "r|%d|%d|%d|%d|%s" % [rp, thick, stage, roundi(squash * 20.0), col.to_html(false)]
 	var tex := _cached(key)
 	if tex == null:
@@ -321,12 +323,32 @@ static func ring(ci: CanvasItem, c: Vector2, r: float, col: Color, alpha: float 
 	quads += 1
 
 
+## [light, base, shade] of what is drawn on the floor in colour `col`: the side's own ramp for the
+## colours the game marks things with (a ring in the player's cyan is cyan to its dark edge, not
+## white and grey), the palette's nearest steps for any other.
+const TONES := {
+	"a8f0ff": ["#DCE6EC", "#A8F0FF", "#2DE2C4"],
+	"2de2c4": ["#A8F0FF", "#2DE2C4", "#12A5B0"],
+	"00e5ff": ["#A8F0FF", "#2DE2C4", "#12A5B0"],
+	"e8f5c8": ["#FFFFFF", "#E8F5C8", "#A8B34A"],
+	"f4f1e8": ["#FFFFFF", "#DCE6EC", "#85A2AB"],
+	"e5484d": ["#FF8A7A", "#E5484D", "#9E2A36"],
+	"ff2e88": ["#FF8CC0", "#FF2E88", "#C22670"],
+	"ff9f1c": ["#FFC56B", "#FF9F1C", "#D9621A"],
+	"a8b34a": ["#D6F5A0", "#A8B34A", "#4A5220"],
+	"4da3ff": ["#A8D8FF", "#4DA3FF", "#2458A6"],
+}
+static func tones_of(col: Color) -> Array:
+	var t = TONES.get(col.to_html(false))
+	if t != null:
+		return [Color(t[0]), Color(t[1]), Color(t[2])]
+	var r: Array = ramp(col)
+	return [WHITE if r[0] == r[1] else r[0], r[1], r[2]]
+
+
 static func _bake_ring(rp: int, thick: int, stage: int, squash: float, col: Color) -> Image:
-	var tones: Array = ramp(col)
-	# (a pale ring's light edge is white)
-	var rows := [tones[0], tones[1], tones[2]] if thick == 3 else [tones[0], tones[2]]
-	if tones[0] == tones[1]:
-		rows[0] = WHITE
+	var tones: Array = tones_of(col)
+	var rows := [tones[0], tones[1], tones[1], tones[2]] if thick == 4 else ([tones[0], tones[1], tones[2]] if thick == 3 else [tones[0], tones[2]])
 	var pad := 6
 	var w := 2 * (rp + pad) + 1
 	var h := 2 * (int(ceil(rp * squash)) + pad) + 1
@@ -345,19 +367,21 @@ static func _bake_ring(rp: int, thick: int, stage: int, squash: float, col: Colo
 		var q := _hash(seed_, 100 + i)
 		var length := circ
 		var gap := 0
+		# (by share of the ring, not by a pixel count: torn into three to five uneven arcs, then
+		# into a handful of crescents; never an even row of dashes)
 		match stage:
 			0:
-				length = 26 + q % 30
+				length = maxi(circ * (17 + q % 22) / 100, 10)
 				gap = 0
 			1:
-				length = 12 + q % 16
-				gap = 3 + (q >> 8) % 4
+				length = maxi(circ * (15 + q % 19) / 100, 7)
+				gap = maxi(circ * (3 + (q >> 8) % 5) / 100, 3)
 			2:
-				length = 5 + q % 7
-				gap = 7 + (q >> 8) % 7
+				length = maxi(circ * (4 + q % 6) / 100, 4)
+				gap = maxi(circ * (6 + (q >> 8) % 9) / 100, 5)
 			3:
 				length = 0
-				gap = 9 + (q >> 8) % 8
+				gap = maxi(circ * (5 + (q >> 8) % 6) / 100, 6)
 		length = mini(length, circ - s)
 		pieces.append([s, length, q])
 		s += length + gap
@@ -381,7 +405,7 @@ static func _bake_ring(rp: int, thick: int, stage: int, squash: float, col: Colo
 						continue
 				elif edge < 2.0 * j:
 					continue
-				if stage == 2 and j == 2:
+				if stage == 2 and j >= 2:
 					continue
 				img.set_pixel(cx + roundi(ca * (rp - j)), cy + roundi(sa * (rp - j) * squash), rows[j])
 		if stage >= 2:
@@ -397,6 +421,89 @@ static func _bake_ring(rp: int, thick: int, stage: int, squash: float, col: Colo
 				var a3 := (from + length + 5 + (q >> 20) % 5) / float(rp)
 				img.set_pixel(cx + roundi(cos(a3) * (rp - 1)), cy + roundi(sin(a3) * (rp - 1) * squash), rows[rows.size() - 1])
 	return img
+
+
+## A drawn arc round layout point `c` (a raised shield, the hold on a caught colleague): `thick`
+## pixels in `col`'s light and base tones, with a dark row outside and inside and closed ends,
+## from angle `a0` to `a1`. Its middle is baked on 32 directions, its span in sixteenths; one quad.
+static func arc(ci: CanvasItem, c: Vector2, r: float, a0: float, a1: float, col: Color, thick: int = 2, edge := Color("#14121C")) -> void:
+	var rp := roundi(r * GameView.A_K)
+	if rp < 3 or a1 <= a0:
+		return
+	var mk := posmod(roundi((a0 + a1) * 0.5 / (TAU / 32.0)), 32)
+	var hk := maxi(roundi((a1 - a0) * 0.5 * 16.0), 1)
+	var key := "a|%d|%d|%d|%d|%s" % [rp, mk, hk, thick, col.to_html(false)]
+	var tex := _cached(key)
+	if tex == null:
+		var w := 2 * (rp + 3) + 1
+		var img := Image.create_empty(w, w, false, Image.FORMAT_RGBA8)
+		var o := w / 2
+		var t: Array = tones_of(col)
+		var mid := mk * TAU / 32.0
+		var half := hk / 16.0
+		var n := int(ceil(2.0 * half * rp * 1.6))
+		for k in n + 1:
+			var a := mid - half + 2.0 * half * k / maxf(n, 1.0)
+			var cap := k < 2 or k > n - 2
+			for j in range(-1, thick + 1):
+				var px := o + roundi(cos(a) * (rp - j))
+				var py := o + roundi(sin(a) * (rp - j))
+				img.set_pixel(px, py, edge if cap or j < 0 or j == thick else (t[0] if j == 0 else t[1]))
+		tex = _store(key, img)
+	var q := bp(c)
+	begin(ci)
+	ci.draw_texture(tex, Vector2(q.x - tex.get_width() / 2, q.y - tex.get_height() / 2))
+	end(ci)
+	quads += 1
+
+
+## The soft fill of a marked area on the floor (a danger zone filling up as its fuse runs down, a
+## patch of spilt something): every other pixel of every other row (`level` 1) or every other
+## pixel (`level` 2) of the disc of radius `r` layout units round `c`, in `col`'s dark tone.
+## Baked per radius step; one quad.
+static func disc(ci: CanvasItem, c: Vector2, r: float, col: Color, level: int = 1) -> void:
+	var rp := ring_step(r * GameView.A_K)
+	if rp < 3:
+		return
+	var key := "d|%d|%d|%s" % [rp, level, col.to_html(false)]
+	var tex := _cached(key)
+	if tex == null:
+		var w := 2 * rp + 1
+		var img := Image.create_empty(w, w, false, Image.FORMAT_RGBA8)
+		var tone: Color = tones_of(col)[2]
+		for y in range(-rp, rp + 1):
+			if level == 1 and (y & 1) != 0:
+				continue
+			var half := int(sqrt(float(rp * rp - y * y)))
+			var x0 := -half
+			if level == 1:
+				x0 += (x0 + (y >> 1)) & 1
+				for x in range(x0, half + 1, 2):
+					img.set_pixel(x + rp, y + rp, tone)
+			else:
+				x0 += (x0 + y) & 1
+				for x in range(x0, half + 1, 2):
+					img.set_pixel(x + rp, y + rp, tone)
+		tex = _store(key, img)
+	var q := bp(c)
+	begin(ci)
+	ci.draw_texture(tex, Vector2(q.x - tex.get_width() / 2, q.y - tex.get_height() / 2))
+	end(ci)
+	quads += 1
+
+
+## A filled dot of whole pixels (a charge gathering, the wake of a dash): radius `r` layout units,
+## `col`'s base tone with a light upper left. A few rectangles.
+static func dot(ci: CanvasItem, c: Vector2, r: float, col: Color) -> void:
+	var rp := maxi(roundi(r * GameView.A_K), 1)
+	var q := bp(c)
+	var t: Array = tones_of(col)
+	begin(ci)
+	for y in range(-rp, rp + 1):
+		var half := int(sqrt(float(rp * rp - y * y)) + 0.5)
+		ci.draw_rect(Rect2(q.x - half, q.y + y, 2 * half + 1, 1), t[1] if y > -rp / 2 else t[0])
+	end(ci)
+	quads += 1
 
 
 ## The sweep of a swing or a blade: an arc round layout point `c` from angle `a0` over `sweep`,
