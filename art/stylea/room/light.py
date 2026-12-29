@@ -121,6 +121,8 @@ SCREENS = {
     "props/tower-pane.png": [[38, 21, "cyan", 1.0]], "props/tower-penguin.png": [[38, 21, "cyan", 0.7]],
     "props/terminal.png": [[18, 13, "cyan", 0.7]], "props/terminal-b.png": [[12, 22, "cyan", 0.8]],
     "props/terminal-c.png": [[17, 7, "cyan", 0.7]],
+    # (the canteen's counter: its warm lamp over the trays)
+    "props/counter.png": [[48, 16, "amber", 0.8]],
 }
 # A hit stage or a lit look glows as its own picture does.
 ALIAS = {"-hit1": "", "-hit2": "", "-lit": ""}

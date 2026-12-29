@@ -18,7 +18,7 @@
 "room/workstation-back.png":{"size":[116,56],"foot":[2,114,0],"screens":[[33,10,"cyan",0.7],[91,10,"amber",0.7]]},
 "room/workstation.png":{"size":[116,56],"foot":[2,114,0],"screens":[[21,14,"cyan",1.0],[84,14,"amber",1.0]]},
 "props/coin.png":{"size":[12,12],"foot":[1,11,0]},
-"props/counter.png":{"size":[96,40],"foot":[1,93,0]},
+"props/counter.png":{"size":[96,40],"foot":[1,93,0],"screens":[[48,16,"amber",0.8]]},
 "props/crt-broken.png":{"size":[56,32],"foot":[2,53,0]},
 "props/crt-fruit-hit1.png":{"size":[56,64],"foot":[4,52,0],"screens":[[28,17,"cyan",0.8]]},
 "props/crt-fruit-hit2.png":{"size":[56,64],"foot":[4,52,0],"screens":[[28,17,"cyan",0.8]]},

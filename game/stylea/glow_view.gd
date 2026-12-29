@@ -115,6 +115,10 @@ void fragment() {
 	float dark = clamp((length(e) - 0.62) / 0.8, 0.0, 0.85);
 	float under = px.y - wall_foot;
 	float flat_dark = (under >= 0.0 && under < 3.0) ? 0.75 : ((under >= 3.0 && under < 6.0) ? 0.5 : 0.0);
+	// (and a thin one along the side walls and the front wall)
+	if (under >= 0.0 && min(min(px.x - room.x, room.z - px.x), room.w - px.y) < 3.0) {
+		flat_dark = max(flat_dark, 0.5);
+	}
 	for (int k = 0; k < n_shades; k++) {
 		vec4 s = shades[k];
 		if (px.x >= s.x && px.x < s.z && px.y >= s.y && px.y < s.w) {
@@ -302,7 +306,7 @@ func _collect(sim: CoreSim, objects, lights: Array, shades: Array) -> void:
 					if _solid_under(room, room.doors[d]):
 						continue
 					lights.append([Vector4(c.x, FLOOR_Y, 18.5, 128.0), Vector4(BEAM, violet, 0.92, 0.0), Vector4(FLOOR_Y, floor_end, 0.733, 0.0)])
-					lights.append([Vector4(c.x, FLOOR_Y - 22.0, 14.0, 16.0), Vector4(BOX, violet, 0.42, 0.0), Vector4(0.0, FLOOR_Y, 30.0, 0.0)])
+					lights.append([Vector4(c.x, FLOOR_Y - 20.0, 9.0, 10.0), Vector4(BOX, violet, 0.46, 0.0), Vector4(0.0, FLOOR_Y, 36.0, 0.0)])
 				1:
 					lights.append([Vector4(size.x - 14.0, c.y, 40.0, 34.0), Vector4(ELLIPSE, violet, 0.5, 0.0), Vector4(FLOOR_Y, floor_end, 0.0, 0.0)])
 				2:

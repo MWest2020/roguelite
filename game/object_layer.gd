@@ -291,20 +291,30 @@ func refresh() -> void:
 	_animate()
 
 
-## Style A: what of the room's objects stands and glows, [[picture, top left in layout units,
-## strength]], for the light pass (game/stylea/glow_view.gd): the computers that still stand (as
-## the picture each shows, so a pane glows as a pane), the lore terminal (stronger while it is
-## lit) and the canteen's counter.
+## Style A: what of the room's objects stands in the room, [[picture, top left in layout units,
+## strength]], for the light pass (game/stylea/glow_view.gd): every standing sprite throws a
+## contact shadow, and one whose picture has a screen (stylea/room/light.json: the computers as
+## the face each shows, the lore terminal, stronger while it is lit, the canteen's counter) glows.
+## Not what floats (a pickup, a weapon above its pedestal) and not what lies flat on the floor.
+var _a_keys := {}
 func a_pieces() -> Array:
 	var out: Array = []
 	if not GameView.style_a or sim == null:
 		return out
-	for c in _computers:
-		var sp: Sprite2D = c[0]
-		if is_instance_valid(sp) and sp.visible:
-			out.append([_a_rel(str(c[2])), Vector2(c[3]) + sp.offset, 1.0])
-	if _terminal != null and is_instance_valid(_terminal) and _terminal.visible:
-		out.append([_a_rel(_terminal_key), _terminal.position + _terminal.offset, 1.4 if terminal_near() else 1.0])
+	if _a_keys.size() != _tex.size():
+		_a_keys.clear()
+		for key in _tex:
+			if _tex[key] != null and not str(key).begins_with("look:"):
+				_a_keys[_tex[key]] = str(key)
+	var floating := {}
+	for f in _floating:
+		floating[f[0]] = true
+	for sp in _sprites:
+		if not is_instance_valid(sp) or not sp.visible or sp.get_parent() != sort_root or floating.has(sp) or not _a_keys.has(sp.texture):
+			continue
+		var rel := _a_rel(_a_keys[sp.texture])
+		if not rel.is_empty():
+			out.append([rel, sp.position + sp.offset, 1.4 if sp == _terminal and terminal_near() else 1.0])
 	return out
 
 

@@ -40,7 +40,7 @@ def beam(xx, yy, cx, cy, half, length, peak, direction=0, slope=0.733):
     u, v = [(yy - cy, xx - cx), (cx - xx, yy - cy), (cy - yy, xx - cx), (xx - cx, yy - cy)][direction]
     wide = half + u * slope
     off = np.clip(np.abs(v) / np.maximum(wide, 1.0), 0, 1)
-    t = u / length * (1.0 + 0.55 * off * off)
+    t = u / length * (1.0 + 0.28 * off * off)
     rel = np.where(t < 0.25, 1 - 1.6 * t, np.where(t < 0.5, 0.6 - (t - 0.25) * 1.332, 0.267 * (1 - (t - 0.5) / 0.5)))
     s = np.clip((u / length - 0.33) / 0.67, 0, 1)
     soft = 0.5 + 5.5 * s * s * (3 - 2 * s)
@@ -69,6 +69,8 @@ def light(img_idx, table, data, lights, shades, rect=(16, 4, 624, 352)):
     dark = vignette(xx, yy, rect)
     strip = np.where((yy >= FLOOR_Y) & (yy < FLOOR_Y + 3), 0.75, np.where((yy >= FLOOR_Y + 3) & (yy < FLOOR_Y + 6), 0.5, 0.0))
     dark = np.maximum(dark, strip)
+    side = np.minimum(np.minimum(xx - rect[0], rect[2] - xx), rect[3] - yy)
+    dark = np.where((yy >= FLOOR_Y) & (side < 3.0), np.maximum(dark, 0.5), dark)
     for x0, y0, x1, y1 in shades:
         dark = np.where((xx >= x0) & (xx < x1) & (yy >= y0) & (yy < y1), 0.95, dark)
     inside = (xx >= rect[0]) & (xx < rect[2]) & (yy >= rect[1]) & (yy < rect[3])
@@ -127,16 +129,16 @@ def run(table, data, check):
         for sx, sy, hue, s in e.get("screens", []):
             cx, cy = x + sx, y + sy
             if cy < FLOOR_Y:
-                lights.append((hue, np.where(wall, ellipse(xx, yy, cx, cy, 34, 30, 0.55 * s), 0)))
-                lights.append((hue, np.where(floor, ellipse(xx, yy, cx, fy + 4, 31, 14, 0.2 * s), 0)))
+                lights.append((hue, np.where(wall, ellipse(xx, yy, cx, cy, 36, 32, 0.6 * s), 0)))
+                lights.append((hue, np.where(floor, ellipse(xx, yy, cx, fy + 4, 34, 15, 0.26 * s), 0)))
             else:
-                lights.append((hue, np.where(floor, ellipse(xx, yy, cx, cy, 26, 22, 0.36 * s), 0)))
-                lights.append((hue, np.where(floor, ellipse(xx, yy, x + w / 2, fy + 3, 31, 13, 0.2 * s), 0)))
+                lights.append((hue, np.where(floor, ellipse(xx, yy, cx, cy + 4, 46, 36, 0.62 * s), 0)))
+                lights.append((hue, np.where(floor, ellipse(xx, yy, x + w / 2, fy + 4, 36, 15, 0.3 * s), 0)))
 
-    lights.append(("violet", np.where(floor, beam(xx, yy, 320, FLOOR_Y, 18.5, 118, 0.9), 0)))
-    lights.append(("violet", np.where(wall, box(xx, yy, 320, 55, 14, 16, 30, 0.34), 0)))
-    lights.append(("violet", np.where(floor, beam(xx, yy, 624, 203, 22, 34, 0.42, 1), 0)))
-    lights.append(("violet", np.where(floor, beam(xx, yy, 320, 352, 20, 34, 0.42, 2), 0)))
+    lights.append(("violet", np.where(floor, beam(xx, yy, 320, FLOOR_Y, 18.5, 128, 0.92), 0)))
+    lights.append(("violet", np.where(wall, box(xx, yy, 320, 56, 9, 10, 36, 0.46), 0)))
+    lights.append(("violet", np.where(floor, ellipse(xx, yy, 626, 203, 40, 34, 0.5), 0)))
+    lights.append(("violet", np.where(floor, ellipse(xx, yy, 320, 354, 38, 36, 0.5), 0)))
     piece("room/desk-b.png", 188, 78)
     piece("room/copier.png", 98, 78)
     piece("room/desk.png", 540, 78)
