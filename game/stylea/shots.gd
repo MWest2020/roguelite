@@ -470,7 +470,9 @@ func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, 
 	# (one that flies up the screen is behind its thrower's head a little longer: E_UNDER_UP)
 	var up := vel.y < -0.5 * absf(vel.x)
 	# (never under the hero: a shot fired at him from close by is over everything at once, rule 8)
-	var face: Layer = e[3] if age < (E_UNDER_UP if up else E_UNDER_TIME) and not near_hero else e[0]
+	# (phase 1d: a shot that leaves the hand is over the figures from the start: the hand is the
+	# front of the drawing, and under it the body hid half a fan)
+	var face: Layer = e[3] if shift == null and age < (E_UNDER_UP if up else E_UNDER_TIME) and not near_hero else e[0]
 	var crowd := _crowded(at)
 	face.put(p, col % face.cols)
 	_note(face, col % face.cols, 0)

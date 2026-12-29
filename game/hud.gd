@@ -1433,8 +1433,8 @@ func _draw() -> void:
 		var fewest := 1 << 30
 		for cand in downs:
 			var hits := 0
-			for r in _a_bodies():
-				if (cand as Rect2).grow(AUi.PX).intersects(r):
+			for r in _a_bodies(true):
+				if (cand as Rect2).grow(A_FIGHT_AIR).intersects(r):
 					hits += 1
 			if hits < fewest:
 				fewest = hits
@@ -1827,12 +1827,20 @@ func _a_fight() -> Array[Rect2]:
 	return _a_fight_cache
 
 
-## Phase 1d: the hero's body and every possessed colleague's (layout units).
-func _a_bodies() -> Array[Rect2]:
+## Phase 1d: the hero's body and every possessed colleague's (layout units); `freed`: and the
+## colleagues just freed that still stand in the room (the game's own list, freed_feet).
+var freed_feet: Callable = Callable()
+
+
+func _a_bodies(freed := false) -> Array[Rect2]:
 	var out: Array[Rect2] = [_a_hero_box()]
 	for e in sim.enemies.count:
 		if sim.enemies.alive[e] != 0:
 			out.append(_a_enemy_box(e))
+	if freed and freed_feet.is_valid():
+		for f in freed_feet.call():
+			var v: Vector2 = f - GameView.cam
+			out.append(Rect2(v.x - 16.0 * AUi.PX, v.y - 52.0 * AUi.PX, 32.0 * AUi.PX, 54.0 * AUi.PX))
 	return out
 
 
@@ -1855,6 +1863,8 @@ func _a_fight_clear(box: Rect2, air := 0.0) -> bool:
 ## drawn. A box not looked at for A_CLEAR_GAP ticks starts its count again.
 ## `key` names the box from frame to frame. The place it has is kept while it stays clear.
 const A_CLEAR_TICKS := 6
+## Layout units of air between a bubble and the fight.
+const A_FIGHT_AIR := 4.5
 const A_CLEAR_GAP := 10
 var _a_clear_since := {}
 
@@ -1990,10 +2000,12 @@ func _bubble_a(tip: Vector2, text: String, prompt: bool, key: String) -> void:
 	var k := clampi(int(_a_spot.get(key, 0)), 0, spots.size() - 1)
 	if k != 0 and clear.call(spots[0], 8.0):
 		k = 0
-	if not clear.call(spots[k], AUi.PX):
+	# (phase 1d: in a fight with a gap of air round the fight, not touching it)
+	var air := A_FIGHT_AIR if _a_fight_on() else AUi.PX
+	if not clear.call(spots[k], air):
 		k = -1
 		for j in spots.size():
-			if clear.call(spots[j], AUi.PX):
+			if clear.call(spots[j], air):
 				k = j
 				break
 	if k < 0:
@@ -2139,7 +2151,7 @@ func _corner_panel(title: String, body: String) -> void:
 		# active"): in a fight it takes the bottom corner that is clear of the whole fight; with
 		# neither clear it is not drawn and its clock stands still (_say_held) until one is.
 		var spots := [box, Rect2(GameView.SIZE.x - box.size.x - 6.0, box.position.y, box.size.x, h)]
-		var k := _a_fight_spot("corner", spots, AUi.PX)
+		var k := _a_fight_spot("corner", spots, A_FIGHT_AIR)
 		_say_held = k < 0
 		if k < 0:
 			return

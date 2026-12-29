@@ -5058,6 +5058,13 @@ func _a_setup() -> void:
 	_awear = StyleWear.open(pack)
 	# The hitbox's mark: under the HUD, only while an enemy shot is a threat (hitbox_view.gd ARing).
 	_hitbox.a_under(_hud, _awear)
+	# (phase 1d: the down card keeps clear of the colleagues just freed too: their feet, screen)
+	_hud.freed_feet = func() -> Array:
+		var out := []
+		for f in _a_freed:
+			if is_instance_valid(f[0]) and (f[0] as Sprite2D).visible:
+				out.append((f[0] as Sprite2D).position)
+		return out
 	_a_white = ShaderMaterial.new()
 	_a_white.shader = Shader.new()
 	_a_white.shader.code = A_WHITE
@@ -5335,7 +5342,8 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 
 ## Phase 1d: where each young enemy shot is drawn while it leaves the hand (StyleShots.release_shift),
 ## by its index in the pool: the colleague that threw it is the nearest of its type to where it was
-## fired, its hand is that of the drawing it shows (its row, its mirror, the boss's move), and the
+## fired, its hand is that of the drawing it shows (its row, its mirror, the boss's move; a ring
+## the middle of the chest), the volley is moved from the body's middle to that hand, and the
 ## shots fired with it in the same tick are its fan, dealt by StyleShots.fan_levels. A shot that no
 ## colleague threw (a slam's ring, the audience) or that flies at the hero from close by is drawn
 ## where it is (Vector2.ZERO); a figure without a sheet keeps the old rule (no entry). Recomputed
@@ -5397,9 +5405,10 @@ func _a_release() -> Dictionary:
 			if es.pos[i].distance_squared_to(sim.player_pos) < A_SHOT_NEAR * A_SHOT_NEAR:
 				out[i] = Vector2.ZERO
 				continue
-			var fired := GameView.to_screen(es.pos[i] - es.vel[i] * es.age[i])
+			# (the whole volley moves from the body's middle, where the Core fires it, to the hand: a
+			# fan keeps the few pixels it starts out from the middle, a ring its circle)
 			var lead := StyleShots.FAN_R0 + levels[j] * StyleShots.FAN_STEP if order.size() < 8 else 0.0
-			out[i] = StyleShots.release_shift(palm - fired, (es.vel[i] as Vector2).normalized(), lead, es.age[i], es.vel[i].length() * GameView.SCALE)
+			out[i] = StyleShots.release_shift(palm - GameView.to_screen(en.pos[k]), (es.vel[i] as Vector2).normalized(), lead, es.age[i], es.vel[i].length() * GameView.SCALE)
 	return out
 
 

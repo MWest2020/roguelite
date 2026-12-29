@@ -108,6 +108,8 @@ func test_the_held_stick_is_one_picture() -> void:
 func test_a_fan_leaves_the_hand_apart() -> void:
 	var fans := {"memo_fan": [5, 60.0, 120.0], "form_burst": [3, 28.0, 125.0], "keyboard_spam": [7, 50.0, 135.0],
 		"parcel_throw": [3, 26.0, 127.0], "klant_rant": [3, 18.0, 150.0]}
+	# (the volley moved from the body's middle, the origin, to the hand; the Core fires a fan 9
+	# layout units out from the middle)
 	var hand := Vector2(29, -42) / GameView.A_K
 	for id in fans:
 		var n: int = fans[id][0]
@@ -124,7 +126,7 @@ func test_a_fan_leaves_the_hand_apart() -> void:
 				var fired := dir * 9.0
 				var true_at := fired + dir * speed * age
 				var lead := StyleShots.FAN_R0 + levels[j] * StyleShots.FAN_STEP
-				var drawn: Vector2 = true_at + StyleShots.release_shift(hand - fired, dir, lead, age, speed)
+				var drawn: Vector2 = true_at + StyleShots.release_shift(hand, dir, lead, age, speed)
 				pts.append(drawn * GameView.A_K)
 			var near := INF
 			for a in n:
@@ -133,8 +135,8 @@ func test_a_fan_leaves_the_hand_apart() -> void:
 			check(near >= need, "%s, frame %d: the shots %.1f pixels apart (at least %.0f)" % [id, f, near, need])
 	# At the throw it is at the hand (plus its step out); later on its own line, never behind it.
 	var dir := Vector2.RIGHT
-	var at0: Vector2 = Vector2(9, 0) + StyleShots.release_shift(hand - Vector2(9, 0), dir, StyleShots.FAN_R0, 0.0, 60.0)
-	check(at0.distance_to(hand + dir * StyleShots.FAN_R0 / GameView.A_K) < 0.01, "a shot starts at the hand")
+	var at0: Vector2 = Vector2(9, 0) + StyleShots.release_shift(hand, dir, StyleShots.FAN_R0, 0.0, 60.0)
+	check(at0.distance_to(hand + Vector2(9, 0) + dir * StyleShots.FAN_R0 / GameView.A_K) < 0.01, "a shot starts at the hand (as far out as the Core fires it from the middle)")
 	var last := -INF
 	for f in 80:
 		var age := f / 60.0
