@@ -23504,11 +23504,11 @@
    "sheet": "figures/de-moderator.png",
    "class": "colleague",
    "cell": [
-    68,
+    76,
     60
    ],
    "foot": [
-    34,
+    38,
     59
    ],
    "cols": 25,
@@ -23564,8 +23564,8 @@
    "glow": "figures/de-moderator-glow.png",
    "hand": {
     "s": [
-     26,
-     -19
+     30,
+     -21
     ],
     "d": [
      -3,
