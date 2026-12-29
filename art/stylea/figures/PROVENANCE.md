@@ -62,7 +62,7 @@ Tries: two. The first sheet (28 Dec) followed the game's older sprite: a head a 
 
 Hand fixes (`fixes/boss-hr.json`): see the file
 
-Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [0, 1, 2, 3, 4, 5, 5, 7].
+Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [0, 1, 1, 3, 4, 4, 7, 7].
 
 Prompt (`prompts/boss-hr-walk.txt`):
 
@@ -130,7 +130,7 @@ Tries: two. The first sheet (28 Dec) followed the game's older sprite: a head a 
 
 Hand fixes (`fixes/boss-kater.json`): see the file
 
-Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [0, 1, 2, 3, 4, 5, 2, 3].
+Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [0, 0, 3, 3, 4, 4, 3, 3].
 
 Prompt (`prompts/boss-kater-walk.txt`):
 
@@ -188,7 +188,7 @@ Tries: two. The first sheet (28 Dec) followed the game's older sprite: a head a 
 
 Hand fixes (`fixes/boss-manager.json`): the folder: the model drew it in the left hand, the right hand or not at all from frame to frame, in every row. It is taken out everywhere: below the head its browns take the suit's colours (the Manager carries nothing; the fan of memos in the windup and strike stays). Back view: the build alternates the arms.
 
-Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [0, 0, 1, 1, 7, 7, 5, 5].
+Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [7, 7, 1, 1, 7, 7, 5, 5].
 
 Prompt (`prompts/boss-manager-walk.txt`):
 
@@ -264,7 +264,7 @@ Tries: three. Two in the older sprite's proportions (the first with two parcels 
 
 Hand fixes (`fixes/de-postbode.json`): front view: the windup and strike frames came with a dark band over the eyes; they take the walk's head.
 
-Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [3, 3, 1, 1, 7, 7, 5, 5].
+Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [3, 3, 1, 1, 3, 3, 5, 5].
 
 Prompt (`prompts/de-postbode-walk.txt`):
 
@@ -366,7 +366,7 @@ References: `frames/frame-a-pixel-office.jpg`, `src/hotdesker-walk.jpg`, `ref/po
 
 Prompt (`prompts/hotdesker-strike.txt`):
 
-> A pixel art sprite sheet for a 2D game, drawn in exactly the same pixel style and with the same coarse pixel size as the characters inside the first reference image (a game screenshot) and as the sprites in the second reference image (this character's own approved walk sheet: copy its design, proportions, head, colours and pixel size EXACTLY; these are new poses of that same sprite): crisp square pixels, no anti-aliasing, no blur, a one-pixel dark outline, three-step shading lit from the top left. A lean adult figure about four heads tall, NOT chibi. The character is the hot-desker hero: a slim young man with neat dark blue hair, a white shirt with rolled sleeves and a lanyard, navy trousers, brown shoes, holding a paper coffee cup in his LEFT hand in every sprite. Lay out exactly EIGHT sprites of this one character in a grid of TWO rows and FOUR columns (four sprites in every row), widely and evenly spaced, never touching, all at exactly the same scale (each sprite about one third of the image height), each row standing on its own ground line. The LAST reference image is a POSE GUIDE of grey mannequins in the same grid: copy ONLY the poses and the layout from it, never its look. TOP row: FRONT VIEW in all four sprites: the character faces the viewer squarely, shoulders square, the face fully visible, NEVER turned sideways, never in profile. The attack goes straight TOWARD THE VIEWER (down the screen). The poses, in order: 1 standing still, upright, both feet flat, arms down; 2 the windup: the right arm raised high and bent back above the right shoulder, the hand beside the head, about to throw, the body still facing the viewer; 3 the throw straight at the viewer: the same right arm thrust at the camera, strongly foreshortened, the hand drawn LARGE in front of the chest, the body leaning toward the viewer; 4 the follow-through: the right arm swung down and across in front of the belly, shoulders dipped, still facing the viewer. BOTTOM row: BACK VIEW in all four sprites: the character seen from behind, we see the back of the head and the back, NO face, never in profile. The attack goes straight AWAY from the viewer (up the screen). The poses, in order: 1 standing still seen from behind, arms down; 2 the windup seen from behind: the right arm raised high and bent, the hand beside the head; 3 the throw away from the viewer: the same right arm stretched up and forward past the right side of the head, the hand small and far, clearly visible above the shoulder; 4 the follow-through seen from behind: the right arm down in front of the body, only the elbow showing at the side, shoulders dipped forward. It is the same arm that winds up and strikes: the character's own RIGHT arm (on the picture's left in the front view, on the picture's right in the back view). All as seen from the game's high three-quarter top-down camera. The design, colours, head and size are identical in all eight sprites and identical to the character's walk sheet. Background: one perfectly flat solid pure green colour (#00FF00) everywhere, no shadows, no floor, no grid lines, no frames. No text, no numbers, no labels.
+> A pixel art sprite sheet for a 2D game, drawn in exactly the same pixel style and with the same coarse pixel size as the characters inside the first reference image (a game screenshot) and as the sprites in the second reference image (this character's own approved walk sheet: copy its design, proportions, head, colours and pixel size EXACTLY; these are new poses of that same sprite): crisp square pixels, no anti-aliasing, no blur, a one-pixel dark outline, three-step shading lit from the top left. A lean adult figure about four heads tall, NOT chibi. The character is the hot-desker hero: a slim young man with neat dark blue hair, a white shirt with rolled sleeves and a lanyard, navy trousers, brown shoes, holding a paper coffee cup in his LEFT hand in every sprite. Lay out exactly EIGHT sprites of this one character in a grid of TWO rows and FOUR columns (four sprites in every row), widely and evenly spaced, never touching, all at exactly the same scale (each sprite about one third of the image height), each row standing on its own ground line. The LAST reference image is a POSE GUIDE of grey mannequins in the same grid: copy ONLY the poses and the layout from it, never its look. TOP row: FRONT VIEW in all four sprites: the character faces the viewer squarely, shoulders square, the face fully visible, NEVER turned sideways, never in profile. The attack goes straight TOWARD THE VIEWER (down the screen). The poses, in order: 1 standing still, upright, both feet flat, arms down; 2 the windup: the right arm raised high and bent back above the right shoulder, the hand beside the head, about to throw, the body still facing the viewer (the paper coffee cup stays in his LEFT hand, clearly visible, in this sprite too); 3 the throw straight at the viewer: the same right arm thrust at the camera, strongly foreshortened, the hand drawn LARGE in front of the chest, the body leaning toward the viewer (the paper coffee cup stays in his LEFT hand, clearly visible, in this sprite too); 4 the follow-through: the right arm swung down and across in front of the belly, shoulders dipped, still facing the viewer (the paper coffee cup stays in his LEFT hand, clearly visible, in this sprite too). BOTTOM row: BACK VIEW in all four sprites: the character seen from behind, we see the back of the head and the back, NO face, never in profile. The attack goes straight AWAY from the viewer (up the screen). The poses, in order: 1 standing still seen from behind, arms down; 2 the windup seen from behind: the right arm raised high and bent, the hand beside the head (the paper coffee cup stays in his LEFT hand, clearly visible, in this sprite too); 3 the throw away from the viewer: the same right arm stretched up and forward past the right side of the head, the hand small and far, clearly visible above the shoulder (the paper coffee cup stays in his LEFT hand, clearly visible, in this sprite too); 4 the follow-through seen from behind: the right arm down in front of the body, only the elbow showing at the side, shoulders dipped forward (the paper coffee cup stays in his LEFT hand, clearly visible, in this sprite too). It is the same arm that winds up and strikes: the character's own RIGHT arm (on the picture's left in the front view, on the picture's right in the back view). All as seen from the game's high three-quarter top-down camera. The design, colours, head and size are identical in all eight sprites and identical to the character's walk sheet. Background: one perfectly flat solid pure green colour (#00FF00) everywhere, no shadows, no floor, no grid lines, no frames. No text, no numbers, no labels.
 
 ## src/hotdesker-walk.jpg
 
@@ -454,7 +454,7 @@ Tries: two. The first sheet (28 Dec) followed the game's older sprite: a head a 
 
 Hand fixes (`fixes/vera.json`): see the file
 
-Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [0, 1, 2, 4, 3, 3, 6, 5].
+Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [0, 2, 2, 4, 3, 3, 6, 5].
 
 Prompt (`prompts/vera-walk.txt`):
 

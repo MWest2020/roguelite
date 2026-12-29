@@ -368,9 +368,12 @@ def front_walk(base, cfg, snap, back=False):
                 piece[..., :3][m] = [up1.get(tuple(int(v) for v in c), tuple(int(v) for v in c)) for c in piece[..., :3][m]]
             if k is not None and back and BACK_SOLE[p] and cfg.get("sole", True):
                 piece = piece.copy()
+                # (the sole: the shoe's own lightest colour, flat, so the lifted heel shows against the floor)
                 m = (piece[..., 3] > 0) & ~_is(piece, [INK])
                 m[:max(piece.shape[0] - 4, 0)] = False
-                piece[..., :3][m] = [snap(_dark(tuple(int(v) for v in c), 0.6)) for c in piece[..., :3][m]]
+                if m.any():
+                    cs_ = [tuple(int(v) for v in c) for c in np.unique(piece[..., :3][m], axis=0)]
+                    piece[..., :3][m] = max(cs_, key=_lum)
             order.append((r, side, piece))
         # (the higher foot is the one further away: drawn first)
         for r, side, piece in sorted(order, key=lambda t: -t[0] if not back else t[0]):
@@ -387,7 +390,7 @@ def front_walk(base, cfg, snap, back=False):
                 continue
             # (the arm on the side of the leg that is forward swings back)
             n = ARM[k] if side == 1 else -ARM[k]
-            n = int(round(n * cfg.get("arm", 1.5))) * (-1 if back else 1)
+            n = int(round(n * cfg.get("arm", 2.0))) * (-1 if back else 1)
             if n == 0:
                 continue
             col = body[sh:, cols_]

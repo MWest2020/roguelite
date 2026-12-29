@@ -46,6 +46,10 @@ SKIP = {"de-klant": ORANGE, "de-stagiair": ORANGE + AMBER, "de-postbode": ORANGE
         "boss-kater": ORANGE + AMBER, "boss-hr": AMBER + ORANGE[:2], "hotdesker": ORANGE + AMBER, "sysadmin": ORANGE + AMBER,
         "vera": ORANGE[:2] + ORANGE[3:4] + ["#7A1848", "#C22670", "#5A1A26", "#9E2A36"]}
 FACINGS = ["s", "d", "u"]
+# Columns past the sixteen of the first sheets (phase 1b, made by rule from the frames beside them):
+# 16 the way into the windup, 17 the windup's second hold drawing (it alternates with column 10
+# while the pose is held), 18 the hit's second drawing (the way back up).
+NC = 19
 # Columns of the sheet: 0-7 walk, 8 idle, 9 breath (drawn here), 10 wind, 11-12 strike, 13 hit, 14-15 freed/down.
 ACT_COLS = {0: 8, 1: 10, 2: 11, 3: 12, 4: 13, 5: 14, 6: 15}
 # The bob, per walk frame (rows the upper body is moved: +1 lower, -1 higher): contact, down,
@@ -81,6 +85,7 @@ CYAN = [(0x2D, 0xE2, 0xC4), (0xA8, 0xF0, 0xFF), (0x00, 0xE5, 0xFF), (0x12, 0xA5,
 #                                    "mirror_leg": the front/back base was caught mid-step: the standing leg, mirrored, is both;
 #                                    "arm_w", "arm", "raise", "w", "joint", "hip_dx", "mid", "sway", "knee", "sole": see rig.py
 #   "strike_own_head": {"d": [11]}   strike-sheet columns that keep their own head (the walk's head does not fit the pose)
+#   "walk_headswap": ["s"]           facings whose walk frames all take the first frame's head by its colours (where head_lock fails)
 #   "keep_act": {"d": [12]}          action columns that stay the first action sheet's though a strike sheet exists
 #   "strike_pitch": 4.2              the strike sheet's pixel size, when the build reads it wrong
 #   "move_own_head": ["kater_nap", "mgr_dash:s1"]   a boss's extra attacks (or single poses: attack:row+column) that keep their own head
@@ -502,6 +507,16 @@ def bob(s, by):
     return np.concatenate([s[:hip], s[hip:hip + 1], s[hip:]], 0)
 
 
+def sink(s, n):
+    """A pose `n` pixels lower with its feet where they are: rows taken out between the chest and
+    the knees (the body ducks), the top padded so the frame keeps its height."""
+    h = s.shape[0]
+    lo, hi = int(h * 0.48), int(h * 0.74)
+    drop = set(np.round(np.linspace(lo, hi, n)).astype(int).tolist())
+    keep = [y for y in range(h) if y not in drop]
+    return crop(s[keep])
+
+
 def breath(s):
     """The idle's second frame: chest and head one pixel lower, the feet where they are."""
     chest = int(s.shape[0] * 0.56)
@@ -572,22 +587,23 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0):
                         band[..., :3][mm] = cb
                 row.append(spr)
             out.append(row)
-        sprites[mid] = out
+        # (five drawings a row: the way into the windup, its two hold drawings, the blow, the follow-through)
+        sprites[mid] = [[ink(sink(row[0], 2), palette), row[0], ink(sink(row[0], 1), palette), row[1], row[2]] for row in out]
         print(f"  {name}: read at pitch {sp:.2f}, x{f:.2f} (head fit {best[0]:.2f})")
     half = max(int(np.ceil(s.shape[1] / 2.0)) for m in sprites.values() for row in m for s in row) + 1
     top = max(s.shape[0] for m in sprites.values() for row in m for s in row) + 1
     cw, ch = (half * 2 + 3) // 4 * 4, (top + 1 + 3) // 4 * 4
     foot = (cw // 2, ch - 1)
-    sheet = Image.new("RGBA", (cw * 3 * len(sprites), ch * 3), (0, 0, 0, 0))
+    sheet = Image.new("RGBA", (cw * 5 * len(sprites), ch * 3), (0, 0, 0, 0))
     table = {}
     for n, (mid, m) in enumerate(sprites.items()):
         for r in range(3):
-            for k in range(3):
+            for k in range(5):
                 spr = m[r][k]
-                x = (n * 3 + k) * cw + foot[0] - spr.shape[1] // 2
+                x = (n * 5 + k) * cw + foot[0] - spr.shape[1] // 2
                 sheet.alpha_composite(Image.fromarray(spr, "RGBA"), (x, r * ch + foot[1] - spr.shape[0]))
         table[mid] = {"sheet": f"figures/{fid}-moves.png", "glow": f"figures/{fid}-moves-glow.png", "cell": [cw, ch], "foot": list(foot),
-                      "wind": [n * 3], "strike": [n * 3 + 1, n * 3 + 2]}
+                      "wind": [n * 5, n * 5 + 1, n * 5 + 2], "strike": [n * 5 + 3, n * 5 + 4]}
     px = np.asarray(sheet).copy()
     sheet.save(OUT / "figures" / f"{fid}-moves.png", optimize=True)
     g = np.zeros_like(px)
@@ -656,7 +672,7 @@ def build_figure(fid, palette, check):
 
     def scale(s, f):
         return crop(resize_axis(resize_axis(s, f, 0), f, 1))
-    cols = [[None] * 16 for _ in range(3)]
+    cols = [[None] * NC for _ in range(3)]
     at_x = {}        # (row, column) -> the body's middle in a frame built from parts (else body_x reads it)
     notes = []
     # The strike seen from the front and from behind has its own picture (two rows of four:
@@ -685,6 +701,9 @@ def build_figure(fid, palette, check):
         if facing not in fx.get("no_headlock", []):
             frames, locked = head_lock(frames)
             notes.append(f"{facing}: head lock on {locked} of 7")
+        if facing in fx.get("walk_headswap", []):
+            # (a head the head lock could not lay: by its colours, as on the strike poses)
+            frames = [frames[0]] + [ink(head_swap(frames[0], f), palette) for f in frames[1:]]
         rg = fx.get("rig", {})
         rigged = facing in rg.get("rows", [])
         if rigged:
@@ -798,6 +817,13 @@ def build_figure(fid, palette, check):
                 cols[r][k] = f
             notes.append("walk from parts: the standing frame's own legs and arms, per phase")
         cols[r][9] = ink(breath(cols[r][8]), palette)
+        # The windup lives: a way in (the pose still sinking), and a second hold drawing a pixel lower
+        # (a tremble); the hit has a way back up (the standing figure, still ducked).
+        cols[r][16] = ink(sink(cols[r][10], 2), palette)
+        cols[r][17] = ink(sink(cols[r][10], 1), palette)
+        cols[r][18] = ink(sink(cols[r][8], 2), palette)
+        if (r, 8) in at_x:
+            at_x[(r, 18)] = at_x[(r, 8)]
     # One cell for all: the body's middle on the foot point's x, the soles on its y.
     def mid(r, c):
         return at_x.get((r, c), body_x(cols[r][c]))
@@ -813,16 +839,16 @@ def build_figure(fid, palette, check):
         hix, _, fit = anchors_mod._find_head(cols[r][8], head, hm, 9)
         if fit > 0.6 and abs((hix - mid(r, 8)) - h0x) <= 4:
             at_x[(r, 8)] = at_x[(r, 9)] = hix - h0x
-    left = max(mid(r, c) for r in range(3) for c in range(16))
-    right = max(cols[r][c].shape[1] - mid(r, c) for r in range(3) for c in range(16))
+    left = max(mid(r, c) for r in range(3) for c in range(NC))
+    right = max(cols[r][c].shape[1] - mid(r, c) for r in range(3) for c in range(NC))
     half = int(np.ceil(max(left, right))) + 1
     top = max(s.shape[0] for row in cols for s in row) + 1
     cw = (half * 2 + 3) // 4 * 4
     ch = (top + 1 + 3) // 4 * 4
     foot = (cw // 2, ch - 1)
-    sheet = Image.new("RGBA", (cw * 16, ch * 3), (0, 0, 0, 0))
+    sheet = Image.new("RGBA", (cw * NC, ch * 3), (0, 0, 0, 0))
     for r in range(3):
-        for c in range(16):
+        for c in range(NC):
             s = cols[r][c]
             x = c * cw + foot[0] - int(round(mid(r, c)))
             x = min(max(x, c * cw), (c + 1) * cw - s.shape[1])
@@ -839,7 +865,7 @@ def build_figure(fid, palette, check):
         # What possesses glows at the head and collar; a cyan speck lower down (a hand, a hem) is
         # noise of the sheet and takes its left neighbour's colour.
         for r in range(3):
-            for c in range(16):
+            for c in range(NC):
                 cell = px[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw]
                 rows = np.where((cell[..., 3] > 0).any(1))[0]
                 if not len(rows):
@@ -875,9 +901,9 @@ def build_figure(fid, palette, check):
     if "s" in fx.get("rig", {}).get("rows", []):
         stride = rig_stride          # (the drawn legs' stance foot moves exactly this far a frame)
     end = "down" if cls == "hero" else "freed"
-    meta = {"sheet": f"figures/{fid}.png", "class": cls, "cell": [cw, ch], "foot": list(foot), "cols": 16, "height": stand,
+    meta = {"sheet": f"figures/{fid}.png", "class": cls, "cell": [cw, ch], "foot": list(foot), "cols": NC, "height": stand,
             "stride": stride, "facings": FACINGS,
-            "clips": {"walk": list(range(8)), "idle": [8, 9], "wind": [10], "strike": [11, 12], "hit": [13], end: [14, 15]}}
+            "clips": {"walk": list(range(8)), "idle": [8, 9], "wind": [10] if cls == "hero" else [16, 10, 17], "strike": [11, 12], "hit": [13, 18], end: [14, 15]}}
     meta["clips"].update(fx.get("clips", {}))
     if cls != "hero":
         # What glows: the cyan of what possesses, never in the freed frames.
@@ -885,7 +911,7 @@ def build_figure(fid, palette, check):
         m = np.zeros(px.shape[:2], bool)
         for c in CYAN:
             m |= (px[..., 0] == c[0]) & (px[..., 1] == c[1]) & (px[..., 2] == c[2]) & (px[..., 3] > 0)
-        m[:, 14 * cw:] = False
+        m[:, 14 * cw:16 * cw] = False
         g[m] = px[m]
         Image.fromarray(g, "RGBA").save(OUT / "figures" / f"{fid}-glow.png", optimize=True)
         meta["glow"] = f"figures/{fid}-glow.png"
@@ -953,7 +979,8 @@ def main():
                     "sheet (three rows: s side facing right, d to the viewer, u from behind; sixteen columns), the cell, the foot "
                     "point in a cell (the soles' middle; the sprite's lowest row is the row above foot y), the standing height, the "
                     "stride (pixels the body travels per walk frame), the clips (clip -> columns) and, for what is possessed, a "
-                    "second sheet with only what glows. A boss's other attacks are in \"moves\": per attack id its own sheet (and glow "
+                    "second sheet with only what glows. Columns 16-18 are made by rule: 16 the way into the windup, 17 the windup's "
+                    "second hold drawing, 18 the hit's way back up (clips: wind [in, hold, hold], hit [recoil, back up]). A boss's other attacks are in \"moves\": per attack id its own sheet (and glow "
                     "sheet), that sheet's cell and foot point, and the columns of its windup (\"wind\") and strike (\"strike\": the "
                     "blow, the follow-through); an attack not listed plays the clips' windup and strike. Heroes have anchors (art/stylea/figures/anchors.py): per zone and row "
                     "the point in the cell, per column, where a worn item attaches (buffer pixels, cell coordinates).")

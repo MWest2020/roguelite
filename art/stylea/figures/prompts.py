@@ -103,7 +103,8 @@ SLAM = lambda what, both: dict(
     bs=f"the slam away from the viewer: the back bent forward (away from us), the arms reaching forward past the head so that the elbows show at both sides of the body and {what} is just visible beyond the head",
     bf="the follow-through seen from behind: bent forward, the back rounded, the head low, the arms hidden in front of the body, knees bent")
 STRIKES = {
-    "eerstelijns": throw(), "hotdesker": throw(), "de-postbode": throw("a small brown parcel"),
+    "eerstelijns": throw(),
+    "hotdesker": {k: v + " (the paper coffee cup stays in his LEFT hand, clearly visible, in this sprite too)" for k, v in throw().items()}, "de-postbode": throw("a small brown parcel"),
     "boss-manager": throw("a fan of white paper memos"), "vera": throw("a coiled grey cable"),
     "sysadmin": SLAM("both fists", True), "boss-hr": SLAM("the thick cream binder", True), "de-klant": SLAM("the right fist", False),
     "de-stagiair": dict(
