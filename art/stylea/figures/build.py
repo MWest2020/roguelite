@@ -1162,6 +1162,16 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                             y, x = y0 + j, x0 + i + int(round(o["by"] * t ** float(o.get("curve", 1.0))))
                         if 0 <= y < ch and 0 <= x < cw and not (o.get("under") and v[y, x, 3]):
                             v[y, x] = piece[j, i]
+                # (a tear where the piece left the body: what was there stays where it is still closed in on two sides)
+                for j in range(h_):
+                    for i in range(w_):
+                        y, x = y0 + j, x0 + i
+                        if piece[j, i, 3] and not v[y, x, 3]:
+                            a_ = v[..., 3] > 0
+                            ud = a_[max(y - 2, 0):y, x].any() and a_[y + 1:y + 3, x].any()
+                            lr = a_[y, max(x - 2, 0):x].any() and a_[y, x + 1:x + 3].any()
+                            if ud or lr:
+                                v[y, x] = piece[j, i]
         elif kind == "rot":
             # (a piece turned about a point, "deg" clockwise on the screen; nearest pixel, so keep it to limbs)
             import math
