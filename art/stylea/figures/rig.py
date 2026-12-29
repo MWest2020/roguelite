@@ -377,7 +377,8 @@ def front_walk(base, cfg, snap, back=False):
                 m = (piece[..., 3] > 0) & ~_is(piece, [INK])
                 m[:2] = False
                 piece = piece.copy()
-                piece[..., :3][m] = [snap(_dark(tuple(int(v) for v in c), cfg.get("shade", 0.78))) for c in piece[..., :3][m]]
+                if m.any():
+                    piece[..., :3][m] = [snap(_dark(tuple(int(v) for v in c), cfg.get("shade", 0.78))) for c in piece[..., :3][m]]
             if k is not None and not back and FRONT_KNEE[p] and cfg.get("knee", True):
                 piece = piece.copy()
                 m = (piece[..., 3] > 0) & ~_is(piece, [INK])
@@ -386,7 +387,8 @@ def front_walk(base, cfg, snap, back=False):
                 # (a step up the leg's own ramp: never a colour the figure does not have)
                 rmp = ramp_of(piece, slice(2, max(int(piece.shape[0] * 0.5), 3)), (), 0.15, 3)
                 up1 = {c: rmp[min(i + 1, len(rmp) - 1)] for i, c in enumerate(rmp)}
-                piece[..., :3][m] = [up1.get(tuple(int(v) for v in c), tuple(int(v) for v in c)) for c in piece[..., :3][m]]
+                if m.any():
+                    piece[..., :3][m] = [up1.get(tuple(int(v) for v in c), tuple(int(v) for v in c)) for c in piece[..., :3][m]]
             if k is not None and back and BACK_SOLE[p] and cfg.get("sole", True):
                 piece = piece.copy()
                 # (the sole: the shoe's own lightest colour, flat, so the lifted heel shows against the floor)

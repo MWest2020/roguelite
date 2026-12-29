@@ -389,6 +389,38 @@
   "src/picket-green-walk.jpg",
   "ref/pose-strike.png"
  ],
+ "de-influencer-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-stagiair.png",
+  "ref/de-influencer-design.png"
+ ],
+ "de-influencer-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-stagiair.png",
+  "ref/de-influencer-design.png",
+  "src/de-influencer-walk.jpg"
+ ],
+ "de-influencer-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-influencer-walk.jpg",
+  "ref/pose-strike.png"
+ ],
+ "de-marketeer-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-marketeer-design.png"
+ ],
+ "de-marketeer-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-marketeer-design.png",
+  "src/de-marketeer-walk.jpg"
+ ],
+ "de-marketeer-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-marketeer-walk.jpg",
+  "ref/pose-strike.png"
+ ],
  "eerstelijns-blow": [
   "src/eerstelijns-walk.jpg",
   "src/eerstelijns-act.jpg",
@@ -772,6 +804,36 @@
  "picket-green-hurt": [
   "src/picket-green-walk.jpg",
   "src/picket-green-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-influencer-blow": [
+  "src/de-influencer-walk.jpg",
+  "src/de-influencer-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "de-influencer-side": [
+  "src/de-influencer-walk.jpg",
+  "src/de-influencer-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "de-influencer-hurt": [
+  "src/de-influencer-walk.jpg",
+  "src/de-influencer-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-marketeer-blow": [
+  "src/de-marketeer-walk.jpg",
+  "src/de-marketeer-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "de-marketeer-side": [
+  "src/de-marketeer-walk.jpg",
+  "src/de-marketeer-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "de-marketeer-hurt": [
+  "src/de-marketeer-walk.jpg",
+  "src/de-marketeer-act.jpg",
   "ref/pose-hurt.png"
  ],
  "boss-manager-move-memo_ring": [

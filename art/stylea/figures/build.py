@@ -48,9 +48,10 @@ FIGURES = {
     "de-engagementboer": "colleague", "de-ambassadeur": "colleague",
     # Phase 2, floor 4.
     "boss-purpose": "boss",
+    "de-influencer": "colleague", "de-marketeer": "colleague",
 }
 # A figure's own height inside its class's range (the Intern is slight, the Manager tall).
-HEIGHT = {"de-melding": 23, "de-zwam": 27, "de-ringlamp": 54, "de-stagiair": 48, "de-jurist": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49, "boss-klant": 65}
+HEIGHT = {"de-melding": 23, "de-zwam": 27, "de-ringlamp": 54, "de-stagiair": 48, "de-jurist": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49, "boss-klant": 65, "de-influencer": 48}
 ORANGE = ["#FF9F1C", "#FFC56B", "#D9621A", "#ED812D", "#C45623"]
 # Palette colours a figure does not use (it has nothing orange; its skin is the skin ramp's).
 AMBER = ["#C89440", "#D9A51E"]
@@ -63,7 +64,8 @@ SKIP = {"de-klant": ORANGE, "de-stagiair": ORANGE + AMBER, "de-postbode": ORANGE
         "de-ringlamp": ORANGE, "de-melding": ORANGE, "de-zwam": ORANGE + AMBER,
         "de-recruiter": ORANGE + AMBER + ["#E9C46A", "#C8B48E"], "de-jurist": ORANGE + AMBER,
         "de-moderator": ORANGE + AMBER, "boss-klant": ORANGE[:2],
-        "de-engagementboer": ORANGE[:2], "de-ambassadeur": ORANGE + AMBER}
+        "de-engagementboer": ORANGE[:2], "de-ambassadeur": ORANGE + AMBER,
+        "de-influencer": ORANGE + AMBER, "de-marketeer": AMBER}
 # Phase 2: the Picket Line (boss-picket) is a group (group.py): three "parts", each built as a figure of its own (64 px,
 # a boss's people before the group grows to 68), laid side by side under the banner. A part is no figure of the game:
 # its sheets are read by group.py and removed, it has no entry in figures.json.

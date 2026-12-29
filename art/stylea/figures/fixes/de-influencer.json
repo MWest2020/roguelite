@@ -1,0 +1,280 @@
+{
+ "meta": {
+  "mirror_du": false
+ },
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 15,
+  "A": 6,
+  "w": [
+   5.6,
+   4.4
+  ],
+  "raise": 2.4,
+  "still_d": "L",
+  "still_u": "R",
+  "arm": 1.5,
+  "ready_own_legs": true,
+  "leg": [
+   "#3B6379",
+   "#5F828D",
+   "#A8D8FF"
+  ],
+  "shoe": [
+   "#F4F1E8",
+   "#DCE6EC",
+   4
+  ],
+  "legcols": [
+   "#A8D8FF",
+   "#5F828D",
+   "#3B6379",
+   "#85A2AB",
+   "#53595E",
+   "#415161",
+   "#F4F1E8",
+   "#DCE6EC",
+   "#99AFBA"
+  ]
+ },
+ "ops": [
+  {
+   "tag": "phone",
+   "op": "art",
+   "at": [
+    0,
+    8
+   ],
+   "pt": [
+    9,
+    -23
+   ],
+   "rows": [
+    "#####",
+    "#onj#",
+    "#onj#",
+    "#onj#",
+    "#ojj#",
+    "#####"
+   ],
+   "key": {
+    "o": "#56607A",
+    "n": "#A8D8FF",
+    "j": "#3A3F4E"
+   },
+   "note": "the phone in her right hand in the side idle, as in the walk"
+  },
+  {
+   "tag": "phone",
+   "op": "art",
+   "at": [
+    0,
+    9
+   ],
+   "pt": [
+    9,
+    -22
+   ],
+   "rows": [
+    "#####",
+    "#onj#",
+    "#onj#",
+    "#onj#",
+    "#ojj#",
+    "#####"
+   ],
+   "key": {
+    "o": "#56607A",
+    "n": "#A8D8FF",
+    "j": "#3A3F4E"
+   }
+  },
+  {
+   "tag": "phone",
+   "op": "art",
+   "at": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ]
+   ],
+   "pt": [
+    11,
+    -18
+   ],
+   "rows": [
+    "#####",
+    "#ooj#",
+    "#ojj#",
+    "#ojj#",
+    "#ojj#",
+    "#####"
+   ],
+   "key": {
+    "o": "#56607A",
+    "n": "#A8D8FF",
+    "j": "#3A3F4E"
+   },
+   "note": "from behind the phone in her right hand (the picture's right) in the walk and the idle"
+  },
+  {
+   "tag": "phone",
+   "op": "art",
+   "at": [
+    2,
+    9
+   ],
+   "pt": [
+    11,
+    -17
+   ],
+   "rows": [
+    "#####",
+    "#ooj#",
+    "#ojj#",
+    "#ojj#",
+    "#ojj#",
+    "#####"
+   ],
+   "key": {
+    "o": "#56607A",
+    "n": "#A8D8FF",
+    "j": "#3A3F4E"
+   }
+  },
+  {
+   "tag": "phone",
+   "op": "art",
+   "at": [
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ]
+   ],
+   "pt": [
+    12,
+    -19
+   ],
+   "rows": [
+    "#####",
+    "#ooj#",
+    "#ojj#",
+    "#ojj#",
+    "#ojj#",
+    "#####"
+   ],
+   "key": {
+    "o": "#56607A",
+    "n": "#A8D8FF",
+    "j": "#3A3F4E"
+   }
+  },
+  {
+   "tag": "phone-u-hit",
+   "op": "flip",
+   "at": [
+    2,
+    13
+   ]
+  },
+  {
+   "tag": "tone",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     22
+    ]
+   ],
+   "box": [
+    -12,
+    -36,
+    12,
+    -30
+   ],
+   "map": {
+    "#F6C8A0": "#E0A07A"
+   }
+  }
+ ],
+ "drift": {
+  "low": [
+   [
+    1,
+    20
+   ],
+   [
+    2,
+    22
+   ]
+  ]
+ },
+ "hand": {
+  "s": [
+   26,
+   -27
+  ],
+  "d": [
+   -12,
+   -18
+  ],
+  "u": [
+   15,
+   -43
+  ],
+  "_doc": "phase 1d: where a shot leaves the figure in its strike (the throwing hand or what it throws), per row s (facing right), d, u, in buffer pixels from the foot point of the finished (grown) sheet; per attack under moves. game/stylea/shots.gd starts an enemy's shot there."
+ },
+ "note": "phase 2 (floor 4): one prop, the black phone in her RIGHT hand, which thrusts it forward at the contact (the likes leave the phone; nothing leaves her hand). The phone is drawn by hand (ops 'phone') where the generated pictures had it too dark to read or not at all: the side idle, the back walk and idle, the back windup and its holds; the back hit is mirrored (the phone was in her left hand). mirror_du false (a one-hand prop)."
+}
