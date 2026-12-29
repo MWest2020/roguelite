@@ -1,12 +1,12 @@
 class_name PalettePass
 extends CanvasLayer
 ## Style A's last pass (docs/reference/style-a.md §2): every screen pixel goes to its nearest
-## colour of the 96-colour palette, through a look-up picture (stylea/palette-lut.png, written by
+## colour of the 103-colour palette, through a look-up picture (stylea/palette-lut.png, written by
 ## art/stylea/palette.py: 64 x 64 x 64 cells laid out 4096 x 64, x = r + 64 * b, y = g).
 ## A pixel that is on the palette already passes unchanged (its cell maps to itself). One that is
 ## not (a light, a tint, a flash, art not yet converted) gets an ordered 4 x 4 dither of about one
 ## cell before the look-up, so a soft glow becomes a pattern of two palette colours, not a band.
-## It sits above everything, the HUD and the menus too: the screen never shows a 97th colour.
+## It sits above everything, the HUD and the menus too: the screen never shows a colour off the palette.
 
 const SHADER := "shader_type canvas_item;
 render_mode unshaded;
@@ -81,7 +81,7 @@ static func make(pack: ThemePack) -> PalettePass:
 	return p
 
 
-## The palette as colours, for a test or a tool (the 96 x 1 picture beside the look-up).
+## The palette as colours, for a test or a tool (the 103 x 1 picture beside the look-up).
 static func colours(pack: ThemePack) -> PackedColorArray:
 	var out := PackedColorArray()
 	var path := pack.dir + (ThemePack.STYLE_DIR % "a") + "palette.png"

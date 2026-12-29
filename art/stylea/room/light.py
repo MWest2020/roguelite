@@ -3,7 +3,7 @@
 
     cd /tmp && uv run --quiet --with pillow --with numpy python <repo>/art/stylea/room/light.py [--check]
 
-The screen's last pass sends every pixel to the nearest of the 96 palette colours, so a light that
+The screen's last pass sends every pixel to the nearest of the palette colours, so a light that
 is blended in (a tint, an additive glow) comes out as a wide dither mesh or as a wrong hue. Style
 A's light is therefore a REMAP FROM PALETTE COLOUR TO PALETTE COLOUR: for every hue a light can
 have and every step of its strength, each palette colour has one palette colour it becomes. The

@@ -1,6 +1,6 @@
 extends TestCase
 ## Style A as the game's own look (docs/reference/style-a.md): behind a flag, on a 640x360 buffer
-## with the game's own layout, with one 96-colour palette that every style A picture keeps and
+## with the game's own layout, with one 103-colour palette that every style A picture keeps and
 ## the screen pass enforces, figure sheets that fit their table, and a run that plays the same
 ## with the look on or off (the look is the view only: the seeds and goldens do not change).
 
@@ -54,11 +54,11 @@ func _palette() -> Dictionary:
 	return set_
 
 
-func test_the_palette_has_96_colours_and_the_look_up_keeps_them() -> void:
+func test_the_palette_has_103_colours_and_the_look_up_keeps_them() -> void:
 	var pal := _palette()
-	eq(pal.size(), 96, "96 colours")
+	eq(pal.size(), 103, "103 colours")
 	var doc = JSON.parse_string(FileAccess.get_file_as_string("res://art/stylea/palette.json"))
-	check(doc is Dictionary and (doc as Dictionary).get("colors", []).size() == 96, "art/stylea/palette.json lists them")
+	check(doc is Dictionary and (doc as Dictionary).get("colors", []).size() == 103, "art/stylea/palette.json lists them")
 	if doc is Dictionary:
 		for c in doc["colors"]:
 			check(pal.has(Color(str(c)).to_rgba32()), "%s of palette.json is in palette.png" % c)
