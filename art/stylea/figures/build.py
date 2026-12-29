@@ -30,6 +30,9 @@ SRC = HERE / "src"
 OUT = ROOT / "themes" / "b_helpdesk" / "stylea"
 PALETTE = HERE.parent / "palette.json"
 INK = (0x14, 0x12, 0x1C)
+# The figures are drawn in the first 96 colours of the palette (the ones that never change). What was added after them
+# (phase 1c: the in-between tones of the room's light) is the light's alone: a figure snapped to those came out greyer.
+FIGURE_COLOURS = 96
 CLASS_HEIGHT = {"hero": 50, "colleague": 50, "boss": 64}
 CLASS_RANGE = {"hero": (48, 52), "colleague": (46, 54), "boss": (60, 68)}
 FIGURES = {
@@ -979,6 +982,8 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
       {"op": "erase", "at": cell or [cells], "box": box, "colours": ["#RRGGBB", ...]}   (only those colours, when named)
       {"op": "move", "at": cell, "box": box, "by": [dx, dy]}     a piece moved inside its cell
       {"op": "cell", "to": cell or [cells], "from": cell, "by": [dx, dy]}   a whole drawing copied over another
+      {"op": "graft", "to": cell, "legs": cell, "upper": cell, "cut": [yl, yu], "dx": n}   the legs of one drawing (rows
+          from yl down) under the upper body of another (its rows above yu, laid so that yu falls on yl), moved dx
       {"op": "loose", "at": cell or [cells], "keep": n}          drops every piece not joined to the largest `n` (default 1)
       {"op": "recolour", "at": cell or [cells], "box": box, "map": {"#from": "#to"}}
       {"op": "fill", "at": cell or [cells], "box": box, "colour": "#RRGGBB"}
@@ -990,12 +995,22 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
       {"op": "shade", "at": cell or [cells], "box": box, "light": "#RRGGBB", "mid": "#RRGGBB", "grow": n}   the lit patch of
           a face (colour "light" on "mid") n rings larger (n > 0) or smaller (n < 0; "half": true takes only its lower and right edge): one skin ramp, lit as
           the stance is
+      {"op": "shear", "at": cell or [cells], "box": box, "stays": "left|right|top|bottom", "by": n, "curve": 1.0, "colours": [...]}
+          a tail or a limb swung about the end that stays: the far end moves "by" pixels (across the box's length)
+      {"op": "rot", "at": cell or [cells], "box": box, "pivot": point, "deg": a, "by": [dx, dy]}   a piece turned about a point
+      {"op": "outline", "at": cell or [cells], "box": box}       ink laid round what an edit left bare
+      {"op": "eyes", "at": "all"}                                a white core in every flat glowing eye ("all": every cell)
+    fixes "more": [column, ...] appends columns after the build's own, each a copy of the column named, for ops to
+    work into a drawing of its own (a throw, a push-off); fixes "clips" names them, fixes "meta" adds keys to the
+    figure's entry in figures.json.
     "sheet": "moves" names a boss's moves sheet (the columns count through all its attacks); a paste there may say
     "from_sheet": "main" (the piece comes from the figure's main sheet, its box counted from that sheet's foot point).
     Third-phase hand work (1c): every transplant and pixel edit is one of these, so a rebuild draws it again."""
     hx = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
 
     def cells(v):
+        if v == "all":
+            return [[r, c] for r in range(px.shape[0] // ch) for c in range(px.shape[1] // cw)]
         return [v] if isinstance(v[0], int) else v
 
     def view(cell):
@@ -1054,6 +1069,25 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                 v = view(cell)
                 v[:] = 0
                 v[max(dy, 0):ch + min(dy, 0), max(dx, 0):cw + min(dx, 0)] = src[max(-dy, 0):ch + min(-dy, 0), max(-dx, 0):cw + min(-dx, 0)]
+        elif kind == "graft":
+            # (the throw while walking: the legs of one drawing under the upper body of another, joined at a row;
+            # "cut": [legs row, upper row] in cell pixels, the upper body's row "upper row" lands on "legs row";
+            # "dx": the upper body moved sideways so its chest stands over the legs' hips)
+            legs = view(o["legs"]).copy()
+            upper = view(o["upper"]).copy()
+            yl, yu = o["cut"]
+            dx = int(o.get("dx", 0))
+            out = np.zeros_like(legs)
+            out[yl:] = legs[yl:]
+            dy = yl - yu
+            for y in range(0, yu):
+                ty = y + dy
+                if 0 <= ty < yl:
+                    row = upper[y]
+                    tx0, tx1 = max(dx, 0), cw + min(dx, 0)
+                    out[ty, tx0:tx1] = row[tx0 - dx:tx1 - dx]
+            for cell in cells(o["to"]):
+                view(cell)[:] = out
         elif kind == "loose":
             for cell in cells(o["at"]):
                 v = view(cell)
@@ -1122,6 +1156,97 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                     else:
                         edge = ma & ndi.binary_dilation(mb)
                     part[..., :3][edge] = b_
+        elif kind == "shear":
+            # (a limb or a tail swung about one end: the piece's columns slide up or down, or its rows left or right,
+            # by nothing at the end that stays and by "by" pixels at the other)
+            for cell in cells(o["at"]):
+                y0, y1, x0, x1 = box_of(o["box"])
+                v = view(cell)
+                piece = v[y0:y1, x0:x1].copy()
+                if "colours" in o:
+                    mm = np.zeros(piece.shape[:2], bool)
+                    for c in o["colours"]:
+                        mm |= (piece[..., :3] == hx(c)).all(-1)
+                    piece[~mm] = 0
+                v[y0:y1, x0:x1][piece[..., 3] > 0] = 0
+                h_, w_ = piece.shape[:2]
+                stays = o.get("stays", "left")
+                for j in range(h_):
+                    for i in range(w_):
+                        if not piece[j, i, 3]:
+                            continue
+                        if stays in ("left", "right"):
+                            t = (i if stays == "left" else w_ - 1 - i) / max(w_ - 1, 1)
+                            y, x = y0 + j + int(round(o["by"] * t ** float(o.get("curve", 1.0)))), x0 + i
+                        else:
+                            t = (j if stays == "top" else h_ - 1 - j) / max(h_ - 1, 1)
+                            y, x = y0 + j, x0 + i + int(round(o["by"] * t ** float(o.get("curve", 1.0))))
+                        if 0 <= y < ch and 0 <= x < cw and not (o.get("under") and v[y, x, 3]):
+                            v[y, x] = piece[j, i]
+                # (a tear where the piece left the body: what was there stays where it is still closed in on two sides)
+                for j in range(h_):
+                    for i in range(w_):
+                        y, x = y0 + j, x0 + i
+                        if piece[j, i, 3] and not v[y, x, 3]:
+                            a_ = v[..., 3] > 0
+                            ud = a_[max(y - 2, 0):y, x].any() and a_[y + 1:y + 3, x].any()
+                            lr = a_[y, max(x - 2, 0):x].any() and a_[y, x + 1:x + 3].any()
+                            if ud or lr:
+                                v[y, x] = piece[j, i]
+        elif kind == "rot":
+            # (a piece turned about a point, "deg" clockwise on the screen; nearest pixel, so keep it to limbs)
+            import math
+            for cell in cells(o["at"]):
+                y0, y1, x0, x1 = box_of(o["box"])
+                v = view(cell)
+                piece = v[y0:y1, x0:x1].copy()
+                v[y0:y1, x0:x1] = 0
+                px_, py_ = foot[0] + o["pivot"][0], foot[1] + o["pivot"][1]
+                ca, sa = math.cos(math.radians(o["deg"])), math.sin(math.radians(o["deg"]))
+                dx, dy = o.get("by", [0, 0])
+                for y in range(ch):
+                    for x in range(cw):
+                        u, w = x - dx - px_, y - dy - py_
+                        sx, sy = int(round(px_ + u * ca + w * sa)), int(round(py_ - u * sa + w * ca))
+                        if y0 <= sy < y1 and x0 <= sx < x1 and piece[sy - y0, sx - x0, 3] and not (o.get("under") and v[y, x, 3]):
+                            v[y, x] = piece[sy - y0, sx - x0]
+        elif kind == "eyes":
+            # (glowing eyes drawn as flat blocks get what the others' have: a white core, a paler pixel over and
+            # beside it, the block's own colour left as the rim)
+            glow = [(0x2D, 0xE2, 0xC4), (0x00, 0xE5, 0xFF)]
+            for cell in cells(o["at"]):
+                v = view(cell)
+                rows_ = np.where((v[..., 3] > 0).any(1))[0]
+                if not len(rows_):
+                    continue
+                m = np.zeros(v.shape[:2], bool)
+                for c in CYAN:
+                    m |= (v[..., :3] == c).all(-1) & (v[..., 3] > 0)
+                m[rows_.min() + int((rows_.max() - rows_.min()) * 0.6):] = False
+                labm, n = ndi.label(m)
+                for i in range(1, n + 1):
+                    blob = labm == i
+                    flat = sum(int(((v[..., :3] == c).all(-1) & blob).sum()) for c in glow)
+                    if blob.sum() < int(o.get("min", 9)) or flat * 2 < blob.sum():
+                        continue
+                    core = ndi.binary_erosion(blob)
+                    if not core.any():
+                        continue
+                    pale = blob & ~core & (np.roll(core, -1, 0) | np.roll(core, -1, 1))
+                    v[pale] = (0xA8, 0xF0, 0xFF, 255)
+                    v[core] = (0xFF, 0xFF, 0xFF, 255)
+        elif kind == "outline":
+            # (after a piece was moved: every drawn pixel that touches nothing on one of its four sides and is not ink
+            # gets ink laid outside it, where there is room)
+            for cell in cells(o["at"]):
+                y0, y1, x0, x1 = box_of(o.get("box", [-cw, -ch, cw, ch]))
+                v = view(cell)
+                a = v[..., 3] > 0
+                notink = a & ~(v[..., :3] == INK).all(-1)
+                grow = ndi.binary_dilation(notink, structure=ndi.generate_binary_structure(2, 1)) & ~a
+                box = np.zeros_like(a)
+                box[y0:y1, x0:x1] = True
+                v[grow & box] = INK + (255,)
         else:
             raise SystemExit(f"unknown op {kind}")
 
@@ -1528,6 +1653,15 @@ def build_figure(fid, palette, check):
             ca, cb = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in (a, b)]
             m = (band[..., 0] == ca[0]) & (band[..., 1] == ca[1]) & (band[..., 2] == ca[2]) & (band[..., 3] > 0)
             band[..., :3][m] = cb
+    # Columns appended after the build's own (round 2 of 1c: fixes "more"): each starts as a copy of a column the build
+    # made and is then worked into its own drawing by the ops below.
+    more = fx.get("more", [])
+    if more:
+        wide = np.zeros((px.shape[0], cw * (NC + len(more)), 4), px.dtype)
+        wide[:, :px.shape[1]] = px
+        for i, src_c in enumerate(more):
+            wide[:, (NC + i) * cw:(NC + i + 1) * cw] = px[:, int(src_c) * cw:(int(src_c) + 1) * cw]
+        px = wide
     sheet_ops(px, [o for o in fx.get("ops", []) if o.get("sheet", "main") == "main"], cw, ch, foot)
     for row, col, x, y, colour in fx.get("px", []):
         px[row * ch + y, col * cw + x] = (0, 0, 0, 0) if colour is None else tuple(int(colour[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
@@ -1548,10 +1682,12 @@ def build_figure(fid, palette, check):
     if "s" in fx.get("rig", {}).get("rows", []):
         stride = rig_stride          # (the drawn legs' stance foot moves exactly this far a frame)
     end = "down" if cls == "hero" else "freed"
-    meta = {"sheet": f"figures/{fid}.png", "class": cls, "cell": [cw, ch], "foot": list(foot), "cols": NC, "height": stand,
+    meta = {"sheet": f"figures/{fid}.png", "class": cls, "cell": [cw, ch], "foot": list(foot), "cols": NC + len(more), "height": stand,
             "stride": stride, "facings": FACINGS,
             "clips": {"walk": list(range(8)), "idle": [8, 9], "wind": [16, 10] if cls == "hero" else [16, 10, 17, 23, 24], "strike": [11, 19, 20, 12], "recover": [21], "hit": [13, 22, 18], end: [14, 15]}}
     meta["clips"].update(fx.get("clips", {}))
+    # (what else the engine is told about this figure: a clip of one row, "clips_u", the throw's split line)
+    meta.update(fx.get("meta", {}))
     if cls != "hero":
         # What glows: the cyan of what possesses, never in the freed frames.
         g = np.zeros_like(px)
@@ -1619,7 +1755,7 @@ def main():
             check = HERE / "check"
         elif a.startswith("--check="):
             check = pathlib.Path(a[8:])
-    palette = np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in json.loads(PALETTE.read_text())["colors"]], np.uint8)
+    palette = np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in json.loads(PALETTE.read_text())["colors"][:FIGURE_COLOURS]], np.uint8)
     path = OUT / "figures.json"
     data = json.loads(path.read_text()) if path.exists() else {}
     data["_doc"] = ("Style A's figures (art/stylea/figures/build.py writes this file; docs/reference/style-a.md §6). Per figure: the "
