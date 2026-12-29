@@ -247,6 +247,1013 @@
    "map": {
     "#F6C8A0": "#E0A07A"
    }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    0
+   ],
+   "pt": [
+    -9,
+    -46
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "..bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    1
+   ],
+   "pt": [
+    -9,
+    -45
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "..bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    2
+   ],
+   "pt": [
+    -9,
+    -46
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "..bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    3
+   ],
+   "pt": [
+    -9,
+    -46
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "..bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    4
+   ],
+   "pt": [
+    -9,
+    -46
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "..bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    5
+   ],
+   "pt": [
+    -9,
+    -45
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "..bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    6
+   ],
+   "pt": [
+    -9,
+    -46
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "..bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    7
+   ],
+   "pt": [
+    -9,
+    -46
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "..bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    8
+   ],
+   "pt": [
+    -9,
+    -45
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "..bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    9
+   ],
+   "pt": [
+    -9,
+    -44
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "..bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    10
+   ],
+   "pt": [
+    -11,
+    -46
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "b.bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    11
+   ],
+   "pt": [
+    -12,
+    -45
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "..bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    12
+   ],
+   "pt": [
+    -10,
+    -40
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "..bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    13
+   ],
+   "pt": [
+    -11,
+    -47
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "...aaaaabbbdbbbb_..",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    "bbbbbbdbbbbbbbbbdb.",
+    "bbdbbbbbbbbbdbbbddd",
+    "_bbbbbbbbbbdbbbddd.",
+    ".bbbbbbdbbbbbddddd.",
+    "..bbbbdbbbbbddddg..",
+    "...bbbbbbbddgdddd..",
+    "....gbbgbdgddgd....",
+    ".......gddgdd......"
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    14
+   ],
+   "pt": [
+    -10,
+    -45
+   ],
+   "rows": [
+    "........aa_abb.......",
+    "......aaaabbbbbb.....",
+    ".....aaaabbdbbbb_....",
+    "...a_aadbbbbbbbbbdb..",
+    ".._aabdbbbbbbbbbdbbb.",
+    "..dabbbbbbbbdbbbbbbb.",
+    ".abbbbbbbbbdbbbbbbbbb",
+    "._bbbbbdbbbbbbbbbdbbb",
+    "..bbbbdbbbbbbbbbdbbbb",
+    "...bbbbbbbbbdbbbbbbdd",
+    "_..bbbbbbbbdbbbbbddd_",
+    "..bbbbbdbbbbbbbbdgddd",
+    "..bbbbdbbbb_bbddgddd.",
+    "..dbbbbb....dddddddd.",
+    ".....b....bgddddd....",
+    ".........bgddgddg....",
+    "........ddgddg......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    15
+   ],
+   "pt": [
+    -9,
+    -46
+   ],
+   "rows": [
+    "....._aaaa_.......",
+    "..._aaaaabbbb_....",
+    "..aaaaabbbbdbbb...",
+    ".aaaaabdbbbbbbbb..",
+    ".aaabbdbbbbbbbbbb.",
+    "_adbbbbbbbbbdbbbb.",
+    "aabbbbbbbbbdbbbbbb",
+    "bbbbbbbdbbbbbbbbbb",
+    "bbbbbbdbbbbbbbbbb.",
+    ".bdbbbbbbbbbdbbdd.",
+    "_bbbbbbbbbbdbbddd.",
+    "bbbbbbbdbbbbbdddd.",
+    ".bbbbb..b..ddddd..",
+    "..dbbbb..b.dgdd...",
+    "...bg...d.gddg....",
+    "......b.ddg......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    16
+   ],
+   "pt": [
+    -11,
+    -44
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "b.bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    17
+   ],
+   "pt": [
+    -11,
+    -45
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "b.bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    18
+   ],
+   "pt": [
+    -9,
+    -44
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "..bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    19
+   ],
+   "pt": [
+    -12,
+    -46
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "..bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    20
+   ],
+   "pt": [
+    -11,
+    -44
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "..bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    21
+   ],
+   "pt": [
+    -9,
+    -45
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "b.bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    22
+   ],
+   "pt": [
+    -10,
+    -44
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "..bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    23
+   ],
+   "pt": [
+    -11,
+    -46
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "b.bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "art",
+   "at": [
+    2,
+    24
+   ],
+   "pt": [
+    -11,
+    -45
+   ],
+   "rows": [
+    "......aaaa_bb......",
+    "..._aaaaabbbb_bb...",
+    "..aaaaaabbbdbbbb...",
+    ".aaaaabdbbbbbbbbbb.",
+    ".aaaabdbbbbbbbbbd_.",
+    "_adbbbbbbbbbdbbbbbb",
+    "aabbbbbbbbbdbbbbbb_",
+    "bbbbbbbdbbbbbbbbbbb",
+    ".bbbbbdbbbbbbbbbdbd",
+    "bbdbbbbbbbbbdbbbddd",
+    ".bbbbbbbbbbdbbbdddd",
+    ".bbbbbbdbbbbbddddd.",
+    "b.bbbbdbbbbbddddg..",
+    "..dbbbbbbbddgddd...",
+    "....gbbgbdgddgd....",
+    "......bgddgd......."
+   ],
+   "key": {
+    "a": "#FFD0E4",
+    "b": "#FF8CC0",
+    "d": "#FF8A7A",
+    "g": "#7A1848"
+   }
+  },
+  {
+   "tag": "back-hair",
+   "op": "ink",
+   "at": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ]
+   ]
   }
  ],
  "drift": {
@@ -276,5 +1283,6 @@
   ],
   "_doc": "phase 1d: where a shot leaves the figure in its strike (the throwing hand or what it throws), per row s (facing right), d, u, in buffer pixels from the foot point of the finished (grown) sheet; per attack under moves. game/stylea/shots.gd starts an enemy's shot there."
  },
- "note": "phase 2 (floor 4): one prop, the black phone in her RIGHT hand, which thrusts it forward at the contact (the likes leave the phone; nothing leaves her hand). The phone is drawn by hand (ops 'phone') where the generated pictures had it too dark to read or not at all: the side idle, the back walk and idle, the back windup and its holds; the back hit is mirrored (the phone was in her left hand). mirror_du false (a one-hand prop)."
+ "note": "phase 2 (floor 4): one prop, the black phone in her RIGHT hand, which thrusts it forward at the contact (the likes leave the phone; nothing leaves her hand). The phone is drawn by hand (ops 'phone') where the generated pictures had it too dark to read or not at all: the side idle, the back walk and idle, the back windup and its holds; the back hit is mirrored (the phone was in her left hand). mirror_du false (a one-hand prop).",
+ "note_r1": "floor 4 gate round 1: the back of the head was a flat pink ball; its hair is shaded by rule (art ops 'back-hair', written by a one-off script from each back drawing's own hair mask): lit from the top left in the hair's light pink, the hair's coral in the lower right, curl clusters on a staggered grid, the darkest rose along the nape. The silhouette and width stay the drawing's own."
 }
