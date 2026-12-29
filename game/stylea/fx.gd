@@ -214,7 +214,12 @@ static func impacts(ci: CanvasItem, list: Array, life: float, muzzles: Array, mu
 		# (the knot for the first third only; after it a few pixels, so a face stays readable;
 		# and a little lower than the game puts it: on the chest, not on the face)
 		var f := clampi(int(im[2] / life * 3.0), 0, 2)
-		frame(ci, hit_tex, 6, f + 3 * (int(im[3]) & 1), GameView.to_screen_f(im[0]) + Vector2(0, HIT_DROP))
+		# (phase 3: on a small thing the knot is skipped, only its sparks, and they sit on its edge
+		# towards the shot, fx_view: the thing stays in sight)
+		var small: bool = im.size() > 4 and bool(im[4])
+		if small:
+			f = maxi(f, 1)
+		frame(ci, hit_tex, 6, f + 3 * (int(im[3]) & 1), GameView.to_screen_f(im[0]) + Vector2(0, 0.0 if small else HIT_DROP))
 	for mz in muzzles:
 		# The flash at the hand, in front of the body, for the first ticks; then three pixels.
 		var a: Vector2 = mz[1]

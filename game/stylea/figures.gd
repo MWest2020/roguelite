@@ -136,6 +136,13 @@ func mirrors_du(id: String) -> bool:
 	return bool(_meta[id].get("mirror_du", true))
 
 
+## Phase 3: a figure that is big on the screen (a boss's class, a group, or 60 pixels and taller):
+## its hit shows as a white outline, not a white figure (main.gd `_a_rim`).
+func big(id: String) -> bool:
+	var m: Dictionary = _meta.get(id, {})
+	return str(m.get("class", "")) in ["boss", "group", "great"] or float(m.get("shadow", 1.0)) > 1.0 or int(m.get("height", 0)) >= 60
+
+
 ## Layout pixels the body travels per walk frame.
 func stride(id: String) -> float:
 	return maxf(float(_meta[id].get("stride", 3.0)) / GameView.A_K, 0.5)
