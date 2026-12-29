@@ -5291,9 +5291,13 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	var hit_ticks := StyleFigures.HIT_TICKS + (6 if en.rank[k] >= 1 else 0)
 	var since: int = sim.tick - en.hurt_tick[k]
 	var hurt: bool = en.hurt_tick[k] >= 0 and since >= 0 and since < hit_ticks
-	# (a summoned colleague is not hurt in its arrival: it came in on its recoil drawing, f3 gate 3)
-	if hurt and en.summoned[k] != 0 and sim.tick - en.born_tick[k] < A_ARRIVE:
-		hurt = false
+	# (a hit in a summoned colleague's arrival gives no recoil, now or later: it came in on its
+	# recoil drawing, f3 gate 3; the white frame and the step back stay)
+	var arrive_age: int = sim.tick - en.born_tick[k]
+	var in_arrival: bool = en.summoned[k] != 0 and arrive_age >= 0 and arrive_age < A_ARRIVE
+	if hurt and in_arrival and int(st[21]) != int(en.hurt_tick[k]):
+		st[21] = int(en.hurt_tick[k])
+		st[22] = false
 	# (phase 2, the gate: under steady fire every hit swapped in the recoil and a figure twitched at
 	# 4 Hz and never finished a step; the recoil plays for a hit at least A_RECOIL_GAP ticks after the
 	# last recoil began (st[20]), decided once per hit (st[21], st[22]); the white frame stays)
@@ -5386,9 +5390,9 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	# (phase 2, the gate: a summoned colleague popped in whole; it arrives by flicker, as a freed one
 	# leaves: the whole drawing on or off, more often on as it comes, A_ARRIVE ticks)
 	var arriving := false
-	if en.summoned[k] != 0:
-		var age: int = sim.tick - en.born_tick[k]
-		if age >= 0 and age < A_ARRIVE and ((age / 2) % 2 == 0 if age < A_ARRIVE * 2 / 3 else (age / 2) % 3 == 0):
+	if in_arrival:
+		var age: int = arrive_age
+		if (age / 2) % 2 == 0 if age < A_ARRIVE * 2 / 3 else (age / 2) % 3 == 0:
 			s.modulate.a = 0.0
 			arriving = true
 	var sh := _shadow_child(s)
