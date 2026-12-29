@@ -521,7 +521,7 @@ def stand_height(row):
     return int(np.median([s.shape[0] for s in row]))
 
 
-def build_moves(fid, palette, cols, fx, target, check):
+def build_moves(fid, palette, cols, fx, target, check, fw=1.0):
     """A boss's other attacks: `src/<id>-move-<attack>.*` (three rows of three: side, front, back;
     windup, strike, follow-through) -> `<id>-moves.png` (three rows, three columns per attack, in
     the attacks' alphabetical order) and its glow sheet. Returns the "moves" table of figures.json:
@@ -550,6 +550,10 @@ def build_moves(fid, palette, cols, fx, target, check):
             if score > best[0]:
                 best = (score, float(f))
         f = best[1]
+        if mid not in fx.get("move_pitch", {}) and abs(f - fw) > 0.04:
+            # (read again at the pixel size that needs the walk sheet's own factor and no other)
+            st, sp, _ = read_sprites(name, 3, 3, fx.get("cuts", {}).get(mid), round(sp * fw / f, 3), 6.5)
+            f = fw
         own = fx.get("move_own_head", [])
         out = []
         for r in range(3):
@@ -558,6 +562,14 @@ def build_moves(fid, palette, cols, fx, target, check):
                 spr = ink(crop(resize_axis(resize_axis(st[r][k], f, 0), f, 1)), palette)
                 if mid not in own and f"{mid}:{FACINGS[r]}{k}" not in own:
                     spr = ink(head_swap(cols[r][0], spr), palette)
+                # (the main sheet's recolours hold here too: what the figure does not carry stays out)
+                table = fx.get("recolour", {}).get(FACINGS[r], {})
+                if table:
+                    band = spr[int(spr.shape[0] * float(fx.get("recolour_below", 0.0))):]
+                    for ca_, cb_ in table.items():
+                        ca, cb = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in (ca_, cb_)]
+                        mm = (band[..., 0] == ca[0]) & (band[..., 1] == ca[1]) & (band[..., 2] == ca[2]) & (band[..., 3] > 0)
+                        band[..., :3][mm] = cb
                 row.append(spr)
             out.append(row)
         sprites[mid] = out
@@ -881,7 +893,7 @@ def build_figure(fid, palette, check):
         # Where worn items attach, per row and column (anchors.py), from the sheet as it is written.
         meta["anchors"] = anchors_mod.anchors(px, cw, ch, foot, FACINGS)
     if cls == "boss":
-        moves = build_moves(fid, palette, cols, fx, target, check)
+        moves = build_moves(fid, palette, cols, fx, target, check, fw)
         if moves:
             meta["moves"] = moves
     lo, hi = CLASS_RANGE[cls]

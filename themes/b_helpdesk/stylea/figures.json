@@ -7611,7 +7611,47 @@
      15
     ]
    },
-   "glow": "figures/boss-manager-glow.png"
+   "glow": "figures/boss-manager-glow.png",
+   "moves": {
+    "memo_ring": {
+     "sheet": "figures/boss-manager-moves.png",
+     "glow": "figures/boss-manager-moves-glow.png",
+     "cell": [
+      92,
+      72
+     ],
+     "foot": [
+      46,
+      71
+     ],
+     "wind": [
+      0
+     ],
+     "strike": [
+      1,
+      2
+     ]
+    },
+    "mgr_dash": {
+     "sheet": "figures/boss-manager-moves.png",
+     "glow": "figures/boss-manager-moves-glow.png",
+     "cell": [
+      92,
+      72
+     ],
+     "foot": [
+      46,
+      71
+     ],
+     "wind": [
+      3
+     ],
+     "strike": [
+      4,
+      5
+     ]
+    }
+   }
   },
   "boss-hr": {
    "sheet": "figures/boss-hr.png",
@@ -7662,7 +7702,47 @@
      15
     ]
    },
-   "glow": "figures/boss-hr-glow.png"
+   "glow": "figures/boss-hr-glow.png",
+   "moves": {
+    "form_burst": {
+     "sheet": "figures/boss-hr-moves.png",
+     "glow": "figures/boss-hr-moves-glow.png",
+     "cell": [
+      72,
+      72
+     ],
+     "foot": [
+      36,
+      71
+     ],
+     "wind": [
+      0
+     ],
+     "strike": [
+      1,
+      2
+     ]
+    },
+    "mandatory_training": {
+     "sheet": "figures/boss-hr-moves.png",
+     "glow": "figures/boss-hr-moves-glow.png",
+     "cell": [
+      72,
+      72
+     ],
+     "foot": [
+      36,
+      71
+     ],
+     "wind": [
+      3
+     ],
+     "strike": [
+      4,
+      5
+     ]
+    }
+   }
   },
   "boss-kater": {
    "sheet": "figures/boss-kater.png",
@@ -7713,7 +7793,66 @@
      15
     ]
    },
-   "glow": "figures/boss-kater-glow.png"
+   "glow": "figures/boss-kater-glow.png",
+   "moves": {
+    "coffee_ring": {
+     "sheet": "figures/boss-kater-moves.png",
+     "glow": "figures/boss-kater-moves-glow.png",
+     "cell": [
+      80,
+      84
+     ],
+     "foot": [
+      40,
+      83
+     ],
+     "wind": [
+      0
+     ],
+     "strike": [
+      1,
+      2
+     ]
+    },
+    "kater_nap": {
+     "sheet": "figures/boss-kater-moves.png",
+     "glow": "figures/boss-kater-moves-glow.png",
+     "cell": [
+      80,
+      84
+     ],
+     "foot": [
+      40,
+      83
+     ],
+     "wind": [
+      3
+     ],
+     "strike": [
+      4,
+      5
+     ]
+    },
+    "keyboard_spam": {
+     "sheet": "figures/boss-kater-moves.png",
+     "glow": "figures/boss-kater-moves-glow.png",
+     "cell": [
+      80,
+      84
+     ],
+     "foot": [
+      40,
+      83
+     ],
+     "wind": [
+      6
+     ],
+     "strike": [
+      7,
+      8
+     ]
+    }
+   }
   }
  }
 }

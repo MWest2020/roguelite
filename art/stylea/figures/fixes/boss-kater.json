@@ -27,5 +27,8 @@
     3
    ]
   }
- }
+ },
+ "move_own_head": [
+  "kater_nap"
+ ]
 }
