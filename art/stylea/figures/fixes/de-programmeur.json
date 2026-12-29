@@ -390,6 +390,130 @@
    "mid": "#E0A07A",
    "grow": -1,
    "half": true
+  },
+  {
+   "tag": "open-hand",
+   "op": "erase",
+   "at": [
+    1,
+    11
+   ],
+   "box": [
+    -23,
+    -27,
+    -13,
+    -14
+   ],
+   "colours": [
+    "#E0A07A",
+    "#F6C8A0",
+    "#AE7450",
+    "#B8765A",
+    "#302A2F",
+    "#4B3F3A",
+    "#6C5949",
+    "#14121C"
+   ]
+  },
+  {
+   "tag": "open-hand",
+   "op": "art",
+   "at": [
+    1,
+    11
+   ],
+   "pt": [
+    -23,
+    -27
+   ],
+   "rows": [
+    ".#.#.#....",
+    "#m#m#m#...",
+    "#l#l#l#...",
+    "#l#l#l##..",
+    "#mllllml#.",
+    "#mlllllloo",
+    "#llllllloo",
+    ".#lllloooo",
+    "#m#ooo##..",
+    "#l##......",
+    ".#........"
+   ],
+   "key": {
+    "m": "#F6C8A0",
+    "l": "#E0A07A",
+    "o": "#AE7450"
+   }
+  },
+  {
+   "tag": "open-hand",
+   "op": "ink",
+   "at": [
+    1,
+    11
+   ]
+  },
+  {
+   "tag": "open-hand",
+   "op": "erase",
+   "at": [
+    1,
+    19
+   ],
+   "box": [
+    -27,
+    -27,
+    -17,
+    -14
+   ],
+   "colours": [
+    "#E0A07A",
+    "#F6C8A0",
+    "#AE7450",
+    "#B8765A",
+    "#302A2F",
+    "#4B3F3A",
+    "#6C5949",
+    "#14121C"
+   ]
+  },
+  {
+   "tag": "open-hand",
+   "op": "art",
+   "at": [
+    1,
+    19
+   ],
+   "pt": [
+    -27,
+    -27
+   ],
+   "rows": [
+    ".#.#.#....",
+    "#m#m#m#...",
+    "#l#l#l#...",
+    "#l#l#l##..",
+    "#mllllml#.",
+    "#mlllllloo",
+    "#llllllloo",
+    ".#lllloooo",
+    "#m#ooo##..",
+    "#l##......",
+    ".#........"
+   ],
+   "key": {
+    "m": "#F6C8A0",
+    "l": "#E0A07A",
+    "o": "#AE7450"
+   }
+  },
+  {
+   "tag": "open-hand",
+   "op": "ink",
+   "at": [
+    1,
+    19
+   ]
   }
  ],
  "hand": {
@@ -410,5 +534,23 @@
  "note": "phase 2: the keyboard stays under his left arm: pasted where a hit or freed drawing dropped it; the front and back throw (contact, the drawing after it, the pull-back) from de-programmeur-fix; the front and back contact keep the walk's head, the old head's hair edge taken out; the hurt picture came with eight poses a row (hurt_grid picks four); the back walk is made from the walk's frame 7 (keyboard and tentacles).",
  "meta": {
   "mirror_du": false
- }
+ },
+ "recolour": {
+  "s": {
+   "#53595E": "#6A7182",
+   "#415161": "#56607A",
+   "#3A3F4E": "#415161"
+  },
+  "d": {
+   "#53595E": "#6A7182",
+   "#415161": "#56607A",
+   "#3A3F4E": "#415161"
+  },
+  "u": {
+   "#53595E": "#6A7182",
+   "#415161": "#56607A",
+   "#3A3F4E": "#415161"
+  }
+ },
+ "note_r1": "phase 2 gate round 1: the jumper and trousers one ramp step lighter (charcoal-blue: #53595E -> #6A7182, #415161 -> #56607A, #3A3F4E -> #415161, in that order) so he reads on the dark floor; the keyboard keeps its darks; the front strike's hand (columns 11, 19) drawn again as an open hand (it read as an orange splat)."
 }
