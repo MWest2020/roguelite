@@ -23,44 +23,48 @@ def _diag(n: int, prof) -> str:
 
 
 ICONS = {
-    # Heavy Hole Punch (melee): a red lever over a red body on a dark base plate, the steel punch in front.
+    # Heavy Hole Punch (melee): a wide red lever on two steel posts over a steel base; beside it the punched sheet, two holes down its edge, and confetti.
     "perforator": """
-rrrrr
-rrrrrrrr
-rrrrrrrrrrrr
 ..rrrrrrrrrrrrrr
-.....rrrrrrrrrrrrrr
-.gg.....rrrrrrrrrrrr
-.gg........RRRRRRRRR
-.gg..rrrrrrrrrrrrrrr
-.gg.rrrrrrrrrrrrrrrr
-.gg.rrwrrrrrrrrrrrrr
-.GG.rrrrrrrrrrrrrrrr
-....rrrrrrrrrrrrrrrr
-....RRRRRRRRRRRRRRRR
-dddddddddddddddddddd
-dddddddddddddddddddd
-dddddddddddddddddddd
-DDDDDDDDDDDDDDDDDDDD""",
-    # Tape Dispenser (melee): a heavy red shoe with the roll in its back and the steel teeth in front.
+.rrrrrrrrrrrrrrrr
+.rrwrrrrrrrrrrrrr
+.rrrrrrrrrrrrrrrr
+.RRRRRRRRRRRRRRRR
+....ggg....ggg
+....GGG....GGG
+gggggggggggggggggg
+gggggggggggggggggg
+GGGGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGGGG
+........pppppppppppppp
+........pppppppppppppp
+..pp....pDDppppppppppp
+..pp....pDDppppppppppp
+........pppppppppppppp
+.....pp.pppppppppppppp
+.....pp.pppppppppppppp
+........pDDppppppppppp
+........pDDppppppppppp
+........pppppppppppppp
+........PPPPPPPPPPPPPP""",
+    # Tape Dispenser (melee): side on: a heavy charcoal C-shaped body, a big red roll in its notch, the strip running to the steel teeth.
     "plakbandhouder": """
-.....eeeeee
-...eeeeeeeeee
-..eeeeeeeeeeee
-..eeeeddddeeee
-.reeeeddddeeeepp
-.rreeeddddeeeerpp
-rrrreeeeeeeeerrrpp
-rrrrreeeeeeerrrrrpp
-rrrrrrrrrrrrrrrrrrpgg
-rrrrrrrrrrrrrrrrrrrgg
-rrwrrrrrrrrrrrrrrrrgg
-rrrrrrrrrrrrrrrrrrrrr
-rrrrrrrrrrrrrrrrrrrrr
-rrrrrrrrrrrrrrrrrrrrr
-RRRRRRRRRRRRRRRRRRRRR
-ddddddddddddddddddddd
-DDDDDDDDDDDDDDDDDDDDD""",
+......rrrrrr..........
+....rrrrrrrrrr........
+...rrrrrrrrrrrr.......
+..rrrrreeeerrrrr......
+..rrrreeeeeerrrrpp....
+ddrrrreeDDeerrrr.ppp..
+ddrrrreeDDeerrrrd..ppg
+ddrrrreeeeeerrrrdd..gg
+dddrrrreeeerrrrdddddgg
+ddddrrrrrrrrrrdddddddd
+ddddddrrrrrrdddddddddd
+dddddddddddddddddddddd
+dddddddddddddddddddddd
+dddddddddddddddddddddd
+DDDDDDDDDDDDDDDDDDDDDD
+gggggggggggggggggggggg""",
     # Tape Roll (shot): an orange roll on its cardboard core, the loose end trailing.
     "plakbandrol": """
 ......oooooo
@@ -81,27 +85,28 @@ ooooee......eeoooo
 ...oooooooooooooooooo
 ....ooooooooooooooooo
 ......ooooooOOOOOOOOO""",
-    # Sticky Note Pad (shot): a thick square pad, its top sheet curling up at the corner.
+    # Sticky Note Pad (shot): a fan of three square notes, the front one's corner curling up.
     "plakbriefjes": """
-oooooooooooooooooo
-oooooooooooooooooo
-oowooooooooooooooo
-oooooooooooooooooo
-oooOOOOOOOOOOOOooo
-oooooooooooooooooo
-oooooooooooooooooo
-oooOOOOOOOOOOOOooo
-oooooooooooooooooo
-oooooooooooooooooo
-oooOOOOOOOOooooooo
-oooooooooooooooooo
-oooooooooooooooooo
-oooooooooooooppppp
-oooooooooooooppppO
-oooooooooooooppOOO
-oooooooooooooppOOO
-OOOOOOOOOOOOOOOOO
-.OOOOOOOOOOOOOOO""",
+oooooooooooo
+oooooooooooo
+oooooooooooo
+oooooooooooo
+ooooOOOOOOOOOOOO
+ooooOOOOOOOOOOOO
+ooooOOOOOOOOOOOO
+ooooOOOOOOOOOOOO
+ooooOOOOoooooooooooo
+ooooOOOOoooooooooooo
+ooooOOOOoooooooooooo
+ooooOOOOoooooooooooo
+....OOOOoooooooooooo
+....OOOOoooooooooooo
+....OOOOoooooooooooo
+....OOOOoooooooooooo
+........oooooooooooo
+........oooooooooppp
+........ooooooooopp
+........OOOOOOOOOp""",
     # The Power Button (active): a round blue button on a steel plate, the power mark on it.
     "power-button": """
 ..gggggggggggggggg
@@ -143,68 +148,67 @@ EEEooooooooooooooEEE
 .oooooooooooooooooo
 oooooooooooooooooooo
 OOOOOOOOOOOOOOOOOOOO""",
-    # Promotion Letter (passive): a letter with a green header and a green rosette seal with two tails.
+    # Promotion Letter (passive): a scroll on two green-knobbed rollers, a big green arrow up on it and a line to sign.
     "promotiebrief": """
-pppppppppppppppp
-pppppppppppppppp
-ppnnnnnnnnnnnnpp
-ppnnnnnnnnnnnnpp
-pppppppppppppppp
-ppEEEEEEEEEEEEpp
-pppppppppppppppp
-ppEEEEEEEEEEEEpp
-pppppppppppppppp
-ppEEEEEEEppppppp
-ppppppppppppnnnn
-ppEEEEEEpppnnnnnn
-ppppppppppnnnnnnnn
-ppppppppppnnnNNnnn
-ppppppppppnnnNNnnn
-ppppppppppnnnnnnnn
-PPPPPPPPPPPnnnnnn
-..........nnnnnnnn
-..........nnn..nnn
-..........nn....nn""",
+nnppppppppppppppppnn
+nnppppppppppppppppnn
+NNPPPPPPPPPPPPPPPPNN
+...pppppppppppppp
+...ppppppnnpppppp
+...pppppnnnnppppp
+...ppppnnnnnnpppp
+...pppnnnnnnnnppp
+...ppnnnnnnnnnnpp
+...pppppnnnnppppp
+...pppppnnnnppppp
+...pppppnnnnppppp
+...pppppnnnnppppp
+...pppppppppppppp
+...ppEEEEEEEEEEpp
+...pppppppppppppp
+nnppppppppppppppppnn
+nnppppppppppppppppnn
+NNPPPPPPPPPPPPPPPPNN""",
     # Pyjama Top (passive): a striped top with a collar and a row of buttons.
     "pyjamashirt": """
 .....ppppp..ppppp
 ...nnnnpppppppnnnn
 ..nnnnnnnppppnnnnnnn
 .nnnnnnnnnppnnnnnnnnn
-pppppppppppkpppppppppp
+pppppppppppDpppppppppp
 pppppppppppppppppppppp
 nnnnnnnnnnnnnnnnnnnnnn
-nnnnnnnnnnnknnnnnnnnnn
+nnnnnnnnnnnDnnnnnnnnnn
 .ppp.pppppppppppp.ppp
 .....pppppppppppp
 .....nnnnnnnnnnnn
-.....nnnnnnknnnnn
+.....nnnnnnDnnnnn
 .....pppppppppppp
 .....pppppppppppp
 .....nnnnnnnnnnnn
-.....nnnnnnknnnnn
+.....nnnnnnDnnnnn
 .....pppppppppppp
 .....pppppppppppp
 .....nnnnnnnnnnnn
 .....NNNNNNNNNNNN""",
-    # Recursive Ticket (shot): a ticket that holds a ticket that holds a ticket.
+    # Recursive Ticket (shot): a paper ticket with side notches; on it a smaller orange ticket, tilted; on that a smaller paper one still.
     "recursief-ticket": """
-oooooooooooooooooooooo
-oooooooooooooooooooooo
-oowooooooooooooooooooo
-ooopppppppppppppppoooo
-.oopppppppppppppppoo
-.oopppoooooooooppppoo
-ooopppoooooooooppppooo
-ooopp.ooopppooo.pppooo
-ooopppoooppoooopppoooo
-ooopppoooooooooppppooo
-.oopppoooooooooppppoo
-.oopppppppppppppppoo
-ooopppppppppppppppoooo
-oooooooooooooooooooooo
-oooooooooooooooooooooo
-OOOOOOOOOOOOOOOOOOOOOO""",
+pppppppppppppppppppppp
+pppppppppppppppppppppp
+pppppppppppooooooopppp
+ppppoooooooooooooopppp
+ppppoooooooooooooopppp
+ppppoooooooooooooopppp
+..ppooooooppppppoopp..
+..pppoooooppppppoopp..
+..pppooooooppppppopp..
+..pppooooooppppppoop..
+pppppooooooooooooooppp
+pppppooooooooooooooppp
+pppppooooooopppppppppp
+pppppppppppppppppppppp
+pppppppppppppppppppppp
+PPPPPPPPPPPPPPPPPPPPPP""",
     # Reply All (shot): the double arrow that answers everyone.
     "reply-all": """
 ......oo......oo
@@ -222,31 +226,30 @@ oooooooooooooooooooooo
 .....ooo.....ooo.ooooo
 ......oo......oo.ooooo
 .................OOOOO""",
-    # Reply-All Ray (shot): a ray gun, its orange barrel ringed, a bright bead at the muzzle.
+    # Reply-All Ray (shot): a steel ray gun whose muzzle is the orange double reply arrow, a short beam leaving it.
     "reply-all-ray": """
-...............oo
-..dd..........oooo.pp
-.ooooooooooo..oooopppp
-oooooooooooooooooopppp
-oowooooooooooooooopppp
-oooooooooooooooooo.pp
-ooooooooooooooooooo
-.oooooooooooo.oooo
-..ddddddOOOO..oooo
-..dddddd..g....oo
-..dddddd.gg
-..ddddddgg
-..dddddd
-.ddddddd
-.dddddd
-.dddddd
-.DDDDDD""",
+..............gggggg
+.......o...o.gggggggg
+......oo..oo.ggwggggg
+.....ooo.ooogggggggggg
+ooo.oooo.ooogggggggggg
+ppp.ooooooooGGGGGGGggg
+ooo.oooo.ooogggggggggg
+.....ooo.ooogggggggggg
+......oo..oo.GGGGGGGGG
+.......o...o..gg.ddddd
+..............g..ddddd
+..............gggddddd
+................dddddd
+................dddddd
+................ddddd
+................DDDDD""",
     # Gossip Mill (shot): two speech bubbles, one talking over the other.
     "roddelcircuit": """
 ..oooooooooooooo
 .oooooooooooooooo
 oooooooooooooooooo
-oowooooooooooooooo
+oooooooooooooooooo
 oooOOoooOOoooOOooo
 oooOOoooOOoooOOooo
 oooooooooooooooooo
@@ -263,72 +266,73 @@ oooooooooooooooooo
 ................ppppp
 .................pppp
 ..................ppp""",
-    # Spool of Network Cable (passive): green cable wound between two wooden flanges, the plug trailing.
+    # Spool of Network Cable (passive): a wooden cable drum on its rims, three-quarter: two round flanges, green cable wound between, the plug trailing.
     "rol-netwerkkabel": """
-bbbb............bbbb
-bbbb............bbbb
-bbbbnnnnnnnnnnnnbbbb
-bbbbnnnnnnnnnnnnbbbb
-bbbbNNNNNNNNNNNNbbbb
-bbbbnnnnnnnnnnnnbbbb
-bbbbnnnnnnnnnnnnbbbb
-bbbbNNNNNNNNNNNNbbbb
-bbbbnnnnnnnnnnnnbbbb
-bbbbnnnnnnnnnnnnbbbb
-bbbbNNNNNNNNNNNNbbbb
-bbbbnnnnnnnnnnnnbbbb
-bbbbnnnnnnnnnnnnbbbb
-bbbbNNNNNNNNNNNNbbbb
-bbbbnnnnnnnnnnnnbbbb
-bbbbnnnnnnnnnnnnbbbb
-bbbb......nn....bbbb
-BBBB......nn....BBBB
-..........nnnnnggggg
-...........nnnnggggg
-...............ggggg""",
-    # Rollerblades (passive): a green boot with a buckled cuff on a steel frame and four wheels.
+..bb............bbb..
+.bbb...........bbbbb.
+.bbb..........bbbbbbb
+bbbbnnnnnnnnnnbbbbbbb
+bbbbnnNnnNnnNnbbbbbbb
+bbbbnnNnnNnnNnbbbbbbb
+bbbbnnNnnNnnNnbbbbbbb
+bbbbnnNnnNnnNnbbbBBbb
+bbbbnnNnnNnnNnbbbBBbb
+bbbbnnNnnNnnNnbbbBBbb
+bbbbnnNnnNnnNnbbbbbbb
+bbbbnnNnnNnnNnbbbbbbb
+bbbbnnNnnNnnNnbbbbbbb
+bbbbnnNnnNnnNnbbbbbbb
+bbbbNNNNNNNNNNbbbbbbb
+.bbb....nn....bbbbbbb
+.bbb....nn.....bbbbb.
+..bb....nnn.....bbb..
+.........nnnnnnnggg..
+..........nnnnnnggg..""",
+    # Rollerblades (passive): a green boot with a pale liner and steel buckles on a steel frame and three big wheels.
     "rollerblades": """
-......nnnnnnn
-......nnnnnnn
-......nnnnnnn
-......ggggggg
-......nnnnnnn
-......nnnnnnnn
-......nnnnnnnnn
-.....ppnnnnnnnnnn
-.....nnppnnnnnnnnnn
-.....nnnnppnnnnnnnnn
-.....nnnnnnnnnnnnnnnn
-.....nnnnnnnnnnnnnnnn
-.....NNNNNNNNNNNNNNNN
-....ggggggggggggggggg
-....GGGGGGGGGGGGGGGGG
-....dd...dd...dd...dd
-...dddd.dddd.dddd.dddd
-...dddd.dddd.dddd.dddd
-....DD...DD...DD...DD""",
-    # Second Shadow (mutation): a violet shadow with a ragged hem. It has eyes.
+.....ppppppp
+.....nnnnnnn
+.....nnnnnnn
+.....ggggggg
+.....nnnnnnn
+.....nnnnnnnn
+.....nnnnnnnnn
+....ggnnnnnnnnnn
+....nnggnnnnnnnnnn
+....nnnnggnnnnnnnnn
+....nnnnnnnnnnnnnnnn
+....nnnnnnnnnnnnnnnn
+....NNNNNNNNNNNNNNNN
+...ggggggggggggggggg
+...GGGGGGGGGGGGGGGGG
+.ddd.....ddd.....ddd
+ddgdd...ddgdd...ddgdd
+ddddd...ddddd...ddddd
+.DDD.....DDD.....DDD""",
+    # Second Shadow (mutation): a person's long shadow lying slanted on the floor, flat violet. It has eyes.
     "schaduw": """
-......vvvvvvvv
-....vvvvvvvvvvvv
-...vvvvvvvvvvvvvv
-..vvvvvvvvvvvvvvvv
-..vvvvvvvvvvvvvvvv
-.vvvvvvvvvvvvvvvvvv
-.vvvvpppvvvvpppvvvv
-.vvvppppvvvppppvvvv
-.vvvppkkvvvppkkvvvv
-.vvvppkkvvvppkkvvvv
-.vvvvpppvvvvpppvvvv
-vvvvvvvvvvvvvvvvvvvv
-vvvvvvvvvvvvvvvvvvvv
-vvvvvvvvvvvvvvvvvvvv
-vvvvvvvvvvvvvvvvvvvv
-vvvvvvvvvvvvvvvvvvvv
-vvvvvvvvvvvvvvvvvvvv
-vvvvvvvvvvvvvvvvvvvv
-vvvv.vvvvv..vvvvv.vvv
-.vv...vvv....vvv...vv""",
+.............VVVVV..
+............VVVVVVV.
+...........VVVVVVVVV
+...........VVppVVppV
+...........VVpkVVpkV
+...........VVVVVVVVV
+............VVVVVVV.
+...........VVVVVV...
+........VVVVVVVVVVV.
+.......VVVVVVVVVVVVV
+......VVVVVVVVVVV.VV
+....VVVVVVVVVVVV..VV
+...VVV.VVVVVVVV...VV
+..VVV..VVVVVVV......
+..VV..VVVVVVVV......
+.....VVVVVVVV.......
+....VVVV.VVVV.......
+...VVVV.VVVV........
+..VVVV..VVVV........
+.VVVV..VVVV.........
+VVVV..VVVV..........
+VVV...VVV...........""",
     # MeinKraft (familiar): a nineties beige tower with a magnificent yellow moustache, wider than its case.
     "snorkast": """
 ....eeeeeeeeeeeeee
@@ -352,28 +356,28 @@ yyy.eyyyyyyyyyyyye.yyy
 ....eeEEEEEEEEEEee
 ....eeeeeeeeeeeeee
 ....EEEEEEEEEEEEEE""",
-    # SNORT (familiar): a grumpy little yellow router with two aerials and a row of lights.
+    # SNORT (familiar): a grumpy flat yellow router: two jointed steel aerials, a scowl, one block of lights.
     "snort": """
-.dd..............dd
-.dd..............dd
-.dd..............dd
-.dd..............dd
-.dd..............dd
-.dd..............dd
-.dd..............dd
-yyyyyyyyyyyyyyyyyyyy
-yyyyyyyyyyyyyyyyyyyy
-yykkkyyyyyyyyyykkkyy
-yyykkkkyyyyyykkkkyyy
-yyyypkkyyyyyykkpyyyy
-yyyyyyyyyyyyyyyyyyyy
-yyyyyykkkkkkkkyyyyyy
-yyyyykkyyyyyykkyyyyy
-yyyyyyyyyyyyyyyyyyyy
-yyttyyttyyttyyyyyyyy
-yyyyyyyyyyyyyyyyyyyy
-YYYYYYYYYYYYYYYYYYYY
-.dd..............dd""",
+gg..................gg
+gg..................gg
+.gg................gg.
+.gg................gg.
+..gg..............gg..
+..gg..............gg..
+.gggg............gggg.
+.GGGG............GGGG.
+.yyyyyyyyyyyyyyyyyyyy.
+yyyyyyyyyyyyyyyyyyyyyy
+YYYYYYYYYYYYYYYYYYYYYY
+yyykkkyyyyyyyyyykkkyyy
+yyyyykkkyyyyyykkkyyyyy
+yyyyypkkyyyyyykkpyyyyy
+yyyyyyyyyyyyyyyyyyyyyy
+yyyyyyykkkkkkkkyyyyyyy
+yyyyyykkyyyyyykkyyyyyy
+yyyyyyyyyyyyyyytttttyy
+YYYYYYYYYYYYYYYYYYYYYY
+.gg................gg.""",
     # Spaghetti Code (shot): a bowl heaped with a tangle of orange spaghetti, a fork stuck in it.
     "spaghetticode": """
 ..............g.g.g
@@ -396,55 +400,59 @@ pppppppppppppppppppppp
 ....PPPPPPPPPPPPPP
 ......pppppppppp
 ......PPPPPPPPPP""",
-    # Strike Notice (active): a blue picket sign on a wooden stick.
+    # Strike Notice (active): a blue picket board on a wooden stick, a raised fist on it.
     "staking": """
-aaaaaaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaaaaaa
-aawaaaaaaaaaaaaaaaaa
-aaaappppppppppppaaaa
-aaaappppppppppppaaaa
-aaaaaaaaaaaaaaaaaaaa
-aaaappppppppppppaaaa
-aaaappppppppppppaaaa
-aaaaaaaaaaaaaaaaaaaa
-aaaappppppppaaaaaaaa
-aaaappppppppaaaaaaaa
-aaaaaaaaaaaaaaaaaaaa
-AAAAAAAAAAAAAAAAAAAA
-........bbbb
-........bbbb
-........bbbb
-........bbbb
-........bbbb
-........bbbb
-........bbbb
-........BBBB""",
-    # Steel Ruler (melee): a long steel ruler, a red grip at its end and its marks in red along one edge.
-    "stalen-liniaal": _diag(14, lambda i: "rrrrrrrr" if i < 2 else ("rrgggggg" if i % 3 == 0 else "gggggggg")),
-    # Dust Mask (passive): a pleated white mask with a steel nose strip, a round green valve and green straps.
+aaaaaaaaaaaaaaaaaa
+aaaaahhahhahhaaaaa
+aaaahhhhhhhhhhhaaa
+aaaahhHhhHhhHhhaaa
+aaaahhHhhHhhHhhaaa
+aaaahhHhhHhhHhhaaa
+aaaahhhhhhhhhhhaaa
+aaaaHHHHHHHHhhhaaa
+aaaahhhhhhhhHhhaaa
+aaaahhhhhhhhHhhaaa
+aaaaahhhhhhhhhaaaa
+aaaaaahhhhhhhaaaaa
+aaaaaahhhhhhhaaaaa
+aaaaaahhhhhhhaaaaa
+AAAAAAAAAAAAAAAAAA
+.......bbbb
+.......bbbb
+.......bbbb
+.......bbbb
+.......BBBB""",
+    # Steel Ruler (melee): one straight thick steel bar, marks of two lengths along its top edge, a hang hole, a red grip at its end.
+    "stalen-liniaal": """
+rrrrrggggggggggggggggg
+rrrrrgGggGggGggGggGggg
+rrrrrgGggGggGggGggGggg
+rrrrrgGgggggGgggggGggg
+rrrrrggggggggggggggggg
+rrrrrggggggggggggggDDg
+rrrrrggggggggggggggDDg
+RRRRRGGGGGGGGGGGGGGGGG""",
+    # Dust Mask (passive): a white pleated mask from the front: steel nose wire on top, a square green valve, a thin green ear loop each side.
     "stofmasker": """
-nn..................nn
-nnn....gggggggg....nnn
-..nnnppppppppppppnnn
-....pppppppppppppp
-...pppppppppppppppp
-...PPPPPPPPPPPPPPPP
-...pppppppppppppppp
-...pppppppppnnnnnpp
-...PPPPPPPPnnnnnnnp
-...ppppppppnnnNNnnp
-...ppppppppnnnNNnnp
-...PPPPPPPPnnnnnnnp
-....ppppppppnnnnnp
-..nnnppppppppppppnnn
-nnn...pppppppppp...nnn
-nn......PPPPPP......nn""",
+......gggggggggg......
+....pppppppppppppp....
+.nnnppppppppppppppnnn.
+n...PPPPPPPPPPPPPP...n
+n...pppppppppppppp...n
+n...ppppppppnnnnpp...n
+n...PPPPPPPPnNNnPP...n
+n...ppppppppnNNnpp...n
+n...ppppppppnnnnpp...n
+n...PPPPPPPPPPPPPP...n
+.nnnppppppppppppppnnn.
+....pppppppppppppp....
+.....PPPPPPPPPPPP.....""",
     # Stress Ball (shot): an orange foam ball with a patient smile.
     "stressbal": """
 ......oooooo
 ....oooooooooo
 ...oooooooooooo
-..oooowooooooooo
+..oooooooooooooo
 .oooooooooooooooo
 .oooooooooooooooo
 oooookkooooookkooo
@@ -465,7 +473,7 @@ ooookooooooookoooo
 ........ooooooooo
 .......ooooooooo
 ......ooooooooo
-.....ooowooooo
+.....ooooooooo
 ....ooooooooo
 ...ooooooooo
 ..oooooooooooooooo
@@ -525,70 +533,74 @@ vvvvvvvvvvvp
 vvvvvvvvvv
 .vvvvvvv
 ..VVVVV""",
-    # Tentacle Mouse (shot): an office mouse whose cord has grown into a waving orange tentacle.
+    # Tentacle Mouse (shot): a beige office mouse from above, two buttons and a wheel; its cord has grown into a thick orange tentacle with suckers, curling.
     "tentakel-muis": """
-.........oooo
-........oooooo
-.......ooo..ooo.....oo
-......ooo....ooo...ooo
-.....ooo......ooo.ooo
-....ooo........ooooo
-....ooo.........ooo
-....ooo
-..ggOOOgg
-.gggoooggg
-ggggooogggg
-ggggggggggg
-GGGGGGGGGGG
-ggggggggggg
-ggwgggggggg
-ggggggggggg
-ggggggggggg
-.ggggggggg
-..GGGGGGG""",
-    # Callback Request (shot): an orange handset over the note that says to call back.
+......oooooooooo
+.....oooooooooooo
+....oooooooooooooo
+....ooooppoppoppoooo
+....oooo........oooo
+....oooo...ooo..poooo
+....oooo..oooo...oooo
+....oooo..ooooooooooo
+....oooo...ooooooooo
+..eeOOOOee..oooooo
+.eeeeEEeeee
+eeeeeggeeeee
+eeeeeggeeeee
+eeeeeGGeeeee
+eeeeeEEeeeee
+EEEEEEEEEEEE
+eeeeeeeeeeee
+eeeeeeeeeeee
+eeeeeeeeeeee
+eeeeeeeeeeee
+.eeeeeeeeee
+..EEEEEEEE""",
+    # Callback Request (shot): a beige handset, and under it a fat orange U-turn arrow coming back.
     "terugbelverzoek": """
-....oooooooooooo
+....eeeeeeeeeeee
+..eeeeeeeeeeeeeeee
+.eeeeeeeeeeeeeeeeee
+eeeeeee......eeeeeee
+eeeeee........eeeeee
+.EEEE..........EEEE
+.
+........oooooooo
+........ooooooooo
+........oooooooooo
+..............oooo
+.....o........oooo
+....oo........oooo
+...ooo........oooo
 ..oooooooooooooooo
-.oooowoooooooooooooo
-oooooooooooooooooooo
-ooooooo......ooooooo
-oooooo........oooooo
-oooooo........oooooo
-.OOOO..........OOOO
-....pppppppppppp
-....pppOOppppppp
-....ppOOOppppppp
-....pOOOOOOOOOpp
-....ppOOOOOOOOOp
-....pppOOpppOOOp
-....ppppppppOOOp
-....ppppppOOOOOp
-....ppppppOOOOpp
-....pppppppppppp
-....PPPPPPPPPPPP""",
-    # Travel Mug (melee): a tall red tumbler with a dark sip lid and a steel band.
+.oooooooooooooooo
+..oooooooooooooo
+...ooo
+....oo
+.....o""",
+    # Travel Mug (melee): a steel tumbler with a handle, a red sip lid and a red grip sleeve.
     "thermosbeker": """
-....dddddddddddd
-...dddddddddddddd
-...ddddddddkkkddd
-...dddddddddddddd
-....rrrrrrrrrrrr
-...rrrrrrrrrrrrrr
-...rrwrrrrrrrrrrr
-...rrwrrrrrrrrrrr
-...rrrrrrrrrrrrrr
-...gggggggggggggg
-...gggggggggggggg
-...gggggggggggggg
-...rrrrrrrrrrrrrr
-....rrrrrrrrrrrr
-....rrrrrrrrrrrr
-....rrrrrrrrrrrr
-....rrrrrrrrrrrr
-.....rrrrrrrrrr
-.....rrrrrrrrrr
-.....RRRRRRRRRR""",
+..rrrrrrrrrrrr
+.rrrrrrrrrrrrrr
+.rrrrrrrrrDDDrr
+.RRRRRRRRRRRRRR
+..gggggggggggg
+.gggggggggggggg
+.ggwggggggggggggggg
+.ggwgggggggggggggggg
+.rrrrrrrrrrrrrr...gg
+.rrrrrrrrrrrrrr...gg
+.rrrrrrrrrrrrrr...gg
+.rrrrrrrrrrrrrr...gg
+.rrrrrrrrrrrrrr...gg
+.RRRRRRRRRRRRRRggggg
+..ggggggggggggggggg
+..gggggggggggg
+..gggggggggggg
+...gggggggggg
+...gggggggggg
+...GGGGGGGGGG""",
     # Birthday Cake (shot): two layers under orange icing that drips, one candle burning.
     "verjaardagstaart": """
 .........oo
@@ -611,27 +623,24 @@ oooooo........oooooo
 .EEEEEEEEEEEEEEEEEE
 pppppppppppppppppppp
 .PPPPPPPPPPPPPPPPPP""",
-    # Fresh Headset Cushions (passive): a headset with two thick green ear cushions.
+    # Fresh Headset Cushions (passive): two thick round green ear cushions facing you, a stitched rim round each small dark centre, a thin steel band over them.
     "verse-oorkussens": """
-......dddddddd
-....dddddddddddd
-...ddddddddddddddd
-..dddd........dddd
-.dddd..........dddd
-.ddd............ddd
-.ddd............ddd
-.ddd............ddd
-nnnnn..........nnnnn
-nnnnnn........nnnnnn
-nnwnnn........nnnnnn
-nnnnnn........nnnnnn
-nnnnnn........nnnnnn
-nnnnnn........nnnnnn
-nnnnnn........nnnnnn
-nnnnnn........nnnnnn
-nnnnnn........nnnnnn
-nnnnn..........nnnnn
-.NNN............NNN""",
+......gggggggggg......
+....gggggggggggggg....
+...ggg..........ggg...
+...gg............gg...
+...gg............gg...
+..nnnnn........nnnnn..
+.nnnnnnn......nnnnnnn.
+nnnnnnnnn....nnnnnnnnn
+nnnNNNnnn....nnnNNNnnn
+nnNdddNnn....nnNdddNnn
+nnNdddNnn....nnNdddNnn
+nnNdddNnn....nnNdddNnn
+nnnNNNnnn....nnnNNNnnn
+nnnnnnnnn....nnnnnnnnn
+.nnnnnnn......nnnnnnn.
+..NNNNN........NNNNN..""",
     # Shredder Blunderbuss (shot): an orange shredder head, a sheet going in, the shreds hanging out.
     "versnipperaar": """
 .....pppppppppp
@@ -654,66 +663,59 @@ ddpp.pp.pp.pp.pp.pdd
 ..pp.pp....pp.pp.p
 ..pp.......pp.pp
 ...........pp""",
-    # Four-Day Week (passive): a week on the calendar, four days green, the fifth struck off.
+    # Four-Day Week (passive): a wall calendar with four green days; where the fifth day was, the page is torn away.
     "vierdaagse-werkweek": """
-...dd..........dd
-...dd..........dd
-nnnnnnnnnnnnnnnnnnnnn
+..gg.............gg
+..gg.............gg
 nnnnnnnnnnnnnnnnnnnnn
 nnnnnnnnnnnnnnnnnnnnn
 NNNNNNNNNNNNNNNNNNNNN
-ppppppppppppppppppppp
-pnnnpnnnpnnnpnnnpEEEp
-pnnnpnnnpnnnpnnnpEEEp
-pnnnpnnnpnnnpnnnpEEEp
-pnnnpnnnpnnnpnnnpEEEp
-ppppppppppppppppppppp
-pEEEpEEEpEEEpEEEpEEEp
-pEEEpEEEpEEEpEEEpEEEp
-pEEEpEEEpEEEpEEEpEEEp
-ppppppppppppppppppppp
-ppppppppppppppppppppp
-PPPPPPPPPPPPPPPPPPPPP""",
-    # Filthy Board Eraser (shot): an orange-backed eraser, its dark felt throwing a cloud of chalk.
+ppppppppppppppppppp
+pnnnpnnnpnnnpnnnpp
+pnnnpnnnpnnnpnnnp
+pnnnpnnnpnnnpnnnpp
+pnnnpnnnpnnnpnnnppp
+pnnnpnnnpnnnpnnnpp
+pnnnpnnnpnnnpnnnp
+pnnnpnnnpnnnpnnnpp
+pnnnpnnnpnnnpnnnppp
+pppppppppppppppppp
+ppppppppppppppppp
+PPPPPPPPPPPPPPPPPP""",
+    # Filthy Board Eraser (shot): a wooden grip on an orange back, thick dark felt under it, and one puffy chalk cloud under the felt.
     "vieze-bordenwisser": """
-.....ee......eeee
-...eeeeee...eeeeee
-..eeeeeeee..eeeeeee
-..eeeeeeee...eeeee
-...eeeeee.....eee
-.....ee
-.
-.
-.oooooooooooooooooo
-oooooooooooooooooooo
-oowooooooooooooooooo
-oooooooooooooooooooo
-oooooooooooooooooooo
-OOOOOOOOOOOOOOOOOOOO
-dddddddddddddddddddd
-dddddddddddddddddddd
-dddddddddddddddddddd
-DDDDDDDDDDDDDDDDDDDD""",
-    # Five-Kilo Keyboard (melee): a slab of steel from 1987 with red keys.
+.....bbbbbbbbbbbb
+.....bbbbbbbbbbbb
+.....bbbbbbbbbbbb
+.....BBBBBBBBBBBB
+..oooooooooooooooooo
+..oooooooooooooooooo
+..OOOOOOOOOOOOOOOOOO
+..dddddddddddddddddd
+..dddddddddddddddddd
+..dddddddddddddddddd
+..DDDDDDDDDDDDDDDDDD
+.pppp..ppppp...pppp
+pppppppppppppppppppppp
+pppppppppppppppppppppp
+.pppppPPPpppppPPPpppp
+..ppp...ppppp...ppp""",
+    # Five-Kilo Keyboard (melee): a thick slab of steel from 1987: big keys on top, the lower rows red, a heavy front face.
     "vijfkilotoetsenbord": """
-gggggggggggggggggggggg
-gggggggggggggggggggggg
-ggddgddgddgddgddgrrrgg
-ggddgddgddgddgddgrrrgg
-gggggggggggggggggggggg
-ggrrgddgddgddgddgrrrgg
-ggrrgddgddgddgddgrrrgg
-gggggggggggggggggggggg
-ggrrgrrgddgddgddgrrrgg
-ggrrgddgddgddgddgrrrgg
-gggggggggggggggggggggg
-ggrrrgrrrrrrrrrrgrrrgg
-ggrrrgrrrrrrrrrrgrrrgg
-gggggggggggggggggggggg
-GGGGGGGGGGGGGGGGGGGGGG
-gggggggggggggggggggggg
-gggggggggggggggggggggg
-GGGGGGGGGGGGGGGGGGGGGG""",
+ggggggggggggggggggggg
+gdddgdddgdddgdddgrrrg
+gdddgdddgdddgdddgrrrg
+ggggggggggggggggggggg
+grrrgrrrgrrrgrrrgrrrg
+grrrgrrrgrrrgrrrgrrrg
+ggggggggggggggggggggg
+grrrgrrrrrrrrrrrgrrrg
+grrrgrrrrrrrrrrrgrrrg
+ggggggggggggggggggggg
+GGGGGGGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGGGGGGG""",
     # Finger Pointer (passive): a green foam hand, its finger pointing at someone else.
     "vingerwijzer": """
 .......nnnn
@@ -733,23 +735,21 @@ pppnnnnnnnNNNNNN
 pppnnnnnnnnnnnn
 pppnnnnnnnnnnnn
 PPP.NNNNNNNNNN""",
-    # Membrane Wings (mutation): a pair of small violet wings, the fingers showing through the skin.
+    # Membrane Wings (mutation): two bat wings from one small joint: a claw on each wrist, three finger bones bright through the dark skin, a scalloped lower edge.
     "vleugels": _pair("""
-vv........
-vvv.......
-vvvv......
-vvvvvv....
-vvvvvvvv..
-vvVvvvvvvv
-vvvVVvvvvv
-vvvVvVVvvv
-vvvVvvvVVv
-vvvVvvVvvv
-vvvVvvVvv.
-vv.vVvVvv.
-vv.vvvVv..
-v...vv.v..
-v...v.....""", 2, range(5, 9)),
+...v......
+...vv.....
+..vvVvv...
+..vvvVVvv.
+..vvvVVVVv
+.vVvVvVVVV
+.vVvVvVVVV
+.vVvVVvVVV
+.vVVvVvV..
+.vVVvVVv..
+vV..v..v..
+v...v.....
+v...v.....""", 2, range(4, 7)),
     # Hold Music (shot): two beamed notes. Please hold.
     "wachtmuziek": """
 ......oooooooooooooo
@@ -771,30 +771,26 @@ ooooooooo..ooooooooo
 ooooooooo..ooooooooo
 .ooooooo....ooooooo
 ..OOOOO......OOOOO""",
-    # Webcam Light (shot): a webcam on its clip, an orange ring lit round the lens.
+    # Webcam Light (shot): a webcam clipped on a monitor's top edge: a small lens and one big lit orange lamp.
     "webcamlampje": """
-.....dddddddddd
-...dddddddddddddd
-..ddddoooooooodddd
-.ddddooooooooooddd
-.dddooodddddooodddd
-dddoooddddddddoooddd
-dddooddddttddddooddd
-dddoodddtwttdddooddd
-dddoodddttttdddooddd
-dddooddddttddddooddd
-dddoooddddddddoooddd
-.dddooodddddooodddd
-.ddddooooooooooddd
-..ddddoooooooodddd
-...dddddddddddddd
-.....DDDDDDDDDD
-........dddd
-......dddddddd
-.....dddddddddd
-.....DDDDDDDDDD""",
-    # Telescopic Pointer (melee): a red grip, steel sections getting thinner, a red ball at the tip.
-    "wijzer": _diag(19, lambda i: "rrrrr" if i < 6 else (".gggg" if i < 10 else (".ggg" if i < 14 else (".gg" if i < 16 else ("rrrr" if i < 18 else ".rr"))))),
+...........oooo
+..........oooooo
+...ddddddoooooooodd
+..dddddddooppoooodd
+..ddDDDddooppoooodd
+..dDDDDDdoooooooodd
+..dDtwDDddoooooodd
+..dDttDDdddooooddd
+..ddDDDdddddddddddd
+..ddddddddddddddddd
+...DDDDDDDDDDDDDDD
+.......gggggg
+.......GGGGGG
+.eeeeeeeeeeeeeeeeeee
+.eeeeeeeeeeeeeeeeeee
+.eettttttttttttttttee""",
+    # Telescopic Pointer (melee): a thick red grip, three steel sections each thinner than the last, a red ball at the tip.
+    "wijzer": _diag(18, lambda i: "rrrrrrr" if i < 5 else (".GGGGGG" if i == 5 else (".gggggg" if i < 9 else ("..GGGG" if i == 9 else ("..gggg" if i < 12 else ("...GG" if i == 12 else ("...gg" if i < 15 else ("..rrrr" if i < 17 else "..rrr")))))))),
     # Exhibit A: Shopping Cart (active): a blue wire basket on a steel frame and two wheels.
     "winkelwagen": """
 ggg
@@ -803,12 +799,12 @@ gggg
 ..ggaaaaaaaaaaaaaaaaaa
 ...gaaAaaAaaAaaAaaAaa
 ...gaaAaaAaaAaaAaaAaa
-...gaaaaaaaaaaaaaaaaa
-...ggaaAaaAaaAaaAaaa
-....gaaAaaAaaAaaAaaa
-....gaaaaaaaaaaaaaaa
-....ggaaAaaAaaAaaAa
-.....gaaaaaaaaaaaaa
+...gaaAaaAaaAaaAaaAaa
+...ggaAaaAaaAaaAaaAa
+....gaAaaAaaAaaAaaAa
+....gaAaaAaaAaaAaaAa
+....ggAaaAaaAaaAaaA
+.....gAaaAaaAaaAaaA
 .....gAAAAAAAAAAAAA
 .....gg
 ......gggggggggggggg
@@ -821,12 +817,9 @@ gggg
 # Other looks of an icon with eyes (theme.json `blink`): written as icon-<name>-<look>.png.
 LOOKS = {
     "schaduw": {
-        "blink": ICONS["schaduw"].replace(
-            ".vvvvpppvvvvpppvvvv\n.vvvppppvvvppppvvvv\n.vvvppkkvvvppkkvvvv\n.vvvppkkvvvppkkvvvv\n.vvvvpppvvvvpppvvvv",
-            ".vvvvvvvvvvvvvvvvvv\n.vvvvvvvvvvvvvvvvvv\n.vvvkkkkvvvkkkkvvvv\n.vvvvvvvvvvvvvvvvvv\n.vvvvvvvvvvvvvvvvvv"),
-        "wide": ICONS["schaduw"].replace(
-            ".vvvvvvvvvvvvvvvvvv\n.vvvvpppvvvvpppvvvv\n.vvvppppvvvppppvvvv\n.vvvppkkvvvppkkvvvv\n.vvvppkkvvvppkkvvvv\n.vvvvpppvvvvpppvvvv\nvvvvvvvvvvvvvvvvvvvv",
-            ".vvvpppppvvpppppvvv\n.vvpppppppppppppvvv\n.vvpppppppppppppvvv\n.vvppkkpppppkkppvvv\n.vvppkkpppppkkppvvv\n.vvpppppppppppppvvv\nvvvvpppppvvpppppvvvv"),
+        "blink": ICONS["schaduw"].replace("VVppVVppV\n...........VVpkVVpkV", "VVVVVVVVV\n...........VVkkVVkkV"),
+        "wide": ICONS["schaduw"].replace("VVVVVVVVV\n...........VVppVVppV\n...........VVpkVVpkV",
+                                         "VpppVpppV\n...........VpkpVpkpV\n...........VpppVpppV"),
     },
     "tentakel": {
         "blink": ICONS["tentakel"].replace("..pppp....vvvvvvv\n.ppkkpp..pvvvvvv\n.ppkkpp.vvvvvvv\n.vppppvvvvvvvp",

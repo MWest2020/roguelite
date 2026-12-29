@@ -6,14 +6,17 @@ c glitch cyan, s weekend warm, m coffee, u the void, j flat ice, q flat teal.
 """
 
 STATUS = {
-    # Lag: a loading bar, stuck two thirds of the way.
+    # Lag: a snail.
     "slow": """
-gggggggggg
-gppppppDDg
-gppppppDDg
-gppppppDDg
-gppppppDDg
-gggggggggg""",
+p.p.......
+p.p.gggg..
+ppp.gGGGg.
+.ppgGggGgg
+.ppgGgGGgg
+.ppgGggggg
+pppgGGGGgg
+pppppppppp
+.ppppppppp""",
     # Frozen Screen: a snowflake.
     "freeze": """
 ....jj....
@@ -26,23 +29,23 @@ jjjjwwjjjj
 ..j.jj.j..
 .j..jj..j.
 ....jj....""",
-    # Overheated: a thermometer, the red all the way up.
+    # Overheated: a flame.
     "burn": """
-...eeee...
-...errp...
-...errp...
-...errp...
-...errp...
-...errp...
-..eerrpp..
-.eerrrrpp.
-.eerrrrpp.
-..eeeeee..""",
-    # Coffee Spilled: a drop of coffee.
+....r.....
+...rr.....
+...rrr..r.
+..rrrr.rr.
+.rryrrrrr.
+.rryyrrrrr
+rryyyyrrrr
+rryyyyyrrr
+.rryyyyrr.
+..rrrrrr..""",
+    # Coffee Spilled: one drop of coffee, pointed at the top.
     "wet": """
+....m.....
 ....mm....
-....mm....
-...mmmm...
+...mmm....
 ...mmmm...
 ..mmmmmm..
 .mmwmmmmm.
@@ -62,42 +65,41 @@ jjjjwwjjjj
 ...lll....
 ..lll.....
 .ll.......""",
-    # Social Engineered: a hook (somebody bit).
+    # Social Engineered: a hook through a heart.
     "charm": """
-...qqqq
-...qkkq
-...qqqq
-....qq
-....qq
-q...qq
-qq..qq
-qq..qq
-.qqqqq
-..qqq""",
-    # Kernel Panic: a screen with a face that has seen it.
+.....gg...
+....g.....
+.qqqg.qqq.
+qqqqgqqqqq
+qqqqgqqqqq
+qqqqggqqqq
+.qqqqqqqq.
+..qqqqqq..
+...qqqq...
+....qq....""",
+    # Kernel Panic: a blue screen with a face that has seen it.
     "fear": """
 pppppppppp
-pppppppppp
-ppkkppkkpp
-ppkkppkkpp
-pppppppppp
-pppkkkkppp
-ppkppppkpp
+pAAAAAAAAp
+pApAAAApAp
+pApAAAApAp
+pAAAAAAAAp
+pAAppppAAp
+pApAAAApAp
 pppppppppp
 ...pppp...
 .pppppppp.""",
-    # Corrupted: a block of the void with bits knocked out and two wrong pixels.
+    # Corrupted: a blob of the void with one eye, one of its rows shifted aside.
     "corrupt": """
-uuuuu..uuu
-uuuuuuuuuu
-uuccuuuuu.
-uuccuuuuuu
-.uuuuuuuuu
-.uuuuuccuu
-uuuuuuccuu
-uuuuuuuuu.
-uuuuuuuuuu
-uuu..uuuuu""",
+..uuuuuu..
+.uuuuuuuu.
+.uuuppuuu.
+.uuupkuuu.
+.uuuuuuuu.
+..ccuuuuuu
+.uuuuuuuu.
+.uuuuuuuu.
+..uuuuuu..""",
     # Monday Morning: a rain cloud.
     "monday": """
 ...gggg...
@@ -129,7 +131,7 @@ pppppppprp
 ...gxxg...
 ..gxxxxg..
 ..gxxxxg..
-.gxxwxxxg.
+.gxxxxxxg.
 .gxxxxxxg.
 gxxxxxxxxg
 gggggggggg""",
@@ -145,30 +147,29 @@ bbbbbbbbbb
 ..peeeep..
 .peeeeeep.
 bbbbbbbbbb""",
-    # Stuck in a Meeting: a calendar page with one block taken.
+    # Stuck in a Meeting: two heads at a table.
     "meeting": """
-.dd....dd.
-aaaaaaaaaa
-aaaaaaaaaa
-pppppppppp
-pppppppppp
-pprrrrpppp
-pprrrrpppp
-pprrrrpppp
-pppppppppp
-pppppppppp""",
-    # CC'd: a target mark.
+.pp....pp.
+pppp..pppp
+pppp..pppp
+.pp....pp.
+dddd..dddd
+dddd..dddd
+bbbbbbbbbb
+bbbbbbbbbb
+.bb....bb.
+.bb....bb.""",
+    # CC'd: one envelope and its copy behind it.
     "cc": """
-.cccccccc.
-cccccccccc
-cckkkkkkcc
-cckcccckcc
-cckcwwckcc
-cckcwwckcc
-cckcccckcc
-cckkkkkkcc
-cccccccccc
-.cccccccc.""",
+..CCCCCCCC
+..CCCCCCCC
+..CCCCCCCC
+cccccccCCC
+cCccccCcCC
+ccCccCccCC
+cccCCccc..
+cccccccc..
+cccccccc..""",
     # Out of Office: a moon.
     "ooo": """
 ...llll...
@@ -193,16 +194,15 @@ bbbbbbbbbb
 pppppppppp
 bbbbbbbbbb
 bbbbbbbbbb""",
-    # Paper Jam: a sheet folded like a concertina.
+    # Paper Jam: a crumpled sheet stuck in the printer's slot.
     "jam": """
-pppppppp
-pppppppp
-pPPPPPPp
-.pppppp
-pppppppp
-.PPPPPP
-pppppppp
-.pppppp
-pPPPPPPp
-pppppppp""",
+gggggggggg
+gggggggggg
+gDDDDDDDDg
+ggppppppgg
+..pPppPp..
+.ppppPppp.
+..pPpppp..
+.pppPpPpp.
+..pppppp..""",
 }

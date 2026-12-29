@@ -1984,8 +1984,8 @@ func _intro() -> void:
 		desc = _wrap_words(_small, SMALL_SIZE, tr(str(chars[clampi(character, 0, chars.size() - 1)].get("desc", ""))), w)
 	var char_h := 10.0 + 12.0 + 12.0 + desc.size() * 9.0 + 12.0 if not chars.is_empty() else 0.0
 	# The panel grows with its text and sits in the middle of the room.
-	# (style A: the big face is a quarter taller, so its lines stand 18 pixels apart)
-	var lore_step := 13.5 if GameView.style_a else 12.0
+	# (style A: the big face is a quarter taller; the panel is as tall as the screen allows, so the lines keep their 16 pixels)
+	var lore_step := 12.0
 	var h := (16.0 if not title.is_empty() else 0.0) + 15.0 + lore.size() * lore_step + char_h + 22.0 + rows.size() * 10.0 + 24.0 + (money.size() * 9.0 + 4.0 if not money.is_empty() else 0.0)
 	var box := Rect2(floorf((GameView.SIZE.x - INTRO_WIDTH) / 2.0), floorf(BAND + (GameView.SIZE.y - BAND - h) / 2.0), INTRO_WIDTH, h)
 	_plate(box, Color(_c("night"), 0.94), _c("slate"))
@@ -2030,7 +2030,7 @@ func _intro() -> void:
 		for line in money:
 			_say(_small, SMALL_SIZE, line, Vector2(x, y), _c("uptime-on"))
 			y += 9.0
-	_say_centred(_font, FONT_SIZE, tr("UI_START_TOUCH" if touch_on else "UI_START"), box.end.y - 6.0, _c("player"))
+	_say_centred(_font, FONT_SIZE, tr("UI_START_TOUCH" if touch_on else "UI_START"), box.end.y - (9.0 if GameView.style_a else 6.0), _c("player"))
 
 
 ## v0.9 (#51): the character whose name is at `p` on the first screen, or -1.

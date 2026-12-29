@@ -25,7 +25,13 @@ a closed ink outline, one accent ramp per item and it is its category's).
 ## Hand passes
 
 Each part was reviewed on its 6x contact sheet (`build.py --check <dir>`) and the icons a
-stranger would not name were drawn again: 7 of part a, 8 of part b, 19 of part c in the first
-rounds; then the hoverboard, the deadline headband, the travel mug and the steel ruler; of the
-statuses the snowflake, the hook (was two chain links), the paper jam and the weekend (was a
-parasol, now a drink with a straw).
+stranger would not name were drawn again (34 in the first rounds). Then an independent strict
+review of the whole set (29 Dec 2026: items 7 out of 10, statuses 6) named what cost points:
+the accent colour replacing the material, bevel-only shading, a glint on cloth and paper, key
+grids of single pixels, 18 icons under 5 for recognisability, and the Second Shadow's shape too
+near a well-known arcade ghost. After it 88 item icons were drawn again (32 of part a, 30 of
+part b, 26 of part c: real materials with the accent on one part, a top and a side plane on
+boxes, the look-alike groups parted by silhouette, the Second Shadow now a slanted human shadow)
+and 12 of the 17 statuses (Lag a snail, Overheated a flame, CC'd two envelopes, Paper Jam a
+sheet stuck in a slot, Kernel Panic a blue screen, a hook through a heart, two heads at a
+table, and smaller fixes). That second set has not been through a second independent review.

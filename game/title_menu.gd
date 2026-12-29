@@ -1193,7 +1193,7 @@ func _credits() -> void:
 			y += 12 if not long else 10
 		y += 7
 		k += 1
-	_centred(_font, 16, tr("UI_CREDITS_THANKS"), 198, _c("player"))
+	_centred(_font, 16, tr("UI_CREDITS_THANKS"), 207 if GameView.style_a else 198, _c("player"))
 	# The four walking left to right, one after another, their feet on the carpet.
 	var n := characters.size()
 	for j in n:
