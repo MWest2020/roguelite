@@ -1,0 +1,273 @@
+{
+ "_doc": "Style A's shots (art/stylea/things/fx.py writes this file; game/stylea/shots.gd reads it): per shot picture its 16 directions and its trail.",
+ "shots": {
+  "projectiles/e-ticket.png": {
+   "atlas": "projectiles/a16/e-ticket.png",
+   "frame": 24,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-pink-8.png",
+   "long": true
+  },
+  "projectiles/e-complaint.png": {
+   "atlas": "projectiles/a16/e-complaint.png",
+   "frame": 24,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-pink-8.png",
+   "long": true
+  },
+  "projectiles/e-parcel.png": {
+   "atlas": "projectiles/a16/e-parcel.png",
+   "frame": 24,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-pink-8.png",
+   "long": true
+  },
+  "projectiles/e-keycap.png": {
+   "atlas": "projectiles/a16/e-keycap.png",
+   "frame": 24,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-pink-8.png",
+   "long": true
+  },
+  "projectiles/e-circle.png": {
+   "atlas": "projectiles/a16/e-circle.png",
+   "frame": 20,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-pink-6.png",
+   "long": true
+  },
+  "projectiles/e-chat.png": {
+   "atlas": "projectiles/a16/e-chat.png",
+   "frame": 24,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-pink-8.png",
+   "long": true
+  },
+  "projectiles/e-coffee.png": {
+   "atlas": "projectiles/a16/e-coffee.png",
+   "frame": 24,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-pink-8.png",
+   "long": true
+  },
+  "projectiles/e-diamond.png": {
+   "atlas": "projectiles/a16/e-diamond.png",
+   "frame": 20,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-pink-8.png",
+   "long": true
+  },
+  "projectiles/e-memo.png": {
+   "atlas": "projectiles/a16/e-memo.png",
+   "frame": 20,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-pink-8.png",
+   "long": true
+  },
+  "projectiles/e-form.png": {
+   "atlas": "projectiles/a16/e-form.png",
+   "frame": 20,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-pink-8.png",
+   "long": true
+  },
+  "projectiles/e-fish.png": {
+   "atlas": "projectiles/a16/e-fish.png",
+   "frame": 24,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-pink-8.png",
+   "long": true
+  },
+  "projectiles/e-crescent.png": {
+   "atlas": "projectiles/a16/e-crescent.png",
+   "frame": 28,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-pink-8.png",
+   "long": true
+  },
+  "projectiles/default.png": {
+   "atlas": "projectiles/a16/default.png",
+   "frame": 24,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-cyan-8.png",
+   "long": true
+  },
+  "projectiles/stressball.png": {
+   "atlas": "projectiles/a16/stressball.png",
+   "frame": 20,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-cyan-6.png",
+   "long": false
+  },
+  "projectiles/keyboard.png": {
+   "atlas": "projectiles/a16/keyboard.png",
+   "frame": 32,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-cyan-12.png",
+   "long": true
+  },
+  "projectiles/phone.png": {
+   "atlas": "projectiles/a16/phone.png",
+   "frame": 28,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-cyan-10.png",
+   "long": true
+  },
+  "projectiles/mug.png": {
+   "atlas": "projectiles/a16/mug.png",
+   "frame": 20,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-cyan-6.png",
+   "long": false
+  },
+  "projectiles/receipt.png": {
+   "atlas": "projectiles/a16/receipt.png",
+   "frame": 36,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-cyan-14.png",
+   "long": true
+  },
+  "projectiles/rubberband.png": {
+   "atlas": "projectiles/a16/rubberband.png",
+   "frame": 20,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-cyan-8.png",
+   "long": false
+  },
+  "projectiles/invite.png": {
+   "atlas": "projectiles/a16/invite.png",
+   "frame": 28,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-cyan-8.png",
+   "long": true
+  },
+  "projectiles/coffee-pod.png": {
+   "atlas": "projectiles/a16/coffee-pod.png",
+   "frame": 24,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-cyan-6.png",
+   "long": false
+  },
+  "projectiles/lunchbox.png": {
+   "atlas": "projectiles/a16/lunchbox.png",
+   "frame": 28,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-cyan-10.png",
+   "long": false
+  },
+  "projectiles/monday-mail.png": {
+   "atlas": "projectiles/a16/monday-mail.png",
+   "frame": 28,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-cyan-10.png",
+   "long": true
+  },
+  "projectiles/pencil.png": {
+   "atlas": "projectiles/a16/pencil.png",
+   "frame": 36,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-cyan-14.png",
+   "long": true
+  },
+  "projectiles/staple.png": {
+   "atlas": "projectiles/a16/staple.png",
+   "frame": 20,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-cyan-6.png",
+   "long": true
+  },
+  "projectiles/paper-plane.png": {
+   "atlas": "projectiles/a16/paper-plane.png",
+   "frame": 28,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-cyan-10.png",
+   "long": true
+  },
+  "projectiles/tape-roll.png": {
+   "atlas": "projectiles/a16/tape-roll.png",
+   "frame": 20,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-cyan-6.png",
+   "long": false
+  },
+  "projectiles/sticky-note.png": {
+   "atlas": "projectiles/a16/sticky-note.png",
+   "frame": 24,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-cyan-6.png",
+   "long": false
+  },
+  "projectiles/page.png": {
+   "atlas": "projectiles/a16/page.png",
+   "frame": 28,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-cyan-8.png",
+   "long": true
+  },
+  "projectiles/gossip.png": {
+   "atlas": "projectiles/a16/gossip.png",
+   "frame": 28,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-cyan-10.png",
+   "long": true
+  },
+  "projectiles/mouse.png": {
+   "atlas": "projectiles/a16/mouse.png",
+   "frame": 32,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-cyan-12.png",
+   "long": true
+  },
+  "projectiles/eraser.png": {
+   "atlas": "projectiles/a16/eraser.png",
+   "frame": 28,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-cyan-10.png",
+   "long": false
+  },
+  "projectiles/cake.png": {
+   "atlas": "projectiles/a16/cake.png",
+   "frame": 24,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-cyan-10.png",
+   "long": false
+  },
+  "projectiles/confetti.png": {
+   "atlas": "projectiles/a16/confetti.png",
+   "frame": 24,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-cyan-8.png",
+   "long": false
+  }
+ },
+ "trails": {
+  "projectiles/a16/trail-pink-8.png": {
+   "frame": 64,
+   "rows": 4
+  },
+  "projectiles/a16/trail-pink-6.png": {
+   "frame": 60,
+   "rows": 4
+  },
+  "projectiles/a16/trail-cyan-8.png": {
+   "frame": 64,
+   "rows": 4
+  },
+  "projectiles/a16/trail-cyan-6.png": {
+   "frame": 60,
+   "rows": 4
+  },
+  "projectiles/a16/trail-cyan-12.png": {
+   "frame": 72,
+   "rows": 4
+  },
+  "projectiles/a16/trail-cyan-10.png": {
+   "frame": 68,
+   "rows": 4
+  },
+  "projectiles/a16/trail-cyan-14.png": {
+   "frame": 76,
+   "rows": 4
+  }
+ }
+}

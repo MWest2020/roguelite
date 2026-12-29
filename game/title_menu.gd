@@ -535,10 +535,13 @@ func _draw() -> void:
 		_back_button()
 	if _notice_t > 0.0 and not _notice.is_empty():
 		var w := _w(_font, 16, _notice)
-		draw_rect(Rect2(floorf((GameView.SIZE.x - w) / 2.0) - 4, 232, ceilf(w) + 8, 16), Color(_c("ink"), 0.9))
+		if GameView.style_a:
+			AUi.panel(self, Rect2(floorf((GameView.SIZE.x - w) / 2.0) - 6, 232, ceilf(w) + 12, 16), _c("ink"), _c("slate"), _c("ink"))
+		else:
+			draw_rect(Rect2(floorf((GameView.SIZE.x - w) / 2.0) - 4, 232, ceilf(w) + 8, 16), Color(_c("ink"), 0.9))
 		_centred(_font, 16, _notice, 244.0, _c("paper"))
 	_say(_small, 8, tr("UI_VERSION") % str(ProjectSettings.get_setting("application/config/version", "?")),
-		Vector2(GameView.SIZE.x - 3, GameView.SIZE.y - 2), Color(_c("wall"), 0.8), true)
+		Vector2(GameView.SIZE.x - 3, GameView.SIZE.y - 2), _c("wall") if GameView.style_a else Color(_c("wall"), 0.8), true)
 
 
 ## The screens with a drawn back button.
@@ -549,36 +552,80 @@ func has_back() -> bool:
 ## A button with a left arrow (drawn, no text): back one screen, for touch and the mouse.
 func _back_button() -> void:
 	var r := BACK_RECT
-	draw_rect(r, _c("night"))
-	draw_rect(r, _c("slate"), false, 1.0)
+	if GameView.style_a:
+		# Style A: a flat plate in a one-pixel border, the arrow drawn pixel for pixel.
+		var s := AUi.panel(self, r, _c("night"), _c("slate"), _c("ink"))
+		AUi.stamp(self, s.position + Vector2(8, 5) * AUi.PX, PackedStringArray([
+			".....p..........",
+			"....pp..........",
+			"...ppp..........",
+			"..pppppppppppppp",
+			".ppppppppppppppp",
+			"pppppppppppppppp",
+			".ppppppppppppppp",
+			"..pppppppppppppp",
+			"...ppp..........",
+			"....pp..........",
+			".....p..........",
+		]), {"p": _c("paper")})
+		return
+	AUi.fill(self, r, _c("night"))
+	AUi.frame(self, r, _c("slate"))
 	var mid := r.position + Vector2(7, r.size.y / 2.0)
 	for i in 5:
-		draw_rect(Rect2(mid.x + i, mid.y - i, 1, 2 * i + 1), _c("paper"))
-	draw_rect(Rect2(mid.x + 4, mid.y - 1, 9, 3), _c("paper"))
+		AUi.fill(self, Rect2(mid.x + i, mid.y - i, 1, 2 * i + 1), _c("paper"))
+	AUi.fill(self, Rect2(mid.x + 4, mid.y - 1, 9, 3), _c("paper"))
+
+
+## Style A's menu backdrop, in buffer pixels: the office of the style frame after hours. A dark
+## wall with a skirting board, two tubes on it (the right one flickers), and the floor's tiles
+## (32 x 28 with a dark joint, as the room's). Flat colours only.
+func _backdrop_a() -> void:
+	var skirt := 200.0
+	draw_rect(AUi.px_rect(0, 0, 640, skirt), _c("night"))
+	draw_rect(AUi.px_rect(0, skirt, 640, 360 - skirt), AUi.FLOOR_TILE)
+	for x in range(16, 640, 32):
+		draw_rect(AUi.px_rect(x, skirt, 1, 360 - skirt), AUi.FLOOR_JOINT)
+	for y in range(int(skirt) + 28, 360, 28):
+		draw_rect(AUi.px_rect(0, y, 640, 1), AUi.FLOOR_JOINT)
+	draw_rect(AUi.px_rect(0, skirt - 5, 640, 4), _c("slate"))
+	draw_rect(AUi.px_rect(0, skirt - 6, 640, 1), _c("uptime-off"))
+	draw_rect(AUi.px_rect(0, skirt - 1, 640, 1), _c("ink"))
+	for k in 2:
+		var x := 122.0 + k * 342.0
+		var on := k == 0 or fmod(_t, 7.0) < 6.6 or int(_t * 20.0) % 3 != 0
+		draw_rect(AUi.px_rect(x - 1, 9, 56, 7), _c("ink"))
+		draw_rect(AUi.px_rect(x, 10, 54, 5), _c("fluorescent") if on else _c("slate"))
+		if on:
+			draw_rect(AUi.px_rect(x, 10, 54, 1), Color.WHITE)
+			draw_rect(AUi.px_rect(x, 14, 54, 1), _c("toxic-olive"))
 
 
 ## An office after hours: ceiling tiles, two lit tubes, the carpet and a skirting line.
 func _backdrop() -> void:
+	if GameView.style_a:
+		_backdrop_a()
+		return
 	var w := GameView.SIZE.x
 	var h := GameView.SIZE.y
-	draw_rect(Rect2(0, 0, w, h), _c("ink"))
-	draw_rect(Rect2(0, 0, w, 150), _c("night"))
+	AUi.fill(self, Rect2(0, 0, w, h), _c("ink"))
+	AUi.fill(self, Rect2(0, 0, w, 150), _c("night"))
 	var grid := Color(_c("slate"), 0.35)
 	for x in range(0, w, 40):
-		draw_rect(Rect2(x, 0, 1, 150), grid)
+		AUi.fill(self, Rect2(x, 0, 1, 150), grid)
 	for y in range(0, 150, 30):
-		draw_rect(Rect2(0, y, w, 1), grid)
+		AUi.fill(self, Rect2(0, y, w, 1), grid)
 	# Two tubes; the right one flickers now and then (time only: no RNG).
 	for k in 2:
 		var x := 92.0 + k * 256.0
 		var on := k == 0 or fmod(_t, 7.0) < 6.6 or int(_t * 20.0) % 3 != 0
-		draw_rect(Rect2(x, 8, 40, 4), _c("fluorescent") if on else _c("slate"))
+		AUi.fill(self, Rect2(x, 8, 40, 4), _c("fluorescent") if on else _c("slate"))
 		if on:
-			draw_rect(Rect2(x - 6, 12, 52, 1), Color(_c("fluorescent"), 0.25))
-	draw_rect(Rect2(0, 150, w, h - 150), _c("carpet").darkened(0.55))
-	draw_rect(Rect2(0, 150, w, 2), _c("slate"))
+			AUi.fill(self, Rect2(x - 6, 12, 52, 1), Color(_c("fluorescent"), 0.25))
+	AUi.fill(self, Rect2(0, 150, w, h - 150), _c("carpet").darkened(0.55))
+	AUi.fill(self, Rect2(0, 150, w, 2), _c("slate"))
 	for x in range(0, w, 16):
-		draw_rect(Rect2(x, 152 + (x / 16 % 2) * 30, 8, 1), Color(_c("carpet"), 0.25))
+		AUi.fill(self, Rect2(x, 152 + (x / 16 % 2) * 30, 8, 1), Color(_c("carpet"), 0.25))
 
 
 ## v0.17 the title screen: the office after hours (the window, the props and the colleagues of
@@ -804,18 +851,18 @@ func _title_scene() -> void:
 	var w := float(GameView.SIZE.x)
 	var floor_y := float(_title_cfg().get("floor_y", 132))
 	var cut := power_cut()
-	draw_rect(Rect2(0, 0, w, floor_y), _c("night"))
+	AUi.fill(self, Rect2(0, 0, w, floor_y), _c("night"))
 	# The wall's panels.
 	var grid := Color(_c("slate"), 0.35)
 	for x in range(0, int(w), 40):
-		draw_rect(Rect2(x, 0, 1, floor_y), grid)
-	draw_rect(Rect2(0, 14, w, 1), grid)
+		AUi.fill(self, Rect2(x, 0, 1, floor_y), grid)
+	AUi.fill(self, Rect2(0, 14, w, 1), grid)
 	_window(WINDOW)
 	# The carpet and the skirting.
-	draw_rect(Rect2(0, floor_y, w, GameView.SIZE.y - floor_y), _c("carpet").darkened(0.62))
-	draw_rect(Rect2(0, floor_y, w, 2), _c("slate"))
+	AUi.fill(self, Rect2(0, floor_y, w, GameView.SIZE.y - floor_y), _c("carpet").darkened(0.62))
+	AUi.fill(self, Rect2(0, floor_y, w, 2), _c("slate"))
 	for x in range(0, int(w), 16):
-		draw_rect(Rect2(x, floor_y + 22 + (x / 16 % 2) * 34, 8, 1), Color(_c("carpet"), 0.18))
+		AUi.fill(self, Rect2(x, floor_y + 22 + (x / 16 % 2) * 34, 8, 1), Color(_c("carpet"), 0.18))
 	# The tubes' light: a stepped cone down the wall and a pool on the carpet (as the rooms'
 	# light, game/light_view.gd), and two pools where the four stand. Off during the power cut.
 	var xs: Array = _title_cfg().get("players_x", [44, 108, 372, 436])
@@ -868,13 +915,13 @@ func _title_scene() -> void:
 	for k in 2:
 		var x := 92.0 + k * 256.0
 		var on := not cut and (k == 0 or _right_tube_on())
-		draw_rect(Rect2(x, 4, 40, 4), _c("fluorescent") if on else _c("slate"))
+		AUi.fill(self, Rect2(x, 4, 40, 4), _c("fluorescent") if on else _c("slate"))
 		if on:
-			draw_rect(Rect2(x - 6, 8, 52, 1), Color(_c("fluorescent"), 0.25))
+			AUi.fill(self, Rect2(x - 6, 8, 52, 1), Color(_c("fluorescent"), 0.25))
 	_vignette()
 	if cut:
 		# The power cut darkens the whole office (the city outside stays lit); the menu stays.
-		draw_rect(Rect2(Vector2.ZERO, GameView.SIZE), Color(_c("ink"), 0.62))
+		AUi.fill(self, Rect2(Vector2.ZERO, GameView.SIZE), Color(_c("ink"), 0.62))
 		if _skyline != null:
 			draw_texture_rect(_skyline, WINDOW, false, Color(1, 1, 1, 0.75))
 		if _rift_cut_tex != null:
@@ -945,9 +992,9 @@ func _pool(at: Vector2, radius: Vector2, col: Color, alpha: float) -> void:
 func _shadow(feet: Vector2, width: float) -> void:
 	var w := roundf(width)
 	var c := Color(_c("ink"), 0.5)
-	draw_rect(Rect2(roundf(feet.x - w / 2.0) + 3, feet.y - 2, w - 6, 1), c)
-	draw_rect(Rect2(roundf(feet.x - w / 2.0), feet.y - 1, w, 2), c)
-	draw_rect(Rect2(roundf(feet.x - w / 2.0) + 3, feet.y + 1, w - 6, 1), c)
+	AUi.fill(self, Rect2(roundf(feet.x - w / 2.0) + 3, feet.y - 2, w - 6, 1), c)
+	AUi.fill(self, Rect2(roundf(feet.x - w / 2.0), feet.y - 1, w, 2), c)
+	AUi.fill(self, Rect2(roundf(feet.x - w / 2.0) + 3, feet.y + 1, w - 6, 1), c)
 
 
 ## The dark edges of the rooms' light (light_view.gd's vignette), in four flat bands.
@@ -957,14 +1004,14 @@ func _vignette() -> void:
 	for k in 4:
 		var a := 0.16 - k * 0.04
 		var d := 6.0 * k
-		draw_rect(Rect2(d, 0, 6, h), Color(_c("ink"), a))
-		draw_rect(Rect2(w - d - 6, 0, 6, h), Color(_c("ink"), a))
-		draw_rect(Rect2(0, h - d - 6, w, 6), Color(_c("ink"), a))
+		AUi.fill(self, Rect2(d, 0, 6, h), Color(_c("ink"), a))
+		AUi.fill(self, Rect2(w - d - 6, 0, 6, h), Color(_c("ink"), a))
+		AUi.fill(self, Rect2(0, h - d - 6, w, 6), Color(_c("ink"), a))
 
 
 func _window(r: Rect2) -> void:
-	draw_rect(r.grow(3), _c("slate"))
-	draw_rect(r.grow(1), _c("ink"))
+	AUi.fill(self, r.grow(3), _c("slate"))
+	AUi.fill(self, r.grow(1), _c("ink"))
 	if _skyline != null:
 		draw_texture(_skyline, r.position)
 	for b in _blinkers:
@@ -972,7 +1019,7 @@ func _window(r: Rect2) -> void:
 		if int((_t + float(_hash(int(b[3]), 5) % 9)) / 5.0) % 2 == 1:
 			on = not on
 		if on:
-			draw_rect(Rect2(b[0], Vector2(2, 2)), b[1])
+			AUi.fill(self, Rect2(b[0], Vector2(2, 2)), b[1])
 	_mullions(r)
 
 
@@ -993,10 +1040,10 @@ func _rift_lit() -> void:
 ## The window's mullions, its middle bar and the sill; `a` dims them (the power cut).
 func _mullions(r: Rect2, a := 1.0) -> void:
 	for k in range(1, 4):
-		draw_rect(Rect2(r.position.x + k * r.size.x / 4.0 - 1, r.position.y, 2, r.size.y), Color(_c("slate"), a))
-	draw_rect(Rect2(r.position.x, r.position.y + 26, r.size.x, 1), Color(_c("slate"), 0.6 * a))
-	draw_rect(Rect2(r.position.x - 6, r.end.y + 3, r.size.x + 12, 3), Color(_c("wall").darkened(0.45), a))
-	draw_rect(Rect2(r.position.x - 6, r.end.y + 6, r.size.x + 12, 1), Color(_c("ink"), a))
+		AUi.fill(self, Rect2(r.position.x + k * r.size.x / 4.0 - 1, r.position.y, 2, r.size.y), Color(_c("slate"), a))
+	AUi.fill(self, Rect2(r.position.x, r.position.y + 26, r.size.x, 1), Color(_c("slate"), 0.6 * a))
+	AUi.fill(self, Rect2(r.position.x - 6, r.end.y + 3, r.size.x + 12, 3), Color(_c("wall").darkened(0.45), a))
+	AUi.fill(self, Rect2(r.position.x - 6, r.end.y + 6, r.size.x + 12, 1), Color(_c("ink"), a))
 
 
 ## The on-the-spot step of a character in the menus: one whole walk cycle in this many seconds
@@ -1042,6 +1089,8 @@ func _logo() -> void:
 	var off := power_cut()
 	var flash := _power_flash()
 	var y := 34.0
+	# (style A: the outline and the depth step by buffer pixels)
+	var u := AUi.PX if GameView.style_a else 1.0
 	for k in lines.size():
 		var big := k > 0 or lines.size() == 1
 		var size_ := 32 if big else 20
@@ -1050,7 +1099,7 @@ func _logo() -> void:
 		var icon := 16.0 if (k == 0 and not big) else 0.0
 		var x := floorf((GameView.SIZE.x - tw - icon) / 2.0) + icon
 		if off:
-			_say(_font, size_, text, Vector2(x, y), Color(_c("slate"), 0.9))
+			_say(_font, size_, text, Vector2(x, y), _c("slate") if GameView.style_a else Color(_c("slate"), 0.9))
 		else:
 			var face: Color = (_c("player") if big else _c("paper"))
 			if flash:
@@ -1059,14 +1108,14 @@ func _logo() -> void:
 			for dx in range(-1, depth + 2):
 				for dy in range(-1, depth + 2):
 					if absi(dx - depth / 2) + absi(dy - depth / 2) <= depth + 1:
-						_say(_font, size_, text, Vector2(x + dx, y + dy), _c("ink"))
+						_say(_font, size_, text, Vector2(x + dx * u, y + dy * u), _c("ink"))
 			for d in range(depth, 0, -1):
-				_say(_font, size_, text, Vector2(x + d, y + d), (_c("player").darkened(0.55) if big else _c("slate")))
+				_say(_font, size_, text, Vector2(x + d * u, y + d * u), ((AUi.PLAYER_DEEP if GameView.style_a else _c("player").darkened(0.55)) if big else _c("slate")))
 			_say(_font, size_, text, Vector2(x, y), face)
 		if icon > 0.0:
 			# The power symbol before the small line: teal while on, red in the power cut.
 			_power_icon(Vector2(x - icon, y - 11), _c("alert") if off else _c("possessed"))
-		y += 24.0 if big else 24.0
+		y += (27.0 if GameView.style_a else 24.0) if big else 24.0
 	# The tagline under the window's sill, on the wall.
 	_centred(_small, 8, tr("UI_FRONT_TAGLINE"), WINDOW.end.y + 18.0, _c("possessed") if not off else _c("slate"))
 
@@ -1076,19 +1125,30 @@ func _power_icon(at: Vector2, col: Color) -> void:
 	var ring := [Vector2i(3, 2), Vector2i(2, 3), Vector2i(1, 4), Vector2i(1, 5), Vector2i(1, 6), Vector2i(2, 7), Vector2i(3, 8),
 		Vector2i(4, 9), Vector2i(5, 9), Vector2i(6, 9), Vector2i(7, 8), Vector2i(8, 7), Vector2i(9, 6), Vector2i(9, 5),
 		Vector2i(9, 4), Vector2i(8, 3), Vector2i(7, 2), Vector2i(5, 0), Vector2i(5, 1), Vector2i(5, 2), Vector2i(5, 3), Vector2i(5, 4)]
+	if GameView.style_a:
+		# (pixel for pixel on the buffer, three pixels lower: the icon is 11 pixels there)
+		var o := AUi.to_px(at) + Vector2(2, 3)
+		for p in ring:
+			draw_rect(AUi.px_rect(o.x + p.x - 1, o.y + p.y - 1, 3, 3), _c("ink"))
+		for p in ring:
+			draw_rect(AUi.px_rect(o.x + p.x, o.y + p.y, 1, 1), col)
+		return
 	for p in ring:
-		draw_rect(Rect2(at + Vector2(p) - Vector2(1, 1), Vector2(3, 3)), _c("ink"))
+		AUi.fill(self, Rect2(at + Vector2(p) - Vector2(1, 1), Vector2(3, 3)), _c("ink"))
 	for p in ring:
-		draw_rect(Rect2(at + Vector2(p), Vector2(1, 1)), col)
+		AUi.fill(self, Rect2(at + Vector2(p), Vector2(1, 1)), col)
 
 
 func _title_menu() -> void:
 	var items := title_items()
 	title_pick = clampi(title_pick, 0, items.size() - 1)
 	var plate := Rect2(TITLE_MENU_X, TITLE_MENU_Y, TITLE_MENU_W, items.size() * TITLE_STEP + 8)
-	draw_rect(plate.grow(1), Color(_c("ink"), 0.92))
-	draw_rect(plate, Color(_c("night"), 0.94))
-	draw_rect(plate, _c("slate"), false, 1.0)
+	if GameView.style_a:
+		AUi.panel(self, plate, _c("night"), _c("slate"), _c("ink"))
+	else:
+		draw_rect(plate.grow(1), Color(_c("ink"), 0.92))
+		draw_rect(plate, Color(_c("night"), 0.94))
+		draw_rect(plate, _c("slate"), false, 1.0)
 	var labels := []
 	for id in items:
 		labels.append(tr(TITLE_KEYS[id]))
@@ -1112,7 +1172,10 @@ func _credits() -> void:
 		_licences()
 		return
 	_header("UI_CREDITS_TITLE")
-	draw_rect(Rect2(36, 40, 408, 152), Color(_c("ink"), 0.82))
+	if GameView.style_a:
+		AUi.panel(self, Rect2(36, 40, 408, 152), _c("ink"), _c("slate"), _c("ink"))
+	else:
+		draw_rect(Rect2(36, 40, 408, 152), Color(_c("ink"), 0.82))
 	var y := 54.0
 	var k := 0
 	while true:
@@ -1130,7 +1193,7 @@ func _credits() -> void:
 			y += 12 if not long else 10
 		y += 7
 		k += 1
-	_centred(_font, 16, tr("UI_CREDITS_THANKS"), 198, _c("player"))
+	_centred(_font, 16, tr("UI_CREDITS_THANKS"), 207 if GameView.style_a else 198, _c("player"))
 	# The four walking left to right, one after another, their feet on the carpet.
 	var n := characters.size()
 	for j in n:
@@ -1142,7 +1205,10 @@ func _credits() -> void:
 
 func _licences() -> void:
 	_header("UI_CREDITS_LICENCES")
-	draw_rect(Rect2(16, 34, 448, 222), Color(_c("ink"), 0.85))
+	if GameView.style_a:
+		AUi.panel(self, Rect2(16, 34, 448, 222), _c("ink"), _c("slate"), _c("ink"))
+	else:
+		draw_rect(Rect2(16, 34, 448, 222), Color(_c("ink"), 0.85))
 	var parts := []
 	for info in Engine.get_copyright_info():
 		var nm := str(info.get("name", ""))
@@ -1164,10 +1230,16 @@ func _licences() -> void:
 		_say(_small, 8, str(lines[k]), Vector2(24, y), _c("paper"))
 		y += 9
 	# More below (or above): a small arrow at the right edge.
-	if licence_scroll + LICENCE_ROWS < lines.size():
+	if GameView.style_a:
+		var legend := {"o": _c("player")}
+		if licence_scroll + LICENCE_ROWS < lines.size():
+			AUi.stamp(self, Vector2(448, 242), PackedStringArray(["ooooooooo", ".ooooooo.", "..ooooo..", "...ooo...", "....o...."]), legend)
+		if licence_scroll > 0:
+			AUi.stamp(self, Vector2(448, 40), PackedStringArray(["....o....", "...ooo...", "..ooooo..", ".ooooooo.", "ooooooooo"]), legend)
+	elif licence_scroll + LICENCE_ROWS < lines.size():
 		for i in 4:
 			draw_rect(Rect2(452 - (3 - i), 242 + i, 1 + 2 * (3 - i), 1), _c("player"))
-	if licence_scroll > 0:
+	if licence_scroll > 0 and not GameView.style_a:
 		for i in 4:
 			draw_rect(Rect2(452 - i, 40 + i, 1 + 2 * i, 1), _c("player"))
 	_hint("UI_CREDITS_LICENCE_KEYS")
@@ -1185,6 +1257,8 @@ func _walker(ch: Dictionary, feet: Vector2, dist: float) -> void:
 	var fh := tex.get_height()
 	var frame := posmod(int(dist / maxf(float(ch.get("stride", 4)), 1.0)), frames)
 	var at := Vector2(feet.x - fw / 2.0, feet.y - fh).floor()
+	if GameView.style_a:
+		at = GameView.snap(at)
 	_shadow(feet, fw * 0.6)
 	draw_texture_rect_region(tex, Rect2(at, Vector2(fw, fh)), Rect2(frame * fw, 0, fw, fh))
 
@@ -1213,7 +1287,9 @@ func _sprite(ch: Dictionary, feet: Vector2, scale_: int) -> void:
 	var frame := int(_t * frames / STEP_CYCLE) % frames if scale_ > 1 else 0
 	var size_ := Vector2(fw, fh) * scale_
 	var at := (feet - Vector2(size_.x / 2.0, size_.y)).floor()
-	draw_rect(Rect2(feet.x - size_.x * 0.3, feet.y - 2, size_.x * 0.6, 3), Color(_c("ink"), 0.55))
+	if GameView.style_a:
+		at = GameView.snap(at)
+	AUi.fill(self, Rect2(feet.x - size_.x * 0.3, feet.y - 2, size_.x * 0.6, 3), Color(_c("ink"), 0.55))
 	draw_texture_rect_region(tex, Rect2(at, size_), Rect2(frame * fw, 0, fw, fh))
 
 
@@ -1237,11 +1313,28 @@ func _slots() -> void:
 		var empty: bool = s.get("empty", true)
 		var paper: Color = _c("desk") if not empty else _c("slate")
 		# The folder tab, then the folder.
-		draw_rect(Rect2(card.position + Vector2(0, -9), Vector2(64, 10)), paper)
-		draw_rect(card, paper)
-		draw_rect(Rect2(card.position + Vector2(4, 4), card.size - Vector2(8, 8)), paper.lightened(0.08) if not empty else paper.darkened(0.15))
-		if on:
-			draw_rect(card.grow(2.0), _c("player"), false, 2.0)
+		if GameView.style_a:
+			# Style A: the folder flat in a one-pixel ink line, its sheet a lighter step; the
+			# picked one in a two-pixel orange frame, one pixel clear of the folder.
+			card = AUi.snap(card)
+			var tab := AUi.snap(Rect2(card.position + Vector2(0, -9), Vector2(64, 10)))
+			if on:
+				draw_rect(Rect2(tab.position, Vector2(tab.size.x, 9)).grow(4.0 * AUi.PX), _c("player"))
+				draw_rect(card.grow(4.0 * AUi.PX), _c("player"))
+				draw_rect(Rect2(tab.position, Vector2(tab.size.x, 9)).grow(2.0 * AUi.PX), _c("ink"))
+				draw_rect(card.grow(2.0 * AUi.PX), _c("ink"))
+			else:
+				draw_rect(tab.grow(AUi.PX), _c("ink"))
+				draw_rect(card.grow(AUi.PX), _c("ink"))
+			draw_rect(tab, paper)
+			draw_rect(card, paper)
+			AUi.fill(self, Rect2(card.position + Vector2(4, 4), card.size - Vector2(8, 8)), AUi.FILE_SHEET if not empty else _c("night"))
+		else:
+			draw_rect(Rect2(card.position + Vector2(0, -9), Vector2(64, 10)), paper)
+			draw_rect(card, paper)
+			draw_rect(Rect2(card.position + Vector2(4, 4), card.size - Vector2(8, 8)), paper.lightened(0.08) if not empty else paper.darkened(0.15))
+			if on:
+				draw_rect(card.grow(2.0), _c("player"), false, 2.0)
 		var ink: Color = _c("ink") if not empty else _c("wall")
 		_say(_small, 8, tr("UI_FRONT_FILE") % (k + 1), card.position + Vector2(4, -2), ink)
 		var x := card.position.x + 10
@@ -1264,11 +1357,11 @@ func _slots() -> void:
 				y += 11
 			var last := str(s.get("last_played", ""))
 			if not last.is_empty():
-				_say(_small, 8, tr("UI_FRONT_LAST") % last, Vector2(x, card.end.y - 8), Color(_c("ink"), 0.7))
+				_say(_small, 8, tr("UI_FRONT_LAST") % last, Vector2(x, card.end.y - 8), _c("coffee") if GameView.style_a else Color(_c("ink"), 0.7))
 			# The shredder button under a filled file.
 			var b := Rect2(card.position.x, card.end.y + 6, card.size.x, 13)
-			draw_rect(b, _c("night"))
-			draw_rect(b, _c("alert") if on else _c("slate"), false, 1.0)
+			AUi.fill(self, b, _c("night"))
+			AUi.frame(self, b, _c("alert") if on else _c("slate"))
 			_say(_small, 8, tr("UI_FRONT_SHRED"), Vector2(b.position.x + b.size.x / 2.0 - _w(_small, 8, tr("UI_FRONT_SHRED")) / 2.0, b.end.y - 3), _c("alert") if on else _c("wall"))
 			_hits.append([b, "shred", k])
 		_hits.append([card, "slot", k])
@@ -1278,11 +1371,9 @@ func _slots() -> void:
 
 func _confirm() -> void:
 	_hits.clear()
-	draw_rect(Rect2(Vector2.ZERO, GameView.SIZE), Color(_c("ink"), 0.7))
+	AUi.veil(self, Rect2(Vector2.ZERO, GameView.SIZE), Color(_c("ink"), 0.7))
 	var box := Rect2(70, 78, 340, 116)
-	draw_rect(box.grow(1), _c("ink"))
-	draw_rect(box, _c("night"))
-	draw_rect(box, _c("alert"), false, 1.0)
+	_panel(box, _c("alert"))
 	var s := _summary(slot_pick)
 	_centred(_font, 20, tr("UI_FRONT_SHRED_Q") % (slot_pick + 1), box.position.y + 22, _c("paper"))
 	var y := box.position.y + 38
@@ -1293,8 +1384,8 @@ func _confirm() -> void:
 	for k in 2:
 		var on := (k == 1) == confirm_yes
 		var r := Rect2(box.position.x + 20 + k * 160, box.end.y - 34, 140, 22)
-		draw_rect(r, (_c("alert") if k == 1 else _c("slate")) if on else _c("ink"))
-		draw_rect(r, _c("paper") if on else _c("slate"), false, 1.0)
+		AUi.fill(self, r, (_c("alert") if k == 1 else _c("slate")) if on else _c("ink"))
+		AUi.frame(self, r, _c("paper") if on else _c("slate"))
 		var t: String = labels[k]
 		_say(_font, 16, t, Vector2(r.position.x + (r.size.x - _w(_font, 16, t)) / 2.0, r.end.y - 6), _c("paper") if on else _c("wall"))
 		_hits.append([r, "confirm", k])
@@ -1307,17 +1398,24 @@ func _main_menu() -> void:
 	_header("UI_FRONT_MENU_TITLE", tr("UI_FRONT_FILE") % (slot + 1) + "  ·  " + tr(str(ch.get("name", ""))))
 	for k in MENU_ITEMS.size():
 		var on := k == menu_pick
-		var y := 72.0 + k * 26.0
+		var y := 72.0 + k * (25.5 if GameView.style_a else 26.0)
 		var r := Rect2(40, y - 17, 220, 24)
-		if on:
+		if on and GameView.style_a:
+			var bar := AUi.snap(r)
+			draw_rect(bar, AUi.PICK)
+			draw_rect(Rect2(bar.position, Vector2(3.0 * AUi.PX, bar.size.y)), _c("player"))
+		elif on:
 			draw_rect(r, Color(_c("player"), 0.18))
 			draw_rect(Rect2(r.position, Vector2(3, r.size.y)), _c("player"))
 		_say(_font, 20, tr(MENU_KEYS[MENU_ITEMS[k]]), Vector2(52, y), _c("player") if on else _c("paper"))
 		_hits.append([r, "menu", k])
 	# The file's memo on the right: who, how far, and the character on the carpet.
 	var memo := Rect2(290, 48, 160, 70)
-	draw_rect(memo, _c("paper"))
-	draw_rect(Rect2(memo.position, Vector2(memo.size.x, 12)), _c("desk"))
+	if GameView.style_a:
+		memo = AUi.snap(memo)
+		draw_rect(memo.grow(AUi.PX), _c("ink"))
+	AUi.fill(self, memo, _c("paper"))
+	AUi.fill(self, Rect2(memo.position, Vector2(memo.size.x, 12)), _c("desk"))
 	_say(_small, 8, tr("UI_FRONT_MEMO"), memo.position + Vector2(5, 9), _c("ink"))
 	var rows := [tr("UI_FRONT_RUNS") % int(s.get("runs", 0)), tr("UI_FRONT_BEST") % int(s.get("best_floor", 0)),
 		tr("UI_FRONT_ACH") % [int(s.get("earned", 0)), int(s.get("total", 0))],
@@ -1340,18 +1438,24 @@ func _chars() -> void:
 	_header("UI_FRONT_CHARS_TITLE", sub)
 	var n := maxi(characters.size(), 1)
 	var col := 440.0 / n
+	if GameView.style_a:
+		# (a column is whole buffer pixels wide, so every card is the same)
+		col = floorf(col * GameView.A_K) * AUi.PX
 	for k in characters.size():
 		var ch: Dictionary = characters[k]
 		var on := k == char_pick
-		var r := Rect2(20 + k * col, 44, col - 8, 170)
-		draw_rect(r, Color(_c("night"), 0.9))
-		draw_rect(r, _c("player") if on else _c("slate"), false, 2.0 if on else 1.0)
+		var r := Rect2(20 + k * col, 44, col - (9.0 if GameView.style_a else 8.0), 170)
+		if GameView.style_a:
+			r = AUi.snap(r)
+			draw_rect(r.grow(AUi.PX), _c("ink"))
+		AUi.fill(self, r, Color(_c("night"), 0.9))
+		AUi.frame(self, r, _c("player") if on else _c("slate"), 2.0 if on else 1.0)
 		# v0.15 the portrait (the design sheet's bust) with the walking sprite beside it.
 		var por := _portrait(ch)
 		if por != null:
 			var pw := por.get_width()
 			var px := r.position.x + 6.0
-			draw_texture(por, Vector2(px, r.position.y + 6.0), Color.WHITE if on else Color(0.72, 0.72, 0.78))
+			AUi.tex(self, por, Vector2(px, r.position.y + 6.0), Color.WHITE if on else Color(0.72, 0.72, 0.78))
 			_sprite(ch, Vector2(px + pw + (r.size.x - pw - 12.0) / 2.0 + 2.0, r.position.y + 70.0), 1)
 		else:
 			_sprite(ch, Vector2(r.position.x + r.size.x / 2.0, r.position.y + 70.0), 1)
@@ -1369,6 +1473,13 @@ func _chars() -> void:
 		for id in STAT_ORDER:
 			_say(_small, 8, _stat_abbr(id), Vector2(r.position.x + 8, y), _c("wall"))
 			var pips := stat_pips(ch.get("stats", {}), id)
+			if GameView.style_a:
+				# (pips of 6 x 6 pixels, 9 from one to the next)
+				var o := AUi.to_px(Vector2(r.position.x + 40, y)) - Vector2(0, 7)
+				for p in 6:
+					draw_rect(AUi.px_rect(o.x + p * 9, o.y, 6, 6), _c("uptime-on") if p < pips else _c("uptime-off"))
+				y += 8.25
+				continue
 			for p in 6:
 				draw_rect(Rect2(r.position.x + 40 + p * 7, y - 6, 5, 5), _c("uptime-on") if p < pips else _c("uptime-off"))
 			y += 8
@@ -1420,42 +1531,64 @@ func _seed_screen() -> void:
 	for k in n:
 		var r := Rect2(bx + k * 24.0, 46, 20, 24)
 		var here := k == seed_entry.length()
-		draw_rect(r, _c("night"))
-		draw_rect(r, _c("player") if here else _c("slate"), false, 1.0)
+		AUi.fill(self, r, _c("night"))
+		AUi.frame(self, r, _c("player") if here else _c("slate"))
 		if k < seed_entry.length():
 			_centred(_font, 20, seed_entry[k], r.end.y - 6.0, _c("paper"), r.get_center().x)
 		elif here and fmod(_t, 1.0) < 0.5:
-			draw_rect(Rect2(r.position.x + 5, r.end.y - 5, 10, 2), _c("player"))
+			AUi.fill(self, Rect2(r.position.x + 5, r.end.y - 5, 10, 2), _c("player"))
 	# The keyboard: 8 by 4, the last cell erases.
-	var kx := floorf((GameView.SIZE.x - (SEED_COLS * 28.0 - 4.0)) / 2.0)
+	# (style A: a key is 32 x 28 buffer pixels, 36 and 34 from one to the next, so all are alike)
+	var a := GameView.style_a
+	var pitch := Vector2(27.0, 25.5) if a else Vector2(28.0, 26.0)
+	var key := Vector2(24, 21) if a else Vector2(24, 22)
+	var kx := floorf((GameView.SIZE.x - (SEED_COLS * pitch.x - (pitch.x - key.x))) / 2.0)
 	var ky := 82.0
+	if a:
+		kx = GameView.snap(Vector2(kx, ky)).x
+		ky = GameView.snap(Vector2(kx, ky)).y
 	for k in SEED_COLS * SEED_ROWS:
 		var cell := Vector2i(k % SEED_COLS, k / SEED_COLS)
-		var r := Rect2(kx + cell.x * 28.0, ky + cell.y * 26.0, 24, 22)
+		var r := Rect2(kx + cell.x * pitch.x, ky + cell.y * pitch.y, key.x, key.y)
 		var on := cell == seed_cur
 		var erase := k >= RngStreams.ALPHABET.length()
-		draw_rect(r, Color(_c("player"), 0.25) if on else Color(_c("night"), 0.9))
-		draw_rect(r, _c("player") if on else _c("slate"), false, 2.0 if on else 1.0)
-		if erase:
+		AUi.fill(self, r, (AUi.PICK if a else Color(_c("player"), 0.25)) if on else Color(_c("night"), 0.9))
+		AUi.frame(self, r, _c("player") if on else _c("slate"), 2.0 if on else 1.0)
+		if erase and a:
+			AUi.stamp(self, r.position + Vector2(8, 9) * AUi.PX, PackedStringArray([
+				".....r..........",
+				"....rr..........",
+				"...rrr..........",
+				"..rrrrrrrrrrrrrr",
+				".rrrrrrrrrrrrrrr",
+				"rrrrrrrrrrrrrrrr",
+				".rrrrrrrrrrrrrrr",
+				"..rrrrrrrrrrrrrr",
+				"...rrr..........",
+				"....rr..........",
+				".....r..........",
+			]), {"r": _c("alert")})
+		elif erase:
 			# An erase sign (drawn, no text): an arrow to the left.
 			var mid := r.get_center()
 			for i in 5:
-				draw_rect(Rect2(mid.x - 7 + i, mid.y - i, 1, 2 * i + 1), _c("alert"))
-			draw_rect(Rect2(mid.x - 3, mid.y - 1, 10, 3), _c("alert"))
+				AUi.fill(self, Rect2(mid.x - 7 + i, mid.y - i, 1, 2 * i + 1), _c("alert"))
+			AUi.fill(self, Rect2(mid.x - 3, mid.y - 1, 10, 3), _c("alert"))
 		else:
 			# The big face at 20: there M and N, Z and 2, S and 5 stay apart (at 16 its M reads as
 			# an N; in the small face Z and 2 are near twins).
 			_centred(_font, 20, RngStreams.ALPHABET[k], r.end.y - 5.0, _c("player") if on else _c("paper"), mid_x(r))
 		# The hit rect closes the gaps, so a tap between two keys is never lost.
 		_hits.append([r.grow_individual(2, 2, 2, 2), "seedkey", k])
-	var by := ky + SEED_ROWS * 26.0 + 4.0
-	var widths := [150.0, SEED_COLS * 28.0 - 4.0 - 8.0 - 150.0]
+	var by := ky + SEED_ROWS * pitch.y + (3.0 if a else 4.0)
+	var gap := 6.0 if a else 8.0
+	var widths := [150.0, SEED_COLS * pitch.x - (pitch.x - key.x) - gap - 150.0]
 	for k in 2:
-		var r := Rect2(kx + k * (widths[0] + 8.0), by, widths[k], 22)
+		var r := Rect2(kx + k * (widths[0] + gap), by, widths[k], key.y)
 		var on := seed_cur.y == SEED_ROWS and (seed_cur.x >= SEED_COLS / 2) == (k == 1)
 		var ready := k == 0 or RngStreams.is_valid(seed_entry)
-		draw_rect(r, Color(_c("player"), 0.25) if on else Color(_c("night"), 0.9))
-		draw_rect(r, _c("player") if on else _c("slate"), false, 2.0 if on else 1.0)
+		AUi.fill(self, r, (AUi.PICK if a else Color(_c("player"), 0.25)) if on else Color(_c("night"), 0.9))
+		AUi.frame(self, r, _c("player") if on else _c("slate"), 2.0 if on else 1.0)
 		# (Start before the boxes are full: dimmer than ready, still plainly a button.)
 		var col: Color = _c("player") if on else (_c("paper") if ready else _c("desk"))
 		if k == 1:
@@ -1496,27 +1629,53 @@ func _challenges() -> void:
 		var on := k == chal_pick
 		var y := 62.0 + k * 24.0
 		var r := Rect2(20, y - 16, 200, 22)
-		if on:
+		if on and GameView.style_a:
+			var bar := AUi.snap(r)
+			draw_rect(bar, AUi.PICK)
+			draw_rect(Rect2(bar.position, Vector2(3.0 * AUi.PX, bar.size.y)), _c("player"))
+		elif on:
 			draw_rect(r, Color(_c("player"), 0.18))
 			draw_rect(Rect2(r.position, Vector2(3, r.size.y)), _c("player"))
 		# A box, ticked when the file has done it.
 		var box := Rect2(28, y - 10, 8, 8)
-		draw_rect(box, _c("paper"))
-		draw_rect(box.grow(-1), _c("ink"))
-		if done.has(str(c.get("id", ""))):
+		if GameView.style_a:
+			# (an 11 x 11 pixel box, its tick drawn pixel for pixel and bigger than the box)
+			var legend := {"p": _c("paper"), "k": _c("ink"), "g": _c("uptime-on")}
+			var rows := ["ppppppppppp", "pkkkkkkkkkp", "pkkkkkkkkkp", "pkkkkkkkkkp", "pkkkkkkkkkp", "pkkkkkkkkkp", "pkkkkkkkkkp", "pkkkkkkkkkp", "pkkkkkkkkkp", "pkkkkkkkkkp", "ppppppppppp"]
+			AUi.stamp(self, box.position, PackedStringArray(rows), legend)
+			if done.has(str(c.get("id", ""))):
+				AUi.stamp(self, box.position + Vector2(1, -4) * AUi.PX, PackedStringArray([
+					"..........gg",
+					".........ggg",
+					"........ggg.",
+					".......ggg..",
+					"......ggg...",
+					"gg...ggg....",
+					"ggg.ggg.....",
+					".ggggg......",
+					"..ggg.......",
+					"...g........",
+				]), legend)
+		else:
+			draw_rect(box, _c("paper"))
+			draw_rect(box.grow(-1), _c("ink"))
+		if done.has(str(c.get("id", ""))) and not GameView.style_a:
 			# A tick, bigger than the box.
 			for i in 3:
-				draw_rect(Rect2(28 + i, y - 7 + i, 2, 2), _c("uptime-on"))
+				AUi.fill(self, Rect2(28 + i, y - 7 + i, 2, 2), _c("uptime-on"))
 			for i in 6:
-				draw_rect(Rect2(31 + i, y - 5 - i, 2, 2), _c("uptime-on"))
+				AUi.fill(self, Rect2(31 + i, y - 5 - i, 2, 2), _c("uptime-on"))
 		_say(_font, 16, tr(str(c.get("name", ""))), Vector2(42, y - 2), _c("player") if on else _c("paper"))
 		_hits.append([r, "chal", k])
 	if challenges.is_empty():
 		return
 	var c: Dictionary = challenges[clampi(chal_pick, 0, challenges.size() - 1)]
 	var panel := Rect2(232, 46, 228, 196)
-	draw_rect(panel, _c("paper"))
-	draw_rect(Rect2(panel.position, Vector2(panel.size.x, 14)), _c("desk"))
+	if GameView.style_a:
+		panel = AUi.snap(panel)
+		draw_rect(panel.grow(AUi.PX), _c("ink"))
+	AUi.fill(self, panel, _c("paper"))
+	AUi.fill(self, Rect2(panel.position, Vector2(panel.size.x, 14)), _c("desk"))
 	_say(_small, 8, tr("UI_FRONT_BRIEF"), panel.position + Vector2(6, 10), _c("ink"))
 	var x := panel.position.x + 8
 	var y := panel.position.y + 30

@@ -488,9 +488,12 @@ func _hr_card() -> void:
 	var punch := _wrap_words(_small, SMALL_SIZE, _hr_punch, w - 42.0)
 	# The card is as tall as both beats (agy's review: a wrapped punch overflowed a fixed card).
 	var box := Rect2(floorf((GameView.SIZE.x - w) / 2.0), 84.0, w, 16.0 + (setup.size() + punch.size()) * 9.0 + 3.0)
-	draw_rect(box.grow(1.0), _c("ink"))
-	draw_rect(box, _c("paper"))
-	draw_rect(Rect2(box.position.x, box.position.y, 26.0, box.size.y), _c("alert"))
+	if GameView.style_a:
+		box = AUi.panel(self, box, _c("paper"), _c("paper"), _c("ink"))
+	else:
+		draw_rect(box.grow(1.0), _c("ink"))
+		draw_rect(box, _c("paper"))
+	AUi.fill(self, Rect2(box.position.x, box.position.y, 26.0, box.size.y), _c("alert"))
 	_say(_small, SMALL_SIZE, "HR", Vector2(box.position.x + 6.0, box.position.y + 20.0), _c("paper"))
 	var x := box.position.x + 34.0
 	var y := box.position.y + 12.0
@@ -507,17 +510,15 @@ func _shift_card() -> void:
 	var w := 300.0
 	# v0.17: two more lines, the run's seed and how to replay it.
 	var box := Rect2(floorf((GameView.SIZE.x - w) / 2.0), floorf(GameView.SIZE.y / 2.0 - 50.0), w, 102.0)
-	draw_rect(Rect2(0, BAND, GameView.SIZE.x, GameView.SIZE.y - BAND), Color(_c("ink"), 0.55))
-	draw_rect(box.grow(1.0), _c("ink"))
-	draw_rect(box, _c("night"))
-	draw_rect(box, _c("slate"), false, 1.0)
+	AUi.veil(self, Rect2(0, BAND, GameView.SIZE.x, GameView.SIZE.y - BAND), Color(_c("ink"), 0.55))
+	_plate(box, _c("night"), _c("slate"))
 	_say_centred(_font, FONT_SIZE, tr("UI_SHIFT_OVER"), box.position.y + 20.0, _c("player"))
 	_say_centred(_small, SMALL_SIZE, tr("UI_OVERTIME_UNLOCKED"), box.position.y + 34.0, _c("uptime-on"))
 	_say_centred(_small, SMALL_SIZE, tr("UI_SHIFT_OVERTIME_TOUCH" if touch_on else "UI_SHIFT_OVERTIME"), box.position.y + 50.0, _c("paper"))
 	# (On a chosen seed going home plays the same seed again: the line says so.)
 	var home := "UI_SHIFT_HOME_SEED" if seed_kept else "UI_SHIFT_HOME"
 	_say_centred(_small, SMALL_SIZE, tr(home + "_TOUCH" if touch_on else home), box.position.y + 62.0, _c("desk"))
-	draw_rect(Rect2(box.position.x + 12.0, box.position.y + 69.0, w - 24.0, 1.0), _c("slate"))
+	AUi.fill(self, Rect2(box.position.x + 12.0, box.position.y + 69.0, w - 24.0, 1.0), _c("slate"))
 	# The seed in the big face: there M and N, Z and 2 do not look alike (to copy it down).
 	_say_centred(_font, FONT_SIZE, seed_line(), box.position.y + 84.0, _c("fluorescent"))
 	_say_centred(_small, SMALL_SIZE, replay_line(), box.position.y + 95.0, _c("wall"))
@@ -799,6 +800,33 @@ func _c(token: String) -> Color:
 	return pal.get(token, Color.MAGENTA)
 
 
+## A panel: an ink line round `box`, `bg` inside, a one-pixel border of `edge`. In style A on
+## the buffer's pixels and flat (game/stylea/ui.gd).
+func _plate(box: Rect2, bg: Color, edge: Color) -> void:
+	if GameView.style_a:
+		AUi.panel(self, box, bg, edge, _c("ink"))
+		return
+	draw_rect(box.grow(1.0), _c("ink"))
+	draw_rect(box, bg)
+	draw_rect(box, edge, false, 1.0)
+
+
+## The plate behind a text whose baseline starts at `at` and which is `w` wide. `old` is the
+## plate of the game's own look; in style A the plate is counted from the text's own pixels:
+## `pad` pixels left and right, `up` above the baseline, `down` under it.
+func _text_plate(old: Rect2, at: Vector2, w: float, pad: int, up: int, down: int, col: Color) -> void:
+	if not GameView.style_a:
+		draw_rect(old, col)
+		return
+	var p := AUi.to_px(at)
+	draw_rect(AUi.px_rect(p.x - pad, p.y - up, ceilf(w * GameView.A_K - 0.01) + 2 * pad, up + down), Color(col, 1.0))
+
+
+## One pixel of the grid in use, in layout units.
+func _u() -> float:
+	return AUi.PX if GameView.style_a else 1.0
+
+
 ## v0.16 the statuses on the player (docs/plans/v0.16.md §5.4): under the uptime row, each its icon
 ## (8 px) with a bar under it that drains as it runs out, and a pip per extra stack.
 var status_icons: Array = []
@@ -837,15 +865,35 @@ func _draw_held_badges() -> void:
 		var k: int = b[1]
 		var left: float = b[2]
 		var sc: Color = b[3]
+		if GameView.style_a:
+			# On the buffer's pixels: a violet tick from the heart, then the badge (an ink plate
+			# in a violet border, the 12 px icon, a two-pixel bar that runs out).
+			var o := AUi.to_px(Vector2(hx, BAND)) + Vector2(0, 2)
+			var top := AUi.to_px(Vector2(0, HEART_Y)).y + 15.0
+			draw_rect(AUi.px_rect(o.x + 7, top, 1, o.y - top), AUi.VIOLET_LIGHT)
+			_status_badge(o, k, left, sc, AUi.VIOLET_LIGHT)
+			continue
 		var ib := Vector2(hx + 1, BAND + 2)
-		draw_rect(Rect2(hx + 5, HEART_Y + HEART.y, 1, ib.y - HEART_Y - HEART.y - 1), vio)
-		draw_rect(Rect2(ib - Vector2(2, 2), Vector2(12, 16)), Color(0.11, 0.1, 0.16))
-		draw_rect(Rect2(ib - Vector2(1, 1), Vector2(10, 10)), vio, false, 1.0)
+		AUi.fill(self, Rect2(hx + 5, HEART_Y + HEART.y, 1, ib.y - HEART_Y - HEART.y - 1), vio)
+		AUi.fill(self, Rect2(ib - Vector2(2, 2), Vector2(12, 16)), Color(0.11, 0.1, 0.16))
+		AUi.frame(self, Rect2(ib - Vector2(1, 1), Vector2(10, 10)), vio)
 		if k < status_icons.size() and status_icons[k] != null:
 			draw_texture(status_icons[k], ib, Color(1.25, 1.25, 1.25))
-		draw_rect(Rect2(ib + Vector2(-1, 10), Vector2(10, 3)), Color(0.22, 0.2, 0.32))
-		draw_rect(Rect2(ib + Vector2(-1, 10), Vector2(floorf(10.0 * left), 3)), sc.lightened(0.35))
+		AUi.fill(self, Rect2(ib + Vector2(-1, 10), Vector2(10, 3)), Color(0.22, 0.2, 0.32))
+		AUi.fill(self, Rect2(ib + Vector2(-1, 10), Vector2(floorf(10.0 * left), 3)), sc.lightened(0.35))
 	_held_badges.clear()
+
+
+## Style A: a status badge with its top left at buffer pixel `o`, 14 x 18 pixels: a border in
+## `edge`, ink inside, the 12 x 12 icon, and under it a 12 x 2 bar in the status's colour.
+func _status_badge(o: Vector2, k: int, left: float, sc: Color, edge: Color) -> void:
+	draw_rect(AUi.px_rect(o.x, o.y, 14, 18), edge)
+	draw_rect(AUi.px_rect(o.x + 1, o.y + 1, 12, 16), _c("ink"))
+	if k < status_icons.size() and status_icons[k] != null:
+		draw_texture(status_icons[k], Vector2(o.x + 1, o.y + 1) * AUi.PX)
+	draw_rect(AUi.px_rect(o.x + 1, o.y + 14, 12, 3), _c("ink"))
+	draw_rect(AUi.px_rect(o.x + 1, o.y + 15, 12, 2), _c("uptime-off"))
+	draw_rect(AUi.px_rect(o.x + 1, o.y + 15, floorf(12.0 * left), 2), sc)
 
 
 func _player_statuses() -> void:
@@ -873,14 +921,21 @@ func _player_statuses() -> void:
 		var at := Vector2(x, 4)
 		if x + 10.0 > 120.0:
 			at = Vector2(x - (_hearts_end + 3.0) + 5.0, BAND + 2)
-		draw_rect(Rect2(at - Vector2(1, 1), Vector2(10, 13)), _c("ink"))
-		draw_rect(Rect2(at - Vector2(1, 1), Vector2(10, 13)), Color(sc, 0.9), false, 1.0)
+		if GameView.style_a:
+			var o := AUi.to_px(at - Vector2(1, 1))
+			_status_badge(o, k, left, sc, sc)
+			for j in maxi(int(sim.p_stacks[k]) - 1, 0):
+				draw_rect(AUi.px_rect(o.x + 13, o.y + 2 + j * 3, 1, 2), _c("ink"))
+			x += 12.0
+			continue
+		AUi.fill(self, Rect2(at - Vector2(1, 1), Vector2(10, 13)), _c("ink"))
+		AUi.frame(self, Rect2(at - Vector2(1, 1), Vector2(10, 13)), Color(sc, 0.9))
 		if k < status_icons.size() and status_icons[k] != null:
 			draw_texture(status_icons[k], at)
-		draw_rect(Rect2(at + Vector2(0, 9), Vector2(8, 2)), _c("uptime-off"))
-		draw_rect(Rect2(at + Vector2(0, 9), Vector2(floorf(8.0 * left), 2)), sc)
+		AUi.fill(self, Rect2(at + Vector2(0, 9), Vector2(8, 2)), _c("uptime-off"))
+		AUi.fill(self, Rect2(at + Vector2(0, 9), Vector2(floorf(8.0 * left), 2)), sc)
 		for j in maxi(int(sim.p_stacks[k]) - 1, 0):
-			draw_rect(Rect2(at + Vector2(9, 1 + j * 3), Vector2(1, 2)), _c("paper"))
+			AUi.fill(self, Rect2(at + Vector2(9, 1 + j * 3), Vector2(1, 2)), _c("paper"))
 		x += 12.0
 
 
@@ -934,8 +989,19 @@ var _held_x: Array[float] = []
 var _hearts_end := 0.0
 
 
+## Style A: frame `k` of a hearts strip as the art laid it out (art/stylea/things/draw.py: a
+## slot is 14 2/3 pixels, each heart drawn whole inside a 15 x 16 pixel window that starts on a
+## pixel), in the texture's layout units.
+func _heart_slot(k: int) -> Rect2:
+	return Rect2(floorf(k * 44.0 / 3.0) * AUi.PX, 0, 15.0 * AUi.PX, 16.0 * AUi.PX)
+
+
 func _heart(frame: int, at: Vector2, tint := Color.WHITE) -> void:
 	if _hearts_tex == null:
+		return
+	if GameView.style_a and _hearts_tex.has_meta("native"):
+		var slot := _heart_slot(frame)
+		draw_texture_rect_region(_hearts_tex, Rect2(GameView.snap(at), slot.size), slot, tint)
 		return
 	var frames := _hearts_tex.get_width() / HEART.x
 	if frame >= frames:
@@ -967,6 +1033,9 @@ func _hearts() -> void:
 	# Round 4: never closer than 10 (the 11 px hearts overlapped at 7); what does not fit wraps
 	# onto a second row just under the band.
 	var step := clampf(floorf(112.0 / total), 10.0, 12.0)
+	if GameView.style_a:
+		# (whole pixels between two hearts: 16 as a rule, never under 14)
+		step = clampf(floorf(112.0 * GameView.A_K / total), 14.0, 16.0) * AUi.PX
 	var per_row := maxi(int(floorf(112.0 / step)), 1)
 	var locked := sim.locked_hearts()
 	# What changed since the last frame: the containers that lost fill flash, spent backup hearts break.
@@ -994,7 +1063,8 @@ func _hearts() -> void:
 	_prev_backup = backup
 	_prev_locked = locked
 	# Round 6: the row dips a pixel for three ticks when red fill is lost (with the shake and chips).
-	var dy := 1.0 if _drop > 0 else 0.0
+	var u := _u()
+	var dy := u if _drop > 0 else 0.0
 	_drop = maxi(_drop - 1, 0)
 	_lock_pulse = maxi(_lock_pulse - 1, 0)
 	# Lub-dub at two hearts or less (four half-hearts), faster on the last half.
@@ -1021,10 +1091,10 @@ func _hearts() -> void:
 		var f: int = _flash.get(i, 0)
 		# Round 4: the heart that lost fill shakes on its own (the row stays put).
 		if f > HEART_FLASH - 8:
-			at.x += 1.0 if (f / 2) % 2 == 0 else -1.0
+			at.x += u if (f / 2) % 2 == 0 else -u
 		var g: int = _gain.get(i, 0)
 		if g > 0:
-			at.y -= 1.0
+			at.y -= u
 			tint = Color(1.6, 1.6, 1.6)
 		if f > 0 and (f / 3) % 2 == 0:
 			tint = Color(3.0, 3.0, 3.0)
@@ -1032,9 +1102,9 @@ func _hearts() -> void:
 			tint = Color(1.8, 1.5, 2.2)
 		if beat and i == last_i:
 			# The beat: a pale halo one pixel round the heart, and the heart lifts.
-			at.y -= 1.0
+			at.y -= u
 			for o in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
-				_heart(frame, at + o, Color(3.0, 2.2, 2.2, 0.55))
+				_heart(frame, at + o * u, Color(3.0, 2.2, 2.2, 1.0 if GameView.style_a else 0.55))
 			tint = tint * Color(1.3, 1.15, 1.15)
 		_heart(frame, at, tint)
 	for j in backs:
@@ -1042,13 +1112,16 @@ func _hearts() -> void:
 		var bf := clampi(backup - 2 * j, 0, 2)
 		var f: int = _flash.get(containers + j, 0)
 		if f > HEART_FLASH - 8:
-			at.x += 1.0 if (f / 2) % 2 == 0 else -1.0
+			at.x += u if (f / 2) % 2 == 0 else -u
 		_heart(H_BACKUP if bf >= 2 else H_BACKUP_HALF, at, Color(3.0, 3.0, 3.0) if f > 0 and (f / 3) % 2 == 0 else Color.WHITE)
 	# A spent backup heart sparks apart where it was.
 	var keep: Array = []
 	for br in _breaks:
 		var k := int((BREAK_TICKS - int(br[1])) * 3 / BREAK_TICKS)
-		if _break_tex != null:
+		if _break_tex != null and GameView.style_a and _break_tex.has_meta("native"):
+			var slot := _heart_slot(mini(k, 2))
+			draw_texture_rect_region(_break_tex, Rect2(GameView.snap(br[0]), slot.size), slot)
+		elif _break_tex != null:
 			var r := Rect2(mini(k, 2) * HEART.x, 0, HEART.x, HEART.y)
 			draw_texture_rect_region(_break_tex, Rect2(br[0], r.size), r)
 		br[1] = int(br[1]) - 1
@@ -1060,7 +1133,7 @@ func _hearts() -> void:
 	for ch in _chips:
 		var t := float(CHIP_TICKS - int(ch[2]))
 		var p: Vector2 = ch[0] + Vector2(ch[1].x * t, ch[1].y * t + 0.06 * t * t)
-		draw_rect(Rect2(p.floor(), Vector2(2 if int(ch[2]) > CHIP_TICKS / 2 else 1, 1)), Color(0.93, 0.24, 0.27))
+		AUi.fill(self, Rect2(p.floor(), Vector2(2 if int(ch[2]) > CHIP_TICKS / 2 else 1, 1)), _c("alert") if GameView.style_a else Color(0.93, 0.24, 0.27))
 		ch[2] = int(ch[2]) - 1
 		if int(ch[2]) > 0:
 			keep_c.append(ch)
@@ -1092,11 +1165,11 @@ func _draw() -> void:
 			return
 		_ending_plates()
 		return
-	draw_rect(Rect2(0, 0, GameView.SIZE.x, BAND), _c("ink"))
-	draw_rect(Rect2(0, BAND - 1, GameView.SIZE.x, 1), _c("slate"))
+	AUi.fill(self, Rect2(0, 0, GameView.SIZE.x, BAND), _c("ink"))
+	AUi.fill(self, Rect2(0, BAND - 1, GameView.SIZE.x, 1), _c("slate"))
 	# v0.3: the xp towards the next level as a teal line along the band's bottom edge.
 	if not sim.level_cfg.is_empty() and sim.xp_next > 0:
-		draw_rect(Rect2(0, BAND - 1, floorf(GameView.SIZE.x * clampf(float(sim.xp) / sim.xp_next, 0.0, 1.0)), 1), _c("possessed"))
+		AUi.fill(self, Rect2(0, BAND - 1, floorf(GameView.SIZE.x * clampf(float(sim.xp) / sim.xp_next, 0.0, 1.0)), 1), _c("possessed"))
 	_hearts()
 	# The active item (the card): its icon left of the invoice slip, its charges as pips under it.
 	if sim.active_item != null and pack != null:
@@ -1105,23 +1178,51 @@ func _draw() -> void:
 		var icon := pack.texture(rel) if not rel.is_empty() else null
 		# v0.15n: the icons are 16x16 (art/items-v15n), so the icon starts at the top and the
 		# charge pips sit one pixel high under it, above the band's edge.
+		var charges := mini(int(sim.active_item.active.get("charges", 1)), 6)
+		var fill := sim.active_fill()
+		if GameView.style_a:
+			# Style A: the 24 px icon fills the band's height, one pixel clear of the slip; its
+			# charges are a column of pips left of it, the way to the next charge a bar left of those.
+			var x0 := AUi.to_px(Vector2(SLIP_X, 0)).x - 26.0
+			if icon != null:
+				draw_texture(icon, Vector2(x0, 0) * AUi.PX)
+			for k in charges:
+				draw_rect(AUi.px_rect(x0 - 4, 18 - k * 3, 2, 2), _c("possessed") if k < sim.active_charges else _c("uptime-off"))
+			if fill < 1.0 and not sim.active_item.active.get("per_floor", false):
+				draw_rect(AUi.px_rect(x0 - 8, 3, 2, 17), _c("uptime-off"))
+				var fpx := floorf(17.0 * fill)
+				draw_rect(AUi.px_rect(x0 - 8, 20 - fpx, 2, fpx), _c("possessed"))
+			icon = null
+			charges = 0
+			fill = 1.0
 		if icon != null:
 			draw_texture(icon, Vector2(cx - 1, 0))
-		var charges := mini(int(sim.active_item.active.get("charges", 1)), 6)
 		for k in charges:
-			draw_rect(Rect2(cx - 2 + k * 3, 16, 2, 1), _c("possessed") if k < sim.active_charges else _c("uptime-off"))
+			AUi.fill(self, Rect2(cx - 2 + k * 3, 16, 2, 1), _c("possessed") if k < sim.active_charges else _c("uptime-off"))
 		# v0.5: the way to the next charge as a thin bar left of the icon (rooms or freed
 		# colleagues; an item saved for the boss shows none: it comes back on the next floor).
-		var fill := sim.active_fill()
 		if fill < 1.0 and not sim.active_item.active.get("per_floor", false):
-			draw_rect(Rect2(cx - 4, 2, 2, 13), _c("uptime-off"))
+			AUi.fill(self, Rect2(cx - 4, 2, 2, 13), _c("uptime-off"))
 			var fh := floorf(13.0 * fill)
-			draw_rect(Rect2(cx - 4, 15 - fh, 2, fh), _c("possessed"))
+			AUi.fill(self, Rect2(cx - 4, 15 - fh, 2, fh), _c("possessed"))
 	_invoice()
 	_senior_meter()
 	_player_statuses()
-	_say(_small, SMALL_SIZE, _room_text, Vector2(122, 7), _c("paper"))
-	_say(_small, SMALL_SIZE, _items_text, Vector2(122, 16), _c("wall"))
+	# Style A: a boss's bar is a slim bar in the band's second row (where the last item's name
+	# stands otherwise), so nothing covers the back wall's furniture.
+	var bosses := _bosses() if GameView.style_a and sim.floor_mode and _small != null else []
+	var room_line := bosses.size() < 2
+	if bosses.size() == 1:
+		# (one boss: its name stands right of the room line, and wins when both do not fit)
+		var name_w := GameView.text_size(_small, tr(pack.enemy_defs()[sim.enemies.type[bosses[0]]]["name"]), SMALL_SIZE).x
+		var end_x := (366.0 if sim.senior_enabled() else 438.0) * AUi.PX
+		room_line = 122.0 + GameView.text_size(_small, _room_text, SMALL_SIZE).x + 8.0 <= end_x - name_w
+	if room_line:
+		_say(_small, SMALL_SIZE, _room_text, Vector2(122, 7), _c("paper"))
+	if bosses.is_empty():
+		_say(_small, SMALL_SIZE, _items_text, Vector2(122, 16), _c("wall"))
+	else:
+		_boss_band(bosses)
 	# The build version, always visible (bottom right), so a screenshot says which build it is;
 	# v0.17 the run's seed before it (never in the quarter 3 cinematic: that returned above), and
 	# on a preview start a line over them.
@@ -1131,8 +1232,8 @@ func _draw() -> void:
 		if _small != null:
 			# On an ink plate, so the lines read on any wall and (the preview line) a light floor.
 			var cw := ceilf(GameView.text_size(_small, corner[k], SMALL_SIZE).x)
-			draw_rect(Rect2(at.x - cw - 3, at.y - 7, cw + 6, 9), Color(_c("ink"), 0.7 if k == 0 else 0.85))
-		_say(_small, SMALL_SIZE, corner[k], at, Color(_c("paper"), 0.75) if k == 0 else _c("fluorescent"), true)
+			_text_plate(Rect2(at.x - cw - 3, at.y - 7, cw + 6, 9), Vector2(floorf(at.x - GameView.text_size(_small, corner[k], SMALL_SIZE).x), at.y), cw, 4, 9, 3, Color(_c("ink"), 0.7 if k == 0 else 0.85))
+		_say(_small, SMALL_SIZE, corner[k], at, (_c("wall") if GameView.style_a else Color(_c("paper"), 0.75)) if k == 0 else _c("fluorescent"), true)
 	if options_open:
 		_options()
 		return
@@ -1243,12 +1344,15 @@ func _floor_ui() -> void:
 				var tag := tr("UI_BUDGET_AMOUNT") % str(p.text)
 				var at := GameView.to_view(p.pos) + Vector2(0, 16)
 				var tw := GameView.text_size(_small, tag, SMALL_SIZE).x if _small != null else 0.0
-				draw_rect(Rect2(floorf(at.x - tw / 2.0 - 2), at.y - 7, ceilf(tw) + 4, 9), _c("ink"))
+				_text_plate(Rect2(floorf(at.x - tw / 2.0 - 2), at.y - 7, ceilf(tw) + 4, 9), Vector2(floorf(at.x - tw / 2.0), at.y), tw, 3, 8, 3, _c("ink"))
 				_say(_small, SMALL_SIZE, tag, Vector2(floorf(at.x - tw / 2.0), at.y), _c("uptime-on") if sim.budget >= p.text else _c("wall"))
 	for pp in _pops:
 		var t: float = 1.0 - pp[2] / POP_TIME
 		var c := _c("uptime-on") if pp[3] else _c("alert")
 		c.a = 1.0 if t < 0.7 else (1.0 - t) / 0.3
+		if GameView.style_a:
+			# (no fade through half-transparent pixels: it flickers out)
+			c.a = 1.0 if t < 0.7 or int(t * 40.0) % 2 == 0 else 0.0
 		var tw := GameView.text_size(_small, pp[0], SMALL_SIZE).x if _small != null else 0.0
 		_say(_small, SMALL_SIZE, pp[0], (pp[1] + Vector2(-tw / 2.0, -14.0 * t)).floor(), c)
 	# Lore phase 4: the power switch's prompt while the player stands in reach.
@@ -1297,19 +1401,24 @@ func _senior_meter() -> void:
 	# v0.15b: no bar without the Twenty-Year Service Pin (CoreSim.senior_enabled).
 	if not sim.senior_enabled():
 		return
-	draw_rect(SENIOR_BAR.grow(1.0), _c("ink"))
-	draw_rect(SENIOR_BAR, _c("uptime-off"))
+	# Style A: 64 x 4 pixels in a one-pixel slate border, clear of the active item's bars.
+	var bar := AUi.px_rect(374, 3, 64, 4) if GameView.style_a else SENIOR_BAR
+	if GameView.style_a:
+		draw_rect(bar.grow(AUi.PX), _c("slate"))
+	else:
+		draw_rect(bar.grow(1.0), _c("ink"))
+	AUi.fill(self, bar, _c("uptime-off"))
 	if sim.senior_tier > 0:
 		var left := clampf(sim.senior_left / maxf(sim.senior_time, 0.01), 0.0, 1.0)
-		draw_rect(Rect2(SENIOR_BAR.position, Vector2(floorf(SENIOR_BAR.size.x * left), SENIOR_BAR.size.y)), _c("paper"))
+		AUi.fill(self, Rect2(bar.position, Vector2(floorf(bar.size.x * left), bar.size.y)), _c("paper"))
 		return
 	var f := sim.senior_fill()
 	var col := _c("player")
 	if f >= 1.0 and (sim.tick / 10) % 2 == 0:
 		col = _c("fluorescent")
-	draw_rect(Rect2(SENIOR_BAR.position, Vector2(floorf(SENIOR_BAR.size.x * f), SENIOR_BAR.size.y)), col)
+	AUi.fill(self, Rect2(bar.position, Vector2(floorf(bar.size.x * f), bar.size.y)), col)
 	if f >= 1.0:
-		_say(_small, SMALL_SIZE, tr("UI_SENIOR_READY_TOUCH" if touch_on else "UI_SENIOR_READY"), Vector2(SENIOR_BAR.end.x, SENIOR_BAR.end.y + 9), col, true)
+		_say(_small, SMALL_SIZE, tr("UI_SENIOR_READY_TOUCH" if touch_on else "UI_SENIOR_READY"), Vector2(bar.end.x, bar.end.y + 9), col, true)
 
 
 ## v0.14 the ticker: the title (player orange) and its lines in the small font on one thin plate
@@ -1334,8 +1443,16 @@ func _ticker(title: String, lines: PackedStringArray, left: float, title_colour 
 				and pack != null and pack.enemy_defs()[sim.enemies.type[e]].get("midboss", false))):
 			bars += 1
 	var top := BAND + 2.0 + (mini(bars, 3) * 14.0 + 8.0 if bars > 0 else 0.0)
+	if GameView.style_a:
+		# Style A: a flat ink plate in a slate border, right under the band (the boss's bar is
+		# in the band); it does not fade, it goes.
+		top = BAND + 3.0
+		a = 1.0
 	var box := ticker_box(w, top, h)
-	draw_rect(box, Color(_c("ink"), 0.72 * a))
+	if GameView.style_a:
+		box = AUi.panel(self, box, _c("ink"), _c("slate"), _c("ink"))
+	else:
+		draw_rect(box, Color(_c("ink"), 0.72 * a))
 	var mid := box.position.x + box.size.x / 2.0
 	for k in rows.size():
 		var tw := GameView.text_size(_small, rows[k], SMALL_SIZE).x
@@ -1444,7 +1561,7 @@ func _bubble(tip: Vector2, text: String, prompt := false) -> void:
 	box.position.x = clampf(box.position.x, 2.0, GameView.SIZE.x - box.size.x - 2.0)
 	# Round 6: never over a boss's bar and name (x 140-340, under the band).
 	var top := BAND + 2.0
-	if box.position.x < 342.0 and box.position.x + box.size.x > 138.0:
+	if not GameView.style_a and box.position.x < 342.0 and box.position.x + box.size.x > 138.0:
 		for e in sim.enemies.count:
 			if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
 				top = BAND + 22.0
@@ -1474,10 +1591,23 @@ func _bubble(tip: Vector2, text: String, prompt := false) -> void:
 	if see_through:
 		bg.a = 0.45
 		fg.a = 0.7
-	draw_rect(box.grow(1.0), Color(_c("ink"), 0.5) if see_through else _c("ink"))
-	draw_rect(box, bg)
+	if GameView.style_a:
+		# Style A: the box on the buffer's pixels in a one-pixel ink line; the tail is three
+		# pixels, then one, closed with ink.
+		box = AUi.snap(box)
+		AUi.veil(self, box.grow(AUi.PX), Color(_c("ink"), 0.5) if see_through else _c("ink"))
+		AUi.veil(self, box, bg)
+		if not see_through and tip.y >= box.end.y and tip.x >= box.position.x and tip.x <= box.end.x:
+			var t := AUi.to_px(Vector2(clampf(tip.x, box.position.x + 4.0, box.end.x - 4.0), box.end.y))
+			draw_rect(AUi.px_rect(t.x - 1, t.y, 3, 1), bg)
+			draw_rect(AUi.px_rect(t.x - 1, t.y + 1, 3, 1), _c("ink"))
+			draw_rect(AUi.px_rect(t.x, t.y + 1, 1, 1), bg)
+			draw_rect(AUi.px_rect(t.x, t.y + 2, 1, 1), _c("ink"))
+	else:
+		draw_rect(box.grow(1.0), Color(_c("ink"), 0.5) if see_through else _c("ink"))
+		draw_rect(box, bg)
 	# The tail only when the bubble still sits over its speaker (a moved bubble has none).
-	if tip.y >= box.end.y and tip.x >= box.position.x and tip.x <= box.end.x:
+	if not GameView.style_a and tip.y >= box.end.y and tip.x >= box.position.x and tip.x <= box.end.x:
 		var tx := clampf(tip.x, box.position.x + 3.0, box.end.x - 4.0)
 		draw_rect(Rect2(tx - 1.0, box.end.y, 3.0, 1.0), bg)
 		draw_rect(Rect2(tx, box.end.y + 1.0, 1.0, 1.0), bg)
@@ -1524,9 +1654,7 @@ func _corner_panel(title: String, body: String) -> void:
 		var feet := GameView.to_view(sim.player_pos)
 		if box.grow(10.0).has_point(feet) or box.grow(10.0).has_point(feet + Vector2(0, -24)):
 			box.position.x = GameView.SIZE.x - box.size.x - 6.0
-	draw_rect(box.grow(1.0), _c("ink"))
-	draw_rect(box, Color(_c("night"), 0.92))
-	draw_rect(box, _c("slate"), false, 1.0)
+	_plate(box, Color(_c("night"), 0.92), _c("slate"))
 	if not title.is_empty():
 		GameView.text(self, _small, Vector2(box.position.x + 6, box.position.y + 10), title, SMALL_SIZE, _c("player"))
 	for k in lines.size():
@@ -1539,9 +1667,8 @@ func _panel(title: String, body: String, y: float, terminal := false) -> void:
 	var lines := _wrap_words(_small, SMALL_SIZE, body, 380.0)
 	var h := 14.0 + lines.size() * 9.0
 	var box := Rect2(40, minf(y, GameView.SIZE.y - h - 8.0), GameView.SIZE.x - 80, h)
-	draw_rect(box.grow(1.0), _c("ink"))
-	draw_rect(box, Color(0.06, 0.16, 0.1, 0.95) if terminal else Color(_c("night"), 0.95))
-	draw_rect(box, _c("uptime-on") if terminal else _c("slate"), false, 1.0)
+	var panel_bg := (AUi.TERMINAL_BG if GameView.style_a else Color(0.06, 0.16, 0.1, 0.95)) if terminal else Color(_c("night"), 0.95)
+	_plate(box, panel_bg, _c("uptime-on") if terminal else _c("slate"))
 	var fg := _c("uptime-on") if terminal else _c("paper")
 	if not title.is_empty():
 		GameView.text(self, _small, Vector2(box.position.x + 6, box.position.y + 10), title, SMALL_SIZE, _c("player") if not terminal else fg)
@@ -1555,7 +1682,9 @@ func _minimap() -> void:
 	var f := sim.floor
 	if f == null:
 		return
-	var cell := Vector2(6, 5)
+	# Style A: a cell is 8 x 6 buffer pixels (7 x 5 of colour and a one-pixel ink line).
+	var cell := Vector2(6, 4.5) if GameView.style_a else Vector2(6, 5)
+	var u := _u()
 	var shown := {}
 	var lo := Vector2i(99, 99)
 	var hi := Vector2i(-1, -1)
@@ -1572,7 +1701,11 @@ func _minimap() -> void:
 	# Right-aligned under the invoice slip, on a dark plate so it reads over the back wall.
 	var size := Vector2(hi - lo + Vector2i.ONE) * cell
 	var origin := Vector2(GameView.SIZE.x - 6 - size.x, _slip_height() + 6.0) - Vector2(lo) * cell
-	draw_rect(Rect2(origin + Vector2(lo) * cell - Vector2(3, 3), size + Vector2(5, 5)), Color(_c("ink"), 0.8))
+	if GameView.style_a:
+		origin = GameView.snap(origin)
+		AUi.panel(self, Rect2(origin + Vector2(lo) * cell - Vector2(3, 3) * u, size + Vector2(5, 5) * u), _c("ink"), _c("slate"), _c("ink"))
+	else:
+		draw_rect(Rect2(origin + Vector2(lo) * cell - Vector2(3, 3), size + Vector2(5, 5)), Color(_c("ink"), 0.8))
 	for id in shown:
 		var r: FloorMap.Room = f.room(id)
 		var at := origin + Vector2(r.cell) * cell
@@ -1585,13 +1718,65 @@ func _minimap() -> void:
 			c = _c("desk")
 		if id == sim.room_id:
 			c = _c("player")
-		draw_rect(Rect2(at - Vector2(1, 1), cell + Vector2(1, 1)), _c("ink"))
-		draw_rect(Rect2(at, cell - Vector2(1, 1)), c)
+		AUi.fill(self, Rect2(at - Vector2(u, u), cell + Vector2(u, u)), _c("ink"))
+		AUi.fill(self, Rect2(at, cell - Vector2(u, u)), c)
+
+
+## The enemy slots that have a boss bar (a boss, or a `midboss` champion), at most three.
+func _bosses() -> Array:
+	var out: Array = []
+	if pack == null:
+		return out
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] == 0 or out.size() >= 3:
+			continue
+		if sim.enemies.rank[e] == 2 or (sim.enemies.rank[e] == 1 and pack.enemy_defs()[sim.enemies.type[e]].get("midboss", false)):
+			out.append(e)
+	return out
+
+
+## Style A: the bosses' bars in the HUD band, all in buffer pixels: the band's second row from
+## the room line's start to the active item (or to the Super Senior bar), a bar each side by
+## side. One boss: its name right of the room line. More: each name over its bar (the room
+## line makes way).
+func _boss_band(bosses: Array) -> void:
+	var x0 := AUi.to_px(Vector2(122, 0)).x
+	var x1 := 366.0 if sim.senior_enabled() else 438.0
+	var n := bosses.size()
+	var w := floorf((x1 - x0 - (n - 1) * 4.0) / n)
+	for k in n:
+		var e: int = bosses[k]
+		var def: Dictionary = pack.enemy_defs()[sim.enemies.type[e]]
+		var frac := clampf(sim.enemies.hp[e] / maxf(sim.enemies.max_hp[e], 1.0), 0.0, 1.0)
+		var bx := x0 + k * (w + 4.0)
+		# (a slate border, then five rows: a light one, three of the alert red, a dark one)
+		draw_rect(AUi.px_rect(bx, 13, w, 7), _c("slate"))
+		draw_rect(AUi.px_rect(bx + 1, 14, w - 2, 5), _c("uptime-off"))
+		var fw := ceilf((w - 2.0) * frac) if frac > 0.0 else 0.0
+		if fw > 0.0:
+			draw_rect(AUi.px_rect(bx + 1, 14, fw, 5), _c("alert"))
+			draw_rect(AUi.px_rect(bx + 1, 14, fw, 1), Color("#FF8A7A"))
+			draw_rect(AUi.px_rect(bx + 1, 18, fw, 1), Color("#9E2A36"))
+		var pat = def.get("pattern", null)
+		if pat is Dictionary:
+			for ph in pat.get("phases", []):
+				if ph is Dictionary and ph.has("below"):
+					draw_rect(AUi.px_rect(bx + 1 + floorf((w - 2.0) * float(ph["below"])), 13, 1, 7), _c("ink"))
+		var label := tr(def["name"])
+		if n == 1:
+			# (the room line ends before the name, or the name wins: main draws the room line)
+			_say(_small, SMALL_SIZE, label, Vector2((bx + w) * AUi.PX, 7), _c("alert"), true)
+		else:
+			while label.length() > 3 and GameView.text_size(_small, label, SMALL_SIZE).x > w * AUi.PX:
+				label = label.substr(0, label.length() - 2) + "."
+			_say(_small, SMALL_SIZE, label, Vector2(bx * AUi.PX, 7), _c("alert"))
 
 
 ## The floor's boss (v0.3: bosses, the board floor has two) with a bar each; elites and summoned
 ## bosses have none.
 func _boss_bar() -> void:
+	if GameView.style_a:
+		return
 	var row := 0
 	for e in sim.enemies.count:
 		if sim.enemies.alive[e] == 0 or row >= 3:
@@ -1603,9 +1788,9 @@ func _boss_bar() -> void:
 		var frac := clampf(sim.enemies.hp[e] / maxf(sim.enemies.max_hp[e], 1.0), 0.0, 1.0)
 		var y := BAND + 12 + row * 14
 		var r := Rect2(140, y, 200, 5)
-		draw_rect(r.grow(1.0), _c("ink"))
-		draw_rect(r, _c("uptime-off"))
-		draw_rect(Rect2(r.position, Vector2(floorf(r.size.x * frac), r.size.y)), _c("alert"))
+		AUi.fill(self, r.grow(1.0), _c("ink"))
+		AUi.fill(self, r, _c("uptime-off"))
+		AUi.fill(self, Rect2(r.position, Vector2(floorf(r.size.x * frac), r.size.y)), _c("alert"))
 		# Lore phase 3 (review): a notch at every phase of a patterned boss, so a mask swap is
 		# seen coming.
 		var pat = def.get("pattern", null)
@@ -1613,12 +1798,12 @@ func _boss_bar() -> void:
 			for ph in pat.get("phases", []):
 				if ph is Dictionary and ph.has("below"):
 					var nx := floorf(r.position.x + r.size.x * float(ph["below"]))
-					draw_rect(Rect2(nx, r.position.y - 1.0, 1.0, r.size.y + 2.0), _c("ink"))
+					AUi.fill(self, Rect2(nx, r.position.y - 1.0, 1.0, r.size.y + 2.0), _c("ink"))
 		# Arena pass 2 (agy): a dark backing under the name, so busy walls (the hall's curtain
 		# studs) do not run into its letters.
 		if _small != null:
 			var nw := GameView.text_size(_small, tr(def["name"]), SMALL_SIZE).x
-			draw_rect(Rect2(138, y - 9, nw + 4, 8), Color(_c("ink"), 0.7))
+			AUi.fill(self, Rect2(138, y - 9, nw + 4, 8), Color(_c("ink"), 0.7))
 		_say(_small, SMALL_SIZE, tr(def["name"]), Vector2(140, y - 2), _c("paper"))
 		row += 1
 
@@ -1629,10 +1814,13 @@ func _boss_bar() -> void:
 func _menu() -> void:
 	if _small == null or _font == null:
 		return
-	draw_rect(Rect2(0, BAND, GameView.SIZE.x, GameView.SIZE.y - BAND), Color(_c("ink"), 0.8))
+	AUi.veil(self, Rect2(0, BAND, GameView.SIZE.x, GameView.SIZE.y - BAND), Color(_c("ink"), 0.8))
 	var box := Rect2(24, BAND + 6, GameView.SIZE.x - 48, GameView.SIZE.y - BAND - 12)
-	draw_rect(box, _c("night"))
-	draw_rect(box, _c("slate"), false, 1.0)
+	if GameView.style_a:
+		box = AUi.panel(self, box, _c("night"), _c("slate"), _c("ink"))
+	else:
+		draw_rect(box, _c("night"))
+		draw_rect(box, _c("slate"), false, 1.0)
 	var titles := ["UI_MENU_SHEET", "UI_MENU_BESTIARY", "UI_MENU_ACHIEVEMENTS"]
 	var x := box.position.x + 8
 	for k in 3:
@@ -1796,11 +1984,11 @@ func _intro() -> void:
 		desc = _wrap_words(_small, SMALL_SIZE, tr(str(chars[clampi(character, 0, chars.size() - 1)].get("desc", ""))), w)
 	var char_h := 10.0 + 12.0 + 12.0 + desc.size() * 9.0 + 12.0 if not chars.is_empty() else 0.0
 	# The panel grows with its text and sits in the middle of the room.
-	var h := (16.0 if not title.is_empty() else 0.0) + 15.0 + lore.size() * 12.0 + char_h + 22.0 + rows.size() * 10.0 + 24.0 + (money.size() * 9.0 + 4.0 if not money.is_empty() else 0.0)
+	# (style A: the big face is a quarter taller; the panel is as tall as the screen allows, so the lines keep their 16 pixels)
+	var lore_step := 12.0
+	var h := (16.0 if not title.is_empty() else 0.0) + 15.0 + lore.size() * lore_step + char_h + 22.0 + rows.size() * 10.0 + 24.0 + (money.size() * 9.0 + 4.0 if not money.is_empty() else 0.0)
 	var box := Rect2(floorf((GameView.SIZE.x - INTRO_WIDTH) / 2.0), floorf(BAND + (GameView.SIZE.y - BAND - h) / 2.0), INTRO_WIDTH, h)
-	draw_rect(box.grow(1.0), _c("ink"))
-	draw_rect(box, Color(_c("night"), 0.94))
-	draw_rect(box, _c("slate"), false, 1.0)
+	_plate(box, Color(_c("night"), 0.94), _c("slate"))
 	var x := box.position.x + 10.0
 	var y := box.position.y + 15.0
 	if not title.is_empty():
@@ -1808,10 +1996,10 @@ func _intro() -> void:
 		y += 16.0
 	for l in lore:
 		_say(_font, SMALL_FONT_UI, l[0], Vector2(x, y), _c("player") if l[1] else _c("paper"))
-		y += 12.0
+		y += lore_step
 	_char_rects.clear()
 	if not chars.is_empty():
-		draw_rect(Rect2(x, y - 3.0, w, 1), _c("slate"))
+		AUi.fill(self, Rect2(x, y - 3.0, w, 1), _c("slate"))
 		y += 10.0
 		_say(_small, SMALL_SIZE, tr("UI_CHARACTER"), Vector2(x, y), _c("wall"))
 		y += 12.0
@@ -1829,7 +2017,7 @@ func _intro() -> void:
 			y += 9.0
 		_say(_small, SMALL_SIZE, tr("UI_CHARACTER_TOUCH" if touch_on else "UI_CHARACTER_KEYS"), Vector2(x, y + 1.0), _c("wall"))
 		y += 12.0
-	draw_rect(Rect2(x, y - 3.0, w, 1), _c("slate"))
+	AUi.fill(self, Rect2(x, y - 3.0, w, 1), _c("slate"))
 	y += 10.0
 	_say(_small, SMALL_SIZE, tr("UI_CONTROLS"), Vector2(x, y), _c("wall"))
 	y += 12.0
@@ -1842,7 +2030,7 @@ func _intro() -> void:
 		for line in money:
 			_say(_small, SMALL_SIZE, line, Vector2(x, y), _c("uptime-on"))
 			y += 9.0
-	_say_centred(_font, FONT_SIZE, tr("UI_START_TOUCH" if touch_on else "UI_START"), box.end.y - 6.0, _c("player"))
+	_say_centred(_font, FONT_SIZE, tr("UI_START_TOUCH" if touch_on else "UI_START"), box.end.y - (9.0 if GameView.style_a else 6.0), _c("player"))
 
 
 ## v0.9 (#51): the character whose name is at `p` on the first screen, or -1.
@@ -1875,13 +2063,16 @@ static func intro_rows(device: String) -> Array:
 ## both languages, so it can be found in either.
 func _options() -> void:
 	var box := OPTIONS_PANEL
-	draw_rect(Rect2(0, BAND, GameView.SIZE.x, GameView.SIZE.y - BAND), Color(_c("ink"), 0.7))
-	draw_rect(box, _c("night"))
-	draw_rect(box, _c("slate"), false, 1.0)
+	AUi.veil(self, Rect2(0, BAND, GameView.SIZE.x, GameView.SIZE.y - BAND), Color(_c("ink"), 0.7))
+	if GameView.style_a:
+		AUi.panel(self, box, _c("night"), _c("slate"), _c("ink"))
+	else:
+		draw_rect(box, _c("night"))
+		draw_rect(box, _c("slate"), false, 1.0)
 	if option_focus >= 0 and option_focus < OPTION_Y.size():
 		var fy: float = OPTION_Y[option_focus]
-		draw_rect(Rect2(box.position.x + 20, fy - 14, box.size.x - 40, 18), Color(_c("player"), 0.18))
-		draw_rect(Rect2(box.position.x + 20, fy - 14, 3, 18), _c("player"))
+		AUi.fill(self, Rect2(box.position.x + 20, fy - 14, box.size.x - 40, 18), AUi.PICK if GameView.style_a else Color(_c("player"), 0.18))
+		AUi.fill(self, Rect2(box.position.x + 20, fy - 14, 3, 18), _c("player"))
 	_plated(_font, FONT_SIZE, tr("UI_OPTIONS"), box.position.y + 18.0, false)
 	_plated(_small, SMALL_SIZE, tr("UI_CONTROLS"), OPTION_Y[0] - 18.0, false)
 	var k := 0
@@ -1957,9 +2148,9 @@ func _plated(font: Font, font_size: int, text: String, y: float, plate := true, 
 		return
 	var w := GameView.text_size(font, text, font_size).x
 	var x := floorf((GameView.SIZE.x - w) / 2.0)
-	var asc := ceilf(font.get_ascent(font_size) * GameView.tk())
+	var asc := ceilf(GameView.ascent(font, font_size))
 	if plate:
-		draw_rect(Rect2(x - 3, y - asc - 1, ceilf(w) + 6, asc + 4), Color(_c("ink"), 0.85))
+		_text_plate(Rect2(x - 3, y - asc - 1, ceilf(w) + 6, asc + 4), Vector2(x, y), w, 4, int(round((asc + 1.0) * GameView.A_K)), 4, Color(_c("ink"), 0.85))
 	if words:
 		GameView.text(self, font, Vector2(x, y), text, font_size, _c("paper"))
 
@@ -1976,15 +2167,15 @@ func _shield(at: Vector2, up: bool) -> void:
 		var x0: int = rows[y][0]
 		var w: int = rows[y][1]
 		if up:
-			draw_rect(Rect2(at + Vector2(x0, y), Vector2(w, 1)), _c("firewall"))
+			AUi.fill(self, Rect2(at + Vector2(x0, y), Vector2(w, 1)), _c("firewall"))
 		else:
-			draw_rect(Rect2(at + Vector2(x0, y), Vector2(1, 1)), _c("uptime-off"))
-			draw_rect(Rect2(at + Vector2(x0 + w - 1, y), Vector2(1, 1)), _c("uptime-off"))
+			AUi.fill(self, Rect2(at + Vector2(x0, y), Vector2(1, 1)), _c("uptime-off"))
+			AUi.fill(self, Rect2(at + Vector2(x0 + w - 1, y), Vector2(1, 1)), _c("uptime-off"))
 			if y == 0:
-				draw_rect(Rect2(at, Vector2(7, 1)), _c("uptime-off"))
+				AUi.fill(self, Rect2(at, Vector2(7, 1)), _c("uptime-off"))
 	if up:
-		draw_rect(Rect2(at + Vector2(1, 1), Vector2(5, 1)), Color(_c("firewall")).lightened(0.4))
-		draw_rect(Rect2(at + Vector2(3, 1), Vector2(1, 5)), Color(_c("firewall")).darkened(0.35))
+		AUi.fill(self, Rect2(at + Vector2(1, 1), Vector2(5, 1)), Color(_c("firewall")).lightened(0.4))
+		AUi.fill(self, Rect2(at + Vector2(3, 1), Vector2(1, 5)), Color(_c("firewall")).darkened(0.35))
 
 
 ## The cloud invoice: a paper slip in the band's right end with a torn bottom edge, the label
@@ -1993,18 +2184,37 @@ func _invoice() -> void:
 	var x := SLIP_X
 	var w := 115.0
 	var h := _slip_height()
-	draw_rect(Rect2(x - 1, 0, w + 2, h + 1), _c("ink"))
-	draw_rect(Rect2(x, 0, w, h), _c("paper"))
-	for k in int(w / 2):
-		var dy := 1 if k % 2 == 0 else 0
-		draw_rect(Rect2(x + k * 2, h - dy, 2, 1 + dy), _c("ink"))
-	draw_rect(Rect2(x, 0, w, 1), Color(_c("paper")).darkened(0.12))
+	if GameView.style_a:
+		# Style A: the slip on the buffer's pixels: paper in a one-pixel ink line, its torn
+		# bottom edge two-pixel teeth, a grey pixel row where it comes out of the band's top.
+		var sx := AUi.to_px(Vector2(x, 0)).x
+		var sw := AUi.to_px(Vector2(x + w, 0)).x - sx
+		var sh := AUi.to_px(Vector2(0, h)).y
+		draw_rect(AUi.px_rect(sx - 1, 0, sw + 2, sh + 1), _c("ink"))
+		draw_rect(AUi.px_rect(sx, 0, sw, sh - 1), _c("paper"))
+		var k := 0
+		while k < sw:
+			draw_rect(AUi.px_rect(sx + k, sh - 1, minf(2, sw - k), 1), _c("paper"))
+			k += 4
+		draw_rect(AUi.px_rect(sx, 0, sw, 1), AUi.PAPER_SHADE)
+	else:
+		draw_rect(Rect2(x - 1, 0, w + 2, h + 1), _c("ink"))
+		draw_rect(Rect2(x, 0, w, h), _c("paper"))
+		for k in int(w / 2):
+			var dy := 1 if k % 2 == 0 else 0
+			draw_rect(Rect2(x + k * 2, h - dy, 2, 1 + dy), _c("ink"))
+		draw_rect(Rect2(x, 0, w, 1), Color(_c("paper")).darkened(0.12))
 	# v0.5 (Mark: "Ik weet nog steeds niet wat monthly usage is"): the slip shows the budget, the
 	# money of the run. While a fight runs, the room bonus shows under it, shrinking as the AI's
 	# usage eats it (fast is rich). Under it the run's AI bill, red while it runs: the bill that
 	# grows the final boss, so it is always in sight (it left the slip in v0.5 as "monthly usage").
 	_text(_small, "UI_BUDGET_LABEL", Vector2(x + 4, 7), _c("ink"))
-	if touch_on:
+	if touch_on and GameView.style_a:
+		var px := AUi.to_px(Vector2(x + w, 0)).x - 20.0
+		draw_rect(AUi.px_rect(px, 0, 16, 10), _c("ink"))
+		draw_rect(AUi.px_rect(px + 4, 2, 3, 6), _c("paper"))
+		draw_rect(AUi.px_rect(px + 9, 2, 3, 6), _c("paper"))
+	elif touch_on:
 		# v0.17 on touch the slip is the pause button (the pause menu, with the settings in it): a
 		# pause sign in its top right corner.
 		draw_rect(Rect2(x + w - 15, 0, 12, 7), _c("ink"))
@@ -2017,15 +2227,21 @@ func _invoice() -> void:
 		_say(_small, SMALL_SIZE, tr("UI_ROOM_BONUS") % str(bonus), Vector2(x + 4, 17), _c("alert") if bonus == 0 else _c("slate"))
 	var amount := tr("UI_BUDGET_AMOUNT") % str(sim.budget)
 	var cell := ceilf(GameView.text_size(_font, "0", SMALL_FONT_UI).x)
+	if GameView.style_a:
+		# (a digit cell in whole buffer pixels, so the digits stand evenly)
+		cell = ceilf(GameView.text_size(_font, "0", SMALL_FONT_UI).x * GameView.A_K - 0.01) * AUi.PX
 	var cx := x + w - 3 - amount.length() * cell
+	if GameView.style_a:
+		cx = GameView.snap(Vector2(cx, 0)).x
 	for ch in amount:
 		var cw := GameView.text_size(_font, ch, SMALL_FONT_UI).x
-		GameView.text(self, _font, Vector2(cx + floorf((cell - cw) / 2.0), 18), ch, SMALL_FONT_UI, _c("ink"))
+		var inset := floorf((cell - cw) * GameView.A_K / 2.0) * AUi.PX if GameView.style_a else floorf((cell - cw) / 2.0)
+		GameView.text(self, _font, Vector2(cx + inset, 18), ch, SMALL_FONT_UI, _c("ink"))
 		cx += cell
 	if _bill_line():
 		var ticking := not sim.doors_open and not sim.player_dead and sim.enemies.alive_count() > 0
 		var ink := _c("alert") if ticking else _c("ink")
-		draw_rect(Rect2(x + 4, 20, w - 8, 1), Color(_c("paper")).darkened(0.25))
+		AUi.fill(self, Rect2(x + 4, 20, w - 8, 1), AUi.PAPER_EDGE if GameView.style_a else Color(_c("paper")).darkened(0.25))
 		_text(_small, "UI_AI_BILL", Vector2(x + 4, 28), ink)
 		_say(_small, SMALL_SIZE, money(sim.invoice), Vector2(x + w - 3, 28), ink, true)
 
@@ -2085,11 +2301,11 @@ func _queue_sign() -> void:
 	var w := maxf(72.0, ceilf(tw) + 12.0)
 	var at := QUEUE_SIGN_AT
 	if queue_sign_tex != null and tw + 12.0 <= queue_sign_tex.get_width():
-		draw_texture(queue_sign_tex, at)
+		AUi.tex(self, queue_sign_tex, at)
 		w = queue_sign_tex.get_width()
 	else:
-		draw_rect(Rect2(at, Vector2(w, 14)).grow(1.0), _c("desk"))
-		draw_rect(Rect2(at, Vector2(w, 14)), Color("#0E1A12"))
+		AUi.fill(self, Rect2(at, Vector2(w, 14)).grow(1.0), _c("desk"))
+		AUi.fill(self, Rect2(at, Vector2(w, 14)), Color("#0E1A12"))
 	var blink := queue_n == 1 and (Time.get_ticks_msec() / 500) % 2 == 0
 	# (the sign's blank panel: x 4-67, y 7-18 of props/queue-sign.png)
 	_say(_small, SMALL_SIZE, text, Vector2(floorf(at.x + (w - tw) / 2.0), at.y + (14.0 if queue_sign_tex != null else 10.0)), Color("#9DFFB2") if not blink else Color("#E9FFE9"))
@@ -2098,7 +2314,7 @@ func _queue_sign() -> void:
 
 func _now_serving() -> void:
 	var at := QUEUE_SIGN_AT
-	draw_texture(now_serving_tex, at)
+	AUi.tex(self, now_serving_tex, at)
 	var lines := [tr("QUEUE_SERVING") % (QUEUE_TICKET - queue_n), tr("QUEUE_NEXT") if queue_n == 1 else tr("QUEUE_NUMBER") % queue_n]
 	var rects := [SERVING_TOP, SERVING_BOTTOM]
 	var blink := queue_n == 1 and (Time.get_ticks_msec() / 500) % 2 == 0
@@ -2123,7 +2339,7 @@ func _boss_up() -> bool:
 
 ## Lore phase 4: off. Black, nothing, then the question.
 func _power_overlay() -> void:
-	draw_rect(Rect2(Vector2.ZERO, Vector2(GameView.SIZE)), Color(0, 0, 0, 1))
+	AUi.fill(self, Rect2(Vector2.ZERO, Vector2(GameView.SIZE)), Color(0, 0, 0, 1))
 	if power_state == 2:
 		var blink := int(power_t * 2.0) % 2 == 0
 		_centred_text(_font, FONT_SIZE, tr("FINALE_ON") + (" _" if blink else "  "), 136.0, _c("paper"))
