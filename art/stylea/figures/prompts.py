@@ -554,6 +554,13 @@ FIX = {
         ("u", ["{ready} (seen from behind)", "just after the dash, seen from behind: still UPRIGHT, one foot planted ahead away from us, the right arm coming down on the picture's right, the card in the left hand on the picture's left",
                "the recovery seen from behind: an off-balance stumble on his feet, UPRIGHT, only the knees bent, both arms out to the sides for balance, the card in the left hand on the picture's left",
                "the way back up seen from behind: straightening, the arms coming back to the sides"])]),
+    "de-recruiter-fix2": dict(fid="de-recruiter", ref="side", keep="The small white business card is in his hand in every sprite; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ", rows=[
+        ("s", ["{ready}", "the DASH seen fully from the side: a long lunge to the right at full stretch, the body almost horizontal, the head in PROFILE facing right (we see one eye, the nose and the chin in profile, the back of the head on the left), the right arm stretched straight ahead at shoulder height holding the small white business card out between two fingers, clearly visible at the end of the arm, the back leg stretched out behind",
+               "the same dash a moment later, drawn again: the head in PROFILE facing right, the business card held out at the end of the straight right arm",
+               "landing from the dash, seen from the side: upright again, the head in PROFILE facing right, one foot planted ahead, the right arm coming down with the card still in the hand"]),
+        ("s", ["{ready}", "the same DASH drawn once more: a long lunge to the right, the body almost horizontal, the head in PROFILE facing right, the white business card held out at the end of the straight right arm",
+               "the same dash a moment later, the head in PROFILE facing right, the card at the end of the straight right arm",
+               "landing from the dash, upright, the head in PROFILE facing right, the card still in the right hand"])]),
 }
 
 
@@ -639,6 +646,23 @@ PRINTER_ROWS = ("TOP row: SIDE VIEW, the printer facing RIGHT: we see its left s
 PRINTER_LAYOUT = ("Lay out exactly TWENTY-FOUR sprites of this one printer in a grid of THREE rows and EIGHT columns (eight sprites in every "
                   "row, count them), widely and evenly spaced, never touching, all at exactly the same small scale (each sprite about one "
                   "seventh of the image height, so the sheet is mostly empty background), each row standing on its own ground line. ")
+# Gate round 2 (29 Dec): single poses drawn again with one anchor per prop: the clipboard in her LEFT hand against her
+# chest (from the side: the NEAR hand), the right hand (from the side: the FAR hand) holds the phone or the cards.
+FIX["boss-ambitie-fix"] = dict(fid="boss-ambitie", ref="blow", rows=[
+    ("s", ["{ready}",
+           "calling her network: the FAR right arm (behind her body) flung up high, a black smartphone held up in that far hand above and behind her head, her mouth open calling; the NEAR left hand keeps the beige clipboard pressed flat against her chest",
+           "just after: the far right hand with the black phone coming down beside her head at shoulder height, still calling; the near left hand keeps the beige clipboard against her chest",
+           "flinching from a hit: the shoulders pulled up, the head turned away and down, the eyes shut, the far right fist pulled up in front of her chin; the near left hand clutches the beige clipboard tight against her chest; only TWO hands"]),
+    ("d", ["{ready}",
+           "flinching from a hit, facing the viewer: the shoulders pulled up, the head turned to one side and down, the eyes shut, the right fist (on the picture's left) pulled up in front of her chin; the left hand (on the picture's right) clutches the beige clipboard tight against her chest; only TWO hands, the violet tentacles still behind the collar",
+           "folding the cards away after a throw: the right hand (on the picture's left) low at her right hip holding a small closed stack of white cards; the left hand (on the picture's right) holds the beige clipboard against her chest",
+           "the throw straight at the viewer: the right hand (on the picture's left) thrust low at belly height holding a wide fan of white cards, drawn large; the left hand (on the picture's right) holds the beige clipboard against her chest"]),
+    ("u", ["{ready} (seen from behind)",
+           "flinching from a hit seen from behind: the shoulders pulled up, the head sunk between them, the elbows in; the beige clipboard in her LEFT hand (the picture's left side) clutched to her side",
+           "the way back up seen from behind: half upright, the knees still bent, the beige clipboard in her LEFT hand (the picture's left side)",
+           "standing seen from behind, the beige clipboard in her LEFT hand (the picture's left side), the right arm loose"]),
+])
+
 OWN = {
     "de-printer-walk": PRINTER_STYLE + PRINTER_WHO + PRINTER_LAYOUT +
         ("Every row is one eight-frame WADDLE cycle, in order: 1 standing on both feet; 2 the right foot lifted a little, the box tilted a "

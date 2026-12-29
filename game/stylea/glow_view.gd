@@ -66,6 +66,7 @@ uniform float lift = 0.0;
 uniform vec2 seams[18];
 uniform vec2 wall_seams[18];
 uniform float dark_seam = 0.3;
+uniform float shade_hard = 0.0;
 uniform float fall_t[14];
 uniform float fall_v[14];
 uniform float edge_x[7];
@@ -216,7 +217,8 @@ void fragment() {
 				float dy = max(px.y - (s.w - 2.0), 0.0);
 				cover = clamp(1.0 - length(vec2(dx, dy)) / 3.0, 0.0, 1.0);
 			}
-			if (cover > bayer) {
+			// (phase 2: a department's contact shadow has a hard edge, no ordered fringe)
+			if (cover > mix(bayer, 0.5, shade_hard)) {
 				kd = 4;
 			}
 		}
@@ -297,6 +299,8 @@ var _hues := {}
 ## The table as a picture per department ("" the Helpdesk's), and the one in use.
 var _remaps := {}
 var _remap_look := ""
+## The light's numbers of the Helpdesk (light.json `geo`); `_geo` is the department's in use.
+var _geo0 := {}
 ## The light's own numbers (light.json `geo`, art/stylea/room/light.py GEO).
 var _geo := {}
 ## The pass's rectangle in buffer pixels (the room between its side walls).
@@ -361,30 +365,8 @@ func _build(colours: PackedColorArray, lut: Texture2D) -> void:
 	_mat.set_shader_parameter("lsteps", PackedFloat32Array(_data["light_steps"]))
 	_mat.set_shader_parameter("dsteps", PackedFloat32Array(_data["dark_steps"]))
 	_geo = _data.get("geo", {})
-	# (the shader's falloffs and its edge have seven points each: a shorter list ends at nothing)
-	var ft := PackedFloat32Array()
-	var fv := PackedFloat32Array()
-	for name in ["falloff", "falloff_side", "edge"]:
-		var pts: Array = _geo.get(name, [])
-		for k in 7:
-			ft.append(float(pts[k][0]) if k < pts.size() else 100000.0 + k)
-			fv.append(float(pts[k][1]) if k < pts.size() else (1.0 if name == "edge" else 0.0))
-	_mat.set_shader_parameter("fall_t", ft.slice(0, 14))
-	_mat.set_shader_parameter("fall_v", fv.slice(0, 14))
-	_mat.set_shader_parameter("edge_x", ft.slice(14, 21))
-	_mat.set_shader_parameter("edge_v", fv.slice(14, 21))
-	_mat.set_shader_parameter("edge_near", float(_geo.get("edge_near", 0.3)))
-	for name in ["seams", "wall_seams"]:
-		var sm := PackedVector2Array()
-		for h in hues:
-			for pair in _geo.get(name, {}).get(str(h), []):
-				sm.append(Vector2(float(pair[0]), float(pair[1])))
-		_mat.set_shader_parameter(name, sm)
-	_mat.set_shader_parameter("dark_seam", float(_geo.get("dark_seam", 0.3)))
-	var dg: Array = _geo.get("dark", [44.0, 40.0, 0.8, 0.14])
-	_mat.set_shader_parameter("dark_geo", Vector4(dg[0], dg[1], dg[2], dg[3]))
-	var lg: Array = _geo.get("lift", [14.0, 0.085, 0.34])
-	_mat.set_shader_parameter("lift_geo", Vector3(lg[0], lg[1], lg[2]))
+	_geo0 = _geo
+	_apply_geo(hues)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if not _cached:
 		material = _mat
@@ -407,6 +389,36 @@ func _build(colours: PackedColorArray, lut: Texture2D) -> void:
 	_pass.material = _mat
 	_pass.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_vp.add_child(_pass)
+
+
+## The light's own numbers as the shader's uniforms (geo: light.json `geo`, a department's
+## `look_geo` over it).
+func _apply_geo(hues: Array) -> void:
+	# (the shader's falloffs and its edge have seven points each: a shorter list ends at nothing)
+	var ft := PackedFloat32Array()
+	var fv := PackedFloat32Array()
+	for name in ["falloff", "falloff_side", "edge"]:
+		var pts: Array = _geo.get(name, [])
+		for k in 7:
+			ft.append(float(pts[k][0]) if k < pts.size() else 100000.0 + k)
+			fv.append(float(pts[k][1]) if k < pts.size() else (1.0 if name == "edge" else 0.0))
+	_mat.set_shader_parameter("fall_t", ft.slice(0, 14))
+	_mat.set_shader_parameter("fall_v", fv.slice(0, 14))
+	_mat.set_shader_parameter("edge_x", ft.slice(14, 21))
+	_mat.set_shader_parameter("edge_v", fv.slice(14, 21))
+	_mat.set_shader_parameter("edge_near", float(_geo.get("edge_near", 0.3)))
+	for name in ["seams", "wall_seams"]:
+		var sm := PackedVector2Array()
+		for h in hues:
+			for pair in _geo.get(name, {}).get(str(h), []):
+				sm.append(Vector2(float(pair[0]), float(pair[1])))
+		_mat.set_shader_parameter(name, sm)
+	_mat.set_shader_parameter("dark_seam", float(_geo.get("dark_seam", 0.3)))
+	_mat.set_shader_parameter("shade_hard", float(_geo.get("shade_hard", 0.0)))
+	var dg: Array = _geo.get("dark", [44.0, 40.0, 0.8, 0.14])
+	_mat.set_shader_parameter("dark_geo", Vector4(dg[0], dg[1], dg[2], dg[3]))
+	var lg: Array = _geo.get("lift", [14.0, 0.085, 0.34])
+	_mat.set_shader_parameter("lift_geo", Vector3(lg[0], lg[1], lg[2]))
 
 
 ## The table's rows (dark, then each hue) as one picture: (palette index, row) -> palette index.
@@ -438,6 +450,18 @@ func _process(_delta: float) -> void:
 	# (buffer pixels: 16 from each side, 4 from the top, 8 from the bottom).
 	var size := GameView.room_px(room) * GameView.A_K
 	var r := Rect2(16, 4, size.x - 32, size.y - 12)
+	# A department's own table and numbers (light.json `looks`, `look_geo`), before its lights
+	# are collected: a pool's size and a seam's width are its own.
+	var view0 = host.get("_room_view")
+	var look0 := str(view0.get("look")) if view0 != null else ""
+	var lk := look0 if _remaps.has(look0) else ""
+	if lk != _remap_look:
+		_remap_look = lk
+		_mat.set_shader_parameter("remap", _remaps[lk])
+		_geo = _geo0.duplicate()
+		_geo.merge(_data.get("look_geo", {}).get(lk, {}), true)
+		_apply_geo(_data.get("hues", []))
+		_state = []
 	var lights: Array = []
 	var shades: Array = []
 	# (the ending's dark: the room objects are off, so is their light)
@@ -463,13 +487,6 @@ func _process(_delta: float) -> void:
 	if state == _state:
 		return
 	_state = state
-	var lk := str(state[-1]) if _remaps.has(str(state[-1])) else ""
-	if lk != _remap_look:
-		_remap_look = lk
-		_mat.set_shader_parameter("remap", _remaps[lk])
-		# (and its own numbers: a department's dark band has flat steps with a thin seam)
-		var lg: Dictionary = _data.get("look_geo", {}).get(lk, {})
-		_mat.set_shader_parameter("dark_seam", float(lg.get("dark_seam", _geo.get("dark_seam", 0.3))))
 	_rect = r
 	_mat.set_shader_parameter("room", Vector4(r.position.x, r.position.y, r.end.x, r.end.y))
 	_mat.set_shader_parameter("lift", lift)
@@ -523,6 +540,17 @@ func _collect(sim: CoreSim, objects, lights: Array, shades: Array) -> void:
 				continue
 			var from: Vector2 = [Vector2(size.x - 16.0, c.y), Vector2(c.x, floor_end), Vector2(16.0, c.y)][d - 1]
 			lights.append([Vector4(from.x, from.y, bs[0], bs[1]), Vector4(BEAM, violet, bs[2], float(d)), Vector4(FLOOR_Y, floor_end, bs[3], 1.0)])
+	# Phase 2: what glows on a department's back wall (a wall screen, a lamp, a neon sign: baked
+	# in its room base, build.py; light.json look_geo `base_lights` per base [x, y, hue, strength,
+	# half width]) throws a pool on the floor at the wall's foot; its halo on the wall is in the base.
+	var bl: Dictionary = _geo.get("base_lights", {})
+	if not bl.is_empty() and room.wall_blocks.is_empty():
+		var pool_geo: Dictionary = _geo.get("pool", {})
+		for l in bl.get(str(posmod(sim.room_index, 3)), []):
+			var hue_l: float = _hues.get(str(l[2]), 0.0)
+			var pg: Array = pool_geo.get(str(l[2]), [40.0, 18.0, 0.3, 1.0])
+			var rx := minf(float(pg[0]), float(l[4]) + float(_geo.get("pool_past", 6.0)))
+			lights.append([Vector4(float(l[0]), FLOOR_Y, rx, pg[1]), Vector4(ELLIPSE, hue_l, float(pg[2]) * float(l[3]), pg[3]), Vector4(FLOOR_Y, floor_end, 0.0, 0.0)])
 	# The room kit's furniture along the walls and the template's furniture in the room.
 	for p in _kit_pieces(sim):
 		_piece(str(p[0]), p[1], bool(p[2]), 1.0, lights, shades, size)

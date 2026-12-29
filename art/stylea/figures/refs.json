@@ -781,5 +781,15 @@
   "ref/slice-klant.png",
   "ref/de-printer-design.png",
   "src/de-printer-walk.jpg"
+ ],
+ "de-recruiter-fix2": [
+  "src/de-recruiter-walk.jpg",
+  "src/de-recruiter-act.jpg",
+  "src/de-recruiter-side.jpg"
+ ],
+ "boss-ambitie-fix": [
+  "src/boss-ambitie-walk.jpg",
+  "src/boss-ambitie-act.jpg",
+  "src/boss-ambitie-blow.jpg"
  ]
 }
