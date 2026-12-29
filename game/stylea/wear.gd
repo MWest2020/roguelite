@@ -159,26 +159,39 @@ func _slot(def: Dictionary, layer: Dictionary, i: int) -> String:
 ## (WearZones: one piece per zone) decided `worn` before.
 func shown(fid: String, row: String, col: int, worn: Dictionary) -> Dictionary:
 	var best := {}
-	for key in _order:
-		if not worn.has(key):
-			continue
-		var def: Dictionary = _defs[key]
-		if (def.get("baked", []) as Array).has(fid) or _is_sheet(def, fid):
-			continue
-		var layers := _layers(def, col)
-		if bool(layers[0].get("hands", false)) and not (layers[0].get("hide", def.get("hide", [])) as Array).has(row):
-			best["hands"] = [0, key, 0]
-		for i in layers.size():
-			var layer: Dictionary = layers[i]
-			if (layer.get("hide", def.get("hide", [])) as Array).has(row):
+	# The pieces themselves first, then their `also` rows: a piece that lost its slot shows no
+	# strap either.
+	for pass_no in 2:
+		for key in _order:
+			if not worn.has(key):
 				continue
-			var slot := _slot(def, layer, i)
-			if slot.is_empty():
+			var def: Dictionary = _defs[key]
+			if (def.get("baked", []) as Array).has(fid) or _is_sheet(def, fid):
 				continue
-			var rank := int(layer.get("rank", def.get("rank", 9)))
-			if not best.has(slot) or rank < int(best[slot][0]):
-				best[slot] = [rank, key, i]
+			var layers := _layers(def, col)
+			if pass_no == 0 and bool(layers[0].get("hands", false)) and not (layers[0].get("hide", def.get("hide", [])) as Array).has(row):
+				best["hands"] = [0, key, 0]
+			if pass_no == 1 and _lost(best, def, layers, key):
+				continue
+			for i in layers.size():
+				if (i == 0) != (pass_no == 0):
+					continue
+				var layer: Dictionary = layers[i]
+				if (layer.get("hide", def.get("hide", [])) as Array).has(row):
+					continue
+				var slot := _slot(def, layer, i)
+				if slot.is_empty():
+					continue
+				var rank := int(layer.get("rank", def.get("rank", 9)))
+				if not best.has(slot) or rank < int(best[slot][0]):
+					best[slot] = [rank, key, i]
 	return best
+
+
+## A piece whose own slot went to another piece in this frame.
+func _lost(best: Dictionary, def: Dictionary, layers: Array, key: String) -> bool:
+	var slot := _slot(def, layers[0], 0)
+	return not slot.is_empty() and best.has(slot) and str(best[slot][1]) != key
 
 
 func _is_sheet(def: Dictionary, fid: String) -> bool:
@@ -241,13 +254,15 @@ func pieces(fig: Dictionary, fid: String, row: String, col: int, left: bool, wor
 		# The piece itself, then what it has besides (`also`: a strap over the chest of what is
 		# carried on the back), each a row of cells with its own anchor and depth.
 		var layers := _layers(def, col)
+		if _lost(best, def, layers, key):
+			continue
 		for i in layers.size():
 			var layer: Dictionary = layers[i]
 			if (layer.get("hide", def.get("hide", [])) as Array).has(row):
 				continue
 			# (the cap across zones: one piece per slot)
 			var slot := _slot(def, layer, i)
-			if not slot.is_empty() and (str(best[slot][1]) != key or int(best[slot][2]) != i):
+			if not slot.is_empty() and best.has(slot) and (str(best[slot][1]) != key or int(best[slot][2]) != i):
 				continue
 			var name = layer.get("anchor", def.get("anchor", def.get("zone", "")))
 			var in_hand: bool = name is String and str(name).ends_with("_hand")

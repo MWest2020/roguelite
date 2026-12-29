@@ -5014,6 +5014,8 @@ func _a_setup() -> void:
 	_afig = StyleFigures.open(pack)
 	# What the hero wears, on the figure's anchors (stylea/wear.json).
 	_awear = StyleWear.open(pack)
+	# The hitbox's ring: under the HUD, only while a shot is near (hitbox_view.gd ARing).
+	_hitbox.a_under(_hud)
 	_a_white = ShaderMaterial.new()
 	_a_white.shader = Shader.new()
 	_a_white.shader.code = A_WHITE

@@ -22,9 +22,9 @@ FIX = {
     # blow's left fist is at the raised right one (11, 19): the board is in both.
     "sysadmin": {
         L: {"d": {11: [38, 44], 19: [38, 44], 20: [38, 42]},
-            "u": {10: [31, 7], 17: [31, 7], 23: [31, 7], 24: [31, 7], 11: [52, 14], 19: [52, 13]}},
+            "u": {10: [31, 7], 16: [31, 8], 17: [31, 7], 23: [31, 7], 24: [31, 7], 11: [52, 14], 19: [52, 13]}},
         R: {"d": {11: [34, 44], 19: [34, 44], 20: [34, 42]},
-            "u": {10: [41, 7], 17: [41, 7], 23: [41, 7], 24: [41, 7]}},
+            "u": {10: [41, 7], 16: [41, 8], 17: [41, 7], 23: [41, 7], 24: [41, 7]}},
     },
     # Jonathan. His left hand holds a paper cup in the side and front rows and the anchor was
     # read off his shirt or the cup. Side row: the point is the fist right behind the cup (the

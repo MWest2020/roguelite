@@ -49,24 +49,32 @@ def is_sheet(d: dict, hero: str) -> bool:
     return bool(d.get("sheet")) or hero in d.get("sheet_for", [])
 
 
+def lost(best: dict, d: dict, layers: list, key: str) -> bool:
+    slot = slot_of(d, layers[0], 0)
+    return bool(slot) and slot in best and best[slot][1] != key
+
+
 def shown(wear: dict, hero: str, row: str, col: int, worn: list) -> dict:
     """wear.gd `shown`: the cap across zones."""
     best = {}
-    for key, d in wear["pieces"].items():
-        if key not in worn or hero in d.get("baked", []) or is_sheet(d, hero):
-            continue
-        layers = layers_of(d, col)
-        if layers[0].get("hands") and row not in layers[0].get("hide", d.get("hide", [])):
-            best["hands"] = (0, key, 0)
-        for i, layer in enumerate(layers):
-            if row in layer.get("hide", d.get("hide", [])):
+    for pass_no in (0, 1):
+        for key, d in wear["pieces"].items():
+            if key not in worn or hero in d.get("baked", []) or is_sheet(d, hero):
                 continue
-            slot = slot_of(d, layer, i)
-            if not slot:
+            layers = layers_of(d, col)
+            if pass_no == 0 and layers[0].get("hands") and row not in layers[0].get("hide", d.get("hide", [])):
+                best["hands"] = (0, key, 0)
+            if pass_no == 1 and lost(best, d, layers, key):
                 continue
-            rank = layer.get("rank", d.get("rank", 9))
-            if slot not in best or rank < best[slot][0]:
-                best[slot] = (rank, key, i)
+            for i, layer in enumerate(layers):
+                if (i == 0) != (pass_no == 0) or row in layer.get("hide", d.get("hide", [])):
+                    continue
+                slot = slot_of(d, layer, i)
+                if not slot:
+                    continue
+                rank = layer.get("rank", d.get("rank", 9))
+                if slot not in best or rank < best[slot][0]:
+                    best[slot] = (rank, key, i)
     return best
 
 
@@ -100,11 +108,13 @@ def compose(fig: dict, sheet: Image.Image, hero: str, wear: dict, textures: dict
             w, h = d["cell"]
             n = d.get("nudge", {}).get(hero, {}).get(row, [0, 0])
             t = textures.get(f"{key}-{hero}", textures[key])
+            if lost(best, d, layers_of(d, col), key):
+                continue
             for i, layer in enumerate(layers_of(d, col)):
                 if row in layer.get("hide", d.get("hide", [])):
                     continue
                 slot = slot_of(d, layer, i)
-                if slot and best[slot][1:] != (key, i):
+                if slot and slot in best and best[slot][1:] != (key, i):
                     continue
                 name = layer.get("anchor", d.get("anchor", d["zone"]))
                 in_hand = isinstance(name, str) and name.endswith("_hand")

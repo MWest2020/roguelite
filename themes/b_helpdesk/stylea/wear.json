@@ -24,6 +24,8 @@
      "row": 1,
      "anchor": "torso",
      "behind": [],
+     "slot": "chest",
+     "rank": 3,
      "hide": [
       "u"
      ]
@@ -42,7 +44,9 @@
       0
      ]
     }
-   }
+   },
+   "slot": "back",
+   "rank": 1
   },
   "podbandolier": {
    "zone": "back",
@@ -55,7 +59,9 @@
     8,
     7
    ],
-   "behind": []
+   "behind": [],
+   "slot": "chest",
+   "rank": 2
   },
   "towel": {
    "zone": "back",
@@ -68,7 +74,9 @@
     10,
     4
    ],
-   "behind": []
+   "behind": [],
+   "slot": "back",
+   "rank": 1
   },
   "containerpack": {
    "zone": "back",
@@ -90,6 +98,8 @@
      "row": 1,
      "anchor": "torso",
      "behind": [],
+     "slot": "chest",
+     "rank": 3,
      "hide": [
       "u"
      ]
@@ -108,7 +118,9 @@
       0
      ]
     }
-   }
+   },
+   "slot": "back",
+   "rank": 1
   },
   "beigekeys": {
    "zone": "back",
@@ -130,6 +142,8 @@
      "row": 1,
      "anchor": "torso",
      "behind": [],
+     "slot": "chest",
+     "rank": 3,
      "hide": [
       "u"
      ]
@@ -148,7 +162,9 @@
       0
      ]
     }
-   }
+   },
+   "slot": "back",
+   "rank": 1
   },
   "mechkeys": {
    "zone": "back",
@@ -170,6 +186,8 @@
      "row": 1,
      "anchor": "torso",
      "behind": [],
+     "slot": "chest",
+     "rank": 3,
      "hide": [
       "u"
      ]
@@ -188,7 +206,9 @@
       0
      ]
     }
-   }
+   },
+   "slot": "back",
+   "rank": 1
   },
   "blunderbuss": {
    "zone": "back",
@@ -210,6 +230,8 @@
      "row": 1,
      "anchor": "torso",
      "behind": [],
+     "slot": "chest",
+     "rank": 3,
      "hide": [
       "u"
      ]
@@ -228,7 +250,9 @@
       0
      ]
     }
-   }
+   },
+   "slot": "back",
+   "rank": 1
   },
   "board": {
    "zone": "feet",
@@ -292,11 +316,15 @@
      "row": 1,
      "anchor": "neck",
      "behind": [],
+     "slot": "chest",
+     "rank": 3,
      "hide": [
       "u"
      ]
     }
-   ]
+   ],
+   "slot": "back",
+   "rank": 1
   },
   "loudshirt": {
    "zone": "torso",
@@ -341,7 +369,9 @@
       0
      ]
     }
-   }
+   },
+   "slot": "chest",
+   "rank": 4
   },
   "tie": {
    "zone": "neck",
@@ -376,7 +406,9 @@
       0
      ]
     }
-   }
+   },
+   "slot": "chest",
+   "rank": 1
   },
   "cable": {
    "zone": "neck",
@@ -408,7 +440,9 @@
       0
      ]
     }
-   }
+   },
+   "slot": "chest",
+   "rank": 1
   },
   "medal": {
    "zone": "neck",
@@ -440,7 +474,9 @@
       0
      ]
     }
-   }
+   },
+   "slot": "chest",
+   "rank": 1
   },
   "badge": {
    "zone": "neck",
@@ -472,7 +508,9 @@
       0
      ]
     }
-   }
+   },
+   "slot": "chest",
+   "rank": 1
   },
   "receipt": {
    "zone": "neck",
@@ -504,7 +542,9 @@
       0
      ]
     }
-   }
+   },
+   "slot": "chest",
+   "rank": 1
   },
   "badges": {
    "zone": "neck",
@@ -536,7 +576,9 @@
       0
      ]
     }
-   }
+   },
+   "slot": "chest",
+   "rank": 1
   },
   "padlock": {
    "zone": "neck",
@@ -568,7 +610,9 @@
       0
      ]
     }
-   }
+   },
+   "slot": "chest",
+   "rank": 1
   },
   "spaghetti": {
    "zone": "neck",
@@ -600,7 +644,9 @@
       0
      ]
     }
-   }
+   },
+   "slot": "chest",
+   "rank": 1
   },
   "neckphones": {
    "zone": "neck",
@@ -632,7 +678,9 @@
       0
      ]
     }
-   }
+   },
+   "slot": "chest",
+   "rank": 1
   },
   "dustmask": {
    "zone": "mouth",
@@ -850,18 +898,20 @@
       0
      ]
     }
-   }
+   },
+   "slot": "back",
+   "rank": 4
   },
   "m_wings": {
    "zone": "",
    "anchor": "back",
    "cell": [
-    40,
-    12
+    44,
+    20
    ],
    "origin": [
-    19,
-    6
+    22,
+    9
    ],
    "behind": [
     "s",
@@ -870,95 +920,116 @@
    "nudge": {
     "sysadmin": {
      "s": [
-      -3,
-      0
-     ]
-    },
-    "eerstelijns": {
-     "s": [
-      -1,
+      -2,
       0
      ]
     }
-   }
+   },
+   "slot": "back",
+   "rank": 3
   },
   "m_crystals": {
    "zone": "",
    "anchor": "back",
    "cell": [
-    28,
-    12
+    20,
+    16
    ],
    "origin": [
-    13,
-    -1
+    10,
+    7
    ],
    "behind": [
     "s",
     "d"
    ],
+   "hide": [
+    "d"
+   ],
+   "also": [
+    {
+     "row": 1,
+     "anchor": "neck",
+     "behind": [],
+     "hide": [
+      "s",
+      "u"
+     ],
+     "slot": "back",
+     "rank": 5
+    }
+   ],
    "nudge": {
     "sysadmin": {
      "s": [
-      -3,
-      0
-     ]
-    },
-    "eerstelijns": {
-     "s": [
-      -1,
+      -2,
       0
      ]
     }
-   }
+   },
+   "slot": "back",
+   "rank": 5
   },
   "m_gills": {
    "zone": "",
-   "anchor": "eyes",
+   "anchor": "mouth",
    "cell": [
     32,
     12
    ],
    "origin": [
-    17,
-    3
+    18,
+    5
    ],
    "behind": [
-    "s",
     "d",
     "u"
    ],
    "nudge": {
     "sysadmin": {
      "s": [
-      -3,
-      0
-     ]
-    },
-    "eerstelijns": {
-     "s": [
-      -1,
-      0
+      0,
+      -5
+     ],
+     "d": [
+      0,
+      1
      ]
     }
    }
   },
   "m_eyes": {
    "zone": "",
-   "anchor": "torso",
+   "anchor": "neck",
    "cell": [
-    32,
+    40,
     12
    ],
    "origin": [
-    14,
-    0
+    18,
+    8
    ],
    "behind": [
     "s",
     "d",
     "u"
-   ]
+   ],
+   "nudge": {
+    "sysadmin": {
+     "s": [
+      -2,
+      2
+     ],
+     "d": [
+      4,
+      0
+     ],
+     "u": [
+      -4,
+      0
+     ]
+    }
+   }
   },
   "m_eye3": {
    "zone": "",
@@ -1212,13 +1283,55 @@
     "d"
    ],
    "at": {
+    "16": {
+     "row": 1,
+     "anchor": [
+      "left_hand",
+      "right_hand"
+     ],
+     "behind": [],
+     "slot": "",
+     "hands": true
+    },
     "10": {
      "row": 1,
      "anchor": [
       "left_hand",
       "right_hand"
      ],
-     "behind": []
+     "behind": [],
+     "slot": "",
+     "hands": true
+    },
+    "17": {
+     "row": 1,
+     "anchor": [
+      "left_hand",
+      "right_hand"
+     ],
+     "behind": [],
+     "slot": "",
+     "hands": true
+    },
+    "23": {
+     "row": 1,
+     "anchor": [
+      "left_hand",
+      "right_hand"
+     ],
+     "behind": [],
+     "slot": "",
+     "hands": true
+    },
+    "24": {
+     "row": 1,
+     "anchor": [
+      "left_hand",
+      "right_hand"
+     ],
+     "behind": [],
+     "slot": "",
+     "hands": true
     },
     "11": {
      "row": 2,
@@ -1228,7 +1341,33 @@
      ],
      "behind": [
       "u"
-     ]
+     ],
+     "slot": "",
+     "hands": true
+    },
+    "19": {
+     "row": 2,
+     "anchor": [
+      "left_hand",
+      "right_hand"
+     ],
+     "behind": [
+      "u"
+     ],
+     "slot": "",
+     "hands": true
+    },
+    "20": {
+     "row": 2,
+     "anchor": [
+      "left_hand",
+      "right_hand"
+     ],
+     "behind": [
+      "u"
+     ],
+     "slot": "",
+     "hands": true
     },
     "12": {
      "row": 2,
@@ -1238,7 +1377,9 @@
      ],
      "behind": [
       "u"
-     ]
+     ],
+     "slot": "",
+     "hands": true
     }
    },
    "also": [
@@ -1246,6 +1387,8 @@
      "row": 3,
      "anchor": "torso",
      "behind": [],
+     "slot": "chest",
+     "rank": 3,
      "hide": [
       "u"
      ]
@@ -1264,7 +1407,9 @@
       0
      ]
     }
-   }
+   },
+   "slot": "back",
+   "rank": 2
   },
   "pointer": {
    "zone": "right_hand",
@@ -1904,8 +2049,8 @@
       42
      ],
      [
-      29,
-      37
+      31,
+      8
      ],
      [
       31,
@@ -2212,8 +2357,8 @@
       50
      ],
      [
-      49,
-      37
+      41,
+      8
      ],
      [
       41,

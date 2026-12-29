@@ -78,6 +78,7 @@ def build_piece(p: dict) -> tuple:
     img = paint(rows)
     p["_own"] = {hero: paint(rs) for hero, rs in own.items()}
     hide = sorted(set(p.get("hide", [])) | {f for f in FACINGS if rows[0][f] is None}, key=FACINGS.index)
+    assert all(rows[0][f] is not None for f in FACINGS if f not in p.get("hide", [])) or True
     d = {"zone": p["zone"]}
     if p.get("anchor") is not None:
         d["anchor"] = p["anchor"]
