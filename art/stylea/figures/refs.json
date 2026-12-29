@@ -154,6 +154,150 @@
   "src/boss-kater-walk.jpg",
   "ref/pose-strike.png"
  ],
+ "de-projectmanager-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-projectmanager-design.png"
+ ],
+ "de-projectmanager-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-projectmanager-design.png",
+  "src/de-projectmanager-walk.jpg"
+ ],
+ "de-projectmanager-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-projectmanager-walk.jpg",
+  "ref/pose-strike.png"
+ ],
+ "de-scrum-master-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-scrum-master-design.png"
+ ],
+ "de-scrum-master-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-scrum-master-design.png",
+  "src/de-scrum-master-walk.jpg"
+ ],
+ "de-scrum-master-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-scrum-master-walk.jpg",
+  "ref/pose-strike.png"
+ ],
+ "de-developer-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-developer-design.png"
+ ],
+ "de-developer-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-developer-design.png",
+  "src/de-developer-walk.jpg"
+ ],
+ "de-developer-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-developer-walk.jpg",
+  "ref/pose-strike.png"
+ ],
+ "de-programmeur-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-programmeur-design.png"
+ ],
+ "de-programmeur-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-programmeur-design.png",
+  "src/de-programmeur-walk.jpg"
+ ],
+ "de-programmeur-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-programmeur-walk.jpg",
+  "ref/pose-strike.png"
+ ],
+ "de-recruiter-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-stagiair.png",
+  "ref/de-recruiter-design.png"
+ ],
+ "de-recruiter-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-stagiair.png",
+  "ref/de-recruiter-design.png",
+  "src/de-recruiter-walk.jpg"
+ ],
+ "de-recruiter-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-recruiter-walk.jpg",
+  "ref/pose-strike.png"
+ ],
+ "de-jurist-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-jurist-design.png"
+ ],
+ "de-jurist-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-jurist-design.png",
+  "src/de-jurist-walk.jpg"
+ ],
+ "de-jurist-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-jurist-walk.jpg",
+  "ref/pose-strike.png"
+ ],
+ "boss-ambitie-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-ambitie-design.png"
+ ],
+ "boss-ambitie-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-ambitie-design.png",
+  "src/boss-ambitie-walk.jpg"
+ ],
+ "boss-ambitie-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-ambitie-walk.jpg",
+  "ref/pose-strike.png"
+ ],
+ "de-moderator-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-moderator-design.png"
+ ],
+ "de-moderator-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-moderator-design.png",
+  "src/de-moderator-walk.jpg"
+ ],
+ "de-moderator-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-moderator-walk.jpg",
+  "ref/pose-strike.png"
+ ],
+ "boss-klant-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-klant-design.png"
+ ],
+ "boss-klant-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-klant-design.png",
+  "src/boss-klant-walk.jpg"
+ ],
+ "boss-klant-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-klant-walk.jpg",
+  "ref/pose-strike.png"
+ ],
  "picket-drum-walk": [
   "frames/frame-a-pixel-office.jpg",
   "ref/slice-pm.png",
@@ -362,6 +506,141 @@
   "src/boss-kater-act.jpg",
   "ref/pose-hurt.png"
  ],
+ "de-projectmanager-blow": [
+  "src/de-projectmanager-walk.jpg",
+  "src/de-projectmanager-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "de-projectmanager-side": [
+  "src/de-projectmanager-walk.jpg",
+  "src/de-projectmanager-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "de-projectmanager-hurt": [
+  "src/de-projectmanager-walk.jpg",
+  "src/de-projectmanager-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-scrum-master-blow": [
+  "src/de-scrum-master-walk.jpg",
+  "src/de-scrum-master-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "de-scrum-master-side": [
+  "src/de-scrum-master-walk.jpg",
+  "src/de-scrum-master-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "de-scrum-master-hurt": [
+  "src/de-scrum-master-walk.jpg",
+  "src/de-scrum-master-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-developer-blow": [
+  "src/de-developer-walk.jpg",
+  "src/de-developer-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "de-developer-side": [
+  "src/de-developer-walk.jpg",
+  "src/de-developer-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "de-developer-hurt": [
+  "src/de-developer-walk.jpg",
+  "src/de-developer-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-programmeur-blow": [
+  "src/de-programmeur-walk.jpg",
+  "src/de-programmeur-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "de-programmeur-side": [
+  "src/de-programmeur-walk.jpg",
+  "src/de-programmeur-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "de-programmeur-hurt": [
+  "src/de-programmeur-walk.jpg",
+  "src/de-programmeur-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-recruiter-blow": [
+  "src/de-recruiter-walk.jpg",
+  "src/de-recruiter-act.jpg",
+  "ref/pose-blow-lunge.png"
+ ],
+ "de-recruiter-side": [
+  "src/de-recruiter-walk.jpg",
+  "src/de-recruiter-act.jpg",
+  "ref/pose-side-lunge.png"
+ ],
+ "de-recruiter-hurt": [
+  "src/de-recruiter-walk.jpg",
+  "src/de-recruiter-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-jurist-blow": [
+  "src/de-jurist-walk.jpg",
+  "src/de-jurist-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "de-jurist-side": [
+  "src/de-jurist-walk.jpg",
+  "src/de-jurist-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "de-jurist-hurt": [
+  "src/de-jurist-walk.jpg",
+  "src/de-jurist-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "boss-ambitie-blow": [
+  "src/boss-ambitie-walk.jpg",
+  "src/boss-ambitie-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "boss-ambitie-side": [
+  "src/boss-ambitie-walk.jpg",
+  "src/boss-ambitie-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "boss-ambitie-hurt": [
+  "src/boss-ambitie-walk.jpg",
+  "src/boss-ambitie-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-moderator-blow": [
+  "src/de-moderator-walk.jpg",
+  "src/de-moderator-act.jpg",
+  "ref/pose-blow-slam.png"
+ ],
+ "de-moderator-side": [
+  "src/de-moderator-walk.jpg",
+  "src/de-moderator-act.jpg",
+  "ref/pose-side-slam.png"
+ ],
+ "de-moderator-hurt": [
+  "src/de-moderator-walk.jpg",
+  "src/de-moderator-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "boss-klant-blow": [
+  "src/boss-klant-walk.jpg",
+  "src/boss-klant-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "boss-klant-side": [
+  "src/boss-klant-walk.jpg",
+  "src/boss-klant-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "boss-klant-hurt": [
+  "src/boss-klant-walk.jpg",
+  "src/boss-klant-act.jpg",
+  "ref/pose-hurt.png"
+ ],
  "picket-drum-blow": [
   "src/picket-drum-walk.jpg",
   "src/picket-drum-act.jpg",
@@ -435,6 +714,30 @@
   "frames/frame-a-pixel-office.jpg",
   "src/boss-kater-walk.jpg"
  ],
+ "boss-ambitie-move-networking": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-ambitie-walk.jpg"
+ ],
+ "boss-ambitie-move-overtime_ring": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-ambitie-walk.jpg"
+ ],
+ "boss-ambitie-move-ambitie_dash": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-ambitie-walk.jpg"
+ ],
+ "boss-klant-move-klant_slam": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-klant-walk.jpg"
+ ],
+ "boss-klant-move-klant_yell": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-klant-walk.jpg"
+ ],
+ "boss-klant-move-ask_manager": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-klant-walk.jpg"
+ ],
  "boss-manager-mv-memo_ring": [
   "src/boss-manager-walk.jpg",
   "src/boss-manager-act.jpg",
@@ -469,6 +772,36 @@
   "src/boss-kater-walk.jpg",
   "src/boss-kater-act.jpg",
   "src/boss-kater-move-kater_nap.jpg"
+ ],
+ "boss-ambitie-mv-networking": [
+  "src/boss-ambitie-walk.jpg",
+  "src/boss-ambitie-act.jpg",
+  "src/boss-ambitie-move-networking.jpg"
+ ],
+ "boss-ambitie-mv-overtime_ring": [
+  "src/boss-ambitie-walk.jpg",
+  "src/boss-ambitie-act.jpg",
+  "src/boss-ambitie-move-overtime_ring.jpg"
+ ],
+ "boss-ambitie-mv-ambitie_dash": [
+  "src/boss-ambitie-walk.jpg",
+  "src/boss-ambitie-act.jpg",
+  "src/boss-ambitie-move-ambitie_dash.jpg"
+ ],
+ "boss-klant-mv-klant_slam": [
+  "src/boss-klant-walk.jpg",
+  "src/boss-klant-act.jpg",
+  "src/boss-klant-move-klant_slam.jpg"
+ ],
+ "boss-klant-mv-klant_yell": [
+  "src/boss-klant-walk.jpg",
+  "src/boss-klant-act.jpg",
+  "src/boss-klant-move-klant_yell.jpg"
+ ],
+ "boss-klant-mv-ask_manager": [
+  "src/boss-klant-walk.jpg",
+  "src/boss-klant-act.jpg",
+  "src/boss-klant-move-ask_manager.jpg"
  ],
  "de-klant-fix": [
   "src/de-klant-walk.jpg",
@@ -509,5 +842,47 @@
   "src/boss-kater-walk.jpg",
   "src/boss-kater-act.jpg",
   "src/boss-kater-mv-kater_nap.jpg"
+ ],
+ "de-programmeur-fix": [
+  "src/de-programmeur-walk.jpg",
+  "src/de-programmeur-act.jpg",
+  "src/de-programmeur-blow.png"
+ ],
+ "de-recruiter-fix": [
+  "src/de-recruiter-walk.jpg",
+  "src/de-recruiter-act.jpg",
+  "src/de-recruiter-blow.jpg"
+ ],
+ "de-recruiter-fix2": [
+  "src/de-recruiter-walk.jpg",
+  "src/de-recruiter-act.jpg",
+  "src/de-recruiter-side.jpg"
+ ],
+ "boss-ambitie-fix": [
+  "src/boss-ambitie-walk.jpg",
+  "src/boss-ambitie-act.jpg",
+  "src/boss-ambitie-blow.jpg"
+ ],
+ "de-moderator-fix": [
+  "src/de-moderator-walk.jpg",
+  "src/de-moderator-act.jpg",
+  "src/de-moderator-blow.jpg"
+ ],
+ "de-printer-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-printer-design.png"
+ ],
+ "de-printer-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-printer-design.png",
+  "src/de-printer-walk.jpg"
+ ],
+ "de-printer-move-printer_toner": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-printer-design.png",
+  "src/de-printer-walk.jpg"
  ]
 }

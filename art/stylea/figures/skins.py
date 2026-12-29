@@ -33,9 +33,10 @@ SICK = {
     "#7A4A3A": "#6C5949", "#B8765A": "#937A5D", "#E0A07A": "#C8B48E", "#F6C8A0": "#E0CBA3", "#FFE4C8": "#F4F1E8",
     "#3A2218": "#302A2F", "#5C3626": "#4B3F3A", "#86523A": "#6C5949", "#AE7450": "#937A5D", "#B88466": "#937A5D",
 }
-# A boss's late phase: skin name, the share of hit points under which it shows, a colour map.
+# A boss's late phase: skin name and a colour map (None: its saturated colours to greys); the share
+# of hit points at or under which it shows is the game's own (enemies.json `phase_sprite.below`).
 PHASE = {
-    "boss-purpose": ("grey", 0.5, None),
+    "boss-purpose": ("grey", None),
 }
 
 
@@ -82,6 +83,14 @@ def stage_one_ids() -> list:
     return [e["id"].replace("_", "-") for e in data["enemies"] if not e.get("boss") and "1" in e.get("variants", {})]
 
 
+def phase_below(fid: str) -> float:
+    data = json.loads(ENEMIES.read_text())
+    for e in data["enemies"]:
+        if e["id"].replace("_", "-") == fid:
+            return float(e.get("phase_sprite", {}).get("below", 0.5))
+    return 0.5
+
+
 def apply(ids=None) -> None:
     path = OUT / "figures.json"
     data = json.loads(path.read_text())
@@ -110,7 +119,8 @@ def apply(ids=None) -> None:
             skins["c1"] = sk
             m["variants"] = {"1": "c1"}
         if fid in PHASE:
-            name, below, cmap = PHASE[fid]
+            name, cmap = PHASE[fid]
+            below = phase_below(fid)
             cmap = cmap or _grey_map([OUT / rel for _, rel, _ in sheets])
             sk = {}
             for key, rel, glow in sheets:

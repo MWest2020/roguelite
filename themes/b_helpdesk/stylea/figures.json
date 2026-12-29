@@ -1,5 +1,5 @@
 {
- "_doc": "Style A's figures (art/stylea/figures/build.py writes this file; docs/reference/style-a.md \u00a76). Per figure: the sheet (three rows: s side facing right, d to the viewer, u from behind; `cols` columns), the cell, the foot point in a cell (the soles' middle; the sprite's lowest row is the row above foot y), the standing height, the stride (pixels the body travels per walk frame), the clips (clip -> columns) and, for what is possessed, a second sheet with only what glows. Clips: walk (eight), idle [ready stance, its breath], wind (a hero: [pull-back]; others: [way in, hold, hold'], the way in three ticks, then the holds alternate), strike [contact, the held contact's second drawing, the drawing between contact and recovery, recovery] (contact 4 ticks, then the two contact drawings alternate every 4 ticks while the strike lasts, the in-between 3 ticks, the recovery the rest), recover [the drawing between recovery and idle] (3 ticks before idle), hit [recoil, stagger, way back up], freed or down. A boss's other attacks are in \"moves\": per attack id its own sheet (and glow sheet), that sheet's cell and foot point, and its clips wind [way in, hold, hold'], strike (four drawings, as the clip strike) and recover (one); an attack not listed plays the figure's own clips. Heroes have anchors (art/stylea/figures/anchors.py): per zone and row the point in the cell, per column, where a worn item attaches (buffer pixels, cell coordinates).",
+ "_doc": "Style A's figures (art/stylea/figures/build.py writes this file; docs/reference/style-a.md \u00a76). Per figure: the sheet (three rows: s side facing right, d to the viewer, u from behind; `cols` columns), the cell, the foot point in a cell (the soles' middle; the sprite's lowest row is the row above foot y), the standing height, the stride (pixels the body travels per walk frame), the clips (clip -> columns) and, for what is possessed, a second sheet with only what glows. Clips: walk (eight), idle [ready stance, its breath], wind (a hero: [pull-back]; others: [way in, hold, hold'], the way in three ticks, then the holds alternate), strike [contact, the held contact's second drawing, the drawing between contact and recovery, recovery] (contact 4 ticks, then the two contact drawings alternate every 4 ticks while the strike lasts, the in-between 3 ticks, the recovery the rest), recover [the drawing between recovery and idle] (3 ticks before idle), hit [recoil, stagger, way back up], freed or down. A boss's other attacks are in \"moves\": per attack id its own sheet (and glow sheet), that sheet's cell and foot point, and its clips wind [way in, hold, hold'], strike (four drawings, as the clip strike) and recover (one); an attack not listed plays the figure's own clips. Heroes have anchors (art/stylea/figures/anchors.py): per zone and row the point in the cell, per column, where a worn item attaches (buffer pixels, cell coordinates). Phase 2 (art/stylea/figures/skins.py): `skins` (name -> sheet, glow and moves in the figure's own layout), `variants` (corruption stage -> skin) and `phase` ({below, skin}: a boss's look under that share of its hit points).",
  "figures": {
   "eerstelijns": {
    "sheet": "figures/eerstelijns.png",
@@ -21946,6 +21946,7 @@
      15
     ]
    },
+   "mirror_du": false,
    "glow": "figures/de-stagiair-glow.png",
    "variants": {
     "1": "c1"
@@ -22018,6 +22019,7 @@
     ]
    },
    "strike_loop": false,
+   "mirror_du": false,
    "glow": "figures/de-postbode-glow.png",
    "hand": {
     "s": [
@@ -22103,6 +22105,7 @@
      15
     ]
    },
+   "mirror_du": false,
    "glow": "figures/boss-manager-glow.png",
    "moves": {
     "memo_ring": {
@@ -22237,6 +22240,7 @@
      15
     ]
    },
+   "mirror_du": false,
    "glow": "figures/boss-hr-glow.png",
    "moves": {
     "form_burst": {
@@ -22475,6 +22479,1056 @@
       ]
      }
     }
+   }
+  },
+  "de-projectmanager": {
+   "sheet": "figures/de-projectmanager.png",
+   "class": "colleague",
+   "cell": [
+    72,
+    56
+   ],
+   "foot": [
+    36,
+    55
+   ],
+   "cols": 25,
+   "height": 50,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "strike_loop": false,
+   "glow": "figures/de-projectmanager-glow.png",
+   "hand": {
+    "s": [
+     24,
+     -29
+    ],
+    "d": [
+     -9,
+     -12
+    ],
+    "u": [
+     8,
+     -49
+    ]
+   },
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-projectmanager-c1.png",
+     "glow": "figures/de-projectmanager-glow.png"
+    }
+   }
+  },
+  "de-scrum-master": {
+   "sheet": "figures/de-scrum-master.png",
+   "class": "colleague",
+   "cell": [
+    88,
+    60
+   ],
+   "foot": [
+    44,
+    59
+   ],
+   "cols": 25,
+   "height": 50,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "strike_loop": false,
+   "glow": "figures/de-scrum-master-glow.png",
+   "hand": {
+    "s": [
+     29,
+     -26
+    ],
+    "d": [
+     -10,
+     -15
+    ],
+    "u": [
+     15,
+     -50
+    ]
+   },
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-scrum-master-c1.png",
+     "glow": "figures/de-scrum-master-glow.png"
+    }
+   }
+  },
+  "de-developer": {
+   "sheet": "figures/de-developer.png",
+   "class": "colleague",
+   "cell": [
+    76,
+    56
+   ],
+   "foot": [
+    38,
+    55
+   ],
+   "cols": 25,
+   "height": 49,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/de-developer-glow.png",
+   "hand": {
+    "s": [
+     30,
+     -29
+    ],
+    "d": [
+     -17,
+     -16
+    ],
+    "u": [
+     16,
+     -49
+    ]
+   },
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-developer-c1.png",
+     "glow": "figures/de-developer-glow.png"
+    }
+   }
+  },
+  "de-programmeur": {
+   "sheet": "figures/de-programmeur.png",
+   "class": "colleague",
+   "cell": [
+    84,
+    56
+   ],
+   "foot": [
+    42,
+    55
+   ],
+   "cols": 25,
+   "height": 50,
+   "stride": 2.5,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/de-programmeur-glow.png",
+   "hand": {
+    "s": [
+     27,
+     -27
+    ],
+    "d": [
+     -21,
+     -18
+    ],
+    "u": [
+     19,
+     -41
+    ]
+   },
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-programmeur-c1.png",
+     "glow": "figures/de-programmeur-glow.png"
+    }
+   }
+  },
+  "boss-ambitie": {
+   "sheet": "figures/boss-ambitie.png",
+   "class": "boss",
+   "cell": [
+    88,
+    80
+   ],
+   "foot": [
+    44,
+    79
+   ],
+   "cols": 25,
+   "height": 68,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/boss-ambitie-glow.png",
+   "moves": {
+    "ambitie_dash": {
+     "sheet": "figures/boss-ambitie-moves.png",
+     "glow": "figures/boss-ambitie-moves-glow.png",
+     "cell": [
+      72,
+      76
+     ],
+     "foot": [
+      36,
+      75
+     ],
+     "wind": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "strike": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "recover": [
+      9
+     ]
+    },
+    "networking": {
+     "sheet": "figures/boss-ambitie-moves.png",
+     "glow": "figures/boss-ambitie-moves-glow.png",
+     "cell": [
+      72,
+      76
+     ],
+     "foot": [
+      36,
+      75
+     ],
+     "wind": [
+      10,
+      11,
+      12,
+      13,
+      14
+     ],
+     "strike": [
+      15,
+      16,
+      17,
+      18
+     ],
+     "recover": [
+      19
+     ]
+    },
+    "overtime_ring": {
+     "sheet": "figures/boss-ambitie-moves.png",
+     "glow": "figures/boss-ambitie-moves-glow.png",
+     "cell": [
+      72,
+      76
+     ],
+     "foot": [
+      36,
+      75
+     ],
+     "wind": [
+      20,
+      21,
+      22,
+      23,
+      24
+     ],
+     "strike": [
+      25,
+      26,
+      27,
+      28
+     ],
+     "recover": [
+      29
+     ]
+    }
+   },
+   "hand": {
+    "s": [
+     25,
+     -40
+    ],
+    "d": [
+     -12,
+     -20
+    ],
+    "u": [
+     12,
+     -65
+    ]
+   }
+  },
+  "de-printer": {
+   "sheet": "figures/de-printer.png",
+   "class": "small",
+   "cell": [
+    40,
+    44
+   ],
+   "foot": [
+    20,
+    43
+   ],
+   "cols": 25,
+   "height": 40,
+   "stride": 2.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-printer-glow.png",
+   "moves": {
+    "printer_toner": {
+     "sheet": "figures/de-printer-moves.png",
+     "glow": "figures/de-printer-moves-glow.png",
+     "cell": [
+      52,
+      48
+     ],
+     "foot": [
+      26,
+      47
+     ],
+     "wind": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "strike": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "recover": [
+      9
+     ]
+    }
+   },
+   "hand": {
+    "s": [
+     15,
+     -20
+    ],
+    "d": [
+     0,
+     -17
+    ],
+    "u": [
+     0,
+     -30
+    ]
+   },
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-printer-c1.png",
+     "glow": "figures/de-printer-glow.png",
+     "moves": {
+      "printer_toner": {
+       "sheet": "figures/de-printer-moves-c1.png",
+       "glow": "figures/de-printer-moves-glow.png"
+      }
+     }
+    }
+   }
+  },
+  "de-recruiter": {
+   "sheet": "figures/de-recruiter.png",
+   "class": "colleague",
+   "cell": [
+    80,
+    56
+   ],
+   "foot": [
+    40,
+    55
+   ],
+   "cols": 25,
+   "height": 50,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/de-recruiter-glow.png",
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-recruiter-c1.png",
+     "glow": "figures/de-recruiter-glow.png"
+    }
+   }
+  },
+  "de-jurist": {
+   "sheet": "figures/de-jurist.png",
+   "class": "colleague",
+   "cell": [
+    80,
+    52
+   ],
+   "foot": [
+    40,
+    51
+   ],
+   "cols": 25,
+   "height": 48,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/de-jurist-glow.png",
+   "hand": {
+    "s": [
+     30,
+     -26
+    ],
+    "d": [
+     -9,
+     -21
+    ],
+    "u": [
+     14,
+     -46
+    ]
+   },
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-jurist-c1.png",
+     "glow": "figures/de-jurist-glow.png"
+    }
+   }
+  },
+  "de-moderator": {
+   "sheet": "figures/de-moderator.png",
+   "class": "colleague",
+   "cell": [
+    68,
+    60
+   ],
+   "foot": [
+    34,
+    59
+   ],
+   "cols": 25,
+   "height": 50,
+   "stride": 2.5,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/de-moderator-glow.png",
+   "hand": {
+    "s": [
+     26,
+     -19
+    ],
+    "d": [
+     -3,
+     -12
+    ],
+    "u": [
+     8,
+     -50
+    ]
+   },
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-moderator-c1.png",
+     "glow": "figures/de-moderator-glow.png"
+    }
+   }
+  },
+  "boss-klant": {
+   "sheet": "figures/boss-klant.png",
+   "class": "boss",
+   "cell": [
+    96,
+    76
+   ],
+   "foot": [
+    48,
+    75
+   ],
+   "cols": 25,
+   "height": 68,
+   "stride": 2.5,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/boss-klant-glow.png",
+   "moves": {
+    "ask_manager": {
+     "sheet": "figures/boss-klant-moves.png",
+     "glow": "figures/boss-klant-moves-glow.png",
+     "cell": [
+      72,
+      84
+     ],
+     "foot": [
+      36,
+      83
+     ],
+     "wind": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "strike": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "recover": [
+      9
+     ]
+    },
+    "klant_slam": {
+     "sheet": "figures/boss-klant-moves.png",
+     "glow": "figures/boss-klant-moves-glow.png",
+     "cell": [
+      72,
+      84
+     ],
+     "foot": [
+      36,
+      83
+     ],
+     "wind": [
+      10,
+      11,
+      12,
+      13,
+      14
+     ],
+     "strike": [
+      15,
+      16,
+      17,
+      18
+     ],
+     "recover": [
+      19
+     ]
+    },
+    "klant_yell": {
+     "sheet": "figures/boss-klant-moves.png",
+     "glow": "figures/boss-klant-moves-glow.png",
+     "cell": [
+      72,
+      84
+     ],
+     "foot": [
+      36,
+      83
+     ],
+     "wind": [
+      20,
+      21,
+      22,
+      23,
+      24
+     ],
+     "strike": [
+      25,
+      26,
+      27,
+      28
+     ],
+     "recover": [
+      29
+     ],
+     "hand": {
+      "s": [
+       29,
+       -47
+      ],
+      "d": [
+       -15,
+       -38
+      ],
+      "u": [
+       25,
+       -59
+      ]
+     }
+    }
+   },
+   "hand": {
+    "s": [
+     40,
+     -41
+    ],
+    "d": [
+     -22,
+     -27
+    ],
+    "u": [
+     28,
+     -59
+    ]
    }
   }
  }
