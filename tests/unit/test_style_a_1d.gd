@@ -163,7 +163,9 @@ func test_a_fan_leaves_the_hand_apart() -> void:
 				var age := f / 60.0
 				var at := d * (9.0 + sp * age) + StyleShots.release_shift(hv, d, StyleShots.FAN_R0 + 2.0 * StyleShots.FAN_STEP, age, sp)
 				var along := at.dot(d)
-				check(along >= back - 0.05, "%s at %d degrees, %.2f s: never back towards the body (%.2f after %.2f)" % [t, int(deg), age, along, back])
+				# (and it never stands still: at least 0.4 of the shot's speed, after the first frame)
+				if f > 0:
+					check(along - back >= 0.4 * sp / 60.0 - 0.05, "%s at %d degrees, %.2f s: it moves on (%.2f after %.2f)" % [t, int(deg), age, along, back])
 				back = along
 	# Flying at a hero close by, a dealt shot keeps only as much of its step as fits (ahead_fit): its
 	# picture never reaches the hero before the shot does, and never goes back. Hero 30 to 200
@@ -177,7 +179,8 @@ func test_a_fan_leaves_the_hand_apart() -> void:
 				var age := fr / 60.0
 				var x: float = StyleShots.FIRE_R + v * age
 				var drawn: float = x + StyleShots.release_shift(Vector2.ZERO, dir, ahead * f * GameView.A_K, age, v).x
-				check(drawn >= prev - 0.05, "v %d, hero %d away, %.2f s: never back" % [int(v), int(hero_at), age])
+				if fr > 0:
+					check(drawn - prev >= 0.4 * v / 60.0 - 0.05, "v %d, hero %d away, %.2f s: never back, never still" % [int(v), int(hero_at), age])
 				if drawn > x + 0.01:
 					check(drawn <= hero_at - StyleShots.HERO_CLEAR + 0.05, "v %d, hero %d away, %.2f s: the picture stays short of the hero while it is ahead (%.1f)" % [int(v), int(hero_at), age, drawn])
 				prev = drawn
