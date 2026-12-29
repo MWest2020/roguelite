@@ -12,7 +12,13 @@
    4.4
   ],
   "raise": 1.5,
-  "ready_own_legs": true
+  "ready_own_legs": true,
+  "w_s": [
+   6.8,
+   5.6
+  ],
+  "raise_u": 3.0,
+  "arm_u": 3.5
  },
  "drift": {
   "props": [
@@ -28,6 +34,454 @@
   ]
  },
  "ops": [
+  {
+   "tag": "sm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    0
+   ],
+   "legs": [
+    0,
+    0
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    46,
+    45
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "sm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    1
+   ],
+   "legs": [
+    0,
+    1
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    46,
+    45
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "sm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    2
+   ],
+   "legs": [
+    0,
+    2
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    46,
+    46
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "sm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    3
+   ],
+   "legs": [
+    0,
+    3
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    46,
+    47
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "sm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    4
+   ],
+   "legs": [
+    0,
+    4
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    46,
+    45
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "sm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    5
+   ],
+   "legs": [
+    0,
+    5
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    46,
+    45
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "sm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    6
+   ],
+   "legs": [
+    0,
+    6
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    46,
+    46
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "sm-profile",
+   "op": "graft",
+   "to": [
+    0,
+    7
+   ],
+   "legs": [
+    0,
+    7
+   ],
+   "upper": [
+    0,
+    8
+   ],
+   "cut": [
+    46,
+    47
+   ],
+   "dx": 0
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    0
+   ],
+   "box": [
+    -19,
+    -25,
+    -8,
+    -14
+   ],
+   "stays": "right",
+   "by": 2
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    0
+   ],
+   "box": [
+    9,
+    -25,
+    22,
+    -14
+   ],
+   "stays": "left",
+   "by": -2
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    1
+   ],
+   "box": [
+    -19,
+    -25,
+    -8,
+    -14
+   ],
+   "stays": "right",
+   "by": 1
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    1
+   ],
+   "box": [
+    9,
+    -25,
+    22,
+    -14
+   ],
+   "stays": "left",
+   "by": -1
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    3
+   ],
+   "box": [
+    -19,
+    -25,
+    -8,
+    -14
+   ],
+   "stays": "right",
+   "by": -1
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    3
+   ],
+   "box": [
+    9,
+    -25,
+    22,
+    -14
+   ],
+   "stays": "left",
+   "by": 1
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    4
+   ],
+   "box": [
+    -19,
+    -25,
+    -8,
+    -14
+   ],
+   "stays": "right",
+   "by": -2
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    4
+   ],
+   "box": [
+    9,
+    -25,
+    22,
+    -14
+   ],
+   "stays": "left",
+   "by": 2
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    5
+   ],
+   "box": [
+    -19,
+    -25,
+    -8,
+    -14
+   ],
+   "stays": "right",
+   "by": -1
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    5
+   ],
+   "box": [
+    9,
+    -25,
+    22,
+    -14
+   ],
+   "stays": "left",
+   "by": 1
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    7
+   ],
+   "box": [
+    -19,
+    -25,
+    -8,
+    -14
+   ],
+   "stays": "right",
+   "by": 1
+  },
+  {
+   "tag": "sm-swing",
+   "op": "shear",
+   "at": [
+    0,
+    7
+   ],
+   "box": [
+    9,
+    -25,
+    22,
+    -14
+   ],
+   "stays": "left",
+   "by": -1
+  },
+  {
+   "tag": "sm-profile",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ]
+   ],
+   "box": [
+    -24,
+    -13,
+    -6,
+    -11
+   ]
+  },
+  {
+   "tag": "sm-profile",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ]
+   ],
+   "box": [
+    11,
+    -13,
+    26,
+    -11
+   ]
+  },
   {
    "tag": "tone",
    "op": "shade",
@@ -78,6 +532,154 @@
     0,
     -1
    ]
+  },
+  {
+   "tag": "sm-fan-front",
+   "op": "paste",
+   "from": [
+    0,
+    10
+   ],
+   "box": [
+    -27,
+    -36,
+    -15,
+    -28
+   ],
+   "to": [
+    [
+     0,
+     10
+    ]
+   ],
+   "at": [
+    15,
+    -31
+   ]
+  },
+  {
+   "tag": "sm-fan-front",
+   "op": "erase",
+   "at": [
+    0,
+    10
+   ],
+   "box": [
+    -28,
+    -37,
+    -14,
+    -29
+   ],
+   "colours": [
+    "#FF8CC0",
+    "#7A4A3A",
+    "#14121C"
+   ]
+  },
+  {
+   "tag": "sm-fan-front",
+   "op": "recolour",
+   "at": [
+    0,
+    10
+   ],
+   "box": [
+    -28,
+    -30,
+    -20,
+    -25
+   ],
+   "map": {
+    "#FF8CC0": "#F6C8A0"
+   }
+  },
+  {
+   "tag": "sm-fan-front",
+   "op": "ink",
+   "at": [
+    0,
+    10
+   ]
+  },
+  {
+   "tag": "sm-fan-front",
+   "op": "cell",
+   "from": [
+    0,
+    10
+   ],
+   "to": [
+    0,
+    17
+   ],
+   "by": [
+    0,
+    1
+   ]
+  },
+  {
+   "tag": "sm-fan-front",
+   "op": "cell",
+   "from": [
+    0,
+    10
+   ],
+   "to": [
+    0,
+    23
+   ],
+   "by": [
+    -1,
+    0
+   ]
+  },
+  {
+   "tag": "sm-fan-front",
+   "op": "cell",
+   "from": [
+    0,
+    10
+   ],
+   "to": [
+    0,
+    24
+   ],
+   "by": [
+    -1,
+    1
+   ]
+  },
+  {
+   "tag": "sm-fan-front",
+   "op": "paste",
+   "from": [
+    0,
+    10
+   ],
+   "box": [
+    17,
+    -31,
+    27,
+    -24
+   ],
+   "to": [
+    [
+     0,
+     16
+    ]
+   ],
+   "at": [
+    15,
+    -24
+   ]
+  },
+  {
+   "tag": "no-sparks",
+   "op": "loose",
+   "at": [
+    0,
+    11
+   ]
   }
  ],
  "hand": {
@@ -94,5 +696,19 @@
    -50
   ]
  },
- "note": "The Scrum Master carries nothing; the pink tickets appear in his right hand in the windup and leave it in the first contact drawing (column 11), gone from the second (19): the game's shots are the tickets from there. Side blow and hurt: the walk's head on 11, 12, 18, 20 (the side sheet's face came out lighter); the recoil's lit cheek a ring smaller."
+ "note": "The Scrum Master carries nothing; his fan of pink tickets is in his FRONT hand from the way into the windup to the contact (gate round 1 of floor 2: the generated windup held it in the back hand while the front hand threw; the fan was moved to the front hand and the back arm left empty, the held windup's hold drawings are that drawing breathing), and leaves it in column 11, gone from 19: the game's shots are the tickets from there. Side walk: the ready stance's three-quarter upper body on the rig's legs with the bob (the generated walk bodies were square to the viewer), both arms swung by shear, wider legs so the passing frames keep two legs; the back walk lifts its feet and swings its arms more. Side blow and hurt: the walk's head on 11, 12, 18, 20; the recoil's lit cheek a ring smaller.",
+ "meta": {
+  "strike_loop": false
+ },
+ "src": {
+  "s": {
+   "12": "side:6"
+  },
+  "d": {
+   "13": "act:4"
+  },
+  "u": {
+   "13": "act:4"
+  }
+ }
 }

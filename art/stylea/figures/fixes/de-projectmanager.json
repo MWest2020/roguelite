@@ -427,6 +427,155 @@
     2,
     19
    ]
+  },
+  {
+   "tag": "pm-back-tablet",
+   "op": "recolour",
+   "at": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ]
+   ],
+   "box": [
+    -30,
+    -28,
+    30,
+    0
+   ],
+   "map": {
+    "#C8B48E": "#3A3F4E",
+    "#E0CBA3": "#3A3F4E",
+    "#937A5D": "#2B3140"
+   }
+  },
+  {
+   "tag": "pm-ticket-early",
+   "op": "paste",
+   "from": [
+    0,
+    10
+   ],
+   "box": [
+    -15,
+    -39,
+    -11,
+    -34
+   ],
+   "to": [
+    [
+     0,
+     16
+    ]
+   ],
+   "at": [
+    -19,
+    -23
+   ]
+  },
+  {
+   "tag": "no-sparks",
+   "op": "loose",
+   "at": [
+    0,
+    11
+   ]
   }
  ],
  "swap_head": {
@@ -438,6 +587,11 @@
  "src": {
   "s": {
    "18": "keep"
+  },
+  "u": {
+   "18": "keep",
+   "22": "keep",
+   "13": "act:4"
   }
  },
  "hand": {
@@ -454,8 +608,9 @@
    -49
   ]
  },
- "note": "The Project Manager's tablet is clutched to her chest by her left arm (walk and action sheets asked again for that, after the first pair put it in her right hand at the hip). Side walk: the ready stance's upper body on the rig's legs (graft, with the bob), the free arm swung by shear; the tablet laid back into the side drawings that lost it (16, 20, 12); the hit's way back up by rule (it held the tablet at the hip); the freed front drawing mirrored (it held it in the right hand). The ticket leaves the hand in column 11 and is gone from 19.",
+ "note": "The Project Manager's tablet is clutched to her chest by her left arm (walk and action sheets asked again for that, after the first pair put it in her right hand at the hip). Side walk: the ready stance's upper body on the rig's legs (graft, with the bob), the free arm swung by shear; the tablet laid back into the side drawings that lost it (16, 20, 12); the hit's way back up by rule (it held the tablet at the hip); the freed front drawing mirrored (it held it in the right hand). The ticket leaves the hand in column 11 and is gone from 19. Gate round 1 of floor 2: the ticket is in her throwing hand from the way into the windup and touches the fingertips at the contact; the contact shows once, then the hand empty (strike_loop false); from behind the tablet never shows (it is in front of her chest).",
  "meta": {
-  "mirror_du": false
+  "mirror_du": false,
+  "strike_loop": false
  }
 }

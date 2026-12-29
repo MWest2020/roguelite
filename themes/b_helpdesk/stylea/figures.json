@@ -22542,6 +22542,7 @@
     ]
    },
    "mirror_du": false,
+   "strike_loop": false,
    "glow": "figures/de-projectmanager-glow.png",
    "hand": {
     "s": [
@@ -22627,6 +22628,7 @@
      15
     ]
    },
+   "strike_loop": false,
    "glow": "figures/de-scrum-master-glow.png",
    "hand": {
     "s": [
