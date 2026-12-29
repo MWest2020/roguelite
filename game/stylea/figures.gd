@@ -171,17 +171,17 @@ uniform int level = 0;
 const int BAYER[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
 void fragment() {
 	ivec2 p = ivec2(floor(UV / TEXTURE_PIXEL_SIZE));
-	vec4 c = texture(TEXTURE, UV);
 	if (BAYER[(p.y % 4) * 4 + (p.x % 4)] < level) {
-		c.a = 0.0;
+		COLOR.a = 0.0;
 	}
-	COLOR = c * COLOR;
 }"
-## The hero's blink while nothing can hit it: the same drawing a step lighter, never see-through.
+## The hero's blink while nothing can hit it: the same drawing with its colours lit and its
+## outline kept, never see-through (the palette pass puts the lit colours on the palette).
 const LIT := "shader_type canvas_item;
 void fragment() {
-	vec4 c = texture(TEXTURE, UV);
-	COLOR = vec4(mix(c.rgb, vec3(1.0, 0.97, 0.9), 0.42), c.a) * COLOR;
+	// (the dark outline stays: the figure keeps its shape, its colours go pale)
+	float lum = dot(COLOR.rgb, vec3(0.3, 0.59, 0.11));
+	COLOR.rgb = mix(COLOR.rgb, vec3(1.0, 0.97, 0.9), 0.45 * smoothstep(0.1, 0.3, lum));
 }"
 ## Seconds a freed colleague takes to dissolve after its `freed` clip.
 const DISSOLVE_SECS := 0.4
@@ -229,7 +229,9 @@ static func wind_frame(n: int, ticks: int) -> int:
 ## Three: the contact, the way out (the recovery's first three ticks), the recovery. Four: the
 ## contact and a second contact that alternate every four ticks while the blow lasts, the way
 ## out, the recovery.
-static func strike_frame(n: int, recovering: bool, ticks: int) -> int:
+## `loops` false (figures.json `strike_loop`): the contact shows for four ticks, then the second
+## drawing holds until the recovery (a throw that is over does not keep coming back).
+static func strike_frame(n: int, recovering: bool, ticks: int, loops := true) -> int:
 	if n <= 1:
 		return 0
 	if n == 2:
@@ -237,7 +239,7 @@ static func strike_frame(n: int, recovering: bool, ticks: int) -> int:
 	if n == 3:
 		return (1 if ticks < 3 else 2) if recovering else 0
 	if not recovering:
-		return (ticks / 4) % 2
+		return (ticks / 4) % 2 if loops else (0 if ticks < 4 else 1)
 	return 2 if ticks < 3 else 3
 
 

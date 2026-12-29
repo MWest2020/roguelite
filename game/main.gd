@@ -5030,6 +5030,8 @@ var _a_freed_room: Object = null
 const A_SWING_TICKS := 14
 ## Ticks a boss's extra move shows its `recover` drawing after the blow.
 const A_MOVE_BACK := 6
+## World units a tick from which a blow carries its figure (a pounce, a dash): it faces that way.
+const A_FLY_STEP := 1.0
 ## Ticks of a throw made while walking (`clips.throw`): the arm back, out, and its return.
 const A_THROW_TICKS := 9
 ## Ticks between two turns of a hero that looks where it walks (where it aims, it turns at once).
@@ -5128,7 +5130,7 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	if _a_state.size() > 512:
 		_a_state.clear()
 	if not _a_state.has(id):
-		_a_state[id] = ["d", 0.0, false, "idle", 0, -1, -1, -1000, -1, StyleFigures.facing(), false, "", Vector2.ZERO]
+		_a_state[id] = ["d", 0.0, false, "idle", 0, -1, -1, -1000, -1, StyleFigures.facing(), false, "", Vector2.ZERO, false]
 	var st: Array = _a_state[id]
 	# The world holds (a hit-stop, a pause): the figure holds its frame, it does not fall to idle.
 	if not stepped and s.region_enabled and s.texture == _afig.texture(fid):
@@ -5143,6 +5145,7 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	var look_dead := StyleFigures.TURN_DEAD
 	var clip := "idle"
 	var fk := ((sim.tick + id * 7) / 36) % 2
+	var launch_k := -1
 	# The plant before a dart is a tell too (EnemyAnim.pick): the windup, facing where it will go.
 	var plants: bool = en.mp_s[k] == 2 and en.move_pat[k] == EnemyPool.MP_DART
 	var ph: int = EnemyPhase.WINDUP if plants else EnemyPhase.of(sim, k, moved)
@@ -5177,8 +5180,14 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 			st[8] = sim.tick
 		elif not recovering:
 			st[8] = -1
-		fk = StyleFigures.strike_frame(sn, recovering, sim.tick - int(st[8] if recovering else st[6]))
+		var fmeta := _afig.meta(fid)
+		var since_s: int = sim.tick - int(st[8] if recovering else st[6])
+		fk = StyleFigures.strike_frame(sn, recovering, since_s, bool(fmeta.get("strike_loop", true)))
 		st[7] = sim.tick
+		# (a long leap, figures.json `launch`: its push-off and stretch, three ticks each, before
+		# the contact drawings; shown in place of the strike, the facing logic still sees "strike")
+		if not recovering and since_s < 6 and (fmeta["clips"] as Dictionary).has("launch"):
+			launch_k = since_s / 3
 	else:
 		st[6] = -1
 		st[8] = -1
@@ -5215,13 +5224,28 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	# Now: from a windup's first tick until the blow's recovery is over the facing is locked;
 	# outside it a figure turns only for a hero clearly on the other side (TURN_DEAD), and at
 	# most once in TURN_TICKS.
+	# (each blow locks anew: a boss that chains its blows faces the hero at each windup's start.
+	# A blow that carries the figure across the room, a pounce or a dash, turns it once more, the
+	# way it flies, on the first tick it is under way.)
 	var facing: Array = st[9]
 	if clip == "wind" or clip == "strike" or clip == "recover":
-		if not st[10]:
+		var begins: bool = not st[10] or (clip == "wind" and st[3] != "wind") or (clip == "strike" and st[3] != "strike" and st[3] != "wind")
+		var flies: bool = clip == "strike" and not st[13] and moved and step.length_squared() >= A_FLY_STEP * A_FLY_STEP
+		if begins:
+			st[13] = false
+		# (a dart's plant learns where it will go a tick or two into the plant: the first ticks
+		# of a windup may still set the facing right, one frame at twenty a second)
+		var early: bool = clip == "wind" and int(st[5]) >= 0 and sim.tick - int(st[5]) < 3
+		if begins or flies or early:
 			StyleFigures.settle(facing)
-			StyleFigures.face(facing, look_dir, sim.tick, look_dead, 0)
+			# (a flight on a diagonal shows its side: the pounce and the dash read best there)
+			if flies and StyleFigures.view(step, "s") == "s":
+				facing[0] = "s"
+			StyleFigures.face(facing, step if flies else look_dir, sim.tick, 0.0 if flies else look_dead, 0)
 			StyleFigures.settle(facing)
 			st[10] = true
+			if flies:
+				st[13] = true
 	else:
 		st[10] = false
 		StyleFigures.face(facing, look_dir, sim.tick, look_dead, StyleFigures.TURN_TICKS)
@@ -5239,7 +5263,9 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		st[11] = mv
 	elif clip == "recover":
 		mv = str(st[11])
-	if mv.is_empty():
+	if mv.is_empty() and launch_k >= 0:
+		_afig.show(s, fid, st[0], "launch", launch_k, st[2])
+	elif mv.is_empty():
 		_afig.show(s, fid, st[0], clip, fk, st[2])
 	else:
 		_afig.show_move(s, fid, mv, st[0], clip, fk, st[2])
