@@ -4108,6 +4108,10 @@ func _render(stepped := true) -> void:
 	_trails.finish()
 	var en := sim.enemies
 	_held_now.clear()
+	# (phase 3: an outline over furniture is shown anew each frame by _a_ghost, for whom it is due)
+	for gs in _a_ghosts:
+		if gs != null:
+			gs.visible = false
 	for k in _enemy_sprites.size():
 		var s := _enemy_sprites[k]
 		_aim_sprites[k].visible = false
@@ -4129,6 +4133,7 @@ func _render(stepped := true) -> void:
 		if _afig != null:
 			if t < _afig_ids.size() and not _afig_ids[t].is_empty():
 				_a_enemy(k, t, _afig_ids[t], stepped)
+				_a_ghost(k, s, _afig_ids[t])
 				continue
 			if s.region_enabled:
 				StyleFigures.release(s)
@@ -5192,6 +5197,88 @@ func _a_hero_id() -> String:
 		return ""
 	var fid := StyleFigures.id_of(str(current_character().get("id", "")))
 	return fid if _afig.has(fid) else ""
+
+
+## Phase 3 (f4 gate: the Notification stood behind the mood board, all 25 pixels of it hidden; an
+## enemy the player cannot see is a readability bug, rule 8): a colleague that stands behind a solid
+## piece of furniture with at least A_GHOST_HIDDEN of its body behind it shows its outline over the
+## piece: a pixel of the enemy pink on its edge and a pixel of ink outside it, only where the
+## piece's own pixels are (the rest of the figure is seen anyway). One sprite per enemy slot, on
+## the furniture layer's node (over the y-sorted figures), the figure's own frame.
+const A_GHOST_HIDDEN := 0.5
+const A_GHOST_RIM := Color("#C22670")
+const A_GHOST := "shader_type canvas_item;
+uniform sampler2D piece : filter_nearest;
+uniform vec2 piece_at;
+uniform vec2 piece_size;
+uniform vec4 rim : source_color;
+uniform vec4 ink : source_color;
+varying vec2 world;
+void vertex() {
+	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+}
+void fragment() {
+	vec2 q = (world - piece_at) / piece_size;
+	if (q.x < 0.0 || q.y < 0.0 || q.x >= 1.0 || q.y >= 1.0 || texture(piece, q).a < 0.5) {
+		discard;
+	}
+	vec2 px = 1.0 / vec2(textureSize(TEXTURE, 0));
+	float a = texture(TEXTURE, UV).a;
+	float l = texture(TEXTURE, UV - vec2(px.x, 0.0)).a;
+	float r = texture(TEXTURE, UV + vec2(px.x, 0.0)).a;
+	float u = texture(TEXTURE, UV - vec2(0.0, px.y)).a;
+	float d = texture(TEXTURE, UV + vec2(0.0, px.y)).a;
+	if (a > 0.5 && min(min(l, r), min(u, d)) < 0.5) {
+		COLOR = rim;
+	} else if (a < 0.5 && max(max(l, r), max(u, d)) > 0.5) {
+		COLOR = ink;
+	} else {
+		discard;
+	}
+}"
+var _a_ghosts: Array[Sprite2D] = []
+var _a_ghost_shader: Shader = null
+
+
+## Phase 3: the outline of enemy slot `k` (its sprite `s`, figure `fid`) over the furniture that
+## hides it, or none.
+func _a_ghost(k: int, s: Sprite2D, fid: String) -> void:
+	if _props == null or not s.visible or s.modulate.a < 0.5 or not s.region_enabled:
+		return
+	var h := _afig.height(fid)
+	var w := h * 0.6
+	var body := Rect2(s.position.x - w / 2.0, s.position.y - h, w, h)
+	var piece: Sprite2D = _props.a_cover(body, s.position.y, A_GHOST_HIDDEN)
+	if piece == null:
+		return
+	while _a_ghosts.size() <= k:
+		_a_ghosts.append(null)
+	var g := _a_ghosts[k]
+	if g == null:
+		if _a_ghost_shader == null:
+			_a_ghost_shader = Shader.new()
+			_a_ghost_shader.code = A_GHOST
+		g = Sprite2D.new()
+		g.centered = false
+		g.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var m := ShaderMaterial.new()
+		m.shader = _a_ghost_shader
+		m.set_shader_parameter("rim", A_GHOST_RIM)
+		m.set_shader_parameter("ink", Color("#14121C"))
+		g.material = m
+		_props.add_child(g)
+		_a_ghosts[k] = g
+	g.texture = s.texture
+	g.region_enabled = true
+	g.region_rect = s.region_rect
+	g.offset = s.offset
+	g.flip_h = s.flip_h
+	g.position = s.position
+	var gm := g.material as ShaderMaterial
+	gm.set_shader_parameter("piece", piece.texture)
+	gm.set_shader_parameter("piece_at", piece.position + piece.offset)
+	gm.set_shader_parameter("piece_size", piece.texture.get_size())
+	g.visible = true
 
 
 ## Phase 2: ticks a summoned colleague takes to flicker in.
