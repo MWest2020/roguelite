@@ -671,6 +671,11 @@
   "src/de-recruiter-act.jpg",
   "src/de-recruiter-blow.jpg"
  ],
+ "boss-ambitie-fix": [
+  "src/boss-ambitie-walk.jpg",
+  "src/boss-ambitie-act.jpg",
+  "src/boss-ambitie-blow.jpg"
+ ],
  "de-printer-walk": [
   "frames/frame-a-pixel-office.jpg",
   "ref/slice-klant.png",

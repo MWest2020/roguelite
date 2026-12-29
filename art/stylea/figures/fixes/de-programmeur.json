@@ -28,10 +28,17 @@
   },
   "ready_own_legs": true,
   "edge": "#53595E",
-  "toe": "#3A3F4E"
+  "toe": "#3A3F4E",
+  "arm_d": 1.5,
+  "arm_u": 1.5
  },
  "drift": {
-  "props": []
+  "props": [
+   "#FFD0E4",
+   "#FF8CC0",
+   "#C22670",
+   "#7A1848"
+  ]
  },
  "idle": {
   "u": 7
@@ -73,6 +80,15 @@
   }
  },
  "ops": [
+  {
+   "tag": "freed-d",
+   "op": "flip",
+   "at": [
+    1,
+    14
+   ],
+   "note": "r2: the hand on his forehead is his right; the keyboard stays with his left"
+  },
   {
    "op": "art",
    "at": [
@@ -309,8 +325,8 @@
     14
    ],
    "at": [
-    10,
-    -25
+    6,
+    -20
    ]
   },
   {
@@ -552,8 +568,8 @@
     "..#hhhh#"
    ],
    "key": {
-    "c": "#C4C8CC",
-    "a": "#828C91",
+    "c": "#FFD0E4",
+    "a": "#FF8CC0",
     "h": "#E0A07A",
     "d": "#AE7450"
    }
@@ -595,8 +611,8 @@
     "..#hhhh#"
    ],
    "key": {
-    "c": "#C4C8CC",
-    "a": "#828C91",
+    "c": "#FFD0E4",
+    "a": "#FF8CC0",
     "h": "#E0A07A",
     "d": "#AE7450"
    }
@@ -638,8 +654,8 @@
     "..#hhhh#"
    ],
    "key": {
-    "c": "#C4C8CC",
-    "a": "#828C91",
+    "c": "#FFD0E4",
+    "a": "#FF8CC0",
     "h": "#E0A07A",
     "d": "#AE7450"
    }
@@ -681,8 +697,8 @@
     "..#hhhh#"
    ],
    "key": {
-    "c": "#C4C8CC",
-    "a": "#828C91",
+    "c": "#FFD0E4",
+    "a": "#FF8CC0",
     "h": "#E0A07A",
     "d": "#AE7450"
    }
@@ -708,6 +724,353 @@
      24
     ]
    ]
+  },
+  {
+   "tag": "keycap-pink",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ]
+   ],
+   "box": [
+    29,
+    -36,
+    42,
+    -16
+   ],
+   "map": {
+    "#828C91": "#FF8CC0",
+    "#6A7182": "#C22670",
+    "#99AFBA": "#FF8CC0",
+    "#C4C8CC": "#FFD0E4",
+    "#2B3140": "#7A1848",
+    "#3A3F4E": "#C22670",
+    "#56607A": "#C22670"
+   }
+  },
+  {
+   "tag": "keycap-pink",
+   "op": "art",
+   "at": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ]
+   ],
+   "pt": [
+    26,
+    -32
+   ],
+   "rows": [
+    "#####",
+    "#ppp#",
+    "#pqq#",
+    "#qqq#",
+    "#####"
+   ],
+   "key": {
+    "p": "#FFD0E4",
+    "q": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "keycap-pink",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "box": [
+    -34,
+    -26,
+    -23,
+    -4
+   ],
+   "map": {
+    "#828C91": "#FF8CC0",
+    "#6A7182": "#C22670",
+    "#99AFBA": "#FF8CC0",
+    "#C4C8CC": "#FFD0E4",
+    "#2B3140": "#7A1848",
+    "#3A3F4E": "#C22670",
+    "#56607A": "#C22670"
+   }
+  },
+  {
+   "tag": "keycap-pink",
+   "op": "art",
+   "at": [
+    [
+     1,
+     11
+    ]
+   ],
+   "pt": [
+    -28,
+    -32
+   ],
+   "rows": [
+    "#####",
+    "#ppp#",
+    "#pqq#",
+    "#qqq#",
+    "#####"
+   ],
+   "key": {
+    "p": "#FFD0E4",
+    "q": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "keycap-pink",
+   "op": "art",
+   "at": [
+    [
+     1,
+     19
+    ]
+   ],
+   "pt": [
+    -32,
+    -33
+   ],
+   "rows": [
+    "#####",
+    "#ppp#",
+    "#pqq#",
+    "#qqq#",
+    "#####"
+   ],
+   "key": {
+    "p": "#FFD0E4",
+    "q": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "keycap-pink",
+   "op": "art",
+   "at": [
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "pt": [
+    -22,
+    -26
+   ],
+   "rows": [
+    "#####",
+    "#ppp#",
+    "#pqq#",
+    "#qqq#",
+    "#####"
+   ],
+   "key": {
+    "p": "#FFD0E4",
+    "q": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "keycap-pink",
+   "op": "art",
+   "at": [
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ]
+   ],
+   "pt": [
+    19,
+    -27
+   ],
+   "rows": [
+    "#####",
+    "#ppp#",
+    "#pqq#",
+    "#qqq#",
+    "#####"
+   ],
+   "key": {
+    "p": "#FFD0E4",
+    "q": "#FF8CC0"
+   }
+  },
+  {
+   "tag": "keycap-pink",
+   "op": "recolour",
+   "at": [
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     19
+    ]
+   ],
+   "box": [
+    12,
+    -58,
+    30,
+    -45
+   ],
+   "map": {
+    "#828C91": "#FF8CC0",
+    "#6A7182": "#C22670",
+    "#99AFBA": "#FF8CC0",
+    "#C4C8CC": "#FFD0E4",
+    "#2B3140": "#7A1848",
+    "#3A3F4E": "#C22670",
+    "#56607A": "#C22670"
+   }
+  },
+  {
+   "tag": "eyes",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ],
+   "box": [
+    2,
+    -44,
+    13,
+    -33
+   ],
+   "map": {
+    "#85A2AB": "#2DE2C4"
+   }
   }
  ],
  "hand": {
@@ -746,5 +1109,6 @@
    "#3A3F4E": "#415161"
   }
  },
- "note_r1": "phase 2 gate round 1: the jumper and trousers one ramp step lighter (charcoal-blue: #53595E -> #6A7182, #415161 -> #56607A, #3A3F4E -> #415161, in that order) so he reads on the dark floor; the keyboard keeps its darks; the front strike's hand (columns 11, 19) drawn again as an open hand (it read as an orange splat)."
+ "note_r1": "phase 2 gate round 1: the jumper and trousers one ramp step lighter (charcoal-blue: #53595E -> #6A7182, #415161 -> #56607A, #3A3F4E -> #415161, in that order) so he reads on the dark floor; the keyboard keeps its darks; the front strike's hand (columns 11, 19) drawn again as an open hand (it read as an orange splat).",
+ "note_r2": "phase 2 gate round 2: a pink key cap (the shot's own colour) in the throwing hand from the windup to the contact, the flying key caps pink; the side lenses glow cyan; the front and back walks swing the free arm less (a stretched hand); front freed 14 mirrored so the keyboard stays in the hanging hand."
 }
