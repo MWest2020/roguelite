@@ -4257,6 +4257,8 @@ func _render(stepped := true) -> void:
 		fs.visible = true
 		fs.position = GameView.to_screen(sim.familiars[k][1]) + Vector2(0, 8)
 		if GameView.style_a:
+			# (no rim light round a familiar: its ink outline is enough)
+			fs.material = null
 			# (view only: clear of the hero and of each other, game/stylea/fx.gd)
 			# and on the floor beside him (his feet are PLAYER_FEET under his middle), not at his chest
 			fs.position = GameView.snap(StyleFx.familiar_spot(k, fs.position, GameView.to_screen(sim.player_pos) + Vector2(0, 8)) + Vector2(0, 10))
@@ -4986,6 +4988,7 @@ var _a_prow := "d"
 var _a_pleft := false
 var _a_pwalk := 0.0
 var _a_swing := 0
+var _a_recover := 0
 ## [sprite, seconds left, seconds in all, figure id, row] of the colleagues just freed.
 var _a_pclip := "idle"
 var _a_pfk := 0
@@ -5078,7 +5081,7 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	if _a_state.size() > 512:
 		_a_state.clear()
 	if not _a_state.has(id):
-		_a_state[id] = ["d", 0.0, false, "idle", 0, -1]
+		_a_state[id] = ["d", 0.0, false, "idle", 0, -1, -1, -1000, -1]
 	var st: Array = _a_state[id]
 	# The world holds (a hit-stop, a pause): the figure holds its frame, it does not fall to idle.
 	if not stepped and s.region_enabled and s.texture == _afig.texture(fid):
@@ -5099,16 +5102,36 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 			fk = 0
 		EnemyPhase.STRIKE:
 			clip = "strike"
-			fk = 0
+			fk = -1
 		EnemyPhase.RECOVER:
 			clip = "strike"
-			fk = 1
+			fk = -2
 		_:
 			if moved:
 				clip = "walk"
 				look_dir = step
 				st[1] += step.length() * GameView.SCALE / _afig.stride(fid)
 				fk = int(st[1])
+	# A strike may be two to four drawings (figures.json `strike`): the contact, a second contact
+	# that alternates with it while the blow lasts, the way out of it, the recovery. After the
+	# recovery a `recover` drawing, when the sheet has one, shows for three ticks before the idle.
+	if clip == "strike":
+		if st[3] != "strike" or int(st[6]) < 0:
+			st[6] = sim.tick
+		var sn: int = _afig.frames(fid, st[0], "strike").size()
+		var recovering := fk == -2
+		if recovering and int(st[8]) < 0:
+			st[8] = sim.tick
+		elif not recovering:
+			st[8] = -1
+		fk = StyleFigures.strike_frame(sn, recovering, sim.tick - int(st[8] if recovering else st[6]))
+		st[7] = sim.tick
+	else:
+		st[6] = -1
+		st[8] = -1
+		if (clip == "idle" or clip == "walk") and sim.tick - int(st[7]) < 3 and _afig.meta(fid)["clips"].has("recover"):
+			clip = "recover"
+			fk = 0
 	# A windup may be more than one drawing (figures.json `wind`): the first is the way into the
 	# pose (three ticks), the others alternate while it is held, so a held windup still lives.
 	if clip == "wind":
@@ -5124,7 +5147,7 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	var hurt: bool = en.hurt_tick[k] >= 0 and since >= 0 and since < hit_ticks
 	if hurt and (clip == "idle" or clip == "walk"):
 		clip = "hit"
-		fk = 0 if since * 5 < hit_ticks * 3 else 1
+		fk = StyleFigures.hit_frame(_afig.frames(fid, st[0], "hit").size(), since, hit_ticks)
 	if plants and en.mp_v[k].length_squared() > 0.01:
 		look_dir = en.mp_v[k]
 	st[0] = StyleFigures.view(look_dir, st[0])
@@ -5191,7 +5214,10 @@ func _a_player(fid: String, moved: Vector2, stepped: bool) -> void:
 		if not sim.ev_swings.is_empty() or (sim.ev_fired > 0 and not walking):
 			_a_swing = A_SWING_TICKS
 		else:
+			if _a_swing == 1:
+				_a_recover = 4
 			_a_swing = maxi(_a_swing - 1, 0)
+			_a_recover = maxi(_a_recover - 1, 0)
 		_a_pwalk = _a_pwalk + moved.length() * GameView.SCALE / _afig.stride(fid) if walking else 0.0
 	var clip := "idle"
 	var fk := (sim.tick / 36) % 2
@@ -5208,7 +5234,10 @@ func _a_player(fid: String, moved: Vector2, stepped: bool) -> void:
 			fk = 0
 		else:
 			clip = "strike"
-			fk = 0 if _a_swing > (A_SWING_TICKS - 3) / 2 else 1
+			fk = StyleFigures.swing_frame(_afig.frames(fid, _a_prow, "strike").size(), A_SWING_TICKS - 3 - _a_swing, A_SWING_TICKS - 3)
+	elif _a_recover > 0 and _afig.meta(fid)["clips"].has("recover"):
+		clip = "recover"
+		fk = 0
 	elif walking:
 		clip = "walk"
 		# (walking away from where it shoots: the steps run backwards)

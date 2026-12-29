@@ -109,6 +109,11 @@ func terminal_skin() -> String:
 	if skins.is_empty():
 		return "terminal"
 	var key := str(skins[Blink.salt(sim.floor_index + 7, sim.room_index + 3) % skins.size()])
+	# Style A (view only): the tall skins do not fit under the top bar or in front of a closet's
+	# low wall; where the terminal stands against a wall the low one (the laptop on its table)
+	# is taken when the theme has it.
+	if GameView.style_a and "terminal_c" in skins and _t("terminal_c") != null:
+		key = "terminal_c"
 	return key if _t(key) != null else "terminal"
 
 
@@ -328,12 +333,16 @@ func a_pieces() -> Array:
 	var floating := {}
 	for f in _floating:
 		floating[f[0]] = true
+	# (a computer that is hit shakes by a pixel: its light stays where it stands)
+	var rest := {}
+	for c in _computers:
+		rest[c[0]] = c[3]
 	for sp in _sprites:
 		if not is_instance_valid(sp) or not sp.visible or sp.get_parent() != sort_root or floating.has(sp) or not _a_keys.has(sp.texture):
 			continue
-		var rel := _a_rel(_a_keys[sp.texture])
+		var rel := _a_rel(_a_keys[sp.texture]).replace("-hit1", "").replace("-hit2", "")
 		if not rel.is_empty():
-			out.append([rel, sp.position + sp.offset, 1.4 if sp == _terminal and terminal_near() else 1.0])
+			out.append([rel, Vector2(rest.get(sp, sp.position)) + sp.offset, 1.4 if sp == _terminal and terminal_near() else 1.0])
 	return out
 
 

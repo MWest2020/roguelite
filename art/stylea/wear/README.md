@@ -75,6 +75,16 @@ After the third quality gate (29 Dec 2026):
 - **Head pieces sit in the hair** (two to three rows under its top, a dark row under a brim).
 - **Dark pieces** have a lighter rim on the top-left edge and one accent colour.
 
+After the fourth gate (29 Dec 2026):
+
+- **Back pieces from the side** reach 4 pixels in under the torso (they are drawn behind it), with
+  a `nudge` for Hank and Mike whose backs lie further out, so no floor shows behind the back.
+- **Jonathan's cup.** His sheet draws a coffee cup in his left hand (side and front rows). What
+  his left hand carries is laid over the cup by a `nudge` (`pieces_hands.CUP`), so the two do not
+  show side by side. A small piece does not cover all of it; a sheet without the cup would.
+- **Mutations** sit 3 pixels further in, so their roots are under the body.
+- The sheets have nineteen columns; `pieces_sheet.py` reads the count from `figures.json`.
+
 ## Rules (docs/reference/style-a.md)
 
 Palette colours only (`lib.LEGEND` refuses others), alpha 0 or 255, cells in multiples of 4, an

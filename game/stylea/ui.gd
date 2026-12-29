@@ -136,6 +136,55 @@ static func bezel(ci: CanvasItem, box: Rect2, bg: Color, edge: Color, inside := 
 	return scr
 
 
+## The look's figures (stylea/figures.json), opened once per theme pack, null when it has none.
+static var _figs: StyleFigures = null
+static var _figs_of: ThemePack = null
+static func figures(pack: ThemePack) -> StyleFigures:
+	if pack == null:
+		return null
+	if _figs_of != pack:
+		_figs_of = pack
+		_figs = StyleFigures.open(pack)
+	return _figs
+
+
+## A hero as the room draws it (the gate's fourth round: the menus showed the game's old strips):
+## the style A figure of character `ch` (theme.json characters.list) with its soles at the
+## layout point `feet`, `scale` times its pixels. `row` is the facing ("d" front, "s" side),
+## `clip` and `k` the frame. False when the look has no figure for it (draw the old strip).
+static func hero(ci: CanvasItem, pack: ThemePack, ch: Dictionary, feet: Vector2, row := "d", clip := "idle", k := 0, scale := 1) -> bool:
+	var f := figures(pack)
+	var id := StyleFigures.id_of(str(ch.get("id", "")))
+	if f == null or not f.has(id):
+		return false
+	var m := f.meta(id)
+	var src := f.region(id, row, clip, k)
+	var foot := Vector2(float(m["foot"][0]), float(m["foot"][1])) * PX * scale
+	ci.draw_texture_rect_region(f.texture(id), Rect2(GameView.snap(feet) - foot, src.size * scale), src)
+	return true
+
+
+## A hero's bust for a portrait: the head and shoulders of its front idle frame (28 x 26 of
+## its pixels), `scale` times, in a one-pixel frame of `edge` on `bg`, its top left at `at`.
+## Returns the framed size in layout units (zero when the look has no figure for it).
+static func bust(ci: CanvasItem, pack: ThemePack, ch: Dictionary, at: Vector2, scale := 2, bg := Color("#2B3140"), edge := Color("#C8B48E")) -> Vector2:
+	var f := figures(pack)
+	var id := StyleFigures.id_of(str(ch.get("id", "")))
+	if f == null or not f.has(id):
+		return Vector2.ZERO
+	var m := f.meta(id)
+	var cell := f.region(id, "d", "idle", 0)
+	var top := float(m["foot"][1]) - float(m.get("height", 50)) - 2.0
+	var src := Rect2(cell.position + Vector2(float(m["foot"][0]) - 14.0, top) * PX, Vector2(28, 26) * PX)
+	var o := GameView.snap(at)
+	var size := src.size * scale
+	ci.draw_rect(Rect2(o, size + Vector2(4, 4) * PX), Color("#14121C"))
+	ci.draw_rect(Rect2(o + Vector2(PX, PX), size + Vector2(2, 2) * PX), edge)
+	ci.draw_rect(Rect2(o + Vector2(2, 2) * PX, size), bg)
+	ci.draw_texture_rect_region(f.texture(id), Rect2(o + Vector2(2, 2) * PX, size), src)
+	return size + Vector2(4, 4) * PX
+
+
 ## A texture with its top left corner on a buffer pixel.
 static func tex(ci: CanvasItem, t: Texture2D, at: Vector2, tint := Color.WHITE) -> void:
 	if t == null:

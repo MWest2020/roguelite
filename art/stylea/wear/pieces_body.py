@@ -213,10 +213,23 @@ _55555555_<
     ^
 """))
 
-# The coffee stain on the shirt (no outline: it is in the cloth).
+# The coffee stain on the shirt: a dark blot with a drip (no outline: it is in the cloth).
 STAIN = {"key": "stain", "nudge": NECK_S, "rows": [{
-    "s": moved(G("67\n66\n.6", outline=False), 4, 0),
-    "d": moved(G(".66.\n6667\n.676\n..6.", outline=False), 3, 1),
+    "s": moved(G("""
+    677
+    787
+    678
+    .7.
+    .7.
+    """, outline=False), 5, 3),
+    "d": moved(G("""
+    .6776.
+    678876
+    787787
+    .7876.
+    ..7.7.
+    ..7...
+    """, outline=False), 3, 3),
     "u": None,
 }]}
 
@@ -224,6 +237,9 @@ STAIN = {"key": "stain", "nudge": NECK_S, "rows": [{
 # Seen from the side a pack is behind the figure and shows past the back; from the front it is
 # hidden but for what stands out over the shoulders; from behind it is in front.
 BACK = ["s", "d"]
+# From the side what is on the back reaches in under the torso (it is drawn behind it), so no
+# floor shows between the two; Hank's and Mike's backs lie further out from the anchor.
+BACK_S = {"sysadmin": {"s": [-3, 0]}, "eerstelijns": {"s": [-1, 0]}}
 
 # Two shoulder straps on the chest (a pack on the back seen from the front and the side), and
 # one strap across it (what is slung over one shoulder). Letters: the strap's light and shade.
@@ -288,8 +304,8 @@ xt5d
 pT5D
   ^
 """)
-MECHKEYS = {"key": "mechkeys", "anchor": "back", "behind": BACK, "also": STRAP, "rows": [{
-    "s": moved(MECH_EDGE, -8, -1), "d": moved(lean(MECH_UP, 3, -1), -9, -8), "u": moved(lean(MECH_UP, 3, 1), 7, -4)},
+MECHKEYS = {"key": "mechkeys", "nudge": BACK_S, "anchor": "back", "behind": BACK, "also": STRAP, "rows": [{
+    "s": moved(MECH_EDGE, -4, -1), "d": moved(lean(MECH_UP, 3, -1), -9, -8), "u": moved(lean(MECH_UP, 3, 1), 7, -4)},
     {k: (None if c is None else c.mirrored()) for k, c in sling("5d").items()}]}
 
 # The clicky keyboard: small, beige, worn level across the back; its ends show past the body
@@ -313,8 +329,8 @@ PBbbbe
 ebbbbE
   ^
 """)
-BEIGEKEYS = {"key": "beigekeys", "anchor": "back", "behind": BACK, "also": STRAP, "rows": [{
-    "s": moved(BEIGE_EDGE, -8, 4), "d": moved(BEIGE, 0, 5), "u": moved(BEIGE, 0, 6)}, straps("b", "e")]}
+BEIGEKEYS = {"key": "beigekeys", "nudge": BACK_S, "anchor": "back", "behind": BACK, "also": STRAP, "rows": [{
+    "s": moved(BEIGE_EDGE, -4, 4), "d": moved(BEIGE, 0, 5), "u": moved(BEIGE, 0, 6)}, straps("b", "e")]}
 
 # The shredder as a blunderbuss: a wooden stock, a steel barrel that flares, slung on a strap.
 BLUNDER = G("""
@@ -325,8 +341,8 @@ BLUNDER = G("""
 ..66.................TT
           ^
 """)
-BLUNDERBUSS = {"key": "blunderbuss", "anchor": "back", "behind": BACK, "also": STRAP, "rows": [{
-    "s": moved(turned(BLUNDER, -75), -6, -2), "d": moved(turned(BLUNDER, -55), 8, -12), "u": moved(turned(BLUNDER, -125), -2, 0)},
+BLUNDERBUSS = {"key": "blunderbuss", "nudge": BACK_S, "anchor": "back", "behind": BACK, "also": STRAP, "rows": [{
+    "s": moved(turned(BLUNDER, -75), -2, -2), "d": moved(turned(BLUNDER, -55), 8, -12), "u": moved(turned(BLUNDER, -125), -2, 0)},
     sling("67")]}
 
 # The cape: red, from the shoulders to the knees.
@@ -418,7 +434,7 @@ qrrr_____rrrq<
       ^
 """), "u": None}
 CAPE = {"key": "cape", "anchor": "neck", "behind": BACK, "also": [{"row": 1, "anchor": "neck", "behind": []}], "rows": [{
-    "s": moved(CAPE_S, -6, 1), "d": moved(CAPE_D, 0, 1), "u": moved(CAPE_U, 0, 1)}, COLLAR]}
+    "s": moved(CAPE_S, -4, 1), "d": moved(CAPE_D, 0, 1), "u": moved(CAPE_U, 0, 1)}, COLLAR]}
 
 # The towel (the four-day week): over one shoulder.
 TOWEL_U = G("""
@@ -468,44 +484,44 @@ SsssssssssssssssssssssTT
 .TTTTTTTTTTTTTTTTTTTTTT.
            ^
 """)
-PRINTERPACK = {"key": "printerpack", "anchor": "back", "behind": BACK, "also": STRAP, "rows": [{
-    "s": moved(PRINTER_S, -7, 1), "d": moved(PRINTER_D, 0, 0), "u": moved(PRINTER_U, 0, 2)}, straps("s", "T")]}
+PRINTERPACK = {"key": "printerpack", "nudge": BACK_S, "anchor": "back", "behind": BACK, "also": STRAP, "rows": [{
+    "s": moved(PRINTER_S, -3, 1), "d": moved(PRINTER_D, 0, 0), "u": moved(PRINTER_U, 0, 2)}, straps("s", "T")]}
 
-# The container: a blue shipping box strapped to the back.
+# The container: an orange shipping box strapped to the back.
 BOX_U = G("""
-aaaaaaaaaaaa
-aAuAuAuAuAuu
-aAuAuAuAuAuu<
-aAuAuAuAuAuu
-aAuAuAuAuAuu
-aAuAuAuAuAuU
-uuuuuuuuuuUU
+oooooooooooo
+oOnOnOnOnOnn
+oOnOnOnOnOnn<
+oOnOnOnOnOnn
+oOnOnOnOnOnn
+oOnOnOnOnOnN
+nnnnnnnnnnNN
      ^
 """)
 # (from the side a pack reaches in under the figure, so no gap shows behind a slim back)
 BOX_S = G("""
-aaaaaa
-aAuAuu
-aAuAuu<
-aAuAuu
-aAuAuu
-aAuAuU
-uuuuUU
+oooooo
+oOnOnn
+oOnOnn<
+oOnOnn
+oOnOnn
+oOnOnN
+nnnnNN
   ^
 """)
 BOX_D = G("""
-aaaaaaaaaaaaaaaaaaaaaaaa
-aAuAuAuAuAuAuAuAuAuAuAuu
-aAuAuAuAuAuAuAuAuAuAuAuu<
-aAuAuAuAuAuAuAuAuAuAuAuu
-aAuAuAuAuAuAuAuAuAuAuAuu
-aAuAuAuAuAuAuAuAuAuAuAuU
-aAuAuAuAuAuAuAuAuAuAuAuU
-uuuuuuuuuuuuuuuuuuuuuuUU
+oooooooooooooooooooooooo
+oOnOnOnOnOnOnOnOnOnOnOnn
+oOnOnOnOnOnOnOnOnOnOnOnn<
+oOnOnOnOnOnOnOnOnOnOnOnn
+oOnOnOnOnOnOnOnOnOnOnOnn
+oOnOnOnOnOnOnOnOnOnOnOnN
+oOnOnOnOnOnOnOnOnOnOnOnN
+nnnnnnnnnnnnnnnnnnnnnnNN
            ^
 """)
-CONTAINERPACK = {"key": "containerpack", "anchor": "back", "behind": BACK, "also": STRAP, "rows": [{
-    "s": moved(BOX_S, -7, 1), "d": moved(BOX_D, 0, 0), "u": moved(BOX_U, 0, 2)}, straps("a", "u")]}
+CONTAINERPACK = {"key": "containerpack", "nudge": BACK_S, "anchor": "back", "behind": BACK, "also": STRAP, "rows": [{
+    "s": moved(BOX_S, -3, 1), "d": moved(BOX_D, 0, 0), "u": moved(BOX_U, 0, 2)}, straps("o", "n")]}
 
 # Coffee pods on a bandolier: a strap from shoulder to hip, a pod every few pixels.
 STRAP_D = G("""

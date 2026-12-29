@@ -52,9 +52,10 @@ STRAP_D = stroke(16, 16, [(14, 0), (1, 13)], "67", (8, 7))
 STRAP_S = stroke(10, 14, [(1, 0), (8, 11)], "67", (3, 6))
 KEYBOARD = {
     "key": "keyboard", "anchor": "back", "behind": ["s", "d"],
+    "nudge": {"sysadmin": {"s": [-3, 0]}, "eerstelijns": {"s": [-1, 0]}},
     "rows": [
         # carried: upright on the back, leaning out over the shoulder
-        {"s": moved(lean(EDGE, 8, -1), -8, -3), "d": moved(lean(UPRIGHT, 3, 1), 9, -9), "u": moved(lean(UPRIGHT, 3, -1), -7, -5)},
+        {"s": moved(lean(EDGE, 8, -1), -4, -3), "d": moved(lean(UPRIGHT, 3, 1), 9, -9), "u": moved(lean(UPRIGHT, 3, -1), -7, -5)},
         # in both hands, level (the windup over the head; from the front and from behind the blow too)
         {"s": KEYS, "d": KEYS, "u": KEYS},
         # the blow seen from the side: held at its end, reaching forward
@@ -151,7 +152,7 @@ Lllllmm
 ..MMM..
 ^
 """)
-STRESSBALL = {"key": "stressball", "behind": ["u"], "rows": [{"s": BALL, "d": BALL, "u": BALL.mirrored()}]}
+STRESSBALL = {"key": "stressball", "nudge": {"hotdesker": {"s": [2, 0], "d": [-3, 0]}}, "behind": ["u"], "rows": [{"s": BALL, "d": BALL, "u": BALL.mirrored()}]}
 
 # ---------------------------------------------------------------- Vera's patch cable
 # A coil at the hip while she walks; her sheet's own strike frames draw the cable thrown

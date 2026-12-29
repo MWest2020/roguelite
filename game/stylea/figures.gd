@@ -138,6 +138,43 @@ static func wind_frame(n: int, ticks: int) -> int:
 	return 1 + ((ticks - 3) / 6) % (n - 1)
 
 
+## Which of a strike's `n` drawings shows. `ticks`: since the blow began, or, once the Core's
+## recovery began (`recovering`), since that. Two drawings: the contact, then the follow-through.
+## Three: the contact, the way out (the recovery's first three ticks), the recovery. Four: the
+## contact and a second contact that alternate every four ticks while the blow lasts, the way
+## out, the recovery.
+static func strike_frame(n: int, recovering: bool, ticks: int) -> int:
+	if n <= 1:
+		return 0
+	if n == 2:
+		return 1 if recovering else 0
+	if n == 3:
+		return (1 if ticks < 3 else 2) if recovering else 0
+	if not recovering:
+		return (ticks / 4) % 2
+	return 2 if ticks < 3 else 3
+
+
+## The hero's swing of `total` ticks over `n` drawings: contact, (second contact,) way out, recovery.
+static func swing_frame(n: int, t: int, total: int) -> int:
+	if n <= 1:
+		return 0
+	if n == 2:
+		return 0 if t * 2 < total else 1
+	if n == 3:
+		return 0 if t < 4 else (1 if t < 6 else 2)
+	return 0 if t < 3 else (1 if t < 5 else (2 if t < 7 else 3))
+
+
+## Which of a hit's `n` drawings shows `since` ticks into a hit that lasts `total`.
+static func hit_frame(n: int, since: int, total: int) -> int:
+	if n <= 1:
+		return 0
+	if n == 2:
+		return 0 if since * 5 < total * 3 else 1
+	return clampi(since * n / maxi(total, 1), 0, n - 1)
+
+
 ## Sets `s` (a pooled sprite of the game) to show a figure's frame; `left`: mirrored.
 func show(s: Sprite2D, id: String, row: String, clip: String, k: int, left: bool) -> void:
 	var t: Texture2D = _tex[id]

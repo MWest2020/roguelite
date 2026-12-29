@@ -7,6 +7,10 @@ from scipy import ndimage as ndi
 from lib import INK, RGB
 
 
+# The columns in which the hero falls and lies (no feet on the floor there).
+DOWN = (14, 15)
+
+
 def _shoe_mask(fig: dict, src: np.ndarray) -> np.ndarray:
     """The shoes in every frame of a sheet: the hero's shoe colours wherever they are part of
     something in the lowest third of the frame's figure."""
@@ -16,7 +20,7 @@ def _shoe_mask(fig: dict, src: np.ndarray) -> np.ndarray:
     # than the knees do (a trouser leg's colour is no shoe colour), over all three facings.
     low, knee = {}, {}
     for r in range(3):
-        for c in range(14):
+        for c in [k for k in range(fig["cols"]) if k not in DOWN]:
             cell = src[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw]
             for rows, count in ((cell[foot - 3:foot], low), (cell[foot - 18:foot - 8], knee)):
                 for p in rows.reshape(-1, 4):
@@ -42,7 +46,7 @@ def _shoe_mask(fig: dict, src: np.ndarray) -> np.ndarray:
                 # a shoe: small, and in the lower third of the figure
                 if part.sum() >= 3 and ys.min() >= rows.max() - 9:
                     keep |= part
-            if c < 14:
+            if c not in DOWN:
                 # And by shape (a walk built from parts draws a shoe in the leg's colours): the
                 # lowest three rows of whatever ends within eight rows of the figure's soles.
                 bottom = rows.max()
@@ -170,7 +174,7 @@ def _shirt(ramp: str, pattern):
                     step = 2 - min(2, int(3 * i / len(steps)))
                     letter = ramp[step]
                     p = pattern(x - tx, y - ty)
-                    if p is not None and step < 2:
+                    if p is not None:
                         letter = p
                     o[y, x] = (*RGB[letter], 255)
         return out
@@ -178,9 +182,9 @@ def _shirt(ramp: str, pattern):
 
 
 def _flowers(dx: int, dy: int):
-    if dy % 4 == 0 and (dx + dy // 4 * 2) % 5 == 0:
+    if dy % 3 == 0 and (dx + dy // 3 * 2) % 4 == 0:
         return "y"
-    if dy % 4 == 2 and (dx + 2 + dy // 4 * 2) % 5 == 0:
+    if dy % 3 == 1 and (dx + 2 + dy // 3 * 2) % 4 == 0:
         return "l"
     return None
 
