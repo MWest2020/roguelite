@@ -11,7 +11,7 @@ The spec is `docs/reference/style-a.md` (§5 sizes, §6 sheets, §7 animation, �
 | `rig.py` | the walks built from parts: side legs drawn by rule on the generated bodies, front and back legs and arms redrawn per phase from the standing frame (`"rig"` in `fixes/<id>.json`) |
 | `anchors.py` | the heroes' anchors (where a worn item attaches, per zone, row and column), written to `figures.json` with every build; `--check` draws them (`<id>-anchors.png`) |
 | `poseguide.py` | the pose guides (grey mannequins, reference images): `ref/pose-strike.png` for a `<id>-strike` picture, `ref/pose-blow-<kind>.png`, `ref/pose-side-<kind>.png` and `ref/pose-hurt.png` for the second pass's pictures |
-| `fixes/<id>.json` | hand fixes as data (frame order, mirrored frames, pixel edits, clips, cuts); `build.py` lists the keys |
+| `fixes/<id>.json` | hand fixes as data (frame order, mirrored frames, pixel edits, clips, cuts, where a pose comes from, `ops` on the finished sheet); `build.py` lists the keys |
 | `provenance.py`, `tries.json` | write `PROVENANCE.md` |
 
 ```sh
@@ -63,3 +63,36 @@ real proportions in the prompt (the head is two fifths of the height; "lean, fou
 small head); a pose guide fixes the layout and the scale; a figure whose walk sheet has eight a
 row may come back with eight a row (`mv_grid` in fixes picks the poses, or ask again); what is
 carried must be named in every pose's own text or it drops out when the arms fly.
+
+Phase 1b, third pass (motion gate 3: props, strikes from the front and from behind, held windups):
+
+- **Sheets of 25 columns.** 23 and 24 are the held pull-back's third and fourth drawings. Clips: `wind` is
+  [16, 10, 17, 23, 24] for what is possessed (the way in, then the four hold drawings, six ticks each, in a
+  loop) and [16, 10] for a hero (the way in, the pull-back). A boss's move has ten columns: `wind` five,
+  `strike` four, `recover` one.
+- **The hold drawings are made by rule** (`live()` in `build.py`), from the pull-back: a pixel of breath on
+  every other drawing, the violet tentacles a pixel up or out, and the raised limb with what it holds a
+  pixel, then two, further into the pull-back. What is thinner than a disc of radius four and not joined
+  to the body's bulk counts as a limb. fixes `"live": {"s": {"limb": false}}` (or `"dir"`, `"r"`, `"tent"`)
+  sets it per row, `"mv_live"` per move.
+- **Single poses drawn again**: `<id>-fix` (and `<id>-fix2`), rows of four, each row with its own view and
+  starting with the ready stance (the picture's scale is read from those). `FIX` in `prompts.py` holds the
+  texts. fixes `"src": {"u": {"10": "fix:2"}}` puts pose 2 (counted through the picture in reading order,
+  from 0) in column 10 of the back row; `"fix_rows": 3` for a picture of three rows; a boss's
+  `"mv_src": {attack: {row: {pose: "fix:n"}}}` does the same for a move's five poses (windup, blow, just
+  after, follow-through, way back up), and pose 5 there is the drawing between windup and blow: it becomes
+  the move's first strike drawing, the blow its second.
+- **Props are put right on the finished sheet** with fixes `"ops"` (`sheet_ops()` in `build.py` lists
+  them): a piece of one drawing laid in another (`paste`), a piece taken out (`erase`, `loose` for what
+  has left the hand), colours replaced in a box, a drawing mirrored in a move (`"mv_mirror"`). Boxes and
+  points count from the cell's foot point, so they hold when a cell grows. Only the figure's own pixels
+  are used. Scratch tools for writing them (zoom with coordinates, a box as letters) are not in the
+  repository; any image viewer that shows pixel coordinates does.
+- **One parcel.** The Mail Carrier holds one parcel: under the arm, in the throwing hand through the
+  windup, leaving the hand in the first contact drawing (column 11) and gone from the second (19): the
+  game's projectile is the parcel from there.
+- `"src"` may say `"keep"` for columns 18, 20, 21 and 22: the column is then made by rule from the ready
+  stance or the drawing beside it (a way back up that came out wrong).
+- The front and back walks: a little more arm swing (`"arm"`, 2.5), the lifted foot's sole through the
+  whole lift from behind, and for dark legs on the dark floor a lighter edge on each leg's lit side and a
+  lighter shoe top (`"edge"`, `"toe"` in `"rig"`).
