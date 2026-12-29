@@ -18,7 +18,9 @@
    5.6
   ],
   "raise_u": 3.0,
-  "arm_u": 3.5
+  "arm_u": 1.5,
+  "arm_d": 1.2,
+  "arm_w": 7
  },
  "drift": {
   "props": [
@@ -534,31 +536,15 @@
    ]
   },
   {
-   "tag": "sm-fan-front",
-   "op": "paste",
-   "from": [
-    0,
-    10
-   ],
-   "box": [
-    -27,
-    -36,
-    -15,
-    -28
-   ],
-   "to": [
-    [
-     0,
-     10
-    ]
-   ],
+   "tag": "no-sparks",
+   "op": "loose",
    "at": [
-    15,
-    -31
+    0,
+    11
    ]
   },
   {
-   "tag": "sm-fan-front",
+   "tag": "sm-card",
    "op": "erase",
    "at": [
     0,
@@ -568,7 +554,7 @@
     -28,
     -37,
     -14,
-    -29
+    -26
    ],
    "colours": [
     "#FF8CC0",
@@ -577,24 +563,7 @@
    ]
   },
   {
-   "tag": "sm-fan-front",
-   "op": "recolour",
-   "at": [
-    0,
-    10
-   ],
-   "box": [
-    -28,
-    -30,
-    -20,
-    -25
-   ],
-   "map": {
-    "#FF8CC0": "#F6C8A0"
-   }
-  },
-  {
-   "tag": "sm-fan-front",
+   "tag": "sm-card",
    "op": "ink",
    "at": [
     0,
@@ -602,7 +571,89 @@
    ]
   },
   {
-   "tag": "sm-fan-front",
+   "tag": "sm-card",
+   "op": "ink",
+   "at": [
+    0,
+    10
+   ]
+  },
+  {
+   "tag": "sm-card",
+   "op": "erase",
+   "at": [
+    0,
+    10
+   ],
+   "box": [
+    -24,
+    -31,
+    -15,
+    -23
+   ]
+  },
+  {
+   "tag": "sm-card",
+   "op": "art",
+   "at": [
+    0,
+    10
+   ],
+   "pt": [
+    -22,
+    -37
+   ],
+   "rows": [
+    ".####...",
+    "#OOOR#..",
+    "#ORRS#..",
+    "#RRSS#..",
+    ".####...",
+    ".#VTU#..",
+    ".#VTU#..",
+    ".#VTU#..",
+    "..#VTU#.",
+    "..#VTU#.",
+    "..#VTTU#",
+    "..#VVTTT",
+    "...#VTTT",
+    "...#TTTU",
+    "....####"
+   ],
+   "key": {
+    "O": "#F6C8A0",
+    "R": "#E0A07A",
+    "S": "#AE7450",
+    "V": "#3C9A48",
+    "T": "#22603A",
+    "U": "#16382B"
+   }
+  },
+  {
+   "tag": "sm-card",
+   "op": "art",
+   "at": [
+    0,
+    10
+   ],
+   "pt": [
+    16,
+    -28
+   ],
+   "rows": [
+    "#######",
+    "#aaaaa#",
+    "#abbba#",
+    "#aaaaa#",
+    "#######"
+   ],
+   "key": {
+    "a": "#FF8CC0",
+    "b": "#C22670"
+   }
+  },
+  {
+   "tag": "sm-card",
    "op": "cell",
    "from": [
     0,
@@ -618,7 +669,7 @@
    ]
   },
   {
-   "tag": "sm-fan-front",
+   "tag": "sm-card",
    "op": "cell",
    "from": [
     0,
@@ -634,7 +685,7 @@
    ]
   },
   {
-   "tag": "sm-fan-front",
+   "tag": "sm-card",
    "op": "cell",
    "from": [
     0,
@@ -650,36 +701,27 @@
    ]
   },
   {
-   "tag": "sm-fan-front",
-   "op": "paste",
-   "from": [
-    0,
-    10
-   ],
-   "box": [
-    17,
-    -31,
-    27,
-    -24
-   ],
-   "to": [
-    [
-     0,
-     16
-    ]
-   ],
-   "at": [
-    15,
-    -24
-   ]
-  },
-  {
-   "tag": "no-sparks",
-   "op": "loose",
+   "tag": "sm-card",
+   "op": "art",
    "at": [
     0,
-    11
-   ]
+    16
+   ],
+   "pt": [
+    12,
+    -23
+   ],
+   "rows": [
+    "#######",
+    "#aaaaa#",
+    "#abbba#",
+    "#aaaaa#",
+    "#######"
+   ],
+   "key": {
+    "a": "#FF8CC0",
+    "b": "#C22670"
+   }
   }
  ],
  "hand": {
@@ -696,7 +738,7 @@
    -50
   ]
  },
- "note": "The Scrum Master carries nothing; his fan of pink tickets is in his FRONT hand from the way into the windup to the contact (gate round 1 of floor 2: the generated windup held it in the back hand while the front hand threw; the fan was moved to the front hand and the back arm left empty, the held windup's hold drawings are that drawing breathing), and leaves it in column 11, gone from 19: the game's shots are the tickets from there. Side walk: the ready stance's three-quarter upper body on the rig's legs with the bob (the generated walk bodies were square to the viewer), both arms swung by shear, wider legs so the passing frames keep two legs; the back walk lifts its feet and swings its arms more. Side blow and hurt: the walk's head on 11, 12, 18, 20; the recoil's lit cheek a ring smaller.",
+ "note": "The Scrum Master carries nothing in the walk; in the windup he holds ONE crisp pink card in his front hand toward the target and cocks the back fist by his head (gate round 2 of floor 2: the generated fan of tickets in the back hand, then in the front hand as a blob with the back arm stuck out, read as a gesture at someone else; the card is drawn by hand, the cocked forearm too, the hold drawings are that drawing breathing). The card leaves the front hand in column 11 (nothing baked in front of the hand; the engine draws the shot). Side walk: the ready stance's three-quarter upper body on the rig's legs with the bob, both arms swung by shear, wider legs; the front and back walks swing the whole arm, a little (arm_w 7: the claws stay whole); the back walk lifts its feet. Side follow-through: the way back up. Front hit: the stagger (tentacles kept), back hit: the action sheet's flinch. Side blow and hurt: the walk's head on 11, 12, 18, 20; the recoil's lit cheek a ring smaller.",
  "meta": {
   "strike_loop": false
  },
@@ -705,7 +747,7 @@
    "12": "side:6"
   },
   "d": {
-   "13": "act:4"
+   "13": "hurt:2"
   },
   "u": {
    "13": "act:4"
