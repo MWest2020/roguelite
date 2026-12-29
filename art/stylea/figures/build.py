@@ -33,12 +33,14 @@ INK = (0x14, 0x12, 0x1C)
 # The figures are drawn in the first 96 colours of the palette (the ones that never change). What was added after them
 # (phase 1c: the in-between tones of the room's light) is the light's alone: a figure snapped to those came out greyer.
 FIGURE_COLOURS = 96
-CLASS_HEIGHT = {"hero": 50, "colleague": 50, "boss": 64}
-CLASS_RANGE = {"hero": (48, 52), "colleague": (46, 54), "boss": (60, 68)}
+CLASS_HEIGHT = {"hero": 50, "colleague": 50, "boss": 64, "small": 40}
+CLASS_RANGE = {"hero": (48, 52), "colleague": (46, 54), "boss": (60, 68), "small": (36, 44)}
 FIGURES = {
     "eerstelijns": "hero", "hotdesker": "hero", "sysadmin": "hero", "vera": "hero",
     "de-klant": "colleague", "de-stagiair": "colleague", "de-postbode": "colleague",
     "boss-manager": "boss", "boss-hr": "boss", "boss-kater": "boss",
+    # Phase 2, floor 2.
+    "boss-ambitie": "boss", "de-printer": "small",
 }
 # A figure's own height inside its class's range (the Intern is slight, the Manager tall).
 HEIGHT = {"de-stagiair": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49}
@@ -47,7 +49,8 @@ ORANGE = ["#FF9F1C", "#FFC56B", "#D9621A", "#ED812D", "#C45623"]
 AMBER = ["#C89440", "#D9A51E"]
 SKIP = {"de-klant": ORANGE, "de-stagiair": ORANGE + AMBER, "de-postbode": ORANGE, "boss-manager": ORANGE + AMBER,
         "boss-kater": ORANGE + AMBER, "boss-hr": AMBER + ORANGE[:2], "hotdesker": ORANGE + AMBER, "sysadmin": ORANGE + AMBER,
-        "vera": ORANGE[:2] + ORANGE[3:4] + ["#7A1848", "#C22670", "#5A1A26", "#9E2A36"]}
+        "vera": ORANGE[:2] + ORANGE[3:4] + ["#7A1848", "#C22670", "#5A1A26", "#9E2A36"],
+        "boss-ambitie": ORANGE + AMBER, "de-printer": ORANGE + AMBER}
 FACINGS = ["s", "d", "u"]
 # Columns past the sixteen of the first sheets (phase 1b, made by rule from the frames beside them):
 # 16 the way into the windup, 17 the windup's second hold drawing (it alternates with column 10
@@ -1310,6 +1313,50 @@ def rig_cfg(rg, facing, frames, palette):
     return cfg
 
 
+def waddle(stand, cfg, facing):
+    """Phase 2: the walk of a thing on two stubby feet (class "small": the Printer), made by rule from its standing pose
+    so the box, its face and its paper never change from frame to frame (a generated walk sheet of a box flickers in
+    every detail). fixes "waddle": {"feet": rows of feet under the body, "lift": pixels a foot lifts, "sink": pixels the
+    body drops when both feet are down}. The feet are the solid runs in the lowest `feet` rows, split at the gap between
+    them; one foot lifts (in the side row also a pixel forward) while the other stands, then the other: eight frames,
+    stand, lift A, A down ahead, both down (the body a pixel lower), lift B, B down, both down, stand."""
+    h, w = stand.shape[:2]
+    nf = int(cfg.get("feet", 5))
+    lift = int(cfg.get("lift", 2))
+    sink_ = int(cfg.get("sink", 1))
+    a = stand[..., 3] > 0
+    feet = np.zeros_like(a)
+    feet[h - nf:] = a[h - nf:]
+    xs = np.where(feet[h - nf:].any(0))[0]
+    # (two feet: split the columns at the widest gap, or in the middle of the run when they touch)
+    gaps = np.where(np.diff(xs) > 1)[0]
+    cut = (xs[gaps[np.argmax(np.diff(xs)[gaps])]] + 1) if len(gaps) else (xs.min() + xs.max() + 1) // 2
+    footA = feet.copy()
+    footA[:, cut:] = False           # the viewer's left foot (the far one in the side row)
+    footB = feet & ~footA
+    body = stand.copy()
+    body[feet] = 0
+    seq = [(0, 0, 0, 0), (lift, 0, 0, 0), (1, 0, 0, 1), (0, 0, sink_, 1), (0, lift, 0, 1), (0, 1, 0, 2), (0, 0, sink_, 2), (0, 0, 0, 0)]
+    out = []
+    fwd = 1 if facing == "s" else 0
+    for la, lb, sk, step in seq:
+        f = np.zeros((h, w + 2, 4), np.uint8)
+        def lay(part_mask, src, dy, dx):
+            ys, xs_ = np.where(part_mask)
+            ty, tx = ys - dy, xs_ + 1 + dx
+            ok = (ty >= 0) & (tx >= 0) & (tx < w + 2)
+            f[ty[ok], tx[ok]] = src[ys[ok], xs_[ok]]
+        # (in the side row the foot that lifts goes a pixel forward and stays there until the other one has come by)
+        dxa = fwd if step == 1 and la == 0 else (fwd if la else 0)
+        dxb = fwd if step == 2 and lb == 0 else (fwd if lb else 0)
+        lay(footA, stand, la, dxa if facing == "s" else 0)
+        lay(footB, stand, lb, dxb if facing == "s" else 0)
+        lay(body[..., 3] > 0, body, -sk, 0)
+        # (not cropped: every frame as tall as the stance, its lowest row the ground line, one column of air each side)
+        out.append(f)
+    return out
+
+
 def build_figure(fid, palette, check):
     cls = FIGURES[fid]
     fx_path = HERE / "fixes" / f"{fid}.json"
@@ -1617,6 +1664,14 @@ def build_figure(fid, palette, check):
             cols[r][23] = cols[r][24] = cols[r][17]
             if (r, 8) in at_x:
                 at_x[(r, 21)] = at_x[(r, 8)]
+    # Phase 2: a thing on two stubby feet walks by rule from its standing pose (waddle()).
+    if "waddle" in fx:
+        for r, facing in enumerate(FACINGS):
+            made = waddle(cols[r][8], fx["waddle"], facing)
+            for k in range(8):
+                cols[r][k] = ink(made[k], palette)
+                at_x[(r, k)] = at_x.get((r, 8), body_x(cols[r][8])) + 1
+        notes.append("walk by rule (waddle) from the standing pose")
     # One face for a row (1c): where the walk's head is another drawing than the ready stance's (a lighter face, other
     # shading), the walk takes the stance's head; a boss's moves take it too (build_moves). fixes "head_from_idle": ["s"].
     for facing in fx.get("head_from_idle", []):
@@ -1733,7 +1788,7 @@ def build_figure(fid, palette, check):
     if cls == "hero":
         # Where worn items attach, per row and column (anchors.py), from the sheet as it is written.
         meta["anchors"] = anchors_mod.anchors(px, cw, ch, foot, FACINGS)
-    if cls == "boss":
+    if cls == "boss" or list(SRC.glob(f"{fid}-move-*.*")):
         moves = build_moves(fid, palette, cols, fx, target, check, fw, {k: [ink(x, refpal) for x in v[0]] for k, v in extra.items()}, (px, cw, ch, foot))
         if moves:
             meta["moves"] = moves

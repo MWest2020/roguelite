@@ -497,6 +497,101 @@ def fix_text(name):
             + BLOW_END.format(keep=f.get("keep", KEEP[fid])))
 
 
+# ------------------------------------------------------------------ phase 2: floor 2 (29 Dec 2026)
+# The Ambitious Trainee (boss_ambitie): her main blow is kpi_fan (a fan of five KPI diamonds, thrown); networking (a call
+# to her network: two recruiters come), overtime_ring (a ring of sixteen shots all round her) and ambitie_dash (three
+# dashes in a row) are her extra moves. The clipboard is in her LEFT hand in every sprite; the right hand throws.
+FIGS["boss-ambitie"] = dict(cls="boss", size="one quarter", ref="slice-pm", costume=True,
+    who="'the Ambitious Trainee', a boss, taller and broader than an ordinary colleague: a young, driven woman with a HIGH red-brown ponytail, a bright red blazer over a cream top, dark charcoal trousers and dark shoes, a beige clipboard held against her chest in her LEFT hand in every sprite (always the left)." + POSSESSED_F,
+    wind="the right arm drawn far back behind the shoulder holding a fan of small white cards, about to throw them, the clipboard in the left hand",
+    strike1="the same right arm swept forward at full stretch, the small white cards fanning out of the hand",
+    strike2="the follow-through: the right arm across the body, leaning in, the ponytail swinging")
+STRIKES["boss-ambitie"] = throw("a fan of small white cards")
+BLOWS["boss-ambitie"] = ("throw", blow_throw(hand="the right hand", held=" holding a fan of small white cards", out="the small white cards fanning out of the hand (still touching the fingers)",
+                                             after=", the last white cards leaving the open hand", ready=", the clipboard held against her chest in her left hand",
+                                             rise=", the clipboard against her chest in the left hand"))
+KEEP["boss-ambitie"] = ("The beige clipboard stays in her LEFT hand, held against her chest, clearly visible, in EVERY sprite (from behind it shows at her left side); "
+                        "the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite; her high red-brown ponytail keeps its shape and colour. ")
+HURT_NOTE["boss-ambitie"] = " (the beige clipboard still in her left hand; the ponytail swinging)"
+MOVES["boss-ambitie"] = {
+    "networking": dict(wind="a black smartphone held to her ear with the RIGHT hand, calling, the mouth open, the clipboard against her chest in the left hand",
+                       strike="the right arm flung up high, the smartphone held up in it, waving people over, calling out loud, leaning forward",
+                       follow="the right hand with the phone lowered in front of her, a smug smile, the clipboard against her chest"),
+    "overtime_ring": dict(wind="hunched and coiled, both arms crossed tight over the chest, the clipboard pressed to her chest, the eyes wide, trembling with pressure",
+                          strike="bursting open: both arms flung wide open to both sides, the body stretched upright, the head thrown back, the clipboard in the left hand held out wide",
+                          follow="the arms still wide but dropping, panting, the shoulders sagging"),
+    "ambitie_dash": dict(wind="crouched LOW like a sprinter at the start, the knees bent deep, leaning far forward, the clipboard tucked under the left arm",
+                         strike="sprinting at full speed in a long stride, both feet off the ground, the body leaning steeply forward, the ponytail streaming behind, the clipboard under the left arm",
+                         follow="skidding to a stop, leaning back, heels dug in, the right arm out for balance, the clipboard under the left arm"),
+}
+MV["boss-ambitie"] = {
+    "networking": dict(wind="a black smartphone held to her ear with the RIGHT hand, calling, the mouth open, the clipboard against her chest in the left hand",
+                       strike="the right arm flung up high, the smartphone held up in it, waving people over, calling out loud, leaning forward (front view: the raised arm beside the head, the phone above it; back view: the arm up beside the head, the phone above it)",
+                       after="the right arm with the phone coming down to shoulder height, still calling",
+                       follow="the right hand with the phone lowered in front of her, a smug smile, the clipboard against her chest",
+                       rise="the phone going into the blazer pocket, straightening up, the clipboard against her chest"),
+    "overtime_ring": dict(wind="hunched and coiled, both arms crossed tight over the chest, the clipboard pressed to her chest, the eyes wide, trembling with pressure",
+                          strike="bursting open: both arms flung wide open to both sides, the body stretched upright, the head thrown back, the clipboard in the left hand held out wide",
+                          after="the arms still wide but dropping, the body starting to sag",
+                          follow="the arms low at the sides, panting, the shoulders sagging, the clipboard in the left hand",
+                          rise="straightening up, the clipboard coming back against her chest in the left hand"),
+    "ambitie_dash": dict(wind="crouched LOW like a sprinter at the start: the knees bent deep, leaning far forward, one foot scraping back, the clipboard tucked under the left arm",
+                         strike="sprinting at full speed in a long stride, both feet off the ground, the body leaning steeply forward, the ponytail streaming behind, the clipboard under the left arm (front view: the head and shoulders come at the viewer, large and low; back view: the body leans away up the screen, the sole of the back foot showing)",
+                         after="still running but braking: the front foot planted hard, the body rearing up, the right arm starting to spread",
+                         follow="skidding to a stop, leaning back, heels dug in, the right arm out for balance, the clipboard under the left arm",
+                         rise=UP + ", the clipboard against her chest"),
+}
+
+# The Printer (de_printer): a possessed office printer, no person. Its own words (the colleagues' text speaks of heads and
+# legs); class "small". Its walk is made by the build from its standing pose (a waddle on its two stubby feet, see
+# build.py "waddle"); the walk sheet is drawn anyway (the scale and the three views come from it). printer_feed (one paper
+# sheet, aimed) is its blow; printer_toner (ten toner puffs all round) a move of its own.
+PRINTER_WHO = ("The character is 'the Printer': a possessed office laser printer, a chunky light grey box with rounded edges, NOT a person, "
+               "no arms. Its front is a face: two glowing cyan eyes without pupils on a small dark display panel near the top, and below "
+               "them the paper output slot is its mouth, with a white sheet of paper sticking out of it like a tongue or teeth. A grey "
+               "paper tray at the bottom, two short stubby dark legs with round feet under the box, and two or three small dark violet "
+               "tentacles curling up from behind the lid. Costume and colours from the third image (the game's older sprite of this "
+               "printer: take ONLY its look and colours). ")
+PRINTER_STYLE = ("A pixel art sprite sheet for a 2D game, drawn in exactly the same pixel style and with the same coarse pixel size as the "
+                 "things inside the first reference image (a game screenshot: look at the office printers and computers there) and as the "
+                 "sprites in the second reference image (an approved sprite sheet of this game): crisp square pixels, no anti-aliasing, no "
+                 "blur, a one-pixel dark outline, three-step shading lit from the top left, a limited palette of slate, teal, violet, warm "
+                 "amber and hot pink plus the thing's own greys. ")
+PRINTER_ROWS = ("TOP row: SIDE VIEW, the printer facing RIGHT: we see its left side panel and, at the right edge, a little of the face turned a "
+                "bit toward the viewer. MIDDLE row: FRONT VIEW, the face toward the viewer. BOTTOM row: BACK VIEW, seen from behind: the back "
+                "panel with a power socket and a vent, NO face, the tentacles from behind the lid. All as seen from the game's high "
+                "three-quarter top-down camera. The design, colours and size are identical in all sprites. Background: one perfectly flat "
+                "solid pure green colour (#00FF00) everywhere, no shadows, no floor, no grid lines, no frames. No text, no numbers, no "
+                "labels, no letters on any paper.")
+PRINTER_LAYOUT = ("Lay out exactly TWENTY-FOUR sprites of this one printer in a grid of THREE rows and EIGHT columns (eight sprites in every "
+                  "row, count them), widely and evenly spaced, never touching, all at exactly the same small scale (each sprite about one "
+                  "seventh of the image height, so the sheet is mostly empty background), each row standing on its own ground line. ")
+OWN = {
+    "de-printer-walk": PRINTER_STYLE + PRINTER_WHO + PRINTER_LAYOUT +
+        ("Every row is one eight-frame WADDLE cycle, in order: 1 standing on both feet; 2 the right foot lifted a little, the box tilted a "
+         "hair to the left; 3 the right foot set down a little ahead; 4 both feet down, the box a pixel lower; 5 the left foot lifted a "
+         "little, the box tilted a hair to the right; 6 the left foot set down ahead; 7 both feet down, the box a pixel lower; 8 standing "
+         "again. The box itself, its face and its paper stay EXACTLY the same in all eight; only the feet and a one-pixel tilt change. ")
+        + PRINTER_ROWS,
+    "de-printer-act": PRINTER_STYLE + PRINTER_WHO + "The FOURTH image is this printer's own walk sheet: the same design, size and pixel size exactly. " + PRINTER_LAYOUT +
+        ("In every row the eight poses are, in order: 1 standing still on both feet; 2 the windup: the box leaning BACK on its heels, the "
+         "lid lifted a crack, the paper slot mouth opened wide and a white sheet of paper half fed out, the eyes narrowed; 3 the shot: the "
+         "box lurching FORWARD, a white sheet of paper shooting straight out of the mouth slot (still touching the slot), the eyes wide; 4 "
+         "the follow-through: the box rocking back level, the slot empty and closing, a tiny curl of paper; 5 flinching from a hit: the "
+         "box jolted backward and tipped, the eyes shut tight, the feet off balance; 6 freed and dazed: NOT possessed any more: no "
+         "tentacles, the display shows two plain dark dot eyes, the box tilted, a little wobbly; 7 freed and calm: not possessed, no "
+         "tentacles, standing level, a small green ready light on the display, the paper neatly in the tray; 8 standing still again "
+         "exactly as in pose 1. ") + PRINTER_ROWS,
+    "de-printer-move-printer_toner": PRINTER_STYLE + PRINTER_WHO + "The FOURTH image is this printer's own walk sheet: the same design, size and pixel size exactly. " +
+        ("Lay out exactly NINE sprites of this one printer in a grid of THREE rows and THREE columns, widely and evenly spaced, never "
+         "touching, all at exactly the same scale (each sprite about one seventh of the image height), each row standing on its own ground "
+         "line. In every row the three poses are, in order: 1 the windup: the box swelling and straining, crouched low on bent feet, the "
+         "lid bulging up, the eyes squeezed, shaking; 2 the burst: the lid flung wide open, the box stretched up on its toes, small dark "
+         "grey toner puffs bursting out of the open lid in all directions (every puff small and whole); 3 the follow-through: the lid "
+         "dropping shut, the box sagging low, a last small grey puff from the lid. ") + PRINTER_ROWS,
+}
+
+
 def main():
     refs = {"_doc": "The reference pictures each sheet was generated with (gen.sh passes them to the image model, in this order). `frames/` is docs/images/art-overhaul/ (style frame A); `ref/slice-*.png` is a crop of the slice's approved sheet of that kind (art/slices/src/a-*.jpg, its first two columns: the proportions and the hand); `ref/<id>-design.png` is the game's own older sprite (mkrefs.py), for the costume only; `src/` is an earlier picture here."}
     for fid, f in FIGS.items():
@@ -537,6 +632,11 @@ def main():
     for name, f in FIX.items():
         (HERE / "prompts" / f"{name}.txt").write_text(fix_text(name) + "\n")
         refs[name] = [f"src/{f['fid']}-walk.jpg", f"src/{f['fid']}-act.jpg", "src/" + next(HERE.glob(f"src/{f['fid']}-{f['ref']}.*")).name]
+    for name, text in OWN.items():
+        (HERE / "prompts" / f"{name}.txt").write_text(text + "\n")
+    refs["de-printer-walk"] = ["frames/frame-a-pixel-office.jpg", "ref/slice-klant.png", "ref/de-printer-design.png"]
+    refs["de-printer-act"] = refs["de-printer-walk"] + ["src/de-printer-walk.jpg"]
+    refs["de-printer-move-printer_toner"] = refs["de-printer-act"]
     (HERE / "refs.json").write_text(json.dumps(refs, indent=1) + "\n")
 
 

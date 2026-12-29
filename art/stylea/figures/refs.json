@@ -154,6 +154,22 @@
   "src/boss-kater-walk.jpg",
   "ref/pose-strike.png"
  ],
+ "boss-ambitie-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-ambitie-design.png"
+ ],
+ "boss-ambitie-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-ambitie-design.png",
+  "src/boss-ambitie-walk.jpg"
+ ],
+ "boss-ambitie-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-ambitie-walk.jpg",
+  "ref/pose-strike.png"
+ ],
  "eerstelijns-blow": [
   "src/eerstelijns-walk.jpg",
   "src/eerstelijns-act.jpg",
@@ -314,6 +330,21 @@
   "src/boss-kater-act.jpg",
   "ref/pose-hurt.png"
  ],
+ "boss-ambitie-blow": [
+  "src/boss-ambitie-walk.jpg",
+  "src/boss-ambitie-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "boss-ambitie-side": [
+  "src/boss-ambitie-walk.jpg",
+  "src/boss-ambitie-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "boss-ambitie-hurt": [
+  "src/boss-ambitie-walk.jpg",
+  "src/boss-ambitie-act.jpg",
+  "ref/pose-hurt.png"
+ ],
  "boss-manager-move-memo_ring": [
   "frames/frame-a-pixel-office.jpg",
   "src/boss-manager-walk.jpg"
@@ -341,6 +372,18 @@
  "boss-kater-move-kater_nap": [
   "frames/frame-a-pixel-office.jpg",
   "src/boss-kater-walk.jpg"
+ ],
+ "boss-ambitie-move-networking": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-ambitie-walk.jpg"
+ ],
+ "boss-ambitie-move-overtime_ring": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-ambitie-walk.jpg"
+ ],
+ "boss-ambitie-move-ambitie_dash": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-ambitie-walk.jpg"
  ],
  "boss-manager-mv-memo_ring": [
   "src/boss-manager-walk.jpg",
@@ -376,6 +419,21 @@
   "src/boss-kater-walk.jpg",
   "src/boss-kater-act.jpg",
   "src/boss-kater-move-kater_nap.jpg"
+ ],
+ "boss-ambitie-mv-networking": [
+  "src/boss-ambitie-walk.jpg",
+  "src/boss-ambitie-act.jpg",
+  "src/boss-ambitie-move-networking.jpg"
+ ],
+ "boss-ambitie-mv-overtime_ring": [
+  "src/boss-ambitie-walk.jpg",
+  "src/boss-ambitie-act.jpg",
+  "src/boss-ambitie-move-overtime_ring.jpg"
+ ],
+ "boss-ambitie-mv-ambitie_dash": [
+  "src/boss-ambitie-walk.jpg",
+  "src/boss-ambitie-act.jpg",
+  "src/boss-ambitie-move-ambitie_dash.jpg"
  ],
  "de-klant-fix": [
   "src/de-klant-walk.jpg",
@@ -416,5 +474,22 @@
   "src/boss-kater-walk.jpg",
   "src/boss-kater-act.jpg",
   "src/boss-kater-mv-kater_nap.jpg"
+ ],
+ "de-printer-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-printer-design.png"
+ ],
+ "de-printer-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-printer-design.png",
+  "src/de-printer-walk.jpg"
+ ],
+ "de-printer-move-printer_toner": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-printer-design.png",
+  "src/de-printer-walk.jpg"
  ]
 }
