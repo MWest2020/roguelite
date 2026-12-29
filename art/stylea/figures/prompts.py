@@ -639,6 +639,23 @@ PRINTER_ROWS = ("TOP row: SIDE VIEW, the printer facing RIGHT: we see its left s
 PRINTER_LAYOUT = ("Lay out exactly TWENTY-FOUR sprites of this one printer in a grid of THREE rows and EIGHT columns (eight sprites in every "
                   "row, count them), widely and evenly spaced, never touching, all at exactly the same small scale (each sprite about one "
                   "seventh of the image height, so the sheet is mostly empty background), each row standing on its own ground line. ")
+# Gate round 2 (29 Dec): single poses drawn again with one anchor per prop: the clipboard in her LEFT hand against her
+# chest (from the side: the NEAR hand), the right hand (from the side: the FAR hand) holds the phone or the cards.
+FIX["boss-ambitie-fix"] = dict(fid="boss-ambitie", ref="blow", rows=[
+    ("s", ["{ready}",
+           "calling her network: the FAR right arm (behind her body) flung up high, a black smartphone held up in that far hand above and behind her head, her mouth open calling; the NEAR left hand keeps the beige clipboard pressed flat against her chest",
+           "just after: the far right hand with the black phone coming down beside her head at shoulder height, still calling; the near left hand keeps the beige clipboard against her chest",
+           "flinching from a hit: the shoulders pulled up, the head turned away and down, the eyes shut, the far right fist pulled up in front of her chin; the near left hand clutches the beige clipboard tight against her chest; only TWO hands"]),
+    ("d", ["{ready}",
+           "flinching from a hit, facing the viewer: the shoulders pulled up, the head turned to one side and down, the eyes shut, the right fist (on the picture's left) pulled up in front of her chin; the left hand (on the picture's right) clutches the beige clipboard tight against her chest; only TWO hands, the violet tentacles still behind the collar",
+           "folding the cards away after a throw: the right hand (on the picture's left) low at her right hip holding a small closed stack of white cards; the left hand (on the picture's right) holds the beige clipboard against her chest",
+           "the throw straight at the viewer: the right hand (on the picture's left) thrust low at belly height holding a wide fan of white cards, drawn large; the left hand (on the picture's right) holds the beige clipboard against her chest"]),
+    ("u", ["{ready} (seen from behind)",
+           "flinching from a hit seen from behind: the shoulders pulled up, the head sunk between them, the elbows in; the beige clipboard in her LEFT hand (the picture's left side) clutched to her side",
+           "the way back up seen from behind: half upright, the knees still bent, the beige clipboard in her LEFT hand (the picture's left side)",
+           "standing seen from behind, the beige clipboard in her LEFT hand (the picture's left side), the right arm loose"]),
+])
+
 OWN = {
     "de-printer-walk": PRINTER_STYLE + PRINTER_WHO + PRINTER_LAYOUT +
         ("Every row is one eight-frame WADDLE cycle, in order: 1 standing on both feet; 2 the right foot lifted a little, the box tilted a "

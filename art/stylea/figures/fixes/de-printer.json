@@ -4,9 +4,9 @@
   "lift": 3,
   "sink": 1,
   "lift_d": 2,
-  "sink_d": 0,
+  "sink_d": 1,
   "lift_u": 2,
-  "sink_u": 0
+  "sink_u": 1
  },
  "no_headlock": [
   "s",
@@ -1011,7 +1011,488 @@
    "map": {
     "#A8F0FF": "#00E5FF"
    }
+  },
+  {
+   "tag": "freed",
+   "op": "cell",
+   "from": [
+    0,
+    8
+   ],
+   "to": [
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ]
+   ]
+  },
+  {
+   "tag": "freed",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ]
+   ],
+   "box": [
+    -20,
+    -44,
+    20,
+    -36
+   ]
+  },
+  {
+   "tag": "freed",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ]
+   ],
+   "box": [
+    -20,
+    -44,
+    20,
+    -20
+   ],
+   "colours": [
+    "#483B58",
+    "#75617F"
+   ]
+  },
+  {
+   "tag": "freed",
+   "op": "loose",
+   "at": [
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ]
+   ]
+  },
+  {
+   "tag": "freed",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ]
+   ],
+   "box": [
+    -20,
+    -44,
+    20,
+    0
+   ],
+   "map": {
+    "#00E5FF": "#2B3140",
+    "#A8F0FF": "#2B3140",
+    "#12A5B0": "#2B3140",
+    "#2DE2C4": "#2B3140"
+   }
+  },
+  {
+   "tag": "freed",
+   "op": "ink",
+   "at": [
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ]
+   ]
+  },
+  {
+   "tag": "freed",
+   "op": "move",
+   "at": [
+    0,
+    14
+   ],
+   "box": [
+    -19,
+    -43,
+    19,
+    -6
+   ],
+   "by": [
+    -1,
+    0
+   ]
+  },
+  {
+   "tag": "freed",
+   "op": "cell",
+   "from": [
+    1,
+    8
+   ],
+   "to": [
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     15
+    ]
+   ]
+  },
+  {
+   "tag": "freed",
+   "op": "erase",
+   "at": [
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     15
+    ]
+   ],
+   "box": [
+    -20,
+    -44,
+    20,
+    -35
+   ]
+  },
+  {
+   "tag": "freed",
+   "op": "erase",
+   "at": [
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     15
+    ]
+   ],
+   "box": [
+    -20,
+    -44,
+    20,
+    -20
+   ],
+   "colours": [
+    "#483B58",
+    "#75617F"
+   ]
+  },
+  {
+   "tag": "freed",
+   "op": "loose",
+   "at": [
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     15
+    ]
+   ]
+  },
+  {
+   "tag": "freed",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     15
+    ]
+   ],
+   "box": [
+    -20,
+    -44,
+    20,
+    0
+   ],
+   "map": {
+    "#00E5FF": "#2B3140",
+    "#A8F0FF": "#2B3140",
+    "#12A5B0": "#2B3140",
+    "#2DE2C4": "#2B3140"
+   }
+  },
+  {
+   "tag": "freed",
+   "op": "ink",
+   "at": [
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     15
+    ]
+   ]
+  },
+  {
+   "tag": "freed",
+   "op": "move",
+   "at": [
+    1,
+    14
+   ],
+   "box": [
+    -19,
+    -43,
+    19,
+    -6
+   ],
+   "by": [
+    -1,
+    0
+   ]
+  },
+  {
+   "tag": "freed",
+   "op": "cell",
+   "from": [
+    2,
+    8
+   ],
+   "to": [
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ]
+   ]
+  },
+  {
+   "tag": "freed",
+   "op": "erase",
+   "at": [
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ]
+   ],
+   "box": [
+    -20,
+    -44,
+    20,
+    -35
+   ]
+  },
+  {
+   "tag": "freed",
+   "op": "erase",
+   "at": [
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ]
+   ],
+   "box": [
+    -20,
+    -44,
+    20,
+    -20
+   ],
+   "colours": [
+    "#483B58",
+    "#75617F"
+   ]
+  },
+  {
+   "tag": "freed",
+   "op": "loose",
+   "at": [
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ]
+   ]
+  },
+  {
+   "tag": "freed",
+   "op": "erase",
+   "at": [
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ]
+   ],
+   "box": [
+    -20,
+    -36,
+    20,
+    -24
+   ]
+  },
+  {
+   "tag": "freed",
+   "op": "fill",
+   "at": [
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ]
+   ],
+   "box": [
+    -11,
+    -35,
+    10,
+    -30
+   ],
+   "colour": "#DCE6EC"
+  },
+  {
+   "tag": "freed",
+   "op": "fill",
+   "at": [
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ]
+   ],
+   "box": [
+    -14,
+    -30,
+    12,
+    -28
+   ],
+   "colour": "#C4C8CC"
+  },
+  {
+   "tag": "freed",
+   "op": "fill",
+   "at": [
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ]
+   ],
+   "box": [
+    -14,
+    -28,
+    12,
+    -24
+   ],
+   "colour": "#85A2AB"
+  },
+  {
+   "tag": "freed",
+   "op": "fill",
+   "at": [
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ]
+   ],
+   "box": [
+    -14,
+    -28,
+    12,
+    -27
+   ],
+   "colour": "#99AFBA"
+  },
+  {
+   "tag": "freed",
+   "op": "ink",
+   "at": [
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ]
+   ]
+  },
+  {
+   "tag": "freed",
+   "op": "move",
+   "at": [
+    2,
+    14
+   ],
+   "box": [
+    -19,
+    -43,
+    19,
+    -6
+   ],
+   "by": [
+    -1,
+    0
+   ]
   }
  ],
- "note_r1": "gate f2-r1 (29 Dec): the side windup is drawn on the side body (the idle drawing with the lid a crack open and the paper tongue half out, within a pixel of the idle's height; the action sheet's pose had turned the box to three-quarter and stood 4 px taller); the idle's breath is a one-pixel lid bounce in all three rows. The front and back windups are the idle drawing with the lid a crack open too (the same box all through). The possessed eyes are the cyan of what possesses (#00E5FF, in the glow sheet), the freed ones keep their own. The front and back waddle keep the box still (no sink) and lift each foot 2 px, so the face never moves while the feet alternate."
+ "note_r1": "gate f2-r1 (29 Dec): the side windup is drawn on the side body (the idle drawing with the lid a crack open and the paper tongue half out, within a pixel of the idle's height; the action sheet's pose had turned the box to three-quarter and stood 4 px taller); the idle's breath is a one-pixel lid bounce in all three rows. The front and back windups are the idle drawing with the lid a crack open too (the same box all through). The possessed eyes are the cyan of what possesses (#00E5FF, in the glow sheet), the freed ones keep their own. The front and back waddle keep the box still (no sink) and lift each foot 2 px, so the face never moves while the feet alternate.",
+ "note_r2": "gate f2-r2 (29 Dec): the freed drawings are the standing box itself (no tentacles, the eyes gone dark, dazed: the box a pixel aside), so nothing pops in height or turns when it is freed; the front and back waddle bob a pixel again with the 2 px lift."
 }
