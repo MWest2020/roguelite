@@ -4981,6 +4981,7 @@ var _a_swing := 0
 ## [sprite, seconds left, seconds in all, figure id, row] of the colleagues just freed.
 var _a_pclip := "idle"
 var _a_pfk := 0
+var _awear: StyleWear = null
 var _a_white: ShaderMaterial = null
 const A_WHITE := "shader_type canvas_item;
 void fragment() {
@@ -4993,6 +4994,8 @@ const A_SWING_TICKS := 14
 
 func _a_setup() -> void:
 	_afig = StyleFigures.open(pack)
+	# What the hero wears, on the figure's anchors (stylea/wear.json).
+	_awear = StyleWear.open(pack)
 	_a_white = ShaderMaterial.new()
 	_a_white.shader = Shader.new()
 	_a_white.shader.code = A_WHITE
@@ -5129,6 +5132,9 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 
 
 ## The played character from its figure sheet. It looks where it strikes, else where it walks.
+## The game's own wear sprites stay hidden and untouched here (the old strips have one facing);
+## what is worn is drawn by StyleWear on sprites of its own, which hide themselves when the hero
+## falls back to the game's strips (a Senior form), so nothing has to be put back.
 func _a_player(fid: String, moved: Vector2, stepped: bool) -> void:
 	for w in _wear_sprites:
 		w.visible = false
@@ -5170,6 +5176,11 @@ func _a_player(fid: String, moved: Vector2, stepped: bool) -> void:
 		_a_pfk = fk
 	# (the world holds: the figure holds its frame)
 	_afig.show(_player, fid, _a_prow, _a_pclip, _a_pfk, _a_pleft)
+	# What it wears: one picture per piece and facing, on the frame's anchors (StyleWear).
+	if _awear != null:
+		var fr := _afig.frames(fid, _a_prow, _a_pclip)
+		var col := int(fr[posmod(_a_pfk, fr.size())])
+		_awear.show(_player, _awear.pieces(_afig.meta(fid), fid, _a_prow, col, _a_pleft, _worn_now(), pack.meta.get("wear_lift", {})))
 	_player.material = _a_white if _player_hurt > HIT_TICKS - StyleFigures.FLASH_TICKS else null
 	_player.self_modulate = Color.WHITE
 	_fx.tentacle_worn = false

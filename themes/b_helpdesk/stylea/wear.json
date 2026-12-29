@@ -1,0 +1,1393 @@
+{
+ "_doc": "Style A's worn items (art/stylea/wear/build.py writes this file; game/stylea/wear.gd reads it; docs/reference/style-a.md \u00a76). Per wear key of theme.json, in drawing order: zone (theme.json wear_zones), anchor (the figure's anchor of figures.json it sits on when that is not the zone; two names: their middle), cell [w, h] and origin [x, y] (the point of a cell on the anchor) of wear/pieces/<key>.png (cells s, d, u side by side; more rows: other poses), behind (facings drawn behind the figure), hide (facings not drawn), at (column of the figure's sheet -> what differs there: row, anchor, behind, hide), sheet (true: one picture per hero, wear/pieces/<key>-<figure id>.png, laid out as the figure's sheet), nudge (figure id -> facing -> [dx, dy]), baked (figures whose own sheet draws this piece: not drawn again). bare_columns: columns of a figure's sheet in which nothing is worn (the hero lies on the floor).",
+ "bare_columns": [
+  15
+ ],
+ "pieces": {
+  "printerpack": {
+   "zone": "back",
+   "anchor": "back",
+   "cell": [
+    20,
+    28
+   ],
+   "origin": [
+    10,
+    18
+   ],
+   "behind": [
+    "s",
+    "d"
+   ]
+  },
+  "podbandolier": {
+   "zone": "back",
+   "anchor": "torso",
+   "cell": [
+    20,
+    16
+   ],
+   "origin": [
+    8,
+    7
+   ],
+   "behind": []
+  },
+  "towel": {
+   "zone": "back",
+   "anchor": "neck",
+   "cell": [
+    24,
+    16
+   ],
+   "origin": [
+    10,
+    4
+   ],
+   "behind": []
+  },
+  "containerpack": {
+   "zone": "back",
+   "anchor": "back",
+   "cell": [
+    20,
+    24
+   ],
+   "origin": [
+    10,
+    16
+   ],
+   "behind": [
+    "s",
+    "d"
+   ]
+  },
+  "beigekeys": {
+   "zone": "back",
+   "anchor": "back",
+   "cell": [
+    24,
+    12
+   ],
+   "origin": [
+    10,
+    -1
+   ],
+   "behind": [
+    "s",
+    "d"
+   ],
+   "hide": [
+    "d"
+   ]
+  },
+  "mechkeys": {
+   "zone": "back",
+   "anchor": "back",
+   "cell": [
+    28,
+    36
+   ],
+   "origin": [
+    16,
+    23
+   ],
+   "behind": [
+    "s",
+    "d"
+   ]
+  },
+  "blunderbuss": {
+   "zone": "back",
+   "anchor": "back",
+   "cell": [
+    32,
+    36
+   ],
+   "origin": [
+    11,
+    24
+   ],
+   "behind": [
+    "s",
+    "d"
+   ]
+  },
+  "board": {
+   "zone": "feet",
+   "anchor": "foot",
+   "cell": [
+    28,
+    8
+   ],
+   "origin": [
+    13,
+    2
+   ],
+   "behind": [
+    "s",
+    "d",
+    "u"
+   ]
+  },
+  "skates": {
+   "zone": "feet",
+   "sheet": true,
+   "behind": []
+  },
+  "slippers": {
+   "zone": "feet",
+   "sheet": true,
+   "behind": []
+  },
+  "sneakers": {
+   "zone": "feet",
+   "sheet": true,
+   "behind": []
+  },
+  "castors": {
+   "zone": "feet",
+   "sheet": true,
+   "behind": []
+  },
+  "wobblewheel": {
+   "zone": "feet",
+   "sheet": true,
+   "behind": []
+  },
+  "cape": {
+   "zone": "back",
+   "anchor": "neck",
+   "cell": [
+    20,
+    24
+   ],
+   "origin": [
+    10,
+    0
+   ],
+   "behind": [
+    "s",
+    "d"
+   ]
+  },
+  "loudshirt": {
+   "zone": "torso",
+   "sheet": true,
+   "behind": []
+  },
+  "pyjama": {
+   "zone": "torso",
+   "sheet": true,
+   "behind": []
+  },
+  "stain": {
+   "zone": "torso",
+   "cell": [
+    8,
+    8
+   ],
+   "origin": [
+    0,
+    3
+   ],
+   "behind": [],
+   "hide": [
+    "u"
+   ],
+   "nudge": {
+    "sysadmin": {
+     "s": [
+      1,
+      0
+     ]
+    },
+    "hotdesker": {
+     "s": [
+      -3,
+      0
+     ]
+    },
+    "vera": {
+     "s": [
+      -2,
+      0
+     ]
+    }
+   }
+  },
+  "tie": {
+   "zone": "neck",
+   "cell": [
+    12,
+    12
+   ],
+   "origin": [
+    3,
+    1
+   ],
+   "behind": [],
+   "hide": [
+    "u"
+   ],
+   "nudge": {
+    "sysadmin": {
+     "s": [
+      1,
+      0
+     ]
+    },
+    "hotdesker": {
+     "s": [
+      -3,
+      0
+     ]
+    },
+    "vera": {
+     "s": [
+      -2,
+      0
+     ]
+    }
+   }
+  },
+  "cable": {
+   "zone": "neck",
+   "cell": [
+    16,
+    8
+   ],
+   "origin": [
+    5,
+    1
+   ],
+   "behind": [],
+   "nudge": {
+    "sysadmin": {
+     "s": [
+      1,
+      0
+     ]
+    },
+    "hotdesker": {
+     "s": [
+      -3,
+      0
+     ]
+    },
+    "vera": {
+     "s": [
+      -2,
+      0
+     ]
+    }
+   }
+  },
+  "medal": {
+   "zone": "neck",
+   "cell": [
+    16,
+    12
+   ],
+   "origin": [
+    5,
+    1
+   ],
+   "behind": [],
+   "nudge": {
+    "sysadmin": {
+     "s": [
+      1,
+      0
+     ]
+    },
+    "hotdesker": {
+     "s": [
+      -3,
+      0
+     ]
+    },
+    "vera": {
+     "s": [
+      -2,
+      0
+     ]
+    }
+   }
+  },
+  "badge": {
+   "zone": "neck",
+   "cell": [
+    16,
+    12
+   ],
+   "origin": [
+    5,
+    1
+   ],
+   "behind": [],
+   "nudge": {
+    "sysadmin": {
+     "s": [
+      1,
+      0
+     ]
+    },
+    "hotdesker": {
+     "s": [
+      -3,
+      0
+     ]
+    },
+    "vera": {
+     "s": [
+      -2,
+      0
+     ]
+    }
+   }
+  },
+  "receipt": {
+   "zone": "neck",
+   "cell": [
+    16,
+    12
+   ],
+   "origin": [
+    5,
+    1
+   ],
+   "behind": [],
+   "nudge": {
+    "sysadmin": {
+     "s": [
+      1,
+      0
+     ]
+    },
+    "hotdesker": {
+     "s": [
+      -3,
+      0
+     ]
+    },
+    "vera": {
+     "s": [
+      -2,
+      0
+     ]
+    }
+   }
+  },
+  "badges": {
+   "zone": "neck",
+   "cell": [
+    16,
+    12
+   ],
+   "origin": [
+    5,
+    1
+   ],
+   "behind": [],
+   "nudge": {
+    "sysadmin": {
+     "s": [
+      1,
+      0
+     ]
+    },
+    "hotdesker": {
+     "s": [
+      -3,
+      0
+     ]
+    },
+    "vera": {
+     "s": [
+      -2,
+      0
+     ]
+    }
+   }
+  },
+  "padlock": {
+   "zone": "neck",
+   "cell": [
+    16,
+    12
+   ],
+   "origin": [
+    5,
+    1
+   ],
+   "behind": [],
+   "nudge": {
+    "sysadmin": {
+     "s": [
+      1,
+      0
+     ]
+    },
+    "hotdesker": {
+     "s": [
+      -3,
+      0
+     ]
+    },
+    "vera": {
+     "s": [
+      -2,
+      0
+     ]
+    }
+   }
+  },
+  "spaghetti": {
+   "zone": "neck",
+   "cell": [
+    16,
+    8
+   ],
+   "origin": [
+    5,
+    1
+   ],
+   "behind": [],
+   "nudge": {
+    "sysadmin": {
+     "s": [
+      1,
+      0
+     ]
+    },
+    "hotdesker": {
+     "s": [
+      -3,
+      0
+     ]
+    },
+    "vera": {
+     "s": [
+      -2,
+      0
+     ]
+    }
+   }
+  },
+  "neckphones": {
+   "zone": "neck",
+   "cell": [
+    16,
+    8
+   ],
+   "origin": [
+    6,
+    1
+   ],
+   "behind": [],
+   "nudge": {
+    "sysadmin": {
+     "s": [
+      1,
+      0
+     ]
+    },
+    "hotdesker": {
+     "s": [
+      -3,
+      0
+     ]
+    },
+    "vera": {
+     "s": [
+      -2,
+      0
+     ]
+    }
+   }
+  },
+  "dustmask": {
+   "zone": "mouth",
+   "cell": [
+    16,
+    8
+   ],
+   "origin": [
+    6,
+    3
+   ],
+   "behind": [],
+   "hide": [
+    "u"
+   ]
+  },
+  "shades": {
+   "zone": "eyes",
+   "cell": [
+    16,
+    8
+   ],
+   "origin": [
+    7,
+    2
+   ],
+   "behind": [],
+   "hide": [
+    "u"
+   ]
+  },
+  "tiredeyes": {
+   "zone": "eyes",
+   "cell": [
+    12,
+    4
+   ],
+   "origin": [
+    5,
+    -1
+   ],
+   "behind": [],
+   "hide": [
+    "u"
+   ]
+  },
+  "partyhat": {
+   "zone": "head_top",
+   "cell": [
+    16,
+    12
+   ],
+   "origin": [
+    6,
+    9
+   ],
+   "behind": []
+  },
+  "webcam": {
+   "zone": "head_top",
+   "cell": [
+    12,
+    8
+   ],
+   "origin": [
+    4,
+    4
+   ],
+   "behind": []
+  },
+  "stickynote": {
+   "zone": "head_top",
+   "cell": [
+    16,
+    12
+   ],
+   "origin": [
+    6,
+    -1
+   ],
+   "behind": []
+  },
+  "headband": {
+   "zone": "head_top",
+   "cell": [
+    24,
+    8
+   ],
+   "origin": [
+    13,
+    -3
+   ],
+   "behind": []
+  },
+  "crown": {
+   "zone": "head_top",
+   "cell": [
+    16,
+    8
+   ],
+   "origin": [
+    7,
+    4
+   ],
+   "behind": []
+  },
+  "ticket": {
+   "zone": "head_top",
+   "cell": [
+    12,
+    8
+   ],
+   "origin": [
+    5,
+    5
+   ],
+   "behind": []
+  },
+  "static": {
+   "zone": "head_top",
+   "cell": [
+    20,
+    12
+   ],
+   "origin": [
+    8,
+    9
+   ],
+   "behind": []
+  },
+  "m_full": {
+   "zone": "",
+   "anchor": "torso",
+   "cell": [
+    28,
+    24
+   ],
+   "origin": [
+    12,
+    11
+   ],
+   "behind": []
+  },
+  "m_shadow": {
+   "zone": "",
+   "anchor": "foot",
+   "cell": [
+    24,
+    8
+   ],
+   "origin": [
+    26,
+    0
+   ],
+   "behind": [
+    "s",
+    "d",
+    "u"
+   ]
+  },
+  "m_tentacle": {
+   "zone": "",
+   "anchor": "back",
+   "cell": [
+    32,
+    28
+   ],
+   "origin": [
+    15,
+    22
+   ],
+   "behind": [
+    "s",
+    "d"
+   ]
+  },
+  "m_wings": {
+   "zone": "",
+   "anchor": "back",
+   "cell": [
+    44,
+    12
+   ],
+   "origin": [
+    21,
+    6
+   ],
+   "behind": [
+    "s",
+    "d"
+   ]
+  },
+  "m_crystals": {
+   "zone": "",
+   "anchor": "back",
+   "cell": [
+    32,
+    12
+   ],
+   "origin": [
+    16,
+    -1
+   ],
+   "behind": [
+    "s",
+    "d"
+   ]
+  },
+  "m_gills": {
+   "zone": "",
+   "anchor": "eyes",
+   "cell": [
+    36,
+    12
+   ],
+   "origin": [
+    19,
+    3
+   ],
+   "behind": [
+    "s",
+    "d",
+    "u"
+   ]
+  },
+  "m_eyes": {
+   "zone": "",
+   "anchor": "torso",
+   "cell": [
+    36,
+    12
+   ],
+   "origin": [
+    17,
+    0
+   ],
+   "behind": [
+    "s",
+    "d",
+    "u"
+   ]
+  },
+  "m_eye3": {
+   "zone": "",
+   "anchor": "head_top",
+   "cell": [
+    12,
+    8
+   ],
+   "origin": [
+    4,
+    5
+   ],
+   "behind": []
+  },
+  "m_halo": {
+   "zone": "",
+   "anchor": "head_top",
+   "cell": [
+    16,
+    12
+   ],
+   "origin": [
+    8,
+    7
+   ],
+   "behind": []
+  },
+  "headset": {
+   "zone": "ears",
+   "anchor": "eyes",
+   "cell": [
+    28,
+    24
+   ],
+   "origin": [
+    13,
+    11
+   ],
+   "behind": [],
+   "baked": [
+    "eerstelijns"
+   ]
+  },
+  "hat": {
+   "zone": "head_top",
+   "cell": [
+    24,
+    12
+   ],
+   "origin": [
+    11,
+    3
+   ],
+   "behind": []
+  },
+  "paperplane": {
+   "zone": "left_hand",
+   "cell": [
+    12,
+    8
+   ],
+   "origin": [
+    4,
+    4
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "labelprinter": {
+   "zone": "left_hand",
+   "cell": [
+    12,
+    8
+   ],
+   "origin": [
+    3,
+    4
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "teacup": {
+   "zone": "left_hand",
+   "cell": [
+    12,
+    8
+   ],
+   "origin": [
+    4,
+    3
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "calendar": {
+   "zone": "left_hand",
+   "cell": [
+    12,
+    8
+   ],
+   "origin": [
+    4,
+    4
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "stressball": {
+   "zone": "left_hand",
+   "cell": [
+    8,
+    8
+   ],
+   "origin": [
+    3,
+    3
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "lunchbox": {
+   "zone": "left_hand",
+   "cell": [
+    12,
+    8
+   ],
+   "origin": [
+    4,
+    2
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "cakeplate": {
+   "zone": "left_hand",
+   "cell": [
+    12,
+    12
+   ],
+   "origin": [
+    5,
+    5
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "taperoll": {
+   "zone": "left_hand",
+   "cell": [
+    8,
+    8
+   ],
+   "origin": [
+    3,
+    3
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "duck": {
+   "zone": "left_hand",
+   "cell": [
+    12,
+    8
+   ],
+   "origin": [
+    4,
+    4
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "mug": {
+   "zone": "left_hand",
+   "cell": [
+    12,
+    8
+   ],
+   "origin": [
+    3,
+    3
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "rubberbands": {
+   "zone": "left_hand",
+   "cell": [
+    12,
+    8
+   ],
+   "origin": [
+    4,
+    3
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "staplegun": {
+   "zone": "left_hand",
+   "cell": [
+    12,
+    8
+   ],
+   "origin": [
+    0,
+    3
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "foamfinger": {
+   "zone": "left_hand",
+   "cell": [
+    8,
+    12
+   ],
+   "origin": [
+    3,
+    7
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "keyboard": {
+   "zone": "left_hand",
+   "anchor": "back",
+   "cell": [
+    44,
+    44
+   ],
+   "origin": [
+    15,
+    27
+   ],
+   "behind": [
+    "s",
+    "d"
+   ],
+   "at": {
+    "10": {
+     "row": 1,
+     "anchor": [
+      "left_hand",
+      "right_hand"
+     ],
+     "behind": []
+    },
+    "11": {
+     "row": 2,
+     "anchor": [
+      "left_hand",
+      "right_hand"
+     ],
+     "behind": [
+      "u"
+     ]
+    },
+    "12": {
+     "row": 2,
+     "anchor": [
+      "left_hand",
+      "right_hand"
+     ],
+     "behind": [
+      "u"
+     ]
+    }
+   }
+  },
+  "pointer": {
+   "zone": "right_hand",
+   "cell": [
+    8,
+    16
+   ],
+   "origin": [
+    2,
+    12
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "stapler": {
+   "zone": "right_hand",
+   "cell": [
+    12,
+    8
+   ],
+   "origin": [
+    2,
+    3
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "holepunch": {
+   "zone": "right_hand",
+   "cell": [
+    12,
+    8
+   ],
+   "origin": [
+    4,
+    3
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "ruler": {
+   "zone": "right_hand",
+   "cell": [
+    8,
+    16
+   ],
+   "origin": [
+    2,
+    11
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "monitorarm": {
+   "zone": "right_hand",
+   "cell": [
+    12,
+    12
+   ],
+   "origin": [
+    4,
+    6
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "splitkeys": {
+   "zone": "right_hand",
+   "cell": [
+    16,
+    8
+   ],
+   "origin": [
+    6,
+    3
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "numpad": {
+   "zone": "right_hand",
+   "cell": [
+    8,
+    12
+   ],
+   "origin": [
+    3,
+    2
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "golfbrolly": {
+   "zone": "right_hand",
+   "cell": [
+    8,
+    16
+   ],
+   "origin": [
+    2,
+    12
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "tray": {
+   "zone": "right_hand",
+   "cell": [
+    16,
+    8
+   ],
+   "origin": [
+    6,
+    2
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "handset": {
+   "zone": "right_hand",
+   "cell": [
+    12,
+    12
+   ],
+   "origin": [
+    3,
+    4
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "badgereel": {
+   "zone": "right_hand",
+   "cell": [
+    8,
+    12
+   ],
+   "origin": [
+    3,
+    0
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "charger": {
+   "zone": "right_hand",
+   "cell": [
+    8,
+    12
+   ],
+   "origin": [
+    3,
+    1
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "travelmug": {
+   "zone": "right_hand",
+   "cell": [
+    8,
+    8
+   ],
+   "origin": [
+    3,
+    3
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "plant": {
+   "zone": "right_hand",
+   "cell": [
+    12,
+    8
+   ],
+   "origin": [
+    4,
+    4
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "binder": {
+   "zone": "right_hand",
+   "cell": [
+    12,
+    12
+   ],
+   "origin": [
+    4,
+    2
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "clipboard": {
+   "zone": "right_hand",
+   "cell": [
+    12,
+    12
+   ],
+   "origin": [
+    4,
+    3
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "tapedispenser": {
+   "zone": "right_hand",
+   "cell": [
+    12,
+    8
+   ],
+   "origin": [
+    4,
+    3
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "swivelchair": {
+   "zone": "right_hand",
+   "cell": [
+    12,
+    12
+   ],
+   "origin": [
+    4,
+    6
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "flipchart": {
+   "zone": "right_hand",
+   "cell": [
+    12,
+    12
+   ],
+   "origin": [
+    4,
+    6
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "lasso": {
+   "zone": "right_hand",
+   "cell": [
+    12,
+    12
+   ],
+   "origin": [
+    5,
+    8
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "laptop": {
+   "zone": "right_hand",
+   "cell": [
+    16,
+    12
+   ],
+   "origin": [
+    5,
+    4
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "cutter": {
+   "zone": "right_hand",
+   "cell": [
+    12,
+    12
+   ],
+   "origin": [
+    2,
+    8
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "umbrella": {
+   "zone": "right_hand",
+   "cell": [
+    8,
+    16
+   ],
+   "origin": [
+    2,
+    11
+   ],
+   "behind": [
+    "u"
+   ]
+  },
+  "patchcable": {
+   "zone": "right_hand",
+   "cell": [
+    12,
+    12
+   ],
+   "origin": [
+    5,
+    1
+   ],
+   "behind": [
+    "u"
+   ],
+   "at": {
+    "10": {
+     "hide": [
+      "s",
+      "d",
+      "u"
+     ]
+    },
+    "11": {
+     "hide": [
+      "s",
+      "d",
+      "u"
+     ]
+    },
+    "12": {
+     "hide": [
+      "s",
+      "d",
+      "u"
+     ]
+    }
+   }
+  }
+ }
+}
