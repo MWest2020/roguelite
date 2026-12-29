@@ -257,8 +257,8 @@ INNER = (16, 53, 624, 352)
 # is 67 x 59 picture pixels (32 x 28 here), its joint dark, a lighter bevel inside the top and left.
 TILE = (32, 28)
 C = {k: rgb(v) for k, v in {
-    "void": "#0E1B23", "trim": "#213845", "trim_hi": "#2D4A54", "wall": "#56607A", "wall_worn": "#53595E", "wall_hi": "#6A7182",
-    "wall_shade": "#415161", "skirt_hi": "#56607A", "skirt": "#3A3F4E", "skirt_lo": "#2B3140", "joint": "#15242D", "tile": "#284350",
+    "void": "#0E1B23", "trim": "#213845", "trim_hi": "#2D4A54", "wall": "#6A7182", "wall_worn": "#677072", "wall_hi": "#828C91",
+    "wall_shade": "#56607A", "skirt_hi": "#56607A", "skirt": "#3A3F4E", "skirt_lo": "#2B3140", "joint": "#15242D", "tile": "#284350",
     "tile_dark": "#213845", "tile_hi": "#2D4A54",
 }.items()}
 # What hangs on the back wall per base: [piece, x of its middle, y of its top]. Between the wall

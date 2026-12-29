@@ -114,6 +114,10 @@ void fragment() {
 	}
 	float dark = clamp((length(e) - 0.62) / 0.8, 0.0, 0.85);
 	float under = px.y - wall_foot;
+	// (the back wall is a low strip: it darkens from its middle to its corners, in upright steps)
+	if (under < 0.0) {
+		dark = clamp((abs(e.x) - 0.45) / 0.6, 0.0, 0.85);
+	}
 	float flat_dark = (under >= 0.0 && under < 3.0) ? 0.75 : ((under >= 3.0 && under < 6.0) ? 0.5 : 0.0);
 	// (and a thin one along the side walls and the front wall)
 	if (under >= 0.0 && min(min(px.x - room.x, room.z - px.x), room.w - px.y) < 3.0) {

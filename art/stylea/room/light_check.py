@@ -58,7 +58,8 @@ def vignette(xx, yy, rect):
     ex = (xx - (x0 + x1) / 2) / ((x1 - x0) / 2)
     ey = (yy - (y0 + y1) / 2) / ((y1 - y0) / 2)
     ey = np.where(ey < 0, ey * 0.7, ey)
-    return np.clip((np.sqrt(ex * ex + ey * ey) - 0.62) / 0.8, 0, 0.85)
+    floor = np.clip((np.sqrt(ex * ex + ey * ey) - 0.62) / 0.8, 0, 0.85)
+    return np.where(yy < FLOOR_Y, np.clip((np.abs(ex) - 0.45) / 0.6, 0, 0.85), floor)
 
 
 def light(img_idx, table, data, lights, shades, rect=(16, 4, 624, 352)):
@@ -97,7 +98,7 @@ def light(img_idx, table, data, lights, shades, rect=(16, 4, 624, 352)):
 def run(table, data, check):
     pal = np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in json.loads((HERE.parent / "palette.json").read_text())["colors"]], np.uint8)
     # Swatches: per row kind, the room's materials down the side, the steps across.
-    mats = ["#284350", "#2D4A54", "#213845", "#15242D", "#56607A", "#53595E", "#6A7182", "#415161", "#3A3F4E", "#2B3140"]
+    mats = ["#284350", "#2D4A54", "#213845", "#15242D", "#6A7182", "#677072", "#828C91", "#56607A", "#3A3F4E", "#2B3140"]
     hexes = ["#%02X%02X%02X" % tuple(c) for c in pal]
     cell = 18
     sw = Image.new("RGB", (cell * 8 * len(table) + 8 * len(table), cell * len(mats)))
