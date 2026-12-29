@@ -54,9 +54,9 @@ GROUPS = {
         "order": {"s": [0, 1, 2], "d": [0, 2, 1], "u": [1, 0, 2]},
         # (parts drawn mirrored in a row: the bearers' back rows, so the raised fist is on the outside)
         "flip": {"u": [0, 1, 2]},
-        # (which parts carry a pole, and on which side of their head the fist is looked for: "out" the group's outside,
-        # "any" either side)
-        "bearers": {"0": {"d": "left", "u": "left", "s": "any"}, "2": {"d": "right", "u": "right", "s": "any"}},
+        # (which parts carry a pole, and on which side of their head the fist is looked for ("any": either side): the
+        # group's outside in the front and back rows, in front of the face in the side row)
+        "bearers": {"0": {"d": "left", "u": "left", "s": "right"}, "2": {"d": "right", "u": "right", "s": "right"}},
         # (a walk cycle's phase per part: the frame a part shows is (column + phase) % 8 in the walk)
         "phase": [0, 0, 0],
         "banner": {"h": 21, "gap": 3, "knob": 3, "below": 12},
@@ -64,6 +64,7 @@ GROUPS = {
     },
 }
 TILT = 6
+SLIDE = 3
 # The group's own strike and the rest of its main sheet: per column the part column each marcher shows
 # ("c": the column itself; "rest": the ready stance and its breath, alternating with the column).
 MAIN_ROLE = {"strike_by": 1}
@@ -158,14 +159,19 @@ def _outline(canvas, mask):
     canvas[edge] = (*INK, 255)
 
 
-def draw_pole(canvas, x, top, bottom):
-    """A wooden pole two pixels wide from `top` to `bottom` (a knob of ink-outlined wood on top), with its ink outline."""
+def draw_pole(canvas, x, top, bottom, x_top=None):
+    """A wooden pole two pixels wide from (x, bottom) up to (x_top, top) (a pole pushed out of the upright leans: a
+    straight line on the pixel grid), a knob on top, with its ink outline."""
     if bottom <= top:
         return
+    x_top = x if x_top is None else x_top
     layer = np.zeros_like(canvas)
-    layer[top:bottom, x - 1] = (*hx(WOOD[0]), 255)
-    layer[top:bottom, x] = (*hx(WOOD[1]), 255)
-    layer[top - 2:top, x - 1:x + 1] = (*hx(WOOD[0]), 255)
+    for y in range(top, bottom):
+        t = (bottom - 1 - y) / max(bottom - 1 - top, 1)
+        xx = int(round(x + (x_top - x) * t))
+        layer[y, xx - 1] = (*hx(WOOD[0]), 255)
+        layer[y, xx] = (*hx(WOOD[1]), 255)
+    layer[top - 2:top, x_top - 1:x_top + 1] = (*hx(WOOD[0]), 255)
     m = layer[..., 3] > 0
     out = layer.copy()
     _outline(out, m)
@@ -265,20 +271,33 @@ class Part:
 
 
 def head_span(a):
-    """The head's columns: the solid run at the row a sixth of the way down from the top of the drawing."""
+    """The head's columns: at the row a seventh of the way down from the top of the drawing, the solid run under the
+    middle of the hair's top (a raised fist beside the head is another run on that row)."""
     m = a[..., 3] > 0
     rows = np.where(m.any(1))[0]
     if not len(rows):
         return None
     top, bot = rows.min(), rows.max()
     y = top + max((bot - top) // 7, 2)
-    xs = np.where(m[y])[0]
-    return (xs.min(), xs.max(), top, bot) if len(xs) else None
+    crown = np.where(m[top:top + 3].any(0))[0]
+    cx = int(np.median(crown))
+    if not m[y, cx]:
+        xs = np.where(m[y])[0]
+        if not len(xs):
+            return None
+        cx = int(xs[np.argmin(np.abs(xs - cx))])
+    x0 = x1 = cx
+    while x0 > 0 and m[y, x0 - 1]:
+        x0 -= 1
+    while x1 < m.shape[1] - 1 and m[y, x1 + 1]:
+        x1 += 1
+    return (x0, x1, top, bot)
 
 
 def find_fist(a, side):
-    """Where the raised fist is in a part's drawing: solid pixels in the upper part of the figure, outside the head's
-    columns, on `side` ("left", "right" or "any"); returns (x, y) of the fist's middle column and top row, or None."""
+    """Where the raised fist is in a part's drawing: the HIGHEST thing in the upper part of the figure outside the head's
+    columns, on `side` ("left", "right" or "any": the side whose highest point is higher); a tentacle or a shoulder lies
+    lower than a fist held up at the ear. Returns (x, y): the middle of the fist's columns and its top row, or None."""
     hs = head_span(a)
     if hs is None:
         return None
@@ -288,18 +307,25 @@ def find_fist(a, side):
     band = m[top:top + int(H * 0.42)]
     cands = []
     for s in (("left",) if side == "left" else ("right",) if side == "right" else ("left", "right")):
-        if s == "left":
-            xs = [x for x in range(0, max(hx0 - 2, 0)) if band[:, x].any()]
-        else:
-            xs = [x for x in range(hx1 + 3, a.shape[1]) if band[:, x].any()]
-        if len(xs) >= 2:
-            # (the fist: the outermost few columns of what sticks out, its topmost row)
-            far = xs[:4] if s == "left" else xs[-4:]
-            ys = [int(np.where(band[:, x])[0].min()) for x in far]
-            cands.append((len(xs), int(round(np.mean(far))), top + min(ys)))
+        xs = [x for x in range(0, max(hx0 - 1, 0)) if band[:, x].any()] if s == "left" else \
+             [x for x in range(hx1 + 2, a.shape[1]) if band[:, x].any()]
+        if len(xs) < 2:
+            continue
+        tops = {x: int(np.where(band[:, x])[0].min()) for x in xs}
+        y = min(tops.values())
+        # (the fist: the columns whose top is within two rows of the highest, joined to it)
+        best = [x for x in xs if tops[x] <= y + 2]
+        x0 = min(best, key=lambda x: (tops[x], abs(x - np.mean(best))))
+        run = [x0]
+        for step in (-1, 1):
+            x = x0 + step
+            while x in tops and tops[x] <= y + 3:
+                run.append(x)
+                x += step
+        cands.append((-y, int(round(np.mean(run))), top + y))
     if not cands:
         return None
-    n, x, y = max(cands)
+    _, x, y = max(cands)
     return (x, y)
 
 
@@ -346,7 +372,7 @@ def compose(gid, parts_meta, fx=None):
         b = g["banner"]
         rs = rest[r]
         bearers = sorted(int(k) for k in g["bearers"])
-        xs, ys = [], []
+        xs, ys, fx_ = [], [], []
         for i in bearers:
             f = fists.get(i) or rs["fists"].get(i)
             if f is None:
@@ -355,14 +381,20 @@ def compose(gid, parts_meta, fx=None):
                 hs = head_span(a)
                 f = (x0 + (hs[0] - 3 if i == bearers[0] else hs[1] + 3), y0 + hs[2] + (hs[3] - hs[2]) // 3)
             base = rs["fists"].get(i, f)
-            xs.append(f[0])
+            # (the banner's corner keeps its place across within SLIDE pixels: a fist that goes further pushes the pole
+            # out of the upright, the cloth does not stretch)
+            fx_.append(f[0])
+            xs.append(base[0] + max(-SLIDE, min(SLIDE, f[0] - base[0])))
             ys.append(rs["bottom"] - b["h"] + (f[1] - base[1]))
-        # (at most TILT rows between the two corners: the pole slides through the higher fist)
+        # (at most TILT rows between the two corners: the pole slides down through the lower fist; and the cloth never
+        # comes down more than two rows onto the heads: a fist that ducks lets its pole slide)
         if abs(ys[0] - ys[1]) > TILT:
             if ys[0] < ys[1]:
-                ys[0] = ys[1] - TILT
+                ys[1] = ys[0] + TILT
             else:
-                ys[1] = ys[0] - TILT
+                ys[0] = ys[1] + TILT
+        low = rs["bottom"] - b["h"] + 2
+        ys = [min(y, low) for y in ys]
         back = facing == "u"
         wave = (col // 2) % 4
         if kind == "freed":
@@ -370,14 +402,15 @@ def compose(gid, parts_meta, fx=None):
                 floor_y = FY - 7
                 draw_banner_floor(canvas, xs[0] + 2, xs[1] - 2, floor_y, back)
             else:
-                # (sagging: both corners down, the left one further, the cloth hanging deep)
-                draw_pole(canvas, xs[0], ys[0] + 10, ys[0] + b["h"] + b["below"] + 18)
-                draw_pole(canvas, xs[1], ys[1] + 6, ys[1] + b["h"] + b["below"] + 14)
-                draw_banner(canvas, xs[0], xs[1], ys[0] + 12, ys[1] + 8, b["h"], back, sag=4, wave=wave)
+                # (sagging: the poles lean out, both corners a little down, the left one further, the cloth hanging; it
+                # stays clear of the heads)
+                draw_pole(canvas, xs[0] - 2, ys[0] + 4, ys[0] + b["h"] + b["below"] + 18, xs[0] - 6)
+                draw_pole(canvas, xs[1] + 2, ys[1] + 2, ys[1] + b["h"] + b["below"] + 14, xs[1] + 5)
+                draw_banner(canvas, xs[0] - 6, xs[1] + 5, ys[0] + 5, ys[1] + 3, b["h"] - 2, back, sag=3, wave=wave)
         else:
-            for x, y, i in zip(xs, ys, bearers):
+            for x, y, i, xf in zip(xs, ys, bearers, fx_):
                 f = fists.get(i) or rs["fists"].get(i) or (x, y + b["h"] + b["below"])
-                draw_pole(canvas, x, y - b["knob"], f[1] + b["below"])
+                draw_pole(canvas, xf, y - b["knob"], f[1] + b["below"], x)
             draw_banner(canvas, xs[0], xs[1], ys[0], ys[1], b["h"], back, sag=1, wave=wave)
         for i in g["order"][facing]:
             a, x0, y0 = cells[i]

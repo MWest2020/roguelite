@@ -64,7 +64,7 @@ SKIP = {"de-klant": ORANGE, "de-stagiair": ORANGE + AMBER, "de-postbode": ORANGE
 CLASS_HEIGHT["part"] = 64
 CLASS_RANGE["part"] = (60, 68)
 FIGURES.update({"picket-drum": "part", "picket-mega": "part", "picket-green": "part", "boss-picket": "boss"})
-SKIP.update({"picket-mega": ORANGE + AMBER, "picket-green": ORANGE + AMBER})
+SKIP.update({"picket-drum": ORANGE, "picket-mega": ORANGE + AMBER, "picket-green": ORANGE + AMBER})
 FACINGS = ["s", "d", "u"]
 # Columns past the sixteen of the first sheets (phase 1b, made by rule from the frames beside them):
 # 16 the way into the windup, 17 the windup's second hold drawing (it alternates with column 10

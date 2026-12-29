@@ -1,0 +1,50 @@
+{
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 18,
+  "A": 6,
+  "w": [
+   6.0,
+   4.6
+  ],
+  "raise": 1.6,
+  "arm_w": 5,
+  "ready_own_legs": true,
+  "still_d": "L",
+  "still_u": "R",
+  "upper": {
+   "s": [
+    0,
+    1,
+    1,
+    3,
+    4,
+    5,
+    5,
+    7
+   ]
+  }
+ },
+ "act": {
+  "d": {
+   "10": 0,
+   "11": 3,
+   "12": 4,
+   "13": 0
+  },
+  "s": {
+   "13": 0
+  },
+  "u": {
+   "13": 0
+  }
+ },
+ "meta": {
+  "mirror_du": false
+ },
+ "note": "a part of the Picket Line (group.py). His right fist holds the banner's pole (drawn by the group) and stays up: the front and back walks keep that arm still (rig still_d/still_u). His own blow is a drum beat with the stick in his left hand; the act sheet's front windup and beat dropped the fist, so the front row's windup is his stance and the beat its fourth and fifth poses (the stick on the drum). The hit is his stance (the white frame and the build's sink carry it)."
+}
