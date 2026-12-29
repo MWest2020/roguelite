@@ -15,6 +15,9 @@ for _fid in ("de-projectmanager", "de-scrum-master", "de-developer", "de-printer
              "de-ringlamp", "de-marketeer", "de-melding", "boss-purpose", "boss-picket"):
     SRC[_fid] = (_fid + ".png", 4)
 SRC["de-zwam"] = ("de-zwam.png", 4)
+# Phase 3, floors 5-7.
+for _fid in ("de-consultant", "de-accountmanager", "de-loodgieter"):
+    SRC[_fid] = (_fid + ".png", 4)
 for fid, (name, n) in SRC.items():
     im = Image.open(CH / name).convert("RGBA")
     w = im.width // n

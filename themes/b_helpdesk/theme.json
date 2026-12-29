@@ -557,6 +557,10 @@
       "sprite": "projectiles/e-objection.png",
       "orient": "fixed"
     },
+    "fitting": {
+      "sprite": "projectiles/e-fitting.png",
+      "orient": "fixed"
+    },
     "kpi": {
       "sprite": "projectiles/e-kpi.png",
       "orient": "fixed"
@@ -704,6 +708,9 @@
     },
     "de_consultant": {
       "diamond": "invoice"
+    },
+    "de_loodgieter": {
+      "diamond": "fitting"
     },
     "de_developer": {
       "card": "code"

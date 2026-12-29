@@ -486,6 +486,18 @@ def enemy_shots(hue: str = "pink", swap: bool = False) -> None:
     sc.rect(-3, -2, -1, 0, dark).rect(1, -3, 3, -1, dark).rect(-1, 1, 1, 3, dark)
     shot("e-spore", sc, "pink", turn=False)
 
+    # Phase 3 (floors 5-7). The Consultant's invoice (also the Printer's and the CFO's): the diamond with a bold
+    # price tag in it, its point to the left, a dark hole for the string.
+    sc = Scene().poly(dia(7.5), ramp=_face(H))
+    sc.poly([(-5.5, 0), (-2, -3.6), (4.5, -3.6), (4.5, 3.6), (-2, 3.6)], hot)
+    sc.disc(-2, 0, 1.3, colour=dark).rect(1, -1.5, 3, 1.5, H[1])
+    shot("e-invoice", sc, "pink", turn=False)
+    # The Plumber's fitting: the diamond with a bold pipe elbow in it, a dark collar at each end.
+    sc = Scene().poly(dia(7.5), ramp=_face(H))
+    sc.rect(-5, 0, 2, 3, hot).rect(-1, -5, 2, 3, hot)
+    sc.rect(-5.5, -0.5, -4, 3.5, dark).rect(-1.5, -5.5, 2.5, -4, dark)
+    shot("e-fitting", sc, "pink", turn=False)
+
 
 # ------------------------------------------------------------------ the player's shots (cyan-white)
 

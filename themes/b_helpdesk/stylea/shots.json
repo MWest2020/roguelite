@@ -150,6 +150,20 @@
    "trail": "projectiles/a16/trail-pink-4-8-15.png",
    "reach": 19
   },
+  "projectiles/e-invoice.png": {
+   "atlas": "projectiles/a16/e-invoice.png",
+   "frame": 24,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-pink-6-11-20.png",
+   "reach": 26
+  },
+  "projectiles/e-fitting.png": {
+   "atlas": "projectiles/a16/e-fitting.png",
+   "frame": 24,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-pink-6-11-20.png",
+   "reach": 26
+  },
   "projectiles/default.png": {
    "atlas": "projectiles/a16/default.png",
    "frame": 24,
@@ -683,6 +697,20 @@
    "cols": 1,
    "trail": "projectiles/a16/trail-amber-4-8-15.png",
    "reach": 19
+  },
+  "projectiles/e-invoice.png": {
+   "atlas": "projectiles/a16/swap/e-invoice.png",
+   "frame": 24,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-amber-6-11-20.png",
+   "reach": 26
+  },
+  "projectiles/e-fitting.png": {
+   "atlas": "projectiles/a16/swap/e-fitting.png",
+   "frame": 24,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-amber-6-11-20.png",
+   "reach": 26
   },
   "projectiles/default.png": {
    "atlas": "projectiles/a16/swap/default.png",

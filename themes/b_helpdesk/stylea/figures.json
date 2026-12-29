@@ -21877,11 +21877,16 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-klant-c1.png",
+     "glow": "figures/de-klant-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-klant-c2.png",
      "glow": "figures/de-klant-glow.png"
     }
    }
@@ -21949,11 +21954,16 @@
    "mirror_du": false,
    "glow": "figures/de-stagiair-glow.png",
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-stagiair-c1.png",
+     "glow": "figures/de-stagiair-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-stagiair-c2.png",
      "glow": "figures/de-stagiair-glow.png"
     }
    }
@@ -22036,11 +22046,16 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-postbode-c1.png",
+     "glow": "figures/de-postbode-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-postbode-c2.png",
      "glow": "figures/de-postbode-glow.png"
     }
    }
@@ -22559,11 +22574,16 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-projectmanager-c1.png",
+     "glow": "figures/de-projectmanager-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-projectmanager-c2.png",
      "glow": "figures/de-projectmanager-glow.png"
     }
    }
@@ -22645,11 +22665,16 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-scrum-master-c1.png",
+     "glow": "figures/de-scrum-master-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-scrum-master-c2.png",
      "glow": "figures/de-scrum-master-glow.png"
     }
    }
@@ -22731,11 +22756,16 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-developer-c1.png",
+     "glow": "figures/de-developer-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-developer-c2.png",
      "glow": "figures/de-developer-glow.png"
     }
    }
@@ -22817,11 +22847,16 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-programmeur-c1.png",
+     "glow": "figures/de-programmeur-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-programmeur-c2.png",
      "glow": "figures/de-programmeur-glow.png"
     }
    }
@@ -23095,7 +23130,8 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
@@ -23104,6 +23140,16 @@
      "moves": {
       "printer_toner": {
        "sheet": "figures/de-printer-moves-c1.png",
+       "glow": "figures/de-printer-moves-glow.png"
+      }
+     }
+    },
+    "c2": {
+     "sheet": "figures/de-printer-c2.png",
+     "glow": "figures/de-printer-glow.png",
+     "moves": {
+      "printer_toner": {
+       "sheet": "figures/de-printer-moves-c2.png",
        "glow": "figures/de-printer-moves-glow.png"
       }
      }
@@ -23257,11 +23303,16 @@
    },
    "glow": "figures/de-melding-glow.png",
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-melding-c1.png",
+     "glow": "figures/de-melding-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-melding-c2.png",
      "glow": "figures/de-melding-glow.png"
     }
    }
@@ -23411,11 +23462,16 @@
    "mirror_du": false,
    "glow": "figures/de-recruiter-glow.png",
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-recruiter-c1.png",
+     "glow": "figures/de-recruiter-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-recruiter-c2.png",
      "glow": "figures/de-recruiter-glow.png"
     }
    }
@@ -23497,11 +23553,16 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-jurist-c1.png",
+     "glow": "figures/de-jurist-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-jurist-c2.png",
      "glow": "figures/de-jurist-glow.png"
     }
    }
@@ -23583,11 +23644,16 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-moderator-c1.png",
+     "glow": "figures/de-moderator-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-moderator-c2.png",
      "glow": "figures/de-moderator-glow.png"
     }
    }
@@ -24257,11 +24323,16 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-influencer-c1.png",
+     "glow": "figures/de-influencer-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-influencer-c2.png",
      "glow": "figures/de-influencer-glow.png"
     }
    }
@@ -24343,11 +24414,16 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-marketeer-c1.png",
+     "glow": "figures/de-marketeer-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-marketeer-c2.png",
      "glow": "figures/de-marketeer-glow.png"
     }
    }

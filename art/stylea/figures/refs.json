@@ -421,6 +421,54 @@
   "src/de-marketeer-walk.jpg",
   "ref/pose-strike.png"
  ],
+ "de-consultant-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-consultant-design.png"
+ ],
+ "de-consultant-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-consultant-design.png",
+  "src/de-consultant-walk.jpg"
+ ],
+ "de-consultant-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-consultant-walk.jpg",
+  "ref/pose-strike.png"
+ ],
+ "de-accountmanager-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-stagiair.png",
+  "ref/de-accountmanager-design.png"
+ ],
+ "de-accountmanager-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-stagiair.png",
+  "ref/de-accountmanager-design.png",
+  "src/de-accountmanager-walk.jpg"
+ ],
+ "de-accountmanager-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-accountmanager-walk.jpg",
+  "ref/pose-strike.png"
+ ],
+ "de-loodgieter-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-loodgieter-design.png"
+ ],
+ "de-loodgieter-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-loodgieter-design.png",
+  "src/de-loodgieter-walk.jpg"
+ ],
+ "de-loodgieter-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-loodgieter-walk.jpg",
+  "ref/pose-strike.png"
+ ],
  "eerstelijns-blow": [
   "src/eerstelijns-walk.jpg",
   "src/eerstelijns-act.jpg",
@@ -834,6 +882,51 @@
  "de-marketeer-hurt": [
   "src/de-marketeer-walk.jpg",
   "src/de-marketeer-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-consultant-blow": [
+  "src/de-consultant-walk.jpg",
+  "src/de-consultant-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "de-consultant-side": [
+  "src/de-consultant-walk.jpg",
+  "src/de-consultant-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "de-consultant-hurt": [
+  "src/de-consultant-walk.jpg",
+  "src/de-consultant-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-accountmanager-blow": [
+  "src/de-accountmanager-walk.jpg",
+  "src/de-accountmanager-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "de-accountmanager-side": [
+  "src/de-accountmanager-walk.jpg",
+  "src/de-accountmanager-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "de-accountmanager-hurt": [
+  "src/de-accountmanager-walk.jpg",
+  "src/de-accountmanager-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "de-loodgieter-blow": [
+  "src/de-loodgieter-walk.jpg",
+  "src/de-loodgieter-act.jpg",
+  "ref/pose-blow-slam.png"
+ ],
+ "de-loodgieter-side": [
+  "src/de-loodgieter-walk.jpg",
+  "src/de-loodgieter-act.jpg",
+  "ref/pose-side-slam.png"
+ ],
+ "de-loodgieter-hurt": [
+  "src/de-loodgieter-walk.jpg",
+  "src/de-loodgieter-act.jpg",
   "ref/pose-hurt.png"
  ],
  "boss-manager-move-memo_ring": [
