@@ -5214,7 +5214,10 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	var look_dir: Vector2 = (GameView.to_screen(sim.player_pos) - GameView.to_screen(en.pos[k])) * GameView.A_K
 	var look_dead := StyleFigures.TURN_DEAD
 	var clip := "idle"
-	var fk := ((sim.tick + id * 7) / 36) % 2
+	# (the idle plays every drawing its clip has over 1.2 s: two for a colleague's breath, more for a
+	# thing that pulses, the Fungus; it showed only the first two, so the Fungus stood still, f4 gate 3)
+	var n_idle: int = maxi(_afig.frames(fid, st[0], "idle").size(), 1)
+	var fk := ((sim.tick + id * 7) / maxi(72 / n_idle, 6)) % n_idle
 	var launch_k := -1
 	# The plant before a dart is a tell too (EnemyAnim.pick): the windup, facing where it will go.
 	var plants: bool = en.mp_s[k] == 2 and en.move_pat[k] == EnemyPool.MP_DART
