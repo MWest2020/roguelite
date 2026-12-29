@@ -442,6 +442,50 @@ def enemy_shots(hue: str = "pink", swap: bool = False) -> None:
     sc = Scene(upright=False).disc(0, 0, 7.4, ramp=_face(H)).disc(-4.6, 0, 6.4, cut=True)
     shot("e-crescent", sc, "pink")
 
+    # Phase 2 (floors 2-4): what the open plan, HR and Marketing throw. Each keeps its family's
+    # outline (theme.json enemyShots: the card family turns, the circle and diamond families do
+    # not) and carries one bold mark of its own.
+    # The Developer's code: a card with angle brackets, a slash between them.
+    sc = _card()
+    sc.line(-5, 0, -3, -2, hot).line(-5, 0, -3, 2, hot).line(5, 0, 3, -2, hot).line(5, 0, 3, 2, hot)
+    sc.line(1, -2, -1, 2, dark)
+    shot("e-code", sc, "pink")
+    # The Printer's page: a taller card, a folded corner and three printed lines.
+    sc = Scene().rect(-6, -5, 6, 5, ramp=_face(H)).poly([(6.5, -5.5), (3, -5.5), (6.5, -2)], cut=True)
+    sc.poly([(3, -5), (3, -2), (6, -2)], H[1], thr=0.3)
+    for y, x1 in ((-2, 1), (0.5, 3.5), (3, 2)):
+        sc.line(-3.5, y, x1, y, hot)
+    shot("e-paper", sc, "pink")
+    # Doom scrolling (the Engagement Farmer, Purpose): a phone held sideways, its screen a dark
+    # band with a pink bar scrolling up it.
+    sc = Scene().rect(-8, -4.5, 8, 4.5, ramp=_face(H))
+    sc.rect(-5.5, -2.5, 5.5, 2.5, dark).rect(-4, -1.5, 2, -0.5, hot).rect(-4, 0.5, 4, 1.5, H[1])
+    shot("e-doom", sc, "pink")
+    # Toner: a round blot of toner with a pale shine and two drips off its lower edge.
+    sc = Scene().disc(0, -0.5, 5.6, ramp=_face(H)).disc(0, -0.5, 3.8, colour=dark)
+    sc.rect(-2, 3, -1, 5.5, dark).rect(1.5, 3, 2.5, 4.5, dark).rect(-2, -3, -0.5, -2, H[1])
+    shot("e-toner", sc, "pink", turn=False)
+    # A like: a heart in a pale disc (the circle family's disc, its heart bold and hot).
+    sc = Scene().disc(0, 0, 5.8, ramp=_face(H))
+    sc.disc(-1.6, -1, 1.9, colour=hot).disc(1.6, -1, 1.9, colour=hot).poly([(-3.4, -0.4), (3.4, -0.4), (0, 3.4)], hot)
+    shot("e-like", sc, "pink", turn=False)
+    # The Ring Light's flash: a white four-point star with a pink ring round it.
+    sc = Scene().disc(0, 0, 5.8, ramp=_face(H)).disc(0, 0, 4.2, colour=H[1])
+    sc.poly([(0, -5.5), (1.2, -1.2), (5.5, 0), (1.2, 1.2), (0, 5.5), (-1.2, 1.2), (-5.5, 0), (-1.2, -1.2)], WHITE, thr=0.4)
+    shot("e-flash", sc, "pink", turn=False)
+    # A KPI: the diamond with a rising bar chart in it.
+    sc = Scene().poly(dia(7.5), ramp=_face(H))
+    sc.rect(-4, 1, -2, 3, hot).rect(-1, -1, 1, 3, hot).rect(2, -2, 4, 3, hot)
+    shot("e-kpi", sc, "pink", turn=False)
+    # An objection: the diamond with a bold exclamation mark.
+    sc = Scene().poly(dia(7.5), ramp=_face(H))
+    sc.rect(-1, -4.5, 1, 1, hot).rect(-1, 2.2, 1, 4, hot)
+    shot("e-objection", sc, "pink", turn=False)
+    # The Fungus's spore (floor 4's spawner): a pale pod with three dark seeds in it.
+    sc = Scene().disc(0, 0, 5.4, ramp=_face(H))
+    sc.rect(-3, -2, -1, 0, dark).rect(1, -3, 3, -1, dark).rect(-1, 1, 1, 3, dark)
+    shot("e-spore", sc, "pink", turn=False)
+
 
 # ------------------------------------------------------------------ the player's shots (cyan-white)
 

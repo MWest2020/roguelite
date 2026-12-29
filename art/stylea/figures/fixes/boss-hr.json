@@ -1060,5 +1060,8 @@
    }
   },
   "_doc": "phase 1d: where a shot leaves the figure in its strike (the throwing hand or what it throws), per row s (facing right), d, u, in buffer pixels from the foot point of the finished (grown) sheet; per attack under moves. game/stylea/shots.gd starts an enemy's shot there."
+ },
+ "meta": {
+  "mirror_du": false
  }
 }

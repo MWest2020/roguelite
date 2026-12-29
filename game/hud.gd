@@ -49,6 +49,9 @@ var _lore_time := 0.0
 var _say_title := ""
 var _say_line := ""
 var _say_time := 0.0
+## Phase 2: the room a two-line box was said in; it ends when the hero walks into a fight elsewhere
+## (the canteen host's line stood over the next room's fight).
+var _say_room := -1
 var _intro_name := ""
 var _intro_line := ""
 var _intro_time := 0.0
@@ -346,6 +349,7 @@ func say(title: String, line: String) -> void:
 	_say_hold = 0.0
 	_say_title = title
 	_say_line = line
+	_say_room = sim.room_id if sim != null else -1
 	# v0.17 round 4: shorter while colleagues are in the room (it sits in the field).
 	_say_time = 2.5 if sim != null and sim.enemies.alive_count() > 0 else 4.5
 
@@ -854,6 +858,8 @@ func update_hud(dt: float, item_names: PackedStringArray) -> void:
 		_lore_time -= dt
 		# (phase 1d: a plate that waits for a clear corner holds its clock, A_SAY_HOLD at most, so
 		# it never holds up the intercom, the banners and the prompts for a whole fight)
+		if _say_time > 0.0 and sim != null and _say_room >= 0 and sim.room_id != _say_room and sim.enemies.alive_count() > 0:
+			_say_time = 0.0
 		if _say_held and _say_time > 0.0 and _say_hold < A_SAY_HOLD:
 			_say_hold += dt
 		else:

@@ -2461,14 +2461,19 @@ func _strip_gap(tex: Texture2D, frames := 1) -> float:
 	return _strip_gaps[tex]
 
 
+## Style A, phase 2 (the gate of floor 2: "the shadows show as a dot mesh on the carpet"): on a
+## department's floor a shadow is that floor's darkest tone, flat; the Helpdesk's translucent
+## black lands on its teal's own dark, a department's floor it does not.
+const A_SHADOW := {"open": "#1E2230", "hr": "#302A2F", "marketing": "#0E1B23"}
 func _shadow_texture(w: int) -> ImageTexture:
 	var img := Image.create(w, 6, false, Image.FORMAT_RGBA8)
+	var flat := str(A_SHADOW.get(_room_view.look, "")) if GameView.style_a and _room_view != null else ""
 	for y in 6:
 		for x in w:
 			var dx := (x + 0.5 - w / 2.0) / (w / 2.0)
 			var dy := (y + 0.5 - 3.0) / 3.0
 			if dx * dx + dy * dy <= 1.0:
-				img.set_pixel(x, y, Color(0.043, 0.039, 0.07, 0.62))      # (round 4: 0.45 hardly showed; the feet plant)
+				img.set_pixel(x, y, Color(flat) if not flat.is_empty() else Color(0.043, 0.039, 0.07, 0.62))      # (round 4: 0.45 hardly showed; the feet plant)
 	return ImageTexture.create_from_image(img)
 
 
@@ -3277,6 +3282,9 @@ func _floor_banner() -> void:
 ## The department's room bases and the band's enemy tint (deeper floors look more taken over).
 func _apply_band_look() -> void:
 	var look := str(sim.band.get("look", "")) if sim.floor_mode else ""
+	if look != _room_view.look:
+		# (style A, phase 2: the shadows are the department's own flat tone, _shadow_texture)
+		_shadow_tex.clear()
 	_room_view.look = look
 	_room_front.look = look
 	var tint := Color(str(sim.band.get("tint", "#FFFFFF"))) if sim.floor_mode else Color.WHITE
@@ -5159,6 +5167,16 @@ func _a_hero_id() -> String:
 	return fid if _afig.has(fid) else ""
 
 
+## Phase 2: ticks a summoned colleague takes to flicker in.
+const A_ARRIVE := 15
+## Phase 2: the least ticks between two white hit frames of one figure.
+const A_FLASH_GAP := 15
+## Phase 2: the least ticks between two hit recoils of one figure (the white frame comes with every hit).
+const A_RECOIL_GAP := 30
+## Phase 2: world units a frame a figure's smoothed way must cover for it to walk (not run on the spot).
+const A_WALK_MIN := 0.3
+
+
 ## One possessed colleague from its figure sheet: it looks where it walks, or at the player when
 ## it stands, winds up or strikes; the clip follows the Core's phase (EnemyPhase).
 func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
@@ -5168,18 +5186,28 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	if _a_state.size() > 512:
 		_a_state.clear()
 	if not _a_state.has(id):
-		_a_state[id] = ["d", 0.0, false, "idle", 0, -1, -1, -1000, -1, StyleFigures.facing(), false, "", Vector2.ZERO, false, -1]
+		_a_state[id] = ["d", 0.0, false, "idle", 0, -1, -1, -1000, -1, StyleFigures.facing(), false, "", Vector2.ZERO, false, -1, "", -1000, -1, true, Vector2.ZERO, -1000, -1, true]
 	var st: Array = _a_state[id]
 	# The world holds (a hit-stop, a pause): the figure holds its frame, it does not fall to idle.
-	if not stepped and s.region_enabled and s.texture == _afig.texture(fid):
+	# (phase 2: the floor's corruption stage and a boss's late phase may give it another skin)
+	var skin := _afig.skin_for(fid, maxi(_stage, 0), en.hp[k] / maxf(en.max_hp[k], 0.001))
+	# (a hold keeps the skin it showed: a hit that starts a hit-stop may take a boss under its
+	# phase's share, and the hold must not redraw it; st[15], the last skin shown)
+	if not stepped and s.region_enabled and s.texture == _afig.texture(fid, str(st[15])):
+		skin = str(st[15])
 		# (a pounce's push-off or stretch holds as it was drawn, st[14])
 		if int(st[14]) >= 0:
-			_afig.show(s, fid, st[0], "launch", int(st[14]), st[2])
+			_afig.show(s, fid, st[0], "launch", int(st[14]), st[2], skin)
 		else:
-			_afig.show(s, fid, st[0], st[3], st[4], st[2])
+			_afig.show(s, fid, st[0], st[3], st[4], st[2], skin)
 		return
 	var step: Vector2 = en.pos[k] - _enemy_last[k]
-	var moved := step.length_squared() > 0.04 and step.length_squared() < 10000.0
+	# (phase 2, the gate: a colleague pinned against a cart or a wall jitters a pixel to and fro and
+	# ran its walk on the spot; it walks only while its way over the last frames, st[19], goes
+	# somewhere)
+	var sane := step.length_squared() < 10000.0
+	st[19] = (st[19] as Vector2).lerp(step if sane else Vector2.ZERO, 0.25)
+	var moved := step.length_squared() > 0.04 and sane and (st[19] as Vector2).length_squared() > A_WALK_MIN * A_WALK_MIN
 	_enemy_last[k] = en.pos[k]
 	_enemy_last_anim[k] = Vector2.ZERO
 	# (the way to the hero in buffer pixels: the dead zone of a turn is in those)
@@ -5263,7 +5291,15 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	var hit_ticks := StyleFigures.HIT_TICKS + (6 if en.rank[k] >= 1 else 0)
 	var since: int = sim.tick - en.hurt_tick[k]
 	var hurt: bool = en.hurt_tick[k] >= 0 and since >= 0 and since < hit_ticks
-	if hurt and (clip == "idle" or clip == "walk"):
+	# (phase 2, the gate: under steady fire every hit swapped in the recoil and a figure twitched at
+	# 4 Hz and never finished a step; the recoil plays for a hit at least A_RECOIL_GAP ticks after the
+	# last recoil began (st[20]), decided once per hit (st[21], st[22]); the white frame stays)
+	if hurt and int(st[21]) != int(en.hurt_tick[k]):
+		st[21] = int(en.hurt_tick[k])
+		st[22] = int(en.hurt_tick[k]) - int(st[20]) >= A_RECOIL_GAP
+		if st[22]:
+			st[20] = int(en.hurt_tick[k])
+	if hurt and bool(st[22]) and (clip == "idle" or clip == "walk"):
 		clip = "hit"
 		fk = StyleFigures.hit_frame(_afig.frames(fid, st[0], "hit").size(), since, hit_ticks)
 	if plants and en.mp_v[k].length_squared() > 0.01:
@@ -5302,7 +5338,10 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		st[10] = false
 		StyleFigures.face(facing, look_dir, sim.tick, look_dead, StyleFigures.TURN_TICKS)
 	st[0] = facing[0]
-	st[2] = facing[1]
+	# (phase 2: a figure that carries something in one hand is not mirrored seen from the front or
+	# from behind, figures.json `mirror_du` false: a mirrored front drawing put the prop in the
+	# other hand whenever the hero crossed its middle; from the side it still faces its way)
+	st[2] = facing[1] if facing[0] == "s" or _afig.mirrors_du(fid) else false
 	st[3] = clip
 	st[4] = fk
 	# A boss's extra move has its own windup and blow (figures.json `moves`, by the attack's id).
@@ -5316,27 +5355,46 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	elif clip == "recover":
 		mv = str(st[11])
 	st[14] = launch_k if mv.is_empty() else -1
+	st[15] = skin
 	if mv.is_empty() and launch_k >= 0:
-		_afig.show(s, fid, st[0], "launch", launch_k, st[2])
+		_afig.show(s, fid, st[0], "launch", launch_k, st[2], skin)
 	elif mv.is_empty():
-		_afig.show(s, fid, st[0], clip, fk, st[2])
+		_afig.show(s, fid, st[0], clip, fk, st[2], skin)
 	else:
-		_afig.show_move(s, fid, mv, st[0], clip, fk, st[2])
+		_afig.show_move(s, fid, mv, st[0], clip, fk, st[2], skin)
 	# A hit is one white frame (the figure's shape in white), not a tint.
-	s.material = _a_white if hurt and since < StyleFigures.FLASH_TICKS else null
+	# (phase 2, the gate: under sustained fire the white frame strobed 3-4 times a second over a
+	# boss; a new white frame waits A_FLASH_GAP ticks after the last one began, st[16]; the
+	# step back of a hit stays)
+	var flash: bool = hurt and since < StyleFigures.FLASH_TICKS
+	# (decided once per hit, st[17] the hit's tick it was decided for, st[18] the answer)
+	if flash and int(st[17]) != int(en.hurt_tick[k]):
+		st[17] = int(en.hurt_tick[k])
+		st[18] = int(en.hurt_tick[k]) - int(st[16]) >= A_FLASH_GAP
+		if st[18]:
+			st[16] = int(en.hurt_tick[k])
+	s.material = _a_white if flash and bool(st[18]) else null
 	s.z_index = 0
 	s.position = GameView.to_screen(en.pos[k]) + Vector2(0, FEET)
 	# A hit: a white frame, and a step back from the player in whole pixels (less for a boss).
 	if hurt and since < 4 and en.rank[k] < 1:
 		s.position.x += signf(en.pos[k].x - sim.player_pos.x) * (2.0 if since < 2 else 1.0) / GameView.A_K
 	s.modulate = Color.WHITE
+	# (phase 2, the gate: a summoned colleague popped in whole; it arrives by flicker, as a freed one
+	# leaves: the whole drawing on or off, more often on as it comes, A_ARRIVE ticks)
+	var arriving := false
+	if en.summoned[k] != 0:
+		var age: int = sim.tick - en.born_tick[k]
+		if age >= 0 and age < A_ARRIVE and ((age / 2) % 2 == 0 if age < A_ARRIVE * 2 / 3 else (age / 2) % 3 == 0):
+			s.modulate.a = 0.0
+			arriving = true
 	var sh := _shadow_child(s)
 	sh.position = Vector2(0, -1)
 	sh.rotation = 0.0
 	sh.scale = Vector2.ONE
 	var g := _glow_sprites[k]
-	var gt := _afig.glow(fid) if mv.is_empty() else _afig.move_glow(fid, mv)
-	g.visible = gt != null and clip != "freed"
+	var gt := _afig.glow(fid, skin) if mv.is_empty() else _afig.move_glow(fid, mv, skin)
+	g.visible = gt != null and clip != "freed" and not arriving
 	if gt != null:
 		g.texture = gt
 		g.hframes = 1
@@ -5574,7 +5632,7 @@ func _a_free(at: Vector2, fid: String, rank: int) -> void:
 	mat.set_shader_parameter("level", 0)
 	fs.material = mat
 	var row := StyleFigures.view(sim.player_pos - at, "d")
-	_afig.show(fs, fid, row, "freed", 0, sim.player_pos.x < at.x)
+	_afig.show(fs, fid, row, "freed", 0, sim.player_pos.x < at.x and (row == "s" or _afig.mirrors_du(fid)))
 	fs.position = GameView.to_screen(at) + Vector2(0, FEET)
 	fs.modulate = Color.WHITE
 	fs.self_modulate.a = 1.0
@@ -5633,4 +5691,9 @@ func _a_freed_step(dt: float) -> void:
 			_a_freed.remove_at(i)
 			continue
 		_afig.show(fs, str(f[3]), str(f[4]), "freed", 0 if float(f[1]) < span * 0.45 else 1, fs.flip_h)
-		(fs.material as ShaderMaterial).set_shader_parameter("level", clampi(int(out * 16.0) + 1, 0, 16) if out >= 0.0 else 0)
+		# (phase 2, both gate reviewers: the ordered dither read as a dot-mesh ghost; it leaves by
+		# flicker now, style-a.md §1: the whole drawing on or off, more often off as it goes,
+		# never a pattern in its pixels)
+		var k := int(float(f[1]) * 20.0)
+		fs.visible = out < 0.0 or (k % 3 != 0 if out < 0.5 else k % 3 == 0)
+		(fs.material as ShaderMaterial).set_shader_parameter("level", 0)

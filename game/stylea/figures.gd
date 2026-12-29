@@ -18,6 +18,16 @@ var _meta := {}
 var _tex := {}
 var _glow := {}
 var _moves := {}
+## Phase 2: other drawings of a figure (figures.json `skins`: name -> {sheet, glow, moves: {attack:
+## {sheet, glow}}}), keyed "id|skin"; the same layout as the figure's own sheet. `variants` (corruption
+## stage -> skin, the highest at or below the floor's stage) and `phase` ({below, skin}: under that
+## share of its hit points) say which one an enemy wears.
+var _skin_tex := {}
+var _skin_glow := {}
+## (worked out when the figures open, so the frame's lookup builds no strings: per id the skin of
+## corruption stages 0..3, and a boss's [below, skin])
+var _stage_skin := {}
+var _phase := {}
 
 
 ## The look's figures, or null when the look has none.
@@ -46,6 +56,38 @@ static func open(theme: ThemePack) -> StyleFigures:
 				e["tex"] = theme.texture(str(md["sheet"]))
 				e["glow_tex"] = theme.texture(str(md["glow"])) if theme.has_style(str(md.get("glow", ""))) else null
 				f._moves["%s|%s" % [id, attack]] = e
+		var skins: Dictionary = m.get("skins", {})
+		for sk in skins:
+			var sd: Dictionary = skins[sk]
+			if not theme.has_style(str(sd.get("sheet", ""))):
+				continue
+			var key := "%s|%s" % [id, sk]
+			f._skin_tex[key] = theme.texture(str(sd["sheet"]))
+			if theme.has_style(str(sd.get("glow", ""))):
+				f._skin_glow[key] = theme.texture(str(sd["glow"]))
+			var smv: Dictionary = sd.get("moves", {})
+			for attack in smv:
+				var base_key := "%s|%s" % [id, attack]
+				if not f._moves.has(base_key) or not theme.has_style(str(smv[attack].get("sheet", ""))):
+					continue
+				var e2: Dictionary = f._moves[base_key].duplicate()
+				e2["tex"] = theme.texture(str(smv[attack]["sheet"]))
+				var g2 := str(smv[attack].get("glow", ""))
+				e2["glow_tex"] = theme.texture(g2) if theme.has_style(g2) else null
+				f._moves["%s|%s" % [base_key, sk]] = e2
+		var v: Dictionary = m.get("variants", {})
+		if not v.is_empty():
+			var by := ["", "", "", ""]
+			for st in 4:
+				var best := -1
+				for k in v:
+					if int(k) <= st and int(k) > best and f._skin_tex.has("%s|%s" % [id, str(v[k])]):
+						best = int(k)
+						by[st] = str(v[k])
+			f._stage_skin[id] = by
+		var ph: Dictionary = m.get("phase", {})
+		if not ph.is_empty() and f._skin_tex.has("%s|%s" % [id, str(ph.get("skin", ""))]):
+			f._phase[id] = [float(ph.get("below", 0.5)), str(ph["skin"])]
 	return f if not f._meta.is_empty() else null
 
 
@@ -62,16 +104,36 @@ func ids() -> Array:
 	return _meta.keys()
 
 
-func texture(id: String) -> Texture2D:
-	return _tex[id]
+func texture(id: String, skin := "") -> Texture2D:
+	return _skin_tex.get("%s|%s" % [id, skin], _tex[id]) if not skin.is_empty() else _tex[id]
 
 
-func glow(id: String) -> Texture2D:
+func glow(id: String, skin := "") -> Texture2D:
+	if not skin.is_empty() and _skin_tex.has("%s|%s" % [id, skin]):
+		return _skin_glow.get("%s|%s" % [id, skin])
 	return _glow.get(id)
+
+
+## Phase 2: which of its skins a figure wears ("" its own sheet) on a floor of corruption `stage`
+## (figures.json `variants`: the highest stage at or below it) and at `hp_share` of its hit points
+## (`phase`: {below, skin}, which wins under its share).
+func skin_for(id: String, stage: int, hp_share: float) -> String:
+	var ph: Array = _phase.get(id, [])
+	# (the game's own rule for a phase sprite: at or under its share, main.gd)
+	if not ph.is_empty() and hp_share <= float(ph[0]):
+		return str(ph[1])
+	var by: Array = _stage_skin.get(id, [])
+	return "" if by.is_empty() else str(by[clampi(stage, 0, by.size() - 1)])
 
 
 func meta(id: String) -> Dictionary:
 	return _meta[id]
+
+
+## Whether the front and back drawings may be mirrored (figures.json `mirror_du`, default true;
+## false for a figure that carries something in one hand: mirrored, it would change hands).
+func mirrors_du(id: String) -> bool:
+	return bool(_meta[id].get("mirror_du", true))
 
 
 ## Layout pixels the body travels per walk frame.
@@ -289,8 +351,8 @@ static func hit_frame(n: int, since: int, total: int) -> int:
 
 
 ## Sets `s` (a pooled sprite of the game) to show a figure's frame; `left`: mirrored.
-func show(s: Sprite2D, id: String, row: String, clip: String, k: int, left: bool) -> void:
-	var t: Texture2D = _tex[id]
+func show(s: Sprite2D, id: String, row: String, clip: String, k: int, left: bool, skin := "") -> void:
+	var t: Texture2D = texture(id, skin)
 	if s.texture != t or not s.region_enabled:
 		s.texture = t
 		s.hframes = 1
@@ -319,13 +381,20 @@ func move_has(id: String, attack: String, clip: String) -> bool:
 
 
 ## The glow sheet of a move (may be null).
-func move_glow(id: String, attack: String) -> Texture2D:
-	return _moves["%s|%s" % [id, attack]]["glow_tex"]
+func move_glow(id: String, attack: String, skin := "") -> Texture2D:
+	return _move(id, attack, skin)["glow_tex"]
+
+
+## A move's entry in the skin, else the figure's own.
+func _move(id: String, attack: String, skin: String) -> Dictionary:
+	if not skin.is_empty() and _moves.has("%s|%s|%s" % [id, attack, skin]):
+		return _moves["%s|%s|%s" % [id, attack, skin]]
+	return _moves["%s|%s" % [id, attack]]
 
 
 ## Sets `s` to a frame of one of a boss's extra moves: `clip` "wind" or "strike", frame `k`.
-func show_move(s: Sprite2D, id: String, attack: String, row: String, clip: String, k: int, left: bool) -> void:
-	var d: Dictionary = _moves["%s|%s" % [id, attack]]
+func show_move(s: Sprite2D, id: String, attack: String, row: String, clip: String, k: int, left: bool, skin := "") -> void:
+	var d: Dictionary = _move(id, attack, skin)
 	var cols: Array = d.get(clip, d.get("wind", [0]))
 	var col := int(cols[clampi(k, 0, cols.size() - 1)])
 	var r := maxi((_meta[id].get("facings", ["s", "d", "u"]) as Array).find(row), 0)
