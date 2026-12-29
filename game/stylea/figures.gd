@@ -17,6 +17,7 @@ var pack: ThemePack
 var _meta := {}
 var _tex := {}
 var _glow := {}
+var _moves := {}
 
 
 ## The look's figures, or null when the look has none.
@@ -36,6 +37,15 @@ static func open(theme: ThemePack) -> StyleFigures:
 		var g := str(m.get("glow", ""))
 		if not g.is_empty() and theme.has_style(g):
 			f._glow[id] = theme.texture(g)
+		# A boss's extra moves: per attack id its own sheet, cell and foot (figures.json `moves`).
+		var mv: Dictionary = m.get("moves", {})
+		for attack in mv:
+			var d: Dictionary = mv[attack]
+			if theme.has_style(str(d.get("sheet", ""))):
+				var e := d.duplicate()
+				e["tex"] = theme.texture(str(d["sheet"]))
+				e["glow_tex"] = theme.texture(str(d["glow"])) if theme.has_style(str(d.get("glow", ""))) else null
+				f._moves["%s|%s" % [id, attack]] = e
 	return f if not f._meta.is_empty() else null
 
 
@@ -133,6 +143,35 @@ func show(s: Sprite2D, id: String, row: String, clip: String, k: int, left: bool
 		s.offset = Vector2(-(s.region_rect.size.x + offset(id).x), offset(id).y)
 	else:
 		s.offset = offset(id)
+	s.scale = Vector2.ONE
+	s.rotation = 0.0
+
+
+func has_move(id: String, attack: String) -> bool:
+	return _moves.has("%s|%s" % [id, attack])
+
+
+## The glow sheet of a move (may be null).
+func move_glow(id: String, attack: String) -> Texture2D:
+	return _moves["%s|%s" % [id, attack]]["glow_tex"]
+
+
+## Sets `s` to a frame of one of a boss's extra moves: `clip` "wind" or "strike", frame `k`.
+func show_move(s: Sprite2D, id: String, attack: String, row: String, clip: String, k: int, left: bool) -> void:
+	var d: Dictionary = _moves["%s|%s" % [id, attack]]
+	var cols: Array = d.get(clip, d.get("wind", [0]))
+	var col := int(cols[clampi(k, 0, cols.size() - 1)])
+	var r := maxi((_meta[id].get("facings", ["s", "d", "u"]) as Array).find(row), 0)
+	var cell := Vector2(float(d["cell"][0]), float(d["cell"][1])) / GameView.A_K
+	var foot := Vector2(float(d["foot"][0]), float(d["foot"][1])) / GameView.A_K
+	s.texture = d["tex"]
+	s.hframes = 1
+	s.vframes = 1
+	s.frame = 0
+	s.region_enabled = true
+	s.region_rect = Rect2(col * cell.x, r * cell.y, cell.x, cell.y)
+	s.flip_h = left
+	s.offset = Vector2(-(cell.x - foot.x), -foot.y) if left else -foot
 	s.scale = Vector2.ONE
 	s.rotation = 0.0
 

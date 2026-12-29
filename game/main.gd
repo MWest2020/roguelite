@@ -4971,6 +4971,7 @@ func _q3_ending_lines() -> Array:
 ## and which character has one, and the last pass that keeps the screen on the palette.
 var _afig: StyleFigures = null
 var _afig_ids: Array[String] = []
+var _a_attacks: Array = []
 var _ashots: StyleShots = null
 ## Per enemy id: the row it shows, how far through its walk it is, whether it is mirrored.
 var _a_state := {}
@@ -5004,6 +5005,15 @@ func _a_setup() -> void:
 		for def in pack.enemy_defs():
 			var fid := StyleFigures.id_of(str(def.get("id", "")))
 			_afig_ids.append(fid if _afig.has(fid) else "")
+	# The attack ids per enemy type, in the order the Core numbers them (enemies.json names them).
+	_a_attacks.clear()
+	var raw = JSON.parse_string(FileAccess.get_file_as_string(pack.dir + str(pack.meta.get("enemies", "enemies.json"))))
+	var by_id := {}
+	if raw is Dictionary:
+		for e in raw.get("enemies", []):
+			by_id[str(e.get("id", ""))] = e.get("attacks", [])
+	for def in pack.enemy_defs():
+		_a_attacks.append(by_id.get(str(def.get("id", "")), []))
 	# The room's light in style A: what glows gives light (over the room, under the figures).
 	# (the room's base, then the light, then what stands in the room: the doors, the inner walls
 	# and the wall furniture on a layer of their own, game/stylea/room_over.gd)
@@ -5104,7 +5114,16 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		st[2] = look_dir.x < 0.0
 	st[3] = clip
 	st[4] = fk
-	_afig.show(s, fid, st[0], clip, fk, st[2])
+	# A boss's extra move has its own windup and blow (figures.json `moves`, by the attack's id).
+	var mv := ""
+	if (clip == "wind" or clip == "strike") and _t < _a_attacks.size() and int(en.mv_attack[k]) < (_a_attacks[_t] as Array).size():
+		mv = str(_a_attacks[_t][int(en.mv_attack[k])])
+		if not _afig.has_move(fid, mv):
+			mv = ""
+	if mv.is_empty():
+		_afig.show(s, fid, st[0], clip, fk, st[2])
+	else:
+		_afig.show_move(s, fid, mv, st[0], clip, fk, st[2])
 	# A hit is one white frame (the figure's shape in white), not a tint.
 	s.material = _a_white if hurt and since < StyleFigures.FLASH_TICKS else null
 	s.z_index = 0
@@ -5118,7 +5137,7 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	sh.rotation = 0.0
 	sh.scale = Vector2.ONE
 	var g := _glow_sprites[k]
-	var gt := _afig.glow(fid)
+	var gt := _afig.glow(fid) if mv.is_empty() else _afig.move_glow(fid, mv)
 	g.visible = gt != null and clip != "freed"
 	if gt != null:
 		g.texture = gt
