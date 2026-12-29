@@ -746,6 +746,27 @@ FIX["de-moderator-fix"] = dict(fid="de-moderator", ref="blow", rows=[
            "the way back up after a hit: half upright, the knees still bent, the shoulders low, the arms coming down, the ban hammer in the right hand on the picture's left",
            "the way back up after the blow: straightening, half upright, the knees still bent, the feet wide, the ban hammer in the right hand low on the picture's left"])])
 
+# ---- Phase 2, floor 4 (Marketing): the Engagement Farmer and the Brand Ambassador.
+FIGS["de-engagementboer"] = dict(cls="colleague", size="one fifth", ref="slice-klant", costume=True,
+    who="'the Engagement Farmer': a wiry young man with a wide frayed straw hat, short brown hair under it, a red checked flannel shirt with rolled sleeves under blue denim dungarees, brown work boots, a small cream cloth seed bag on a strap across his body hanging at his RIGHT hip, and ONE black smartphone with a glowing pale cyan screen held up in front of his chest in his LEFT hand in every sprite, always the left (in the side view facing right his left arm is the far arm: the phone shows in front of his chest, held by the far hand; in the front view the phone is on the picture's right; in the back view only his left elbow shows on the picture's left)." + POSSESSED,
+    wind="the right arm drawn far back behind the hip, the right hand holding a small fan of three pink paper cards taken from the seed bag, about to sow them, the phone still held up in front of the chest in the left hand",
+    strike1="the same right arm swept forward and out at shoulder height like sowing seed, the three pink cards fanning out of the open hand, leaning in, the phone in the left hand",
+    strike2="the follow-through: the right arm across the body, the hand empty, leaning forward, the phone in the left hand")
+FIGS["de-ambassadeur"] = dict(cls="colleague", size="one fifth", ref="slice-klant", costume=True,
+    who="'the Brand Ambassador': an eager young man with short neat brown hair, a royal-blue polo shirt with a white lanyard badge on the chest, khaki chino trousers, white sneakers, carrying ONE blank white protest sign (a white rectangle on a short brown wooden stick) held upright in front of his body with BOTH hands on the stick in every sprite, the white sign above his head height; nothing else in his hands, no flag." + POSSESSED,
+    wind="the blank sign raised high over the head with both hands on the stick, leaning back, about to slam it down",
+    strike1="the blank sign slammed down in front at full stretch with both hands, the body bent forward over the front foot",
+    strike2="the follow-through: the sign low in front of the knees, both hands still on the stick, the knees bent")
+STRIKES["de-engagementboer"] = {k: v + " (the black smartphone stays held up in his LEFT hand in front of the chest, clearly visible, in this sprite too)" for k, v in throw("a small fan of three pink paper cards").items()}
+STRIKES["de-ambassadeur"] = SLAM("the blank white sign on its stick", True)
+BLOWS["de-engagementboer"] = ("throw", blow_throw(hand="the right hand", held=" holding a small fan of three pink paper cards", out="the three pink cards fanning out of the open hand (still touching the fingers)", after=", the right hand empty", ready=", the phone held up in front of the chest in the left hand", rise=", the phone held up in front of the chest in the left hand"))
+BLOWS["de-ambassadeur"] = ("slam", blow_slam("the blank white sign on its stick", ready=", the sign held upright in front of him with both hands", rise=", the sign coming back upright in both hands"))
+KEEP["de-engagementboer"] = "The black smartphone with its pale cyan screen stays in his LEFT hand in front of his chest in EVERY sprite, never in the right hand: in the SIDE view (facing right) it is held by the far arm in front of the chest; in the FRONT view on the picture's right; in the BACK view hidden, only the left elbow at the picture's left; the wide straw hat keeps its shape; the cream seed bag hangs at his right hip; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. "
+KEEP["de-ambassadeur"] = "The ONE blank white sign on its brown stick is held with BOTH hands on the stick in EVERY sprite (also from behind, where the white sign shows above his head); there is never a second sign or a flag; the white lanyard badge stays on the blue polo; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. "
+HURT_NOTE["de-engagementboer"] = " (the phone still held in his left hand in front of the chest, clearly visible; the straw hat still on)"
+HURT_NOTE["de-ambassadeur"] = " (both hands still on the stick of the blank white sign, the sign clearly visible; the violet tentacles still at the collar)"
+
+
 def main():
     refs = {"_doc": "The reference pictures each sheet was generated with (gen.sh passes them to the image model, in this order). `frames/` is docs/images/art-overhaul/ (style frame A); `ref/slice-*.png` is a crop of the slice's approved sheet of that kind (art/slices/src/a-*.jpg, its first two columns: the proportions and the hand); `ref/<id>-design.png` is the game's own older sprite (mkrefs.py), for the costume only; `src/` is an earlier picture here."}
     for fid, f in FIGS.items():

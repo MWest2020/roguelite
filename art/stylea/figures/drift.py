@@ -10,7 +10,8 @@ colours, grouped into material classes, are the figure's own set:
   garment   every other class: colours of one hue family (or the greys), named after its commonest colour
   prop      colours the stance does not show but the figure carries or throws in some drawing (a mug, a keyboard, the
             sole of a shoe): fixes/<id>.json "drift": {"props": ["#RRGGBB", ...]}; "also": {"#RRGGBB": "#class colour"}
-            puts one more shade in a class (a shadow tone the stance happens not to show); "low": [[row, column], ...]
+            puts one more shade in a class (a shadow tone the stance happens not to show); "tone_ok": [[row, column], ...] frames
+            whose face was looked at and matches (brown hair in the skin ramps tipping the measure); "low": [[row, column], ...]
             names main-sheet frames in which a hand comes down to the shins (a fist towards the viewer): no legs check
 Ink, the cyan of what possesses and the glow are nobody's material and are not counted.
 
@@ -148,6 +149,8 @@ def check(fid, m, verbose=False):
     frames, refs = frames_of(fid, m)
     cls = classes(refs, skin_all, cfg.get("also", {}))
     props = {hx(c) for c in cfg.get("props", [])}
+    # (what fixes name as a prop is never skin, though it shares a colour with the skin ramps: a white sign)
+    skin_all = {c for c in skin_all if c not in props}
     own = set(cls) | props
     ref_skin = {c for c, k in cls.items() if k == "skin"}
     L = {c: float(lab(np.array(c, np.uint8))[0]) for c in skin_all}
@@ -193,7 +196,7 @@ def check(fid, m, verbose=False):
         if sum(sk.values()) >= SKIN_MIN and sum(bad.values()) > SKIN_MAX * sum(sk.values()):
             why.append("skin %.0f%% %s" % (100.0 * sum(bad.values()) / sum(sk.values()), " ".join("%s:%d" % (name(k), v) for k, v in sorted(bad.items(), key=lambda kv: -kv[1])[:4])))
         t, tn = tone(cell)
-        if r < 2 and ref_tones[r][1] >= TONE_MIN and tn >= TONE_MIN and abs(t - ref_tones[r][0]) > TONE_MAX:
+        if [r, c] not in cfg.get("tone_ok", []) and r < 2 and ref_tones[r][1] >= TONE_MIN and tn >= TONE_MIN and abs(t - ref_tones[r][0]) > TONE_MAX:
             why.append("tone %+.0f L (%.0f against the stance's %.0f)" % (t - ref_tones[r][0], t, ref_tones[r][0]))
         legs, rows = band(cell)
         if [r, c] not in cfg.get("low", []) and sheet == "main" and rows.max() >= cell.shape[0] - 3 and abs(rows.max() - rows.min() + 1 - stand) <= 5:
