@@ -42,9 +42,10 @@ FIGURES = {
     # Phase 2, floor 2.
     "de-projectmanager": "colleague", "de-scrum-master": "colleague", "de-developer": "colleague", "de-programmeur": "colleague",
     "boss-ambitie": "boss", "de-printer": "small",
+    "de-recruiter": "colleague", "de-jurist": "colleague",
 }
 # A figure's own height inside its class's range (the Intern is slight, the Manager tall).
-HEIGHT = {"de-stagiair": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49}
+HEIGHT = {"de-stagiair": 48, "de-jurist": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49}
 ORANGE = ["#FF9F1C", "#FFC56B", "#D9621A", "#ED812D", "#C45623"]
 # Palette colours a figure does not use (it has nothing orange; its skin is the skin ramp's).
 AMBER = ["#C89440", "#D9A51E"]
@@ -53,7 +54,8 @@ SKIP = {"de-klant": ORANGE, "de-stagiair": ORANGE + AMBER, "de-postbode": ORANGE
         "de-projectmanager": ORANGE + AMBER, "de-scrum-master": ORANGE + AMBER,
         "de-developer": ORANGE + AMBER, "de-programmeur": ORANGE + AMBER,
         "vera": ORANGE[:2] + ORANGE[3:4] + ["#7A1848", "#C22670", "#5A1A26", "#9E2A36"],
-        "boss-ambitie": ORANGE + AMBER, "de-printer": ORANGE + AMBER}
+        "boss-ambitie": ORANGE + AMBER, "de-printer": ORANGE + AMBER,
+        "de-recruiter": ORANGE + AMBER + ["#E9C46A", "#C8B48E"], "de-jurist": ORANGE + AMBER}
 FACINGS = ["s", "d", "u"]
 # Columns past the sixteen of the first sheets (phase 1b, made by rule from the frames beside them):
 # 16 the way into the windup, 17 the windup's second hold drawing (it alternates with column 10
