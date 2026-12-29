@@ -686,6 +686,33 @@ than her 3/4 one; long idle holds read as stopped frames (the breath is one pixe
 thrown downwards from a low hand starts below her feet (the 1d rule keeps a shot never behind its
 true place); the Programmers' narrow burst overlaps in flight (the game's own spread).
 
+### Phase 2, floor 3: HR (29 Dec 2026)
+
+**What was built**: the Moderator (a hammer at his side, the ban-hammer blow) and the Customer as a
+boss (68 px; complaint fan, the manager she asks for, a stamp, the yell as moves; a camel coat with a
+teal check, her handbag on one arm in every drawing); the Recruiter and the Lawyer came with floor 2.
+HR's kit (with floor 2's PR) was reworked twice on the gate's word: the maroon carpet that ate every
+light became a dark warm grey with pools in its own hue, a dark band in its own darker steps, a
+sconce on the wall. Engine: a summoned colleague no longer shows its recoil while it arrives.
+
+**The gate** (O = Opus, a = agy, P/F)
+
+| Round | Rooms, light | Shots, effects | Motion (cast) | Overall |
+|---|---|---|---|---|
+| 1 | O 6.5/6, a 5.5/4.5 | O 6.5/6, a 7/6 | O 6.5/6.5, a 6/5 | O 6.5/6, a 5.5/4.5 |
+| 2 | O 7/6.5, a 6.5/6 | O 7/7, a 7.5/6.5 | O 7.5/6.5, a 6.5/5.5 | O 7/6.5, a 6.5/5.5 |
+| 3 | O 7/6.5, a 6.5/5.5 | O 6.5/7, a 7/6 | O 7/6.5, a 6.5/5.5 | O 7/6.5, a 6.5/5.5 |
+
+Per figure, round 3 (Opus P / agy P): Recruiter 7.5 / 7.5, Lawyer 7.5 / 7, Moderator 7 / 7, the
+Customer 7 / 5.5, the Manager (her summon, floor 1's) 6.5 / 7.5. At floor 1's level (Opus 7/6.5);
+flat between rounds 2 and 3, so floor 3 ships here.
+
+**Left on floor 3**: the tile bevel's plum on the warm floor and the side and front walls still in
+floor 1's slate; the lighter middle of an open floor reads as a rounded field; the Moderator's hammer
+jumps back to his hip after a blow and hangs at ankle height in the walk; the Manager's briefcase is
+missing from his memo move (floor 1's figure); the summoned Manager's own fan buries him (the game's
+spread); the Customer's way back up from a hit is a squatter drawing.
+
 ### What is left, per floor
 
 Counted from `floors.json` and `stylea/figures.json` (colleagues include a floor's elite groups).
