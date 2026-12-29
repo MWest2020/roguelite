@@ -282,38 +282,40 @@ DECOR = [
 # C's), what hangs on the wall per base (DECOR's layout: [piece, x of its middle, y of its top]),
 # and `accent` (marketing: the floor's diagonal stripes). All colours are the palette's own; the
 # light has a table per look (light.py LOOKS), because a colour can play another part here.
-def _look_c(grain: int = 1, **kw) -> dict:
+def _look_c(grain: int = 1, lift_every: int = 0, **kw) -> dict:
     out = dict(C)
     out.update({k: rgb(v) for k, v in kw.items()})
     out["grain"] = grain
+    out["lift_every"] = lift_every
     return out
 
 
 LOOKS = {
     "open": {"C": _look_c(grain=0, wall="#828C91", wall_mid="#677072", wall_worn="#5B6D74", wall_shade="#53595E", wall_hi="#99AFBA",
-                          tile="#3A3F4E", tile_hi="#415161", rub="#3A3F4E", tile_dark="#2B3140", joint="#2B3140"),
-             "halo": {"cyan": rgb("#85A2AB")},
+                          tile="#3A3F4E", tile_hi="#415161", rub="#3A3F4E", tile_dark="#2B3140", joint="#2B3140",
+                          tile_lift="#415161", bevel_lift="#56607A", lift_every=5),
+             "halo": {"cyan": rgb("#85A2AB"), "amber": rgb("#C8B48E")},
              # (the Helpdesk's three slots only, 262, 358 and 480: the game's wall furniture, the
              # corner plants and the lore terminal stand everywhere else; at 480 no wider than 40, the
              # room templates' wall furniture stands close by; the gate of floor 2)
-             "decor": [[["window-wide", 262, 28], ["hanging-plant", 358, 25], ["tv", 480, 30]],
-                       [["kanban", 262, 29], ["clock", 358, 31], ["window", 480, 28]],
-                       [["window-wide", 262, 28], ["hanging-plant", 358, 25], ["window", 480, 28]],
+             "decor": [[["window-wide", 262, 28], ["sconce", 358, 30], ["tv", 480, 30]],
+                       [["kanban", 262, 29], ["sconce", 358, 30], ["window", 480, 28]],
+                       [["tv", 262, 30], ["hanging-plant", 358, 25], ["window", 480, 28]],
                        []]},
     "hr": {"C": _look_c(grain=0, wall="#6C5949", wall_mid="#4B3F3A", wall_worn="#4B3F3A", wall_shade="#3A2218", wall_hi="#937A5D",
-                        tile="#5A1A26", tile_hi="#72301A", rub="#5A1A26", tile_dark="#302A2F", joint="#302A2F"),
-           "halo": {},
-           "decor": [[["sunset", 262, 31], ["alarm", 358, 32], ["notices", 480, 30]],
-                     [["lockers", 262, 0], ["clock", 358, 31], ["hills", 480, 31]],
-                     [["cabinet-glass", 262, 0], ["portrait", 358, 30], ["sunset", 480, 31]],
+                        tile="#4B3F3A", tile_hi="#5A5C50", rub="#4B3F3A", tile_dark="#302A2F", joint="#302A2F"),
+           "halo": {"amber": rgb("#937A5D")},
+           "decor": [[["sunset", 262, 31], ["sconce", 358, 30], ["notices", 480, 30]],
+                     [["lockers", 262, 0], ["sconce", 358, 30], ["alarm", 480, 32]],
+                     [["cabinet-glass", 262, 0], ["sconce", 358, 30], ["hills", 480, 31]],
                      []]},
     "marketing": {"C": _look_c(grain=0, wall="#6A7182", wall_mid="#56607A", wall_worn="#56607A", wall_shade="#3A3F4E", wall_hi="#99AFBA",
-                               tile="#213845", tile_hi="#284350", tile_dark="#1B2E38", joint="#15242D", accent="#0C5F6B",
+                               tile="#213845", tile_hi="#284350", tile_dark="#1B2E38", joint="#15242D", accent="#0C5F6B", tile_lift="#284350", bevel_lift="#2D4A54", lift_every=6,
                                # (the frame's border off the floor's own teal: the Helpdesk's trim is this floor's tile)
                                trim="#2B3140", trim_hi="#3A3F4E", joint_dark="#1E2230"),
-                  "halo": {"pink": rgb("#75617F"), "violet": rgb("#75617F"), "white": rgb("#828C91")},
-                  "decor": [[["stickies", 262, 28], ["star", 358, 30], ["swatches", 480, 32]],
-                            [["neon-heart", 262, 30], ["ring-light", 358, 0], ["screen-play", 480, 30]],
+                  "halo": {"pink": rgb("#75617F"), "violet": rgb("#75617F"), "white": rgb("#828C91"), "amber": rgb("#828C91")},
+                  "decor": [[["stickies", 262, 28], ["ring-light", 358, 0], ["screen-play", 480, 30]],
+                            [["neon-heart", 262, 30], ["ring-light", 358, 0], ["swatches", 480, 32]],
                             [["screen-play", 262, 30], ["star", 358, 30], ["stickies", 480, 28]],
                             []], "accent": True},
 }
@@ -383,6 +385,35 @@ def look_pieces(look: str) -> dict:
     got = pieces(f"decor-{look}", len(names), 10, order="halves")
     out = {n: rim(finish(fit(p, w), False)) for (n, w), p in zip(names, got)}
     out["_raw"] = dict(zip([n for n, _ in names], got))
+    out["sconce"] = rim(sconce())
+    return out
+
+
+def sconce() -> np.ndarray:
+    """Phase 2: a brass wall lamp with a warm shade (drawn here, a small thing, style-a.md section 8):
+    the warm light a department's back wall has (the gate of floor 2, round 2: "the boss room has
+    no light on its floor; at least one warm and one cool pool")."""
+    rows = [
+        "....pppp....",
+        "....pppp....",
+        ".....aa.....",
+        ".....aa.....",
+        "....tttt....",
+        "...tbbbbt...",
+        "...bbbbbb...",
+        "..bbbbbbbb..",
+        "..bbbbbbbb..",
+        ".gggggggggg.",
+        "..wwwwwwww..",
+        "...wwwwww...",
+    ]
+    col = {"p": "#413917", "a": "#8A6A10", "t": "#C89440", "b": "#D9A51E", "g": "#FFD84A", "w": "#FFF2A8"}
+    out = np.zeros((len(rows), len(rows[0]), 4), np.uint8)
+    for y, r in enumerate(rows):
+        for x, ch in enumerate(r):
+            if ch != ".":
+                out[y, x, :3] = rgb(col[ch])
+                out[y, x, 3] = 255
     return out
 
 
@@ -468,14 +499,18 @@ def base(variant: int, wall: dict, look: str = "") -> np.ndarray:
             tx, ty = (x - SIDE) // TILE[0], (y - WALL_FOOT - 1) // TILE[1]
             ix, iy = (x - SIDE) % TILE[0], (y - WALL_FOOT - 1) % TILE[1]
             worn = (_hash(tx, ty, variant) % 7) == 0
-            # (phase 2, the gate on floor 2: a department's tiles are all alike, every one with its
-            # bevel, no whole lighter tile and no grain: random bevels read as scratches)
-            light = (_hash(tx, ty, 61 + variant) % 9) == 0 and not look
+            # (phase 2, the gates on floor 2: a department's tiles all carry their bevel and no
+            # grain (random bevels read as scratches); one in `lift_every` is a step lighter, with
+            # a bevel a step lighter again (round 2: "the floor is one flat colour"); not HR's
+            # carpet: its next lighter red is a rust, and a rust tile in five read as a checker)
+            light = (not look or "tile_lift" in K) and (_hash(tx, ty, 61 + variant) % (K["lift_every"] if look else 9)) == 0
             # (a slight difference from tile to tile: one in four has lost its bevel's light)
             dull = (_hash(tx, ty, 31 + variant) % 4) == 0 and not look
             c = K.get("tile_lift", K["tile_hi"]) if light else K["tile"]
             if ix == 0 or iy == 0:
                 c = K["joint"]
+            elif (ix == 1 or iy == 1) and look and light:
+                c = K["bevel_lift"]
             elif (ix == 1 or iy == 1) and not dull and not light:
                 c = K["tile_hi"]
             elif K.get("grain", 1) and _hash(x, y, 7 + variant) % ((23 if worn else 67) * K.get("grain", 1)) == 0:
@@ -541,31 +576,41 @@ def base(variant: int, wall: dict, look: str = "") -> np.ndarray:
     img[FRONT:, :] = K["void"]
     # What hangs on the wall. (Phase 2: a top of 0 stands the piece on the floor line, a tall
     # cabinet or a ring light; a piece that glows, HALO, lights the plaster round it in one flat
-    # step with a two-pixel checker seam, as the light pass draws a screen's halo.)
+    # step.)
     for name, cx, top in decor[variant]:
         pic = wall[name]
         if top == 0:
             top = WALL_FOOT - 1 - pic.shape[0]
         if look and name in HALO:
-            halo(img, cx, top + pic.shape[0] // 2, pic.shape[1] / 2 + 7, pic.shape[0] / 2 + 6, LOOKS[look]["halo"][HALO[name]], K)
+            if name == "sconce":
+                # (a lamp's light falls down the wall: a wash under its shade, not a disc round it)
+                halo(img, cx, top + pic.shape[0], 16.0, 14.0, LOOKS[look]["halo"][HALO[name]], K)
+            else:
+                halo(img, cx, top + pic.shape[0] // 2, pic.shape[1] / 2 + 7, pic.shape[0] / 2 + 6, LOOKS[look]["halo"][HALO[name]], K)
         put(img, pic, cx - pic.shape[1] // 2, top)
     return img
 
 
 # Phase 2: the wall pieces that glow, and the hue of their light (LOOKS[look]["halo"]: the plaster's lit step per hue).
-HALO = {"tv": "cyan", "neon-heart": "pink", "screen-play": "violet", "ring-light": "white"}
+HALO = {"tv": "cyan", "neon-heart": "pink", "screen-play": "violet", "ring-light": "white", "sconce": "amber"}
+# Phase 2, round 2: what on a department's wall throws light on the floor too ([hue, strength] of
+# the game's light, light.json look_geo base_lights; game/stylea/glow_view.gd): its pool at the
+# wall's foot under it. A window gives a faint cool light (the night city), a lamp a warm one.
+BASE_LIGHT = {"tv": ["cyan", 0.9], "screen-play": ["violet", 0.8], "neon-heart": ["violet", 0.6], "ring-light": ["amber", 0.9],
+              "sconce": ["amber", 1.0], "window": ["cyan", 0.35], "window-wide": ["cyan", 0.4]}
 
 
 def halo(img: np.ndarray, cx: int, cy: int, rx: float, ry: float, lit: tuple, K: dict) -> None:
-    """The plaster round a glowing wall piece one flat step lighter (`lit`), its edge a two-pixel
-    checker; only the wall's plaster tones change (not the skirting, not another piece)."""
+    """The plaster round a glowing wall piece one flat step lighter (`lit`); only the wall's
+    plaster tones change (not the skirting, not another piece)."""
     plaster = {K["wall"], K["wall_mid"], K["wall_worn"]}
     for y in range(max(WALL_TOP, int(cy - ry - 2)), min(WALL_FOOT - 8, int(cy + ry + 3))):
         for x in range(max(SIDE, int(cx - rx - 2)), min(W - SIDE, int(cx + rx + 3))):
             if tuple(int(v) for v in img[y, x]) not in plaster:
                 continue
             d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
-            if d < 0.78 or (d < 1.0 and (x + y) % 2 == 0):
+            # (round 2 of the gate: one flat step, no checker edge)
+            if d < 0.9:
                 img[y, x] = lit
 
 
@@ -877,6 +922,17 @@ def main() -> None:
             if check:
                 Image.fromarray(img).resize((W * 2, H * 2), Image.NEAREST).save(CHECK / f"{look}-{name}.png")
         pics[f"room/{look}/front-wall.png"] = front_wall(look)
+        # (what glows on the wall, per base: read by light.py into light.json look_geo base_lights)
+        lights = {}
+        for v in range(3):
+            row = []
+            for name, cx, top in LOOKS[look]["decor"][v]:
+                if name in BASE_LIGHT:
+                    pic = lw[name]
+                    top = WALL_FOOT - 1 - pic.shape[0] if top == 0 else top
+                    row.append([cx, top + pic.shape[0] // 2] + BASE_LIGHT[name] + [max(pic.shape[1] // 2, 22)])
+            lights[str(v)] = row
+        (HERE / f"lights-{look}.json").write_text(json.dumps(lights) + "\n")
         pics.update(inner_walls(look))
         if look == "marketing":
             pics["props/rainbow.png"] = canvas(finish(fit(raw["rainbow"], 22, 28)), 28, 28)
