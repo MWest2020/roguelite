@@ -62,7 +62,15 @@ var coolers: Array[Vector2] = []
 
 
 func _put(key: String, foot: Vector2, flip := false) -> void:
-	_put_tex(_tex(key), str(pack.meta.get("room", {}).get(key, "")), foot, flip, key == "cooler")
+	var rel := str(pack.meta.get("room", {}).get(key, ""))
+	# Style A, phase 2: a department's own piece of furniture (stylea/room/<look>/<piece>.png, the
+	# same size and footprint), else the Helpdesk's.
+	if GameView.style_a and not look.is_empty() and not key in LOOK_KEYS and not rel.is_empty():
+		var alt := _a_look_rel(rel)
+		if alt != rel:
+			_put_tex(pack.texture(alt), alt, foot, flip, key == "cooler")
+			return
+	_put_tex(_tex(key), rel, foot, flip, key == "cooler")
 
 
 ## Draws picture `t` (its path `rel`) with its bottom centre at `foot`.
@@ -322,7 +330,8 @@ func _draw_inner_walls(room: RoomLayout) -> void:
 const A_FACE := 24.0
 ## Phase 2: the band's colours per department [band, its light line, its dark edge] (the
 ## Helpdesk's teal band is Marketing's floor tile and joint: there it melted into the floor).
-const A_BAND := {"": ["#213845", "#2D4A54", "#15242D"], "marketing": ["#2B3140", "#3A3F4E", "#1E2230"]}
+const A_BAND := {"": ["#213845", "#2D4A54", "#15242D"], "marketing": ["#2B3140", "#3A3F4E", "#1E2230"],
+	"hr": ["#302A2F", "#4B3F3A", "#14121C"]}
 func _a_inner_walls(room: RoomLayout, face: Texture2D) -> void:
 	var mass := Color("#0E1B23")
 	var clocked := false

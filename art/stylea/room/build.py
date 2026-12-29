@@ -119,11 +119,18 @@ def grid(img: np.ndarray, top: float = 4.5) -> tuple[float, float, float]:
     return (px + py) / 2.0, ox + 1.0, oy + 1.0
 
 
-def pieces(name: str, want: int, join: float = 10.0, order: str = "rows", coarse: bool = False) -> list[np.ndarray]:
+def pieces(name: str, want: int, join: float = 10.0, order: str = "rows", coarse: bool = False, pitch: float = 0.0, smooth: int = 0) -> list[np.ndarray]:
     """The objects of a sheet, in reading order, each read on the sheet's grid: RGBA, alpha 0 or
     255. Parts closer than `join` picture pixels are one object (a chair behind its table)."""
     img = load(name)
     alpha = matte(img)
+    if smooth:
+        # (phase 2: a sheet with JPEG noise in its flat fills: a median over `smooth` picture
+        # pixels before it is read, so a desk top is one colour and not a speckle of two; not
+        # near the key, whose green it would carry into the piece's edge)
+        near_key = ndi.binary_dilation(alpha < 0.5, iterations=smooth)
+        sm = ndi.median_filter(img, size=(smooth, smooth, 1))
+        img = np.where(near_key[..., None], img, sm)
     solid = alpha > 0.5
     # A ground line the model drew under a row (a thin dark line most of the sheet wide) is no object.
     # (`coarse`: a sheet the model drew with larger pixels, up to 6.5 picture pixels)
@@ -144,11 +151,16 @@ def pieces(name: str, want: int, join: float = 10.0, order: str = "rows", coarse
     def key(i: int) -> tuple:
         row = int(np.argmin([abs(boxes[i][0].stop - ln) if boxes[i][0].stop <= ln + 30 else 1e9 for ln in lines])) if order == "rows" else 0
         row = min(range(len(lines)), key=lambda k: abs(boxes[i][0].stop - lines[k]) if boxes[i][0].stop >= lines[k] - 1 else abs(boxes[i][0].stop - lines[k]) + 0.5)
+        if order == "halves3":
+            # (a sheet of three rows of one: the third the piece's middle is in)
+            row = int(3 * (boxes[i][0].start + boxes[i][0].stop) / 2 / img.shape[0])
         if order == "halves":
             # (phase 2: a sheet of two rows whose pieces hang at different heights: the row is the half the piece's middle is in)
             row = int((boxes[i][0].start + boxes[i][0].stop) / 2 > img.shape[0] / 2)
         return (row, boxes[i][1].start)
-    pitch, ox, oy = grid(img, 6.5 if coarse else 4.5)
+    gp, ox, oy = grid(img, 6.5 if coarse else 4.5)
+    # (phase 2: a sheet whose grid the build reads wrong gets its pitch by hand, LOOK_FURNITURE_PITCH)
+    pitch = pitch or gp
     out = []
     for i in sorted(keep, key=key):
         m = (lab == i + 1) & solid
@@ -210,10 +222,15 @@ def fit(s: np.ndarray, width: int, height: int = 0) -> np.ndarray:
     return _resize_axis(_resize_axis(s, width, 1), h, 0)
 
 
-def finish(s: np.ndarray, outline: bool = True) -> np.ndarray:
-    """Palette, hard alpha, the one-pixel ink outline (every solid pixel that touches the outside)."""
+def finish(s: np.ndarray, outline: bool = True, drop: list = ()) -> np.ndarray:
+    """Palette, hard alpha, the one-pixel ink outline (every solid pixel that touches the outside).
+    `drop`: palette colours this piece does not use."""
     a = s[..., 3] > 127
-    out = snap(s)
+    if drop:
+        keep = np.array([("#%02X%02X%02X" % tuple(c)) not in drop for c in PAL[:96]])
+        out = snap(s, allow=PAL[:96][keep])
+    else:
+        out = snap(s)
     if outline:
         pad = np.pad(a, 1)
         inner = pad[1:-1, :-2] & pad[1:-1, 2:] & pad[:-2, 1:-1] & pad[2:, 1:-1]
@@ -303,7 +320,9 @@ LOOKS = {
                        [["hanging-plant", 262, 25], ["sconce", 358, 36], ["tv", 480, 30]],
                        []]},
     "hr": {"C": _look_c(grain=0, wall="#6C5949", wall_mid="#4B3F3A", wall_worn="#4B3F3A", wall_shade="#3A2218", wall_hi="#937A5D",
-                        tile="#4B3F3A", tile_hi="#483B58", rub="#4B3F3A", tile_dark="#302A2F", joint="#302A2F"),
+                        tile="#4B3F3A", tile_hi="#6C5949", rub="#4B3F3A", tile_dark="#302A2F", joint="#302A2F",
+                        # (floor 3's gate, round 3: the frame's border in HR's dark warm, not the Helpdesk's teal)
+                        trim="#302A2F", trim_hi="#4B3F3A", joint_dark="#14121C"),
            "halo": {"amber": rgb("#937A5D")},
            "decor": [[["sunset", 262, 31], ["sconce", 358, 36], ["notices", 480, 30]],
                      [["lockers", 262, 0], ["sconce", 358, 36], ["alarm", 480, 32]],
@@ -770,6 +789,48 @@ def spill(s: np.ndarray, sx: int, sy: int, hue: str) -> np.ndarray:
     return out
 
 
+# Phase 2: a department's own furniture, by path (stylea/room/<look>/<piece>.png): the same size
+# as the Helpdesk's piece it replaces, so it covers the same obstacle (game/prop_layer.gd and
+# game/room_view.gd look there first). Per look: [the piece's file, its width, height] in the
+# order of its generated sheet (src/furniture-<look>.jpg, three rows of one).
+LOOK_FURNITURE = {
+    "open": [("workstation", 116, 56), ("workstation-back", 116, 56), ("meeting-table", 124, 52)],
+    # (HR's interview table came narrow for the meeting table's 124: it stands in the planter's
+    # 52 x 56; the waiting bench, the sheet's second piece, is not used: None)
+    "hr": [("planter", 52, 56), (None, 0, 0), ("copier-station", 108, 60)],
+    "marketing": [("meeting-table", 124, 52), ("copier-station", 108, 60), ("planter", 52, 56)],
+}
+
+
+LOOK_FURNITURE_PITCH = {}
+# (the desk tops' beige lay between two palette beiges and came out in blotches of both: the
+# lighter peach ones are not used for a department's furniture)
+FURNITURE_DROP = ["#F6C8A0", "#FFE4C8"]
+# (Marketing's white plinth came speckled with desk beige)
+FURNITURE_DROP_LOOK = {"marketing": ["#E0CBA3", "#C8B48E"]}
+
+
+def look_furniture(look: str) -> dict:
+    """A department's furniture from its sheet, each at the size of the piece it replaces (its
+    width; its height by the same factor, no taller than the piece, on a canvas of the piece's size)."""
+    try:
+        # (Marketing's sofa stands apart from its coffee table, the display from its banner: one piece each)
+        got = pieces(f"furniture-{look}", len(LOOK_FURNITURE[look]), 18 if look == "marketing" else 3, order="halves3",
+                     pitch=LOOK_FURNITURE_PITCH.get(look, 0.0), smooth=5)
+    except SystemExit as e:
+        print(f"  {e}")
+        return {}
+    out = {}
+    for (name, w, h), p in zip(LOOK_FURNITURE[look], got):
+        if name is None:
+            continue
+        f = fit(p, w)
+        if f.shape[0] > h:
+            f = fit(p, round(p.shape[1] * h / p.shape[0]), h)
+        out[f"room/{look}/{name}.png"] = canvas(finish(f, drop=FURNITURE_DROP + FURNITURE_DROP_LOOK.get(look, [])), w, h)
+    return out
+
+
 def companions() -> dict:
     """What stands with the kit's desks in style A (view only, no obstacle: game/room_view.gd
     and game/prop_layer.gd place them): an office chair from behind, from the front and from
@@ -926,6 +987,7 @@ def main() -> None:
             if check:
                 Image.fromarray(img).resize((W * 2, H * 2), Image.NEAREST).save(CHECK / f"{look}-{name}.png")
         pics[f"room/{look}/front-wall.png"] = front_wall(look)
+        pics.update(look_furniture(look))
         # (what glows on the wall, per base: read by light.py into light.json look_geo base_lights)
         lights = {}
         for v in range(3):
