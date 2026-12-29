@@ -34,6 +34,11 @@ const FLOOR_JOINT := Color("#15242D")
 const LABEL := Color("#99AFBA")
 ## The bar under a menu's picked line (the player's orange, a fifth of it over the panel).
 const PICK := Color("#4B3F3A")
+## A keys hint or another quiet line on a dark panel or the ink (phase 1c: the wall grey was
+## too weak at 1x on a phone; this is two palette steps lighter, 7:1 on the night blue).
+const HINT := Color("#99AFBA")
+## A line that is off or not on offer (the wall grey's next step up, 4.7:1 on the night blue).
+const OFF := Color("#828C91")
 
 
 static func on() -> bool:
@@ -50,6 +55,13 @@ static func snap(r: Rect2) -> Rect2:
 	if r.size.y > 0.0 and b.y <= a.y:
 		b.y = a.y + 1.0
 	return Rect2(a / GameView.A_K, (b - a) / GameView.A_K)
+
+
+## Phase 1c, round 2 (the gate: "text on uneven lines"): a row height or a gap of `h` layout
+## units as whole buffer pixels (10 units are 13 1/3 pixels: every row 13 apart, never 13 then
+## 14). With the look off: `h`.
+static func row(h: float) -> float:
+	return roundf(h * GameView.A_K) * PX if GameView.style_a else h
 
 
 ## A rectangle given in buffer pixels, as layout units.
@@ -112,9 +124,9 @@ static func panel(ci: CanvasItem, box: Rect2, bg: Color, edge: Color, ink := Col
 ## Style A's menu frame (the gate's third round: "menus lack material"): the screen of one of
 ## the office's beige monitors. Round `box` a bezel of six pixels in the furniture's beige, two
 ## pixels of it lit along the top and left and two in shade along the bottom and right, an ink
-## line outside and inside, a green power light at the bottom right; within, `bg` in a
-## one-pixel line of `edge`. With `inside` the bezel is drawn within `box` (for a panel that
-## already fills the screen). Returns the screen's rectangle.
+## line outside and inside; within, `bg` in a one-pixel line of `edge`. With `inside` the bezel
+## is drawn within `box` (for a panel that already fills the screen). Returns the screen's
+## rectangle. (Phase 1c: no power light: one green pixel pair read as a stray pixel.)
 const BEZEL := Color("#C8B48E")
 const BEZEL_LIGHT := Color("#E0CBA3")
 const BEZEL_SHADE := Color("#937A5D")
@@ -129,11 +141,64 @@ static func bezel(ci: CanvasItem, box: Rect2, bg: Color, edge: Color, inside := 
 	ci.draw_rect(Rect2(out.position.x, out.end.y - 2.0 * PX, out.size.x, 2.0 * PX), BEZEL_SHADE)
 	ci.draw_rect(Rect2(out.end.x - 2.0 * PX, out.position.y, 2.0 * PX, out.size.y), BEZEL_SHADE)
 	ci.draw_rect(Rect2(out.position, Vector2(2.0 * PX, PX)), BEZEL_LIGHT)
-	ci.draw_rect(Rect2(out.end.x - 7.0 * PX, out.end.y - 5.0 * PX, 3.0 * PX, 2.0 * PX), Color("#9BE564"))
+	# (the two corners where light meets shade: a diagonal step, as on the furniture)
+	ci.draw_rect(Rect2(out.end.x - 2.0 * PX, out.position.y, PX, PX), BEZEL_LIGHT)
+	ci.draw_rect(Rect2(out.position.x, out.end.y - 2.0 * PX, PX, PX), BEZEL_LIGHT)
 	ci.draw_rect(scr.grow(PX), Color("#14121C"))
 	ci.draw_rect(scr, edge)
 	ci.draw_rect(scr.grow(-PX), Color(bg, 1.0))
 	return scr
+
+
+## Phase 1c (the gate's fifth round: "two panel styles"): a card inside a screen or on the room
+## in the same material as bezel(), three pixels of it: an ink line, a lit pixel along the top
+## and left, a pixel of beige, a pixel of shade along the bottom and right, an ink line, then
+## `bg` in a one-pixel line of `edge`. The bevel is drawn round `box` (snapped). Returns `box`.
+static func card(ci: CanvasItem, box: Rect2, bg: Color, edge: Color) -> Rect2:
+	var s := snap(box)
+	var out := s.grow(4.0 * PX)
+	ci.draw_rect(out.grow(PX), Color("#14121C"))
+	ci.draw_rect(out, BEZEL)
+	ci.draw_rect(Rect2(out.position, Vector2(out.size.x, PX)), BEZEL_LIGHT)
+	ci.draw_rect(Rect2(out.position, Vector2(PX, out.size.y)), BEZEL_LIGHT)
+	ci.draw_rect(Rect2(out.position.x + PX, out.end.y - PX, out.size.x - PX, PX), BEZEL_SHADE)
+	ci.draw_rect(Rect2(out.end.x - PX, out.position.y + PX, PX, out.size.y - PX), BEZEL_SHADE)
+	ci.draw_rect(s.grow(PX), Color("#14121C"))
+	ci.draw_rect(s, edge)
+	ci.draw_rect(s.grow(-PX), Color(bg, 1.0))
+	return s
+
+
+## A sheet of the office's paper (a memo, a briefing, a speech bubble, the petty-cash slip): the
+## file sheet's warm beige in a one-pixel ink line, with `head` layout units of the desk beige
+## along its top when asked. One paper for all of them (phase 1c: the stark white sheets read as
+## a second UI). Returns the snapped sheet.
+static func sheet(ci: CanvasItem, box: Rect2, head := 0.0) -> Rect2:
+	var s := snap(box)
+	ci.draw_rect(s.grow(PX), Color("#14121C"))
+	ci.draw_rect(s, FILE_SHEET)
+	if head > 0.0:
+		var hh := roundf(head * GameView.A_K) * PX
+		ci.draw_rect(Rect2(s.position, Vector2(s.size.x, hh)), BEZEL)
+		ci.draw_rect(Rect2(s.position.x, s.position.y + hh, s.size.x, PX), BEZEL_SHADE)
+	return s
+
+
+## A screen with a title bar, as the pause menu's: bezel() round `box`, the bar `bar` layout
+## units high in the slate with an ink line under it. Returns the screen's rectangle.
+static func screen(ci: CanvasItem, box: Rect2, bg: Color, edge: Color, bar := 22.0) -> Rect2:
+	var s := bezel(ci, box, bg, edge)
+	if bar > 0.0:
+		title_bar(ci, s, bar)
+	return s
+
+
+## The title bar of a screen `scr` (what bezel() returned): `h` layout units of the slate
+## inside the screen's border, an ink line under it. Every screen that has a title has one.
+static func title_bar(ci: CanvasItem, scr: Rect2, h: float) -> void:
+	var b := snap(Rect2(scr.position.x, scr.position.y, scr.size.x, h))
+	ci.draw_rect(Rect2(b.position + Vector2(PX, PX), b.size - Vector2(2.0 * PX, PX)), Color("#2B3140"))
+	ci.draw_rect(Rect2(b.position.x + PX, b.end.y, b.size.x - 2.0 * PX, PX), Color("#14121C"))
 
 
 ## The look's figures (stylea/figures.json), opened once per theme pack, null when it has none.
@@ -183,6 +248,32 @@ static func bust(ci: CanvasItem, pack: ThemePack, ch: Dictionary, at: Vector2, s
 	ci.draw_rect(Rect2(o + Vector2(2, 2) * PX, size), bg)
 	ci.draw_texture_rect_region(f.texture(id), Rect2(o + Vector2(2, 2) * PX, size), src)
 	return size + Vector2(4, 4) * PX
+
+
+## Phase 1c, round 2 (the gate: "a second, narrow typeface appears for seeds"): a seed's code in
+## the one caps face at twice its size, baseline starting at `at`. The seed alphabet has no 0,
+## 1, I, L or O; what is left alike in this face (Z and 2, S and 5, B and 8) is kept apart by
+## colour as well as shape: letters in `letters`, digits in DIGIT (or `digits`).
+const DIGIT := Color("#A8F0FF")
+static func code(ci: CanvasItem, font: Font, at: Vector2, code_text: String, font_size: int, letters: Color, digits := DIGIT) -> void:
+	var was := GameView.code_face
+	GameView.code_face = false
+	var x := at.x
+	for ch in code_text:
+		GameView.text(ci, font, Vector2(x, at.y), ch, font_size, digits if ch.is_valid_int() else letters)
+		x += GameView.text_size(font, ch, font_size).x
+	GameView.code_face = was
+
+
+## The width of code() in layout units.
+static func code_w(font: Font, code_text: String, font_size: int) -> float:
+	var was := GameView.code_face
+	GameView.code_face = false
+	var w := 0.0
+	for ch in code_text:
+		w += GameView.text_size(font, ch, font_size).x
+	GameView.code_face = was
+	return w
 
 
 ## A texture with its top left corner on a buffer pixel.

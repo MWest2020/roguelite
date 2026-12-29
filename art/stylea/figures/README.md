@@ -12,6 +12,7 @@ The spec is `docs/reference/style-a.md` (§5 sizes, §6 sheets, §7 animation, �
 | `anchors.py` | the heroes' anchors (where a worn item attaches, per zone, row and column), written to `figures.json` with every build; `--check` draws them (`<id>-anchors.png`) |
 | `poseguide.py` | the pose guides (grey mannequins, reference images): `ref/pose-strike.png` for a `<id>-strike` picture, `ref/pose-blow-<kind>.png`, `ref/pose-side-<kind>.png` and `ref/pose-hurt.png` for the second pass's pictures |
 | `fixes/<id>.json` | hand fixes as data (frame order, mirrored frames, pixel edits, clips, cuts, where a pose comes from, `ops` on the finished sheet); `build.py` lists the keys |
+| `drift.py [id ...] [-v]` | the check on one palette and one skin ramp per figure, across all its sheets; `build.py --check` runs it and fails on drift (see "Phase 1c") |
 | `provenance.py`, `tries.json` | write `PROVENANCE.md` |
 
 ```sh
@@ -96,3 +97,37 @@ Phase 1b, third pass (motion gate 3: props, strikes from the front and from behi
 - The front and back walks: a little more arm swing (`"arm"`, 2.5), the lifted foot's sole through the
   whole lift from behind, and for dark legs on the dark floor a lighter edge on each leg's lit side and a
   lighter shoe top (`"edge"`, `"toe"` in `"rig"`).
+
+Phase 1c (motion gate 4: continuity; hand work per frame, all of it data in `fixes/<id>.json`):
+
+- **`drift.py`.** A figure's reference frames are its ready stance in the three rows. Their colours, grouped
+  into material classes (skin: the palette's skin ramps; hair: the class mostly above the neck; a garment per
+  hue family; props named in fixes `"drift": {"props": [...]}`), are the figure's own set. Every drawn frame
+  of the main sheet and of a boss's moves sheet is compared with it, per row: `out` (share of pixels in
+  colours outside the set, flag above 3 %), `skin` (share of skin pixels in tones the stance's skin does not
+  have, above 12 %), `tone` (side and front rows: the lit skin of the face, the lightest 40 % of the skin in
+  the upper 45 % of the drawing, more than 4 L* from the same row's stance) and `legs` (in a standing frame's
+  lowest 22 %: more than 18 % of pixels further than 16 CIE76 from every colour of the stance's own lowest
+  band). It prints a line per figure and per flagged frame and exits 1 on drift; `-v` lists the classes.
+  `"drift": {"low": [[row, column]]}` names a frame in which a fist comes down to the shins. The freed / down
+  columns are skipped (another drawing of the colleague). It is not in `tests/unit/test_style_a.gd`: the
+  classes and the CIE distances need the reference frames read pixel by pixel for 934 frames, which is cheap
+  in numpy and slow in GDScript; the check lives in the Python build.
+- **One palette per figure.** A moves sheet uses the main sheet's colours and no others (`build_moves`;
+  fixes `"move_colours"` names what only a move shows: the mug's white, the coffee). `"head_from_idle":
+  ["s"]` gives a row's walk and moves the ready stance's head where the walk's was another drawing (the
+  Manager's and the System Administrator's side face).
+- **New ops** (`sheet_ops`): `flip` (a drawing mirrored about the foot point: what is carried changes
+  hands; a walk row flipped as a whole is still a walk), `art` (pixels drawn by hand as rows of letters),
+  `shade` (the lit patch of a face a ring smaller or larger), and a `paste` on a moves sheet may take its
+  piece from the main sheet (`"from_sheet": "main"`). Ops carry a `"tag"` that says what they are for.
+- **Props, one hand each**: the Manager's book in his left hand (the viewer's left from behind), HR's folder
+  in her right, the Intern's and the Hotdesker's cup in the left. Back rows that had it on the wrong side are
+  flipped; drawings that lacked it get it from a drawing that has it.
+- **The Kater's nap**: the way into the blow is the main sheet's landing on all fours (`"mv_src"` pose 5:
+  "main:12"), the way back up the main sheet's column 21, so it ends at stance height. His front walk:
+  `"mirror_leg_d"` (the planted foot on one line). The mug is one size, tucked behind the body in the
+  windup's way in and in the recover drawing (a drawing-out and a putting-away); the keyboard has no
+  drawing-out yet.
+- **Side walks**: the Manager's and the Kater's near arm is forward at [4] (`rig.upper.s`), HR steps wider
+  (`"A_s": 7`).

@@ -26,6 +26,23 @@ extends RefCounted
 ##   sheet    true: no cells but one picture per hero (<key>-<figure id>.png) laid out as
 ##            the figure's own sheet and drawn over the same frame (what recolours the figure
 ##            itself: shoes, a shirt; the build makes it from the figure's sheet)
+##   sheet_for  figure ids for which the piece is such a sheet picture and not its cells (dark
+##            glasses on a hero who wears glasses: his own lenses darkened, not a second pair)
+##   slot, rank  the cap across zones (phase 1c, both reviewers: "too many items on one torso").
+##            The game's WearZones shows one piece per zone; pieces of different zones still
+##            meet on the same part of the body. Of the pieces (and `also` rows) of one slot
+##            that would be drawn in a frame, only the one with the lowest rank is: slot "chest"
+##            (what hangs from the neck, before a bandolier, before the strap of what is on the
+##            back, before a stain), slot "back" (the back zone's piece, before a carried
+##            keyboard, before wings, a tentacle, crystals). An `at` entry may give another slot
+##            ("" when the keyboard is in the hands: the back is free again).
+##   at.hands   true: the piece is in both hands in that column; what a hand holds is not drawn
+## Beside `pieces`:
+##   hands    figure id -> left_hand|right_hand -> row -> a point per column: the hands as the
+##            pieces use them (art/stylea/wear/hands.py: the figure's own anchors, the wrong
+##            ones put right by hand, frame by frame)
+##   without  figure id -> zone -> picture: the figure's own sheet without what it has drawn in
+##            that hand (Jonathan's paper cup), shown while a piece is held there
 ## The order of the keys is the order they are drawn in. Everything is in buffer pixels and is
 ## divided by GameView.A_K here: the positions land on whole buffer pixels.
 
@@ -34,14 +51,6 @@ extends RefCounted
 ## which a Senior form still wears, and a strip has ten frames of one facing.
 const DIR := "wear/pieces/"
 const ROWS := ["s", "d", "u"]
-## A hand's anchor lies at most HAND_LOW pixels under the chest's; one that lies lower is taken
-## to hang at HAND_REST (_anchors_of).
-const HAND_LOW := 14.0
-const HAND_REST := 8.0
-## The side walk's hands: the root mean square distance (pixels) between the read points and
-## their smooth swing above which the hand is held still.
-const SWING_MISS := 2.5
-const HAND_APART := 3.0
 
 var pack: ThemePack
 var _defs := {}
@@ -49,11 +58,15 @@ var _order: Array = []
 var _tex := {}
 ## Columns of a figure's sheet in which nothing is worn (the hero lies on the floor).
 var _bare: Array = []
-## Per figure id, its anchors with the hands put right (_anchors_of).
+## Per figure id, its hands (wear.json `hands`) and its sheets without what a hand holds.
+var _hands := {}
+var _without := {}
+## Per figure id, its anchors with those hands (_anchors_of).
 var _fixed := {}
 var _back: Node2D = null
 var _front: Node2D = null
 var _host: Sprite2D = null
+var _held_front: Array = []
 
 
 ## The look's worn items, or null when the look has none.
@@ -65,6 +78,8 @@ static func open(theme: ThemePack) -> StyleWear:
 	var w := StyleWear.new()
 	w.pack = theme
 	w._bare = d.get("bare_columns", [])
+	w._hands = d.get("hands", {})
+	w._without = d.get("without", {})
 	for key in pieces:
 		var def: Dictionary = pieces[key]
 		if bool(def.get("sheet", false)) or theme.has_style(DIR + "%s.png" % key):
@@ -111,66 +126,77 @@ func _point(anchors: Dictionary, name, row: String, col: int, foot: Vector2, swa
 	return Vector2(float(pts[col][0]), float(pts[col][1]))
 
 
-## A figure's anchors as the pieces use them: the sheet's own (figures.json), with the hands put
-## right where the sheet's reading of them cannot be trusted.
-## - A hand that was read off a shoe (a frame where the build found no hand): no hand hangs lower
-##   than HAND_LOW under the chest, so it is taken to hang at HAND_REST.
-## - The side row's walk: the far hand is hidden behind the body in half the frames and the read
-##   points hop. An arm swings once per walk cycle, so each hand's path over the walk's columns
-##   is replaced by its mean and first harmonic (the smooth swing that fits the read points
-##   best): a held piece swings with the arm and never jumps.
+## A figure's anchors as the pieces use them: the sheet's own (figures.json), the hands from
+## wear.json `hands` (every frame looked at; phase 1b's smooth swing froze a held piece while
+## the arm moved).
 func _anchors_of(fig: Dictionary, fid: String) -> Dictionary:
 	if _fixed.has(fid):
 		return _fixed[fid]
-	var src: Dictionary = fig.get("anchors", {})
-	var out: Dictionary = src.duplicate(true)
-	var still := {}
-	for hand in ["left_hand", "right_hand"]:
-		for row in ROWS:
-			var pts: Array = out.get(hand, {}).get(row, [])
-			var chest: Array = src.get("torso", {}).get(row, [])
-			for c in mini(pts.size(), chest.size()):
-				if float(pts[c][1]) - float(chest[c][1]) > HAND_LOW:
-					pts[c] = [pts[c][0], float(chest[c][1]) + HAND_REST]
-		var side: Array = out.get(hand, {}).get("s", [])
-		var walk: Array = fig.get("clips_s", fig.get("clips", {})).get("walk", [])
-		var chest_s: Array = src.get("torso", {}).get("s", [])
-		var n := walk.size()
-		if n < 4 or side.is_empty() or chest_s.is_empty():
-			continue
-		# (relative to the chest, so the body's bob stays in)
-		var mean := Vector2.ZERO
-		var a := Vector2.ZERO
-		var b := Vector2.ZERO
-		for k in n:
-			var c := int(walk[k])
-			var rel := Vector2(float(side[c][0]) - float(chest_s[c][0]), float(side[c][1]) - float(chest_s[c][1]))
-			mean += rel / n
-			a += rel * cos(TAU * k / n) * 2.0 / n
-			b += rel * sin(TAU * k / n) * 2.0 / n
-		# (where the read points lie far from any smooth swing, the hand is not swinging but
-		# was read off two different things, a hand and what it holds: it is held at the mean)
-		var miss := 0.0
-		for k in n:
-			var c := int(walk[k])
-			var rel := Vector2(float(side[c][0]) - float(chest_s[c][0]), float(side[c][1]) - float(chest_s[c][1]))
-			miss += (rel - (mean + a * cos(TAU * k / n) + b * sin(TAU * k / n))).length_squared() / n
-		if miss > SWING_MISS * SWING_MISS:
-			a = Vector2.ZERO
-			b = Vector2.ZERO
-			still[hand] = mean
-		for k in n:
-			var c := int(walk[k])
-			var rel := mean + a * cos(TAU * k / n) + b * sin(TAU * k / n)
-			side[c] = [roundf(float(chest_s[c][0]) + rel.x), roundf(float(chest_s[c][1]) + rel.y)]
-	# Two hands held still at nearly the same place would lay their pieces on each other: the
-	# far (left) hand goes HAND_APART pixels forward, the near one as far back.
-	if still.size() == 2 and absf(still["left_hand"].x - still["right_hand"].x) < 2.0 * HAND_APART:
-		for c in fig.get("clips_s", fig.get("clips", {})).get("walk", []):
-			out["left_hand"]["s"][int(c)][0] += HAND_APART
-			out["right_hand"]["s"][int(c)][0] -= HAND_APART
+	var out: Dictionary = (fig.get("anchors", {}) as Dictionary).duplicate()
+	var hands: Dictionary = _hands.get(fid, {})
+	for hand in hands:
+		out[hand] = hands[hand]
 	_fixed[fid] = out
 	return out
+
+
+## The layers of a piece in a column: what `at` gives there, then its `also` rows (not where
+## `at` gives the piece another row of cells).
+func _layers(def: Dictionary, col: int) -> Array:
+	var over: Dictionary = def.get("at", {}).get(str(col), {})
+	var layers: Array = [over]
+	if not over.has("row"):
+		layers.append_array(def.get("also", []))
+	return layers
+
+
+## A layer's slot of the cap across zones ("" when it has none).
+func _slot(def: Dictionary, layer: Dictionary, i: int) -> String:
+	return str(layer.get("slot", def.get("slot", "") if i == 0 else ""))
+
+
+## The cap across zones: slot -> [rank, key, layer] of what is drawn there in this frame, and
+## under "hands" the key of a piece that is in both hands. View only: the game's own rule
+## (WearZones: one piece per zone) decided `worn` before.
+func shown(fid: String, row: String, col: int, worn: Dictionary) -> Dictionary:
+	var best := {}
+	# The pieces themselves first, then their `also` rows: a piece that lost its slot shows no
+	# strap either.
+	for pass_no in 2:
+		for key in _order:
+			if not worn.has(key):
+				continue
+			var def: Dictionary = _defs[key]
+			if (def.get("baked", []) as Array).has(fid) or _is_sheet(def, fid):
+				continue
+			var layers := _layers(def, col)
+			if pass_no == 0 and bool(layers[0].get("hands", false)) and not (layers[0].get("hide", def.get("hide", [])) as Array).has(row):
+				best["hands"] = [0, key, 0]
+			if pass_no == 1 and _lost(best, def, layers, key):
+				continue
+			for i in layers.size():
+				if (i == 0) != (pass_no == 0):
+					continue
+				var layer: Dictionary = layers[i]
+				if (layer.get("hide", def.get("hide", [])) as Array).has(row):
+					continue
+				var slot := _slot(def, layer, i)
+				if slot.is_empty():
+					continue
+				var rank := int(layer.get("rank", def.get("rank", 9)))
+				if not best.has(slot) or rank < int(best[slot][0]):
+					best[slot] = [rank, key, i]
+	return best
+
+
+## A piece whose own slot went to another piece in this frame.
+func _lost(best: Dictionary, def: Dictionary, layers: Array, key: String) -> bool:
+	var slot := _slot(def, layers[0], 0)
+	return not slot.is_empty() and best.has(slot) and str(best[slot][1]) != key
+
+
+func _is_sheet(def: Dictionary, fid: String) -> bool:
+	return bool(def.get("sheet", false)) or (def.get("sheet_for", []) as Array).has(fid)
 
 
 ## What a figure wears in one frame: per piece {key, texture, region, offset, flip, behind}, in
@@ -192,14 +218,16 @@ func pieces(fig: Dictionary, fid: String, row: String, col: int, left: bool, wor
 	# turn of the walk would read as a glitch. The piece keeps its side of the screen and its
 	# light from the top left; only its anchor goes to the mirrored place.
 	var steady := left and row != "s"
+	var best := shown(fid, row, col, worn)
+	var both: String = str(best["hands"][1]) if best.has("hands") else ""
+	var held := {}
 	for key in _order:
 		if not worn.has(key):
 			continue
 		var def: Dictionary = _defs[key]
 		if (def.get("baked", []) as Array).has(fid):
 			continue
-		var over: Dictionary = def.get("at", {}).get(str(col), {})
-		if bool(def.get("sheet", false)):
+		if _is_sheet(def, fid):
 			if (def.get("hide", []) as Array).has(row):
 				continue
 			# The figure's own frame in other colours: the same cell, the same place.
@@ -226,25 +254,45 @@ func pieces(fig: Dictionary, fid: String, row: String, col: int, left: bool, wor
 			lift = roundf(float(lf[1]) * GameView.A_K)
 		# The piece itself, then what it has besides (`also`: a strap over the chest of what is
 		# carried on the back), each a row of cells with its own anchor and depth.
-		var layers: Array = [over]
-		if not over.has("row"):
-			layers.append_array(def.get("also", []))
-		for layer in layers:
+		var layers := _layers(def, col)
+		if _lost(best, def, layers, key):
+			continue
+		for i in layers.size():
+			var layer: Dictionary = layers[i]
 			if (layer.get("hide", def.get("hide", [])) as Array).has(row):
 				continue
-			var p = _point(anchors, layer.get("anchor", def.get("anchor", def.get("zone", ""))), row, col, foot, steady)
+			# (the cap across zones: one piece per slot)
+			var slot := _slot(def, layer, i)
+			if not slot.is_empty() and best.has(slot) and (str(best[slot][1]) != key or int(best[slot][2]) != i):
+				continue
+			var name = layer.get("anchor", def.get("anchor", def.get("zone", "")))
+			var in_hand: bool = name is String and str(name).ends_with("_hand")
+			# (a piece in both hands: what one hand holds is put away for the blow)
+			if in_hand and not both.is_empty() and both != key:
+				continue
+			var p = _point(anchors, name, row, col, foot, steady)
 			if p == null:
 				continue
+			if in_hand or bool(layer.get("hands", false)):
+				held[str(def.get("zone", ""))] = true
 			var at := Vector2(p.x - foot.x + float(nudge[0]) - origin.x, p.y - foot.y + float(nudge[1]) - origin.y - lift)
 			if steady:
 				at.x = foot.x - 1.0 - p.x - float(nudge[0]) - origin.x
 			elif left:
 				# (the figure turns about its foot point, pixel for pixel as StyleFigures.show)
 				at.x = -at.x - cell.x
-			out.append({"key": key, "texture": t, "flip": left and not steady,
+			out.append({"key": key, "texture": t, "flip": left and not steady, "hand": in_hand or bool(layer.get("hands", false)),
 				"behind": (layer.get("behind", def.get("behind", [])) as Array).has(row),
 				"region": Rect2(Vector2(ri * cell.x, float(layer.get("row", 0)) * cell.y) / GameView.A_K, cell / GameView.A_K),
 				"offset": at / GameView.A_K})
+	# What the figure's own sheet draws in a hand that now holds a piece (Jonathan's cup): the
+	# figure shows its sheet without it.
+	var wo: Dictionary = _without.get(fid, {})
+	for zone in wo:
+		if held.has(zone):
+			var bt := _texture(str(wo[zone]))
+			if bt != null:
+				out.append({"key": "", "body": bt})
 	return out
 
 
@@ -265,7 +313,12 @@ func show(host: Sprite2D, list: Array) -> void:
 			host.add_child(l)
 	var nb := 0
 	var nf := 0
+	_held_front.clear()
 	for p in list:
+		# (the figure's own sheet without what a full hand held: same layout, so only the picture)
+		if p.has("body"):
+			host.texture = p["body"]
+			continue
 		var layer: Node2D = _back if p["behind"] else _front
 		var i := nb if p["behind"] else nf
 		if p["behind"]:
@@ -287,12 +340,22 @@ func show(host: Sprite2D, list: Array) -> void:
 		s.offset = p["offset"]
 		s.flip_h = p["flip"]
 		s.visible = true
+		if bool(p.get("hand", false)) and not p["behind"]:
+			_held_front.append({"host": host, "texture": p["texture"], "region": p["region"], "offset": p["offset"], "flip": p["flip"]})
 	for i in range(nb, _back.get_child_count()):
 		(_back.get_child(i) as Sprite2D).visible = false
 	for i in range(nf, _front.get_child_count()):
 		(_front.get_child(i) as Sprite2D).visible = false
 	_back.visible = true
 	_front.visible = true
+
+
+## What the hero holds in a hand in front of the body in this frame: per piece {host, texture,
+## region, offset, flip} as its sprite has them (hitbox_view.gd draws these over its mark).
+func held_now() -> Array:
+	if _front == null or not is_instance_valid(_front) or not _front.visible:
+		return []
+	return _held_front
 
 
 ## Nothing worn shows (the hero left the figure sheet).

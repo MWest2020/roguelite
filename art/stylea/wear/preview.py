@@ -29,42 +29,53 @@ def _round(v: float) -> int:
     return int(np.floor(abs(v) + 0.5) * (1 if v >= 0 else -1))
 
 
-def fixed_anchors(fig: dict) -> dict:
-    """wear.gd `_anchors_of`: hands off the shoes, and the side walk's hands on a smooth swing."""
-    import copy
-    import math
-    src = fig["anchors"]
-    out = copy.deepcopy(src)
-    still = {}
-    for hand in ("left_hand", "right_hand"):
-        for row in FACINGS:
-            pts, chest = out[hand][row], src["torso"][row]
-            for c in range(len(pts)):
-                if pts[c][1] - chest[c][1] > 14:
-                    pts[c] = [pts[c][0], chest[c][1] + 8]
-        side, chest = out[hand]["s"], src["torso"]["s"]
-        walk = fig.get("clips_s", fig["clips"]).get("walk", [])
-        n = len(walk)
-        if n < 4:
-            continue
-        rel = [(side[c][0] - chest[c][0], side[c][1] - chest[c][1]) for c in walk]
-        fit = []
-        for d in (0, 1):
-            mean = sum(r[d] for r in rel) / n
-            a = sum(r[d] * math.cos(math.tau * k / n) for k, r in enumerate(rel)) * 2 / n
-            b = sum(r[d] * math.sin(math.tau * k / n) for k, r in enumerate(rel)) * 2 / n
-            fit.append([mean + a * math.cos(math.tau * k / n) + b * math.sin(math.tau * k / n) for k in range(n)])
-        miss = sum((r[0] - fit[0][k]) ** 2 + (r[1] - fit[1][k]) ** 2 for k, r in enumerate(rel)) / n
-        if miss > 2.5 ** 2:              # (wear.gd SWING_MISS: held at the mean)
-            fit = [[sum(r[d] for r in rel) / n] * n for d in (0, 1)]
-            still[hand] = fit[0][0]
-        for k, c in enumerate(walk):
-            side[c] = [_round(chest[c][0] + fit[0][k]), _round(chest[c][1] + fit[1][k])]
-    if len(still) == 2 and abs(still["left_hand"] - still["right_hand"]) < 6:     # (wear.gd HAND_APART)
-        for c in fig.get("clips_s", fig["clips"]).get("walk", []):
-            out["left_hand"]["s"][c][0] += 3
-            out["right_hand"]["s"][c][0] -= 3
+def fixed_anchors(fig: dict, hands: dict) -> dict:
+    """wear.gd `_anchors_of`: the figure's anchors, the hands from wear.json `hands`."""
+    out = dict(fig["anchors"])
+    out.update(hands)
     return out
+
+
+def layers_of(d: dict, col: int) -> list:
+    over = d.get("at", {}).get(str(col), {})
+    return [over] + ([] if "row" in over else d.get("also", []))
+
+
+def slot_of(d: dict, layer: dict, i: int) -> str:
+    return layer.get("slot", d.get("slot", "") if i == 0 else "")
+
+
+def is_sheet(d: dict, hero: str) -> bool:
+    return bool(d.get("sheet")) or hero in d.get("sheet_for", [])
+
+
+def lost(best: dict, d: dict, layers: list, key: str) -> bool:
+    slot = slot_of(d, layers[0], 0)
+    return bool(slot) and slot in best and best[slot][1] != key
+
+
+def shown(wear: dict, hero: str, row: str, col: int, worn: list) -> dict:
+    """wear.gd `shown`: the cap across zones."""
+    best = {}
+    for pass_no in (0, 1):
+        for key, d in wear["pieces"].items():
+            if key not in worn or hero in d.get("baked", []) or is_sheet(d, hero):
+                continue
+            layers = layers_of(d, col)
+            if pass_no == 0 and layers[0].get("hands") and row not in layers[0].get("hide", d.get("hide", [])):
+                best["hands"] = (0, key, 0)
+            if pass_no == 1 and lost(best, d, layers, key):
+                continue
+            for i, layer in enumerate(layers):
+                if (i == 0) != (pass_no == 0) or row in layer.get("hide", d.get("hide", [])):
+                    continue
+                slot = slot_of(d, layer, i)
+                if not slot:
+                    continue
+                rank = layer.get("rank", d.get("rank", 9))
+                if slot not in best or rank < best[slot][0]:
+                    best[slot] = (rank, key, i)
+    return best
 
 
 def compose(fig: dict, sheet: Image.Image, hero: str, wear: dict, textures: dict, worn: list, row: str, col: int, left: bool, pad: int = 16) -> Image.Image:
@@ -75,21 +86,17 @@ def compose(fig: dict, sheet: Image.Image, hero: str, wear: dict, textures: dict
     back = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     front = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     body = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    cell = sheet.crop((col * cw, ri * ch, (col + 1) * cw, (ri + 1) * ch))
     ox, oy = pad + fx, pad + fy          # the foot point on the canvas
-    if left:
-        cell = cell.transpose(Image.FLIP_LEFT_RIGHT)
-        body.alpha_composite(cell, (ox - (cw - fx), oy - fy))
-    else:
-        body.alpha_composite(cell, (ox - fx, oy - fy))
-    anchors = fig.get("_fixed") or fig.setdefault("_fixed", fixed_anchors(fig))
+    anchors = fig.get("_fixed") or fig.setdefault("_fixed", fixed_anchors(fig, wear.get("hands", {}).get(hero, {})))
     steady = left and row != "s"
+    held = set()
     if col not in wear.get("bare_columns", []):
+        best = shown(wear, hero, row, col, worn)
+        both = best["hands"][1] if "hands" in best else ""
         for key, d in wear["pieces"].items():
             if key not in worn or hero in d.get("baked", []):
                 continue
-            over = d.get("at", {}).get(str(col), {})
-            if d.get("sheet"):
+            if is_sheet(d, hero):
                 if row in d.get("hide", []):
                     continue
                 t = textures[f"{key}-{hero}"]
@@ -101,12 +108,22 @@ def compose(fig: dict, sheet: Image.Image, hero: str, wear: dict, textures: dict
             w, h = d["cell"]
             n = d.get("nudge", {}).get(hero, {}).get(row, [0, 0])
             t = textures.get(f"{key}-{hero}", textures[key])
-            layers = [over] + ([] if "row" in over else d.get("also", []))
-            for layer in layers:
+            if lost(best, d, layers_of(d, col), key):
+                continue
+            for i, layer in enumerate(layers_of(d, col)):
                 if row in layer.get("hide", d.get("hide", [])):
                     continue
+                slot = slot_of(d, layer, i)
+                if slot and slot in best and best[slot][1:] != (key, i):
+                    continue
+                name = layer.get("anchor", d.get("anchor", d["zone"]))
+                in_hand = isinstance(name, str) and name.endswith("_hand")
+                if in_hand and both and both != key:
+                    continue
+                if in_hand or layer.get("hands"):
+                    held.add(d["zone"])
                 target = back if row in layer.get("behind", d.get("behind", [])) else front
-                px, py = _point(anchors, layer.get("anchor", d.get("anchor", d["zone"])), row, col, (fx, fy), steady)
+                px, py = _point(anchors, name, row, col, (fx, fy), steady)
                 x = px - fx + n[0] - d["origin"][0]
                 y = py - fy + n[1] - d["origin"][1]
                 c = t.crop((ri * w, layer.get("row", 0) * h, (ri + 1) * w, (layer.get("row", 0) + 1) * h))
@@ -116,6 +133,16 @@ def compose(fig: dict, sheet: Image.Image, hero: str, wear: dict, textures: dict
                     c = c.transpose(Image.FLIP_LEFT_RIGHT)
                     x = -x - w
                 target.alpha_composite(c, (ox + x, oy + y))
+    # (the figure's sheet without what a full hand held)
+    for zone, rel in wear.get("without", {}).get(hero, {}).items():
+        if zone in held:
+            sheet = textures[pathlib.Path(rel).stem]
+    cell = sheet.crop((col * cw, ri * ch, (col + 1) * cw, (ri + 1) * ch))
+    if left:
+        cell = cell.transpose(Image.FLIP_LEFT_RIGHT)
+        body.alpha_composite(cell, (ox - (cw - fx), oy - fy))
+    else:
+        body.alpha_composite(cell, (ox - fx, oy - fy))
     out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     out.alpha_composite(back)
     out.alpha_composite(body)

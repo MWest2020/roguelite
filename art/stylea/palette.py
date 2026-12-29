@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Style A's master palette: 96 colours, one file, the same for every sprite, room and screen.
+"""Style A's master palette: 103 colours, one file, the same for every sprite, room and screen.
 
     cd /tmp && uv run --quiet --with pillow --with numpy python <repo>/art/stylea/palette.py
 
 Writes art/stylea/palette.json (the colours, with a name per ramp), themes/b_helpdesk/stylea/palette.png
-(96 x 1, the palette as a picture) and themes/b_helpdesk/stylea/palette-lut.png (the look-up
+(103 x 1, the palette as a picture) and themes/b_helpdesk/stylea/palette-lut.png (the look-up
 the game's screen pass reads: 64 x 64 x 64 RGB cells laid out 4096 x 64, each holding the nearest
 palette colour in Lab; a cell that holds a palette colour maps to it, so art on the palette passes
 unchanged). docs/reference/style-a.md says how the palette was chosen.
@@ -17,6 +17,12 @@ The palette has three parts, in this order:
    two skin ramps, a white).
 3. FRAME: the rest, found on style frame A and the slice's figure sheets (k-means in Lab from a
    median-cut start, no RNG), keeping only colours at least MIN_DE away from everything already in.
+   These three parts are the first 96 colours (phase 1): they and their order never change.
+4. LIGHT (phase 1c, issue #163): seven in-between tones the room's light needs, appended, measured
+   on style frame A: what the floor's teal becomes under the violet of the way on (three steps)
+   and under an amber screen (two), the back wall's mid tone, and a floor dark between the two
+   darkest teals. New colours are only ever appended, so every picture made on the palette stays
+   on it.
 """
 import json
 import pathlib
@@ -28,7 +34,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 THEME = ROOT / "themes" / "b_helpdesk"
 OUT = THEME / "stylea"
-N = 96
+BASE_N = 96
 MIN_DE = 5.5
 
 RAMPS = {
@@ -48,6 +54,22 @@ RAMPS = {
     # The frame's own floor and wall: slate going to teal (measured on the frame).
     "teal": ["#0E1B23", "#15242D", "#213845", "#284350", "#2D4A54", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
 }
+
+# Appended after the first 96 (part 4 above), each with the place on style frame A it was measured
+# at (medians of a 7 x 7 patch in a tile's inside, frame pixels):
+LIGHT = {
+    # The violet beam on the floor: its far end (672,392: #3F4C67; 568,350: #42466C), its middle
+    # (592,300: #654D8E; 640,300: #5F498A) and the tiles next to the sill (672,236: #9555C0).
+    "light_violet": ["#3D4768", "#624C8C", "#9558C0"],
+    # An amber screen's pool on the floor (390,600: #3E4F51) and its inside (420,610: #585851),
+    # taken a touch warmer so that they stay apart from the teal bevel #2D4A54 and the grey #53595E.
+    "light_amber": ["#3F4D4A", "#5A5C50"],
+    # The back wall's own mid tone (300,90 and 500,100: #5A6D74).
+    "light_wall": ["#5B6D74"],
+    # The floor between its two darkest teals (#15242D and #213845): the soft edge of the dark.
+    "light_floor": ["#1B2E38"],
+}
+N = BASE_N + sum(len(v) for v in LIGHT.values())
 
 
 def hexes(cs):
@@ -107,14 +129,24 @@ def main():
         for i, c in enumerate(hexes(cs)):
             add(f"{ramp}:{i}", c, True)
     for c in frame_colours(160):
-        if len(cols) >= N:
+        if len(cols) >= BASE_N:
             break
         add("frame", c)
-    if len(cols) != N:
-        raise SystemExit(f"{len(cols)} colours, {N} wanted (change MIN_DE)")
+    if len(cols) != BASE_N:
+        raise SystemExit(f"{len(cols)} colours, {BASE_N} wanted (change MIN_DE)")
+    for ramp, cs in LIGHT.items():
+        for i, c in enumerate(hexes(cs)):
+            if not add(f"{ramp}:{i}", c, True):
+                raise SystemExit(f"{ramp}:{i} is a colour the palette has already")
+    last = np.array(cols[BASE_N:])
+    rest = np.array(cols[:BASE_N])
+    for k, c in enumerate(last):
+        others = np.concatenate([rest, np.delete(last, k, 0)])
+        d = np.sqrt(((lab(others) - lab(c)) ** 2).sum(-1))
+        print(f"  {names[BASE_N + k]} #%02X%02X%02X: nearest other colour #%02X%02X%02X at dE {d.min():.1f}" % (*c.astype(int), *others[d.argmin()].astype(int)))
     pal = np.array(cols).astype(np.uint8)
     (HERE / "palette.json").write_text(json.dumps({
-        "_doc": "Style A's master palette (art/stylea/palette.py writes this file; docs/reference/style-a.md). 96 colours: the theme's tokens, the hand ramps, then the colours of style frame A.",
+        "_doc": "Style A's master palette (art/stylea/palette.py writes this file; docs/reference/style-a.md). %d colours: the theme's tokens, the hand ramps, the colours of style frame A (the first 96, which never change), then the in-between tones of the room's light." % N,
         "colors": ["#%02X%02X%02X" % tuple(c) for c in pal], "names": names}, indent=1) + "\n")
     OUT.mkdir(parents=True, exist_ok=True)
     Image.fromarray(pal.reshape(1, N, 3)).save(OUT / "palette.png")
@@ -136,7 +168,7 @@ def main():
         own[cell] = k
         lut[cell[1], cell[0] + 64 * cell[2]] = c
     Image.fromarray(lut).save(OUT / "palette-lut.png")
-    print(f"{N} colours; anchors {len(theme)}, ramps {sum(len(v) for v in RAMPS.values())}, frame {N - len([n for n in names if n != 'frame'])}")
+    print(f"{N} colours; anchors {len(theme)}, ramps {sum(len(v) for v in RAMPS.values())}, frame {names.count('frame')}, light {N - BASE_N}")
 
 
 if __name__ == "__main__":

@@ -406,31 +406,9 @@ func _a_inner_walls(room: RoomLayout, face: Texture2D) -> void:
 					_ci.draw_rect(Rect2(cx, seg.position.y - high, 3.0 * px, high), band)
 					_ci.draw_rect(Rect2(seg.position.x if side == 0 else seg.end.x - px, seg.position.y - high, px, high), edge)
 					_ci.draw_rect(Rect2(seg.position.x + 2.0 * px if side == 0 else seg.end.x - 3.0 * px, seg.position.y - high, px, high), line)
-				# A tall thing against this face (the lore terminal) would stick out of the wall
-				# into the dark: the wall is higher behind it, as wide as the thing and a little more.
-				if room.terminal >= 0 and room.terminal < room.obstacles.size() and room.obstacles[room.terminal] != RoomLayout.GONE:
-					var tr := Rect2(room.obstacles[room.terminal])
-					if tr.position.y - b.end.y < 40.0 and tr.position.y >= b.end.y - 1.0 and tr.end.x > x0 and tr.position.x < x:
-						# (as high as the thing's top and three pixels more; the terminal's foot is
-						# two layout units under its obstacle: game/object_layer.gd)
-						var tall := 54.0
-						if pack.has_style("props/terminal-c.png"):
-							tall = pack.texture("props/terminal-c.png").get_height()
-						var want: float = tall + 3.0 - (GameView.rect(tr).end.y + 2.0 - seg.position.y)
-						var have := _a_mass_above(room, Vector2(clampf(tr.get_center().x, x0 + cell / 2.0, x - cell / 2.0), b.end.y - cell / 2.0), want / GameView.SCALE) * GameView.SCALE
-						var up := floorf(minf(want, have) * GameView.A_K) / GameView.A_K
-						if up > high + 2.0:
-							var tl := GameView.rect(Rect2(tr.position.x - 20.0, b.end.y, tr.size.x + 40.0, 0))
-							var rx0 := maxf(tl.position.x, seg.position.x)
-							var rx1 := minf(tl.end.x, seg.end.x)
-							var top := seg.position.y - up
-							_ci.draw_rect(Rect2(rx0, top, rx1 - rx0, up - high + px), Color("#677072"))
-							_ci.draw_rect(Rect2(rx0, top, rx1 - rx0, px), edge)
-							_ci.draw_rect(Rect2(rx0, top + px, rx1 - rx0, px), Color("#53595E"))
-							for side in 2:
-								var ex: float = rx0 if side == 0 else rx1 - px
-								if (side == 0 and rx0 > seg.position.x + 0.1) or (side == 1 and rx1 < seg.end.x - 0.1):
-									_ci.draw_rect(Rect2(ex, top, px, up - high + px), edge)
+				# (the gate's round 5: the wall's top stays straight behind a tall thing that stands
+				# against this face, the lore terminal: the thing overlaps the wall's top, the wall
+				# is not raised a block behind it)
 				# A long face carries what a wall carries: a clock, and a vent when there is room.
 				if high >= A_FACE - 0.5 and seg.size.x >= 60.0:
 					var hang := [["room/wall-clock.png", 0.3]]

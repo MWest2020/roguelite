@@ -15,9 +15,16 @@ extends Node2D
 ## strength of the dark and of the strongest hue of light, brings each to a step, and looks up
 ## what the pixel's palette colour becomes at that step in a table (stylea/room/light.json,
 ## written by art/stylea/room/light.py: ramps picked by hand for the floor's and the wall's
-## colours). A step goes over into the next through an ordered 4 x 4 dither as wide as the light
-## is slow there, so a beam thins out over the tiles and the joints stay visible.
-## art/stylea/room/light_check.py does the same sums in numpy (the check pictures, the title).
+## colours; since phase 1c the palette has in-between tones, so a light tints the floor: the
+## tiles and their joints show under it). A step goes over into the next through a seam of an
+## ordered 4 x 4 dither whose width is data (light.json `geo.seams`): six to twelve pixels between
+## two tones close in value, a few between tones far apart, and a beam's last stretch dissolves
+## into the floor. A beam's falloff along its length and across its edge are lists of points
+## that lie on those seams, so every band's width in pixels is written down in light.py. A
+## screen's pool begins at the foot of its furniture. Where lights of two hues overlap the
+## stronger wins the pixel; a screen that is not on the picture, or whose back we see, gives no light.
+## The light's own numbers (sizes, strengths, a beam's falloff, the seams) are light.json's
+## `geo`; art/stylea/room/light_check.py does the same sums in numpy (the check pictures, the title).
 ##
 ## Cost: the lit room is drawn ONCE, into a picture of the room's size (a SubViewport: the room's
 ## base, then one rectangle with the shader, which loops over at most 24 lights and 32 shadows
@@ -56,6 +63,16 @@ uniform float wall_foot = 76.0;
 uniform float lsteps[6];
 uniform float dsteps[4];
 uniform float lift = 0.0;
+uniform vec2 seams[18];
+uniform vec2 wall_seams[18];
+uniform float dark_seam = 0.3;
+uniform float fall_t[14];
+uniform float fall_v[14];
+uniform float edge_x[7];
+uniform float edge_v[7];
+uniform float edge_near = 0.3;
+uniform vec4 dark_geo = vec4(44.0, 40.0, 0.8, 0.14);
+uniform vec3 lift_geo = vec3(14.0, 0.085, 0.34);
 varying vec2 px;
 const float BAYER[16] = float[](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
 
@@ -63,19 +80,42 @@ void vertex() {
 	px = VERTEX * 4.0 / 3.0;
 }
 
-// A beam's strength along its length: the brightest only on the threshold, then a long slow
-// stretch in which it thins out over the tiles (light_check.py FALLOFF).
-float falloff(float t) {
-	if (t < 0.07) {
-		return mix(1.0, 0.92, t / 0.07);
+// A beam's level `u` pixels from its sill (light.py GEO falloff, or falloff_side from `o` = 7):
+// straight between the points, which lie on the seams; nothing after the last.
+float falloff(float u, int o) {
+	if (u < fall_t[o]) {
+		return fall_v[o];
 	}
-	if (t < 0.11) {
-		return mix(0.92, 0.47, (t - 0.07) / 0.04);
+	for (int k = o; k < o + 6; k++) {
+		if (u >= fall_t[k] && u <= fall_t[k + 1]) {
+			return mix(fall_v[k], fall_v[k + 1], (u - fall_t[k]) / max(fall_t[k + 1] - fall_t[k], 0.0001));
+		}
 	}
-	if (t < 0.85) {
-		return mix(0.47, 0.33, (t - 0.11) / 0.74);
+	return 0.0;
+}
+
+// The most a beam's level can be `x` pixels inside its outline (light.py GEO edge): the same
+// seams across the edge as along the beam; whole after the last point.
+float edge(float x) {
+	if (x >= edge_x[6]) {
+		return edge_v[6];
 	}
-	return mix(0.33, 0.0, (t - 0.85) / 0.15);
+	for (int k = 0; k < 6; k++) {
+		if (x >= edge_x[k] && x < edge_x[k + 1]) {
+			return mix(edge_v[k], edge_v[k + 1], (x - edge_x[k]) / max(edge_x[k + 1] - edge_x[k], 0.0001));
+		}
+	}
+	return edge_v[0];
+}
+
+// The floor tile a pixel lies on (the base's tiles: 32 x 28 from the left wall and the back
+// wall's foot) and a number 0-1 per tile (whole numbers only: light_check.py tile_hash).
+ivec2 tile_of() {
+	return ivec2(int(floor((px.x - room.x) / 32.0)), int(floor((px.y - wall_foot) / 28.0)));
+}
+
+float tile_hash(ivec2 t) {
+	return (float((t.x * t.x * 31 + t.y * t.y * 17 + t.x * t.y * 7 + t.x * 5 + t.y * 3) % 16) + 0.5) / 16.0;
 }
 
 float glow(vec4 a, vec4 b, vec4 c) {
@@ -89,7 +129,8 @@ float glow(vec4 a, vec4 b, vec4 c) {
 	}
 	if (b.x < 1.5) {
 		// A beam: `a` the threshold's middle, half its width there and its length; b.w the side
-		// it comes from (0 the back wall, 1 the right, 2 the front, 3 the left); c.z its spread.
+		// it comes from (0 the back wall, 1 the right, 2 the front, 3 the left); c.z its spread,
+		// c.w which falloff (0 the way on's, 1 a side door's).
 		vec2 r = px - a.xy;
 		float u = b.w < 0.5 ? r.y : (b.w < 1.5 ? -r.x : (b.w < 2.5 ? -r.y : r.x));
 		float v = (b.w < 0.5 || (b.w > 1.5 && b.w < 2.5)) ? r.x : r.y;
@@ -102,8 +143,12 @@ float glow(vec4 a, vec4 b, vec4 c) {
 		if (t > 1.0) {
 			return 0.0;
 		}
-		float soft = 2.5 + 3.5 * smoothstep(0.33, 1.0, u / a.w);
-		return b.z * falloff(t) * clamp((wide - abs(v)) / soft, 0.0, 1.0);
+		float in_px = wide - abs(v);
+		if (in_px <= 0.0) {
+			return 0.0;
+		}
+		float scale = edge_near + (1.0 - edge_near) * smoothstep(0.0, 1.0, u / a.w);
+		return b.z * min(falloff(t * a.w, c.w < 0.5 ? 0 : 7), edge(in_px / scale));
 	}
 	vec2 q = max(abs(px - a.xy) - a.zw, vec2(0.0));
 	float d = length(q) / c.z;
@@ -127,19 +172,26 @@ void fragment() {
 	ivec2 at = ivec2(FRAGCOORD.xy);
 	float bayer = (BAYER[(at.y % 4) * 4 + (at.x % 4)] + 0.5) / 16.0;
 	float under = px.y - wall_foot;
-	// The dark of the floor: its outer two rows of tiles, darker towards the wall and more so in
-	// a corner; flat along the back wall's foot and the side and front walls; under furniture a
-	// shadow whose ends and lower edge thin out (a box), under a chair an oval. The back wall
-	// takes none (its worn corners are in its picture).
+	// The dark of the floor: a band along the walls, darker towards the wall and more so in a
+	// corner, its edge a little further in or out per tile; flat along the back wall's foot and
+	// the side and front walls; under furniture a shadow whose ends and lower edge thin out (a
+	// box), under a chair an oval. The back wall takes none (its shading is in its picture).
 	int kd = 0;
+	float th = 0.0;
+	ivec2 tile = ivec2(0);
 	if (under >= 0.0) {
-		float da = clamp(1.0 - min(px.x - room.x, room.z - px.x) / 60.0, 0.0, 1.0);
-		float db = clamp(1.0 - min(under, room.w - px.y) / 56.0, 0.0, 1.0);
-		float dark = min(sqrt(da * da + db * db), 1.0) * 0.8;
+		tile = tile_of();
+		th = tile_hash(tile);
+		float da = clamp(1.0 - min(px.x - room.x, room.z - px.x) / dark_geo.x, 0.0, 1.0);
+		float db = clamp(1.0 - min(under, room.w - px.y) / dark_geo.y, 0.0, 1.0);
+		float dark = min(sqrt(da * da + db * db), 1.0) * dark_geo.z;
+		if (dark > 0.02) {
+			dark += (th - 0.5) * dark_geo.w;
+		}
 		float prev = 0.0;
 		for (int k = 0; k < 4; k++) {
 			float t = dsteps[k];
-			float w = (t - prev) * 0.45;
+			float w = (t - prev) * dark_seam;
 			if ((dark - (t - w)) / (2.0 * w) > bayer) {
 				kd++;
 			}
@@ -169,7 +221,7 @@ void fragment() {
 			}
 		}
 	}
-	// The light: the strongest hue wins. (lift: the middle of the floor a touch lighter.)
+	// The light: lights of one hue add up, the strongest hue wins the pixel.
 	vec3 lv = vec3(0.0);
 	for (int k = 0; k < n_lights; k++) {
 		float v = glow(la[k], lb[k], lc[k]);
@@ -180,12 +232,6 @@ void fragment() {
 			lv.y += v;
 		} else {
 			lv.z += v;
-		}
-	}
-	if (lift > 0.0 && under >= 0.0) {
-		float d = length((px - vec2((room.x + room.z) * 0.5, (wall_foot + room.w) * 0.5)) / vec2((room.z - room.x) * 0.42, (room.w - wall_foot) * 0.42));
-		if (d < 1.0) {
-			lv.z += lift * pow(1.0 - d, 1.5);
 		}
 	}
 	lv = min(lv, vec3(1.0));
@@ -199,15 +245,30 @@ void fragment() {
 		hue = 2;
 		best = lv.z;
 	}
+	// A step shows from its seam's first level and is whole from its second (light.py SEAMS,
+	// per hue, the floor's and the wall's): between them the ordered pattern picks.
 	int kl = 0;
-	float before = 0.0;
 	for (int k = 0; k < 6; k++) {
-		float t = lsteps[k];
-		float w = (t - before) * 0.45;
-		if ((best - (t - w)) / (2.0 * w) > bayer) {
+		vec2 sm = under >= 0.0 ? seams[hue * 6 + k] : wall_seams[hue * 6 + k];
+		if ((best - sm.x) / (sm.y - sm.x) > bayer) {
 			kl++;
 		}
-		before = t;
+	}
+	// The middle of an open floor: a very soft pool of the tile's own lighter tone, only where
+	// no light falls (it never eats a beam's far end).
+	if (kl == 0 && lift > 0.0 && under >= 0.0) {
+		vec2 rad = vec2((room.z - room.x) * lift_geo.z, (room.w - wall_foot) * lift_geo.z);
+		float d = length((px - vec2((room.x + room.z) * 0.5, (wall_foot + room.w) * 0.5)) / rad);
+		if (d < 1.0) {
+			float v = min((1.0 - d) * min(rad.x, rad.y) / lift_geo.x * lift_geo.y, lift_geo.y);
+			hue = 2;
+			for (int k = 0; k < 6; k++) {
+				vec2 sm = seams[12 + k];
+				if ((v - sm.x) / (sm.y - sm.x) > bayer) {
+					kl++;
+				}
+			}
+		}
 	}
 	// (light takes the dark away step for step: a beam is not dimmed by the wall's shadow)
 	kd = max(kd - kl, 0);
@@ -233,6 +294,8 @@ var pack: ThemePack
 var _data := {}
 var _mat: ShaderMaterial
 var _hues := {}
+## The light's own numbers (light.json `geo`, art/stylea/room/light.py GEO).
+var _geo := {}
 ## The pass's rectangle in buffer pixels (the room between its side walls).
 var _rect := Rect2()
 ## The room kit's pieces of the room on screen (they do not change while the doors stay as they are).
@@ -294,6 +357,31 @@ func _build(colours: PackedColorArray, lut: Texture2D) -> void:
 	_mat.set_shader_parameter("pal", ImageTexture.create_from_image(pal))
 	_mat.set_shader_parameter("lsteps", PackedFloat32Array(_data["light_steps"]))
 	_mat.set_shader_parameter("dsteps", PackedFloat32Array(_data["dark_steps"]))
+	_geo = _data.get("geo", {})
+	# (the shader's falloffs and its edge have seven points each: a shorter list ends at nothing)
+	var ft := PackedFloat32Array()
+	var fv := PackedFloat32Array()
+	for name in ["falloff", "falloff_side", "edge"]:
+		var pts: Array = _geo.get(name, [])
+		for k in 7:
+			ft.append(float(pts[k][0]) if k < pts.size() else 100000.0 + k)
+			fv.append(float(pts[k][1]) if k < pts.size() else (1.0 if name == "edge" else 0.0))
+	_mat.set_shader_parameter("fall_t", ft.slice(0, 14))
+	_mat.set_shader_parameter("fall_v", fv.slice(0, 14))
+	_mat.set_shader_parameter("edge_x", ft.slice(14, 21))
+	_mat.set_shader_parameter("edge_v", fv.slice(14, 21))
+	_mat.set_shader_parameter("edge_near", float(_geo.get("edge_near", 0.3)))
+	for name in ["seams", "wall_seams"]:
+		var sm := PackedVector2Array()
+		for h in hues:
+			for pair in _geo.get(name, {}).get(str(h), []):
+				sm.append(Vector2(float(pair[0]), float(pair[1])))
+		_mat.set_shader_parameter(name, sm)
+	_mat.set_shader_parameter("dark_seam", float(_geo.get("dark_seam", 0.3)))
+	var dg: Array = _geo.get("dark", [44.0, 40.0, 0.8, 0.14])
+	_mat.set_shader_parameter("dark_geo", Vector4(dg[0], dg[1], dg[2], dg[3]))
+	var lg: Array = _geo.get("lift", [14.0, 0.085, 0.34])
+	_mat.set_shader_parameter("lift_geo", Vector3(lg[0], lg[1], lg[2]))
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if not _cached:
 		material = _mat
@@ -353,7 +441,7 @@ func _process(_delta: float) -> void:
 	for k in MAX_SHADES:
 		ss.append(shades[k] if k < shades.size() else Vector4.ZERO)
 	# The middle of the floor is lifted only where the room is one open floor.
-	var lift := 0.085 if room.wall_blocks.is_empty() and not off else 0.0
+	var lift := 1.0 if room.wall_blocks.is_empty() and not off else 0.0
 	var view = host.get("_room_view")
 	var state := [room, sim.room_index, sim.doors_open, r, la, lb, lc, ss, lift, view.get("look") if view != null else ""]
 	if state == _state:
@@ -393,37 +481,36 @@ func _collect(sim: CoreSim, objects, lights: Array, shades: Array) -> void:
 	var size := GameView.room_px(room) * GameView.A_K
 	var floor_end := size.y - 8.0
 	var violet: float = _hues.get("violet", 0.0)
-	# The doors: the way on through the back wall, and a short wedge of the same light from an
-	# open side or front door.
+	# The doors: the way on through the back wall (its beam, and a halo on the wall round its
+	# frame), and a short spill of the same light from an open side or front door.
 	if sim.doors_open:
+		var bb: Array = _geo.get("beam_back", [20.0, 132.0, 0.9, 0.5])
+		var bs: Array = _geo.get("beam_side", [18.0, 40.0, 0.5, 0.45])
+		var dh: Array = _geo.get("door_halo", [22.0, 24.0, 22.0, 0.3])
 		for d in 4:
 			if not room.has_door(d):
 				continue
 			var dr := GameView.rect(Rect2(room.doors[d]))
 			var c := dr.get_center() * GameView.A_K
-			match d:
-				0:
-					if _solid_under(room, room.doors[d]):
-						continue
-					lights.append([Vector4(c.x, FLOOR_Y, 18.5, 150.0), Vector4(BEAM, violet, 0.9, 0.0), Vector4(FLOOR_Y, floor_end, 0.733, 0.0)])
-					lights.append([Vector4(c.x, FLOOR_Y - 20.0, 9.0, 10.0), Vector4(BOX, violet, 0.46, 0.0), Vector4(0.0, FLOOR_Y, 36.0, 0.0)])
-				1:
-					lights.append([Vector4(size.x - 16.0, c.y, 20.0, 52.0), Vector4(BEAM, violet, 0.9, 1.0), Vector4(FLOOR_Y, floor_end, 0.6, 0.0)])
-				2:
-					lights.append([Vector4(c.x, floor_end, 20.0, 52.0), Vector4(BEAM, violet, 0.9, 2.0), Vector4(FLOOR_Y, floor_end, 0.6, 0.0)])
-				3:
-					lights.append([Vector4(16.0, c.y, 20.0, 52.0), Vector4(BEAM, violet, 0.9, 3.0), Vector4(FLOOR_Y, floor_end, 0.6, 0.0)])
+			if d == 0:
+				if _solid_under(room, room.doors[d]):
+					continue
+				lights.append([Vector4(c.x, FLOOR_Y, bb[0], bb[1]), Vector4(BEAM, violet, bb[2], 0.0), Vector4(FLOOR_Y, floor_end, bb[3], 0.0)])
+				lights.append([Vector4(c.x, FLOOR_Y - 24.0, dh[0], dh[1]), Vector4(BOX, violet, dh[3], 0.0), Vector4(0.0, FLOOR_Y, dh[2], 0.0)])
+				continue
+			var from: Vector2 = [Vector2(size.x - 16.0, c.y), Vector2(c.x, floor_end), Vector2(16.0, c.y)][d - 1]
+			lights.append([Vector4(from.x, from.y, bs[0], bs[1]), Vector4(BEAM, violet, bs[2], float(d)), Vector4(FLOOR_Y, floor_end, bs[3], 1.0)])
 	# The room kit's furniture along the walls and the template's furniture in the room.
 	for p in _kit_pieces(sim):
-		_piece(str(p[0]), p[1], bool(p[2]), 1.0, lights, shades, floor_end)
+		_piece(str(p[0]), p[1], bool(p[2]), 1.0, lights, shades, size)
 	var props = host.get("_props")
 	if props != null:
 		for p in props.a_pieces():
-			_piece(str(p[0]), p[1], bool(p[2]), 1.0, lights, shades, floor_end)
+			_piece(str(p[0]), p[1], bool(p[2]), 1.0, lights, shades, size)
 	# The room's objects: the computers that still stand, the lore terminal, what else stands.
 	if objects != null:
 		for p in objects.a_pieces():
-			_piece(str(p[0]), p[1], false, float(p[2]), lights, shades, floor_end)
+			_piece(str(p[0]), p[1], false, float(p[2]), lights, shades, size)
 
 
 ## The kit's pieces of both room layers (game/room_view.gd), worked out once per room and door state.
@@ -444,13 +531,18 @@ func _solid_under(room: RoomLayout, d: Rect2i) -> bool:
 	return room.in_wall_block(Vector2(d.get_center().x, room.inner.position.y + 8.0))
 
 
-## One standing picture `rel` with its top left at `at` (layout units): its shadow (a box whose
-## ends thin out; an oval under a chair), and for each of its screens a halo round the screen and
-## a pool on the floor in front of its foot.
-func _piece(rel: String, at: Vector2, flip: bool, strength: float, lights: Array, shades: Array, floor_end: float) -> void:
+## One standing picture `rel` with its top left at `at` (layout units) in a room of `size`
+## buffer pixels: its shadow (a box whose ends thin out; an oval under a chair), and for each of
+## its screens its light. Against the back wall: a wide flat halo on the wall behind the monitor
+## and a pool on the floor at the desk's foot. In the room: a pool in front of the screen's own
+## foot (two screens of one desk: two pools side by side, each its own hue), and round a prop that
+## stands on its own (a computer, the terminal, the counter) a halo on the floor. A screen that is
+## not on the picture gives none (the kit's pieces whose back we see have no screen in light.json).
+func _piece(rel: String, at: Vector2, flip: bool, strength: float, lights: Array, shades: Array, size: Vector2) -> void:
 	var e: Dictionary = _data.get("pieces", {}).get(rel, {})
 	if e.is_empty():
 		return
+	var floor_end := size.y - 8.0
 	var p := (at * GameView.A_K).round()
 	var w := float(e["size"][0])
 	var h := float(e["size"][1])
@@ -463,26 +555,24 @@ func _piece(rel: String, at: Vector2, flip: bool, strength: float, lights: Array
 			shades.append(Vector4(x1 + 1.0, foot_y - 3.0, x0 - 1.0, foot_y + 3.0))
 		else:
 			shades.append(Vector4(x0 - 1.0, maxf(foot_y - 1.0, FLOOR_Y), x1 + 1.0, minf(foot_y + 3.0, floor_end)))
-	var amber: float = _hues.get("amber", -1.0)
+	var on_floor := Vector4(FLOOR_Y, floor_end, 0.0, 0.0)
+	var wh: Array = _geo.get("wall_halo", [44.0, 24.0, 0.62, 1.0])
 	for s in e.get("screens", []):
 		var sx: float = p.x + (w - float(s[0]) if flip else float(s[0]))
 		var sy: float = p.y + float(s[1])
+		if sx < 16.0 or sx >= size.x - 16.0 or sy < 4.0 or sy >= floor_end:
+			continue
 		var hue: float = _hues.get(str(s[2]), 0.0)
 		var k: float = float(s[3]) * strength
-		var on_floor := Vector4(FLOOR_Y, floor_end, 0.0, 0.0)
-		# (the palette has no colour between the floor's teal and an amber: an amber light on the
-		# floor is kept weak and wide, so it stays a dithered pool and never fills in)
+		var pool: Array = _geo.get("pool", {}).get(str(s[2]), [40.0, 18.0, 0.3, 1.0])
+		# The pool begins at the foot of the furniture: half an ellipse from the foot's line down,
+		# its middle under the screen but inside the foot, no wider than the foot.
+		var past := float(_geo.get("pool_past", 6.0))
+		var rx := minf(float(pool[0]), (x1 - x0) / 2.0 + past)
+		var px := minf(maxf(sx, x0 + rx - past), x1 - rx + past)
+		lights.append([Vector4(px, foot_y, rx, pool[1]), Vector4(ELLIPSE, hue, float(pool[2]) * k, pool[3]), Vector4(maxf(foot_y, FLOOR_Y), floor_end, 0.0, 0.0)])
 		if sy < FLOOR_Y:
-			# Against the back wall: the halo on the wall behind the monitor, the pool at the desk's foot.
-			lights.append([Vector4(sx, sy, 36.0, 32.0), Vector4(ELLIPSE, hue, 0.6 * k, 0.0), Vector4(0.0, FLOOR_Y, 0.0, 0.0)])
-			if hue == amber:
-				lights.append([Vector4(sx, foot_y + 4.0, 46.0, 20.0), Vector4(ELLIPSE, hue, 0.17 * k, 0.8), on_floor])
-			else:
-				lights.append([Vector4(sx, foot_y + 4.0, 34.0, 15.0), Vector4(ELLIPSE, hue, 0.26 * k, 0.0), on_floor])
-		elif hue == amber:
-			lights.append([Vector4(sx, sy + 4.0, 50.0, 40.0), Vector4(ELLIPSE, hue, 0.17 * k, 0.8), on_floor])
-			lights.append([Vector4((x0 + x1) / 2.0, foot_y + 4.0, 46.0, 20.0), Vector4(ELLIPSE, hue, 0.17 * k, 0.8), on_floor])
-		else:
-			# In the room: the halo on the floor round the screen, the pool under and in front.
-			lights.append([Vector4(sx, sy + 4.0, 46.0, 36.0), Vector4(ELLIPSE, hue, 0.62 * k, 0.0), on_floor])
-			lights.append([Vector4((x0 + x1) / 2.0, foot_y + 4.0, 36.0, 15.0), Vector4(ELLIPSE, hue, 0.3 * k, 0.0), on_floor])
+			lights.append([Vector4(sx, sy + 2.0, wh[0], wh[1]), Vector4(ELLIPSE, hue, float(wh[2]) * k, wh[3]), Vector4(0.0, FLOOR_Y, 0.0, 0.0)])
+		elif rel.begins_with("props/"):
+			var ph: Array = _geo.get("prop_halo", {}).get(str(s[2]), [36.0, 26.0, 0.42, 1.0])
+			lights.append([Vector4(sx, sy + 4.0, ph[0], ph[1]), Vector4(ELLIPSE, hue, float(ph[2]) * k, ph[3]), on_floor])

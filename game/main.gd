@@ -10,7 +10,7 @@ extends Node2D
 ## readability check of style guide §3). --show-options (with --screenshot: the options menu over the frame).
 ## --show-intro[=touch] (with --screenshot: the first screen, the explainer the game waits on).
 ## --address=?floor=N&seed=CODE (v0.17: the Web address's query on a desktop, to try a preview start).
-## --floor=N (start on floor N), --boom (with --screenshot: a computer bursts just before the capture).
+## --floor=N (start on floor N), --boom (with --screenshot or --record: a computer bursts just before the end).
 ## --hold-fire (v0.11, with --screenshot: the bot never shoots, so the colleagues' tells show).
 ## --barks-often (v0.15j, preview clips: the colleagues' one- or two-word lines every 4-6 s instead
 ## of every 18-32 s, so a short clip shows a few).
@@ -540,6 +540,9 @@ func _new_run(seed_code: String) -> void:
 	# doing in the last run says nothing here)
 	_a_state.clear()
 	_a_swing = 0
+	_a_throw = 0
+	_a_pface = StyleFigures.facing()
+	_a_pgo = Vector2.ZERO
 	_a_recover = 0
 	_a_pwalk = 0.0
 	_hitstop = 0
@@ -1789,6 +1792,15 @@ func _atlas(rel: String, rotate: bool, beam_length: int = 0, tint: Color = Color
 		var tex := pack.texture(rel)
 		# (a style A picture's pixels are the buffer's: 4/3 to a layout unit)
 		var native: bool = tex.has_meta("native")
+		# (not by `native`: the beam's picture is asked for before the look is set, so the pack
+		# hands back the game's own; that is why a style A beam was the game's white bar)
+		if beam_length > 0 and pack.has_style(rel):
+			# Style A draws a beam's sixteen directions itself (rim, pale core, a tail that
+			# tapers and breaks; the tint on the core only): game/stylea/shots.gd.
+			var ba := StyleShots.beam_atlas(pack, rel, maxi(1, roundi(beam_length * GameView.SCALE * GameView.A_K)), tint)
+			if ba != null:
+				_atlas_cache[key] = ba
+				return ba
 		var img := tex.get_image()
 		if beam_length > 0:
 			img = SpriteAtlas.stretch_beam(img, maxi(1, roundi(beam_length * GameView.SCALE * (GameView.A_K if native else 1.0))))
@@ -2010,7 +2022,8 @@ func _physics_process(_delta: float) -> void:
 	_after_step()
 	# --boom (screenshots): sets off the computer nearest the room's centre a few ticks before the
 	# capture, so the picture shows a chain reaction.
-	if config.get("boom", false) and config.has("screenshot") and ticks == int(config.get("frames", 300)) - 14:
+	# (with --record: 60 ticks before the end, so the recording holds the whole burst)
+	if config.get("boom", false) and (config.has("screenshot") or config.has("record")) and ticks == int(config.get("frames", 300)) - (60 if config.has("record") else 14):
 		var best := -1
 		for k in sim.room.breakable.size():
 			if sim.room.breakable[k] != 0 and (best < 0 or Vector2(sim.room.obstacles[k].get_center()).distance_to(Vector2(480, 300)) < Vector2(sim.room.obstacles[best].get_center()).distance_to(Vector2(480, 300))):
@@ -2125,7 +2138,7 @@ func _after_step() -> void:
 		if shout.is_empty():
 			shout = _line("SENIOR_SHOUT_")
 		if not shout.is_empty():
-			_hud.free_bubble(GameView.to_view(sim.player_pos) + Vector2(0, -40), shout)
+			_hud.free_bubble(GameView.to_view(sim.player_pos) + Vector2(0, -40), shout, true)
 	_char_barks()
 	_intercom()
 	_check_challenge()
@@ -3212,7 +3225,7 @@ func _char_barks() -> void:
 		_bark_boss = false
 	_bark_hp = sim.player_hp
 	if not line.is_empty():
-		_hud.free_bubble(GameView.to_view(sim.player_pos) + Vector2(0, -40), line)
+		_hud.free_bubble(GameView.to_view(sim.player_pos) + Vector2(0, -40), line, true)
 
 
 ## v0.15c --audio with --bot, on a real display: a preview clip (tools/preview/capture.sh).
@@ -3811,7 +3824,7 @@ func _options_input(event: InputEvent) -> void:
 			_set_options_open(false)
 	if pick == SCHEMES.size() + LOCALES.size():
 		# The music line: the left third quieter, the right third louder, the middle on/off.
-		var dx: float = event.position.x - GameView.SIZE.x / 2.0 if event is InputEventMouseButton else 0.0
+		var dx: float = event.position.x - _hud.option_mid_x(pick) if event is InputEventMouseButton else 0.0
 		if dx < -22.0:
 			set_music(_hud.music_volume - 1, false)
 		elif dx > 22.0:
@@ -3821,7 +3834,7 @@ func _options_input(event: InputEvent) -> void:
 		return
 	if pick == SCHEMES.size() + LOCALES.size() + 1:
 		# v0.11 the sound-effects line, the same way.
-		var dx: float = event.position.x - GameView.SIZE.x / 2.0 if event is InputEventMouseButton else 0.0
+		var dx: float = event.position.x - _hud.option_mid_x(pick) if event is InputEventMouseButton else 0.0
 		if dx < -22.0:
 			set_sfx(_hud.sfx_volume - 1, false)
 		elif dx > 22.0:
@@ -4229,7 +4242,7 @@ func _render(stepped := true) -> void:
 		var src: int = es.src[i]
 		if src >= 0 and src < _eshot_look.size():
 			sh = _eshot_look[src][sh]
-		if _ashots != null and _ashots.enemy(sh, GameView.to_screen(es.pos[i]), es.vel[i], es.age[i], i, sim.tick):
+		if _ashots != null and _ashots.enemy(sh, GameView.to_screen(es.pos[i]), es.vel[i], es.age[i], i, sim.tick, es.pos[i].distance_squared_to(sim.player_pos) < A_SHOT_NEAR * A_SHOT_NEAR):
 			continue
 		var frame := 0
 		match _eshot_orient[sh]:
@@ -4364,8 +4377,8 @@ func _render(stepped := true) -> void:
 	# Round 6: never invisible while invulnerable (you lost yourself in the crowd): it blinks to 45 %.
 	_player.visible = true
 	_player.modulate.a = 1.0 if sim.player_iframes <= 0.0 or int(sim.player_iframes * 20.0) % 2 == 0 else 0.45
-	# (style A: the blink waits until the flinch has played, or nobody sees the flinch)
-	if not a_hero.is_empty() and _player_hurt > HIT_TICKS - 6:
+	# (style A: the blink is a lighter drawing, never see-through: `_a_player`)
+	if not a_hero.is_empty():
 		_player.modulate.a = 1.0
 	if a_hero.is_empty():
 		_update_ghost()
@@ -4618,7 +4631,8 @@ func _record(path: String, last: bool) -> void:
 	await RenderingServer.frame_post_draw
 	if not is_inside_tree():
 		return
-	var img := get_viewport().get_texture().get_image()
+	# (in style A the picture after the palette pass, which the window's own is not)
+	var img := PalettePass.shot(self)
 	if not who.is_empty():
 		if at.x >= 0.0:
 			var k := float(img.get_width()) / GameView.SIZE.x
@@ -4683,7 +4697,8 @@ func _capture(path: String) -> void:
 		_hud.queue_redraw()
 		_hitbox.visible = false
 	await RenderingServer.frame_post_draw
-	var img := get_viewport().get_texture().get_image()
+	# (in style A the picture after the palette pass, which the window's own is not)
+	var img := PalettePass.shot(self)
 	# (4x the game's 480x270, 3x style A's 640x360: both 1920x1080)
 	var up := 3 if GameView.style_a else 4
 	img.resize(img.get_width() * up, img.get_height() * up, Image.INTERPOLATE_NEAREST)
@@ -4996,6 +5011,11 @@ var _a_pleft := false
 var _a_pwalk := 0.0
 var _a_swing := 0
 var _a_recover := 0
+## The hero's facing (StyleFigures.face), and the ticks left of a throw made while walking.
+var _a_pface: Array = StyleFigures.facing()
+var _a_throw := 0
+var _a_pgo := Vector2.ZERO
+var _a_lit: ShaderMaterial = null
 ## [sprite, seconds left, seconds in all, figure id, row] of the colleagues just freed.
 var _a_pclip := "idle"
 var _a_pfk := 0
@@ -5008,15 +5028,30 @@ void fragment() {
 var _a_freed: Array = []
 var _a_freed_room: Object = null
 const A_SWING_TICKS := 14
+## Ticks a boss's extra move shows its `recover` drawing after the blow.
+const A_MOVE_BACK := 6
+## World units a tick from which a blow carries its figure (a pounce, a dash): it faces that way.
+const A_FLY_STEP := 1.0
+## World units round the hero inside which a just-fired enemy shot is never drawn under the figures.
+const A_SHOT_NEAR := 60.0
+## Ticks of a throw made while walking (`clips.throw`): the arm back, out, and its return.
+const A_THROW_TICKS := 9
+## Ticks between two turns of a hero that looks where it walks (where it aims, it turns at once).
+const A_WALK_TURN := 6
 
 
 func _a_setup() -> void:
 	_afig = StyleFigures.open(pack)
 	# What the hero wears, on the figure's anchors (stylea/wear.json).
 	_awear = StyleWear.open(pack)
+	# The hitbox's mark: under the HUD, only while an enemy shot is a threat (hitbox_view.gd ARing).
+	_hitbox.a_under(_hud, _awear)
 	_a_white = ShaderMaterial.new()
 	_a_white.shader = Shader.new()
 	_a_white.shader.code = A_WHITE
+	_a_lit = ShaderMaterial.new()
+	_a_lit.shader = Shader.new()
+	_a_lit.shader.code = StyleFigures.LIT
 	_afig_ids.clear()
 	if _afig != null:
 		for def in pack.enemy_defs():
@@ -5064,8 +5099,17 @@ func _a_setup() -> void:
 			rels.append(rel)
 		_ashots.set_enemy_looks(rels)
 	StyleFx.open(pack)
-	# (`--no-pass`, or `?pass=0` in a preview build: without the palette pass, to measure its cost)
-	var pp := PalettePass.make(pack) if not config.get("no_pass", false) and _web_param("pass") != "0" else null
+	# What lies on the floor (rings, a burst's light): over the room, under shots and figures.
+	var fl := StyleFx.FloorLayer.new()
+	fl.name = "StyleFloorFx"
+	fl.view = _fx
+	fl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	StyleFx.floor = fl
+	add_child(fl)
+	move_child(fl, _shots.get_index())
+	# (`--no-pass`, or `?pass=0` in a preview build: without the palette pass, to measure its cost;
+	# `?pass=copy` without its look-up, `?pass=screen` the way it was before phase 1c)
+	var pp := PalettePass.make(pack, _web_param("pass")) if not config.get("no_pass", false) and _web_param("pass") != "0" else null
 	if pp != null:
 		add_child(pp)
 
@@ -5088,19 +5132,26 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	if _a_state.size() > 512:
 		_a_state.clear()
 	if not _a_state.has(id):
-		_a_state[id] = ["d", 0.0, false, "idle", 0, -1, -1, -1000, -1]
+		_a_state[id] = ["d", 0.0, false, "idle", 0, -1, -1, -1000, -1, StyleFigures.facing(), false, "", Vector2.ZERO, false, -1]
 	var st: Array = _a_state[id]
 	# The world holds (a hit-stop, a pause): the figure holds its frame, it does not fall to idle.
 	if not stepped and s.region_enabled and s.texture == _afig.texture(fid):
-		_afig.show(s, fid, st[0], st[3], st[4], st[2])
+		# (a pounce's push-off or stretch holds as it was drawn, st[14])
+		if int(st[14]) >= 0:
+			_afig.show(s, fid, st[0], "launch", int(st[14]), st[2])
+		else:
+			_afig.show(s, fid, st[0], st[3], st[4], st[2])
 		return
 	var step: Vector2 = en.pos[k] - _enemy_last[k]
 	var moved := step.length_squared() > 0.04 and step.length_squared() < 10000.0
 	_enemy_last[k] = en.pos[k]
 	_enemy_last_anim[k] = Vector2.ZERO
-	var look_dir: Vector2 = sim.player_pos - en.pos[k]
+	# (the way to the hero in buffer pixels: the dead zone of a turn is in those)
+	var look_dir: Vector2 = (GameView.to_screen(sim.player_pos) - GameView.to_screen(en.pos[k])) * GameView.A_K
+	var look_dead := StyleFigures.TURN_DEAD
 	var clip := "idle"
 	var fk := ((sim.tick + id * 7) / 36) % 2
+	var launch_k := -1
 	# The plant before a dart is a tell too (EnemyAnim.pick): the windup, facing where it will go.
 	var plants: bool = en.mp_s[k] == 2 and en.move_pat[k] == EnemyPool.MP_DART
 	var ph: int = EnemyPhase.WINDUP if plants else EnemyPhase.of(sim, k, moved)
@@ -5117,9 +5168,16 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		_:
 			if moved:
 				clip = "walk"
-				look_dir = step
+				# (the way it has been going for a few ticks: a shuffle on the spot turns nobody)
+				st[12] = (st[12] as Vector2).lerp(step, 0.3)
+				look_dir = st[12] if (st[12] as Vector2).length_squared() > step.length_squared() * 0.25 else Vector2.ZERO
+				look_dead = 0.0
 				st[1] += step.length() * GameView.SCALE / _afig.stride(fid)
 				fk = int(st[1])
+	# (a figure that stops forgets the way it walked: setting off at a right angle it does not
+	# turn the old way first)
+	if clip != "walk":
+		st[12] = Vector2.ZERO
 	# A strike may be two to four drawings (figures.json `strike`): the contact, a second contact
 	# that alternates with it while the blow lasts, the way out of it, the recovery. After the
 	# recovery a `recover` drawing, when the sheet has one, shows for three ticks before the idle.
@@ -5132,14 +5190,30 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 			st[8] = sim.tick
 		elif not recovering:
 			st[8] = -1
-		fk = StyleFigures.strike_frame(sn, recovering, sim.tick - int(st[8] if recovering else st[6]))
+		var fmeta := _afig.meta(fid)
+		var since_s: int = sim.tick - int(st[8] if recovering else st[6])
+		fk = StyleFigures.strike_frame(sn, recovering, since_s, bool(fmeta.get("strike_loop", true)))
 		st[7] = sim.tick
+		# (a long leap, figures.json `launch`: push-off, stretch, then the two reach drawings, four
+		# ticks each, over and over while the leap lasts: a pounce that carries the figure across
+		# the room for seconds is a run of leaps, not one held pose; shown in place of the strike,
+		# the facing logic still sees "strike")
+		if not recovering and (fmeta["clips"] as Dictionary).has("launch"):
+			var leap := (since_s / 4) % 4
+			if leap < 2:
+				launch_k = leap
+			else:
+				fk = leap - 2
 	else:
 		st[6] = -1
 		st[8] = -1
-		if (clip == "idle" or clip == "walk") and sim.tick - int(st[7]) < 3 and _afig.meta(fid)["clips"].has("recover"):
+		# (after a boss's extra move its own `recover` drawing, twice as long: the way back)
+		var mrec: bool = not str(st[11]).is_empty() and _afig.move_has(fid, str(st[11]), "recover")
+		if (clip == "idle" or clip == "walk") and sim.tick - int(st[7]) < (A_MOVE_BACK if mrec else 3) and (mrec or _afig.meta(fid)["clips"].has("recover")):
 			clip = "recover"
 			fk = 0
+		elif clip != "wind":
+			st[11] = ""
 	# A windup may be more than one drawing (figures.json `wind`): the first is the way into the
 	# pose (three ticks), the others alternate while it is held, so a held windup still lives.
 	if clip == "wind":
@@ -5158,9 +5232,41 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		fk = StyleFigures.hit_frame(_afig.frames(fid, st[0], "hit").size(), since, hit_ticks)
 	if plants and en.mp_v[k].length_squared() > 0.01:
 		look_dir = en.mp_v[k]
-	st[0] = StyleFigures.view(look_dir, st[0])
-	if absf(look_dir.x) > absf(look_dir.y) * 0.3:
-		st[2] = look_dir.x < 0.0
+		look_dead = 0.0
+	# Where it faces (StyleFigures.face). Until round 2 of phase 1c the row and the mirror were
+	# taken anew every tick from the way to the hero, with a hysteresis in the angle only: a hero
+	# standing on a boss (a fraction of a pixel to either side, from tick to tick) turned it
+	# between its front and its back and mirrored it on every frame, in the middle of a windup.
+	# Now: from a windup's first tick until the blow's recovery is over the facing is locked;
+	# outside it a figure turns only for a hero clearly on the other side (TURN_DEAD), and at
+	# most once in TURN_TICKS.
+	# (each blow locks anew: a boss that chains its blows faces the hero at each windup's start.
+	# A blow that carries the figure across the room, a pounce or a dash, turns it once more, the
+	# way it flies, on the first tick it is under way.)
+	var facing: Array = st[9]
+	if clip == "wind" or clip == "strike" or clip == "recover":
+		var begins: bool = not st[10] or (clip == "wind" and st[3] != "wind") or (clip == "strike" and st[3] != "strike" and st[3] != "wind")
+		var flies: bool = clip == "strike" and not st[13] and moved and step.length_squared() >= A_FLY_STEP * A_FLY_STEP
+		if begins:
+			st[13] = false
+		# (a dart's plant learns where it will go a tick or two into the plant: the first ticks
+		# of a windup may still set the facing right, one frame at twenty a second)
+		var early: bool = clip == "wind" and int(st[5]) >= 0 and sim.tick - int(st[5]) < 3
+		if begins or flies or early:
+			StyleFigures.settle(facing)
+			# (a flight on a diagonal shows its side: the pounce and the dash read best there)
+			if flies and StyleFigures.view(step, "s") == "s":
+				facing[0] = "s"
+			StyleFigures.face(facing, step if flies else look_dir, sim.tick, 0.0 if flies else look_dead, 0)
+			StyleFigures.settle(facing)
+			st[10] = true
+			if flies:
+				st[13] = true
+	else:
+		st[10] = false
+		StyleFigures.face(facing, look_dir, sim.tick, look_dead, StyleFigures.TURN_TICKS)
+	st[0] = facing[0]
+	st[2] = facing[1]
 	st[3] = clip
 	st[4] = fk
 	# A boss's extra move has its own windup and blow (figures.json `moves`, by the attack's id).
@@ -5170,7 +5276,13 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		mv = str(_a_attacks[_t][int(en.mv_attack[k])])
 		if not _afig.has_move(fid, mv):
 			mv = ""
-	if mv.is_empty():
+		st[11] = mv
+	elif clip == "recover":
+		mv = str(st[11])
+	st[14] = launch_k if mv.is_empty() else -1
+	if mv.is_empty() and launch_k >= 0:
+		_afig.show(s, fid, st[0], "launch", launch_k, st[2])
+	elif mv.is_empty():
 		_afig.show(s, fid, st[0], clip, fk, st[2])
 	else:
 		_afig.show_move(s, fid, mv, st[0], clip, fk, st[2])
@@ -5215,13 +5327,34 @@ func _a_player(fid: String, moved: Vector2, stepped: bool) -> void:
 		dir = CoreSim.DIRS8[sim.aim]
 	elif walking:
 		dir = moved
-	if dir != Vector2.ZERO:
-		_a_prow = StyleFigures.view(dir, _a_prow)
-		if absf(dir.x) > absf(dir.y) * 0.3:
-			_a_pleft = dir.x < 0.0
+	# Where it faces: where it aims at once, where it walks at most once in A_WALK_TURN ticks;
+	# between two rows the angle keeps its row, and from its back to its front it shows its side
+	# for TURN_VIA ticks (it snapped round in one frame).
+	# (a walk that changes its mind every tick, a hero pushed about on the spot, turns nobody:
+	# the way it walks is the way it has been going for a few ticks)
 	if stepped:
+		_a_pgo = _a_pgo.lerp(moved, 0.3)
+		if sim.aim >= 0:
+			StyleFigures.face(_a_pface, dir, sim.tick)
+		elif walking and _a_pgo.length_squared() > moved.length_squared() * 0.25:
+			StyleFigures.face(_a_pface, _a_pgo, sim.tick, 0.0, A_WALK_TURN)
+		else:
+			StyleFigures.face(_a_pface, Vector2.ZERO, sim.tick)
+	_a_prow = _a_pface[0]
+	_a_pleft = _a_pface[1]
+	# A throw while walking: the legs must not stop, so the standing blow (a lunge) is not shown.
+	# When the sheet has a `throw` clip it plays instead: three drawings (the arm back, out, its
+	# return) per set, and 1, 2, 4 or 8 sets in a row, each with the legs of that part of the
+	# walk's eight frames (set k of n: walk frames 8k/n and on), so the steps go on under the arm.
+	var throws: bool = _afig.meta(fid)["clips"].has("throw")
+	if stepped:
+		if sim.ev_fired > 0 and walking and throws and _a_swing == 0:
+			_a_throw = A_THROW_TICKS
+		elif _a_throw > 0:
+			_a_throw = _a_throw - 1 if walking else 0
 		if not sim.ev_swings.is_empty() or (sim.ev_fired > 0 and not walking):
 			_a_swing = A_SWING_TICKS
+			_a_throw = 0
 		else:
 			if _a_swing == 1:
 				_a_recover = 4
@@ -5252,6 +5385,11 @@ func _a_player(fid: String, moved: Vector2, stepped: bool) -> void:
 		clip = "walk"
 		# (walking away from where it shoots: the steps run backwards)
 		fk = int(_a_pwalk) if sim.aim < 0 or moved.dot(CoreSim.DIRS8[sim.aim]) >= -0.05 else 8000 - int(_a_pwalk)
+		if _a_throw > 0 and throws:
+			var sets := maxi(_afig.frames(fid, _a_prow, "throw").size() / 3, 1)
+			var t := A_THROW_TICKS - _a_throw
+			clip = "throw"
+			fk = (posmod(fk, 8) * sets / 8) * 3 + (0 if t < 2 else (1 if t < 6 else 2))
 	if stepped:
 		_a_pclip = clip
 		_a_pfk = fk
@@ -5262,7 +5400,12 @@ func _a_player(fid: String, moved: Vector2, stepped: bool) -> void:
 		var fr := _afig.frames(fid, _a_prow, _a_pclip)
 		var col := int(fr[posmod(_a_pfk, fr.size())])
 		_awear.show(_player, _awear.pieces(_afig.meta(fid), fid, _a_prow, col, _a_pleft, _worn_now(), pack.meta.get("wear_lift", {})))
-	_player.material = _a_white if _player_hurt > HIT_TICKS - StyleFigures.FLASH_TICKS else null
+	# A hit: one white frame, the flinch, then while nothing can hit it the hero blinks between
+	# its drawing and the same drawing a step lighter, three ticks each. Never see-through: over
+	# another figure a half-transparent hero was a double exposure and got lost.
+	var flash := _player_hurt > HIT_TICKS - StyleFigures.FLASH_TICKS
+	var blink: bool = not sim.player_dead and sim.player_iframes > 0.0 and _player_hurt <= HIT_TICKS - 6 and (sim.tick / 3) % 2 == 0
+	_player.material = _a_white if flash else (_a_lit if blink else null)
 	_player.self_modulate = Color.WHITE
 	_fx.tentacle_worn = false
 	_player_idle = not walking
@@ -5270,7 +5413,9 @@ func _a_player(fid: String, moved: Vector2, stepped: bool) -> void:
 	sh.position = Vector2(0, -1)
 
 
-## A colleague is freed: it stands dazed with nothing holding it, then relieved, and flickers out.
+## A colleague is freed: it stands dazed with nothing holding it, then relieved, on its shadow,
+## and leaves through an ordered dither in its own pixels (StyleFigures.DISSOLVE): it does not
+## flicker, it does not come back.
 func _a_free(at: Vector2, fid: String, rank: int) -> void:
 	var fs: Sprite2D = null
 	for c in _freed_sprites:
@@ -5279,12 +5424,15 @@ func _a_free(at: Vector2, fid: String, rank: int) -> void:
 			break
 	if fs == null:
 		return
-	var old: Node = fs.get_node_or_null("shadow")
-	if old != null:
-		old.visible = false
-	if fs.material != null:
+	if not fs.has_meta("a_dissolve"):
+		var dm := ShaderMaterial.new()
+		dm.shader = _a_dissolve_shader()
+		fs.set_meta("a_dissolve", dm)
+	if not fs.has_meta("rim"):
 		fs.set_meta("rim", fs.material)
-		fs.material = null
+	var mat: ShaderMaterial = fs.get_meta("a_dissolve")
+	mat.set_shader_parameter("level", 0)
+	fs.material = mat
 	var row := StyleFigures.view(sim.player_pos - at, "d")
 	_afig.show(fs, fid, row, "freed", 0, sim.player_pos.x < at.x)
 	fs.position = GameView.to_screen(at) + Vector2(0, FEET)
@@ -5292,20 +5440,43 @@ func _a_free(at: Vector2, fid: String, rank: int) -> void:
 	fs.self_modulate.a = 1.0
 	fs.z_index = 0
 	fs.visible = true
+	# (its shadow stays under it, as when it was possessed, and leaves with it)
+	var sh := _shadow_child(fs)
+	sh.position = Vector2(0, -1)
+	sh.rotation = 0.0
+	sh.scale = Vector2.ONE
+	sh.material = mat
 	var span := float(StyleFigures.LEN["freed"]) * (1.6 if rank >= 2 else 1.0)
-	_a_freed.append([fs, span, span, fid, row])
+	_a_freed.append([fs, 0.0, span, fid, row])
 	_a_freed_room = sim.room
+
+
+var _a_dissolve: Shader = null
+func _a_dissolve_shader() -> Shader:
+	if _a_dissolve == null:
+		_a_dissolve = Shader.new()
+		_a_dissolve.code = StyleFigures.DISSOLVE
+	return _a_dissolve
+
+
+## A freed figure's sprite goes back to the pool as the game's own strips expect it.
+func _a_freed_release(fs: Sprite2D) -> void:
+	fs.visible = false
+	fs.self_modulate.a = 1.0
+	StyleFigures.release(fs)
+	var sh: Sprite2D = fs.get_node_or_null("shadow")
+	if sh != null:
+		sh.material = null
+		sh.visible = false
+	if fs.has_meta("rim"):
+		fs.material = fs.get_meta("rim")
+		fs.remove_meta("rim")
 
 
 ## Every freed figure goes at once (a new run, the power cut).
 func _a_clear_freed() -> void:
 	for f in _a_freed:
-		var fs: Sprite2D = f[0]
-		fs.visible = false
-		fs.self_modulate.a = 1.0
-		StyleFigures.release(fs)
-		if fs.has_meta("rim"):
-			fs.material = fs.get_meta("rim")
+		_a_freed_release(f[0])
 	_a_freed.clear()
 
 
@@ -5314,18 +5485,12 @@ func _a_freed_step(dt: float) -> void:
 	for i in range(_a_freed.size() - 1, -1, -1):
 		var f: Array = _a_freed[i]
 		var fs: Sprite2D = f[0]
-		f[1] = float(f[1]) - dt
-		var u := 1.0 - float(f[1]) / float(f[2])
-		if gone or f[1] <= 0.0:
-			fs.visible = false
-			fs.self_modulate.a = 1.0
-			StyleFigures.release(fs)
-			if fs.has_meta("rim"):
-				fs.material = fs.get_meta("rim")
+		f[1] = float(f[1]) + dt
+		var span := float(f[2])
+		var out := (float(f[1]) - span) / StyleFigures.DISSOLVE_SECS
+		if gone or out >= 1.0:
+			_a_freed_release(fs)
 			_a_freed.remove_at(i)
 			continue
-		var left := fs.flip_h
-		_afig.show(fs, str(f[3]), str(f[4]), "freed", 0 if u < 0.45 else 1, left)
-		# (on the pixel grid nothing fades: it flickers out over the last third)
-		fs.self_modulate.a = 1.0 if u < 0.66 or (sim.tick / 2) % 2 == 0 else 0.0
-
+		_afig.show(fs, str(f[3]), str(f[4]), "freed", 0 if float(f[1]) < span * 0.45 else 1, fs.flip_h)
+		(fs.material as ShaderMaterial).set_shader_parameter("level", clampi(int(out * 16.0) + 1, 0, 16) if out >= 0.0 else 0)

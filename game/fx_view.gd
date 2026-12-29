@@ -79,6 +79,10 @@ const LASH_LIFE := 0.2
 var tentacle_worn := false
 
 
+## Style A: where the hero was a step ago (a level-up's chips move with him).
+var _a_hero := Vector2.ZERO
+
+
 func shockwave(at: Vector2, radius: float) -> void:
 	_waves.append([at, radius, WAVE_LIFE])
 	_flash = maxf(_flash, 0.05)
@@ -90,7 +94,13 @@ func level_up(at: Vector2) -> void:
 	for k in 28:
 		var a := TAU * k / 28.0
 		var colour: Color = [pal["possessed"], pal["paper"], pal["fluorescent"]][rng.randi_range(0, 2)]
+		# (style A, gate 1 of phase 1c: the ring of chips stays round the hero as he walks on: a
+		# sixth field marks a chip that moves with him, `advance`)
+		if GameView.style_a:
+			_parts.append([at + Vector2(cos(a), sin(a) * 0.6) * 14.0, Vector2(cos(a) * 40.0, sin(a) * 22.0 - 70.0), 0.5, colour, 2, true])
+			continue
 		_parts.append([at + Vector2(cos(a), sin(a) * 0.6) * 14.0, Vector2(cos(a) * 70.0, sin(a) * 40.0 - 90.0), 0.6, colour, 2])
+	_a_hero = at
 
 
 ## v0.17 (round-1 review, game feel): seconds of the red edge flash when the player is hit.
@@ -303,15 +313,22 @@ func ingest() -> void:
 			_parts.append([b[0], Vector2(cos(a) * 70.0, sin(a) * 50.0 - 40.0), 0.2, [pal["paper"], pal["fluorescent"]][k % 2], 1])
 	for c in sim.ev_broken:
 		if not boom_frames.is_empty():
-			_booms.append([c, 0.0, 0.0])
+			_booms.append([c, 0.0, 0.0, true])
 			for k in 2:
-				_booms.append([c + Vector2(rng.randf_range(-40, 40), rng.randf_range(-30, 20)), rng.randf_range(0.06, 0.16), 0.0])
+				# (style A: ONE mass that grows out of the wreck; the same draws from the stream)
+				var side := [c + Vector2(rng.randf_range(-40, 40), rng.randf_range(-30, 20)), rng.randf_range(0.06, 0.16), 0.0, false]
+				if not GameView.style_a:
+					_booms.append(side)
 			_flash = 0.08
 			shake = maxf(shake, 0.25)
 			for k in 26:
 				var a := rng.randf() * TAU
 				var sp := rng.randf_range(120.0, 320.0)
-				_parts.append([c, Vector2(cos(a) * sp, sin(a) * sp - 60.0), rng.randf_range(0.35, 0.7), [pal["paper"], pal["glitch-cyan"], pal["fluorescent"]][rng.randi_range(0, 2)], -1])
+				var spark := [c, Vector2(cos(a) * sp, sin(a) * sp - 60.0), rng.randf_range(0.35, 0.7), [pal["paper"], pal["glitch-cyan"], pal["fluorescent"]][rng.randi_range(0, 2)], -1]
+				# (style A: ten sparks, not twenty-six: the mass and the pieces of the case carry
+				# the burst; the same draws from the stream)
+				if not GameView.style_a or k % 5 < 2:
+					_parts.append(spark)
 			continue
 		_dust.append([c, DUST_LIFE * 1.6, DUST_LIFE * 1.6])
 		for k in PUFF * 3:
@@ -324,6 +341,14 @@ func advance(dt: float) -> void:
 	hurt_flash = maxf(hurt_flash - dt, 0.0)
 	if GameView.style_a:
 		StyleFx.step(dt)
+		if sim != null:
+			# (the chips of a level-up keep their place round the hero)
+			var moved: Vector2 = sim.player_pos - _a_hero
+			_a_hero = sim.player_pos
+			if moved != Vector2.ZERO and moved.length() < 40.0:
+				for p in _parts:
+					if p.size() > 5:
+						p[0] += moved
 	var keep_sw := []
 	for w in _swings:
 		w[4] -= dt
@@ -423,6 +448,8 @@ func advance(dt: float) -> void:
 			keep_l.append(l)
 	_levels = keep_l
 	queue_redraw()
+	if StyleFx.floor != null:
+		StyleFx.floor.queue_redraw()
 
 
 ## v0.17 the hit sprite, drawn in whole game pixels: frame 0 a white burst with a cream ring of
@@ -473,6 +500,167 @@ func _impacts_draw() -> void:
 			draw_rect(Rect2(c + (a * 2.0).round() + Vector2(1, 1), Vector2(1, 1)), cream)
 
 
+## Style A: what lies on the floor, drawn by StyleFx.FloorLayer under the figures (so a ring
+## never crosses a face): every ring, and the light a bursting computer throws on the floor.
+## DANGER HAS ONE COLOUR (gate 1 of phase 1c, Q2): whatever an ENEMY marks on the floor (a blow's
+## ring, a rally, a hurried colleague's ring, its zone, every telegraph) is in the enemy pink
+## ramp (StyleFx.DANGER), whatever colour the game's own look gives it; the alert red is only the
+## fill of a slam about to land. The player's own rings are cyan (StyleFx.OWN and the shot's
+## cyan); a bursting computer is nobody's: cyan, white and grey.
+## Each ring is one baked quad (game/stylea/fx.gd).
+## (the floor a ring may lie on: the room's inside, less the strip at its top that the north
+## wall's face covers in style A's rooms)
+const A_WALL_FACE := 18.0
+func a_floor_rect() -> Rect2:
+	if sim == null or sim.room == null:
+		return Rect2(-4096, -4096, 8192, 8192)
+	var r := GameView.rect(Rect2(sim.room.inner))
+	return Rect2(r.position + Vector2(0, A_WALL_FACE), r.size - Vector2(0, A_WALL_FACE))
+
+
+func a_floor_draw(ci: CanvasItem) -> void:
+	if not visible:
+		return
+	for b in _booms:
+		if b[1] <= 0.0 and b[3]:
+			StyleFx.floor_light(ci, GameView.to_screen_f(b[0]) + Vector2(0, 5), b[2] / BOOM_LIFE)
+	for a in _auras:
+		StyleFx.ring(ci, GameView.to_screen(a[0]), a[1] * GameView.SCALE * (1.0 - a[2] / AURA_LIFE), pal["possessed"], 0.25 + 0.75 * a[2] / AURA_LIFE, 2)
+	for r in _rings:
+		StyleFx.ring(ci, GameView.to_screen(r[0]), r[1] * GameView.SCALE, pal["player-shot"], r[2] / 0.18, 2)
+	for l in _levels:
+		var t: float = 1.0 - l[1] / LEVEL_LIFE
+		# (round the hero's feet where he is now, not where he levelled)
+		StyleFx.ring(ci, GameView.to_screen(sim.player_pos if sim != null else l[0]) + Vector2(0, 20), 8.0 + 22.0 * t, pal["possessed"], 1.0 - t * t, 3, 0.45)
+	for w in _waves:
+		var t: float = 1.0 - w[2] / WAVE_LIFE
+		var rad: float = w[1] * GameView.SCALE * (0.25 + 0.75 * t)
+		StyleFx.ring(ci, GameView.to_screen(w[0]), rad, pal["player-shot"], 1.0 - t * t, 4)
+		# (the ring behind it: two stages further gone)
+		StyleFx.ring(ci, GameView.to_screen(w[0]), rad * 0.72, pal["player-shot"], 0.62 * (1.0 - t), 2)
+	for sl in _slams:
+		var t: float = 1.0 - sl[2] / sl[3]
+		# (an enemy's blow: the enemy pink, white only as its first flash)
+		StyleFx.ring(ci, GameView.to_screen(sl[0]), sl[1] * GameView.SCALE * (0.6 + 0.4 * t), pal["paper"] if sl[3] - sl[2] < 0.034 else StyleFx.DANGER, 1.0 - t * t, 4)
+	for rl in _rallies:
+		var t: float = 1.0 - rl[2] / RALLY_LIFE
+		StyleFx.ring(ci, GameView.to_screen(rl[0]), rl[1] * GameView.SCALE * (0.3 + 0.7 * t), StyleFx.DANGER, 1.0 - t * t, 3)
+	if sim == null:
+		return
+	_a_zones(ci)
+	if hints:
+		_a_telegraphs(ci)
+	var en := sim.enemies
+	for e in en.count:
+		# A hurried colleague (a rally's haste): a ring at its feet that steps wider and back.
+		if en.alive[e] != 0 and en.haste[e] > 0.0:
+			StyleFx.ring(ci, GameView.to_screen(en.pos[e]) + Vector2(0, 8), 7.0 + (1.5 if int(sim.tick / 8) % 2 == 0 else 0.0), StyleFx.DANGER, 1.0, 2, 0.6)
+	# The Super Senior's aura: a ring on the floor at its reach, torn and whole by turns.
+	if sim.senior_tier > 0 and sim.senior_tier <= (sim.senior_cfg.get("tiers", []) as Array).size():
+		var tier: Dictionary = sim.senior_cfg.get("tiers", [])[sim.senior_tier - 1]
+		if float(tier.get("aura", 0.0)) > 0.0:
+			StyleFx.ring(ci, GameView.to_screen(sim.player_pos), float(tier.get("aura_reach", 90.0)) * GameView.SCALE, StyleFx.OWN, 1.0 if int(sim.tick / 10) % 3 != 0 else 0.6, 2)
+
+
+## Style A: a zone (a patch of something on the floor) as a floor marking: a soft fill and a
+## drawn edge with a darker inner side, the player's in its status colour. An enemy's zone is in
+## the enemy pink and has a second ring inside the first: told apart by side AND by shape.
+func _a_zones(ci: CanvasItem) -> void:
+	for z in sim.zones:
+		var k := int(z[5])
+		var col: Color = status_colors[k] if k < status_colors.size() else Color(0.7, 0.7, 0.3)
+		var c: Vector2 = GameView.to_screen(z[0])
+		var r := float(z[1]) * GameView.SCALE
+		var fade := clampf(float(z[2]) / 0.6, 0.0, 1.0)
+		if int(z[8]) == 1:
+			# (an enemy's zone: the pink rim and a sparse dark pink fill; what it is made of
+			# shows in the fumes that rise from it, `_zones_draw`, in the status colour)
+			col = StyleFx.DANGER
+		if fade > 0.5:
+			StyleFx.disc(ci, c, r - 1.0, col, 1)
+		StyleFx.ring(ci, c, r, col, fade, 3 if int(z[8]) == 1 else 2)
+		if int(z[8]) == 1:
+			StyleFx.ring(ci, c, r - 4.0, col, fade, 2)
+
+
+## Style A: what a boss is about to do (`_telegraphs`), drawn on the floor under the figures in
+## the enemy pink: a slam's area with a soft fill that grows as its fuse runs down inside a bold
+## ring that stays whole (never subtle: this is where not to stand); a lane as a dashed line
+## that fills up, with an arrow head; a summon's and a seat's ring; a rally's reach.
+func _a_telegraphs(ci: CanvasItem) -> void:
+	var en := sim.enemies
+	var red: Color = StyleFx.DANGER
+	var alert: Color = pal.get("alert", Color(0.9, 0.28, 0.3))
+	var blink := int(sim.tick / 5) % 2 == 0
+	for e in en.count:
+		if en.alive[e] == 0 or en.mv_state[e] != EnemyPool.MV_WINDUP:
+			continue
+		var t: int = en.type[e]
+		if t >= sim.enemy_defs.size():
+			continue
+		var attacks: Array = sim.enemy_defs[t].get("attacks", [])
+		var a := int(en.mv_attack[e])
+		if a >= attacks.size():
+			continue
+		var at: Dictionary = attacks[a]
+		var kind: String = at.get("kind", "dash")
+		var p: Vector2 = en.pos[e]
+		var c0 := GameView.to_screen(p)
+		var dir: Vector2 = en.mv_dir[e]
+		var fill := clampf(1.0 - en.mv_t[e] / maxf(en.mv_len[e], 0.001), 0.0, 1.0)
+		match kind:
+			"shot" when str(at.get("form", "")) == "audience":
+				for spot in sim.audience_spots(t, int(at.get("count", 1))):
+					if spot.distance_to(sim.player_pos) < CoreSim.AUDIENCE_CLEAR:
+						continue
+					StyleFx.ring(ci, GameView.to_screen(spot), 8.0 - 3.0 * fill, red, 1.0, 3 if blink else 2)
+			"shot":
+				var n := maxi(int(at.get("count", 1)), 1)
+				var spread := deg_to_rad(float(at.get("spread", 0.0)))
+				var ring := float(at.get("spread", 0.0)) >= 300.0
+				var length := 54.0 if ring else 150.0
+				for k in n:
+					var ang := dir.angle() if n == 1 else dir.angle() + (k / float(n - 1) - 0.5) * spread
+					var d := Vector2.RIGHT.rotated(ang)
+					var from := c0 + d * 8.0
+					var end := GameView.to_screen(p + d * length)
+					StyleFx.line(ci, from, end, StyleFx.DANGER_DARK, 1.0, 2, 5, 4)
+					StyleFx.line(ci, from, from.lerp(end, fill), red, 1.0, 2)
+			"summon":
+				StyleFx.ring(ci, c0 + Vector2(0, 6), 10.0 + 8.0 * fill, red, 0.6 if fill < 0.5 else 1.0, 2, 0.6)
+			"rally":
+				var rr := float(at.get("radius", 180.0)) * GameView.SCALE
+				StyleFx.ring(ci, c0, rr, red, 0.6, 2)
+				StyleFx.ring(ci, c0, rr * fill, red, 1.0, 3)
+			"slam":
+				var r := float(at.get("radius", 80.0)) * GameView.SCALE
+				# (the fill: sparse dark pink while it grows, the alert red only when the slam is about to land)
+				StyleFx.disc(ci, c0, r * fill, alert if fill > 0.66 else red, 2 if fill > 0.66 else 1)
+				StyleFx.ring(ci, c0, r, red, 1.0, 4)
+				if blink:
+					StyleFx.ring(ci, c0, r - 4.5, red, 1.0, 2)
+			"burrow":
+				pass
+			"bounce":
+				var end := GameView.to_screen(p + dir * 160.0)
+				_a_lane(ci, c0, end, dir, red, 1.0, 1)
+				StyleFx.ring(ci, c0 + Vector2(0, 6), 12.0 + 4.0 * fill, red, 1.0, 2, 0.6)
+			_:
+				var length := float(at.get("speed", 450.0)) * float(at.get("time", 0.4))
+				_a_lane(ci, c0, GameView.to_screen(p + dir * length), dir, red, fill, 2)
+
+
+## A lane on the floor from `a` to `b`: dashes in the dark pink, filled up to `fill` in the pink,
+## and an arrow head at its end.
+func _a_lane(ci: CanvasItem, a: Vector2, b: Vector2, dir: Vector2, red: Color, fill: float, thick: int) -> void:
+	StyleFx.line(ci, a, b, StyleFx.DANGER_DARK, 1.0, maxi(thick, 2), 5, 4)
+	if fill < 1.0 or thick > 1:
+		StyleFx.line(ci, a, a.lerp(b, fill), red, 1.0, thick)
+	var side := Vector2(-dir.y, dir.x) * 4.0
+	StyleFx.line(ci, b, b - dir * 6.0 + side, red, 1.0, 2)
+	StyleFx.line(ci, b, b - dir * 6.0 - side, red, 1.0, 2)
+
+
 func _draw() -> void:
 	# v0.17 the player is hit: a red edge round the room for a moment.
 	if hurt_flash > 0.0:
@@ -486,8 +674,7 @@ func _draw() -> void:
 	var ring_c: Color = pal["player-shot"]
 	for r in _rings:
 		if GameView.style_a:
-			# (style A: rings are plotted pixels that thin out by pattern, never a soft stroke)
-			StyleFx.ring(self, GameView.to_screen(r[0]), r[1] * GameView.SCALE, ring_c, 0.75 * r[2] / 0.18, 2, 4, 3)
+			# (style A: every ring lies on the floor, under the figures: `a_floor_draw`)
 			continue
 		var c := ring_c
 		c.a = 0.35 * r[2] / 0.18
@@ -495,9 +682,6 @@ func _draw() -> void:
 	for l in _levels:
 		var t: float = 1.0 - l[1] / LEVEL_LIFE
 		if GameView.style_a:
-			# (on the floor round the feet, never across the face)
-			# (and round the hero where he is now, not where he levelled)
-			StyleFx.ring(self, GameView.to_screen(sim.player_pos if sim != null else l[0]) + Vector2(0, 20), 8.0 + 22.0 * t, pal["possessed"], 1.0 - t, 2, 5, 2, 0.4)
 			continue
 		var c: Color = pal["possessed"]
 		c.a = 0.9 * (1.0 - t)
@@ -508,8 +692,6 @@ func _draw() -> void:
 		c.a = 0.9 * (1.0 - t)
 		var rad: float = w[1] * GameView.SCALE * (0.25 + 0.75 * t)
 		if GameView.style_a:
-			StyleFx.ring(self, GameView.to_screen(w[0]), rad, pal["fluorescent"], 1.0 - t, 2, 6, 2)
-			StyleFx.ring(self, GameView.to_screen(w[0]), rad * 0.8, pal["player-shot"], 0.6 * (1.0 - t), 1, 3, 3)
 			continue
 		PixelDraw.ring(self, GameView.to_screen(w[0]), rad, c, 2)
 		c = pal["player-shot"]
@@ -538,7 +720,6 @@ func _draw() -> void:
 		draw_texture(t, (GameView.to_screen(b[0]) - t.get_size() / 2.0 + Vector2(0, -8)).floor())
 	for a in _auras:
 		if GameView.style_a:
-			StyleFx.ring(self, GameView.to_screen(a[0]), a[1] * GameView.SCALE * (1.0 - a[2] / AURA_LIFE), pal["possessed"], 0.7 * a[2] / AURA_LIFE, 1, 4, 3)
 			continue
 		var c: Color = pal["possessed"]
 		c.a = 0.6 * a[2] / AURA_LIFE
@@ -564,12 +745,13 @@ func _draw() -> void:
 			continue
 		draw_rect(Rect2(GameView.to_screen(p[0]), Vector2(p[4], p[4])), p[3])
 	_impacts_draw()
-	if _flash > 0.0:
+	# (style A: no white sheet over the room, which the screen pass would turn into a pattern;
+	# a burst lights the floor under it instead: `a_floor_draw`)
+	if _flash > 0.0 and not GameView.style_a:
 		draw_rect(Rect2(GameView.cam, Vector2(GameView.SIZE)), Color(1, 1, 1, 0.22 * _flash / 0.08))
 	for sl in _slams:
 		var t: float = 1.0 - sl[2] / sl[3]
 		if GameView.style_a:
-			StyleFx.ring(self, GameView.to_screen(sl[0]), sl[1] * GameView.SCALE * (0.6 + 0.4 * t), pal["paper"], 1.0 - t, 3, 7, 2)
 			continue
 		# v0.12: the blow itself, in paper white (red is no hint colour any more).
 		var c: Color = pal["paper"]
@@ -578,7 +760,6 @@ func _draw() -> void:
 	for rl in _rallies:
 		var t: float = 1.0 - rl[2] / RALLY_LIFE
 		if GameView.style_a:
-			StyleFx.ring(self, GameView.to_screen(rl[0]), rl[1] * GameView.SCALE * (0.3 + 0.7 * t), pal["fluorescent"], 0.9 * (1.0 - t), 2, 5, 3)
 			continue
 		var c: Color = pal["fluorescent"]
 		c.a = 0.8 * (1.0 - t)
@@ -642,14 +823,20 @@ func _zones_draw() -> void:
 		var r := float(z[1]) * GameView.SCALE
 		var fade := clampf(float(z[2]) / 0.6, 0.0, 1.0)
 		# Phase 4 prep: on whole pixels (PixelDraw), the area a dither.
-		PixelDraw.dither_disc(self, c, r, Color(col, 0.3 * fade))
-		var edge := Color(col, 0.55 * fade)
-		PixelDraw.ring(self, c, r, edge, 1, 16 if int(z[8]) == 1 else 0)
+		# (style A: the patch and its edge are floor markings, under the figures: `_a_zones`)
+		if not GameView.style_a:
+			PixelDraw.dither_disc(self, c, r, Color(col, 0.3 * fade))
+			var edge := Color(col, 0.55 * fade)
+			PixelDraw.ring(self, c, r, edge, 1, 16 if int(z[8]) == 1 else 0)
 		# Fumes: small puffs rising from fixed spots (the tick and the spot, no random draw).
 		for j in 6:
 			var a := TAU * j / 6.0 + float(j) * 0.7
 			var rise := fmod(float(sim.tick + j * 17) * 0.4, 12.0)
 			var at := c + Vector2(cos(a), sin(a) * 0.6) * r * 0.6 + Vector2(0, -rise)
+			if GameView.style_a:
+				if fade > 0.3:
+					StyleFx.chip(self, at, col, 0.9 * (1.0 - rise / 12.0))
+				continue
 			draw_rect(Rect2(at.floor(), Vector2(2, 2)), Color(col.lightened(0.2), 0.6 * fade * (1.0 - rise / 12.0)))
 		if int(z[7]) != 0 and k < status_icons.size() and status_icons[k] != null:
 			draw_texture(status_icons[k], GameView.snap(c - Vector2(4.5, 4.5)) if GameView.style_a else (c - Vector2(4, 4)).floor())
@@ -682,7 +869,11 @@ func _telegraphs() -> void:
 		var dir: Vector2 = en.mv_dir[e]
 		if en.mv_state[e] == EnemyPool.MV_WINDUP:
 			var fill := clampf(1.0 - en.mv_t[e] / maxf(en.mv_len[e], 0.001), 0.0, 1.0)
-			match kind:
+			# (style A: lanes, rings and danger areas are drawn on the floor, `_a_telegraphs`;
+			# here only the "!" over the head)
+			match ("-" if GameView.style_a else kind):
+				"-":
+					pass
 				"shot" when str(at.get("form", "")) == "audience":
 					# Arena pass 2: the Q&A: a blinking pixel ring over every seat that will ask
 					# (CoreSim.audience_spots), not a lane from the boss.
@@ -774,6 +965,10 @@ func _telegraphs() -> void:
 			for k in 3:
 				ct.a = 0.35 - k * 0.1
 				var back := GameView.to_screen(p - dir * (14.0 + 14.0 * k))
+				if GameView.style_a:
+					# (the wake of a run: three dots that shrink, whole pixels)
+					StyleFx.dot(self, back + Vector2(0, -8), 3.0 - k, StyleFx.DANGER)
+					continue
 				draw_circle(back + Vector2(0, -8), 6.0 - k, ct)
 
 
@@ -867,6 +1062,10 @@ func _body_tells() -> void:
 		if en.held[e] > 0.0:
 			var tc: Color = pal.get("glitch-cyan", Color(0.3, 0.9, 0.9))
 			var mid := c0 + Vector2(0, -4)
+			if GameView.style_a:
+				StyleFx.arc(self, mid, 9.0, 0.2, PI - 0.2, tc, 1)
+				StyleFx.arc(self, mid + Vector2(0, -5), 8.0, 0.3, PI - 0.3, tc, 1)
+				continue
 			draw_arc(mid, 9.0, 0.2, PI - 0.2, 10, ink, 3.0)
 			draw_arc(mid, 9.0, 0.2, PI - 0.2, 10, tc, 1.0)
 			draw_arc(mid + Vector2(0, -5), 8.0, 0.3, PI - 0.3, 10, ink, 3.0)
@@ -907,7 +1106,8 @@ func _lash_draw() -> void:
 		if GameView.style_a:
 			# Style A: the arm as stepped pixels, three wide with its core, no smooth stroke.
 			for k in pts.size() - 1:
-				StyleFx.line(self, pts[k], pts[k + 1], ink, 1.0, 3, 0, 0, core if not whip else CABLE)
+				# (an enemy's lash has the enemy pink for its core)
+				StyleFx.line(self, pts[k], pts[k + 1], ink, 1.0, 3, 0, 0, StyleFx.DANGER if str(l[3]) == "enemy" else (core if not whip else CABLE))
 			if whip:
 				StyleFx.line(self, tip - Vector2(1, 0), tip + Vector2(1, 0), pal["player"], 1.0, 3)
 			continue
@@ -965,14 +1165,22 @@ func _powers_draw() -> void:
 			var ar := float(tier.get("aura_reach", 90.0)) * GameView.SCALE
 			var ac: Color = pal["fluorescent"]
 			ac.a = 0.35 + 0.2 * sin(sim.tick * 0.5)
-			PixelDraw.ring(self, p, ar, ac)
-			draw_arc(p, ar - 2.0, sim.tick * 0.08, sim.tick * 0.08 + PI, 20, Color(pal["player"], 0.5), 1.0)
+			if not GameView.style_a:
+				PixelDraw.ring(self, p, ar, ac)
+			if not GameView.style_a:
+				draw_arc(p, ar - 2.0, sim.tick * 0.08, sim.tick * 0.08 + PI, 20, Color(pal["player"], 0.5), 1.0)
 	if not sim.beam_cfg.is_empty() and sim.beam_left <= 0.0 and sim.beam_charge > 0.0:
 		var f := clampf(sim.beam_charge / float(sim.beam_cfg.get("charge", 3.0)), 0.0, 1.0)
 		var gc := cyan
 		gc.a = 0.25 + 0.5 * f
-		draw_circle(p, 1.0 + 4.0 * f, gc)
-		if f > 0.8:
+		if GameView.style_a:
+			# (the charge: a dot that grows at the hand, and a small ring round it when full)
+			StyleFx.dot(self, p, 1.0 + 3.0 * f, cyan)
+			if f > 0.8:
+				StyleFx.ring(self, p, 6.0 + (2.0 if int(sim.tick / 6) % 2 == 0 else 0.0), cyan, 1.0, 2)
+		else:
+			draw_circle(p, 1.0 + 4.0 * f, gc)
+		if f > 0.8 and not GameView.style_a:
 			draw_arc(p, 6.0 + 2.0 * sin(sim.tick * 0.9), 0.0, TAU, 16, white, 1.0)
 	if sim.beam_left > 0.0:
 		var to := GameView.to_screen(sim.beam_end()) + Vector2(0, -10)
@@ -980,10 +1188,19 @@ func _powers_draw() -> void:
 		var flick := 0.85 + 0.15 * sin(sim.tick * 1.7)
 		var bc := cyan
 		bc.a = 0.55
-		draw_line(p, to, bc, wdt * flick)
-		draw_line(p, to, cyan, wdt * 0.55 * flick)
-		draw_line(p, to, white, maxf(wdt * 0.22, 1.0))
-		draw_circle(p, wdt * 0.5, white)
+		if GameView.style_a:
+			# (the beam power: a band of whole pixels, the deep cyan outside, the cyan, a white
+			# core; it flickers a pixel narrower and wider, never half-transparent)
+			var wide := maxi(int(wdt * GameView.A_K) + (1 if int(sim.tick / 3) % 2 == 0 else -1), 5) | 1
+			StyleFx.line(self, p, to, Color("#12A5B0"), 1.0, wide)
+			StyleFx.line(self, p, to, Color("#2DE2C4"), 1.0, maxi(wide * 6 / 10, 3) | 1)
+			StyleFx.line(self, p, to, Color("#A8F0FF"), 1.0, maxi(wide * 3 / 10, 1) | 1, 0, 0, Color.WHITE)
+			StyleFx.dot(self, p, wdt * 0.4, Color.WHITE)
+		else:
+			draw_line(p, to, bc, wdt * flick)
+			draw_line(p, to, cyan, wdt * 0.55 * flick)
+			draw_line(p, to, white, maxf(wdt * 0.22, 1.0))
+			draw_circle(p, wdt * 0.5, white)
 	for bl in sim.blades:
 		var c := GameView.to_screen(bl[0]) + Vector2(0, -8)
 		var r := (float(bl[5]) if bl.size() > 6 else float(sim.release_cfg.get("radius", 30.0))) * GameView.SCALE
@@ -1015,7 +1232,8 @@ func _shields_and_haste() -> void:
 		if en.haste[e] > 0.0:
 			var hc := hurry
 			hc.a = 0.45 + 0.35 * sin(sim.tick * 0.5)
-			PixelDraw.ring(self, GameView.to_screen(en.pos[e]) + Vector2(0, 8), 7.0, hc)
+			if not GameView.style_a:
+				PixelDraw.ring(self, GameView.to_screen(en.pos[e]) + Vector2(0, 8), 7.0, hc)
 		if not en.has_shield(e) or not sim.shield_up(e):
 			continue
 		var f: Vector2 = en.face[e]
@@ -1024,6 +1242,10 @@ func _shields_and_haste() -> void:
 		var half := acos(clampf(en.shield_cos[e], -1.0, 1.0))
 		var c := GameView.to_screen(mid)
 		var rad := reach * GameView.SCALE
+		if GameView.style_a:
+			# (a raised shield: a drawn arc with a dark edge and closed ends)
+			StyleFx.arc(self, c, rad, f.angle() - half, f.angle() + half, face_c, 2)
+			continue
 		draw_arc(c, rad, f.angle() - half, f.angle() + half, 16, ink, 4.0)
 		draw_arc(c, rad, f.angle() - half, f.angle() + half, 16, face_c, 2.0)
 

@@ -53,11 +53,20 @@ CROSS = ndi.generate_binary_structure(2, 1)
 # light -> hot -> deep -> dark as it thins.
 PINK = [C("#FFD0E4"), C("#FF8CC0"), C("#FF2E88"), C("#C22670"), C("#7A1848")]
 CYAN = [C("#DCE6EC"), C("#A8F0FF"), C("#2DE2C4"), C("#12A5B0"), C("#0C5F6B")]
-HUES = {"pink": PINK, "cyan": CYAN}
+AMBER = [C("#FFF2A8"), C("#FFC56B"), C("#FF9F1C"), C("#D9621A"), C("#8A3A0C")]
+HUES = {"pink": PINK, "cyan": CYAN, "amber": AMBER}
 # The enemy's pink after the fourth gate ("flat and hot"): a thinning ring of the dark pink
 # round the glow, and a trail whose body is frame A's rose with the hot pink only at its tail.
-HALO = {"pink": PINK[4]}
-TRAIL_HUES = {"pink": [PINK[0], PINK[0], PINK[1], PINK[2], PINK[3]], "cyan": CYAN}
+HALO = {"pink": PINK[4], "amber": AMBER[4]}
+TRAIL_HUES = {"pink": [PINK[0], PINK[0], PINK[1], PINK[2], PINK[3]], "cyan": CYAN,
+              "amber": [AMBER[0], AMBER[0], AMBER[1], AMBER[2], AMBER[3]]}
+# Who throws what (phase 1c, for the reviewers to decide): the game's rule is the player
+# cyan-white and the enemy pink; style frame A has the hero throwing pink tickets. Every shot is
+# built a second time with the sides swapped (the player pink with a pale core, the enemy amber
+# with a white core), under projectiles/a16/swap/, and `sides` in shots.json says which set the
+# game shows: "game" (as it is) or "frame-a". Data only: game/stylea/shots.gd reads the switch.
+SWAP = {"pink": "amber", "cyan": "pink"}
+SIDES = "game"
 
 
 # ------------------------------------------------------------------ a scene of shapes, per direction
@@ -90,6 +99,12 @@ class Scene:
 
     def dot(self, x, y, colour):
         return self.line(x, y, x, y, colour)
+
+    def mirrored(self) -> "Scene":
+        """The scene looking the other way (x mirrored)."""
+        out = Scene(self.upright)
+        out.items = [(kind, [(-x, y) for x, y in pts], colour, ramp, thr, cut) for kind, pts, colour, ramp, thr, cut in self.items]
+        return out
 
     def radius(self) -> float:
         return max(math.hypot(x, y) for it in self.items for x, y in it[1])
@@ -226,35 +241,46 @@ def cropped(a: np.ndarray) -> np.ndarray:
     return a[h // 2 - hy:h // 2 + hy, w // 2 - hx:w // 2 + hx]
 
 
-TABLE = {"shots": {}, "trails": {}}
+TABLE = {"shots": {}, "trails": {}, "swap": {}, "beams": {}}
 CHECK = {}
+CHECK_SWAP = {}
 
 
-def shot(name: str, scene: Scene, hue: str, turn: bool = True, trail: bool = True, rim=None, glow=None, long_: bool = True) -> None:
-    """Writes a shot's pictures and its line in the table."""
+def shot(name: str, scene: Scene, hue: str, turn: bool = True, trail: bool = True, rim=None, glow=None, long_: bool = True, swap: bool = False, face: str = "") -> None:
+    """Writes a shot's pictures and its line in the table. `swap`: the same shot of the other
+    set (its scene built in the swapped hue by the caller). `face`: "mirror" for a shot that
+    never turns but looks where it flies (two pictures: flying right, flying left)."""
     ramp = HUES[hue]
     fr = frames_of(scene, rim or ramp[2], glow or ramp[3], turn, halo=HALO.get(hue))
+    if face == "mirror":
+        # (lit from the top left in both: the mirrored one is rendered, not flipped)
+        fr = fr[:1] + [None]
+        fr[1] = frames_of(scene.mirrored(), rim or ramp[2], glow or ramp[3], False, halo=HALO.get(hue))[0]
     s = fr[0].shape[0]
-    save(strip(fr), f"projectiles/a16/{name}.png")
-    save(cropped(fr[0]), f"projectiles/{name}.png")
+    sub = "a16/swap" if swap else "a16"
+    save(strip(fr), f"projectiles/{sub}/{name}.png")
+    if not swap:
+        save(cropped(fr[0]), f"projectiles/{name}.png")
     # (where the trail starts)
     # (it lies under the shot, so it may begin under the rim: no gap at any angle)
     # (a shot that never turns: inside its narrowest half, so no side shows a gap)
     back = scene.back() if turn else max(2, int(min(scene.size()) / 2) - 2)
     back += back % 2
-    entry = {"atlas": f"projectiles/a16/{name}.png", "frame": s, "cols": len(fr)}
+    entry = {"atlas": f"projectiles/{sub}/{name}.png", "frame": s, "cols": len(fr)}
+    if face:
+        entry["face"] = face
     if trail:
-        # Frame A's proportions: the streak leaves the shot at two thirds of its height (with
-        # its rim) and runs 1.35 of its length; a shot that spins or tumbles has a shorter one.
+        # Frame A's proportions: the streaks leave the shot inside its height and the longest
+        # runs 1.2 of its length; a shot that spins or tumbles has shorter ones.
         length, height = scene.size()
         h = max(3, int(round((height + 2) * 0.66)))
-        n = int(round((length + 2) * (1.35 if long_ else 0.9)))
-        entry["trail"] = _trail(hue, back, h, min(n, 30))
+        n = int(round((length + 2) * (1.2 if long_ else 0.85)))
+        entry["trail"] = _trail(hue, back, h, min(n, 26))
         # (how far the long trail reaches behind the shot's middle: the game shows it only
         # once the shot has flown that far, so a trail never runs back through who threw it)
-        entry["reach"] = back + min(n, 30)
-    TABLE["shots"][f"projectiles/{name}.png"] = entry
-    CHECK[name] = fr
+        entry["reach"] = back + min(n, 26)
+    (TABLE["swap"] if swap else TABLE["shots"])[f"projectiles/{name}.png"] = entry
+    (CHECK_SWAP if swap else CHECK)[name] = fr
 
 
 # ------------------------------------------------------------------ trails
@@ -262,60 +288,72 @@ def shot(name: str, scene: Scene, hue: str, turn: bool = True, trail: bool = Tru
 _TRAILS = {}
 
 
+def _streak(sc: Scene, x0: float, row: float, n: int, ramp: list, solid: float, shift: int, thick: int = 0) -> None:
+    """One streak behind a shot, drawn back from x0 along pixel row `row` over n pixels: whole
+    for its first `solid` part (the first `thick` pixels of it two rows high), then dashes that
+    grow shorter with gaps that grow longer; light by the shot, the hot hue, the deep hue and
+    the dark one at its end. `shift` moves the breaks back (the second phase: it streams)."""
+    whole = int(round(n * solid))
+    pattern = [0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1]
+    run = None
+
+    def tone(i):
+        f = i / max(n, 1)
+        return ramp[1] if f < 0.3 else ramp[2] if f < 0.62 else ramp[3] if f < 0.86 else ramp[4]
+
+    def flush():
+        nonlocal run
+        if run is not None:
+            a, b, col = run
+            sc.line(x0 - a - 0.5, row + 0.5, x0 - b - 0.5, row + 0.5, col)
+            run = None
+
+    for i in range(n + 4):
+        j = i - whole - shift
+        on = j < 0 or (j < len(pattern) and bool(pattern[j]))
+        if not on:
+            flush()
+            continue
+        col = tone(min(i, n - 1))
+        if run is not None and run[2] == col:
+            run = (run[0], i, col)
+        else:
+            flush()
+            run = (i, i, col)
+    flush()
+    if thick > 0:
+        sc.line(x0 - 0.5, row + 1.5, x0 - thick - 0.5, row + 1.5, ramp[1])
+
+
 def _trail_scene(ramp: list, back: int, h: int, n: int, phase: int) -> Scene:
-    """Frame A's streak behind a ticket: a wedge that leaves the shot `h` pixels high and
-    tapers to a point over `n` pixels in three tones (a light core by the shot, the hot hue,
-    the deep hue in its last third), then loose streak pixels beside it and beyond its point.
-    The second phase has the core a little shorter and the loose pixels two further back:
-    alternated, the streak seems to stream."""
+    """Frame A's streaks behind a ticket: not one solid tail but three thin lines of light that
+    leave the shot at different heights and lengths (the middle one the longest and two pixels
+    high by the shot, one near its upper edge, a shorter one near its lower edge), each breaking
+    into dashes, and two loose sparks beyond them. The second phase has every break two pixels
+    further back: alternated, the streaks seem to stream."""
     sc = Scene(upright=False)
     x = -float(back) + 1.0
     p = phase * 2
-    half = h / 2.0
-    sc.poly([(x, -half), (x - n * 0.45, -half * 0.55), (x - n, -0.5), (x - n, 0.5), (x - n * 0.45, half * 0.55), (x, half)], ramp[2])
-    # the last third in the deep hue (stepped: a slanted cut)
-    sc.poly([(x - n * 0.62 - p, -half), (x - n - 1, -half), (x - n - 1, half), (x - n * 0.74 - p, half)], ramp[3], thr=0.5)
-    # the light core
-    sc.poly([(x, -half * 0.5), (x - n * 0.42 + p, -0.5), (x - n * 0.42 + p, 0.5), (x, half * 0.5)], ramp[1])
-    # loose streaks: one above, one below, two pixels beyond the point
-    up = half + 1.5
-    sc.line(x - n * 0.30 - p, -up, x - n * 0.30 - 3 - p, -up, ramp[2])
-    sc.line(x - n * 0.62 - p, up - 1, x - n * 0.62 - 3 - p, up - 1, ramp[3])
-    sc.line(x - n - 2.5 - p, 0.5, x - n - 3.5 - p, 0.5, ramp[4])
-    sc.dot(x - n * 0.85 - p, -up + 1, ramp[4])
+    side = max(2, int(round(h / 2.0)) - 1)
+    _streak(sc, x, -1, n, ramp, 0.58, p, thick=max(3, int(n * 0.4)))
+    _streak(sc, x - 1, -1 - side, int(round(n * 0.62)), ramp, 0.4, p)
+    _streak(sc, x - 3, side, int(round(n * 0.45)), ramp, 0.35, p)
+    # two sparks: one above the far end, one below the middle
+    sc.dot(x - n * 0.9 - p + 0.5, -side - 1.5, ramp[3])
+    sc.dot(x - n * 0.7 - p + 0.5, side + 2.5, ramp[4])
     return sc
-
-
-def _wedge_only(sc: Scene, s: int, k: int) -> np.ndarray:
-    """The trail scene in direction k: the deep tone only where the wedge is."""
-    items = sc.items
-    wedge = Scene(upright=False)
-    wedge.items = items[:1]
-    base, _ = wedge.render(s, k * math.tau / FRAMES)
-    full, _ = sc.render(s, k * math.tau / FRAMES)
-    deep = Scene(upright=False)
-    deep.items = items[1:2]
-    dm, _ = deep.render(s, k * math.tau / FRAMES)
-    # (what the deep polygon paints outside the wedge is taken away again)
-    out = full.copy()
-    stray = (dm[..., 3] > 0) & (base[..., 3] == 0)
-    rest = Scene(upright=False)
-    rest.items = items[2:]
-    rm, _ = rest.render(s, k * math.tau / FRAMES)
-    out[stray & (rm[..., 3] == 0)] = 0
-    return out
 
 
 def _trail(hue: str, back: int, h: int, n: int) -> str:
     rel = f"projectiles/a16/trail-{hue}-{back}-{h}-{n}.png"
     if rel in _TRAILS:
         return rel
-    s = (back + n + 6) * 2
+    s = (back + n + 8) * 2
     s += -s % 4
     rows = []
     for short, phase in ((True, 0), (True, 1), (False, 0), (False, 1)):
         sc = _trail_scene(TRAIL_HUES[hue], back, h if not short else max(3, h - 1), n if not short else int(round(n * 0.55)), phase)
-        rows.append(strip([_wedge_only(sc, s, k) for k in range(FRAMES)]))
+        rows.append(strip([sc.render(s, k * math.tau / FRAMES)[0] for k in range(FRAMES)]))
     a = np.concatenate(rows, axis=0)
     save(a, rel)
     _TRAILS[rel] = a
@@ -329,13 +367,21 @@ def _face(hue: list) -> tuple:
     return (WHITE, hue[0], hue[1])
 
 
-def _card(w: float = 8.0, h: float = 4.0) -> Scene:
+def _card(w: float = 8.0, h: float = 4.0, hue: list = PINK) -> Scene:
     """Frame A's ticket: an oblong of 16 x 8, pale, lit from the top left."""
-    return Scene().rect(-w, -h, w, h, ramp=_face(PINK))
+    return Scene().rect(-w, -h, w, h, ramp=_face(hue))
 
 
-def enemy_shots() -> None:
-    hot, deep, dark = PINK[2], PINK[3], PINK[4]
+def enemy_shots(hue: str = "pink", swap: bool = False) -> None:
+    H = HUES[hue]
+    hot, deep, dark = H[2], H[3], H[4]
+
+    def _card(w: float = 8.0, h: float = 4.0) -> Scene:
+        return Scene().rect(-w, -h, w, h, ramp=_face(H))
+
+    def shot(name, sc, _hue, **kw):
+        globals()["shot"](name, sc, hue, swap=swap, **kw)
+
     # The card family. Each has its own outline and ONE bold mark, so they stay apart when
     # turned and at the size of the game.
     # The ticket of the frame: a notch two pixels deep in both ends, one bold bar.
@@ -348,61 +394,66 @@ def enemy_shots() -> None:
     sc.poly([(8.5, -4.5), (4, -4.5), (8.5, 0)], cut=True)
     sc.rect(-5, -2, -2, 1, dark).rect(1, -2, 4, 1, dark)
     shot("e-complaint", sc, "pink")
-    # The Postman's parcel: a boxier card, tape across both ways.
-    sc = _card(6.0, 5.0)
-    sc.rect(-1, -5, 1, 5, hot).rect(-6, -1, 6, 1, hot)
-    shot("e-parcel", sc, "pink")
+    # The Postman's parcel: a boxier card, tape across both ways. (Phase 1c: 10 x 8, it was
+    # 12 x 10 and two side by side hid a face; its trail is the short kind.)
+    sc = _card(5.0, 4.0)
+    sc.rect(-1, -4, 1, 4, hot).rect(-5, -1, 5, 1, hot)
+    shot("e-parcel", sc, "pink", long_=False)
     # A keycap: cut corners, a raised top.
-    sc = Scene().poly([(-7, -2), (-5, -4), (5, -4), (7, -2), (7, 2), (5, 4), (-5, 4), (-7, 2)], ramp=_face(PINK))
-    sc.rect(-3, -2, 3, 2, hot).rect(-2, -1, 2, 1, PINK[0])
+    sc = Scene().poly([(-7, -2), (-5, -4), (5, -4), (7, -2), (7, 2), (5, 4), (-5, 4), (-7, 2)], ramp=_face(H))
+    # (phase 1c: the top is a solid block with a light upper edge; the thin frame it had broke
+    # into loose pixels on the slanted directions)
+    sc.rect(-3, -2, 3, 2, ramp=(H[1], hot, deep))
     shot("e-keycap", sc, "pink")
     # The circle family (never turned): a white heart in a pale disc.
-    sc = Scene().disc(0, 0, 5.6, ramp=_face(PINK)).disc(-0.5, -0.5, 2.6, colour=WHITE)
+    sc = Scene().disc(0, 0, 5.6, ramp=_face(H)).disc(-0.5, -0.5, 2.6, colour=WHITE)
     shot("e-circle", sc, "pink", turn=False)
     # The Manager's chat bubble: a tail at the lower left, three dots.
-    sc = Scene().disc(0, -1, 6.4, 4.8, ramp=_face(PINK)).poly([(-5, 1), (-2, 3), (-5.5, 6)], ramp=_face(PINK))
+    sc = Scene().disc(0, -1, 6.4, 4.8, ramp=_face(H)).poly([(-5, 1), (-2, 3), (-5.5, 6)], ramp=_face(H))
     for x in (-3, 0, 3):
         sc.rect(x - 1, -2, x + 1, 0, hot)
     shot("e-chat", sc, "pink", turn=False)
     # A cup of cold coffee seen from above: the rim, the coffee, an ear.
-    sc = Scene().disc(-0.5, 0, 5.6, ramp=_face(PINK)).rect(4, -2, 7.4, 2, ramp=_face(PINK))
-    sc.disc(-0.5, 0, 3.4, colour=dark).rect(-2.5, -2, -0.5, -1, PINK[1])
+    sc = Scene().disc(-0.5, 0, 5.6, ramp=_face(H)).rect(4, -2, 7.4, 2, ramp=_face(H))
+    sc.disc(-0.5, 0, 3.4, colour=dark).rect(-2.5, -2, -0.5, -1, H[1])
     shot("e-coffee", sc, "pink", turn=False)
     # The diamond family (never turned).
     def dia(r: float) -> list:
         return [(-r, 0), (0, -r), (r, 0), (0, r)]
-    sc = Scene().poly(dia(7.5), ramp=_face(PINK)).poly(dia(3.0), colour=WHITE).poly(dia(4.6), colour=PINK[0], thr=2.0)
+    sc = Scene().poly(dia(7.5), ramp=_face(H)).poly(dia(3.0), colour=WHITE).poly(dia(4.6), colour=H[0], thr=2.0)
     shot("e-diamond", sc, "pink", turn=False)
     # A memo: a page in it with a folded corner and two lines.
-    sc = Scene().poly(dia(7.5), ramp=_face(PINK))
-    sc.rect(-3, -4, 3, 4, WHITE).poly([(1, -4), (3, -4), (3, -2)], PINK[1], thr=0.3)
+    sc = Scene().poly(dia(7.5), ramp=_face(H))
+    sc.rect(-3, -4, 3, 4, WHITE).poly([(1, -4), (3, -4), (3, -2)], H[1], thr=0.3)
     sc.line(-1.5, -0.5, 1.5, -0.5, hot).line(-1.5, 1.5, 0.5, 1.5, hot)
     shot("e-memo", sc, "pink", turn=False)
     # A form: three ruled lines and a box to tick.
-    sc = Scene().poly(dia(7.5), ramp=_face(PINK))
+    sc = Scene().poly(dia(7.5), ramp=_face(H))
     sc.rect(-1, -5, 1, -3, hot)
     for y in (-1.5, 0.5, 2.5):
         sc.line(-3.5 + abs(y) * 0.6, y, 3.5 - abs(y) * 0.6, y, hot)
     shot("e-form", sc, "pink", turn=False)
     # The arrow family: a dart with a white heart, its fins behind.
     sc = Scene(upright=False)
-    sc.poly([(8, 0), (1, -4.5), (2, -1.5), (-4, -1.5), (-7, -4), (-5.5, 0), (-7, 4), (-4, 1.5), (2, 1.5), (1, 4.5)], ramp=_face(PINK))
+    sc.poly([(8, 0), (1, -4.5), (2, -1.5), (-4, -1.5), (-7, -4), (-5.5, 0), (-7, 4), (-4, 1.5), (2, 1.5), (1, 4.5)], ramp=_face(H))
     sc.rect(-2, -0.5, 4, 0.5, hot)
     shot("e-fish", sc, "pink")
     # The star family: a crescent, its back leading.
-    sc = Scene(upright=False).disc(0, 0, 7.4, ramp=_face(PINK)).disc(-4.6, 0, 6.4, cut=True)
+    sc = Scene(upright=False).disc(0, 0, 7.4, ramp=_face(H)).disc(-4.6, 0, 6.4, cut=True)
     shot("e-crescent", sc, "pink")
 
 
 # ------------------------------------------------------------------ the player's shots (cyan-white)
 
-def player_shots() -> None:
-    face = (WHITE, WHITE, CYAN[1])
+def player_shots(hue: str = "cyan", swap: bool = False) -> None:
+    H = HUES[hue]
+    # (the swapped set: frame A's pink with a pale core)
+    face = (WHITE, WHITE, H[1]) if hue == "cyan" else (WHITE, H[0], H[1])
     # The page: white paper, a folded corner, two lines, a stub.
     sc = Scene().rect(-7, -4, 7, 4, ramp=face)
-    sc.poly([(4, -4), (7, -4), (7, -1)], CYAN[1], thr=0.3)
-    sc.line(-4.5, -1.5, 1.5, -1.5, CYAN[3]).line(-4.5, 0.5, 3.5, 0.5, CYAN[3]).line(-4.5, 2.5, 0.5, 2.5, CYAN[2])
-    shot("default", sc, "cyan")
+    sc.poly([(4, -4), (7, -4), (7, -1)], H[1], thr=0.3)
+    sc.line(-4.5, -1.5, 1.5, -1.5, H[3]).line(-4.5, 0.5, 3.5, 0.5, H[3]).line(-4.5, 2.5, 0.5, 2.5, H[2])
+    shot("default", sc, hue, swap=swap)
 
 
 # ------------------------------------------------------------------ what the player's items throw
@@ -421,20 +472,28 @@ LINE = C("#6A7182")
 DEEP = C("#2B3140")
 
 
-def item_shots() -> None:
+def item_shots(hue: str = "cyan", swap: bool = False) -> None:
     """The skins of the items a run can pick up or start with (themes/b_helpdesk/items/*.json
     `visual.projectileSprite`): each the thing itself in its own colours and three steps, with
     the player's cyan rim and glow, so whatever flies, cyan round it is the player's."""
+    def shot(name, sc, _hue, **kw):
+        globals()["shot"](name, sc, hue, swap=swap, **kw)
+
+
     # The stress ball (the helpdesk tech starts with it): a yellow ball with a flat face; it spins.
-    sc = Scene(upright=False).disc(0, 0, 5.6, ramp=GOLDR)
-    sc.rect(-3, -2, -1, 0, DEEP).rect(1, -2, 3, 0, DEEP).line(-1.5, 2.5, 1.5, 2.5, GOLDR[2])
-    shot("stressball", sc, "cyan", long_=False)
+    # (Phase 1c: its face stays upright in every direction, it was drawn turned and flew upside
+    # down; it looks where it flies: two pictures, right and left. Only its streaks turn.)
+    sc = Scene().disc(0, 0, 5.6, ramp=GOLDR)
+    sc.rect(-2, -2, 0, 0, DEEP).rect(2, -2, 4, 0, DEEP).line(-0.5, 2.5, 3.5, 2.5, GOLDR[2])
+    shot("stressball", sc, "cyan", turn=False, long_=False, face="mirror")
     # The keyboard (the sysadmin's): a beige slab, three rows of dark keys, a space bar.
     sc = Scene().rect(-12, -5, 12, 5, ramp=BOXR)
-    for y in (-3, -1, 1):
-        for x in range(-10, 10, 3):
-            sc.rect(x, y, x + 2, y + 1, DARKR[1])
-    sc.rect(-5, 3, 5, 4, DARKR[0])
+    # (phase 1c: two rows of keys, each in three long blocks, and a space bar; three rows of
+    # keys of 2 x 1 turned to noise on the slanted directions)
+    for y, cuts in ((-3, (-10, -5, -4, 2, 3, 10)), (0, (-10, -2, -1, 5, 6, 10))):
+        for x0, x1 in zip(cuts[::2], cuts[1::2]):
+            sc.rect(x0, y, x1, y + 2, DARKR[1])
+    sc.rect(-4, 3, 4, 4, DARKR[0])
     shot("keyboard", sc, "cyan")
     # The office phone: a dark slab, a pale screen, a key.
     sc = Scene().rect(-9, -5, 9, 5, ramp=DARKR)
@@ -513,18 +572,21 @@ def item_shots() -> None:
     for x, y, col in ((-7, -3, GOLDR), (-2, 1, BLUER), (3, -4, PAPERR), (5, 2, AMBERR), (-5, 3, PAPERR), (0, -3, REDR), (7, -1, GOLDR)):
         sc.rect(x - 1, y - 1, x + 1, y + 1, ramp=col)
     shot("confetti", sc, "cyan", long_=False)
-    # The beams (stretched by the game along their length): a white core, cyan round it.
-    for name, core in (("beam", WHITE), ("label-strip", PAPERR[1])):
-        a = np.zeros((8, 32, 4), np.uint8)
-        for y, col in enumerate((CYAN[3], CYAN[2], CYAN[1], core, core, CYAN[1], CYAN[2], CYAN[3])):
-            a[y, :] = (*col, 255)
-        a[[0, 7], 0:2] = 0
-        a[[0, 7], 3:8:2] = 0
-        a[3:5, 0:6] = (*WHITE, 255)
-        if name == "label-strip":
-            a[3:5, 10:32:6] = (*DEEP, 255)
-            a[3, 13:32:6] = (*LINE, 255)
-        save(a, f"projectiles/{name}.png")
+    if swap:
+        return
+    # The beams. The game lays one along its length in sixteen directions; in style A
+    # game/stylea/shots.gd draws those sixteen itself from the bands written to shots.json
+    # (`beams`): a pale core, the light cyan, the cyan rim and one row of glow, a rounded head
+    # and a tail that tapers and breaks into dashes like the other shots' streaks. The picture
+    # here is the same beam pointing right (the path the game knows, and what a menu shows).
+    # (the plain beam has a mark too since gate 1 of phase 1c: a short bolt of it shows the mark
+    # as a line down its core, shots.gd BOLT; a long beam of it stays unmarked: `every` 0)
+    for name, core, mark, every in (("beam", WHITE, C("#0C5F6B"), 0), ("label-strip", PAPERR[1], DEEP, 7)):
+        bands = [core, CYAN[1], CYAN[2], CYAN[3]]
+        TABLE["beams"][f"projectiles/{name}.png"] = {
+            "bands": ["#%02X%02X%02X" % b for b in bands], "edge": "#%02X%02X%02X" % CYAN[0],
+            "tail": 30, "head": 5, **({"mark": "#%02X%02X%02X" % mark, "every": every} if mark else {})}
+        save(_beam_picture(64, bands, CYAN[0], 30, 5, mark, every), f"projectiles/{name}.png")
     # The cable trail of the game's own table (no item asks for it now): a curl of cable.
     art = draw.Art(24, 12)
     for x in range(2, 22):
@@ -545,6 +607,62 @@ def item_shots() -> None:
     for cx, cy in ((3, 9), (40, 15), (9, 20), (33, 3), (37, 21), (6, 4)):
         a[cy:cy + 1, cx:cx + 2] = (*C("#1E2230"), 255)
     save(a, "fx/scorch.png")
+
+
+def _beam_picture(length: int, bands: list, edge: tuple, tail: int, head: int, mark, every: int) -> np.ndarray:
+    """A beam pointing right, `length` x 8: the same rule as StyleShots.beam_strip (shots.gd)."""
+    a = np.zeros((8, length, 4), np.uint8)
+    for x in range(length):
+        for y in range(8):
+            t = length - 0.5 - x          # from the head
+            d = abs(y + 0.5 - 4.0)
+            col = beam_colour(t, d, float(length), bands, edge, tail, head, mark, every)
+            if col is not None:
+                a[y, x] = (*col, 255)
+    return a
+
+
+BOLT = 48.0
+
+
+def beam_colour(t: float, d: float, length: float, bands: list, edge: tuple, tail: int, head: int, mark, every: int, low: bool = False):
+    """The colour of a beam at `t` pixels behind its head and `d` pixels off its middle line
+    (None: nothing). Half width 4: core 1, light 2, rim 3, glow 4; the head is rounded; over
+    the last `tail` pixels it narrows to its core and breaks into dashes."""
+    half = 4.0
+    back = length - t                      # from the tail's end
+    if t < head:
+        # (the head: the same bands, drawn closer together)
+        half = 4.0 * math.sqrt(max(0.0, 1.0 - ((head - t) / head) ** 2)) + 0.4
+        if d >= half:
+            return None
+        band = min(3, int(d / half * 4.0))
+        return (255, 255, 255) if band == 0 else bands[band]
+    if back < tail:
+        # (the tail: narrower and a tone darker in three steps, then dashes with growing gaps)
+        f = back / tail
+        half = 1.0 + 3.0 * f
+        k = int(back)
+        if f < 0.6 and (k % 7) >= (2 + int(f * 7.0)):
+            return None
+        if d >= half:
+            return None
+        if length < BOLT and low and d < 1.0 and f >= 0.3 and mark is not None:
+            return mark
+        band = min(3, int(d / half * 4.0) + (2 if f < 0.3 else 1 if f < 0.65 else 0))
+        return bands[band]
+    if d >= half:
+        return None
+    band = min(3, int(d))
+    if length < BOLT:
+        # (a short bolt: the mark as a one-pixel line down one side of its core)
+        if band == 0 and low and mark is not None and t >= head + 1:
+            return mark
+    elif band == 0 and mark is not None and every > 0 and t >= head + 4 and back >= tail + 3 and int(t) % every == 0:
+        return mark
+    if band == 0 and t < head + 3:
+        return (255, 255, 255)
+    return bands[band]
 
 
 # ------------------------------------------------------------------ bursts, smoke, dust
@@ -646,64 +764,129 @@ def _chunk(cl: Cloud, x: float, y: float, r: float, ramp: list, seed: int) -> No
     cl.mass(lobes, ramp, bites=[(x + math.cos(a) * r * 1.3, y + math.sin(a) * r * 1.3, r * 0.7)], band=1 if r < 4 else 2)
 
 
+BOXR3 = [C("#E0CBA3"), C("#C8B48E"), C("#937A5D"), None]
+
+
+def _shard(p: Cloud, x: float, y: float, kind: int, ramp: list) -> None:
+    """A piece of the case thrown out: a few pixels with a light upper left and a dark lower
+    right (kind 0: 3 x 2, 1: 2 x 3, 2: 2 x 2, 3: a pixel pair)."""
+    w, h = ((3, 2), (2, 3), (2, 2), (2, 1))[kind % 4]
+    xi, yi = int(math.floor(x)), int(math.floor(y))
+    p.a[yi:yi + h, xi:xi + w] = (*ramp[1], 255)
+    p.a[yi, xi] = (*ramp[0], 255)
+    if w * h > 2:
+        p.a[yi + h - 1, xi + w - 1] = (*ramp[2], 255)
+
+
+def _arc(p: Cloud, x: float, y: float, angle: float, n: int, seed: int, colours: tuple) -> None:
+    """A crackle of light: a one-pixel line that runs `n` pixels from (x, y) and jumps a pixel
+    to the side every two or three; its first two thirds `colours[0]`, its end `colours[1]`."""
+    rng = np.random.default_rng(seed)
+    ca, sa = math.cos(angle), math.sin(angle)
+    side = 0.0
+    for i in range(n):
+        if i and i % (2 + i % 2) == 0:
+            side += rng.choice((-1.0, 1.0))
+            side = max(-2.0, min(2.0, side))
+        px = x + ca * i - sa * side
+        py = y + sa * i + ca * side
+        xi, yi = int(math.floor(px)), int(math.floor(py))
+        if 0 <= xi < p.w and 0 <= yi < p.h:
+            p.a[yi, xi] = (*(colours[0] if i < n * 0.66 else colours[1]), 255)
+
+
 def booms() -> None:
-    """A computer bursts, six pictures of 64 x 64: a white flash, it swells in the screen's
-    cyan with violet at its edge, breaks open into smoke, and the smoke lifts in ragged pieces."""
+    """A computer bursts, six pictures of 64 x 64. ONE mass that grows out of the wreck (its
+    foot stays where the screen was, 7 pixels under the picture's middle, and it grows up and
+    out from there): a white knot with crackles of light; it swells in the screen's cyan; smoke
+    in the wreck's grey closes round the light while pieces of the beige case and the grey
+    frame fly out; the light dies inside the smoke; the smoke lifts off in ragged pieces. No
+    violet and no second burst beside it (phase 1c: "two stickers")."""
     n, c = 64, 32.0
-    outer = _spots(11, 9)
+    fx_, fy = c, c + 7.0              # the foot: the wreck's screen
+    up = _spots(11, 8)                # lobes of the mass (the same wobble in every picture)
     inner = _spots(12, 5)
-    sparks = _spots(13, 10)
-    box = C("#C8B48E")
-    # 0: the flash.
+    debris = [(a, d, i) for i, (a, d, z) in enumerate(_spots(15, 9))]
+
+    def lobes(dist, r, lift, spots=up, core=0.0, wide=1.0):
+        out = [(fx_ + math.cos(a) * dist * d * wide, fy - lift + math.sin(a) * dist * d * 0.8, r * z) for a, d, z in spots]
+        if core > 0.0:
+            out.append((fx_, fy - lift, core))
+        return out
+
+    def throw(p, t, far):
+        # (pieces fly out and fall: out along their angle, down by t squared)
+        for a, d, i in debris[:far]:
+            r = (11 + 19 * d) * t
+            x = fx_ + math.cos(a) * r
+            y = fy - 4 + math.sin(a) * r * 0.75 - 10 * t + 9 * t * t
+            _shard(p, min(max(x, 1), n - 4), min(max(y, 1), n - 4), i, BOXR3 if i % 3 else SMOKE)
+
+    # 0: a white knot on the screen, three crackles out of it.
     p = Cloud(n, n)
-    p.mass(_lobes(c, inner, 5, 3.6, core=6.0), FLASH)
-    for a, d, z in sparks[:6]:
-        p.sq(c + math.cos(a) * (11 + 3 * d), c + math.sin(a) * (11 + 3 * d), 2, WHITE)
+    for k, (ang, ln) in enumerate(((-2.2, 15), (-0.7, 13), (0.5, 10), (2.9, 9))):
+        _arc(p, fx_, fy - 2, ang, ln, 40 + k, (WHITE, GLITCH[0]))
+    p.mass(lobes(4.4, 3.2, 3, inner, core=6.0), FLASH)
     save(p.done(), "fx/boom-0.png")
-    # 1: it swells: the screen's cyan, hot in the middle.
+    # 1: it swells in the screen's cyan, a pale heart low in it; the first pieces leave.
     p = Cloud(n, n)
-    p.mass(_lobes(c, outer, 10.5, 5.4, core=9.5), GLITCH)
-    p.mass(_lobes(c - 1, inner, 4.5, 3.8, core=5.5), FLASH[:3] + [None])
-    for i, (a, d, z) in enumerate(sparks):
-        r = 18 + 4 * d
-        p.sq(c + math.cos(a) * r, c + math.sin(a) * r, 2, WHITE)
-        p.sq(c + math.cos(a) * (r - 3), c + math.sin(a) * (r - 3), 1, GLITCH[1])
+    for k, (ang, ln) in enumerate(((-2.5, 22), (-1.2, 20), (-0.3, 18), (0.8, 14))):
+        _arc(p, fx_, fy - 4, ang, ln, 44 + k, (GLITCH[0], GLITCH[1]))
+    p.mass(lobes(9.5, 5.6, 7, core=10.5), GLITCH)
+    p.mass(lobes(4.2, 3.4, 5, inner, core=6.2), FLASH[:3] + [None])
+    throw(p, 0.35, 5)
     save(p.done(), "fx/boom-1.png")
-    # 2: at its largest: violet at the edge, cyan, a pale heart; chips of the case thrown out.
+    # 2: at its largest: smoke has closed round the light, which shows low and to the left;
+    # the pieces of the case at their furthest.
     p = Cloud(n, n)
-    p.mass(_lobes(c, outer, 16.5, 6.2, core=13.5), VOID)
-    p.mass(_lobes(c - 1, _spots(14, 7), 9.5, 5.2, core=9.0), GLITCH[:3] + [None])
-    p.mass(_lobes(c - 2, inner, 3.5, 3.2, core=4.6), FLASH[:3] + [None])
-    for i, (a, d, z) in enumerate(sparks):
-        r = 26 + 4 * d
-        p.sq(c + math.cos(a + 0.2) * r, c + math.sin(a + 0.2) * r, 2, WHITE if i % 2 else VOID[0])
-    for i, (a, d, z) in enumerate(_spots(15, 6)):
-        p.sq(c + math.cos(a) * 27 * d, c + math.sin(a) * 27 * d, 2, box if i % 2 else SMOKE[0])
+    p.mass(lobes(16.5, 7.6, 13, core=15.0, wide=1.12), SMOKE, bites=[(fx_ + 19, fy + 5, 6.0)])
+    p.mass(lobes(8.6, 5.0, 8, _spots(14, 6), core=9.5), GLITCH[:3] + [None], bites=[(fx_ + 10, fy - 18, 5.5)])
+    p.mass(lobes(3.4, 3.0, 6, inner, core=4.8), FLASH[:3] + [None])
+    # (smoke already rolling over the light's upper right)
+    _chunk(p, fx_ + 9, fy - 19, 5.4, SMOKE, 71)
+    _chunk(p, fx_ - 11, fy - 24, 4.2, SOOT, 72)
+    throw(p, 0.7, 9)
+    for k, (ang, ln) in enumerate(((-2.8, 6), (-0.2, 5))):
+        _arc(p, fx_ + math.cos(ang) * 22, fy - 10 + math.sin(ang) * 14, ang, ln, 48 + k, (GLITCH[0], GLITCH[1]))
     save(p.done(), "fx/boom-2.png")
-    # 3: it breaks open: a torn ring of smoke, the last light in it.
+    # 3: the light dies in it: the smoke taller and torn, darker underneath, three embers.
     p = Cloud(n, n)
-    gaps = [(c + math.cos(a) * 19, c + math.sin(a) * 19, 4.2) for a in (0.9, 3.0, 5.1)]
-    p.mass(_lobes(c, outer, 19.5, 6.4, dy=-1), SMOKE, bites=[(c + 1, c + 1, 10.5)] + gaps)
-    for i, (a, d, z) in enumerate(_spots(16, 4)):
-        _chunk(p, c + math.cos(a) * 9 * d, c + math.sin(a) * 9 * d - 1, 2.6, GLITCH[:3] + [None], 50 + i)
-    for i, (a, d, z) in enumerate(sparks[::2]):
-        p.sq(c + math.cos(a + 0.4) * (29 + d), c + math.sin(a + 0.4) * (29 + d), 1, GLITCH[0])
-    for i, (a, d, z) in enumerate(_spots(15, 6)):
-        p.sq(c + math.cos(a) * 30 * d, c + math.sin(a) * 30 * d + 1, 2, box if i % 2 else SMOKE[0])
+    p.mass(lobes(17.5, 7.6, 17, core=14.0, wide=1.08), SMOKE, bites=[(fx_ + 12, fy + 3, 6.5), (fx_ - 21, fy - 8, 4.6), (fx_ + 15, fy - 31, 4.2)])
+    p.mass(lobes(8.0, 4.5, 11, _spots(14, 6), core=6.5), SOOT, bites=[(fx_ + 9, fy - 3, 4.5)])
+    for k, (dx, dy, r) in enumerate(((-5, -11, 2.8), (5, -16, 2.2), (-1, -22, 1.7))):
+        _chunk(p, fx_ + dx, fy + dy, r, GLITCH[:3] + [None], 50 + k)
+    throw(p, 1.0, 9)
     save(p.done(), "fx/boom-3.png")
-    # 4, 5: ragged pieces of smoke lift and thin to crumbs.
-    for k, (dist, size, keep, lift) in enumerate(((22, 5.0, 5, 3), (25, 3.0, 3, 6))):
+    # 4, 5: the smoke lifts off in ragged pieces and thins to crumbs; the pieces lie where they fell.
+    for k, (dist, size, keep, lift) in enumerate(((19.0, 5.4, 6, 22), (21.0, 3.4, 4, 28))):
         p = Cloud(n, n)
-        for i, (a, d, z) in enumerate(outer[::2][:keep]):
-            _chunk(p, c + math.cos(a) * dist * d, min(c + math.sin(a) * dist * d - lift, n - 8), size * z, SMOKE if (i + k) % 3 else SOOT, 60 + 10 * k + i)
-        for i, (a, d, z) in enumerate(_spots(17 + k, 6)):
-            p.sq(c + math.cos(a) * (13 + 5 * k) * d, c + math.sin(a) * (13 + 5 * k) * d - lift, 2 - k, SMOKE[0] if i % 2 else SOOT[0])
+        for i, (a, d, z) in enumerate(up[:keep]):
+            y = fy - lift + math.sin(a) * dist * d * 0.7
+            _chunk(p, fx_ + math.cos(a) * dist * d, min(max(y, 6), n - 8), size * z, SMOKE if (i + k) % 3 else SOOT, 60 + 10 * k + i)
+        for i, (a, d, z) in enumerate(_spots(17 + k, 5)):
+            p.sq(fx_ + math.cos(a) * (9 + 4 * k) * d, fy - lift + 6 + math.sin(a) * (8 + 4 * k) * d, 2 - k, SMOKE[0] if i % 2 else SOOT[0])
+        if k == 0:
+            throw(p, 1.25, 6)
         save(p.done(), f"fx/boom-{4 + k}.png")
     # A spark that flies off: a square of light with a cyan corner.
     a = np.zeros((4, 4, 4), np.uint8)
     a[0:3, 0:3] = (*GLITCH[1], 255)
     a[0:2, 0:2] = (*WHITE, 255)
     save(a, "fx/spark.png")
+    # The light the burst throws on the floor round the wreck (game/stylea/fx.gd floor_light,
+    # under the figures): three pictures of 96 x 48, a flat step of the floor's own teal towards the screen's cyan, with a stepped edge,
+    # that shrinks and is gone within the burst's first third. No pattern, no alpha.
+    frames = []
+    yy, xx = np.mgrid[0:48, 0:96]
+    for rx, ry, tones in ((40.0, 16.0, (C("#315E70"), C("#3B6379"))), (32.0, 12.0, (C("#315E70"), None)), (20.0, 7.0, (C("#315E70"), None))):
+        a = np.zeros((48, 96, 4), np.uint8)
+        # (a stepped edge: the ellipse on a grid of 2 x 2)
+        ex = ((np.floor(xx / 2) * 2 + 1 - 48) / rx) ** 2 + ((np.floor(yy / 2) * 2 + 1 - 24) / ry) ** 2
+        a[ex <= 1.0] = (*tones[0], 255)
+        if tones[1] is not None:
+            a[ex <= 0.3] = (*tones[1], 255)
+        frames.append(a)
+    save(strip(frames), "fx/boom-floor.png")
 
 
 def dust() -> None:
@@ -748,6 +931,15 @@ def small_fx() -> None:
     three frames), the flash at the hand when the player throws (two frames), what leaves a
     freed colleague (five frames)."""
     save(strip(_hit(31, SHOTHIT) + _hit(32, SHOTHIT)), "fx/hit.png")
+    _muzzle(SHOTHIT, "fx/muzzle.png")
+    # (the same two for the swapped sides, where the player's shots are pink)
+    swap_hit = [WHITE, PINK[0], PINK[1], PINK[2]]
+    save(strip(_hit(31, swap_hit) + _hit(32, swap_hit)), "fx/hit-swap.png")
+    _muzzle(swap_hit, "fx/muzzle-swap.png")
+    _puff()
+
+
+def _muzzle(SHOTHIT: list, rel: str) -> None:
     # The throw: a four-pointed flash for one frame, then three pixels.
     a = np.zeros((16, 16, 4), np.uint8)
     for x0, y0, x1, y1, col in ((6, 3, 10, 13, SHOTHIT[2]), (3, 6, 13, 10, SHOTHIT[2]), (5, 5, 11, 11, SHOTHIT[1]), (7, 4, 9, 12, SHOTHIT[1]), (4, 7, 12, 9, SHOTHIT[1]), (6, 6, 10, 10, WHITE), (7, 5, 9, 11, WHITE), (5, 7, 11, 9, WHITE)):
@@ -755,30 +947,47 @@ def small_fx() -> None:
     b = np.zeros((16, 16, 4), np.uint8)
     for x, y, col in ((5, 5, SHOTHIT[1]), (10, 9, SHOTHIT[1]), (9, 4, SHOTHIT[2])):
         b[y, x] = (*col, 255)
-    save(strip([a, b]), "fx/muzzle.png")
-    # What possessed a colleague leaves it: a round pop, the same from every side: a white
-    # heart, the screen's cyan, an even rim of violet; it opens into a ring of even pieces and
-    # goes out as square pixels.
+    save(strip([a, b]), rel)
+
+
+def _puff() -> None:
+    # What possessed a colleague leaves it (five pictures of 40 x 40, phase 1c: it was a round
+    # pop that opened into eight even beads, "a geometric octagon"): a small knot of violet with
+    # the screen's cyan in it; it tears open upwards into a wisp that leans to one side; the
+    # wisp breaks into three uneven pieces that drift up and apart; they thin to a few pixels.
     c = 20.0
-    even = [(i * math.tau / 8, 1.0, 1.0) for i in range(8)]
     frames = []
-    for r in (5.0, 7.5):
-        p = Cloud(40, 40)
-        p.mass(_lobes(c, even, r * 0.75, r * 0.5, core=r), VOID)
-        p.mass(_lobes(c, even, r * 0.4, r * 0.4, core=r * 0.68), GLITCH[:3] + [None], band=1)
-        p.mass([(c - 0.5, c - 0.5, r * 0.36)], [WHITE, WHITE, FLASH[2], None], band=1)
-        frames.append(p.done())
     p = Cloud(40, 40)
-    for i, (a_, d, z) in enumerate(even):
-        p.mass([(c + math.cos(a_) * 10.5, c + math.sin(a_) * 10.5, 2.4)], VOID if i % 2 else GLITCH, band=1)
+    p.mass([(c, c + 3, 4.6), (c - 3, c + 1, 3.0), (c + 3.5, c + 4, 2.6)], VOID)
+    p.mass([(c - 0.5, c + 2.5, 2.6)], GLITCH[:3] + [None], band=1)
+    p.sq(c - 1, c + 1, 2, WHITE)
     frames.append(p.done())
     p = Cloud(40, 40)
-    for i, (a_, d, z) in enumerate(even):
-        p.sq(c + math.cos(a_) * 13.5 - 1, c + math.sin(a_) * 13.5 - 1, 2, VOID[1] if i % 2 else GLITCH[1])
+    p.mass([(c, c + 3, 5.4), (c - 4, c - 1, 4.0), (c + 3, c - 4, 3.6), (c + 5.5, c - 9, 2.4), (c + 5, c + 5, 2.6)], VOID,
+           bites=[(c + 0.5, c - 9, 2.6), (c - 7, c + 6, 2.4)])
+    p.mass([(c - 1, c + 2, 3.2), (c - 3, c - 1, 2.0), (c + 2.5, c - 3.5, 1.8)], GLITCH[:3] + [None], band=1)
+    p.sq(c - 2, c + 1, 2, WHITE)
+    p.sq(c + 9, c - 13, 1, VOID[0])
+    p.sq(c - 8, c - 6, 1, GLITCH[0])
     frames.append(p.done())
     p = Cloud(40, 40)
-    for i, (a_, d, z) in enumerate(even[::2]):
-        p.sq(c + math.cos(a_) * 16, c + math.sin(a_) * 16, 1, GLITCH[0])
+    _chunk(p, c - 5, c - 2, 3.6, VOID, 91)
+    _chunk(p, c + 4.5, c - 8, 2.8, VOID, 92)
+    _chunk(p, c + 1, c + 5, 2.2, GLITCH, 93)
+    p.sq(c - 6, c - 3, 2, GLITCH[0])
+    p.sq(c + 9, c - 14, 2, VOID[0])
+    p.sq(c - 10, c - 9, 1, VOID[1])
+    p.sq(c + 7, c + 2, 1, GLITCH[1])
+    frames.append(p.done())
+    p = Cloud(40, 40)
+    _chunk(p, c - 7, c - 7, 2.0, VOID[:3] + [None], 94)
+    _chunk(p, c + 6, c - 13, 1.6, VOID[:3] + [None], 95)
+    for x, y, sz, col in ((c + 2, c + 2, 2, GLITCH[1]), (c - 11, c - 13, 1, VOID[0]), (c + 11, c - 17, 1, VOID[1]), (c - 2, c - 12, 1, GLITCH[0])):
+        p.sq(x, y, sz, col)
+    frames.append(p.done())
+    p = Cloud(40, 40)
+    for x, y, sz, col in ((c - 8, c - 11, 2, VOID[1]), (c + 7, c - 17, 1, VOID[0]), (c - 12, c - 16, 1, VOID[2]), (c + 3, c - 3, 1, GLITCH[2])):
+        p.sq(x, y, sz, col)
     frames.append(p.done())
     save(strip(frames), "fx/puff.png")
 
@@ -868,14 +1077,12 @@ def _fam(text: str, legend: dict, w: int = 16, h: int = 20, up: int = 0, short_f
     a = np.zeros((h, w, 4), np.uint8)
     width = max(len(r.rstrip(".")) for r in rws)
     x0 = (w - width) // 2
-    # A small oval on the floor: a solid middle row, the rows above and below it every other
-    # pixel and shorter (the room's ordered pattern; it never moves with the bob).
-    a[h - 2, x0 + 1:x0 + width - 1] = (*SHADOW, 255)
-    for x in range(x0 + 2, x0 + width - 2):
-        if x % 2 == 0:
-            a[h - 1, x] = (*SHADOW, 255)
-        else:
-            a[h - 3, x] = (*SHADOW, 255)
+    # The figures' shadow at its size: a solid oval on the floor, three rows (phase 1c: the
+    # rows above and below the middle one were every other pixel, "a comb"). It never moves
+    # with the bob.
+    a[h - 2, x0:x0 + width] = (*SHADOW, 255)
+    a[h - 1, x0 + 2:x0 + width - 2] = (*SHADOW, 255)
+    a[h - 3, x0 + 2:x0 + width - 2] = (*SHADOW, 255)
     y0 = h - 2 - len(rws) - up
     for y, row in enumerate(rws):
         for x, ch in enumerate(row):
@@ -917,9 +1124,12 @@ def familiars() -> None:
 FLOOR = [C("#1E3A44"), C("#24444E")]
 
 
-def check(folder: pathlib.Path) -> None:
+def check(folder: pathlib.Path, CHECK: dict = None, table: dict = None, tag: str = "") -> None:
     """Every shot in every direction with its trail behind it, on the floor's colours, 5x."""
     folder.mkdir(parents=True, exist_ok=True)
+    if CHECK is None:
+        check(folder, CHECK_SWAP, TABLE["swap"], "swap-")
+        CHECK, table = globals()["CHECK"], TABLE["shots"]
     k = 5
     names = list(CHECK)
     cell = 64
@@ -929,7 +1139,7 @@ def check(folder: pathlib.Path) -> None:
             sheet[yy, xx] = FLOOR[((xx // 32) + (yy // 28)) % 2]
     img = Image.fromarray(sheet, "RGB").convert("RGBA")
     for r, name in enumerate(names):
-        e = TABLE["shots"][f"projectiles/{name}.png"]
+        e = table[f"projectiles/{name}.png"]
         fr = CHECK[name]
         tr = _TRAILS.get(e.get("trail", ""))
         for c in range(FRAMES):
@@ -945,19 +1155,24 @@ def check(folder: pathlib.Path) -> None:
     img = img.resize((img.width * k, img.height * k), Image.NEAREST)
     # (in parts of at most 8 shots, so a part can be looked at)
     for part in range(0, len(names), 6):
-        img.crop((0, part * cell * k, img.width, min(part + 6, len(names)) * cell * k)).save(folder / f"shots-{part // 6}.png")
+        img.crop((0, part * cell * k, img.width, min(part + 6, len(names)) * cell * k)).save(folder / f"{tag}shots-{part // 6}.png")
     # The player's own: the page and three item skins in all sixteen directions.
     mine = [n for n in ("default", "stressball", "keyboard", "paper-plane", "pencil", "mug") if n in names]
     rows_ = [img.crop((0, names.index(n) * cell * k, img.width, (names.index(n) + 1) * cell * k)) for n in mine]
     out = Image.new("RGBA", (img.width, len(rows_) * cell * k))
     for i, r_ in enumerate(rows_):
         out.paste(r_, (0, i * cell * k))
-    out.save(folder / "cyan-directions.png")
+    out.save(folder / f"{tag}player-directions.png")
+    if tag:
+        return
     # The bursts, the dust and the small effects, 6x on the floor.
     rels = [f"fx/boom-{i}.png" for i in range(6)] + [f"props/dust-{i}.png" for i in range(3)] + ["fx/hit.png", "fx/muzzle.png", "fx/puff.png", "fx/spark.png"]
+    fam = [Image.open(OUT / f"characters/{n}.png").convert("RGBA") for n in ("duck", "fan", "snort", "snorkast")]
+    floor_l = Image.open(OUT / "fx/boom-floor.png").convert("RGBA")
+    beams = [Image.open(OUT / f"projectiles/{n}.png").convert("RGBA") for n in ("beam", "label-strip")]
     pics = [Image.open(OUT / r).convert("RGBA") for r in rels]
     w = sum(p.width for p in pics[:6]) + 7 * 4
-    h = 64 + 4 + 40 + 4 + 32 + 12
+    h = 64 + 4 + 40 + 4 + 32 + 12 + 24 + 52 + 24
     bg = np.zeros((h, w, 3), np.uint8)
     for yy in range(h):
         for xx in range(w):
@@ -975,6 +1190,13 @@ def check(folder: pathlib.Path) -> None:
     for p in (pics[9], pics[10], pics[12]):
         img.alpha_composite(p, (x, 116))
         x += p.width + 4
+    x = 4
+    for p in fam:
+        img.alpha_composite(p, (x, 152))
+        x += p.width + 6
+    img.alpha_composite(floor_l, (4, 176))
+    img.alpha_composite(beams[0], (4, 230))
+    img.alpha_composite(beams[1], (60, 230))
     img.resize((img.width * 4, img.height * 4), Image.NEAREST).save(folder / "bursts.png")
 
 
@@ -982,11 +1204,20 @@ def main(check_folder: pathlib.Path = None) -> None:
     enemy_shots()
     player_shots()
     item_shots()
+    # The other set (who throws what, see SWAP): the enemy's in amber, the player's in pink.
+    enemy_shots(SWAP["pink"], swap=True)
+    player_shots(SWAP["cyan"], swap=True)
+    item_shots(SWAP["cyan"], swap=True)
     booms()
     dust()
     small_fx()
     familiars()
-    (OUT / "shots.json").write_text(json.dumps({"_doc": "Style A's shots (art/stylea/things/fx.py writes this file; game/stylea/shots.gd reads it): per shot picture its 16 directions and its trail.", **TABLE}, indent=1) + "\n")
+    (OUT / "shots.json").write_text(json.dumps({"_doc": "Style A's shots (art/stylea/things/fx.py writes this file; game/stylea/shots.gd reads it): per shot picture its 16 directions and its trail.", "sides": SIDES, "_doc_sides": "Who throws what: \"game\" (the player cyan-white, the enemy pink: the game's rule) or \"frame-a\" (the player pink, the enemy amber: `swap` replaces `shots`). art/stylea/things/fx.py SIDES.", **TABLE}, indent=1) + "\n")
+    # (a trail sheet no shot asks for any more goes, with Godot's import note)
+    for f in sorted((OUT / "projectiles" / "a16").glob("trail-*.png")):
+        if f"projectiles/a16/{f.name}" not in TABLE["trails"]:
+            f.unlink()
+            pathlib.Path(str(f) + ".import").unlink(missing_ok=True)
     if check_folder is not None:
         check(check_folder)
 

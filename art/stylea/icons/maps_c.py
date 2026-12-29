@@ -38,11 +38,11 @@ GGGGGGGGGGGGGGGGGG
 GGGGGGGGGGGGGGGGGG
 ........pppppppppppppp
 ........pppppppppppppp
-..pp....pDDppppppppppp
-..pp....pDDppppppppppp
+........pDDppppppppppp
+........pDDppppppppppp
 ........pppppppppppppp
-.....pp.pppppppppppppp
-.....pp.pppppppppppppp
+........pppppppppppppp
+........pppppppppppppp
 ........pDDppppppppppp
 ........pDDppppppppppp
 ........pppppppppppppp
@@ -317,22 +317,22 @@ ddddd...ddddd...ddddd
 ...........vvppvvppv
 ...........vvpkvvpkv
 ...........vvvvvvvvv
-............vvvvvvv.
-...........vvvvvv...
-........vvvvvvvvvvv.
-.......vvvvvvvvvvvvv
-......vvvvvvvvvvv.vv
-....vvvvvvvvvvvv..vv
-...vvv.vvvvvvvv...vv
-..vvv..vvvvvvv......
-..vv..vvvvvvvv......
-.....vvvvvvvv.......
-....vvvv.vvvv.......
-...vvvv.vvvv........
-..vvvv..vvvv........
-.vvvv..vvvv.........
-vvvv..vvvv..........
-vvv...vvv...........""",
+............vvvvVVV.
+...........vvvVVV...
+........vvvvvvvvVVV.
+.......vvvvvvvvvVVVV
+......vvvvvvvvVVV.VV
+....vvvvvvvvvVVV..VV
+...vvv.vvvvvVVV...VV
+..vvv..vvvvVVV......
+..vv..vvvvvVVV......
+.....vvvvVVVV.......
+....vvvv.VVVV.......
+...vvvv.VVVV........
+..vvvv..VVVV........
+.vvvv..VVVV.........
+vvvv..VVVV..........
+vvv...VVV...........""",
     # MeinKraft (familiar): a nineties beige tower with a magnificent yellow moustache, wider than its case.
     "snorkast": """
 ....eeeeeeeeeeeeee
@@ -424,14 +424,23 @@ AAAAAAAAAAAAAAAAAA
 .......BBBB""",
     # Steel Ruler (melee): one straight thick steel bar, marks of two lengths along its top edge, a hang hole, a red grip at its end.
     "stalen-liniaal": """
-rrrrrggggggggggggggggg
-rrrrrgGggGggGggGggGggg
-rrrrrgGggGggGggGggGggg
-rrrrrgGgggggGgggggGggg
-rrrrrggggggggggggggggg
-rrrrrggggggggggggggDDg
-rrrrrggggggggggggggDDg
-RRRRRGGGGGGGGGGGGGGGGG""",
+................gggggg
+...............DDDggg
+..............gggggg
+.............DDgggg
+............gggggg
+...........DDDggg
+..........gggggg
+.........DDgggg
+........gggggg
+.......DDDggg
+......gggggg
+.....rrrrrr
+....rrrrrr
+...rrrrrr
+..gggggg
+.DDDggg
+gggggg""",
     # Dust Mask (passive): a white pleated mask from the front: steel nose wire on top, a square green valve, a thin green ear loop each side.
     "stofmasker": """
 ......gggggggggg......
@@ -684,38 +693,33 @@ ppppppppppppppppp
 PPPPPPPPPPPPPPPPPP""",
     # Filthy Board Eraser (shot): a wooden grip on an orange back, thick dark felt under it, and one puffy chalk cloud under the felt.
     "vieze-bordenwisser": """
-.....bbbbbbbbbbbb
-.....bbbbbbbbbbbb
-.....bbbbbbbbbbbb
-.....BBBBBBBBBBBB
-..oooooooooooooooooo
-..oooooooooooooooooo
-..OOOOOOOOOOOOOOOOOO
-..dddddddddddddddddd
-..dddddddddddddddddd
-..dddddddddddddddddd
-..DDDDDDDDDDDDDDDDDD
-.pppp..ppppp...pppp
-pppppppppppppppppppppp
-pppppppppppppppppppppp
-.pppppPPPpppppPPPpppp
-..ppp...ppppp...ppp""",
+..pp..................
+.pppp...oooooooooooooo
+..pp...ooooooooooooooo
+......pooOOOOOOOOOOOoo
+.pp....ooooooooooooooo
+pppp...OOOOOOOOOOOOOOO
+.pp....ddddddddddddddd
+....pp.ddkddddkkdddddd
+...pppppdddkkdddddkddd
+....pp.DDDDDDDDDDDDDDD""",
     # Five-Kilo Keyboard (melee): a thick slab of steel from 1987: big keys on top, the lower rows red, a heavy front face.
     "vijfkilotoetsenbord": """
-ggggggggggggggggggggg
-gdddgdddgdddgdddgrrrg
-gdddgdddgdddgdddgrrrg
-ggggggggggggggggggggg
-grrrgrrrgrrrgrrrgrrrg
-grrrgrrrgrrrgrrrgrrrg
-ggggggggggggggggggggg
-grrrgrrrrrrrrrrrgrrrg
-grrrgrrrrrrrrrrrgrrrg
-ggggggggggggggggggggg
-GGGGGGGGGGGGGGGGGGGGG
-GGGGGGGGGGGGGGGGGGGGG
-GGGGGGGGGGGGGGGGGGGGG
-GGGGGGGGGGGGGGGGGGGGG""",
+......dddddddddd......
+.....ddd......ddd.....
+.....dd........dd.....
+.....dd........dd.....
+gggggggggggggggggggggg
+grrgrrgrrgrrgrrgrrgrrg
+grrgrrgrrgrrgrrgrrgrrg
+gggggggggggggggggggggg
+grrgrrgrrrrrrrrgrrgrrg
+grrgrrgrrrrrrrrgrrgrrg
+gggggggggggggggggggggg
+GGGGGGGGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGGGGGGGG""",
     # Finger Pointer (passive): a green foam hand, its finger pointing at someone else.
     "vingerwijzer": """
 .......nnnn

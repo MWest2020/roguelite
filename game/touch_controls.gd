@@ -257,7 +257,9 @@ func _draw() -> void:
 	if not active:
 		return
 	_stick(_owner["move"] >= 0, _move_origin, _move_at, Vector2(64, 206), "UI_TOUCH_MOVE")
-	_stick(_owner["aim"] >= 0, _aim_origin, _aim_at, Vector2(352, 206), "UI_TOUCH_AIM")
+	# (style A, phase 1c round 2: the idle aim stick stood over the room's right middle, on the
+	# colleagues there: it sits in the bottom right corner, clear of the two buttons)
+	_stick(_owner["aim"] >= 0, _aim_origin, _aim_at, Vector2(416, 208) if GameView.style_a else Vector2(352, 206), "UI_TOUCH_AIM")
 	_button(ACTION_POS, _owner["action"] >= 0, "UI_TOUCH_ACTION", false)
 	_button(CARD_POS, _owner["card"] >= 0, "UI_TOUCH_CARD", true)
 	if power_ready and GameView.style_a:
@@ -291,9 +293,26 @@ func _stick(held: bool, origin: Vector2, at: Vector2, idle: Vector2, label: Stri
 	if GameView.style_a:
 		# Style A: no see-through discs (the HUD is flat and has no blends): the stick is a
 		# one-pixel ring in an ink line, its knob a small ring, so the room stays in sight.
-		_a_ring(base, STICK_RADIUS, _c("paper" if held else "wall"), false, 1)
+		# (phase 1c: the ring two pixels thick with a notch at each quarter, the knob a chunky
+		# ring that fills when held: drawn for the 640x360 grid, not a hairline)
+		var col := _c("paper") if held else AUi.HINT
+		var o := AUi.to_px(base)
+		var rp := roundf(STICK_RADIUS * GameView.A_K)
+		if held:
+			# Round 2 (the gate: "the aim stick covers enemies"): while a thumb holds it, the big
+			# ring is every other pixel of itself (a checker of ink and colour), so what stands
+			# under it shows through; the knob stays whole.
+			_a_dither_ring(o, int(rp) + 1, 4, _c("ink"))
+			_a_dither_ring(o, int(rp), 2, col)
+		else:
+			_a_ring(base, STICK_RADIUS, col, false, 2)
+		for d in ([] if held else [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]):
+			var m: Vector2 = o + d * (rp - 5.0)
+			var half := Vector2(1, 2) if d.x == 0 else Vector2(2, 1)
+			draw_rect(AUi.px_rect(m.x - half.x - 1, m.y - half.y - 1, half.x * 2 + 3, half.y * 2 + 3), _c("ink"))
+			draw_rect(AUi.px_rect(m.x - half.x, m.y - half.y, half.x * 2 + 1, half.y * 2 + 1), col)
 		var k := base + (at - origin).limit_length(STICK_RADIUS) if held else base
-		_a_ring(k, KNOB_RADIUS, _c("paper" if held else "wall"), held, 1)
+		_a_ring(k, KNOB_RADIUS, col, held, 2)
 		if not held:
 			_label(base + Vector2(0, STICK_RADIUS + 8), tr(label))
 		return
@@ -303,6 +322,18 @@ func _stick(held: bool, origin: Vector2, at: Vector2, idle: Vector2, label: Stri
 	draw_circle(knob, KNOB_RADIUS, _c("paper", 0.6 if held else 0.3))
 	if not held:
 		_label(base + Vector2(0, STICK_RADIUS + 8), tr(label))
+
+
+## Style A: every other pixel (a checker) of the ring of radius `r` pixels, `thick` inwards,
+## round buffer pixel `o`.
+func _a_dither_ring(o: Vector2, r: int, thick: int, col: Color) -> void:
+	var runs := PixelDraw.ring_runs(r, thick, 0)
+	for k in range(0, runs.size(), 3):
+		var y := runs[k]
+		var x := runs[k + 1] + posmod(runs[k + 1] + y, 2)
+		while x <= runs[k + 2]:
+			draw_rect(AUi.px_rect(o.x + x, o.y + y, 1, 1), col)
+			x += 2
 
 
 ## Style A: a ring of whole pixels round `p` in `col`, an ink line outside and inside it;
@@ -316,7 +347,7 @@ func _a_ring(p: Vector2, r: float, col: Color, full: bool, thick: int) -> void:
 
 func _button(p: Vector2, down: bool, label: String, card: bool) -> void:
 	if GameView.style_a:
-		_a_ring(p, BUTTON_RADIUS, _c("player" if down else "paper"), false, 1)
+		_a_ring(p, BUTTON_RADIUS, _c("player" if down else "paper"), false, 2)
 		if card:
 			# A small card: the active item (12 x 15 pixels in an ink line, a teal head).
 			var o := AUi.to_px(p)
@@ -344,4 +375,8 @@ func _label(p: Vector2, text: String) -> void:
 	if font == null:
 		return
 	var w := GameView.text_size(font, text, 8).x
+	if GameView.style_a:
+		# (phase 1c: no text without a backing: the label on an ink plate)
+		var o := AUi.to_px(Vector2(floorf(p.x - w / 2.0), p.y))
+		draw_rect(AUi.px_rect(o.x - 3, o.y - 7, ceilf(w * GameView.A_K - 0.01) + 6, 10), _c("ink"))
 	GameView.text(self, font, Vector2(floorf(p.x - w / 2.0), p.y), text, 8, _c("desk") if GameView.style_a else _c("paper", 0.7))

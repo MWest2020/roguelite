@@ -30,6 +30,9 @@ SRC = HERE / "src"
 OUT = ROOT / "themes" / "b_helpdesk" / "stylea"
 PALETTE = HERE.parent / "palette.json"
 INK = (0x14, 0x12, 0x1C)
+# The figures are drawn in the first 96 colours of the palette (the ones that never change). What was added after them
+# (phase 1c: the in-between tones of the room's light) is the light's alone: a figure snapped to those came out greyer.
+FIGURE_COLOURS = 96
 CLASS_HEIGHT = {"hero": 50, "colleague": 50, "boss": 64}
 CLASS_RANGE = {"hero": (48, 52), "colleague": (46, 54), "boss": (60, 68)}
 FIGURES = {
@@ -119,6 +122,9 @@ CYAN = [(0x2D, 0xE2, 0xC4), (0xA8, 0xF0, 0xFF), (0x00, 0xE5, 0xFF), (0x12, 0xA5,
 #   "blow_pitch", "hurt_pitch", "blow_scale", "hurt_scale"   a picture's pixel size / size, when the build reads it wrong
 #   "mv_grid": {"kater_nap": [8, [0, 2, 4, 5, 3]]}   a move picture that came with more poses a row: how many, and the five used
 #   "move_still": ["kater_nap"], "move_foot": {"mgr_dash": "rear"}, "no_mv": [...]   see build_moves
+#   "head_from_idle": ["s"]          1c: rows whose walk (and a boss's moves) take the ready stance's head, not the walk's own
+#   "move_colours": ["#RRGGBB"]      1c: colours a boss's moves sheet may use beyond the main sheet's own (see build_moves)
+#   "drift": {"props": [...], "also": {...}}   1c: what drift.py is told (colours of what is carried; a shade more in a class)
 #   "note": what was done by hand, for the provenance
 
 
@@ -801,7 +807,7 @@ def stand_height(row):
     return int(np.median([s.shape[0] for s in row]))
 
 
-def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None):
+def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None, main=None):
     """A boss's other attacks: `src/<id>-move-<attack>.*` (three rows of three: side, front, back;
     windup, strike, follow-through) -> `<id>-moves.png` (three rows, three columns per attack, in
     the attacks' alphabetical order) and its glow sheet. Returns the "moves" table of figures.json:
@@ -854,7 +860,7 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None):
             for k in range(per):
                 spr = ink(crop(resize_axis(resize_axis(st[r][k], f, 0), f, 1)), palette)
                 if mid not in own and f"{mid}:{FACINGS[r]}{k}" not in own:
-                    spr = ink(head_swap(cols[r][0], spr), palette)
+                    spr = ink(head_swap(cols[r][8 if FACINGS[r] in fx.get("head_from_idle", []) else 0], spr), palette)
                 # (the main sheet's recolours hold here too: what the figure does not carry stays out)
                 table = fx.get("recolour", {}).get(FACINGS[r], {})
                 if table:
@@ -871,7 +877,7 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None):
                 kind_, n_ = ref_.split(":")
                 spr = ink(extra[kind_][int(n_)], palette) if kind_ != "main" else cols[r][int(n_)]
                 if kind_ != "main" and mid not in own and f"{mid}:{FACINGS[r]}{k_}" not in own:
-                    spr = ink(head_swap(cols[r][0], spr), palette)
+                    spr = ink(head_swap(cols[r][8 if FACINGS[r] in fx.get("head_from_idle", []) else 0], spr), palette)
                 if int(k_) == 5:
                     into = spr
                 else:
@@ -940,7 +946,16 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None):
         table[mid] = {"sheet": f"figures/{fid}-moves.png", "glow": f"figures/{fid}-moves-glow.png", "cell": [cw, ch], "foot": list(foot),
                       "wind": [b, b + 1, b + 2, b + 3, b + 4], "strike": [b + 5, b + 6, b + 7, b + 8], "recover": [b + 9]}
     px = np.asarray(sheet).copy()
-    sheet_ops(px, [o for o in fx.get("ops", []) if o.get("sheet") == "moves"], cw, ch, foot)
+    if main is not None:
+        # One palette per figure (1c): a moves sheet uses the main sheet's colours and no others (fixes "move_colours"
+        # names what a move alone shows: a mug, a keyboard); anything else goes to the nearest of them.
+        mpx = main[0]
+        own_c = np.unique(mpx[mpx[..., 3] > 0][:, :3], axis=0)
+        hx3 = lambda c: [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+        own_c = np.array(own_c.tolist() + [hx3(c) for c in fx.get("move_colours", [])], np.uint8)
+        solid = px[..., 3] > 0
+        px[..., :3][solid] = snap(px[solid][:, :3].reshape(-1, 1, 3), own_c).reshape(-1, 3)
+    sheet_ops(px, [o for o in fx.get("ops", []) if o.get("sheet") == "moves"], cw, ch, foot, main)
     sheet = Image.fromarray(px, "RGBA")
     sheet.save(OUT / "figures" / f"{fid}-moves.png", optimize=True)
     g = np.zeros_like(px)
@@ -957,7 +972,7 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None):
     return table
 
 
-def sheet_ops(px, ops, cw, ch, foot):
+def sheet_ops(px, ops, cw, ch, foot, other=None):
     """Hand fixes on a finished sheet, as data (fixes "ops", in order). A cell is [row, column]; a box is [x0, y0, x1, y1]
     and a point [x, y], both counted from the cell's foot point (x to the right, y down: above the floor is negative),
     x1 and y1 not included.
@@ -967,14 +982,36 @@ def sheet_ops(px, ops, cw, ch, foot):
       {"op": "erase", "at": cell or [cells], "box": box, "colours": ["#RRGGBB", ...]}   (only those colours, when named)
       {"op": "move", "at": cell, "box": box, "by": [dx, dy]}     a piece moved inside its cell
       {"op": "cell", "to": cell or [cells], "from": cell, "by": [dx, dy]}   a whole drawing copied over another
+      {"op": "graft", "to": cell, "legs": cell, "upper": cell, "cut": [yl, yu], "dx": n}   the legs of one drawing (rows
+          from yl down) under the upper body of another (its rows above yu, laid so that yu falls on yl), moved dx;
+          "band": true takes the whole other drawing down to row "hips" and from there only the walk's legs, as wide as its feet
       {"op": "loose", "at": cell or [cells], "keep": n}          drops every piece not joined to the largest `n` (default 1)
       {"op": "recolour", "at": cell or [cells], "box": box, "map": {"#from": "#to"}}
       {"op": "fill", "at": cell or [cells], "box": box, "colour": "#RRGGBB"}
       {"op": "ink", "at": cell or [cells]}                       the outline drawn again after an edit
-    "sheet": "moves" names a boss's moves sheet (the columns count through all its attacks)."""
+      {"op": "flip", "at": cell or [cells], "box": box}          a drawing mirrored left to right about the foot point (what
+          is carried changes hands); with a box (it must lie evenly about the foot point) only that part
+      {"op": "art", "at": cell or [cells], "pt": point, "rows": ["..ab", ...], "key": {"a": "#RRGGBB"}}   pixels drawn by
+          hand, the first row's first letter at "pt": "." leaves a pixel as it is, "_" takes it out, "#" is ink
+      {"op": "shade", "at": cell or [cells], "box": box, "light": "#RRGGBB", "mid": "#RRGGBB", "grow": n}   the lit patch of
+          a face (colour "light" on "mid") n rings larger (n > 0) or smaller (n < 0; "half": true takes only its lower and right edge): one skin ramp, lit as
+          the stance is
+      {"op": "shear", "at": cell or [cells], "box": box, "stays": "left|right|top|bottom", "by": n, "curve": 1.0, "colours": [...]}
+          a tail or a limb swung about the end that stays: the far end moves "by" pixels (across the box's length)
+      {"op": "rot", "at": cell or [cells], "box": box, "pivot": point, "deg": a, "by": [dx, dy]}   a piece turned about a point
+      {"op": "outline", "at": cell or [cells], "box": box}       ink laid round what an edit left bare
+      {"op": "eyes", "at": "all"}                                a white core in every flat glowing eye ("all": every cell)
+    fixes "more": [column, ...] appends columns after the build's own, each a copy of the column named, for ops to
+    work into a drawing of its own (a throw, a push-off); fixes "clips" names them, fixes "meta" adds keys to the
+    figure's entry in figures.json.
+    "sheet": "moves" names a boss's moves sheet (the columns count through all its attacks); a paste there may say
+    "from_sheet": "main" (the piece comes from the figure's main sheet, its box counted from that sheet's foot point).
+    Third-phase hand work (1c): every transplant and pixel edit is one of these, so a rebuild draws it again."""
     hx = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
 
     def cells(v):
+        if v == "all":
+            return [[r, c] for r in range(px.shape[0] // ch) for c in range(px.shape[1] // cw)]
         return [v] if isinstance(v[0], int) else v
 
     def view(cell):
@@ -988,7 +1025,13 @@ def sheet_ops(px, ops, cw, ch, foot):
         kind = o["op"]
         if kind == "paste":
             y0, y1, x0, x1 = box_of(o["box"])
-            piece = view(o["from"])[y0:y1, x0:x1].copy()
+            if o.get("from_sheet") and other is not None:
+                opx, ocw, och, ofoot = other
+                fr, fc = o["from"]
+                bx0, by0, bx1, by1 = o["box"]
+                piece = opx[fr * och:(fr + 1) * och, fc * ocw:(fc + 1) * ocw][max(ofoot[1] + by0, 0):min(ofoot[1] + by1, och), max(ofoot[0] + bx0, 0):min(ofoot[0] + bx1, ocw)].copy()
+            else:
+                piece = view(o["from"])[y0:y1, x0:x1].copy()
             if o.get("flip"):
                 piece = piece[:, ::-1]
             for cell in cells(o["to"]):
@@ -1027,6 +1070,56 @@ def sheet_ops(px, ops, cw, ch, foot):
                 v = view(cell)
                 v[:] = 0
                 v[max(dy, 0):ch + min(dy, 0), max(dx, 0):cw + min(dx, 0)] = src[max(-dy, 0):ch + min(-dy, 0), max(-dx, 0):cw + min(-dx, 0)]
+        elif kind == "graft":
+            # (the throw while walking: the legs of one drawing under the upper body of another, joined at a row;
+            # "cut": [legs row, upper row] in cell pixels, the upper body's row "upper row" lands on "legs row";
+            # "dx": the upper body moved sideways so its chest stands over the legs' hips)
+            legs = view(o["legs"]).copy()
+            upper = view(o["upper"]).copy()
+            yl, yu = o["cut"]
+            dx = int(o.get("dx", 0))
+            out = np.zeros_like(legs)
+            out[yl:] = legs[yl:]
+            dy = yl - yu
+            # (what of the upper body would land above the cell, a fist raised high, stays: the upper body
+            # sits that much lower and loses as many rows at the waist instead)
+            top = np.where(upper[:yu, :, 3].any(1))[0]
+            if len(top) and top[0] + dy < 0:
+                dy = -int(top[0])
+            tx0, tx1 = max(dx, 0), cw + min(dx, 0)
+            if o.get("band"):
+                # (front and back: the whole upper drawing, its hands too, down to the hips ("hips", a row); from there
+                # only the band of the legs, as wide as the walk's feet, and that from the walk: neither the walk's
+                # swinging hands nor the other drawing's wider stance show beside it)
+                out[:] = 0
+                for y in range(ch):
+                    ty = y + dy
+                    if 0 <= ty < ch:
+                        out[ty, tx0:tx1] = upper[y, tx0 - dx:tx1 - dx]
+                rows = np.where(legs[..., 3].any(1))[0]
+                feet = legs[rows.max() - 2:rows.max() + 1, :, 3].any(0)
+                xs = np.where(feet)[0]
+                b = int(max(abs(xs.min() - foot[0]), abs(xs.max() - foot[0])))
+                x0, x1 = max(foot[0] - b, 0), min(foot[0] + b + 1, cw)
+                yh = max(int(o.get("hips", yl)), yl)
+                # (below the hips the other drawing's legs and stance go: every piece there that reaches its own bottom
+                # rows; a fist, a cable or a hand that hangs low stays)
+                low = out[yh:].copy()
+                lab, n = ndi.label(low[..., 3] > 0, structure=np.ones((3, 3)))
+                orows = np.where(out[..., 3].any(1))[0]
+                bottom = (orows.max() - 2 - yh) if len(orows) else low.shape[0]
+                for i in range(1, n + 1):
+                    if (np.where(lab == i)[0] >= bottom).any():
+                        low[lab == i] = 0
+                out[yh:] = low
+                out[yh:, x0:x1] = np.where(legs[yh:, x0:x1, 3:4] > 0, legs[yh:, x0:x1], out[yh:, x0:x1])
+            else:
+                for y in range(0, yu):
+                    ty = y + dy
+                    if 0 <= ty < yl:
+                        out[ty, tx0:tx1] = upper[y, tx0 - dx:tx1 - dx]
+            for cell in cells(o["to"]):
+                view(cell)[:] = out
         elif kind == "loose":
             for cell in cells(o["at"]):
                 v = view(cell)
@@ -1052,6 +1145,140 @@ def sheet_ops(px, ops, cw, ch, foot):
                 pad = np.pad(a, 1)
                 inner = pad[1:-1, :-2] & pad[1:-1, 2:] & pad[:-2, 1:-1] & pad[2:, 1:-1]
                 v[..., :3][a & ~inner] = INK
+        elif kind == "flip":
+            for cell in cells(o["at"]):
+                v = view(cell)
+                if "box" in o:
+                    y0, y1, x0, x1 = box_of(o["box"])
+                    v[y0:y1, x0:x1] = v[y0:y1, x0:x1][:, ::-1].copy()
+                else:
+                    # (about the foot point: column foot + d <-> foot - 1 - d)
+                    out = np.zeros_like(v)
+                    for x in range(cw):
+                        x2 = 2 * foot[0] - 1 - x
+                        if 0 <= x2 < cw:
+                            out[:, x2] = v[:, x]
+                    v[:] = out
+        elif kind == "art":
+            key = {k: hx(c) + (255,) for k, c in o.get("key", {}).items()}
+            key["#"] = INK + (255,)
+            for cell in cells(o["at"]):
+                v = view(cell)
+                for j, line in enumerate(o["rows"]):
+                    for i, chr_ in enumerate(line):
+                        y, x = foot[1] + o["pt"][1] + j, foot[0] + o["pt"][0] + i
+                        if chr_ == "." or not (0 <= y < ch and 0 <= x < cw):
+                            continue
+                        v[y, x] = (0, 0, 0, 0) if chr_ == "_" else key[chr_]
+        elif kind == "shade":
+            # (a face drawn with more or less light than the stance's: the lit patch a ring smaller or larger)
+            lt, md = hx(o["light"]), hx(o["mid"])
+            for cell in cells(o["at"]):
+                y0, y1, x0, x1 = box_of(o.get("box", [-cw, -ch, cw, ch]))
+                part = view(cell)[y0:y1, x0:x1]
+                for _ in range(abs(int(o["grow"]))):
+                    a_, b_ = (lt, md) if o["grow"] < 0 else (md, lt)
+                    ma = (part[..., :3] == a_).all(-1) & (part[..., 3] > 0)
+                    mb = (part[..., :3] == b_).all(-1) & (part[..., 3] > 0)
+                    if o["grow"] < 0:
+                        edge = ma & ~ndi.binary_erosion(ma, border_value=1)
+                        if o.get("half"):
+                            # (half a ring: only the patch's lower and right edge)
+                            edge = ma & ~(np.roll(ma, -1, 0) & np.roll(ma, -1, 1))
+                    else:
+                        edge = ma & ndi.binary_dilation(mb)
+                    part[..., :3][edge] = b_
+        elif kind == "shear":
+            # (a limb or a tail swung about one end: the piece's columns slide up or down, or its rows left or right,
+            # by nothing at the end that stays and by "by" pixels at the other)
+            for cell in cells(o["at"]):
+                y0, y1, x0, x1 = box_of(o["box"])
+                v = view(cell)
+                piece = v[y0:y1, x0:x1].copy()
+                if "colours" in o:
+                    mm = np.zeros(piece.shape[:2], bool)
+                    for c in o["colours"]:
+                        mm |= (piece[..., :3] == hx(c)).all(-1)
+                    piece[~mm] = 0
+                v[y0:y1, x0:x1][piece[..., 3] > 0] = 0
+                h_, w_ = piece.shape[:2]
+                stays = o.get("stays", "left")
+                for j in range(h_):
+                    for i in range(w_):
+                        if not piece[j, i, 3]:
+                            continue
+                        if stays in ("left", "right"):
+                            t = (i if stays == "left" else w_ - 1 - i) / max(w_ - 1, 1)
+                            y, x = y0 + j + int(round(o["by"] * t ** float(o.get("curve", 1.0)))), x0 + i
+                        else:
+                            t = (j if stays == "top" else h_ - 1 - j) / max(h_ - 1, 1)
+                            y, x = y0 + j, x0 + i + int(round(o["by"] * t ** float(o.get("curve", 1.0))))
+                        if 0 <= y < ch and 0 <= x < cw and not (o.get("under") and v[y, x, 3]):
+                            v[y, x] = piece[j, i]
+                # (a tear where the piece left the body: what was there stays where it is still closed in on two sides)
+                for j in range(h_):
+                    for i in range(w_):
+                        y, x = y0 + j, x0 + i
+                        if piece[j, i, 3] and not v[y, x, 3]:
+                            a_ = v[..., 3] > 0
+                            ud = a_[max(y - 2, 0):y, x].any() and a_[y + 1:y + 3, x].any()
+                            lr = a_[y, max(x - 2, 0):x].any() and a_[y, x + 1:x + 3].any()
+                            if ud or lr:
+                                v[y, x] = piece[j, i]
+        elif kind == "rot":
+            # (a piece turned about a point, "deg" clockwise on the screen; nearest pixel, so keep it to limbs)
+            import math
+            for cell in cells(o["at"]):
+                y0, y1, x0, x1 = box_of(o["box"])
+                v = view(cell)
+                piece = v[y0:y1, x0:x1].copy()
+                v[y0:y1, x0:x1] = 0
+                px_, py_ = foot[0] + o["pivot"][0], foot[1] + o["pivot"][1]
+                ca, sa = math.cos(math.radians(o["deg"])), math.sin(math.radians(o["deg"]))
+                dx, dy = o.get("by", [0, 0])
+                for y in range(ch):
+                    for x in range(cw):
+                        u, w = x - dx - px_, y - dy - py_
+                        sx, sy = int(round(px_ + u * ca + w * sa)), int(round(py_ - u * sa + w * ca))
+                        if y0 <= sy < y1 and x0 <= sx < x1 and piece[sy - y0, sx - x0, 3] and not (o.get("under") and v[y, x, 3]):
+                            v[y, x] = piece[sy - y0, sx - x0]
+        elif kind == "eyes":
+            # (glowing eyes drawn as flat blocks get what the others' have: a white core, a paler pixel over and
+            # beside it, the block's own colour left as the rim)
+            glow = [(0x2D, 0xE2, 0xC4), (0x00, 0xE5, 0xFF)]
+            for cell in cells(o["at"]):
+                v = view(cell)
+                rows_ = np.where((v[..., 3] > 0).any(1))[0]
+                if not len(rows_):
+                    continue
+                m = np.zeros(v.shape[:2], bool)
+                for c in CYAN:
+                    m |= (v[..., :3] == c).all(-1) & (v[..., 3] > 0)
+                m[rows_.min() + int((rows_.max() - rows_.min()) * 0.6):] = False
+                labm, n = ndi.label(m)
+                for i in range(1, n + 1):
+                    blob = labm == i
+                    flat = sum(int(((v[..., :3] == c).all(-1) & blob).sum()) for c in glow)
+                    if blob.sum() < int(o.get("min", 9)) or flat * 2 < blob.sum():
+                        continue
+                    core = ndi.binary_erosion(blob)
+                    if not core.any():
+                        continue
+                    pale = blob & ~core & (np.roll(core, -1, 0) | np.roll(core, -1, 1))
+                    v[pale] = (0xA8, 0xF0, 0xFF, 255)
+                    v[core] = (0xFF, 0xFF, 0xFF, 255)
+        elif kind == "outline":
+            # (after a piece was moved: every drawn pixel that touches nothing on one of its four sides and is not ink
+            # gets ink laid outside it, where there is room)
+            for cell in cells(o["at"]):
+                y0, y1, x0, x1 = box_of(o.get("box", [-cw, -ch, cw, ch]))
+                v = view(cell)
+                a = v[..., 3] > 0
+                notink = a & ~(v[..., :3] == INK).all(-1)
+                grow = ndi.binary_dilation(notink, structure=ndi.generate_binary_structure(2, 1)) & ~a
+                box = np.zeros_like(a)
+                box[y0:y1, x0:x1] = True
+                v[grow & box] = INK + (255,)
         else:
             raise SystemExit(f"unknown op {kind}")
 
@@ -1390,6 +1617,16 @@ def build_figure(fid, palette, check):
             cols[r][23] = cols[r][24] = cols[r][17]
             if (r, 8) in at_x:
                 at_x[(r, 21)] = at_x[(r, 8)]
+    # One face for a row (1c): where the walk's head is another drawing than the ready stance's (a lighter face, other
+    # shading), the walk takes the stance's head; a boss's moves take it too (build_moves). fixes "head_from_idle": ["s"].
+    for facing in fx.get("head_from_idle", []):
+        r = FACINGS.index(facing)
+        for k in fx.get("head_from_idle_cols", {}).get(facing, list(range(8))):
+            x0 = body_x(cols[r][k])
+            new = ink(head_swap(cols[r][8], cols[r][k]), palette)
+            if (r, k) in at_x:
+                at_x[(r, k)] += body_x(new) - x0 if new.shape[1] != cols[r][k].shape[1] else 0
+            cols[r][k] = new
     # One cell for all: the body's middle on the foot point's x, the soles on its y.
     def mid(r, c):
         return at_x.get((r, c), body_x(cols[r][c]))
@@ -1448,6 +1685,15 @@ def build_figure(fid, palette, check):
             ca, cb = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in (a, b)]
             m = (band[..., 0] == ca[0]) & (band[..., 1] == ca[1]) & (band[..., 2] == ca[2]) & (band[..., 3] > 0)
             band[..., :3][m] = cb
+    # Columns appended after the build's own (round 2 of 1c: fixes "more"): each starts as a copy of a column the build
+    # made and is then worked into its own drawing by the ops below.
+    more = fx.get("more", [])
+    if more:
+        wide = np.zeros((px.shape[0], cw * (NC + len(more)), 4), px.dtype)
+        wide[:, :px.shape[1]] = px
+        for i, src_c in enumerate(more):
+            wide[:, (NC + i) * cw:(NC + i + 1) * cw] = px[:, int(src_c) * cw:(int(src_c) + 1) * cw]
+        px = wide
     sheet_ops(px, [o for o in fx.get("ops", []) if o.get("sheet", "main") == "main"], cw, ch, foot)
     for row, col, x, y, colour in fx.get("px", []):
         px[row * ch + y, col * cw + x] = (0, 0, 0, 0) if colour is None else tuple(int(colour[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
@@ -1468,10 +1714,12 @@ def build_figure(fid, palette, check):
     if "s" in fx.get("rig", {}).get("rows", []):
         stride = rig_stride          # (the drawn legs' stance foot moves exactly this far a frame)
     end = "down" if cls == "hero" else "freed"
-    meta = {"sheet": f"figures/{fid}.png", "class": cls, "cell": [cw, ch], "foot": list(foot), "cols": NC, "height": stand,
+    meta = {"sheet": f"figures/{fid}.png", "class": cls, "cell": [cw, ch], "foot": list(foot), "cols": NC + len(more), "height": stand,
             "stride": stride, "facings": FACINGS,
             "clips": {"walk": list(range(8)), "idle": [8, 9], "wind": [16, 10] if cls == "hero" else [16, 10, 17, 23, 24], "strike": [11, 19, 20, 12], "recover": [21], "hit": [13, 22, 18], end: [14, 15]}}
     meta["clips"].update(fx.get("clips", {}))
+    # (what else the engine is told about this figure: a clip of one row, "clips_u", the throw's split line)
+    meta.update(fx.get("meta", {}))
     if cls != "hero":
         # What glows: the cyan of what possesses, never in the freed frames.
         g = np.zeros_like(px)
@@ -1486,7 +1734,7 @@ def build_figure(fid, palette, check):
         # Where worn items attach, per row and column (anchors.py), from the sheet as it is written.
         meta["anchors"] = anchors_mod.anchors(px, cw, ch, foot, FACINGS)
     if cls == "boss":
-        moves = build_moves(fid, palette, cols, fx, target, check, fw, {k: [ink(x, refpal) for x in v[0]] for k, v in extra.items()})
+        moves = build_moves(fid, palette, cols, fx, target, check, fw, {k: [ink(x, refpal) for x in v[0]] for k, v in extra.items()}, (px, cw, ch, foot))
         if moves:
             meta["moves"] = moves
     lo, hi = CLASS_RANGE[cls]
@@ -1539,7 +1787,7 @@ def main():
             check = HERE / "check"
         elif a.startswith("--check="):
             check = pathlib.Path(a[8:])
-    palette = np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in json.loads(PALETTE.read_text())["colors"]], np.uint8)
+    palette = np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in json.loads(PALETTE.read_text())["colors"][:FIGURE_COLOURS]], np.uint8)
     path = OUT / "figures.json"
     data = json.loads(path.read_text()) if path.exists() else {}
     data["_doc"] = ("Style A's figures (art/stylea/figures/build.py writes this file; docs/reference/style-a.md §6). Per figure: the "
@@ -1564,6 +1812,13 @@ def main():
         data["figures"][fid] = build_figure(fid, palette, check)
     data["figures"] = {k: data["figures"][k] for k in FIGURES if k in data["figures"]}
     path.write_text(json.dumps(data, indent=1) + "\n")
+    if check:
+        # One palette and one skin ramp per figure, across its sheets (drift.py): the build fails on drift.
+        import drift
+        bad = sum(drift.check(fid, data["figures"][fid]) for fid in (args or FIGURES) if fid in data["figures"])
+        print("drift: %d frame(s) flagged" % bad if bad else "drift: clean")
+        if bad:
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":

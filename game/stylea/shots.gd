@@ -13,15 +13,31 @@ extends RefCounted
 ## Cheap: MultiMeshes, one per (row, direction) of a sheet that is in use, made when first needed.
 ## View only: reads the Core's pools, draws no random thing.
 
-## A sheet of `cols` x `rows` equal frames drawn with MultiMeshes.
+## A sheet of `cols` x `rows` equal frames drawn with ONE MultiMesh: every shot is an instance
+## whose custom data says which frame of the sheet it shows (the shader below moves the quad's
+## UV to it). One draw call and one buffer a sheet, whatever the directions in flight (phase 1c;
+## before it a sheet had a MultiMesh per (row, direction), up to 64, each with room for the
+## whole pool). The buffer starts at 32 shots and doubles when a frame needs more, up to the
+## pool's size; it is written once a frame.
 class Layer extends Node2D:
+	const FRAME_SHADER := "shader_type canvas_item;
+uniform vec2 cells = vec2(1.0, 1.0);
+void vertex() {
+	UV = (UV + INSTANCE_CUSTOM.xy) / cells;
+}"
+	const FLOATS := 12
+	const START := 32
+	static var _shader: Shader = null
+
 	var tex: Texture2D
 	var frame := 0
 	var cols := 1
 	var rows := 1
 	var capacity := 0
-	var _mm: Array[MultiMesh] = []
-	var _counts := PackedInt32Array()
+	var _mm: MultiMesh = null
+	var _buf := PackedFloat32Array()
+	var _n := 0
+	var _shown := 0
 
 	func setup(t: Texture2D, frame_px: int, cols_: int, rows_: int, cap: int) -> void:
 		tex = t
@@ -29,56 +45,81 @@ class Layer extends Node2D:
 		cols = cols_
 		rows = rows_
 		capacity = cap
-		_mm.resize(cols * rows)
-		_counts.resize(cols * rows)
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
-	func _make(k: int) -> MultiMesh:
+	func _make() -> void:
 		# (a frame's pixels are the buffer's: 3/4 of a layout unit each)
 		var s := float(frame) / GameView.A_K
-		var u0 := float(k % cols) / cols
-		var u1 := float(k % cols + 1) / cols
-		var v0 := float(k / cols) / rows
-		var v1 := float(k / cols + 1) / rows
 		var arrays := []
 		arrays.resize(Mesh.ARRAY_MAX)
 		arrays[Mesh.ARRAY_VERTEX] = PackedVector2Array([Vector2(-s / 2, -s / 2), Vector2(s / 2, -s / 2), Vector2(s / 2, s / 2), Vector2(-s / 2, s / 2)])
-		arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(u0, v0), Vector2(u1, v0), Vector2(u1, v1), Vector2(u0, v1)])
+		arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
 		arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
 		var quad := ArrayMesh.new()
 		quad.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_2D
-		mm.mesh = quad
-		mm.instance_count = capacity
-		mm.visible_instance_count = 0
+		_mm = MultiMesh.new()
+		_mm.transform_format = MultiMesh.TRANSFORM_2D
+		_mm.use_custom_data = true
+		_mm.mesh = quad
+		# (never smaller than what this frame has already put in the buffer)
+		_mm.instance_count = maxi(mini(START, capacity), _buf.size() / FLOATS)
+		_mm.visible_instance_count = 0
+		if _buf.size() < _mm.instance_count * FLOATS:
+			_buf.resize(_mm.instance_count * FLOATS)
+		if _shader == null:
+			_shader = Shader.new()
+			_shader.code = FRAME_SHADER
+		var mat := ShaderMaterial.new()
+		mat.shader = _shader
+		mat.set_shader_parameter("cells", Vector2(cols, rows))
 		var mmi := MultiMeshInstance2D.new()
-		mmi.multimesh = mm
+		mmi.multimesh = _mm
 		mmi.texture = tex
+		mmi.material = mat
 		mmi.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(mmi)
-		_mm[k] = mm
-		return mm
 
 	func begin() -> void:
-		_counts.fill(0)
+		_n = 0
 
 	## One frame at layout position `pos` (already on the buffer's grid), `scale_` a whole number.
 	func put(pos: Vector2, col: int, row: int = 0, scale_: int = 1) -> void:
-		var k := row * cols + col
-		var n := _counts[k]
-		if n >= capacity:
+		if _n >= capacity:
 			return
-		var mm := _mm[k]
-		if mm == null:
-			mm = _make(k)
-		mm.set_instance_transform_2d(n, Transform2D(0.0, Vector2(scale_, scale_), 0.0, pos))
-		_counts[k] = n + 1
+		var o := _n * FLOATS
+		if o >= _buf.size():
+			_buf.resize(mini(_buf.size() * 2, capacity * FLOATS) if _buf.size() > 0 else mini(START, capacity) * FLOATS)
+		_buf[o] = scale_
+		_buf[o + 1] = 0.0
+		_buf[o + 2] = 0.0
+		_buf[o + 3] = pos.x
+		_buf[o + 4] = 0.0
+		_buf[o + 5] = scale_
+		_buf[o + 6] = 0.0
+		_buf[o + 7] = pos.y
+		_buf[o + 8] = col
+		_buf[o + 9] = row
+		_buf[o + 10] = 0.0
+		_buf[o + 11] = 0.0
+		_n += 1
 
 	func finish() -> void:
-		for k in _mm.size():
-			if _mm[k] != null:
-				_mm[k].visible_instance_count = _counts[k]
+		if _n == 0 and _shown == 0:
+			return
+		if _mm == null:
+			_make()
+		if _n > 0:
+			if _mm.instance_count * FLOATS != _buf.size():
+				_mm.instance_count = _buf.size() / FLOATS
+			_mm.buffer = _buf
+		_mm.visible_instance_count = _n
+		_shown = _n
+
+	func made() -> int:
+		return 1 if _mm != null else 0
+
+	func room() -> int:
+		return _mm.instance_count if _mm != null else 0
 
 
 ## Seconds a shot flies before it has a trail.
@@ -89,6 +130,13 @@ const TRAIL_LONG_SPEED := 64.0
 ## The hand below the body's middle (layout units) and how long a shot takes to rise from it.
 const HAND := 6.0
 const HAND_TIME := 0.16
+const E_HAND := 10.0
+const E_HAND_TIME := 0.2
+## Layout units a new enemy shot is drawn further out along its flight (gone within E_HAND_TIME).
+const E_OUT := 8.0
+## Seconds an enemy's shot is drawn under the figures after it is fired.
+const E_UNDER_TIME := 0.15
+const E_UNDER_UP := 0.24
 ## Ticks a trail's phase is held.
 const PHASE_TICKS := 4
 
@@ -101,6 +149,8 @@ var _p_trails := Node2D.new()
 var _p_faces := Node2D.new()
 var _e_trails := Node2D.new()
 var _e_faces := Node2D.new()
+## The enemy's shots of the first moments: under the figures (in the player's root).
+var _e_young := Node2D.new()
 var _layers := {}
 var _all: Array[Layer] = []
 ## The player's skin in use: its key (main.gd's), its sheet (null: the game draws it), its trail.
@@ -111,12 +161,30 @@ var _p_reach := 24.0
 ## Per enemy-shot drawing layer of the game (main.gd `_eshot_layers`): [face, trail, reach] or null.
 var _e_looks: Array = []
 var _palette := PackedColorArray()
+## The player's skin never turns but looks where it flies (shots.json `face`: "mirror").
+var _p_mirror := false
+## Where the enemy's shots flew a frame ago, on a coarse grid (32 x 32 cells that wrap): one
+## that has company in its cell shows the short streaks, so shots side by side do not hide a face.
+const CROWD_CELL := 22.0
+var _crowd := PackedInt32Array()
+var _crowd_prev := PackedInt32Array()
+## STYLEA_STATS=1 in the environment: prints what the shots and the effects cost, every two
+## seconds (the measurement of phase 1c; `_old` is what the layout before it would have made).
+var _stats := OS.get_environment("STYLEA_STATS") == "1"
+var _old := {}
+var _frames := 0
 
 
 static func open(p: ThemePack) -> StyleShots:
 	var doc := p.style_json("shots.json")
 	if doc.get("shots", {}).is_empty():
 		return null
+	# Who throws what is data (art/stylea/things/fx.py SIDES): with "frame-a" the swapped set
+	# replaces the game's (the player pink, the enemy amber); the code is the same.
+	if str(doc.get("sides", "game")) == "frame-a":
+		var shots: Dictionary = doc["shots"]
+		for rel in doc.get("swap", {}):
+			shots[rel] = doc["swap"][rel]
 	var out := StyleShots.new()
 	out.pack = p
 	out.table = doc
@@ -124,8 +192,11 @@ static func open(p: ThemePack) -> StyleShots:
 	out.enemy_root.name = "StyleShotsEnemy"
 	out.player_root.add_child(out._p_trails)
 	out.player_root.add_child(out._p_faces)
+	out.player_root.add_child(out._e_young)
 	out.enemy_root.add_child(out._e_trails)
 	out.enemy_root.add_child(out._e_faces)
+	out._crowd.resize(1024)
+	out._crowd_prev.resize(1024)
 	return out
 
 
@@ -199,7 +270,9 @@ func set_enemy_looks(rels: Array) -> void:
 			_e_looks.append(null)
 			continue
 		var face := _sheet(str(e["atlas"]), int(e["frame"]), int(e["cols"]), 1, EnemyShotPool.MAX, _e_faces)
-		_e_looks.append([face, _trail_of(e, EnemyShotPool.MAX, _e_trails), float(e.get("reach", 24.0))])
+		# (the same sheet once more under the figures, for a shot that has only just been fired)
+		var young := _sheet(str(e["atlas"]), int(e["frame"]), int(e["cols"]), 1, EnemyShotPool.MAX, _e_young)
+		_e_looks.append([face, _trail_of(e, EnemyShotPool.MAX, _e_trails), float(e.get("reach", 24.0)), young])
 
 
 ## The player's skin: `rel` its picture, `tint` the build's. True when style A draws the shot
@@ -209,6 +282,7 @@ func player_skin(key: String, rel: String, tint: Color) -> bool:
 		_p_key = key
 		var e: Dictionary = table["shots"].get(rel, {})
 		_p_face = null
+		_p_mirror = str(e.get("face", "")) == "mirror"
 		if not e.is_empty():
 			_p_face = _sheet(str(e["atlas"]), int(e["frame"]), int(e["cols"]), 1, ProjectileManager.MAX_ACTIVE, _p_faces, tint)
 		# (a skin the look does not have yet still gets the player's trail)
@@ -221,11 +295,47 @@ func player_skin(key: String, rel: String, tint: Color) -> bool:
 func begin() -> void:
 	for l in _all:
 		l.begin()
+	var t := _crowd_prev
+	_crowd_prev = _crowd
+	_crowd = t
+	_crowd.fill(0)
 
 
 func finish() -> void:
 	for l in _all:
 		l.finish()
+	if _stats:
+		_frames += 1
+		if _frames % 120 == 0:
+			var made := 0
+			var room := 0
+			var shown := 0
+			for l in _all:
+				made += l.made()
+				room += l.room()
+				shown += l._n
+			print("STYLEA_STATS shots: sheets=%d multimeshes=%d instance_room=%d shown=%d | before: multimeshes=%d instance_room=%d | fx: baked=%d cached=%d quads_last_2s=%d" % [_all.size(), made, room, shown, _old.size(), _old_room(), StyleFx.bakes, StyleFx._baked.size(), StyleFx.quads])
+			StyleFx.quads = 0
+
+
+func _old_room() -> int:
+	var n := 0
+	for k in _old:
+		n += int(_old[k])
+	return n
+
+
+func _note(l: Layer, col: int, row: int) -> void:
+	if _stats:
+		_old["%d|%d|%d" % [l.get_instance_id(), col, row]] = l.capacity
+
+
+## Whether a shot at layout position `at` has company (counted a frame ago); it is counted for
+## the next frame.
+func _crowded(at: Vector2) -> bool:
+	var k := (int(at.x / CROWD_CELL) & 31) + (int(at.y / CROWD_CELL) & 31) * 32
+	_crowd[k] += 1
+	return _crowd_prev[k] >= 2
 
 
 ## The trail's row for a shot `age` seconds old at `speed` world units a second, -1 for none.
@@ -251,25 +361,140 @@ func player(at: Vector2, dir: Vector2, frame: int, scale_: int, age: float, spee
 		at.y += HAND * (1.0 - age / HAND_TIME)
 	var p := GameView.snap(at)
 	if _p_face != null:
-		_p_face.put(p, frame % _p_face.cols, 0, scale_)
+		var col := (0 if dir.x >= 0.0 else 1) if _p_mirror else frame % _p_face.cols
+		_p_face.put(p, col, 0, scale_)
+		_note(_p_face, col, 0)
 	if trail and _p_trail != null:
 		var row := _row(age, speed, _p_reach, i, tick)
 		if row >= 0:
 			_p_trail.put(p, SpriteAtlas.frame_for(dir), row, scale_)
+			_note(_p_trail, SpriteAtlas.frame_for(dir), row)
 
 
 ## One enemy shot of the game's drawing layer `look`. False when style A has no picture for it
 ## (the game draws it).
-func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int) -> bool:
+func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, near_hero := false) -> bool:
 	if look < 0 or look >= _e_looks.size() or _e_looks[look] == null:
 		return false
 	var e: Array = _e_looks[look]
+	# (an enemy's shot leaves its hands too, not its face: the Core fires from the body's middle,
+	# which on a style A figure is the face; the picture starts E_HAND layout units lower and is
+	# on its true line within E_HAND_TIME, long before it can reach anyone. View only.)
+	if age < E_HAND_TIME:
+		at.y += E_HAND * (1.0 - age / E_HAND_TIME)
+		# (and a little way out along its own flight, at the hand that threw it: the shots of a
+		# fan start apart on a small circle, not as one slab on the thrower's chest)
+		if vel.length_squared() > 1.0:
+			at += vel.normalized() * E_OUT * (1.0 - age / E_HAND_TIME)
 	var p := GameView.snap(at)
 	var col := SpriteAtlas.frame_for(vel)
-	var face: Layer = e[0]
+	# A shot that has only just been fired is drawn UNDER the figures (gate 1 of phase 1c, Q2: "new
+	# enemy fans hide the boss's wind-up"): a fan comes out from behind the one who threw it, and
+	# his pose stays readable; from E_UNDER_TIME on it is over everything, as danger must be.
+	# (one that flies up the screen is behind its thrower's head a little longer: E_UNDER_UP)
+	var up := vel.y < -0.5 * absf(vel.x)
+	# (never under the hero: a shot fired at him from close by is over everything at once, rule 8)
+	var face: Layer = e[3] if age < (E_UNDER_UP if up else E_UNDER_TIME) and not near_hero else e[0]
+	var crowd := _crowded(at)
 	face.put(p, col % face.cols)
+	_note(face, col % face.cols, 0)
 	if e[1] != null:
 		var row := _row(age, vel.length(), e[2], i, tick)
 		if row >= 0:
+			# (enemy shots side by side: the short streaks)
+			if crowd:
+				row &= 1
 			(e[1] as Layer).put(p, col, row)
+			_note(e[1], col, row)
 	return true
+
+
+# ---------------------------------------------------------------------------- the beam
+## A beam (the laser shapes: the game stretches a picture along the beam's length and turns it
+## to sixteen directions; turned like that a style A beam lost its rim and its tail). Style A
+## draws the sixteen itself, once per (picture, length, tint), from the bands in shots.json
+## `beams`: a pale core, the light cyan, the cyan rim and a row of glow, a rounded head, and a
+## tail that narrows, darkens and breaks into dashes like the other shots' streaks. A slanted
+## direction is drawn on the slope of one in two, as the shots are. null when the look has no
+## bands for `rel`. `tint` (an item's) colours the core only, on the palette.
+static func beam_atlas(p: ThemePack, rel: String, length: int, tint: Color) -> SpriteAtlas:
+	var spec: Dictionary = p.style_json("shots.json").get("beams", {}).get(rel, {})
+	if spec.is_empty() or length < 8:
+		return null
+	var bands: Array[Color] = []
+	for h in spec["bands"]:
+		bands.append(Color(str(h)))
+	if tint != Color.WHITE:
+		bands[0] = StyleFx.nearest(Color(bands[0].r * tint.r, bands[0].g * tint.g, bands[0].b * tint.b))
+	var mark := Color(str(spec["mark"])) if spec.has("mark") else Color(0, 0, 0, 0)
+	var every := int(spec.get("every", 7))
+	var head := float(spec.get("head", 5))
+	var tail := minf(float(spec.get("tail", 30)), length * 0.45)
+	var s := length + 12
+	s += s % 2
+	var img := Image.create_empty(s * SpriteAtlas.FRAMES, s, false, Image.FORMAT_RGBA8)
+	var c := s / 2.0
+	for k in SpriteAtlas.FRAMES:
+		var ang := TAU * k / SpriteAtlas.FRAMES
+		if k % 2 == 1:
+			ang = (k / 4) * PI / 2.0 + (atan(0.5) if k % 4 == 1 else atan(2.0))
+		var dir := Vector2.from_angle(ang)
+		var flat := absf(dir.x) >= absf(dir.y)
+		var span := int(ceil(5.0 / maxf(absf(dir.x), absf(dir.y)))) + 1
+		for u in s:
+			# (the pixels of this column, or row, that the beam can touch)
+			var mid := c + (u + 0.5 - c) * (dir.y / dir.x if flat else dir.x / dir.y)
+			for v in range(maxi(0, int(mid) - span), mini(s, int(mid) + span + 1)):
+				var q := Vector2(u + 0.5 - c, v + 0.5 - c) if flat else Vector2(v + 0.5 - c, u + 0.5 - c)
+				var t := length / 2.0 - q.dot(dir)
+				if t < 0.0 or t > length:
+					continue
+				var off := q.dot(dir.orthogonal())
+				var col := _beam_colour(t, absf(off), float(length), bands, tail, head, mark, every, off > 0.0)
+				if col.a > 0.0:
+					img.set_pixel(k * s + (u if flat else v), v if flat else u, col)
+	var out := SpriteAtlas.new()
+	out.texture = ImageTexture.create_from_image(img)
+	out.frame_size = s
+	out.unit = 1.0 / GameView.A_K
+	return out
+
+
+## The colour of a beam `t` pixels behind its head and `d` off its middle line (alpha 0: none).
+## The same rule as art/stylea/things/fx.py `beam_colour`.
+## `low`: on the lower (or right) side of the middle line. A SHORT beam (a bolt, under BOLT
+## pixels) has no room for the marks along it: it gets a one-pixel line of the mark's colour
+## down one side of its core instead, from behind its head into its tail (gate 1 of phase 1c:
+## "the beam item's bolts are plain capsules with no motif").
+const BOLT := 48.0
+static func _beam_colour(t: float, d: float, length: float, bands: Array[Color], tail: float, head: float, mark: Color, every: int, low: bool = false) -> Color:
+	var none := Color(0, 0, 0, 0)
+	var half := 4.0
+	var back := length - t
+	if t < head:
+		half = 4.0 * sqrt(maxf(0.0, 1.0 - pow((head - t) / head, 2.0))) + 0.4
+		if d >= half:
+			return none
+		var hb := mini(3, int(d / half * 4.0))
+		return Color.WHITE if hb == 0 else bands[hb]
+	if back < tail:
+		var f := back / tail
+		half = 1.0 + 3.0 * f
+		if f < 0.6 and (int(back) % 7) >= (2 + int(f * 7.0)):
+			return none
+		if d >= half:
+			return none
+		if length < BOLT and low and d < 1.0 and f >= 0.3 and mark.a > 0.0:
+			return mark
+		return bands[mini(3, int(d / half * 4.0) + (2 if f < 0.3 else (1 if f < 0.65 else 0)))]
+	if d >= half:
+		return none
+	var band := mini(3, int(d))
+	if length < BOLT:
+		if band == 0 and low and mark.a > 0.0 and t >= head + 1.0:
+			return mark
+	elif band == 0 and mark.a > 0.0 and every > 0 and t >= head + 4.0 and back >= tail + 3.0 and int(t) % every == 0:
+		return mark
+	if band == 0 and t < head + 3.0:
+		return Color.WHITE
+	return bands[band]

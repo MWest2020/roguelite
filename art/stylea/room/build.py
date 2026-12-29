@@ -53,7 +53,9 @@ BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]],
 def snap(img: np.ndarray, dither: float = 0.0, allow: np.ndarray | None = None) -> np.ndarray:
     """Every pixel to its nearest palette colour (Lab). `dither`: an ordered 4 x 4 pattern of this
     many lightness steps first (rooms' light only). `allow`: only these palette colours."""
-    pal = PAL if allow is None else allow
+    # (a piece cut from a generated sheet keeps to the palette's first 96 colours: the seven
+    # appended in phase 1c are the room's light and wall, drawn here by name, and no furniture's)
+    pal = PAL[:96] if allow is None else allow
     pl = _lab(pal)
     lab = _lab(img[..., :3])
     if dither > 0.0:
@@ -259,7 +261,7 @@ TILE = (32, 28)
 C = {k: rgb(v) for k, v in {
     "void": "#0E1B23", "trim": "#213845", "trim_hi": "#2D4A54", "wall": "#677072", "wall_worn": "#53595E", "wall_hi": "#828C91",
     "wall_shade": "#415161", "skirt_hi": "#415161", "skirt": "#2B3140", "skirt_lo": "#1E2230", "joint": "#213845", "joint_dark": "#15242D", "tile": "#284350",
-    "tile_dark": "#213845", "tile_hi": "#2D4A54",
+    "tile_dark": "#213845", "tile_hi": "#2D4A54", "wall_mid": "#5B6D74",
 }.items()}
 # What hangs on the back wall per base: [piece, x of its middle, y of its top]. Between the wall
 # furniture the game stands there (game/room_view.gd BACK_WALL_DECOR) and beside the door.
@@ -278,28 +280,38 @@ def _hash(x: int, y: int, k: int = 0) -> int:
     return (v ^ (v >> 16)) & 0xFFFF
 
 
-def _wobble(y: int, k: int) -> float:
-    """A slow ragged offset along a wall's height: two scales of value noise, -1 to 1."""
-    def at(step: int, salt: int) -> float:
-        a, f = divmod(y, step)
-        v0, v1 = _hash(a, salt, k) / 65535.0, _hash(a + 1, salt, k) / 65535.0
-        return v0 + (v1 - v0) * f / step
-    return (at(9, 41) * 0.65 + at(3, 43) * 0.35) * 2.0 - 1.0
+# The back wall's shading: darker towards its two corners and under the ceiling, in flat steps
+# (plaster, its mid tone, worn, shade) with a seam of two pixels of a regular checker between
+# two steps, straight down the corner (the gate's round 5: "large jagged patches read as damage;
+# a short, regular dither seam that follows the corner").
+# [distance from the side wall where the step ends, its colour], the last one is the plaster.
+WALL_CORNER = [(4, "wall_shade"), (12, "wall_worn"), (28, "wall_mid")]
+# The rows under the ceiling in the mid tone (the game's HUD bar covers the wall down to row 24).
+WALL_TOP_SHADE = 28
 
 
 def wall_tone(x: int, y: int, variant: int) -> tuple:
-    """The back wall's tone at a pixel: worn darker towards the nearer corner, more so under the
-    ceiling, behind an edge that wanders and frays (single pixels flip within two of it)."""
+    """The back wall's tone at a pixel (see WALL_CORNER)."""
     d = min(x - SIDE, W - SIDE - 1 - x)
-    side = 0 if x < W // 2 else 1
-    up = (WALL_FOOT - y) * 0.55
-    fray = (_hash(x, y, 47) % 5) - 2
-    e1 = 58 + up + _wobble(y, 3 + side + variant * 2) * 16
-    e2 = 20 + up * 0.6 + _wobble(y, 13 + side + variant * 2) * 9
-    if d + fray < e2:
-        return C["wall_shade"]
-    if d + fray < e1:
-        return C["wall_worn"]
+    check = (x + y) % 2 == 0
+    prev = None
+    for end, name in WALL_CORNER:
+        if d < end:
+            return C[name]
+        if d < end + 2:
+            nxt = WALL_CORNER[WALL_CORNER.index((end, name)) + 1][1] if (end, name) != WALL_CORNER[-1] else "wall"
+            if nxt == "wall" and y < WALL_TOP_SHADE:
+                nxt = "wall_mid"
+            return C[name] if check else C[nxt]
+        prev = name
+    if y < WALL_TOP_SHADE:
+        return C["wall_mid"]
+    if y < WALL_TOP_SHADE + 2:
+        return C["wall_mid"] if check else C["wall"]
+    # A few faint runs in the plaster under the ceiling's shade: one pixel wide, the mid tone, a
+    # regular rhythm (every 46 pixels, a hashed length), never near a corner.
+    if (x - SIDE) % 46 == 17 + (variant * 9) % 23 and y < WALL_TOP_SHADE + 2 + 5 + _hash(x, variant, 51) % 9:
+        return C["wall_mid"]
     return C["wall"]
 
 
@@ -386,24 +398,50 @@ def base(variant: int, wall: dict) -> np.ndarray:
     img[WALL_FOOT - 7, SIDE:W - SIDE] = C["skirt_hi"]
     img[WALL_FOOT - 6:WALL_FOOT - 1, SIDE:W - SIDE] = C["skirt"]
     img[WALL_FOOT - 1:WALL_FOOT + 1, SIDE:W - SIDE] = C["skirt_lo"]
-    # The floor: the frame's tiles, all of one value with a fine grain; one tile in seven is worn
-    # (more grain, no flat darker tile: those made a patchwork). The shadow along the wall, the
-    # dark corners and every glow are the light pass's, not the picture's.
+    # The floor: the frame's tiles with a fine grain; one tile in seven is worn (more grain), one
+    # in nine a touch lighter all over (the bevel's tone: the frame's tiles differ a little in
+    # value; a flat darker tile made a patchwork). The shadow along the wall, the dark corners,
+    # the lighter middle and every glow are the light pass's, not the picture's.
     for y in range(WALL_FOOT + 1, FRONT):
         for x in range(SIDE, W - SIDE):
             tx, ty = (x - SIDE) // TILE[0], (y - WALL_FOOT - 1) // TILE[1]
             ix, iy = (x - SIDE) % TILE[0], (y - WALL_FOOT - 1) % TILE[1]
             worn = (_hash(tx, ty, variant) % 7) == 0
+            light = (_hash(tx, ty, 61 + variant) % 9) == 0
             # (a slight difference from tile to tile: one in four has lost its bevel's light)
             dull = (_hash(tx, ty, 31 + variant) % 4) == 0
-            c = C["tile"]
+            c = C["tile_hi"] if light else C["tile"]
             if ix == 0 or iy == 0:
                 c = C["joint"]
-            elif (ix == 1 or iy == 1) and not dull:
+            elif (ix == 1 or iy == 1) and not dull and not light:
                 c = C["tile_hi"]
             elif _hash(x, y, 7 + variant) % (23 if worn else 67) == 0:
-                c = C["tile_dark"]
+                c = C["tile"] if light else C["tile_dark"]
             img[y, x] = c
+    # Scuffs where chairs rolled: two or three short parallel strokes a step darker, inside one
+    # tile, and a few rubbed spots a touch lighter. Seven and five per room, never on a joint.
+    def inside_tile(x: int, y: int) -> bool:
+        return SIDE < x < W - SIDE - 1 and WALL_FOOT + 1 < y < FRONT - 1 and (x - SIDE) % TILE[0] > 1 and (y - WALL_FOOT - 1) % TILE[1] > 1
+    for k in range(7):
+        tx, ty = _hash(k, variant, 71) % 19, _hash(k, variant, 72) % 9
+        x0 = SIDE + tx * TILE[0] + 5 + _hash(k, variant, 73) % 12
+        y0 = WALL_FOOT + 1 + ty * TILE[1] + 6 + _hash(k, variant, 74) % 12
+        up = 1 if _hash(k, variant, 75) % 2 else -1
+        for line in range(2 + _hash(k, variant, 76) % 2):
+            for i in range(5 + _hash(k + line, variant, 77) % 5):
+                x, y = x0 + i + line * 2, y0 + line * 3 + up * (i // 2)
+                if inside_tile(x, y) and (x - SIDE) // TILE[0] == tx and (y - WALL_FOOT - 1) // TILE[1] == ty:
+                    img[y, x] = C["tile_dark"]
+    for k in range(5):
+        tx, ty = _hash(k, variant, 81) % 19, _hash(k, variant, 82) % 9
+        x0 = SIDE + tx * TILE[0] + 6 + _hash(k, variant, 83) % 12
+        y0 = WALL_FOOT + 1 + ty * TILE[1] + 6 + _hash(k, variant, 84) % 10
+        for j in range(5):
+            w0 = (2, 5, 7, 6, 3)[j] + _hash(k, j, 85 + variant) % 2
+            for i in range(w0):
+                x, y = x0 + i + (2, 1, 0, 0, 1)[j], y0 + j
+                if inside_tile(x, y) and tuple(img[y, x]) == C["tile"]:
+                    img[y, x] = C["tile_hi"]
     # A few short cracks, each inside one tile: a step darker than the tile, a lighter lower edge.
     for k in range(4):
         tx, ty = _hash(k, variant, 21) % 19, _hash(k, variant, 22) % 9
@@ -441,49 +479,73 @@ def put(img: np.ndarray, s: np.ndarray, x: int, y: int) -> None:
 # ---------------------------------------------------------------- doors and the front strip
 
 # The way on, from the dark of the wall to the light in the opening (flat steps, no dither).
-V = [rgb(c) for c in ("#0B0E14", "#24163F", "#3F2578", "#6B3FD8", "#B14DFF", "#D9B0FF")]
-DOOR = {k: rgb(v) for k, v in {"frame": "#53595E", "leaf": "#3A3F4E", "leaf_hi": "#415161", "leaf_lo": "#2B3140", "lock": "#E5484D", "lock_lo": "#9E2A36"}.items()}
+# (7: the dark a step in from the opening; 8 and 9: the light's own floor tones, art/stylea/palette.py LIGHT)
+V = [rgb(c) for c in ("#0B0E14", "#24163F", "#3F2578", "#6B3FD8", "#B14DFF", "#D9B0FF", "#0B0E14", "#14121C", "#624C8C", "#9558C0")]
+DOOR = {k: rgb(v) for k, v in {"frame": "#53595E", "post_hi": "#828C91", "leaf": "#3A3F4E", "leaf_hi": "#415161", "leaf_lo": "#2B3140", "panel": "#56607A", "lock": "#E5484D", "lock_lo": "#9E2A36"}.items()}
 
 
 def side_door(open_: bool) -> np.ndarray:
-    """The door in the left wall (16 x 44; the right one is this mirrored): seen from above, a
-    slab in the wall's thickness; open, the way on glows violet, as the frame's door does."""
+    """The door in the left wall (16 x 44; the right one is this mirrored), seen from above in
+    the wall's thickness: a frame (a post at each end of the opening), a sill on the room's
+    side, and between the posts either the leaf (two recessed panels and the lock) or, open, the
+    way through: dark inside, with one lit edge of floor at the sill, where the light of the way
+    on reaches (the gate's round 5: "flat colour bars, neon strips, not openings")."""
     s = np.zeros((44, 16, 4), np.uint8)
     s[..., 3] = 255
     s[..., :3] = INK
-    s[1:-1, 1:15, :3] = DOOR["frame"]
+    # The posts: four rows each, lit from the top left.
+    for y0 in (0, 39):
+        s[y0 + 1:y0 + 4, 1:15, :3] = DOOR["frame"]
+        s[y0 + 1, 1:15, :3] = DOOR["post_hi"]
+        s[y0 + 3, 1:15, :3] = DOOR["leaf_hi"]
+    # The sill: two columns on the room's side.
+    s[5:39, 14, :3] = DOOR["leaf_hi"]
+    s[5:39, 15, :3] = DOOR["leaf_lo"]
     if open_:
-        for y in range(3, 41):
-            for x in range(1, 15):
-                s[y, x, :3] = V[(1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5)[x]]
-        s[2, 1:15, :3] = INK
-        s[41, 1:15, :3] = INK
+        for x in range(1, 14):
+            s[5:39, x, :3] = V[(0, 0, 0, 0, 0, 0, 0, 0, 7, 7, 1, 1, 8, 9)[x]]
     else:
-        s[3:41, 4:13, :3] = DOOR["leaf"]
-        s[3:41, 4, :3] = DOOR["leaf_hi"]
-        s[3:41, 12, :3] = DOOR["leaf_lo"]
-        s[21:23, 4:13, :3] = INK
-        s[19:25, 7:10, :3] = DOOR["lock_lo"]
-        s[20:24, 8, :3] = DOOR["lock"]
+        s[5:39, 1:3, :3] = V[0]
+        s[5:39, 3:13, :3] = DOOR["leaf"]
+        s[5:39, 3, :3] = DOOR["leaf_hi"]
+        s[5:39, 12, :3] = DOOR["leaf_lo"]
+        s[5:39, 13, :3] = INK
+        for y0, y1 in ((7, 20), (24, 37)):
+            s[y0:y1, 5:11, :3] = DOOR["leaf_lo"]
+            s[y0 + 1:y1, 6:11, :3] = DOOR["panel"]
+            s[y1 - 1, 6:11, :3] = DOOR["leaf_hi"]
+        s[21:23, 3:13, :3] = INK
+        s[20:24, 10:13, :3] = DOOR["lock_lo"]
+        s[21:23, 11, :3] = DOOR["lock"]
     return s
 
 
 def front_door(open_: bool) -> np.ndarray:
-    """The door in the front strip (48 x 8): we look down on its top edge."""
+    """The door in the front strip (48 x 8): we look down on the front wall's top. A post at
+    each end, the sill along the room's side, and between the posts the leaf's top edge with its
+    lock or, open, the way through: one lit edge of floor at the sill, dark below it."""
     s = np.zeros((8, 48, 4), np.uint8)
     s[..., 3] = 255
     s[..., :3] = INK
-    s[1:, 1:47, :3] = DOOR["frame"]
+    for x0 in (0, 43):
+        s[1:8, x0 + 1:x0 + 4, :3] = DOOR["frame"]
+        s[1:8, x0 + 1, :3] = DOOR["post_hi"]
+        s[1:8, x0 + 3, :3] = DOOR["leaf_hi"]
+    s[0, 5:43, :3] = DOOR["leaf_lo"]
+    s[1, 5:43, :3] = DOOR["leaf_hi"]
     if open_:
-        for y in range(1, 8):
-            for x in range(4, 44):
-                s[y, x, :3] = V[(5, 5, 4, 4, 3, 3, 2, 2)[y]]
+        for y in range(2, 8):
+            s[y, 5:43, :3] = V[(0, 0, 9, 8, 1, 7, 0, 0)[y]]
     else:
-        s[2:, 4:44, :3] = DOOR["leaf"]
-        s[2, 4:44, :3] = DOOR["leaf_hi"]
+        s[2:, 5:43, :3] = DOOR["leaf"]
+        s[2, 5:43, :3] = DOOR["leaf_hi"]
+        s[4:, 7:22, :3] = DOOR["panel"]
+        s[4:, 26:41, :3] = DOOR["panel"]
+        s[4, 7:22, :3] = DOOR["leaf_lo"]
+        s[4, 26:41, :3] = DOOR["leaf_lo"]
         s[2:, 23:25, :3] = INK
-        s[4:7, 21:27, :3] = DOOR["lock_lo"]
-        s[5, 22:26, :3] = DOOR["lock"]
+        s[3:6, 21:27, :3] = DOOR["lock_lo"]
+        s[4, 22:26, :3] = DOOR["lock"]
     return s
 
 

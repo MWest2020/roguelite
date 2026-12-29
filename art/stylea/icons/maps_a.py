@@ -556,23 +556,19 @@ ppppkkkkkpppp
 ....PPPPP""",
     # Box of Rubber Bands: an open cardboard box seen from above, loose bands in it, one hanging over the edge.
     "elastiek": """
-.bbbbbbbbbbbbbbbbbbbb.
-bBBBBBBBBBBBBBBBBBBBBb
-bBBBooooooBBBBBBBBBBBb
-bBBooooooooOOOOOOOBBBb
-bBooBBBBBBooOOOOOOOBBb
-bBooBBBBBOooBBBBBBOOBb
-bBooBBBBBOooBBBBBBOOBb
-bBBooooooooBBBoooooOBb
-bBBBooooooOOOooOOOooBb
-bBBBBBBBBBBOooOOOOBoob
-bBBBBBBBBBBBooBBBBBoob
-bBBBBBBBBBBBooBBBBBoob
-bbbbbbbbbbbboobbbbboob
-bbbbbbbbbbbbboobbboobb
-bbbbbbbbbbbbbbooooobbb
-bbbbbbbbbbbbbbbbbbbbbb
-BBBBBBBBBBBBBBBBBBBBBB""",
+....oooooo............
+...ooooooooOOOOOOO....
+..oo......ooOOOOOOO...
+..oo.....Ooo......OO..
+..oo.....Ooo......OO..
+...oooooooo...oooooO..
+....ooooooOOOooOOOoo..
+...........OooOOOO.oo.
+............oo.....oo.
+............oo.....oo.
+............oo.....oo.
+.............oo...oo..
+..............ooooo...""",
     # Escalation: an alarm beacon going off.
     "escalatie": """
 ..o......oo......o..
@@ -649,33 +645,32 @@ ff..fffffffffffffffff
 ......ffffffffffffff""",
     # Split Keyboard: two halves angled apart, big red keys, a thumb key each, the cable between them.
     "gesplitst-toetsenbord": """
-.......gggggggg.......
-......gg......gg......
-......eeee..eeee......
-...eeeerre..erreeee...
-eeeerrerre..errerreeee
-errerreeee..eeeerrerre
-erreeeerre..erreeeerre
-eeeerrerre..errerreeee
-errerreeee..eeeerrerre
-erreeerrre..errreeerre
-eeeeeerrre..errreeeeee
-eeeeeeEEEE..EEEEeeeeee
-eeeEEE..........EEEeee
-EEE................EEE""",
+..eeeeeeee..eeeeeeee..
+..errerrre..errrerre..
+..errerrre..errrerre..
+..eeeeeeee..eeeeeeee..
+..eeeeeeee....eeeeeeee..
+..errerrre....errrerre..
+..errerrre....errrerre..
+..eeeeeeee....eeeeeeee..
+.eeeeeeee......eeeeeeee.
+.errrrrre......errrrrre.
+.errrrrreg....gerrrrrre.
+.eeeeeeee.g..g.eeeeeeee.
+.EEEEEEEE..gg..EEEEEEEE.""",
     # Fibre Optic: a grey cable bending up, cut, four glass strands fanning out and lit orange to their white tips.
     "glasvezel": """
 ..........ww
 ..........ww...ww
 ..........o....ww
+..........o....o
 ..........o...o
-..........o..o
-..........o.o.....ww
+..........o.oo....ww
 ..........oo.ooooww
 .........gggg
 ........dddd.o
 ........oooo..oo
-........oooo....ooww
+........oooo...oooww
 ........dddd......ww
 ........dddd
 ........dddd
@@ -751,26 +746,25 @@ nnnnppppnnnnnnppnnnn
 ....NNNNNNNNNNNN....""",
     # Handset on a Coiled Cord: a red handset, the coiled cord hanging in thick slanted turns.
     "hoorn-krulsnoer": """
-..rrrrrrrrrrrrrrrr
-.rrrrrrrrrrrrrrrrrr
+..rrrrrrrrrrrrrrrr..
+.rrrrrrrrrrrrrrrrrr.
 rrrrwrrrrrrrrrrrrrrr
 rrrrrrrrrrrrrrrrrrrr
+rrrrrrRRRRRRRRrrrrrr
 rrrrrr........rrrrrr
 rrrrrr........rrrrrr
-rrrrr..........rrrrr
-.RRR............RRR
-.................gg
-................ggggg
-...............ggggg
-.
-................ggggg
-...............ggggg
-.
-................ggggg
-...............ggggg
-.
-................ggggg
-...............ggggg""",
+rrrrrr........rrrrrr
+.rrrr..........rrrr.
+.RRRR..........RRRR.
+...............gg...
+.............gggg...
+............gg......
+.............gggg...
+................gg..
+.............gggg...
+............gg......
+.............gggg...
+................gg..""",
     # Hosts File: a sheet with addresses and names, the green globe it answers for at its corner.
     "hosts-bestand": """
 pppppppppppp
@@ -796,22 +790,17 @@ PPPPPPPPPnnpnnpnn
 ...........nnnn""",
     # Hoverboard: two big wheels at the ends, the deck with two foot pads and its pinched middle, teal glow under it.
     "hoverboard": """
-...................dd
-..................dddd
-................nndgdd
-.............nnnnndgdd
-.dd......n..nnnngndddd
-dddd..nnnnnnnggggndddd
-dgddnnnnnnnnngggGndddd
-dgddnngggnnnnGGGnndddd
-ddddnggggnnnnnnnNNdddd
-ddddngGGGnnnnNNNN.dddd
-ddddnGnnnN..NNNNt.dddd
-ddddnnNNN....ttt...dd
-ddddNNNNN.....tt
-dddd.Nttt
-dddd.ttt
-.dd""",
+.dddd............dddd.
+dddddd..........dddddd
+dddddd..........dddddd
+ddggddnnnnnnnnnnddggdd
+ddggddngggnngggnddggdd
+ddggddngggnngggnddggdd
+ddggddnnnnnnnnnnddggdd
+ddddddNNNNNNNNNNdddddd
+dddddd.tt.tt.tt.dddddd
+dddddd..........dddddd
+.DDDD............DDDD.""",
     # Onboarding Pass: a pass on its clip, a blue head, a big portrait.
     "inwerkkaart": """
 .......gggggg.......

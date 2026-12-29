@@ -35,3 +35,19 @@ boxes, the look-alike groups parted by silhouette, the Second Shadow now a slant
 and 12 of the 17 statuses (Lag a snail, Overheated a flame, CC'd two envelopes, Paper Jam a
 sheet stuck in a slot, Kernel Panic a blue screen, a hook through a heart, two heads at a
 table, and smaller fixes). That second set has not been through a second independent review.
+
+## Phase 1c hand pass (29 Dec 2026)
+
+After the fifth gate round (icons 8.1 and 7) these were drawn again, in the maps only, by the
+same rules and with no generated picture: the Split Keyboard (two keyed halves tented apart on
+a cable), the Dirty Whiteboard Eraser (a felt block with a grip, dust behind it), the Handset on
+a Curly Cord (two cups and a coil), Gills (a face with feathered gills at both sides), the
+Second Shadow and its two looks (a dark far side), the three look-alike keyboards (Clicky: one
+key popping up; Five-Kilo: a thick slab with a cast carrying handle; Mechanical: two tall caps,
+a bare switch with its cross stem and the third cap in the air), the Limp Castor (one wheel in its fork, no chair), Rubber Bands (no
+box), Eyes Everywhere (one cluster), the Steel Ruler (diagonal, with ticks), the Hoverboard and
+the Hole Punch (simpler), Fibre (its sparks joined to their strands); and the statuses Paper Jam
+(a zigzag sheet in the slot, a red light), Stuck in a Meeting (two people at a table), Corrupted
+(a screen torn in two), Social Engineered (a plain heart), CC'd and Frozen Screen (a dark
+step). Coffee Spilled stays a brown drop: its colour is coffee (theme.json `statusColors`).
+Not changed: the Membrane Wings' bottom outline (the build draws every outline one pixel).
