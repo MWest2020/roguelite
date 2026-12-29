@@ -599,7 +599,7 @@ def main() -> None:
             step(sizes)
         except SystemExit as e:
             print(f"  skipped {step.__name__}: {e}")
-    title()
+    # (the title picture is built from the room kit now: art/stylea/room/title.py)
     (HERE / "sizes.json").write_text(json.dumps({
         "_doc": "Written by build.py: per generated prop the piece as read on the sheet's grid (w, h) and the footprint it was brought to by dropping or doubling whole rows and columns.",
         "fitted": sizes}, indent=1) + "\n")
