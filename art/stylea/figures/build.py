@@ -2019,6 +2019,45 @@ def build_figure(fid, palette, check):
     return meta
 
 
+# Phase 3 (floor 2 gate r4: "long idle holds read as stopped frames"; the breath was one pixel every 0.6 s): figures whose
+# idle is the ready stance and its breath get two more drawings by rule, the same two with the body above the hips a
+# pixel over (a weight shift: head, shoulders, arms and what the hands hold), so the idle is four drawings in 1.2 s:
+# rest, breath, rest shifted, breath shifted. Heroes keep theirs (their worn items have anchors per column); a figure
+# with an idle of its own (a thing that pulses) keeps its own; fixes "idle_sway": false opts out.
+SWAY_HIP = 0.42
+
+
+def idle_cycle(fid, meta):
+    fx_path = HERE / "fixes" / f"{fid}.json"
+    fx = json.loads(fx_path.read_text()) if fx_path.exists() else {}
+    if meta.get("class") not in ("colleague", "boss") or fx.get("idle_sway", True) is False:
+        return
+    if list(meta["clips"].get("idle", [])) != [8, 9] or any(k.startswith("clips_") and "idle" in v for k, v in meta.items() if isinstance(v, dict)):
+        return
+    cw, ch = meta["cell"]
+    fxp, fyp = meta["foot"]
+    n = int(meta.get("cols", 25))
+    hip = fyp - int(round(meta.get("height", 50) * SWAY_HIP))
+
+    def widen(path):
+        px = np.asarray(Image.open(path).convert("RGBA"))
+        out = np.zeros((px.shape[0], px.shape[1] + 2 * cw, 4), np.uint8)
+        out[:, :px.shape[1]] = px
+        for i, src in enumerate((8, 9)):
+            for r in range(px.shape[0] // ch):
+                cell = px[r * ch:(r + 1) * ch, src * cw:(src + 1) * cw].copy()
+                moved = np.zeros_like(cell)
+                moved[hip:] = cell[hip:]
+                moved[:hip, 1:] = cell[:hip, :-1]
+                out[r * ch:(r + 1) * ch, (n + i) * cw:(n + i + 1) * cw] = moved
+        Image.fromarray(out, "RGBA").save(path, optimize=True)
+    for rel in (meta["sheet"], meta.get("glow")):
+        if rel:
+            widen(OUT / rel)
+    meta["cols"] = n + 2
+    meta["clips"]["idle"] = [8, 9, n, n + 1]
+
+
 def grow_figure(fid, meta):
     """Phase 1d (the gate: "the bosses are the size of a colleague"): fixes "grow": {"rows": [h, ...]} doubles the rows
     that lie h pixels above the foot line (legs and body, never the head) in every cell of the figure's sheets (main, glow,
@@ -2152,6 +2191,7 @@ def main():
             gfx = HERE / "fixes" / f"{fid}.json"
             data["figures"][fid] = group_mod.compose(fid, parts_meta, json.loads(gfx.read_text()) if gfx.exists() else {})
             grow_figure(fid, data["figures"][fid])
+            idle_cycle(fid, data["figures"][fid])
             if check:
                 write_check(fid, Image.open(OUT / data["figures"][fid]["sheet"]).convert("RGBA"), data["figures"][fid], check)
             continue
@@ -2164,6 +2204,7 @@ def main():
             continue
         data["figures"][fid] = meta
         grow_figure(fid, data["figures"][fid])
+        idle_cycle(fid, data["figures"][fid])
     data["figures"] = {k: data["figures"][k] for k in FIGURES if k in data["figures"] and FIGURES[k] != "part"}
     path.write_text(json.dumps(data, indent=1) + "\n")
     # Phase 2: the skins made by rule from the finished sheets (corruption stage 1, a boss's late phase).

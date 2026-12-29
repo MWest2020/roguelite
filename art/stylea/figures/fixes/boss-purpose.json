@@ -1846,46 +1846,6 @@
    "cap": "#3A3F4E"
   },
   {
-   "tag": "spin",
-   "sheet": "moves",
-   "op": "cell",
-   "to": [
-    0,
-    46
-   ],
-   "from": [
-    0,
-    47
-   ],
-   "_doc": "viral_bounce: the blow's second drawing is the other side of the spin (the tablet out to the left), so the long bounce alternates the two sides every four ticks instead of holding one pose"
-  },
-  {
-   "tag": "spin",
-   "sheet": "moves",
-   "op": "cell",
-   "to": [
-    1,
-    46
-   ],
-   "from": [
-    1,
-    47
-   ]
-  },
-  {
-   "tag": "spin",
-   "sheet": "moves",
-   "op": "cell",
-   "to": [
-    2,
-    46
-   ],
-   "from": [
-    2,
-    47
-   ]
-  },
-  {
    "op": "screen",
    "colours": [
     "#FFFFFF",
@@ -3852,6 +3812,299 @@
     "a": "#A8F0FF",
     "b": "#2DE2C4"
    }
+  },
+  {
+   "tag": "bounce-hold",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    0,
+    46
+   ],
+   "from": [
+    0,
+    45
+   ],
+   "by": [
+    1,
+    0
+   ],
+   "_doc": "phase 3 (f4 gate r3: the grey phase's bounce strobed left and right): the long flight alternates its blow with the same drawing a pixel on (a held pose that trembles), no longer the other side of the spin (op spin, phase 2), which flipped the tablet, the eyes and the facing every four ticks"
+  },
+  {
+   "tag": "bounce-hold",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    1,
+    46
+   ],
+   "from": [
+    1,
+    45
+   ],
+   "by": [
+    1,
+    0
+   ]
+  },
+  {
+   "tag": "bounce-hold",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    2,
+    46
+   ],
+   "from": [
+    2,
+    45
+   ],
+   "by": [
+    1,
+    0
+   ]
+  },
+  {
+   "tag": "eyes-act",
+   "op": "cyan_eyes",
+   "at": [
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     18
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "box": [
+    -24,
+    -84,
+    24,
+    -38
+   ],
+   "_doc": "phase 3 (f4 gate r3: two characters): the main sheet's windups, blows and hits had white eyes where the walk and the moves have the possessed cyan; the freed drawings (14, 15) keep his own"
+  },
+  {
+   "tag": "eyes-act",
+   "op": "art",
+   "at": [
+    1,
+    12
+   ],
+   "pt": [
+    -12,
+    -48
+   ],
+   "rows": [
+    "aaaa",
+    "bbbb"
+   ],
+   "key": {
+    "a": "#A8F0FF",
+    "b": "#2DE2C4"
+   },
+   "_doc": "the recovery and the way out of the blow came with his own grey eyes (cyan_eyes found no pair under the dark brows): painted, as the walk's (pre-grow coordinates)"
+  },
+  {
+   "tag": "eyes-act",
+   "op": "art",
+   "at": [
+    1,
+    12
+   ],
+   "pt": [
+    -2,
+    -48
+   ],
+   "rows": [
+    "aaa",
+    "bbb"
+   ],
+   "key": {
+    "a": "#A8F0FF",
+    "b": "#2DE2C4"
+   }
+  },
+  {
+   "tag": "eyes-act",
+   "op": "art",
+   "at": [
+    1,
+    20
+   ],
+   "pt": [
+    -11,
+    -50
+   ],
+   "rows": [
+    "aaaa",
+    "bbbb"
+   ],
+   "key": {
+    "a": "#A8F0FF",
+    "b": "#2DE2C4"
+   }
+  },
+  {
+   "tag": "eyes-act",
+   "op": "art",
+   "at": [
+    1,
+    20
+   ],
+   "pt": [
+    -2,
+    -50
+   ],
+   "rows": [
+    "aaaa",
+    "bbbb"
+   ],
+   "key": {
+    "a": "#A8F0FF",
+    "b": "#2DE2C4"
+   }
+  },
+  {
+   "tag": "eyes-act",
+   "op": "recolour",
+   "at": [
+    0,
+    12
+   ],
+   "box": [
+    16,
+    -43,
+    32,
+    -37
+   ],
+   "map": {
+    "#FFFFFF": "#2DE2C4",
+    "#C4C8CC": "#2DE2C4",
+    "#DCE6EC": "#A8F0FF",
+    "#99AFBA": "#A8F0FF"
+   }
+  },
+  {
+   "tag": "eyes-act",
+   "sheet": "moves",
+   "op": "recolour",
+   "at": [
+    0,
+    47
+   ],
+   "box": [
+    0,
+    -70,
+    26,
+    -50
+   ],
+   "map": {
+    "#FFFFFF": "#A8F0FF",
+    "#F4F1E8": "#A8F0FF",
+    "#DCE6EC": "#A8F0FF",
+    "#99AFBA": "#2DE2C4",
+    "#C4C8CC": "#2DE2C4"
+   },
+   "_doc": "viral_bounce's way out from the side: white eyes to the possessed cyan (no tablet in this box)"
   }
  ],
  "drift": {

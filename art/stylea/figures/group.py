@@ -48,10 +48,12 @@ GROUPS = {
     "boss-picket": {
         "parts": ["picket-drum", "picket-mega", "picket-green"],
         # (each part's foot point from the group's, buffer pixels, per row)
-        "dx": {"s": [-40, 0, 40], "d": [-33, 0, 33], "u": [-33, 0, 33]},
+        # (phase 3: in the side row the speaker walks at the head of the file, his megaphone forward and clear; it
+        # pointed into the back of the marcher in green, f4 gate r3)
+        "dx": {"s": [-44, 44, 0], "d": [-33, 0, 33], "u": [-33, 0, 33]},
         "dy": {"s": [0, 0, 0], "d": [0, 0, 0], "u": [0, 0, 0]},
         # (drawn back to front; the speaker in front in the front row, behind in the back row)
-        "order": {"s": [0, 1, 2], "d": [0, 2, 1], "u": [1, 0, 2]},
+        "order": {"s": [0, 2, 1], "d": [0, 2, 1], "u": [1, 0, 2]},
         # (parts drawn mirrored in a row: the bearers' back rows, so the raised fist is on the outside)
         "flip": {"u": [0, 1, 2]},
         # (which parts carry a pole, and on which side of their head the fist is looked for ("any": either side): the
@@ -65,6 +67,10 @@ GROUPS = {
 }
 TILT = 14
 SLIDE = 3
+LIFT = 4
+# The drummer's stick through a march's four beats (front and back): on the drum as the left knee comes up (his blow's
+# contact, column 11), resting (the stance), raised as the right knee comes up (the blow's pull-back, 10), resting.
+DRUM_BEAT = {"picket-drum": {0: 11, 2: 10}}
 # The group's own strike and the rest of its main sheet: per column the part column each marcher shows
 # ("c": the column itself; "rest": the ready stance and its breath, alternating with the column).
 MAIN_ROLE = {"strike_by": 1}
@@ -75,8 +81,12 @@ BLOW = WIND + STRIKE + RECOVER
 # A bearer's windup that keeps his fist on the pole: the ready stance two and three pixels lower (the build's 21 and 18).
 DIP = [21, 18, 21, 18, 21]
 MOVES = {
-    # the march: marking time in place (the windup, "paw"), then the march itself: the two contact drawings alternate
-    "picket_march": [[8, 8, 8], [1, 1, 1], [3, 3, 3], [5, 5, 5], [7, 7, 7], [0, 0, 0], [4, 4, 4], [2, 2, 2], [6, 6, 6], [21, 21, 21]],
+    # the march: marking time in place (the windup, "paw": a four-beat step by rule, group.Part.march, each marcher a
+    # beat after the one beside him), then the march itself: the two knee-up drawings alternate, neighbours on opposite
+    # feet; the way out both feet down, the recovery the ready stance. (Phase 2 had the walk's two contact drawings
+    # here, all three in step: from the front the legs barely changed and the group slid, f4 gate r3.)
+    "picket_march": [[8, 8, 8]] + [["m%d" % (b + i) for i in range(3)] for b in range(4)]
+                    + [["m0", "m2", "m0"], ["m2", "m0", "m2"], ["m1", "m3", "m1"], [8, 8, 8]],
     # the banner wall ("cheer"): the marcher in green thrusts his pole up, the others cheer from their ready stance. His
     # windup is a dip with the fist still up on the pole (DIP), not his own crouch: there the fist comes down to the
     # shoulder and the pole stood on without a hand (floor 4's gate, round 1)
@@ -266,12 +276,51 @@ class Part:
         self.foot = meta["foot"]
 
     def cell(self, r, c, flip=False):
+        if isinstance(c, str) and c.startswith("m"):
+            return self.march(r, int(c[1:]), flip)
         a = self.px[r * self.ch:(r + 1) * self.ch, c * self.cw:(c + 1) * self.cw].copy()
         fx, fy = self.foot
         if flip:
             a = a[:, ::-1]
             fx = self.cw - 1 - fx
         return a, (fx, fy)
+
+    def march(self, r, k, flip=False):
+        """Phase 3 (f4 gate r3: the march slid, the legs barely changed): a marching step by rule, k = 0..3 of a cycle:
+        0 the left knee up, 1 both feet down, 2 the right knee up, 3 both feet down (left and right on the screen). From
+        the side the walk's own drawings (contact, passing, contact, passing: the side walk shows its steps). From the
+        front and behind the ready stance (column 8) with the lower leg of one side lifted LIFT pixels (the knee bends,
+        the foot leaves the floor) and the body above the hips a pixel higher on that beat, so the banner in the fists
+        rises a pixel with every step."""
+        k %= 4
+        if r == 0:
+            return self.cell(r, 2 * k, flip)
+        a, (fx, fy) = self.cell(r, 8, flip)
+        m = a[..., 3] > 0
+        rows = np.where(m.any(1))[0]
+        H = fy - rows.min()
+        knee = fy - int(round(H * 0.24))
+        hip = fy - int(round(H * 0.40))
+        arms = DRUM_BEAT.get(self.id, {}).get(k)
+        if arms is not None:
+            # (the drummer beats the drum on the step: above the hips the drawing of his blow that has the stick where
+            # this beat wants it, under them the stance's legs)
+            up, _ = self.cell(r, arms, flip)
+            a = a.copy()
+            a[:hip + 1] = up[:hip + 1]
+        if k in (1, 3):
+            return a, (fx, fy)
+        out = a.copy()
+        cols = slice(0, fx) if k == 0 else slice(fx, a.shape[1])
+        low = a[knee:fy + 1, cols].copy()
+        out[knee:fy + 1, cols] = 0
+        lm = low[..., 3] > 0
+        dst = out[knee - LIFT:fy + 1 - LIFT, cols]
+        dst[lm] = low[lm]
+        # (the body a pixel up on the step: the rows above the hips move up, the hip row is drawn twice)
+        body = out[:hip + 1].copy()
+        out[:hip] = body[1:hip + 1]
+        return out, (fx, fy)
 
 
 def head_span(a):

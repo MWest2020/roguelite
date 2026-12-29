@@ -1168,7 +1168,7 @@ References: `frames/frame-a-pixel-office.jpg`, `ref/slice-klant.png`, `ref/de-ma
 
 Hand fixes (`fixes/de-marketeer.json`): phase 2 (floor 4): one prop, the orange megaphone in his RIGHT hand, thrust forward at the contact (the shouts leave its mouth). The design's tablet is dropped (one prop). Pasted where a picture left the hand empty: the front recovery and stagger, the back in-between (hanging from the raised hand) and recovery. mirror_du false. The legs' colours are named (the megaphone's orange was read as trousers).
 
-Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [0, 0, 0, 0, 0, 0, 0, 0].
+Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames [6, 6, 6, 6, 6, 6, 6, 6].
 
 Prompt (`prompts/de-marketeer-walk.txt`):
 
