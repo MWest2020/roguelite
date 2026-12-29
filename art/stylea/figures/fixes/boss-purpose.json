@@ -61,11 +61,51 @@
   ]
  },
  "move_own_head": [
-  "cause_call",
-  "pivot_dash",
-  "repost_ring",
-  "allhands_slam",
-  "viral_bounce"
+  "allhands_slam:s1",
+  "allhands_slam:s2",
+  "allhands_slam:s3",
+  "allhands_slam:d1",
+  "allhands_slam:d2",
+  "allhands_slam:d3",
+  "allhands_slam:u1",
+  "allhands_slam:u2",
+  "allhands_slam:u3",
+  "cause_call:s1",
+  "cause_call:s2",
+  "cause_call:s3",
+  "cause_call:d1",
+  "cause_call:d2",
+  "cause_call:d3",
+  "cause_call:u1",
+  "cause_call:u2",
+  "cause_call:u3",
+  "pivot_dash:s0",
+  "pivot_dash:s1",
+  "pivot_dash:s2",
+  "pivot_dash:d0",
+  "pivot_dash:d1",
+  "pivot_dash:d2",
+  "pivot_dash:u0",
+  "pivot_dash:u1",
+  "pivot_dash:u2",
+  "repost_ring:s0",
+  "repost_ring:s3",
+  "repost_ring:d0",
+  "repost_ring:d3",
+  "repost_ring:u0",
+  "repost_ring:u3",
+  "viral_bounce:s0",
+  "viral_bounce:s1",
+  "viral_bounce:s2",
+  "viral_bounce:s3",
+  "viral_bounce:d0",
+  "viral_bounce:d1",
+  "viral_bounce:d2",
+  "viral_bounce:d3",
+  "viral_bounce:u0",
+  "viral_bounce:u1",
+  "viral_bounce:u2",
+  "viral_bounce:u3"
  ],
  "move_scale": {
   "cause_call": 1.38,
@@ -693,181 +733,6 @@
    "mid": "#E0A07A",
    "grow": -1,
    "_doc": "two main drawings from the side and blow pictures came a step lighter in the face"
-  },
-  {
-   "tag": "eyes",
-   "sheet": "moves",
-   "op": "art",
-   "at": [
-    1,
-    18
-   ],
-   "pt": [
-    -7,
-    -54
-   ],
-   "rows": [
-    "aaaaa",
-    "bbbbb"
-   ],
-   "key": {
-    "a": "#A8F0FF",
-    "b": "#2DE2C4"
-   },
-   "_doc": "cause_call's follow-through came with his own eyes, not possessed: cyan as in every possessed drawing (ops count from the foot point before the boss grows four rows: 4 lower than on the finished sheet)"
-  },
-  {
-   "tag": "eyes",
-   "sheet": "moves",
-   "op": "art",
-   "at": [
-    1,
-    18
-   ],
-   "pt": [
-    3,
-    -54
-   ],
-   "rows": [
-    "aaaaa",
-    "bbbbb"
-   ],
-   "key": {
-    "a": "#A8F0FF",
-    "b": "#2DE2C4"
-   }
-  },
-  {
-   "tag": "eyes",
-   "sheet": "moves",
-   "op": "art",
-   "at": [
-    0,
-    18
-   ],
-   "pt": [
-    1,
-    -55
-   ],
-   "rows": [
-    "aaaa",
-    "bbbb",
-    "bbbb"
-   ],
-   "key": {
-    "a": "#A8F0FF",
-    "b": "#2DE2C4"
-   }
-  },
-  {
-   "tag": "eyes",
-   "sheet": "moves",
-   "op": "art",
-   "at": [
-    0,
-    18
-   ],
-   "pt": [
-    8,
-    -54
-   ],
-   "rows": [
-    "bb",
-    "bb"
-   ],
-   "key": {
-    "a": "#A8F0FF",
-    "b": "#2DE2C4"
-   }
-  },
-  {
-   "tag": "eyes",
-   "sheet": "moves",
-   "op": "art",
-   "at": [
-    1,
-    48
-   ],
-   "pt": [
-    -6,
-    -55
-   ],
-   "rows": [
-    "aaaa",
-    "bbbb",
-    "bbbb"
-   ],
-   "key": {
-    "a": "#A8F0FF",
-    "b": "#2DE2C4"
-   },
-   "_doc": "viral_bounce's follow-through: the same"
-  },
-  {
-   "tag": "eyes",
-   "sheet": "moves",
-   "op": "art",
-   "at": [
-    1,
-    48
-   ],
-   "pt": [
-    3,
-    -55
-   ],
-   "rows": [
-    "aaaa",
-    "bbbb",
-    "bbbb"
-   ],
-   "key": {
-    "a": "#A8F0FF",
-    "b": "#2DE2C4"
-   }
-  },
-  {
-   "tag": "eyes",
-   "sheet": "moves",
-   "op": "art",
-   "at": [
-    0,
-    48
-   ],
-   "pt": [
-    0,
-    -55
-   ],
-   "rows": [
-    "aaa",
-    "bbb",
-    "bbb"
-   ],
-   "key": {
-    "a": "#A8F0FF",
-    "b": "#2DE2C4"
-   }
-  },
-  {
-   "tag": "eyes",
-   "sheet": "moves",
-   "op": "art",
-   "at": [
-    0,
-    48
-   ],
-   "pt": [
-    5,
-    -55
-   ],
-   "rows": [
-    "aaa",
-    "bbb",
-    "bbb"
-   ],
-   "key": {
-    "a": "#A8F0FF",
-    "b": "#2DE2C4"
-   }
   },
   {
    "op": "stripes",
@@ -1505,7 +1370,8 @@
     -6,
     -23
    ],
-   "sheet": "moves"
+   "sheet": "moves",
+   "cap": "#3A3F4E"
   },
   {
    "op": "stripes",
@@ -1740,7 +1606,8 @@
     21,
     -23
    ],
-   "sheet": "moves"
+   "sheet": "moves",
+   "cap": "#3A3F4E"
   },
   {
    "op": "stripes",
@@ -1975,7 +1842,8 @@
     25,
     -19
    ],
-   "sheet": "moves"
+   "sheet": "moves",
+   "cap": "#3A3F4E"
   },
   {
    "tag": "spin",
@@ -3252,6 +3120,738 @@
     0,
     44
    ]
+  },
+  {
+   "tag": "eyes-moves",
+   "sheet": "moves",
+   "op": "cyan_eyes",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     0,
+     25
+    ],
+    [
+     0,
+     26
+    ],
+    [
+     0,
+     27
+    ],
+    [
+     0,
+     28
+    ],
+    [
+     0,
+     29
+    ],
+    [
+     0,
+     30
+    ],
+    [
+     0,
+     31
+    ],
+    [
+     0,
+     32
+    ],
+    [
+     0,
+     33
+    ],
+    [
+     0,
+     34
+    ],
+    [
+     0,
+     35
+    ],
+    [
+     0,
+     36
+    ],
+    [
+     0,
+     37
+    ],
+    [
+     0,
+     38
+    ],
+    [
+     0,
+     39
+    ],
+    [
+     0,
+     40
+    ],
+    [
+     0,
+     41
+    ],
+    [
+     0,
+     42
+    ],
+    [
+     0,
+     43
+    ],
+    [
+     0,
+     44
+    ],
+    [
+     0,
+     45
+    ],
+    [
+     0,
+     46
+    ],
+    [
+     0,
+     47
+    ],
+    [
+     0,
+     48
+    ],
+    [
+     0,
+     49
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     15
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     18
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ],
+    [
+     1,
+     25
+    ],
+    [
+     1,
+     26
+    ],
+    [
+     1,
+     27
+    ],
+    [
+     1,
+     28
+    ],
+    [
+     1,
+     29
+    ],
+    [
+     1,
+     30
+    ],
+    [
+     1,
+     31
+    ],
+    [
+     1,
+     32
+    ],
+    [
+     1,
+     33
+    ],
+    [
+     1,
+     34
+    ],
+    [
+     1,
+     35
+    ],
+    [
+     1,
+     36
+    ],
+    [
+     1,
+     37
+    ],
+    [
+     1,
+     38
+    ],
+    [
+     1,
+     39
+    ],
+    [
+     1,
+     40
+    ],
+    [
+     1,
+     41
+    ],
+    [
+     1,
+     42
+    ],
+    [
+     1,
+     43
+    ],
+    [
+     1,
+     44
+    ],
+    [
+     1,
+     45
+    ],
+    [
+     1,
+     46
+    ],
+    [
+     1,
+     47
+    ],
+    [
+     1,
+     48
+    ],
+    [
+     1,
+     49
+    ]
+   ],
+   "_doc": "gate f4-r2 1: cyan eyes in every moves drawing seen from the side and the front"
+  },
+  {
+   "tag": "way-in",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    0,
+    20
+   ],
+   "box": [
+    -46,
+    -91,
+    46,
+    1
+   ],
+   "_doc": "gate f4-r2 2: the tablet jumped from over his head to his chest: the way into these two windups is the main sheet's way back up (the tablet at head height)"
+  },
+  {
+   "tag": "way-in",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    0,
+    21
+   ],
+   "box": [
+    -46,
+    -91,
+    46,
+    1
+   ],
+   "to": [
+    0,
+    20
+   ],
+   "at": [
+    -46,
+    -91
+   ]
+  },
+  {
+   "tag": "way-in",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    0,
+    30
+   ],
+   "box": [
+    -46,
+    -91,
+    46,
+    1
+   ]
+  },
+  {
+   "tag": "way-in",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    0,
+    21
+   ],
+   "box": [
+    -46,
+    -91,
+    46,
+    1
+   ],
+   "to": [
+    0,
+    30
+   ],
+   "at": [
+    -46,
+    -91
+   ]
+  },
+  {
+   "tag": "way-in",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    1,
+    20
+   ],
+   "box": [
+    -46,
+    -91,
+    46,
+    1
+   ]
+  },
+  {
+   "tag": "way-in",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    21
+   ],
+   "box": [
+    -46,
+    -91,
+    46,
+    1
+   ],
+   "to": [
+    1,
+    20
+   ],
+   "at": [
+    -46,
+    -91
+   ]
+  },
+  {
+   "tag": "way-in",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    1,
+    30
+   ],
+   "box": [
+    -46,
+    -91,
+    46,
+    1
+   ]
+  },
+  {
+   "tag": "way-in",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    1,
+    21
+   ],
+   "box": [
+    -46,
+    -91,
+    46,
+    1
+   ],
+   "to": [
+    1,
+    30
+   ],
+   "at": [
+    -46,
+    -91
+   ]
+  },
+  {
+   "tag": "way-in",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    2,
+    20
+   ],
+   "box": [
+    -46,
+    -91,
+    46,
+    1
+   ]
+  },
+  {
+   "tag": "way-in",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    2,
+    21
+   ],
+   "box": [
+    -46,
+    -91,
+    46,
+    1
+   ],
+   "to": [
+    2,
+    20
+   ],
+   "at": [
+    -46,
+    -91
+   ]
+  },
+  {
+   "tag": "way-in",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    2,
+    30
+   ],
+   "box": [
+    -46,
+    -91,
+    46,
+    1
+   ]
+  },
+  {
+   "tag": "way-in",
+   "sheet": "moves",
+   "op": "paste",
+   "from_sheet": "main",
+   "from": [
+    2,
+    21
+   ],
+   "box": [
+    -46,
+    -91,
+    46,
+    1
+   ],
+   "to": [
+    2,
+    30
+   ],
+   "at": [
+    -46,
+    -91
+   ]
+  },
+  {
+   "tag": "eyes",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    48
+   ],
+   "pt": [
+    -6,
+    -55
+   ],
+   "rows": [
+    "aaaa",
+    "bbbb",
+    "bbbb"
+   ],
+   "key": {
+    "a": "#A8F0FF",
+    "b": "#2DE2C4"
+   },
+   "_doc": "viral_bounce's follow-through came with his own brown eyes (cyan_eyes looks for white ones): painted (ops count before the four grown rows)"
+  },
+  {
+   "tag": "eyes",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    1,
+    48
+   ],
+   "pt": [
+    3,
+    -55
+   ],
+   "rows": [
+    "aaaa",
+    "bbbb",
+    "bbbb"
+   ],
+   "key": {
+    "a": "#A8F0FF",
+    "b": "#2DE2C4"
+   }
+  },
+  {
+   "tag": "eyes",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    48
+   ],
+   "pt": [
+    0,
+    -55
+   ],
+   "rows": [
+    "aaa",
+    "bbb",
+    "bbb"
+   ],
+   "key": {
+    "a": "#A8F0FF",
+    "b": "#2DE2C4"
+   }
+  },
+  {
+   "tag": "eyes",
+   "sheet": "moves",
+   "op": "art",
+   "at": [
+    0,
+    48
+   ],
+   "pt": [
+    5,
+    -55
+   ],
+   "rows": [
+    "aaa",
+    "bbb",
+    "bbb"
+   ],
+   "key": {
+    "a": "#A8F0FF",
+    "b": "#2DE2C4"
+   }
   }
  ],
  "drift": {
@@ -3298,5 +3898,6 @@
   "u": {
    "8": "keep"
   }
- }
+ },
+ "note_r2": "floor 4 gate round 2: the moves were another man (no cyan, an open mouth, a longer saturated scarf): every move drawing with the tablet over his head takes the walk's head, arms and tablet (move_own_head lists only the others); op cyan_eyes gives every moves drawing the possessed cyan; the moves' scarf ends where the walk's does (stripes cap); pivot_dash and repost_ring come down from the tablet overhead through the main sheet's way-back-up drawing (column 21)"
 }
