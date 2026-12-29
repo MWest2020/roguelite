@@ -29,7 +29,7 @@ V$$$$$i$$$$i$%
 ....%...%%....
 ^
 """)
-WINGS = {"key": "m_wings", "anchor": "back", "behind": BEHIND, "rows": [{
+WINGS = {"key": "m_wings", "nudge": {"sysadmin": {"s": [-3, 0]}, "eerstelijns": {"s": [-1, 0]}}, "anchor": "back", "behind": BEHIND, "rows": [{
     "s": moved(G("""
 VVV...........
 V$$VVV........
@@ -39,7 +39,7 @@ V$i$$$i$$$$$V.
 .%.i$$i.%$$.%.
 ....%%...%....
              ^
-"""), -4, -2), "d": moved(pair(WING, 12), 0, -4), "u": moved(pair(WING, 6), 0, -1)}]}
+"""), -1, -2), "d": moved(pair(WING, 8), 0, -4), "u": moved(pair(WING, 2), 0, -1)}]}
 
 # The void's halo over the head (it rises over the third eye: theme.json wear_lift).
 HALO = G("""
@@ -83,8 +83,8 @@ iiIii.
 ..i..i
 ^
 """)
-GILLS = {"key": "m_gills", "anchor": "eyes", "behind": ["s", "d", "u"], "rows": [{
-    "s": moved(FRILL.mirrored(), -13, 1), "d": moved(pair(FRILL, 18), 0, 1), "u": moved(pair(FRILL, 18), 0, 1)}]}
+GILLS = {"key": "m_gills", "nudge": {"sysadmin": {"s": [-3, 0]}, "eerstelijns": {"s": [-1, 0]}}, "anchor": "eyes", "behind": ["s", "d", "u"], "rows": [{
+    "s": moved(FRILL.mirrored(), -11, 1), "d": moved(pair(FRILL, 14), 0, 1), "u": moved(pair(FRILL, 14), 0, 1)}]}
 
 # Crystal skin: a cluster of crystals low on the back.
 CRYSTAL = G("""
@@ -96,8 +96,8 @@ VvvxxAau
 .xxXXuu.
     ^
 """)
-CRYSTALS = {"key": "m_crystals", "anchor": "back", "behind": BEHIND, "rows": [{
-    "s": moved(CRYSTAL, -8, 5), "d": moved(pair(CRYSTAL, 14), 0, 6), "u": moved(CRYSTAL, 0, 5)}]}
+CRYSTALS = {"key": "m_crystals", "nudge": {"sysadmin": {"s": [-3, 0]}, "eerstelijns": {"s": [-1, 0]}}, "anchor": "back", "behind": BEHIND, "rows": [{
+    "s": moved(CRYSTAL, -5, 5), "d": moved(pair(CRYSTAL, 8), 0, 6), "u": moved(CRYSTAL, 0, 5)}]}
 
 # Little eyes everywhere: three eyes on stalks at the hip.
 STALKS = G("""
@@ -111,7 +111,7 @@ PdP$.PdP$
 ^
 """)
 EYES = {"key": "m_eyes", "anchor": "torso", "behind": ["s", "d", "u"], "rows": [{
-    "s": moved(STALKS, 3, 5), "d": moved(STALKS, 8, 5), "u": moved(STALKS.mirrored(), -8, 5)}]}
+    "s": moved(STALKS, 1, 5), "d": moved(STALKS, 5, 5), "u": moved(STALKS.mirrored(), -5, 5)}]}
 
 # The tentacle arm: it rises from the back and curls; a pale violet rim on its lit side, pink
 # suckers on the other.
@@ -133,8 +133,8 @@ TENT = G("""
 ....V$$%.<
      ^
 """)
-TENTACLE = {"key": "m_tentacle", "anchor": "back", "behind": BEHIND, "rows": [{
-    "s": moved(TENT.mirrored(), -7, -2), "d": moved(TENT, 10, -8), "u": moved(TENT.mirrored(), -12, 2)}]}
+TENTACLE = {"key": "m_tentacle", "nudge": {"sysadmin": {"s": [-3, 0]}, "eerstelijns": {"s": [-1, 0]}}, "anchor": "back", "behind": BEHIND, "rows": [{
+    "s": moved(TENT.mirrored(), -4, -2), "d": moved(TENT, 7, -8), "u": moved(TENT.mirrored(), -9, 2)}]}
 
 # The second shadow: a dark shape on the floor beside the hero's own, a violet rim round it and
 # two pale eyes in it (it lies on the floor: no ink outline).

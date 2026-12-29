@@ -179,34 +179,30 @@ SHADES = {"key": "shades", "rows": [{
 # Tired eyes (the Monday mail): heavy lids and dark bags under both eyes.
 BAGS = {"~": "#75617F", "%": "#483B58"}
 TIRED = {"key": "tiredeyes", "rows": [{
-    "s": moved(G("%%%%\n~~~~\n.%%.", outline=False, legend=BAGS), 3, 2),
-    "d": moved(G("%%%%...%%%%\n~~~~...~~~~\n.%%.....%%.", outline=False, legend=BAGS), 0, 2),
+    "s": moved(G("%%%%%\n~~~~~\n%~~~%\n.%%%.", outline=False, legend=BAGS), 3, 2),
+    "d": moved(G("%%%%%..%%%%%\n~~~~~..~~~~~\n%~~~%..%~~~%\n.%%%....%%%.", outline=False, legend=BAGS), 0, 2),
     "u": None,
 }]}
 
 # The dust mask: a white cup over nose and mouth, a strap to the ear.
-DUSTMASK = {"key": "dustmask", "rows": [{
-    # from the side: a cup over nose and mouth, standing one pixel out before the face, one
-    # strap back to the ear
+DUSTMASK = {"key": "dustmask", "nudge": {"sysadmin": {"s": [0, -2], "d": [0, -2]}}, "rows": [{
+    # from the side: a flat pale-blue cup over nose and mouth, one pixel out before the face,
+    # one strap back to the ear (Hank's mouth anchor lies in his beard: his sits two rows higher)
     "s": G("""
     SS.........
     ..SSS......
-    .....SWPP..
-    ....WPPPPP.
-    ....WPPwPPP<
-    ....PPPwwPP
+    .....SWPPP.
+    ....WPPPPPP
+    ....WPAPAPP<
     .....PPwwP.
-    ......www..
             ^
     """),
     "d": G("""
-    t...........t
-    .t..WPPPP..t.
-    ..tWPPPPPwt..
-    ...PPPwPPw...<
-    ...PPwPwPw...
-    ....PPwww....
-    .....www.....
+    S...........S
+    .S.WPPPPPPw.S.
+    ..SPPPPPPPwS..
+    ...PAPAPAPw...<
+    ....PPwwww....
           ^
     """),
     "u": None,

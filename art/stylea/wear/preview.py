@@ -35,6 +35,7 @@ def fixed_anchors(fig: dict) -> dict:
     import math
     src = fig["anchors"]
     out = copy.deepcopy(src)
+    still = {}
     for hand in ("left_hand", "right_hand"):
         for row in FACINGS:
             pts, chest = out[hand][row], src["torso"][row]
@@ -53,8 +54,16 @@ def fixed_anchors(fig: dict) -> dict:
             a = sum(r[d] * math.cos(math.tau * k / n) for k, r in enumerate(rel)) * 2 / n
             b = sum(r[d] * math.sin(math.tau * k / n) for k, r in enumerate(rel)) * 2 / n
             fit.append([mean + a * math.cos(math.tau * k / n) + b * math.sin(math.tau * k / n) for k in range(n)])
+        miss = sum((r[0] - fit[0][k]) ** 2 + (r[1] - fit[1][k]) ** 2 for k, r in enumerate(rel)) / n
+        if miss > 2.5 ** 2:              # (wear.gd SWING_MISS: held at the mean)
+            fit = [[sum(r[d] for r in rel) / n] * n for d in (0, 1)]
+            still[hand] = fit[0][0]
         for k, c in enumerate(walk):
             side[c] = [_round(chest[c][0] + fit[0][k]), _round(chest[c][1] + fit[1][k])]
+    if len(still) == 2 and abs(still["left_hand"] - still["right_hand"]) < 6:     # (wear.gd HAND_APART)
+        for c in fig.get("clips_s", fig["clips"]).get("walk", []):
+            out["left_hand"]["s"][c][0] += 3
+            out["right_hand"]["s"][c][0] -= 3
     return out
 
 

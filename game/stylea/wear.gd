@@ -38,6 +38,10 @@ const ROWS := ["s", "d", "u"]
 ## to hang at HAND_REST (_anchors_of).
 const HAND_LOW := 14.0
 const HAND_REST := 8.0
+## The side walk's hands: the root mean square distance (pixels) between the read points and
+## their smooth swing above which the hand is held still.
+const SWING_MISS := 2.5
+const HAND_APART := 3.0
 
 var pack: ThemePack
 var _defs := {}
@@ -120,6 +124,7 @@ func _anchors_of(fig: Dictionary, fid: String) -> Dictionary:
 		return _fixed[fid]
 	var src: Dictionary = fig.get("anchors", {})
 	var out: Dictionary = src.duplicate(true)
+	var still := {}
 	for hand in ["left_hand", "right_hand"]:
 		for row in ROWS:
 			var pts: Array = out.get(hand, {}).get(row, [])
@@ -143,10 +148,27 @@ func _anchors_of(fig: Dictionary, fid: String) -> Dictionary:
 			mean += rel / n
 			a += rel * cos(TAU * k / n) * 2.0 / n
 			b += rel * sin(TAU * k / n) * 2.0 / n
+		# (where the read points lie far from any smooth swing, the hand is not swinging but
+		# was read off two different things, a hand and what it holds: it is held at the mean)
+		var miss := 0.0
+		for k in n:
+			var c := int(walk[k])
+			var rel := Vector2(float(side[c][0]) - float(chest_s[c][0]), float(side[c][1]) - float(chest_s[c][1]))
+			miss += (rel - (mean + a * cos(TAU * k / n) + b * sin(TAU * k / n))).length_squared() / n
+		if miss > SWING_MISS * SWING_MISS:
+			a = Vector2.ZERO
+			b = Vector2.ZERO
+			still[hand] = mean
 		for k in n:
 			var c := int(walk[k])
 			var rel := mean + a * cos(TAU * k / n) + b * sin(TAU * k / n)
 			side[c] = [roundf(float(chest_s[c][0]) + rel.x), roundf(float(chest_s[c][1]) + rel.y)]
+	# Two hands held still at nearly the same place would lay their pieces on each other: the
+	# far (left) hand goes HAND_APART pixels forward, the near one as far back.
+	if still.size() == 2 and absf(still["left_hand"].x - still["right_hand"].x) < 2.0 * HAND_APART:
+		for c in fig.get("clips_s", fig.get("clips", {})).get("walk", []):
+			out["left_hand"]["s"][int(c)][0] += HAND_APART
+			out["right_hand"]["s"][int(c)][0] -= HAND_APART
 	_fixed[fid] = out
 	return out
 
