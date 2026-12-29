@@ -10,7 +10,7 @@ extends Node2D
 ## readability check of style guide §3). --show-options (with --screenshot: the options menu over the frame).
 ## --show-intro[=touch] (with --screenshot: the first screen, the explainer the game waits on).
 ## --address=?floor=N&seed=CODE (v0.17: the Web address's query on a desktop, to try a preview start).
-## --floor=N (start on floor N), --boom (with --screenshot: a computer bursts just before the capture).
+## --floor=N (start on floor N), --boom (with --screenshot or --record: a computer bursts just before the end).
 ## --hold-fire (v0.11, with --screenshot: the bot never shoots, so the colleagues' tells show).
 ## --barks-often (v0.15j, preview clips: the colleagues' one- or two-word lines every 4-6 s instead
 ## of every 18-32 s, so a short clip shows a few).
@@ -2019,7 +2019,8 @@ func _physics_process(_delta: float) -> void:
 	_after_step()
 	# --boom (screenshots): sets off the computer nearest the room's centre a few ticks before the
 	# capture, so the picture shows a chain reaction.
-	if config.get("boom", false) and config.has("screenshot") and ticks == int(config.get("frames", 300)) - 14:
+	# (with --record: 60 ticks before the end, so the recording holds the whole burst)
+	if config.get("boom", false) and (config.has("screenshot") or config.has("record")) and ticks == int(config.get("frames", 300)) - (60 if config.has("record") else 14):
 		var best := -1
 		for k in sim.room.breakable.size():
 			if sim.room.breakable[k] != 0 and (best < 0 or Vector2(sim.room.obstacles[k].get_center()).distance_to(Vector2(480, 300)) < Vector2(sim.room.obstacles[best].get_center()).distance_to(Vector2(480, 300))):
