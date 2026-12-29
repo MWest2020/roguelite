@@ -175,13 +175,16 @@ void fragment() {
 		COLOR.a = 0.0;
 	}
 }"
-## The hero's blink while nothing can hit it: the same drawing with its colours lit and its
-## outline kept, never see-through (the palette pass puts the lit colours on the palette).
+## The hero's blink while nothing can hit it: the same drawing with a pale outline in place of
+## its ink, never see-through.
 const LIT := "shader_type canvas_item;
 void fragment() {
-	// (the dark outline stays: the figure keeps its shape, its colours go pale)
+	// (round 3: every colour stays as it is, only the dark outline turns pale: a lit colour went to
+	// the palette's skin tones and the hero read as a bare figure; the outline alone is a clear blink)
 	float lum = dot(COLOR.rgb, vec3(0.3, 0.59, 0.11));
-	COLOR.rgb = mix(COLOR.rgb, vec3(1.0, 0.97, 0.9), 0.45 * smoothstep(0.1, 0.3, lum));
+	if (lum < 0.16) {
+		COLOR.rgb = vec3(1.0, 0.97, 0.9);
+	}
 }"
 ## Seconds a freed colleague takes to dissolve after its `freed` clip.
 const DISSOLVE_SECS := 0.4

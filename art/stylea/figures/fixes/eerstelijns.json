@@ -46,6 +46,8 @@
     36
    ],
    "dx": 0,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -67,6 +69,8 @@
     37
    ],
    "dx": 2,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -88,6 +92,8 @@
     37
    ],
    "dx": -1,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -109,6 +115,8 @@
     39
    ],
    "dx": -10,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -130,6 +138,8 @@
     38
    ],
    "dx": 1,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -151,6 +161,8 @@
     37
    ],
    "dx": 2,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -172,6 +184,8 @@
     39
    ],
    "dx": -10,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -193,6 +207,8 @@
     39
    ],
    "dx": 1,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -214,6 +230,8 @@
     38
    ],
    "dx": 1,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -235,6 +253,8 @@
     36
    ],
    "dx": 0,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -256,6 +276,8 @@
     37
    ],
    "dx": 1,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -277,6 +299,8 @@
     37
    ],
    "dx": 0,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -298,6 +322,8 @@
     39
    ],
    "dx": -10,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -319,6 +345,8 @@
     38
    ],
    "dx": 0,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -340,6 +368,8 @@
     37
    ],
    "dx": 3,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -361,6 +391,8 @@
     39
    ],
    "dx": -10,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -382,6 +414,8 @@
     39
    ],
    "dx": 0,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -403,6 +437,8 @@
     38
    ],
    "dx": 2,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -424,6 +460,8 @@
     36
    ],
    "dx": 0,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -445,6 +483,8 @@
     37
    ],
    "dx": 1,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -466,6 +506,8 @@
     37
    ],
    "dx": 0,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -487,6 +529,8 @@
     39
    ],
    "dx": -10,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -508,6 +552,8 @@
     38
    ],
    "dx": 0,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -529,6 +575,8 @@
     37
    ],
    "dx": 3,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -550,6 +598,8 @@
     39
    ],
    "dx": -10,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -571,6 +621,8 @@
     39
    ],
    "dx": 0,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -592,6 +644,8 @@
     38
    ],
    "dx": 2,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -613,6 +667,8 @@
     36
    ],
    "dx": 0,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -634,6 +690,8 @@
     37
    ],
    "dx": 1,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -655,6 +713,8 @@
     37
    ],
    "dx": 0,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -676,6 +736,8 @@
     39
    ],
    "dx": -10,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -697,6 +759,8 @@
     38
    ],
    "dx": 0,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -718,6 +782,8 @@
     37
    ],
    "dx": 3,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -739,6 +805,8 @@
     39
    ],
    "dx": -10,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -760,6 +828,8 @@
     39
    ],
    "dx": 0,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -781,6 +851,8 @@
     38
    ],
    "dx": 2,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -802,6 +874,8 @@
     36
    ],
    "dx": 0,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -823,6 +897,8 @@
     37
    ],
    "dx": 1,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -844,6 +920,8 @@
     37
    ],
    "dx": 0,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -865,6 +943,8 @@
     39
    ],
    "dx": -10,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -886,6 +966,8 @@
     38
    ],
    "dx": 0,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -907,6 +989,8 @@
     37
    ],
    "dx": 3,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -928,6 +1012,8 @@
     39
    ],
    "dx": -10,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -949,6 +1035,8 @@
     39
    ],
    "dx": 0,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -970,6 +1058,8 @@
     38
    ],
    "dx": 2,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -991,6 +1081,8 @@
     36
    ],
    "dx": 0,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1012,6 +1104,8 @@
     37
    ],
    "dx": 1,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1033,6 +1127,8 @@
     37
    ],
    "dx": 0,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1054,6 +1150,8 @@
     39
    ],
    "dx": -10,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1075,6 +1173,8 @@
     38
    ],
    "dx": 0,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1096,6 +1196,8 @@
     37
    ],
    "dx": 3,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1117,6 +1219,8 @@
     39
    ],
    "dx": -10,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1138,6 +1242,8 @@
     39
    ],
    "dx": 0,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1159,6 +1265,8 @@
     38
    ],
    "dx": 2,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1180,6 +1288,8 @@
     36
    ],
    "dx": 0,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1201,6 +1311,8 @@
     37
    ],
    "dx": 1,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1222,6 +1334,8 @@
     37
    ],
    "dx": 0,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1243,6 +1357,8 @@
     39
    ],
    "dx": -10,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1264,6 +1380,8 @@
     38
    ],
    "dx": 0,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1285,6 +1403,8 @@
     37
    ],
    "dx": 3,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1306,6 +1426,8 @@
     39
    ],
    "dx": -10,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1327,6 +1449,8 @@
     39
    ],
    "dx": 0,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1348,6 +1472,8 @@
     38
    ],
    "dx": 2,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1369,6 +1495,8 @@
     36
    ],
    "dx": 0,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1390,6 +1518,8 @@
     37
    ],
    "dx": 1,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1411,6 +1541,8 @@
     37
    ],
    "dx": 0,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1432,6 +1564,8 @@
     39
    ],
    "dx": -10,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1453,6 +1587,8 @@
     38
    ],
    "dx": 0,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1474,6 +1610,8 @@
     37
    ],
    "dx": 3,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1495,6 +1633,8 @@
     39
    ],
    "dx": -10,
+   "band": false,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1516,6 +1656,8 @@
     39
    ],
    "dx": 0,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   },
   {
@@ -1537,6 +1679,8 @@
     38
    ],
    "dx": 2,
+   "band": true,
+   "hips": 40,
    "tag": "throw"
   }
  ],
