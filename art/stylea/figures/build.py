@@ -969,6 +969,7 @@ def sheet_ops(px, ops, cw, ch, foot):
       {"op": "cell", "to": cell or [cells], "from": cell, "by": [dx, dy]}   a whole drawing copied over another
       {"op": "loose", "at": cell or [cells], "keep": n}          drops every piece not joined to the largest `n` (default 1)
       {"op": "recolour", "at": cell or [cells], "box": box, "map": {"#from": "#to"}}
+      {"op": "fill", "at": cell or [cells], "box": box, "colour": "#RRGGBB"}
       {"op": "ink", "at": cell or [cells]}                       the outline drawn again after an edit
     "sheet": "moves" names a boss's moves sheet (the columns count through all its attacks)."""
     hx = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
@@ -1040,6 +1041,10 @@ def sheet_ops(px, ops, cw, ch, foot):
                 part = view(cell)[y0:y1, x0:x1]
                 for a_, b_ in o["map"].items():
                     part[..., :3][(part[..., :3] == hx(a_)).all(-1) & (part[..., 3] > 0)] = hx(b_)
+        elif kind == "fill":
+            for cell in cells(o["at"]):
+                y0, y1, x0, x1 = box_of(o["box"])
+                view(cell)[y0:y1, x0:x1] = hx(o["colour"]) + (255,)
         elif kind == "ink":
             for cell in cells(o["at"]):
                 v = view(cell)
@@ -1340,7 +1345,7 @@ def build_figure(fid, palette, check):
                 if mp.get(16, "keep") == "keep":
                     cols[r][16] = ink(sink(cols[r][10], 2), palette)
             for col, of in ((20, 12), (21, 8), (22, 13)):
-                if col not in mp:
+                if mp.get(col, "keep") == "keep":
                     # (no drawing for it: by rule)
                     cols[r][col] = cols[r][of] if col != 21 else ink(sink(cols[r][8], 2), palette)
                     if (r, of) in at_x:
@@ -1361,6 +1366,10 @@ def build_figure(fid, palette, check):
             for lvl, col in ((1, 17), (2, 23), (3, 24)):
                 got, grew[col] = live(cols[r][10], lvl, fx.get("live", {}).get(facing))
                 cols[r][col] = ink(got, palette)
+            for col, of in ((20, 12), (22, 13)):
+                if mp.get(col, "keep") == "keep" and (r, of) in at_x:
+                    at_x[(r, col)] = at_x[(r, of)]
+                    lifts[(r, col)] = lifts.get((r, of), 0)
             for col, of in ((16, 10), (17, 10), (23, 10), (24, 10), (19, 11)):
                 if col in mp and mp[col] != "keep":
                     continue
