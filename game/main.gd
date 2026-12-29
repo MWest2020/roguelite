@@ -5304,7 +5304,10 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		st[10] = false
 		StyleFigures.face(facing, look_dir, sim.tick, look_dead, StyleFigures.TURN_TICKS)
 	st[0] = facing[0]
-	st[2] = facing[1]
+	# (phase 2: a figure that carries something in one hand is not mirrored seen from the front or
+	# from behind, figures.json `mirror_du` false: a mirrored front drawing put the prop in the
+	# other hand whenever the hero crossed its middle; from the side it still faces its way)
+	st[2] = facing[1] if facing[0] == "s" or _afig.mirrors_du(fid) else false
 	st[3] = clip
 	st[4] = fk
 	# A boss's extra move has its own windup and blow (figures.json `moves`, by the attack's id).
@@ -5576,7 +5579,7 @@ func _a_free(at: Vector2, fid: String, rank: int) -> void:
 	mat.set_shader_parameter("level", 0)
 	fs.material = mat
 	var row := StyleFigures.view(sim.player_pos - at, "d")
-	_afig.show(fs, fid, row, "freed", 0, sim.player_pos.x < at.x)
+	_afig.show(fs, fid, row, "freed", 0, sim.player_pos.x < at.x and (row == "s" or _afig.mirrors_du(fid)))
 	fs.position = GameView.to_screen(at) + Vector2(0, FEET)
 	fs.modulate = Color.WHITE
 	fs.self_modulate.a = 1.0

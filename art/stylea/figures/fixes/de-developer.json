@@ -258,5 +258,8 @@
   ],
   "_doc": "phase 1d: where a shot leaves the figure in its strike (the throwing hand or what it throws), per row s (facing right), d, u, in buffer pixels from the foot point of the finished (grown) sheet; per attack under moves. game/stylea/shots.gd starts an enemy's shot there."
  },
- "note": "phase 2: the laptop stays in his left hand: pasted from the ready stance where a pose dropped it (side contact and the drawings after it, front recovery, every back pose of the blow, the freed drawings); the back hit drawn with the laptop in the right hand is mirrored. The blow picture was asked twice (the first came with eight poses a row)."
+ "note": "phase 2: the laptop stays in his left hand: pasted from the ready stance where a pose dropped it (side contact and the drawings after it, front recovery, every back pose of the blow, the freed drawings); the back hit drawn with the laptop in the right hand is mirrored. The blow picture was asked twice (the first came with eight poses a row).",
+ "meta": {
+  "mirror_du": false
+ }
 }

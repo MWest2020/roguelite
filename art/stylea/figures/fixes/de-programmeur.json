@@ -407,5 +407,8 @@
   ],
   "_doc": "phase 1d: where a shot leaves the figure in its strike (the throwing hand or what it throws), per row s (facing right), d, u, in buffer pixels from the foot point of the finished (grown) sheet; per attack under moves. game/stylea/shots.gd starts an enemy's shot there."
  },
- "note": "phase 2: the keyboard stays under his left arm: pasted where a hit or freed drawing dropped it; the front and back throw (contact, the drawing after it, the pull-back) from de-programmeur-fix; the front and back contact keep the walk's head, the old head's hair edge taken out; the hurt picture came with eight poses a row (hurt_grid picks four); the back walk is made from the walk's frame 7 (keyboard and tentacles)."
+ "note": "phase 2: the keyboard stays under his left arm: pasted where a hit or freed drawing dropped it; the front and back throw (contact, the drawing after it, the pull-back) from de-programmeur-fix; the front and back contact keep the walk's head, the old head's hair edge taken out; the hurt picture came with eight poses a row (hurt_grid picks four); the back walk is made from the walk's frame 7 (keyboard and tentacles).",
+ "meta": {
+  "mirror_du": false
+ }
 }

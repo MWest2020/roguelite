@@ -120,6 +120,12 @@ func meta(id: String) -> Dictionary:
 	return _meta[id]
 
 
+## Whether the front and back drawings may be mirrored (figures.json `mirror_du`, default true;
+## false for a figure that carries something in one hand: mirrored, it would change hands).
+func mirrors_du(id: String) -> bool:
+	return bool(_meta[id].get("mirror_du", true))
+
+
 ## Layout pixels the body travels per walk frame.
 func stride(id: String) -> float:
 	return maxf(float(_meta[id].get("stride", 3.0)) / GameView.A_K, 0.5)

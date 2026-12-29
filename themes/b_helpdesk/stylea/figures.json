@@ -21955,7 +21955,8 @@
      "sheet": "figures/de-stagiair-c1.png",
      "glow": "figures/de-stagiair-glow.png"
     }
-   }
+   },
+   "mirror_du": false
   },
   "de-postbode": {
    "sheet": "figures/de-postbode.png",
@@ -22041,7 +22042,8 @@
      "sheet": "figures/de-postbode-c1.png",
      "glow": "figures/de-postbode-glow.png"
     }
-   }
+   },
+   "mirror_du": false
   },
   "boss-manager": {
    "sheet": "figures/boss-manager.png",
@@ -22175,7 +22177,8 @@
      16,
      -68
     ]
-   }
+   },
+   "mirror_du": false
   },
   "boss-hr": {
    "sheet": "figures/boss-hr.png",
@@ -22309,7 +22312,8 @@
       19
      ]
     }
-   }
+   },
+   "mirror_du": false
   },
   "boss-kater": {
    "sheet": "figures/boss-kater.png",
@@ -22560,7 +22564,8 @@
      "sheet": "figures/de-projectmanager-c1.png",
      "glow": "figures/de-projectmanager-glow.png"
     }
-   }
+   },
+   "mirror_du": false
   },
   "de-scrum-master": {
    "sheet": "figures/de-scrum-master.png",
@@ -22730,7 +22735,8 @@
      "sheet": "figures/de-developer-c1.png",
      "glow": "figures/de-developer-glow.png"
     }
-   }
+   },
+   "mirror_du": false
   },
   "de-programmeur": {
    "sheet": "figures/de-programmeur.png",
@@ -22815,7 +22821,8 @@
      "sheet": "figures/de-programmeur-c1.png",
      "glow": "figures/de-programmeur-glow.png"
     }
-   }
+   },
+   "mirror_du": false
   },
   "boss-ambitie": {
    "sheet": "figures/boss-ambitie.png",
@@ -22977,7 +22984,8 @@
      12,
      -65
     ]
-   }
+   },
+   "mirror_du": false
   },
   "de-printer": {
    "sheet": "figures/de-printer.png",

@@ -569,5 +569,8 @@
   ],
   "_doc": "kpi_fan, the main blow: the hand with the cards; where a shot leaves the figure in its strike, per row s (facing right), d, u, in buffer pixels from the foot point of the finished (grown) sheet; game/stylea/shots.gd starts an enemy's shot there."
  },
- "note": "phase 2 (29 Dec 2026), the clipboard in her LEFT hand in every drawing (the right hand throws, calls, beckons): pasted from the ready stance into the front row's in-between, recovery, stagger and dazed drawings and into every back-row drawing that lacked it (the back walk, the windup's hold drawings, the hit), into the dash's blow (side and back) and the ring's after and rise from behind; the front row's relieved drawing and dazed drawing mirrored (it was in the right hand there), likewise the dash's after, follow-through and rise and the ring's rise in the moves sheet; the side row and its moves take the ready stance's head (one face); networking came with eight poses a row (mv_grid)."
+ "note": "phase 2 (29 Dec 2026), the clipboard in her LEFT hand in every drawing (the right hand throws, calls, beckons): pasted from the ready stance into the front row's in-between, recovery, stagger and dazed drawings and into every back-row drawing that lacked it (the back walk, the windup's hold drawings, the hit), into the dash's blow (side and back) and the ring's after and rise from behind; the front row's relieved drawing and dazed drawing mirrored (it was in the right hand there), likewise the dash's after, follow-through and rise and the ring's rise in the moves sheet; the side row and its moves take the ready stance's head (one face); networking came with eight poses a row (mv_grid).",
+ "meta": {
+  "mirror_du": false
+ }
 }

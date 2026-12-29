@@ -992,7 +992,8 @@
  },
  "note_1c": "1c hand work on the finished sheets (ops by tag): pb-box, pb-one, tone",
  "meta": {
-  "strike_loop": false
+  "strike_loop": false,
+  "mirror_du": false
  },
  "hand": {
   "s": [
