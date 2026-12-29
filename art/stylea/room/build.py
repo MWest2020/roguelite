@@ -257,8 +257,8 @@ INNER = (16, 53, 624, 352)
 # is 67 x 59 picture pixels (32 x 28 here), its joint dark, a lighter bevel inside the top and left.
 TILE = (32, 28)
 C = {k: rgb(v) for k, v in {
-    "void": "#0E1B23", "trim": "#213845", "trim_hi": "#2D4A54", "wall": "#6A7182", "wall_worn": "#677072", "wall_hi": "#828C91",
-    "wall_shade": "#56607A", "skirt_hi": "#56607A", "skirt": "#3A3F4E", "skirt_lo": "#2B3140", "joint": "#15242D", "tile": "#284350",
+    "void": "#0E1B23", "trim": "#213845", "trim_hi": "#2D4A54", "wall": "#677072", "wall_worn": "#53595E", "wall_hi": "#828C91",
+    "wall_shade": "#415161", "skirt_hi": "#415161", "skirt": "#2B3140", "skirt_lo": "#1E2230", "joint": "#15242D", "tile": "#284350",
     "tile_dark": "#213845", "tile_hi": "#2D4A54",
 }.items()}
 # What hangs on the back wall per base: [piece, x of its middle, y of its top]. Between the wall
@@ -270,14 +270,37 @@ DECOR = [
     [["window", 262, 27], ["vent", 480, 40]],
     [],
 ]
-# The wall's top shade ends here (rows; the HUD band covers the first 24), with a seam two rows high.
-SHADE_TO = 33
 
 
 def _hash(x: int, y: int, k: int = 0) -> int:
     v = (x * 73856093) ^ (y * 19349663) ^ (k * 83492791)
     v = (v ^ (v >> 13)) * 1274126177
     return (v ^ (v >> 16)) & 0xFFFF
+
+
+def _wobble(y: int, k: int) -> float:
+    """A slow ragged offset along a wall's height: two scales of value noise, -1 to 1."""
+    def at(step: int, salt: int) -> float:
+        a, f = divmod(y, step)
+        v0, v1 = _hash(a, salt, k) / 65535.0, _hash(a + 1, salt, k) / 65535.0
+        return v0 + (v1 - v0) * f / step
+    return (at(9, 41) * 0.65 + at(3, 43) * 0.35) * 2.0 - 1.0
+
+
+def wall_tone(x: int, y: int, variant: int) -> tuple:
+    """The back wall's tone at a pixel: worn darker towards the nearer corner, more so under the
+    ceiling, behind an edge that wanders and frays (single pixels flip within two of it)."""
+    d = min(x - SIDE, W - SIDE - 1 - x)
+    side = 0 if x < W // 2 else 1
+    up = (WALL_FOOT - y) * 0.55
+    fray = (_hash(x, y, 47) % 5) - 2
+    e1 = 58 + up + _wobble(y, 3 + side + variant * 2) * 16
+    e2 = 20 + up * 0.6 + _wobble(y, 13 + side + variant * 2) * 9
+    if d + fray < e2:
+        return C["wall_shade"]
+    if d + fray < e1:
+        return C["wall_worn"]
+    return C["wall"]
 
 
 def wall_pieces() -> dict:
@@ -351,23 +374,14 @@ def open_door(s: np.ndarray) -> np.ndarray:
 def base(variant: int, wall: dict) -> np.ndarray:
     img = np.zeros((H, W, 3), np.uint8)
     img[...] = C["void"]
-    # The back wall: the frame's cool blue-grey in flat steps (a darker one under the ceiling,
-    # two rows of ordered seam between them), a few large worn patches of plaster near the
-    # corners, a light line, a low skirting and its dark foot. No lamps: the frame has none, the
-    # room is lit by what glows in it (game/stylea/glow_view.gd).
+    # The back wall: the frame's desaturated grey-green, one flat tone, worn darker towards the
+    # two corners in two steps with ragged edges (no straight break, no patch in the middle), a
+    # light line, a low dark skirting and its foot. No lamps: the frame has none, the room is lit
+    # by what glows in it (game/stylea/glow_view.gd).
     img[WALL_TOP:WALL_FOOT - 8, SIDE:W - SIDE] = C["wall"]
-    img[WALL_TOP:SHADE_TO, SIDE:W - SIDE] = C["wall_shade"]
-    for y in range(SHADE_TO, SHADE_TO + 2):
+    for y in range(WALL_TOP, WALL_FOOT - 8):
         for x in range(SIDE, W - SIDE):
-            if (x + y) % 2 == 0:
-                img[y, x] = C["wall_shade"]
-    for k, (cx, cy, rx, ry) in enumerate(((58, 56, 26, 9), (566, 50, 34, 11), (410, 60, 18, 5), (214, 44, 22, 6))[variant % 2::2] + ((132 + variant * 61, 58, 20, 6),)):
-        for y in range(SHADE_TO + 2, WALL_FOOT - 9):
-            for x in range(SIDE, W - SIDE):
-                # (an irregular edge: the radius wobbles by a hash of coarse cells)
-                wob = 1.0 + ((_hash(x // 3, y // 2, 11 + k) % 100) / 100.0 - 0.5) * 0.5
-                if ((x - cx) / (rx * wob)) ** 2 + ((y - cy) / (ry * wob)) ** 2 < 1.0:
-                    img[y, x] = C["wall_worn"]
+            img[y, x] = wall_tone(x, y, variant)
     img[WALL_FOOT - 8, SIDE:W - SIDE] = C["wall_hi"]
     img[WALL_FOOT - 7, SIDE:W - SIDE] = C["skirt_hi"]
     img[WALL_FOOT - 6:WALL_FOOT - 1, SIDE:W - SIDE] = C["skirt"]
@@ -380,10 +394,12 @@ def base(variant: int, wall: dict) -> np.ndarray:
             tx, ty = (x - SIDE) // TILE[0], (y - WALL_FOOT - 1) // TILE[1]
             ix, iy = (x - SIDE) % TILE[0], (y - WALL_FOOT - 1) % TILE[1]
             worn = (_hash(tx, ty, variant) % 7) == 0
+            # (a slight difference from tile to tile: one in four has lost its bevel's light)
+            dull = (_hash(tx, ty, 31 + variant) % 4) == 0
             c = C["tile"]
             if ix == 0 or iy == 0:
                 c = C["joint"]
-            elif ix == 1 or iy == 1:
+            elif (ix == 1 or iy == 1) and not dull:
                 c = C["tile_hi"]
             elif _hash(x, y, 7 + variant) % (23 if worn else 67) == 0:
                 c = C["tile_dark"]
@@ -489,7 +505,7 @@ def furniture() -> dict:
     bottom centre. {path under stylea/: picture}."""
     out = {}
     ws, ws_back, cab_copier, printer, planter, table = pieces("furniture-room", 6, 3)
-    out["room/workstation.png"] = canvas(finish(fit(ws, 116)), 116, 56)
+    out["room/workstation.png"] = spill(spill(canvas(finish(fit(ws, 116)), 116, 56), 21, 14, "cyan"), 84, 14, "amber")
     out["room/workstation-back.png"] = canvas(finish(fit(ws_back, 116)), 116, 56)
     # The copy corner: the cabinet and copier with the printer's cupboard against them.
     corner = beside([cab_copier, printer])
@@ -504,8 +520,8 @@ def furniture() -> dict:
     except SystemExit as e:
         print(f"  {e}")
         return out
-    out["room/desk.png"] = canvas(finish(fit(desk, 56)), 56, 52)
-    out["room/desk-b.png"] = canvas(finish(fit(desk_b, 56)), 56, 52)
+    out["room/desk.png"] = spill(canvas(finish(fit(desk, 56)), 56, 52), 18, 14, "cyan")
+    out["room/desk-b.png"] = spill(canvas(finish(fit(desk_b, 56)), 56, 52), 18, 15, "amber")
     out["room/desk-back.png"] = canvas(finish(fit(desk_back, 56)), 56, 52)
     # (the sheet's tall pieces lose rows only: the wall they stand against is 75 rows high)
     out["room/cabinet.png"] = canvas(finish(fit(cabinet, 24, 42)), 28, 44)
@@ -515,6 +531,50 @@ def furniture() -> dict:
     out["room/plant.png"] = canvas(finish(fit(plant, 28, 48)), 28, 48)
     out["room/plant-small.png"] = canvas(finish(fit(plant_small, 20, 28)), 20, 28)
     return out
+
+
+# A desk top under a lit screen: what its beige steps become (docs/reference/style-a.md section 4:
+# flat steps, no dither on a prop).
+SPILL = {
+    "amber": {"#E0CBA3": "#FFE4C8", "#C8B48E": "#E9C46A", "#F6C8A0": "#FFE4C8", "#937A5D": "#C89440", "#B88466": "#C89440"},
+    "cyan": {"#E0CBA3": "#DCE6EC", "#C8B48E": "#99AFBA", "#F6C8A0": "#DCE6EC", "#937A5D": "#5F828D", "#B88466": "#85A2AB"},
+}
+
+
+def spill(s: np.ndarray, sx: int, sy: int, hue: str) -> np.ndarray:
+    """The screen at (sx, sy) of a desk picture throws its light on the desk top in front of it:
+    the beige within a flat ellipse under the monitor takes the hue's step (the quality gate of
+    29 Dec, round 3: "a soft amber or cyan spill on the desk top")."""
+    out = s.copy()
+    table = {rgb(a): rgb(b) for a, b in SPILL[hue].items()}
+    h, w = s.shape[:2]
+    for y in range(h):
+        for x in range(w):
+            if s[y, x, 3] == 0:
+                continue
+            if ((x - sx) / 15.0) ** 2 + ((y - (sy + 12)) / 6.5) ** 2 < 1.0:
+                c = tuple(int(v) for v in s[y, x, :3])
+                if c in table:
+                    out[y, x, :3] = table[c]
+    return out
+
+
+def companions() -> dict:
+    """What stands with the kit's desks in style A (view only, no obstacle: game/room_view.gd
+    and game/prop_layer.gd place them): an office chair from behind, from the front and from
+    the side, a partition post and a partition panel, as the frame has them with its desks."""
+    try:
+        chair_b, chair_f, chair_s, post, panel, _bin = pieces("chairs", 6, 3)
+    except SystemExit as e:
+        print(f"  {e}")
+        return {}
+    return {
+        "room/chair-back.png": canvas(finish(fit(chair_b, 24))),
+        "room/chair-front.png": canvas(finish(fit(chair_f, 24))),
+        "room/chair-side.png": canvas(finish(fit(chair_s, 24))),
+        "room/post.png": canvas(finish(fit(post, 10, 52))),
+        "room/panel.png": canvas(finish(fit(panel, 52, 40))),
+    }
 
 
 def lit(s: np.ndarray) -> np.ndarray:
@@ -588,8 +648,7 @@ def inner_walls() -> dict:
     face[..., 3] = 255
     face[..., :3] = C["wall"]
     face[0, :, :3] = C["joint"]
-    face[1:9, :, :3] = C["wall_shade"]
-    face[9, ::2, :3] = C["wall_shade"]
+    face[1, :, :3] = C["wall_worn"]
     face[24, :, :3] = C["wall_hi"]
     face[25, :, :3] = C["skirt_hi"]
     face[26:31, :, :3] = C["skirt"]
@@ -632,6 +691,10 @@ def main() -> None:
         "room/front-wall.png": front_wall(),
     }
     pics.update(furniture())
+    pics.update(companions())
+    # (two of the wall's pieces on their own, for a closet's or a hall's inner wall faces)
+    pics["room/wall-clock.png"] = canvas(wall["clock"])
+    pics["room/wall-vent.png"] = canvas(wall["vent"])
     pics.update(notes(wall))
     pics.update(canteen())
     pics.update(inner_walls())
