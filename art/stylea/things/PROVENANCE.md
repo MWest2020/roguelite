@@ -65,4 +65,17 @@ saturated icons with a stub tail", "bursts are flat vector-like stars, smoke is 
   from the top left with a rim of their own dark hue, sparks as stepped dashes with a white
   head; the spots come from fixed seeds (numpy's generator), so a build gives the same pixels.
 
-The familiars' four strips: `PROVENANCE-familiars.md`.
+**After the third gate (29 Dec 2026)**, all in `fx.py`: a direction between the eight main ones
+is drawn on the slope of one in two, so edges are regular stairs; the card family has one bold
+mark each and its own outline (the ticket's notches two pixels deep); a trail leaves its shot at
+two thirds of the shot's height and tapers over 1.35 of its length in three tones, then loose
+pixels (`trail-<hue>-<back>-<height>-<length>.png`); bursts, smoke and dust are single irregular
+masses in three flat tones with one light for the whole mass, no rim on smoke and dust, late
+frames ragged pieces and square sparks; a hit is a knot for its first frame and a few pixels
+after it.
+
+**The familiars** (`characters/duck.png`, `fan.png`, `snort.png`, `snorkast.png`, 4 x 16 x 16
+each) are drawn in code in `fx.py` since that gate: 13-14 pixels high (two thirds of a hero's
+head), one ink outline, a flat shadow, no model. The larger strips of the round before (three
+of them generated) are no longer in the game; how they were made stays in
+`PROVENANCE-familiars.md`, with `familiars.py`, its prompts and its sources, as a record.

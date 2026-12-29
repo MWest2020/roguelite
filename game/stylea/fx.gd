@@ -17,6 +17,14 @@ const K := 1.0 / GameView.A_K
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const WHITE := Color("#FFFFFF")
 const CYAN := [Color("#A8F0FF"), Color("#2DE2C4"), Color("#12A5B0")]
+## Layout units: a hit drawn this much lower than the game's spot, the flash at the hand this
+## much lower and further out than the game's muzzle point (7 units from the body's middle).
+const HIT_DROP := 8.0
+const MUZZLE_DROP := 9.0
+const MUZZLE_OUT := 5.0
+## Familiars keep this far from the hero's middle and from each other (layout units).
+const FAMILIAR_CLEAR := 17.0
+const FAMILIAR_APART := 13.0
 const PUFF_LIFE := 0.4
 const PUFF_FRAMES := 5
 
@@ -92,8 +100,8 @@ static func _solid(c: Color) -> Color:
 	return Color(c.r, c.g, c.b, 1.0)
 
 
-## fx_view's particles: [where, speed, seconds left, colour, size]. Size 2 a chip of 3 x 3, size
-## 1 one of 2 x 2, each a step smaller in its last moment; -1 a spark (the theme's), -2 a streak.
+## fx_view's particles: [where, speed, seconds left, colour, size]. Size 2 a chip of 2 x 2 (a
+## pixel in its last moment), size 1 a pixel; -1 a spark (the theme's), -2 a streak.
 static func parts(ci: CanvasItem, list: Array, spark_tex: Texture2D) -> void:
 	for p in list:
 		if int(p[4]) == -1 and spark_tex != null:
@@ -115,7 +123,8 @@ static func parts(ci: CanvasItem, list: Array, spark_tex: Texture2D) -> void:
 			if left > 0.05:
 				_px(ci, at.x - 2 * d.x, at.y - 2 * d.y, r[2])
 			continue
-		var size := (3 if kind >= 2 else 2) - (1 if left < 0.07 else 0)
+		# (small: a spray of chips must not hide the face it flies past)
+		var size := (2 if kind >= 2 else 1) - (1 if left < 0.07 and kind >= 2 else 0)
 		if kind == -1:
 			size = 2
 		if size >= 3:
@@ -166,12 +175,15 @@ static func frame(ci: CanvasItem, tex: Texture2D, n: int, f: int, at: Vector2) -
 ## (`_muzzles`: [where, aim, age]).
 static func impacts(ci: CanvasItem, list: Array, life: float, muzzles: Array, muzzle_life: float) -> void:
 	for im in list:
+		# (the knot for the first third only; after it a few pixels, so a face stays readable;
+		# and a little lower than the game puts it: on the chest, not on the face)
 		var f := clampi(int(im[2] / life * 3.0), 0, 2)
-		frame(ci, hit_tex, 6, f + 3 * (int(im[3]) & 1), GameView.to_screen_f(im[0]))
+		frame(ci, hit_tex, 6, f + 3 * (int(im[3]) & 1), GameView.to_screen_f(im[0]) + Vector2(0, HIT_DROP))
 	for mz in muzzles:
+		# The flash at the hand, in front of the body, for the first ticks; then three pixels.
 		var a: Vector2 = mz[1]
-		var late: bool = mz[2] >= muzzle_life * 0.5
-		frame(ci, muzzle_tex, 2, 1 if late else 0, GameView.to_screen_f(mz[0]) + a * (3.0 if late else 1.0))
+		var late: bool = mz[2] >= muzzle_life * 0.4
+		frame(ci, muzzle_tex, 2, 1 if late else 0, GameView.to_screen_f(mz[0]) + Vector2(0, MUZZLE_DROP) + a * (MUZZLE_OUT + (2.0 if late else 0.0)))
 
 
 static func step(dt: float) -> void:
@@ -286,3 +298,25 @@ static func zap(ci: CanvasItem, a: Vector2, b: Vector2, col: Color) -> void:
 		_px(ci, x, y, WHITE)
 		_px(ci, x + (1 if steep else 0), y + (0 if steep else 1), col)
 	end(ci)
+
+
+static var _spots: Array[Vector2] = []
+
+
+## Where familiar `k` is drawn (view only; the Core's place does not change): pushed clear of
+## the hero and of the familiars before it, so they stand round him and not in a heap on him.
+static func familiar_spot(k: int, at: Vector2, hero: Vector2) -> Vector2:
+	if k == 0:
+		_spots.clear()
+	var d := at - hero
+	d.y *= 1.4
+	if d.length() < FAMILIAR_CLEAR:
+		var dir := d.normalized() if d.length() > 0.5 else Vector2.from_angle(2.4 + 1.3 * k)
+		at = hero + Vector2(dir.x, dir.y / 1.4) * FAMILIAR_CLEAR
+	for pass_ in 2:
+		for q in _spots:
+			var e := at - q
+			if e.length() < FAMILIAR_APART:
+				at = q + (e.normalized() if e.length() > 0.5 else Vector2.from_angle(1.0 + 2.1 * k)) * FAMILIAR_APART
+	_spots.append(at)
+	return at

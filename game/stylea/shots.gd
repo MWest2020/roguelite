@@ -81,12 +81,14 @@ class Layer extends Node2D:
 				_mm[k].visible_instance_count = _counts[k]
 
 
-## Seconds a shot flies before it has a trail, and before the trail is the long one.
+## Seconds a shot flies before it has a trail.
 const TRAIL_FROM := 0.05
-const TRAIL_LONG_FROM := 0.2
 ## World units a second: under the first no trail, under the second the short one.
 const TRAIL_MIN_SPEED := 24.0
 const TRAIL_LONG_SPEED := 64.0
+## The hand below the body's middle (layout units) and how long a shot takes to rise from it.
+const HAND := 6.0
+const HAND_TIME := 0.16
 ## Ticks a trail's phase is held.
 const PHASE_TICKS := 4
 
@@ -105,8 +107,8 @@ var _all: Array[Layer] = []
 var _p_key := ""
 var _p_face: Layer
 var _p_trail: Layer
-var _p_long := true
-## Per enemy-shot drawing layer of the game (main.gd `_eshot_layers`): [face, trail, long] or null.
+var _p_reach := 24.0
+## Per enemy-shot drawing layer of the game (main.gd `_eshot_layers`): [face, trail, reach] or null.
 var _e_looks: Array = []
 var _palette := PackedColorArray()
 
@@ -197,7 +199,7 @@ func set_enemy_looks(rels: Array) -> void:
 			_e_looks.append(null)
 			continue
 		var face := _sheet(str(e["atlas"]), int(e["frame"]), int(e["cols"]), 1, EnemyShotPool.MAX, _e_faces)
-		_e_looks.append([face, _trail_of(e, EnemyShotPool.MAX, _e_trails), bool(e.get("long", true))])
+		_e_looks.append([face, _trail_of(e, EnemyShotPool.MAX, _e_trails), float(e.get("reach", 24.0))])
 
 
 ## The player's skin: `rel` its picture, `tint` the build's. True when style A draws the shot
@@ -212,7 +214,7 @@ func player_skin(key: String, rel: String, tint: Color) -> bool:
 		# (a skin the look does not have yet still gets the player's trail)
 		var te: Dictionary = e if not e.is_empty() else table["shots"].get("projectiles/default.png", {})
 		_p_trail = _trail_of(te, ProjectileManager.MAX_ACTIVE, _p_trails)
-		_p_long = bool(te.get("long", true))
+		_p_reach = float(te.get("reach", 24.0))
 	return _p_face != null
 
 
@@ -226,21 +228,32 @@ func finish() -> void:
 		l.finish()
 
 
-static func _row(age: float, speed: float, long_: bool, i: int, tick: int) -> int:
+## The trail's row for a shot `age` seconds old at `speed` world units a second, -1 for none.
+## `reach`: buffer pixels the long trail reaches behind the shot. A trail is never longer than
+## the way the shot has flown (it would run back through the one who threw it): none until the
+## short one fits, the short one until the long one fits.
+static func _row(age: float, speed: float, reach: float, i: int, tick: int) -> int:
 	if age < TRAIL_FROM or speed < TRAIL_MIN_SPEED:
 		return -1
+	var flown := age * speed * GameView.SCALE * GameView.A_K
+	if flown < reach * 0.6:
+		return -1
 	var phase := ((tick / PHASE_TICKS) + i) & 1
-	return (2 if long_ and age >= TRAIL_LONG_FROM and speed >= TRAIL_LONG_SPEED else 0) + phase
+	return (2 if flown >= reach + 4.0 and speed >= TRAIL_LONG_SPEED else 0) + phase
 
 
 ## One of the player's shots at layout position `at`: its face (when style A has the skin) and,
 ## with `trail`, its streak along `dir`.
 func player(at: Vector2, dir: Vector2, frame: int, scale_: int, age: float, speed: float, i: int, tick: int, trail: bool) -> void:
+	# A shot leaves the hand, not the chest: the Core fires from the body's middle, the picture
+	# starts HAND layout units lower and joins its true line within HAND_TIME (view only).
+	if age < HAND_TIME:
+		at.y += HAND * (1.0 - age / HAND_TIME)
 	var p := GameView.snap(at)
 	if _p_face != null:
 		_p_face.put(p, frame % _p_face.cols, 0, scale_)
 	if trail and _p_trail != null:
-		var row := _row(age, speed, _p_long, i, tick)
+		var row := _row(age, speed, _p_reach, i, tick)
 		if row >= 0:
 			_p_trail.put(p, SpriteAtlas.frame_for(dir), row, scale_)
 
