@@ -34,6 +34,11 @@ const FLOOR_JOINT := Color("#15242D")
 const LABEL := Color("#99AFBA")
 ## The bar under a menu's picked line (the player's orange, a fifth of it over the panel).
 const PICK := Color("#4B3F3A")
+## A keys hint or another quiet line on a dark panel or the ink (phase 1c: the wall grey was
+## too weak at 1x on a phone; this is two palette steps lighter, 7:1 on the night blue).
+const HINT := Color("#99AFBA")
+## A line that is off or not on offer (the wall grey's next step up, 4.7:1 on the night blue).
+const OFF := Color("#828C91")
 
 
 static func on() -> bool:
@@ -112,9 +117,9 @@ static func panel(ci: CanvasItem, box: Rect2, bg: Color, edge: Color, ink := Col
 ## Style A's menu frame (the gate's third round: "menus lack material"): the screen of one of
 ## the office's beige monitors. Round `box` a bezel of six pixels in the furniture's beige, two
 ## pixels of it lit along the top and left and two in shade along the bottom and right, an ink
-## line outside and inside, a green power light at the bottom right; within, `bg` in a
-## one-pixel line of `edge`. With `inside` the bezel is drawn within `box` (for a panel that
-## already fills the screen). Returns the screen's rectangle.
+## line outside and inside; within, `bg` in a one-pixel line of `edge`. With `inside` the bezel
+## is drawn within `box` (for a panel that already fills the screen). Returns the screen's
+## rectangle. (Phase 1c: no power light: one green pixel pair read as a stray pixel.)
 const BEZEL := Color("#C8B48E")
 const BEZEL_LIGHT := Color("#E0CBA3")
 const BEZEL_SHADE := Color("#937A5D")
@@ -129,11 +134,58 @@ static func bezel(ci: CanvasItem, box: Rect2, bg: Color, edge: Color, inside := 
 	ci.draw_rect(Rect2(out.position.x, out.end.y - 2.0 * PX, out.size.x, 2.0 * PX), BEZEL_SHADE)
 	ci.draw_rect(Rect2(out.end.x - 2.0 * PX, out.position.y, 2.0 * PX, out.size.y), BEZEL_SHADE)
 	ci.draw_rect(Rect2(out.position, Vector2(2.0 * PX, PX)), BEZEL_LIGHT)
-	ci.draw_rect(Rect2(out.end.x - 7.0 * PX, out.end.y - 5.0 * PX, 3.0 * PX, 2.0 * PX), Color("#9BE564"))
+	# (the two corners where light meets shade: a diagonal step, as on the furniture)
+	ci.draw_rect(Rect2(out.end.x - 2.0 * PX, out.position.y, PX, PX), BEZEL_LIGHT)
+	ci.draw_rect(Rect2(out.position.x, out.end.y - 2.0 * PX, PX, PX), BEZEL_LIGHT)
 	ci.draw_rect(scr.grow(PX), Color("#14121C"))
 	ci.draw_rect(scr, edge)
 	ci.draw_rect(scr.grow(-PX), Color(bg, 1.0))
 	return scr
+
+
+## Phase 1c (the gate's fifth round: "two panel styles"): a card inside a screen or on the room
+## in the same material as bezel(), three pixels of it: an ink line, a lit pixel along the top
+## and left, a pixel of beige, a pixel of shade along the bottom and right, an ink line, then
+## `bg` in a one-pixel line of `edge`. The bevel is drawn round `box` (snapped). Returns `box`.
+static func card(ci: CanvasItem, box: Rect2, bg: Color, edge: Color) -> Rect2:
+	var s := snap(box)
+	var out := s.grow(4.0 * PX)
+	ci.draw_rect(out.grow(PX), Color("#14121C"))
+	ci.draw_rect(out, BEZEL)
+	ci.draw_rect(Rect2(out.position, Vector2(out.size.x, PX)), BEZEL_LIGHT)
+	ci.draw_rect(Rect2(out.position, Vector2(PX, out.size.y)), BEZEL_LIGHT)
+	ci.draw_rect(Rect2(out.position.x + PX, out.end.y - PX, out.size.x - PX, PX), BEZEL_SHADE)
+	ci.draw_rect(Rect2(out.end.x - PX, out.position.y + PX, PX, out.size.y - PX), BEZEL_SHADE)
+	ci.draw_rect(s.grow(PX), Color("#14121C"))
+	ci.draw_rect(s, edge)
+	ci.draw_rect(s.grow(-PX), Color(bg, 1.0))
+	return s
+
+
+## A sheet of the office's paper (a memo, a briefing, a speech bubble, the petty-cash slip): the
+## file sheet's warm beige in a one-pixel ink line, with `head` layout units of the desk beige
+## along its top when asked. One paper for all of them (phase 1c: the stark white sheets read as
+## a second UI). Returns the snapped sheet.
+static func sheet(ci: CanvasItem, box: Rect2, head := 0.0) -> Rect2:
+	var s := snap(box)
+	ci.draw_rect(s.grow(PX), Color("#14121C"))
+	ci.draw_rect(s, FILE_SHEET)
+	if head > 0.0:
+		var hh := roundf(head * GameView.A_K) * PX
+		ci.draw_rect(Rect2(s.position, Vector2(s.size.x, hh)), BEZEL)
+		ci.draw_rect(Rect2(s.position.x, s.position.y + hh, s.size.x, PX), BEZEL_SHADE)
+	return s
+
+
+## A screen with a title bar, as the pause menu's: bezel() round `box`, the bar `bar` layout
+## units high in the slate with an ink line under it. Returns the screen's rectangle.
+static func screen(ci: CanvasItem, box: Rect2, bg: Color, edge: Color, bar := 22.0) -> Rect2:
+	var s := bezel(ci, box, bg, edge)
+	if bar > 0.0:
+		var b := snap(Rect2(s.position.x, s.position.y, s.size.x, bar))
+		ci.draw_rect(Rect2(b.position + Vector2(PX, PX), b.size - Vector2(2.0 * PX, PX)), Color("#2B3140"))
+		ci.draw_rect(Rect2(b.position.x + PX, b.end.y, b.size.x - 2.0 * PX, PX), Color("#14121C"))
+	return s
 
 
 ## The look's figures (stylea/figures.json), opened once per theme pack, null when it has none.

@@ -43,8 +43,8 @@ same rules and with no generated picture: the Split Keyboard (two keyed halves t
 a cable), the Dirty Whiteboard Eraser (a felt block with a grip, dust behind it), the Handset on
 a Curly Cord (two cups and a coil), Gills (a face with feathered gills at both sides), the
 Second Shadow and its two looks (a dark far side), the three look-alike keyboards (Clicky: one
-key popping up; Five-Kilo: the board between two weight plates; Mechanical: three tall loose
-caps and one in the air), the Limp Castor (one wheel in its fork, no chair), Rubber Bands (no
+key popping up; Five-Kilo: a thick slab with a cast carrying handle; Mechanical: two tall caps,
+a bare switch with its cross stem and the third cap in the air), the Limp Castor (one wheel in its fork, no chair), Rubber Bands (no
 box), Eyes Everywhere (one cluster), the Steel Ruler (diagonal, with ticks), the Hoverboard and
 the Hole Punch (simpler), Fibre (its sparks joined to their strands); and the statuses Paper Jam
 (a zigzag sheet in the slot, a red light), Stuck in a Meeting (two people at a table), Corrupted

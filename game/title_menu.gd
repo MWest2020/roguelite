@@ -456,9 +456,9 @@ func hover(p: Vector2) -> void:
 
 ## A click or tap at `p` (game pixels): picks and activates what is there.
 func click(p: Vector2) -> Dictionary:
-	if state == S.CREDITS and not BACK_RECT.has_point(p):
+	if state == S.CREDITS and not back_rect().has_point(p):
 		return press("ok")
-	if has_back() and BACK_RECT.has_point(p):
+	if has_back() and back_rect().has_point(p):
 		return press("back")
 	for h in _hits:
 		if not (h[0] as Rect2).has_point(p):
@@ -540,8 +540,12 @@ func _draw() -> void:
 		else:
 			draw_rect(Rect2(floorf((GameView.SIZE.x - w) / 2.0) - 4, 232, ceilf(w) + 8, 16), Color(_c("ink"), 0.9))
 		_centred(_font, 16, _notice, 244.0, _c("paper"))
-	_say(_small, 8, tr("UI_VERSION") % str(ProjectSettings.get_setting("application/config/version", "?")),
-		Vector2(GameView.SIZE.x - 3, GameView.SIZE.y - 2), _c("wall") if GameView.style_a else Color(_c("wall"), 0.8), true)
+	var version := tr("UI_VERSION") % str(ProjectSettings.get_setting("application/config/version", "?"))
+	if GameView.style_a:
+		# (phase 1c: no text without a backing: the version on an ink plate, as in the HUD)
+		var vp := AUi.to_px(Vector2(GameView.SIZE.x - 3 - _w(_small, 8, version), GameView.SIZE.y - 2))
+		draw_rect(AUi.px_rect(vp.x - 4, vp.y - 8, 640 - vp.x + 4, 11), _c("ink"))
+	_say(_small, 8, version, Vector2(GameView.SIZE.x - 3, GameView.SIZE.y - 2), _dim(), true)
 
 
 ## The screens with a drawn back button.
@@ -549,12 +553,44 @@ func has_back() -> bool:
 	return state in [S.SLOTS, S.CHARS, S.CHALLENGES, S.CREDITS, S.SEED]
 
 
+## Style A, phase 1c (the gate's fifth round: "two panel styles"): every menu screen is the
+## screen of one of the office's beige monitors, as the pause menu, on the title's picture of
+## the office (dimmed). The screen has a title bar: the back button, the title, and at the right
+## a small line about it; a rule and the keys hint along its bottom (_hint).
+const SCREEN_A := Rect2(16, 12, 448, 244)
+const BAR_A := 22.0
+## The screen drawn last by _screen_a (for the back button and the hint).
+var _scr := SCREEN_A
+
+
+func _screen_a(key: String, sub := "", box := SCREEN_A) -> Rect2:
+	_scr = AUi.screen(self, box, _c("night"), _c("slate"), BAR_A)
+	var tx := _scr.position.x + (36.0 if has_back() else 10.0)
+	_say(_font, 20, tr(key), Vector2(tx, _scr.position.y + 16.5), _c("player"))
+	if not sub.is_empty():
+		# (the line about it at the right of the bar; what does not fit beside the title is cut)
+		var room := _scr.end.x - 8.0 - (tx + _w(_font, 20, tr(key)) + 12.0)
+		var t := sub.to_upper()
+		while t.length() > 4 and _w(_small, 8, t) > room:
+			t = t.substr(0, t.length() - 2) + "."
+		_say(_small, 8, t, Vector2(_scr.end.x - 8.0, _scr.position.y + 14.0), AUi.HINT, true)
+	return _scr
+
+
+## The back button's rectangle: the top left corner, in style A inside the screen's title bar.
+func back_rect() -> Rect2:
+	if not GameView.style_a:
+		return BACK_RECT
+	var box := CREDITS_SCREEN_A if state == S.CREDITS and credits_page == 0 else SCREEN_A
+	return Rect2(box.position.x + 4.0, box.position.y + 3.0, 24.0, 16.5)
+
+
 ## A button with a left arrow (drawn, no text): back one screen, for touch and the mouse.
 func _back_button() -> void:
-	var r := BACK_RECT
+	var r := back_rect()
 	if GameView.style_a:
 		# Style A: a flat plate in a one-pixel border, the arrow drawn pixel for pixel.
-		var s := AUi.panel(self, r, _c("night"), _c("slate"), _c("ink"))
+		var s := AUi.panel(self, r, _c("night"), AUi.HINT, _c("ink"))
 		AUi.stamp(self, s.position + Vector2(8, 5) * AUi.PX, PackedStringArray([
 			".....p..........",
 			"....pp..........",
@@ -581,6 +617,12 @@ func _back_button() -> void:
 ## wall with a skirting board, two tubes on it (the right one flickers), and the floor's tiles
 ## (32 x 28 with a dark joint, as the room's). Flat colours only.
 func _backdrop_a() -> void:
+	# Phase 1c: the title's picture of the office, dimmed as the room is under the pause menu
+	# (the gate's fifth round: the drawn wall and tubes were a second backdrop).
+	if pack != null and pack.has_style("title/title.png"):
+		draw_texture(pack.texture("title/title.png"), Vector2.ZERO)
+		AUi.veil(self, Rect2(Vector2.ZERO, Vector2(GameView.SIZE)), Color(_c("ink"), 0.5))
+		return
 	var skirt := 200.0
 	draw_rect(AUi.px_rect(0, 0, 640, skirt), _c("night"))
 	draw_rect(AUi.px_rect(0, skirt, 640, 360 - skirt), AUi.FLOOR_TILE)
@@ -1094,7 +1136,10 @@ func _logo() -> void:
 		var widest := 0.0
 		for k in lines.size():
 			widest = maxf(widest, _w(_font, 32 if (k > 0 or lines.size() == 1) else 20, lines[k]) + (16.0 if k == 0 and lines.size() > 1 else 0.0))
-		AUi.panel(self, Rect2(floorf((GameView.SIZE.x - widest) / 2.0) - 12.0, 15.0, widest + 24.0, 24.0 + (lines.size() - 1) * 27.0 + 8.0), _c("ink"), _c("slate"), _c("ink"))
+		# Phase 1c: the plate is a screen in the menus' bezel, and the tagline stands inside it
+		# (it lay across the rift's light).
+		widest = maxf(widest, _w(_small, 8, tr("UI_FRONT_TAGLINE")))
+		AUi.bezel(self, Rect2(floorf((GameView.SIZE.x - widest) / 2.0) - 12.0, 17.0, widest + 24.0, 24.0 + (lines.size() - 1) * 27.0 + 14.0), _c("ink"), _c("slate"))
 	var y := 34.0
 	# (style A: the outline and the depth step by buffer pixels)
 	var u := AUi.PX if GameView.style_a else 1.0
@@ -1124,6 +1169,9 @@ func _logo() -> void:
 			_power_icon(Vector2(x - icon, y - 11), _c("alert") if off else _c("possessed"))
 		y += (27.0 if GameView.style_a else 24.0) if big else 24.0
 	# The tagline under the window's sill, on the wall.
+	if GameView.style_a:
+		_centred(_small, 8, tr("UI_FRONT_TAGLINE"), y - 11.0, _c("possessed") if not off else _c("slate"))
+		return
 	_centred(_small, 8, tr("UI_FRONT_TAGLINE"), WINDOW.end.y + 18.0, _c("possessed") if not off else _c("slate"))
 
 
@@ -1151,7 +1199,10 @@ func _title_menu() -> void:
 	title_pick = clampi(title_pick, 0, items.size() - 1)
 	var plate := Rect2(TITLE_MENU_X, TITLE_MENU_Y, TITLE_MENU_W, items.size() * TITLE_STEP + 8)
 	if GameView.style_a:
-		AUi.bezel(self, plate, _c("night"), _c("slate"))
+		# Phase 1c: the line about the picked entry is the screen's last row, under a rule (it
+		# touched the frame from outside); the screen is wide enough for it and stands higher.
+		plate = Rect2(TITLE_MENU_X - 30.0, TITLE_MENU_Y - 12.0 + (5 - items.size()) * TITLE_STEP / 2.0, TITLE_MENU_W + 60.0, items.size() * TITLE_STEP + 8)
+		AUi.bezel(self, Rect2(plate.position, plate.size + Vector2(0, 14.0)), _c("night"), _c("slate"))
 	else:
 		draw_rect(plate.grow(1), Color(_c("ink"), 0.92))
 		draw_rect(plate, Color(_c("night"), 0.94))
@@ -1168,6 +1219,10 @@ func _title_menu() -> void:
 		var s := _summary(cs)
 		var ch: Dictionary = characters[clampi(int(s.get("character", 0)), 0, characters.size() - 1)] if not characters.is_empty() else {}
 		line = line % [cs + 1, tr(str(ch.get("name", ""))).to_upper()]
+	if GameView.style_a:
+		AUi.fill(self, Rect2(plate.position.x + 6.0, plate.end.y + 1.5, plate.size.x - 12.0, 1), _c("slate"))
+		_centred(_small, 8, line, plate.end.y + 10.5, _c("desk"))
+		return
 	_centred(_small, 8, line, plate.end.y + 10, _c("desk"))
 
 
@@ -1178,12 +1233,12 @@ func _credits() -> void:
 	if credits_page == 1:
 		_licences()
 		return
-	_header("UI_CREDITS_TITLE")
 	if GameView.style_a:
-		AUi.panel(self, Rect2(36, 40, 408, 152), _c("ink"), _c("slate"), _c("ink"))
+		_screen_a("UI_CREDITS_TITLE", "", CREDITS_SCREEN_A)
 	else:
+		_header("UI_CREDITS_TITLE")
 		draw_rect(Rect2(36, 40, 408, 152), Color(_c("ink"), 0.82))
-	var y := 54.0
+	var y := 48.0 if GameView.style_a else 54.0
 	var k := 0
 	while true:
 		var rk := "UI_CREDITS_ROLE_%d" % k
@@ -1200,20 +1255,30 @@ func _credits() -> void:
 			y += 12 if not long else 10
 		y += 7
 		k += 1
-	_centred(_font, 16, tr("UI_CREDITS_THANKS"), 207 if GameView.style_a else 198, _c("player"))
+	_centred(_font, 16, tr("UI_CREDITS_THANKS"), 184 if GameView.style_a else 198, _c("player"))
 	# The four walking left to right, one after another, their feet on the carpet.
 	var n := characters.size()
 	for j in n:
 		var ch: Dictionary = characters[j]
 		var x := fmod(_t * 26.0 + j * 64.0, 480.0 + 64.0 * n) - 40.0
 		_walker(ch, Vector2(x, 254), x + 40.0)
+	if GameView.style_a:
+		_hint("UI_CREDITS_KEYS")
+		return
 	_centred(_small, 8, tr("UI_CREDITS_KEYS_TOUCH" if touch_on else "UI_CREDITS_KEYS"), 267.0, _c("wall"))
 
 
+## Style A: the credits' screen is lower, so the four walk over the office's floor under it.
+const CREDITS_SCREEN_A := Rect2(36, 12, 408, 192)
+
+
 func _licences() -> void:
-	_header("UI_CREDITS_LICENCES")
 	if GameView.style_a:
-		AUi.panel(self, Rect2(16, 34, 448, 222), _c("ink"), _c("slate"), _c("ink"))
+		_screen_a("UI_CREDITS_LICENCES")
+	else:
+		_header("UI_CREDITS_LICENCES")
+	if GameView.style_a:
+		pass
 	else:
 		draw_rect(Rect2(16, 34, 448, 222), Color(_c("ink"), 0.85))
 	var parts := []
@@ -1233,6 +1298,8 @@ func _licences() -> void:
 	_licence_lines = lines.size()
 	licence_scroll = clampi(licence_scroll, 0, maxi(lines.size() - LICENCE_ROWS, 0))
 	var y := 46.0
+	if GameView.style_a:
+		y = 44.0
 	for k in range(licence_scroll, mini(licence_scroll + LICENCE_ROWS, lines.size())):
 		_say(_small, 8, str(lines[k]), Vector2(24, y), _c("paper"))
 		y += 9
@@ -1240,7 +1307,7 @@ func _licences() -> void:
 	if GameView.style_a:
 		var legend := {"o": _c("player")}
 		if licence_scroll + LICENCE_ROWS < lines.size():
-			AUi.stamp(self, Vector2(448, 242), PackedStringArray(["ooooooooo", ".ooooooo.", "..ooooo..", "...ooo...", "....o...."]), legend)
+			AUi.stamp(self, Vector2(448, 232), PackedStringArray(["ooooooooo", ".ooooooo.", "..ooooo..", "...ooo...", "....o...."]), legend)
 		if licence_scroll > 0:
 			AUi.stamp(self, Vector2(448, 40), PackedStringArray(["....o....", "...ooo...", "..ooooo..", ".ooooooo.", "ooooooooo"]), legend)
 	elif licence_scroll + LICENCE_ROWS < lines.size():
@@ -1311,6 +1378,9 @@ func _sprite(ch: Dictionary, feet: Vector2, scale_: int) -> void:
 
 
 func _header(key: String, sub := "") -> void:
+	if GameView.style_a:
+		_screen_a(key, sub)
+		return
 	_centred(_font, 20, tr(key), 24.0, _c("player"))
 	if not sub.is_empty():
 		_centred(_small, 8, sub, 36.0, _c("wall"))
@@ -1318,6 +1388,13 @@ func _header(key: String, sub := "") -> void:
 
 func _hint(key: String) -> void:
 	var text := tr(key + "_TOUCH" if touch_on else key)
+	if GameView.style_a:
+		# (inside the screen, under a rule; a long hint in Dutch wraps to a second line)
+		var lines := _wrap_hint(text, _scr.size.x - 16.0)
+		AUi.fill(self, Rect2(_scr.position.x + 8.0, _scr.end.y - 5.0 - lines.size() * 9.0, _scr.size.x - 16.0, 1), _c("slate"))
+		for k in lines.size():
+			_centred(_small, 8, lines[k], _scr.end.y - 5.0 - (lines.size() - 1 - k) * 9.0, AUi.HINT)
+		return
 	_centred(_small, 8, text, 262.0, _c("wall"))
 
 
@@ -1326,6 +1403,9 @@ func _slots() -> void:
 	for k in SaveSlots.COUNT:
 		var s := _summary(k)
 		var card := Rect2(20 + k * 150, 52, 140, 152)
+		if GameView.style_a:
+			# (inside the screen: 136 wide, 142 from one to the next)
+			card = Rect2(30 + k * 142, 56, 136, 138)
 		var on := k == slot_pick
 		var empty: bool = s.get("empty", true)
 		var paper: Color = _c("desk") if not empty else _c("slate")
@@ -1345,22 +1425,29 @@ func _slots() -> void:
 				draw_rect(card.grow(AUi.PX), _c("ink"))
 			draw_rect(tab, paper)
 			draw_rect(card, paper)
-			AUi.fill(self, Rect2(card.position + Vector2(4, 4), card.size - Vector2(8, 8)), AUi.FILE_SHEET if not empty else _c("night"))
+			# (the folder's lit top and left edge and its shaded bottom and right, as the bezel's)
+			if not empty:
+				draw_rect(Rect2(tab.position, Vector2(tab.size.x, AUi.PX)), AUi.BEZEL_LIGHT)
+				draw_rect(Rect2(card.position.x + tab.size.x, card.position.y, card.size.x - tab.size.x, AUi.PX), AUi.BEZEL_LIGHT)
+				draw_rect(Rect2(tab.position, Vector2(AUi.PX, card.end.y - tab.position.y)), AUi.BEZEL_LIGHT)
+				draw_rect(Rect2(card.position.x, card.end.y - AUi.PX, card.size.x, AUi.PX), AUi.BEZEL_SHADE)
+				draw_rect(Rect2(card.end.x - AUi.PX, card.position.y, AUi.PX, card.size.y), AUi.BEZEL_SHADE)
+			AUi.fill(self, Rect2(card.position + Vector2(4, 4), card.size - Vector2(8, 8)), AUi.FILE_SHEET if not empty else _c("ink"))
 		else:
 			draw_rect(Rect2(card.position + Vector2(0, -9), Vector2(64, 10)), paper)
 			draw_rect(card, paper)
 			draw_rect(Rect2(card.position + Vector2(4, 4), card.size - Vector2(8, 8)), paper.lightened(0.08) if not empty else paper.darkened(0.15))
 			if on:
 				draw_rect(card.grow(2.0), _c("player"), false, 2.0)
-		var ink: Color = _c("ink") if not empty else _c("wall")
+		var ink: Color = _c("ink") if not empty else (_c("paper") if GameView.style_a else _c("wall"))
 		_say(_small, 8, tr("UI_FRONT_FILE") % (k + 1), card.position + Vector2(4, -2), ink)
 		var x := card.position.x + 10
 		var y := card.position.y + 22
 		if empty:
-			_say(_font, 20, tr("UI_FRONT_EMPTY"), Vector2(x, y + 4), _c("paper") if on else _c("wall"))
+			_say(_font, 20, tr("UI_FRONT_EMPTY"), Vector2(x, y + 4), _c("paper") if on else _dim())
 			for line in _wrap_words(_small, 8, tr("UI_FRONT_EMPTY_LINE"), card.size.x - 20):
 				y += 10
-				_say(_small, 8, line, Vector2(x, y + 14), _c("wall"))
+				_say(_small, 8, line, Vector2(x, y + 14), _dim())
 		else:
 			var ch: Dictionary = characters[clampi(int(s.get("character", 0)), 0, characters.size() - 1)] if not characters.is_empty() else {}
 			_sprite(ch, Vector2(card.end.x - 26, card.position.y + 58), 1)
@@ -1368,7 +1455,7 @@ func _slots() -> void:
 			var rows := [tr("UI_FRONT_RUNS") % int(s.get("runs", 0)), tr("UI_FRONT_BEST") % int(s.get("best_floor", 0)),
 				tr("UI_FRONT_ACH") % [int(s.get("earned", 0)), int(s.get("total", 0))],
 				tr("UI_FRONT_CHALLENGES_DONE") % [s.get("challenges", []).size(), challenges.size()]]
-			y += 52
+			y += 48 if GameView.style_a else 52
 			for r in rows:
 				_say(_small, 8, r, Vector2(x, y), _c("ink"))
 				y += 11
@@ -1377,9 +1464,9 @@ func _slots() -> void:
 				_say(_small, 8, tr("UI_FRONT_LAST") % last, Vector2(x, card.end.y - 8), _c("coffee") if GameView.style_a else Color(_c("ink"), 0.7))
 			# The shredder button under a filled file.
 			var b := Rect2(card.position.x, card.end.y + 6, card.size.x, 13)
-			AUi.fill(self, b, _c("night"))
+			AUi.fill(self, b, _c("ink") if GameView.style_a else _c("night"))
 			AUi.frame(self, b, _c("alert") if on else _c("slate"))
-			_say(_small, 8, tr("UI_FRONT_SHRED"), Vector2(b.position.x + b.size.x / 2.0 - _w(_small, 8, tr("UI_FRONT_SHRED")) / 2.0, b.end.y - 3), _c("alert") if on else _c("wall"))
+			_say(_small, 8, tr("UI_FRONT_SHRED"), Vector2(b.position.x + b.size.x / 2.0 - _w(_small, 8, tr("UI_FRONT_SHRED")) / 2.0, b.end.y - 3), _c("alert") if on else _dim())
 			_hits.append([b, "shred", k])
 		_hits.append([card, "slot", k])
 	if state != S.CONFIRM:
@@ -1395,7 +1482,7 @@ func _confirm() -> void:
 	_centred(_font, 20, tr("UI_FRONT_SHRED_Q") % (slot_pick + 1), box.position.y + 22, _c("paper"))
 	var y := box.position.y + 38
 	for line in _wrap_words(_small, 8, tr("UI_FRONT_SHRED_BODY") % [int(s.get("runs", 0)), int(s.get("earned", 0))], box.size.x - 24):
-		_centred(_small, 8, line, y, _c("wall"))
+		_centred(_small, 8, line, y, _c("desk") if GameView.style_a else _c("wall"))
 		y += 10
 	var labels := [tr("UI_FRONT_SHRED_NO"), tr("UI_FRONT_SHRED_YES")]
 	for k in 2:
@@ -1404,8 +1491,17 @@ func _confirm() -> void:
 		AUi.fill(self, r, (_c("alert") if k == 1 else _c("slate")) if on else _c("ink"))
 		AUi.frame(self, r, _c("paper") if on else _c("slate"))
 		var t: String = labels[k]
-		_say(_font, 16, t, Vector2(r.position.x + (r.size.x - _w(_font, 16, t)) / 2.0, r.end.y - 6), _c("paper") if on else _c("wall"))
+		_say(_font, 16, t, Vector2(r.position.x + (r.size.x - _w(_font, 16, t)) / 2.0, r.end.y - 6), _c("paper") if on else _dim())
 		_hits.append([r, "confirm", k])
+	if GameView.style_a:
+		# (the question's own keys on an ink plate under its box: the screen behind is dimmed)
+		var keys := _wrap_hint(tr("UI_FRONT_CONFIRM_KEYS_TOUCH" if touch_on else "UI_FRONT_CONFIRM_KEYS"), GameView.SIZE.x - 40)
+		for j in keys.size():
+			var kw := _w(_small, 8, keys[j])
+			var kp := AUi.to_px(Vector2(floorf((GameView.SIZE.x - kw) / 2.0), box.end.y + 20.0 + j * 10.0))
+			draw_rect(AUi.px_rect(kp.x - 5, kp.y - 9, ceilf(kw * GameView.A_K) + 10, 13), _c("ink"))
+			_centred(_small, 8, keys[j], box.end.y + 20.0 + j * 10.0, AUi.HINT)
+		return
 	_hint("UI_FRONT_CONFIRM_KEYS")
 
 
@@ -1415,8 +1511,10 @@ func _main_menu() -> void:
 	_header("UI_FRONT_MENU_TITLE", tr("UI_FRONT_FILE") % (slot + 1) + "  ·  " + tr(str(ch.get("name", ""))))
 	for k in MENU_ITEMS.size():
 		var on := k == menu_pick
-		var y := 72.0 + k * (25.5 if GameView.style_a else 26.0)
+		var y := (69.0 if GameView.style_a else 72.0) + k * (30.0 if GameView.style_a else 26.0)
 		var r := Rect2(40, y - 17, 220, 24)
+		if GameView.style_a:
+			r = Rect2(30, y - 17.25, 236, 24)
 		if on and GameView.style_a:
 			var bar := AUi.snap(r)
 			draw_rect(bar, AUi.PICK)
@@ -1429,10 +1527,11 @@ func _main_menu() -> void:
 	# The file's memo on the right: who, how far, and the character on the carpet.
 	var memo := Rect2(290, 48, 160, 70)
 	if GameView.style_a:
-		memo = AUi.snap(memo)
-		draw_rect(memo.grow(AUi.PX), _c("ink"))
-	AUi.fill(self, memo, _c("paper"))
-	AUi.fill(self, Rect2(memo.position, Vector2(memo.size.x, 12)), _c("desk"))
+		# (phase 1c: the memo is a sheet of the office's paper, as the files and the briefing)
+		memo = AUi.sheet(self, Rect2(290, 46, 160, 70), 12.0)
+	else:
+		AUi.fill(self, memo, _c("paper"))
+		AUi.fill(self, Rect2(memo.position, Vector2(memo.size.x, 12)), _c("desk"))
 	_say(_small, 8, tr("UI_FRONT_MEMO"), memo.position + Vector2(5, 9), _c("ink"))
 	var rows := [tr("UI_FRONT_RUNS") % int(s.get("runs", 0)), tr("UI_FRONT_BEST") % int(s.get("best_floor", 0)),
 		tr("UI_FRONT_ACH") % [int(s.get("earned", 0)), int(s.get("total", 0))],
@@ -1441,6 +1540,21 @@ func _main_menu() -> void:
 	for r in rows:
 		_say(_small, 8, r, Vector2(memo.position.x + 6, y), _c("ink"))
 		y += 11
+	if GameView.style_a:
+		# (the hero stands on a strip of the office's floor inside the screen)
+		var fl := AUi.snap(Rect2(290, 122, 160, 110))
+		draw_rect(fl.grow(AUi.PX), _c("ink"))
+		draw_rect(fl, AUi.WALL_DARK)
+		var skirt := AUi.snap(Rect2(fl.position.x, fl.position.y + 62.0, fl.size.x, 48.0))
+		draw_rect(Rect2(fl.position.x, skirt.position.y, fl.size.x, fl.end.y - skirt.position.y), AUi.FLOOR_TILE)
+		draw_rect(Rect2(fl.position.x, skirt.position.y - 3.0 * AUi.PX, fl.size.x, 3.0 * AUi.PX), _c("slate"))
+		for j in 7:
+			if (20.0 + j * 32.0) * AUi.PX < fl.size.x:
+				draw_rect(Rect2(fl.position.x + (20.0 + j * 32.0) * AUi.PX, skirt.position.y, AUi.PX, fl.end.y - skirt.position.y), AUi.FLOOR_JOINT)
+		draw_rect(Rect2(fl.position.x, skirt.position.y + 28.0 * AUi.PX, fl.size.x, AUi.PX), AUi.FLOOR_JOINT)
+		_sprite(ch, Vector2(370, 222), 2)
+		_hint("UI_FRONT_MENU_KEYS")
+		return
 	_sprite(ch, Vector2(370, 236), 2)
 	_hint("UI_FRONT_MENU_KEYS")
 
@@ -1463,10 +1577,15 @@ func _chars() -> void:
 		var on := k == char_pick
 		var r := Rect2(20 + k * col, 44, col - (9.0 if GameView.style_a else 8.0), 170)
 		if GameView.style_a:
-			r = AUi.snap(r)
-			draw_rect(r.grow(AUi.PX), _c("ink"))
-		AUi.fill(self, r, Color(_c("night"), 0.9))
-		AUi.frame(self, r, _c("player") if on else _c("slate"), 2.0 if on else 1.0)
+			# Phase 1c: a card in the bezel's bevel, the picked one's screen in an orange line
+			# two pixels wide.
+			r = AUi.card(self, Rect2(30.0 + k * (col - 2.25), 42, col - 12.0, 157.5), _c("ink"), _c("player") if on else _c("slate"))
+			if on:
+				draw_rect(r.grow(-AUi.PX), _c("player"))
+				draw_rect(r.grow(-2.0 * AUi.PX), _c("ink"))
+		else:
+			AUi.fill(self, r, Color(_c("night"), 0.9))
+			AUi.frame(self, r, _c("player") if on else _c("slate"), 2.0 if on else 1.0)
 		# v0.15 the portrait (the design sheet's bust) with the walking sprite beside it.
 		var por := _portrait(ch)
 		if GameView.style_a and AUi.figures(pack) != null:
@@ -1493,7 +1612,7 @@ func _chars() -> void:
 				ry += 9
 			y = maxf(y, ry + 4)
 		for id in STAT_ORDER:
-			_say(_small, 8, _stat_abbr(id), Vector2(r.position.x + 8, y), _c("wall"))
+			_say(_small, 8, _stat_abbr(id), Vector2(r.position.x + 8, y), _dim())
 			var pips := stat_pips(ch.get("stats", {}), id)
 			if GameView.style_a:
 				# (pips of 6 x 6 pixels, 9 from one to the next)
@@ -1510,6 +1629,17 @@ func _chars() -> void:
 		var ch: Dictionary = characters[clampi(char_pick, 0, characters.size() - 1)]
 		var start := _start_text(ch)
 		var y := 226.0
+		if GameView.style_a:
+			# Phase 1c (the gate's fifth round: the description lay over the floor's lines): in
+			# a panel of its own inside the screen, three lines at most.
+			var dp := AUi.panel(self, Rect2(25.5, 207, 429, 30.75), _c("ink"), _c("slate"), _c("ink"))
+			y = dp.position.y + 9.0
+			var dl := _wrap_words(_small, 8, tr(str(ch.get("desc", ""))) + "  " + start, dp.size.x - 12.0)
+			for j in mini(dl.size(), 3):
+				_say(_small, 8, dl[j], Vector2(dp.position.x + 6.0, y), _c("paper"))
+				y += 9.0
+			_hint("UI_FRONT_CHARS_KEYS")
+			return
 		for line in _wrap_words(_small, 8, tr(str(ch.get("desc", ""))) + "  " + start, 440.0):
 			_say(_small, 8, line, Vector2(20, y), _c("desk"))
 			y += 10
@@ -1551,9 +1681,9 @@ func _seed_screen() -> void:
 	var n := RngStreams.CODE_LENGTH
 	var bx := floorf((GameView.SIZE.x - (n * 24.0 - 4.0)) / 2.0)
 	for k in n:
-		var r := Rect2(bx + k * 24.0, 46, 20, 24)
+		var r := Rect2(bx + k * 24.0, 41.25 if GameView.style_a else 46.0, 20, 24)
 		var here := k == seed_entry.length()
-		AUi.fill(self, r, _c("night"))
+		AUi.fill(self, r, _c("ink") if GameView.style_a else _c("night"))
 		AUi.frame(self, r, _c("player") if here else _c("slate"))
 		if k < seed_entry.length():
 			GameView.code_face = true
@@ -1569,6 +1699,8 @@ func _seed_screen() -> void:
 	var kx := floorf((GameView.SIZE.x - (SEED_COLS * pitch.x - (pitch.x - key.x))) / 2.0)
 	var ky := 82.0
 	if a:
+		ky = 73.5
+	if a:
 		kx = GameView.snap(Vector2(kx, ky)).x
 		ky = GameView.snap(Vector2(kx, ky)).y
 	for k in SEED_COLS * SEED_ROWS:
@@ -1576,7 +1708,7 @@ func _seed_screen() -> void:
 		var r := Rect2(kx + cell.x * pitch.x, ky + cell.y * pitch.y, key.x, key.y)
 		var on := cell == seed_cur
 		var erase := k >= RngStreams.ALPHABET.length()
-		AUi.fill(self, r, (AUi.PICK if a else Color(_c("player"), 0.25)) if on else Color(_c("night"), 0.9))
+		AUi.fill(self, r, (AUi.PICK if a else Color(_c("player"), 0.25)) if on else (_c("ink") if a else Color(_c("night"), 0.9)))
 		AUi.frame(self, r, _c("player") if on else _c("slate"), 2.0 if on else 1.0)
 		if erase and a:
 			AUi.stamp(self, r.position + Vector2(8, 9) * AUi.PX, PackedStringArray([
@@ -1613,7 +1745,7 @@ func _seed_screen() -> void:
 		var r := Rect2(kx + k * (widths[0] + gap), by, widths[k], key.y)
 		var on := seed_cur.y == SEED_ROWS and (seed_cur.x >= SEED_COLS / 2) == (k == 1)
 		var ready := k == 0 or RngStreams.is_valid(seed_entry)
-		AUi.fill(self, r, (AUi.PICK if a else Color(_c("player"), 0.25)) if on else Color(_c("night"), 0.9))
+		AUi.fill(self, r, (AUi.PICK if a else Color(_c("player"), 0.25)) if on else (_c("ink") if a else Color(_c("night"), 0.9)))
 		AUi.frame(self, r, _c("player") if on else _c("slate"), 2.0 if on else 1.0)
 		# (Start before the boxes are full: dimmer than ready, still plainly a button.)
 		var col: Color = _c("player") if on else (_c("paper") if ready else _c("desk"))
@@ -1630,7 +1762,7 @@ func _seed_screen() -> void:
 			_say(_small, 8, label, Vector2(x, r.end.y - 8.0), col)
 		_hits.append([r.grow_individual(2, 2, 2, 2), "seeddaily" if k == 0 else "seedgo", 0])
 	# The help lines; a notice ("A seed has 8 characters.") takes their place while it shows.
-	var y := by + 34.0
+	var y := by + (31.5 if a else 34.0)
 	if _notice_t <= 0.0 or _notice.is_empty():
 		for line in _wrap_words(_small, 8, tr("UI_FRONT_SEED_HELP"), 440.0):
 			_centred(_small, 8, line, y, _c("desk"))
@@ -1655,9 +1787,11 @@ func _challenges() -> void:
 	for k in challenges.size():
 		var c: Dictionary = challenges[k]
 		var on := k == chal_pick
-		var y := 62.0 + k * 24.0
+		var y := 62.0 + k * (30.0 if GameView.style_a else 24.0)
 		# (style A: the caps face is wider, so the list takes more of the width and the briefing less)
 		var r := Rect2(20, y - 16, 238 if GameView.style_a else 200, 22)
+		if GameView.style_a:
+			r = Rect2(26, y - 16.5, 250, 22.5)
 		if on and GameView.style_a:
 			var bar := AUi.snap(r)
 			draw_rect(bar, AUi.PICK)
@@ -1667,6 +1801,8 @@ func _challenges() -> void:
 			draw_rect(Rect2(r.position, Vector2(3, r.size.y)), _c("player"))
 		# A box, ticked when the file has done it.
 		var box := Rect2(28, y - 10, 8, 8)
+		if GameView.style_a:
+			box = Rect2(34, y - 10, 8, 8)
 		if GameView.style_a:
 			# (an 11 x 11 pixel box, its tick drawn pixel for pixel and bigger than the box)
 			var legend := {"p": _c("paper"), "k": _c("ink"), "g": _c("uptime-on")}
@@ -1694,6 +1830,13 @@ func _challenges() -> void:
 				AUi.fill(self, Rect2(28 + i, y - 7 + i, 2, 2), _c("uptime-on"))
 			for i in 6:
 				AUi.fill(self, Rect2(31 + i, y - 5 - i, 2, 2), _c("uptime-on"))
+		if GameView.style_a:
+			# (a name wider than the list is set in the small face: it never runs into the briefing)
+			var nm := tr(str(c.get("name", "")))
+			var wide := _w(_font, 16, nm) > r.end.x - 48.0 - 4.0
+			_say(_small if wide else _font, 8 if wide else 16, nm, Vector2(48, y - (3.0 if wide else 1.5)), _c("player") if on else _c("paper"))
+			_hits.append([r, "chal", k])
+			continue
 		_say(_font, 16, tr(str(c.get("name", ""))), Vector2(42, y - 2), _c("player") if on else _c("paper"))
 		_hits.append([r, "chal", k])
 	if challenges.is_empty():
@@ -1701,10 +1844,14 @@ func _challenges() -> void:
 	var c: Dictionary = challenges[clampi(chal_pick, 0, challenges.size() - 1)]
 	var panel := Rect2(264, 46, 196, 196) if GameView.style_a else Rect2(232, 46, 228, 196)
 	if GameView.style_a:
-		panel = AUi.snap(panel)
-		draw_rect(panel.grow(AUi.PX), _c("ink"))
-	AUi.fill(self, panel, _c("paper"))
-	AUi.fill(self, Rect2(panel.position, Vector2(panel.size.x, 14)), _c("desk"))
+		# (as tall as its text: a title, the lines, the rules and the goal; never a blank sheet)
+		var ph := 30.0 + _wrap_words(_font, 16, tr(str(c.get("name", ""))), 156.0).size() * 13.0 + 3.0 + _wrap_words(_small, 8, tr(str(c.get("desc", ""))), 156.0).size() * 10.0 + 6.0
+		for line in rule_lines(c):
+			ph += _wrap_words(_small, 8, "- " + line, 156.0).size() * 10.0
+		panel = AUi.sheet(self, Rect2(283.5, 42, 171, clampf(ph + 22.0, 120.0, 192.0)), 14.0)
+	else:
+		AUi.fill(self, panel, _c("paper"))
+		AUi.fill(self, Rect2(panel.position, Vector2(panel.size.x, 14)), _c("desk"))
 	_say(_small, 8, tr("UI_FRONT_BRIEF"), panel.position + Vector2(6, 10), _c("ink"))
 	var x := panel.position.x + 8
 	var y := panel.position.y + 30

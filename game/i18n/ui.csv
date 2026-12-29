@@ -272,3 +272,5 @@ SLICE_HELP_TOUCH,Left thumb walks. Right thumb strikes.,Linkerduim loopt. Rechte
 SLICE_CLEAR,Room clear. Walk through a door.,Kamer vrij. Loop door een deur.
 SLICE_DOWN,Down. Once more.,Neer. Nog een keer.
 SLICE_FPS,%d fps,%d fps
+UI_SHEET_ITEMS,ITEMS (%d),ITEMS (%d)
+UI_SHEET_NO_ITEMS,NO ITEMS YET. OPEN A CHEST OR VISIT THE CANTEEN.,NOG GEEN ITEMS. OPEN EEN KIST OF GA LANGS DE KANTINE.

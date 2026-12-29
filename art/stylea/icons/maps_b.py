@@ -469,18 +469,18 @@ eeeeeeeeeeeeeeeeeeeeee
 EEEEEEEEEEEEEEEEEEEEEE""",
     # Mechanical Keyboard: a metal case, tall orange keycaps, one cap popped off its switch.
     "mechanisch-toetsenbord": """
+...............oooooo.
 ..............oooooo..
-..............oooooo..
-..............oooooo..
+..............oooooO..
 ..............OOOOOO..
 ......................
 oooooo..oooooo........
-oooooo..oooooo..oooooo
-oooooo..oooooo..oooooo
-oooooo..oooooo..oooooo
-OOOOOO..OOOOOO..oooooo
-..dd......dd....OOOOOO
-..dd......dd......dd..
+oooooo..oooooo....pp..
+oooooo..oooooo...pppp.
+oooooo..oooooo....pp..
+OOOOOO..OOOOOO..dddddd
+..dd......dd....dddddd
+..dd......dd....DDDDDD
 gggggggggggggggggggggg
 gggggggggggggggggggggg
 GGGGGGGGGGGGGGGGGGGGGG""",

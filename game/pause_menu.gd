@@ -120,7 +120,8 @@ func hover(p: Vector2) -> void:
 func _panel_rect() -> Rect2:
 	if not GameView.style_a:
 		return PANEL
-	return Rect2(PANEL.position.x, PANEL.position.y + 10.0, PANEL.size.x, 62.0 + items.size() * STEP + DIVIDER)
+	# (phase 1c: and ten units of air and a rule between the last line and the keys hint)
+	return Rect2(PANEL.position.x, PANEL.position.y + 6.0, PANEL.size.x, 72.0 + items.size() * STEP + DIVIDER)
 
 
 func _draw() -> void:
@@ -141,7 +142,7 @@ func _draw() -> void:
 	_draw_cup(Vector2(box.position.x + 16, box.position.y + 6))
 	_draw_cup(Vector2(box.end.x - 26, box.position.y + 6))
 	if not seed_code.is_empty():
-		_centred(_small, 8, tr("UI_PAUSE_SUB") % [floor_no, seed_code], box.position.y + 38, _c("wall"))
+		_centred(_small, 8, tr("UI_PAUSE_SUB") % [floor_no, seed_code], box.position.y + 38, _dim())
 	var safe := []
 	var ends := []
 	var safe_ids := []
@@ -162,8 +163,10 @@ func _draw() -> void:
 		_confirm()
 		return
 	var keys := _wrap_hint(tr("UI_PAUSE_KEYS_TOUCH" if touch_on else "UI_PAUSE_KEYS"), box.size.x - 16)
+	if GameView.style_a:
+		AUi.fill(self, Rect2(x + 8, box.end.y - 6 - keys.size() * 10, w - 16, 1), _c("slate"))
 	for j in keys.size():
-		_centred(_small, 8, keys[j], box.end.y - 6 - (keys.size() - 1 - j) * 10, _c("wall"))
+		_centred(_small, 8, keys[j], box.end.y - 6 - (keys.size() - 1 - j) * 10, _dim())
 
 
 ## A paper cup with a wisp of steam (the coffee break), 10x14, the steam drifting slowly.
@@ -215,4 +218,4 @@ func _confirm() -> void:
 	var keys := _wrap_hint(tr("UI_PAUSE_Q_KEYS_TOUCH" if touch_on else "UI_PAUSE_Q_KEYS"), GameView.SIZE.x - 40)
 	AUi.fill(self, Rect2(box.position.x - 1, box.end.y + 1, box.size.x + 2, 5 + keys.size() * 10), _c("ink"))
 	for j in keys.size():
-		_centred(_small, 8, keys[j], box.end.y + 10 + j * 10, _c("wall"))
+		_centred(_small, 8, keys[j], box.end.y + 10 + j * 10, _dim())

@@ -705,21 +705,21 @@ pppp...OOOOOOOOOOOOOOO
 ....pp.DDDDDDDDDDDDDDD""",
     # Five-Kilo Keyboard (melee): a thick slab of steel from 1987: big keys on top, the lower rows red, a heavy front face.
     "vijfkilotoetsenbord": """
-ddd................ddd
-ddd................ddd
-ddd................ddd
-dddggggggggggggggggddd
-dddgrrgrrgrrgrrgrrgddd
-dddgrrgrrgrrgrrgrrgddd
-dddggggggggggggggggddd
-dddgrrgrrrrrrrrgrrgddd
-dddgrrgrrrrrrrrgrrgddd
-dddggggggggggggggggddd
-dddGGGGGGGGGGGGGGGGddd
-dddGGGGGGGGGGGGGGGGddd
-ddd................ddd
-ddd................ddd
-DDD................DDD""",
+......dddddddddd......
+.....ddd......ddd.....
+.....dd........dd.....
+.....dd........dd.....
+gggggggggggggggggggggg
+grrgrrgrrgrrgrrgrrgrrg
+grrgrrgrrgrrgrrgrrgrrg
+gggggggggggggggggggggg
+grrgrrgrrrrrrrrgrrgrrg
+grrgrrgrrrrrrrrgrrgrrg
+gggggggggggggggggggggg
+GGGGGGGGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGGGGGGGG""",
     # Finger Pointer (passive): a green foam hand, its finger pointing at someone else.
     "vingerwijzer": """
 .......nnnn
