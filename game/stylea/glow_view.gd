@@ -273,6 +273,11 @@ void fragment() {
 		}
 	}
 	// (light takes the dark away step for step: a beam is not dimmed by the wall's shadow)
+	// (phase 2: in a department the dark under a piece of furniture wins, the pool starts in
+	// front of it, floor 3's gate)
+	if (shade_hard > 0.0 && kd >= 4) {
+		kl = 0;
+	}
 	kd = max(kd - kl, 0);
 	// (the pass's rectangle is the whole room's picture; the light keeps between the side walls)
 	bool outside = px.x < room.x || px.x >= room.z || px.y < room.y || px.y >= room.w;
@@ -550,7 +555,10 @@ func _collect(sim: CoreSim, objects, lights: Array, shades: Array) -> void:
 			var hue_l: float = _hues.get(str(l[2]), 0.0)
 			var pg: Array = pool_geo.get(str(l[2]), [40.0, 18.0, 0.3, 1.0])
 			var rx := minf(float(pg[0]), float(l[4]) + float(_geo.get("pool_past", 6.0)))
-			lights.append([Vector4(float(l[0]), FLOOR_Y, rx, pg[1]), Vector4(ELLIPSE, hue_l, float(pg[2]) * float(l[3]), pg[3]), Vector4(FLOOR_Y, floor_end, 0.0, 0.0)])
+			# (its middle a third of its depth out from the wall's foot: it still begins at the wall,
+			# never loose on the floor (style-a.md section 4), but the skirting meets its dimmer outer
+			# steps, not its brightest one: floor 3's gate saw a pool cut by the skirting)
+			lights.append([Vector4(float(l[0]), FLOOR_Y + float(pg[1]) * 0.35, rx, pg[1]), Vector4(ELLIPSE, hue_l, float(pg[2]) * float(l[3]), pg[3]), Vector4(FLOOR_Y, floor_end, 0.0, 0.0)])
 	# The room kit's furniture along the walls and the template's furniture in the room.
 	for p in _kit_pieces(sim):
 		_piece(str(p[0]), p[1], bool(p[2]), 1.0, lights, shades, size)
@@ -626,4 +634,6 @@ func _piece(rel: String, at: Vector2, flip: bool, strength: float, lights: Array
 			lights.append([Vector4(sx, sy + 2.0, wh[0], wh[1]), Vector4(ELLIPSE, hue, float(wh[2]) * k, wh[3]), Vector4(0.0, FLOOR_Y, 0.0, 0.0)])
 		elif rel.begins_with("props/"):
 			var ph: Array = _geo.get("prop_halo", {}).get(str(s[2]), [36.0, 26.0, 0.42, 1.0])
-			lights.append([Vector4(sx, sy + 4.0, ph[0], ph[1]), Vector4(ELLIPSE, hue, float(ph[2]) * k, ph[3]), on_floor])
+			# (in a department only in front of the prop's foot: no light under its bottom shelf)
+			var halo_floor := on_floor if _remap_look.is_empty() else Vector4(maxf(foot_y, FLOOR_Y), floor_end, 0.0, 0.0)
+			lights.append([Vector4(sx, sy + 4.0, ph[0], ph[1]), Vector4(ELLIPSE, hue, float(ph[2]) * k, ph[3]), halo_floor])

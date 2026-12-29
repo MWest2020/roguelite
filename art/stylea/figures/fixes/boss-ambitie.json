@@ -138,28 +138,6 @@
    ],
    "to": [
     1,
-    12
-   ],
-   "at": [
-    3,
-    -31
-   ]
-  },
-  {
-   "tag": "cb-front",
-   "op": "paste",
-   "from": [
-    1,
-    8
-   ],
-   "box": [
-    -1,
-    -35,
-    13,
-    -19
-   ],
-   "to": [
-    1,
     14
    ],
    "at": [
@@ -551,142 +529,6 @@
    "at": [
     -17,
     -26
-   ]
-  },
-  {
-   "tag": "r2-hit",
-   "op": "paste",
-   "from": [
-    1,
-    8
-   ],
-   "box": [
-    -16,
-    -46,
-    -6,
-    -35
-   ],
-   "to": [
-    [
-     1,
-     13
-    ],
-    [
-     1,
-     22
-    ]
-   ],
-   "at": [
-    -22,
-    -44
-   ],
-   "under": true
-  },
-  {
-   "tag": "r2-hit",
-   "op": "paste",
-   "from": [
-    1,
-    8
-   ],
-   "box": [
-    6,
-    -47,
-    17,
-    -35
-   ],
-   "to": [
-    [
-     1,
-     13
-    ],
-    [
-     1,
-     22
-    ]
-   ],
-   "at": [
-    5,
-    -46
-   ],
-   "under": true
-  },
-  {
-   "tag": "r2-hit",
-   "op": "paste",
-   "from": [
-    2,
-    8
-   ],
-   "box": [
-    -16,
-    -46,
-    -6,
-    -36
-   ],
-   "to": [
-    [
-     2,
-     13
-    ],
-    [
-     2,
-     22
-    ]
-   ],
-   "under": true
-  },
-  {
-   "tag": "r2-hit",
-   "op": "paste",
-   "from": [
-    2,
-    8
-   ],
-   "box": [
-    6,
-    -47,
-    17,
-    -36
-   ],
-   "to": [
-    [
-     2,
-     13
-    ],
-    [
-     2,
-     22
-    ]
-   ],
-   "under": true
-  },
-  {
-   "tag": "cb-hit",
-   "op": "paste",
-   "from": [
-    2,
-    8
-   ],
-   "box": [
-    -17,
-    -26,
-    -8,
-    -16
-   ],
-   "to": [
-    [
-     2,
-     13
-    ],
-    [
-     2,
-     22
-    ]
-   ],
-   "at": [
-    -20,
-    -27
    ]
   },
   {
@@ -3122,68 +2964,6 @@
    "tag": "r3-hit",
    "op": "art",
    "at": [
-    1,
-    13
-   ],
-   "pt": [
-    1,
-    -39
-   ],
-   "rows": [
-    "...ccc###",
-    "#b..ccbs#",
-    "#bbbbbbs#",
-    "#bcccccs#",
-    "#bbbbbbs#",
-    "#bccccbs#",
-    "#bbbbbbs#",
-    "#bcccccs#",
-    "#bbbbbbs#",
-    "#bbbbbbs#",
-    "#sssssss#",
-    "#########"
-   ],
-   "key": {
-    "b": "#E0CBA3",
-    "s": "#C8B48E",
-    "c": "#937A5D"
-   }
-  },
-  {
-   "tag": "r3-hit",
-   "op": "art",
-   "at": [
-    1,
-    22
-   ],
-   "pt": [
-    1,
-    -39
-   ],
-   "rows": [
-    "...ccc###",
-    "#b..ccbs#",
-    "#bbbbbbs#",
-    "#bcccccs#",
-    "#bbbbbbs#",
-    "#bccccbs#",
-    "#bbbbbbs#",
-    "#bcccccs#",
-    "#bbbbbbs#",
-    "#bbbbbbs#",
-    "#sssssss#",
-    "#########"
-   ],
-   "key": {
-    "b": "#E0CBA3",
-    "s": "#C8B48E",
-    "c": "#937A5D"
-   }
-  },
-  {
-   "tag": "r3-hit",
-   "op": "art",
-   "at": [
     0,
     13
    ],
@@ -3362,28 +3142,6 @@
    "at": [
     -21,
     -25
-   ]
-  },
-  {
-   "tag": "r3-kpi",
-   "op": "paste",
-   "from": [
-    1,
-    11
-   ],
-   "box": [
-    -15,
-    -24,
-    -4,
-    -14
-   ],
-   "to": [
-    1,
-    12
-   ],
-   "at": [
-    -8,
-    -19
    ]
   },
   {
@@ -3900,12 +3658,13 @@
    "18": "keep"
   },
   "d": {
-   "13": "act:4",
+   "13": "fix:5",
    "22": "keep",
-   "18": "keep"
+   "18": "keep",
+   "12": "fix:6"
   },
   "u": {
-   "13": "act:4",
+   "13": "fix:9",
    "22": "keep",
    "18": "keep"
   }
@@ -3919,6 +3678,24 @@
  },
  "note_r2": "gate f2-r2 (29 Dec): one hand per arm in the hit (the fist at her chin, front, and at her chest, side, go: her left hand holds the clipboard there), the tentacles behind the collar in the hit; the clipboard in her left hand through the whole front throw (contact, its held drawing, the in-between and the recovery) and the side recovery; the paper fan folds away into a small stack in the in-between drawing.",
  "note_r3": "gate f2-r3 (29 Dec): the hit and the dash's run hold a clipboard drawn by hand (art ops, r3-*) in the hand that is already there, so there is no third hand; the hit's way back up is the breath drawing (no 3 px pop into the idle); the spread fan is held one drawing more, lowered intact, then folded into a stack; the side face has the front's lit patch, the side's stray cyan earring goes.",
+ "own_head": {
+  "d": [
+   13
+  ],
+  "u": [
+   13
+  ]
+ },
+ "mv_src": {
+  "networking": {
+   "s": {
+    "1": "fix:1",
+    "2": "fix:2"
+   }
+  }
+ },
+ "note_r3b": "gate f2-r3, with the fix picture (src/boss-ambitie-fix): the front and back hit and the front recovery (the fan folded into a stack, the clipboard in her left hand) are drawn again with two hands; the side networking blow and the drawing after it raise the phone in the far right hand while the near left hand keeps the clipboard at her chest (mv_src).",
+ "fix_rows": 3,
  "grow": {
   "rows": [
    8,
