@@ -242,6 +242,10 @@
     [
      2,
      20
+    ],
+    [
+     0,
+     11
     ]
    ]
   },
@@ -249,8 +253,14 @@
    "tag": "form-thrown",
    "op": "erase",
    "at": [
-    1,
-    19
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     11
+    ]
    ],
    "box": [
     -15,
@@ -271,8 +281,14 @@
    "tag": "form-thrown",
    "op": "erase",
    "at": [
-    2,
-    19
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     11
+    ]
    ],
    "box": [
     8,
@@ -300,6 +316,14 @@
     [
      2,
      19
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     2,
+     11
     ]
    ]
   },
@@ -314,6 +338,14 @@
     [
      2,
      19
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     2,
+     11
     ]
    ],
    "box": [
@@ -397,6 +429,58 @@
      18
     ]
    ]
+  },
+  {
+   "tag": "book-side",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    6,
+    -24,
+    15,
+    -13
+   ],
+   "to": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ]
+   ],
+   "at": [
+    8,
+    -22
+   ]
+  },
+  {
+   "tag": "book-side",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    6,
+    -24,
+    15,
+    -13
+   ],
+   "to": [
+    [
+     0,
+     20
+    ]
+   ],
+   "at": [
+    6,
+    -21
+   ]
   }
  ],
  "hand": {
@@ -418,5 +502,6 @@
   "mirror_du": false
  },
  "note_r1": "Gate f2-r1 (3g, 4.3: the front walk barely moved): the front and back walks' lift 2.2 (the lifted foot up to 8 rows), the hips' sway 2 px, the arm swing 3; from behind the arm that holds the prop is the viewer's left (still_u). Dark trousers on the dark floor: a lighter edge and shoe top (edge, toe).",
- "note_r2": "Gate f2-r2: the arm swing back to 1 (the stretched arm became a needle at 3), the stub erase of r1 now only in d4; the tentacles one step lighter on the black suit (tag tentacles: #483B58 -> #75617F, #75617F -> #6B3FD8, every drawing); the possessed eyes cyan in the side way back up (tag eyes-cyan)."
+ "note_r2": "Gate f2-r2: the arm swing back to 1 (the stretched arm became a needle at 3), the stub erase of r1 now only in d4; the tentacles one step lighter on the black suit (tag tentacles: #483B58 -> #75617F, #75617F -> #6B3FD8, every drawing); the possessed eyes cyan in the side way back up (tag eyes-cyan).",
+ "note_r3": "Gate f3-r1 (3b): the thrown form is gone from BOTH contact drawings (11 and 19 alternate while the blow lasts: the form flickered); the game's shot carries it. The law book pasted at her chest, at its stance size, in the side contact, its second drawing and the in-between (tag book-side): it shrank to a speck at the belt."
 }

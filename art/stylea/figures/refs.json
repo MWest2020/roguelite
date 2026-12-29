@@ -671,6 +671,11 @@
   "src/de-recruiter-act.jpg",
   "src/de-recruiter-blow.jpg"
  ],
+ "de-recruiter-fix2": [
+  "src/de-recruiter-walk.jpg",
+  "src/de-recruiter-act.jpg",
+  "src/de-recruiter-side.jpg"
+ ],
  "boss-ambitie-fix": [
   "src/boss-ambitie-walk.jpg",
   "src/boss-ambitie-act.jpg",

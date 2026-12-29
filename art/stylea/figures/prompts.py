@@ -554,6 +554,13 @@ FIX = {
         ("u", ["{ready} (seen from behind)", "just after the dash, seen from behind: still UPRIGHT, one foot planted ahead away from us, the right arm coming down on the picture's right, the card in the left hand on the picture's left",
                "the recovery seen from behind: an off-balance stumble on his feet, UPRIGHT, only the knees bent, both arms out to the sides for balance, the card in the left hand on the picture's left",
                "the way back up seen from behind: straightening, the arms coming back to the sides"])]),
+    "de-recruiter-fix2": dict(fid="de-recruiter", ref="side", keep="The small white business card is in his hand in every sprite; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ", rows=[
+        ("s", ["{ready}", "the DASH seen fully from the side: a long lunge to the right at full stretch, the body almost horizontal, the head in PROFILE facing right (we see one eye, the nose and the chin in profile, the back of the head on the left), the right arm stretched straight ahead at shoulder height holding the small white business card out between two fingers, clearly visible at the end of the arm, the back leg stretched out behind",
+               "the same dash a moment later, drawn again: the head in PROFILE facing right, the business card held out at the end of the straight right arm",
+               "landing from the dash, seen from the side: upright again, the head in PROFILE facing right, one foot planted ahead, the right arm coming down with the card still in the hand"]),
+        ("s", ["{ready}", "the same DASH drawn once more: a long lunge to the right, the body almost horizontal, the head in PROFILE facing right, the white business card held out at the end of the straight right arm",
+               "the same dash a moment later, the head in PROFILE facing right, the card at the end of the straight right arm",
+               "landing from the dash, upright, the head in PROFILE facing right, the card still in the right hand"])]),
 }
 
 
