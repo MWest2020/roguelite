@@ -279,7 +279,7 @@ BACK_RAISE = [1, 0, 0, 0, 0, 2, 4, 3]
 FRONT_SHADE = [0, 0, 0, 0, 1, 1, 0, 0]          # the leg behind is a step darker
 BACK_SHADE = [1, 0, 0, 0, 0, 0, 0, 1]
 FRONT_KNEE = [0, 0, 0, 0, 0, 0, 1, 1]           # the knee comes to the viewer: the thigh catches the light
-BACK_SOLE = [0, 0, 0, 0, 1, 1, 1, 0]            # from behind the lifted foot shows its sole
+BACK_SOLE = [0, 0, 0, 0, 1, 1, 1, 1]            # from behind the lifted foot shows its sole
 ARM = [2, 1, 0, -1, -2, -1, 0, 1]
 SWAY = [0, 1, 1, 0, 0, -1, -1, 0]
 
@@ -377,7 +377,7 @@ def front_walk(base, cfg, snap, back=False):
                 m = (piece[..., 3] > 0) & ~_is(piece, [INK])
                 m[:2] = False
                 piece = piece.copy()
-                piece[..., :3][m] = [snap(_dark(tuple(int(v) for v in c), 0.78)) for c in piece[..., :3][m]]
+                piece[..., :3][m] = [snap(_dark(tuple(int(v) for v in c), cfg.get("shade", 0.78))) for c in piece[..., :3][m]]
             if k is not None and not back and FRONT_KNEE[p] and cfg.get("knee", True):
                 piece = piece.copy()
                 m = (piece[..., 3] > 0) & ~_is(piece, [INK])

@@ -3,9 +3,10 @@
 Every sheet under `themes/b_helpdesk/stylea/figures/` is built by `build.py` from the pictures below.
 
 - **Model:** agy `generate_image` (Google's image model through the Antigravity CLI, Mark's Ultra login), called by `gen.sh`.
-- **Date:** 28-29 Dec 2026.
+- **Date:** 28-30 Dec 2026.
 - **Phase 1b (29 Dec 2026):** the walks are built from parts by `rig.py` (side row: the generated bodies on legs drawn by rule, eight phases, a constant stride; front and back rows: the standing frame's own legs and arms redrawn per phase); the front and back rows' windup and strike come from a `<id>-strike` picture made with a drawn pose guide (`poseguide.py` -> `ref/pose-strike.png`, grey mannequins, ours) as a reference; a boss's other attacks from `<id>-move-<attack>` pictures. The image tool takes three reference images at most.
 - **Phase 1b, second pass (29 Dec 2026):** the ready stance (the idle), the blow with its in-betweens and the hit come from three more pictures per figure: `<id>-blow` (three rows of six; its front and back rows are used), `<id>-side` (two rows of four: the side row) and `<id>-hurt` (three rows of four), each made with the figure's own walk and action sheets and a drawn pose guide (`poseguide.py` -> `ref/pose-blow-*.png`, `ref/pose-side-*.png`, `ref/pose-hurt.png`, grey mannequins, ours) as references. A boss's other attacks were made again with their in-betweens (`<id>-mv-<attack>`, three rows of five; references: the walk sheet, the action sheet, the attack's first picture). `build.py` brings these pictures to the walk sheet's colours and (front and back rows) the walk's head; the held contact's second drawing (column 19) is made by rule.
+- **Phase 1b, third pass (29-30 Dec 2026, motion gate 3):** single poses drawn again in `<id>-fix` pictures (rows of four, each row starting with the ready stance; references: the walk sheet, the action sheet and the picture whose poses they replace); `fixes/<id>.json` says which pose goes where (`src`, `mv_src`). Props that appeared, vanished or changed hands were put right on the finished sheets by the `ops` in `fixes/<id>.json` (a piece of one drawing of the figure laid in another, a piece erased, a drawing mirrored): only the figure's own pixels, nothing drawn from outside. The held pull-back's second to fourth drawings (columns 17, 23, 24, and the same in a boss's moves) are made by rule (`live()` in `build.py`: a pixel of breath, the tentacles moving, the raised limb a pixel or two further back).
 - **Reference images:** per picture below (`refs.json`). `frames/` is `docs/images/art-overhaul/` (style frame A, our own); `ref/<id>-design.png` is the game's own sprite of that character (`themes/b_helpdesk/characters/`, ours), six times enlarged by `mkrefs.py`; `src/` is an earlier picture here (the action sheet is made after the walk sheet).
 - **Edits:** none on the pictures in `src/` (saved as delivered, JPEG, 1344 x 756). Everything after that is `build.py` (read on the picture's pixel grid, class height by dropping rows and columns, palette, ink outline, head lock, bob, breath) and the hand fixes in `fixes/<id>.json`, listed per figure.
 - **Tries:** one per picture unless listed. Calls that failed on the service's capacity were sent again unchanged (`genr.sh`).
@@ -65,7 +66,7 @@ Prompt (`prompts/boss-hr-move-mandatory_training.txt`):
 
 ## src/boss-hr-mv-form_burst.jpg
 
-Used for: `stylea/figures/boss-hr-moves.png` (this attack's eight columns: the windup and two rule-made drawings of it, the blow and its rule-made second drawing, the in-between, the follow-through, the way back up).
+Used for: `stylea/figures/boss-hr-moves.png` (this attack's ten columns: the way into the windup and the windup, three rule-made hold drawings of it, the blow and its rule-made second drawing, the in-between, the follow-through, the way back up).
 
 References: `src/boss-hr-walk.jpg`, `src/boss-hr-act.jpg`, `src/boss-hr-move-form_burst.jpg`.
 
@@ -75,7 +76,7 @@ Prompt (`prompts/boss-hr-mv-form_burst.txt`):
 
 ## src/boss-hr-mv-mandatory_training.jpg
 
-Used for: `stylea/figures/boss-hr-moves.png` (this attack's eight columns: the windup and two rule-made drawings of it, the blow and its rule-made second drawing, the in-between, the follow-through, the way back up).
+Used for: `stylea/figures/boss-hr-moves.png` (this attack's ten columns: the way into the windup and the windup, three rule-made hold drawings of it, the blow and its rule-made second drawing, the in-between, the follow-through, the way back up).
 
 References: `src/boss-hr-walk.jpg`, `src/boss-hr-act.jpg`, `src/boss-hr-move-mandatory_training.jpg`.
 
@@ -187,7 +188,7 @@ Prompt (`prompts/boss-kater-move-keyboard_spam.txt`):
 
 ## src/boss-kater-mv-coffee_ring.jpg
 
-Used for: `stylea/figures/boss-kater-moves.png` (this attack's eight columns: the windup and two rule-made drawings of it, the blow and its rule-made second drawing, the in-between, the follow-through, the way back up).
+Used for: `stylea/figures/boss-kater-moves.png` (this attack's ten columns: the way into the windup and the windup, three rule-made hold drawings of it, the blow and its rule-made second drawing, the in-between, the follow-through, the way back up).
 
 References: `src/boss-kater-walk.jpg`, `src/boss-kater-act.jpg`, `src/boss-kater-move-coffee_ring.jpg`.
 
@@ -197,7 +198,7 @@ Prompt (`prompts/boss-kater-mv-coffee_ring.txt`):
 
 ## src/boss-kater-mv-kater_nap.jpg
 
-Used for: `stylea/figures/boss-kater-moves.png` (this attack's eight columns: the windup and two rule-made drawings of it, the blow and its rule-made second drawing, the in-between, the follow-through, the way back up).
+Used for: `stylea/figures/boss-kater-moves.png` (this attack's ten columns: the way into the windup and the windup, three rule-made hold drawings of it, the blow and its rule-made second drawing, the in-between, the follow-through, the way back up).
 
 References: `src/boss-kater-walk.jpg`, `src/boss-kater-act.jpg`, `src/boss-kater-move-kater_nap.jpg`.
 
@@ -209,7 +210,7 @@ Prompt (`prompts/boss-kater-mv-kater_nap.txt`):
 
 ## src/boss-kater-mv-keyboard_spam.jpg
 
-Used for: `stylea/figures/boss-kater-moves.png` (this attack's eight columns: the windup and two rule-made drawings of it, the blow and its rule-made second drawing, the in-between, the follow-through, the way back up).
+Used for: `stylea/figures/boss-kater-moves.png` (this attack's ten columns: the way into the windup and the windup, three rule-made hold drawings of it, the blow and its rule-made second drawing, the in-between, the follow-through, the way back up).
 
 References: `src/boss-kater-walk.jpg`, `src/boss-kater-act.jpg`, `src/boss-kater-move-keyboard_spam.jpg`.
 
@@ -307,7 +308,7 @@ Prompt (`prompts/boss-manager-move-mgr_dash.txt`):
 
 ## src/boss-manager-mv-memo_ring.jpg
 
-Used for: `stylea/figures/boss-manager-moves.png` (this attack's eight columns: the windup and two rule-made drawings of it, the blow and its rule-made second drawing, the in-between, the follow-through, the way back up).
+Used for: `stylea/figures/boss-manager-moves.png` (this attack's ten columns: the way into the windup and the windup, three rule-made hold drawings of it, the blow and its rule-made second drawing, the in-between, the follow-through, the way back up).
 
 References: `src/boss-manager-walk.jpg`, `src/boss-manager-act.jpg`, `src/boss-manager-move-memo_ring.jpg`.
 
@@ -317,7 +318,7 @@ Prompt (`prompts/boss-manager-mv-memo_ring.txt`):
 
 ## src/boss-manager-mv-mgr_dash.jpg
 
-Used for: `stylea/figures/boss-manager-moves.png` (this attack's eight columns: the windup and two rule-made drawings of it, the blow and its rule-made second drawing, the in-between, the follow-through, the way back up).
+Used for: `stylea/figures/boss-manager-moves.png` (this attack's ten columns: the way into the windup and the windup, three rule-made hold drawings of it, the blow and its rule-made second drawing, the in-between, the follow-through, the way back up).
 
 References: `src/boss-manager-walk.jpg`, `src/boss-manager-act.jpg`, `src/boss-manager-move-mgr_dash.jpg`.
 
