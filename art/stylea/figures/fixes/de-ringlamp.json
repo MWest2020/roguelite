@@ -1,0 +1,51 @@
+{
+ "pitch": 3,
+ "waddle": {
+  "feet": 4,
+  "lift": 2,
+  "sink": 1,
+  "step": 1
+ },
+ "no_headlock": [
+  "s",
+  "d",
+  "u"
+ ],
+ "idle": {
+  "s": "act7",
+  "d": "act7",
+  "u": "act7"
+ },
+ "meta": {
+  "stride": 2.0
+ },
+ "hand": {
+  "s": [
+   5,
+   -40
+  ],
+  "d": [
+   0,
+   -40
+  ],
+  "u": [
+   0,
+   -40
+  ],
+  "_doc": "the ring's middle (the phone's eye): where its flashes leave it"
+ },
+ "note": "Phase 2 (floor 4, 29 Dec 2026): no image model picture (its quota was used up for the day); the walk and action pictures are drawn in code by things.py in an agy sheet's layout and read by this build like any other. It walks on its tripod by rule (waddle: one side's feet lift, then the other's).",
+ "drift": {
+  "props": [
+   "#53595E",
+   "#99AFBA",
+   "#828C91",
+   "#FFFFFF",
+   "#A8F0FF",
+   "#FFF2A8",
+   "#FFE4C8",
+   "#F4F1E8",
+   "#C8B48E"
+  ]
+ }
+}

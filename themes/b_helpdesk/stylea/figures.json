@@ -23110,6 +23110,238 @@
     }
    }
   },
+  "de-ringlamp": {
+   "sheet": "figures/de-ringlamp.png",
+   "class": "colleague",
+   "cell": [
+    36,
+    60
+   ],
+   "foot": [
+    18,
+    59
+   ],
+   "cols": 25,
+   "height": 54,
+   "stride": 2.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-ringlamp-glow.png",
+   "hand": {
+    "s": [
+     5,
+     -40
+    ],
+    "d": [
+     0,
+     -40
+    ],
+    "u": [
+     0,
+     -40
+    ]
+   },
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-ringlamp-c1.png",
+     "glow": "figures/de-ringlamp-glow.png"
+    }
+   }
+  },
+  "de-melding": {
+   "sheet": "figures/de-melding.png",
+   "class": "small",
+   "cell": [
+    32,
+    28
+   ],
+   "foot": [
+    16,
+    27
+   ],
+   "cols": 25,
+   "height": 25,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-melding-glow.png",
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-melding-c1.png",
+     "glow": "figures/de-melding-glow.png"
+    }
+   }
+  },
+  "de-zwam": {
+   "sheet": "figures/de-zwam.png",
+   "class": "small",
+   "cell": [
+    40,
+    32
+   ],
+   "foot": [
+    20,
+    31
+   ],
+   "cols": 25,
+   "height": 27,
+   "stride": 1.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-zwam-glow.png",
+   "hand": {
+    "s": [
+     0,
+     -22
+    ],
+    "d": [
+     0,
+     -22
+    ],
+    "u": [
+     0,
+     -22
+    ]
+   }
+  },
   "de-recruiter": {
    "sheet": "figures/de-recruiter.png",
    "class": "colleague",

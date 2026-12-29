@@ -1,0 +1,366 @@
+#!/usr/bin/env python3
+"""Source pictures for three of floor 4's figures that are no person, drawn here in code (phase 2, 29 Dec 2026):
+the Ring Light (de-ringlamp), the Notification (de-melding) and the Fungus (de-zwam).
+
+    cd /tmp && uv run --quiet --with pillow --with numpy python <repo>/art/stylea/figures/things.py
+
+Why in code: the image model's quota was used up for the day when these were due, and all three are simple shapes
+(a ring on a tripod, a round badge, three mushroom caps on a plug) that style A draws by rule anyway when they are
+small (docs/reference/style-a.md §8: "small things are drawn new in code"). Each picture is written in exactly the
+layout an agy sheet has (src/<id>-walk.png and src/<id>-act.png: three rows, side, front, back, of eight sprites on
+a flat green ground, every pixel three picture pixels wide), so build.py reads it like any other source picture and
+does the rest (palette, outline, the walk by rule, the glow, the skins, figures.json). The pictures are written from
+this file alone: run it again and nothing changes.
+
+Lit from the top left in three steps per material (light, base, shade), a one-pixel ink outline, palette colours only;
+the possessed glow is the cyan eye(s) with a white core, the tentacles the violet of the other colleagues."""
+import pathlib
+
+import numpy as np
+from PIL import Image
+
+HERE = pathlib.Path(__file__).resolve().parent
+SRC = HERE / "src"
+PITCH = 3
+W_PIC, H_PIC = 1344, 756
+KEY = (0, 255, 0)
+
+
+def c(h):
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+
+INK = c("#14121C")
+WHITE = c("#FFFFFF")
+CY = c("#2DE2C4")
+CY_D = c("#12A5B0")
+TENT = [c("#6B3FD8"), c("#75617F"), c("#483B58")]          # light, base, shade (the tentacles as floor 2-3 have them)
+CREAM = [c("#F4F1E8"), c("#E0CBA3"), c("#C8B48E")]
+GREY = [c("#C4C8CC"), c("#828C91"), c("#677072")]
+DARK = [c("#3A3F4E"), c("#2B3140"), c("#1E2230")]
+DIM = [c("#99AFBA"), c("#828C91"), c("#53595E")]
+RED = [c("#FF8A7A"), c("#E5484D"), c("#9E2A36")]
+RED_D = c("#5A1A26")
+MINT = [c("#D6F5A0"), c("#9BE564"), c("#3C9A48")]
+MINT_D = c("#22603A")
+BEIGE = [c("#E0CBA3"), c("#C8B48E"), c("#937A5D")]
+GILL = [c("#6B3FD8"), c("#3F2578"), c("#24163F")]
+WARM = [c("#FFF2A8"), c("#FFE4C8"), c("#E0CBA3")]
+
+
+class Pic:
+    """One sprite, drawn pixel by pixel: y grows down, the soles on the last row."""
+
+    def __init__(self, w, h):
+        self.a = np.zeros((h, w, 4), np.uint8)
+        self.w, self.h = w, h
+
+    def put(self, x, y, col):
+        x, y = int(round(x)), int(round(y))
+        if 0 <= x < self.w and 0 <= y < self.h:
+            self.a[y, x] = (*col, 255)
+
+    def mask_fill(self, m, ramp, light=True):
+        """Fills a mask lit from the top left: the base, the light along the top and left edge, the shade along the
+        bottom and right edge."""
+        p = np.pad(m, 1)
+        up, left, down, right = p[:-2, 1:-1], p[1:-1, :-2], p[2:, 1:-1], p[1:-1, 2:]
+        self.a[m] = (*ramp[1], 255)
+        self.a[m & (~down | ~right)] = (*ramp[2], 255)
+        if light:
+            self.a[m & (~up | ~left) & down & right] = (*ramp[0], 255)
+
+    def ellipse(self, cx, cy, rx, ry, ramp=None, col=None, cut=None, light=True):
+        yy, xx = np.mgrid[0:self.h, 0:self.w]
+        m = ((xx + 0.5 - cx) / max(rx, 0.1)) ** 2 + ((yy + 0.5 - cy) / max(ry, 0.1)) ** 2 <= 1.0
+        if cut is not None:
+            m &= cut(xx, yy)
+        if ramp is not None:
+            self.mask_fill(m, ramp, light)
+        else:
+            self.a[m] = (*col, 255)
+        return m
+
+    def rect(self, x0, y0, x1, y1, ramp=None, col=None):
+        m = np.zeros((self.h, self.w), bool)
+        m[max(int(y0), 0):max(int(y1), 0), max(int(x0), 0):max(int(x1), 0)] = True
+        if ramp is not None:
+            self.mask_fill(m, ramp)
+        else:
+            self.a[m] = (*col, 255)
+        return m
+
+    def line(self, x0, y0, x1, y1, col, w=1):
+        n = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
+        for i in range(n):
+            t = i / max(n - 1, 1)
+            x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+            for dx in range(w):
+                self.put(x + dx, y, col)
+
+    def outline(self):
+        """One pixel of ink round everything drawn (closed, along the bottom too)."""
+        m = self.a[..., 3] > 0
+        p = np.pad(m, 1)
+        grow = p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
+        edge = grow & ~m
+        out = np.zeros((self.h + 2, self.w + 2, 4), np.uint8)
+        out[1:-1, 1:-1] = self.a
+        p2 = np.pad(edge, 1)
+        out[p2] = (*INK, 255)
+        # (the outline of the outside: the padding ring too)
+        mm = np.pad(m, 1)
+        pp = np.pad(mm, 1)
+        ring = (pp[:-2, 1:-1] | pp[2:, 1:-1] | pp[1:-1, :-2] | pp[1:-1, 2:]) & ~mm
+        out[ring] = (*INK, 255)
+        self.a = out
+        self.h, self.w = out.shape[:2]
+        return self
+
+
+def eye(p, x, y, size=2, shut=False, narrow=False):
+    """A possessed eye: a cyan block with a white core at its top left (shut: an ink line)."""
+    if shut:
+        p.line(x, y + size // 2, x + size, y + size // 2, INK)
+        return
+    if narrow:
+        for i in range(size + 1):
+            p.put(x + i, y + size - 1, CY)
+        p.put(x, y + size - 1, WHITE)
+        return
+    for j in range(size):
+        for i in range(size):
+            p.put(x + i, y + j, CY)
+    p.put(x, y, WHITE)
+
+
+def tentacle(p, x, y, side, up=6, ramp=TENT):
+    """A small curl: up from (x, y), bending out to `side` (-1 left, 1 right) and back in at the tip."""
+    pts = [(0, 0), (0, -1), (side * 1, -2), (side * 1, -3), (side * 2, -4), (side * 2, -5), (side * 1, -6), (0, -6)][:up + 2]
+    for i, (dx, dy) in enumerate(pts):
+        col = ramp[0] if i >= len(pts) - 2 else (ramp[1] if i % 2 == 0 else ramp[2])
+        p.put(x + dx, y + dy, col)
+        p.put(x + dx + (1 if side < 0 else -1), y + dy, ramp[2] if i < len(pts) - 2 else ramp[1])
+
+
+# ------------------------------------------------------------------ the Ring Light (about 50 high)
+
+def ringlamp(view, pose):
+    """view: s, d, u. pose: stand, wind, flash, follow, hit, dazed, calm."""
+    p = Pic(30, 52)
+    cx = 15
+    tilt = {"wind": -1, "flash": 1, "hit": -2, "dazed": -1}.get(pose, 0)
+    ring_col = {"wind": DIM, "flash": [WHITE, WHITE, CREAM[0]], "dazed": DIM, "calm": WARM, "hit": CREAM}.get(pose, CREAM)
+    # the tripod: three thin legs from the pole's foot (y 40) to the floor (y 51)
+    foot_y = 51
+    p.line(cx, 38, cx - 7, foot_y, DARK[1])
+    p.line(cx, 38, cx + 7, foot_y, DARK[2])
+    p.line(cx, 39, cx + (1 if view != "s" else -2), foot_y, DARK[1])
+    for fx_ in (cx - 7, cx + 7, cx + (1 if view != "s" else -2)):
+        p.put(fx_, foot_y, DARK[2])
+        p.put(fx_ + 1, foot_y, DARK[2])
+    # the pole (bent back a pixel at the top in a hit)
+    p.rect(cx - 1, 22, cx + 1, 40, ramp=DARK)
+    p.rect(cx - 2, 37, cx + 2, 40, ramp=DARK)          # (the clamp where the legs meet)
+    rcx, rcy = cx + tilt, 12
+    if view == "s":
+        # edge on: a narrow upright ring, the phone a sliver on its front (the right)
+        p.ellipse(rcx, rcy, 4.5, 11, ramp=DARK)
+        p.ellipse(rcx + 0.5, rcy, 3.5, 10, ramp=ring_col)
+        p.ellipse(rcx - 0.5, rcy, 1.6, 7.5, col=DARK[2])
+        if pose not in ("dazed", "calm"):
+            p.rect(rcx + 3, rcy - 3, rcx + 6, rcy + 4, ramp=DARK)
+            if pose == "hit":
+                eye(p, rcx + 4, rcy - 1, 2, shut=True)
+            else:
+                eye(p, rcx + 4, rcy - 1, 2, narrow=(pose == "wind"))
+        else:
+            p.rect(rcx + 3, rcy - 3, rcx + 5, rcy + 4, ramp=DARK)
+    else:
+        # face on: the ring, its dark housing, the phone in the middle (from behind: the phone's back)
+        p.ellipse(rcx, rcy, 12, 12, ramp=DARK)
+        p.ellipse(rcx, rcy, 11, 11, ramp=ring_col)
+        hole = p.ellipse(rcx, rcy, 7, 7, col=DARK[2])
+        p.ellipse(rcx, rcy, 6, 6, col=c("#0E1B23"))
+        # the phone in its holder
+        p.rect(rcx - 3, rcy - 5, rcx + 3, rcy + 5, ramp=DARK)
+        if view == "d":
+            if pose in ("dazed", "calm"):
+                p.rect(rcx - 2, rcy - 4, rcx + 2, rcy + 4, col=c("#15242D"))
+                if pose == "calm":
+                    p.put(rcx, rcy, c("#5F828D"))
+            else:
+                p.rect(rcx - 2, rcy - 4, rcx + 2, rcy + 4, col=c("#0B0E14"))
+                if pose == "hit":
+                    eye(p, rcx - 2, rcy - 1, 3, shut=True)
+                else:
+                    big = 4 if pose == "flash" else 3
+                    eye(p, rcx - 2 if big == 4 else rcx - 1, rcy - 2, big, narrow=(pose == "wind"))
+        else:
+            p.rect(rcx - 2, rcy - 4, rcx + 2, rcy + 4, ramp=GREY)
+        if pose == "flash":
+            # the blaze: a broken white halo just outside the ring, joined to it
+            for a in range(0, 360, 30):
+                r_ = 13
+                x = rcx + r_ * np.cos(np.radians(a))
+                y = rcy + r_ * np.sin(np.radians(a))
+                if y < 23:
+                    p.put(x, y, c("#A8F0FF"))
+    # the tentacles curl from behind the ring (not when freed)
+    if pose not in ("dazed", "calm"):
+        if view == "s":
+            tentacle(p, rcx - 3, rcy - 4, -1)
+            tentacle(p, rcx - 3, rcy + 6, -1, up=4)
+        else:
+            tentacle(p, rcx - 11, rcy - 7, -1)
+            tentacle(p, rcx + 11, rcy - 7, 1)
+    return p.outline().a
+
+
+# ------------------------------------------------------------------ the Notification (about 22 high, floats)
+
+def melding(view, pose):
+    p = Pic(28, 22)
+    cx, cy = 13, 11
+    rx, ry = {"wind": (9, 6), "flash": (11, 6), "follow": (8.5, 7.5)}.get(pose, (8, 8))
+    if view == "s":
+        rx = rx * 0.8
+    ramp = RED if pose not in ("dazed", "calm") else [c("#FF8A7A"), c("#E5484D"), c("#9E2A36")]
+    cy = 21 - ry - 3
+    tilt = 1 if pose == "hit" else 0
+    # the tail: a point down and to the left, under the badge
+    tx = cx - 3 if view != "u" else cx + 3
+    for k in range(4):
+        for i in range(4 - k):
+            p.put(tx + i + (k if view == "u" else 0) - (0 if view == "u" else k), cy + ry - 1 + k, ramp[1] if i else ramp[2])
+    p.ellipse(cx + tilt, cy, rx, ry, ramp=ramp)
+    if pose == "flash":
+        # the dart: two white streaks behind it (to the left in every view: it flies where it looks)
+        for y_ in (cy - 2, cy + 2):
+            p.line(cx - rx - 4, y_, cx - rx + 1, y_, c("#F4F1E8"))
+    # the horns (gone when freed)
+    if pose not in ("dazed", "calm"):
+        hy = cy - ry
+        for hx, s_ in ((cx - 4 + tilt, -1), (cx + 3 + tilt, 1)):
+            if view == "s" and s_ < 0:
+                continue
+            p.put(hx, hy, c("#C4C8CC"))
+            p.put(hx + s_, hy - 1, c("#F4F1E8"))
+            p.put(hx + s_, hy - 2, c("#F4F1E8"))
+            p.put(hx, hy - 1 if pose != "wind" else hy, c("#C4C8CC"))
+        if view != "s":
+            tentacle(p, cx - int(rx) + 1, cy + 2, -1, up=4)
+        else:
+            tentacle(p, cx - int(rx) + 1, cy + 1, -1, up=4)
+    # the face
+    if view != "u":
+        ex = cx - 4 + tilt if view == "d" else cx + 1
+        if pose in ("dazed", "calm"):
+            if pose == "calm":
+                # a small white tick (a shape, no letter)
+                for (x, y) in ((cx - 2, cy), (cx - 1, cy + 1), (cx, cy), (cx + 1, cy - 1), (cx + 2, cy - 2)):
+                    p.put(x, y, WHITE)
+            else:
+                p.rect(cx - 1, cy - 1, cx + 1, cy + 1, col=WHITE)
+        else:
+            shut = pose == "hit"
+            narrow = pose == "wind"
+            eye(p, ex, cy - 3, 2, shut=shut, narrow=narrow)
+            if view == "d":
+                eye(p, ex + 6, cy - 3, 2, shut=shut, narrow=narrow)
+                p.line(cx - 2 + tilt, cy + 2, cx + 2 + tilt, cy + 2, RED_D)
+                p.put(cx - 3 + tilt, cy + 1, RED_D)
+                p.put(cx + 3 + tilt, cy + 1, RED_D)
+            else:
+                p.line(ex + 1, cy + 2, ex + 4, cy + 2, RED_D)
+    return p.outline().a
+
+
+# ------------------------------------------------------------------ the Fungus (about 28 high, never walks)
+
+def zwam(view, pose, breath=0):
+    p = Pic(34, 28)
+    cx = 16
+    swell = {"wind": 1, "flash": 2, "follow": -1, "hit": 0, "dazed": -1, "calm": -1}.get(pose, 0) + breath
+    squash = pose == "hit"
+    caps = MINT if pose not in ("dazed", "calm") else BEIGE
+    # the plug it grows from: a grey brick on the floor, a short cable
+    p.rect(cx - 7, 22, cx + 7, 27, ramp=GREY)
+    p.rect(cx - 5, 24, cx - 3, 26, col=GREY[2])
+    p.line(cx + 7, 25, cx + 12, 26, DARK[1])
+    p.line(cx + 12, 26, cx + 15, 26, DARK[1])
+    # the stems
+    for sx, top in ((cx - 6, 15), (cx, 10), (cx + 6, 16)):
+        p.rect(sx - 1, top, sx + 1 + (1 if sx == cx else 0), 23, ramp=CREAM)
+    # the side caps, then the big one over them
+    ry_s = 3 if squash else 4
+    for sx, sy, rx in ((cx - 7, 15, 5), (cx + 7, 16, 4.5)):
+        if pose == "hit":
+            sy += 1
+        p.ellipse(sx, sy, rx + swell * 0.5, ry_s + swell * 0.5, ramp=caps, cut=lambda xx, yy, sy=sy: yy + 0.5 <= sy + 1)
+        p.line(sx - rx + 1, sy + 1, sx + rx - 1, sy + 1, GILL[1] if caps is MINT else BEIGE[2])
+    by = 10 + (1 if squash else 0) - max(swell, 0)
+    p.ellipse(cx + (1 if squash else 0), by, 9 + swell, (5 if squash else 7) + swell * 0.5, ramp=caps, cut=lambda xx, yy: yy + 0.5 <= by + 2)
+    p.line(cx - 7 - swell, by + 2, cx + 8 + swell, by + 2, GILL[1] if caps is MINT else BEIGE[2])
+    p.line(cx - 5, by + 3, cx + 6, by + 3, GILL[2] if caps is MINT else BEIGE[2])
+    # spots on the big cap
+    if caps is MINT:
+        for (x, y) in ((cx - 1, by - 5), (cx + 6, by - 3), (cx - 7, by - 2)):
+            p.put(x, y, MINT[0])
+    # the face: two eyes on the front of the big cap (not from behind, not when freed; in the upper half of the drawing,
+    # where build.py keeps what glows)
+    if view != "u" and pose not in ("dazed", "calm"):
+        ex = cx - 4 if view == "d" else cx + 2
+        eye(p, ex, by - 2, 2, shut=(pose == "hit"), narrow=(pose == "wind"))
+        if view == "d":
+            eye(p, ex + 6, by - 2, 2, shut=(pose == "hit"), narrow=(pose == "wind"))
+    # spores: pale specks over the caps, touching them (one sprite), more in the burst
+    n = {"flash": 7, "wind": 2, "follow": 3}.get(pose, 2) if pose not in ("dazed", "calm") else 0
+    for k in range(n):
+        x = cx - 8 + (k * 5) % 18
+        y = by - 7 - swell - (k % 3)
+        p.put(x, y, c("#E8F5C8"))
+        p.put(x, y + 1, MINT[0])
+    if pose not in ("dazed", "calm"):
+        tentacle(p, cx - 10, 13, -1, up=4)
+    return p.outline().a
+
+
+# ------------------------------------------------------------------ the pictures
+
+POSES = ["stand", "wind", "flash", "follow", "hit", "dazed", "calm", "stand"]
+
+
+def picture(sprites, name):
+    """3 rows of 8 sprites on the green ground, each picture pixel PITCH wide, the soles on a ground line per row."""
+    img = np.zeros((H_PIC, W_PIC, 3), np.uint8)
+    img[...] = KEY
+    for r, row in enumerate(sprites):
+        ground = int(H_PIC / 3 * (r + 1) - 34)
+        for k, s in enumerate(row):
+            big = np.repeat(np.repeat(s, PITCH, 0), PITCH, 1)
+            h, w = big.shape[:2]
+            x0 = int(W_PIC / 8 * (k + 0.5) - w / 2)
+            x0 -= x0 % PITCH
+            y0 = ground - h
+            y0 -= y0 % PITCH
+            m = big[..., 3] > 0
+            reg = img[y0:y0 + h, x0:x0 + w]
+            reg[m] = big[..., :3][m]
+    Image.fromarray(img, "RGB").save(SRC / f"{name}.png")
+    print("wrote", SRC / f"{name}.png")
+
+
+def main():
+    for fid, fn in (("de-ringlamp", ringlamp), ("de-melding", melding), ("de-zwam", zwam)):
+        if fid == "de-zwam":
+            breath = [0, 0, 1, 1, 1, 0, 0, 0]
+            walk = [[fn(v, "stand", b) for b in breath] for v in "sdu"]
+        else:
+            walk = [[fn(v, "stand") for _ in range(8)] for v in "sdu"]
+        picture(walk, f"{fid}-walk")
+        picture([[fn(v, pz) for pz in POSES] for v in "sdu"], f"{fid}-act")
+
+
+if __name__ == "__main__":
+    main()

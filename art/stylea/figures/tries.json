@@ -53,5 +53,11 @@
  "boss-klant-mv-ask_manager": "two. The first came with eight poses a row and the pointing hand on the wrong side; the second has five a row.",
  "de-moderator-fix": "one (phase 2): the back row's ready stance, just after the blow, recovery and way back up, and the front row's stagger and two ways back up, each with the ban hammer in his right hand (the blow and hurt pictures had dropped it there).",
  "de-recruiter-fix": "none made: asked for (an upright stumble after the dash, gate f2-r1), the image model's quota was used up (29 Dec 2026); the prompt stays for a later try.",
- "de-recruiter-fix2": "none made yet: asked for (a profile head on the side dash, the card held out; gate f3-r1 3a), the image model's quota was used up (29 Dec 2026)."
+ "de-recruiter-fix2": "none made yet: asked for (a profile head on the side dash, the card held out; gate f3-r1 3a), the image model's quota was used up (29 Dec 2026).",
+ "de-ringlamp-walk": "not made by the image model: drawn in code by things.py in an agy sheet's layout (29 Dec 2026, the model's quota was used up); the prompt and references here are kept for a later try. Model: none (code).",
+ "de-ringlamp-act": "not made by the image model: drawn in code by things.py in an agy sheet's layout (29 Dec 2026, the model's quota was used up); the prompt and references here are kept for a later try. Model: none (code).",
+ "de-melding-walk": "not made by the image model: drawn in code by things.py in an agy sheet's layout (29 Dec 2026, the model's quota was used up); the prompt and references here are kept for a later try. Model: none (code).",
+ "de-melding-act": "not made by the image model: drawn in code by things.py in an agy sheet's layout (29 Dec 2026, the model's quota was used up); the prompt and references here are kept for a later try. Model: none (code).",
+ "de-zwam-walk": "not made by the image model: drawn in code by things.py in an agy sheet's layout (29 Dec 2026, the model's quota was used up); the prompt and references here are kept for a later try. Model: none (code).",
+ "de-zwam-act": "not made by the image model: drawn in code by things.py in an agy sheet's layout (29 Dec 2026, the model's quota was used up); the prompt and references here are kept for a later try. Model: none (code)."
 }
