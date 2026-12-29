@@ -1635,7 +1635,7 @@ func _challenges() -> void:
 		var on := k == chal_pick
 		var y := 62.0 + k * 24.0
 		# (style A: the caps face is wider, so the list takes more of the width and the briefing less)
-		var r := Rect2(20, y - 16, 228 if GameView.style_a else 200, 22)
+		var r := Rect2(20, y - 16, 238 if GameView.style_a else 200, 22)
 		if on and GameView.style_a:
 			var bar := AUi.snap(r)
 			draw_rect(bar, AUi.PICK)
@@ -1677,7 +1677,7 @@ func _challenges() -> void:
 	if challenges.is_empty():
 		return
 	var c: Dictionary = challenges[clampi(chal_pick, 0, challenges.size() - 1)]
-	var panel := Rect2(256, 46, 204, 196) if GameView.style_a else Rect2(232, 46, 228, 196)
+	var panel := Rect2(264, 46, 196, 196) if GameView.style_a else Rect2(232, 46, 228, 196)
 	if GameView.style_a:
 		panel = AUi.snap(panel)
 		draw_rect(panel.grow(AUi.PX), _c("ink"))
