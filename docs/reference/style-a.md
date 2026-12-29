@@ -176,6 +176,14 @@ build's last step (`grow_figure`, fixes `grow`) doubles three or four rows of th
 never the head, in every sheet, after the hand fixes, so they stand 68. Nothing is resampled and
 the Core's bodies and hurtboxes do not change.
 
+**A group** (phase 2: the Picket Line, floor 4's three protesters under one banner) is one figure
+to the engine and several people to the build (`art/stylea/figures/group.py`): each person is a
+part, made and checked as a figure of its own (64 px, grown with the group to a boss's 68), and the
+build lays the parts side by side in the front and back rows and in single file in the side row,
+under a banner on two poles drawn in code through the bearers' raised fists. Its cell is as wide as
+the file needs (wider than a boss's: three people stand in it), and `shadow` in `figures.json` widens
+its one shadow to the file.
+
 A cell is as large as its figure's widest pose needs, in multiples of 4 (`figures.json` `cell`);
 the table gives what floor 1's ten figures came to. The Core's body (a circle at the feet) and hurtbox (`enemies.json` `hurtbox`) do not
 change: a 50-pixel colleague is 75 units tall, its hurtbox 68.
