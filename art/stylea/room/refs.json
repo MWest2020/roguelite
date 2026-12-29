@@ -22,5 +22,17 @@
  "chairs": [
   "frames/frame-a-pixel-office.jpg",
   "slices/src/room-a.jpg"
+ ],
+ "decor-open": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "decor-hr": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "decor-marketing": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
  ]
 }

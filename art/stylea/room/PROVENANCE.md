@@ -80,3 +80,20 @@ Prompt (`prompts/chairs.txt`):
 Phase 1b, second pass (round 3 of the gate, 29 Dec 2026), drawn by `build.py`, no model: the wall in grey-green with ragged worn corners (no straight tone break, no patch); one tile in four without its bevel's light; the desk top under a lit screen takes the screen's hue (`spill`); `wall-clock.png` and `wall-vent.png` (the base's wall pieces on their own, for a closet's inner wall faces).
 
 Phase 1b, third pass (round 4 of the gate, 29 Dec 2026), no model: `title.py` builds `stylea/title/title.png` from the room kit and lights it by the game's rules (`light_check.py`); it replaces the generated title scene of `art/stylea/things/` (that pipeline's `title()` still writes the same path when it is run: run `title.py` after it, or drop its call). The floor's joints are one step lighter (`#213845`).
+
+## Phase 2 (29 Dec 2026): the departments of floors 2-4
+
+`build.py` `LOOKS` draws three more sets of bases on the Helpdesk's geometry and measures (the tile, the wall, the skirting, the border, the void): `room/open/`, `room/hr/`, `room/marketing/`, each `base.png`, `base-1.png`, `base-2.png`, `base-bare.png` (a closet or a hall), `front-wall.png` (the Helpdesk's border; without it the game would draw its own department strip) and `inner-face.png` (the department's plaster on a closet's or hall's inner walls). Only the materials differ, all of them palette colours (no colour added):
+
+- **Open plan** (floor 2): a grey-green tile `#3F4D4A` with a `#5A5C50` bevel and `#3A3F4E` joints; light grey plaster `#828C91`. On the wall: night-city windows (wide and narrow), hanging plants, a wall screen with a chart (its halo on the plaster), a planning board, a shelf, a felt panel, the Helpdesk's clock.
+- **HR** (floor 3): a burgundy carpet tile `#5A1A26` with a `#72301A` bevel and `#302A2F` joints; warm grey-brown plaster `#6C5949`. On the wall: staff lockers and a glass-door cabinet (standing on the floor line), a sunset and a hills picture, a fire alarm, a framed portrait, a notice board, a first-aid box, the clock.
+- **Marketing** (floor 4): a deep teal tile `#213845` (the Helpdesk's joint colour; the light table per look gives it a tile's ramps) with `#284350` bevel, `#15242D` joints and a diagonal accent: faint stripes of `#284350` every 40 pixels and a pair of brand-teal `#0C5F6B` stripes every 224, never on a joint; blue-grey plaster `#6A7182`. On the wall: a pink neon heart and a violet video screen (each with a flat muted-purple halo on the plaster, `#75617F`, a two-pixel checker edge), a ring light on its tripod (standing), a sticky-note wall, a star award, colour swatches, a rising chart. `props/rainbow.png` and `-lit` (the floor's rainbow note, 28 x 28) come from the same sheet.
+
+The light: `light.py` `LOOK_RAMPS` gives each department its own table (`light.json` `looks`; `game/stylea/glow_view.gd` swaps it in by the floor's look): the floor tints close to the tile's value, joints a step darker, the plaster lighter in its own family under a screen, the dark in close steps of the material's own hue. The Helpdesk's rows and every floor-1 picture are unchanged (compared byte for byte).
+
+### src/decor-open.jpg, src/decor-hr.jpg, src/decor-marketing.jpg
+
+- **Model:** agy `generate_image`, called by `gen.sh`. **Date:** 29 Dec 2026. **References:** `frames/frame-a-pixel-office.jpg`, `slices/src/room-a.jpg`.
+- **Tries:** `decor-open` one; `decor-hr` and `decor-marketing` two each (the first calls of each failed at the service with "no capacity", no picture).
+- **Edits:** none on the pictures (saved as delivered, JPEG 1344 x 756). Cut by `build.py` `look_pieces` (reading order by the sheet's halves: its pieces hang at different heights), each to its width by dropping whole rows and columns, to the palette, the wall pieces' edge in the joint colour (no ink, as the Helpdesk's wall pieces).
+- **Prompts:** `prompts/decor-open.txt`, `prompts/decor-hr.txt`, `prompts/decor-marketing.txt` (eight wall pieces each, in two rows, on flat green; no text, letters or logos; no game, studio or artist named).
