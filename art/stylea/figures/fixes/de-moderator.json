@@ -435,6 +435,29 @@
    }
   },
   {
+   "tag": "tone2",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     18
+    ]
+   ],
+   "box": [
+    -24,
+    -52,
+    24,
+    -28
+   ],
+   "map": {
+    "#F6C8A0": "#E0A07A"
+   }
+  },
+  {
    "tag": "hammer-hang",
    "op": "art",
    "at": [
@@ -485,16 +508,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -556,16 +581,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -624,16 +651,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -687,16 +716,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -752,16 +783,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -824,16 +857,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -890,16 +925,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -955,16 +992,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -1024,16 +1063,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -1092,16 +1133,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -1165,16 +1208,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -1225,16 +1270,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -1284,16 +1331,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -1344,16 +1393,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -1404,16 +1455,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -1462,16 +1515,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -1520,16 +1575,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -1579,16 +1636,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -1638,16 +1697,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -1698,16 +1759,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -1758,16 +1821,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -1821,16 +1886,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -1877,16 +1944,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -1931,16 +2000,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -1983,16 +2054,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -2037,16 +2110,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -2091,16 +2166,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -2145,16 +2222,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -2201,16 +2280,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -2257,16 +2338,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -2306,16 +2389,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -2355,16 +2440,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -2414,16 +2501,18 @@
     "...#h#...",
     "...#H#...",
     "#########",
-    "#RRRRrrm#",
-    "#rrrrmmm#",
+    "#LLLLmmm#",
+    "#Lmmmmmd#",
+    "#mmmmddd#",
+    "#mdddddd#",
     "#########"
    ],
    "key": {
-    "h": "#8D6036",
-    "H": "#6F4B32",
-    "R": "#E5484D",
-    "r": "#9E2A36",
-    "m": "#5A1A26"
+    "h": "#7A4A3A",
+    "H": "#5C3626",
+    "L": "#9E2A36",
+    "m": "#7A1848",
+    "d": "#5A1A26"
    }
   },
   {
@@ -2563,29 +2652,6 @@
      21
     ]
    ]
-  },
-  {
-   "tag": "tone2",
-   "op": "recolour",
-   "at": [
-    [
-     0,
-     13
-    ],
-    [
-     0,
-     18
-    ]
-   ],
-   "box": [
-    -24,
-    -52,
-    24,
-    -28
-   ],
-   "map": {
-    "#F6C8A0": "#E0A07A"
-   }
   }
  ],
  "hand": {
@@ -2628,5 +2694,6 @@
  },
  "note_r3": "gate f3-r2: the hanging hammer is larger (a 7 x 3 head on a 4 px handle, about the size of the strike's) and the way back up (21) carries it too; the strike clip is [11, 19, 12, 21]: in the recover phase the half-upright 21 holds after three ticks of the low recovery, so the head no longer jumps 7 px from the crouch to the walk.",
  "note_r4": "gate f3-r3: the hammer in the walk hangs on a 2 px handle, its head at knee height, not at the ankle; the way back up (21) of the side row carries it in the front hand, between the low front of the blow and the back hand of the walk; the hoodie and its raised sleeves are blue (ops 'sleeves' for what is above the recolour's line).",
- "note_r5": "gate f4-r1: the side row's swing is one arm, the near one (a fix2 picture: pull-back, contact and the drawing after it; columns 10, 11, 20, the way in 16 by rule), and the side hit (13, 22, 18) holds the hammer (fix2); the hanging hammer has a 3 px wooden handle (#8D6036) above a bevelled head."
+ "note_r5": "gate f4-r1: the side row's swing is one arm, the near one (a fix2 picture: pull-back, contact and the drawing after it; columns 10, 11, 20, the way in 16 by rule), and the side hit (13, 22, 18) holds the hammer (fix2); the hanging hammer has a 3 px wooden handle (#8D6036) above a bevelled head.",
+ "note_r6": "gate f4-r2: the carried hammer (walk, idle, way back up) is the windup's mallet: its dark reds (#9E2A36, #7A1848, #5A1A26) and size (a 7 x 4 head on a 3 px brown handle), hanging from the hand that winds up (front row his right, the picture's left; back row the picture's right; side row the back hand, which raises it; the way back up after a blow the front hand that struck)."
 }
