@@ -1337,13 +1337,13 @@ def waddle(stand, cfg, facing):
     """Phase 2: the walk of a thing on two stubby feet (class "small": the Printer), made by rule from its standing pose
     so the box, its face and its paper never change from frame to frame (a generated walk sheet of a box flickers in
     every detail). fixes "waddle": {"feet": rows of feet under the body, "lift": pixels a foot lifts, "sink": pixels the
-    body drops when both feet are down}. The feet are the solid runs in the lowest `feet` rows, split at the gap between
+    body drops when both feet are down}, and per row "lift_d", "sink_u" and so on. The feet are the solid runs in the lowest `feet` rows, split at the gap between
     them; one foot lifts (in the side row also a pixel forward) while the other stands, then the other: eight frames,
     stand, lift A, A down ahead, both down (the body a pixel lower), lift B, B down, both down, stand."""
     h, w = stand.shape[:2]
     nf = int(cfg.get("feet", 5))
-    lift = int(cfg.get("lift", 2))
-    sink_ = int(cfg.get("sink", 1))
+    lift = int(cfg.get(f"lift_{facing}", cfg.get("lift", 2)))
+    sink_ = int(cfg.get(f"sink_{facing}", cfg.get("sink", 1)))
     a = stand[..., 3] > 0
     feet = np.zeros_like(a)
     feet[h - nf:] = a[h - nf:]
