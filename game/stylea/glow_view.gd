@@ -555,9 +555,10 @@ func _collect(sim: CoreSim, objects, lights: Array, shades: Array) -> void:
 			var hue_l: float = _hues.get(str(l[2]), 0.0)
 			var pg: Array = pool_geo.get(str(l[2]), [40.0, 18.0, 0.3, 1.0])
 			var rx := minf(float(pg[0]), float(l[4]) + float(_geo.get("pool_past", 6.0)))
-			# (a whole ellipse that touches the wall's foot, so its edge fades in a seam there and
-			# is not cut by the skirting, floor 3's gate)
-			lights.append([Vector4(float(l[0]), FLOOR_Y + float(pg[1]), rx, pg[1]), Vector4(ELLIPSE, hue_l, float(pg[2]) * float(l[3]), pg[3]), Vector4(FLOOR_Y, floor_end, 0.0, 0.0)])
+			# (its middle a third of its depth out from the wall's foot: it still begins at the wall,
+			# never loose on the floor (style-a.md section 4), but the skirting meets its dimmer outer
+			# steps, not its brightest one: floor 3's gate saw a pool cut by the skirting)
+			lights.append([Vector4(float(l[0]), FLOOR_Y + float(pg[1]) * 0.35, rx, pg[1]), Vector4(ELLIPSE, hue_l, float(pg[2]) * float(l[3]), pg[3]), Vector4(FLOOR_Y, floor_end, 0.0, 0.0)])
 	# The room kit's furniture along the walls and the template's furniture in the room.
 	for p in _kit_pieces(sim):
 		_piece(str(p[0]), p[1], bool(p[2]), 1.0, lights, shades, size)
