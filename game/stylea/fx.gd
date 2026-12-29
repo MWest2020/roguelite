@@ -17,6 +17,11 @@ const K := 1.0 / GameView.A_K
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const WHITE := Color("#FFFFFF")
 const CYAN := [Color("#A8F0FF"), Color("#2DE2C4"), Color("#12A5B0")]
+## Danger has one colour: what an enemy marks on the floor is in the enemy pink ramp (TONES
+## "ff2e88"), whatever the game's own look uses; the player's own rings are in OWN.
+const DANGER := Color("#FF2E88")
+const DANGER_DARK := Color("#C22670")
+const OWN := Color("#2DE2C4")
 ## Layout units: a hit drawn this much lower than the game's spot (which is the face of a style A figure: its chest), the flash at the hand this
 ## much lower and further out than the game's muzzle point (7 units from the body's middle).
 const HIT_DROP := 14.0

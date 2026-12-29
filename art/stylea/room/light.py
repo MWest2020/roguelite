@@ -48,31 +48,57 @@ PAL = np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in HEX], np.float
 # The steps of a light and of the dark: a level (0-1) reaches step k at STEPS[k - 1].
 LIGHT_STEPS = [0.05, 0.12, 0.22, 0.36, 0.55, 0.78]
 DARK_STEPS = [0.25, 0.55, 0.78, 0.92]
+# Where a step's dithered seam lies, per hue: [level where the step starts to show, level from
+# which it is whole] for each of LIGHT_STEPS, on the floor and on the back wall. A seam is WIDE
+# only between two tones that are close in value (the teal and the beam's far violet, the teal
+# and the amber tint, the cyan's neighbours, the plaster and its lit grey): there the ordered
+# pattern is a soft band of six to eight pixels and more. Between tones far apart (the beam's
+# middle and its sill) it stays a few pixels. A step the floor does not show is a hair wide.
+SEAMS = {
+    "violet": [[0.02, 0.08], [0.115, 0.125], [0.21, 0.23], [0.29, 0.43], [0.54, 0.56], [0.72, 0.84]],
+    "amber": [[0.045, 0.055], [0.06, 0.16], [0.21, 0.23], [0.3, 0.42], [0.54, 0.56], [0.76, 0.8]],
+    "cyan": [[0.02, 0.08], [0.09, 0.15], [0.18, 0.26], [0.31, 0.41], [0.5, 0.6], [0.72, 0.84]],
+}
+WALL_SEAMS = {
+    "violet": [[0.045, 0.055], [0.06, 0.18], [0.21, 0.23], [0.34, 0.38], [0.5, 0.6], [0.76, 0.8]],
+    "amber": [[0.045, 0.055], [0.05, 0.19], [0.21, 0.23], [0.34, 0.38], [0.47, 0.63], [0.76, 0.8]],
+    "cyan": [[0.045, 0.055], [0.05, 0.19], [0.21, 0.23], [0.3, 0.42], [0.54, 0.56], [0.72, 0.84]],
+}
 # The numbers of the light itself, for the game's pass and for light_check.py alike (buffer
 # pixels; a strength is a level 0-1 that LIGHT_STEPS turns into a step).
 GEO = {
-    # How much of the way to the threshold before a step's dithered seam takes, on both sides
-    # (on the floor, in the floor's dark, on the back wall: a halo there has a soft fringe).
-    "seam": 0.25, "dark_seam": 0.3, "wall_seam": 0.6,
-    # A beam's strength along its length [share of the length, share of the peak]: flat on the
-    # sill (the first half tile), flat over its middle, flat and dark to its end; three short
-    # ramps between them, so the dither is three narrow seams and not a field.
-    "falloff": [[0.0, 1.0], [0.08, 1.0], [0.115, 0.5], [0.38, 0.46], [0.45, 0.19], [0.92, 0.15], [1.0, 0.0]],
+    "seams": SEAMS, "wall_seams": WALL_SEAMS, "dark_seam": 0.3,
+    # A beam's level along its length [pixels from the sill, level], and nothing after the last
+    # point. The points lie ON the violet seams above, so every band has the width written
+    # here: the sill (9 px), a seam of 6, the middle (33), a seam of 12, the far end (40), and
+    # the last 28 px dissolve into the floor.
+    "falloff": [[0, 0.9], [9, 0.84], [15, 0.72], [48, 0.43], [60, 0.29], [100, 0.08], [128, 0.02]],
+    # A side or front door's short spill: the middle tone at the sill, then the same seams.
+    "falloff_side": [[0, 0.6], [7, 0.43], [15, 0.29], [22, 0.08], [38, 0.02], [39, 0.0], [40, 0.0]],
+    # A beam's edge [pixels inside its outline, the most the level can be there]: the same
+    # seams across it, so the edge is the beam's own fade and not a cut. The widths are for the
+    # beam's far end; at the sill they are `edge_near` of this (light is hard near its source).
+    "edge": [[0, 0.02], [6, 0.08], [9, 0.29], [15, 0.43], [18, 0.72], [21, 0.84], [22, 1.0]],
+    "edge_near": 0.3,
     # The way on's beam and a side or front door's short spill: half its width at the sill, its
-    # length, its peak, how much wider it gets per pixel.
-    "beam_back": [20.0, 132.0, 0.9, 0.5], "beam_side": [18.0, 40.0, 0.5, 0.45],
+    # length, its peak (the falloff's own levels: 1), how much wider it gets per pixel.
+    "beam_back": [20.0, 132.0, 1.0, 0.5], "beam_side": [18.0, 40.0, 1.0, 0.45],
     # The halo on the wall round the way on's frame: a box (half width, half height) and its reach, its peak.
     "door_halo": [22.0, 24.0, 22.0, 0.3],
     # A screen against the back wall: the halo on the wall behind it [radii, peak, power].
-    "wall_halo": [50.0, 26.0, 0.5, 1.2],
-    # A screen's pool on the floor in front of its desk's foot, per hue [radii, peak, power].
-    "pool": {"cyan": [40.0, 16.0, 0.3, 1.5], "amber": [44.0, 18.0, 0.42, 1.2], "violet": [40.0, 16.0, 0.3, 1.5]},
+    "wall_halo": [44.0, 24.0, 0.62, 1.0],
+    # A screen's pool on the floor, per hue [radii, peak, power]: half an ellipse that BEGINS at
+    # the foot of the furniture the screen stands on (never an oval loose on the floor), no
+    # wider than that foot and `pool_past` pixels each side.
+    "pool": {"cyan": [40.0, 18.0, 0.3, 1.0], "amber": [44.0, 20.0, 0.46, 1.0], "violet": [40.0, 18.0, 0.3, 1.0]},
+    "pool_past": 6.0,
     # A prop that stands on its own in the room: the halo on the floor round its screen.
-    "prop_halo": {"cyan": [44.0, 32.0, 0.5, 1.5], "amber": [44.0, 30.0, 0.3, 1.2], "violet": [44.0, 32.0, 0.5, 1.5]},
+    "prop_halo": {"cyan": [36.0, 26.0, 0.42, 1.0], "amber": [36.0, 24.0, 0.3, 1.0], "violet": [36.0, 26.0, 0.42, 1.0]},
     # The dark along the walls [reach from a side wall, from the back or front wall, peak, how
-    # much a tile shifts it] and the lighter tiles in the middle [level, shift per tile, share of
-    # the room the middle takes].
-    "dark": [44.0, 40.0, 0.8, 0.14], "lift": [0.085, 0.08, 0.42],
+    # much a tile shifts it] and the middle of an open floor [pixels its rim fades over, its
+    # level, share of the room it takes]: a very soft pool of the tile's own lighter tone. (Until
+    # gate 1 single tiles were lifted: on a large floor they read as a checker.)
+    "dark": [44.0, 40.0, 0.8, 0.14], "lift": [14.0, 0.085, 0.34],
 }
 HUES = {"violet": "#C860E8", "amber": "#E0A050", "cyan": "#4FC3D9"}
 # The blend a colour without a ramp of its own gets, per step.
@@ -106,7 +132,7 @@ RAMPS = {
     "violet": {
         "#284350": [F, F, F, M, M, S],
         "#2D4A54": [F, F, F, M, M, S],
-        "#213845": ["#2B3140", "#2B3140", "#2B3140", "#483B58", "#483B58", M],
+        "#213845": ["#3A3F4E", "#3A3F4E", "#3A3F4E", "#483B58", "#483B58", M],
         "#1B2E38": ["#2B3140", "#2B3140", "#2B3140", "#483B58", "#483B58", M],
         "#15242D": ["#1E2230", "#1E2230", "#24163F", "#24163F", "#3F2578", "#3F2578"],
         "#0E1B23": ["#0E1B23", "#14121C", "#24163F", "#24163F", "#3F2578", "#3F2578"],
@@ -120,7 +146,10 @@ RAMPS = {
     },
     # Amber: the pool on the floor is the tile's warm tint and one step more right at the
     # screen; its joints keep the teal's dark until the inside, where they take the tint. On the
-    # wall the grey-green goes to tan: one wide flat step, a warmer one only round the monitor.
+    # wall the plaster goes one step LIGHTER in its own grey (frame A's wall by an amber screen is
+    # #787F79-#80827B, a light grey a touch warm; the palette's nearest is #828C91, it has no
+    # warm light grey), and to the warm cream only right round the monitor. Never to the tan
+    # #937A5D: it is darker than the lit grey, and a halo of it read as a brown oval (gate 1).
     "amber": {
         "#284350": ["#284350", A1, A1, A2, A2, A2],
         "#2D4A54": ["#2D4A54", A1, A1, A2, A2, A2],
@@ -128,11 +157,11 @@ RAMPS = {
         "#1B2E38": ["#1B2E38", "#213845", "#213845", A1, A1, A1],
         "#15242D": ["#15242D", "#15242D", "#1B2E38", "#213845", "#213845", A1],
         "#0E1B23": ["#0E1B23", "#0E1B23", "#15242D", "#15242D", "#1B2E38", "#213845"],
-        "#677072": ["#677072", "#937A5D", "#937A5D", "#937A5D", "#B88466", "#C89440"],
-        "#5B6D74": ["#5B6D74", "#937A5D", "#937A5D", "#937A5D", "#B88466", "#C89440"],
-        "#53595E": ["#53595E", "#6C5949", "#937A5D", "#937A5D", "#B88466", "#C89440"],
-        "#415161": ["#415161", A2, "#6C5949", "#937A5D", "#937A5D", "#B88466"],
-        "#828C91": ["#828C91", "#828C91", "#C8B48E", "#C8B48E", "#E0CBA3", "#E0CBA3"],
+        "#677072": ["#677072", "#828C91", "#828C91", "#828C91", "#C8B48E", "#C8B48E"],
+        "#5B6D74": ["#5B6D74", "#677072", "#677072", "#677072", "#C8B48E", "#C8B48E"],
+        "#53595E": ["#53595E", "#5B6D74", "#5B6D74", "#677072", "#828C91", "#C8B48E"],
+        "#415161": ["#415161", "#53595E", "#53595E", "#5B6D74", "#677072", "#828C91"],
+        "#828C91": ["#828C91", "#C4C8CC", "#C4C8CC", "#C4C8CC", "#E0CBA3", "#E0CBA3"],
         "#2B3140": ["#2B3140", "#2B3140", "#4B3F3A", "#4B3F3A", "#6C5949", "#6C5949"],
     },
     "cyan": {

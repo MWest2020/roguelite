@@ -54,6 +54,8 @@ const A_PASS := 24.0
 const A_TOUCH := 12.0
 ## Ticks the mark stays after the last threat, so it does not flicker between two shots.
 const A_HOLD := 6
+## Ticks one step of the mark's two-step pulse lasts.
+const A_PULSE := 6
 const REST_ALPHA := 0.6
 
 
@@ -104,13 +106,13 @@ func a_under(hud: Node, wear = null) -> void:
 ## shows where it is, and any mark on its chest was what the reviewers took for a debug square
 ## (the first pass's ring, 13 pixels across and on through whole fights, read as a target).
 ## The mark is the hitbox itself and nothing more: the Core's hitbox as a white 3 x 3 core in a
-## one-pixel ink line, and round that a one-pixel line in the palette's player-shot cyan, 7
-## pixels across (cyan, not the player's orange: orange vanishes on Mike's vest and on Vera's
+## one-pixel ink line, round that a one-pixel line in the palette's player-shot cyan that pulses
+## in two steps, and (round 2 of phase 1c) an ink line round it all, 9 pixels across (cyan, not the player's orange: orange vanishes on Mike's vest and on Vera's
 ## jacket; cyan reads on all four and on Hank's green). It shows only while an enemy SHOT is a
-## threat (a_threat: not an enemy's body, not the blink after a hit, when the hero flashes
-## already): AGENTS.md rule 8, readable when it matters. It comes in two ticks (the core, then
+## threat (a_threat: not an enemy's body, and never from the tick of a hit on, through the
+## whole blink: the hero flashes already): AGENTS.md rule 8, readable when it matters. It comes in two ticks (the core, then
 ## the line) and goes the same way A_HOLD ticks after the last threat, so it does not flicker.
-## Whole buffer pixels, opaque, under the HUD; what the hero holds in a hand is drawn over it.
+## Whole buffer pixels, opaque, under the HUD; nothing is drawn over it, not even what a hand holds.
 class ARing:
 	extends Node2D
 
@@ -130,7 +132,12 @@ class ARing:
 				_level = 0
 				_hold = 0
 			_tick = sim.tick
-			if not sim.player_dead and view.a_threat():
+			if sim.player_iframes > 0.0:
+				# (gate 1 of phase 1c: the mark lay on the white, already-hit hero and stayed a
+				# frame or two into the blink. From the tick of the hit it is gone at once.)
+				_level = 0
+				_hold = 0
+			elif not sim.player_dead and view.a_threat():
 				_hold = A_HOLD
 				_level = mini(_level + 1, 2)
 			else:
@@ -145,8 +152,12 @@ class ARing:
 		var o := AUi.to_px(GameView.to_screen(view.sim.player_pos))
 		var ink: Color = view.pal["ink"]
 		if _level >= 2:
-			# (a 7 x 7 line without its corners)
-			var line: Color = view.pal.get("player-shot", Color("#A8F0FF"))
+			# (an ink line all round, 9 x 9 without its corners: the mark reads on a white shirt
+			# and beside a pink shot; in it the 7 x 7 cyan line, which pulses between the shot's
+			# pale cyan and the deeper one every A_PULSE ticks)
+			draw_rect(AUi.px_rect(o.x - 3, o.y - 4, 7, 9), ink)
+			draw_rect(AUi.px_rect(o.x - 4, o.y - 3, 9, 7), ink)
+			var line: Color = view.pal.get("player-shot", Color("#A8F0FF")) if (view.sim.tick / A_PULSE) % 2 == 0 else Color("#2DE2C4")
 			draw_rect(AUi.px_rect(o.x - 2, o.y - 3, 5, 7), line)
 			draw_rect(AUi.px_rect(o.x - 3, o.y - 2, 7, 5), line)
 		draw_rect(AUi.px_rect(o.x - 2, o.y - 2, 5, 5), ink)
