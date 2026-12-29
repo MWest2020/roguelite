@@ -713,6 +713,41 @@ jumps back to his hip after a blow and hangs at ankle height in the walk; the Ma
 missing from his memo move (floor 1's figure); the summoned Manager's own fan buries him (the game's
 spread); the Customer's way back up from a hit is a squatter drawing.
 
+### Phase 2, floor 4: Marketing (29 Dec 2026)
+
+**What was built**: the Influencer (a phone), the Engagement Farmer (a phone and the cards he
+sows), the Ambassador (a branded sign on a stick, his shield), the Marketeer (a megaphone), the
+Ring Light, the Notification and the Fungus (things, drawn in code by `things.py` when the image
+quota ran out: a ring light on a tripod that walks on its legs, a hovering badge, the spawner with a
+pulse), the Chief Purpose Officer (68 px with the tablet held overhead above that, `above`; five
+moves; a grey phase by rule under half his hit points) and the Picket Line (a group: three people
+built as parts and laid out under a banner drawn in code, `group.py`; four moves). Floor 4 is the
+first floor of corruption stage 1: the colleagues' skin goes grey-beige by rule. The departments got
+their own furniture by path (open plan's desk islands, HR's interview table and binder shelf,
+Marketing's sofa, product display and mood board) and HR and Marketing a set piece in the back-wall
+row. Engine: a raised shield on the floor layer in the dark pink; a slam ring's first flash in the
+pink's light step; the idle plays its whole clip; a group's shadow as wide as its file.
+
+**The gate** (O = Opus, a = agy, P/F)
+
+| Round | Rooms, light | Shots, effects | Motion (cast) | Overall |
+|---|---|---|---|---|
+| 1 | O 7/6.5, a 7.5/6.5 | O 7/6.5, a 7.5/6.5 | O 6.5/6, a 6.5/5.5 | O 7/6.5, a 7/6 |
+| 2 | O 7/6.5, a 7/6.5 | O 7/6.5, a 7/6.5 | O 6.5/6, a 6.5/6 | O 6.5/6.5, a 6.5/6 |
+| 3 | O 7/6.5, a 7.5/7 | O 7/6.5, a 7/6.5 | O 6.5/6, a 6.5/6 | O 6.5/6, a 6.5/6 |
+
+Per figure, round 3 (Opus P / agy P): Influencer 7 / 7, Engagement Farmer 7 / 8, Ambassador 6.5 / 6.5,
+Ring Light 7 / 8, Marketeer 7.5 / 7.5, Notification 6 / 8, Moderator 7 / 7, Fungus 6 / 6.5, Purpose
+6 / 5, Picket Line 6.5 / 6. Half a point under floor 1's level overall; the reviewers' spread from
+round to round is that large (the Notification 7, 7, 6 with Opus; 8, 7, 8 with agy) and the rounds
+did not move the total, so floor 4 ships here with the weak figures named.
+
+**Left on floor 4**: the Purpose boss is the weakest (two pose sets that still read as two
+characters in some moves, a strobing white frame during his moves, the tablet's back turning dark);
+the Picket Line's march slides and its side row reads flat; the Fungus and the Notification want more
+drawn motion (both are code-drawn things; agy pictures would help); the Ambassador's slam and back
+row; a white impact puff covers most of a small figure on a hit; banners and barks over a boss fight.
+
 ### What is left, per floor
 
 Counted from `floors.json` and `stylea/figures.json` after floor 4 (29 Dec 2026, late; colleagues
