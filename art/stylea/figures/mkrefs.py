@@ -14,6 +14,7 @@ for _fid in ("de-projectmanager", "de-scrum-master", "de-developer", "de-printer
              "de-recruiter", "de-jurist", "de-moderator", "boss-klant", "de-influencer", "de-engagementboer", "de-ambassadeur",
              "de-ringlamp", "de-marketeer", "de-melding", "boss-purpose", "boss-picket"):
     SRC[_fid] = (_fid + ".png", 4)
+SRC["de-zwam"] = ("de-zwam.png", 4)
 for fid, (name, n) in SRC.items():
     im = Image.open(CH / name).convert("RGBA")
     w = im.width // n
@@ -23,3 +24,15 @@ for fid, (name, n) in SRC.items():
         out.paste(fr, (12 + k * (w * 6 + 12), 12), fr)
     out.save(HERE / "ref" / f"{fid}-design.png")
     print(fid, im.size, n)
+
+# Phase 2: the Picket Line is a group of three (boss-picket, art/stylea/figures/group.py): each marcher is made as a
+# figure of its own (a part) and the build lays them side by side under the banner. Their design references are
+# crops of the game's own sprite (its first frame, the banner cut off): the drummer, the speaker, the marcher in green.
+_pk = Image.open(CH / "boss-picket.png").convert("RGBA").crop((0, 0, 91, 78))
+for _fid, (_x0, _x1) in {"picket-drum": (0, 33), "picket-mega": (28, 62), "picket-green": (56, 91)}.items():
+    _fr = _pk.crop((_x0, 22, _x1, 78))
+    _out = Image.new("RGB", (_fr.width * 6 + 24, _fr.height * 6 + 24), (112, 120, 128))
+    _big = _fr.resize((_fr.width * 6, _fr.height * 6), Image.NEAREST)
+    _out.paste(_big, (12, 12), _big)
+    _out.save(HERE / "ref" / f"{_fid}-design.png")
+    print(_fid, _fr.size)

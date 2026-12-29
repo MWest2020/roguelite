@@ -62,7 +62,15 @@ var coolers: Array[Vector2] = []
 
 
 func _put(key: String, foot: Vector2, flip := false) -> void:
-	_put_tex(_tex(key), str(pack.meta.get("room", {}).get(key, "")), foot, flip, key == "cooler")
+	var rel := str(pack.meta.get("room", {}).get(key, ""))
+	# Style A, phase 2: a department's own piece of furniture (stylea/room/<look>/<piece>.png, the
+	# same size and footprint), else the Helpdesk's.
+	if GameView.style_a and not look.is_empty() and not key in LOOK_KEYS and not rel.is_empty():
+		var alt := _a_look_rel(rel)
+		if alt != rel:
+			_put_tex(pack.texture(alt), alt, foot, flip, key == "cooler")
+			return
+	_put_tex(_tex(key), rel, foot, flip, key == "cooler")
 
 
 ## Draws picture `t` (its path `rel`) with its bottom centre at `foot`.
@@ -322,7 +330,8 @@ func _draw_inner_walls(room: RoomLayout) -> void:
 const A_FACE := 24.0
 ## Phase 2: the band's colours per department [band, its light line, its dark edge] (the
 ## Helpdesk's teal band is Marketing's floor tile and joint: there it melted into the floor).
-const A_BAND := {"": ["#213845", "#2D4A54", "#15242D"], "marketing": ["#2B3140", "#3A3F4E", "#1E2230"]}
+const A_BAND := {"": ["#213845", "#2D4A54", "#15242D"], "marketing": ["#2B3140", "#3A3F4E", "#1E2230"],
+	"hr": ["#302A2F", "#4B3F3A", "#14121C"]}
 func _a_inner_walls(room: RoomLayout, face: Texture2D) -> void:
 	var mass := Color("#0E1B23")
 	var clocked := false
@@ -420,7 +429,12 @@ func _a_inner_walls(room: RoomLayout, face: Texture2D) -> void:
 					# department a room has one clock, on its first long face)
 					var hang := [] if not look.is_empty() and clocked else [["room/wall-clock.png", 0.3]]
 					clocked = true
-					if seg.size.x >= 130.0:
+					# (in a department its own wall piece where there is room, else on a face
+					# that has no clock: floor 4's gate saw halls carry only a clock and a vent)
+					var own_w := "room/%s/wall-a.png" % look if not look.is_empty() else ""
+					if not own_w.is_empty() and pack.has_style(own_w) and (hang.is_empty() or seg.size.x >= 130.0):
+						hang.append([own_w, 0.5 if hang.is_empty() else 0.7])
+					elif seg.size.x >= 130.0:
 						hang.append(["room/wall-vent.png", 0.7])
 					for h in hang:
 						if pack.has_style(h[0]):
@@ -584,6 +598,25 @@ func _draw_decor(room: RoomLayout) -> void:
 		if o.get_center().y <= mid:
 			var k := _prop_key(o, true)
 			used[k.replace("desk_b", "desk")] = true
+	# Style A, phase 2 (floor 4's gate: "boss rooms bare, the back-wall row repeats"): in a
+	# department one of its own pieces stands in this row in two rooms of three and in the boss
+	# room, A_SET; view only, as all of this row.
+	var set_rel := _a_set_piece()
+	if not set_rel.is_empty():
+		# (at the first of the row's places that is free, the cooler's first; that place then
+		# shows nothing else)
+		var st := pack.texture(set_rel)
+		for x in [160.0, 74.0, 412.0, 300.0, 42.0]:
+			var half := st.get_width() / 2.0 + 2.0
+			var ok := true
+			for o in taken:
+				var r := GameView.rect(Rect2(o))
+				if o.get_center().y <= mid and x + half > r.position.x and x - half < r.end.x:
+					ok = false
+			if ok:
+				_put_tex(st, set_rel, Vector2(x, WALL_FOOT))
+				used[{160.0: "cooler", 74.0: "copier", 412.0: "printer", 300.0: "desk", 42.0: "cabinet"}[x]] = true
+				break
 	for d in BACK_WALL_DECOR:
 		var t := _tex(d[0])
 		if t == null or used.has(d[0]):
@@ -606,6 +639,19 @@ func _draw_decor(room: RoomLayout) -> void:
 				free = false
 		if free:
 			_put(s[0], foot, s[2])
+
+
+## Style A, phase 2: the department's own piece that stands in the back-wall row, per room in
+## turn ("" none); a boss room the last of its list. Pictures of the department's own furniture.
+const A_SET := {"hr": ["", "room/hr/planter.png", "room/hr/planter.png"],
+	"marketing": ["", "room/marketing/planter.png", "room/marketing/planter.png"]}
+func _a_set_piece() -> String:
+	if not GameView.style_a or not A_SET.has(look):
+		return ""
+	var l: Array = A_SET[look]
+	var boss: bool = sim.floor_mode and sim.floor != null and sim.floor.room(sim.room_id).kind == "boss"
+	var rel := str(l[-1] if boss else l[posmod(sim.room_index, l.size())])
+	return rel if not rel.is_empty() and pack.has_style(rel) else ""
 
 
 ## Style A, phase 2: a department's own picture of a style A room piece (stylea/room/<look>/), else

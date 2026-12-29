@@ -713,56 +713,92 @@ jumps back to his hip after a blow and hangs at ankle height in the walk; the Ma
 missing from his memo move (floor 1's figure); the summoned Manager's own fan buries him (the game's
 spread); the Customer's way back up from a hit is a squatter drawing.
 
+### Phase 2, floor 4: Marketing (29 Dec 2026)
+
+**What was built**: the Influencer (a phone), the Engagement Farmer (a phone and the cards he
+sows), the Ambassador (a branded sign on a stick, his shield), the Marketeer (a megaphone), the
+Ring Light, the Notification and the Fungus (things, drawn in code by `things.py` when the image
+quota ran out: a ring light on a tripod that walks on its legs, a hovering badge, the spawner with a
+pulse), the Chief Purpose Officer (68 px with the tablet held overhead above that, `above`; five
+moves; a grey phase by rule under half his hit points) and the Picket Line (a group: three people
+built as parts and laid out under a banner drawn in code, `group.py`; four moves). Floor 4 is the
+first floor of corruption stage 1: the colleagues' skin goes grey-beige by rule. The departments got
+their own furniture by path (open plan's desk islands, HR's interview table and binder shelf,
+Marketing's sofa, product display and mood board) and HR and Marketing a set piece in the back-wall
+row. Engine: a raised shield on the floor layer in the dark pink; a slam ring's first flash in the
+pink's light step; the idle plays its whole clip; a group's shadow as wide as its file.
+
+**The gate** (O = Opus, a = agy, P/F)
+
+| Round | Rooms, light | Shots, effects | Motion (cast) | Overall |
+|---|---|---|---|---|
+| 1 | O 7/6.5, a 7.5/6.5 | O 7/6.5, a 7.5/6.5 | O 6.5/6, a 6.5/5.5 | O 7/6.5, a 7/6 |
+| 2 | O 7/6.5, a 7/6.5 | O 7/6.5, a 7/6.5 | O 6.5/6, a 6.5/6 | O 6.5/6.5, a 6.5/6 |
+| 3 | O 7/6.5, a 7.5/7 | O 7/6.5, a 7/6.5 | O 6.5/6, a 6.5/6 | O 6.5/6, a 6.5/6 |
+
+Per figure, round 3 (Opus P / agy P): Influencer 7 / 7, Engagement Farmer 7 / 8, Ambassador 6.5 / 6.5,
+Ring Light 7 / 8, Marketeer 7.5 / 7.5, Notification 6 / 8, Moderator 7 / 7, Fungus 6 / 6.5, Purpose
+6 / 5, Picket Line 6.5 / 6. Half a point under floor 1's level overall; the reviewers' spread from
+round to round is that large (the Notification 7, 7, 6 with Opus; 8, 7, 8 with agy) and the rounds
+did not move the total, so floor 4 ships here with the weak figures named.
+
+**Left on floor 4**: the Purpose boss is the weakest (two pose sets that still read as two
+characters in some moves, a strobing white frame during his moves, the tablet's back turning dark);
+the Picket Line's march slides and its side row reads flat; the Fungus and the Notification want more
+drawn motion (both are code-drawn things; agy pictures would help); the Ambassador's slam and back
+row; a white impact puff covers most of a small figure on a hit; banners and barks over a boss fight.
+
 ### What is left, per floor
 
-Counted from `floors.json` and `stylea/figures.json` (colleagues include a floor's elite groups).
+Counted from `floors.json` and `stylea/figures.json` after floor 4 (29 Dec 2026, late; colleagues
+include a floor's elite groups; a type converted for one floor counts on every floor it appears on).
 
 | Floor | Department | Room kit | Colleagues without a sheet | Bosses without a sheet |
 |---|---|---|---|---|
 | 1 | Helpdesk | done | 0 of 3 | 0 of 3 |
-| 2 | Open plan | open | 5 of 8 | 1 of 4 |
-| 3 | HR | open | 5 of 7 | 2 of 5 |
-| 4 | Marketing | open | 7 of 7 | 2 of 2 |
-| 5 | Service | open | 7 of 9 | 4 of 6 |
-| 6 | Server room | open | 8 of 8 | 4 of 6 |
-| 7 | Board | open | 10 of 10 | 5 of 8 |
-| 8 | The Cloud | open | 12 of 14 | 1 of 1 |
-| 9 | Upper floor | open | 9 of 9 | 6 of 9 |
-| 10 | Roof | open | 7 of 10 | 4 of 5 |
-| 11 | Stratosphere | open | 8 of 10 | 4 of 7 |
-| 12 | Orbit | open | 13 of 15 | 3 of 3 |
-| 13 | Deep space | open | 13 of 15 | 3 of 3 |
-| 14 | Conclave | open | 14 of 16 | 3 of 3 |
-| 15 | R&D | open | 5 of 5 | 1 of 1 |
-| 16 | Hold queue | open | 8 of 9 | 1 of 1 |
+| 2 | Open plan | done | 0 of 8 | 0 of 4 |
+| 3 | HR | done | 0 of 7 | 0 of 5 |
+| 4 | Marketing | done | 0 of 7 | 0 of 2 |
+| 5 | Service | open | 2 of 9 | 2 of 6 |
+| 6 | Server room | open | 2 of 11 | 2 of 6 |
+| 7 | Board | open | 2 of 10 | 3 of 8 |
+| 8 | The Cloud | open | 2 of 14 | 1 of 2 |
+| 9 | Upper floor | open | 5 of 13 | 4 of 9 |
+| 10 | Roof | open | 5 of 13 | 2 of 5 |
+| 11 | Stratosphere | open | 6 of 17 | 3 of 8 |
+| 12 | Orbit | open | 4 of 15 | 3 of 3 |
+| 13 | Deep space | open | 3 of 15 | 3 of 3 |
+| 14 | Conclave | open | 3 of 16 | 5 of 5 |
+| 15 | R&D | open | 3 of 5 | 2 of 2 |
+| 16 | Hold queue | open | 2 of 9 | 1 of 1 |
 
-In all: 41 of the 47 enemy types, 15 room kits, the arenas' own bases and props, the corruption
-stages (three per type from floor 4), the Greats, and across every floor the worn items, the
-icons and the HUD panels.
+In all: 22 of the 47 enemy types (11 colleagues: the Consultant, the Account Manager, the Plumber,
+Dagon, the Researcher, the Prototype, Synergy, the Ethicist, the Piper, the Auto-piper, the Caller;
+8 bosses: the Printer, the CEO, the CFO, the CTO, C.T.H.U.L.H.U., B.U.D.D.Y., Nyarlathotep, Azathoth;
+3 Greats), 12 room kits and the arenas' own bases, corruption stages 2 and 3 (floor 4's stage 1 is
+made by rule; elder and eldritch need drawn additions, more eyes and tentacles, not a recolour).
 
-### The estimate, refreshed
+### The estimate, refreshed (after floor 4)
 
-Phase 1 took one working evening with three art pipelines running side by side and one engine
-thread: about 1.5 agent hours for ten figures (made twice), about 1.5 for a department's room kit
-and about 1.5 for its things. The engine path, the largest unknown of the first estimate ("1 week
-for the view layer, HUD, menus, fonts"), is done except the HUD panels. That moves the total:
+Floors 2-4 took one long day (about 10 hours) with up to eight pipelines side by side: 22 figures
+and things (4 bosses, one a group of three), three department kits with their own furniture, the
+shots, and the engine's fixes from 10 gate rounds. Two limits set the pace, not agent time: the image
+model's quota (about 70 pictures per window of about four hours, shared by every pipeline; it ran out
+once and held floor 4 for three hours) and the host's CPU (every in-game check runs one at a time).
 
-| What | First estimate | Now |
+| What | Before floor 2 | Now |
 |---|---|---|
-| View layer, HUD, menus, fonts | 1 week | done, but the HUD panels and icons: 2-3 days |
-| Figures: 41 types more, the Greats, NPCs | 1 week | 3-4 days |
-| Per-type moves and corruption stages | 1 week | 1 week (three stages a type is the volume) |
-| Motion to the bar | 1.5 weeks | 1.5 weeks: the generated front and back walks are subtle, and this is where the reviewers stay under 8 |
-| Worn items (397 strips) | 1.5 weeks | 1.5 weeks, unchanged and the largest single risk: three facings and a walk of eight frames per piece |
-| Rooms: 15 departments, arenas, halls | 1.5 weeks | 4-5 days |
-| Effects, shots, pickups, icons | 0.5 week | 3-4 days |
-| Web size, phone performance, readability | 0.5 week | 0.5 week |
-| **Total** | **8-9 agent weeks** | **about 6 agent weeks more**, two to three calendar weeks with three pipelines side by side |
+| Figures: 22 types (11 colleagues, 8 bosses with many moves, 3 Greats of 88-104 px) | 3-4 days | 2-3 long days: about 150 pictures, two quota windows a day |
+| Corruption stages 2 and 3 for every type from floor 5 | 1 week | 3-4 days: drawn additions per type, on the skins path built now |
+| Rooms: 12 departments, the arenas, halls | 4-5 days | 3-4 days: the kit, light tables and furniture-by-path exist; one sheet of decor and one of furniture per department |
+| Motion to the bar | 1.5 weeks | ongoing: each floor needs 2-4 gate rounds to reach floor 1's level (Opus 7/6.5); 8 needs drawn in-betweens, not generated sheets |
+| HUD panels, Web size, phone performance | 1 week | 1 week, unchanged |
+| **Total** | about 6 agent weeks | **about 3-4 agent weeks more**, about two calendar weeks at today's pace |
 
 ### The phases
 
 | Phase | What | Where it stands |
 |---|---|---|
 | 1 | The style lock; the engine path behind the flag; floor 1 (room kit, four characters, three colleagues, three bosses, objects, pickups, shots, effects, title); a preview | done 29 Dec 2026 (PRs #160 and #161); the preview: https://preview-stylea.roguelite-playtest.pages.dev/ |
-| 2 | Floors 2-8: seven departments' room kits, 26 colleagues, quarter 1's bosses and C.T.H.U.L.H.U., corruption stages, worn items, item and status icons | open |
+| 2 | Floors 2-8: seven departments' room kits, 26 colleagues, quarter 1's bosses and C.T.H.U.L.H.U., corruption stages, worn items, item and status icons | floors 2-4 done 29 Dec 2026 (PRs #167, #168, #169); floors 5-8 open |
 | 3 | Floors 9-14 and quarter 3: the space floors, the Greats, the arenas; Senior forms, NPCs, familiars, menu pictures; Mark's go and the flag goes | open |

@@ -139,6 +139,10 @@ func test_the_figure_sheets_fit_their_table() -> void:
 				check(h >= 20 and h <= 44, "%s: a small figure stands 20-44 pixels (%d)" % [id, h])
 			_:
 				fail("%s: class is hero, colleague, boss or small" % id)
+		# (phase 2: what a figure holds up above its head, `above`, is not part of its height, but its cell holds it)
+		var above := int(m.get("above", 0))
+		check(above >= 0 and above <= 20, "%s: what it holds above its head is at most 20 pixels (%d)" % [id, above])
+		check(int(m["foot"][1]) >= h + above, "%s: the cell holds the figure and what it holds above its head" % id)
 		for clip in (HERO_CLIPS if hero else FOE_CLIPS):
 			var fr: Array = m["clips"].get(clip, [])
 			check(not fr.is_empty(), "%s: clip %s" % [id, clip])

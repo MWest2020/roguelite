@@ -541,13 +541,16 @@ func a_floor_draw(ci: CanvasItem) -> void:
 	for sl in _slams:
 		var t: float = 1.0 - sl[2] / sl[3]
 		# (an enemy's blow: the enemy pink, white only as its first flash)
-		StyleFx.ring(ci, GameView.to_screen(sl[0]), sl[1] * GameView.SCALE * (0.6 + 0.4 * t), pal["paper"] if sl[3] - sl[2] < 0.034 else StyleFx.DANGER, 1.0 - t * t, 4)
+		# (phase 2: its first flash in the pink's light step, not white: three gate reviewers read the
+		# white first frame as the player's, whose side white and cyan are)
+		StyleFx.ring(ci, GameView.to_screen(sl[0]), sl[1] * GameView.SCALE * (0.6 + 0.4 * t), A_FLASH_PINK if sl[3] - sl[2] < 0.034 else StyleFx.DANGER, 1.0 - t * t, 4)
 	for rl in _rallies:
 		var t: float = 1.0 - rl[2] / RALLY_LIFE
 		StyleFx.ring(ci, GameView.to_screen(rl[0]), rl[1] * GameView.SCALE * (0.3 + 0.7 * t), StyleFx.DANGER, 1.0 - t * t, 3)
 	if sim == null:
 		return
 	_a_zones(ci)
+	_a_shields(ci)
 	if hints:
 		_a_telegraphs(ci)
 	var en := sim.enemies
@@ -607,8 +610,27 @@ func _a_bodies(c: Vector2, r: float) -> Array:
 ## Phase 2: the ring of a hurried colleague (a rally's haste), the palette's violet.
 const A_HASTE := Color("#B14DFF")
 const A_SHIELD_EDGE := Color("#3F2578")
+## Phase 2: the first flash of an enemy's slam ring, the pink ramp's light step.
+const A_FLASH_PINK := Color("#FFD0E4")
+const A_SHIELD_RIM := Color("#7A1848")
 const A_BOSS_H := 68.0
 const A_FOE_H := 50.0
+
+
+## Style A: a raised shield (the Developer, the Lawyer, the Ambassador): a drawn arc on the floor
+## layer, under the figures, in the enemy's dark pink with a darker rim, two pixels: phase 2's gates
+## read a white arc as the player's, a bright pink one as an attack that never came, a violet one as
+## the door's and, drawn over the figures, as crossing their faces. It stops shots, it does not hurt.
+func _a_shields(ci: CanvasItem) -> void:
+	var en := sim.enemies
+	for e in en.count:
+		if en.alive[e] == 0 or not en.has_shield(e) or not sim.shield_up(e):
+			continue
+		var f: Vector2 = en.face[e]
+		var mid: Vector2 = en.pos[e] + Vector2(0.0, (en.hurt_down[e] - en.hurt_up[e]) * 0.5)
+		var reach: float = en.hurt_r[e] + absf(f.y) * (en.hurt_up[e] + en.hurt_down[e]) * 0.5 + CoreSim.SHIELD_PAD
+		var half := acos(clampf(en.shield_cos[e], -1.0, 1.0))
+		StyleFx.arc(ci, GameView.to_screen(mid), reach * GameView.SCALE, f.angle() - half, f.angle() + half, StyleFx.DANGER_DARK, 2, A_SHIELD_RIM)
 
 
 ## Style A: what a boss is about to do (`_telegraphs`), drawn on the floor under the figures in
@@ -1271,11 +1293,7 @@ func _shields_and_haste() -> void:
 		var c := GameView.to_screen(mid)
 		var rad := reach * GameView.SCALE
 		if GameView.style_a:
-			# (a raised shield: a thin drawn arc with closed ends in the possession's violet with a
-			# dark violet rim: phase 2's gate read the paper-white arc with an ink edge as the
-			# player's (white and cyan are his side, §4), then a pink one as an attack that never
-			# came; it stops shots, it does not hurt)
-			StyleFx.arc(self, c, rad, f.angle() - half, f.angle() + half, A_HASTE, 1, A_SHIELD_EDGE)
+			# (style A draws it on the floor layer, _a_shields)
 			continue
 		draw_arc(c, rad, f.angle() - half, f.angle() + half, 16, ink, 4.0)
 		draw_arc(c, rad, f.angle() - half, f.angle() + half, 16, face_c, 2.0)
