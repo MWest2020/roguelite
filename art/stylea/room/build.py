@@ -290,26 +290,31 @@ def _look_c(grain: int = 1, **kw) -> dict:
 
 
 LOOKS = {
-    "open": {"C": _look_c(grain=2, wall="#828C91", wall_mid="#677072", wall_worn="#5B6D74", wall_shade="#53595E", wall_hi="#99AFBA",
-                          tile="#3F4D4A", tile_hi="#5A5C50", tile_lift="#3F4D4A", rub="#3F4D4A", tile_dark="#3A3F4E", joint="#3A3F4E"),
+    "open": {"C": _look_c(grain=0, wall="#828C91", wall_mid="#677072", wall_worn="#5B6D74", wall_shade="#53595E", wall_hi="#99AFBA",
+                          tile="#3A3F4E", tile_hi="#415161", rub="#3A3F4E", tile_dark="#2B3140", joint="#2B3140"),
              "halo": {"cyan": rgb("#85A2AB")},
-             "decor": [[["window-wide", 161, 28], ["window", 262, 28], ["hanging-plant", 358, 25], ["tv", 480, 30], ["window", 596, 28]],
-                       [["window-wide", 161, 28], ["kanban", 262, 29], ["clock", 358, 31], ["window-wide", 480, 28], ["hanging-plant", 596, 25]],
-                       [["shelf", 161, 40], ["window-wide", 262, 28], ["hanging-plant", 358, 25], ["felt", 480, 30], ["window", 596, 28]],
+             # (the Helpdesk's three slots only, 262, 358 and 480: the game's wall furniture, the
+             # corner plants and the lore terminal stand everywhere else; at 480 no wider than 40, the
+             # room templates' wall furniture stands close by; the gate of floor 2)
+             "decor": [[["window-wide", 262, 28], ["hanging-plant", 358, 25], ["tv", 480, 30]],
+                       [["kanban", 262, 29], ["clock", 358, 31], ["window", 480, 28]],
+                       [["window-wide", 262, 28], ["hanging-plant", 358, 25], ["window", 480, 28]],
                        []]},
-    "hr": {"C": _look_c(grain=3, wall="#6C5949", wall_mid="#4B3F3A", wall_worn="#4B3F3A", wall_shade="#3A2218", wall_hi="#937A5D",
-                        tile="#5A1A26", tile_hi="#72301A", tile_lift="#5A1A26", rub="#5A1A26", tile_dark="#302A2F", joint="#302A2F"),
+    "hr": {"C": _look_c(grain=0, wall="#6C5949", wall_mid="#4B3F3A", wall_worn="#4B3F3A", wall_shade="#3A2218", wall_hi="#937A5D",
+                        tile="#5A1A26", tile_hi="#72301A", rub="#5A1A26", tile_dark="#302A2F", joint="#302A2F"),
            "halo": {},
-           "decor": [[["lockers", 161, 0], ["sunset", 262, 31], ["alarm", 358, 32], ["notices", 480, 30], ["hills", 596, 31]],
-                     [["cabinet-glass", 161, 0], ["portrait", 262, 30], ["clock", 358, 31], ["hills", 480, 31], ["first-aid", 596, 34]],
-                     [["lockers", 161, 0], ["notices", 262, 30], ["alarm", 358, 32], ["sunset", 480, 31], ["portrait", 596, 30]],
+           "decor": [[["sunset", 262, 31], ["alarm", 358, 32], ["notices", 480, 30]],
+                     [["lockers", 262, 0], ["clock", 358, 31], ["hills", 480, 31]],
+                     [["cabinet-glass", 262, 0], ["portrait", 358, 30], ["sunset", 480, 31]],
                      []]},
-    "marketing": {"C": _look_c(wall="#6A7182", wall_mid="#56607A", wall_worn="#56607A", wall_shade="#3A3F4E", wall_hi="#99AFBA",
-                               tile="#213845", tile_hi="#284350", tile_dark="#1B2E38", joint="#15242D", accent="#0C5F6B"),
+    "marketing": {"C": _look_c(grain=0, wall="#6A7182", wall_mid="#56607A", wall_worn="#56607A", wall_shade="#3A3F4E", wall_hi="#99AFBA",
+                               tile="#213845", tile_hi="#284350", tile_dark="#1B2E38", joint="#15242D", accent="#0C5F6B",
+                               # (the frame's border off the floor's own teal: the Helpdesk's trim is this floor's tile)
+                               trim="#2B3140", trim_hi="#3A3F4E", joint_dark="#1E2230"),
                   "halo": {"pink": rgb("#75617F"), "violet": rgb("#75617F"), "white": rgb("#828C91")},
-                  "decor": [[["stickies", 161, 28], ["neon-heart", 262, 30], ["ring-light", 358, 0], ["swatches", 480, 32], ["star", 596, 30]],
-                            [["screen-play", 161, 30], ["chart", 262, 28], ["star", 358, 30], ["neon-heart", 480, 30], ["stickies", 596, 28]],
-                            [["swatches", 161, 32], ["stickies", 262, 28], ["ring-light", 358, 0], ["screen-play", 480, 30], ["chart", 596, 28]],
+                  "decor": [[["stickies", 262, 28], ["star", 358, 30], ["swatches", 480, 32]],
+                            [["neon-heart", 262, 30], ["ring-light", 358, 0], ["screen-play", 480, 30]],
+                            [["screen-play", 262, 30], ["star", 358, 30], ["stickies", 480, 28]],
                             []], "accent": True},
 }
 
@@ -371,9 +376,9 @@ def look_pieces(look: str) -> dict:
     """Phase 2: what hangs on a department's wall, from its own generated sheet (decor-<look>), at
     its size here (the width; the height by the same factor), with the Helpdesk's clock."""
     names = {
-        "open": [("window-wide", 64), ("window", 36), ("hanging-plant", 20), ("tv", 44), ("kanban", 40), ("shelf", 44), ("felt", 28), ("clock2", 16)],
+        "open": [("window-wide", 64), ("window", 36), ("hanging-plant", 20), ("tv", 40), ("kanban", 40), ("shelf", 44), ("felt", 28), ("clock2", 16)],
         "hr": [("lockers", 40), ("sunset", 32), ("hills", 32), ("alarm", 14), ("portrait", 16), ("notices", 36), ("first-aid", 16), ("cabinet-glass", 28)],
-        "marketing": [("neon-heart", 36), ("stickies", 44), ("ring-light", 20), ("star", 20), ("swatches", 32), ("chart", 24), ("rainbow", 22), ("screen-play", 40)],
+        "marketing": [("neon-heart", 36), ("stickies", 40), ("ring-light", 20), ("star", 20), ("swatches", 32), ("chart", 24), ("rainbow", 22), ("screen-play", 40)],
     }[look]
     got = pieces(f"decor-{look}", len(names), 10, order="halves")
     out = {n: rim(finish(fit(p, w), False)) for (n, w), p in zip(names, got)}
@@ -463,15 +468,17 @@ def base(variant: int, wall: dict, look: str = "") -> np.ndarray:
             tx, ty = (x - SIDE) // TILE[0], (y - WALL_FOOT - 1) // TILE[1]
             ix, iy = (x - SIDE) % TILE[0], (y - WALL_FOOT - 1) % TILE[1]
             worn = (_hash(tx, ty, variant) % 7) == 0
-            light = (_hash(tx, ty, 61 + variant) % 9) == 0
+            # (phase 2, the gate on floor 2: a department's tiles are all alike, every one with its
+            # bevel, no whole lighter tile and no grain: random bevels read as scratches)
+            light = (_hash(tx, ty, 61 + variant) % 9) == 0 and not look
             # (a slight difference from tile to tile: one in four has lost its bevel's light)
-            dull = (_hash(tx, ty, 31 + variant) % 4) == 0
+            dull = (_hash(tx, ty, 31 + variant) % 4) == 0 and not look
             c = K.get("tile_lift", K["tile_hi"]) if light else K["tile"]
             if ix == 0 or iy == 0:
                 c = K["joint"]
             elif (ix == 1 or iy == 1) and not dull and not light:
                 c = K["tile_hi"]
-            elif _hash(x, y, 7 + variant) % ((23 if worn else 67) * K.get("grain", 1)) == 0:
+            elif K.get("grain", 1) and _hash(x, y, 7 + variant) % ((23 if worn else 67) * K.get("grain", 1)) == 0:
                 c = K["tile"] if light else K["tile_dark"]
             img[y, x] = c
     # Scuffs where chairs rolled: two or three short parallel strokes a step darker, inside one
@@ -508,7 +515,7 @@ def base(variant: int, wall: dict, look: str = "") -> np.ndarray:
                 d = (x + y) % 224
                 if d < 2 or 5 <= d < 6:
                     img[y, x] = K["accent"]
-                elif (x + y) % 40 == 20:
+                elif (x + y) % 40 in (20, 21):
                     img[y, x] = K["tile_hi"]
     # A few short cracks, each inside one tile: a step darker than the tile, a lighter lower edge.
     for k in range(4):
@@ -641,8 +648,9 @@ def front_door(open_: bool) -> np.ndarray:
     return s
 
 
-def front_wall() -> np.ndarray:
+def front_wall(look: str = "") -> np.ndarray:
     """The front wall's top edge along the bottom of the screen (640 x 8)."""
+    C = LOOKS[look]["C"] if look else globals()["C"]
     s = np.zeros((8, W, 4), np.uint8)
     s[..., 3] = 255
     s[..., :3] = C["void"]
@@ -868,7 +876,7 @@ def main() -> None:
             pics[f"room/{look}/{name}.png"] = img
             if check:
                 Image.fromarray(img).resize((W * 2, H * 2), Image.NEAREST).save(CHECK / f"{look}-{name}.png")
-        pics[f"room/{look}/front-wall.png"] = front_wall()
+        pics[f"room/{look}/front-wall.png"] = front_wall(look)
         pics.update(inner_walls(look))
         if look == "marketing":
             pics["props/rainbow.png"] = canvas(finish(fit(raw["rainbow"], 22, 28)), 28, 28)

@@ -298,7 +298,11 @@ def run(table, data, check):
     # (phase 2: the same room in each department, with its own table and base)
     for look, lt in data.get("looks", {}).items():
         if (OUT / "room" / look / "base.png").exists():
+            # (with the department's own numbers, light.json look_geo)
+            geo = dict(data["geo"], **data.get("look_geo", {}).get(look, {}))
+            sc.data, sc.geo = dict(data, geo=geo), geo
             li = sc.render(indexed(OUT / "room" / look / "base.png", pal), lt, pal)
+            sc.data, sc.geo = data, data["geo"]
             li.resize((W * 2, H * 2), Image.NEAREST).save(check / f"light-room-{look}.png")
     img.crop((200, 20, 440, 200)).resize((240 * 6, 180 * 6), Image.NEAREST).save(check / "light-beam.png")
     img.crop((20, 20, 300, 180)).resize((280 * 5, 160 * 5), Image.NEAREST).save(check / "light-screens.png")

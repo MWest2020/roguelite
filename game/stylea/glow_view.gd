@@ -467,6 +467,9 @@ func _process(_delta: float) -> void:
 	if lk != _remap_look:
 		_remap_look = lk
 		_mat.set_shader_parameter("remap", _remaps[lk])
+		# (and its own numbers: a department's dark band has flat steps with a thin seam)
+		var lg: Dictionary = _data.get("look_geo", {}).get(lk, {})
+		_mat.set_shader_parameter("dark_seam", float(lg.get("dark_seam", _geo.get("dark_seam", 0.3))))
 	_rect = r
 	_mat.set_shader_parameter("room", Vector4(r.position.x, r.position.y, r.end.x, r.end.y))
 	_mat.set_shader_parameter("lift", lift)
