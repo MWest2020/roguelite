@@ -14,7 +14,7 @@ Layout, per row (fixes/<id>.json "group" may change any of it):
   the group's outside); the side row (s): single file facing right, the marcher in green in front, the drummer at the
   rear, the banner along the file between their poles (it faces the viewer, as a banner carried along a file does);
 - the poles: through each bearer's raised fist (found in every drawing, `fist`), from under the fist to above the
-  banner; the banner's corners follow the fists (a walk's bob, a pole thrust up), its tilt at most TILT pixels (the
+  banner; the banner's corners follow the fists (a walk's bob, a pole thrust up), its tilt at most TILT pixels and never onto a head (the
   pole slides through the higher fist);
 - the banner: cream cloth with an ink outline, folds, a rolled top edge and three symbols painted in rust red (a raised
   fist, a coffee cup, a heart); seen from behind its back, the paint showing through mirrored and faint; in the freed
@@ -63,7 +63,7 @@ GROUPS = {
         "hand": "picket-mega",
     },
 }
-TILT = 6
+TILT = 14
 SLIDE = 3
 # The group's own strike and the rest of its main sheet: per column the part column each marcher shows
 # ("c": the column itself; "rest": the ready stance and its breath, alternating with the column).
@@ -72,13 +72,17 @@ MAIN_ROLE = {"strike_by": 1}
 # each marcher. "c" = the move's own column of the part's blow (16, 10, 17, 23, 24 / 11, 19, 20, 12 / 21), "r" = rest.
 WIND, STRIKE, RECOVER = [16, 10, 17, 23, 24], [11, 19, 20, 12], [21]
 BLOW = WIND + STRIKE + RECOVER
+# A bearer's windup that keeps his fist on the pole: the ready stance two and three pixels lower (the build's 21 and 18).
+DIP = [21, 18, 21, 18, 21]
 MOVES = {
     # the march: marking time in place (the windup, "paw"), then the march itself: the two contact drawings alternate
     "picket_march": [[8, 8, 8], [1, 1, 1], [3, 3, 3], [5, 5, 5], [7, 7, 7], [0, 0, 0], [4, 4, 4], [2, 2, 2], [6, 6, 6], [21, 21, 21]],
-    # the banner wall ("cheer"): the marcher in green thrusts his pole up, the others cheer from their ready stance
-    "picket_banner": [["r", "r", c] for c in BLOW],
-    # the chant ("stomp"): all three at once
-    "picket_chant": [[c, c, c] for c in BLOW],
+    # the banner wall ("cheer"): the marcher in green thrusts his pole up, the others cheer from their ready stance. His
+    # windup is a dip with the fist still up on the pole (DIP), not his own crouch: there the fist comes down to the
+    # shoulder and the pole stood on without a hand (floor 4's gate, round 1)
+    "picket_banner": [["r", "r", c] for c in DIP + STRIKE + RECOVER],
+    # the chant ("stomp"): all three at once (the bearer in green dips, as above)
+    "picket_chant": [[c, c, d] for c, d in zip(BLOW, DIP + STRIKE + RECOVER)],
     # the call ("beckon"): the drummer drums
     "picket_call": [[c, "r", "r"] for c in BLOW],
 }
@@ -386,15 +390,30 @@ def compose(gid, parts_meta, fx=None):
             fx_.append(f[0])
             xs.append(base[0] + max(-SLIDE, min(SLIDE, f[0] - base[0])))
             ys.append(rs["bottom"] - b["h"] + (f[1] - base[1]))
-        # (at most TILT rows between the two corners: the pole slides down through the lower fist; and the cloth never
-        # comes down more than two rows onto the heads: a fist that ducks lets its pole slide)
+        # (the corners follow the fists, so a bearer who crouches takes his end of the banner down with him, the pole
+        # in his hand; at most TILT rows between the two corners, and the cloth never comes down onto a head of THIS
+        # drawing: where it would, the lower corner goes up again and its pole slides through the fist)
         if abs(ys[0] - ys[1]) > TILT:
             if ys[0] < ys[1]:
                 ys[1] = ys[0] + TILT
             else:
                 ys[0] = ys[1] + TILT
-        low = rs["bottom"] - b["h"] + 2
-        ys = [min(y, low) for y in ys]
+        heads = []
+        for a, x0, y0 in cells:
+            hs = head_span(a)
+            if hs is not None:
+                heads.append(((hs[0] + hs[1]) / 2.0 + x0, hs[2] + y0))
+        for _ in range(40):
+            bad = None
+            for hxm, htop in heads:
+                t = min(max((hxm - xs[0]) / max(xs[1] - xs[0], 1), 0.0), 1.0)
+                if ys[0] + (ys[1] - ys[0]) * t + b["h"] + 1 > htop - 2:
+                    bad = t
+                    break
+            if bad is None:
+                break
+            k = 0 if (ys[0] > ys[1] or (ys[0] == ys[1] and bad < 0.5)) else 1
+            ys[k] -= 1
         back = facing == "u"
         wave = (col // 2) % 4
         if kind == "freed":
