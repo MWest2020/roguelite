@@ -37,7 +37,8 @@
    "13": "act:4",
    "22": "keep",
    "18": "keep",
-   "20": "keep"
+   "20": "strike:3",
+   "11": "strike:2"
   },
   "s": {
    "13": "act:4",
@@ -1465,7 +1466,8 @@
    "map": {
     "#7A1848": "#937A5D",
     "#5A1A26": "#6C5949",
-    "#483B58": "#4B3F3A"
+    "#483B58": "#4B3F3A",
+    "#9E2A36": "#315E70"
    }
   },
   {
@@ -1781,7 +1783,8 @@
    ],
    "map": {
     "#7A1848": "#937A5D",
-    "#5A1A26": "#6C5949"
+    "#5A1A26": "#6C5949",
+    "#9E2A36": "#315E70"
    }
   },
   {
@@ -2159,7 +2162,8 @@
    "map": {
     "#7A1848": "#937A5D",
     "#5A1A26": "#6C5949",
-    "#483B58": "#4B3F3A"
+    "#483B58": "#4B3F3A",
+    "#9E2A36": "#315E70"
    }
   },
   {
@@ -2536,7 +2540,8 @@
    ],
    "map": {
     "#7A1848": "#937A5D",
-    "#5A1A26": "#6C5949"
+    "#5A1A26": "#6C5949",
+    "#9E2A36": "#315E70"
    }
   },
   {
@@ -2586,6 +2591,84 @@
    "map": {
     "#FFE4C8": "#E0CBA3"
    }
+  },
+  {
+   "tag": "slam-impact",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    0,
+    18
+   ],
+   "from": [
+    0,
+    17
+   ]
+  },
+  {
+   "tag": "slam-impact",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    0,
+    17
+   ],
+   "from": [
+    0,
+    15
+   ]
+  },
+  {
+   "tag": "slam-impact",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    1,
+    18
+   ],
+   "from": [
+    1,
+    17
+   ]
+  },
+  {
+   "tag": "slam-impact",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    1,
+    17
+   ],
+   "from": [
+    1,
+    15
+   ]
+  },
+  {
+   "tag": "slam-impact",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    2,
+    18
+   ],
+   "from": [
+    2,
+    17
+   ]
+  },
+  {
+   "tag": "slam-impact",
+   "sheet": "moves",
+   "op": "cell",
+   "to": [
+    2,
+    17
+   ],
+   "from": [
+    2,
+    15
+   ]
   },
   {
    "tag": "klant-gen",
@@ -2643,21 +2726,23 @@
     20
    ],
    "pt": [
-    2,
-    -22
+    0,
+    -24
    ],
    "rows": [
-    "..aaa.",
-    ".aaaaa",
-    ".aaaaa",
-    "baaaaa",
-    "baaaaa",
-    ".aaaaa",
-    "..aaaa"
+    ".abbcc..",
+    "ccbbcc..",
+    "cccdcc..",
+    "ceeddccc",
+    ".eccd.cc",
+    "..cccc.."
    ],
    "key": {
-    "a": "#6C5949",
-    "b": "#4B3F3A"
+    "a": "#937A5D",
+    "b": "#4B3F3A",
+    "c": "#6C5949",
+    "d": "#6F4B32",
+    "e": "#302A2F"
    }
   },
   {
@@ -2900,8 +2985,8 @@
     11
    ],
    "pt": [
-    9,
-    -44
+    11,
+    -45
    ],
    "rows": [
     "aaa",
@@ -2928,6 +3013,26 @@
    ],
    "key": {
     "a": "#E0A07A"
+   }
+  },
+  {
+   "tag": "klant-gen",
+   "op": "art",
+   "at": [
+    1,
+    13
+   ],
+   "pt": [
+    -14,
+    -44
+   ],
+   "rows": [
+    "abb",
+    ".bb"
+   ],
+   "key": {
+    "a": "#B8765A",
+    "b": "#E0A07A"
    }
   },
   {
@@ -3013,8 +3118,8 @@
     19
    ],
    "pt": [
-    9,
-    -43
+    11,
+    -44
    ],
    "rows": [
     "aaa",
@@ -3032,8 +3137,8 @@
     20
    ],
    "pt": [
-    9,
-    -43
+    8,
+    -45
    ],
    "rows": [
     "aaa",
@@ -3060,6 +3165,26 @@
    ],
    "key": {
     "a": "#E0A07A"
+   }
+  },
+  {
+   "tag": "klant-gen",
+   "op": "art",
+   "at": [
+    1,
+    22
+   ],
+   "pt": [
+    -14,
+    -44
+   ],
+   "rows": [
+    "abb",
+    ".bb"
+   ],
+   "key": {
+    "a": "#B8765A",
+    "b": "#E0A07A"
    }
   },
   {
@@ -3108,8 +3233,8 @@
    -41
   ],
   "d": [
-   -22,
-   -27
+   -13,
+   -32
   ],
   "u": [
    28,
@@ -3136,6 +3261,29 @@
  "meta": {
   "mirror_du": false
  },
+ "note_r2": "gate f3-r1 (Opus, agy): the coat is camel with the red check (it was maroon on the maroon HR floor), below the shoulders on every sheet; the hit is the action sheet's upright flinch (columns 13 and 22, the front one mirrored so the bag stays on her left; it was a cheering recoil 6 px tall and a squat); the front recovery's fist at her crotch and the cards at her knees are gone (filled with the coat round them, the arm at her side from the ready stance; column 20 is the recovery's copy); a speck of hair on the front head's cheek is skin; the fan's hand point is its tip. The 'klant-gen' ops are computed by a scratch script from a build without grow (coordinates before grow).",
+ "move_colours": [
+  "#483B58",
+  "#5A1A26",
+  "#7A1848",
+  "#9E2A36"
+ ],
+ "swap_head": {
+  "s": [
+   13,
+   22
+  ],
+  "d": [
+   11,
+   13,
+   20,
+   22
+  ],
+  "u": [
+   13,
+   22
+  ]
+ },
  "grow": {
   "rows": [
    5,
@@ -3144,10 +3292,5 @@
   ],
   "_doc": "phase 1d rule: a boss a third taller than a colleague (68 px against 49-50), rows doubled in the legs and the coat, never the head (build.py grow_figure)"
  },
- "note_r2": "gate f3-r1 (Opus, agy): the coat is camel with the red check (it was maroon on the maroon HR floor), below the shoulders on every sheet; the hit is the action sheet's upright flinch (columns 13 and 22, the front one mirrored so the bag stays on her left; it was a cheering recoil 6 px tall and a squat); the front recovery's fist at her crotch and the cards at her knees are gone (filled with the coat round them, the arm at her side from the ready stance; column 20 is the recovery's copy); a speck of hair on the front head's cheek is skin; the fan's hand point is its tip. The 'klant-gen' ops are computed by a scratch script from a build without grow (coordinates before grow).",
- "move_colours": [
-  "#483B58",
-  "#5A1A26",
-  "#7A1848"
- ]
+ "note_r3": "gate f3-r2: the hit drawings (13, 22) take the walk's head in every row (the flinch's own had shut eyes and rust hair); the front blow is the strike picture's release (column 11, a medium fan leaving the hand; 19 by rule; 20 the empty hand of its follow-through), after the pull-back's small sheet (10): no 3x fan, no fan that vanishes; the coat's check is dark teal, not red; klant_slam: the recover phase shows the strike's third drawing first, so it is the impact (a copy of the blow) and the fourth the crouch after it (ops 'slam-impact')."
 }
