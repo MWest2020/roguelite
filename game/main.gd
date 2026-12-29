@@ -5642,4 +5642,9 @@ func _a_freed_step(dt: float) -> void:
 			_a_freed.remove_at(i)
 			continue
 		_afig.show(fs, str(f[3]), str(f[4]), "freed", 0 if float(f[1]) < span * 0.45 else 1, fs.flip_h)
-		(fs.material as ShaderMaterial).set_shader_parameter("level", clampi(int(out * 16.0) + 1, 0, 16) if out >= 0.0 else 0)
+		# (phase 2, both gate reviewers: the ordered dither read as a dot-mesh ghost; it leaves by
+		# flicker now, style-a.md §1: the whole drawing on or off, more often off as it goes,
+		# never a pattern in its pixels)
+		var k := int(float(f[1]) * 20.0)
+		fs.visible = out < 0.0 or (k % 3 != 0 if out < 0.5 else k % 3 == 0)
+		(fs.material as ShaderMaterial).set_shader_parameter("level", 0)
