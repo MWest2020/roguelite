@@ -149,6 +149,8 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   a fill that grows with the fuse inside a bold ring. A fill leaves the colleagues that stand on
   it bare, with a pixel of air (phase 1d: HR's slam fill lay round her like a pink disc); the
   ring stays whole, and the hero is not cut out.
+- **A raised shield** (phase 2) is a two-pixel arc in the enemy's dark pink with a darker rim, on
+  the floor layer under the figures; a slam ring's first flash is the pink's light step, not white.
 - **A burst is one mass** that grows from the wreck: a white knot, cyan, then grey smoke, with
   shards in the prop's own colours; a brief light on the floor. No full-screen flash.
 - Shadows: a flat ellipse of the darkest floor colour under a figure, two pixels high for a
