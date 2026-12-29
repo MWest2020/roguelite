@@ -225,6 +225,12 @@ with a sheet of its own, below, and worn items wait for their own style A strips
   with only what glows, drawn additively), `class`.
 - A boss's extra moves go on a second sheet `stylea/figures/<id>-moves.png` with the same rows
   and its own clips.
+- **Skins** (phase 2): other drawings of a figure in its own layout, made by rule from its
+  finished sheets (`art/stylea/figures/skins.py`, run at the end of every build): `skins` (name ->
+  sheet, glow and moves), `variants` (corruption stage -> skin: stage 1, "subtle", floor 4, turns
+  the skin ramps a sickly grey-beige, one palette colour for one palette colour) and `phase`
+  (`{below, skin}`: a boss's look under that share of its hit points, as the game's
+  `phase_sprite`). `StyleFigures.skin_for` picks one per enemy; the Core does not know.
 
 **Clip timing** (seconds for the whole clip at rate 1; `game/stylea/figure.gd`): walk 0.64 (its
 rate follows the ground covered: one cycle is two steps of the figure's `stride`), idle 1.2, wind

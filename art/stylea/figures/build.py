@@ -1857,7 +1857,9 @@ def main():
                     "sheet's cell and foot point, and its clips wind [way in, hold, hold'], strike (four drawings, as the clip "
                     "strike) and recover (one); an attack not listed plays the figure's own clips. Heroes have anchors "
                     "(art/stylea/figures/anchors.py): per zone and row the point in the cell, per column, where a worn item "
-                    "attaches (buffer pixels, cell coordinates).")
+                    "attaches (buffer pixels, cell coordinates). Phase 2 (art/stylea/figures/skins.py): `skins` (name -> sheet, glow "
+                    "and moves in the figure's own layout), `variants` (corruption stage -> skin) and `phase` ({below, skin}: a "
+                    "boss's look under that share of its hit points).")
     data.setdefault("figures", {})
     for fid in (args or FIGURES):
         if not list(SRC.glob(f"{fid}-walk.*")) or not list(SRC.glob(f"{fid}-act.*")):
@@ -1867,6 +1869,9 @@ def main():
         grow_figure(fid, data["figures"][fid])
     data["figures"] = {k: data["figures"][k] for k in FIGURES if k in data["figures"]}
     path.write_text(json.dumps(data, indent=1) + "\n")
+    # Phase 2: the skins made by rule from the finished sheets (corruption stage 1, a boss's late phase).
+    import skins
+    skins.apply(args or None)
     if check:
         # One palette and one skin ramp per figure, across its sheets (drift.py): the build fails on drift.
         import drift

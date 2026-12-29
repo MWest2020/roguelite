@@ -5171,12 +5171,14 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		_a_state[id] = ["d", 0.0, false, "idle", 0, -1, -1, -1000, -1, StyleFigures.facing(), false, "", Vector2.ZERO, false, -1]
 	var st: Array = _a_state[id]
 	# The world holds (a hit-stop, a pause): the figure holds its frame, it does not fall to idle.
-	if not stepped and s.region_enabled and s.texture == _afig.texture(fid):
+	# (phase 2: the floor's corruption stage and a boss's late phase may give it another skin)
+	var skin := _afig.skin_for(fid, maxi(_stage, 0), en.hp[k] / maxf(en.max_hp[k], 0.001))
+	if not stepped and s.region_enabled and s.texture == _afig.texture(fid, skin):
 		# (a pounce's push-off or stretch holds as it was drawn, st[14])
 		if int(st[14]) >= 0:
-			_afig.show(s, fid, st[0], "launch", int(st[14]), st[2])
+			_afig.show(s, fid, st[0], "launch", int(st[14]), st[2], skin)
 		else:
-			_afig.show(s, fid, st[0], st[3], st[4], st[2])
+			_afig.show(s, fid, st[0], st[3], st[4], st[2], skin)
 		return
 	var step: Vector2 = en.pos[k] - _enemy_last[k]
 	var moved := step.length_squared() > 0.04 and step.length_squared() < 10000.0
@@ -5317,11 +5319,11 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		mv = str(st[11])
 	st[14] = launch_k if mv.is_empty() else -1
 	if mv.is_empty() and launch_k >= 0:
-		_afig.show(s, fid, st[0], "launch", launch_k, st[2])
+		_afig.show(s, fid, st[0], "launch", launch_k, st[2], skin)
 	elif mv.is_empty():
-		_afig.show(s, fid, st[0], clip, fk, st[2])
+		_afig.show(s, fid, st[0], clip, fk, st[2], skin)
 	else:
-		_afig.show_move(s, fid, mv, st[0], clip, fk, st[2])
+		_afig.show_move(s, fid, mv, st[0], clip, fk, st[2], skin)
 	# A hit is one white frame (the figure's shape in white), not a tint.
 	s.material = _a_white if hurt and since < StyleFigures.FLASH_TICKS else null
 	s.z_index = 0
@@ -5335,7 +5337,7 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	sh.rotation = 0.0
 	sh.scale = Vector2.ONE
 	var g := _glow_sprites[k]
-	var gt := _afig.glow(fid) if mv.is_empty() else _afig.move_glow(fid, mv)
+	var gt := _afig.glow(fid, skin) if mv.is_empty() else _afig.move_glow(fid, mv, skin)
 	g.visible = gt != null and clip != "freed"
 	if gt != null:
 		g.texture = gt

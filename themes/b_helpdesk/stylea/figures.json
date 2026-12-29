@@ -21875,6 +21875,15 @@
      17,
      -44
     ]
+   },
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-klant-c1.png",
+     "glow": "figures/de-klant-glow.png"
+    }
    }
   },
   "de-stagiair": {
@@ -21937,7 +21946,16 @@
      15
     ]
    },
-   "glow": "figures/de-stagiair-glow.png"
+   "glow": "figures/de-stagiair-glow.png",
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-stagiair-c1.png",
+     "glow": "figures/de-stagiair-glow.png"
+    }
+   }
   },
   "de-postbode": {
    "sheet": "figures/de-postbode.png",
@@ -22014,6 +22032,15 @@
      12,
      -46
     ]
+   },
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-postbode-c1.png",
+     "glow": "figures/de-postbode-glow.png"
+    }
    }
   },
   "boss-manager": {

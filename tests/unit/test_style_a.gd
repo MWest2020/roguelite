@@ -163,6 +163,19 @@ func test_the_figure_sheets_fit_their_table() -> void:
 		var cell := Vector2(float(f.meta(id)["cell"][0]), float(f.meta(id)["cell"][1])) / GameView.A_K
 		eq(f.region(id, "d", "walk", 9).size, cell, "%s: a region is one cell in layout units" % id)
 		eq(f.texture(id).get_size(), Vector2(cell.x * int(f.meta(id).get("cols", 16)), cell.y * 3), "%s: the sheet's layout size is 3/4 of its pixels" % id)
+		# Phase 2: a skin (corruption stage, a boss's late phase) is the figure's own layout.
+		for sk in f.meta(id).get("skins", {}):
+			eq(f.texture(id, sk).get_size(), f.texture(id).get_size(), "%s: skin %s has the sheet's layout" % [id, sk])
+			check(f.texture(id, sk) != f.texture(id), "%s: skin %s is its own picture" % [id, sk])
+		var v: Dictionary = f.meta(id).get("variants", {})
+		if v.has("1"):
+			eq(f.skin_for(id, 0, 1.0), "", "%s: a human floor shows its own sheet" % id)
+			eq(f.skin_for(id, 1, 1.0), str(v["1"]), "%s: corruption stage 1 shows its skin" % id)
+			eq(f.skin_for(id, 3, 1.0), str(v["1"]), "%s: a later stage without a skin of its own keeps the highest below it" % id)
+		var ph: Dictionary = f.meta(id).get("phase", {})
+		if not ph.is_empty():
+			eq(f.skin_for(id, 0, 1.0), "", "%s: at full health its own sheet" % id)
+			eq(f.skin_for(id, 0, float(ph["below"]) * 0.5), str(ph["skin"]), "%s: under its phase's share the phase skin" % id)
 
 
 func _play(look: String) -> Array:
