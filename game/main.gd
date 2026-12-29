@@ -5002,11 +5002,18 @@ func _a_setup() -> void:
 			var fid := StyleFigures.id_of(str(def.get("id", "")))
 			_afig_ids.append(fid if _afig.has(fid) else "")
 	# The room's light in style A: what glows gives light (over the room, under the figures).
-	var glow := StyleGlow.new()
-	glow.name = "StyleGlow"
-	glow.host = self
-	add_child(glow)
-	move_child(glow, _room_view.get_index() + 1)
+	# (the room's base, then the light, then what stands in the room: the doors, the inner walls
+	# and the wall furniture on a layer of their own, game/stylea/room_over.gd)
+	var glow := StyleGlow.make(pack, self)
+	if glow != null:
+		add_child(glow)
+		move_child(glow, _room_view.get_index() + 1)
+		var over := StyleRoomOver.new()
+		over.name = "StyleRoomOver"
+		over.view = _room_view
+		_room_view.over = over
+		add_child(over)
+		move_child(over, glow.get_index() + 1)
 	# The shots' own directions and their trails: the player's where the game's are (under the
 	# figures), the enemy's over the game's enemy shots.
 	_ashots = StyleShots.open(pack)

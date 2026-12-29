@@ -66,8 +66,21 @@ func _rebuild() -> void:
 		s.position = GameView.to_screen(foot_w)
 		s.set_meta("solid", bool(p.get("solid", true)))
 		s.set_meta("obstacle", _obstacle_under(foot_w))
+		if GameView.style_a:
+			s.set_meta("a_piece", [rel, flip])
 		sort_root.add_child(s)
 		_sprites.append(s)
+
+
+## Style A: the template's furniture in the room, [[picture, top left in layout units, mirrored]],
+## for the light pass (game/stylea/glow_view.gd: their screens glow, their feet throw a shadow).
+func a_pieces() -> Array:
+	var out: Array = []
+	for s in _sprites:
+		if is_instance_valid(s) and s.has_meta("a_piece"):
+			var m: Array = s.get_meta("a_piece")
+			out.append([m[0], s.position + s.get_meta("offset0", s.offset), m[1]])
+	return out
 
 
 ## The template obstacle a prop stands on: its x range holds the foot and its bottom edge is
