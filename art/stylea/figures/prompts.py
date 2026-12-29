@@ -496,13 +496,65 @@ def fix_text(name):
     return (BLOW_STYLE + "The character is " + who + " " + FIX_LAYOUT.format(n=n[0], rows=n[1]) + " ".join(rows)
             + BLOW_END.format(keep=f.get("keep", KEEP[fid])))
 
+# ---- Phase 2, floor 4: the Chief Purpose Officer (boss-purpose). Added as assignments, so the tables above stay as they were.
+TABLET = "a large black tablet with a glowing white screen"
+FIGS["boss-purpose"] = dict(
+    cls="boss", size="one quarter", ref="slice-pm", costume=True,
+    who=("'the Chief Purpose Officer', a boss, taller and broader than an ordinary colleague: a slick, smiling man with short dark-brown "
+         "swept hair, a fitted charcoal-grey suit jacket and trousers over a white T-shirt with a small red heart on the chest, a long "
+         "rainbow-striped scarf (red, orange, yellow, green, blue, violet stripes) hanging round his neck down to his waist on both sides, "
+         "white sneakers. He holds " + TABLET + " HIGH OVER HIS HEAD with BOTH hands in every sprite, like a placard, the glowing screen "
+         "facing where he faces, his face fully visible under it." + POSSESSED),
+    wind="the tablet swung back behind the head with both hands, the elbows high, leaning back, about to thrust it",
+    strike1="the tablet thrust forward at full stretch with both hands at head height, its glowing screen facing forward, leaning in, grinning",
+    strike2="the follow-through: the tablet lowered in front of the chest with both hands, leaning forward",
+    freed=("freed and dazed: the same person but NOT possessed any more (normal eyes, no tentacles), swaying, the tablet hanging low in front of him in both hands",
+           "freed and relieved: not possessed (normal eyes, no tentacles), standing upright, the tablet held against his chest with both hands, a small smile"))
+STRIKES["boss-purpose"] = dict(
+    fw="the windup: the tablet swung back behind the head with both hands, the elbows high and wide, the body facing the viewer, leaning back",
+    fs="the thrust straight at the viewer: the tablet pushed at the camera with both hands at full stretch, foreshortened and drawn LARGE in front of the chest, its glowing screen facing the viewer, the face visible above it",
+    ff="the follow-through: the tablet lowered in front of the belly with both hands, shoulders dipped, still facing the viewer",
+    bw="the windup seen from behind: the tablet swung back behind the head with both hands, the elbows high and wide",
+    bs="the thrust away from the viewer: both arms stretched up and forward past the head, the tablet held at full stretch high above and beyond the head, its black back toward us",
+    bf="the follow-through seen from behind: bent forward a little, the tablet lowered in front of him and hidden, only the elbows showing at both sides")
+BLOWS["boss-purpose"] = ("slam", blow_slam("the large glowing tablet", ready=", except that both hands hold the large tablet high over his head",
+                                           rise=", the tablet going back up over his head in both hands"))
+KEEP["boss-purpose"] = ("The large black tablet with the glowing white screen is held in BOTH hands in EVERY sprite (over his head when he stands, "
+                        "walks or is hit; never in one hand, never dropped, never a second tablet); the rainbow scarf hangs from his neck in every "
+                        "sprite; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. ")
+HURT_NOTE["boss-purpose"] = " (the tablet still gripped in BOTH hands, clearly visible; the rainbow scarf flying)"
+MOVES["boss-purpose"] = {
+    "cause_call": dict(wind="the tablet raised high overhead with both hands, the body stretched up on tiptoe, the mouth wide open, calling out",
+                       strike="the tablet swept down toward himself in a big beckoning arc with both hands, held at chest level with the glowing screen out, leaning back, grinning",
+                       follow="the tablet hugged to his chest with both hands, chin up, nodding"),
+    "pivot_dash": dict(wind="crouched LOW like a sprinter, the knees bent deep, the tablet held flat in front of the chest in both hands like a shield, the head down",
+                       strike="dashing forward at full speed in a long stride, the body leaning steeply forward, the tablet held out in front with both hands like a battering shield, the scarf streaming behind",
+                       follow="skidding to a stop, leaning back, heels dug in, the tablet raised over the head in both hands"),
+    "repost_ring": dict(wind="crouched and puffed up, the tablet hugged to the chest with both hands, the cheeks puffed, gathering",
+                        strike="both arms thrust straight up at full stretch, the tablet held high above the head with both hands, the body stretched tall, the screen blazing white",
+                        follow="the tablet lowered to the chest with both hands, the shoulders sagging, out of breath"),
+    "allhands_slam": dict(wind="rising on tiptoe, the tablet raised as high as the arms reach with both hands, the body stretched up",
+                          strike="the tablet slammed down FLAT onto the floor in front of him with both hands, the body bent far forward, the knees bent",
+                          follow="lifting the tablet off the floor with both hands, half bent, the scarf hanging down"),
+    "viral_bounce": dict(wind="crouched, the body twisted, the tablet held out to one side at arm's length in both hands, about to spin",
+                         strike="spinning like a top on one foot, the tablet held out flat at arm's length in both hands, the scarf flying out round him",
+                         follow="dizzy and wobbling, the knees bent, the tablet held loosely in front of him in both hands"),
+}
+MV["boss-purpose"] = {mid: dict(m, after={
+    "cause_call": "still leaning back, the tablet at chest level in both hands, the screen out, the arms drawing in",
+    "pivot_dash": "still running but braking: the front foot planted hard, the body rearing up, the tablet coming up in both hands",
+    "repost_ring": "the arms still up but bending, the tablet coming down over the head in both hands",
+    "allhands_slam": "the tablet flat on the floor in front of him under both hands, the body bent deep, the head low",
+    "viral_bounce": "still spinning, seen half turned, the tablet out at arm's length on the other side, the scarf flying"}[mid],
+    rise="straightening up, the knees still bent, the tablet going back up over his head in both hands") for mid, m in MOVES["boss-purpose"].items()}
+
 
 def main():
     refs = {"_doc": "The reference pictures each sheet was generated with (gen.sh passes them to the image model, in this order). `frames/` is docs/images/art-overhaul/ (style frame A); `ref/slice-*.png` is a crop of the slice's approved sheet of that kind (art/slices/src/a-*.jpg, its first two columns: the proportions and the hand); `ref/<id>-design.png` is the game's own older sprite (mkrefs.py), for the costume only; `src/` is an earlier picture here."}
     for fid, f in FIGS.items():
         head = STYLE + "The character is " + f["who"] + (COSTUME if f["costume"] else "") + " " + LAYOUT.format(size=f["size"])
         (HERE / "prompts" / f"{fid}-walk.txt").write_text(head + WALK + ROWS + "\n")
-        e1, e2 = DOWN if f["cls"] == "hero" else FREED
+        e1, e2 = DOWN if f["cls"] == "hero" else f.get("freed", FREED)
         act = ACT.format(wind=f["wind"], strike1=f["strike1"], strike2=f["strike2"], end1=e1, end2=e2)
         ahead = head.replace("Costume and colours from the third image", "The FOURTH image is this character's own walk sheet: the same design, proportions, size and pixel size exactly. Costume and colours from the third image") if f["costume"] else head.replace("The character is ", "The THIRD image is this character's own walk sheet: the same design, proportions, size and pixel size exactly. The character is ", 1)
         (HERE / "prompts" / f"{fid}-act.txt").write_text(ahead + act + ROWS + "\n")

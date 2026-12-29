@@ -154,6 +154,22 @@
   "src/boss-kater-walk.jpg",
   "ref/pose-strike.png"
  ],
+ "boss-purpose-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-purpose-design.png"
+ ],
+ "boss-purpose-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-purpose-design.png",
+  "src/boss-purpose-walk.jpg"
+ ],
+ "boss-purpose-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-purpose-walk.jpg",
+  "ref/pose-strike.png"
+ ],
  "eerstelijns-blow": [
   "src/eerstelijns-walk.jpg",
   "src/eerstelijns-act.jpg",
@@ -314,6 +330,21 @@
   "src/boss-kater-act.jpg",
   "ref/pose-hurt.png"
  ],
+ "boss-purpose-blow": [
+  "src/boss-purpose-walk.jpg",
+  "src/boss-purpose-act.jpg",
+  "ref/pose-blow-slam.png"
+ ],
+ "boss-purpose-side": [
+  "src/boss-purpose-walk.jpg",
+  "src/boss-purpose-act.jpg",
+  "ref/pose-side-slam.png"
+ ],
+ "boss-purpose-hurt": [
+  "src/boss-purpose-walk.jpg",
+  "src/boss-purpose-act.jpg",
+  "ref/pose-hurt.png"
+ ],
  "boss-manager-move-memo_ring": [
   "frames/frame-a-pixel-office.jpg",
   "src/boss-manager-walk.jpg"
@@ -341,6 +372,26 @@
  "boss-kater-move-kater_nap": [
   "frames/frame-a-pixel-office.jpg",
   "src/boss-kater-walk.jpg"
+ ],
+ "boss-purpose-move-cause_call": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-purpose-walk.jpg"
+ ],
+ "boss-purpose-move-pivot_dash": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-purpose-walk.jpg"
+ ],
+ "boss-purpose-move-repost_ring": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-purpose-walk.jpg"
+ ],
+ "boss-purpose-move-allhands_slam": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-purpose-walk.jpg"
+ ],
+ "boss-purpose-move-viral_bounce": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-purpose-walk.jpg"
  ],
  "boss-manager-mv-memo_ring": [
   "src/boss-manager-walk.jpg",
@@ -376,6 +427,31 @@
   "src/boss-kater-walk.jpg",
   "src/boss-kater-act.jpg",
   "src/boss-kater-move-kater_nap.jpg"
+ ],
+ "boss-purpose-mv-cause_call": [
+  "src/boss-purpose-walk.jpg",
+  "src/boss-purpose-act.jpg",
+  "src/boss-purpose-move-cause_call.jpg"
+ ],
+ "boss-purpose-mv-pivot_dash": [
+  "src/boss-purpose-walk.jpg",
+  "src/boss-purpose-act.jpg",
+  "src/boss-purpose-move-pivot_dash.jpg"
+ ],
+ "boss-purpose-mv-repost_ring": [
+  "src/boss-purpose-walk.jpg",
+  "src/boss-purpose-act.jpg",
+  "src/boss-purpose-move-repost_ring.jpg"
+ ],
+ "boss-purpose-mv-allhands_slam": [
+  "src/boss-purpose-walk.jpg",
+  "src/boss-purpose-act.jpg",
+  "src/boss-purpose-move-allhands_slam.jpg"
+ ],
+ "boss-purpose-mv-viral_bounce": [
+  "src/boss-purpose-walk.jpg",
+  "src/boss-purpose-act.jpg",
+  "src/boss-purpose-move-viral_bounce.jpg"
  ],
  "de-klant-fix": [
   "src/de-klant-walk.jpg",
