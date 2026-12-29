@@ -643,6 +643,17 @@
     2,
     16
    ]
+  },
+  {
+   "tag": "eyes",
+   "op": "eyes",
+   "at": "all"
+  },
+  {
+   "tag": "eyes",
+   "op": "eyes",
+   "at": "all",
+   "sheet": "moves"
   }
  ],
  "mv_src": {
