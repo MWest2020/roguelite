@@ -300,7 +300,7 @@ LOOKS = {
              # room templates' wall furniture stands close by; the gate of floor 2)
              "decor": [[["window-wide", 262, 28], ["sconce", 358, 30], ["tv", 480, 30]],
                        [["kanban", 262, 29], ["sconce", 358, 30], ["window", 480, 28]],
-                       [["tv", 262, 30], ["hanging-plant", 358, 25], ["window", 480, 28]],
+                       [["hanging-plant", 262, 25], ["sconce", 358, 30], ["tv", 480, 30]],
                        []]},
     "hr": {"C": _look_c(grain=0, wall="#6C5949", wall_mid="#4B3F3A", wall_worn="#4B3F3A", wall_shade="#3A2218", wall_hi="#937A5D",
                         tile="#4B3F3A", tile_hi="#5A5C50", rub="#4B3F3A", tile_dark="#302A2F", joint="#302A2F"),
@@ -316,7 +316,7 @@ LOOKS = {
                   "halo": {"pink": rgb("#75617F"), "violet": rgb("#75617F"), "white": rgb("#828C91"), "amber": rgb("#828C91")},
                   "decor": [[["stickies", 262, 28], ["ring-light", 358, 0], ["screen-play", 480, 30]],
                             [["neon-heart", 262, 30], ["ring-light", 358, 0], ["swatches", 480, 32]],
-                            [["screen-play", 262, 30], ["star", 358, 30], ["stickies", 480, 28]],
+                            [["screen-play", 262, 30], ["ring-light", 358, 0], ["star", 480, 30]],
                             []], "accent": True},
 }
 
