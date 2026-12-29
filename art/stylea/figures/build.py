@@ -77,9 +77,14 @@ CYAN = [(0x2D, 0xE2, 0xC4), (0xA8, 0xF0, 0xFF), (0x00, 0xE5, 0xFF), (0x12, 0xA5,
 #                                    colours along a leg (shorts, skin, sock); "shoe": [upper, sole, length]; "A": half a step;
 #                                    "upper": {"s": [frame per phase]} the generated frame each phase takes its body from;
 #                                    "still": "L"/"R"/"LR" arms (the viewer's side) that do not swing in the front and back rows;
-#                                    "arm_w", "arm", "raise", "w", "joint", "hip_dx", "mid": see rig.py
+#                                    "keep_behind": columns behind the body's middle from where what is solid is a tail, not a leg (side row);
+#                                    "mirror_leg": the front/back base was caught mid-step: the standing leg, mirrored, is both;
+#                                    "arm_w", "arm", "raise", "w", "joint", "hip_dx", "mid", "sway", "knee", "sole": see rig.py
+#   "strike_own_head": {"d": [11]}   strike-sheet columns that keep their own head (the walk's head does not fit the pose)
 #   "keep_act": {"d": [12]}          action columns that stay the first action sheet's though a strike sheet exists
 #   "strike_pitch": 4.2              the strike sheet's pixel size, when the build reads it wrong
+#   "move_own_head": ["kater_nap", "mgr_dash:s1"]   a boss's extra attacks (or single poses: attack:row+column) that keep their own head
+#   "move_scale": {"kater_nap": 0.8}, "move_pitch": {...}   an attack picture's size / pixel size, when the build reads it wrong
 #   "note": what was done by hand, for the provenance
 
 
@@ -469,7 +474,7 @@ def head_lock(frames, min_match=0.72):
 def head_swap(ref, f):
     """The head of `ref` laid over `f` where its colours fit best (anchors.py finds it): for a pose
     whose arms are up beside the head, where head_lock's own reading of 'the head' fails. Only
-    what lies under the new head (and a pixel round it, above the neck) goes."""
+    what lies under the new head goes."""
     nr = neck_row(ref)
     head = ref[:nr]
     cols_ = np.where((head[..., 3] > 0).any(0))[0]
@@ -481,9 +486,7 @@ def head_swap(ref, f):
     hx, hy = hx, max(hy, 1)
     hh, hw = hm.shape
     reg = g[hy:hy + hh, hx:hx + hw]
-    grow = ndi.binary_dilation(np.pad(hm, 1), iterations=1)
-    big = g[hy - 1:hy + hh, hx - 1:hx + hw + 1]
-    big[grow[:-1]] = 0
+    # (the pose's own head is drawn smaller: the walk's head covers it; an arm beside it stays)
     reg[hm] = head[hm]
     return crop(g)
 
@@ -518,10 +521,93 @@ def stand_height(row):
     return int(np.median([s.shape[0] for s in row]))
 
 
+def build_moves(fid, palette, cols, fx, target, check, fw=1.0):
+    """A boss's other attacks: `src/<id>-move-<attack>.*` (three rows of three: side, front, back;
+    windup, strike, follow-through) -> `<id>-moves.png` (three rows, three columns per attack, in
+    the attacks' alphabetical order) and its glow sheet. Returns the "moves" table of figures.json:
+    per attack the sheet, its cell and foot point, and the columns of "wind" and "strike".
+    The pictures have no standing pose to measure: the size is the one at which the figure's own
+    head (the walk's) fits the front row's windup best; every pose then takes that head, unless
+    fixes name it in "move_own_head" (asleep on the floor, the head is another drawing)."""
+    names = sorted(p.stem for p in SRC.glob(f"{fid}-move-*.*"))
+    if not names:
+        return None
+    sprites = {}
+    for name in names:
+        mid = name.split("-move-")[1]
+        st, sp, _ = read_sprites(name, 3, 3, fx.get("cuts", {}).get(mid), fx.get("move_pitch", {}).get(mid), 6.5)
+        ref = cols[1][0]
+        nr = neck_row(ref)
+        head = ref[:nr]
+        hc = np.where((head[..., 3] > 0).any(0))[0]
+        head = head[:, hc.min():hc.max() + 1]
+        hm = head[..., 3] > 0
+        f0 = target / max(st[1][0].shape[0], 1)
+        best = (-1.0, f0)
+        for f in ([fx["move_scale"][mid]] if mid in fx.get("move_scale", {}) else np.linspace(0.62, 1.3, 18) * f0):
+            probe = ink(crop(resize_axis(resize_axis(st[1][0], f, 0), f, 1)), palette)
+            _, _, score = anchors_mod._find_head(probe, head, hm, 12)
+            if score > best[0]:
+                best = (score, float(f))
+        f = best[1]
+        if mid not in fx.get("move_pitch", {}) and abs(f - fw) > 0.04:
+            # (read again at the pixel size that needs the walk sheet's own factor and no other)
+            st, sp, _ = read_sprites(name, 3, 3, fx.get("cuts", {}).get(mid), round(sp * fw / f, 3), 6.5)
+            f = fw
+        own = fx.get("move_own_head", [])
+        out = []
+        for r in range(3):
+            row = []
+            for k in range(3):
+                spr = ink(crop(resize_axis(resize_axis(st[r][k], f, 0), f, 1)), palette)
+                if mid not in own and f"{mid}:{FACINGS[r]}{k}" not in own:
+                    spr = ink(head_swap(cols[r][0], spr), palette)
+                # (the main sheet's recolours hold here too: what the figure does not carry stays out)
+                table = fx.get("recolour", {}).get(FACINGS[r], {})
+                if table:
+                    band = spr[int(spr.shape[0] * float(fx.get("recolour_below", 0.0))):]
+                    for ca_, cb_ in table.items():
+                        ca, cb = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in (ca_, cb_)]
+                        mm = (band[..., 0] == ca[0]) & (band[..., 1] == ca[1]) & (band[..., 2] == ca[2]) & (band[..., 3] > 0)
+                        band[..., :3][mm] = cb
+                row.append(spr)
+            out.append(row)
+        sprites[mid] = out
+        print(f"  {name}: read at pitch {sp:.2f}, x{f:.2f} (head fit {best[0]:.2f})")
+    half = max(int(np.ceil(s.shape[1] / 2.0)) for m in sprites.values() for row in m for s in row) + 1
+    top = max(s.shape[0] for m in sprites.values() for row in m for s in row) + 1
+    cw, ch = (half * 2 + 3) // 4 * 4, (top + 1 + 3) // 4 * 4
+    foot = (cw // 2, ch - 1)
+    sheet = Image.new("RGBA", (cw * 3 * len(sprites), ch * 3), (0, 0, 0, 0))
+    table = {}
+    for n, (mid, m) in enumerate(sprites.items()):
+        for r in range(3):
+            for k in range(3):
+                spr = m[r][k]
+                x = (n * 3 + k) * cw + foot[0] - spr.shape[1] // 2
+                sheet.alpha_composite(Image.fromarray(spr, "RGBA"), (x, r * ch + foot[1] - spr.shape[0]))
+        table[mid] = {"sheet": f"figures/{fid}-moves.png", "glow": f"figures/{fid}-moves-glow.png", "cell": [cw, ch], "foot": list(foot),
+                      "wind": [n * 3], "strike": [n * 3 + 1, n * 3 + 2]}
+    px = np.asarray(sheet).copy()
+    sheet.save(OUT / "figures" / f"{fid}-moves.png", optimize=True)
+    g = np.zeros_like(px)
+    gm = np.zeros(px.shape[:2], bool)
+    for c in CYAN:
+        gm |= (px[..., 0] == c[0]) & (px[..., 1] == c[1]) & (px[..., 2] == c[2]) & (px[..., 3] > 0)
+    g[gm] = px[gm]
+    Image.fromarray(g, "RGBA").save(OUT / "figures" / f"{fid}-moves-glow.png", optimize=True)
+    if check:
+        check.mkdir(parents=True, exist_ok=True)
+        bg = Image.new("RGBA", sheet.size, (40, 58, 72, 255))
+        bg.alpha_composite(sheet)
+        bg.resize((sheet.width * 4, sheet.height * 4), Image.NEAREST).save(check / f"{fid}-moves.png")
+    return table
+
+
 def rig_cfg(rg, facing, frames, palette):
     """A row's settings for rig.py: the fixes' own, and what is read from the frames."""
     cfg = dict(rg)
-    for k in ("hip", "A", "arm_w", "w", "joint", "hip_dx", "mid", "raise", "arm", "still", "shoulder", "lift", "mirror_leg", "skin_reach"):
+    for k in ("hip", "A", "arm_w", "w", "joint", "hip_dx", "mid", "raise", "arm", "still", "shoulder", "lift", "mirror_leg", "skin_reach", "keep_behind"):
         if f"{k}_{facing}" in rg:
             cfg[k] = rg[f"{k}_{facing}"]
     H = cfg["hip"]
@@ -571,6 +657,7 @@ def build_figure(fid, palette, check):
     def scale(s, f):
         return crop(resize_axis(resize_axis(s, f, 0), f, 1))
     cols = [[None] * 16 for _ in range(3)]
+    at_x = {}        # (row, column) -> the body's middle in a frame built from parts (else body_x reads it)
     notes = []
     # The strike seen from the front and from behind has its own picture (two rows of four:
     # standing, windup, strike, follow-through), drawn larger: its own scale, from its standing pose.
@@ -607,9 +694,17 @@ def build_figure(fid, palette, check):
             ups = []
             for j in src:
                 m, _ = rig.split(frames[j], rcfg["hip"], rcfg["legcols"], rcfg.get("skin_reach", 0))
+                if "keep_behind" in rcfg:
+                    # (a tail: what is solid this far behind the body under the hips is no leg)
+                    tail = frames[j][..., 3] > 0
+                    tail[:, max(int(body_x(frames[j])) - int(rcfg["keep_behind"]), 0):] = False
+                    tail[frames[j].shape[0] - 3:] = False
+                    m = m | tail
                 ups.append((frames[j], m, body_x(frames[j]) + rcfg.get("hip_dx", 0.0)))
-            frames, rig_stride = rig.side_walk(ups, rcfg, rcfg["snap"])
+            frames, side_x, rig_stride = rig.side_walk(ups, rcfg, rcfg["snap"])
             frames = [ink(f, palette) for f in frames]
+            for k in range(8):
+                at_x[(r, k)] = side_x[k] - rcfg.get("hip_dx", 0.0)
             hexs = lambda cs: [("#%02X%02X%02X" % tuple(c[:3])) for c in cs]
             notes.append(f"side walk from parts: bodies of frames {src}, legs drawn, half step {rcfg['A']}, leg {[hexs(r) for _, r in rcfg['bands']]}, shoe {hexs(rcfg['shoe'][:2])}")
         table = fx.get("bob", {}).get(facing) or bob_table(frames)
@@ -636,11 +731,20 @@ def build_figure(fid, palette, check):
         for col, k in src_of.items():
             cols[r][col] = ink(scale(act[r][k], fa), palette)
         if strike and facing in strike:
+            # The strike sheet's figure is drawn slimmer than the walk sheet's: its poses are widened
+            # to the standing frame's trunk (whole columns doubled), and take the walk's head.
+            def trunk(sp):
+                a = sp[..., 3] > 0
+                return float(np.median(a[int(a.shape[0] * 0.42):int(a.shape[0] * 0.6)].sum(1)))
+            own = ink(scale(act[r][0], fa), palette)
+            wide = min(max(trunk(own) / max(trunk(strike[facing][0]), 1.0), 1.0), fx.get("strike_wide_max", 1.25))
+            notes.append(f"strike poses x{wide:.2f} wide")
             for col, k in ((10, 1), (11, 2), (12, 3)):
                 if col not in fx.get("keep_act", {}).get(facing, []):
-                    cols[r][col] = ink(strike[facing][k], palette)
-                    if col in fx.get("strike_headlock", {}).get(facing, []):
-                        cols[r][col] = ink(head_swap(cols[r][0], cols[r][col]), palette)
+                    sp = ink(crop(resize_axis(strike[facing][k], wide, 1)), palette)
+                    if col not in fx.get("strike_own_head", {}).get(facing, []):
+                        sp = ink(head_swap(cols[r][0], sp), palette)
+                    cols[r][col] = sp
         for col in fx.get("act_headlock", {}).get(facing, []):
             pair, ok = head_lock([cols[r][0], cols[r][int(col)]], 0.4)
             notes.append(f"column {col} head {'locked' if ok else 'NOT locked'}")
@@ -665,20 +769,52 @@ def build_figure(fid, palette, check):
             pair, ok = head_lock([cols[r][0], cols[r][8]])
             cols[r][8] = ink(pair[1], palette)
             notes[-1] += ", idle" if ok else ", idle keeps its own head"
+        if rigged and facing == "s" and rg.get("side_idle", True):
+            # (the side idle stands on the same drawn legs as the walk: nothing changes style when a figure stops)
+            idle = cols[r][8]
+            rcfg = rig_cfg(rg, facing, [idle], palette)
+            m, _ = rig.split(idle, rcfg["hip"], rcfg["legcols"], rcfg.get("skin_reach", 0))
+            if "keep_behind" in rcfg:
+                tail = idle[..., 3] > 0
+                tail[:, max(int(body_x(idle)) - int(rcfg["keep_behind"]), 0):] = False
+                tail[idle.shape[0] - 3:] = False
+                m = m | tail
+            ups9 = [(idle, m, body_x(idle) + rcfg.get("hip_dx", 0.0))] * 9
+            got, got_x, _ = rig.side_walk(ups9, rcfg, rcfg["snap"])
+            cols[r][8] = ink(got[8], palette)
+            at_x[(r, 8)] = at_x[(r, 9)] = got_x[8] - rcfg.get("hip_dx", 0.0)
         if rigged and facing != "s":
             base = cols[r][8]
             rcfg = rig_cfg(rg, facing, [base], palette)
-            made, stand = rig.front_walk(base, rcfg, rcfg["snap"], back=facing == "u")
+            made, stand, front_x = rig.front_walk(base, rcfg, rcfg["snap"], back=facing == "u")
             made = [ink(f, palette) for f in made]
+            for k in range(8):
+                at_x[(r, k)] = front_x[k]
+            at_x[(r, 8)] = at_x[(r, 9)] = body_x(base)
             if rcfg.get("mirror_leg"):
                 cols[r][8] = ink(stand, palette)
+                at_x[(r, 8)] = at_x[(r, 9)] = front_x[8]
             for k, f in enumerate(made):
                 cols[r][k] = f
             notes.append("walk from parts: the standing frame's own legs and arms, per phase")
         cols[r][9] = ink(breath(cols[r][8]), palette)
     # One cell for all: the body's middle on the foot point's x, the soles on its y.
-    left = max(body_x(s) for row in cols for s in row)
-    right = max(s.shape[1] - body_x(s) for row in cols for s in row)
+    def mid(r, c):
+        return at_x.get((r, c), body_x(cols[r][c]))
+    # The idle's head stands where the walk's head is (no step sideways when a figure stops).
+    for r in range(3):
+        ref = cols[r][0]
+        nr = neck_row(ref)
+        head = ref[:nr]
+        hc = np.where((head[..., 3] > 0).any(0))[0]
+        head = head[:, hc.min():hc.max() + 1]
+        hm = head[..., 3] > 0
+        h0x = anchors_mod._find_head(ref, head, hm, 9)[0] - mid(r, 0)
+        hix, _, fit = anchors_mod._find_head(cols[r][8], head, hm, 9)
+        if fit > 0.6 and abs((hix - mid(r, 8)) - h0x) <= 4:
+            at_x[(r, 8)] = at_x[(r, 9)] = hix - h0x
+    left = max(mid(r, c) for r in range(3) for c in range(16))
+    right = max(cols[r][c].shape[1] - mid(r, c) for r in range(3) for c in range(16))
     half = int(np.ceil(max(left, right))) + 1
     top = max(s.shape[0] for row in cols for s in row) + 1
     cw = (half * 2 + 3) // 4 * 4
@@ -688,7 +824,7 @@ def build_figure(fid, palette, check):
     for r in range(3):
         for c in range(16):
             s = cols[r][c]
-            x = c * cw + foot[0] - int(round(body_x(s)))
+            x = c * cw + foot[0] - int(round(mid(r, c)))
             x = min(max(x, c * cw), (c + 1) * cw - s.shape[1])
             sheet.alpha_composite(Image.fromarray(s, "RGBA"), (x, r * ch + foot[1] - s.shape[0]))
     px = np.asarray(sheet).copy()
@@ -756,6 +892,10 @@ def build_figure(fid, palette, check):
     if cls == "hero":
         # Where worn items attach, per row and column (anchors.py), from the sheet as it is written.
         meta["anchors"] = anchors_mod.anchors(px, cw, ch, foot, FACINGS)
+    if cls == "boss":
+        moves = build_moves(fid, palette, cols, fx, target, check, fw)
+        if moves:
+            meta["moves"] = moves
     lo, hi = CLASS_RANGE[cls]
     flag = "" if lo <= stand <= hi else "  OUT OF RANGE"
     print(f"{fid}: {cls}, standing {stand} px (s/d/u {heights}){flag}, cell {cw}x{ch}, stride {stride}, read at pitch {wp:.2f}/{ap:.2f} "
@@ -813,7 +953,9 @@ def main():
                     "sheet (three rows: s side facing right, d to the viewer, u from behind; sixteen columns), the cell, the foot "
                     "point in a cell (the soles' middle; the sprite's lowest row is the row above foot y), the standing height, the "
                     "stride (pixels the body travels per walk frame), the clips (clip -> columns) and, for what is possessed, a "
-                    "second sheet with only what glows. Heroes have anchors (art/stylea/figures/anchors.py): per zone and row "
+                    "second sheet with only what glows. A boss's other attacks are in \"moves\": per attack id its own sheet (and glow "
+                    "sheet), that sheet's cell and foot point, and the columns of its windup (\"wind\") and strike (\"strike\": the "
+                    "blow, the follow-through); an attack not listed plays the clips' windup and strike. Heroes have anchors (art/stylea/figures/anchors.py): per zone and row "
                     "the point in the cell, per column, where a worn item attaches (buffer pixels, cell coordinates).")
     data.setdefault("figures", {})
     for fid in (args or FIGURES):

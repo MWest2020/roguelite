@@ -122,6 +122,48 @@ STRIKES = {
         bf="the landing seen from behind: crouched on all fours, the back rounded, the tail up"),
 }
 
+# A boss's other attacks (phase 1b): one picture per attack, `<id>-move-<attack>`, three rows of
+# three (side, front, back): windup, strike, follow-through. The attack the first action sheet
+# shows (the Manager's memo fan, HR's binder slam, the Hangover's pounce) is not here.
+MOVE_LAYOUT = ("Lay out exactly NINE sprites of this one character in a grid of THREE rows and THREE columns, widely and evenly spaced, "
+               "never touching, all at exactly the same scale (each sprite about one quarter of the image height), each row standing on "
+               "its own ground line. In every row the three poses are, in order: 1 the windup: {wind}; 2 the strike: {strike}; 3 the "
+               "follow-through: {follow}. TOP row: SIDE VIEW, the character facing RIGHT, the attack goes to the right. MIDDLE row: FRONT "
+               "VIEW, the character faces the viewer squarely, the face visible, never in profile, the attack goes TOWARD the viewer. "
+               "BOTTOM row: BACK VIEW, the character seen from behind, no face, never in profile, the attack goes AWAY from the viewer. "
+               "All as seen from the game's high three-quarter top-down camera. The design, colours, head and size are identical in all "
+               "nine sprites and identical to the character's walk sheet. Background: one perfectly flat solid pure green colour "
+               "(#00FF00) everywhere, no shadows, no floor, no grid lines, no frames. No text, no numbers, no labels, no letters on any paper.")
+MOVES = {
+    "boss-manager": {
+        "memo_ring": dict(wind="crouching a little, both arms crossed over the chest clutching two stacks of white paper memos",
+                          strike="both arms flung wide open to both sides, white memos flying out of both hands in all directions",
+                          follow="arms still spread but low, empty hands, the jacket swinging, catching his breath"),
+        "mgr_dash": dict(wind="the right shoulder lowered, leaning far forward, one foot planted back, like a bull about to charge",
+                         strike="charging at full speed, the body leaning steeply forward, shoulder first, the red tie streaming behind",
+                         follow="skidding to a stop, leaning back, heels dug in, arms out for balance"),
+    },
+    "boss-hr": {
+        "form_burst": dict(wind="holding the thick cream binder closed in front of her chest with both hands, glaring",
+                           strike="the binder thrust forward wide open with both hands, white paper forms bursting out of it",
+                           follow="snapping the binder shut in front of her with both hands, chin up"),
+        "mandatory_training": dict(wind="the right arm raised straight up, the index finger pointing at the ceiling, mouth open, calling, the binder under the left arm",
+                                   strike="the right arm swung down, pointing straight ahead with the index finger, commanding, the binder under the left arm",
+                                   follow="the right hand on her hip, chin up, waiting, the binder under the left arm"),
+    },
+    "boss-kater": {
+        "keyboard_spam": dict(wind="holding a grey computer keyboard up at chest height in both hands",
+                              strike="hammering the keyboard furiously with the right hand held high, small grey key caps flying off it",
+                              follow="the keyboard hanging low in the left hand, shoulders slumped, panting"),
+        "coffee_ring": dict(wind="holding a big white coffee mug high over the head with both hands",
+                            strike="spinning on one foot, the mug swung out at arm's length, brown coffee drops flying off it in an arc, the tail flying",
+                            follow="dizzy and wobbling, knees bent, the mug hanging from one hand"),
+        "kater_nap": dict(wind="a huge yawn: both arms stretched up, the eyes shut, the mouth wide open",
+                          strike="curled up asleep on the floor like a cat, the tail wrapped round, the eyes shut",
+                          follow="sitting up drowsy on the floor, rubbing one eye with a fist"),
+    },
+}
+
 
 def main():
     refs = {"_doc": "The reference pictures each sheet was generated with (gen.sh passes them to the image model, in this order). `frames/` is docs/images/art-overhaul/ (style frame A); `ref/slice-*.png` is a crop of the slice's approved sheet of that kind (art/slices/src/a-*.jpg, its first two columns: the proportions and the hand); `ref/<id>-design.png` is the game's own older sprite (mkrefs.py), for the costume only; `src/` is an earlier picture here."}
@@ -139,6 +181,11 @@ def main():
         shead = STRIKE_STYLE + "The character is " + f["who"] + " " + STRIKE_LAYOUT
         (HERE / "prompts" / f"{fid}-strike.txt").write_text(shead + STRIKE_ROWS.format(**STRIKES[fid]) + "\n")
         refs[f"{fid}-strike"] = ["frames/frame-a-pixel-office.jpg", f"src/{fid}-walk.jpg", "ref/pose-strike.png"]
+    for fid, moves in MOVES.items():
+        f = FIGS[fid]
+        for mid, m in moves.items():
+            (HERE / "prompts" / f"{fid}-move-{mid}.txt").write_text(STRIKE_STYLE + "The character is " + f["who"] + " " + MOVE_LAYOUT.format(**m) + "\n")
+            refs[f"{fid}-move-{mid}"] = ["frames/frame-a-pixel-office.jpg", f"src/{fid}-walk.jpg"]
     (HERE / "refs.json").write_text(json.dumps(refs, indent=1) + "\n")
 
 
