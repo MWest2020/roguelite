@@ -182,7 +182,10 @@ void fragment() {
 	// (round 3: every colour stays as it is, only the dark outline turns pale: a lit colour went to
 	// the palette's skin tones and the hero read as a bare figure; the outline alone is a clear blink)
 	float lum = dot(COLOR.rgb, vec3(0.3, 0.59, 0.11));
-	if (lum < 0.16) {
+	vec2 px = 1.0 / vec2(textureSize(TEXTURE, 0));
+	float open = min(min(texture(TEXTURE, UV + vec2(px.x, 0.0)).a, texture(TEXTURE, UV - vec2(px.x, 0.0)).a),
+		min(texture(TEXTURE, UV + vec2(0.0, px.y)).a, texture(TEXTURE, UV - vec2(0.0, px.y)).a));
+	if (lum < 0.16 && open < 0.5) {
 		COLOR.rgb = vec3(1.0, 0.97, 0.9);
 	}
 }"
