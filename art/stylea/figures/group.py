@@ -82,11 +82,12 @@ BLOW = WIND + STRIKE + RECOVER
 DIP = [21, 18, 21, 18, 21]
 MOVES = {
     # the march: marking time in place (the windup, "paw": a four-beat step by rule, group.Part.march, each marcher a
-    # beat after the one beside him), then the march itself: the two knee-up drawings alternate, neighbours on opposite
-    # feet; the way out both feet down, the recovery the ready stance. (Phase 2 had the walk's two contact drawings
-    # here, all three in step: from the front the legs barely changed and the group slid, f4 gate r3.)
+    # beat after the one beside him), then the march itself. Its blow is the whole four-beat cycle (MOVE_META strike_cycle: the engine plays every strike drawing in turn,
+    # four ticks each, and the last in the recovery): the drummer and the marcher in green in step, the speaker on the
+    # other foot, all three feet down in the last drawing; the recovery the ready stance. (Phase 2 had the walk's two
+    # contact drawings here, all three in step: from the front the legs barely changed and the group slid, f4 gate r3.)
     "picket_march": [[8, 8, 8]] + [["m%d" % (b + i) for i in range(3)] for b in range(4)]
-                    + [["m0", "m2", "m0"], ["m2", "m0", "m2"], ["m1", "m3", "m1"], [8, 8, 8]],
+                    + [["m%d" % j, "m%d" % (j + 2), "m%d" % j] for j in range(4)] + [[8, 8, 8]],
     # the banner wall ("cheer"): the marcher in green thrusts his pole up, the others cheer from their ready stance. His
     # windup is a dip with the fist still up on the pole (DIP), not his own crouch: there the fist comes down to the
     # shoulder and the pole stood on without a hand (floor 4's gate, round 1)
@@ -96,6 +97,10 @@ MOVES = {
     # the call ("beckon"): the drummer drums
     "picket_call": [[c, "r", "r"] for c in BLOW],
 }
+
+
+# What a move's entry in figures.json says beyond its columns (phase 3: the march's blow cycles all four drawings).
+MOVE_META = {"picket_march": {"strike_cycle": True}}
 
 
 def rest_col(k):
@@ -556,7 +561,8 @@ def compose(gid, parts_meta, fx=None):
             # (the group's front and back drawings are never mirrored: the marchers keep their places and the banner its paint)
             "mirror_du": False}
     meta["moves"] = {name: {"sheet": f"figures/{gid}-moves.png", "glow": f"figures/{gid}-moves-glow.png", "cell": [cw, ch], "foot": list(foot),
-                            "wind": [i * 10 + k for k in range(5)], "strike": [i * 10 + k for k in range(5, 9)], "recover": [i * 10 + 9]}
+                            "wind": [i * 10 + k for k in range(5)], "strike": [i * 10 + k for k in range(5, 9)], "recover": [i * 10 + 9],
+                            **MOVE_META.get(name, {})}
                      for i, name in enumerate(names)}
     # Where the group's own strike leaves the hand: the speaker's (his part's `hand`, moved to where he stands).
     hp = parts_meta.get(g["hand"], {}).get("hand", {})

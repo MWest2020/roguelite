@@ -23143,7 +23143,7 @@
     16,
     59
    ],
-   "cols": 27,
+   "cols": 25,
    "height": 54,
    "stride": 2.0,
    "facings": [
@@ -23164,9 +23164,7 @@
     ],
     "idle": [
      8,
-     9,
-     25,
-     26
+     9
     ],
     "wind": [
      16,
@@ -24490,7 +24488,8 @@
      ],
      "recover": [
       9
-     ]
+     ],
+     "strike_cycle": true
     },
     "picket_banner": {
      "sheet": "figures/boss-picket-moves.png",

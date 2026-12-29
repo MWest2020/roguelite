@@ -2025,12 +2025,47 @@ def build_figure(fid, palette, check):
 # rest, breath, rest shifted, breath shifted. Heroes keep theirs (their worn items have anchors per column); a figure
 # with an idle of its own (a thing that pulses) keeps its own; fixes "idle_sway": false opts out.
 SWAY_HIP = 0.42
+# (the things drawn by things.py keep their own idles: the Ring Light walks and stands on its tripod by its own rule)
+SWAY_SKIP = {"de-ringlamp", "de-melding", "de-zwam"}
+
+
+def sway(cell, hip, foot_y):
+    """One drawing of the idle's weight shift: what stands on the floor stays, the rest moves a pixel to the right.
+    Below the hips only the legs stay: the pieces of colour inside the ink (4-connected) that reach the feet. A hand that
+    hangs below the hips, the hammer or the parcel it holds, is not a leg and moves with the arm (phase 3: the Moderator's
+    hammer head stayed by his ankle while its handle moved with his hand, a kink). Ink between a moving and a staying
+    piece is drawn at both places; ink is laid round whatever the move left bare."""
+    a = cell[..., 3] > 0
+    k = a & (cell[..., :3] == INK).all(-1)
+    inner = a & ~k
+    low = np.zeros_like(a)
+    low[hip:] = True
+    lab, nl = ndi.label(inner & low)
+    legs = np.zeros_like(a)
+    for j in set(np.unique(lab[max(foot_y - 2, 0):foot_y + 1])) - {0}:
+        legs |= lab == j
+    near = lambda m: ndi.binary_dilation(m, structure=ndi.generate_binary_structure(2, 1))
+    loose = inner & low & ~legs
+    move = (a & ~low) | loose | (k & low & near(loose))
+    stay = a & ~move | (k & low & near(legs))
+    out = np.zeros_like(cell)
+    out[stay] = cell[stay]
+    shifted = np.zeros_like(cell)
+    shifted[:, 1:][move[:, :-1]] = cell[:, :-1][move[:, :-1]]
+    sm = shifted[..., 3] > 0
+    out[sm] = shifted[sm]
+    oa = out[..., 3] > 0
+    oi = oa & ~(out[..., :3] == INK).all(-1)
+    # (a closed outline where the move opened one: round the moved pieces and round what they left)
+    bare = ~oa & near(oi) & (near(sm) | a)
+    out[bare] = (*INK, 255)
+    return out
 
 
 def idle_cycle(fid, meta):
     fx_path = HERE / "fixes" / f"{fid}.json"
     fx = json.loads(fx_path.read_text()) if fx_path.exists() else {}
-    if meta.get("class") not in ("colleague", "boss") or fx.get("idle_sway", True) is False:
+    if meta.get("class") not in ("colleague", "boss") or fx.get("idle_sway", True) is False or fid in SWAY_SKIP:
         return
     if list(meta["clips"].get("idle", [])) != [8, 9] or any(k.startswith("clips_") and "idle" in v for k, v in meta.items() if isinstance(v, dict)):
         return
@@ -2046,10 +2081,7 @@ def idle_cycle(fid, meta):
         for i, src in enumerate((8, 9)):
             for r in range(px.shape[0] // ch):
                 cell = px[r * ch:(r + 1) * ch, src * cw:(src + 1) * cw].copy()
-                moved = np.zeros_like(cell)
-                moved[hip:] = cell[hip:]
-                moved[:hip, 1:] = cell[:hip, :-1]
-                out[r * ch:(r + 1) * ch, (n + i) * cw:(n + i + 1) * cw] = moved
+                out[r * ch:(r + 1) * ch, (n + i) * cw:(n + i + 1) * cw] = sway(cell, hip, fyp)
         Image.fromarray(out, "RGBA").save(path, optimize=True)
     for rel in (meta["sheet"], meta.get("glow")):
         if rel:

@@ -140,12 +140,15 @@ Phase 3 (floor 4 polish; no new pictures, all by rule or as fixes data):
   colleague and boss whose idle is the ready stance and its breath gets two more columns, the same two with the body
   above the hips (`SWAY_HIP`, 0.42 of the height) a pixel over, so the idle plays rest, breath, rest shifted, breath
   shifted in 1.2 s (the engine plays every drawing of the idle clip). Heroes keep two (their worn items have anchors
-  per column); a thing with its own idle keeps it; fixes `"idle_sway": false` opts out.
+  per column); a thing with its own idle keeps it, and so do the things of `things.py` (`SWAY_SKIP`); fixes
+  `"idle_sway": false` opts out. Below the hips only the legs stay (`sway()`: the pieces of colour inside the ink that
+  reach the feet); a hand that hangs lower and what it holds (the Moderator's hammer, the parcel) move with the arm.
 - **The Picket Line marches** (`group.Part.march`): from the front and behind, the ready stance with one lower leg
   lifted four pixels and the body a pixel up on that beat (the banner in the fists rises with it), the drummer's arms
   from his blow on the beats (`DRUM_BEAT`: the stick on the drum, raised); from the side the walk's own drawings. The
-  march's windup is a four-beat step with each marcher a beat after the one beside him, its blow the two knee-up
-  drawings alternating, neighbours on opposite feet. The speaker walks at the head of the file in the side row and
+  march's windup is a four-beat step with each marcher a beat after the one beside him; its blow is the whole cycle
+  (`MOVE_META`: `"strike_cycle": true` on the move, so the engine plays its four strike drawings in turn), the speaker
+  on the other foot from the two bearers, all feet down in the last drawing, which the recovery holds. The speaker walks at the head of the file in the side row and
   holds the megaphone at the viewer from the front (`picket-mega` op `aim`), so it never points into a teammate.
 - **The Chief Purpose Officer is one man**: the main sheet's windups, blows and hits have the possessed cyan eyes
   (op `eyes-act`; they came white), the grey phase greys his skin too (`skins.PHASE_SICK`), and the long viral bounce
