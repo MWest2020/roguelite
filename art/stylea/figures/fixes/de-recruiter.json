@@ -546,6 +546,50 @@
      21
     ]
    ]
+  },
+  {
+   "tag": "card-dash",
+   "op": "art",
+   "at": [
+    0,
+    11
+   ],
+   "pt": [
+    34,
+    -28
+   ],
+   "rows": [
+    ".###.",
+    "#abb#",
+    "#abb#",
+    ".###."
+   ],
+   "key": {
+    "a": "#F4F1E8",
+    "b": "#DCE6EC"
+   }
+  },
+  {
+   "tag": "card-dash",
+   "op": "art",
+   "at": [
+    0,
+    19
+   ],
+   "pt": [
+    35,
+    -28
+   ],
+   "rows": [
+    ".###.",
+    "#abb#",
+    "#abb#",
+    ".###."
+   ],
+   "key": {
+    "a": "#F4F1E8",
+    "b": "#DCE6EC"
+   }
   }
  ],
  "note": "Phase 2 (floor 3, 29 Dec 2026). Palette: the walk sheet's face came back in the yellow tones the khaki trousers do not use (skip: the amber and #E9C46A, #C8B48E, a stray dark green #16382B at the jacket's edge). Ops: the side walk's and idle's lit face patch one ring larger (tag tone, so the walk's face matches the blow's: drift.py), the front stagger and way back up a ring smaller; the back row's recovery, way back up and the hit (columns 12, 21, 13, 22, 18) mirrored so the business card stays in his LEFT hand from behind (tag card-hand: the hurt and blow pictures drew it in the right). No hand point: he throws nothing (the pitch is a dash, the call a summon).",
@@ -567,5 +611,6 @@
   }
  },
  "note_r1b": "Gate f2-r1 (agy 3g): the recovery after the dash (column 12) was the side and blow pictures' crouch on hands and knees (35-41 px), held for half a second, then a pop to 50. It is now the action sheet's follow-through in all three rows (src act:3; column 20, the drawing between the contact and the recovery, is made from it by rule, src keep, so the dash ends standing), an upright stumble on bent knees (44-47 px) with the arms out; the card is drawn back into his left hand (tag card-stumble). A fix picture asking for this pose could not be made: the image model's quota was used up (29 Dec).",
- "note_r2": "Gate f2-r2: the arm swing back to 1 (the stretched arm became a needle with a cut-off hand at 3), the front and back legs cut at 14 rows (the card hand stays with the body: no white shard), their lift 1.6; the tentacles one step lighter on the black jacket (tag tentacles: #483B58 -> #75617F, #75617F -> #6B3FD8, every drawing); the possessed eyes cyan in every side drawing and the front stumble (tag eyes-cyan: the pictures drew them white there); the side stance's lit face patch half a ring larger (tone)."
+ "note_r2": "Gate f2-r2: the arm swing back to 1 (the stretched arm became a needle with a cut-off hand at 3), the front and back legs cut at 14 rows (the card hand stays with the body: no white shard), their lift 1.6; the tentacles one step lighter on the black jacket (tag tentacles: #483B58 -> #75617F, #75617F -> #6B3FD8, every drawing); the possessed eyes cyan in every side drawing and the front stumble (tag eyes-cyan: the pictures drew them white there); the side stance's lit face patch half a ring larger (tone).",
+ "note_r3": "Gate f3-r1 (3a.1): the card held out at the end of the dashing arm in the side contact and its second drawing (tag card-dash); the stumble after it already has it (card-stumble). 3a.2 (a profile head on the side dash) needs a new picture: prompts/de-recruiter-fix2.txt, not made yet (the image model's quota, 29 Dec)."
 }
