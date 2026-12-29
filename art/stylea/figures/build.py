@@ -1373,6 +1373,64 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                             lr = a_[y, max(x - 2, 0):x].any() and a_[y, x + 1:x + 3].any()
                             if ud or lr:
                                 v[y, x] = piece[j, i]
+        elif kind == "tablet_side":
+            # (phase 3, f4 gate r3: from the side the Purpose boss's tablet over his head was a tall pink slab facing the
+            # viewer, read as a phone): the slab (the largest patch of the screen's colours in the drawing's top part,
+            # when it stands taller than wide) and its bezel go; the tablet is drawn again as a landscape tablet seen
+            # three-quarter from below, leaning back, its screen glowing (o["rows"], as "art"), in front of the hand that
+            # holds it up, centred where the slab's screen was
+            scr = [hx(c) for c in o.get("screen", ["#FFFFFF", "#F4F1E8", "#FFD0E4", "#E5484D"])]
+            keep = [hx(c) for c in o.get("keep", ["#E0A07A", "#F6C8A0", "#B88466", "#B8765A", "#AE7450", "#86523A", "#7A4A3A",
+                                                   "#5C3626", "#3A2218", "#C8B48E", "#FFE4C8"])]
+            key = {k: hx(v) for k, v in o["key"].items()}
+            key["#"] = INK
+            spr = o["rows"]
+            for cell in cells(o["at"]):
+                v = view(cell)
+                al = v[..., 3] > 0
+                rows_ = np.where(al.any(1))[0]
+                if not len(rows_):
+                    continue
+                top = rows_.min()
+                band = np.zeros_like(al)
+                band[top:top + int(o.get("depth", 30))] = True
+                sm = np.zeros_like(al)
+                for c in scr:
+                    sm |= (v[..., :3] == c).all(-1) & al
+                lab, nl = ndi.label(sm & band)
+                if not nl:
+                    continue
+                big = max(range(1, nl + 1), key=lambda j: (lab == j).sum())
+                ys, xs = np.where(lab == big)
+                # (only a slab held over the head, the highest thing of the drawing, standing taller than wide)
+                if (lab == big).sum() < 30 or xs.max() - xs.min() >= ys.max() - ys.min() or ys.min() > top + 8:
+                    continue
+                x0, x1, y0, y1 = xs.min() - 1, xs.max() + 3, max(ys.min() - 4, 0), ys.max() + 1
+                box = np.zeros_like(al)
+                box[y0:y1 + 1, x0:x1 + 1] = True
+                sk = np.zeros_like(al)
+                for c in keep:
+                    sk |= (v[..., :3] == c).all(-1)
+                gone = box & al & ~sk
+                v[gone] = 0
+                # (what of the face's or the hand's outline the slab took goes back as ink)
+                al2 = v[..., 3] > 0
+                ring = ndi.binary_dilation(al2, structure=ndi.generate_binary_structure(2, 1)) & ~al2 & box
+                inner_ok = ndi.binary_dilation(sk & al2, structure=ndi.generate_binary_structure(2, 1))
+                v[ring & inner_ok] = (*INK, 255)
+                h_, w_ = len(spr), max(len(r_) for r_ in spr)
+                cx = (xs.min() + xs.max()) // 2 + int(o.get("dx", 0))
+                # (the tablet at the height of the slab's middle, in front of the raised arm, whose hand it hides; what of
+                # the arm stood above it goes)
+                bx, by = cx - w_ // 2, (ys.min() + ys.max()) // 2 - h_ // 2 + int(o.get("dy", 0))
+                v[:max(by + 2, 0), max(bx - 2, 0):min(bx + w_ + 2, cw)] = 0
+                for j, line in enumerate(spr):
+                    for i, chh in enumerate(line):
+                        if chh == ".":
+                            continue
+                        yy, xx = by + j, bx + i
+                        if 0 <= yy < ch and 0 <= xx < cw:
+                            v[yy, xx] = (*key[chh], 255)
         elif kind == "plaque":
             pc = np.array([hx(c) for c in o["colours"]])
             shade = np.array(hx(o["shade"]), np.uint8)

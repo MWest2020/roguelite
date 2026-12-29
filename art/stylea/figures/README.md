@@ -152,4 +152,9 @@ Phase 3 (floor 4 polish; no new pictures, all by rule or as fixes data):
   holds the megaphone at the viewer from the front (`picket-mega` op `aim`), so it never points into a teammate.
 - **The Chief Purpose Officer is one man**: the main sheet's windups, blows and hits have the possessed cyan eyes
   (op `eyes-act`; they came white), the grey phase greys his skin too (`skins.PHASE_SICK`), and the long viral bounce
-  holds one drawing (op `bounce-hold`) instead of flipping between the two sides of the spin every four ticks.
+  holds one drawing (op `bounce-hold`) instead of flipping between the two sides of the spin every four ticks. From the
+  side his tablet over his head is drawn again by rule (op `tablet_side` in `sheet_ops`: the tall slab and its bezel go,
+  the landscape tablet of the front view is laid three-quarter from below, leaning back, its screen and heart glowing,
+  in front of the hand that holds it), in every side drawing that holds it overhead but repost_ring's blow; his
+  overhead faces are lit as the chest-high ones (op `one-face`: the lit patch a ring larger, the tablet's cast shadow
+  the face's mid tone).
