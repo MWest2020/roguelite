@@ -23110,6 +23110,238 @@
     }
    }
   },
+  "de-ringlamp": {
+   "sheet": "figures/de-ringlamp.png",
+   "class": "colleague",
+   "cell": [
+    36,
+    60
+   ],
+   "foot": [
+    18,
+    59
+   ],
+   "cols": 25,
+   "height": 54,
+   "stride": 2.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-ringlamp-glow.png",
+   "hand": {
+    "s": [
+     5,
+     -40
+    ],
+    "d": [
+     0,
+     -40
+    ],
+    "u": [
+     0,
+     -40
+    ]
+   },
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-ringlamp-c1.png",
+     "glow": "figures/de-ringlamp-glow.png"
+    }
+   }
+  },
+  "de-melding": {
+   "sheet": "figures/de-melding.png",
+   "class": "small",
+   "cell": [
+    32,
+    28
+   ],
+   "foot": [
+    16,
+    27
+   ],
+   "cols": 25,
+   "height": 25,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-melding-glow.png",
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-melding-c1.png",
+     "glow": "figures/de-melding-glow.png"
+    }
+   }
+  },
+  "de-zwam": {
+   "sheet": "figures/de-zwam.png",
+   "class": "small",
+   "cell": [
+    40,
+    32
+   ],
+   "foot": [
+    20,
+    31
+   ],
+   "cols": 25,
+   "height": 27,
+   "stride": 1.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "glow": "figures/de-zwam-glow.png",
+   "hand": {
+    "s": [
+     0,
+     -22
+    ],
+    "d": [
+     0,
+     -22
+    ],
+    "u": [
+     0,
+     -22
+    ]
+   }
+  },
   "de-recruiter": {
    "sheet": "figures/de-recruiter.png",
    "class": "colleague",
@@ -23266,6 +23498,269 @@
      "sheet": "figures/de-jurist-c1.png",
      "glow": "figures/de-jurist-glow.png"
     }
+   }
+  },
+  "de-moderator": {
+   "sheet": "figures/de-moderator.png",
+   "class": "colleague",
+   "cell": [
+    68,
+    60
+   ],
+   "foot": [
+    34,
+    59
+   ],
+   "cols": 25,
+   "height": 50,
+   "stride": 2.5,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     12,
+     21
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/de-moderator-glow.png",
+   "hand": {
+    "s": [
+     26,
+     -19
+    ],
+    "d": [
+     -3,
+     -12
+    ],
+    "u": [
+     8,
+     -50
+    ]
+   },
+   "variants": {
+    "1": "c1"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-moderator-c1.png",
+     "glow": "figures/de-moderator-glow.png"
+    }
+   }
+  },
+  "boss-klant": {
+   "sheet": "figures/boss-klant.png",
+   "class": "boss",
+   "cell": [
+    96,
+    76
+   ],
+   "foot": [
+    48,
+    75
+   ],
+   "cols": 25,
+   "height": 68,
+   "stride": 2.5,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/boss-klant-glow.png",
+   "moves": {
+    "ask_manager": {
+     "sheet": "figures/boss-klant-moves.png",
+     "glow": "figures/boss-klant-moves-glow.png",
+     "cell": [
+      72,
+      84
+     ],
+     "foot": [
+      36,
+      83
+     ],
+     "wind": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "strike": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "recover": [
+      9
+     ]
+    },
+    "klant_slam": {
+     "sheet": "figures/boss-klant-moves.png",
+     "glow": "figures/boss-klant-moves-glow.png",
+     "cell": [
+      72,
+      84
+     ],
+     "foot": [
+      36,
+      83
+     ],
+     "wind": [
+      10,
+      11,
+      12,
+      13,
+      14
+     ],
+     "strike": [
+      15,
+      16,
+      17,
+      18
+     ],
+     "recover": [
+      19
+     ]
+    },
+    "klant_yell": {
+     "sheet": "figures/boss-klant-moves.png",
+     "glow": "figures/boss-klant-moves-glow.png",
+     "cell": [
+      72,
+      84
+     ],
+     "foot": [
+      36,
+      83
+     ],
+     "wind": [
+      20,
+      21,
+      22,
+      23,
+      24
+     ],
+     "strike": [
+      25,
+      26,
+      27,
+      28
+     ],
+     "recover": [
+      29
+     ],
+     "hand": {
+      "s": [
+       29,
+       -47
+      ],
+      "d": [
+       -15,
+       -38
+      ],
+      "u": [
+       25,
+       -59
+      ]
+     }
+    }
+   },
+   "hand": {
+    "s": [
+     40,
+     -41
+    ],
+    "d": [
+     -13,
+     -32
+    ],
+    "u": [
+     28,
+     -59
+    ]
    }
   }
  }

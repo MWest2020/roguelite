@@ -47,7 +47,18 @@
  "boss-ambitie-mv-ambitie_dash": "two calls; the first was cut off when its shell ended, sent again unchanged.",
  "de-recruiter-act": "one (the first two calls ended on the service's capacity and were sent again unchanged).",
  "de-jurist-act": "one (the first calls ended on the service's capacity and were sent again unchanged).",
+ "de-moderator-side": "five calls; the first four returned no picture (the service at capacity, genr.sh's four tries), sent again unchanged (phase 2, 29 Dec 2026).",
+ "boss-klant-side": "two. The first (with the handbag text of the first prompts) hung the bag from the near, throwing side in the ready stance and in front of her in the pull-back; the prompt now says where the left forearm's bag shows in each view, and this second picture keeps it behind her hip in six of eight poses.",
+ "boss-klant-hurt": "two (the first dropped the bag in the side recoil and the back stagger; made again with the per-view bag text).",
+ "boss-klant-mv-ask_manager": "two. The first came with eight poses a row and the pointing hand on the wrong side; the second has five a row.",
+ "de-moderator-fix": "one (phase 2): the back row's ready stance, just after the blow, recovery and way back up, and the front row's stagger and two ways back up, each with the ban hammer in his right hand (the blow and hurt pictures had dropped it there).",
  "de-recruiter-fix": "none made: asked for (an upright stumble after the dash, gate f2-r1), the image model's quota was used up (29 Dec 2026); the prompt stays for a later try.",
  "de-recruiter-fix2": "none made yet: asked for (a profile head on the side dash, the card held out; gate f3-r1 3a), the image model's quota was used up (29 Dec 2026).",
- "boss-ambitie-fix": "seven calls: the image service refused six (capacity, then the day's quota); the seventh, unchanged, made it."
+ "boss-ambitie-fix": "seven calls: the image service refused six (capacity, then the day's quota); the seventh, unchanged, made it.",
+ "de-ringlamp-walk": "not made by the image model: drawn in code by things.py in an agy sheet's layout (29 Dec 2026, the model's quota was used up); the prompt and references here are kept for a later try. Model: none (code).",
+ "de-ringlamp-act": "not made by the image model: drawn in code by things.py in an agy sheet's layout (29 Dec 2026, the model's quota was used up); the prompt and references here are kept for a later try. Model: none (code).",
+ "de-melding-walk": "not made by the image model: drawn in code by things.py in an agy sheet's layout (29 Dec 2026, the model's quota was used up); the prompt and references here are kept for a later try. Model: none (code).",
+ "de-melding-act": "not made by the image model: drawn in code by things.py in an agy sheet's layout (29 Dec 2026, the model's quota was used up); the prompt and references here are kept for a later try. Model: none (code).",
+ "de-zwam-walk": "not made by the image model: drawn in code by things.py in an agy sheet's layout (29 Dec 2026, the model's quota was used up); the prompt and references here are kept for a later try. Model: none (code).",
+ "de-zwam-act": "not made by the image model: drawn in code by things.py in an agy sheet's layout (29 Dec 2026, the model's quota was used up); the prompt and references here are kept for a later try. Model: none (code)."
 }

@@ -266,6 +266,38 @@
   "src/boss-ambitie-walk.jpg",
   "ref/pose-strike.png"
  ],
+ "de-moderator-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-moderator-design.png"
+ ],
+ "de-moderator-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-moderator-design.png",
+  "src/de-moderator-walk.jpg"
+ ],
+ "de-moderator-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/de-moderator-walk.jpg",
+  "ref/pose-strike.png"
+ ],
+ "boss-klant-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-klant-design.png"
+ ],
+ "boss-klant-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/boss-klant-design.png",
+  "src/boss-klant-walk.jpg"
+ ],
+ "boss-klant-strike": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-klant-walk.jpg",
+  "ref/pose-strike.png"
+ ],
  "eerstelijns-blow": [
   "src/eerstelijns-walk.jpg",
   "src/eerstelijns-act.jpg",
@@ -531,6 +563,36 @@
   "src/boss-ambitie-act.jpg",
   "ref/pose-hurt.png"
  ],
+ "de-moderator-blow": [
+  "src/de-moderator-walk.jpg",
+  "src/de-moderator-act.jpg",
+  "ref/pose-blow-slam.png"
+ ],
+ "de-moderator-side": [
+  "src/de-moderator-walk.jpg",
+  "src/de-moderator-act.jpg",
+  "ref/pose-side-slam.png"
+ ],
+ "de-moderator-hurt": [
+  "src/de-moderator-walk.jpg",
+  "src/de-moderator-act.jpg",
+  "ref/pose-hurt.png"
+ ],
+ "boss-klant-blow": [
+  "src/boss-klant-walk.jpg",
+  "src/boss-klant-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "boss-klant-side": [
+  "src/boss-klant-walk.jpg",
+  "src/boss-klant-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "boss-klant-hurt": [
+  "src/boss-klant-walk.jpg",
+  "src/boss-klant-act.jpg",
+  "ref/pose-hurt.png"
+ ],
  "boss-manager-move-memo_ring": [
   "frames/frame-a-pixel-office.jpg",
   "src/boss-manager-walk.jpg"
@@ -570,6 +632,18 @@
  "boss-ambitie-move-ambitie_dash": [
   "frames/frame-a-pixel-office.jpg",
   "src/boss-ambitie-walk.jpg"
+ ],
+ "boss-klant-move-klant_slam": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-klant-walk.jpg"
+ ],
+ "boss-klant-move-klant_yell": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-klant-walk.jpg"
+ ],
+ "boss-klant-move-ask_manager": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-klant-walk.jpg"
  ],
  "boss-manager-mv-memo_ring": [
   "src/boss-manager-walk.jpg",
@@ -620,6 +694,21 @@
   "src/boss-ambitie-walk.jpg",
   "src/boss-ambitie-act.jpg",
   "src/boss-ambitie-move-ambitie_dash.jpg"
+ ],
+ "boss-klant-mv-klant_slam": [
+  "src/boss-klant-walk.jpg",
+  "src/boss-klant-act.jpg",
+  "src/boss-klant-move-klant_slam.jpg"
+ ],
+ "boss-klant-mv-klant_yell": [
+  "src/boss-klant-walk.jpg",
+  "src/boss-klant-act.jpg",
+  "src/boss-klant-move-klant_yell.jpg"
+ ],
+ "boss-klant-mv-ask_manager": [
+  "src/boss-klant-walk.jpg",
+  "src/boss-klant-act.jpg",
+  "src/boss-klant-move-ask_manager.jpg"
  ],
  "de-klant-fix": [
   "src/de-klant-walk.jpg",
@@ -681,6 +770,11 @@
   "src/boss-ambitie-act.jpg",
   "src/boss-ambitie-blow.jpg"
  ],
+ "de-moderator-fix": [
+  "src/de-moderator-walk.jpg",
+  "src/de-moderator-act.jpg",
+  "src/de-moderator-blow.jpg"
+ ],
  "de-printer-walk": [
   "frames/frame-a-pixel-office.jpg",
   "ref/slice-klant.png",
@@ -697,5 +791,38 @@
   "ref/slice-klant.png",
   "ref/de-printer-design.png",
   "src/de-printer-walk.jpg"
+ ],
+ "de-ringlamp-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-ringlamp-design.png"
+ ],
+ "de-ringlamp-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-ringlamp-design.png",
+  "src/de-ringlamp-walk.jpg"
+ ],
+ "de-melding-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-melding-design.png"
+ ],
+ "de-melding-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-melding-design.png",
+  "src/de-melding-walk.jpg"
+ ],
+ "de-zwam-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-zwam-design.png"
+ ],
+ "de-zwam-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-klant.png",
+  "ref/de-zwam-design.png",
+  "src/de-zwam-walk.jpg"
  ]
 }
