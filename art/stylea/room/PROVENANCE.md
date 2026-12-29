@@ -117,3 +117,15 @@ The light: `light.py` `LOOK_RAMPS` gives each department its own table (`light.j
 - Every seam of a department's light is a pixel or two (`look_geo` `seams`, `wall_seams`), the dark band's nearly none (`dark_seam` 0.02), a contact shadow has a hard edge (`shade_hard`), the screens' pools are stronger (`pool`, `prop_halo`). Halos on a department's wall are one flat step.
 - A brass wall lamp (`sconce`, drawn by `build.py`) hangs in every base of the open plan and of HR, Marketing's ring light in every base of its own; what glows on a department's back wall (a wall screen, the lamp, the ring light, a neon sign, a window faintly) throws a pool on the floor at the wall's foot (`lights-<look>.json`, read into `light.json` `look_geo` `base_lights`, `game/stylea/glow_view.gd`), so every boss room has a warm pool and a cool or violet one.
 - A figure's shadow on a department's floor is a flat tone of that floor (`game/main.gd` `A_SHADOW`; a translucent black came out of the palette pass as a dot mesh there).
+
+### After the gate of floor 2, round 3 (29 Dec 2026)
+
+- No lifted oval in the middle of a department's floor (its rim cut through tiles like a stage light; `look_geo` `lift` level 0): the middle is lighter by whole tiles instead (one in three in the middle, one in eight elsewhere; the open floor's lighter tile `#3D4768`, a touch over the slate, its bevel `#415161`).
+- The open floor's amber pool only in dark steps, never lighter than its lighter tile: `#4B3F3A`, and right at the screen `#5A5C50` (`#6C5949`, `#937A5D` read as a beige rug). HR's: `#5A5C50` near the screen only; HR's bevel is the plum `#483B58` of the carpet's own value (low contrast; `#5A5C50` is its pool now).
+- The lamp is a wall sconce, an up-light (back plate, arm, cup), with a small pale wash over its cup and a one-pixel fringe (it was a pendant with a beige disc).
+
+### After the gate of floor 3, round 2 (29 Dec 2026)
+
+- HR's pools keep the carpet's warm hue and lift its value: `#6C5949`, at the source `#937A5D` (no `#8A6A10` ochre, no `#5A5C50` olive on the floor); its dark band is the carpet's own darker steps, `#302A2F` then `#14121C` (a cool slate band read as a blue border).
+- In a department the dark under furniture wins over a screen's pool, and a prop's floor halo starts at its foot (no light under a cart's bottom shelf); a lamp's or wall screen's pool is a whole ellipse touching the wall's foot, so it fades in a seam there instead of being cut by the skirting; every seam of a department's light is two or three pixels.
+- Not done: HR's carpet a hue cooler (mauve-grey, brown-slate). The palette has no tone between the warm `#4B3F3A`, the plum `#483B58` (the violet beam's own far tone) and the open plan's slate `#3A3F4E`, and colours are not added.

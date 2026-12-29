@@ -293,24 +293,24 @@ def _look_c(grain: int = 1, lift_every: int = 0, **kw) -> dict:
 LOOKS = {
     "open": {"C": _look_c(grain=0, wall="#828C91", wall_mid="#677072", wall_worn="#5B6D74", wall_shade="#53595E", wall_hi="#99AFBA",
                           tile="#3A3F4E", tile_hi="#415161", rub="#3A3F4E", tile_dark="#2B3140", joint="#2B3140",
-                          tile_lift="#415161", bevel_lift="#56607A", lift_every=5),
-             "halo": {"cyan": rgb("#85A2AB"), "amber": rgb("#C8B48E")},
+                          tile_lift="#3D4768", bevel_lift="#415161", lift_every=8),
+             "halo": {"cyan": rgb("#85A2AB"), "amber": rgb("#C4C8CC")},
              # (the Helpdesk's three slots only, 262, 358 and 480: the game's wall furniture, the
              # corner plants and the lore terminal stand everywhere else; at 480 no wider than 40, the
              # room templates' wall furniture stands close by; the gate of floor 2)
-             "decor": [[["window-wide", 262, 28], ["sconce", 358, 30], ["tv", 480, 30]],
-                       [["kanban", 262, 29], ["sconce", 358, 30], ["window", 480, 28]],
-                       [["hanging-plant", 262, 25], ["sconce", 358, 30], ["tv", 480, 30]],
+             "decor": [[["window-wide", 262, 28], ["sconce", 358, 36], ["tv", 480, 30]],
+                       [["kanban", 262, 29], ["sconce", 358, 36], ["window", 480, 28]],
+                       [["hanging-plant", 262, 25], ["sconce", 358, 36], ["tv", 480, 30]],
                        []]},
     "hr": {"C": _look_c(grain=0, wall="#6C5949", wall_mid="#4B3F3A", wall_worn="#4B3F3A", wall_shade="#3A2218", wall_hi="#937A5D",
-                        tile="#4B3F3A", tile_hi="#5A5C50", rub="#4B3F3A", tile_dark="#302A2F", joint="#302A2F"),
+                        tile="#4B3F3A", tile_hi="#483B58", rub="#4B3F3A", tile_dark="#302A2F", joint="#302A2F"),
            "halo": {"amber": rgb("#937A5D")},
-           "decor": [[["sunset", 262, 31], ["sconce", 358, 30], ["notices", 480, 30]],
-                     [["lockers", 262, 0], ["sconce", 358, 30], ["alarm", 480, 32]],
-                     [["cabinet-glass", 262, 0], ["sconce", 358, 30], ["hills", 480, 31]],
+           "decor": [[["sunset", 262, 31], ["sconce", 358, 36], ["notices", 480, 30]],
+                     [["lockers", 262, 0], ["sconce", 358, 36], ["alarm", 480, 32]],
+                     [["cabinet-glass", 262, 0], ["sconce", 358, 36], ["hills", 480, 31]],
                      []]},
     "marketing": {"C": _look_c(grain=0, wall="#6A7182", wall_mid="#56607A", wall_worn="#56607A", wall_shade="#3A3F4E", wall_hi="#99AFBA",
-                               tile="#213845", tile_hi="#284350", tile_dark="#1B2E38", joint="#15242D", accent="#0C5F6B", tile_lift="#284350", bevel_lift="#2D4A54", lift_every=6,
+                               tile="#213845", tile_hi="#284350", tile_dark="#1B2E38", joint="#15242D", accent="#0C5F6B", tile_lift="#284350", bevel_lift="#2D4A54", lift_every=8,
                                # (the frame's border off the floor's own teal: the Helpdesk's trim is this floor's tile)
                                trim="#2B3140", trim_hi="#3A3F4E", joint_dark="#1E2230"),
                   "halo": {"pink": rgb("#75617F"), "violet": rgb("#75617F"), "white": rgb("#828C91"), "amber": rgb("#828C91")},
@@ -390,22 +390,21 @@ def look_pieces(look: str) -> dict:
 
 
 def sconce() -> np.ndarray:
-    """Phase 2: a brass wall lamp with a warm shade (drawn here, a small thing, style-a.md section 8):
-    the warm light a department's back wall has (the gate of floor 2, round 2: "the boss room has
-    no light on its floor; at least one warm and one cool pool")."""
+    """Phase 2: a brass wall sconce, an up-light (drawn here, a small thing, style-a.md section 8):
+    a back plate on the wall, a short arm and a cup that throws its light up the wall, its warm
+    rim and lamp showing. The warm light a department's back wall has (the gate of floor 2, round
+    2: "the boss room has no light on its floor"; round 3: "a wall sconce, not a pendant")."""
     rows = [
-        "....pppp....",
-        "....pppp....",
-        ".....aa.....",
-        ".....aa.....",
-        "....tttt....",
-        "...tbbbbt...",
-        "...bbbbbb...",
-        "..bbbbbbbb..",
-        "..bbbbbbbb..",
-        ".gggggggggg.",
-        "..wwwwwwww..",
         "...wwwwww...",
+        "..gggggggg..",
+        "..tbbbbbbt..",
+        "...bbbbbb...",
+        "....tbbt....",
+        ".....aa.....",
+        "....pppp....",
+        "....pppp....",
+        "....pppp....",
+        ".....pp.....",
     ]
     col = {"p": "#413917", "a": "#8A6A10", "t": "#C89440", "b": "#D9A51E", "g": "#FFD84A", "w": "#FFF2A8"}
     out = np.zeros((len(rows), len(rows[0]), 4), np.uint8)
@@ -414,6 +413,7 @@ def sconce() -> np.ndarray:
             if ch != ".":
                 out[y, x, :3] = rgb(col[ch])
                 out[y, x, 3] = 255
+    out = np.concatenate([out, np.zeros((2, out.shape[1], 4), np.uint8)])
     return out
 
 
@@ -503,7 +503,11 @@ def base(variant: int, wall: dict, look: str = "") -> np.ndarray:
             # grain (random bevels read as scratches); one in `lift_every` is a step lighter, with
             # a bevel a step lighter again (round 2: "the floor is one flat colour"); not HR's
             # carpet: its next lighter red is a rust, and a rust tile in five read as a checker)
-            light = (not look or "tile_lift" in K) and (_hash(tx, ty, 61 + variant) % (K["lift_every"] if look else 9)) == 0
+            # (round 3: in the middle of an open floor more of them, so the middle is lighter by
+            # whole tiles, never by a curved rim)
+            mid = look and ((tx + 0.5) / 19.0 - 0.5) ** 2 / 0.09 + ((ty + 0.5) / 10.0 - 0.5) ** 2 / 0.11 < 1.0
+            every = (3 if mid else K["lift_every"]) if look else 9
+            light = (not look or "tile_lift" in K) and (_hash(tx, ty, 61 + variant) % max(every, 1)) == 0
             # (a slight difference from tile to tile: one in four has lost its bevel's light)
             dull = (_hash(tx, ty, 31 + variant) % 4) == 0 and not look
             c = K.get("tile_lift", K["tile_hi"]) if light else K["tile"]
@@ -583,8 +587,8 @@ def base(variant: int, wall: dict, look: str = "") -> np.ndarray:
             top = WALL_FOOT - 1 - pic.shape[0]
         if look and name in HALO:
             if name == "sconce":
-                # (a lamp's light falls down the wall: a wash under its shade, not a disc round it)
-                halo(img, cx, top + pic.shape[0], 16.0, 14.0, LOOKS[look]["halo"][HALO[name]], K)
+                # (an up-light: a small wash above the cup, one step over the plaster, a short fringe)
+                halo(img, cx, top + 1, 8.0, 6.0, LOOKS[look]["halo"][HALO[name]], K, fringe=True)
             else:
                 halo(img, cx, top + pic.shape[0] // 2, pic.shape[1] / 2 + 7, pic.shape[0] / 2 + 6, LOOKS[look]["halo"][HALO[name]], K)
         put(img, pic, cx - pic.shape[1] // 2, top)
@@ -600,7 +604,7 @@ BASE_LIGHT = {"tv": ["cyan", 0.9], "screen-play": ["violet", 0.8], "neon-heart":
               "sconce": ["amber", 1.0], "window": ["cyan", 0.35], "window-wide": ["cyan", 0.4]}
 
 
-def halo(img: np.ndarray, cx: int, cy: int, rx: float, ry: float, lit: tuple, K: dict) -> None:
+def halo(img: np.ndarray, cx: int, cy: int, rx: float, ry: float, lit: tuple, K: dict, fringe: bool = False) -> None:
     """The plaster round a glowing wall piece one flat step lighter (`lit`); only the wall's
     plaster tones change (not the skirting, not another piece)."""
     plaster = {K["wall"], K["wall_mid"], K["wall_worn"]}
@@ -609,8 +613,8 @@ def halo(img: np.ndarray, cx: int, cy: int, rx: float, ry: float, lit: tuple, K:
             if tuple(int(v) for v in img[y, x]) not in plaster:
                 continue
             d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
-            # (round 2 of the gate: one flat step, no checker edge)
-            if d < 0.9:
+            # (round 2 of the gate: one flat step, no checker edge; a lamp's wash a one-pixel fringe)
+            if d < 0.9 or (fringe and d < 1.15 and (x + y) % 2 == 0):
                 img[y, x] = lit
 
 
