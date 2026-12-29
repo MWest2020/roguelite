@@ -320,11 +320,16 @@ func _draw_inner_walls(room: RoomLayout) -> void:
 ## - Along every edge that looks down on floor a wall face 32 pixels high (lower only where the
 ##   block itself is lower): the back wall's plaster, shade and skirting, and its shadow's line.
 const A_FACE := 24.0
+## Phase 2: the band's colours per department [band, its light line, its dark edge] (the
+## Helpdesk's teal band is Marketing's floor tile and joint: there it melted into the floor).
+const A_BAND := {"": ["#213845", "#2D4A54", "#15242D"], "marketing": ["#2B3140", "#3A3F4E", "#1E2230"]}
 func _a_inner_walls(room: RoomLayout, face: Texture2D) -> void:
 	var mass := Color("#0E1B23")
-	var band := Color("#213845")
-	var line := Color("#2D4A54")
-	var edge := Color("#15242D")
+	var clocked := false
+	var bc: Array = A_BAND.get(look, A_BAND[""])
+	var band := Color(bc[0])
+	var line := Color(bc[1])
+	var edge := Color(bc[2])
 	var px := 1.0 / GameView.A_K
 	var cell := float(RoomLayout.SHAPE_CELL)
 	var inner := Rect2(room.inner)
@@ -411,7 +416,10 @@ func _a_inner_walls(room: RoomLayout, face: Texture2D) -> void:
 				# is not raised a block behind it)
 				# A long face carries what a wall carries: a clock, and a vent when there is room.
 				if high >= A_FACE - 0.5 and seg.size.x >= 60.0:
-					var hang := [["room/wall-clock.png", 0.3]]
+					# (phase 2, the gate of floor 2: three clocks side by side in a closet; in a
+					# department a room has one clock, on its first long face)
+					var hang := [] if not look.is_empty() and clocked else [["room/wall-clock.png", 0.3]]
+					clocked = true
 					if seg.size.x >= 130.0:
 						hang.append(["room/wall-vent.png", 0.7])
 					for h in hang:
