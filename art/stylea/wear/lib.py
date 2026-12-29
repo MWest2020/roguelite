@@ -127,7 +127,35 @@ def G(text: str, outline: bool = True, legend: dict = None) -> Cell:
                 bare[y, x] = True
                 continue
             a[y, x] = (*rgb[ch], 255)
-    return Cell(a, (w // 2 if ax is None else ax, h - 1 if ay is None else ay), bare, outline)
+    c = Cell(a, (w // 2 if ax is None else ax, h - 1 if ay is None else ay), bare, outline)
+    c.src = (lines, legend)
+    return c
+
+
+def regrip(c: "Cell", fill: str, gx: int, gy: int) -> "Cell":
+    """A held drawing with its grip elsewhere: the two rows of fingers (`33` over `34`, at the
+    anchor's row) are painted over with `fill` (one letter, or four: the upper two, the lower
+    two) and drawn again with their left pixel on (gx, gy); the anchor goes with them. For the
+    front and back views, where the fist is seen from before and the thing held lies ON it,
+    not beside it."""
+    lines, legend = c.src
+    rows = [list(l.ljust(max(len(x) for x in lines), ".")) for l in lines]
+    x = y = -1
+    for i in range(len(rows) - 1):
+        k = "".join(rows[i]).find("33")
+        if k >= 0 and "".join(rows[i + 1])[k:k + 2] == "34":
+            x, y = k, i
+            break
+    assert x >= 0, "no fingers in the drawing"
+    f = fill * 4 if len(fill) == 1 else fill
+    rows[y][x:x + 2] = f[0:2]
+    rows[y + 1][x:x + 2] = f[2:4]
+    rows[gy][gx:gx + 2] = "33"
+    rows[gy + 1][gx:gx + 2] = "34"
+    text = "\n".join("".join(r) + ("<" if i == gy else "") for i, r in enumerate(rows))
+    text += "\n" + " " * gx + "^"
+    out = G(text, c.outline, legend)
+    return out
 
 
 def canvas(w: int, h: int) -> np.ndarray:

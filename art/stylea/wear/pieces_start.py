@@ -1,7 +1,7 @@
 """What the four characters start a run with (theme.json `characters` `start`), and so what a
 floor-1 run shows most: Hank's Five-Kilo Keyboard, the headset, the stress ball, Vera's patch
 cable. (Jonathan's sneakers recolour his shoes: pieces_sheet.py.)"""
-from lib import G, lean, moved, quarter, stroke
+from lib import G, lean, moved, quarter, regrip, stroke
 
 # ---------------------------------------------------------------- the Five-Kilo Keyboard
 # An old beige board, three clear rows of pale caps, flat ends. Carried upright on the back over
@@ -152,7 +152,9 @@ Lllllmm
 ..MMM..
 ^
 """)
-STRESSBALL = {"key": "stressball", "nudge": {"hotdesker": {"s": [2, 0], "d": [-3, 0]}}, "behind": ["u"], "rows": [{"s": BALL, "d": BALL, "u": BALL.mirrored()}]}
+# (from the front and from behind it lies in the fist: the fingers over its middle)
+BALL_F = regrip(BALL, "Lllm", 2, 3)
+STRESSBALL = {"key": "stressball", "behind": ["u"], "rows": [{"s": BALL, "d": BALL_F, "u": BALL_F.mirrored()}]}
 
 # ---------------------------------------------------------------- Vera's patch cable
 # A coil at the hip while she walks; her sheet's own strike frames draw the cable thrown

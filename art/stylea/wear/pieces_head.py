@@ -157,37 +157,91 @@ _QqrrrrrrqQrrrrrrqQ_
 """)
 HEADBAND = {"key": "headband", "rows": [{"s": moved(BAND_S, 0, 5), "d": moved(BAND_D, 0, 5), "u": moved(BAND_U, 0, 5)}]}
 
-# Dark glasses (the laser pointer, the back door): ink frames, night lenses with a blue glint
-# and a pale rim on top, so they show on dark hair and a dark room. No second outline.
-SHADES = {"key": "shades", "rows": [{
-    "s": G("""
-    tttttttttt
-    #####sADD#<
-    ......#DD#
-           ^
-    """, outline=False),
-    "d": G("""
-    .ttttt.ttttt.
-    #######t#####
-    #AaDDD###AaDDD#<
-    .#DDD#...#DDD#.
-           ^
-    """, outline=False),
-    "u": None,
-}]}
+# Dark glasses (the laser pointer, the back door): ink frames, night lenses with a blue glint.
+# No second outline.
+# From the side (phase 1c, both reviewers: "they stick out like a beak, and on Hank sit below
+# his own glasses"): one lens ON the eye line, its front frame on the eyes' anchor, which lies
+# behind the nose, the arm back to the ear. Mike's side face is turned to the viewer and shows
+# both eyes, two rows under his anchor: he has two lenses of his own. Hank wears glasses: he
+# gets no second pair, his own lenses go dark (`sheet_of`: his sheet recoloured, so they sit
+# where his glasses are in every frame).
+SHADES_S = G("""
+.....#####
+#####ADD##<
+.....#DDD#
+......###.
+         ^
+""", outline=False)
+SHADES_MIKE = moved(G("""
+#########<
+#ADD#ADD#
+#DDD#DDD#
+.###.###.
+       ^
+""", outline=False), 0, 1)
+SHADES_D = G("""
+#######t#####
+#AaDDD###AaDDD#<
+.#DDD#...#DDD#.
+       ^
+""", outline=False)
+
+
+def _dark_lenses(hero: str, fig: dict, src):
+    """The hero's own glasses with dark lenses: the pale lens pixels near the eyes in every
+    frame take the night colour, the first of each lens row a glint."""
+    import numpy as np
+    from lib import RGB
+    cw, ch = fig["cell"]
+    out = np.zeros_like(src)
+    lens = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in ("#F4F1E8", "#6C5949", "#C8B48E", "#DCE6EC")]
+    for r, row in enumerate(fig["facings"]):
+        if row == "u":
+            continue
+        for c in range(fig["cols"]):
+            cell = src[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw]
+            o = out[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw]
+            ex, ey = fig["anchors"]["eyes"][row][c]
+            # (his side row's eye anchor lies four rows under his glasses)
+            y0, y1 = (ey - 8, ey) if row == "s" else (ey - 3, ey + 3)
+            first = True
+            for y in range(max(y0, 0), min(y1 + 1, ch)):
+                run = False
+                for x in range(max(ex - 11, 0), min(ex + 12, cw)):
+                    hit = cell[y, x, 3] > 0 and tuple(int(v) for v in cell[y, x, :3]) in lens[:2 if row == "d" else 1]
+                    # (a lens pixel has the frame's dark above or beside it within two pixels)
+                    if hit:
+                        o[y, x] = (*RGB["A" if first and not run else "D"], 255)
+                        run = True
+                    else:
+                        if run:
+                            first = False
+                        run = False
+                if o[y].any():
+                    first = False
+    return out
+
+
+SHADES = {"key": "shades", "sheet_of": {"sysadmin": _dark_lenses},
+          "rows_for": {"eerstelijns": [{"s": SHADES_MIKE, "d": SHADES_D, "u": None}]},
+          "rows": [{"s": SHADES_S, "d": SHADES_D, "u": None}]}
 
 # Tired eyes (the Monday mail): heavy lids and dark bags under both eyes.
 BAGS = {"~": "#75617F", "%": "#483B58"}
-TIRED = {"key": "tiredeyes", "rows": [{
+TIRED = {"key": "tiredeyes", "nudge": {"sysadmin": {"s": [-1, -4]}, "eerstelijns": {"s": [0, 2]}}, "rows": [{
     "s": moved(G("%%%%%\n~~~~~\n%~~~%\n.%%%.", outline=False, legend=BAGS), 3, 2),
     "d": moved(G("%%%%%..%%%%%\n~~~~~..~~~~~\n%~~~%..%~~~%\n.%%%....%%%.", outline=False, legend=BAGS), 0, 2),
     "u": None,
 }]}
 
 # The dust mask: a white cup over nose and mouth, a strap to the ear.
-DUSTMASK = {"key": "dustmask", "nudge": {"sysadmin": {"s": [0, -2], "d": [0, -2]}}, "rows": [{
+# Hank (phase 1c, both reviewers: "it covers the glasses and reads as ski goggles"): his mouth
+# anchor lies right under his glasses from the front and in his beard from the side, so his
+# mask sits three rows lower from the front (nose, mouth and the beard's top, the glasses clear
+# above it) and five rows higher from the side.
+DUSTMASK = {"key": "dustmask", "nudge": {"sysadmin": {"s": [1, -5], "d": [0, 3]}}, "rows": [{
     # from the side: a flat pale-blue cup over nose and mouth, one pixel out before the face,
-    # one strap back to the ear (Hank's mouth anchor lies in his beard: his sits two rows higher)
+    # one strap back to the ear
     "s": G("""
     SS.........
     ..SSS......
