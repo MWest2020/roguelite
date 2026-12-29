@@ -17,6 +17,11 @@ const K := 1.0 / GameView.A_K
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 const WHITE := Color("#FFFFFF")
 const CYAN := [Color("#A8F0FF"), Color("#2DE2C4"), Color("#12A5B0")]
+## Danger has one colour: what an enemy marks on the floor is in the enemy pink ramp (TONES
+## "ff2e88"), whatever the game's own look uses; the player's own rings are in OWN.
+const DANGER := Color("#FF2E88")
+const DANGER_DARK := Color("#C22670")
+const OWN := Color("#2DE2C4")
 ## Layout units: a hit drawn this much lower than the game's spot (which is the face of a style A figure: its chest), the flash at the hand this
 ## much lower and further out than the game's muzzle point (7 units from the body's middle).
 const HIT_DROP := 14.0
@@ -73,7 +78,8 @@ static func open(pack: ThemePack) -> void:
 	puff_tex = pack.texture("fx/puff.png") if pack.has_style("fx/puff.png") else null
 	floor_tex = pack.texture("fx/boom-floor.png") if pack.has_style("fx/boom-floor.png") else null
 	_baked.clear()
-	_baked_order.clear()
+	_baked_used.clear()
+	_baked_bytes = 0
 	if pack.has_style("palette.png"):
 		var img: Image = pack.texture("palette.png").get_image()
 		for x in img.get_width():
@@ -243,9 +249,15 @@ static func draw_puffs(ci: CanvasItem) -> void:
 ## texture (per radius step, colour, width and stage of its fade) and after that it is ONE
 ## textured quad a frame; a line is a few rectangles (one per run of pixels on a row or column).
 ## The baked textures sit in a small cache, oldest out first.
-const BAKE_MAX := 160
+const BAKE_MAX := 320
 static var _baked := {}
-static var _baked_order: Array = []
+static var _baked_used := {}
+static var _baked_bytes := 0
+## The cache's size in texture bytes (a ring of radius 120 is about 0.25 MB).
+const BAKE_BYTES := 16 * 1024 * 1024
+## A ring wider than this (buffer pixels) is not baked: it is larger than the screen, lives a
+## few frames and would cost megabytes a step. It is drawn as a plain arc.
+const RING_BAKE_MAX := 200
 ## Counters for the measurement (STYLEA_STATS=1 prints them, game/stylea/shots.gd).
 static var bakes := 0
 static var quads := 0
@@ -258,16 +270,34 @@ static func _hash(a: int, b: int) -> int:
 
 
 static func _cached(key: String) -> ImageTexture:
-	return _baked.get(key)
+	var tex: ImageTexture = _baked.get(key)
+	if tex != null:
+		_baked_used[key] = Engine.get_process_frames()
+	return tex
 
 
+## Keeps what was baked: the least recently used goes first, by count and by size, and never one
+## that this frame has drawn (its texture is still in the frame's draw list).
 static func _store(key: String, img: Image) -> ImageTexture:
 	var tex := ImageTexture.create_from_image(img)
+	var now := Engine.get_process_frames()
 	_baked[key] = tex
-	_baked_order.append(key)
+	_baked_used[key] = now
+	_baked_bytes += img.get_width() * img.get_height() * 4
 	bakes += 1
-	if _baked_order.size() > BAKE_MAX:
-		_baked.erase(_baked_order.pop_front())
+	while _baked.size() > BAKE_MAX or _baked_bytes > BAKE_BYTES:
+		var oldest := ""
+		var at := now
+		for k in _baked_used:
+			if _baked_used[k] < at:
+				at = _baked_used[k]
+				oldest = k
+		if oldest == "":
+			break
+		var gone: ImageTexture = _baked[oldest]
+		_baked_bytes -= gone.get_width() * gone.get_height() * 4
+		_baked.erase(oldest)
+		_baked_used.erase(oldest)
 	return tex
 
 
@@ -298,7 +328,7 @@ static func ring_stage(alpha: float) -> int:
 	return -1
 
 
-## A ring round layout point `c`, radius `r` layout units: an arc of `thick` (2 or 3) pixels with
+## A ring round layout point `c`, radius `r` layout units: an arc of `thick` (2 to 4) pixels with
 ## a light leading edge (its outside: a ring grows) and a dark trailing edge, its ends tapered;
 ## as `alpha` (the game's fade, 0-1) falls it tears into arcs and ends as sparks flung ahead.
 ## `squash` flattens it (a ring lying on the floor). One quad; baked on first use.
@@ -307,9 +337,19 @@ static func ring(ci: CanvasItem, c: Vector2, r: float, col: Color, alpha: float 
 	var rp := ring_step(r * GameView.A_K)
 	if stage < 0 or rp < 3:
 		return
-	thick = clampi(thick, 2, 3)
+	thick = clampi(thick, 2, 4)
+	if rp > RING_BAKE_MAX:
+		var t3: Array = tones_of(col)
+		var o2 := bp(c)
+		ci.draw_set_transform(Vector2(o2) * K, 0.0, Vector2(K, K * squash))
+		ci.draw_arc(Vector2.ZERO, float(rp), 0.0, TAU, 96, t3[1] if stage < 2 else t3[2], float(thick), false)
+		end(ci)
+		quads += 1
+		return
 	if rp < 8:
 		thick = 2
+	elif rp < 24:
+		thick = mini(thick, 3)
 	var key := "r|%d|%d|%d|%d|%s" % [rp, thick, stage, roundi(squash * 20.0), col.to_html(false)]
 	var tex := _cached(key)
 	if tex == null:
@@ -321,12 +361,32 @@ static func ring(ci: CanvasItem, c: Vector2, r: float, col: Color, alpha: float 
 	quads += 1
 
 
+## [light, base, shade] of what is drawn on the floor in colour `col`: the side's own ramp for the
+## colours the game marks things with (a ring in the player's cyan is cyan to its dark edge, not
+## white and grey), the palette's nearest steps for any other.
+const TONES := {
+	"a8f0ff": ["#DCE6EC", "#A8F0FF", "#2DE2C4"],
+	"2de2c4": ["#A8F0FF", "#2DE2C4", "#12A5B0"],
+	"00e5ff": ["#A8F0FF", "#2DE2C4", "#12A5B0"],
+	"e8f5c8": ["#FFFFFF", "#E8F5C8", "#A8B34A"],
+	"f4f1e8": ["#FFFFFF", "#DCE6EC", "#85A2AB"],
+	"e5484d": ["#FF8A7A", "#E5484D", "#9E2A36"],
+	"ff2e88": ["#FF8CC0", "#FF2E88", "#C22670"],
+	"ff9f1c": ["#FFC56B", "#FF9F1C", "#D9621A"],
+	"a8b34a": ["#D6F5A0", "#A8B34A", "#4A5220"],
+	"4da3ff": ["#A8D8FF", "#4DA3FF", "#2458A6"],
+}
+static func tones_of(col: Color) -> Array:
+	var t = TONES.get(col.to_html(false))
+	if t != null:
+		return [Color(t[0]), Color(t[1]), Color(t[2])]
+	var r: Array = ramp(col)
+	return [WHITE if r[0] == r[1] else r[0], r[1], r[2]]
+
+
 static func _bake_ring(rp: int, thick: int, stage: int, squash: float, col: Color) -> Image:
-	var tones: Array = ramp(col)
-	# (a pale ring's light edge is white)
-	var rows := [tones[0], tones[1], tones[2]] if thick == 3 else [tones[0], tones[2]]
-	if tones[0] == tones[1]:
-		rows[0] = WHITE
+	var tones: Array = tones_of(col)
+	var rows := [tones[0], tones[1], tones[1], tones[2]] if thick == 4 else ([tones[0], tones[1], tones[2]] if thick == 3 else [tones[0], tones[2]])
 	var pad := 6
 	var w := 2 * (rp + pad) + 1
 	var h := 2 * (int(ceil(rp * squash)) + pad) + 1
@@ -345,19 +405,21 @@ static func _bake_ring(rp: int, thick: int, stage: int, squash: float, col: Colo
 		var q := _hash(seed_, 100 + i)
 		var length := circ
 		var gap := 0
+		# (by share of the ring, not by a pixel count: torn into three to five uneven arcs, then
+		# into a handful of crescents; never an even row of dashes)
 		match stage:
 			0:
-				length = 26 + q % 30
+				length = maxi(circ * (17 + q % 22) / 100, 10)
 				gap = 0
 			1:
-				length = 12 + q % 16
-				gap = 3 + (q >> 8) % 4
+				length = maxi(circ * (15 + q % 19) / 100, 7)
+				gap = maxi(circ * (3 + (q >> 8) % 5) / 100, 3)
 			2:
-				length = 5 + q % 7
-				gap = 7 + (q >> 8) % 7
+				length = maxi(circ * (4 + q % 6) / 100, 4)
+				gap = maxi(circ * (6 + (q >> 8) % 9) / 100, 5)
 			3:
 				length = 0
-				gap = 9 + (q >> 8) % 8
+				gap = maxi(circ * (5 + (q >> 8) % 6) / 100, 6)
 		length = mini(length, circ - s)
 		pieces.append([s, length, q])
 		s += length + gap
@@ -381,7 +443,7 @@ static func _bake_ring(rp: int, thick: int, stage: int, squash: float, col: Colo
 						continue
 				elif edge < 2.0 * j:
 					continue
-				if stage == 2 and j == 2:
+				if stage == 2 and j >= 2:
 					continue
 				img.set_pixel(cx + roundi(ca * (rp - j)), cy + roundi(sa * (rp - j) * squash), rows[j])
 		if stage >= 2:
@@ -397,6 +459,89 @@ static func _bake_ring(rp: int, thick: int, stage: int, squash: float, col: Colo
 				var a3 := (from + length + 5 + (q >> 20) % 5) / float(rp)
 				img.set_pixel(cx + roundi(cos(a3) * (rp - 1)), cy + roundi(sin(a3) * (rp - 1) * squash), rows[rows.size() - 1])
 	return img
+
+
+## A drawn arc round layout point `c` (a raised shield, the hold on a caught colleague): `thick`
+## pixels in `col`'s light and base tones, with a dark row outside and inside and closed ends,
+## from angle `a0` to `a1`. Its middle is baked on 32 directions, its span in sixteenths; one quad.
+static func arc(ci: CanvasItem, c: Vector2, r: float, a0: float, a1: float, col: Color, thick: int = 2, edge := Color("#14121C")) -> void:
+	var rp := roundi(r * GameView.A_K)
+	if rp < 3 or a1 <= a0:
+		return
+	var mk := posmod(roundi((a0 + a1) * 0.5 / (TAU / 32.0)), 32)
+	var hk := maxi(roundi((a1 - a0) * 0.5 * 16.0), 1)
+	var key := "a|%d|%d|%d|%d|%s" % [rp, mk, hk, thick, col.to_html(false)]
+	var tex := _cached(key)
+	if tex == null:
+		var w := 2 * (rp + 3) + 1
+		var img := Image.create_empty(w, w, false, Image.FORMAT_RGBA8)
+		var o := w / 2
+		var t: Array = tones_of(col)
+		var mid := mk * TAU / 32.0
+		var half := hk / 16.0
+		var n := int(ceil(2.0 * half * rp * 1.6))
+		for k in n + 1:
+			var a := mid - half + 2.0 * half * k / maxf(n, 1.0)
+			var cap := k < 2 or k > n - 2
+			for j in range(-1, thick + 1):
+				var px := o + roundi(cos(a) * (rp - j))
+				var py := o + roundi(sin(a) * (rp - j))
+				img.set_pixel(px, py, edge if cap or j < 0 or j == thick else (t[0] if j == 0 else t[1]))
+		tex = _store(key, img)
+	var q := bp(c)
+	begin(ci)
+	ci.draw_texture(tex, Vector2(q.x - tex.get_width() / 2, q.y - tex.get_height() / 2))
+	end(ci)
+	quads += 1
+
+
+## The soft fill of a marked area on the floor (a danger zone filling up as its fuse runs down, a
+## patch of spilt something): every other pixel of every other row (`level` 1) or every other
+## pixel (`level` 2) of the disc of radius `r` layout units round `c`, in `col`'s dark tone.
+## Baked per radius step; one quad.
+static func disc(ci: CanvasItem, c: Vector2, r: float, col: Color, level: int = 1) -> void:
+	var rp := ring_step(r * GameView.A_K)
+	if rp < 3:
+		return
+	var key := "d|%d|%d|%s" % [rp, level, col.to_html(false)]
+	var tex := _cached(key)
+	if tex == null:
+		var w := 2 * rp + 1
+		var img := Image.create_empty(w, w, false, Image.FORMAT_RGBA8)
+		var tone: Color = tones_of(col)[2]
+		for y in range(-rp, rp + 1):
+			if level == 1 and (y & 1) != 0:
+				continue
+			var half := int(sqrt(float(rp * rp - y * y)))
+			var x0 := -half
+			if level == 1:
+				x0 += (x0 + (y >> 1)) & 1
+				for x in range(x0, half + 1, 2):
+					img.set_pixel(x + rp, y + rp, tone)
+			else:
+				x0 += (x0 + y) & 1
+				for x in range(x0, half + 1, 2):
+					img.set_pixel(x + rp, y + rp, tone)
+		tex = _store(key, img)
+	var q := bp(c)
+	begin(ci)
+	ci.draw_texture(tex, Vector2(q.x - tex.get_width() / 2, q.y - tex.get_height() / 2))
+	end(ci)
+	quads += 1
+
+
+## A filled dot of whole pixels (a charge gathering, the wake of a dash): radius `r` layout units,
+## `col`'s base tone with a light upper left. A few rectangles.
+static func dot(ci: CanvasItem, c: Vector2, r: float, col: Color) -> void:
+	var rp := maxi(roundi(r * GameView.A_K), 1)
+	var q := bp(c)
+	var t: Array = tones_of(col)
+	begin(ci)
+	for y in range(-rp, rp + 1):
+		var half := int(sqrt(float(rp * rp - y * y)) + 0.5)
+		ci.draw_rect(Rect2(q.x - half, q.y + y, 2 * half + 1, 1), t[1] if y > -rp / 2 else t[0])
+	end(ci)
+	quads += 1
 
 
 ## The sweep of a swing or a blade: an arc round layout point `c` from angle `a0` over `sweep`,

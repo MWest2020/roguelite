@@ -66,6 +66,7 @@ var _fixed := {}
 var _back: Node2D = null
 var _front: Node2D = null
 var _host: Sprite2D = null
+var _held_front: Array = []
 
 
 ## The look's worn items, or null when the look has none.
@@ -280,7 +281,7 @@ func pieces(fig: Dictionary, fid: String, row: String, col: int, left: bool, wor
 			elif left:
 				# (the figure turns about its foot point, pixel for pixel as StyleFigures.show)
 				at.x = -at.x - cell.x
-			out.append({"key": key, "texture": t, "flip": left and not steady,
+			out.append({"key": key, "texture": t, "flip": left and not steady, "hand": in_hand or bool(layer.get("hands", false)),
 				"behind": (layer.get("behind", def.get("behind", [])) as Array).has(row),
 				"region": Rect2(Vector2(ri * cell.x, float(layer.get("row", 0)) * cell.y) / GameView.A_K, cell / GameView.A_K),
 				"offset": at / GameView.A_K})
@@ -312,6 +313,7 @@ func show(host: Sprite2D, list: Array) -> void:
 			host.add_child(l)
 	var nb := 0
 	var nf := 0
+	_held_front.clear()
 	for p in list:
 		# (the figure's own sheet without what a full hand held: same layout, so only the picture)
 		if p.has("body"):
@@ -338,12 +340,22 @@ func show(host: Sprite2D, list: Array) -> void:
 		s.offset = p["offset"]
 		s.flip_h = p["flip"]
 		s.visible = true
+		if bool(p.get("hand", false)) and not p["behind"]:
+			_held_front.append({"host": host, "texture": p["texture"], "region": p["region"], "offset": p["offset"], "flip": p["flip"]})
 	for i in range(nb, _back.get_child_count()):
 		(_back.get_child(i) as Sprite2D).visible = false
 	for i in range(nf, _front.get_child_count()):
 		(_front.get_child(i) as Sprite2D).visible = false
 	_back.visible = true
 	_front.visible = true
+
+
+## What the hero holds in a hand in front of the body in this frame: per piece {host, texture,
+## region, offset, flip} as its sprite has them (hitbox_view.gd draws these over its mark).
+func held_now() -> Array:
+	if _front == null or not is_instance_valid(_front) or not _front.visible:
+		return []
+	return _held_front
 
 
 ## Nothing worn shows (the hero left the figure sheet).

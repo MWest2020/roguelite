@@ -253,9 +253,22 @@ func option_at(p: Vector2) -> int:
 	return -1
 
 
+## The x a volume line is split round (left of it quieter, right of it louder): the screen's
+## middle in the game's own look, the middle of the line's own rect in style A (two columns).
+func option_mid_x(k: int) -> float:
+	if GameView.style_a:
+		var rows := _options_rows_a()
+		if k >= 0 and k < rows.size():
+			return (rows[k]["rect"] as Rect2).get_center().x
+	return GameView.SIZE.x / 2.0
+
+
 func free_bubble(tip: Vector2, text: String) -> void:
 	_drop_words()
-	_free_bubbles.append([tip, text, BARK_TIME])
+	# Style A, phase 1c round 2: a line the hero says himself (its tip is given over his head)
+	# stays over his head while he walks: left where it began, he walked up into it.
+	var own := GameView.style_a and sim != null and tip.distance_to(GameView.to_view(sim.player_pos)) < 60.0
+	_free_bubbles.append([tip, text, BARK_TIME, own])
 
 
 ## v0.15j: a colleague's short word makes way for any other bubble that comes in.
@@ -463,6 +476,17 @@ func corner_lines() -> Array:
 	return out
 
 
+## Style A, phase 1c round 2 (the gate: "the seed label covers the play field": the hero and
+## colleagues stood behind it in a fight): in play the corner's lines are not drawn. They show
+## where the room is not played: under the pause menu, the settings, the sheet's pages, the first
+## screen and the end-of-shift card (and the down card and the end-of-shift card name the seed
+## themselves). `corner_in_play` puts them back in play (for a still that has to name its seed
+## and build: main.gd may set it from a flag).
+var corner_in_play := false
+func _a_corner_on() -> bool:
+	return corner_in_play or waiting or options_open or menu_page >= 0 or paused or _shift_over
+
+
 ## How to play this run's seed again, as the end-of-shift card and the down plate say it.
 func replay_line() -> String:
 	return tr("UI_SEED_REPLAY" if seeded else "UI_SEED_REPLAY_ALL")
@@ -541,25 +565,22 @@ func _shift_card() -> void:
 
 
 ## Style A, phase 1c (the gate's fifth round: "a second typeface"): a seed line centred on
-## baseline `y`: the word ("SEED") in the HUD's caps face, only the code in the terminal face,
-## where Z and 2, S and 5 stay apart. `plate` puts it on an ink plate (over the room).
+## baseline `y`: the word ("SEED") in the HUD's caps face, the code in the same face at twice
+## its size (round 2: no terminal face; digits in their own colour, AUi.code). `plate` puts it
+## on an ink plate (over the room).
 func _seed_plated(code: String, y: float, plate: bool) -> void:
 	if _font == null or _small == null or code.is_empty():
 		return
 	var word := (tr("UI_SEED") % "").strip_edges().to_upper()
 	var ww := GameView.text_size(_small, word, SMALL_SIZE).x
-	GameView.code_face = true
-	var cw := GameView.text_size(_font, code, FONT_SIZE).x
-	GameView.code_face = false
+	var cw := AUi.code_w(_font, code, FONT_SIZE)
 	var gap := 6.0
 	var x := floorf((GameView.SIZE.x - ww - gap - cw) / 2.0)
 	if plate:
 		var p := AUi.to_px(Vector2(x, y))
 		draw_rect(AUi.px_rect(p.x - 5, p.y - 19, ceilf((ww + gap + cw) * GameView.A_K) + 10, 24), _c("ink"))
-	GameView.text(self, _small, Vector2(x, y - 1.5), word, SMALL_SIZE, AUi.HINT)
-	GameView.code_face = true
-	GameView.text(self, _font, Vector2(x + ww + gap, y), code, FONT_SIZE, _c("fluorescent"))
-	GameView.code_face = false
+	GameView.text(self, _small, Vector2(x, y), word, SMALL_SIZE, AUi.HINT)
+	AUi.code(self, _font, Vector2(x + ww + gap, y), code, FONT_SIZE, _c("fluorescent"))
 
 
 func boss_intro(boss_name: String, line: String) -> void:
@@ -919,14 +940,6 @@ func _draw_held_badges() -> void:
 		var k: int = b[1]
 		var left: float = b[2]
 		var sc: Color = b[3]
-		if GameView.style_a:
-			# On the buffer's pixels: a violet tick from the heart, then the badge (an ink plate
-			# in a violet border, the 12 px icon, a two-pixel bar that runs out).
-			var o := AUi.to_px(Vector2(hx, BAND)) + Vector2(0, 2)
-			var top := AUi.to_px(Vector2(0, HEART_Y)).y + 15.0
-			draw_rect(AUi.px_rect(o.x + 7, top, 1, o.y - top), AUi.VIOLET_LIGHT)
-			_status_badge(o, k, left, sc, AUi.VIOLET_LIGHT)
-			continue
 		var ib := Vector2(hx + 1, BAND + 2)
 		AUi.fill(self, Rect2(hx + 5, HEART_Y + HEART.y, 1, ib.y - HEART_Y - HEART.y - 1), vio)
 		AUi.fill(self, Rect2(ib - Vector2(2, 2), Vector2(12, 16)), Color(0.11, 0.1, 0.16))
@@ -950,8 +963,48 @@ func _status_badge(o: Vector2, k: int, left: float, sc: Color, edge: Color) -> v
 	draw_rect(AUi.px_rect(o.x + 1, o.y + 15, floorf(12.0 * left), 2), sc)
 
 
+## Style A, phase 1c round 2 (the gate: the badges of the statuses that hold a heart hung under
+## the band, over the back wall's left end): every status sits in the band. Its badge stands
+## right of the hearts (18 pixels of the band's 24); the badge of a status that holds a heart
+## has the held hearts' violet border, and under the heart it holds a two-pixel bar in the
+## status's colour runs out with it (the same bar as in its badge). What does not fit before the
+## room line is counted ("+2"), never hung under the band.
+func _player_statuses_a() -> void:
+	var on: Array = []
+	for k in sim.p_status.size():
+		if sim.p_status[k] > 0.0:
+			on.append(k)
+	var x := _hearts_end + 3.0
+	var room := maxi(int(floorf((120.0 - x) / 12.0)), 0)
+	var shown := on.size() if on.size() <= room else maxi(room - 1, 0)
+	var held := 0
+	for n in on.size():
+		var k: int = on[n]
+		var full := sim.statuses.player_value(k, "duration", sim.statuses.duration[k]) * float(sim.status_mods.get("self_time", {}).get(k, 1.0))
+		var left := clampf(sim.p_status[k] / maxf(full, 0.01), 0.0, 1.0)
+		var sc: Color = _status_colour(k)
+		var holds := sim.statuses.player_value(k, "locksHeart", 0.0) > 0.0 and held < _held_x.size()
+		if holds:
+			var hx := AUi.to_px(Vector2(_held_x[held], 0)).x
+			held += 1
+			draw_rect(AUi.px_rect(hx + 1, 21, 13, 2), _c("uptime-off"))
+			draw_rect(AUi.px_rect(hx + 1, 21, ceilf(13.0 * left), 2), sc)
+		if n >= shown:
+			continue
+		var o := AUi.to_px(Vector2(x - 1.0, 3.0))
+		_status_badge(o, k, left, sc, AUi.VIOLET_LIGHT if holds else sc)
+		for j in maxi(int(sim.p_stacks[k]) - 1, 0):
+			draw_rect(AUi.px_rect(o.x + 13, o.y + 2 + j * 3, 1, 2), _c("ink"))
+		x += 12.0
+	if on.size() > shown and room > 0:
+		_say(_small, SMALL_SIZE, "+%d" % (on.size() - shown), Vector2(x, 14.0), AUi.HINT)
+
+
 func _player_statuses() -> void:
 	_held_badges.clear()
+	if GameView.style_a:
+		_player_statuses_a()
+		return
 	# v0.17 (round-2 review) in the band: a bad status's timer runs as a bar under the heart it
 	# holds (its colour), and every status's icon sits right of the hearts with its own bar; what
 	# does not fit before the room line hangs under the band as before.
@@ -975,13 +1028,6 @@ func _player_statuses() -> void:
 		var at := Vector2(x, 4)
 		if x + 10.0 > 120.0:
 			at = Vector2(x - (_hearts_end + 3.0) + 5.0, BAND + 2)
-		if GameView.style_a:
-			var o := AUi.to_px(at - Vector2(1, 1))
-			_status_badge(o, k, left, sc, sc)
-			for j in maxi(int(sim.p_stacks[k]) - 1, 0):
-				draw_rect(AUi.px_rect(o.x + 13, o.y + 2 + j * 3, 1, 2), _c("ink"))
-			x += 12.0
-			continue
 		AUi.fill(self, Rect2(at - Vector2(1, 1), Vector2(10, 13)), _c("ink"))
 		AUi.frame(self, Rect2(at - Vector2(1, 1), Vector2(10, 13)), Color(sc, 0.9))
 		if k < status_icons.size() and status_icons[k] != null:
@@ -1296,6 +1342,8 @@ func _draw() -> void:
 	# v0.17 the run's seed before it (never in the quarter 3 cinematic: that returned above), and
 	# on a preview start a line over them.
 	var corner := corner_lines()
+	if GameView.style_a and not _a_corner_on():
+		corner = []
 	for k in corner.size():
 		var at := Vector2(GameView.SIZE.x - 3, GameView.SIZE.y - 2 - k * 10.0)
 		if _small != null:
@@ -1337,9 +1385,18 @@ func _draw() -> void:
 	_draw_held_badges()
 	if _hint_time > 0.0:
 		var lines := _wrap(_small, SMALL_SIZE, tr(HINT_KEYS.get(scheme, "UI_HINT_MOUSE")), 440.0)
+		var hint_y := 260.0
+		if GameView.style_a and _small != null and not lines.is_empty():
+			# (round 2: under the band while the hero stands at the bottom where it would be)
+			var hw := 0.0
+			for l in lines:
+				hw = maxf(hw, GameView.text_size(_small, l, SMALL_SIZE).x + 8.0)
+			var hh := lines.size() * 8.0 + 6.0
+			var hx := floorf((GameView.SIZE.x - hw) / 2.0)
+			hint_y = _a_clear("hint", [Rect2(hx, 264.0 - hh, hw, hh), Rect2(hx, BAND + 3.0, hw, hh)]).end.y - 4.0
 		for pass_ in 2:
 			for k in lines.size():
-				_plated(_small, SMALL_SIZE, lines[k], 260.0 - (lines.size() - 1 - k) * 8.0, pass_ == 0, pass_ == 1)
+				_plated(_small, SMALL_SIZE, lines[k], hint_y - (lines.size() - 1 - k) * 8.0, pass_ == 0, pass_ == 1)
 	# v0.15d (Mark, 18 Dec 2026: "the top banner blocks talk balloons. I think it should be the
 	# reverse"): the speech bubbles are the top layer of the room, over the floor banner, the
 	# ticker and the panels; only a card (the HR card, the intro, the shift's end) covers them.
@@ -1354,8 +1411,15 @@ func _draw() -> void:
 		# Phase 1c (one face everywhere but a seed's code): the word in the caps face, the code
 		# alone in the terminal face, on one plate; the replay line under it.
 		# (on the floor just under the back wall: clear of the door and the wall's furniture)
-		_seed_plated(_down_seed, 78.0, true)
-		_plated(_small, SMALL_SIZE, down[1], 90.0)
+		# Round 2 (the gate: "loose black strips over an enemy, no panel"): one card in the
+		# end-of-shift card's material, in the upper half of the room, or in the lower half
+		# while the hero lies where it would be.
+		var dw := maxf(GameView.text_size(_small, down[1], SMALL_SIZE).x + 24.0, 180.0)
+		var dx := floorf((GameView.SIZE.x - dw) / 2.0)
+		var db := _a_clear("down", [Rect2(dx, 66.0, dw, 36.0), Rect2(dx, 176.0, dw, 36.0)])
+		AUi.card(self, db, _c("night"), _c("slate"))
+		_seed_plated(_down_seed, db.position.y + 18.0, false)
+		_say_centred(_small, SMALL_SIZE, down[1], db.position.y + 30.0, AUi.HINT)
 		down = []
 	for pass_ in 2:
 		for k in down.size():
@@ -1371,19 +1435,20 @@ func _draw() -> void:
 ## v0.2 floor UI: speech bubbles, prompts, the pedestal label, the minimap, the boss bar, the
 ## terminal panel, the chest box and the boss title card.
 func _floor_ui() -> void:
+	_a_panel_end = 0.0
 	for id in sim.carded:
 		var e := sim.enemies.slot_of(id)
 		if e >= 0 and sim.tick < sim.carded[id]:
 			var key := "STATUS_ONBOARDING" if sim.active_item == null or "card" in sim.active_item.tags else "STATUS_STRIKE"
 			if sim.active_item != null and sim.active_item.active.has("bubble"):
 				key = str(sim.active_item.active["bubble"])
-			_queue_bubble(GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -44), tr(key), true)
+			_queue_bubble(GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -44), tr(key), true, "card%d" % id)
 	for t in _taunts:
 		for e in sim.enemies.count:
 			if sim.enemies.alive[e] != 0 and sim.enemies.type[e] == t[0]:
 				# Round 4: a boss's taunt waits while it acts out a move, like the barks.
 				if not _acting(e):
-					_queue_bubble(GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -62), t[1])
+					_queue_bubble(GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -62), t[1], false, "taunt%d" % int(t[0]))
 				break
 	for b in _barks:
 		var e := sim.enemies.slot_of(b[0])
@@ -1394,8 +1459,12 @@ func _floor_ui() -> void:
 		if e >= 0:
 			# v0.10: a chant is already the deep's own words: never drifted or swapped for a cry.
 			var said := tr(b[1]) if str(b[1]).begins_with("ELDRITCH_CHANT_") else speak(tr(b[1]), int(b[0]))
-			_queue_bubble(GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -50), said)
+			_queue_bubble(GameView.to_view(sim.enemies.pos[e]) + Vector2(0, -50), said, false, "bark%d" % int(b[0]))
 	for b in _free_bubbles:
+		if GameView.style_a and b.size() > 3 and b[3]:
+			# (the hero's own line: three pixels over his hair, wherever he walks)
+			_queue_bubble(Vector2(GameView.to_view(sim.player_pos).x, _a_hero_box().position.y - 1.0), b[1], false, "own")
+			continue
 		_queue_bubble(b[0], b[1])
 	if objects != null:
 		var prompt := ""
@@ -1437,8 +1506,7 @@ func _floor_ui() -> void:
 				if GameView.style_a:
 					# (the HUD is drawn over the figures: a tag the player stands in front of is
 					# left out, the prompt names the price)
-					var feet := GameView.to_view(sim.player_pos)
-					if Rect2(feet.x - 11.0, feet.y - 42.0, 22.0, 46.0).intersects(Rect2(at.x - tw / 2.0 - 3.0, at.y - 8.0, tw + 6.0, 11.0)):
+					if _a_hero_box().intersects(Rect2(at.x - tw / 2.0 - 3.0, at.y - 8.0, tw + 6.0, 11.0)):
 						continue
 				_text_plate(Rect2(floorf(at.x - tw / 2.0 - 2), at.y - 7, ceilf(tw) + 4, 9), Vector2(floorf(at.x - tw / 2.0), at.y), tw, 3, 8, 3, _c("ink"))
 				_say(_small, SMALL_SIZE, tag, Vector2(floorf(at.x - tw / 2.0), at.y), _c("uptime-on") if sim.budget >= p.text else (AUi.HINT if GameView.style_a else _c("wall")))
@@ -1465,13 +1533,7 @@ func _floor_ui() -> void:
 		var fin: Dictionary = pack.enemy_defs()[sim.floor.boss_type].get("finale", {}) if sim.floor != null and sim.floor.boss_type >= 0 else {}
 		if sim.player_pos.distance_to(sim.finale_pos) <= float(fin.get("reach", 48.0)):
 			# Improvement round: on touch it is three taps (each tap holds a second).
-			_queue_bubble(GameView.to_view(sim.finale_pos) + Vector2(0, -32), tr("FINALE_TAP" if touch_on else "FINALE_HOLD"), true)
-	if not _a_prompt.is_empty():
-		var pw := GameView.text_size(_small, _a_prompt, SMALL_SIZE).x
-		var px := floorf((GameView.SIZE.x - pw) / 2.0)
-		AUi.panel(self, Rect2(px - 6, 196, ceilf(pw) + 12, 13), _c("ink"), _c("player"), _c("ink"))
-		_say(_small, SMALL_SIZE, _a_prompt, Vector2(px, 205.5), _c("paper"))
-		_a_prompt = ""
+			_queue_bubble(GameView.to_view(sim.finale_pos) + Vector2(0, -32), tr("FINALE_TAP" if touch_on else "FINALE_HOLD"), true, "finale")
 	if not GameView.style_a:
 		_minimap()
 	_boss_bar()
@@ -1479,6 +1541,18 @@ func _floor_ui() -> void:
 		_panel(tr("UI_TERMINAL_TITLE"), _lore_text, 206.0, true)
 	elif _say_time > 0.0:
 		_corner_panel(_say_title, _say_line)
+	if GameView.style_a and _note_time > 0.0 and _lore_time <= 0.0:
+		_panel(_note_title, _note_text, 206.0)
+	if not _a_prompt.is_empty():
+		# (round 2: over the lower third where it was, or under the band, and under a text
+		# panel that stands there, while the hero stands where it would be)
+		var pw := GameView.text_size(_small, _a_prompt, SMALL_SIZE).x
+		var px := floorf((GameView.SIZE.x - pw) / 2.0)
+		var up := maxf(BAND + 4.0, _a_panel_end + 4.0)
+		var pb := _a_clear("prompt", [Rect2(px - 6, 196, ceilf(pw) + 12, 13), Rect2(px - 6, up, ceilf(pw) + 12, 13)])
+		AUi.panel(self, pb, _c("ink"), _c("player"), _c("ink"))
+		_say(_small, SMALL_SIZE, _a_prompt, Vector2(px, pb.position.y + 9.5), _c("paper"))
+		_a_prompt = ""
 	if _a_held():
 		# (style A, phase 1c: a banner waits its turn while a dialogue or a text panel is open)
 		pass
@@ -1488,11 +1562,17 @@ func _floor_ui() -> void:
 		_ticker(_banner_title, _banner_lines, _banner_time)
 	# (the queue sign over the ticker: it sits in the band's corner and must stay readable)
 	_queue_sign()
-	if _note_time > 0.0 and _lore_time <= 0.0:
+	if _note_time > 0.0 and _lore_time <= 0.0 and not GameView.style_a:
 		_panel(_note_title, _note_text, 206.0)
 	if _level_time > 0.0:
-		_plated(_font, FONT_SIZE, _level_title, 140.0)
-		_plated(_small, SMALL_SIZE, _level_line, 152.0)
+		# (style A, round 2: in the upper or the lower half while the hero stands in the middle)
+		var ly := 140.0
+		if GameView.style_a and _font != null and _small != null:
+			var lw := maxf(GameView.text_size(_font, _level_title, FONT_SIZE).x, GameView.text_size(_small, _level_line, SMALL_SIZE).x) + 8.0
+			var lx := floorf((GameView.SIZE.x - lw) / 2.0)
+			ly = _a_clear("level", [Rect2(lx, 124, lw, 32), Rect2(lx, 62, lw, 32), Rect2(lx, 190, lw, 32)]).position.y + 16.0
+		_plated(_font, FONT_SIZE, _level_title, ly)
+		_plated(_small, SMALL_SIZE, _level_line, ly + 12.0)
 	if power_state > 0:
 		_power_overlay()
 		return
@@ -1549,7 +1629,8 @@ func _ticker(title: String, lines: PackedStringArray, left: float, title_colour 
 	var w := 0.0
 	for r in rows:
 		w = maxf(w, GameView.text_size(_small, r, SMALL_SIZE).x)
-	var h := rows.size() * BANNER_LINE + 3.0
+	var line_h := AUi.row(BANNER_LINE)
+	var h := rows.size() * line_h + 3.0
 	# Under the boss bars when a fight has them (one row of 14 px each).
 	var bars := 0
 	for e in sim.enemies.count:
@@ -1565,7 +1646,9 @@ func _ticker(title: String, lines: PackedStringArray, left: float, title_colour 
 		# the bottom of the room, over the front wall)
 		# (phase 1c: and it never hangs under the band: while a dialogue plate or a text panel is
 		# open down there it waits, see _a_held)
-		top = GameView.SIZE.y - h - 13.0
+		# (round 2: and never over the hero: while he stands where it would be, as when he comes
+		# in through the bottom door, it sits right under the band)
+		top = _a_clear("ticker", [ticker_box(w, GameView.SIZE.y - h - 13.0, h), ticker_box(w, BAND + 3.0, h)]).position.y
 		a = 1.0
 	var box := ticker_box(w, top, h)
 	if GameView.style_a:
@@ -1576,7 +1659,7 @@ func _ticker(title: String, lines: PackedStringArray, left: float, title_colour 
 	for k in rows.size():
 		var tw := GameView.text_size(_small, rows[k], SMALL_SIZE).x
 		var col := Color(_c(title_colour) if k < title_rows else _c("paper"), a)
-		_say(_small, SMALL_SIZE, rows[k], Vector2(floorf(mid - tw / 2.0), top + 8.0 + k * BANNER_LINE), col)
+		_say(_small, SMALL_SIZE, rows[k], Vector2(floorf(mid - tw / 2.0), top + 8.0 + k * line_h), col)
 
 
 ## The ticker's plate for text `w` px wide: centred on the screen, or as far right as it can stand
@@ -1646,8 +1729,63 @@ func _a_band_end() -> float:
 var _a_prompt := ""
 
 
-func _queue_bubble(tip: Vector2, text: String, prompt := false) -> void:
-	_bubble_queue.append([tip, text, prompt])
+## main.gd's FEET and PLAYER_FEET: a figure's feet point is that many layout units under the
+## Core's position (the middle of its body).
+const A_FEET := 18.0
+const A_PLAYER_FEET := 21.0
+## How far (layout units) the hero has to be clear of a box's own place before it comes back.
+const A_BACK := 12.0
+## Style A: the widest line of a speech bubble (the box is 110 buffer pixels at most).
+const A_BUBBLE_WRAP := 76.0
+## Style A: which of its places each box that makes way for the hero has now (_a_clear).
+var _a_spot := {}
+## The bubbles' keys of this frame (a place is forgotten with its bubble).
+var _a_seen := {}
+## Style A: the bottom of a text panel that stands under the band in this frame (0: none).
+var _a_panel_end := 0.0
+
+
+## Style A, phase 1c round 2 (the gate: "the hero is hidden by boxes"): the hero's body as the
+## room draws it, in layout units: 26 x 47 buffer pixels at his feet point, his hair and a pixel
+## of air round it. (Before this round the boxes counted from the Core's position, which is
+## the middle of his body: 21 units too high, so a box "clear of him" lay over his legs.)
+func _a_hero_box() -> Rect2:
+	var feet := GameView.to_view(sim.player_pos) + Vector2(0, A_PLAYER_FEET)
+	return Rect2(feet.x - 14.0 * AUi.PX, feet.y - 50.0 * AUi.PX, 28.0 * AUi.PX, 52.0 * AUi.PX)
+
+
+## Style A: the body of colleague slot `e` (a boss is larger), as _a_hero_box.
+func _a_enemy_box(e: int) -> Rect2:
+	var feet := GameView.to_view(sim.enemies.pos[e]) + Vector2(0, A_FEET)
+	if sim.enemies.rank[e] == 2:
+		return Rect2(feet.x - 30.0 * AUi.PX, feet.y - 76.0 * AUi.PX, 60.0 * AUi.PX, 78.0 * AUi.PX)
+	return Rect2(feet.x - 16.0 * AUi.PX, feet.y - 52.0 * AUi.PX, 32.0 * AUi.PX, 54.0 * AUi.PX)
+
+
+## Style A: no box of the HUD covers the hero. `spots` are the places a box can have, its own
+## first. It keeps the place it has while the hero is clear of it; when he walks into it, it
+## takes the first place he is clear of; it comes back to its own place only once he is A_BACK
+## clear of that (so it does not jump back and forth while he stands at the edge). With the
+## look off: its own place.
+func _a_clear(key: String, spots: Array) -> Rect2:
+	if not GameView.style_a or sim == null:
+		return spots[0]
+	var pr := _a_hero_box()
+	var k := clampi(int(_a_spot.get(key, 0)), 0, spots.size() - 1)
+	if k != 0 and not (spots[0] as Rect2).grow(A_BACK).intersects(pr):
+		k = 0
+	if (spots[k] as Rect2).grow(AUi.PX).intersects(pr):
+		for j in spots.size():
+			if not (spots[j] as Rect2).grow(AUi.PX).intersects(pr):
+				k = j
+				break
+	_a_spot[key] = k
+	return spots[k]
+
+
+## `key` names the bubble from frame to frame (style A: the place it took, see _bubble_a).
+func _queue_bubble(tip: Vector2, text: String, prompt := false, key := "") -> void:
+	_bubble_queue.append([tip, text, prompt, key if not key.is_empty() else text])
 
 
 ## Lore round 3 (the review: "the pipers in the corners go off screen with no indicator, though they
@@ -1679,9 +1817,99 @@ func _flush_bubbles() -> void:
 	if power_state > 0:
 		_bubble_queue.clear()
 		return
+	_a_seen.clear()
 	for b in _bubble_queue:
-		_bubble(b[0], b[1], b[2])
+		if GameView.style_a and sim != null:
+			_bubble_a(b[0], b[1], b[2], "bubble:" + str(b[3]))
+		else:
+			_bubble(b[0], b[1], b[2])
+	for key in _a_spot.keys():
+		if str(key).begins_with("bubble:") and not _a_seen.has(key):
+			_a_spot.erase(key)
 	_bubble_queue.clear()
+
+
+## Style A, phase 1c round 2 (the gate: "speech bubbles cover the fight"): a speech bubble with
+## its tail at `tip`. At most 110 buffer pixels wide. It never lies over the hero's body nor
+## over a colleague that winds up or strikes: it takes the first of its places that is clear of
+## them (over its speaker; beside the speaker on the side away from the hero; past the hero on
+## that side; under the speaker; beside the speaker on the hero's side; over the hero's head),
+## keeps that place while it stays clear, and comes back over its speaker once that place is
+## clear with room to spare. With no clear place it is not drawn in that frame (never see-through
+## over a figure). A sheet of the office's paper in an ink line, a prompt an ink plate in a
+## slate line; the tail points at the speaker from the bottom or from the side.
+func _bubble_a(tip: Vector2, text: String, prompt: bool, key: String) -> void:
+	if _small == null:
+		return
+	_a_seen[key] = true
+	var lines := _wrap_words(_small, SMALL_SIZE, text, A_BUBBLE_WRAP)
+	var w := 0.0
+	for l in lines:
+		w = maxf(w, GameView.text_size(_small, l, SMALL_SIZE).x)
+	var size := Vector2(ceilf(w) + 6.0, lines.size() * 8.25 + 3.75)
+	var lo := Vector2(2.0, BAND + 2.0)
+	var hi := Vector2(GameView.SIZE.x - size.x - 2.0, GameView.SIZE.y - size.y - 2.0)
+	var hero := _a_hero_box()
+	var avoid: Array[Rect2] = [hero]
+	for e in sim.enemies.count:
+		if sim.enemies.alive[e] != 0 and _acting(e):
+			avoid.append(_a_enemy_box(e))
+	var home := Vector2(floorf(tip.x - w / 2.0 - 3.0), floorf(tip.y - size.y - 3.0))
+	# (the side away from the hero: +1 right of the speaker, -1 left of it)
+	var far := 1.0 if tip.x >= hero.get_center().x else -1.0
+	var beside := tip.y + 22.0
+	var spots: Array[Vector2] = [
+		home,
+		Vector2(tip.x + 16.0 if far > 0.0 else tip.x - 16.0 - size.x, beside),
+		Vector2(hero.end.x + 4.0 if far > 0.0 else hero.position.x - size.x - 4.0, home.y),
+		Vector2(home.x, tip.y + 74.0),
+		Vector2(tip.x - 16.0 - size.x if far > 0.0 else tip.x + 16.0, beside),
+		Vector2(home.x, hero.position.y - size.y - 4.0),
+	]
+	var clear := func(at: Vector2, air: float) -> bool:
+		var r := Rect2(at.clamp(lo, hi), size).grow(air)
+		for a in avoid:
+			if r.intersects(a):
+				return false
+		return true
+	var k := clampi(int(_a_spot.get(key, 0)), 0, spots.size() - 1)
+	if k != 0 and clear.call(spots[0], 8.0):
+		k = 0
+	if not clear.call(spots[k], AUi.PX):
+		k = -1
+		for j in spots.size():
+			if clear.call(spots[j], AUi.PX):
+				k = j
+				break
+	if k < 0:
+		return
+	_a_spot[key] = k
+	var box := AUi.snap(Rect2(spots[k].clamp(lo, hi), size))
+	var bg := _c("ink") if prompt else AUi.FILE_SHEET
+	draw_rect(box.grow(AUi.PX), _c("ink"))
+	draw_rect(box, _c("slate") if prompt else bg)
+	if prompt:
+		draw_rect(box.grow(-AUi.PX), bg)
+	if tip.y >= box.end.y and tip.x >= box.position.x and tip.x <= box.end.x:
+		# (the tail under the box: three pixels, then one, closed with ink)
+		var t := AUi.to_px(Vector2(clampf(tip.x, box.position.x + 4.0, box.end.x - 4.0), box.end.y))
+		draw_rect(AUi.px_rect(t.x - 1, t.y, 3, 1), bg)
+		draw_rect(AUi.px_rect(t.x - 1, t.y + 1, 3, 1), _c("ink"))
+		draw_rect(AUi.px_rect(t.x, t.y + 1, 1, 1), bg)
+		draw_rect(AUi.px_rect(t.x, t.y + 2, 1, 1), _c("ink"))
+	elif tip.x < box.position.x or tip.x > box.end.x:
+		# (beside its speaker: the same tail on the side that faces the speaker)
+		var left := tip.x < box.position.x
+		var t := AUi.to_px(Vector2(box.position.x if left else box.end.x, clampf(tip.y + 30.0, box.position.y + 4.0, box.end.y - 4.0)))
+		var d := -1.0 if left else 1.0
+		var x0 := t.x - 1.0 if left else t.x
+		draw_rect(AUi.px_rect(x0, t.y - 1, 1, 3), bg)
+		draw_rect(AUi.px_rect(x0 + d, t.y - 1, 1, 3), _c("ink"))
+		draw_rect(AUi.px_rect(x0 + d, t.y, 1, 1), bg)
+		draw_rect(AUi.px_rect(x0 + 2.0 * d, t.y, 1, 1), _c("ink"))
+	var fg := _c("paper") if prompt else _c("ink")
+	for j in lines.size():
+		GameView.text(self, _small, Vector2(box.position.x + 3.0, box.position.y + 8.25 + j * 8.25), lines[j], SMALL_SIZE, fg)
 
 
 ## A speech bubble with its tail at `tip` (game pixels), clamped to the screen.
@@ -1697,7 +1925,7 @@ func _bubble(tip: Vector2, text: String, prompt := false) -> void:
 	box.position.x = clampf(box.position.x, 2.0, GameView.SIZE.x - box.size.x - 2.0)
 	# Round 6: never over a boss's bar and name (x 140-340, under the band).
 	var top := BAND + 2.0
-	if not GameView.style_a and box.position.x < 342.0 and box.position.x + box.size.x > 138.0:
+	if box.position.x < 342.0 and box.position.x + box.size.x > 138.0:
 		for e in sim.enemies.count:
 			if sim.enemies.alive[e] != 0 and sim.enemies.rank[e] == 2:
 				top = BAND + 22.0
@@ -1707,31 +1935,7 @@ func _bubble(tip: Vector2, text: String, prompt := false) -> void:
 	# the player: it steps aside, away from the player, or else below its speaker; if it still
 	# touches the player it is drawn see-through. Prompts (the player's own) stay put.
 	var see_through := false
-	if GameView.style_a and sim != null:
-		# Phase 1c (the gate's fifth round: a colleague's bubble hid the hero's body): the hero
-		# as style A draws it is 24 x 46 layout units; the bubble takes the first place that is
-		# clear of it: its own, beside the hero, under its speaker, over the hero's head, under
-		# the hero's feet. Only when none fits is it see-through.
-		var feet := GameView.to_view(sim.player_pos)
-		var pr := Rect2(feet.x - 13.0, feet.y - 42.0, 26.0, 47.0)
-		if box.intersects(pr):
-			var lo := Vector2(2.0, top)
-			var hi := Vector2(GameView.SIZE.x - box.size.x - 2.0, GameView.SIZE.y - box.size.y - 2.0)
-			var tries: Array = [
-				Vector2(pr.end.x + 4.0 if tip.x >= feet.x else pr.position.x - box.size.x - 4.0, box.position.y),
-				Vector2(pr.position.x - box.size.x - 4.0 if tip.x >= feet.x else pr.end.x + 4.0, box.position.y),
-				Vector2(box.position.x, tip.y + 56.0),
-				Vector2(box.position.x, pr.position.y - box.size.y - 5.0),
-				Vector2(box.position.x, pr.end.y + 4.0),
-			]
-			see_through = true
-			for t in tries:
-				var cand := Rect2((t as Vector2).clamp(lo, hi), box.size)
-				if not cand.intersects(pr):
-					box = cand
-					see_through = false
-					break
-	elif not prompt and sim != null:
+	if not prompt and sim != null:
 		var feet := GameView.to_view(sim.player_pos)
 		var pr := Rect2(feet.x - 9.0, feet.y - 32.0, 18.0, 36.0)
 		if box.intersects(pr):
@@ -1751,29 +1955,10 @@ func _bubble(tip: Vector2, text: String, prompt := false) -> void:
 	if see_through:
 		bg.a = 0.45
 		fg.a = 0.7
-	if GameView.style_a:
-		# Style A: the box on the buffer's pixels in a one-pixel ink line; the tail is three
-		# pixels, then one, closed with ink.
-		# (phase 1c: a bubble is a sheet of the office's paper, a prompt an ink plate in a slate
-		# line, as the other plates)
-		box = AUi.snap(box)
-		if not prompt:
-			bg = Color(AUi.FILE_SHEET, bg.a)
-		AUi.veil(self, box.grow(AUi.PX), Color(_c("ink"), 0.5) if see_through else _c("ink"))
-		AUi.veil(self, box, _c("slate") if prompt and not see_through else bg)
-		if prompt and not see_through:
-			draw_rect(box.grow(-AUi.PX), bg)
-		if not see_through and tip.y >= box.end.y and tip.x >= box.position.x and tip.x <= box.end.x:
-			var t := AUi.to_px(Vector2(clampf(tip.x, box.position.x + 4.0, box.end.x - 4.0), box.end.y))
-			draw_rect(AUi.px_rect(t.x - 1, t.y, 3, 1), bg)
-			draw_rect(AUi.px_rect(t.x - 1, t.y + 1, 3, 1), _c("ink"))
-			draw_rect(AUi.px_rect(t.x, t.y + 1, 1, 1), bg)
-			draw_rect(AUi.px_rect(t.x, t.y + 2, 1, 1), _c("ink"))
-	else:
-		draw_rect(box.grow(1.0), Color(_c("ink"), 0.5) if see_through else _c("ink"))
-		draw_rect(box, bg)
+	draw_rect(box.grow(1.0), Color(_c("ink"), 0.5) if see_through else _c("ink"))
+	draw_rect(box, bg)
 	# The tail only when the bubble still sits over its speaker (a moved bubble has none).
-	if not GameView.style_a and tip.y >= box.end.y and tip.x >= box.position.x and tip.x <= box.end.x:
+	if tip.y >= box.end.y and tip.x >= box.position.x and tip.x <= box.end.x:
 		var tx := clampf(tip.x, box.position.x + 3.0, box.end.x - 4.0)
 		draw_rect(Rect2(tx - 1.0, box.end.y, 3.0, 1.0), bg)
 		draw_rect(Rect2(tx, box.end.y + 1.0, 1.0, 1.0), bg)
@@ -1817,7 +2002,10 @@ func _corner_panel(title: String, body: String) -> void:
 	_a_text_open = true
 	var box := Rect2(6, GameView.SIZE.y - h - 6.0, ceilf(minf(w, CORNER_W - 12.0)) + 12.0, h)
 	# Phase 4 prep: the plate moves to the other bottom corner while the player stands under it.
-	if sim != null:
+	if GameView.style_a and sim != null:
+		# (round 2: by the hero's body as it is drawn, and it stays there until he is well clear)
+		box = _a_clear("corner", [box, Rect2(GameView.SIZE.x - box.size.x - 6.0, box.position.y, box.size.x, h)])
+	elif sim != null:
 		var feet := GameView.to_view(sim.player_pos)
 		if box.grow(10.0).has_point(feet) or box.grow(10.0).has_point(feet + Vector2(0, -24)):
 			box.position.x = GameView.SIZE.x - box.size.x - 6.0
@@ -1835,6 +2023,14 @@ func _panel(title: String, body: String, y: float, terminal := false) -> void:
 	var h := 14.0 + lines.size() * 9.0
 	_a_text_open = true
 	var box := Rect2(40, minf(y, GameView.SIZE.y - h - 8.0), GameView.SIZE.x - 80, h)
+	if GameView.style_a and sim != null:
+		# Round 2: under the band while the hero stands where the panel (or the prompt over it)
+		# would be.
+		box = _a_clear("panel", [box.grow_individual(0, 18.0 if not _a_prompt.is_empty() else 0.0, 0, 0), Rect2(40, BAND + 4.0, box.size.x, h)])
+		if box.position.y > 100.0:
+			box = Rect2(40, box.end.y - h, box.size.x, h)
+		else:
+			_a_panel_end = box.end.y
 	var panel_bg := (AUi.TERMINAL_BG if GameView.style_a else Color(0.06, 0.16, 0.1, 0.95)) if terminal else Color(_c("night"), 0.95)
 	_plate(box, panel_bg, _c("uptime-on") if terminal else _c("slate"))
 	var fg := _c("uptime-on") if terminal else _c("paper")
@@ -2074,7 +2270,7 @@ func _menu() -> void:
 				var base: float = StatBlock.BASE.get(id, 1.0)
 				var score := roundi(10.0 * sim.stats.get_stat(id) / maxf(base, 0.001))
 				var mod := floori((score - 10) / 2.0)
-				var y := top + 18 + k * 16
+				var y := top + 18 + k * AUi.row(16)
 				# (style A: the labels in a lighter grey, 7:1 on the panel; both numbers on one baseline)
 				_say(_small, SMALL_SIZE, tr("SHEET_STAT_" + id.to_upper()), Vector2(box.position.x + 8, y), AUi.LABEL if GameView.style_a else _c("wall"))
 				_say(_font, FONT_SIZE, "%2d" % score, Vector2(box.position.x + 250, y + 3), _c("paper"))
@@ -2103,14 +2299,14 @@ func _menu() -> void:
 				while line.length() > 6 and GameView.text_size(_small, line, SMALL_SIZE).x > col_w - 6.0:
 					name_ = name_.substr(0, name_.length() - 2) + "."
 					line = ("> " if k == menu_pick else "  ") + name_ + count
-				_say(_small, SMALL_SIZE, line, Vector2(box.position.x + 8 + (k / rows) * col_w, top + (k % rows) * 11),
+				_say(_small, SMALL_SIZE, line, Vector2(box.position.x + 8 + (k / rows) * col_w, top + (k % rows) * AUi.row(11)),
 					_c("player") if k == menu_pick else _c("paper"))
 			var sel: Dictionary = defs[clampi(menu_pick, 0, defs.size() - 1)]
 			var met := progress != null and progress.get_count("freed_" + str(sel.get("id", ""))) > 0
 			var text := tr("BESTIARY_" + str(sel.get("id", "")).to_upper()) if met else tr("UI_BESTIARY_UNKNOWN")
 			var lines := _wrap_words(_small, SMALL_SIZE, text, box.size.x - 16)
 			for k in lines.size():
-				_say(_small, SMALL_SIZE, lines[k], Vector2(box.position.x + 8, top + rows * 11 + 10 + k * 9), _c("desk"))
+				_say(_small, SMALL_SIZE, lines[k], Vector2(box.position.x + 8, top + rows * AUi.row(11) + 10 + k * 9), _c("desk"))
 		2:
 			_achievements_page(box, top)
 
@@ -2219,7 +2415,7 @@ func _achievements_page(box: Rect2, top: float) -> void:
 			line = line.substr(0, line.length() - 2) + "."
 		_say(_small, SMALL_SIZE, line, Vector2(x, y), _c("player") if done else (_c("paper") if k == ach_pick else _dim()))
 		_say(_small, SMALL_SIZE, right, Vector2(box.end.x - 8, y), _c("uptime-on") if done else _dim(), true)
-		y += 10
+		y += AUi.row(10)
 	# The selected one: what to do, the flavor line and what it gives.
 	var sel: Dictionary = list[ach_pick]
 	var detail := Progress.text(sel, "desc")
@@ -2289,7 +2485,7 @@ func _intro() -> void:
 	var y := box.position.y + 15.0
 	if not title.is_empty():
 		_say_centred(_font, SMALL_FONT_UI, title, y, _c("player"))
-		y += 16.0
+		y += AUi.row(16.0)
 	for l in lore:
 		if GameView.style_a:
 			_say(_small, SMALL_SIZE, l[0], Vector2(x, y - 2.0), _c("player") if l[1] else _c("paper"))
@@ -2299,7 +2495,7 @@ func _intro() -> void:
 	_char_rects.clear()
 	if not chars.is_empty():
 		AUi.fill(self, Rect2(x, y - 3.0, w, 1), _c("slate"))
-		y += 8.0 if a else 10.0
+		y += AUi.row(8.0 if a else 10.0)
 		_say(_small, SMALL_SIZE, tr("UI_CHARACTER"), Vector2(x, y), AUi.LABEL if a else _c("wall"))
 		y += 12.0
 		var cell := w / chars.size()
@@ -2316,22 +2512,22 @@ func _intro() -> void:
 			_say(_small, SMALL_SIZE, label, at, _c("player") if on else _c("desk"))
 			# Generous tap targets: the whole cell, a line above and below the name.
 			_char_rects.append(Rect2(at.x, at.y - 12.0, cell, 18.0))
-		y += 26.0 if busts else 12.0
+		y += AUi.row(26.0 if busts else 12.0)
 		for line in desc:
 			_say(_small, SMALL_SIZE, line, Vector2(x, y), _c("paper"))
 			y += 9.0
 		_say(_small, SMALL_SIZE, tr("UI_CHARACTER_TOUCH" if touch_on else "UI_CHARACTER_KEYS"), Vector2(x, y + 1.0), _dim())
 		y += 12.0
 	AUi.fill(self, Rect2(x, y - 3.0, w, 1), _c("slate"))
-	y += 8.0 if a else 10.0
+	y += AUi.row(8.0 if a else 10.0)
 	_say(_small, SMALL_SIZE, tr("UI_CONTROLS"), Vector2(x, y), AUi.LABEL if a else _c("wall"))
 	y += 9.0 if a else 12.0
 	for r in rows:
 		_say(_small, SMALL_SIZE, r[0], Vector2(x, y), _c("desk"))
 		_say(_small, SMALL_SIZE, r[1], Vector2(x + key_w + 10.0, y), _c("paper"))
-		y += 9.0 if GameView.style_a else 10.0
+		y += AUi.row(9.0 if GameView.style_a else 10.0)
 	if not money.is_empty():
-		y += 4.0
+		y += AUi.row(4.0)
 		for line in money:
 			_say(_small, SMALL_SIZE, line, Vector2(x, y), _c("uptime-on"))
 			y += 9.0
@@ -2408,11 +2604,11 @@ func _options_rows_a() -> Array:
 		if heads.has(k):
 			# (a heading: a little more air over it when it is not the column's first)
 			if k != 0 and k != 4:
-				y += 2.0
+				y += AUi.row(2.0)
 			head_y = y
-			y += 17.0
+			y += AUi.row(17.0)
 		elif k >= 6:
-			y += 5.0
+			y += AUi.row(5.0)
 		var lines := _wrap_words(_font, SMALL_FONT_UI, str(labels[k]), w) if not str(labels[k]).is_empty() else PackedStringArray([""])
 		if lines.size() > 1 and str(labels[k]).count(": ") == 1:
 			# (a "name: state" label that does not fit breaks after its colon, never mid-state)
@@ -2679,10 +2875,12 @@ func _invoice_a() -> void:
 	draw_rect(AUi.px_rect(sx - 1, 0, sw + 2, 23), _c("ink"))
 	draw_rect(AUi.px_rect(sx, 0, sw, 22), AUi.FILE_SHEET)
 	draw_rect(AUi.px_rect(sx, 0, sw, 1), AUi.BEZEL)
-	var k := 0
-	while k < sw:
-		# (the torn edge: two-pixel teeth)
-		draw_rect(AUi.px_rect(sx + k, 22, minf(2, sw - k), 1), AUi.FILE_SHEET)
+	# Round 2 (the gate: the slip's toothed edge read as cutting the picture on the wall under
+	# it): the slip ends on a straight ink line inside the band, and the band's own bottom line
+	# runs on under it: one straight edge. The tear is a row of perforation dots on the paper.
+	var k := 1
+	while k < sw - 1:
+		draw_rect(AUi.px_rect(sx + k, 20, 2, 1), AUi.PAPER_EDGE)
 		k += 4
 	if _font == null or _small == null:
 		return

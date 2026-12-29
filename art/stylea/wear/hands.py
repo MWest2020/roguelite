@@ -20,11 +20,12 @@ FIX = {
     # Hank. The windup from the side: both fists over and behind the head (the left one was
     # read off his glasses); the stagger's fists before the chest (22). The blow from the front (11, 19, 20): both fists together before the belly. From
     # behind the windup's hands are over the head, hidden by it (10, 16, 17, 23, 24), and the
-    # blow's left fist is at the raised right one (11, 19): the board is in both.
+    # blow (1c round 2: a two-handed slam) has both fists before him, hidden by his back: the
+    # figure's own anchors (11, 19).
     "sysadmin": {
         L: {"s": {10: [21, 6], 17: [21, 7], 23: [21, 6], 24: [21, 7], 22: [47, 28]},
             "d": {11: [38, 44], 19: [38, 44], 20: [38, 42]},
-            "u": {10: [31, 7], 16: [31, 8], 17: [31, 7], 23: [31, 7], 24: [31, 7], 11: [52, 14], 19: [52, 13]}},
+            "u": {10: [31, 7], 16: [31, 8], 17: [31, 7], 23: [31, 7], 24: [31, 7]}},
         R: {"s": {22: [42, 30]},
             "d": {11: [34, 44], 19: [34, 44], 20: [34, 42]},
             "u": {10: [41, 7], 16: [41, 8], 17: [41, 7], 23: [41, 7], 24: [41, 7]}},

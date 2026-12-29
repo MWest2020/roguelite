@@ -61,9 +61,11 @@ void vertex() {
 		_mm.transform_format = MultiMesh.TRANSFORM_2D
 		_mm.use_custom_data = true
 		_mm.mesh = quad
-		_mm.instance_count = mini(START, capacity)
+		# (never smaller than what this frame has already put in the buffer)
+		_mm.instance_count = maxi(mini(START, capacity), _buf.size() / FLOATS)
 		_mm.visible_instance_count = 0
-		_buf.resize(_mm.instance_count * FLOATS)
+		if _buf.size() < _mm.instance_count * FLOATS:
+			_buf.resize(_mm.instance_count * FLOATS)
 		if _shader == null:
 			_shader = Shader.new()
 			_shader.code = FRAME_SHADER
@@ -128,6 +130,13 @@ const TRAIL_LONG_SPEED := 64.0
 ## The hand below the body's middle (layout units) and how long a shot takes to rise from it.
 const HAND := 6.0
 const HAND_TIME := 0.16
+const E_HAND := 10.0
+const E_HAND_TIME := 0.2
+## Layout units a new enemy shot is drawn further out along its flight (gone within E_HAND_TIME).
+const E_OUT := 8.0
+## Seconds an enemy's shot is drawn under the figures after it is fired.
+const E_UNDER_TIME := 0.15
+const E_UNDER_UP := 0.24
 ## Ticks a trail's phase is held.
 const PHASE_TICKS := 4
 
@@ -140,6 +149,8 @@ var _p_trails := Node2D.new()
 var _p_faces := Node2D.new()
 var _e_trails := Node2D.new()
 var _e_faces := Node2D.new()
+## The enemy's shots of the first moments: under the figures (in the player's root).
+var _e_young := Node2D.new()
 var _layers := {}
 var _all: Array[Layer] = []
 ## The player's skin in use: its key (main.gd's), its sheet (null: the game draws it), its trail.
@@ -181,6 +192,7 @@ static func open(p: ThemePack) -> StyleShots:
 	out.enemy_root.name = "StyleShotsEnemy"
 	out.player_root.add_child(out._p_trails)
 	out.player_root.add_child(out._p_faces)
+	out.player_root.add_child(out._e_young)
 	out.enemy_root.add_child(out._e_trails)
 	out.enemy_root.add_child(out._e_faces)
 	out._crowd.resize(1024)
@@ -258,7 +270,9 @@ func set_enemy_looks(rels: Array) -> void:
 			_e_looks.append(null)
 			continue
 		var face := _sheet(str(e["atlas"]), int(e["frame"]), int(e["cols"]), 1, EnemyShotPool.MAX, _e_faces)
-		_e_looks.append([face, _trail_of(e, EnemyShotPool.MAX, _e_trails), float(e.get("reach", 24.0))])
+		# (the same sheet once more under the figures, for a shot that has only just been fired)
+		var young := _sheet(str(e["atlas"]), int(e["frame"]), int(e["cols"]), 1, EnemyShotPool.MAX, _e_young)
+		_e_looks.append([face, _trail_of(e, EnemyShotPool.MAX, _e_trails), float(e.get("reach", 24.0)), young])
 
 
 ## The player's skin: `rel` its picture, `tint` the build's. True when style A draws the shot
@@ -363,9 +377,23 @@ func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int) 
 	if look < 0 or look >= _e_looks.size() or _e_looks[look] == null:
 		return false
 	var e: Array = _e_looks[look]
+	# (an enemy's shot leaves its hands too, not its face: the Core fires from the body's middle,
+	# which on a style A figure is the face; the picture starts E_HAND layout units lower and is
+	# on its true line within E_HAND_TIME, long before it can reach anyone. View only.)
+	if age < E_HAND_TIME:
+		at.y += E_HAND * (1.0 - age / E_HAND_TIME)
+		# (and a little way out along its own flight, at the hand that threw it: the shots of a
+		# fan start apart on a small circle, not as one slab on the thrower's chest)
+		if vel.length_squared() > 1.0:
+			at += vel.normalized() * E_OUT * (1.0 - age / E_HAND_TIME)
 	var p := GameView.snap(at)
 	var col := SpriteAtlas.frame_for(vel)
-	var face: Layer = e[0]
+	# A shot that has only just been fired is drawn UNDER the figures (gate 1 of phase 1c, Q2: "new
+	# enemy fans hide the boss's wind-up"): a fan comes out from behind the one who threw it, and
+	# his pose stays readable; from E_UNDER_TIME on it is over everything, as danger must be.
+	# (one that flies up the screen is behind its thrower's head a little longer: E_UNDER_UP)
+	var up := vel.y < -0.5 * absf(vel.x)
+	var face: Layer = e[3] if age < (E_UNDER_UP if up else E_UNDER_TIME) else e[0]
 	var crowd := _crowded(at)
 	face.put(p, col % face.cols)
 	_note(face, col % face.cols, 0)
@@ -420,7 +448,8 @@ static func beam_atlas(p: ThemePack, rel: String, length: int, tint: Color) -> S
 				var t := length / 2.0 - q.dot(dir)
 				if t < 0.0 or t > length:
 					continue
-				var col := _beam_colour(t, absf(q.dot(dir.orthogonal())), float(length), bands, tail, head, mark, every)
+				var off := q.dot(dir.orthogonal())
+				var col := _beam_colour(t, absf(off), float(length), bands, tail, head, mark, every, off > 0.0)
 				if col.a > 0.0:
 					img.set_pixel(k * s + (u if flat else v), v if flat else u, col)
 	var out := SpriteAtlas.new()
@@ -432,7 +461,12 @@ static func beam_atlas(p: ThemePack, rel: String, length: int, tint: Color) -> S
 
 ## The colour of a beam `t` pixels behind its head and `d` off its middle line (alpha 0: none).
 ## The same rule as art/stylea/things/fx.py `beam_colour`.
-static func _beam_colour(t: float, d: float, length: float, bands: Array[Color], tail: float, head: float, mark: Color, every: int) -> Color:
+## `low`: on the lower (or right) side of the middle line. A SHORT beam (a bolt, under BOLT
+## pixels) has no room for the marks along it: it gets a one-pixel line of the mark's colour
+## down one side of its core instead, from behind its head into its tail (gate 1 of phase 1c:
+## "the beam item's bolts are plain capsules with no motif").
+const BOLT := 48.0
+static func _beam_colour(t: float, d: float, length: float, bands: Array[Color], tail: float, head: float, mark: Color, every: int, low: bool = false) -> Color:
 	var none := Color(0, 0, 0, 0)
 	var half := 4.0
 	var back := length - t
@@ -449,11 +483,16 @@ static func _beam_colour(t: float, d: float, length: float, bands: Array[Color],
 			return none
 		if d >= half:
 			return none
+		if length < BOLT and low and d < 1.0 and f >= 0.3 and mark.a > 0.0:
+			return mark
 		return bands[mini(3, int(d / half * 4.0) + (2 if f < 0.3 else (1 if f < 0.65 else 0)))]
 	if d >= half:
 		return none
 	var band := mini(3, int(d))
-	if band == 0 and mark.a > 0.0 and t >= head + 4.0 and back >= tail + 3.0 and int(t) % every == 0:
+	if length < BOLT:
+		if band == 0 and low and mark.a > 0.0 and t >= head + 1.0:
+			return mark
+	elif band == 0 and mark.a > 0.0 and every > 0 and t >= head + 4.0 and back >= tail + 3.0 and int(t) % every == 0:
 		return mark
 	if band == 0 and t < head + 3.0:
 		return Color.WHITE

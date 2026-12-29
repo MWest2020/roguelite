@@ -127,12 +127,24 @@ func _look_tex(rel: String, look: String) -> Texture2D:
 	return _tex[key]
 
 
+## Style A: the back wall's foot and the highest a picture on that wall may reach (layout units).
+const A_WALL_FOOT := 57.0
+const A_TOP := 21.0
+
+
 ## A sprite with its bottom centre at `foot` (game pixels), sorted by that foot; `lift` raises the
 ## picture without changing where it sorts. `flat`: on the floor, under every character.
 func _put(tex: Texture2D, foot: Vector2, lift := 0.0, flat := false) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = tex
 	s.centered = false
+	if GameView.style_a and foot.y < A_WALL_FOOT + 8.0:
+		# Style A (gate 1 of phase 1c: "the HUD cuts wall objects in half"): what hangs on or
+		# stands against the back wall has its top under the top bar, A_TOP layout units down
+		# (28 buffer pixels). The picture is lowered; where it sorts does not change.
+		var top := foot.floor().y - tex.get_height() - lift
+		if top < A_TOP:
+			lift -= minf(A_TOP - top, 8.0)
 	s.offset = Vector2(-floorf(tex.get_width() / 2.0), -tex.get_height() - lift)
 	s.position = foot.floor()
 	(self if flat else sort_root).add_child(s)
@@ -726,17 +738,32 @@ func _draw() -> void:
 		# while it swells a pulsing wider one and specks of carpet: the tell reads on the dark floor.
 		var pulse := 0.5 + 0.5 * sin(float(sim.tick) * 0.6)
 		# Arena pass 2: on whole pixels (PixelDraw), the eruption's reach a dithered danger area.
-		PixelDraw.ring(self, c + Vector2(0, 4), 14.0, Color("#E9DDFF", 0.55), 1, 8)
+		if GameView.style_a:
+			# Style A: drawn rings (game/stylea/fx.gd), the eruption's reach a soft fill in a bold
+			# ring; the pulse steps, it does not fade. An enemy's danger: the enemy pink.
+			StyleFx.ring(self, c + Vector2(0, 4), 14.0, StyleFx.DANGER, 0.6, 2, 0.6)
+			if swelling:
+				StyleFx.ring(self, c + Vector2(0, 4), 18.0 + (6.0 if pulse > 0.5 else 2.0), StyleFx.DANGER, 1.0, 2, 0.6)
+				var a_reach := float(at.get("radius", 0.0)) * GameView.SCALE
+				if a_reach > 0.0:
+					StyleFx.disc(self, c + Vector2(0, 4), a_reach - 1.0, StyleFx.DANGER, 2 if pulse > 0.5 else 1)
+					StyleFx.ring(self, c + Vector2(0, 4), a_reach, StyleFx.DANGER, 1.0, 3)
+		else:
+			PixelDraw.ring(self, c + Vector2(0, 4), 14.0, Color("#E9DDFF", 0.55), 1, 8)
 		if swelling:
-			PixelDraw.ring(self, c + Vector2(0, 4), 18.0 + 6.0 * pulse, Color("#F4ECFF", 0.5 + 0.4 * pulse), 2)
+			if not GameView.style_a:
+				PixelDraw.ring(self, c + Vector2(0, 4), 18.0 + 6.0 * pulse, Color("#F4ECFF", 0.5 + 0.4 * pulse), 2)
 			# Review of phase 3: the reach of the eruption, as a ripple in the carpet, so stepping
 			# off the bulge means stepping out of this ring.
 			var reach := float(at.get("radius", 0.0)) * GameView.SCALE
-			if reach > 0.0:
+			if reach > 0.0 and not GameView.style_a:
 				PixelDraw.dither_disc(self, c + Vector2(0, 4), reach, Color("#E9DDFF", 0.4 + 0.25 * pulse))
 				PixelDraw.ring(self, c + Vector2(0, 4), reach, Color("#E9DDFF", 0.5 + 0.4 * pulse), 2, 0, Color("#14121C", 0.6))
 			for k in 6:
 				var a := TAU * k / 6.0 + float(sim.tick) * 0.15
+				if GameView.style_a:
+					StyleFx.chip(self, c + Vector2(cos(a), sin(a) * 0.5) * (16.0 + 4.0 * pulse), Color("#D9B0FF"), 0.5)
+					continue
 				draw_rect(Rect2(c + Vector2(cos(a), sin(a) * 0.5) * (16.0 + 4.0 * pulse) - Vector2(1, 1), Vector2(2, 2)), Color("#C9B2FF", 0.8))
 		var tex := _t("bulge")
 		if tex != null:

@@ -62,6 +62,13 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   unchanged. A pixel that is not (a light, a tint, a flash, art not yet converted) gets an
   ordered 4 x 4 dither of one cell before the look-up, so a soft glow becomes a pattern of two
   palette colours and not a band. So the screen never shows a colour off the palette, converted or not.
+  The pass does not read the screen back: the game draws into the window's own 640 x 360
+  picture, and a second 640 x 360 target holding one rectangle (that picture through the
+  look-up) is what is put on the screen, on the rectangle the window worked out for itself
+  (`PalettePass`, through the rendering server). Nothing in the scene moves, so scaling and
+  input are the window's own. Whoever reads the picture in style A asks `PalettePass.shot()`;
+  the root's own texture is the picture before the palette. (`?pass=screen` in a preview is the
+  old way, a layer that reads the screen, kept to measure against; `?pass=0`, `?pass=copy`.)
 
 ## 3. Outline
 
@@ -113,9 +120,19 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
 - **Who shoots what:** the player's shots are cyan-white, an enemy's pink, always (face, rim,
   glow, trail, hit). The frame shows its hero throwing pink tickets; the game's rule is older
   and readability goes first (AGENTS.md rule 8), so here the frame is not followed.
-- **A shot's trail** is drawn by the engine, not baked: a wedge from two thirds of the shot's
-  height tapering over about 1.35 body lengths in three tones of its hue, then loose streak
-  pixels; never longer than the shot has flown (`game/stylea/shots.gd`).
+- **A shot's trail** is drawn by the engine, not baked: three thin streaks with dashes and
+  sparks behind the shot, never longer than the shot has flown, shorter when shots fly side by
+  side (`game/stylea/shots.gd`; one MultiMesh per sheet, the frame picked in its shader). A
+  shot with a face is mirrored, never turned upside down.
+- **Rings, zones and telegraphs are drawn, not plotted.** A ring is a 2 to 4 pixel arc in its
+  side's own ramp with a light outer and a dark inner edge; fading tears it into uneven arcs,
+  then crescents, then sparks, never into even dashes. It is baked once per radius step into a
+  texture and drawn as one quad (`game/stylea/fx.gd`: `ring`, `arc`, `disc`). What lies on the
+  floor (shockwaves, slam and danger zones with their fill, lanes, auras) is drawn on the floor
+  layer under shots and figures and cut at the floor's edge. A danger zone stays loud (rule 8):
+  a fill that grows with the fuse inside a bold ring.
+- **A burst is one mass** that grows from the wreck: a white knot, cyan, then grey smoke, with
+  shards in the prop's own colours; a brief light on the floor. No full-screen flash.
 - Shadows: a flat ellipse of the darkest floor colour under a figure, two pixels high for a
   colleague, three for a boss. No soft shadows.
 
@@ -303,6 +320,21 @@ Shoes and shirts are the hero's own pixels recoloured, one picture per hero (`sh
 after a hero's sheet changes, run `art/stylea/wear/build.py` and `check.py`. The Senior forms
 still wear the game's own strips.
 
+Phase 1c rules:
+
+- **The hand moves with the arm.** `art/stylea/wear/hands.py` gives a hand point per hero, row
+  and column: the figure's own anchor, corrected by hand where the sheet says otherwise.
+  `check.py` fails when a hand point no longer lies on its frame, so after a hero's sheet
+  changes: `build.py`, `check.py`, and look at `hands.py` again.
+- **At most one piece per slot on the torso** (view only; the game's zones are unchanged). Chest:
+  a neck piece hides the bandolier, which hides a back piece's strap, which hides the stain.
+  Back: the back zone's piece hides the carried keyboard, which hides wings, the tentacle, the
+  crystals. Hands: a keyboard held in both hands hides the right hand's piece. Shirts, shoes,
+  hats, glasses, mask, gills, stalks, halo and shadow are never capped.
+- **A piece replaces what it covers.** Dark glasses replace a hero's own (Hank's lenses go dark
+  on his sheet); a hero whose sheet draws a prop in a hand has a copy of the sheet without it
+  (`without` in `wear.json`), shown while that hand holds a piece.
+
 ## 11. The HUD and menus
 
 - One face: Silkscreen at 8, 16 and 32 pixels on the 640 x 360 grid (`GameView.face()`), so
@@ -313,7 +345,16 @@ still wear the game's own strips.
   (`game/stylea/ui.gd`). Menus are screens in a monitor bezel; in-run panels are flat slate.
 - Banners, toasts, prompts and the boss card sit in the lower third, the boss bar in the HUD
   band: nothing covers the back wall or the door.
-- The hitbox marker is a 3 x 3 dot in the player's orange at rest; the ring shows only while a
-  shot is near.
+- The hitbox marker is not drawn at rest. While an enemy's shot is a threat (near, coming
+  closer and on a path past the hitbox) it is the hitbox itself: a white 3 x 3 core in an ink
+  line with a one-pixel line in the player's cyan, 7 pixels across, under what the hero holds
+  and under the HUD. An enemy's body or the hero's own flashing does not show it.
+- Every menu screen is a monitor in the beige bezel with a slate title bar (`AUi.screen`,
+  `title_bar`, `card`, `sheet`), on the dimmed title picture or the room. No text without a
+  backing.
+- The receipt and the minimap are docked in the HUD band, so nothing hangs over the back wall;
+  under a full-screen menu both are hidden. A banner, an introduction or a toast waits while a
+  dialogue or a text panel is open.
+- Hints and price tags are the `HINT` grey (#99AFBA), legible at 1x.
 - HUD colours are palette tokens; panels are flat with a one-pixel border, no gradients.
 - Icons (hearts, coins, statuses, item icons) follow §3 and §5 and replace the game's by path.

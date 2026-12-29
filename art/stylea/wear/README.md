@@ -124,10 +124,16 @@ After the fifth gate (phase 1c, 30 Dec 2026; worn items stood at 7.2 and 5):
   shoulder; every root two pixels or more under the body.
 - **Keyboards on the back, from the side**: seen three-quarters, the top face with its caps in
   rows, the case's edge, the top's corner (`pieces_start.side_board`).
-- **The hitbox** (`game/hitbox_view.gd`, `ARing`): in style A nothing is drawn at rest. While an
-  enemy shot is within 72 units or the hero blinks after a hit, a white core in an open orange
-  ring shows, in a node of its own right under the HUD: over the room, figures and shots, never
-  over HUD text.
+- **The hitbox** (`game/hitbox_view.gd`, `ARing`): in style A nothing is drawn at rest. The mark
+  is the hitbox itself: a white 3 x 3 core in an ink line and a one-pixel line in the palette's
+  player-shot cyan round it, 7 pixels across (orange vanished on Mike's vest and Vera's jacket).
+  It shows only while an enemy SHOT is a threat (within 72 units, coming closer, on a path that
+  passes within 24 units of the hitbox; or within 12 units): not for an enemy's body, not during
+  the blink after a hit. It comes and goes in two ticks and holds six ticks after the last
+  threat. It is drawn in a node of its own right under the HUD (never over HUD text), and what
+  the hero holds in a hand is drawn over it (`StyleWear.held_now`). A first pass of this phase
+  drew a 13-pixel orange ring whenever a shot was within 72 units or the hero blinked: it was on
+  through whole fights and read as a target on the chest.
 
 ## Rules (docs/reference/style-a.md)
 
