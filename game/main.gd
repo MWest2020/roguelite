@@ -4035,6 +4035,16 @@ func _render(stepped := true) -> void:
 	var pm := sim.proj
 	_shots.begin()
 	_trails.begin()
+	# Style A (game/stylea/shots.gd): a skin the look has is drawn from its own sixteen directions,
+	# and every shot leaves its trail; the game's own layer draws only a skin not yet converted.
+	var a_skin := false
+	if _ashots != null:
+		_ashots.begin()
+		var sk := _skin_key.split("|")
+		# (a beam is the game's own stretched picture: no sheet of directions, no trail)
+		a_skin = sk.size() >= 5 and _ashots.player_skin(_skin_key, sk[0] if int(sk[1]) == 0 else "", Color(sk[4]))
+		# (nothing half-transparent in style A: the screen pass would dither it)
+		_shots.modulate.a = 1.0
 	for i in pm.count:
 		var v: Vector2 = pm.vel[i]
 		var dir := v.normalized() if v.length_squared() > 0.0001 else pm.dir0[i]
@@ -4054,6 +4064,10 @@ func _render(stepped := true) -> void:
 		if pm.arc0[i] > 0.0 and pm.flags[i] & ProjectileManager.F_AIRBORNE:
 			var t := clampf(1.0 - pm.travel[i] / pm.arc0[i], 0.0, 1.0)
 			at.y -= 4.0 * clampf(pm.arc0[i] * 0.3, 12.0, 48.0) * t * (1.0 - t)
+		if _ashots != null:
+			_ashots.player(GameView.to_screen(at), dir, frame, scale_, pm.age[i], v.length(), i, sim.tick, pm.length[i] <= 0.0)
+			if a_skin:
+				continue
 		_shots.put(GameView.to_screen(at), frame, scale_)
 		if _trail_on:
 			_trails.put(GameView.to_screen(at - dir * 14.0 * scale_), SpriteAtlas.frame_for(dir), scale_)
@@ -4208,6 +4222,8 @@ func _render(stepped := true) -> void:
 		var src: int = es.src[i]
 		if src >= 0 and src < _eshot_look.size():
 			sh = _eshot_look[src][sh]
+		if _ashots != null and _ashots.enemy(sh, GameView.to_screen(es.pos[i]), es.vel[i], es.age[i], i, sim.tick):
+			continue
 		var frame := 0
 		match _eshot_orient[sh]:
 			"velocity":
@@ -4219,6 +4235,8 @@ func _render(stepped := true) -> void:
 		_eshot_layers[sh].put(GameView.to_screen(es.pos[i]), frame)
 	for layer in _eshot_layers:
 		layer.finish()
+	if _ashots != null:
+		_ashots.finish()
 	for k in _familiar_sprites.size():
 		var fs := _familiar_sprites[k]
 		if k >= sim.familiars.size() or _q3_ending or _power_state > 0:
@@ -4234,8 +4252,14 @@ func _render(stepped := true) -> void:
 			fs.texture = tex
 			fs.hframes = 4
 			fs.offset = Vector2(-tex.get_width() / 8.0, -tex.get_height()).floor()
+			if GameView.style_a:
+				fs.offset = GameView.snap(Vector2(-tex.get_width() / 8.0, -tex.get_height()))
 		fs.visible = true
 		fs.position = GameView.to_screen(sim.familiars[k][1]) + Vector2(0, 8)
+		if GameView.style_a:
+			# (view only: clear of the hero and of each other, game/stylea/fx.gd)
+			# and on the floor beside him (his feet are PLAYER_FEET under his middle), not at his chest
+			fs.position = GameView.snap(StyleFx.familiar_spot(k, fs.position, GameView.to_screen(sim.player_pos) + Vector2(0, 8)) + Vector2(0, 10))
 		fs.frame = (sim.tick / WALK_TICKS + k) % 4
 	for k in _turret_sprites.size():
 		var ts := _turret_sprites[k]
@@ -4331,6 +4355,9 @@ func _render(stepped := true) -> void:
 	# Round 6: never invisible while invulnerable (you lost yourself in the crowd): it blinks to 45 %.
 	_player.visible = true
 	_player.modulate.a = 1.0 if sim.player_iframes <= 0.0 or int(sim.player_iframes * 20.0) % 2 == 0 else 0.45
+	# (style A: the blink waits until the flinch has played, or nobody sees the flinch)
+	if not a_hero.is_empty() and _player_hurt > HIT_TICKS - 6:
+		_player.modulate.a = 1.0
 	if a_hero.is_empty():
 		_update_ghost()
 	else:
@@ -4951,6 +4978,8 @@ func _q3_ending_lines() -> Array:
 ## and which character has one, and the last pass that keeps the screen on the palette.
 var _afig: StyleFigures = null
 var _afig_ids: Array[String] = []
+var _a_attacks: Array = []
+var _ashots: StyleShots = null
 ## Per enemy id: the row it shows, how far through its walk it is, whether it is mirrored.
 var _a_state := {}
 var _a_prow := "d"
@@ -4960,6 +4989,7 @@ var _a_swing := 0
 ## [sprite, seconds left, seconds in all, figure id, row] of the colleagues just freed.
 var _a_pclip := "idle"
 var _a_pfk := 0
+var _awear: StyleWear = null
 var _a_white: ShaderMaterial = null
 const A_WHITE := "shader_type canvas_item;
 void fragment() {
@@ -4972,6 +5002,8 @@ const A_SWING_TICKS := 14
 
 func _a_setup() -> void:
 	_afig = StyleFigures.open(pack)
+	# What the hero wears, on the figure's anchors (stylea/wear.json).
+	_awear = StyleWear.open(pack)
 	_a_white = ShaderMaterial.new()
 	_a_white.shader = Shader.new()
 	_a_white.shader.code = A_WHITE
@@ -4980,12 +5012,48 @@ func _a_setup() -> void:
 		for def in pack.enemy_defs():
 			var fid := StyleFigures.id_of(str(def.get("id", "")))
 			_afig_ids.append(fid if _afig.has(fid) else "")
+	# The attack ids per enemy type, in the order the Core numbers them (enemies.json names them).
+	_a_attacks.clear()
+	var raw = JSON.parse_string(FileAccess.get_file_as_string(pack.dir + str(pack.meta.get("enemies", "enemies.json"))))
+	var by_id := {}
+	if raw is Dictionary:
+		for e in raw.get("enemies", []):
+			by_id[str(e.get("id", ""))] = e.get("attacks", [])
+	for def in pack.enemy_defs():
+		_a_attacks.append(by_id.get(str(def.get("id", "")), []))
 	# The room's light in style A: what glows gives light (over the room, under the figures).
-	var glow := StyleGlow.new()
-	glow.name = "StyleGlow"
-	glow.host = self
-	add_child(glow)
-	move_child(glow, _room_view.get_index() + 1)
+	# (the room's base, then the light, then what stands in the room: the doors, the inner walls
+	# and the wall furniture on a layer of their own, game/stylea/room_over.gd)
+	var glow := StyleGlow.make(pack, self)
+	if glow != null:
+		add_child(glow)
+		move_child(glow, _room_view.get_index() + 1)
+		var over := StyleRoomOver.new()
+		over.name = "StyleRoomOver"
+		over.view = _room_view
+		_room_view.over = over
+		add_child(over)
+		move_child(over, glow.get_index() + 1)
+	# The shots' own directions and their trails: the player's where the game's are (under the
+	# figures), the enemy's over the game's enemy shots.
+	_ashots = StyleShots.open(pack)
+	if _ashots != null:
+		add_child(_ashots.player_root)
+		move_child(_ashots.player_root, _shots.get_index() + 1)
+		add_child(_ashots.enemy_root)
+		if not _eshot_layers.is_empty():
+			move_child(_ashots.enemy_root, _eshot_layers[-1].get_index() + 1)
+		var rels := []
+		for layer in _eshot_layers:
+			var rel := ""
+			for spec in pack.meta.get("enemyShots", {}).values():
+				var key := "%s|%s|%d|%s" % [spec["sprite"], str(spec.get("orient", "fixed")) != "fixed", 0, Color.WHITE.to_html()]
+				if _atlas_cache.get(key) == layer.atlas:
+					rel = spec["sprite"]
+					break
+			rels.append(rel)
+		_ashots.set_enemy_looks(rels)
+	StyleFx.open(pack)
 	# (`--no-pass`, or `?pass=0` in a preview build: without the palette pass, to measure its cost)
 	var pp := PalettePass.make(pack) if not config.get("no_pass", false) and _web_param("pass") != "0" else null
 	if pp != null:
@@ -5010,7 +5078,7 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	if _a_state.size() > 512:
 		_a_state.clear()
 	if not _a_state.has(id):
-		_a_state[id] = ["d", 0.0, false, "idle", 0]
+		_a_state[id] = ["d", 0.0, false, "idle", 0, -1]
 	var st: Array = _a_state[id]
 	# The world holds (a hit-stop, a pause): the figure holds its frame, it does not fall to idle.
 	if not stepped and s.region_enabled and s.texture == _afig.texture(fid):
@@ -5041,11 +5109,22 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 				look_dir = step
 				st[1] += step.length() * GameView.SCALE / _afig.stride(fid)
 				fk = int(st[1])
+	# A windup may be more than one drawing (figures.json `wind`): the first is the way into the
+	# pose (three ticks), the others alternate while it is held, so a held windup still lives.
+	if clip == "wind":
+		if st[3] != "wind" or int(st[5]) < 0:
+			st[5] = sim.tick
+		fk = StyleFigures.wind_frame(_afig.frames(fid, st[0], "wind").size(), sim.tick - int(st[5]))
+	else:
+		st[5] = -1
+	# A hit shows longer on a boss (its recoil was over in two frames), and its second drawing,
+	# when the sheet has one, is the way back up.
+	var hit_ticks := StyleFigures.HIT_TICKS + (6 if en.rank[k] >= 1 else 0)
 	var since: int = sim.tick - en.hurt_tick[k]
-	var hurt: bool = en.hurt_tick[k] >= 0 and since >= 0 and since < StyleFigures.HIT_TICKS
+	var hurt: bool = en.hurt_tick[k] >= 0 and since >= 0 and since < hit_ticks
 	if hurt and (clip == "idle" or clip == "walk"):
 		clip = "hit"
-		fk = 0
+		fk = 0 if since * 5 < hit_ticks * 3 else 1
 	if plants and en.mp_v[k].length_squared() > 0.01:
 		look_dir = en.mp_v[k]
 	st[0] = StyleFigures.view(look_dir, st[0])
@@ -5053,7 +5132,16 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 		st[2] = look_dir.x < 0.0
 	st[3] = clip
 	st[4] = fk
-	_afig.show(s, fid, st[0], clip, fk, st[2])
+	# A boss's extra move has its own windup and blow (figures.json `moves`, by the attack's id).
+	var mv := ""
+	if (clip == "wind" or clip == "strike") and _t < _a_attacks.size() and int(en.mv_attack[k]) < (_a_attacks[_t] as Array).size():
+		mv = str(_a_attacks[_t][int(en.mv_attack[k])])
+		if not _afig.has_move(fid, mv):
+			mv = ""
+	if mv.is_empty():
+		_afig.show(s, fid, st[0], clip, fk, st[2])
+	else:
+		_afig.show_move(s, fid, mv, st[0], clip, fk, st[2])
 	# A hit is one white frame (the figure's shape in white), not a tint.
 	s.material = _a_white if hurt and since < StyleFigures.FLASH_TICKS else null
 	s.z_index = 0
@@ -5067,7 +5155,7 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	sh.rotation = 0.0
 	sh.scale = Vector2.ONE
 	var g := _glow_sprites[k]
-	var gt := _afig.glow(fid)
+	var gt := _afig.glow(fid) if mv.is_empty() else _afig.move_glow(fid, mv)
 	g.visible = gt != null and clip != "freed"
 	if gt != null:
 		g.texture = gt
@@ -5081,6 +5169,9 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 
 
 ## The played character from its figure sheet. It looks where it strikes, else where it walks.
+## The game's own wear sprites stay hidden and untouched here (the old strips have one facing);
+## what is worn is drawn by StyleWear on sprites of its own, which hide themselves when the hero
+## falls back to the game's strips (a Senior form), so nothing has to be put back.
 func _a_player(fid: String, moved: Vector2, stepped: bool) -> void:
 	for w in _wear_sprites:
 		w.visible = false
@@ -5111,8 +5202,13 @@ func _a_player(fid: String, moved: Vector2, stepped: bool) -> void:
 		clip = "hit"
 		fk = 0
 	elif _a_swing > 0:
-		clip = "strike"
-		fk = 0 if _a_swing > A_SWING_TICKS / 2 else 1
+		# The blow has its windup too: three ticks of it, then the strike and the follow-through.
+		if _a_swing > A_SWING_TICKS - 3 and _afig.meta(fid)["clips"].has("wind"):
+			clip = "wind"
+			fk = 0
+		else:
+			clip = "strike"
+			fk = 0 if _a_swing > (A_SWING_TICKS - 3) / 2 else 1
 	elif walking:
 		clip = "walk"
 		# (walking away from where it shoots: the steps run backwards)
@@ -5122,6 +5218,11 @@ func _a_player(fid: String, moved: Vector2, stepped: bool) -> void:
 		_a_pfk = fk
 	# (the world holds: the figure holds its frame)
 	_afig.show(_player, fid, _a_prow, _a_pclip, _a_pfk, _a_pleft)
+	# What it wears: one picture per piece and facing, on the frame's anchors (StyleWear).
+	if _awear != null:
+		var fr := _afig.frames(fid, _a_prow, _a_pclip)
+		var col := int(fr[posmod(_a_pfk, fr.size())])
+		_awear.show(_player, _awear.pieces(_afig.meta(fid), fid, _a_prow, col, _a_pleft, _worn_now(), pack.meta.get("wear_lift", {})))
 	_player.material = _a_white if _player_hurt > HIT_TICKS - StyleFigures.FLASH_TICKS else null
 	_player.self_modulate = Color.WHITE
 	_fx.tentacle_worn = false

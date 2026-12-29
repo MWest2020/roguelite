@@ -162,7 +162,7 @@ func test_the_figure_sheets_fit_their_table() -> void:
 	for id in f.ids():
 		var cell := Vector2(float(f.meta(id)["cell"][0]), float(f.meta(id)["cell"][1])) / GameView.A_K
 		eq(f.region(id, "d", "walk", 9).size, cell, "%s: a region is one cell in layout units" % id)
-		eq(f.texture(id).get_size(), Vector2(cell.x * 16, cell.y * 3), "%s: the sheet's layout size is 3/4 of its pixels" % id)
+		eq(f.texture(id).get_size(), Vector2(cell.x * int(f.meta(id).get("cols", 16)), cell.y * 3), "%s: the sheet's layout size is 3/4 of its pixels" % id)
 
 
 func _play(look: String) -> Array:

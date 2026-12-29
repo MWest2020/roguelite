@@ -17,6 +17,7 @@ var pack: ThemePack
 var _meta := {}
 var _tex := {}
 var _glow := {}
+var _moves := {}
 
 
 ## The look's figures, or null when the look has none.
@@ -36,6 +37,15 @@ static func open(theme: ThemePack) -> StyleFigures:
 		var g := str(m.get("glow", ""))
 		if not g.is_empty() and theme.has_style(g):
 			f._glow[id] = theme.texture(g)
+		# A boss's extra moves: per attack id its own sheet, cell and foot (figures.json `moves`).
+		var mv: Dictionary = m.get("moves", {})
+		for attack in mv:
+			var md: Dictionary = mv[attack]
+			if theme.has_style(str(md.get("sheet", ""))):
+				var e := md.duplicate()
+				e["tex"] = theme.texture(str(md["sheet"]))
+				e["glow_tex"] = theme.texture(str(md["glow"])) if theme.has_style(str(md.get("glow", ""))) else null
+				f._moves["%s|%s" % [id, attack]] = e
 	return f if not f._meta.is_empty() else null
 
 
@@ -116,6 +126,18 @@ func frame_at(id: String, row: String, clip: String, t: float) -> int:
 	return clampi(int(t / float(LEN.get(clip, 1.0)) * n), 0, n - 1)
 
 
+## Which of a windup's `n` drawings shows `ticks` after it began: one drawing is held; two
+## alternate; with three or more the first is the way in (three ticks) and the rest alternate.
+static func wind_frame(n: int, ticks: int) -> int:
+	if n <= 1:
+		return 0
+	if n == 2:
+		return (ticks / 6) % 2
+	if ticks < 3:
+		return 0
+	return 1 + ((ticks - 3) / 6) % (n - 1)
+
+
 ## Sets `s` (a pooled sprite of the game) to show a figure's frame; `left`: mirrored.
 func show(s: Sprite2D, id: String, row: String, clip: String, k: int, left: bool) -> void:
 	var t: Texture2D = _tex[id]
@@ -133,6 +155,35 @@ func show(s: Sprite2D, id: String, row: String, clip: String, k: int, left: bool
 		s.offset = Vector2(-(s.region_rect.size.x + offset(id).x), offset(id).y)
 	else:
 		s.offset = offset(id)
+	s.scale = Vector2.ONE
+	s.rotation = 0.0
+
+
+func has_move(id: String, attack: String) -> bool:
+	return _moves.has("%s|%s" % [id, attack])
+
+
+## The glow sheet of a move (may be null).
+func move_glow(id: String, attack: String) -> Texture2D:
+	return _moves["%s|%s" % [id, attack]]["glow_tex"]
+
+
+## Sets `s` to a frame of one of a boss's extra moves: `clip` "wind" or "strike", frame `k`.
+func show_move(s: Sprite2D, id: String, attack: String, row: String, clip: String, k: int, left: bool) -> void:
+	var d: Dictionary = _moves["%s|%s" % [id, attack]]
+	var cols: Array = d.get(clip, d.get("wind", [0]))
+	var col := int(cols[clampi(k, 0, cols.size() - 1)])
+	var r := maxi((_meta[id].get("facings", ["s", "d", "u"]) as Array).find(row), 0)
+	var cell := Vector2(float(d["cell"][0]), float(d["cell"][1])) / GameView.A_K
+	var foot := Vector2(float(d["foot"][0]), float(d["foot"][1])) / GameView.A_K
+	s.texture = d["tex"]
+	s.hframes = 1
+	s.vframes = 1
+	s.frame = 0
+	s.region_enabled = true
+	s.region_rect = Rect2(col * cell.x, r * cell.y, cell.x, cell.y)
+	s.flip_h = left
+	s.offset = Vector2(-(cell.x - foot.x), -foot.y) if left else -foot
 	s.scale = Vector2.ONE
 	s.rotation = 0.0
 

@@ -18,5 +18,9 @@
  "canteen": [
   "frames/frame-a-pixel-office.jpg",
   "ref/canteen-designs.jpg"
+ ],
+ "chairs": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
  ]
 }
