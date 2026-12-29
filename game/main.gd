@@ -4351,6 +4351,9 @@ func _render(stepped := true) -> void:
 	# Round 6: never invisible while invulnerable (you lost yourself in the crowd): it blinks to 45 %.
 	_player.visible = true
 	_player.modulate.a = 1.0 if sim.player_iframes <= 0.0 or int(sim.player_iframes * 20.0) % 2 == 0 else 0.45
+	# (style A: the blink waits until the flinch has played, or nobody sees the flinch)
+	if not a_hero.is_empty() and _player_hurt > HIT_TICKS - 6:
+		_player.modulate.a = 1.0
 	if a_hero.is_empty():
 		_update_ghost()
 	else:
@@ -5071,7 +5074,7 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	if _a_state.size() > 512:
 		_a_state.clear()
 	if not _a_state.has(id):
-		_a_state[id] = ["d", 0.0, false, "idle", 0]
+		_a_state[id] = ["d", 0.0, false, "idle", 0, -1]
 	var st: Array = _a_state[id]
 	# The world holds (a hit-stop, a pause): the figure holds its frame, it does not fall to idle.
 	if not stepped and s.region_enabled and s.texture == _afig.texture(fid):
@@ -5102,11 +5105,22 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 				look_dir = step
 				st[1] += step.length() * GameView.SCALE / _afig.stride(fid)
 				fk = int(st[1])
+	# A windup may be more than one drawing (figures.json `wind`): the first is the way into the
+	# pose (three ticks), the others alternate while it is held, so a held windup still lives.
+	if clip == "wind":
+		if st[3] != "wind" or int(st[5]) < 0:
+			st[5] = sim.tick
+		fk = StyleFigures.wind_frame(_afig.frames(fid, st[0], "wind").size(), sim.tick - int(st[5]))
+	else:
+		st[5] = -1
+	# A hit shows longer on a boss (its recoil was over in two frames), and its second drawing,
+	# when the sheet has one, is the way back up.
+	var hit_ticks := StyleFigures.HIT_TICKS + (6 if en.rank[k] >= 1 else 0)
 	var since: int = sim.tick - en.hurt_tick[k]
-	var hurt: bool = en.hurt_tick[k] >= 0 and since >= 0 and since < StyleFigures.HIT_TICKS
+	var hurt: bool = en.hurt_tick[k] >= 0 and since >= 0 and since < hit_ticks
 	if hurt and (clip == "idle" or clip == "walk"):
 		clip = "hit"
-		fk = 0
+		fk = 0 if since * 5 < hit_ticks * 3 else 1
 	if plants and en.mp_v[k].length_squared() > 0.01:
 		look_dir = en.mp_v[k]
 	st[0] = StyleFigures.view(look_dir, st[0])

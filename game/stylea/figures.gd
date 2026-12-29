@@ -126,6 +126,18 @@ func frame_at(id: String, row: String, clip: String, t: float) -> int:
 	return clampi(int(t / float(LEN.get(clip, 1.0)) * n), 0, n - 1)
 
 
+## Which of a windup's `n` drawings shows `ticks` after it began: one drawing is held; two
+## alternate; with three or more the first is the way in (three ticks) and the rest alternate.
+static func wind_frame(n: int, ticks: int) -> int:
+	if n <= 1:
+		return 0
+	if n == 2:
+		return (ticks / 6) % 2
+	if ticks < 3:
+		return 0
+	return 1 + ((ticks - 3) / 6) % (n - 1)
+
+
 ## Sets `s` (a pooled sprite of the game) to show a figure's frame; `left`: mirrored.
 func show(s: Sprite2D, id: String, row: String, clip: String, k: int, left: bool) -> void:
 	var t: Texture2D = _tex[id]
