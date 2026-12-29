@@ -20,14 +20,14 @@ pppppppppp
     # Frozen Screen: a snowflake.
     "freeze": """
 ....jj....
-.j..jj..j.
-..j.jj.j..
-...jjjj...
+.I..jj..I.
+..I.jj.I..
+...IjjI...
 jjjjwwjjjj
 jjjjwwjjjj
-...jjjj...
-..j.jj.j..
-.j..jj..j.
+...IjjI...
+..I.jj.I..
+.I..jj..I.
 ....jj....""",
     # Overheated: a flame.
     "burn": """
@@ -67,16 +67,15 @@ rryyyyyrrr
 .ll.......""",
     # Social Engineered: a hook through a heart.
     "charm": """
-.....gg...
-....g.....
-.qqqg.qqq.
-qqqqgqqqqq
-qqqqgqqqqq
-qqqqggqqqq
-.qqqqqqqq.
-..qqqqqq..
-...qqqq...
-....qq....""",
+.qq....qq.
+qqqq..qqqq
+qqwqqqqqqQ
+qqwqqqqqqQ
+qqqqqqqqQQ
+.qqqqqqQQ.
+..qqqqQQ..
+...qqQQ...
+....QQ....""",
     # Kernel Panic: a blue screen with a face that has seen it.
     "fear": """
 pppppppppp
@@ -91,15 +90,15 @@ pppppppppp
 .pppppppp.""",
     # Corrupted: a blob of the void with one eye, one of its rows shifted aside.
     "corrupt": """
-..uuuuuu..
-.uuuuuuuu.
-.uuuppuuu.
-.uuupkuuu.
-.uuuuuuuu.
-..ccuuuuuu
-.uuuuuuuu.
-.uuuuuuuu.
-..uuuuuu..""",
+gggggggg..
+guuuuuug..
+guuwuuug..
+guuuuuug..
+cc.ggggggg
+..guuuuuug
+..guucuuug
+..guuuuuug
+..gggggggg""",
     # Monday Morning: a rain cloud.
     "monday": """
 ...gggg...
@@ -149,24 +148,23 @@ bbbbbbbbbb
 bbbbbbbbbb""",
     # Stuck in a Meeting: two people face to face over a table, a speech mark between them.
     "meeting": """
-.pp.aa.pp.
+.hh....hh.
+.hh....hh.
 pppp..pppp
 pppp..pppp
-.pp....pp.
-dddd..dddd
-ddddbbdddd
+pppp..pppp
 bbbbbbbbbb
 bbbbbbbbbb
 .bb....bb.
 .bb....bb.""",
     # CC'd: one envelope and its copy behind it, each with its flap.
     "cc": """
-..cccccccc
-..cCccccCc
-..ccCCCCcc
-ccccccccCc
-cCccccCccc
-ccCccCcccc
+..CCCCCCCC
+..CcCCCCcC
+..CCccccCC
+ccccccccCC
+cCccccCcCC
+ccCccCccCC
 cccCCccc..
 cccccccc..
 cccccccc..""",
@@ -197,12 +195,12 @@ bbbbbbbbbb""",
     # Paper Jam: a crumpled sheet stuck in the printer's slot.
     "jam": """
 gggggggggg
+gDDDDDDrrg
 gggggggggg
-gDDDDDDDDg
-ggppppppgg
-..pPppPp..
-.ppppPppp.
-..pPpppp..
-.pppPpPpp.
-..pppppp..""",
+..pppppp..
+.ppPPPPp..
+..pppppp..
+...pPPPPpp
+..pppppp..
+.pppppp...""",
 }
