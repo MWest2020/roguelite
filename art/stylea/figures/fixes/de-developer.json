@@ -102,7 +102,7 @@
     12,
     -25
    ],
-   "under": true
+   "note": "r1 agy: in front of the chest as in the recovery (column 12) (it was a sliver)"
   },
   {
    "tag": "laptop-s",
@@ -118,14 +118,36 @@
     -18
    ],
    "to": [
-    [
-     0,
-     14
-    ],
-    [
-     0,
-     15
-    ]
+    0,
+    14
+   ],
+   "at": [
+    -1,
+    -20
+   ],
+   "under": true,
+   "note": "r1 agy: held against his front at the hip (it floated with a hand of its own)"
+  },
+  {
+   "tag": "laptop-s",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    9,
+    -28,
+    18,
+    -18
+   ],
+   "to": [
+    0,
+    15
+   ],
+   "at": [
+    2,
+    -20
    ],
    "under": true
   },
@@ -262,5 +284,11 @@
  "note": "phase 2: the laptop stays in his left hand: pasted from the ready stance where a pose dropped it (side contact and the drawings after it, front recovery, every back pose of the blow, the freed drawings); the back hit drawn with the laptop in the right hand is mirrored. The blow picture was asked twice (the first came with eight poses a row).",
  "meta": {
   "mirror_du": false
+ },
+ "swap_head": {
+  "s": [
+   10,
+   16
+  ]
  }
 }
