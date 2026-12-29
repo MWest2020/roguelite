@@ -1266,8 +1266,10 @@ func _shields_and_haste() -> void:
 		var c := GameView.to_screen(mid)
 		var rad := reach * GameView.SCALE
 		if GameView.style_a:
-			# (a raised shield: a drawn arc with a dark edge and closed ends)
-			StyleFx.arc(self, c, rad, f.angle() - half, f.angle() + half, face_c, 2)
+			# (a raised shield: a drawn arc with closed ends, in the enemy's pink with a rim of its
+			# own dark pink: phase 2's gate read the paper-white arc with an ink edge as the
+			# player's, white and cyan are the player's side, §4)
+			StyleFx.arc(self, c, rad, f.angle() - half, f.angle() + half, StyleFx.DANGER, 2, StyleFx.DANGER_DARK)
 			continue
 		draw_arc(c, rad, f.angle() - half, f.angle() + half, 16, ink, 4.0)
 		draw_arc(c, rad, f.angle() - half, f.angle() + half, 16, face_c, 2.0)

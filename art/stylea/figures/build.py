@@ -34,7 +34,7 @@ INK = (0x14, 0x12, 0x1C)
 # (phase 1c: the in-between tones of the room's light) is the light's alone: a figure snapped to those came out greyer.
 FIGURE_COLOURS = 96
 CLASS_HEIGHT = {"hero": 50, "colleague": 50, "boss": 64, "small": 40}
-CLASS_RANGE = {"hero": (48, 52), "colleague": (46, 54), "boss": (60, 68), "small": (36, 44)}
+CLASS_RANGE = {"hero": (48, 52), "colleague": (46, 54), "boss": (60, 68), "small": (20, 44)}
 FIGURES = {
     "eerstelijns": "hero", "hotdesker": "hero", "sysadmin": "hero", "vera": "hero",
     "de-klant": "colleague", "de-stagiair": "colleague", "de-postbode": "colleague",

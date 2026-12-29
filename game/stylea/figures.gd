@@ -24,6 +24,10 @@ var _moves := {}
 ## share of its hit points) say which one an enemy wears.
 var _skin_tex := {}
 var _skin_glow := {}
+## (worked out when the figures open, so the frame's lookup builds no strings: per id the skin of
+## corruption stages 0..3, and a boss's [below, skin])
+var _stage_skin := {}
+var _phase := {}
 
 
 ## The look's figures, or null when the look has none.
@@ -71,6 +75,19 @@ static func open(theme: ThemePack) -> StyleFigures:
 				var g2 := str(smv[attack].get("glow", ""))
 				e2["glow_tex"] = theme.texture(g2) if theme.has_style(g2) else null
 				f._moves["%s|%s" % [base_key, sk]] = e2
+		var v: Dictionary = m.get("variants", {})
+		if not v.is_empty():
+			var by := ["", "", "", ""]
+			for st in 4:
+				var best := -1
+				for k in v:
+					if int(k) <= st and int(k) > best and f._skin_tex.has("%s|%s" % [id, str(v[k])]):
+						best = int(k)
+						by[st] = str(v[k])
+			f._stage_skin[id] = by
+		var ph: Dictionary = m.get("phase", {})
+		if not ph.is_empty() and f._skin_tex.has("%s|%s" % [id, str(ph.get("skin", ""))]):
+			f._phase[id] = [float(ph.get("below", 0.5)), str(ph["skin"])]
 	return f if not f._meta.is_empty() else null
 
 
@@ -101,19 +118,12 @@ func glow(id: String, skin := "") -> Texture2D:
 ## (figures.json `variants`: the highest stage at or below it) and at `hp_share` of its hit points
 ## (`phase`: {below, skin}, which wins under its share).
 func skin_for(id: String, stage: int, hp_share: float) -> String:
-	var m: Dictionary = _meta[id]
-	var ph: Dictionary = m.get("phase", {})
-	if not ph.is_empty() and hp_share < float(ph.get("below", 0.5)) and _skin_tex.has("%s|%s" % [id, str(ph.get("skin", ""))]):
-		return str(ph["skin"])
-	var out := ""
-	var best := -1
-	var v: Dictionary = m.get("variants", {})
-	for k in v:
-		var st := int(k)
-		if st <= stage and st > best and _skin_tex.has("%s|%s" % [id, str(v[k])]):
-			best = st
-			out = str(v[k])
-	return out
+	var ph: Array = _phase.get(id, [])
+	# (the game's own rule for a phase sprite: at or under its share, main.gd)
+	if not ph.is_empty() and hp_share <= float(ph[0]):
+		return str(ph[1])
+	var by: Array = _stage_skin.get(id, [])
+	return "" if by.is_empty() else str(by[clampi(stage, 0, by.size() - 1)])
 
 
 func meta(id: String) -> Dictionary:
