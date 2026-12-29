@@ -7414,11 +7414,11 @@
    "class": "colleague",
    "cell": [
     52,
-    56
+    60
    ],
    "foot": [
     26,
-    55
+    59
    ],
    "cols": 16,
    "height": 50,
@@ -7464,11 +7464,11 @@
    "sheet": "figures/de-stagiair.png",
    "class": "colleague",
    "cell": [
-    44,
+    48,
     52
    ],
    "foot": [
-    22,
+    24,
     51
    ],
    "cols": 16,
@@ -7516,11 +7516,11 @@
    "class": "colleague",
    "cell": [
     56,
-    56
+    60
    ],
    "foot": [
     28,
-    55
+    59
    ],
    "cols": 16,
    "height": 50,
@@ -7567,11 +7567,11 @@
    "class": "boss",
    "cell": [
     64,
-    72
+    76
    ],
    "foot": [
     32,
-    71
+    75
    ],
    "cols": 16,
    "height": 65,
