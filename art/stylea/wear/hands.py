@@ -77,7 +77,7 @@ def table(figs: dict) -> dict:
                         continue
                     u = g["upper"][1]
                     if u in own:
-                        pts[col] = [own[u][0] + head[col][0] - head[u][0], own[u][1] + head[col][1] - head[u][1]]
+                        pts[col] = [own[u][0] + int(g.get("dx", 0)), own[u][1] + head[col][1] - head[u][1]]
                 out[hero][hand][row] = pts
     return out
 

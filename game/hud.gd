@@ -1342,17 +1342,20 @@ func _draw() -> void:
 	# v0.17 the run's seed before it (never in the quarter 3 cinematic: that returned above), and
 	# on a preview start a line over them.
 	var corner := corner_lines()
+	# (the seed's line is the first, drawn dim; the warnings over it in the bright colour)
+	var first := 0
 	if GameView.style_a and not _a_corner_on():
 		# (in play only the seed's line goes: the preview's start, "not saved", the build and a
 		# seed that was ignored still say what this run is)
 		corner = corner.slice(1)
+		first = 1
 	for k in corner.size():
 		var at := Vector2(GameView.SIZE.x - 3, GameView.SIZE.y - 2 - k * 10.0)
 		if _small != null:
 			# On an ink plate, so the lines read on any wall and (the preview line) a light floor.
 			var cw := ceilf(GameView.text_size(_small, corner[k], SMALL_SIZE).x)
-			_text_plate(Rect2(at.x - cw - 3, at.y - 7, cw + 6, 9), Vector2(floorf(at.x - GameView.text_size(_small, corner[k], SMALL_SIZE).x), at.y), cw, 4, 9, 3, Color(_c("ink"), 0.7 if k == 0 else 0.85))
-		_say(_small, SMALL_SIZE, corner[k], at, (AUi.HINT if GameView.style_a else Color(_c("paper"), 0.75)) if k == 0 else _c("fluorescent"), true)
+			_text_plate(Rect2(at.x - cw - 3, at.y - 7, cw + 6, 9), Vector2(floorf(at.x - GameView.text_size(_small, corner[k], SMALL_SIZE).x), at.y), cw, 4, 9, 3, Color(_c("ink"), 0.7 if k + first == 0 else 0.85))
+		_say(_small, SMALL_SIZE, corner[k], at, (AUi.HINT if GameView.style_a else Color(_c("paper"), 0.75)) if k + first == 0 else _c("fluorescent"), true)
 	_a_text_open = false
 	if options_open:
 		# (style A, phase 1c: the band is dimmed with the room, as under the pause menu, and the
@@ -1395,7 +1398,7 @@ func _draw() -> void:
 				hw = maxf(hw, GameView.text_size(_small, l, SMALL_SIZE).x + 8.0)
 			var hh := lines.size() * 8.0 + 6.0
 			var hx := floorf((GameView.SIZE.x - hw) / 2.0)
-			hint_y = _a_clear("hint", [Rect2(hx, 264.0 - hh, hw, hh), Rect2(hx, BAND + 3.0, hw, hh)]).end.y - 4.0
+			hint_y = _a_clear("hint", [Rect2(hx, 264.0 - hh, hw, hh), Rect2(hx, maxf(BAND + 3.0, _a_panel_end + 3.0), hw, hh)]).end.y - 4.0
 		for pass_ in 2:
 			for k in lines.size():
 				_plated(_small, SMALL_SIZE, lines[k], hint_y - (lines.size() - 1 - k) * 8.0, pass_ == 0, pass_ == 1)
@@ -1654,6 +1657,9 @@ func _ticker(title: String, lines: PackedStringArray, left: float, title_colour 
 		# (round 2: and never over the hero: while he stands where it would be, as when he comes
 		# in through the bottom door, it sits right under the band)
 		top = _a_clear("ticker", [ticker_box(w, GameView.SIZE.y - h - 13.0, h), ticker_box(w, maxf(BAND + 3.0, _a_panel_end + 3.0), h)]).position.y
+		if top < 100.0:
+			# (the hint, drawn after it, goes under it)
+			_a_panel_end = top + h
 		a = 1.0
 	var box := ticker_box(w, top, h)
 	if GameView.style_a:

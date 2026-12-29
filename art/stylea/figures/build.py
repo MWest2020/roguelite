@@ -1102,8 +1102,17 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                 b = int(max(abs(xs.min() - foot[0]), abs(xs.max() - foot[0])))
                 x0, x1 = max(foot[0] - b, 0), min(foot[0] + b + 1, cw)
                 yh = max(int(o.get("hips", yl)), yl)
-                out[yh:] = 0
-                out[yh:, x0:x1] = legs[yh:, x0:x1]
+                # (below the hips the other drawing's legs and stance go: every piece there that reaches its own bottom
+                # rows; a fist, a cable or a hand that hangs low stays)
+                low = out[yh:].copy()
+                lab, n = ndi.label(low[..., 3] > 0, structure=np.ones((3, 3)))
+                orows = np.where(out[..., 3].any(1))[0]
+                bottom = (orows.max() - 2 - yh) if len(orows) else low.shape[0]
+                for i in range(1, n + 1):
+                    if (np.where(lab == i)[0] >= bottom).any():
+                        low[lab == i] = 0
+                out[yh:] = low
+                out[yh:, x0:x1] = np.where(legs[yh:, x0:x1, 3:4] > 0, legs[yh:, x0:x1], out[yh:, x0:x1])
             else:
                 for y in range(0, yu):
                     ty = y + dy
