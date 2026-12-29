@@ -1,0 +1,85 @@
+{
+ "pitch": 3,
+ "no_headlock": [
+  "s",
+  "d",
+  "u"
+ ],
+ "idle": {
+  "s": "act7",
+  "d": "act7",
+  "u": "act7"
+ },
+ "bob": {
+  "s": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "d": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "u": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "meta": {
+  "stride": 1.0
+ },
+ "hand": {
+  "s": [
+   0,
+   -22
+  ],
+  "d": [
+   0,
+   -22
+  ],
+  "u": [
+   0,
+   -22
+  ],
+  "_doc": "the caps: where the spores leave it"
+ },
+ "note": "Phase 2 (floor 4, 29 Dec 2026): no image model picture (its quota was used up for the day); the walk and action pictures are drawn in code by things.py in an agy sheet's layout and read by this build like any other. It never walks (speed 0): its walk columns are an idle of the caps breathing.",
+ "clips": {
+  "idle": [
+   0,
+   1,
+   2,
+   3,
+   2,
+   1
+  ],
+  "wind": [
+   10,
+   4,
+   5,
+   6,
+   7,
+   6,
+   5
+  ]
+ },
+ "note_r1": "Gate f4-r1: the idle is the walk columns' breathing (the caps swell by up to two pixels and back, eight drawings); the hit keeps the idle's outline (the caps a pixel lower, the eyes shut) so the white hit frame is its own shape.",
+ "note_r2": "Gate f4-r2: it is nearly always in its spawn windup, so the windup lives: its held drawings are walk columns 4-7 (the caps pulsing wider by one to three pixels with spores puffing out beside them, eyes narrowed), its idle columns 0-3 (a pulse of up to two pixels). The walk columns are free: it never walks."
+}

@@ -1,0 +1,291 @@
+{
+ "meta": {
+  "mirror_du": false
+ },
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 15,
+  "A": 6,
+  "w": [
+   5.6,
+   4.4
+  ],
+  "raise": 2.4,
+  "still_d": "L",
+  "still_u": "R",
+  "arm": 1.5,
+  "ready_own_legs": true,
+  "leg": [
+   "#2B3140",
+   "#3A3F4E",
+   "#53595E"
+  ],
+  "shoe": [
+   "#DCE6EC",
+   "#99AFBA",
+   4
+  ],
+  "legcols": [
+   "#53595E",
+   "#3A3F4E",
+   "#2B3140",
+   "#415161",
+   "#DCE6EC",
+   "#99AFBA",
+   "#6A7182"
+  ],
+  "upper": {
+   "s": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+   ]
+  }
+ },
+ "ops": [
+  {
+   "tag": "megaphone-d",
+   "op": "paste",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -19,
+    -17,
+    -9,
+    -5
+   ],
+   "to": [
+    1,
+    12
+   ],
+   "at": [
+    -18,
+    -15
+   ],
+   "note": "the megaphone in his right hand in the front recovery (the picture had it empty)"
+  },
+  {
+   "tag": "megaphone-d",
+   "op": "paste",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -19,
+    -17,
+    -9,
+    -5
+   ],
+   "to": [
+    1,
+    22
+   ],
+   "at": [
+    -17,
+    -24
+   ],
+   "note": "... and in the stagger, held up in the guard"
+  },
+  {
+   "tag": "megaphone-u",
+   "op": "paste",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    8,
+    -16,
+    16,
+    -3
+   ],
+   "to": [
+    2,
+    12
+   ],
+   "at": [
+    8,
+    -15
+   ],
+   "note": "from behind the megaphone in his right hand (the picture's right) in the in-between and the recovery"
+  },
+  {
+   "tag": "megaphone-u",
+   "op": "paste",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    8,
+    -16,
+    16,
+    -3
+   ],
+   "to": [
+    2,
+    20
+   ],
+   "at": [
+    12,
+    -37
+   ],
+   "note": "hanging from the raised right hand"
+  },
+  {
+   "tag": "tone",
+   "op": "shade",
+   "at": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ]
+   ],
+   "box": [
+    -60,
+    -90,
+    60,
+    -22
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": 1
+  },
+  {
+   "tag": "tone",
+   "op": "shade",
+   "at": [
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     22
+    ]
+   ],
+   "box": [
+    -60,
+    -90,
+    60,
+    -22
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": 1
+  },
+  {
+   "tag": "tone",
+   "op": "shade",
+   "at": [
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     22
+    ]
+   ],
+   "box": [
+    -60,
+    -90,
+    60,
+    -22
+   ],
+   "light": "#F6C8A0",
+   "mid": "#E0A07A",
+   "grow": -1,
+   "half": true
+  },
+  {
+   "tag": "shout",
+   "op": "art",
+   "at": [
+    0,
+    11
+   ],
+   "pt": [
+    14,
+    -30
+   ],
+   "rows": [
+    "q##",
+    "q##"
+   ],
+   "key": {
+    "q": "#B8765A"
+   },
+   "note": "r2: the walk's head with only the mouth open (the shout)"
+  },
+  {
+   "tag": "shout",
+   "op": "art",
+   "at": [
+    0,
+    19
+   ],
+   "pt": [
+    15,
+    -30
+   ],
+   "rows": [
+    "q##",
+    "q##"
+   ],
+   "key": {
+    "q": "#B8765A"
+   }
+  }
+ ],
+ "hand": {
+  "s": [
+   33,
+   -30
+  ],
+  "d": [
+   -10,
+   -12
+  ],
+  "u": [
+   12,
+   -50
+  ],
+  "_doc": "phase 1d: where a shot leaves the figure in its strike (the throwing hand or what it throws), per row s (facing right), d, u, in buffer pixels from the foot point of the finished (grown) sheet; per attack under moves. game/stylea/shots.gd starts an enemy's shot there."
+ },
+ "note": "phase 2 (floor 4): one prop, the orange megaphone in his RIGHT hand, thrust forward at the contact (the shouts leave its mouth). The design's tablet is dropped (one prop). Pasted where a picture left the hand empty: the front recovery and stagger, the back in-between (hanging from the raised hand) and recovery. mirror_du false. The legs' colours are named (the megaphone's orange was read as trousers).",
+ "note_r1": "floor 4 gate round 1: the side walk is one body (upper s all frame 0: the arm that carries the megaphone does not swing, so it never changes hands) and the megaphone in it is the idle's cone, laid at the hand of every walk frame.",
+ "src": {
+  "s": {
+   "10": "side:1",
+   "12": "side:6"
+  }
+ },
+ "swap_head": {
+  "s": [
+   16,
+   10,
+   11,
+   20,
+   12,
+   21
+  ]
+ },
+ "note_r2": "floor 4 gate round 2: the megaphone in the FRONT hand in the side walk (one body, walk frame 6) and idle; the windup holds it there (side 10 = the way-in drawing, side:1) so the strike only raises it to the mouth; the recovery keeps it in that hand (side 12 = side:6); the side windup, strike and recovery take the walk's head (swap_head), the strike with only the mouth opened by hand."
+}

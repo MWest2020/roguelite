@@ -34,5 +34,17 @@
  "decor-marketing": [
   "frames/frame-a-pixel-office.jpg",
   "slices/src/room-a.jpg"
+ ],
+ "furniture-open": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "furniture-hr": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "furniture-marketing": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
  ]
 }

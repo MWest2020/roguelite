@@ -5214,7 +5214,10 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	var look_dir: Vector2 = (GameView.to_screen(sim.player_pos) - GameView.to_screen(en.pos[k])) * GameView.A_K
 	var look_dead := StyleFigures.TURN_DEAD
 	var clip := "idle"
-	var fk := ((sim.tick + id * 7) / 36) % 2
+	# (the idle plays every drawing its clip has over 1.2 s: two for a colleague's breath, more for a
+	# thing that pulses, the Fungus; it showed only the first two, so the Fungus stood still, f4 gate 3)
+	var n_idle: int = maxi(_afig.frames(fid, st[0], "idle").size(), 1)
+	var fk := ((sim.tick + id * 7) / maxi(72 / n_idle, 6)) % n_idle
 	var launch_k := -1
 	# The plant before a dart is a tell too (EnemyAnim.pick): the windup, facing where it will go.
 	var plants: bool = en.mp_s[k] == 2 and en.move_pat[k] == EnemyPool.MP_DART
@@ -5398,7 +5401,8 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	var sh := _shadow_child(s)
 	sh.position = Vector2(0, -1)
 	sh.rotation = 0.0
-	sh.scale = Vector2.ONE
+	# (phase 2: a group, figures.json `shadow`, stands on one shadow as wide as its file)
+	sh.scale = Vector2(float(_afig.meta(fid).get("shadow", 1.0)), 1.0)
 	var g := _glow_sprites[k]
 	var gt := _afig.glow(fid, skin) if mv.is_empty() else _afig.move_glow(fid, mv, skin)
 	g.visible = gt != null and clip != "freed" and not arriving
@@ -5645,11 +5649,11 @@ func _a_free(at: Vector2, fid: String, rank: int) -> void:
 	fs.self_modulate.a = 1.0
 	fs.z_index = 0
 	fs.visible = true
-	# (its shadow stays under it, as when it was possessed, and leaves with it)
+	# (its shadow stays under it, as when it was possessed, and leaves with it; a group's as wide)
 	var sh := _shadow_child(fs)
 	sh.position = Vector2(0, -1)
 	sh.rotation = 0.0
-	sh.scale = Vector2.ONE
+	sh.scale = Vector2(float(_afig.meta(fid).get("shadow", 1.0)), 1.0)
 	sh.material = mat
 	var span := float(StyleFigures.LEN["freed"]) * (1.6 if rank >= 2 else 1.0)
 	_a_freed.append([fs, 0.0, span, fid, row])

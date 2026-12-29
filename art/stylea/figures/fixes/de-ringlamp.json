@@ -1,0 +1,142 @@
+{
+ "pitch": 3,
+ "no_headlock": [
+  "s",
+  "d",
+  "u"
+ ],
+ "idle": {
+  "s": "act7",
+  "d": "act7",
+  "u": "act7"
+ },
+ "meta": {
+  "stride": 2.0
+ },
+ "hand": {
+  "s": [
+   5,
+   -40
+  ],
+  "d": [
+   0,
+   -40
+  ],
+  "u": [
+   0,
+   -40
+  ],
+  "_doc": "the ring's middle (the phone's eye): where its flashes leave it"
+ },
+ "note": "Phase 2 (floor 4, 29 Dec 2026): no image model picture (its quota was used up for the day); the walk and action pictures are drawn in code by things.py in an agy sheet's layout and read by this build like any other. It walks on its tripod by rule (waddle: one side's feet lift, then the other's).",
+ "drift": {
+  "props": [
+   "#53595E",
+   "#99AFBA",
+   "#828C91",
+   "#FFFFFF",
+   "#A8F0FF",
+   "#FFF2A8",
+   "#FFE4C8",
+   "#F4F1E8",
+   "#C8B48E",
+   "#2DE2C4",
+   "#12A5B0"
+  ]
+ },
+ "note_r1": "Gate f4-r1: the ring in the possessed white-to-cyan ramp (it lights: the glow sheet), white-hot through the windup (two drawings: the way in is the standing pose brightened, tag ring-in) and the flash, the dark ring when spent and when hit; the head dips in the windup, rises in the flash and recoils a pixel after it.",
+ "ops": [
+  {
+   "tag": "ring-in",
+   "op": "cell",
+   "from": [
+    0,
+    8
+   ],
+   "to": [
+    0,
+    16
+   ]
+  },
+  {
+   "tag": "ring-in",
+   "op": "cell",
+   "from": [
+    1,
+    8
+   ],
+   "to": [
+    1,
+    16
+   ]
+  },
+  {
+   "tag": "ring-in",
+   "op": "cell",
+   "from": [
+    2,
+    8
+   ],
+   "to": [
+    2,
+    16
+   ]
+  },
+  {
+   "tag": "ring-in",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     16
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     2,
+     16
+    ]
+   ],
+   "map": {
+    "#A8F0FF": "#FFFFFF",
+    "#2DE2C4": "#A8F0FF",
+    "#12A5B0": "#2DE2C4"
+   }
+  }
+ ],
+ "bob": {
+  "s": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "d": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "u": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "note_r2": "Gate f4-r2: the walk is drawn by things.py (RING_WALK: a leg lifts three pixels and swings, the head sways a pixel over the leg that stands, the body drops a pixel with both down), not the waddle of thin legs; the side view is three-quarter (a wide ellipse, the phone at its front), so the turn from the front does not blink."
+}

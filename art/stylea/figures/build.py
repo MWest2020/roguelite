@@ -42,11 +42,16 @@ FIGURES = {
     # Phase 2, floor 2.
     "de-projectmanager": "colleague", "de-scrum-master": "colleague", "de-developer": "colleague", "de-programmeur": "colleague",
     "boss-ambitie": "boss", "de-printer": "small",
+    "de-ringlamp": "colleague", "de-melding": "small", "de-zwam": "small",
     # Phase 2, floor 3.
     "de-recruiter": "colleague", "de-jurist": "colleague", "de-moderator": "colleague", "boss-klant": "boss",
+    "de-engagementboer": "colleague", "de-ambassadeur": "colleague",
+    # Phase 2, floor 4.
+    "boss-purpose": "boss",
+    "de-influencer": "colleague", "de-marketeer": "colleague",
 }
 # A figure's own height inside its class's range (the Intern is slight, the Manager tall).
-HEIGHT = {"de-stagiair": 48, "de-jurist": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49, "boss-klant": 65}
+HEIGHT = {"de-ambassadeur": 54, "de-melding": 23, "de-zwam": 27, "de-ringlamp": 54, "de-stagiair": 48, "de-jurist": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49, "boss-klant": 65, "de-influencer": 48}
 ORANGE = ["#FF9F1C", "#FFC56B", "#D9621A", "#ED812D", "#C45623"]
 # Palette colours a figure does not use (it has nothing orange; its skin is the skin ramp's).
 AMBER = ["#C89440", "#D9A51E"]
@@ -56,8 +61,18 @@ SKIP = {"de-klant": ORANGE, "de-stagiair": ORANGE + AMBER, "de-postbode": ORANGE
         "de-developer": ORANGE + AMBER, "de-programmeur": ORANGE + AMBER,
         "vera": ORANGE[:2] + ORANGE[3:4] + ["#7A1848", "#C22670", "#5A1A26", "#9E2A36"],
         "boss-ambitie": ORANGE + AMBER, "de-printer": ORANGE + AMBER,
+        "de-ringlamp": ORANGE, "de-melding": ORANGE, "de-zwam": ORANGE + AMBER,
         "de-recruiter": ORANGE + AMBER + ["#E9C46A", "#C8B48E"], "de-jurist": ORANGE + AMBER,
-        "de-moderator": ORANGE + AMBER, "boss-klant": ORANGE[:2]}
+        "de-moderator": ORANGE + AMBER, "boss-klant": ORANGE[:2],
+        "de-engagementboer": ORANGE[:2], "de-ambassadeur": ORANGE + AMBER,
+        "de-influencer": ORANGE + AMBER, "de-marketeer": AMBER}
+# Phase 2: the Picket Line (boss-picket) is a group (group.py): three "parts", each built as a figure of its own (64 px,
+# a boss's people before the group grows to 68), laid side by side under the banner. A part is no figure of the game:
+# its sheets are read by group.py and removed, it has no entry in figures.json.
+CLASS_HEIGHT["part"] = 64
+CLASS_RANGE["part"] = (60, 68)
+FIGURES.update({"picket-drum": "part", "picket-mega": "part", "picket-green": "part", "boss-picket": "boss"})
+SKIP.update({"picket-drum": ORANGE, "picket-mega": ORANGE + AMBER, "picket-green": ORANGE + AMBER})
 FACINGS = ["s", "d", "u"]
 # Columns past the sixteen of the first sheets (phase 1b, made by rule from the frames beside them):
 # 16 the way into the windup, 17 the windup's second hold drawing (it alternates with column 10
@@ -137,6 +152,8 @@ CYAN = [(0x2D, 0xE2, 0xC4), (0xA8, 0xF0, 0xFF), (0x00, 0xE5, 0xFF), (0x12, 0xA5,
 #   "head_from_idle": ["s"]          1c: rows whose walk (and a boss's moves) take the ready stance's head, not the walk's own
 #   "move_colours": ["#RRGGBB"]      1c: colours a boss's moves sheet may use beyond the main sheet's own (see build_moves)
 #   "drift": {"props": [...], "also": {...}}   1c: what drift.py is told (colours of what is carried; a shade more in a class)
+#   "above": 14                      phase 2: pixels of what is held up above the head (a tablet): the picture is brought to the
+#                                    class height plus this, and `height` is the body's (soles to the top of the head)
 #   "note": what was done by hand, for the provenance
 
 
@@ -827,7 +844,8 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None, main=
     The pictures have no standing pose to measure: the size is the one at which the figure's own
     head (the walk's) fits the front row's windup best; every pose then takes that head, unless
     fixes name it in "move_own_head" (asleep on the floor, the head is another drawing)."""
-    names = sorted(p.stem for p in SRC.glob(f"{fid}-move-*.*"))
+    # (phase 2: an attack may have only its picture with the in-betweens, `<id>-mv-<attack>`, made without a first one)
+    names = sorted({p.stem for p in SRC.glob(f"{fid}-move-*.*")} | {p.stem.replace("-mv-", "-move-", 1) for p in SRC.glob(f"{fid}-mv-*.*")})
     if not names:
         return None
     sprites = {}
@@ -1000,6 +1018,11 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
       {"op": "loose", "at": cell or [cells], "keep": n}          drops every piece not joined to the largest `n` (default 1)
       {"op": "recolour", "at": cell or [cells], "box": box, "map": {"#from": "#to"}}
       {"op": "fill", "at": cell or [cells], "box": box, "colour": "#RRGGBB"}
+      {"op": "cyan_eyes", "at": cell or [cells], "box": box}   phase 2: white eyes of a possessed drawing to the possessed cyan
+      {"op": "screen", "at": cell or [cells], "colours": [...], "low": "#RRGGBB", "band": 0.35, "heart": "#RRGGBB", "gap": bool}
+          phase 2: a held screen's flat white as a slide (a lower band, a heart); "gap" parts it from the head under it
+      {"op": "stripes", "at": cell or [cells], "box": box, "colours": [...], "ramp": [...], "shade": "#RRGGBB", "dark": [...], "every": n}
+          phase 2: the pixels of "colours" in the box striped by rows from their top (a rainbow scarf the reading flattened)
       {"op": "ink", "at": cell or [cells]}                       the outline drawn again after an edit
       {"op": "flip", "at": cell or [cells], "box": box}          a drawing mirrored left to right about the foot point (what
           is carried changes hands); with a box (it must lie evenly about the foot point) only that part
@@ -1013,6 +1036,9 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
       {"op": "rot", "at": cell or [cells], "box": box, "pivot": point, "deg": a, "by": [dx, dy]}   a piece turned about a point
       {"op": "outline", "at": cell or [cells], "box": box}       ink laid round what an edit left bare
       {"op": "eyes", "at": "all"}                                a white core in every flat glowing eye ("all": every cell)
+      {"op": "plaque", "at": cell(s) or "all", "colours": [...], "shade": "#RRGGBB", "min": n, "rows": [...], "key": {...}, "above": y}
+          phase 2: every flat light patch (its middle above row y of the foot point, when given) of those colours (a placard) of at least `min` pixels gets a shade step on its
+          lower and right edge and the small mark `rows` (as "art") laid on its middle, only on the patch's own pixels
     fixes "more": [column, ...] appends columns after the build's own, each a copy of the column named, for ops to
     work into a drawing of its own (a throw, a push-off); fixes "clips" names them, fixes "meta" adds keys to the
     figure's entry in figures.json.
@@ -1146,6 +1172,116 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                 part = view(cell)[y0:y1, x0:x1]
                 for a_, b_ in o["map"].items():
                     part[..., :3][(part[..., :3] == hx(a_)).all(-1) & (part[..., 3] > 0)] = hx(b_)
+        elif kind == "cyan_eyes":
+            # (phase 2: a possessed drawing whose eyes came white: the two highest small pieces of "colours" (eye whites and
+            # greys, a glint of cyan) set in skin get the possessed cyan, their top row "light", the rest "glow"; teeth lie
+            # lower and are left)
+            skin = [hx(c) for c in o.get("skin", ["#E0A07A", "#F6C8A0", "#B88466", "#B8765A", "#AE7450", "#86523A", "#7A4A3A", "#C8B48E", "#FFE4C8"])]
+            eye_c = [hx(c) for c in o.get("colours", ["#F4F1E8", "#DCE6EC", "#FFFFFF", "#99AFBA", "#C4C8CC", "#A8F0FF", "#2DE2C4"])]
+            for cell in cells(o["at"]):
+                v = view(cell)
+                y0, y1, x0, x1 = box_of(o.get("box", [-cw, -ch, cw, ch]))
+                part = v[y0:y1, x0:x1]
+                sk = np.zeros(part.shape[:2], bool)
+                for c in skin:
+                    sk |= (part[..., :3] == c).all(-1) & (part[..., 3] > 0)
+                em = np.zeros(part.shape[:2], bool)
+                for c in eye_c:
+                    em |= (part[..., :3] == c).all(-1) & (part[..., 3] > 0)
+                lab, n = ndi.label(em)
+                found = []
+                for i in range(1, n + 1):
+                    pc = lab == i
+                    ys, xs = np.where(pc)
+                    if not (2 <= pc.sum() <= 32) or ys.max() - ys.min() > 5 or xs.max() - xs.min() > 7:
+                        continue
+                    ring = ndi.binary_dilation(pc) & ~pc
+                    if sk[ring].mean() < 0.4:
+                        continue
+                    found.append((ys.min(), xs.min(), xs.max(), pc))
+                # (eyes come as a pair side by side; a mouth comes alone, lower)
+                pairs = [(a_, b_) for i_, a_ in enumerate(found) for b_ in found[i_ + 1:]
+                         if abs(a_[0] - b_[0]) <= 2 and (b_[1] > a_[2] + 1 or a_[1] > b_[2] + 1) and abs(a_[1] - b_[1]) <= 14]
+                if not pairs:
+                    continue
+                pairs.sort(key=lambda t: min(t[0][0], t[1][0]))
+                for yy, _, _, pc in pairs[0]:
+                    ys, xs = np.where(pc)
+                    part[pc, :3] = hx(o.get("glow", "#2DE2C4"))
+                    first = ys == ys.min()
+                    part[ys[first], xs[first], :3] = hx(o.get("light", "#A8F0FF"))
+        elif kind == "stripes":
+            # (phase 2: what the build's reading flattened into one colour, a striped scarf, striped again by rows: from the
+            # topmost pixel of "colours" in the box down, every "every" rows the next colour of "ramp"; "shade" maps a
+            # darker source colour to the darker ramp "dark")
+            for cell in cells(o["at"]):
+                y0, y1, x0, x1 = box_of(o["box"])
+                part = view(cell)[y0:y1, x0:x1]
+                src = [hx(c) for c in o["colours"]]
+                m = np.zeros(part.shape[:2], bool)
+                for c in src:
+                    m |= (part[..., :3] == c).all(-1) & (part[..., 3] > 0)
+                if not m.any():
+                    continue
+                dark = (part[..., :3] == hx(o["shade"])).all(-1) if o.get("shade") else np.zeros_like(m)
+                every = int(o.get("every", 1))
+                # (each piece of it on its own, from its own top; a stray pixel or two stays as it is)
+                lab, n = ndi.label(m, structure=np.ones((3, 3)))
+                for i in range(1, n + 1):
+                    piece = lab == i
+                    if piece.sum() < int(o.get("min", 6)):
+                        continue
+                    ys = np.where(piece.any(1))[0]
+                    for y in ys:
+                        k = min((y - ys.min()) // every, len(o["ramp"]) - 1)
+                        row = piece[y]
+                        if o.get("cap") and (y - ys.min()) // every >= len(o["ramp"]):
+                            # (a scarf drawn longer than the walk's ends where the walk's does: the rest is the jacket)
+                            part[y, row, :3] = hx(o["cap"])
+                            continue
+                        part[y, row & ~dark[y], :3] = hx(o["ramp"][k])
+                        if o.get("dark"):
+                            part[y, row & dark[y], :3] = hx(o["dark"][min(k, len(o["dark"]) - 1)])
+        elif kind == "screen":
+            # (phase 2: a screen the reading left flat white, the largest piece of "colours" in the cell, gets a slide:
+            # its lower "band" share in "low", a heart ("heart" colour) in the middle of the rest when it fits; "gap": the
+            # first row under the screen's frame that is not the frame taken out across the screen's width, so a held
+            # screen stays a shape of its own in a white hit frame)
+            HEART = [".X.X.", "XXXXX", ".XXX.", "..X.."]
+            for cell in cells(o["at"]):
+                v = view(cell)
+                src = [hx(c) for c in o.get("colours", ["#FFFFFF", "#F4F1E8"])]
+                m = np.zeros(v.shape[:2], bool)
+                for c in src:
+                    m |= (v[..., :3] == c).all(-1) & (v[..., 3] > 0)
+                lab, n = ndi.label(m)
+                if n == 0:
+                    continue
+                sizes = ndi.sum(m, lab, range(1, n + 1))
+                k = int(np.argmax(sizes)) + 1
+                if sizes[k - 1] < int(o.get("min", 30)):
+                    continue
+                ys, xs = np.where(lab == k)
+                y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+                scr = lab == k
+                band = int(round((y1 - y0 + 1) * float(o.get("band", 0.35))))
+                if o.get("low") and band > 0:
+                    low = scr.copy()
+                    low[:y1 + 1 - band] = False
+                    v[low, :3] = hx(o["low"])
+                if o.get("heart") and (x1 - x0 + 1) >= 7 and (y1 - y0 + 1 - band) >= 5:
+                    hx0 = (x0 + x1) // 2 - 2
+                    hy0 = y0 + max((y1 - band - y0 + 1 - 4) // 2, 0)
+                    for dy, line in enumerate(HEART):
+                        for dx, ch_ in enumerate(line):
+                            if ch_ == "X" and scr[hy0 + dy, hx0 + dx]:
+                                v[hy0 + dy, hx0 + dx, :3] = hx(o["heart"])
+                if o.get("gap"):
+                    y = y1 + 1
+                    while y < v.shape[0] and (v[y, x0:x1 + 1, :3].sum(-1) < 240).mean() > 0.6 and (v[y, x0:x1 + 1, 3] > 0).mean() > 0.6:
+                        y += 1
+                    if y < v.shape[0] and y - y1 <= 4:
+                        v[y, x0:x1 + 1] = 0
         elif kind == "fill":
             for cell in cells(o["at"]):
                 y0, y1, x0, x1 = box_of(o["box"])
@@ -1237,6 +1373,33 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                             lr = a_[y, max(x - 2, 0):x].any() and a_[y, x + 1:x + 3].any()
                             if ud or lr:
                                 v[y, x] = piece[j, i]
+        elif kind == "plaque":
+            pc = np.array([hx(c) for c in o["colours"]])
+            shade = np.array(hx(o["shade"]), np.uint8)
+            for cell in cells(o["at"]):
+                v = view(cell)
+                m = (v[..., 3] > 0) & (v[..., :3][..., None, :] == pc[None, None]).all(-1).any(-1)
+                lab, n = ndi.label(m)
+                for i in range(1, n + 1):
+                    comp = lab == i
+                    if comp.sum() < int(o.get("min", 12)):
+                        continue
+                    if "above" in o and np.nonzero(comp)[0].mean() - foot[1] > float(o["above"]):
+                        continue
+                    right = np.zeros_like(comp)
+                    right[:, :-1] = comp[:, 1:]
+                    below = np.zeros_like(comp)
+                    below[:-1] = comp[1:]
+                    v[..., :3][comp & (~right | ~below)] = shade
+                    ys, xs = np.nonzero(comp)
+                    rows = o.get("rows", [])
+                    if rows:
+                        cy, cx = int(round(ys.mean())) - len(rows) // 2, int(round(xs.mean())) - len(rows[0]) // 2
+                        for dy, line in enumerate(rows):
+                            for dx, ch_ in enumerate(line):
+                                yy, xx = cy + dy, cx + dx
+                                if ch_ != "." and 0 <= yy < ch and 0 <= xx < cw and comp[yy, xx]:
+                                    v[yy, xx, :3] = hx(o["key"][ch_]) if ch_ != "#" else INK
         elif kind == "rot":
             # (a piece turned about a point, "deg" clockwise on the screen; nearest pixel, so keep it to limbs)
             import math
@@ -1378,6 +1541,22 @@ def waddle(stand, cfg, facing):
     return out
 
 
+def hover(stand, cfg):
+    """Phase 2: the walk of a thing that floats (class "small": the Notification), made by rule from its standing pose:
+    the whole drawing bobs up and down by whole pixels (fixes "float": {"bob": [rows up per frame, eight of them]}), so
+    nothing of it changes from frame to frame. The frames are as tall as the stance plus the highest bob; the lowest row
+    stays the ground line (the shadow's), the thing above it."""
+    bob = [int(v) for v in cfg.get("bob", [0, 1, 1, 2, 2, 1, 1, 0])]
+    h, w = stand.shape[:2]
+    top = max(bob)
+    out = []
+    for b in bob:
+        f = np.zeros((h + top, w + 2, 4), np.uint8)
+        f[top - b:top - b + h, 1:w + 1] = stand
+        out.append(f)
+    return out
+
+
 def build_figure(fid, palette, check):
     cls = FIGURES[fid]
     fx_path = HERE / "fixes" / f"{fid}.json"
@@ -1396,10 +1575,17 @@ def build_figure(fid, palette, check):
     # back warm would land on the hero's orange).
     palette = np.array([c for c in palette if "#%02X%02X%02X" % tuple(c) not in set(SKIP.get(fid, []) + fx.get("skip", []))], np.uint8)
     target = HEIGHT.get(fid, CLASS_HEIGHT[cls])
+    # Phase 2: what is held up above the head (fixes "above": pixels, the Chief Purpose Officer's tablet) is not part of
+    # the standing height: the picture is brought to the height of the body plus it, and `height` is the body's.
+    above = int(fx.get("above", 0))
+    target += above
     # One factor per picture, from the side row's standing height (the model keeps one scale a picture).
     h_walk = stand_height(walk[0] + walk[1] + walk[2])
     h_act = int(np.median([act[r][0].shape[0] for r in range(3)] + [act[r][7].shape[0] for r in range(3)]))
     fw, fa = target / h_walk, target / h_act
+    if above and fx.get("act_body"):
+        # (the action sheet's standing poses came without what is held above the head: they are the body alone)
+        fa = (target - above) / h_act
 
     def scale(s, f):
         return crop(resize_axis(resize_axis(s, f, 0), f, 1))
@@ -1695,6 +1881,13 @@ def build_figure(fid, palette, check):
                 cols[r][k] = ink(made[k], palette)
                 at_x[(r, k)] = at_x.get((r, 8), body_x(cols[r][8])) + 1
         notes.append("walk by rule (waddle) from the standing pose")
+    if "float" in fx:
+        for r, facing in enumerate(FACINGS):
+            made = hover(cols[r][8], fx["float"])
+            for k in range(8):
+                cols[r][k] = ink(made[k], palette)
+                at_x[(r, k)] = at_x.get((r, 8), body_x(cols[r][8])) + 1
+        notes.append("walk by rule (float) from the standing pose")
     # One face for a row (1c): where the walk's head is another drawing than the ready stance's (a lighter face, other
     # shading), the walk takes the stance's head; a boss's moves take it too (build_moves). fixes "head_from_idle": ["s"].
     for facing in fx.get("head_from_idle", []):
@@ -1779,7 +1972,7 @@ def build_figure(fid, palette, check):
     (OUT / "figures").mkdir(parents=True, exist_ok=True)
     sheet.save(OUT / "figures" / f"{fid}.png", optimize=True)
     heights = [int(np.median([cols[r][c].shape[0] for c in (2, 6, 8)])) for r in range(3)]
-    stand = int(np.median(heights))
+    stand = int(np.median(heights)) - above
     # The stride: how far the feet are apart at a contact against a passing frame, over four frames.
     def feet_w(s):
         a = s[..., 3] > 0
@@ -1796,6 +1989,8 @@ def build_figure(fid, palette, check):
             "stride": stride, "facings": FACINGS,
             "clips": {"walk": list(range(8)), "idle": [8, 9], "wind": [16, 10] if cls == "hero" else [16, 10, 17, 23, 24], "strike": [11, 19, 20, 12], "recover": [21], "hit": [13, 22, 18], end: [14, 15]}}
     meta["clips"].update(fx.get("clips", {}))
+    if above:
+        meta["above"] = above
     # (what else the engine is told about this figure: a clip of one row, "clips_u", the throw's split line)
     meta.update(fx.get("meta", {}))
     if cls != "hero":
@@ -1939,13 +2134,37 @@ def main():
                     "and moves in the figure's own layout), `variants` (corruption stage -> skin) and `phase` ({below, skin}: a "
                     "boss's look under that share of its hit points).")
     data.setdefault("figures", {})
+    # (phase 2: a group is built after its parts, group.py; asking for a group builds its parts first)
+    import group as group_mod
+    order = []
     for fid in (args or FIGURES):
+        for p in group_mod.GROUPS.get(fid, {}).get("parts", []):
+            if p not in order:
+                order.append(p)
+        if fid not in order:
+            order.append(fid)
+    parts_meta = {}
+    for fid in order:
+        if fid in group_mod.GROUPS:
+            if not all(p in parts_meta for p in group_mod.GROUPS[fid]["parts"]):
+                print(f"{fid}: its parts are not all there")
+                continue
+            gfx = HERE / "fixes" / f"{fid}.json"
+            data["figures"][fid] = group_mod.compose(fid, parts_meta, json.loads(gfx.read_text()) if gfx.exists() else {})
+            grow_figure(fid, data["figures"][fid])
+            if check:
+                write_check(fid, Image.open(OUT / data["figures"][fid]["sheet"]).convert("RGBA"), data["figures"][fid], check)
+            continue
         if not list(SRC.glob(f"{fid}-walk.*")) or not list(SRC.glob(f"{fid}-act.*")):
             print(f"{fid}: no pictures yet")
             continue
-        data["figures"][fid] = build_figure(fid, palette, check)
+        meta = build_figure(fid, palette, check)
+        if FIGURES[fid] == "part":
+            parts_meta[fid] = meta
+            continue
+        data["figures"][fid] = meta
         grow_figure(fid, data["figures"][fid])
-    data["figures"] = {k: data["figures"][k] for k in FIGURES if k in data["figures"]}
+    data["figures"] = {k: data["figures"][k] for k in FIGURES if k in data["figures"] and FIGURES[k] != "part"}
     path.write_text(json.dumps(data, indent=1) + "\n")
     # Phase 2: the skins made by rule from the finished sheets (corruption stage 1, a boss's late phase).
     import skins
@@ -1953,10 +2172,15 @@ def main():
     if check:
         # One palette and one skin ramp per figure, across its sheets (drift.py): the build fails on drift.
         import drift
-        bad = sum(drift.check(fid, data["figures"][fid]) for fid in (args or FIGURES) if fid in data["figures"])
+        # (a group is checked through its parts, one person each: the group's own frames hold three skins and a banner)
+        bad = sum(drift.check(fid, data["figures"][fid]) for fid in order if fid in data["figures"] and "group" not in data["figures"][fid])
+        bad += sum(drift.check(fid, m) for fid, m in parts_meta.items())
         print("drift: %d frame(s) flagged" % bad if bad else "drift: clean")
-        if bad:
-            raise SystemExit(1)
+    for gid in group_mod.GROUPS:
+        if gid in order:
+            group_mod.remove_parts(data, gid)
+    if check and bad:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
