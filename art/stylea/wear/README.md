@@ -58,6 +58,23 @@ Beyond the first design:
 - A hand anchor that lies on a shoe (a frame where the build found no hand) is held at the hip
   by `wear.gd` (`HAND_LOW`); `check.py` lists those frames.
 
+After the third quality gate (29 Dec 2026):
+
+- **`also`**: more rows of cells drawn with a piece, each with its own anchor and depth. What is
+  carried on the back is behind the figure from the front; its strap over the chest (or two
+  shoulder straps, a cape's collar) is an `also` row in front, so no piece shows only from behind.
+- **Not mirrored in the front and back rows.** A mirrored front frame is the same pose with the
+  arms swapped; a piece keeps its side of the screen there (the keyboard its shoulder, a mug its
+  hand: the hands' anchors are swapped instead). From the side a piece turns with the figure.
+- **The side walk's hands are smoothed** in `wear.gd` (`_anchors_of`): each hand's path over the
+  walk's columns is replaced by its mean and first harmonic. Read off the sheets, the side rows
+  of Hank, Jonathan and Vera hop (the far hand is hidden half the time); Mike's are fine.
+- **Held pieces** are 9 to 12 pixels, with two pixels of fingers (`3`, `4`) over the grip, drawn
+  reaching right from the grip and mirrored where the hand is on the other side of the screen
+  (`pieces_hands.held`); flat things have their own cell from the side.
+- **Head pieces sit in the hair** (two to three rows under its top, a dark row under a brim).
+- **Dark pieces** have a lighter rim on the top-left edge and one accent colour.
+
 ## Rules (docs/reference/style-a.md)
 
 Palette colours only (`lib.LEGEND` refuses others), alpha 0 or 255, cells in multiples of 4, an

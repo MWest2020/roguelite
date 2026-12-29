@@ -197,3 +197,56 @@ def turned(c: "Cell", degrees: float) -> "Cell":
 def moved(c: "Cell", dx: int, dy: int) -> "Cell":
     """The same drawing with its anchor elsewhere: the drawing lands (dx, dy) further."""
     return Cell(c.a, (c.anchor[0] - dx, c.anchor[1] - dy), c.bare, c.outline)
+
+
+def quarter(c: "Cell", turns: int = 1) -> "Cell":
+    """A drawing turned by quarter turns (counter-clockwise), pixel for pixel."""
+    a = c.a
+    x, y = c.anchor
+    for _ in range(turns % 4):
+        h, w = a.shape[:2]
+        a = np.rot90(a)
+        x, y = y, w - 1 - x
+    return Cell(a.copy(), (x, y), None, c.outline)
+
+
+def over(base: "Cell", top: "Cell") -> "Cell":
+    """Two drawings as one: `top` laid over `base`, anchor on anchor."""
+    left = max(base.anchor[0], top.anchor[0])
+    up = max(base.anchor[1], top.anchor[1])
+    w = left + max(base.a.shape[1] - base.anchor[0], top.a.shape[1] - top.anchor[0])
+    h = up + max(base.a.shape[0] - base.anchor[1], top.a.shape[0] - top.anchor[1])
+    a = np.zeros((h, w, 4), np.uint8)
+    bare = np.zeros((h, w), bool)
+    for c in (base, top):
+        x0, y0 = left - c.anchor[0], up - c.anchor[1]
+        m = c.a[..., 3] > 0
+        a[y0:y0 + c.a.shape[0], x0:x0 + c.a.shape[1]][m] = c.a[m]
+        bare[y0:y0 + c.a.shape[0], x0:x0 + c.a.shape[1]] |= c.bare
+    return Cell(a, (left, up), bare, base.outline)
+
+
+def lean(c: "Cell", every: int, to: int = 1) -> "Cell":
+    """A tall drawing leaning: one pixel further (`to`: +1 right, -1 left) for every `every`
+    rows above its lowest row. The ends stay flat, every row keeps its own pixels."""
+    h, w = c.a.shape[:2]
+    steps = (h - 1) // every
+    a = np.zeros((h, w + steps, 4), np.uint8)
+    ax = c.anchor[0]
+    for y in range(h):
+        k = (h - 1 - y) // every
+        x0 = k if to > 0 else steps - k
+        a[y, x0:x0 + w] = c.a[y]
+        if y == c.anchor[1]:
+            ax = c.anchor[0] + x0
+    return Cell(a, (ax, c.anchor[1]), None, c.outline)
+
+
+def stroke(w: int, h: int, pts: list, letters: str, anchor: tuple, outline: bool = True) -> "Cell":
+    """A band along a line of points, one pixel per letter wide (a strap: "67")."""
+    a = canvas(w, h)
+    for i, letter in enumerate(letters):
+        img = Image.new("L", (w, h), 0)
+        ImageDraw.Draw(img).line([(x, y + i) for x, y in pts], fill=255, width=1)
+        a[np.asarray(img) > 0] = (*RGB[letter], 255)
+    return Cell(a, anchor, None, outline)

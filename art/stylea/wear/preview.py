@@ -13,16 +13,49 @@ import lib
 FACINGS = ["s", "d", "u"]
 
 
-def _point(anchors, name, row, col, foot=(0, 0)):
+def _point(anchors, name, row, col, foot=(0, 0), swap=False):
     if name == "foot":
         return tuple(foot)
     if isinstance(name, list):
-        pts = [_point(anchors, n, row, col, foot) for n in name]
+        pts = [_point(anchors, n, row, col, foot, swap) for n in name]
         return (int(np.floor(sum(p[0] for p in pts) / len(pts))), int(np.floor(sum(p[1] for p in pts) / len(pts))))
-    x, y = anchors[name][row][col]
-    if name.endswith("_hand") and y - anchors["torso"][row][col][1] > 14:
-        y = anchors["torso"][row][col][1] + 8      # (wear.gd HAND_LOW, HAND_REST)
-    return (x, y)
+    if swap and name.endswith("_hand"):
+        name = "right_hand" if name == "left_hand" else "left_hand"
+    return tuple(anchors[name][row][col])
+
+
+def _round(v: float) -> int:
+    """Godot's roundf: halves away from zero."""
+    return int(np.floor(abs(v) + 0.5) * (1 if v >= 0 else -1))
+
+
+def fixed_anchors(fig: dict) -> dict:
+    """wear.gd `_anchors_of`: hands off the shoes, and the side walk's hands on a smooth swing."""
+    import copy
+    import math
+    src = fig["anchors"]
+    out = copy.deepcopy(src)
+    for hand in ("left_hand", "right_hand"):
+        for row in FACINGS:
+            pts, chest = out[hand][row], src["torso"][row]
+            for c in range(len(pts)):
+                if pts[c][1] - chest[c][1] > 14:
+                    pts[c] = [pts[c][0], chest[c][1] + 8]
+        side, chest = out[hand]["s"], src["torso"]["s"]
+        walk = fig.get("clips_s", fig["clips"]).get("walk", [])
+        n = len(walk)
+        if n < 4:
+            continue
+        rel = [(side[c][0] - chest[c][0], side[c][1] - chest[c][1]) for c in walk]
+        fit = []
+        for d in (0, 1):
+            mean = sum(r[d] for r in rel) / n
+            a = sum(r[d] * math.cos(math.tau * k / n) for k, r in enumerate(rel)) * 2 / n
+            b = sum(r[d] * math.sin(math.tau * k / n) for k, r in enumerate(rel)) * 2 / n
+            fit.append([mean + a * math.cos(math.tau * k / n) + b * math.sin(math.tau * k / n) for k in range(n)])
+        for k, c in enumerate(walk):
+            side[c] = [_round(chest[c][0] + fit[0][k]), _round(chest[c][1] + fit[1][k])]
+    return out
 
 
 def compose(fig: dict, sheet: Image.Image, hero: str, wear: dict, textures: dict, worn: list, row: str, col: int, left: bool, pad: int = 16) -> Image.Image:
@@ -40,32 +73,40 @@ def compose(fig: dict, sheet: Image.Image, hero: str, wear: dict, textures: dict
         body.alpha_composite(cell, (ox - (cw - fx), oy - fy))
     else:
         body.alpha_composite(cell, (ox - fx, oy - fy))
+    anchors = fig.get("_fixed") or fig.setdefault("_fixed", fixed_anchors(fig))
+    steady = left and row != "s"
     if col not in wear.get("bare_columns", []):
         for key, d in wear["pieces"].items():
             if key not in worn or hero in d.get("baked", []):
                 continue
             over = d.get("at", {}).get(str(col), {})
-            if row in over.get("hide", d.get("hide", [])):
-                continue
-            layer = back if row in over.get("behind", d.get("behind", [])) else front
             if d.get("sheet"):
+                if row in d.get("hide", []):
+                    continue
                 t = textures[f"{key}-{hero}"]
                 c = t.crop((col * cw, ri * ch, (col + 1) * cw, (ri + 1) * ch))
                 if left:
                     c = c.transpose(Image.FLIP_LEFT_RIGHT)
-                layer.alpha_composite(c, (ox - (cw - fx) if left else ox - fx, oy - fy))
+                front.alpha_composite(c, (ox - (cw - fx) if left else ox - fx, oy - fy))
                 continue
-            px, py = _point(fig["anchors"], over.get("anchor", d.get("anchor", d["zone"])), row, col, (fx, fy))
             w, h = d["cell"]
             n = d.get("nudge", {}).get(hero, {}).get(row, [0, 0])
-            x = px - fx + n[0] - d["origin"][0]
-            y = py - fy + n[1] - d["origin"][1]
             t = textures.get(f"{key}-{hero}", textures[key])
-            c = t.crop((ri * w, over.get("row", 0) * h, (ri + 1) * w, (over.get("row", 0) + 1) * h))
-            if left:
-                c = c.transpose(Image.FLIP_LEFT_RIGHT)
-                x = -x - w
-            layer.alpha_composite(c, (ox + x, oy + y))
+            layers = [over] + ([] if "row" in over else d.get("also", []))
+            for layer in layers:
+                if row in layer.get("hide", d.get("hide", [])):
+                    continue
+                target = back if row in layer.get("behind", d.get("behind", [])) else front
+                px, py = _point(anchors, layer.get("anchor", d.get("anchor", d["zone"])), row, col, (fx, fy), steady)
+                x = px - fx + n[0] - d["origin"][0]
+                y = py - fy + n[1] - d["origin"][1]
+                c = t.crop((ri * w, layer.get("row", 0) * h, (ri + 1) * w, (layer.get("row", 0) + 1) * h))
+                if steady:
+                    x = fx - 1 - px - n[0] - d["origin"][0]
+                elif left:
+                    c = c.transpose(Image.FLIP_LEFT_RIGHT)
+                    x = -x - w
+                target.alpha_composite(c, (ox + x, oy + y))
     out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     out.alpha_composite(back)
     out.alpha_composite(body)

@@ -82,7 +82,7 @@ def main() -> int:
             continue
         a = picture(f"{key}.png")
         cw, ch = d["cell"]
-        rows = 1 + max([int(o.get("row", 0)) for o in d.get("at", {}).values()] + [0])
+        rows = 1 + max([int(o.get("row", 0)) for o in list(d.get("at", {}).values()) + d.get("also", [])] + [0])
         if a is not None:
             if a.shape[1] != cw * 3 or a.shape[0] != ch * rows:
                 errors.append(f"{key}.png: {a.shape[1]}x{a.shape[0]}, wear.json says 3 x {rows} cells of {cw}x{ch}")
@@ -93,7 +93,7 @@ def main() -> int:
         # (the origin may lie outside the cell: a piece that hangs beside its anchor; not far)
         if not (-48 <= d["origin"][0] <= cw + 48 and -48 <= d["origin"][1] <= ch + 48):
             errors.append(f"{key}: origin {d['origin']} far outside its cell")
-        names = [d.get("anchor", d.get("zone", ""))] + [o["anchor"] for o in d.get("at", {}).values() if "anchor" in o]
+        names = [d.get("anchor", d.get("zone", ""))] + [o["anchor"] for o in list(d.get("at", {}).values()) + d.get("also", []) if "anchor" in o]
         for name in names:
             for n in (name if isinstance(name, list) else [name]):
                 if n == "foot":

@@ -1,46 +1,56 @@
-"""What is held: one picture per piece, its grip on the hand's anchor (the hand's middle). From
-behind a held thing is drawn behind the figure. From the side both hands' pieces are in front:
-facing right the left arm is the far one and often behind the body, and a piece drawn behind
-there would not show at all while the hero stands ("a wearable should show")."""
+"""What is held: 9 to 12 pixels large, its grip on the hand's anchor (the hand's middle), two
+pixels of fingers drawn over it there (`3`, `4`: the skin steps all four heroes share), so it
+reads as held and not as floating by the hip. Flat things (a binder, a clipboard, a laptop) have
+their own cell seen from the side. From behind a held thing is drawn behind the figure. From the
+side both hands' pieces are in front: facing right the left arm is the far one and often behind
+the body, and a piece drawn behind there would not show at all while the hero stands."""
 from lib import G, moved
 
-LEFT = ["u"]
-RIGHT = ["u"]
+BEHIND = ["u"]
 
 
-def held(key, cell, behind, dx=0, dy=0, **more):
-    c = moved(cell, dx, dy) if dx or dy else cell
-    return {"key": key, "behind": behind, "rows": [{"s": c, "d": c, "u": c}], **more}
+def held(key, cell, side=None, hand="right", **more):
+    """A piece's three cells. Its drawing has the grip at its left and reaches right: forward
+    from the side; from the front the right hand is on the left of the screen and the piece
+    must reach outward, so the drawing is mirrored there (and for the left hand from behind)."""
+    s = cell if side is None else side
+    out = cell.mirrored()
+    d, u = (out, cell) if hand == "right" else (cell, out)
+    return {"key": key, "behind": BEHIND, "rows": [{"s": s, "d": d, "u": u}], **more}
 
 
 # ------------------------------------------------------------------ right hand
 STAPLER = G("""
-.ddddddd.
-dDrrrrrqd
-.qrrrrqq.<
-.SSSSSSt.
-.dddddd..
-   ^
+.ddddddddd.
+dRRRRRRRRqd
+drrrr33rrqd<
+.qqqq34qqq.
+.SSSSSSSSt.
+.TTTTTTTT..
+     ^
 """)
 RULER = G("""
-..S
-.Ss
-.sT
-.Ss
-.sT
-.Ss
-.sT
-.Ss
-.sT
-.Ss
-.sT<
-.Ss
-.tT
+.SS.
+SsdT
+SssT
+SsdT
+SssT
+SsdT
+SssT
+SsdT
+SssT
+SsdT
+SssT
+33sT<
+34dT
+.sT.
  ^
 """)
 POINTER = G("""
 .r.
 rRr
+.r.
+.S.
 .S.
 .S.
 .S.
@@ -49,350 +59,475 @@ rRr
 .s.
 .s.
 .t.
-.t.
-.d.<
-.d.
+33.<
+34.
 .d.
  ^
 """)
 BINDER = G("""
-uaaaaaau
-uaPPPaaU
-uaaaaaaU
-uaaaaaaU<
-uaaaaaaU
-uSaaaaaU
-uaaaaaaU
-uUUUUUUU
-   ^
+uaaaaaaaaU
+uaPPPPaaaU
+uaPddPaaaU
+uaPPPPaaaU
+uaaaaaaaaU
+33aaaaaaaU<
+34aaaaaaaU
+uAaaaaaaaU
+uaaaaaaaaU
+uUUUUUUUUU
+^
 """)
-CUTTER = G("""
-........S
-.......Ss
-......Ss.
-.....Ss..
-....Ss...
-...Ss....
-.6Ss.....
-666t.....<
-E6E......
-.E.......
+BINDER_S = G("""
+uaaU
+uPaU
+uPaU
+uaaU
+33aU<
+34aU
+uAaU
+uaaU
+uUUU
  ^
 """)
+CUTTER = G("""
+.........SS
+........SsT
+.......SsT.
+......SsT..
+.....SsT...
+....SsT....
+...SsT.....
+.33sT......<
+.34T.......
+666........
+E6.........
+  ^
+""")
 HANDSET = G("""
-.RRRr....
-Rrrrrq...
-Rrqq.....
-.rq......<
-.rq......
-Rrqq.....
-Rrrrrq.d.
-.qqqq.d.d
-.......d.
+.RRRr.
+RrrrrQ
+RrrqQ.
+.rq...
+.33...<
+.34...
+.rq...
+RrrqQ.
+RrrrrQ
+.qqqqd
+....d.d
+.....d.
   ^
 """)
 LASSO = G("""
-..aaaaa..
-.a.....a.
-a.......a
-a.......a
-.a.....a.
-..aaaaa..
-....u....
-....u....<
-....u....
-    ^
+...aaaaa...
+..aA...aa..
+.aA.....au.
+.a.......u.
+.a.......u.
+.aa.....au.
+..aa...uu..
+...aauuu...
+.....a.....
+.....33....<
+.....34....
+      ^
 """)
 BADGEREEL = G("""
-.ddd.
-d5S5d<
-.ddd.
-..t..
-..t..
-.PPP.
-.PaP.
-.PPP.
-  ^
+..ttt..
+.tSSsT.
+.tSdsT.
+..33T..<
+..34...
+...t...
+...t...
+.PPPPP.
+.PaaPP.
+.PaaPP.
+.PddPP.
+.PPPPw.
+   ^
 """)
 UMBRELLA = G("""
-.d.
-.d.
-dDd
-dDd
-dDd
-dDd
-dDd
-dDd
-dDd
-.d.
-.6.<
-.6.
-.66
- ^
+..S..
+..S..
+.AaU.
+.AaU.
+AaauU
+AaauU
+AaauU
+AaauU
+AaauU
+.AaU.
+.AaU.
+..d..
+.33..<
+.34..
+..6..
+..66.
+  ^
 """)
 GOLFBROLLY = G("""
-.d.
-.d.
-rPr
-rPr
-rPr
-rPr
-rPr
-rPr
-rPr
-rPr
-.d.
-.6.<
-.6.
-.66
- ^
+..S..
+..S..
+.RPq.
+.RPq.
+RrPrq
+RrPrq
+RrPrq
+RrPrq
+RrPrq
+RrPrq
+.RPq.
+.RPq.
+..d..
+.33..<
+.34..
+..6..
+..66.
+  ^
 """)
 SWIVEL = G("""
-.tttttt.
-tSssssTt
-tssssstT
-tsssssTT
-.TTTTTT.
-...55...<
-.tttttT.
-...55...
-.5.55.5.
-d..dd..d
-   ^
+.tttttttt.
+tSssssssTt
+tSssssssTT
+33ssssssTT<
+34ssssssTT
+.TTTTTTTT.
+....55....
+.tttttttT.
+....55....
+.5..55..5.
+d5..dd..5d
+^
 """)
 CHARGER = G("""
-.SSS.
-SPPPs<
-SPPws
-.sss.
-..5..
-..5.5
-...5.
-  ^
+.SSSSS..
+SPPPPws.
+SPPlPws.
+33PPPws.<
+34wwwws.
+.sssss..
+...5....
+...5.55.
+....5..5
+^
 """)
 TRAVELMUG = G("""
-.ddd.
-dtttd
-SsstT<
-SsstT
-SsstT
-.sst.
-  ^
+.dddd.
+dTTTTd
+SSsstT
+SSsstT
+33sstT<
+34sstT
+SSsstT
+SnnnnT
+.sstt.
+^
 """)
 PLANT = G("""
-.m.l.m.
-mlmmlmm
-.mmMmm.
-..nnn..<
-..nNN..
-..NNN..
-   ^
-""")
-CLIPBOARD = G("""
-..ttt..
-6PPPPP6
-6PdddP6
-6PPPPP6<
-6PddPP6
-6PPPPP6
-6666666
-   ^
-""")
-TAPEDISP = G("""
-.ttt....
-tYYYtt..
-tYgYttT.<
-tttttTTS
-.TTTTTT.
-   ^
-""")
-HOLEPUNCH = G("""
-.....tt.
-..tttSSt
-ttSSSSt.<
-dSsssssT
-.TTTTTT.
-   ^
-""")
-NUMPAD = G("""
-dddddd
-dPdPdP
-dddddd<
-dPdPdP
-dddddd
-dPdPPP
-dddddd
+..m.L.m..
+.mlmlmlm.
+mlLmlmLlm
+.mmlMlmm.
+..mMmMm..
+..nnnnn..
+.33nnnN..<
+.34nNNN..
+..nNNN...
   ^
 """)
+CLIPBOARD = G("""
+...ttt...
+.6tSStT6.
+6PPPPPPP7
+6PdddddP7
+6PPPPPPP7
+33ddddPP7<
+34PPPPPP7
+6PdddPPP7
+6PPPPPPP7
+.6777777.
+^
+""")
+CLIPBOARD_S = G("""
+.t.
+6P7
+6P7
+6P7
+33.<
+34.
+6P7
+6P7
+.7.
+^
+""")
+TAPEDISP = G("""
+..YYYY....
+.YyggyY...
+tYg..gytT.
+33ygggtTTS<
+34tttttTTT
+.TTTTTTTT.
+^
+""")
+HOLEPUNCH = G("""
+......ttt.
+...tttSSSt
+.ttSSSSst.
+33ssssssTT<
+34SSSSSSsT
+.TTTTTTTT.
+^
+""")
+NUMPAD = G("""
+dddddddd
+dPPdPPdP
+dPPdPPdP
+dddddddd
+33PdPPdP<
+34PdPPdP
+dddddddd
+dPPdPPPP
+dPPdPPPP
+dDDDDDDD
+^
+""")
+NUMPAD_S = G("""
+5P
+5P
+5d
+33<
+34
+5d
+5P
+5P
+5D
+^
+""")
 SPLITKEYS = G("""
-ddddd.ddddd
-dPdPd.dPdPd
-ddddd.ddddd<
-dPdPd.dPdPd
-ddddd.ddddd
-     ^
+ddddd...ddddd
+dPdPd...dPdPd
+dPdPd555dPdPd
+ddd33...ddddd<
+dPd34...dPdPd
+dDDDd...dDDDD
+   ^
 """)
 TRAY = G("""
-.SSSSSSSSSS.
-StttttttttsT<
-.TTTTTTTTTT.
-     ^
+.SSSSSSSSSSSS.
+33sssssssssstT<
+34TTTTTTTTTTT.
+^
 """)
 MONITORARM = G("""
-ttttttt
-tDaDADt
-tDaaDDt
-tTTTTTT
-...S...
-...Ss..<
-....s..
-...sT..
+tttttttttt
+tDaaAaaaDT
+tDaAaaaaDT
+tDaaaaaaDT
+tDDDDDDDDT
+.TTTTTTTT.
+....Ss....
+....sS....
+...33.....<
+...34.....
+....Ss....
    ^
 """)
 FLIPCHART = G("""
-ttttttt
-tPPPPPt
-tPrrPPt
-tPPPPPt
-tPaaaPt
-tPPPPPt<
-ttttttt
-..t.t..
-.t...t.
-   ^
+ttttttttt
+tPPPPPPPT
+tPrrrPPPT
+tPPPPPPPT
+tPaaaaPPT
+tPPPPPPPT
+tPyyPPPPT
+tTTTTTTTT
+...t.t...
+..33..t..<
+..34..t..
+..t....t.
+.t.....t.
+  ^
 """)
 LAPTOP = G("""
-dddddddddd
-d5aaAaaa5d
-d5aaaAaa5d
-d5aaaaaa5d<
-dddddddddd
-SsssssssstT
-.TTTTTTTTT.
-    ^
+dddddddddddd
+dDaaaAaaaaDd
+dDaaAaaaaaDd
+dDaaaaaaaaDd
+dDaaaaaaaaDd
+dddddddddddd
+33ssssssssstT<
+34TTTTTTTTTT.
+^
+""")
+LAPTOP_S = G("""
+......t
+.....tA
+....ta.
+...ta..
+..ta...
+33sssT.<
+34TTT..
+^
 """)
 
 # ------------------------------------------------------------------ left hand
 TEACUP = G("""
-.PPPPP..
-PP666PPP
-.PPPPP.P<
-.PwwwPP.
-..www...
-   ^
-""")
-MUG = G("""
-aaaaa..
-a666aaa
-aaaau.a<
-aaaauu.
-uuuuu..
-  ^
-""")
-PAPERPLANE = G("""
-......PP
-....PPPw
-..PPPPw.
-PPPPPw..<
-..wwPw..
-....ww..
-   ^
-""")
-DUCK = G("""
-..yyy..
-.yy#yoo
-.yyyy..
-yYyyyy.<
-yyyygy.
-.gggg..
-   ^
-""")
-RUBBERBANDS = G("""
-.rr.aa.
-r..ra.a
-r.yyy.a<
-.ry.ya.
-..yyy..
-   ^
-""")
-TAPEROLL = G("""
-.YYYY.
-Yyyyyg
-Yy..yg<
-Yy..yg
-YyyyyG
-.gggG.
-  ^
-""")
-STAPLEGUN = G("""
-ooooooon
-onnnnnnN
-.Sdd....<
-.dd.....
-.dd.....
+.PPPPPP..
+P666666PP
+PP6666P.P
+.33PPPPP.<
+.34wwww..
+PPPPPPPPw
+.wwwwwww.
  ^
 """)
+MUG = G("""
+.aaaaaa..
+aA6666aaa
+aAaaaau.a
+33aaaau.a<
+34aaaauu.
+aAaaaau..
+.uuuuu...
+^
+""")
+PAPERPLANE = G("""
+........PPP
+.....PPPPPw
+..PPPPPPPw.
+PPPPPP33w..<
+..wwPP34...
+....wPw....
+.....ww....
+      ^
+""")
+DUCK = G("""
+...yyyy..
+..yYyy#oo
+..yyyyoo.
+.yyyyy...
+yYyyyyyy.
+yy33yyygy<
+yy34yygg.
+.yggggg..
+  ^
+""")
+RUBBERBANDS = G("""
+..rray..
+.rayrayy
+ryarryay
+ay33ayra<
+ra34yary
+yaryarya
+.yraray.
+  ^
+""")
+TAPEROLL = G("""
+..YYYYY..
+.YyyyyyG.
+YyyggyygG
+Yyg..gygG
+33g..gygG<
+34yggyygG
+.YyyyygG.
+..gGGGG..
+^
+""")
+STAPLEGUN = G("""
+oooooooooon
+oOOOOOOOOnN
+onnnnnnnnnN
+.SS.dd33...<
+....dd34...
+....ddn....
+....NNN....
+      ^
+""")
 CAKEPLATE = G("""
-....y....
-....r....
-.IIIIIII.
-.iPiPiPh.
-.6666667.<
-PPPPPPPPP
-.wwwwwww.
-    ^
+.....y.....
+.....r.....
+..IIIIIII..
+.IiPiPiPih.
+.I6666666h.
+.i7777777h.<
+PP33PPPPPPP
+.w34wwwwww.
+   ^
 """)
 CALENDAR = G("""
-rrrrrrr
-PPPPPPP
-PdPdPdP
-PPPPPPP<
-PdPrPdP
-wwwwwww
-   ^
+t.t.t.t.t
+rrrrrrrrr
+RrrrrrrrQ
+PPPPPPPPP
+PdPdPdPdP
+33PPPPPPP<
+34PdPrPdP
+PPPPPPPPP
+wwwwwwwww
+^
+""")
+CALENDAR_S = G("""
+.t.
+rrQ
+rrQ
+PPw
+PPw
+33w<
+34w
+PPw
+www
+^
 """)
 LUNCHBOX = G("""
-..ttt...
-aaaaaaaa
-aAAAAAAu
-aaaaaaau<
-auuuuuuu
-uuuuuuuU
-   ^
+...tttt....
+..t....t...
+aaaaaaaaaaa
+aAAAAAAAAAu
+33aaaSaaaau<
+34uuuuuuuuu
+auuuuuuuuuU
+.UUUUUUUUU.
+^
 """)
 FOAMFINGER = G("""
-..rr..
-..rR..
-..rr..
-..rr..
-rrrrr.
-rRrrrq
-rrrrrq<
-rrrrqq
-.qqqq.
-  ^
+..RR...
+..Rr...
+..Rr...
+..Rr...
+..Rr...
+.RRrrr.
+RRrrrrq
+RrPPrrq
+Rrrrrrq
+Rrrrrqq
+.33rqq.<
+.34qq..
+ ^
 """)
 LABELPRINTER = G("""
-.PPP...
-.PdP...
-tttttt.
-tSPSSTT<
-tSSSSTT
-tTTTTT.
-  ^
+..PPPP...
+..PddP...
+.tttttt..
+tSSPPSTT.
+33SSSSTTT<
+34SlSSTTT
+tSSSSSTT.
+.TTTTTT..
+^
 """)
 
 PIECES = [
-    held("stapler", STAPLER, RIGHT, 2, 0), held("ruler", RULER, RIGHT), held("pointer", POINTER, RIGHT),
-    held("binder", BINDER, RIGHT, 0, 2), held("cutter", CUTTER, RIGHT), held("handset", HANDSET, RIGHT),
-    held("lasso", LASSO, RIGHT), held("badgereel", BADGEREEL, RIGHT, 0, 2), held("umbrella", UMBRELLA, RIGHT),
-    held("golfbrolly", GOLFBROLLY, RIGHT), held("swivelchair", SWIVEL, RIGHT), held("charger", CHARGER, RIGHT, 0, 1),
-    held("travelmug", TRAVELMUG, RIGHT), held("plant", PLANT, RIGHT), held("clipboard", CLIPBOARD, RIGHT, 0, 1),
-    held("tapedispenser", TAPEDISP, RIGHT), held("holepunch", HOLEPUNCH, RIGHT), held("numpad", NUMPAD, RIGHT, 0, 1),
-    held("splitkeys", SPLITKEYS, RIGHT), held("tray", TRAY, RIGHT), held("monitorarm", MONITORARM, RIGHT),
-    held("flipchart", FLIPCHART, RIGHT), held("laptop", LAPTOP, RIGHT),
-    held("teacup", TEACUP, LEFT), held("mug", MUG, LEFT), held("paperplane", PAPERPLANE, LEFT), held("duck", DUCK, LEFT),
-    held("rubberbands", RUBBERBANDS, LEFT), held("taperoll", TAPEROLL, LEFT), held("staplegun", STAPLEGUN, LEFT, 2, 0),
-    held("cakeplate", CAKEPLATE, LEFT), held("calendar", CALENDAR, LEFT), held("lunchbox", LUNCHBOX, LEFT, 0, 2),
-    held("foamfinger", FOAMFINGER, LEFT), held("labelprinter", LABELPRINTER, LEFT),
+    held("stapler", STAPLER), held("ruler", RULER), held("pointer", POINTER),
+    held("binder", BINDER, BINDER_S), held("cutter", CUTTER), held("handset", HANDSET),
+    held("lasso", LASSO), held("badgereel", BADGEREEL), held("umbrella", UMBRELLA),
+    held("golfbrolly", GOLFBROLLY), held("swivelchair", SWIVEL), held("charger", CHARGER),
+    held("travelmug", TRAVELMUG), held("plant", PLANT), held("clipboard", CLIPBOARD, CLIPBOARD_S),
+    held("tapedispenser", TAPEDISP), held("holepunch", HOLEPUNCH), held("numpad", NUMPAD, NUMPAD_S),
+    held("splitkeys", SPLITKEYS), held("tray", TRAY), held("monitorarm", MONITORARM),
+    held("flipchart", FLIPCHART), held("laptop", LAPTOP, LAPTOP_S),
+    held("teacup", TEACUP, hand="left"), held("mug", MUG, hand="left"), held("paperplane", PAPERPLANE, hand="left"), held("duck", DUCK, hand="left"),
+    held("rubberbands", RUBBERBANDS, hand="left"), held("taperoll", TAPEROLL, hand="left"), held("staplegun", STAPLEGUN, hand="left"),
+    held("cakeplate", CAKEPLATE, hand="left"), held("calendar", CALENDAR, CALENDAR_S, hand="left"), held("lunchbox", LUNCHBOX, hand="left"),
+    held("foamfinger", FOAMFINGER, hand="left"), held("labelprinter", LABELPRINTER, hand="left"),
 ]

@@ -19,6 +19,8 @@ extends RefCounted
 ##   at       column -> {row, anchor, behind, hide}: what differs in that column of the figure's
 ##            sheet (a weapon carried on the shoulder is in the hands in the strike's columns;
 ##            `row` is a second or third row of cells in the picture)
+##   also     [{row, anchor, behind, hide}]: more rows of cells drawn with the piece (not in a
+##            column that `at` gives its own row): the strap over the chest of a pack
 ##   baked    figures whose own sheet draws the piece (Mike's headset): not drawn again
 ##   nudge    figure id -> facing -> [dx, dy]: where one hero's head or hand asks for it
 ##   sheet    true: no cells but one picture per hero (<key>-<figure id>.png) laid out as
@@ -33,7 +35,7 @@ extends RefCounted
 const DIR := "wear/pieces/"
 const ROWS := ["s", "d", "u"]
 ## A hand's anchor lies at most HAND_LOW pixels under the chest's; one that lies lower is taken
-## to hang at HAND_REST.
+## to hang at HAND_REST (_anchors_of).
 const HAND_LOW := 14.0
 const HAND_REST := 8.0
 
@@ -43,6 +45,8 @@ var _order: Array = []
 var _tex := {}
 ## Columns of a figure's sheet in which nothing is worn (the hero lies on the floor).
 var _bare: Array = []
+## Per figure id, its anchors with the hands put right (_anchors_of).
+var _fixed := {}
 var _back: Node2D = null
 var _front: Node2D = null
 var _host: Sprite2D = null
@@ -79,30 +83,72 @@ func _texture(rel: String) -> Texture2D:
 	return _tex[rel]
 
 
-static func _point(anchors: Dictionary, name, row: String, col: int, foot := Vector2.ZERO) -> Variant:
+func _point(anchors: Dictionary, name, row: String, col: int, foot: Vector2, swap := false) -> Variant:
 	if name is Array:
 		var sum := Vector2.ZERO
 		for n in name:
-			var p = _point(anchors, n, row, col, foot)
+			var p = _point(anchors, n, row, col, foot, swap)
 			if p == null:
 				return null
 			sum += p
 		return (sum / maxf(float(name.size()), 1.0)).floor()
+	var zone := str(name)
 	# ("foot": the figure's foot point itself, the same in every frame: a board under the soles)
-	if str(name) == "foot":
+	if zone == "foot":
 		return foot
-	var z: Dictionary = anchors.get(str(name), {})
+	# (a figure that is mirrored in its front or back row: what its left hand held is now drawn
+	# where the sheet's right hand is, so the piece stays in the same hand)
+	if swap and zone.ends_with("_hand"):
+		zone = "right_hand" if zone == "left_hand" else "left_hand"
+	var z: Dictionary = anchors.get(zone, {})
 	var pts: Array = z.get(row, [])
 	if col < 0 or col >= pts.size():
 		return null
-	var p := Vector2(float(pts[col][0]), float(pts[col][1]))
-	# A hand that was read off a shoe (a frame where the build found no hand): no hand hangs
-	# lower than HAND_LOW under the chest, so the piece stays at the hip and not on the floor.
-	if str(name).ends_with("_hand"):
-		var chest: Array = anchors.get("torso", {}).get(row, [])
-		if col < chest.size() and p.y - float(chest[col][1]) > HAND_LOW:
-			p.y = float(chest[col][1]) + HAND_REST
-	return p
+	return Vector2(float(pts[col][0]), float(pts[col][1]))
+
+
+## A figure's anchors as the pieces use them: the sheet's own (figures.json), with the hands put
+## right where the sheet's reading of them cannot be trusted.
+## - A hand that was read off a shoe (a frame where the build found no hand): no hand hangs lower
+##   than HAND_LOW under the chest, so it is taken to hang at HAND_REST.
+## - The side row's walk: the far hand is hidden behind the body in half the frames and the read
+##   points hop. An arm swings once per walk cycle, so each hand's path over the walk's columns
+##   is replaced by its mean and first harmonic (the smooth swing that fits the read points
+##   best): a held piece swings with the arm and never jumps.
+func _anchors_of(fig: Dictionary, fid: String) -> Dictionary:
+	if _fixed.has(fid):
+		return _fixed[fid]
+	var src: Dictionary = fig.get("anchors", {})
+	var out: Dictionary = src.duplicate(true)
+	for hand in ["left_hand", "right_hand"]:
+		for row in ROWS:
+			var pts: Array = out.get(hand, {}).get(row, [])
+			var chest: Array = src.get("torso", {}).get(row, [])
+			for c in mini(pts.size(), chest.size()):
+				if float(pts[c][1]) - float(chest[c][1]) > HAND_LOW:
+					pts[c] = [pts[c][0], float(chest[c][1]) + HAND_REST]
+		var side: Array = out.get(hand, {}).get("s", [])
+		var walk: Array = fig.get("clips_s", fig.get("clips", {})).get("walk", [])
+		var chest_s: Array = src.get("torso", {}).get("s", [])
+		var n := walk.size()
+		if n < 4 or side.is_empty() or chest_s.is_empty():
+			continue
+		# (relative to the chest, so the body's bob stays in)
+		var mean := Vector2.ZERO
+		var a := Vector2.ZERO
+		var b := Vector2.ZERO
+		for k in n:
+			var c := int(walk[k])
+			var rel := Vector2(float(side[c][0]) - float(chest_s[c][0]), float(side[c][1]) - float(chest_s[c][1]))
+			mean += rel / n
+			a += rel * cos(TAU * k / n) * 2.0 / n
+			b += rel * sin(TAU * k / n) * 2.0 / n
+		for k in n:
+			var c := int(walk[k])
+			var rel := mean + a * cos(TAU * k / n) + b * sin(TAU * k / n)
+			side[c] = [roundf(float(chest_s[c][0]) + rel.x), roundf(float(chest_s[c][1]) + rel.y)]
+	_fixed[fid] = out
+	return out
 
 
 ## What a figure wears in one frame: per piece {key, texture, region, offset, flip, behind}, in
@@ -114,10 +160,16 @@ func pieces(fig: Dictionary, fid: String, row: String, col: int, left: bool, wor
 	var out: Array = []
 	if _bare.has(col):
 		return out
-	var anchors: Dictionary = fig.get("anchors", {})
+	var anchors := _anchors_of(fig, fid)
 	var foot := Vector2(float(fig["foot"][0]), float(fig["foot"][1]))
 	var fcell := Vector2(float(fig["cell"][0]), float(fig["cell"][1]))
 	var ri := maxi(ROWS.find(row), 0)
+	# Mirrored from the side a piece turns with the figure. Mirrored from the front or from
+	# behind it does not: the figure's mirror image there is the same pose with the arms
+	# swapped, and a keyboard that changed shoulders or a mug that changed hands with every
+	# turn of the walk would read as a glitch. The piece keeps its side of the screen and its
+	# light from the top left; only its anchor goes to the mirrored place.
+	var steady := left and row != "s"
 	for key in _order:
 		if not worn.has(key):
 			continue
@@ -125,21 +177,17 @@ func pieces(fig: Dictionary, fid: String, row: String, col: int, left: bool, wor
 		if (def.get("baked", []) as Array).has(fid):
 			continue
 		var over: Dictionary = def.get("at", {}).get(str(col), {})
-		if (over.get("hide", def.get("hide", [])) as Array).has(row):
-			continue
-		var behind: bool = (over.get("behind", def.get("behind", [])) as Array).has(row)
 		if bool(def.get("sheet", false)):
+			if (def.get("hide", []) as Array).has(row):
+				continue
 			# The figure's own frame in other colours: the same cell, the same place.
 			var st := _texture(DIR + "%s-%s.png" % [key, fid])
 			if st == null:
 				continue
 			var x0 := -(fcell.x - foot.x) if left else -foot.x
-			out.append({"key": key, "texture": st, "behind": behind, "flip": left,
+			out.append({"key": key, "texture": st, "behind": false, "flip": left,
 				"region": Rect2(Vector2(col * fcell.x, ri * fcell.y) / GameView.A_K, fcell / GameView.A_K),
 				"offset": Vector2(x0, -foot.y) / GameView.A_K})
-			continue
-		var p = _point(anchors, over.get("anchor", def.get("anchor", def.get("zone", ""))), row, col, foot)
-		if p == null:
 			continue
 		# A picture drawn for this figure alone (<key>-<figure id>.png) goes first.
 		var t := _texture(DIR + "%s-%s.png" % [key, fid])
@@ -150,16 +198,31 @@ func pieces(fig: Dictionary, fid: String, row: String, col: int, left: bool, wor
 		var cell := Vector2(float(def["cell"][0]), float(def["cell"][1]))
 		var origin := Vector2(float(def["origin"][0]), float(def["origin"][1]))
 		var nudge: Array = def.get("nudge", {}).get(fid, {}).get(row, [0, 0])
-		var at: Vector2 = p - foot + Vector2(float(nudge[0]), float(nudge[1])) - origin
-		var lift: Array = lifts.get(key, [])
-		if lift.size() == 2 and worn.has(str(lift[0])):
-			at.y -= roundf(float(lift[1]) * GameView.A_K)
-		# (mirrored: the figure turns about its foot point, pixel for pixel as StyleFigures.show)
-		if left:
-			at.x = -at.x - cell.x
-		out.append({"key": key, "texture": t, "behind": behind, "flip": left,
-			"region": Rect2(Vector2(ri * cell.x, float(over.get("row", 0)) * cell.y) / GameView.A_K, cell / GameView.A_K),
-			"offset": at / GameView.A_K})
+		var lift := 0.0
+		var lf: Array = lifts.get(key, [])
+		if lf.size() == 2 and worn.has(str(lf[0])):
+			lift = roundf(float(lf[1]) * GameView.A_K)
+		# The piece itself, then what it has besides (`also`: a strap over the chest of what is
+		# carried on the back), each a row of cells with its own anchor and depth.
+		var layers: Array = [over]
+		if not over.has("row"):
+			layers.append_array(def.get("also", []))
+		for layer in layers:
+			if (layer.get("hide", def.get("hide", [])) as Array).has(row):
+				continue
+			var p = _point(anchors, layer.get("anchor", def.get("anchor", def.get("zone", ""))), row, col, foot, steady)
+			if p == null:
+				continue
+			var at := Vector2(p.x - foot.x + float(nudge[0]) - origin.x, p.y - foot.y + float(nudge[1]) - origin.y - lift)
+			if steady:
+				at.x = foot.x - 1.0 - p.x - float(nudge[0]) - origin.x
+			elif left:
+				# (the figure turns about its foot point, pixel for pixel as StyleFigures.show)
+				at.x = -at.x - cell.x
+			out.append({"key": key, "texture": t, "flip": left and not steady,
+				"behind": (layer.get("behind", def.get("behind", [])) as Array).has(row),
+				"region": Rect2(Vector2(ri * cell.x, float(layer.get("row", 0)) * cell.y) / GameView.A_K, cell / GameView.A_K),
+				"offset": at / GameView.A_K})
 	return out
 
 
