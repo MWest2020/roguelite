@@ -1789,6 +1789,15 @@ func _atlas(rel: String, rotate: bool, beam_length: int = 0, tint: Color = Color
 		var tex := pack.texture(rel)
 		# (a style A picture's pixels are the buffer's: 4/3 to a layout unit)
 		var native: bool = tex.has_meta("native")
+		# (not by `native`: the beam's picture is asked for before the look is set, so the pack
+		# hands back the game's own; that is why a style A beam was the game's white bar)
+		if beam_length > 0 and pack.has_style(rel):
+			# Style A draws a beam's sixteen directions itself (rim, pale core, a tail that
+			# tapers and breaks; the tint on the core only): game/stylea/shots.gd.
+			var ba := StyleShots.beam_atlas(pack, rel, maxi(1, roundi(beam_length * GameView.SCALE * GameView.A_K)), tint)
+			if ba != null:
+				_atlas_cache[key] = ba
+				return ba
 		var img := tex.get_image()
 		if beam_length > 0:
 			img = SpriteAtlas.stretch_beam(img, maxi(1, roundi(beam_length * GameView.SCALE * (GameView.A_K if native else 1.0))))
@@ -5064,6 +5073,14 @@ func _a_setup() -> void:
 			rels.append(rel)
 		_ashots.set_enemy_looks(rels)
 	StyleFx.open(pack)
+	# What lies on the floor (rings, a burst's light): over the room, under shots and figures.
+	var fl := StyleFx.FloorLayer.new()
+	fl.name = "StyleFloorFx"
+	fl.view = _fx
+	fl.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	StyleFx.floor = fl
+	add_child(fl)
+	move_child(fl, _shots.get_index())
 	# (`--no-pass`, or `?pass=0` in a preview build: without the palette pass, to measure its cost)
 	var pp := PalettePass.make(pack) if not config.get("no_pass", false) and _web_param("pass") != "0" else null
 	if pp != null:

@@ -23,7 +23,6 @@ const HIT_DROP := 14.0
 const MUZZLE_DROP := 9.0
 const MUZZLE_OUT := 5.0
 ## Familiars keep this far from the hero's middle and from each other (layout units).
-const FAMILIAR_CLEAR := 17.0
 const FAMILIAR_APART := 13.0
 const PUFF_LIFE := 0.4
 const PUFF_FRAMES := 5
@@ -31,6 +30,27 @@ const PUFF_FRAMES := 5
 static var hit_tex: Texture2D
 static var muzzle_tex: Texture2D
 static var puff_tex: Texture2D
+static var floor_tex: Texture2D
+const FLOOR_FRAMES := 3
+## The layer of what lies on the floor (rings, a burst's light), under the figures; main.gd's
+## `_a_setup` makes it and puts it in the tree.
+static var floor: FloorLayer = null
+
+
+## Draws fx_view's floor effects (`a_floor_draw`) where the game's draw order has the floor.
+class FloorLayer extends Node2D:
+	var view: Node2D
+
+	func _draw() -> void:
+		if view != null and is_instance_valid(view):
+			# (cut at the floor's edge: a ring does not climb the wall or the furniture on it)
+			RenderingServer.canvas_item_set_custom_rect(get_canvas_item(), true, view.a_floor_rect())
+			RenderingServer.canvas_item_set_clip(get_canvas_item(), true)
+			view.a_floor_draw(self)
+
+	func _exit_tree() -> void:
+		if StyleFx.floor == self:
+			StyleFx.floor = null
 static var _palette := PackedColorArray()
 static var _ramps := {}
 ## A freed colleague's puffs: [where (world), age s].
@@ -43,7 +63,17 @@ static func open(pack: ThemePack) -> void:
 	_palette.clear()
 	hit_tex = pack.texture("fx/hit.png") if pack.has_style("fx/hit.png") else null
 	muzzle_tex = pack.texture("fx/muzzle.png") if pack.has_style("fx/muzzle.png") else null
+	# (who throws what, stylea/shots.json `sides`: with the sides swapped the player's hit and
+	# the flash at his hand are pink too)
+	if str(pack.style_json("shots.json").get("sides", "game")) == "frame-a":
+		if pack.has_style("fx/hit-swap.png"):
+			hit_tex = pack.texture("fx/hit-swap.png")
+		if pack.has_style("fx/muzzle-swap.png"):
+			muzzle_tex = pack.texture("fx/muzzle-swap.png")
 	puff_tex = pack.texture("fx/puff.png") if pack.has_style("fx/puff.png") else null
+	floor_tex = pack.texture("fx/boom-floor.png") if pack.has_style("fx/boom-floor.png") else null
+	_baked.clear()
+	_baked_order.clear()
 	if pack.has_style("palette.png"):
 		var img: Image = pack.texture("palette.png").get_image()
 		for x in img.get_width():
@@ -186,6 +216,14 @@ static func impacts(ci: CanvasItem, list: Array, life: float, muzzles: Array, mu
 		frame(ci, muzzle_tex, 2, 1 if late else 0, GameView.to_screen_f(mz[0]) + Vector2(0, MUZZLE_DROP) + a * (MUZZLE_OUT + (2.0 if late else 0.0)))
 
 
+## The light a bursting computer throws on the floor round its wreck, for the burst's first
+## third: a step of cyan that shrinks in three drawings (`t`: 0-1 of the burst).
+static func floor_light(ci: CanvasItem, at: Vector2, t: float) -> void:
+	if floor_tex == null or t >= 0.36:
+		return
+	frame(ci, floor_tex, FLOOR_FRAMES, clampi(int(t / 0.12), 0, FLOOR_FRAMES - 1), at)
+
+
 static func step(dt: float) -> void:
 	var keep_p := []
 	for p in puffs:
@@ -200,52 +238,192 @@ static func draw_puffs(ci: CanvasItem) -> void:
 		frame(ci, puff_tex, PUFF_FRAMES, clampi(int(p[1] / PUFF_LIFE * PUFF_FRAMES), 0, PUFF_FRAMES - 1), GameView.to_screen_f(p[0]))
 
 
-## A ring of whole pixels round layout point `c`, radius `r` layout units, at least two pixels
-## wide: dashes of `dash` pixels with gaps that widen as `alpha` (the game's fade, 0-1) falls,
-## and gone under RING_END: a ring ends as a ring of dashes, never as loose dots. `squash`
-## flattens it (a ring lying on the floor).
-const RING_END := 0.3
-static func ring(ci: CanvasItem, c: Vector2, r: float, col: Color, alpha: float = 1.0, thick: int = 2, dash: int = 5, gap: int = 2, squash: float = 1.0) -> void:
-	if alpha < RING_END:
+## ---------------------------------------------------------------- rings, sweeps, lines
+## Nothing below plots pixels while the game runs. A ring or a sweep is baked once into a small
+## texture (per radius step, colour, width and stage of its fade) and after that it is ONE
+## textured quad a frame; a line is a few rectangles (one per run of pixels on a row or column).
+## The baked textures sit in a small cache, oldest out first.
+const BAKE_MAX := 160
+static var _baked := {}
+static var _baked_order: Array = []
+## Counters for the measurement (STYLEA_STATS=1 prints them, game/stylea/shots.gd).
+static var bakes := 0
+static var quads := 0
+
+
+static func _hash(a: int, b: int) -> int:
+	var h := (a * 73856093) ^ (b * 19349663) ^ 0x5bd1e995
+	h = (h ^ (h >> 13)) * 1274126177
+	return (h ^ (h >> 16)) & 0x7fffffff
+
+
+static func _cached(key: String) -> ImageTexture:
+	return _baked.get(key)
+
+
+static func _store(key: String, img: Image) -> ImageTexture:
+	var tex := ImageTexture.create_from_image(img)
+	_baked[key] = tex
+	_baked_order.append(key)
+	bakes += 1
+	if _baked_order.size() > BAKE_MAX:
+		_baked.erase(_baked_order.pop_front())
+	return tex
+
+
+## A ring's radius in buffer pixels, on the steps it is baked at: every pixel while it is small,
+## every second, third and fourth as it grows (a drawn ring grows in steps too).
+static func ring_step(rp: float) -> int:
+	var r := roundi(rp)
+	if r <= 12:
+		return r
+	if r <= 32:
+		return r - (r & 1)
+	if r <= 60:
+		return r - r % 3
+	return r - (r & 3)
+
+
+## The stage of a ring's fade: 0 whole, 1 torn into long arcs, 2 short arcs with sparks thrown
+## ahead of them, 3 only sparks; -1 gone.
+static func ring_stage(alpha: float) -> int:
+	if alpha >= 0.72:
+		return 0
+	if alpha >= 0.48:
+		return 1
+	if alpha >= 0.26:
+		return 2
+	if alpha >= 0.1:
+		return 3
+	return -1
+
+
+## A ring round layout point `c`, radius `r` layout units: an arc of `thick` (2 or 3) pixels with
+## a light leading edge (its outside: a ring grows) and a dark trailing edge, its ends tapered;
+## as `alpha` (the game's fade, 0-1) falls it tears into arcs and ends as sparks flung ahead.
+## `squash` flattens it (a ring lying on the floor). One quad; baked on first use.
+static func ring(ci: CanvasItem, c: Vector2, r: float, col: Color, alpha: float = 1.0, thick: int = 2, squash: float = 1.0) -> void:
+	var stage := ring_stage(alpha)
+	var rp := ring_step(r * GameView.A_K)
+	if stage < 0 or rp < 3:
 		return
+	thick = clampi(thick, 2, 3)
+	if rp < 8:
+		thick = 2
+	var key := "r|%d|%d|%d|%d|%s" % [rp, thick, stage, roundi(squash * 20.0), col.to_html(false)]
+	var tex := _cached(key)
+	if tex == null:
+		tex = _store(key, _bake_ring(rp, thick, stage, squash, col))
 	var o := bp(c)
-	var rp := r * GameView.A_K
-	if rp < 2.0:
-		return
-	thick = maxi(thick, 2)
-	dash = maxi(dash, 4)
-	gap += int((1.0 - clampf(alpha, 0.0, 1.0)) * 4.0)
-	col = _solid(col)
-	var shade: Color = ramp(col)[2]
 	begin(ci)
-	var n := int(ceil(TAU * rp * 1.2))
-	for j in thick:
-		var rr := rp - j
-		if rr < 1.0:
-			break
-		var last := Vector2i(1 << 20, 0)
-		for k in n:
-			# (dashes by angle, so the rows of a thick ring break at the same places)
-			if int(float(k) / n * TAU * rp) % (dash + gap) >= dash:
-				continue
-			var a := TAU * k / n
-			var q := Vector2i(o.x + roundi(cos(a) * rr), o.y + roundi(sin(a) * rr * squash))
-			if q == last:
-				continue
-			last = q
-			# (lit from the top left: the lower right of the ring's outer row is a step darker)
-			_px(ci, q.x, q.y, shade if j == 0 and cos(a) + sin(a) > 0.5 else col)
+	ci.draw_texture(tex, Vector2(o.x - tex.get_width() / 2, o.y - tex.get_height() / 2))
 	end(ci)
+	quads += 1
+
+
+static func _bake_ring(rp: int, thick: int, stage: int, squash: float, col: Color) -> Image:
+	var tones: Array = ramp(col)
+	# (a pale ring's light edge is white)
+	var rows := [tones[0], tones[1], tones[2]] if thick == 3 else [tones[0], tones[2]]
+	if tones[0] == tones[1]:
+		rows[0] = WHITE
+	var pad := 6
+	var w := 2 * (rp + pad) + 1
+	var h := 2 * (int(ceil(rp * squash)) + pad) + 1
+	var img := Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
+	var cx := w / 2
+	var cy := h / 2
+	var circ := int(ceil(TAU * rp))
+	var n := int(ceil(circ * 1.6))
+	var seed_ := rp * 31 + thick * 7 + int(col.to_rgba32() >> 8)
+	# Pieces along the ring: [from, length] in pixels of its circumference. Their lengths and
+	# the gaps between them come from the ring's own numbers (the same ring, the same pixels).
+	var pieces := []
+	var s := _hash(seed_, 1) % 9
+	var i := 0
+	while s < circ:
+		var q := _hash(seed_, 100 + i)
+		var length := circ
+		var gap := 0
+		match stage:
+			0:
+				length = 26 + q % 30
+				gap = 0
+			1:
+				length = 12 + q % 16
+				gap = 3 + (q >> 8) % 4
+			2:
+				length = 5 + q % 7
+				gap = 7 + (q >> 8) % 7
+			3:
+				length = 0
+				gap = 9 + (q >> 8) % 8
+		length = mini(length, circ - s)
+		pieces.append([s, length, q])
+		s += length + gap
+		i += 1
+	for pc in pieces:
+		var from: int = pc[0]
+		var length: int = pc[1]
+		var q: int = pc[2]
+		var steps := int(ceil(length * 1.6))
+		for k in steps:
+			var u := float(k) / 1.6
+			var a := (from + u) / rp
+			var ca := cos(a)
+			var sa := sin(a)
+			# (tapered: the light edge runs the whole piece, each row behind it starts later
+			# and stops sooner; a whole ring only thins where two pieces meet)
+			var edge := minf(u, length - u)
+			for j in rows.size():
+				if stage == 0:
+					if j == rows.size() - 1 and edge < 2.0:
+						continue
+				elif edge < 2.0 * j:
+					continue
+				if stage == 2 and j == 2:
+					continue
+				img.set_pixel(cx + roundi(ca * (rp - j)), cy + roundi(sa * (rp - j) * squash), rows[j])
+		if stage >= 2:
+			# A spark ahead of the piece's end (outside the ring), and one behind it.
+			var a2 := (from + length + 2 + (q >> 4) % 4) / float(rp)
+			var out := 2 + (q >> 12) % 3 + (2 if stage == 3 else 0)
+			var sx := cx + roundi(cos(a2) * (rp + out))
+			var sy := cy + roundi(sin(a2) * (rp + out) * squash)
+			img.set_pixel(sx, sy, rows[0])
+			if (q >> 16) % 2 == 0:
+				img.set_pixel(sx + (1 if cos(a2) < 0.0 else -1), sy, rows[1])
+			if stage == 3 or (q >> 18) % 3 == 0:
+				var a3 := (from + length + 5 + (q >> 20) % 5) / float(rp)
+				img.set_pixel(cx + roundi(cos(a3) * (rp - 1)), cy + roundi(sin(a3) * (rp - 1) * squash), rows[rows.size() - 1])
+	return img
 
 
 ## The sweep of a swing or a blade: an arc round layout point `c` from angle `a0` over `sweep`,
 ## thin at its tail and three pixels at its head, in the player's cyan with a white inner edge.
+## Baked per (radius, start on 32 directions, sweep, stage of its fade); one quad.
 static func swoosh(ci: CanvasItem, c: Vector2, r: float, a0: float, sweep: float, alpha: float) -> void:
-	var o := bp(c)
-	var rp := r * GameView.A_K
-	if rp < 2.0 or absf(sweep) < 0.01:
+	var rp := roundi(r * GameView.A_K)
+	if rp < 2 or absf(sweep) < 0.01:
 		return
+	var ak := posmod(roundi(a0 / (TAU / 32.0)), 32)
+	var sk := roundi(sweep * 8.0)
+	var st := clampi(int(alpha * 4.0), 0, 3)
+	var key := "s|%d|%d|%d|%d" % [rp, ak, sk, st]
+	var tex := _cached(key)
+	if tex == null:
+		tex = _store(key, _bake_swoosh(rp, ak * TAU / 32.0, sk / 8.0, (st + 0.5) / 4.0))
+	var o := bp(c)
 	begin(ci)
+	ci.draw_texture(tex, Vector2(o.x - tex.get_width() / 2, o.y - tex.get_height() / 2))
+	end(ci)
+	quads += 1
+
+
+static func _bake_swoosh(rp: int, a0: float, sweep: float, alpha: float) -> Image:
+	var w := 2 * (rp + 2) + 1
+	var img := Image.create_empty(w, w, false, Image.FORMAT_RGBA8)
+	var o := w / 2
 	var n := int(ceil(absf(sweep) * rp * 1.3))
 	for k in n + 1:
 		var f := float(k) / maxf(n, 1.0)
@@ -253,77 +431,117 @@ static func swoosh(ci: CanvasItem, c: Vector2, r: float, a0: float, sweep: float
 		var th := 1 + int(f * 3.2)
 		var cover := alpha * (0.35 + 0.65 * f)
 		for j in th:
-			var q := Vector2i(o.x + roundi(cos(a) * (rp - j)), o.y + roundi(sin(a) * (rp - j)))
+			var q := Vector2i(o + roundi(cos(a) * (rp - j)), o + roundi(sin(a) * (rp - j)))
 			if keep(q.x, q.y, cover):
-				_px(ci, q.x, q.y, CYAN[1] if j == 0 else (WHITE if j == th - 1 and th > 2 else CYAN[0]))
-	end(ci)
+				img.set_pixel(q.x, q.y, CYAN[1] if j == 0 else (WHITE if j == th - 1 and th > 2 else CYAN[0]))
+	return img
 
 
 ## A stepped line from layout point `a` to `b`, `thick` pixels, dashes of `dash` with gaps of
-## `gap` (0: whole), thinned to coverage `alpha`; `core` (alpha > 0) is its middle pixel row.
+## `gap` (0: whole); `core` (alpha > 0) is its middle pixel row. What the game fades (`alpha`)
+## gets wider gaps and, under a half, a thinner line: never a pattern of loose pixels.
+## Rectangles: one per run of pixels in a row (or a column), so a level line is one.
 static func line(ci: CanvasItem, a: Vector2, b: Vector2, col: Color, alpha: float = 1.0, thick: int = 1, dash: int = 0, gap: int = 0, core := Color(0, 0, 0, 0)) -> void:
 	var p := bp(a)
 	var q := bp(b)
 	var d := q - p
-	var n := maxi(absi(d.x), absi(d.y))
-	if n == 0:
+	var steep := absi(d.y) > absi(d.x)
+	var n := absi(d.y) if steep else absi(d.x)
+	var m := d.x if steep else d.y
+	if n == 0 or alpha < 0.12:
 		return
 	col = _solid(col)
-	var steep := absi(d.y) > absi(d.x)
+	if dash > 0:
+		gap += int((1.0 - clampf(alpha, 0.0, 1.0)) * 4.0)
+	if alpha < 0.5 and thick > 2:
+		thick -= 2
+	var sgn := 1 if (d.y if steep else d.x) >= 0 else -1
+	var period := dash + gap if dash > 0 else n + 1
+	var on := dash if dash > 0 else n + 1
 	begin(ci)
-	for k in n + 1:
-		if dash > 0 and k % (dash + gap) >= dash:
-			continue
-		var x := p.x + roundi(float(d.x) * k / n)
-		var y := p.y + roundi(float(d.y) * k / n)
-		for j in thick:
-			var off := j - thick / 2
-			var xx := x + (off if steep else 0)
-			var yy := y + (0 if steep else off)
-			if keep(xx, yy, alpha):
-				_px(ci, xx, yy, core if core.a > 0.0 and off == 0 else col)
+	var k0 := 0
+	while k0 <= n:
+		var k1 := mini(k0 + on - 1, n)
+		# (this dash, cut where the line steps a pixel sideways)
+		var k := k0
+		while k <= k1:
+			var off := roundi(float(m) * k / n)
+			var e := k1
+			if m != 0:
+				# (the last step with the same sideways pixel)
+				e = clampi(int(ceil((absi(off) + 0.5) * n / absf(m))) - 1, k, k1)
+			_run(ci, p, steep, sgn, k, e, off, thick, col, core)
+			k = e + 1
+		k0 += period
 	end(ci)
 
 
-## A zap: a line from `a` to `b` that jumps a pixel or two to the side every few pixels (the
-## same jumps every frame it lives: by its place, not by chance).
+static func _run(ci: CanvasItem, p: Vector2i, steep: bool, sgn: int, k0: int, k1: int, off: int, thick: int, col: Color, core: Color) -> void:
+	var along0 := (p.y if steep else p.x) + sgn * k0
+	var along1 := (p.y if steep else p.x) + sgn * k1
+	var lo := mini(along0, along1)
+	var len_ := absi(along1 - along0) + 1
+	var side := (p.x if steep else p.y) + off - thick / 2
+	if steep:
+		ci.draw_rect(Rect2(side, lo, thick, len_), col)
+		if core.a > 0.0:
+			ci.draw_rect(Rect2(side + thick / 2, lo, 1, len_), core)
+	else:
+		ci.draw_rect(Rect2(lo, side, len_, thick), col)
+		if core.a > 0.0:
+			ci.draw_rect(Rect2(lo, side + thick / 2, len_, 1), core)
+	quads += 1
+
+
+## A zap: a line from `a` to `b` in pieces of four pixels that jump a pixel or two to the side
+## (the same jumps every frame it lives: by its place, not by chance): white with the colour
+## under it. Two rectangles a piece.
 static func zap(ci: CanvasItem, a: Vector2, b: Vector2, col: Color) -> void:
 	var p := bp(a)
 	var q := bp(b)
 	var d := q - p
-	var n := maxi(absi(d.x), absi(d.y))
+	var steep := absi(d.y) > absi(d.x)
+	var n := absi(d.y) if steep else absi(d.x)
+	var m := d.x if steep else d.y
 	if n == 0:
 		return
 	col = _solid(col)
-	var steep := absi(d.y) > absi(d.x)
+	var sgn := 1 if (d.y if steep else d.x) >= 0 else -1
 	begin(ci)
-	for k in n + 1:
+	var k := 0
+	while k <= n:
+		var e := mini(k + 3, n)
 		var seg := k / 4
-		var jog := ((seg * 7 + p.x + p.y) % 5) - 2 if k > 2 and k < n - 2 else 0
-		var x := p.x + roundi(float(d.x) * k / n) + (jog if steep else 0)
-		var y := p.y + roundi(float(d.y) * k / n) + (0 if steep else jog)
-		_px(ci, x, y, WHITE)
-		_px(ci, x + (1 if steep else 0), y + (0 if steep else 1), col)
+		var jog := ((seg * 7 + p.x + p.y) % 5) - 2 if k > 0 and e < n else 0
+		var off := roundi(float(m) * (k + e) / (2.0 * n)) + jog
+		_run(ci, p, steep, sgn, k, e, off, 1, WHITE, Color(0, 0, 0, 0))
+		_run(ci, p, steep, sgn, k, e, off + 1, 1, col, Color(0, 0, 0, 0))
+		k = e + 1
 	end(ci)
 
 
 static var _spots: Array[Vector2] = []
 
 
-## Where familiar `k` is drawn (view only; the Core's place does not change): pushed clear of
-## the hero and of the familiars before it, so they stand round him and not in a heap on him.
+## Where familiar `k` is drawn (view only; the Core's place does not change): beside the hero,
+## never in front of or behind his figure (a small thing there is lost against him: it is moved
+## sideways out of the column he stands in), and clear of the familiars before it.
+const FAMILIAR_SIDE := 16.0
 static func familiar_spot(k: int, at: Vector2, hero: Vector2) -> Vector2:
 	if k == 0:
 		_spots.clear()
 	var d := at - hero
-	d.y *= 1.4
-	if d.length() < FAMILIAR_CLEAR:
-		var dir := d.normalized() if d.length() > 0.5 else Vector2.from_angle(2.4 + 1.3 * k)
-		at = hero + Vector2(dir.x, dir.y / 1.4) * FAMILIAR_CLEAR
+	if absf(d.x) < FAMILIAR_SIDE and d.y > -36.0 and d.y < 16.0:
+		var side := signf(d.x) if absf(d.x) > 1.0 else (1.0 if k % 2 == 0 else -1.0)
+		at.x = hero.x + side * FAMILIAR_SIDE
 	for pass_ in 2:
 		for q in _spots:
 			var e := at - q
 			if e.length() < FAMILIAR_APART:
-				at = q + (e.normalized() if e.length() > 0.5 else Vector2.from_angle(1.0 + 2.1 * k)) * FAMILIAR_APART
+				# (apart, and still out of the hero's column)
+				var dir := e.normalized() if e.length() > 0.5 else Vector2.from_angle(1.0 + 2.1 * k)
+				if absf(at.x - hero.x) <= FAMILIAR_SIDE + 0.5:
+					dir = Vector2(0.0, 1.0 if dir.y >= 0.0 else -1.0) if absf(dir.y) > 0.3 else Vector2(signf(at.x - hero.x), 0.0)
+				at = q + dir * FAMILIAR_APART
 	_spots.append(at)
 	return at
