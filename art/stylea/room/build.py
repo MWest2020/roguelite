@@ -258,7 +258,7 @@ INNER = (16, 53, 624, 352)
 TILE = (32, 28)
 C = {k: rgb(v) for k, v in {
     "void": "#0E1B23", "trim": "#213845", "trim_hi": "#2D4A54", "wall": "#677072", "wall_worn": "#53595E", "wall_hi": "#828C91",
-    "wall_shade": "#415161", "skirt_hi": "#415161", "skirt": "#2B3140", "skirt_lo": "#1E2230", "joint": "#15242D", "tile": "#284350",
+    "wall_shade": "#415161", "skirt_hi": "#415161", "skirt": "#2B3140", "skirt_lo": "#1E2230", "joint": "#213845", "joint_dark": "#15242D", "tile": "#284350",
     "tile_dark": "#213845", "tile_hi": "#2D4A54",
 }.items()}
 # What hangs on the back wall per base: [piece, x of its middle, y of its top]. Between the wall
@@ -322,7 +322,7 @@ def rim(s: np.ndarray) -> np.ndarray:
     pad = np.pad(a, 1)
     inner = pad[1:-1, :-2] & pad[1:-1, 2:] & pad[:-2, 1:-1] & pad[2:, 1:-1]
     out = s.copy()
-    out[a & ~inner, :3] = C["joint"]
+    out[a & ~inner, :3] = C["joint_dark"]
     # (and what is still key-green one pixel further in goes to the piece's nearest dark)
     g = out[..., :3].astype(int)
     green = a & (g[..., 1] > g[..., 0] + 30) & (g[..., 1] > g[..., 2] + 30) & ~inner_of(inner)
@@ -420,9 +420,9 @@ def base(variant: int, wall: dict) -> np.ndarray:
         col = np.zeros((H, SIDE, 3), np.uint8)
         col[...] = C["void"]
         col[WALL_TOP:FRONT, 5:14] = C["trim"]
-        col[WALL_TOP:FRONT, 4] = C["joint"]
+        col[WALL_TOP:FRONT, 4] = C["joint_dark"]
         col[WALL_TOP:FRONT, 13] = C["trim_hi"]
-        col[WALL_TOP:FRONT, 14:16] = C["joint"]
+        col[WALL_TOP:FRONT, 14:16] = C["joint_dark"]
         img[:, x0:x0 + SIDE] = col[:, ::-1] if flip else col
     img[WALL_TOP - 2:WALL_TOP, 4:W - 4] = C["trim"]
     img[FRONT:, :] = C["void"]
@@ -492,7 +492,7 @@ def front_wall() -> np.ndarray:
     s = np.zeros((8, W, 4), np.uint8)
     s[..., 3] = 255
     s[..., :3] = C["void"]
-    s[0, :, :3] = C["joint"]
+    s[0, :, :3] = C["joint_dark"]
     s[1, :, :3] = C["trim_hi"]
     s[2:6, :, :3] = C["trim"]
     return s
@@ -647,7 +647,7 @@ def inner_walls() -> dict:
     face = np.zeros((32, 32, 4), np.uint8)
     face[..., 3] = 255
     face[..., :3] = C["wall"]
-    face[0, :, :3] = C["joint"]
+    face[0, :, :3] = C["joint_dark"]
     face[1, :, :3] = C["wall_worn"]
     face[24, :, :3] = C["wall_hi"]
     face[25, :, :3] = C["skirt_hi"]

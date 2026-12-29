@@ -49,26 +49,30 @@ DARK_MUL = [0.93, 0.8, 0.68, 0.5]
 
 # The room's materials: colour -> what it becomes at steps 1..n.
 RAMPS = {
+    # The floor's parts: tile #284350, its bevel #2D4A54, its joint and grain #213845 (a joint in
+    # the dark is #15242D). The wall: #677072, worn #53595E and #415161, its light line #828C91,
+    # its skirting #2B3140.
     "dark": {
-        "#284350": ["#284350", "#213845", "#213845", "#15242D"],   # tile
-        "#2D4A54": ["#284350", "#213845", "#213845", "#15242D"],   # its bevel
-        "#213845": ["#213845", "#213845", "#15242D", "#0E1B23"],   # grain, cracks
-        "#15242D": ["#15242D", "#15242D", "#0E1B23", "#0E1B23"],   # joint
-        "#677072": ["#53595E", "#53595E", "#415161", "#2B3140"],   # wall
-        "#53595E": ["#53595E", "#415161", "#415161", "#2B3140"],   # worn plaster
-        "#415161": ["#415161", "#2B3140", "#2B3140", "#1E2230"],   # the corners' plaster
-        "#828C91": ["#677072", "#53595E", "#415161", "#2B3140"],   # the light line
-        "#2B3140": ["#2B3140", "#1E2230", "#1E2230", "#14121C"],   # skirting
+        "#284350": ["#284350", "#213845", "#213845", "#15242D"],
+        "#2D4A54": ["#284350", "#213845", "#213845", "#15242D"],
+        "#213845": ["#213845", "#15242D", "#0E1B23", "#0E1B23"],
+        "#15242D": ["#15242D", "#15242D", "#0E1B23", "#0E1B23"],
+        "#677072": ["#53595E", "#53595E", "#415161", "#2B3140"],
+        "#53595E": ["#53595E", "#415161", "#415161", "#2B3140"],
+        "#415161": ["#415161", "#2B3140", "#2B3140", "#1E2230"],
+        "#828C91": ["#677072", "#53595E", "#415161", "#2B3140"],
+        "#2B3140": ["#2B3140", "#1E2230", "#1E2230", "#14121C"],
         "#0E1B23": ["#0E1B23"] * 4,
     },
-    # Violet: the palette's own violets only (no grey, no brown), and no near-white on the floor.
-    # Three violets make six steps because a tile's parts change in turn: first the joint and
-    # the bevel, then the tile, then the bevel again; so the tiles show at every strength.
+    # Violet: the palette's own violets only. The palette has no colour between the tile's teal
+    # and a violet, so the beam is see-through by dither: the floor stays as it is up to step 3,
+    # and the wide dithered seam into step 4 is where the violet thins out over the tiles; from
+    # there the joints are a darker violet, so the tiles show to the threshold. The lightest violet is the last step.
     "violet": {
-        "#284350": ["#284350", "#3F2578", "#6B3FD8", "#6B3FD8", "#B14DFF", "#B14DFF"],
-        "#2D4A54": ["#3F2578", "#6B3FD8", "#6B3FD8", "#B14DFF", "#B14DFF", "#D9B0FF"],
-        "#213845": ["#213845", "#3F2578", "#6B3FD8", "#6B3FD8", "#B14DFF", "#B14DFF"],
-        "#15242D": ["#24163F", "#24163F", "#3F2578", "#3F2578", "#6B3FD8", "#6B3FD8"],
+        "#284350": ["#284350", "#284350", "#284350", "#6B3FD8", "#6B3FD8", "#B14DFF"],
+        "#2D4A54": ["#2D4A54", "#2D4A54", "#2D4A54", "#6B3FD8", "#B14DFF", "#B14DFF"],
+        "#213845": ["#213845", "#213845", "#213845", "#3F2578", "#3F2578", "#6B3FD8"],
+        "#15242D": ["#15242D", "#15242D", "#15242D", "#24163F", "#3F2578", "#3F2578"],
         "#0E1B23": ["#0E1B23", "#14121C", "#24163F", "#24163F", "#3F2578", "#3F2578"],
         "#677072": ["#677072", "#75617F", "#75617F", "#B14DFF", "#B14DFF", "#D9B0FF"],
         "#53595E": ["#53595E", "#483B58", "#75617F", "#75617F", "#B14DFF", "#B14DFF"],
@@ -76,18 +80,19 @@ RAMPS = {
         "#828C91": ["#828C91", "#75617F", "#75617F", "#B14DFF", "#D9B0FF", "#D9B0FF"],
         "#2B3140": ["#2B3140", "#24163F", "#3F2578", "#3F2578", "#6B3FD8", "#B14DFF"],
     },
-    # Amber: the palette has nothing between the floor's teal and its ambers but greys, olives and
-    # browns, which read as dirt (the quality gate, rounds 2 and 3). So a weak amber light only
-    # lifts the tile to its own lighter teal (no rim, it fades to nothing), and the ambers begin
-    # close to the screen, from the darkest up. On the wall the grey-green goes to tan, then amber.
+    # Amber: nothing between the tile's teal and an amber either (only greys, olives and browns,
+    # which read as dirt). A pool on the floor is therefore the dithered seam between the teal
+    # and one amber (the game keeps an amber floor light weak, so it never fills in); the joints
+    # go to a dark amber with it. On the wall the
+    # grey-green goes to tan, to a warm tan, to amber: three steps with dithered seams.
     "amber": {
-        "#284350": ["#284350", "#2D4A54", "#2D4A54", "#8D6036", "#A57438", "#C89440"],
-        "#2D4A54": ["#2D4A54", "#2D4A54", "#2D4A54", "#A57438", "#C89440", "#E9C46A"],
-        "#213845": ["#213845", "#284350", "#284350", "#8D6036", "#A57438", "#C89440"],
-        "#15242D": ["#15242D", "#15242D", "#15242D", "#5C3626", "#7A4E2D", "#8D6036"],
-        "#0E1B23": ["#0E1B23", "#14121C", "#3A2218", "#5C3626", "#7A4E2D", "#8D6036"],
-        "#677072": ["#677072", "#937A5D", "#937A5D", "#C89440", "#C89440", "#E9C46A"],
-        "#53595E": ["#53595E", "#6C5949", "#937A5D", "#937A5D", "#C89440", "#E9C46A"],
+        "#284350": ["#284350", "#A57438", "#A57438", "#A57438", "#C89440", "#E9C46A"],
+        "#2D4A54": ["#2D4A54", "#A57438", "#A57438", "#C89440", "#C89440", "#E9C46A"],
+        "#213845": ["#213845", "#7A4E2D", "#7A4E2D", "#7A4E2D", "#8D6036", "#8D6036"],
+        "#15242D": ["#15242D", "#15242D", "#3A2218", "#5C3626", "#5C3626", "#7A4E2D"],
+        "#0E1B23": ["#0E1B23", "#0E1B23", "#3A2218", "#3A2218", "#5C3626", "#7A4E2D"],
+        "#677072": ["#677072", "#937A5D", "#B88466", "#C89440", "#E9C46A", "#E9C46A"],
+        "#53595E": ["#53595E", "#6C5949", "#937A5D", "#B88466", "#C89440", "#E9C46A"],
         "#415161": ["#415161", "#6C5949", "#6C5949", "#937A5D", "#C89440", "#C89440"],
         "#828C91": ["#828C91", "#C89440", "#C89440", "#E9C46A", "#E9C46A", "#FFF2A8"],
         "#2B3140": ["#2B3140", "#5C3626", "#7A4E2D", "#8D6036", "#A57438", "#C89440"],
@@ -95,10 +100,10 @@ RAMPS = {
     "cyan": {
         "#284350": ["#2D4A54", "#315E70", "#3B6379", "#5F828D", "#85A2AB", "#A8F0FF"],
         "#2D4A54": ["#2D4A54", "#315E70", "#3B6379", "#5F828D", "#85A2AB", "#A8F0FF"],
-        "#213845": ["#284350", "#2D4A54", "#315E70", "#5F828D", "#85A2AB", "#A8F0FF"],
+        "#213845": ["#213845", "#284350", "#284350", "#315E70", "#3B6379", "#5F828D"],
         "#15242D": ["#15242D", "#213845", "#284350", "#315E70", "#3B6379", "#5F828D"],
         "#0E1B23": ["#0E1B23", "#15242D", "#213845", "#284350", "#315E70", "#3B6379"],
-        "#677072": ["#677072", "#5F828D", "#5F828D", "#85A2AB", "#99AFBA", "#A8F0FF"],
+        "#677072": ["#677072", "#5F828D", "#85A2AB", "#99AFBA", "#A8F0FF", "#A8F0FF"],
         "#53595E": ["#53595E", "#5F828D", "#5F828D", "#85A2AB", "#99AFBA", "#A8F0FF"],
         "#415161": ["#415161", "#3B6379", "#3B6379", "#5F828D", "#85A2AB", "#99AFBA"],
         "#828C91": ["#828C91", "#85A2AB", "#99AFBA", "#99AFBA", "#A8F0FF", "#A8F0FF"],
