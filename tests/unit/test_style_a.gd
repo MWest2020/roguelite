@@ -133,8 +133,12 @@ func test_the_figure_sheets_fit_their_table() -> void:
 				check(h >= 46 and h <= 54, "%s: a colleague stands 46-54 pixels (%d)" % [id, h])
 			"boss":
 				check(h >= 60 and h <= 68, "%s: a boss stands 60-68 pixels (%d)" % [id, h])
+			"small":
+				# (phase 2: a thing that is no person, the Printer, a notification; style-a.md §5 says 36-44,
+				# a notification is smaller)
+				check(h >= 20 and h <= 44, "%s: a small figure stands 20-44 pixels (%d)" % [id, h])
 			_:
-				fail("%s: class is hero, colleague or boss" % id)
+				fail("%s: class is hero, colleague, boss or small" % id)
 		for clip in (HERO_CLIPS if hero else FOE_CLIPS):
 			var fr: Array = m["clips"].get(clip, [])
 			check(not fr.is_empty(), "%s: clip %s" % [id, clip])
