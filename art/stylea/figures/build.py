@@ -1018,6 +1018,8 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
       {"op": "loose", "at": cell or [cells], "keep": n}          drops every piece not joined to the largest `n` (default 1)
       {"op": "recolour", "at": cell or [cells], "box": box, "map": {"#from": "#to"}}
       {"op": "fill", "at": cell or [cells], "box": box, "colour": "#RRGGBB"}
+      {"op": "screen", "at": cell or [cells], "colours": [...], "low": "#RRGGBB", "band": 0.35, "heart": "#RRGGBB", "gap": bool}
+          phase 2: a held screen's flat white as a slide (a lower band, a heart); "gap" parts it from the head under it
       {"op": "stripes", "at": cell or [cells], "box": box, "colours": [...], "ramp": [...], "shade": "#RRGGBB", "dark": [...], "every": n}
           phase 2: the pixels of "colours" in the box striped by rows from their top (a rainbow scarf the reading flattened)
       {"op": "ink", "at": cell or [cells]}                       the outline drawn again after an edit
@@ -1197,6 +1199,46 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                         part[y, row & ~dark[y], :3] = hx(o["ramp"][k])
                         if o.get("dark"):
                             part[y, row & dark[y], :3] = hx(o["dark"][min(k, len(o["dark"]) - 1)])
+        elif kind == "screen":
+            # (phase 2: a screen the reading left flat white, the largest piece of "colours" in the cell, gets a slide:
+            # its lower "band" share in "low", a heart ("heart" colour) in the middle of the rest when it fits; "gap": the
+            # first row under the screen's frame that is not the frame taken out across the screen's width, so a held
+            # screen stays a shape of its own in a white hit frame)
+            HEART = [".X.X.", "XXXXX", ".XXX.", "..X.."]
+            for cell in cells(o["at"]):
+                v = view(cell)
+                src = [hx(c) for c in o.get("colours", ["#FFFFFF", "#F4F1E8"])]
+                m = np.zeros(v.shape[:2], bool)
+                for c in src:
+                    m |= (v[..., :3] == c).all(-1) & (v[..., 3] > 0)
+                lab, n = ndi.label(m)
+                if n == 0:
+                    continue
+                sizes = ndi.sum(m, lab, range(1, n + 1))
+                k = int(np.argmax(sizes)) + 1
+                if sizes[k - 1] < int(o.get("min", 30)):
+                    continue
+                ys, xs = np.where(lab == k)
+                y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+                scr = lab == k
+                band = int(round((y1 - y0 + 1) * float(o.get("band", 0.35))))
+                if o.get("low") and band > 0:
+                    low = scr.copy()
+                    low[:y1 + 1 - band] = False
+                    v[low, :3] = hx(o["low"])
+                if o.get("heart") and (x1 - x0 + 1) >= 7 and (y1 - y0 + 1 - band) >= 5:
+                    hx0 = (x0 + x1) // 2 - 2
+                    hy0 = y0 + max((y1 - band - y0 + 1 - 4) // 2, 0)
+                    for dy, line in enumerate(HEART):
+                        for dx, ch_ in enumerate(line):
+                            if ch_ == "X" and scr[hy0 + dy, hx0 + dx]:
+                                v[hy0 + dy, hx0 + dx, :3] = hx(o["heart"])
+                if o.get("gap"):
+                    y = y1 + 1
+                    while y < v.shape[0] and (v[y, x0:x1 + 1, :3].sum(-1) < 240).mean() > 0.6 and (v[y, x0:x1 + 1, 3] > 0).mean() > 0.6:
+                        y += 1
+                    if y < v.shape[0] and y - y1 <= 4:
+                        v[y, x0:x1 + 1] = 0
         elif kind == "fill":
             for cell in cells(o["at"]):
                 y0, y1, x0, x1 = box_of(o["box"])
