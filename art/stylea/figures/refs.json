@@ -224,6 +224,11 @@
   "src/de-klant-act.jpg",
   "ref/pose-blow-slam.png"
  ],
+ "de-klant-blow2": [
+  "src/de-klant-walk.jpg",
+  "src/de-klant-act.jpg",
+  "ref/pose-blow-slam.png"
+ ],
  "de-klant-side": [
   "src/de-klant-walk.jpg",
   "src/de-klant-act.jpg",

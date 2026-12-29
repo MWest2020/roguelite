@@ -899,7 +899,7 @@ def build_figure(fid, palette, check):
         blow, blow_lift = read_fit(f"{fid}-blow", 3, 6, cuts.get("blow"), head_ref, target, fw, palette, fx.get("blow_pitch"), fx.get("blow_scale"))
         if list(SRC.glob(f"{fid}-blow2.*")):
             # (a second try of the blow picture, for the single poses fixes "src" names as "blow2:k")
-            blow2, blow2_lift = read_fit(f"{fid}-blow2", 3, 6, cuts.get("blow2"), head_ref, target, fw, palette, fx.get("blow2_pitch"), fx.get("blow2_scale"))
+            blow2, blow2_lift = read_fit(f"{fid}-blow2", 3, int(fx.get("blow2_per", 6)), cuts.get("blow2"), head_ref, target, fw, palette, fx.get("blow2_pitch"), fx.get("blow2_scale"))
         if list(SRC.glob(f"{fid}-side.*")) and not fx.get("no_side_sheet"):
             # (the side row's own picture: two rows of four, one after the other)
             sd, sd_lift = read_fit(f"{fid}-side", 2, 4, cuts.get("side"), head_ref, target, fw, palette, fx.get("side_pitch"), fx.get("side_scale"), [(0, 0), (1, 3)])

@@ -40,5 +40,11 @@
    ]
   },
   "ready_own_legs": true
+ },
+ "blow2_per": 8,
+ "src": {
+  "u": {
+   "10": "blow2:2"
+  }
  }
 }

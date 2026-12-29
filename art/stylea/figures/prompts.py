@@ -282,7 +282,9 @@ KEEP = {
     "boss-kater": "The hood with its two cat ears keeps its round shape in every sprite, also from behind; the tail is there in every sprite; the cyan eyes glow and the violet tentacles curl from behind the collar. ",
 }
 # A second try of a blow picture, `<id>-blow2`, kept beside the first for single poses (fixes "src": "blow2:k"): what was added to the text.
-KEEP2 = {"vera": "In poses 2, 3, 4, 5 and 6 of EVERY row the grey cable is in her right hand, clearly visible (in the recovery it hangs from the hand to the floor). "}
+# ... and poses asked for differently in the second try: (row, pose of the four between ready stance and way back up) -> text.
+POSE2 = {"de-klant": {("u", 0): "the pull-back seen from behind: the body coiled, the big right fist pulled back LOW beside the right hip, toward us, drawn large, the elbow sticking far out to the right, the shoulders twisted (the fist is NOT raised)"}}
+KEEP2 = {"de-klant": "", "vera": "In poses 2, 3, 4, 5 and 6 of EVERY row the grey cable is in her right hand, clearly visible (in the recovery it hangs from the hand to the floor). "}
 HURT_POSES = dict(
     s=["the IMPACT of a hit that came from the right: the upper body and the head thrown backwards (to the left), the chin up, the eyes shut, the mouth open, both arms flung forward, the front foot leaving the floor",
        "the stagger: one foot stepped far back, the knees bent, the body hunched and curled forward, the arms pulled in front of the chest, the head down, the eyes still shut; still facing right",
@@ -373,11 +375,12 @@ MV = {
 # One more drawing for the nap: the way down (the engine may play it at the start of the blow: figures.json "drop").
 
 
-def blow_text(fid):
+def blow_text(fid, second=False):
     kind, b = BLOWS[fid]
     rows = []
     for key, name in (("s", "TOP row (side view)"), ("d", "MIDDLE row (front view)"), ("u", "BOTTOM row (back view)")):
-        p = [READY.format(ready=b["ready"])] + b[key] + [RISE.format(rise=b["rise"])]
+        mid = [POSE2.get(fid, {}).get((key, i), t) if second else t for i, t in enumerate(b[key])]
+        p = [READY.format(ready=b["ready"])] + mid + [RISE.format(rise=b["rise"])]
         rows.append(f"{name}, the six poses in order: " + "; ".join(f"{i + 1} {t}" for i, t in enumerate(p)) + ".")
     return " ".join(rows)
 
@@ -424,7 +427,7 @@ def main():
         (HERE / "prompts" / f"{fid}-blow.txt").write_text(BLOW_STYLE + who + BLOW_LAYOUT.format(n="EIGHTEEN", per="SIX") + blow_text(fid) + BLOW_END.format(keep=KEEP[fid]) + "\n")
         refs[f"{fid}-blow"] = [f"src/{fid}-walk.jpg", f"src/{fid}-act.jpg", f"ref/pose-blow-{BLOWS[fid][0]}.png"]
         if fid in KEEP2:
-            (HERE / "prompts" / f"{fid}-blow2.txt").write_text(BLOW_STYLE + who + BLOW_LAYOUT.format(n="EIGHTEEN", per="SIX") + blow_text(fid) + BLOW_END.format(keep=KEEP[fid] + KEEP2[fid]) + "\n")
+            (HERE / "prompts" / f"{fid}-blow2.txt").write_text(BLOW_STYLE + who + BLOW_LAYOUT.format(n="EIGHTEEN", per="SIX") + blow_text(fid, True) + BLOW_END.format(keep=KEEP[fid] + KEEP2[fid]) + "\n")
             refs[f"{fid}-blow2"] = refs[f"{fid}-blow"]
         (HERE / "prompts" / f"{fid}-side.txt").write_text(BLOW_STYLE + who + SIDE_LAYOUT + side_text(fid) + BLOW_END.format(keep=KEEP[fid]) + "\n")
         refs[f"{fid}-side"] = [f"src/{fid}-walk.jpg", f"src/{fid}-act.jpg", f"ref/pose-side-{BLOWS[fid][0]}.png"]
