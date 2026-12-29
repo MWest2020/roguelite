@@ -373,7 +373,7 @@ func player(at: Vector2, dir: Vector2, frame: int, scale_: int, age: float, spee
 
 ## One enemy shot of the game's drawing layer `look`. False when style A has no picture for it
 ## (the game draws it).
-func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int) -> bool:
+func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, near_hero := false) -> bool:
 	if look < 0 or look >= _e_looks.size() or _e_looks[look] == null:
 		return false
 	var e: Array = _e_looks[look]
@@ -393,7 +393,8 @@ func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int) 
 	# his pose stays readable; from E_UNDER_TIME on it is over everything, as danger must be.
 	# (one that flies up the screen is behind its thrower's head a little longer: E_UNDER_UP)
 	var up := vel.y < -0.5 * absf(vel.x)
-	var face: Layer = e[3] if age < (E_UNDER_UP if up else E_UNDER_TIME) else e[0]
+	# (never under the hero: a shot fired at him from close by is over everything at once, rule 8)
+	var face: Layer = e[3] if age < (E_UNDER_UP if up else E_UNDER_TIME) and not near_hero else e[0]
 	var crowd := _crowded(at)
 	face.put(p, col % face.cols)
 	_note(face, col % face.cols, 0)
