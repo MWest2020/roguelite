@@ -23530,6 +23530,257 @@
      -59
     ]
    }
+  },
+  "boss-purpose": {
+   "sheet": "figures/boss-purpose.png",
+   "class": "boss",
+   "cell": [
+    96,
+    88
+   ],
+   "foot": [
+    48,
+    87
+   ],
+   "cols": 25,
+   "height": 68,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "above": 14,
+   "glow": "figures/boss-purpose-glow.png",
+   "moves": {
+    "allhands_slam": {
+     "sheet": "figures/boss-purpose-moves.png",
+     "glow": "figures/boss-purpose-moves-glow.png",
+     "cell": [
+      84,
+      92
+     ],
+     "foot": [
+      42,
+      91
+     ],
+     "wind": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "strike": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "recover": [
+      9
+     ]
+    },
+    "cause_call": {
+     "sheet": "figures/boss-purpose-moves.png",
+     "glow": "figures/boss-purpose-moves-glow.png",
+     "cell": [
+      84,
+      92
+     ],
+     "foot": [
+      42,
+      91
+     ],
+     "wind": [
+      10,
+      11,
+      12,
+      13,
+      14
+     ],
+     "strike": [
+      15,
+      16,
+      17,
+      18
+     ],
+     "recover": [
+      19
+     ]
+    },
+    "pivot_dash": {
+     "sheet": "figures/boss-purpose-moves.png",
+     "glow": "figures/boss-purpose-moves-glow.png",
+     "cell": [
+      84,
+      92
+     ],
+     "foot": [
+      42,
+      91
+     ],
+     "wind": [
+      20,
+      21,
+      22,
+      23,
+      24
+     ],
+     "strike": [
+      25,
+      26,
+      27,
+      28
+     ],
+     "recover": [
+      29
+     ]
+    },
+    "repost_ring": {
+     "sheet": "figures/boss-purpose-moves.png",
+     "glow": "figures/boss-purpose-moves-glow.png",
+     "cell": [
+      84,
+      92
+     ],
+     "foot": [
+      42,
+      91
+     ],
+     "wind": [
+      30,
+      31,
+      32,
+      33,
+      34
+     ],
+     "strike": [
+      35,
+      36,
+      37,
+      38
+     ],
+     "recover": [
+      39
+     ]
+    },
+    "viral_bounce": {
+     "sheet": "figures/boss-purpose-moves.png",
+     "glow": "figures/boss-purpose-moves-glow.png",
+     "cell": [
+      84,
+      92
+     ],
+     "foot": [
+      42,
+      91
+     ],
+     "wind": [
+      40,
+      41,
+      42,
+      43,
+      44
+     ],
+     "strike": [
+      45,
+      46,
+      47,
+      48
+     ],
+     "recover": [
+      49
+     ]
+    }
+   },
+   "hand": {
+    "s": [
+     35,
+     -30
+    ],
+    "d": [
+     -9,
+     -19
+    ],
+    "u": [
+     3,
+     -72
+    ]
+   },
+   "phase": {
+    "below": 0.5,
+    "skin": "grey"
+   },
+   "skins": {
+    "grey": {
+     "sheet": "figures/boss-purpose-grey.png",
+     "glow": "figures/boss-purpose-glow.png",
+     "moves": {
+      "allhands_slam": {
+       "sheet": "figures/boss-purpose-moves-grey.png",
+       "glow": "figures/boss-purpose-moves-glow.png"
+      },
+      "cause_call": {
+       "sheet": "figures/boss-purpose-moves-grey.png",
+       "glow": "figures/boss-purpose-moves-glow.png"
+      },
+      "pivot_dash": {
+       "sheet": "figures/boss-purpose-moves-grey.png",
+       "glow": "figures/boss-purpose-moves-glow.png"
+      },
+      "repost_ring": {
+       "sheet": "figures/boss-purpose-moves-grey.png",
+       "glow": "figures/boss-purpose-moves-glow.png"
+      },
+      "viral_bounce": {
+       "sheet": "figures/boss-purpose-moves-grey.png",
+       "glow": "figures/boss-purpose-moves-glow.png"
+      }
+     }
+    }
+   }
   }
  }
 }

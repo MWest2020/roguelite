@@ -1005,6 +1005,8 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
       {"op": "loose", "at": cell or [cells], "keep": n}          drops every piece not joined to the largest `n` (default 1)
       {"op": "recolour", "at": cell or [cells], "box": box, "map": {"#from": "#to"}}
       {"op": "fill", "at": cell or [cells], "box": box, "colour": "#RRGGBB"}
+      {"op": "stripes", "at": cell or [cells], "box": box, "colours": [...], "ramp": [...], "shade": "#RRGGBB", "dark": [...], "every": n}
+          phase 2: the pixels of "colours" in the box striped by rows from their top (a rainbow scarf the reading flattened)
       {"op": "ink", "at": cell or [cells]}                       the outline drawn again after an edit
       {"op": "flip", "at": cell or [cells], "box": box}          a drawing mirrored left to right about the foot point (what
           is carried changes hands); with a box (it must lie evenly about the foot point) only that part
@@ -1151,6 +1153,34 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                 part = view(cell)[y0:y1, x0:x1]
                 for a_, b_ in o["map"].items():
                     part[..., :3][(part[..., :3] == hx(a_)).all(-1) & (part[..., 3] > 0)] = hx(b_)
+        elif kind == "stripes":
+            # (phase 2: what the build's reading flattened into one colour, a striped scarf, striped again by rows: from the
+            # topmost pixel of "colours" in the box down, every "every" rows the next colour of "ramp"; "shade" maps a
+            # darker source colour to the darker ramp "dark")
+            for cell in cells(o["at"]):
+                y0, y1, x0, x1 = box_of(o["box"])
+                part = view(cell)[y0:y1, x0:x1]
+                src = [hx(c) for c in o["colours"]]
+                m = np.zeros(part.shape[:2], bool)
+                for c in src:
+                    m |= (part[..., :3] == c).all(-1) & (part[..., 3] > 0)
+                if not m.any():
+                    continue
+                dark = (part[..., :3] == hx(o["shade"])).all(-1) if o.get("shade") else np.zeros_like(m)
+                every = int(o.get("every", 1))
+                # (each piece of it on its own, from its own top; a stray pixel or two stays as it is)
+                lab, n = ndi.label(m, structure=np.ones((3, 3)))
+                for i in range(1, n + 1):
+                    piece = lab == i
+                    if piece.sum() < int(o.get("min", 6)):
+                        continue
+                    ys = np.where(piece.any(1))[0]
+                    for y in ys:
+                        k = min((y - ys.min()) // every, len(o["ramp"]) - 1)
+                        row = piece[y]
+                        part[y, row & ~dark[y], :3] = hx(o["ramp"][k])
+                        if o.get("dark"):
+                            part[y, row & dark[y], :3] = hx(o["dark"][min(k, len(o["dark"]) - 1)])
         elif kind == "fill":
             for cell in cells(o["at"]):
                 y0, y1, x0, x1 = box_of(o["box"])
@@ -1409,6 +1439,9 @@ def build_figure(fid, palette, check):
     h_walk = stand_height(walk[0] + walk[1] + walk[2])
     h_act = int(np.median([act[r][0].shape[0] for r in range(3)] + [act[r][7].shape[0] for r in range(3)]))
     fw, fa = target / h_walk, target / h_act
+    if above and fx.get("act_body"):
+        # (the action sheet's standing poses came without what is held above the head: they are the body alone)
+        fa = (target - above) / h_act
 
     def scale(s, f):
         return crop(resize_axis(resize_axis(s, f, 0), f, 1))
