@@ -125,5 +125,8 @@
   ],
   "_doc": "phase 2: where a warning leaves him: the ban hammer's head in the contact drawing (column 11), per row, buffer pixels from the foot point"
  },
- "note_freed": "freed (columns 14, 15): the generated freed poses have let go of the ban hammer; it is not pasted back (it would lie under the legs). Open: a freed drawing that drops it."
+ "note_freed": "freed (columns 14, 15): the generated freed poses have let go of the ban hammer; it is not pasted back (it would lie under the legs). Open: a freed drawing that drops it.",
+ "meta": {
+  "mirror_du": false
+ }
 }

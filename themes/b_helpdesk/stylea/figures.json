@@ -23349,7 +23349,8 @@
      "sheet": "figures/de-moderator-c1.png",
      "glow": "figures/de-moderator-glow.png"
     }
-   }
+   },
+   "mirror_du": false
   },
   "boss-klant": {
    "sheet": "figures/boss-klant.png",
