@@ -1,11 +1,5 @@
 {
  "pitch": 3,
- "waddle": {
-  "feet": 4,
-  "lift": 2,
-  "sink": 1,
-  "step": 1
- },
  "no_headlock": [
   "s",
   "d",
@@ -111,5 +105,38 @@
     "#12A5B0": "#2DE2C4"
    }
   }
- ]
+ ],
+ "bob": {
+  "s": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "d": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "u": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "note_r2": "Gate f4-r2: the walk is drawn by things.py (RING_WALK: a leg lifts three pixels and swings, the head sways a pixel over the leg that stands, the body drops a pixel with both down), not the waddle of thin legs; the side view is three-quarter (a wide ellipse, the phone at its front), so the turn from the front does not blink."
 }

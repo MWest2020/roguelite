@@ -145,49 +145,61 @@ def tentacle(p, x, y, side, up=6, ramp=TENT):
 
 # ------------------------------------------------------------------ the Ring Light (about 50 high)
 
-def ringlamp(view, pose):
-    """view: s, d, u. pose: stand, wind, flash, follow, hit, dazed, calm. Gate f4-r1: the ring is lit in the possessed
-    white-to-cyan ramp (build.py puts the cyan in the glow sheet, so it lights), white-hot in the windup and the flash,
-    the dark ring when it is spent (the follow-through) or hit; the head dips in the windup, rises in the flash and
-    recoils a pixel after it."""
+# Its walk (gate f4-r2: the waddle of thin legs did not read): per frame [lift of the viewer's left foot, of the right,
+# the head's shift sideways (over the foot that stands), the body's drop]. One leg lifts and swings, the head sways over
+# the other, both down with the head a pixel lower, then the other side.
+RING_WALK = [(0, 0, 0, 0), (3, 0, 1, 0), (1, 0, 1, 0), (0, 0, 0, 1), (0, 0, 0, 0), (0, 3, -1, 0), (0, 1, -1, 0), (0, 0, 0, 1)]
+
+
+def ringlamp(view, pose, step=None):
+    """view: s, d, u. pose: stand, wind, flash, follow, hit, dazed, calm; step: a walk frame (RING_WALK). Gate f4-r1: the
+    ring is lit in the possessed white-to-cyan ramp (build.py puts the cyan in the glow sheet, so it lights), white-hot
+    in the windup and the flash, the dark ring when spent (the follow-through) or hit; the head dips in the windup,
+    rises in the flash and recoils a pixel after it. Gate f4-r2: the side view is three-quarter (a wide ellipse with
+    the phone holder at its front), so a turn from the front does not blink; the walk is drawn here."""
     p = Pic(30, 52)
     cx = 15
-    tilt = {"wind": -2, "flash": 1, "follow": -1, "hit": -2, "dazed": -1}.get(pose, 0) if view == "s" else {"hit": -1}.get(pose, 0)
-    dy = {"wind": 1, "flash": -1, "hit": 1}.get(pose, 0)
+    lift_l, lift_r, sway, drop = RING_WALK[step] if step is not None else (0, 0, 0, 0)
+    tilt = ({"wind": -2, "flash": 1, "follow": -1, "hit": -2, "dazed": -1}.get(pose, 0) if view == "s" else {"hit": -1}.get(pose, 0)) + sway
+    dy = {"wind": 1, "flash": -1, "hit": 1}.get(pose, 0) + drop
     hot = [WHITE, WHITE, c("#A8F0FF")]
     ring_col = {"wind": hot, "flash": hot, "follow": DIM, "dazed": DIM, "calm": WARM, "hit": DIM}.get(pose, [c("#A8F0FF"), CY, CY_D])
-    # the tripod: three thin legs from the pole's foot (y 40) to the floor (y 51)
+    # the tripod: three thin legs from the clamp (x hx, y 38) to the floor (y 51); a lifted foot is higher and, from the
+    # side, a pixel forward
     foot_y = 51
-    p.line(cx, 38, cx - 7, foot_y, DARK[1])
-    p.line(cx, 38, cx + 7, foot_y, DARK[2])
-    p.line(cx, 39, cx + (1 if view != "s" else -2), foot_y, DARK[1])
-    for fx_ in (cx - 7, cx + 7, cx + (1 if view != "s" else -2)):
-        p.put(fx_, foot_y, DARK[2])
-        p.put(fx_ + 1, foot_y, DARK[2])
-    # the pole (bent back a pixel at the top in a hit)
-    p.rect(cx - 1, 22 + dy, cx + 1, 40, ramp=DARK)
-    p.rect(cx - 2, 37, cx + 2, 40, ramp=DARK)          # (the clamp where the legs meet)
+    hx = cx + sway
+    fwd = 1 if view == "s" else 0
+    legs = [(cx - 7 + (fwd if lift_l else 0), foot_y - lift_l, DARK[1]), (cx + 7 + (fwd if lift_r else 0), foot_y - lift_r, DARK[2]),
+            (cx + (1 if view != "s" else -2), foot_y, DARK[1])]
+    for fx_, fy_, col in legs:
+        p.line(hx, 38 + dy, fx_, fy_, col)
+        p.put(fx_, fy_, DARK[2])
+        p.put(fx_ + 1, fy_, DARK[2])
+    # the pole and the clamp where the legs meet
+    p.rect(hx - 1, 22 + dy, hx + 1, 40 + dy, ramp=DARK)
+    p.rect(hx - 2, 37 + dy, hx + 2, 40 + dy, ramp=DARK)
     rcx, rcy = cx + tilt, 12 + dy
     if view == "s":
-        # edge on: a narrow upright ring, the phone a sliver on its front (the right)
-        p.ellipse(rcx, rcy, 4.5, 11, ramp=DARK)
-        p.ellipse(rcx + 0.5, rcy, 3.5, 10, ramp=ring_col)
-        p.ellipse(rcx - 0.5, rcy, 1.6, 7.5, col=DARK[2])
-        if pose not in ("dazed", "calm"):
-            p.rect(rcx + 3, rcy - 3, rcx + 6, rcy + 4, ramp=DARK)
-            if pose == "hit":
-                eye(p, rcx + 4, rcy - 1, 2, shut=True)
-            else:
-                eye(p, rcx + 4, rcy - 1, 2, narrow=(pose == "wind"))
+        # three-quarter: the ring a wide upright ellipse, the phone holder at its front (the right) with the eye
+        p.ellipse(rcx, rcy, 8.5, 12, ramp=DARK)
+        p.ellipse(rcx, rcy, 7.5, 11, ramp=ring_col)
+        p.ellipse(rcx + 0.5, rcy, 4, 7, col=DARK[2])
+        p.ellipse(rcx + 0.5, rcy, 3, 6, col=c("#0E1B23"))
+        p.rect(rcx, rcy - 5, rcx + 4, rcy + 5, ramp=DARK)
+        if pose in ("dazed", "calm"):
+            p.rect(rcx + 1, rcy - 4, rcx + 3, rcy + 4, col=c("#15242D"))
         else:
-            p.rect(rcx + 3, rcy - 3, rcx + 5, rcy + 4, ramp=DARK)
+            p.rect(rcx + 1, rcy - 4, rcx + 3, rcy + 4, col=c("#0B0E14"))
+            if pose == "hit":
+                eye(p, rcx + 1, rcy - 1, 2, shut=True)
+            else:
+                eye(p, rcx + 1, rcy - 2, 2 if pose != "flash" else 3, narrow=(pose == "wind"))
     else:
         # face on: the ring, its dark housing, the phone in the middle (from behind: the phone's back)
         p.ellipse(rcx, rcy, 12, 12, ramp=DARK)
         p.ellipse(rcx, rcy, 11, 11, ramp=ring_col)
-        hole = p.ellipse(rcx, rcy, 7, 7, col=DARK[2])
+        p.ellipse(rcx, rcy, 7, 7, col=DARK[2])
         p.ellipse(rcx, rcy, 6, 6, col=c("#0E1B23"))
-        # the phone in its holder
         p.rect(rcx - 3, rcy - 5, rcx + 3, rcy + 5, ramp=DARK)
         if view == "d":
             if pose in ("dazed", "calm"):
@@ -203,19 +215,19 @@ def ringlamp(view, pose):
                     eye(p, rcx - 2 if big == 4 else rcx - 1, rcy - 2, big, narrow=(pose == "wind"))
         else:
             p.rect(rcx - 2, rcy - 4, rcx + 2, rcy + 4, ramp=GREY)
-        if pose == "flash":
-            # the blaze: a broken white halo just outside the ring, joined to it
-            for a in range(0, 360, 30):
-                r_ = 13
-                x = rcx + r_ * np.cos(np.radians(a))
-                y = rcy + r_ * np.sin(np.radians(a))
-                if y < 23:
-                    p.put(x, y, c("#A8F0FF"))
+    if pose == "flash":
+        # the blaze: a broken pale halo just outside the ring, joined to it
+        rxh = 9.5 if view == "s" else 13
+        for a in range(0, 360, 30):
+            x = rcx + rxh * np.cos(np.radians(a))
+            y = rcy + 13 * np.sin(np.radians(a))
+            if y < 23 + dy:
+                p.put(x, y, c("#A8F0FF"))
     # the tentacles curl from behind the ring (not when freed)
     if pose not in ("dazed", "calm"):
         if view == "s":
-            tentacle(p, rcx - 3, rcy - 4, -1)
-            tentacle(p, rcx - 3, rcy + 6, -1, up=4)
+            tentacle(p, rcx - 8, rcy - 6, -1)
+            tentacle(p, rcx - 8, rcy + 4, -1, up=4)
         else:
             tentacle(p, rcx - 11, rcy - 7, -1)
             tentacle(p, rcx + 11, rcy - 7, 1)
@@ -305,7 +317,7 @@ def melding(view, pose):
 
 # ------------------------------------------------------------------ the Fungus (about 28 high, never walks)
 
-def zwam(view, pose, breath=0):
+def zwam(view, pose, breath=0, wide=0):
     p = Pic(34, 28)
     cx = 16
     swell = {"wind": 1, "flash": 1, "follow": -1, "hit": 0, "dazed": -1, "calm": -1}.get(pose, 0) + breath
@@ -325,11 +337,11 @@ def zwam(view, pose, breath=0):
     ry_s = 3 if squash else 4
     for sx, sy, rx in ((cx - 7, 15, 5), (cx + 7, 16, 4.5)):
         sy += recoil
-        p.ellipse(sx, sy, rx + swell * 0.5, ry_s + swell * 0.5, ramp=caps, cut=lambda xx, yy, sy=sy: yy + 0.5 <= sy + 1)
+        p.ellipse(sx, sy, rx + swell * 0.5 + wide * 0.5, ry_s + swell * 0.5, ramp=caps, cut=lambda xx, yy, sy=sy: yy + 0.5 <= sy + 1)
         p.line(sx - rx + 1, sy + 1, sx + rx - 1, sy + 1, GILL[1] if caps is MINT else BEIGE[2])
     by = 10 + recoil - max(swell, 0)
-    p.ellipse(cx + (1 if squash else 0), by, 9 + swell, (5 if squash else 7) + swell * 0.5, ramp=caps, cut=lambda xx, yy: yy + 0.5 <= by + 2)
-    p.line(cx - 7 - swell, by + 2, cx + 8 + swell, by + 2, GILL[1] if caps is MINT else BEIGE[2])
+    p.ellipse(cx + (1 if squash else 0), by, 9 + swell + wide, (5 if squash else 7) + swell * 0.5, ramp=caps, cut=lambda xx, yy: yy + 0.5 <= by + 2)
+    p.line(cx - 7 - swell - wide, by + 2, cx + 8 + swell + wide, by + 2, GILL[1] if caps is MINT else BEIGE[2])
     p.line(cx - 5, by + 3, cx + 6, by + 3, GILL[2] if caps is MINT else BEIGE[2])
     # spots on the big cap
     if caps is MINT:
@@ -339,9 +351,9 @@ def zwam(view, pose, breath=0):
     # where build.py keeps what glows)
     if view != "u" and pose not in ("dazed", "calm"):
         ex = cx - 4 if view == "d" else cx + 2
-        eye(p, ex, by - 2, 2, shut=(pose == "hit"), narrow=(pose == "wind"))
+        eye(p, ex, by - 2, 2, shut=(pose == "hit"), narrow=(pose in ("wind", "pulse")))
         if view == "d":
-            eye(p, ex + 6, by - 2, 2, shut=(pose == "hit"), narrow=(pose == "wind"))
+            eye(p, ex + 6, by - 2, 2, shut=(pose == "hit"), narrow=(pose in ("wind", "pulse")))
     # spores: pale specks over the caps, touching them (one sprite), more in the burst
     n = {"flash": 4, "wind": 2, "follow": 3}.get(pose, 2) if pose not in ("dazed", "calm") else 0
     for k in range(n):
@@ -349,8 +361,14 @@ def zwam(view, pose, breath=0):
         y = by - 7 - swell - (k % 3)
         p.put(x, y, c("#E8F5C8"))
         p.put(x, y + 1, MINT[0])
+    if wide:
+        # (the pulse of a held windup: spores puffing out beside the caps, touching them)
+        for k in range(wide):
+            for sx_, sgn in ((cx - 10 - wide - k, -1), (cx + 11 + wide + k, 1)):
+                p.put(sx_, by - 1 - (k % 2), c("#E8F5C8"))
+                p.put(sx_ - sgn, by - (k % 2), MINT[0])
     if pose not in ("dazed", "calm"):
-        tentacle(p, cx - 10, 13, -1, up=4)
+        tentacle(p, cx - 10 - wide, 13, -1, up=4)
     return p.outline().a
 
 
@@ -382,8 +400,11 @@ def picture(sprites, name):
 def main():
     for fid, fn in (("de-ringlamp", ringlamp), ("de-melding", melding), ("de-zwam", zwam)):
         if fid == "de-zwam":
-            breath = [0, 0, 0, 1, 2, 1, 0, 0]
-            walk = [[fn(v, "stand", b) for b in breath] for v in "sdu"]
+            # (it never walks: walk columns 0-3 hold its idle pulse, 4-7 the pulse of its held windup, both made
+            # wider, never taller, so the picture's standing height stays its rest; figures.json clips name them)
+            walk = [[fn(v, "stand", 0, w) for w in (0, 1, 2, 1)] + [fn(v, "pulse", 0, w) for w in (1, 2, 3, 2)] for v in "sdu"]
+        elif fid == "de-ringlamp":
+            walk = [[fn(v, "stand", k) for k in range(8)] for v in "sdu"]
         else:
             walk = [[fn(v, "stand") for _ in range(8)] for v in "sdu"]
         picture(walk, f"{fid}-walk")
