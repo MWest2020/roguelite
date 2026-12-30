@@ -24,7 +24,10 @@
  },
  "drift": {
   "props": [
-   "#FF8CC0"
+   "#FF8CC0",
+   "#FFD84A",
+   "#D9A51E",
+   "#FFF2A8"
   ]
  },
  "swap_head": {
@@ -632,28 +635,72 @@
    }
   },
   {
-   "tag": "sm-card",
+   "tag": "f7g3-note",
    "op": "art",
    "at": [
     0,
     10
    ],
    "pt": [
-    13,
-    -29
+    -23,
+    -39
    ],
    "rows": [
-    "#######",
-    "#aaaaa#",
-    "#abbba#",
-    "#aaaaa#",
-    "#######"
+    "######",
+    "#yyyy#",
+    "#ybby#",
+    "#yyyy#",
+    "######"
    ],
    "key": {
-    "a": "#FF8CC0",
-    "b": "#C22670"
+    "y": "#FFD84A",
+    "b": "#D9A51E"
    },
-   "note": "(f7 gate round 2, agy: the card floated off his fingertips) in the hand"
+   "_doc": "f7 gate round 2 (agy: the note floated over the front wrist while the back hand cocked empty; Opus: a held note in the shots' pink reads as a shot that has not left): the sticky note is yellow and in the cocked back fist, the hand that comes over and throws; the front hand is empty (the shot is the pink ticket)"
+  },
+  {
+   "tag": "f7g3-badge",
+   "op": "recolour",
+   "at": [
+    0,
+    10
+   ],
+   "box": [
+    -3,
+    -27,
+    7,
+    -18
+   ],
+   "map": {
+    "#E8F5C8": "#22603A"
+   },
+   "_doc": "agy: the chest badge smeared into a wide pale V through the windup: the stance's badge (a lanyard and a small card) laid in its place"
+  },
+  {
+   "tag": "f7g3-badge",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    4,
+    -25,
+    8,
+    -19
+   ],
+   "to": [
+    0,
+    10
+   ],
+   "at": [
+    0,
+    -25
+   ],
+   "colours": [
+    "#E8F5C8",
+    "#5F828D"
+   ]
   },
   {
    "tag": "sm-card",
@@ -704,27 +751,88 @@
    ]
   },
   {
-   "tag": "sm-card",
+   "tag": "f7g3-note",
    "op": "art",
    "at": [
     0,
     16
    ],
    "pt": [
-    15,
-    -24
+    -14,
+    -20
    ],
    "rows": [
-    "#######",
-    "#aaaaa#",
-    "#abbba#",
-    "#aaaaa#",
-    "#######"
+    "######",
+    "#yyyy#",
+    "#ybby#",
+    "#yyyy#",
+    "######"
    ],
    "key": {
-    "a": "#FF8CC0",
-    "b": "#C22670"
-   }
+    "y": "#FFD84A",
+    "b": "#D9A51E"
+   },
+   "_doc": "the way in: the note in the back hand at his side, where the windup raises it from"
+  },
+  {
+   "tag": "f7g3-note",
+   "op": "prop",
+   "at": [
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ]
+   ],
+   "colours": [
+    "#FF8CC0",
+    "#C22670",
+    "#FFD0E4"
+   ],
+   "seed": [
+    "#FF8CC0"
+   ],
+   "map": {
+    "#FF8CC0": "#FFD84A",
+    "#FFD0E4": "#FFF2A8",
+    "#C22670": "#D9A51E"
+   },
+   "_doc": "from the front and behind the held note is yellow too; it turns into the pink ticket as it leaves (contact drawing)"
   }
  ],
  "hand": {

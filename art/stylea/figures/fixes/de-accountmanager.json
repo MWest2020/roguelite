@@ -1806,6 +1806,647 @@
     20
    ],
    "_doc": "f7 gate round 1 (agy): the front drawing after the throw kept dark blotches where the contract was taken out: the follow-through stands in for it (the card back in his left hand)"
+  },
+  {
+   "tag": "f7g3-sleeve",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ],
+   "box": [
+    12,
+    -24,
+    18,
+    -14
+   ],
+   "map": {
+    "#A8F0FF": "#85A2AB",
+    "#A8D8FF": "#85A2AB",
+    "#99AFBA": "#85A2AB",
+    "#56607A": "#85A2AB",
+    "#DCE6EC": "#85A2AB",
+    "#C4C8CC": "#85A2AB"
+   },
+   "_doc": "f7 gate round 2 (agy: a white paper popped into his front hand on every windup and left with the throw): the contract taken into his shirt still read as a pale sheet at his belly: it is the near forearm, in the sleeve's shade, the fist at its end"
+  },
+  {
+   "tag": "f7g3-sleeve",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ],
+   "box": [
+    15,
+    -25,
+    18,
+    -21
+   ],
+   "colours": [
+    "#85A2AB"
+   ],
+   "_doc": "... a forearm three pixels wide from the shoulder down to the fist, not a block as wide as his chest"
+  },
+  {
+   "tag": "f7g3-sleeve",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ],
+   "box": [
+    12,
+    -16,
+    16,
+    -14
+   ],
+   "colours": [
+    "#85A2AB"
+   ]
+  },
+  {
+   "tag": "f7g3-sleeve",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ],
+   "box": [
+    12,
+    -21,
+    13,
+    -16
+   ],
+   "colours": [
+    "#85A2AB"
+   ]
+  },
+  {
+   "tag": "f7g3-sleeve",
+   "op": "outline",
+   "at": [
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ],
+   "box": [
+    10,
+    -27,
+    21,
+    -12
+   ]
+  },
+  {
+   "tag": "f7g3-sleeve",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ]
+   ],
+   "box": [
+    15,
+    -24,
+    22,
+    -21
+   ]
+  },
+  {
+   "tag": "f7g3-sleeve",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ]
+   ],
+   "box": [
+    14,
+    -16,
+    18,
+    -13
+   ]
+  },
+  {
+   "tag": "f7g3-sleeve",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ]
+   ],
+   "box": [
+    14,
+    -22,
+    19,
+    -16
+   ],
+   "map": {
+    "#A8F0FF": "#85A2AB",
+    "#A8D8FF": "#85A2AB",
+    "#99AFBA": "#85A2AB",
+    "#56607A": "#85A2AB",
+    "#DCE6EC": "#85A2AB",
+    "#C4C8CC": "#85A2AB"
+   }
+  },
+  {
+   "tag": "f7g3-sleeve",
+   "op": "outline",
+   "at": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ]
+   ],
+   "box": [
+    12,
+    -25,
+    23,
+    -12
+   ]
+  },
+  {
+   "tag": "f7g3-sleeve",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     20
+    ]
+   ],
+   "box": [
+    15,
+    -23,
+    22,
+    -13
+   ],
+   "map": {
+    "#A8F0FF": "#85A2AB",
+    "#A8D8FF": "#85A2AB",
+    "#99AFBA": "#85A2AB",
+    "#56607A": "#85A2AB",
+    "#DCE6EC": "#85A2AB",
+    "#C4C8CC": "#85A2AB"
+   }
+  },
+  {
+   "tag": "f7g3-sleeve",
+   "op": "erase",
+   "at": [
+    [
+     0,
+     20
+    ]
+   ],
+   "box": [
+    14,
+    -16,
+    19,
+    -13
+   ],
+   "colours": [
+    "#85A2AB"
+   ]
+  },
+  {
+   "tag": "f7g3-sleeve",
+   "op": "outline",
+   "at": [
+    [
+     0,
+     20
+    ]
+   ],
+   "box": [
+    12,
+    -25,
+    23,
+    -12
+   ]
+  },
+  {
+   "tag": "f7g3-shoulder",
+   "op": "art",
+   "at": [
+    0,
+    16
+   ],
+   "pt": [
+    -7,
+    -26
+   ],
+   "rows": [
+    "_##",
+    "_.."
+   ],
+   "_doc": "agy: a pale sliver jutted off his back shoulder for one drawing entering every windup"
+  },
+  {
+   "tag": "f7g3-phone",
+   "op": "prop",
+   "at": "all",
+   "colours": [
+    "#FF8CC0",
+    "#FFD0E4",
+    "#FF2E88",
+    "#C22670",
+    "#7A1848"
+   ],
+   "seed": [
+    "#FF8CC0",
+    "#FFD0E4"
+   ],
+   "map": {
+    "#FFD0E4": "#A8D8FF",
+    "#FF8CC0": "#A8D8FF",
+    "#FF2E88": "#2458A6",
+    "#C22670": "#18305C",
+    "#7A1848": "#18305C"
+   },
+   "_doc": "f7 gate round 2 (Opus, rule 8: the shots' pink is for what hurts): the card he carries is a blue phone (a light screen in a dark blue case); the KPI shot that leaves it keeps the pink. Found by the pinks only the card has, so the tie keeps its own"
+  },
+  {
+   "tag": "f7g3-phone",
+   "op": "prop",
+   "at": [
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ],
+   "box": [
+    -22,
+    -30,
+    -6,
+    -14
+   ],
+   "colours": [
+    "#FF8CC0",
+    "#FFD0E4",
+    "#FF2E88",
+    "#C22670",
+    "#7A1848"
+   ],
+   "seed": [
+    "#FF8CC0",
+    "#FFD0E4",
+    "#FF2E88",
+    "#C22670",
+    "#7A1848"
+   ],
+   "map": {
+    "#FFD0E4": "#A8D8FF",
+    "#FF8CC0": "#A8D8FF",
+    "#FF2E88": "#2458A6",
+    "#C22670": "#18305C",
+    "#7A1848": "#18305C"
+   }
+  },
+  {
+   "tag": "f7g3-phone",
+   "op": "prop",
+   "at": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ]
+   ],
+   "box": [
+    24,
+    -38,
+    40,
+    -22
+   ],
+   "colours": [
+    "#FF8CC0",
+    "#FFD0E4",
+    "#FF2E88",
+    "#C22670",
+    "#7A1848"
+   ],
+   "seed": [
+    "#FF8CC0",
+    "#FFD0E4",
+    "#FF2E88",
+    "#C22670",
+    "#7A1848"
+   ],
+   "map": {
+    "#FFD0E4": "#A8D8FF",
+    "#FF8CC0": "#A8D8FF",
+    "#FF2E88": "#2458A6",
+    "#C22670": "#18305C",
+    "#7A1848": "#18305C"
+   }
+  },
+  {
+   "tag": "f7g3-phone",
+   "op": "prop",
+   "at": [
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "box": [
+    6,
+    -24,
+    17,
+    -12
+   ],
+   "colours": [
+    "#FF8CC0",
+    "#FFD0E4",
+    "#FF2E88",
+    "#C22670",
+    "#7A1848"
+   ],
+   "seed": [
+    "#FF8CC0",
+    "#FFD0E4",
+    "#FF2E88",
+    "#C22670",
+    "#7A1848"
+   ],
+   "map": {
+    "#FFD0E4": "#A8D8FF",
+    "#FF8CC0": "#A8D8FF",
+    "#FF2E88": "#2458A6",
+    "#C22670": "#18305C",
+    "#7A1848": "#18305C"
+   }
+  },
+  {
+   "tag": "f7g3-phone",
+   "op": "prop",
+   "at": [
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ]
+   ],
+   "box": [
+    -20,
+    -24,
+    -6,
+    -10
+   ],
+   "colours": [
+    "#FF8CC0",
+    "#FFD0E4",
+    "#FF2E88",
+    "#C22670",
+    "#7A1848"
+   ],
+   "seed": [
+    "#FF8CC0",
+    "#FFD0E4",
+    "#FF2E88",
+    "#C22670",
+    "#7A1848"
+   ],
+   "map": {
+    "#FFD0E4": "#A8D8FF",
+    "#FF8CC0": "#A8D8FF",
+    "#FF2E88": "#2458A6",
+    "#C22670": "#18305C",
+    "#7A1848": "#18305C"
+   }
+  },
+  {
+   "tag": "f7g3-phone",
+   "op": "prop",
+   "at": [
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     19
+    ]
+   ],
+   "box": [
+    -18,
+    -58,
+    -4,
+    -42
+   ],
+   "colours": [
+    "#FF8CC0",
+    "#FFD0E4",
+    "#FF2E88",
+    "#C22670",
+    "#7A1848"
+   ],
+   "seed": [
+    "#FF8CC0",
+    "#FFD0E4",
+    "#FF2E88",
+    "#C22670",
+    "#7A1848"
+   ],
+   "map": {
+    "#FFD0E4": "#A8D8FF",
+    "#FF8CC0": "#A8D8FF",
+    "#FF2E88": "#2458A6",
+    "#C22670": "#18305C",
+    "#7A1848": "#18305C"
+   }
+  },
+  {
+   "tag": "f7g3-phone",
+   "op": "prop",
+   "at": [
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     25
+    ],
+    [
+     2,
+     26
+    ],
+    [
+     2,
+     21
+    ]
+   ],
+   "box": [
+    -16,
+    -18,
+    -4,
+    -8
+   ],
+   "colours": [
+    "#FF8CC0",
+    "#FFD0E4",
+    "#FF2E88",
+    "#C22670",
+    "#7A1848"
+   ],
+   "seed": [
+    "#FF8CC0",
+    "#FFD0E4",
+    "#FF2E88",
+    "#C22670",
+    "#7A1848"
+   ],
+   "map": {
+    "#FFD0E4": "#A8D8FF",
+    "#FF8CC0": "#A8D8FF",
+    "#FF2E88": "#2458A6",
+    "#C22670": "#18305C",
+    "#7A1848": "#18305C"
+   }
   }
  ],
  "drift": {
@@ -1820,10 +2461,9 @@
    ]
   ],
   "props": [
-   "#FF2E88",
-   "#C22670",
-   "#7A1848",
-   "#FF8CC0"
+   "#2458A6",
+   "#18305C",
+   "#A8D8FF"
   ]
  },
  "swap_head": {

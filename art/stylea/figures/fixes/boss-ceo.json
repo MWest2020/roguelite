@@ -3161,6 +3161,184 @@
     1,
     9
    ]
+  },
+  {
+   "tag": "f7g3-recover",
+   "op": "erase",
+   "at": [
+    0,
+    21
+   ],
+   "box": [
+    -6,
+    -54,
+    -3,
+    -51
+   ],
+   "_doc": "f7 gate round 2 (agy: a broken double-shaft recovery drawing): the way back up stands the club up in his fist, but the shoulder club's grip still poked out under the fist and a two-pixel stub of its shaft behind his neck: both out (the dash's way back up is this drawing too)"
+  },
+  {
+   "tag": "f7g3-recover",
+   "op": "erase",
+   "at": [
+    0,
+    21
+   ],
+   "box": [
+    21,
+    -36,
+    27,
+    -34
+   ]
+  },
+  {
+   "tag": "f7g3-recover",
+   "op": "outline",
+   "at": [
+    0,
+    21
+   ],
+   "box": [
+    -8,
+    -56,
+    28,
+    -32
+   ]
+  },
+  {
+   "tag": "f7g3-recover",
+   "op": "erase",
+   "at": [
+    1,
+    21
+   ],
+   "box": [
+    -24,
+    -38,
+    -19,
+    -35
+   ]
+  },
+  {
+   "tag": "f7g3-recover",
+   "op": "outline",
+   "at": [
+    1,
+    21
+   ],
+   "box": [
+    -26,
+    -41,
+    -16,
+    -33
+   ]
+  },
+  {
+   "tag": "f7g3-reorg",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    0,
+    28
+   ],
+   "from": [
+    0,
+    27
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "hip": -26,
+   "_doc": "f7 gate round 2 (agy: the club vanished for three frames after reorg's point): the follow-through planted the club like a cane between two drawings with it on his shoulder (and at the room's south wall the planted shaft was hidden): it is the drawing before it settling a pixel, the club stays on his shoulder"
+  },
+  {
+   "tag": "f7g3-reorg",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    1,
+    28
+   ],
+   "from": [
+    1,
+    27
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "hip": -26
+  },
+  {
+   "tag": "f7g3-reorg",
+   "sheet": "moves",
+   "op": "lean",
+   "to": [
+    2,
+    28
+   ],
+   "from": [
+    2,
+    27
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "hip": -26
+  },
+  {
+   "tag": "f7g3-plain",
+   "op": "plain",
+   "at": "all",
+   "colours": [
+    "#56607A"
+   ],
+   "into": [
+    "#2B3140",
+    "#3A3F4E",
+    "#415161",
+    "#1E2230"
+   ],
+   "keep_edge": true,
+   "edge_below": -26,
+   "lines": true,
+   "_doc": "f7 gate round 2 (both reviews: the suit was plain in the walks and the dash, pinstriped in the swing and the stance, so it flickered on every swing; the gold phase the same): one plain suit in every drawing, the stripes take the cloth beside them; the drawn legs keep their lit edge"
+  },
+  {
+   "tag": "f7g3-plain",
+   "sheet": "moves",
+   "op": "plain",
+   "at": "all",
+   "colours": [
+    "#56607A"
+   ],
+   "into": [
+    "#2B3140",
+    "#3A3F4E",
+    "#415161",
+    "#1E2230"
+   ],
+   "keep_edge": true,
+   "edge_below": -26,
+   "lines": true
+  },
+  {
+   "tag": "f7g3-speck",
+   "sheet": "moves",
+   "op": "erase",
+   "at": [
+    0,
+    9
+   ],
+   "box": [
+    -26,
+    -1,
+    -16,
+    1
+   ],
+   "_doc": "a stray bar of ink on the foot line of the dash's way back up"
   }
  ],
  "drift": {
@@ -3252,11 +3430,25 @@
  "mv_src_doc": "(phase 3, f7 pre-gate) reorg's follow-through is the picture's own again (both hands on the club planted like a cane: the point withdrawn, the boss settling): it came drawn not possessed, which the stage-2 skin (skins.POSSESS) now gives every drawing; its tentacles are laid in from the way back up (ops p3f7-reorg) and it keeps its own head (move_own_head reorg:*3), so no second club head. The ready stance had stood in for it, a hold with no follow-through.",
  "mv_live": {
   "ceo_dash": {
-   "all": {
+   "s": {
     "sinks": [
      1,
-     2,
-     1
+     3,
+     2
+    ]
+   },
+   "d": {
+    "sinks": [
+     1,
+     3,
+     2
+    ]
+   },
+   "u": {
+    "sinks": [
+     1,
+     3,
+     2
     ]
    }
   },
