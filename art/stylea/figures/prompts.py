@@ -999,6 +999,24 @@ FIX["de-moderator-fix2"] = dict(fid="de-moderator", ref="side", rows=[
            "the stagger: one foot stepped back, the knees bent, hunched forward, the ban hammer still in the right hand held low in front of the knees",
            "the way back up: half upright, the knees still bent, the ban hammer hanging from the right hand at his side"])])
 
+P3_REDRAW = ["boss-purpose-blow", "boss-purpose-mv-cause_call", "boss-purpose-mv-allhands_slam", "boss-purpose-mv-pivot_dash"]
+P3_SAY = [
+    ("The proportions are the walk sheet's own, measured exactly: the same LARGE head (the head with its hair is about two fifths "
+     "of the standing height and nearly half as wide as the figure is tall), the same broad body, the same short legs. Never a "
+     "smaller head, never a slimmer body. ",
+     "The proportions are those of the walk sheet's MIDDLE row (the front view, the tablet over his head), measured exactly, in "
+     "EVERY pose of this sheet: a SLIM, lean, tall build, the shoulders narrow (hardly wider than one and a half heads), a slim "
+     "waist, long legs; the head exactly as big as in that row (about one third of the standing height, never bigger), short flat "
+     "hair. When he holds the tablet at his chest or bends, he is the same slim man: never broader, never squatter, never a "
+     "bigger head. "),
+    ("a long rainbow-striped scarf (red, orange, yellow, green, blue, violet stripes) hanging round his neck down to his waist on "
+     "both sides",
+     "a thin rainbow-striped lanyard (red, orange, yellow, green, blue, violet stripes) round his neck, hanging flat down both "
+     "sides of his chest, with a white ID card clipped at its end on his belly (as in the walk sheet: it hangs, it never flies or "
+     "streams, it is not a scarf)"),
+]
+
+
 def main():
     refs = {"_doc": "The reference pictures each sheet was generated with (gen.sh passes them to the image model, in this order). `frames/` is docs/images/art-overhaul/ (style frame A); `ref/slice-*.png` is a crop of the slice's approved sheet of that kind (art/slices/src/a-*.jpg, its first two columns: the proportions and the hand); `ref/<id>-design.png` is the game's own older sprite (mkrefs.py), for the costume only; `src/` is an earlier picture here."}
     for fid, f in FIGS.items():
@@ -1046,6 +1064,17 @@ def main():
     for name, f in FIX.items():
         (HERE / "prompts" / f"{name}.txt").write_text(fix_text(name) + "\n")
         refs[name] = [f"src/{f['fid']}-walk.jpg", f"src/{f['fid']}-act.jpg", "src/" + next(HERE.glob(f"src/{f['fid']}-{f['ref']}.*")).name]
+    # Phase 3 (floor 4 gate g1: his chest-high, squat and dash drawings read as another, chibi man next to the overhead
+    # walk): these pictures drawn again with the overhead walk's own build named in the prompt, and the rainbow named as
+    # the lanyard with its ID card that the walk sheet shows (the scarf of the text streamed in the dash).
+    for name in P3_REDRAW:
+        path = HERE / "prompts" / f"{name}.txt"
+        t = path.read_text()
+        for a, b in P3_SAY:
+            assert a in t, (name, a[:40])
+            t = t.replace(a, b)
+        t = t.replace("the scarf streaming behind", "the lanyard and its ID card flat against his chest").replace("rainbow scarf", "rainbow lanyard").replace("scarf", "lanyard")
+        path.write_text(t)
     for name, text in OWN.items():
         (HERE / "prompts" / f"{name}.txt").write_text(text + "\n")
     refs["de-printer-walk"] = ["frames/frame-a-pixel-office.jpg", "ref/slice-klant.png", "ref/de-printer-design.png"]

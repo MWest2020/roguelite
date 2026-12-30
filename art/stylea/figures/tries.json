@@ -75,5 +75,9 @@
  "de-influencer-act": "six (phase 2, floor 4): the first five calls were refused by the image service's quota (429), sent again unchanged.",
  "de-influencer-side": "two (the first refused by the quota).",
  "de-marketeer-act": "two (the first refused by the quota).",
- "de-moderator-fix2": "one (floor 4 gate): the side row's overhead swing in the near (right) arm from pull-back to contact, and the side hit with the hammer kept in the right hand."
+ "de-moderator-fix2": "one (floor 4 gate): the side row's overhead swing in the near (right) arm from pull-back to contact, and the side hit with the hammer kept in the right hand.",
+ "boss-purpose-blow": "one. Phase 3 (30 Dec 2026, gate g1: the chest-high, squat and dash drawings read as another, chibi man): drawn again, agy generate_image, one try, with the overhead walk's slim build and the lanyard with its ID card named in the prompt (prompts.py P3_SAY).",
+ "boss-purpose-mv-allhands_slam": "one. Phase 3 (30 Dec 2026, gate g1: the chest-high, squat and dash drawings read as another, chibi man): drawn again, agy generate_image, one try, with the overhead walk's slim build and the lanyard with its ID card named in the prompt (prompts.py P3_SAY).",
+ "boss-purpose-mv-pivot_dash": "one. Phase 3 (30 Dec 2026, gate g1: the chest-high, squat and dash drawings read as another, chibi man): drawn again, agy generate_image, one try, with the overhead walk's slim build and the lanyard with its ID card named in the prompt (prompts.py P3_SAY).",
+ "boss-purpose-mv-cause_call": "one; it came with eight poses a row, five are used per row (`mv_grid`). Phase 3 (30 Dec 2026, gate g1: the chest-high, squat and dash drawings read as another, chibi man): drawn again, agy generate_image, one try, with the overhead walk's slim build and the lanyard with its ID card named in the prompt (prompts.py P3_SAY)."
 }
