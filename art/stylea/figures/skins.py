@@ -16,7 +16,7 @@ Run it after build.py (build.py writes a figure's entry anew and calls this at i
   only (never over a face, a hand or a prop), the small things two short ones from the top,
   placed on the head of every drawing (found by matching the walk's and the stance's head, so they stay on the
   same point of the face from drawing to drawing), a pixel of sway per column, a darker cyan underside and an
-  ink outline where they leave the figure. Every colleague with a stage-2 sprite in the game (variants "2");
+  ink outline where they leave the figure; a raised arm or prop is in front of them (never a tendril pixel over the figure). Every colleague with a stage-2 sprite in the game (variants "2");
   `variants` {"1": "c1", "2": "c2"}. The freed columns (14, 15) get the skin but no tendrils.
 - a boss's late phase (enemies.json `phase_sprite`, under `below` of its hit points): a skin named
   in PHASE, its colours mapped as written there (Purpose's rainbow scarf goes grey).
@@ -50,17 +50,28 @@ SEA = {
 # (the darker ramp's three dark steps are left: on these sheets they are mostly hair, brows and beards)
 # (floor-5 review: in the possession cyans of the glow sheets, never the player shots' cyan-white #A8F0FF or their rim)
 T_CORE, T_SHADE, T_TIP, INKC = (0x00, 0xE5, 0xFF), (0x12, 0xA5, 0xB0), (0x00, 0xE5, 0xFF), (0x14, 0x12, 0x1C)
-T_BLOCK = {tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in list(SEA.values()) + list(SEA.keys()) + ["#FFFFFF", "#F4F1E8", "#DCE6EC", "#00E5FF", "#2DE2C4", "#A8F0FF", "#12A5B0"]}
 # Warm tones the build snapped some skin pixels to (and stage 1's own targets): remapped where they touch the skin, so
 # no tan speck stays on a stage-2 face or hand (floor-5 gate); a vest stripe in the same tone elsewhere keeps its colour.
-SEA_GROW = {"#937A5D": "#5F828D", "#C8B48E": "#85A2AB", "#6C5949": "#315E70", "#E0CBA3": "#99AFBA", "#F4F1E8": "#99AFBA",
+# (f5 code review 2, L1: not paper white #F4F1E8. The c2 sheets are made from the base sheets, where that is real white,
+# not a snapped skin tone: teeth, eye whites, a collar tip and small papers went grey)
+SEA_GROW = {"#937A5D": "#5F828D", "#C8B48E": "#85A2AB", "#6C5949": "#315E70", "#E0CBA3": "#99AFBA",
             "#86523A": "#315E70", "#A57438": "#5F828D", "#8D6036": "#315E70"}
+# Per figure (f5 gate round 2): "hair" (main colour, [colours]): those colours stay where they are joined (4-connected,
+# through one another) to the hair's main colour: a brown head of hair drawn with skin-ramp highlights went streaky
+# grey-teal, and a lone highlight on the back of the head read as a cyan eye; "grow": more warm tones remapped as
+# SEA_GROW is (small patches touching the remapped skin; outside the hair), the brown speck under a lip.
+SEA_FIG = {
+    "de-consultant": {"hair": ("#6F4B32", ["#7A4A3A", "#86523A", "#AE7450", "#5C3626", "#937A5D"]), "grow": {"#5C3626": "#2D4A54", "#6F4B32": "#315E70"}},
+}
 # Stage 2's tentacles are the possession's cyan, not the violet of stages 0-1 (a violet one read as a scarf).
 SEA_TENT = {"#75617F": "#12A5B0", "#483B58": "#315E70", "#3F2578": "#315E70", "#24163F": "#2D4A54"}
 # (figures whose clothes are in those violets: the Influencer's lilac hoodie, the Moderator's hoodie, the Intern's tie,
 # the Notification's shading; their tentacles keep the violet)
 SEA_TENT_SKIP = {"de-influencer", "de-moderator", "de-stagiair", "de-melding"}
 FREED_COLS = (14, 15)
+# (a tendril's root tried this many pixels lower when a raised arm hides more than 1 - SHOW of it)
+DROPS = (0, 2, 4)
+SHOW = 0.6
 # Tendril paths (dx, dy) from their root, the root on the head's lower edge; "hang" curls outward going down,
 # "rise" leaves the neck outward and curls up. The last two points sway a pixel per column.
 HANG = [(0, 0), (0, 1), (1, 2), (1, 3), (2, 4), (3, 4)]
@@ -198,7 +209,7 @@ def tendrils(path: pathlib.Path, out: pathlib.Path, meta: dict, skip_cols=(), te
                 row = int(ys[0]) + max(3, h_ // 3)
                 xs = np.where(m[row])[0]
                 left, right = int(xs[0]) - 1, int(xs[-1]) + 1
-                roots = [(left, row, SMALL_UP, -1), (right, row, SMALL_UP, 1)]
+                roots = [[(left, row, SMALL_UP, -1)], [(right, row, SMALL_UP, 1)]]
             else:
                 best = (-1.0, 0, 0, None)
                 for p, hh in refs:
@@ -234,10 +245,10 @@ def tendrils(path: pathlib.Path, out: pathlib.Path, meta: dict, skip_cols=(), te
                         return hx0 - 1 if sgn < 0 else hx1 + 1
                     return last + sgn
                 if fc in ("d", "u"):
-                    roots = [(edge(chin + 5, -1), chin + 5, UP, -1), (edge(chin + 5, 1), chin + 5, UP, 1)]
+                    roots = [[(edge(chin + 5 + d, sg), chin + 5 + d, UP, sg) for d in DROPS] for sg in (-1, 1)]
                 else:
                     # facing right: from the back of the neck and the back shoulder, up and back, behind the figure
-                    roots = [(edge(chin + 2, -1), chin + 2, UP, -1), (edge(chin + 7, -1), chin + 7, SHORT, -1)]
+                    roots = [[(edge(chin + 2 + d, -1), chin + 2 + d, UP, -1) for d in DROPS], [(edge(chin + 7 + d, -1), chin + 7 + d, SHORT, -1) for d in DROPS]]
             # (stage 2: the violet tentacles at the collar turn the possession's cyan, in the upper part of the drawing)
             ys_ = np.where(m.any(1))[0]
             top_rows = slice(int(ys_[0]), int(ys_[0]) + int(0.45 * height))
@@ -250,14 +261,31 @@ def tendrils(path: pathlib.Path, out: pathlib.Path, meta: dict, skip_cols=(), te
             sway = (0, 1, 0, -1)[c % 4]
             body = m.copy()
             new = np.zeros(m.shape, bool)
-            for rx, ry, shape, sgn in roots:
+
+            def shown(root):
+                rx, ry, shape, sgn = root
+                n = len(shape)
+                ok = 0
+                for k, (dx, dy) in enumerate(shape):
+                    px, py = rx + sgn * (dx + (sway if k >= n // 2 else 0)), ry + dy
+                    ok += 0 <= px < cw and 0 <= py < ch and not body[py, px]
+                return ok / n
+            # (a raised arm in front of a tendril may hide most of it: the root a little lower on the same edge, the
+            # first that leaves SHOW of it in sight, else the one that shows most)
+            picked = []
+            for cands in roots:
+                vis = [shown(rt) for rt in cands]
+                good = [k for k, v in enumerate(vis) if v >= SHOW]
+                picked.append(cands[good[0] if good else int(np.argmax(vis))])
+            for rx, ry, shape, sgn in picked:
                 n = len(shape)
                 for k, (dx, dy) in enumerate(shape):
                     sx = sway if k >= n // 2 else 0
                     px, py = rx + sgn * (dx + sx), ry + dy
-                    # (never over a face, a hand or what is held: over clothes and the outline, as in front of a raised
-                    # sleeve, but not over skin, whites or the eyes' glow, so a raised arm does not hide the tendrils)
-                    if 0 <= px < cw and 0 <= py < ch and (not body[py, px] or tuple(int(v) for v in cell[py, px, :3]) not in T_BLOCK):
+                    # (behind the figure, always: never over any of its pixels. f5 gate round 2: drawn over clothes and
+                    # the outline, a tendril lay across a raised invoice, a raised sleeve and a hand; a raised arm or prop
+                    # is in front of the tendril, which shows again beyond it)
+                    if 0 <= px < cw and 0 <= py < ch and not body[py, px]:
                         cell[py, px, :3] = T_TIP if k == n - 1 else T_CORE
                         cell[py, px, 3] = 255
                         new[py, px] = True
@@ -277,13 +305,57 @@ def tendrils(path: pathlib.Path, out: pathlib.Path, meta: dict, skip_cols=(), te
     Image.fromarray(a, "RGBA").save(out, optimize=True)
 
 
-def _remap_grown(path: pathlib.Path, out: pathlib.Path, cmap: dict, grow: dict, most: int = 16) -> None:
+def _hair_keep(rgb: np.ndarray, solid: np.ndarray, hair) -> np.ndarray:
+    """The pixels of a figure's hair colours joined to its hair's main colour (SEA_FIG "hair"): left as they are. Only a
+    head of hair counts (a patch of the main colour of at least `big` pixels): a hand or a lip shaded in it is skin."""
+    hx = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+    main, cols = hair
+    big = 12
+    main_m = solid & np.all(rgb == hx(main), axis=-1)
+    seed = np.zeros(main_m.shape, bool)
+    seen = np.zeros(main_m.shape, bool)
+    H, W = main_m.shape
+    for y0, x0 in zip(*np.where(main_m)):
+        if seen[y0, x0]:
+            continue
+        comp, stack = [], [(y0, x0)]
+        seen[y0, x0] = True
+        while stack:
+            y, x = stack.pop()
+            comp.append((y, x))
+            for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if 0 <= yy < H and 0 <= xx < W and main_m[yy, xx] and not seen[yy, xx]:
+                    seen[yy, xx] = True
+                    stack.append((yy, xx))
+        if len(comp) >= big:
+            for y, x in comp:
+                seed[y, x] = True
+    allowed = main_m.copy()
+    for c in cols:
+        allowed |= solid & np.all(rgb == hx(c), axis=-1)
+    keep = seed.copy()
+    while True:
+        grown = keep.copy()
+        grown[1:] |= keep[:-1]
+        grown[:-1] |= keep[1:]
+        grown[:, 1:] |= keep[:, :-1]
+        grown[:, :-1] |= keep[:, 1:]
+        grown &= allowed
+        if (grown == keep).all():
+            return keep
+        keep = grown
+
+
+def _remap_grown(path: pathlib.Path, out: pathlib.Path, cmap: dict, grow: dict, most: int = 16, hair=None) -> None:
     """`_remap`, then every small patch (at most `most` pixels, 4-connected) of the `grow` colours that touches what was
-    remapped: the tan specks a face or a fist was snapped to, never a shirt or a vest in the same tones (large patches)."""
+    remapped: the tan specks a face or a fist was snapped to, never a shirt or a vest in the same tones (large patches).
+    `hair` (SEA_FIG): the hair's own pixels are left as they were."""
     a = np.array(Image.open(path).convert("RGBA"))
     hx = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
     rgb = a[..., :3].copy()
     solid = a[..., 3] > 0
+    keep = _hair_keep(rgb, solid, hair) if hair else np.zeros(solid.shape, bool)
+    solid = solid & ~keep
     done = np.zeros(solid.shape, bool)
     for k, v in cmap.items():
         m = solid & np.all(rgb == hx(k), axis=-1)
@@ -390,7 +462,8 @@ def apply(ids=None) -> None:
             sk = {}
             for key, rel, glow in sheets:
                 new = rel.replace(".png", "-c2.png")
-                _remap_grown(OUT / rel, OUT / new, SEA, SEA_GROW)
+                fig = SEA_FIG.get(fid, {})
+                _remap_grown(OUT / rel, OUT / new, SEA, dict(SEA_GROW, **fig.get("grow", {})), hair=fig.get("hair"))
                 lay = m if key == "sheet" else dict(m["moves"][key], height=m.get("height", 50), facings=m.get("facings"), **{"class": m.get("class")})
                 tendrils(OUT / new, OUT / new, lay, FREED_COLS if key == "sheet" else (), fid not in SEA_TENT_SKIP)
                 ent = {"sheet": new}

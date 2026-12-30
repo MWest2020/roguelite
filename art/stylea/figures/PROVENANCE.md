@@ -1108,7 +1108,7 @@ References: `frames/frame-a-pixel-office.jpg`, `ref/slice-stagiair.png`, `ref/de
 
 Tries: two: the first came back with blocky side heads in a darker skin; made again with 'light skin' and a side-profile sentence in his description (the prompt file is the second's).
 
-Hand fixes (`fixes/de-accountmanager.json`): phase 3 (floors 5-7): one prop, the white contract in his LEFT hand in every drawing (mirror_du false); he throws the pink card (the game's KPI shot) with the right hand.
+Hand fixes (`fixes/de-accountmanager.json`): phase 3 (floors 5-7): one prop, ONE pink card (the game's KPI shot) in his LEFT hand in every drawing (mirror_du false); he throws it with that hand (f5 gate round 2: the white contract is the card's drawing in pink).
 
 Built from parts (`rig` in that file): rows s, d, u; the side row's bodies come from generated frames 0-7 in order.
 
