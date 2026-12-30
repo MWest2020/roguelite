@@ -1,0 +1,7 @@
+{
+ "note": "phase 3 (floor 7, 30 Dec 2026): the CEO carries one golf club in his RIGHT hand, resting on his right shoulder, in every drawing but the swing (both hands) (mirror_du false; that arm does not swing in the front and back walks).",
+ "rig": {"rows": ["s", "d", "u"], "hip": 18, "A": 6, "w": [6.0, 4.6], "joint": -2, "raise": 1.6, "arm_w": 5, "ready_own_legs": true, "edge": "#56607A", "toe": "#6A7182", "still_d": "L", "still_u": "R"},
+ "meta": {"mirror_du": false},
+ "head_from_idle": ["s"],
+ "grow": {"rows": [8, 16, 26, 34], "_doc": "a boss a third taller than a colleague (68 px against 49-50), rows doubled in the legs and the body, never the head (build.py grow_figure)"}
+}

@@ -1,0 +1,94 @@
+{
+ "note": "phase 3 (floors 6 and 7, 30 Dec 2026): the CTO holds his tablet in his LEFT hand at chest height in every drawing (mirror_du false: the front and back rows are never mirrored; that arm does not swing in the front and back walks).",
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 18,
+  "A": 6,
+  "w": [
+   6.0,
+   4.6
+  ],
+  "joint": -2,
+  "raise": 1.6,
+  "arm_w": 5,
+  "ready_own_legs": true,
+  "edge": "#56607A",
+  "toe": "#6A7182",
+  "still_d": "R",
+  "still_u": "L"
+ },
+ "meta": {
+  "mirror_du": false
+ },
+ "head_from_idle": [
+  "s"
+ ],
+ "grow": {
+  "rows": [
+   8,
+   16,
+   26,
+   34
+  ],
+  "_doc": "a boss a third taller than a colleague (68 px against 49-50), rows doubled in the legs and the body, never the head (build.py grow_figure)"
+ },
+ "ops": [
+  {
+   "tag": "tablet-left",
+   "op": "flip",
+   "at": [
+    [
+     2,
+     13
+    ]
+   ],
+   "_doc": "the back hit came with the tablet in his right hand (the picture's right from behind): mirrored, so it stays in his left"
+  },
+  {
+   "tag": "tablet-spin",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    2,
+    25
+   ],
+   "to": [
+    2,
+    27
+   ],
+   "_doc": "migration_ring seen from behind: its drawing after the blow came without the tablet; the spin's blow (the tablet out in his left hand) is held one drawing longer instead"
+  }
+ ],
+ "drift": {
+  "tone_ok": [
+   [
+    1,
+    11
+   ],
+   [
+    1,
+    19
+   ]
+  ],
+  "_doc": "the front contact (and its held second drawing) throws the open hand at the viewer, drawn large at chest height: its lit palm counts as the face's skin; the face itself is the walk's"
+ },
+ "hand": {
+  "s": [
+   36,
+   -40
+  ],
+  "d": [
+   -22,
+   -34
+  ],
+  "u": [
+   28,
+   -52
+  ],
+  "_doc": "drone_strafe, the main blow: the open hand flicking at full stretch in the contact drawing (column 11), from where the five shots leave; buffer pixels from the foot point of the grown sheet. migration_ring throws a ring (it leaves the body by the ring rule); hire_devs and cto_bounce throw nothing."
+ }
+}

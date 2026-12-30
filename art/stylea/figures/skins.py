@@ -39,6 +39,9 @@ PHASE = {
     # (floor 4 gate round 1: only the lanyard and the heart went grey; the suit goes a silver grey too, as the
     # game's own grey sprite has it, so the late phase shows at a glance)
     "boss-purpose": ("grey", None, {"#415161": "#6A7182", "#3A3F4E": "#56607A", "#2B3140": "#3A3F4E", "#1E2230": "#2B3140"}),
+    # Phase 3 (floors 6-7; the game has no late sprite for these: the share is the default half): the CTO's black hoodie
+    # turns the violet of what possesses him, step for step, so the late phase shows at a glance.
+    "boss-cto": ("glitch", {"#1E2230": "#24163F", "#2B3140": "#3F2578", "#3A3F4E": "#624C8C", "#415161": "#9558C0"}),
 }
 
 
