@@ -371,15 +371,29 @@ LOOKS = {
     # #2B3140 with a #3A3F4E bevel and #1E2230 joints, two cold aisles of perforated panels and
     # two cable cut-outs per base (`pattern` "perf"); walls of grey-blue metal #415161, mid and
     # worn #3A3F4E, shade #2B3140, light line #56607A, a dark skirting.
+    # (floor 6's gate round 1: "the floor hue drifts from frame A: slate #2B3140, it reads grey, not
+    # dark and cool teal"; now the raised panels are frame A's teal one step darker, #213845, with
+    # frame A's own tile #284350 as their bevel and #15242D joints; the vent slots and the scuffs
+    # #1B2E38, a tone the violet beam takes flat (light.py), so the grilles never print as a mesh)
     "server": {"C": _look_c(grain=0, wall="#415161", wall_mid="#3A3F4E", wall_worn="#3A3F4E", wall_shade="#2B3140", wall_hi="#56607A",
                             skirt_hi="#3A3F4E", skirt="#1E2230", skirt_lo="#14121C",
-                            tile="#2B3140", tile_hi="#3A3F4E", rub="#2B3140", tile_dark="#1E2230", joint="#1E2230",
+                            tile="#213845", tile_hi="#284350", rub="#213845", tile_dark="#1B2E38", joint="#15242D",
                             trim="#3A3F4E", trim_hi="#415161", joint_dark="#14121C", void="#0B0E14"),
+               # (floor 6's gate round 1: "the wall halos are flat stickers": floor 5's two steps, a
+               # band of the light right round the piece and a wider one of the metal's own value in
+               # the light's hue, with a dithered fringe)
                "halo": {"cyan": rgb("#3B6379"), "amber": rgb("#56607A")},
-               "decor": [[["patch", 262, 28], ["screen-graph", 358, 30], ["status", 480, 30]],
-                         [["tray", 262, 30], ["screen-graph", 358, 30], ["vent-big", 480, 30]],
-                         [["vent-big", 262, 30], ["status", 358, 30], ["patch", 480, 28]],
-                         []], "pattern": "perf"},
+               "halo_in": {"cyan": rgb("#5F828D"), "amber": rgb("#6A7182")},
+               "halo_fringe": True,
+               # (and "the rooms are under-dressed" as floor 5's were: three small pieces more per base,
+               # the thermostat, the emergency power-off and the red alarm, each hung where it is free)
+               "decor": [[["patch", 262, 28], ["screen-graph", 358, 30], ["status", 480, 30],
+                          ["thermo", 404, 38], ["epo", 120, 36], ["alarm-red", 560, 30]],
+                         [["tray", 262, 30], ["screen-graph", 358, 30], ["vent-big", 480, 30],
+                          ["epo", 404, 36], ["thermo", 120, 38], ["alarm-red", 560, 30]],
+                         [["vent-big", 262, 30], ["status", 358, 30], ["patch", 480, 28],
+                          ["alarm-red", 304, 30], ["thermo", 120, 38], ["epo", 560, 36]],
+                         []], "pattern": "perf", "grille": True},
     # The board (floor 7): dark wood panelling on the walls (#5C3626, mid and worn #3A2218 at the
     # corners... the plaster's steps in wood), a near-black navy carpet #1E2230 with a #2B3140
     # bevel and #14121C joints, a deep red rug in the middle of the floor (`pattern` "rug");
@@ -852,8 +866,14 @@ def floor_pattern(img: np.ndarray, pat: str, variant: int, K: dict) -> None:
         for y in range(y0, FRONT - 1):
             for x in range(x0, W - SIDE):
                 tx, ty, ix, iy = tile_at(x, y)
-                if ty in aisles and 3 <= ix <= TILE[0] - 3 and 3 <= iy <= TILE[1] - 3 and ix % 3 == 0 and iy % 3 == 0:
-                    img[y, x] = K["joint"]
+                # (floor 6's gate round 1: "the vent tiles read as a dot mesh, a violet dot screen in
+                # the beam": a hole every third pixel was a regular dot grid. Now one aisle tile in two
+                # is a vent panel: a grille of slots four pixels long, two apart, in rows four apart,
+                # staggered, inside a frame of the panel's own colour, in the scuff tone #1B2E38, which
+                # the violet beam takes flat with the tile, light.py)
+                if ty in aisles and (tx + ty) % 2 == 0 and 5 <= ix <= TILE[0] - 5 and 5 <= iy <= TILE[1] - 5 \
+                        and (iy - 5) % 4 == 0 and (ix - 5 + 3 * (((iy - 5) // 4) % 2)) % 6 < 4:
+                    img[y, x] = K["tile_dark"]
                 # (a raised panel's corner: one pixel of the bevel's light at each pedestal)
                 if ix == 2 and iy == 2:
                     img[y, x] = K["tile_hi"]
@@ -1180,6 +1200,115 @@ def look_furniture(look: str) -> dict:
         rack_fronts(racks, [(7, 14, 41, 64), (59, 14, 93, 64)])
         rack_fronts(blink, [(7, 14, 41, 64), (59, 14, 93, 64)], phase=1)
         out["room/server/workstation-blink.png"] = blink
+    if look == "server" and "room/server/workstation-back.png" in out:
+        # (floor 6's gate round 1: "the inside of the open racks is noisy, painterly mush with no
+        # clear 3-step forms, next to clean closed racks": drawn by rule inside each door frame)
+        cabinet_inside(out["room/server/workstation-back.png"], [(5, 12, 44, 66), (57, 12, 96, 66)])
+    return out
+
+
+def cabinet_inside(s: np.ndarray, boxes: list) -> None:
+    """Phase 3 (floor 6's gate round 1): an open server cabinet's inside drawn by rule: the dark
+    back, a mounting rail down each side (its lit and its shaded column), four rack units in flat
+    bands (a lit top edge, the body, a shade row; a slot and two status lights at the right end)
+    with the dark between them, and three patch cables in clean lines of one pixel and its shade
+    step, from a unit's port down the inside and out at the bottom. Flat palette steps only."""
+    c = {k: rgb(v) for k, v in {"back": "#14121C", "back2": "#1E2230", "rail": "#415161", "rail_lo": "#2B3140",
+                                 "hi": "#56607A", "body": "#3A3F4E", "lo": "#2B3140", "slot": "#1E2230",
+                                 "cy": "#2DE2C4", "gr": "#9BE564", "am": "#FFD84A",
+                                 "c1": "#C89440", "c1s": "#86523A", "c2": "#4DA3FF", "c2s": "#2458A6",
+                                 "c3": "#2DE2C4", "c3s": "#12A5B0"}.items()}
+    for b, (x0, y0, x1, y1) in enumerate(boxes):
+        s[y0:y1, x0:x1, :3] = c["back"]
+        s[y0:y1, x0:x1, 3] = 255
+        # (the back a step lighter in its lower half: the cabinet is deep, its floor lit from the room)
+        s[y0 + (y1 - y0) * 2 // 3:y1, x0 + 3:x1 - 3, :3] = c["back2"]
+        for x, col in ((x0 + 1, "rail"), (x0 + 2, "rail_lo"), (x1 - 3, "rail"), (x1 - 2, "rail_lo")):
+            s[y0:y1, x, :3] = c[col]
+        units = [(y0 + 3, 6), (y0 + 13, 8), (y0 + 25, 6), (y0 + 35, 6)]
+        for u, (uy, uh) in enumerate(units):
+            s[uy, x0 + 3:x1 - 3, :3] = c["hi"]
+            s[uy + 1:uy + uh - 1, x0 + 3:x1 - 3, :3] = c["body"]
+            s[uy + uh - 1, x0 + 3:x1 - 3, :3] = c["lo"]
+            s[uy + uh // 2, x0 + 6:x0 + 6 + 8 + _hash(u, b, 41) % 8, :3] = c["slot"]
+            for k in range(2):
+                n = _hash(u, b * 5 + k, 43) % 6
+                s[uy + uh // 2, x1 - 6 - 3 * k, :3] = c["am"] if n == 0 else c["gr"] if n < 3 else c["cy"]
+        # Three cables: from a port on a unit straight down the inside, out at the bottom with a bend.
+        for k, (ux, ui, name, bend) in enumerate(((x0 + 9, 0, "c1", 1), (x0 + 15, 1, "c2", -1), (x1 - 12, 2, "c3", 1))):
+            ux += _hash(k, b, 47) % 3
+            top = units[ui][0] + units[ui][1] // 2 + 1
+            for y in range(top, y1 - 4):
+                s[y, ux, :3] = c[name]
+                s[y, ux + 1, :3] = c[name + "s"]
+            for i in range(4):
+                x = ux + bend * (i + 1)
+                s[y1 - 4 + i, x, :3] = c[name]
+                s[y1 - 4 + i, x + 1, :3] = c[name + "s"]
+
+
+def lit_console(s: np.ndarray) -> np.ndarray:
+    """Phase 3 (floor 6's gate round 1: "the server room has no focal light"): the set piece's
+    console screen on (the room's focal light, light.json: its cone): the dark teal glass in the top
+    rows goes to the lit screens' cyan, its glare to their pale cyan, with two lines of text."""
+    out = s.copy()
+    lit = {"#2D4A54": "#12A5B0", "#315E70": "#12A5B0", "#284350": "#0C5F6B", "#5F828D": "#2DE2C4", "#99AFBA": "#A8F0FF"}
+    top = out[:12]
+    rows = []
+    for y in range(top.shape[0]):
+        for x in range(top.shape[1]):
+            if top[y, x, 3] == 0:
+                continue
+            h = "#%02X%02X%02X" % tuple(int(v) for v in top[y, x, :3])
+            if h in lit:
+                top[y, x, :3] = rgb(lit[h])
+                rows.append((y, x))
+    if rows:
+        ys = sorted({y for y, _ in rows})
+        for y in ys[1:3]:
+            xs = sorted(x for yy, x in rows if yy == y)
+            for x in xs[1:max(2, len(xs) * 2 // 3)]:
+                top[y, x, :3] = rgb("#A8F0FF") if y == ys[1] else rgb("#2DE2C4")
+    return out
+
+
+def server_grille(K: dict) -> np.ndarray:
+    """Phase 3 (floor 6's gate round 1: "the boss room is bare, a placeholder arena"): the server
+    room's cold aisle, seven tiles by three, laid in the lower middle of its boss room as Service's
+    carpet is (game/room_view.gd, walk-through decor): a steel frame round open floor grilles, each
+    panel on the floor's joints a grate of slots in the darkest teal, the panels' bevel lit, and a
+    dashed amber safety line just inside the frame along the two long sides. Flat, no dither."""
+    w, h = 7 * TILE[0], 3 * TILE[1]
+    out = np.zeros((h, w, 4), np.uint8)
+    out[..., 3] = 255
+    # (the grate a step under the floor's tile, its slots one more: a black field read as a hole)
+    deep, slot, hi, joint = rgb("#1B2E38"), rgb("#15242D"), rgb("#284350"), rgb("#15242D")
+    frame, frame_hi, frame_lo, line = rgb("#3A3F4E"), rgb("#56607A"), rgb("#2B3140"), rgb("#C89440")
+    out[..., :3] = deep
+    for y in range(h):
+        for x in range(w):
+            ix, iy = x % TILE[0], y % TILE[1]
+            if ix == 0 or iy == 0:
+                out[y, x, :3] = joint
+            elif ix == 1 or iy == 1:
+                out[y, x, :3] = hi
+            elif 4 <= ix <= TILE[0] - 4 and 4 <= iy <= TILE[1] - 4 and (iy - 4) % 3 == 0 and (ix - 4) % 4 < 3:
+                out[y, x, :3] = slot
+    # the frame: four pixels of steel, lit on its top and left edge, shaded on its bottom and right
+    out[:4, :, :3] = frame
+    out[-4:, :, :3] = frame
+    out[:, :4, :3] = frame
+    out[:, -4:, :3] = frame
+    out[0, :, :3] = frame_hi
+    out[:, 0, :3] = frame_hi
+    out[-1, :, :3] = frame_lo
+    out[:, -1, :3] = frame_lo
+    out[3, 3:w - 3, :3] = frame_lo
+    out[h - 4, 3:w - 3, :3] = frame_hi
+    for y in (6, h - 7):
+        for x in range(8, w - 8):
+            if (x - 8) % 8 < 3:
+                out[y, x, :3] = line
     return out
 
 
@@ -1471,6 +1600,11 @@ def main() -> None:
             if pl.shape[0] > 48:
                 pl = fit(pl, max(4, round(pl.shape[1] * 48 / pl.shape[0])), 48)
             pics[f"room/{look}/set.png"] = canvas(pl)
+            if look == "server":
+                pics["room/server/set.png"] = lit_console(pics["room/server/set.png"])
+        # (floor 6's gate round 1: the server room's boss room gets its cold aisle, as Service's its carpet)
+        if LOOKS[look].get("grille"):
+            pics[f"room/{look}/rug.png"] = server_grille(LOOKS[look]["C"])
         # (a piece of the department's wall for a closet's or a hall's inner walls, game/room_view.gd)
         pics[f"room/{look}/wall-a.png"] = canvas(lw.get(WALL_A[look], lw["clock"]))
         for k, name in enumerate(WALL_A_MORE.get(look, [])):
