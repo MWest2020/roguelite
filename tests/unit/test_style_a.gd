@@ -170,7 +170,16 @@ func test_the_figure_sheets_fit_their_table() -> void:
 	eq(StyleFigures.view(Vector2(0.1, 1)), "d", "down the screen: the front row")
 	eq(StyleFigures.view(Vector2(-0.1, -1)), "u", "up the screen: the back row")
 	eq(StyleFigures.view(Vector2(1, 1.1), "s"), "s", "nearly between two rows: it keeps its row")
+	# (phase 3: the game's own stage-2 sprites, enemies.json `variants` "2", say which colleagues have a stage-2 skin)
+	var stage2 := {}
+	for e in pack.enemy_defs():
+		if not bool(e.get("boss", false)) and (e.get("variants", {}) as Dictionary).has("2"):
+			stage2[StyleFigures.id_of(str(e["id"]))] = true
 	for id in f.ids():
+		if str(f.meta(id).get("class", "")) != "hero":
+			eq((f.meta(id).get("variants", {}) as Dictionary).has("2"), stage2.has(id), "%s: a stage-2 skin exactly where the game has a stage-2 sprite" % id)
+			if stage2.has(id):
+				check(str(f.skin_for(id, 2, 1.0)) != "", "%s: corruption stage 2 shows a skin of its own" % id)
 		var cell := Vector2(float(f.meta(id)["cell"][0]), float(f.meta(id)["cell"][1])) / GameView.A_K
 		eq(f.region(id, "d", "walk", 9).size, cell, "%s: a region is one cell in layout units" % id)
 		eq(f.texture(id).get_size(), Vector2(cell.x * int(f.meta(id).get("cols", 16)), cell.y * 3), "%s: the sheet's layout size is 3/4 of its pixels" % id)

@@ -48,7 +48,18 @@ SEA = {
     "#B88466": "#5F828D", "#AE7450": "#5F828D",
 }
 # (the darker ramp's three dark steps are left: on these sheets they are mostly hair, brows and beards)
-T_CORE, T_SHADE, T_TIP, INKC = (0x2D, 0xE2, 0xC4), (0x12, 0xA5, 0xB0), (0xA8, 0xF0, 0xFF), (0x14, 0x12, 0x1C)
+# (floor-5 review: in the possession cyans of the glow sheets, never the player shots' cyan-white #A8F0FF or their rim)
+T_CORE, T_SHADE, T_TIP, INKC = (0x00, 0xE5, 0xFF), (0x12, 0xA5, 0xB0), (0x00, 0xE5, 0xFF), (0x14, 0x12, 0x1C)
+T_BLOCK = {tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in list(SEA.values()) + list(SEA.keys()) + ["#FFFFFF", "#F4F1E8", "#DCE6EC", "#00E5FF", "#2DE2C4", "#A8F0FF", "#12A5B0"]}
+# Warm tones the build snapped some skin pixels to (and stage 1's own targets): remapped where they touch the skin, so
+# no tan speck stays on a stage-2 face or hand (floor-5 gate); a vest stripe in the same tone elsewhere keeps its colour.
+SEA_GROW = {"#937A5D": "#5F828D", "#C8B48E": "#85A2AB", "#6C5949": "#315E70", "#E0CBA3": "#99AFBA", "#F4F1E8": "#99AFBA",
+            "#86523A": "#315E70", "#A57438": "#5F828D", "#8D6036": "#315E70"}
+# Stage 2's tentacles are the possession's cyan, not the violet of stages 0-1 (a violet one read as a scarf).
+SEA_TENT = {"#75617F": "#12A5B0", "#483B58": "#315E70", "#3F2578": "#315E70", "#24163F": "#2D4A54"}
+# (figures whose clothes are in those violets: the Influencer's lilac hoodie, the Moderator's hoodie, the Intern's tie,
+# the Notification's shading; their tentacles keep the violet)
+SEA_TENT_SKIP = {"de-influencer", "de-moderator", "de-stagiair", "de-melding"}
 FREED_COLS = (14, 15)
 # Tendril paths (dx, dy) from their root, the root on the head's lower edge; "hang" curls outward going down,
 # "rise" leaves the neck outward and curls up. The last two points sway a pixel per column.
@@ -122,7 +133,7 @@ def _match(cell: np.ndarray, p: np.ndarray):
     return best
 
 
-def tendrils(path: pathlib.Path, out: pathlib.Path, meta: dict, skip_cols=()) -> None:
+def tendrils(path: pathlib.Path, out: pathlib.Path, meta: dict, skip_cols=(), tent=True) -> None:
     """Stage 2's drawn additions on one sheet (same layout): see the module's doc."""
     a = np.array(Image.open(path).convert("RGBA"))
     cw, ch = meta["cell"]
@@ -195,6 +206,15 @@ def tendrils(path: pathlib.Path, out: pathlib.Path, meta: dict, skip_cols=()) ->
                 else:
                     # facing right: from the back of the neck and the back shoulder, up and back, behind the figure
                     roots = [(edge(chin + 2, -1), chin + 2, UP, -1), (edge(chin + 7, -1), chin + 7, SHORT, -1)]
+            # (stage 2: the violet tentacles at the collar turn the possession's cyan, in the upper part of the drawing)
+            ys_ = np.where(m.any(1))[0]
+            top_rows = slice(int(ys_[0]), int(ys_[0]) + int(0.45 * height))
+            for k_, v_ in (SEA_TENT.items() if tent else ()):
+                kk = tuple(int(k_[i:i + 2], 16) for i in (1, 3, 5))
+                vv = tuple(int(v_[i:i + 2], 16) for i in (1, 3, 5))
+                part = cell[top_rows]
+                mm = (part[..., 3] > 0) & np.all(part[..., :3] == kk, axis=-1)
+                part[..., :3][mm] = vv
             sway = (0, 1, 0, -1)[c % 4]
             body = m.copy()
             new = np.zeros(m.shape, bool)
@@ -203,8 +223,9 @@ def tendrils(path: pathlib.Path, out: pathlib.Path, meta: dict, skip_cols=()) ->
                 for k, (dx, dy) in enumerate(shape):
                     sx = sway if k >= n // 2 else 0
                     px, py = rx + sgn * (dx + sx), ry + dy
-                    # (behind the figure: only on empty pixels, so never over a face, a hand or what is held)
-                    if 0 <= px < cw and 0 <= py < ch and not body[py, px]:
+                    # (never over a face, a hand or what is held: over clothes and the outline, as in front of a raised
+                    # sleeve, but not over skin, whites or the eyes' glow, so a raised arm does not hide the tendrils)
+                    if 0 <= px < cw and 0 <= py < ch and (not body[py, px] or tuple(int(v) for v in cell[py, px, :3]) not in T_BLOCK):
                         cell[py, px, :3] = T_TIP if k == n - 1 else T_CORE
                         cell[py, px, 3] = 255
                         new[py, px] = True
@@ -221,6 +242,44 @@ def tendrils(path: pathlib.Path, out: pathlib.Path, meta: dict, skip_cols=()) ->
                         cell[qy, qx, :3] = INKC
                         cell[qy, qx, 3] = 255
             a[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw] = cell
+    Image.fromarray(a, "RGBA").save(out, optimize=True)
+
+
+def _remap_grown(path: pathlib.Path, out: pathlib.Path, cmap: dict, grow: dict, most: int = 16) -> None:
+    """`_remap`, then every small patch (at most `most` pixels, 4-connected) of the `grow` colours that touches what was
+    remapped: the tan specks a face or a fist was snapped to, never a shirt or a vest in the same tones (large patches)."""
+    a = np.array(Image.open(path).convert("RGBA"))
+    hx = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
+    rgb = a[..., :3].copy()
+    solid = a[..., 3] > 0
+    done = np.zeros(solid.shape, bool)
+    for k, v in cmap.items():
+        m = solid & np.all(rgb == hx(k), axis=-1)
+        a[..., :3][m] = hx(v)
+        done |= m
+    warm = np.zeros(solid.shape, bool)
+    for k in grow:
+        warm |= solid & np.all(rgb == hx(k), axis=-1)
+    seen = np.zeros_like(warm)
+    H, W = warm.shape
+    for y0, x0 in zip(*np.where(warm)):
+        if seen[y0, x0]:
+            continue
+        comp, stack, touch = [], [(y0, x0)], False
+        seen[y0, x0] = True
+        while stack:
+            y, x = stack.pop()
+            comp.append((y, x))
+            for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if 0 <= yy < H and 0 <= xx < W:
+                    if done[yy, xx]:
+                        touch = True
+                    if warm[yy, xx] and not seen[yy, xx]:
+                        seen[yy, xx] = True
+                        stack.append((yy, xx))
+        if touch and len(comp) <= most:
+            for y, x in comp:
+                a[y, x, :3] = hx(grow["#%02X%02X%02X" % tuple(int(v) for v in rgb[y, x])])
     Image.fromarray(a, "RGBA").save(out, optimize=True)
 
 
@@ -295,9 +354,9 @@ def apply(ids=None) -> None:
             sk = {}
             for key, rel, glow in sheets:
                 new = rel.replace(".png", "-c2.png")
-                _remap(OUT / rel, OUT / new, SEA)
+                _remap_grown(OUT / rel, OUT / new, SEA, SEA_GROW)
                 lay = m if key == "sheet" else dict(m["moves"][key], height=m.get("height", 50), facings=m.get("facings"), **{"class": m.get("class")})
-                tendrils(OUT / new, OUT / new, lay, FREED_COLS if key == "sheet" else ())
+                tendrils(OUT / new, OUT / new, lay, FREED_COLS if key == "sheet" else (), fid not in SEA_TENT_SKIP)
                 ent = {"sheet": new}
                 if glow:
                     ent["glow"] = glow
