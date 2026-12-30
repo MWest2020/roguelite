@@ -421,9 +421,12 @@ LOOK_RAMPS = {
     # never the olive #5A5C50.)
     "server": {
         "dark": {
-            "#213845": ["#213845", "#1B2E38", "#15242D", "#0E1B23"],
-            "#284350": ["#284350", "#213845", "#1B2E38", "#15242D"],
-            "#1B2E38": ["#1B2E38", "#15242D", "#15242D", "#0E1B23"],
+            # (agy, round 1: "harsh blocky dark tiles along the south wall, alternating near-black
+            # squares": the band's third and fourth steps stay one tone, so the tiles' shifted edge
+            # never makes a checker of two darks)
+            "#213845": ["#213845", "#1B2E38", "#15242D", "#15242D"],
+            "#284350": ["#284350", "#213845", "#1B2E38", "#1B2E38"],
+            "#1B2E38": ["#1B2E38", "#15242D", "#15242D", "#15242D"],
             "#15242D": ["#15242D", "#15242D", "#0E1B23", "#0E1B23"],
             "#2B3140": ["#2B3140", "#1E2230", "#14121C", "#0B0E14"],
             "#3A3F4E": ["#3A3F4E", "#2B3140", "#1E2230", "#14121C"],
@@ -441,14 +444,19 @@ LOOK_RAMPS = {
             "#56607A": ["#75617F", "#75617F", "#75617F", S, S, "#D9B0FF"],
         },
         "amber": {
-            "#213845": ["#302A2F", "#4B3F3A", "#4B3F3A", "#6C5949", "#6C5949", "#937A5D"],
-            "#284350": ["#4B3F3A", "#4B3F3A", "#6C5949", "#6C5949", "#937A5D", "#C8B48E"],
-            "#1B2E38": ["#302A2F", "#302A2F", "#4B3F3A", "#4B3F3A", "#6C5949", "#6C5949"],
+            # (agy, round 1: "the amber desk's wall halo turns cooler towards the screen (#53595E,
+            # then #5B6D74), its floor pool muddy dark brown": every step warm, lighter towards the
+            # screen: the floor's outer band the warm grey #4B3F3A, the metal wall #6C5949, #937A5D
+            # and the cream #C8B48E right round the monitor, as Service's plaster; never the olive)
+            "#213845": ["#4B3F3A", "#4B3F3A", "#6C5949", "#6C5949", "#937A5D", "#937A5D"],
+            "#284350": ["#4B3F3A", "#6C5949", "#6C5949", "#937A5D", "#937A5D", "#C8B48E"],
+            "#1B2E38": ["#302A2F", "#4B3F3A", "#4B3F3A", "#6C5949", "#6C5949", "#6C5949"],
             "#15242D": ["#15242D", "#302A2F", "#302A2F", "#4B3F3A", "#4B3F3A", "#6C5949"],
-            "#2B3140": ["#2B3140", "#302A2F", "#302A2F", "#4B3F3A", "#4B3F3A", "#5A5C50"],
-            "#3A3F4E": ["#3A3F4E", "#4B3F3A", "#4B3F3A", "#5A5C50", "#5A5C50", "#5A5C50"],
+            "#415161": ["#415161", "#6C5949", "#6C5949", "#937A5D", "#937A5D", "#C8B48E"],
+            "#2B3140": ["#2B3140", "#302A2F", "#302A2F", "#4B3F3A", "#4B3F3A", "#6C5949"],
+            "#3A3F4E": ["#3A3F4E", "#4B3F3A", "#4B3F3A", "#6C5949", "#6C5949", "#937A5D"],
             "#1E2230": ["#1E2230", "#1E2230", "#302A2F", "#302A2F", "#302A2F", "#4B3F3A"],
-            "#56607A": ["#56607A", "#6A7182", "#6A7182", "#828C91", "#828C91", "#C8B48E"],
+            "#56607A": ["#56607A", "#937A5D", "#937A5D", "#C8B48E", "#C8B48E", "#E0CBA3"],
         },
         "cyan": {
             "#213845": ["#284350", "#2D4A54", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],

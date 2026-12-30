@@ -458,9 +458,38 @@ func _a_inner_walls(room: RoomLayout, face: Texture2D) -> void:
 					for h in hang:
 						if pack.has_style(h[0]):
 							var wt := pack.texture(h[0])
-							_ci.draw_texture(wt, GameView.snap(Vector2(seg.position.x + seg.size.x * float(h[1]) - wt.get_width() / 2.0, seg.position.y - high + 4.0)))
+							var at_f := float(h[1])
+							# (floor 6's gate round 1, agy: "the patch panel hangs directly behind the crash-cart
+							# laptop in a closet": on floors 5-7 a face's piece moves along the face to where the
+							# lore terminal does not stand in front of it, else it is not hung)
+							if GameView.style_a and look in A_SLIDE_LOOKS:
+								at_f = _a_face_free(room, seg, wt.get_width(), [at_f, 0.25, 0.75, 0.5, 0.85, 0.15])
+								if at_f < 0.0:
+									continue
+							_ci.draw_texture(wt, GameView.snap(Vector2(seg.position.x + seg.size.x * at_f - wt.get_width() / 2.0, seg.position.y - high + 4.0)))
 			else:
 				x += cell
+
+
+## Style A, floors 5-7 (floor 6's gate round 1): the first of `places` (shares of face `seg`, layout
+## units) where a piece `w` layout units wide hangs clear of the lore terminal standing in front of the
+## face (its columns, with two units of air, when its foot is within a cell and a half of the face);
+## -1 when there is none.
+func _a_face_free(room: RoomLayout, seg: Rect2, w: float, places: Array) -> float:
+	if room.terminal < 0:
+		return float(places[0])
+	# (the terminal's drawing is wider than its obstacle: a crash cart of 40 pixels on 22 units)
+	var tr := GameView.rect(Rect2(room.obstacles[room.terminal])).grow_individual(6.0, 0.0, 6.0, 0.0)
+	if tr.end.y < seg.position.y or tr.position.y > seg.position.y + 36.0:
+		return float(places[0])
+	var half := w / 2.0 + 2.0
+	for f in places:
+		var cx: float = seg.position.x + seg.size.x * float(f)
+		if cx - half < seg.position.x or cx + half > seg.end.x:
+			continue
+		if cx + half <= tr.position.x or cx - half >= tr.end.x:
+			return float(f)
+	return -1.0
 
 
 ## The layout rectangle of block `b`'s dark mass: the block, and the room's own wall beyond it on

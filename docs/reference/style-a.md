@@ -142,6 +142,10 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   `#2D4A54`, `#315E70`, `#3B6379` towards the screen; its metal wall's halo `#5F828D` round the piece
   and `#3B6379` beyond it. Each server rack's front of status lights throws a faint strip, two pools
   side by side in front of its foot (an open cabinet a fainter one): the LEDs are sources in sight.
+  Its amber desk screen's light stays warm in every step (the metal wall `#6C5949`, `#937A5D`, the
+  cream `#C8B48E` at the monitor; the floor's outer band `#4B3F3A`): its halo had turned cooler
+  towards the screen. Its step under the ceiling is flat, as Service's, and its dark band's two
+  darkest steps are one tone, so the band's shifted edge never checkers the south wall.
 - **Every room has one strong source** (phase 3, as frame A's violet door): in Service the ticket
   kiosk of the back-wall row (in every room, `A_SET`) throws a cone of cyan on the floor in front of
   its foot, the way on's beam in its own hue (light.json: a screen's fifth number, the cone's length;
@@ -433,6 +437,9 @@ tones another light tints a floor to (a floor in the amber pool's own colours lo
   emergency power-off and the red alarm besides the three that glow). Its boss room has the cold
   aisle (`room/server/rug.png`, seven tiles by three, walk-through): a steel frame round floor
   grilles a step under the tile, a dashed amber safety line along its long sides.
+- On floors 5-7 a closet's or a hall's wall piece (wall-a) moves along its face, or is not hung,
+  where the lore terminal stands in front of it (agy, floor 6's round 1: the patch panel hung right
+  behind the crash cart's laptop).
 
 The camera is the game's (from the front, a unit is as long down the screen as across), not the
 slice's lower one: the Core's bodies are circles, its rooms rectangles, and a hall is larger

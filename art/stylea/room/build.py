@@ -375,10 +375,13 @@ LOOKS = {
     # dark and cool teal"; now the raised panels are frame A's teal one step darker, #213845, with
     # frame A's own tile #284350 as their bevel and #15242D joints; the vent slots and the scuffs
     # #1B2E38, a tone the violet beam takes flat (light.py), so the grilles never print as a mesh)
-    "server": {"C": _look_c(grain=0, wall="#415161", wall_mid="#3A3F4E", wall_worn="#3A3F4E", wall_shade="#2B3140", wall_hi="#56607A",
+    "server": {"C": dict(_look_c(grain=0, wall="#415161", wall_mid="#3A3F4E", wall_worn="#3A3F4E", wall_shade="#2B3140", wall_hi="#56607A",
                             skirt_hi="#3A3F4E", skirt="#1E2230", skirt_lo="#14121C",
                             tile="#213845", tile_hi="#284350", rub="#213845", tile_dark="#1B2E38", joint="#15242D",
                             trim="#3A3F4E", trim_hi="#415161", joint_dark="#14121C", void="#0B0E14"),
+                         # (agy, round 1: "the ceiling checker row returned": the step under the
+                         # ceiling flat, as Service's)
+                         flat_top=True),
                # (floor 6's gate round 1: "the wall halos are flat stickers": floor 5's two steps, a
                # band of the light right round the piece and a wider one of the metal's own value in
                # the light's hue, with a dithered fringe)
