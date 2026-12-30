@@ -1405,7 +1405,7 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                 # (only a slab held over the head, the highest thing of the drawing, standing taller than wide)
                 if (lab == big).sum() < 30 or xs.max() - xs.min() >= ys.max() - ys.min() or ys.min() > top + 8:
                     continue
-                x0, x1, y0, y1 = xs.min() - 1, xs.max() + 3, max(ys.min() - 4, 0), ys.max() + 1
+                x0, x1, y0, y1 = max(xs.min() - 1, 0), xs.max() + 3, max(ys.min() - 4, 0), ys.max() + 1
                 box = np.zeros_like(al)
                 box[y0:y1 + 1, x0:x1 + 1] = True
                 sk = np.zeros_like(al)
@@ -1424,6 +1424,12 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                 # the arm stood above it goes)
                 bx, by = cx - w_ // 2, (ys.min() + ys.max()) // 2 - h_ // 2 + int(o.get("dy", 0))
                 v[:max(by + 2, 0), max(bx - 2, 0):min(bx + w_ + 2, cw)] = 0
+                # (an arm cut by that clear gets its outline back where it was cut)
+                yc = by + 1
+                if 0 <= yc < ch - 1:
+                    xa, xb = max(bx - 2, 0), min(bx + w_ + 2, cw)
+                    below = (v[yc + 1, xa:xb, 3] > 0) & ~(v[yc + 1, xa:xb, :3] == INK).all(-1)
+                    v[yc, xa:xb][below] = (*INK, 255)
                 for j, line in enumerate(spr):
                     for i, chh in enumerate(line):
                         if chh == ".":
@@ -2087,7 +2093,7 @@ SWAY_HIP = 0.42
 SWAY_SKIP = {"de-ringlamp", "de-melding", "de-zwam"}
 
 
-def sway(cell, hip, foot_y):
+def sway(cell, hip, foot_y, loose_colours=()):
     """One drawing of the idle's weight shift: what stands on the floor stays, the rest moves a pixel to the right.
     Below the hips only the legs stay: the pieces of colour inside the ink (4-connected) that reach the feet. A hand that
     hangs below the hips, the hammer or the parcel it holds, is not a leg and moves with the arm (phase 3: the Moderator's
@@ -2102,6 +2108,9 @@ def sway(cell, hip, foot_y):
     legs = np.zeros_like(a)
     for j in set(np.unique(lab[max(foot_y - 2, 0):foot_y + 1])) - {0}:
         legs |= lab == j
+    # (colours that are never a leg, fixes "sway_loose": the Picket Line's poles, held in the fists, end below the hips)
+    for c in loose_colours:
+        legs &= ~(cell[..., :3] == c).all(-1)
     near = lambda m: ndi.binary_dilation(m, structure=ndi.generate_binary_structure(2, 1))
     loose = inner & low & ~legs
     move = (a & ~low) | loose | (k & low & near(loose))
@@ -2131,19 +2140,31 @@ def idle_cycle(fid, meta):
     fxp, fyp = meta["foot"]
     n = int(meta.get("cols", 25))
     hip = fyp - int(round(meta.get("height", 50) * SWAY_HIP))
+    loose = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in fx.get("sway_loose", [])]
 
-    def widen(path):
-        px = np.asarray(Image.open(path).convert("RGBA"))
-        out = np.zeros((px.shape[0], px.shape[1] + 2 * cw, 4), np.uint8)
-        out[:, :px.shape[1]] = px
-        for i, src in enumerate((8, 9)):
-            for r in range(px.shape[0] // ch):
-                cell = px[r * ch:(r + 1) * ch, src * cw:(src + 1) * cw].copy()
-                out[r * ch:(r + 1) * ch, (n + i) * cw:(n + i + 1) * cw] = sway(cell, hip, fyp)
-        Image.fromarray(out, "RGBA").save(path, optimize=True)
-    for rel in (meta["sheet"], meta.get("glow")):
-        if rel:
-            widen(OUT / rel)
+    px = np.asarray(Image.open(OUT / meta["sheet"]).convert("RGBA"))
+    out = np.zeros((px.shape[0], px.shape[1] + 2 * cw, 4), np.uint8)
+    out[:, :px.shape[1]] = px
+    for i, src in enumerate((8, 9)):
+        for r in range(px.shape[0] // ch):
+            cell = px[r * ch:(r + 1) * ch, src * cw:(src + 1) * cw].copy()
+            out[r * ch:(r + 1) * ch, (n + i) * cw:(n + i + 1) * cw] = sway(cell, hip, fyp, loose)
+    Image.fromarray(out, "RGBA").save(OUT / meta["sheet"], optimize=True)
+    if meta.get("glow"):
+        # (the glow sheet's new columns: what glows of the main sheet's new drawings, the cyan of what possesses, as
+        # the build draws every glow sheet; sway() is never run on a glow sheet, its outline step would ink the glow)
+        gp = OUT / meta["glow"]
+        g0 = np.asarray(Image.open(gp).convert("RGBA"))
+        g = np.zeros((g0.shape[0], g0.shape[1] + 2 * cw, 4), np.uint8)
+        g[:, :g0.shape[1]] = g0
+        new = out[:, n * cw:(n + 2) * cw]
+        m = np.zeros(new.shape[:2], bool)
+        for c in CYAN:
+            m |= (new[..., :3] == c).all(-1) & (new[..., 3] > 0)
+        blk = np.zeros_like(new)
+        blk[m] = new[m]
+        g[:, n * cw:(n + 2) * cw] = blk
+        Image.fromarray(g, "RGBA").save(gp, optimize=True)
     meta["cols"] = n + 2
     meta["clips"]["idle"] = [8, 9, n, n + 1]
 
