@@ -576,6 +576,18 @@ func _collect(sim: CoreSim, objects, lights: Array, shades: Array) -> void:
 			# never loose on the floor (style-a.md section 4), but the skirting meets its dimmer outer
 			# steps, not its brightest one: floor 3's gate saw a pool cut by the skirting)
 			lights.append([Vector4(float(l[0]), FLOOR_Y + float(pg[1]) * 0.35, rx, pg[1]), Vector4(ELLIPSE, hue_l, float(pg[2]) * float(l[3]), pg[3]), Vector4(FLOOR_Y, floor_end, 0.0, 0.0)])
+	# Phase 3: a department's wall pieces are hung by the room view where nothing stands in front
+	# of them (room_view.gd a_hangings); each that glows throws its pool as a base light does.
+	var rv = host.get("_room_view")
+	if rv != null and rv.has_method("a_hangings"):
+		var pool_h: Dictionary = _geo.get("pool", {})
+		for h in rv.a_hangings():
+			var l = h.get("light", null)
+			if not l is Array:
+				continue
+			var pg: Array = pool_h.get(str(l[2]), [40.0, 18.0, 0.3, 1.0])
+			var rx := minf(float(pg[0]), float(l[4]) + float(_geo.get("pool_past", 6.0)))
+			lights.append([Vector4(float(l[0]), FLOOR_Y + float(pg[1]) * 0.35, rx, pg[1]), Vector4(ELLIPSE, _hues.get(str(l[2]), 0.0), float(pg[2]) * float(l[3]), pg[3]), Vector4(FLOOR_Y, floor_end, 0.0, 0.0)])
 	# The room kit's furniture along the walls and the template's furniture in the room.
 	for p in _kit_pieces(sim):
 		_piece(str(p[0]), p[1], bool(p[2]), 1.0, lights, shades, size)

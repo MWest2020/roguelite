@@ -109,3 +109,11 @@ of them generated) are no longer in the game; how they were made stays in
   `"sides"` in `shots.json` picks the set (`"game"`: as it is, the default; `"frame-a"`).
   Change `SIDES` here and rebuild, or edit the one word in `shots.json`.
 - A trail sheet no shot asks for any more is removed by the build (with its `.import`).
+
+## Phase 3: a department's own computers and lore terminal (30 Dec 2026)
+
+`build.py` `computers_look`: one sheet per department (`src/computers-<look>.*`): three computers and the broken heap on the department's own stand, and its low lore terminal, under `props/<look>/` with the Helpdesk's names, faces, cracks and lit look; `game/object_layer.gd` takes a department's own file on its floors. Style A shows only the low terminal (`terminal-c`). The screens' middles go to `screens-looks.json` for the room's light.
+
+- **Marketing** (`src/computers-marketing.jpg`): a white display plinth with a muted violet band under a white monitor, a white all-in-one, a tablet beside a small monitor; the heap on the plinth; a white laptop on a slim standing table with a succulent. Floor 4's gate saw the halls and closets carry only the Helpdesk's hazard carts and beige monitors.
+- **Model:** agy `generate_image`, `gen.sh` (phase-3 quota logger); 30 Dec 2026; reference `frames/frame-a-pixel-office.jpg`. **Tries:** two (the first failed at the service, no capacity). **Prompt:** `prompts/computers-marketing.txt` (magenta screens, no hazard stripes, no beige, no bright pink, no text or logos).
+- **Edits:** none on the picture. The all-in-one's maker's mark on its chin takes the chin's colour (`_plain_chin`); the tablet's second screen is dark glass, the face goes on the largest screen (`_one_screen`); a department's heap stays on its whole stand (56 x 48); `fit` takes up to three passes.
