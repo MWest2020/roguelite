@@ -71,5 +71,47 @@
    }
   },
   "_doc": "paper_jam's front blow came drawn in the three-quarter side view: the front row takes the main sheet's front blow (the lid flung up, paper out of the tray) instead"
- }
+ },
+ "ops": [
+  {
+   "tag": "rattle",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    0,
+    17
+   ],
+   "to": [
+    0,
+    16
+   ]
+  },
+  {
+   "tag": "rattle",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    1,
+    17
+   ],
+   "to": [
+    1,
+    16
+   ]
+  },
+  {
+   "tag": "rattle",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    2,
+    17
+   ],
+   "to": [
+    2,
+    16
+   ]
+  }
+ ],
+ "note_rattle": "printer_bounce (rattling across the room for three seconds): its blow's two drawings alternate the hop and the landing (ops rattle), so it bounces instead of floating."
 }

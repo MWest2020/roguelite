@@ -24684,6 +24684,69 @@
     ]
    }
   },
+  "boss-cto": {
+   "sheet": "figures/boss-cto.png",
+   "class": "boss",
+   "cell": [
+    52,
+    72
+   ],
+   "foot": [
+    26,
+    71
+   ],
+   "cols": 25,
+   "height": 67,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/boss-cto-glow.png"
+  },
   "boss-printer": {
    "sheet": "figures/boss-printer.png",
    "class": "boss",
