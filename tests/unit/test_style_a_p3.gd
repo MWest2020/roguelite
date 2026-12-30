@@ -244,3 +244,31 @@ func test_small_things_flash_their_outline() -> void:
 		check(f.small(id), "%s is a small thing" % id)
 	for id in ["de-klant", "de-marketeer", "boss-purpose"]:
 		check(not f.small(id), "%s is not" % id)
+
+
+## Phase 3 (f4 gate 1: the Marketeer's shout started 10 px ahead of the megaphone): a fan of three
+## wide enough keeps its aimed middle shot at the hand; the narrow fans of floor 1 keep theirs.
+func test_a_fan_of_three_keeps_its_aimed_shot_at_the_hand() -> void:
+	StyleShots._levels.clear()
+	eq(Array(StyleShots.fan_levels(3, 18.0)), [1, 0, 1], "the Marketeer's fan (36 degrees): the middle shot at the hand, the outer two one step out (they were two)")
+	for g in [9.0, 13.0, 14.0]:
+		var lv := StyleShots.fan_levels(3, g)
+		check(Array(lv) != [1, 0, 1], "a narrow fan (%d degrees a gap) keeps its wider dealing (%s)" % [int(g), str(lv)])
+
+
+## Phase 3 (f4 gate 1: "the banner walls draw over the boss"): a point inside a figure's drawing.
+func test_a_point_inside_a_drawing() -> void:
+	var main = await _start({"god_mode": true})
+	var sim: CoreSim = main.sim
+	var t := _def(main, "boss_picket")
+	if not check(t >= 0, "the Picket Line is there"):
+		await _stop(main)
+		return
+	var k := F.add_enemy(sim, Vector2(480, 300), t)
+	var fid: String = main._afig_ids[t]
+	var feet := Vector2(480, 300 + sim.enemies.hurt_down[k])
+	check(main._a_inside(k, feet + Vector2(0, -40), fid), "over the feet, in the body: inside")
+	check(main._a_inside(k, feet + Vector2(60, -60), fid), "across the banner's width: inside")
+	check(not main._a_inside(k, feet + Vector2(0, 30), fid), "under the feet: outside")
+	check(not main._a_inside(k, feet + Vector2(220, -40), fid), "far to the side: outside")
+	await _stop(main)
