@@ -2718,7 +2718,13 @@
  ],
  "mv_meta": {
   "printer_bounce": {
-   "strike_cycle": 5
+   "strike_cycle": 5,
+   "strike": [
+    19,
+    19,
+    19,
+    14
+   ]
   }
  },
  "live": {
@@ -2783,5 +2789,6 @@
    "#FF8CC0"
   ]
  },
- "note_p3g2_hit": "f5 gate g2 (its hit was its paper_storm blow, lid flung open and paper out): the recoil (13) and the stagger (22) are the ready stance knocked back by rule (op lean), the box jolted two pixels, then one, its feet where they stand; in the recoil its eyes squeeze shut (> <, as the action sheet's own hit drew them)"
+ "note_p3g2_hit": "f5 gate g2 (its hit was its paper_storm blow, lid flung open and paper out): the recoil (13) and the stagger (22) are the ready stance knocked back by rule (op lean), the box jolted two pixels, then one, its feet where they stand; in the recoil its eyes squeeze shut (> <, as the action sheet's own hit drew them)",
+ "note_p3g3_hop": "f5 gate g3 (Opus: the hop alternated the moves picture's open-lid drawings, 91 px, with a closed one, 72 px: the boss grew and changed design mid-hop): the hop is the ready stance (the recovery, cell 19, the main sheet's body) for rise, apex and fall and the deepest crouch (14) for the landing; the engine's hop carries the motion"
 }

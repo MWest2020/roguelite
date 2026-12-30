@@ -167,9 +167,9 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   amount, so the rows stay 13 pixels apart however close the hero is). A dealt shot's streak shows
   from its first frame, pointing back at the hand: the picture has come that far from the hand
   (phase 3, floor 5's gate round 2: the budget cut's fan read as a row of cards loose under the
-  CFO's feet). A young shot drawn inside the drawing of a boss or a big figure that did not throw it
-  (the little printers' toner beside the Great Printer) is under the figures too, 0.6 s at most,
-  never near the hero.
+  CFO's feet). A young shot drawn inside the drawing of a boss or a big figure and behind its body, its own
+  or another's (the little printers' toner beside the Great Printer, its own paper storm up the
+  screen), is under the figures too, 0.6 s at most, never near the hero.
   Who threw it, the hand and the step are decided once, when it is fired. A shot thrown at a
   hero close by keeps only as much of its step and of its hand's lead as lets its picture land on
   the true shot short of where he stood (`ahead_fit`, decided at the throw, so nothing jumps or
