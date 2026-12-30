@@ -1,5 +1,4 @@
 {
- "pitch": 3,
  "no_headlock": [
   "s",
   "d",
@@ -60,26 +59,1406 @@
   ],
   "_doc": "the caps: where the spores leave it"
  },
- "note": "Phase 2 (floor 4, 29 Dec 2026): no image model picture (its quota was used up for the day); the walk and action pictures are drawn in code by things.py in an agy sheet's layout and read by this build like any other. It never walks (speed 0): its walk columns are an idle of the caps breathing.",
+ "note": "Phase 3 (30 Dec 2026): made again with the image model (walk and action pictures, the adapter without the cable that read as a shadow coming and going; phase 2's were drawn in code by things.py, removed in phase 3, when the quota was out). It never walks (speed 0): its walk columns are its idle, made from the one stance by ops (breath): the big cap two pixels wider and a pixel up with a puff of spores, back, then a pixel lower and two wider (a deliberate squash), back; the face and the adapter never change. The held windup of its summon pulses (16 the stance swelling, then the drawn swell and that a pixel wider and taller in turn); its strike is the pop (the caps burst open, spores out), then the deflated caps. One adapter in every drawing (pasted from the stance).",
  "clips": {
   "idle": [
    0,
    1,
    2,
    3,
-   2,
-   1
-  ],
-  "wind": [
-   10,
-   4,
+   0,
    5,
    6,
-   7,
-   6,
-   5
+   0
+  ],
+  "wind": [
+   16,
+   10,
+   17,
+   23,
+   24
   ]
  },
- "note_r1": "Gate f4-r1: the idle is the walk columns' breathing (the caps swell by up to two pixels and back, eight drawings); the hit keeps the idle's outline (the caps a pixel lower, the eyes shut) so the white hit frame is its own shape.",
- "note_r2": "Gate f4-r2: it is nearly always in its spawn windup, so the windup lives: its held drawings are walk columns 4-7 (the caps pulsing wider by one to three pixels with spores puffing out beside them, eyes narrowed), its idle columns 0-3 (a pulse of up to two pixels). The walk columns are free: it never walks."
+ "ops": [
+  {
+   "tag": "breath",
+   "op": "cell",
+   "from": [
+    0,
+    8
+   ],
+   "to": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ]
+   ]
+  },
+  {
+   "tag": "breath",
+   "op": "cell",
+   "from": [
+    1,
+    8
+   ],
+   "to": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ]
+   ]
+  },
+  {
+   "tag": "breath",
+   "op": "cell",
+   "from": [
+    2,
+    8
+   ],
+   "to": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ]
+   ]
+  },
+  {
+   "tag": "breath",
+   "op": "stretch",
+   "at": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   "axis": "x",
+   "line": 0,
+   "by": 2,
+   "rows": [
+    -31,
+    -16
+   ]
+  },
+  {
+   "tag": "breath",
+   "op": "stretch",
+   "at": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "axis": "y",
+   "line": -17,
+   "by": 1
+  },
+  {
+   "tag": "breath",
+   "op": "stretch",
+   "at": [
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ]
+   ],
+   "axis": "x",
+   "line": 0,
+   "by": 2,
+   "rows": [
+    -31,
+    -16
+   ]
+  },
+  {
+   "tag": "breath",
+   "op": "stretch",
+   "at": [
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ]
+   ],
+   "axis": "y",
+   "line": -16,
+   "by": -1
+  },
+  {
+   "tag": "breath",
+   "op": "ink",
+   "at": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ]
+   ]
+  },
+  {
+   "tag": "swell",
+   "op": "cell",
+   "from": [
+    0,
+    8
+   ],
+   "to": [
+    0,
+    16
+   ]
+  },
+  {
+   "tag": "swell",
+   "op": "cell",
+   "from": [
+    0,
+    10
+   ],
+   "to": [
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ]
+  },
+  {
+   "tag": "swell",
+   "op": "cell",
+   "from": [
+    1,
+    8
+   ],
+   "to": [
+    1,
+    16
+   ]
+  },
+  {
+   "tag": "swell",
+   "op": "cell",
+   "from": [
+    1,
+    10
+   ],
+   "to": [
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ]
+  },
+  {
+   "tag": "swell",
+   "op": "cell",
+   "from": [
+    2,
+    8
+   ],
+   "to": [
+    2,
+    16
+   ]
+  },
+  {
+   "tag": "swell",
+   "op": "cell",
+   "from": [
+    2,
+    10
+   ],
+   "to": [
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ]
+   ]
+  },
+  {
+   "tag": "swell",
+   "op": "stretch",
+   "at": [
+    [
+     0,
+     16
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     2,
+     16
+    ]
+   ],
+   "axis": "x",
+   "line": 0,
+   "by": 2,
+   "rows": [
+    -31,
+    -16
+   ]
+  },
+  {
+   "tag": "swell",
+   "op": "stretch",
+   "at": [
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     24
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     24
+    ]
+   ],
+   "axis": "x",
+   "line": 0,
+   "by": 2,
+   "rows": [
+    -33,
+    -16
+   ]
+  },
+  {
+   "tag": "swell",
+   "op": "stretch",
+   "at": [
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     24
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     24
+    ]
+   ],
+   "axis": "y",
+   "line": -17,
+   "by": 1
+  },
+  {
+   "tag": "swell",
+   "op": "ink",
+   "at": [
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     24
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     24
+    ]
+   ]
+  },
+  {
+   "tag": "adapter",
+   "op": "paste",
+   "from": [
+    0,
+    8
+   ],
+   "box": [
+    -16,
+    -6,
+    16,
+    1
+   ],
+   "to": [
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ]
+  },
+  {
+   "tag": "adapter",
+   "op": "paste",
+   "from": [
+    1,
+    8
+   ],
+   "box": [
+    -16,
+    -6,
+    16,
+    1
+   ],
+   "to": [
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     18
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ]
+  },
+  {
+   "tag": "adapter",
+   "op": "paste",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -16,
+    -6,
+    16,
+    1
+   ],
+   "to": [
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ]
+   ]
+  },
+  {
+   "tag": "eyes-side",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ]
+   ],
+   "box": [
+    1,
+    -23,
+    10,
+    -19
+   ],
+   "map": {
+    "#5F828D": "#00E5FF"
+   }
+  },
+  {
+   "tag": "no-cable",
+   "op": "erase",
+   "at": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     15
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     18
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "box": [
+    8,
+    -6,
+    12,
+    -2
+   ]
+  },
+  {
+   "tag": "no-cable",
+   "op": "erase",
+   "at": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ]
+   ],
+   "box": [
+    -13,
+    -6,
+    -8,
+    -1
+   ]
+  },
+  {
+   "tag": "no-cable",
+   "op": "ink",
+   "at": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     15
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     18
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ]
+   ]
+  },
+  {
+   "tag": "puff",
+   "op": "art",
+   "at": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "pt": [
+    -8,
+    -35
+   ],
+   "rows": [
+    "a......a",
+    ".........",
+    "...a....."
+   ],
+   "key": {
+    "a": "#E8F5C8"
+   }
+  },
+  {
+   "tag": "puff",
+   "op": "art",
+   "at": [
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   "pt": [
+    -9,
+    -38
+   ],
+   "rows": [
+    "a........a",
+    "..........",
+    "....a....."
+   ],
+   "key": {
+    "a": "#E8F5C8"
+   }
+  }
+ ]
 }

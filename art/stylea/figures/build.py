@@ -51,7 +51,7 @@ FIGURES = {
     "de-influencer": "colleague", "de-marketeer": "colleague",
 }
 # A figure's own height inside its class's range (the Intern is slight, the Manager tall).
-HEIGHT = {"de-ambassadeur": 54, "de-melding": 23, "de-zwam": 27, "de-ringlamp": 54, "de-stagiair": 48, "de-jurist": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49, "boss-klant": 65, "de-influencer": 48}
+HEIGHT = {"de-ambassadeur": 54, "de-melding": 28, "de-zwam": 30, "de-ringlamp": 54, "de-stagiair": 48, "de-jurist": 48, "boss-manager": 66, "sysadmin": 51, "vera": 49, "boss-klant": 65, "de-influencer": 48}
 ORANGE = ["#FF9F1C", "#FFC56B", "#D9621A", "#ED812D", "#C45623"]
 # Palette colours a figure does not use (it has nothing orange; its skin is the skin ramp's).
 AMBER = ["#C89440", "#D9A51E"]
@@ -1011,6 +1011,11 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
           "only": only where something is drawn already); "at" may be left out (the same place)
       {"op": "erase", "at": cell or [cells], "box": box, "colours": ["#RRGGBB", ...]}   (only those colours, when named)
       {"op": "move", "at": cell, "box": box, "by": [dx, dy]}     a piece moved inside its cell
+      {"op": "stretch", "at": cell or [cells], "axis": "y"|"x", "line": n, "by": k}   phase 3: a whole-pixel squash or stretch
+          of a small thing's drawing: k > 0 doubles the row (column) at "line" (counted from the foot point) k times, k < 0
+          takes |k| rows (columns) out there. Rows: what is above the line moves up (down), the soles stay on the ground.
+          Columns: the left part moves out by half of it, the right part by the rest, so the middle stays; "rows": [y0, y1]
+          limits a widening to those rows (from the foot point), the rest of the drawing stays as it is
       {"op": "cell", "to": cell or [cells], "from": cell, "by": [dx, dy]}   a whole drawing copied over another
       {"op": "graft", "to": cell, "legs": cell, "upper": cell, "cut": [yl, yu], "dx": n}   the legs of one drawing (rows
           from yl down) under the upper body of another (its rows above yu, laid so that yu falls on yl), moved dx;
@@ -1101,6 +1106,60 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
             dst = v[y0 + dy:y1 + dy, x0 + dx:x1 + dx]
             m = piece[..., 3] > 0
             dst[m] = piece[m]
+        elif kind == "stretch":
+            ax = o.get("axis", "y")
+            k = int(o["by"])
+            for cell in cells(o["at"]):
+                v = view(cell)
+                src = v.copy()
+                v[:] = 0
+                if ax == "y":
+                    ln = foot[1] + int(o["line"])
+                    if k >= 0:
+                        # rows 0..ln up by k; row ln repeated k+1 times
+                        v[ln:] = src[ln:]
+                        for j in range(k + 1):
+                            if 0 <= ln - j < ch:
+                                v[ln - j] = src[ln]
+                        v[:max(ln - k, 0)] = src[k:ln] if ln - k > 0 else v[:0]
+                    else:
+                        n = -k
+                        v[ln:] = src[ln:]
+                        # rows ln-n..ln-1 go; what is above them comes down by n
+                        v[n:ln] = src[0:ln - n]
+                else:
+                    ln = foot[0] + int(o["line"])
+                    if "rows" in o:
+                        # (only these rows, [y0, y1) from the foot point, are widened or narrowed: a cap, not its stem)
+                        ry0, ry1 = foot[1] + int(o["rows"][0]), foot[1] + int(o["rows"][1])
+                        keep_rows = np.ones(ch, bool)
+                        keep_rows[max(ry0, 0):min(ry1, ch)] = False
+                        v[keep_rows] = src[keep_rows]
+                        sel = ~keep_rows
+                    else:
+                        sel = np.ones(ch, bool)
+                    full = src
+                    src = np.zeros_like(full)
+                    src[sel] = full[sel]
+                    if k >= 0:
+                        lft, rgt = k // 2, k - k // 2
+                        # the left part out by lft, column ln repeated over [ln - lft, ln + rgt], the right part out by rgt
+                        if ln - lft > 0:
+                            v[:, :ln - lft] = src[:, lft:ln]
+                        for j in range(-lft, rgt + 1):
+                            if 0 <= ln + j < cw:
+                                v[:, ln + j] = src[:, ln]
+                        w_r = cw - (ln + rgt + 1)
+                        if w_r > 0:
+                            v[:, ln + rgt + 1:] = src[:, ln + 1:ln + 1 + w_r]
+                    else:
+                        n = -k
+                        lft, rgt = n // 2, n - n // 2
+                        # columns ln-lft .. ln+rgt-1 go; the left part moves right by lft, the right part left by rgt
+                        v[:, lft:ln] = src[:, :ln - lft]
+                        v[:, ln:cw - rgt] = src[:, ln + rgt:]
+                    # (rows left out of the widening keep the drawing as it was, on top of nothing: put them back)
+                    v[~sel] = full[~sel]
         elif kind == "cell":
             src = view(o["from"]).copy()
             dx, dy = o.get("by", [0, 0])
@@ -1977,7 +2036,8 @@ def build_figure(fid, palette, check):
     def feet_w(s):
         a = s[..., 3] > 0
         xs = np.where(a[int(a.shape[0] * 0.9):].any(0))[0]
-        return xs.max() - xs.min() + 1
+        # (a thing that floats may have nothing in its lowest rows in a frame of its hover)
+        return xs.max() - xs.min() + 1 if len(xs) else 0
     spread = max(feet_w(cols[0][0]), feet_w(cols[0][4])) - min(feet_w(cols[0][2]), feet_w(cols[0][6]))
     # (kept within what a figure of its class can step: a coat or a parcel hides the feet's spread)
     lo_s, hi_s = (4.0, 5.5) if cls == "boss" else (3.0, 4.5)

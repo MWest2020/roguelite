@@ -1,10 +1,4 @@
 {
- "pitch": 3,
- "no_headlock": [
-  "s",
-  "d",
-  "u"
- ],
  "idle": {
   "s": "act7",
   "d": "act7",
@@ -28,59 +22,364 @@
   ],
   "_doc": "the ring's middle (the phone's eye): where its flashes leave it"
  },
- "note": "Phase 2 (floor 4, 29 Dec 2026): no image model picture (its quota was used up for the day); the walk and action pictures are drawn in code by things.py in an agy sheet's layout and read by this build like any other. It walks on its tripod by rule (waddle: one side's feet lift, then the other's).",
+ "note": "Phase 3 (30 Dec 2026): made again with the image model (walk and action pictures; phase 2's were drawn in code by things.py, removed in phase 3, when the quota was out). The side row is a three-quarter view (the ring an oval four fifths as wide as the front's circle), so a turn to the front does not pop. The walk keeps one ring (head lock) on the pictures' own legs, the ring a pixel lower on the two all-legs-down frames.",
  "drift": {
   "props": [
-   "#53595E",
+   "#FFFFFF",
+   "#F4F1E8",
+   "#E0CBA3",
+   "#C8B48E",
+   "#DCE6EC",
+   "#C4C8CC",
    "#99AFBA",
    "#828C91",
-   "#FFFFFF",
+   "#53595E",
    "#A8F0FF",
-   "#FFF2A8",
-   "#FFE4C8",
-   "#F4F1E8",
-   "#C8B48E",
-   "#2DE2C4",
-   "#12A5B0"
+   "#85A2AB"
   ]
  },
- "note_r1": "Gate f4-r1: the ring in the possessed white-to-cyan ramp (it lights: the glow sheet), white-hot through the windup (two drawings: the way in is the standing pose brightened, tag ring-in) and the flash, the dark ring when spent and when hit; the head dips in the windup, rises in the flash and recoils a pixel after it.",
+ "bob": {
+  "s": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   1,
+   0
+  ],
+  "d": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   1,
+   0
+  ],
+  "u": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   1,
+   0
+  ]
+ },
  "ops": [
   {
-   "tag": "ring-in",
-   "op": "cell",
-   "from": [
-    0,
-    8
+   "tag": "ring-lit",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     15
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     18
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ]
    ],
-   "to": [
-    0,
-    16
-   ]
-  },
-  {
-   "tag": "ring-in",
-   "op": "cell",
-   "from": [
-    1,
-    8
-   ],
-   "to": [
-    1,
-    16
-   ]
-  },
-  {
-   "tag": "ring-in",
-   "op": "cell",
-   "from": [
-    2,
-    8
-   ],
-   "to": [
-    2,
-    16
-   ]
+   "map": {
+    "#F4F1E8": "#FFFFFF",
+    "#E8F5C8": "#F4F1E8"
+   }
   },
   {
    "tag": "ring-in",
@@ -93,50 +392,87 @@
     [
      1,
      16
-    ],
-    [
-     2,
-     16
     ]
    ],
    "map": {
-    "#A8F0FF": "#FFFFFF",
-    "#2DE2C4": "#A8F0FF",
-    "#12A5B0": "#2DE2C4"
+    "#FFE4C8": "#FFFFFF",
+    "#E0CBA3": "#FFE4C8"
    }
+  },
+  {
+   "tag": "ring-hot",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "map": {
+    "#FFE4C8": "#FFFFFF",
+    "#F4F1E8": "#FFFFFF",
+    "#E0CBA3": "#F4F1E8",
+    "#C8B48E": "#E0CBA3"
+   }
+  },
+  {
+   "tag": "glare",
+   "op": "loose",
+   "at": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     19
+    ]
+   ]
   }
  ],
- "bob": {
-  "s": [
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0
-  ],
-  "d": [
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0
-  ],
-  "u": [
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0
-  ]
- },
- "note_r2": "Gate f4-r2: the walk is drawn by things.py (RING_WALK: a leg lifts three pixels and swings, the head sways a pixel over the leg that stands, the body drops a pixel with both down), not the waddle of thin legs; the side view is three-quarter (a wide ellipse, the phone at its front), so the turn from the front does not blink."
+ "note_p3": "Gate f4-r3: the ring is lit warm white with a near-white inner edge (ring-lit), white-hot through the windup (ring-in, ring-hot) and the flash; it is grey only when spent just after its flash (12, 20) and when freed; a hit keeps it lit (the eye shut), so no grey frame comes without a cause."
 }
