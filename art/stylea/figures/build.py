@@ -974,8 +974,14 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None, main=
         sprites[mid], lifts[mid], mids[mid] = rows8, lift8, mid8
         print(f"  {name}: read at pitch {sp:.2f}, x{f:.2f} (head fit {best[0]:.2f})")
     NM = 10
-    half = max(int(np.ceil(max(mids[k][r][i], s.shape[1] - mids[k][r][i]))) for k, m in sprites.items() for r, row in enumerate(m) for i, s in enumerate(row)) + 1
-    top = max(s.shape[0] + lifts[k][r][i] for k, m in sprites.items() for r, row in enumerate(m) for i, s in enumerate(row)) + 1
+    # (phase 3, f6 code review M1: fixes "mv_pad": n, or [sides, top], gives the moves cell that many more pixels to the left
+    # and the right of the foot point and above it, for what the sheet ops draw past the read drawings: the CTO's ride
+    # pastes him onto the drone's deck and the drone's arm reaches past his side; the ops' points and boxes count from the
+    # foot point, so they keep their places. The width still rounds to a multiple of four, so the foot moves by twos.)
+    pad = fx.get("mv_pad", 0)
+    pad_x, pad_y = (int(pad), int(pad)) if isinstance(pad, (int, float)) else (int(pad[0]), int(pad[1]))
+    half = max(int(np.ceil(max(mids[k][r][i], s.shape[1] - mids[k][r][i]))) for k, m in sprites.items() for r, row in enumerate(m) for i, s in enumerate(row)) + 1 + pad_x
+    top = max(s.shape[0] + lifts[k][r][i] for k, m in sprites.items() for r, row in enumerate(m) for i, s in enumerate(row)) + 1 + pad_y
     cw, ch = (half * 2 + 3) // 4 * 4, (top + 1 + 3) // 4 * 4
     foot = (cw // 2, ch - 1)
     sheet = Image.new("RGBA", (cw * NM * len(sprites), ch * 3), (0, 0, 0, 0))
@@ -1376,6 +1382,11 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                     ys = ys[ys <= bot_b] if len(ys) else ys
                     if len(ys) and ys.max() + 1 < ch and O[ys.max() + 1, x, 3] == 0:
                         O[ys.max() + 1, x] = INK + (255,)
+                # (f6 code review L1: what "dx" or the flank would push past the cell is an error, not a silent crop)
+                lost_l, lost_r = O[:, :max(0, -dx), 3], O[:, max(0, cw - dx):, 3]
+                assert not lost_l.any() and not lost_r.any(), (
+                    f"turn: cell [{tr}, {c}] would lose {int((lost_l > 0).sum())} px on the left and {int((lost_r > 0).sum())} "
+                    f"on the right (dx {dx}, flank {F}, cell {cw} wide): change dx or flank")
                 out = np.zeros_like(src)
                 for x in range(cw):
                     sx = x - dx
@@ -2639,6 +2650,25 @@ def grow_figure(fid, meta):
                 meta["moves"][attack]["hand"] = h
 
 
+def cut_cells(fid, meta):
+    """(phase 3, f6 code review M1/L1) A drawing that fits its cell has nothing but its outline, or nothing, on the cell's
+    border; a pixel of any other colour there is a drawing cut by the cell's edge (a head's top, a drone's arm, a tray).
+    Checks the figure's own sheets (main and moves, as build.py wrote them). Returns [(sheet, row, column, edges)],
+    edges "T", "L", "R", "B" for the top, left, right and bottom border."""
+    found = []
+    sheets = [(meta["sheet"], meta["cell"])] + [(mv["sheet"], mv["cell"]) for mv in (meta.get("moves") or {}).values()]
+    for rel, (cw, ch) in dict(sheets).items():
+        px = np.asarray(Image.open(OUT / rel).convert("RGBA"))
+        col = (px[..., 3] > 0) & ~((px[..., 0] == INK[0]) & (px[..., 1] == INK[1]) & (px[..., 2] == INK[2]))
+        for r in range(px.shape[0] // ch):
+            for c in range(px.shape[1] // cw):
+                m = col[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw]
+                edges = "".join(e for e, b in (("T", m[0]), ("L", m[:, 0]), ("R", m[:, -1]), ("B", m[-1])) if b.any())
+                if edges:
+                    found.append((rel, r, c, edges))
+    return found
+
+
 def write_check(fid, sheet, meta, out):
     out.mkdir(parents=True, exist_ok=True)
     cw, ch = meta["cell"]
@@ -2744,9 +2774,18 @@ def main():
         bad = sum(drift.check(fid, data["figures"][fid]) for fid in order if fid in data["figures"] and "group" not in data["figures"][fid])
         bad += sum(drift.check(fid, m) for fid, m in parts_meta.items())
         print("drift: %d frame(s) flagged" % bad if bad else "drift: clean")
+    # (phase 3, f6 code review M1: three drawings went out cut by their cell and nothing said so) a coloured pixel on a
+    # cell's top, left or right border fails the build; on the bottom border (the foot line, where a thing laid on the
+    # floor may end) it is reported only
+    cut = [x for fid in order if fid in data["figures"] for x in cut_cells(fid, data["figures"][fid])]
+    for rel, r, c, edges in cut:
+        print(f"CUT {rel} cell [{r}, {c}]: a coloured pixel on its border ({edges}){'' if set(edges) - {'B'} else ', bottom only: reported'}")
+    hard = [x for x in cut if set(x[3]) - {"B"}]
     for gid in group_mod.GROUPS:
         if gid in order:
             group_mod.remove_parts(data, gid)
+    if hard:
+        raise SystemExit(f"build: {len(hard)} cell(s) cut by their border (CUT above); give the drawing room (fixes mv_pad, an op's dx)")
     if check and bad:
         raise SystemExit(1)
 
