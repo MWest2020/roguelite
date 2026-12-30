@@ -826,8 +826,11 @@ func _a_slam_dust(ci: CanvasItem) -> void:
 		var fill := EnemyPhase.fill(sim, e)
 		var r := float(attacks[a].get("radius", 80.0)) * GameView.SCALE
 		var c := GameView.to_screen(en.pos[e])
+		# (floor 6's gate round 1: "the ring telegraphs are thin and similar: the pink ring round a
+		# colleague is the same thin pink line as the quiet shield arc": its last quarter, the whole
+		# ring, three pixels, so it can't be taken for a resting shield's one)
 		if fill >= 0.75:
-			StyleFx.ring(ci, c, r, StyleFx.DANGER, 1.0, 2)
+			StyleFx.ring(ci, c, r, StyleFx.DANGER, 1.0, 3)
 			continue
 		var k := clampi(floori(fill / 0.75 * A_SLAM_STEPS) + 1, 1, A_SLAM_STEPS)
 		var sweep := TAU * float(k) / float(A_SLAM_STEPS)

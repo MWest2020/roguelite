@@ -643,7 +643,7 @@ func _draw_decor(room: RoomLayout) -> void:
 		# (at the first of the row's places that is free, the cooler's first; that place then
 		# shows nothing else)
 		var st := pack.texture(set_rel)
-		for x in [160.0, 74.0, 412.0, 300.0, 42.0]:
+		for x in A_SET_SLOTS.get(look, [160.0, 74.0, 412.0, 300.0, 42.0]):
 			var half := st.get_width() / 2.0 + 2.0
 			var ok := true
 			for o in taken:
@@ -859,8 +859,13 @@ const A_SET := {"hr": ["", "room/hr/planter.png", "room/hr/planter.png"],
 	# (floor 5's gate round 2: "normal rooms lack one strong glowing source": the ticket kiosk, the
 	# room's focal light (light.json: its screen's reach), stands in every Service room)
 	"service": ["room/service/set.png", "room/service/set.png", "room/service/set.png"],
-	"server": ["", "room/server/set.png", "room/server/set.png"],
+	# (floor 6's gate round 1: "the server room barely glows": its set piece, the rack with the lit
+	# console, is the room's focal light as Service's kiosk is, light.json; in every room)
+	"server": ["room/server/set.png", "room/server/set.png", "room/server/set.png"],
 	"board": ["", "room/board/set.png", "room/board/set.png"]}
+## (floor 6's gate round 2: the server room's console rack stands in every room, so it takes the
+## copier's place first and leaves the water cooler, frame A's, where it was)
+const A_SET_SLOTS := {"server": [74.0, 412.0, 300.0, 160.0, 42.0]}
 func _a_set_piece() -> String:
 	if not GameView.style_a or not A_SET.has(look):
 		return ""

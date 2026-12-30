@@ -137,12 +137,18 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   runs from the halo over the skirting onto the floor, never a half-disc loose at the skirting. A
   glowing wall piece's halo is two steps: a band of the light right round the piece and a wider one
   of the plaster's own value in the light's hue (the amber sign's warm, `#C8B48E` and `#937A5D`),
-  with a dithered fringe.
+  with a dithered fringe. The Server room (floor 6's gate round 2) has the same pools, seams and
+  `hang_pool` on its teal raised floor: a cyan pool's outer band is the bevel's `#284350`, then
+  `#2D4A54`, `#315E70`, `#3B6379` towards the screen; its metal wall's halo `#5F828D` round the piece
+  and `#3B6379` beyond it. Each server rack's front of status lights throws a faint strip, two pools
+  side by side in front of its foot (an open cabinet a fainter one): the LEDs are sources in sight.
 - **Every room has one strong source** (phase 3, as frame A's violet door): in Service the ticket
   kiosk of the back-wall row (in every room, `A_SET`) throws a cone of cyan on the floor in front of
   its foot, the way on's beam in its own hue (light.json: a screen's fifth number, the cone's length;
   the look's falloff along it and its edge across), and its halo on the wall. The desks' pools are
-  the secondary light.
+  the secondary light. In the Server room the console rack of the back-wall row (its screen lit
+  cyan, `room/server/set.png`, in every room, on the copier's place first so the water cooler stays)
+  throws the same cone (floor 6's gate round 2: "the server room barely glows on the floor").
 - **The dark** is a narrow band along the walls in close steps (`#213845`, `#1B2E38`,
   `#15242D`), its edge shifted per tile; in the middle of an open floor whole tiles are a touch
   lighter. The back wall is shaded in flat steps towards its corners with a regular two-pixel
@@ -167,7 +173,14 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   amount, so the rows stay 13 pixels apart however close the hero is). A dealt shot's streak shows
   from its first frame, pointing back at the hand: the picture has come that far from the hand
   (phase 3, floor 5's gate round 2: the budget cut's fan read as a row of cards loose under the
-  CFO's feet). A young shot drawn inside the drawing of a boss or a big figure and behind its body, its own
+  CFO's feet). A small ring (five to seven shots over 250 degrees or more: a slam's ring of six)
+  leaves the body as a ring, not as a fan from the hand: each shot is dealt out along its own flight
+  to the edge of its thrower's drawing (24 pixels at most, `_a_ring_lead`), held and let go as a
+  fan's lead (a shot whose line passes the hero fitted short of him, `ahead_fit`; one flying away
+  or past him keeps it all), and under the figures while it is still drawn inside
+  the drawing, never near the hero (floor 6's gate round 2: the six were dealt from the hand as a
+  knot on the chest, and the colleague vanished behind his own burst for three or four frames).
+  A young shot drawn inside the drawing of a boss or a big figure and behind its body, its own
   or another's (the little printers' toner beside the Great Printer, its own paper storm up the
   screen), is under the figures too, 0.6 s at most, never near the hero.
   Who threw it, the hand and the step are decided once, when it is fired. A shot thrown at a
@@ -194,7 +207,8 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   ring stays whole, and the hero is not cut out.
 - **A slam's windup** (phase 3) marks where it will land without the red hints: a two-pixel arc in
   the enemy's dark pink at the slam's reach that closes round its thrower a twelfth at a time from
-  the top as the fuse runs down, then the whole ring in the pink for its last quarter; under the
+  the top as the fuse runs down, then the whole ring in the pink, three pixels (floor 6's gate round
+  2: two read as the quiet shield's arc), for its last quarter; under the
   figures, nothing white, nothing that blinks (floor 5's gate round 2: a ring of paper-white chips
   read as snow). With the hints on the danger zone and its fill take its place. A colleague's slam
   the same, at its own reach; no chips circle its feet.
@@ -410,6 +424,15 @@ tones another light tints a floor to (a floor in the amber pool's own colours lo
   front door; its boss room, which has no door pair, has the waiting area's carpet in the lower
   middle of the floor (`room/service/rug.png`, seven tiles by three on the joints: the runner's navy
   woven with a lattice of the joint's dark inside a slate band; a flat navy field read as a tarp).
+- The Server room (floor 6's gate round 2): raised floor panels of frame A's teal a step darker
+  (`#213845`, bevel `#284350`, joints `#15242D`); the cold aisles' vent panels one tile in two, a
+  staggered grille of four-pixel slots in `#1B2E38`, which the violet beam takes flat with the tile
+  (a hole every third pixel printed as a violet dot screen in the beam). Its open cabinets' insides
+  are drawn by rule (`build.py cabinet_inside`: rails, four rack units in flat bands, three patch
+  cables of one pixel and its shade). Its wall hangs up to six pieces a base (the thermostat, the
+  emergency power-off and the red alarm besides the three that glow). Its boss room has the cold
+  aisle (`room/server/rug.png`, seven tiles by three, walk-through): a steel frame round floor
+  grilles a step under the tile, a dashed amber safety line along its long sides.
 
 The camera is the game's (from the front, a unit is as long down the screen as across), not the
 slice's lower one: the Core's bodies are circles, its rooms rectangles, and a hall is larger
