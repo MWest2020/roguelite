@@ -1439,6 +1439,57 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                             lr = a_[y, max(x - 2, 0):x].any() and a_[y, x + 1:x + 3].any()
                             if ud or lr:
                                 v[y, x] = piece[j, i]
+        elif kind == "prop_swap":
+            # (phase 3, f4 gate g2: a prop the picture drew too small, the Purpose boss's tablet as a card in his blow): the
+            # largest patch of the prop's colours (o["find"]) and its rim go, the prop is drawn again at its proper size
+            # (o["rows"], as "art"), centred where the patch was (o["dx"], o["dy"] move it); "under": only on bare pixels
+            # (held behind the head or the arm), else over everything but the colours of o["keep"] (the fingers that hold it)
+            fnd = [hx(c) for c in o.get("find", ["#FFFFFF", "#F4F1E8", "#FFD0E4", "#E5484D"])]
+            kp = [hx(c) for c in o.get("keep", ["#E0A07A", "#F6C8A0", "#B88466", "#B8765A", "#AE7450", "#86523A", "#7A4A3A"])]
+            key = {k: hx(v) for k, v in o["key"].items()}
+            key["#"] = INK
+            spr = o["rows"]
+            h_, w_ = len(spr), max(len(r_) for r_ in spr)
+            for cell in cells(o["at"]):
+                v = view(cell)
+                al = v[..., 3] > 0
+                fm = np.zeros_like(al)
+                for c in fnd:
+                    fm |= (v[..., :3] == c).all(-1) & al
+                lab, nl = ndi.label(fm)
+                if not nl:
+                    continue
+                big = max(range(1, nl + 1), key=lambda j: (lab == j).sum())
+                ys, xs = np.where(lab == big)
+                sk = np.zeros_like(al)
+                for c in kp:
+                    sk |= (v[..., :3] == c).all(-1)
+                # (the patch and its rim, o["rim"] pixels round it (2), what is not skin)
+                rim = ndi.binary_dilation(lab == big, iterations=int(o.get("rim", 2))) & al & ~sk
+                v[rim] = 0
+                al2 = v[..., 3] > 0
+                cx, cy = (xs.min() + xs.max()) // 2 + int(o.get("dx", 0)), (ys.min() + ys.max()) // 2 + int(o.get("dy", 0))
+                bx, by = cx - w_ // 2, cy - h_ // 2
+                for j, line in enumerate(spr):
+                    for i, chh in enumerate(line):
+                        if chh == ".":
+                            continue
+                        yy, xx = by + j, bx + i
+                        if not (0 <= yy < ch and 0 <= xx < cw):
+                            continue
+                        if o.get("under") and al2[yy, xx]:
+                            # (a stray bit of the old prop's outline inside the new one goes, but not the outline of the
+                            # hand or the head that lies in front of it)
+                            stray = chh != "#" and (v[yy, xx, :3] == INK).all() and not sk[max(yy - 1, 0):yy + 2, max(xx - 1, 0):xx + 2].any()
+                            if not stray:
+                                continue
+                        if not o.get("under") and al2[yy, xx] and sk[yy, xx]:
+                            continue
+                        v[yy, xx] = (*key[chh], 255)
+                # (an outline closed where the swap left a body edge bare)
+                al3 = v[..., 3] > 0
+                bare = ~al3 & ndi.binary_dilation(rim, iterations=1) & ndi.binary_dilation(al3 & ~(v[..., :3] == INK).all(-1), structure=ndi.generate_binary_structure(2, 1))
+                v[bare] = (*INK, 255)
         elif kind == "tablet_side":
             # (phase 3, f4 gate r3: from the side the Purpose boss's tablet over his head was a tall pink slab facing the
             # viewer, read as a phone): the slab (the largest patch of the screen's colours in the drawing's top part,
