@@ -80,5 +80,10 @@
  "boss-purpose-mv-allhands_slam": "one. Phase 3 (30 Dec 2026, gate g1: the chest-high, squat and dash drawings read as another, chibi man): drawn again, agy generate_image, one try, with the overhead walk's slim build and the lanyard with its ID card named in the prompt (prompts.py P3_SAY).",
  "boss-purpose-mv-pivot_dash": "one. Phase 3 (30 Dec 2026, gate g1: the chest-high, squat and dash drawings read as another, chibi man): drawn again, agy generate_image, one try, with the overhead walk's slim build and the lanyard with its ID card named in the prompt (prompts.py P3_SAY).",
  "boss-purpose-mv-cause_call": "one; it came with eight poses a row, five are used per row (`mv_grid`). Phase 3 (30 Dec 2026, gate g1: the chest-high, squat and dash drawings read as another, chibi man): drawn again, agy generate_image, one try, with the overhead walk's slim build and the lanyard with its ID card named in the prompt (prompts.py P3_SAY).",
- "de-ambassadeur-fix2": "two calls (the first met the image quota, HTTP 429); the second picture is used: row 1 poses 1 and 3 (the way in and the pull-back in profile); pose 2 came half front and is not used."
+ "de-ambassadeur-fix2": "two calls (the first met the image quota, HTTP 429); the second picture is used: row 1 poses 1 and 3 (the way in and the pull-back in profile); pose 2 came half front and is not used.",
+ "de-consultant-act": "two (the first reply named a reference, no picture).",
+ "de-consultant-side": "two (the first refused: the service had no capacity).",
+ "de-consultant-blow": "one; it came back as three rows of eight in the action sheet's order, not the blow's six (fixes blow_grid picks the six used).",
+ "de-accountmanager-act": "one, made with the earlier wording of his description (before 'light skin' and the side-profile sentence were added to it after his walk sheet's side heads came out blocky).",
+ "de-accountmanager-walk": "two: the first came back with blocky side heads in a darker skin; made again with 'light skin' and a side-profile sentence in his description (the prompt file is the second's)."
 }

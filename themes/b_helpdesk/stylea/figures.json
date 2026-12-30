@@ -21879,11 +21879,16 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-klant-c1.png",
+     "glow": "figures/de-klant-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-klant-c2.png",
      "glow": "figures/de-klant-glow.png"
     }
    }
@@ -21953,11 +21958,16 @@
    "mirror_du": false,
    "glow": "figures/de-stagiair-glow.png",
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-stagiair-c1.png",
+     "glow": "figures/de-stagiair-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-stagiair-c2.png",
      "glow": "figures/de-stagiair-glow.png"
     }
    }
@@ -22042,11 +22052,16 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-postbode-c1.png",
+     "glow": "figures/de-postbode-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-postbode-c2.png",
      "glow": "figures/de-postbode-glow.png"
     }
    }
@@ -22573,11 +22588,16 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-projectmanager-c1.png",
+     "glow": "figures/de-projectmanager-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-projectmanager-c2.png",
      "glow": "figures/de-projectmanager-glow.png"
     }
    }
@@ -22661,11 +22681,16 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-scrum-master-c1.png",
+     "glow": "figures/de-scrum-master-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-scrum-master-c2.png",
      "glow": "figures/de-scrum-master-glow.png"
     }
    }
@@ -22749,11 +22774,16 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-developer-c1.png",
+     "glow": "figures/de-developer-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-developer-c2.png",
      "glow": "figures/de-developer-glow.png"
     }
    }
@@ -22837,11 +22867,16 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-programmeur-c1.png",
+     "glow": "figures/de-programmeur-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-programmeur-c2.png",
      "glow": "figures/de-programmeur-glow.png"
     }
    }
@@ -23117,7 +23152,8 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
@@ -23126,6 +23162,16 @@
      "moves": {
       "printer_toner": {
        "sheet": "figures/de-printer-moves-c1.png",
+       "glow": "figures/de-printer-moves-glow.png"
+      }
+     }
+    },
+    "c2": {
+     "sheet": "figures/de-printer-c2.png",
+     "glow": "figures/de-printer-glow.png",
+     "moves": {
+      "printer_toner": {
+       "sheet": "figures/de-printer-moves-c2.png",
        "glow": "figures/de-printer-moves-glow.png"
       }
      }
@@ -23279,11 +23325,16 @@
    },
    "glow": "figures/de-melding-glow.png",
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-melding-c1.png",
+     "glow": "figures/de-melding-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-melding-c2.png",
      "glow": "figures/de-melding-glow.png"
     }
    }
@@ -23435,11 +23486,16 @@
    "mirror_du": false,
    "glow": "figures/de-recruiter-glow.png",
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-recruiter-c1.png",
+     "glow": "figures/de-recruiter-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-recruiter-c2.png",
      "glow": "figures/de-recruiter-glow.png"
     }
    }
@@ -23523,11 +23579,16 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-jurist-c1.png",
+     "glow": "figures/de-jurist-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-jurist-c2.png",
      "glow": "figures/de-jurist-glow.png"
     }
    }
@@ -23611,11 +23672,16 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-moderator-c1.png",
+     "glow": "figures/de-moderator-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-moderator-c2.png",
      "glow": "figures/de-moderator-glow.png"
     }
    }
@@ -24295,11 +24361,16 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-influencer-c1.png",
+     "glow": "figures/de-influencer-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-influencer-c2.png",
      "glow": "figures/de-influencer-glow.png"
     }
    }
@@ -24383,11 +24454,16 @@
     ]
    },
    "variants": {
-    "1": "c1"
+    "1": "c1",
+    "2": "c2"
    },
    "skins": {
     "c1": {
      "sheet": "figures/de-marketeer-c1.png",
+     "glow": "figures/de-marketeer-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-marketeer-c2.png",
      "glow": "figures/de-marketeer-glow.png"
     }
    }
@@ -24590,6 +24666,279 @@
      -20,
      -52
     ]
+   }
+  },
+  "de-consultant": {
+   "sheet": "figures/de-consultant.png",
+   "class": "colleague",
+   "cell": [
+    80,
+    56
+   ],
+   "foot": [
+    40,
+    55
+   ],
+   "cols": 25,
+   "height": 50,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/de-consultant-glow.png",
+   "hand": {
+    "s": [
+     22,
+     -34
+    ],
+    "d": [
+     -17,
+     -34
+    ],
+    "u": [
+     16,
+     -38
+    ]
+   },
+   "variants": {
+    "1": "c1",
+    "2": "c2"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-consultant-c1.png",
+     "glow": "figures/de-consultant-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-consultant-c2.png",
+     "glow": "figures/de-consultant-glow.png"
+    }
+   }
+  },
+  "de-accountmanager": {
+   "sheet": "figures/de-accountmanager.png",
+   "class": "colleague",
+   "cell": [
+    76,
+    56
+   ],
+   "foot": [
+    38,
+    55
+   ],
+   "cols": 25,
+   "height": 50,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/de-accountmanager-glow.png",
+   "hand": {
+    "s": [
+     30,
+     -28
+    ],
+    "d": [
+     -11,
+     -12
+    ],
+    "u": [
+     10,
+     -49
+    ]
+   },
+   "variants": {
+    "1": "c1",
+    "2": "c2"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-accountmanager-c1.png",
+     "glow": "figures/de-accountmanager-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-accountmanager-c2.png",
+     "glow": "figures/de-accountmanager-glow.png"
+    }
+   }
+  },
+  "de-loodgieter": {
+   "sheet": "figures/de-loodgieter.png",
+   "class": "colleague",
+   "cell": [
+    88,
+    60
+   ],
+   "foot": [
+    44,
+    59
+   ],
+   "cols": 25,
+   "height": 50,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/de-loodgieter-glow.png",
+   "hand": {
+    "s": [
+     15,
+     -6
+    ],
+    "d": [
+     0,
+     -5
+    ],
+    "u": [
+     8,
+     -40
+    ]
+   },
+   "variants": {
+    "1": "c1",
+    "2": "c2"
+   },
+   "skins": {
+    "c1": {
+     "sheet": "figures/de-loodgieter-c1.png",
+     "glow": "figures/de-loodgieter-glow.png"
+    },
+    "c2": {
+     "sheet": "figures/de-loodgieter-c2.png",
+     "glow": "figures/de-loodgieter-glow.png"
+    }
    }
   }
  }

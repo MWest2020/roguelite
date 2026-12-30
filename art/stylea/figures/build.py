@@ -73,6 +73,9 @@ CLASS_HEIGHT["part"] = 64
 CLASS_RANGE["part"] = (60, 68)
 FIGURES.update({"picket-drum": "part", "picket-mega": "part", "picket-green": "part", "boss-picket": "boss"})
 SKIP.update({"picket-drum": ORANGE, "picket-mega": ORANGE + AMBER, "picket-green": ORANGE + AMBER})
+# Phase 3, floors 5-7: the Consultant, the Account Manager, the Plumber.
+FIGURES.update({"de-consultant": "colleague", "de-accountmanager": "colleague", "de-loodgieter": "colleague"})
+SKIP.update({"de-consultant": ORANGE + AMBER, "de-accountmanager": ORANGE + AMBER, "de-loodgieter": ORANGE})
 FACINGS = ["s", "d", "u"]
 # Columns past the sixteen of the first sheets (phase 1b, made by rule from the frames beside them):
 # 16 the way into the windup, 17 the windup's second hold drawing (it alternates with column 10

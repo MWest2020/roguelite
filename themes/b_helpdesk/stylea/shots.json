@@ -150,6 +150,20 @@
    "trail": "projectiles/a16/trail-pink-4-8-17.png",
    "reach": 21
   },
+  "projectiles/e-invoice.png": {
+   "atlas": "projectiles/a16/e-invoice.png",
+   "frame": 24,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-pink-6-11-20.png",
+   "reach": 26
+  },
+  "projectiles/e-fitting.png": {
+   "atlas": "projectiles/a16/e-fitting.png",
+   "frame": 24,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-pink-6-11-20.png",
+   "reach": 26
+  },
   "projectiles/default.png": {
    "atlas": "projectiles/a16/default.png",
    "frame": 24,
@@ -692,6 +706,20 @@
    "trail": "projectiles/a16/trail-amber-4-8-17.png",
    "reach": 21
   },
+  "projectiles/e-invoice.png": {
+   "atlas": "projectiles/a16/swap/e-invoice.png",
+   "frame": 24,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-amber-6-11-20.png",
+   "reach": 26
+  },
+  "projectiles/e-fitting.png": {
+   "atlas": "projectiles/a16/swap/e-fitting.png",
+   "frame": 24,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-amber-6-11-20.png",
+   "reach": 26
+  },
   "projectiles/default.png": {
    "atlas": "projectiles/a16/swap/default.png",
    "frame": 24,
@@ -874,6 +902,18 @@
    "head": 5,
    "mark": "#2B3140",
    "every": 7
+  }
+ },
+ "_doc_looks": "Shot pictures and who throws them, in style A only (theme.json enemyShots / enemyShotLooks stay the game's own).",
+ "enemy_shots": {
+  "fitting": {
+   "sprite": "projectiles/e-fitting.png",
+   "orient": "fixed"
+  }
+ },
+ "looks": {
+  "de_loodgieter": {
+   "diamond": "fitting"
   }
  }
 }

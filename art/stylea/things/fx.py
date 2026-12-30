@@ -505,6 +505,18 @@ def enemy_shots(hue: str = "pink", swap: bool = False) -> None:
     sc.rect(-3, -2, -1, 0, dark).rect(1, -3, 3, -1, dark).rect(-1, 1, 1, 3, dark)
     shot("e-spore", sc, "pink", turn=False)
 
+    # Phase 3 (floors 5-7). The Consultant's invoice (also the Printer's and the CFO's): the diamond with a bold
+    # price tag in it, its point to the left, a dark hole for the string.
+    sc = Scene().poly(dia(7.5), ramp=_face(H))
+    sc.poly([(-5.5, 0), (-2, -3.6), (4.5, -3.6), (4.5, 3.6), (-2, 3.6)], hot)
+    sc.disc(-2, 0, 1.3, colour=dark).rect(1, -1.5, 3, 1.5, H[1])
+    shot("e-invoice", sc, "pink", turn=False)
+    # The Plumber's fitting: the diamond with a bold pipe elbow in it, a dark collar at each end.
+    sc = Scene().poly(dia(7.5), ramp=_face(H))
+    sc.rect(-5, 0, 2, 3, hot).rect(-1, -5, 2, 3, hot)
+    sc.rect(-5.5, -0.5, -4, 3.5, dark).rect(-1.5, -5.5, 2.5, -4, dark)
+    shot("e-fitting", sc, "pink", turn=False)
+
 
 # ------------------------------------------------------------------ the player's shots (cyan-white)
 
@@ -1295,6 +1307,15 @@ def check(folder: pathlib.Path, CHECK: dict = None, table: dict = None, tag: str
     img.resize((img.width * 4, img.height * 4), Image.NEAREST).save(folder / "bursts.png")
 
 
+# Phase 3: shots only style A draws (game/main.gd `_enemy_shot_specs`, `_enemy_shot_looks`): the game's own look keeps
+# the theme's mapping (the Plumber throws the plain diamond there).
+LOOK_ONLY = {
+    "_doc_looks": "Shot pictures and who throws them, in style A only (theme.json enemyShots / enemyShotLooks stay the game's own).",
+    "enemy_shots": {"fitting": {"sprite": "projectiles/e-fitting.png", "orient": "fixed"}},
+    "looks": {"de_loodgieter": {"diamond": "fitting"}},
+}
+
+
 def main(check_folder: pathlib.Path = None) -> None:
     enemy_shots()
     player_shots()
@@ -1307,7 +1328,7 @@ def main(check_folder: pathlib.Path = None) -> None:
     dust()
     small_fx()
     familiars()
-    (OUT / "shots.json").write_text(json.dumps({"_doc": "Style A's shots (art/stylea/things/fx.py writes this file; game/stylea/shots.gd reads it): per shot picture its 16 directions and its trail.", "sides": SIDES, "_doc_sides": "Who throws what: \"game\" (the player cyan-white, the enemy pink: the game's rule) or \"frame-a\" (the player pink, the enemy amber: `swap` replaces `shots`). art/stylea/things/fx.py SIDES.", **TABLE}, indent=1) + "\n")
+    (OUT / "shots.json").write_text(json.dumps({"_doc": "Style A's shots (art/stylea/things/fx.py writes this file; game/stylea/shots.gd reads it): per shot picture its 16 directions and its trail.", "sides": SIDES, "_doc_sides": "Who throws what: \"game\" (the player cyan-white, the enemy pink: the game's rule) or \"frame-a\" (the player pink, the enemy amber: `swap` replaces `shots`). art/stylea/things/fx.py SIDES.", **TABLE, **LOOK_ONLY}, indent=1) + "\n")
     # (a trail sheet no shot asks for any more goes, with Godot's import note)
     for f in sorted((OUT / "projectiles" / "a16").glob("trail-*.png")):
         if f"projectiles/a16/{f.name}" not in TABLE["trails"]:

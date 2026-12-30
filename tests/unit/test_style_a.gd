@@ -179,7 +179,11 @@ func test_the_figure_sheets_fit_their_table() -> void:
 		if v.has("1"):
 			eq(f.skin_for(id, 0, 1.0), "", "%s: a human floor shows its own sheet" % id)
 			eq(f.skin_for(id, 1, 1.0), str(v["1"]), "%s: corruption stage 1 shows its skin" % id)
-			eq(f.skin_for(id, 3, 1.0), str(v["1"]), "%s: a later stage without a skin of its own keeps the highest below it" % id)
+			# (phase 3: stage 2, floors 5-7, has a skin of its own where the game has a stage-2 sprite)
+			if v.has("2"):
+				eq(f.skin_for(id, 2, 1.0), str(v["2"]), "%s: corruption stage 2 shows its skin" % id)
+			var top := str(v["2"]) if v.has("2") else str(v["1"])
+			eq(f.skin_for(id, 3, 1.0), top, "%s: a later stage without a skin of its own keeps the highest below it" % id)
 		var ph: Dictionary = f.meta(id).get("phase", {})
 		if not ph.is_empty():
 			eq(f.skin_for(id, 0, 1.0), "", "%s: at full health its own sheet" % id)

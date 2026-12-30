@@ -1458,14 +1458,14 @@ func _build_nodes() -> void:
 		icons.append(pack.texture(rel) if ResourceLoader.exists(pack.dir + rel) else null)
 	_fx.status_icons = icons
 	add_child(_fx)
-	var shots: Dictionary = pack.meta.get("enemyShots", {})
+	var shots: Dictionary = _enemy_shot_specs()
 	# A shape the theme does not draw falls back to its first enemy-shot sprite.
 	var fallback: Dictionary = shots.values()[0] if not shots.is_empty() else {"sprite": pack.meta["projectileDefaults"]["bullet"], "orient": "fixed"}
 	for shape in EnemyShotPool.SHAPES:
 		_add_eshot_layer(shots.get(shape, fallback))
 	# v0.13 what each colleague throws (theme.json enemyShotLooks: enemy id -> {shape: look}):
 	# a layer per look, and per enemy type the layer of each shape (the shape's own by default).
-	var looks: Dictionary = pack.meta.get("enemyShotLooks", {})
+	var looks: Dictionary = _enemy_shot_looks()
 	var look_layer := {}
 	_eshot_look.clear()
 	for def in pack.enemy_defs():
@@ -4874,6 +4874,35 @@ static func _parse_args(args: PackedStringArray) -> Dictionary:
 	return c
 
 
+## The theme's enemy shot pictures (theme.json enemyShots) and, in a look, what the look adds (phase 3:
+## stylea/shots.json "enemy_shots", a picture only the look has, so the game's own look is unchanged).
+func _enemy_shot_specs() -> Dictionary:
+	var shots: Dictionary = pack.meta.get("enemyShots", {})
+	var more: Dictionary = pack.style_json("shots.json").get("enemy_shots", {})
+	if more.is_empty():
+		return shots
+	var out := shots.duplicate()
+	for k in more:
+		if not out.has(k):
+			out[k] = more[k]
+	return out
+
+
+## Who throws what (theme.json enemyShotLooks) and, in a look, its own additions (stylea/shots.json "looks",
+## per enemy id and shape: the Plumber's fitting is style A's alone).
+func _enemy_shot_looks() -> Dictionary:
+	var looks: Dictionary = pack.meta.get("enemyShotLooks", {})
+	var more: Dictionary = pack.style_json("shots.json").get("looks", {})
+	if more.is_empty():
+		return looks
+	var out := looks.duplicate(true)
+	for id in more:
+		var row: Dictionary = (out.get(id, {}) as Dictionary).duplicate()
+		row.merge(more[id], true)
+		out[id] = row
+	return out
+
+
 ## Twin-stick bindings, made in code so they are readable here. move_*: WASD and the left stick;
 ## arrow_*: the arrow keys (they move or shoot by preset, read_controls); shoot_*: the right stick.
 static func _setup_input() -> void:
@@ -5198,7 +5227,7 @@ func _a_setup() -> void:
 		var rels := []
 		for layer in _eshot_layers:
 			var rel := ""
-			for spec in pack.meta.get("enemyShots", {}).values():
+			for spec in _enemy_shot_specs().values():
 				var key := "%s|%s|%d|%s" % [spec["sprite"], str(spec.get("orient", "fixed")) != "fixed", 0, Color.WHITE.to_html()]
 				if _atlas_cache.get(key) == layer.atlas:
 					rel = spec["sprite"]

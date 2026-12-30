@@ -1031,6 +1031,34 @@ P3_SAY = [
      "streams, it is not a scarf)"),
 ]
 
+# ---- Phase 3, floors 5-7 (Service, Server room, Board): the Consultant, the Account Manager, the Plumber. One prop each.
+FIGS["de-consultant"] = dict(cls="colleague", size="one fifth", ref="slice-klant", costume=True,
+    who="'the Consultant': a sleek, self-assured man in his forties with neat swept-back brown hair and a clean-shaven square jaw, a sharp charcoal-black two-piece suit, a white shirt with a thin dark grey tie, polished black shoes, carrying ONE slim black leather briefcase in his LEFT hand in every sprite, always the left (nothing else in that hand)." + POSSESSED,
+    wind="the right arm drawn far back behind the shoulder holding ONE white paper invoice, about to throw it, the briefcase still in the left hand",
+    strike1="the same right arm whipped forward at full stretch, the white invoice just leaving the fingers, the briefcase still in the left hand",
+    strike2="the follow-through: the right arm down across the body, the hand empty, leaning forward, the briefcase still in the left hand")
+FIGS["de-accountmanager"] = dict(cls="colleague", size="one fifth", ref="slice-stagiair", costume=True,
+    who="'the Account Manager': a slick, wiry young man with light skin and jet-black hair gelled back (neat, short, combed straight back), a wide salesman's grin, a light blue shirt with the sleeves rolled up to the elbows, a hot pink necktie, dark navy trousers and dark red-brown shoes, holding ONE small stapled white paper contract in his LEFT hand in every sprite, always the left (nothing else; his right hand is empty). In the SIDE view his head is a clean profile of the same face, drawn at exactly the same pixel size and with the same light skin and black hair as in the front view." + POSSESSED,
+    wind="crouched low and leaning forward like a sprinter, the right arm drawn far back holding ONE small pink card, about to throw it, the contract held close in the left hand, grinning",
+    strike1="lunging forward, the same right arm whipped forward at full stretch, the pink card just leaving the fingers, the contract still in the left hand",
+    strike2="the follow-through: skidding to a stop, leaning forward, the right arm down across the body, the hand empty, the contract still in the left hand")
+FIGS["de-loodgieter"] = dict(cls="colleague", size="one fifth", ref="slice-klant", costume=True,
+    who="'the Plumber': a burly, broad-shouldered man with a grey knitted beanie, a full dark brown beard, a fluorescent yellow high-visibility safety vest over a dark grey work shirt, dark navy cargo work trousers, brown work boots, holding ONE big silver-grey pipe wrench (a long steel handle, a heavy adjustable jaw at the top) in his RIGHT hand in every sprite, always the right; his left hand is free." + POSSESSED,
+    wind="the big pipe wrench raised high over the right shoulder in the right hand, the elbow up, leaning back, about to bring it down",
+    strike1="the pipe wrench slammed down in front at full stretch in the right hand, the body bent forward over the front foot",
+    strike2="the follow-through: the wrench low in front of the knees in the right hand, the knees bent, leaning forward")
+STRIKES["de-consultant"] = {k: v + " (the black briefcase stays in his LEFT hand, clearly visible, in this sprite too)" for k, v in throw("a white paper invoice").items()}
+STRIKES["de-accountmanager"] = {k: v + " (the white contract stays in his LEFT hand, clearly visible, in this sprite too)" for k, v in throw("a small pink card").items()}
+STRIKES["de-loodgieter"] = SLAM("the big silver-grey pipe wrench in the right hand", False)
+BLOWS["de-consultant"] = ("throw", blow_throw(hand="the right hand", held=" holding a white paper invoice", out="the white invoice just leaving the fingertips (still touching the hand)", after=", the right hand empty", ready=", the black briefcase in the left hand", rise=", the black briefcase in the left hand"))
+BLOWS["de-accountmanager"] = ("throw", blow_throw(hand="the right hand", held=" holding a small pink card", out="the small pink card just leaving the fingertips (still touching the hand)", after=", the right hand empty", ready=", the white contract in the left hand", rise=", the white contract in the left hand"))
+BLOWS["de-loodgieter"] = ("slam", blow_slam("the big silver-grey pipe wrench in the right hand", both=False, ready=", the pipe wrench hanging from the right hand at his side", rise=", the pipe wrench in the right hand"))
+KEEP["de-consultant"] = "The ONE slim black briefcase stays in his LEFT hand, clearly visible, in EVERY sprite (from the front on the picture's right, from behind on the picture's left), never in the right hand; his tie and swept-back hair keep their shape; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. There are no papers, sparks or symbols in the air. "
+KEEP["de-accountmanager"] = "The ONE small white contract stays in his LEFT hand, clearly visible, in EVERY sprite (from the front on the picture's right, from behind on the picture's left), never in the right hand; the hot pink tie and the gelled black hair keep their shape; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. There are no cards, sparks or symbols in the air. "
+KEEP["de-loodgieter"] = "The ONE big silver-grey pipe wrench stays in his RIGHT hand, clearly visible, in EVERY sprite (from the front on the picture's left, from behind on the picture's right), never in the left hand; the grey beanie, the beard and the yellow safety vest keep their shape; the cyan eyes glow and the violet tentacles curl from behind the collar in every sprite. "
+HURT_NOTE["de-consultant"] = " (the black briefcase still held in his left hand, clearly visible)"
+HURT_NOTE["de-accountmanager"] = " (the white contract still held in his left hand, clearly visible)"
+HURT_NOTE["de-loodgieter"] = " (the pipe wrench still held in his right hand, clearly visible; the beanie still on)"
 
 def main():
     refs = {"_doc": "The reference pictures each sheet was generated with (gen.sh passes them to the image model, in this order). `frames/` is docs/images/art-overhaul/ (style frame A); `ref/slice-*.png` is a crop of the slice's approved sheet of that kind (art/slices/src/a-*.jpg, its first two columns: the proportions and the hand); `ref/<id>-design.png` is the game's own older sprite (mkrefs.py), for the costume only; `src/` is an earlier picture here."}
