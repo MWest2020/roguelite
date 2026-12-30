@@ -25976,6 +25976,93 @@
    },
    "mirror_du": false,
    "glow": "figures/great-deadline-glow.png",
+   "moves": {
+    "deadline_bounce": {
+     "sheet": "figures/great-deadline-moves.png",
+     "glow": "figures/great-deadline-moves-glow.png",
+     "cell": [
+      152,
+      112
+     ],
+     "foot": [
+      76,
+      111
+     ],
+     "wind": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "strike": [
+      5,
+      6,
+      5,
+      6
+     ],
+     "recover": [
+      9
+     ],
+     "strike_cycle": 4
+    },
+    "overtime_storm": {
+     "sheet": "figures/great-deadline-moves.png",
+     "glow": "figures/great-deadline-moves-glow.png",
+     "cell": [
+      152,
+      112
+     ],
+     "foot": [
+      76,
+      111
+     ],
+     "wind": [
+      10,
+      11,
+      12,
+      13,
+      14
+     ],
+     "strike": [
+      15,
+      16,
+      17,
+      18
+     ],
+     "recover": [
+      19
+     ]
+    },
+    "tick_burst": {
+     "sheet": "figures/great-deadline-moves.png",
+     "glow": "figures/great-deadline-moves-glow.png",
+     "cell": [
+      152,
+      112
+     ],
+     "foot": [
+      76,
+      111
+     ],
+     "wind": [
+      20,
+      21,
+      22,
+      23,
+      24
+     ],
+     "strike": [
+      25,
+      26,
+      27,
+      28
+     ],
+     "recover": [
+      29
+     ]
+    }
+   },
    "hand": {
     "s": [
      60,
@@ -25995,15 +26082,15 @@
    "sheet": "figures/great-deepsea.png",
    "class": "great",
    "cell": [
-    84,
-    100
+    104,
+    104
    ],
    "foot": [
-    42,
-    99
+    52,
+    103
    ],
    "cols": 27,
-   "height": 96,
+   "height": 95,
    "stride": 4.0,
    "facings": [
     "s",
@@ -26054,7 +26141,107 @@
     ]
    },
    "mirror_du": false,
-   "glow": "figures/great-deepsea-glow.png"
+   "glow": "figures/great-deepsea-glow.png",
+   "moves": {
+    "deep_call": {
+     "sheet": "figures/great-deepsea-moves.png",
+     "glow": "figures/great-deepsea-moves-glow.png",
+     "cell": [
+      140,
+      104
+     ],
+     "foot": [
+      70,
+      103
+     ],
+     "wind": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "strike": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "recover": [
+      9
+     ]
+    },
+    "deepsea_lunge": {
+     "sheet": "figures/great-deepsea-moves.png",
+     "glow": "figures/great-deepsea-moves-glow.png",
+     "cell": [
+      140,
+      104
+     ],
+     "foot": [
+      70,
+      103
+     ],
+     "wind": [
+      10,
+      11,
+      12,
+      13,
+      14
+     ],
+     "strike": [
+      15,
+      16,
+      17,
+      18
+     ],
+     "recover": [
+      19
+     ]
+    },
+    "pressure_ring": {
+     "sheet": "figures/great-deepsea-moves.png",
+     "glow": "figures/great-deepsea-moves-glow.png",
+     "cell": [
+      140,
+      104
+     ],
+     "foot": [
+      70,
+      103
+     ],
+     "wind": [
+      20,
+      21,
+      22,
+      23,
+      24
+     ],
+     "strike": [
+      25,
+      26,
+      27,
+      28
+     ],
+     "recover": [
+      29
+     ]
+    }
+   },
+   "hand": {
+    "s": [
+     45,
+     -70
+    ],
+    "d": [
+     5,
+     -83
+    ],
+    "u": [
+     -17,
+     -84
+    ]
+   }
   }
  }
 }

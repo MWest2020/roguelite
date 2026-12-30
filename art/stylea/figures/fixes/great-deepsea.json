@@ -33,19 +33,766 @@
  "recolour": {
   "s": {
    "#16382B": "#2B3140",
-   "#22603A": "#3A3F4E"
+   "#22603A": "#3A3F4E",
+   "#483B58": "#3A3F4E"
   },
   "d": {
    "#16382B": "#2B3140",
-   "#22603A": "#3A3F4E"
+   "#22603A": "#3A3F4E",
+   "#483B58": "#3A3F4E"
   },
   "u": {
    "#16382B": "#2B3140",
-   "#22603A": "#3A3F4E"
+   "#22603A": "#3A3F4E",
+   "#483B58": "#3A3F4E"
   }
  },
  "no_headlock": [
   "u"
  ],
- "note_p4_back": "From behind the walk picture drew the head a dark navy dome, the action picture the grey-green of his face: the back row keeps the action picture's head (no_headlock u; the back walk is made from that stance, rig)."
+ "note_p4_back": "From behind the walk picture drew the head a dark navy dome, the action picture the grey-green of his face: the back row keeps the action picture's head (no_headlock u; the back walk is made from that stance, rig).",
+ "blow_grid": [
+  8,
+  [
+   0,
+   1,
+   2,
+   2,
+   3,
+   7
+  ]
+ ],
+ "note_p4_blow": "The blow picture came as a copy of the action sheet (three rows of eight, the same poses), not the six in-betweens asked for: its front and back rows give the ready stance, the pull-back, the contact (held into the in-between) and the recovery (blow_grid); the side row has its own picture (eight side poses: the way in, the contact with the lure flung forward, the in-betweens).",
+ "note_p4_suit": "The blow picture's navy came back a step violet (#483B58) from the front and behind: the suit's mid step there is the walk's slate (recolour).",
+ "hand": {
+  "s": [
+   45,
+   -70
+  ],
+  "d": [
+   5,
+   -83
+  ],
+  "u": [
+   -17,
+   -84
+  ],
+  "_doc": "lure_fan, the main blow: its three glints leave the lure's bulb in the contact drawing (column 11), buffer pixels from the foot point; pressure_ring's ring leaves the body by the ring rule"
+ },
+ "ops": [
+  {
+   "op": "erase",
+   "at": [
+    2,
+    10
+   ],
+   "box": [
+    8,
+    -93,
+    17,
+    -81
+   ],
+   "tag": "p4-one-lure"
+  },
+  {
+   "op": "erase",
+   "at": [
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     11
+    ]
+   ],
+   "box": [
+    9,
+    -89,
+    19,
+    -77
+   ],
+   "tag": "p4-one-lure"
+  },
+  {
+   "op": "ink",
+   "at": [
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ]
+   ],
+   "tag": "p4-one-lure"
+  },
+  {
+   "op": "paste",
+   "from": [
+    2,
+    8
+   ],
+   "box": [
+    -28,
+    -30,
+    -11,
+    -6
+   ],
+   "to": [
+    2,
+    12
+   ],
+   "at": [
+    -31,
+    -27
+   ],
+   "tag": "p4-case"
+  },
+  {
+   "op": "lean",
+   "to": [
+    0,
+    13
+   ],
+   "from": [
+    0,
+    8
+   ],
+   "by": [
+    -2,
+    1
+   ],
+   "hip": -42,
+   "neck": -68,
+   "head_by": [
+    -1,
+    0
+   ],
+   "tag": "p4-flinch"
+  },
+  {
+   "op": "lean",
+   "to": [
+    0,
+    22
+   ],
+   "from": [
+    0,
+    8
+   ],
+   "by": [
+    -1,
+    1
+   ],
+   "hip": -42,
+   "tag": "p4-flinch"
+  },
+  {
+   "op": "lean",
+   "to": [
+    1,
+    13
+   ],
+   "from": [
+    1,
+    8
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "hip": -42,
+   "neck": -68,
+   "head_by": [
+    0,
+    1
+   ],
+   "tag": "p4-flinch"
+  },
+  {
+   "op": "lean",
+   "to": [
+    1,
+    22
+   ],
+   "from": [
+    1,
+    8
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "hip": -42,
+   "tag": "p4-flinch"
+  },
+  {
+   "op": "lean",
+   "to": [
+    2,
+    13
+   ],
+   "from": [
+    2,
+    8
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "hip": -42,
+   "neck": -68,
+   "head_by": [
+    0,
+    1
+   ],
+   "tag": "p4-flinch"
+  },
+  {
+   "op": "lean",
+   "to": [
+    2,
+    22
+   ],
+   "from": [
+    2,
+    8
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "hip": -42,
+   "tag": "p4-flinch"
+  },
+  {
+   "op": "flip",
+   "sheet": "moves",
+   "at": [
+    [
+     2,
+     25
+    ],
+    [
+     2,
+     26
+    ],
+    [
+     2,
+     27
+    ],
+    [
+     2,
+     28
+    ],
+    [
+     2,
+     29
+    ]
+   ],
+   "box": [
+    -69,
+    -66,
+    69,
+    1
+   ],
+   "tag": "p4-ring-case"
+  },
+  {
+   "op": "erase",
+   "sheet": "moves",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     0,
+     25
+    ],
+    [
+     0,
+     26
+    ],
+    [
+     0,
+     27
+    ],
+    [
+     0,
+     28
+    ],
+    [
+     0,
+     29
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     15
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     18
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ],
+    [
+     1,
+     25
+    ],
+    [
+     1,
+     26
+    ],
+    [
+     1,
+     27
+    ],
+    [
+     1,
+     28
+    ],
+    [
+     1,
+     29
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     2,
+     25
+    ],
+    [
+     2,
+     26
+    ],
+    [
+     2,
+     27
+    ],
+    [
+     2,
+     28
+    ],
+    [
+     2,
+     29
+    ]
+   ],
+   "box": [
+    -69,
+    -64,
+    69,
+    1
+   ],
+   "colours": [
+    "#A8F0FF",
+    "#00E5FF",
+    "#2DE2C4",
+    "#12A5B0"
+   ],
+   "tag": "p4-ring-lure"
+  },
+  {
+   "op": "erase",
+   "sheet": "moves",
+   "at": [
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     2,
+     25
+    ],
+    [
+     2,
+     26
+    ],
+    [
+     2,
+     27
+    ],
+    [
+     2,
+     28
+    ],
+    [
+     2,
+     29
+    ]
+   ],
+   "box": [
+    5,
+    -97,
+    19,
+    -81
+   ],
+   "tag": "p4-ring-lure"
+  },
+  {
+   "op": "ink",
+   "sheet": "moves",
+   "at": [
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     2,
+     25
+    ],
+    [
+     2,
+     26
+    ],
+    [
+     2,
+     27
+    ],
+    [
+     2,
+     28
+    ],
+    [
+     2,
+     29
+    ]
+   ],
+   "tag": "p4-ring-lure"
+  }
+ ],
+ "note_p4_ops": "From behind the windup and the blow drew a second lure bulb at the right of his head (p4-one-lure: the left one is his); the recovery from behind dropped the briefcase (p4-case: the stance's case in his left hand).",
+ "note_p4_flinch": "A hit is a flinch of the ready stance (op lean, as the floor 5-7 bosses): the action picture's recoil drew a paler, other face (a pop on every hit in the reel).",
+ "note_p4_ring": "pressure_ring from behind held the briefcase out in his right hand through the burst: those drawings are mirrored (p4-ring-case), so it stays in his left."
 }
