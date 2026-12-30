@@ -25738,6 +25738,323 @@
      }
     }
    }
+  },
+  "great-meeting": {
+   "sheet": "figures/great-meeting.png",
+   "class": "great",
+   "cell": [
+    136,
+    96
+   ],
+   "foot": [
+    68,
+    95
+   ],
+   "cols": 26,
+   "height": 91,
+   "stride": 2.5,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/great-meeting-glow.png",
+   "moves": {
+    "agenda_ring": {
+     "sheet": "figures/great-meeting-moves.png",
+     "glow": "figures/great-meeting-moves-glow.png",
+     "cell": [
+      168,
+      108
+     ],
+     "foot": [
+      84,
+      107
+     ],
+     "wind": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "strike": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "recover": [
+      9
+     ]
+    },
+    "meeting_invite": {
+     "sheet": "figures/great-meeting-moves.png",
+     "glow": "figures/great-meeting-moves-glow.png",
+     "cell": [
+      168,
+      108
+     ],
+     "foot": [
+      84,
+      107
+     ],
+     "wind": [
+      10,
+      11,
+      12,
+      13,
+      14
+     ],
+     "strike": [
+      15,
+      16,
+      17,
+      18
+     ],
+     "recover": [
+      19
+     ]
+    },
+    "meeting_slam": {
+     "sheet": "figures/great-meeting-moves.png",
+     "glow": "figures/great-meeting-moves-glow.png",
+     "cell": [
+      168,
+      108
+     ],
+     "foot": [
+      84,
+      107
+     ],
+     "wind": [
+      20,
+      21,
+      22,
+      23,
+      24
+     ],
+     "strike": [
+      25,
+      26,
+      27,
+      28
+     ],
+     "recover": [
+      29
+     ]
+    }
+   },
+   "hand": {
+    "s": [
+     2,
+     -60
+    ],
+    "d": [
+     0,
+     -58
+    ],
+    "u": [
+     0,
+     -58
+    ]
+   }
+  },
+  "great-deadline": {
+   "sheet": "figures/great-deadline.png",
+   "class": "great",
+   "cell": [
+    140,
+    104
+   ],
+   "foot": [
+    70,
+    103
+   ],
+   "cols": 25,
+   "height": 102,
+   "stride": 3.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/great-deadline-glow.png",
+   "hand": {
+    "s": [
+     60,
+     -50
+    ],
+    "d": [
+     28,
+     -50
+    ],
+    "u": [
+     -42,
+     -48
+    ]
+   }
+  },
+  "great-deepsea": {
+   "sheet": "figures/great-deepsea.png",
+   "class": "great",
+   "cell": [
+    84,
+    100
+   ],
+   "foot": [
+    42,
+    99
+   ],
+   "cols": 27,
+   "height": 96,
+   "stride": 4.0,
+   "facings": [
+    "s",
+    "d",
+    "u"
+   ],
+   "clips": {
+    "walk": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "idle": [
+     8,
+     9,
+     25,
+     26
+    ],
+    "wind": [
+     16,
+     10,
+     17,
+     23,
+     24
+    ],
+    "strike": [
+     11,
+     19,
+     20,
+     12
+    ],
+    "recover": [
+     21
+    ],
+    "hit": [
+     13,
+     22,
+     18
+    ],
+    "freed": [
+     14,
+     15
+    ]
+   },
+   "mirror_du": false,
+   "glow": "figures/great-deepsea-glow.png"
   }
  }
 }

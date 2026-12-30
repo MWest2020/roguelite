@@ -533,6 +533,41 @@ def enemy_shots(hue: str = "pink", swap: bool = False) -> None:
     sc.rect(-5.5, -0.5, -4, 3.5, dark).rect(-1.5, -5.5, 2.5, -4, dark)
     shot("e-fitting", sc, "pink", turn=False)
 
+    # Phase 4: the three Greats of quarter 2 (floors 9-14), each its own outlines (AGENTS.md rule 8), none a floor 1-8 boss's.
+    # The Endless Meeting's agenda point (its rings): the speakerphone's three-cornered outline, a dark grille in its middle,
+    # a hot light in each corner.
+    sc = Scene().poly([(0, -7.5), (7.2, 5), (-7.2, 5)], ramp=_face(H)).disc(0, 1.2, 2.2, colour=dark)
+    for x, y in ((-0.75, -4.5), (3.2, 2.5), (-4.7, 2.5)):
+        sc.rect(x, y, x + 1.5, y + 1.5, hot)
+    shot("e-agenda", sc, "pink", turn=False)
+    # Its minutes (the fan): two pages, one laid over the other askew, the front one ruled.
+    sc = Scene().rect(-7, -7.5, 3, 4, ramp=_face(H)).rect(-3.5, -4, 7, 7.5, ramp=_face(H))
+    sc.line(-3.5, -4, 6.5, -4, deep).line(-3.5, -4, -3.5, 7, deep)
+    for y, x1 in ((-1.5, 4.5), (1, 4.5), (3.5, 2.5)):
+        sc.line(-1.5, y, x1, y, hot)
+    shot("e-minutes", sc, "pink", turn=False)
+    # The Deadline's deadlines (the fan): an hourglass, the sand run down into its lower bulb.
+    sc = Scene().poly([(-6, -7.5), (6, -7.5), (1.4, 0), (6, 7.5), (-6, 7.5), (-1.4, 0)], ramp=_face(H))
+    sc.poly([(-4.2, 6.2), (4.2, 6.2), (0, 2.2)], hot).poly([(-2.5, -6.2), (2.5, -6.2), (0, -3.8)], H[1])
+    shot("e-hourglass", sc, "pink", turn=False)
+    # Its ticks (the ring of cards): a calendar page torn off, two binder lugs on top, a hot header, the day a dark block,
+    # its lower edge torn.
+    sc = Scene().rect(-6.5, -5, 6.5, 5.5, ramp=_face(H)).rect(-4.5, -7, -3, -4, ramp=_face(H)).rect(3, -7, 4.5, -4, ramp=_face(H))
+    sc.rect(-6.5, -4, 6.5, -2, hot).rect(-2, -0.5, 2, 3, dark)
+    for x in (-6.5, -2.5, 1.5):
+        sc.poly([(x, 6), (x + 2, 4), (x + 4, 6)], cut=True)
+    shot("e-calpage", sc, "pink")
+    # Its overtime storm (the dense ring): an alarm clock, two bells on top and two feet, a white face with its hands.
+    sc = Scene().disc(0, 1, 5.4, ramp=_face(H)).disc(-4.4, -4.2, 2.3, ramp=_face(H)).disc(4.4, -4.2, 2.3, ramp=_face(H))
+    sc.rect(-4.5, 5, -3, 7.5, ramp=_face(H)).rect(3, 5, 4.5, 7.5, ramp=_face(H))
+    sc.disc(0, 1, 3.5, colour=WHITE).line(0, 1, 0, -1.5, dark).line(0, 1, 2, 1, dark)
+    shot("e-alarm", sc, "pink", turn=False)
+    # The Deep-Sea Director's glint (its lure's fan and its pressure ring): the lure's bulb, a drop pointing up, a hot core
+    # and a white shine.
+    sc = Scene().disc(0, 1.5, 5.2, ramp=_face(H)).poly([(0, -8), (3.7, -1.5), (-3.7, -1.5)], ramp=_face(H))
+    sc.disc(0.5, 2, 2.4, colour=hot).rect(-3, -1, -1.5, 0.5, WHITE)
+    shot("e-lure", sc, "pink", turn=False)
+
 
 # ------------------------------------------------------------------ the player's shots (cyan-white)
 
@@ -1327,8 +1362,18 @@ def check(folder: pathlib.Path, CHECK: dict = None, table: dict = None, tag: str
 # the theme's mapping (the Plumber throws the plain diamond there).
 LOOK_ONLY = {
     "_doc_looks": "Shot pictures and who throws them, in style A only (theme.json enemyShots / enemyShotLooks stay the game's own).",
-    "enemy_shots": {"fitting": {"sprite": "projectiles/e-fitting.png", "orient": "fixed"}},
-    "looks": {"de_loodgieter": {"diamond": "fitting"}},
+    "enemy_shots": {"fitting": {"sprite": "projectiles/e-fitting.png", "orient": "fixed"},
+                    # (phase 4: the Greats' own)
+                    "agenda": {"sprite": "projectiles/e-agenda.png", "orient": "fixed"},
+                    "minutes": {"sprite": "projectiles/e-minutes.png", "orient": "fixed"},
+                    "hourglass": {"sprite": "projectiles/e-hourglass.png", "orient": "fixed"},
+                    "calpage": {"sprite": "projectiles/e-calpage.png", "orient": "velocity4"},
+                    "alarm": {"sprite": "projectiles/e-alarm.png", "orient": "fixed"},
+                    "lure": {"sprite": "projectiles/e-lure.png", "orient": "fixed"}},
+    "looks": {"de_loodgieter": {"diamond": "fitting"},
+              "great_meeting": {"circle": "agenda", "diamond": "minutes"},
+              "great_deadline": {"diamond": "hourglass", "card": "calpage", "circle": "alarm"},
+              "great_deepsea": {"circle": "lure"}},
 }
 
 

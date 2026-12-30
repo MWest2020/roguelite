@@ -543,8 +543,16 @@ func test_the_style_only_shots_leave_the_game_look_alone() -> void:
 	var looks: Dictionary = m_on._enemy_shot_looks()
 	var theirs: Dictionary = off.meta.get("enemyShotLooks", {})
 	eq(str((looks.get("de_loodgieter", {}) as Dictionary).get("diamond", "")), "fitting", "look on: the Plumber throws the fitting")
+	# (phase 4: the Greats throw style A's own shapes too; every shape the style does not name stays the game's)
+	var mine: Dictionary = on.style_json("shots.json").get("looks", {})
+	eq(str((looks.get("great_deadline", {}) as Dictionary).get("diamond", "")), "hourglass", "look on: the Deadline throws hourglasses")
 	for id in theirs:
 		if id == "de_loodgieter":
+			continue
+		if mine.has(id):
+			var want: Dictionary = (theirs[id] as Dictionary).duplicate()
+			want.merge(mine[id], true)
+			eq(looks.get(id), want, "look on: %s throws what it did, but what the look names" % id)
 			continue
 		eq(looks.get(id), theirs[id], "look on: %s throws what it did" % id)
 	m_off.free()

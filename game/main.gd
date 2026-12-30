@@ -3436,14 +3436,22 @@ func _place_greats() -> void:
 		var g := _greats[k]
 		if _enemy_textures[t] == null:
 			continue
-		g.texture = _enemy_textures[t]
-		g.hframes = _enemy_frames[t]
-		g.offset = Vector2(-g.texture.get_width() / g.hframes / 2.0, -g.texture.get_height()).floor()
+		# (phase 4, style A: a Great with a figure stands in its own drawing, its idle facing the room)
+		var gfid := StyleFigures.id_of(str(pack.enemy_defs()[t].get("id", ""))) if _afig != null else ""
+		if not gfid.is_empty() and _afig.has(gfid):
+			_afig.show(g, gfid, "d", "idle", k, false)
+			g.set_meta("a_fid", gfid)
+		else:
+			StyleFigures.release(g)
+			g.remove_meta("a_fid")
+			g.texture = _enemy_textures[t]
+			g.hframes = _enemy_frames[t]
+			g.offset = Vector2(-g.texture.get_width() / g.hframes / 2.0, -g.texture.get_height()).floor()
 		# Left of the lectern, behind it and right of it.
 		var a: float = [PI, PI * 1.5, 0.0][k % 3]
 		var p := (at + Vector2(cos(a) * 120.0, sin(a) * 56.0 - 6.0)).clamp(Vector2(sim.room.inner.position) + Vector2(40, 90), Vector2(sim.room.inner.end) - Vector2(40, 10))
 		g.position = GameView.to_screen(p)
-		g.flip_h = p.x > at.x
+		g.flip_h = p.x > at.x and not g.has_meta("a_fid")
 		g.modulate = _enemy_tint
 		g.visible = true
 
@@ -4415,7 +4423,11 @@ func _render(stepped := true) -> void:
 			ts.modulate.a = 0.5 if sim.turrets[k][1] < 1.0 and sim.tick % 8 < 4 else 1.0
 	for k in _greats.size():
 		if _greats[k].visible:
-			_greats[k].frame = (sim.tick / (WALK_TICKS * 2) + k) % _greats[k].hframes
+			if _greats[k].has_meta("a_fid"):
+				# (style A: its idle, in the idle's own time)
+				_afig.show(_greats[k], str(_greats[k].get_meta("a_fid")), "d", "idle", int(sim.tick * CoreSim.DT / float(StyleFigures.LEN["idle"]) * _afig.frames(str(_greats[k].get_meta("a_fid")), "d", "idle").size()) + k, false)
+			else:
+				_greats[k].frame = (sim.tick / (WALK_TICKS * 2) + k) % _greats[k].hframes
 	if stepped and _greats[0].visible:
 		_murmur_wait -= CoreSim.DT
 		var n := pack.count_keys("CONGREGATION_BUBBLE_")

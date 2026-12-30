@@ -1,0 +1,173 @@
+{
+ "note": "Phase 4 (30 Dec 2026): the Deadline, a Great (88-104 px), a jellyfish whose bell is an office wall clock, lanyard tentacles, a curved clock hand in one tentacle. Its pictures have four sprites a row (walk: still, still swayed, defeated, freed; act: still, windup, blow, follow-through). It floats: its walk and idle are the ready stance bobbing with its lanyards swaying in a wave (float, wave). The clock hand is on the picture's right from the front and on the left from behind (its one tentacle, mirror_du false).",
+ "walk_per": 4,
+ "act_per": 4,
+ "act_rest": 0,
+ "act": {
+  "s": {
+   "13": 0
+  },
+  "d": {
+   "13": 0
+  },
+  "u": {
+   "13": 0
+  }
+ },
+ "walk_cols": {
+  "14": 2,
+  "15": 3
+ },
+ "walk": {
+  "s": [
+   0,
+   1,
+   0,
+   1,
+   0,
+   1,
+   0,
+   1
+  ],
+  "d": [
+   0,
+   1,
+   0,
+   1,
+   0,
+   1,
+   0,
+   1
+  ],
+  "u": [
+   0,
+   1,
+   0,
+   1,
+   0,
+   1,
+   0,
+   1
+  ]
+ },
+ "no_headlock": [
+  "s",
+  "d",
+  "u"
+ ],
+ "idle": {
+  "s": "act0",
+  "d": "act0",
+  "u": "act0"
+ },
+ "align": "base",
+ "float": {
+  "bob": [
+   0,
+   1,
+   1,
+   2,
+   2,
+   2,
+   1,
+   0
+  ],
+  "wave": {
+   "below": 0.5,
+   "amp": 2.0,
+   "k": 0.2
+  }
+ },
+ "clips": {
+  "idle": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ]
+ },
+ "meta": {
+  "stride": 3.0,
+  "mirror_du": false
+ },
+ "recolour": {
+  "s": {
+   "#9BE564": "#85A2AB",
+   "#3C9A48": "#5F828D",
+   "#22603A": "#315E70",
+   "#E8F5C8": "#DCE6EC",
+   "#16382B": "#213845",
+   "#D6F5A0": "#99AFBA"
+  },
+  "d": {
+   "#9BE564": "#85A2AB",
+   "#3C9A48": "#5F828D",
+   "#22603A": "#315E70",
+   "#E8F5C8": "#DCE6EC",
+   "#16382B": "#213845",
+   "#D6F5A0": "#99AFBA"
+  },
+  "u": {
+   "#9BE564": "#85A2AB",
+   "#3C9A48": "#5F828D",
+   "#22603A": "#315E70",
+   "#E8F5C8": "#DCE6EC",
+   "#16382B": "#213845",
+   "#D6F5A0": "#99AFBA"
+  }
+ },
+ "note_p4_skirt": "The translucent skirt came back in the palette's greens (a lime rim, the keyed green ground's own hue): it is the teal ramp's light steps, glassy, as frame A's water cooler.",
+ "hand": {
+  "s": [
+   60,
+   -50
+  ],
+  "d": [
+   28,
+   -50
+  ],
+  "u": [
+   -42,
+   -48
+  ]
+ },
+ "ops": [
+  {
+   "op": "cell",
+   "to": [
+    1,
+    20
+   ],
+   "from": [
+    1,
+    11
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "tag": "p4-skirt"
+  },
+  {
+   "op": "cell",
+   "to": [
+    1,
+    12
+   ],
+   "from": [
+    1,
+    8
+   ],
+   "by": [
+    0,
+    1
+   ],
+   "tag": "p4-skirt"
+  }
+ ],
+ "note_p4_skirt2": "The front follow-through came without its skirt (the bell on bare lanyards): from the front the blow is held a pixel lower in the in-between (20) and the recovery is the stance a pixel low (12)."
+}

@@ -171,6 +171,48 @@
    "trail": "projectiles/a16/trail-pink-6-11-20.png",
    "reach": 26
   },
+  "projectiles/e-agenda.png": {
+   "atlas": "projectiles/a16/e-agenda.png",
+   "frame": 28,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-pink-4-10-20.png",
+   "reach": 24
+  },
+  "projectiles/e-minutes.png": {
+   "atlas": "projectiles/a16/e-minutes.png",
+   "frame": 28,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-pink-6-11-19.png",
+   "reach": 25
+  },
+  "projectiles/e-hourglass.png": {
+   "atlas": "projectiles/a16/e-hourglass.png",
+   "frame": 28,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-pink-4-11-17.png",
+   "reach": 21
+  },
+  "projectiles/e-calpage.png": {
+   "atlas": "projectiles/a16/e-calpage.png",
+   "frame": 28,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-pink-8-10-18.png",
+   "reach": 26
+  },
+  "projectiles/e-alarm.png": {
+   "atlas": "projectiles/a16/e-alarm.png",
+   "frame": 28,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-pink-4-11-18.png",
+   "reach": 22
+  },
+  "projectiles/e-lure.png": {
+   "atlas": "projectiles/a16/e-lure.png",
+   "frame": 24,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-pink-4-11-15.png",
+   "reach": 19
+  },
   "projectiles/default.png": {
    "atlas": "projectiles/a16/default.png",
    "frame": 24,
@@ -384,6 +426,30 @@
    "frame": 60,
    "rows": 4
   },
+  "projectiles/a16/trail-pink-4-10-20.png": {
+   "frame": 64,
+   "rows": 4
+  },
+  "projectiles/a16/trail-pink-6-11-19.png": {
+   "frame": 68,
+   "rows": 4
+  },
+  "projectiles/a16/trail-pink-4-11-17.png": {
+   "frame": 60,
+   "rows": 4
+  },
+  "projectiles/a16/trail-pink-8-10-18.png": {
+   "frame": 68,
+   "rows": 4
+  },
+  "projectiles/a16/trail-pink-4-11-18.png": {
+   "frame": 60,
+   "rows": 4
+  },
+  "projectiles/a16/trail-pink-4-11-15.png": {
+   "frame": 56,
+   "rows": 4
+  },
   "projectiles/a16/trail-cyan-8-7-19.png": {
    "frame": 72,
    "rows": 4
@@ -510,6 +576,30 @@
   },
   "projectiles/a16/trail-amber-4-8-17.png": {
    "frame": 60,
+   "rows": 4
+  },
+  "projectiles/a16/trail-amber-4-10-20.png": {
+   "frame": 64,
+   "rows": 4
+  },
+  "projectiles/a16/trail-amber-6-11-19.png": {
+   "frame": 68,
+   "rows": 4
+  },
+  "projectiles/a16/trail-amber-4-11-17.png": {
+   "frame": 60,
+   "rows": 4
+  },
+  "projectiles/a16/trail-amber-8-10-18.png": {
+   "frame": 68,
+   "rows": 4
+  },
+  "projectiles/a16/trail-amber-4-11-18.png": {
+   "frame": 60,
+   "rows": 4
+  },
+  "projectiles/a16/trail-amber-4-11-15.png": {
+   "frame": 56,
    "rows": 4
   },
   "projectiles/a16/trail-pink-4-9-11.png": {
@@ -750,6 +840,48 @@
    "trail": "projectiles/a16/trail-amber-6-11-20.png",
    "reach": 26
   },
+  "projectiles/e-agenda.png": {
+   "atlas": "projectiles/a16/swap/e-agenda.png",
+   "frame": 28,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-amber-4-10-20.png",
+   "reach": 24
+  },
+  "projectiles/e-minutes.png": {
+   "atlas": "projectiles/a16/swap/e-minutes.png",
+   "frame": 28,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-amber-6-11-19.png",
+   "reach": 25
+  },
+  "projectiles/e-hourglass.png": {
+   "atlas": "projectiles/a16/swap/e-hourglass.png",
+   "frame": 28,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-amber-4-11-17.png",
+   "reach": 21
+  },
+  "projectiles/e-calpage.png": {
+   "atlas": "projectiles/a16/swap/e-calpage.png",
+   "frame": 28,
+   "cols": 16,
+   "trail": "projectiles/a16/trail-amber-8-10-18.png",
+   "reach": 26
+  },
+  "projectiles/e-alarm.png": {
+   "atlas": "projectiles/a16/swap/e-alarm.png",
+   "frame": 28,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-amber-4-11-18.png",
+   "reach": 22
+  },
+  "projectiles/e-lure.png": {
+   "atlas": "projectiles/a16/swap/e-lure.png",
+   "frame": 24,
+   "cols": 1,
+   "trail": "projectiles/a16/trail-amber-4-11-15.png",
+   "reach": 19
+  },
   "projectiles/default.png": {
    "atlas": "projectiles/a16/swap/default.png",
    "frame": 24,
@@ -939,11 +1071,47 @@
   "fitting": {
    "sprite": "projectiles/e-fitting.png",
    "orient": "fixed"
+  },
+  "agenda": {
+   "sprite": "projectiles/e-agenda.png",
+   "orient": "fixed"
+  },
+  "minutes": {
+   "sprite": "projectiles/e-minutes.png",
+   "orient": "fixed"
+  },
+  "hourglass": {
+   "sprite": "projectiles/e-hourglass.png",
+   "orient": "fixed"
+  },
+  "calpage": {
+   "sprite": "projectiles/e-calpage.png",
+   "orient": "velocity4"
+  },
+  "alarm": {
+   "sprite": "projectiles/e-alarm.png",
+   "orient": "fixed"
+  },
+  "lure": {
+   "sprite": "projectiles/e-lure.png",
+   "orient": "fixed"
   }
  },
  "looks": {
   "de_loodgieter": {
    "diamond": "fitting"
+  },
+  "great_meeting": {
+   "circle": "agenda",
+   "diamond": "minutes"
+  },
+  "great_deadline": {
+   "diamond": "hourglass",
+   "card": "calpage",
+   "circle": "alarm"
+  },
+  "great_deepsea": {
+   "circle": "lure"
   }
  }
 }

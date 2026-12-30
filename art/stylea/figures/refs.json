@@ -502,6 +502,17 @@
   "ref/boss-ceo-design.png",
   "src/boss-ceo-walk.jpg"
  ],
+ "great-deepsea-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/great-deepsea-design.png"
+ ],
+ "great-deepsea-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "ref/slice-pm.png",
+  "ref/great-deepsea-design.png",
+  "src/great-deepsea-walk.jpg"
+ ],
  "eerstelijns-blow": [
   "src/eerstelijns-walk.jpg",
   "src/eerstelijns-act.jpg",
@@ -1007,6 +1018,21 @@
   "src/boss-ceo-act.jpg",
   "ref/pose-hurt.png"
  ],
+ "great-deepsea-blow": [
+  "src/great-deepsea-walk.jpg",
+  "src/great-deepsea-act.jpg",
+  "ref/pose-blow-throw.png"
+ ],
+ "great-deepsea-side": [
+  "src/great-deepsea-walk.jpg",
+  "src/great-deepsea-act.jpg",
+  "ref/pose-side-throw.png"
+ ],
+ "great-deepsea-hurt": [
+  "src/great-deepsea-walk.jpg",
+  "src/great-deepsea-act.jpg",
+  "ref/pose-hurt.png"
+ ],
  "boss-manager-move-memo_ring": [
   "frames/frame-a-pixel-office.jpg",
   "src/boss-manager-walk.jpg"
@@ -1176,6 +1202,18 @@
   "src/boss-ceo-walk.jpg",
   "src/boss-ceo-act.jpg"
  ],
+ "great-deepsea-mv-pressure_ring": [
+  "src/great-deepsea-walk.jpg",
+  "src/great-deepsea-act.jpg"
+ ],
+ "great-deepsea-mv-deep_call": [
+  "src/great-deepsea-walk.jpg",
+  "src/great-deepsea-act.jpg"
+ ],
+ "great-deepsea-mv-deepsea_lunge": [
+  "src/great-deepsea-walk.jpg",
+  "src/great-deepsea-act.jpg"
+ ],
  "de-klant-fix": [
   "src/de-klant-walk.jpg",
   "src/de-klant-act.jpg",
@@ -1334,5 +1372,69 @@
   "src/de-printer-walk.jpg",
   "ref/de-zwam-design.png",
   "src/de-zwam-walk.jpg"
+ ],
+ "great-meeting-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-printer-walk.jpg",
+  "ref/great-meeting-design.png"
+ ],
+ "great-meeting-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-printer-walk.jpg",
+  "ref/great-meeting-design.png",
+  "src/great-meeting-walk.jpg"
+ ],
+ "great-meeting-move-agenda_ring": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-printer-walk.jpg",
+  "ref/great-meeting-design.png",
+  "src/great-meeting-walk.jpg"
+ ],
+ "great-meeting-move-meeting_invite": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-printer-walk.jpg",
+  "ref/great-meeting-design.png",
+  "src/great-meeting-walk.jpg"
+ ],
+ "great-meeting-move-meeting_slam": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-printer-walk.jpg",
+  "ref/great-meeting-design.png",
+  "src/great-meeting-walk.jpg"
+ ],
+ "great-deadline-walk": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-printer-walk.jpg",
+  "ref/great-deadline-design.png"
+ ],
+ "great-deadline-act": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-printer-walk.jpg",
+  "ref/great-deadline-design.png",
+  "src/great-deadline-walk.jpg"
+ ],
+ "great-deadline-move-tick_burst": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-printer-walk.jpg",
+  "ref/great-deadline-design.png",
+  "src/great-deadline-walk.jpg"
+ ],
+ "great-deadline-move-overtime_storm": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-printer-walk.jpg",
+  "ref/great-deadline-design.png",
+  "src/great-deadline-walk.jpg"
+ ],
+ "great-deadline-move-deadline_bounce": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-printer-walk.jpg",
+  "ref/great-deadline-design.png",
+  "src/great-deadline-walk.jpg"
+ ],
+ "great-deadline-move-mgr_dash": [
+  "frames/frame-a-pixel-office.jpg",
+  "src/boss-printer-walk.jpg",
+  "ref/great-deadline-design.png",
+  "src/great-deadline-walk.jpg"
  ]
 }

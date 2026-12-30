@@ -1,0 +1,51 @@
+{
+ "note": "Phase 4 (30 Dec 2026): the Deep-Sea Director, a Great (88-104 px): a tall executive with an anglerfish head, three cyan eyes, a tentacle beard, a lure on a stalk over his face, a barnacled briefcase in his LEFT hand (from the front on the picture's right, from behind on its left). He walks on legs drawn by rule as the bosses do (rig). His lure throws: lure_fan's glints leave the bulb (hand).",
+ "rig": {
+  "rows": [
+   "d",
+   "u"
+  ],
+  "hip": 27,
+  "A": 8,
+  "w": [
+   8.0,
+   6.5
+  ],
+  "joint": -2,
+  "raise": 2.0,
+  "arm_w": 6,
+  "still_d": "R",
+  "still_u": "L"
+ },
+ "meta": {
+  "mirror_du": false
+ },
+ "head_from_idle": [
+  "s",
+  "d",
+  "u"
+ ],
+ "idle": {
+  "s": "act0",
+  "d": "act0",
+  "u": "act0"
+ },
+ "recolour": {
+  "s": {
+   "#16382B": "#2B3140",
+   "#22603A": "#3A3F4E"
+  },
+  "d": {
+   "#16382B": "#2B3140",
+   "#22603A": "#3A3F4E"
+  },
+  "u": {
+   "#16382B": "#2B3140",
+   "#22603A": "#3A3F4E"
+  }
+ },
+ "no_headlock": [
+  "u"
+ ],
+ "note_p4_back": "From behind the walk picture drew the head a dark navy dome, the action picture the grey-green of his face: the back row keeps the action picture's head (no_headlock u; the back walk is made from that stance, rig)."
+}

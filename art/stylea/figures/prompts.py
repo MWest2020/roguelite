@@ -1193,6 +1193,160 @@ for _mid, _m in {
     OWN[f"boss-printer-move-{_mid}"] = (PRINTER_STYLE + BIGPRINTER_WHO + "The FOURTH image is this copier's own walk sheet: the same design, size and pixel size exactly. " +
                                        BIGPRINTER_MOVE.format(**_m) + BIGPRINTER_ROWS)
 
+# ---- Phase 4 (30 Dec 2026): the three Greats of quarter 2 (floors 9-14: elite groups, the bosses of floors 12-14). Elder office
+# horrors of their own (corruption stage 3's floors: their drawing is already eldritch, no possession skin). Class "great": 88-104 px
+# (style-a.md §5), so the pictures ask for FEWER, LARGER sprites a row (the image model draws its pixels about three picture pixels
+# wide: eight a row would leave a Great 45 px of detail; fixes "walk_per", "act_per" in build.py read them). Three silhouettes that
+# never read as one figure recoloured: the Meeting wide and low (a table on a ring of chair legs), the Deadline tall and narrow (a
+# clock-bell on long streamers), the Deep-Sea Director a tall man with a lure over his head.
+GREAT_STYLE = ("A pixel art sprite sheet for a 2D game, drawn in exactly the same pixel style and with the same coarse pixel size as the "
+               "things inside the first reference image (a game screenshot: look at the figures, desks and screens there) and as the sprites "
+               "in the second reference image (an approved sprite sheet of this game: copy its pixel size, its one-pixel dark outline and its "
+               "shading exactly): crisp square pixels, no anti-aliasing, no blur, a one-pixel dark outline, three-step shading lit from the top "
+               "left, a limited palette of slate, teal, violet, warm amber and hot pink plus the creature's own colours. It is a HUGE creature, "
+               "an ancient horror of the office, so it is drawn LARGE on the sheet: with the same small pixels as the second image, but many "
+               "more of them. ")
+GREAT_ROWS = ("TOP row: SIDE VIEW, facing RIGHT (turned three-quarter, never a flat thin profile). MIDDLE row: FRONT VIEW, toward the viewer. "
+              "BOTTOM row: BACK VIEW, seen from behind (no glowing eyes from behind). All as seen from the game's high three-quarter top-down "
+              "camera. The design, colours and size are identical in all sprites. Background: one perfectly flat solid pure green colour "
+              "(#00FF00) everywhere, no shadows, no floor, no grid lines, no frames, no motion lines, no impact stars. No text, no numbers, "
+              "no labels, no letters, no symbols written anywhere.")
+GREAT_LAYOUT = ("Lay out exactly TWELVE sprites of this one creature in a grid of THREE rows and FOUR columns (four sprites in every row, count "
+                "them), evenly spaced, never touching, all at exactly the same LARGE scale (each sprite about {size} of the image height, "
+                "filling its place in the grid), each row on its own ground line. ")
+GREAT_MOVE = ("Lay out exactly NINE sprites of this one creature in a grid of THREE rows and THREE columns, evenly spaced, never touching, all at "
+              "exactly the same LARGE scale (each sprite about {size} of the image height, as large as in the fourth image), each row on its "
+              "own ground line. In every row the three poses are, in order: 1 the windup, a clear warning before the attack: {wind}; 2 the "
+              "blow: {strike}; 3 the follow-through: {follow}. ")
+MEETING_WHO = ("The character is 'the Endless Meeting', an ancient horror grown from a weekly meeting that nobody ever closed, NOT a person, no "
+               "head, no arms, no legs of its own: a big OVAL CONFERENCE TABLE of warm reddish-brown wood that FLOATS a little above the floor. "
+               "We look down onto its table top from the game's high camera, so the top is a wide oval. The wood grain of the top is full of "
+               "small glowing cyan eyes without pupils, scattered like knots in the wood. In the middle of the table sits a dark grey "
+               "three-cornered conference speakerphone with a glowing cyan ring of light on top: its mouth. SIX grey office swivel chairs have "
+               "grown into the table's rim all round it: their grey backrests stand up round the edge of the table like a crown, and under the "
+               "table their dark five-armed wheeled bases on grey gas-lift columns hang down and splay out like the legs of a spider, the small "
+               "black wheels just above the floor. Between them a bundle of slate-grey cables and a few dark violet tentacles hangs down from "
+               "under the table. It is WIDER than it is tall (about four fifths as tall as it is wide). Look and colours from the third image "
+               "(the game's older sprite of it: take ONLY its look and colours, never its proportions). ")
+DEADLINE_WHO = ("The character is 'the Deadline', an ancient horror of time pressure, NOT a person, no legs: a floating JELLYFISH whose round "
+                "bell is a big office WALL CLOCK: a round clock face (a cream-white dial, two dark hands standing at five to five, short dark "
+                "tick marks, NO numbers) in a thick round dark teal rim, with a short translucent pale teal jellyfish skirt flaring out under "
+                "the clock. Small glowing cyan lights (eyes without pupils) sit along the rim. From under it hang long, thin, wavy tentacles "
+                "that are office LANYARDS (cords in dusty violet and brown, two of them ending in small white ID cards), trailing down to just "
+                "above the floor, with two torn white calendar pages caught in them. One longer tentacle on its right holds a long curved "
+                "cream-white CLOCK HAND like a sickle blade. It floats and never touches the floor. It is TALLER than it is wide (about twice as "
+                "tall as the clock is wide). Look and colours from the third image (the game's older sprite of it: take ONLY its look and "
+                "colours, never its proportions). ")
+GREAT_FLOAT = ("It floats: in the side view it is turned three-quarter to the right, in the front view it faces the viewer, from behind we "
+               "see its back. ")
+OWN["great-meeting-walk"] = (GREAT_STYLE + MEETING_WHO + GREAT_FLOAT + GREAT_LAYOUT.format(size="one quarter") +
+    ("In every row the four sprites are, in order: 1 floating still, level, the chair bases hanging down, the eyes open; 2 floating still, "
+     "a pixel higher, the chair bases and the cables swaying a little to the other side; 3 DEFEATED: the meeting is over: the table tipped "
+     "and sagging low, every eye shut, the speakerphone dark, the chairs hanging limp, the tentacles gone limp; 4 FREED: a plain wooden "
+     "conference table with six plain grey swivel chairs round it, standing on the floor, no eyes, no tentacles, the speakerphone dark. ") + GREAT_ROWS)
+OWN["great-meeting-act"] = (GREAT_STYLE + MEETING_WHO + "The FOURTH image is this creature's own sheet: the same design, size and pixel size exactly. " +
+    GREAT_FLOAT + GREAT_LAYOUT.format(size="one quarter") +
+    ("In every row the four sprites are, in order: 1 floating still, level, exactly as in the fourth image; 2 the windup: the table tilted "
+     "BACK, the speakerphone's cyan ring blazing, a small stack of white paper pages rising out of the speakerphone, every eye wide open, "
+     "the chair bases drawn up; 3 the blow: the table tipped FORWARD toward where it faces, a short fan of five white paper pages flying "
+     "out of the speakerphone (still touching it, every page whole and small), the eyes narrowed; 4 the follow-through: the table rocking "
+     "back level, the speakerphone dimming, the chair bases swinging. ") + GREAT_ROWS)
+for _mid, _m in {
+    "agenda_ring": dict(wind="the table tilted back and lifted, every chair swivelled round to face outward, all the eyes wide open, the speakerphone's ring blazing",
+                        strike="the whole table spinning like a top, tilted, the six chairs flung outward round it on their bases, the cables flying out in a circle",
+                        follow="wobbling to a stop, the table tilted the other way, the chairs swinging back in, half the eyes shut"),
+    "meeting_invite": dict(wind="the table leaning toward where it faces, the speakerphone's ring flashing, two of the chairs rolling a little out from the rim",
+                           strike="two of the swivel chairs swung far out to both sides on their bases like open arms, beckoning, the speakerphone's ring blazing, the eyes all looking ahead",
+                           follow="the two chairs swinging back into the rim, the table settling level"),
+    "meeting_slam": dict(wind="the table rising HIGH in the air, tilted back, the chair bases drawn up under it, the eyes wide, the speakerphone's ring blazing",
+                         strike="the table slammed DOWN flat onto the floor, the chair bases splayed flat out to every side, the cables spread on the floor, the eyes squeezed shut",
+                         follow="lifting off the floor again, the chair bases folding back down under it"),
+}.items():
+    OWN[f"great-meeting-move-{_mid}"] = (GREAT_STYLE + MEETING_WHO + "The FOURTH image is this creature's own sheet: the same design, size and pixel size exactly. " +
+                                         GREAT_FLOAT + GREAT_MOVE.format(size="one quarter", **_m) + GREAT_ROWS)
+OWN["great-deadline-walk"] = (GREAT_STYLE + DEADLINE_WHO + GREAT_FLOAT + GREAT_LAYOUT.format(size="three tenths") +
+    ("In every row the four sprites are, in order: 1 floating still, upright, the lanyard tentacles hanging down, the clock hand held low at "
+     "its right; 2 floating still, a pixel higher, the bell skirt pulsing a little narrower, the tentacles swaying to the other side, the clock "
+     "hand in the same tentacle; 3 DEFEATED: the clock face cracked across, the hands stopped, the cyan lights out, the bell sagging and "
+     "tilted, the tentacles limp, the clock hand hanging down; 4 FREED: just a plain round office wall clock in its teal rim with a few loose "
+     "lanyards hanging under it, no lights, no tentacles. ") + GREAT_ROWS)
+OWN["great-deadline-act"] = (GREAT_STYLE + DEADLINE_WHO + "The FOURTH image is this creature's own sheet: the same design, size and pixel size exactly. " +
+    GREAT_FLOAT + GREAT_LAYOUT.format(size="three tenths") +
+    ("In every row the four sprites are, in order: 1 floating still, upright, exactly as in the fourth image; 2 the windup: the bell tilted "
+     "back, the long tentacle with the curved clock hand drawn far back behind the bell, about to swing, the cyan lights blazing; 3 the blow: "
+     "the clock hand swung forward at full stretch toward where it faces, the bell tipped forward, the tentacles streaming back; 4 the "
+     "follow-through: the clock hand swung down across the front, the bell rocking back level. ") + GREAT_ROWS)
+for _mid, _m in {
+    "tick_burst": dict(wind="the bell squeezed small and tight, the clock hands spinning round, the tentacles curled up under the bell, the cyan lights blazing",
+                       strike="the bell flung wide open, the skirt flared out flat, every tentacle whipped straight out in a ring all round it",
+                       follow="the tentacles drifting back down, the bell pulsing back to its shape"),
+    "overtime_storm": dict(wind="the bell shaking, the clock hands both pointing straight down at half past five, the tentacles wound tight round the clock hand",
+                           strike="bursting: the clock face glowing, the skirt torn wide, the tentacles and the calendar pages whipping out in a full circle",
+                           follow="sagging, the tentacles hanging loose and tangled, the bell tilted"),
+    "deadline_bounce": dict(wind="coiling: the bell tilted onto its side, the tentacles wound tight into a spring under it, the clock hand pressed flat against the bell",
+                            strike="spinning on its edge like a wheel, the clock face turned sideways, the tentacles wrapped round it in a spiral",
+                            follow="uncoiling upright, the tentacles unwinding and swinging down"),
+    "mgr_dash": dict(wind="leaning far back, the tentacles gathered up under the bell, the clock hand raised high, about to shoot forward",
+                     strike="shooting forward bell first, tipped steeply toward where it faces, the tentacles and the clock hand streaming straight back behind it",
+                     follow="braking: the bell tipped back, the tentacles flaring forward round it"),
+}.items():
+    OWN[f"great-deadline-move-{_mid}"] = (GREAT_STYLE + DEADLINE_WHO + "The FOURTH image is this creature's own sheet: the same design, size and pixel size exactly. " +
+                                          GREAT_FLOAT + GREAT_MOVE.format(size="three tenths", **_m) + GREAT_ROWS)
+
+# The Deep-Sea Director is a man's shape (an anglerfish head on a tall executive): he walks on drawn legs as the bosses do, with the
+# humans' pictures (walk, act, blow, side, and a picture per move with its in-betweens), asked larger. His lure is what throws:
+# lure_fan's glints leave it (figures.json `hand`). The briefcase stays in his LEFT hand.
+FIGS["great-deepsea"] = dict(cls="boss", size="one third", ref="slice-pm", costume=True,
+    who=("'the Deep-Sea Director', an ancient horror from the dark trench between the stars, a boss far taller and broader than an ordinary "
+         "colleague: a tall gaunt executive with the HEAD OF A DEEP-SEA ANGLERFISH: a big pale grey-green fish head with a wide down-turned "
+         "mouth, a beard of thin grey-green tentacles hanging from the chin down over his chest, and THREE round glowing cyan eyes without "
+         "pupils in a triangle; from the top of the head a thin dark stalk curves up and forward and ends in a small glowing cyan LURE bulb "
+         "hanging in front of his face. He wears a damp dark navy pinstripe suit with wide shoulders, a pale grey-green shirt, a dark teal "
+         "tie and dark shoes, and holds ONE heavy brown leather briefcase crusted with small white barnacles in his LEFT hand in every "
+         "sprite, always the left, hanging at his side; his right hand is free, grey-green and webbed. He is no possessed colleague: he is "
+         "the horror itself, cold and calm."),
+    wind="the head drawn back, the chin up, the lure stalk bent far back over the head, its bulb glowing bright, the right webbed hand raised beside the head, the briefcase in the left hand",
+    strike1="the head and shoulders thrust forward, the lure stalk whipped forward so the glowing bulb hangs far out in front of the face, flashing, the right hand thrust forward, the briefcase in the left hand",
+    strike2="the follow-through: leaning forward, the lure bulb swinging back up over the face, the right hand down across the body, the briefcase in the left hand",
+    freed=("defeated and dazed: hunched and swaying, the three eyes dim and half shut, the lure dark and drooping, the briefcase hanging low in the left hand",
+           "defeated: sunk down onto one knee, the head bowed, the lure dark and hanging, the briefcase on the floor beside him under his left hand"))
+BLOWS["great-deepsea"] = ("throw", dict(ready=", the barnacled briefcase in the left hand at his side, the lure glowing in front of his face",
+                                         rise=", the briefcase in the left hand, the lure swinging back up over the face",
+    s=["the pull-back: the head and shoulders drawn back, the chin up, the lure stalk bent far back over the head so its glowing bulb is behind the head, the right webbed hand raised beside the head, the weight on the back foot",
+       "the CONTACT: a long lunge onto the front foot, the head thrust far forward, the lure stalk whipped forward and down so the glowing bulb hangs far out in FRONT of the face at chest height, flashing, the right hand thrust forward",
+       "just after the contact: the same lunge, the lure bulb swinging back up in front of the face, the right hand dropping",
+       "the recovery: still bent forward over the front foot, the lure stalk swinging back over the head, the right hand down across the body"],
+    d=["the pull-back facing the viewer: the head and shoulders drawn back, the chin up, the lure stalk bent far back so its glowing bulb is above and behind the head, the right webbed hand (the picture's left) raised beside the head",
+       "the CONTACT, straight at the viewer: the head thrust down and forward at the camera, the lure stalk whipped forward so the glowing bulb hangs LOW in front of his chest, drawn large and flashing, CLEAR of the body, the right hand (the picture's left) thrust forward",
+       "just after the contact: the lure bulb swinging back up in front of the face, the shoulders dipped",
+       "the recovery: the right hand across in front of the belly, the lure back over the head, the knees bent, still facing the viewer"],
+    u=["the pull-back seen from behind: the head drawn back toward us, the lure stalk bent back over the head so the glowing bulb hangs above the back of his head, the right hand (the picture's right) raised beside the head",
+       "the CONTACT, away from the viewer: the head and shoulders thrust forward up the screen, the lure stalk whipped forward so the glowing bulb is beyond the head, just visible above it, the right arm stretched up and out to the right",
+       "just after the contact: the right arm coming down at the right side, the lure bulb swinging back over the head",
+       "the recovery seen from behind: bent forward away from us, the back rounded, the head low, the right elbow showing at the side"]))
+KEEP["great-deepsea"] = ("The barnacled brown briefcase stays in his LEFT hand, clearly visible, in EVERY sprite (from the front on the picture's right, "
+                         "from behind on the picture's left), never in the right hand, never a second one; the lure stalk always grows from the top of "
+                         "his head and ends in ONE small glowing cyan bulb; the three cyan eyes glow and the tentacle beard hangs from his chin in every "
+                         "sprite. Nothing flies through the air. ")
+HURT_NOTE["great-deepsea"] = " (the barnacled briefcase still in his left hand, clearly visible; the lure still on its stalk over his head)"
+MV["great-deepsea"] = {
+    "pressure_ring": dict(wind="hunched and coiled, the throat and cheeks swelling up round like a puffer fish, the tentacle beard bristling out, the briefcase pressed to his side in the left hand",
+                          strike="bursting open: both arms flung wide open to both sides, the head thrown back, the wide mouth open in a deep roar, the tentacle beard flung out, the briefcase held out wide in the left hand",
+                          after="the arms still wide but dropping, the mouth closing, the beard settling",
+                          follow="the arms low at the sides, hunched, the briefcase in the left hand, the lure swinging",
+                          rise=UP + ", the briefcase in the left hand"),
+    "deep_call": dict(wind="the right webbed hand raised to the side of the head, the lure dimming, the head tilted as if listening to the deep",
+                      strike="the right arm raised high, beckoning with the webbed fingers, the lure blazing bright, the mouth open calling (front view: the raised arm beside the head; back view: the arm up beside the head)",
+                      after="the right hand coming down to shoulder height, still beckoning",
+                      follow="the right hand closing into a fist at his chest, the briefcase in the left hand", rise=UP + ", the briefcase in the left hand"),
+    "deepsea_lunge": dict(wind="crouched LOW like a predator about to strike, the knees bent deep, the head thrust forward, the wide mouth opening, the briefcase held in front of the chest in the left hand like a shield",
+                          strike="lunging forward at full speed in a long low stride, the body almost flat, the mouth gaping wide open showing rows of thin needle teeth, the lure streaming back over the head, the briefcase held in front in the left hand (front view: the gaping mouth and the head come at the viewer, large and low; back view: leaning away up the screen, the sole of the back foot showing)",
+                          after="still lunging but braking: the front foot planted hard, the body rearing up, the mouth closing",
+                          follow="skidding to a stop, leaning back, the right arm out for balance, the briefcase in the left hand", rise=UP + ", the briefcase in the left hand"),
+}
+LEAN |= {"great-deepsea"}
+GREATS = ("great-meeting", "great-deadline", "great-deepsea")
+
 
 def main():
     refs = {"_doc": "The reference pictures each sheet was generated with (gen.sh passes them to the image model, in this order). `frames/` is docs/images/art-overhaul/ (style frame A); `ref/slice-*.png` is a crop of the slice's approved sheet of that kind (art/slices/src/a-*.jpg, its first two columns: the proportions and the hand); `ref/<id>-design.png` is the game's own older sprite (mkrefs.py), for the costume only; `src/` is an earlier picture here."}
@@ -1265,6 +1419,26 @@ def main():
         # (phase 3: the approved small thing, the Printer, as the second reference)
         refs[f"{fid}-walk"] = ["frames/frame-a-pixel-office.jpg", "src/de-printer-walk.jpg", f"ref/{fid}-design.png"]
         refs[f"{fid}-act"] = refs[f"{fid}-walk"] + [f"src/{fid}-walk.jpg"]
+    # Phase 4: the Deep-Sea Director's second-pass pictures asked larger (a Great is 88-104 px: a fifth of the picture's height would
+    # leave him 50 px of detail).
+    for name, a, b in (("great-deepsea-blow", "a standing sprite about one fifth", "a standing sprite about one quarter"),
+                       ("great-deepsea-hurt", "a standing sprite about one fifth", "a standing sprite about one quarter"),
+                       ("great-deepsea-side", "a standing sprite about one fifth", "a standing sprite about one third"),
+                       ("great-deepsea-mv-pressure_ring", "a standing sprite about one fifth", "a standing sprite about three tenths"),
+                       ("great-deepsea-mv-deep_call", "a standing sprite about one fifth", "a standing sprite about three tenths"),
+                       ("great-deepsea-mv-deepsea_lunge", "a standing sprite about one fifth", "a standing sprite about three tenths")):
+        path = HERE / "prompts" / f"{name}.txt"
+        tx = path.read_text()
+        assert a in tx, name
+        path.write_text(tx.replace(a, b))
+    # Phase 4: the Greats. The second reference is an approved sheet of a figure of their kind: the Big Printer's walk for the two
+    # that are no person (a thing of its size, drawn with its pixel size), the slice's boss sheet for the Deep-Sea Director.
+    for fid in ("great-meeting", "great-deadline"):
+        refs[f"{fid}-walk"] = ["frames/frame-a-pixel-office.jpg", "src/boss-printer-walk.jpg", f"ref/{fid}-design.png"]
+        refs[f"{fid}-act"] = refs[f"{fid}-walk"] + [f"src/{fid}-walk.jpg"]
+        for name in OWN:
+            if name.startswith(f"{fid}-move-"):
+                refs[name] = refs[f"{fid}-act"]
     (HERE / "refs.json").write_text(json.dumps(refs, indent=1) + "\n")
 
 

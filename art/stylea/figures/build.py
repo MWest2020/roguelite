@@ -79,6 +79,13 @@ SKIP.update({"de-consultant": ORANGE + AMBER, "de-accountmanager": ORANGE + AMBE
 # Phase 3 (floors 5-7): the CFO, the CTO, the CEO and the Big Printer (a copier on four stubby feet, walking by rule).
 FIGURES.update({"boss-cfo": "boss", "boss-cto": "boss", "boss-ceo": "boss", "boss-printer": "boss"})
 SKIP.update({"boss-cfo": ORANGE + AMBER, "boss-cto": ORANGE + AMBER + ["#E9C46A"], "boss-ceo": ORANGE + AMBER, "boss-printer": ORANGE + AMBER})
+# Phase 4: the three Greats of quarter 2 (style-a.md §5: the Great class, 88-104 px). Their pictures have fewer, larger sprites a
+# row (fixes "walk_per", "act_per"): eight a row would leave a Great about 45 px of the model's own pixels.
+CLASS_HEIGHT["great"] = 96
+CLASS_RANGE["great"] = (88, 104)
+FIGURES.update({"great-meeting": "great", "great-deadline": "great", "great-deepsea": "great"})
+HEIGHT.update({"great-meeting": 90, "great-deadline": 100, "great-deepsea": 96})
+SKIP.update({"great-meeting": ORANGE + AMBER, "great-deadline": ORANGE + AMBER, "great-deepsea": ORANGE + AMBER})
 FACINGS = ["s", "d", "u"]
 # Columns past the sixteen of the first sheets (phase 1b, made by rule from the frames beside them):
 # 16 the way into the windup, 17 the windup's second hold drawing (it alternates with column 10
@@ -160,6 +167,13 @@ CYAN = [(0x2D, 0xE2, 0xC4), (0xA8, 0xF0, 0xFF), (0x00, 0xE5, 0xFF), (0x12, 0xA5,
 #   "drift": {"props": [...], "also": {...}}   1c: what drift.py is told (colours of what is carried; a shade more in a class)
 #   "above": 14                      phase 2: pixels of what is held up above the head (a tablet): the picture is brought to the
 #                                    class height plus this, and `height` is the body's (soles to the top of the head)
+#   "walk_per": 4, "act_per": 4      phase 4: the walk / action picture has this many sprites a row (a Great's, drawn larger); "act"
+#                                    maps the action columns to them, columns it leaves out are the ready stance until the ops redraw them
+#   "act_rest": 0                    phase 4: the action picture's sprite that is the second rest pose (else its eighth, or its last)
+#   "walk_cols": {"14": 2}           phase 4: columns taken from the walk picture's sprites (a thing that floats: its walk is by rule,
+#                                    so its walk picture carries its freed drawings)
+#   "align": "base"                  phase 4: every drawing stands with the middle of its lowest rows on the foot point (no head)
+#   "row_like": {"u": "d"}           phase 4: a row that is another row's drawings (a table seen from behind is the table)
 #   "note": what was done by hand, for the provenance
 
 
@@ -856,16 +870,22 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None, main=
     fixes name it in "move_own_head" (asleep on the floor, the head is another drawing)."""
     # (phase 2: an attack may have only its picture with the in-betweens, `<id>-mv-<attack>`, made without a first one)
     names = sorted({p.stem for p in SRC.glob(f"{fid}-move-*.*")} | {p.stem.replace("-mv-", "-move-", 1) for p in SRC.glob(f"{fid}-mv-*.*")})
+    # (phase 4: fixes "mv_rule": {attack: other} an attack without a picture of its own: its ten columns start as the other's
+    # drawings and the sheet ops draw it from the main sheet; the Meeting's slam is its own table raised and brought down)
+    rule = fx.get("mv_rule", {})
+    names = sorted(set(names) | {f"{fid}-move-{m}" for m in rule})
     if not names:
         return None
     sprites = {}
     lifts, mids = {}, {}
     for name in names:
         mid = name.split("-move-")[1]
+        if mid in rule:
+            name = f"{fid}-move-{rule[mid]}"
         # (second pass: the attack's picture with its in-betweens, three rows of five, when there is one)
         per = 3
-        if list(SRC.glob(f"{fid}-mv-{mid}.*")) and mid not in fx.get("no_mv", []):
-            name, per = f"{fid}-mv-{mid}", 5
+        if list(SRC.glob(f"{fid}-mv-{rule.get(mid, mid)}.*")) and mid not in fx.get("no_mv", []):
+            name, per = f"{fid}-mv-{rule.get(mid, mid)}", 5
         # (a picture that came with more poses a row than asked: fixes "mv_grid" says how many, and which five count)
         grid_n, picks = fx.get("mv_grid", {}).get(mid, [per, list(range(per))]) if per == 5 else (per, list(range(per)))
         per_out, per = per, grid_n
@@ -898,7 +918,9 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None, main=
         for r in range(3):
             row = []
             for k in range(per):
-                spr = ink(crop(resize_axis(resize_axis(st[r][k], f, 0), f, 1)), palette)
+                # (phase 4: fixes "move_sy": {attack: k} a picture drawn flatter than the main sheet, its rows k times as many: the
+                # Meeting's table seen from a lower camera in its move pictures)
+                spr = ink(crop(resize_axis(resize_axis(st[r][k], f * float(fx.get("move_sy", {}).get(mid, 1.0)), 0), f, 1)), palette)
                 if mid not in own and f"{mid}:{FACINGS[r]}{k}" not in own:
                     spr = ink(head_swap(cols[r][8 if FACINGS[r] in fx.get("head_from_idle", []) else 0], spr), palette)
                 # (the main sheet's recolours hold here too: what the figure does not carry stays out)
@@ -2136,10 +2158,24 @@ def hover(stand, cfg):
     bob = [int(v) for v in cfg.get("bob", [0, 1, 1, 2, 2, 1, 1, 0])]
     h, w = stand.shape[:2]
     top = max(bob)
+    # (phase 4, the Deadline's lanyards: "wave": {"below": share, "amp": px, "k": rad a row} sways what hangs under that share
+    # of the height, row by row, a wave running down it, the most at the tips, a phase of the cycle a frame)
+    wv = cfg.get("wave")
+    pad = int(np.ceil(float(wv.get("amp", 1.5)))) + 1 if wv else 0
     out = []
-    for b in bob:
-        f = np.zeros((h + top, w + 2, 4), np.uint8)
-        f[top - b:top - b + h, 1:w + 1] = stand
+    for i, b in enumerate(bob):
+        src = stand
+        if wv:
+            y0 = int(h * float(wv.get("below", 0.5)))
+            src = np.zeros((h, w + 2 * pad, 4), np.uint8)
+            src[:, pad:pad + w] = stand
+            for y in range(y0, h):
+                d = (y - y0) / max(h - 1 - y0, 1)
+                dx = int(round(float(wv.get("amp", 1.5)) * d * np.sin(2 * np.pi * i / len(bob) - (y - y0) * float(wv.get("k", 0.18)))))
+                if dx:
+                    src[y] = np.roll(src[y], dx, axis=0)
+        f = np.zeros((h + top, src.shape[1] + 2, 4), np.uint8)
+        f[top - b:top - b + h, 1:src.shape[1] + 1] = src
         out.append(f)
     return out
 
@@ -2149,15 +2185,17 @@ def build_figure(fid, palette, check):
     fx_path = HERE / "fixes" / f"{fid}.json"
     fx = json.loads(fx_path.read_text()) if fx_path.exists() else {}
     cuts = fx.get("cuts", {})
-    walk, wp, ws = read_sprites(f"{fid}-walk", 3, 8, cuts.get("walk"))
-    act, ap, as_ = read_sprites(f"{fid}-act", 3, 8, cuts.get("act"))
+    walk_per, act_per = int(fx.get("walk_per", 8)), int(fx.get("act_per", 8))
+    act_rest = int(fx.get("act_rest", min(7, act_per - 1)))
+    walk, wp, ws = read_sprites(f"{fid}-walk", 3, walk_per, cuts.get("walk"))
+    act, ap, as_ = read_sprites(f"{fid}-act", 3, act_per, cuts.get("act"))
     # Both pictures of a figure are drawn at one pixel size. Where the two readings differ, the
     # surer one counts for both (fixes may name it: "pitch").
     want_p = fx.get("pitch", wp if ws >= as_ else ap)
     if abs(wp - want_p) > 0.06:
-        walk, wp, ws = read_sprites(f"{fid}-walk", 3, 8, cuts.get("walk"), want_p)
+        walk, wp, ws = read_sprites(f"{fid}-walk", 3, walk_per, cuts.get("walk"), want_p)
     if abs(ap - want_p) > 0.06:
-        act, ap, as_ = read_sprites(f"{fid}-act", 3, 8, cuts.get("act"), want_p)
+        act, ap, as_ = read_sprites(f"{fid}-act", 3, act_per, cuts.get("act"), want_p)
     # A figure's own part of the palette: without the colours it has nothing of (skin that came
     # back warm would land on the hero's orange).
     palette = np.array([c for c in palette if "#%02X%02X%02X" % tuple(c) not in set(SKIP.get(fid, []) + fx.get("skip", []))], np.uint8)
@@ -2168,7 +2206,7 @@ def build_figure(fid, palette, check):
     target += above
     # One factor per picture, from the side row's standing height (the model keeps one scale a picture).
     h_walk = stand_height(walk[0] + walk[1] + walk[2])
-    h_act = int(np.median([act[r][0].shape[0] for r in range(3)] + [act[r][7].shape[0] for r in range(3)]))
+    h_act = int(np.median([act[r][0].shape[0] for r in range(3)] + [act[r][act_rest].shape[0] for r in range(3)]))
     fw, fa = target / h_walk, target / h_act
     if above and fx.get("act_body"):
         # (the action sheet's standing poses came without what is held above the head: they are the body alone)
@@ -2282,7 +2320,10 @@ def build_figure(fid, palette, check):
         for col, k in fx.get("act", {}).get(facing, {}).items():
             src_of[int(col)] = int(k)
         for col, k in src_of.items():
-            cols[r][col] = ink(scale(act[r][k], fa), palette)
+            if k < act_per:
+                cols[r][col] = ink(scale(act[r][k], fa), palette)
+        for col, k in fx.get("walk_cols", {}).items():
+            cols[r][int(col)] = ink(scale(walk[r][int(k)], fw), palette)
         if strike and facing in strike:
             # The strike sheet's figure is drawn slimmer than the walk sheet's: its poses are widened
             # to the standing frame's trunk (whole columns doubled), and take the walk's head.
@@ -2306,13 +2347,13 @@ def build_figure(fid, palette, check):
             cols[r][int(col)] = cols[r][int(col)][:, ::-1]
         # The idle stands: of the action sheet's two rest poses the one with its feet together and
         # on the floor; when both are mid-step, the walk's own frame with the legs closest together.
-        rest = [ink(scale(act[r][0], fa), palette), ink(scale(act[r][7], fa), palette)]
+        rest = [ink(scale(act[r][0], fa), palette), ink(scale(act[r][act_rest], fa), palette)]
         # (what is possessed stands as the sheet's first pose: its last one comes after the freed
         # frames and the model draws it freed)
         best = standing(rest) if cls == "hero" else rest[0]
         calm = standing(list(cols[r][:8]))
         if "idle" in fx and facing in fx["idle"]:
-            best = cols[r][int(fx["idle"][facing])] if fx["idle"][facing] != "act7" else rest[1]
+            best = cols[r][int(fx["idle"][facing])] if fx["idle"][facing] not in ("act7", "act0") else rest[1 if fx["idle"][facing] == "act7" else 0]
         elif not planted(best):
             best = legs_to(calm, h0)
             notes.append("idle from the walk")
@@ -2355,6 +2396,10 @@ def build_figure(fid, palette, check):
             for k, f in enumerate(made):
                 cols[r][k] = f
             notes.append("walk from parts: the standing frame's own legs and arms, per phase")
+        for col in range(10, 16):
+            if cols[r][col] is None:
+                # (phase 4: a column the action picture leaves out starts as the ready stance; the ops redraw it)
+                cols[r][col] = cols[r][8]
         cols[r][9] = ink(breath(cols[r][8]), palette)
         # The windup lives: a way in (the pose still sinking), and a second hold drawing a pixel lower
         # (a tremble); the hit has a way back up (the standing figure, still ducked).
@@ -2469,6 +2514,17 @@ def build_figure(fid, palette, check):
                     if (r, 10) in at_x:
                         at_x[(r, col)] = at_x[(r, 10)] + grew_
                     lifts[(r, col)] = lifts.get((r, 10), 0)
+    # Phase 4: a row that is another row's drawings (fixes "row_like": the Meeting's table seen from behind is the same table).
+    for facing, like in fx.get("row_like", {}).items():
+        r, r2 = FACINGS.index(facing), FACINGS.index(like)
+        cols[r] = list(cols[r2])
+        for (rr, c), v in list(at_x.items()):
+            if rr == r2:
+                at_x[(r, c)] = v
+        for (rr, c), v in list(lifts.items()):
+            if rr == r2:
+                lifts[(r, c)] = v
+        notes.append(f"{facing}: the {like} row's drawings")
     # Phase 2: a thing on two stubby feet walks by rule from its standing pose (waddle()).
     if "waddle" in fx:
         for r, facing in enumerate(FACINGS):
@@ -2481,8 +2537,8 @@ def build_figure(fid, palette, check):
         for r, facing in enumerate(FACINGS):
             made = hover(cols[r][8], fx["float"])
             for k in range(8):
+                at_x[(r, k)] = at_x.get((r, 8), body_x(cols[r][8])) + 1 + (made[k].shape[1] - 2 - cols[r][8].shape[1]) // 2
                 cols[r][k] = ink(made[k], palette)
-                at_x[(r, k)] = at_x.get((r, 8), body_x(cols[r][8])) + 1
         notes.append("walk by rule (float) from the standing pose")
     # One face for a row (1c): where the walk's head is another drawing than the ready stance's (a lighter face, other
     # shading), the walk takes the stance's head; a boss's moves take it too (build_moves). fixes "head_from_idle": ["s"].
@@ -2494,6 +2550,16 @@ def build_figure(fid, palette, check):
             if (r, k) in at_x:
                 at_x[(r, k)] += body_x(new) - x0 if new.shape[1] != cols[r][k].shape[1] else 0
             cols[r][k] = new
+    if fx.get("align") == "base":
+        # (phase 4: a thing without a head, the Meeting's table on its ring of chairs, stands with the middle of its lowest
+        # rows on the foot point: the top 45 % that body_x reads is a paper stack or a tilted table top)
+        for r in range(3):
+            for c in range(NC):
+                a_ = cols[r][c][..., 3] > 0
+                low = a_[int(a_.shape[0] * 0.7):].any(0)
+                xs_ = np.where(low)[0]
+                if len(xs_):
+                    at_x[(r, c)] = (xs_.min() + xs_.max() + 1) / 2.0
     # One cell for all: the body's middle on the foot point's x, the soles on its y.
     def mid(r, c):
         return at_x.get((r, c), body_x(cols[r][c]))
@@ -2577,7 +2643,7 @@ def build_figure(fid, palette, check):
         return xs.max() - xs.min() + 1 if len(xs) else 0
     spread = max(feet_w(cols[0][0]), feet_w(cols[0][4])) - min(feet_w(cols[0][2]), feet_w(cols[0][6]))
     # (kept within what a figure of its class can step: a coat or a parcel hides the feet's spread)
-    lo_s, hi_s = (4.0, 5.5) if cls == "boss" else (3.0, 4.5)
+    lo_s, hi_s = (4.0, 5.5) if cls in ("boss", "great") else (3.0, 4.5)
     stride = max(lo_s, min(hi_s, round(spread / 4.0 * 2) / 2))
     if "s" in fx.get("rig", {}).get("rows", []):
         stride = rig_stride          # (the drawn legs' stance foot moves exactly this far a frame)
@@ -2603,7 +2669,7 @@ def build_figure(fid, palette, check):
     if cls == "hero":
         # Where worn items attach, per row and column (anchors.py), from the sheet as it is written.
         meta["anchors"] = anchors_mod.anchors(px, cw, ch, foot, FACINGS)
-    if cls == "boss" or list(SRC.glob(f"{fid}-move-*.*")):
+    if cls in ("boss", "great") or list(SRC.glob(f"{fid}-move-*.*")):
         moves = build_moves(fid, palette, cols, fx, target, check, fw, {k: [ink(x, refpal) for x in v[0]] for k, v in extra.items()}, (px, cw, ch, foot))
         if moves:
             meta["moves"] = moves
@@ -2676,7 +2742,7 @@ def sway(cell, hip, foot_y, loose_colours=(), by=(1, 0), neck=None, head_by=(0, 
 def idle_cycle(fid, meta):
     fx_path = HERE / "fixes" / f"{fid}.json"
     fx = json.loads(fx_path.read_text()) if fx_path.exists() else {}
-    if meta.get("class") not in ("colleague", "boss") or fx.get("idle_sway", True) is False or fid in SWAY_SKIP:
+    if meta.get("class") not in ("colleague", "boss", "great") or fx.get("idle_sway", True) is False or fid in SWAY_SKIP:
         return
     if list(meta["clips"].get("idle", [])) != [8, 9] or any(k.startswith("clips_") and "idle" in v for k, v in meta.items() if isinstance(v, dict)):
         return

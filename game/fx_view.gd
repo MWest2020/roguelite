@@ -822,7 +822,12 @@ const A_SLAM_STEPS := 12
 ## arcs with their ends turned in, a tag's < >); every other figure the single closing arc. A boss's
 ## ring of shots (eight and more over 250 degrees and more) gets the same mark round its feet while
 ## it winds up, at A_RING_TELL (the ring leaves the body: there it starts), where it had none.
-const A_TELL_STYLE := {"boss_cfo": "coins", "boss_ceo": "double", "boss_cto": "brackets"}
+## Phase 4: the three Greats of quarter 2 come two and three to a room (floor 14: all three): the Meeting's
+## mark is ticks of an agenda (a short bar every twelfth, coming round one at a time, then the ring), the
+## Deadline's a clock face (twelve ticks pointing in, the twelve-o'clock one long), the Deep-Sea
+## Director's a ripple (the ring in waves, in and out every twelfth).
+const A_TELL_STYLE := {"boss_cfo": "coins", "boss_ceo": "double", "boss_cto": "brackets",
+	"great_meeting": "agenda", "great_deadline": "clock", "great_deepsea": "ripple"}
 const A_RING_TELL := 30.0
 const A_RING_TELL_COINS := 24.0
 ## Floor 7's gate round 2 and code review f7 M1: the CFO's coins are coins, a disc lying on the floor
@@ -899,6 +904,33 @@ func _a_tell(ci: CanvasItem, c: Vector2, r: float, fill: float, style: String, s
 			else:
 				StyleFx.arc(ci, c, r, top, top + step * k, col, 2, col, true, true)
 				StyleFx.arc(ci, c, r - 5.0, top, top + step * k, col, 1, col, true, true)
+		"agenda":
+			# (phase 4, the Meeting: a bar across the ring in each twelfth, one at a time from the top, the
+			# arc under them; whole, the ring and all twelve)
+			if whole:
+				StyleFx.ring(ci, c, r, col, 1.0, 2)
+			else:
+				StyleFx.arc(ci, c, r, top, top + step * k, col, 1, col, true, true)
+			for i in k:
+				var m := top + step * (float(i) + 0.5)
+				var d := Vector2(cos(m), sin(m))
+				var s := Vector2(-d.y, d.x) * 3.0
+				StyleFx.line(ci, c + d * r - s, c + d * r + s, col, 1.0, 2)
+		"clock":
+			# (phase 4, the Deadline: a clock face, twelve ticks pointing in, coming round clockwise from
+			# twelve; the one at twelve twice as long; whole, the rim too)
+			if whole:
+				StyleFx.ring(ci, c, r, col, 1.0, 2)
+			for i in k:
+				var m := top + step * float(i)
+				var d := Vector2(cos(m), sin(m))
+				StyleFx.line(ci, c + d * r, c + d * (r - (8.0 if i == 0 else 4.0)), col, 1.0, 2)
+		"ripple":
+			# (phase 4, the Deep-Sea Director: the ring in waves, each twelfth an arc a little further out
+			# or in than the one before)
+			for i in k:
+				var rr := r + (2.5 if i % 2 == 0 else -2.5)
+				StyleFx.arc(ci, c, rr, top + step * float(i), top + step * float(i + 1), col, 3 if whole else 2, col, true, true)
 		"brackets":
 			# (four quarters, each a twelfth short at both ends, their ends turned in by a tick)
 			var q := mini(int(ceil(float(k) / 3.0)), 4)
