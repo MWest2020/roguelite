@@ -446,9 +446,12 @@ def enemy_shots(hue: str = "pink", swap: bool = False) -> None:
     # outline (theme.json enemyShots: the card family turns, the circle and diamond families do
     # not) and carries one bold mark of its own.
     # The Developer's code: a card with angle brackets, a slash between them.
-    sc = _card()
-    sc.line(-5, 0, -3, -2, hot).line(-5, 0, -3, 2, hot).line(5, 0, 3, -2, hot).line(5, 0, 3, 2, hot)
-    sc.line(1, -2, -1, 2, dark)
+    # (phase 3, floor 7's gate round 1: "three bosses, one shot shape": the CTO's ring of these flew
+    # beside the CFO's banknotes, both pink oblongs; the outline itself is now the tag, a long
+    # hexagon pointed at both ends, a code chip, the slash bold in it; AGENTS.md rule 8)
+    sc = Scene().poly([(-9.5, 0), (-5.5, -4), (5.5, -4), (9.5, 0), (5.5, 4), (-5.5, 4)], ramp=_face(H))
+    sc.line(-5.5, 0, -4, -1.5, hot).line(-5.5, 0, -4, 1.5, hot).line(5.5, 0, 4, -1.5, hot).line(5.5, 0, 4, 1.5, hot)
+    sc.rect(-0.5, -2.5, 1.5, -0.5, dark).rect(-1.5, 0.5, 0.5, 2.5, dark)
     shot("e-code", sc, "pink")
     # The Printer's page: a taller card, a folded corner and three printed lines.
     sc = Scene().rect(-6, -5, 6, 5, ramp=_face(H)).poly([(6.5, -5.5), (3, -5.5), (6.5, -2)], cut=True)
@@ -458,9 +461,16 @@ def enemy_shots(hue: str = "pink", swap: bool = False) -> None:
     shot("e-paper", sc, "pink")
     # Phase 3 (floors 5-7): the CFO's budget cut: a banknote, the card family's outline a little wider, a pale oval seal
     # in its middle with a dark bar through it, a hot pip in each end.
-    sc = _card(8.5, 4.5)
-    sc.disc(0, 0, 4.4, 3.0, colour=H[1]).rect(-2.5, -0.6, 2.5, 0.6, dark)
-    sc.rect(-7.5, -1, -6, 1, hot).rect(6, -1, 7.5, 1, hot)
+    # (floor 7's gate round 1: the banknote was the CTO's tag and the tickets' oblong with another
+    # glyph; now the outline is coins: three overlapping discs in a row, the scalloped edge reads at
+    # play speed, a dark crescent where one coin lies on the next, a hot pip in each; still a card
+    # in the Core and it still turns along its flight)
+    sc = Scene()
+    for x in (-7.0, 0.0, 7.0):
+        sc.disc(x, 0, 4.4, ramp=_face(H))
+        if x > -7.0:
+            sc.rect(x - 4.2, -2, x - 3.2, 2, dark)
+        sc.rect(x - 1, -1, x + 1, 1, hot)
     shot("e-budget", sc, "pink")
     # Doom scrolling (the Engagement Farmer, Purpose): a phone held sideways, its screen a dark
     # band with a pink bar scrolling up it.

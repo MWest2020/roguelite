@@ -810,28 +810,82 @@ func a_ring_rects() -> Array[Rect2]:
 ## time from the top, then the whole ring in the pink for its last quarter; under the figures. A
 ## colleague's slam the same, at its own reach. Nothing white, nothing that blinks.
 const A_SLAM_STEPS := 12
+## Phase 3 (floor 7's gate round 1: "the two bosses' ring telegraphs are identical, so two-boss rooms
+## are hard to read", AGENTS.md rule 8): a boss's windup marks differ by SHAPE per boss, in the same
+## danger pinks: the CFO's are coins (twelve beads that come one at a time round the ring), the
+## CEO's a double ring (a second, inner arc that closes with the first), the CTO's brackets (four
+## arcs with their ends turned in, a tag's < >); every other figure the single closing arc. A boss's
+## ring of shots (eight and more over 250 degrees and more) gets the same mark round its feet while
+## it winds up, at A_RING_TELL (the ring leaves the body: there it starts), where it had none.
+const A_TELL_STYLE := {"boss_cfo": "coins", "boss_ceo": "double", "boss_cto": "brackets"}
+const A_RING_TELL := 30.0
 func _a_slam_dust(ci: CanvasItem) -> void:
 	if hints:
 		return
 	var en := sim.enemies
 	for e in en.count:
-		if en.alive[e] == 0 or en.mv_state[e] != EnemyPool.MV_WINDUP or EnemyPhase.move_kind(sim, e) != "slam":
+		if en.alive[e] == 0 or en.mv_state[e] != EnemyPool.MV_WINDUP:
 			continue
+		var kind := EnemyPhase.move_kind(sim, e)
 		var t: int = en.type[e]
+		var style: String = A_TELL_STYLE.get(str(sim.enemy_defs[t].get("id", "")), "") if t < sim.enemy_defs.size() else ""
+		# (a ring of shots is marked only for the bosses with a mark of their own: floors 1-4 as gated)
+		if kind != "slam" and not (kind in ["shot", "ring"] and not style.is_empty()):
+			continue
 		var attacks: Array = sim.enemy_defs[t].get("attacks", []) if t < sim.enemy_defs.size() else []
 		var a := int(en.mv_attack[e])
 		if a >= attacks.size() or not attacks[a] is Dictionary:
 			continue
+		var at: Dictionary = attacks[a]
+		var r := float(at.get("radius", 80.0)) * GameView.SCALE
+		if kind != "slam":
+			# (a boss's ring of shots only, not a fan: eight and more over 250 degrees and more)
+			if int(at.get("count", 1)) < 8 or float(at.get("spread", 0.0)) < 250.0:
+				continue
+			r = A_RING_TELL
 		# (code review f5-2 L4: the Core's own fill of a windup)
 		var fill := EnemyPhase.fill(sim, e)
-		var r := float(attacks[a].get("radius", 80.0)) * GameView.SCALE
-		var c := GameView.to_screen(en.pos[e])
-		if fill >= 0.75:
-			StyleFx.ring(ci, c, r, StyleFx.DANGER, 1.0, 2)
-			continue
-		var k := clampi(floori(fill / 0.75 * A_SLAM_STEPS) + 1, 1, A_SLAM_STEPS)
-		var sweep := TAU * float(k) / float(A_SLAM_STEPS)
-		StyleFx.arc(ci, c, r, -PI / 2.0, -PI / 2.0 + sweep, StyleFx.DANGER_DARK, 2, StyleFx.DANGER_DARK, true, true)
+		_a_tell(ci, GameView.to_screen(en.pos[e]), r, fill, style)
+
+
+## One windup mark round layout point `c` at radius `r`, `fill` 0..1 of the windup, in `style`
+## (A_TELL_STYLE; "" the single arc): it closes from the top a twelfth at a time in the dark pink,
+## then stands whole in the pink for the windup's last quarter. Under the figures, nothing white,
+## nothing that blinks.
+func _a_tell(ci: CanvasItem, c: Vector2, r: float, fill: float, style: String) -> void:
+	var whole := fill >= 0.75
+	var k := A_SLAM_STEPS if whole else clampi(floori(fill / 0.75 * A_SLAM_STEPS) + 1, 1, A_SLAM_STEPS)
+	var col := StyleFx.DANGER if whole else StyleFx.DANGER_DARK
+	var top := -PI / 2.0
+	var step := TAU / float(A_SLAM_STEPS)
+	match style:
+		"coins":
+			# (a round coin seven pixels across in the middle of each twelfth, lit from the top left)
+			for i in k:
+				var m := top + step * (float(i) + 0.5)
+				StyleFx.dot(ci, c + Vector2(cos(m), sin(m)) * r, 2.2, col)
+		"double":
+			if whole:
+				StyleFx.ring(ci, c, r, col, 1.0, 2)
+				StyleFx.ring(ci, c, r - 5.0, col, 1.0, 1)
+			else:
+				StyleFx.arc(ci, c, r, top, top + step * k, col, 2, col, true, true)
+				StyleFx.arc(ci, c, r - 5.0, top, top + step * k, col, 1, col, true, true)
+		"brackets":
+			# (four quarters, each a twelfth short at both ends, their ends turned in by a tick)
+			var q := mini(int(ceil(float(k) / 3.0)), 4)
+			for i in q:
+				var a0 := top + PI / 2.0 * float(i) + step * 0.35
+				var a1 := top + PI / 2.0 * float(i + 1) - step * 0.35
+				StyleFx.arc(ci, c, r, a0, a1, col, 2, col, true, false)
+				for aa in [a0, a1]:
+					var dir := Vector2(cos(aa), sin(aa))
+					StyleFx.line(ci, c + dir * r, c + dir * (r - 4.0), col, 1.0, 2)
+		_:
+			if whole:
+				StyleFx.ring(ci, c, r, col, 1.0, 2)
+			else:
+				StyleFx.arc(ci, c, r, top, top + step * k, col, 2, col, true, true)
 
 
 ## A lane on the floor from `a` to `b`: dashes in the dark pink, filled up to `fill` in the pink,

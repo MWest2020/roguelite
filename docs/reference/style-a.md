@@ -142,7 +142,17 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   kiosk of the back-wall row (in every room, `A_SET`) throws a cone of cyan on the floor in front of
   its foot, the way on's beam in its own hue (light.json: a screen's fifth number, the cone's length;
   the look's falloff along it and its edge across), and its halo on the wall. The desks' pools are
-  the secondary light.
+  the secondary light. On the Board (floor 7) it is a brass standing lamp in every room (drawn by
+  `build.py`, `room/board/lamp.png`), its cone amber.
+- **The Board's light** (floor 7's gate round 1: "sconce and lamp pools are flat brown-grey stains;
+  the halos behind screens opaque grey discs with a checkered edge; the red carpet one flat colour no
+  light touches"): its pools step out from their source as Service's (the same pool sizes, `hang_pool`
+  and floor seams): amber from a warm dark `#282419` through the warm greys `#4B3F3A`, `#6C5949` to
+  `#937A5D`, cyan from `#1B2E38` through the teals to `#3B6379`. On the wood every halo is two flat
+  steps with no seam and no fringe: amber the lit wood `#86523A` and `#AE7450` (a wall piece's band
+  round it `#C89440`), cyan the teal `#3B6379` and `#5F828D`, never the grey `#677072`. The rug takes
+  the light: amber warms it to rust and a brighter crimson (its gold thread to brass), cyan washes it
+  to warm and cool greys, never the way on's violet.
 - **The dark** is a narrow band along the walls in close steps (`#213845`, `#1B2E38`,
   `#15242D`), its edge shifted per tile; in the middle of an open floor whole tiles are a touch
   lighter. The back wall is shaded in flat steps towards its corners with a regular two-pixel
@@ -192,6 +202,17 @@ corner and no green, red, cyan or white; it stays with the slice and is not used
   a fill that grows with the fuse inside a bold ring. A fill leaves the colleagues that stand on
   it bare, with a pixel of air (phase 1d: HR's slam fill lay round her like a pink disc); the
   ring stays whole, and the hero is not cut out.
+- **A boss's windup mark differs by shape** (phase 3, floor 7's gate round 1: "the two bosses' ring
+  telegraphs are identical"; rule 8): the CFO's is twelve coins that come one at a time round the ring,
+  the CEO's a double ring (a second, thinner arc five units inside the first), the CTO's four brackets
+  (quarters with their ends turned in); the same dark pink closing from the top and the pink for the
+  last quarter (`fx_view.gd` `A_TELL_STYLE`). These three bosses also mark a ring of shots (eight and
+  more over 250 degrees) round their feet while they wind up, at 30 layout units; every other figure
+  keeps the single arc below, and a ring of shots stays unmarked.
+- **The bosses' shots differ by outline, not by glyph** (floor 7, where two of them share a room): the
+  CFO's budget cut is three coins in a row (a scalloped edge), the CTO's (and the Developer's) code a
+  long hexagon pointed at both ends, the ticket a notched oblong; all three still turn with their
+  flight and keep the card family's size (`art/stylea/things/fx.py`).
 - **A slam's windup** (phase 3) marks where it will land without the red hints: a two-pixel arc in
   the enemy's dark pink at the slam's reach that closes round its thrower a twelfth at a time from
   the top as the fuse runs down, then the whole ring in the pink for its last quarter; under the
@@ -410,6 +431,14 @@ tones another light tints a floor to (a floor in the amber pool's own colours lo
   front door; its boss room, which has no door pair, has the waiting area's carpet in the lower
   middle of the floor (`room/service/rug.png`, seven tiles by three on the joints: the runner's navy
   woven with a lattice of the joint's dark inside a slate band; a flat navy field read as a tarp).
+- The Board (floor 7) has a red rug in every room but a closet or a hall, baked in its bases: seven
+  tiles by three on the joints in the lower middle (clear of what stands against the front wall), a
+  crimson field woven with a dark lattice and a rose at every crossing, a lit crimson band with a gold
+  thread whose lower and right side is a step darker; no medallion (a template desk cut it into an
+  arrow head); no crack over it. Its desks stand without the Helpdesk's partition post (`A_NO_POST`);
+  its front corners hold the sheet's palm small (the orchid on its thin stand came out of the cut as a
+  ghost); its closet and hall faces carry the panelling, and their piece is the painting at 20 x 16 (a
+  face is 32 high: the 36-high painting hung over the skirting).
 
 The camera is the game's (from the front, a unit is as long down the screen as across), not the
 slice's lower one: the Core's bodies are circles, its rooms rectangles, and a hall is larger
