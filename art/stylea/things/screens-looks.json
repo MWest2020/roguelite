@@ -35,8 +35,8 @@
 [
 26,
 10,
-"amber",
-0.9
+"cyan",
+0.6
 ]
 ],
 "props/board/screen-hidden.png": [
@@ -155,8 +155,8 @@
 [
 27,
 14,
-"amber",
-0.9
+"cyan",
+0.6
 ]
 ],
 "props/marketing/screen-hidden.png": [
@@ -275,8 +275,8 @@
 [
 27,
 9,
-"amber",
-0.9
+"cyan",
+0.6
 ]
 ],
 "props/server/screen-hidden.png": [
@@ -395,8 +395,8 @@
 [
 28,
 10,
-"amber",
-0.9
+"cyan",
+0.6
 ]
 ],
 "props/service/screen-hidden.png": [

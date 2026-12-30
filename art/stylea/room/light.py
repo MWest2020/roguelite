@@ -624,7 +624,9 @@ def pieces() -> dict:
         screens.update(json.loads(sl.read_text()))
     for folder in ["room", "props"] + looks:
         for p in sorted((OUT / folder).glob("*.png")):
-            if p.name.startswith(("base", "front-wall", "inner-")):
+            # (phase 3, code review 2 L9: a department's wall pieces, hang-*.png and wall-a*.png,
+            # are drawn on the wall and lit by hangings.json; no piece entry is read for them)
+            if p.name.startswith(("base", "front-wall", "inner-", "hang-", "wall-a")):
                 continue
             rel = f"{folder}/{p.name}"
             a = np.asarray(Image.open(p).convert("RGBA"))

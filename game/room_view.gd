@@ -662,16 +662,27 @@ func _draw_decor(room: RoomLayout) -> void:
 ## row (furniture, a desk, the set piece, a corner plant) and no note hangs (the whiteboard, a
 ## poster, the rainbow); none in a closet, a hall or an arena. glow_view.gd lights the floor under
 ## the ones hung. Worked out once per room.
-var _hang_key := []
+var _hang_room := -1
+var _hang_look := ""
 var _hang_vis: Array = []
+## Phase 3: what else stands in the room (main.gd sets it): the drawn rectangles of the room objects
+## and the template furniture, layout units.
+var a_more: Callable = Callable()
 const A_HANG_NOTES := ["whiteboard", "poster", "rainbow"]
 func a_hangings() -> Array:
 	if not GameView.style_a or look.is_empty() or front or sim == null or sim.room == null:
 		return []
-	var key := [sim.room, sim.room_index, look]
-	if key == _hang_key:
+	# (code review 3, L2/L3: decided once per room, from what stands in it when the room's objects and
+	# furniture are built; the key is cheap and nothing is gathered while it holds. A computer that
+	# bursts in the fight does not hang the wall again)
+	if sim.room_index == _hang_room and look == _hang_look:
 		return _hang_vis
-	_hang_key = key
+	var got = a_more.call() if a_more.is_valid() else []
+	if got == null:
+		return []
+	var more: Array = got
+	_hang_room = sim.room_index
+	_hang_look = look
 	_hang_vis = []
 	var rows: Array = pack.style_json("room/%s/hangings.json" % look).get(str(posmod(sim.room_index, 3)), [])
 	if rows.is_empty() or not sim.room.wall_blocks.is_empty() or _arena_base() != null or _is_hall():
@@ -683,6 +694,12 @@ func a_hangings() -> Array:
 		var at: Vector2 = pc[1]
 		if t != null and at.y + t.get_height() <= WALL_FOOT + 12.0:
 			spans.append(Vector2(at.x, at.x + t.get_width()))
+	# (code review 2, L5: the room's objects, a computer or the lore terminal, and the template's
+	# furniture that stand in the back-wall row: their drawn rectangles, layout units)
+	for r in more:
+		var rr: Rect2 = r
+		if rr.end.y <= WALL_FOOT + 12.0:
+			spans.append(Vector2(rr.position.x, rr.end.x))
 	for p in sim.pickups:
 		if p.kind == "note" and str(p.note) in A_HANG_NOTES:
 			var nt := pack.texture(str(pack.meta.get("props", {}).get(str(p.note), "")))

@@ -332,7 +332,10 @@ LOOKS = {
                                tile="#213845", tile_hi="#284350", tile_dark="#1B2E38", joint="#15242D", accent="#0C5F6B", tile_lift="#284350", bevel_lift="#2D4A54", lift_every=8,
                                # (the frame's border off the floor's own teal: the Helpdesk's trim is this floor's tile)
                                trim="#2B3140", trim_hi="#3A3F4E", joint_dark="#1E2230"),
-                  "halo": {"pink": rgb("#75617F"), "violet": rgb("#9558C0"), "white": rgb("#828C91"), "amber": rgb("#828C91")},
+                  # (floor 4's gate round 2: the softbox's halo pale cyan, as its pool; the video
+                  # screen's cyan, not the violet of the way on; halos with a dithered fringe)
+                  "halo": {"pink": rgb("#75617F"), "violet": rgb("#9558C0"), "white": rgb("#85A2AB"), "amber": rgb("#828C91"), "cyan": rgb("#85A2AB")},
+                  "halo_fringe": True,
                   "decor": [[["stickies", 262, 28], ["ring-light", 358, 0], ["screen-play", 480, 30]],
                             [["neon-heart", 262, 30], ["ring-light", 358, 0], ["swatches", 480, 32]],
                             [["screen-play", 262, 30], ["ring-light", 358, 0], ["star", 480, 30]],
@@ -460,6 +463,10 @@ def look_pieces(look: str) -> dict:
         out["stickies-c"] = rim(sticky_board(2, 28, 16))
         out["ring-light"] = rim(softbox())
         out["chart-small"] = rim(finish(fit(got[5], 20), False))
+        # (floor 4's gate round 2: the video screen glowed the violet that means the way on; its
+        # screen in the blues, one palette colour for one)
+        out["screen-play"] = recolour(out["screen-play"], {"#24163F": "#18305C", "#3F2578": "#18305C", "#6B3FD8": "#2458A6",
+                                                           "#B14DFF": "#4DA3FF", "#D9B0FF": "#A8D8FF", "#624C8C": "#2458A6", "#9558C0": "#4DA3FF"})
     return out
 
 
@@ -527,6 +534,15 @@ def softbox() -> np.ndarray:
             if ch in col:
                 out[y, x, :3] = rgb(col[ch])
                 out[y, x, 3] = 255
+    return out
+
+
+def recolour(s: np.ndarray, cmap: dict) -> np.ndarray:
+    """A piece with palette colours swapped one for one (hex -> hex)."""
+    out = s.copy()
+    for a, b in cmap.items():
+        m = (out[..., 3] > 0) & (out[..., :3] == rgb(a)).all(-1)
+        out[m, :3] = rgb(b)
     return out
 
 
@@ -753,8 +769,13 @@ def hang_one(img: np.ndarray, entry: list, wall: dict, look: str, K: dict) -> tu
         if name == "sconce":
             # (an up-light: a small wash above the cup, one step over the plaster, a short fringe)
             halo(img, cx, top + 1, 8.0, 6.0, LOOKS[look]["halo"][HALO[name]], K, fringe=True)
+        elif name == "ring-light":
+            # (floor 4's gate round 2: the softbox's glow round its lamp head, not a grey egg
+            # round the whole stand; one flat step and a dithered fringe)
+            halo(img, cx, top + 5, 14.0, 10.0, LOOKS[look]["halo"][HALO[name]], K, fringe=True)
         else:
-            halo(img, cx, top + pic.shape[0] // 2, pic.shape[1] / 2 + 7, pic.shape[0] / 2 + 6, LOOKS[look]["halo"][HALO[name]], K)
+            halo(img, cx, top + pic.shape[0] // 2, pic.shape[1] / 2 + 7, pic.shape[0] / 2 + 6, LOOKS[look]["halo"][HALO[name]], K,
+                 fringe=bool(LOOKS[look].get("halo_fringe")))
     put(img, pic, cx - pic.shape[1] // 2, top)
     return cx - pic.shape[1] // 2, top, cx - pic.shape[1] // 2 + pic.shape[1], top + pic.shape[0]
 
@@ -863,13 +884,13 @@ WALL_A = {"open": "window", "hr": "sunset", "marketing": "stickies-b", "service"
 # game/room_view.gd takes in turn, so a closet's faces do not repeat one picture)
 WALL_A_MORE = {"marketing": ["chart-small", "stickies-c"]}
 # Phase 2: the wall pieces that glow, and the hue of their light (LOOKS[look]["halo"]: the plaster's lit step per hue).
-HALO = {"tv": "cyan", "neon-heart": "pink", "screen-play": "violet", "ring-light": "white", "sconce": "amber",
+HALO = {"tv": "cyan", "neon-heart": "pink", "screen-play": "cyan", "ring-light": "white", "sconce": "amber",
         # (phase 3)
         "queue-display": "amber", "screen-dash": "cyan", "screen-graph": "cyan", "status": "cyan", "brass-sconce": "amber", "screen-pie": "cyan"}
 # Phase 2, round 2: what on a department's wall throws light on the floor too ([hue, strength] of
 # the game's light, light.json look_geo base_lights; game/stylea/glow_view.gd): its pool at the
 # wall's foot under it. A window gives a faint cool light (the night city), a lamp a warm one.
-BASE_LIGHT = {"tv": ["cyan", 0.9], "screen-play": ["violet", 0.8], "neon-heart": ["pink", 0.7], "ring-light": ["cyan", 0.5],
+BASE_LIGHT = {"tv": ["cyan", 0.9], "screen-play": ["cyan", 0.8], "neon-heart": ["pink", 0.7], "ring-light": ["cyan", 0.5],
               "sconce": ["amber", 1.0], "window": ["cyan", 0.35], "window-wide": ["cyan", 0.4],
               # (phase 3: floors 5-7)
               "queue-display": ["amber", 0.8], "screen-dash": ["cyan", 0.9], "blinds": ["cyan", 0.3],

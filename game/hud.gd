@@ -1882,6 +1882,10 @@ func _a_enemy_box(e: int) -> Rect2:
 ## still possessed, every enemy shot (a shot's picture with a pixel of air) and every enemy zone on
 ## the floor. Worked out once a frame.
 var _a_fight_cache: Array[Rect2] = []
+## Phase 3: seconds of an enemy shot's flight ahead that count as its lane, and world units of the
+## hero's line of fire, both kept clear by the HUD's boxes.
+const A_LANE_S := 0.4
+const A_FIRE_LANE := 160.0
 var _a_fight_frame := -1
 
 
@@ -1904,6 +1908,9 @@ func _a_fight() -> Array[Rect2]:
 		if es.dead[i] == 0:
 			var v := GameView.to_view(es.pos[i])
 			_a_fight_cache.append(Rect2(v.x - shot / 2.0, v.y - shot / 2.0, shot, shot))
+			# (phase 3, f4 gate 2: "a bubble placed in the shot lane": and where it will be in
+			# A_LANE_S seconds, the lane it flies down)
+			_a_lane(v, GameView.to_view(es.pos[i] + es.vel[i] * A_LANE_S), shot)
 			var sh: Vector2 = shifts.get(i, Vector2.ZERO)
 			if sh.length_squared() > 1.0:
 				_a_fight_cache.append(Rect2(v.x + sh.x - shot / 2.0, v.y + sh.y - shot / 2.0, shot, shot))
@@ -1912,6 +1919,9 @@ func _a_fight() -> Array[Rect2]:
 			var r := float(z[1]) * GameView.SCALE
 			var c := GameView.to_view(z[0])
 			_a_fight_cache.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
+	# (phase 3: and the hero's own line of fire, A_FIRE_LANE units along where he aims)
+	if sim.aim >= 0:
+		_a_lane(GameView.to_view(sim.player_pos), GameView.to_view(sim.player_pos + CoreSim.DIRS8[sim.aim] * A_FIRE_LANE), shot)
 	# (and the area of a slam that is winding up: where not to stand)
 	for e in sim.enemies.count:
 		if sim.enemies.alive[e] == 0 or sim.enemies.mv_state[e] != EnemyPool.MV_WINDUP or sim.enemies.type[e] >= sim.enemy_defs.size():
@@ -1923,6 +1933,17 @@ func _a_fight() -> Array[Rect2]:
 			var c := GameView.to_view(sim.enemies.pos[e])
 			_a_fight_cache.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
 	return _a_fight_cache
+
+
+## Phase 3 (code review 3 L6): a lane from `a` to `b`, `w` wide, as a row of small boxes along it
+## (a diagonal lane's bounding box blocked a whole square), at most A_LANE_BOXES.
+const A_LANE_BOXES := 6
+func _a_lane(a: Vector2, b: Vector2, w: float) -> void:
+	var n := clampi(int(ceil(a.distance_to(b) / w)), 1, A_LANE_BOXES)
+	for j in n:
+		var c := a.lerp(b, (j + 0.5) / n)
+		var half := maxf(w, a.distance_to(b) / n) / 2.0
+		_a_fight_cache.append(Rect2(c - Vector2(half, half), Vector2(half, half) * 2.0))
 
 
 ## Phase 1d: the shifts main.gd drew the young enemy shots with (by pool index), {} none.

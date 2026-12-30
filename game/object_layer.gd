@@ -62,6 +62,7 @@ func _t(key: String) -> Texture2D:
 	if look != _tex_look:
 		_tex.clear()
 		_a_keys.clear()
+		_a_keys_built = false
 		_tex_look = look
 	if not _tex.has(key):
 		var rel: String = pack.meta.get("props", {}).get(key, "")
@@ -359,13 +360,17 @@ func refresh() -> void:
 ## Not what floats (a pickup, a weapon above its pedestal) and not what lies flat on the floor.
 var _a_keys := {}
 var _a_keys_n := -1
+var _a_keys_built := false
 func a_pieces() -> Array:
 	var out: Array = []
 	if not GameView.style_a or sim == null:
 		return out
 	# (rebuilt when the cache has grown or a new look cleared it; textures that two keys share or
 	# keys without a picture made a size compare redo this every call)
-	if _a_keys_n != _tex.size() or _a_keys.is_empty():
+	# (code review 2, L6: a flag, not "is the map empty": a room whose cache holds only empty or
+	# `look:` entries rebuilt it every call)
+	if _a_keys_n != _tex.size() or not _a_keys_built:
+		_a_keys_built = true
 		_a_keys_n = _tex.size()
 		_a_keys.clear()
 		for key in _tex:
@@ -386,6 +391,39 @@ func a_pieces() -> Array:
 		if not rel.is_empty():
 			out.append([rel, Vector2(rest.get(sp, sp.position)) + sp.offset, 1.4 if sp == _terminal and terminal_near() else 1.0])
 	return out
+
+
+## Phase 3 (f4 gate 2: "the Notification hides wholly behind the room's computers"): the solid room
+## objects standing in the room, the computers on their pedestals and the lore terminal, for the
+## outline of a colleague hidden behind one (main.gd `_a_ghost`, PropLayer.a_cover).
+## `out` (code review 3 L8): an array to fill, kept by the caller from frame to frame.
+func a_solid(out: Array = []) -> Array:
+	for c in _computers:
+		var sp: Sprite2D = c[0]
+		if is_instance_valid(sp) and sp.visible and sp.get_parent() == sort_root:
+			out.append(sp)
+	if _terminal != null and is_instance_valid(_terminal) and _terminal.visible and _terminal.get_parent() == sort_root:
+		out.append(_terminal)
+	return out
+
+
+## Phase 3 (code review 3 L3): everything of the room's objects that stands in the room, not what
+## floats over a pedestal: the computers, the terminal, vending machines, pedestals, the way up, the
+## canteen's counter and the NPCs, for the wall pieces (room_view.a_hangings). `ready()`: built for
+## the room the sim is in.
+func a_standing() -> Array:
+	var out: Array = []
+	var floating := {}
+	for f in _floating:
+		floating[f[0]] = true
+	for sp in _sprites:
+		if is_instance_valid(sp) and sp.visible and sp.texture != null and sp.get_parent() == sort_root and not floating.has(sp):
+			out.append(sp)
+	return out
+
+
+func ready_for(room: RoomLayout) -> bool:
+	return sim != null and _room == room and _version == sim.objects_version
 
 
 ## The picture path of sprite key `key` (theme.json props, or a computer's other face beside it).

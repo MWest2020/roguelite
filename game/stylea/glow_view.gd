@@ -512,7 +512,9 @@ func _process(_delta: float) -> void:
 	# The middle of the floor is lifted only where the room is one open floor.
 	var lift := 1.0 if room.wall_blocks.is_empty() and not off else 0.0
 	var view = host.get("_room_view")
-	var state := [room, sim.room_index, sim.doors_open, r, la, lb, lc, ss, lift, view.get("look") if view != null else ""]
+	# (code review 4 L3: and whether the room's wall pieces are decided yet, so a picture drawn before
+	# the objects and the furniture were built is drawn again once they are)
+	var state := [room, sim.room_index, sim.doors_open, r, la, lb, lc, ss, lift, view.get("look") if view != null else "", view.get("_hang_room") if view != null else -1]
 	if state == _state:
 		return
 	_state = state

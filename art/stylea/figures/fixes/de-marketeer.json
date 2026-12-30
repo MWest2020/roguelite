@@ -381,6 +381,73 @@
     0,
     1
    ]
+  },
+  {
+   "tag": "p3-stripe",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ]
+   ],
+   "box": [
+    -13,
+    -22,
+    13,
+    -20
+   ],
+   "map": {
+    "#9BE564": "#D9621A",
+    "#A8B34A": "#C45623",
+    "#4A5220": "#A64C27",
+    "#413917": "#72301A"
+   },
+   "_doc": "phase 3 (f4 gate g3: his top had the orange chest stripe from the front, from behind and in the blow, but not in the side walk and stance): the one orange stripe across the chest, two rows, in the side walk, stance and stagger too"
   }
  ],
  "hand": {

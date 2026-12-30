@@ -4873,6 +4873,786 @@
    "band": 0.35,
    "heart": "#E5484D",
    "min": 30
+  },
+  {
+   "tag": "p3-tablet",
+   "op": "prop_swap",
+   "at": [
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "rows": [
+    "##########################",
+    "#llllllllllllllllllllllll#",
+    "#lwwwwwwwwwwwwwwwwwwwwwwd#",
+    "#lwwwwwwwwwwwwwwwwwwwwwwd#",
+    "#lwwwwwwwwwwwwwwwwwwwwwwd#",
+    "#lwwwwwwwwwrrwrrwwwwwwwwd#",
+    "#lwwwwwwwwwrrrrrwwwwwwwwd#",
+    "#lwwwwwwwwwwrrrwwwwwwwwwd#",
+    "#lwwwwwwwwwwwrwwwwwwwwwwd#",
+    "#lwwwwwwwwwwwwwwwwwwwwwwd#",
+    "#lwwwwwwwwwwwwwwwwwwwwwwd#",
+    "#lppppppppppppppppppppppd#",
+    "#lppppppppppppppppppppppd#",
+    "#lppppppppppppppppppppppd#",
+    "#lppppppppppppppppppppppd#",
+    "#lddddddddddddddddddddddd#",
+    "##########################"
+   ],
+   "key": {
+    "l": "#6A7182",
+    "w": "#FFFFFF",
+    "r": "#E5484D",
+    "p": "#FFD0E4",
+    "d": "#1E2230",
+    "m": "#2B3140"
+   },
+   "under": true,
+   "_doc": "phase 3 (f4 gate g2: in the blow drawn again the tablet came as a card a third its size, raised in one hand and held at the knees): the card goes and the tablet is drawn at its size (the overhead tablet's 26 px), raised behind his head here, held in front of him in the contact and the recovery",
+   "rim": 4
+  },
+  {
+   "tag": "p3-tablet",
+   "op": "prop_swap",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     20
+    ]
+   ],
+   "rows": [
+    "##########################",
+    "#llllllllllllllllllllllll#",
+    "#lwwwwwwwwwwwwwwwwwwwwwwd#",
+    "#lwwwwwwwwwwwwwwwwwwwwwwd#",
+    "#lwwwwwwwwwwwwwwwwwwwwwwd#",
+    "#lwwwwwwwwwrrwrrwwwwwwwwd#",
+    "#lwwwwwwwwwrrrrrwwwwwwwwd#",
+    "#lwwwwwwwwwwrrrwwwwwwwwwd#",
+    "#lwwwwwwwwwwwrwwwwwwwwwwd#",
+    "#lwwwwwwwwwwwwwwwwwwwwwwd#",
+    "#lwwwwwwwwwwwwwwwwwwwwwwd#",
+    "#lppppppppppppppppppppppd#",
+    "#lppppppppppppppppppppppd#",
+    "#lppppppppppppppppppppppd#",
+    "#lppppppppppppppppppppppd#",
+    "#lddddddddddddddddddddddd#",
+    "##########################"
+   ],
+   "key": {
+    "l": "#6A7182",
+    "w": "#FFFFFF",
+    "r": "#E5484D",
+    "p": "#FFD0E4",
+    "d": "#1E2230",
+    "m": "#2B3140"
+   }
+  },
+  {
+   "tag": "p3-tablet",
+   "op": "prop_swap",
+   "at": [
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     19
+    ]
+   ],
+   "rows": [
+    "########################",
+    "#llllllllllllllllllllll#",
+    "#lmmmmmmmmmmmmmmmmmmmmd#",
+    "#lmmmmmmmmmmmmmmmmmmmmd#",
+    "#lmmmmmmmmmmmmmmmmmmmmd#",
+    "#lmmmmmmmmmmmmmmmmmmmmd#",
+    "#lmmmmmmmmmmmmmmmmmmmmd#",
+    "#lmmmmmmmmmmmmmmmmmmmmd#",
+    "#lmmmmmmmmmmmmmmmmmmmmd#",
+    "#lmmmmmmmmmmmmmmmmmmmmd#",
+    "#lmmmmmmmmmmmmmmmmmmmmd#",
+    "#lmmmmmmmmmmmmmmmmmmmmd#",
+    "#lddddddddddddddddddddd#",
+    "########################"
+   ],
+   "key": {
+    "l": "#6A7182",
+    "w": "#FFFFFF",
+    "r": "#E5484D",
+    "p": "#FFD0E4",
+    "d": "#1E2230",
+    "m": "#2B3140"
+   },
+   "under": true,
+   "find": [
+    "#FFFFFF",
+    "#F4F1E8",
+    "#FFD0E4",
+    "#E5484D"
+   ],
+   "rim": 4
+  },
+  {
+   "tag": "p3-head",
+   "op": "move",
+   "at": [
+    1,
+    11
+   ],
+   "box": [
+    -20,
+    -66,
+    13,
+    -57
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "_doc": "phase 3 (f4 gate g2: from the overhead drawings to the chest-high ones his head grew about 3 px: the tablet over his head hides the top of his hair, which these drawings show in full): the hair above the brows two rows lower in the chest-high, knee-high, shield and dash drawings, so the head stands as tall as under the tablet"
+  },
+  {
+   "tag": "p3-head",
+   "op": "move",
+   "at": [
+    1,
+    12
+   ],
+   "box": [
+    -24,
+    -66,
+    9,
+    -53
+   ],
+   "by": [
+    0,
+    2
+   ]
+  },
+  {
+   "tag": "p3-head",
+   "op": "move",
+   "at": [
+    1,
+    19
+   ],
+   "box": [
+    -20,
+    -65,
+    13,
+    -56
+   ],
+   "by": [
+    0,
+    2
+   ]
+  },
+  {
+   "tag": "p3-head",
+   "op": "move",
+   "at": [
+    1,
+    20
+   ],
+   "box": [
+    -21,
+    -66,
+    12,
+    -55
+   ],
+   "by": [
+    0,
+    2
+   ]
+  },
+  {
+   "tag": "p3-head",
+   "op": "move",
+   "at": [
+    1,
+    15
+   ],
+   "box": [
+    -22,
+    -73,
+    11,
+    -63
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "sheet": "moves"
+  },
+  {
+   "tag": "p3-head",
+   "op": "move",
+   "at": [
+    1,
+    16
+   ],
+   "box": [
+    -22,
+    -72,
+    11,
+    -62
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "sheet": "moves"
+  },
+  {
+   "tag": "p3-head",
+   "op": "move",
+   "at": [
+    1,
+    17
+   ],
+   "box": [
+    -17,
+    -72,
+    16,
+    -62
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "sheet": "moves"
+  },
+  {
+   "tag": "p3-head",
+   "op": "move",
+   "at": [
+    1,
+    18
+   ],
+   "box": [
+    -16,
+    -73,
+    17,
+    -64
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "sheet": "moves"
+  },
+  {
+   "tag": "p3-head",
+   "op": "move",
+   "at": [
+    1,
+    21
+   ],
+   "box": [
+    -13,
+    -65,
+    20,
+    -54
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "sheet": "moves"
+  },
+  {
+   "tag": "p3-head",
+   "op": "move",
+   "at": [
+    1,
+    22
+   ],
+   "box": [
+    -13,
+    -64,
+    20,
+    -53
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "sheet": "moves"
+  },
+  {
+   "tag": "p3-head",
+   "op": "move",
+   "at": [
+    1,
+    23
+   ],
+   "box": [
+    -13,
+    -65,
+    20,
+    -54
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "sheet": "moves"
+  },
+  {
+   "tag": "p3-head",
+   "op": "move",
+   "at": [
+    1,
+    24
+   ],
+   "box": [
+    -13,
+    -64,
+    20,
+    -53
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "sheet": "moves"
+  },
+  {
+   "tag": "p3-head",
+   "op": "move",
+   "at": [
+    1,
+    25
+   ],
+   "box": [
+    -16,
+    -72,
+    17,
+    -61
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "sheet": "moves"
+  },
+  {
+   "tag": "p3-head",
+   "op": "move",
+   "at": [
+    1,
+    26
+   ],
+   "box": [
+    -16,
+    -71,
+    17,
+    -60
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "sheet": "moves"
+  },
+  {
+   "tag": "p3-lanyard",
+   "op": "stripes",
+   "colours": [
+    "#E5484D",
+    "#9E2A36",
+    "#D9A51E",
+    "#FFD84A",
+    "#FF9F1C",
+    "#D9621A"
+   ],
+   "shade": "#9E2A36",
+   "ramp": [
+    "#E5484D",
+    "#FF9F1C",
+    "#FFD84A",
+    "#3C9A48",
+    "#2458A6",
+    "#D9B0FF"
+   ],
+   "dark": [
+    "#9E2A36",
+    "#D9621A",
+    "#D9A51E",
+    "#22603A",
+    "#18305C",
+    "#75617F"
+   ],
+   "every": 1,
+   "box": [
+    -12,
+    -46,
+    11,
+    -30
+   ],
+   "at": [
+    [
+     1,
+     15
+    ],
+    [
+     1,
+     16
+    ]
+   ],
+   "sheet": "moves",
+   "_doc": "phase 3 (f4 gate g3: in the chest-hold drawings the rainbow lanyard showed as an orange tie at his collar, its yellows and ochres not striped): every warm colour of the lanyard at his collar striped through the rainbow, as on the walk; the box ends above the tablet (its heart stays red)"
+  },
+  {
+   "tag": "p3-lanyard",
+   "op": "stripes",
+   "colours": [
+    "#E5484D",
+    "#9E2A36",
+    "#D9A51E",
+    "#FFD84A",
+    "#FF9F1C",
+    "#D9621A"
+   ],
+   "shade": "#9E2A36",
+   "ramp": [
+    "#E5484D",
+    "#FF9F1C",
+    "#FFD84A",
+    "#3C9A48",
+    "#2458A6",
+    "#D9B0FF"
+   ],
+   "dark": [
+    "#9E2A36",
+    "#D9621A",
+    "#D9A51E",
+    "#22603A",
+    "#18305C",
+    "#75617F"
+   ],
+   "every": 1,
+   "box": [
+    -18,
+    -46,
+    -2,
+    -34
+   ],
+   "at": [
+    [
+     1,
+     18
+    ]
+   ],
+   "sheet": "moves"
+  },
+  {
+   "tag": "p3-lanyard",
+   "op": "stripes",
+   "colours": [
+    "#E5484D",
+    "#9E2A36",
+    "#D9A51E",
+    "#FFD84A",
+    "#FF9F1C",
+    "#D9621A"
+   ],
+   "shade": "#9E2A36",
+   "ramp": [
+    "#E5484D",
+    "#FF9F1C",
+    "#FFD84A",
+    "#3C9A48",
+    "#2458A6",
+    "#D9B0FF"
+   ],
+   "dark": [
+    "#9E2A36",
+    "#D9621A",
+    "#D9A51E",
+    "#22603A",
+    "#18305C",
+    "#75617F"
+   ],
+   "every": 1,
+   "box": [
+    -12,
+    -46,
+    11,
+    -42
+   ],
+   "at": [
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "sheet": "moves"
+  },
+  {
+   "tag": "p3-lanyard",
+   "op": "stripes",
+   "colours": [
+    "#E5484D",
+    "#9E2A36",
+    "#D9A51E",
+    "#FFD84A",
+    "#FF9F1C",
+    "#D9621A"
+   ],
+   "shade": "#9E2A36",
+   "ramp": [
+    "#E5484D",
+    "#FF9F1C",
+    "#FFD84A",
+    "#3C9A48",
+    "#2458A6",
+    "#D9B0FF"
+   ],
+   "dark": [
+    "#9E2A36",
+    "#D9621A",
+    "#D9A51E",
+    "#22603A",
+    "#18305C",
+    "#75617F"
+   ],
+   "every": 1,
+   "box": [
+    -12,
+    -46,
+    11,
+    -45
+   ],
+   "at": [
+    [
+     1,
+     25
+    ],
+    [
+     1,
+     26
+    ]
+   ],
+   "sheet": "moves"
+  },
+  {
+   "tag": "p3-lanyard",
+   "op": "stripes",
+   "colours": [
+    "#E5484D",
+    "#9E2A36",
+    "#D9A51E",
+    "#FFD84A",
+    "#FF9F1C",
+    "#D9621A"
+   ],
+   "shade": "#9E2A36",
+   "ramp": [
+    "#E5484D",
+    "#FF9F1C",
+    "#FFD84A",
+    "#3C9A48",
+    "#2458A6",
+    "#D9B0FF"
+   ],
+   "dark": [
+    "#9E2A36",
+    "#D9621A",
+    "#D9A51E",
+    "#22603A",
+    "#18305C",
+    "#75617F"
+   ],
+   "every": 1,
+   "box": [
+    -12,
+    -46,
+    11,
+    -36
+   ],
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ]
+  },
+  {
+   "tag": "p3-lanyard",
+   "op": "stripes",
+   "colours": [
+    "#E5484D",
+    "#9E2A36",
+    "#D9A51E",
+    "#FFD84A",
+    "#FF9F1C",
+    "#D9621A"
+   ],
+   "shade": "#9E2A36",
+   "ramp": [
+    "#E5484D",
+    "#FF9F1C",
+    "#FFD84A",
+    "#3C9A48",
+    "#2458A6",
+    "#D9B0FF"
+   ],
+   "dark": [
+    "#9E2A36",
+    "#D9621A",
+    "#D9A51E",
+    "#22603A",
+    "#18305C",
+    "#75617F"
+   ],
+   "every": 1,
+   "box": [
+    -12,
+    -46,
+    11,
+    -38
+   ],
+   "at": [
+    [
+     1,
+     12
+    ]
+   ]
+  },
+  {
+   "tag": "p3-lanyard",
+   "op": "stripes",
+   "colours": [
+    "#E5484D",
+    "#9E2A36",
+    "#D9A51E",
+    "#FFD84A",
+    "#FF9F1C",
+    "#D9621A"
+   ],
+   "shade": "#9E2A36",
+   "ramp": [
+    "#E5484D",
+    "#FF9F1C",
+    "#FFD84A",
+    "#3C9A48",
+    "#2458A6",
+    "#D9B0FF"
+   ],
+   "dark": [
+    "#9E2A36",
+    "#D9621A",
+    "#D9A51E",
+    "#22603A",
+    "#18305C",
+    "#75617F"
+   ],
+   "every": 1,
+   "box": [
+    -12,
+    -46,
+    11,
+    -33
+   ],
+   "at": [
+    [
+     1,
+     20
+    ]
+   ]
+  },
+  {
+   "tag": "p3-lanyard",
+   "op": "stripes",
+   "colours": [
+    "#E5484D",
+    "#9E2A36",
+    "#D9A51E",
+    "#FFD84A",
+    "#FF9F1C",
+    "#D9621A"
+   ],
+   "shade": "#9E2A36",
+   "ramp": [
+    "#E5484D",
+    "#FF9F1C",
+    "#FFD84A",
+    "#3C9A48",
+    "#2458A6",
+    "#D9B0FF"
+   ],
+   "dark": [
+    "#9E2A36",
+    "#D9621A",
+    "#D9A51E",
+    "#22603A",
+    "#18305C",
+    "#75617F"
+   ],
+   "every": 1,
+   "box": [
+    -12,
+    -46,
+    11,
+    -41
+   ],
+   "at": [
+    [
+     1,
+     17
+    ]
+   ],
+   "sheet": "moves"
   }
  ],
  "drift": {
@@ -4931,5 +5711,54 @@
    "8": "keep"
   }
  },
- "note_r2": "floor 4 gate round 2: the moves were another man (no cyan, an open mouth, a longer saturated scarf): every move drawing with the tablet over his head takes the walk's head, arms and tablet (move_own_head lists only the others); op cyan_eyes gives every moves drawing the possessed cyan; the moves' scarf ends where the walk's does (stripes cap); pivot_dash and repost_ring come down from the tablet overhead through the main sheet's way-back-up drawing (column 21)"
+ "note_r2": "floor 4 gate round 2: the moves were another man (no cyan, an open mouth, a longer saturated scarf): every move drawing with the tablet over his head takes the walk's head, arms and tablet (move_own_head lists only the others); op cyan_eyes gives every moves drawing the possessed cyan; the moves' scarf ends where the walk's does (stripes cap); pivot_dash and repost_ring come down from the tablet overhead through the main sheet's way-back-up drawing (column 21)",
+ "mv_live": {
+  "pivot_dash": {
+   "all": {
+    "sinks": [
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  "repost_ring": {
+   "all": {
+    "sinks": [
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  "_doc": "phase 3 (f4 gate g2: the squat windup was held still for 1.5 s): the crouched holds (the shield before the dash, the puffed hug before the ring) coil by rule: a pixel lower, two, one (live() sinks), with the tentacles moving; their arms and tablet are part of the body's bulk, so live() finds no limb to push",
+  "allhands_slam": {
+   "all": {
+    "sinks": [
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  "cause_call": {
+   "all": {
+    "sinks": [
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  "viral_bounce": {
+   "all": {
+    "sinks": [
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  "_doc_p3": "phase 3 (f4 gate g2: long holds read as stopped frames): holds whose limb barely moves by rule coil a pixel, two, one (live() sinks)"
+ }
 }
