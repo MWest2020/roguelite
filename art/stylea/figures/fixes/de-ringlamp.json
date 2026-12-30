@@ -350,195 +350,6 @@
    }
   },
   {
-   "tag": "glare",
-   "op": "loose",
-   "at": [
-    [
-     0,
-     11
-    ],
-    [
-     0,
-     19
-    ],
-    [
-     1,
-     11
-    ],
-    [
-     1,
-     19
-    ],
-    [
-     2,
-     11
-    ],
-    [
-     2,
-     19
-    ]
-   ]
-  },
-  {
-   "tag": "lit-attack",
-   "op": "cell",
-   "from": [
-    0,
-    8
-   ],
-   "to": [
-    [
-     0,
-     20
-    ],
-    [
-     0,
-     12
-    ]
-   ]
-  },
-  {
-   "tag": "lit-attack",
-   "op": "cell",
-   "from": [
-    1,
-    8
-   ],
-   "to": [
-    [
-     1,
-     20
-    ],
-    [
-     1,
-     12
-    ]
-   ]
-  },
-  {
-   "tag": "lit-attack",
-   "op": "cell",
-   "from": [
-    2,
-    8
-   ],
-   "to": [
-    [
-     2,
-     20
-    ],
-    [
-     2,
-     12
-    ]
-   ]
-  },
-  {
-   "tag": "lit-attack",
-   "op": "recolour",
-   "at": [
-    [
-     0,
-     20
-    ],
-    [
-     1,
-     20
-    ]
-   ],
-   "map": {
-    "#FFE4C8": "#FFFFFF",
-    "#F4F1E8": "#FFFFFF",
-    "#E0CBA3": "#F4F1E8",
-    "#C8B48E": "#E0CBA3"
-   }
-  },
-  {
-   "tag": "lit-attack",
-   "op": "recolour",
-   "at": [
-    [
-     0,
-     12
-    ],
-    [
-     1,
-     12
-    ]
-   ],
-   "map": {
-    "#E0CBA3": "#C8B48E",
-    "#FFE4C8": "#E0CBA3",
-    "#F4F1E8": "#E0CBA3",
-    "#FFFFFF": "#F4F1E8"
-   }
-  },
-  {
-   "tag": "charge",
-   "op": "recolour",
-   "at": [
-    [
-     0,
-     16
-    ],
-    [
-     0,
-     10
-    ],
-    [
-     0,
-     23
-    ],
-    [
-     1,
-     16
-    ],
-    [
-     1,
-     10
-    ],
-    [
-     1,
-     23
-    ]
-   ],
-   "map": {
-    "#E0CBA3": "#C8B48E",
-    "#FFE4C8": "#E0CBA3",
-    "#F4F1E8": "#E0CBA3",
-    "#FFFFFF": "#F4F1E8"
-   }
-  },
-  {
-   "tag": "charge",
-   "op": "recolour",
-   "at": [
-    [
-     0,
-     17
-    ],
-    [
-     0,
-     24
-    ],
-    [
-     1,
-     17
-    ],
-    [
-     1,
-     24
-    ]
-   ],
-   "map": {
-    "#C8B48E": "#937A5D",
-    "#E0CBA3": "#C8B48E",
-    "#FFE4C8": "#C8B48E",
-    "#F4F1E8": "#E0CBA3",
-    "#FFFFFF": "#E0CBA3"
-   }
-  },
-  {
    "tag": "hop",
    "op": "cell",
    "from": [
@@ -1809,7 +1620,538 @@
      7
     ]
    ]
+  },
+  {
+   "tag": "one-lamp",
+   "op": "cell",
+   "from": [
+    0,
+    8
+   ],
+   "to": [
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     12
+    ]
+   ]
+  },
+  {
+   "tag": "one-lamp",
+   "op": "cell",
+   "from": [
+    1,
+    8
+   ],
+   "to": [
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     12
+    ]
+   ]
+  },
+  {
+   "tag": "one-lamp",
+   "op": "cell",
+   "from": [
+    2,
+    8
+   ],
+   "to": [
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     12
+    ]
+   ]
+  },
+  {
+   "tag": "one-lamp",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     12
+    ]
+   ],
+   "map": {
+    "#E0CBA3": "#C8B48E",
+    "#FFE4C8": "#E0CBA3",
+    "#F4F1E8": "#E0CBA3",
+    "#FFFFFF": "#F4F1E8"
+   }
+  },
+  {
+   "tag": "one-lamp",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "map": {
+    "#C8B48E": "#937A5D",
+    "#E0CBA3": "#C8B48E",
+    "#FFE4C8": "#C8B48E",
+    "#F4F1E8": "#E0CBA3",
+    "#FFFFFF": "#E0CBA3"
+   }
+  },
+  {
+   "tag": "one-lamp",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ]
+   ],
+   "map": {
+    "#FFE4C8": "#FFFFFF",
+    "#F4F1E8": "#FFFFFF",
+    "#E0CBA3": "#F4F1E8",
+    "#C8B48E": "#E0CBA3"
+   }
+  },
+  {
+   "tag": "one-lamp",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     19
+    ]
+   ],
+   "box": [
+    -3,
+    -43,
+    9,
+    -29
+   ],
+   "map": {
+    "#2DE2C4": "#A8F0FF",
+    "#00E5FF": "#A8F0FF",
+    "#12A5B0": "#00E5FF"
+   }
+  },
+  {
+   "tag": "one-lamp",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "box": [
+    -5,
+    -42,
+    6,
+    -28
+   ],
+   "map": {
+    "#2DE2C4": "#A8F0FF",
+    "#00E5FF": "#A8F0FF",
+    "#12A5B0": "#00E5FF"
+   }
+  },
+  {
+   "tag": "glare",
+   "op": "art",
+   "at": [
+    0,
+    11
+   ],
+   "pt": [
+    1,
+    -52
+   ],
+   "rows": [
+    "c",
+    "w"
+   ],
+   "key": {
+    "w": "#FFFFFF",
+    "c": "#A8F0FF"
+   }
+  },
+  {
+   "tag": "glare",
+   "op": "art",
+   "at": [
+    0,
+    11
+   ],
+   "pt": [
+    -12,
+    -36
+   ],
+   "rows": [
+    "cw"
+   ],
+   "key": {
+    "w": "#FFFFFF",
+    "c": "#A8F0FF"
+   }
+  },
+  {
+   "tag": "glare",
+   "op": "art",
+   "at": [
+    0,
+    11
+   ],
+   "pt": [
+    14,
+    -36
+   ],
+   "rows": [
+    "wc"
+   ],
+   "key": {
+    "w": "#FFFFFF",
+    "c": "#A8F0FF"
+   }
+  },
+  {
+   "tag": "glare",
+   "op": "art",
+   "at": [
+    1,
+    11
+   ],
+   "pt": [
+    0,
+    -52
+   ],
+   "rows": [
+    "c",
+    "w"
+   ],
+   "key": {
+    "w": "#FFFFFF",
+    "c": "#A8F0FF"
+   }
+  },
+  {
+   "tag": "glare",
+   "op": "art",
+   "at": [
+    1,
+    11
+   ],
+   "pt": [
+    -17,
+    -35
+   ],
+   "rows": [
+    "cw"
+   ],
+   "key": {
+    "w": "#FFFFFF",
+    "c": "#A8F0FF"
+   }
+  },
+  {
+   "tag": "glare",
+   "op": "art",
+   "at": [
+    1,
+    11
+   ],
+   "pt": [
+    16,
+    -35
+   ],
+   "rows": [
+    "wc"
+   ],
+   "key": {
+    "w": "#FFFFFF",
+    "c": "#A8F0FF"
+   }
+  },
+  {
+   "tag": "glare",
+   "op": "art",
+   "at": [
+    0,
+    19
+   ],
+   "pt": [
+    1,
+    -53
+   ],
+   "rows": [
+    "c",
+    "w",
+    "w"
+   ],
+   "key": {
+    "w": "#FFFFFF",
+    "c": "#A8F0FF"
+   }
+  },
+  {
+   "tag": "glare",
+   "op": "art",
+   "at": [
+    0,
+    19
+   ],
+   "pt": [
+    -13,
+    -36
+   ],
+   "rows": [
+    "cww"
+   ],
+   "key": {
+    "w": "#FFFFFF",
+    "c": "#A8F0FF"
+   }
+  },
+  {
+   "tag": "glare",
+   "op": "art",
+   "at": [
+    0,
+    19
+   ],
+   "pt": [
+    14,
+    -36
+   ],
+   "rows": [
+    "wwc"
+   ],
+   "key": {
+    "w": "#FFFFFF",
+    "c": "#A8F0FF"
+   }
+  },
+  {
+   "tag": "glare",
+   "op": "art",
+   "at": [
+    1,
+    19
+   ],
+   "pt": [
+    0,
+    -53
+   ],
+   "rows": [
+    "c",
+    "w",
+    "w"
+   ],
+   "key": {
+    "w": "#FFFFFF",
+    "c": "#A8F0FF"
+   }
+  },
+  {
+   "tag": "glare",
+   "op": "art",
+   "at": [
+    1,
+    19
+   ],
+   "pt": [
+    -18,
+    -35
+   ],
+   "rows": [
+    "cww"
+   ],
+   "key": {
+    "w": "#FFFFFF",
+    "c": "#A8F0FF"
+   }
+  },
+  {
+   "tag": "glare",
+   "op": "art",
+   "at": [
+    1,
+    19
+   ],
+   "pt": [
+    16,
+    -35
+   ],
+   "rows": [
+    "wwc"
+   ],
+   "key": {
+    "w": "#FFFFFF",
+    "c": "#A8F0FF"
+   }
   }
  ],
- "note_p3": "Gate f4-r3 and f4 gate 1: the ring is lit warm white with a near-white inner edge (ring-lit). The windup charges: the ring dims and dims further in turn; the release blazes white with glare (11, 19), the ring stays white (20) and then cools, still lit (12): it never goes grey in an attack (gate 1: grey while its ring of shots formed read as switching off). Grey only when freed; a hit keeps it lit."
+ "note_p3": "Gate f4-r3 and f4 gates 1-2: the ring is lit warm white with a near-white inner edge (ring-lit). The windup, the blow and the recovery are the stance itself (one-lamp: the generated windup and flash poses were another size, the ring shrank and the figure dropped 8-10 px), only its light changes: it charges (the ring dims, then dims further, in turn), blazes white with its eye bright and short glare points (11, 19), stays white (20) and cools, still lit (12). It never goes grey in an attack; grey only when freed; a hit keeps it lit."
 }
