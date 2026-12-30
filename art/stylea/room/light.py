@@ -408,29 +408,61 @@ LOOK_RAMPS = {
             "#85A2AB": ["#85A2AB", "#99AFBA", "#99AFBA", "#A8F0FF", "#A8F0FF", "#A8F0FF"],
         },
     },
-    # Phase 3, the server room (floor 6): the darkest floor, raised panels #2B3140, bevel
-    # #3A3F4E, joints and perforations #1E2230; metal walls #415161, mid #3A3F4E, shade #2B3140,
-    # light line #56607A. (The panel and the wall's shade share #2B3140: one ramp serves both.)
+    # Phase 3, the server room (floor 6): metal walls #415161, mid #3A3F4E, shade #2B3140, light
+    # line #56607A, skirting #1E2230. (Until floor 6's gate round 1 the raised panels were #2B3140
+    # with a #3A3F4E bevel and #1E2230 joints, one ramp for the panel and the wall's shade.)
+    # (floor 6's gate round 1: "the server room barely glows on the floor; the floor hue is slate,
+    # not frame A's teal": the raised panels are now #213845 with frame A's tile #284350 as their
+    # bevel, joints #15242D, vent slots and scuffs #1B2E38 (build.py). The metal wall keeps its
+    # slate rows below. A cyan pool steps out from its source as Service's do: its outer band the
+    # bevel's teal, then #2D4A54, #315E70, #3B6379 towards the screen, the joints a step darker
+    # with it; the violet beam takes the slots flat with the tile (no dot screen in the beam), and
+    # the joints to the slates, so the panels show under it; amber warms the teal to warm greys,
+    # never the olive #5A5C50.)
     "server": {
         "dark": {
+            # (agy, round 1: "harsh blocky dark tiles along the south wall, alternating near-black
+            # squares": the band's third and fourth steps stay one tone, so the tiles' shifted edge
+            # never makes a checker of two darks)
+            "#213845": ["#213845", "#1B2E38", "#15242D", "#15242D"],
+            "#284350": ["#284350", "#213845", "#1B2E38", "#1B2E38"],
+            "#1B2E38": ["#1B2E38", "#15242D", "#15242D", "#15242D"],
+            "#15242D": ["#15242D", "#15242D", "#0E1B23", "#0E1B23"],
             "#2B3140": ["#2B3140", "#1E2230", "#14121C", "#0B0E14"],
             "#3A3F4E": ["#3A3F4E", "#2B3140", "#1E2230", "#14121C"],
             "#1E2230": ["#1E2230", "#14121C", "#14121C", "#0B0E14"],
             "#56607A": ["#415161", "#3A3F4E", "#2B3140", "#1E2230"],
         },
         "violet": {
+            "#213845": [F, F, F, M, M, S],
+            "#284350": [F, F, F, M, M, S],
+            "#1B2E38": [F, F, F, M, M, S],
+            "#15242D": ["#2B3140", "#2B3140", "#2B3140", "#483B58", "#483B58", M],
             "#2B3140": ["#483B58", "#483B58", "#483B58", M, M, S],
             "#3A3F4E": ["#483B58", "#483B58", "#483B58", M, M, S],
             "#1E2230": ["#1E2230", "#1E2230", "#24163F", "#24163F", "#3F2578", "#3F2578"],
             "#56607A": ["#75617F", "#75617F", "#75617F", S, S, "#D9B0FF"],
         },
         "amber": {
-            "#2B3140": ["#2B3140", "#302A2F", "#302A2F", "#4B3F3A", "#4B3F3A", "#5A5C50"],
-            "#3A3F4E": ["#3A3F4E", "#4B3F3A", "#4B3F3A", "#5A5C50", "#5A5C50", "#5A5C50"],
+            # (agy, round 1: "the amber desk's wall halo turns cooler towards the screen (#53595E,
+            # then #5B6D74), its floor pool muddy dark brown": every step warm, lighter towards the
+            # screen: the floor's outer band the warm grey #4B3F3A, the metal wall #6C5949, #937A5D
+            # and the cream #C8B48E right round the monitor, as Service's plaster; never the olive)
+            "#213845": ["#4B3F3A", "#4B3F3A", "#6C5949", "#6C5949", "#937A5D", "#937A5D"],
+            "#284350": ["#4B3F3A", "#6C5949", "#6C5949", "#937A5D", "#937A5D", "#C8B48E"],
+            "#1B2E38": ["#302A2F", "#4B3F3A", "#4B3F3A", "#6C5949", "#6C5949", "#6C5949"],
+            "#15242D": ["#15242D", "#302A2F", "#302A2F", "#4B3F3A", "#4B3F3A", "#6C5949"],
+            "#415161": ["#415161", "#6C5949", "#6C5949", "#937A5D", "#937A5D", "#C8B48E"],
+            "#2B3140": ["#2B3140", "#302A2F", "#302A2F", "#4B3F3A", "#4B3F3A", "#6C5949"],
+            "#3A3F4E": ["#3A3F4E", "#4B3F3A", "#4B3F3A", "#6C5949", "#6C5949", "#937A5D"],
             "#1E2230": ["#1E2230", "#1E2230", "#302A2F", "#302A2F", "#302A2F", "#4B3F3A"],
-            "#56607A": ["#56607A", "#6A7182", "#6A7182", "#828C91", "#828C91", "#C8B48E"],
+            "#56607A": ["#56607A", "#937A5D", "#937A5D", "#C8B48E", "#C8B48E", "#E0CBA3"],
         },
         "cyan": {
+            "#213845": ["#284350", "#2D4A54", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
+            "#284350": ["#2D4A54", "#315E70", "#3B6379", "#5F828D", "#85A2AB", "#99AFBA"],
+            "#1B2E38": ["#213845", "#284350", "#2D4A54", "#315E70", "#3B6379", "#5F828D"],
+            "#15242D": ["#1B2E38", "#1B2E38", "#213845", "#213845", "#284350", "#315E70"],
             "#2B3140": ["#2B3140", "#213845", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
             "#3A3F4E": ["#3A3F4E", "#315E70", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
             "#1E2230": ["#1E2230", "#213845", "#213845", "#284350", "#315E70", "#3B6379"],
@@ -530,12 +562,19 @@ for _look in ("service", "server", "board"):
 LOOK_GEO["service"]["pool"] = {"cyan": [28.0, 26.0, 0.68, 1.0], "amber": [26.0, 22.0, 0.62, 1.0],
                                "violet": [28.0, 26.0, 0.5, 1.0], "pink": [28.0, 26.0, 0.5, 1.0]}
 LOOK_GEO["service"]["hang_pool"] = 7.0
+# (floor 6's gate round 1: "the server room barely glows on the floor: a small flat half-oval under
+# each cart, one step, no seam; darker and flatter than floor 5": the server room's pools are
+# Service's, deep and stepped, and its wall pieces' pools begin on the skirting)
+LOOK_GEO["server"]["pool"] = dict(LOOK_GEO["service"]["pool"])
+LOOK_GEO["server"]["hang_pool"] = 7.0
 # (and the seams of its cyan and amber a little wider than the other departments': three pixels of
 # the ordered pattern between two close steps of a pool, so its bands read as a falloff, not as
 # the rings of a target)
 LOOK_GEO["service"]["seams"] = dict(LOOK_GEO["service"]["seams"])
+LOOK_GEO["server"]["seams"] = dict(LOOK_GEO["server"]["seams"])
 for _h in ("cyan", "amber"):
     LOOK_GEO["service"]["seams"][_h] = [[round(t - 0.03, 3), round(t + 0.03, 3)] for t in LIGHT_STEPS]
+    LOOK_GEO["server"]["seams"][_h] = LOOK_GEO["service"]["seams"][_h]
 # (HR: the white and red screen gives no pool on the carpet: a tan one read as dirt)
 LOOK_GEO["hr"]["no_pool"] = ["props/screen-sus.png", "props/screen-sus-hit1.png", "props/screen-sus-hit2.png"]
 
@@ -571,7 +610,13 @@ SCREENS = {
     # rooms lack one strong glowing source": the kiosk of the back-wall row is the room's focal
     # light; a fifth number is the length of the cone it throws on the floor, as the way on's beam)
     "room/service/set.png": [[18, 8, "cyan", 0.8, 100]],
-    "room/server/workstation.png": [[28, 32, "cyan", 0.5], [86, 32, "cyan", 0.5]],
+    # (floor 6's gate round 1: "the rack pairs with LED rows cast nothing": each rack's front of
+    # status lights throws a faint cool strip on the floor in front of its foot, two pools side by
+    # side; the open cabinets' units a fainter one; the console of the set piece is the room's focal
+    # light, a cone as Service's kiosk throws)
+    "room/server/workstation.png": [[24, 50, "cyan", 0.6], [78, 50, "cyan", 0.6]],
+    "room/server/workstation-back.png": [[24, 50, "cyan", 0.4], [78, 50, "cyan", 0.4]],
+    "room/server/set.png": [[18, 5, "cyan", 0.8, 100]],
     "room/server/meeting-table.png": [[40, 8, "cyan", 0.8], [61, 6, "cyan", 0.8], [82, 8, "cyan", 0.8]],
     "room/server/copier-station.png": [[40, 29, "cyan", 0.4]],
     "room/server/planter.png": [[26, 10, "cyan", 0.4]],

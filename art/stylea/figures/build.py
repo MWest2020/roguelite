@@ -78,7 +78,7 @@ FIGURES.update({"de-consultant": "colleague", "de-accountmanager": "colleague", 
 SKIP.update({"de-consultant": ORANGE + AMBER, "de-accountmanager": ORANGE + AMBER, "de-loodgieter": ORANGE})
 # Phase 3 (floors 5-7): the CFO, the CTO, the CEO and the Big Printer (a copier on four stubby feet, walking by rule).
 FIGURES.update({"boss-cfo": "boss", "boss-cto": "boss", "boss-ceo": "boss", "boss-printer": "boss"})
-SKIP.update({"boss-cfo": ORANGE + AMBER, "boss-cto": ORANGE + AMBER, "boss-ceo": ORANGE + AMBER, "boss-printer": ORANGE + AMBER})
+SKIP.update({"boss-cfo": ORANGE + AMBER, "boss-cto": ORANGE + AMBER + ["#E9C46A"], "boss-ceo": ORANGE + AMBER, "boss-printer": ORANGE + AMBER})
 FACINGS = ["s", "d", "u"]
 # Columns past the sixteen of the first sheets (phase 1b, made by rule from the frames beside them):
 # 16 the way into the windup, 17 the windup's second hold drawing (it alternates with column 10
@@ -950,6 +950,11 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None, main=
                 l8[5] = 0
             l8 = [int(round(v / sp * f)) for v in l8]
             l8 = [v if v >= 2 else 0 for v in l8]
+            # (phase 3, f6 gate 2: fixes "mv_lift": {attack: {row or "all": {column: px}}} stands a drawing that many pixels
+            # off the floor, columns 0-9 of the move: the CTO stands on his drone's deck; the cell grows to hold it)
+            mlift = fx.get("mv_lift", {}).get(mid, {})
+            for k_, v_ in {**mlift.get("all", {}), **mlift.get(fac, {})}.items():
+                l8[int(k_)] = int(v_)
             # Where a pose stands: its body's middle over the foot point; fixes "move_foot" names a foot instead
             # (a charge: the rear foot stays where the windup's is).
             which = fx.get("move_foot", {}).get(mid)
@@ -969,8 +974,14 @@ def build_moves(fid, palette, cols, fx, target, check, fw=1.0, extra=None, main=
         sprites[mid], lifts[mid], mids[mid] = rows8, lift8, mid8
         print(f"  {name}: read at pitch {sp:.2f}, x{f:.2f} (head fit {best[0]:.2f})")
     NM = 10
-    half = max(int(np.ceil(max(mids[k][r][i], s.shape[1] - mids[k][r][i]))) for k, m in sprites.items() for r, row in enumerate(m) for i, s in enumerate(row)) + 1
-    top = max(s.shape[0] + lifts[k][r][i] for k, m in sprites.items() for r, row in enumerate(m) for i, s in enumerate(row)) + 1
+    # (phase 3, f6 code review M1: fixes "mv_pad": n, or [sides, top], gives the moves cell that many more pixels to the left
+    # and the right of the foot point and above it, for what the sheet ops draw past the read drawings: the CTO's ride
+    # pastes him onto the drone's deck and the drone's arm reaches past his side; the ops' points and boxes count from the
+    # foot point, so they keep their places. The width still rounds to a multiple of four, so the foot moves by twos.)
+    pad = fx.get("mv_pad", 0)
+    pad_x, pad_y = (int(pad), int(pad)) if isinstance(pad, (int, float)) else (int(pad[0]), int(pad[1]))
+    half = max(int(np.ceil(max(mids[k][r][i], s.shape[1] - mids[k][r][i]))) for k, m in sprites.items() for r, row in enumerate(m) for i, s in enumerate(row)) + 1 + pad_x
+    top = max(s.shape[0] + lifts[k][r][i] for k, m in sprites.items() for r, row in enumerate(m) for i, s in enumerate(row)) + 1 + pad_y
     cw, ch = (half * 2 + 3) // 4 * 4, (top + 1 + 3) // 4 * 4
     foot = (cw // 2, ch - 1)
     sheet = Image.new("RGBA", (cw * NM * len(sprites), ch * 3), (0, 0, 0, 0))
@@ -1019,9 +1030,9 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
     """Hand fixes on a finished sheet, as data (fixes "ops", in order). A cell is [row, column]; a box is [x0, y0, x1, y1]
     and a point [x, y], both counted from the cell's foot point (x to the right, y down: above the floor is negative),
     x1 and y1 not included.
-      {"op": "paste", "from": cell, "box": box, "to": cell or [cells], "at": point, "flip": bool, "under": bool, "only": bool}
+      {"op": "paste", "from": cell, "box": box, "to": cell or [cells], "at": point, "flip": bool, "under": bool, "only": bool, "colours": [...]}
           a piece of one cell laid in another with its top left at "at" ("under": only where nothing is drawn yet;
-          "only": only where something is drawn already); "at" may be left out (the same place)
+          "only": only where something is drawn already; "colours": only its pixels of those colours); "at" may be left out (the same place)
       {"op": "erase", "at": cell or [cells], "box": box, "colours": ["#RRGGBB", ...]}   (only those colours, when named)
       {"op": "move", "at": cell, "box": box, "by": [dx, dy]}     a piece moved inside its cell
       {"op": "stretch", "at": cell or [cells], "axis": "y"|"x", "line": n, "by": k}   phase 3: a whole-pixel squash or stretch
@@ -1034,13 +1045,17 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
           from yl down) under the upper body of another (its rows above yu, laid so that yu falls on yl), moved dx;
           "band": true takes the whole other drawing down to row "hips" and from there only the walk's legs, as wide as its feet
       {"op": "loose", "at": cell or [cells], "keep": n}          drops every piece not joined to the largest `n` (default 1)
+      {"op": "turn", "from_row": 1, "to_row": 0, "cols": "all", "at_x": x, "flank": n, "drop": [x, ...], "flank_map": {...},
+       "seam": {...}, "top": [...], "dx": n}   phase 3, f6: a box's side row from its front row by rule (a flank of n pixels
+          left of column at_x, its rows the face's own left edge through flank_map, the corner through seam; see the op)
       {"op": "lift", "at": cell or [cells], "line": y, "x": [x0, x1], "by": n, "fill": ["#RRGGBB", ...]}   phase 3: what is
           above row "line" between columns x0 and x1 lifted n pixels, the band it leaves filled (a lid that rises over
           the paper, the last colour at the bottom, ink at both ends)
-      {"op": "lean", "to": cell or [cells], "from": cell, "by": [dx, dy], "hip": y, "neck": y, "head_by": [dx, dy], "loose": [...]}
+      {"op": "lean", "to": cell or [cells], "from": cell, "by": [dx, dy], "hip": y, "neck": y, "head_by": [dx, dy], "loose": [...], "feet": y}
           phase 3: a drawing (of "from", else the cell's own) with what is above row "hip" (from the foot point) moved
           by [dx, dy] and the legs where they stand (sway(): a hanging hand and what it holds move with the arm); what is
-          above row "neck" moves "head_by" further (a head thrown back). A big figure's hit: a flinch, the prop in the hand
+          above row "neck" moves "head_by" further (a head thrown back). A big figure's hit: a flinch, the prop in the hand;
+          "feet": the soles' row when the drawing stands off the floor (the legs are what reaches it)
       {"op": "recolour", "at": cell or [cells], "box": box, "map": {"#from": "#to"}}
       {"op": "fill", "at": cell or [cells], "box": box, "colour": "#RRGGBB"}
       {"op": "cyan_eyes", "at": cell or [cells], "box": box}   phase 2: white eyes of a possessed drawing to the possessed cyan
@@ -1052,7 +1067,8 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
       {"op": "flip", "at": cell or [cells], "box": box}          a drawing mirrored left to right about the foot point (what
           is carried changes hands); with a box (it must lie evenly about the foot point) only that part
       {"op": "art", "at": cell or [cells], "pt": point, "rows": ["..ab", ...], "key": {"a": "#RRGGBB"}}   pixels drawn by
-          hand, the first row's first letter at "pt": "." leaves a pixel as it is, "_" takes it out, "#" is ink
+          hand, the first row's first letter at "pt": "." leaves a pixel as it is, "_" takes it out, "#" is ink; "under": true
+          draws only where nothing is drawn yet (a thing behind the figure)
       {"op": "shade", "at": cell or [cells], "box": box, "light": "#RRGGBB", "mid": "#RRGGBB", "grow": n}   the lit patch of
           a face (colour "light" on "mid") n rings larger (n > 0) or smaller (n < 0; "half": true takes only its lower and right edge): one skin ramp, lit as
           the stance is
@@ -1060,6 +1076,17 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
           a tail or a limb swung about the end that stays: the far end moves "by" pixels (across the box's length)
       {"op": "rot", "at": cell or [cells], "box": box, "pivot": point, "deg": a, "by": [dx, dy]}   a piece turned about a point
       {"op": "outline", "at": cell or [cells], "box": box}       ink laid round what an edit left bare
+      {"op": "dome", "at": cell or [cells], "box": box, "base": "#RRGGBB", "light": [...], "lit": 0.45, "wx": 1.0}   phase 3: a
+          round head of hair from behind in two flat steps: the speckled light pixels of its largest patch to the base, one
+          lit patch at its top left
+      {"op": "tendril", "at": cell or [cells], "box": box, "map": {"#from": "#to"}}   phase 3: the thin pixels (one or two
+          wide: not in a 3 x 3 opening of what is drawn) of those colours in the box recoloured: a tentacle drawn in a suit's colours
+      {"op": "garment", "at": cell(s) or "all", "map": {...}, "hip": 0.28, "neck": 0.7, "keep": [...], "keep_grow": 2,
+          "keep_below": 0.6, "keep_box": {"u": box, "u:12": box}}   phase 3: a clothing mass in a hue of its own: the colours
+          of "map" recoloured between the collar ("neck") and the hips ("hip"), shares of the way from the soles to the top of
+          the head (the highest row "wide" (9) pixels wide), the legs below keep theirs; above the collar only what joins the
+          mass below it (a raised sleeve, never a speck of hair); what is carried in the same colours is left: near a colour
+          of "keep" in the lower "keep_below" of the figure, or inside its "keep_box" (per row, or per "row:column")
       {"op": "eyes", "at": "all"}                                a white core in every flat glowing eye ("all": every cell)
       {"op": "plaque", "at": cell(s) or "all", "colours": [...], "shade": "#RRGGBB", "min": n, "rows": [...], "key": {...}, "above": y}
           phase 2: every flat light patch (its middle above row y of the foot point, when given) of those colours (a placard) of at least `min` pixels gets a shade step on its
@@ -1108,6 +1135,12 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                 dst = view(cell)[ty:ty + pc.shape[0], tx:tx + pc.shape[1]]
                 piece_c = pc
                 m = piece_c[..., 3] > 0
+                if "colours" in o:
+                    # (phase 3: only the piece's pixels of these colours, a tentacle off a drawing without what it lies on)
+                    mc = np.zeros_like(m)
+                    for c in o["colours"]:
+                        mc |= (piece_c[..., :3] == hx(c)).all(-1)
+                    m &= mc
                 if o.get("under"):
                     m &= dst[..., 3] == 0
                 if o.get("only"):
@@ -1253,7 +1286,8 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
             for cell in cells(o["to"]):
                 v = view(cell)
                 base = src if src is not None else v.copy()
-                v[:] = sway(base, hip_y, foot[1], loose_c, tuple(o["by"]), neck, tuple(o.get("head_by", (0, 0))))
+                # (phase 3, f6 gate 2: "feet", the soles' row from the foot point, for a drawing that stands off the floor)
+                v[:] = sway(base, hip_y, foot[1] + int(o.get("feet", 0)), loose_c, tuple(o["by"]), neck, tuple(o.get("head_by", (0, 0))))
         elif kind == "lift":
             # (phase 3, f5 gate g2: the Big Printer's paper_storm windup had no tell: its lid lifts and rattles over a
             # band of paper) what is above row "line" and inside columns "x" [x0, x1] (from the foot point, both
@@ -1276,6 +1310,89 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                     v[y, xa + 1:xb] = col + (255,)
                     v[y, xa] = INK + (255,)
                     v[y, xb] = INK + (255,)
+        elif kind == "turn":
+            # (phase 3, f6: the Big Printer's side row was another machine, a taller box on four long legs: every turn
+            # popped 5-8 px) a box's side row made from its front row by rule, so the three facings are one machine:
+            # the front drawing with the columns "drop" (from the foot point) taken out of its face (foreshortened), a
+            # flank "flank" pixels wide on the trailing (left) side, each row the colour of the face's own left edge
+            # (the lid, the bands, the base wrap round the corner), the corner a step darker ("seam" map, the lid's top
+            # surface has none), what is left of the body (an ear, a cable) and the near feet laid out with it, the far
+            # foot where the front's left foot stood; everything moved "dx" so the box keeps its middle. The heights,
+            # the feet and the soles are the front's, so a turn changes no height.
+            fr, tr = int(o.get("from_row", 1)), int(o.get("to_row", 0))
+            F = int(o["flank"])
+            drop = [foot[0] + int(d) for d in o.get("drop", [])]
+            seam_map = {hx(a): hx(b) for a, b in o.get("seam", {}).items()}
+            flank_map = {hx(a): hx(b) for a, b in o.get("flank_map", {}).items()}
+            xs0 = foot[0] + int(o["at_x"])
+            top_c = [hx(c) for c in o.get("top", [])]
+            dx = int(o.get("dx", 0))
+            cs = range(px.shape[1] // cw) if o.get("cols", "all") == "all" else o["cols"]
+            for c in cs:
+                src = view([fr, c])
+                keep = [x for x in range(cw) if x not in drop]
+                S = np.zeros((ch, cw + F + 4, 4), px.dtype)
+                S[:, :len(keep)] = src[:, keep]
+                xs = xs0
+                mx = foot[0] - sum(1 for d in drop if d < foot[0])     # the middle column after the drops
+                O = np.zeros_like(S)
+                solid = S[..., 3] > 0
+                is_ink = solid & (S[..., 0] == INK[0]) & (S[..., 1] == INK[1]) & (S[..., 2] == INK[2])
+                body = [y for y in range(ch) if solid[y, mx]]
+                top_b = min(body) if body else ch
+                bot_b = max(body) if body else -1
+                for y in range(ch):
+                    row = S[y]
+                    if top_b <= y <= bot_b and solid[y, mx]:
+                        # the face's left edge in this row: the first drawn pixel from the seam column on (a rounded lid
+                        # corner starts a few columns in); its first interior colours give the flank's colour
+                        j = next((k for k in range(0, 6) if solid[y, xs + k]), None)
+                        if j is None:
+                            O[y, :xs] = row[:xs]
+                            O[y, xs + F:xs + F + cw - xs] = row[xs:cw]
+                            continue
+                        e = xs + j
+                        if is_ink[y, mx]:
+                            col = INK
+                        else:
+                            inner = [tuple(row[x, :3]) for x in range(e + 1, e + 5) if solid[y, x] and not is_ink[y, x]]
+                            col = max(set(inner), key=inner.count) if inner else INK
+                        O[y, :e + 1] = row[:e + 1]
+                        fc = flank_map.get(col, col)
+                        O[y, e + 1:e + 1 + F] = fc + (255,)
+                        O[y, e + 1 + F:e + 1 + F + cw - e - 1] = row[e + 1:cw]
+                        O[y, e + F] = seam_map.get(col, col) + (255,)
+                        if col in top_c:
+                            # (the lid's top runs on round the corner: the face's own rounded corner and its shading go)
+                            for x in range(e + 1 + F, e + 4 + F):
+                                if O[y, x, 3] and tuple(O[y, x, :3]) != col and sum(O[y, x, :3]) < 600:
+                                    O[y, x, :3] = col
+                    elif y > bot_b:
+                        # feet: the far foot where the front's left foot stood, the near ones moved out with the face
+                        O[y, :mx] = row[:mx]
+                        sh = row[xs:cw]
+                        m = sh[..., 3] > 0
+                        O[y, xs + F:xs + F + sh.shape[0]][m] = sh[m]
+                    else:
+                        O[y, :xs] = row[:xs]
+                        O[y, xs + F:xs + F + cw - xs] = row[xs:cw]
+                # the flank's own outline below it (the base's bottom edge), where the rows above left it open
+                for x in range(xs, xs + F + 1):
+                    ys = np.where(O[:, x, 3] > 0)[0]
+                    ys = ys[ys <= bot_b] if len(ys) else ys
+                    if len(ys) and ys.max() + 1 < ch and O[ys.max() + 1, x, 3] == 0:
+                        O[ys.max() + 1, x] = INK + (255,)
+                # (f6 code review L1: what "dx" or the flank would push past the cell is an error, not a silent crop)
+                lost_l, lost_r = O[:, :max(0, -dx), 3], O[:, max(0, cw - dx):, 3]
+                assert not lost_l.any() and not lost_r.any(), (
+                    f"turn: cell [{tr}, {c}] would lose {int((lost_l > 0).sum())} px on the left and {int((lost_r > 0).sum())} "
+                    f"on the right (dx {dx}, flank {F}, cell {cw} wide): change dx or flank")
+                out = np.zeros_like(src)
+                for x in range(cw):
+                    sx = x - dx
+                    if 0 <= sx < O.shape[1]:
+                        out[:, x] = O[:, sx]
+                view([tr, c])[:] = out
         elif kind == "loose":
             for cell in cells(o["at"]):
                 v = view(cell)
@@ -1290,6 +1407,51 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                 part = view(cell)[y0:y1, x0:x1]
                 for a_, b_ in o["map"].items():
                     part[..., :3][(part[..., :3] == hx(a_)).all(-1) & (part[..., 3] > 0)] = hx(b_)
+        elif kind == "garment":
+            # (phase 3, floor 6 gate 1: the Programmer was grey hair, grey jumper and grey trousers, in the stage-2 skin
+            # grey-teal too, on the server room's slate floor: one clothing mass in a hue of its own) the colours of "map"
+            # recoloured above the hips, the legs below them keep theirs. The hips lie "hip" (a share) of the way from the
+            # soles to the top of the head, the highest row at least "wide" pixels wide (a raised fist or prop does not
+            # count, a crouch has its hips lower). What is carried in the same colours is left: every pixel within
+            # "keep_grow" of a colour of "keep" (the keyboard's own greys) in the lower "keep_below" of the figure
+            fr = float(o.get("hip", 0.28))
+            wide = int(o.get("wide", 9))
+            mp = [(hx(a_), hx(b_)) for a_, b_ in o["map"].items()]
+            for cell in cells(o["at"]):
+                v = view(cell)
+                a = v[..., 3] > 0
+                rows_w = np.where(a.sum(1) >= wide)[0]
+                if not len(rows_w):
+                    continue
+                tall = foot[1] - rows_w.min()
+                go = a & ~(v[..., :3] == INK).all(-1)
+                go[int(round(foot[1] - fr * tall)):] = False
+                if o.get("keep"):
+                    kp = np.zeros_like(a)
+                    for c in o["keep"]:
+                        kp |= a & (v[..., :3] == hx(c)).all(-1)
+                    kp[:int(round(foot[1] - float(o.get("keep_below", 0.6)) * tall))] = False
+                    if kp.any():
+                        kp = ndi.binary_dilation(kp, iterations=int(o.get("keep_grow", 2)))
+                    go &= ~kp
+                kb = o.get("keep_box", {})
+                kb = kb.get(f"{'sdu'[cell[0]]}:{cell[1]}", kb.get("sdu"[cell[0]]))
+                if kb:
+                    y0, y1, x0, x1 = box_of(kb)
+                    go[y0:y1, x0:x1] = False
+                if "neck" in o:
+                    # (above the collar only what joins the jumper below it: a raised sleeve, never a grey speck of hair,
+                    # a lens's rim or a tentacle's tip)
+                    ny = int(round(foot[1] - float(o["neck"]) * tall))
+                    cm = np.zeros_like(a)
+                    for a_, _ in mp:
+                        cm |= go & (v[..., :3] == a_).all(-1)
+                    lab, _ = ndi.label(cm)
+                    joined = set(np.unique(lab[ny:])) - {0}
+                    go[:ny] &= np.isin(lab[:ny], list(joined))
+                for a_, b_ in mp:
+                    m = go & (v[..., :3] == a_).all(-1)
+                    v[..., :3][m] = b_
         elif kind == "cyan_eyes":
             # (phase 2: a possessed drawing whose eyes came white: the two highest small pieces of "colours" (eye whites and
             # greys, a glint of cyan) set in skin get the possessed cyan, their top row "light", the rest "glow"; teeth lie
@@ -1434,6 +1596,9 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                     for i, chr_ in enumerate(line):
                         y, x = foot[1] + o["pt"][1] + j, foot[0] + o["pt"][0] + i
                         if chr_ == "." or not (0 <= y < ch and 0 <= x < cw):
+                            continue
+                        # (phase 3, f6 gate 2: "under": only where nothing is drawn yet, a thing behind the figure)
+                        if o.get("under") and v[y, x, 3]:
                             continue
                         v[y, x] = (0, 0, 0, 0) if chr_ == "_" else key[chr_]
         elif kind == "shade":
@@ -1707,6 +1872,46 @@ def sheet_ops(px, ops, cw, ch, foot, other=None):
                     pale = blob & ~core & (np.roll(core, -1, 0) | np.roll(core, -1, 1))
                     v[pale] = (0xA8, 0xF0, 0xFF, 255)
                     v[core] = (0xFF, 0xFF, 0xFF, 255)
+        elif kind == "dome":
+            # (phase 3, f7 pre-gate: the CEO's grey hair from behind was a band of speckled highlights) in the box, the largest
+            # patch (4-connected) of "base" and "light" colours: its "light" pixels go to "base", then the patch's top-left
+            # part, a pixel in from its edge (x and y shares of its size adding up to under "lit"), takes "light"[0]: one lit
+            # patch, as the light falls from the top left
+            for cell in cells(o["at"]):
+                y0, y1, x0, x1 = box_of(o["box"])
+                v = view(cell)
+                part = v[y0:y1, x0:x1]
+                base = hx(o["base"])
+                lights = [hx(c) for c in o["light"]]
+                m = (part[..., 3] > 0) & ((part[..., :3] == base).all(-1) | np.any([(part[..., :3] == c).all(-1) for c in lights], 0))
+                lab, n = ndi.label(m)
+                if n == 0:
+                    continue
+                big = lab == (int(np.argmax(ndi.sum(m, lab, range(1, n + 1)))) + 1)
+                if big.sum() < int(o.get("min", 40)):
+                    continue
+                lit_m = big & np.any([(part[..., :3] == c).all(-1) for c in lights], 0)
+                part[..., :3][lit_m] = base
+                ys, xs = np.where(big)
+                inner = ndi.binary_erosion(big, np.ones((3, 3), bool))
+                fy_ = (np.arange(part.shape[0])[:, None] - ys.min()) / max(ys.max() - ys.min(), 1)
+                fx_ = (np.arange(part.shape[1])[None, :] - xs.min()) / max(xs.max() - xs.min(), 1)
+                spot = inner & (fx_ * float(o.get("wx", 1.0)) + fy_ < float(o.get("lit", 0.45)))
+                part[..., :3][spot] = lights[0]
+        elif kind == "tendril":
+            # (phase 3, f7 pre-gate: drawings whose tentacles came in the suit's navy, so the possession's cyan never
+            # reached them) in the box, the pixels of the map's colours that are thin (not in the opening of what is drawn,
+            # ink left out, by a 3 x 3 square: a tentacle one or two pixels wide, never the suit's bulk) take the map
+            for cell in cells(o["at"]):
+                y0, y1, x0, x1 = box_of(o["box"])
+                v = view(cell)
+                a = (v[..., 3] > 0) & ~(v[..., :3] == INK).all(-1)
+                thin = a & ~ndi.binary_opening(a, np.ones((3, 3), bool))
+                box = np.zeros_like(a)
+                box[y0:y1, x0:x1] = True
+                for c_from, c_to in o["map"].items():
+                    mm = thin & box & (v[..., :3] == hx(c_from)).all(-1)
+                    v[..., :3][mm] = hx(c_to)
         elif kind == "outline":
             # (after a piece was moved: every drawn pixel that touches nothing on one of its four sides and is not ink
             # gets ink laid outside it, where there is room)
@@ -2445,6 +2650,25 @@ def grow_figure(fid, meta):
                 meta["moves"][attack]["hand"] = h
 
 
+def cut_cells(fid, meta):
+    """(phase 3, f6 code review M1/L1) A drawing that fits its cell has nothing but its outline, or nothing, on the cell's
+    border; a pixel of any other colour there is a drawing cut by the cell's edge (a head's top, a drone's arm, a tray).
+    Checks the figure's own sheets (main and moves, as build.py wrote them). Returns [(sheet, row, column, edges)],
+    edges "T", "L", "R", "B" for the top, left, right and bottom border."""
+    found = []
+    sheets = [(meta["sheet"], meta["cell"])] + [(mv["sheet"], mv["cell"]) for mv in (meta.get("moves") or {}).values()]
+    for rel, (cw, ch) in dict(sheets).items():
+        px = np.asarray(Image.open(OUT / rel).convert("RGBA"))
+        col = (px[..., 3] > 0) & ~((px[..., 0] == INK[0]) & (px[..., 1] == INK[1]) & (px[..., 2] == INK[2]))
+        for r in range(px.shape[0] // ch):
+            for c in range(px.shape[1] // cw):
+                m = col[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw]
+                edges = "".join(e for e, b in (("T", m[0]), ("L", m[:, 0]), ("R", m[:, -1]), ("B", m[-1])) if b.any())
+                if edges:
+                    found.append((rel, r, c, edges))
+    return found
+
+
 def write_check(fid, sheet, meta, out):
     out.mkdir(parents=True, exist_ok=True)
     cw, ch = meta["cell"]
@@ -2550,9 +2774,18 @@ def main():
         bad = sum(drift.check(fid, data["figures"][fid]) for fid in order if fid in data["figures"] and "group" not in data["figures"][fid])
         bad += sum(drift.check(fid, m) for fid, m in parts_meta.items())
         print("drift: %d frame(s) flagged" % bad if bad else "drift: clean")
+    # (phase 3, f6 code review M1: three drawings went out cut by their cell and nothing said so) a coloured pixel on a
+    # cell's top, left or right border fails the build; on the bottom border (the foot line, where a thing laid on the
+    # floor may end) it is reported only
+    cut = [x for fid in order if fid in data["figures"] for x in cut_cells(fid, data["figures"][fid])]
+    for rel, r, c, edges in cut:
+        print(f"CUT {rel} cell [{r}, {c}]: a coloured pixel on its border ({edges}){'' if set(edges) - {'B'} else ', bottom only: reported'}")
+    hard = [x for x in cut if set(x[3]) - {"B"}]
     for gid in group_mod.GROUPS:
         if gid in order:
             group_mod.remove_parts(data, gid)
+    if hard:
+        raise SystemExit(f"build: {len(hard)} cell(s) cut by their border (CUT above); give the drawing room (fixes mv_pad, an op's dx)")
     if check and bad:
         raise SystemExit(1)
 

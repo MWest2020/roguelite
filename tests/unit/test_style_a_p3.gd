@@ -435,6 +435,48 @@ func test_a_boss_shot_down_the_screen_is_over_the_figures() -> void:
 	await _stop(main)
 
 
+## Floor 6's gate round 2 ("bursts spawn as a clump over the thrower's body"): a slam's ring of six
+## leaves its thrower's body as a ring, every shot dealt out along its own flight, not a knot at the
+## hand; next to the hero the shot flying at him keeps less of its lead than the one flying away.
+func test_a_ring_of_six_leaves_the_body_as_a_ring() -> void:
+	var main = await _start({"god_mode": true})
+	var sim: CoreSim = main.sim
+	main._started = true
+	main._hud.waiting = false
+	var t := _def(main, "de_consultant")
+	if not check(t >= 0, "the Consultant is there"):
+		await _stop(main)
+		return
+	for e in sim.enemies.count:
+		sim.enemies.alive[e] = 0
+	var k := F.add_enemy(sim, sim.player_pos + Vector2(0, -200), t)
+	await tree.process_frame
+	await tree.process_frame
+	var at: Vector2 = sim.enemies.pos[k]
+	sim.eshots.clear()
+	for j in 6:
+		sim.eshots.add(at + Vector2.DOWN.rotated(TAU * j / 6.0) * 9.0, Vector2.DOWN.rotated(TAU * j / 6.0) * 90.0, 0, 1.0, t)
+	var out: Dictionary = main._a_release()
+	var dealt := 0
+	for j in 6:
+		var s: Vector2 = out.get(j, Vector2.ZERO)
+		if s.dot((sim.eshots.vel[j] as Vector2).normalized()) * GameView.A_K >= 6.0:
+			dealt += 1
+	check(dealt == 6, "every shot of the ring dealt out along its own flight (%d of 6)" % dealt)
+	# (the hero right in front of him: the shot thrown down at him keeps less than the one going up)
+	# (each shot fired a step out along its own line, as the Core fires a ring: its own key)
+	sim.enemies.pos[k] = sim.player_pos + Vector2(0, -36)
+	at = sim.enemies.pos[k]
+	sim.eshots.clear()
+	for j in 6:
+		sim.eshots.add(at + Vector2.DOWN.rotated(TAU * j / 6.0) * 9.0, Vector2.DOWN.rotated(TAU * j / 6.0) * 90.0, 0, 1.0, t)
+	out = main._a_release()
+	var down: Vector2 = out.get(0, Vector2.ZERO)
+	var up: Vector2 = out.get(3, Vector2.ZERO)
+	check(up.length() * GameView.A_K >= 6.0 and down.length() < up.length(), "at the hero %.1f, away from him %.1f (alive %d)" % [down.length(), up.length(), sim.enemies.alive[k]])
+	await _stop(main)
+
+
 ## Code review 4, M1: the Picket Line's shot thrown down at a hero in front is over the figures from
 ## its first frame; one flying sideways through the file, inside the group, is under them.
 func test_the_picket_lines_shots_down_are_over_the_figures() -> void:

@@ -5137,6 +5137,16 @@ var _a_shot_over := {}
 var _a_behind := {}
 ## Phase 3: per young shot's key (_a_release) the id of the colleague that threw it.
 var _a_rel_who := {}
+## Floor 6's gate round 2: the keys of the young shots of a small ring (A_RING_MIN to seven shots
+## round the body, a slam's ring of six), dealt out to the edge of their thrower's drawing.
+var _a_rel_ring := {}
+## The fewest shots, spread over 250 degrees and more, that leave the body as a ring (not a fan).
+const A_RING_MIN := 5
+## Buffer pixels a small ring's shot is dealt out at most, to the edge of its thrower's drawing.
+const A_RING_LEAD_MAX := 24.0
+## Buffer pixels across from a ring shot's line within which the hero is in its way (his half width
+## and the shot's, with air): only such a shot's lead is fitted short of him.
+const A_RING_HERO_SIDE := 22.0
 
 
 ## Phase 3: whether world point `p` lies inside the drawing of enemy slot `k` (figure `fid`): its
@@ -5148,6 +5158,32 @@ func _a_inside(k: int, p: Vector2, fid: String) -> bool:
 	# (the drawing's feet: the sprite stands FEET layout units under the Core's position, code review 2 L1)
 	var feet: Vector2 = sim.enemies.pos[k] + Vector2(0, FEET / GameView.SCALE)
 	return absf(p.x - feet.x) <= half and p.y <= feet.y + 6.0 and p.y >= feet.y - tall
+
+
+## Floor 6's gate round 2: buffer pixels from world point `at` along `dir` to the edge of the drawing
+## of enemy slot `k` (figure `fid`; its body, the cell's middle three fifths across, its height
+## above the feet), A_RING_LEAD_MAX at most; 0 when `at` is outside it.
+func _a_ring_lead(k: int, fid: String, at: Vector2, dir: Vector2) -> float:
+	var m: Dictionary = _afig.meta(fid)
+	var half := float((m.get("cell", [48, 56]) as Array)[0]) * 0.5 * 1.5 * 0.6
+	var tall := float(m.get("height", 50)) * 1.5
+	var feet: Vector2 = sim.enemies.pos[k] + Vector2(0, FEET / GameView.SCALE)
+	var x0 := feet.x - half
+	var x1 := feet.x + half
+	var y0 := feet.y - tall
+	var y1 := feet.y + 6.0
+	if at.x < x0 or at.x > x1 or at.y < y0 or at.y > y1:
+		return 0.0
+	var t := INF
+	if absf(dir.x) > 0.001:
+		t = minf(t, ((x1 - at.x) if dir.x > 0.0 else (at.x - x0)) / absf(dir.x))
+	if absf(dir.y) > 0.001:
+		t = minf(t, ((y1 - at.y) if dir.y > 0.0 else (at.y - y0)) / absf(dir.y))
+	if t == INF:
+		return 0.0
+	return minf(t * GameView.SCALE * GameView.A_K + 2.0, A_RING_LEAD_MAX)
+
+
 ## Ticks a boss's extra move shows its `recover` drawing after the blow.
 const A_MOVE_BACK := 6
 ## World units a tick from which a blow carries its figure (a pounce, a dash): it faces that way.
@@ -5807,6 +5843,7 @@ func _a_release() -> Dictionary:
 	if sim.tick < _a_rel_tick:
 		_a_rel_cache.clear()
 		_a_rel_who.clear()
+		_a_rel_ring.clear()
 		_a_rel_slot.clear()
 	_a_rel_tick = sim.tick
 	var es := sim.eshots
@@ -5905,6 +5942,32 @@ func _a_release() -> Dictionary:
 		# eight and more is dealt as a fan; only a ring round the body, 250 degrees and more, keeps the
 		# older rule, and stays under its thrower while inside its drawing, the Printer's paper storm)
 		var ringed := order.size() >= 8 and gap * (order.size() - 1) >= 250.0
+		# (floor 6's gate round 2: "bursts spawn as a clump over the thrower's body; for 3-4 frames a
+		# colleague disappears behind his own shots": a slam's ring of six, 60 degrees apart, was
+		# dealt as a fan from the hand, all six in a knot on the chest. A ring of A_RING_MIN to seven
+		# round the body leaves it as a ring: each shot dealt out along its own flight to the edge
+		# of its thrower's drawing (A_RING_LEAD_MAX at most), held and let go as a fan's lead is, so it
+		# is never shown later than it is; a shot flying at the hero fitted short of him (ahead_fit),
+		# and under the figures while it is still drawn inside the drawing, never near the hero, rule 8)
+		if not ringed and order.size() >= A_RING_MIN and gap >= 1.0 and gap * (order.size() - 1) >= 250.0:
+			for j in order.size():
+				var i: int = order[j]
+				var dir_r := (es.vel[i] as Vector2).normalized()
+				var at_r: Vector2 = es.pos[i] - es.vel[i] * es.age[i]
+				var lead_r := _a_ring_lead(k, fid, at_r, dir_r)
+				# (a shot of the ring whose line passes the hero keeps only as much of its lead as lets its
+				# picture land on the true shot short of him, ahead_fit; one flying away or past him keeps
+				# it all: a ring round a colleague next to the hero still leaves his body)
+				var to_hero: Vector2 = sim.player_pos - at_r
+				var along_h := to_hero.dot(dir_r)
+				var side_h := (to_hero - dir_r * along_h).length() * GameView.SCALE * GameView.A_K
+				if along_h > 0.0 and side_h < A_RING_HERO_SIDE:
+					lead_r *= StyleShots.ahead_fit(along_h * GameView.SCALE, es.vel[i].length() * GameView.SCALE, lead_r / GameView.A_K)
+				_a_rel_cache[keys[i]] = [Vector2.ZERO, lead_r]
+				_a_rel_slot[keys[i]] = j
+				_a_rel_who[keys[i]] = en.id[k]
+				_a_rel_ring[keys[i]] = true
+			continue
 		if ringed or gap < 1.0:
 			for j in order.size():
 				_a_rel_cache[keys[order[j]]] = []
@@ -5972,6 +6035,14 @@ func _a_release() -> Dictionary:
 		# one thrown down the screen, at a hero in front, leaves the hand in front of the body and is
 		# over the figures from its first frame, as phase 1d decided)
 		var who := int(_a_rel_who.get(keys[i], -1))
+		# (a small ring's shot: under the figures while it is drawn inside its thrower's drawing, as a
+		# ring's is, whoever threw it; enemy() keeps it over near the hero)
+		if _a_rel_ring.has(keys[i]):
+			var rk2 := en.slot_of(who) if who >= 0 else -1
+			if rk2 >= 0 and en.type[rk2] < _afig_ids.size() and _afig_ids[en.type[rk2]] != "" \
+					and _a_inside(rk2, es.pos[i] + (out[i] as Vector2) / GameView.SCALE, _afig_ids[en.type[rk2]]):
+				_a_wall_under[i] = true
+			continue
 		# (f4 gate 3: a group's shots, the Picket's slogans through the file, any way they fly: the
 		# speaker stands among the others, his megaphone in front of no one in particular)
 		var tk_who := en.slot_of(who) if who >= 0 else -1
@@ -6014,6 +6085,7 @@ func _a_release() -> Dictionary:
 			if at < old or at > sim.tick:
 				_a_rel_cache.erase(key)
 				_a_rel_who.erase(key)
+				_a_rel_ring.erase(key)
 	if _a_rel_slot.size() > 512:
 		var gone := sim.tick - 10 * CoreSim.TICKS_PER_SECOND
 		for key in _a_rel_slot.keys():

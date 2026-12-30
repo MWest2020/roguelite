@@ -1,0 +1,1842 @@
+{
+ "note": "phase 3 (floor 7, 30 Dec 2026): the CEO carries one golf club in his RIGHT hand, resting on his right shoulder, in every drawing but the swing (both hands) (mirror_du false; that arm does not swing in the front and back walks).",
+ "rig": {
+  "rows": [
+   "s",
+   "d",
+   "u"
+  ],
+  "hip": 18,
+  "A": 6,
+  "w": [
+   6.0,
+   4.6
+  ],
+  "joint": -2,
+  "raise": 1.6,
+  "arm_w": 5,
+  "ready_own_legs": true,
+  "edge": "#56607A",
+  "toe": "#6A7182",
+  "still_d": "L",
+  "still_u": "R"
+ },
+ "meta": {
+  "mirror_du": false
+ },
+ "head_from_idle": [
+  "s"
+ ],
+ "grow": {
+  "rows": [
+   8,
+   16,
+   26,
+   34
+  ],
+  "_doc": "a boss a third taller than a colleague (68 px against 49-50), rows doubled in the legs and the body, never the head (build.py grow_figure)"
+ },
+ "ops": [
+  {
+   "tag": "club-keynote",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    0,
+    15
+   ],
+   "to": [
+    0,
+    17
+   ]
+  },
+  {
+   "tag": "club-keynote",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    1,
+    15
+   ],
+   "to": [
+    1,
+    17
+   ]
+  },
+  {
+   "tag": "club-keynote",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    2,
+    15
+   ],
+   "to": [
+    2,
+    17
+   ]
+  },
+  {
+   "tag": "no-cyan",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     0,
+     25
+    ],
+    [
+     0,
+     26
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     15
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     18
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ],
+    [
+     1,
+     25
+    ],
+    [
+     1,
+     26
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     2,
+     25
+    ],
+    [
+     2,
+     26
+    ]
+   ],
+   "box": [
+    -40,
+    -47,
+    40,
+    0
+   ],
+   "map": {
+    "#2DE2C4": "#828C91",
+    "#12A5B0": "#53595E"
+   },
+   "_doc": "stray pixels of the possession's cyan on the club and the back (only the eyes glow)"
+  },
+  {
+   "tag": "no-cyan",
+   "sheet": "moves",
+   "op": "recolour",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     0,
+     19
+    ],
+    [
+     0,
+     20
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     24
+    ],
+    [
+     0,
+     25
+    ],
+    [
+     0,
+     26
+    ],
+    [
+     0,
+     27
+    ],
+    [
+     0,
+     28
+    ],
+    [
+     0,
+     29
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     1,
+     6
+    ],
+    [
+     1,
+     7
+    ],
+    [
+     1,
+     8
+    ],
+    [
+     1,
+     9
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     15
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     18
+    ],
+    [
+     1,
+     19
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ],
+    [
+     1,
+     25
+    ],
+    [
+     1,
+     26
+    ],
+    [
+     1,
+     27
+    ],
+    [
+     1,
+     28
+    ],
+    [
+     1,
+     29
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     2,
+     25
+    ],
+    [
+     2,
+     26
+    ],
+    [
+     2,
+     27
+    ],
+    [
+     2,
+     28
+    ],
+    [
+     2,
+     29
+    ]
+   ],
+   "box": [
+    -40,
+    -47,
+    40,
+    0
+   ],
+   "map": {
+    "#2DE2C4": "#828C91",
+    "#12A5B0": "#53595E"
+   }
+  },
+  {
+   "tag": "p3f7-hit",
+   "op": "lean",
+   "to": [
+    0,
+    13
+   ],
+   "from": [
+    0,
+    8
+   ],
+   "by": [
+    -2,
+    1
+   ],
+   "hip": -26,
+   "neck": -40,
+   "head_by": [
+    -1,
+    0
+   ],
+   "_doc": "(phase 3, f7 pre-gate: the floor-5 lesson) the hit is a flinch from the ready stance with the club on his shoulder in his right hand (the recoil flung the club up with both arms, the stagger dropped it)"
+  },
+  {
+   "tag": "p3f7-hit",
+   "op": "lean",
+   "to": [
+    1,
+    13
+   ],
+   "from": [
+    1,
+    8
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "hip": -26,
+   "neck": -40,
+   "head_by": [
+    0,
+    0
+   ]
+  },
+  {
+   "tag": "p3f7-hit",
+   "op": "lean",
+   "to": [
+    2,
+    13
+   ],
+   "from": [
+    2,
+    8
+   ],
+   "by": [
+    0,
+    2
+   ],
+   "hip": -26
+  },
+  {
+   "tag": "p3f7-hit",
+   "op": "lean",
+   "to": [
+    0,
+    22
+   ],
+   "from": [
+    0,
+    8
+   ],
+   "by": [
+    -1,
+    1
+   ],
+   "hip": -26
+  },
+  {
+   "tag": "p3f7-hit",
+   "op": "lean",
+   "to": [
+    1,
+    22
+   ],
+   "from": [
+    1,
+    8
+   ],
+   "by": [
+    1,
+    1
+   ],
+   "hip": -26
+  },
+  {
+   "tag": "p3f7-hit",
+   "op": "lean",
+   "to": [
+    2,
+    22
+   ],
+   "from": [
+    2,
+    8
+   ],
+   "by": [
+    -1,
+    1
+   ],
+   "hip": -26
+  },
+  {
+   "tag": "p3f7-driver",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     19
+    ]
+   ],
+   "box": [
+    -20,
+    -14,
+    -10,
+    0
+   ],
+   "map": {
+    "#6A7182": "#C4C8CC",
+    "#415161": "#828C91",
+    "#3A3F4E": "#677072",
+    "#2B3140": "#53595E",
+    "#1E2230": "#302A2F",
+    "#213845": "#302A2F",
+    "#284350": "#53595E"
+   },
+   "_doc": "the drive's club head at the bottom of the swing (front) came in the suit's navy: the club's own greys (it went gold with the suit in the late phase)"
+  },
+  {
+   "tag": "p3f7-keynote",
+   "sheet": "moves",
+   "op": "flip",
+   "at": [
+    [
+     2,
+     15
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ]
+   ],
+   "_doc": "keynote_ring from behind held the club up in his left hand (the picture's left): mirrored, so it stays in his right"
+  },
+  {
+   "tag": "p3f7-keynote",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    0,
+    10
+   ],
+   "to": [
+    0,
+    18
+   ],
+   "_doc": "keynote_ring's follow-through came as a smaller, stooped man on a cane (and from the front with the club in his left hand): the arms come down to the club planted like a cane, the windup's own pose, so the blow settles back into it"
+  },
+  {
+   "tag": "p3f7-keynote",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    1,
+    10
+   ],
+   "to": [
+    1,
+    18
+   ]
+  },
+  {
+   "tag": "p3f7-keynote",
+   "sheet": "moves",
+   "op": "cell",
+   "from": [
+    2,
+    10
+   ],
+   "to": [
+    2,
+    18
+   ]
+  },
+  {
+   "tag": "p3f7-tentacles",
+   "sheet": "moves",
+   "op": "tendril",
+   "at": [
+    [
+     0,
+     10
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     0,
+     12
+    ],
+    [
+     0,
+     13
+    ],
+    [
+     0,
+     14
+    ],
+    [
+     0,
+     15
+    ],
+    [
+     0,
+     16
+    ],
+    [
+     0,
+     17
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     1,
+     11
+    ],
+    [
+     1,
+     12
+    ],
+    [
+     1,
+     13
+    ],
+    [
+     1,
+     14
+    ],
+    [
+     1,
+     15
+    ],
+    [
+     1,
+     16
+    ],
+    [
+     1,
+     17
+    ],
+    [
+     1,
+     18
+    ],
+    [
+     0,
+     29
+    ],
+    [
+     1,
+     29
+    ],
+    [
+     2,
+     29
+    ]
+   ],
+   "box": [
+    -24,
+    -58,
+    24,
+    -40
+   ],
+   "map": {
+    "#56607A": "#75617F",
+    "#6A7182": "#75617F",
+    "#415161": "#75617F",
+    "#3A3F4E": "#483B58",
+    "#2B3140": "#483B58",
+    "#1E2230": "#483B58"
+   },
+   "_doc": "keynote_ring's windup and blow (side, front) and reorg's way back up drew the tentacles in the suit's navy, so they never took the possession's cyan: their thin pixels round the collar to the tentacles' colours"
+  },
+  {
+   "tag": "p3f7-reorg",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    0,
+    29
+   ],
+   "box": [
+    -24,
+    -60,
+    24,
+    -38
+   ],
+   "to": [
+    0,
+    28
+   ],
+   "under": true,
+   "colours": [
+    "#75617F",
+    "#483B58"
+   ],
+   "_doc": "reorg's follow-through (the picture's own) came without the tentacles: theirs from the way back up, behind him (they go the possession's cyan with the stage-2 skin)"
+  },
+  {
+   "tag": "p3f7-reorg",
+   "sheet": "moves",
+   "op": "outline",
+   "at": [
+    0,
+    28
+   ],
+   "box": [
+    -26,
+    -62,
+    26,
+    -36
+   ]
+  },
+  {
+   "tag": "p3f7-reorg",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    1,
+    29
+   ],
+   "box": [
+    -24,
+    -60,
+    24,
+    -38
+   ],
+   "to": [
+    1,
+    28
+   ],
+   "under": true,
+   "colours": [
+    "#75617F",
+    "#483B58"
+   ]
+  },
+  {
+   "tag": "p3f7-reorg",
+   "sheet": "moves",
+   "op": "outline",
+   "at": [
+    1,
+    28
+   ],
+   "box": [
+    -26,
+    -62,
+    26,
+    -36
+   ]
+  },
+  {
+   "tag": "p3f7-reorg",
+   "sheet": "moves",
+   "op": "paste",
+   "from": [
+    2,
+    29
+   ],
+   "box": [
+    -24,
+    -60,
+    24,
+    -38
+   ],
+   "to": [
+    2,
+    28
+   ],
+   "under": true,
+   "colours": [
+    "#75617F",
+    "#483B58"
+   ]
+  },
+  {
+   "tag": "p3f7-reorg",
+   "sheet": "moves",
+   "op": "outline",
+   "at": [
+    2,
+    28
+   ],
+   "box": [
+    -26,
+    -62,
+    26,
+    -36
+   ]
+  },
+  {
+   "tag": "p3f7-hair",
+   "op": "dome",
+   "at": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     2,
+     25
+    ],
+    [
+     2,
+     26
+    ]
+   ],
+   "box": [
+    -14,
+    -70,
+    14,
+    -50
+   ],
+   "base": "#99AFBA",
+   "light": [
+    "#C4C8CC",
+    "#DCE6EC"
+   ],
+   "lit": 0.5,
+   "_doc": "his grey hair from behind was a band of speckled highlights across the crown: the hair's light grey, one lit patch at the top left"
+  },
+  {
+   "tag": "p3f7-hair",
+   "sheet": "moves",
+   "op": "dome",
+   "at": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     2,
+     25
+    ],
+    [
+     2,
+     26
+    ],
+    [
+     2,
+     27
+    ],
+    [
+     2,
+     28
+    ],
+    [
+     2,
+     29
+    ]
+   ],
+   "box": [
+    -14,
+    -70,
+    14,
+    -50
+   ],
+   "base": "#99AFBA",
+   "light": [
+    "#C4C8CC",
+    "#DCE6EC"
+   ],
+   "lit": 0.5
+  },
+  {
+   "tag": "p3f7-nape",
+   "op": "recolour",
+   "at": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     2,
+     25
+    ],
+    [
+     2,
+     26
+    ]
+   ],
+   "box": [
+    -12,
+    -52,
+    12,
+    -42
+   ],
+   "map": {
+    "#6C5949": "#315E70",
+    "#86523A": "#315E70",
+    "#937A5D": "#5F828D",
+    "#4B3F3A": "#2D4A54",
+    "#B88466": "#5F828D"
+   },
+   "_doc": "from behind his nape over the collar kept warm browns (no skin pixel next to them for the stage-2 skin to reach): the drowned skin's steps"
+  },
+  {
+   "tag": "p3f7-nape",
+   "sheet": "moves",
+   "op": "recolour",
+   "at": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     14
+    ],
+    [
+     2,
+     15
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     2,
+     25
+    ],
+    [
+     2,
+     26
+    ],
+    [
+     2,
+     27
+    ],
+    [
+     2,
+     28
+    ],
+    [
+     2,
+     29
+    ]
+   ],
+   "box": [
+    -12,
+    -52,
+    12,
+    -42
+   ],
+   "map": {
+    "#6C5949": "#315E70",
+    "#86523A": "#315E70",
+    "#937A5D": "#5F828D",
+    "#4B3F3A": "#2D4A54",
+    "#B88466": "#5F828D"
+   }
+  }
+ ],
+ "drift": {
+  "low": [
+   [
+    1,
+    11
+   ],
+   [
+    1,
+    19
+   ],
+   [
+    1,
+    20
+   ],
+   [
+    0,
+    20
+   ]
+  ],
+  "_doc": "the drive's club head sweeps past the ankles (front contact and after, side after); the side way into the pull-back shades his face under the raised arms",
+  "tone_ok": [
+   [
+    0,
+    16
+   ]
+  ]
+ },
+ "own_head": {
+  "d": [
+   10,
+   11,
+   12,
+   20,
+   21
+  ],
+  "u": [
+   10,
+   11,
+   12,
+   20,
+   21,
+   13
+  ],
+  "_doc": "the walk's head carries the club head that rests on his shoulder: the swing's drawings keep their own heads, or the club shows twice"
+ },
+ "hand": {
+  "s": [
+   30,
+   -10
+  ],
+  "d": [
+   -14,
+   -8
+  ],
+  "u": [
+   -30,
+   -14
+  ],
+  "_doc": "golf_drive, the main blow: the club head at the bottom of the swing in the contact drawing (column 11), from where the three KPI diamonds leave; buffer pixels from the foot point of the grown sheet. keynote_ring throws a ring (it leaves the body by the ring rule); reorg and ceo_dash throw nothing."
+ },
+ "src": {
+  "s": {
+   "21": "keep"
+  },
+  "_doc": "the side way back up came without the club: made by rule from the drawings beside it; from behind the drawing between contact and recovery came without the club (hands up, empty): the recovery stands in for it (by rule)",
+  "u": {
+   "20": "keep"
+  }
+ },
+ "note_keynote": "keynote_ring: the drawing after the blow came without the club in every row; the blow (arms wide, the club out in his right hand) is held one drawing longer instead (ops club-keynote).",
+ "mv_mirror": {
+  "ceo_dash": {
+   "u": [
+    3
+   ]
+  },
+  "_doc": "ceo_dash's back follow-through came with the club in his left hand: mirrored"
+ },
+ "move_own_head": [
+  "keynote_ring",
+  "ceo_dash",
+  "reorg:s3",
+  "reorg:d3",
+  "reorg:u3"
+ ],
+ "note_heads": "the walk's head carries the club head that rests on his shoulder: the swing (own_head) and the moves where the club is elsewhere (keynote_ring, ceo_dash) keep their own heads, or the club shows twice.",
+ "mv_src_doc": "(phase 3, f7 pre-gate) reorg's follow-through is the picture's own again (both hands on the club planted like a cane: the point withdrawn, the boss settling): it came drawn not possessed, which the stage-2 skin (skins.POSSESS) now gives every drawing; its tentacles are laid in from the way back up (ops p3f7-reorg) and it keeps its own head (move_own_head reorg:*3), so no second club head. The ready stance had stood in for it, a hold with no follow-through.",
+ "mv_live": {
+  "ceo_dash": {
+   "all": {
+    "sinks": [
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  "_doc": "ceo_dash's crouched hold (the club low in his right hand, part of the body's bulk) coils and eases instead of a pixel of breath on every other drawing (no frozen hold)"
+ }
+}

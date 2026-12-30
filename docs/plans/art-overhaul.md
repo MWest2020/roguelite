@@ -807,6 +807,117 @@ boss's tablet still changes hands between moves without an in-between and his si
 Ring Light's turn from the lit ring to its dark back is one frame; the neon heart's pink floor pool waits
 on issue #170 (two pink tones appended to the palette, built on the floors 5-7 branch).
 
+### Phase 3, floor 5 (Customer Service) (30 Dec 2026)
+
+Floor 5 was the first new floor of phase 3. It is also the first floor of corruption stage 2, "elder": a cold grey-teal skin and two cyan tendrils drawn by rule. Its rooms, figures and effects went through three gate rounds and three independent code reviews. Every HIGH and MEDIUM finding was fixed before the merge (PR #172).
+
+**What changed**
+
+- **Room kits for floors 5-7:** Service, the Server room and the Board.
+  - Service's light pools step out from their source in the screen's own hue, so they read as light and not as rugs.
+  - A ticket kiosk throws a cyan cone and is each room's focal light. The door's violet beam stays the strongest light.
+  - Wall pieces are hung only where they don't collide (corner pieces are placed first; a tall object in front hides a hanging). On floors 5-7 they slide to the nearest gap.
+  - The boss room has a waiting-area carpet.
+- **Figures:**
+  - **The Consultant:** his held invoice is in the thrown shot's pink.
+  - **The Account Manager:** one pink card in one hand in every drawing.
+  - **The Plumber.**
+  - **Stage 2 by rule:** a tendril pixel never lies on the figure, so a raised arm or prop sits in front of it. Paper white stays white, so teeth and eyes don't go grey.
+  - **The CFO:** possessed as far as his floor (`skins.POSSESS`). He keeps one pair of scissors in one hand, flinches without dropping them (op `lean`), closes the scissors on the release and has a red late phase.
+  - **The Big Printer:** one body ramp, a tell before every move (the lid rattles, op `lift`), a crouch before the bounce, and a hop in its own body on the engine's parabola with a shadow. It has a toner nozzle and an overheated late phase.
+- **Engine (view only):**
+  - A dealt fan of 8-11 gets one fit per volley, so its rows stay apart near the hero.
+  - Crowded trails are thinned by each shot's place in its fan or wall, which stays stable for the shot's life.
+  - The slam windup is a drawn pink arc that closes into the ring.
+  - A shot behind a boss stays under the figures for 0.6 s at most.
+  - Shockwave rings close.
+  - The floor banner sits above an open south door.
+- **Palette:** 105 colours. Two pink floor tones are appended (issue #170). The first 103 are unchanged.
+
+**The gate** (O = Opus, a = agy, P/F; a fresh reviewer each round)
+
+| Round | Rooms, light | Shots, effects | Motion (cast) | Overall |
+|---|---|---|---|---|
+| 1 | O 6.5/6, a 5.5/5 | O 7/6.5, a 7/6.5 | O 6/6, a 5.5/5 | O 6.5/6, a 6/5.5 |
+| 2 | O 7/6.5, a 7.5/7 | O 7.5/7, a 7.5/7 | O 7.5/7, a 6.5/5.5 | O 7/6.5, a 7/6 |
+| 3 | O 7/6.5, a 8/7.5 | O 7.5/7, a 8/7.5 | O 7/6, a 7.5/7 | O 7/6.5, a 7.5/7 |
+
+Round 3, per figure (Opus P / agy P):
+
+| Figure | Opus P | agy P |
+|---|---|---|
+| Consultant | 7.5 | 7.5 |
+| Account Manager | 7 | 8 |
+| Stage-2 colleagues | 7.5 | 8 |
+| CFO | 7.5 | 7.5 |
+| Big Printer | 5.5 | 6.5 |
+
+The Printer's hop alternated two drawings of different designs; that was fixed after round 3. Floor 5 reached floor 1's level with both reviewers (Opus overall was flat over the last two rounds), so it shipped. The reviews are in `~/.local/state/experiments/roguelite-stylea-phase3/f5-g*/` and the code reviews in `f5-code-review*-opus.md`.
+
+**Visible on floors 2-3:** a back-wall piece that stood under a poster or whiteboard note now gives way. The start rooms are pixel-identical to before.
+
+**Left on floor 5:**
+- The Printer's front and side views are two designs (they pop in height on a turn). Its toner spray reads as unanimated, and its warm late phase is saturated. These are in work for floor 6, where the Printer is a boss again.
+- The Account Manager's cards come from behind his desk in the gate seed.
+- Floor texture variation.
+
+### Phase 3, floor 6 (Server room) (30 Dec 2026)
+
+Floor 6 brings the CTO as a new boss and the Big Printer as a boss again. It went through two gate rounds and one code review, and its HIGH and MEDIUM findings were fixed before the merge.
+
+**What changed**
+
+- **The CTO:**
+  - He is possessed as far as his floor (`skins.POSSESS`): grey-teal skin and cyan tentacles.
+  - His tablet stays in his left hand in every drawing. Hits are a flinch (`lean`).
+  - The migration ring spins through front, side and back.
+  - The drone ride (cto_bounce) is his own stance on the drone deck, 10 px up, hopping on the engine's parabola (`strike_cycle` 7, `lift` 10). He lands with bent knees, and the drone hovers in behind his legs.
+  - His late phase, "glitch", turns the hoodie violet on figure tones only. His goggles keep their grey (`PHASE_HEAD`).
+- **The Big Printer** is one machine from every side: the side row is the front body turned by rule (op `turn`), with standing heights 68/68/67 (the side was 76). Its toner spray bursts with a jolt, and its hot phase is muted, one warm step per casing step.
+- **Colleagues:**
+  - The Developer keeps his laptop at his chest through the throw.
+  - The Plumber keeps his wrench in one hand, with an in-between on the way up and into the windup.
+  - The Programmer wears a dark green jumper (on every floor he appears on), so he stands off the grey floor.
+- **The Server room:**
+  - The raised floor is frame A's teal, one step darker.
+  - Pools step out from the racks and terminals as on floor 5.
+  - The console rack, its screen lit cyan, is each room's focal light; it takes the copier's place first, so the water cooler stays.
+  - Vent tiles are a staggered grille, with no dot screen in the violet beam. Open cabinets are drawn by rule, and wall halos use floor 5's two steps.
+  - The boss room has a cold-aisle grille.
+- **Engine (view only):**
+  - A ring of 5-7 shots covering 250 degrees or more leaves its thrower's drawing as a ring, so a colleague no longer vanishes behind his own burst. This also reaches the Ambassador, the Fungus (floor 4) and the Consultant (floor 5).
+  - The slam windup's whole ring is 3 px, so it can't be mistaken for a resting shield.
+- **Build guards:**
+  - `build.py` fails on a drawn pixel on a cell's top, left or right border, and the `turn` op asserts instead of cropping.
+  - A test keeps every figure sheet on palette indices 95 and below.
+
+**The gate** (O = Opus, a = agy, P/F; a fresh reviewer each round)
+
+| Round | Rooms, light | Shots, effects | Motion (cast) | Overall |
+|---|---|---|---|---|
+| 1 | O 7/6.5, a 6.5/5.5 | O 7.5/7, a 7.5/7 | O 7/6, a 6/5 | O 7/6.5, a 6/5 |
+| 2 | O 7.5/7, a 8/7.5 | O 7.5/7, a 8/7.5 | O 7/6.5, a 7/6.5 | O 7/6.5, a 7.5/7 |
+
+Round 2, per figure (Opus P / agy P):
+
+| Figure | Opus P | agy P |
+|---|---|---|
+| Plumber | 7.5 | 8 |
+| Developer | 7.5 | 8 |
+| Little printers | 7 | 8 |
+| Stage-2 colleagues | 7.5 | 8 |
+| CTO | 6.5 | 6 |
+| Big Printer | 7 | 8 |
+
+Floor 6 is at floor 1's level with both reviewers, so it ships. The CTO is its weakest figure and is taken further on floor 7, where he shares the board room with the CEO. The reviews are in `~/.local/state/experiments/roguelite-stylea-phase3/f6-g*/`, and the code review in `f6-code-review-opus.md`.
+
+**Left on floor 6:**
+- The CTO's drone appears and vanishes in one frame, and he steps onto the hovering drone without a hop.
+- The CTO's side walk is turned toward the viewer.
+- One front-on drawing in the Plumber's side walk.
+- The rooms stay sparse in the middle (the Core decides what stands there).
+- Freed colleagues are not in the gate captures.
+
 ### What is left, per floor
 
 Counted from `floors.json` and `stylea/figures.json` after floor 4 (29 Dec 2026, late; colleagues
