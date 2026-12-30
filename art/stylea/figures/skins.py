@@ -176,14 +176,15 @@ PHASES = {}
 # C.T.H.U.L.H.U. (floor 8): 1, the helpdesk chat, his own violet suit, white bubbles and blue-grey cloud wings; 2, the tide of
 # the feed (under 0.6): the suit the deep blue of the sea, step for step (its lit step a muted blue-grey, a bright blue
 # read as a toy), the cloud wings a dark storm; 3, the stars are right
-# (under 0.3): the suit a deep void violet, the bubbles and the wings lilac, every lit edge of what changed a light violet
+# (under 0.3): the suit a bright violet, the cloud wings a starry night blue with lilac lights, the bubbles' shade lilac
+# (their white stays: an all-violet head and suit merged into one shape), every lit edge of what changed a light violet
 # that glows (PHASE_RIM's rule), so he lights up in the last phase. The cyan eyes and the ink never change.
 PHASES_CTH = [
     (0.6, "tide", {"#24163F": "#18305C", "#483B58": "#2458A6", "#75617F": "#3B6379", "#3F2578": "#18305C",
                    "#85A2AB": "#56607A", "#5F828D": "#3A3F4E", "#3B6379": "#2B3140", "#A8D8FF": "#85A2AB"}, None),
-    (0.3, "stars", {"#483B58": "#3F2578", "#75617F": "#6B3FD8", "#DCE6EC": "#D9B0FF", "#C4C8CC": "#B14DFF", "#99AFBA": "#6B3FD8",
-                    "#85A2AB": "#483B58", "#5F828D": "#3F2578", "#3B6379": "#24163F", "#A8D8FF": "#D9B0FF", "#56607A": "#3F2578",
-                    "#6A7182": "#483B58", "#828C91": "#75617F"}, {"light": "#D9B0FF", "glow": "#6B3FD8"}),
+    (0.3, "stars", {"#483B58": "#3F2578", "#75617F": "#6B3FD8", "#85A2AB": "#2458A6", "#5F828D": "#18305C", "#3B6379": "#18305C",
+                    "#A8D8FF": "#B14DFF", "#56607A": "#2458A6", "#99AFBA": "#D9B0FF", "#6A7182": "#483B58", "#828C91": "#75617F"},
+     {"light": "#D9B0FF", "glow": "#6B3FD8"}),
 ]
 PHASES["boss-cthulhu"] = PHASES_CTH
 

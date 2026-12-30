@@ -382,7 +382,7 @@ Phase 4, floor 8 (the Cloud): C.T.H.U.L.H.U., quarter 1's final boss (`fixes/bos
   open claw deals the posts, `hand`). Possess and roar came as three rows of eight (`mv_grid`).
 - **Three phases** (skins.py `PHASES`, figures.json `phases` [{below, skin}], `phase` the last; game/stylea/figures.gd picks
   the lowest share at or over his hit points): the tide (under 0.6) a deep blue suit and storm-dark wings, the stars (under
-  0.3) a void-violet suit, lilac bubbles and wings, and a light violet rim that glows (`PHASE_RIM`'s rule).
+  0.3) a violet suit, starry night-blue wings, lilac bubble shades, and a light violet rim that glows (`PHASE_RIM`'s rule).
 - **The roar** (moves `roar`, game/main.gd `A_ROAR_WIND`): at a phase change the hunch for 18 ticks, then the roar's two
   strike drawings in turn, the move's way back up after it; a boss without a `roar` move keeps its main windup.
 - **His windup mark** (game/fx_view.gd `A_TELL_STYLE` "dots"): typing dots, twelve groups of a chat's three dots round him,
