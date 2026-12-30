@@ -380,10 +380,6 @@
    "frame": 84,
    "rows": 4
   },
-  "projectiles/a16/trail-pink-4-8-15.png": {
-   "frame": 56,
-   "rows": 4
-  },
   "projectiles/a16/trail-cyan-8-7-19.png": {
    "frame": 72,
    "rows": 4
@@ -506,10 +502,6 @@
   },
   "projectiles/a16/trail-amber-10-7-23.png": {
    "frame": 84,
-   "rows": 4
-  },
-  "projectiles/a16/trail-amber-4-8-15.png": {
-   "frame": 56,
    "rows": 4
   },
   "projectiles/a16/trail-pink-4-9-11.png": {

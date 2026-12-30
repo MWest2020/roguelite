@@ -40,7 +40,7 @@ func refresh_if_needed() -> void:
 			s.offset = base - Vector2(0, roundf((0.5 + 0.5 * sin(sim.tick * 0.03 + k * 1.7)) * 2.0 * drift))
 	# (the blink: its other picture one beat in three, each piece on its own phase)
 	for b in _blinks:
-		var t: Texture2D = b[2] if posmod(int(sim.tick / BLINK_TICKS) + int(b[3]), 3) == 0 else b[1]
+		var t: Texture2D = b[2] if posmod(floori(sim.tick / float(BLINK_TICKS)) + int(b[3]), 3) == 0 else b[1]
 		if b[0].texture != t:
 			b[0].texture = t
 	queue_redraw()

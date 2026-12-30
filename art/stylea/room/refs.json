@@ -86,5 +86,13 @@
  "workstation-marketing": [
   "frames/frame-a-pixel-office.jpg",
   "slices/src/room-a.jpg"
+ ],
+ "wall-service-front": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
+ ],
+ "wall-server-front": [
+  "frames/frame-a-pixel-office.jpg",
+  "slices/src/room-a.jpg"
  ]
 }
