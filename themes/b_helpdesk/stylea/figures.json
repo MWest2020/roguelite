@@ -24720,12 +24720,12 @@
    "sheet": "figures/de-accountmanager.png",
    "class": "colleague",
    "cell": [
-    52,
-    52
+    76,
+    56
    ],
    "foot": [
-    26,
-    51
+    38,
+    55
    ],
    "cols": 25,
    "height": 50,
@@ -24778,6 +24778,20 @@
    },
    "mirror_du": false,
    "glow": "figures/de-accountmanager-glow.png",
+   "hand": {
+    "s": [
+     30,
+     -28
+    ],
+    "d": [
+     -11,
+     -12
+    ],
+    "u": [
+     10,
+     -49
+    ]
+   },
    "variants": {
     "1": "c1",
     "2": "c2"
@@ -24797,11 +24811,11 @@
    "sheet": "figures/de-loodgieter.png",
    "class": "colleague",
    "cell": [
-    52,
+    88,
     60
    ],
    "foot": [
-    26,
+    44,
     59
    ],
    "cols": 25,

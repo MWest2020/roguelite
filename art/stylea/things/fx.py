@@ -1288,6 +1288,15 @@ def check(folder: pathlib.Path, CHECK: dict = None, table: dict = None, tag: str
     img.resize((img.width * 4, img.height * 4), Image.NEAREST).save(folder / "bursts.png")
 
 
+# Phase 3: shots only style A draws (game/main.gd `_enemy_shot_specs`, `_enemy_shot_looks`): the game's own look keeps
+# the theme's mapping (the Plumber throws the plain diamond there).
+LOOK_ONLY = {
+    "_doc_looks": "Shot pictures and who throws them, in style A only (theme.json enemyShots / enemyShotLooks stay the game's own).",
+    "enemy_shots": {"fitting": {"sprite": "projectiles/e-fitting.png", "orient": "fixed"}},
+    "looks": {"de_loodgieter": {"diamond": "fitting"}},
+}
+
+
 def main(check_folder: pathlib.Path = None) -> None:
     enemy_shots()
     player_shots()
@@ -1300,7 +1309,7 @@ def main(check_folder: pathlib.Path = None) -> None:
     dust()
     small_fx()
     familiars()
-    (OUT / "shots.json").write_text(json.dumps({"_doc": "Style A's shots (art/stylea/things/fx.py writes this file; game/stylea/shots.gd reads it): per shot picture its 16 directions and its trail.", "sides": SIDES, "_doc_sides": "Who throws what: \"game\" (the player cyan-white, the enemy pink: the game's rule) or \"frame-a\" (the player pink, the enemy amber: `swap` replaces `shots`). art/stylea/things/fx.py SIDES.", **TABLE}, indent=1) + "\n")
+    (OUT / "shots.json").write_text(json.dumps({"_doc": "Style A's shots (art/stylea/things/fx.py writes this file; game/stylea/shots.gd reads it): per shot picture its 16 directions and its trail.", "sides": SIDES, "_doc_sides": "Who throws what: \"game\" (the player cyan-white, the enemy pink: the game's rule) or \"frame-a\" (the player pink, the enemy amber: `swap` replaces `shots`). art/stylea/things/fx.py SIDES.", **TABLE, **LOOK_ONLY}, indent=1) + "\n")
     # (a trail sheet no shot asks for any more goes, with Godot's import note)
     for f in sorted((OUT / "projectiles" / "a16").glob("trail-*.png")):
         if f"projectiles/a16/{f.name}" not in TABLE["trails"]:

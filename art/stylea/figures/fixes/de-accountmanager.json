@@ -20,5 +20,197 @@
  "meta": {
   "mirror_du": false
  },
- "note": "phase 3 (floors 5-7): one prop, the white contract in his LEFT hand in every drawing (mirror_du false); he throws the pink card (the game's KPI shot) with the right hand."
+ "note": "phase 3 (floors 5-7): one prop, the white contract in his LEFT hand in every drawing (mirror_du false); he throws the pink card (the game's KPI shot) with the right hand.",
+ "ops": [
+  {
+   "tag": "card-d",
+   "op": "erase",
+   "at": [
+    1,
+    20
+   ],
+   "box": [
+    -30,
+    -30,
+    30,
+    2
+   ],
+   "colours": [
+    "#C22670",
+    "#7A1848",
+    "#FF2E88",
+    "#FF8CC0",
+    "#FFD0E4"
+   ],
+   "note": "the pink card has left the hand by the drawing after the throw (the shot is the card from there)"
+  },
+  {
+   "tag": "card-d",
+   "op": "outline",
+   "at": [
+    1,
+    20
+   ],
+   "box": [
+    -30,
+    -30,
+    30,
+    2
+   ]
+  },
+  {
+   "tag": "shirt-u",
+   "op": "recolour",
+   "at": [
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     2,
+     5
+    ],
+    [
+     2,
+     6
+    ],
+    [
+     2,
+     7
+    ],
+    [
+     2,
+     8
+    ],
+    [
+     2,
+     9
+    ],
+    [
+     2,
+     10
+    ],
+    [
+     2,
+     11
+    ],
+    [
+     2,
+     12
+    ],
+    [
+     2,
+     13
+    ],
+    [
+     2,
+     16
+    ],
+    [
+     2,
+     17
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     2,
+     19
+    ],
+    [
+     2,
+     20
+    ],
+    [
+     2,
+     21
+    ],
+    [
+     2,
+     22
+    ],
+    [
+     2,
+     23
+    ],
+    [
+     2,
+     24
+    ]
+   ],
+   "box": [
+    -14,
+    -27,
+    14,
+    -21
+   ],
+   "map": {
+    "#1E2230": "#85A2AB",
+    "#15242D": "#85A2AB",
+    "#151F20": "#85A2AB",
+    "#2B3140": "#85A2AB",
+    "#18305C": "#85A2AB"
+   },
+   "note": "from behind a dark band ran across the middle of the light blue shirt (a shadow in the picture read as navy): the shirt's own shade"
+  }
+ ],
+ "drift": {
+  "low": [
+   [
+    1,
+    11
+   ],
+   [
+    1,
+    19
+   ]
+  ]
+ },
+ "swap_head": {
+  "s": [
+   16,
+   10,
+   17,
+   11,
+   19,
+   20,
+   12,
+   21,
+   23,
+   24
+  ]
+ },
+ "hand": {
+  "s": [
+   30,
+   -28
+  ],
+  "d": [
+   -11,
+   -12
+  ],
+  "u": [
+   10,
+   -49
+  ],
+  "_doc": "phase 1d: where a shot leaves the figure in its strike (the pink card in the throwing hand), per row, from the foot point of the finished sheet"
+ },
+ "note_r1": "phase 3: the first walk sheet's side heads came out blocky and darker than the front; the walk was made again with 'light skin' and a side-profile sentence. The blow, side and hurt pictures follow it. The pink card leaves the hand at the contact (erased from the drawing after it); from behind a dark band across the shirt (a shadow read as navy) is the shirt's own shade."
 }

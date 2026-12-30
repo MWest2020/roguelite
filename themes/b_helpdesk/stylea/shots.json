@@ -895,5 +895,17 @@
    "mark": "#2B3140",
    "every": 7
   }
+ },
+ "_doc_looks": "Shot pictures and who throws them, in style A only (theme.json enemyShots / enemyShotLooks stay the game's own).",
+ "enemy_shots": {
+  "fitting": {
+   "sprite": "projectiles/e-fitting.png",
+   "orient": "fixed"
+  }
+ },
+ "looks": {
+  "de_loodgieter": {
+   "diamond": "fitting"
+  }
  }
 }

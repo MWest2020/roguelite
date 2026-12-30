@@ -79,5 +79,6 @@
  "de-consultant-act": "two (the first reply named a reference, no picture).",
  "de-consultant-side": "two (the first refused: the service had no capacity).",
  "de-consultant-blow": "one; it came back as three rows of eight in the action sheet's order, not the blow's six (fixes blow_grid picks the six used).",
- "de-accountmanager-act": "one, made with the earlier wording of his description (before 'light skin' and the side-profile sentence were added to it after his walk sheet's side heads came out blocky)."
+ "de-accountmanager-act": "one, made with the earlier wording of his description (before 'light skin' and the side-profile sentence were added to it after his walk sheet's side heads came out blocky).",
+ "de-accountmanager-walk": "two: the first came back with blocky side heads in a darker skin; made again with 'light skin' and a side-profile sentence in his description (the prompt file is the second's)."
 }
