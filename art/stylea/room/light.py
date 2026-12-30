@@ -356,47 +356,49 @@ LOOK_RAMPS = {
             "#99AFBA": ["#99AFBA", "#99AFBA", "#99AFBA", "#99AFBA", "#FFD0E4", "#FFD0E4"],
         },
     },
-    # Phase 3, Service (floor 5): a navy carpet #18305C, bevel #2B3140, joint #1E2230; a cool
-    # blue-grey plaster #5F828D, light line #85A2AB. Cyan tints the navy towards teal (#315E70,
-    # #3B6379), amber towards a warm dark (#4B3F3A, #5A5C50), violet to the beam's own tones;
-    # none of them is a tone of the carpet itself.
+    # Phase 3, Service (floor 5), after its gate round 1: a muted slate-blue carpet tile #3A3F4E,
+    # its light bevel #56607A, its shade step #2B3140, joints #1E2230; the navy runner #18305C;
+    # a cool blue-grey plaster #5F828D, light line #85A2AB. The dark goes down in close steps of
+    # the slate (no jump to near-black); the beam's far end is the cool violet #3D4768 close to the
+    # tile's value (#483B58 read as muddy mauve on the navy); amber warms the slate to #4B3F3A and
+    # #5A5C50, cyan cools it to teal; none of these is a tone of the carpet itself.
     "service": {
         "dark": {
-            "#18305C": ["#18305C", "#1E2230", "#14121C", "#0B0E14"],
-            "#2B3140": ["#2B3140", "#1E2230", "#14121C", "#0B0E14"],
-            "#3D4768": ["#3D4768", "#2B3140", "#1E2230", "#14121C"],
-            "#56607A": ["#415161", "#3A3F4E", "#2B3140", "#1E2230"],
-            "#1E2230": ["#1E2230", "#14121C", "#14121C", "#0B0E14"],
+            "#3A3F4E": ["#3A3F4E", "#2B3140", "#2B3140", "#1E2230"],
+            "#56607A": ["#415161", "#3A3F4E", "#2B3140", "#2B3140"],
+            "#2B3140": ["#2B3140", "#1E2230", "#1E2230", "#14121C"],
+            "#1E2230": ["#1E2230", "#1E2230", "#14121C", "#14121C"],
+            "#18305C": ["#18305C", "#1E2230", "#1E2230", "#14121C"],
             "#5F828D": ["#5B6D74", "#53595E", "#415161", "#2B3140"],
             "#85A2AB": ["#5F828D", "#5B6D74", "#53595E", "#415161"],
         },
         "violet": {
-            # (the runner is #3D4768: the navy's beam goes to the violet-grey #483B58 first)
-            "#18305C": ["#483B58", "#483B58", "#483B58", M, M, S],
-            "#2B3140": ["#483B58", "#483B58", "#483B58", M, M, S],
-            "#3D4768": ["#624C8C", "#624C8C", "#624C8C", M, S, S],
-            "#56607A": ["#75617F", "#75617F", "#75617F", S, S, "#D9B0FF"],
-            "#1E2230": ["#1E2230", "#1E2230", "#24163F", "#24163F", "#3F2578", "#3F2578"],
+            "#3A3F4E": ["#3D4768", "#3D4768", "#3D4768", M, M, S],
+            "#56607A": ["#56607A", "#624C8C", "#624C8C", "#624C8C", S, "#D9B0FF"],
+            "#2B3140": ["#2B3140", "#2B3140", "#3D4768", "#3F2578", "#3F2578", M],
+            "#1E2230": ["#1E2230", "#2B3140", "#2B3140", "#24163F", "#3F2578", "#3F2578"],
+            "#18305C": ["#24163F", "#24163F", "#3F2578", "#3F2578", M, S],
             "#5F828D": ["#5F828D", "#75617F", "#75617F", "#75617F", S, S],
             "#85A2AB": ["#85A2AB", "#85A2AB", "#85A2AB", "#85A2AB", "#D9B0FF", "#D9B0FF"],
         },
         "amber": {
-            # (a warm brown on the navy read as a stain under the queue display: amber takes the
-            # blue out of the carpet towards a slate grey, warmer than the navy, never brown)
-            "#18305C": ["#18305C", "#3A3F4E", "#3A3F4E", "#415161", "#53595E", "#5A5C50"],
-            "#2B3140": ["#2B3140", "#415161", "#415161", "#53595E", "#5A5C50", "#5A5C50"],
+            # (the warm dark #4B3F3A read as a brown stain under the queue display and the grey
+            # #53595E as a grey disc: the slate goes to the muted warm #5A5C50, at the source the
+            # warmer #6C5949)
+            "#3A3F4E": ["#3A3F4E", "#5A5C50", "#5A5C50", "#5A5C50", "#6C5949", "#6C5949"],
+            "#56607A": ["#56607A", "#677072", "#677072", "#677072", "#828C91", "#828C91"],
+            "#2B3140": ["#2B3140", "#3A3F4E", "#3A3F4E", "#415161", "#415161", "#53595E"],
             "#1E2230": ["#1E2230", "#2B3140", "#2B3140", "#2B3140", "#3A3F4E", "#3A3F4E"],
-            "#3D4768": ["#3D4768", "#53595E", "#53595E", "#5B6D74", "#5A5C50", "#5A5C50"],
-            "#56607A": ["#56607A", "#677072", "#677072", "#828C91", "#828C91", "#C8B48E"],
+            "#18305C": ["#18305C", "#3A3F4E", "#3A3F4E", "#53595E", "#53595E", "#5A5C50"],
             "#5F828D": ["#5F828D", "#828C91", "#828C91", "#828C91", "#C8B48E", "#C8B48E"],
             "#85A2AB": ["#85A2AB", "#C4C8CC", "#C4C8CC", "#C4C8CC", "#E0CBA3", "#E0CBA3"],
         },
         "cyan": {
-            "#18305C": ["#18305C", "#315E70", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
-            "#2B3140": ["#2B3140", "#315E70", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
-            "#1E2230": ["#1E2230", "#213845", "#213845", "#284350", "#315E70", "#3B6379"],
-            "#3D4768": ["#3D4768", "#3B6379", "#3B6379", "#5F828D", "#85A2AB", "#99AFBA"],
+            "#3A3F4E": ["#3A3F4E", "#315E70", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
             "#56607A": ["#56607A", "#5F828D", "#5F828D", "#85A2AB", "#85A2AB", "#99AFBA"],
+            "#2B3140": ["#2B3140", "#213845", "#284350", "#315E70", "#3B6379", "#5F828D"],
+            "#1E2230": ["#1E2230", "#213845", "#213845", "#284350", "#315E70", "#3B6379"],
+            "#18305C": ["#18305C", "#315E70", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
             "#5F828D": ["#5F828D", "#85A2AB", "#85A2AB", "#99AFBA", "#99AFBA", "#A8F0FF"],
             "#85A2AB": ["#85A2AB", "#99AFBA", "#99AFBA", "#A8F0FF", "#A8F0FF", "#A8F0FF"],
         },
@@ -509,6 +511,11 @@ LOOK_GEO = {look: {"dark_seam": 0.02, "seams": {h: THIN for h in HUES}, "wall_se
             for look in ("open", "hr", "marketing", "service", "server", "board")}
 for _look in LOOK_GEO:
     LOOK_GEO[_look]["dark_seam"] = 0.001
+# (floor 5's gate round 1: the dark band along the walls read as a hard near-black frame one
+# tile wide; on floors 5-7 its peak is lower, so the band is a step or two in close tones, its edge
+# still along the joints and shifted per tile)
+for _look in ("service", "server", "board"):
+    LOOK_GEO[_look]["dark"] = [36.0, 30.0, 0.8, 0.1]
 # (HR: the white and red screen gives no pool on the carpet: a tan one read as dirt)
 LOOK_GEO["hr"]["no_pool"] = ["props/screen-sus.png", "props/screen-sus-hit1.png", "props/screen-sus-hit2.png"]
 
@@ -576,6 +583,8 @@ def lab(c):
 
 
 PL = lab(PAL)
+# (the colours before the pink floor tones of issue #170: what every row but pink may blend to)
+OLD = np.arange(len(PAL)) < 103
 
 
 def nearest(c, keep):
@@ -600,10 +609,13 @@ def table(look: str = "") -> dict:
                     assert len(ramps[h]) == n, (name, h)
                     row.append(HEX.index(ramps[h][k]))
                 elif name == "dark":
-                    row.append(nearest(PAL[i] * DARK_MUL[k], PL[:, 0] <= PL[i, 0] + 0.01))
+                    row.append(nearest(PAL[i] * DARK_MUL[k], (PL[:, 0] <= PL[i, 0] + 0.01) & OLD))
                 else:
                     a = LIGHT_MIX[k]
-                    row.append(nearest(PAL[i] * (1 - a) + rgb(HUES[name]) * a, PL[:, 0] >= PL[i, 0] - 0.01))
+                    # (code review H1: the two pink floor tones (#170) are pink's only; every other
+                    # row blends to the first 103 colours, so floors 1-4 keep their light exactly)
+                    keep = PL[:, 0] >= PL[i, 0] - 0.01
+                    row.append(nearest(PAL[i] * (1 - a) + rgb(HUES[name]) * a, keep if name == "pink" else keep & OLD))
             rows.append(row)
         out[name] = rows
     return out

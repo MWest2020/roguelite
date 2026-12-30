@@ -190,6 +190,7 @@ func draw_under(ci: CanvasItem) -> void:
 		return
 	_ci = ci
 	_a_draw_base(sim.room)
+	_a_draw_runner()
 	for h in a_hangings():
 		var ht := pack.texture(str(h["pic"]))
 		if ht != null:
@@ -337,7 +338,9 @@ const A_FACE := 24.0
 const A_BAND := {"": ["#213845", "#2D4A54", "#15242D"], "marketing": ["#2B3140", "#3A3F4E", "#1E2230"],
 	"hr": ["#302A2F", "#4B3F3A", "#14121C"],
 	# (phase 3: never the floor's own tile; the board's band in its panelling's dark wood)
-	"service": ["#2B3140", "#3A3F4E", "#14121C"], "server": ["#3A3F4E", "#415161", "#14121C"],
+	# (code review L5: never the floor's bevel either; service's and the server room's band in
+	# their wall's own tones, a step apart from the floor)
+	"service": ["#415161", "#5B6D74", "#14121C"], "server": ["#415161", "#56607A", "#14121C"],
 	"board": ["#3A2218", "#5C3626", "#14121C"]}
 func _a_inner_walls(room: RoomLayout, face: Texture2D) -> void:
 	var mass := Color("#0E1B23")
@@ -616,6 +619,9 @@ func _draw_decor(room: RoomLayout) -> void:
 	# Style A, phase 2 (floor 4's gate: "boss rooms bare, the back-wall row repeats"): in a
 	# department one of its own pieces stands in this row in two rooms of three and in the boss
 	# room, A_SET; view only, as all of this row.
+	# (floor 5's gate round 1: a framed print hung over the ticket kiosk) A note on the back wall
+	# (the whiteboard, a poster, the rainbow) keeps its place free of the row's furniture in style A.
+	var notes := _a_note_spans()
 	var set_rel := _a_set_piece()
 	if not set_rel.is_empty():
 		# (at the first of the row's places that is free, the cooler's first; that place then
@@ -627,6 +633,9 @@ func _draw_decor(room: RoomLayout) -> void:
 			for o in taken:
 				var r := GameView.rect(Rect2(o))
 				if o.get_center().y <= mid and x + half > r.position.x and x - half < r.end.x:
+					ok = false
+			for sp in notes:
+				if x + half > sp.x and x - half < sp.y:
 					ok = false
 			if ok:
 				_put_tex(st, set_rel, Vector2(x, WALL_FOOT))
@@ -642,6 +651,9 @@ func _draw_decor(room: RoomLayout) -> void:
 		for o in taken:
 			var r := GameView.rect(Rect2(o))
 			if o.get_center().y <= mid and x + half > r.position.x and x - half < r.end.x:
+				free = false
+		for sp in notes:
+			if x + half > sp.x and x - half < sp.y:
 				free = false
 		if free:
 			_put(d[0], Vector2(x, WALL_FOOT))
@@ -700,12 +712,7 @@ func a_hangings() -> Array:
 		var rr: Rect2 = r
 		if rr.end.y <= WALL_FOOT + 12.0:
 			spans.append(Vector2(rr.position.x, rr.end.x))
-	for p in sim.pickups:
-		if p.kind == "note" and str(p.note) in A_HANG_NOTES:
-			var nt := pack.texture(str(pack.meta.get("props", {}).get(str(p.note), "")))
-			if nt != null:
-				var nx := GameView.to_screen(p.pos).x
-				spans.append(Vector2(nx - nt.get_width() / 2.0, nx + nt.get_width() / 2.0))
+	spans.append_array(_a_note_spans())
 	# (the back door and its frame: nothing hangs over it)
 	if sim.room.has_door(0):
 		var dr := GameView.rect(Rect2(sim.room.doors[0]))
@@ -742,14 +749,46 @@ func a_hangings() -> Array:
 	return _hang_vis
 
 
+## Style A, phase 3 (floor 5's gate round 1): a department's carpet runner (room/<look>/runner.png)
+## from the back door to the front door, only in a room that has both, no closet, hall or boss room:
+## a runner with no door at its end read as a beam with no source.
+func _a_draw_runner() -> void:
+	if look.is_empty() or not sim.room.has_door(0) or not sim.room.has_door(2) or not sim.room.wall_blocks.is_empty():
+		return
+	if sim.floor_mode and sim.floor != null and sim.floor.room(sim.room_id).kind == "boss":
+		return
+	var rel := "room/%s/runner.png" % look
+	if not pack.has_style(rel):
+		return
+	var t := pack.texture(rel)
+	_ci.draw_texture(t, Vector2(320.0 - 28.0, 76.0) / GameView.A_K)
+
+
+## Style A: the column ranges (layout units) of the notes that hang on the back wall (the
+## whiteboard, a poster, the rainbow; object_layer.gd draws them flat on the wall), [] outside style A.
+func _a_note_spans() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if not GameView.style_a or sim == null:
+		return out
+	for p in sim.pickups:
+		if p.kind == "note" and str(p.note) in A_HANG_NOTES:
+			var nt := pack.texture(str(pack.meta.get("props", {}).get(str(p.note), "")))
+			if nt != null:
+				var nx := GameView.to_screen(p.pos).x
+				out.append(Vector2(nx - nt.get_width() / 2.0 - 2.0, nx + nt.get_width() / 2.0 + 2.0))
+	return out
+
+
 ## Style A, phase 2: the department's own piece that stands in the back-wall row, per room in
 ## turn ("" none); a boss room the last of its list. Pictures of the department's own furniture.
 const A_SET := {"hr": ["", "room/hr/planter.png", "room/hr/planter.png"],
 	"marketing": ["", "room/marketing/planter.png", "room/marketing/planter.png"],
 	# (phase 3: the self-service pillar, the half-height rack, the fig tree)
-	"service": ["", "room/service/planter.png", "room/service/planter.png"],
-	"server": ["", "room/server/planter.png", "room/server/planter.png"],
-	"board": ["", "room/board/planter.png", "room/board/planter.png"]}
+	# (floor 5's gate round 1: the planter pieces stood into the HUD band; set.png is the same piece
+	# at most 48 pixels tall)
+	"service": ["", "room/service/set.png", "room/service/set.png"],
+	"server": ["", "room/server/set.png", "room/server/set.png"],
+	"board": ["", "room/board/set.png", "room/board/set.png"]}
 func _a_set_piece() -> String:
 	if not GameView.style_a or not A_SET.has(look):
 		return ""
