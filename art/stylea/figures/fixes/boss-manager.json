@@ -902,5 +902,26 @@
  },
  "meta": {
   "mirror_du": false
+ },
+ "mv_live": {
+  "memo_ring": {
+   "all": {
+    "sinks": [
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  "mgr_dash": {
+   "all": {
+    "sinks": [
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  "_doc_p3": "phase 3 (f4 gate g2: long holds read as stopped frames): holds whose limb barely moves by rule coil a pixel, two, one (live() sinks)"
  }
 }

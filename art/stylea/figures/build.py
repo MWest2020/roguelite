@@ -436,7 +436,7 @@ def live(s, level, opts=None):
     with what it holds a pixel (level 1, 2) or two (level 3) further into the pull-back: away from the body's middle.
     Returns the sprite and how many columns it grew on the left. `opts` (fixes "live", per row): "limb": false keeps
     the limbs still, "dir": [dy, dx] names the limb's direction, "r": the opening's radius (what is thinner is a limb),
-    "tent": false keeps the tentacles still."""
+    "tent": false keeps the tentacles still, "sinks": [l1, l2, l3] the drop of each level (default a pixel on the odd ones)."""
     opts = opts or {}
     if level == 0:
         return s, 0
@@ -507,9 +507,13 @@ def live(s, level, opts=None):
     rows_ = np.where((out[..., 3] > 0).any(1))[0]
     grew = P - int(cols_.min())
     res = out[rows_.min():, cols_.min():cols_.max() + 1]
-    if level % 2 and opts.get("breath", True):
+    # (phase 3, f4 gate g2: a crouched hold whose arms and prop are part of the body's bulk has no limb to move, and a
+    # pixel of breath on every other drawing read as a stopped frame: "sinks" [l1, l2, l3] gives each level its own
+    # drop, e.g. [1, 2, 1], a crouch that coils and eases)
+    n_sink = int(opts["sinks"][level - 1]) if "sinks" in opts else (1 if level % 2 and opts.get("breath", True) else 0)
+    if n_sink > 0:
         w0 = res.shape[1]
-        res = sink(res, 1)
+        res = sink(res, n_sink)
         if res.shape[1] != w0:
             grew = 0
     return res, grew

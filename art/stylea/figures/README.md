@@ -160,3 +160,8 @@ Phase 3 (floor 4 polish; no new pictures, all by rule or as fixes data):
   in front of the hand that holds it), in every side drawing that holds it overhead but repost_ring's blow; his
   overhead faces are lit as the chest-high ones (op `one-face`: the lit patch a ring larger, the tablet's cast shadow
   the face's mid tone).
+- **A hold that coils** (phase 3, gate g2: the Purpose boss's squat windup stood still for 1.5 s): `live()` takes
+  `"sinks": [l1, l2, l3]`, each hold drawing's drop (default a pixel on the odd ones). A crouched hold whose arms and prop
+  are part of the body's bulk has no limb for the rule to push; fixes `"mv_live": {attack: {"all": {"sinks": [1, 2, 1]}}}`
+  makes it coil and ease instead. Given to the boss moves whose hold barely moved by rule (the Purpose boss's five, the
+  Kater's keyboard and coffee, the Customer's call and slam, HR's form burst, the Manager's memo ring and dash).

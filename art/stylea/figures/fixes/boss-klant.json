@@ -3712,5 +3712,26 @@
   ],
   "_doc": "phase 1d rule: a boss a third taller than a colleague (68 px against 49-50), rows doubled in the legs and the coat, never the head (build.py grow_figure)"
  },
- "note_r4": "gate f3-r3: the hit's way back (18) is the ready stance itself (op 'hit-back'; the rule's ducked drawing was 3 px lower and wider); the coat's check is a darker brown (#8D6036; the teal read as splotches to agy, the red as blotches to Opus), stray cyan on the coat goes to the coat; the front moves that were mirrored for the bag's side take the ready stance's head back (ops 'move-head', computed from a build without grow): no head flipping between windup and blow."
+ "note_r4": "gate f3-r3: the hit's way back (18) is the ready stance itself (op 'hit-back'; the rule's ducked drawing was 3 px lower and wider); the coat's check is a darker brown (#8D6036; the teal read as splotches to agy, the red as blotches to Opus), stray cyan on the coat goes to the coat; the front moves that were mirrored for the bag's side take the ready stance's head back (ops 'move-head', computed from a build without grow): no head flipping between windup and blow.",
+ "mv_live": {
+  "ask_manager": {
+   "all": {
+    "sinks": [
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  "klant_slam": {
+   "all": {
+    "sinks": [
+     1,
+     2,
+     1
+    ]
+   }
+  },
+  "_doc_p3": "phase 3 (f4 gate g2: long holds read as stopped frames): holds whose limb barely moves by rule coil a pixel, two, one (live() sinks)"
+ }
 }
