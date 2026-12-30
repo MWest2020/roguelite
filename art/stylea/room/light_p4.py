@@ -73,8 +73,10 @@ def register(L) -> None:
     # #8A6A10, #413917; the rug's charcoal #1E2230 with brass.
     upper = {
         "dark": {
-            "#415161": ["#415161", "#3A3F4E", "#2B3140", "#2B3140"],
-            "#53595E": ["#53595E", "#415161", "#3A3F4E", "#2B3140"],
+            # (the band along the walls one step under the stone: its two darker steps on the slabs
+            # read as loose dark blocks)
+            "#415161": ["#415161", "#3A3F4E", "#3A3F4E", "#3A3F4E"],
+            "#53595E": ["#53595E", "#415161", "#415161", "#3A3F4E"],
             "#2B3140": ["#2B3140", "#1E2230", "#1E2230", "#1E2230"],
             "#85A2AB": ["#5F828D", "#5B6D74", "#53595E", "#415161"],
             "#5F828D": ["#5B6D74", "#53595E", "#415161", "#2B3140"],

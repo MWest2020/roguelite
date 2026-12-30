@@ -206,20 +206,21 @@ def register(b) -> None:
                     c = hi
                 img[y, x] = c
         vein, vein_hi = rgb("#53595E"), rgb("#677072")
-        for k in range(4 + (variant == 1)):
-            x = SIDE + 30 + _hash(k, variant, 401) % (W - 2 * SIDE - 60)
-            y = FY + 8 + _hash(k, variant, 402) % 230
+        # (veins flow: one long gentle diagonal each, a slow sway, never doubling back; a zigzag read
+        # as a scribble)
+        for k in range(6 + (variant == 1)):
+            x0 = SIDE + 30 + _hash(k, variant, 401) % (W - 2 * SIDE - 60)
+            y0 = FY + 8 + _hash(k, variant, 402) % 230
             dx = 1 if _hash(k, variant, 403) % 2 else -1
-            for i in range(90 + _hash(k, variant, 404) % 70):
-                if not (SIDE + 1 < x < W - SIDE - 2 and FY + 1 < y < FRONT - 2) or not clear_of_doors(x, y):
+            slope = 0.3 + (_hash(k, variant, 404) % 30) / 100.0
+            ph = (_hash(k, variant, 405) % 60) / 10.0
+            for i in range(110 + _hash(k, variant, 406) % 90):
+                x = x0 + dx * i
+                y = y0 + int(i * slope + 3.0 * np.sin(i / 17.0 + ph))
+                if not (SIDE + 1 < x < W - SIDE - 2 and FY + 1 < y < FRONT - 2):
                     break
-                if tuple(img[y, x]) == tile:
-                    img[y, x] = vein_hi if (i // 7) % 4 == 1 else vein
-                x += dx
-                if _hash(i, k, 405 + variant) % 3 == 0:
-                    y += 1
-                if _hash(i, k, 406 + variant) % 13 == 0:
-                    dx = -dx
+                if tuple(img[y, x]) == tile and clear_of_doors(x, y):
+                    img[y, x] = vein_hi if (i // 9) % 5 == 2 else vein
         # (the crack: a jagged fissure of the deep teal two pixels wide with a lit core, a branch)
         x, y = ((452, 286), (178, 152), (500, 170))[variant % 3]
         for i in range(34):
@@ -688,14 +689,84 @@ def register(b) -> None:
         box(2, 33, 24, 34, "#1E2230")
         return b.canvas(outlined(a), 28, 36)
 
+    def drift_pieces(pics):
+        """The office things that float through a room with drift (floors 10 on, theme.json `drift`,
+        game/drift_layer.gd), at 4/3 of the game's: drawn here (small things), the chair and the plant
+        from the kit's own pieces."""
+        def blank(w, h):
+            return np.zeros((h - 2, w - 2, 4), np.uint8)
+
+        def box(a, x0, y0, x1, y1, c):
+            a[y0:y1, x0:x1, :3] = rgb(c)
+            a[y0:y1, x0:x1, 3] = 255
+
+        out = {}
+        a = blank(17, 17)                                   # mug
+        box(a, 1, 2, 11, 14, "#DCE6EC"); box(a, 1, 2, 2, 14, "#F4F1E8"); box(a, 9, 2, 11, 14, "#99AFBA")
+        box(a, 1, 2, 11, 3, "#C4C8CC"); box(a, 2, 3, 10, 5, "#6F4B32"); box(a, 2, 3, 10, 4, "#7A4E2D")
+        box(a, 11, 5, 14, 6, "#99AFBA"); box(a, 13, 5, 14, 11, "#99AFBA"); box(a, 11, 10, 14, 11, "#99AFBA")
+        box(a, 4, 8, 8, 10, "#12A5B0")
+        out["mug"] = a
+        a = blank(23, 13)                                   # stapler
+        box(a, 0, 8, 21, 11, "#2B3140"); box(a, 0, 8, 21, 9, "#3A3F4E")
+        box(a, 1, 3, 19, 8, "#E5484D"); box(a, 1, 3, 19, 4, "#FF8A7A"); box(a, 1, 7, 19, 8, "#9E2A36")
+        box(a, 17, 4, 21, 9, "#53595E"); box(a, 17, 4, 21, 5, "#828C91")
+        out["stapler"] = a
+        a = blank(24, 20)                                   # papers
+        box(a, 1, 3, 17, 17, "#C4C8CC"); box(a, 5, 1, 21, 14, "#99AFBA")
+        box(a, 3, 4, 19, 18, "#F4F1E8"); box(a, 3, 17, 19, 18, "#C4C8CC")
+        for y in (7, 9, 11, 13):
+            box(a, 5, y, 16 - (y == 13) * 4, y + 1, "#828C91")
+        out["papers"] = a
+        a = blank(23, 23)                                   # binder
+        box(a, 1, 1, 20, 20, "#2458A6"); box(a, 1, 1, 20, 2, "#4DA3FF"); box(a, 1, 1, 5, 20, "#18305C")
+        box(a, 2, 1, 3, 20, "#2458A6"); box(a, 8, 5, 17, 10, "#F4F1E8"); box(a, 8, 9, 17, 10, "#C4C8CC")
+        box(a, 19, 2, 20, 20, "#18305C")
+        out["binder"] = a
+        a = blank(23, 21)                                   # phone
+        box(a, 1, 8, 20, 18, "#2B3140"); box(a, 1, 8, 20, 9, "#3A3F4E")
+        box(a, 0, 3, 21, 7, "#1E2230"); box(a, 0, 3, 21, 4, "#3A3F4E"); box(a, 0, 5, 3, 8, "#1E2230"); box(a, 18, 5, 21, 8, "#1E2230")
+        for yy in (11, 13, 15):
+            for xx in (3, 6, 9):
+                box(a, xx, yy, xx + 2, yy + 1, "#56607A")
+        box(a, 13, 11, 18, 14, "#12A5B0"); box(a, 13, 13, 18, 14, "#0C5F6B")
+        out["phone"] = a
+        a = blank(29, 15)                                   # keyboard
+        box(a, 0, 2, 27, 12, "#53595E"); box(a, 0, 2, 27, 3, "#828C91")
+        for yy in (4, 6, 8):
+            for xx in range(2, 25, 3):
+                box(a, xx, yy, xx + 2, yy + 1, "#C4C8CC")
+        box(a, 7, 10, 20, 11, "#C4C8CC")
+        out["keyboard"] = a
+        a = blank(20, 24)                                   # desk lamp
+        box(a, 3, 19, 15, 22, "#2B3140"); box(a, 3, 19, 15, 20, "#3A3F4E")
+        for k in range(12):
+            box(a, 8 + k // 3, 18 - k, 10 + k // 3, 19 - k, "#53595E")
+        box(a, 9, 2, 17, 7, "#3A3F4E"); box(a, 9, 2, 17, 3, "#56607A"); box(a, 8, 6, 18, 8, "#2B3140")
+        box(a, 10, 7, 16, 8, "#FFF2A8")
+        out["lamp"] = a
+        a = blank(25, 21)                                   # monitor
+        box(a, 0, 0, 23, 14, "#2B3140"); box(a, 1, 1, 22, 13, "#1E2230"); box(a, 0, 0, 23, 1, "#3A3F4E")
+        for k in range(6):
+            box(a, 4 + 2 * k, 10 - k, 6 + 2 * k, 11 - k, "#3A3F4E")
+        box(a, 10, 14, 13, 17, "#53595E"); box(a, 6, 17, 17, 19, "#3A3F4E"); box(a, 6, 17, 17, 18, "#56607A")
+        out["monitor"] = a
+        res = {f"props/drift/{k}.png": b.canvas(outlined(v)) for k, v in out.items()}
+        for name, src, (w, h) in (("chair", "room/chair-side.png", (16, 24)), ("plant", "room/plant-small.png", (17, 24))):
+            pc = b.crop(pics[src])
+            f = b.fit(pc, w, h) if pc.shape[1] > w or pc.shape[0] > h else pc
+            res[f"props/drift/{name}.png"] = b.canvas(f)
+        return res
+
     b.LOOKS["roof"] = {
         "C": RF,
         "halo": {"cyan": rgb("#5F828D"), "amber": rgb("#6C5949")},
         "halo_in": {"cyan": rgb("#85A2AB"), "amber": rgb("#937A5D")},
         "halo_rect": [2, 4, 3],
-        "decor": [[["dish", 262, 0], ["flood", 358, 0], ["weather", 480, 0], ["bell", 404, 50], ["nosmoke", 120, 0]],
-                  [["weather", 262, 0], ["flood", 358, 0], ["dish", 480, 0], ["nosmoke", 404, 0], ["bell", 560, 50]],
-                  [["nosmoke", 262, 0], ["flood", 358, 0], ["dish", 480, 0], ["bell", 304, 50], ["weather", 120, 0]],
+        # (the fire bell, 14 pixels of red, read as an apple: the parapet carries junction boxes)
+        "decor": [[["dish", 262, 0], ["flood", 358, 0], ["weather", 480, 0], ["junction", 404, 0], ["nosmoke", 120, 0]],
+                  [["weather", 262, 0], ["flood", 358, 0], ["dish", 480, 0], ["nosmoke", 404, 0], ["junction", 560, 0]],
+                  [["nosmoke", 262, 0], ["flood", 358, 0], ["dish", 480, 0], ["junction", 304, 0], ["weather", 120, 0]],
                   []],
         "pattern": "roof", "wall_draw": roof_wall,
     }
@@ -708,7 +779,7 @@ def register(b) -> None:
         "upper": [("window-clouds", 44), ("circle-art", 32), ("screen-deck", 40), ("gold-record", 18), ("founder", 18), ("globe-lamp", 12), ("books", 36), ("clock-white", 16)],
         "roof": [("dish", 34), ("flood", 16), ("weather", 22), ("nosmoke", 16), ("antenna", 16), ("junction", 16), ("bell", 14), ("railing", 40)],
     })
-    b.WALL_A.update({"cloud": "vent-glow", "upper": "gold-record", "roof": "bell"})
+    b.WALL_A.update({"cloud": "vent-glow", "upper": "gold-record", "roof": "junction"})
     b.WALL_A_MORE.update({"cloud": ["poster-cloud", "eye"], "upper": ["clock-white", "founder"]})
     b.HALO.update({"screen-tokens": "cyan", "bubbles": "cyan", "meter": "amber", "vent-glow": "cyan",
                    "screen-deck": "cyan", "globe-lamp": "amber", "flood": "amber"})
@@ -746,5 +817,7 @@ def register(b) -> None:
                  "room/roof/desk-back.png": roof_desks("desk-back"),
                  "room/roof/cabinet.png": roof_from_decor(5, 28, 44, 44), "room/roof/plant.png": roof_from_decor(4, 28, 48, 52),
                  "room/roof/copier.png": lambda pics: condenser(), "room/roof/printer.png": lambda pics: exhaust(),
-                 "room/roof/plant-small.png": lambda pics: cone()},
+                 "room/roof/plant-small.png": lambda pics: cone(),
+                 **{f"props/drift/{k}.png": (lambda k: lambda pics: drift_pieces(pics)[f"props/drift/{k}.png"])(k)
+                    for k in ("chair", "monitor", "papers", "mug", "stapler", "lamp", "plant", "phone", "binder", "keyboard")}},
     })
