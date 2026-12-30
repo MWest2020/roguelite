@@ -395,6 +395,73 @@ def objects() -> None:
     art.rect(41, 17, 2, 13, INK)
     art.rect(39, 30, 6, 1, INK)
     art.save("props/lift.png")
+    envelope()
+
+
+def envelope() -> None:
+    """The performance review's envelope (the make-or-break room, game/object_layer.gd `envelope`):
+    a sealed envelope propped up on a small side table with a drawer; opened, the flap stands up and
+    the letter shows; lit (the player at it), the ink outline turns light, as a note's does.
+    40 x 32: the game's 30 x 22 at 4/3, up to a multiple of 4 (mechanics audit, 30 Dec 2026: the
+    look fell back to the game's picture)."""
+    wood = {"K": INK, "h": BOX[0], "b": BOX[1], "d": BOX[2], "D": BOX[3], "s": STEEL[1]}
+    paper = [PAPER, C("#E0CBA3"), C("#C8B48E")]
+    for name, opened in (("envelope", False), ("envelope-open", True)):
+        art = Art(40, 32)
+        # The table: its top (a light front edge), its front with a drawer on the right, two legs.
+        art.rect(2, 15, 36, 1, INK)
+        art.rect(1, 16, 38, 4, INK)
+        art.rect(2, 16, 36, 1, wood["h"])
+        art.rect(2, 17, 36, 2, wood["b"])
+        art.rect(2, 19, 36, 1, wood["d"])
+        art.rect(3, 20, 34, 6, INK)
+        art.rect(4, 20, 32, 5, wood["b"])
+        art.rect(4, 20, 1, 5, wood["h"])
+        art.rect(35, 20, 1, 5, wood["d"])
+        art.rect(4, 24, 32, 1, wood["d"])
+        art.rect(23, 21, 11, 3, INK)
+        art.rect(24, 22, 9, 1, wood["d"])
+        art.rect(27, 22, 3, 1, wood["s"])
+        for x in (4, 32):
+            art.rect(x, 26, 4, 5, INK)
+            art.rect(x + 1, 26, 2, 4, wood["d"])
+            art.px(x + 1, 26, wood["b"])
+        # The envelope, propped up on the table top: paper in three steps, the flap's V a step
+        # darker, a red seal in the middle.
+        ex, ey, ew, eh = 11, 5, 18, 11
+        if opened:
+            # the letter sticking up out of it, and the flap folded up behind
+            art.rect(ex + 2, ey - 5, ew - 4, 8, INK)
+            art.rect(ex + 3, ey - 4, ew - 6, 7, WHITE)
+            for k in range(3):
+                art.rect(ex + 5, ey - 3 + 2 * k, ew - 10 - 2 * (k % 2), 1, C("#828C91"))
+        art.rect(ex, ey, ew, eh, INK)
+        art.rect(ex + 1, ey + 1, ew - 2, eh - 2, paper[1])
+        art.rect(ex + 1, ey + 1, ew - 2, 1, paper[0])
+        art.rect(ex + 1, ey + 1, 1, eh - 2, paper[0])
+        art.rect(ex + 1, ey + eh - 2, ew - 2, 1, paper[2])
+        art.rect(ex + ew - 2, ey + 1, 1, eh - 2, paper[2])
+        half = (ew - 2) // 2
+        for k in range(half):
+            y = ey + 1 + (k * (eh - 4)) // half if not opened else ey + eh - 3 - (k * (eh - 5)) // half
+            art.px(ex + 1 + k, y, paper[2])
+            art.px(ex + ew - 2 - k, y, paper[2])
+        if not opened:
+            cx, cy = ex + ew // 2 - 1, ey + eh // 2
+            art.rect(cx - 1, cy - 1, 4, 3, RED[2])
+            art.rect(cx, cy - 1, 2, 2, RED[1])
+            art.px(cx, cy - 1, RED[0])
+        art.save(f"props/{name}.png")
+        if not opened:
+            lit = art.a.copy()
+            s = art.a
+            a = s[..., 3] > 0
+            m = a & (s[..., :3] == INK).all(-1)
+            pad = np.pad(a, 1)
+            inner = pad[1:-1, :-2] & pad[1:-1, 2:] & pad[:-2, 1:-1] & pad[2:, 1:-1]
+            lit[m & ~inner, :3] = C("#C4C8CC")
+            art.a = lit
+            art.save("props/envelope-lit.png")
 
 
 # ------------------------------------------------------------------ shots, bursts, dust

@@ -23,6 +23,50 @@ preview build's `preview.cfg`. Without the flag nothing changes.
 | Layout | the view code keeps its 480 x 270 layout units; one layout unit is 4/3 pixel (`GameView.A_K`). Style A art has 4/3 as many pixels as the layout size of what it replaces |
 | Pixels | every sprite pixel is one screen pixel. Nothing is scaled, turned or drawn between pixels; a sprite moves in whole pixels |
 | Sizes | a picture's width and height are multiples of 4 (so its layout size is whole) |
+| Zoom | phase 3: the world is shown **20/17 as large as the HUD** (`GameView.A_ZOOM`, about 1.18): the screen shows a window of **544 x 306** of the room's 640 x 360 pixels, so the room on the screen is 85% as large and every figure reads larger (Mark, 30 Dec 2026: "de room 15% kleiner"). The HUD keeps its pixel size. See "The zoom" below |
+
+**The zoom** (phase 3). Presentation only: the Core, its rooms (960 x 540 units), its bodies, its
+units and the seeds do not change, and the room's pictures are the same 1.5 units a pixel. The
+world's nodes draw as before, every sprite pixel on one pixel of the 640 x 360 grid, but on a
+buffer of their own: a SubViewport that shares the game's canvas and draws only the world (the
+HUD's nodes are on visibility layer 2, which it leaves out and the window's own picture alone
+shows; `game/stylea/world_zoom.gd`), 544 x 306 pixels, the window of the room the camera looks
+through. The window's own picture is the HUD alone on a see-through ground. The palette pass puts
+the world through the look-up once at its own 544 x 306 (a small picture of its own) and then lays
+the two together in one draw at the screen's own resolution (`palette_pass.gd` `SHADER_ZOOM`):
+the HUD at its whole-number scale as before, the world's finished picture 20/17 as large, each
+screen pixel taking the world pixel at its centre, unfiltered. Where the HUD is not, that is the
+world's finished pixel as it is; only the HUD's pixels, and the world under a see-through HUD (with
+the world's own dither cells there, so a block stays one colour under a menu's veil), go through the
+look-up at the screen's size (code review M2: the look-up per screen pixel was 9x the work at 1080p;
+under llvmpipe at 1920 x 1080 the frame rate went from about 43 to 49, unzoomed is about 78). So no sprite is
+ever scaled or drawn between pixels on its buffer, no colour comes between two pixels, and every
+world pixel is one block of the screen's pixels: at 1920 x 1080 three or four across (3.53 on
+average), at 1280 x 720 two or three. Which blocks are three and which four is fixed to the
+screen, so what moves over the screen (a figure walking, the world under a camera move) shows a
+column or a row one screen pixel wider or narrower as it goes: at 1080p one screen pixel in 3.5,
+never a pixel of the art lost or doubled. At 1x (a window under 1280 x 720) a world pixel is one
+or two screen pixels: there the zoom costs evenness, as the touch layout's fractional stretch
+already does. A screenshot is made at 1920 x
+1080 and a recording at 1280 x 720, whatever the window (as the player sees it: `gate.sh` makes its
+GIF at 1x); a figure's reel (`--reel-of`) is cut from the world's own 544 x 306 after the look-up,
+128 x 128 whole world pixels as before the zoom (code review M4). Without a screen (the tests) or without
+the palette pass there is no zoom; `--no-zoom` / `?zoom=0` turns it off to compare, and
+`A_ZOOM = 1.0` turns it off for good (the one number to tune: 20/17 keeps the window whole
+pixels; 8/7 would be 560 x 315, 7/6 is not whole).
+
+The camera (`main.gd` `_update_zoom_cam`) keeps the hero in the middle of what is seen across and
+60% of the way down under the HUD's band (`StyleZoom.FOCUS_Y`: the back wall, the room's face and its
+doors, stays in sight longer than the front strip), pulled towards a boss as the hall camera is
+(arena `camera`), eased (0.12 a frame at 60 fps, as fast per second at any frame rate), on whole
+buffer pixels, and stops at the edges of the
+room's frame (an ordinary room's 640 x 360, a hall's own larger picture): a wall, and a door in
+it, is on the screen whenever the hero is near it. In a closet or a hall it keeps to the open part
+and its doors with their walls, and what of that fits on the screen stands in the middle of it (a
+corridor from top to bottom stays centred); what does not fit follows the hero between its walls,
+both bounds inside the frame (`StyleZoom.cam_want`; code review M1: a closet with a top door and no
+bottom door had them crossed, and the room slid against the hero; a test runs every shape and door
+combination). The pointer aims through it, less the screen shake (`main.gd` `_mouse_world`). What the screen does not show is marked on its edge (§11).
 
 Motion on top of the frames is allowed only in whole pixels: a one-pixel drop, a two-pixel
 knock-back, a white frame for a hit, flicker for leaving. No squash, no lean, no rotation, no
@@ -39,6 +83,12 @@ its outline in white, the drawing unchanged, at most one every 30 ticks: a whole
 banner of three people, strobed as a block under steady fire. On a small thing (a hurtbox under a
 colleague's height) a shot's impact sparks sit on its edge towards the shot, without the knot, so the
 thing stays in sight.
+
+A mood on the hero (v0.16's mood looks; mechanics audit, 30 Dec 2026) is never a tint, which the
+palette pass would dither on the figure: Monday drops the hero a pixel and turns its outline a cool
+grey (`#99AFBA`), Weekend turns the outline amber (`#D9A51E`, a step brighter by turns), Deadline
+Panic jitters it a pixel (main.gd `_a_mood`). A Senior form, still the game's own strip, blinks
+with the same pale outline as the hero's sheet, never half-transparent.
 
 ## 2. The palette
 
@@ -524,7 +574,7 @@ tones another light tints a floor to (a floor in the amber pool's own colours lo
   face is 32 high: the 36-high painting hung over the skirting).
 
 The camera is the game's (from the front, a unit is as long down the screen as across), not the
-slice's lower one: the Core's bodies are circles, its rooms rectangles, and a hall is larger
+slice's lower one (phase 3: it follows the hero in every room, the world zoomed 20/17, §1): the Core's bodies are circles, its rooms rectangles, and a hall is larger
 than the screen. What the frame has that the game's room base lacked is kept: desks with glowing
 screens along the walls, the amber and teal pools on the floor, the violet door.
 
@@ -642,6 +692,13 @@ Phase 1c rules:
 - Every menu screen is a monitor in the beige bezel with a slate title bar (`AUi.screen`,
   `title_bar`, `card`, `sheet`), on the dimmed title picture or the room. No text without a
   backing.
+- Phase 3, the world zoomed (§1): the HUD keeps its pixel size and its places on the screen; what
+  it measures off a figure (the boxes it keeps clear of the fight, a bubble's height over a
+  speaker, a door's spill) is 20/17 as large, as the screen shows it. Every colleague the screen does
+  not show has an arrow on the screen's edge (a piper lilac, the others the alert red), and an
+  enemy shot off the screen that flies into it within half a second a small red pip on the edge
+  where it comes in (AGENTS.md rule 8); once the doors are open, a door the screen does not show
+  has an arrow in the way on's violet (`#9558C0`).
 - The receipt and the minimap are docked in the HUD band, so nothing hangs over the back wall;
   under a full-screen menu both are hidden. A banner, an introduction or a toast waits while a
   dialogue or a text panel is open.
