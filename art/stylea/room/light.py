@@ -381,24 +381,29 @@ LOOK_RAMPS = {
             "#5F828D": ["#5F828D", "#75617F", "#75617F", "#75617F", S, S],
             "#85A2AB": ["#85A2AB", "#85A2AB", "#85A2AB", "#85A2AB", "#D9B0FF", "#D9B0FF"],
         },
+        # (floor 5's gate round 2: "the pools are flat one-tone decals that read as rugs; the one
+        # under the queue sign is muddy khaki": a pool is light falling on the floor, so it is
+        # stepped: its outer band a tint of the slate's own value in the light's hue (no edge to
+        # see), then a step or two more of that hue towards its source; never the olive #5A5C50)
         "amber": {
-            # (the warm dark #4B3F3A read as a brown stain under the queue display and the grey
-            # #53595E as a grey disc: the slate goes to the muted warm #5A5C50, at the source the
-            # warmer #6C5949)
-            "#3A3F4E": ["#3A3F4E", "#5A5C50", "#5A5C50", "#5A5C50", "#6C5949", "#6C5949"],
-            "#56607A": ["#56607A", "#677072", "#677072", "#677072", "#828C91", "#828C91"],
-            "#2B3140": ["#2B3140", "#3A3F4E", "#3A3F4E", "#415161", "#415161", "#53595E"],
-            "#1E2230": ["#1E2230", "#2B3140", "#2B3140", "#2B3140", "#3A3F4E", "#3A3F4E"],
-            "#18305C": ["#18305C", "#3A3F4E", "#3A3F4E", "#53595E", "#53595E", "#5A5C50"],
-            "#5F828D": ["#5F828D", "#828C91", "#828C91", "#828C91", "#C8B48E", "#C8B48E"],
+            # (warm greys, not browns: an orange-brown core read as a rust stain at the skirting)
+            "#3A3F4E": ["#4B3F3A", "#4B3F3A", "#6C5949", "#6C5949", "#937A5D", "#C8B48E"],
+            "#56607A": ["#6C5949", "#6C5949", "#937A5D", "#937A5D", "#C8B48E", "#E0CBA3"],
+            "#2B3140": ["#302A2F", "#302A2F", "#4B3F3A", "#4B3F3A", "#6C5949", "#6C5949"],
+            "#1E2230": ["#1E2230", "#282419", "#302A2F", "#302A2F", "#4B3F3A", "#4B3F3A"],
+            "#18305C": ["#2B3140", "#2B3140", "#483B58", "#4B3F3A", "#6C5949", "#6C5949"],
+            "#415161": ["#415161", "#6C5949", "#6C5949", "#937A5D", "#937A5D", "#C8B48E"],
+            "#5F828D": ["#5F828D", "#937A5D", "#937A5D", "#937A5D", "#C8B48E", "#C8B48E"],
             "#85A2AB": ["#85A2AB", "#C4C8CC", "#C4C8CC", "#C4C8CC", "#E0CBA3", "#E0CBA3"],
         },
         "cyan": {
-            "#3A3F4E": ["#3A3F4E", "#315E70", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
-            "#56607A": ["#56607A", "#5F828D", "#5F828D", "#85A2AB", "#85A2AB", "#99AFBA"],
-            "#2B3140": ["#2B3140", "#213845", "#284350", "#315E70", "#3B6379", "#5F828D"],
-            "#1E2230": ["#1E2230", "#213845", "#213845", "#284350", "#315E70", "#3B6379"],
-            "#18305C": ["#18305C", "#315E70", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
+            # (the outer band #284350 is the slate's own value in teal: the pool's rim is a change
+            # of hue, not an edge; then #2D4A54, #315E70 and #3B6379 towards the screen)
+            "#3A3F4E": ["#284350", "#2D4A54", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
+            "#56607A": ["#5B6D74", "#5B6D74", "#5F828D", "#5F828D", "#85A2AB", "#99AFBA"],
+            "#2B3140": ["#213845", "#213845", "#284350", "#2D4A54", "#315E70", "#3B6379"],
+            "#1E2230": ["#1B2E38", "#1B2E38", "#213845", "#213845", "#284350", "#315E70"],
+            "#18305C": ["#213845", "#213845", "#315E70", "#3B6379", "#5F828D", "#85A2AB"],
             "#5F828D": ["#5F828D", "#85A2AB", "#85A2AB", "#99AFBA", "#99AFBA", "#A8F0FF"],
             "#85A2AB": ["#85A2AB", "#99AFBA", "#99AFBA", "#A8F0FF", "#A8F0FF", "#A8F0FF"],
         },
@@ -516,6 +521,21 @@ for _look in LOOK_GEO:
 # still along the joints and shifted per tile)
 for _look in ("service", "server", "board"):
     LOOK_GEO[_look]["dark"] = [36.0, 30.0, 0.8, 0.1]
+# (floor 5's gate round 2: "the light pools are flat one-tone decals, rugs; the wall dashboard
+# casts a detached half-disc at the skirting"): Service's pools are deeper and narrower (about a
+# screen and a half wide) and stronger at their source, so the stepped ramps above show three or
+# four bands from the furniture's foot outwards; a wall piece's pool begins on the skirting right
+# under its halo (`hang_pool`: pixels above the floor's first row where its light starts, its
+# middle there), so the light runs from the halo over the skirting onto the floor.
+LOOK_GEO["service"]["pool"] = {"cyan": [28.0, 26.0, 0.68, 1.0], "amber": [26.0, 22.0, 0.62, 1.0],
+                               "violet": [28.0, 26.0, 0.5, 1.0], "pink": [28.0, 26.0, 0.5, 1.0]}
+LOOK_GEO["service"]["hang_pool"] = 7.0
+# (and the seams of its cyan and amber a little wider than the other departments': three pixels of
+# the ordered pattern between two close steps of a pool, so its bands read as a falloff, not as
+# the rings of a target)
+LOOK_GEO["service"]["seams"] = dict(LOOK_GEO["service"]["seams"])
+for _h in ("cyan", "amber"):
+    LOOK_GEO["service"]["seams"][_h] = [[round(t - 0.03, 3), round(t + 0.03, 3)] for t in LIGHT_STEPS]
 # (HR: the white and red screen gives no pool on the carpet: a tan one read as dirt)
 LOOK_GEO["hr"]["no_pool"] = ["props/screen-sus.png", "props/screen-sus-hit1.png", "props/screen-sus-hit2.png"]
 
@@ -547,6 +567,10 @@ SCREENS = {
     "room/service/planter.png": [[25, 12, "cyan", 0.8]],
     "room/service/desk.png": [[20, 10, "cyan", 1.0]],
     "room/service/desk-b.png": [[40, 10, "amber", 0.9]],
+    # (floor 5's gate round 2: "the back-wall ticket kiosks' bright screens cast no light; normal
+    # rooms lack one strong glowing source": the kiosk of the back-wall row is the room's focal
+    # light; a fifth number is the length of the cone it throws on the floor, as the way on's beam)
+    "room/service/set.png": [[18, 8, "cyan", 0.8, 100]],
     "room/server/workstation.png": [[28, 32, "cyan", 0.5], [86, 32, "cyan", 0.5]],
     "room/server/meeting-table.png": [[40, 8, "cyan", 0.8], [61, 6, "cyan", 0.8], [82, 8, "cyan", 0.8]],
     "room/server/copier-station.png": [[40, 29, "cyan", 0.4]],

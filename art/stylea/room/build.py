@@ -342,19 +342,30 @@ LOOKS = {
                             []], "accent": False},
     # Phase 3 (floors 5-7). Service (floor 5): a navy carpet tile #18305C with a slate bevel
     # #2B3140 and #1E2230 joints (a weave of lines on the tiles read as a grid of glyphs: plain), a
-    # slate runner from the front door up the middle (`pattern` "runner");
+    # slate runner from the front door up the middle (`"runner": True`, a picture of its own);
     # a cool blue-grey plaster #5F828D, mid #5B6D74, worn #53595E, shade #415161, light line #85A2AB.
     # (floor 5's gate round 1: the flat saturated navy left frame A's world and matched the blue
     # screens; now a muted slate-blue carpet tile #3A3F4E with frame A's light bevel #56607A on its
     # top and left and a shade step #2B3140 on its bottom and right, joints #1E2230; the navy is
     # the runner's, a carpet between two doors, room_view.gd)
-    "service": {"C": _look_c(grain=0, wall="#5F828D", wall_mid="#5B6D74", wall_worn="#53595E", wall_shade="#415161", wall_hi="#85A2AB",
-                             tile="#3A3F4E", tile_hi="#56607A", tile_shade="#2B3140", rub="#3A3F4E", tile_dark="#2B3140", joint="#1E2230",
-                             trim="#2B3140", trim_hi="#3A3F4E", joint_dark="#14121C"),
-                "halo": {"cyan": rgb("#85A2AB"), "amber": rgb("#828C91")},
-                "decor": [[["blinds", 262, 28], ["queue-display", 358, 31], ["screen-dash", 480, 30]],
-                          [["cork", 262, 30], ["queue-display", 358, 31], ["clock-big", 480, 32]],
-                          [["stars", 262, 30], ["screen-dash", 358, 30], ["blinds", 480, 28]],
+    "service": {"C": dict(_look_c(grain=0, wall="#5F828D", wall_mid="#5B6D74", wall_worn="#53595E", wall_shade="#415161", wall_hi="#85A2AB",
+                                  tile="#3A3F4E", tile_hi="#56607A", tile_shade="#2B3140", rub="#3A3F4E", tile_dark="#2B3140", joint="#1E2230",
+                                  trim="#2B3140", trim_hi="#3A3F4E", joint_dark="#14121C"), flat_top=True),
+                # (floor 5's gate round 2: "a flat pale-grey oval halo round the amber sign": two
+                # steps, a band of the light right round the piece (`halo_in`) and a wider one of
+                # the plaster's own value in the light's hue, amber warm, with a dithered fringe)
+                "halo": {"cyan": rgb("#85A2AB"), "amber": rgb("#937A5D")},
+                "halo_in": {"cyan": rgb("#99AFBA"), "amber": rgb("#C8B48E")},
+                "halo_fringe": True,
+                # (floor 5's gate round 2: "the rooms are under-dressed": three more small pieces
+                # per base, the take-a-number dispenser by the queue display, the rating board, the
+                # big clock; game/room_view.gd hangs each only where nothing stands in front of it)
+                "decor": [[["blinds", 262, 28], ["queue-display", 358, 31], ["screen-dash", 480, 30],
+                           ["ticket", 404, 40], ["clock-big", 120, 32], ["stars", 560, 30]],
+                          [["cork", 262, 30], ["queue-display", 358, 31], ["clock-big", 480, 32],
+                           ["ticket", 404, 40], ["stars", 120, 30], ["blinds", 560, 28]],
+                          [["stars", 262, 30], ["screen-dash", 358, 30], ["blinds", 480, 28],
+                           ["ticket", 304, 40], ["clock-big", 120, 32], ["cork", 560, 30]],
                           []], "runner": True},
     # Server room (floor 6): the darkest floor, so what glows is the room: raised floor panels
     # #2B3140 with a #3A3F4E bevel and #1E2230 joints, two cold aisles of perforated panels and
@@ -418,6 +429,10 @@ def wall_tone(x: int, y: int, variant: int, K: dict = None) -> tuple:
     if y < WALL_TOP_SHADE:
         return K["wall_mid"]
     if y < WALL_TOP_SHADE + 2:
+        # (floor 5's gate round 2: "a checkerboard dither row along the top of the back wall, the one
+        # place the no-dot-mesh rule slips": on floors 5-7, whose two tones are close, a flat step)
+        if K.get("flat_top"):
+            return K["wall_mid"] if y < WALL_TOP_SHADE + 1 else K["wall"]
         return K["wall_mid"] if check else K["wall"]
     # A few faint runs in the plaster under the ceiling's shade: one pixel wide, the mid tone, a
     # regular rhythm (every 46 pixels, a hashed length), never near a corner.
@@ -780,8 +795,9 @@ def hang_one(img: np.ndarray, entry: list, wall: dict, look: str, K: dict) -> tu
             # round the whole stand; one flat step and a dithered fringe)
             halo(img, cx, top + 5, 14.0, 10.0, LOOKS[look]["halo"][HALO[name]], K, fringe=True)
         else:
+            inner = LOOKS[look].get("halo_in", {}).get(HALO[name])
             halo(img, cx, top + pic.shape[0] // 2, pic.shape[1] / 2 + 7, pic.shape[0] / 2 + 6, LOOKS[look]["halo"][HALO[name]], K,
-                 fringe=bool(LOOKS[look].get("halo_fringe")))
+                 fringe=bool(LOOKS[look].get("halo_fringe")), inner=inner, box=(pic.shape[1] / 2, pic.shape[0] / 2))
     put(img, pic, cx - pic.shape[1] // 2, top)
     return cx - pic.shape[1] // 2, top, cx - pic.shape[1] // 2 + pic.shape[1], top + pic.shape[0]
 
@@ -889,6 +905,33 @@ def runner(K: dict) -> np.ndarray:
     return out
 
 
+def rug(K: dict) -> np.ndarray:
+    """Phase 3 (floor 5's gate round 2: "the boss room is nearly bare, a big empty grey grid"): the
+    waiting area's carpet, seven tiles by three: the runner's navy woven with a lattice of the
+    joint's dark (a diamond every twelve pixels, one-pixel lines, no dither), inside a slate band
+    between two dark lines; game/room_view.gd lays it in a Service boss room (which has no runner:
+    it has no door pair). A flat navy field this size read as a blue tarp."""
+    w, h = 7 * TILE[0], 3 * TILE[1]
+    out = np.zeros((h, w, 4), np.uint8)
+    out[..., 3] = 255
+    navy, dark, slate = rgb("#18305C"), K["joint"], rgb("#2B3140")
+    out[..., :3] = navy
+    for y in range(h):
+        for x in range(w):
+            if (x + y) % 12 == 0 or (x - y) % 12 == 0:
+                out[y, x, :3] = dark
+    out[:3, :, :3] = slate
+    out[-3:, :, :3] = slate
+    out[:, :3, :3] = slate
+    out[:, -3:, :3] = slate
+    for k in (0, 3):
+        out[k, k:w - k, :3] = dark
+        out[h - 1 - k, k:w - k, :3] = dark
+        out[k:h - k, k, :3] = dark
+        out[k:h - k, w - 1 - k, :3] = dark
+    return out
+
+
 # Phase 2 (floor 4's gate): what hangs on a department's closet or hall wall besides the clock.
 WALL_A = {"open": "window", "hr": "sunset", "marketing": "stickies-b", "service": "cork", "server": "patch", "board": "painting"}
 # (phase 3: more pieces for a department's inner walls, wall-a-1.png, wall-a-2.png, which
@@ -911,9 +954,11 @@ BASE_LIGHT = {"tv": ["cyan", 0.9], "screen-play": ["cyan", 0.8], "neon-heart": [
 # is no source in sight; a pool under them read as light from nowhere)
 
 
-def halo(img: np.ndarray, cx: int, cy: int, rx: float, ry: float, lit: tuple, K: dict, fringe: bool = False) -> None:
+def halo(img: np.ndarray, cx: int, cy: int, rx: float, ry: float, lit: tuple, K: dict, fringe: bool = False,
+         inner: tuple | None = None, box: tuple | None = None) -> None:
     """The plaster round a glowing wall piece one flat step lighter (`lit`); only the wall's
-    plaster tones change (not the skirting, not another piece)."""
+    plaster tones change (not the skirting, not another piece). `inner` (phase 3): a second, lighter
+    step in a band of three pixels round the piece's own box (`box`: its half width and height)."""
     plaster = {K["wall"], K["wall_mid"], K["wall_worn"]}
     for y in range(max(WALL_TOP, int(cy - ry - 2)), min(WALL_FOOT - 8, int(cy + ry + 3))):
         for x in range(max(SIDE, int(cx - rx - 2)), min(W - SIDE, int(cx + rx + 3))):
@@ -923,6 +968,8 @@ def halo(img: np.ndarray, cx: int, cy: int, rx: float, ry: float, lit: tuple, K:
             # (round 2 of the gate: one flat step, no checker edge; a lamp's wash a one-pixel fringe)
             if d < 0.9 or (fringe and d < 1.15 and (x + y) % 2 == 0):
                 img[y, x] = lit
+                if inner is not None and box is not None and max(abs(x + 0.5 - cx) - box[0], abs(y + 0.5 - cy) - box[1]) <= 3.0:
+                    img[y, x] = inner
 
 
 def put(img: np.ndarray, s: np.ndarray, x: int, y: int) -> None:
@@ -1413,6 +1460,7 @@ def main() -> None:
         pics[f"room/{look}/front-wall.png"] = front_wall(look)
         if LOOKS[look].get("runner"):
             pics[f"room/{look}/runner.png"] = runner(LOOKS[look]["C"])
+            pics[f"room/{look}/rug.png"] = rug(LOOKS[look]["C"])
         pics.update(look_furniture(look))
         pics.update(look_workstation(look))
         pics.update(look_wallrow(look))

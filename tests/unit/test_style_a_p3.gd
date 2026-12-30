@@ -521,3 +521,27 @@ func test_a_bounce_hops_in_whole_pixels() -> void:
 		check(h >= prev, "rising through the first half (%d at %d)" % [h, t])
 		prev = h
 	eq(StyleFigures.bounce_lift(5, 0, 6), 0, "no leg: no lift")
+
+
+## Floor 5's gate round 2: "the shockwave rings show a seam notch at three o'clock". A whole ring
+## (stage 0) has a pixel at every angle of its circle, the start of its first piece included.
+func test_a_whole_ring_has_no_gap() -> void:
+	for rp in [10, 24, 45, 73, 120]:
+		for thick in [2, 3, 4]:
+			var img: Image = StyleFx._bake_ring(rp, thick, 0, 1.0, StyleFx.DANGER)
+			var cx := img.get_width() / 2
+			var cy := img.get_height() / 2
+			var gaps := 0
+			for k in 360:
+				var a := deg_to_rad(float(k))
+				var hit := false
+				for j in thick:
+					var q := Vector2i(cx + roundi(cos(a) * (rp - j)), cy + roundi(sin(a) * (rp - j)))
+					# (a pixel's own neighbours count: the circle is plotted, not sampled at whole degrees)
+					for dq in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+						if img.get_pixelv(q + dq).a > 0.0:
+							hit = true
+				if not hit:
+					gaps += 1
+			eq(gaps, 0, "a whole ring of radius %d, %d pixels thick, has no gap" % [rp, thick])
+

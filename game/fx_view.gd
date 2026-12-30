@@ -803,12 +803,16 @@ func a_ring_rects() -> Array[Rect2]:
 
 
 ## Phase 3 (floor 5 gate 1: "the CFO holds her windup 0.85 s with nothing on the floor; the ring and
-## the invoices come in one frame"): a slam about to land shakes the carpet where it will hit, without
-## the red hints (Mark, 15 Dec 2026: no red hints by default; `hints` draws the danger zone): a ring of
-## paper-white dust chips on the floor that grows out to the slam's reach with its fuse, thicker as it
-## nears; under the figures.
-const A_DUST_CHIPS := 16
+## the invoices come in one frame"): a slam about to land marks where it will hit, without the red
+## hints (Mark, 15 Dec 2026: no red hints by default; `hints` draws the danger zone and its fill).
+## Floor 5 gate 2 ("a scatter of single white dots that reads as snow"): a drawn ring in the enemy's
+## dark pink at the slam's reach that closes round its thrower as the fuse runs down, a twelfth at a
+## time from the top, then the whole ring in the pink for its last quarter; under the figures. A
+## colleague's slam the same, at its own reach. Nothing white, nothing that blinks.
+const A_SLAM_STEPS := 12
 func _a_slam_dust(ci: CanvasItem) -> void:
+	if hints:
+		return
 	var en := sim.enemies
 	for e in en.count:
 		if en.alive[e] == 0 or en.mv_state[e] != EnemyPool.MV_WINDUP or EnemyPhase.move_kind(sim, e) != "slam":
@@ -818,12 +822,16 @@ func _a_slam_dust(ci: CanvasItem) -> void:
 		var a := int(en.mv_attack[e])
 		if a >= attacks.size() or not attacks[a] is Dictionary:
 			continue
-		var fill := clampf(1.0 - en.mv_t[e] / maxf(en.mv_len[e], 0.001), 0.0, 1.0)
-		var r := float(attacks[a].get("radius", 80.0)) * GameView.SCALE * (0.25 + 0.75 * fill)
-		var n := A_DUST_CHIPS if fill > 0.5 else A_DUST_CHIPS / 2
-		for k in n:
-			var ang := TAU * float(k) / float(n) + float(int(sim.tick / 4)) * 0.15
-			StyleFx.chip(ci, (GameView.to_screen(en.pos[e]) + Vector2(cos(ang) * r, sin(ang) * r)).round(), pal["paper"], 0.45 + 0.5 * fill)
+		# (code review f5-2 L4: the Core's own fill of a windup)
+		var fill := EnemyPhase.fill(sim, e)
+		var r := float(attacks[a].get("radius", 80.0)) * GameView.SCALE
+		var c := GameView.to_screen(en.pos[e])
+		if fill >= 0.75:
+			StyleFx.ring(ci, c, r, StyleFx.DANGER, 1.0, 2)
+			continue
+		var k := clampi(floori(fill / 0.75 * A_SLAM_STEPS) + 1, 1, A_SLAM_STEPS)
+		var sweep := TAU * float(k) / float(A_SLAM_STEPS)
+		StyleFx.arc(ci, c, r, -PI / 2.0, -PI / 2.0 + sweep, StyleFx.DANGER_DARK, 2, StyleFx.DANGER_DARK, true)
 
 
 ## A lane on the floor from `a` to `b`: dashes in the dark pink, filled up to `fill` in the pink,
@@ -1205,14 +1213,15 @@ func _body_tells() -> void:
 						draw_rect(Rect2(at, Vector2(3, 2)), dust)
 				else:
 					var r := 6.0 + 7.0 * grow
+					# (style A, floor 5 gate 2: "white dots that read as snow": the slam's mark at the
+					# reach, _a_slam_dust, tells it; no paper chips circling the feet)
+					if GameView.style_a:
+						continue
 					for k in 8:
 						var a := TAU * float(k) / 8.0 + float(sim.tick / 6) * 0.2
 						var at := feet + Vector2(cos(a) * r, sin(a) * r * 0.45).round()
 						dust.a = 0.45 + 0.4 * grow
 						shade.a = dust.a
-						if GameView.style_a:
-							StyleFx.chip(self, at, pal["paper"], 0.45 + 0.4 * grow)
-							continue
 						draw_rect(Rect2(at + Vector2(0, 1), Vector2(2, 2)), shade)
 						draw_rect(Rect2(at, Vector2(2, 2)), dust)
 		# Round 8: a running dash, a dart's burst or a charge leaves short speed lines behind it

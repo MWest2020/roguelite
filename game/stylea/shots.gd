@@ -239,8 +239,9 @@ static func fan_lead(n: int, gap: float, level: int) -> float:
 	return FAN_R0 + level * FAN_STEP
 
 
-## The levels of every fan the theme's attacks throw (enemies.json `attacks`: a shot of 2 to 7),
-## worked out once at the start: the search is not done in the frame of a throw.
+## The levels of every fan the theme's attacks throw (enemies.json `attacks`: a shot of 2 to 11
+## spread under 250 degrees; eight and more are dealt in two rows, fan_lead), worked out once at
+## the start: the search is not done in the frame of a throw.
 static func warm(p: ThemePack) -> void:
 	var raw = JSON.parse_string(FileAccess.get_file_as_string(p.dir + str(p.meta.get("enemies", "enemies.json"))))
 	if not raw is Dictionary:
@@ -515,10 +516,14 @@ func _crowded(at: Vector2) -> bool:
 ## `reach`: buffer pixels the long trail reaches behind the shot. A trail is never longer than
 ## the way the shot has flown (it would run back through the one who threw it): none until the
 ## short one fits, the short one until the long one fits.
-static func _row(age: float, speed: float, reach: float, i: int, tick: int) -> int:
-	if age < TRAIL_FROM or speed < TRAIL_MIN_SPEED:
+static func _row(age: float, speed: float, reach: float, i: int, tick: int, ahead := 0.0) -> int:
+	if speed < TRAIL_MIN_SPEED or (age < TRAIL_FROM and ahead <= 0.0):
 		return -1
-	var flown := age * speed * GameView.SCALE * GameView.A_K
+	# (`ahead`, phase 3: buffer pixels the picture is dealt out ahead of the true shot, from the
+	# hand; it has come that far from the hand, so its streak may show from the first frame,
+	# pointing back at the thrower: floor 5's gate round 2 saw the budget cut's fan as a row of
+	# cards loose under the CFO's feet)
+	var flown := age * speed * GameView.SCALE * GameView.A_K + ahead
 	if flown < reach * 0.6:
 		return -1
 	var phase := ((tick / PHASE_TICKS) + i) & 1
@@ -551,12 +556,17 @@ func player(at: Vector2, dir: Vector2, frame: int, scale_: int, age: float, spee
 ## `under` (phase 3): a wall's shot still inside its thrower's drawing, under the figures whatever its age.
 ## `over` (code review 4): over the figures from its first frame (a wall's shot born near the hero).
 ## `parity` (code review f5-2 M2): 0 or 1, stable for the shot's life; which of crowded shots show a streak.
-func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, near_hero := false, shift = null, under := false, over := false, parity := -1) -> bool:
+## `behind` (floor 5's gate round 2): drawn inside a boss's drawing and behind its body: under the
+## figures whatever its age (never near the hero).
+func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, near_hero := false, shift = null, under := false, over := false, parity := -1, behind := false) -> bool:
 	if look < 0 or look >= _e_looks.size() or _e_looks[look] == null:
 		return false
 	var e: Array = _e_looks[look]
+	var ahead := 0.0
 	if shift is Vector2:
 		at += shift
+		if vel.length_squared() > 1.0:
+			ahead = maxf((shift as Vector2).dot(vel.normalized()), 0.0) * GameView.A_K
 	# (an enemy's shot leaves its hands too, not its face: the Core fires from the body's middle,
 	# which on a style A figure is the face; the picture starts E_HAND layout units lower and is
 	# on its true line within E_HAND_TIME, long before it can reach anyone. View only.)
@@ -585,7 +595,7 @@ func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, 
 	# (a slam's ring, drawn where it is (a shift of zero), leaves the body too: under the figures as well)
 	var from_body: bool = shift == null or (shift is Vector2 and (shift as Vector2).is_zero_approx() and age < E_UNDER_TIME)
 	# (code review 2 M3: a wall's shot inside its thrower stays under for E_UNDER_MAX at most, rule 8)
-	var young: bool = ((from_body and age < under_t) or (under and age < E_UNDER_MAX)) and not near_hero and not over
+	var young: bool = ((from_body and age < under_t) or (under and age < E_UNDER_MAX) or behind) and not near_hero and not over
 	var face: Layer = e[3] if young else e[0]
 	var crowd := _crowded(at)
 	face.put(p, col % face.cols)
@@ -593,7 +603,7 @@ func enemy(look: int, at: Vector2, vel: Vector2, age: float, i: int, tick: int, 
 	# (its streak is over the figures: while the shot itself is under them it has none, or the
 	# sparks lay over the one who threw it)
 	if e[1] != null and not young:
-		var row := _row(age, vel.length(), e[2], i, tick)
+		var row := _row(age, vel.length(), e[2], i, tick, ahead)
 		# (floor 5 gate 1: "side-by-side trails dissolve into pixel dust": shots side by side show the
 		# short streak, one phase, and only every other one of them: the streaks stay lines)
 		# (code review f5-2 M2: every other by the shot's own `parity`, stable for its life; the pool
