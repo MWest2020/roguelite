@@ -260,6 +260,126 @@
     40,
     56
    ]
+  ],
+  "props/roof/screen.png": [
+   [
+    67,
+    78
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/roof/crt.png": [
+   [
+    68,
+    75
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/roof/tower.png": [
+   [
+    67,
+    61
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/roof/terminal-c.png": [
+   [
+    37,
+    80
+   ],
+   [
+    40,
+    56
+   ]
+  ],
+  "props/upper/screen.png": [
+   [
+    77,
+    81
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/upper/crt.png": [
+   [
+    76,
+    82
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/upper/tower.png": [
+   [
+    77,
+    68
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/upper/terminal-c.png": [
+   [
+    35,
+    66
+   ],
+   [
+    40,
+    56
+   ]
+  ],
+  "props/cloud/screen.png": [
+   [
+    54,
+    64
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/cloud/crt.png": [
+   [
+    54,
+    62
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/cloud/tower.png": [
+   [
+    55,
+    53
+   ],
+   [
+    56,
+    64
+   ]
+  ],
+  "props/cloud/terminal-c.png": [
+   [
+    34,
+    48
+   ],
+   [
+    40,
+    56
+   ]
   ]
  }
 }

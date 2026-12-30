@@ -342,7 +342,11 @@ const A_BAND := {"": ["#213845", "#2D4A54", "#15242D"], "marketing": ["#2B3140",
 	# (code review L5: never the floor's bevel either; service's and the server room's band in
 	# their wall's own tones, a step apart from the floor)
 	"service": ["#415161", "#5B6D74", "#14121C"], "server": ["#415161", "#56607A", "#14121C"],
-	"board": ["#3A2218", "#5C3626", "#14121C"]}
+	"board": ["#3A2218", "#5C3626", "#14121C"],
+	# (phase 4: the Cloud's band in its cladding's slate, the upper floor's in the plaster's shade,
+	# the roof's in the parapet's concrete; never the floor's tile nor its bevel)
+	"cloud": ["#3A3F4E", "#56607A", "#14121C"], "upper": ["#53595E", "#85A2AB", "#14121C"],
+	"roof": ["#415161", "#53595E", "#14121C"]}
 func _a_inner_walls(room: RoomLayout, face: Texture2D) -> void:
 	var mass := Color("#0E1B23")
 	var clocked := false
@@ -601,7 +605,7 @@ func _a_companions(foot: Vector2) -> void:
 
 
 ## Style A, phase 3: the departments whose desks stand without the Helpdesk's partition post.
-const A_NO_POST := ["board"]
+const A_NO_POST := ["board", "cloud", "upper", "roof"]
 
 
 ## Whether layout rectangle `r` is free for a companion of the piece at `own` (its foot): inside
@@ -868,7 +872,7 @@ func _a_draw_rug() -> void:
 
 
 ## Phase 3: the departments whose wall pieces all move along the wall to a free place (floors 5-7).
-const A_SLIDE_LOOKS := ["service", "server", "board"]
+const A_SLIDE_LOOKS := ["service", "server", "board", "cloud", "upper", "roof"]
 ## Style A: the column ranges (layout units) of the notes that hang on the back wall (the
 ## whiteboard, a poster, the rainbow; object_layer.gd draws them flat on the wall), [] outside style A.
 func _a_note_spans() -> Array[Vector2]:
@@ -899,10 +903,17 @@ const A_SET := {"hr": ["", "room/hr/planter.png", "room/hr/planter.png"],
 	"server": ["room/server/set.png", "room/server/set.png", "room/server/set.png"],
 	# (floor 7's gate round 1: "give the room a focal light": the standing brass lamp, whose warm cone
 	# is the room's strong light, in every board room, as Service's kiosk)
-	"board": ["room/board/lamp.png", "room/board/lamp.png", "room/board/lamp.png"]}
+	"board": ["room/board/lamp.png", "room/board/lamp.png", "room/board/lamp.png"],
+	# (phase 4: the Cloud's immersion tank of glowing coolant, the penthouse's aquarium, the roof's
+	# patio heater by the smoking corner: each room's focal light, light.json)
+	"cloud": ["room/cloud/set.png", "room/cloud/set.png", "room/cloud/set.png"],
+	"upper": ["room/upper/set.png", "room/upper/set.png", "room/upper/set.png"],
+	"roof": ["room/roof/set.png", "room/roof/set.png", "room/roof/set.png"]}
 ## (floor 6's gate round 2: the server room's console rack stands in every room, so it takes the
 ## copier's place first and leaves the water cooler, frame A's, where it was)
-const A_SET_SLOTS := {"server": [74.0, 412.0, 300.0, 160.0, 42.0]}
+const A_SET_SLOTS := {"server": [74.0, 412.0, 300.0, 160.0, 42.0],
+	# (phase 4: floors 8-10 as the server room: the water cooler, read by the player, stays)
+	"cloud": [74.0, 412.0, 300.0, 160.0, 42.0], "upper": [74.0, 412.0, 300.0, 160.0, 42.0], "roof": [74.0, 412.0, 300.0, 160.0, 42.0]}
 func _a_set_piece() -> String:
 	if not GameView.style_a or not A_SET.has(look):
 		return ""

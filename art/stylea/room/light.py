@@ -806,6 +806,12 @@ def main() -> None:
         light_check.run(t, data, CHECK)
 
 
+# Phase 4: the light tables of floors 8-10 (cloud, upper, roof) register here.
+sys.path.insert(0, str(HERE))
+import light_p4  # noqa: E402
+light_p4.register(sys.modules[__name__])
+
+
 if __name__ == "__main__":
     sys.path.insert(0, str(HERE))
     main()

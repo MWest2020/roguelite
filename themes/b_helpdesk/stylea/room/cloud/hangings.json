@@ -1,0 +1,261 @@
+{
+ "_doc": "Written by art/stylea/room/build.py: per room base (0-2) the wall pieces as pictures of their own: pic, at (top left, pixels), span (the piece's own columns), light [x, y, hue, strength, half width] or null.",
+ "0": [
+  {
+   "pic": "room/cloud/hang-0-0.png",
+   "at": [
+    238,
+    26
+   ],
+   "span": [
+    242,
+    282
+   ],
+   "light": [
+    262,
+    43,
+    "cyan",
+    0.9,
+    22
+   ]
+  },
+  {
+   "pic": "room/cloud/hang-0-1.png",
+   "at": [
+    342,
+    28
+   ],
+   "span": [
+    346,
+    370
+   ],
+   "light": null
+  },
+  {
+   "pic": "room/cloud/hang-0-2.png",
+   "at": [
+    456,
+    30
+   ],
+   "span": [
+    456,
+    504
+   ],
+   "light": null
+  },
+  {
+   "pic": "room/cloud/hang-0-3.png",
+   "at": [
+    397,
+    30
+   ],
+   "span": [
+    397,
+    411
+   ],
+   "light": null
+  },
+  {
+   "pic": "room/cloud/hang-0-4.png",
+   "at": [
+    102,
+    36
+   ],
+   "span": [
+    102,
+    138
+   ],
+   "light": null
+  },
+  {
+   "pic": "room/cloud/hang-0-5.png",
+   "at": [
+    550,
+    29
+   ],
+   "span": [
+    550,
+    570
+   ],
+   "light": null
+  }
+ ],
+ "1": [
+  {
+   "pic": "room/cloud/hang-1-0.png",
+   "at": [
+    242,
+    28
+   ],
+   "span": [
+    246,
+    278
+   ],
+   "light": [
+    262,
+    38,
+    "cyan",
+    0.6,
+    22
+   ]
+  },
+  {
+   "pic": "room/cloud/hang-1-1.png",
+   "at": [
+    334,
+    26
+   ],
+   "span": [
+    338,
+    378
+   ],
+   "light": [
+    358,
+    43,
+    "cyan",
+    0.9,
+    22
+   ]
+  },
+  {
+   "pic": "room/cloud/hang-1-2.png",
+   "at": [
+    465,
+    27
+   ],
+   "span": [
+    469,
+    491
+   ],
+   "light": [
+    480,
+    42,
+    "cyan",
+    0.4,
+    22
+   ]
+  },
+  {
+   "pic": "room/cloud/hang-1-3.png",
+   "at": [
+    397,
+    30
+   ],
+   "span": [
+    397,
+    411
+   ],
+   "light": null
+  },
+  {
+   "pic": "room/cloud/hang-1-4.png",
+   "at": [
+    104,
+    28
+   ],
+   "span": [
+    108,
+    132
+   ],
+   "light": null
+  },
+  {
+   "pic": "room/cloud/hang-1-5.png",
+   "at": [
+    542,
+    36
+   ],
+   "span": [
+    542,
+    578
+   ],
+   "light": null
+  }
+ ],
+ "2": [
+  {
+   "pic": "room/cloud/hang-2-0.png",
+   "at": [
+    244,
+    36
+   ],
+   "span": [
+    244,
+    280
+   ],
+   "light": null
+  },
+  {
+   "pic": "room/cloud/hang-2-1.png",
+   "at": [
+    338,
+    28
+   ],
+   "span": [
+    342,
+    374
+   ],
+   "light": [
+    358,
+    38,
+    "cyan",
+    0.6,
+    22
+   ]
+  },
+  {
+   "pic": "room/cloud/hang-2-2.png",
+   "at": [
+    456,
+    26
+   ],
+   "span": [
+    460,
+    500
+   ],
+   "light": [
+    480,
+    43,
+    "cyan",
+    0.9,
+    22
+   ]
+  },
+  {
+   "pic": "room/cloud/hang-2-3.png",
+   "at": [
+    288,
+    28
+   ],
+   "span": [
+    292,
+    316
+   ],
+   "light": null
+  },
+  {
+   "pic": "room/cloud/hang-2-4.png",
+   "at": [
+    110,
+    29
+   ],
+   "span": [
+    110,
+    130
+   ],
+   "light": null
+  },
+  {
+   "pic": "room/cloud/hang-2-5.png",
+   "at": [
+    536,
+    30
+   ],
+   "span": [
+    536,
+    584
+   ],
+   "light": null
+  }
+ ]
+}
