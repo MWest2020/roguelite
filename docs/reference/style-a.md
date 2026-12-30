@@ -573,6 +573,22 @@ tones another light tints a floor to (a floor in the amber pool's own colours lo
   ghost); its closet and hall faces carry the panelling, and their piece is the painting at 20 x 16 (a
   face is 32 high: the 36-high painting hung over the skirting).
 
+- Floors 8-10 (phase 4; `art/stylea/room/kits_p4.py`, `light_p4.py`) keep floors 5-7's rules (the row
+  placed without collisions, wall pieces sliding to gaps, stepped pools, `hang_pool`, two-step halos that
+  follow their frame, one strong source per room). **The Cloud** (`cloud`): pale slate cladding over a
+  black-glass raised floor (`#15242D`, bevel `#213845`, joints `#0E1B23`) with aisle guide lights at the
+  joint crossings, cooling tiles, puddles from the leaking ceiling and a lifted tile with its cables; its
+  source the immersion tank of glowing coolant (cyan cone); its boss room the inference stage. **The upper
+  floor** (`upper`, quarter 2, corruption stage 3): pale blue-grey plaster with a brass skirting, grey stone
+  slabs two tiles by two with pale veins, one crack per room glowing the possessed cyan (the stage shows in
+  the room only so sparingly), a putting mat; its source the aquarium with a many-eyed thing in it (cyan
+  cone); its boss room a charcoal rug with a brass lattice. **The roof** (`roof`): the back wall is the
+  parapet under the storm sky (drawn: night bands, torn clouds lit on their upper edge, stars; the moon,
+  far lightning, or a tentacle rising behind the parapet), wet concrete pavers with gravel, a walkway line,
+  puddles, a drain; the wall pieces stand on the roof against the parapet; its source the smoking corner's
+  patio heater (amber cone); its boss room the helipad. Their computers stand on a black equipment rack, a
+  marble side table and a flight case (`props/<look>/`); the congregation's lectern of floors 9-14 is drawn.
+
 The camera is the game's (from the front, a unit is as long down the screen as across), not the
 slice's lower one (phase 3: it follows the hero in every room, the world zoomed 20/17, §1): the Core's bodies are circles, its rooms rectangles, and a hall is larger
 than the screen. What the frame has that the game's room base lacked is kept: desks with glowing

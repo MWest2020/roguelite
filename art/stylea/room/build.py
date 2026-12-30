@@ -132,6 +132,9 @@ def pieces(name: str, want: int, join: float = 10.0, order: str = "rows", coarse
         sm = ndi.median_filter(img, size=(smooth, smooth, 1))
         img = np.where(near_key[..., None], img, sm)
     solid = alpha > 0.5
+    # (phase 4: the sheets that draw a thin ground line under each piece, GROUND_LINE_SHEETS)
+    if name in GROUND_LINE_SHEETS:
+        solid = _drop_ground_lines(solid)
     # A ground line the model drew under a row (a thin dark line most of the sheet wide) is no object.
     # (`coarse`: a sheet the model drew with larger pixels, up to 6.5 picture pixels)
     if coarse:
@@ -179,6 +182,39 @@ def pieces(name: str, want: int, join: float = 10.0, order: str = "rows", coarse
                 cell[j - r0, k - c0, :3] = np.median(img[cy - 1:cy + 2, cx - 1:cx + 2][wm], axis=0)
                 cell[j - r0, k - c0, 3] = 255
         out.append(crop(cell))
+    return out
+
+
+# Phase 4 (floors 8-10): sheets on which the model drew a thin dark ground line under each piece.
+GROUND_LINE_SHEETS: set = set()
+
+
+def _drop_ground_lines(solid: np.ndarray) -> np.ndarray:
+    """A thin horizontal run (at most four picture pixels high, at least twelve long) with nothing
+    above it nor below it is a ground line, not part of a piece: a leg standing on it keeps its foot."""
+    h, w = solid.shape
+    above = np.zeros_like(solid)
+    below = np.zeros_like(solid)
+    for d in range(3, 9):
+        above[d:] |= solid[:-d]
+    for d in range(1, 7):
+        below[:-d] |= solid[d:]
+    run = np.zeros(solid.shape, np.int32)
+    for y in range(h):
+        run[y] = np.where(solid[y], (run[y - 1] if y else 0) + 1, 0)
+    thick = run.copy()
+    for y in range(h - 2, -1, -1):
+        thick[y] = np.where(solid[y] & solid[y + 1], thick[y + 1], run[y])
+    thin = solid & (thick <= 4)
+    line = thin & ~above & ~below
+    lab, n = ndi.label(line, structure=np.ones((3, 3)))
+    out = solid.copy()
+    for i, sl in enumerate(ndi.find_objects(lab)):
+        if sl is not None and sl[1].stop - sl[1].start >= 12:
+            ys, xs = sl
+            m = lab[sl] == i + 1
+            cols = np.where(m.any(0))[0] + xs.start
+            out[max(0, ys.start - 2):ys.stop + 2, cols] &= ~thin[max(0, ys.start - 2):ys.stop + 2, cols]
     return out
 
 
@@ -498,7 +534,7 @@ def look_pieces(look: str) -> dict:
         "service": [("queue-display", 40), ("headsets", 32), ("stars", 28), ("screen-dash", 40), ("blinds", 48), ("ticket", 12), ("cork", 32), ("clock-big", 18)],
         "server": [("patch", 48), ("vent-big", 32), ("screen-graph", 40), ("alarm-red", 14), ("tray", 64), ("thermo", 12), ("epo", 14), ("status", 44)],
         "board": [("painting", 44), ("curtains", 40), ("trophies", 36), ("brass-sconce", 24), ("screen-pie", 40), ("portrait-gold", 24), ("chart-gold", 28), ("clock-wood", 18)],
-    }[look]
+    }.get(look) or LOOK_PIECE_NAMES[look]
     try:
         got = pieces(f"decor-{look}", len(names), 10, order="halves")
     except SystemExit as e:
@@ -706,6 +742,9 @@ def base(variant: int, wall: dict, look: str = "", hang: bool = True) -> np.ndar
     img[WALL_FOOT - 7, SIDE:W - SIDE] = K["skirt_hi"]
     img[WALL_FOOT - 6:WALL_FOOT - 1, SIDE:W - SIDE] = K["skirt"]
     img[WALL_FOOT - 1:WALL_FOOT + 1, SIDE:W - SIDE] = K["skirt_lo"]
+    # (phase 4: a department whose back wall is drawn its own way, the roof's sky over its parapet)
+    if look and LOOKS[look].get("wall_draw"):
+        LOOKS[look]["wall_draw"](img, variant, K)
     # The floor: the frame's tiles with a fine grain; one tile in seven is worn (more grain), one
     # in nine a touch lighter all over (the bevel's tone: the frame's tiles differ a little in
     # value; a flat darker tile made a patchwork). The shadow along the wall, the dark corners,
@@ -825,7 +864,7 @@ def hang_one(img: np.ndarray, entry: list, wall: dict, look: str, K: dict) -> tu
     if top == 0:
         top = WALL_FOOT - 1 - pic.shape[0]
     if look and name in HALO:
-        if name == "brass-sconce":
+        if name == "brass-sconce" or name in HALO_ROUND:
             # (floor 7's gate round 1: a brass up-light washes the panelling above its cups more
             # than below; the bright band hugs the lamp, the wider lit wood runs up the wall)
             inner = LOOKS[look].get("halo_in", {}).get(HALO[name])
@@ -894,6 +933,9 @@ def floor_pattern(img: np.ndarray, pat: str, variant: int, K: dict) -> None:
       a few cable ends) on tiles away from the doors;
     - "rug" (the board): a deep red rug with a border in the middle of the lower floor (under the
       door's beam's end), its edge a dark line; not in a closet or a hall (the bare base)."""
+    if pat in FLOOR_PATTERNS:
+        FLOOR_PATTERNS[pat](img, variant, K)
+        return
     x0, y0 = SIDE, WALL_FOOT + 1
     def tile_at(x: int, y: int) -> tuple:
         return (x - x0) // TILE[0], (y - y0) // TILE[1], (x - x0) % TILE[0], (y - y0) % TILE[1]
@@ -962,6 +1004,16 @@ def floor_pattern(img: np.ndarray, pat: str, variant: int, K: dict) -> None:
                     if (u + v) % 12 == 4 and (u - v) % 12 == 4:
                         col = c["rose"]
                 img[y, x] = col
+
+
+# Phase 4: a department's floor pattern drawn by its kit (kits_p4.py): name -> f(img, variant, K).
+FLOOR_PATTERNS: dict = {}
+# Phase 4: a department's wall pieces (the names and widths of decor-<look>, kits_p4.py).
+LOOK_PIECE_NAMES: dict = {}
+# Phase 4: the departments with a back-wall row of their own (wall-<look>-front), besides floors 5-7's.
+WALLROW_LOOKS: set = set()
+# Phase 4: per department more pictures made from its built ones, {path: f(pics)} (set piece, boss rug).
+LOOK_EXTRA: dict = {}
 
 
 def runner(K: dict) -> np.ndarray:
@@ -1034,6 +1086,10 @@ BASE_LIGHT = {"tv": ["cyan", 0.9], "screen-play": ["cyan", 0.8], "neon-heart": [
 # light is the standing lamp's cone)
 # (floor 5's gate round 1: the blinds and the curtains throw no light: a night window behind them
 # is no source in sight; a pool under them read as light from nowhere)
+
+
+# (phase 4: a wall lamp of floors 8-10 whose light is a wash round it as the brass sconce's, not a frame)
+HALO_ROUND: set = set()
 
 
 def halo(img: np.ndarray, cx: int, cy: int, rx: float, ry: float, lit: tuple, K: dict, fringe: bool = False,
@@ -1460,7 +1516,7 @@ def _fit_piece(p: np.ndarray, w: int, h: int, tall: int, drop: list) -> np.ndarr
 def look_wallrow(look: str) -> dict:
     """Phase 3: a department's back-wall row and corner pieces from its sheet (wall-<look>), each
     at the size of the Helpdesk's piece (its width, no taller than the piece; on its canvas)."""
-    if look not in ("service", "server", "board"):
+    if look not in ("service", "server", "board") and look not in WALLROW_LOOKS:
         return {}
     try:
         # (floor 5's gate round 1: the first sheets drew the service desk and the server room's
@@ -1747,6 +1803,8 @@ def main() -> None:
             pics[f"room/{look}/rug.png"] = server_grille(LOOKS[look]["C"])
         if look == "board":
             pics["room/board/lamp.png"] = floor_lamp()
+        for rel, f in LOOK_EXTRA.get(look, {}).items():
+            pics[rel] = f(pics)
         # (a piece of the department's wall for a closet's or a hall's inner walls, game/room_view.gd)
         # (floor 7's gate round 1: the hall's painting hung down over the skirting: a closet's or a
         # hall's face is 32 high, the piece hangs from its fifth row, so it is at most 16 high)
@@ -1781,6 +1839,12 @@ def main() -> None:
         assert set(np.unique(a[:, 3])) <= {0, 255}, p
         assert {tuple(c) for c in np.unique(a[a[:, 3] > 0][:, :3], axis=0)} <= pal, p
     print(f"{len(pics) + 4} pictures")
+
+
+# Phase 4: the kits of floors 8-10 (cloud, upper, roof) register their tables here.
+sys.path.insert(0, str(HERE))
+import kits_p4  # noqa: E402
+kits_p4.register(sys.modules[__name__])
 
 
 if __name__ == "__main__":
