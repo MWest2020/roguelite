@@ -1,0 +1,75 @@
+{
+ "note": "phase 3 (floors 5 and 6, 30 Dec 2026): the Big Printer, a copier on four stubby feet (class boss, 68 px, no grow: a box has no legs to lengthen): its walk is made by rule from its standing pose (waddle: the viewer's left pair of feet, then the right), so the box, its face and its paper never change; the generated walk sheet gives the scale and the three views only. Its three other attacks keep their own drawing (move_own_head: a box has no head to lay).",
+ "waddle": {
+  "feet": 6,
+  "lift": 3,
+  "sink": 1,
+  "lift_d": 2,
+  "lift_u": 2,
+  "step": 2
+ },
+ "no_headlock": [
+  "s",
+  "d",
+  "u"
+ ],
+ "meta": {
+  "stride": 2.0
+ },
+ "idle": {
+  "s": "act7",
+  "d": "act7",
+  "u": "act7"
+ },
+ "move_own_head": [
+  "paper_jam",
+  "toner_spray",
+  "printer_bounce"
+ ],
+ "move_scale": {
+  "toner_spray": 1.16,
+  "_doc": "a box has no head to fit: toner_spray came drawn larger (read at its own pitch, 4.67) and is brought to the stance's width"
+ },
+ "move_pitch": {
+  "toner_spray": 4.67
+ },
+ "hand": {
+  "s": [
+   24,
+   -34
+  ],
+  "d": [
+   0,
+   -30
+  ],
+  "u": [
+   0,
+   -62
+  ],
+  "moves": {
+   "toner_spray": {
+    "s": [
+     26,
+     -30
+    ],
+    "d": [
+     10,
+     -24
+    ],
+    "u": [
+     0,
+     -62
+    ]
+   }
+  },
+  "_doc": "paper_storm (the main blow) is a ring and leaves the body by the ring rule; the main hand is the mouth tray anyway. toner_spray: the toner leaves the mouth tray (from behind: over the top of the box). printer_bounce and paper_jam throw nothing. Buffer pixels from the foot point."
+ },
+ "mv_src": {
+  "paper_jam": {
+   "d": {
+    "1": "main:11"
+   }
+  },
+  "_doc": "paper_jam's front blow came drawn in the three-quarter side view: the front row takes the main sheet's front blow (the lid flung up, paper out of the tray) instead"
+ }
+}
