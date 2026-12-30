@@ -420,8 +420,12 @@ static func _bake_ring(rp: int, thick: int, stage: int, squash: float, col: Colo
 	# the gaps between them come from the ring's own numbers (the same ring, the same pixels).
 	var pieces := []
 	var s := _hash(seed_, 1) % 9
+	# (floor 5 gate 2: "the shockwave rings show a seam notch at 3 o'clock": the pieces run once
+	# round from where the first begins, so the last closes on the first and the stretch before
+	# the first piece, angle 0, is drawn too)
+	var s_end := s + circ
 	var i := 0
-	while s < circ:
+	while s < s_end:
 		var q := _hash(seed_, 100 + i)
 		var length := circ
 		var gap := 0
@@ -440,7 +444,7 @@ static func _bake_ring(rp: int, thick: int, stage: int, squash: float, col: Colo
 			3:
 				length = 0
 				gap = maxi(circ * (5 + (q >> 8) % 6) / 100, 6)
-		length = mini(length, circ - s)
+		length = mini(length, s_end - s)
 		pieces.append([s, length, q])
 		s += length + gap
 		i += 1

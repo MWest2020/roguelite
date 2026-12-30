@@ -4281,7 +4281,7 @@ func _render(stepped := true) -> void:
 		var src: int = es.src[i]
 		if src >= 0 and src < _eshot_look.size():
 			sh = _eshot_look[src][sh]
-		if _ashots != null and _ashots.enemy(sh, GameView.to_screen(es.pos[i]) + (_a_wall_pull.get(i, Vector2.ZERO) as Vector2), es.vel[i], es.age[i], i, sim.tick, es.pos[i].distance_squared_to(sim.player_pos) < A_SHOT_NEAR * A_SHOT_NEAR, rel.get(i, null), _a_wall_under.has(i), _a_shot_over.has(i), _a_parity(i)):
+		if _ashots != null and _ashots.enemy(sh, GameView.to_screen(es.pos[i]) + (_a_wall_pull.get(i, Vector2.ZERO) as Vector2), es.vel[i], es.age[i], i, sim.tick, es.pos[i].distance_squared_to(sim.player_pos) < A_SHOT_NEAR * A_SHOT_NEAR, rel.get(i, null), _a_wall_under.has(i), _a_shot_over.has(i), _a_parity(i), _a_behind.has(i)):
 			continue
 		var frame := 0
 		match _eshot_orient[sh]:
@@ -5133,6 +5133,8 @@ var _a_wall_pull := {}
 var _a_wall_under := {}
 ## Phase 3 (code review 4, L1): the wall shots born near the hero, over the figures from the start.
 var _a_shot_over := {}
+## Floor 5's gate round 2: enemy shots drawn behind a boss's or a big figure's body, inside its drawing.
+var _a_behind := {}
 ## Phase 3: per young shot's key (_a_release) the id of the colleague that threw it.
 var _a_rel_who := {}
 
@@ -5756,11 +5758,13 @@ func _a_enemy(k: int, _t: int, fid: String, stepped := true) -> void:
 	# each leg a parabola of whole pixels, StyleFigures.bounce_lift; the shadow stays on the floor and
 	# is a pixel narrower each side at the top)
 	if en.mv_state[k] == EnemyPool.MV_BOUNCE and clip == "strike":
-		var lift_px := StyleFigures.bounce_lift(sim.tick - int(st[6]), _a_bounce_leg(fid, mv), _a_bounce_height(fid, mv))
+		# (code review f5-2 L4: the height looked up once)
+		var top_px := _a_bounce_height(fid, mv)
+		var lift_px := StyleFigures.bounce_lift(sim.tick - int(st[6]), _a_bounce_leg(fid, mv), top_px)
 		if lift_px > 0:
 			s.position.y -= float(lift_px) / GameView.A_K
 			sh.position.y += float(lift_px) / GameView.A_K
-			if lift_px * 3 >= _a_bounce_height(fid, mv) * 2:
+			if lift_px * 3 >= top_px * 2:
 				sh.scale.x *= A_BOUNCE_SHRINK
 	var g := _glow_sprites[k]
 	var gt := _afig.glow(fid, skin) if mv.is_empty() else _afig.move_glow(fid, mv, skin)
@@ -5980,6 +5984,27 @@ func _a_release() -> Dictionary:
 			if tk >= 0 and en.type[tk] < _afig_ids.size() and _afig_ids[en.type[tk]] != "" and (en.rank[tk] >= 2 or _afig.big(_afig_ids[en.type[tk]])) \
 					and _a_inside(tk, es.pos[i] + (out[i] as Vector2) / GameView.SCALE, _afig_ids[en.type[tk]]):
 				_a_wall_under[i] = true
+	# (floor 5's gate round 2: "toner droplets spawn on top of the Printer's face": the little printers'
+	# toner rings beside the Great Printer, and its own paper storm going up, lay over its face. A shot
+	# drawn inside the drawing of a boss or a big figure and behind its body (further up the floor than
+	# its middle) is behind it: under the figures while it is inside, whoever threw it and however old
+	# it is, never near the hero. One in front of it stays over, as danger must)
+	_a_behind.clear()
+	var bigs: Array[int] = []
+	for b in en.count:
+		if en.alive[b] != 0 and en.type[b] < _afig_ids.size() and _afig_ids[en.type[b]] != "" and (en.rank[b] >= 2 or _afig.big(_afig_ids[en.type[b]])):
+			bigs.append(b)
+	if not bigs.is_empty():
+		for i in es.count:
+			if es.dead[i] != 0 or _a_shot_over.has(i):
+				continue
+			if (es.pos[i] as Vector2).distance_to(sim.player_pos) < A_SHOT_NEAR:
+				continue
+			var drawn: Vector2 = es.pos[i] + ((out[i] as Vector2) / GameView.SCALE if out.has(i) else Vector2.ZERO)
+			for b in bigs:
+				if drawn.y < en.pos[b].y and _a_inside(b, drawn, _afig_ids[en.type[b]]):
+					_a_behind[i] = true
+					break
 	# (what was fired more than YOUNG ago is forgotten)
 	# (and a tick ahead of the clock is a run before this one)
 	if _a_rel_cache.size() > 128:

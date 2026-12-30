@@ -1704,6 +1704,9 @@ func _senior_meter() -> void:
 
 ## v0.14 the ticker: the title (player orange) and its lines in the small font on one thin plate
 ## under the HUD band, fading out over the last TICKER_FADE s. Never over the middle of the room.
+## Style A: layout units of floor in front of a door in the front wall that the ticker keeps clear
+## (the open door's spill of violet, light.json look_geo falloff_side, about 24 pixels).
+const A_DOOR_SPILL := 20.0
 func _ticker(title: String, lines: PackedStringArray, left: float, title_colour := "player") -> void:
 	ticker_drawn = title
 	if _small == null:
@@ -1735,7 +1738,14 @@ func _ticker(title: String, lines: PackedStringArray, left: float, title_colour 
 		# open down there it waits, see _a_held)
 		# (round 2: and never over the hero: while he stands where it would be, as when he comes
 		# in through the bottom door, it sits right under the band)
-		var spots := [ticker_box(w, GameView.SIZE.y - h - 13.0, h), ticker_box(w, maxf(BAND + 3.0, _a_panel_end + 3.0), h)]
+		# (floor 5's gate round 2: "the start room's floor banner sits over the open south door": with
+		# a door in the front wall the low place stands above the door's sill and its spill of light)
+		var low := GameView.SIZE.y - h - 13.0
+		if sim != null and sim.room != null and sim.room.has_door(2):
+			var dr := Rect2(sim.room.doors[2])
+			var sill := GameView.to_view(dr.position).y
+			low = minf(low, sill - A_DOOR_SPILL - h)
+		var spots := [ticker_box(w, low, h), ticker_box(w, maxf(BAND + 3.0, _a_panel_end + 3.0), h)]
 		if _a_fight_on():
 			# (phase 3, f4 gate 3: "the floor's toast stays over the fight; the Fungus hidden under it
 			# for 50 frames": in a fight the ticker takes a place clear of the whole fight, every
