@@ -16,8 +16,8 @@
   {
    "pic": "room/marketing/hang-0-1.png",
    "at": [
-    342,
-    26
+    343,
+    25
    ],
    "span": [
     348,
@@ -34,8 +34,8 @@
   {
    "pic": "room/marketing/hang-0-2.png",
    "at": [
-    455,
-    25
+    452,
+    23
    ],
    "span": [
     460,
@@ -44,7 +44,7 @@
    "light": [
     480,
     43,
-    "violet",
+    "cyan",
     0.8,
     22
    ]
@@ -54,8 +54,8 @@
   {
    "pic": "room/marketing/hang-1-0.png",
    "at": [
-    239,
-    26
+    236,
+    23
    ],
    "span": [
     244,
@@ -72,8 +72,8 @@
   {
    "pic": "room/marketing/hang-1-1.png",
    "at": [
-    342,
-    26
+    343,
+    25
    ],
    "span": [
     348,
@@ -104,8 +104,8 @@
   {
    "pic": "room/marketing/hang-2-0.png",
    "at": [
-    237,
-    25
+    234,
+    23
    ],
    "span": [
     242,
@@ -114,7 +114,7 @@
    "light": [
     262,
     43,
-    "violet",
+    "cyan",
     0.8,
     22
    ]
@@ -122,8 +122,8 @@
   {
    "pic": "room/marketing/hang-2-1.png",
    "at": [
-    342,
-    26
+    343,
+    25
    ],
    "span": [
     348,

@@ -458,7 +458,9 @@ def _plain_chin(a: np.ndarray, scr: np.ndarray) -> np.ndarray:
 def computers_look(sizes: dict) -> None:
     faces = {"": face_grin, "-pane": face_pane, "-fruit": face_fruit, "-penguin": face_penguin}
     strength = {"": ("cyan", 1.0), "-pane": ("cyan", 1.0), "-fruit": ("cyan", 0.8), "-penguin": ("cyan", 0.7),
-                "-sus": ("amber", 0.9), "-hidden": ("cyan", 1.0)}
+                # (floor 4's gate round 2: the white-and-red browser face threw an amber pool,
+                # olive on a teal floor; a department's pools are cool)
+                "-sus": ("cyan", 0.6), "-hidden": ("cyan", 1.0)}
     screens = {}
     for look in sorted({p.stem.split("-", 1)[1] for p in SRC.glob("computers-*.*")}):
         try:
