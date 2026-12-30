@@ -406,7 +406,10 @@ LOOKS = {
     # warm executive light from brass lamps.
     # (floor 7's gate round 1: "the floor tiles are flat navy with no texture": the Helpdesk's fine
     # grain, a pixel a step darker here and there, more on a worn tile)
-    "board": {"C": _look_c(grain=1, wall="#5C3626", wall_mid="#4B3F3A", wall_worn="#4B3F3A", wall_shade="#3A2218", wall_hi="#86523A",
+    # (floor 7's gate round 2: "the open floor is near-black navy and flat, with dark single-pixel
+    # specks": half the grain; a lifted tile, the bevel's tone, read as a checker: the palette has
+    # no navy between the carpet and its bevel)
+    "board": {"C": _look_c(grain=2, wall="#5C3626", wall_mid="#4B3F3A", wall_worn="#4B3F3A", wall_shade="#3A2218", wall_hi="#86523A",
                            skirt_hi="#3A2218", skirt="#282419", skirt_lo="#14121C",
                            tile="#1E2230", tile_hi="#2B3140", rub="#1E2230", tile_dark="#14121C", joint="#14121C",
                            trim="#3A2218", trim_hi="#5C3626", joint_dark="#14121C"),
@@ -414,9 +417,12 @@ LOOKS = {
               # on an opaque grey disc"): two steps like Service's, a band of the light right round
               # the piece and a wider one of the wood's own value in the light's hue (amber a lit
               # wood, cyan a teal, never the chalky grey), no dithered fringe
-              "halo": {"amber": rgb("#86523A"), "cyan": rgb("#3B6379")},
-              "halo_in": {"amber": rgb("#C89440"), "cyan": rgb("#5F828D")},
+              # (floor 7's gate round 2: "hard cyan wall halos": the cyan a step darker, its outer band
+              # near the wood's value)
+              "halo": {"amber": rgb("#86523A"), "cyan": rgb("#2D4A54")},
+              "halo_in": {"amber": rgb("#C89440"), "cyan": rgb("#3B6379")},
               "sconce_in": rgb("#AE7450"),
+              "halo_rect": [2, 4, 3],
               "decor": [[["painting", 262, 26], ["brass-sconce", 358, 32], ["curtains", 480, 24]],
                         [["portrait-gold", 262, 28], ["brass-sconce", 358, 32], ["screen-pie", 480, 30]],
                         [["curtains", 262, 24], ["brass-sconce", 358, 32], ["trophies", 480, 34]],
@@ -832,6 +838,12 @@ def hang_one(img: np.ndarray, entry: list, wall: dict, look: str, K: dict) -> tu
             # (floor 4's gate round 2: the softbox's glow round its lamp head, not a grey egg
             # round the whole stand; one flat step and a dithered fringe)
             halo(img, cx, top + 5, 14.0, 10.0, LOOKS[look]["halo"][HALO[name]], K, fringe=True)
+        elif LOOKS[look].get("halo_rect"):
+            # (floor 7's gate round 2: "screen halos are opaque flat ovals with stepped rims that read
+            # as plates behind the screens": on the board a screen's two steps follow its own frame, a
+            # rounded rectangle, the panelling's joints showing through both)
+            halo_rect(img, cx - pic.shape[1] // 2, top, pic, LOOKS[look]["halo"][HALO[name]], LOOKS[look]["halo_in"][HALO[name]], K,
+                      LOOKS[look]["halo_rect"])
         else:
             inner = LOOKS[look].get("halo_in", {}).get(HALO[name])
             halo(img, cx, top + pic.shape[0] // 2, pic.shape[1] / 2 + 7, pic.shape[0] / 2 + 6, LOOKS[look]["halo"][HALO[name]], K,
@@ -1043,6 +1055,34 @@ def halo(img: np.ndarray, cx: int, cy: int, rx: float, ry: float, lit: tuple, K:
                 # (phase 3: or an inner ellipse, `inner_r` of the halo's size: a lamp's own bright wash)
                 if inner is not None and inner_r > 0.0 and d < inner_r * inner_r:
                     img[y, x] = inner
+
+
+def halo_rect(img: np.ndarray, x: int, y: int, pic: np.ndarray, lit: tuple, inner: tuple, K: dict, pads: list) -> None:
+    """Phase 3, the board: a glowing wall piece's halo as two flat steps that follow its own frame:
+    the rows of the picture at least half its widest (the screen, not a thin stand under it), its
+    box grown by `pads` [inner band, outer band, the outer band's corner radius] pixels; only the
+    wall's plaster tones change (the panelling's joints and the skirting stay)."""
+    plaster = {K["wall"], K["wall_mid"], K["wall_worn"]}
+    solid = pic[..., 3] > 0
+    widths = solid.sum(1)
+    rows = np.where(widths >= widths.max() / 2)[0]
+    cols = np.where(solid[rows].any(0))[0]
+    bx0, bx1 = x + int(cols.min()), x + int(cols.max()) + 1
+    by0, by1 = y + int(rows.min()), y + int(rows.max()) + 1
+    p_in, p_out, rad = pads
+    for yy in range(max(WALL_TOP, by0 - p_out), min(WALL_FOOT - 8, by1 + p_out)):
+        for xx in range(max(SIDE, bx0 - p_out), min(W - SIDE, bx1 + p_out)):
+            if tuple(int(v) for v in img[yy, xx]) not in plaster:
+                continue
+            dx = max(bx0 - xx, xx - (bx1 - 1), 0)
+            dy = max(by0 - yy, yy - (by1 - 1), 0)
+            # (the outer band's corners rounded: a pixel beyond both edges by more than the radius allows)
+            if dx > p_out or dy > p_out:
+                continue
+            cdx, cdy = max(dx - (p_out - rad), 0), max(dy - (p_out - rad), 0)
+            if cdx * cdx + cdy * cdy > rad * rad:
+                continue
+            img[yy, xx] = inner if max(dx, dy) <= p_in else lit
 
 
 def put(img: np.ndarray, s: np.ndarray, x: int, y: int) -> None:
@@ -1694,7 +1734,8 @@ def main() -> None:
         pics.update(look_wallrow(look))
         # (floor 5's gate round 1: the set piece of the back-wall row stood into the HUD band: the
         # department's planter piece brought to at most 48 pixels, set.png, game/room_view.gd A_SET)
-        if look in ("service", "server", "board"):
+        # (code review f7 L6: the board's back-wall row stands its brass lamp there, lamp.png; no set.png)
+        if look in ("service", "server"):
             pl = crop(pics[f"room/{look}/planter.png"])
             if pl.shape[0] > 48:
                 pl = fit(pl, max(4, round(pl.shape[1] * 48 / pl.shape[0])), 48)

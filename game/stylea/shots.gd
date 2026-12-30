@@ -259,7 +259,7 @@ static func warm(p: ThemePack) -> void:
 ## `hand` is the way from its true place at the throw to the hand that threw it (it fades out
 ## over E_HAND_TIME), `dir` its flight, `lead` the buffer pixels it is dealt ahead (fan_levels),
 ## `speed` its speed in layout units a second (the lead is let go no faster than half of it).
-static func release_shift(hand: Vector2, dir: Vector2, lead: float, age: float, speed: float) -> Vector2:
+static func release_shift(hand: Vector2, dir: Vector2, lead: float, age: float, speed: float, side := Vector2.ZERO) -> Vector2:
 	# (the hand's part across the flight fades over E_HAND_TIME, a hand behind the body along it
 	# too; what is ahead of the true shot, the lead and the hand's part along the flight when the
 	# hand is ahead of the body, is one amount: held FAN_HOLD, then let go no faster than half the
@@ -272,10 +272,14 @@ static func release_shift(hand: Vector2, dir: Vector2, lead: float, age: float, 
 		ahead += along
 	else:
 		out += dir * along * maxf(0.0, 1.0 - age / E_HAND_TIME)
+	var fade := clampf(2.0 * ahead / maxf(speed, 1.0), FAN_FADE, YOUNG - FAN_HOLD)
+	var g := 1.0 if age <= FAN_HOLD else maxf(0.0, 1.0 - (age - FAN_HOLD) / fade)
 	if ahead > 0.0:
-		var fade := clampf(2.0 * ahead / maxf(speed, 1.0), FAN_FADE, YOUNG - FAN_HOLD)
-		var g := 1.0 if age <= FAN_HOLD else maxf(0.0, 1.0 - (age - FAN_HOLD) / fade)
 		out += dir * ahead * g
+	# (floor 7's gate round 2: a dealt fan's spread across its flight, `side`, layout units, held and
+	# let go with the lead, so two neighbours stay apart as long as they are dealt; never along the
+	# flight, so it changes nothing of when the picture lands on the true shot)
+	out += side * g
 	return out
 
 

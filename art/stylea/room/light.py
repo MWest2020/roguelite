@@ -475,8 +475,11 @@ LOOK_RAMPS = {
     # warms the carpet to #302A2F and #4B3F3A and lights the wood to its own lighter browns.
     "board": {
         "dark": {
-            "#1E2230": ["#1E2230", "#14121C", "#14121C", "#0B0E14"],
-            "#2B3140": ["#2B3140", "#1E2230", "#14121C", "#0B0E14"],
+            # (floor 7's gate round 2: "the south wall's band drops whole tiles to the joints' ink
+            # #14121C": the band's two darkest steps are one tone a step above the ink, #0E1B23, so the
+            # joints, which go to #0B0E14, still show and the band's shifted edge never checkers)
+            "#1E2230": ["#1E2230", "#0E1B23", "#0E1B23", "#0B0E14"],
+            "#2B3140": ["#2B3140", "#1E2230", "#1E2230", "#0E1B23"],
             "#14121C": ["#14121C", "#0B0E14", "#0B0E14", "#0B0E14"],
             "#5A1A26": ["#5A1A26", "#5A1A26", "#3A2218", "#282419"],
             "#9E2A36": ["#9E2A36", "#5A1A26", "#5A1A26", "#3A2218"],
@@ -506,9 +509,13 @@ LOOK_RAMPS = {
         # and a brighter crimson, its gold thread to brass. On the wood (the back wall's halos) two
         # steps only: the lit wood and the brass-bright band right at the lamp.
         "amber": {
-            "#1E2230": ["#282419", "#282419", "#4B3F3A", "#4B3F3A", "#6C5949", "#937A5D"],
+            # (floor 7's gate round 2: "the lamp's cone is muddy khaki, its far end dithered into olive;
+            # the floor's flecks turn to dark brown dots": the outer band the warm grey #302A2F, not the
+            # olive #282419, and a fleck or joint one step under its tile, never a brown dot)
+            "#1E2230": ["#302A2F", "#302A2F", "#4B3F3A", "#4B3F3A", "#6C5949", "#937A5D"],
             "#2B3140": ["#4B3F3A", "#4B3F3A", "#6C5949", "#6C5949", "#937A5D", "#C8B48E"],
-            "#14121C": ["#14121C", "#282419", "#282419", "#3A2218", "#3A2218", "#4B3F3A"],
+            "#14121C": ["#1E2230", "#1E2230", "#302A2F", "#302A2F", "#4B3F3A", "#6C5949"],
+            "#0E1B23": ["#1E2230", "#1E2230", "#302A2F", "#302A2F", "#4B3F3A", "#4B3F3A"],
             "#5A1A26": ["#72301A", "#72301A", "#9E2A36", "#9E2A36", "#A64C27", "#C45623"],
             "#9E2A36": ["#9E2A36", "#A64C27", "#A64C27", "#C45623", "#C45623", "#E0A07A"],
             "#72301A": ["#7A4A3A", "#7A4A3A", "#A64C27", "#A64C27", "#B8765A", "#B8765A"],
@@ -525,16 +532,26 @@ LOOK_RAMPS = {
         "cyan": {
             "#1E2230": ["#1B2E38", "#213845", "#284350", "#2D4A54", "#315E70", "#3B6379"],
             "#2B3140": ["#213845", "#284350", "#2D4A54", "#315E70", "#3B6379", "#5F828D"],
-            "#14121C": ["#15242D", "#15242D", "#1B2E38", "#213845", "#284350", "#2D4A54"],
-            "#5A1A26": ["#4B3F3A", "#4B3F3A", "#53595E", "#53595E", "#677072", "#85A2AB"],
-            "#9E2A36": ["#7A4A3A", "#7A4A3A", "#6C5949", "#6C5949", "#828C91", "#99AFBA"],
-            "#72301A": ["#6C5949", "#6C5949", "#677072", "#677072", "#85A2AB", "#99AFBA"],
-            "#8A6A10": ["#5A5C50", "#5A5C50", "#828C91", "#828C91", "#99AFBA", "#A8F0FF"],
-            "#5C3626": ["#3B6379", "#3B6379", "#3B6379", "#5F828D", "#5F828D", "#5F828D"],
-            "#4B3F3A": ["#3B6379", "#3B6379", "#3B6379", "#5F828D", "#5F828D", "#5F828D"],
-            "#86523A": ["#5F828D", "#5F828D", "#5F828D", "#85A2AB", "#85A2AB", "#85A2AB"],
-            "#3A2218": ["#2D4A54", "#2D4A54", "#2D4A54", "#3B6379", "#3B6379", "#3B6379"],
-            "#282419": ["#302A2F", "#302A2F", "#302A2F", "#3A3F4E", "#3A3F4E", "#3A3F4E"],
+            "#14121C": ["#14121C", "#15242D", "#1B2E38", "#213845", "#284350", "#2D4A54"],
+            # (floor 7's gate round 2: "the cyan pool turns the rug's crimson border into a hard grey
+            # strip with vertical ends, an olive band at the desk's feet": the rug keeps its own
+            # colours in the pool's three outer steps, so its washed part is the pool's rounder middle,
+            # stepping out from the desk's foot; the gold thread goes to a pale brass, never olive)
+            "#5A1A26": ["#5A1A26", "#5A1A26", "#5A1A26", "#4B3F3A", "#4B3F3A", "#53595E"],
+            "#9E2A36": ["#9E2A36", "#9E2A36", "#9E2A36", "#7A4A3A", "#7A4A3A", "#6C5949"],
+            "#72301A": ["#72301A", "#72301A", "#72301A", "#6C5949", "#6C5949", "#677072"],
+            "#8A6A10": ["#8A6A10", "#8A6A10", "#8A6A10", "#937A5D", "#937A5D", "#C8B48E"],
+            # (floor 7's gate round 2: "hard cyan wall halos": on the wood the teal a step darker,
+            # its outer band close to the panelling's value, so a halo reads as light on the wood)
+            "#5C3626": ["#2D4A54", "#2D4A54", "#2D4A54", "#3B6379", "#3B6379", "#3B6379"],
+            "#4B3F3A": ["#2D4A54", "#2D4A54", "#2D4A54", "#3B6379", "#3B6379", "#3B6379"],
+            "#86523A": ["#3B6379", "#3B6379", "#3B6379", "#5F828D", "#5F828D", "#5F828D"],
+            "#3A2218": ["#3A2218", "#3A2218", "#1B2E38", "#2D4A54", "#2D4A54", "#2D4A54"],
+            # (floor 7's gate round 2: "a hard-edged grey-violet rectangle on the skirting under every
+            # lit wall piece": the skirting's wood keeps its tone in the pool's two outer steps and
+            # takes the teal's darks in its middle, so the lit part is narrower than the halo, its ends
+            # stepped)
+            "#282419": ["#282419", "#282419", "#1B2E38", "#1B2E38", "#213845", "#284350"],
         },
     },
 }
@@ -602,6 +619,12 @@ LOOK_GEO["board"]["hang_pool"] = LOOK_GEO["service"]["hang_pool"]
 LOOK_GEO["board"]["seams"] = dict(LOOK_GEO["service"]["seams"])
 LOOK_GEO["board"]["wall_seams"] = {h: [[round(t - 0.0005, 4), round(t + 0.0005, 4)] for t in LIGHT_STEPS] for h in HUES}
 LOOK_GEO["board"]["wall_halo"] = [36.0, 20.0, 0.6, 1.0]
+# (floor 7's gate round 2: "screen halos are opaque flat ovals with stepped rims, plates behind the
+# screens"): on the panelling a screen's halo is a glow round its frame [half width, half height,
+# reach, peak], its two steps a band each round the screen, the joints showing through; the floor's
+# amber seams narrow, so the lamp's cone is flat warm steps, not a grainy wedge
+LOOK_GEO["board"]["wall_halo_box"] = {"cyan": [10.0, 7.0, 6.0, 0.7]}
+LOOK_GEO["board"]["seams"]["amber"] = THIN
 # (HR: the white and red screen gives no pool on the carpet: a tan one read as dirt)
 LOOK_GEO["hr"]["no_pool"] = ["props/screen-sus.png", "props/screen-sus-hit1.png", "props/screen-sus-hit2.png"]
 
@@ -651,13 +674,17 @@ SCREENS = {
     "room/server/copier.png": [[37, 19, "cyan", 0.5]],
     "room/server/desk.png": [[20, 10, "cyan", 1.0]],
     "room/server/desk-b.png": [[22, 11, "amber", 1.0]],
-    "room/board/workstation.png": [[82, 8, "cyan", 0.8], [33, 6, "amber", 0.9]],
-    "room/board/workstation-back.png": [[96, 6, "amber", 0.9]],
+    # (floor 7's gate round 2: "the desk lamp drops an olive stain in front of the desk with no
+    # source in sight": a desk lamp's fifth number is -1, it lights the desk top and throws no pool)
+    "room/board/workstation.png": [[82, 8, "cyan", 0.8], [33, 6, "amber", 0.9, -1]],
+    "room/board/workstation-back.png": [[96, 6, "amber", 0.9, -1]],
     "room/board/desk.png": [[27, 11, "cyan", 1.0]],
-    "room/board/desk-b.png": [[16, 12, "amber", 1.0]],
+    "room/board/desk-b.png": [[16, 12, "amber", 1.0, -1]],
     # (floor 7's gate round 1: "give the room a focal light": the standing lamp of every board
     # room's back-wall row, its lit shade throwing a warm cone, as Service's kiosk throws a cyan one)
-    "room/board/lamp.png": [[8, 9, "amber", 1.0, 110]],
+    # (round 2: "the cone starts at the lamp's foot, a spotlight in the pedestal; muddy in its first
+    # third": a sixth number, its half width where it meets the floor, and a little stronger)
+    "room/board/lamp.png": [[8, 9, "amber", 1.15, 110, 11]],
     # (phase 3: Marketing's white double hot desk, two slim monitors)
     "room/marketing/workstation.png": [[31, 13, "cyan", 0.9], [83, 13, "cyan", 0.9]],
     "room/marketing/desk.png": [[27, 12, "cyan", 1.0]], "room/marketing/desk-b.png": [[27, 12, "cyan", 1.0]],
