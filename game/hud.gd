@@ -202,6 +202,8 @@ var _a_bubbles_drawn: Array[Rect2] = []
 ## Phase 3: layout units a speaker may move before its bubble follows it (a bubble that slid two
 ## or three pixels a frame with a marching group, f4 gate 3).
 const A_BUBBLE_PIN := 20.0
+## Floor 5 gate 1: layout units from the room's top to the back wall's foot (fx_view.A_WALL_FACE).
+const A_WALL_FOOT := 18.0
 ## The touch controls are on (main.gd): the first screen and the options menu show touch help.
 var touch_on := false
 ## Baselines of the menu's lines: the presets in SCHEMES order, then the languages in main.gd's
@@ -1919,6 +1921,9 @@ func _a_fight() -> Array[Rect2]:
 			var r := float(z[1]) * GameView.SCALE
 			var c := GameView.to_view(z[0])
 			_a_fight_cache.append(Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0))
+	# (floor 5 gate 1: and the shockwaves on the floor, fx_view.a_ring_rects)
+	if ring_rects.is_valid():
+		_a_fight_cache.append_array(ring_rects.call())
 	# (phase 3: and the hero's own line of fire, A_FIRE_LANE units along where he aims)
 	if sim.aim >= 0:
 		_a_lane(GameView.to_view(sim.player_pos), GameView.to_view(sim.player_pos + CoreSim.DIRS8[sim.aim] * A_FIRE_LANE), shot)
@@ -1944,6 +1949,10 @@ func _a_lane(a: Vector2, b: Vector2, w: float) -> void:
 		var c := a.lerp(b, (j + 0.5) / n)
 		var half := maxf(w, a.distance_to(b) / n) / 2.0
 		_a_fight_cache.append(Rect2(c - Vector2(half, half), Vector2(half, half) * 2.0))
+
+
+## Floor 5 gate 1: the rings on the floor (fx_view.a_ring_rects), set by main.gd.
+var ring_rects: Callable = Callable()
 
 
 ## Phase 1d: the shifts main.gd drew the young enemy shots with (by pool index), {} none.
@@ -2102,6 +2111,10 @@ func _bubble_a(tip: Vector2, text: String, prompt: bool, key: String) -> void:
 		w = maxf(w, GameView.text_size(_small, l, SMALL_SIZE).x)
 	var size := Vector2(ceilf(w) + 6.0, lines.size() * 8.25 + 3.75)
 	var lo := Vector2(2.0, BAND + 2.0)
+	# (floor 5 gate 1, agy: "bubbles overlap the back wall": a bubble stands on the floor, under the
+	# back wall's foot)
+	if sim != null and sim.room != null:
+		lo.y = maxf(lo.y, GameView.rect(Rect2(sim.room.inner)).position.y + A_WALL_FOOT - GameView.cam.y)
 	var hi := Vector2(GameView.SIZE.x - size.x - 2.0, GameView.SIZE.y - size.y - 2.0)
 	var hero := _a_hero_box()
 	# (phase 1d: clear of the whole fight, every colleague, every enemy shot and zone, not only

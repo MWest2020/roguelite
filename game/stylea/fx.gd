@@ -59,6 +59,9 @@ class FloorLayer extends Node2D:
 		if StyleFx.floor == self:
 			StyleFx.floor = null
 static var _palette := PackedColorArray()
+## The palette's first colours that sprites, shots and effects may use (art/stylea/palette.py: the
+## two after them are the room light's pink floor tones).
+const SPRITE_COLOURS := 103
 static var _ramps := {}
 ## A freed colleague's puffs: [where (world), age s].
 static var puffs: Array = []
@@ -84,7 +87,9 @@ static func open(pack: ThemePack) -> void:
 	_baked_bytes = 0
 	if pack.has_style("palette.png"):
 		var img: Image = pack.texture("palette.png").get_image()
-		for x in img.get_width():
+		# (code review f5, M2: a tint or an effect ramp snaps to the sprites' colours only, never to
+		# the two pink floor tones of the room's light)
+		for x in mini(img.get_width(), SPRITE_COLOURS):
 			_palette.append(img.get_pixel(x, 0))
 
 

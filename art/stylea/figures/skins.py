@@ -186,9 +186,7 @@ def tendrils(path: pathlib.Path, out: pathlib.Path, meta: dict, skip_cols=()) ->
                     if last is None:
                         return hx0 - 1 if sgn < 0 else hx1 + 1
                     return last + sgn
-                if fc == "d":
-                    roots = [(edge(chin + 5, -1), chin + 5, UP, -1), (edge(chin + 5, 1), chin + 5, UP, 1)]
-                elif fc == "u":
+                if fc in ("d", "u"):
                     roots = [(edge(chin + 5, -1), chin + 5, UP, -1), (edge(chin + 5, 1), chin + 5, UP, 1)]
                 else:
                     # facing right: from the back of the neck and the back shoulder, up and back, behind the figure
