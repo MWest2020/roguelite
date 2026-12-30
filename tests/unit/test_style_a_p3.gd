@@ -232,3 +232,15 @@ func test_a_hidden_colleague_shows_its_outline_in_the_game() -> void:
 			gone = false
 	check(gone, "in front of it: no outline")
 	await _stop(main)
+
+
+## Phase 3 (f4 gate 2: "the white puff still covers the Fungus"): the small things flash their
+## outline too; a colleague keeps its white frame.
+func test_small_things_flash_their_outline() -> void:
+	var pack := ThemePack.open("b_helpdesk")
+	pack.style = "a"
+	var f := StyleFigures.open(pack)
+	for id in ["de-zwam", "de-melding", "de-printer"]:
+		check(f.small(id), "%s is a small thing" % id)
+	for id in ["de-klant", "de-marketeer", "boss-purpose"]:
+		check(not f.small(id), "%s is not" % id)

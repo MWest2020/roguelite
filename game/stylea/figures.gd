@@ -17,6 +17,8 @@ var pack: ThemePack
 var _meta := {}
 ## Phase 3: per figure id whether it is big (worked out when the figures open, `big`).
 var _big := {}
+## Phase 3: per figure id whether it is a small thing (class "small" or 44 pixels and under).
+var _small := {}
 var _tex := {}
 var _glow := {}
 var _moves := {}
@@ -46,6 +48,7 @@ static func open(theme: ThemePack) -> StyleFigures:
 			continue
 		f._meta[id] = m
 		f._big[id] = str(m.get("class", "")) in ["boss", "group", "great"] or float(m.get("shadow", 1.0)) > 1.0 or int(m.get("height", 0)) >= 60
+		f._small[id] = str(m.get("class", "")) == "small" or int(m.get("height", 50)) <= 44
 		f._tex[id] = theme.texture(rel)
 		var g := str(m.get("glow", ""))
 		if not g.is_empty() and theme.has_style(g):
@@ -143,6 +146,12 @@ func mirrors_du(id: String) -> bool:
 ## its hit shows as a white outline, not a white figure (main.gd `_a_rim`).
 func big(id: String) -> bool:
 	return bool(_big.get(id, false))
+
+
+## Phase 3: a small thing (the Fungus, the Notification, the Printer): its hit shows as a white
+## outline too, a white figure that size was gone for the frame (f4 gate 2).
+func small(id: String) -> bool:
+	return bool(_small.get(id, false))
 
 
 ## Layout pixels the body travels per walk frame.
