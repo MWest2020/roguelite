@@ -205,3 +205,30 @@ Phase 3, floor 5 gate round 2 (the two floor-5 bosses; no new pictures, all by r
 - **One card** (the Account Manager): the white contract was his card's drawing in white; it is drawn in the card's pink and
   he throws with the hand that holds it (front and back windups and throws mirrored, the other hand's prop taken out; from the
   side the card stays in the front hand, at the chest in the windup).
+
+Phase 3, floors 6 and 7 pre-gate (the CTO and the CEO; no new pictures, all by rule or as fixes data):
+
+- **Possessed as far as their floors** (`skins.POSSESS`, as the CFO): both are stage-2 floors' bosses (floors.json
+  `corruption` 2 on floors 6 and 7), so their own sheets take the drowned skin and cyan tentacles. The CTO's brown hair is
+  drawn in the skin ramp's browns (from behind mostly `#7A4A3A`): `"hair_top"` keeps, per drawing, the patches of those
+  colours that reach the drawing's top rows, down to `HAIR_DEPTH` (0.3) of the height; `"specks"` is a second pass for brown
+  specks of at most `specks_most` pixels touching the new skin (his fingers), so his beard stays brown.
+- **A late phase that spares a thin prop** (`skins.PHASE_THIN`, the CEO's gold): the map works on the bulk of the mapped
+  colours only (an opening by a 3 x 3 square, grown back two pixels inside them), so his club's grip and shaft and the
+  tentacles, drawn in the suit's navy, keep their colours; under `below` (0.3 of the height) the whole map works, the legs
+  drawn by rule being thin too. The front drive's club head, drawn in navy as a block, is in the club's greys (op recolour).
+- **New ops**: `tendril` (the thin pixels of some colours in a box recoloured: tentacles drawn in a suit's navy go to the
+  tentacles' colours, so the possession's cyan reaches them), `dome` (a round head of hair from behind in two flat steps:
+  the speckled light pixels of its largest patch to the base colour, one lit patch at its top left), and `paste` takes
+  `"colours"` (only the piece's pixels of those colours). drift `tone_ok` may name `[row, column, "moves"]`.
+- **The CTO**: hits are leans of the ready stance (the tablet stays in his left hand); the side walk's frames 4 and 5 swung
+  the near hand empty and get frame 3's tablet; migration_ring's spin turns through the views (front, side, back from the
+  front; back, side, front from behind; side, back, front from the side), three distinct blow drawings; the tablet's screen
+  is its own blue-grey everywhere, never the player shots' cyan-white `#A8F0FF` (a glow too); side and front 18 and 21 by
+  rule (the pictures drew their tentacles in the hoodie's greys); his tentacles, drawn mostly in the hoodie's greys (the
+  crouches in the T-shirt's), take the tentacles' colours by `tendril`, so the possession's cyan reaches them (in the game
+  they read dark); the tablet's edge from behind never glows the possession's cyan either.
+- **The CEO**: hits are leans; keynote_ring's blow from behind mirrored (the club in his right hand), its follow-through
+  (a smaller, stooped man on a cane) is the windup's cane pose; reorg's follow-through is the picture's own again (the club
+  planted, both hands), possessed by the stage-2 skin, its tentacles laid in from the way back up; the back in-between
+  without the club is made by rule; ceo_dash's crouched hold coils (`mv_live` sinks).
