@@ -225,6 +225,221 @@
     -30
    ],
    "_doc": "phase 3 (f4 gate g1 agy: the eye glow went grey in the overhead windup): the windup's eyes the possessed cyan; so do the front blow's"
+  },
+  {
+   "tag": "p3-stick",
+   "op": "art",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ]
+   ],
+   "pt": [
+    5,
+    -35
+   ],
+   "rows": [
+    "#j#",
+    "#j#",
+    "#j#"
+   ],
+   "key": {
+    "j": "#86523A"
+   },
+   "_doc": "phase 3 (f4 gate g1 agy: the sign's stick broke between the placard and his fist in the side walk): the stick drawn through, three rows, and joined to the fist a pixel to the left; the placard's left edge an ink line where it met his hair in greys (the edge loop)"
+  },
+  {
+   "tag": "p3-stick",
+   "op": "art",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ]
+   ],
+   "pt": [
+    4,
+    -32
+   ],
+   "rows": [
+    "#j#"
+   ],
+   "key": {
+    "j": "#86523A"
+   }
+  },
+  {
+   "tag": "p3-stick",
+   "op": "art",
+   "at": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     5
+    ]
+   ],
+   "pt": [
+    5,
+    -34
+   ],
+   "rows": [
+    "#j#",
+    "#j#",
+    "#j#"
+   ],
+   "key": {
+    "j": "#86523A"
+   }
+  },
+  {
+   "tag": "p3-stick",
+   "op": "art",
+   "at": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     5
+    ]
+   ],
+   "pt": [
+    4,
+    -31
+   ],
+   "rows": [
+    "#j#"
+   ],
+   "key": {
+    "j": "#86523A"
+   }
+  },
+  {
+   "tag": "p3-stick",
+   "op": "art",
+   "at": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     6
+    ],
+    [
+     0,
+     7
+    ]
+   ],
+   "pt": [
+    0,
+    -48
+   ],
+   "rows": [
+    "#",
+    "#",
+    "#",
+    "#",
+    "#",
+    "#",
+    "#",
+    "#",
+    "#",
+    "#"
+   ],
+   "key": {
+    "j": "#86523A"
+   }
+  },
+  {
+   "tag": "p3-stick",
+   "op": "art",
+   "at": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     5
+    ]
+   ],
+   "pt": [
+    0,
+    -47
+   ],
+   "rows": [
+    "#",
+    "#",
+    "#",
+    "#",
+    "#",
+    "#",
+    "#",
+    "#",
+    "#",
+    "#"
+   ],
+   "key": {
+    "j": "#86523A"
+   }
   }
  ],
  "drift": {

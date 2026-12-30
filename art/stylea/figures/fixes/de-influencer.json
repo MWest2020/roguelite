@@ -1293,6 +1293,25 @@
     "#C4C8CC": "#2DE2C4"
    },
    "_doc": "phase 3 (f4 gate g1 agy: the cyan glow behind his glasses dropped to white in the side blow): the lenses' white to the possessed cyan, as in the stance"
+  },
+  {
+   "tag": "p3-phone",
+   "op": "cell",
+   "to": [
+    [
+     0,
+     16
+    ]
+   ],
+   "from": [
+    0,
+    8
+   ],
+   "by": [
+    0,
+    0
+   ],
+   "_doc": "phase 3 (f4 gate g1 agy: the phone changed hands entering the windup, through a stiff half-front drawing): from the side the way into the windup is the stance, the phone still in his hand at his chest; the pull-back swings that arm back with it"
   }
  ],
  "drift": {

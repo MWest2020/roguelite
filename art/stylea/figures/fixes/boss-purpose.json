@@ -4642,7 +4642,23 @@
     ],
     [
      0,
+     35
+    ],
+    [
+     0,
+     36
+    ],
+    [
+     0,
+     37
+    ],
+    [
+     0,
      38
+    ],
+    [
+     0,
+     39
     ],
     [
      0,
@@ -4705,7 +4721,7 @@
     "d": "#2B3140",
     "m": "#3A3F4E"
    },
-   "_doc": "the moves' side drawings that hold it over his head; not repost_ring's blow and recovery (35-37, 39), where both raised hands hold the slab by its far edge and the rule left pieces of it"
+   "_doc": "the moves' side drawings that hold it over his head (phase 3 round 3: repost_ring's blow and recovery too, now that a screen cut in two is taken whole)"
   },
   {
    "tag": "tone",
@@ -4792,6 +4808,71 @@
    "mid": "#E0A07A",
    "grow": -1,
    "_doc": "phase 3: the redrawn moves' faces lit as the stance (drift tone)"
+  },
+  {
+   "tag": "p3-shield",
+   "sheet": "moves",
+   "op": "recolour",
+   "at": [
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "box": [
+    -12,
+    -37,
+    13,
+    -21
+   ],
+   "map": {
+    "#2B3140": "#FFFFFF",
+    "#3A3F4E": "#F4F1E8"
+   },
+   "_doc": "phase 3 (f4 gate g1: from the front the pivot_dash windup held the tablet's blank black back out like a slab): the shield shows its glowing screen to the viewer, a slide with its heart (op screen below), as the dash does"
+  },
+  {
+   "tag": "p3-shield",
+   "sheet": "moves",
+   "op": "screen",
+   "at": [
+    [
+     1,
+     21
+    ],
+    [
+     1,
+     22
+    ],
+    [
+     1,
+     23
+    ],
+    [
+     1,
+     24
+    ]
+   ],
+   "colours": [
+    "#FFFFFF",
+    "#F4F1E8"
+   ],
+   "low": "#FFD0E4",
+   "band": 0.35,
+   "heart": "#E5484D",
+   "min": 30
   }
  ],
  "drift": {

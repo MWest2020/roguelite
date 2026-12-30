@@ -1043,6 +1043,11 @@
   "src/de-ambassadeur-act.jpg",
   "src/de-ambassadeur-blow.jpg"
  ],
+ "de-ambassadeur-fix2": [
+  "src/de-ambassadeur-walk.jpg",
+  "src/de-ambassadeur-act.jpg",
+  "src/de-ambassadeur-side.jpg"
+ ],
  "de-moderator-fix2": [
   "src/de-moderator-walk.jpg",
   "src/de-moderator-act.jpg",
