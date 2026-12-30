@@ -1074,7 +1074,7 @@ KEEP["boss-cfo"] = ("The big scissors (silver blades, dark red handles) stay in 
                     "the green visor and the glasses stay on; the cyan eyes glow behind the glasses and the violet tentacles curl from behind the collar in every sprite. Nothing flies through the air: no paper, no money, no coins. ")
 HURT_NOTE["boss-cfo"] = " (the big scissors still held in his right hand, clearly visible; the visor and the glasses still on)"
 MV["boss-cfo"] = {
-    "audit_ring": dict(wind="hunched and coiled, both arms crossed tight over the chest, the closed scissors held against his chest in the right hand, glaring over the glasses",
+    "audit_ring": dict(wind="hunched and coiled, the left arm crossed tight over the chest, the right hand holding the CLOSED scissors (the blades shut together into one point, never open, never a V) flat against the chest, the point down at his belt, glaring over the glasses, the violet tentacles curling up from behind the collar on both sides, whole and long",
                        strike="bursting open: both arms flung wide open to both sides, the body stretched upright, the chin up, the scissors held out wide open in the right hand (front view: both arms out to the sides, the scissors on the picture's left; back view: the arms out wide, the scissors on the picture's right)",
                        after="the arms still wide but dropping, the body starting to sag, the scissors in the right hand",
                        follow="the arms low at the sides, the closed scissors in the right hand, the left hand pushing the glasses up",
