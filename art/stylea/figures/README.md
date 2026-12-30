@@ -142,7 +142,9 @@ Phase 3 (floor 4 polish; no new pictures, all by rule or as fixes data):
   shifted in 1.2 s (the engine plays every drawing of the idle clip). Heroes keep two (their worn items have anchors
   per column); a thing with its own idle keeps it, and so do the things of `things.py` (`SWAY_SKIP`); fixes
   `"idle_sway": false` opts out. Below the hips only the legs stay (`sway()`: the pieces of colour inside the ink that
-  reach the feet); a hand that hangs lower and what it holds (the Moderator's hammer, the parcel) move with the arm.
+  reach the feet); a hand that hangs lower and what it holds (the Moderator's hammer, the parcel) move with the arm, and
+  so do colours fixes `"sway_loose"` names (the Picket Line's poles). The glow sheet's new columns are the cyan of the
+  main sheet's new drawings (never `sway()` on a glow sheet: its outline step would put ink in the glow).
 - **The Picket Line marches** (`group.Part.march`): from the front and behind, the ready stance with one lower leg
   lifted four pixels and the body a pixel up on that beat (the banner in the fists rises with it), the drummer's arms
   from his blow on the beats (`DRUM_BEAT`: the stick on the drum, raised); from the side the walk's own drawings. The
